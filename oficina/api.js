@@ -416,7 +416,9 @@
     ops.estado();
     if (!token) return false;
     try { await conectar(token); return true; } catch (e) {
-      A.activa = false; ops.toast('La API no acepta el token: ' + e.message); ops.estado(); return false;
+      // Un token caducado o rechazado no se queda guardado en la pestaña (repaso del 28/11): se vuelve a «Entrar».
+      try { sessionStorage.removeItem(CLAVE); } catch (x) { /* sin almacén */ }
+      A.token = ''; A.activa = false; ops.toast('La API no acepta el token: ' + e.message); ops.estado(); return false;
     }
   }
 

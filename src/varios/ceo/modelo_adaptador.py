@@ -33,6 +33,11 @@ class ModeloPorAdaptador:
         mensaje = json.dumps({"id": e.id, "texto": e.texto, "documento": e.documento}, ensure_ascii=False)
         r = self.adaptador.completar(Peticion(SISTEMA, mensaje, proposito=f"ceo:senales:{e.id}", max_tokens=512))
         try:
-            return Senales(**json.loads(r.texto))
+            datos = json.loads(r.texto)
+            # Ni se rellena (repaso del 28/11): un JSON al que le faltan campos (cortado, o «{}») no es «nada que
+            # señalar». Si se rellenaba con los valores por defecto, acababa en CONTINUAR sin que el modelo dijera nada.
+            if not isinstance(datos, dict) or set(Senales.model_fields) - set(datos):
+                return Senales(falta=[NO_VALIDA])
+            return Senales(**datos)
         except (ValueError, TypeError, ValidationError):
             return Senales(falta=[NO_VALIDA])

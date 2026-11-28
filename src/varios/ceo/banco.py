@@ -41,13 +41,16 @@ class ModeloIngenuo:
 
 def simulado_por_adaptador(datos: dict, tipo: str = "oraculo", **opciones):
     """El oráculo o el ingenuo detrás del adaptador: el banco corre por la misma interfaz que usará Claude."""
+    from varios.ceo.decision import Senales  # noqa: PLC0415
     from varios.ceo.modelo_adaptador import ModeloPorAdaptador  # noqa: PLC0415
     from varios.modelos.adaptador import Adaptador, ProveedorSimulado  # noqa: PLC0415
 
     anotadas = {c["id"]: c["senales"] for c in datos["encargos"]}
 
     def responder(p) -> str:
-        return json.dumps(anotadas[json.loads(p.mensaje)["id"]] if tipo == "oraculo" else {})
+        # Como pide SISTEMA a un modelo real: el JSON con todos los campos (el ingenuo, todos sin nada que señalar).
+        s = Senales(**anotadas[json.loads(p.mensaje)["id"]]) if tipo == "oraculo" else Senales()
+        return s.model_dump_json()
 
     return ModeloPorAdaptador(Adaptador(ProveedorSimulado(responder, modelo=f"simulado-{tipo}"), **opciones))
 

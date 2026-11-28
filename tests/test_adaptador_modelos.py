@@ -139,6 +139,20 @@ def test_respuesta_no_valida_del_modelo_nunca_acaba_en_continuar():
     r = decidir(Encargo(id="X", texto="Resume el informe (inventado)"), Identidad(**datos["identidad"]), modelo,
                 datos["clientes"])
     assert r.decision != "CONTINUAR"
+    # Repaso del 28/11: un JSON vacío o al que le faltan campos (respuesta cortada) tampoco se rellena con «nada que
+    # señalar»; con todos los campos y nada que señalar, sí puede continuar (es lo que dice el modelo).
+    from varios.ceo.decision import Senales
+
+    completo = Senales().model_dump()
+    sin_un_campo = json.dumps({k: v for k, v in completo.items() if k != "datos_sensibles"})
+    for texto in ("{}", json.dumps({"falta": []}), sin_un_campo, "[]"):
+        m = ModeloPorAdaptador(Adaptador(ProveedorSimulado(lambda p, t=texto: t)))
+        assert m.senales(Encargo(id="X", texto="Resume el informe (inventado)")).falta == [NO_VALIDA], texto
+        r = decidir(Encargo(id="X", texto="Resume el informe (inventado)"), Identidad(**datos["identidad"]), m,
+                    datos["clientes"])
+        assert r.decision != "CONTINUAR", texto
+    m = ModeloPorAdaptador(Adaptador(ProveedorSimulado(lambda p: json.dumps(completo))))
+    assert m.senales(Encargo(id="X", texto="Resume el informe (inventado)")).falta == []
 
 
 def test_un_fallo_inesperado_queda_como_error_en_el_registro(monkeypatch):

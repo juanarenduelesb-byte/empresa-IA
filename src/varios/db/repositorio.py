@@ -6,14 +6,14 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import or_, select, text
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
 from varios.config import ajustes
 from varios.procesos.estados import cargar, cargar_objeto
 from varios.procesos.motor import RIESGOS, AprobacionInvalida, ClaveReutilizada, Identidad, TransicionInvalida
 
-from .modelos import Aprobacion, EventoAuditoria, Solicitud, Tarea
+from .modelos import Aprobacion, EventoAuditoria, Solicitud, Tarea, Usuario
 
 MAQUINA = cargar("encargo")
 MAQUINA_TAREA = cargar_objeto("tarea")
@@ -320,6 +320,21 @@ class Repositorio:
         """La última aprobación de cada encargo del cliente (para la lista de la oficina)."""
         q = select(Aprobacion).where(Aprobacion.cliente_id == self.cliente_id).order_by(Aprobacion.creado_en)
         return {a.solicitud_id: a for a in self.sesion.scalars(q)}
+
+    def ultimos_cambios(self) -> dict[str, EventoAuditoria]:
+        """N3d: el último cambio de estado de cada encargo y de cada tarea del cliente (`solicitud:<id>` o
+        `tarea:<id>`), para que una oficina vea quién movió lo suyo desde otra oficina y por qué."""
+        ultimos = (select(func.max(EventoAuditoria.id))
+                   .where(EventoAuditoria.cliente_id == self.cliente_id,
+                          EventoAuditoria.accion.in_(("alta", "mover", "tarea_alta", "tarea_mover")))
+                   .group_by(EventoAuditoria.objeto))
+        q = select(EventoAuditoria).where(EventoAuditoria.id.in_(ultimos))
+        return {e.objeto: e for e in self.sesion.scalars(q)}
+
+    def nombres(self) -> dict[str, str]:
+        """Nombre de cada usuario del cliente, para enseñar quién hizo un cambio (no se envía su correo)."""
+        return {str(u.id): u.nombre for u in self.sesion.scalars(select(Usuario).where(
+            Usuario.cliente_id == self.cliente_id))}
 
     # --- auditoría ----------------------------------------------------------------------
     def eventos(self, solicitud_id: uuid.UUID) -> list[EventoAuditoria]:

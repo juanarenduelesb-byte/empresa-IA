@@ -33,7 +33,12 @@
   var DESDE_TAREA = {queued: 'marcha', running: 'marcha', needs_approval: 'preg', blocked: 'preg', succeeded: 'hecha',
     failed: 'rech', cancelled: 'rech'};
   var A = {activa: false, base: '', token: '', grafo: null, colas: {}, ops: null, avisado: {}, apis: {}, yo: '',
-    sondeo: null, quien: null, entrada: false};
+    sondeo: null, quien: null, entrada: false, enVuelo: {}};
+  // N3d: estados en los que un encargo espera a una persona. Si otra persona u otra oficina lo deja en uno de ellos,
+  // esta oficina lo enseña como pregunta y no lo mueve hasta que el socio responda.
+  var FINALES = {CANCELADO: 'rech', RECHAZADO: 'rech'};
+  var PIEZA_PARA = {blocked: 'está bloqueada', needs_approval: 'espera el OK de una persona', failed: 'ha fallado',
+    cancelled: 'se ha cancelado'};
 
   function cab() { return {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + A.token}; }
   async function llamar(metodo, ruta, cuerpo) {
@@ -69,6 +74,13 @@
       var e = await llamar('POST', '/encargos', {titulo: (t.title || t.text || 'Encargo').slice(0, 300),
         descripcion: t.text || '', riesgo: RIESGOS[t.risk] ? t.risk : 'bajo'});
       api = {id: e.id, estado: e.estado, version: e.version}; cambio = true;
+    }
+    // N3d: lo movió otra persona u otra oficina y el socio aún no ha respondido: no se toca hasta que responda.
+    // Descartarlo (rech) sí se guarda: es una persona quien lo descarta desde la pregunta.
+    if (t.externo && t.externo === api.estado && t.status !== 'rech') {
+      A.apis[t.id] = api;
+      if (cambio) A.ops.guardarApi(t.id, api);
+      return;
     }
     var destino = DESTINO[t.status];
     // Una pregunta es una pregunta: si en la API ya espera a una persona (por ejemplo, ESCALADO tras caducar), no se
@@ -186,11 +198,16 @@
     }
     var destino = PIEZA[t.status];
     if (destino === 'failed' && api.estado === 'queued') destino = 'cancelled';
+    // N3d: si la API ya está en un estado que corresponde al de la pieza (lo movió otra oficina), no se mueve.
+    if (api.estado !== 'queued' && DESDE_TAREA[api.estado] === t.status) destino = api.estado;
     var pasos = !destino || destino === api.estado ? [] :
       (api.estado === 'queued' && destino !== 'running' && destino !== 'cancelled') ? ['running', destino] : [destino];
     for (var p of pasos) {
+      // La clave lleva el número de paso: así, si otra oficina la bloquea y después se reanuda, «running» no reutiliza
+      // la clave de la primera vez (que devolvería 422). Un reintento del mismo paso usa la misma clave.
       api.estado = (await llamar('POST', '/tareas/' + api.id + '/estado', {a: p, motivo: 'Oficina: pieza ' + t.status,
-        clave_idempotencia: 'oficina:' + t.id + ':' + p})).estado;
+        clave_idempotencia: 'oficina:' + t.id + ':' + p + ':' + (api.n || 0)})).estado;
+      api.n = (api.n || 0) + 1;
       cambio = true;
     }
     A.apis[t.id] = api;
@@ -208,9 +225,10 @@
     if (!cola) return;
     var hacer = t.piece ? sincronizarPieza : t.apiLectura ? sincronizarLectura : sincronizar;
     var previa = A.colas[cola] || Promise.resolve();
+    A.enVuelo[cola] = (A.enVuelo[cola] || 0) + 1;
     A.colas[cola] = previa.then(function () { return hacer(t); }).catch(function (err) {
       aviso(t.id, 'No se ha podido guardar «' + (t.title || '').slice(0, 40) + '» en la API: ' + err.message);
-    });
+    }).then(function () { A.enVuelo[cola] -= 1; });
     return A.colas[cola];
   }
 
@@ -224,6 +242,54 @@
       pedida: pend ? iso(ap.creado_en) : (api.pedida || ''), pospuesto: iso(e.pospuesto_hasta)});
   }
 
+  // N3d: quién lo movió, dicho para una persona. El nombre sale de la API (la base), no del token.
+  function quienCambio(uc) {
+    if (!uc) return 'Otra persona';
+    if (uc.actor === A.yo) return 'Tú, desde otra oficina,';
+    if (/^sistema:/.test(uc.actor || '')) return 'La API';
+    return uc.nombre || 'Otra persona';
+  }
+
+  // Un encargo de esta oficina que otra persona u otra oficina ha movido en la API. Se enseña como pregunta (o como
+  // rechazado si lo cancelaron) y no se mueve hasta que el socio responda. No se pierde lo que tenía: la pregunta
+  // anterior se conserva y el texto, el resultado y las notas no se tocan. Nunca decide ni aprueba nada.
+  function cambioAjeno(t, e, previo, c) {
+    var uc = e.ultimo_cambio, txt = quienCambio(uc) + ' lo ha pasado de ' + previo + ' a ' + e.estado +
+      (uc && uc.motivo ? ': «' + uc.motivo + '»' : '') + '.';
+    if (FINALES[e.estado]) {
+      Object.assign(c, {status: FINALES[e.estado], caduca: null});
+    } else if (e.estado === 'ENTREGADO' || e.estado === 'CERRADO') {
+      Object.assign(c, {status: 'hecha', caduca: null});
+    } else {
+      var antes = t.status === 'preg' && t.question ? '\n\nLo que se preguntaba antes: ' + t.question : '';
+      Object.assign(c, {status: 'preg', externo: e.estado, question: txt + ' No se ha aprobado ni enviado nada. ' +
+        'Revísalo y responde para seguir; hasta entonces esta oficina no lo mueve.' + antes});
+    }
+    A.ops.actualizar(t.id, c, 'Cambiado fuera de esta oficina: ' + txt);
+    aviso(t.id + e.estado + (uc ? uc.momento : ''), '«' + (t.title || '').slice(0, 40) + '»: ' + txt);
+  }
+
+  // Las piezas de un encargo de esta oficina que otra persona u otra oficina ha bloqueado, parado o cancelado.
+  function piezasAjenas(t, e, todas) {
+    (e.tareas || []).forEach(function (x) {
+      var p = Object.values(todas).find(function (y) { return y.piece && y.parent === t.id && y.api && y.api.id === x.id; });
+      if (!p) return;
+      var conocido = (A.apis[p.id] || p.api || {}).estado;
+      if (!conocido || conocido === x.estado) return;
+      var papi = Object.assign({}, A.apis[p.id] || p.api, {estado: x.estado});
+      A.apis[p.id] = papi;
+      A.ops.actualizar(p.id, {status: DESDE_TAREA[x.estado] || 'marcha', api: papi});
+      if (!PIEZA_PARA[x.estado]) return;
+      var uc = x.ultimo_cambio, txt = 'La pieza «' + (x.titulo || '').slice(0, 60) + '» ' + PIEZA_PARA[x.estado] +
+        ' (' + quienCambio(uc).replace(/,$/, '') + (uc && uc.motivo ? ': «' + uc.motivo + '»' : '') + ').';
+      var actual = A.ops.tareas()[t.id] || t;
+      var antes = actual.status === 'preg' && actual.question ? '\n\nLo que se preguntaba antes: ' + actual.question : '';
+      A.ops.actualizar(t.id, {status: 'preg', externo: (A.apis[t.id] || {}).estado || e.estado, question: txt +
+        ' No se ha aprobado nada. Revísalo y responde para seguir.' + antes}, 'Pieza cambiada fuera de esta oficina: ' + txt);
+      aviso(p.id + x.estado + (uc ? uc.momento : ''), '«' + (t.title || '').slice(0, 40) + '»: ' + txt);
+    });
+  }
+
   async function leer() {
     var lista = await llamar('GET', '/encargos'), todas = A.ops.tareas(), locales = {};
     Object.values(todas).forEach(function (t) { if (t.api && t.api.id && !t.piece) locales[t.api.id] = t; });
@@ -231,6 +297,7 @@
       var t = locales[e.id], ap = e.aprobacion, caducada = ap && ap.decision === 'caducada' && e.estado === 'ESCALADO';
       var pos = iso(e.pospuesto_hasta);
       if (t && !t.apiLectura) {
+        var previo = (A.apis[t.id] || t.api || {}).estado, ocupado = A.enVuelo[t.id] > 0;
         var api = deApi(e, t.api);
         if (!api.aprobacion && t.api.aprobacion && !caducada) api.aprobacion = t.api.aprobacion;
         A.apis[t.id] = api;
@@ -251,7 +318,15 @@
           Object.assign(c, {status: 'preg', caducada: iso(ap.decidida_en), caduca: null, question: 'La aprobación ' +
             'caducó sin que nadie la decidiera. No se ha aprobado ni enviado nada. Revísala y decide si sigue.'});
           A.ops.actualizar(t.id, c, 'Caducada la aprobación en la API: no continúa, vuelve a Inicio');
+        } else if (!ocupado && previo && e.estado !== previo) {
+          cambioAjeno(t, e, previo, c);
+        } else if (!ocupado && t.externo && t.externo === e.estado && t.status !== 'preg' &&
+            t.status !== 'rech') {
+          // Algo de esta oficina (no el socio) lo ha sacado de la pregunta: vuelve a ella hasta que responda una persona.
+          c.status = 'preg';
+          A.ops.actualizar(t.id, c, 'Sigue cambiado fuera de esta oficina: espera tu respuesta');
         } else A.ops.actualizar(t.id, c);
+        if (!ocupado) piezasAjenas(t, e, todas);
         return;
       }
       var st = DESDE_API[e.estado] || 'preg', id = A.ops.importar(e, st), cambios = {status: st, api: deApi(e, (t && t.api) || {}),

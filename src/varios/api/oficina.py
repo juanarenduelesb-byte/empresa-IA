@@ -152,20 +152,33 @@ def _iso(d) -> str | None:
     return d.isoformat() if d else None
 
 
-def _encargo(s, aprobacion=None, tareas=None) -> dict:
-    """El encargo y, en la lista, su última aprobación y sus tareas: la oficina se rehace solo con esto (N3c)."""
+def _encargo(s, aprobacion=None, tareas=None, cambios=None, nombres=None) -> dict:
+    """El encargo y, en la lista, su última aprobación, sus tareas y el último cambio de estado de cada uno: la oficina
+    se rehace solo con esto (N3c) y ve lo que movió otra persona u otra oficina (N3d)."""
     e = {"id": str(s.id), "titulo": s.titulo, "descripcion": s.descripcion, "estado": s.estado, "riesgo": s.riesgo,
          "version": s.version, "autor_id": str(s.autor_id), "creado_en": s.creado_en.isoformat(),
          "pospuesto_hasta": _iso(s.pospuesto_hasta)}
     if aprobacion is not None or tareas is not None:
         e["aprobacion"] = _aprobacion(aprobacion) if aprobacion is not None else None
-        e["tareas"] = [_tarea(t) for t in tareas or []]
+        e["tareas"] = [_tarea(t, cambios, nombres) for t in tareas or []]
+        e["ultimo_cambio"] = _cambio((cambios or {}).get(f"solicitud:{s.id}"), nombres)
     return e
 
 
-def _tarea(t) -> dict:
-    return {"id": str(t.id), "encargo_id": str(t.solicitud_id), "titulo": t.titulo, "responsable": t.responsable,
-            "estado": t.estado, "clave_idempotencia": t.clave_idempotencia}
+def _cambio(ev, nombres) -> dict | None:
+    """Quién (identificador y nombre, nunca el correo), cuándo, de qué estado a cuál y por qué."""
+    if ev is None:
+        return None
+    return {"actor": ev.actor, "nombre": (nombres or {}).get(ev.actor, ev.actor), "de": ev.antes, "a": ev.despues,
+            "motivo": ev.motivo, "momento": _iso(ev.momento)}
+
+
+def _tarea(t, cambios=None, nombres=None) -> dict:
+    d = {"id": str(t.id), "encargo_id": str(t.solicitud_id), "titulo": t.titulo, "responsable": t.responsable,
+         "estado": t.estado, "clave_idempotencia": t.clave_idempotencia}
+    if cambios is not None:
+        d["ultimo_cambio"] = _cambio(cambios.get(f"tarea:{t.id}"), nombres)
+    return d
 
 
 def _aprobacion(a) -> dict:
@@ -195,7 +208,8 @@ def listar_encargos(ctx: Ctx) -> list[dict]:
         aprob, tareas = repo.ultimas_aprobaciones(), {}
         for t in repo.tareas_del_cliente():
             tareas.setdefault(t.solicitud_id, []).append(t)
-        return [_encargo(s, aprob.get(s.id), tareas.get(s.id, [])) for s in repo.solicitudes()]
+        cambios, nombres = repo.ultimos_cambios(), repo.nombres()
+        return [_encargo(s, aprob.get(s.id), tareas.get(s.id, []), cambios, nombres) for s in repo.solicitudes()]
 
 
 @router.get("/encargos/{encargo_id}")

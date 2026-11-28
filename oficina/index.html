@@ -497,7 +497,7 @@ nav.mtab{display:block;position:fixed;left:0;right:0;bottom:0;z-index:78;padding
 <div class="toast" id="toast" role="status"></div>
 
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
-<script type="module">import('./oficina3d.js').then(function(m){window.__o3dMount=m.mount;window.dispatchEvent(new Event('o3d-ready'))}).catch(function(e){window.__o3dFail=String(e);window.dispatchEvent(new Event('o3d-fail'))});</script>
+<script type="module">(function(){var v='';try{v=localStorage.getItem('varios-3d')||''}catch(e){}return v==='planta'?import('./oficina3d.js'):import('./edificio.js').catch(function(){return import('./oficina3d.js')})})().then(function(m){window.__o3dMount=m.mount;window.dispatchEvent(new Event('o3d-ready'))}).catch(function(e){window.__o3dFail=String(e);window.dispatchEvent(new Event('o3d-fail'))});</script>
 <script src="entregables.js"></script>
 <script src="api.js"></script>
 <script>

@@ -15,7 +15,15 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
 - **Caso de práctica Atalaya** (`casos/atalaya.json`): diagnóstico completo de la apertura de siniestros en una correduría ficticia, 13 encargos para 12 agentes en 4 fases. Se carga desde Proyectos y se lanza entero con «Lanzar todo el plan»: cada encargo empieza cuando terminan los que necesita, cada agente hace uno a la vez y trabajan hasta 4 en paralelo. Detalle en `precedents/projects/caso-correduria-atalaya/`.
 - **Todo acaba en GitHub (D-017):** cada noche se vuelca lo nuevo (encargos, conversaciones, chats, memoria, reglas y habilidades enseñadas) a `oficina/registro/` y `precedents/oficina/`, y se publica el cerebro nuevo. GitHub Actions comprueba, regenera y avisa sin IA. Instrucciones en `registro/VOLCADO.md`.
 
-- **Vista 3D (botón 3D/2D):**
+- **Vista Edificio (botón 3D/2D, D-034):** `edificio.js` dibuja la oficina como un edificio de siete plantas, una por departamento, con los estados reales:
+  - una planta sin trabajo se apaga; con trabajo, se enciende; si algo espera tu OK, su línea exterior parpadea en ámbar y quien espera lleva una luz ámbar encima;
+  - pasa el ratón por una planta (o por la lista «Plantas») para ver cuántos trabajan, esperan y están libres; clic para entrar: la cámara atraviesa el cristal y se queda dentro;
+  - dentro, clic en una persona o en su nombre abre su ficha y su tarea actual; ↑ y ↓ cambian de planta y Esc vuelve al edificio;
+  - el cielo, el sol y las luces siguen la hora real de Madrid (de día el cristal refleja el cielo; de noche se ven las plantas encendidas);
+  - personas de Quaternius y muebles de Poly Haven (CC0, `assets/`); si no están, figuras dibujadas por código;
+  - la calidad baja sola si el ordenador no llega a 30 fotogramas por segundo.
+- **Planta anterior (`oficina3d.js`):** sigue disponible guardando `varios-3d = planta` en el almacenamiento del navegador; ahí están los paseos y conversaciones entre agentes, que aún no tiene el edificio.
+- **Vista 3D clásica (detalle):**
   - la escena es `office.js` tal cual (Three.js r170), con un puesto fijo por agente; `oficina3d.js` pone los datos reales encima;
   - estados en HTML sobre cada persona: punto verde (trabajando), bocadillo naranja (espera tu OK), bocadillo morado (hablando), punto gris (libre); las píldoras de zona se apartan para no tapar a nadie;
   - cuando dos agentes hablan de verdad, el emisor se levanta, camina por los pasillos (rejilla de 0,5 m y A*), conversa con bocadillos alternos y vuelve con el documento; como mucho tres paseos a la vez, el resto espera en cola, y si el receptor está ocupado espera en el pasillo;

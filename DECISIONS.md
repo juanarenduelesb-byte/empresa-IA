@@ -279,6 +279,15 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Pruebas: `tests/db/test_identidad_proveedor.py` con un proveedor simulado (roles socio, agente y cliente; emisor, audiencia, caducidad, firma, `nbf` y `alg: none`).
 - Estado: propuesta.
 
+## D-034 — La vista 3D de la oficina pasa a ser un edificio, con modelos CC0 en assets/
+- Fecha: 2026-11-28 (sesión de día, a petición de Juan)
+- Decisión (propuesta): la vista 3D de la sección Agentes es un edificio de siete plantas, una por departamento (`oficina/edificio.js`), que lee los estados reales de la oficina: una planta sin trabajo se apaga, una con algo pendiente de tu OK enciende su línea en ámbar, y tocar a un agente abre su ficha y su tarea actual. El cielo y la luz siguen la hora real de Madrid. Se añaden, solo para la oficina servida desde el repositorio o la API local: el cargador GLTF y SkeletonUtils de Three.js r170 (`vendor/three/addons/loaders/`, `vendor/three/addons/utils/`, MIT), ocho personas de Quaternius y dos muebles de Poly Haven en `oficina/assets/` (CC0, procedencia en `oficina/assets/LICENCIAS.md`). Si no están (por ejemplo, en el artefacto publicado), el edificio usa figuras dibujadas por código. La planta anterior (`oficina3d.js`) sigue disponible guardando `varios-3d = planta` en el navegador.
+- Motivo: Juan pidió una oficina «más real» y que el edificio se lea como un panel de control; los modelos CC0 dan personas y muebles creíbles sin coste ni atribución obligatoria.
+- Alternativas: modelos a medida en Blender (coste y tiempo); seguir con figuras de código (menos creíbles); comprar modelos (licencias por revisar).
+- Riesgo: 6,5 MB más en el repositorio y más carga en ordenadores modestos. Mitigación: modelos cuantizados, calidad que baja sola si van menos de 30 fotogramas por segundo, y en el artefacto no se publican los binarios.
+- Pendiente: los paseos y conversaciones entre agentes de la planta anterior aún no están en el edificio.
+- Estado: propuesta.
+
 ## Decisiones pendientes (con fecha límite)
 | Decisión | Quién | Antes de |
 |---|---|---|

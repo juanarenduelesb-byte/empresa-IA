@@ -24,10 +24,9 @@ import secrets
 import threading
 import time
 from dataclasses import dataclass
-from typing import Annotated
-from urllib.parse import urlencode
+from urllib.parse import parse_qs, urlencode
 
-from fastapi import APIRouter, Form, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
 from varios.config import ajustes
@@ -133,10 +132,11 @@ def autorizar(response_type: str = "", client_id: str = "", redirect_uri: str = 
 
 
 @router.post("/authorize")
-def elegir_usuario(usuario: Annotated[str, Form()], client_id: Annotated[str, Form()],
-                   redirect_uri: Annotated[str, Form()], code_challenge: Annotated[str, Form()],
-                   state: Annotated[str, Form()] = "") -> RedirectResponse:
+async def elegir_usuario(peticion: Request) -> RedirectResponse:
     _exigir_activo()
+    f = await _formulario(peticion)
+    usuario, client_id, redirect_uri = f.get("usuario", ""), f.get("client_id", ""), f.get("redirect_uri", "")
+    code_challenge, state = f.get("code_challenge", ""), f.get("state", "")
     _validar_peticion("code", client_id, redirect_uri, code_challenge, "S256")
     elegido = next((u for u in usuarios() if f"{u.cliente_slug}/{u.email}" == usuario), None)
     if elegido is None:
@@ -151,6 +151,21 @@ def elegir_usuario(usuario: Annotated[str, Form()], client_id: Annotated[str, Fo
     return RedirectResponse(f"{redirect_uri}{sep}{urlencode({'code': codigo, 'state': state})}", status_code=303)
 
 
+async def _formulario(peticion: Request) -> dict[str, str]:
+    """Lee un formulario `application/x-www-form-urlencoded` (el que usan OAuth y la página de entrada) con la
+    biblioteca estándar: `Form()` de FastAPI pide el paquete python-multipart, que no está en el stack (CLAUDE.md)."""
+    if peticion.headers.get("content-type", "").split(";")[0].strip() != "application/x-www-form-urlencoded":
+        raise HTTPException(415, "Se espera application/x-www-form-urlencoded")
+    cuerpo = await peticion.body()
+    if len(cuerpo) > 8192:
+        raise HTTPException(413, "Formulario demasiado grande")
+    try:
+        datos = parse_qs(cuerpo.decode("utf-8"), keep_blank_values=True, strict_parsing=False)
+    except UnicodeDecodeError:
+        raise HTTPException(400, "Formulario no válido") from None
+    return {k: v[0] for k, v in datos.items() if v}
+
+
 def _error(codigo: str, texto: str) -> JSONResponse:
     # RFC 6749 §5.2: los errores del punto de token van como JSON con `error`.
     return JSONResponse({"error": codigo, "error_description": texto}, status_code=400,
@@ -158,9 +173,11 @@ def _error(codigo: str, texto: str) -> JSONResponse:
 
 
 @router.post("/token")
-def token(grant_type: Annotated[str, Form()], code: Annotated[str, Form()], redirect_uri: Annotated[str, Form()],
-          client_id: Annotated[str, Form()], code_verifier: Annotated[str, Form()] = "") -> JSONResponse:
+async def token(peticion: Request) -> JSONResponse:
     _exigir_activo()
+    f = await _formulario(peticion)
+    grant_type, code, redirect_uri = f.get("grant_type", ""), f.get("code", ""), f.get("redirect_uri", "")
+    client_id, code_verifier = f.get("client_id", ""), f.get("code_verifier", "")
     if grant_type != "authorization_code":
         return _error("unsupported_grant_type", "Solo authorization_code")
     with _cerrojo:

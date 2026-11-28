@@ -180,6 +180,8 @@ def test_pkce_codigo_de_un_solo_uso_y_direccion_exacta(idp):
     for cambio in ({"redirect_uri": VUELTA.rstrip("/")}, {"redirect_uri": "https://malo.invalid/oficina/"},
                    {"client_id": "otra"}, {"code_challenge_method": "plain"}, {"code_challenge": ""}):
         assert idp.get("/idp-simulado/authorize", params=params | cambio).status_code == 400, cambio
+    # Solo formularios (como OAuth), sin el paquete python-multipart: un JSON no se acepta.
+    assert idp.post("/idp-simulado/token", json={"grant_type": "authorization_code"}).status_code == 415
     r = idp.post("/idp-simulado/authorize", data={"usuario": "atalaya/gerente@atalaya.invalid", "client_id": "oficina",
                                                   "redirect_uri": VUELTA, "code_challenge": reto})
     assert r.status_code == 400

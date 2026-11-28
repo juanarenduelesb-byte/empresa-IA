@@ -1588,6 +1588,34 @@
    "consultada": "2026-11-27"
   },
   {
+   "id": "RFC-7636-PKCE",
+   "titulo": "RFC 7636: Proof Key for Code Exchange by OAuth Public Clients",
+   "organismo": "IETF (N. Sakimura, J. Bradley, N. Agarwal)",
+   "url": "https://www.rfc-editor.org/rfc/rfc7636",
+   "tipo": "estandar-voluntario",
+   "jurisdiccion": "Internacional",
+   "version": "septiembre de 2015 (leída el 28/11/2026)",
+   "autoridad": "alta",
+   "vigencia": "vigente",
+   "estado": "draft",
+   "consultada": "2026-11-28",
+   "nota": "§4.1: el verificador, «with a minimum length of 43 characters and a maximum length of 128 characters». §4.2: «code_challenge = BASE64URL-ENCODE(SHA256(ASCII(code_verifier)))»; «If the client is capable of using \"S256\", it MUST use \"S256\"». §4.6: el servidor comprueba que «BASE64URL-ENCODE(SHA256(ASCII(code_verifier))) == code_challenge»; si no, error invalid_grant. Base del proveedor simulado y de la entrada de la oficina (S3b)."
+  },
+  {
+   "id": "RFC-9700-OAUTH-BCP",
+   "titulo": "RFC 9700 (BCP 240): Best Current Practice for OAuth 2.0 Security",
+   "organismo": "IETF (T. Lodderstedt, J. Bradley, A. Labunets, D. Fett)",
+   "url": "https://www.rfc-editor.org/rfc/rfc9700",
+   "tipo": "estandar-voluntario",
+   "jurisdiccion": "Internacional",
+   "version": "enero de 2025 (leída el 28/11/2026)",
+   "autoridad": "alta",
+   "vigencia": "vigente",
+   "estado": "draft",
+   "consultada": "2026-11-28",
+   "nota": "§2.1: para las direcciones de vuelta, «authorization servers MUST utilize exact string matching» (salvo el puerto en localhost de apps nativas). §2.1.1: «Public clients MUST use PKCE [RFC7636]»; «Authorization servers MUST support PKCE [RFC7636].»; «this advice applies to all kinds of OAuth clients, including web applications.» Base de S3b."
+  },
+  {
    "id": "KEYCLOAK-SIZING",
    "titulo": "Keycloak: Concepts for sizing CPU and memory resources",
    "organismo": "Keycloak Team",

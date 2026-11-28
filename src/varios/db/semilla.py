@@ -3,6 +3,7 @@
 Carga, con la conexión de administrador:
 - las fuentes comunes del registro (tools/org_data/fuentes.py), sin cliente;
 - dos clientes inventados (una correduría y un señuelo) con dos usuarios cada uno y unas solicitudes;
+- S3b: el espacio interno de Varios con los dos socios como usuarios de prueba (sin solicitudes);
 - A5: las 11 pólizas y los 20 siniestros del proceso de referencia y los 25 encargos del Control A, leídos de sus
   archivos (`processes/…/casos/` y `processes/ceo-control-a/`) y repartidos entre los dos clientes (ver `REPARTO`).
 Se puede ejecutar varias veces: no duplica (los identificadores son fijos). Cada alta y cada baja deja su evento
@@ -49,6 +50,13 @@ CLIENTES = [
     ], [
         ("Solicitud que nadie de otro cliente debe ver", "bajo"),
     ]),
+    # S3b: el espacio interno de Varios (el modelo dice que «Varios es un cliente más para su propio trabajo
+    # interno») con los dos socios como usuarios de prueba para entrar en la oficina con el proveedor simulado. Correos
+    # .invalid y sin contraseña: el proveedor real (D-033) pondrá la contraseña y el segundo factor.
+    ("varios", "Varios (espacio interno de los socios)", [
+        ("juan@varios.invalid", "Juan (socio, usuario de prueba)", ["aprobador"]),
+        ("alvaro@varios.invalid", "Álvaro (socio, usuario de prueba)", ["aprobador"]),
+    ], []),
 ]
 
 

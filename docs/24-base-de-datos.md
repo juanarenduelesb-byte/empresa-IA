@@ -86,6 +86,20 @@ Rutas en `src/varios/api/oficina.py`; pruebas en `tests/db/test_api_oficina.py` 
 
 **Identidad (provisional hasta el proveedor de S3).** Cabecera `Authorization: Bearer <token>`. El token es un JWT HS256 con `sub` (usuario), `cliente`, `exp`, `iss` y `aud`, firmado con `VARIOS_JWT_SECRETO` (al menos 32 caracteres; si se deja el valor de `.env.example`, la API no emite ni acepta tokens). El usuario tiene que existir y estar activo en ese cliente; sus roles se leen de la base. Para probar en local: `python -c "from varios.api.identidad import emitir; print(emitir('<usuario>', '<cliente>'))"` con los identificadores de la semilla.
 
+**Entrar en local con tu usuario (S3b).** Mientras el proveedor de identidad está por decidir (D-033, pregunta 12 de docs/21), la API trae un **proveedor simulado** (`varios.api.idp_simulado`, D-035 propuesta) que hace lo mismo que hará el real: flujo de código de autorización con PKCE S256 (`RFC-7636-PKCE`), dirección de vuelta comparada tal cual (`RFC-9700-OAUTH-BCP`, §2.1) y código de un solo uso que caduca a los 60 s. Está apagado por defecto y solo responde con `VARIOS_IDP_SIMULADO=1` y `VARIOS_ENTORNO` `local` o `pruebas` (si no, 404). No pide contraseña: elige uno de los usuarios de prueba de `VARIOS_IDP_SIMULADO_USUARIOS` y no hay ninguna contraseña en el repositorio; el proveedor real pedirá contraseña y segundo factor.
+
+1. Copia `.env.example` a `.env` (ya trae `VARIOS_IDP_SIMULADO=1` y los dos socios: `varios/juan@varios.invalid` y `varios/alvaro@varios.invalid`) y cambia las contraseñas y `VARIOS_JWT_SECRETO`.
+2. Arranca la base y la API (`docker compose up --build`, o sin Docker con `tools/pg_local.py`, `alembic upgrade head` y `uvicorn varios.api.app:app`) y carga la semilla (`python -m varios.db.semilla`): crea el espacio interno «Varios» con los dos socios con rol `aprobador`.
+3. Abre http://localhost:8000/oficina/ y pulsa **Entrar**. Elige tu usuario: vuelves a la oficina, que canjea el código con su verificador y enseña tu nombre en la barra (lo lee de `GET /yo`, que saca nombre, cliente y roles de la base, no del token). **Salir** borra el token de la pestaña.
+4. Para probar las aprobaciones entre los dos, abre otra ventana privada y entra con el otro socio: lo que pide uno lo decide el otro; lo suyo, nunca (403).
+
+Si cambias el puerto o la dirección, pon la nueva en `VARIOS_IDP_SIMULADO_REDIRECCIONES` (tiene que coincidir carácter por carácter, también la barra final). Pruebas: `tests/db/test_entrada_socios.py`.
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /yo` | Quién ha entrado: `usuario_id`, `nombre`, `cliente_id`, `cliente`, `roles` y `es_persona`, de la base |
+| `GET /idp-simulado/authorize` · `POST /idp-simulado/authorize` · `POST /idp-simulado/token` | Proveedor simulado (solo local): página para elegir usuario, código de un solo uso y canje con PKCE. Errores del canje como JSON con `error` (`invalid_grant`) |
+
 **Errores.** 401 sin token válido · 404 si no existe o es de otro cliente (no se revela cuál) · 403 si la aprobación no cumple la regla · 409 si la transición no está permitida · 422 si los datos no son válidos o si una clave de idempotencia ya usada llega con otro estado de destino. Cada petición es una transacción: si algo falla, no se guarda nada, tampoco el evento.
 
 ## La oficina sobre la API (N3b)
@@ -97,7 +111,7 @@ La oficina (`oficina/`) es la misma en los dos casos; `oficina/api.js` decide d�
 | Como artefacto de Claude o como archivos sueltos | Como hasta ahora: el almacén del artefacto o el del navegador. `api.js` no hace nada |
 | Desde la API: `docker compose up` y http://localhost:8000/oficina/ | Además de su almacén, cada encargo se escribe en PostgreSQL por la API |
 
-**Cómo se conecta.** La API sirve la oficina en `/oficina/` (misma dirección, sin CORS). Si `/health` responde, aparece el botón «Conectar API»: se pega un token (o se abre `/oficina/#token=…`) y el botón pasa a «API · PostgreSQL». El token se guarda en `sessionStorage` y se borra al cerrar la pestaña. Para sacar uno con los datos de ejemplo: `docker compose exec api python -c "from varios.db.semilla import _id; from varios.api.identidad import emitir; print(emitir(_id('usuario','atalaya','tramitador@atalaya.invalid'), _id('cliente','atalaya')))"`.
+**Cómo se conecta.** La API sirve la oficina en `/oficina/` (misma dirección, sin CORS). Con el proveedor simulado encendido, el botón dice «Entrar» (ver «Entrar en local con tu usuario»). Si no, y `/health` responde, aparece el botón «Conectar API»: se pega un token (o se abre `/oficina/#token=…`) y el botón pasa a «API · PostgreSQL». El token se guarda en `sessionStorage` y se borra al cerrar la pestaña. Para sacar uno con los datos de ejemplo: `docker compose exec api python -c "from varios.db.semilla import _id; from varios.api.identidad import emitir; print(emitir(_id('usuario','atalaya','tramitador@atalaya.invalid'), _id('cliente','atalaya')))"`.
 
 **Lo que se sirve sin token (hecho, repaso del 28/11).** Todo `oficina/` se sirve sin autenticar en `/oficina/`, también `brain.json` (unos 2,5 MB con el texto de los documentos del repositorio: plan, decisiones, borradores legales), `registro/` y los casos inventados; y FastAPI publica `/docs` y `/openapi.json`. En el portátil (`localhost`) y con datos inventados no importa. Antes de abrir la API fuera del ordenador (un servidor, L2) hay que decidir si la oficina va detrás del inicio de sesión (D-033) o se sirve aparte sin el cerebro (propuesta, sin decidir).
 

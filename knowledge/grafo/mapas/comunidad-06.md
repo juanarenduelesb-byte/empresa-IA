@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 47
-cohesion: 0.18
+miembros: 51
+cohesion: 0.16
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 6 · processes/catalog · Índice del conocimiento de Varios y Arquitecto de procesos
 
-47 nodos agrupados por el algoritmo de Louvain. Cohesión 0.18.
+51 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
 
 ## Documentos
 
@@ -17,6 +17,7 @@ tags:
 - [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
 - [[processes/catalog/P33-diseno-y-validacion-to-be|P33 · Diseño y validación TO-BE]]
 - [[knowledge/comercial/director-comercial|Director comercial]]
+- [[docs/fuentes/Atlas_Evolucion_v1.1_Modelo_Operativo_Procesos_y_Despliegue|Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue]]
 - [[processes/catalog/P32-descubrimiento-de-procesos|P32 · Descubrimiento de procesos]]
 - [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
 - [[processes/catalog/P38-gestion-de-despliegue-por-cliente|P38 · Gestión de despliegue por cliente]]
@@ -34,6 +35,8 @@ tags:
 - [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
 - [[processes/templates/proceso-cliente|<sector> · <proceso>]]
 - [[knowledge/comercial/README|Comercial y clientes]]
+- [[docs/05-agentes-procesos-e-integraciones|Agentes, procesos e integraciones]]
+- [[docs/01-vision-y-modelo-operativo|Visión y modelo operativo]]
 - [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
 - [[knowledge/plantillas/ficha-kpi|KPI: <nombre>]]
 - [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]

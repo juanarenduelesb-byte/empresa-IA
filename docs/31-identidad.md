@@ -51,6 +51,29 @@ Arranque de prueba de Keycloak según su guía: `docker run … quay.io/keycloak
 | El cliente sale del token | Un token con el usuario de un cliente y el cliente de otro, un usuario que no está en la base o un sujeto externo: 401 |
 | Usuario desactivado | Deja de entrar en la siguiente petición, aunque su token siga vigente |
 
+## Entrar en local mientras tanto (S3b)
+
+Hecho el 28/11 (tanda de las 22:00). Los dos socios entran en la oficina, cada uno con su usuario, a través de un **proveedor simulado** que vive en la propia API solo en local (`src/varios/api/idp_simulado.py`, D-035 propuesta). Usa el mismo flujo que usará la oficina con Keycloak o Entra, así que el día que se elija proveedor cambian las direcciones de `ENTRADA` en `oficina/api.js` y `identidad.verificar`, y nada más:
+
+1. La oficina genera un verificador aleatorio y su reto S256 (`RFC-7636-PKCE`, §4.1 y §4.2) y manda al socio a `/idp-simulado/authorize` con `state`.
+2. El socio elige su usuario de prueba (sin contraseña: no hay ninguna en el repositorio). El proveedor solo acepta la dirección de vuelta de su lista, comparada tal cual (`RFC-9700-OAUTH-BCP`, §2.1), y da un código de un solo uso que caduca a los 60 s.
+3. La oficina comprueba `state`, canjea el código con el verificador (§4.6) y recibe el token. Después pide `GET /yo` y enseña el nombre; quién es, de qué cliente y qué roles tiene salen del token verificado y de la base, nunca de lo que envía la oficina.
+
+Cómo entrar paso a paso: [docs/24](24-base-de-datos.md), «Entrar en local con tu usuario».
+
+| Prueba (`tests/db/test_entrada_socios.py`) | Qué comprueba |
+|---|---|
+| Cada socio entra con su usuario | Juan y Álvaro hacen el flujo completo y `/yo` devuelve su nombre, el espacio «Varios» y su rol |
+| Juan aprueba lo que pidió Álvaro | Y al revés; ninguno decide lo que pidió él (403) |
+| Un agente no aprueba | Ni con el rol `aprobador` en la base |
+| Tokens malos | Caducado, mal firmado, sin firma o con el cliente de otro (Atalaya): 401 en `/yo` y en `/encargos`; lo de los socios no lo ve la gerente de Atalaya (404) |
+| PKCE y código | Verificador que no casa, código repetido o caducado: `invalid_grant`; otra dirección (también sin la barra final), otro cliente, `plain` o sin reto: 400 |
+| Apagado | Sin `VARIOS_IDP_SIMULADO=1`, o con entorno distinto de `local` o `pruebas`: 404 |
+
+Prueba de humo (28/11): API local con PostgreSQL desechable y Chromium; Álvaro y Juan entran en dos ventanas, la barra enseña «Álvaro (socio, usuario de prueba)» y «Juan (socio, usuario de prueba)», Álvaro no puede decidir lo suyo (403), Juan sí (200), y tras «Salir» la barra se vacía y el token desaparece de la pestaña.
+
+**Lo que no hace (hecho):** no hay segundo factor ni contraseña (eso es del proveedor real, M-047); el proveedor simulado no tiene protección contra CSRF en su página porque solo existe en el portátil y no guarda sesión; y el token sigue siendo HS256 con el secreto compartido de D-028.
+
 ## Fuentes
 
-`KEYCLOAK-SIZING`, `KEYCLOAK-DB`, `KEYCLOAK-ADMIN`, `KEYCLOAK-DOCKER`, `KEYCLOAK-REPO`, `CNCF-KEYCLOAK`, `ZITADEL-AGPL`, `ZITADEL-MFA`, `AUTHENTIK-REPO`, `ENTRA-EXTERNAL-ID-PRECIOS`, `AUTHLIB` y `OWASP-FASTAPI`, en el [registro de fuentes](../knowledge/fuentes/registro.md). Leídas el 27/11/2026.
+`KEYCLOAK-SIZING`, `KEYCLOAK-DB`, `KEYCLOAK-ADMIN`, `KEYCLOAK-DOCKER`, `KEYCLOAK-REPO`, `CNCF-KEYCLOAK`, `ZITADEL-AGPL`, `ZITADEL-MFA`, `AUTHENTIK-REPO`, `ENTRA-EXTERNAL-ID-PRECIOS`, `AUTHLIB` y `OWASP-FASTAPI`, en el [registro de fuentes](../knowledge/fuentes/registro.md). Leídas el 27/11/2026. Para S3b, `RFC-7636-PKCE` y `RFC-9700-OAUTH-BCP`, leídas el 28/11/2026.

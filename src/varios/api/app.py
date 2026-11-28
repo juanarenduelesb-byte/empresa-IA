@@ -13,10 +13,12 @@ from varios import __version__
 from varios.config import ajustes
 from varios.db.sesion import motor
 
+from . import idp_simulado
 from .oficina import errores_de_dominio, router
 
 app = FastAPI(title="Varios", version=__version__)
 app.include_router(router)
+app.include_router(idp_simulado.router)  # responde 404 salvo VARIOS_IDP_SIMULADO=1 en local (S3b)
 errores_de_dominio(app)
 
 

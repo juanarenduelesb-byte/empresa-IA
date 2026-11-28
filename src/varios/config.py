@@ -19,6 +19,11 @@ class Ajustes(BaseSettings):
     jwt_secreto: str | None = None
     jwt_emisor: str = "varios-local"
     jwt_audiencia: str = "varios-api"
+    # S3b: proveedor de identidad simulado para entrar en la oficina en local (apagado por defecto; solo con entorno
+    # local o pruebas). Usuarios «cliente/correo» de la semilla y direcciones de vuelta permitidas, separados por comas.
+    idp_simulado: bool = False
+    idp_simulado_usuarios: str = ""
+    idp_simulado_redirecciones: str = "http://localhost:8000/oficina/"
     # N3c: una aprobación sin decidir caduca a las 72 h (plazo propuesto en N4; lo fijan los socios) y un encargo se
     # puede posponer como mucho 7 días (propuesta: que nada quede apartado sin que nadie lo vuelva a ver).
     aprobacion_caduca_h: int = 72

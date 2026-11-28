@@ -125,6 +125,8 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 | [AGILE-MANIFESTO](#agile-manifesto) | Manifesto for Agile Software Development | buena-practica | media | vigente | draft |
 | [MAILCHIMP-VOZ](#mailchimp-voz) | Voice and Tone | Mailchimp Content Style Guide | buena-practica | media | vigente | draft |
 | [GOVUK-LENGUAJE-CLARO](#govuk-lenguaje-claro) | Use clear language (Writing to GOV.UK standards) | buena-practica | media | vigente | draft |
+| [RFC-7636-PKCE](#rfc-7636-pkce) | RFC 7636: Proof Key for Code Exchange by OAuth Public Clients | estandar-voluntario | alta | vigente | draft |
+| [RFC-9700-OAUTH-BCP](#rfc-9700-oauth-bcp) | RFC 9700 (BCP 240): Best Current Practice for OAuth 2.0 Security | estandar-voluntario | alta | vigente | draft |
 | [KEYCLOAK-SIZING](#keycloak-sizing) | Keycloak: Concepts for sizing CPU and memory resources | documentacion-producto | media | vigente | draft |
 | [KEYCLOAK-DB](#keycloak-db) | Keycloak: Configuring the database | documentacion-producto | media | vigente | draft |
 | [KEYCLOAK-ADMIN](#keycloak-admin) | Keycloak: Server Administration Guide | documentacion-producto | media | vigente | draft |
@@ -1333,6 +1335,26 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Consultada:** 2026-11-27 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
 - **Especialistas relacionados:** —
 - **Nota:** «Plain English is mandatory for all of GOV.UK.» Párrafos de 5 frases como mucho, partir las frases de más de 25 palabras, palabras cortas y sin jerga, el lenguaje que usan los usuarios. Base de las reglas de escritura (I1).
+
+<a id="rfc-7636-pkce"></a>
+### RFC-7636-PKCE
+- **Título:** RFC 7636: Proof Key for Code Exchange by OAuth Public Clients
+- **Autor u organismo:** IETF (N. Sakimura, J. Bradley, N. Agarwal)
+- **URL:** <https://www.rfc-editor.org/rfc/rfc7636>
+- **Tipo:** estandar-voluntario · **Jurisdicción:** Internacional · **Versión o fecha:** septiembre de 2015 (leída el 28/11/2026)
+- **Consultada:** 2026-11-28 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** draft
+- **Especialistas relacionados:** —
+- **Nota:** §4.1: el verificador, «with a minimum length of 43 characters and a maximum length of 128 characters». §4.2: «code_challenge = BASE64URL-ENCODE(SHA256(ASCII(code_verifier)))»; «If the client is capable of using "S256", it MUST use "S256"». §4.6: el servidor comprueba que «BASE64URL-ENCODE(SHA256(ASCII(code_verifier))) == code_challenge»; si no, error invalid_grant. Base del proveedor simulado y de la entrada de la oficina (S3b).
+
+<a id="rfc-9700-oauth-bcp"></a>
+### RFC-9700-OAUTH-BCP
+- **Título:** RFC 9700 (BCP 240): Best Current Practice for OAuth 2.0 Security
+- **Autor u organismo:** IETF (T. Lodderstedt, J. Bradley, A. Labunets, D. Fett)
+- **URL:** <https://www.rfc-editor.org/rfc/rfc9700>
+- **Tipo:** estandar-voluntario · **Jurisdicción:** Internacional · **Versión o fecha:** enero de 2025 (leída el 28/11/2026)
+- **Consultada:** 2026-11-28 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** draft
+- **Especialistas relacionados:** —
+- **Nota:** §2.1: para las direcciones de vuelta, «authorization servers MUST utilize exact string matching» (salvo el puerto en localhost de apps nativas). §2.1.1: «Public clients MUST use PKCE [RFC7636]»; «Authorization servers MUST support PKCE [RFC7636].»; «this advice applies to all kinds of OAuth clients, including web applications.» Base de S3b.
 
 <a id="keycloak-sizing"></a>
 ### KEYCLOAK-SIZING

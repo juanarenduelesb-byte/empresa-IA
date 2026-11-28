@@ -9,10 +9,16 @@
  * - N3c: con la API, posponer, caducar y las piezas (tareas) se guardan en PostgreSQL. La caducidad la decide la API
  *   (la oficina no caduca por su cuenta lo que está en la API) y la oficina la lee cada minuto. Lo que llega de la API
  *   se puede decidir desde esta oficina si espera el OK, salvo que lo pidiera quien está conectado.
+ * - S3b: «Entrar» usa el flujo de código de autorización con PKCE (RFC 7636, S256) contra el proveedor simulado de la
+ *   API (`/idp-simulado`, solo en local) y después lee `/yo` para enseñar quién ha entrado. «Salir» borra el token.
+ *   Con el proveedor real (D-033) cambian solo las direcciones de `ENTRADA`.
  */
 (function () {
   'use strict';
   var CLAVE = 'varios-api-token';
+  var CLAVE_PKCE = 'varios-api-pkce';
+  var ENTRADA = {autorizar: '/idp-simulado/authorize', token: '/idp-simulado/token', estado: '/idp-simulado/estado',
+    cliente: 'oficina'};
   // Estado de la API al que corresponde cada estado de la oficina.
   var DESTINO = {cola: 'PLANIFICADO', prog: 'PLANIFICADO', marcha: 'EN_EJECUCION', maqueta: 'EN_EJECUCION',
     revision: 'EN_QA', preg: 'PENDIENTE_INFO', aprob: 'PENDIENTE_APROBACION', hecha: 'ENTREGADO', rech: 'RECHAZADO'};
@@ -27,7 +33,7 @@
   var DESDE_TAREA = {queued: 'marcha', running: 'marcha', needs_approval: 'preg', blocked: 'preg', succeeded: 'hecha',
     failed: 'rech', cancelled: 'rech'};
   var A = {activa: false, base: '', token: '', grafo: null, colas: {}, ops: null, avisado: {}, apis: {}, yo: '',
-    sondeo: null};
+    sondeo: null, quien: null, entrada: false};
 
   function cab() { return {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + A.token}; }
   async function llamar(metodo, ruta, cuerpo) {
@@ -268,8 +274,9 @@
     var def = await llamar('GET', '/definiciones/encargo');
     A.grafo = def.transiciones; A.activa = true;
     try { sessionStorage.setItem(CLAVE, token); } catch (e) { /* sin almacén: vale para esta visita */ }
-    try { A.yo = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; }
-    catch (e) { A.yo = ''; }
+    // Quién ha entrado lo dice la API (`/yo`, con nombre y roles de la base), no lo que se lea del token.
+    A.quien = await llamar('GET', '/yo');
+    A.yo = A.quien.usuario_id || '';
     var n = await leer();
     A.ops.estado();
     // La caducidad la decide la API: se vuelve a leer cada minuto para que la oficina la vea sin recargar.
@@ -277,12 +284,56 @@
     return n;
   }
 
+  function b64url(bytes) {
+    var t = '';
+    for (var i = 0; i < bytes.length; i++) t += String.fromCharCode(bytes[i]);
+    return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function vuelta() { return location.origin + location.pathname; }
+
+  // S3b: «Entrar». PKCE con S256: verificador aleatorio de 43 caracteres y reto = base64url(SHA-256(verificador)).
+  async function entrar() {
+    var verificador = b64url(crypto.getRandomValues(new Uint8Array(32)));
+    var reto = b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verificador))));
+    var estado = b64url(crypto.getRandomValues(new Uint8Array(16)));
+    sessionStorage.setItem(CLAVE_PKCE, JSON.stringify({v: verificador, s: estado}));
+    var q = new URLSearchParams({response_type: 'code', client_id: ENTRADA.cliente, redirect_uri: vuelta(),
+      state: estado, code_challenge: reto, code_challenge_method: 'S256'});
+    location.assign(A.base + ENTRADA.autorizar + '?' + q.toString());
+  }
+
+  // A la vuelta del proveedor: comprueba `state`, canjea el código con el verificador y limpia la dirección.
+  async function volverDeEntrar() {
+    var q = new URLSearchParams(location.search);
+    if (!q.get('code')) return '';
+    history.replaceState(null, '', location.pathname + location.hash);
+    var guardado = null;
+    try { guardado = JSON.parse(sessionStorage.getItem(CLAVE_PKCE) || 'null'); } catch (e) { guardado = null; }
+    sessionStorage.removeItem(CLAVE_PKCE);
+    if (!guardado || guardado.s !== q.get('state')) throw new Error('la vuelta no corresponde a esta entrada');
+    var r = await fetch(A.base + ENTRADA.token, {method: 'POST', body: new URLSearchParams({
+      grant_type: 'authorization_code', code: q.get('code'), redirect_uri: vuelta(), client_id: ENTRADA.cliente,
+      code_verifier: guardado.v})});
+    var d = await r.json().catch(function () { return {}; });
+    if (!r.ok || !d.access_token) throw new Error(d.error_description || 'el proveedor no ha dado el token');
+    return d.access_token;
+  }
+
+  function salir() {
+    try { sessionStorage.removeItem(CLAVE); } catch (e) { /* nada guardado */ }
+    if (A.sondeo) { clearInterval(A.sondeo); A.sondeo = null; }
+    A.token = ''; A.activa = false; A.quien = null; A.yo = '';
+    if (A.ops) A.ops.estado();
+  }
+
   async function iniciar(ops) {
     A.ops = ops;
     if (!/^https?:$/.test(location.protocol) || location.pathname.indexOf('/oficina') !== 0) return false;
     A.base = location.origin;
     try { var r = await fetch(A.base + '/health'); if (!r.ok) return false; } catch (e) { return false; }
+    try { A.entrada = (await fetch(A.base + ENTRADA.estado)).ok; } catch (e) { A.entrada = false; }
     var token = '';
+    try { token = await volverDeEntrar(); } catch (e) { ops.toast('No se ha podido entrar: ' + e.message); }
     var m = /(?:^#|&)token=([^&]+)/.exec(location.hash || '');
     if (m) { token = decodeURIComponent(m[1]); history.replaceState(null, '', location.pathname + location.search); }
     if (!token) { try { token = sessionStorage.getItem(CLAVE) || ''; } catch (e) { token = ''; } }
@@ -295,9 +346,11 @@
   }
 
   window.VariosAPI = {
-    iniciar: iniciar, guardar: guardar, conectar: conectar, leer: leer,
+    iniciar: iniciar, guardar: guardar, conectar: conectar, leer: leer, entrar: entrar, salir: salir,
+    // S3b: quién ha entrado según la API (`/yo`) y si hay un proveedor de entrada en esta dirección.
+    quien: function () { return A.quien; }, entradaDisponible: function () { return !!A.entrada; },
     activa: function () { return A.activa; }, disponible: function () { return !!A.disponible; },
-    // Quién está conectado (el `sub` del token), solo para avisar en pantalla: quien manda es la API.
+    // Quién está conectado (su identificador según `/yo`), solo para avisar en pantalla: quien manda es la API.
     yo: function () { return A.yo; },
     // Si la API guarda la caducidad de este encargo, la oficina no lo caduca por su cuenta.
     caducaEnApi: function (t) { return A.activa && !!(t && t.api && t.api.id && (t.api.aprobacion || t.apiLectura)); },

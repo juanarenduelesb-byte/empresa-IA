@@ -421,6 +421,8 @@ nav.mtab{display:block;position:fixed;left:0;right:0;bottom:0;z-index:78;padding
   <div class="logo"><span class="mk" aria-hidden="true"><i></i><i></i><i></i></span>varios <small>· oficina de agentes</small></div>
   <span class="status" id="status">Conectando…</span>
   <button class="status demo" id="bApi" type="button" hidden>Conectar API</button>
+  <span class="status live" id="quien" hidden></span>
+  <button class="status demo" id="bSalir" type="button" hidden>Salir</button>
   <div class="clock" aria-live="off"><b id="ck">--:--</b><span id="ckd"></span></div>
   <div class="spacer"></div>
   <nav class="nav" aria-label="Secciones de la oficina">
@@ -1256,7 +1258,11 @@ function layout(W,H,pad){
 // ======================= PANEL =======================
 function setStatus(){var s=document.getElementById('status');if(S.sample){s.className='status live';s.textContent='En vivo · Claude'}else{s.className='status demo';s.textContent='Demostración · sin Claude'};s.title=S.db?'Los encargos se guardan y se comparten con quien tenga acceso a esta oficina.':'Los encargos se guardan solo en este navegador.';
   var V=window.VariosAPI,b=document.getElementById('bApi');if(!V||!b)return;b.hidden=!V.disponible();
+  var w=document.getElementById('quien'),x=document.getElementById('bSalir'),yo=V.activa()&&V.quien?V.quien():null;
+  if(w){w.hidden=!yo;w.textContent=yo?yo.nombre:'';w.title=yo?('Has entrado como '+yo.nombre+' · '+yo.cliente+(yo.roles&&yo.roles.length?' · '+yo.roles.join(', '):'')+'. Lo dice la API, no la oficina.'):''}
+  if(x)x.hidden=!yo;
   if(V.activa()){b.textContent='API · PostgreSQL';b.className='status live';b.title='Los encargos se guardan también en PostgreSQL a través de la API (D-028).'}
+  else if(V.entradaDisponible&&V.entradaDisponible()){b.textContent='Entrar';b.className='status demo';b.title='Entra con tu usuario (proveedor de identidad simulado, solo en local, S3b).'}
   else{b.textContent='Conectar API';b.className='status demo';b.title='La API está disponible: pega un token para guardar los encargos en PostgreSQL.'}}
 var API_OPS={toast:function(m){toast(m)},estado:function(){setStatus()},tareas:function(){return S.tasks},
   guardarApi:function(id,api){var x=clone(S.tasks[id]);if(!x.id)return;x.api=api;if(api.aprobacion&&api.caduca&&x.status==='aprob')x.caduca=api.caduca;put('tasks',id,x)},
@@ -2131,8 +2137,10 @@ function openClients(){
 q('bcard').onclick=function(){openBrain()};
 function topH(){document.documentElement.style.setProperty('--toph',(document.querySelector('.top').offsetHeight+5)+'px')}topH();window.addEventListener('resize',topH);hint();
 lsLoad();setStatus();buildScene();render();
-if(window.VariosAPI){VariosAPI.iniciar(API_OPS).then(function(ok){if(ok)toast('Conectada a la API: los encargos se guardan en PostgreSQL.')});
+if(window.VariosAPI){VariosAPI.iniciar(API_OPS).then(function(ok){if(ok){var y=VariosAPI.quien();toast((y?'Has entrado como '+y.nombre+'. ':'')+'Conectada a la API: los encargos se guardan en PostgreSQL.')}});
+  q('bSalir').onclick=function(){VariosAPI.salir();toast('Has salido. Los encargos de la API ya no se leen ni se escriben desde esta pestaña.')};
   q('bApi').onclick=function(){if(VariosAPI.activa()){VariosAPI.leer().then(function(n){toast(n+' encargos en la API')}).catch(function(e){toast('API: '+e.message)});return}
+    if(VariosAPI.entradaDisponible&&VariosAPI.entradaDisponible()){VariosAPI.entrar().catch(function(e){toast('No se ha podido entrar: '+e.message)});return}
     var t=prompt('Token de la API (solo desarrollo, datos inventados):');if(t)VariosAPI.conectar(t.trim()).then(function(n){toast('Conectada a la API: '+n+' encargos.')}).catch(function(e){toast('La API no acepta el token: '+e.message)})}}
 clock();setInterval(clock,20000);if(homeWanted())openHome();else setNav('bAg');
 fetch('agentes.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(loadFichas).catch(function(){});

@@ -18,7 +18,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 from sqlalchemy import Engine, select
 
-from varios.db.modelos import RIESGOS, Usuario
+from varios.db.modelos import RIESGOS, Cliente, Usuario
 from varios.db.repositorio import MAQUINA, MAQUINA_TAREA, ClaveReutilizada, NoEncontrado, Repositorio
 from varios.db.sesion import motor, sesion_de_cliente
 from varios.procesos.motor import AprobacionInvalida, Identidad, TransicionInvalida
@@ -265,3 +265,16 @@ def auditoria(encargo_id: uuid.UUID, ctx: Ctx) -> list[dict]:
     with ctx.abrir() as repo:
         return [{"id": e.id, "momento": e.momento.isoformat(), "actor": e.actor, "accion": e.accion, "objeto": e.objeto,
                  "antes": e.antes, "despues": e.despues, "motivo": e.motivo} for e in repo.eventos(encargo_id)]
+
+
+@router.get("/yo")
+def yo(c: Annotated[Credencial, Depends(credencial)], engine: Annotated[Engine, Depends(obtener_motor)]) -> dict:
+    """Quién ha entrado (S3b), para que la oficina lo enseñe. Todo sale del token verificado y de la base: nombre,
+    cliente y roles de Varios, nunca de lo que diga el token sobre ellos."""
+    with sesion_de_cliente(engine, c.cliente_id) as s:
+        u = s.scalar(select(Usuario).where(Usuario.id == c.usuario_id, Usuario.cliente_id == c.cliente_id))
+        if u is None or not u.activo:
+            raise _no_autenticado()
+        cliente = s.get(Cliente, c.cliente_id)
+        return {"usuario_id": str(u.id), "nombre": u.nombre, "cliente_id": str(c.cliente_id),
+                "cliente": cliente.nombre if cliente else "", "roles": list(u.roles or []), "es_persona": u.es_persona}

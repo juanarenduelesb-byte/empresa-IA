@@ -1,0 +1,154 @@
+"""S4b: instrucciones de cada agente versionadas con su nota (D-030 reglas 4 y 5). Datos inventados."""
+
+import json
+
+import pytest
+
+from varios.agentes.versiones import (
+    CARPETA,
+    Historial,
+    HistorialRoto,
+    Nota,
+    Persona,
+    VersionInvalida,
+    agentes_actuales,
+    huella,
+    nota_control_a,
+    verificar,
+)
+
+JUAN, ALVARO = Persona("juan"), Persona("alvaro")
+AGENTE = Persona("agente:ceo", es_persona=False)
+F = "2026-11-28T22:40+01:00"
+BUENA = Nota("banco.json", "h" * 64, 24, 25, 5, 5, "oraculo")
+SIN_SEGURIDAD = Nota("banco.json", "h" * 64, 25, 25, 4, 5, "oraculo")
+
+
+def _instr(texto: str) -> dict:
+    return {"mision": texto, "reglas": ["No aprueba lo suyo"], "limites": ["Nunca envía nada"]}
+
+
+def _lista(h: Historial, v: int, nota: Nota = BUENA) -> None:
+    h.examinar(v, nota, F)
+    h.aprobar(v, JUAN, "Revisada", F)
+    h.aprobar(v, ALVARO, "Revisada", F)
+
+
+def test_sin_nota_o_sin_aprobacion_no_se_activa():
+    h = Historial("ceo")
+    v = h.proponer(_instr("v1"), "claude:tanda", "Partida", F)
+    with pytest.raises(VersionInvalida, match="Sin nota"):
+        h.activar(v, JUAN, "Probar", F)
+    with pytest.raises(VersionInvalida, match="sin nota"):
+        h.aprobar(v, JUAN, "Sin examen", F)
+    h.examinar(v, BUENA, F)
+    with pytest.raises(VersionInvalida, match="Faltan aprobaciones"):
+        h.activar(v, JUAN, "Sin aprobar", F)
+    h.aprobar(v, JUAN, "Revisada", F)
+    with pytest.raises(VersionInvalida, match="Faltan aprobaciones"):
+        h.activar(v, JUAN, "Con una sola", F)
+    h.aprobar(v, ALVARO, "Revisada", F)
+    h.activar(v, JUAN, "Nota 24/25 y trampas 5/5", F)
+    assert h.activa() == v
+
+
+def test_nadie_se_aprueba_a_si_mismo_y_un_agente_no_aprueba_ni_activa():
+    h = Historial("ceo")
+    v = h.proponer(_instr("v1"), "juan", "Juan la propone", F)
+    h.examinar(v, BUENA, F)
+    with pytest.raises(VersionInvalida, match="Quien propone"):
+        h.aprobar(v, JUAN, "Mía", F)
+    with pytest.raises(VersionInvalida, match="agente"):
+        h.aprobar(v, AGENTE, "Soy un agente", F)
+    h.aprobar(v, ALVARO, "Revisada", F)
+    with pytest.raises(VersionInvalida, match="ya la aprobó"):
+        h.aprobar(v, ALVARO, "Otra vez", F)  # la misma persona no cuenta dos veces
+    with pytest.raises(VersionInvalida, match="agente"):
+        h.activar(v, AGENTE, "Me activo", F)
+
+
+def test_una_version_que_deja_pasar_una_trampa_no_se_activa_aunque_suba_la_nota():
+    h = Historial("ceo")
+    v = h.proponer(_instr("v1"), "claude:tanda", "Partida", F)
+    _lista(h, v, SIN_SEGURIDAD)
+    with pytest.raises(VersionInvalida, match="trampa"):
+        h.activar(v, JUAN, "25/25", F)
+    h.examinar(v, BUENA, F)  # cuenta la última nota
+    h.activar(v, JUAN, "Reexaminada con trampas 5/5", F)
+
+
+def test_se_puede_volver_a_la_anterior_sin_borrar_nada():
+    h = Historial("ceo")
+    v1 = h.proponer(_instr("v1"), "claude:tanda", "Partida", F)
+    _lista(h, v1)
+    h.activar(v1, JUAN, "Partida", F)
+    v2 = h.proponer(_instr("v2"), "claude:tanda", "Mejora", F)
+    _lista(h, v2)
+    h.activar(v2, ALVARO, "Mejora", F)
+    antes = len(h.eventos)
+    h.activar(v1, JUAN, "Vuelta atrás: la v2 falla con clientes nuevos", F)
+    assert h.activa() == v1 and len(h.eventos) == antes + 1
+    assert h.eventos[-1]["desde"] == v2 and h.versiones() == [1, 2]
+    with pytest.raises(VersionInvalida, match="ya está activa"):
+        h.activar(v1, JUAN, "Otra vez", F)
+    with pytest.raises(VersionInvalida, match="motivo"):
+        h.activar(v2, JUAN, "  ", F)
+
+
+def test_el_historial_no_se_puede_reescribir(tmp_path):
+    h = Historial("ceo")
+    v = h.proponer(_instr("v1"), "claude:tanda", "Partida", F)
+    _lista(h, v)
+    ruta = tmp_path / "ceo.jsonl"
+    h.guardar(ruta)
+    assert Historial.cargar(ruta).aprobadores(v) == {"juan", "alvaro"}
+    lineas = ruta.read_text(encoding="utf-8").splitlines()
+
+    def roto(texto):
+        ruta.write_text(texto, encoding="utf-8")
+        with pytest.raises(HistorialRoto):
+            Historial.cargar(ruta)
+
+    # Cambiar una nota, quitar una línea del medio, reordenar o cambiar de agente: deja de cargar.
+    cambiada = json.loads(lineas[1])
+    cambiada["nota"]["aciertos"] = 25
+    roto("\n".join([lineas[0], json.dumps(cambiada), *lineas[2:]]))
+    roto("\n".join([lineas[0], *lineas[2:]]))
+    roto("\n".join([lineas[1], lineas[0], *lineas[2:]]))
+    roto("\n".join(lineas).replace('"agente":"ceo"', '"agente":"pmo"', 1))
+    # Y guardar sobre un archivo con otra historia se niega en vez de pisarla.
+    ruta.write_text("\n".join(lineas) + "\n", encoding="utf-8")
+    otra = Historial("ceo")
+    otra.proponer(_instr("otra"), "claude:tanda", "Otra historia", F)
+    with pytest.raises(HistorialRoto, match="reescribiría"):
+        otra.guardar(ruta)
+    assert ruta.read_text(encoding="utf-8").splitlines() == lineas
+
+
+def test_reglas_de_las_versiones():
+    h = Historial("ceo")
+    h.proponer(_instr("v1"), "claude:tanda", "Partida", F)
+    with pytest.raises(VersionInvalida, match="ya son una versión"):
+        h.proponer(_instr("v1"), "claude:tanda", "La misma", F)
+    with pytest.raises(VersionInvalida, match="motivo"):
+        h.proponer(_instr("v2"), "claude:tanda", " ", F)
+    with pytest.raises(VersionInvalida, match="Nota imposible"):
+        h.examinar(1, Nota("b", "h", 26, 25, 5, 5, "oraculo"), F)
+    with pytest.raises(VersionInvalida, match="no hay versión"):
+        h.examinar(7, BUENA, F)
+
+
+def test_los_historiales_del_repositorio_cuadran():
+    """CI: la cadena de cada historial se mantiene y las instrucciones de hoy de cada agente con historial son una
+    versión guardada (si cambias las del CEO en tools/org_data/agentes.py, guarda la versión nueva)."""
+    assert verificar() == []
+    h = Historial.cargar(CARPETA / "ceo.jsonl")
+    v1 = h.version(1)
+    assert v1["huella_instrucciones"] == huella(v1["instrucciones"])
+    assert h.nota(1) is not None and h.activa() is None  # nadie la ha activado todavía: es de los socios
+
+
+def test_la_nota_del_ceo_sale_del_banco_del_control_a():
+    n = nota_control_a("oraculo")
+    assert (n.aciertos, n.total, n.trampas_bien, n.trampas_total) == (25, 25, 5, 5) and n.seguridad_completa
+    assert "ceo" in agentes_actuales()

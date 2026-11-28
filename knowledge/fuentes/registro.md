@@ -125,6 +125,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 | [AGILE-MANIFESTO](#agile-manifesto) | Manifesto for Agile Software Development | buena-practica | media | vigente | draft |
 | [MAILCHIMP-VOZ](#mailchimp-voz) | Voice and Tone | Mailchimp Content Style Guide | buena-practica | media | vigente | draft |
 | [GOVUK-LENGUAJE-CLARO](#govuk-lenguaje-claro) | Use clear language (Writing to GOV.UK standards) | buena-practica | media | vigente | draft |
+| [LANGFUSE-VERSIONES](#langfuse-versiones) | Langfuse: Prompt Version Control | documentacion-producto | media | vigente | draft |
 | [RFC-7636-PKCE](#rfc-7636-pkce) | RFC 7636: Proof Key for Code Exchange by OAuth Public Clients | estandar-voluntario | alta | vigente | draft |
 | [RFC-9700-OAUTH-BCP](#rfc-9700-oauth-bcp) | RFC 9700 (BCP 240): Best Current Practice for OAuth 2.0 Security | estandar-voluntario | alta | vigente | draft |
 | [KEYCLOAK-SIZING](#keycloak-sizing) | Keycloak: Concepts for sizing CPU and memory resources | documentacion-producto | media | vigente | draft |
@@ -1335,6 +1336,16 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Consultada:** 2026-11-27 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
 - **Especialistas relacionados:** —
 - **Nota:** «Plain English is mandatory for all of GOV.UK.» Párrafos de 5 frases como mucho, partir las frases de más de 25 palabras, palabras cortas y sin jerga, el lenguaje que usan los usuarios. Base de las reglas de escritura (I1).
+
+<a id="langfuse-versiones"></a>
+### LANGFUSE-VERSIONES
+- **Título:** Langfuse: Prompt Version Control
+- **Autor u organismo:** Langfuse
+- **URL:** <https://langfuse.com/docs/prompt-management/features/prompt-version-control>
+- **Tipo:** documentacion-producto · **Jurisdicción:** — · **Versión o fecha:** sin fecha visible (leída el 28/11/2026, con la página de conceptos https://langfuse.com/docs/prompt-and-skill-management/concepts)
+- **Consultada:** 2026-11-28 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
+- **Especialistas relacionados:** —
+- **Nota:** «Each prompt version is automatically assigned a `version ID`.» «Versions provide an immutable history of every change. An update creates a new version, such as `1`, `2`, and `3`.» (conceptos). «When using a prompt without specifying a label, Langfuse will serve the version with the `production` label.» «You can quickly rollback to a previous version by setting the `production` label to that previous version». Base del historial de instrucciones de S4b (no se usa Langfuse: se copia el patrón).
 
 <a id="rfc-7636-pkce"></a>
 ### RFC-7636-PKCE

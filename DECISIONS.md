@@ -297,6 +297,15 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Pruebas: `tests/db/test_entrada_socios.py`. Documentado en docs/24 y docs/31.
 - Estado: propuesta.
 
+## D-036 — Las versiones de las instrucciones de cada agente se guardan en un historial de solo añadir en el repositorio
+- Fecha: 2026-11-28 (tanda de las 22:00, S4b)
+- Decisión (propuesta): cada agente con examen tiene `processes/versiones-instrucciones/<agente>.jsonl`, de solo añadir y encadenado con huellas SHA-256: versión (número, fecha, autor, motivo e instrucciones), examen (nota con el banco y su huella), aprobaciones y activaciones. Activar pide nota, todas las trampas detectadas y **dos** aprobaciones de personas distintas de quien la propuso (D-030 regla 4 pide los dos en procesos con techo A2; como los agentes aún no tienen techo asignado, se aplica lo más estricto). Volver atrás es activar otra vez una versión anterior. CI comprueba la cadena y que las instrucciones de hoy de cada agente con historial están versionadas. Sin paquetes nuevos (`hashlib`, `json`).
+- Motivo: S4b y D-030 regla 5; patrón de versiones inmutables y etiqueta que se mueve para volver atrás de Langfuse (`LANGFUSE-VERSIONES`), sin añadir Langfuse. En el repositorio, cada cambio queda además en la historia de Git y lo revisa un socio.
+- Alternativas: una tabla en PostgreSQL con disparadores contra UPDATE y DELETE, como la auditoría (mejor cuando la oficina apruebe desde la API; las instrucciones hoy viven en el repositorio, no por cliente); Langfuse Prompt Management (una herramienta más; se mira en la semana 4 para la observabilidad).
+- Riesgo: quitar las últimas líneas no rompe la cadena. Mitigación: revisión en GitHub; propuesta de apuntar la última huella en otro sitio (por ejemplo, en cada activación aprobada en la API) cuando exista.
+- Pendiente de los socios: activar la versión 1 del CEO (hoy sin activar) y confirmar si basta un socio fuera de los procesos A2.
+- Estado: propuesta.
+
 ## Decisiones pendientes (con fecha límite)
 | Decisión | Quién | Antes de |
 |---|---|---|

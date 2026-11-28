@@ -5,17 +5,17 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 5315 nodos: seccion 4545, documento 395, fuente 150, habilidad 65, proceso 38, decision 35, especialista 34, agente 34, puerta 12, departamento 7.
-- 7820 relaciones: 64 % EXTRACTADAS (escritas en la fuente), 35 % INFERIDAS (temas compartidos, con puntuación) y 81 AMBIGUAS (para revisar).
-- 14 comunidades de temas.
+- 5322 nodos: seccion 4549, documento 396, fuente 151, habilidad 65, proceso 38, decision 36, especialista 34, agente 34, puerta 12, departamento 7.
+- 7838 relaciones: 64 % EXTRACTADAS (escritas en la fuente), 35 % INFERIDAS (temas compartidos, con puntuación) y 83 AMBIGUAS (para revisar).
+- 13 comunidades de temas.
 
 ## Nodos centrales
 
 Lo que más cosas conecta. Si cambia, cambia mucho.
 
 1. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 258 conexiones
-2. **Registro de decisiones** (`DECISIONS.md`) · 145 conexiones
-3. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 125 conexiones
+2. **Registro de decisiones** (`DECISIONS.md`) · 148 conexiones
+3. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 128 conexiones
 4. **Índice del conocimiento de Varios** (`knowledge/INDEX.md`) · 123 conexiones
 5. **Guia de Arranque Proyecto v1.4 Diseno Cerrado** (`docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md`) · 87 conexiones
 6. **Catálogo de procesos P01–P38** (`processes/catalog/README.md`) · 84 conexiones
@@ -30,16 +30,16 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
-- **Registro de fuentes** · intermediación 0.149 · une la comunidad 1 con 2, 3, 4, 5, 6, 7
-- **Habilidades de los agentes** · intermediación 0.051 · une la comunidad 2 con 0, 3, 4, 5, 6, 7
-- **Registro de decisiones** · intermediación 0.047 · une la comunidad 3 con 1, 2, 4, 5, 6, 7
-- **Trabajo nocturno de Claude** · intermediación 0.042 · une la comunidad 3 con 1, 2, 4, 5, 6, 7
+- **Registro de fuentes** · intermediación 0.144 · une la comunidad 1 con 2, 3, 4, 5, 6, 7
+- **Registro de decisiones** · intermediación 0.051 · une la comunidad 2 con 1, 3, 4, 5, 6, 7
+- **Habilidades de los agentes** · intermediación 0.05 · une la comunidad 3 con 0, 2, 4, 5, 6, 7
+- **Trabajo nocturno de Claude** · intermediación 0.042 · une la comunidad 2 con 1, 3, 4, 5, 6, 7
 - **L2 (puerta técnica)** · intermediación 0.024 · une la comunidad 12 con 1, 2, 3, 4, 5, 6
-- **Índice del conocimiento de Varios** · intermediación 0.017 · une la comunidad 6 con 1, 2, 3, 4, 5, 7
-- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.014 · une la comunidad 10 con 2, 3, 4, 6, 7, 8
+- **Índice del conocimiento de Varios** · intermediación 0.019 · une la comunidad 6 con 1, 2, 3, 4, 5, 7
+- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.016 · une la comunidad 10 con 2, 3, 4, 6, 7, 8
 - **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.012 · une la comunidad 5 con 1, 2, 3, 4, 6, 7
-- **Estudios** · intermediación 0.009 · une la comunidad 13 con 1, 2, 3, 4, 5, 6
-- **Arquitecto de procesos** · intermediación 0.009 · une la comunidad 2 con 0, 1, 3, 5, 6, 7
+- **Estudios** · intermediación 0.009 · une la comunidad 2 con 1, 3, 4, 5, 6, 7
+- **Administración** · intermediación 0.008 · une la comunidad 3 con 0, 1, 7, 11, 12
 
 ## Conexiones sorprendentes
 
@@ -66,13 +66,13 @@ Cohesión 0.05 · 108 nodos: Legal y privacidad; Arquitecto de procesos; Segurid
 
 Cohesión 0.06 · 102 nodos: Registro de fuentes; Coordinación sectorial y seguros; Responsable de cumplimiento normativo; Experto en sanidad privada; Experto en servicios financieros no bancarios; Especialista legal y privacidad; Catálogo de excepciones al abrir un siniestro; Experto en logística y transporte (y 94 más)
 
-### 2 · claude/habilidades · Habilidades de los agentes y Administración
+### 2 · docs · Registro de decisiones y Trabajo nocturno de Claude
+
+Cohesión 0.07 · 98 nodos: Registro de decisiones; Trabajo nocturno de Claude; Base de datos (D-023, propuesta); Informe de la mañana · 27/11/2026; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a); Plan maestro: la empresa completa, sin que se escape nada; Informe de la mañana · 26/11/2026 (y 90 más)
+
+### 3 · claude/habilidades · Habilidades de los agentes y Administración
 
 Cohesión 0.1 · 97 nodos: Habilidades de los agentes; Administración; Experto en asesorías y despachos; Backend; Arquitecto de procesos; Agentes de la oficina; Jefe comercial; Director financiero (y 89 más)
-
-### 3 · docs · Registro de decisiones y Trabajo nocturno de Claude
-
-Cohesión 0.08 · 87 nodos: Registro de decisiones; Trabajo nocturno de Claude; Base de datos (D-023, propuesta); Informe de la mañana · 27/11/2026; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a); Plan maestro: la empresa completa, sin que se escape nada; Informe de la mañana · 26/11/2026 (y 79 más)
 
 ### 4 · processes/runbooks · Auditoría de agentes y habilidades frente a los procesos (M-040) y Dependencias entre procesos
 
@@ -96,7 +96,7 @@ Cohesión 0.47 · 38 nodos: P22 · Gestión de errores y reintentos; Catálogo d
 
 ### 9 · knowledge/plantillas · Matriz de aprobaciones · BORRADOR y Plantillas de entregables al cliente (E1)
 
-Cohesión 0.21 · 33 nodos: G0 (puerta de cliente); L0 (puerta técnica); Matriz de aprobaciones · BORRADOR; Plantillas de entregables al cliente (E1); Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA); G2 (puerta de cliente); G6 (puerta de cliente); Rúbrica de calidad de entregables y listas de comprobación (C3) (y 25 más)
+Cohesión 0.21 · 33 nodos: G0 (puerta de cliente); L0 (puerta técnica); Matriz de aprobaciones · BORRADOR; Plantillas de entregables al cliente (E1); G2 (puerta de cliente); Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA); G6 (puerta de cliente); Rúbrica de calidad de entregables y listas de comprobación (C3) (y 25 más)
 
 ### 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Flujo ceo
 
@@ -109,10 +109,6 @@ Cohesión 0.19 · 31 nodos: Experto en asesorías, gestorías y despachos; Espec
 ### 12 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
 Cohesión 0.29 · 19 nodos: Acta de protección de la IA y examen de 50 casos; L2 (puerta técnica); Conversaciones con IA y evaluación; Reunión: IA y evaluación y Seguridad; Conversaciones con CEO digital; Conversaciones con Registro de decisiones; Conversaciones con Bibliotecario; Plan de construcción · 18/11/2026 → 12/02/2027 (y 11 más)
-
-### 13 · knowledge/estudios · Estudios y Integraciones
-
-Cohesión 0.43 · 8 nodos: Estudios; Integraciones; Motor de conocimiento; Contratos de datos; Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026); Pruebas de integración; Conocimiento; Conectores
 
 ## Huecos
 
@@ -138,16 +134,16 @@ Cohesión 0.43 · 8 nodos: Estudios; Integraciones; Motor de conocimiento; Contr
 _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 
 - **¿Por qué «Registro de fuentes» conecta la comunidad 1 con las comunidades 2, 3, 4, 5?**
-  _Intermediación alta (0.149): es un puente entre temas._
-- **¿Por qué «Habilidades de los agentes» conecta la comunidad 2 con las comunidades 0, 3, 4, 5?**
+  _Intermediación alta (0.144): es un puente entre temas._
+- **¿Por qué «Registro de decisiones» conecta la comunidad 2 con las comunidades 1, 3, 4, 5?**
   _Intermediación alta (0.051): es un puente entre temas._
-- **¿Por qué «Registro de decisiones» conecta la comunidad 3 con las comunidades 1, 2, 4, 5?**
-  _Intermediación alta (0.047): es un puente entre temas._
+- **¿Por qué «Habilidades de los agentes» conecta la comunidad 3 con las comunidades 0, 2, 4, 5?**
+  _Intermediación alta (0.05): es un puente entre temas._
 - **¿Se aprueba D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo? Sigue en propuesta y la citan 24 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._
-- **¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 20 secciones.**
+- **¿Se aprueba D-030 · La oficina mejora evolucionando sus instrucciones contra un examen, no sus modelos? Sigue en propuesta y la citan 20 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._
-- **¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 17 secciones.**
+- **¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 20 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._
 - **¿Deberían enlazarse «knowledge/plantillas/entregables/02-informe-diagnostico.md» y «processes/templates/proceso-cliente.md»?**
   _Tratan lo mismo (relación INFERIDA 0.85) pero no se citan._

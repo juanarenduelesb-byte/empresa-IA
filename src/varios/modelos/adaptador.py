@@ -7,7 +7,9 @@
   los de una petición mal hecha.
 - Registro por llamada: proveedor, modelo, propósito, tokens de entrada y salida, coste (solo si hay precio
   configurado: no se inventa), duración, intentos y resultado. **Nunca el texto** de la petición ni de la respuesta:
-  puede llevar datos de clientes. Solo una huella para casar llamadas repetidas.
+  puede llevar datos de clientes. Solo una huella para casar llamadas repetidas del mismo adaptador, con una clave
+  aleatoria de ese adaptador (HMAC): sin la clave no se puede comprobar si un texto corto (una póliza, un DNI) es el
+  de una llamada calculando su SHA-256 (repaso del 28/11).
 - `ProveedorClaude` está preparado pero no se usa en CI: sin `VARIOS_ANTHROPIC_API_KEY` falla con un mensaje claro
   al crearlo, nunca en silencio. Habla con la API de mensajes con la biblioteca estándar (sin el SDK de Anthropic).
   Cabeceras, códigos de error y campos de uso son los que conocemos de la API; **sin confirmar** contra su
@@ -17,8 +19,10 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import os
+import secrets
 import time
 import urllib.error
 import urllib.request
@@ -95,6 +99,7 @@ class Adaptador:
     dormir: Callable[[float], None] | None = None
     reloj: Callable[[], float] = time.monotonic
     registro: list[Llamada] = field(default_factory=list)
+    _clave_huella: bytes = field(default_factory=lambda: secrets.token_bytes(32), repr=False)
 
     def completar(self, p: Peticion) -> Respuesta:
         if p.max_tokens > self.tope_tokens:
@@ -102,7 +107,8 @@ class Adaptador:
         inicio, intentos = self.reloj(), 0
         llamada = Llamada(momento=datetime.now(UTC).isoformat(timespec="seconds"), proveedor=self.proveedor.nombre,
                           modelo=self.proveedor.modelo, proposito=p.proposito,
-                          huella_peticion=hashlib.sha256(f"{p.sistema}\0{p.mensaje}".encode()).hexdigest()[:16])
+                          huella_peticion=hmac.new(self._clave_huella, f"{p.sistema}\0{p.mensaje}".encode(),
+                                                           hashlib.sha256).hexdigest()[:16])
 
         def intento() -> Respuesta:
             nonlocal intentos

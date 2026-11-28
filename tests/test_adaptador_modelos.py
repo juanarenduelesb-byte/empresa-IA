@@ -91,6 +91,12 @@ def test_registro_de_coste_y_tokens_sin_el_texto():
     assert x["tokens_entrada"] > 0 and x["tokens_salida"] == 3 and x["coste_eur"] is not None
     assert x["proposito"] == "prueba:1" and len(x["huella_peticion"]) == 16
     assert "HOG-0001" not in json.dumps(x) and "Sistema de prueba" not in json.dumps(x)
+    # La huella casa llamadas repetidas del mismo adaptador, pero no es el SHA-256 del texto (repaso del 28/11).
+    a.completar(P)
+    assert a.registro[1].huella_peticion == x["huella_peticion"]
+    import hashlib
+
+    assert x["huella_peticion"] != hashlib.sha256(f"{P.sistema}\0{P.mensaje}".encode()).hexdigest()[:16]
     # Sin precio configurado, el coste queda vacío: no se inventa.
     b = Adaptador(ProveedorSimulado(lambda p: "x"))
     b.completar(P)

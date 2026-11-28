@@ -32,6 +32,10 @@ CAMPOS = ("mision", "responsabilidades", "procedimiento", "reglas", "criterio", 
 # así que se piden los dos siempre (lo más estricto; propuesta en D-036).
 APROBACIONES_NECESARIAS = 2
 GENESIS = "0" * 64
+TIPOS = ("version", "examen", "aprobacion", "activacion")
+# Identificadores que nunca son de una persona: los agentes de la oficina y las tandas de Claude (como el autor de la
+# versión 1 del CEO, «claude:tanda-22:00»). Ninguno aprueba ni activa, diga lo que diga quien llama.
+NO_PERSONAS = ("agente:", "claude:")
 
 
 class VersionInvalida(Exception):
@@ -80,13 +84,43 @@ def instrucciones_de(agente: dict) -> dict:
     return {k: agente.get(k) for k in CAMPOS}
 
 
+def _es_persona(quien: Persona) -> bool:
+    return quien.es_persona and not quien.id.startswith(NO_PERSONAS)
+
+
 class Historial:
     def __init__(self, agente: str, eventos: list[dict] | None = None):
         self.agente = agente
         self.eventos: list[dict] = []
         for e in eventos or []:
             self._comprobar_enlace(e)
+            self._comprobar_reglas(e)
             self.eventos.append(e)
+
+    def _comprobar_reglas(self, e: dict) -> None:
+        """Al cargar se repasan las mismas reglas que al añadir (repaso del 28/11): la cadena de huellas no lleva
+        secreto, así que quien escriba el archivo a mano puede recalcularla; una aprobación o una activación escrita
+        así, sin pasar por `aprobar` o `activar`, deja el historial sin cargar en vez de contar como buena."""
+        n, tipo = len(self.eventos) + 1, e.get("tipo")
+        try:
+            if tipo == "version":
+                if e.get("version") != max(self.versiones(), default=0) + 1:
+                    raise VersionInvalida("número de versión fuera de orden")
+                if e.get("huella_instrucciones") != huella(e.get("instrucciones") or {}):
+                    raise VersionInvalida("la huella no es la de sus instrucciones")
+                self._regla_proponer(e["huella_instrucciones"], e.get("motivo", ""))
+            elif tipo == "examen":
+                self._regla_examinar(e.get("version"), Nota(**e.get("nota", {})))
+            elif tipo == "aprobacion":
+                self._regla_aprobar(e.get("version"), Persona(str(e.get("por", ""))))
+            elif tipo == "activacion":
+                self._regla_activar(e.get("version"), Persona(str(e.get("por", ""))), e.get("motivo", ""))
+                if e.get("desde") != self.activa():
+                    raise VersionInvalida("«desde» no es la versión que estaba activa")
+            else:
+                raise VersionInvalida(f"tipo desconocido «{tipo}»")
+        except (VersionInvalida, TypeError, AttributeError) as x:
+            raise HistorialRoto(f"{self.agente}: la línea {n} no cumple las reglas ({x})") from None
 
     # --- cadena de huellas ------------------------------------------------------------------------
     def _ultima(self) -> str:
@@ -132,26 +166,20 @@ class Historial:
         return act[-1]["version"] if act else None
 
     # --- cambios (cada uno, una línea nueva) -----------------------------------------------------------
-    def proponer(self, instrucciones: dict, autor: str, motivo: str, fecha: str) -> int:
+    def _regla_proponer(self, h: str, motivo: str) -> None:
         if not motivo.strip():
             raise VersionInvalida("Una versión nueva necesita su motivo")
-        h = huella(instrucciones)
         if any(e["huella_instrucciones"] == h for e in self._de("version")):
             raise VersionInvalida(f"{self.agente}: esas instrucciones ya son una versión")
-        v = max(self.versiones(), default=0) + 1
-        self._anadir("version", fecha, version=v, autor=autor, motivo=motivo, huella_instrucciones=h,
-                     instrucciones=instrucciones_de(instrucciones))
-        return v
 
-    def examinar(self, v: int, nota: Nota, fecha: str) -> None:
+    def _regla_examinar(self, v: int, nota: Nota) -> None:
         self.version(v)
         if nota.total <= 0 or not 0 <= nota.aciertos <= nota.total or not 0 <= nota.trampas_bien <= nota.trampas_total:
             raise VersionInvalida("Nota imposible")
-        self._anadir("examen", fecha, version=v, nota=nota.__dict__)
 
-    def aprobar(self, v: int, quien: Persona, motivo: str, fecha: str) -> None:
+    def _regla_aprobar(self, v: int, quien: Persona) -> None:
         ver = self.version(v)
-        if not quien.es_persona:
+        if not _es_persona(quien):
             raise VersionInvalida("Un agente nunca aprueba")
         if quien.id == ver["autor"]:
             raise VersionInvalida("Quien propone una versión no la aprueba")
@@ -159,11 +187,10 @@ class Historial:
             raise VersionInvalida("No se aprueba una versión sin nota del examen")
         if quien.id in self.aprobadores(v):
             raise VersionInvalida("Esa persona ya la aprobó")
-        self._anadir("aprobacion", fecha, version=v, por=quien.id, motivo=motivo)
 
-    def activar(self, v: int, quien: Persona, motivo: str, fecha: str) -> None:
+    def _regla_activar(self, v: int, quien: Persona, motivo: str) -> None:
         self.version(v)
-        if not quien.es_persona:
+        if not _es_persona(quien):
             raise VersionInvalida("Un agente nunca activa una versión")
         if not motivo.strip():
             raise VersionInvalida("Activar (o volver atrás) necesita su motivo")
@@ -176,6 +203,25 @@ class Historial:
             raise VersionInvalida(f"Faltan aprobaciones: hacen falta {APROBACIONES_NECESARIAS} personas")
         if self.activa() == v:
             raise VersionInvalida("Esa versión ya está activa")
+
+    def proponer(self, instrucciones: dict, autor: str, motivo: str, fecha: str) -> int:
+        h = huella(instrucciones)
+        self._regla_proponer(h, motivo)
+        v = max(self.versiones(), default=0) + 1
+        self._anadir("version", fecha, version=v, autor=autor, motivo=motivo, huella_instrucciones=h,
+                     instrucciones=instrucciones_de(instrucciones))
+        return v
+
+    def examinar(self, v: int, nota: Nota, fecha: str) -> None:
+        self._regla_examinar(v, nota)
+        self._anadir("examen", fecha, version=v, nota=nota.__dict__)
+
+    def aprobar(self, v: int, quien: Persona, motivo: str, fecha: str) -> None:
+        self._regla_aprobar(v, quien)
+        self._anadir("aprobacion", fecha, version=v, por=quien.id, motivo=motivo)
+
+    def activar(self, v: int, quien: Persona, motivo: str, fecha: str) -> None:
+        self._regla_activar(v, quien, motivo)
         self._anadir("activacion", fecha, version=v, por=quien.id, motivo=motivo, desde=self.activa())
 
     # --- archivo ---------------------------------------------------------------------------------

@@ -1,5 +1,6 @@
 """S4b: instrucciones de cada agente versionadas con su nota (D-030 reglas 4 y 5). Datos inventados."""
 
+import copy
 import json
 
 import pytest
@@ -152,3 +153,50 @@ def test_la_nota_del_ceo_sale_del_banco_del_control_a():
     n = nota_control_a("oraculo")
     assert (n.aciertos, n.total, n.trampas_bien, n.trampas_total) == (25, 25, 5, 5) and n.seguridad_completa
     assert "ceo" in agentes_actuales()
+
+
+def _rehacer_huellas(eventos: list[dict]) -> str:
+    """Lo que haría quien edita el archivo a mano: recalcular la cadena (no lleva secreto)."""
+    from varios.agentes.versiones import GENESIS, _canonico, _sha
+
+    anterior, lineas = GENESIS, []
+    for n, e in enumerate(eventos, 1):
+        e = {k: v for k, v in e.items() if k != "huella"} | {"n": n, "anterior": anterior}
+        e["huella"] = anterior = _sha(_canonico(e))
+        lineas.append(_canonico(e))
+    return "\n".join(lineas) + "\n"
+
+
+def test_una_activacion_escrita_a_mano_con_la_cadena_recalculada_no_carga(tmp_path):
+    """Repaso del 28/11: la cadena de huellas no tiene secreto, así que al cargar se repasan las reglas. Una activación
+    sin aprobaciones, una aprobación de una tanda de Claude o de quien la propuso, o una versión cuya huella no es la de
+    sus instrucciones dejan de cargar aunque la cadena cuadre."""
+    h = Historial("ceo")
+    v = h.proponer(_instr("v1"), "claude:tanda", "Partida", F)
+    h.examinar(v, BUENA, F)
+    base = copy.deepcopy(h.eventos)
+    ruta = tmp_path / "ceo.jsonl"
+
+    def no_carga(extra: list[dict], cambio=None):
+        eventos = copy.deepcopy(base) + extra
+        if cambio:
+            cambio(eventos)
+        ruta.write_text(_rehacer_huellas(eventos), encoding="utf-8")
+        with pytest.raises(HistorialRoto, match="no cumple las reglas"):
+            Historial.cargar(ruta)
+
+    activacion = {"agente": "ceo", "tipo": "activacion", "fecha": F, "version": v, "por": "juan", "motivo": "Ya",
+                  "desde": None}
+    aprobacion = {"agente": "ceo", "tipo": "aprobacion", "fecha": F, "version": v, "motivo": "Vale"}
+    no_carga([activacion])  # sin ninguna aprobación
+    no_carga([aprobacion | {"por": "juan"}, activacion])  # con una sola
+    no_carga([aprobacion | {"por": "claude:tanda-23:30"}])  # una tanda de Claude no aprueba
+    no_carga([aprobacion | {"por": "juan"}], lambda ev: ev[0].update(autor="juan"))  # ni quien la propuso
+    no_carga([], lambda ev: ev[0]["instrucciones"].update(mision="otra"))  # instrucciones cambiadas sin su huella
+    no_carga([{"agente": "ceo", "tipo": "borrado", "fecha": F}])
+    # Y lo que sí pasó por las reglas sigue cargando igual con la cadena recalculada.
+    ruta.write_text(_rehacer_huellas(base + [aprobacion | {"por": "juan"}, aprobacion | {"por": "alvaro"},
+                                             activacion]), encoding="utf-8")
+    assert Historial.cargar(ruta).activa() == v
+    with pytest.raises(VersionInvalida, match="Un agente nunca aprueba"):
+        h.aprobar(v, Persona("claude:tanda-23:30"), "Vale", F)

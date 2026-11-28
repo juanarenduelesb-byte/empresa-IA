@@ -3,7 +3,10 @@
 Hace de proveedor OpenID Connect mientras D-033 (Keycloak o Entra) está en propuesta: la oficina entra con el flujo de
 código de autorización y PKCE, el mismo que usará con el proveedor real, y la API no se entera de cuál es (docs/31).
 
-- Apagado por defecto. Solo responde con `VARIOS_IDP_SIMULADO=1` y `VARIOS_ENTORNO` `local` o `pruebas`; si no, 404.
+- Apagado por defecto. Solo responde con `VARIOS_IDP_SIMULADO=1`, `VARIOS_ENTORNO` `local` o `pruebas` y una petición
+  dirigida a este ordenador (cabecera Host `localhost`, `127.0.0.1` o `::1`); si no, 404. Lo último (repaso del 28/11)
+  es la tercera llave: si alguien copia el `.env.example` (que lo trae encendido) en un servidor, quien llegue por su
+  nombre o su IP no entra como un socio; y una web con DNS rebinding tampoco (su Host es el de su dominio).
 - Sus usuarios son los de prueba de `VARIOS_IDP_SIMULADO_USUARIOS` («cliente/correo»: `varios/juan@varios.invalid`),
   con los identificadores fijos de la semilla. No pide contraseña: no hay nada que proteger con datos inventados en el
   portátil, y así no hay contraseñas en el repositorio. El proveedor real pedirá contraseña y segundo factor.
@@ -24,7 +27,7 @@ import secrets
 import threading
 import time
 from dataclasses import dataclass
-from urllib.parse import parse_qs, urlencode
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
@@ -39,6 +42,7 @@ CLIENTE_OFICINA = "oficina"
 VIDA_CODIGO_S = 60
 MINUTOS_TOKEN = 60
 ENTORNOS = ("local", "pruebas")
+HOSTS_LOCALES = ("localhost", "127.0.0.1", "::1")
 _VERIFICADOR = re.compile(r"^[A-Za-z0-9\-._~]{43,128}$")  # RFC 7636 §4.1
 _RETO = re.compile(r"^[A-Za-z0-9\-_]{43}$")  # SHA-256 en base64url sin relleno
 
@@ -72,8 +76,15 @@ def activo() -> bool:
     return a.idp_simulado and a.entorno in ENTORNOS
 
 
-def _exigir_activo() -> None:
-    if not activo():
+def _de_este_ordenador(peticion: Request) -> bool:
+    try:
+        return urlsplit("//" + peticion.headers.get("host", "")).hostname in HOSTS_LOCALES
+    except ValueError:
+        return False
+
+
+def _exigir_activo(peticion: Request) -> None:
+    if not activo() or not _de_este_ordenador(peticion):
         raise HTTPException(404, "No encontrado")
 
 
@@ -105,15 +116,15 @@ def _validar_peticion(response_type: str, client_id: str, redirect_uri: str, cod
 
 
 @router.get("/estado")
-def estado() -> dict:
-    _exigir_activo()
+def estado(peticion: Request) -> dict:
+    _exigir_activo(peticion)
     return {"activo": True, "cliente": CLIENTE_OFICINA}
 
 
 @router.get("/authorize", response_class=HTMLResponse)
-def autorizar(response_type: str = "", client_id: str = "", redirect_uri: str = "", state: str = "",
+def autorizar(peticion: Request, response_type: str = "", client_id: str = "", redirect_uri: str = "", state: str = "",
               code_challenge: str = "", code_challenge_method: str = "") -> HTMLResponse:
-    _exigir_activo()
+    _exigir_activo(peticion)
     _validar_peticion(response_type, client_id, redirect_uri, code_challenge, code_challenge_method)
     ocultos = "".join(f'<input type="hidden" name="{k}" value="{html.escape(v)}">' for k, v in (
         ("client_id", client_id), ("redirect_uri", redirect_uri), ("state", state),
@@ -133,7 +144,7 @@ def autorizar(response_type: str = "", client_id: str = "", redirect_uri: str = 
 
 @router.post("/authorize")
 async def elegir_usuario(peticion: Request) -> RedirectResponse:
-    _exigir_activo()
+    _exigir_activo(peticion)
     f = await _formulario(peticion)
     usuario, client_id, redirect_uri = f.get("usuario", ""), f.get("client_id", ""), f.get("redirect_uri", "")
     code_challenge, state = f.get("code_challenge", ""), f.get("state", "")
@@ -174,7 +185,7 @@ def _error(codigo: str, texto: str) -> JSONResponse:
 
 @router.post("/token")
 async def token(peticion: Request) -> JSONResponse:
-    _exigir_activo()
+    _exigir_activo(peticion)
     f = await _formulario(peticion)
     grant_type, code, redirect_uri = f.get("grant_type", ""), f.get("code", ""), f.get("redirect_uri", "")
     client_id, code_verifier = f.get("client_id", ""), f.get("code_verifier", "")

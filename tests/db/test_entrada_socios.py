@@ -57,6 +57,7 @@ def idp(monkeypatch, api, base_socios):  # noqa: F811
     monkeypatch.setenv("VARIOS_IDP_SIMULADO_USUARIOS", USUARIOS)
     monkeypatch.setenv("VARIOS_IDP_SIMULADO_REDIRECCIONES", VUELTA)
     ajustes.cache_clear()
+    api.base_url = "http://localhost:8000"  # el proveedor simulado solo responde a peticiones a este ordenador
     yield api
     ajustes.cache_clear()
 
@@ -196,6 +197,7 @@ def test_el_codigo_caduca(idp, monkeypatch):
 
 
 def test_apagado_por_defecto_y_nunca_fuera_de_local(api, monkeypatch):  # noqa: F811
+    api.base_url = "http://localhost:8000"
     assert api.get("/idp-simulado/estado").status_code == 404
     monkeypatch.setenv("VARIOS_IDP_SIMULADO", "1")
     monkeypatch.setenv("VARIOS_IDP_SIMULADO_USUARIOS", USUARIOS)
@@ -217,3 +219,18 @@ def test_la_pagina_de_entrada_escapa_y_no_pide_contrasena(idp):
     assert r.status_code == 200 and "<script>x" not in r.text
     assert not re.search(r'type="password"', r.text)
     assert r.headers["cache-control"] == "no-store"
+
+
+def test_solo_responde_a_peticiones_a_este_ordenador(idp):
+    """Repaso del 28/11: encendido y en local, pero pedido por otro nombre (un servidor con el .env.example copiado, o
+    una web con DNS rebinding): 404, como si estuviera apagado. Por localhost, 127.0.0.1 o ::1 sí responde."""
+    v, reto = _pkce()
+    for host in ("varios.example", "192.168.1.20:8000", "localhost.varios.example", "testserver"):
+        assert idp.get("/idp-simulado/estado", headers={"host": host}).status_code == 404, host
+        assert idp.post("/idp-simulado/token", headers={"host": host},
+                        data={"grant_type": "authorization_code"}).status_code == 404, host
+        assert idp.get("/idp-simulado/authorize", headers={"host": host}, params={
+            "response_type": "code", "client_id": "oficina", "redirect_uri": VUELTA, "state": "s",
+            "code_challenge": reto, "code_challenge_method": "S256"}).status_code == 404, host
+    for host in ("localhost:8000", "127.0.0.1:8000", "[::1]:8000", "localhost"):
+        assert idp.get("/idp-simulado/estado", headers={"host": host}).status_code == 200, host

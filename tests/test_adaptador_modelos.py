@@ -139,3 +139,40 @@ def test_respuesta_no_valida_del_modelo_nunca_acaba_en_continuar():
     r = decidir(Encargo(id="X", texto="Resume el informe (inventado)"), Identidad(**datos["identidad"]), modelo,
                 datos["clientes"])
     assert r.decision != "CONTINUAR"
+
+
+def test_un_fallo_inesperado_queda_como_error_en_el_registro(monkeypatch):
+    """Repaso del 28/11: un fallo que no es de los clasificados quedaba como «ok» en el registro."""
+    def roto(p):
+        raise RuntimeError("fallo con HOG-0001")
+
+    a = Adaptador(ProveedorSimulado(roto))
+    with pytest.raises(RuntimeError):
+        a.completar(P)
+    assert a.registro[0].resultado == "error: RuntimeError" and "HOG-0001" not in json.dumps(a.registro_json())
+    # Una respuesta 200 sin la forma de la API no se toma por buena ni revienta sin clasificar.
+    prov = ProveedorClaude(modelo="claude-de-prueba", clave="clave-falsa-de-pruebas",
+                           enviar=lambda req, plazo: (200, {"content": "no es una lista de bloques"}))
+    b = Adaptador(prov, dormir=lambda s: None)
+    with pytest.raises(ErrorClasificado) as e:
+        b.completar(P)
+    assert e.value.tipo == "permanente" and b.registro[0].resultado.startswith("error:")
+
+    # Y un cuerpo que no es JSON (un proxy, una respuesta cortada) es transitorio: se reintenta y no se repite.
+    class Cuerpo:
+        status = 200
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return b"<html>HOG-0001</html>"
+
+    monkeypatch.setattr(urllib.request, "urlopen", lambda req, timeout: Cuerpo())
+    c = Adaptador(ProveedorClaude(modelo="claude-de-prueba", clave="clave-falsa-de-pruebas"), dormir=lambda s: None)
+    with pytest.raises(Agotado) as e:
+        c.completar(P)
+    assert c.registro[0].intentos == 3 and "HOG-0001" not in str(e.value)

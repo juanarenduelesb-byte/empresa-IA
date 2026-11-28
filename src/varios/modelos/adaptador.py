@@ -117,6 +117,11 @@ class Adaptador:
         except (ErrorClasificado, Agotado, TiempoAgotado) as e:
             llamada.resultado = f"error: {type(e).__name__}: {getattr(e, 'tipo', '') or getattr(e, 'ultimo', '')}"
             raise
+        except Exception as e:
+            # Cualquier otro fallo (un error de programación, una respuesta rara) también queda como error en el
+            # registro, solo con su tipo: antes quedaba como «ok» (repaso del 28/11).
+            llamada.resultado = f"error: {type(e).__name__}"
+            raise
         finally:
             llamada.intentos = intentos
             llamada.duracion_ms = int((self.reloj() - inicio) * 1000)
@@ -191,7 +196,12 @@ class ProveedorClaude:
     def _enviar(self, req: urllib.request.Request, plazo_s: float) -> tuple[int, dict]:
         try:
             with urllib.request.urlopen(req, timeout=plazo_s) as r:  # noqa: S310 - URL fija de la API
-                return r.status, json.loads(r.read())
+                cuerpo = r.read()
+                try:
+                    return r.status, json.loads(cuerpo)
+                except ValueError:
+                    # Un proxy o una respuesta cortada: se trata como transitorio y no se repite su contenido.
+                    raise ErrorClasificado("transitorio", "La API respondió algo que no es JSON") from None
         except urllib.error.HTTPError as e:
             try:
                 cuerpo = json.loads(e.read())
@@ -213,7 +223,10 @@ class ProveedorClaude:
             clase = ("transitorio" if codigo in TRANSITORIOS else "autorizacion" if codigo in AUTORIZACION
                      else "permanente")
             raise ErrorClasificado(clase, f"API de Claude: HTTP {codigo} ({tipo})")
-        texto = "".join(b.get("text", "") for b in datos.get("content", []) if b.get("type") == "text")
-        uso = datos.get("usage", {})
-        return Respuesta(texto, datos.get("model", self.modelo), int(uso.get("input_tokens", 0)),
-                         int(uso.get("output_tokens", 0)))
+        try:
+            texto = "".join(b.get("text", "") for b in datos.get("content", []) if b.get("type") == "text")
+            uso = datos.get("usage", {})
+            return Respuesta(texto, datos.get("model", self.modelo), int(uso.get("input_tokens", 0)),
+                             int(uso.get("output_tokens", 0)))
+        except (AttributeError, TypeError, ValueError):
+            raise ErrorClasificado("permanente", "API de Claude: respuesta sin la forma esperada") from None

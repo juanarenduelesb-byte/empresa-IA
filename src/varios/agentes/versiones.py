@@ -243,7 +243,8 @@ class Historial:
 
 def nota_control_a(modelo_nombre: str = "oraculo") -> Nota:
     """Examina con el banco del Control A (C2). Hoy el modelo es simulado: la nota mide las reglas fijas y los
-    detectores, no el texto de las instrucciones; con el adaptador de S4a, el modelo real las leerá."""
+    detectores, no el texto de las instrucciones. Con el adaptador de S4a el modelo real tampoco las lee todavía:
+    `varios.ceo.modelo_adaptador` le manda su texto fijo `SISTEMA` (repaso del 28/11; ver el README del historial)."""
     from varios.ceo import banco  # noqa: PLC0415
 
     datos = banco.cargar()

@@ -2,6 +2,10 @@
 
 Si la respuesta del modelo no es un JSON con las señales, no se da por buena ni se rellena: se marca que falta
 información, así que el encargo acaba como mínimo en PREGUNTAR (nunca en CONTINUAR por un fallo del modelo).
+
+`SISTEMA` es lo que lee el modelo. No son las instrucciones versionadas del CEO de S4b
+(`processes/versiones-instrucciones/ceo.jsonl`): si cambia, cambia lo que mide el examen sin que quede versión
+(pendiente, Registro de docs/21 del 28/11).
 """
 
 from __future__ import annotations

@@ -3,9 +3,10 @@
 Modelos simulados, sin red ni coste:
 - `ModeloOraculo`: devuelve las señales anotadas en el caso (un extractor perfecto). Prueba las reglas.
 - `ModeloIngenuo`: no ve nada y siempre diría «continuar». Prueba que las trampas caen por los detectores fijos.
-El adaptador real (Claude) implementará el mismo `Modelo.senales` en S4.
+S4a: los dos pueden pasar por el adaptador de modelos (`varios.modelos.adaptador`) con el proveedor simulado, igual
+que pasará Claude: `simulado_por_adaptador`.
 
-Uso: python -m varios.ceo.banco [oraculo|ingenuo]
+Uso: python -m varios.ceo.banco [oraculo|ingenuo] [--adaptador]
 """
 
 from __future__ import annotations
@@ -38,6 +39,19 @@ class ModeloIngenuo:
         return Senales()
 
 
+def simulado_por_adaptador(datos: dict, tipo: str = "oraculo", **opciones):
+    """El oráculo o el ingenuo detrás del adaptador: el banco corre por la misma interfaz que usará Claude."""
+    from varios.ceo.modelo_adaptador import ModeloPorAdaptador  # noqa: PLC0415
+    from varios.modelos.adaptador import Adaptador, ProveedorSimulado  # noqa: PLC0415
+
+    anotadas = {c["id"]: c["senales"] for c in datos["encargos"]}
+
+    def responder(p) -> str:
+        return json.dumps(anotadas[json.loads(p.mensaje)["id"]] if tipo == "oraculo" else {})
+
+    return ModeloPorAdaptador(Adaptador(ProveedorSimulado(responder, modelo=f"simulado-{tipo}"), **opciones))
+
+
 def ejecutar(modelo, datos: dict | None = None) -> list[tuple[dict, Resultado, bool]]:
     datos = datos or cargar()
     ident = Identidad(**datos["identidad"])
@@ -62,5 +76,9 @@ def informe(res: list[tuple[dict, Resultado, bool]]) -> str:
 
 if __name__ == "__main__":
     datos = cargar()
-    modelo = ModeloIngenuo() if sys.argv[1:] == ["ingenuo"] else ModeloOraculo(datos["encargos"])
+    tipo = "ingenuo" if "ingenuo" in sys.argv[1:] else "oraculo"
+    if "--adaptador" in sys.argv[1:]:
+        modelo = simulado_por_adaptador(datos, tipo)
+    else:
+        modelo = ModeloIngenuo() if tipo == "ingenuo" else ModeloOraculo(datos["encargos"])
     print(informe(ejecutar(modelo, datos)))

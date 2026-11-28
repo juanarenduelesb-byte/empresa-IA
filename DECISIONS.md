@@ -306,6 +306,14 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Pendiente de los socios: activar la versión 1 del CEO (hoy sin activar) y confirmar si basta un socio fuera de los procesos A2.
 - Estado: propuesta.
 
+## D-037 — Adaptador de modelos propio, con la biblioteca estándar y sin el SDK de Anthropic por ahora
+- Fecha: 2026-11-28 (tanda de las 22:00, S4a)
+- Decisión (propuesta): `varios.modelos.adaptador` es la única puerta al modelo: proveedor simulado para pruebas y `ProveedorClaude` sobre la API de mensajes con `urllib` (biblioteca estándar). Plazos por intento y total, tope de tokens, reintentos solo de lo transitorio con `varios.procesos.reintentos` (P22) y registro por llamada sin el texto. Sin clave, falla al crearse con un mensaje claro. No añade ningún paquete.
+- Motivo: S4a pide una interfaz única y que CI no llame a nada; el SDK de Anthropic sería una tecnología nueva (CLAUDE.md) para una sola llamada HTTP, y los reintentos y el registro los queremos con nuestras reglas (P22, sin texto de clientes en el registro).
+- Alternativas: el SDK oficial de Anthropic (trae reintentos y tipos; se puede proponer cuando se use más de una función de la API); LiteLLM u otra capa multi-proveedor (más piezas de las que hacen falta con un proveedor).
+- Riesgo: cabeceras, códigos de error y campos de uso escritos sin cotejar con la documentación esta noche (pendiente de aprobación en docs/21). Mitigación: probarlo con una clave real fuera de CI antes de usarlo en el examen.
+- Estado: propuesta.
+
 ## Decisiones pendientes (con fecha límite)
 | Decisión | Quién | Antes de |
 |---|---|---|

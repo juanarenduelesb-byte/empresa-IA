@@ -5,41 +5,41 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 5322 nodos: seccion 4549, documento 396, fuente 151, habilidad 65, proceso 38, decision 36, especialista 34, agente 34, puerta 12, departamento 7.
-- 7838 relaciones: 64 % EXTRACTADAS (escritas en la fuente), 35 % INFERIDAS (temas compartidos, con puntuación) y 83 AMBIGUAS (para revisar).
-- 13 comunidades de temas.
+- 5326 nodos: seccion 4552, documento 396, fuente 151, habilidad 65, proceso 38, decision 37, especialista 34, agente 34, puerta 12, departamento 7.
+- 7852 relaciones: 64 % EXTRACTADAS (escritas en la fuente), 35 % INFERIDAS (temas compartidos, con puntuación) y 83 AMBIGUAS (para revisar).
+- 14 comunidades de temas.
 
 ## Nodos centrales
 
 Lo que más cosas conecta. Si cambia, cambia mucho.
 
 1. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 258 conexiones
-2. **Registro de decisiones** (`DECISIONS.md`) · 148 conexiones
-3. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 128 conexiones
+2. **Registro de decisiones** (`DECISIONS.md`) · 151 conexiones
+3. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 129 conexiones
 4. **Índice del conocimiento de Varios** (`knowledge/INDEX.md`) · 123 conexiones
 5. **Guia de Arranque Proyecto v1.4 Diseno Cerrado** (`docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md`) · 87 conexiones
 6. **Catálogo de procesos P01–P38** (`processes/catalog/README.md`) · 84 conexiones
 7. **L2 (puerta técnica)** · 76 conexiones
 8. **Varios · empresa-ia** (`CLAUDE.md`) · 71 conexiones
 9. **Habilidades de los agentes** (`claude/habilidades/README.md`) · 70 conexiones
-10. **Mapa de autonomía por proceso, A0–A4 (M-045)** (`docs/29-autonomia.md`) · 67 conexiones
-11. **P22 · Gestión de errores y reintentos** · 65 conexiones
+10. **P22 · Gestión de errores y reintentos** · 67 conexiones
+11. **Mapa de autonomía por proceso, A0–A4 (M-045)** (`docs/29-autonomia.md`) · 67 conexiones
 12. **Auditoría de agentes y habilidades frente a los procesos (M-040)** (`docs/28-auditoria-agentes.md`) · 64 conexiones
 
 ## Puentes entre temas
 
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
-- **Registro de fuentes** · intermediación 0.144 · une la comunidad 1 con 2, 3, 4, 5, 6, 7
-- **Registro de decisiones** · intermediación 0.051 · une la comunidad 2 con 1, 3, 4, 5, 6, 7
-- **Habilidades de los agentes** · intermediación 0.05 · une la comunidad 3 con 0, 2, 4, 5, 6, 7
-- **Trabajo nocturno de Claude** · intermediación 0.042 · une la comunidad 2 con 1, 3, 4, 5, 6, 7
-- **L2 (puerta técnica)** · intermediación 0.024 · une la comunidad 12 con 1, 2, 3, 4, 5, 6
-- **Índice del conocimiento de Varios** · intermediación 0.019 · une la comunidad 6 con 1, 2, 3, 4, 5, 7
-- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.016 · une la comunidad 10 con 2, 3, 4, 6, 7, 8
+- **Registro de fuentes** · intermediación 0.151 · une la comunidad 1 con 2, 3, 4, 5, 6, 7
+- **Registro de decisiones** · intermediación 0.049 · une la comunidad 3 con 1, 2, 4, 5, 6, 7
+- **Habilidades de los agentes** · intermediación 0.049 · une la comunidad 2 con 0, 3, 4, 5, 6, 7
+- **Trabajo nocturno de Claude** · intermediación 0.043 · une la comunidad 3 con 1, 2, 4, 5, 6, 7
+- **L2 (puerta técnica)** · intermediación 0.025 · une la comunidad 12 con 1, 2, 3, 4, 5, 6
+- **Índice del conocimiento de Varios** · intermediación 0.017 · une la comunidad 6 con 1, 2, 3, 4, 5, 7
+- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.015 · une la comunidad 10 con 2, 3, 4, 6, 7, 8
 - **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.012 · une la comunidad 5 con 1, 2, 3, 4, 6, 7
-- **Estudios** · intermediación 0.009 · une la comunidad 2 con 1, 3, 4, 5, 6, 7
-- **Administración** · intermediación 0.008 · une la comunidad 3 con 0, 1, 7, 11, 12
+- **Estudios** · intermediación 0.009 · une la comunidad 13 con 1, 2, 3, 4, 5, 6
+- **Experto en asesorías y despachos** · intermediación 0.008 · une la comunidad 2 con 0, 1, 7, 10, 11, 12
 
 ## Conexiones sorprendentes
 
@@ -49,12 +49,12 @@ Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlaza
 - `docs/26-web-clientes.md` › 4. Requisitos legales de la web  ↔  `knowledge/fuentes/registro.md` › LSSI-34-2002  [INFERIDA 0.85]
 - `docs/28-auditoria-agentes.md` › Criterio  ↔  `knowledge/fuentes/registro.md` › ANTHROPIC-AGENTES  [INFERIDA 0.85]
 - `docs/29-autonomia.md` › Niveles  ↔  `knowledge/fuentes/registro.md` › KNIGHT-NIVELES-AUTONOMIA  [INFERIDA 0.85]
-- `docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md` › 4.1 Reintentos y operaciones duplicadas  ↔  `processes/catalog/P22-gestion-de-errores-y-reintentos.md` › 9. Entradas y salidas de cada tarea  [INFERIDA 0.85]
 - `docs/fuentes/Marco_Integral_Legal_Ciberseguridad_IA_Espana_UE_2026-11-16.md` › 2.5 Encargados y subencargados  ↔  `governance/legal/borradores/02-encargo-tratamiento.md` › 7. Comprobación del art. 28.3 RGPD  [INFERIDA 0.75]
 - `docs/fuentes/Marco_Integral_Legal_Ciberseguridad_IA_Espana_UE_2026-11-16.md` › 8.1 LSSI-CE, web y comercio electrónico  ↔  `knowledge/fuentes/registro.md` › LSSI-34-2002  [INFERIDA 0.75]
-- `governance/legal/borradores/01-contrato-marco-servicios.md` › Anexo 1 · Modelo de pedido (resumen)  ↔  `knowledge/plantillas/entregables/01-propuesta-diagnostico.md` › 7. Condiciones, fuentes y anexos  [INFERIDA 0.75]
 - `governance/legal/borradores/03-acuerdo-confidencialidad.md` › Acuerdo de confidencialidad (mutuo) · BORRADOR PARA ABOGADO  ↔  `knowledge/plantillas/entregables/01-propuesta-diagnostico.md` › 6. Siguientes pasos  [INFERIDA 0.75]
 - `governance/legal/borradores/04-anexo-uso-ia.md` › 1. Qué sistema es y para qué se usa  ↔  `knowledge/agentes/proj.md` › Reglas del puesto  [INFERIDA 0.75]
+- `governance/legal/borradores/05-matriz-aprobaciones.md` › Matriz de aprobaciones · BORRADOR  ↔  `knowledge/identidad/forma-de-trabajar.md` › 3. Aprobación humana en lo sensible  [INFERIDA 0.75]
+- `governance/legal/borradores/05-matriz-aprobaciones.md` › 4. Reglas de la aprobación  ↔  `knowledge/fuentes/registro.md` › ZAPIER-HITL  [INFERIDA 0.75]
 
 ## Comunidades
 
@@ -66,13 +66,13 @@ Cohesión 0.05 · 108 nodos: Legal y privacidad; Arquitecto de procesos; Segurid
 
 Cohesión 0.06 · 102 nodos: Registro de fuentes; Coordinación sectorial y seguros; Responsable de cumplimiento normativo; Experto en sanidad privada; Experto en servicios financieros no bancarios; Especialista legal y privacidad; Catálogo de excepciones al abrir un siniestro; Experto en logística y transporte (y 94 más)
 
-### 2 · docs · Registro de decisiones y Trabajo nocturno de Claude
-
-Cohesión 0.07 · 98 nodos: Registro de decisiones; Trabajo nocturno de Claude; Base de datos (D-023, propuesta); Informe de la mañana · 27/11/2026; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a); Plan maestro: la empresa completa, sin que se escape nada; Informe de la mañana · 26/11/2026 (y 90 más)
-
-### 3 · claude/habilidades · Habilidades de los agentes y Administración
+### 2 · claude/habilidades · Habilidades de los agentes y Administración
 
 Cohesión 0.1 · 97 nodos: Habilidades de los agentes; Administración; Experto en asesorías y despachos; Backend; Arquitecto de procesos; Agentes de la oficina; Jefe comercial; Director financiero (y 89 más)
+
+### 3 · docs · Trabajo nocturno de Claude y Registro de decisiones
+
+Cohesión 0.08 · 91 nodos: Trabajo nocturno de Claude; Registro de decisiones; Base de datos (D-023, propuesta); Informe de la mañana · 27/11/2026; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a); Plan maestro: la empresa completa, sin que se escape nada; Informe de la mañana · 26/11/2026 (y 83 más)
 
 ### 4 · processes/runbooks · Auditoría de agentes y habilidades frente a los procesos (M-040) y Dependencias entre procesos
 
@@ -110,6 +110,10 @@ Cohesión 0.19 · 31 nodos: Experto en asesorías, gestorías y despachos; Espec
 
 Cohesión 0.29 · 19 nodos: Acta de protección de la IA y examen de 50 casos; L2 (puerta técnica); Conversaciones con IA y evaluación; Reunión: IA y evaluación y Seguridad; Conversaciones con CEO digital; Conversaciones con Registro de decisiones; Conversaciones con Bibliotecario; Plan de construcción · 18/11/2026 → 12/02/2027 (y 11 más)
 
+### 13 · knowledge/estudios · Estudios y Integraciones
+
+Cohesión 0.43 · 8 nodos: Estudios; Integraciones; Motor de conocimiento; Contratos de datos; Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026); Pruebas de integración; Conocimiento; Conectores
+
 ## Huecos
 
 - **Documentos sin ninguna relación** (2): `precedents/projects/2026-11-oficina-de-agentes.md`; `precedents/solutions/busqueda-texto-cerebro.md`
@@ -134,11 +138,11 @@ Cohesión 0.29 · 19 nodos: Acta de protección de la IA y examen de 50 casos; L
 _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 
 - **¿Por qué «Registro de fuentes» conecta la comunidad 1 con las comunidades 2, 3, 4, 5?**
-  _Intermediación alta (0.144): es un puente entre temas._
-- **¿Por qué «Registro de decisiones» conecta la comunidad 2 con las comunidades 1, 3, 4, 5?**
-  _Intermediación alta (0.051): es un puente entre temas._
-- **¿Por qué «Habilidades de los agentes» conecta la comunidad 3 con las comunidades 0, 2, 4, 5?**
-  _Intermediación alta (0.05): es un puente entre temas._
+  _Intermediación alta (0.151): es un puente entre temas._
+- **¿Por qué «Registro de decisiones» conecta la comunidad 3 con las comunidades 1, 2, 4, 5?**
+  _Intermediación alta (0.049): es un puente entre temas._
+- **¿Por qué «Habilidades de los agentes» conecta la comunidad 2 con las comunidades 0, 3, 4, 5?**
+  _Intermediación alta (0.049): es un puente entre temas._
 - **¿Se aprueba D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo? Sigue en propuesta y la citan 24 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._
 - **¿Se aprueba D-030 · La oficina mejora evolucionando sus instrucciones contra un examen, no sus modelos? Sigue en propuesta y la citan 20 secciones.**

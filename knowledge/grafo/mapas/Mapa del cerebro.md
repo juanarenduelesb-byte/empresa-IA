@@ -67,7 +67,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
   Una decisión en propuesta que ya sostiene mucho contenido.
 - ¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 17 secciones.  
   Una decisión en propuesta que ya sostiene mucho contenido.
-- ¿Se aprueba D-024 · Paquete de dominio de seguros con un archivo máquina como fuente de las reglas? Sigue en propuesta y la citan 16 secciones.  
+- ¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 17 secciones.  
   Una decisión en propuesta que ya sostiene mucho contenido.
 - ¿Deberían enlazarse «knowledge/plantillas/entregables/02-informe-diagnostico.md» y «processes/templates/proceso-cliente.md»?  
   Tratan lo mismo (relación INFERIDA 0.85) pero no se citan.

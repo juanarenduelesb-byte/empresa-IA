@@ -3,7 +3,8 @@
 - `Adaptador.completar(Peticion) -> Respuesta`. Cada proveedor implementa `llamar(peticion, plazo_s)`.
 - Límites: tiempo por intento (`plazo_s`), tiempo total con los reintentos (`plazo_total_s`) y tope de tokens de
   salida. Reintentos con espera creciente y azar con `varios.procesos.reintentos` (P22): solo los errores
-  transitorios (límite de peticiones, sobrecarga, error del servidor, tiempo agotado); nunca los de autorización ni
+  transitorios (límite de peticiones, sobrecarga, error del servidor, tiempo agotado, conexión
+  cortada); nunca los de autorización ni
   los de una petición mal hecha.
 - Registro por llamada: proveedor, modelo, propósito, tokens de entrada y salida, coste (solo si hay precio
   configurado: no se inventa), duración, intentos y resultado. **Nunca el texto** de la petición ni de la respuesta:
@@ -20,6 +21,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import http.client
 import json
 import os
 import secrets
@@ -216,6 +218,9 @@ class ProveedorClaude:
             return e.code, cuerpo
         except (TimeoutError, urllib.error.URLError) as e:
             raise ErrorClasificado("transitorio", f"Sin respuesta de la API: {type(e).__name__}") from None
+        except (ConnectionError, http.client.HTTPException) as e:
+            # Conexión cortada a mitad de la respuesta (repaso del 29/11): transitorio, sin repetir lo leído.
+            raise ErrorClasificado("transitorio", f"Conexión cortada con la API: {type(e).__name__}") from None
 
     def llamar(self, peticion: Peticion, plazo_s: float) -> Respuesta:
         cuerpo = json.dumps({"model": self.modelo, "max_tokens": peticion.max_tokens, "system": peticion.sistema,

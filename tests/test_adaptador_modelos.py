@@ -196,3 +196,30 @@ def test_un_fallo_inesperado_queda_como_error_en_el_registro(monkeypatch):
     with pytest.raises(Agotado) as e:
         c.completar(P)
     assert c.registro[0].intentos == 3 and "HOG-0001" not in str(e.value)
+
+
+def test_una_conexion_cortada_a_mitad_es_transitoria(monkeypatch):
+    """Repaso del 29/11: un corte al leer la respuesta (la API o un proxy cierran la conexión) salía sin clasificar y
+    no se reintentaba. Ahora es transitorio, se reintenta y el error no repite lo leído."""
+    import http.client
+
+    for corte in (ConnectionResetError("reset"), http.client.IncompleteRead(b"HOG-0001"),
+                  http.client.RemoteDisconnected("cerrada")):
+        class Cortado:
+            status = 200
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self, corte=corte):
+                raise corte
+
+        monkeypatch.setattr(urllib.request, "urlopen", lambda req, timeout, c=Cortado: c())
+        a = Adaptador(ProveedorClaude(modelo="claude-de-prueba", clave="clave-falsa-de-pruebas"), dormir=lambda s: None)
+        with pytest.raises(Agotado) as e:
+            a.completar(P)
+        assert a.registro[0].intentos == 3 and "HOG-0001" not in str(e.value), type(corte).__name__
+        assert "HOG-0001" not in json.dumps(a.registro_json())

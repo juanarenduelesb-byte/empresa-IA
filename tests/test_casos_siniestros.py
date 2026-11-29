@@ -63,6 +63,18 @@ def test_el_plazo_sale_del_dominio_y_no_del_codigo(monkeypatch):
     assert "EX-01" not in evaluar(c.hechos, c.fecha_recepcion, CARTERA).excepciones
 
 
+def test_los_textos_del_detalle_dicen_el_plazo_del_dominio(monkeypatch):
+    """Repaso del 29/11: la carencia y el plazo de la queja se leían del dominio para decidir, pero el texto que ve la
+    persona los llevaba escritos («7 días», «un mes»): si cambiaba el dominio, el detalle decía otra cosa."""
+    d = json.loads(json.dumps(dominio()))
+    next(p for p in d["plazos"] if p["id"] == "PL-CARENCIA-CCS")["dias"] = 10
+    next(p for p in d["plazos"] if p["id"] == "PL-RECLAMACION-SAC")["meses"] = 2
+    monkeypatch.setattr("varios.seguros.apertura.dominio", lambda: d)
+    s05, s10 = (next(c for c in CASOS if c.id == i) for i in ("S05", "S10"))
+    assert "carencia de 10 días" in evaluar(s05.hechos, s05.fecha_recepcion, CARTERA).detalle["EX-03"]
+    assert "2 meses para resolver" in evaluar(s10.hechos, s10.fecha_recepcion, CARTERA).detalle["EX-07"]
+
+
 @pytest.mark.parametrize("cambio, texto", [
     ({"fecha_ocurrencia": "2026-11-30", "fecha_conocimiento": "2026-11-30"}, "posterior a la de recepción"),
     ({"fecha_conocimiento": "2026-11-18"}, "anterior a la de ocurrencia"),

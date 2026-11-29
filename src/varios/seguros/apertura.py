@@ -96,6 +96,11 @@ def _carencia() -> int:
     return next(p["dias"] for p in dominio()["plazos"] if p["id"] == "PL-CARENCIA-CCS")
 
 
+def _plazo_queja() -> str:
+    m = next(p["meses"] for p in dominio()["plazos"] if p["id"] == "PL-RECLAMACION-SAC")
+    return "un mes" if m == 1 else f"{m} meses"
+
+
 def _meses(desde: date, hasta: date) -> int:
     return (hasta.year - desde.year) * 12 + hasta.month - desde.month - (hasta.day < desde.day)
 
@@ -144,9 +149,11 @@ def evaluar(h: Hechos, recepcion: date, cartera: dict[str, Poliza]) -> Resultado
 
     if h.causa in r["causas_extraordinarias"]["lista"]:
         nota = "Posible vía CCS"
+        carencia = _carencia()
         if (pol and h.fecha_ocurrencia and h.causa in r["causas_naturales_con_carencia"]["lista"]
-                and (h.fecha_ocurrencia - pol.efecto).days < _carencia()):
-            nota += "; dentro de la carencia de 7 días desde el efecto (comprobar el cómputo)"
+                and (h.fecha_ocurrencia - pol.efecto).days < carencia):
+            # El texto dice el plazo del dominio, no uno escrito aquí (repaso del 29/11).
+            nota += f"; dentro de la carencia de {carencia} días desde el efecto (comprobar el cómputo)"
         ex["EX-03"] = nota
 
     if h.danos_personales:
@@ -158,7 +165,7 @@ def evaluar(h: Hechos, recepcion: date, cartera: dict[str, Poliza]) -> Resultado
     if h.remitente == "tercero":
         ex["EX-06"] = "Reclama un tercero"
     if h.queja:
-        ex["EX-07"] = "Hay una queja: un mes para resolver"
+        ex["EX-07"] = f"Hay una queja: {_plazo_queja()} para resolver"
     if h.pide_persona:
         ex["EX-08"] = "Pide hablar con una persona"
     incoherencias = list(h.incoherencias) + _incoherencias_fijas(h, recepcion, pol)

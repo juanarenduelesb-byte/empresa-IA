@@ -146,3 +146,42 @@ def test_la_aplicacion_no_trabaja_con_un_usuario_que_se_salta_la_rls(base):
     with app.connect() as c:
         assert c.execute(text("SELECT current_user")).scalar() == "varios_app"
     app.dispose()
+
+
+def test_la_aplicacion_no_trabaja_con_el_dueno_de_una_tabla(base, motor_admin):
+    """Repaso del 29/11 (04:00): la comprobación de las 02:51 miraba superusuario y BYPASSRLS, pero no la propiedad.
+    Con la RLS forzada el dueño ve solo lo suyo, pero puede quitarla (`ALTER TABLE … NO FORCE ROW LEVEL SECURITY`;
+    se comprueba aquí mismo, sin cita todavía: ver «Pendiente de tu aprobación» de docs/21), y
+    `test_ninguna_tabla_de_cliente_deja_ver_filas_de_otro` ya exige que `varios_app` no sea dueño de
+    nada. Un usuario propietario sin ser superusuario (como el que crea las tablas fuera de Docker) se aceptaba."""
+    from sqlalchemy import create_engine
+    from sqlalchemy.engine import make_url
+
+    from varios.db.sesion import UsuarioSinRLS, motor
+
+    rol = "dueno_prueba"
+    with motor_admin.begin() as c:
+        c.execute(text(f"CREATE ROLE {rol} LOGIN PASSWORD 'solo-pruebas' NOSUPERUSER NOBYPASSRLS"))
+        c.execute(text(f"GRANT CREATE, USAGE ON SCHEMA public TO {rol}"))
+        c.execute(text("CREATE TABLE tabla_de_prueba_dueno (id int)"))
+        c.execute(text(f"ALTER TABLE tabla_de_prueba_dueno OWNER TO {rol}"))
+    try:
+        url = make_url(base[0]).set(username=rol, password="solo-pruebas").render_as_string(hide_password=False)
+        # Lo que se evita: sin ser superusuario, el dueño quita la RLS de su tabla.
+        directo = create_engine(url)
+        with directo.begin() as c:
+            c.execute(text("ALTER TABLE tabla_de_prueba_dueno ENABLE ROW LEVEL SECURITY"))
+            c.execute(text("ALTER TABLE tabla_de_prueba_dueno FORCE ROW LEVEL SECURITY"))
+            c.execute(text("ALTER TABLE tabla_de_prueba_dueno NO FORCE ROW LEVEL SECURITY"))
+            c.execute(text("ALTER TABLE tabla_de_prueba_dueno DISABLE ROW LEVEL SECURITY"))
+        directo.dispose()
+        dueno = motor(url)
+        with pytest.raises(UsuarioSinRLS, match="dueño"):
+            with dueno.connect():
+                pass
+        dueno.dispose()
+    finally:
+        with motor_admin.begin() as c:
+            c.execute(text("DROP TABLE tabla_de_prueba_dueno"))
+            c.execute(text(f"REVOKE ALL ON SCHEMA public FROM {rol}"))
+            c.execute(text(f"DROP ROLE {rol}"))

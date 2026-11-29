@@ -25,15 +25,21 @@ def _exigir_rls(conexion_dbapi, _registro) -> None:
     esté forzada (`PG-RLS-DOC`: «Superusers and roles with the BYPASSRLS attribute always bypass the row security
     system»). Las pruebas comprueban que `varios_app` no lo es, pero la API aceptaba cualquier usuario en
     `VARIOS_DATABASE_URL`, y sin Docker lo fácil es poner el de `postgres`. Ahora la conexión se niega."""
+    # El dueño de una tabla tampoco: con la RLS forzada ve solo lo suyo, pero puede quitarla con ALTER TABLE
+    # (repaso de las 04:00 del 29/11; las pruebas ya exigían que varios_app no fuera dueño de nada).
     cur = conexion_dbapi.cursor()
     try:
-        cur.execute("SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user")
+        cur.execute("SELECT rolsuper OR rolbypassrls, EXISTS (SELECT 1 FROM pg_class c WHERE c.relowner = r.oid "
+                    "AND c.relnamespace = 'public'::regnamespace) FROM pg_roles r WHERE r.rolname = current_user")
         fila = cur.fetchone()
     finally:
         cur.close()
     if fila is None or fila[0]:
         raise UsuarioSinRLS("VARIOS_DATABASE_URL usa un usuario que se salta la RLS (superusuario o BYPASSRLS): la "
                             "aplicación entra con varios_app; el propietario solo va en VARIOS_DATABASE_URL_ADMIN")
+    if fila[1]:
+        raise UsuarioSinRLS("VARIOS_DATABASE_URL usa el dueño de las tablas, que puede quitar la RLS: la aplicación "
+                            "entra con varios_app; el propietario solo va en VARIOS_DATABASE_URL_ADMIN")
 
 
 def motor(url: str | None = None) -> Engine:

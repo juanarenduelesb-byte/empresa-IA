@@ -322,6 +322,15 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Riesgo: un índice único más por tabla padre y una comprobación más por escritura; con el volumen del piloto, despreciable. Fuera quedan las tablas de conocimiento (`ficha_fuente`): una ficha de un cliente puede citar una fuente común, con cliente nulo, y la clave doble no lo admitiría. Ampliación del 29/11 (tanda de las 07:50, repaso): para `ficha_fuente` hay un disparador (migración 0007) que exige que la ficha sea del cliente de la fila y la fuente común o de ese cliente, también para el administrador; antes la base aceptaba unir la ficha o la fuente de otro cliente. Es la alternativa de los disparadores, solo donde la clave doble no sirve. Queda sin comprobar en la base que el administrador cambie después el cliente de una ficha o de una fuente ya citada (la aplicación no puede: su RLS exige el mismo cliente al cambiar).
 - Estado: propuesta.
 
+## D-039 — Carpeta negocio/ para los modelos financieros y el trabajo comercial, convertidos a texto para el cerebro
+- Fecha: 2026-11-29 (sesión de día, a petición de Juan)
+- Decisión (propuesta): los Excel, modelos, previsiones, precios y materiales comerciales de los socios van a `negocio/` (`finanzas/` y `comercial/`), con Álvaro como responsable. `tools/negocio_texto.py` (solo biblioteca estándar) convierte cada Excel, Word, PowerPoint y CSV en Markdown en `negocio/_texto/`, con valores, fórmulas y nombres definidos, para que el cerebro, el grafo y Obsidian lo lean. Si un archivo lleva correos, teléfonos, DNI o NIE o IBAN, no se convierte y la comprobación falla. La acción `regenerar.yml` lo hace sola al subir un archivo desde la web de GitHub; `comprobar.sh` comprueba que está al día. Se añade la tarea «negocio» a la navegación de los agentes.
+- Motivo: Álvaro lleva finanzas y comercial y trabaja en Excel; sin pasarlo a texto, los agentes no ven ni los supuestos ni cómo está hecho el modelo.
+- Alternativas: pedir que todo se escriba en Markdown (no es como trabaja Álvaro); usar openpyxl (otra dependencia, innecesaria para leer); guardar solo PDF (no se ven las fórmulas).
+- Riesgo: subir por error datos personales o de clientes. Mitigación: la conversión se para con datos personales, las reglas de `negocio/README.md` y la prohibición de CLAUDE.md. Un Excel con datos personales seguiría en el historial de Git si se sube: hay que quitarlo antes de subir.
+- Pruebas: `tests/test_negocio_texto.py`.
+- Estado: propuesta.
+
 ## Decisiones pendientes (con fecha límite)
 | Decisión | Quién | Antes de |
 |---|---|---|

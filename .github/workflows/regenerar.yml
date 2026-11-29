@@ -3,7 +3,7 @@ name: Regenerar cerebro
 on:
   push:
     branches: [main]
-    paths: ["**.md", "tools/**", "DECISIONS.md"]
+    paths: ["**.md", "tools/**", "DECISIONS.md", "negocio/**", "knowledge/administracion-finanzas/hojas/**"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -20,6 +20,7 @@ jobs:
           python-version: "3.12"
       - name: Regenerar
         run: |
+          python tools/negocio_texto.py
           python tools/org_gen.py
           python tools/agentes_gen.py
           python tools/brain_build.py oficina/brain.json

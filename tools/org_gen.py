@@ -141,7 +141,7 @@ def dep_readme(d):
 
 # ---------------- Navegación ----------------
 TAREAS = [
-    ("propuesta-comercial", "Preparar una propuesta o responder a un pliego", ["propuestas-licitaciones", "director-comercial"], ["legal-privacidad", "ciberseguridad", "costes-proveedores"], ["P31", "P38"], ["docs/00-negocio.md", "knowledge/comercial/", "knowledge/estudios/", "knowledge/seguridad-legal/"], "Comercial consulta a Legal antes de cualquier cláusula contractual."),
+    ("propuesta-comercial", "Preparar una propuesta o responder a un pliego", ["propuestas-licitaciones", "director-comercial"], ["legal-privacidad", "ciberseguridad", "costes-proveedores"], ["P31", "P38"], ["docs/00-negocio.md", "knowledge/comercial/", "knowledge/estudios/", "negocio/comercial/", "negocio/finanzas/precios/", "knowledge/seguridad-legal/"], "Comercial consulta a Legal antes de cualquier cláusula contractual."),
     ("validacion", "Preparar o resumir una conversación de validación", ["director-comercial"], ["arquitecto-procesos", "especialista-sectorial"], ["P32"], ["processes/referencia-seguros-apertura-siniestros/README.md", "docs/10-plan-12-semanas.md"], "Se escucha, no se vende (D-011)."),
     ("descubrir-proceso", "Descubrir o diseñar un proceso de cliente", ["arquitecto-procesos"], ["especialista-sectorial", "metricas", "legal-privacidad"], ["P32", "P33", "P34"], ["processes/templates/proceso-cliente.md", "knowledge/sectores/README.md"], "Validar con quien ejecuta el proceso."),
     ("automatizacion", "Diseñar una automatización", ["automatizacion", "arquitecto-procesos"], ["arquitecto-tecnico", "ciberseguridad"], ["P08", "P21", "P22", "P36"], ["integrations/catalog/README.md", "processes/definitions/"], "Procesos consulta a Ingeniería antes de diseñar una automatización."),
@@ -155,6 +155,7 @@ TAREAS = [
     ("conocimiento", "Añadir o actualizar conocimiento", ["bibliotecario"], ["el dueño del tema"], ["P13", "P04"], ["knowledge/metodologias-transversales/", "knowledge/fuentes/registro.md"], "Buscar antes de crear; draft hasta revisión."),
     ("proveedor", "Dar de alta un proveedor o herramienta", ["costes-proveedores"], ["legal-privacidad", "ciberseguridad", "arquitecto-tecnico"], ["P27", "P29"], ["integrations/catalog/README.md", "knowledge/plantillas/ficha-proveedor.md"], "Licencia, datos, región, retención, salida."),
     ("escribir-cliente", "Escribir algo que leerá un cliente o el público (correo, propuesta, web, informe)", ["propuestas-licitaciones", "director-comercial"], ["calidad-riesgos", "legal-privacidad"], ["P31", "P32"], ["knowledge/identidad/README.md", "knowledge/identidad/voz.md", "knowledge/identidad/manifiesto.md"], "Sin clientes, cifras ni testimonios inventados; lo legal, con prudencia."),
+    ("negocio", "Precios, costes, modelo financiero, caja o pipeline comercial", ["direccion-financiera", "director-comercial"], ["financiero", "costes-proveedores", "ceo-digital"], [], ["negocio/README.md", "negocio/finanzas/", "negocio/comercial/", "docs/27-finanzas.md"], "Los modelos de negocio/ son de Álvaro: se citan con su fecha, se separan hechos de supuestos y no se cambian sus cifras."),
     ("facturacion", "Facturar o preparar trámites", ["administrativo", "financiero"], [], ["P11"], ["knowledge/administracion-finanzas/"], "Fechas de Verifactu y factura electrónica según norma vigente."),
 ]
 
@@ -179,7 +180,7 @@ def navegacion():
             if e["dep"] == d[0]:
                 s += "- [%s](%s)%s\n" % (e["nombre"], rel(fn, efile(e)), " · sin puesto en la oficina" if not e["oficina"] else "")
         s += "\n"
-    s += "## Transversal\n\n- [Identidad de la empresa](identidad/README.md) (manifiesto, forma de trabajar y voz) · [Fuentes](fuentes/registro.md) · [Metodologías](metodologias-transversales/README.md) · [Plantillas](plantillas/README.md) · [Glosario](glosario/README.md) · [Estudios](estudios/README.md)\n- [Catálogo de procesos P01–P38](../processes/catalog/README.md) · [Integraciones](../integrations/catalog/README.md) · [Precedentes](../precedents/README.md) · [Gobierno](../governance/README.md)\n"
+    s += "## Transversal\n\n- [Identidad de la empresa](identidad/README.md) (manifiesto, forma de trabajar y voz) · [Fuentes](fuentes/registro.md) · [Metodologías](metodologias-transversales/README.md) · [Plantillas](plantillas/README.md) · [Glosario](glosario/README.md) · [Estudios](estudios/README.md) · [Negocio: finanzas y comercial](../negocio/README.md)\n- [Catálogo de procesos P01–P38](../processes/catalog/README.md) · [Integraciones](../integrations/catalog/README.md) · [Precedentes](../precedents/README.md) · [Gobierno](../governance/README.md)\n"
     OUT[fn] = s
 
 

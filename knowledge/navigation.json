@@ -28,6 +28,8 @@
     "docs/00-negocio.md",
     "knowledge/comercial/",
     "knowledge/estudios/",
+    "negocio/comercial/",
+    "negocio/finanzas/precios/",
     "knowledge/seguridad-legal/"
    ],
    "regla_cruzada": "Comercial consulta a Legal antes de cualquier cláusula contractual."
@@ -307,6 +309,27 @@
     "knowledge/identidad/manifiesto.md"
    ],
    "regla_cruzada": "Sin clientes, cifras ni testimonios inventados; lo legal, con prudencia."
+  },
+  {
+   "id": "negocio",
+   "tarea": "Precios, costes, modelo financiero, caja o pipeline comercial",
+   "responsables": [
+    "direccion-financiera",
+    "director-comercial"
+   ],
+   "consultar_a": [
+    "financiero",
+    "costes-proveedores",
+    "ceo-digital"
+   ],
+   "procesos": [],
+   "leer": [
+    "negocio/README.md",
+    "negocio/finanzas/",
+    "negocio/comercial/",
+    "docs/27-finanzas.md"
+   ],
+   "regla_cruzada": "Los modelos de negocio/ son de Álvaro: se citan con su fecha, se separan hechos de supuestos y no se cambian sus cifras."
   },
   {
    "id": "facturacion",

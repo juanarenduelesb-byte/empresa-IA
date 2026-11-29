@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 1
-miembros: 103
+miembros: 105
 cohesion: 0.06
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 1 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
 
-103 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
+105 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
 
 ## Documentos
 
@@ -21,6 +21,7 @@ tags:
 - [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
 - [[knowledge/sectores/seguros/excepciones|Catálogo de excepciones al abrir un siniestro]]
 - [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
+- [[docs/17-cerebro-y-procesos|17 · Cerebro, conocimiento y procesos: auditoría e informe]]
 - [[knowledge/sectores/seguros/normas|Normas para abrir un siniestro en una correduría]]
 - [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
 - [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
@@ -37,6 +38,10 @@ tags:
 - [[governance/legal/borradores/03-acuerdo-confidencialidad|Acuerdo de confidencialidad (mutuo) · BORRADOR PARA ABOGADO]]
 - [[knowledge/plantillas/ficha-fuente|Ficha-fuente]]
 - [[knowledge/procesos/sectores|Especialistas sectoriales]]
+
+## Decisiones
+
+- [[knowledge/grafo/decisiones/D-018|D-018 · El cerebro pasa a ser un grafo de conocimiento con relaciones explicadas]]
 
 ## Procesos
 

@@ -14,6 +14,7 @@ Hay dos tipos de proceso. No hay que confundirlos.
 - [`templates/`](templates/proceso-cliente.md): plantilla de proceso de cliente.
 - [`tests/`](tests/README.md): plan de pruebas por proceso.
 - [`runbooks/`](runbooks/README.md): qué hacer cuando algo falla.
+- [`ceo-control-a/`](ceo-control-a/README.md): banco del Control A, 20 encargos inventados y 5 trampas para el CEO limitado (C2).
 - [`versiones-instrucciones/`](versiones-instrucciones/README.md): versiones de las instrucciones de cada agente con su nota del examen y quién las aprobó (S4b, D-030).
 - [`autonomia.json`](autonomia.json): nivel de autonomía A0–A4 de cada proceso, con techo y criterio para subir y bajar ([docs/29](../docs/29-autonomia.md)).
 

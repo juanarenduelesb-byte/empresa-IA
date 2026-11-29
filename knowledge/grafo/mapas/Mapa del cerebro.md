@@ -11,9 +11,9 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Comunidades
 
 - [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (108 nodos)
-- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (103 nodos)
+- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (105 nodos)
 - [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · claude/habilidades · Habilidades de los agentes y Administración]] (97 nodos)
-- [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · docs · Trabajo nocturno de Claude y Registro de decisiones]] (91 nodos)
+- [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · docs · Trabajo nocturno de Claude y Registro de decisiones]] (89 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · processes/runbooks · Auditoría de agentes y habilidades frente a los procesos (M-040) y Dependencias entre procesos]] (61 nodos)
 - [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros]] (58 nodos)
 - [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · processes/catalog · Índice del conocimiento de Varios y Arquitecto de procesos]] (49 nodos)
@@ -29,7 +29,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 - [[knowledge/fuentes/registro|Registro de fuentes]] · 258 vecinos
 - [[DECISIONS|Registro de decisiones]] · 151 vecinos
-- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 130 vecinos
+- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 131 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · 123 vecinos
 - [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · 87 vecinos
 - [[processes/catalog/README|Catálogo de procesos P01–P38]] · 84 vecinos

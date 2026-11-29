@@ -45,8 +45,8 @@ VIDA_CODIGO_S = 60
 MINUTOS_TOKEN = 60
 ENTORNOS = ("local", "pruebas")
 HOSTS_LOCALES = ("localhost", "127.0.0.1", "::1")
-_VERIFICADOR = re.compile(r"^[A-Za-z0-9\-._~]{43,128}$")  # RFC 7636 §4.1
-_RETO = re.compile(r"^[A-Za-z0-9\-_]{43}$")  # SHA-256 en base64url sin relleno
+_VERIFICADOR = re.compile(r"[A-Za-z0-9\-._~]{43,128}")  # RFC 7636 §4.1; con fullmatch: «$» admite un «\n» final
+_RETO = re.compile(r"[A-Za-z0-9\-_]{43}")  # SHA-256 en base64url sin relleno
 
 
 @dataclass(frozen=True)
@@ -113,7 +113,7 @@ def _validar_peticion(response_type: str, client_id: str, redirect_uri: str, cod
     # Si la dirección de vuelta no está permitida no se redirige a ella: se responde aquí (RFC 9700 §4.1).
     if client_id != CLIENTE_OFICINA or redirect_uri not in _redirecciones():
         raise HTTPException(400, "Cliente o dirección de vuelta no permitidos")
-    if response_type != "code" or code_challenge_method != "S256" or not _RETO.match(code_challenge):
+    if response_type != "code" or code_challenge_method != "S256" or not _RETO.fullmatch(code_challenge):
         raise HTTPException(400, "Hace falta response_type=code y PKCE con S256")
 
 
@@ -199,7 +199,7 @@ async def token(peticion: Request) -> JSONResponse:
         return _error("invalid_grant", "Código desconocido, usado o caducado")
     if client_id != CLIENTE_OFICINA or redirect_uri != guardado.redireccion:
         return _error("invalid_grant", "El código no es de este cliente o de esta dirección")
-    if not _VERIFICADOR.match(code_verifier) or not secrets.compare_digest(reto_s256(code_verifier), guardado.reto):
+    if not _VERIFICADOR.fullmatch(code_verifier) or not secrets.compare_digest(reto_s256(code_verifier), guardado.reto):
         return _error("invalid_grant", "PKCE: el verificador no casa con el reto")
     sub, cliente = guardado.usuario.ids
     return JSONResponse({"access_token": emitir(sub, cliente, minutos=MINUTOS_TOKEN), "token_type": "Bearer",

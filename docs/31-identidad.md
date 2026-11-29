@@ -69,6 +69,7 @@ Cómo entrar paso a paso: [docs/24](24-base-de-datos.md), «Entrar en local con 
 | Tokens malos | Caducado, mal firmado, sin firma o con el cliente de otro (Atalaya): 401 en `/yo` y en `/encargos`; lo de los socios no lo ve la gerente de Atalaya (404) |
 | PKCE y código | Verificador que no casa, código repetido o caducado: `invalid_grant`; otra dirección (también sin la barra final), otro cliente, `plain` o sin reto: 400 |
 | Apagado | Sin `VARIOS_IDP_SIMULADO=1`, o con entorno distinto de `local` o `pruebas`: 404 |
+| Solo este ordenador | Con otro Host (un nombre, una IP de la red, `testserver`): 404 en las cuatro rutas, también en la que da el código; con `localhost`, `127.0.0.1` o `::1`, sí |
 
 Prueba de humo (28/11): API local con PostgreSQL desechable y Chromium; Álvaro y Juan entran en dos ventanas, la barra enseña «Álvaro (socio, usuario de prueba)» y «Juan (socio, usuario de prueba)», Álvaro no puede decidir lo suyo (403), Juan sí (200), y tras «Salir» la barra se vacía y el token desaparece de la pestaña.
 

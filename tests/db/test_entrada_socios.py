@@ -232,5 +232,12 @@ def test_solo_responde_a_peticiones_a_este_ordenador(idp):
         assert idp.get("/idp-simulado/authorize", headers={"host": host}, params={
             "response_type": "code", "client_id": "oficina", "redirect_uri": VUELTA, "state": "s",
             "code_challenge": reto, "code_challenge_method": "S256"}).status_code == 404, host
+        # La que da el código (repaso del 29/11): con un usuario válido, tampoco responde desde otro Host.
+        assert idp.post("/idp-simulado/authorize", headers={"host": host}, follow_redirects=False, data={
+            "usuario": "varios/juan@varios.invalid", "client_id": "oficina", "redirect_uri": VUELTA,
+            "code_challenge": reto, "state": "s"}).status_code == 404, host
     for host in ("localhost:8000", "127.0.0.1:8000", "[::1]:8000", "localhost"):
         assert idp.get("/idp-simulado/estado", headers={"host": host}).status_code == 200, host
+    assert idp.post("/idp-simulado/authorize", headers={"host": "127.0.0.1:8000"}, follow_redirects=False, data={
+        "usuario": "varios/juan@varios.invalid", "client_id": "oficina", "redirect_uri": VUELTA,
+        "code_challenge": reto, "state": "s"}).status_code == 303

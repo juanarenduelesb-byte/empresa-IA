@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 8
-miembros: 38
-cohesion: 0.47
+miembros: 37
+cohesion: 0.49
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 8 · processes/catalog · P22 · Gestión de errores y reintentos y Catálogo de procesos P01–P38
 
-38 nodos agrupados por el algoritmo de Louvain. Cohesión 0.47.
+37 nodos agrupados por el algoritmo de Louvain. Cohesión 0.49.
 
 ## Documentos
 
@@ -29,8 +29,8 @@ tags:
 - [[processes/catalog/P21-ejecucion-segura-de-herramientas|P21 · Ejecución segura de herramientas]]
 - [[processes/catalog/P14-gestion-de-permisos-y-aislamiento|P14 · Gestión de permisos y aislamiento]]
 - [[processes/catalog/P29-gestion-de-costes-y-capacidad|P29 · Gestión de costes y capacidad]]
-- [[processes/catalog/P08-ejecucion-de-tareas|P08 · Ejecución de tareas]]
 - [[processes/catalog/P30-gestion-de-identidades-y-secretos|P30 · Gestión de identidades y secretos]]
+- [[processes/catalog/P08-ejecucion-de-tareas|P08 · Ejecución de tareas]]
 - [[processes/catalog/P01-alta-y-recepcion-de-peticion|P01 · Alta y recepción de petición]]
 - [[processes/catalog/P20-seguridad-de-entradas-e-inyeccion-de-instrucciones|P20 · Seguridad de entradas e inyección de instrucciones]]
 - [[processes/catalog/P18-evaluacion-y-mejora|P18 · Evaluación y mejora]]
@@ -46,7 +46,6 @@ tags:
 - [[processes/catalog/P26-continuidad-y-recuperacion|P26 · Continuidad y recuperación]]
 - [[processes/catalog/P03-gestion-de-aclaraciones|P03 · Gestión de aclaraciones]]
 - [[precedents/plantilla-incidente|Incidente: <título>]]
-- [[processes/runbooks/workflow-fallido|Workflow bloqueado o fallido]]
 - [[processes/runbooks/fuga-sospechada|Fuga de datos sospechada]]
 
 ## Decisiones

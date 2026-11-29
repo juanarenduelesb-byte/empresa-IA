@@ -38,6 +38,13 @@ class MaquinaEstados:
         return self.transiciones.get(de, frozenset())
 
 
+def _comprobar_inicial(nombre: str, inicial: str, estados: frozenset[str]) -> None:
+    """Repaso del 29/11: solo se miraban las transiciones, y un `inicial` mal escrito dejaba cada alta en un estado sin
+    salida que la máquina no conoce."""
+    if inicial not in estados:
+        raise ValueError(f"Estado inicial no declarado en {nombre}: {inicial}")
+
+
 def cargar(nombre: str = "encargo", carpeta: Path = DEFINICIONES) -> MaquinaEstados:
     datos = json.loads((carpeta / f"{nombre}.json").read_text(encoding="utf-8"))
     tabla: dict[str, set[str]] = {}
@@ -48,6 +55,9 @@ def cargar(nombre: str = "encargo", carpeta: Path = DEFINICIONES) -> MaquinaEsta
         desconocidos = ({de} | destinos) - estados
         if desconocidos:
             raise ValueError(f"Estados no declarados en {nombre}: {sorted(desconocidos)}")
+    _comprobar_inicial(nombre, datos["inicial"], estados)
+    if set(datos["finales"]) - estados:
+        raise ValueError(f"Estados finales no declarados en {nombre}: {sorted(set(datos['finales']) - estados)}")
     return MaquinaEstados(
         id=datos["id"],
         version=datos["version"],
@@ -73,6 +83,7 @@ def cargar_objeto(nombre: str, carpeta: Path = DEFINICIONES) -> MaquinaEstados:
         desconocidos = ({de} | destinos) - estados
         if desconocidos:
             raise ValueError(f"Estados no declarados en {nombre}: {sorted(desconocidos)}")
+    _comprobar_inicial(nombre, obj["inicial"], estados)
     return MaquinaEstados(
         id=obj["id"],
         version=datos["version"],

@@ -17,13 +17,13 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · processes/runbooks · Auditoría de agentes y habilidades frente a los procesos (M-040) y Dependencias entre procesos]] (61 nodos)
 - [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros]] (58 nodos)
 - [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · processes/catalog · Índice del conocimiento de Varios y Arquitecto de procesos]] (49 nodos)
-- [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · knowledge/ingenieria · Varios · empresa-ia y CEO digital]] (44 nodos)
-- [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · processes/catalog · P22 · Gestión de errores y reintentos y Catálogo de procesos P01–P38]] (38 nodos)
+- [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · knowledge/ingenieria · Varios · empresa-ia y CEO digital]] (46 nodos)
+- [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · processes/catalog · P22 · Gestión de errores y reintentos y Catálogo de procesos P01–P38]] (37 nodos)
 - [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · knowledge/plantillas · Matriz de aprobaciones · BORRADOR y Plantillas de entregables al cliente (E1)]] (33 nodos)
 - [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Flujo ceo]] (32 nodos)
 - [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · knowledge/administracion-finanzas · Experto en asesorías, gestorías y despachos y Especialista en contabilidad y facturación]] (31 nodos)
 - [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación]] (19 nodos)
-- [[knowledge/grafo/mapas/comunidad-13|Comunidad 13 · knowledge/estudios · Estudios y Integraciones]] (8 nodos)
+- [[knowledge/grafo/mapas/comunidad-13|Comunidad 13 · knowledge/estudios · Estudios y Integraciones]] (7 nodos)
 
 ## Nodos centrales
 

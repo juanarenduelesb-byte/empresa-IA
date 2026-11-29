@@ -225,7 +225,7 @@ Regla: cada herramienta necesita una decisión que diga qué problema resuelve, 
 | **Conectores de Claude que ya tienes** (Gmail, Calendar, Drive, Figma, Cloudflare) | **Sí, ya** | Están conectados. La oficina puede preparar borradores de correo, citas y documentos sin herramientas nuevas, siempre con aprobación antes de enviar |
 | **GitHub Projects** | **Sí, semana 2** | Es gratuito con el repositorio y convierte este plan en un tablero con fechas sin otra herramienta |
 | **Obsidian** | **Sí, ya está** (D-021) | No ampliar. Es la ventana para leer el cerebro, no el cerebro |
-| **Langfuse o similar** (trazas y coste de IA) | **Semana 4, si hace falta** | La tabla `ejecucion_modelo` ya guarda coste y resultado. Primero medir con lo que hay |
+| **Langfuse o similar** (trazas y coste de IA) | **Semana 4, si hace falta** | La tabla `ejecucion_modelo` tiene sitio para el coste, los tokens y el resultado, pero aún no se llena: el adaptador de S4a los apunta solo en memoria (M-046). Primero medir con lo que hay |
 | **promptfoo** (evaluaciones) | **Semana 9, a valorar** | Un banco de pruebas en pytest puede bastar. Solo si se queda corto |
 | **pgvector** | **Semana 7, solo si la búsqueda de texto falla** | Mismo PostgreSQL, sin servicio nuevo. Primero hay que medir si hace falta |
 | **CRM externo** (HubSpot y similares) | **No** | Con 40 contactos, una tabla en la base de datos o una hoja basta. Un CRM es otra fuente de verdad |

@@ -33,7 +33,7 @@
   var DESDE_TAREA = {queued: 'marcha', running: 'marcha', needs_approval: 'preg', blocked: 'preg', succeeded: 'hecha',
     failed: 'rech', cancelled: 'rech'};
   var A = {activa: false, base: '', token: '', grafo: null, colas: {}, ops: null, avisado: {}, apis: {}, yo: '',
-    sondeo: null, quien: null, entrada: false, enVuelo: {}};
+    sondeo: null, quien: null, entrada: false, enVuelo: {}, toques: {}};
   // N3d: estados en los que un encargo espera a una persona. Si otra persona u otra oficina lo deja en uno de ellos,
   // esta oficina lo enseña como pregunta y no lo mueve hasta que el socio responda.
   var FINALES = {CANCELADO: 'rech', RECHAZADO: 'rech'};
@@ -226,6 +226,7 @@
     var hacer = t.piece ? sincronizarPieza : t.apiLectura ? sincronizarLectura : sincronizar;
     var previa = A.colas[cola] || Promise.resolve();
     A.enVuelo[cola] = (A.enVuelo[cola] || 0) + 1;
+    A.toques[cola] = (A.toques[cola] || 0) + 1;
     A.colas[cola] = previa.then(function () { return hacer(t); }).catch(function (err) {
       aviso(t.id, 'No se ha podido guardar «' + (t.title || '').slice(0, 40) + '» en la API: ' + err.message);
     }).then(function () { A.enVuelo[cola] -= 1; });
@@ -291,12 +292,17 @@
   }
 
   async function leer() {
+    // Repaso del 29/11: lo que esta oficina guarde mientras la lectura va y vuelve no sale en ella. Sin esto, un cambio
+    // propio que termina antes de que llegue la respuesta se tomaba por uno ajeno (aviso falso, pregunta y A.apis viejo).
+    var toquesAntes = Object.assign({}, A.toques);
     var lista = await llamar('GET', '/encargos'), todas = A.ops.tareas(), locales = {};
     Object.values(todas).forEach(function (t) { if (t.api && t.api.id && !t.piece) locales[t.api.id] = t; });
     lista.forEach(function (e) {
       var t = locales[e.id], ap = e.aprobacion, caducada = ap && ap.decision === 'caducada' && e.estado === 'ESCALADO';
       var pos = iso(e.pospuesto_hasta);
       if (t && !t.apiLectura) {
+        // Foto anterior a un cambio de esta oficina: se ignora este encargo y lo pone al día el siguiente sondeo.
+        if ((A.toques[t.id] || 0) !== (toquesAntes[t.id] || 0)) return;
         var previo = (A.apis[t.id] || t.api || {}).estado, ocupado = A.enVuelo[t.id] > 0;
         var api = deApi(e, t.api);
         if (!api.aprobacion && t.api.aprobacion && !caducada) api.aprobacion = t.api.aprobacion;

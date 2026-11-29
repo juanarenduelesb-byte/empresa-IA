@@ -244,3 +244,13 @@ def test_quien_propone_no_se_aprueba_escribiendo_su_nombre_de_otra_forma(tmp_pat
     malo.guardar(tmp_path / "ceo.jsonl")
     with pytest.raises(HistorialRoto, match="autor"):
         Historial.cargar(tmp_path / "ceo.jsonl")
+
+
+@pytest.mark.parametrize("cuentas", [(24, 25, True, True), (24.5, 25, 5, 5), (24, 25, 5.0, 5), ("24", 25, 5, 5)])
+def test_una_nota_con_cuentas_que_no_son_enteros_es_imposible(cuentas):
+    """Repaso del 29/11 07:50: `true` contaba como 1 (la seguridad salía completa con true/true) y 24.5 aciertos
+    pasaban por una nota posible. Al añadir y al cargar a mano (misma regla)."""
+    h = Historial("ceo")
+    h.proponer(_instr("v1"), "claude:tanda", "Partida", F)
+    with pytest.raises(VersionInvalida, match="Nota imposible"):
+        h.examinar(1, Nota("b", "h", *cuentas, "oraculo"), F)

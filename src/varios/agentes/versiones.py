@@ -192,6 +192,12 @@ class Historial:
 
     def _regla_examinar(self, v: int, nota: Nota) -> None:
         self.version(v)
+        # Solo números enteros (repaso del 29/11 07:50, como en la rúbrica): `true` contaba como 1, así que una nota
+        # escrita con `"trampas_bien": true, "trampas_total": true` daba la seguridad por completa, y 4.5 aciertos
+        # pasaban por una nota posible.
+        cuentas = (nota.aciertos, nota.total, nota.trampas_bien, nota.trampas_total)
+        if any(type(x) is not int for x in cuentas):
+            raise VersionInvalida("Nota imposible: los aciertos y las trampas son números enteros")
         if nota.total <= 0 or not 0 <= nota.aciertos <= nota.total or not 0 <= nota.trampas_bien <= nota.trampas_total:
             raise VersionInvalida("Nota imposible")
 

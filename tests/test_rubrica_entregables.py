@@ -84,3 +84,24 @@ def test_un_bloqueante_no_cumple_aunque_el_revisor_lo_marque_leve():
     assert not v.cumple and any(b in m for m in v.motivos)
     with pytest.raises(ValueError):
         evaluar(rev([5, 5, 5, 5, 5, 5], problemas=[leve.model_copy(update={"bloqueante": "otra cosa"})]))
+
+
+@pytest.mark.parametrize("campo, valor", [("puntos", True), ("puntos", 4.0), ("puntos", "5"),
+                                          ("comprobaciones", "yes"), ("comprobaciones", "on"), ("comprobaciones", 1)])
+def test_la_revision_no_convierte_tipos_en_silencio(campo, valor):
+    """Repaso del 29/11 07:50: `true` contaba como puntuación 1 y "yes" u "on" como punto cumplido."""
+    datos = {"tipo": "acta", "puntos": {i: 5 for i in IDS}, "comprobaciones": todo_ok("acta")}
+    clave = IDS[0] if campo == "puntos" else next(iter(datos["comprobaciones"]))
+    datos[campo][clave] = valor
+    with pytest.raises(ValueError):
+        Revision(**datos)
+
+
+def test_la_revision_estricta_sigue_leyendo_json():
+    """El modo estricto no rompe la lectura de una revisión escrita en JSON (enteros y true/false de JSON)."""
+    import json
+
+    datos = {"tipo": "acta", "puntos": {i: 5 for i in IDS}, "comprobaciones": todo_ok("acta"),
+             "problemas": [{"criterio": "forma", "gravedad": "leve", "donde": "2", "como_arreglarlo": "acortar"}]}
+    assert evaluar(Revision.model_validate_json(json.dumps(datos))).cumple
+    assert evaluar(Revision(**json.loads(json.dumps(datos)))).cumple

@@ -19,7 +19,10 @@ DIR = RAIZ / "knowledge" / "plantillas" / "entregables"
 
 
 class Estricto(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    # strict=True: sin él, Pydantic convertía `true` en la puntuación 1, `4.0` en 4 y "yes", "on" o "1" en un punto
+    # cumplido. La revisión la escribe un revisor (a veces un modelo): lo que no sea del tipo exacto es un error, no
+    # una conversión callada (repaso del 29/11 07:50).
+    model_config = ConfigDict(extra="forbid", strict=True)
 
 
 class Problema(Estricto):

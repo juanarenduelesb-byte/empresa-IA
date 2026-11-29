@@ -406,6 +406,19 @@
    "nota": "Cita: «Superusers and roles with the BYPASSRLS attribute always bypass the row security system when accessing a table.» Por eso la aplicación no se conecta con un usuario así (repaso del 29/11)."
   },
   {
+   "id": "PG-PRIV-DOC",
+   "titulo": "PostgreSQL 16: Privileges (5.7)",
+   "organismo": "PostgreSQL Global Development Group",
+   "url": "https://www.postgresql.org/docs/16/ddl-priv.html",
+   "tipo": "documentacion-producto",
+   "jurisdiccion": "—",
+   "version": "PostgreSQL 16, consultado 29/11/2026",
+   "autoridad": "alta",
+   "vigencia": "vigente",
+   "estado": "draft",
+   "nota": "Cita: «The right to modify or destroy an object is inherent in being the object's owner, and cannot be granted or revoked in itself. (However, like all privileges, that right can be inherited by members of the owning role; see Section 22.3.)» Por eso la aplicación no se conecta con el dueño de una tabla ni con un miembro de su papel, que pueden quitar la RLS con ALTER TABLE (repasos de las 04:00 y las 05:30 del 29/11)."
+  },
+  {
    "id": "OTEL-GENAI",
    "titulo": "OpenTelemetry: convenciones semánticas para IA generativa",
    "organismo": "OpenTelemetry",

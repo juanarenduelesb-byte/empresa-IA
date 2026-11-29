@@ -151,7 +151,7 @@ def test_la_aplicacion_no_trabaja_con_un_usuario_que_se_salta_la_rls(base):
 def test_la_aplicacion_no_trabaja_con_el_dueno_de_una_tabla(base, motor_admin):
     """Repaso del 29/11 (04:00): la comprobación de las 02:51 miraba superusuario y BYPASSRLS, pero no la propiedad.
     Con la RLS forzada el dueño ve solo lo suyo, pero puede quitarla (`ALTER TABLE … NO FORCE ROW LEVEL SECURITY`;
-    se comprueba aquí mismo, sin cita todavía: ver «Pendiente de tu aprobación» de docs/21), y
+    se comprueba aquí mismo; `PG-PRIV-DOC`: el derecho a modificar un objeto es del dueño), y
     `test_ninguna_tabla_de_cliente_deja_ver_filas_de_otro` ya exige que `varios_app` no sea dueño de
     nada. Un usuario propietario sin ser superusuario (como el que crea las tablas fuera de Docker) se aceptaba."""
     from sqlalchemy import create_engine
@@ -185,3 +185,50 @@ def test_la_aplicacion_no_trabaja_con_el_dueno_de_una_tabla(base, motor_admin):
             c.execute(text("DROP TABLE tabla_de_prueba_dueno"))
             c.execute(text(f"REVOKE ALL ON SCHEMA public FROM {rol}"))
             c.execute(text(f"DROP ROLE {rol}"))
+
+
+def test_la_aplicacion_no_trabaja_con_un_miembro_del_dueno_o_de_un_superusuario(base, motor_admin):
+    """Repaso del 29/11 (05:30): la comprobación de las 04:00 miraba si el usuario era dueño de una tabla, pero no si
+    era miembro del papel dueño. Con `GRANT dueño TO usuario` no es dueño de nada, pero `SET ROLE dueño` le deja
+    quitar la RLS; con un papel superusuario, pasa a ser superusuario. Se comprueba aquí lo que hace y que se niega."""
+    from sqlalchemy import create_engine
+    from sqlalchemy.engine import make_url
+
+    from varios.db.sesion import UsuarioSinRLS, motor
+
+    dueno, jefe, miembro = "dueno_grupo_prueba", "jefe_grupo_prueba", "miembro_prueba"
+    with motor_admin.begin() as c:
+        c.execute(text(f"CREATE ROLE {dueno} NOLOGIN NOSUPERUSER NOBYPASSRLS"))
+        c.execute(text(f"CREATE ROLE {jefe} NOLOGIN SUPERUSER"))
+        c.execute(text(f"CREATE ROLE {miembro} LOGIN PASSWORD 'solo-pruebas' NOSUPERUSER NOBYPASSRLS"))
+        c.execute(text("CREATE TABLE tabla_de_prueba_grupo (id int)"))
+        c.execute(text(f"ALTER TABLE tabla_de_prueba_grupo OWNER TO {dueno}"))
+        c.execute(text(f"GRANT {dueno} TO {miembro}"))
+    url = make_url(base[0]).set(username=miembro, password="solo-pruebas").render_as_string(hide_password=False)
+    try:
+        # Lo que se evita: sin ser dueño de nada, el miembro toma el papel del dueño y quita la RLS.
+        directo = create_engine(url)
+        with directo.begin() as c:
+            assert c.execute(text("SELECT count(*) FROM pg_tables WHERE tableowner = current_user")).scalar() == 0
+            c.execute(text(f"SET ROLE {dueno}"))
+            c.execute(text("ALTER TABLE tabla_de_prueba_grupo ENABLE ROW LEVEL SECURITY"))
+            c.execute(text("ALTER TABLE tabla_de_prueba_grupo DISABLE ROW LEVEL SECURITY"))
+        directo.dispose()
+        app = motor(url)
+        with pytest.raises(UsuarioSinRLS, match="dueño"):
+            with app.connect():
+                pass
+        app.dispose()
+        with motor_admin.begin() as c:
+            c.execute(text(f"REVOKE {dueno} FROM {miembro}"))
+            c.execute(text(f"GRANT {jefe} TO {miembro}"))
+        app = motor(url)
+        with pytest.raises(UsuarioSinRLS, match="se salta la RLS"):
+            with app.connect():
+                pass
+        app.dispose()
+    finally:
+        with motor_admin.begin() as c:
+            c.execute(text("DROP TABLE tabla_de_prueba_grupo"))
+            for rol in (miembro, jefe, dueno):
+                c.execute(text(f"DROP ROLE {rol}"))

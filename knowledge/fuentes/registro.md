@@ -38,6 +38,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 | [MEDDICC](#meddicc) | MEDDIC/MEDDPICC: método de cualificación B2B | buena-practica | baja | vigente | validated |
 | [PG-RLS](#pg-rls) | Recomendaciones de seguridad a nivel de fila para SaaS multicliente | recomendacion-tecnica | media | vigente | validated |
 | [PG-RLS-DOC](#pg-rls-doc) | PostgreSQL 16: Row Security Policies (5.8) | documentacion-producto | alta | vigente | draft |
+| [PG-PRIV-DOC](#pg-priv-doc) | PostgreSQL 16: Privileges (5.7) | documentacion-producto | alta | vigente | draft |
 | [OTEL-GENAI](#otel-genai) | OpenTelemetry: convenciones semánticas para IA generativa | estandar-voluntario | alta | borrador | validated |
 | [IETF-IDEMPOTENCY](#ietf-idempotency) | The Idempotency-Key HTTP Header Field (borrador 07) | recomendacion-tecnica | alta | borrador | draft |
 | [OSS-TEMPORAL](#oss-temporal) | Temporal (motor de ejecución duradera) | documentacion-producto | media | vigente | validated |
@@ -467,6 +468,16 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** draft
 - **Especialistas relacionados:** —
 - **Nota:** Cita: «Superusers and roles with the BYPASSRLS attribute always bypass the row security system when accessing a table.» Por eso la aplicación no se conecta con un usuario así (repaso del 29/11).
+
+<a id="pg-priv-doc"></a>
+### PG-PRIV-DOC
+- **Título:** PostgreSQL 16: Privileges (5.7)
+- **Autor u organismo:** PostgreSQL Global Development Group
+- **URL:** <https://www.postgresql.org/docs/16/ddl-priv.html>
+- **Tipo:** documentacion-producto · **Jurisdicción:** — · **Versión o fecha:** PostgreSQL 16, consultado 29/11/2026
+- **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** draft
+- **Especialistas relacionados:** —
+- **Nota:** Cita: «The right to modify or destroy an object is inherent in being the object's owner, and cannot be granted or revoked in itself. (However, like all privileges, that right can be inherited by members of the owning role; see Section 22.3.)» Por eso la aplicación no se conecta con el dueño de una tabla ni con un miembro de su papel, que pueden quitar la RLS con ALTER TABLE (repasos de las 04:00 y las 05:30 del 29/11).
 
 <a id="otel-genai"></a>
 ### OTEL-GENAI

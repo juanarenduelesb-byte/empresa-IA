@@ -21,7 +21,7 @@ Solo se usan las herramientas de esta tabla, para lo que dice su fila. Dar de al
 
 | Herramienta | Para qué | Datos permitidos hoy | Estado |
 |---|---|---|---|
-| Claude (Anthropic), en la aplicación de Claude (también la oficina de agentes, que hoy es un artefacto de Claude) | Trabajo de los socios, trabajo nocturno sobre el repositorio y la oficina de agentes | Solo L0: documentos internos sin datos personales y datos inventados | En uso. Por la API, cuando exista el adaptador (S4). [El abogado revisa las condiciones del proveedor: uso de los datos para entrenar, conservación y región] |
+| Claude (Anthropic), en la aplicación de Claude (también la oficina de agentes, que hoy es un artefacto de Claude) | Trabajo de los socios, trabajo nocturno sobre el repositorio y la oficina de agentes | Solo L0: documentos internos sin datos personales y datos inventados | En uso. Por la API, cuando se ponga en marcha el adaptador de S4a (preparado el 28/11, D-037 propuesta: sin clave ni ninguna llamada real todavía). [El abogado revisa las condiciones del proveedor: uso de los datos para entrenar, conservación y región] |
 | [Otras que usen hoy los socios] | [·] | [·] | [Los socios completan la lista; lo que no esté, no se usa con nada de Varios] |
 | Herramientas de IA de terceros con cuenta personal o gratuita | — | Ninguno | **No autorizadas** para nada de Varios |
 

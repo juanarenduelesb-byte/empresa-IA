@@ -68,7 +68,7 @@ Y una regla para todo el trabajo: **si al construir algo nuevo se detecta que al
 
 ## 2. Mapa de la empresa completa
 
-Cada fila es una capacidad que una consultora seria tiene que tener. «Hoy» describe lo que hay en el repositorio a 27/11/2026 (repasado por la tanda de la 01:00); M-041, M-042, M-046 y M-047, a 29/11/2026 (tanda de las 02:30).
+Cada fila es una capacidad que una consultora seria tiene que tener. «Hoy» describe lo que hay en el repositorio a 27/11/2026 (repasado por la tanda de la 01:00); M-041, M-042, M-046 y M-047, a 29/11/2026 (tanda de las 02:30), y la sección 2.6, a 29/11/2026 (tanda de las 04:00).
 
 ### 2.1 Empresa, socios y gobierno
 
@@ -141,12 +141,12 @@ El marco completo ya existe en [el marco legal](fuentes/Marco_Integral_Legal_Cib
 
 ### 2.6 Producto (proceso de referencia)
 
-El plan de 12 semanas manda: [10-plan-12-semanas.md](10-plan-12-semanas.md). Lo hecho esta noche:
-- **A1–A4:** base de datos, aislamiento y datos de ejemplo ([24-base-de-datos.md](24-base-de-datos.md)).
+El plan de 12 semanas manda: [10-plan-12-semanas.md](10-plan-12-semanas.md). Hecho a 29/11/2026, con datos inventados:
+- **A1–A4 (26/11):** base de datos, aislamiento y datos de ejemplo ([24-base-de-datos.md](24-base-de-datos.md)).
+- **S3a y S3b (27–28/11):** autenticación con un proveedor simulado y entrada de los dos socios ([31-identidad.md](31-identidad.md)); el proveedor real está por elegir (D-033).
+- **C2, S4a y S4b (26–28/11):** CEO limitado con reglas fijas y banco del Control A, adaptador de modelos (simulado; Claude sin clave) e instrucciones versionadas con su nota. Falta lo demás de la semana 4: el bucle de mejora diaria y conectar el chat de la oficina al CEO (la API todavía no lo llama).
 
 Lo siguiente:
-- autenticación (S3);
-- CEO limitado (S4);
 - motor persistente (S5);
 - puerta de herramientas (S6);
 - conocimiento con permisos (S7);

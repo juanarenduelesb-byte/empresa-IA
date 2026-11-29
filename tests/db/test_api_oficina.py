@@ -296,3 +296,19 @@ def test_de_pendiente_de_aprobacion_solo_se_sale_decidiendo(api, gente):
                  headers=h(aprobador))
     assert r.status_code == 200
 
+
+
+def test_un_cliente_dado_de_baja_no_entra(api, gente, motor_admin):
+    """Repaso del 29/11 (05:30): `cliente.activo` no se miraba; con el cliente dado de baja, su usuario seguía
+    trabajando. Ahora responde 401, como con un usuario dado de baja, también en `/yo`."""
+    autor = gente["autor"]
+    assert api.get("/encargos", headers=h(autor)).status_code == 200
+    with motor_admin.begin() as c:
+        c.execute(text("UPDATE cliente SET activo = false WHERE id = :c"), {"c": autor[1]})
+    try:
+        for ruta in ("/encargos", "/yo"):
+            assert api.get(ruta, headers=h(autor)).status_code == 401, ruta
+        assert api.get("/encargos", headers=h(gente["b"])).status_code == 200  # el otro cliente, igual
+    finally:
+        with motor_admin.begin() as c:
+            c.execute(text("UPDATE cliente SET activo = true WHERE id = :c"), {"c": autor[1]})

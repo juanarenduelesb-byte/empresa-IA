@@ -1,8 +1,8 @@
 """Encargos, tareas y aprobaciones de la oficina sobre PostgreSQL (N3a y N3c, M-041).
 
-Cada petición: token verificado → usuario activo del cliente del token → una transacción con ese cliente fijado (RLS)
-→ el repositorio aplica las reglas y deja un evento de auditoría por cambio. Cualquier `cliente_id` en el cuerpo se
-ignora. Lo de otro cliente responde 404, igual que lo que no existe (OWASP IDOR).
+Cada petición: token verificado → usuario activo de un cliente activo (el del token) → una transacción con ese
+cliente fijado (RLS) → el repositorio aplica las reglas y deja un evento de auditoría por cambio. Cualquier
+`cliente_id` en el cuerpo se ignora. Lo de otro cliente responde 404, igual que lo que no existe (OWASP IDOR).
 """
 
 from __future__ import annotations
@@ -61,6 +61,16 @@ def _no_autenticado() -> HTTPException:
     return HTTPException(status.HTTP_401_UNAUTHORIZED, "No autenticado", headers={"WWW-Authenticate": "Bearer"})
 
 
+def _quien_entra(s, c: Credencial) -> tuple[Usuario, Cliente]:
+    """El usuario del token, activo, de un cliente activo. Repaso del 29/11 (05:30): `cliente.activo` existía pero no se
+    miraba, así que un cliente dado de baja seguía entrando con sus usuarios. Responde igual que un token no válido."""
+    u = s.scalar(select(Usuario).where(Usuario.id == c.usuario_id, Usuario.cliente_id == c.cliente_id))
+    cliente = s.get(Cliente, c.cliente_id)
+    if u is None or not u.activo or cliente is None or not cliente.activo:
+        raise _no_autenticado()
+    return u, cliente
+
+
 class Contexto:
     """Una transacción por petición con el cliente del token fijado. Si algo falla, no se guarda nada."""
 
@@ -69,10 +79,7 @@ class Contexto:
         self.c, self.engine = c, engine
 
     def _repositorio(self, s) -> Repositorio:
-        q = select(Usuario).where(Usuario.id == self.c.usuario_id, Usuario.cliente_id == self.c.cliente_id)
-        u = s.scalar(q)
-        if u is None or not u.activo:
-            raise _no_autenticado()
+        u, _cliente = _quien_entra(s, self.c)
         quien = Identidad(usuario=str(u.id), tenant=str(self.c.cliente_id), roles=frozenset(u.roles or []),
                           persona=u.es_persona)
         return Repositorio(s, quien)
@@ -288,9 +295,6 @@ def yo(c: Annotated[Credencial, Depends(credencial)], engine: Annotated[Engine, 
     """Quién ha entrado (S3b), para que la oficina lo enseñe. Todo sale del token verificado y de la base: nombre,
     cliente y roles de Varios, nunca de lo que diga el token sobre ellos."""
     with sesion_de_cliente(engine, c.cliente_id) as s:
-        u = s.scalar(select(Usuario).where(Usuario.id == c.usuario_id, Usuario.cliente_id == c.cliente_id))
-        if u is None or not u.activo:
-            raise _no_autenticado()
-        cliente = s.get(Cliente, c.cliente_id)
+        u, cliente = _quien_entra(s, c)
         return {"usuario_id": str(u.id), "nombre": u.nombre, "cliente_id": str(c.cliente_id),
-                "cliente": cliente.nombre if cliente else "", "roles": list(u.roles or []), "es_persona": u.es_persona}
+                "cliente": cliente.nombre, "roles": list(u.roles or []), "es_persona": u.es_persona}

@@ -49,6 +49,10 @@ def verificar(token: str) -> tuple[uuid.UUID, uuid.UUID]:
     try:
         datos = jwt.decode(token, _secreto(), algorithms=[ALGORITMO], audience=a.jwt_audiencia, issuer=a.jwt_emisor,
                            options={"require": ["exp", "iss", "aud", "sub", "cliente"]})
+        # uuid.UUID(5) o uuid.UUID([…]) no lanzan ValueError sino AttributeError: sin esta comprobación, un token bien
+        # firmado con un `cliente` que no es texto daba 500 en vez de 401 (repaso del 29/11).
+        if not isinstance(datos["sub"], str) or not isinstance(datos["cliente"], str):
+            raise NoAutenticado("Token no válido")
         return uuid.UUID(datos["sub"]), uuid.UUID(datos["cliente"])
     except (jwt.PyJWTError, ValueError, KeyError) as e:
         raise NoAutenticado("Token no válido") from e

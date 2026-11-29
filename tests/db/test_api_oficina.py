@@ -209,6 +209,10 @@ def test_tokens_no_validos(api, gente):
         jwt.encode({**base, "exp": ahora + timedelta(minutes=5), "aud": "otra"}, SECRETO, algorithm="HS256"),
         jwt.encode(base, SECRETO, algorithm="HS256"),  # sin caducidad
         jwt.encode({**base, "exp": ahora + timedelta(minutes=5)}, None, algorithm="none"),
+        # Bien firmado pero con el cliente que no es texto: antes daba 500 (uuid.UUID(5) no es un ValueError).
+        jwt.encode({**base, "cliente": 5, "exp": ahora + timedelta(minutes=5)}, SECRETO, algorithm="HS256"),
+        jwt.encode({**base, "cliente": [str(autor[1])], "exp": ahora + timedelta(minutes=5)}, SECRETO,
+                   algorithm="HS256"),
         "no-es-un-token",
     ]
     for t in malos:

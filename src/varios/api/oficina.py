@@ -18,6 +18,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 from sqlalchemy import Engine, select
 
+from varios.config import ajustes
 from varios.db.modelos import RIESGOS, Cliente, Usuario
 from varios.db.repositorio import MAQUINA, MAQUINA_TAREA, ClaveReutilizada, NoEncontrado, Repositorio
 from varios.db.sesion import motor, sesion_de_cliente
@@ -30,13 +31,14 @@ _portador = HTTPBearer(auto_error=False)
 
 
 @lru_cache
-def _motor_por_defecto() -> Engine:
-    return motor()
+def _motor_de(url: str | None) -> Engine:
+    return motor(url)
 
 
 def obtener_motor() -> Engine:
-    """Se sustituye en las pruebas por el motor de la base de pruebas."""
-    return _motor_por_defecto()
+    """Un motor (y un grupo de conexiones) por dirección de la base, compartido por la API y `/health`. Se sustituye
+    en las pruebas por el motor de la base de pruebas."""
+    return _motor_de(ajustes().database_url)
 
 
 class Credencial(BaseModel):

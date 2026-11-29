@@ -23,6 +23,27 @@ def test_salud_con_base_caida(monkeypatch):
     ajustes.cache_clear()
 
 
+def test_salud_no_crea_un_motor_por_llamada(monkeypatch):
+    # Repaso del 29/11: cada /health creaba un motor nuevo y sus conexiones quedaban abiertas hasta el recolector.
+    from varios.api import oficina
+
+    creados = []
+    real = oficina.motor
+    monkeypatch.setattr(oficina, "motor", lambda url: creados.append(url) or real(url))
+    oficina._motor_de.cache_clear()
+    monkeypatch.setenv("VARIOS_DATABASE_URL", "postgresql+psycopg://nadie@127.0.0.1:1/nada")
+    ajustes.cache_clear()
+    c = TestClient(app)
+    assert [c.get("/health").status_code for _ in range(5)] == [503] * 5
+    assert len(creados) == 1
+    # Otra dirección (como en las pruebas) da su propio motor, no el de antes.
+    monkeypatch.setenv("VARIOS_DATABASE_URL", "postgresql+psycopg://otro@127.0.0.1:1/nada")
+    ajustes.cache_clear()
+    assert c.get("/health").status_code == 503 and len(creados) == 2
+    oficina._motor_de.cache_clear()
+    ajustes.cache_clear()
+
+
 def test_definicion_del_encargo_con_token(monkeypatch):
     import json
     import uuid

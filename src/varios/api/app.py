@@ -11,10 +11,9 @@ from sqlalchemy import text
 
 from varios import __version__
 from varios.config import ajustes
-from varios.db.sesion import motor
 
 from . import idp_simulado
-from .oficina import errores_de_dominio, router
+from .oficina import errores_de_dominio, obtener_motor, router
 
 app = FastAPI(title="Varios", version=__version__)
 app.include_router(router)
@@ -27,7 +26,9 @@ def salud() -> JSONResponse:
     estado = {"estado": "ok", "version": __version__, "entorno": ajustes().entorno, "base_de_datos": "sin configurar"}
     if ajustes().database_url:
         try:
-            with motor().connect() as c:
+            # El mismo motor (y su grupo de conexiones) que la API. Antes cada llamada creaba uno nuevo y sus conexiones
+            # se quedaban abiertas hasta que pasaba el recolector: 8 abiertas tras 40 llamadas (repaso del 29/11).
+            with obtener_motor().connect() as c:
                 c.execute(text("SELECT 1"))
             estado["base_de_datos"] = "ok"
         except Exception:  # noqa: BLE001 - la salud informa, no falla

@@ -40,3 +40,23 @@ def test_aprobaciones_declaradas_con_rol():
     d = base()
     aprob = {t["id"]: t.get("aprobacion") for t in d["tareas"]}
     assert aprob["aprobar"]["rol"] and "alto" in aprob["aprobar"]["si_riesgo"]
+
+
+def test_ninguna_tarea_reintenta_lo_no_reintentable():
+    # Repaso del 29/11: `no_reintentar` global no servía si una tarea ponía «autorizacion» en su `reintentar_solo`.
+    d = base()
+    d["tareas"][0]["reintentar_solo"] = ["transitorio", "autorizacion"]
+    d["tareas"][1]["reintentar_solo"] = ["Transitorio"]
+    err = validar(d, procesos_catalogo())
+    assert any("alta: reintentar_solo" in e and "autorizacion" in e for e in err)
+    assert any("clasificar: reintentar_solo" in e for e in err)
+
+
+def test_aprobacion_con_riesgo_desconocido_y_numeros_que_no_son_numeros():
+    d = base()
+    planificar = next(t for t in d["tareas"] if t["id"] == "planificar")
+    planificar["aprobacion"]["si_riesgo"] = ["Alto"]
+    d["tareas"][0]["timeout_s"] = True
+    err = validar(d, procesos_catalogo())
+    assert any("planificar: aprobación con riesgos" in e for e in err)
+    assert any("alta: timeout_s" in e for e in err)

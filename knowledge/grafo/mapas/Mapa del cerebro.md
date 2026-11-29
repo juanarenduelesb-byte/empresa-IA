@@ -29,7 +29,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 - [[knowledge/fuentes/registro|Registro de fuentes]] · 258 vecinos
 - [[DECISIONS|Registro de decisiones]] · 151 vecinos
-- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 129 vecinos
+- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 130 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · 123 vecinos
 - [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · 87 vecinos
 - [[processes/catalog/README|Catálogo de procesos P01–P38]] · 84 vecinos
@@ -64,7 +64,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
   Intermediación alta (0.049): es un puente entre temas.
 - ¿Por qué «Habilidades de los agentes» conecta la comunidad 2 con las comunidades 0, 3, 4, 5?  
   Intermediación alta (0.048): es un puente entre temas.
-- ¿Se aprueba D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo? Sigue en propuesta y la citan 24 secciones.  
+- ¿Se aprueba D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo? Sigue en propuesta y la citan 25 secciones.  
   Una decisión en propuesta que ya sostiene mucho contenido.
 - ¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 22 secciones.  
   Una decisión en propuesta que ya sostiene mucho contenido.

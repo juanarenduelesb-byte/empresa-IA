@@ -3,8 +3,9 @@
 Una definición es válida si:
 - sus tareas tienen id único, proceso existente, tipo conocido, timeout y criterio;
 - el flujo solo une tareas declaradas y todas son alcanzables desde la primera;
-- las tareas humanas o con aprobación lo declaran;
-- los errores no reintentables incluyen autorización, seguridad y política.
+- las aprobaciones declaran rol y solo riesgos conocidos;
+- los errores no reintentables incluyen autorización, seguridad y política, y ninguna tarea los vuelve a reintentar:
+  `reintentar_solo` solo admite los tipos reintentables de P22 (repaso del 29/11: antes no se miraba).
 """
 
 from __future__ import annotations
@@ -13,6 +14,8 @@ import json
 from pathlib import Path
 
 from .estados import DEFINICIONES, RAIZ
+from .motor import RIESGOS
+from .reintentos import REINTENTABLES
 
 TIPOS = frozenset({"regla", "ia", "humano", "sistema"})
 OBLIGATORIOS_NO_REINTENTAR = frozenset({"autorizacion", "seguridad", "politica"})
@@ -20,6 +23,10 @@ OBLIGATORIOS_NO_REINTENTAR = frozenset({"autorizacion", "seguridad", "politica"}
 
 def procesos_catalogo(carpeta: Path = RAIZ / "processes" / "catalog") -> set[str]:
     return {p.name[:3] for p in carpeta.glob("P[0-9][0-9]-*.md")}
+
+
+def _entero(v: object) -> bool:
+    return isinstance(v, int) and not isinstance(v, bool)  # en JSON, true no es un número de segundos
 
 
 def validar(defn: dict, procesos: set[str]) -> list[str]:
@@ -34,15 +41,21 @@ def validar(defn: dict, procesos: set[str]) -> list[str]:
             errores.append(f"{tid}: proceso {t.get('proceso')} no existe en el catálogo")
         if t.get("tipo") not in TIPOS:
             errores.append(f"{tid}: tipo {t.get('tipo')} desconocido")
-        if not isinstance(t.get("timeout_s"), int) or t["timeout_s"] <= 0:
+        if not _entero(t.get("timeout_s")) or t["timeout_s"] <= 0:
             errores.append(f"{tid}: timeout_s debe ser un entero positivo")
-        if not isinstance(t.get("max_intentos"), int) or t["max_intentos"] < 1:
+        if not _entero(t.get("max_intentos")) or t["max_intentos"] < 1:
             errores.append(f"{tid}: max_intentos debe ser al menos 1")
+        reintentar = t.get("reintentar_solo", [])
+        if not isinstance(reintentar, list) or set(reintentar) - REINTENTABLES:
+            otros = sorted(set(reintentar) - REINTENTABLES) if isinstance(reintentar, list) else reintentar
+            errores.append(f"{tid}: reintentar_solo solo admite {sorted(REINTENTABLES)}, no {otros}")
         if not t.get("criterio_aceptacion"):
             errores.append(f"{tid}: falta criterio de aceptación")
         aprob = t.get("aprobacion")
         if aprob is not None and not aprob.get("rol"):
             errores.append(f"{tid}: aprobación sin rol")
+        if aprob is not None and (not aprob.get("si_riesgo") or set(aprob["si_riesgo"]) - set(RIESGOS)):
+            errores.append(f"{tid}: aprobación con riesgos vacíos o desconocidos (se esperan {list(RIESGOS)})")
     conocidas = set(ids)
     for de, a in defn.get("flujo", []):
         if de not in conocidas or a not in conocidas:

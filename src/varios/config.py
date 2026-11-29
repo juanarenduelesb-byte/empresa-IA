@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -28,6 +29,10 @@ class Ajustes(BaseSettings):
     # puede posponer como mucho 7 días (propuesta: que nada quede apartado sin que nadie lo vuelva a ver).
     aprobacion_caduca_h: int = 72
     posponer_max_dias: int = 7
+    # S4a: clave de la API de Claude. Se lee de la variable de entorno o de .env, como el resto (repaso del 29/11: antes
+    # el adaptador solo miraba la variable de entorno y una clave puesta en .env no se veía). SecretStr: no sale al
+    # imprimir los ajustes.
+    anthropic_api_key: SecretStr | None = None
 
 
 @lru_cache

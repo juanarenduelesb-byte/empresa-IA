@@ -106,10 +106,22 @@ def test_registro_de_coste_y_tokens_sin_el_texto():
     assert b.registro[0].coste_eur is None
 
 
-def test_claude_sin_clave_falla_claro(monkeypatch):
-    monkeypatch.delenv("VARIOS_ANTHROPIC_API_KEY", raising=False)
+def test_claude_sin_clave_falla_claro(monkeypatch, tmp_path):
+    from varios.config import ajustes
+
+    # Vacía en la variable de entorno (la de .env.example) y sin .env en la carpeta: falla claro.
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("VARIOS_ANTHROPIC_API_KEY", "")
+    ajustes.cache_clear()
     with pytest.raises(SinClave, match="VARIOS_ANTHROPIC_API_KEY"):
         ProveedorClaude(modelo="claude-de-prueba")
+    # Repaso del 29/11: la clave puesta en .env (como dice el mensaje) se lee; antes solo valía la variable de entorno.
+    monkeypatch.delenv("VARIOS_ANTHROPIC_API_KEY")
+    (tmp_path / ".env").write_text("VARIOS_ANTHROPIC_API_KEY=clave-inventada-de-prueba\n", encoding="utf-8")
+    ajustes.cache_clear()
+    assert ProveedorClaude(modelo="claude-de-prueba").clave == "clave-inventada-de-prueba"
+    assert "clave-inventada" not in repr(ajustes())
+    ajustes.cache_clear()
 
 
 def test_claude_con_enviar_falso_traduce_respuesta_y_errores():

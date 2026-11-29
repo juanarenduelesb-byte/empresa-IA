@@ -23,7 +23,6 @@ import hashlib
 import hmac
 import http.client
 import json
-import os
 import secrets
 import time
 import urllib.error
@@ -33,6 +32,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from typing import Protocol
 
+from varios.config import ajustes
 from varios.procesos.reintentos import Agotado, ErrorClasificado, con_reintentos
 
 
@@ -194,7 +194,9 @@ class ProveedorClaude:
     enviar: Callable[[urllib.request.Request, float], tuple[int, dict]] | None = None
 
     def __post_init__(self) -> None:
-        self.clave = self.clave or os.environ.get("VARIOS_ANTHROPIC_API_KEY")
+        if not self.clave:  # de la variable de entorno o de .env, como el resto de ajustes
+            guardada = ajustes().anthropic_api_key
+            self.clave = guardada.get_secret_value() if guardada else None
         if not self.clave:
             raise SinClave("Falta VARIOS_ANTHROPIC_API_KEY: el adaptador de Claude no llama a nada sin clave. "
                            "Usa ProveedorSimulado para pruebas o define la clave fuera del repositorio (.env)")

@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 4
-miembros: 60
+miembros: 61
 cohesion: 0.19
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 4 · processes/runbooks · Auditoría de agentes y habilidades frente a los procesos (M-040) y Dependencias entre procesos
 
-60 nodos agrupados por el algoritmo de Louvain. Cohesión 0.19.
+61 nodos agrupados por el algoritmo de Louvain. Cohesión 0.19.
 
 ## Documentos
 
@@ -21,6 +21,7 @@ tags:
 - [[knowledge/seguridad-legal/README|Seguridad, privacidad, legal y cumplimiento]]
 - [[knowledge/direccion/README|Dirección y gobierno]]
 - [[processes/diagrams/ciclo-encargo|Ciclo completo de un encargo (P01 → P11)]]
+- [[knowledge/procesos/README|Procesos y operaciones]]
 - [[processes/README|Procesos]]
 - [[processes/tests/README|Plan de pruebas de procesos]]
 - [[processes/runbooks/README|Runbooks]]

@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 51
+miembros: 49
 cohesion: 0.16
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 6 · processes/catalog · Índice del conocimiento de Varios y Arquitecto de procesos
 
-51 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
+49 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
 
 ## Documentos
 
@@ -30,7 +30,6 @@ tags:
 - [[processes/catalog/P35-gestion-de-instancias-y-excepciones|P35 · Gestión de instancias y excepciones]]
 - [[docs/00-negocio|Negocio]]
 - [[knowledge/plantillas/README|Plantillas]]
-- [[knowledge/procesos/README|Procesos y operaciones]]
 - [[knowledge/comercial/prospeccion|Especialista en prospección]]
 - [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
 - [[processes/templates/proceso-cliente|<sector> · <proceso>]]
@@ -38,7 +37,6 @@ tags:
 - [[docs/05-agentes-procesos-e-integraciones|Agentes, procesos e integraciones]]
 - [[docs/01-vision-y-modelo-operativo|Visión y modelo operativo]]
 - [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
-- [[knowledge/plantillas/ficha-kpi|KPI: <nombre>]]
 - [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
 - [[knowledge/plantillas/ficha-oportunidad|Oportunidad: <empresa> (ejemplo inventado hasta que exista una real)]]
 - [[precedents/plantilla-precedente|<título>]]
@@ -52,7 +50,6 @@ tags:
 - [[processes/catalog/P32-descubrimiento-de-procesos|P32 · Descubrimiento de procesos]]
 - [[processes/catalog/P38-gestion-de-despliegue-por-cliente|P38 · Gestión de despliegue por cliente]]
 - [[processes/catalog/P31-calificacion-de-oportunidad|P31 · Calificación de oportunidad]]
-- [[processes/catalog/P33-diseno-y-validacion-to-be|P33 · Diseño y validación TO-BE]]
 - [[processes/catalog/P37-medicion-de-rendimiento-y-valor|P37 · Medición de rendimiento y valor]]
 
 ## Especialistas
@@ -70,5 +67,6 @@ tags:
 
 - [[knowledge/grafo/fuentes/INT-ATLAS|INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue]]
 - [[knowledge/grafo/fuentes/MEDDICC|MEDDICC · MEDDIC/MEDDPICC: método de cualificación B2B]]
+- [[knowledge/grafo/fuentes/APQC-PCF|APQC-PCF · APQC Process Classification Framework, versión intersectorial]]
 - [[knowledge/grafo/fuentes/BPMN-OMG|BPMN-OMG · BPMN 2.0.2 (ISO/IEC 19510)]]
 - [[knowledge/grafo/fuentes/PM-MANIFESTO|PM-MANIFESTO · Process Mining Manifesto]]

@@ -11,13 +11,13 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Comunidades
 
 - [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (108 nodos)
-- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (102 nodos)
+- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (103 nodos)
 - [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · claude/habilidades · Habilidades de los agentes y Administración]] (97 nodos)
 - [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · docs · Trabajo nocturno de Claude y Registro de decisiones]] (91 nodos)
-- [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · processes/runbooks · Auditoría de agentes y habilidades frente a los procesos (M-040) y Dependencias entre procesos]] (60 nodos)
-- [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros]] (57 nodos)
-- [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · processes/catalog · Índice del conocimiento de Varios y Arquitecto de procesos]] (51 nodos)
-- [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · knowledge/ingenieria · Varios · empresa-ia y CEO digital]] (45 nodos)
+- [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · processes/runbooks · Auditoría de agentes y habilidades frente a los procesos (M-040) y Dependencias entre procesos]] (61 nodos)
+- [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros]] (58 nodos)
+- [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · processes/catalog · Índice del conocimiento de Varios y Arquitecto de procesos]] (49 nodos)
+- [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · knowledge/ingenieria · Varios · empresa-ia y CEO digital]] (44 nodos)
 - [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · processes/catalog · P22 · Gestión de errores y reintentos y Catálogo de procesos P01–P38]] (38 nodos)
 - [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · knowledge/plantillas · Matriz de aprobaciones · BORRADOR y Plantillas de entregables al cliente (E1)]] (33 nodos)
 - [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Flujo ceo]] (32 nodos)
@@ -66,9 +66,9 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
   Intermediación alta (0.048): es un puente entre temas.
 - ¿Se aprueba D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo? Sigue en propuesta y la citan 24 secciones.  
   Una decisión en propuesta que ya sostiene mucho contenido.
-- ¿Se aprueba D-030 · La oficina mejora evolucionando sus instrucciones contra un examen, no sus modelos? Sigue en propuesta y la citan 20 secciones.  
+- ¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 22 secciones.  
   Una decisión en propuesta que ya sostiene mucho contenido.
-- ¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 20 secciones.  
+- ¿Se aprueba D-030 · La oficina mejora evolucionando sus instrucciones contra un examen, no sus modelos? Sigue en propuesta y la citan 20 secciones.  
   Una decisión en propuesta que ya sostiene mucho contenido.
 - ¿Deberían enlazarse «knowledge/plantillas/entregables/02-informe-diagnostico.md» y «processes/templates/proceso-cliente.md»?  
   Tratan lo mismo (relación INFERIDA 0.85) pero no se citan.

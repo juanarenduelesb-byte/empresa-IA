@@ -228,6 +228,24 @@ def test_una_tarea_que_pide_aprobacion_no_se_da_por_hecha_dando_un_rodeo(api, ge
     assert api.post(url, json={"a": "succeeded", "motivo": "Visto"}, headers=h(aprobador2)).status_code == 200
 
 
+def test_una_tarea_que_espera_el_ok_no_se_salta_pasando_el_encargo_a_qa(api, gente):  # noqa: F811
+    """Repaso del 29/11: con una tarea en needs_approval, pasar el encargo a EN_QA congelaba sus tareas (ya no admiten
+    cambios) y el encargo seguía hasta entregarse con esa pieza sin decidir: la aprobación de la tarea (P10) se saltaba
+    con un cambio de estado que puede hacer cualquiera, también un agente."""
+    aprobador, aprobador2, agente = gente["aprobador"], gente["aprobador2"], gente["agente"]
+    enc, t = _con_tarea(api, aprobador)
+    url = f"/tareas/{t['id']}/estado"
+    for a in ("running", "needs_approval"):
+        assert api.post(url, json={"a": a, "motivo": a}, headers=h(agente)).status_code == 200
+    a_qa = {"a": "EN_QA", "motivo": "A revisión"}
+    for quien in (agente, aprobador, aprobador2):
+        r = api.post(f"/encargos/{enc['id']}/estado", json=a_qa, headers=h(quien))
+        assert r.status_code == 409, (quien, r.text)
+    assert api.get(f"/encargos/{enc['id']}", headers=h(aprobador)).json()["estado"] == "EN_EJECUCION"
+    assert api.post(url, json={"a": "succeeded", "motivo": "Visto"}, headers=h(aprobador2)).status_code == 200
+    assert api.post(f"/encargos/{enc['id']}/estado", json=a_qa, headers=h(agente)).status_code == 200
+
+
 def test_reabrir_da_nueva_version_y_un_cerrado_pide_autorizacion(api, gente):  # noqa: F811
     """Guía v1.4 §4: reabrir es con nueva versión y, desde CERRADO, con autorización (repaso del 28/11)."""
     autor, aprobador, agente = gente["autor"], gente["aprobador"], gente["agente"]

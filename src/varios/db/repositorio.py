@@ -119,6 +119,13 @@ class Repositorio:
             # encargo.json: de ESCALADO sale «una persona identificada» que decide cómo seguir (también tras caducar
             # una aprobación). Un agente que lo devolviera a PLANIFICADO decidiría por ella (repaso del 28/11).
             raise AprobacionInvalida("De ESCALADO solo sale una persona que decide cómo seguir")
+        if a == "EN_QA" and self.sesion.scalar(
+                select(func.count()).select_from(Tarea).where(Tarea.cliente_id == self.cliente_id,
+                                                              Tarea.solicitud_id == sol.id,
+                                                              Tarea.estado == "needs_approval")):
+            # En EN_QA las tareas ya no cambian: una que espera el OK quedaría sin decidir y el encargo seguiría hasta
+            # entregarse. Primero se decide la tarea (P10, Guía v1.4 §4; repaso del 29/11).
+            raise TransicionInvalida("Una tarea de este encargo espera el OK de una persona: decídela antes de QA")
         self._cambiar(sol, a, motivo, clave)
         return sol
 

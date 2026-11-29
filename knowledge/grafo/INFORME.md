@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 5339 nodos: seccion 4564, documento 396, fuente 152, habilidad 65, proceso 38, decision 37, especialista 34, agente 34, puerta 12, departamento 7.
-- 7885 relaciones: 64 % EXTRACTADAS (escritas en la fuente), 35 % INFERIDAS (temas compartidos, con puntuación) y 83 AMBIGUAS (para revisar).
+- 5340 nodos: seccion 4565, documento 396, fuente 152, habilidad 65, proceso 38, decision 37, especialista 34, agente 34, puerta 12, departamento 7.
+- 7884 relaciones: 64 % EXTRACTADAS (escritas en la fuente), 35 % INFERIDAS (temas compartidos, con puntuación) y 83 AMBIGUAS (para revisar).
 - 14 comunidades de temas.
 
 ## Nodos centrales
@@ -17,7 +17,7 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 2. **Registro de decisiones** (`DECISIONS.md`) · 151 conexiones
 3. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 132 conexiones
 4. **Índice del conocimiento de Varios** (`knowledge/INDEX.md`) · 123 conexiones
-5. **Guia de Arranque Proyecto v1.4 Diseno Cerrado** (`docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md`) · 87 conexiones
+5. **Guia de Arranque Proyecto v1.4 Diseno Cerrado** (`docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md`) · 86 conexiones
 6. **Catálogo de procesos P01–P38** (`processes/catalog/README.md`) · 84 conexiones
 7. **L2 (puerta técnica)** · 76 conexiones
 8. **Varios · empresa-ia** (`CLAUDE.md`) · 71 conexiones
@@ -33,10 +33,10 @@ Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 - **Registro de fuentes** · intermediación 0.152 · une la comunidad 1 con 2, 3, 4, 5, 6, 7
 - **Registro de decisiones** · intermediación 0.048 · une la comunidad 3 con 1, 2, 4, 5, 6, 7
 - **Habilidades de los agentes** · intermediación 0.047 · une la comunidad 2 con 0, 3, 4, 5, 6, 7
-- **Trabajo nocturno de Claude** · intermediación 0.043 · une la comunidad 3 con 1, 2, 4, 5, 6, 7
+- **Trabajo nocturno de Claude** · intermediación 0.044 · une la comunidad 3 con 1, 2, 4, 5, 6, 7
 - **L2 (puerta técnica)** · intermediación 0.024 · une la comunidad 12 con 1, 2, 3, 4, 5, 6
 - **Índice del conocimiento de Varios** · intermediación 0.017 · une la comunidad 6 con 1, 2, 3, 4, 5, 7
-- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.015 · une la comunidad 10 con 1, 2, 3, 4, 6, 7
+- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.014 · une la comunidad 10 con 1, 2, 3, 4, 6, 7
 - **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.012 · une la comunidad 5 con 1, 2, 3, 4, 6, 7
 - **Estudios** · intermediación 0.009 · une la comunidad 13 con 1, 2, 3, 4, 5, 6
 - **Experto en asesorías y despachos** · intermediación 0.008 · une la comunidad 2 con 0, 1, 7, 11, 12

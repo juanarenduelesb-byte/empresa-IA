@@ -31,7 +31,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[DECISIONS|Registro de decisiones]] · 151 vecinos
 - [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 132 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · 123 vecinos
-- [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · 87 vecinos
+- [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · 86 vecinos
 - [[processes/catalog/README|Catálogo de procesos P01–P38]] · 84 vecinos
 - L2 (puerta técnica) · 76 vecinos
 - [[CLAUDE|Varios · empresa-ia]] · 71 vecinos

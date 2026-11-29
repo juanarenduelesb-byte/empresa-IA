@@ -40,7 +40,8 @@ def test_todo_dato_dice_de_donde_sale():
 
 
 @pytest.mark.parametrize("texto", ["Gerente (gerente@correduria-inventada.invalid)", "Gerente, móvil 612 345 678",
-                                   "Tramitadora +34 912345678", "Responsable con DNI 12345678Z", "NIE X1234567L"])
+                                   "Tramitadora +34 912345678", "Responsable con DNI 12345678Z", "NIE X1234567L",
+                                   "DNI 12.345.678-Z", "NIE X-1234567-L", "DNI 12345678 Z"])
 def test_ningun_texto_de_la_ficha_admite_correos_telefonos_ni_dni(texto):
     """Repaso del 28/11: antes solo se miraba el archivo de ejemplo; el modelo admitía «Gerente, móvil 612…»."""
     with pytest.raises(ValidationError, match="datos personales"):

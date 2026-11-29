@@ -35,7 +35,8 @@ SiNo = Literal["si", "no", "por_confirmar"]
 _PERSONAL = {
     "un correo": re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+"),
     "un teléfono": re.compile(r"(?<!\d)(\+?34)?[6789]\d{8}(?!\d)"),
-    "un DNI o NIE": re.compile(r"\b[XYZ]?\d{7,8}[A-Z]\b", re.I),
+    # Con o sin separadores («12345678Z», «12.345.678-Z», «X-1234567-L»): antes solo valía la forma pegada (29/11).
+    "un DNI o NIE": re.compile(r"\b[XYZ]?[-\s.]?\d{1,2}[.\s]?\d{3}[.\s]?\d{3}[-\s.]?[A-Z]\b", re.I),
 }
 
 

@@ -4,6 +4,8 @@ Aquí van los modelos financieros, los Excel, las previsiones, los precios y tod
 
 Todo lo que se sube aquí entra en el cerebro: los agentes de Dirección, Administración y Comercial lo usan como contexto en sus encargos, sale en Obsidian y en el grafo.
 
+**¿Primera vez?** Empieza por [Primeros pasos de Álvaro](PRIMEROS-PASOS.md).
+
 ## Dónde va cada cosa
 
 | Carpeta | Qué va | Ejemplos |
@@ -12,7 +14,7 @@ Todo lo que se sube aquí entra en el cerebro: los agentes de Dirección, Admini
 | [`finanzas/precios/`](finanzas/precios/) | Precio de cada fase y de la cuota | Cálculo de tarifa, márgenes, comparativa con competidores |
 | [`finanzas/costes-y-caja/`](finanzas/costes-y-caja/) | Costes, presupuestos y tesorería | Presupuesto anual, previsión de caja, coste de herramientas |
 | [`comercial/mercado/`](comercial/mercado/) | Estudios de mercado y de sectores | Tamaño de mercado, competidores, cliente ideal |
-| [`comercial/pipeline/`](comercial/pipeline/) | Oportunidades y su estado, **sin datos personales** | Empresas, sector, fase, siguiente paso, importe estimado |
+| [`comercial/pipeline/`](comercial/pipeline/) | Oportunidades y su estado, **con códigos, sin nombres reales** | Código, sector, fase, siguiente paso, importe estimado |
 | [`comercial/propuestas/`](comercial/propuestas/) | Propuestas y ofertas | Propuesta de diagnóstico, respuesta a un pliego |
 | [`comercial/guiones-y-materiales/`](comercial/guiones-y-materiales/) | Lo que se usa para vender | Guion de llamada, presentación, preguntas de validación |
 | [`plantillas/`](plantillas/) | Plantillas para lo anterior | [Ficha de un modelo o documento](plantillas/ficha.md) |

@@ -314,6 +314,14 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Riesgo: cabeceras, códigos de error y campos de uso escritos sin cotejar con la documentación esta noche (pendiente de aprobación en docs/21). Mitigación: probarlo con una clave real fuera de CI antes de usarlo en el examen.
 - Estado: propuesta.
 
+## D-038 — Las referencias entre tablas de cliente exigen el mismo cliente en la propia base
+- Fecha: 2026-11-29 (tanda de las 05:30, repaso)
+- Decisión (propuesta): cada tabla de cliente con hijos (`usuario`, `solicitud`, `plan`, `tarea`, `aprobacion`) tiene (cliente_id, id) único, y cada referencia entre tablas de cliente lleva, además de su clave foránea de siempre (que conserva el ON DELETE), una segunda clave (cliente_id, columna) contra ese par (migración 0006). No añade ningún paquete.
+- Motivo: las claves foráneas se comprueban sin RLS (`PG-RLS-DOC`: «Referential integrity checks, such as unique or primary key constraints and foreign key references, always bypass row security»). Con `varios_app` y el cliente A fijado, la base aceptaba una tarea de A colgada del encargo de B o un encargo de A con un autor de B (comprobado contra PostgreSQL 16): solo lo impedía el repositorio. Con la doble clave lo impide la base, como ya hace con la RLS.
+- Alternativas: dejarlo en el código (una sola defensa); sustituir la clave suelta por la doble con `ON DELETE SET NULL (columna)` de PostgreSQL 15+ (SQLAlchemy no admite esa forma en el modelo); disparadores que comparen el cliente (más código propio).
+- Riesgo: un índice único más por tabla padre y una comprobación más por escritura; con el volumen del piloto, despreciable. Fuera queda `ficha_fuente` (conocimiento común con cliente nulo), que no tiene `cliente_id`.
+- Estado: propuesta.
+
 ## Decisiones pendientes (con fecha límite)
 | Decisión | Quién | Antes de |
 |---|---|---|

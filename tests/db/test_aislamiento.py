@@ -232,3 +232,33 @@ def test_la_aplicacion_no_trabaja_con_un_miembro_del_dueno_o_de_un_superusuario(
             c.execute(text("DROP TABLE tabla_de_prueba_grupo"))
             for rol in (miembro, jefe, dueno):
                 c.execute(text(f"DROP ROLE {rol}"))
+
+
+def test_ninguna_referencia_apunta_a_otro_cliente(motor_app, dos_clientes):
+    """Repaso del 29/11 (05:30, D-038): las claves foráneas se comprueban sin RLS (`PG-RLS-DOC`), así que la base
+    aceptaba, con el cliente A fijado, un encargo de A con autor de B o una tarea de A colgada del encargo de B. Ahora
+    lo rechaza la propia base (0006); lo de siempre sigue funcionando y el borrado en cascada no cambia."""
+    (ca, ua), (cb, ub) = dos_clientes["A"], dos_clientes["B"]
+    sol_a, sol_b = uuid.uuid4(), uuid.uuid4()
+    for cid, uid, sid in ((ca, ua, sol_a), (cb, ub, sol_b)):
+        with sesion_de_cliente(motor_app, cid) as s:
+            s.execute(text("INSERT INTO solicitud (id, cliente_id, autor_id, titulo) VALUES (:s, :c, :u, 'Inventado')"),
+                      {"s": sid, "c": cid, "u": uid})
+    ajenos = (
+        ("INSERT INTO solicitud (id, cliente_id, autor_id, titulo) VALUES (gen_random_uuid(), :c, :ub, 'x')"),
+        ("INSERT INTO tarea (id, cliente_id, solicitud_id, titulo, responsable) "
+         "VALUES (gen_random_uuid(), :c, :sb, 'x', 'agente:prueba')"),
+        ("INSERT INTO aprobacion (id, cliente_id, solicitud_id, objeto, version, solicitada_por) "
+         "VALUES (gen_random_uuid(), :c, :sb, 'entregable', 1, 'agente:prueba')"),
+        ("INSERT INTO ejecucion_modelo (id, cliente_id, solicitud_id, proveedor, modelo, version_instrucciones, "
+         "resultado) VALUES (gen_random_uuid(), :c, :sb, 'simulado', 'simulado', 'v1', 'ok')"),
+    )
+    for sql in ajenos:
+        with pytest.raises(DBAPIError, match="mismo_cliente"):
+            with sesion_de_cliente(motor_app, ca) as s:
+                s.execute(text(sql), {"c": ca, "ub": ub, "sb": sol_b})
+    with sesion_de_cliente(motor_app, ca) as s:  # lo propio, sí; y el borrado en cascada sigue
+        s.execute(text("INSERT INTO tarea (id, cliente_id, solicitud_id, titulo, responsable) "
+                       "VALUES (gen_random_uuid(), :c, :s, 'x', 'agente:prueba')"), {"c": ca, "s": sol_a})
+        s.execute(text("DELETE FROM solicitud WHERE id = :s"), {"s": sol_a})
+        assert s.execute(text("SELECT count(*) FROM tarea WHERE solicitud_id = :s"), {"s": sol_a}).scalar() == 0

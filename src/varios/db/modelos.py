@@ -22,6 +22,7 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     Identity,
     Index,
     Integer,
@@ -79,6 +80,21 @@ def _creado() -> Mapped[datetime]:
     return mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
 
+# Mismo cliente en las referencias (repaso del 29/11, 05:30; D-038, propuesta). Las claves foráneas sueltas se
+# comprueban sin RLS (`PG-RLS-DOC`: «Referential integrity checks […] always bypass row security»), así que la base
+# aceptaba una tarea de un cliente colgada del encargo de otro: solo lo impedía el código. Cada tabla con hijos tiene
+# además (cliente_id, id) único, y cada referencia lleva una segunda clave (cliente_id, columna) contra ese par. La
+# clave suelta se queda para el ON DELETE (CASCADE o SET NULL); la doble, sin acción, se comprueba al final de la
+# sentencia, y con la columna a NULL no se mira (MATCH SIMPLE).
+def _mismo_cliente_unico(tabla: str) -> UniqueConstraint:
+    return UniqueConstraint("cliente_id", "id", name=f"uq_{tabla}_cliente_id_id")
+
+
+def _mismo_cliente(tabla: str, columna: str, destino: str) -> ForeignKeyConstraint:
+    return ForeignKeyConstraint(["cliente_id", columna], [f"{destino}.cliente_id", f"{destino}.id"],
+                                name=f"fk_{tabla}_{columna}_mismo_cliente")
+
+
 class Cliente(Base):
     """El tenant. Varios es un cliente más para su propio trabajo interno."""
 
@@ -92,7 +108,8 @@ class Cliente(Base):
 
 class Usuario(Base):
     __tablename__ = "usuario"
-    __table_args__ = (UniqueConstraint("cliente_id", "email", name="uq_usuario_cliente_email"),)
+    __table_args__ = (UniqueConstraint("cliente_id", "email", name="uq_usuario_cliente_email"),
+                      _mismo_cliente_unico("usuario"))
     id: Mapped[uuid.UUID] = _id()
     cliente_id: Mapped[uuid.UUID] = _cliente()
     email: Mapped[str] = mapped_column(String(320))
@@ -110,6 +127,8 @@ class Solicitud(Base):
     __table_args__ = (
         CheckConstraint(_en("estado", ESTADOS_SOLICITUD), name="estado"),
         CheckConstraint(_en("riesgo", RIESGOS), name="riesgo"),
+        _mismo_cliente_unico("solicitud"),
+        _mismo_cliente("solicitud", "autor_id", "usuario"),
     )
     id: Mapped[uuid.UUID] = _id()
     cliente_id: Mapped[uuid.UUID] = _cliente()
@@ -130,6 +149,11 @@ class Solicitud(Base):
 
 class Plan(Base):
     __tablename__ = "plan"
+    __table_args__ = (
+        _mismo_cliente_unico("plan"),
+        _mismo_cliente("plan", "solicitud_id", "solicitud"),
+        _mismo_cliente("plan", "aprobado_por", "usuario"),
+    )
     id: Mapped[uuid.UUID] = _id()
     cliente_id: Mapped[uuid.UUID] = _cliente()
     solicitud_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("solicitud.id", ondelete="CASCADE"), index=True)
@@ -146,6 +170,9 @@ class Tarea(Base):
         CheckConstraint(_en("estado", ESTADOS_TAREA), name="estado"),
         CheckConstraint("intentos >= 0 AND intentos <= max_intentos", name="intentos"),
         UniqueConstraint("cliente_id", "clave_idempotencia", name="uq_tarea_cliente_clave"),
+        _mismo_cliente_unico("tarea"),
+        _mismo_cliente("tarea", "solicitud_id", "solicitud"),
+        _mismo_cliente("tarea", "plan_id", "plan"),
     )
     id: Mapped[uuid.UUID] = _id()
     cliente_id: Mapped[uuid.UUID] = _cliente()
@@ -173,6 +200,8 @@ class Documento(Base):
         CheckConstraint(_en("estado", ESTADOS_DOCUMENTO), name="estado"),
         CheckConstraint("length(huella_sha256) = 64", name="huella"),
         UniqueConstraint("cliente_id", "huella_sha256", name="uq_documento_cliente_huella"),
+        _mismo_cliente("documento", "solicitud_id", "solicitud"),
+        _mismo_cliente("documento", "subido_por", "usuario"),
     )
     id: Mapped[uuid.UUID] = _id()
     cliente_id: Mapped[uuid.UUID] = _cliente()
@@ -204,6 +233,9 @@ class Aprobacion(Base):
         Index("ix_aprobacion_pendiente_caduca", "cliente_id", "caduca_en",
               postgresql_where=text("decision = 'pendiente'")),
         CheckConstraint("aprobador_id IS NULL OR solicitada_por <> aprobador_id::text", name="no_autoaprobacion"),
+        _mismo_cliente_unico("aprobacion"),
+        _mismo_cliente("aprobacion", "solicitud_id", "solicitud"),
+        _mismo_cliente("aprobacion", "aprobador_id", "usuario"),
     )
     id: Mapped[uuid.UUID] = _id()
     cliente_id: Mapped[uuid.UUID] = _cliente()
@@ -259,7 +291,11 @@ class EjecucionModelo(Base):
     """Cada llamada a un modelo de IA: quién, qué modelo, cuánto costó y cómo acabó (P16, P29)."""
 
     __tablename__ = "ejecucion_modelo"
-    __table_args__ = (CheckConstraint(_en("resultado", RESULTADOS_MODELO), name="resultado"),)
+    __table_args__ = (
+        CheckConstraint(_en("resultado", RESULTADOS_MODELO), name="resultado"),
+        _mismo_cliente("ejecucion_modelo", "solicitud_id", "solicitud"),
+        _mismo_cliente("ejecucion_modelo", "tarea_id", "tarea"),
+    )
     id: Mapped[uuid.UUID] = _id()
     cliente_id: Mapped[uuid.UUID] = _cliente()
     solicitud_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("solicitud.id", ondelete="SET NULL"))
@@ -280,7 +316,11 @@ class UsoHerramienta(Base):
     """Cada intento de usar una herramienta, autorizado o no (P21)."""
 
     __tablename__ = "uso_herramienta"
-    __table_args__ = (CheckConstraint(_en("resultado", RESULTADOS_HERRAMIENTA), name="resultado"),)
+    __table_args__ = (
+        CheckConstraint(_en("resultado", RESULTADOS_HERRAMIENTA), name="resultado"),
+        _mismo_cliente("uso_herramienta", "tarea_id", "tarea"),
+        _mismo_cliente("uso_herramienta", "aprobacion_id", "aprobacion"),
+    )
     id: Mapped[uuid.UUID] = _id()
     cliente_id: Mapped[uuid.UUID] = _cliente()
     tarea_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("tarea.id", ondelete="SET NULL"))

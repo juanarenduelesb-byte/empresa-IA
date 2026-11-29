@@ -18,7 +18,7 @@ tags:
 
 - Origen: <https://www.postgresql.org/docs/16/ddl-rowsecurity.html>
 - Registro: [[knowledge/fuentes/registro|registro de fuentes]]
-- Nota: Cita: «Superusers and roles with the BYPASSRLS attribute always bypass the row security system when accessing a table.» Por eso la aplicación no se conecta con un usuario así (repaso del 29/11).
+- Nota: Cita: «Superusers and roles with the BYPASSRLS attribute always bypass the row security system when accessing a table.» Por eso la aplicación no se conecta con un usuario así (repaso del 29/11). Y: «Referential integrity checks, such as unique or primary key constraints and foreign key references, always bypass row security to ensure that data integrity is maintained.» Por eso las referencias entre tablas de cliente comprueban también el cliente (migración 0006, D-038). Otras frases leídas el 29/11: «Table owners normally bypass row security as well, though a table owner can choose to be subject to row security with ALTER TABLE ... FORCE ROW LEVEL SECURITY» y «Enabling and disabling row security, as well as adding policies to a table, is always the privilege of the table owner only.»
 
 ## Citada en
 

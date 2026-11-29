@@ -300,9 +300,10 @@
     lista.forEach(function (e) {
       var t = locales[e.id], ap = e.aprobacion, caducada = ap && ap.decision === 'caducada' && e.estado === 'ESCALADO';
       var pos = iso(e.pospuesto_hasta);
+      // Foto anterior a un cambio de esta oficina: se ignora este encargo y lo pone al día el siguiente sondeo. También
+      // los que llegan de la API: si no, una decisión recién enviada volvía un momento a «espera tu OK».
+      if (t && (A.toques[t.id] || 0) !== (toquesAntes[t.id] || 0)) return;
       if (t && !t.apiLectura) {
-        // Foto anterior a un cambio de esta oficina: se ignora este encargo y lo pone al día el siguiente sondeo.
-        if ((A.toques[t.id] || 0) !== (toquesAntes[t.id] || 0)) return;
         var previo = (A.apis[t.id] || t.api || {}).estado, ocupado = A.enVuelo[t.id] > 0;
         var api = deApi(e, t.api);
         if (!api.aprobacion && t.api.aprobacion && !caducada) api.aprobacion = t.api.aprobacion;

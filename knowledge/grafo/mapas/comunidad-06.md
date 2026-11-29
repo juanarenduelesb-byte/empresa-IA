@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 49
-cohesion: 0.16
+miembros: 46
+cohesion: 0.17
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 6 · processes/catalog · Índice del conocimiento de Varios y Arquitecto de procesos
 
-49 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
+46 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
 
 ## Documentos
 
@@ -50,12 +50,10 @@ tags:
 - [[processes/catalog/P32-descubrimiento-de-procesos|P32 · Descubrimiento de procesos]]
 - [[processes/catalog/P38-gestion-de-despliegue-por-cliente|P38 · Gestión de despliegue por cliente]]
 - [[processes/catalog/P31-calificacion-de-oportunidad|P31 · Calificación de oportunidad]]
-- [[processes/catalog/P37-medicion-de-rendimiento-y-valor|P37 · Medición de rendimiento y valor]]
 
 ## Especialistas
 
 - [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
-- [[knowledge/procesos/metricas|Especialista en métricas]]
 - [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
 - [[knowledge/comercial/director-comercial|Director comercial]]
 - [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
@@ -67,6 +65,5 @@ tags:
 
 - [[knowledge/grafo/fuentes/INT-ATLAS|INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue]]
 - [[knowledge/grafo/fuentes/MEDDICC|MEDDICC · MEDDIC/MEDDPICC: método de cualificación B2B]]
-- [[knowledge/grafo/fuentes/APQC-PCF|APQC-PCF · APQC Process Classification Framework, versión intersectorial]]
 - [[knowledge/grafo/fuentes/BPMN-OMG|BPMN-OMG · BPMN 2.0.2 (ISO/IEC 19510)]]
 - [[knowledge/grafo/fuentes/PM-MANIFESTO|PM-MANIFESTO · Process Mining Manifesto]]

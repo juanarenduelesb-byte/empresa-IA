@@ -8,7 +8,7 @@ version: "sin fecha visible (leída el 28/11/2026, con la página de conceptos h
 autoridad: "media"
 vigencia: "vigente"
 estado: "draft"
-citada: 2
+citada: 3
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -23,4 +23,5 @@ tags:
 ## Citada en
 
 - [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]]
+- [[docs/informes/2026-11-29|Informe de la mañana · 29/11/2026]]
 - [[processes/versiones-instrucciones/README|Versiones de las instrucciones de los agentes (S4b)]]

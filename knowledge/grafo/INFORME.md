@@ -5,7 +5,7 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 5335 nodos: seccion 4561, documento 396, fuente 151, habilidad 65, proceso 38, decision 37, especialista 34, agente 34, puerta 12, departamento 7.
+- 5336 nodos: seccion 4562, documento 396, fuente 151, habilidad 65, proceso 38, decision 37, especialista 34, agente 34, puerta 12, departamento 7.
 - 7880 relaciones: 64 % EXTRACTADAS (escritas en la fuente), 35 % INFERIDAS (temas compartidos, con puntuación) y 83 AMBIGUAS (para revisar).
 - 14 comunidades de temas.
 
@@ -68,7 +68,7 @@ Cohesión 0.06 · 105 nodos: Registro de fuentes; Coordinación sectorial y segu
 
 ### 2 · claude/habilidades · Habilidades de los agentes y Administración
 
-Cohesión 0.1 · 97 nodos: Habilidades de los agentes; Administración; Experto en asesorías y despachos; Backend; Arquitecto de procesos; Agentes de la oficina; Jefe comercial; Propuestas (y 89 más)
+Cohesión 0.1 · 97 nodos: Habilidades de los agentes; Administración; Experto en asesorías y despachos; Backend; Arquitecto de procesos; Agentes de la oficina; Jefe comercial; Director financiero (y 89 más)
 
 ### 3 · docs · Trabajo nocturno de Claude y Registro de decisiones
 

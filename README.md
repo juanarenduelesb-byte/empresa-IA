@@ -13,7 +13,7 @@ Este repositorio es **la memoria oficial del proyecto**. Si algo no está aquí,
 | Socios | 2 (Juan y Álvaro) |
 | Arquitectura y método | Diseñados: Guía v1.4, Atlas Evolución v1.1, Marco legal v1.0 (ver `docs/fuentes/`) |
 | Clientes con contrato | 0 |
-| Código del sistema | En construcción desde el 26/11, solo con datos inventados: unas 3.400 líneas de Python en `src/` (motor de estados, API con PostgreSQL y RLS, entrada de los socios con un proveedor simulado, reglas del proceso de referencia, CEO limitado con su adaptador de modelos, versiones de instrucciones y rúbrica) y unas 280 pruebas, varias contra PostgreSQL real. Nada en producción |
+| Código del sistema | En construcción desde el 26/11, solo con datos inventados: unas 3.550 líneas de Python en `src/` (motor de estados, API con PostgreSQL y RLS, entrada de los socios con un proveedor simulado, reglas del proceso de referencia, CEO limitado con su adaptador de modelos, versiones de instrucciones y rúbrica) y unas 290 pruebas, varias contra PostgreSQL real. Nada en producción |
 | Siguiente objetivo | Construir el proceso de referencia y estar listo para el primer cliente el 12/02/2027 (D-011) |
 
 ## Empieza aquí

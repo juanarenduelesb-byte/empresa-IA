@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 5365 nodos: seccion 4587, documento 397, fuente 153, habilidad 65, decision 38, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 7979 relaciones: 64 % EXTRACTADAS (escritas en la fuente), 35 % INFERIDAS (temas compartidos, con puntuación) y 83 AMBIGUAS (para revisar).
+- 5366 nodos: seccion 4588, documento 397, fuente 153, habilidad 65, decision 38, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 7987 relaciones: 64 % EXTRACTADAS (escritas en la fuente), 35 % INFERIDAS (temas compartidos, con puntuación) y 83 AMBIGUAS (para revisar).
 - 14 comunidades de temas.
 
 ## Nodos centrales
@@ -68,7 +68,7 @@ Cohesión 0.07 · 102 nodos: Registro de fuentes; Coordinación sectorial y segu
 
 ### 2 · docs · Trabajo nocturno de Claude y Registro de decisiones
 
-Cohesión 0.08 · 97 nodos: Trabajo nocturno de Claude; Registro de decisiones; Base de datos (D-023, propuesta); Informe de la mañana · 27/11/2026; Informe de la mañana · 28/11/2026; Informe de la mañana · 29/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a); Plan maestro: la empresa completa, sin que se escape nada (y 89 más)
+Cohesión 0.08 · 97 nodos: Trabajo nocturno de Claude; Registro de decisiones; Base de datos (D-023, propuesta); Informe de la mañana · 29/11/2026; Informe de la mañana · 27/11/2026; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a); Plan maestro: la empresa completa, sin que se escape nada (y 89 más)
 
 ### 3 · claude/habilidades · Habilidades de los agentes y Administración
 

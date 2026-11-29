@@ -11,13 +11,13 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Comunidades
 
 - [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (108 nodos)
-- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (104 nodos)
-- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · docs · Trabajo nocturno de Claude y Registro de decisiones]] (98 nodos)
+- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (102 nodos)
+- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · docs · Trabajo nocturno de Claude y Registro de decisiones]] (97 nodos)
 - [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · claude/habilidades · Habilidades de los agentes y Administración]] (97 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · processes/runbooks · Auditoría de agentes y habilidades frente a los procesos (M-040) y Dependencias entre procesos]] (63 nodos)
 - [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros]] (58 nodos)
-- [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · processes/catalog · Índice del conocimiento de Varios y Arquitecto de procesos]] (46 nodos)
-- [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · knowledge/ingenieria · Varios · empresa-ia y CEO digital]] (44 nodos)
+- [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · processes/catalog · Índice del conocimiento de Varios y Arquitecto de procesos]] (48 nodos)
+- [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · knowledge/ingenieria · Varios · empresa-ia y CEO digital]] (45 nodos)
 - [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · processes/catalog · P22 · Gestión de errores y reintentos y Catálogo de procesos P01–P38]] (37 nodos)
 - [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · knowledge/plantillas · Matriz de aprobaciones · BORRADOR y Plantillas de entregables al cliente (E1)]] (33 nodos)
 - [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Flujo ceo]] (31 nodos)
@@ -29,7 +29,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 - [[knowledge/fuentes/registro|Registro de fuentes]] · 260 vecinos
 - [[DECISIONS|Registro de decisiones]] · 155 vecinos
-- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 136 vecinos
+- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 138 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · 123 vecinos
 - [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · 86 vecinos
 - [[processes/catalog/README|Catálogo de procesos P01–P38]] · 84 vecinos

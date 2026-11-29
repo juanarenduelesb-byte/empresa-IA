@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 98
+miembros: 97
 cohesion: 0.08
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · docs · Trabajo nocturno de Claude y Registro de decisiones
 
-98 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+97 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
@@ -62,9 +62,9 @@ tags:
 - [[knowledge/grafo/decisiones/D-028|D-028 · La oficina guarda en la API: identidad por token firmado y PyJWT]]
 - [[knowledge/grafo/decisiones/D-031|D-031 · Posponer, caducar y tareas se guardan en la API; una aprobación caducada vuelve como pregunta]]
 - [[knowledge/grafo/decisiones/D-029|D-029 · El trabajo nocturno de Claude sube directo a `main`, sin propuesta de cambios]]
+- [[knowledge/grafo/decisiones/D-038|D-038 · Las referencias entre tablas de cliente exigen el mismo cliente en la propia base]]
 - [[knowledge/grafo/decisiones/D-035|D-035 · Proveedor de identidad simulado en la API para entrar en local, y espacio interno «Varios» en la semilla]]
 - [[knowledge/grafo/decisiones/D-037|D-037 · Adaptador de modelos propio, con la biblioteca estándar y sin el SDK de Anthropic por ahora]]
-- [[knowledge/grafo/decisiones/D-038|D-038 · Las referencias entre tablas de cliente exigen el mismo cliente en la propia base]]
 - [[knowledge/grafo/decisiones/D-022|D-022 · Trabajo nocturno de Claude con plan diario e informe de la mañana]]
 - [[knowledge/grafo/decisiones/D-036|D-036 · Las versiones de las instrucciones de cada agente se guardan en un historial de solo añadir en el repositorio]]
 - [[knowledge/grafo/decisiones/D-021|D-021 · El cerebro se abre en Obsidian: el repositorio es el vault]]
@@ -80,15 +80,11 @@ tags:
 - [[knowledge/grafo/decisiones/D-034|D-034 · La vista 3D de la oficina pasa a ser un edificio, con modelos CC0 en assets/]]
 - [[knowledge/grafo/decisiones/D-008|D-008 · Repositorio como memoria oficial y web visual]]
 
-## Procesos
-
-- [[processes/catalog/P19-politica-de-uso-y-limites|P19 · Política de uso y límites]]
-
 ## Fuentes
 
 - [[knowledge/grafo/fuentes/PG-RLS-DOC|PG-RLS-DOC · PostgreSQL 16: Row Security Policies (5.8)]]
-- [[knowledge/grafo/fuentes/LANGFUSE-VERSIONES|LANGFUSE-VERSIONES · Langfuse: Prompt Version Control]]
 - [[knowledge/grafo/fuentes/PG-PRIV-DOC|PG-PRIV-DOC · PostgreSQL 16: Privileges (5.7)]]
+- [[knowledge/grafo/fuentes/LANGFUSE-VERSIONES|LANGFUSE-VERSIONES · Langfuse: Prompt Version Control]]
 - [[knowledge/grafo/fuentes/RFC-7636-PKCE|RFC-7636-PKCE · RFC 7636: Proof Key for Code Exchange by OAuth Public Clients]]
 - [[knowledge/grafo/fuentes/RFC-9700-OAUTH-BCP|RFC-9700-OAUTH-BCP · RFC 9700 (BCP 240): Best Current Practice for OAuth 2.0 Security]]
 - [[knowledge/grafo/fuentes/ANTHROPIC-AGENTES|ANTHROPIC-AGENTES · Building effective agents]]

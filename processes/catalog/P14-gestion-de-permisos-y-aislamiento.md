@@ -100,7 +100,10 @@ Ninguna todavía.
 
 ## 20. Pruebas necesarias
 - Usuario de A no lee, escribe ni busca en B.
-- Dueño de tabla también sujeto a RLS (FORCE).
+- Dueño de tabla también sujeto a RLS (FORCE). Aun así, la aplicación no se conecta con el dueño de una tabla, un superusuario, un papel con BYPASSRLS ni un miembro de cualquiera de ellos: pueden quitar o saltarse la RLS ([PG-RLS-DOC](../../knowledge/fuentes/registro.md#pg-rls-doc), [PG-PRIV-DOC](../../knowledge/fuentes/registro.md#pg-priv-doc)).
+- Las claves foráneas se comprueban sin RLS ([PG-RLS-DOC](../../knowledge/fuentes/registro.md#pg-rls-doc)): ninguna fila de A apunta a una de B, tampoco en el conocimiento (una ficha de A cita fuentes comunes o de A). Lo impide la base: migraciones 0006 y 0007 (D-038, propuesta).
+- Un usuario o un cliente dado de baja no entra, aunque su token sea válido.
+- Hechas en tests/db/test_aislamiento.py, test_api_oficina.py y test_identidad_proveedor.py (repasos del 29/11; detalle en docs/24).
 
 ---
 Especialistas: Especialista en ciberseguridad, Especialista backend. Definición original: Guía de Arranque v1.4 (Anexo I y II).

@@ -179,7 +179,10 @@ proc(id="P14", nombre="Gestión de permisos y aislamiento", origen=GUIA, cuando=
      reglas=["Aislamiento en API, consultas, búsqueda, almacenamiento, cachés, registros y herramientas (INT-GUIA)."], estados="Identidad: activa · suspendida · baja",
      sistemas=["Proveedor de identidad (decisión pendiente)", "PostgreSQL RLS"], aprobaciones=["Roles privilegiados: socios"],
      fin="Accesos vigentes y probados.", evidencias=["Resultado de pruebas negativas"], kpis=["Pruebas de acceso cruzado que fallan por diseño"], depende=["P30"],
-     pruebas=["Usuario de A no lee, escribe ni busca en B.", "Dueño de tabla también sujeto a RLS (FORCE)."])
+     pruebas=["Usuario de A no lee, escribe ni busca en B.", "Dueño de tabla también sujeto a RLS (FORCE). Aun así, la aplicación no se conecta con el dueño de una tabla, un superusuario, un papel con BYPASSRLS ni un miembro de cualquiera de ellos: pueden quitar o saltarse la RLS (PG-RLS-DOC, PG-PRIV-DOC).",
+              "Las claves foráneas se comprueban sin RLS (PG-RLS-DOC): ninguna fila de A apunta a una de B, tampoco en el conocimiento (una ficha de A cita fuentes comunes o de A). Lo impide la base: migraciones 0006 y 0007 (D-038, propuesta).",
+              "Un usuario o un cliente dado de baja no entra, aunque su token sea válido.",
+              "Hechas en tests/db/test_aislamiento.py, test_api_oficina.py y test_identidad_proveedor.py (repasos del 29/11; detalle en docs/24)."])
 
 proc(id="P15", nombre="Observabilidad e incidencias", origen=GUIA, cuando="MVP",
      objetivo="Registrar logs, costes, latencia, errores, decisiones, incidentes y acciones correctivas.",

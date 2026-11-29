@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 46
-cohesion: 0.17
+miembros: 48
+cohesion: 0.16
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 6 · processes/catalog · Índice del conocimiento de Varios y Arquitecto de procesos
 
-46 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
+48 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
 
 ## Documentos
 
@@ -30,12 +30,14 @@ tags:
 - [[processes/catalog/P35-gestion-de-instancias-y-excepciones|P35 · Gestión de instancias y excepciones]]
 - [[docs/00-negocio|Negocio]]
 - [[knowledge/plantillas/README|Plantillas]]
+- [[processes/README|Procesos]]
 - [[knowledge/comercial/prospeccion|Especialista en prospección]]
 - [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
 - [[processes/templates/proceso-cliente|<sector> · <proceso>]]
 - [[knowledge/comercial/README|Comercial y clientes]]
 - [[docs/05-agentes-procesos-e-integraciones|Agentes, procesos e integraciones]]
 - [[docs/01-vision-y-modelo-operativo|Visión y modelo operativo]]
+- [[processes/definitions/README|Definiciones ejecutables]]
 - [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
 - [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
 - [[knowledge/plantillas/ficha-oportunidad|Oportunidad: <empresa> (ejemplo inventado hasta que exista una real)]]

@@ -6,7 +6,7 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 ## Resumen
 
 - 5335 nodos: seccion 4561, documento 396, fuente 151, habilidad 65, proceso 38, decision 37, especialista 34, agente 34, puerta 12, departamento 7.
-- 7874 relaciones: 64 % EXTRACTADAS (escritas en la fuente), 35 % INFERIDAS (temas compartidos, con puntuación) y 83 AMBIGUAS (para revisar).
+- 7875 relaciones: 64 % EXTRACTADAS (escritas en la fuente), 35 % INFERIDAS (temas compartidos, con puntuación) y 83 AMBIGUAS (para revisar).
 - 14 comunidades de temas.
 
 ## Nodos centrales
@@ -145,7 +145,7 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
   _Intermediación alta (0.048): es un puente entre temas._
 - **¿Se aprueba D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo? Sigue en propuesta y la citan 25 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._
-- **¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 22 secciones.**
+- **¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 23 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._
 - **¿Se aprueba D-030 · La oficina mejora evolucionando sus instrucciones contra un examen, no sus modelos? Sigue en propuesta y la citan 20 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._

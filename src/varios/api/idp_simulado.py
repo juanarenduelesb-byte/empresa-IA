@@ -5,8 +5,10 @@ código de autorización y PKCE, el mismo que usará con el proveedor real, y la
 
 - Apagado por defecto. Solo responde con `VARIOS_IDP_SIMULADO=1`, `VARIOS_ENTORNO` `local` o `pruebas` y una petición
   dirigida a este ordenador (cabecera Host `localhost`, `127.0.0.1` o `::1`); si no, 404. Lo último (repaso del 28/11)
-  es la tercera llave: si alguien copia el `.env.example` (que lo trae encendido) en un servidor, quien llegue por su
-  nombre o su IP no entra como un socio; y una web con DNS rebinding tampoco (su Host es el de su dominio).
+  corta una web con DNS rebinding (el navegador pone el Host de su dominio) y a quien abra en el navegador un servidor
+  con el `.env.example` copiado por su nombre o su IP. No es una llave contra quien llame con un programa: la cabecera
+  Host la escribe el que llama (`curl -H 'Host: localhost'`), así que fuera del portátil hay que apagarlo
+  (`VARIOS_IDP_SIMULADO=0`); en el portátil lo protege que Docker publique la API solo en 127.0.0.1 (repaso del 29/11).
 - Sus usuarios son los de prueba de `VARIOS_IDP_SIMULADO_USUARIOS` («cliente/correo»: `varios/juan@varios.invalid`),
   con los identificadores fijos de la semilla. No pide contraseña: no hay nada que proteger con datos inventados en el
   portátil, y así no hay contraseñas en el repositorio. El proveedor real pedirá contraseña y segundo factor.

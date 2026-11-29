@@ -6,7 +6,7 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 ## Resumen
 
 - 5336 nodos: seccion 4562, documento 396, fuente 151, habilidad 65, proceso 38, decision 37, especialista 34, agente 34, puerta 12, departamento 7.
-- 7880 relaciones: 64 % EXTRACTADAS (escritas en la fuente), 35 % INFERIDAS (temas compartidos, con puntuación) y 83 AMBIGUAS (para revisar).
+- 7881 relaciones: 64 % EXTRACTADAS (escritas en la fuente), 35 % INFERIDAS (temas compartidos, con puntuación) y 83 AMBIGUAS (para revisar).
 - 14 comunidades de temas.
 
 ## Nodos centrales
@@ -30,7 +30,7 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
-- **Registro de fuentes** · intermediación 0.151 · une la comunidad 1 con 2, 3, 4, 5, 6, 7
+- **Registro de fuentes** · intermediación 0.15 · une la comunidad 1 con 2, 3, 4, 5, 6, 7
 - **Registro de decisiones** · intermediación 0.048 · une la comunidad 3 con 1, 2, 4, 5, 6, 7
 - **Habilidades de los agentes** · intermediación 0.048 · une la comunidad 2 con 0, 3, 4, 5, 6, 7
 - **Trabajo nocturno de Claude** · intermediación 0.044 · une la comunidad 3 con 1, 2, 4, 5, 6, 7
@@ -64,7 +64,7 @@ Cohesión 0.05 · 108 nodos: Legal y privacidad; Arquitecto de procesos; Segurid
 
 ### 1 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
 
-Cohesión 0.06 · 105 nodos: Registro de fuentes; Coordinación sectorial y seguros; Responsable de cumplimiento normativo; Experto en sanidad privada; Experto en servicios financieros no bancarios; Especialista legal y privacidad; P33 · Diseño y validación TO-BE; Catálogo de excepciones al abrir un siniestro (y 97 más)
+Cohesión 0.06 · 105 nodos: Registro de fuentes; Coordinación sectorial y seguros; Experto en sanidad privada; Responsable de cumplimiento normativo; Experto en servicios financieros no bancarios; Especialista legal y privacidad; P33 · Diseño y validación TO-BE; Catálogo de excepciones al abrir un siniestro (y 97 más)
 
 ### 2 · claude/habilidades · Habilidades de los agentes y Administración
 
@@ -138,7 +138,7 @@ Cohesión 0.52 · 7 nodos: Estudios; Integraciones; Contratos de datos; Estudio 
 _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 
 - **¿Por qué «Registro de fuentes» conecta la comunidad 1 con las comunidades 2, 3, 4, 5?**
-  _Intermediación alta (0.151): es un puente entre temas._
+  _Intermediación alta (0.15): es un puente entre temas._
 - **¿Por qué «Registro de decisiones» conecta la comunidad 3 con las comunidades 1, 2, 4, 5?**
   _Intermediación alta (0.048): es un puente entre temas._
 - **¿Por qué «Habilidades de los agentes» conecta la comunidad 2 con las comunidades 0, 3, 4, 5?**
@@ -147,7 +147,7 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
   _Una decisión en propuesta que ya sostiene mucho contenido._
 - **¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 24 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._
-- **¿Se aprueba D-030 · La oficina mejora evolucionando sus instrucciones contra un examen, no sus modelos? Sigue en propuesta y la citan 20 secciones.**
+- **¿Se aprueba D-030 · La oficina mejora evolucionando sus instrucciones contra un examen, no sus modelos? Sigue en propuesta y la citan 21 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._
 - **¿Deberían enlazarse «knowledge/plantillas/entregables/02-informe-diagnostico.md» y «processes/templates/proceso-cliente.md»?**
   _Tratan lo mismo (relación INFERIDA 0.85) pero no se citan._

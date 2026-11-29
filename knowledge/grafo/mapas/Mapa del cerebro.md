@@ -59,7 +59,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Preguntas abiertas
 
 - ¿Por qué «Registro de fuentes» conecta la comunidad 1 con las comunidades 2, 3, 4, 5?  
-  Intermediación alta (0.151): es un puente entre temas.
+  Intermediación alta (0.15): es un puente entre temas.
 - ¿Por qué «Registro de decisiones» conecta la comunidad 3 con las comunidades 1, 2, 4, 5?  
   Intermediación alta (0.048): es un puente entre temas.
 - ¿Por qué «Habilidades de los agentes» conecta la comunidad 2 con las comunidades 0, 3, 4, 5?  
@@ -68,7 +68,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
   Una decisión en propuesta que ya sostiene mucho contenido.
 - ¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 24 secciones.  
   Una decisión en propuesta que ya sostiene mucho contenido.
-- ¿Se aprueba D-030 · La oficina mejora evolucionando sus instrucciones contra un examen, no sus modelos? Sigue en propuesta y la citan 20 secciones.  
+- ¿Se aprueba D-030 · La oficina mejora evolucionando sus instrucciones contra un examen, no sus modelos? Sigue en propuesta y la citan 21 secciones.  
   Una decisión en propuesta que ya sostiene mucho contenido.
 - ¿Deberían enlazarse «knowledge/plantillas/entregables/02-informe-diagnostico.md» y «processes/templates/proceso-cliente.md»?  
   Tratan lo mismo (relación INFERIDA 0.85) pero no se citan.

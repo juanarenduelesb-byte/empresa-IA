@@ -6,7 +6,7 @@ Un archivo por agente (`<agente>.jsonl`), de solo añadir: cada línea es un hec
 |---|---|
 | `version` | Número, fecha, quién la propone, por qué, la huella SHA-256 de las instrucciones y las instrucciones (misión, responsabilidades, procedimiento, reglas, criterio, errores, límites, lectura y habilidades de `tools/org_data/agentes.py`) |
 | `examen` | La nota de esa versión: banco y su huella, aciertos, trampas detectadas y modelo |
-| `aprobacion` | Una persona (nunca un agente, nunca quien la propuso) la da por buena |
+| `aprobacion` | Una persona (nunca un agente, nunca quien la propuso) la da por buena. Se nombra con un identificador en minúsculas y sin espacios (`juan`, `alvaro`): «Juan» o « juan» no cuentan como otra persona, se rechazan |
 | `activacion` | Una persona la pone en servicio. Hace falta nota, **todas** las trampas detectadas y dos aprobaciones. Volver atrás es activar otra vez una versión anterior (queda `desde`) |
 
 **Qué está prohibido en código** (`tests/test_versiones_instrucciones.py`): activar sin nota, sin las dos aprobaciones o con una trampa que acaba en CONTINUAR; que apruebe o active un agente o quien la propuso; cambiar, quitar o reordenar una línea (el historial deja de cargarse) y guardar encima de otra historia. CI comprueba además que las instrucciones de hoy de cada agente con historial son una versión guardada: si cambias las del CEO, guarda la nueva con `python -m varios.agentes.versiones proponer ceo --autor … --motivo …` y examínala con `python -m varios.agentes.versiones examinar ceo <n>`.

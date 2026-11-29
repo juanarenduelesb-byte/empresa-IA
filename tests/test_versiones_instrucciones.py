@@ -200,3 +200,27 @@ def test_una_activacion_escrita_a_mano_con_la_cadena_recalculada_no_carga(tmp_pa
     assert Historial.cargar(ruta).activa() == v
     with pytest.raises(VersionInvalida, match="Un agente nunca aprueba"):
         h.aprobar(v, Persona("claude:tanda-23:30"), "Vale", F)
+
+
+def test_una_persona_no_cuenta_dos_veces_escribiendo_su_nombre_de_otra_forma(tmp_path):
+    # Repaso del 29/11: «juan» y «Juan» (o « juan») contaban como dos aprobaciones distintas y «Claude:…» aprobaba.
+    h = Historial("ceo")
+    v = h.proponer(_instr("v1"), "alvaro", "Álvaro la propone", F)
+    h.examinar(v, BUENA, F)
+    h.aprobar(v, JUAN, "Revisada", F)
+    for otro in ("Juan", " juan", "juan ", ""):
+        with pytest.raises(VersionInvalida, match="no válido"):
+            h.aprobar(v, Persona(otro), "Otra vez", F)
+    with pytest.raises(VersionInvalida, match="Un agente nunca aprueba"):
+        h.aprobar(v, Persona("Claude:tanda-02:30"), "Vale", F)
+    with pytest.raises(VersionInvalida, match="Faltan aprobaciones"):
+        h.activar(v, JUAN, "Con una sola", F)
+    # Escrita a mano en el archivo, con las huellas recalculadas, tampoco carga.
+    ruta = tmp_path / "ceo.jsonl"
+    h.guardar(ruta)
+    malo = Historial("ceo", [json.loads(x) for x in ruta.read_text(encoding="utf-8").splitlines()])
+    malo._anadir("aprobacion", F, version=v, por="Juan", motivo="A mano")
+    (tmp_path / "malo").mkdir()
+    malo.guardar(tmp_path / "malo" / "ceo.jsonl")
+    with pytest.raises(HistorialRoto, match="no válido"):
+        Historial.cargar(tmp_path / "malo" / "ceo.jsonl")

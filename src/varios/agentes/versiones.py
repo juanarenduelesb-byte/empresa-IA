@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -84,8 +85,21 @@ def instrucciones_de(agente: dict) -> dict:
     return {k: agente.get(k) for k in CAMPOS}
 
 
+# Quien aprueba o activa se nombra con un identificador en minúsculas, sin espacios ni «:» (p. ej. «juan»). Repaso del
+# 29/11: antes valía cualquier texto, así que «juan» y «Juan» (o « juan», o un «por» vacío al cargar) contaban como
+# dos personas distintas para las dos aprobaciones de D-030, y «Claude:tanda» se colaba por no empezar por «claude:».
+ID_PERSONA = re.compile(r"[a-z0-9][a-z0-9._-]*")
+
+
 def _es_persona(quien: Persona) -> bool:
-    return quien.es_persona and not quien.id.startswith(NO_PERSONAS)
+    return quien.es_persona and not quien.id.lower().startswith(NO_PERSONAS)
+
+
+def _exigir_persona(quien: Persona, que: str) -> None:
+    if not _es_persona(quien):
+        raise VersionInvalida(f"Un agente nunca {que}")
+    if ID_PERSONA.fullmatch(quien.id) is None:
+        raise VersionInvalida(f"Identificador de persona no válido: «{quien.id}» (en minúsculas y sin espacios: juan)")
 
 
 class Historial:
@@ -179,8 +193,7 @@ class Historial:
 
     def _regla_aprobar(self, v: int, quien: Persona) -> None:
         ver = self.version(v)
-        if not _es_persona(quien):
-            raise VersionInvalida("Un agente nunca aprueba")
+        _exigir_persona(quien, "aprueba")
         if quien.id == ver["autor"]:
             raise VersionInvalida("Quien propone una versión no la aprueba")
         if self.nota(v) is None:
@@ -190,8 +203,7 @@ class Historial:
 
     def _regla_activar(self, v: int, quien: Persona, motivo: str) -> None:
         self.version(v)
-        if not _es_persona(quien):
-            raise VersionInvalida("Un agente nunca activa una versión")
+        _exigir_persona(quien, "activa una versión")
         if not motivo.strip():
             raise VersionInvalida("Activar (o volver atrás) necesita su motivo")
         nota = self.nota(v)

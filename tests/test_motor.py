@@ -86,6 +86,11 @@ def test_aprobacion_humana_distinta_del_autor_y_misma_version():
         m.aprobar(Identidad("pepe", "cliente-ficticio-a"), e.id, 1, "sin rol")
     with pytest.raises(AprobacionInvalida):
         m.aprobar(LUIS, e.id, 2, "otra versión")
+    # Como en la API (`decidir_aprobacion`): sin motivo no se decide (repaso del 29/11).
+    for vacio in ("", "   "):
+        with pytest.raises(AprobacionInvalida):
+            m.aprobar(LUIS, e.id, 1, vacio)
+    assert e.estado == "PENDIENTE_APROBACION"
     m.aprobar(LUIS, e.id, 1, "revisado")
     assert e.estado == "ENTREGADO" and e.historial[-1].actor == "luis"
 

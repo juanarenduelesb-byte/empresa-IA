@@ -164,6 +164,9 @@ class Motor:
         self._comprobar_aprobador(quien, enc)
         if version != enc.version_entregable:
             raise AprobacionInvalida("La aprobación es de otra versión del entregable")
+        if not motivo.strip():
+            # La API lo exigía y el motor (la especificación) no (repaso del 29/11).
+            raise AprobacionInvalida("La decisión necesita motivo")
         enc.estado = "ENTREGADO"
         self._registrar(enc, quien, "aprobar", "PENDIENTE_APROBACION", "ENTREGADO", motivo)
         return enc

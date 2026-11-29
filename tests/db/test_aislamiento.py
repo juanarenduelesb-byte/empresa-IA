@@ -262,3 +262,40 @@ def test_ninguna_referencia_apunta_a_otro_cliente(motor_app, dos_clientes):
                        "VALUES (gen_random_uuid(), :c, :s, 'x', 'agente:prueba')"), {"c": ca, "s": sol_a})
         s.execute(text("DELETE FROM solicitud WHERE id = :s"), {"s": sol_a})
         assert s.execute(text("SELECT count(*) FROM tarea WHERE solicitud_id = :s"), {"s": sol_a}).scalar() == 0
+
+
+def test_ficha_fuente_no_une_fichas_ni_fuentes_de_otro_cliente(motor_app, motor_admin, dos_clientes):
+    """Repaso del 29/11 (07:50, 0007): la 0006 dejó fuera `ficha_fuente` y, como las claves foráneas se saltan la RLS,
+    con el cliente A fijado la base aceptaba unir la ficha de B o una fuente de B. Una ficha de A que cita una fuente
+    común o suya sigue valiendo, y el administrador tampoco puede cruzar clientes."""
+    (ca, _), (cb, _) = dos_clientes["A"], dos_clientes["B"]
+    ids = {}
+    for letra, cid in (("A", ca), ("B", cb)):
+        ids[letra] = (uuid.uuid4(), uuid.uuid4())
+        with sesion_de_cliente(motor_app, cid) as s:
+            s.execute(text("INSERT INTO fuente (id, cliente_id, codigo, titulo) VALUES (:u, :c, 'F-INV', 'Inventada')"),
+                      {"u": ids[letra][1], "c": cid})
+            s.execute(text("INSERT INTO ficha_conocimiento (id, cliente_id, codigo, titulo, cuerpo) "
+                           "VALUES (:f, :c, 'ficha-inventada', 'Inventada', 'Texto inventado')"),
+                      {"f": ids[letra][0], "c": cid})
+    comun = uuid.uuid4()
+    with motor_admin.begin() as c:
+        c.execute(text("INSERT INTO fuente (id, cliente_id, codigo, titulo) VALUES (:u, NULL, :co, 'Común inventada')"),
+                  {"u": comun, "co": f"COMUN-{comun.hex[:8]}"})
+    (fa, ua), (fb, ub) = ids["A"], ids["B"]
+    sql = "INSERT INTO ficha_fuente (ficha_id, fuente_id, cliente_id) VALUES (:f, :u, :c)"
+    for ficha, fuente in ((fb, ua), (fa, ub), (fb, ub)):
+        with pytest.raises(DBAPIError, match="mismo_cliente"):
+            with sesion_de_cliente(motor_app, ca) as s:
+                s.execute(text(sql), {"f": ficha, "u": fuente, "c": ca})
+    with pytest.raises(DBAPIError, match="mismo_cliente"):  # el administrador se salta la RLS, no la regla
+        with motor_admin.begin() as c:
+            c.execute(text(sql), {"f": fa, "u": ub, "c": ca})
+    with pytest.raises(DBAPIError, match="mismo_cliente"):  # cambiar una fila buena a una fuente ajena tampoco
+        with sesion_de_cliente(motor_app, ca) as s:
+            s.execute(text(sql), {"f": fa, "u": ua, "c": ca})
+            s.execute(text("UPDATE ficha_fuente SET fuente_id = :u WHERE ficha_id = :f"), {"u": ub, "f": fa})
+    with sesion_de_cliente(motor_app, ca) as s:  # lo propio y lo común, sí
+        s.execute(text(sql), {"f": fa, "u": ua, "c": ca})
+        s.execute(text(sql), {"f": fa, "u": comun, "c": ca})
+        assert s.execute(text("SELECT count(*) FROM ficha_fuente WHERE ficha_id = :f"), {"f": fa}).scalar() == 2

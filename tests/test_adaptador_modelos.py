@@ -88,7 +88,10 @@ def test_registro_de_coste_y_tokens_sin_el_texto():
     a = Adaptador(ProveedorSimulado(lambda p: "respuesta con HOG-0001"), precio=Precio(entrada=3.0, salida=15.0))
     a.completar(P)
     x = a.registro_json()[0]
-    assert x["tokens_entrada"] > 0 and x["tokens_salida"] == 3 and x["coste_eur"] is not None
+    assert x["tokens_entrada"] > 0 and x["tokens_salida"] == 3
+    # El coste es el de cada lado por su precio (euros por millón; precios de prueba, no los reales): antes solo se
+    # miraba que no estuviera vacío y un cambio de entrada por salida pasaba (repaso del 29/11).
+    assert x["coste_eur"] == round((x["tokens_entrada"] * 3.0 + 3 * 15.0) / 1_000_000, 6)
     assert x["proposito"] == "prueba:1" and len(x["huella_peticion"]) == 16
     assert "HOG-0001" not in json.dumps(x) and "Sistema de prueba" not in json.dumps(x)
     # La huella casa llamadas repetidas del mismo adaptador, pero no es el SHA-256 del texto (repaso del 28/11).

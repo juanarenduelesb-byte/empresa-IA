@@ -37,6 +37,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 | [PM-MANIFESTO](#pm-manifesto) | Process Mining Manifesto | recomendacion-tecnica | alta | vigente | validated |
 | [MEDDICC](#meddicc) | MEDDIC/MEDDPICC: método de cualificación B2B | buena-practica | baja | vigente | validated |
 | [PG-RLS](#pg-rls) | Recomendaciones de seguridad a nivel de fila para SaaS multicliente | recomendacion-tecnica | media | vigente | validated |
+| [PG-RLS-DOC](#pg-rls-doc) | PostgreSQL 16: Row Security Policies (5.8) | documentacion-producto | alta | vigente | draft |
 | [OTEL-GENAI](#otel-genai) | OpenTelemetry: convenciones semánticas para IA generativa | estandar-voluntario | alta | borrador | validated |
 | [IETF-IDEMPOTENCY](#ietf-idempotency) | The Idempotency-Key HTTP Header Field (borrador 07) | recomendacion-tecnica | alta | borrador | draft |
 | [OSS-TEMPORAL](#oss-temporal) | Temporal (motor de ejecución duradera) | documentacion-producto | media | vigente | validated |
@@ -456,6 +457,16 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Consultada:** 2026-11-17 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** validated
 - **Especialistas relacionados:** Especialista backend, Especialista en ciberseguridad
 - **Nota:** Usar FORCE ROW LEVEL SECURITY: el dueño de la tabla se salta las políticas si no. Documentación oficial: postgresql.org/docs/current/ddl-rowsecurity.html
+
+<a id="pg-rls-doc"></a>
+### PG-RLS-DOC
+- **Título:** PostgreSQL 16: Row Security Policies (5.8)
+- **Autor u organismo:** PostgreSQL Global Development Group
+- **URL:** <https://www.postgresql.org/docs/16/ddl-rowsecurity.html>
+- **Tipo:** documentacion-producto · **Jurisdicción:** — · **Versión o fecha:** PostgreSQL 16, consultado 29/11/2026
+- **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** draft
+- **Especialistas relacionados:** —
+- **Nota:** Cita: «Superusers and roles with the BYPASSRLS attribute always bypass the row security system when accessing a table.» Por eso la aplicación no se conecta con un usuario así (repaso del 29/11).
 
 <a id="otel-genai"></a>
 ### OTEL-GENAI

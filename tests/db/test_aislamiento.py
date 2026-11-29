@@ -129,3 +129,20 @@ def test_la_aplicacion_no_cambia_clientes_ni_usuarios(motor_app, dos_clientes):
     with sesion_de_cliente(motor_app, ca) as s:  # leer sí
         assert s.execute(text("SELECT roles FROM usuario WHERE id = :u"), {"u": ua}).scalar() == ["aprobador"]
         assert s.execute(text("SELECT count(*) FROM cliente")).scalar() == 1
+
+
+def test_la_aplicacion_no_trabaja_con_un_usuario_que_se_salta_la_rls(base):
+    # Repaso del 29/11: con el usuario propietario (superusuario aquí) en VARIOS_DATABASE_URL la API veía todo.
+    import pytest
+
+    from varios.db.sesion import UsuarioSinRLS, motor
+
+    admin = motor(base[0])
+    with pytest.raises(UsuarioSinRLS, match="se salta la RLS"):
+        with admin.connect():
+            pass
+    admin.dispose()
+    app = motor(base[1])
+    with app.connect() as c:
+        assert c.execute(text("SELECT current_user")).scalar() == "varios_app"
+    app.dispose()

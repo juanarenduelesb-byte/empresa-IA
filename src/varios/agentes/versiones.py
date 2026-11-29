@@ -122,7 +122,7 @@ class Historial:
                     raise VersionInvalida("número de versión fuera de orden")
                 if e.get("huella_instrucciones") != huella(e.get("instrucciones") or {}):
                     raise VersionInvalida("la huella no es la de sus instrucciones")
-                self._regla_proponer(e["huella_instrucciones"], e.get("motivo", ""))
+                self._regla_proponer(e["huella_instrucciones"], e.get("motivo", ""), str(e.get("autor", "")))
             elif tipo == "examen":
                 self._regla_examinar(e.get("version"), Nota(**e.get("nota", {})))
             elif tipo == "aprobacion":
@@ -180,7 +180,11 @@ class Historial:
         return act[-1]["version"] if act else None
 
     # --- cambios (cada uno, una línea nueva) -----------------------------------------------------------
-    def _regla_proponer(self, h: str, motivo: str) -> None:
+    def _regla_proponer(self, h: str, motivo: str, autor: str) -> None:
+        # El autor se escribe como los aprobadores (o es un agente o una tanda de Claude): si no, «Juan» proponía y
+        # «juan» aprobaba lo suyo, porque la regla de «Quien propone no la aprueba» compara textos (repaso del 29/11).
+        if not (autor.startswith(NO_PERSONAS) or ID_PERSONA.fullmatch(autor)):
+            raise VersionInvalida(f"Identificador de autor no válido: «{autor}» (en minúsculas y sin espacios: juan)")
         if not motivo.strip():
             raise VersionInvalida("Una versión nueva necesita su motivo")
         if any(e["huella_instrucciones"] == h for e in self._de("version")):
@@ -218,7 +222,7 @@ class Historial:
 
     def proponer(self, instrucciones: dict, autor: str, motivo: str, fecha: str) -> int:
         h = huella(instrucciones)
-        self._regla_proponer(h, motivo)
+        self._regla_proponer(h, motivo, autor)
         v = max(self.versiones(), default=0) + 1
         self._anadir("version", fecha, version=v, autor=autor, motivo=motivo, huella_instrucciones=h,
                      instrucciones=instrucciones_de(instrucciones))

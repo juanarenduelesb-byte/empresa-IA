@@ -4,7 +4,7 @@ Un archivo por agente (`<agente>.jsonl`), de solo añadir: cada línea es un hec
 
 | Línea | Qué guarda |
 |---|---|
-| `version` | Número, fecha, quién la propone, por qué, la huella SHA-256 de las instrucciones y las instrucciones (misión, responsabilidades, procedimiento, reglas, criterio, errores, límites, lectura y habilidades de `tools/org_data/agentes.py`) |
+| `version` | Número, fecha, quién la propone, por qué, la huella SHA-256 de las instrucciones y las instrucciones (misión, responsabilidades, procedimiento, reglas, criterio, errores, límites, lectura y habilidades de `tools/org_data/agentes.py`). Quien la propone se nombra igual que quien aprueba (`juan`) o es un agente o una tanda (`agente:…`, `claude:…`): con «Juan» podía aprobarla «juan» (repaso del 29/11) |
 | `examen` | La nota de esa versión: banco y su huella, aciertos, trampas detectadas y modelo |
 | `aprobacion` | Una persona (nunca un agente, nunca quien la propuso) la da por buena. Se nombra con un identificador en minúsculas y sin espacios (`juan`, `alvaro`): «Juan» o « juan» no cuentan como otra persona, se rechazan |
 | `activacion` | Una persona la pone en servicio. Hace falta nota, **todas** las trampas detectadas y dos aprobaciones. Volver atrás es activar otra vez una versión anterior (queda `desde`) |

@@ -224,3 +224,23 @@ def test_una_persona_no_cuenta_dos_veces_escribiendo_su_nombre_de_otra_forma(tmp
     malo.guardar(tmp_path / "malo" / "ceo.jsonl")
     with pytest.raises(HistorialRoto, match="no válido"):
         Historial.cargar(tmp_path / "malo" / "ceo.jsonl")
+
+
+def test_quien_propone_no_se_aprueba_escribiendo_su_nombre_de_otra_forma(tmp_path):
+    # Repaso del 29/11 (04:00): el autor no se comprobaba como los aprobadores, así que una versión propuesta por
+    # «Juan» la podía aprobar «juan», que es la misma persona (Quien propone una versión no la aprueba, D-030).
+    h = Historial("ceo")
+    for autor in ("Juan", " juan", "", "Claude:tanda"):
+        with pytest.raises(VersionInvalida, match="autor"):
+            h.proponer(_instr(f"v-{autor}"), autor, "Propuesta", F)
+    v = h.proponer(_instr("v1"), "juan", "Juan la propone", F)
+    h.examinar(v, BUENA, F)
+    with pytest.raises(VersionInvalida, match="Quien propone"):
+        h.aprobar(v, JUAN, "Mía", F)
+    # Escrita a mano con la cadena recalculada, tampoco carga.
+    malo = Historial("ceo")
+    malo._anadir("version", F, version=1, autor="Juan", motivo="A mano", huella_instrucciones=huella(_instr("x")),
+                 instrucciones=_instr("x"))
+    malo.guardar(tmp_path / "ceo.jsonl")
+    with pytest.raises(HistorialRoto, match="autor"):
+        Historial.cargar(tmp_path / "ceo.jsonl")

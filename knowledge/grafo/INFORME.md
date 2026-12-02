@@ -92,7 +92,7 @@ Cohesión 0.13 · 44 nodos: Varios · empresa-ia; CEO digital; Especialista en c
 
 ### 8 · servicios/clinicas-y-centros · Estudios y Plan de noches: los 17 programas del catálogo
 
-Cohesión 0.23 · 39 nodos: Estudios; Plan de noches: los 17 programas del catálogo; Por dónde empezar; Arquitectura del programa de centros (propuesta); Lectura IA; Presupuestos; Dental; Gestión (y 31 más)
+Cohesión 0.23 · 39 nodos: Estudios; Plan de noches: los 17 programas del catálogo; Por dónde empezar; Arquitectura del programa de centros (propuesta); Lectura IA; Presupuestos; Gestión; Nutrición (y 31 más)
 
 ### 9 · processes/catalog · P22 · Gestión de errores y reintentos y Catálogo de procesos P01–P38
 

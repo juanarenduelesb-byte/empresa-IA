@@ -1,32 +1,39 @@
 ---
 tipo: "mapa"
 comunidad: 13
-miembros: 17
-cohesion: 0.23
+miembros: 22
+cohesion: 0.25
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 13 · negocio/comercial · Estudios y Negocio: finanzas y comercial
+# Comunidad 13 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
-17 nodos agrupados por el algoritmo de Louvain. Cohesión 0.23.
+22 nodos agrupados por el algoritmo de Louvain. Cohesión 0.25.
 
 ## Documentos
 
-- [[knowledge/estudios/README|Estudios]]
-- [[negocio/README|Negocio: finanzas y comercial]]
-- [[integrations/README|Integraciones]]
-- [[negocio/comercial/README|Comercial]]
-- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
-- [[integrations/contracts/README|Contratos de datos]]
-- [[integrations/tests/README|Pruebas de integración]]
-- [[knowledge/README|Conocimiento]]
-- [[negocio/comercial/mercado/README|Mercado]]
-- [[integrations/connectors/README|Conectores]]
-- [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
-- [[negocio/plantillas/ficha|Nombre del modelo o documento]]
-- [[negocio/_texto/README|Texto generado]]
-- [[negocio/finanzas/modelos/README|Modelos financieros]]
-- [[negocio/comercial/pipeline/README|Pipeline]]
-- [[negocio/comercial/propuestas/README|Propuestas]]
-- [[negocio/plantillas/README|Plantillas de negocio]]
+- [[precedents/oficina/encargos/2026-11/2026-11-17-acta-de-proteccion-de-la-ia-y-examen-de-50-casos-6sxjn|Acta de protección de la IA y examen de 50 casos]]
+- [[precedents/oficina/chats/ia-y-evaluacion|Conversaciones con IA y evaluación]]
+- [[precedents/oficina/encargos/2026-11/2026-11-17-reunion-ia-y-evaluacion-y-seguridad-zyn2w|Reunión: IA y evaluación y Seguridad]]
+- [[precedents/oficina/chats/ceo-digital|Conversaciones con CEO digital]]
+- [[docs/17-cerebro-y-procesos|17 · Cerebro, conocimiento y procesos: auditoría e informe]]
+- [[precedents/oficina/chats/registro-de-decisiones|Conversaciones con Registro de decisiones]]
+- [[precedents/oficina/chats/bibliotecario|Conversaciones con Bibliotecario]]
+- [[precedents/oficina/chats/plan-y-seguimiento|Conversaciones con Plan y seguimiento]]
+- [[docs/10-plan-12-semanas|Plan de construcción · 18/11/2026 → 12/02/2027]]
+- [[precedents/oficina/encargos/2026-11/2026-11-27-propuestas-de-entradas-para-decisions-md-l4uc4|Propuestas de entradas para DECISIONS.md]]
+- [[precedents/oficina/chats/seguridad|Conversaciones con Seguridad]]
+- [[precedents/oficina/encargos/2026-11/2026-11-27-revision-semanal-del-plan-de-12-semanas-le3xy|Revisión semanal del plan de 12 semanas]]
+- [[precedents/oficina/encargos/2026-11/2026-11-23-lee-el-plan-de-construccion-y-prepara-la-lista-de-uqvwy|Lee el plan de construcción y prepara la lista de tareas de]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-23-ceo-digital-a-plan-y-seguimiento-bywjc|CEO digital → Plan y seguimiento]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-27-ceo-digital-a-plan-y-seguimiento-mmdo1|CEO digital → Plan y seguimiento]]
+
+## Decisiones
+
+- [[knowledge/grafo/decisiones/D-012|D-012 · Las propuestas de cambios de Claude se aceptan solas]]
+- [[knowledge/grafo/decisiones/D-013|D-013 · Conocimiento y catálogo de procesos generados desde datos]]
+- [[knowledge/grafo/decisiones/D-017|D-017 · La oficina se vuelca cada noche a GitHub y las automatizaciones van por GitHub Actions]]
+- [[knowledge/grafo/decisiones/D-014|D-014 · Adelantar un prototipo mínimo del motor de procesos]]
+- [[knowledge/grafo/decisiones/D-018|D-018 · El cerebro pasa a ser un grafo de conocimiento con relaciones explicadas]]
+- [[knowledge/grafo/decisiones/D-016|D-016 · Vista 3D de la oficina de agentes con Three.js]]

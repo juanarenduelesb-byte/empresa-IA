@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 11
-miembros: 31
-cohesion: 0.38
+miembros: 33
+cohesion: 0.34
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 11 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Flujo ceo
 
-31 nodos agrupados por el algoritmo de Louvain. Cohesión 0.38.
+33 nodos agrupados por el algoritmo de Louvain. Cohesión 0.34.
 
 ## Documentos
 
@@ -29,8 +29,8 @@ tags:
 - [[docs/fuentes/08_08_ciclo_vida_proyecto|Ciclo vida proyecto]]
 - [[docs/atlas/02-flujo-ceo|02 · Flujo completo del CEO digital]]
 - [[docs/atlas/04-ejecucion|04 · Ejecución: motor de procesos, agentes y herramientas]]
-- [[docs/atlas/05-gateway|05 · Puerta de herramientas]]
 - [[docs/atlas/16-estados|16 · Estados de un encargo]]
+- [[docs/atlas/05-gateway|05 · Puerta de herramientas]]
 - [[docs/atlas/09-calidad|09 · Calidad, evaluación y aprobación humana]]
 - [[docs/atlas/03-decisiones-ceo|03 · Las cinco decisiones del CEO]]
 - [[docs/atlas/00-arquitectura|00 · Arquitectura del cerebro digital]]
@@ -40,7 +40,9 @@ tags:
 - [[docs/atlas/11-infraestructura|11 · Infraestructura, desarrollo y portabilidad]]
 - [[docs/14-reglas-del-ceo|Reglas del CEO digital]]
 - [[docs/atlas/10-cambios-modelos|10 · Cambios y elección de modelos de IA]]
+- [[docs/04-motor-de-conocimiento|Motor de conocimiento]]
 - [[docs/atlas/13-ciclo-dato|13 · Ciclo de vida de un dato]]
 - [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
 - [[docs/atlas/06-fallos|06 · Fallos, reintentos y recuperación]]
+- [[knowledge/README|Conocimiento]]
 - [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]

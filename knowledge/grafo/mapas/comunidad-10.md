@@ -1,56 +1,54 @@
 ---
 tipo: "mapa"
 comunidad: 10
-miembros: 35
-cohesion: 0.16
+miembros: 36
+cohesion: 0.24
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 10 · knowledge/administracion-finanzas · Experto en asesorías, gestorías y despachos y Especialista en contabilidad y facturación
+# Comunidad 10 · servicios/clinicas-y-centros · Estudios y Por dónde empezar
 
-35 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
+36 nodos agrupados por el algoritmo de Louvain. Cohesión 0.24.
 
 ## Documentos
 
-- [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
-- [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
-- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
-- [[docs/27-finanzas|Finanzas: forma jurídica, facturación, precio y caja (D2)]]
-- [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
-- [[negocio/_texto/knowledge/administracion-finanzas/hojas/precio-y-caja.xlsx|precio-y-caja.xlsx]]
-- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
-- [[knowledge/administracion-finanzas/README|Administración y finanzas]]
-- [[negocio/finanzas/README|Finanzas]]
-- [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
-- [[negocio/finanzas/precios/README|Precios]]
+- [[knowledge/estudios/README|Estudios]]
+- [[servicios/01-por-donde-empezar|Por dónde empezar]]
+- [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
+- [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
+- [[servicios/clinicas-y-centros/nutricion/README|Nutrición]]
+- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
+- [[servicios/clinicas-y-centros/dental/README|Dental]]
+- [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
+- [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
+- [[servicios/clinicas-y-centros/fit/README|Fit]]
+- [[servicios/README|Servicios: programas por sector]]
+- [[servicios/clinicas-y-centros/estetica/README|Estética]]
+- [[servicios/oficios/taller/README|Taller]]
+- [[integrations/README|Integraciones]]
+- [[servicios/clinicas-y-centros/README|Clínicas y centros]]
+- [[servicios/clinicas-y-centros/fisio/README|Fisio]]
+- [[servicios/clinicas-y-centros/veterinaria/README|Veterinaria]]
+- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
+- [[servicios/clinicas-y-centros/peluqueria/README|Peluquería]]
+- [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
+- [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
+- [[servicios/oficios/alojamientos/README|Alojamientos]]
+- [[servicios/oficios/reformas/README|Reformas]]
+- [[servicios/oficios/concesionario/README|Concesionario]]
+- [[servicios/oficios/README|Oficios]]
+- [[servicios/empresas-y-autonomos/README|Empresas y autónomos]]
+- [[negocio/comercial/README|Comercial]]
+- [[servicios/complementos-ia/README|Complementos con IA]]
+- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
+- [[integrations/contracts/README|Contratos de datos]]
+- [[integrations/tests/README|Pruebas de integración]]
+- [[negocio/comercial/mercado/README|Mercado]]
+- [[integrations/connectors/README|Conectores]]
+- [[negocio/comercial/pipeline/README|Pipeline]]
+- [[negocio/comercial/propuestas/README|Propuestas]]
 
-## Especialistas
+## Decisiones
 
-- [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
-- [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
-- [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
-- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
-- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/VERIFACTU-RDL43|VERIFACTU-RDL43 · Real Decreto-ley 43/2026: aplazamiento de la adaptación de los sistemas informáticos de facturación (Verifactu)]]
-- [[knowledge/grafo/fuentes/AEAT-FACTURA-CAL|AEAT-FACTURA-CAL · Factura electrónica obligatoria: calendario de implantación]]
-- [[knowledge/grafo/fuentes/VERIFACTU-RDL15|VERIFACTU-RDL15 · Real Decreto-ley 15/2025, de 2 de diciembre (modifica el RD 1007/2023: plazos de Verifactu)]]
-- [[knowledge/grafo/fuentes/FACTURA-B2B|FACTURA-B2B · Real Decreto 238/2026, factura electrónica obligatoria entre empresas]]
-- [[knowledge/grafo/fuentes/PGC-PYMES|PGC-PYMES · Real Decreto 1515/2007, Plan General de Contabilidad de Pymes]]
-- [[knowledge/grafo/fuentes/VERIFACTU-2028|VERIFACTU-2028 · Hacienda anuncia el aplazamiento de Verifactu a octubre de 2028]]
-- [[knowledge/grafo/fuentes/ORDEN-HAC-1028-2026|ORDEN-HAC-1028-2026 · Orden HAC/1028/2026, de 2 de octubre, por la que se regula la solución pública de facturación electrónica]]
-- [[knowledge/grafo/fuentes/LIS-27-2014|LIS-27-2014 · Ley 27/2014, del Impuesto sobre Sociedades]]
-- [[knowledge/grafo/fuentes/LEY-MOROSIDAD-3-2004|LEY-MOROSIDAD-3-2004 · Ley 3/2004, medidas de lucha contra la morosidad en operaciones comerciales]]
-- [[knowledge/grafo/fuentes/RD-1619-2012|RD-1619-2012 · Real Decreto 1619/2012, Reglamento por el que se regulan las obligaciones de facturación]]
-- [[knowledge/grafo/fuentes/HOLDED-ASESORIAS-2026|HOLDED-ASESORIAS-2026 · Impacto normativo 2026-2027 en asesorías y despachos]]
-- [[knowledge/grafo/fuentes/LEY-STARTUPS-28-2022|LEY-STARTUPS-28-2022 · Ley 28/2022, de fomento del ecosistema de las empresas emergentes]]
-- [[knowledge/grafo/fuentes/AEAT-FE-OBLIGADOS|AEAT-FE-OBLIGADOS · Factura electrónica: quiénes están obligados y qué operaciones incluye]]
-- [[knowledge/grafo/fuentes/CDTI-NEOTEC-2026|CDTI-NEOTEC-2026 · Programa NEOTEC 2026 (CDTI)]]
-- [[knowledge/grafo/fuentes/ENISA-2026|ENISA-2026 · ENISA: préstamos participativos (líneas 2026)]]
-- [[knowledge/grafo/fuentes/LIVA-37-1992|LIVA-37-1992 · Ley 37/1992, del Impuesto sobre el Valor Añadido]]
-- [[knowledge/grafo/fuentes/AEAT-IS-TIPOS|AEAT-IS-TIPOS · Impuesto sobre Sociedades: tipo impositivo (microempresas, reducida dimensión y general)]]
-- [[knowledge/grafo/fuentes/LSC-ART4|LSC-ART4 · Ley de Sociedades de Capital (RDLeg 1/2010), art. 4: capital mínimo]]
-- [[knowledge/grafo/fuentes/SEGSOC-RETA-2026|SEGSOC-RETA-2026 · Cotización de trabajadores autónomos 2026 y encuadramiento de socios con control efectivo]]
+- [[knowledge/grafo/decisiones/D-041|D-041 · El programa de centros es un servidor local con FastAPI, SQLite e interfaz web]]

@@ -331,6 +331,21 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Pruebas: `tests/test_negocio_texto.py`.
 - Estado: propuesta.
 
+## D-040 — Catálogo de programas de gestión por sector, de pago único e instalados en el ordenador del cliente
+- Fecha: 2026-12-03 (a petición de Juan)
+- Decisión (propuesta): abrir una línea de producto con programas de gestión por sector, como el competidor analizado en `servicios/00-analisis-competidor.md`: cuatro familias (Clínicas y centros, Oficios, Empresas y autónomos, Complementos con IA), pago único y prueba de 14 días. Se empieza por **Clínicas y centros**, con un núcleo común y un perfil por sector, en este orden: peluquería, estética y dental. Todo vive en `servicios/`.
+- Motivo: un núcleo da ocho productos; el competidor demuestra que hay demanda con precios de 790 € a 1.690 € sin cuotas; y lo que construyamos (agenda, fichas, facturación, agentes) también sirve para la consultora.
+- Conflicto: cambia la prioridad de D-011 (proceso de referencia hasta el 12/02/2027) y el cliente de D-006/docs/00 (empresas medianas y reguladas). Hay que decidir entre los dos socios si es una segunda línea o el nuevo foco.
+- Riesgos: un programa que factura obliga a VERI*FACTU y a la declaración responsable del productor (multa de hasta 150.000 € por ejercicio); datos de salud (RGPD, art. 9) en dental, fisio, psicología y nutrición; soporte a muchos clientes pequeños. No se vende nada hasta cumplir los requisitos de `servicios/01-por-donde-empezar.md`.
+- Estado: propuesta.
+
+## D-041 — El programa de centros es un servidor local con FastAPI, SQLite e interfaz web
+- Fecha: 2026-12-03
+- Decisión (propuesta): el programa se instala en el ordenador de recepción y sirve una interfaz web que se usa ahí y, por la wifi del centro, en tablets y móviles. Python, FastAPI y Pydantic, como el resto. Base de datos **SQLite** (módulo `sqlite3` de la biblioteca estándar) en lugar de PostgreSQL. El empaquetado en instalador firmado (Windows y Mac) se decide aparte, con su propia entrada.
+- Motivo: PostgreSQL es demasiado para instalar y mantener en el ordenador de una peluquería; SQLite es un archivo, no necesita servidor, se copia fácil y viene con Python. Reutilizamos el stack que ya conocemos.
+- Alternativas: aplicación de escritorio nativa (más trabajo por sistema operativo); aplicación en la nube (cuotas y datos fuera, justo lo contrario de lo que se vende); Electron (otra tecnología y más peso).
+- Estado: propuesta.
+
 ## Decisiones pendientes (con fecha límite)
 | Decisión | Quién | Antes de |
 |---|---|---|

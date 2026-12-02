@@ -1,0 +1,26 @@
+# Veterinaria
+
+Programa para clínicas veterinarias. Familia: [Clínicas y centros](../README.md).
+
+- **Estado:** idea analizada. No hay código todavía.
+- **Referencia del mercado:** el competidor analizado lo vende a 1.490 € + IVA, pago único (03/12/2026). **Nuestro precio lo fija Álvaro** en `negocio/finanzas/precios/`; esta cifra es solo orientación.
+- **Orden de construcción:** 8 de 8 en la familia.
+- **Datos sensibles:** Media: datos del dueño; los del animal no son datos personales.
+- **Nombre de la sala en el perfil:** consulta o quirófano.
+
+## Qué lleva
+**Común:** Todo el [núcleo de centros](../../02-arquitectura-centros.md): agenda, clientes, avisos, bonos, caja, facturación con VERI*FACTU, consentimientos, copias y licencia.
+
+**Propio del sector:**
+- Cliente con varios animales: especie, raza, chip, peso e historia
+- Cartilla de vacunas y desparasitaciones con aviso al dueño cuando toca
+- Agenda por veterinario y por quirófano
+- Autorización de cirugía y anestesia firmada en la tablet
+- Venta de pienso y antiparasitarios con stock
+- Facturación con IVA (la veterinaria no está exenta)
+
+## Nota
+Cambia el modelo de datos (el cliente tiene animales). Se hace después de los sanitarios.
+
+## Antes de venderlo
+Ver los requisitos de [01-por-donde-empezar.md](../../01-por-donde-empezar.md#lo-que-no-se-puede-hacer-en-una-noche-vender).

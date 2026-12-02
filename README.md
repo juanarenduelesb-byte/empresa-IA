@@ -26,7 +26,8 @@ Este repositorio es **la memoria oficial del proyecto**. Si algo no está aquí,
 6. **Decisiones:** [DECISIONS.md](DECISIONS.md)
 7. **Base de datos y API (código):** [docs/24-base-de-datos.md](docs/24-base-de-datos.md). Arranque: `cp .env.example .env` y `docker compose up --build`.
 8. **Finanzas y comercial (Excel, modelos, pipeline):** [negocio/](negocio/README.md), a cargo de Álvaro.
-9. **Plan diario y trabajo nocturno de Claude:** [docs/22-plan-hasta-febrero.md](docs/22-plan-hasta-febrero.md) · informes en [docs/informes/](docs/informes/README.md)
+9. **Programas por sector (catálogo de producto):** [servicios/](servicios/README.md).
+10. **Plan diario y trabajo nocturno de Claude:** [docs/22-plan-hasta-febrero.md](docs/22-plan-hasta-febrero.md) · informes en [docs/informes/](docs/informes/README.md)
 
 ## Documentación
 

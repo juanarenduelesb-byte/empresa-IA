@@ -54,6 +54,16 @@ Argumento de venta central: un programa en la nube de 99 €/mes cuesta 3.564 �
 - **Soporte:** correo y WhatsApp, y un botón «Enviar informe a soporte» que abre el correo con un informe técnico sin datos de clientes.
 - **Instalación sin firmar:** las guías explican cómo saltarse el aviso de Windows («Ejecutar de todas formas») y el de Mac (`xattr -cr`). **Hipótesis:** el programa no está firmado ni notarizado.
 
+## 3 bis. Lo que se ve en su repositorio público de descargas (03/12/2026)
+
+- **Qué contiene:** solo la web de descargas, las guías y los instaladores ya compilados. El código del programa no está ahí. 111 commits y carpetas `actualizaciones`, `docs` y `licencias` (GitHub no deja leer las carpetas con nuestra herramienta).
+- **Instaladores:** uno por familia o programa (Facturas, Presupuestos, Taller, Gestión, Alojamientos…) y **uno solo, «Centros», para los sectores de clínicas y centros**. Confirma el núcleo común.
+- **Muy reciente:** la primera versión publicada es del 25/11/2026, y Alojamientos pasó de la 1.0.0 a la 1.0.4 en dos días (28 y 29/11). Los programas tienen como mucho dos semanas: no hay clientes con recorrido.
+- **Tecnología (hipótesis):** instaladores de unos 5 MB en Windows y 12 MB en Mac, con paquetes de actualización `.app.tar.gz`. Encaja con **Tauri** (interfaz web dentro de una ventana nativa ligera), no con Electron (80-150 MB). No está confirmado.
+- **Infraestructura gratis:** GitHub Releases para instaladores y actualizaciones, GitHub Pages para guías, Polar para cobrar. Coste fijo casi cero.
+
+**Lo que nos sirve:** (1) un instalador por familia y no por sector; (2) publicar instaladores y actualizaciones en GitHub Releases, que es gratis; (3) que es un competidor de dos semanas: la ventaja de llegar antes es pequeña y se gana con fiabilidad. Lo de Tauri lo valoramos en la noche 6 (D-043): pesa poco, pero obliga a aprender Rust; con Python el instalador pesa más (decenas de MB), lo que no es un problema para una clínica.
+
 ## 4. Puntos débiles que podemos aprovechar
 
 1. **Instalador sin firmar.** Pedir a una clínica que ignore un aviso de seguridad da mala imagen y lo bloquea un informático prudente. Nosotros: firmado en Windows y notarizado en Mac desde el primer día.
@@ -61,7 +71,7 @@ Argumento de venta central: un programa en la nube de 99 €/mes cuesta 3.564 �
 3. **Datos de salud sin explicar.** Dental, fisio, psicología y nutrición tratan datos de salud (categoría especial del RGPD) y no dicen nada de cifrado en reposo, contrato de encargado de la copia en la nube ni registro de accesos. Nosotros: cifrado, registro de quién ve cada ficha y explicación clara para el responsable de protección de datos de la clínica.
 4. **Actualizaciones «de esa versión»** sin plazo. Nosotros: decirlo claro (por ejemplo, cambios legales incluidos durante X años).
 5. **Sin devoluciones.** Nosotros: prueba de 14 días con ayuda para instalar y migrar datos.
-6. **Muchos productos «nuevos»** a la vez, hechos por una persona con agentes. Probablemente con poco recorrido real. Ganamos si somos más fiables, no si somos más.
+6. **Muchos productos nuevos** a la vez, hechos por una persona con agentes y publicados desde el 25/11/2026: sin recorrido real. Ganamos si somos más fiables, no si somos más.
 
 ## 5. Qué podemos y qué no podemos copiar
 
@@ -75,4 +85,5 @@ Argumento de venta central: un programa en la nube de 99 €/mes cuesta 3.564 �
 - https://saasophy.online/formacion-para-equipos
 - Guías: https://saramm1999-creator.github.io/saasophy-descargas/ayuda/dental.html, estetica.html y peluqueria.html
 - Licencia: https://saramm1999-creator.github.io/saasophy-descargas/legal/licencia.html
+- Repositorio y versiones publicadas: https://github.com/saramm1999-creator/saasophy-descargas y /releases
 - Fechas de VERI*FACTU (1/1/2027 sociedades, 1/7/2027 resto) y declaración responsable del productor desde el 29/07/2025: AEAT (folleto VERI*FACTU), Infoautónomos y Holded; pendiente de leer en el BOE el RDL 15/2025 (ver docs/21, pendientes).

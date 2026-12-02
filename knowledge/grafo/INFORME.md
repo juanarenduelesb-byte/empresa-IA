@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 5572 nodos: seccion 4750, documento 438, fuente 153, habilidad 65, decision 41, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 8340 relaciones: 63 % EXTRACTADAS (escritas en la fuente), 36 % INFERIDAS (temas compartidos, con puntuación) y 151 AMBIGUAS (para revisar).
+- 5573 nodos: seccion 4751, documento 438, fuente 153, habilidad 65, decision 41, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 8341 relaciones: 63 % EXTRACTADAS (escritas en la fuente), 36 % INFERIDAS (temas compartidos, con puntuación) y 151 AMBIGUAS (para revisar).
 - 14 comunidades de temas.
 
 ## Nodos centrales
@@ -60,7 +60,7 @@ Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlaza
 
 ### 0 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
 
-Cohesión 0.06 · 109 nodos: Registro de fuentes; Coordinación sectorial y seguros; Experto en sanidad privada; Responsable de cumplimiento normativo; Experto en servicios financieros no bancarios; Especialista legal y privacidad; Experto en logística y transporte; P33 · Diseño y validación TO-BE (y 101 más)
+Cohesión 0.06 · 109 nodos: Registro de fuentes; Coordinación sectorial y seguros; Experto en sanidad privada; Responsable de cumplimiento normativo; Experto en servicios financieros no bancarios; Especialista legal y privacidad; P33 · Diseño y validación TO-BE; Catálogo de excepciones al abrir un siniestro (y 101 más)
 
 ### 1 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
@@ -120,7 +120,7 @@ Cohesión 0.25 · 22 nodos: Acta de protección de la IA y examen de 50 casos; L
 - **Decisiones que no cita ninguna sección** (1): D-008
 - **Procesos sin especialista responsable** (0): ninguno
 - **Fuentes registradas que nadie cita** (0): ninguna
-- **Referencias rotas** (se citan pero no existen): D-042 ×1, D-043 ×1
+- **Referencias rotas** (se citan pero no existen): D-043 ×2, D-042 ×1
 - **Enlaces ambiguos** (un nombre de archivo con varios destinos): 20
   - `knowledge/estudios/README.md` → `README.md`
   - `knowledge/estudios/README.md` → `claude/habilidades/README.md`
@@ -155,9 +155,9 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
   _Tratan lo mismo (relación INFERIDA 0.85) pero no se citan._
 - **¿Siguen vigentes D-008? Ningún documento las cita.**
   _Decisiones que nadie menciona._
-- **¿Qué es D-042? Se menciona 1 veces pero no existe en el registro.**
+- **¿Qué es D-043? Se menciona 2 veces pero no existe en el registro.**
   _Referencia rota._
-- **¿Qué es D-043? Se menciona 1 veces pero no existe en el registro.**
+- **¿Qué es D-042? Se menciona 1 veces pero no existe en el registro.**
   _Referencia rota._
 
 ## Cómo usarlo

@@ -65,7 +65,6 @@ tags:
 - [[knowledge/grafo/decisiones/D-036|D-036 · Las versiones de las instrucciones de cada agente se guardan en un historial de solo añadir en el repositorio]]
 - [[knowledge/grafo/decisiones/D-021|D-021 · El cerebro se abre en Obsidian: el repositorio es el vault]]
 - [[knowledge/grafo/decisiones/D-003|D-003 · Obsidian como interfaz humana]]
-- [[knowledge/grafo/decisiones/D-040|D-040 · Catálogo de programas de gestión por sector, de pago único e instalados en el ordenador del cliente]]
 - [[knowledge/grafo/decisiones/D-015|D-015 · Entregables en archivos reales, memoria y Google Drive en la oficina de agentes]]
 - [[knowledge/grafo/decisiones/D-007|D-007 · Nombre provisional: Varios]]
 - [[knowledge/grafo/decisiones/D-010|D-010 · Diagramas como código]]
@@ -76,6 +75,10 @@ tags:
 - [[knowledge/grafo/decisiones/D-034|D-034 · La vista 3D de la oficina pasa a ser un edificio, con modelos CC0 en assets/]]
 - [[knowledge/grafo/decisiones/D-039|D-039 · Carpeta negocio/ para los modelos financieros y el trabajo comercial, convertidos a texto para el cerebro]]
 - [[knowledge/grafo/decisiones/D-008|D-008 · Repositorio como memoria oficial y web visual]]
+
+## Procesos
+
+- [[processes/catalog/P19-politica-de-uso-y-limites|P19 · Política de uso y límites]]
 
 ## Fuentes
 

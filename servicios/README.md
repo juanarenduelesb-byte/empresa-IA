@@ -17,6 +17,7 @@ Catálogo de programas de gestión que queremos vender a negocios pequeños y me
 1. [Análisis del competidor](00-analisis-competidor.md): qué vende, cómo lo monta, sus puntos débiles y qué podemos copiar.
 2. [Por dónde empezar](01-por-donde-empezar.md): comparación de familias, recomendación y lo que falta para vender.
 3. [Arquitectura del programa de centros](02-arquitectura-centros.md): un núcleo y un perfil por sector.
+4. [Plan de noches](PLAN-NOCHES.md): doce noches hasta tener los 17 programas. Juan lo lanza cada día con «lanza la noche».
 
 ## Dónde va cada cosa
 - `servicios/<familia>/<programa>/README.md`: ficha de cada programa (qué lleva, prioridad, datos sensibles, estado).

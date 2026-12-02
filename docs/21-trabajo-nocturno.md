@@ -27,6 +27,8 @@ Si al subir hay conflicto en archivos generados (`oficina/brain.json`, `knowledg
 
 Reglas que no cambian: **no reinventar la rueda** (antes de construir, mira cómo lo resuelve alguien que lo hace bien, con fuente, y adáptalo; ver [23-plan-maestro.md](23-plan-maestro.md)); **si detectas algo anterior mal, arréglalo** en la misma tarea y dilo en el registro; nada de datos reales, cifras ni fuentes inventadas; todo lo legal es borrador para abogado; toda decisión estructural va a `DECISIONS.md` como «propuesta».
 
+**Plan de varias noches:** el catálogo de programas se construye siguiendo [servicios/PLAN-NOCHES.md](../servicios/PLAN-NOCHES.md). Cuando Juan dice «lanza la noche», Claude copia aquí la siguiente noche de ese plan y programa sus tandas.
+
 ## Lista de esta noche (hazlas en este orden)
 
 Elegidas por Juan el 03/12 a las 00:22: empezar el **programa de Clínicas y centros** del catálogo de `servicios/` (D-040 y D-041, propuestas). Antes de nada, lee `servicios/README.md`, `servicios/02-arquitectura-centros.md` y las fichas de peluquería, estética y dental. Reglas de esta lista: **solo datos inventados**; código en `servicios/clinicas-y-centros/programa/centros/` (paquete Python `centros`), pruebas en `tests/centros/`; añade `servicios/clinicas-y-centros/programa` al `pythonpath` de pytest en `pyproject.toml` y a la línea de ruff de `tools/comprobar.sh`. Stack: Python, FastAPI, Pydantic y `sqlite3` de la biblioteca estándar (D-041); nada más sin decisión. No copies textos, nombres ni diseño del competidor analizado.

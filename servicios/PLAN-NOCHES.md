@@ -34,9 +34,10 @@ Cuando Juan dice «lanza la noche», Claude:
 | A | 5 | Fit terminado (clases, reservas online, cuotas y remesas SEPA) | Sin lanzar |
 | A | 6 | Lo común que falta: VERI*FACTU (con los PDF), gastos e impuestos, informes, QR para tablets, correo de recordatorio, instalador | Sin lanzar |
 | A | 7 y siguientes | Auditoría completa de los ocho contra TERMINADO.md y arreglos, hasta que todo esté en ✔ | Sin lanzar |
-| B · Oficios | — | Reformas, Concesionario, Alojamientos y Taller, con su propia lista de terminado | Cuando A esté en ✔ |
-| C · Empresas y autónomos | — | Gestión, Facturas y Presupuestos | Cuando B esté en ✔ |
-| D · Complementos con IA | — | Recepcionista y Lectura IA | Cuando C esté en ✔ |
+| B · Oficios | — | Reformas, Concesionario, Alojamientos y Taller ([lista](oficios/TERMINADO.md)) | Cuando A esté en ✔ |
+| C · Empresas y autónomos | — | Gestión, Facturas y Presupuestos ([lista](empresas-y-autonomos/TERMINADO.md)) | Cuando B esté en ✔ |
+| D · Complementos con IA | — | Recepcionista y Lectura IA ([lista](complementos-ia/TERMINADO.md)) | Cuando C esté en ✔ |
+| E · Conexiones | — | Reservas desde la web del negocio, ver la agenda desde casa o el móvil, WhatsApp automático y teléfono | Para decidir (D-044) |
 
 ## Noche 2 · Pantallas profesionales y tres sectores terminados
 Detalle en `docs/21-trabajo-nocturno.md` (tareas B0 a B6). Objetivo: Peluquería, Estética y Dental con sus líneas de TERMINADO.md en ✔, salvo VERI*FACTU.
@@ -67,6 +68,14 @@ Detalle en `docs/21-trabajo-nocturno.md` (tareas B0 a B6). Objetivo: Peluquería
 
 ## Fases B, C y D
 Se planifican con el mismo método (lista de terminado por familia a partir de lo que promete el competidor, estilo común, auditoría) cuando la fase anterior esté cerrada. El detalle anterior de esas familias sigue en el historial de Git de este archivo.
+
+## Conexiones con el exterior (fase E, para decidir)
+El programa vive en el ordenador del centro. Lo que tiene que llegar desde fuera necesita un **puente en internet**:
+- **Reservas desde la web del negocio:** un botón o formulario en su web manda la reserva al puente; el programa la recoge y la mete en la agenda sin dobles citas.
+- **Ver la agenda desde casa o el móvil:** el puente guarda una copia de la agenda de cada profesional, o el ordenador del centro se abre a internet con un túnel seguro (por ejemplo, Cloudflare Tunnel; el ordenador tiene que estar encendido).
+- **WhatsApp automático:** hoy es «con un toque» (se abre el mensaje listo y lo envía la persona). Para enviarlo solo hace falta la API oficial de WhatsApp Business, a través de Meta o de un proveedor, que cobra por conversación.
+- **Teléfono con IA:** es el complemento Recepcionista (fase D).
+Se decide en D-044 (pendiente de escribir): qué puente, quién lo paga (incluido o con una cuota pequeña) y dónde quedan los datos.
 
 ## Lo que ninguna noche puede hacer (lo hacéis vosotros)
 - Declaración responsable de VERI*FACTU como productor, con asesor fiscal, y los PDF de la AEAT para implementarlo.

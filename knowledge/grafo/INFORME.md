@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 5624 nodos: seccion 4797, documento 443, fuente 153, habilidad 65, decision 41, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 8440 relaciones: 62 % EXTRACTADAS (escritas en la fuente), 36 % INFERIDAS (temas compartidos, con puntuación) y 155 AMBIGUAS (para revisar).
+- 5640 nodos: seccion 4810, documento 446, fuente 153, habilidad 65, decision 41, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 8479 relaciones: 62 % EXTRACTADAS (escritas en la fuente), 36 % INFERIDAS (temas compartidos, con puntuación) y 155 AMBIGUAS (para revisar).
 - 14 comunidades de temas.
 
 ## Nodos centrales
@@ -14,7 +14,7 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 Lo que más cosas conecta. Si cambia, cambia mucho.
 
 1. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 259 conexiones
-2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 182 conexiones
+2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 183 conexiones
 3. **Registro de decisiones** (`DECISIONS.md`) · 168 conexiones
 4. **Índice del conocimiento de Varios** (`knowledge/INDEX.md`) · 125 conexiones
 5. **Guia de Arranque Proyecto v1.4 Diseno Cerrado** (`docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md`) · 86 conexiones
@@ -30,14 +30,14 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
-- **Registro de fuentes** · intermediación 0.136 · une la comunidad 1 con 2, 3, 4, 5, 6, 7
-- **Trabajo nocturno de Claude** · intermediación 0.072 · une la comunidad 3 con 1, 2, 4, 5, 6, 7
-- **Registro de decisiones** · intermediación 0.055 · une la comunidad 3 con 1, 2, 4, 5, 6, 7
-- **Habilidades de los agentes** · intermediación 0.051 · une la comunidad 2 con 0, 3, 4, 5, 6, 8
-- **L2 (puerta técnica)** · intermediación 0.023 · une la comunidad 13 con 1, 2, 3, 4, 5, 6
-- **Estudios** · intermediación 0.02 · une la comunidad 8 con 1, 2, 3, 4, 5, 6
+- **Registro de fuentes** · intermediación 0.137 · une la comunidad 1 con 2, 3, 4, 5, 6, 7
+- **Trabajo nocturno de Claude** · intermediación 0.075 · une la comunidad 3 con 1, 2, 4, 5, 6, 7
+- **Registro de decisiones** · intermediación 0.054 · une la comunidad 3 con 1, 2, 4, 5, 6, 7
+- **Habilidades de los agentes** · intermediación 0.052 · une la comunidad 2 con 0, 3, 4, 5, 6, 7
+- **L2 (puerta técnica)** · intermediación 0.024 · une la comunidad 13 con 1, 2, 3, 4, 5, 6
+- **Estudios** · intermediación 0.02 · une la comunidad 7 con 1, 2, 3, 4, 5, 6
 - **Índice del conocimiento de Varios** · intermediación 0.018 · une la comunidad 11 con 1, 2, 3, 4, 5, 6
-- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.013 · une la comunidad 12 con 2, 3, 4, 6, 7, 9
+- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.013 · une la comunidad 12 con 2, 3, 4, 6, 8, 9
 - **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.012 · une la comunidad 5 con 1, 2, 3, 4, 6, 7
 - **Experto en asesorías y despachos** · intermediación 0.007 · une la comunidad 2 con 0, 1, 6, 10, 12, 13
 
@@ -68,11 +68,11 @@ Cohesión 0.06 · 104 nodos: Registro de fuentes; Coordinación sectorial y segu
 
 ### 2 · claude/habilidades · Habilidades de los agentes y Administración
 
-Cohesión 0.09 · 99 nodos: Habilidades de los agentes; Administración; Experto en asesorías y despachos; Backend; Arquitecto de procesos; Agentes de la oficina; Jefe comercial; Director financiero (y 91 más)
+Cohesión 0.09 · 99 nodos: Habilidades de los agentes; Administración; Experto en asesorías y despachos; Backend; Arquitecto de procesos; Agentes de la oficina; Jefe comercial; Propuestas (y 91 más)
 
 ### 3 · docs · Trabajo nocturno de Claude y Registro de decisiones
 
-Cohesión 0.08 · 97 nodos: Trabajo nocturno de Claude; Registro de decisiones; Base de datos (D-023, propuesta); Informe de la mañana · 28/11/2026; Informe de la mañana · 29/11/2026; Informe de la mañana · 27/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a); Plan maestro: la empresa completa, sin que se escape nada (y 89 más)
+Cohesión 0.08 · 97 nodos: Trabajo nocturno de Claude; Registro de decisiones; Base de datos (D-023, propuesta); Informe de la mañana · 29/11/2026; Informe de la mañana · 28/11/2026; Informe de la mañana · 27/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a); Plan maestro: la empresa completa, sin que se escape nada (y 89 más)
 
 ### 4 · processes/runbooks · Auditoría de agentes y habilidades frente a los procesos (M-040) y Dependencias entre procesos
 
@@ -86,13 +86,13 @@ Cohesión 0.15 · 59 nodos: Propuesta de proceso de referencia: siniestros en co
 
 Cohesión 0.12 · 47 nodos: Varios · empresa-ia; CEO digital; Especialista en ciberseguridad; Ingeniero de plataforma y operaciones (DevOps/SRE); Responsable de decisiones y seguimiento; Arquitecto de datos e IA; Bibliotecario / responsable de conocimiento; Biblioteca de precedentes (y 39 más)
 
-### 7 · knowledge/plantillas · Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue y Matriz de aprobaciones · BORRADOR
+### 7 · servicios/clinicas-y-centros · Estudios y Informe de la mañana · 03/12/2026
 
-Cohesión 0.14 · 46 nodos: Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue; G0 (puerta de cliente); L0 (puerta técnica); Matriz de aprobaciones · BORRADOR; Plantillas de entregables al cliente (E1); Propuesta de diagnóstico · [Cliente]; G2 (puerta de cliente); Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA) (y 38 más)
+Cohesión 0.2 · 46 nodos: Estudios; Informe de la mañana · 03/12/2026; Plan de noches: los 17 programas del catálogo, familia a familia; Lista de terminado: Clínicas y centros; Programa de Clínicas y centros; Por dónde empezar; Arquitectura del programa de centros (propuesta); Lista de terminado: Oficios (y 38 más)
 
-### 8 · servicios/clinicas-y-centros · Estudios y Informe de la mañana · 03/12/2026
+### 8 · knowledge/plantillas · Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue y Matriz de aprobaciones · BORRADOR
 
-Cohesión 0.21 · 43 nodos: Estudios; Informe de la mañana · 03/12/2026; Programa de Clínicas y centros; Lista de terminado: Clínicas y centros; Por dónde empezar; Plan de noches: los 17 programas del catálogo, familia a familia; Arquitectura del programa de centros (propuesta); Servicios: programas por sector (y 35 más)
+Cohesión 0.14 · 46 nodos: Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue; G0 (puerta de cliente); L0 (puerta técnica); Matriz de aprobaciones · BORRADOR; Plantillas de entregables al cliente (E1); G2 (puerta de cliente); Propuesta de diagnóstico · [Cliente]; Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA) (y 38 más)
 
 ### 9 · processes/catalog · P22 · Gestión de errores y reintentos y Catálogo de procesos P01–P38
 
@@ -104,7 +104,7 @@ Cohesión 0.14 · 37 nodos: Experto en asesorías, gestorías y despachos; Espec
 
 ### 11 · processes/catalog · Índice del conocimiento de Varios y Arquitecto de procesos
 
-Cohesión 0.24 · 35 nodos: Índice del conocimiento de Varios; Arquitecto de procesos; P32 · Descubrimiento de procesos; P38 · Gestión de despliegue por cliente; P31 · Calificación de oportunidad; P33 · Diseño y validación TO-BE; Director comercial; P32 · Descubrimiento de procesos (y 27 más)
+Cohesión 0.24 · 35 nodos: Índice del conocimiento de Varios; Arquitecto de procesos; P32 · Descubrimiento de procesos; P38 · Gestión de despliegue por cliente; P31 · Calificación de oportunidad; P33 · Diseño y validación TO-BE; Director comercial; Especialista en éxito de cliente (y 27 más)
 
 ### 12 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Flujo ceo
 
@@ -120,7 +120,7 @@ Cohesión 0.34 · 17 nodos: Acta de protección de la IA y examen de 50 casos; L
 - **Decisiones que no cita ninguna sección** (1): D-008
 - **Procesos sin especialista responsable** (0): ninguno
 - **Fuentes registradas que nadie cita** (0): ninguna
-- **Referencias rotas** (se citan pero no existen): D-043 ×2
+- **Referencias rotas** (se citan pero no existen): D-043 ×2, D-044 ×2
 - **Enlaces ambiguos** (un nombre de archivo con varios destinos): 20
   - `knowledge/estudios/README.md` → `README.md`
   - `knowledge/estudios/README.md` → `claude/habilidades/README.md`
@@ -138,11 +138,11 @@ Cohesión 0.34 · 17 nodos: Acta de protección de la IA y examen de 50 casos; L
 _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 
 - **¿Por qué «Registro de fuentes» conecta la comunidad 1 con las comunidades 2, 3, 4, 5?**
-  _Intermediación alta (0.136): es un puente entre temas._
+  _Intermediación alta (0.137): es un puente entre temas._
 - **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 3 con las comunidades 1, 2, 4, 5?**
-  _Intermediación alta (0.072): es un puente entre temas._
+  _Intermediación alta (0.075): es un puente entre temas._
 - **¿Por qué «Registro de decisiones» conecta la comunidad 3 con las comunidades 1, 2, 4, 5?**
-  _Intermediación alta (0.055): es un puente entre temas._
+  _Intermediación alta (0.054): es un puente entre temas._
 - **¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._
 - **¿Se aprueba D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo? Sigue en propuesta y la citan 25 secciones.**
@@ -156,6 +156,8 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 - **¿Siguen vigentes D-008? Ningún documento las cita.**
   _Decisiones que nadie menciona._
 - **¿Qué es D-043? Se menciona 2 veces pero no existe en el registro.**
+  _Referencia rota._
+- **¿Qué es D-044? Se menciona 2 veces pero no existe en el registro.**
   _Referencia rota._
 
 ## Cómo usarlo

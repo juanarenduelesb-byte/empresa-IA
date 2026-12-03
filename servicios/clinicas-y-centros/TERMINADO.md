@@ -32,6 +32,15 @@ Estados: ✘ no hecho · ◐ hecho por detrás pero sin pantalla o a medias · �
 | N22 | Importar clientes desde Excel o CSV; exportar todo | Pruebas | ✘ |
 | N23 | Estilo de [ESTILO.md](ESTILO.md) en todas las pantallas, en ordenador y tablet | Capturas | ◐ (base hecha el 03/12) |
 
+## Listón de producto (los ocho, además de su lista)
+| # | Qué tiene que hacer | Estado |
+|---|---|---|
+| P1 | Pantalla «Hoy» al entrar: citas del día, llegadas, pendiente de cobrar, avisos y caja | ✘ |
+| P2 | Búsqueda global de clientes desde cualquier pantalla y atajos de teclado en recepción | ✘ |
+| P3 | Confirmaciones, estados de carga, vacío y error cuidados; confirmar o deshacer antes de borrar o anular | ◐ |
+| P4 | Datos de demostración ricos e inventados (semanas de citas, historial, bonos, tickets, facturas) | ◐ |
+| P5 | Revisión «¿pagaría 2.000 € por esto?» con capturas en ordenador y tablet | ✘ |
+
 ## Peluquería (peluquerías y barberías)
 | # | Qué tiene que hacer | Estado |
 |---|---|---|

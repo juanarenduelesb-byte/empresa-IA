@@ -1,0 +1,538 @@
+/* Programa de centros: interfaz sin librerías. Todo el texto se pone con textContent (nunca se mete HTML con datos). */
+"use strict";
+
+const PX_5MIN = 14; // igual que --fila en app.css
+const PASO = 15; // minutos por franja de la agenda
+
+const estado = { token: null, yo: null, cat: null, vista: "agenda", dia: hoyISO(), caja: [] };
+
+// ---------- utilidades ----------
+function h(tag, attrs, ...hijos) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "class") el.className = v;
+    else if (k === "dataset") Object.assign(el.dataset, v);
+    else if (v === true) el.setAttribute(k, "");
+    else el.setAttribute(k, v);
+  }
+  for (const hijo of hijos.flat()) {
+    if (hijo === null || hijo === undefined || hijo === false) continue;
+    el.append(hijo instanceof Node ? hijo : document.createTextNode(String(hijo)));
+  }
+  return el;
+}
+function hoyISO() { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+function sumarDias(iso, n) { const d = new Date(iso + "T12:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+function euros(c) { return (c / 100).toLocaleString("es-ES", { style: "currency", currency: "EUR" }); }
+function aCent(texto) { const n = Number(String(texto).replace(",", ".")); return Number.isFinite(n) ? Math.round(n * 100) : NaN; }
+function minutos(hhmm) { const [a, b] = hhmm.split(":").map(Number); return a * 60 + b; }
+function hhmm(min) { return `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`; }
+function fechaLarga(iso) { return new Date(iso + "T12:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
+function porId(lista, id) { return lista.find((x) => x.id === id); }
+function principal() { return document.getElementById("principal"); }
+function limpia(nodos) { return nodos.flat().filter((n) => n !== null && n !== undefined && n !== false); }
+function pinta(...nodos) { principal().replaceChildren(...limpia(nodos)); }
+
+function avisa(texto, error = false) {
+  const el = document.getElementById("aviso");
+  el.textContent = texto;
+  el.className = error ? "error" : "";
+  el.hidden = false;
+  clearTimeout(avisa.t);
+  avisa.t = setTimeout(() => { el.hidden = true; }, 4000);
+}
+
+async function api(metodo, ruta, cuerpo) {
+  const cab = { "Content-Type": "application/json" };
+  if (estado.token) cab.Authorization = "Bearer " + estado.token;
+  const r = await fetch(ruta, { method: metodo, headers: cab, body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo) });
+  let datos = null;
+  try { datos = await r.json(); } catch { datos = null; }
+  if (r.status === 401 && estado.token) { salirSesion(false); throw new Error("La sesión ha caducado. Vuelve a entrar con tu PIN."); }
+  if (!r.ok) {
+    let msg = (datos && datos.detalle) || `Error ${r.status}`;
+    if (Array.isArray(msg)) msg = "Revisa los datos: " + msg.map((e) => e.loc.slice(1).join(".") + " " + e.msg).join("; ");
+    throw new Error(msg);
+  }
+  return datos;
+}
+function intenta(fn) { return async (ev) => { try { await fn(ev); } catch (e) { avisa(e.message, true); } }; }
+
+function abreDialogo(...nodos) {
+  const d = document.getElementById("dialogo");
+  document.getElementById("dialogo-cuerpo").replaceChildren(...limpia(nodos));
+  if (!d.open) d.showModal();
+}
+function cierraDialogo() { document.getElementById("dialogo").close(); }
+function valor(form, nombre) { const el = form.elements[nombre]; return el ? el.value.trim() : ""; }
+
+// ---------- arranque ----------
+async function inicio() {
+  try { estado.token = sessionStorage.getItem("centros_token"); } catch { estado.token = null; }
+  const est = await api("GET", "/api/estado");
+  if (!est.iniciado) return pintaArranque(est);
+  document.title = est.centro.nombre;
+  if (estado.token) {
+    try { await cargaCatalogo(); return muestra(estado.vista); } catch { estado.token = null; }
+  }
+  pintaEntrar(est);
+}
+
+function filaPersona(i) {
+  return h("div", { class: "fila persona-alta" },
+    h("label", {}, "Nombre", h("input", { name: `nombre${i}`, required: true, maxlength: 120 })),
+    h("label", {}, "Rol", h("select", { name: `rol${i}` },
+      h("option", { value: "admin" }, "Administración"), h("option", { value: "profesional", selected: i > 0 }, "Profesional"),
+      h("option", { value: "recepcion" }, "Recepción"))),
+    h("label", {}, "PIN (4 a 8 cifras)", h("input", { name: `pin${i}`, inputmode: "numeric", pattern: "[0-9]{4,8}", required: true, autocomplete: "off" })),
+    h("label", { class: "casilla" }, h("input", { type: "checkbox", name: `agenda${i}`, checked: i > 0 }), "Tiene agenda"));
+}
+
+function pintaArranque(est) {
+  let n = 2;
+  const equipo = h("div", {}, filaPersona(0), filaPersona(1));
+  const form = h("form", { class: "tarjeta" },
+    h("h1", {}, "Primer arranque"),
+    h("p", { class: "vacio" }, "Elige el sector, pon el nombre del centro y da de alta al equipo. Cada persona entra con su PIN."),
+    h("label", {}, "Sector", h("select", { name: "sector" }, est.sectores.map((s) => h("option", { value: s.sector }, `${s.nombre} (${s.sala})`)))),
+    h("label", {}, "Nombre del centro", h("input", { name: "nombre", required: true, maxlength: 120 })),
+    h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "ejemplos", checked: true }), "Cargar servicios y productos de ejemplo (precios inventados que luego cambias)"),
+    h("h2", {}, "Equipo"), equipo,
+    h("div", { class: "acciones" },
+      h("button", { type: "button", class: "secundario", onclick: () => equipo.append(filaPersona(n++)) }, "Añadir persona"),
+      h("button", { type: "submit" }, "Crear el centro")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const personas = [];
+    for (let i = 0; i < n; i++) {
+      const nombre = valor(form, `nombre${i}`);
+      if (!nombre) continue;
+      personas.push({ nombre, rol: valor(form, `rol${i}`), pin: valor(form, `pin${i}`), tiene_agenda: form.elements[`agenda${i}`].checked });
+    }
+    await api("POST", "/api/arranque", { sector: valor(form, "sector"), nombre: valor(form, "nombre"), equipo: personas, con_ejemplos: form.elements.ejemplos.checked });
+    avisa("Centro creado. Ya puedes entrar con tu PIN.");
+    inicio();
+  }));
+  pinta(h("div", { class: "centrado" }, form));
+}
+
+function pintaEntrar(est) {
+  document.getElementById("cabecera").hidden = true;
+  let elegida = null;
+  let pin = "";
+  const puntos = h("div", { class: "puntos", "aria-live": "polite" });
+  const botones = est.equipo.map((p) => h("button", { type: "button", onclick: (ev) => {
+    elegida = p.id; pin = ""; puntos.textContent = "";
+    for (const b of botones) b.classList.remove("elegida");
+    ev.currentTarget.classList.add("elegida");
+  } }, p.nombre));
+  const entrar = intenta(async () => {
+    if (!elegida) throw new Error("Elige quién eres.");
+    const r = await api("POST", "/api/sesion", { persona_id: elegida, pin });
+    estado.token = r.token;
+    try { sessionStorage.setItem("centros_token", r.token); } catch { /* sin almacenamiento: vale igual */ }
+    await cargaCatalogo();
+    muestra("agenda");
+  });
+  const tecla = (t) => h("button", { type: "button", onclick: () => {
+    if (t === "←") pin = pin.slice(0, -1);
+    else if (t === "OK") { entrar(); pin = ""; }
+    else if (pin.length < 8) pin += t;
+    puntos.textContent = "•".repeat(pin.length);
+  } }, t);
+  const teclado = h("div", { class: "teclado" }, ["1", "2", "3", "4", "5", "6", "7", "8", "9", "←", "0", "OK"].map(tecla));
+  document.onkeydown = (ev) => {
+    if (estado.token) return;
+    if (/^[0-9]$/.test(ev.key) && pin.length < 8) pin += ev.key;
+    else if (ev.key === "Backspace") pin = pin.slice(0, -1);
+    else if (ev.key === "Enter") { entrar(); pin = ""; }
+    puntos.textContent = "•".repeat(pin.length);
+  };
+  pinta(h("div", { class: "centrado tarjeta" }, h("h1", {}, est.centro.nombre), h("p", { class: "vacio" }, "¿Quién eres?"),
+    h("div", { class: "equipo" }, botones), puntos, teclado));
+}
+
+async function cargaCatalogo() {
+  estado.cat = await api("GET", "/api/catalogo");
+  estado.yo = estado.cat.yo;
+  document.getElementById("nombre-centro").textContent = estado.cat.centro.nombre;
+  document.getElementById("quien").textContent = `${estado.yo.nombre} · ${estado.yo.rol}`;
+  document.getElementById("cabecera").hidden = false;
+}
+
+function salirSesion(llamar = true) {
+  if (llamar && estado.token) api("DELETE", "/api/sesion").catch(() => {});
+  estado.token = null; estado.cat = null; estado.caja = [];
+  try { sessionStorage.removeItem("centros_token"); } catch { /* nada */ }
+  inicio();
+}
+
+function muestra(vista) {
+  estado.vista = vista;
+  for (const b of document.querySelectorAll("#pestanas button")) b.classList.toggle("activa", b.dataset.vista === vista);
+  const f = { agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja }[vista];
+  intenta(f)();
+}
+
+// ---------- agenda ----------
+async function pintaAgenda() {
+  const ag = await api("GET", "/api/agenda?dia=" + estado.dia);
+  const fecha = h("input", { type: "date", value: estado.dia, onchange: (ev) => { estado.dia = ev.target.value || hoyISO(); pintaAgenda().catch((e) => avisa(e.message, true)); } });
+  const ir = (n) => () => { estado.dia = n === 0 ? hoyISO() : sumarDias(estado.dia, n); muestra("agenda"); };
+  const barra = h("div", { class: "barra-agenda" },
+    h("button", { type: "button", class: "secundario", onclick: ir(-1), "aria-label": "Día anterior" }, "‹"),
+    h("button", { type: "button", class: "secundario", onclick: ir(0) }, "Hoy"),
+    h("button", { type: "button", class: "secundario", onclick: ir(1), "aria-label": "Día siguiente" }, "›"),
+    fecha, h("h2", {}, fechaLarga(ag.dia)),
+    h("button", { type: "button", onclick: () => dialogoCita({ inicio: `${ag.dia}T${ag.tramos[0] ? ag.tramos[0].abre : "09:00"}` }) }, "Nueva cita"));
+  if (!ag.tramos.length) return pinta(barra, h("p", { class: "tarjeta vacio" }, "El centro está cerrado este día."));
+  if (!ag.columnas.length) return pinta(barra, h("p", { class: "tarjeta vacio" }, "No hay nadie con agenda."));
+
+  const ini = Math.min(...ag.tramos.map((t) => minutos(t.abre)));
+  const fin = Math.max(...ag.tramos.map((t) => minutos(t.cierra)));
+  const abierto = (m) => ag.tramos.some((t) => minutos(t.abre) <= m && m < minutos(t.cierra));
+  const horas = h("div", { class: "col-horas" }, h("div", { class: "cab-col" }, ""));
+  for (let m = ini; m < fin; m += PASO) horas.append(h("div", { class: "etiqueta-hora" }, m % 60 === 0 ? hhmm(m) : ""));
+  const rejilla = h("div", { class: "rejilla" }, horas);
+  rejilla.style.gridTemplateColumns = `56px repeat(${ag.columnas.length}, minmax(150px, 1fr))`;
+  const clave = ag.columnas_por === "sala" ? "sala_id" : "persona_id";
+
+  for (const col of ag.columnas) {
+    const cuerpo = h("div", { class: "cuerpo-col" });
+    for (let m = ini; m < fin; m += PASO) {
+      const libre = abierto(m);
+      const inicio = `${ag.dia}T${hhmm(m)}`;
+      const franja = h("div", { class: `franja${m % 60 === 45 ? " hora" : ""} ${libre ? "libre" : "cerrado"}`, dataset: { inicio } });
+      if (libre) {
+        franja.addEventListener("click", () => dialogoCita({ inicio, [clave]: col.id }));
+        franja.addEventListener("dragover", (ev) => { ev.preventDefault(); franja.classList.add("sobre"); });
+        franja.addEventListener("dragleave", () => franja.classList.remove("sobre"));
+        franja.addEventListener("drop", intenta(async (ev) => {
+          ev.preventDefault(); franja.classList.remove("sobre");
+          const id = Number(ev.dataTransfer.getData("text/plain"));
+          if (!id) return;
+          await api("PATCH", `/api/citas/${id}`, { inicio, [clave]: col.id });
+          avisa("Cita movida."); pintaAgenda();
+        }));
+      }
+      cuerpo.append(franja);
+    }
+    for (const c of ag.citas.filter((x) => x[clave] === col.id)) {
+      const top = ((minutos(c.inicio.slice(11)) - ini) / 5) * PX_5MIN;
+      const alto = ((minutos(c.fin.slice(11)) - minutos(c.inicio.slice(11))) / 5) * PX_5MIN - 2;
+      const caja = h("div", { class: `cita ${c.estado}`, draggable: c.estado === "pendiente" ? "true" : "false", title: `${c.inicio.slice(11)}–${c.fin.slice(11)} ${c.cliente}` },
+        h("strong", {}, `${c.inicio.slice(11)} ${c.cliente}`), c.servicio,
+        ag.columnas_por === "persona" && c.sala ? ` · ${c.sala}` : "",
+        ag.columnas_por === "sala" ? ` · ${c.persona}` : "",
+        c.avisos ? h("div", { class: "aviso-cita" }, "⚠ " + c.avisos) : null,
+        c.cobrada ? h("div", {}, "Cobrada") : null);
+      caja.style.top = `${top}px`;
+      caja.style.height = `${Math.max(alto, 20)}px`;
+      caja.addEventListener("click", (ev) => { ev.stopPropagation(); dialogoDetalleCita(c); });
+      caja.addEventListener("dragstart", (ev) => ev.dataTransfer.setData("text/plain", String(c.id)));
+      cuerpo.append(caja);
+    }
+    rejilla.append(h("div", { class: "col" }, h("div", { class: "cab-col", title: col.nombre }, col.nombre), cuerpo));
+  }
+  pinta(barra, ag.caja_cerrada ? h("p", { class: "alerta" }, "La caja de este día está cerrada.") : null, rejilla);
+}
+
+function selectorCliente(inicial) {
+  const oculto = h("input", { type: "hidden", name: "cliente_id", value: inicial ? String(inicial.id) : "" });
+  const elegido = h("p", {}, inicial ? `Cliente: ${inicial.nombre}` : "Sin cliente elegido");
+  const lista = h("div", { class: "resultados" });
+  const buscar = intenta(async () => {
+    const r = await api("GET", "/api/clientes?q=" + encodeURIComponent(campo.value));
+    lista.replaceChildren(...r.clientes.map((c) => h("button", { type: "button", onclick: () => {
+      oculto.value = String(c.id); elegido.textContent = `Cliente: ${c.nombre} ${c.apellidos || ""}`; lista.replaceChildren();
+    } }, `${c.nombre} ${c.apellidos || ""} ${c.telefono ? "· " + c.telefono : ""}`)));
+    if (!r.clientes.length) lista.append(h("p", { class: "vacio" }, " Sin resultados."));
+  });
+  const campo = h("input", { placeholder: "Buscar por nombre o teléfono", oninput: buscar });
+  const nuevo = h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
+    const nombre = campo.value.trim();
+    if (!nombre) throw new Error("Escribe el nombre del cliente nuevo en el buscador.");
+    const partes = nombre.split(/\s+/);
+    const r = await api("POST", "/api/clientes", { nombre: partes[0], apellidos: partes.slice(1).join(" ") || null });
+    oculto.value = String(r.id); elegido.textContent = `Cliente nuevo: ${nombre}`; lista.replaceChildren();
+  }) }, "Cliente nuevo");
+  return h("div", {}, h("div", { class: "fila" }, h("label", {}, "Cliente", campo), nuevo), lista, elegido, oculto);
+}
+
+function opciones(lista, elegido, vacio) {
+  return [vacio ? h("option", { value: "" }, vacio) : null, ...lista.map((x) => h("option", { value: String(x.id), selected: x.id === elegido }, x.nombre))];
+}
+
+function dialogoCita(pre) {
+  const cat = estado.cat;
+  const profesionales = cat.personas.filter((p) => p.tiene_agenda);
+  const form = h("form", {},
+    h("h2", {}, "Nueva cita"),
+    selectorCliente(null),
+    h("label", {}, "Servicio", h("select", { name: "servicio_id", required: true }, opciones(cat.servicios.map((s) => ({ id: s.id, nombre: `${s.nombre} · ${s.duracion_min} min · ${euros(s.precio_cent)}` })), null, "Elige un servicio"))),
+    h("div", { class: "fila" },
+      h("label", {}, "Profesional", h("select", { name: "persona_id", required: true }, opciones(profesionales, pre.persona_id || null, "Elige"))),
+      h("label", {}, cat.perfil.sala.singular, h("select", { name: "sala_id" }, opciones(cat.salas, pre.sala_id || null, "Sin " + cat.perfil.sala.singular)))),
+    h("div", { class: "fila" },
+      h("label", {}, "Día y hora", h("input", { type: "datetime-local", name: "inicio", value: pre.inicio, step: 300, required: true })),
+      h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
+        const servicio = valor(form, "servicio_id");
+        if (!servicio) throw new Error("Elige primero el servicio.");
+        const q = new URLSearchParams({ servicio_id: servicio, desde: valor(form, "inicio") });
+        if (valor(form, "persona_id")) q.set("persona_id", valor(form, "persona_id"));
+        if (valor(form, "sala_id")) q.set("sala_id", valor(form, "sala_id"));
+        const r = await api("GET", "/api/hueco?" + q);
+        if (!r.hueco) throw new Error("No hay hueco en los próximos 30 días.");
+        form.elements.inicio.value = r.hueco.inicio;
+        form.elements.persona_id.value = String(r.hueco.persona_id);
+        form.elements.sala_id.value = r.hueco.sala_id ? String(r.hueco.sala_id) : "";
+        avisa(`Primer hueco: ${r.hueco.inicio.replace("T", " ")}`);
+      }) }, "Primer hueco")),
+    h("label", {}, "Notas", h("input", { name: "notas", maxlength: 500 })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, "Guardar cita")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    if (!valor(form, "cliente_id")) throw new Error("Elige el cliente.");
+    await api("POST", "/api/citas", {
+      cliente_id: Number(valor(form, "cliente_id")), servicio_id: Number(valor(form, "servicio_id")),
+      persona_id: Number(valor(form, "persona_id")), sala_id: valor(form, "sala_id") ? Number(valor(form, "sala_id")) : null,
+      inicio: valor(form, "inicio").slice(0, 16), notas: valor(form, "notas") || null,
+    });
+    cierraDialogo(); avisa("Cita guardada."); estado.dia = valor(form, "inicio").slice(0, 10); muestra("agenda");
+  }));
+  abreDialogo(form);
+}
+
+function dialogoDetalleCita(c) {
+  const cat = estado.cat;
+  const pendiente = c.estado === "pendiente";
+  const form = h("form", {},
+    h("label", {}, "Nuevo día y hora", h("input", { type: "datetime-local", name: "inicio", value: c.inicio, step: 300 })),
+    h("div", { class: "fila" },
+      h("label", {}, "Profesional", h("select", { name: "persona_id" }, opciones(cat.personas.filter((p) => p.tiene_agenda), c.persona_id))),
+      h("label", {}, cat.perfil.sala.singular, h("select", { name: "sala_id" }, opciones(cat.salas, c.sala_id, "Sin " + cat.perfil.sala.singular)))),
+    h("div", { class: "acciones" }, h("button", { type: "submit", class: "secundario" }, "Mover")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    await api("PATCH", `/api/citas/${c.id}`, { inicio: valor(form, "inicio").slice(0, 16), persona_id: Number(valor(form, "persona_id")), sala_id: valor(form, "sala_id") ? Number(valor(form, "sala_id")) : null });
+    cierraDialogo(); avisa("Cita movida."); muestra("agenda");
+  }));
+  abreDialogo(
+    h("h2", {}, `${c.cliente}`),
+    c.avisos ? h("p", { class: "alerta" }, "⚠ " + c.avisos) : null,
+    h("p", {}, `${c.servicio} · ${c.persona}${c.sala ? " · " + c.sala : ""}`),
+    h("p", {}, `${c.inicio.replace("T", " ")} – ${c.fin.slice(11)} · ${c.estado}${c.cobrada ? " · cobrada" : ""}`),
+    c.notas ? h("p", { class: "vacio" }, c.notas) : null,
+    pendiente ? form : null,
+    h("div", { class: "acciones" },
+      h("button", { type: "button", class: "secundario", onclick: () => { cierraDialogo(); abreFicha(c.cliente_id); } }, "Ver ficha"),
+      pendiente ? h("button", { type: "button", class: "peligro", onclick: intenta(async () => {
+        if (!confirm("¿Anular esta cita?")) return;
+        await api("POST", `/api/citas/${c.id}/anular`); cierraDialogo(); avisa("Cita anulada."); muestra("agenda");
+      }) }, "Anular") : null,
+      !c.cobrada && c.estado !== "anulada" ? h("button", { type: "button", onclick: () => {
+        cierraDialogo();
+        estado.caja = [{ tipo: "servicio", ref_id: c.servicio_id, cantidad: 1, cita_id: c.id, descripcion: `${c.servicio} (cita ${c.inicio.slice(11)})`, precio_cent: c.precio_cent }];
+        estado.clienteCaja = { id: c.cliente_id, nombre: c.cliente };
+        muestra("caja");
+      } }, "Cobrar") : null,
+      h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar")));
+}
+
+// ---------- clientes ----------
+async function pintaClientes() {
+  const lista = h("div", { class: "resultados" });
+  const buscar = intenta(async () => {
+    const r = await api("GET", "/api/clientes?q=" + encodeURIComponent(campo.value));
+    lista.replaceChildren(...r.clientes.map((c) => h("button", { type: "button", onclick: () => abreFicha(c.id) }, `${c.nombre} ${c.apellidos || ""} ${c.telefono ? "· " + c.telefono : ""}`)));
+    if (!r.clientes.length) lista.append(h("p", { class: "vacio" }, " Sin resultados."));
+  });
+  const campo = h("input", { placeholder: "Buscar por nombre o teléfono", oninput: buscar });
+  pinta(h("div", { class: "tarjeta" }, h("div", { class: "fila" }, h("label", {}, "Buscar cliente", campo),
+    h("button", { type: "button", onclick: () => pintaFicha(null) }, "Cliente nuevo")), lista));
+  buscar();
+}
+
+async function abreFicha(id) {
+  estado.vista = "clientes";
+  for (const b of document.querySelectorAll("#pestanas button")) b.classList.toggle("activa", b.dataset.vista === "clientes");
+  try { pintaFicha(await api("GET", `/api/clientes/${id}`)); } catch (e) { avisa(e.message, true); }
+}
+
+function campoFicha(c, valorActual) {
+  const nombre = "f_" + c.clave;
+  if (c.tipo === "si_no") return h("label", { class: "casilla" }, h("input", { type: "checkbox", name: nombre, checked: valorActual === true }), c.etiqueta);
+  if (c.tipo === "opcion") return h("label", {}, c.etiqueta, h("select", { name: nombre }, h("option", { value: "" }, "—"), (c.opciones || []).map((o) => h("option", { value: o, selected: o === valorActual }, o))));
+  const tipo = { fecha: "date", numero: "number" }[c.tipo] || "text";
+  return h("label", {}, c.etiqueta + (c.sensible ? " (dato sensible)" : ""), h("input", { type: tipo, name: nombre, value: valorActual ?? "", step: c.tipo === "numero" ? "any" : null }));
+}
+
+function pintaFicha(d) {
+  const c = d ? d.cliente : { ficha: {} };
+  const campos = estado.cat.perfil.campos_ficha;
+  const form = h("form", { class: "tarjeta" },
+    h("h1", {}, d ? `${c.nombre} ${c.apellidos || ""}` : "Cliente nuevo"),
+    h("div", { class: "fila" },
+      h("label", {}, "Nombre", h("input", { name: "nombre", value: c.nombre || "", required: true, maxlength: 120 })),
+      h("label", {}, "Apellidos", h("input", { name: "apellidos", value: c.apellidos || "", maxlength: 120 }))),
+    h("div", { class: "fila" },
+      h("label", {}, "Teléfono", h("input", { name: "telefono", value: c.telefono || "", inputmode: "tel", maxlength: 30 })),
+      h("label", {}, "Correo", h("input", { name: "email", type: "email", value: c.email || "", maxlength: 120 })),
+      h("label", {}, "Fecha de nacimiento", h("input", { name: "fecha_nacimiento", type: "date", value: c.fecha_nacimiento || "" }))),
+    h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "acepta_comunicaciones", checked: !!c.acepta_comunicaciones }), "Acepta recibir comunicaciones"),
+    h("label", {}, "Avisos (se ven en la agenda: alergias, cuidado con…)", h("input", { name: "avisos", value: c.avisos || "", maxlength: 500 })),
+    campos.length ? h("h2", {}, "Ficha de " + estado.cat.perfil.nombre.toLowerCase()) : null,
+    campos.map((cf) => campoFicha(cf, c.ficha[cf.clave])),
+    h("label", {}, "Notas", h("textarea", { name: "notas", maxlength: 2000 }, c.notas || "")),
+    h("div", { class: "acciones" },
+      h("button", { type: "button", class: "secundario", onclick: () => muestra("clientes") }, "Volver"),
+      h("button", { type: "submit" }, "Guardar")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const ficha = {};
+    for (const cf of campos) {
+      const el = form.elements["f_" + cf.clave];
+      if (cf.tipo === "si_no") ficha[cf.clave] = el.checked;
+      else if (cf.tipo === "numero") { if (el.value !== "") ficha[cf.clave] = Number(el.value); }
+      else if (el.value.trim()) ficha[cf.clave] = el.value.trim();
+    }
+    const datos = { nombre: valor(form, "nombre"), ficha, acepta_comunicaciones: form.elements.acepta_comunicaciones.checked };
+    for (const k of ["apellidos", "telefono", "email", "fecha_nacimiento", "avisos", "notas"]) datos[k] = valor(form, k) || null;
+    if (d) { await api("PATCH", `/api/clientes/${c.id}`, datos); avisa("Ficha guardada."); abreFicha(c.id); }
+    else { const r = await api("POST", "/api/clientes", datos); avisa("Cliente creado."); abreFicha(r.id); }
+  }));
+  const historial = d ? h("div", { class: "columnas" },
+    h("div", { class: "tarjeta" }, h("h2", {}, "Citas"), d.citas.length ? h("table", {}, h("tbody", {}, d.citas.map((x) => h("tr", {}, h("td", {}, x.inicio.replace("T", " ")), h("td", {}, x.servicio), h("td", {}, x.persona), h("td", {}, x.estado))))) : h("p", { class: "vacio" }, "Sin citas.")),
+    h("div", { class: "tarjeta" }, h("h2", {}, "Bonos y tickets"),
+      d.bonos.map((b) => h("p", {}, `Bono ${b.servicio}: quedan ${b.sesiones_total - b.sesiones_usadas} de ${b.sesiones_total}${b.caduca ? " · caduca " + b.caduca : ""}`)),
+      d.tickets.length ? h("table", {}, h("tbody", {}, d.tickets.map((t) => h("tr", {}, h("td", {}, h("button", { type: "button", class: "secundario", onclick: intenta(async () => muestraTicket(await api("GET", `/api/tickets/${t.id}`))) }, t.numero)), h("td", {}, t.fecha.replace("T", " ")), h("td", { class: "num" }, euros(t.total_cent)))))) : h("p", { class: "vacio" }, "Sin tickets."),
+      h("div", { class: "acciones" }, h("button", { type: "button", onclick: () => { estado.caja = []; estado.clienteCaja = { id: c.id, nombre: `${c.nombre} ${c.apellidos || ""}` }; muestra("caja"); } }, "Cobrar a este cliente")))) : null;
+  pinta(form, historial);
+}
+
+// ---------- caja ----------
+function lineaDeCatalogo(tipo, id) {
+  const cat = estado.cat;
+  if (tipo === "producto") { const p = porId(cat.productos, id); return { tipo, ref_id: id, cantidad: 1, descripcion: p.nombre, precio_cent: p.precio_cent }; }
+  const s = porId(cat.servicios, id);
+  return { tipo: "servicio", ref_id: id, cantidad: 1, descripcion: s.nombre, precio_cent: s.precio_cent };
+}
+
+async function pintaCaja() {
+  const cat = estado.cat;
+  const datosCliente = estado.clienteCaja && estado.clienteCaja.id ? await api("GET", `/api/clientes/${estado.clienteCaja.id}`) : null;
+  const bonosCliente = datosCliente ? datosCliente.bonos.filter((b) => b.sesiones_usadas < b.sesiones_total) : [];
+  const total = () => estado.caja.reduce((s, l) => s + (l.bono_id ? 0 : l.precio_cent * l.cantidad), 0);
+  const totalEl = h("strong", {});
+  const tabla = h("tbody", {});
+  const importe = h("input", { name: "importe", inputmode: "decimal" });
+  const refresca = () => {
+    tabla.replaceChildren(...estado.caja.map((l, i) => h("tr", {},
+      h("td", {}, l.descripcion, l.bono_id ? h("span", { class: "etiqueta" }, " con bono") : null),
+      h("td", {}, l.tipo === "producto" ? h("input", { type: "number", min: 1, value: l.cantidad, onchange: (ev) => { l.cantidad = Math.max(1, Number(ev.target.value) || 1); refresca(); } }) : l.cantidad),
+      h("td", { class: "num" }, l.bono_id ? euros(0) : h("input", { value: (l.precio_cent / 100).toFixed(2), inputmode: "decimal", onchange: (ev) => { const c = aCent(ev.target.value); if (c >= 0) l.precio_cent = c; refresca(); } })),
+      h("td", {}, l.tipo === "servicio" && l.cita_id && !l.bono_id && bonosCliente.some((b) => b.servicio_id === l.ref_id)
+        ? h("button", { type: "button", class: "secundario", onclick: () => { l.bono_id = bonosCliente.find((b) => b.servicio_id === l.ref_id).id; refresca(); } }, "Usar bono") : null,
+      h("button", { type: "button", class: "peligro", "aria-label": "Quitar", onclick: () => { estado.caja.splice(i, 1); refresca(); } }, "×")))));
+    totalEl.textContent = euros(total());
+    importe.value = (total() / 100).toFixed(2);
+  };
+  const selServicio = h("select", {}, opciones(cat.servicios, null, "Añadir servicio…"));
+  selServicio.addEventListener("change", () => { if (selServicio.value) { estado.caja.push(lineaDeCatalogo("servicio", Number(selServicio.value))); selServicio.value = ""; refresca(); } });
+  const selProducto = h("select", {}, opciones(cat.productos.map((p) => ({ id: p.id, nombre: `${p.nombre} (quedan ${p.stock})` })), null, "Añadir producto…"));
+  selProducto.addEventListener("change", () => { if (selProducto.value) { estado.caja.push(lineaDeCatalogo("producto", Number(selProducto.value))); selProducto.value = ""; refresca(); } });
+  const bonoForm = h("form", { class: "fila" },
+    h("label", {}, "Vender bono de", h("select", { name: "servicio" }, opciones(cat.servicios, null, "Servicio"))),
+    h("label", {}, "Sesiones", h("input", { name: "sesiones", type: "number", min: 1, max: 100, value: 5 })),
+    h("label", {}, "Precio del bono (€)", h("input", { name: "precio", inputmode: "decimal" })),
+    h("button", { type: "submit", class: "secundario" }, "Añadir bono"));
+  bonoForm.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    if (!estado.clienteCaja) throw new Error("Un bono se vende a un cliente: elígelo desde su ficha.");
+    const s = porId(cat.servicios, Number(valor(bonoForm, "servicio")));
+    const precio = aCent(valor(bonoForm, "precio"));
+    if (!s || !(precio >= 0)) throw new Error("Elige el servicio y pon el precio del bono.");
+    const sesiones = Number(valor(bonoForm, "sesiones"));
+    estado.caja.push({ tipo: "bono", ref_id: s.id, cantidad: 1, sesiones, descripcion: `Bono ${sesiones} sesiones · ${s.nombre}`, precio_cent: precio });
+    refresca();
+  }));
+  const forma = h("select", { name: "forma" }, cat.formas_pago.map((f) => h("option", { value: f }, f)));
+  const cobrar = h("button", { type: "button", onclick: intenta(async () => {
+    if (!estado.caja.length) throw new Error("Añade algo al ticket.");
+    const lineas = estado.caja.map((l) => ({ tipo: l.tipo, ref_id: l.ref_id, cantidad: l.cantidad, precio_unit_cent: l.bono_id ? null : l.precio_cent,
+      cita_id: l.cita_id || null, bono_id: l.bono_id || null, sesiones: l.sesiones || null }));
+    const t = total();
+    const pagos = t > 0 ? [{ forma: forma.value, importe_cent: aCent(importe.value) }] : [];
+    if (t > 0 && aCent(importe.value) !== t) throw new Error("Por ahora se cobra todo con una forma de pago: el importe tiene que ser el total.");
+    const ticket = await api("POST", "/api/cobros", { cliente_id: estado.clienteCaja ? estado.clienteCaja.id : null, lineas, pagos });
+    estado.caja = []; estado.clienteCaja = null;
+    await cargaCatalogo();
+    muestraTicket(ticket);
+    pintaCaja();
+  }) }, "Cobrar");
+  const resumen = await api("GET", "/api/caja?dia=" + hoyISO());
+  pinta(
+    h("div", { class: "columnas" },
+      h("div", { class: "tarjeta" }, h("h2", {}, "Ticket nuevo"),
+        h("p", {}, estado.clienteCaja ? `Cliente: ${estado.clienteCaja.nombre}` : "Sin cliente (venta de mostrador)",
+          estado.clienteCaja ? h("button", { type: "button", class: "secundario", onclick: () => { estado.clienteCaja = null; estado.caja = estado.caja.filter((l) => !l.cita_id && l.tipo !== "bono"); pintaCaja(); } }, " Quitar cliente") : null),
+        h("div", { class: "fila" }, selServicio, selProducto),
+        h("table", { class: "lineas-caja" }, h("thead", {}, h("tr", {}, h("th", {}, "Concepto"), h("th", {}, "Cant."), h("th", { class: "num" }, "Precio"), h("th", {}, ""))), tabla),
+        h("p", {}, "Total: ", totalEl),
+        h("div", { class: "fila" }, h("label", {}, "Forma de pago", forma), h("label", {}, "Importe (€)", importe), cobrar),
+        bonoForm),
+      pintaResumenCaja(resumen)));
+  refresca();
+}
+
+function pintaResumenCaja(r) {
+  const filas = Object.entries(r.por_forma).map(([f, c]) => h("tr", {}, h("td", {}, f), h("td", { class: "num" }, euros(c))));
+  const puedeCerrar = ["admin", "recepcion"].includes(estado.yo.rol);
+  const cierre = h("form", {},
+    h("h3", {}, "Cierre del día"),
+    h("div", { class: "fila" },
+      h("label", {}, "Fondo inicial (€)", h("input", { name: "fondo", inputmode: "decimal", value: "0" })),
+      h("label", {}, "Efectivo contado (€)", h("input", { name: "contado", inputmode: "decimal", required: true })),
+      h("button", { type: "submit" }, "Cerrar caja")));
+  cierre.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const contado = aCent(valor(cierre, "contado")); const fondo = aCent(valor(cierre, "fondo") || "0");
+    if (!(contado >= 0) || !(fondo >= 0)) throw new Error("Pon el efectivo contado y el fondo en euros.");
+    if (!confirm("Después de cerrar no se puede cobrar en este día. ¿Cerrar la caja?")) return;
+    const c = await api("POST", "/api/caja/cierre", { dia: r.dia, efectivo_contado_cent: contado, fondo_inicial_cent: fondo });
+    avisa(c.diferencia_cent === 0 ? "Caja cerrada y cuadrada." : `Caja cerrada con descuadre de ${euros(c.diferencia_cent)}.`, c.diferencia_cent !== 0);
+    pintaCaja();
+  }));
+  return h("div", { class: "tarjeta" },
+    h("h2", {}, `Caja de hoy (${r.dia})`),
+    r.stock_bajo.length ? h("p", { class: "alerta" }, "Stock bajo: " + r.stock_bajo.map((p) => `${p.nombre} (${p.stock})`).join(", ")) : null,
+    h("p", {}, `${r.tickets} tickets · total ${euros(r.total_cent)}`),
+    h("table", {}, h("tbody", {}, filas)),
+    h("h3", {}, "Tickets"),
+    r.tickets_dia.length ? h("table", {}, h("tbody", {}, r.tickets_dia.map((t) => h("tr", {},
+      h("td", {}, h("button", { type: "button", class: "secundario", onclick: intenta(async () => muestraTicket(await api("GET", `/api/tickets/${t.id}`))) }, t.numero)),
+      h("td", {}, t.fecha.slice(11)), h("td", {}, t.cliente || "—"), h("td", { class: "num" }, euros(t.total_cent)))))) : h("p", { class: "vacio" }, "Todavía no hay tickets."),
+    r.cerrada ? h("p", { class: "alerta" }, `Caja cerrada. Efectivo esperado ${euros(r.cierre.efectivo_esperado_cent)}, contado ${euros(r.cierre.efectivo_contado_cent)}, diferencia ${euros(r.cierre.diferencia_cent)}.`)
+      : puedeCerrar ? cierre : h("p", { class: "vacio" }, "El cierre lo hace recepción o administración."));
+}
+
+function muestraTicket(t) {
+  abreDialogo(h("div", { class: "ticket" },
+    h("div", { class: "centro" }, h("strong", {}, t.centro.nombre), t.centro.nif ? h("div", {}, "NIF " + t.centro.nif) : null, t.centro.direccion ? h("div", {}, t.centro.direccion) : null),
+    h("p", {}, `Ticket ${t.numero}`, h("br"), t.fecha.replace("T", " "), h("br"), t.cliente ? `Cliente: ${t.cliente}` : null),
+    h("table", {}, h("tbody", {}, t.lineas.map((l) => h("tr", {}, h("td", {}, `${l.cantidad} × ${l.descripcion}${l.bono_id ? " (bono)" : ""}`), h("td", { class: "num" }, euros(l.total_cent)))),
+      h("tr", {}, h("th", {}, "Total"), h("th", { class: "num" }, euros(t.total_cent))),
+      t.pagos.map((p) => h("tr", {}, h("td", {}, p.forma), h("td", { class: "num" }, euros(p.importe_cent)))))),
+    h("p", {}, `Le atendió: ${t.cobrado_por_nombre}`),
+    h("p", { class: "vacio" }, t.aviso)),
+  h("div", { class: "acciones no-imprimir" }, h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir"), h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
+}
+
+// ---------- puesta en marcha ----------
+document.addEventListener("DOMContentLoaded", () => {
+  for (const b of document.querySelectorAll("#pestanas button")) b.addEventListener("click", () => muestra(b.dataset.vista));
+  document.getElementById("salir").addEventListener("click", () => salirSesion(true));
+  inicio().catch((e) => { principal().replaceChildren(h("p", { class: "error" }, "No se ha podido arrancar: " + e.message)); });
+});

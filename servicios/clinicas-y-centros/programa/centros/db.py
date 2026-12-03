@@ -46,9 +46,13 @@ def migrar(conn: sqlite3.Connection) -> int:
     return actual
 
 
-def abrir(ruta: str | Path = ":memory:") -> sqlite3.Connection:
-    """Abre (o crea) la base del centro, con claves ajenas activas, y la deja migrada."""
-    conn = sqlite3.connect(str(ruta), isolation_level=None)  # transacciones explícitas con `transaccion`
+def abrir(ruta: str | Path = ":memory:", hilos: bool = False) -> sqlite3.Connection:
+    """Abre (o crea) la base del centro, con claves ajenas activas, y la deja migrada.
+
+    `hilos=True` deja usar la conexión desde otros hilos (el servidor, que la protege con un candado).
+    """
+    # transacciones explícitas con `transaccion`
+    conn = sqlite3.connect(str(ruta), isolation_level=None, check_same_thread=not hilos)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     if str(ruta) != ":memory:":

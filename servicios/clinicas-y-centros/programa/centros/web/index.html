@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programa de centros</title>
+<link rel="stylesheet" href="/web/app.css">
+<script src="/web/app.js" defer></script>
+</head>
+<body>
+<header id="cabecera" hidden>
+  <strong id="nombre-centro"></strong>
+  <nav id="pestanas">
+    <button type="button" data-vista="agenda">Agenda</button>
+    <button type="button" data-vista="clientes">Clientes</button>
+    <button type="button" data-vista="caja">Caja</button>
+  </nav>
+  <span id="quien"></span>
+  <button type="button" id="salir" class="secundario">Salir</button>
+</header>
+<main id="principal"><p class="cargando">Cargando…</p></main>
+<div id="aviso" role="status" hidden></div>
+<dialog id="dialogo"><div id="dialogo-cuerpo"></div></dialog>
+<footer class="pie">Datos de demostración inventados. Programa en pruebas: no apto para clientes.</footer>
+</body>
+</html>

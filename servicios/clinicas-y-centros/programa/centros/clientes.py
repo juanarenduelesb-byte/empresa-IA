@@ -1,12 +1,78 @@
-"""Clientes del centro: alta básica. La ficha de cada sector (campos del perfil) va en `ficha` como JSON."""
+"""Clientes del centro: alta, cambios, búsqueda y registro de quién abre cada ficha.
+
+La ficha de cada sector (campos del perfil) va en `ficha` como JSON. Solo se aceptan los campos que el perfil
+define y con su tipo, para que nadie guarde por error en la ficha algo que el centro no ha decidido recoger.
+"""
 
 from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import datetime
+from datetime import date, datetime
 
-from .errores import DatoNoValido
+from .errores import DatoNoValido, NoEncontrado
+
+MAX_TEXTO = 2000
+CAMBIABLES = ("nombre", "apellidos", "telefono", "email", "fecha_nacimiento", "acepta_comunicaciones", "avisos",
+              "notas")
+
+
+def _ahora() -> str:
+    return datetime.now().isoformat(timespec="seconds")
+
+
+def validar_ficha(ficha: dict, campos: list | None) -> dict:
+    """Comprueba la ficha contra los campos del perfil (`perfiles.CampoFicha`). Sin perfil, no comprueba."""
+    if not isinstance(ficha, dict):
+        raise DatoNoValido("La ficha tiene que ser un conjunto de campos.")
+    if campos is None:
+        return ficha
+    por_clave = {c.clave: c for c in campos}
+    limpia = {}
+    for clave, valor in ficha.items():
+        campo = por_clave.get(clave)
+        if campo is None:
+            raise DatoNoValido(f"La ficha de este sector no tiene el campo «{clave}».")
+        if valor is None or valor == "":
+            continue
+        if campo.tipo == "texto":
+            if not isinstance(valor, str) or len(valor) > MAX_TEXTO:
+                raise DatoNoValido(f"«{campo.etiqueta}» tiene que ser un texto de hasta {MAX_TEXTO} caracteres.")
+        elif campo.tipo == "fecha":
+            try:
+                date.fromisoformat(valor)
+            except (TypeError, ValueError):
+                raise DatoNoValido(f"«{campo.etiqueta}» tiene que ser una fecha AAAA-MM-DD.") from None
+        elif campo.tipo == "si_no":
+            if not isinstance(valor, bool):
+                raise DatoNoValido(f"«{campo.etiqueta}» es sí o no.")
+        elif campo.tipo == "numero":
+            if isinstance(valor, bool) or not isinstance(valor, int | float):
+                raise DatoNoValido(f"«{campo.etiqueta}» tiene que ser un número.")
+        elif campo.tipo == "opcion":
+            if valor not in (campo.opciones or []):
+                raise DatoNoValido(f"«{campo.etiqueta}» no admite «{valor}».")
+        limpia[clave] = valor
+    return limpia
+
+
+def _validar_basicos(datos: dict) -> None:
+    for clave, valor in datos.items():
+        if clave == "acepta_comunicaciones":
+            if not isinstance(valor, bool):
+                raise DatoNoValido("«Acepta comunicaciones» es sí o no.")
+        elif valor is not None and (not isinstance(valor, str) or len(valor) > MAX_TEXTO):
+            raise DatoNoValido(f"«{clave}» tiene que ser un texto de hasta {MAX_TEXTO} caracteres.")
+    if datos.get("fecha_nacimiento"):
+        try:
+            date.fromisoformat(datos["fecha_nacimiento"])
+        except ValueError:
+            raise DatoNoValido("La fecha de nacimiento tiene que ser AAAA-MM-DD.") from None
+
+
+def registrar_acceso(conn: sqlite3.Connection, persona_id: int, cliente_id: int, accion: str) -> None:
+    conn.execute("INSERT INTO acceso_ficha (persona_id, cliente_id, accion, momento) VALUES (?, ?, ?, ?)",
+                 (persona_id, cliente_id, accion, _ahora()))
 
 
 def crear_cliente(
@@ -19,13 +85,52 @@ def crear_cliente(
     acepta_comunicaciones: bool = False,
     avisos: str | None = None,
     ficha: dict | None = None,
+    campos: list | None = None,
+    notas: str | None = None,
 ) -> int:
     if not nombre or not nombre.strip():
         raise DatoNoValido("El cliente necesita al menos un nombre.")
+    _validar_basicos({"nombre": nombre, "apellidos": apellidos, "telefono": telefono, "email": email,
+                      "fecha_nacimiento": fecha_nacimiento, "acepta_comunicaciones": acepta_comunicaciones,
+                      "avisos": avisos, "notas": notas})
+    ficha = validar_ficha(ficha or {}, campos)
     cur = conn.execute(
         "INSERT INTO cliente (nombre, apellidos, telefono, email, fecha_nacimiento, acepta_comunicaciones, avisos,"
-        " ficha, creado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        (nombre.strip(), apellidos, telefono, email, fecha_nacimiento, int(acepta_comunicaciones), avisos,
-         json.dumps(ficha or {}, ensure_ascii=False), datetime.now().isoformat(timespec="seconds")),
+        " notas, ficha, creado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (nombre.strip(), apellidos, telefono, email, fecha_nacimiento, int(acepta_comunicaciones), avisos, notas,
+         json.dumps(ficha, ensure_ascii=False), _ahora()),
     )
     return cur.lastrowid
+
+
+def actualizar_cliente(
+    conn: sqlite3.Connection, cliente_id: int, cambios: dict, ficha: dict | None = None, campos: list | None = None
+) -> None:
+    """Cambia los datos que vengan en `cambios` y, si viene `ficha`, la sustituye entera."""
+    fila = conn.execute("SELECT id FROM cliente WHERE id = ?", (cliente_id,)).fetchone()
+    if not fila:
+        raise NoEncontrado(f"No existe el cliente {cliente_id}.")
+    desconocidos = set(cambios) - set(CAMBIABLES)
+    if desconocidos:
+        raise DatoNoValido(f"No se pueden cambiar: {', '.join(sorted(desconocidos))}.")
+    if "nombre" in cambios and not (cambios["nombre"] or "").strip():
+        raise DatoNoValido("El cliente necesita al menos un nombre.")
+    _validar_basicos(cambios)
+    for clave, valor in cambios.items():
+        valor = int(valor) if clave == "acepta_comunicaciones" else valor
+        conn.execute(f"UPDATE cliente SET {clave} = ? WHERE id = ?", (valor, cliente_id))  # clave de CAMBIABLES
+    if ficha is not None:
+        conn.execute("UPDATE cliente SET ficha = ? WHERE id = ?",
+                     (json.dumps(validar_ficha(ficha, campos), ensure_ascii=False), cliente_id))
+
+
+def buscar(conn: sqlite3.Connection, texto: str = "", limite: int = 30) -> list[dict]:
+    """Busca por nombre, apellidos o teléfono (sin distinguir mayúsculas). Sin texto, los últimos dados de alta."""
+    patron = f"%{texto.strip()}%"
+    filas = conn.execute(
+        "SELECT id, nombre, apellidos, telefono FROM cliente"
+        " WHERE nombre LIKE ? OR apellidos LIKE ? OR telefono LIKE ? OR (nombre || ' ' || IFNULL(apellidos, '')) LIKE ?"
+        " ORDER BY id DESC LIMIT ?",
+        (patron, patron, patron, patron, max(1, min(limite, 100))),
+    )
+    return [dict(f) for f in filas]

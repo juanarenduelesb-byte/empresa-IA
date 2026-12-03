@@ -2,7 +2,7 @@
 
 Catálogo de programas de gestión que queremos vender a negocios pequeños y medianos: **pago único, instalados en el ordenador del cliente, con un perfil por sector**. La idea viene de analizar a un competidor que ya lo hace ([00-analisis-competidor.md](00-analisis-competidor.md)). Copiamos el modelo, no sus textos, su marca ni su código.
 
-**Estado (03/12/2026):** análisis hecho y estructura creada. El núcleo de Clínicas y centros tiene ya datos y reglas (agenda, bonos y caja) con datos inventados; falta la interfaz. Nada se vende hasta cumplir los requisitos de [01-por-donde-empezar.md](01-por-donde-empezar.md). Decisiones: D-040 y D-041 (propuestas).
+**Estado (03/12/2026):** análisis hecho y estructura creada. El núcleo de Clínicas y centros tiene ya datos y reglas (agenda, bonos y caja) con datos inventados, y un programa que se abre en el navegador (agenda, fichas y caja; `python -m centros --demo`). Faltan los módulos de sector y la facturación. Nada se vende hasta cumplir los requisitos de [01-por-donde-empezar.md](01-por-donde-empezar.md). Decisiones: D-040 y D-041 (propuestas).
 
 ## Familias
 
@@ -21,5 +21,5 @@ Catálogo de programas de gestión que queremos vender a negocios pequeños y me
 
 ## Dónde va cada cosa
 - `servicios/<familia>/<programa>/README.md`: ficha de cada programa (qué lleva, prioridad, datos sensibles, estado).
-- [`servicios/clinicas-y-centros/programa/`](clinicas-y-centros/programa/README.md): el código del núcleo de centros (datos y reglas hechos en C1, 03/12/2026).
+- [`servicios/clinicas-y-centros/programa/`](clinicas-y-centros/programa/README.md): el código del núcleo de centros (datos y reglas en C1 e interfaz en C2, 03/12/2026).
 - Precios propios: `negocio/finanzas/precios/` (Álvaro).

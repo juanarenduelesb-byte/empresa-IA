@@ -1,0 +1,510 @@
+"""Servidor local del centro: API JSON y la interfaz web (HTML, CSS y JS sin librerías) en la misma app.
+
+Un proceso, un archivo SQLite y una conexión protegida con un candado: en un centro pequeño hay pocas
+peticiones a la vez y así nadie escribe a medias (D-041). Cada persona entra con su PIN; la sesión es un
+token aleatorio que vive en memoria y caduca tras un rato sin uso. Los intentos fallidos de PIN se limitan
+por persona y por dispositivo. La interfaz y la API solo se sirven en la red local si se arranca con `--red`.
+"""
+
+
+import json
+import secrets
+import sqlite3
+import threading
+import time
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass, field
+from datetime import date, datetime
+from pathlib import Path
+from typing import Annotated, Literal
+
+from fastapi import Depends, FastAPI, Header, Request
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, ConfigDict, Field
+
+from . import agenda, caja, clientes, db, perfiles
+from .errores import CajaCerrada, DatoNoValido, ErrorCentro, NoEncontrado, Solape
+from .seguridad import comprobar_pin
+
+CARPETA_WEB = Path(__file__).parent / "web"
+MAX_INTENTOS = 5
+BLOQUEO_S = 5 * 60
+INACTIVIDAD_S = 30 * 60
+ROLES_CIERRE = ("admin", "recepcion")
+
+CABECERAS = {
+    "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self';"
+    " frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-store",
+}
+
+
+class NoAutorizado(ErrorCentro):
+    pass
+
+
+class Prohibido(ErrorCentro):
+    pass
+
+
+class Bloqueado(ErrorCentro):
+    pass
+
+
+@dataclass
+class Sesion:
+    persona_id: int
+    nombre: str
+    rol: str
+    ultimo_uso: float
+
+
+@dataclass
+class Estado:
+    conn: sqlite3.Connection
+    candado: threading.Lock = field(default_factory=threading.Lock)
+    sesiones: dict[str, Sesion] = field(default_factory=dict)
+    fallos: dict[str, list[float]] = field(default_factory=dict)
+    reloj: Callable[[], float] = time.monotonic
+    _perfil: perfiles.Perfil | None = None
+
+    def perfil(self) -> perfiles.Perfil | None:
+        if self._perfil is None:
+            fila = self.conn.execute("SELECT sector FROM centro").fetchone()
+            if fila:
+                self._perfil = perfiles.cargar(fila["sector"])
+        return self._perfil
+
+
+# --- Modelos de entrada -------------------------------------------------------------------------------------
+
+
+class _Entrada(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Arranque(_Entrada):
+    sector: str
+    nombre: str = Field(min_length=1, max_length=120)
+    equipo: list[perfiles.PersonaAlta] = Field(min_length=1, max_length=50)
+    con_ejemplos: bool = True
+
+
+class Entrar(_Entrada):
+    persona_id: int
+    pin: str = Field(max_length=8)
+
+
+class CitaNueva(_Entrada):
+    cliente_id: int
+    persona_id: int
+    servicio_id: int
+    inicio: str
+    sala_id: int | None = None
+    notas: str | None = Field(default=None, max_length=500)
+
+
+class CitaMover(_Entrada):
+    inicio: str
+    persona_id: int | None = None
+    sala_id: int | None = None
+
+
+class ClienteNuevo(_Entrada):
+    nombre: str = Field(min_length=1, max_length=120)
+    apellidos: str | None = Field(default=None, max_length=120)
+    telefono: str | None = Field(default=None, max_length=30)
+    email: str | None = Field(default=None, max_length=120)
+    fecha_nacimiento: str | None = None
+    acepta_comunicaciones: bool = False
+    avisos: str | None = Field(default=None, max_length=500)
+    notas: str | None = Field(default=None, max_length=2000)
+    ficha: dict = {}
+
+
+class ClienteCambio(_Entrada):
+    nombre: str | None = Field(default=None, min_length=1, max_length=120)
+    apellidos: str | None = Field(default=None, max_length=120)
+    telefono: str | None = Field(default=None, max_length=30)
+    email: str | None = Field(default=None, max_length=120)
+    fecha_nacimiento: str | None = None
+    acepta_comunicaciones: bool | None = None
+    avisos: str | None = Field(default=None, max_length=500)
+    notas: str | None = Field(default=None, max_length=2000)
+    ficha: dict | None = None
+
+
+class LineaEntrada(_Entrada):
+    tipo: Literal["servicio", "producto", "bono"]
+    ref_id: int
+    cantidad: int = Field(default=1, ge=1, le=999)
+    precio_unit_cent: int | None = Field(default=None, ge=0)
+    persona_id: int | None = None
+    cita_id: int | None = None
+    bono_id: int | None = None
+    sesiones: int | None = Field(default=None, ge=1, le=100)
+    caduca: str | None = None
+
+
+class PagoEntrada(_Entrada):
+    forma: Literal["efectivo", "tarjeta", "bizum", "transferencia"]
+    importe_cent: int = Field(gt=0)
+
+
+class Cobro(_Entrada):
+    cliente_id: int | None = None
+    lineas: list[LineaEntrada] = Field(min_length=1, max_length=50)
+    pagos: list[PagoEntrada] = Field(default=[], max_length=5)  # vacío solo si el total es 0 (todo con bono)
+    momento: str | None = None  # por defecto, ahora (hora del ordenador del centro)
+
+
+class Cierre(_Entrada):
+    dia: str
+    efectivo_contado_cent: int = Field(ge=0)
+    fondo_inicial_cent: int = Field(default=0, ge=0)
+
+
+# --- Ayudas -------------------------------------------------------------------------------------------------
+
+
+def _ahora() -> str:
+    return agenda.a_texto(datetime.now())
+
+
+def _dia(texto: str | None) -> date:
+    if not texto:
+        return datetime.now().date()
+    try:
+        return date.fromisoformat(texto)
+    except ValueError:
+        raise DatoNoValido(f"Día no válido: «{texto}» (formato AAAA-MM-DD).") from None
+
+
+def _filas(cursor) -> list[dict]:
+    return [dict(f) for f in cursor]
+
+
+def _cliente_existe(conn: sqlite3.Connection, cliente_id: int) -> None:
+    if not conn.execute("SELECT 1 FROM cliente WHERE id = ?", (cliente_id,)).fetchone():
+        raise NoEncontrado(f"No existe el cliente {cliente_id}.")
+
+
+def ticket_completo(conn: sqlite3.Connection, ticket_id: int) -> dict:
+    t = conn.execute(
+        "SELECT t.*, p.nombre AS cobrado_por_nombre, TRIM(c.nombre || ' ' || IFNULL(c.apellidos, '')) AS cliente"
+        " FROM ticket t JOIN persona p ON p.id = t.cobrado_por LEFT JOIN cliente c ON c.id = t.cliente_id"
+        " WHERE t.id = ?", (ticket_id,)
+    ).fetchone()
+    if not t:
+        raise NoEncontrado(f"No existe el ticket {ticket_id}.")
+    centro = dict(conn.execute("SELECT nombre, nif, direccion, telefono FROM centro").fetchone())
+    return {
+        **dict(t),
+        "centro": centro,
+        "lineas": _filas(conn.execute(
+            "SELECT descripcion, cantidad, precio_unit_cent, total_cent, bono_id FROM linea_ticket"
+            " WHERE ticket_id = ? ORDER BY id", (ticket_id,))),
+        "pagos": _filas(conn.execute("SELECT forma, importe_cent FROM cobro WHERE ticket_id = ? ORDER BY id",
+                                     (ticket_id,))),
+        "aviso": "Justificante interno de caja. No es factura.",
+    }
+
+
+# --- La aplicación ------------------------------------------------------------------------------------------
+
+
+def crear_app(conn: sqlite3.Connection, reloj=time.monotonic) -> FastAPI:
+    """Crea la app sobre una conexión ya abierta y migrada (`db.abrir(ruta, hilos=True)`)."""
+    estado = Estado(conn=conn, reloj=reloj)
+    app = FastAPI(title="Programa de centros", docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.centros = estado
+
+    @app.exception_handler(ErrorCentro)
+    async def _error(request: Request, exc: ErrorCentro):
+        codigo = 400
+        if isinstance(exc, NoEncontrado):
+            codigo = 404
+        elif isinstance(exc, Solape | CajaCerrada):
+            codigo = 409
+        elif isinstance(exc, NoAutorizado):
+            codigo = 401
+        elif isinstance(exc, Prohibido):
+            codigo = 403
+        elif isinstance(exc, Bloqueado):
+            codigo = 429
+        cuerpo = {"detalle": str(exc)}
+        if isinstance(exc, Solape):
+            cuerpo["citas"] = exc.citas
+        return JSONResponse(cuerpo, status_code=codigo)
+
+    @app.middleware("http")
+    async def _cabeceras(request: Request, call_next):
+        respuesta = await call_next(request)
+        for k, v in CABECERAS.items():
+            respuesta.headers.setdefault(k, v)
+        return respuesta
+
+    def base() -> Iterator[sqlite3.Connection]:
+        with estado.candado:
+            yield estado.conn
+
+    def sesion(authorization: str | None = Header(default=None)) -> Sesion:
+        token = (authorization or "").removeprefix("Bearer ").strip()
+        s = estado.sesiones.get(token) if token else None
+        ahora = estado.reloj()
+        if s is None or ahora - s.ultimo_uso > INACTIVIDAD_S:
+            estado.sesiones.pop(token, None)
+            raise NoAutorizado("Hay que entrar con el PIN.")
+        s.ultimo_uso = ahora
+        return s
+
+    Conn = Annotated[sqlite3.Connection, Depends(base)]
+    Ses = Annotated[Sesion, Depends(sesion)]
+
+    def con_perfil() -> perfiles.Perfil:
+        p = estado.perfil()
+        if p is None:
+            raise DatoNoValido("El centro todavía no está dado de alta.")
+        return p
+
+    # --- Arranque y entrada ---
+
+    @app.get("/api/estado")
+    def ver_estado(conn: Conn):
+        centro = conn.execute("SELECT nombre, sector FROM centro").fetchone()
+        sectores = []
+        for s in perfiles.sectores():
+            p = perfiles.cargar(s)
+            sectores.append({"sector": s, "nombre": p.nombre, "sala": p.sala.singular})
+        return {
+            "iniciado": centro is not None,
+            "centro": dict(centro) if centro else None,
+            "sectores": sectores,
+            "equipo": _filas(conn.execute("SELECT id, nombre FROM persona WHERE activa = 1 ORDER BY nombre"))
+            if centro else [],
+        }
+
+    @app.post("/api/arranque", status_code=201)
+    def arrancar(datos: Arranque, conn: Conn):
+        if conn.execute("SELECT 1 FROM centro").fetchone():
+            raise Prohibido("Este centro ya está dado de alta.")
+        perfiles.iniciar_centro(conn, datos.sector, datos.nombre.strip(), datos.equipo,
+                                con_ejemplos=datos.con_ejemplos)
+        estado._perfil = None
+        return {"ok": True}
+
+    def _contar_fallo(clave: str, ahora: float) -> None:
+        estado.fallos.setdefault(clave, []).append(ahora)
+
+    def _bloqueada(clave: str, ahora: float) -> bool:
+        recientes = [t for t in estado.fallos.get(clave, []) if ahora - t < BLOQUEO_S]
+        estado.fallos[clave] = recientes
+        return len(recientes) >= MAX_INTENTOS
+
+    @app.post("/api/sesion")
+    def entrar(datos: Entrar, request: Request, conn: Conn):
+        ahora = estado.reloj()
+        claves = (f"persona:{datos.persona_id}", f"equipo:{request.client.host if request.client else '?'}")
+        if any(_bloqueada(c, ahora) for c in claves):
+            raise Bloqueado("Demasiados intentos. Espera unos minutos y vuelve a probar.")
+        p = conn.execute("SELECT id, nombre, rol, pin_hash FROM persona WHERE id = ? AND activa = 1",
+                         (datos.persona_id,)).fetchone()
+        if not p or not comprobar_pin(datos.pin, p["pin_hash"]):
+            for c in claves:
+                _contar_fallo(c, ahora)
+            raise NoAutorizado("PIN incorrecto.")
+        for c in claves:
+            estado.fallos.pop(c, None)
+        token = secrets.token_urlsafe(32)
+        estado.sesiones[token] = Sesion(p["id"], p["nombre"], p["rol"], ahora)
+        return {"token": token, "persona": {"id": p["id"], "nombre": p["nombre"], "rol": p["rol"]}}
+
+    @app.delete("/api/sesion")
+    def salir(authorization: str | None = Header(default=None)):
+        estado.sesiones.pop((authorization or "").removeprefix("Bearer ").strip(), None)
+        return {"ok": True}
+
+    # --- Catálogo ---
+
+    @app.get("/api/catalogo")
+    def catalogo(s: Ses, conn: Conn):
+        perfil = con_perfil()
+        return {
+            "centro": dict(conn.execute("SELECT nombre, sector, nif, direccion, telefono FROM centro").fetchone()),
+            "yo": {"id": s.persona_id, "nombre": s.nombre, "rol": s.rol},
+            "perfil": {
+                "nombre": perfil.nombre,
+                "sala": perfil.sala.model_dump(),
+                "agenda_por": perfil.agenda_por,
+                "campos_ficha": [c.model_dump() for c in perfil.campos_ficha],
+                "modulos": perfil.modulos,
+                "nota_precios": perfil.nota_precios,
+            },
+            "personas": _filas(conn.execute(
+                "SELECT id, nombre, rol, tiene_agenda FROM persona WHERE activa = 1 ORDER BY id")),
+            "salas": _filas(conn.execute("SELECT id, nombre FROM sala WHERE activa = 1 ORDER BY id")),
+            "servicios": _filas(conn.execute(
+                "SELECT id, nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo FROM servicio"
+                " WHERE activo = 1 ORDER BY nombre")),
+            "productos": _filas(conn.execute(
+                "SELECT id, nombre, precio_cent, stock, stock_minimo FROM producto WHERE activo = 1 ORDER BY nombre")),
+            "formas_pago": list(caja.FORMAS),
+        }
+
+    # --- Agenda ---
+
+    @app.get("/api/agenda")
+    def ver_agenda(s: Ses, conn: Conn, dia: str | None = None):
+        perfil = con_perfil()
+        d = _dia(dia)
+        citas = _filas(conn.execute(
+            "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.sala_id, ci.servicio_id, ci.inicio, ci.fin, ci.estado,"
+            " ci.notas, TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente, cl.avisos AS avisos,"
+            " se.nombre AS servicio, se.precio_cent AS precio_cent, pe.nombre AS persona, sa.nombre AS sala,"
+            " EXISTS (SELECT 1 FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
+            "         WHERE l.cita_id = ci.id AND t.anulado = 0) AS cobrada"
+            " FROM cita ci JOIN cliente cl ON cl.id = ci.cliente_id JOIN servicio se ON se.id = ci.servicio_id"
+            " JOIN persona pe ON pe.id = ci.persona_id LEFT JOIN sala sa ON sa.id = ci.sala_id"
+            " WHERE substr(ci.inicio, 1, 10) = ? AND ci.estado != 'anulada' ORDER BY ci.inicio",
+            (d.isoformat(),)))
+        tramos = [{"abre": a.strftime("%H:%M"), "cierra": c.strftime("%H:%M")}
+                  for a, c in agenda.tramos_del_dia(conn, d)]
+        columnas_por = "sala" if perfil.agenda_por == "sala" else "persona"
+        if columnas_por == "sala":
+            columnas = _filas(conn.execute("SELECT id, nombre FROM sala WHERE activa = 1 ORDER BY id"))
+        else:
+            columnas = _filas(conn.execute(
+                "SELECT id, nombre FROM persona WHERE activa = 1 AND tiene_agenda = 1 ORDER BY id"))
+        return {"dia": d.isoformat(), "tramos": tramos, "columnas_por": columnas_por, "columnas": columnas,
+                "citas": citas, "caja_cerrada": caja.caja_cerrada(conn, d.isoformat())}
+
+    @app.post("/api/citas", status_code=201)
+    def nueva_cita(datos: CitaNueva, s: Ses, conn: Conn):
+        cita_id = agenda.crear_cita(conn, datos.cliente_id, datos.persona_id, datos.servicio_id, datos.inicio,
+                                    sala_id=datos.sala_id, notas=datos.notas)
+        return {"id": cita_id}
+
+    @app.patch("/api/citas/{cita_id}")
+    def mover(cita_id: int, datos: CitaMover, s: Ses, conn: Conn):
+        agenda.mover_cita(conn, cita_id, datos.inicio, persona_id=datos.persona_id, sala_id=datos.sala_id)
+        return {"ok": True}
+
+    @app.post("/api/citas/{cita_id}/anular")
+    def anular(cita_id: int, s: Ses, conn: Conn):
+        agenda.anular_cita(conn, cita_id)
+        return {"ok": True}
+
+    @app.get("/api/hueco")
+    def hueco(servicio_id: int, s: Ses, conn: Conn, desde: str | None = None, persona_id: int | None = None,
+              sala_id: int | None = None):
+        h = agenda.primer_hueco(conn, servicio_id, desde or _ahora(), persona_id=persona_id, sala_id=sala_id)
+        return {"hueco": None if h is None else h.__dict__}
+
+    # --- Clientes ---
+
+    @app.get("/api/clientes")
+    def lista_clientes(s: Ses, conn: Conn, q: str = ""):
+        return {"clientes": clientes.buscar(conn, q[:60])}
+
+    @app.post("/api/clientes", status_code=201)
+    def nuevo_cliente(datos: ClienteNuevo, s: Ses, conn: Conn):
+        perfil = con_perfil()
+        with db.transaccion(conn):
+            cliente_id = clientes.crear_cliente(conn, campos=perfil.campos_ficha, **datos.model_dump())
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "crear")
+        return {"id": cliente_id}
+
+    @app.get("/api/clientes/{cliente_id}")
+    def ficha(cliente_id: int, s: Ses, conn: Conn):
+        fila = conn.execute("SELECT * FROM cliente WHERE id = ?", (cliente_id,)).fetchone()
+        if not fila:
+            raise NoEncontrado(f"No existe el cliente {cliente_id}.")
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        datos = dict(fila)
+        datos["ficha"] = json.loads(datos["ficha"] or "{}")
+        datos["acepta_comunicaciones"] = bool(datos["acepta_comunicaciones"])
+        return {
+            "cliente": datos,
+            "citas": _filas(conn.execute(
+                "SELECT ci.id, ci.inicio, ci.estado, se.nombre AS servicio, pe.nombre AS persona FROM cita ci"
+                " JOIN servicio se ON se.id = ci.servicio_id JOIN persona pe ON pe.id = ci.persona_id"
+                " WHERE ci.cliente_id = ? ORDER BY ci.inicio DESC LIMIT 50", (cliente_id,))),
+            "bonos": _filas(conn.execute(
+                "SELECT b.id, b.servicio_id, se.nombre AS servicio, b.sesiones_total, b.sesiones_usadas, b.caduca"
+                " FROM bono b JOIN servicio se ON se.id = b.servicio_id WHERE b.cliente_id = ? ORDER BY b.id DESC",
+                (cliente_id,))),
+            "tickets": _filas(conn.execute(
+                "SELECT id, numero, fecha, total_cent FROM ticket WHERE cliente_id = ? AND anulado = 0"
+                " ORDER BY fecha DESC LIMIT 50", (cliente_id,))),
+        }
+
+    @app.patch("/api/clientes/{cliente_id}")
+    def cambiar_cliente(cliente_id: int, datos: ClienteCambio, s: Ses, conn: Conn):
+        perfil = con_perfil()
+        cambios = datos.model_dump(exclude_unset=True)
+        ficha_nueva = cambios.pop("ficha", None)
+        with db.transaccion(conn):
+            clientes.actualizar_cliente(conn, cliente_id, cambios, ficha=ficha_nueva, campos=perfil.campos_ficha)
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"ok": True}
+
+    @app.get("/api/clientes/{cliente_id}/accesos")
+    def accesos(cliente_id: int, s: Ses, conn: Conn):
+        if s.rol != "admin":
+            raise Prohibido("Solo quien administra el centro ve el registro de accesos.")
+        _cliente_existe(conn, cliente_id)
+        return {"accesos": _filas(conn.execute(
+            "SELECT a.momento, a.accion, p.nombre AS persona FROM acceso_ficha a JOIN persona p"
+            " ON p.id = a.persona_id WHERE a.cliente_id = ? ORDER BY a.id DESC LIMIT 200", (cliente_id,)))}
+
+    # --- Caja ---
+
+    @app.post("/api/cobros", status_code=201)
+    def cobrar(datos: Cobro, s: Ses, conn: Conn):
+        lineas = [caja.Linea(**ln.model_dump()) for ln in datos.lineas]
+        pagos = [caja.Pago(**p.model_dump()) for p in datos.pagos]
+        ticket_id = caja.cobrar(conn, datos.momento or _ahora(), s.persona_id, lineas, pagos,
+                                cliente_id=datos.cliente_id)
+        return ticket_completo(conn, ticket_id)
+
+    @app.get("/api/tickets/{ticket_id}")
+    def ver_ticket(ticket_id: int, s: Ses, conn: Conn):
+        return ticket_completo(conn, ticket_id)
+
+    @app.get("/api/caja")
+    def ver_caja(s: Ses, conn: Conn, dia: str | None = None):
+        d = _dia(dia).isoformat()
+        cierre = conn.execute("SELECT * FROM cierre_caja WHERE fecha = ?", (d,)).fetchone()
+        return {
+            "dia": d,
+            **caja.resumen_dia(conn, d),
+            "cerrada": cierre is not None,
+            "cierre": dict(cierre) if cierre else None,
+            "tickets_dia": _filas(conn.execute(
+                "SELECT t.id, t.numero, t.fecha, t.total_cent, TRIM(IFNULL(c.nombre, '') || ' ' ||"
+                " IFNULL(c.apellidos, '')) AS cliente FROM ticket t LEFT JOIN cliente c ON c.id = t.cliente_id"
+                " WHERE substr(t.fecha, 1, 10) = ? AND t.anulado = 0 ORDER BY t.fecha", (d,))),
+            "stock_bajo": _filas(conn.execute(
+                "SELECT id, nombre, stock, stock_minimo FROM producto WHERE activo = 1 AND stock <= stock_minimo"
+                " ORDER BY nombre")),
+        }
+
+    @app.post("/api/caja/cierre", status_code=201)
+    def cerrar(datos: Cierre, s: Ses, conn: Conn):
+        if s.rol not in ROLES_CIERRE:
+            raise Prohibido("El cierre de caja lo hace recepción o quien administra el centro.")
+        return caja.cerrar_caja(conn, datos.dia, datos.efectivo_contado_cent, s.persona_id,
+                                fondo_inicial_cent=datos.fondo_inicial_cent)
+
+    # --- Interfaz ---
+
+    @app.get("/", include_in_schema=False)
+    def inicio():
+        return FileResponse(CARPETA_WEB / "index.html")
+
+    app.mount("/web", StaticFiles(directory=CARPETA_WEB), name="web")
+    return app
+

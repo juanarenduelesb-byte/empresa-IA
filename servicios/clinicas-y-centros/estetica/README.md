@@ -2,7 +2,7 @@
 
 Programa para centros de estética, uñas y medicina estética. Familia: [Clínicas y centros](../README.md).
 
-- **Estado:** núcleo común en construcción: datos, reglas y perfil `estetica.json` hechos (C1, 03/12/2026); falta la interfaz y lo propio del sector. Ver [programa](../programa/README.md).
+- **Estado:** núcleo común en construcción: datos, reglas y perfil `estetica.json` hechos (C1) y programa que se abre en el navegador con agenda, fichas y caja (C2), 03/12/2026; falta lo propio del sector. Ver [programa](../programa/README.md).
 - **Referencia del mercado:** el competidor analizado lo vende a 1.190 € + IVA, pago único (03/12/2026). **Nuestro precio lo fija Álvaro** en `negocio/finanzas/precios/`; esta cifra es solo orientación.
 - **Orden de construcción:** 2 de 8 en la familia.
 - **Datos sensibles:** Media: datos de salud ligeros (contraindicaciones).

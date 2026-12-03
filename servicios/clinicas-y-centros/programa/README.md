@@ -35,6 +35,12 @@ Código del núcleo común de los ocho programas de la familia ([arquitectura](.
 | `centros/facturacion.py` | Factura simplificada y completa de un ticket, rectificativa por diferencias, desglose de IVA y exención, libro de facturas en CSV |
 | `centros/verifactu.py` | Interfaz de VERI*FACTU desactivada: sin formato hasta leer la especificación oficial de la AEAT |
 
+## Probarlo en el Mac sin terminal
+
+1. Clona el repositorio una vez con GitHub Desktop.
+2. Haz doble clic en **`Probar programa de centros.command`** (en la raíz del repositorio): actualiza si puede, prepara Python la primera vez, pregunta el sector y abre el navegador.
+3. Para ver lo nuevo, «Fetch origin» y «Pull» en GitHub Desktop y otra vez doble clic.
+
 ## Reglas que conviene saber
 - **Un archivo = un centro.** El programa se instala en el ordenador del centro y no hay varios clientes en la misma base, así que no hace falta separar por cliente dentro de ella.
 - **Dinero en céntimos enteros**; horas locales del centro en texto `AAAA-MM-DDTHH:MM`.

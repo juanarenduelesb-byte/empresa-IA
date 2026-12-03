@@ -26,3 +26,6 @@ dist/
 # Programa de centros: bases y archivos de fichas creados al probar en local (nunca al repositorio)
 servicios/clinicas-y-centros/programa/*.sqlite*
 servicios/clinicas-y-centros/programa/*-archivos/
+
+# Entorno de Python local (lo crea «Probar programa de centros.command»)
+.venv/

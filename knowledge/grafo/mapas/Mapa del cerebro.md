@@ -61,7 +61,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - ¿Por qué «Registro de fuentes» conecta la comunidad 1 con las comunidades 2, 3, 4, 5?  
   Intermediación alta (0.136): es un puente entre temas.
 - ¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 3 con las comunidades 1, 2, 4, 5?  
-  Intermediación alta (0.073): es un puente entre temas.
+  Intermediación alta (0.072): es un puente entre temas.
 - ¿Por qué «Registro de decisiones» conecta la comunidad 3 con las comunidades 1, 2, 4, 5?  
   Intermediación alta (0.055): es un puente entre temas.
 - ¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.  

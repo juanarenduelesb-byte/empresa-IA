@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 8
-miembros: 40
+miembros: 41
 cohesion: 0.23
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 8 · servicios/clinicas-y-centros · Estudios y Informe de la mañana · 03/12/2026
 
-40 nodos agrupados por el algoritmo de Louvain. Cohesión 0.23.
+41 nodos agrupados por el algoritmo de Louvain. Cohesión 0.23.
 
 ## Documentos
 
@@ -22,16 +22,16 @@ tags:
 - [[servicios/README|Servicios: programas por sector]]
 - [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
 - [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
-- [[servicios/clinicas-y-centros/fisio/README|Fisio]]
-- [[servicios/clinicas-y-centros/estetica/README|Estética]]
 - [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
+- [[servicios/clinicas-y-centros/estetica/README|Estética]]
 - [[servicios/clinicas-y-centros/nutricion/README|Nutrición]]
+- [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
 - [[servicios/clinicas-y-centros/dental/README|Dental]]
 - [[integrations/README|Integraciones]]
+- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
 - [[servicios/oficios/taller/README|Taller]]
-- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
 - [[servicios/clinicas-y-centros/peluqueria/README|Peluquería]]
 - [[servicios/clinicas-y-centros/fit/README|Fit]]
@@ -49,6 +49,7 @@ tags:
 - [[integrations/tests/README|Pruebas de integración]]
 - [[negocio/comercial/mercado/README|Mercado]]
 - [[integrations/connectors/README|Conectores]]
+- [[docs/fuentes/aeat/README|Documentos oficiales de la AEAT para VERI*FACTU]]
 - [[negocio/comercial/pipeline/README|Pipeline]]
 - [[negocio/comercial/propuestas/README|Propuestas]]
 

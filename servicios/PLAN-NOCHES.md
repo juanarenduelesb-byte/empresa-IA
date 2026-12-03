@@ -24,8 +24,8 @@ Cuando Juan dice «lanza la noche», Claude:
 
 | Noche | Contenido | Estado |
 |---|---|---|
-| 1 | Programa base de centros, peluquería, estética, dental y facturación | Lanzada el 03/12 |
-| 2 | Seguridad, copias, VERI*FACTU y repaso | Sin lanzar |
+| 1 | Programa base de centros, peluquería, estética, dental y facturación | Hecha (5 de 5; VERI*FACTU pendiente de los PDF de la AEAT) |
+| 2 | Seguridad, copias, VERI*FACTU y repaso (con la caja y la gestión en pantalla delante) | Lanzada el 03/12 para la noche del 3 al 4 |
 | 3 | Fisio y Nutrición | Sin lanzar |
 | 4 | Psicología y Veterinaria | Sin lanzar |
 | 5 | Fit | Sin lanzar |

@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 5606 nodos: seccion 4782, documento 440, fuente 153, habilidad 65, decision 41, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 8422 relaciones: 62 % EXTRACTADAS (escritas en la fuente), 36 % INFERIDAS (temas compartidos, con puntuación) y 153 AMBIGUAS (para revisar).
+- 5607 nodos: seccion 4782, documento 441, fuente 153, habilidad 65, decision 41, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 8426 relaciones: 62 % EXTRACTADAS (escritas en la fuente), 36 % INFERIDAS (temas compartidos, con puntuación) y 155 AMBIGUAS (para revisar).
 - 14 comunidades de temas.
 
 ## Nodos centrales
@@ -19,7 +19,7 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 4. **Índice del conocimiento de Varios** (`knowledge/INDEX.md`) · 125 conexiones
 5. **Guia de Arranque Proyecto v1.4 Diseno Cerrado** (`docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md`) · 86 conexiones
 6. **Catálogo de procesos P01–P38** (`processes/catalog/README.md`) · 84 conexiones
-7. **Estudios** (`knowledge/estudios/README.md`) · 79 conexiones
+7. **Estudios** (`knowledge/estudios/README.md`) · 80 conexiones
 8. **L2 (puerta técnica)** · 77 conexiones
 9. **Varios · empresa-ia** (`CLAUDE.md`) · 71 conexiones
 10. **Habilidades de los agentes** (`claude/habilidades/README.md`) · 70 conexiones
@@ -30,16 +30,16 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
-- **Registro de fuentes** · intermediación 0.138 · une la comunidad 1 con 2, 3, 4, 5, 6, 7
+- **Registro de fuentes** · intermediación 0.136 · une la comunidad 1 con 2, 3, 4, 5, 6, 7
 - **Trabajo nocturno de Claude** · intermediación 0.07 · une la comunidad 3 con 1, 2, 4, 5, 6, 7
-- **Registro de decisiones** · intermediación 0.054 · une la comunidad 3 con 1, 2, 4, 5, 6, 7
-- **Habilidades de los agentes** · intermediación 0.05 · une la comunidad 2 con 0, 3, 4, 5, 6, 7
+- **Registro de decisiones** · intermediación 0.055 · une la comunidad 3 con 1, 2, 4, 5, 6, 7
+- **Habilidades de los agentes** · intermediación 0.052 · une la comunidad 2 con 0, 3, 4, 5, 6, 7
 - **L2 (puerta técnica)** · intermediación 0.024 · une la comunidad 13 con 1, 2, 3, 4, 5, 6
 - **Estudios** · intermediación 0.02 · une la comunidad 8 con 1, 2, 3, 4, 5, 6
-- **Índice del conocimiento de Varios** · intermediación 0.017 · une la comunidad 6 con 1, 2, 3, 4, 5, 7
+- **Índice del conocimiento de Varios** · intermediación 0.018 · une la comunidad 6 con 1, 2, 3, 4, 5, 7
 - **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.013 · une la comunidad 11 con 2, 3, 4, 6, 7, 9
-- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.011 · une la comunidad 5 con 1, 2, 3, 4, 6, 7
-- **Arquitecto de procesos** · intermediación 0.008 · une la comunidad 2 con 0, 1, 3, 5, 6, 7
+- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.012 · une la comunidad 5 con 1, 2, 3, 4, 6, 7
+- **Experto en asesorías y despachos** · intermediación 0.007 · une la comunidad 2 con 0, 1, 7, 10, 11, 13
 
 ## Conexiones sorprendentes
 
@@ -52,9 +52,9 @@ Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlaza
 - `docs/26-web-clientes.md` › 4. Requisitos legales de la web  ↔  `knowledge/fuentes/registro.md` › LSSI-34-2002  [INFERIDA 0.85]
 - `docs/28-auditoria-agentes.md` › Criterio  ↔  `knowledge/fuentes/registro.md` › ANTHROPIC-AGENTES  [INFERIDA 0.85]
 - `docs/29-autonomia.md` › Niveles  ↔  `knowledge/fuentes/registro.md` › KNIGHT-NIVELES-AUTONOMIA  [INFERIDA 0.85]
-- `docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md` › 5. Motor de conocimiento: RAW · WIKI · SCHEMA  ↔  `knowledge/direccion/bibliotecario.md` › Fundamentos y terminología  [INFERIDA 0.75]
 - `docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md` › ANEXO · PROCESOS QUE DEBEN EXISTIR  ↔  `processes/diagrams/dependencias.md` › Dependencias entre procesos  [INFERIDA 0.75]
 - `docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md` › 4.1 Reintentos y operaciones duplicadas  ↔  `processes/catalog/P22-gestion-de-errores-y-reintentos.md` › 4. Actividades y tareas  [INFERIDA 0.75]
+- `docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md` › 4.1 Reintentos y operaciones duplicadas  ↔  `processes/catalog/P22-gestion-de-errores-y-reintentos.md` › 9. Entradas y salidas de cada tarea  [INFERIDA 0.75]
 
 ## Comunidades
 
@@ -92,7 +92,7 @@ Cohesión 0.13 · 45 nodos: Varios · empresa-ia; CEO digital; Especialista en c
 
 ### 8 · servicios/clinicas-y-centros · Estudios y Informe de la mañana · 03/12/2026
 
-Cohesión 0.23 · 40 nodos: Estudios; Informe de la mañana · 03/12/2026; Plan de noches: los 17 programas del catálogo; Programa de Clínicas y centros; Por dónde empezar; Arquitectura del programa de centros (propuesta); Servicios: programas por sector; Lectura IA (y 32 más)
+Cohesión 0.23 · 41 nodos: Estudios; Informe de la mañana · 03/12/2026; Plan de noches: los 17 programas del catálogo; Programa de Clínicas y centros; Por dónde empezar; Arquitectura del programa de centros (propuesta); Servicios: programas por sector; Lectura IA (y 33 más)
 
 ### 9 · processes/catalog · P22 · Gestión de errores y reintentos y Catálogo de procesos P01–P38
 
@@ -120,29 +120,29 @@ Cohesión 0.34 · 17 nodos: Acta de protección de la IA y examen de 50 casos; L
 - **Decisiones que no cita ninguna sección** (1): D-008
 - **Procesos sin especialista responsable** (0): ninguno
 - **Fuentes registradas que nadie cita** (0): ninguna
-- **Referencias rotas** (se citan pero no existen): D-043 ×2, D-042 ×1
+- **Referencias rotas** (se citan pero no existen): D-042 ×2, D-043 ×2
 - **Enlaces ambiguos** (un nombre de archivo con varios destinos): 20
   - `knowledge/estudios/README.md` → `README.md`
   - `knowledge/estudios/README.md` → `claude/habilidades/README.md`
   - `knowledge/estudios/README.md` → `docs/atlas/README.md`
+  - `knowledge/estudios/README.md` → `docs/fuentes/aeat/README.md`
   - `knowledge/estudios/README.md` → `docs/informes/README.md`
   - `knowledge/estudios/README.md` → `governance/README.md`
   - `knowledge/estudios/README.md` → `governance/legal/borradores/README.md`
   - `knowledge/estudios/README.md` → `governance/socios/README.md`
   - `knowledge/estudios/README.md` → `integrations/README.md`
   - `knowledge/estudios/README.md` → `integrations/catalog/README.md`
-  - `knowledge/estudios/README.md` → `integrations/connectors/README.md`
 
 ## Preguntas sugeridas
 
 _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 
 - **¿Por qué «Registro de fuentes» conecta la comunidad 1 con las comunidades 2, 3, 4, 5?**
-  _Intermediación alta (0.138): es un puente entre temas._
+  _Intermediación alta (0.136): es un puente entre temas._
 - **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 3 con las comunidades 1, 2, 4, 5?**
   _Intermediación alta (0.07): es un puente entre temas._
 - **¿Por qué «Registro de decisiones» conecta la comunidad 3 con las comunidades 1, 2, 4, 5?**
-  _Intermediación alta (0.054): es un puente entre temas._
+  _Intermediación alta (0.055): es un puente entre temas._
 - **¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._
 - **¿Se aprueba D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo? Sigue en propuesta y la citan 25 secciones.**
@@ -155,9 +155,9 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
   _Tratan lo mismo (relación INFERIDA 0.85) pero no se citan._
 - **¿Siguen vigentes D-008? Ningún documento las cita.**
   _Decisiones que nadie menciona._
-- **¿Qué es D-043? Se menciona 2 veces pero no existe en el registro.**
+- **¿Qué es D-042? Se menciona 2 veces pero no existe en el registro.**
   _Referencia rota._
-- **¿Qué es D-042? Se menciona 1 veces pero no existe en el registro.**
+- **¿Qué es D-043? Se menciona 2 veces pero no existe en el registro.**
   _Referencia rota._
 
 ## Cómo usarlo

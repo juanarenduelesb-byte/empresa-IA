@@ -18,7 +18,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros]] (59 nodos)
 - [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · processes/catalog · Índice del conocimiento de Varios y Arquitecto de procesos]] (48 nodos)
 - [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · knowledge/ingenieria · Varios · empresa-ia y CEO digital]] (45 nodos)
-- [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · servicios/clinicas-y-centros · Estudios y Informe de la mañana · 03/12/2026]] (40 nodos)
+- [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · servicios/clinicas-y-centros · Estudios y Informe de la mañana · 03/12/2026]] (41 nodos)
 - [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · processes/catalog · P22 · Gestión de errores y reintentos y Catálogo de procesos P01–P38]] (37 nodos)
 - [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · knowledge/administracion-finanzas · Experto en asesorías, gestorías y despachos y Especialista en contabilidad y facturación]] (37 nodos)
 - [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Flujo ceo]] (34 nodos)
@@ -33,7 +33,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · 125 vecinos
 - [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · 86 vecinos
 - [[processes/catalog/README|Catálogo de procesos P01–P38]] · 84 vecinos
-- [[knowledge/estudios/README|Estudios]] · 79 vecinos
+- [[knowledge/estudios/README|Estudios]] · 80 vecinos
 - L2 (puerta técnica) · 77 vecinos
 - [[CLAUDE|Varios · empresa-ia]] · 71 vecinos
 - [[claude/habilidades/README|Habilidades de los agentes]] · 70 vecinos
@@ -54,16 +54,16 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · conecta las comunidades 1, 2, 3, 4, 5, 7
 - [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · conecta las comunidades 2, 3, 4, 6, 7, 9
 - [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · conecta las comunidades 1, 2, 3, 4, 6, 7
-- [[knowledge/agentes/proj|Arquitecto de procesos]] · conecta las comunidades 0, 1, 3, 5, 6, 7
+- [[knowledge/agentes/ase|Experto en asesorías y despachos]] · conecta las comunidades 0, 1, 7, 10, 11, 13
 
 ## Preguntas abiertas
 
 - ¿Por qué «Registro de fuentes» conecta la comunidad 1 con las comunidades 2, 3, 4, 5?  
-  Intermediación alta (0.138): es un puente entre temas.
+  Intermediación alta (0.136): es un puente entre temas.
 - ¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 3 con las comunidades 1, 2, 4, 5?  
   Intermediación alta (0.07): es un puente entre temas.
 - ¿Por qué «Registro de decisiones» conecta la comunidad 3 con las comunidades 1, 2, 4, 5?  
-  Intermediación alta (0.054): es un puente entre temas.
+  Intermediación alta (0.055): es un puente entre temas.
 - ¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.  
   Una decisión en propuesta que ya sostiene mucho contenido.
 - ¿Se aprueba D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo? Sigue en propuesta y la citan 25 secciones.  
@@ -76,7 +76,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
   Tratan lo mismo (relación INFERIDA 0.85) pero no se citan.
 - ¿Siguen vigentes D-008? Ningún documento las cita.  
   Decisiones que nadie menciona.
-- ¿Qué es D-043? Se menciona 2 veces pero no existe en el registro.  
+- ¿Qué es D-042? Se menciona 2 veces pero no existe en el registro.  
   Referencia rota.
-- ¿Qué es D-042? Se menciona 1 veces pero no existe en el registro.  
+- ¿Qué es D-043? Se menciona 2 veces pero no existe en el registro.  
   Referencia rota.

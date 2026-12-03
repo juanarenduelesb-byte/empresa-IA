@@ -62,15 +62,32 @@ def abrir(ruta: str | Path = ":memory:", hilos: bool = False) -> sqlite3.Connect
 
 
 class transaccion:
-    """`with transaccion(conn):` agrupa varias escrituras; si algo falla, no queda ninguna."""
+    """`with transaccion(conn):` agrupa varias escrituras; si algo falla, no queda ninguna.
+
+    Se puede anidar: dentro de otra transacción abre un punto de guardado (SAVEPOINT), así que, por ejemplo,
+    cobrar y emitir la factura en la misma operación es todo o nada aunque cada función abra la suya.
+    """
+
+    _contador = 0
 
     def __init__(self, conn: sqlite3.Connection):
         self.conn = conn
+        self.punto: str | None = None
 
     def __enter__(self):
-        self.conn.execute("BEGIN IMMEDIATE")
+        if self.conn.in_transaction:
+            transaccion._contador += 1
+            self.punto = f"punto_{transaccion._contador}"
+            self.conn.execute(f"SAVEPOINT {self.punto}")
+        else:
+            self.conn.execute("BEGIN IMMEDIATE")
         return self.conn
 
     def __exit__(self, tipo, valor, traza):
-        self.conn.execute("ROLLBACK" if tipo else "COMMIT")
+        if self.punto:
+            if tipo:
+                self.conn.execute(f"ROLLBACK TO {self.punto}")
+            self.conn.execute(f"RELEASE {self.punto}")
+        else:
+            self.conn.execute("ROLLBACK" if tipo else "COMMIT")
         return False

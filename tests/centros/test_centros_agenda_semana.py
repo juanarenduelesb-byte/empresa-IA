@@ -162,12 +162,13 @@ def test_ficha_con_linea_de_tiempo_y_documentos(centro):
     assert d["citas"] and all("estado_visible" in c and "fin" in c for c in d["citas"])
     assert any(c["ticket_numero"] for c in d["citas"] if c["estado"] == "hecha")
     assert d["tickets"] and all(t["concepto"] and t["formas"] for t in d["tickets"])
-    assert d["documentos"] == []
-    # Una factura del cliente aparece como documento.
-    facturacion.datos_emisor(conn, "B00000000", "Calle inventada 1")
-    t = d["tickets"][0]
+    antes = len(d["documentos"])  # la demo ya trae facturas emitidas (B1)
+    assert all(x["tipo"] == "factura" for x in d["documentos"])
+    # Una factura nueva del cliente aparece como documento, la primera de la lista.
+    t = next(t for t in d["tickets"] if facturacion.factura_vigente(conn, t["id"]) is None)
     r = http.post("/api/facturas", headers=cab, json={"ticket_id": t["id"], "tipo": "simplificada"})
     assert r.status_code == 201, r.text
     docs = http.get(f"/api/clientes/{cli}", headers=cab).json()["documentos"]
-    assert len(docs) == 1 and docs[0]["tipo"] == "factura" and docs[0]["importe_cent"] == t["total_cent"]
-    assert docs[0]["titulo"].startswith("Factura ")
+    assert len(docs) == antes + 1 and r.json()["codigo"] in [x["titulo"][8:] for x in docs]
+    nueva = next(x for x in docs if x["titulo"] == "Factura " + r.json()["codigo"])
+    assert nueva["tipo"] == "factura" and nueva["importe_cent"] == t["total_cent"]

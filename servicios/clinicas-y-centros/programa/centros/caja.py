@@ -51,7 +51,7 @@ def _siguiente_numero(conn: sqlite3.Connection, anio: int) -> str:
     return f"T{anio}-{(fila['n'] or 0) + 1:05d}"
 
 
-def _linea_servicio(conn, ln: Linea, cliente_id: int | None):
+def _linea_servicio(conn, ln: Linea, cliente_id: int | None, momento: str):
     servicio = conn.execute("SELECT * FROM servicio WHERE id = ?", (ln.ref_id,)).fetchone()
     if not servicio:
         raise NoEncontrado(f"No existe el servicio {ln.ref_id}.")
@@ -73,9 +73,10 @@ def _linea_servicio(conn, ln: Linea, cliente_id: int | None):
             raise DatoNoValido("Esa cita ya está cobrada.")
         persona = persona or cita["persona_id"]
     if ln.bono_id is not None:
-        if ln.cita_id is None:
-            raise DatoNoValido("Para gastar una sesión de bono hace falta la cita.")
-        bonos.descontar_sesion(conn, ln.bono_id, ln.cita_id)
+        if ln.cita_id is None and cliente_id is None:
+            raise DatoNoValido("Para gastar una sesión de bono, elige el cliente del ticket.")
+        bonos.descontar_sesion(conn, ln.bono_id, ln.cita_id, cliente_id=cliente_id, servicio_id=ln.ref_id,
+                               fecha=momento)
         precio = 0
     else:
         precio = servicio["precio_cent"] if ln.precio_unit_cent is None else ln.precio_unit_cent
@@ -149,7 +150,7 @@ def cobrar(
         filas = []
         for ln in lineas:
             if ln.tipo == "servicio":
-                descripcion, precio, persona = _linea_servicio(conn, ln, cliente_id)
+                descripcion, precio, persona = _linea_servicio(conn, ln, cliente_id, momento)
                 bono_id = ln.bono_id
             elif ln.tipo == "producto":
                 descripcion, precio = _linea_producto(conn, ln)
@@ -203,7 +204,79 @@ def cobrar(
         for p in pagos:
             conn.execute("INSERT INTO cobro (ticket_id, forma, importe_cent) VALUES (?, ?, ?)",
                          (ticket_id, p.forma, p.importe_cent))
+        # Las sesiones de bono gastadas en este cobro apuntan su ticket (para devolverlas si se anula).
+        conn.execute("UPDATE bono_uso SET ticket_id = ? WHERE ticket_id IS NULL AND id IN (SELECT id FROM bono_uso"
+                     " ORDER BY id DESC LIMIT ?)", (ticket_id, sum(1 for f in filas if f[0].tipo == "servicio"
+                                                               and f[0].bono_id is not None)))
         return ticket_id
+
+
+def anular(conn: sqlite3.Connection, ticket_id: int, motivo: str, persona_id: int, momento: str) -> dict:
+    """Anula un ticket cobrado: deja de contar en la caja y en las comisiones, el stock vendido vuelve, las
+    sesiones de bono gastadas vuelven a su bono, la cita vuelve a estar pendiente de cobro y, si el ticket tenía
+    factura, se emite su rectificativa con el mismo motivo. Todo o nada.
+
+    No se anula: un ticket ya anulado, el de un día con la caja cerrada (el cierre ya contó ese dinero) ni el que
+    vendió un bono del que ya se ha gastado alguna sesión. Devuelve lo que ha pasado, para enseñarlo.
+    """
+    from . import facturacion  # aquí para no crear una importación circular
+
+    motivo = " ".join((motivo or "").split())
+    if len(motivo) < 5:
+        raise DatoNoValido("Escribe el motivo de la anulación (al menos 5 letras).")
+    instante = a_fecha(momento)
+    with transaccion(conn):
+        t = conn.execute("SELECT * FROM ticket WHERE id = ?", (ticket_id,)).fetchone()
+        if not t:
+            raise NoEncontrado(f"No existe el ticket {ticket_id}.")
+        if t["anulado"]:
+            raise DatoNoValido(f"El ticket {t['numero']} ya está anulado.")
+        dia = t["fecha"][:10]
+        if caja_cerrada(conn, dia):
+            raise CajaCerrada(f"La caja del {dia[8:10]}/{dia[5:7]}/{dia[:4]} ya está cerrada: ese ticket no se puede"
+                              " anular.")
+        if not conn.execute("SELECT 1 FROM persona WHERE id = ? AND activa = 1", (persona_id,)).fetchone():
+            raise NoEncontrado("La persona que anula no existe o está dada de baja.")
+        lineas = conn.execute("SELECT * FROM linea_ticket WHERE ticket_id = ? ORDER BY id", (ticket_id,)).fetchall()
+        # Bonos vendidos en este ticket: solo si están sin estrenar.
+        for ln in lineas:
+            if ln["tipo"] == "bono" and ln["bono_id"] is not None:
+                b = conn.execute("SELECT sesiones_usadas FROM bono WHERE id = ?", (ln["bono_id"],)).fetchone()
+                if b["sesiones_usadas"]:
+                    raise DatoNoValido(f"El bono de este ticket ya tiene {b['sesiones_usadas']} sesión(es) gastada(s):"
+                                       " no se puede anular.")
+                conn.execute("UPDATE bono SET anulado = 1 WHERE id = ?", (ln["bono_id"],))
+        sesiones = bonos.devolver_sesiones_del_ticket(conn, ticket_id)
+        # Productos: vuelven al stock, cada uno con su movimiento.
+        productos = 0
+        for ln in lineas:
+            if ln["tipo"] == "producto":
+                conn.execute("UPDATE producto SET stock = stock + ? WHERE id = ?", (ln["cantidad"], ln["ref_id"]))
+                stock = conn.execute("SELECT stock FROM producto WHERE id = ?", (ln["ref_id"],)).fetchone()["stock"]
+                conn.execute(
+                    "INSERT INTO movimiento_stock (producto_id, cantidad, motivo, stock_despues, persona_id, ticket_id,"
+                    " nota, momento) VALUES (?, ?, 'anulacion', ?, ?, ?, ?, ?)",
+                    (ln["ref_id"], ln["cantidad"], stock, persona_id, ticket_id, f"Anulación del ticket {t['numero']}",
+                     momento))
+                productos += ln["cantidad"]
+        # Citas: vuelven a estar pendientes de cobro (si no se habían anulado aparte).
+        citas = 0
+        for ln in lineas:
+            if ln["cita_id"] is not None:
+                citas += conn.execute("UPDATE cita SET estado = 'pendiente' WHERE id = ? AND estado = 'hecha'",
+                                      (ln["cita_id"],)).rowcount
+        rectificativa = None
+        vigente = facturacion.factura_vigente(conn, ticket_id)
+        if vigente is not None:
+            rid = facturacion.rectificar(conn, vigente["id"], f"Anulación del ticket {t['numero']}. {motivo}",
+                                         persona_id, fecha=instante.date().isoformat())
+            rectificativa = conn.execute("SELECT codigo FROM factura WHERE id = ?", (rid,)).fetchone()["codigo"]
+        conn.execute("UPDATE ticket SET anulado = 1, anulado_en = ?, anulado_por = ?, motivo_anulacion = ?"
+                     " WHERE id = ?", (momento, persona_id, motivo, ticket_id))
+        pagos = {f["forma"]: f["s"] for f in conn.execute(
+            "SELECT forma, SUM(importe_cent) AS s FROM cobro WHERE ticket_id = ? GROUP BY forma", (ticket_id,))}
+        return {"ticket": t["numero"], "devolver": pagos, "total_cent": t["total_cent"], "productos": productos,
+                "sesiones": sesiones, "citas": citas, "rectificativa": rectificativa}
 
 
 def resumen_dia(conn: sqlite3.Connection, dia: str) -> dict:
@@ -218,7 +291,12 @@ def resumen_dia(conn: sqlite3.Connection, dia: str) -> dict:
         "SELECT COUNT(*) AS n, COALESCE(SUM(total_cent), 0) AS total FROM ticket"
         " WHERE substr(fecha, 1, 10) = ? AND anulado = 0", (dia,)
     ).fetchone()
-    return {"tickets": t["n"], "total_cent": t["total"], "por_forma": por_forma}
+    a = conn.execute(
+        "SELECT COUNT(*) AS n, COALESCE(SUM(total_cent), 0) AS total FROM ticket"
+        " WHERE substr(fecha, 1, 10) = ? AND anulado = 1", (dia,)
+    ).fetchone()
+    return {"tickets": t["n"], "total_cent": t["total"], "por_forma": por_forma, "anulados": a["n"],
+            "anulado_cent": a["total"]}
 
 
 def cerrar_caja(

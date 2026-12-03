@@ -141,6 +141,9 @@ class ClienteNuevo(_Entrada):
     avisos: str | None = Field(default=None, max_length=500)
     notas: str | None = Field(default=None, max_length=2000)
     ficha: dict = {}
+    fiscal_nombre: str | None = Field(default=None, max_length=120)
+    fiscal_nif: str | None = Field(default=None, max_length=20)
+    fiscal_direccion: str | None = Field(default=None, max_length=200)
 
 
 class ClienteCambio(_Entrada):
@@ -153,6 +156,9 @@ class ClienteCambio(_Entrada):
     avisos: str | None = Field(default=None, max_length=500)
     notas: str | None = Field(default=None, max_length=2000)
     ficha: dict | None = None
+    fiscal_nombre: str | None = Field(default=None, max_length=120)
+    fiscal_nif: str | None = Field(default=None, max_length=20)
+    fiscal_direccion: str | None = Field(default=None, max_length=200)
 
 
 class LineaEntrada(_Entrada):
@@ -172,11 +178,22 @@ class PagoEntrada(_Entrada):
     importe_cent: int = Field(gt=0)
 
 
+class FacturaDelCobro(_Entrada):
+    tipo: Literal["simplificada", "completa"] = "simplificada"
+    destinatario: "DestinatarioEntrada | None" = None
+    guardar_en_ficha: bool = False  # guarda nombre, NIF y dirección en la ficha del cliente para la próxima vez
+
+
 class Cobro(_Entrada):
     cliente_id: int | None = None
     lineas: list[LineaEntrada] = Field(min_length=1, max_length=50)
     pagos: list[PagoEntrada] = Field(default=[], max_length=5)  # vacío solo si el total es 0 (todo con bono)
     momento: str | None = None  # por defecto, ahora (hora del ordenador del centro)
+    factura: FacturaDelCobro | None = None  # sin ella, solo ticket
+
+
+class Anulacion(_Entrada):
+    motivo: str = Field(min_length=5, max_length=300)
 
 
 class Cierre(_Entrada):
@@ -279,6 +296,9 @@ class DestinatarioEntrada(_Entrada):
     direccion: str = Field(min_length=1, max_length=200)
 
 
+FacturaDelCobro.model_rebuild()
+
+
 class FacturaNueva(_Entrada):
     ticket_id: int
     tipo: Literal["simplificada", "completa"] = "simplificada"
@@ -332,11 +352,18 @@ def ticket_completo(conn: sqlite3.Connection, ticket_id: int) -> dict:
     if not t:
         raise NoEncontrado(f"No existe el ticket {ticket_id}.")
     centro = dict(conn.execute("SELECT nombre, nif, direccion, telefono FROM centro").fetchone())
+    anulado_por = conn.execute("SELECT nombre FROM persona WHERE id = ?", (t["anulado_por"],)).fetchone()
     return {
         **dict(t),
+        "anulado_por_nombre": anulado_por["nombre"] if anulado_por else None,
+        "facturas": _filas(conn.execute(
+            "SELECT f.id, f.codigo, f.tipo, f.fecha, f.total_cent, EXISTS (SELECT 1 FROM factura r"
+            " WHERE r.rectifica_id = f.id) AS rectificada FROM factura f WHERE f.ticket_id = ? ORDER BY f.id",
+            (ticket_id,))),
         "centro": centro,
         "lineas": _filas(conn.execute(
-            "SELECT descripcion, cantidad, precio_unit_cent, total_cent, bono_id, exento_iva FROM linea_ticket"
+            "SELECT tipo, descripcion, cantidad, precio_unit_cent, total_cent, bono_id, cita_id, exento_iva"
+            " FROM linea_ticket"
             " WHERE ticket_id = ? ORDER BY id", (ticket_id,))),
         "pagos": _filas(conn.execute("SELECT forma, importe_cent FROM cobro WHERE ticket_id = ? ORDER BY id",
                                      (ticket_id,))),
@@ -712,7 +739,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             "documentos": documentos,
             "bonos": _filas(conn.execute(
                 "SELECT b.id, b.servicio_id, se.nombre AS servicio, b.sesiones_total, b.sesiones_usadas, b.caduca"
-                " FROM bono b JOIN servicio se ON se.id = b.servicio_id WHERE b.cliente_id = ? ORDER BY b.id DESC",
+                " FROM bono b JOIN servicio se ON se.id = b.servicio_id WHERE b.cliente_id = ? AND b.anulado = 0"
+                " ORDER BY b.id DESC",
                 (cliente_id,))),
             "tickets": _filas(conn.execute(
                 "SELECT t.id, t.numero, t.fecha, t.total_cent, (SELECT GROUP_CONCAT(l.descripcion, ' · ')"
@@ -745,11 +773,36 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.post("/api/cobros", status_code=201)
     def cobrar(datos: Cobro, s: Ses, conn: Conn):
+        """Cobra y, si se pide, emite la factura del ticket en la misma operación: o las dos cosas o ninguna."""
         lineas = [caja.Linea(**ln.model_dump()) for ln in datos.lineas]
         pagos = [caja.Pago(**p.model_dump()) for p in datos.pagos]
-        ticket_id = caja.cobrar(conn, datos.momento or _ahora(), s.persona_id, lineas, pagos,
-                                cliente_id=datos.cliente_id)
-        return ticket_completo(conn, ticket_id)
+        f = datos.factura
+        if f is not None:
+            gestion(s)
+            if f.guardar_en_ficha and (datos.cliente_id is None or f.destinatario is None):
+                raise DatoNoValido("Para guardar los datos fiscales en la ficha hacen falta el cliente y los datos.")
+        with db.transaccion(conn):
+            ticket_id = caja.cobrar(conn, datos.momento or _ahora(), s.persona_id, lineas, pagos,
+                                    cliente_id=datos.cliente_id)
+            factura = None
+            if f is not None:
+                dest = facturacion.Destinatario(**f.destinatario.model_dump()) if f.destinatario else None
+                fid = facturacion.emitir(conn, ticket_id, s.persona_id, f.tipo, dest)
+                if f.guardar_en_ficha:
+                    clientes.actualizar_cliente(conn, datos.cliente_id, {
+                        "fiscal_nombre": f.destinatario.nombre, "fiscal_nif": f.destinatario.nif,
+                        "fiscal_direccion": f.destinatario.direccion})
+                    clientes.registrar_acceso(conn, s.persona_id, datos.cliente_id, "cambiar")
+                factura = facturacion.factura_completa(conn, fid)
+        return {**ticket_completo(conn, ticket_id), "factura": factura}
+
+    @app.post("/api/tickets/{ticket_id}/anular", status_code=201)
+    def anular_ticket(ticket_id: int, datos: Anulacion, s: Ses, conn: Conn):
+        """Anula un ticket con su motivo (recepción o dirección). Si tenía factura, emite la rectificativa."""
+        if s.rol not in ROLES_CIERRE:
+            raise Prohibido("Un ticket lo anula recepción o quien administra el centro.")
+        hecho = caja.anular(conn, ticket_id, datos.motivo, s.persona_id, _ahora())
+        return {**hecho, "detalle": ticket_completo(conn, ticket_id)}
 
     @app.get("/api/tickets/{ticket_id}")
     def ver_ticket(ticket_id: int, s: Ses, conn: Conn):
@@ -765,9 +818,14 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             "cerrada": cierre is not None,
             "cierre": dict(cierre) if cierre else None,
             "tickets_dia": _filas(conn.execute(
-                "SELECT t.id, t.numero, t.fecha, t.total_cent, TRIM(IFNULL(c.nombre, '') || ' ' ||"
-                " IFNULL(c.apellidos, '')) AS cliente FROM ticket t LEFT JOIN cliente c ON c.id = t.cliente_id"
-                " WHERE substr(t.fecha, 1, 10) = ? AND t.anulado = 0 ORDER BY t.fecha", (d,))),
+                "SELECT t.id, t.numero, t.fecha, t.total_cent, t.anulado, t.motivo_anulacion,"
+                " TRIM(IFNULL(c.nombre, '') || ' ' || IFNULL(c.apellidos, '')) AS cliente,"
+                " (SELECT GROUP_CONCAT(l.descripcion, ' · ') FROM linea_ticket l WHERE l.ticket_id = t.id) AS concepto,"
+                " (SELECT GROUP_CONCAT(DISTINCT co.forma) FROM cobro co WHERE co.ticket_id = t.id) AS formas,"
+                " (SELECT f.codigo FROM factura f WHERE f.ticket_id = t.id AND f.tipo <> 'rectificativa'"
+                "  AND NOT EXISTS (SELECT 1 FROM factura r WHERE r.rectifica_id = f.id)) AS factura"
+                " FROM ticket t LEFT JOIN cliente c ON c.id = t.cliente_id"
+                " WHERE substr(t.fecha, 1, 10) = ? ORDER BY t.fecha DESC, t.id DESC", (d,))),
             "stock_bajo": _filas(conn.execute(
                 "SELECT id, nombre, stock, stock_minimo FROM producto WHERE activo = 1 AND stock <= stock_minimo"
                 " ORDER BY nombre")),
@@ -822,10 +880,20 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.get("/api/facturas")
     def listar_facturas(s: Ses, conn: Conn, desde: str | None = None, hasta: str | None = None):
+        """Facturas entre dos fechas (incluidas), lo más nuevo primero, con los totales del periodo."""
         d, h = _dia(desde).isoformat(), _dia(hasta).isoformat()
-        return {"facturas": _filas(conn.execute(
-            "SELECT id, codigo, tipo, fecha, ticket_id, rectifica_id, destinatario_nombre, total_cent FROM factura"
-            " WHERE fecha BETWEEN ? AND ? ORDER BY fecha, serie, numero", (d, h)))}
+        if d > h:
+            raise DatoNoValido("La fecha de inicio va después de la de fin.")
+        lista = _filas(conn.execute(
+            "SELECT f.id, f.codigo, f.serie, f.tipo, f.fecha, f.ticket_id, f.rectifica_id, f.destinatario_nombre,"
+            " f.destinatario_nif, f.base_cent, f.cuota_cent, f.exento_cent, f.total_cent,"
+            " TRIM(IFNULL(c.nombre, '') || ' ' || IFNULL(c.apellidos, '')) AS cliente,"
+            " (SELECT r.codigo FROM factura r WHERE r.rectifica_id = f.id) AS rectificada_por,"
+            " (SELECT o.codigo FROM factura o WHERE o.id = f.rectifica_id) AS rectifica"
+            " FROM factura f LEFT JOIN cliente c ON c.id = f.cliente_id"
+            " WHERE f.fecha BETWEEN ? AND ? ORDER BY f.fecha DESC, f.id DESC", (d, h)))
+        totales = {k: sum(x[k] for x in lista) for k in ("base_cent", "cuota_cent", "exento_cent", "total_cent")}
+        return {"desde": d, "hasta": h, "facturas": lista, "totales": {**totales, "numero": len(lista)}}
 
     @app.post("/api/facturas", status_code=201)
     def emitir_factura(datos: FacturaNueva, s: Ses, conn: Conn):

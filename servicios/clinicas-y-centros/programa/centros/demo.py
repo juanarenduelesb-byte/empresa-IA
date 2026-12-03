@@ -230,6 +230,7 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
                     [caja.Linea("bono", servicio_bono["id"], sesiones=5,
                                 precio_unit_cent=servicio_bono["precio_cent"] * 4)],
                     [caja.Pago("tarjeta", servicio_bono["precio_cent"] * 4)], cliente_id=cl)
+    _demo_caja(conn, rnd, ahora, clientes, recepcion, servicio_bono["id"], productos)
     if "formula_color" in perfil.modulos:
         for i, cl in enumerate(clientes[:16]):
             for k in range(1 + i % 3):
@@ -240,3 +241,60 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
     conn.commit()
     return {"sector": perfil.sector, "dia": dia_hoy.isoformat(), "citas": citas_total, "clientes": len(clientes),
             "equipo": [(p["nombre"], p["rol"], p["pin"]) for p in EQUIPO_COMPLETO]}
+
+
+EMISOR_DEMO = ("B00000000", "Calle Inventada 12, bajo · 28000 Ciudad Demo")  # NIF y dirección inventados
+FISCALES_DEMO = [("Estudio Creativo Inventado SL", "B11111111", "Avenida Ficticia 8, 2.º B · 28000 Ciudad Demo"),
+                 ("Consultoría Ejemplo SL", "B22222222", "Plaza Imaginaria 3 · 28000 Ciudad Demo")]
+
+
+def _demo_caja(conn, rnd, ahora: datetime, clientes: list[int], recepcion: int, servicio_bono: int,
+               productos: list[int]) -> None:
+    """Caja de la demo: datos fiscales, facturas emitidas (simplificadas, completas y una rectificativa), una
+    venta anulada y sesiones de bono gastadas. Todo inventado."""
+    from . import caja, facturacion
+
+    facturacion.datos_emisor(conn, *EMISOR_DEMO)
+    con_datos = clientes[4:6]
+    for cl, (nombre, nif, direccion) in zip(con_datos, FISCALES_DEMO, strict=True):
+        conn.execute("UPDATE cliente SET fiscal_nombre = ?, fiscal_nif = ?, fiscal_direccion = ? WHERE id = ?",
+                     (nombre, nif, direccion, cl))
+
+    # Sesiones de bono gastadas desde la caja (sin cita) por las clientas que compraron bono.
+    bonos_vendidos = conn.execute("SELECT id, cliente_id FROM bono WHERE anulado = 0 ORDER BY id").fetchall()
+    for k, b in enumerate(bonos_vendidos[:3]):
+        for veces in range(1 + k % 2):
+            momento = (ahora - timedelta(days=8 - 3 * veces - k)).strftime("%Y-%m-%dT11:30")
+            if momento < agenda.a_texto(ahora):
+                caja.cobrar(conn, momento, recepcion, [caja.Linea("servicio", servicio_bono, bono_id=b["id"])], [],
+                            cliente_id=b["cliente_id"])
+
+    # Ventas de mostrador que luego se anulan: una con factura (sale su rectificativa) y otra sin ella.
+    # En dental, sin productos, es un servicio cobrado sin cita.
+    anular = []
+    motivos = ((4, "Producto devuelto sin abrir"), (1, "Cobrado dos veces por error")) if productos else \
+        ((4, "Se cobró el tratamiento equivocado"), (1, "Cobrado dos veces por error"))
+    for dias, motivo in motivos:
+        momento = (ahora - timedelta(days=dias)).strftime("%Y-%m-%dT17:45")
+        if productos:
+            pid = productos[dias % len(productos)]
+            precio = conn.execute("SELECT precio_cent FROM producto WHERE id = ?", (pid,)).fetchone()["precio_cent"]
+            linea = caja.Linea("producto", pid)
+        else:
+            precio = conn.execute("SELECT precio_cent FROM servicio WHERE id = ?", (servicio_bono,)).fetchone()[0]
+            linea = caja.Linea("servicio", servicio_bono)
+        t = caja.cobrar(conn, momento, recepcion, [linea], [caja.Pago("tarjeta", precio)])
+        anular.append((t, motivo, dias))
+
+    # Facturas de lo cobrado: completas para quien tiene datos fiscales, simplificadas para algunos más.
+    hasta = agenda.a_texto(ahora)
+    for t in conn.execute("SELECT id, cliente_id, fecha FROM ticket WHERE anulado = 0 AND fecha <= ? AND total_cent > 0"
+                          " ORDER BY fecha, id", (hasta,)).fetchall():
+        if t["cliente_id"] in con_datos:
+            c = conn.execute("SELECT * FROM cliente WHERE id = ?", (t["cliente_id"],)).fetchone()
+            facturacion.emitir(conn, t["id"], recepcion, "completa", facturacion.Destinatario(
+                c["fiscal_nombre"], c["fiscal_nif"], c["fiscal_direccion"]))
+        elif rnd.random() < .3 or t["id"] == (anular[0][0] if anular else None):
+            facturacion.emitir(conn, t["id"], recepcion)
+    for t, motivo, dias in anular:
+        caja.anular(conn, t, motivo, recepcion, (ahora - timedelta(days=dias)).strftime("%Y-%m-%dT18:10"))

@@ -13,8 +13,9 @@ from datetime import date, datetime
 from .errores import DatoNoValido, NoEncontrado
 
 MAX_TEXTO = 2000
+FISCALES = ("fiscal_nombre", "fiscal_nif", "fiscal_direccion")  # para la factura completa (B1)
 CAMBIABLES = ("nombre", "apellidos", "telefono", "email", "fecha_nacimiento", "acepta_comunicaciones", "avisos",
-              "notas")
+              "notas", *FISCALES)
 
 
 def _ahora() -> str:
@@ -70,6 +71,14 @@ def _validar_basicos(datos: dict) -> None:
             raise DatoNoValido("La fecha de nacimiento tiene que ser AAAA-MM-DD.") from None
 
 
+def _nif(nif: str | None) -> str | None:
+    """NIF en mayúsculas y sin espacios ni guiones; vacío pasa a None. No se comprueba la letra: lo hace la AEAT."""
+    if nif is None:
+        return None
+    limpio = "".join(ch for ch in nif.upper() if ch.isalnum())
+    return limpio or None
+
+
 def registrar_acceso(conn: sqlite3.Connection, persona_id: int, cliente_id: int, accion: str) -> None:
     conn.execute("INSERT INTO acceso_ficha (persona_id, cliente_id, accion, momento) VALUES (?, ?, ?, ?)",
                  (persona_id, cliente_id, accion, _ahora()))
@@ -87,18 +96,23 @@ def crear_cliente(
     ficha: dict | None = None,
     campos: list | None = None,
     notas: str | None = None,
+    fiscal_nombre: str | None = None,
+    fiscal_nif: str | None = None,
+    fiscal_direccion: str | None = None,
 ) -> int:
     if not nombre or not nombre.strip():
         raise DatoNoValido("El cliente necesita al menos un nombre.")
     _validar_basicos({"nombre": nombre, "apellidos": apellidos, "telefono": telefono, "email": email,
                       "fecha_nacimiento": fecha_nacimiento, "acepta_comunicaciones": acepta_comunicaciones,
-                      "avisos": avisos, "notas": notas})
+                      "avisos": avisos, "notas": notas, "fiscal_nombre": fiscal_nombre, "fiscal_nif": fiscal_nif,
+                      "fiscal_direccion": fiscal_direccion})
     ficha = validar_ficha(ficha or {}, campos)
     cur = conn.execute(
         "INSERT INTO cliente (nombre, apellidos, telefono, email, fecha_nacimiento, acepta_comunicaciones, avisos,"
-        " notas, ficha, creado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        " notas, ficha, creado, fiscal_nombre, fiscal_nif, fiscal_direccion) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,"
+        " ?, ?)",
         (nombre.strip(), apellidos, telefono, email, fecha_nacimiento, int(acepta_comunicaciones), avisos, notas,
-         json.dumps(ficha, ensure_ascii=False), _ahora()),
+         json.dumps(ficha, ensure_ascii=False), _ahora(), fiscal_nombre, _nif(fiscal_nif), fiscal_direccion),
     )
     return cur.lastrowid
 
@@ -118,6 +132,7 @@ def actualizar_cliente(
     _validar_basicos(cambios)
     for clave, valor in cambios.items():
         valor = int(valor) if clave == "acepta_comunicaciones" else valor
+        valor = _nif(valor) if clave == "fiscal_nif" else valor
         conn.execute(f"UPDATE cliente SET {clave} = ? WHERE id = ?", (valor, cliente_id))  # clave de CAMBIABLES
     if ficha is not None:
         conn.execute("UPDATE cliente SET ficha = ? WHERE id = ?",

@@ -9,7 +9,7 @@ import zlib
 
 import pytest
 from centros import agenda, archivos, avisos, comisiones, consentimientos, db, formulas, perfiles, stock
-from centros.caja import Linea, Pago, cobrar
+from centros.caja import Linea, Pago, anular, cobrar
 from centros.clientes import crear_cliente
 from centros.errores import DatoNoValido, NoEncontrado
 from conftest import LUNES
@@ -95,7 +95,7 @@ def test_comisiones_bono_ticket_anulado_y_redondeo(conn, ids):
     # Un ticket anulado no cuenta.
     anulado = cobrar(conn, f"{LUNES}T13:00", ids["admin"],
                      [Linea("servicio", corte, precio_unit_cent=10000, persona_id=uno)], [Pago("tarjeta", 10000)])
-    conn.execute("UPDATE ticket SET anulado = 1 WHERE id = ?", (anulado,))
+    anular(conn, anulado, "Cobrado por error", ids["admin"], f"{LUNES}T13:05")
     (r,) = comisiones.calcular(conn, LUNES, LUNES)
     assert r["base_servicios_cent"] == 5000 + 0 + 15
     assert r["comision_servicios_cent"] == 500 + 2

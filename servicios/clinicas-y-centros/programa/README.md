@@ -2,7 +2,7 @@
 
 Código del núcleo común de los ocho programas de la familia ([arquitectura](../../02-arquitectura-centros.md), D-040 y D-041, **propuestas**). Paquete Python `centros`; pruebas en `tests/centros/`. **Solo datos inventados.**
 
-**Estado (03/12/2026):** hecho el núcleo de datos y reglas (tarea C1), el programa que se abre en el navegador: primer arranque, entrada con PIN, agenda, fichas de cliente y caja con ticket (tarea C2), y los módulos de Peluquería y Estética (tarea C3). Faltan Dental (C4) y la facturación (C5). No se puede vender: ver [01-por-donde-empezar.md](../../01-por-donde-empezar.md).
+**Estado (03/12/2026):** hecho el núcleo de datos y reglas (tarea C1), el programa que se abre en el navegador: primer arranque, entrada con PIN, agenda, fichas de cliente y caja con ticket (tarea C2), los módulos de Peluquería y Estética (tarea C3) y los de Dental (tarea C4). Falta la facturación (C5). No se puede vender: ver [01-por-donde-empezar.md](../../01-por-donde-empezar.md).
 
 ## Qué hay
 
@@ -26,6 +26,9 @@ Código del núcleo común de los ocho programas de la familia ([arquitectura](.
 | `centros/archivos.py` | Fotos antes y después y documentos de la ficha, guardados por su huella SHA-256 en una carpeta junto a la base |
 | `centros/consentimientos.py` y `consentimientos.json` | Consentimientos firmados en la tablet (documento, imagen de la firma, fecha, hora y huellas SHA-256) y plantillas en **borrador** |
 | `centros/avisos.py` | Recordatorio la víspera, cumpleaños, clientes sin venir y petición de reseña, cada uno con su interruptor. **Solo se preparan; no se envía nada** |
+| `centros/migraciones/0004_dental.sql` | Exención de IVA por servicio (y copiada en cada línea de ticket), odontograma sin cambios ni borrado, plan de tratamiento con sus líneas fijas una vez presentado (disparadores) |
+| `centros/odontograma.py` | Odontograma FDI: 32 piezas permanentes y 20 temporales, estado por pieza entera o por cara (O, M, D, V, L), con historial |
+| `centros/planes.py` | Plan de tratamiento por fases: borrador → presupuesto numerado → aceptado (todo o en parte) o rechazado → terminado; hecho y pendiente por línea |
 | `centros/demo.py` y `centros/__main__.py` | Centro inventado para enseñar el programa y arranque con `python -m centros` |
 
 ## Reglas que conviene saber
@@ -49,7 +52,19 @@ Cada módulo se enciende por el perfil del sector (`modulos`); si no está, la A
 | Consentimientos | sí | sí | El documento se compone con centro, cliente, plantilla y la explicación del profesional (obligatoria en los tratamientos); se guarda el texto exacto, su huella SHA-256, la firma PNG dibujada en la tablet, su huella y la fecha y hora. No se cambian ni se borran (disparadores); se retiran con otra fila (solo recepción o admin). Al abrirlo se recalculan las huellas |
 | Avisos | sí | sí | Todos apagados al empezar; los enciende admin. Recordatorio de las citas de mañana (sin pedir permiso comercial, hipótesis a confirmar con el abogado); cumpleaños (29/02 → 28/02 en años no bisiestos), sin venir (60 días por defecto, sin cita pendiente) y reseña (el día después, una vez cada 180 días) solo a quien acepta comunicaciones. Sin teléfono ni correo, no hay aviso. Generar dos veces no duplica. Recepción los manda a mano y los marca como hechos o descartados |
 
-**Las plantillas de consentimiento (`consentimientos.json`) son borradores inventados, sin revisión legal ni sanitaria**, y no describen riesgos clínicos: los escribe el profesional en la explicación. Dental tiene sus propias plantillas pendientes (C4).
+**Las plantillas de consentimiento (`consentimientos.json`) son borradores inventados, sin revisión legal ni sanitaria**, y no describen riesgos clínicos: los escribe el profesional en la explicación. Dental tiene las suyas (extracción, implante, endodoncia y blanqueamiento) en el mismo estado de borrador.
+
+## Módulos de Dental (C4)
+Módulos `odontograma` y `plan_tratamiento` del perfil dental (403 en otros sectores).
+
+| Qué | Reglas |
+|---|---|
+| Odontograma | Numeración FDI: permanentes 11–18, 21–28, 31–38 y 41–48; temporales 51–55, 61–65, 71–75 y 81–85 (también lo comprueba la base). Estados de pieza entera (sana, ausente, para extraer, endodoncia, corona, implante, pieza de puente, fractura) y de cara (sana, caries, obturación, sellador, fractura); caras O, M, D, V y L, que se llaman incisal en incisivos y caninos y palatina arriba. Cada anotación es una fila nueva que no se cambia ni se borra: el estado actual es la última y el historial queda. **Anotan profesional y admin; recepción solo lo ve.** Todo queda en el registro de accesos |
+| Plan de tratamiento | Líneas con servicio, fase (1 a 20), pieza y cara opcionales y precio (por defecto, el del servicio). Al **presentar** recibe número `P2027-00001`, validez (30 días por defecto) y total, y ya no se cambia (también lo impide la base): si hay que cambiar algo, plan nuevo. El cliente **acepta** todo, una parte o nada (rechazado); un presupuesto caducado no se acepta. Solo se marca **hecho** lo aceptado; puede apuntar el resultado en el odontograma de su pieza y cara en la misma operación (si algo falla, no queda nada). **Pendiente** = aceptado sin hacer; cuando no queda nada, el plan pasa a terminado. Crear y editar el plan y marcar hecho: profesional o admin; presentar y registrar la decisión: también recepción |
+| IVA por servicio | Cada servicio lleva `exento_iva`. El perfil dental propone exentos los tratamientos y con IVA el blanqueamiento; **es una propuesta sin revisar: cada centro lo confirma con su asesor fiscal**. El plan suma lo exento y lo que lleva IVA; cada línea de ticket guarda la marca que tenía el servicio al cobrar, para la factura de C5 |
+| Avisos en la cita | Los campos de la ficha marcados `alerta_cita` en el perfil (en dental, alergias y anticoagulantes) salen en rojo en la agenda y en el detalle de la cita: el texto de la alergia y «Toma anticoagulantes» si es sí. La medicación habitual no sale. La agenda no devuelve la ficha entera |
+
+**Pendiente de Dental:** presupuesto con financiación en cuotas (solo el cálculo), radiografías como archivos de la ficha (hoy el módulo de fotos es de estética), firma del cliente en la aceptación del presupuesto (hoy la registra quien atiende) y revisión por un dentista de los estados del odontograma.
 
 ## Probarlo
 
@@ -97,7 +112,7 @@ La consola dice la dirección (`http://IP-del-ordenador:8765/`). Sin `--red` sol
 - **Entradas:** la API rechaza campos que no conoce (por ejemplo, no se puede pedir `forzar_horario` desde fuera) y pone longitudes máximas.
 - **Red local sin cifrar:** con `--red` el tráfico va por HTTP. Vale para probar en la wifi privada del centro; para venderlo hace falta HTTPS en la red local o que solo se use en el propio ordenador (pendiente, ver abajo).
 
-## Lo que falta en el núcleo (además de C4 y C5)
+## Lo que falta en el núcleo (además de C5)
 - **Revisión legal de las plantillas de consentimiento** y de si el recordatorio de cita necesita permiso; hasta entonces el documento dice «borrador, no usar con clientes reales».
 - Borrar fotos o documentos de una ficha (derecho de supresión) y qué pasa con los consentimientos al borrar un cliente: hoy no se borra nada.
 - Las fotos van sin cifrar en la carpeta, igual que la base (ver abajo).

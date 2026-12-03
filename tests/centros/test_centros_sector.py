@@ -37,7 +37,7 @@ def cita(conn, ids, hora, dia=LUNES, persona=0, cliente=0, servicio=CORTE, forza
 
 
 def test_migracion_3_y_tablas(conn):
-    assert db.version(conn) == 3
+    assert db.version(conn) >= 3
     tablas = {f[0] for f in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
     assert {"formula_color", "movimiento_stock", "archivo_cliente", "consentimiento", "consentimiento_revocado",
             "aviso_config", "aviso"} <= tablas

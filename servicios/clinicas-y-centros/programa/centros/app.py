@@ -33,7 +33,9 @@ from . import (
     consentimientos,
     db,
     formulas,
+    odontograma,
     perfiles,
+    planes,
     stock,
 )
 from .errores import CajaCerrada, DatoNoValido, ErrorCentro, NoEncontrado, Solape
@@ -45,6 +47,7 @@ BLOQUEO_S = 5 * 60
 INACTIVIDAD_S = 30 * 60
 ROLES_CIERRE = ("admin", "recepcion")
 ROLES_GESTION = ("admin", "recepcion")  # stock, avisos y retirar consentimientos
+ROLES_CLINICOS = ("admin", "profesional")  # odontograma, líneas del plan y marcar tratamientos hechos
 
 CABECERAS = {
     "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self';"
@@ -229,6 +232,40 @@ class AvisoEstado(_Entrada):
     estado: Literal["hecho_a_mano", "descartado"]
 
 
+class Anotacion(_Entrada):
+    pieza: int
+    estado: str = Field(min_length=1, max_length=20)
+    cara: Literal["", "O", "M", "D", "V", "L"] = ""
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class PlanNuevo(_Entrada):
+    titulo: str = Field(min_length=1, max_length=120)
+
+
+class PlanLinea(_Entrada):
+    servicio_id: int
+    fase: int = Field(default=1, ge=1, le=20)
+    pieza: int | None = None
+    cara: Literal["", "O", "M", "D", "V", "L"] = ""
+    precio_cent: int | None = Field(default=None, ge=0)
+
+
+class Presentar(_Entrada):
+    validez_dias: int = Field(default=planes.VALIDEZ_DIAS, ge=1, le=365)
+    dia: str | None = None
+
+
+class Decision(_Entrada):
+    aceptadas: list[int] | None = Field(default=None, max_length=200)  # None: todo
+    rechazar: bool = False
+
+
+class Hecha(_Entrada):
+    cita_id: int | None = None
+    estado_odontograma: str | None = Field(default=None, max_length=20)
+
+
 # --- Ayudas -------------------------------------------------------------------------------------------------
 
 
@@ -267,7 +304,7 @@ def ticket_completo(conn: sqlite3.Connection, ticket_id: int) -> dict:
         **dict(t),
         "centro": centro,
         "lineas": _filas(conn.execute(
-            "SELECT descripcion, cantidad, precio_unit_cent, total_cent, bono_id FROM linea_ticket"
+            "SELECT descripcion, cantidad, precio_unit_cent, total_cent, bono_id, exento_iva FROM linea_ticket"
             " WHERE ticket_id = ? ORDER BY id", (ticket_id,))),
         "pagos": _filas(conn.execute("SELECT forma, importe_cent FROM cobro WHERE ticket_id = ? ORDER BY id",
                                      (ticket_id,))),
@@ -422,12 +459,13 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                 "campos_ficha": [c.model_dump() for c in perfil.campos_ficha],
                 "modulos": perfil.modulos,
                 "nota_precios": perfil.nota_precios,
+                "nota_iva": perfil.nota_iva,
             },
             "personas": _filas(conn.execute(
                 "SELECT id, nombre, rol, tiene_agenda FROM persona WHERE activa = 1 ORDER BY id")),
             "salas": _filas(conn.execute("SELECT id, nombre FROM sala WHERE activa = 1 ORDER BY id")),
             "servicios": _filas(conn.execute(
-                "SELECT id, nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo FROM servicio"
+                "SELECT id, nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo, exento_iva FROM servicio"
                 " WHERE activo = 1 ORDER BY nombre")),
             "productos": _filas(conn.execute(
                 "SELECT id, nombre, precio_cent, stock, stock_minimo FROM producto WHERE activo = 1 ORDER BY nombre")),
@@ -443,6 +481,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         citas = _filas(conn.execute(
             "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.sala_id, ci.servicio_id, ci.inicio, ci.fin, ci.estado,"
             " ci.notas, TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente, cl.avisos AS avisos,"
+            " cl.ficha AS ficha,"
             " se.nombre AS servicio, se.precio_cent AS precio_cent, pe.nombre AS persona, sa.nombre AS sala,"
             " EXISTS (SELECT 1 FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
             "         WHERE l.cita_id = ci.id AND t.anulado = 0) AS cobrada"
@@ -450,6 +489,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             " JOIN persona pe ON pe.id = ci.persona_id LEFT JOIN sala sa ON sa.id = ci.sala_id"
             " WHERE substr(ci.inicio, 1, 10) = ? AND ci.estado != 'anulada' ORDER BY ci.inicio",
             (d.isoformat(),)))
+        for cita in citas:  # alergias, anticoagulantes…: lo que el perfil marca como aviso en la cita
+            cita["alertas"] = clientes.alertas(cita.pop("ficha"), perfil.campos_ficha)
         tramos = [{"abre": a.strftime("%H:%M"), "cierra": c.strftime("%H:%M")}
                   for a, c in agenda.tramos_del_dia(conn, d)]
         columnas_por = "sala" if perfil.agenda_por == "sala" else "persona"
@@ -744,6 +785,118 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         gestion(s)
         avisos.marcar(conn, aviso_id, datos.estado)
         return {"ok": True}
+
+    # --- Odontograma (dental) ---
+
+    def clinico(s: Sesion) -> None:
+        if s.rol not in ROLES_CLINICOS:
+            raise Prohibido("Esto lo hace un profesional o quien administra el centro.")
+
+    @app.get("/api/odontograma/leyenda")
+    def leyenda_odontograma(s: Ses):
+        modulo("odontograma")
+        return odontograma.leyenda()
+
+    @app.get("/api/clientes/{cliente_id}/odontograma")
+    def ver_odontograma(cliente_id: int, s: Ses, conn: Conn, pieza: int | None = None):
+        modulo("odontograma")
+        _cliente_existe(conn, cliente_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return {"piezas": {str(k): v for k, v in odontograma.actual(conn, cliente_id).items()},
+                "historial": odontograma.historial(conn, cliente_id, pieza)}
+
+    @app.post("/api/clientes/{cliente_id}/odontograma", status_code=201)
+    def anotar_odontograma(cliente_id: int, datos: Anotacion, s: Ses, conn: Conn):
+        modulo("odontograma")
+        clinico(s)
+        with db.transaccion(conn):
+            anotacion = odontograma.anotar(conn, cliente_id, s.persona_id, datos.pieza, datos.estado,
+                                           cara=datos.cara, nota=datos.nota)
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": anotacion}
+
+    # --- Plan de tratamiento y presupuesto (dental) ---
+
+    def _plan_de(conn: sqlite3.Connection, plan_id: int) -> int:
+        fila = conn.execute("SELECT cliente_id FROM plan_tratamiento WHERE id = ?", (plan_id,)).fetchone()
+        if not fila:
+            raise NoEncontrado(f"No existe el plan {plan_id}.")
+        return fila["cliente_id"]
+
+    def _plan_de_linea(conn: sqlite3.Connection, linea_id: int) -> int:
+        fila = conn.execute("SELECT plan_id FROM plan_linea WHERE id = ?", (linea_id,)).fetchone()
+        if not fila:
+            raise NoEncontrado(f"No existe la línea {linea_id}.")
+        return fila["plan_id"]
+
+    @app.get("/api/clientes/{cliente_id}/planes")
+    def ver_planes(cliente_id: int, s: Ses, conn: Conn):
+        modulo("plan_tratamiento")
+        _cliente_existe(conn, cliente_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return {"planes": planes.de_cliente(conn, cliente_id)}
+
+    @app.post("/api/clientes/{cliente_id}/planes", status_code=201)
+    def nuevo_plan(cliente_id: int, datos: PlanNuevo, s: Ses, conn: Conn):
+        modulo("plan_tratamiento")
+        clinico(s)
+        with db.transaccion(conn):
+            plan_id = planes.crear(conn, cliente_id, s.persona_id, datos.titulo)
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return planes.ver(conn, plan_id)
+
+    @app.get("/api/planes/{plan_id}")
+    def ver_plan(plan_id: int, s: Ses, conn: Conn):
+        modulo("plan_tratamiento")
+        clientes.registrar_acceso(conn, s.persona_id, _plan_de(conn, plan_id), "ver")
+        return planes.ver(conn, plan_id)
+
+    @app.post("/api/planes/{plan_id}/lineas", status_code=201)
+    def nueva_linea(plan_id: int, datos: PlanLinea, s: Ses, conn: Conn):
+        modulo("plan_tratamiento")
+        clinico(s)
+        with db.transaccion(conn):
+            planes.anadir_linea(conn, plan_id, **datos.model_dump())
+            clientes.registrar_acceso(conn, s.persona_id, _plan_de(conn, plan_id), "cambiar")
+        return planes.ver(conn, plan_id)
+
+    @app.delete("/api/planes/lineas/{linea_id}")
+    def quitar_linea(linea_id: int, s: Ses, conn: Conn):
+        modulo("plan_tratamiento")
+        clinico(s)
+        plan_id = _plan_de_linea(conn, linea_id)
+        with db.transaccion(conn):
+            planes.quitar_linea(conn, linea_id)
+            clientes.registrar_acceso(conn, s.persona_id, _plan_de(conn, plan_id), "cambiar")
+        return planes.ver(conn, plan_id)
+
+    @app.post("/api/planes/{plan_id}/presentar", status_code=201)
+    def presentar_plan(plan_id: int, datos: Presentar, s: Ses, conn: Conn):
+        modulo("plan_tratamiento")
+        cliente_id = _plan_de(conn, plan_id)
+        planes.presentar(conn, plan_id, s.persona_id, dia=datos.dia, validez_dias=datos.validez_dias)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return planes.ver(conn, plan_id)
+
+    @app.post("/api/planes/{plan_id}/decidir", status_code=201)
+    def decidir_plan(plan_id: int, datos: Decision, s: Ses, conn: Conn):
+        modulo("plan_tratamiento")
+        cliente_id = _plan_de(conn, plan_id)
+        if datos.rechazar and datos.aceptadas:
+            raise DatoNoValido("O se rechaza o se aceptan líneas, no las dos cosas.")
+        planes.decidir(conn, plan_id, s.persona_id, aceptadas=[] if datos.rechazar else datos.aceptadas)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return planes.ver(conn, plan_id)
+
+    @app.post("/api/planes/lineas/{linea_id}/hecha", status_code=201)
+    def linea_hecha(linea_id: int, datos: Hecha, s: Ses, conn: Conn):
+        modulo("plan_tratamiento")
+        clinico(s)
+        plan_id = _plan_de_linea(conn, linea_id)
+        planes.marcar_hecha(conn, linea_id, s.persona_id, cita_id=datos.cita_id,
+                            estado_odontograma=datos.estado_odontograma)
+        clientes.registrar_acceso(conn, s.persona_id, _plan_de(conn, plan_id), "cambiar")
+        return planes.ver(conn, plan_id)
 
     # --- Interfaz ---
 

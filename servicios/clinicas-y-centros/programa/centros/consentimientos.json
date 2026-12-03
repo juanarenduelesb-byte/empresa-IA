@@ -52,5 +52,41 @@
       "Acepto que el centro me mande felicitaciones, ofertas y peticiones de opinión por teléfono, mensaje o correo.",
       "Puedo darme de baja cuando quiera diciéndoselo al centro."
     ]
+  },
+  "Extracción": {
+    "version": "borrador-2026-12-03",
+    "pide_explicacion": true,
+    "parrafos": [
+      "Me han explicado en qué consiste el tratamiento, sus riesgos, las alternativas y qué pasa si no lo hago.",
+      "He contado a la clínica mis alergias, si tomo anticoagulantes y la medicación habitual, y avisaré si cambian.",
+      "He podido preguntar y me han contestado. Puedo retirar este consentimiento cuando quiera."
+    ]
+  },
+  "Implante": {
+    "version": "borrador-2026-12-03",
+    "pide_explicacion": true,
+    "parrafos": [
+      "Me han explicado en qué consiste el tratamiento, sus riesgos, las alternativas y qué pasa si no lo hago.",
+      "He contado a la clínica mis alergias, si tomo anticoagulantes y la medicación habitual, y avisaré si cambian.",
+      "He podido preguntar y me han contestado. Puedo retirar este consentimiento cuando quiera."
+    ]
+  },
+  "Endodoncia": {
+    "version": "borrador-2026-12-03",
+    "pide_explicacion": true,
+    "parrafos": [
+      "Me han explicado en qué consiste el tratamiento, sus riesgos, las alternativas y qué pasa si no lo hago.",
+      "He contado a la clínica mis alergias, si tomo anticoagulantes y la medicación habitual, y avisaré si cambian.",
+      "He podido preguntar y me han contestado. Puedo retirar este consentimiento cuando quiera."
+    ]
+  },
+  "Blanqueamiento": {
+    "version": "borrador-2026-12-03",
+    "pide_explicacion": true,
+    "parrafos": [
+      "Me han explicado en qué consiste el blanqueamiento, que es un tratamiento estético, los cuidados y las alternativas.",
+      "He contado a la clínica mis alergias, si tomo anticoagulantes y la medicación habitual, y avisaré si cambian.",
+      "He podido preguntar y me han contestado. Puedo retirar este consentimiento cuando quiera."
+    ]
   }
 }

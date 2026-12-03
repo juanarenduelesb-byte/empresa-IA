@@ -44,6 +44,7 @@ class ServicioEjemplo(_Estricto):
     precio_cent: int = Field(ge=0)
     precio_ejemplo: bool
     necesita_sala: bool = True
+    exento_iva: bool = False  # propuesta del perfil; el centro la confirma con su asesor fiscal
 
     _marcado = field_validator("precio_ejemplo")(classmethod(lambda cls, v: _solo_ejemplo(v)))
 
@@ -63,6 +64,7 @@ class CampoFicha(_Estricto):
     tipo: Literal["texto", "fecha", "si_no", "opcion", "numero"]
     sensible: bool = False
     opciones: list[str] | None = None
+    alerta_cita: bool = False  # si tiene valor, sale como aviso en cada cita del cliente (alergias, anticoagulantes)
 
 
 class Perfil(_Estricto):
@@ -71,6 +73,7 @@ class Perfil(_Estricto):
     sala: Sala
     agenda_por: Literal["profesional", "sala", "profesional_y_sala"]
     nota_precios: str
+    nota_iva: str | None = None
     servicios: list[ServicioEjemplo] = Field(min_length=1)
     productos: list[ProductoEjemplo] = []
     campos_ficha: list[CampoFicha] = []
@@ -155,9 +158,9 @@ def iniciar_centro(
         if con_ejemplos:
             for s in perfil.servicios:
                 conn.execute(
-                    "INSERT INTO servicio (nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo)"
-                    " VALUES (?, ?, ?, ?, 1)",
-                    (s.nombre, s.duracion_min, s.precio_cent, int(s.necesita_sala)),
+                    "INSERT INTO servicio (nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo,"
+                    " exento_iva) VALUES (?, ?, ?, ?, 1, ?)",
+                    (s.nombre, s.duracion_min, s.precio_cent, int(s.necesita_sala), int(s.exento_iva)),
                 )
             for pr in perfil.productos:
                 conn.execute(

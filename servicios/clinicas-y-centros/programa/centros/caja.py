@@ -107,6 +107,13 @@ def _comision_bp(conn, persona_id: int | None, tipo: str) -> int | None:
     return fila["comision_productos_bp"] if tipo == "producto" else fila["comision_servicios_bp"]
 
 
+def _exento_iva(conn, ln: Linea) -> int:
+    """Marca de exención del servicio al cobrar (servicios y bonos); los productos llevan IVA."""
+    if ln.tipo == "producto":
+        return 0
+    return conn.execute("SELECT exento_iva FROM servicio WHERE id = ?", (ln.ref_id,)).fetchone()["exento_iva"]
+
+
 def cobrar(
     conn: sqlite3.Connection,
     momento: str,
@@ -179,9 +186,10 @@ def cobrar(
         for ln, descripcion, precio, importe, persona, bono_id in filas:
             conn.execute(
                 "INSERT INTO linea_ticket (ticket_id, tipo, ref_id, descripcion, cantidad, precio_unit_cent,"
-                " total_cent, persona_id, cita_id, bono_id, comision_bp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                " total_cent, persona_id, cita_id, bono_id, comision_bp, exento_iva)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (ticket_id, ln.tipo, ln.ref_id, descripcion, ln.cantidad, precio, importe, persona, ln.cita_id,
-                 bono_id, _comision_bp(conn, persona, ln.tipo)),
+                 bono_id, _comision_bp(conn, persona, ln.tipo), _exento_iva(conn, ln)),
             )
             if ln.tipo == "producto":
                 pendiente[ln.ref_id] -= ln.cantidad

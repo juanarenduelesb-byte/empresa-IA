@@ -2,7 +2,7 @@
 
 Programa para clínicas dentales. Familia: [Clínicas y centros](../README.md).
 
-- **Estado:** núcleo común en construcción: datos, reglas y perfil `dental.json` hechos (C1) y programa que se abre en el navegador con agenda, fichas y caja (C2), 03/12/2026; falta lo propio del sector. Ver [programa](../programa/README.md).
+- **Estado:** núcleo común hecho con datos inventados (C1 y C2) y módulos del sector hechos (C4, 03/12/2026): odontograma FDI por pieza y cara con historial, plan de tratamiento por fases que pasa a presupuesto, aceptado, hecho y pendiente, servicios exentos de IVA o no (propuesta a confirmar con un asesor fiscal), aviso de alergias y anticoagulantes en la cita y plantillas de consentimiento en borrador. Falta la facturación (C5), la financiación en cuotas, las radiografías en la ficha y la revisión legal y clínica. Ver [programa](../programa/README.md#módulos-de-dental-c4).
 - **Referencia del mercado:** el competidor analizado lo vende a 1.690 € + IVA, pago único (03/12/2026). **Nuestro precio lo fija Álvaro** en `negocio/finanzas/precios/`; esta cifra es solo orientación.
 - **Orden de construcción:** 3 de 8 en la familia.
 - **Datos sensibles:** Alta: datos de salud.

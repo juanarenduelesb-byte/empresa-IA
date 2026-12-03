@@ -134,3 +134,22 @@ def buscar(conn: sqlite3.Connection, texto: str = "", limite: int = 30) -> list[
         (patron, patron, patron, patron, max(1, min(limite, 100))),
     )
     return [dict(f) for f in filas]
+
+
+def alertas(ficha: str | dict | None, campos: list | None) -> list[str]:
+    """Avisos que salen en cada cita del cliente: los campos del perfil con `alerta_cita` que tienen valor.
+
+    Un sí/no solo avisa si es sí («Toma anticoagulantes»); un texto avisa con su contenido («Alergias: …»).
+    """
+    if not campos:
+        return []
+    datos = json.loads(ficha) if isinstance(ficha, str) else (ficha or {})
+    salida = []
+    for campo in campos:
+        if not getattr(campo, "alerta_cita", False):
+            continue
+        valor = datos.get(campo.clave)
+        if valor is None or valor == "" or valor is False:
+            continue
+        salida.append(campo.etiqueta if valor is True else f"{campo.etiqueta}: {valor}")
+    return salida

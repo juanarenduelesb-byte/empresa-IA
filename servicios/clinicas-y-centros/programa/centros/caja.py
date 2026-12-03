@@ -96,6 +96,17 @@ def _linea_producto(conn, ln: Linea):
     return producto["nombre"], precio
 
 
+def _comision_bp(conn, persona_id: int | None, tipo: str) -> int | None:
+    """Porcentaje de comisión (puntos básicos) de la persona hoy; los bonos cuentan como servicio."""
+    if persona_id is None:
+        return None
+    fila = conn.execute("SELECT comision_servicios_bp, comision_productos_bp FROM persona WHERE id = ?",
+                        (persona_id,)).fetchone()
+    if not fila:
+        raise NoEncontrado(f"No existe la persona {persona_id}.")
+    return fila["comision_productos_bp"] if tipo == "producto" else fila["comision_servicios_bp"]
+
+
 def cobrar(
     conn: sqlite3.Connection,
     momento: str,
@@ -135,7 +146,7 @@ def cobrar(
                 bono_id = ln.bono_id
             elif ln.tipo == "producto":
                 descripcion, precio = _linea_producto(conn, ln)
-                persona, bono_id = ln.persona_id, None
+                persona, bono_id = ln.persona_id or cobrado_por, None  # la venta, por defecto, de quien cobra
             elif ln.tipo == "bono":
                 if cliente_id is None:
                     raise DatoNoValido("Un bono se vende a un cliente concreto.")
@@ -160,13 +171,27 @@ def cobrar(
             "INSERT INTO ticket (numero, fecha, cliente_id, cobrado_por, total_cent) VALUES (?, ?, ?, ?, ?)",
             (numero, momento, cliente_id, cobrado_por, total),
         ).lastrowid
+        # Lo que falta por apuntar de cada producto, para que cada movimiento lleve el stock que dejó.
+        pendiente = {}
+        for f in filas:
+            if f[0].tipo == "producto":
+                pendiente[f[0].ref_id] = pendiente.get(f[0].ref_id, 0) + f[0].cantidad
         for ln, descripcion, precio, importe, persona, bono_id in filas:
             conn.execute(
                 "INSERT INTO linea_ticket (ticket_id, tipo, ref_id, descripcion, cantidad, precio_unit_cent,"
-                " total_cent, persona_id, cita_id, bono_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                " total_cent, persona_id, cita_id, bono_id, comision_bp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (ticket_id, ln.tipo, ln.ref_id, descripcion, ln.cantidad, precio, importe, persona, ln.cita_id,
-                 bono_id),
+                 bono_id, _comision_bp(conn, persona, ln.tipo)),
             )
+            if ln.tipo == "producto":
+                pendiente[ln.ref_id] -= ln.cantidad
+                stock = conn.execute("SELECT stock FROM producto WHERE id = ?", (ln.ref_id,)).fetchone()["stock"]
+                stock += pendiente[ln.ref_id]
+                conn.execute(
+                    "INSERT INTO movimiento_stock (producto_id, cantidad, motivo, stock_despues, persona_id,"
+                    " ticket_id, momento) VALUES (?, ?, 'venta', ?, ?, ?, ?)",
+                    (ln.ref_id, -ln.cantidad, stock, cobrado_por, ticket_id, momento),
+                )
         for p in pagos:
             conn.execute("INSERT INTO cobro (ticket_id, forma, importe_cent) VALUES (?, ?, ?)",
                          (ticket_id, p.forma, p.importe_cent))

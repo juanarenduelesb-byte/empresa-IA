@@ -172,7 +172,7 @@ function salirSesion(llamar = true) {
 function muestra(vista) {
   estado.vista = vista;
   for (const b of document.querySelectorAll("#pestanas button")) b.classList.toggle("activa", b.dataset.vista === vista);
-  const f = { agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja }[vista];
+  const f = { agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, gestion: pintaGestion }[vista];
   intenta(f)();
 }
 
@@ -409,7 +409,7 @@ function pintaFicha(d) {
       d.bonos.map((b) => h("p", {}, `Bono ${b.servicio}: quedan ${b.sesiones_total - b.sesiones_usadas} de ${b.sesiones_total}${b.caduca ? " · caduca " + b.caduca : ""}`)),
       d.tickets.length ? h("table", {}, h("tbody", {}, d.tickets.map((t) => h("tr", {}, h("td", {}, h("button", { type: "button", class: "secundario", onclick: intenta(async () => muestraTicket(await api("GET", `/api/tickets/${t.id}`))) }, t.numero)), h("td", {}, t.fecha.replace("T", " ")), h("td", { class: "num" }, euros(t.total_cent)))))) : h("p", { class: "vacio" }, "Sin tickets."),
       h("div", { class: "acciones" }, h("button", { type: "button", onclick: () => { estado.caja = []; estado.clienteCaja = { id: c.id, nombre: `${c.nombre} ${c.apellidos || ""}` }; muestra("caja"); } }, "Cobrar a este cliente")))) : null;
-  pinta(form, historial);
+  pinta(form, historial, d ? modulosFicha(c) : null);
 }
 
 // ---------- caja ----------
@@ -528,6 +528,223 @@ function muestraTicket(t) {
     h("p", {}, `Le atendió: ${t.cobrado_por_nombre}`),
     h("p", { class: "vacio" }, t.aviso)),
   h("div", { class: "acciones no-imprimir" }, h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir"), h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
+}
+
+// ---------- módulos del sector en la ficha (C3) ----------
+function tieneModulo(m) { return estado.cat.perfil.modulos.includes(m); }
+function esGestion() { return ["admin", "recepcion"].includes(estado.yo.rol); }
+
+function modulosFicha(c) {
+  const bloques = [];
+  if (tieneModulo("formula_color")) bloques.push(bloqueFormulas(c));
+  if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c));
+  if (tieneModulo("fotos")) bloques.push(bloqueFotos(c));
+  return bloques.length ? h("div", { class: "columnas" }, bloques) : null;
+}
+
+function bloqueFormulas(c) {
+  const lista = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  const carga = intenta(async () => {
+    const r = await api("GET", `/api/clientes/${c.id}/formulas`);
+    lista.replaceChildren(r.formulas.length ? h("table", {}, h("tbody", {}, r.formulas.map((f) => h("tr", {},
+      h("td", {}, f.fecha), h("td", {}, `${f.marca} ${f.tono}${f.oxidante ? " · " + f.oxidante : ""}${f.proporcion ? " · " + f.proporcion : ""}`),
+      h("td", {}, f.tiempo_min ? `${f.tiempo_min} min` : ""), h("td", {}, [f.zona, f.resultado].filter(Boolean).join(" · ")))))) : h("p", { class: "vacio" }, "Sin fórmulas todavía."));
+  });
+  const form = h("form", {},
+    h("div", { class: "fila" },
+      h("label", {}, "Marca", h("input", { name: "marca", required: true, maxlength: 60 })),
+      h("label", {}, "Tono", h("input", { name: "tono", required: true, maxlength: 60 })),
+      h("label", {}, "Oxidante", h("input", { name: "oxidante", maxlength: 30, placeholder: "20 vol" }))),
+    h("div", { class: "fila" },
+      h("label", {}, "Proporción", h("input", { name: "proporcion", maxlength: 30, placeholder: "1:1,5" })),
+      h("label", {}, "Tiempo (min)", h("input", { name: "tiempo_min", type: "number", min: 1, max: 240 })),
+      h("label", {}, "Zona", h("input", { name: "zona", maxlength: 60, placeholder: "raíz, medios…" }))),
+    h("label", {}, "Resultado", h("input", { name: "resultado", maxlength: 500 })),
+    h("div", { class: "acciones" }, h("button", { type: "submit" }, "Guardar fórmula")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const datos = { marca: valor(form, "marca"), tono: valor(form, "tono") };
+    for (const k of ["oxidante", "proporcion", "zona", "resultado"]) if (valor(form, k)) datos[k] = valor(form, k);
+    if (valor(form, "tiempo_min")) datos.tiempo_min = Number(valor(form, "tiempo_min"));
+    await api("POST", `/api/clientes/${c.id}/formulas`, datos);
+    form.reset(); avisa("Fórmula guardada."); carga();
+  }));
+  carga();
+  return h("div", { class: "tarjeta" }, h("h2", {}, "Fórmula de color"), lista, h("h3", {}, "Nueva fórmula"), form);
+}
+
+function bloqueConsentimientos(c) {
+  const lista = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  const carga = intenta(async () => {
+    const r = await api("GET", `/api/clientes/${c.id}/consentimientos`);
+    lista.replaceChildren(r.consentimientos.length ? h("table", {}, h("tbody", {}, r.consentimientos.map((x) => h("tr", {},
+      h("td", {}, h("button", { type: "button", class: "secundario", onclick: intenta(async () => verConsentimiento(await api("GET", `/api/consentimientos/${x.id}`), carga)) }, x.plantilla)),
+      h("td", {}, x.firmado_en.replace("T", " ")),
+      h("td", {}, x.revocado_en ? h("span", { class: "etiqueta" }, "retirado") : "vigente"))))) : h("p", { class: "vacio" }, "Sin consentimientos firmados."));
+  });
+  carga();
+  return h("div", { class: "tarjeta" }, h("h2", {}, "Consentimientos"), lista,
+    h("div", { class: "acciones" }, h("button", { type: "button", onclick: intenta(async () => dialogoFirma(c, (await api("GET", "/api/consentimientos/plantillas")), carga)) }, "Firmar en la tablet")));
+}
+
+function lienzoFirma() {
+  const lienzo = h("canvas", { class: "firma", width: 600, height: 200 });
+  const ctx = lienzo.getContext("2d");
+  ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.strokeStyle = "#1f2328";
+  let pintando = false; lienzo.trazos = 0;
+  const punto = (ev) => { const r = lienzo.getBoundingClientRect(); return [(ev.clientX - r.left) * lienzo.width / r.width, (ev.clientY - r.top) * lienzo.height / r.height]; };
+  lienzo.addEventListener("pointerdown", (ev) => { pintando = true; lienzo.setPointerCapture(ev.pointerId); ctx.beginPath(); ctx.moveTo(...punto(ev)); });
+  lienzo.addEventListener("pointermove", (ev) => { if (!pintando) return; ctx.lineTo(...punto(ev)); ctx.stroke(); lienzo.trazos += 1; });
+  lienzo.addEventListener("pointerup", () => { pintando = false; });
+  lienzo.borrar = () => { ctx.clearRect(0, 0, lienzo.width, lienzo.height); lienzo.trazos = 0; };
+  return lienzo;
+}
+
+function dialogoFirma(c, r, alTerminar) {
+  if (!r.plantillas.length) { avisa("Este sector todavía no tiene textos de consentimiento.", true); return; }
+  const sel = h("select", {}, r.plantillas.map((p, i) => h("option", { value: i }, p.nombre)));
+  const texto = h("div", { class: "documento" });
+  const explicacion = h("textarea", { maxlength: 3000, placeholder: "Qué se ha explicado (riesgos, cuidados, alternativas)" });
+  const etiquetaExp = h("label", {}, "Explicación del profesional", explicacion);
+  const pon = () => {
+    const p = r.plantillas[Number(sel.value)];
+    texto.replaceChildren(h("p", { class: "alerta" }, r.aviso), ...p.parrafos.map((x) => h("p", {}, x)));
+    etiquetaExp.hidden = !p.pide_explicacion;
+  };
+  sel.addEventListener("change", pon); pon();
+  const lienzo = lienzoFirma();
+  abreDialogo(h("h2", {}, `Consentimiento de ${c.nombre} ${c.apellidos || ""}`), h("label", {}, "Documento", sel), texto, etiquetaExp,
+    h("p", {}, "Firma del cliente:"), lienzo,
+    h("div", { class: "acciones" },
+      h("button", { type: "button", class: "secundario", onclick: () => lienzo.borrar() }, "Borrar firma"),
+      h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"),
+      h("button", { type: "button", onclick: intenta(async () => {
+        if (lienzo.trazos < 5) throw new Error("Falta la firma del cliente.");
+        const p = r.plantillas[Number(sel.value)];
+        const datos = { plantilla: p.nombre, firma_png_base64: lienzo.toDataURL("image/png") };
+        if (p.pide_explicacion) datos.explicacion = explicacion.value.trim();
+        const firmado = await api("POST", `/api/clientes/${c.id}/consentimientos`, datos);
+        avisa("Consentimiento firmado y guardado."); verConsentimiento(firmado, alTerminar); alTerminar();
+      }) }, "Guardar firmado")));
+}
+
+function verConsentimiento(x, alTerminar) {
+  abreDialogo(h("h2", {}, x.plantilla),
+    h("pre", { class: "documento" }, x.documento),
+    h("img", { class: "firma", src: x.firma, alt: "Firma del cliente" }),
+    h("p", { class: x.integro ? "vacio huella" : "alerta huella" }, x.integro ? `Huella SHA-256 del documento: ${x.documento_sha256} (comprobada)` : "¡Las huellas no cuadran! El documento o la firma se han cambiado."),
+    x.revocado_en ? h("p", { class: "alerta" }, `Retirado el ${x.revocado_en.replace("T", " ")}${x.motivo ? ": " + x.motivo : ""}`) : null,
+    h("div", { class: "acciones no-imprimir" },
+      !x.revocado_en && esGestion() ? h("button", { type: "button", class: "peligro", onclick: intenta(async () => {
+        const motivo = prompt("¿Retirar este consentimiento? Motivo (opcional):");
+        if (motivo === null) return;
+        await api("POST", `/api/consentimientos/${x.id}/retirar`, { motivo: motivo || null });
+        avisa("Consentimiento retirado."); cierraDialogo(); alTerminar();
+      }) }, "Retirar") : null,
+      h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir"),
+      h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
+}
+
+function bloqueFotos(c) {
+  const lista = h("div", { class: "fotos" }, h("p", { class: "cargando" }, "Cargando…"));
+  const urls = [];
+  const carga = intenta(async () => {
+    const r = await api("GET", `/api/clientes/${c.id}/archivos`);
+    urls.splice(0).forEach((u) => URL.revokeObjectURL(u));
+    const nodos = [];
+    for (const a of r.archivos) {
+      const img = h("img", { alt: a.tipo });
+      const resp = await fetch(`/api/archivos/${a.id}`, { headers: { Authorization: "Bearer " + estado.token } });
+      if (resp.ok) { const u = URL.createObjectURL(await resp.blob()); urls.push(u); img.src = u; }
+      nodos.push(h("figure", {}, a.mime.startsWith("image/") ? img : h("p", {}, "Documento PDF"),
+        h("figcaption", {}, `${a.tipo === "foto_antes" ? "Antes" : a.tipo === "foto_despues" ? "Después" : "Documento"}${a.zona ? " · " + a.zona : ""} · ${a.momento.slice(0, 10)}`)));
+    }
+    lista.replaceChildren(...(nodos.length ? nodos : [h("p", { class: "vacio" }, "Sin fotos.")]));
+  });
+  const form = h("form", {},
+    h("div", { class: "fila" },
+      h("label", {}, "Tipo", h("select", { name: "tipo" }, h("option", { value: "foto_antes" }, "Antes"), h("option", { value: "foto_despues" }, "Después"), h("option", { value: "documento" }, "Documento (PDF o imagen)"))),
+      h("label", {}, "Zona", h("input", { name: "zona", maxlength: 60, placeholder: "rostro, piernas…" }))),
+    h("label", {}, "Archivo", h("input", { name: "archivo", type: "file", accept: "image/jpeg,image/png,image/webp,application/pdf", capture: "environment", required: true })),
+    h("div", { class: "acciones" }, h("button", { type: "submit" }, "Guardar foto")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const archivo = form.elements.archivo.files[0];
+    if (!archivo) throw new Error("Elige una foto.");
+    const contenido = await new Promise((ok, mal) => { const lector = new FileReader(); lector.onload = () => ok(String(lector.result).split(",")[1]); lector.onerror = mal; lector.readAsDataURL(archivo); });
+    const datos = { tipo: valor(form, "tipo"), contenido_base64: contenido };
+    if (valor(form, "zona")) datos.zona = valor(form, "zona");
+    await api("POST", `/api/clientes/${c.id}/archivos`, datos);
+    form.reset(); avisa("Foto guardada."); carga();
+  }));
+  carga();
+  return h("div", { class: "tarjeta" }, h("h2", {}, "Fotos antes y después"), lista, form);
+}
+
+// ---------- gestión: stock, comisiones y avisos (C3) ----------
+async function pintaGestion() {
+  const bloques = [];
+  if (tieneModulo("comisiones")) bloques.push(await bloqueComisiones());
+  if (tieneModulo("stock")) bloques.push(await bloqueStock());
+  if (tieneModulo("avisos") && esGestion()) bloques.push(await bloqueAvisos());
+  pinta(bloques.length ? bloques : h("p", { class: "vacio" }, "Nada que gestionar en este sector."));
+}
+
+async function bloqueComisiones() {
+  const desde = h("input", { type: "date", value: hoyISO().slice(0, 8) + "01" });
+  const hasta = h("input", { type: "date", value: hoyISO() });
+  const tabla = h("div");
+  const carga = intenta(async () => {
+    const r = await api("GET", `/api/comisiones?desde=${desde.value}&hasta=${hasta.value}`);
+    tabla.replaceChildren(r.comisiones.length ? h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Persona"), h("th", { class: "num" }, "Servicios"), h("th", { class: "num" }, "Comisión"), h("th", { class: "num" }, "Producto"), h("th", { class: "num" }, "Comisión"), h("th", { class: "num" }, "Total"))),
+      h("tbody", {}, r.comisiones.map((x) => h("tr", {}, h("td", {}, x.persona), h("td", { class: "num" }, euros(x.base_servicios_cent)), h("td", { class: "num" }, euros(x.comision_servicios_cent)), h("td", { class: "num" }, euros(x.base_productos_cent)), h("td", { class: "num" }, euros(x.comision_productos_cent)), h("td", { class: "num" }, euros(x.total_cent))))))
+      : h("p", { class: "vacio" }, "Sin ventas en esas fechas."));
+  });
+  desde.addEventListener("change", carga); hasta.addEventListener("change", carga);
+  await carga();
+  return h("div", { class: "tarjeta" }, h("h2", {}, estado.yo.rol === "admin" ? "Comisiones" : "Mis comisiones"),
+    h("div", { class: "fila" }, h("label", {}, "Desde", desde), h("label", {}, "Hasta", hasta)), tabla);
+}
+
+async function bloqueStock() {
+  const r = await api("GET", "/api/stock");
+  const fila = (p) => {
+    const cantidad = h("input", { type: "number", min: 0, max: 100000, placeholder: "unidades" });
+    return h("tr", {}, h("td", {}, p.nombre), h("td", { class: "num" }, String(p.stock)), h("td", { class: "num" }, String(p.stock_minimo)),
+      h("td", {}, p.bajo ? h("span", { class: "etiqueta aviso-stock" }, "bajo mínimo") : ""),
+      esGestion() ? h("td", {}, h("div", { class: "fila" }, cantidad,
+        h("button", { type: "button", onclick: intenta(async () => { await api("POST", `/api/stock/${p.id}/entrada`, { cantidad: Number(cantidad.value) }); avisa("Entrada guardada."); muestra("gestion"); }) }, "Entrada"),
+        h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
+          const nota = prompt("Motivo del ajuste (rotura, recuento…):"); if (!nota) return;
+          await api("POST", `/api/stock/${p.id}/ajuste`, { contado: Number(cantidad.value), nota }); avisa("Stock ajustado al recuento."); muestra("gestion");
+        }) }, "Ajustar a recuento"))) : null);
+  };
+  return h("div", { class: "tarjeta" }, h("h2", {}, "Stock"),
+    r.bajo_minimo.length ? h("p", { class: "alerta" }, "Pedir: " + r.bajo_minimo.map((p) => `${p.nombre} (faltan ${p.faltan || 1})`).join(", ")) : null,
+    h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Producto"), h("th", { class: "num" }, "Stock"), h("th", { class: "num" }, "Mínimo"), h("th", {}, ""), esGestion() ? h("th", {}, "Entrada o recuento") : null)),
+      h("tbody", {}, r.productos.map(fila))));
+}
+
+const NOMBRES_AVISO = { recordatorio: "Recordatorio la víspera", cumpleanos: "Cumpleaños", sin_venir: "Clientes sin venir", resena: "Petición de reseña" };
+
+async function bloqueAvisos() {
+  const conf = await api("GET", "/api/avisos/config");
+  const dia = hoyISO();
+  const lista = h("div");
+  const pon = (avisos) => lista.replaceChildren(avisos.length ? h("table", {}, h("tbody", {}, avisos.map((a) => h("tr", {},
+    h("td", {}, NOMBRES_AVISO[a.tipo]), h("td", {}, `${a.cliente} · ${a.destino}`), h("td", {}, a.texto),
+    h("td", {}, a.estado === "preparado" ? h("div", { class: "fila" },
+      h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await navigator.clipboard.writeText(a.texto); avisa("Texto copiado."); }) }, "Copiar"),
+      h("button", { type: "button", onclick: intenta(async () => { await api("POST", `/api/avisos/${a.id}/estado`, { estado: "hecho_a_mano" }); muestra("gestion"); }) }, "Hecho"),
+      h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await api("POST", `/api/avisos/${a.id}/estado`, { estado: "descartado" }); muestra("gestion"); }) }, "Descartar"))
+      : a.estado === "hecho_a_mano" ? "hecho" : "descartado"))))) : h("p", { class: "vacio" }, "No hay avisos preparados para hoy."));
+  pon((await api("GET", `/api/avisos?dia=${dia}`)).avisos);
+  const interruptores = conf.tipos.map((t) => h("label", { class: "casilla" },
+    h("input", { type: "checkbox", checked: t.activo, disabled: estado.yo.rol !== "admin", onchange: intenta(async (ev) => { await api("PATCH", `/api/avisos/config/${t.tipo}`, { activo: ev.target.checked }); avisa("Guardado."); }) }),
+    NOMBRES_AVISO[t.tipo] + (t.dias ? ` (${t.dias} días)` : "")));
+  return h("div", { class: "tarjeta" }, h("h2", {}, "Avisos de hoy"), h("p", { class: "alerta" }, conf.aviso + " Se mandan a mano desde el teléfono o el correo del centro."),
+    h("div", { class: "fila" }, interruptores), lista,
+    h("div", { class: "acciones" }, h("button", { type: "button", onclick: intenta(async () => { const r = await api("POST", `/api/avisos/generar?dia=${dia}`); avisa(`${r.nuevos} avisos nuevos.`); pon(r.avisos); }) }, "Preparar los avisos de hoy")));
 }
 
 // ---------- puesta en marcha ----------

@@ -33,6 +33,11 @@ def ip_local() -> str | None:
         return None
 
 
+def carpeta_archivos(base: Path) -> Path:
+    """Fotos y documentos de las fichas, en una carpeta junto a la base: `centro.sqlite` → `centro-archivos/`."""
+    return base.with_name(f"{base.stem}-archivos")
+
+
 def argumentos(args: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(prog="python -m centros", description="Programa de gestión de centros (pruebas).")
     p.add_argument("--demo", action="store_true", help="arranca con un centro inventado en una base temporal")
@@ -47,6 +52,7 @@ def main(args: list[str] | None = None) -> int:
     a = argumentos(args)
     if a.demo:
         ruta = Path(tempfile.mkdtemp(prefix="centros-demo-")) / "demo.sqlite"
+        archivos = ruta.parent / "archivos"
         conn = db.abrir(ruta, hilos=True)
         r = demo.crear_demo(conn, a.sector)
         print(f"Demo de {r['sector']} con datos inventados en {ruta}")
@@ -55,7 +61,9 @@ def main(args: list[str] | None = None) -> int:
             print(f"  {nombre:<18} {rol:<12} PIN {pin}")
     else:
         conn = db.abrir(a.base, hilos=True)
+        archivos = carpeta_archivos(a.base)
         print(f"Base del centro: {a.base.resolve()}")
+        print(f"Fotos y documentos de las fichas: {archivos.resolve()}")
     host = host_para(a.red)
     print(f"Abre http://127.0.0.1:{a.puerto}/ en este ordenador.")
     if a.red:
@@ -64,7 +72,7 @@ def main(args: list[str] | None = None) -> int:
         print("Aviso: en la red local el tráfico va sin cifrar. Úsalo solo en la wifi privada del centro.")
     import uvicorn
 
-    uvicorn.run(crear_app(conn), host=host, port=a.puerto, log_level="warning")
+    uvicorn.run(crear_app(conn, carpeta_archivos=archivos), host=host, port=a.puerto, log_level="warning")
     return 0
 
 

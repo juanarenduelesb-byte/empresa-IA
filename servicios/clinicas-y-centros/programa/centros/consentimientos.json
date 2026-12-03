@@ -1,0 +1,56 @@
+{
+  "_nota": "Plantillas en BORRADOR, inventadas para probar el programa. No tienen revisión legal ni sanitaria y no se pueden usar con clientes hasta que las revise un profesional. No describen riesgos clínicos: los explica el profesional y los escribe en «explicación».",
+  "Prueba de alergia al tinte": {
+    "version": "borrador-2026-12-03",
+    "pide_explicacion": true,
+    "parrafos": [
+      "Me han explicado que antes de aplicar un tinte se hace una prueba en una zona pequeña de la piel para ver si hay reacción, y cuánto tiempo hay que esperar.",
+      "Sé que si noto picor, enrojecimiento u otra molestia tengo que decirlo al centro antes de la aplicación.",
+      "He podido preguntar y me han contestado."
+    ]
+  },
+  "Fotodepilación": {
+    "version": "borrador-2026-12-03",
+    "pide_explicacion": true,
+    "parrafos": [
+      "Me han explicado en qué consiste el tratamiento, cuántas sesiones se calculan, los cuidados antes y después y las alternativas.",
+      "He contado al centro mis contraindicaciones y la medicación que tomo, y avisaré si cambian.",
+      "He podido preguntar y me han contestado. Puedo retirar este consentimiento cuando quiera."
+    ]
+  },
+  "Peeling": {
+    "version": "borrador-2026-12-03",
+    "pide_explicacion": true,
+    "parrafos": [
+      "Me han explicado en qué consiste el tratamiento, los cuidados antes y después y las alternativas.",
+      "He contado al centro mis contraindicaciones y la medicación que tomo, y avisaré si cambian.",
+      "He podido preguntar y me han contestado. Puedo retirar este consentimiento cuando quiera."
+    ]
+  },
+  "Micropigmentación": {
+    "version": "borrador-2026-12-03",
+    "pide_explicacion": true,
+    "parrafos": [
+      "Me han explicado en qué consiste el tratamiento, cuánto dura el resultado, los retoques, los cuidados después y las alternativas.",
+      "He contado al centro mis contraindicaciones y la medicación que tomo, y avisaré si cambian.",
+      "He podido preguntar y me han contestado. Puedo retirar este consentimiento cuando quiera."
+    ]
+  },
+  "Fotos antes y después": {
+    "version": "borrador-2026-12-03",
+    "pide_explicacion": false,
+    "parrafos": [
+      "Autorizo al centro a hacerme fotos antes y después de los tratamientos para guardarlas en mi ficha y comparar la evolución.",
+      "Las fotos se guardan en el ordenador del centro, solo las ve el equipo que me atiende y no se publican ni se enseñan a terceros sin otro consentimiento aparte.",
+      "Puedo retirar esta autorización cuando quiera; desde entonces no se harán más fotos."
+    ]
+  },
+  "Comunicaciones comerciales": {
+    "version": "borrador-2026-12-03",
+    "pide_explicacion": false,
+    "parrafos": [
+      "Acepto que el centro me mande felicitaciones, ofertas y peticiones de opinión por teléfono, mensaje o correo.",
+      "Puedo darme de baja cuando quiera diciéndoselo al centro."
+    ]
+  }
+}

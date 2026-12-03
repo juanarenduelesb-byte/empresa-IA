@@ -2,7 +2,7 @@
 
 Programa para peluquerías y barberías. Familia: [Clínicas y centros](../README.md).
 
-- **Estado:** núcleo común en construcción: datos, reglas y perfil `peluqueria.json` hechos (C1) y programa que se abre en el navegador con agenda, fichas y caja (C2), 03/12/2026; falta lo propio del sector. Ver [programa](../programa/README.md).
+- **Estado:** núcleo común hecho con datos inventados (C1 y C2) y módulos del sector hechos (C3, 03/12/2026): fórmula de color por visita, comisiones, stock con aviso de mínimo, consentimiento de la prueba de alergia firmado en la tablet y avisos (solo se preparan). Falta la facturación (C5) y la revisión legal de las plantillas. Ver [programa](../programa/README.md).
 - **Referencia del mercado:** el competidor analizado lo vende a 790 € + IVA, pago único (03/12/2026). **Nuestro precio lo fija Álvaro** en `negocio/finanzas/precios/`; esta cifra es solo orientación.
 - **Orden de construcción:** 1 de 8 en la familia.
 - **Datos sensibles:** Baja: sin datos de salud (salvo alergias a tintes).

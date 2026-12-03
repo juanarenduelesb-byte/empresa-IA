@@ -19,11 +19,23 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, Header, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import agenda, caja, clientes, db, perfiles
+from . import (
+    agenda,
+    archivos,
+    avisos,
+    caja,
+    clientes,
+    comisiones,
+    consentimientos,
+    db,
+    formulas,
+    perfiles,
+    stock,
+)
 from .errores import CajaCerrada, DatoNoValido, ErrorCentro, NoEncontrado, Solape
 from .seguridad import comprobar_pin
 
@@ -32,9 +44,10 @@ MAX_INTENTOS = 5
 BLOQUEO_S = 5 * 60
 INACTIVIDAD_S = 30 * 60
 ROLES_CIERRE = ("admin", "recepcion")
+ROLES_GESTION = ("admin", "recepcion")  # stock, avisos y retirar consentimientos
 
 CABECERAS = {
-    "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self';"
+    "Content-Security-Policy": "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self';"
     " frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
@@ -167,6 +180,55 @@ class Cierre(_Entrada):
     fondo_inicial_cent: int = Field(default=0, ge=0)
 
 
+class FormulaNueva(_Entrada):
+    marca: str = Field(min_length=1, max_length=60)
+    tono: str = Field(min_length=1, max_length=60)
+    fecha: str | None = None
+    cita_id: int | None = None
+    zona: str | None = Field(default=None, max_length=60)
+    oxidante: str | None = Field(default=None, max_length=30)
+    proporcion: str | None = Field(default=None, max_length=30)
+    tiempo_min: int | None = Field(default=None, ge=1, le=240)
+    resultado: str | None = Field(default=None, max_length=500)
+
+
+class EntradaStock(_Entrada):
+    cantidad: int = Field(ge=1, le=10000)
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class AjusteStock(_Entrada):
+    contado: int = Field(ge=0, le=100000)
+    nota: str = Field(min_length=1, max_length=300)
+
+
+class ArchivoNuevo(_Entrada):
+    tipo: Literal["foto_antes", "foto_despues", "documento"]
+    contenido_base64: str = Field(min_length=1, max_length=11_200_000)  # 8 MB en base64
+    zona: str | None = Field(default=None, max_length=60)
+    cita_id: int | None = None
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class Firma(_Entrada):
+    plantilla: str = Field(min_length=1, max_length=80)
+    firma_png_base64: str = Field(min_length=1, max_length=420_000)
+    explicacion: str | None = Field(default=None, max_length=3000)
+
+
+class Revocacion(_Entrada):
+    motivo: str | None = Field(default=None, max_length=300)
+
+
+class AvisoConfig(_Entrada):
+    activo: bool | None = None
+    dias: int | None = Field(default=None, ge=1, le=730)
+
+
+class AvisoEstado(_Entrada):
+    estado: Literal["hecho_a_mano", "descartado"]
+
+
 # --- Ayudas -------------------------------------------------------------------------------------------------
 
 
@@ -216,8 +278,11 @@ def ticket_completo(conn: sqlite3.Connection, ticket_id: int) -> dict:
 # --- La aplicación ------------------------------------------------------------------------------------------
 
 
-def crear_app(conn: sqlite3.Connection, reloj=time.monotonic) -> FastAPI:
-    """Crea la app sobre una conexión ya abierta y migrada (`db.abrir(ruta, hilos=True)`)."""
+def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: Path | None = None) -> FastAPI:
+    """Crea la app sobre una conexión ya abierta y migrada (`db.abrir(ruta, hilos=True)`).
+
+    `carpeta_archivos`: dónde se guardan fotos y documentos de las fichas (sin ella, no se pueden subir).
+    """
     estado = Estado(conn=conn, reloj=reloj)
     app = FastAPI(title="Programa de centros", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.centros = estado
@@ -269,6 +334,21 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic) -> FastAPI:
         if p is None:
             raise DatoNoValido("El centro todavía no está dado de alta.")
         return p
+
+    def modulo(nombre: str) -> perfiles.Perfil:
+        p = con_perfil()
+        if nombre not in p.modulos:
+            raise Prohibido(f"El módulo «{nombre}» no está activo en este sector.")
+        return p
+
+    def gestion(s: Sesion) -> None:
+        if s.rol not in ROLES_GESTION:
+            raise Prohibido("Esto lo hace recepción o quien administra el centro.")
+
+    def carpeta() -> Path:
+        if carpeta_archivos is None:
+            raise DatoNoValido("Este programa no tiene carpeta de archivos configurada.")
+        return Path(carpeta_archivos)
 
     # --- Arranque y entrada ---
 
@@ -498,6 +578,172 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic) -> FastAPI:
             raise Prohibido("El cierre de caja lo hace recepción o quien administra el centro.")
         return caja.cerrar_caja(conn, datos.dia, datos.efectivo_contado_cent, s.persona_id,
                                 fondo_inicial_cent=datos.fondo_inicial_cent)
+
+    # --- Fórmula de color (peluquería) ---
+
+    @app.get("/api/clientes/{cliente_id}/formulas")
+    def ver_formulas(cliente_id: int, s: Ses, conn: Conn):
+        modulo("formula_color")
+        _cliente_existe(conn, cliente_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return {"formulas": formulas.de_cliente(conn, cliente_id)}
+
+    @app.post("/api/clientes/{cliente_id}/formulas", status_code=201)
+    def nueva_formula(cliente_id: int, datos: FormulaNueva, s: Ses, conn: Conn):
+        modulo("formula_color")
+        with db.transaccion(conn):
+            formula_id = formulas.registrar(conn, cliente_id, s.persona_id, **datos.model_dump())
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": formula_id}
+
+    # --- Stock ---
+
+    @app.get("/api/stock")
+    def ver_stock(s: Ses, conn: Conn):
+        modulo("stock")
+        return {
+            "productos": _filas(conn.execute(
+                "SELECT id, nombre, precio_cent, stock, stock_minimo, stock <= stock_minimo AND stock_minimo > 0"
+                " AS bajo FROM producto WHERE activo = 1 ORDER BY nombre")),
+            "bajo_minimo": stock.bajo_minimo(conn),
+        }
+
+    @app.get("/api/stock/{producto_id}/movimientos")
+    def ver_movimientos(producto_id: int, s: Ses, conn: Conn):
+        modulo("stock")
+        return {"movimientos": stock.movimientos(conn, producto_id)}
+
+    @app.post("/api/stock/{producto_id}/entrada", status_code=201)
+    def entrada_stock(producto_id: int, datos: EntradaStock, s: Ses, conn: Conn):
+        modulo("stock")
+        gestion(s)
+        return {"stock": stock.entrada(conn, producto_id, datos.cantidad, s.persona_id, datos.nota)}
+
+    @app.post("/api/stock/{producto_id}/ajuste", status_code=201)
+    def ajuste_stock(producto_id: int, datos: AjusteStock, s: Ses, conn: Conn):
+        modulo("stock")
+        gestion(s)
+        return {"diferencia": stock.ajuste(conn, producto_id, datos.contado, s.persona_id, datos.nota)}
+
+    # --- Comisiones ---
+
+    @app.get("/api/comisiones")
+    def ver_comisiones(desde: str, hasta: str, s: Ses, conn: Conn):
+        modulo("comisiones")
+        # Lo que cobra cada persona es dato de nómina: admin ve a todos; el resto, solo lo suyo.
+        solo = None if s.rol == "admin" else s.persona_id
+        return {"desde": desde, "hasta": hasta, "comisiones": comisiones.calcular(conn, desde, hasta, solo)}
+
+    # --- Archivos de la ficha (fotos antes y después) ---
+
+    @app.get("/api/clientes/{cliente_id}/archivos")
+    def ver_archivos(cliente_id: int, s: Ses, conn: Conn):
+        modulo("fotos")
+        _cliente_existe(conn, cliente_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return {"archivos": archivos.de_cliente(conn, cliente_id)}
+
+    @app.post("/api/clientes/{cliente_id}/archivos", status_code=201)
+    def subir_archivo(cliente_id: int, datos: ArchivoNuevo, s: Ses, conn: Conn):
+        perfil = modulo("fotos")
+        _cliente_existe(conn, cliente_id)
+        if (datos.tipo != "documento" and archivos.CONSENTIMIENTO_FOTOS in perfil.consentimientos
+                and not consentimientos.vigente(conn, cliente_id, archivos.CONSENTIMIENTO_FOTOS)):
+            raise Prohibido(f"Antes de hacer fotos, el cliente tiene que firmar «{archivos.CONSENTIMIENTO_FOTOS}».")
+        with db.transaccion(conn):
+            archivo_id = archivos.guardar(conn, carpeta(), cliente_id, datos.tipo, datos.contenido_base64,
+                                          s.persona_id, zona=datos.zona, cita_id=datos.cita_id, nota=datos.nota)
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": archivo_id}
+
+    @app.get("/api/archivos/{archivo_id}")
+    def bajar_archivo(archivo_id: int, s: Ses, conn: Conn):
+        modulo("fotos")
+        fila, datos = archivos.leer(conn, carpeta(), archivo_id)
+        clientes.registrar_acceso(conn, s.persona_id, fila["cliente_id"], "ver")
+        return Response(datos, media_type=fila["mime"],
+                        headers={"Content-Disposition": f'inline; filename="archivo-{archivo_id}"'})
+
+    # --- Consentimientos ---
+
+    @app.get("/api/consentimientos/plantillas")
+    def ver_plantillas(s: Ses, conn: Conn):
+        perfil = modulo("consentimientos")
+        disponibles = consentimientos.disponibles(perfil.consentimientos)
+        return {"plantillas": disponibles, "sin_texto": [n for n in perfil.consentimientos
+                                                         if n not in {d["nombre"] for d in disponibles}],
+                "aviso": consentimientos.AVISO_BORRADOR}
+
+    @app.get("/api/clientes/{cliente_id}/consentimientos")
+    def ver_consentimientos(cliente_id: int, s: Ses, conn: Conn):
+        modulo("consentimientos")
+        _cliente_existe(conn, cliente_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return {"consentimientos": consentimientos.de_cliente(conn, cliente_id)}
+
+    @app.post("/api/clientes/{cliente_id}/consentimientos", status_code=201)
+    def firmar(cliente_id: int, datos: Firma, s: Ses, conn: Conn):
+        perfil = modulo("consentimientos")
+        with db.transaccion(conn):
+            cid = consentimientos.firmar(conn, cliente_id, datos.plantilla, datos.firma_png_base64, s.persona_id,
+                                         perfil.consentimientos, explicacion=datos.explicacion)
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return consentimientos.ver(conn, cid)
+
+    @app.get("/api/consentimientos/{consentimiento_id}")
+    def ver_consentimiento(consentimiento_id: int, s: Ses, conn: Conn):
+        modulo("consentimientos")
+        datos = consentimientos.ver(conn, consentimiento_id)
+        clientes.registrar_acceso(conn, s.persona_id, datos["cliente_id"], "ver")
+        return datos
+
+    @app.post("/api/consentimientos/{consentimiento_id}/retirar", status_code=201)
+    def retirar(consentimiento_id: int, datos: Revocacion, s: Ses, conn: Conn):
+        modulo("consentimientos")
+        gestion(s)
+        with db.transaccion(conn):
+            consentimientos.revocar(conn, consentimiento_id, s.persona_id, datos.motivo)
+            cliente_id = conn.execute("SELECT cliente_id FROM consentimiento WHERE id = ?",
+                                      (consentimiento_id,)).fetchone()["cliente_id"]
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"ok": True}
+
+    # --- Avisos (se preparan; no se envía nada) ---
+
+    @app.get("/api/avisos/config")
+    def ver_config_avisos(s: Ses, conn: Conn):
+        modulo("avisos")
+        return {"tipos": avisos.config(conn), "aviso": "El programa prepara los avisos; no envía nada."}
+
+    @app.patch("/api/avisos/config/{tipo}")
+    def cambiar_config_avisos(tipo: str, datos: AvisoConfig, s: Ses, conn: Conn):
+        modulo("avisos")
+        if s.rol != "admin":
+            raise Prohibido("Los interruptores de avisos los cambia quien administra el centro.")
+        avisos.cambiar_config(conn, tipo, activo=datos.activo, dias=datos.dias)
+        return {"tipos": avisos.config(conn)}
+
+    @app.post("/api/avisos/generar", status_code=201)
+    def generar_avisos(s: Ses, conn: Conn, dia: str | None = None):
+        modulo("avisos")
+        gestion(s)
+        d = _dia(dia)
+        nuevos = avisos.generar(conn, d)
+        return {"dia": d.isoformat(), "nuevos": len(nuevos), "avisos": avisos.del_dia(conn, d.isoformat())}
+
+    @app.get("/api/avisos")
+    def ver_avisos(s: Ses, conn: Conn, dia: str | None = None, estado: str | None = None):
+        modulo("avisos")
+        gestion(s)
+        d = _dia(dia).isoformat()
+        return {"dia": d, "avisos": avisos.del_dia(conn, d, estado)}
+
+    @app.post("/api/avisos/{aviso_id}/estado")
+    def marcar_aviso(aviso_id: int, datos: AvisoEstado, s: Ses, conn: Conn):
+        modulo("avisos")
+        gestion(s)
+        avisos.marcar(conn, aviso_id, datos.estado)
+        return {"ok": True}
 
     # --- Interfaz ---
 

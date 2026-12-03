@@ -21,6 +21,6 @@
     {"clave": "alergia_tinte", "etiqueta": "Alergia o reacción a tintes", "tipo": "texto"},
     {"clave": "prueba_alergia_fecha", "etiqueta": "Fecha de la última prueba de alergia al tinte", "tipo": "fecha"}
   ],
-  "modulos": ["agenda", "clientes", "bonos", "caja", "stock", "comisiones", "formula_color", "avisos"],
+  "modulos": ["agenda", "clientes", "bonos", "caja", "stock", "comisiones", "formula_color", "consentimientos", "avisos"],
   "consentimientos": ["Prueba de alergia al tinte", "Comunicaciones comerciales"]
 }

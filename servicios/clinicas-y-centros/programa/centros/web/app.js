@@ -628,6 +628,11 @@ function pintaFicha(d) {
     campos.length ? h("h2", {}, "Ficha de " + estado.cat.perfil.nombre.toLowerCase()) : null,
     campos.map((cf) => campoFicha(cf, c.ficha[cf.clave])),
     h("label", {}, "Notas", h("textarea", { name: "notas", maxlength: 2000 }, c.notas || "")),
+    h("details", { class: "bloque-plegable", open: !!c.fiscal_nif || null }, h("summary", {}, "Datos para factura (nombre o empresa, NIF y dirección)"),
+      h("div", { class: "fila" },
+        h("label", {}, "Nombre o razón social", h("input", { name: "fiscal_nombre", value: c.fiscal_nombre || "", maxlength: 120 })),
+        h("label", {}, "NIF", h("input", { name: "fiscal_nif", value: c.fiscal_nif || "", maxlength: 20 }))),
+      h("label", {}, "Dirección fiscal", h("input", { name: "fiscal_direccion", value: c.fiscal_direccion || "", maxlength: 200 }))),
     h("div", { class: "acciones" },
       h("button", { type: "button", class: "secundario", onclick: () => muestra("clientes") }, "Volver"),
       h("button", { type: "submit" }, "Guardar")));
@@ -641,7 +646,7 @@ function pintaFicha(d) {
       else if (el.value.trim()) ficha[cf.clave] = el.value.trim();
     }
     const datos = { nombre: valor(form, "nombre"), ficha, acepta_comunicaciones: form.elements.acepta_comunicaciones.checked };
-    for (const k of ["apellidos", "telefono", "email", "fecha_nacimiento", "avisos", "notas"]) datos[k] = valor(form, k) || null;
+    for (const k of ["apellidos", "telefono", "email", "fecha_nacimiento", "avisos", "notas", "fiscal_nombre", "fiscal_nif", "fiscal_direccion"]) datos[k] = valor(form, k) || null;
     if (d) { await api("PATCH", `/api/clientes/${c.id}`, datos); avisa("Ficha guardada."); abreFicha(c.id); }
     else { const r = await api("POST", "/api/clientes", datos); avisa("Cliente creado."); abreFicha(r.id); }
   }));
@@ -675,7 +680,7 @@ function pintaFicha(d) {
       c.avisos ? h("p", { class: "alerta" }, c.avisos) : null),
     h("div", { class: "acciones-cabecera" },
       c.telefono ? h("a", { class: "boton secundario", href: enlaceWhatsApp(c.telefono, `Hola, ${c.nombre}.`), target: "_blank", rel: "noopener" }, "WhatsApp") : null,
-      h("button", { type: "button", class: "secundario", onclick: () => { estado.caja = []; estado.clienteCaja = { id: c.id, nombre }; muestra("caja"); } }, "Cobrar"),
+      h("button", { type: "button", class: "secundario", onclick: () => { estado.caja = []; estado.clienteCaja = { id: c.id, nombre }; estado.datosFiscalesCaja = null; estado.pestanaCaja = "cobrar"; muestra("caja"); } }, "Cobrar"),
       h("button", { type: "button", class: "secundario", onclick: () => dialogoHueco({ cliente: { id: c.id, nombre } }) }, "Buscar hueco"),
       h("button", { type: "button", onclick: () => dialogoCita({ inicio: `${hoyISO()}T10:00`, cliente: { id: c.id, nombre } }) }, "Nueva cita")));
   pinta(cabecera, barra, contenido);
@@ -688,7 +693,7 @@ function lineaDeTiempo(d, c) {
   const ya = ahoraISO();
   const nombre = `${c.nombre} ${c.apellidos || ""}`.trim();
   const ticketPorNumero = Object.fromEntries(d.tickets.map((t) => [t.numero, t]));
-  const abreTicket = (t) => h("button", { type: "button", class: "enlace", onclick: intenta(async () => muestraTicket(await api("GET", `/api/tickets/${t.id}`))) }, `Ticket ${t.numero}`);
+  const abreTicket = (t) => h("button", { type: "button", class: "enlace", onclick: intenta(async () => muestraTicket(await api("GET", `/api/tickets/${t.id}`), () => abreFicha(c.id))) }, `Ticket ${t.numero}`);
   const proximas = d.citas.filter((x) => ["pendiente", "confirmada"].includes(x.estado_visible) && x.inicio >= ya).reverse();
   const pasadas = d.citas.filter((x) => !proximas.includes(x) && x.estado !== "anulada");
   const conCita = new Set(d.citas.map((x) => x.ticket_numero).filter(Boolean));
@@ -760,23 +765,56 @@ function lineaDeTiempo(d, c) {
   return h("div", { class: "ficha-historial" }, linea, h("aside", {}, resumen, bonos, documentos));
 }
 
-function muestraFactura(f) {
-  const TIPO = { simplificada: "Factura simplificada", completa: "Factura", rectificativa: "Factura rectificativa" };
-  abreDialogo(h("div", { class: "ticket factura" },
-    h("div", { class: "centro" }, h("strong", {}, f.emisor_nombre), h("div", {}, "NIF " + f.emisor_nif), f.emisor_direccion ? h("div", {}, f.emisor_direccion) : null),
-    h("p", {}, h("strong", {}, `${TIPO[f.tipo] || "Factura"} ${f.codigo}`), h("br"), `Fecha: ${fecha(f.fecha.slice(0, 10))}`,
-      f.destinatario_nombre ? [h("br"), `Cliente: ${f.destinatario_nombre}${f.destinatario_nif ? " · NIF " + f.destinatario_nif : ""}`] : null,
-      f.destinatario_direccion ? [h("br"), f.destinatario_direccion] : null,
-      f.motivo ? [h("br"), `Motivo: ${f.motivo}`] : null),
-    h("table", {}, h("tbody", {},
-      f.lineas.map((l) => h("tr", {}, h("td", {}, `${l.cantidad} × ${l.descripcion}${l.exento_iva ? " (exento)" : ""}`), h("td", { class: "num" }, euros(l.total_cent)))),
-      f.base_cent ? h("tr", {}, h("td", {}, "Base imponible"), h("td", { class: "num" }, euros(f.base_cent))) : null,
-      f.cuota_cent ? h("tr", {}, h("td", {}, `IVA ${(f.tipo_iva_bp / 100).toLocaleString("es-ES")} %`), h("td", { class: "num" }, euros(f.cuota_cent))) : null,
-      f.exento_cent ? h("tr", {}, h("td", {}, "Exento de IVA"), h("td", { class: "num" }, euros(f.exento_cent))) : null,
-      h("tr", {}, h("th", {}, "Total"), h("th", { class: "num" }, euros(f.total_cent))))),
-    f.texto_exencion ? h("p", { class: "vacio" }, f.texto_exencion) : null,
-    f.rectificada_por ? h("p", { class: "alerta" }, `Rectificada por la factura ${f.rectificada_por}.`) : null),
-  h("div", { class: "acciones no-imprimir" }, h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF"), h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
+const TIPO_FACTURA = { simplificada: "Factura simplificada", completa: "Factura", rectificativa: "Factura rectificativa" };
+const TIPO_FACTURA_CORTO = { simplificada: "Simplificada", completa: "Completa", rectificativa: "Rectificativa" };
+
+// Factura como documento para el cliente: página imprimible («Imprimir o guardar como PDF»).
+function muestraFactura(f, alCambiar) {
+  const lineas = h("table", { class: "lineas-factura" },
+    h("thead", {}, h("tr", {}, h("th", {}, "Concepto"), h("th", { class: "num" }, "Cant."), h("th", { class: "num" }, "Precio"), h("th", { class: "num" }, "Importe"))),
+    h("tbody", {}, f.lineas.map((l) => h("tr", {},
+      h("td", {}, l.descripcion, l.exento_iva ? h("span", { class: "tenue" }, " · exento") : null),
+      h("td", { class: "num" }, String(l.cantidad)), h("td", { class: "num" }, euros(l.precio_unit_cent)), h("td", { class: "num" }, euros(l.total_cent))))));
+  const totales = h("dl", { class: "totales-factura" },
+    f.base_cent ? [h("dt", {}, "Base imponible"), h("dd", {}, euros(f.base_cent))] : null,
+    f.cuota_cent ? [h("dt", {}, `IVA ${(f.tipo_iva_bp / 100).toLocaleString("es-ES")} %`), h("dd", {}, euros(f.cuota_cent))] : null,
+    f.exento_cent ? [h("dt", {}, "Exento de IVA"), h("dd", {}, euros(f.exento_cent))] : null,
+    h("dt", { class: "total" }, "Total"), h("dd", { class: "total" }, euros(f.total_cent)));
+  const acciones = [h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF")];
+  if (esGestion() && f.tipo !== "rectificativa" && !f.rectificada_por) {
+    acciones.unshift(h("button", { type: "button", class: "secundario", onclick: () => dialogoRectificar(f, alCambiar) }, "Rectificar"));
+  }
+  acciones.push(h("button", { type: "button", onclick: cierraDialogo }, "Cerrar"));
+  abreDialogo(h("article", { class: "documento-factura" },
+    h("div", { class: "cabecera-doc" },
+      h("div", { class: "emisor" }, h("strong", {}, f.emisor_nombre), h("span", {}, "NIF " + f.emisor_nif), f.emisor_direccion ? h("span", {}, f.emisor_direccion) : null),
+      h("div", { class: "titulo-factura" }, h("span", { class: "tenue" }, TIPO_FACTURA[f.tipo] || "Factura"), h("strong", {}, f.codigo), h("span", {}, "Fecha " + fecha(f.fecha.slice(0, 10))))),
+    f.destinatario_nombre ? h("section", { class: "destinatario" }, h("span", { class: "tenue" }, "Cliente"), h("strong", {}, f.destinatario_nombre),
+      f.destinatario_nif ? h("span", {}, "NIF " + f.destinatario_nif) : null, f.destinatario_direccion ? h("span", {}, f.destinatario_direccion) : null) : null,
+    f.motivo ? h("p", { class: "motivo-factura" }, f.motivo) : null,
+    lineas, totales,
+    f.texto_exencion ? h("p", { class: "nota-factura" }, f.texto_exencion) : null,
+    f.rectificada_por ? h("p", { class: "alerta no-imprimir" }, `Rectificada por la factura ${f.rectificada_por}.`) : null,
+    h("p", { class: "nota-factura" }, "Precios con IVA incluido.")),
+  h("div", { class: "acciones no-imprimir" }, acciones));
+}
+
+function dialogoRectificar(f, alCambiar) {
+  const form = h("form", {},
+    h("h2", {}, `Rectificar la factura ${f.codigo}`),
+    h("p", { class: "tenue" }, `Se emite una rectificativa de ${euros(-f.total_cent)} con las mismas líneas en negativo. La factura original no se borra. Después puedes hacer otra factura del mismo ticket.`),
+    h("label", {}, "Motivo", h("textarea", { name: "motivo", required: true, minlength: 5, maxlength: 300, rows: 2, placeholder: "Por ejemplo: la clienta pide la factura a nombre de su empresa" })),
+    h("div", { class: "acciones" },
+      h("button", { type: "button", class: "secundario", onclick: () => muestraFactura(f, alCambiar) }, "Volver"),
+      h("button", { type: "submit" }, "Emitir rectificativa")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const r = await api("POST", `/api/facturas/${f.id}/rectificar`, { motivo: valor(form, "motivo") });
+    avisa(`Rectificativa ${r.codigo} emitida.`);
+    muestraFactura(r, alCambiar);
+    if (alCambiar) alCambiar();
+  }));
+  abreDialogo(form);
 }
 
 // ---------- caja ----------
@@ -788,45 +826,113 @@ function lineaDeCatalogo(tipo, id) {
 }
 
 async function pintaCaja() {
+  const pestanas = [["cobrar", "Cobrar"], ["tickets", "Tickets y cierre"]];
+  if (esGestion()) pestanas.push(["facturas", "Facturas"]);
+  if (!pestanas.some((p) => p[0] === estado.pestanaCaja)) estado.pestanaCaja = "cobrar";
+  const resumen = await api("GET", "/api/caja?dia=" + hoyISO());
+  const barra = h("div", { class: "pestanas", role: "tablist" }, pestanas.map(([clave, titulo]) =>
+    h("button", { type: "button", role: "tab", class: estado.pestanaCaja === clave ? "activa" : null, "aria-selected": String(estado.pestanaCaja === clave), onclick: () => { estado.pestanaCaja = clave; pintaCaja(); } }, titulo)));
+  const cabecera = h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Caja"), h("p", { class: "tenue" }, fechaLarga(hoyISO()))),
+    h("div", { class: "cifras-cabecera" },
+      h("div", {}, h("span", { class: "tenue" }, "Cobrado hoy"), h("strong", {}, euros(resumen.total_cent))),
+      h("div", {}, h("span", { class: "tenue" }, "Tickets"), h("strong", {}, String(resumen.tickets))),
+      h("div", {}, h("span", { class: "tenue" }, "Caja"), h("strong", { class: resumen.cerrada ? "texto-ok" : null }, resumen.cerrada ? "Cerrada" : "Abierta"))));
+  const cuerpo = estado.pestanaCaja === "tickets" ? await vistaTicketsCierre()
+    : estado.pestanaCaja === "facturas" ? await vistaFacturas() : await vistaCobrar(resumen);
+  pinta(cabecera, barra, cuerpo);
+}
+
+async function vistaCobrar(resumen) {
   const cat = estado.cat;
   const datosCliente = estado.clienteCaja && estado.clienteCaja.id ? await api("GET", `/api/clientes/${estado.clienteCaja.id}`) : null;
-  const bonosCliente = datosCliente ? datosCliente.bonos.filter((b) => b.sesiones_usadas < b.sesiones_total) : [];
+  const bonosCliente = datosCliente ? datosCliente.bonos.filter((b) => b.sesiones_usadas < b.sesiones_total && (!b.caduca || b.caduca >= hoyISO())) : [];
+  const fiscal = datosCliente ? datosCliente.cliente : null;
   const total = () => estado.caja.reduce((s, l) => s + (l.bono_id ? 0 : l.precio_cent * l.cantidad), 0);
   const totalEl = h("div", { class: "total-ticket" });
   const lineasEl = h("div", { class: "lineas-ticket" });
   const pagosEl = h("div", { class: "pagos" });
+  const bonosEl = h("div", { class: "bonos-caja" });
+  const documentoEl = h("div", { class: "documento-caja" });
   let pagos = [{ forma: "tarjeta", importe_cent: 0 }];
   let pagosTocados = false;
+  if (!esGestion() || !["ticket", "simplificada", "completa"].includes(estado.docCaja)) estado.docCaja = "ticket";
 
   const pintaPagos = () => {
     const t = total();
     if (!pagosTocados) pagos = [{ forma: pagos[0].forma, importe_cent: t }];
     const suma = pagos.reduce((s, p) => s + (p.importe_cent || 0), 0);
     pagosEl.replaceChildren(
-      ...pagos.map((p, i) => h("div", { class: "fila-pago" },
+      ...(t > 0 ? pagos.map((p, i) => h("div", { class: "fila-pago" },
         pagos.length > 1
           ? h("select", { class: "forma", "aria-label": "Forma de pago", onchange: (ev) => { p.forma = ev.target.value; } }, cat.formas_pago.map((f) => h("option", { value: f, selected: p.forma === f }, NOMBRE_FORMA[f] || f)))
-          : h("div", { class: "chips" }, cat.formas_pago.map((f) => h("button", { type: "button", class: `chip${p.forma === f ? " activa" : ""}`, onclick: () => { p.forma = f; pintaPagos(); } }, NOMBRE_FORMA[f] || f))),
+          : h("div", { class: "chips", role: "group", "aria-label": "Forma de pago" }, cat.formas_pago.map((f) => h("button", { type: "button", class: `chip${p.forma === f ? " activa" : ""}`, "aria-pressed": String(p.forma === f), onclick: () => { p.forma = f; pintaPagos(); } }, NOMBRE_FORMA[f] || f))),
         pagos.length > 1 ? h("input", { class: "importe", inputmode: "decimal", value: ((p.importe_cent || 0) / 100).toFixed(2).replace(".", ","), "aria-label": "Importe", onchange: (ev) => { const c = aCent(ev.target.value); p.importe_cent = c >= 0 ? c : 0; pagosTocados = true; pintaPagos(); } }) : null,
-        pagos.length > 1 ? h("button", { type: "button", class: "icono", "aria-label": "Quitar esta forma de pago", onclick: () => { pagos.splice(i, 1); if (pagos.length === 1) pagosTocados = false; pintaPagos(); } }, "×") : null)),
+        pagos.length > 1 ? h("button", { type: "button", class: "icono", "aria-label": "Quitar esta forma de pago", onclick: () => { pagos.splice(i, 1); if (pagos.length === 1) pagosTocados = false; pintaPagos(); } }, "×") : null)) : []),
       t > 0 ? h("div", { class: "pie-pagos" },
         pagos.length < 3 ? h("button", { type: "button", class: "enlace", onclick: () => { pagosTocados = true; if (pagos.length === 1) pagos[0].importe_cent = Math.ceil(t / 2); const resto = Math.max(t - pagos.reduce((x, p) => x + (p.importe_cent || 0), 0), 0); pagos.push({ forma: cat.formas_pago.find((f) => !pagos.some((p) => p.forma === f)) || "efectivo", importe_cent: resto }); pintaPagos(); } }, "+ Repartir entre varias formas de pago") : null,
-        pagos.length > 1 ? h("span", { class: suma === t ? "cuadra" : "no-cuadra" }, suma === t ? "Cuadra" : `Faltan ${euros(t - suma)}`) : null) : null);
+        pagos.length > 1 ? h("span", { class: suma === t ? "cuadra" : "no-cuadra" }, suma === t ? "Cuadra" : suma < t ? `Faltan ${euros(t - suma)}` : `Sobran ${euros(suma - t)}`) : null)
+        : estado.caja.length ? h("p", { class: "tenue pequeno" }, "Todo va con bono: no hay que cobrar dinero.") : null);
+    cobrar.textContent = estado.docCaja === "ticket" ? (t > 0 ? `Cobrar ${euros(t)}` : "Cobrar") : (t > 0 ? `Cobrar ${euros(t)} y facturar` : "Cobrar y facturar");
+  };
+
+  // Sesiones que este ticket ya gasta de cada bono, para no pasar de las que quedan.
+  const usadasEnTicket = (b) => estado.caja.filter((l) => l.bono_id === b.id).length;
+  const pintaBonos = () => {
+    bonosEl.replaceChildren(...(bonosCliente.length ? [h("h3", {}, "Bonos de " + estado.clienteCaja.nombre.split(" ")[0]),
+      ...bonosCliente.map((b) => {
+        const quedan = b.sesiones_total - b.sesiones_usadas - usadasEnTicket(b);
+        return h("div", { class: "bono" },
+          h("div", { class: "linea-1" }, h("strong", {}, b.servicio), h("span", { class: "tenue" }, `Quedan ${quedan} de ${b.sesiones_total}`)),
+          h("div", { class: "barra-bono", role: "progressbar", "aria-label": `Sesiones usadas del bono ${b.servicio}`, "aria-valuemin": "0", "aria-valuemax": String(b.sesiones_total), "aria-valuenow": String(b.sesiones_total - quedan) },
+            h("span", { style: `width:${((b.sesiones_total - quedan) / b.sesiones_total) * 100}%` })),
+          h("button", { type: "button", class: "secundario pequeno", disabled: quedan <= 0, onclick: () => gastarSesion(b) }, quedan > 0 ? "Gastar una sesión" : "Sin sesiones en este ticket"));
+      })] : []));
+  };
+  const gastarSesion = (b) => {
+    const libre = estado.caja.find((l) => l.tipo === "servicio" && l.ref_id === b.servicio_id && !l.bono_id);
+    if (libre) libre.bono_id = b.id;
+    else estado.caja.push({ tipo: "servicio", ref_id: b.servicio_id, cantidad: 1, bono_id: b.id, descripcion: `${b.servicio} · sesión de bono`, precio_cent: 0 });
+    avisa(`Sesión del bono «${b.servicio}» añadida al ticket.`);
+    refresca();
+  };
+
+  const pintaDocumento = () => {
+    if (!esGestion()) return documentoEl.replaceChildren();
+    const opcionesDoc = [["ticket", "Ticket"], ["simplificada", "Factura"], ["completa", "Factura con datos"]];
+    const seg = h("div", { class: "segmentado", role: "group", "aria-label": "Documento que se entrega" }, opcionesDoc.map(([k, t]) =>
+      h("button", { type: "button", class: estado.docCaja === k ? "activa" : null, "aria-pressed": String(estado.docCaja === k), onclick: () => { estado.docCaja = k; pintaDocumento(); pintaPagos(); } }, t)));
+    const ayuda = { ticket: "Justificante interno de caja.", simplificada: "Factura simplificada, sin datos del cliente.", completa: "Factura con nombre, NIF y dirección del cliente." }[estado.docCaja];
+    let campos = null;
+    if (estado.docCaja === "completa") {
+      const d = estado.datosFiscalesCaja || { nombre: fiscal ? fiscal.fiscal_nombre || `${fiscal.nombre} ${fiscal.apellidos || ""}`.trim() : "", nif: fiscal ? fiscal.fiscal_nif || "" : "", direccion: fiscal ? fiscal.fiscal_direccion || "" : "", guardar: !!fiscal && !fiscal.fiscal_nif };
+      estado.datosFiscalesCaja = d;
+      const campo = (clave, etiqueta, extra) => h("label", {}, etiqueta, h("input", { value: d[clave], maxlength: clave === "nif" ? 20 : clave === "nombre" ? 120 : 200, oninput: (ev) => { d[clave] = ev.target.value; }, ...extra }));
+      campos = h("div", { class: "datos-fiscales" },
+        campo("nombre", "Nombre o razón social", { autocomplete: "off" }),
+        campo("nif", "NIF", { autocomplete: "off", style: "text-transform:uppercase" }),
+        campo("direccion", "Dirección", { autocomplete: "off" }),
+        fiscal ? h("label", { class: "casilla" }, h("input", { type: "checkbox", checked: d.guardar, onchange: (ev) => { d.guardar = ev.target.checked; } }), "Guardar estos datos en su ficha") : null,
+        fiscal && fiscal.fiscal_nif ? h("p", { class: "tenue pequeno" }, "Datos de su ficha.") : null);
+    }
+    documentoEl.replaceChildren(h("div", { class: "fila-documento" }, h("span", { class: "tenue" }, "Entregar"), seg), h("p", { class: "tenue pequeno" }, ayuda), campos);
   };
 
   const refresca = () => {
     lineasEl.replaceChildren(...(estado.caja.length ? estado.caja.map((l, i) => h("div", { class: "linea-ticket" },
-      h("div", { class: "concepto" }, h("strong", {}, l.descripcion), l.bono_id ? h("span", { class: "etiqueta" }, "Con bono") : null,
-        l.tipo === "servicio" && !l.bono_id && bonosCliente.some((b) => b.servicio_id === l.ref_id)
-          ? h("button", { type: "button", class: "enlace", onclick: () => { l.bono_id = bonosCliente.find((b) => b.servicio_id === l.ref_id).id; refresca(); } }, "Pagar con su bono") : null),
+      h("div", { class: "concepto" }, h("strong", {}, l.descripcion),
+        l.bono_id ? h("span", { class: "etiqueta verde" }, "Con bono") : null,
+        l.bono_id && !l.descripcion.endsWith("sesión de bono") ? h("button", { type: "button", class: "enlace", onclick: () => { l.bono_id = null; refresca(); } }, "Pagar sin bono") : null,
+        l.tipo === "servicio" && !l.bono_id && bonosCliente.some((b) => b.servicio_id === l.ref_id && b.sesiones_total - b.sesiones_usadas - usadasEnTicket(b) > 0)
+          ? h("button", { type: "button", class: "enlace", onclick: () => { const b = bonosCliente.find((x) => x.servicio_id === l.ref_id && x.sesiones_total - x.sesiones_usadas - usadasEnTicket(x) > 0); l.bono_id = b.id; refresca(); } }, "Pagar con su bono") : null),
       l.tipo === "producto" ? h("div", { class: "cantidad" },
         h("button", { type: "button", class: "icono", "aria-label": "Uno menos", onclick: () => { l.cantidad = Math.max(1, l.cantidad - 1); refresca(); } }, "−"),
         h("span", {}, String(l.cantidad)),
         h("button", { type: "button", class: "icono", "aria-label": "Uno más", onclick: () => { l.cantidad += 1; refresca(); } }, "+")) : h("div", {}),
-      l.bono_id ? h("div", { class: "precio" }, euros(0)) : h("input", { class: "precio", inputmode: "decimal", value: (l.precio_cent / 100).toFixed(2).replace(".", ","), "aria-label": "Precio", onchange: (ev) => { const c = aCent(ev.target.value); if (c >= 0) l.precio_cent = c; refresca(); } }),
+      l.bono_id ? h("div", { class: "precio" }, euros(0)) : h("input", { class: "precio", inputmode: "decimal", value: (l.precio_cent / 100).toFixed(2).replace(".", ","), "aria-label": "Precio", onchange: (ev) => { const c = aCent(ev.target.value); if (c >= 0) l.precio_cent = c; else avisa("Precio no válido: escribe por ejemplo 25,50.", true); refresca(); } }),
       h("button", { type: "button", class: "icono quitar", "aria-label": "Quitar", onclick: () => { estado.caja.splice(i, 1); refresca(); } }, "×")))
       : [h("div", { class: "vacio-ticket" }, h("strong", {}, "Ticket vacío"), h("span", {}, "Toca un servicio o un producto para añadirlo."))]));
     totalEl.replaceChildren(h("span", {}, "Total"), h("strong", {}, euros(total())));
+    pintaBonos();
     pintaPagos();
   };
   const anade = (l) => { estado.caja.push(l); refresca(); };
@@ -838,10 +944,15 @@ async function pintaCaja() {
   const productos = cat.productos.length ? fichas("Productos", cat.productos.map((x) => ({ ...x, detalle: x.stock > 0 ? `Quedan ${x.stock}` : "Agotado", agotado: x.stock <= 0 })), (x) => lineaDeCatalogo("producto", x.id)) : null;
 
   const bonoForm = h("form", { class: "fila" },
-    h("label", {}, "Servicio", h("select", { name: "servicio" }, opciones(cat.servicios, null, "Elige"))),
-    h("label", {}, "Sesiones", h("input", { name: "sesiones", type: "number", min: 1, max: 100, value: 5 })),
+    h("label", {}, "Servicio", h("select", { name: "servicio", onchange: () => sugierePrecio() }, opciones(cat.servicios, null, "Elige"))),
+    h("label", {}, "Sesiones", h("input", { name: "sesiones", type: "number", min: 1, max: 100, value: 5, oninput: () => sugierePrecio() })),
     h("label", {}, "Precio del bono (€)", h("input", { name: "precio", inputmode: "decimal" })),
     h("button", { type: "submit", class: "secundario" }, "Añadir bono"));
+  const sugierePrecio = () => {
+    const sv = porId(cat.servicios, Number(valor(bonoForm, "servicio")));
+    const n = Number(valor(bonoForm, "sesiones")) || 0;
+    if (sv && n > 0) bonoForm.elements.precio.placeholder = `Sin descuento: ${euros(sv.precio_cent * n)}`;
+  };
   bonoForm.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
     if (!estado.clienteCaja) throw new Error("Un bono se vende a un cliente: búscalo arriba.");
@@ -849,24 +960,25 @@ async function pintaCaja() {
     const precio = aCent(valor(bonoForm, "precio"));
     if (!sv || !(precio >= 0)) throw new Error("Elige el servicio y pon el precio del bono.");
     const sesiones = Number(valor(bonoForm, "sesiones"));
+    if (!(sesiones >= 1 && sesiones <= 100)) throw new Error("Un bono tiene de 1 a 100 sesiones.");
     anade({ tipo: "bono", ref_id: sv.id, cantidad: 1, sesiones, descripcion: `Bono de ${sesiones} sesiones · ${sv.nombre}`, precio_cent: precio });
   }));
 
   // Cliente del ticket: buscador en línea
   const resultados = h("div", { class: "resultados" });
-  const buscaCliente = h("input", { placeholder: "Buscar cliente por nombre o teléfono", oninput: intenta(async () => {
+  const buscaCliente = h("input", { placeholder: "Buscar cliente por nombre o teléfono", "aria-label": "Cliente del ticket", oninput: intenta(async () => {
     const q = buscaCliente.value.trim();
     if (!q) return resultados.replaceChildren();
     const r = await api("GET", "/api/clientes?q=" + encodeURIComponent(q));
-    resultados.replaceChildren(...r.clientes.slice(0, 6).map((c) => h("button", { type: "button", onclick: () => { estado.clienteCaja = { id: c.id, nombre: `${c.nombre} ${c.apellidos || ""}`.trim() }; pintaCaja(); } }, `${c.nombre} ${c.apellidos || ""}`, c.telefono ? h("span", { class: "tenue" }, " · " + c.telefono) : null)));
+    resultados.replaceChildren(...(r.clientes.length ? r.clientes.slice(0, 6).map((c) => h("button", { type: "button", onclick: () => { estado.clienteCaja = { id: c.id, nombre: `${c.nombre} ${c.apellidos || ""}`.trim() }; estado.datosFiscalesCaja = null; pintaCaja(); } }, `${c.nombre} ${c.apellidos || ""}`, c.telefono ? h("span", { class: "tenue" }, " · " + c.telefono) : null))
+      : [h("p", { class: "tenue pequeno sin" }, "Ningún cliente con ese nombre o teléfono.")]));
   }) });
   const cabCliente = estado.clienteCaja
-    ? h("div", { class: "cliente-ticket" }, h("div", {}, h("span", { class: "tenue" }, "Cliente"), h("strong", {}, estado.clienteCaja.nombre),
-        bonosCliente.length ? h("span", { class: "etiqueta" }, `${bonosCliente.length} bono${bonosCliente.length > 1 ? "s" : ""} activo${bonosCliente.length > 1 ? "s" : ""}`) : null),
-      h("button", { type: "button", class: "enlace", onclick: () => { estado.clienteCaja = null; estado.caja = estado.caja.filter((l) => !l.cita_id && l.tipo !== "bono"); pintaCaja(); } }, "Cambiar"))
+    ? h("div", { class: "cliente-ticket" }, h("div", {}, h("span", { class: "tenue" }, "Cliente"), h("strong", {}, estado.clienteCaja.nombre)),
+      h("button", { type: "button", class: "enlace", onclick: () => { estado.clienteCaja = null; estado.datosFiscalesCaja = null; estado.caja = estado.caja.filter((l) => !l.cita_id && l.tipo !== "bono" && !l.bono_id); if (estado.docCaja === "completa") estado.docCaja = "ticket"; pintaCaja(); } }, "Cambiar"))
     : h("div", {}, buscaCliente, resultados, h("p", { class: "tenue pequeno" }, "Sin cliente: venta de mostrador."));
 
-  const cobrar = h("button", { type: "button", class: "grande", onclick: intenta(async () => {
+  const cobrar = h("button", { type: "button", class: "grande", disabled: resumen.cerrada, onclick: intenta(async () => {
     if (!estado.caja.length) throw new Error("Añade algo al ticket.");
     const t = total();
     const lineas = estado.caja.map((l) => ({ tipo: l.tipo, ref_id: l.ref_id, cantidad: l.cantidad, precio_unit_cent: l.bono_id ? null : l.precio_cent,
@@ -874,68 +986,333 @@ async function pintaCaja() {
     const lista = t > 0 ? pagos.filter((p) => p.importe_cent > 0) : [];
     const suma = lista.reduce((s, p) => s + p.importe_cent, 0);
     if (t > 0 && suma !== t) throw new Error(`Los pagos suman ${euros(suma)} y el total es ${euros(t)}.`);
-    const ticket = await api("POST", "/api/cobros", { cliente_id: estado.clienteCaja ? estado.clienteCaja.id : null, lineas, pagos: lista });
-    estado.caja = []; estado.clienteCaja = null;
-    await cargaCatalogo();
-    avisa(`Cobrado: ${euros(t)}.`);
-    muestraTicket(ticket);
-    pintaCaja();
+    const cuerpo = { cliente_id: estado.clienteCaja ? estado.clienteCaja.id : null, lineas, pagos: lista };
+    if (estado.docCaja === "simplificada") cuerpo.factura = { tipo: "simplificada" };
+    if (estado.docCaja === "completa") {
+      const d = estado.datosFiscalesCaja;
+      if (!d.nombre.trim() || !d.nif.trim() || !d.direccion.trim()) throw new Error("Para la factura con datos hacen falta nombre, NIF y dirección.");
+      cuerpo.factura = { tipo: "completa", destinatario: { nombre: d.nombre.trim(), nif: d.nif.trim(), direccion: d.direccion.trim() }, guardar_en_ficha: !!(d.guardar && estado.clienteCaja) };
+    }
+    cobrar.disabled = true;
+    try {
+      const r = await api("POST", "/api/cobros", cuerpo);
+      estado.caja = []; estado.clienteCaja = null; estado.datosFiscalesCaja = null; estado.docCaja = "ticket";
+      await cargaCatalogo();
+      avisa(r.factura ? `Cobrado ${euros(t)} · factura ${r.factura.codigo}.` : `Cobrado ${euros(t)} · ticket ${r.numero}.`);
+      await pintaCaja();
+      if (r.factura) muestraFactura(r.factura); else muestraTicket(r);
+    } finally { cobrar.disabled = resumen.cerrada; }
   }) }, "Cobrar");
 
-  const resumen = await api("GET", "/api/caja?dia=" + hoyISO());
-  pinta(
-    h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Caja"), h("p", { class: "tenue" }, fechaLarga(hoyISO()))),
-      h("div", { class: "cifras-cabecera" }, h("div", {}, h("span", { class: "tenue" }, "Cobrado hoy"), h("strong", {}, euros(resumen.total_cent))), h("div", {}, h("span", { class: "tenue" }, "Tickets"), h("strong", {}, String(resumen.tickets))))),
+  const vista = h("div", {},
     resumen.cerrada ? h("p", { class: "alerta" }, "La caja de hoy está cerrada: ya no se puede cobrar en este día.") : null,
+    resumen.stock_bajo.length ? h("p", { class: "alerta aviso-stock" }, "Stock bajo: " + resumen.stock_bajo.map((p) => `${p.nombre} (quedan ${p.stock})`).join(", ")) : null,
     h("div", { class: "caja" },
       h("div", { class: "catalogo-caja" }, servicios, productos,
         h("details", { class: "bloque-caja" }, h("summary", {}, "Vender un bono de sesiones"), bonoForm)),
-      h("aside", { class: "tarjeta ticket-vivo" }, h("h2", {}, "Ticket"), cabCliente, lineasEl, totalEl, pagosEl, cobrar)),
-    pintaResumenCaja(resumen));
+      h("aside", { class: "tarjeta ticket-vivo" }, h("h2", {}, "Ticket"), cabCliente, bonosEl, lineasEl, totalEl, pagosEl, documentoEl, cobrar)));
+  pintaDocumento();
   refresca();
+  return vista;
 }
 
-function pintaResumenCaja(r) {
-  const filas = Object.entries(r.por_forma).map(([f, c]) => h("tr", {}, h("td", {}, NOMBRE_FORMA[f] || f), h("td", { class: "num" }, euros(c))));
-  const puedeCerrar = ["admin", "recepcion"].includes(estado.yo.rol);
-  const cierre = h("form", {},
-    h("h3", {}, "Cierre del día"),
-    h("div", { class: "fila" },
-      h("label", {}, "Fondo inicial (€)", h("input", { name: "fondo", inputmode: "decimal", value: "0" })),
-      h("label", {}, "Efectivo contado (€)", h("input", { name: "contado", inputmode: "decimal", required: true })),
-      h("button", { type: "submit" }, "Cerrar caja")));
-  cierre.addEventListener("submit", intenta(async (ev) => {
+// Ticket (justificante interno) con sus acciones: factura, anular e imprimir.
+function muestraTicket(t, alCambiar) {
+  const vigente = (t.facturas || []).find((f) => !f.rectificada && f.tipo !== "rectificativa");
+  const acciones = [];
+  if (!t.anulado && esGestion()) {
+    acciones.push(vigente
+      ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => muestraFactura(await api("GET", `/api/facturas/${vigente.id}`), alCambiar)) }, `Ver factura ${vigente.codigo}`)
+      : h("button", { type: "button", class: "secundario", onclick: () => dialogoFacturarTicket(t, alCambiar) }, "Hacer factura"));
+    acciones.push(h("button", { type: "button", class: "secundario peligro-suave", onclick: () => dialogoAnular(t, alCambiar) }, "Anular ticket"));
+  }
+  acciones.push(h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir"), h("button", { type: "button", onclick: cierraDialogo }, "Cerrar"));
+  abreDialogo(
+    t.anulado ? h("p", { class: "alerta no-imprimir" }, `Anulado el ${fecha(t.anulado_en)} por ${t.anulado_por_nombre}. Motivo: ${t.motivo_anulacion}`) : null,
+    h("div", { class: `ticket${t.anulado ? " anulado" : ""}` },
+      h("div", { class: "centro" }, h("strong", {}, t.centro.nombre), t.centro.nif ? h("div", {}, "NIF " + t.centro.nif) : null, t.centro.direccion ? h("div", {}, t.centro.direccion) : null),
+      h("p", {}, `Ticket ${t.numero}`, h("br"), fecha(t.fecha), t.cliente ? [h("br"), `Cliente: ${t.cliente}`] : null),
+      t.anulado ? h("p", { class: "sello-anulado" }, "Anulado") : null,
+      h("table", {}, h("tbody", {}, t.lineas.map((l) => h("tr", {}, h("td", {}, `${l.cantidad} × ${l.descripcion}`), h("td", { class: "num" }, euros(l.total_cent)))),
+        h("tr", {}, h("th", {}, "Total"), h("th", { class: "num" }, euros(t.total_cent))),
+        t.pagos.map((p) => h("tr", {}, h("td", {}, NOMBRE_FORMA[p.forma] || p.forma), h("td", { class: "num" }, euros(p.importe_cent)))))),
+      h("p", {}, `Le atendió: ${t.cobrado_por_nombre}`),
+      (t.facturas || []).length ? h("p", {}, "Facturas: " + t.facturas.map((f) => f.codigo + (f.rectificada ? " (rectificada)" : "")).join(", ")) : null,
+      h("p", { class: "vacio" }, t.aviso)),
+    h("div", { class: "acciones no-imprimir" }, acciones));
+}
+
+function dialogoFacturarTicket(t, alCambiar) {
+  let tipo = "simplificada";
+  const campos = h("div", { class: "datos-fiscales" });
+  const pintaCampos = async () => {
+    if (tipo !== "completa") return campos.replaceChildren();
+    let c = null;
+    if (t.cliente_id) c = (await api("GET", `/api/clientes/${t.cliente_id}`)).cliente;
+    campos.replaceChildren(
+      h("label", {}, "Nombre o razón social", h("input", { name: "nombre", required: true, maxlength: 120, value: c ? c.fiscal_nombre || `${c.nombre} ${c.apellidos || ""}`.trim() : "" })),
+      h("label", {}, "NIF", h("input", { name: "nif", required: true, maxlength: 20, value: c ? c.fiscal_nif || "" : "" })),
+      h("label", {}, "Dirección", h("input", { name: "direccion", required: true, maxlength: 200, value: c ? c.fiscal_direccion || "" : "" })));
+  };
+  const seg = h("div", { class: "segmentado" }, [["simplificada", "Factura simplificada"], ["completa", "Factura con datos"]].map(([k, txt]) =>
+    h("button", { type: "button", class: k === tipo ? "activa" : null, onclick: intenta(async (ev) => { tipo = k; for (const b of seg.children) b.classList.toggle("activa", b === ev.currentTarget); await pintaCampos(); }) }, txt)));
+  const form = h("form", {},
+    h("h2", {}, `Factura del ticket ${t.numero}`),
+    h("p", { class: "tenue" }, `${euros(t.total_cent)} · ${fecha(t.fecha)}${t.cliente ? " · " + t.cliente : ""}`),
+    seg, campos,
+    h("div", { class: "acciones" },
+      h("button", { type: "button", class: "secundario", onclick: () => muestraTicket(t, alCambiar) }, "Volver"),
+      h("button", { type: "submit" }, "Emitir factura")));
+  form.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
-    const contado = aCent(valor(cierre, "contado")); const fondo = aCent(valor(cierre, "fondo") || "0");
-    if (!(contado >= 0) || !(fondo >= 0)) throw new Error("Pon el efectivo contado y el fondo en euros.");
-    if (!confirm("Después de cerrar no se puede cobrar en este día. ¿Cerrar la caja?")) return;
-    const c = await api("POST", "/api/caja/cierre", { dia: r.dia, efectivo_contado_cent: contado, fondo_inicial_cent: fondo });
-    avisa(c.diferencia_cent === 0 ? "Caja cerrada y cuadrada." : `Caja cerrada con descuadre de ${euros(c.diferencia_cent)}.`, c.diferencia_cent !== 0);
-    pintaCaja();
+    const cuerpo = { ticket_id: t.id, tipo };
+    if (tipo === "completa") cuerpo.destinatario = { nombre: valor(form, "nombre"), nif: valor(form, "nif"), direccion: valor(form, "direccion") };
+    const f = await api("POST", "/api/facturas", cuerpo);
+    avisa(`Factura ${f.codigo} emitida.`);
+    muestraFactura(f, alCambiar);
+    if (alCambiar) alCambiar();
   }));
-  return h("div", { class: "tarjeta" },
-    h("h2", {}, "Movimientos y cierre de hoy"),
-    r.stock_bajo.length ? h("p", { class: "alerta" }, "Stock bajo: " + r.stock_bajo.map((p) => `${p.nombre} (${p.stock})`).join(", ")) : null,
-    h("p", {}, `${r.tickets} tickets · total ${euros(r.total_cent)}`),
-    h("table", {}, h("tbody", {}, filas)),
-    h("h3", {}, "Tickets"),
-    r.tickets_dia.length ? h("table", {}, h("tbody", {}, r.tickets_dia.map((t) => h("tr", {},
-      h("td", {}, h("button", { type: "button", class: "enlace", onclick: intenta(async () => muestraTicket(await api("GET", `/api/tickets/${t.id}`))) }, t.numero)),
-      h("td", {}, t.fecha.slice(11)), h("td", {}, t.cliente || "—"), h("td", { class: "num" }, euros(t.total_cent)))))) : h("p", { class: "vacio" }, "Todavía no hay tickets."),
-    r.cerrada ? h("p", { class: "alerta" }, `Caja cerrada. Efectivo esperado ${euros(r.cierre.efectivo_esperado_cent)}, contado ${euros(r.cierre.efectivo_contado_cent)}, diferencia ${euros(r.cierre.diferencia_cent)}.`)
-      : puedeCerrar ? cierre : h("p", { class: "vacio" }, "El cierre lo hace recepción o administración."));
+  abreDialogo(form);
 }
 
-function muestraTicket(t) {
-  abreDialogo(h("div", { class: "ticket" },
-    h("div", { class: "centro" }, h("strong", {}, t.centro.nombre), t.centro.nif ? h("div", {}, "NIF " + t.centro.nif) : null, t.centro.direccion ? h("div", {}, t.centro.direccion) : null),
-    h("p", {}, `Ticket ${t.numero}`, h("br"), fecha(t.fecha), h("br"), t.cliente ? `Cliente: ${t.cliente}` : null),
-    h("table", {}, h("tbody", {}, t.lineas.map((l) => h("tr", {}, h("td", {}, `${l.cantidad} × ${l.descripcion}${l.bono_id ? " (bono)" : ""}`), h("td", { class: "num" }, euros(l.total_cent)))),
-      h("tr", {}, h("th", {}, "Total"), h("th", { class: "num" }, euros(t.total_cent))),
-      t.pagos.map((p) => h("tr", {}, h("td", {}, NOMBRE_FORMA[p.forma] || p.forma), h("td", { class: "num" }, euros(p.importe_cent)))))),
-    h("p", {}, `Le atendió: ${t.cobrado_por_nombre}`),
-    h("p", { class: "vacio" }, t.aviso)),
-  h("div", { class: "acciones no-imprimir" }, h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir"), h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
+function dialogoAnular(t, alCambiar) {
+  const vigente = (t.facturas || []).find((f) => !f.rectificada && f.tipo !== "rectificativa");
+  const pagos = t.pagos.map((p) => `${euros(p.importe_cent)} en ${(NOMBRE_FORMA[p.forma] || p.forma).toLowerCase()}`);
+  const efectos = [
+    pagos.length ? `Hay que devolver ${pagos.join(" y ")}.` : "No hay dinero que devolver (todo iba con bono).",
+    t.lineas.some((l) => l.tipo === "producto") ? "Los productos vuelven al stock." : null,
+    t.lineas.some((l) => l.tipo === "servicio" && l.bono_id) ? "Las sesiones de bono vuelven a su bono." : null,
+    t.lineas.some((l) => l.cita_id) ? "La cita vuelve a quedar pendiente de cobro." : null,
+    t.lineas.some((l) => l.tipo === "bono") ? "El bono vendido queda anulado (si no se ha gastado ninguna sesión)." : null,
+    vigente ? `Se emite la rectificativa de la factura ${vigente.codigo}.` : null,
+    "El ticket no se borra: queda como anulado, con tu nombre y el motivo."].filter(Boolean);
+  const form = h("form", {},
+    h("h2", {}, `Anular el ticket ${t.numero}`),
+    h("ul", { class: "efectos" }, efectos.map((e) => h("li", {}, e))),
+    h("label", {}, "Motivo", h("textarea", { name: "motivo", required: true, minlength: 5, maxlength: 300, rows: 2 })),
+    h("div", { class: "chips" }, ["Cobrado por error", "Cobrado dos veces", "Devolución del producto", "Servicio equivocado"].map((m) =>
+      h("button", { type: "button", class: "chip", onclick: () => { form.elements.motivo.value = m; form.elements.motivo.focus(); } }, m))),
+    h("div", { class: "acciones" },
+      h("button", { type: "button", class: "secundario", onclick: () => muestraTicket(t, alCambiar) }, "Volver"),
+      h("button", { type: "submit", class: "peligro" }, "Anular ticket")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const r = await api("POST", `/api/tickets/${t.id}/anular`, { motivo: valor(form, "motivo") });
+    const dev = Object.entries(r.devolver).map(([f, c]) => `${euros(c)} en ${(NOMBRE_FORMA[f] || f).toLowerCase()}`).join(" y ");
+    avisa(`Ticket ${r.ticket} anulado.${dev ? " Devuelve " + dev + "." : ""}${r.rectificativa ? " Rectificativa " + r.rectificativa + "." : ""}`);
+    await cargaCatalogo();
+    muestraTicket(r.detalle, alCambiar);
+    if (alCambiar) alCambiar();
+  }));
+  abreDialogo(form);
+}
+
+// Pestaña «Tickets y cierre»: lo cobrado de un día y su cierre.
+async function vistaTicketsCierre() {
+  const dia = estado.diaCaja && estado.diaCaja <= hoyISO() ? estado.diaCaja : hoyISO();
+  const r = await api("GET", "/api/caja?dia=" + dia);
+  const recarga = () => { if (estado.vista === "caja") pintaCaja(); };
+  const irA = (d) => { estado.diaCaja = d; pintaCaja(); };
+  const barraDia = h("div", { class: "barra-agenda" },
+    h("div", { class: "grupo-botones" },
+      h("button", { type: "button", class: "secundario", "aria-label": "Día anterior", onclick: () => irA(sumarDias(dia, -1)) }, "‹"),
+      h("button", { type: "button", class: "secundario", disabled: dia === hoyISO(), onclick: () => irA(hoyISO()) }, "Hoy"),
+      h("button", { type: "button", class: "secundario", "aria-label": "Día siguiente", disabled: dia >= hoyISO(), onclick: () => irA(sumarDias(dia, 1)) }, "›")),
+    h("h2", {}, fechaLarga(dia)),
+    h("input", { type: "date", value: dia, max: hoyISO(), "aria-label": "Elegir día", onchange: (ev) => { if (ev.target.value) irA(ev.target.value); } }));
+  const abrir = (t) => intenta(async () => muestraTicket(await api("GET", `/api/tickets/${t.id}`), recarga));
+  const tabla = r.tickets_dia.length ? h("table", { class: "tabla-tickets" },
+    h("thead", {}, h("tr", {}, h("th", {}, "Hora"), h("th", {}, "Ticket"), h("th", {}, "Cliente y concepto"), h("th", {}, "Pago"), h("th", { class: "num" }, "Total"), h("th", {}, ""))),
+    h("tbody", {}, r.tickets_dia.map((t) => h("tr", { class: t.anulado ? "anulado" : null, tabindex: "0", onclick: abrir(t), onkeydown: (ev) => { if (ev.key === "Enter") abrir(t)(); } },
+      h("td", { class: "num" }, t.fecha.slice(11, 16)),
+      h("td", {}, h("span", { class: "codigo" }, t.numero)),
+      h("td", { class: "concepto-ticket" }, h("strong", {}, t.cliente || "Venta de mostrador"), h("span", { class: "tenue" }, t.concepto || "")),
+      h("td", { class: "tenue" }, (t.formas || "").split(",").filter(Boolean).map((f) => NOMBRE_FORMA[f] || f).join(" + ") || "Bono"),
+      h("td", { class: "num importe" }, euros(t.total_cent)),
+      h("td", {}, t.anulado ? h("span", { class: "pastilla mal" }, "Anulado") : t.factura ? h("span", { class: "pastilla ok" }, t.factura) : null)))))
+    : h("div", { class: "vacio-grande" }, h("strong", {}, dia === hoyISO() ? "Todavía no hay tickets hoy" : "Este día no hubo tickets"),
+      h("span", { class: "tenue" }, "Lo que cobres aparecerá aquí, con su forma de pago."),
+      dia === hoyISO() && !r.cerrada ? h("button", { type: "button", onclick: () => { estado.pestanaCaja = "cobrar"; pintaCaja(); } }, "Ir a cobrar") : null);
+  return h("div", {}, barraDia,
+    h("div", { class: "caja-dia" },
+      h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Tickets"),
+        h("span", { class: "tenue" }, `${r.tickets} cobrado${r.tickets === 1 ? "" : "s"}${r.anulados ? ` · ${r.anulados} anulado${r.anulados === 1 ? "" : "s"}` : ""}`)), tabla),
+      panelCierre(r, recarga)));
+}
+
+function panelCierre(r, recarga) {
+  const formas = Object.entries(r.por_forma);
+  const maximo = Math.max(1, ...formas.map(([, c]) => c));
+  const desglose = h("div", { class: "desglose-formas" }, formas.map(([f, c]) => h("div", { class: `forma-fila${c ? "" : " cero"}` },
+    h("span", {}, NOMBRE_FORMA[f] || f), h("div", { class: "barra-forma", "aria-hidden": "true" }, h("span", { style: `width:${(c / maximo) * 100}%` })), h("strong", { class: "num" }, euros(c)))),
+    h("div", { class: "forma-fila total" }, h("span", {}, "Total cobrado"), h("span", {}), h("strong", { class: "num" }, euros(r.total_cent))));
+  const anulados = r.anulados ? h("p", { class: "tenue pequeno" }, `${r.anulados} ticket${r.anulados === 1 ? "" : "s"} anulado${r.anulados === 1 ? "" : "s"} (${euros(r.anulado_cent)}) no cuenta${r.anulados === 1 ? "" : "n"}.`) : null;
+  const panel = h("section", { class: "tarjeta cierre" }, h("h2", {}, "Cierre del día"), desglose, anulados);
+  if (r.cerrada) {
+    const c = r.cierre;
+    const cuadra = c.diferencia_cent === 0;
+    panel.append(
+      h("div", { class: `estado-cierre ${cuadra ? "ok" : "descuadre"}` }, h("strong", {}, cuadra ? "Caja cerrada y cuadrada" : `Caja cerrada con ${c.diferencia_cent > 0 ? "sobrante" : "faltante"} de ${euros(Math.abs(c.diferencia_cent))}`),
+        h("span", {}, `Cerrada el ${fecha(c.cerrado_en)}`)),
+      cuentaEfectivo(c.fondo_inicial_cent, r.por_forma.efectivo, c.efectivo_contado_cent),
+      h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => imprimeCierre(r) }, "Imprimir el cierre")));
+    return panel;
+  }
+  if (!esGestion()) { panel.append(h("p", { class: "vacio" }, "El cierre lo hace recepción o dirección.")); return panel; }
+  const fondo = h("input", { inputmode: "decimal", value: "0,00", "aria-label": "Fondo inicial en euros" });
+  const contado = h("input", { inputmode: "decimal", placeholder: "0,00", "aria-label": "Efectivo contado en euros" });
+  const cuenta = h("div", {});
+  const actualiza = () => {
+    const f = aCent(fondo.value || "0"); const k = contado.value.trim() === "" ? null : aCent(contado.value);
+    cuenta.replaceChildren(cuentaEfectivo(f >= 0 ? f : 0, r.por_forma.efectivo, k !== null && k >= 0 ? k : null));
+  };
+  fondo.addEventListener("input", actualiza); contado.addEventListener("input", actualiza);
+  const cerrar = h("button", { type: "button", class: "grande", onclick: intenta(async () => {
+    const f = aCent(fondo.value || "0"); const k = aCent(contado.value);
+    if (!(f >= 0)) throw new Error("Escribe el fondo inicial en euros, por ejemplo 100,00.");
+    if (contado.value.trim() === "" || !(k >= 0)) throw new Error("Cuenta el efectivo del cajón y escríbelo, por ejemplo 245,50.");
+    const dif = k - (f + r.por_forma.efectivo);
+    const ok = await confirma(`Cerrar la caja del ${fecha(r.dia)}`,
+      [`Cobrado: ${euros(r.total_cent)} en ${r.tickets} ticket${r.tickets === 1 ? "" : "s"}.`, `Efectivo: debería haber ${euros(f + r.por_forma.efectivo)} y has contado ${euros(k)}${dif === 0 ? " (cuadra)." : dif > 0 ? ` (sobran ${euros(dif)}).` : ` (faltan ${euros(-dif)}).`}`, "Después de cerrar ya no se puede cobrar ni anular en este día."],
+      "Cerrar la caja");
+    if (!ok) return;
+    const c = await api("POST", "/api/caja/cierre", { dia: r.dia, efectivo_contado_cent: k, fondo_inicial_cent: f });
+    avisa(c.diferencia_cent === 0 ? "Caja cerrada y cuadrada." : `Caja cerrada con descuadre de ${euros(c.diferencia_cent)}.`, c.diferencia_cent !== 0);
+    recarga();
+  }) }, "Cerrar la caja");
+  panel.append(
+    h("h3", {}, "Efectivo del cajón"),
+    h("div", { class: "fila" }, h("label", {}, "Fondo al abrir (€)", fondo), h("label", {}, "Contado ahora (€)", contado)),
+    cuenta, cerrar);
+  actualiza();
+  return panel;
+}
+
+// Cuenta del efectivo: fondo + cobrado en efectivo = debería haber; contado y diferencia.
+function cuentaEfectivo(fondo, cobrado, contado) {
+  const esperado = fondo + cobrado;
+  const dif = contado === null ? null : contado - esperado;
+  return h("dl", { class: "cuenta-efectivo" },
+    h("div", {}, h("dt", {}, "Fondo al abrir"), h("dd", {}, euros(fondo))),
+    h("div", {}, h("dt", {}, "+ Cobrado en efectivo"), h("dd", {}, euros(cobrado))),
+    h("div", { class: "subtotal" }, h("dt", {}, "= Debería haber"), h("dd", {}, euros(esperado))),
+    contado === null ? null : h("div", {}, h("dt", {}, "Contado"), h("dd", {}, euros(contado))),
+    dif === null ? null : h("div", { class: `diferencia ${dif === 0 ? "ok" : "mal"}` }, h("dt", {}, dif === 0 ? "Cuadra" : dif > 0 ? "Sobran" : "Faltan"), h("dd", {}, dif === 0 ? "✓" : euros(Math.abs(dif)))));
+}
+
+function imprimeCierre(r) {
+  const c = r.cierre;
+  abreDialogo(h("article", { class: "documento-factura" },
+    h("div", { class: "cabecera-doc" }, h("div", { class: "emisor" }, h("strong", {}, estado.cat.centro.nombre), estado.cat.centro.nif ? h("span", {}, "NIF " + estado.cat.centro.nif) : null),
+      h("div", { class: "titulo-factura" }, h("span", { class: "tenue" }, "Cierre de caja"), h("strong", {}, fecha(r.dia)), h("span", {}, "Cerrada el " + fecha(c.cerrado_en)))),
+    h("table", { class: "lineas-factura" }, h("tbody", {},
+      Object.entries(r.por_forma).map(([f, v]) => h("tr", {}, h("td", {}, NOMBRE_FORMA[f] || f), h("td", { class: "num" }, euros(v)))),
+      h("tr", {}, h("th", {}, `Total (${r.tickets} tickets)`), h("th", { class: "num" }, euros(r.total_cent))),
+      r.anulados ? h("tr", {}, h("td", {}, `Anulados (${r.anulados}, no cuentan)`), h("td", { class: "num" }, euros(r.anulado_cent))) : null)),
+    cuentaEfectivo(c.fondo_inicial_cent, r.por_forma.efectivo, c.efectivo_contado_cent)),
+  h("div", { class: "acciones no-imprimir" }, h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF"), h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
+}
+
+// Confirmación propia (en lugar de confirm del navegador). Devuelve true si se acepta.
+function confirma(titulo, lineas, boton, peligro = false) {
+  return new Promise((resolver) => {
+    const d = document.getElementById("dialogo");
+    const fin = (v) => { d.removeEventListener("close", alCerrar); resolver(v); };
+    const alCerrar = () => fin(false);
+    d.addEventListener("close", alCerrar);
+    abreDialogo(h("h2", {}, titulo), h("ul", { class: "efectos" }, lineas.map((l) => h("li", {}, l))),
+      h("div", { class: "acciones" },
+        h("button", { type: "button", class: "secundario", onclick: () => { fin(false); cierraDialogo(); } }, "Volver"),
+        h("button", { type: "button", class: peligro ? "peligro" : null, onclick: () => { fin(true); cierraDialogo(); } }, boton)));
+  });
+}
+
+// Pestaña «Facturas»: listado por fechas con totales, libro para la gestoría, datos fiscales y series.
+function rangoFacturas(clave) {
+  const hoy = hoyISO(); const a = Number(hoy.slice(0, 4)); const m = Number(hoy.slice(5, 7));
+  const iso = (y, mm, d) => `${y}-${String(mm).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  const finMes = (y, mm) => new Date(y, mm, 0).getDate();
+  if (clave === "mes_pasado") { const y = m === 1 ? a - 1 : a; const mm = m === 1 ? 12 : m - 1; return [iso(y, mm, 1), iso(y, mm, finMes(y, mm))]; }
+  if (clave === "trimestre") { const t0 = Math.floor((m - 1) / 3) * 3 + 1; return [iso(a, t0, 1), hoy]; }
+  if (clave === "anio") return [iso(a, 1, 1), hoy];
+  return [iso(a, m, 1), hoy];
+}
+
+async function vistaFacturas() {
+  if (!estado.rangoFacturas) estado.rangoFacturas = { clave: "mes", desde: rangoFacturas("mes")[0], hasta: rangoFacturas("mes")[1] };
+  const rg = estado.rangoFacturas;
+  const [r, conf] = await Promise.all([api("GET", `/api/facturas?desde=${rg.desde}&hasta=${rg.hasta}`), api("GET", "/api/facturacion")]);
+  const recarga = () => { if (estado.vista === "caja") pintaCaja(); };
+  const elige = (clave) => { const [d, hh] = rangoFacturas(clave); estado.rangoFacturas = { clave, desde: d, hasta: hh }; pintaCaja(); };
+  const desde = h("input", { type: "date", value: rg.desde, "aria-label": "Desde", onchange: (ev) => { if (ev.target.value) { estado.rangoFacturas = { ...rg, clave: null, desde: ev.target.value }; pintaCaja(); } } });
+  const hasta = h("input", { type: "date", value: rg.hasta, "aria-label": "Hasta", onchange: (ev) => { if (ev.target.value) { estado.rangoFacturas = { ...rg, clave: null, hasta: ev.target.value }; pintaCaja(); } } });
+  const descargar = h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
+    const resp = await fetch(`/api/facturas/libro.csv?desde=${rg.desde}&hasta=${rg.hasta}`, { headers: { Authorization: "Bearer " + estado.token } });
+    if (!resp.ok) { let m = "No se ha podido descargar el libro."; try { m = (await resp.json()).detalle || m; } catch { /* nada */ } throw new Error(m); }
+    const url = URL.createObjectURL(await resp.blob());
+    const a = h("a", { href: url, download: `libro-facturas-${rg.desde}-${rg.hasta}.csv` });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    avisa("Libro de facturas descargado: ábrelo con la hoja de cálculo o envíalo a la gestoría.");
+  }) }, "Descargar libro (CSV)");
+  const filtros = h("div", { class: "filtros-agenda filtros-facturas" },
+    h("div", { class: "chips" }, [["mes", "Este mes"], ["mes_pasado", "Mes pasado"], ["trimestre", "Este trimestre"], ["anio", "Este año"]].map(([k, t]) =>
+      h("button", { type: "button", class: `chip${rg.clave === k ? " activa" : ""}`, "aria-pressed": String(rg.clave === k), onclick: () => elige(k) }, t))),
+    h("div", { class: "rango" }, desde, h("span", { class: "tenue" }, "a"), hasta), descargar);
+  const t = r.totales;
+  const cifras = h("div", { class: "kpis kpis-facturas" },
+    [["Facturas", String(t.numero)], ["Base imponible", euros(t.base_cent)], ["IVA", euros(t.cuota_cent)], ["Exento", euros(t.exento_cent)], ["Total", euros(t.total_cent)]].map(([e, v]) =>
+      h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, e), h("strong", {}, v))));
+  const abrir = (f) => intenta(async () => muestraFactura(await api("GET", `/api/facturas/${f.id}`), recarga));
+  const tabla = r.facturas.length ? h("table", { class: "tabla-tickets" },
+    h("thead", {}, h("tr", {}, h("th", {}, "Fecha"), h("th", {}, "Número"), h("th", {}, "Tipo"), h("th", {}, "Cliente"), h("th", { class: "num" }, "Total"), h("th", {}, ""))),
+    h("tbody", {}, r.facturas.map((f) => h("tr", { tabindex: "0", class: f.rectificada_por ? "rectificada" : null, onclick: abrir(f), onkeydown: (ev) => { if (ev.key === "Enter") abrir(f)(); } },
+      h("td", { class: "num" }, fecha(f.fecha)),
+      h("td", {}, h("span", { class: "codigo" }, f.codigo)),
+      h("td", {}, h("span", { class: `pastilla ${f.tipo === "rectificativa" ? "aviso" : f.tipo === "completa" ? "conf" : "gris"}` }, TIPO_FACTURA_CORTO[f.tipo])),
+      h("td", { class: "concepto-ticket" }, h("strong", {}, f.destinatario_nombre || f.cliente || "Sin cliente"), f.destinatario_nif ? h("span", { class: "tenue" }, "NIF " + f.destinatario_nif) : null),
+      h("td", { class: "num importe" }, euros(f.total_cent)),
+      h("td", { class: "tenue pequeno" }, f.rectificada_por ? `Rectificada por ${f.rectificada_por}` : f.rectifica ? `Rectifica ${f.rectifica}` : "")))))
+    : h("div", { class: "vacio-grande" }, h("strong", {}, "No hay facturas en estas fechas"), h("span", { class: "tenue" }, "Al cobrar, elige «Factura» o «Factura con datos». También puedes facturar un ticket desde «Tickets y cierre»."));
+  return h("div", {}, filtros, cifras,
+    h("div", { class: "caja-dia" }, h("section", { class: "tarjeta" }, tabla), panelFacturacion(conf, recarga)));
+}
+
+function panelFacturacion(conf, recarga) {
+  const esAdmin = estado.yo.rol === "admin";
+  const emisor = conf.emisor || {};
+  const datos = esAdmin ? h("form", {},
+    h("label", {}, "NIF del centro", h("input", { name: "nif", value: emisor.nif || "", required: true, maxlength: 20 })),
+    h("label", {}, "Dirección fiscal", h("input", { name: "direccion", value: emisor.direccion || "", required: true, maxlength: 200 })),
+    h("button", { type: "submit", class: "secundario" }, "Guardar datos fiscales"))
+    : h("dl", { class: "cuenta-efectivo" }, h("div", {}, h("dt", {}, "NIF"), h("dd", {}, emisor.nif || "Sin poner")), h("div", {}, h("dt", {}, "Dirección"), h("dd", {}, emisor.direccion || "Sin poner")));
+  if (esAdmin) datos.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    await api("PUT", "/api/facturacion/emisor", { nif: valor(datos, "nif"), direccion: valor(datos, "direccion") });
+    await cargaCatalogo(); avisa("Datos fiscales guardados."); recarga();
+  }));
+  const series = h("ul", { class: "series" }, conf.series.map((s) => h("li", {}, h("span", { class: "codigo" }, s.codigo), h("span", {}, s.descripcion), s.activa ? null : h("span", { class: "pastilla gris" }, "Inactiva"))));
+  let nueva = null;
+  if (esAdmin) {
+    nueva = h("details", { class: "bloque-caja" }, h("summary", {}, "Nueva serie"),
+      h("form", { class: "fila" },
+        h("label", {}, "Letras", h("input", { name: "codigo", required: true, maxlength: 4, pattern: "[A-Za-z]{1,4}", style: "text-transform:uppercase" })),
+        h("label", {}, "Tipo", h("select", { name: "tipo" }, h("option", { value: "simplificada" }, "Simplificada"), h("option", { value: "completa" }, "Completa"), h("option", { value: "rectificativa" }, "Rectificativa"))),
+        h("label", {}, "Descripción", h("input", { name: "descripcion", required: true, maxlength: 120 })),
+        h("button", { type: "submit", class: "secundario" }, "Crear serie")));
+    const f = nueva.querySelector("form");
+    f.addEventListener("submit", intenta(async (ev) => {
+      ev.preventDefault();
+      await api("POST", "/api/facturacion/series", { codigo: valor(f, "codigo").toUpperCase(), tipo: valor(f, "tipo"), descripcion: valor(f, "descripcion") });
+      avisa("Serie creada."); recarga();
+    }));
+  }
+  return h("aside", { class: "tarjeta" },
+    h("h2", {}, "Datos para facturar"),
+    !emisor.nif || !emisor.direccion ? h("p", { class: "alerta" }, "Faltan el NIF y la dirección del centro: sin ellos no se puede facturar.") : null,
+    datos,
+    h("h3", {}, "Series"), series, nueva,
+    h("p", { class: "tenue pequeno" }, "VERI*FACTU: desactivado hasta tener la especificación oficial de la AEAT y la declaración responsable. Revisa los textos y tipos de IVA con tu asesor fiscal."));
 }
 
 // ---------- módulos del sector en la ficha (C3) ----------
@@ -1353,6 +1730,7 @@ function saludo() { const h0 = new Date().getHours(); return h0 < 14 ? "Buenos d
 function cobrarCita(c) {
   estado.caja = [{ tipo: "servicio", ref_id: c.servicio_id, cantidad: 1, cita_id: c.id, descripcion: `${c.servicio} · cita de las ${c.inicio.slice(11, 16)}`, precio_cent: c.precio_cent }];
   estado.clienteCaja = { id: c.cliente_id, nombre: c.cliente };
+  estado.datosFiscalesCaja = null; estado.pestanaCaja = "cobrar";
   muestra("caja");
 }
 
@@ -1385,7 +1763,7 @@ async function pintaHoy() {
     h("div", { class: "cabecera-vista" },
       h("div", {}, h("h1", {}, `${saludo()}, ${estado.yo.nombre.split(" ")[0]}`), h("p", { class: "tenue" }, fechaLarga(r.dia))),
       h("div", { class: "acciones-cabecera" },
-        h("button", { type: "button", class: "secundario", onclick: () => { estado.caja = []; estado.clienteCaja = null; muestra("caja"); } }, "Venta rápida"),
+        h("button", { type: "button", class: "secundario", onclick: () => { estado.caja = []; estado.clienteCaja = null; estado.pestanaCaja = "cobrar"; muestra("caja"); } }, "Venta rápida"),
         h("button", { type: "button", onclick: () => dialogoCita({ inicio: `${hoyISO()}T${ya.slice(11, 13)}:00` }) }, "Nueva cita"))),
     h("div", { class: "kpis" },
       kpi("Citas de hoy", String(r.total_citas), `${r.atendidas} atendidas · ${pendientes} por venir`, () => { estado.dia = r.dia; muestra("agenda"); }),
@@ -1438,7 +1816,7 @@ function preparaBuscador() {
     if (document.getElementById("dialogo").open) return;
     if (ev.key === "/") { ev.preventDefault(); campo.focus(); }
     else if (ev.key === "n" || ev.key === "N") { ev.preventDefault(); dialogoCita({ inicio: `${estado.vista === "agenda" ? estado.dia : hoyISO()}T10:00` }); }
-    else if (ev.key === "c" || ev.key === "C") { ev.preventDefault(); muestra("caja"); }
+    else if (ev.key === "c" || ev.key === "C") { ev.preventDefault(); estado.pestanaCaja = "cobrar"; muestra("caja"); }
     else if (ev.key === "h" || ev.key === "H") { ev.preventDefault(); muestra("hoy"); }
     else if (ev.key === "a" || ev.key === "A") { ev.preventDefault(); muestra("agenda"); }
   });

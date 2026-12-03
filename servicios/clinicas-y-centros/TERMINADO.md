@@ -18,9 +18,9 @@ Estados: ✘ no hecho · ◐ hecho por detrás pero sin pantalla o a medias · �
 | N8 | Avisos automáticos con interruptor: cumpleaños, clientes que llevan tiempo sin venir, reseña en Google, facturas sin cobrar | Pruebas y pantalla de interruptores | ◐ (sin pantalla) |
 | N9 | Fichas de cliente con búsqueda rápida, alergias y avisos visibles en la agenda, fotos y documentos, historial | Pruebas y captura | ✔ (04/12, B0: pestaña «Citas y cobros» como línea de tiempo por meses con próximas citas, ticket de cada cita y ventas sueltas; resumen, bonos con barra y documentos (facturas, consentimientos y presupuestos) que se abren desde la ficha; [ficha](../../docs/informes/capturas/2026-12-04/peluqueria-ficha-historial-1440.png), [tableta](../../docs/informes/capturas/2026-12-04/peluqueria-ficha-historial-820.png)) |
 | N10 | Consentimientos firmados con el dedo en la tablet; PDF con firma, fecha y hora en la ficha | Prueba y PDF de ejemplo | ◐ (sin PDF) |
-| N11 | Bonos de sesiones: vender, gastar, ver lo que queda | Pruebas y captura | ◐ |
-| N12 | Caja: cobrar servicios y productos, varias formas de pago, ticket o factura, anular, cierre del día con descuadre | Pruebas y captura | ◐ (03/12: caja táctil y pago repartido hechos; falta botón factura y anular) |
-| N13 | Facturación: series, simplificada y completa, rectificativa, exención por servicio, libro para la gestoría | Pruebas | ◐ (falta en pantalla) |
+| N11 | Bonos de sesiones: vender, gastar, ver lo que queda | Pruebas y captura | ✔ (04/12, B1: vender desde la caja; gastar una sesión desde la caja con o sin cita («Gastar una sesión» en el ticket, sin pasar de las que quedan); lo que queda, con barra, en la caja y en la ficha; si el ticket se anula, la sesión vuelve; `test_centros_caja_completa.py`; [caja con bono](../../docs/informes/capturas/2026-12-04/peluqueria-caja-cobrar-1440.png)) |
+| N12 | Caja: cobrar servicios y productos, varias formas de pago, ticket o factura, anular, cierre del día con descuadre | Pruebas y captura | ✔ (04/12, B1: «Ticket, Factura o Factura con datos» al cobrar, en la misma operación; anular con motivo, que dice antes qué pasa y devuelve stock, sesiones y cita y emite la rectificativa; tickets de cualquier día; cierre con la cuenta del efectivo en vivo y confirmación; cierre imprimible; [cobrar](../../docs/informes/capturas/2026-12-04/peluqueria-caja-cobrar-1440.png), [tableta](../../docs/informes/capturas/2026-12-04/peluqueria-caja-cobrar-820.png), [anular](../../docs/informes/capturas/2026-12-04/peluqueria-caja-anular-1440.png), [cierre](../../docs/informes/capturas/2026-12-04/peluqueria-caja-tickets-cierre-1440.png), [cerrada](../../docs/informes/capturas/2026-12-04/peluqueria-caja-dia-cerrado-1440.png)) |
+| N13 | Facturación: series, simplificada y completa, rectificativa, exención por servicio, libro para la gestoría | Pruebas | ✔ (04/12, B1: pestaña «Facturas» con periodo, totales, factura imprimible, rectificar con motivo, libro CSV descargable, NIF del centro y series; datos fiscales en la ficha; [listado](../../docs/informes/capturas/2026-12-04/peluqueria-caja-facturas-1440.png), [factura](../../docs/informes/capturas/2026-12-04/peluqueria-caja-factura-1440.png), [exenta en dental](../../docs/informes/capturas/2026-12-04/dental-caja-factura-1440.png), [PDF de ejemplo](../../docs/informes/capturas/2026-12-04/peluqueria-factura-ejemplo.pdf). Sin VERI*FACTU: N14) |
 | N14 | VERI*FACTU: huella encadenada, QR en el ticket y la factura, envío con el certificado del cliente | Pruebas contra los ejemplos de la AEAT | ✘ (faltan los PDF de la AEAT) |
 | N15 | Gastos e impuestos del centro (gastos por categoría, IVA trimestral orientativo) | Pruebas | ✘ |
 | N16 | Productos y stock con mínimo y aviso; ventas que descuentan | Pruebas y captura | ◐ |
@@ -30,15 +30,15 @@ Estados: ✘ no hecho · ◐ hecho por detrás pero sin pantalla o a medias · �
 | N20 | Copias cada noche a una carpeta, 30 días, restaurar | Prueba de restauración | ✘ |
 | N21 | Tablets y móviles por la wifi con QR para entrar | Prueba y captura en 820×1180 | ◐ (sin QR) |
 | N22 | Importar clientes desde Excel o CSV; exportar todo | Pruebas | ✘ |
-| N23 | Estilo de [ESTILO.md](ESTILO.md) en todas las pantallas, en ordenador y tablet | Capturas | ◐ (base hecha el 03/12; 04/12, B0: agenda, detalle de cita, buscar hueco y ficha revisados en 1440 y 820; dinero siempre «1.234,50 €» y fechas «03/12/2026» en todas las pantallas; contraste del texto tenue subido a 4,5:1. Faltan caja y gestión, B1 y B2) |
+| N23 | Estilo de [ESTILO.md](ESTILO.md) en todas las pantallas, en ordenador y tablet | Capturas | ◐ (base hecha el 03/12; 04/12, B0: agenda, detalle de cita, buscar hueco y ficha revisados en 1440 y 820; dinero siempre «1.234,50 €» y fechas «03/12/2026» en todas las pantallas; contraste del texto tenue subido a 4,5:1. 04/12, B1: caja (cobrar, tickets y cierre, facturas) en 1440 y 820. Falta gestión, B2) |
 
 ## Listón de producto (los ocho, además de su lista)
 | # | Qué tiene que hacer | Estado |
 |---|---|---|
 | P1 | Pantalla «Hoy» al entrar: citas del día, llegadas, pendiente de cobrar, avisos y caja | ✔ (03/12, de día; `test_centros_hoy.py`) |
 | P2 | Búsqueda global de clientes desde cualquier pantalla y atajos de teclado en recepción | ✔ (03/12, de día; comprobado con Playwright) |
-| P3 | Confirmaciones, estados de carga, vacío y error cuidados; confirmar o deshacer antes de borrar o anular | ◐ |
-| P4 | Datos de demostración ricos e inventados (semanas de citas, historial, bonos, tickets, facturas) | ◐ (03/12: todo salvo facturas emitidas) |
+| P3 | Confirmaciones, estados de carga, vacío y error cuidados; confirmar o deshacer antes de borrar o anular | ◐ (04/12, B1: en la caja, confirmación propia antes de anular un ticket y de cerrar la caja, estados vacíos con acción y avisos «Cobrado…», «Ticket anulado. Devuelve…»; falta revisar el resto de pantallas, B6) |
+| P4 | Datos de demostración ricos e inventados (semanas de citas, historial, bonos, tickets, facturas) | ✔ (04/12, B1: la demo completa trae NIF del centro, unas 100 facturas con completas y una rectificativa, dos tickets anulados y sesiones de bono gastadas) |
 | P5 | Revisión «¿parece un producto de 10.000 €?» con capturas en ordenador y tablet: quien paga 2.000 € siente que se lleva una ganga | ✘ |
 
 ## Peluquería (peluquerías y barberías)

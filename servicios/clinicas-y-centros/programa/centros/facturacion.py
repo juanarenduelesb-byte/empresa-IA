@@ -221,12 +221,16 @@ def rectificar(
         return _insertar(conn, {
             "serie": codigo_serie, "anio": anio, "numero": numero, "codigo": codigo, "tipo": "rectificativa",
             "fecha": fecha, "ticket_id": original["ticket_id"], "rectifica_id": factura_id,
-            "motivo": f"Rectifica la factura {original['codigo']} del {original['fecha']}: {motivo}",
+            "motivo": f"Rectifica la factura {original['codigo']} del {_fecha_es(original['fecha'])}: {motivo}",
             "emisor_nombre": emisor["nombre"], "emisor_nif": emisor["nif"], "emisor_direccion": emisor["direccion"],
             "cliente_id": original["cliente_id"], "destinatario_nombre": original["destinatario_nombre"],
             "destinatario_nif": original["destinatario_nif"],
             "destinatario_direccion": original["destinatario_direccion"], "emitida_por": emitida_por,
         }, lineas)
+
+
+def _fecha_es(iso: str) -> str:
+    return f"{iso[8:10]}/{iso[5:7]}/{iso[:4]}"
 
 
 def factura_completa(conn: sqlite3.Connection, factura_id: int) -> dict:

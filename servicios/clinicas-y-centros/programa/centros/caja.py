@@ -82,7 +82,8 @@ def _linea_servicio(conn, ln: Linea, cliente_id: int | None, momento: str):
         precio = servicio["precio_cent"] if ln.precio_unit_cent is None else ln.precio_unit_cent
     if ln.cita_id is not None:
         conn.execute("UPDATE cita SET estado = 'hecha' WHERE id = ?", (ln.cita_id,))
-    return servicio["nombre"], precio, persona
+    nombre = servicio["nombre"] + (" · sesión de bono" if ln.bono_id is not None else "")
+    return nombre, precio, persona
 
 
 def _linea_producto(conn, ln: Linea):

@@ -83,6 +83,7 @@ def test_anular_con_factura_emite_rectificativa_y_todo_o_nada(conn, ids):
     assert hecho["rectificativa"] == "R2027-00001"
     r = conn.execute("SELECT * FROM factura WHERE rectifica_id = ?", (fid,)).fetchone()
     assert r["total_cent"] == -2420 and "La clienta no quería el servicio" in r["motivo"]
+    assert "del 11/01/2027" in r["motivo"]  # fecha en formato español en el documento
     assert facturacion.factura_vigente(conn, t) is None
 
     # Caja cerrada: no se anula y no queda nada a medias.
@@ -138,6 +139,8 @@ def test_gastar_sesion_sin_cita_y_devolverla_al_anular(conn, ids):
     assert bonos.restantes(conn, bono) == 1
     uso = conn.execute("SELECT * FROM bono_uso").fetchone()
     assert uso["cita_id"] is None and uso["ticket_id"] == t
+    linea = conn.execute("SELECT descripcion, total_cent FROM linea_ticket WHERE ticket_id = ?", (t,)).fetchone()
+    assert linea["descripcion"].endswith("· sesión de bono") and linea["total_cent"] == 0
     assert conn.execute("SELECT total_cent FROM ticket WHERE id = ?", (t,)).fetchone()["total_cent"] == 0
     anular(conn, t, "Sesión apuntada a la clienta equivocada", ids["admin"], f"{LUNES}T11:30")
     assert bonos.restantes(conn, bono) == 2

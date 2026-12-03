@@ -2,7 +2,7 @@
 
 Código del núcleo común de los ocho programas de la familia ([arquitectura](../../02-arquitectura-centros.md), D-040 y D-041, **propuestas**). Paquete Python `centros`; pruebas en `tests/centros/`. **Solo datos inventados.**
 
-**Estado (03/12/2026):** hecho el núcleo de datos y reglas (tarea C1), el programa que se abre en el navegador: primer arranque, entrada con PIN, agenda, fichas de cliente y caja con ticket (tarea C2), los módulos de Peluquería y Estética (tarea C3), los de Dental (tarea C4) y la facturación (tarea C5), con VERI*FACTU solo como interfaz desactivada hasta leer la especificación oficial de la AEAT. No se puede vender: ver [01-por-donde-empezar.md](../../01-por-donde-empezar.md).
+**Estado (04/12/2026):** hecho el núcleo de datos y reglas (tarea C1), el programa que se abre en el navegador: primer arranque, entrada con PIN, agenda, fichas de cliente y caja con ticket (tarea C2), los módulos de Peluquería y Estética (tarea C3), los de Dental (tarea C4) y la facturación (tarea C5) con su pantalla en la caja (B1, 04/12), con VERI*FACTU solo como interfaz desactivada hasta leer la especificación oficial de la AEAT. No se puede vender: ver [01-por-donde-empezar.md](../../01-por-donde-empezar.md).
 
 ## Qué hay
 
@@ -14,7 +14,7 @@ Código del núcleo común de los ocho programas de la familia ([arquitectura](.
 | `centros/perfiles/*.json` y `perfiles.py` | Perfiles de peluquería, estética y dental (nombre de la sala, servicios y productos con `"precio_ejemplo": true`, campos de ficha, módulos, consentimientos) y alta del centro a partir de uno |
 | `centros/agenda.py` | Crear, mover y anular citas sin solapes por persona ni por sala y dentro del horario; primer hueco o varios huecos libres para un servicio; confirmar, llegada y «no vino»; estado que se ve en pantalla |
 | `centros/bonos.py` | Bonos de N sesiones: una sesión por cita, del mismo cliente y servicio, sin caducar |
-| `centros/caja.py` | Cobro de servicios, productos y bonos con ticket correlativo por año; cierre del día por forma de pago con descuadre de efectivo |
+| `centros/caja.py` | Cobro de servicios, productos y bonos con ticket correlativo por año; anular un ticket con motivo; cierre del día por forma de pago con descuadre de efectivo |
 | `centros/clientes.py` | Alta, cambios y búsqueda de clientes; la ficha solo admite los campos del perfil con su tipo; registro de quién crea, ve o cambia cada ficha |
 | `centros/migraciones/0002_acceso_ficha.sql` | Registro de accesos a las fichas, que no se puede cambiar ni borrar (disparadores) |
 | `centros/app.py` | Servidor FastAPI: API JSON y la interfaz en la misma app, entrada con PIN, sesiones y límite de intentos |
@@ -32,6 +32,7 @@ Código del núcleo común de los ocho programas de la familia ([arquitectura](.
 | `centros/demo.py` y `centros/__main__.py` | Centro inventado para enseñar el programa (`crear_demo_completa`, con semanas de actividad; `crear_demo`, mínimo para las pruebas) y arranque con `python -m centros` |
 | `centros/migraciones/0006_llegada.sql` | Hora de llegada del cliente en la cita (recepción la marca con un toque) |
 | `centros/migraciones/0007_confirmada.sql` | Hora a la que la recepción apunta que el cliente confirma la cita (estado «confirmada»; nada se envía) |
+| `centros/migraciones/0008_caja_completa.sql` | Anulación del ticket (quién, cuándo y motivo; un anulado no vuelve atrás y ningún ticket se borra), datos fiscales del cliente, bono anulado, sesión de bono sin cita (con el ticket que la gastó) y movimiento de stock «anulación» |
 | `centros/migraciones/0005_facturacion.sql` | Series, facturas y sus líneas (sin cambios ni borrado), configuración fiscal (VERI*FACTU solo desactivado) y registro de facturación preparado |
 | `centros/facturacion.py` | Factura simplificada y completa de un ticket, rectificativa por diferencias, desglose de IVA y exención, libro de facturas en CSV |
 | `centros/verifactu.py` | Interfaz de VERI*FACTU desactivada: sin formato hasta leer la especificación oficial de la AEAT |
@@ -47,7 +48,9 @@ Código del núcleo común de los ocho programas de la familia ([arquitectura](.
 - **Dinero en céntimos enteros**; horas locales del centro en texto `AAAA-MM-DDTHH:MM`.
 - Dos citas se solapan si una empieza antes de que acabe la otra; la que empieza justo cuando acaba otra no solapa. Las anuladas no ocupan.
 - El primer hueco prueba en pasos de 15 minutos desde la apertura de cada tramo y nunca parte un servicio entre la mañana y la tarde.
-- Cada cobro es todo o nada: si falta stock, el bono no vale o los pagos no suman el total, no queda ticket, ni stock descontado, ni sesión gastada.
+- Cada cobro es todo o nada: si falta stock, el bono no vale o los pagos no suman el total, no queda ticket, ni stock descontado, ni sesión gastada. Si se pide factura al cobrar, cobro y factura van en la misma operación (`db.transaccion` se puede anidar con puntos de guardado): si la factura no se puede emitir (por ejemplo, sin NIF del centro), tampoco queda el cobro.
+- **Anular un ticket** (recepción o dirección, con motivo de al menos 5 letras): deja de contar en la caja y en las comisiones, el stock vendido vuelve (movimiento «anulación»), las sesiones de bono gastadas vuelven a su bono, la cita vuelve a pendiente de cobro y, si tenía factura, se emite su rectificativa con el mismo motivo. No se anula el ticket de un día con la caja cerrada ni el que vendió un bono con sesiones gastadas. El ticket no se borra (disparadores).
+- **Sesión de bono sin cita:** desde la caja se puede gastar una sesión de un bono del cliente del ticket aunque no haya cita (mismo cliente y servicio, sin caducar ni anular).
 - Con la caja del día cerrada no se cobra en ese día ni se vuelve a cerrar.
 - El ticket es el justificante interno. La factura con series y rectificativas está en `facturacion.py` (C5); VERI*FACTU, desactivado.
 
@@ -86,7 +89,7 @@ Migración `0005_facturacion.sql` y `centros/facturacion.py`. **Borrador para re
 - **Inmutables:** la base no deja cambiar ni borrar una factura emitida ni sus líneas.
 - **Libro de facturas** para la gestoría: `GET /api/facturas/libro.csv?desde=AAAA-MM-DD&hasta=AAAA-MM-DD` (recepción o admin). CSV con `;` y coma decimal, en UTF-8 con BOM para que lo abra bien una hoja de cálculo; los textos que empiezan por `=`, `+`, `-` o `@` se escapan.
 - **VERI*FACTU: preparado y desactivado.** `centros/verifactu.py` tiene la interfaz (`registrar`, `huella`, `datos_qr`, `activar`) y la tabla `registro_facturacion`, pero no hay formato: la especificación oficial de la AEAT (huella encadenada y QR) no se pudo leer y no se ha escrito de memoria. La base solo admite `verifactu_activo = 0`, `activar` falla con «No apto para clientes hasta la declaración responsable.» y nada se envía a la AEAT.
-- **Sin interfaz todavía:** se usa por la API. Falta en la caja el botón «Factura» y la factura para imprimir.
+- **En pantalla (B1):** al cobrar se elige «Ticket», «Factura» (simplificada) o «Factura con datos» (nombre, NIF y dirección, que se pueden guardar en la ficha del cliente); un ticket ya cobrado se factura desde «Tickets y cierre»; la pestaña «Facturas» lista las de un periodo con sus totales (base, IVA, exento), abre cada una como documento imprimible («Imprimir o guardar como PDF»), rectifica con motivo, descarga el libro en CSV y deja a dirección poner el NIF y la dirección del centro y crear series.
 
 Lo que falta decidir con el asesor fiscal: límite de importe de la factura simplificada en cada sector, el texto exacto de la exención, tipos de IVA distintos del general por servicio o producto, y si hacen falta facturas de sustitución además de la rectificativa.
 
@@ -106,7 +109,7 @@ python3 -m pytest -q tests/centros
 python3 -m centros --demo                    # peluquería; o --sector estetica / --sector dental
 ```
 
-Abre http://127.0.0.1:8765/ en el navegador. La demo crea un centro completo e inventado: 48 clientes, tres semanas de citas atendidas y cobradas, el día de hoy en marcha, la semana que viene medio llena, bonos, fórmulas de color y un producto con stock bajo. Personas y PIN (inventados): Laura Méndez, dirección, 2580 · Sara Pons, recepción, 3691 · Marta Ruiz 4826, Diego Soler 7395 e Irene Calvo 5162, profesionales. Al entrar se abre la pantalla **Hoy**. Atajos: `/` buscar cliente, `N` nueva cita, `C` caja, `H` hoy, `A` agenda. La base de la demo va a una carpeta temporal y se puede tirar. (Las pruebas usan la demo mínima de `demo.crear_demo`.)
+Abre http://127.0.0.1:8765/ en el navegador. La demo crea un centro completo e inventado: 48 clientes, tres semanas de citas atendidas y cobradas, el día de hoy en marcha, la semana que viene medio llena, bonos con sesiones gastadas, fórmulas de color, un producto con stock bajo, NIF y dirección del centro (inventados), unas 100 facturas (simplificadas, completas para dos clientes con datos fiscales y una rectificativa) y dos tickets anulados. Personas y PIN (inventados): Laura Méndez, dirección, 2580 · Sara Pons, recepción, 3691 · Marta Ruiz 4826, Diego Soler 7395 e Irene Calvo 5162, profesionales. Al entrar se abre la pantalla **Hoy**. Atajos: `/` buscar cliente, `N` nueva cita, `C` caja, `H` hoy, `A` agenda. La base de la demo va a una carpeta temporal y se puede tirar. (Las pruebas usan la demo mínima de `demo.crear_demo`.)
 
 **Desde una tablet o un móvil en la misma wifi:**
 
@@ -123,7 +126,7 @@ La consola dice la dirección (`http://IP-del-ordenador:8765/`). Sin `--red` sol
 - Entrar: cada persona toca su nombre y teclea su PIN (en pantalla o con el teclado).
 - Agenda: un día (columnas por profesional o por sala si el perfil lo dice) o la semana de lunes a domingo (cada profesional en su carril y color); filtro por profesional y por estado (sin confirmar, confirmada, en el centro, atendida, no vino, anulada) con recuento; línea roja de la hora actual; tocar un hueco para crear cita; «Buscar hueco» enseña las primeras horas libres repartidas (`/api/huecos`, la primera de cada hora); tocar una cita para confirmarla, marcar llegada o «no vino», cobrarla, verla o moverla con botones (15 minutos antes o después, al día siguiente, una semana después); arrastrarla a otro hueco o seleccionarla y moverla con las flechas del teclado. «Confirmada» es una marca sobre la cita pendiente (`confirmada_en`, migración 0007): nada se envía, la recepción la apunta.
 - Clientes: buscar, crear y editar la ficha con los campos del sector; avisos que salen en la agenda; pestaña «Citas y cobros» con la línea de tiempo (próximas citas y lo pasado por meses, con el ticket de cada cita y las ventas sueltas), resumen, bonos y documentos (facturas, consentimientos y presupuestos que se abren desde ahí).
-- Caja: ticket con servicios, productos, citas y bonos (vender y gastar sesiones), cobro con una forma de pago, ticket para imprimir, resumen del día, stock bajo y cierre de caja (solo recepción o admin).
+- Caja, en tres pestañas. **Cobrar:** fichas de servicios y productos, cliente del ticket con sus bonos («Gastar una sesión»), cobro con una o varias formas de pago, y entregar ticket, factura o factura con datos. **Tickets y cierre:** los tickets de cualquier día (con su factura o «Anulado»), cada uno con «Hacer factura», «Anular ticket» (dice antes qué va a pasar: dinero a devolver, stock, sesiones, cita y rectificativa) e «Imprimir»; cierre con lo cobrado por forma de pago, la cuenta del efectivo (fondo + cobrado = debería haber; contado; cuadra, sobran o faltan, mientras se escribe) y confirmación antes de cerrar; el cierre se imprime. **Facturas:** ver arriba.
 - En la ficha, según el sector: fórmula de color; consentimientos («Firmar en la tablet»: se lee el documento, el cliente firma con el dedo y se guarda; se puede abrir, imprimir y retirar); fotos antes y después (en la tablet abre la cámara).
 - Gestión: comisiones entre dos fechas, stock con entradas y ajustes por recuento, y avisos de hoy con sus interruptores («Preparar los avisos de hoy», copiar el texto y marcarlo como hecho o descartado).
 
@@ -143,7 +146,6 @@ La consola dice la dirección (`http://IP-del-ordenador:8765/`). Sin `--red` sol
 - **Cifrar la base y las copias.** El PIN va con hash, pero un PIN de 4 cifras se adivina en poco tiempo si alguien se lleva el archivo. Hay que cifrar el archivo (SQLCipher u otra opción) y eso es tecnología nueva: necesita decisión antes.
 - **HTTPS en la red local** para usar tablets con datos reales (sobre todo en dental): necesita decidir cómo se crea y se instala el certificado en cada centro.
 - Gestión del equipo, servicios, productos y horario desde la interfaz (hoy solo en el primer arranque y con los ejemplos del perfil); entrada de stock.
-- Cobro repartido entre varias formas de pago desde la interfaz (la API ya lo admite) y estados «no vino» de una cita.
 - Lista de espera, festivos y horario por profesional.
-- Anular un ticket (hoy solo existe la marca `anulado`); lo facturado se corrige con una rectificativa (C5).
-- **VERI*FACTU** con la especificación oficial de la AEAT, y la factura en la interfaz (ver Facturación).
+- Devoluciones parciales (hoy se anula el ticket entero) y anular tickets de un día con la caja ya cerrada.
+- **VERI*FACTU** con la especificación oficial de la AEAT (ver Facturación).

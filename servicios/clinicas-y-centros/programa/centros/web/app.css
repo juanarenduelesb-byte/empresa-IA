@@ -500,3 +500,98 @@ button.documento-fila:hover { background: var(--fondo); }
   dialog { box-shadow: none; position: static; border: 0; }
 }
 .documento-fila .num { font-variant-numeric: tabular-nums; font-weight: 500; }
+
+/* Caja completa (B1): pestañas, documento al cobrar, bonos, tickets del día, cierre y facturas */
+.texto-ok { color: var(--ok); }
+button.secundario.peligro-suave { color: var(--peligro); }
+button.secundario.peligro-suave:hover { background: var(--peligro-claro); border-color: var(--peligro); }
+.bonos-caja:not(:empty) { background: var(--ok-claro); border-radius: 12px; padding: 10px 14px 4px; margin: 4px 0 8px; }
+.bonos-caja h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ok); margin: 2px 0 2px; }
+.bonos-caja .bono { border-bottom-color: rgba(21,127,75,.15); }
+.bonos-caja .barra-bono { background: var(--papel); }
+.bonos-caja button { margin-top: 4px; }
+.documento-caja { border-top: 1px solid var(--linea-suave); margin-top: 10px; padding-top: 12px; }
+.fila-documento { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.fila-documento .segmentado button { padding: 4px 10px; font-size: .86rem; }
+.documento-caja > p { margin: 6px 0 4px; }
+.datos-fiscales { display: flex; flex-direction: column; gap: 0; margin-top: 6px; }
+.datos-fiscales label { margin-bottom: 8px; font-size: .84rem; }
+.datos-fiscales input { min-height: 36px; }
+.ticket-vivo > button.grande { margin-top: 10px; }
+.resultados .sin { padding: 10px 14px; margin: 0; }
+.caja-dia { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+.tabla-tickets tbody tr { cursor: pointer; }
+.tabla-tickets tbody tr:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+.tabla-tickets td { vertical-align: top; }
+.tabla-tickets .codigo, .series .codigo { font-family: ui-monospace, "Geist Mono", "SF Mono", Menlo, monospace; font-size: .84rem; color: var(--suave); }
+.tabla-tickets .concepto-ticket { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tabla-tickets .concepto-ticket .tenue { font-size: .84rem; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
+.tabla-tickets .importe { font-weight: 600; }
+.tabla-tickets tr.anulado td { color: var(--tenue); }
+.tabla-tickets tr.anulado .importe { text-decoration: line-through; }
+.tabla-tickets tr.rectificada .importe { color: var(--tenue); }
+.desglose-formas { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 12px; }
+.forma-fila { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: .92rem; }
+.forma-fila.cero { color: var(--tenue); }
+.forma-fila.total { border-top: 1px solid var(--linea); padding-top: 10px; font-weight: 600; }
+.barra-forma { height: 6px; background: var(--fondo); border-radius: 99px; overflow: hidden; }
+.barra-forma span { display: block; height: 100%; background: var(--acento); border-radius: 99px; }
+.cierre h3 { font-size: .9rem; margin: 16px 0 8px; }
+.cierre .fila label { margin-bottom: 8px; }
+.cierre button.grande { width: 100%; margin-top: 12px; }
+dl.cuenta-efectivo { margin: 6px 0 0; display: flex; flex-direction: column; }
+dl.cuenta-efectivo > div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--linea-suave); font-size: .92rem; }
+dl.cuenta-efectivo dt { color: var(--suave); }
+dl.cuenta-efectivo dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 500; text-align: right; }
+dl.cuenta-efectivo .subtotal { font-weight: 600; }
+dl.cuenta-efectivo .subtotal dt { color: var(--tinta); }
+dl.cuenta-efectivo .diferencia { border-bottom: 0; margin-top: 6px; padding: 10px 12px; border-radius: 10px; font-weight: 600; }
+dl.cuenta-efectivo .diferencia.ok { background: var(--ok-claro); } dl.cuenta-efectivo .diferencia.ok dt, dl.cuenta-efectivo .diferencia.ok dd { color: var(--ok); }
+dl.cuenta-efectivo .diferencia.mal { background: var(--peligro-claro); } dl.cuenta-efectivo .diferencia.mal dt, dl.cuenta-efectivo .diferencia.mal dd { color: var(--peligro); }
+.estado-cierre { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 12px; margin: 4px 0 10px; }
+.estado-cierre.ok { background: var(--ok-claro); color: var(--ok); }
+.estado-cierre.descuadre { background: var(--aviso-claro); color: var(--aviso); }
+.estado-cierre span { font-size: .84rem; opacity: .85; }
+ul.efectos { margin: 8px 0 16px; padding-left: 20px; color: var(--suave); }
+ul.efectos li { margin: 4px 0; }
+dialog form > .chips { margin: -4px 0 8px; }
+.ticket.anulado table, .ticket.anulado .centro { opacity: .55; }
+.sello-anulado { display: inline-block; border: 2px solid var(--peligro); color: var(--peligro); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 2px 10px; border-radius: 6px; transform: rotate(-4deg); }
+.filtros-facturas { justify-content: space-between; }
+.filtros-facturas .chips { flex: 0 1 auto; }
+.filtros-facturas .rango { display: flex; align-items: center; gap: 8px; }
+.filtros-facturas .rango input { min-height: 36px; }
+.kpis-facturas { grid-template-columns: repeat(5, 1fr); }
+.kpi.estatico strong { font-size: 1.45rem; }
+ul.series { list-style: none; margin: 0 0 8px; padding: 0; }
+aside.tarjeta h3 { margin-top: 18px; }
+ul.series li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--linea-suave); font-size: .92rem; }
+details.bloque-plegable { border: 1px solid var(--linea); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
+details.bloque-plegable summary { cursor: pointer; color: var(--suave); font-weight: 500; }
+details.bloque-plegable[open] summary { margin-bottom: 12px; }
+/* Factura y cierre como documento (A4 al imprimir) */
+dialog:has(.documento-factura) { width: min(720px, 96vw); }
+.documento-factura .cabecera-doc { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; padding-bottom: 18px; border-bottom: 2px solid var(--tinta); margin-bottom: 18px; }
+.documento-factura .emisor, .documento-factura .titulo-factura, .documento-factura .destinatario { display: flex; flex-direction: column; gap: 2px; font-size: .9rem; }
+.documento-factura .emisor strong { font-size: 1.05rem; }
+.documento-factura .titulo-factura { text-align: right; align-items: flex-end; }
+.documento-factura .titulo-factura strong { font-size: 1.4rem; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.documento-factura .destinatario { background: var(--fondo); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; }
+.documento-factura .motivo-factura { font-size: .9rem; color: var(--suave); }
+.documento-factura .lineas-factura td, .documento-factura .lineas-factura th { padding: 9px 6px; }
+dl.totales-factura { display: grid; grid-template-columns: auto auto; justify-content: end; gap: 6px 28px; margin: 16px 0 8px; font-variant-numeric: tabular-nums; }
+dl.totales-factura dt { color: var(--suave); } dl.totales-factura dd { margin: 0; text-align: right; }
+dl.totales-factura .total { font-size: 1.2rem; font-weight: 700; color: var(--tinta); padding-top: 8px; border-top: 1px solid var(--linea); }
+.nota-factura { font-size: .8rem; color: var(--tenue); margin: 6px 0 0; }
+@media (max-width: 1100px) { .caja-dia { grid-template-columns: 1fr; } .kpis-facturas { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 760px) { .kpis-facturas { grid-template-columns: repeat(2, 1fr); } .forma-fila { grid-template-columns: 90px minmax(0, 1fr) auto; } }
+@media print {
+  body:has(dialog[open]) > main, body:has(dialog[open]) > footer { display: none !important; }
+  dialog[open] { width: 100%; max-width: none; max-height: none; padding: 0 4px; margin: 0; inset: 0 auto auto 0; border: 0; box-shadow: none; overflow: visible; animation: none; }
+  dialog::backdrop { background: none; }
+  @page { size: A4; margin: 16mm; }
+  .documento-factura .cabecera-doc { border-bottom-color: #000; }
+  .documento-factura .destinatario { background: none; border: 1px solid #ccc; }
+}
+.tabla-tickets .codigo, .tabla-tickets td.num, .tabla-tickets .pastilla, .forma-fila strong { white-space: nowrap; }
+.ticket td.num, .ticket th.num { white-space: nowrap; }

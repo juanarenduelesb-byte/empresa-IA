@@ -2,7 +2,7 @@
 
 Código del núcleo común de los ocho programas de la familia ([arquitectura](../../02-arquitectura-centros.md), D-040 y D-041, **propuestas**). Paquete Python `centros`; pruebas en `tests/centros/`. **Solo datos inventados.**
 
-**Estado (03/12/2026):** hecho el núcleo de datos y reglas (tarea C1), el programa que se abre en el navegador: primer arranque, entrada con PIN, agenda, fichas de cliente y caja con ticket (tarea C2), los módulos de Peluquería y Estética (tarea C3) y los de Dental (tarea C4). Falta la facturación (C5). No se puede vender: ver [01-por-donde-empezar.md](../../01-por-donde-empezar.md).
+**Estado (03/12/2026):** hecho el núcleo de datos y reglas (tarea C1), el programa que se abre en el navegador: primer arranque, entrada con PIN, agenda, fichas de cliente y caja con ticket (tarea C2), los módulos de Peluquería y Estética (tarea C3), los de Dental (tarea C4) y la facturación (tarea C5), con VERI*FACTU solo como interfaz desactivada hasta leer la especificación oficial de la AEAT. No se puede vender: ver [01-por-donde-empezar.md](../../01-por-donde-empezar.md).
 
 ## Qué hay
 
@@ -41,7 +41,7 @@ Código del núcleo común de los ocho programas de la familia ([arquitectura](.
 - El primer hueco prueba en pasos de 15 minutos desde la apertura de cada tramo y nunca parte un servicio entre la mañana y la tarde.
 - Cada cobro es todo o nada: si falta stock, el bono no vale o los pagos no suman el total, no queda ticket, ni stock descontado, ni sesión gastada.
 - Con la caja del día cerrada no se cobra en ese día ni se vuelve a cerrar.
-- El ticket es el justificante interno. La factura con series, rectificativas y VERI*FACTU es la tarea C5.
+- El ticket es el justificante interno. La factura con series y rectificativas está en `facturacion.py` (C5); VERI*FACTU, desactivado.
 
 ## Módulos de Peluquería y Estética (C3)
 Cada módulo se enciende por el perfil del sector (`modulos`); si no está, la API responde 403.

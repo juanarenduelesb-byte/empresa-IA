@@ -30,6 +30,9 @@ Código del núcleo común de los ocho programas de la familia ([arquitectura](.
 | `centros/odontograma.py` | Odontograma FDI: 32 piezas permanentes y 20 temporales, estado por pieza entera o por cara (O, M, D, V, L), con historial |
 | `centros/planes.py` | Plan de tratamiento por fases: borrador → presupuesto numerado → aceptado (todo o en parte) o rechazado → terminado; hecho y pendiente por línea |
 | `centros/demo.py` y `centros/__main__.py` | Centro inventado para enseñar el programa y arranque con `python -m centros` |
+| `centros/migraciones/0005_facturacion.sql` | Series, facturas y sus líneas (sin cambios ni borrado), configuración fiscal (VERI*FACTU solo desactivado) y registro de facturación preparado |
+| `centros/facturacion.py` | Factura simplificada y completa de un ticket, rectificativa por diferencias, desglose de IVA y exención, libro de facturas en CSV |
+| `centros/verifactu.py` | Interfaz de VERI*FACTU desactivada: sin formato hasta leer la especificación oficial de la AEAT |
 
 ## Reglas que conviene saber
 - **Un archivo = un centro.** El programa se instala en el ordenador del centro y no hay varios clientes en la misma base, así que no hace falta separar por cliente dentro de ella.
@@ -65,6 +68,19 @@ Módulos `odontograma` y `plan_tratamiento` del perfil dental (403 en otros sect
 | Avisos en la cita | Los campos de la ficha marcados `alerta_cita` en el perfil (en dental, alergias y anticoagulantes) salen en rojo en la agenda y en el detalle de la cita: el texto de la alergia y «Toma anticoagulantes» si es sí. La medicación habitual no sale. La agenda no devuelve la ficha entera |
 
 **Pendiente de Dental:** presupuesto con financiación en cuotas (solo el cálculo), radiografías como archivos de la ficha (hoy el módulo de fotos es de estética), firma del cliente en la aceptación del presupuesto (hoy la registra quien atiende) y revisión por un dentista de los estados del odontograma.
+
+## Facturación (C5)
+Migración `0005_facturacion.sql` y `centros/facturacion.py`. **Borrador para revisar con el asesor fiscal del centro.**
+- **Datos del emisor:** sin NIF y dirección del centro no se factura (`PUT /api/facturacion/emisor`, solo admin).
+- **Series** con su tipo: `T` simplificada (ticket), `F` completa y `R` rectificativa; admin puede crear más (`POST /api/facturacion/series`, de 1 a 4 letras). Cada serie numera por año, correlativa y sin huecos (`T2027-00001`), y la fecha no va hacia atrás dentro de la serie.
+- **Factura de un ticket** (`POST /api/facturas`, recepción o admin): simplificada o completa (con nombre, NIF y dirección del destinatario). Los precios llevan el IVA incluido: base y cuota se calculan sobre lo no exento con el tipo del centro (por defecto 21 %, en `facturacion_config`), redondeando al céntimo; lo exento va aparte con el texto de exención. La marca de exento es la que tenía el servicio al cobrar (C4).
+- **Un ticket, una factura vigente.** Para pasar de simplificada a completa o corregir una factura: rectificativa (`POST /api/facturas/{id}/rectificar`, con motivo) por diferencias, con las mismas líneas en negativo, y después otra factura. Una rectificativa no se rectifica.
+- **Inmutables:** la base no deja cambiar ni borrar una factura emitida ni sus líneas.
+- **Libro de facturas** para la gestoría: `GET /api/facturas/libro.csv?desde=AAAA-MM-DD&hasta=AAAA-MM-DD` (recepción o admin). CSV con `;` y coma decimal, en UTF-8 con BOM para que lo abra bien una hoja de cálculo; los textos que empiezan por `=`, `+`, `-` o `@` se escapan.
+- **VERI*FACTU: preparado y desactivado.** `centros/verifactu.py` tiene la interfaz (`registrar`, `huella`, `datos_qr`, `activar`) y la tabla `registro_facturacion`, pero no hay formato: la especificación oficial de la AEAT (huella encadenada y QR) no se pudo leer y no se ha escrito de memoria. La base solo admite `verifactu_activo = 0`, `activar` falla con «No apto para clientes hasta la declaración responsable.» y nada se envía a la AEAT.
+- **Sin interfaz todavía:** se usa por la API. Falta en la caja el botón «Factura» y la factura para imprimir.
+
+Lo que falta decidir con el asesor fiscal: límite de importe de la factura simplificada en cada sector, el texto exacto de la exención, tipos de IVA distintos del general por servicio o producto, y si hacen falta facturas de sustitución además de la rectificativa.
 
 ## Probarlo
 
@@ -112,7 +128,7 @@ La consola dice la dirección (`http://IP-del-ordenador:8765/`). Sin `--red` sol
 - **Entradas:** la API rechaza campos que no conoce (por ejemplo, no se puede pedir `forzar_horario` desde fuera) y pone longitudes máximas.
 - **Red local sin cifrar:** con `--red` el tráfico va por HTTP. Vale para probar en la wifi privada del centro; para venderlo hace falta HTTPS en la red local o que solo se use en el propio ordenador (pendiente, ver abajo).
 
-## Lo que falta en el núcleo (además de C5)
+## Lo que falta en el núcleo
 - **Revisión legal de las plantillas de consentimiento** y de si el recordatorio de cita necesita permiso; hasta entonces el documento dice «borrador, no usar con clientes reales».
 - Borrar fotos o documentos de una ficha (derecho de supresión) y qué pasa con los consentimientos al borrar un cliente: hoy no se borra nada.
 - Las fotos van sin cifrar en la carpeta, igual que la base (ver abajo).
@@ -121,4 +137,5 @@ La consola dice la dirección (`http://IP-del-ordenador:8765/`). Sin `--red` sol
 - Gestión del equipo, servicios, productos y horario desde la interfaz (hoy solo en el primer arranque y con los ejemplos del perfil); entrada de stock.
 - Cobro repartido entre varias formas de pago desde la interfaz (la API ya lo admite) y estados «no vino» de una cita.
 - Lista de espera, festivos y horario por profesional.
-- Anular un ticket (hoy solo existe la marca `anulado`; la rectificativa llega con C5).
+- Anular un ticket (hoy solo existe la marca `anulado`); lo facturado se corrige con una rectificativa (C5).
+- **VERI*FACTU** con la especificación oficial de la AEAT, y la factura en la interfaz (ver Facturación).

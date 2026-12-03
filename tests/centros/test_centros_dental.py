@@ -28,7 +28,7 @@ def dental():
 
 def test_migracion_4_y_tablas(dental):
     conn, _ = dental
-    assert db.version(conn) == 4
+    assert db.version(conn) >= 4  # 0005 es facturación (C5)
     tablas = {f[0] for f in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
     assert {"odontograma", "plan_tratamiento", "plan_linea"} <= tablas
 

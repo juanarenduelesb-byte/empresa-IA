@@ -28,8 +28,8 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Nodos centrales
 
 - [[knowledge/fuentes/registro|Registro de fuentes]] · 259 vecinos
-- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 179 vecinos
-- [[DECISIONS|Registro de decisiones]] · 167 vecinos
+- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 180 vecinos
+- [[DECISIONS|Registro de decisiones]] · 166 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · 125 vecinos
 - [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · 86 vecinos
 - [[processes/catalog/README|Catálogo de procesos P01–P38]] · 84 vecinos
@@ -61,7 +61,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - ¿Por qué «Registro de fuentes» conecta la comunidad 1 con las comunidades 2, 3, 4, 5?  
   Intermediación alta (0.136): es un puente entre temas.
 - ¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 2 con las comunidades 1, 3, 4, 5?  
-  Intermediación alta (0.069): es un puente entre temas.
+  Intermediación alta (0.07): es un puente entre temas.
 - ¿Por qué «Registro de decisiones» conecta la comunidad 2 con las comunidades 1, 3, 4, 5?  
   Intermediación alta (0.053): es un puente entre temas.
 - ¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.  

@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, Header, Request
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -32,11 +32,13 @@ from . import (
     comisiones,
     consentimientos,
     db,
+    facturacion,
     formulas,
     odontograma,
     perfiles,
     planes,
     stock,
+    verifactu,
 )
 from .errores import CajaCerrada, DatoNoValido, ErrorCentro, NoEncontrado, Solape
 from .seguridad import comprobar_pin
@@ -264,6 +266,36 @@ class Decision(_Entrada):
 class Hecha(_Entrada):
     cita_id: int | None = None
     estado_odontograma: str | None = Field(default=None, max_length=20)
+
+
+class Emisor(_Entrada):
+    nif: str = Field(min_length=1, max_length=20)
+    direccion: str = Field(min_length=1, max_length=200)
+
+
+class DestinatarioEntrada(_Entrada):
+    nombre: str = Field(min_length=1, max_length=120)
+    nif: str = Field(min_length=1, max_length=20)
+    direccion: str = Field(min_length=1, max_length=200)
+
+
+class FacturaNueva(_Entrada):
+    ticket_id: int
+    tipo: Literal["simplificada", "completa"] = "simplificada"
+    destinatario: DestinatarioEntrada | None = None
+    serie: str | None = Field(default=None, max_length=4)
+    fecha: str | None = None
+
+
+class Rectificacion(_Entrada):
+    motivo: str = Field(min_length=5, max_length=300)
+    fecha: str | None = None
+
+
+class SerieNueva(_Entrada):
+    codigo: str = Field(min_length=1, max_length=4)
+    tipo: Literal["simplificada", "completa", "rectificativa"]
+    descripcion: str = Field(min_length=1, max_length=120)
 
 
 # --- Ayudas -------------------------------------------------------------------------------------------------
@@ -619,6 +651,70 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             raise Prohibido("El cierre de caja lo hace recepción o quien administra el centro.")
         return caja.cerrar_caja(conn, datos.dia, datos.efectivo_contado_cent, s.persona_id,
                                 fondo_inicial_cent=datos.fondo_inicial_cent)
+
+    # --- Facturación (C5) ---
+
+    @app.get("/api/facturacion")
+    def ver_facturacion(s: Ses, conn: Conn):
+        centro = conn.execute("SELECT nif, direccion FROM centro").fetchone()
+        return {
+            "emisor": dict(centro) if centro else None,
+            "series": _filas(conn.execute("SELECT * FROM serie ORDER BY codigo")),
+            "verifactu": verifactu.estado(conn),
+        }
+
+    @app.put("/api/facturacion/emisor")
+    def poner_emisor(datos: Emisor, s: Ses, conn: Conn):
+        if s.rol != "admin":
+            raise Prohibido("Los datos fiscales del centro los cambia quien lo administra.")
+        with db.transaccion(conn):
+            facturacion.datos_emisor(conn, datos.nif, datos.direccion)
+        return {"ok": True}
+
+    @app.post("/api/facturacion/series", status_code=201)
+    def nueva_serie(datos: SerieNueva, s: Ses, conn: Conn):
+        if s.rol != "admin":
+            raise Prohibido("Las series las crea quien administra el centro.")
+        with db.transaccion(conn):
+            facturacion.crear_serie(conn, datos.codigo, datos.tipo, datos.descripcion)
+        return {"ok": True}
+
+    @app.post("/api/facturacion/verifactu/activar")
+    def activar_verifactu(s: Ses, conn: Conn):
+        if s.rol != "admin":
+            raise Prohibido("Esto lo hace quien administra el centro.")
+        verifactu.activar(conn)
+
+    @app.get("/api/facturas/libro.csv")
+    def libro(s: Ses, conn: Conn, desde: str, hasta: str):
+        gestion(s)
+        cuerpo = "\ufeff" + facturacion.libro_csv(conn, desde, hasta)  # BOM: la hoja de cálculo lo abre en UTF-8
+        return PlainTextResponse(cuerpo, media_type="text/csv; charset=utf-8", headers={
+            "Content-Disposition": f'attachment; filename="libro-facturas-{desde}-{hasta}.csv"'})
+
+    @app.get("/api/facturas")
+    def listar_facturas(s: Ses, conn: Conn, desde: str | None = None, hasta: str | None = None):
+        d, h = _dia(desde).isoformat(), _dia(hasta).isoformat()
+        return {"facturas": _filas(conn.execute(
+            "SELECT id, codigo, tipo, fecha, ticket_id, rectifica_id, destinatario_nombre, total_cent FROM factura"
+            " WHERE fecha BETWEEN ? AND ? ORDER BY fecha, serie, numero", (d, h)))}
+
+    @app.post("/api/facturas", status_code=201)
+    def emitir_factura(datos: FacturaNueva, s: Ses, conn: Conn):
+        gestion(s)
+        dest = facturacion.Destinatario(**datos.destinatario.model_dump()) if datos.destinatario else None
+        fid = facturacion.emitir(conn, datos.ticket_id, s.persona_id, datos.tipo, dest, datos.serie, datos.fecha)
+        return facturacion.factura_completa(conn, fid)
+
+    @app.get("/api/facturas/{factura_id}")
+    def ver_factura(factura_id: int, s: Ses, conn: Conn):
+        return facturacion.factura_completa(conn, factura_id)
+
+    @app.post("/api/facturas/{factura_id}/rectificar", status_code=201)
+    def rectificar_factura(factura_id: int, datos: Rectificacion, s: Ses, conn: Conn):
+        gestion(s)
+        fid = facturacion.rectificar(conn, factura_id, datos.motivo, s.persona_id, datos.fecha)
+        return facturacion.factura_completa(conn, fid)
 
     # --- Fórmula de color (peluquería) ---
 

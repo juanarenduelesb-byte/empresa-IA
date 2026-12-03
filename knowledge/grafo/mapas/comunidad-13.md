@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 13
-miembros: 18
-cohesion: 0.31
+miembros: 17
+cohesion: 0.34
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 13 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
-18 nodos agrupados por el algoritmo de Louvain. Cohesión 0.31.
+17 nodos agrupados por el algoritmo de Louvain. Cohesión 0.34.
 
 ## Documentos
 
@@ -24,7 +24,6 @@ tags:
 - [[precedents/oficina/encargos/2026-11/2026-11-27-propuestas-de-entradas-para-decisions-md-l4uc4|Propuestas de entradas para DECISIONS.md]]
 - [[precedents/oficina/chats/seguridad|Conversaciones con Seguridad]]
 - [[precedents/oficina/encargos/2026-11/2026-11-23-lee-el-plan-de-construccion-y-prepara-la-lista-de-uqvwy|Lee el plan de construcción y prepara la lista de tareas de]]
-- [[docs/11-cerebro-en-claude|Cerebro en Claude]]
 - [[precedents/oficina/conversaciones/2026-11/2026-11-23-ceo-digital-a-plan-y-seguimiento-bywjc|CEO digital → Plan y seguimiento]]
 
 ## Decisiones

@@ -512,8 +512,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         d = _dia(dia)
         citas = _filas(conn.execute(
             "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.sala_id, ci.servicio_id, ci.inicio, ci.fin, ci.estado,"
-            " ci.notas, TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente, cl.avisos AS avisos,"
-            " cl.ficha AS ficha,"
+            " ci.llego_en, ci.notas, TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente,"
+            " cl.avisos AS avisos, cl.ficha AS ficha,"
             " se.nombre AS servicio, se.precio_cent AS precio_cent, pe.nombre AS persona, sa.nombre AS sala,"
             " EXISTS (SELECT 1 FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
             "         WHERE l.cita_id = ci.id AND t.anulado = 0) AS cobrada"
@@ -549,6 +549,56 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def anular(cita_id: int, s: Ses, conn: Conn):
         agenda.anular_cita(conn, cita_id)
         return {"ok": True}
+
+    @app.post("/api/citas/{cita_id}/llegada")
+    def llegada(cita_id: int, s: Ses, conn: Conn):
+        agenda.marcar_llegada(conn, cita_id, _ahora())
+        return {"ok": True}
+
+    @app.post("/api/citas/{cita_id}/no_vino")
+    def no_vino(cita_id: int, s: Ses, conn: Conn):
+        agenda.marcar_no_vino(conn, cita_id)
+        return {"ok": True}
+
+    @app.get("/api/hoy")
+    def ver_hoy(s: Ses, conn: Conn, dia: str | None = None):
+        """Resumen para la pantalla de inicio: citas del día, cobros, caja y avisos."""
+        d = _dia(dia)
+        di = d.isoformat()
+        citas = _filas(conn.execute(
+            "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.servicio_id, ci.inicio, ci.fin, ci.estado, ci.llego_en,"
+            " TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente, cl.telefono, cl.avisos,"
+            " se.nombre AS servicio, se.precio_cent, pe.nombre AS persona,"
+            " EXISTS (SELECT 1 FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
+            "         WHERE l.cita_id = ci.id AND t.anulado = 0) AS cobrada"
+            " FROM cita ci JOIN cliente cl ON cl.id = ci.cliente_id JOIN servicio se ON se.id = ci.servicio_id"
+            " JOIN persona pe ON pe.id = ci.persona_id"
+            " WHERE substr(ci.inicio, 1, 10) = ? AND ci.estado != 'anulada' ORDER BY ci.inicio", (di,)))
+        sin_cobrar = [c for c in citas if not c["cobrada"] and c["estado"] != "no_vino"
+                      and (c["estado"] == "hecha" or c["llego_en"])]
+        cumple = [dict(f) for f in conn.execute(
+            "SELECT id, TRIM(nombre || ' ' || IFNULL(apellidos, '')) AS nombre, telefono FROM cliente"
+            " WHERE fecha_nacimiento IS NOT NULL AND substr(fecha_nacimiento, 6, 5) = ? ORDER BY nombre",
+            (di[5:],))]
+        semana = conn.execute(
+            "SELECT COUNT(*) AS n FROM cita WHERE estado != 'anulada' AND substr(inicio, 1, 10) > ?"
+            " AND substr(inicio, 1, 10) <= date(?, '+7 days')", (di, di)).fetchone()["n"]
+        return {
+            "dia": di,
+            "citas": citas,
+            "total_citas": len(citas),
+            "atendidas": sum(1 for c in citas if c["estado"] == "hecha"),
+            "no_vinieron": sum(1 for c in citas if c["estado"] == "no_vino"),
+            "en_centro": [c for c in citas if c["llego_en"] and c["estado"] == "pendiente"],
+            "sin_cobrar": sin_cobrar,
+            "caja": caja.resumen_dia(conn, di),
+            "caja_cerrada": caja.caja_cerrada(conn, di),
+            "stock_bajo": _filas(conn.execute(
+                "SELECT id, nombre, stock, stock_minimo FROM producto WHERE activo = 1 AND stock <= stock_minimo"
+                " ORDER BY nombre")),
+            "cumpleanos": cumple,
+            "citas_proximos_7_dias": semana,
+        }
 
     @app.get("/api/hueco")
     def hueco(servicio_id: int, s: Ses, conn: Conn, desde: str | None = None, persona_id: int | None = None,

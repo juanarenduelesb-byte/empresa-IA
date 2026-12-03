@@ -54,9 +54,9 @@ def main(args: list[str] | None = None) -> int:
         ruta = Path(tempfile.mkdtemp(prefix="centros-demo-")) / "demo.sqlite"
         archivos = ruta.parent / "archivos"
         conn = db.abrir(ruta, hilos=True)
-        r = demo.crear_demo(conn, a.sector)
+        r = demo.crear_demo_completa(conn, a.sector)
         print(f"Demo de {r['sector']} con datos inventados en {ruta}")
-        print(f"Citas de ejemplo el {r['dia']}. Personas y PIN (inventados):")
+        print(f"{r['clientes']} clientes y {r['citas']} citas inventadas; hoy es el {r['dia']}. Personas y PIN:")
         for nombre, rol, pin in r["equipo"]:
             print(f"  {nombre:<18} {rol:<12} PIN {pin}")
     else:

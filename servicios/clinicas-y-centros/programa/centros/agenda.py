@@ -233,3 +233,24 @@ def primer_hueco(
                             return Hueco(ini, fin, p, s)
                 momento += timedelta(minutes=paso_min)
     return None
+
+
+def marcar_llegada(conn: sqlite3.Connection, cita_id: int, momento: str) -> None:
+    """Recepción marca que el cliente ha llegado. Solo en citas pendientes; volver a marcar no cambia la hora."""
+    with transaccion(conn):
+        cita = _cita(conn, cita_id)
+        if cita["estado"] != "pendiente":
+            raise DatoNoValido(f"Solo se marca la llegada en citas pendientes (esta está «{cita['estado']}»).")
+        if cita["llego_en"] is None:
+            conn.execute("UPDATE cita SET llego_en = ? WHERE id = ?", (momento, cita_id))
+
+
+def marcar_no_vino(conn: sqlite3.Connection, cita_id: int) -> None:
+    """El cliente no se ha presentado. Solo en citas pendientes en las que no se marcó la llegada."""
+    with transaccion(conn):
+        cita = _cita(conn, cita_id)
+        if cita["estado"] != "pendiente":
+            raise DatoNoValido(f"Solo se marca «no vino» en citas pendientes (esta está «{cita['estado']}»).")
+        if cita["llego_en"] is not None:
+            raise DatoNoValido("Esta cita ya tiene la llegada marcada.")
+        conn.execute("UPDATE cita SET estado = 'no_vino' WHERE id = ?", (cita_id,))

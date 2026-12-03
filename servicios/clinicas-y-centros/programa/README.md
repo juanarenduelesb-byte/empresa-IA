@@ -29,7 +29,8 @@ Código del núcleo común de los ocho programas de la familia ([arquitectura](.
 | `centros/migraciones/0004_dental.sql` | Exención de IVA por servicio (y copiada en cada línea de ticket), odontograma sin cambios ni borrado, plan de tratamiento con sus líneas fijas una vez presentado (disparadores) |
 | `centros/odontograma.py` | Odontograma FDI: 32 piezas permanentes y 20 temporales, estado por pieza entera o por cara (O, M, D, V, L), con historial |
 | `centros/planes.py` | Plan de tratamiento por fases: borrador → presupuesto numerado → aceptado (todo o en parte) o rechazado → terminado; hecho y pendiente por línea |
-| `centros/demo.py` y `centros/__main__.py` | Centro inventado para enseñar el programa y arranque con `python -m centros` |
+| `centros/demo.py` y `centros/__main__.py` | Centro inventado para enseñar el programa (`crear_demo_completa`, con semanas de actividad; `crear_demo`, mínimo para las pruebas) y arranque con `python -m centros` |
+| `centros/migraciones/0006_llegada.sql` | Hora de llegada del cliente en la cita (recepción la marca con un toque) |
 | `centros/migraciones/0005_facturacion.sql` | Series, facturas y sus líneas (sin cambios ni borrado), configuración fiscal (VERI*FACTU solo desactivado) y registro de facturación preparado |
 | `centros/facturacion.py` | Factura simplificada y completa de un ticket, rectificativa por diferencias, desglose de IVA y exención, libro de facturas en CSV |
 | `centros/verifactu.py` | Interfaz de VERI*FACTU desactivada: sin formato hasta leer la especificación oficial de la AEAT |
@@ -98,7 +99,7 @@ python3 -m pytest -q tests/centros
 python3 -m centros --demo                    # peluquería; o --sector estetica / --sector dental
 ```
 
-Abre http://127.0.0.1:8765/ en el navegador. La consola imprime las cuatro personas de la demo con su PIN (inventados): admin, recepción y dos profesionales. Las citas de ejemplo están en el primer día abierto desde hoy. La base de la demo va a una carpeta temporal y se puede tirar.
+Abre http://127.0.0.1:8765/ en el navegador. La demo crea un centro completo e inventado: 48 clientes, tres semanas de citas atendidas y cobradas, el día de hoy en marcha, la semana que viene medio llena, bonos, fórmulas de color y un producto con stock bajo. Personas y PIN (inventados): Laura Méndez, dirección, 2580 · Sara Pons, recepción, 3691 · Marta Ruiz 4826, Diego Soler 7395 e Irene Calvo 5162, profesionales. Al entrar se abre la pantalla **Hoy**. Atajos: `/` buscar cliente, `N` nueva cita, `C` caja, `H` hoy, `A` agenda. La base de la demo va a una carpeta temporal y se puede tirar. (Las pruebas usan la demo mínima de `demo.crear_demo`.)
 
 **Desde una tablet o un móvil en la misma wifi:**
 

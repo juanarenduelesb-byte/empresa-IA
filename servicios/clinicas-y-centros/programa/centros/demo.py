@@ -63,3 +63,171 @@ def crear_demo(conn: sqlite3.Connection, sector: str = "peluqueria", hoy: date |
             citas += 1
     return {"sector": perfil.sector, "dia": dia.isoformat(), "citas": citas, "clientes": len(clientes),
             "equipo": [(p["nombre"], p["rol"], p["pin"]) for p in EQUIPO_DEMO]}
+
+
+# --- Demo completa: varias semanas de actividad inventada para enseñar el programa ---
+
+EQUIPO_COMPLETO = [
+    {"nombre": "Laura Méndez", "rol": "admin", "pin": "2580", "tiene_agenda": False},
+    {"nombre": "Sara Pons", "rol": "recepcion", "pin": "3691", "tiene_agenda": False},
+    {"nombre": "Marta Ruiz", "rol": "profesional", "pin": "4826", "comision_servicios_bp": 1000,
+     "comision_productos_bp": 500},
+    {"nombre": "Diego Soler", "rol": "profesional", "pin": "7395", "comision_servicios_bp": 1000,
+     "comision_productos_bp": 500},
+    {"nombre": "Irene Calvo", "rol": "profesional", "pin": "5162", "comision_servicios_bp": 1200,
+     "comision_productos_bp": 500},
+]
+
+NOMBRES = ["Lucía", "Carmen", "Ana", "Elena", "Paula", "Sofía", "Julia", "Alba", "Nerea", "Claudia", "Andrea",
+           "Marina", "Laia", "Noelia", "Raquel", "Pilar", "Teresa", "Rocío", "Javier", "Pablo", "Álvaro", "Hugo",
+           "Daniel", "Sergio", "Iván", "Rubén", "Marcos", "Adrián"]
+APELLIDOS = ["García Prieto", "Navarro Gil", "Serrano Vidal", "Molina Rey", "Ortega Soto", "Delgado Ramos",
+             "Castro León", "Iglesias Peña", "Rubio Marín", "Vega Cano", "Fuentes Mora", "Herrera Sanz",
+             "Romero Lago", "Blanco Pardo", "Cabrera Luna", "Campos Rivas", "Lorenzo Quintana", "Paredes Caro"]
+FICHA_EJEMPLO = {
+    "peluqueria": [{"tipo_cabello": "Fino y liso"}, {"tipo_cabello": "Grueso y ondulado"},
+                   {"tipo_cabello": "Rizado", "alergia_tinte": "Picor leve con tintes con amoniaco"}],
+}
+FORMULAS_EJEMPLO = [("Marca A (inventada)", "6.1", "20 vol", "1:1,5", 35, "raíz", "Cobertura total de canas"),
+                    ("Marca A (inventada)", "7.3", "10 vol", "1:2", 30, "medios y puntas", "Reflejo dorado suave"),
+                    ("Marca B (inventada)", "5.0", "30 vol", "1:1", 40, "raíz", "Muy buen resultado")]
+
+
+def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ahora: datetime | None = None,
+                        semilla: int = 7) -> dict:
+    """Centro inventado con tres semanas de citas cobradas, el día de hoy en marcha y la semana que viene.
+
+    Todo es ficticio (nombres de una lista, teléfonos 600 000 1xx). Sirve para que la demo se vea como un
+    centro de verdad: agenda llena, clientes con historial, caja con tickets, bonos, fórmulas y stock bajo.
+    """
+    import random
+
+    from . import bonos as _bonos  # noqa: F401  (los bonos se venden con la caja)
+    from . import caja, formulas
+
+    rnd = random.Random(semilla)
+    ahora = (ahora or datetime.now()).replace(second=0, microsecond=0)
+    equipo = [perfiles.PersonaAlta(**p) for p in EQUIPO_COMPLETO]
+    perfil = perfiles.iniciar_centro(conn, sector, NOMBRES_DEMO.get(sector, f"Centro demo ({sector})"), equipo)
+    conn.execute("UPDATE producto SET stock = 60")
+    primer_producto = conn.execute("SELECT id FROM producto ORDER BY id").fetchone()
+    if primer_producto:
+        conn.execute("UPDATE producto SET stock = 1 WHERE id = ?", (primer_producto["id"],))
+    conn.commit()
+
+    hoy = ahora.date()
+    clientes = []
+    vistos = set()
+    while len(clientes) < 48:
+        n, a = rnd.choice(NOMBRES), rnd.choice(APELLIDOS)
+        if (n, a) in vistos:
+            continue
+        vistos.add((n, a))
+        i = len(clientes) + 1
+        nac = date(rnd.randint(1958, 2004), rnd.randint(1, 12), rnd.randint(1, 28))
+        if i in (3, 17):  # dos cumpleaños hoy
+            try:
+                nac = nac.replace(month=hoy.month, day=hoy.day)
+            except ValueError:  # 29 de febrero en un año que no es bisiesto
+                pass
+        ficha = rnd.choice(FICHA_EJEMPLO.get(sector, [{}]))
+        clientes.append(crear_cliente(
+            conn, n, a, telefono=f"6000001{i:02d}",
+            email=f"cliente{i}@ejemplo.invalid" if i % 3 else None,
+            fecha_nacimiento=nac.isoformat(), acepta_comunicaciones=i % 5 != 0,
+            avisos="Prefiere que la llamen por la tarde" if i == 9 else None,
+            ficha=ficha or None, campos=perfil.campos_ficha,
+        ))
+    profesionales = [f["id"] for f in conn.execute("SELECT id FROM persona WHERE tiene_agenda = 1 ORDER BY id")]
+    servicios = [dict(f) for f in conn.execute("SELECT id, duracion_min, precio_cent FROM servicio ORDER BY id")]
+    productos = [f["id"] for f in conn.execute("SELECT id FROM producto WHERE stock > 1 ORDER BY id")]
+    recepcion = conn.execute("SELECT id FROM persona WHERE rol = 'recepcion'").fetchone()["id"]
+    cortos = [s for s in servicios if s["duracion_min"] <= 60] or servicios
+
+    def llenar_dia(dia: date, por_persona: int) -> list[int]:
+        hechas = []
+        for prof in profesionales:
+            desde = f"{dia.isoformat()}T09:00"
+            for _ in range(por_persona):
+                s = rnd.choice(cortos if rnd.random() < .8 else servicios)
+                hueco = agenda.primer_hueco(conn, s["id"], desde, persona_id=prof, dias=1)
+                if not hueco or hueco.inicio[:10] != dia.isoformat():
+                    break
+                cita = agenda.crear_cita(conn, rnd.choice(clientes), prof, s["id"], hueco.inicio,
+                                         sala_id=hueco.sala_id)
+                hechas.append(cita)
+                salto = rnd.choice([0, 0, 15, 30])
+                fin = datetime.fromisoformat(hueco.fin) + timedelta(minutes=salto)
+                desde = fin.strftime("%Y-%m-%dT%H:%M")
+        return hechas
+
+    def cobrar_cita(cita_id: int) -> None:
+        c = conn.execute("SELECT * FROM cita WHERE id = ?", (cita_id,)).fetchone()
+        s = next(x for x in servicios if x["id"] == c["servicio_id"])
+        lineas = [caja.Linea("servicio", s["id"], persona_id=c["persona_id"], cita_id=cita_id)]
+        total = s["precio_cent"]
+        if productos and rnd.random() < .12:
+            pid = rnd.choice(productos)
+            lineas.append(caja.Linea("producto", pid, persona_id=c["persona_id"]))
+            total += conn.execute("SELECT precio_cent FROM producto WHERE id = ?", (pid,)).fetchone()["precio_cent"]
+        forma = rnd.choices(["tarjeta", "efectivo", "bizum"], [6, 3, 2])[0]
+        pagos = [caja.Pago(forma, total)] if total else []
+        caja.cobrar(conn, c["fin"], recepcion, lineas, pagos, cliente_id=c["cliente_id"])
+
+    # Tres semanas atrás: todo atendido y cobrado, con algún «no vino».
+    citas_total = 0
+    for d in range(21, 0, -1):
+        dia = hoy - timedelta(days=d)
+        if not agenda.tramos_del_dia(conn, dia):
+            continue
+        for cid in llenar_dia(dia, rnd.randint(4, 6)):
+            citas_total += 1
+            if rnd.random() < .05:
+                agenda.marcar_no_vino(conn, cid)
+            else:
+                cobrar_cita(cid)
+
+    # Hoy (o el siguiente día abierto): lo pasado, atendido; lo que está en curso, con la llegada marcada.
+    dia_hoy = siguiente_dia_abierto(conn, hoy)
+    citas_hoy = llenar_dia(dia_hoy, 6)
+    citas_total += len(citas_hoy)
+    llegada_sin_cobrar = False
+    for cid in citas_hoy:
+        c = conn.execute("SELECT * FROM cita WHERE id = ?", (cid,)).fetchone()
+        ini, fin = datetime.fromisoformat(c["inicio"]), datetime.fromisoformat(c["fin"])
+        if dia_hoy != hoy:
+            continue
+        if fin <= ahora:
+            if not llegada_sin_cobrar:
+                agenda.marcar_llegada(conn, cid, c["inicio"])
+                llegada_sin_cobrar = True
+            elif rnd.random() < .08:
+                agenda.marcar_no_vino(conn, cid)
+            else:
+                cobrar_cita(cid)
+        elif ini <= ahora:
+            agenda.marcar_llegada(conn, cid, c["inicio"])
+
+    # La semana que viene, con la agenda a medio llenar.
+    for d in range(1, 11):
+        dia = dia_hoy + timedelta(days=d)
+        if agenda.tramos_del_dia(conn, dia):
+            citas_total += len(llenar_dia(dia, rnd.randint(2, 4)))
+
+    # Bonos vendidos y fórmulas de color (peluquería).
+    servicio_bono = next(x for x in servicios if x["precio_cent"] > 0)
+    for cl in clientes[:4]:
+        caja.cobrar(conn, (ahora - timedelta(days=10)).strftime("%Y-%m-%dT10:00"), recepcion,
+                    [caja.Linea("bono", servicio_bono["id"], sesiones=5,
+                                precio_unit_cent=servicio_bono["precio_cent"] * 4)],
+                    [caja.Pago("tarjeta", servicio_bono["precio_cent"] * 4)], cliente_id=cl)
+    if "formula_color" in perfil.modulos:
+        for i, cl in enumerate(clientes[:16]):
+            for k in range(1 + i % 3):
+                m, t, o, pr, mi, z, r = FORMULAS_EJEMPLO[(i + k) % len(FORMULAS_EJEMPLO)]
+                formulas.registrar(conn, cl, profesionales[i % len(profesionales)], m, t,
+                                   fecha=(hoy - timedelta(days=60 - 20 * k)).isoformat(), zona=z, oxidante=o,
+                                   proporcion=pr, tiempo_min=mi, resultado=r)
+    conn.commit()
+    return {"sector": perfil.sector, "dia": dia_hoy.isoformat(), "citas": citas_total, "clientes": len(clientes),
+            "equipo": [(p["nombre"], p["rol"], p["pin"]) for p in EQUIPO_COMPLETO]}

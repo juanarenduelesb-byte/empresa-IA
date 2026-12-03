@@ -12,14 +12,14 @@ Estados: ✘ no hecho · ◐ hecho por detrás pero sin pantalla o a medias · �
 | N2 | Entrar con PIN por persona; bloqueo tras fallos; cierre por inactividad | Pruebas de API | ◐ (falta inactividad) |
 | N3 | Roles: dirección, recepción, profesional, con permisos por pantalla y API | Pruebas de permisos | ✘ |
 | N4 | Agenda de día y de semana por profesional y por sala, sin dobles citas, buscar hueco, arrastrar y mover con botones | Pruebas y capturas | ◐ (sin vista semana ni hueco en pantalla) |
-| N5 | Estados de la cita: pendiente, confirmada, llegó, hecha, no vino, anulada; color y filtro | Pruebas y captura | ◐ |
+| N5 | Estados de la cita: pendiente, confirmada, llegó, hecha, no vino, anulada; color y filtro | Pruebas y captura | ◐ (03/12: «ha llegado» y «no vino» hechos, colores por profesional; falta «confirmada» y filtro) |
 | N6 | Lista de espera que propone a quién avisar cuando se libera un hueco | Prueba | ✘ |
 | N7 | Recordatorio por correo la víspera y enlace de WhatsApp «con un toque» (el mensaje se abre listo en WhatsApp; nada se envía solo) | Prueba con correo simulado | ◐ (solo se preparan) |
 | N8 | Avisos automáticos con interruptor: cumpleaños, clientes que llevan tiempo sin venir, reseña en Google, facturas sin cobrar | Pruebas y pantalla de interruptores | ◐ (sin pantalla) |
-| N9 | Fichas de cliente con búsqueda rápida, alergias y avisos visibles en la agenda, fotos y documentos, historial | Pruebas y captura | ◐ |
+| N9 | Fichas de cliente con búsqueda rápida, alergias y avisos visibles en la agenda, fotos y documentos, historial | Pruebas y captura | ◐ (03/12: ficha con cabecera, pestañas y búsqueda global; falta pulir pestaña de historial) |
 | N10 | Consentimientos firmados con el dedo en la tablet; PDF con firma, fecha y hora en la ficha | Prueba y PDF de ejemplo | ◐ (sin PDF) |
 | N11 | Bonos de sesiones: vender, gastar, ver lo que queda | Pruebas y captura | ◐ |
-| N12 | Caja: cobrar servicios y productos, varias formas de pago, ticket o factura, anular, cierre del día con descuadre | Pruebas y captura | ◐ (falta reparto, anular y botón factura) |
+| N12 | Caja: cobrar servicios y productos, varias formas de pago, ticket o factura, anular, cierre del día con descuadre | Pruebas y captura | ◐ (03/12: caja táctil y pago repartido hechos; falta botón factura y anular) |
 | N13 | Facturación: series, simplificada y completa, rectificativa, exención por servicio, libro para la gestoría | Pruebas | ◐ (falta en pantalla) |
 | N14 | VERI*FACTU: huella encadenada, QR en el ticket y la factura, envío con el certificado del cliente | Pruebas contra los ejemplos de la AEAT | ✘ (faltan los PDF de la AEAT) |
 | N15 | Gastos e impuestos del centro (gastos por categoría, IVA trimestral orientativo) | Pruebas | ✘ |
@@ -35,10 +35,10 @@ Estados: ✘ no hecho · ◐ hecho por detrás pero sin pantalla o a medias · �
 ## Listón de producto (los ocho, además de su lista)
 | # | Qué tiene que hacer | Estado |
 |---|---|---|
-| P1 | Pantalla «Hoy» al entrar: citas del día, llegadas, pendiente de cobrar, avisos y caja | ✘ |
-| P2 | Búsqueda global de clientes desde cualquier pantalla y atajos de teclado en recepción | ✘ |
+| P1 | Pantalla «Hoy» al entrar: citas del día, llegadas, pendiente de cobrar, avisos y caja | ✔ (03/12, de día; `test_centros_hoy.py`) |
+| P2 | Búsqueda global de clientes desde cualquier pantalla y atajos de teclado en recepción | ✔ (03/12, de día; comprobado con Playwright) |
 | P3 | Confirmaciones, estados de carga, vacío y error cuidados; confirmar o deshacer antes de borrar o anular | ◐ |
-| P4 | Datos de demostración ricos e inventados (semanas de citas, historial, bonos, tickets, facturas) | ◐ |
+| P4 | Datos de demostración ricos e inventados (semanas de citas, historial, bonos, tickets, facturas) | ◐ (03/12: todo salvo facturas emitidas) |
 | P5 | Revisión «¿parece un producto de 10.000 €?» con capturas en ordenador y tablet: quien paga 2.000 € siente que se lleva una ganga | ✘ |
 
 ## Peluquería (peluquerías y barberías)
@@ -46,7 +46,7 @@ Estados: ✘ no hecho · ◐ hecho por detrás pero sin pantalla o a medias · �
 |---|---|---|
 | PE1 | Agenda con recordatorios, felicitaciones y reseñas en Google automáticas (N7, N8) | ◐ |
 | PE2 | Ficha técnica con la fórmula de color de cada visita, comparable con las anteriores | ◐ |
-| PE3 | Caja rápida táctil con servicios, productos y bonos a un toque | ◐ |
+| PE3 | Caja rápida táctil con servicios, productos y bonos a un toque | ✔ (03/12, de día) |
 | PE4 | Stock de producto con aviso de mínimo | ◐ |
 | PE5 | Comisiones del equipo en pantalla | ◐ |
 | PE6 | Facturación con VERI*FACTU e impuestos (N13 a N15) | ◐ |

@@ -1,0 +1,167 @@
+"""Perfiles de sector (JSON en `perfiles/`) y alta de un centro nuevo a partir de uno.
+
+El perfil solo trae datos: nombre de la sala, servicios y productos de ejemplo (con `precio_ejemplo: true`,
+porque los precios los pone cada centro), campos de la ficha y módulos activos. Las reglas están en código.
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from datetime import datetime
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from .db import transaccion
+from .errores import DatoNoValido, NoEncontrado
+from .seguridad import hash_pin
+
+CARPETA_PERFILES = Path(__file__).parent / "perfiles"
+_HORA = r"^([01]\d|2[0-3]):[0-5]\d$"
+
+
+class _Estricto(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+def _solo_ejemplo(v: bool) -> bool:
+    if not v:
+        raise ValueError("Un perfil solo trae precios de ejemplo: precio_ejemplo tiene que ser true")
+    return v
+
+
+class Sala(_Estricto):
+    singular: str
+    plural: str
+    por_defecto: int = Field(ge=1, le=20)
+
+
+class ServicioEjemplo(_Estricto):
+    nombre: str
+    duracion_min: int = Field(gt=0, le=600)
+    precio_cent: int = Field(ge=0)
+    precio_ejemplo: bool
+    necesita_sala: bool = True
+
+    _marcado = field_validator("precio_ejemplo")(classmethod(lambda cls, v: _solo_ejemplo(v)))
+
+
+class ProductoEjemplo(_Estricto):
+    nombre: str
+    precio_cent: int = Field(ge=0)
+    precio_ejemplo: bool
+    stock_minimo: int = Field(ge=0, default=0)
+
+    _marcado = field_validator("precio_ejemplo")(classmethod(lambda cls, v: _solo_ejemplo(v)))
+
+
+class CampoFicha(_Estricto):
+    clave: str = Field(pattern=r"^[a-z][a-z0-9_]*$")
+    etiqueta: str
+    tipo: Literal["texto", "fecha", "si_no", "opcion", "numero"]
+    sensible: bool = False
+    opciones: list[str] | None = None
+
+
+class Perfil(_Estricto):
+    sector: str = Field(pattern=r"^[a-z]+$")
+    nombre: str
+    sala: Sala
+    agenda_por: Literal["profesional", "sala", "profesional_y_sala"]
+    nota_precios: str
+    servicios: list[ServicioEjemplo] = Field(min_length=1)
+    productos: list[ProductoEjemplo] = []
+    campos_ficha: list[CampoFicha] = []
+    modulos: list[str]
+    consentimientos: list[str] = []
+
+
+def sectores() -> list[str]:
+    return sorted(p.stem for p in CARPETA_PERFILES.glob("*.json"))
+
+
+def cargar(sector: str) -> Perfil:
+    if sector not in sectores():
+        raise NoEncontrado(f"No hay perfil para el sector «{sector}». Hay: {', '.join(sectores())}.")
+    datos = json.loads((CARPETA_PERFILES / f"{sector}.json").read_text(encoding="utf-8"))
+    perfil = Perfil.model_validate(datos)
+    if perfil.sector != sector:
+        raise DatoNoValido(f"El archivo {sector}.json dice que es del sector «{perfil.sector}».")
+    return perfil
+
+
+class PersonaAlta(_Estricto):
+    nombre: str = Field(min_length=1)
+    rol: Literal["admin", "profesional", "recepcion"]
+    pin: str
+    tiene_agenda: bool = True
+    comision_servicios_bp: int = Field(default=0, ge=0, le=10000)
+    comision_productos_bp: int = Field(default=0, ge=0, le=10000)
+
+
+class Tramo(_Estricto):
+    dia_semana: int = Field(ge=0, le=6)
+    abre: str = Field(pattern=_HORA)
+    cierra: str = Field(pattern=_HORA)
+
+
+def horario_habitual() -> list[Tramo]:
+    """De lunes a viernes de 9:30 a 14:00 y de 16:00 a 20:00; sábado de 9:30 a 14:00 (inventado)."""
+    tramos = []
+    for dia in range(5):
+        tramos.append(Tramo(dia_semana=dia, abre="09:30", cierra="14:00"))
+        tramos.append(Tramo(dia_semana=dia, abre="16:00", cierra="20:00"))
+    tramos.append(Tramo(dia_semana=5, abre="09:30", cierra="14:00"))
+    return tramos
+
+
+def iniciar_centro(
+    conn: sqlite3.Connection,
+    sector: str,
+    nombre: str,
+    equipo: list[PersonaAlta],
+    horario: list[Tramo] | None = None,
+    con_ejemplos: bool = True,
+) -> Perfil:
+    """Primer arranque: datos del centro, salas, horario, equipo y, si se quiere, servicios de ejemplo."""
+    perfil = cargar(sector)
+    if conn.execute("SELECT 1 FROM centro").fetchone():
+        raise DatoNoValido("Este centro ya está dado de alta.")
+    if not any(p.rol == "admin" for p in equipo):
+        raise DatoNoValido("Hace falta al menos una persona con rol admin.")
+    horario = horario_habitual() if horario is None else horario
+    for t in horario:
+        if t.abre >= t.cierra:
+            raise DatoNoValido(f"Tramo de horario al revés: {t.abre}–{t.cierra}.")
+    hashes = [hash_pin(p.pin) for p in equipo]  # valida todos los PIN antes de escribir nada
+    with transaccion(conn):
+        conn.execute(
+            "INSERT INTO centro (id, nombre, sector, creado) VALUES (1, ?, ?, ?)",
+            (nombre, sector, datetime.now().isoformat(timespec="seconds")),
+        )
+        for i in range(1, perfil.sala.por_defecto + 1):
+            conn.execute("INSERT INTO sala (nombre) VALUES (?)", (f"{perfil.sala.singular.capitalize()} {i}",))
+        for t in horario:
+            conn.execute("INSERT INTO horario (dia_semana, abre, cierra) VALUES (?, ?, ?)",
+                         (t.dia_semana, t.abre, t.cierra))
+        for p, h in zip(equipo, hashes, strict=True):
+            conn.execute(
+                "INSERT INTO persona (nombre, rol, pin_hash, tiene_agenda, comision_servicios_bp,"
+                " comision_productos_bp) VALUES (?, ?, ?, ?, ?, ?)",
+                (p.nombre, p.rol, h, int(p.tiene_agenda), p.comision_servicios_bp, p.comision_productos_bp),
+            )
+        if con_ejemplos:
+            for s in perfil.servicios:
+                conn.execute(
+                    "INSERT INTO servicio (nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo)"
+                    " VALUES (?, ?, ?, ?, 1)",
+                    (s.nombre, s.duracion_min, s.precio_cent, int(s.necesita_sala)),
+                )
+            for pr in perfil.productos:
+                conn.execute(
+                    "INSERT INTO producto (nombre, precio_cent, stock_minimo) VALUES (?, ?, ?)",
+                    (pr.nombre, pr.precio_cent, pr.stock_minimo),
+                )
+    return perfil

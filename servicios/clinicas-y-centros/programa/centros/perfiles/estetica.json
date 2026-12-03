@@ -1,0 +1,26 @@
+{
+  "sector": "estetica",
+  "nombre": "Centro de estética",
+  "sala": {"singular": "cabina", "plural": "cabinas", "por_defecto": 2},
+  "agenda_por": "profesional_y_sala",
+  "nota_precios": "Precios inventados para la demo. Cada centro pone los suyos.",
+  "servicios": [
+    {"nombre": "Limpieza facial", "duracion_min": 60, "precio_cent": 4500, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Manicura", "duracion_min": 45, "precio_cent": 2000, "precio_ejemplo": true, "necesita_sala": false},
+    {"nombre": "Pedicura", "duracion_min": 60, "precio_cent": 2800, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Depilación de piernas", "duracion_min": 45, "precio_cent": 3000, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Masaje relajante", "duracion_min": 60, "precio_cent": 5000, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Sesión de fotodepilación", "duracion_min": 30, "precio_cent": 6000, "precio_ejemplo": true, "necesita_sala": true}
+  ],
+  "productos": [
+    {"nombre": "Crema hidratante facial", "precio_cent": 2500, "precio_ejemplo": true, "stock_minimo": 2},
+    {"nombre": "Aceite corporal", "precio_cent": 1800, "precio_ejemplo": true, "stock_minimo": 2}
+  ],
+  "campos_ficha": [
+    {"clave": "tipo_piel", "etiqueta": "Tipo de piel", "tipo": "texto"},
+    {"clave": "contraindicaciones", "etiqueta": "Contraindicaciones", "tipo": "texto", "sensible": true},
+    {"clave": "fototipo", "etiqueta": "Fototipo", "tipo": "opcion", "opciones": ["I", "II", "III", "IV", "V", "VI"]}
+  ],
+  "modulos": ["agenda", "clientes", "bonos", "caja", "stock", "comisiones", "fotos", "consentimientos", "avisos"],
+  "consentimientos": ["Fotodepilación", "Peeling", "Micropigmentación", "Fotos antes y después", "Comunicaciones comerciales"]
+}

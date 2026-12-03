@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 8
-miembros: 39
+miembros: 40
 cohesion: 0.23
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 8 · servicios/clinicas-y-centros · Estudios y Plan de noches: los 17 programas del catálogo
 
-39 nodos agrupados por el algoritmo de Louvain. Cohesión 0.23.
+40 nodos agrupados por el algoritmo de Louvain. Cohesión 0.23.
 
 ## Documentos
 
@@ -20,23 +20,24 @@ tags:
 - [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
 - [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
 - [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
-- [[servicios/clinicas-y-centros/nutricion/README|Nutrición]]
-- [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
-- [[servicios/clinicas-y-centros/dental/README|Dental]]
 - [[servicios/README|Servicios: programas por sector]]
+- [[servicios/clinicas-y-centros/estetica/README|Estética]]
+- [[servicios/clinicas-y-centros/nutricion/README|Nutrición]]
+- [[servicios/clinicas-y-centros/programa/README|Programa de Clínicas y centros]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[integrations/README|Integraciones]]
-- [[servicios/clinicas-y-centros/estetica/README|Estética]]
 - [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
+- [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
+- [[servicios/clinicas-y-centros/dental/README|Dental]]
+- [[servicios/clinicas-y-centros/peluqueria/README|Peluquería]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
 - [[servicios/oficios/taller/README|Taller]]
-- [[servicios/clinicas-y-centros/veterinaria/README|Veterinaria]]
 - [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
-- [[servicios/clinicas-y-centros/peluqueria/README|Peluquería]]
+- [[servicios/clinicas-y-centros/fit/README|Fit]]
+- [[servicios/clinicas-y-centros/veterinaria/README|Veterinaria]]
 - [[servicios/oficios/reformas/README|Reformas]]
 - [[servicios/oficios/alojamientos/README|Alojamientos]]
 - [[servicios/empresas-y-autonomos/README|Empresas y autónomos]]
-- [[servicios/clinicas-y-centros/fit/README|Fit]]
 - [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
 - [[servicios/oficios/concesionario/README|Concesionario]]
 - [[servicios/oficios/README|Oficios]]

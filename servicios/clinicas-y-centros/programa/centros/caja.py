@@ -1,0 +1,231 @@
+"""Caja: cobro de servicios, productos y bonos con su ticket, y cierre del día.
+
+Todo en céntimos enteros. Un cobro es una transacción: si algo falla (sin stock, bono no válido, pagos que no
+suman el total, caja ya cerrada), no queda ni ticket ni descuento de stock ni sesión gastada.
+Este ticket es el justificante interno de caja; la factura con series y VERI*FACTU es la tarea C5.
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Literal
+
+from . import bonos
+from .agenda import a_fecha
+from .db import transaccion
+from .errores import CajaCerrada, DatoNoValido, NoEncontrado, SinStock
+
+FORMAS = ("efectivo", "tarjeta", "bizum", "transferencia")
+
+
+@dataclass
+class Linea:
+    tipo: Literal["servicio", "producto", "bono"]
+    ref_id: int  # servicio_id para «servicio» y «bono»; producto_id para «producto»
+    cantidad: int = 1
+    precio_unit_cent: int | None = None  # None: el precio de la ficha del servicio o producto
+    persona_id: int | None = None  # quién hizo el servicio o vendió el producto (comisiones, C3)
+    cita_id: int | None = None
+    bono_id: int | None = None  # pagar el servicio con una sesión de este bono
+    sesiones: int | None = None  # solo para vender un bono
+    caduca: str | None = None  # solo para vender un bono
+
+
+@dataclass
+class Pago:
+    forma: str
+    importe_cent: int
+
+
+def caja_cerrada(conn: sqlite3.Connection, dia: str) -> bool:
+    return conn.execute("SELECT 1 FROM cierre_caja WHERE fecha = ?", (dia,)).fetchone() is not None
+
+
+def _siguiente_numero(conn: sqlite3.Connection, anio: int) -> str:
+    fila = conn.execute(
+        "SELECT MAX(CAST(substr(numero, 7) AS INTEGER)) AS n FROM ticket WHERE numero LIKE ?", (f"T{anio}-%",)
+    ).fetchone()
+    return f"T{anio}-{(fila['n'] or 0) + 1:05d}"
+
+
+def _linea_servicio(conn, ln: Linea, cliente_id: int | None):
+    servicio = conn.execute("SELECT * FROM servicio WHERE id = ?", (ln.ref_id,)).fetchone()
+    if not servicio:
+        raise NoEncontrado(f"No existe el servicio {ln.ref_id}.")
+    if ln.cantidad != 1 and (ln.cita_id or ln.bono_id):
+        raise DatoNoValido("Una línea con cita o bono es de un solo servicio.")
+    persona = ln.persona_id
+    if ln.cita_id is not None:
+        cita = conn.execute("SELECT * FROM cita WHERE id = ?", (ln.cita_id,)).fetchone()
+        if not cita:
+            raise NoEncontrado(f"No existe la cita {ln.cita_id}.")
+        if cita["estado"] == "anulada":
+            raise DatoNoValido("No se cobra una cita anulada.")
+        if cita["servicio_id"] != ln.ref_id:
+            raise DatoNoValido("La línea no es del servicio de la cita.")
+        if cliente_id is not None and cita["cliente_id"] != cliente_id:
+            raise DatoNoValido("La cita es de otro cliente.")
+        if conn.execute("SELECT 1 FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
+                        " WHERE l.cita_id = ? AND t.anulado = 0", (ln.cita_id,)).fetchone():
+            raise DatoNoValido("Esa cita ya está cobrada.")
+        persona = persona or cita["persona_id"]
+    if ln.bono_id is not None:
+        if ln.cita_id is None:
+            raise DatoNoValido("Para gastar una sesión de bono hace falta la cita.")
+        bonos.descontar_sesion(conn, ln.bono_id, ln.cita_id)
+        precio = 0
+    else:
+        precio = servicio["precio_cent"] if ln.precio_unit_cent is None else ln.precio_unit_cent
+    if ln.cita_id is not None:
+        conn.execute("UPDATE cita SET estado = 'hecha' WHERE id = ?", (ln.cita_id,))
+    return servicio["nombre"], precio, persona
+
+
+def _linea_producto(conn, ln: Linea):
+    producto = conn.execute("SELECT * FROM producto WHERE id = ?", (ln.ref_id,)).fetchone()
+    if not producto:
+        raise NoEncontrado(f"No existe el producto {ln.ref_id}.")
+    cur = conn.execute("UPDATE producto SET stock = stock - ? WHERE id = ? AND stock >= ?",
+                       (ln.cantidad, ln.ref_id, ln.cantidad))
+    if cur.rowcount != 1:
+        raise SinStock(f"No hay stock suficiente de «{producto['nombre']}» (quedan {producto['stock']}).")
+    precio = producto["precio_cent"] if ln.precio_unit_cent is None else ln.precio_unit_cent
+    return producto["nombre"], precio
+
+
+def cobrar(
+    conn: sqlite3.Connection,
+    momento: str,
+    cobrado_por: int,
+    lineas: list[Linea],
+    pagos: list[Pago],
+    cliente_id: int | None = None,
+) -> int:
+    """Crea el ticket con sus líneas y pagos. Devuelve el id del ticket."""
+    instante = a_fecha(momento)
+    if not lineas:
+        raise DatoNoValido("Un ticket tiene al menos una línea.")
+    for ln in lineas:
+        if ln.cantidad <= 0:
+            raise DatoNoValido("La cantidad tiene que ser positiva.")
+        if ln.precio_unit_cent is not None and ln.precio_unit_cent < 0:
+            raise DatoNoValido("El precio no puede ser negativo.")
+    for p in pagos:
+        if p.forma not in FORMAS:
+            raise DatoNoValido(f"Forma de pago desconocida: «{p.forma}».")
+        if p.importe_cent <= 0:
+            raise DatoNoValido("Cada pago tiene que ser de un importe positivo.")
+
+    with transaccion(conn):
+        if caja_cerrada(conn, instante.date().isoformat()):
+            raise CajaCerrada(f"La caja del {instante.date().isoformat()} ya está cerrada.")
+        quien = conn.execute("SELECT activa FROM persona WHERE id = ?", (cobrado_por,)).fetchone()
+        if not quien or not quien["activa"]:
+            raise NoEncontrado("La persona que cobra no existe o está dada de baja.")
+        if cliente_id is not None and not conn.execute("SELECT 1 FROM cliente WHERE id = ?", (cliente_id,)).fetchone():
+            raise NoEncontrado(f"No existe el cliente {cliente_id}.")
+
+        filas = []
+        for ln in lineas:
+            if ln.tipo == "servicio":
+                descripcion, precio, persona = _linea_servicio(conn, ln, cliente_id)
+                bono_id = ln.bono_id
+            elif ln.tipo == "producto":
+                descripcion, precio = _linea_producto(conn, ln)
+                persona, bono_id = ln.persona_id, None
+            elif ln.tipo == "bono":
+                if cliente_id is None:
+                    raise DatoNoValido("Un bono se vende a un cliente concreto.")
+                if ln.cantidad != 1 or not ln.sesiones or ln.precio_unit_cent is None:
+                    raise DatoNoValido("Para vender un bono hacen falta las sesiones y el precio, de uno en uno.")
+                bono_id = bonos.crear_bono(conn, cliente_id, ln.ref_id, ln.sesiones, ln.precio_unit_cent,
+                                           instante.date().isoformat(), ln.caduca)
+                nombre = conn.execute("SELECT nombre FROM servicio WHERE id = ?", (ln.ref_id,)).fetchone()["nombre"]
+                descripcion = f"Bono {ln.sesiones} sesiones · {nombre}"
+                precio, persona = ln.precio_unit_cent, ln.persona_id
+            else:
+                raise DatoNoValido(f"Tipo de línea desconocido: «{ln.tipo}».")
+            filas.append((ln, descripcion, precio, precio * ln.cantidad, persona, bono_id))
+
+        total = sum(f[3] for f in filas)
+        pagado = sum(p.importe_cent for p in pagos)
+        if pagado != total:
+            raise DatoNoValido(f"Los pagos suman {pagado / 100:.2f} € y el total es {total / 100:.2f} €.")
+
+        numero = _siguiente_numero(conn, instante.year)
+        ticket_id = conn.execute(
+            "INSERT INTO ticket (numero, fecha, cliente_id, cobrado_por, total_cent) VALUES (?, ?, ?, ?, ?)",
+            (numero, momento, cliente_id, cobrado_por, total),
+        ).lastrowid
+        for ln, descripcion, precio, importe, persona, bono_id in filas:
+            conn.execute(
+                "INSERT INTO linea_ticket (ticket_id, tipo, ref_id, descripcion, cantidad, precio_unit_cent,"
+                " total_cent, persona_id, cita_id, bono_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (ticket_id, ln.tipo, ln.ref_id, descripcion, ln.cantidad, precio, importe, persona, ln.cita_id,
+                 bono_id),
+            )
+        for p in pagos:
+            conn.execute("INSERT INTO cobro (ticket_id, forma, importe_cent) VALUES (?, ?, ?)",
+                         (ticket_id, p.forma, p.importe_cent))
+        return ticket_id
+
+
+def resumen_dia(conn: sqlite3.Connection, dia: str) -> dict:
+    """Totales del día por forma de pago (tickets no anulados)."""
+    por_forma = {f: 0 for f in FORMAS}
+    for fila in conn.execute(
+        "SELECT c.forma, SUM(c.importe_cent) AS s FROM cobro c JOIN ticket t ON t.id = c.ticket_id"
+        " WHERE substr(t.fecha, 1, 10) = ? AND t.anulado = 0 GROUP BY c.forma", (dia,)
+    ):
+        por_forma[fila["forma"]] = fila["s"]
+    t = conn.execute(
+        "SELECT COUNT(*) AS n, COALESCE(SUM(total_cent), 0) AS total FROM ticket"
+        " WHERE substr(fecha, 1, 10) = ? AND anulado = 0", (dia,)
+    ).fetchone()
+    return {"tickets": t["n"], "total_cent": t["total"], "por_forma": por_forma}
+
+
+def cerrar_caja(
+    conn: sqlite3.Connection,
+    dia: str,
+    efectivo_contado_cent: int,
+    cerrado_por: int,
+    fondo_inicial_cent: int = 0,
+) -> dict:
+    """Cierre del día: lo cobrado por forma de pago, el efectivo que debería haber y la diferencia con lo contado.
+
+    Una vez cerrada, la caja de ese día no admite más cobros ni otro cierre.
+    """
+    try:
+        dia = datetime.strptime(dia, "%Y-%m-%d").date().isoformat()
+    except ValueError:
+        raise DatoNoValido(f"Fecha no válida: «{dia}» (formato AAAA-MM-DD).") from None
+    if efectivo_contado_cent < 0 or fondo_inicial_cent < 0:
+        raise DatoNoValido("El efectivo contado y el fondo no pueden ser negativos.")
+    with transaccion(conn):
+        if caja_cerrada(conn, dia):
+            raise CajaCerrada(f"La caja del {dia} ya está cerrada.")
+        if not conn.execute("SELECT 1 FROM persona WHERE id = ? AND activa = 1", (cerrado_por,)).fetchone():
+            raise NoEncontrado("La persona que cierra no existe o está dada de baja.")
+        r = resumen_dia(conn, dia)
+        esperado = fondo_inicial_cent + r["por_forma"]["efectivo"]
+        cierre = {
+            "fecha": dia,
+            **r,
+            "fondo_inicial_cent": fondo_inicial_cent,
+            "efectivo_esperado_cent": esperado,
+            "efectivo_contado_cent": efectivo_contado_cent,
+            "diferencia_cent": efectivo_contado_cent - esperado,
+        }
+        conn.execute(
+            "INSERT INTO cierre_caja (fecha, tickets, total_cent, por_forma, fondo_inicial_cent,"
+            " efectivo_esperado_cent, efectivo_contado_cent, diferencia_cent, cerrado_por, cerrado_en)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (dia, r["tickets"], r["total_cent"], json.dumps(r["por_forma"]), fondo_inicial_cent, esperado,
+             efectivo_contado_cent, cierre["diferencia_cent"], cerrado_por,
+             datetime.now().isoformat(timespec="seconds")),
+        )
+        return cierre

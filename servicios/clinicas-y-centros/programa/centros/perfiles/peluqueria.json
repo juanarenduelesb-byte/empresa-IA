@@ -1,0 +1,26 @@
+{
+  "sector": "peluqueria",
+  "nombre": "Peluquería y barbería",
+  "sala": {"singular": "puesto", "plural": "puestos", "por_defecto": 3},
+  "agenda_por": "profesional",
+  "nota_precios": "Precios inventados para la demo. Cada centro pone los suyos.",
+  "servicios": [
+    {"nombre": "Corte de pelo", "duracion_min": 30, "precio_cent": 1800, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Corte y peinado", "duracion_min": 45, "precio_cent": 2600, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Lavado y peinado", "duracion_min": 30, "precio_cent": 1500, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Tinte de raíz", "duracion_min": 60, "precio_cent": 3200, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Mechas", "duracion_min": 120, "precio_cent": 6000, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Arreglo de barba", "duracion_min": 15, "precio_cent": 900, "precio_ejemplo": true, "necesita_sala": true}
+  ],
+  "productos": [
+    {"nombre": "Champú de uso diario", "precio_cent": 1200, "precio_ejemplo": true, "stock_minimo": 3},
+    {"nombre": "Mascarilla reparadora", "precio_cent": 1600, "precio_ejemplo": true, "stock_minimo": 2}
+  ],
+  "campos_ficha": [
+    {"clave": "tipo_cabello", "etiqueta": "Tipo de cabello", "tipo": "texto"},
+    {"clave": "alergia_tinte", "etiqueta": "Alergia o reacción a tintes", "tipo": "texto"},
+    {"clave": "prueba_alergia_fecha", "etiqueta": "Fecha de la última prueba de alergia al tinte", "tipo": "fecha"}
+  ],
+  "modulos": ["agenda", "clientes", "bonos", "caja", "stock", "comisiones", "formula_color", "avisos"],
+  "consentimientos": ["Prueba de alergia al tinte", "Comunicaciones comerciales"]
+}

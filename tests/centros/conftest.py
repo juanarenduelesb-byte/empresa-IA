@@ -1,0 +1,40 @@
+"""Centro inventado para las pruebas del núcleo de centros: una peluquería con tres puestos.
+
+Lunes 11/01/2027 (día 0). Horario habitual del perfil: 09:30–14:00 y 16:00–20:00 de lunes a viernes,
+sábado 09:30–14:00. Todo inventado.
+"""
+
+import pytest
+from centros import db, perfiles
+from centros.clientes import crear_cliente
+
+LUNES = "2027-01-11"
+
+
+@pytest.fixture
+def conn():
+    c = db.abrir(":memory:")
+    perfiles.iniciar_centro(
+        c,
+        "peluqueria",
+        "Peluquería Ficticia Ejemplo",
+        [
+            perfiles.PersonaAlta(nombre="Admin Prueba", rol="admin", pin="4821", tiene_agenda=False),
+            perfiles.PersonaAlta(nombre="Profesional Uno", rol="profesional", pin="5937"),
+            perfiles.PersonaAlta(nombre="Profesional Dos", rol="profesional", pin="7264"),
+        ],
+    )
+    yield c
+    c.close()
+
+
+@pytest.fixture
+def ids(conn):
+    """Ids útiles: personas con agenda, salas, servicios por nombre y dos clientes inventados."""
+    personas = [f["id"] for f in conn.execute("SELECT id FROM persona WHERE tiene_agenda = 1 ORDER BY id")]
+    admin = conn.execute("SELECT id FROM persona WHERE rol = 'admin'").fetchone()["id"]
+    salas = [f["id"] for f in conn.execute("SELECT id FROM sala ORDER BY id")]
+    servicios = {f["nombre"]: f["id"] for f in conn.execute("SELECT id, nombre FROM servicio")}
+    productos = {f["nombre"]: f["id"] for f in conn.execute("SELECT id, nombre FROM producto")}
+    clientes = [crear_cliente(conn, "Cliente A", "Inventado"), crear_cliente(conn, "Cliente B", "Inventado")]
+    return {"p": personas, "admin": admin, "s": salas, "serv": servicios, "prod": productos, "c": clientes}

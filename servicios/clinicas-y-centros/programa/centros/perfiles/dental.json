@@ -1,0 +1,25 @@
+{
+  "sector": "dental",
+  "nombre": "Clínica dental",
+  "sala": {"singular": "gabinete", "plural": "gabinetes", "por_defecto": 2},
+  "agenda_por": "profesional_y_sala",
+  "nota_precios": "Precios inventados para la demo. Cada centro pone los suyos.",
+  "servicios": [
+    {"nombre": "Primera visita", "duracion_min": 30, "precio_cent": 0, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Limpieza dental", "duracion_min": 45, "precio_cent": 5000, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Empaste", "duracion_min": 45, "precio_cent": 6000, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Endodoncia", "duracion_min": 90, "precio_cent": 25000, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Extracción simple", "duracion_min": 30, "precio_cent": 5500, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Blanqueamiento", "duracion_min": 60, "precio_cent": 30000, "precio_ejemplo": true, "necesita_sala": true}
+  ],
+  "productos": [
+    {"nombre": "Cepillo interdental", "precio_cent": 600, "precio_ejemplo": true, "stock_minimo": 5}
+  ],
+  "campos_ficha": [
+    {"clave": "alergias", "etiqueta": "Alergias", "tipo": "texto", "sensible": true},
+    {"clave": "anticoagulantes", "etiqueta": "Toma anticoagulantes", "tipo": "si_no", "sensible": true},
+    {"clave": "medicacion", "etiqueta": "Medicación habitual", "tipo": "texto", "sensible": true}
+  ],
+  "modulos": ["agenda", "clientes", "bonos", "caja", "odontograma", "plan_tratamiento", "consentimientos", "avisos"],
+  "consentimientos": ["Extracción", "Implante", "Endodoncia", "Blanqueamiento", "Comunicaciones comerciales"]
+}

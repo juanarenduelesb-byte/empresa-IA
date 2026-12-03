@@ -1,0 +1,235 @@
+"""Agenda: citas sin solapes por profesional ni por sala, y búsqueda del primer hueco libre.
+
+Dos citas se solapan si `a.inicio < b.fin` y `b.inicio < a.fin` (intervalos semiabiertos): una cita que
+acaba a las 10:00 y otra que empieza a las 10:00 no se solapan. Las citas anuladas no ocupan hueco.
+Las horas son las del centro, sin zona horaria, en texto 'AAAA-MM-DDTHH:MM'.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta
+
+from .db import transaccion
+from .errores import DatoNoValido, FueraDeHorario, NoEncontrado, Solape
+
+FORMATO = "%Y-%m-%dT%H:%M"
+OCUPAN = ("pendiente", "hecha", "no_vino")
+
+
+def a_texto(momento: datetime) -> str:
+    return momento.strftime(FORMATO)
+
+
+def a_fecha(texto: str) -> datetime:
+    try:
+        return datetime.strptime(texto, FORMATO)
+    except (TypeError, ValueError):
+        raise DatoNoValido(f"Fecha y hora no válida: «{texto}» (formato AAAA-MM-DDTHH:MM).") from None
+
+
+@dataclass(frozen=True)
+class Hueco:
+    inicio: str
+    fin: str
+    persona_id: int
+    sala_id: int | None
+
+
+def _servicio(conn: sqlite3.Connection, servicio_id: int) -> sqlite3.Row:
+    fila = conn.execute("SELECT * FROM servicio WHERE id = ? AND activo = 1", (servicio_id,)).fetchone()
+    if not fila:
+        raise NoEncontrado(f"No existe el servicio {servicio_id} o está dado de baja.")
+    return fila
+
+
+def _comprobar_persona(conn: sqlite3.Connection, persona_id: int) -> None:
+    fila = conn.execute("SELECT activa, tiene_agenda FROM persona WHERE id = ?", (persona_id,)).fetchone()
+    if not fila:
+        raise NoEncontrado(f"No existe la persona {persona_id}.")
+    if not (fila["activa"] and fila["tiene_agenda"]):
+        raise DatoNoValido("Esa persona no tiene agenda o está dada de baja.")
+
+
+def _comprobar_sala(conn: sqlite3.Connection, sala_id: int) -> None:
+    fila = conn.execute("SELECT activa FROM sala WHERE id = ?", (sala_id,)).fetchone()
+    if not fila:
+        raise NoEncontrado(f"No existe la sala {sala_id}.")
+    if not fila["activa"]:
+        raise DatoNoValido("Esa sala está dada de baja.")
+
+
+def solapes(
+    conn: sqlite3.Connection,
+    inicio: str,
+    fin: str,
+    persona_id: int | None = None,
+    sala_id: int | None = None,
+    excluir_cita: int | None = None,
+) -> list[int]:
+    """Citas que ocupan a esa persona o esa sala en algún momento de [inicio, fin)."""
+    condiciones, valores = [], []
+    if persona_id is not None:
+        condiciones.append("persona_id = ?")
+        valores.append(persona_id)
+    if sala_id is not None:
+        condiciones.append("sala_id = ?")
+        valores.append(sala_id)
+    if not condiciones:
+        return []
+    sql = (
+        f"SELECT id FROM cita WHERE ({' OR '.join(condiciones)}) AND inicio < ? AND ? < fin"
+        f" AND estado IN ({','.join('?' * len(OCUPAN))}) AND id IS NOT ?"
+        " ORDER BY inicio"
+    )
+    return [f["id"] for f in conn.execute(sql, (*valores, fin, inicio, *OCUPAN, excluir_cita))]
+
+
+def tramos_del_dia(conn: sqlite3.Connection, dia: date) -> list[tuple[datetime, datetime]]:
+    filas = conn.execute(
+        "SELECT abre, cierra FROM horario WHERE dia_semana = ? ORDER BY abre", (dia.weekday(),)
+    ).fetchall()
+    base = dia.isoformat()
+    return [(a_fecha(f"{base}T{f['abre']}"), a_fecha(f"{base}T{f['cierra']}")) for f in filas]
+
+
+def dentro_de_horario(conn: sqlite3.Connection, inicio: datetime, fin: datetime) -> bool:
+    return any(a <= inicio and fin <= c for a, c in tramos_del_dia(conn, inicio.date()))
+
+
+def _validar_hueco(conn, persona_id, sala_id, servicio, inicio_dt, excluir_cita=None, forzar_horario=False):
+    fin_dt = inicio_dt + timedelta(minutes=servicio["duracion_min"])
+    _comprobar_persona(conn, persona_id)
+    if servicio["necesita_sala"] and sala_id is None:
+        raise DatoNoValido(f"El servicio «{servicio['nombre']}» necesita sala.")
+    if sala_id is not None:
+        _comprobar_sala(conn, sala_id)
+    if not forzar_horario and not dentro_de_horario(conn, inicio_dt, fin_dt):
+        raise FueraDeHorario("La cita queda fuera del horario del centro.")
+    inicio, fin = a_texto(inicio_dt), a_texto(fin_dt)
+    de_persona = solapes(conn, inicio, fin, persona_id=persona_id, excluir_cita=excluir_cita)
+    if de_persona:
+        raise Solape("Esa persona ya tiene una cita a esa hora.", de_persona)
+    if sala_id is not None:
+        de_sala = solapes(conn, inicio, fin, sala_id=sala_id, excluir_cita=excluir_cita)
+        if de_sala:
+            raise Solape("Esa sala ya está ocupada a esa hora.", de_sala)
+    return inicio, fin
+
+
+def crear_cita(
+    conn: sqlite3.Connection,
+    cliente_id: int,
+    persona_id: int,
+    servicio_id: int,
+    inicio: str,
+    sala_id: int | None = None,
+    notas: str | None = None,
+    forzar_horario: bool = False,
+) -> int:
+    """Crea la cita si la persona y la sala están libres. La duración sale del servicio."""
+    with transaccion(conn):  # BEGIN IMMEDIATE: nadie más escribe entre comprobar y guardar
+        if not conn.execute("SELECT 1 FROM cliente WHERE id = ?", (cliente_id,)).fetchone():
+            raise NoEncontrado(f"No existe el cliente {cliente_id}.")
+        servicio = _servicio(conn, servicio_id)
+        ini, fin = _validar_hueco(conn, persona_id, sala_id, servicio, a_fecha(inicio), forzar_horario=forzar_horario)
+        cur = conn.execute(
+            "INSERT INTO cita (cliente_id, persona_id, sala_id, servicio_id, inicio, fin, notas)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (cliente_id, persona_id, sala_id, servicio_id, ini, fin, notas),
+        )
+        return cur.lastrowid
+
+
+def _cita(conn: sqlite3.Connection, cita_id: int) -> sqlite3.Row:
+    fila = conn.execute("SELECT * FROM cita WHERE id = ?", (cita_id,)).fetchone()
+    if not fila:
+        raise NoEncontrado(f"No existe la cita {cita_id}.")
+    return fila
+
+
+def mover_cita(
+    conn: sqlite3.Connection,
+    cita_id: int,
+    inicio: str,
+    persona_id: int | None = None,
+    sala_id: int | None = None,
+    forzar_horario: bool = False,
+) -> None:
+    """Cambia hora, persona o sala. Solo se mueven citas pendientes; la propia cita no cuenta como solape."""
+    with transaccion(conn):
+        cita = _cita(conn, cita_id)
+        if cita["estado"] != "pendiente":
+            raise DatoNoValido(f"Solo se mueven citas pendientes (esta está «{cita['estado']}»).")
+        servicio = conn.execute("SELECT * FROM servicio WHERE id = ?", (cita["servicio_id"],)).fetchone()
+        persona = cita["persona_id"] if persona_id is None else persona_id
+        sala = cita["sala_id"] if sala_id is None else sala_id
+        ini, fin = _validar_hueco(
+            conn, persona, sala, servicio, a_fecha(inicio), excluir_cita=cita_id, forzar_horario=forzar_horario
+        )
+        conn.execute(
+            "UPDATE cita SET inicio = ?, fin = ?, persona_id = ?, sala_id = ? WHERE id = ?",
+            (ini, fin, persona, sala, cita_id),
+        )
+
+
+def anular_cita(conn: sqlite3.Connection, cita_id: int) -> None:
+    with transaccion(conn):
+        cita = _cita(conn, cita_id)
+        if cita["estado"] != "pendiente":
+            raise DatoNoValido(f"Solo se anulan citas pendientes (esta está «{cita['estado']}»).")
+        conn.execute("UPDATE cita SET estado = 'anulada' WHERE id = ?", (cita_id,))
+
+
+def primer_hueco(
+    conn: sqlite3.Connection,
+    servicio_id: int,
+    desde: str,
+    persona_id: int | None = None,
+    sala_id: int | None = None,
+    paso_min: int = 15,
+    dias: int = 30,
+) -> Hueco | None:
+    """Primer momento desde `desde` en que cabe el servicio entero, en horario, con persona y sala libres.
+
+    Si no se dice persona o sala, vale cualquiera activa (por orden de id). Las horas candidatas van en
+    pasos de `paso_min` contados desde la apertura de cada tramo. Devuelve None si no hay hueco en `dias`.
+    """
+    if paso_min <= 0 or dias <= 0:
+        raise DatoNoValido("El paso y los días tienen que ser positivos.")
+    servicio = _servicio(conn, servicio_id)
+    duracion = timedelta(minutes=servicio["duracion_min"])
+    if persona_id is not None:
+        _comprobar_persona(conn, persona_id)
+        personas = [persona_id]
+    else:
+        personas = [f["id"] for f in conn.execute(
+            "SELECT id FROM persona WHERE activa = 1 AND tiene_agenda = 1 ORDER BY id")]
+    if not servicio["necesita_sala"]:
+        salas: list[int | None] = [sala_id]
+    elif sala_id is not None:
+        _comprobar_sala(conn, sala_id)
+        salas = [sala_id]
+    else:
+        salas = [f["id"] for f in conn.execute("SELECT id FROM sala WHERE activa = 1 ORDER BY id")]
+    if not personas or not salas:
+        return None
+
+    desde_dt = a_fecha(desde)
+    for d in range(dias):
+        dia = desde_dt.date() + timedelta(days=d)
+        for abre, cierra in tramos_del_dia(conn, dia):
+            momento = abre
+            while momento < desde_dt:
+                momento += timedelta(minutes=paso_min)
+            while momento + duracion <= cierra:
+                ini, fin = a_texto(momento), a_texto(momento + duracion)
+                for p in personas:
+                    if solapes(conn, ini, fin, persona_id=p):
+                        continue
+                    for s in salas:
+                        if s is None or not solapes(conn, ini, fin, sala_id=s):
+                            return Hueco(ini, fin, p, s)
+                momento += timedelta(minutes=paso_min)
+    return None

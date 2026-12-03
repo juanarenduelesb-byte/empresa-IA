@@ -2,7 +2,7 @@
 
 Programa para clínicas dentales. Familia: [Clínicas y centros](../README.md).
 
-- **Estado:** idea analizada. No hay código todavía.
+- **Estado:** núcleo común en construcción: datos, reglas y perfil `dental.json` hechos (C1, 03/12/2026); falta la interfaz y lo propio del sector. Ver [programa](../programa/README.md).
 - **Referencia del mercado:** el competidor analizado lo vende a 1.690 € + IVA, pago único (03/12/2026). **Nuestro precio lo fija Álvaro** en `negocio/finanzas/precios/`; esta cifra es solo orientación.
 - **Orden de construcción:** 3 de 8 en la familia.
 - **Datos sensibles:** Alta: datos de salud.

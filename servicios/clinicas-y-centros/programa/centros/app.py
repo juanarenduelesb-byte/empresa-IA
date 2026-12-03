@@ -14,7 +14,7 @@ import threading
 import time
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -507,32 +507,58 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     # --- Agenda ---
 
     @app.get("/api/agenda")
-    def ver_agenda(s: Ses, conn: Conn, dia: str | None = None):
+    def ver_agenda(s: Ses, conn: Conn, dia: str | None = None, vista: str = "dia", persona_id: int | None = None,
+                   estado: str | None = None):
+        """Agenda de un día o de la semana (lunes a domingo) que contiene `dia`, con filtro opcional por
+        profesional y por estado visible (pendiente, confirmada, en el centro, hecha, no vino, anulada)."""
         perfil = con_perfil()
         d = _dia(dia)
+        if vista not in ("dia", "semana"):
+            raise DatoNoValido("La vista tiene que ser «dia» o «semana».")
+        if estado is not None and estado not in agenda.ESTADOS_VISIBLES:
+            raise DatoNoValido(f"Estado no válido: «{estado[:30]}».")
+        if persona_id is not None and not conn.execute(
+                "SELECT 1 FROM persona WHERE id = ? AND tiene_agenda = 1", (persona_id,)).fetchone():
+            raise NoEncontrado("Esa persona no existe o no tiene agenda.")
+        desde = d - timedelta(days=d.weekday()) if vista == "semana" else d
+        hasta = desde + timedelta(days=6 if vista == "semana" else 0)
         citas = _filas(conn.execute(
             "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.sala_id, ci.servicio_id, ci.inicio, ci.fin, ci.estado,"
-            " ci.llego_en, ci.notas, TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente,"
-            " cl.avisos AS avisos, cl.ficha AS ficha,"
+            " ci.llego_en, ci.confirmada_en, ci.notas, TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente,"
+            " cl.telefono AS telefono, cl.avisos AS avisos, cl.ficha AS ficha,"
             " se.nombre AS servicio, se.precio_cent AS precio_cent, pe.nombre AS persona, sa.nombre AS sala,"
             " EXISTS (SELECT 1 FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
             "         WHERE l.cita_id = ci.id AND t.anulado = 0) AS cobrada"
             " FROM cita ci JOIN cliente cl ON cl.id = ci.cliente_id JOIN servicio se ON se.id = ci.servicio_id"
             " JOIN persona pe ON pe.id = ci.persona_id LEFT JOIN sala sa ON sa.id = ci.sala_id"
-            " WHERE substr(ci.inicio, 1, 10) = ? AND ci.estado != 'anulada' ORDER BY ci.inicio",
-            (d.isoformat(),)))
+            " WHERE substr(ci.inicio, 1, 10) BETWEEN ? AND ? AND (? IS NULL OR ci.persona_id = ?)"
+            " ORDER BY ci.inicio, ci.id",
+            (desde.isoformat(), hasta.isoformat(), persona_id, persona_id)))
+        recuento = dict.fromkeys(agenda.ESTADOS_VISIBLES, 0)
+        visibles = []
         for cita in citas:  # alergias, anticoagulantes…: lo que el perfil marca como aviso en la cita
             cita["alertas"] = clientes.alertas(cita.pop("ficha"), perfil.campos_ficha)
-        tramos = [{"abre": a.strftime("%H:%M"), "cierra": c.strftime("%H:%M")}
-                  for a, c in agenda.tramos_del_dia(conn, d)]
+            cita["estado_visible"] = agenda.estado_visible(cita["estado"], cita["llego_en"], cita["confirmada_en"])
+            recuento[cita["estado_visible"]] += 1
+            if cita["estado_visible"] == estado or (estado is None and cita["estado"] != "anulada"):
+                visibles.append(cita)
+        dias = []
+        for i in range((hasta - desde).days + 1):
+            x = desde + timedelta(days=i)
+            dias.append({"dia": x.isoformat(), "tramos": [{"abre": a.strftime("%H:%M"), "cierra": c.strftime("%H:%M")}
+                                                         for a, c in agenda.tramos_del_dia(conn, x)]})
         columnas_por = "sala" if perfil.agenda_por == "sala" else "persona"
         if columnas_por == "sala":
             columnas = _filas(conn.execute("SELECT id, nombre FROM sala WHERE activa = 1 ORDER BY id"))
         else:
             columnas = _filas(conn.execute(
-                "SELECT id, nombre FROM persona WHERE activa = 1 AND tiene_agenda = 1 ORDER BY id"))
-        return {"dia": d.isoformat(), "tramos": tramos, "columnas_por": columnas_por, "columnas": columnas,
-                "citas": citas, "caja_cerrada": caja.caja_cerrada(conn, d.isoformat())}
+                "SELECT id, nombre FROM persona WHERE activa = 1 AND tiene_agenda = 1 AND (? IS NULL OR id = ?)"
+                " ORDER BY id", (persona_id, persona_id)))
+        return {"dia": d.isoformat(), "vista": vista, "desde": desde.isoformat(), "hasta": hasta.isoformat(),
+                "dias": dias, "tramos": dias[0]["tramos"] if vista == "dia" else [],
+                "columnas_por": columnas_por, "columnas": columnas, "citas": visibles, "recuento": recuento,
+                "filtro": {"persona_id": persona_id, "estado": estado},
+                "caja_cerrada": caja.caja_cerrada(conn, d.isoformat())}
 
     @app.post("/api/citas", status_code=201)
     def nueva_cita(datos: CitaNueva, s: Ses, conn: Conn):
@@ -555,6 +581,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         agenda.marcar_llegada(conn, cita_id, _ahora())
         return {"ok": True}
 
+    @app.post("/api/citas/{cita_id}/confirmar")
+    def confirmar(cita_id: int, s: Ses, conn: Conn):
+        agenda.marcar_confirmada(conn, cita_id, _ahora())
+        return {"ok": True}
+
     @app.post("/api/citas/{cita_id}/no_vino")
     def no_vino(cita_id: int, s: Ses, conn: Conn):
         agenda.marcar_no_vino(conn, cita_id)
@@ -567,13 +598,15 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         di = d.isoformat()
         citas = _filas(conn.execute(
             "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.servicio_id, ci.inicio, ci.fin, ci.estado, ci.llego_en,"
-            " TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente, cl.telefono, cl.avisos,"
+            " ci.confirmada_en, TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente, cl.telefono, cl.avisos,"
             " se.nombre AS servicio, se.precio_cent, pe.nombre AS persona,"
             " EXISTS (SELECT 1 FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
             "         WHERE l.cita_id = ci.id AND t.anulado = 0) AS cobrada"
             " FROM cita ci JOIN cliente cl ON cl.id = ci.cliente_id JOIN servicio se ON se.id = ci.servicio_id"
             " JOIN persona pe ON pe.id = ci.persona_id"
             " WHERE substr(ci.inicio, 1, 10) = ? AND ci.estado != 'anulada' ORDER BY ci.inicio", (di,)))
+        for c in citas:
+            c["estado_visible"] = agenda.estado_visible(c["estado"], c["llego_en"], c["confirmada_en"])
         sin_cobrar = [c for c in citas if not c["cobrada"] and c["estado"] != "no_vino"
                       and (c["estado"] == "hecha" or c["llego_en"])]
         cumple = [dict(f) for f in conn.execute(
@@ -606,6 +639,17 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         h = agenda.primer_hueco(conn, servicio_id, desde or _ahora(), persona_id=persona_id, sala_id=sala_id)
         return {"hueco": None if h is None else h.__dict__}
 
+    @app.get("/api/huecos")
+    def ver_huecos(servicio_id: int, s: Ses, conn: Conn, desde: str | None = None, persona_id: int | None = None,
+                   sala_id: int | None = None, cuantos: int = 8):
+        """Varios huecos libres repartidos (el primero de cada hora) para elegir desde la agenda."""
+        lista = agenda.huecos(conn, servicio_id, desde or _ahora(), persona_id=persona_id, sala_id=sala_id,
+                              limite=max(1, min(cuantos, 20)), uno_por_hora=True)
+        nombres = {f["id"]: f["nombre"] for f in conn.execute("SELECT id, nombre FROM persona")}
+        salas = {f["id"]: f["nombre"] for f in conn.execute("SELECT id, nombre FROM sala")}
+        return {"huecos": [{**h.__dict__, "persona": nombres.get(h.persona_id), "sala": salas.get(h.sala_id)}
+                           for h in lista]}
+
     # --- Clientes ---
 
     @app.get("/api/clientes")
@@ -629,19 +673,53 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         datos = dict(fila)
         datos["ficha"] = json.loads(datos["ficha"] or "{}")
         datos["acepta_comunicaciones"] = bool(datos["acepta_comunicaciones"])
+        citas = _filas(conn.execute(
+            "SELECT ci.id, ci.inicio, ci.fin, ci.estado, ci.llego_en, ci.confirmada_en, ci.persona_id, ci.servicio_id,"
+            " ci.notas, se.nombre AS servicio, se.precio_cent, pe.nombre AS persona, sa.nombre AS sala,"
+            " (SELECT t.numero FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
+            "  WHERE l.cita_id = ci.id AND t.anulado = 0) AS ticket_numero"
+            " FROM cita ci JOIN servicio se ON se.id = ci.servicio_id JOIN persona pe ON pe.id = ci.persona_id"
+            " LEFT JOIN sala sa ON sa.id = ci.sala_id"
+            " WHERE ci.cliente_id = ? ORDER BY ci.inicio DESC LIMIT 100", (cliente_id,)))
+        for c in citas:
+            c["estado_visible"] = agenda.estado_visible(c["estado"], c["llego_en"], c["confirmada_en"])
+        documentos = []  # lo firmado, facturado y presupuestado de este cliente, lo más nuevo primero
+        documentos += [{"tipo": "factura", "id": f["id"], "titulo": f"Factura {f['codigo']}",
+                        "detalle": {"simplificada": "Simplificada", "completa": "Completa",
+                                    "rectificativa": "Rectificativa"}[f["tipo"]],
+                        "fecha": f["fecha"], "importe_cent": f["total_cent"]}
+                       for f in conn.execute("SELECT id, codigo, tipo, fecha, total_cent FROM factura"
+                                             " WHERE cliente_id = ? ORDER BY fecha DESC, id DESC LIMIT 50",
+                                             (cliente_id,))]
+        documentos += [{"tipo": "consentimiento", "id": f["id"], "titulo": f["plantilla"],
+                        "detalle": "Retirado" if f["retirado"] else "Firmado", "fecha": f["firmado_en"],
+                        "importe_cent": None}
+                       for f in conn.execute(
+                           "SELECT c.id, c.plantilla, c.firmado_en, EXISTS (SELECT 1 FROM consentimiento_revocado r"
+                           " WHERE r.consentimiento_id = c.id) AS retirado FROM consentimiento c"
+                           " WHERE c.cliente_id = ? ORDER BY c.firmado_en DESC", (cliente_id,))]
+        documentos += [{"tipo": "presupuesto", "id": f["id"], "titulo": f"Presupuesto {f['presupuesto_numero']}",
+                        "detalle": f["titulo"], "fecha": f["presupuestado_en"], "importe_cent": f["total_cent"],
+                        "estado": f["estado"]}
+                       for f in conn.execute(
+                           "SELECT id, titulo, estado, presupuesto_numero, presupuestado_en, total_cent"
+                           " FROM plan_tratamiento WHERE cliente_id = ? AND presupuesto_numero IS NOT NULL"
+                           " ORDER BY presupuestado_en DESC", (cliente_id,))]
+        documentos.sort(key=lambda x: x["fecha"] or "", reverse=True)
         return {
             "cliente": datos,
-            "citas": _filas(conn.execute(
-                "SELECT ci.id, ci.inicio, ci.estado, se.nombre AS servicio, pe.nombre AS persona FROM cita ci"
-                " JOIN servicio se ON se.id = ci.servicio_id JOIN persona pe ON pe.id = ci.persona_id"
-                " WHERE ci.cliente_id = ? ORDER BY ci.inicio DESC LIMIT 50", (cliente_id,))),
+            "citas": citas,
+            "documentos": documentos,
             "bonos": _filas(conn.execute(
                 "SELECT b.id, b.servicio_id, se.nombre AS servicio, b.sesiones_total, b.sesiones_usadas, b.caduca"
                 " FROM bono b JOIN servicio se ON se.id = b.servicio_id WHERE b.cliente_id = ? ORDER BY b.id DESC",
                 (cliente_id,))),
             "tickets": _filas(conn.execute(
-                "SELECT id, numero, fecha, total_cent FROM ticket WHERE cliente_id = ? AND anulado = 0"
-                " ORDER BY fecha DESC LIMIT 50", (cliente_id,))),
+                "SELECT t.id, t.numero, t.fecha, t.total_cent, (SELECT GROUP_CONCAT(l.descripcion, ' · ')"
+                " FROM linea_ticket l WHERE l.ticket_id = t.id) AS concepto,"
+                " (SELECT GROUP_CONCAT(DISTINCT co.forma) FROM cobro co WHERE co.ticket_id = t.id) AS formas"
+                " FROM ticket t WHERE t.cliente_id = ? AND t.anulado = 0"
+                " ORDER BY t.fecha DESC LIMIT 100", (cliente_id,))),
         }
 
     @app.patch("/api/clientes/{cliente_id}")

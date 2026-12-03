@@ -161,7 +161,7 @@ def mover_cita(
     with transaccion(conn):
         cita = _cita(conn, cita_id)
         if cita["estado"] != "pendiente":
-            raise DatoNoValido(f"Solo se mueven citas pendientes (esta está «{cita['estado']}»).")
+            raise DatoNoValido(f"Solo se mueven citas pendientes (esta está {NOMBRE_ESTADO[cita['estado']]}).")
         servicio = conn.execute("SELECT * FROM servicio WHERE id = ?", (cita["servicio_id"],)).fetchone()
         persona = cita["persona_id"] if persona_id is None else persona_id
         sala = cita["sala_id"] if sala_id is None else sala_id
@@ -178,11 +178,11 @@ def anular_cita(conn: sqlite3.Connection, cita_id: int) -> None:
     with transaccion(conn):
         cita = _cita(conn, cita_id)
         if cita["estado"] != "pendiente":
-            raise DatoNoValido(f"Solo se anulan citas pendientes (esta está «{cita['estado']}»).")
+            raise DatoNoValido(f"Solo se anulan citas pendientes (esta está {NOMBRE_ESTADO[cita['estado']]}).")
         conn.execute("UPDATE cita SET estado = 'anulada' WHERE id = ?", (cita_id,))
 
 
-def primer_hueco(
+def huecos(
     conn: sqlite3.Connection,
     servicio_id: int,
     desde: str,
@@ -190,14 +190,18 @@ def primer_hueco(
     sala_id: int | None = None,
     paso_min: int = 15,
     dias: int = 30,
-) -> Hueco | None:
-    """Primer momento desde `desde` en que cabe el servicio entero, en horario, con persona y sala libres.
+    limite: int = 1,
+    uno_por_hora: bool = False,
+) -> list[Hueco]:
+    """Los primeros `limite` momentos desde `desde` en que cabe el servicio entero, en horario, con persona y
+    sala libres.
 
     Si no se dice persona o sala, vale cualquiera activa (por orden de id). Las horas candidatas van en
-    pasos de `paso_min` contados desde la apertura de cada tramo. Devuelve None si no hay hueco en `dias`.
+    pasos de `paso_min` contados desde la apertura de cada tramo. Con `uno_por_hora`, solo se da el primer
+    hueco de cada hora (para enseñar opciones repartidas en vez de 10:00, 10:15, 10:30…).
     """
-    if paso_min <= 0 or dias <= 0:
-        raise DatoNoValido("El paso y los días tienen que ser positivos.")
+    if paso_min <= 0 or dias <= 0 or limite <= 0:
+        raise DatoNoValido("El paso, los días y el número de huecos tienen que ser positivos.")
     servicio = _servicio(conn, servicio_id)
     duracion = timedelta(minutes=servicio["duracion_min"])
     if persona_id is not None:
@@ -214,8 +218,10 @@ def primer_hueco(
     else:
         salas = [f["id"] for f in conn.execute("SELECT id FROM sala WHERE activa = 1 ORDER BY id")]
     if not personas or not salas:
-        return None
+        return []
 
+    encontrados: list[Hueco] = []
+    horas_dadas: set[str] = set()
     desde_dt = a_fecha(desde)
     for d in range(dias):
         dia = desde_dt.date() + timedelta(days=d)
@@ -225,14 +231,39 @@ def primer_hueco(
                 momento += timedelta(minutes=paso_min)
             while momento + duracion <= cierra:
                 ini, fin = a_texto(momento), a_texto(momento + duracion)
-                for p in personas:
-                    if solapes(conn, ini, fin, persona_id=p):
-                        continue
-                    for s in salas:
-                        if s is None or not solapes(conn, ini, fin, sala_id=s):
-                            return Hueco(ini, fin, p, s)
+                if not (uno_por_hora and ini[:13] in horas_dadas):
+                    hueco = _libre(conn, ini, fin, personas, salas)
+                    if hueco:
+                        encontrados.append(Hueco(ini, fin, *hueco))
+                        horas_dadas.add(ini[:13])
+                        if len(encontrados) >= limite:
+                            return encontrados
                 momento += timedelta(minutes=paso_min)
+    return encontrados
+
+
+def _libre(conn, ini: str, fin: str, personas: list[int], salas: list[int | None]) -> tuple | None:
+    for p in personas:
+        if solapes(conn, ini, fin, persona_id=p):
+            continue
+        for s in salas:
+            if s is None or not solapes(conn, ini, fin, sala_id=s):
+                return p, s
     return None
+
+
+def primer_hueco(
+    conn: sqlite3.Connection,
+    servicio_id: int,
+    desde: str,
+    persona_id: int | None = None,
+    sala_id: int | None = None,
+    paso_min: int = 15,
+    dias: int = 30,
+) -> Hueco | None:
+    """Primer hueco libre (ver `huecos`). Devuelve None si no hay ninguno en `dias`."""
+    lista = huecos(conn, servicio_id, desde, persona_id, sala_id, paso_min, dias, limite=1)
+    return lista[0] if lista else None
 
 
 def marcar_llegada(conn: sqlite3.Connection, cita_id: int, momento: str) -> None:
@@ -240,7 +271,8 @@ def marcar_llegada(conn: sqlite3.Connection, cita_id: int, momento: str) -> None
     with transaccion(conn):
         cita = _cita(conn, cita_id)
         if cita["estado"] != "pendiente":
-            raise DatoNoValido(f"Solo se marca la llegada en citas pendientes (esta está «{cita['estado']}»).")
+            raise DatoNoValido(
+                f"Solo se marca la llegada en citas pendientes (esta está {NOMBRE_ESTADO[cita['estado']]}).")
         if cita["llego_en"] is None:
             conn.execute("UPDATE cita SET llego_en = ? WHERE id = ?", (momento, cita_id))
 
@@ -250,7 +282,35 @@ def marcar_no_vino(conn: sqlite3.Connection, cita_id: int) -> None:
     with transaccion(conn):
         cita = _cita(conn, cita_id)
         if cita["estado"] != "pendiente":
-            raise DatoNoValido(f"Solo se marca «no vino» en citas pendientes (esta está «{cita['estado']}»).")
+            raise DatoNoValido(
+                f"Solo se marca «no vino» en citas pendientes (esta está {NOMBRE_ESTADO[cita['estado']]}).")
         if cita["llego_en"] is not None:
             raise DatoNoValido("Esta cita ya tiene la llegada marcada.")
         conn.execute("UPDATE cita SET estado = 'no_vino' WHERE id = ?", (cita_id,))
+
+
+def marcar_confirmada(conn: sqlite3.Connection, cita_id: int, momento: str) -> None:
+    """El cliente confirma que viene (por teléfono, en persona…). Solo en citas pendientes sin llegada; volver a
+    confirmar no cambia la hora. Nada se envía: la recepción lo apunta."""
+    with transaccion(conn):
+        cita = _cita(conn, cita_id)
+        if cita["estado"] != "pendiente":
+            raise DatoNoValido(f"Solo se confirman citas pendientes (esta está {NOMBRE_ESTADO[cita['estado']]}).")
+        if cita["llego_en"] is not None:
+            raise DatoNoValido("El cliente ya está en el centro: no hace falta confirmar.")
+        if cita["confirmada_en"] is None:
+            conn.execute("UPDATE cita SET confirmada_en = ? WHERE id = ?", (momento, cita_id))
+
+
+# Estado que se ve en pantalla: el guardado más las marcas de confirmación y llegada.
+ESTADOS_VISIBLES = ("pendiente", "confirmada", "en_centro", "hecha", "no_vino", "anulada")
+NOMBRE_ESTADO = {"pendiente": "«pendiente»", "confirmada": "«confirmada»", "en_centro": "«en el centro»",
+                 "hecha": "«hecha»", "no_vino": "«no vino»", "anulada": "«anulada»"}
+
+
+def estado_visible(estado: str, llego_en: str | None, confirmada_en: str | None) -> str:
+    if estado != "pendiente":
+        return estado
+    if llego_en:
+        return "en_centro"
+    return "confirmada" if confirmada_en else "pendiente"

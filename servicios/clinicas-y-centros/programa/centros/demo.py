@@ -214,6 +214,15 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
         if agenda.tramos_del_dia(conn, dia):
             citas_total += len(llenar_dia(dia, rnd.randint(2, 4)))
 
+    # Confirmaciones apuntadas por recepción: casi todo lo de hoy y mañana, menos lo de más adelante.
+    rnd_conf = random.Random(semilla + 1)
+    for c in conn.execute("SELECT id, inicio FROM cita WHERE estado = 'pendiente' AND llego_en IS NULL"
+                          " AND inicio >= ? ORDER BY id", (agenda.a_texto(ahora),)).fetchall():
+        dias_falta = (date.fromisoformat(c["inicio"][:10]) - hoy).days
+        if rnd_conf.random() < (.8 if dias_falta <= 1 else .45 if dias_falta <= 4 else .15):
+            agenda.marcar_confirmada(conn, c["id"], (ahora - timedelta(hours=rnd_conf.randint(2, 30))).strftime(
+                "%Y-%m-%dT%H:%M"))
+
     # Bonos vendidos y fórmulas de color (peluquería).
     servicio_bono = next(x for x in servicios if x["precio_cent"] > 0)
     for cl in clientes[:4]:

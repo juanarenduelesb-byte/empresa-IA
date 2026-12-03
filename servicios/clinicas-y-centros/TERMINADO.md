@@ -11,12 +11,12 @@ Estados: ✘ no hecho · ◐ hecho por detrás pero sin pantalla o a medias · �
 | N1 | Primer arranque en menos de 3 minutos: sector, datos del centro, equipo con PIN, horario y salas | Prueba de extremo a extremo y captura | ◐ (sin horario ni salas en pantalla) |
 | N2 | Entrar con PIN por persona; bloqueo tras fallos; cierre por inactividad | Pruebas de API | ◐ (falta inactividad) |
 | N3 | Roles: dirección, recepción, profesional, con permisos por pantalla y API | Pruebas de permisos | ✘ |
-| N4 | Agenda de día y de semana por profesional y por sala, sin dobles citas, buscar hueco, arrastrar y mover con botones | Pruebas y capturas | ◐ (sin vista semana ni hueco en pantalla) |
-| N5 | Estados de la cita: pendiente, confirmada, llegó, hecha, no vino, anulada; color y filtro | Pruebas y captura | ◐ (03/12: «ha llegado» y «no vino» hechos, colores por profesional; falta «confirmada» y filtro) |
+| N4 | Agenda de día y de semana por profesional y por sala, sin dobles citas, buscar hueco, arrastrar y mover con botones | Pruebas y capturas | ✔ (04/12, B0: vista de día y de semana con filtro por profesional, «Buscar hueco» con varias horas libres, arrastrar y mover con botones o con las flechas del teclado, línea de la hora actual; `test_centros_agenda_semana.py`; [día](../../docs/informes/capturas/2026-12-04/peluqueria-agenda-dia-1440.png), [semana](../../docs/informes/capturas/2026-12-04/peluqueria-agenda-semana-1440.png), [hueco](../../docs/informes/capturas/2026-12-04/peluqueria-buscar-hueco-1440.png)) |
+| N5 | Estados de la cita: pendiente, confirmada, llegó, hecha, no vino, anulada; color y filtro | Pruebas y captura | ✔ (04/12, B0: «confirmada» con migración 0007; cada estado con texto, icono y color, no solo color; filtro por estado con recuento; las anuladas solo con su filtro; [filtro](../../docs/informes/capturas/2026-12-04/peluqueria-agenda-filtro-confirmadas-1440.png), [detalle](../../docs/informes/capturas/2026-12-04/peluqueria-detalle-cita-1440.png)) |
 | N6 | Lista de espera que propone a quién avisar cuando se libera un hueco | Prueba | ✘ |
 | N7 | Recordatorio por correo la víspera y enlace de WhatsApp «con un toque» (el mensaje se abre listo en WhatsApp; nada se envía solo) | Prueba con correo simulado | ◐ (solo se preparan) |
 | N8 | Avisos automáticos con interruptor: cumpleaños, clientes que llevan tiempo sin venir, reseña en Google, facturas sin cobrar | Pruebas y pantalla de interruptores | ◐ (sin pantalla) |
-| N9 | Fichas de cliente con búsqueda rápida, alergias y avisos visibles en la agenda, fotos y documentos, historial | Pruebas y captura | ◐ (03/12: ficha con cabecera, pestañas y búsqueda global; falta pulir pestaña de historial) |
+| N9 | Fichas de cliente con búsqueda rápida, alergias y avisos visibles en la agenda, fotos y documentos, historial | Pruebas y captura | ✔ (04/12, B0: pestaña «Citas y cobros» como línea de tiempo por meses con próximas citas, ticket de cada cita y ventas sueltas; resumen, bonos con barra y documentos (facturas, consentimientos y presupuestos) que se abren desde la ficha; [ficha](../../docs/informes/capturas/2026-12-04/peluqueria-ficha-historial-1440.png), [tableta](../../docs/informes/capturas/2026-12-04/peluqueria-ficha-historial-820.png)) |
 | N10 | Consentimientos firmados con el dedo en la tablet; PDF con firma, fecha y hora en la ficha | Prueba y PDF de ejemplo | ◐ (sin PDF) |
 | N11 | Bonos de sesiones: vender, gastar, ver lo que queda | Pruebas y captura | ◐ |
 | N12 | Caja: cobrar servicios y productos, varias formas de pago, ticket o factura, anular, cierre del día con descuadre | Pruebas y captura | ◐ (03/12: caja táctil y pago repartido hechos; falta botón factura y anular) |
@@ -30,7 +30,7 @@ Estados: ✘ no hecho · ◐ hecho por detrás pero sin pantalla o a medias · �
 | N20 | Copias cada noche a una carpeta, 30 días, restaurar | Prueba de restauración | ✘ |
 | N21 | Tablets y móviles por la wifi con QR para entrar | Prueba y captura en 820×1180 | ◐ (sin QR) |
 | N22 | Importar clientes desde Excel o CSV; exportar todo | Pruebas | ✘ |
-| N23 | Estilo de [ESTILO.md](ESTILO.md) en todas las pantallas, en ordenador y tablet | Capturas | ◐ (base hecha el 03/12) |
+| N23 | Estilo de [ESTILO.md](ESTILO.md) en todas las pantallas, en ordenador y tablet | Capturas | ◐ (base hecha el 03/12; 04/12, B0: agenda, detalle de cita, buscar hueco y ficha revisados en 1440 y 820; dinero siempre «1.234,50 €» y fechas «03/12/2026» en todas las pantallas; contraste del texto tenue subido a 4,5:1. Faltan caja y gestión, B1 y B2) |
 
 ## Listón de producto (los ocho, además de su lista)
 | # | Qué tiene que hacer | Estado |

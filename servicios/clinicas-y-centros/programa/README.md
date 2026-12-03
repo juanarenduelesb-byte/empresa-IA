@@ -12,7 +12,7 @@ Código del núcleo común de los ocho programas de la familia ([arquitectura](.
 | `centros/db.py` | Abre el archivo SQLite con claves ajenas activas y aplica las migraciones pendientes (versión en `PRAGMA user_version`) |
 | `centros/seguridad.py` | PIN de 4 a 8 cifras guardado con scrypt y sal; rechaza PIN triviales (1111, 1234) |
 | `centros/perfiles/*.json` y `perfiles.py` | Perfiles de peluquería, estética y dental (nombre de la sala, servicios y productos con `"precio_ejemplo": true`, campos de ficha, módulos, consentimientos) y alta del centro a partir de uno |
-| `centros/agenda.py` | Crear, mover y anular citas sin solapes por persona ni por sala y dentro del horario; primer hueco libre para un servicio |
+| `centros/agenda.py` | Crear, mover y anular citas sin solapes por persona ni por sala y dentro del horario; primer hueco o varios huecos libres para un servicio; confirmar, llegada y «no vino»; estado que se ve en pantalla |
 | `centros/bonos.py` | Bonos de N sesiones: una sesión por cita, del mismo cliente y servicio, sin caducar |
 | `centros/caja.py` | Cobro de servicios, productos y bonos con ticket correlativo por año; cierre del día por forma de pago con descuadre de efectivo |
 | `centros/clientes.py` | Alta, cambios y búsqueda de clientes; la ficha solo admite los campos del perfil con su tipo; registro de quién crea, ve o cambia cada ficha |
@@ -31,6 +31,7 @@ Código del núcleo común de los ocho programas de la familia ([arquitectura](.
 | `centros/planes.py` | Plan de tratamiento por fases: borrador → presupuesto numerado → aceptado (todo o en parte) o rechazado → terminado; hecho y pendiente por línea |
 | `centros/demo.py` y `centros/__main__.py` | Centro inventado para enseñar el programa (`crear_demo_completa`, con semanas de actividad; `crear_demo`, mínimo para las pruebas) y arranque con `python -m centros` |
 | `centros/migraciones/0006_llegada.sql` | Hora de llegada del cliente en la cita (recepción la marca con un toque) |
+| `centros/migraciones/0007_confirmada.sql` | Hora a la que la recepción apunta que el cliente confirma la cita (estado «confirmada»; nada se envía) |
 | `centros/migraciones/0005_facturacion.sql` | Series, facturas y sus líneas (sin cambios ni borrado), configuración fiscal (VERI*FACTU solo desactivado) y registro de facturación preparado |
 | `centros/facturacion.py` | Factura simplificada y completa de un ticket, rectificativa por diferencias, desglose de IVA y exención, libro de facturas en CSV |
 | `centros/verifactu.py` | Interfaz de VERI*FACTU desactivada: sin formato hasta leer la especificación oficial de la AEAT |
@@ -120,8 +121,8 @@ La consola dice la dirección (`http://IP-del-ordenador:8765/`). Sin `--red` sol
 **Qué se puede hacer en la interfaz:**
 - Primer arranque: elegir sector, nombre del centro y dar de alta al equipo con su rol y PIN.
 - Entrar: cada persona toca su nombre y teclea su PIN (en pantalla o con el teclado).
-- Agenda: un día, en columnas por profesional (o por sala si el perfil lo dice); tocar un hueco para crear cita, con «Primer hueco»; tocar una cita para moverla, anularla, ver la ficha o cobrarla; en el ordenador, arrastrar una cita a otro hueco.
-- Clientes: buscar, crear y editar la ficha con los campos del sector; avisos que salen en la agenda; historial de citas, bonos y tickets.
+- Agenda: un día (columnas por profesional o por sala si el perfil lo dice) o la semana de lunes a domingo (cada profesional en su carril y color); filtro por profesional y por estado (sin confirmar, confirmada, en el centro, atendida, no vino, anulada) con recuento; línea roja de la hora actual; tocar un hueco para crear cita; «Buscar hueco» enseña las primeras horas libres repartidas (`/api/huecos`, la primera de cada hora); tocar una cita para confirmarla, marcar llegada o «no vino», cobrarla, verla o moverla con botones (15 minutos antes o después, al día siguiente, una semana después); arrastrarla a otro hueco o seleccionarla y moverla con las flechas del teclado. «Confirmada» es una marca sobre la cita pendiente (`confirmada_en`, migración 0007): nada se envía, la recepción la apunta.
+- Clientes: buscar, crear y editar la ficha con los campos del sector; avisos que salen en la agenda; pestaña «Citas y cobros» con la línea de tiempo (próximas citas y lo pasado por meses, con el ticket de cada cita y las ventas sueltas), resumen, bonos y documentos (facturas, consentimientos y presupuestos que se abren desde ahí).
 - Caja: ticket con servicios, productos, citas y bonos (vender y gastar sesiones), cobro con una forma de pago, ticket para imprimir, resumen del día, stock bajo y cierre de caja (solo recepción o admin).
 - En la ficha, según el sector: fórmula de color; consentimientos («Firmar en la tablet»: se lee el documento, el cliente firma con el dedo y se guarda; se puede abrir, imprimir y retirar); fotos antes y después (en la tablet abre la cámara).
 - Gestión: comisiones entre dos fechas, stock con entradas y ajustes por recuento, y avisos de hoy con sus interruptores («Preparar los avisos de hoy», copiar el texto y marcarlo como hecho o descartado).

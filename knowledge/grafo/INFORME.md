@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 5640 nodos: seccion 4810, documento 446, fuente 153, habilidad 65, decision 41, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 8479 relaciones: 62 % EXTRACTADAS (escritas en la fuente), 36 % INFERIDAS (temas compartidos, con puntuación) y 155 AMBIGUAS (para revisar).
+- 5642 nodos: seccion 4812, documento 446, fuente 153, habilidad 65, decision 41, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 8480 relaciones: 62 % EXTRACTADAS (escritas en la fuente), 36 % INFERIDAS (temas compartidos, con puntuación) y 155 AMBIGUAS (para revisar).
 - 14 comunidades de temas.
 
 ## Nodos centrales
@@ -31,7 +31,7 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
 - **Registro de fuentes** · intermediación 0.137 · une la comunidad 1 con 2, 3, 4, 5, 6, 7
-- **Trabajo nocturno de Claude** · intermediación 0.075 · une la comunidad 3 con 1, 2, 4, 5, 6, 7
+- **Trabajo nocturno de Claude** · intermediación 0.074 · une la comunidad 3 con 1, 2, 4, 5, 6, 7
 - **Registro de decisiones** · intermediación 0.054 · une la comunidad 3 con 1, 2, 4, 5, 6, 7
 - **Habilidades de los agentes** · intermediación 0.052 · une la comunidad 2 con 0, 3, 4, 5, 6, 7
 - **L2 (puerta técnica)** · intermediación 0.024 · une la comunidad 13 con 1, 2, 3, 4, 5, 6
@@ -68,7 +68,7 @@ Cohesión 0.06 · 104 nodos: Registro de fuentes; Coordinación sectorial y segu
 
 ### 2 · claude/habilidades · Habilidades de los agentes y Administración
 
-Cohesión 0.09 · 99 nodos: Habilidades de los agentes; Administración; Experto en asesorías y despachos; Backend; Arquitecto de procesos; Agentes de la oficina; Jefe comercial; Propuestas (y 91 más)
+Cohesión 0.09 · 99 nodos: Habilidades de los agentes; Administración; Experto en asesorías y despachos; Backend; Arquitecto de procesos; Agentes de la oficina; Jefe comercial; Director financiero (y 91 más)
 
 ### 3 · docs · Trabajo nocturno de Claude y Registro de decisiones
 
@@ -88,7 +88,7 @@ Cohesión 0.12 · 47 nodos: Varios · empresa-ia; CEO digital; Especialista en c
 
 ### 7 · servicios/clinicas-y-centros · Estudios y Informe de la mañana · 03/12/2026
 
-Cohesión 0.2 · 46 nodos: Estudios; Informe de la mañana · 03/12/2026; Plan de noches: los 17 programas del catálogo, familia a familia; Lista de terminado: Clínicas y centros; Programa de Clínicas y centros; Por dónde empezar; Arquitectura del programa de centros (propuesta); Lista de terminado: Oficios (y 38 más)
+Cohesión 0.2 · 46 nodos: Estudios; Informe de la mañana · 03/12/2026; Lista de terminado: Clínicas y centros; Plan de noches: los 17 programas del catálogo, familia a familia; Programa de Clínicas y centros; Por dónde empezar; Arquitectura del programa de centros (propuesta); Lista de terminado: Oficios (y 38 más)
 
 ### 8 · knowledge/plantillas · Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue y Matriz de aprobaciones · BORRADOR
 
@@ -96,7 +96,7 @@ Cohesión 0.14 · 46 nodos: Atlas Evolucion v1.1 Modelo Operativo Procesos y Des
 
 ### 9 · processes/catalog · P22 · Gestión de errores y reintentos y Catálogo de procesos P01–P38
 
-Cohesión 0.49 · 37 nodos: P22 · Gestión de errores y reintentos; Catálogo de procesos P01–P38; P28 · Gestión de incidentes; P22 · Gestión de errores y reintentos; P27 · Gestión de proveedores y dependencias; P13 · Aprendizaje y actualización de la wiki; P11 · Entrega y cierre; P05 · Diseño del plan (y 29 más)
+Cohesión 0.49 · 37 nodos: P22 · Gestión de errores y reintentos; Catálogo de procesos P01–P38; P28 · Gestión de incidentes; P22 · Gestión de errores y reintentos; P27 · Gestión de proveedores y dependencias; P13 · Aprendizaje y actualización de la wiki; P11 · Entrega y cierre; P12 · Gestión de cambios (y 29 más)
 
 ### 10 · knowledge/administracion-finanzas · Experto en asesorías, gestorías y despachos y Especialista en contabilidad y facturación
 
@@ -104,7 +104,7 @@ Cohesión 0.14 · 37 nodos: Experto en asesorías, gestorías y despachos; Espec
 
 ### 11 · processes/catalog · Índice del conocimiento de Varios y Arquitecto de procesos
 
-Cohesión 0.24 · 35 nodos: Índice del conocimiento de Varios; Arquitecto de procesos; P32 · Descubrimiento de procesos; P38 · Gestión de despliegue por cliente; P31 · Calificación de oportunidad; P33 · Diseño y validación TO-BE; Director comercial; Especialista en éxito de cliente (y 27 más)
+Cohesión 0.24 · 35 nodos: Índice del conocimiento de Varios; Arquitecto de procesos; P32 · Descubrimiento de procesos; P38 · Gestión de despliegue por cliente; P31 · Calificación de oportunidad; P33 · Diseño y validación TO-BE; Director comercial; P32 · Descubrimiento de procesos (y 27 más)
 
 ### 12 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Flujo ceo
 
@@ -140,7 +140,7 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 - **¿Por qué «Registro de fuentes» conecta la comunidad 1 con las comunidades 2, 3, 4, 5?**
   _Intermediación alta (0.137): es un puente entre temas._
 - **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 3 con las comunidades 1, 2, 4, 5?**
-  _Intermediación alta (0.075): es un puente entre temas._
+  _Intermediación alta (0.074): es un puente entre temas._
 - **¿Por qué «Registro de decisiones» conecta la comunidad 3 con las comunidades 1, 2, 4, 5?**
   _Intermediación alta (0.054): es un puente entre temas._
 - **¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.**

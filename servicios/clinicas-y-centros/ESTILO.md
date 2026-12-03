@@ -2,6 +2,9 @@
 
 Cómo tiene que verse y sentirse el programa en los ocho sectores. Lo aplica `programa/centros/web/app.css`. Cualquier pantalla nueva la cumple antes de darse por terminada.
 
+## Listón
+Quien paga 2.000 € tiene que sentir que se lleva algo que vale 10.000 o 20.000. La referencia es el software mejor hecho que existe (el cuidado de Linear, Stripe o Apple), no los programas de clínicas habituales.
+
 ## Identidad
 - **Colores de Varios** (los de la web y la oficina): fondo `#F5F5F3`, papel `#FFFFFF`, tinta `#0C0C10`, texto suave `#5E6068`, líneas `#E4E4E0`, **un solo acento `#4646F0`** y su tinte `#EEEEFE`. Verde solo para «hecho o cobrado», rojo solo para «peligro o falta», ámbar solo para «atención». Modo oscuro automático con la paleta oscura de Varios.
 - **Letra:** Geist o Inter si están en el ordenador; si no, la del sistema. Títulos en seminegrita con el espaciado un poco cerrado; cifras con números tabulares.

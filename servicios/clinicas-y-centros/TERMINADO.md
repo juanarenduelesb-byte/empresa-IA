@@ -39,7 +39,7 @@ Estados: ✘ no hecho · ◐ hecho por detrás pero sin pantalla o a medias · �
 | P2 | Búsqueda global de clientes desde cualquier pantalla y atajos de teclado en recepción | ✘ |
 | P3 | Confirmaciones, estados de carga, vacío y error cuidados; confirmar o deshacer antes de borrar o anular | ◐ |
 | P4 | Datos de demostración ricos e inventados (semanas de citas, historial, bonos, tickets, facturas) | ◐ |
-| P5 | Revisión «¿pagaría 2.000 € por esto?» con capturas en ordenador y tablet | ✘ |
+| P5 | Revisión «¿parece un producto de 10.000 €?» con capturas en ordenador y tablet: quien paga 2.000 € siente que se lleva una ganga | ✘ |
 
 ## Peluquería (peluquerías y barberías)
 | # | Qué tiene que hacer | Estado |

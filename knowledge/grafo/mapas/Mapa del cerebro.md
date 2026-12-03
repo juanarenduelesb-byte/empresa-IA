@@ -72,7 +72,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
   Una decisión en propuesta que ya sostiene mucho contenido.
 - ¿Deberían enlazarse «DECISIONS.md» y «docs/06-seguridad-y-gobierno.md»?  
   Tratan lo mismo (relación INFERIDA 0.85) pero no se citan.
-- ¿Deberían enlazarse «docs/21-trabajo-nocturno.md» y «servicios/clinicas-y-centros/TERMINADO.md»?  
+- ¿Deberían enlazarse «docs/21-trabajo-nocturno.md» y «servicios/clinicas-y-centros/programa/README.md»?  
   Tratan lo mismo (relación INFERIDA 0.85) pero no se citan.
 - ¿Siguen vigentes D-008? Ningún documento las cita.  
   Decisiones que nadie menciona.

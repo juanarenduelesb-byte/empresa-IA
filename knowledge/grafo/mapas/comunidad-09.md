@@ -1,71 +1,76 @@
 ---
 tipo: "mapa"
 comunidad: 9
-miembros: 53
-cohesion: 0.17
+miembros: 49
+cohesion: 0.12
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 9 · servicios/clinicas-y-centros · Programa de Clínicas y centros y Informe de la mañana · 04/12/2026
+# Comunidad 9 · claude/habilidades · Varios · empresa-ia y Jefe comercial
 
-53 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
+49 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
 
 ## Documentos
 
-- [[servicios/clinicas-y-centros/programa/README|Programa de Clínicas y centros]]
-- [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
-- [[knowledge/estudios/README|Estudios]]
-- [[servicios/clinicas-y-centros/TERMINADO|Lista de terminado: Clínicas y centros]]
-- [[docs/informes/2026-12-03|Informe de la mañana · 03/12/2026]]
-- [[servicios/PLAN-NOCHES|Plan de noches: los 17 programas del catálogo, familia a familia]]
-- [[servicios/01-por-donde-empezar|Por dónde empezar]]
-- [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
-- [[negocio/README|Negocio: finanzas y comercial]]
-- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
-- [[servicios/oficios/TERMINADO|Lista de terminado: Oficios]]
-- [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
-- [[servicios/clinicas-y-centros/dental/README|Dental]]
-- [[servicios/clinicas-y-centros/estetica/README|Estética]]
-- [[servicios/README|Servicios: programas por sector]]
-- [[servicios/clinicas-y-centros/fisio/README|Fisio]]
-- [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
-- [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
-- [[servicios/clinicas-y-centros/peluqueria/README|Peluquería]]
-- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
-- [[servicios/clinicas-y-centros/nutricion/README|Nutrición]]
-- [[servicios/oficios/taller/README|Taller]]
-- [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
-- [[servicios/complementos-ia/TERMINADO|Lista de terminado: Complementos con IA]]
-- [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
-- [[servicios/clinicas-y-centros/README|Clínicas y centros]]
-- [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
-- [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
-- [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
-- [[servicios/clinicas-y-centros/veterinaria/README|Veterinaria]]
-- [[servicios/clinicas-y-centros/ESTILO|Guía de estilo del programa de centros]]
-- [[servicios/clinicas-y-centros/fit/README|Fit]]
-- [[servicios/oficios/README|Oficios]]
-- [[servicios/oficios/alojamientos/README|Alojamientos]]
-- [[servicios/oficios/concesionario/README|Concesionario]]
-- [[servicios/oficios/reformas/README|Reformas]]
-- [[servicios/empresas-y-autonomos/README|Empresas y autónomos]]
-- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
-- [[servicios/complementos-ia/README|Complementos con IA]]
-- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
-- [[negocio/comercial/README|Comercial]]
-- [[knowledge/README|Conocimiento]]
-- [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
-- [[negocio/comercial/mercado/README|Mercado]]
-- [[negocio/_texto/README|Texto generado]]
-- [[negocio/plantillas/ficha|Nombre del modelo o documento]]
-- [[negocio/finanzas/modelos/README|Modelos financieros]]
-- [[docs/fuentes/aeat/README|Documentos oficiales de la AEAT para VERI*FACTU]]
-- [[negocio/comercial/pipeline/README|Pipeline]]
-- [[negocio/comercial/propuestas/README|Propuestas]]
-- [[negocio/plantillas/README|Plantillas de negocio]]
+- [[CLAUDE|Varios · empresa-ia]]
+- [[knowledge/agentes/comj|Jefe comercial]]
+- [[knowledge/agentes/exito|Éxito de cliente]]
+- [[knowledge/agentes/pmo|Plan y seguimiento]]
+- [[knowledge/agentes/prop|Propuestas]]
+- [[knowledge/comercial/director-comercial|Director comercial]]
+- [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
+- [[knowledge/agentes/kpi|Métricas]]
+- [[knowledge/agentes/pros|Prospección]]
+- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
+- [[knowledge/agentes/val|Validación]]
+- [[knowledge/procesos/metricas|Especialista en métricas]]
+- [[knowledge/agentes/cont|Contenido]]
+- [[docs/00-negocio|Negocio]]
+- [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]
+- [[knowledge/identidad/manifiesto|Manifiesto]]
+- [[knowledge/identidad/README|Identidad de la empresa]]
+- [[knowledge/comercial/prospeccion|Especialista en prospección]]
+- [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
+- [[knowledge/identidad/voz|Guía de voz]]
+- [[docs/33-fase1-tareas|Fase 1 del mandato de agentes · Lista de trabajo]]
+- [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
+- [[claude/habilidades/business-case|Caso de negocio]]
+- [[claude/habilidades/marca-varios|Voz y formato de Varios]]
+- [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
+- [[knowledge/plantillas/ficha-kpi|KPI: <nombre>]]
+- [[claude/habilidades/ficha-metrica|Ficha de métrica]]
+- [[claude/habilidades/entrevista-descubrimiento|Entrevista de descubrimiento]]
+- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
+- [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
+- [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
+- [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
+- [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
+- [[claude/habilidades/raid|Registro RAID]]
+- [[claude/habilidades/icp|Cliente ideal (ICP)]]
+- [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
+- [[claude/habilidades/linea-base|Línea base]]
+- [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-041|D-041 · El programa de centros es un servidor local con FastAPI, SQLite e interfaz web]]
-- [[knowledge/grafo/decisiones/D-040|D-040 · Catálogo de programas de gestión por sector, de pago único e instalados en el ordenador del cliente]]
+- [[knowledge/grafo/decisiones/D-026|D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]]
+- [[knowledge/grafo/decisiones/D-045|D-045 · Mandato de agentes en cinco fases]]
+
+## Especialistas
+
+- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
+- [[knowledge/comercial/prospeccion|Especialista en prospección]]
+
+## Habilidades
+
+- [[claude/habilidades/ficha-metrica|Ficha de métrica]]
+- [[claude/habilidades/linea-base|Línea base]]
+- [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/MEDDICC|MEDDICC · MEDDIC/MEDDPICC: método de cualificación B2B]]
+- [[knowledge/grafo/fuentes/AGILE-MANIFESTO|AGILE-MANIFESTO · Manifesto for Agile Software Development]]
+- [[knowledge/grafo/fuentes/GOVUK-LENGUAJE-CLARO|GOVUK-LENGUAJE-CLARO · Use clear language (Writing to GOV.UK standards)]]
+- [[knowledge/grafo/fuentes/MAILCHIMP-VOZ|MAILCHIMP-VOZ · Voice and Tone · Mailchimp Content Style Guide]]

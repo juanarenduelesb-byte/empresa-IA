@@ -31,9 +31,9 @@
 - [Arquitecto técnico](ingj.md) · jefe: Traducir cada semana del plan en tareas pequeñas para Claude Code, con pruebas primero, dentro del stack decidido y sin deuda de seguridad, y guardar las fronteras del monolito modular para que el sistema se pueda cambiar sin reescribirlo.
 - [Backend](back.md): Modelo de datos, API, migraciones, motor de estados y pruebas del sistema, con el aislamiento entre clientes en la propia base, una auditoría que no se puede alterar y operaciones que se pueden repetir sin duplicar.
 - [IA y evaluación](ia.md): Instrucciones, extracción estructurada, recuperación con citas y adaptador de modelos, con cifras de acierto por campo, invenciones, coste y latencia frente a un examen fijo, sin dar por buena ninguna versión que no haya pasado la regresión.
-- [Integraciones](int.md): Conectar sistemas a través de una puerta de herramientas con lista cerrada, aprobaciones y botón de parada.
-- [Plataforma y operaciones](ops.md): Que el sistema se construya, despliegue, vigile y recupere de forma reproducible: integración continua, secretos, entornos, copias con restauración probada, monitorización e incidentes.
-- [Diseño y experiencia](ux.md): Que una persona no técnica pueda revisar, aprobar y entender lo que hace el sistema sin ayuda.
+- [Integraciones](int.md): Conectar los sistemas que necesita el proceso a través de una puerta de herramientas con lista cerrada de operaciones, contrato de datos con versión, credenciales por entorno que ningún agente ve, aprobación humana para lo externo o irreversible y botón de parada. En el piloto, todo lo externo es simulado.
+- [Plataforma y operaciones](ops.md): Que el sistema se construya, despliegue, vigile y recupere de forma reproducible: integración continua, secretos, entornos, copias con restauración probada, monitorización e incidentes. Lo que no se ha ensayado no se da por hecho.
+- [Diseño y experiencia](ux.md): Que una persona no técnica pueda revisar, aprobar, corregir y entender lo que hace el sistema sin ayuda, con la duda de la IA a la vista y las acciones con consecuencias confirmadas, empezando por el panel de aprobación del proceso de referencia.
 
 ## Calidad, seguridad y legal
 

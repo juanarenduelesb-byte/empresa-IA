@@ -35,7 +35,7 @@ Formas de trabajar que se pueden repetir y revisar. Las usan los agentes de la o
 | [Casos de prueba inventados](casos-sinteticos.md) | Para construir el examen del sistema (docs/10: 20 casos + 30 nuevos). | dat |
 | [Ficha de métrica](ficha-metrica.md) | Para cada métrica que se promete o se mide (knowledge/plantillas/ficha-kpi.md). | kpi, exito |
 | [Línea base](linea-base.md) | Antes de cambiar un proceso. | kpi |
-| [Especificación para Claude Code](spec-tecnica.md) | Cada tarea de construcción del plan. | ingj, back, ia, ops |
+| [Especificación para Claude Code](spec-tecnica.md) | Cada tarea de construcción del plan. | ingj, back, ia, int, ops |
 | [Decisión de arquitectura](adr.md) | Al elegir una tecnología, un patrón o un cambio de modelo de datos. | ingj |
 | [Modelo de datos](modelo-datos.md) | Al diseñar tablas, migraciones o esquemas. | back |
 | [Pruebas antes que código](pruebas.md) | Siempre en ingeniería. | ingj, back, ia, int, sec |

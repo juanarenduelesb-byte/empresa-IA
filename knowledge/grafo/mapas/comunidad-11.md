@@ -1,22 +1,22 @@
 ---
 tipo: "mapa"
 comunidad: 11
-miembros: 43
-cohesion: 0.23
+miembros: 41
+cohesion: 0.25
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 11 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Varios — repositorio maestro
 
-43 nodos agrupados por el algoritmo de Louvain. Cohesión 0.23.
+41 nodos agrupados por el algoritmo de Louvain. Cohesión 0.25.
 
 ## Documentos
 
 - [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]]
 - [[README|Varios — repositorio maestro]]
-- [[docs/fuentes/04_04_ejecucion_agentes|Ejecucion agentes]]
 - [[docs/fuentes/02_02_flujo_ceo|Flujo ceo]]
+- [[docs/fuentes/04_04_ejecucion_agentes|Ejecucion agentes]]
 - [[docs/09-inventario-documental|Inventario documental]]
 - [[docs/fuentes/03_03_motor_conocimiento_obsidian|Motor conocimiento obsidian]]
 - [[docs/atlas/12-ciclo-proyecto|12 · Ciclo de vida de un proyecto con cliente]]
@@ -24,16 +24,16 @@ tags:
 - [[docs/fuentes/09_09_comunicaciones_estados|Comunicaciones estados]]
 - [[docs/fuentes/05_05_seguridad_clientes|Seguridad clientes]]
 - [[docs/16-correcciones|Registro de correcciones a los documentos recibidos el 17/11/2026]]
-- [[docs/atlas/07-conocimiento|07 · Motor de conocimiento con Obsidian]]
 - [[docs/atlas/08-seguridad|08 · Seguridad, identidad y aislamiento de clientes]]
+- [[docs/atlas/07-conocimiento|07 · Motor de conocimiento con Obsidian]]
 - [[docs/atlas/README|Atlas de diagramas]]
 - [[docs/fuentes/07_07_infraestructura_portabilidad|Infraestructura portabilidad]]
 - [[docs/fuentes/08_08_ciclo_vida_proyecto|Ciclo vida proyecto]]
 - [[docs/atlas/02-flujo-ceo|02 · Flujo completo del CEO digital]]
 - [[docs/atlas/04-ejecucion|04 · Ejecución: motor de procesos, agentes y herramientas]]
+- [[docs/atlas/05-gateway|05 · Puerta de herramientas]]
 - [[docs/atlas/16-estados|16 · Estados de un encargo]]
 - [[docs/atlas/09-calidad|09 · Calidad, evaluación y aprobación humana]]
-- [[docs/atlas/05-gateway|05 · Puerta de herramientas]]
 - [[docs/atlas/03-decisiones-ceo|03 · Las cinco decisiones del CEO]]
 - [[docs/atlas/00-arquitectura|00 · Arquitectura del cerebro digital]]
 - [[docs/atlas/15-componentes|15 · Conversación entre componentes]]
@@ -53,9 +53,4 @@ tags:
 - [[docs/atlas/06-fallos|06 · Fallos, reintentos y recuperación]]
 - [[docs/02-arquitectura-general|Arquitectura general]]
 - [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
-- [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
 - [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]
-
-## Habilidades
-
-- [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]

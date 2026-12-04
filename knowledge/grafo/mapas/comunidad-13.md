@@ -1,42 +1,40 @@
 ---
 tipo: "mapa"
 comunidad: 13
-miembros: 19
-cohesion: 0.21
+miembros: 16
+cohesion: 0.19
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 13 · knowledge/procesos · Especialista en automatización y Especialista en costes y proveedores
+# Comunidad 13 · claude/habilidades · CEO digital y CEO digital
 
-19 nodos agrupados por el algoritmo de Louvain. Cohesión 0.21.
+16 nodos agrupados por el algoritmo de Louvain. Cohesión 0.19.
 
 ## Documentos
 
-- [[knowledge/procesos/automatizacion|Especialista en automatización]]
-- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
-- [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
-- [[knowledge/agentes/int|Integraciones]]
-- [[integrations/README|Integraciones]]
-- [[integrations/catalog/README|Catálogo de integraciones]]
-- [[integrations/tests/README|Pruebas de integración]]
-- [[integrations/contracts/README|Contratos de datos]]
-- [[integrations/connectors/README|Conectores]]
-- [[claude/habilidades/ficha-integracion|Ficha de integración]]
+- [[knowledge/direccion/ceo-digital|CEO digital]]
+- [[knowledge/agentes/ceo|CEO digital]]
+- [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
+- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
+- [[knowledge/agentes/bib|Bibliotecario]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
+- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
 
-## Especialistas
+## Decisiones
 
-- [[knowledge/procesos/automatizacion|Especialista en automatización]]
-- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
+- [[knowledge/grafo/decisiones/D-006|D-006 · Primer proceso piloto]]
 
 ## Habilidades
 
-- [[claude/habilidades/ficha-integracion|Ficha de integración]]
+- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/OSS-CAMUNDA|OSS-CAMUNDA · Camunda 8: licencia para Self-Managed]]
-- [[knowledge/grafo/fuentes/OSS-N8N|OSS-N8N · n8n: Sustainable Use License]]
-- [[knowledge/grafo/fuentes/OSS-LANGFUSE|OSS-LANGFUSE · Langfuse (observabilidad de LLM)]]
-- [[knowledge/grafo/fuentes/OSS-TEMPORAL|OSS-TEMPORAL · Temporal (motor de ejecución duradera)]]
-- [[knowledge/grafo/fuentes/OSS-SPIFF|OSS-SPIFF · SpiffWorkflow (motor BPMN/DMN en Python)]]
+- [[knowledge/grafo/fuentes/INT-GUIA|INT-GUIA · Guía de Arranque v1.4 (diseño cerrado)]]
+- [[knowledge/grafo/fuentes/APQC-PCF|APQC-PCF · APQC Process Classification Framework, versión intersectorial]]

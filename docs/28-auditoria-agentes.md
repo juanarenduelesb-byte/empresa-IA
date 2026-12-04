@@ -86,7 +86,7 @@ De 34 agentes se proponen mantener 22, fusionar 5 y retirar 7. De 65 habilidades
 | Casos de prueba inventados (`casos-sinteticos`) | dat | mantener | P23, REF-SIN · Reglas y excepciones con caso y resultado esperado |
 | Ficha de métrica (`ficha-metrica`) | kpi, exito | mantener | P37 · Métricas prometidas con ficha completa |
 | Línea base (`linea-base`) | kpi | mantener | P32, P37 · Métricas con línea base medida antes del cambio |
-| Especificación para Claude Code (`spec-tecnica`) | ingj, back, ia, ops | mantener | P08, P25 · Tareas de construcción que pasan la revisión sin rehacer |
+| Especificación para Claude Code (`spec-tecnica`) | ingj, back, ia, int, ops | mantener | P08, P25 · Tareas de construcción que pasan la revisión sin rehacer |
 | Decisión de arquitectura (`adr`) | ingj | fusionar | Con **decision-registro**. CLAUDE.md manda justificar cada tecnología nueva en DECISIONS.md: un formato aparte para las decisiones de arquitectura es un segundo registro de lo mismo. |
 | Modelo de datos (`modelo-datos`) | back | mantener | P14, P24, P34 · Migraciones al día con los modelos (alembic check en CI) y RLS forzada en cada tabla con cliente |
 | Pruebas antes que código (`pruebas`) | ingj, back, ia, int, sec | mantener | P08, P23, P25 · CI en verde y regla nueva con su prueba |

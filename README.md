@@ -6,6 +6,10 @@ Consultora de inteligencia artificial para empresas medianas y reguladas. Elegim
 
 Este repositorio es **la memoria oficial del proyecto**. Si algo no está aquí, no existe. Está pensado para que cualquier persona (o Claude, en una cuenta nueva) tenga todo el contexto desde el primer minuto.
 
+## Así funciona la oficina
+
+![Esquema de la oficina de empresa-IA: catálogo de procesos, orquestación, motor de conocimiento, agentes, controles y ciclo del proceso](docs/img/estado-oficina.png)
+
 ## Estado a 27/11/2026
 
 | | |

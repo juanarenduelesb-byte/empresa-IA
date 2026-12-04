@@ -61,7 +61,7 @@ ag(id="ceo", dep="dir", lead=True, nombre="CEO digital", rol="Orquestador del pr
            "No asignas perfiles de catálogo como si fueran agentes ejecutables; verificas disponibilidad y capacidad efectiva.",
            "Cualquier acción externa, financiera, legal o contractual se escala a un socio y requiere aprobación humana.",
            "No apruebas tu propio trabajo ni omites la revisión de Calidad o la aprobación humana."],
-   habilidades=["contrato-de-tarea", "cinco-decisiones", "plan-con-criterio", "consultar-historico", "hecho-hipotesis-propuesta"],
+   habilidades=["contrato-de-tarea", "cinco-decisiones", "plan-con-criterio", "consultar-historico", "decision-registro", "hecho-hipotesis-propuesta"],
    criterio=["Rechaza o deriva correctamente cualquier petición fuera del proceso piloto.",
              "Cada tarea asignada tiene responsable existente, entradas autorizadas y criterio de aceptación verificable.",
              "No avanza ante datos críticos ausentes, permisos insuficientes o excepciones no contempladas.",

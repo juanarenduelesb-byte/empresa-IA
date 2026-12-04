@@ -80,3 +80,11 @@ def test_la_prueba_detecta_un_agente_nuevo_sin_proceso():
     ids = {a["id"] for a in A} | {"agente-nuevo"}
     errores = _comprobar(AGENTES, ids, "Agente")
     assert any("agente-nuevo" in e for e in errores)
+
+
+def test_ceo_limitado_al_proceso_piloto_d006():
+    ceo = next(a for a in A if a["id"] == "ceo")
+    assert "exclusivamente el proceso piloto" in ceo["mision"]
+    assert any("no eres un CEO omnisciente ni generalista" in r for r in ceo["reglas"])
+    assert any("No coordina el conjunto de Varios" in r for r in ceo["limites"])
+    assert all(c[0] in {"pmo", "calj", "seg"} for c in ceo["colabora"])

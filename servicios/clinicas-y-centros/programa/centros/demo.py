@@ -97,6 +97,10 @@ FICHA_EJEMPLO = {
                   "contraindicaciones": "Tatuaje en la pierna izquierda: no pasar el láser por encima"},
                  {"tipo_piel": "Sensible", "fototipo": "II",
                   "contraindicaciones": "Rojeces tras el último peeling: valorar antes de repetir"}],
+    "dental": [{"alergias": "Ninguna conocida", "anticoagulantes": False}, {"anticoagulantes": False},
+               {"alergias": "Penicilina", "anticoagulantes": False},
+               {"anticoagulantes": True, "medicacion": "Anticoagulante oral (dato inventado)"},
+               {"alergias": "Látex", "anticoagulantes": False}, {"anticoagulantes": False, "medicacion": "Ninguna"}],
 }
 FORMULAS_EJEMPLO = [("Marca A (inventada)", "6.1", "20 vol", "1:1,5", 35, "raíz", "Cobertura total de canas"),
                     ("Marca A (inventada)", "7.3", "10 vol", "1:2", 30, "medios y puntas", "Reflejo dorado suave"),
@@ -283,6 +287,8 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
                                    proporcion=pr, tiempo_min=mi, resultado=r)
     if "notas_sesion" in perfil.modulos:
         _demo_estetica(conn, rnd, ahora, profesionales, carpeta_archivos)
+    if "odontograma" in perfil.modulos:
+        _demo_dental(conn, rnd, ahora, profesionales, carpeta_archivos)
     if "avisos" in perfil.modulos:  # avisos encendidos, con enlace de reseña y correo del centro inventados
         from . import avisos, correo
 
@@ -411,6 +417,13 @@ def foto_demo(semilla: int, manchas: int) -> bytes:
     return _png(ancho, alto, filas)
 
 
+EXPLICACIONES_DEMO = {
+    "estetica": "Explicado en cabina: en qué consiste, número de sesiones orientativo, cuidados antes y después y"
+                " alternativas. Texto de la demo.",
+    "dental": "Explicado en el gabinete: en qué consiste, alternativas, riesgos frecuentes y cuidados después."
+              " Texto de la demo.",
+}
+
 NOTAS_DEMO = {  # por servicio: (zona, ajustes, nota); inventado y sin valores clínicos
     "Sesión de fotodepilación": [
         ("Axilas", "Nivel 3 de 5 del equipo de la demo", "Bien tolerada. Algo de rojez que se fue en unos minutos."
@@ -435,14 +448,12 @@ NOTAS_DEMO = {  # por servicio: (zona, ajustes, nota); inventado y sin valores c
 }
 
 
-def _demo_estetica(conn: sqlite3.Connection, rnd, ahora: datetime, profesionales: list[int],
-                   carpeta_archivos: Path | None) -> None:
-    """Lo que hace creíble un centro de estética: consentimientos firmados antes de cada tratamiento que los
-    pide (menos el de una clienta que viene hoy, para que se vea el aviso), notas de las sesiones hechas y fotos
-    antes y después de tres clientas (si hay carpeta de archivos)."""
-    from . import archivos, consentimientos, sesiones
+def _demo_consentimientos(conn: sqlite3.Connection, rnd, ahora: datetime, sector: str) -> list[str]:
+    """Consentimientos firmados antes de cada tratamiento que los pide, menos el de un cliente que viene hoy por
+    primera vez (para que se vea el aviso «Falta firmar»). Devuelve los nombres de consentimiento del perfil."""
+    from . import consentimientos
 
-    perfil_nombres = [n for n in perfiles.cargar("estetica").consentimientos]
+    perfil_nombres = [n for n in perfiles.cargar(sector).consentimientos]
     ahora_txt = agenda.a_texto(ahora)
     citas = [dict(f) for f in conn.execute(
         "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.inicio, ci.fin, ci.estado, se.nombre AS servicio,"
@@ -464,10 +475,24 @@ def _demo_estetica(conn: sqlite3.Connection, rnd, ahora: datetime, profesionales
         cuando = min(datetime.fromisoformat(c["inicio"]), ahora) - timedelta(minutes=rnd.randint(8, 20))
         consentimientos.firmar(conn, c["cliente_id"], c["consentimiento"], _b64(firma_demo(semilla)),
                                c["persona_id"], perfil_nombres, momento=cuando,
-                               explicacion="Explicado en cabina: en qué consiste, número de sesiones orientativo,"
-                                           " cuidados antes y después y alternativas. Texto de la demo.")
+                               explicacion=EXPLICACIONES_DEMO.get(sector, EXPLICACIONES_DEMO["estetica"]))
         firmados.add(clave)
         semilla += 1
+    return perfil_nombres
+
+
+def _demo_estetica(conn: sqlite3.Connection, rnd, ahora: datetime, profesionales: list[int],
+                   carpeta_archivos: Path | None) -> None:
+    """Lo que hace creíble un centro de estética: consentimientos firmados antes de cada tratamiento que los
+    pide (menos el de una clienta que viene hoy, para que se vea el aviso), notas de las sesiones hechas y fotos
+    antes y después de tres clientas (si hay carpeta de archivos)."""
+    from . import archivos, consentimientos, sesiones
+
+    perfil_nombres = _demo_consentimientos(conn, rnd, ahora, "estetica")
+    citas = [dict(f) for f in conn.execute(
+        "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.inicio, ci.fin, ci.estado, se.nombre AS servicio,"
+        " se.consentimiento FROM cita ci JOIN servicio se ON se.id = ci.servicio_id"
+        " WHERE ci.estado != 'anulada' ORDER BY ci.inicio, ci.id")]
 
     # Notas de las sesiones hechas (no de todas, como en la vida real).
     for c in citas:
@@ -511,3 +536,159 @@ def _b64(datos: bytes) -> str:
     import base64
 
     return base64.b64encode(datos).decode("ascii")
+
+
+# --- Dental: odontogramas, planes en todos sus estados, presupuestos firmados y fotos clínicas (inventado) ---
+
+def foto_dental_demo(semilla: int, zona: str, mejora: int = 0) -> bytes:
+    """Imagen de ejemplo sin personas: formas redondeadas claras sobre fondo rosado (o en grises si es una
+    radiografía). `mejora` aclara las formas para la foto de «después»."""
+    import random
+
+    rnd = random.Random(semilla)
+    ancho, alto = 480, 320
+    radio = zona == "Radiografía"
+    fondo = (38, 40, 46) if radio else (rnd.randint(196, 212), rnd.randint(120, 136), rnd.randint(132, 146))
+    formas = []
+    n = 8
+    for i in range(n):
+        cx = 40 + i * (ancho - 80) // (n - 1)
+        for arriba in (True, False):
+            tono = 150 + rnd.randint(0, 40) + mejora * 12 if radio else 206 + rnd.randint(0, 22) + mejora * 6
+            formas.append((cx, 112 if arriba else 208, 22, 40, min(tono, 252)))
+    filas = []
+    for y in range(alto):
+        fila = bytearray(bytes(fondo) * ancho)
+        for cx, cy, rx, ry, tono in formas:
+            if abs(y - cy) < ry:
+                medio = int(rx * (1 - ((y - cy) / ry) ** 4) ** .25)
+                for x in range(max(0, cx - medio), min(ancho, cx + medio)):
+                    color = (tono, tono, tono) if radio else (tono, tono - 6, tono - 22)
+                    fila[x * 3:x * 3 + 3] = bytes(color)
+        filas.append(bytes(fila))
+    return _png(ancho, alto, filas)
+
+
+# Hallazgos de ejemplo: (pieza, cara, estado). Obturaciones, coronas y endodoncias de antes; caries por tratar.
+HALLAZGOS_DEMO = [
+    [(18, "", "ausente"), (28, "", "ausente"), (16, "O", "obturacion"), (26, "O", "caries"), (26, "M", "caries"),
+     (36, "", "endodoncia"), (36, "", "corona"), (46, "O", "caries"), (47, "D", "caries"), (38, "", "extraer"),
+     (14, "V", "fractura"), (11, "", "fractura")],
+    [(17, "O", "obturacion"), (37, "O", "sellador"), (47, "O", "sellador"), (25, "D", "caries"), (46, "", "implante")],
+    [(16, "", "corona"), (24, "M", "obturacion"), (35, "O", "caries"), (48, "", "ausente"), (38, "", "ausente")],
+    [(21, "", "endodoncia"), (21, "", "corona"), (45, "O", "obturacion"), (15, "O", "caries")],
+    [(36, "O", "obturacion"), (36, "D", "obturacion"), (26, "", "extraer"), (27, "O", "caries")],
+]
+
+
+def _demo_dental(conn: sqlite3.Connection, rnd, ahora: datetime, profesionales: list[int],
+                 carpeta_archivos: Path | None) -> None:
+    """Lo que hace creíble una clínica dental: consentimientos firmados, odontogramas con hallazgos e historial,
+    planes en todos sus estados (borrador, presupuesto por decidir, aceptado y firmado a medias, terminado y
+    rechazado) y fotos clínicas de dos pacientes. Todo inventado."""
+    from . import archivos, odontograma, planes
+
+    _demo_consentimientos(conn, rnd, ahora, "dental")
+    perfil = perfiles.cargar("dental")
+    propuestas = {k: v.model_dump() for k, v in perfil.hallazgo_tratamiento.items()}
+    servicios = {f["nombre"]: f["id"] for f in conn.execute("SELECT id, nombre FROM servicio")}
+    hoy = ahora.date()
+    # Pacientes con más visitas atendidas: los que tienen historia en la clínica.
+    pacientes = [f["cliente_id"] for f in conn.execute(
+        "SELECT cliente_id, COUNT(*) AS n FROM cita WHERE estado = 'hecha' GROUP BY cliente_id"
+        " ORDER BY n DESC, cliente_id LIMIT 24")]
+    doctor = profesionales[0]
+
+    def en(dias: int, hora: str = "10:00") -> datetime:
+        return datetime.fromisoformat(f"{(hoy - timedelta(days=dias)).isoformat()}T{hora}")
+
+    # Odontogramas: la revisión inicial hace unos meses; algunos hallazgos ya tratados después.
+    for k, cl in enumerate(pacientes):
+        hallazgos = HALLAZGOS_DEMO[k % len(HALLAZGOS_DEMO)]
+        if k >= len(HALLAZGOS_DEMO):  # el resto, con una parte de los hallazgos para que no sean iguales
+            hallazgos = [x for i, x in enumerate(hallazgos) if (i + k) % 3]
+        inicio = en(120 - k)
+        for i, (pieza, cara, estado) in enumerate(hallazgos):
+            odontograma.anotar(conn, cl, profesionales[k % len(profesionales)], pieza, estado, cara=cara,
+                               momento=(inicio + timedelta(minutes=i)).isoformat(timespec="seconds"),
+                               nota="Revisión inicial" if i == 0 else None)
+
+    def plan(cl: int, titulo: str, dias: int, extra: list[tuple[str, int | None, str, int]] = ()) -> int:
+        pid = planes.crear(conn, cl, doctor, titulo)
+        conn.execute("UPDATE plan_tratamiento SET creado = ? WHERE id = ?",
+                     (en(dias, "10:30").isoformat(timespec="seconds"), pid))
+        planes.desde_odontograma(conn, pid, propuestas)
+        for nombre, pieza, cara, fase in extra:
+            planes.anadir_linea(conn, pid, servicios[nombre], fase=fase, pieza=pieza, cara=cara or None)
+        return pid
+
+    def presentar(pid: int, dias: int) -> None:
+        planes.presentar(conn, pid, doctor, dia=(hoy - timedelta(days=dias)).isoformat())
+
+    resultado = {"Empaste": "obturacion", "Extracción simple": "ausente", "Corona": "corona",
+                 "Endodoncia": "endodoncia", "Implante": "implante"}
+
+    def hacer(pid: int, cuantas: int, dias: int) -> None:
+        lineas = [ln for ln in planes.ver(conn, pid)["lineas"] if ln["estado"] == "aceptada"][:cuantas]
+        for i, ln in enumerate(lineas):
+            nombre = next(n for n, x in servicios.items() if x == ln["servicio_id"])
+            estado = resultado.get(nombre) if ln["pieza"] else None
+            if estado and ln["cara"] == "" and estado == "obturacion":
+                estado = None  # varias caras: el resultado se anota a mano en cada una
+            if estado and ln["cara"] and estado not in odontograma.ESTADOS_CARA:
+                estado = None
+            planes.marcar_hecha(conn, ln["id"], doctor, estado_odontograma=estado,
+                                momento=en(dias - 7 * i, "11:15").isoformat(timespec="seconds"))
+
+    def firmar(pid: int, dias: int, semilla: int, solo: int | None = None) -> None:
+        lineas = planes.ver(conn, pid)["lineas"]
+        aceptadas = None if solo is None else [ln["id"] for ln in lineas[:solo]]
+        planes.aceptar_firmado(conn, pid, doctor, aceptadas, _b64(firma_demo(300 + semilla)),
+                               momento=en(dias, "12:05"))
+
+    if len(pacientes) < 6:
+        return
+    # 1. Plan aceptado y firmado, a medias: lo de la fase 1 hecho en parte, la corona pendiente.
+    p1 = plan(pacientes[0], "Rehabilitación y caries", 40, [("Limpieza dental", None, "", 1)])
+    presentar(p1, 40)
+    firmar(p1, 38, 1)
+    hacer(p1, 3, 30)
+    # 2. Presupuesto presentado hace unos días, por decidir.
+    p2 = plan(pacientes[1], "Caries y revisión", 6, [("Limpieza dental", None, "", 1)])
+    presentar(p2, 5)
+    # 3. Plan terminado hace tiempo, firmado en su día.
+    p3 = plan(pacientes[2], "Caries y limpieza", 95, [("Limpieza dental", None, "", 1)])
+    presentar(p3, 95)
+    firmar(p3, 94, 3)
+    hacer(p3, 10, 85)
+    # 4. Rechazado (el paciente prefirió pensarlo).
+    p4 = plan(pacientes[3], "Endodoncia y corona", 60, [("Endodoncia", 15, "", 2), ("Corona", 15, "", 3)])
+    presentar(p4, 60)
+    planes.decidir(conn, p4, doctor, aceptadas=[], dia=(hoy - timedelta(days=55)).isoformat())
+    # 5. Borrador a medio hacer.
+    plan(pacientes[4], "Propuesta tras la revisión", 1)
+    # 6. Aceptado en parte (el blanqueamiento, no) y firmado; nada hecho todavía.
+    p6 = plan(pacientes[5], "Plan con blanqueamiento", 12, [("Blanqueamiento", None, "", 2)])
+    presentar(p6, 12)
+    firmar(p6, 10, 6, solo=max(1, len(planes.ver(conn, p6)["lineas"]) - 1))
+    # Más pacientes con tratamientos pendientes, para que la clínica tenga cartera.
+    for k, cl in enumerate(pacientes[6:14]):
+        pid = plan(cl, "Plan de tratamiento", 30 + k)
+        if not planes.ver(conn, pid)["lineas"]:
+            planes.anadir_linea(conn, pid, servicios["Limpieza dental"])
+        presentar(pid, 30 + k)
+        firmar(pid, 28 + k, 10 + k)
+        if k % 2:
+            hacer(pid, 1, 20 + k)
+
+    # Fotos clínicas de dos pacientes: sonrisa antes y después del tratamiento y una radiografía.
+    if carpeta_archivos is None:
+        return
+    for k, cl in enumerate(pacientes[:2]):
+        tomas = [("foto_antes", "Sonrisa", 0, 40), ("foto_despues", "Sonrisa", 2, 8),
+                 ("foto_antes", "Radiografía", 0, 40), ("foto_antes", "Arcada superior", 0, 40)]
+        for i, (tipo, zona, mejora, dias) in enumerate(tomas):
+            if k and i >= 2:
+                break
+            archivos.guardar(conn, carpeta_archivos, cl, tipo, _b64(foto_dental_demo(400 + 10 * k + i, zona, mejora)),
+                             doctor, zona=zona, momento=en(dias - k, "10:20"))

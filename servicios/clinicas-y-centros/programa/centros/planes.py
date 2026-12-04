@@ -228,7 +228,10 @@ def ver(conn: sqlite3.Connection, plan_id: int) -> dict:
         if ln["estado"] == "aceptada":
             sumas["pendiente"] += ln["precio_cent"]
     fases = sorted({ln["fase"] for ln in lineas})
+    firmado = conn.execute("SELECT a.firmado_en, p.nombre AS persona FROM presupuesto_aceptacion a"
+                           " JOIN persona p ON p.id = a.persona_id WHERE a.plan_id = ?", (plan_id,)).fetchone()
     return {**plan, "lineas": lineas, "fases": fases, "sumas_cent": sumas,
+            "firmado": dict(firmado) if firmado else None,
             "aviso": "Presupuesto orientativo. No es factura."}
 
 
@@ -237,5 +240,164 @@ def de_cliente(conn: sqlite3.Connection, cliente_id: int) -> list[dict]:
         "SELECT pt.id, pt.titulo, pt.estado, pt.presupuesto_numero, pt.presupuestado_en, pt.valido_hasta,"
         " pt.total_cent, pt.creado,"
         " (SELECT IFNULL(SUM(precio_cent), 0) FROM plan_linea WHERE plan_id = pt.id AND estado = 'aceptada')"
-        "   AS pendiente_cent"
+        "   AS pendiente_cent,"
+        " (SELECT IFNULL(SUM(precio_cent), 0) FROM plan_linea WHERE plan_id = pt.id AND estado = 'hecha')"
+        "   AS hecho_cent,"
+        " (SELECT COUNT(*) FROM plan_linea WHERE plan_id = pt.id) AS lineas,"
+        " (SELECT firmado_en FROM presupuesto_aceptacion WHERE plan_id = pt.id) AS firmado_en"
         " FROM plan_tratamiento pt WHERE pt.cliente_id = ? ORDER BY pt.id DESC", (cliente_id,))]
+
+
+# --- Del odontograma al plan, firma de aceptación y lo hecho y pendiente (B5) ---
+
+def desde_odontograma(conn: sqlite3.Connection, plan_id: int, propuestas: dict) -> int:
+    """Añade al borrador un tratamiento por cada hallazgo del odontograma que lo pide (caries → empaste).
+
+    `propuestas`: {hallazgo: {"servicio": nombre, "fase": n}} (del perfil del sector). Una línea por pieza y
+    servicio: varias caras con caries en la misma pieza son un solo empaste. No repite lo que ya está en este
+    plan ni lo que el paciente tiene propuesto o pendiente en otro. Devuelve cuántas líneas ha añadido.
+    """
+    plan = _plan(conn, plan_id)
+    if plan["estado"] != "borrador":
+        raise DatoNoValido("Este plan ya está presentado: no se cambia. Haz un plan nuevo.")
+    servicios = {f["nombre"]: f["id"] for f in conn.execute("SELECT id, nombre FROM servicio WHERE activo = 1")}
+    ya = {(f["servicio_id"], f["pieza"]) for f in conn.execute(
+        "SELECT l.servicio_id, l.pieza FROM plan_linea l JOIN plan_tratamiento p ON p.id = l.plan_id"
+        " WHERE p.cliente_id = ? AND (l.plan_id = ? OR l.estado IN ('propuesta', 'aceptada'))"
+        " AND p.estado NOT IN ('rechazado', 'terminado')", (plan["cliente_id"], plan_id))}
+    porpieza: dict[tuple[int, int], dict] = {}
+    for pieza, datos in sorted(odontograma.actual(conn, plan["cliente_id"]).items()):
+        hallazgos = [(datos["estado"], "")] if datos["estado"] else []
+        hallazgos += [(estado, cara) for cara, estado in datos["caras"].items()]
+        for estado, cara in hallazgos:
+            propuesta = propuestas.get(estado)
+            if not propuesta:
+                continue
+            servicio_id = servicios.get(propuesta["servicio"])
+            if servicio_id is None or (servicio_id, pieza) in ya:
+                continue
+            clave = (servicio_id, pieza)
+            if clave in porpieza:
+                porpieza[clave]["caras"].append(cara)
+            else:
+                porpieza[clave] = {"fase": propuesta.get("fase", 1), "caras": [cara]}
+            if not propuesta.get("con_cara"):
+                porpieza[clave]["caras"] = [""]
+    with transaccion(conn):
+        for (servicio_id, pieza), x in sorted(porpieza.items(), key=lambda kv: (kv[1]["fase"], kv[0][1])):
+            caras = [c for c in x["caras"] if c]
+            anadir_linea(conn, plan_id, servicio_id, fase=x["fase"], pieza=pieza,
+                         cara=caras[0] if len(caras) == 1 else None)
+    return len(porpieza)
+
+
+def componer_aceptacion(centro: dict, cliente: dict, plan: dict, aceptadas: set[int], firmado_en: str) -> str:
+    """El documento exacto que firma el paciente al aceptar. Cambiar una coma cambia la huella."""
+    def eur(c: int) -> str:
+        entero, cent = divmod(c, 100)
+        return f"{entero:,}".replace(",", ".") + f",{cent:02d} €"
+
+    lineas = [
+        centro["nombre"] + (f" · NIF {centro['nif']}" if centro.get("nif") else ""),
+        f"ACEPTACIÓN DEL PRESUPUESTO {plan['presupuesto_numero']} · {plan['titulo']}",
+        f"Presentado el {_dia(plan['presupuestado_en'])}, válido hasta el {_dia(plan['valido_hasta'])}.",
+        "",
+        f"Paciente: {' '.join(x for x in (cliente['nombre'], cliente.get('apellidos')) if x)} (ficha {cliente['id']})",
+        "",
+        "Acepta:",
+    ]
+    total = 0
+    for ln in plan["lineas"]:
+        if ln["id"] in aceptadas:
+            lineas.append(f"  · Fase {ln['fase']}: {ln['descripcion']} — {eur(ln['precio_cent'])}")
+            total += ln["precio_cent"]
+    no = [ln for ln in plan["lineas"] if ln["id"] not in aceptadas]
+    if no:
+        lineas += ["", "No acepta por ahora:"]
+        lineas += [f"  · Fase {ln['fase']}: {ln['descripcion']} — {eur(ln['precio_cent'])}" for ln in no]
+    lineas += ["", f"Importe aceptado: {eur(total)} (de {eur(plan['total_cent'])} presupuestados).",
+               "Presupuesto orientativo. No es factura. Cada tratamiento se factura al hacerlo.",
+               "", f"Firmado en el centro el {_dia(firmado_en[:10])} a las {firmado_en[11:19]}."]
+    return "\n".join(lineas)
+
+
+def _dia(iso: str) -> str:
+    return f"{iso[8:10]}/{iso[5:7]}/{iso[:4]}"
+
+
+def aceptar_firmado(
+    conn: sqlite3.Connection, plan_id: int, persona_id: int, aceptadas: list[int] | None, firma_base64: str,
+    momento: datetime | None = None,
+) -> str:
+    """El paciente acepta todo (`None`) o una parte y firma en la tablet. Todo o nada: decide el plan y guarda
+    el documento firmado con sus huellas. Devuelve el estado del plan."""
+    from . import consentimientos
+
+    firma = consentimientos.leer_firma(firma_base64)
+    momento_txt = (momento or datetime.now()).isoformat(timespec="seconds")
+    with transaccion(conn):
+        if aceptadas is not None and not aceptadas:
+            raise DatoNoValido("Para firmar la aceptación, el paciente acepta al menos un tratamiento.")
+        estado = decidir(conn, plan_id, persona_id, aceptadas=aceptadas, dia=momento_txt[:10])
+        plan = ver(conn, plan_id)
+        elegidas = {ln["id"] for ln in plan["lineas"] if ln["estado"] == "aceptada"}
+        centro = dict(conn.execute("SELECT nombre, nif FROM centro").fetchone())
+        cliente = dict(conn.execute("SELECT id, nombre, apellidos FROM cliente WHERE id = ?",
+                                    (plan["cliente_id"],)).fetchone())
+        documento = componer_aceptacion(centro, cliente, plan, elegidas, momento_txt)
+        conn.execute(
+            "INSERT INTO presupuesto_aceptacion (plan_id, documento, documento_sha256, firma_png, firma_sha256,"
+            " firmado_en, persona_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (plan_id, documento, consentimientos.huella(documento.encode("utf-8")), firma,
+             consentimientos.huella(firma), momento_txt, persona_id))
+    return estado
+
+
+def aceptacion(conn: sqlite3.Connection, plan_id: int) -> dict | None:
+    """La aceptación firmada (con la firma como imagen y la comprobación de las huellas), o None."""
+    import base64
+
+    from . import consentimientos
+
+    fila = conn.execute(
+        "SELECT a.*, p.nombre AS persona FROM presupuesto_aceptacion a JOIN persona p ON p.id = a.persona_id"
+        " WHERE a.plan_id = ?", (plan_id,)).fetchone()
+    if not fila:
+        return None
+    datos = dict(fila)
+    firma = datos.pop("firma_png")
+    datos["firma"] = "data:image/png;base64," + base64.b64encode(firma).decode("ascii")
+    datos["integro"] = (consentimientos.huella(datos["documento"].encode("utf-8")) == datos["documento_sha256"]
+                        and consentimientos.huella(firma) == datos["firma_sha256"])
+    return datos
+
+
+def documento(conn: sqlite3.Connection, plan_id: int) -> dict:
+    """Todo lo que lleva el presupuesto imprimible: centro, paciente, plan con sus líneas y la aceptación."""
+    plan = ver(conn, plan_id)
+    if plan["estado"] == "borrador":
+        raise DatoNoValido("Un borrador todavía no es un presupuesto: preséntalo primero.")
+    centro = dict(conn.execute("SELECT nombre, nif, direccion, telefono FROM centro").fetchone())
+    cliente = dict(conn.execute(
+        "SELECT id, nombre, apellidos, telefono, email FROM cliente WHERE id = ?", (plan["cliente_id"],)).fetchone())
+    autor = conn.execute("SELECT nombre FROM persona WHERE id = ?", (plan["creado_por"],)).fetchone()
+    return {**plan, "centro": centro, "cliente": cliente, "profesional": autor["nombre"] if autor else None,
+            "aceptacion": aceptacion(conn, plan_id)}
+
+
+def tratamientos(conn: sqlite3.Connection, cliente_id: int) -> dict:
+    """Lo pendiente (aceptado sin hacer) y lo hecho del paciente, de todos sus planes, con las sumas."""
+    filas = [dict(f) for f in conn.execute(
+        "SELECT l.id, l.plan_id, l.fase, l.descripcion, l.pieza, l.cara, l.precio_cent, l.exento_iva, l.estado,"
+        " l.hecha_en, l.cita_id, l.servicio_id, pe.nombre AS hecha_por, pt.titulo AS plan, pt.presupuesto_numero"
+        " FROM plan_linea l JOIN plan_tratamiento pt ON pt.id = l.plan_id"
+        " LEFT JOIN persona pe ON pe.id = l.hecha_por"
+        " WHERE pt.cliente_id = ? AND l.estado IN ('aceptada', 'hecha')"
+        " ORDER BY l.estado = 'hecha', l.hecha_en DESC, pt.id, l.fase, l.id", (cliente_id,))]
+    for f in filas:
+        f["exento_iva"] = bool(f["exento_iva"])
+    pendientes = [f for f in filas if f["estado"] == "aceptada"]
+    hechos = [f for f in filas if f["estado"] == "hecha"]
+    return {"pendientes": pendientes, "hechos": hechos,
+            "pendiente_cent": sum(f["precio_cent"] for f in pendientes),
+            "hecho_cent": sum(f["precio_cent"] for f in hechos)}

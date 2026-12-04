@@ -2,7 +2,7 @@
 
 Código del núcleo común de los ocho programas de la familia ([arquitectura](../../02-arquitectura-centros.md), D-040 y D-041, **propuestas**). Paquete Python `centros`; pruebas en `tests/centros/`. **Solo datos inventados.**
 
-**Estado (04/12/2026):** hecho el núcleo de datos y reglas (tarea C1), el programa que se abre en el navegador: primer arranque, entrada con PIN, agenda, fichas de cliente y caja con ticket (tarea C2), los módulos de Peluquería y Estética (tarea C3), los de Dental (tarea C4) y la facturación (tarea C5) con su pantalla en la caja (B1, 04/12), la gestión del centro desde la pantalla (B2, 04/12), Peluquería terminada (B3, 04/12: avisos completos con correo en modo de prueba, comisiones con liquidación y fórmulas comparables) y Estética terminada (B4, 04/12: agenda por cabina, avisos de contraindicaciones y de consentimientos que faltan, notas de cada sesión, fotos antes y después lado a lado y consentimiento imprimible), con VERI*FACTU solo como interfaz desactivada hasta leer la especificación oficial de la AEAT. No se puede vender: ver [01-por-donde-empezar.md](../../01-por-donde-empezar.md).
+**Estado (04/12/2026):** hecho el núcleo de datos y reglas (tarea C1), el programa que se abre en el navegador: primer arranque, entrada con PIN, agenda, fichas de cliente y caja con ticket (tarea C2), los módulos de Peluquería y Estética (tarea C3), los de Dental (tarea C4) y la facturación (tarea C5) con su pantalla en la caja (B1, 04/12), la gestión del centro desde la pantalla (B2, 04/12), Peluquería terminada (B3, 04/12: avisos completos con correo en modo de prueba, comisiones con liquidación y fórmulas comparables) y Estética terminada (B4, 04/12: agenda por cabina, avisos de contraindicaciones y de consentimientos que faltan, notas de cada sesión, fotos antes y después lado a lado y consentimiento imprimible) y Dental terminado (B5, 04/12: odontograma dibujado, plan desde el odontograma, presupuesto imprimible con firma de aceptación en la tablet, lo hecho y lo pendiente y fotos clínicas), con VERI*FACTU solo como interfaz desactivada hasta leer la especificación oficial de la AEAT. No se puede vender: ver [01-por-donde-empezar.md](../../01-por-donde-empezar.md).
 
 ## Qué hay
 
@@ -28,7 +28,7 @@ Código del núcleo común de los ocho programas de la familia ([arquitectura](.
 | `centros/avisos.py` | Recordatorio la víspera, cumpleaños, clientes sin venir y petición de reseña, cada uno con su interruptor. **Solo se preparan; no se envía nada** |
 | `centros/migraciones/0004_dental.sql` | Exención de IVA por servicio (y copiada en cada línea de ticket), odontograma sin cambios ni borrado, plan de tratamiento con sus líneas fijas una vez presentado (disparadores) |
 | `centros/odontograma.py` | Odontograma FDI: 32 piezas permanentes y 20 temporales, estado por pieza entera o por cara (O, M, D, V, L), con historial |
-| `centros/planes.py` | Plan de tratamiento por fases: borrador → presupuesto numerado → aceptado (todo o en parte) o rechazado → terminado; hecho y pendiente por línea |
+| `centros/planes.py` | Plan de tratamiento por fases: borrador → presupuesto numerado → aceptado (todo o en parte) o rechazado → terminado; hecho y pendiente por línea; desde el odontograma, aceptación firmada y presupuesto imprimible (B5) |
 | `centros/demo.py` y `centros/__main__.py` | Centro inventado para enseñar el programa (`crear_demo_completa`, con semanas de actividad; `crear_demo`, mínimo para las pruebas) y arranque con `python -m centros` |
 | `centros/migraciones/0006_llegada.sql` | Hora de llegada del cliente en la cita (recepción la marca con un toque) |
 | `centros/migraciones/0007_confirmada.sql` | Hora a la que la recepción apunta que el cliente confirma la cita (estado «confirmada»; nada se envía) |
@@ -88,6 +88,16 @@ Cada módulo se enciende por el perfil del sector (`modulos`); si no está, la A
 - **WhatsApp con un toque:** el botón abre `wa.me` con el mensaje listo; lo manda la persona y después pulsa «Hecho».
 - **Comisiones:** `GET /api/comisiones/{persona_id}?desde=&hasta=` da la liquidación línea a línea (fecha, ticket, cliente, venta, porcentaje y comisión, sin anulados). La comisión de cada línea es orientativa; el total redondea una vez por persona, tipo y porcentaje. Dirección ve a todos; cada persona, solo lo suyo. Periodo de un año como mucho. En pantalla: periodo, totales, tabla por persona y liquidación imprimible.
 - **Fórmulas comparables:** en la ficha, el historial va como línea de tiempo (la última arriba); se marcan dos o tres visitas para verlas lado a lado con lo que cambia resaltado, y «Repetir» copia una fórmula al formulario para ajustarla.
+
+## Dental terminado (B5)
+Migración `0012_dental.sql`; pruebas en `tests/centros/test_centros_dental_b5.py`. Guía de uso en [dental/GUIA.md](../dental/GUIA.md).
+- **Del odontograma al plan:** el perfil dental dice qué tratamiento propone cada hallazgo (`hallazgo_tratamiento`: caries → Empaste en su cara, para extraer → Extracción simple, fractura → Corona en fase 2). `POST /api/planes/{id}/desde_odontograma` (profesional o dirección) añade al borrador una línea por pieza y servicio y no repite lo que el paciente ya tiene propuesto o pendiente en otro plan.
+- **Aceptación firmada:** `POST /api/planes/{id}/aceptar_firmado` con la firma PNG y las líneas que acepta (o todas). En una sola transacción decide el plan y guarda en `presupuesto_aceptacion` el documento exacto (centro, paciente, número, lo que acepta y lo que no, importes, fecha y hora), su huella SHA-256, la firma y su huella y quién la recoge. No se cambia ni se borra (disparadores) y no se firma dos veces; un presupuesto caducado no se acepta.
+- **Presupuesto imprimible:** `GET /api/planes/{id}/documento` (no de un borrador) con centro, paciente, líneas por fase, sumas y la aceptación con la comprobación de huellas.
+- **Hecho y pendiente:** `GET /api/clientes/{id}/tratamientos` junta lo aceptado sin hacer y lo hecho (fecha, quién, presupuesto) de todos los planes del paciente.
+- **Fotos clínicas:** dental tiene el módulo `fotos` con zonas propuestas (sonrisa, arcadas, laterales, radiografía); en dental solo dirección y profesionales las ven y suben (recepción, 403). Sin consentimiento de fotos aparte en el perfil: **propuesta sin revisar** por el abogado.
+- **Consentimientos por tratamiento:** extracción, implante, endodoncia y blanqueamiento piden el suyo (la migración lo marca en clínicas ya creadas).
+- **Demo dental:** odontogramas de 24 pacientes, planes en los cinco estados, presupuestos firmados, tratamientos hechos y pendientes, consentimientos y fotos clínicas generadas (formas, no personas).
 
 ## Estética terminada (B4)
 Migración `0011_estetica.sql`, `centros/sesiones.py`; pruebas en `tests/centros/test_centros_estetica.py`. Guía de uso en [estetica/GUIA.md](../estetica/GUIA.md).

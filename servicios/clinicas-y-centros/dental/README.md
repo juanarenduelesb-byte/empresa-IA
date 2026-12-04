@@ -2,7 +2,7 @@
 
 Programa para clínicas dentales. Familia: [Clínicas y centros](../README.md).
 
-- **Estado:** núcleo común hecho con datos inventados (C1 y C2) y módulos del sector hechos (C4, 03/12/2026): odontograma FDI por pieza y cara con historial, plan de tratamiento por fases que pasa a presupuesto, aceptado, hecho y pendiente, servicios exentos de IVA o no (propuesta a confirmar con un asesor fiscal), aviso de alergias y anticoagulantes en la cita y plantillas de consentimiento en borrador. Falta la facturación (C5), la financiación en cuotas, las radiografías en la ficha y la revisión legal y clínica. Ver [programa](../programa/README.md#módulos-de-dental-c4).
+- **Estado:** núcleo común hecho con datos inventados (C1 y C2), módulos del sector (C4, 03/12/2026) y **Dental terminado en pantalla** (B5, 04/12/2026): odontograma dibujado por pieza y cara con historial, plan que se llena desde el odontograma y pasa a presupuesto con un clic, presupuesto imprimible con firma de aceptación en la tablet, lo hecho y lo pendiente en la ficha, fotos clínicas y radiografías como imagen, consentimientos por tratamiento y facturación exenta (B1). DE1 a DE5 y DE7 en ✔ en la [lista de terminado](../TERMINADO.md); DE6 a medias (VERI*FACTU, gastos e impuestos). Falta la financiación en cuotas y la revisión legal y clínica. Cómo se usa: [guía](GUIA.md). Ver [programa](../programa/README.md#módulos-de-dental-c4).
 - **Referencia del mercado:** el competidor analizado lo vende a 1.690 € + IVA, pago único (03/12/2026). **Nuestro precio lo fija Álvaro** en `negocio/finanzas/precios/`; esta cifra es solo orientación.
 - **Orden de construcción:** 3 de 8 en la familia.
 - **Datos sensibles:** Alta: datos de salud.

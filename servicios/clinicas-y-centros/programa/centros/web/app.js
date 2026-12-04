@@ -804,6 +804,7 @@ function lineaDeTiempo(d, c) {
   const abreDoc = (x) => intenta(async () => {
     if (x.tipo === "factura") return muestraFactura(await api("GET", `/api/facturas/${x.id}`));
     if (x.tipo === "consentimiento") return verConsentimiento(await api("GET", `/api/consentimientos/${x.id}`), () => abreFicha(c.id));
+    if (x.tipo === "presupuesto" && tieneModulo("plan_tratamiento")) return verPresupuesto(await api("GET", `/api/planes/${x.id}/documento`), () => abreFicha(c.id));
     estado.pestanaFicha = "sector"; abreFicha(c.id);
   });
   const documentos = h("section", { class: "tarjeta" }, h("h2", {}, "Documentos"),
@@ -1374,12 +1375,17 @@ function esGestion() { return ["admin", "recepcion"].includes(estado.yo.rol); }
 
 function modulosFicha(c, d) {
   const bloques = [];
+  if (tieneModulo("odontograma")) {  // dental: odontograma arriba; luego lo pendiente y los planes; fotos clínicas
+    bloques.push(bloqueOdontograma(c));
+    if (tieneModulo("plan_tratamiento")) bloques.push(bloqueTratamientos(c), bloquePlanes(c));
+    if (tieneModulo("fotos") && esClinico()) bloques.push(bloqueFotos(c));
+    if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
+    return h("div", { class: "columnas modulos-ficha" }, bloques);
+  }
   if (tieneModulo("formula_color")) bloques.push(bloqueFormulas(c));
   if (tieneModulo("fotos")) bloques.push(bloqueFotos(c));  // ancha: el comparador va arriba, a todo lo ancho
   if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
   if (tieneModulo("notas_sesion") && esClinico()) bloques.push(bloqueNotas(c));
-  if (tieneModulo("odontograma")) bloques.push(bloqueOdontograma(c));
-  if (tieneModulo("plan_tratamiento")) bloques.push(bloquePlanes(c));
   return bloques.length ? h("div", { class: "columnas modulos-ficha" }, bloques) : null;
 }
 
@@ -1669,6 +1675,7 @@ function bloqueNotas(c) {
 
 // Fotos antes y después: comparador lado a lado por zona, galería y subida con la cámara de la tablet.
 function bloqueFotos(c) {
+  const clinicas = tieneModulo("odontograma");  // dental: fotos clínicas (sonrisa, arcadas, radiografías)
   const cuerpo = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
   const urls = {};
   let fotos = [], zonaElegida = null, izq = null, der = null, autorizada = true;
@@ -1691,7 +1698,7 @@ function bloqueFotos(c) {
   const pinta = () => {
     const imagenes = fotos.filter((a) => a.mime.startsWith("image/") && a.tipo !== "documento");
     const zonas = [...new Set(imagenes.map((a) => a.zona || "Sin zona"))];
-    if (!zonas.includes(zonaElegida)) zonaElegida = zonas[0] || null;
+    if (!zonas.includes(zonaElegida)) zonaElegida = [...zonas].sort((a, b) => imagenes.filter((x) => (x.zona || "Sin zona") === b).length - imagenes.filter((x) => (x.zona || "Sin zona") === a).length)[0] || null;
     const deZona = imagenes.filter((a) => (a.zona || "Sin zona") === zonaElegida);
     if (!deZona.includes(izq)) izq = deZona.find((a) => a.tipo === "foto_antes") || deZona[0] || null;
     if (!deZona.includes(der)) der = [...deZona].reverse().find((a) => a.tipo === "foto_despues" && a !== izq) || null;
@@ -1708,7 +1715,7 @@ function bloqueFotos(c) {
           return h("div", { class: `miniatura${a === izq || a === der ? " elegida" : ""}` }, mini, h("span", { class: "pequeno" }, `${etiquetaTipo(a)} · ${fecha(a.momento.slice(0, 10)).slice(0, 5)}`),
             h("div", { class: "botones-mini" }, h("button", { type: "button", class: "secundario pequeno", onclick: () => { izq = a; pinta(); } }, "Izq."), h("button", { type: "button", class: "secundario pequeno", onclick: () => { der = a; pinta(); } }, "Der.")));
         }))) : null)
-      : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin fotos todavía"), h("span", {}, "Haz la foto de antes en la primera sesión; con la de después, aquí se ven lado a lado."));
+      : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin fotos todavía"), h("span", {}, clinicas ? "Haz la foto de la sonrisa o de la arcada antes de empezar; con la de después, aquí se ven lado a lado." : "Haz la foto de antes en la primera sesión; con la de después, aquí se ven lado a lado."));
     const documentos = fotos.filter((a) => a.tipo === "documento");
     cuerpo.replaceChildren(...limpia([comparador,
       documentos.length ? h("div", { class: "documentos-ficha" }, h("h3", {}, "Documentos"), documentos.map((a) => h("button", { type: "button", class: "enlace", onclick: intenta(async () => window.open(await imagen(a), "_blank", "noopener")) }, `Documento del ${fecha(a.momento.slice(0, 10))}${a.zona ? " · " + a.zona : ""}`))) : null]));
@@ -1717,7 +1724,7 @@ function bloqueFotos(c) {
   const form = h("form", { class: "form-foto" },
     h("div", { class: "fila" },
       h("label", {}, "Tipo", h("select", { name: "tipo" }, h("option", { value: "foto_antes" }, "Antes"), h("option", { value: "foto_despues" }, "Después"), h("option", { value: "documento" }, "Documento (PDF o imagen)"))),
-      h("label", {}, "Zona", h("input", { name: "zona", maxlength: 60, list: zonasLista.id, placeholder: "rostro, axilas, piernas…" }), zonasLista)),
+      h("label", {}, "Zona", h("input", { name: "zona", maxlength: 60, list: zonasLista.id, placeholder: clinicas ? "sonrisa, arcada superior, radiografía…" : "rostro, axilas, piernas…" }), zonasLista)),
     h("label", {}, "Foto", h("input", { name: "archivo", type: "file", accept: "image/jpeg,image/png,image/webp,application/pdf", capture: "environment", required: true })),
     h("div", { class: "acciones" }, h("button", { type: "submit" }, "Guardar foto")));
   const permiso = h("div", { class: "falta-firma", hidden: true }, h("span", { class: "icono-firma", "aria-hidden": "true" }, "✍"),
@@ -1737,7 +1744,7 @@ function bloqueFotos(c) {
   }));
   const carga = intenta(async () => {
     fotos = (await api("GET", `/api/clientes/${c.id}/archivos`)).archivos;
-    zonasLista.replaceChildren(...[...new Set(fotos.map((a) => a.zona).filter(Boolean))].map((z) => h("option", { value: z })));
+    zonasLista.replaceChildren(...[...new Set([...(estado.cat.perfil.zonas_fotos || []), ...fotos.map((a) => a.zona).filter(Boolean)])].map((z) => h("option", { value: z })));
     if (tieneModulo("consentimientos") && estado.cat.perfil.consentimientos.includes("Fotos antes y después")) {
       const r = await api("GET", `/api/clientes/${c.id}/consentimientos`);
       autorizada = r.consentimientos.some((x) => x.plantilla === "Fotos antes y después" && !x.revocado_en);
@@ -1746,10 +1753,10 @@ function bloqueFotos(c) {
     pinta();
   });
   carga();
-  return h("div", { class: "tarjeta bloque-fotos ancha" }, h("h2", {}, "Fotos antes y después"), cuerpo, plegable);
+  return h("div", { class: "tarjeta bloque-fotos ancha" }, h("h2", {}, clinicas ? "Fotos clínicas" : "Fotos antes y después"), cuerpo, plegable);
 }
 
-// ---------- dental: odontograma y plan de tratamiento (C4) ----------
+// ---------- dental: odontograma, plan de tratamiento, presupuesto firmado y lo hecho y pendiente (C4, B5) ----------
 function esClinico() { return ["admin", "profesional"].includes(estado.yo.rol); }
 let leyendaOdonto = null;
 async function leyenda() { if (!leyendaOdonto) leyendaOdonto = await api("GET", "/api/odontograma/leyenda"); return leyendaOdonto; }
@@ -1757,164 +1764,406 @@ async function leyenda() { if (!leyendaOdonto) leyendaOdonto = await api("GET", 
 // Filas del odontograma como se ve al paciente de frente: su derecha (cuadrantes 1, 4, 5 y 8) a la izquierda.
 const FILAS_PERMANENTES = [[18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28], [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38]];
 const FILAS_TEMPORALES = [[55, 54, 53, 52, 51, 61, 62, 63, 64, 65], [85, 84, 83, 82, 81, 71, 72, 73, 74, 75]];
-
-function pieza(n, datos, alPulsar) {
-  const d = datos[String(n)] || { estado: null, caras: {} };
-  const derecha = [1, 4, 5, 8].includes(Math.floor(n / 10)); // en esas piezas, mesial queda a la derecha
-  const superior = [1, 2, 5, 6].includes(Math.floor(n / 10));
-  const cara = (c) => h("span", { class: `cara ${d.caras[c] || ""}`, title: c }, "");
-  const arriba = superior ? "V" : "L", abajo = superior ? "L" : "V";
-  const izq = derecha ? "D" : "M", der = derecha ? "M" : "D";
-  return h("button", { type: "button", class: `pieza ${d.estado || ""}`, onclick: () => alPulsar(n), title: `Pieza ${n}${d.estado ? " · " + d.estado : ""}`, "aria-label": `Pieza ${n}${d.estado ? ", " + d.estado : ""}` },
-    h("span", { class: "num" }, String(n)),
-    h("span", { class: "caras" }, h("span", {}, ""), cara(arriba), h("span", {}, ""), cara(izq), cara("O"), cara(der), h("span", {}, ""), cara(abajo), h("span", {}, "")));
+// Hallazgos por tratar (rojo o ámbar) y trabajo ya hecho (acento). Abreviatura bajo la pieza: no depende del color.
+const POR_TRATAR = ["caries", "extraer", "fractura"];
+const CORTO_PIEZA = { ausente: "Aus.", extraer: "Extr.", endodoncia: "Endo", corona: "Cor.", implante: "Impl.", puente: "Pte.", fractura: "Fract." };
+const SVG = "http://www.w3.org/2000/svg";
+function s(tag, attrs, ...hijos) {
+  const el = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v !== null && v !== undefined) el.setAttribute(k, v);
+  for (const x of hijos) if (x) el.append(x);
+  return el;
+}
+// Caras de la pieza vista desde fuera: arriba vestibular (superior) o lingual (inferior); mesial hacia la línea media.
+function carasEnPantalla(n) {
+  const derecha = [1, 4, 5, 8].includes(Math.floor(n / 10)), superior = [1, 2, 5, 6].includes(Math.floor(n / 10));
+  return { arriba: superior ? "V" : "L", abajo: superior ? "L" : "V", izq: derecha ? "D" : "M", der: derecha ? "M" : "D" };
+}
+// Dibujo de una pieza: cinco caras que se pueden tocar y, encima, la marca del estado de la pieza entera.
+function dibujoPieza(n, d, opciones = {}) {
+  const pos = carasEnPantalla(n);
+  const formas = { [pos.arriba]: "2,2 38,2 27,13 13,13", [pos.abajo]: "2,38 38,38 27,27 13,27", [pos.izq]: "2,2 13,13 13,27 2,38", [pos.der]: "38,2 27,13 27,27 38,38" };
+  const svg = s("svg", { viewBox: "-2 -2 44 44", class: `diente ${d.estado ? "p-" + d.estado : ""}`, "aria-hidden": opciones.alPulsarCara ? null : "true" });
+  const cara = (k, el) => {
+    el.setAttribute("class", `cara-d ${d.caras[k] ? "c-" + d.caras[k] : ""}${opciones.elegida === k ? " elegida" : ""}`);
+    if (opciones.alPulsarCara) {
+      el.setAttribute("tabindex", "0"); el.setAttribute("role", "button");
+      el.setAttribute("aria-label", `Cara ${opciones.nombreCara(k)}${d.caras[k] ? ": " + opciones.nombres[d.caras[k]] : ""}`);
+      el.addEventListener("click", () => opciones.alPulsarCara(k));
+      el.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); opciones.alPulsarCara(k); } });
+    }
+    return el;
+  };
+  for (const [k, puntos] of Object.entries(formas)) svg.append(cara(k, s("polygon", { points: puntos })));
+  svg.append(cara("O", s("rect", { x: 13, y: 13, width: 14, height: 14 })));
+  const e = d.estado;
+  if (e === "ausente" || e === "extraer") { svg.append(s("line", { x1: 4, y1: 4, x2: 36, y2: 36, class: `marca m-${e}` }), s("line", { x1: 36, y1: 4, x2: 4, y2: 36, class: `marca m-${e}` })); }
+  if (e === "corona") svg.append(s("circle", { cx: 20, cy: 20, r: 20.5, class: "marca m-corona" }));
+  if (e === "implante") { svg.append(s("circle", { cx: 20, cy: 20, r: 20.5, class: "marca m-implante" })); for (const y of [14, 20, 26]) svg.append(s("line", { x1: 11, y1: y, x2: 29, y2: y, class: "marca m-implante" })); }
+  if (e === "endodoncia") svg.append(s("line", { x1: 20, y1: -1, x2: 20, y2: 41, class: "marca m-endodoncia" }));
+  if (e === "puente") svg.append(s("line", { x1: -2, y1: 20, x2: 42, y2: 20, class: "marca m-puente" }));
+  if (e === "fractura") svg.append(s("polyline", { points: "6,8 16,18 12,22 24,32 34,34", class: "marca m-fractura" }));
+  return svg;
 }
 
 function bloqueOdontograma(c) {
-  const cuerpo = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
-  let temporales = false;
-  const carga = intenta(async () => {
-    const [ley, r] = await Promise.all([leyenda(), api("GET", `/api/clientes/${c.id}/odontograma`)]);
+  let temporales = false, elegida = null, cara = "", datos = null, ley = null;
+  const rejilla = h("div", { class: "odonto-rejilla" }, h("p", { class: "cargando" }, "Cargando…"));
+  const panel = h("aside", { class: "odonto-panel" });
+  const leyendaEl = h("div", { class: "odonto-leyenda" });
+  const nombres = () => ({ ...ley.estados_pieza, ...ley.estados_cara });
+  const nCara = (n, k) => (k ? nombreCara(n, k, ley) : "pieza entera");
+  const pintaRejilla = () => {
     const filas = temporales ? FILAS_TEMPORALES : FILAS_PERMANENTES;
-    const rejilla = h("div", { class: "odontograma" }, filas.map((fila) => h("div", { class: "arcada" }, fila.map((n) => pieza(n, r.piezas, (x) => dialogoPieza(c, x, ley, r, carga))))));
-    const usados = new Set();
-    for (const p of Object.values(r.piezas)) { if (p.estado) usados.add(p.estado); Object.values(p.caras).forEach((e) => usados.add(e)); }
-    const nombres = { ...ley.estados_pieza, ...ley.estados_cara };
-    cuerpo.replaceChildren(rejilla,
-      usados.size ? h("p", { class: "leyenda" }, [...usados].map((e) => h("span", { class: `muestra ${e}` }, nombres[e] || e))) : h("p", { class: "vacio" }, "Sin hallazgos anotados."));
+    const mitad = filas[0].length / 2;
+    const fila = (lista, arriba) => h("div", { class: `odonto-arcada ${arriba ? "sup" : "inf"}`, style: `--mitad:${lista.length / 2}` }, lista.map((n, i) => {
+      const d = datos.piezas[String(n)] || { estado: null, caras: {} };
+      const hall = [d.estado, ...Object.values(d.caras)].filter(Boolean);
+      const etiqueta = `Pieza ${n}` + (hall.length ? ": " + [...new Set(hall)].map((x) => nombres()[x] || x).join(", ") : ", sin hallazgos");
+      return [i === mitad ? h("span", { class: "odonto-linea-media", "aria-hidden": "true" }) : null, h("button", { type: "button", class: `odonto-pieza${n === elegida ? " elegida" : ""}${hall.some((x) => POR_TRATAR.includes(x)) ? " por-tratar" : ""}`, "aria-label": etiqueta, "aria-pressed": n === elegida ? "true" : "false", title: etiqueta, onclick: () => { elegida = n; cara = ""; pintaTodo(); } },
+        arriba ? h("span", { class: "num" }, String(n)) : null, dibujoPieza(n, d), arriba ? null : h("span", { class: "num" }, String(n)),
+        h("span", { class: "corto" }, d.estado ? CORTO_PIEZA[d.estado] || "" : " "))];
+    }));
+    rejilla.replaceChildren(
+      h("div", { class: "odonto-lados", "aria-hidden": "true" }, h("span", {}, "Derecha del paciente"), h("span", {}, "Izquierda del paciente")),
+      h("div", { class: "odonto-arcadas" }, h("span", { class: "odonto-nombre-arcada" }, "Superior"), fila(filas[0], true), h("div", { class: "odonto-oclusal", "aria-hidden": "true" }), fila(filas[1], false), h("span", { class: "odonto-nombre-arcada" }, "Inferior")));
+  };
+  const pintaLeyenda = () => {
+    const usados = {};
+    for (const p of Object.values(datos.piezas)) { if (p.estado) usados[p.estado] = (usados[p.estado] || 0) + 1; for (const e of Object.values(p.caras)) usados[e] = (usados[e] || 0) + 1; }
+    const muestra = (e, deCara) => h("li", { class: usados[e] ? "" : "sin-uso" }, h("span", { class: `muestra-d ${deCara ? "c-" + e : "p-" + e}`, "aria-hidden": "true" }), nombres()[e], usados[e] ? h("span", { class: "cuenta" }, String(usados[e])) : null);
+    leyendaEl.replaceChildren(
+      h("div", {}, h("h3", {}, "Por tratar"), h("ul", {}, muestra("caries", true), muestra("extraer"), muestra("fractura", true))),
+      h("div", {}, h("h3", {}, "Tratado"), h("ul", {}, muestra("obturacion", true), muestra("sellador", true), muestra("endodoncia"), muestra("corona"), muestra("implante"), muestra("puente"))),
+      h("div", {}, h("h3", {}, "Otros"), h("ul", {}, muestra("ausente"))));
+  };
+  const filaHist = (x, conPieza) => h("li", {}, h("span", { class: `muestra-d ${x.cara ? "c-" : "p-"}${x.estado}`, "aria-hidden": "true" }),
+    h("span", { class: "texto-hist" }, h("strong", {}, (conPieza ? `${x.pieza} · ` : "") + (nombres()[x.estado] || x.estado)), h("span", { class: "tenue pequeno" }, [nCara(x.pieza, x.cara), fecha(x.momento.slice(0, 10)), x.persona, x.nota].filter(Boolean).join(" · "))));
+  const pintaPanel = () => {
+    if (!elegida) {
+      const conHallazgo = Object.entries(datos.piezas);
+      const porTratar = conHallazgo.filter(([, p]) => [p.estado, ...Object.values(p.caras)].some((x) => POR_TRATAR.includes(x))).length;
+      const ausentes = conHallazgo.filter(([, p]) => p.estado === "ausente").length;
+      panel.replaceChildren(...limpia([h("h3", {}, "Resumen"),
+        h("div", { class: "odonto-cifras" }, h("div", {}, h("strong", { class: porTratar ? "rojo" : "" }, String(porTratar)), h("span", {}, "por tratar")), h("div", {}, h("strong", {}, String(conHallazgo.length - ausentes)), h("span", {}, "con trabajo o hallazgo")), h("div", {}, h("strong", {}, String(ausentes)), h("span", {}, "ausentes"))),
+        h("p", { class: "tenue pequeno" }, "Toca una pieza para ver su historial" + (esClinico() ? " y anotar." : ".")),
+        datos.historial.length ? [h("h3", {}, "Últimas anotaciones"), h("ul", { class: "odonto-hist" }, datos.historial.slice(0, 6).map((x) => filaHist(x, true)))] : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin anotaciones todavía"), h("span", {}, "En la primera visita, toca cada pieza y apunta lo que veas."))]));
+      return;
+    }
+    const d = datos.piezas[String(elegida)] || { estado: null, caras: {} };
+    const hist = datos.historial.filter((x) => x.pieza === elegida);
+    const estados = cara ? ley.estados_cara : ley.estados_pieza;
+    const actual = cara ? d.caras[cara] || "sana" : d.estado || "sana";
+    let elegido = actual;
+    const nota = h("input", { maxlength: 300, placeholder: "Opcional: qué has visto o hecho", "aria-label": "Nota" });
+    const chips = h("div", { class: "chips odonto-estados", role: "radiogroup", "aria-label": "Estado" }, Object.entries(estados).map(([k, v]) => h("button", { type: "button", role: "radio", "aria-checked": k === elegido ? "true" : "false", class: `chip${k === elegido ? " activa" : ""}`, onclick: (ev) => { elegido = k; for (const b of chips.children) { b.classList.toggle("activa", b === ev.currentTarget); b.setAttribute("aria-checked", b === ev.currentTarget ? "true" : "false"); } } }, h("span", { class: `muestra-d ${cara ? "c-" : "p-"}${k}`, "aria-hidden": "true" }), v)));
+    const anotar = intenta(async () => {
+      if (elegido === actual) throw new Error(`La ${cara ? "cara" : "pieza"} ya está como «${estados[elegido]}». Elige otro estado.`);
+      const cuerpo = { pieza: elegida, cara, estado: elegido };
+      if (nota.value.trim()) cuerpo.nota = nota.value.trim();
+      await api("POST", `/api/clientes/${c.id}/odontograma`, cuerpo);
+      avisa(`Pieza ${elegida}${cara ? ", cara " + nombreCara(elegida, cara, ley) : ""}: ${estados[elegido].toLowerCase()}.`);
+      await carga();
+    });
+    const propuesta = (estado.cat.perfil.hallazgo_tratamiento || {})[actual];
+    const servicioSugerido = propuesta ? estado.cat.servicios.find((x) => x.nombre === propuesta.servicio) : null;
+    panel.replaceChildren(...limpia([
+      h("div", { class: "odonto-cabecera-panel" }, h("h3", {}, `Pieza ${elegida}`), h("button", { type: "button", class: "secundario pequeno", onclick: () => { elegida = null; pintaTodo(); } }, "Ver resumen")),
+      h("div", { class: "odonto-grande" }, dibujoPieza(elegida, d, { alPulsarCara: (k) => { cara = cara === k ? "" : k; pintaPanel(); }, elegida: cara, nombreCara: (k) => nombreCara(elegida, k, ley), nombres: nombres() }),
+        h("div", {}, h("p", { class: "pequeno" }, "Toca una cara del dibujo o elige:"),
+          h("div", { class: "chips caras-chips" }, h("button", { type: "button", class: `chip${cara ? "" : " activa"}`, "aria-pressed": cara ? "false" : "true", onclick: () => { cara = ""; pintaPanel(); } }, "Pieza entera"),
+            Object.keys(ley.caras).map((k) => h("button", { type: "button", class: `chip${cara === k ? " activa" : ""}`, "aria-pressed": cara === k ? "true" : "false", title: nombreCara(elegida, k, ley), onclick: () => { cara = k; pintaPanel(); } }, k))),
+          h("p", { class: "tenue pequeno" }, `${mayus(nCara(elegida, cara))}: ${(estados[actual] || actual).toLowerCase()}`))),
+      esClinico() ? h("div", { class: "odonto-anotar" }, chips, nota,
+        h("div", { class: "acciones" },
+          servicioSugerido ? h("button", { type: "button", class: "secundario", onclick: intenta(() => anadirAlPlan(c, servicioSugerido, elegida, cara, propuesta.fase)) }, `Añadir «${servicioSugerido.nombre}» al plan`) : null,
+          h("button", { type: "button", onclick: anotar }, "Anotar"))) : null,
+      h("h3", {}, "Historial de la pieza"),
+      hist.length ? h("ul", { class: "odonto-hist" }, hist.map((x) => filaHist(x, false))) : h("p", { class: "tenue" }, "Sin anotaciones en esta pieza.")]));
+  };
+  const pintaTodo = () => { pintaRejilla(); pintaLeyenda(); pintaPanel(); };
+  const carga = intenta(async () => {
+    [ley, datos] = await Promise.all([leyenda(), api("GET", `/api/clientes/${c.id}/odontograma`)]);
+    pintaTodo();
   });
   estado.recargaOdonto = carga; // el plan lo refresca al marcar un tratamiento como hecho
-  const cambiar = h("button", { type: "button", class: "secundario", onclick: () => { temporales = !temporales; cambiar.textContent = temporales ? "Ver permanentes" : "Ver temporales"; carga(); } }, "Ver temporales");
+  const botonDenticion = (t, valorT) => h("button", { type: "button", class: temporales === valorT ? "activa" : null, "aria-pressed": temporales === valorT ? "true" : "false", onclick: (ev) => { temporales = valorT; elegida = null; for (const b of ev.currentTarget.parentNode.children) { b.classList.toggle("activa", b === ev.currentTarget); b.setAttribute("aria-pressed", b === ev.currentTarget ? "true" : "false"); } pintaTodo(); } }, t);
   carga();
-  return h("div", { class: "tarjeta ancha" }, h("h2", {}, "Odontograma"), h("p", { class: "vacio" }, "Numeración FDI. Pulsa una pieza para ver su historial" + (esClinico() ? " o anotar." : ".")), cuerpo, h("div", { class: "acciones" }, cambiar));
+  return h("div", { class: "tarjeta ancha bloque-odonto" },
+    h("div", { class: "cabecera-bloque" }, h("div", {}, h("h2", {}, "Odontograma"), h("p", { class: "tenue pequeno" }, "Numeración FDI, visto de frente.")),
+      h("div", { class: "segmentado", role: "group", "aria-label": "Dentición" }, botonDenticion("Permanente", false), botonDenticion("Temporal", true))),
+    h("div", { class: "odonto-cuerpo" }, h("div", { class: "odonto-izq" }, rejilla, leyendaEl), panel));
 }
 
-function dialogoPieza(c, n, ley, r, alTerminar) {
-  const historial = r.historial.filter((x) => x.pieza === n);
-  const selCara = h("select", { name: "cara" }, h("option", { value: "" }, "Pieza entera"), Object.keys(ley.caras).map((k) => h("option", { value: k }, `${k} · ${nombreCara(n, k, ley)}`)));
-  const selEstado = h("select", { name: "estado" });
-  const ponEstados = () => { const lista = selCara.value ? ley.estados_cara : ley.estados_pieza; selEstado.replaceChildren(...Object.entries(lista).map(([k, v]) => h("option", { value: k }, v))); };
-  selCara.addEventListener("change", ponEstados); ponEstados();
-  const form = h("form", {}, h("div", { class: "fila" }, h("label", {}, "Cara", selCara), h("label", {}, "Estado", selEstado)),
-    h("label", {}, "Nota", h("input", { name: "nota", maxlength: 300 })),
-    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar"), h("button", { type: "submit" }, "Anotar")));
-  form.addEventListener("submit", intenta(async (ev) => {
-    ev.preventDefault();
-    const datos = { pieza: n, cara: selCara.value, estado: selEstado.value };
-    if (valor(form, "nota")) datos.nota = valor(form, "nota");
-    await api("POST", `/api/clientes/${c.id}/odontograma`, datos);
-    cierraDialogo(); avisa(`Pieza ${n} anotada.`); alTerminar();
-  }));
-  const nombres = { ...ley.estados_pieza, ...ley.estados_cara };
-  abreDialogo(h("h2", {}, `Pieza ${n}`),
-    historial.length ? h("table", {}, h("tbody", {}, historial.map((x) => h("tr", {}, h("td", {}, fecha(x.momento.slice(0, 10))), h("td", {}, x.cara ? nombreCara(n, x.cara, ley) : "pieza"), h("td", {}, nombres[x.estado] || x.estado), h("td", {}, x.persona), h("td", {}, x.nota || ""))))) : h("p", { class: "vacio" }, "Sin anotaciones en esta pieza."),
-    esClinico() ? form : h("div", { class: "acciones" }, h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
-}
 function nombreCara(n, k, ley) {
   if (k === "O" && n % 10 <= 3) return "incisal";
   if (k === "L" && [1, 2, 5, 6].includes(Math.floor(n / 10))) return "palatina";
   return ley.caras[k];
 }
 
-const ESTADOS_PLAN = { borrador: "Borrador", presupuestado: "Presupuestado", aceptado: "Aceptado", rechazado: "Rechazado", terminado: "Terminado" };
+// Desde el odontograma: añade el tratamiento al borrador abierto o abre un plan nuevo con él.
+async function anadirAlPlan(c, servicio, pieza, cara, fase) {
+  const r = await api("GET", `/api/clientes/${c.id}/planes`);
+  let plan = r.planes.find((p) => p.estado === "borrador");
+  if (!plan) plan = await api("POST", `/api/clientes/${c.id}/planes`, { titulo: "Plan de tratamiento" });
+  const p = await api("POST", `/api/planes/${plan.id}/lineas`, { servicio_id: servicio.id, pieza, cara: cara || "", fase: fase || 1 });
+  avisa(`Añadido al plan «${p.titulo}»: ${servicio.nombre}, pieza ${pieza}.`);
+  if (estado.recargaPlanes) estado.recargaPlanes();
+}
+
+const ESTADOS_PLAN = { borrador: "Borrador", presupuestado: "Por decidir", aceptado: "En tratamiento", rechazado: "Rechazado", terminado: "Terminado" };
+const CLASE_PLAN = { borrador: "gris", presupuestado: "ambar", aceptado: "", rechazado: "gris", terminado: "verde" };
 const ESTADOS_LINEA = { propuesta: "Propuesta", aceptada: "Pendiente", no_aceptada: "No aceptada", hecha: "Hecha" };
+const CLASE_LINEA = { propuesta: "gris", aceptada: "ambar", no_aceptada: "gris", hecha: "verde" };
+
+function barraProgreso(hecho, total, texto) {
+  const pct = total ? Math.round((hecho / total) * 100) : 0;
+  return h("div", { class: "progreso-plan" }, h("div", { class: "barra", role: "progressbar", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100, "aria-label": texto }, h("span", { style: `width:${pct}%` })), h("span", { class: "tenue pequeno" }, texto));
+}
 
 function bloquePlanes(c) {
   const lista = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  const abrir = (id) => intenta(async () => dialogoPlan(await api("GET", `/api/planes/${id}`), carga));
   const carga = intenta(async () => {
     const r = await api("GET", `/api/clientes/${c.id}/planes`);
-    lista.replaceChildren(r.planes.length ? h("table", {}, h("tbody", {}, r.planes.map((p) => h("tr", {},
-      h("td", {}, h("button", { type: "button", class: "secundario", onclick: intenta(async () => dialogoPlan(await api("GET", `/api/planes/${p.id}`), carga)) }, p.titulo)),
-      h("td", {}, h("span", { class: `etiqueta plan-${p.estado}` }, ESTADOS_PLAN[p.estado])),
-      h("td", {}, p.presupuesto_numero || ""),
-      h("td", {}, p.total_cent !== null ? euros(p.total_cent) : ""),
-      h("td", {}, p.pendiente_cent ? `pendiente ${euros(p.pendiente_cent)}` : ""))))) : h("p", { class: "vacio" }, "Sin planes de tratamiento."));
+    lista.replaceChildren(r.planes.length ? h("ul", { class: "lista-planes" }, r.planes.map((p) => {
+      const aceptado = p.hecho_cent + p.pendiente_cent;
+      return h("li", {}, h("button", { type: "button", class: "plan-fila", onclick: abrir(p.id) },
+        h("span", { class: "plan-titulo" }, h("strong", {}, p.titulo), h("span", { class: "tenue pequeno" }, [p.presupuesto_numero, p.presupuestado_en ? fecha(p.presupuestado_en) : fecha(p.creado.slice(0, 10)), `${p.lineas} ${p.lineas === 1 ? "tratamiento" : "tratamientos"}`].filter(Boolean).join(" · "))),
+        h("span", { class: `etiqueta ${CLASE_PLAN[p.estado]}` }, ESTADOS_PLAN[p.estado]),
+        h("span", { class: "num" }, p.total_cent !== null ? euros(p.total_cent) : ""),
+        ["aceptado", "terminado"].includes(p.estado) && aceptado ? barraProgreso(p.hecho_cent, aceptado, p.pendiente_cent ? `Hecho ${euros(p.hecho_cent)} de ${euros(aceptado)}` : "Todo hecho") : null,
+        p.firmado_en ? h("span", { class: "tenue pequeno firma-plan" }, `✍ Aceptado y firmado el ${fecha(p.firmado_en.slice(0, 10))}`) : null));
+    })) : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin planes de tratamiento"), h("span", {}, "Tras la revisión, crea el plan: se llena solo con lo que hay por tratar en el odontograma.")));
   });
+  estado.recargaPlanes = carga;
   carga();
-  return h("div", { class: "tarjeta" }, h("h2", {}, "Plan de tratamiento"), lista,
-    esClinico() ? h("div", { class: "acciones" }, h("button", { type: "button", onclick: intenta(async () => {
-      const titulo = prompt("Título del plan:", "Plan de tratamiento");
-      if (!titulo) return;
-      dialogoPlan(await api("POST", `/api/clientes/${c.id}/planes`, { titulo }), carga);
-    }) }, "Nuevo plan")) : null);
+  return h("div", { class: "tarjeta" }, h("div", { class: "cabecera-bloque" }, h("h2", {}, "Planes y presupuestos"),
+    esClinico() ? h("button", { type: "button", class: "pequeno", onclick: () => dialogoNuevoPlan(c, carga) }, "Nuevo plan") : null), lista);
 }
+
+function dialogoNuevoPlan(c, alCrear) {
+  const form = h("form", {},
+    h("h2", {}, "Nuevo plan de tratamiento"),
+    h("label", {}, "Título", h("input", { name: "titulo", value: "Plan de tratamiento", maxlength: 120, required: true })),
+    h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "hallazgos", checked: true }), "Empezar con lo que hay por tratar en el odontograma (caries, piezas para extraer, fracturas)"),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, "Crear plan")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    let p = await api("POST", `/api/clientes/${c.id}/planes`, { titulo: valor(form, "titulo") });
+    if (form.elements.hallazgos.checked) {
+      const r = await api("POST", `/api/planes/${p.id}/desde_odontograma`, {});
+      p = r.plan;
+      avisa(r.anadidas ? `Plan creado con ${plural(r.anadidas, "tratamiento", "tratamientos")} del odontograma.` : "Plan creado. El odontograma no tiene nada por tratar: añade los tratamientos a mano.");
+    } else avisa("Plan creado.");
+    alCrear(); dialogoPlan(p, alCrear);
+  }));
+  abreDialogo(form);
+}
+
+function piezaTexto(l) { return l.pieza ? `${l.pieza}${l.cara ? " · " + l.cara : ""}` : "—"; }
 
 function dialogoPlan(p, alCambiar) {
   const cat = estado.cat;
-  const recarga = (nuevo) => { alCambiar(); if (estado.recargaOdonto) estado.recargaOdonto(); dialogoPlan(nuevo, alCambiar); };
-  const marcadas = new Set(p.lineas.map((l) => l.id));
+  const recarga = (nuevo) => { alCambiar(); if (estado.recargaOdonto) estado.recargaOdonto(); if (estado.recargaTratamientos) estado.recargaTratamientos(); dialogoPlan(nuevo, alCambiar); };
+  const borrador = p.estado === "borrador";
   const filas = [];
   for (const fase of p.fases) {
-    filas.push(h("tr", {}, h("th", { colspan: 4 }, `Fase ${fase}`)));
-    for (const l of p.lineas.filter((x) => x.fase === fase)) {
+    const deFase = p.lineas.filter((x) => x.fase === fase);
+    filas.push(h("tr", { class: "fila-fase" }, h("th", { colspan: 5 }, `Fase ${fase}`, h("span", { class: "tenue" }, ` · ${euros(deFase.reduce((t, l) => t + l.precio_cent, 0))}`))));
+    for (const l of deFase) {
       const accion = [];
-      if (p.estado === "borrador" && esClinico()) accion.push(h("button", { type: "button", class: "peligro", onclick: intenta(async () => recarga(await api("DELETE", `/api/planes/lineas/${l.id}`))) }, "Quitar"));
-      if (p.estado === "presupuestado") accion.push(h("input", { type: "checkbox", checked: true, "aria-label": "Acepta esta línea", onchange: (ev) => { if (ev.target.checked) marcadas.add(l.id); else marcadas.delete(l.id); } }));
-      if (l.estado === "aceptada" && esClinico()) accion.push(h("button", { type: "button", onclick: () => dialogoHecha(p, l, recarga) }, "Hecho"));
-      filas.push(h("tr", {}, h("td", {}, l.descripcion, l.exento_iva ? "" : h("span", { class: "etiqueta" }, "con IVA")),
-        h("td", {}, euros(l.precio_cent)),
-        h("td", {}, p.estado === "borrador" ? "" : h("span", { class: `etiqueta linea-${l.estado}` }, ESTADOS_LINEA[l.estado]), l.hecha_en ? ` ${fecha(l.hecha_en.slice(0, 10))}` : ""),
-        h("td", { class: "no-imprimir" }, accion)));
+      if (borrador && esClinico()) accion.push(h("button", { type: "button", class: "secundario pequeno", "aria-label": `Quitar ${l.descripcion}`, onclick: intenta(async () => { recarga(await api("DELETE", `/api/planes/lineas/${l.id}`)); avisa("Tratamiento quitado del plan."); }) }, "Quitar"));
+      if (l.estado === "aceptada" && esClinico()) accion.push(h("button", { type: "button", class: "pequeno", onclick: () => dialogoHecha(p, l, recarga, alCambiar) }, "Hecho"));
+      filas.push(h("tr", {},
+        h("td", {}, h("strong", {}, l.descripcion.split(" · pieza")[0]), l.exento_iva ? null : h("span", { class: "etiqueta gris" }, "con IVA")),
+        h("td", { class: "num" }, piezaTexto(l)),
+        h("td", {}, borrador ? "" : h("span", { class: `etiqueta ${CLASE_LINEA[l.estado]}` }, ESTADOS_LINEA[l.estado]), l.hecha_en ? h("span", { class: "tenue pequeno" }, ` ${fecha(l.hecha_en.slice(0, 10))}`) : null),
+        h("td", { class: "num" }, euros(l.precio_cent)),
+        h("td", { class: "acciones-fila no-imprimir" }, accion)));
     }
   }
-  const s = p.sumas_cent;
-  const sumas = h("p", {}, `Total ${euros(s.total)} (exento de IVA ${euros(s.exento_iva)}, con IVA ${euros(s.con_iva)})`,
-    p.estado !== "borrador" && p.estado !== "presupuestado" ? ` · aceptado ${euros(s.aceptado)} · hecho ${euros(s.hecho)} · pendiente ${euros(s.pendiente)}` : "");
-  const acciones = [];
+  const sm = p.sumas_cent;
+  const resumen = h("dl", { class: "totales-factura totales-plan" },
+    h("dt", {}, "Exento de IVA"), h("dd", {}, euros(sm.exento_iva)),
+    sm.con_iva ? [h("dt", {}, "Con IVA incluido"), h("dd", {}, euros(sm.con_iva))] : null,
+    !borrador && p.estado !== "presupuestado" ? [h("dt", {}, "Aceptado"), h("dd", {}, euros(sm.aceptado)), h("dt", {}, "Hecho"), h("dd", {}, euros(sm.hecho)), h("dt", {}, "Pendiente"), h("dd", {}, euros(sm.pendiente))] : null,
+    h("dt", { class: "total" }, "Total"), h("dd", { class: "total" }, euros(sm.total)));
   let formLinea = null;
-  if (p.estado === "borrador" && esClinico()) {
-    formLinea = h("form", { class: "no-imprimir" },
+  if (borrador && esClinico()) {
+    formLinea = h("details", { class: "nueva-formula", open: !p.lineas.length || null }, h("summary", {}, "Añadir un tratamiento a mano"), h("form", {},
       h("div", { class: "fila" },
-        h("label", {}, "Servicio", h("select", { name: "servicio_id" }, cat.servicios.map((x) => h("option", { value: x.id }, `${x.nombre} · ${euros(x.precio_cent)}${x.exento_iva ? "" : " · con IVA"}`)))),
+        h("label", {}, "Tratamiento", h("select", { name: "servicio_id" }, cat.servicios.map((x) => h("option", { value: x.id }, `${x.nombre} · ${euros(x.precio_cent)}${x.exento_iva ? "" : " · con IVA"}`)))),
         h("label", {}, "Fase", h("input", { name: "fase", type: "number", min: 1, max: 20, value: p.fases.length ? Math.max(...p.fases) : 1 }))),
       h("div", { class: "fila" },
-        h("label", {}, "Pieza (FDI)", h("input", { name: "pieza", type: "number", min: 11, max: 85, placeholder: "opcional" })),
-        h("label", {}, "Cara", h("select", { name: "cara" }, ["", "O", "M", "D", "V", "L"].map((k) => h("option", { value: k }, k || "—")))),
-        h("label", {}, "Precio (€)", h("input", { name: "precio", inputmode: "decimal", placeholder: "el del servicio" }))),
-      h("div", { class: "acciones" }, h("button", { type: "submit", class: "secundario" }, "Añadir línea")));
-    formLinea.addEventListener("submit", intenta(async (ev) => {
+        h("label", {}, "Pieza (FDI)", h("input", { name: "pieza", type: "number", min: 11, max: 85, placeholder: "Opcional" })),
+        h("label", {}, "Cara", h("select", { name: "cara" }, [["", "Pieza entera"], ["O", "O · oclusal o incisal"], ["M", "M · mesial"], ["D", "D · distal"], ["V", "V · vestibular"], ["L", "L · lingual o palatina"]].map(([k, t]) => h("option", { value: k }, t)))),
+        h("label", {}, "Precio (€)", h("input", { name: "precio", inputmode: "decimal", placeholder: "El del servicio" }))),
+      h("div", { class: "acciones" }, h("button", { type: "submit", class: "secundario" }, "Añadir al plan"))));
+    const f = formLinea.querySelector("form");
+    f.addEventListener("submit", intenta(async (ev) => {
       ev.preventDefault();
-      const datos = { servicio_id: Number(valor(formLinea, "servicio_id")), fase: Number(valor(formLinea, "fase") || 1), cara: valor(formLinea, "cara") };
-      if (valor(formLinea, "pieza")) datos.pieza = Number(valor(formLinea, "pieza"));
-      if (valor(formLinea, "precio")) { datos.precio_cent = aCent(valor(formLinea, "precio")); if (Number.isNaN(datos.precio_cent)) throw new Error("Precio no válido."); }
+      const datos = { servicio_id: Number(valor(f, "servicio_id")), fase: Number(valor(f, "fase") || 1), cara: valor(f, "cara") };
+      if (valor(f, "pieza")) datos.pieza = Number(valor(f, "pieza"));
+      if (datos.cara && !datos.pieza) throw new Error("Para elegir una cara, indica la pieza.");
+      if (valor(f, "precio")) { datos.precio_cent = aCent(valor(f, "precio")); if (Number.isNaN(datos.precio_cent)) throw new Error("El precio no es válido: escribe, por ejemplo, 60 o 60,50."); }
       recarga(await api("POST", `/api/planes/${p.id}/lineas`, datos));
+      avisa("Tratamiento añadido.");
     }));
   }
-  if (p.estado === "borrador" && p.lineas.length) acciones.push(h("button", { type: "button", onclick: intenta(async () => {
-    if (!confirm("Al presentar el presupuesto ya no se pueden cambiar las líneas. ¿Seguir?")) return;
-    recarga(await api("POST", `/api/planes/${p.id}/presentar`, {}));
-  }) }, "Presentar presupuesto"));
+  const acciones = [h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar")];
+  if (borrador && esClinico()) acciones.unshift(h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
+    const r = await api("POST", `/api/planes/${p.id}/desde_odontograma`, {});
+    avisa(r.anadidas ? `Añadidos ${plural(r.anadidas, "tratamiento", "tratamientos")} del odontograma.` : "No hay nada nuevo por tratar en el odontograma.");
+    recarga(r.plan);
+  }) }, "Traer lo del odontograma"));
+  if (borrador && p.lineas.length) acciones.push(h("button", { type: "button", onclick: intenta(async () => {
+    const ok = await confirma("¿Crear el presupuesto?", [`Recibe número y es válido 30 días. Total: ${euros(sm.total)}.`, "Desde ese momento los tratamientos y los precios no cambian; si hay que cambiar algo, se hace un plan nuevo.", "Después lo imprimes o lo firma el paciente en la tablet."], "Crear presupuesto");
+    if (!ok) return dialogoPlan(p, alCambiar);
+    const nuevo = await api("POST", `/api/planes/${p.id}/presentar`, {});
+    alCambiar(); avisa(`Presupuesto ${nuevo.presupuesto_numero} creado.`);
+    verPresupuesto(await api("GET", `/api/planes/${p.id}/documento`), alCambiar);
+  }) }, "Crear presupuesto"));
+  if (!borrador) acciones.splice(acciones.length - 1, 0, h("button", { type: "button", class: "secundario", onclick: intenta(async () => verPresupuesto(await api("GET", `/api/planes/${p.id}/documento`), alCambiar)) }, "Ver presupuesto"));
   if (p.estado === "presupuestado") {
-    acciones.push(h("button", { type: "button", class: "peligro", onclick: intenta(async () => { if (confirm("¿El cliente rechaza el presupuesto?")) recarga(await api("POST", `/api/planes/${p.id}/decidir`, { rechazar: true })); }) }, "Rechazado"));
-    acciones.push(h("button", { type: "button", onclick: intenta(async () => {
-      if (!marcadas.size) throw new Error("Marca lo que acepta o pulsa «Rechazado».");
-      recarga(await api("POST", `/api/planes/${p.id}/decidir`, { aceptadas: [...marcadas] }));
-    }) }, "Acepta lo marcado"));
+    acciones.unshift(h("button", { type: "button", class: "peligro", onclick: intenta(async () => {
+      const ok = await confirma(`¿El paciente rechaza el presupuesto ${p.presupuesto_numero}?`, ["El plan queda como rechazado y no se puede aceptar después.", "Si cambia de idea, se hace un plan nuevo."], "Rechazado", true);
+      if (!ok) return dialogoPlan(p, alCambiar);
+      recarga(await api("POST", `/api/planes/${p.id}/decidir`, { rechazar: true })); avisa("Presupuesto rechazado.");
+    }) }, "Rechaza"));
+    acciones.push(h("button", { type: "button", onclick: () => dialogoAceptar(p, alCambiar) }, "Aceptar y firmar"));
   }
-  if (p.estado !== "borrador") acciones.push(h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir"));
-  acciones.push(h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar"));
-  abreDialogo(h("h2", {}, p.titulo),
-    h("p", {}, h("span", { class: `etiqueta plan-${p.estado}` }, ESTADOS_PLAN[p.estado]),
-      p.presupuesto_numero ? ` Presupuesto ${p.presupuesto_numero} del ${fecha(p.presupuestado_en.slice(0, 10))}, válido hasta el ${fecha(p.valido_hasta)}` : ""),
-    p.lineas.length ? h("table", {}, h("tbody", {}, filas)) : h("p", { class: "vacio" }, "Añade los tratamientos por fases."),
-    sumas, p.estado !== "borrador" ? h("p", { class: "vacio" }, p.aviso) : null,
-    cat.perfil.nota_iva ? h("p", { class: "vacio no-imprimir" }, cat.perfil.nota_iva) : null,
-    formLinea, h("div", { class: "acciones no-imprimir" }, acciones));
+  const cabecera = h("div", { class: "cabecera-plan" },
+    h("div", {}, h("h2", {}, p.titulo), h("p", { class: "tenue" }, p.presupuesto_numero ? `Presupuesto ${p.presupuesto_numero} del ${fecha(p.presupuestado_en.slice(0, 10))} · válido hasta el ${fecha(p.valido_hasta)}` : "Borrador: añade, quita y ordena por fases. Al crear el presupuesto ya no cambia.")),
+    h("span", { class: `etiqueta ${CLASE_PLAN[p.estado]}` }, ESTADOS_PLAN[p.estado]));
+  abreDialogo(h("div", { class: "dialogo-plan" }, cabecera,
+    p.firmado ? h("p", { class: "aviso-ok" }, `✍ Aceptado y firmado por el paciente el ${fechaHora(p.firmado.firmado_en)} · recogió ${p.firmado.persona}`) : null,
+    p.lineas.length ? h("table", { class: "tabla-plan" }, h("thead", {}, h("tr", {}, h("th", {}, "Tratamiento"), h("th", { class: "num" }, "Pieza"), h("th", {}, borrador ? "" : "Estado"), h("th", { class: "num" }, "Importe"), h("th", { class: "no-imprimir" }, ""))), h("tbody", {}, filas)) : h("div", { class: "vacio-grande" }, h("strong", {}, "El plan está vacío"), h("span", {}, "Trae lo que hay por tratar en el odontograma o añade tratamientos a mano.")),
+    p.lineas.length ? resumen : null,
+    borrador && cat.perfil.nota_iva ? h("p", { class: "tenue pequeno" }, cat.perfil.nota_iva) : null,
+    formLinea, h("div", { class: "acciones" }, acciones)));
 }
 
-function dialogoHecha(p, l, recarga) {
-  const sel = h("select", {}, h("option", { value: "" }, "No anotar"));
-  leyenda().then((ley) => { const lista = l.cara ? ley.estados_cara : ley.estados_pieza; sel.append(...Object.entries(lista).map(([k, v]) => h("option", { value: k }, v))); }).catch((e) => avisa(e.message, true));
-  abreDialogo(h("h2", {}, `Hecho: ${l.descripcion}`),
-    l.pieza ? h("label", {}, `Anotar en el odontograma (pieza ${l.pieza}${l.cara ? ", cara " + l.cara : ""})`, sel) : h("p", { class: "vacio" }, "Sin pieza: no se anota en el odontograma."),
+// Firma de aceptación en la tablet: el paciente marca lo que acepta y firma con el dedo.
+function dialogoAceptar(p, alCambiar) {
+  const marcadas = new Set(p.lineas.map((l) => l.id));
+  const total = h("strong", {});
+  const ponTotal = () => { total.textContent = euros(p.lineas.filter((l) => marcadas.has(l.id)).reduce((t, l) => t + l.precio_cent, 0)); };
+  ponTotal();
+  const zona = lienzoFirma();
+  const filas = p.lineas.map((l) => h("label", { class: "casilla linea-aceptar" },
+    h("input", { type: "checkbox", checked: true, onchange: (ev) => { if (ev.target.checked) marcadas.add(l.id); else marcadas.delete(l.id); ponTotal(); } }),
+    h("span", {}, h("strong", {}, l.descripcion.split(" · pieza")[0]), h("span", { class: "tenue pequeno" }, ` Fase ${l.fase}${l.pieza ? " · pieza " + piezaTexto(l) : ""}`)),
+    h("span", { class: "num" }, euros(l.precio_cent))));
+  abreDialogo(h("div", { class: "dialogo-plan" },
+    h("h2", {}, `Aceptar el presupuesto ${p.presupuesto_numero}`),
+    h("p", { class: "tenue" }, "El paciente marca lo que acepta. Lo que no marque queda en el plan como «No aceptada»."),
+    h("div", { class: "lista-aceptar" }, filas),
+    h("p", { class: "total-aceptar" }, "Acepta ", total, ` de ${euros(p.sumas_cent.total)} presupuestados`),
+    zona,
+    h("p", { class: "tenue pequeno" }, `Al guardar se apuntan la fecha, la hora y quién lo recoge (${estado.yo.nombre}). Presupuesto orientativo: no es factura.`),
     h("div", { class: "acciones" },
-      h("button", { type: "button", class: "secundario", onclick: () => dialogoPlan(p, () => {}) }, "Volver"),
+      h("button", { type: "button", class: "secundario", onclick: () => zona.lienzo.borrar() }, "Borrar firma"),
+      h("button", { type: "button", class: "secundario", onclick: () => dialogoPlan(p, alCambiar) }, "Volver"),
+      h("button", { type: "button", onclick: intenta(async () => {
+        if (!marcadas.size) throw new Error("Marca al menos un tratamiento. Si no acepta ninguno, vuelve y pulsa «Rechaza».");
+        if (zona.lienzo.trazos < 5) throw new Error("Falta la firma del paciente.");
+        const todas = marcadas.size === p.lineas.length;
+        await api("POST", `/api/planes/${p.id}/aceptar_firmado`, { aceptadas: todas ? null : [...marcadas], firma_png_base64: zona.lienzo.toDataURL("image/png") });
+        alCambiar(); if (estado.recargaTratamientos) estado.recargaTratamientos();
+        avisa("Presupuesto aceptado y firmado.");
+        verPresupuesto(await api("GET", `/api/planes/${p.id}/documento`), alCambiar);
+      }) }, "Guardar firmado"))));
+}
+
+// Presupuesto para el paciente: hoja A4 imprimible, con la firma de aceptación si la hay.
+function verPresupuesto(doc, alCambiar) {
+  const centro = doc.centro, cl = doc.cliente, a = doc.aceptacion;
+  const decidido = !["borrador", "presupuestado"].includes(doc.estado);
+  const filas = [];
+  for (const fase of doc.fases) {
+    const deFase = doc.lineas.filter((x) => x.fase === fase);
+    filas.push(h("tr", { class: "fila-fase" }, h("th", { colspan: decidido ? 4 : 3 }, `Fase ${fase}`)));
+    for (const l of deFase) filas.push(h("tr", {},
+      h("td", {}, l.descripcion.split(" · pieza")[0], l.exento_iva ? h("span", { class: "tenue" }, " · exento") : h("span", { class: "tenue" }, " · IVA incluido")),
+      h("td", { class: "num" }, piezaTexto(l)),
+      decidido ? h("td", {}, l.estado === "no_aceptada" ? "No aceptado" : l.estado === "hecha" ? "Hecho" : "Aceptado") : null,
+      h("td", { class: "num" }, euros(l.precio_cent))));
+  }
+  const sm = doc.sumas_cent;
+  const totales = h("dl", { class: "totales-factura" },
+    h("dt", {}, "Exento de IVA"), h("dd", {}, euros(sm.exento_iva)),
+    sm.con_iva ? [h("dt", {}, "Con IVA incluido"), h("dd", {}, euros(sm.con_iva))] : null,
+    h("dt", { class: "total" }, "Total del presupuesto"), h("dd", { class: "total" }, euros(sm.total)),
+    decidido && doc.estado !== "rechazado" ? [h("dt", {}, "Aceptado por el paciente"), h("dd", {}, euros(sm.aceptado))] : null);
+  const firma = a
+    ? h("section", { class: "firma-doc" },
+      h("div", {}, h("span", { class: "tenue" }, "Firma del paciente"), h("img", { src: a.firma, alt: "Firma del paciente" })),
+      h("p", {}, `Aceptado y firmado en el centro el ${fechaHora(a.firmado_en)}. Lo recogió ${a.persona}.`),
+      h("p", { class: a.integro ? "aviso-ok" : "alerta" }, a.integro ? "✓ Comprobado: el documento y la firma no han cambiado desde que se firmó." : "⚠ El documento o la firma no coinciden con lo que se firmó. Avisa a dirección."))
+    : doc.estado === "presupuestado" ? h("section", { class: "firma-papel" },
+      h("div", {}, h("span", { class: "tenue" }, "Firma del paciente (acepta lo marcado)"), h("div", { class: "hueco-firma" })),
+      h("div", {}, h("span", { class: "tenue" }, "Fecha"), h("div", { class: "hueco-firma corto" })))
+      : doc.estado === "rechazado" ? h("p", { class: "nota-factura" }, `El paciente no aceptó este presupuesto (${fecha(doc.decidido_en)}).`) : null;
+  const acciones = [h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF")];
+  if (doc.estado === "presupuestado") acciones.push(h("button", { type: "button", class: "secundario", onclick: intenta(async () => dialogoPlan(await api("GET", `/api/planes/${doc.id}`), alCambiar || (() => {}))) }, "Volver al plan"),
+    h("button", { type: "button", onclick: intenta(async () => dialogoAceptar(await api("GET", `/api/planes/${doc.id}`), alCambiar || (() => {}))) }, "Aceptar y firmar en la tablet"));
+  else acciones.push(h("button", { type: "button", onclick: cierraDialogo }, "Cerrar"));
+  abreDialogo(h("article", { class: "documento-factura documento-presupuesto" },
+    h("div", { class: "cabecera-doc" },
+      h("div", { class: "emisor" }, h("strong", {}, centro.nombre), centro.nif ? h("span", {}, "NIF " + centro.nif) : null, centro.direccion ? h("span", {}, centro.direccion) : null, centro.telefono ? h("span", {}, "Tel. " + centro.telefono) : null),
+      h("div", { class: "titulo-factura" }, h("span", { class: "tenue" }, "Presupuesto"), h("strong", {}, doc.presupuesto_numero), h("span", {}, "Fecha " + fecha(doc.presupuestado_en.slice(0, 10))), h("span", {}, "Válido hasta el " + fecha(doc.valido_hasta)))),
+    h("section", { class: "destinatario" }, h("span", { class: "tenue" }, "Paciente"), h("strong", {}, `${cl.nombre} ${cl.apellidos || ""}`.trim()), h("span", {}, `Ficha ${cl.id}${cl.telefono ? " · " + cl.telefono : ""}`),
+      doc.profesional ? h("span", {}, `Plan de ${doc.profesional}: ${doc.titulo}`) : null),
+    h("table", { class: "lineas-factura" }, h("thead", {}, h("tr", {}, h("th", {}, "Tratamiento"), h("th", { class: "num" }, "Pieza"), decidido ? h("th", {}, "Estado") : null, h("th", { class: "num" }, "Importe"))), h("tbody", {}, filas)),
+    totales,
+    h("p", { class: "nota-factura" }, "Presupuesto orientativo. No es factura: cada tratamiento se factura al hacerlo. Si durante el tratamiento hiciera falta algo distinto, se explica y se presupuesta antes."),
+    firma),
+  h("div", { class: "acciones no-imprimir" }, acciones));
+}
+
+function dialogoHecha(p, l, recarga, alCambiar) {
+  const sel = h("select", {}, h("option", { value: "" }, "No anotar"));
+  const servicio = estado.cat.servicios.find((x) => x.id === l.servicio_id);
+  const sugerido = { Empaste: "obturacion", "Extracción simple": "ausente", Corona: "corona", Endodoncia: "endodoncia", Implante: "implante" }[servicio ? servicio.nombre : ""];
+  leyenda().then((ley) => {
+    const lista = l.cara ? ley.estados_cara : ley.estados_pieza;
+    sel.append(...Object.entries(lista).map(([k, v]) => h("option", { value: k, selected: k === sugerido }, v)));
+  }).catch((e) => avisa(e.message, true));
+  abreDialogo(h("h2", {}, `Hecho: ${l.descripcion}`),
+    l.pieza ? h("label", {}, `Cómo queda en el odontograma (pieza ${piezaTexto(l)})`, sel) : h("p", { class: "tenue" }, "Sin pieza: no se anota en el odontograma."),
+    h("p", { class: "tenue pequeno" }, `Se apunta hoy, a tu nombre (${estado.yo.nombre}).`),
+    h("div", { class: "acciones" },
+      h("button", { type: "button", class: "secundario", onclick: () => dialogoPlan(p, alCambiar) }, "Volver"),
       h("button", { type: "button", onclick: intenta(async () => {
         const datos = {};
         if (l.pieza && sel.value) datos.estado_odontograma = sel.value;
         recarga(await api("POST", `/api/planes/lineas/${l.id}/hecha`, datos));
         avisa("Tratamiento marcado como hecho.");
       }) }, "Marcar hecho")));
+}
+
+// Lo pendiente y lo hecho del paciente, de todos sus planes.
+function bloqueTratamientos(c) {
+  const cuerpo = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  const carga = intenta(async () => {
+    const r = await api("GET", `/api/clientes/${c.id}/tratamientos`);
+    const fila = (l, hecho) => h("li", { class: hecho ? "hecho" : "" },
+      h("span", { class: `marca-trat ${hecho ? "ok" : ""}`, "aria-hidden": "true" }, hecho ? "✓" : ""),
+      h("span", { class: "texto-trat" }, h("strong", {}, l.descripcion.split(" · pieza")[0] + (l.pieza ? ` · ${piezaTexto(l)}` : "")),
+        h("span", { class: "tenue pequeno" }, hecho ? [fecha(l.hecha_en.slice(0, 10)), l.hecha_por, l.presupuesto_numero].filter(Boolean).join(" · ") : [`Fase ${l.fase}`, l.presupuesto_numero].filter(Boolean).join(" · "))),
+      h("span", { class: "num" }, euros(l.precio_cent)),
+      !hecho && esClinico() ? h("button", { type: "button", class: "pequeno secundario", onclick: intenta(async () => { const p = await api("GET", `/api/planes/${l.plan_id}`); dialogoHecha(p, p.lineas.find((x) => x.id === l.id), (nuevo) => { carga(); if (estado.recargaPlanes) estado.recargaPlanes(); if (estado.recargaOdonto) estado.recargaOdonto(); dialogoPlan(nuevo, () => { if (estado.recargaPlanes) estado.recargaPlanes(); }); }, () => {}); }) }, "Hecho") : null);
+    const total = r.pendiente_cent + r.hecho_cent;
+    cuerpo.replaceChildren(...limpia([
+      total ? barraProgreso(r.hecho_cent, total, `Hecho ${euros(r.hecho_cent)} · pendiente ${euros(r.pendiente_cent)}`) : null,
+      h("h3", {}, "Pendiente", h("span", { class: "cuenta" }, String(r.pendientes.length))),
+      r.pendientes.length ? h("ul", { class: "lista-trat" }, r.pendientes.map((l) => fila(l, false))) : h("p", { class: "tenue" }, r.hechos.length ? "Nada pendiente: todo lo aceptado está hecho." : "Nada aceptado todavía. Lo pendiente sale aquí cuando el paciente acepta un presupuesto."),
+      r.hechos.length ? [h("h3", {}, "Hecho", h("span", { class: "cuenta" }, String(r.hechos.length))), h("ul", { class: "lista-trat" }, r.hechos.map((l) => fila(l, true)))] : null]));
+  });
+  estado.recargaTratamientos = carga;
+  carga();
+  return h("div", { class: "tarjeta bloque-trat" }, h("h2", {}, "Tratamientos: pendiente y hecho"), cuerpo);
 }
 
 // ---------- gestión del centro (B2): equipo, servicios, productos, horario, salas, consentimientos y avisos ----------

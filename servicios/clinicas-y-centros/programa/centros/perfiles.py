@@ -68,6 +68,12 @@ class CampoFicha(_Estricto):
     alerta_cita: bool = False  # si tiene valor, sale como aviso en cada cita del cliente (alergias, anticoagulantes)
 
 
+class HallazgoTratamiento(_Estricto):
+    servicio: str
+    fase: int = Field(default=1, ge=1, le=20)
+    con_cara: bool = False  # el tratamiento va en la cara del hallazgo (empaste); si no, en la pieza (corona)
+
+
 class Perfil(_Estricto):
     sector: str = Field(pattern=r"^[a-z]+$")
     nombre: str
@@ -80,12 +86,20 @@ class Perfil(_Estricto):
     campos_ficha: list[CampoFicha] = []
     modulos: list[str]
     consentimientos: list[str] = []
+    # Dental: qué tratamiento propone cada hallazgo del odontograma al pasarlo al plan (caries → Empaste).
+    hallazgo_tratamiento: dict[str, HallazgoTratamiento] = {}
+    zonas_fotos: list[str] = []  # zonas que se proponen al subir una foto (dental: sonrisa, arcadas…)
 
     @model_validator(mode="after")
     def _consentimientos_conocidos(self):
         for s in self.servicios:
             if s.consentimiento is not None and s.consentimiento not in self.consentimientos:
                 raise ValueError(f"El servicio «{s.nombre}» pide un consentimiento que el perfil no tiene.")
+        nombres = {s.nombre for s in self.servicios}
+        for hallazgo, propuesta in self.hallazgo_tratamiento.items():
+            if propuesta.servicio not in nombres:
+                raise ValueError(f"El hallazgo «{hallazgo}» propone «{propuesta.servicio}», que no es un servicio"
+                                 " del perfil.")
         return self
 
 

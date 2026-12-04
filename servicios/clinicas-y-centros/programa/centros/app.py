@@ -293,6 +293,11 @@ class Decision(_Entrada):
     rechazar: bool = False
 
 
+class AceptarFirmado(_Entrada):
+    aceptadas: list[int] | None = Field(default=None, max_length=200)  # None: todo
+    firma_png_base64: str = Field(min_length=1, max_length=420_000)
+
+
 class Hecha(_Entrada):
     cita_id: int | None = None
     estado_odontograma: str | None = Field(default=None, max_length=20)
@@ -684,6 +689,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                 "consentimientos": perfil.consentimientos,
                 "nota_precios": perfil.nota_precios,
                 "nota_iva": perfil.nota_iva,
+                "zonas_fotos": perfil.zonas_fotos,
+                "hallazgo_tratamiento": {k: v.model_dump() for k, v in perfil.hallazgo_tratamiento.items()},
             },
             "personas": _filas(conn.execute(
                 "SELECT id, nombre, rol, tiene_agenda FROM persona WHERE activa = 1 ORDER BY id")),
@@ -1185,9 +1192,14 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     # --- Archivos de la ficha (fotos antes y después) ---
 
+    def fotos_clinicas(perfil: perfiles.Perfil, s: Sesion) -> None:
+        """En dental las fotos son clínicas (historia del paciente): solo profesionales y dirección."""
+        if "odontograma" in perfil.modulos:
+            clinico(s)
+
     @app.get("/api/clientes/{cliente_id}/archivos")
     def ver_archivos(cliente_id: int, s: Ses, conn: Conn):
-        modulo("fotos")
+        fotos_clinicas(modulo("fotos"), s)
         _cliente_existe(conn, cliente_id)
         clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
         return {"archivos": archivos.de_cliente(conn, cliente_id)}
@@ -1195,6 +1207,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.post("/api/clientes/{cliente_id}/archivos", status_code=201)
     def subir_archivo(cliente_id: int, datos: ArchivoNuevo, s: Ses, conn: Conn):
         perfil = modulo("fotos")
+        fotos_clinicas(perfil, s)
         _cliente_existe(conn, cliente_id)
         if (datos.tipo != "documento" and archivos.CONSENTIMIENTO_FOTOS in perfil.consentimientos
                 and not consentimientos.vigente(conn, cliente_id, archivos.CONSENTIMIENTO_FOTOS)):
@@ -1207,7 +1220,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.get("/api/archivos/{archivo_id}")
     def bajar_archivo(archivo_id: int, s: Ses, conn: Conn):
-        modulo("fotos")
+        fotos_clinicas(modulo("fotos"), s)
         fila, datos = archivos.leer(conn, carpeta(), archivo_id)
         clientes.registrar_acceso(conn, s.persona_id, fila["cliente_id"], "ver")
         return Response(datos, media_type=fila["mime"],
@@ -1459,6 +1472,39 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         planes.decidir(conn, plan_id, s.persona_id, aceptadas=[] if datos.rechazar else datos.aceptadas)
         clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return planes.ver(conn, plan_id)
+
+    @app.post("/api/planes/{plan_id}/desde_odontograma", status_code=201)
+    def plan_desde_odontograma(plan_id: int, s: Ses, conn: Conn):
+        perfil = modulo("plan_tratamiento")
+        clinico(s)
+        cliente_id = _plan_de(conn, plan_id)
+        propuestas = {k: v.model_dump() for k, v in perfil.hallazgo_tratamiento.items()}
+        with db.transaccion(conn):
+            anadidas = planes.desde_odontograma(conn, plan_id, propuestas)
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"anadidas": anadidas, "plan": planes.ver(conn, plan_id)}
+
+    @app.post("/api/planes/{plan_id}/aceptar_firmado", status_code=201)
+    def plan_aceptar_firmado(plan_id: int, datos: AceptarFirmado, s: Ses, conn: Conn):
+        modulo("plan_tratamiento")
+        cliente_id = _plan_de(conn, plan_id)
+        with db.transaccion(conn):
+            planes.aceptar_firmado(conn, plan_id, s.persona_id, datos.aceptadas, datos.firma_png_base64)
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return planes.ver(conn, plan_id)
+
+    @app.get("/api/planes/{plan_id}/documento")
+    def plan_documento(plan_id: int, s: Ses, conn: Conn):
+        modulo("plan_tratamiento")
+        clientes.registrar_acceso(conn, s.persona_id, _plan_de(conn, plan_id), "ver")
+        return planes.documento(conn, plan_id)
+
+    @app.get("/api/clientes/{cliente_id}/tratamientos")
+    def ver_tratamientos(cliente_id: int, s: Ses, conn: Conn):
+        modulo("plan_tratamiento")
+        _cliente_existe(conn, cliente_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return planes.tratamientos(conn, cliente_id)
 
     @app.post("/api/planes/lineas/{linea_id}/hecha", status_code=201)
     def linea_hecha(linea_id: int, datos: Hecha, s: Ses, conn: Conn):

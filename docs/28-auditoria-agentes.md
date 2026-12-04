@@ -97,7 +97,7 @@ De 34 agentes se proponen mantener 22, fusionar 5 y retirar 7. De 65 habilidades
 | Modelo de amenazas (`modelo-amenazas`) | ingj, int, sec, ops | mantener | P14, P20, P21 · Amenazas con control y prueba |
 | Revisión de riesgo de IA y datos (`revision-riesgo-ia`) | leg | mantener | P19, P24 · Usos de IA sobre datos de personas con revisión antes de construir |
 | Mapa de obligaciones (`mapa-obligaciones`) | leg, seg, sal, ase, fnz, ind, logi, cump | mantener | P19, P33 · Obligaciones con fuente oficial, control y evidencia · Absorbe «matriz-cumplimiento». |
-| Preguntas para un profesional externo (`preguntas-profesional`) | leg, admj, conta | mantener | P19, P27 · Preguntas al abogado o al gestor con respuesta y fecha |
+| Preguntas para un profesional externo (`preguntas-profesional`) | leg, admj, prov, cfo, conta | mantener | P19, P27 · Preguntas al abogado o al gestor con respuesta y fecha |
 | Coste unitario (`coste-unitario`) | fin, cfo | mantener | P29 · Coste por caso medido frente al presupuesto |
 | Ficha de proveedor (`ficha-proveedor`) | prov | mantener | P27 · Proveedores en uso con ficha completa |
 | Claves del sector para un encargo (`claves-sector`) | seg, sal, ase, fnz, ind, logi | mantener | P02, P32, REF-SIN · Encargos de un sector con sus claves antes de empezar y correcciones sectoriales de los socios |
@@ -105,9 +105,9 @@ De 34 agentes se proponen mantener 22, fusionar 5 y retirar 7. De 65 habilidades
 | Cierre contable mensual (`cierre-mensual`) | conta | retirar | Solo la usa Contabilidad, que se propone retirar: no hay sociedad ni movimientos. **Se recupera si:** Se constituye la sociedad. |
 | Facturación y cobro (`facturacion-cobro`) | conta | retirar | Solo la usa Contabilidad; no hay facturas hasta el primer diagnóstico. **Se recupera si:** Se firma el primer diagnóstico con factura. |
 | Paquete trimestral para el gestor (`paquete-gestor`) | conta | retirar | Solo la usa Contabilidad; no hay trimestres que cerrar. **Se recupera si:** Se constituye la sociedad y empieza el primer trimestre con actividad. |
-| Previsión de tesorería a 13 semanas (`prevision-tesoreria`) | cfo | retirar | La hoja precio-y-caja.xlsx (D2) ya cubre la caja a 18 meses sin ingresos; una previsión semanal no aporta hasta que haya cobros. **Se recupera si:** Se firma el primer diagnóstico y entran o salen pagos cada semana. |
+| Previsión de tesorería a 13 semanas (`prevision-tesoreria`) | — | retirar | La hoja precio-y-caja.xlsx (D2) ya cubre la caja a 18 meses sin ingresos; una previsión semanal no aporta hasta que haya cobros. **Se recupera si:** Se firma el primer diagnóstico y entran o salen pagos cada semana. |
 | Margen por proyecto y fase (`margen-proyecto`) | cfo | mantener | P29, P31 · Propuestas con margen por fase calculado antes de enviarlas |
-| Financiación pública y ventajas fiscales (`financiacion-publica`) | cfo | retirar | Ningún proceso del catálogo la usa y todavía no hay sociedad con la que pedir una ayuda. **Se recupera si:** Los socios eligen la forma jurídica (antes del 08/01/2027). |
+| Financiación pública y ventajas fiscales (`financiacion-publica`) | — | retirar | Ningún proceso del catálogo la usa y todavía no hay sociedad con la que pedir una ayuda. **Se recupera si:** Los socios eligen la forma jurídica (antes del 08/01/2027). |
 | Integración continua (`integracion-continua`) | ops | mantener | P17, P25 · Duración de CI y fallos de CI arreglados antes de la siguiente subida |
 | Copias y restauración probada (`copias-restauracion`) | ops | mantener | P26 · Restauraciones reales ensayadas y su tiempo |
 | Runbook y gestión de incidentes (`runbook-incidente`) | ops | mantener | P15, P28 · Incidentes con runbook seguido y lección registrada |

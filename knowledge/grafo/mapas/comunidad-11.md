@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 11
-miembros: 42
+miembros: 43
 cohesion: 0.24
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 11 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Varios — repositorio maestro
 
-42 nodos agrupados por el algoritmo de Louvain. Cohesión 0.24.
+43 nodos agrupados por el algoritmo de Louvain. Cohesión 0.24.
 
 ## Documentos
 
@@ -19,6 +19,7 @@ tags:
 - [[docs/fuentes/04_04_ejecucion_agentes|Ejecucion agentes]]
 - [[docs/09-inventario-documental|Inventario documental]]
 - [[docs/fuentes/03_03_motor_conocimiento_obsidian|Motor conocimiento obsidian]]
+- [[docs/fuentes/Marco_Integral_Legal_Ciberseguridad_IA_Espana_UE_2026-11-16|Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16]]
 - [[docs/atlas/12-ciclo-proyecto|12 · Ciclo de vida de un proyecto con cliente]]
 - [[docs/fuentes/06_06_calidad_gobierno|Calidad gobierno]]
 - [[docs/fuentes/09_09_comunicaciones_estados|Comunicaciones estados]]

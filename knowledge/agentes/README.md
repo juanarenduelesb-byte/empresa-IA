@@ -46,13 +46,13 @@
 
 - [Administración](admj.md) · jefe: Que la empresa exista bien: forma jurídica, facturación, trámites y obligaciones, preparando las preguntas para el gestor.
 - [Costes](fin.md): Saber cuánto cuesta cada caso, cada cliente y cada mes, y avisar antes de que el gasto se desvíe.
-- [Proveedores](prov.md): Inventario de proveedores con región, retención, uso para entrenamiento, contrato de tratamiento y plan de salida.
-- [Director financiero](cfo.md): Que Varios sea viable y lo sepa con antelación: previsión de caja, margen por proyecto, precio con números detrás, presupuesto y financiación, siempre con escenarios.
+- [Proveedores](prov.md): Inventario de proveedores y dependencias (modelos, API, nube, librerías y servicios) con región de datos, retención, uso para entrenamiento, subencargados, licencia, coste y plan de salida, comprobado en las condiciones oficiales y con fecha (P27).
+- [Director financiero](cfo.md): Que Varios sea viable y lo sepa con antelación: coste por caso, margen por propuesta, precio con números detrás, presupuesto con límites y caja con escenarios. Modela y recomienda; deciden los socios.
 - [Contabilidad y facturación](conta.md): Que cada euro esté registrado, facturado, cobrado y conciliado, y que el gestor reciba cada trimestre la información completa y sin sorpresas.
 
 ## Sectores
 
-- [Coordinación sectorial · Seguros](seg.md) · jefe: Elegir qué experto de sector entra en cada encargo y llevar el sector asegurador, que es el del proceso de referencia (apertura de siniestros en corredurías).
+- [Coordinación sectorial · Seguros](seg.md) · jefe: Llevar el sector asegurador al proceso de referencia (apertura de siniestros en corredurías) y a cada encargo: vocabulario, norma con artículo, práctica habitual marcada como hipótesis y excepciones, y decir qué no debe decidir nunca la IA.
 - [Experto en sanidad privada](sal.md): Aportar las claves de clínicas, hospitales privados, laboratorios y aseguradoras de salud en la parte administrativa.
 - [Experto en asesorías y despachos](ase.md): Aportar las claves de despachos fiscales, laborales y contables: documentación, plazos, Verifactu y factura electrónica.
 - [Experto en servicios financieros](fnz.md): Aportar las claves de gestoras, empresas de servicios de inversión, entidades de pago y plataformas de financiación, y recordar lo que DORA exige a Varios como proveedor TIC.

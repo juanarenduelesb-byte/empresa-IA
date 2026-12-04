@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 12
-miembros: 26
-cohesion: 0.13
+miembros: 27
+cohesion: 0.12
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 12 · claude/habilidades · CEO digital y CEO digital
 
-26 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
+27 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
 
 ## Documentos
 
@@ -17,8 +17,8 @@ tags:
 - [[knowledge/agentes/ceo|CEO digital]]
 - [[knowledge/agentes/calj|Calidad y riesgo]]
 - [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
-- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
 - [[knowledge/agentes/bib|Bibliotecario]]
+- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
 - [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
 - [[claude/habilidades/revision-entregable|Revisión de un entregable]]
 - [[docs/18-flujo-de-calidad-y-aprendizaje|18 · Flujo de calidad y aprendizaje continuo en la oficina]]
@@ -43,6 +43,7 @@ tags:
 
 ## Habilidades
 
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
 - [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
 - [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
 - [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]

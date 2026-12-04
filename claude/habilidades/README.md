@@ -46,7 +46,7 @@ Formas de trabajar que se pueden repetir y revisar. Las usan los agentes de la o
 | [Modelo de amenazas](modelo-amenazas.md) | Al diseñar una funcionalidad o integración. | ingj, int, sec, ops |
 | [Revisión de riesgo de IA y datos](revision-riesgo-ia.md) | Cuando un proceso usa IA sobre datos de personas o decisiones con efecto. | leg |
 | [Mapa de obligaciones](mapa-obligaciones.md) | Al entrar en un sector o un cliente regulado. | leg, seg, sal, ase, fnz, ind, logi, cump |
-| [Preguntas para un profesional externo](preguntas-profesional.md) | Cuando algo lo debe decidir un gestor, abogado o asesor. | leg, admj, conta |
+| [Preguntas para un profesional externo](preguntas-profesional.md) | Cuando algo lo debe decidir un gestor, abogado o asesor. | leg, admj, prov, cfo, conta |
 | [Coste unitario](coste-unitario.md) | Para saber cuánto cuesta un caso procesado o un cliente. | fin, cfo |
 | [Ficha de proveedor](ficha-proveedor.md) | Antes de usar un proveedor nuevo (knowledge/plantillas/ficha-proveedor.md). | prov |
 | [Claves del sector para un encargo](claves-sector.md) | Cuando un encargo toca un sector (el experto habla antes que el agente). | seg, sal, ase, fnz, ind, logi |
@@ -54,9 +54,9 @@ Formas de trabajar que se pueden repetir y revisar. Las usan los agentes de la o
 | [Cierre contable mensual](cierre-mensual.md) | Los primeros días de cada mes, sobre el mes anterior. | conta |
 | [Facturación y cobro](facturacion-cobro.md) | Al cumplirse un hito facturable y cada semana para los vencimientos. | conta |
 | [Paquete trimestral para el gestor](paquete-gestor.md) | Al cierre de cada trimestre y del año. | conta |
-| [Previsión de tesorería a 13 semanas](prevision-tesoreria.md) | Cada semana, y antes de cualquier decisión de gasto, contratación o precio. | cfo |
+| [Previsión de tesorería a 13 semanas](prevision-tesoreria.md) | Cada semana, y antes de cualquier decisión de gasto, contratación o precio. | — |
 | [Margen por proyecto y fase](margen-proyecto.md) | Al preparar un precio, al cerrar una fase y cada mes en los proyectos abiertos. | cfo |
-| [Financiación pública y ventajas fiscales](financiacion-publica.md) | Al revisar opciones de financiación o una convocatoria. | cfo |
+| [Financiación pública y ventajas fiscales](financiacion-publica.md) | Al revisar opciones de financiación o una convocatoria. | — |
 | [Integración continua](integracion-continua.md) | Al montar o cambiar el pipeline (S1) y ante cada fallo de CI. | ops |
 | [Copias y restauración probada](copias-restauracion.md) | Al montar la base de datos y antes de cada control de paso (S11). | ops |
 | [Runbook y gestión de incidentes](runbook-incidente.md) | Al poner algo en marcha y cuando algo falla. | ops |

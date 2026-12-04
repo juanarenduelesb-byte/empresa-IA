@@ -1,7 +1,7 @@
 ---
 tipo: "habilidad"
 id: "prevision-tesoreria"
-usan: 1
+usan: 0
 estado: "draft"
 tags:
   - "habilidad"
@@ -33,4 +33,4 @@ Hoja semanal con saldo previsto, semana crítica y acciones si se cruza el umbra
 
 ## Quién la usa
 
-- [Director financiero](../../knowledge/agentes/cfo.md)
+—

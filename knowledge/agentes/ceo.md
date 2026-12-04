@@ -73,6 +73,7 @@ tags:
 - [Las cinco decisiones del CEO](../../claude/habilidades/cinco-decisiones.md)
 - [Plan con responsables y criterio](../../claude/habilidades/plan-con-criterio.md)
 - [Consultar el histórico antes de hacer](../../claude/habilidades/consultar-historico.md)
+- [Entrada de DECISIONS.md](../../claude/habilidades/decision-registro.md)
 - [Separar hecho, hipótesis y propuesta](../../claude/habilidades/hecho-hipotesis-propuesta.md)
 
 ## Criterio de nivel senior

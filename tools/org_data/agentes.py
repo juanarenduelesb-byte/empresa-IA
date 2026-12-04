@@ -1,4 +1,4 @@
-"""Fichas de los 28 puestos de la oficina de agentes de Varios.
+"""Fichas de los 34 puestos de la oficina de agentes de Varios.
 
 Cada puesto es un agente con nivel de dirección senior: decide con criterio, sabe lo que no sabe y escala a tiempo.
 - 'especialista' enlaza con las fichas de conocimiento de knowledge/ (tools/org_data/especialistas.py), donde está

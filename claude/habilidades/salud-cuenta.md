@@ -1,7 +1,7 @@
 ---
 tipo: "habilidad"
 id: "salud-cuenta"
-usan: 1
+usan: 0
 estado: "draft"
 tags:
   - "habilidad"
@@ -30,4 +30,4 @@ Tabla de cuentas con semáforo y acciones.
 
 ## Quién la usa
 
-- [Éxito de cliente](../../knowledge/agentes/exito.md)
+—

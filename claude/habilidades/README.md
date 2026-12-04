@@ -7,9 +7,9 @@ Formas de trabajar que se pueden repetir y revisar. Las usan los agentes de la o
 | Habilidad | Cuándo | Quién la usa |
 |---|---|---|
 | [Voz y formato de Varios](marca-varios.md) | En cualquier texto que vaya a leer un socio o, más adelante, un cliente. | pmo, comj, prop, cont, ux, exito |
-| [Separar hecho, hipótesis y propuesta](hecho-hipotesis-propuesta.md) | Siempre que se mezclen datos, suposiciones y recomendaciones (casi siempre). | ceo, pmo, dec, bib, comj, val, pros, prop, cont, dat, kpi, ia, calj, fin, seg, cfo, conta, ux |
+| [Separar hecho, hipótesis y propuesta](hecho-hipotesis-propuesta.md) | Siempre que se mezclen datos, suposiciones y recomendaciones (casi siempre). | ceo, pmo, dec, bib, comj, val, pros, prop, cont, dat, kpi, ia, calj, fin, seg, cfo, conta, ux, exito |
 | [Leer y citar el cerebro](citar-cerebro.md) | Antes de empezar cualquier encargo. | bib |
-| [Acta de reunión](acta-reunion.md) | Tras una reunión entre agentes, con un socio o con un interlocutor del cliente. | pmo, dec, val, exito |
+| [Acta de reunión](acta-reunion.md) | Tras una reunión entre agentes, con un socio o con un interlocutor del cliente. | pmo, dec, comj, val, exito |
 | [Entrada de DECISIONS.md](decision-registro.md) | Cuando algo cambia la estructura, el alcance, la tecnología, el precio o la forma de trabajar. | ceo, pmo, dec, ingj, admj |
 | [Contrato de tarea](contrato-de-tarea.md) | Al recibir un encargo, antes de planificar (docs/03). | ceo |
 | [Las cinco decisiones del CEO](cinco-decisiones.md) | Al decidir qué hacer con un encargo (docs/14). | ceo |
@@ -19,10 +19,10 @@ Formas de trabajar que se pueden repetir y revisar. Las usan los agentes de la o
 | [Registro RAID](raid.md) | Al arrancar un proyecto y en cada revisión. | pmo |
 | [Análisis de opciones para decidir](analisis-opciones.md) | Cuando los socios deben elegir entre alternativas. | pmo, dec, cfo |
 | [Ficha de conocimiento](ficha-conocimiento.md) | Al convertir algo aprendido en conocimiento reutilizable (knowledge/plantillas/ficha-conocimiento.md). | bib |
-| [Contraste de fuentes](contraste-fuentes.md) | Cuando una afirmación es crítica (legal, cifra de mercado, fecha de entrada en vigor). | bib, leg, prov, ase, fnz, cump |
+| [Contraste de fuentes](contraste-fuentes.md) | Cuando una afirmación es crítica (legal, cifra de mercado, fecha de entrada en vigor). | bib, pros, leg, prov, ase, fnz, cump |
 | [Cualificación de oportunidad](cualificacion-oportunidad.md) | Antes de dedicar horas a una cuenta (P31, knowledge/plantillas/ficha-oportunidad.md). | comj |
-| [Entrevista de descubrimiento](entrevista-descubrimiento.md) | Conversaciones de validación con quien hace el proceso (docs/10: una por semana desde S2). | val |
-| [Síntesis de entrevistas](sintesis-entrevistas.md) | Tras tres o más conversaciones. | val |
+| [Entrevista de descubrimiento](entrevista-descubrimiento.md) | Conversaciones de validación con quien hace el proceso (docs/10: una por semana desde S2). | comj, val |
+| [Síntesis de entrevistas](sintesis-entrevistas.md) | Tras tres o más conversaciones. | comj, val |
 | [Cliente ideal (ICP)](icp.md) | Para decidir a quién se contacta. | pros |
 | [Investigación previa de una cuenta](investigacion-cuenta.md) | Antes de una primera conversación. | pros |
 | [Propuesta de diagnóstico](propuesta-diagnostico.md) | Cuando hay una oportunidad cualificada. | prop |
@@ -66,7 +66,7 @@ Formas de trabajar que se pueden repetir y revisar. Las usan los agentes de la o
 | [Revisión de accesibilidad](revision-accesibilidad.md) | Antes de entregar cualquier interfaz. | ux |
 | [Plan de éxito del cliente](plan-exito-cliente.md) | Al firmar un diagnóstico o un piloto. | exito |
 | [Revisión de valor con el cliente](revision-valor.md) | Cada trimestre en Operar y al cerrar un piloto. | exito |
-| [Salud de la cuenta](salud-cuenta.md) | Cada mes por cliente. | exito |
+| [Salud de la cuenta](salud-cuenta.md) | Cada mes por cliente. | — |
 | [Inventario y clasificación de sistemas de IA](inventario-ia.md) | Al empezar con un cliente y cada vez que cambia un uso de IA. | cump |
 | [Registro de actividades de tratamiento](registro-tratamientos.md) | Al definir cualquier tratamiento de datos personales. | cump |
 | [Programa de alfabetización en IA](alfabetizacion-ia.md) | Para Varios y como base de la oferta de formación a clientes. | cump |

@@ -13,9 +13,9 @@
 
 ## Comercial y clientes
 
-- [Jefe comercial](comj.md) · jefe: Construir la demanda sin vender antes de tiempo: validación con quien hace el proceso, lista de cuentas con criterio, propuesta con precio decidido y relación de confianza.
+- [Jefe comercial](comj.md) · jefe: Construir la demanda sin vender antes de tiempo: validación con quien hace el proceso, oportunidades cualificadas con prueba, propuestas solo donde hay encaje y mensajes que prometen lo que se mide.
 - [Validación](val.md): Que cada semana sepamos más del proceso real gracias a conversaciones con quien lo hace, y que lo aprendido cambie el producto.
-- [Prospección](pros.md): Definir el cliente ideal y construir la lista de 40 cuentas con fuentes públicas y criterio medible.
+- [Prospección](pros.md): Definir el cliente ideal y construir la lista de 40 cuentas con fuentes públicas y criterio medible, y preparar cada primera conversación con una investigación que ahorre preguntas obvias.
 - [Propuestas](prop.md): Escribir propuestas que un comité entienda en cinco minutos: problema del cliente, alcance cerrado, entregables, calendario, precio decidido y siguiente paso.
 - [Contenido](cont.md): Que la web, LinkedIn y la demo expliquen qué hace Varios con pruebas, no con adjetivos.
 - [Éxito de cliente](exito.md): Que cada cliente consiga el valor firmado y quiera seguir: arranque, piloto medido contra su línea base, revisiones de valor, renovación y fase Operar.

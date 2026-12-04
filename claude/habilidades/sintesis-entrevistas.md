@@ -1,7 +1,7 @@
 ---
 tipo: "habilidad"
 id: "sintesis-entrevistas"
-usan: 1
+usan: 2
 estado: "draft"
 tags:
   - "habilidad"
@@ -32,4 +32,5 @@ Tabla tema · quién lo dijo · cita · implicación; y lista de hipótesis con 
 
 ## Quién la usa
 
+- [Jefe comercial](../../knowledge/agentes/comj.md)
 - [Validación](../../knowledge/agentes/val.md)

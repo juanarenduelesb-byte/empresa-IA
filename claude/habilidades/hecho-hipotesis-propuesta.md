@@ -1,7 +1,7 @@
 ---
 tipo: "habilidad"
 id: "hecho-hipotesis-propuesta"
-usan: 18
+usan: 19
 estado: "draft"
 tags:
   - "habilidad"
@@ -49,3 +49,4 @@ Texto con las tres capas distinguibles y una lista final de lo que está [POR CO
 - [Director financiero](../../knowledge/agentes/cfo.md)
 - [Contabilidad y facturación](../../knowledge/agentes/conta.md)
 - [Diseño y experiencia](../../knowledge/agentes/ux.md)
+- [Éxito de cliente](../../knowledge/agentes/exito.md)

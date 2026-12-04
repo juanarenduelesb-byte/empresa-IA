@@ -10,15 +10,15 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 ## Comunidades
 
-- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (107 nodos)
+- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (108 nodos)
 - [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (102 nodos)
 - [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · docs · Trabajo nocturno de Claude y Registro de decisiones]] (101 nodos)
 - [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · claude/habilidades · Habilidades de los agentes y Experto en asesorías y despachos]] (99 nodos)
-- [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · processes/runbooks · Auditoría de agentes y habilidades frente a los procesos (M-040) y Dependencias entre procesos]] (63 nodos)
+- [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · processes/runbooks · Auditoría de agentes y habilidades frente a los procesos (M-040) y Dependencias entre procesos]] (64 nodos)
 - [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros]] (58 nodos)
-- [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · servicios/clinicas-y-centros · Estudios y Programa de Clínicas y centros]] (47 nodos)
+- [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · servicios/clinicas-y-centros · Programa de Clínicas y centros y Estudios]] (48 nodos)
 - [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · knowledge/plantillas · Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue y Matriz de aprobaciones · BORRADOR]] (46 nodos)
-- [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · knowledge/ingenieria · Varios · empresa-ia y CEO digital]] (46 nodos)
+- [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · knowledge/ingenieria · Varios · empresa-ia y CEO digital]] (44 nodos)
 - [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · processes/catalog · P22 · Gestión de errores y reintentos y Catálogo de procesos P01–P38]] (37 nodos)
 - [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · knowledge/administracion-finanzas · Experto en asesorías, gestorías y despachos y Especialista en contabilidad y facturación]] (37 nodos)
 - [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · processes/catalog · Índice del conocimiento de Varios y Arquitecto de procesos]] (35 nodos)
@@ -28,7 +28,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Nodos centrales
 
 - [[knowledge/fuentes/registro|Registro de fuentes]] · 259 vecinos
-- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 185 vecinos
+- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 186 vecinos
 - [[DECISIONS|Registro de decisiones]] · 167 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · 125 vecinos
 - [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · 85 vecinos
@@ -59,7 +59,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Preguntas abiertas
 
 - ¿Por qué «Registro de fuentes» conecta la comunidad 1 con las comunidades 2, 3, 4, 5?  
-  Intermediación alta (0.135): es un puente entre temas.
+  Intermediación alta (0.137): es un puente entre temas.
 - ¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 2 con las comunidades 1, 3, 4, 5?  
   Intermediación alta (0.077): es un puente entre temas.
 - ¿Por qué «Registro de decisiones» conecta la comunidad 2 con las comunidades 1, 3, 4, 5?  

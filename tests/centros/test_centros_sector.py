@@ -237,7 +237,7 @@ def test_firmar_guarda_documento_firma_y_huellas(conn, ids):
                                  explicacion="Prueba detrás de la oreja; esperar 48 horas.", momento=momento)
     c = consentimientos.ver(conn, cid)
     assert c["firmado_en"] == "2027-01-11T10:05:30"
-    assert "Cliente A Inventado" in c["documento"] and "el 2027-01-11 a las 10:05:30" in c["documento"]
+    assert "Cliente A Inventado" in c["documento"] and "el 11/01/2027 a las 10:05:30" in c["documento"]
     assert consentimientos.AVISO_BORRADOR in c["documento"]
     assert "esperar 48 horas" in c["documento"]
     assert c["documento_sha256"] == hashlib.sha256(c["documento"].encode("utf-8")).hexdigest()

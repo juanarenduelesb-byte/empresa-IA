@@ -372,8 +372,8 @@ def cambiar_sala(conn: sqlite3.Connection, sala_id: int, nombre: str | None = No
 def servicios(conn: sqlite3.Connection) -> list[dict]:
     return [{**dict(f), **{k: bool(f[k]) for k in ("necesita_sala", "precio_ejemplo", "exento_iva", "activo")}}
             for f in conn.execute(
-                "SELECT id, nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo, exento_iva, activo"
-                " FROM servicio ORDER BY activo DESC, nombre COLLATE NOCASE")]
+                "SELECT id, nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo, exento_iva, activo,"
+                " consentimiento FROM servicio ORDER BY activo DESC, nombre COLLATE NOCASE")]
 
 
 def _duracion(v: int) -> int:
@@ -388,23 +388,37 @@ def _precio(v: int) -> int:
     return v
 
 
+def _consentimiento(nombre: str | None, validos: list[str] | None) -> str | None:
+    """Consentimiento que pide un servicio: vacío para ninguno; si no, uno de los que el centro puede firmar."""
+    nombre = (nombre or "").strip()
+    if not nombre:
+        return None
+    if validos is not None and nombre not in validos:
+        raise DatoNoValido(f"El centro no tiene el consentimiento «{nombre[:80]}».")
+    return nombre
+
+
 def alta_servicio(conn: sqlite3.Connection, nombre: str, duracion_min: int, precio_cent: int,
-                  necesita_sala: bool = True, exento_iva: bool = False) -> int:
+                  necesita_sala: bool = True, exento_iva: bool = False, consentimiento: str | None = None,
+                  consentimientos_validos: list[str] | None = None) -> int:
     nombre = _texto(nombre, "el nombre", 80)
     _duracion(duracion_min)
     _precio(precio_cent)
+    consentimiento = _consentimiento(consentimiento, consentimientos_validos)
     with transaccion(conn):
         _nombre_libre(conn, "servicio", nombre)
         return conn.execute(
-            "INSERT INTO servicio (nombre, duracion_min, precio_cent, necesita_sala, exento_iva)"
-            " VALUES (?, ?, ?, ?, ?)",
-            (nombre, duracion_min, precio_cent, int(bool(necesita_sala)), int(bool(exento_iva)))).lastrowid
+            "INSERT INTO servicio (nombre, duracion_min, precio_cent, necesita_sala, exento_iva, consentimiento)"
+            " VALUES (?, ?, ?, ?, ?, ?)",
+            (nombre, duracion_min, precio_cent, int(bool(necesita_sala)), int(bool(exento_iva)),
+             consentimiento)).lastrowid
 
 
 def cambiar_servicio(conn: sqlite3.Connection, servicio_id: int, nombre: str | None = None,
                      duracion_min: int | None = None, precio_cent: int | None = None,
                      necesita_sala: bool | None = None, exento_iva: bool | None = None,
-                     activo: bool | None = None) -> None:
+                     activo: bool | None = None, consentimiento: str | None = None,
+                     consentimientos_validos: list[str] | None = None) -> None:
     """Las citas ya dadas guardan su hora de fin y lo cobrado guarda su precio y su IVA: cambiar el servicio solo
     vale para lo nuevo."""
     with transaccion(conn):
@@ -425,6 +439,8 @@ def cambiar_servicio(conn: sqlite3.Connection, servicio_id: int, nombre: str | N
             cambios["exento_iva"] = int(bool(exento_iva))
         if activo is not None:
             cambios["activo"] = int(bool(activo))
+        if consentimiento is not None:  # "" lo quita
+            cambios["consentimiento"] = _consentimiento(consentimiento, consentimientos_validos)
         if cambios:
             conn.execute(f"UPDATE servicio SET {', '.join(f'{k} = ?' for k in cambios)} WHERE id = ?",
                          (*cambios.values(), servicio_id))

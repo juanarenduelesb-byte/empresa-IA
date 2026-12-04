@@ -53,6 +53,7 @@ def guardar(
     zona: str | None = None,
     cita_id: int | None = None,
     nota: str | None = None,
+    momento: datetime | None = None,
 ) -> int:
     if tipo not in TIPOS:
         raise DatoNoValido(f"Tipo de archivo desconocido: «{tipo}».")
@@ -90,7 +91,7 @@ def guardar(
         "INSERT INTO archivo_cliente (cliente_id, tipo, zona, cita_id, sha256, mime, tamano, nota, persona_id,"
         " momento) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (cliente_id, tipo, zona, cita_id, sha, mime, len(datos), nota, persona_id,
-         datetime.now().isoformat(timespec="seconds")),
+         (momento or datetime.now()).isoformat(timespec="seconds")),
     ).lastrowid
 
 

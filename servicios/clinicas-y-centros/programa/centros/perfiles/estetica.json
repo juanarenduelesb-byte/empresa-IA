@@ -10,17 +10,23 @@
     {"nombre": "Pedicura", "duracion_min": 60, "precio_cent": 2800, "precio_ejemplo": true, "necesita_sala": true},
     {"nombre": "Depilación de piernas", "duracion_min": 45, "precio_cent": 3000, "precio_ejemplo": true, "necesita_sala": true},
     {"nombre": "Masaje relajante", "duracion_min": 60, "precio_cent": 5000, "precio_ejemplo": true, "necesita_sala": true},
-    {"nombre": "Sesión de fotodepilación", "duracion_min": 30, "precio_cent": 6000, "precio_ejemplo": true, "necesita_sala": true}
+    {"nombre": "Sesión de fotodepilación", "duracion_min": 30, "precio_cent": 6000, "precio_ejemplo": true, "necesita_sala": true, "consentimiento": "Fotodepilación"},
+    {"nombre": "Peeling químico", "duracion_min": 45, "precio_cent": 5500, "precio_ejemplo": true, "necesita_sala": true, "consentimiento": "Peeling"},
+    {"nombre": "Micropigmentación de cejas", "duracion_min": 120, "precio_cent": 18000, "precio_ejemplo": true, "necesita_sala": true, "consentimiento": "Micropigmentación"}
   ],
   "productos": [
     {"nombre": "Crema hidratante facial", "precio_cent": 2500, "precio_ejemplo": true, "stock_minimo": 2},
-    {"nombre": "Aceite corporal", "precio_cent": 1800, "precio_ejemplo": true, "stock_minimo": 2}
+    {"nombre": "Aceite corporal", "precio_cent": 1800, "precio_ejemplo": true, "stock_minimo": 2},
+    {"nombre": "Protector solar SPF 50", "precio_cent": 2200, "precio_ejemplo": true, "stock_minimo": 3},
+    {"nombre": "Sérum calmante", "precio_cent": 3200, "precio_ejemplo": true, "stock_minimo": 2}
   ],
   "campos_ficha": [
     {"clave": "tipo_piel", "etiqueta": "Tipo de piel", "tipo": "texto"},
-    {"clave": "contraindicaciones", "etiqueta": "Contraindicaciones", "tipo": "texto", "sensible": true},
-    {"clave": "fototipo", "etiqueta": "Fototipo", "tipo": "opcion", "opciones": ["I", "II", "III", "IV", "V", "VI"]}
+    {"clave": "contraindicaciones", "etiqueta": "Contraindicaciones", "tipo": "texto", "sensible": true, "alerta_cita": true},
+    {"clave": "alergias", "etiqueta": "Alergias", "tipo": "texto", "sensible": true, "alerta_cita": true},
+    {"clave": "fototipo", "etiqueta": "Fototipo", "tipo": "opcion", "opciones": ["I", "II", "III", "IV", "V", "VI"]},
+    {"clave": "medicacion", "etiqueta": "Medicación habitual", "tipo": "texto", "sensible": true}
   ],
-  "modulos": ["agenda", "clientes", "bonos", "caja", "stock", "comisiones", "fotos", "consentimientos", "avisos"],
+  "modulos": ["agenda", "clientes", "bonos", "caja", "stock", "comisiones", "fotos", "consentimientos", "avisos", "notas_sesion"],
   "consentimientos": ["Fotodepilación", "Peeling", "Micropigmentación", "Fotos antes y después", "Comunicaciones comerciales"]
 }

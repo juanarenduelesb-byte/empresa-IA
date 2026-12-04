@@ -244,6 +244,8 @@ const ESTADO_CITA = {
 const ORDEN_ESTADOS = ["pendiente", "confirmada", "en_centro", "hecha", "no_vino", "anulada"];
 estado.vistaAgenda = (() => { try { return localStorage.getItem("centros_vista_agenda") === "semana" ? "semana" : "dia"; } catch { return "dia"; } })();
 estado.filtro = { persona_id: null, estado: null };
+// Columnas del día: por profesional o por sala (cabina, gabinete) en los sectores que dan cita por las dos.
+estado.columnasAgenda = (() => { try { return localStorage.getItem("centros_columnas_agenda") === "sala" ? "sala" : "persona"; } catch { return "persona"; } })();
 
 function pastillaEstado(c) {
   const [txt, cls, icono] = ESTADO_CITA[c.estado_visible] || [c.estado, "", ""];
@@ -297,7 +299,7 @@ async function moverCita(c, cambios, texto) {
 function tarjetaCita(c, modo, ini) {
   const pend = c.estado === "pendiente";
   const mini = modo === "mini", compacta = modo !== "dia";
-  const aviso = c.avisos || (c.alertas || []).length ? "⚠ " : "";
+  const aviso = c.avisos || (c.alertas || []).length ? "⚠ " : c.falta_consentimiento && c.estado === "pendiente" ? "✍ " : "";
   const caja = h("div", {
     class: `cita ${c.estado} ev-${c.estado_visible}${compacta ? " compacta" : ""}${mini ? " mini" : ""}`, style: colorPersona(c.persona_id),
     draggable: pend ? "true" : "false", tabindex: "0", role: "button", dataset: { cita: String(c.id) },
@@ -310,6 +312,7 @@ function tarjetaCita(c, modo, ini) {
     estado.agendaPor === "sala" && !compacta ? ` · ${c.persona}` : ""),
   !compacta && c.avisos ? h("div", { class: "aviso-cita" }, c.avisos) : null,
   !compacta ? (c.alertas || []).map((a) => h("div", { class: "aviso-cita salud" }, a)) : null,
+  !compacta && c.falta_consentimiento && c.estado === "pendiente" ? h("div", { class: "aviso-cita firma" }, `✍ Falta firmar: ${c.falta_consentimiento}`) : null,
   h("span", { class: `marca-cita m-${c.estado_visible}` }, h("span", { "aria-hidden": "true" }, (ESTADO_CITA[c.estado_visible] || ["", "", ""])[2] + " "),
     c.cobrada ? "Cobrada" : (ESTADO_CITA[c.estado_visible] || [c.estado])[0]));
   const top = ((minutos(c.inicio.slice(11, 16)) - ini) / 5) * PX_5MIN;
@@ -387,7 +390,11 @@ function barraFiltros(ag) {
       chip(null, "Todas", total),
       ORDEN_ESTADOS.map((e) => (ag.recuento[e] || estado.filtro.estado === e ? chip(e, ESTADO_CITA[e][0], ag.recuento[e]) : null))),
     estado.vistaAgenda === "semana" && !estado.filtro.persona_id ? h("div", { class: "leyenda-equipo", "aria-label": "Colores del equipo" },
-      profesionales.map((p) => h("span", {}, h("span", { class: "punto-persona", style: colorPersona(p.id), "aria-hidden": "true" }), p.nombre.split(" ")[0]))) : null);
+      profesionales.map((p) => h("span", {}, h("span", { class: "punto-persona", style: colorPersona(p.id), "aria-hidden": "true" }), p.nombre.split(" ")[0]))) : null,
+    estado.vistaAgenda === "dia" && ag.puede_por_sala && estado.cat.salas.length ? h("div", { class: "segmentado columnas-agenda", role: "group", "aria-label": "Columnas de la agenda" },
+      ["persona", "sala"].map((v) => h("button", { type: "button", class: ag.columnas_por === v ? "activa" : "", "aria-pressed": ag.columnas_por === v ? "true" : "false", onclick: () => {
+        estado.columnasAgenda = v; try { localStorage.setItem("centros_columnas_agenda", v); } catch { /* sin almacenamiento */ } muestra("agenda");
+      } }, v === "persona" ? "Equipo" : mayus(estado.cat.perfil.sala.plural)))) : null);
 }
 
 async function pintaAgenda() {
@@ -397,6 +404,8 @@ async function pintaAgenda() {
   const q = new URLSearchParams({ dia: estado.dia, vista: estado.vistaAgenda });
   if (estado.filtro.persona_id) q.set("persona_id", estado.filtro.persona_id);
   if (estado.filtro.estado) q.set("estado", estado.filtro.estado);
+  const porSala = !semana && estado.columnasAgenda === "sala" && estado.cat.perfil.agenda_por !== "profesional";
+  if (porSala) q.set("por", "sala");
   const ag = await api("GET", "/api/agenda?" + q);
   estado.agendaPor = ag.columnas_por;
   const fechaCampo = h("input", { type: "date", value: estado.dia, "aria-label": "Ir al día", onchange: (ev) => { estado.dia = ev.target.value || hoyISO(); pintaAgenda().catch((e) => avisa(e.message, true)); } });
@@ -566,6 +575,9 @@ function dialogoDetalleCita(c) {
     h("div", { class: "cabecera-dialogo" }, h("h2", {}, c.cliente), pastillaEstado(c)),
     c.avisos ? h("p", { class: "alerta" }, "⚠ " + c.avisos) : null,
     (c.alertas || []).map((a) => h("p", { class: "alerta salud" }, "⚠ " + a)),
+    c.falta_consentimiento && c.estado === "pendiente" ? h("div", { class: "falta-firma" }, h("span", { class: "icono-firma", "aria-hidden": "true" }, "✍"),
+      h("div", {}, h("strong", {}, `Falta firmar «${c.falta_consentimiento}»`), h("span", { class: "tenue pequeno" }, `${c.servicio} lo pide antes de empezar.`)),
+      h("button", { type: "button", class: "pequeno", onclick: intenta(() => firmarConsentimiento({ id: c.cliente_id, nombre: c.cliente }, c.falta_consentimiento, refrescaVista)) }, "Firmar ahora")) : null,
     h("dl", { class: "datos-cita" },
       dato("Cuándo", `${fechaLarga(c.inicio.slice(0, 10))}, de ${c.inicio.slice(11, 16)} a ${c.fin.slice(11, 16)}`),
       dato("Servicio", `${c.servicio} · ${euros(c.precio_cent)}`),
@@ -580,6 +592,8 @@ function dialogoDetalleCita(c) {
       pendiente && !c.llego_en ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await api("POST", `/api/citas/${c.id}/llegada`); tras(`${c.cliente} ya está en el centro.`); }) }, "Ha llegado") : null,
       pendiente && !c.llego_en ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => { if (!confirm(`¿Marcar que ${c.cliente} no ha venido?`)) return; await api("POST", `/api/citas/${c.id}/no_vino`); tras("Marcada como «no vino»."); }) }, "No vino") : null,
       h("button", { type: "button", class: "secundario", onclick: () => { cierraDialogo(); abreFicha(c.cliente_id); } }, "Ver ficha"),
+      tieneModulo("notas_sesion") && esClinico() && !["anulada", "no_vino"].includes(c.estado) && c.inicio.slice(0, 10) <= hoyISO()
+        ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoNota(c)) }, "Nota de la sesión") : null,
       c.telefono && pendiente ? h("a", { class: "boton secundario", href: enlaceWhatsApp(c.telefono, `Hola, ${c.cliente.split(" ")[0]}. Te recordamos tu cita del ${fechaLarga(c.inicio.slice(0, 10))} a las ${c.inicio.slice(11, 16)} en ${cat.centro.nombre}. ¿Nos confirmas que vienes?`), target: "_blank", rel: "noopener" }, "WhatsApp") : null,
       !c.cobrada && !["anulada", "no_vino"].includes(c.estado) ? h("button", { type: "button", onclick: () => { cierraDialogo(); cobrarCita(c); } }, "Cobrar") : null),
     pendiente ? form : null,
@@ -688,7 +702,7 @@ function pintaFicha(d) {
   const historial = d ? lineaDeTiempo(d, c) : null;
   if (!d) return pinta(h("div", { class: "cabecera-vista" }, h("h1", {}, "Cliente nuevo")), form);
   const nombre = `${c.nombre} ${c.apellidos || ""}`.trim();
-  const modulos = modulosFicha(c);
+  const modulos = modulosFicha(c, d);
   const pestanas = [["datos", "Datos", form], ["historial", "Citas y cobros", historial]];
   if (modulos) pestanas.splice(1, 0, ["sector", NOMBRE_PESTANA_SECTOR[estado.cat.centro.sector] || "Ficha del sector", modulos]);
   const contenido = h("div", { class: "contenido-pestana" });
@@ -712,7 +726,9 @@ function pintaFicha(d) {
         proxima ? h("span", { class: "etiqueta" }, `Próxima cita: ${fechaCorta(proxima.inicio)}`) : null,
         d.documentos.length ? h("span", { class: "etiqueta gris" }, d.documentos.length === 1 ? "1 documento" : `${d.documentos.length} documentos`) : null,
         d.bonos.filter((b) => b.sesiones_usadas < b.sesiones_total).map((b) => h("span", { class: "etiqueta verde" }, `Bono ${b.servicio}: quedan ${b.sesiones_total - b.sesiones_usadas}`))),
-      c.avisos ? h("p", { class: "alerta" }, c.avisos) : null),
+      c.avisos ? h("p", { class: "alerta" }, c.avisos) : null,
+      alertasFicha(c).map((a) => h("p", { class: "alerta salud" }, "⚠ " + a)),
+      Object.keys(firmasPendientes(d)).map((p) => h("p", { class: "alerta suave" }, `✍ Falta firmar «${p}» antes de su próxima cita.`))),
     h("div", { class: "acciones-cabecera" },
       c.telefono ? h("a", { class: "boton secundario", href: enlaceWhatsApp(c.telefono, `Hola, ${c.nombre}.`), target: "_blank", rel: "noopener" }, "WhatsApp") : null,
       h("button", { type: "button", class: "secundario", onclick: () => { estado.caja = []; estado.clienteCaja = { id: c.id, nombre }; estado.datosFiscalesCaja = null; estado.pestanaCaja = "cobrar"; muestra("caja"); } }, "Cobrar"),
@@ -949,7 +965,8 @@ async function vistaCobrar(resumen) {
         fiscal ? h("label", { class: "casilla" }, h("input", { type: "checkbox", checked: d.guardar, onchange: (ev) => { d.guardar = ev.target.checked; } }), "Guardar estos datos en su ficha") : null,
         fiscal && fiscal.fiscal_nif ? h("p", { class: "tenue pequeno" }, "Datos de su ficha.") : null);
     }
-    documentoEl.replaceChildren(h("div", { class: "fila-documento" }, h("span", { class: "tenue" }, "Entregar"), seg), h("p", { class: "tenue pequeno" }, ayuda), campos);
+    // `replaceChildren(null)` escribe «null» en pantalla: lo que puede faltar pasa por `limpia`.
+    documentoEl.replaceChildren(...limpia([h("div", { class: "fila-documento" }, h("span", { class: "tenue" }, "Entregar"), seg), h("p", { class: "tenue pequeno" }, ayuda), campos]));
   };
 
   const refresca = () => {
@@ -1355,11 +1372,12 @@ function panelFacturacion(conf, recarga) {
 function tieneModulo(m) { return estado.cat.perfil.modulos.includes(m); }
 function esGestion() { return ["admin", "recepcion"].includes(estado.yo.rol); }
 
-function modulosFicha(c) {
+function modulosFicha(c, d) {
   const bloques = [];
   if (tieneModulo("formula_color")) bloques.push(bloqueFormulas(c));
-  if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c));
-  if (tieneModulo("fotos")) bloques.push(bloqueFotos(c));
+  if (tieneModulo("fotos")) bloques.push(bloqueFotos(c));  // ancha: el comparador va arriba, a todo lo ancho
+  if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
+  if (tieneModulo("notas_sesion") && esClinico()) bloques.push(bloqueNotas(c));
   if (tieneModulo("odontograma")) bloques.push(bloqueOdontograma(c));
   if (tieneModulo("plan_tratamiento")) bloques.push(bloquePlanes(c));
   return bloques.length ? h("div", { class: "columnas modulos-ficha" }, bloques) : null;
@@ -1442,112 +1460,293 @@ function bloqueFormulas(c) {
   return h("div", { class: "tarjeta bloque-formulas" }, h("h2", {}, "Fórmula de color"), cuerpo, plegable);
 }
 
-function bloqueConsentimientos(c) {
-  const lista = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+// ---------- consentimientos, notas de sesión y fotos antes y después (C3; estética terminada en B4) ----------
+function fechaHora(iso) { return iso ? `${fecha(iso.slice(0, 10))} a las ${iso.slice(11, 16)}` : ""; }
+// Avisos de salud de la ficha que salen en cada cita (contraindicaciones, alergias…), como en la agenda.
+function alertasFicha(c) {
+  return estado.cat.perfil.campos_ficha.filter((cf) => cf.alerta_cita && c.ficha && c.ficha[cf.clave] !== undefined && c.ficha[cf.clave] !== "" && c.ficha[cf.clave] !== false)
+    .map((cf) => (c.ficha[cf.clave] === true ? cf.etiqueta : `${cf.etiqueta}: ${c.ficha[cf.clave]}`));
+}
+// Consentimientos que piden las próximas citas del cliente y aún no ha firmado: { plantilla: primera cita }.
+function firmasPendientes(d) {
+  const salida = {};
+  for (const ci of [...(d ? d.citas : [])].reverse()) if (ci.falta_consentimiento && ci.estado === "pendiente" && !salida[ci.falta_consentimiento]) salida[ci.falta_consentimiento] = ci;
+  return salida;
+}
+async function firmarConsentimiento(cliente, plantilla, alTerminar) {
+  dialogoFirma(cliente, await api("GET", "/api/consentimientos/plantillas"), alTerminar || (() => {}), plantilla);
+}
+
+function bloqueConsentimientos(c, d) {
+  const cuerpo = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  const pendientes = firmasPendientes(d);
   const carga = intenta(async () => {
     const r = await api("GET", `/api/clientes/${c.id}/consentimientos`);
-    lista.replaceChildren(r.consentimientos.length ? h("table", {}, h("tbody", {}, r.consentimientos.map((x) => h("tr", {},
-      h("td", {}, h("button", { type: "button", class: "secundario", onclick: intenta(async () => verConsentimiento(await api("GET", `/api/consentimientos/${x.id}`), carga)) }, x.plantilla)),
-      h("td", {}, fecha(x.firmado_en)),
-      h("td", {}, x.revocado_en ? h("span", { class: "etiqueta" }, "retirado") : "vigente"))))) : h("p", { class: "vacio" }, "Sin consentimientos firmados."));
+    const vigentes = new Set(r.consentimientos.filter((x) => !x.revocado_en).map((x) => x.plantilla));
+    const faltan = Object.entries(pendientes).filter(([p]) => !vigentes.has(p));
+    const avisos = faltan.map(([p, ci]) => h("div", { class: "falta-firma" },
+      h("span", { class: "icono-firma", "aria-hidden": "true" }, "✍"),
+      h("div", {}, h("strong", {}, `Falta firmar «${p}»`), h("span", { class: "tenue pequeno" }, `Lo pide la cita del ${fechaHora(ci.inicio)} (${ci.servicio}).`)),
+      h("button", { type: "button", class: "pequeno", onclick: intenta(() => firmarConsentimiento(c, p, recarga)) }, "Firmar ahora")));
+    const lista = r.consentimientos.length ? h("ul", { class: "lista-consentimientos" }, r.consentimientos.map((x) => h("li", { class: x.revocado_en ? "retirado" : null },
+      h("button", { type: "button", class: "doc-consentimiento", onclick: intenta(async () => verConsentimiento(await api("GET", `/api/consentimientos/${x.id}`), recarga)) },
+        h("span", { class: "icono-doc", "aria-hidden": "true" }, "▤"),
+        h("span", { class: "texto-doc" }, h("strong", {}, x.plantilla), h("span", { class: "tenue pequeno" }, `Firmado el ${fechaHora(x.firmado_en)} · recogió ${x.persona}`)),
+        h("span", { class: `pastilla ${x.revocado_en ? "gris" : "ok"}` }, x.revocado_en ? `Retirado el ${fecha(x.revocado_en.slice(0, 10))}` : "Vigente")))))
+      : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin consentimientos firmados"), h("span", {}, "Antes de un tratamiento que lo pida, el cliente lo firma con el dedo en la tablet."));
+    cuerpo.replaceChildren(...limpia([avisos, lista]));
   });
+  const recarga = () => (d ? abreFicha(c.id) : carga());
   carga();
-  return h("div", { class: "tarjeta" }, h("h2", {}, "Consentimientos"), lista,
-    h("div", { class: "acciones" }, h("button", { type: "button", onclick: intenta(async () => dialogoFirma(c, (await api("GET", "/api/consentimientos/plantillas")), carga)) }, "Firmar en la tablet")));
+  return h("div", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Consentimientos"),
+    h("button", { type: "button", class: "secundario pequeno", onclick: intenta(() => firmarConsentimiento(c, null, recarga)) }, "Firmar en la tablet")), cuerpo);
 }
 
 function lienzoFirma() {
-  const lienzo = h("canvas", { class: "firma", width: 600, height: 200 });
+  const lienzo = h("canvas", { class: "firma", width: 600, height: 200, "aria-label": "Espacio para firmar con el dedo" });
   const ctx = lienzo.getContext("2d");
-  ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.strokeStyle = "#1f2328";
+  ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#1f2328";
   let pintando = false; lienzo.trazos = 0;
+  const zona = h("div", { class: "zona-firma" }, lienzo, h("span", { class: "pista-firma", "aria-hidden": "true" }, "Firma aquí con el dedo"));
   const punto = (ev) => { const r = lienzo.getBoundingClientRect(); return [(ev.clientX - r.left) * lienzo.width / r.width, (ev.clientY - r.top) * lienzo.height / r.height]; };
-  lienzo.addEventListener("pointerdown", (ev) => { pintando = true; lienzo.setPointerCapture(ev.pointerId); ctx.beginPath(); ctx.moveTo(...punto(ev)); });
+  lienzo.addEventListener("pointerdown", (ev) => { ev.preventDefault(); pintando = true; lienzo.setPointerCapture(ev.pointerId); ctx.beginPath(); ctx.moveTo(...punto(ev)); zona.classList.add("firmando"); });
   lienzo.addEventListener("pointermove", (ev) => { if (!pintando) return; ctx.lineTo(...punto(ev)); ctx.stroke(); lienzo.trazos += 1; });
   lienzo.addEventListener("pointerup", () => { pintando = false; });
-  lienzo.borrar = () => { ctx.clearRect(0, 0, lienzo.width, lienzo.height); lienzo.trazos = 0; };
-  return lienzo;
+  lienzo.borrar = () => { ctx.clearRect(0, 0, lienzo.width, lienzo.height); lienzo.trazos = 0; zona.classList.remove("firmando"); };
+  zona.lienzo = lienzo;
+  return zona;
 }
 
-function dialogoFirma(c, r, alTerminar) {
-  if (!r.plantillas.length) { avisa("Este sector todavía no tiene textos de consentimiento.", true); return; }
-  const sel = h("select", {}, r.plantillas.map((p, i) => h("option", { value: i }, p.nombre)));
-  const texto = h("div", { class: "documento" });
-  const explicacion = h("textarea", { maxlength: 3000, placeholder: "Qué se ha explicado (riesgos, cuidados, alternativas)" });
-  const etiquetaExp = h("label", {}, "Explicación del profesional", explicacion);
+function dialogoFirma(c, r, alTerminar, elegida) {
+  if (!r.plantillas.length) { avisa("Este centro todavía no tiene textos de consentimiento activos (Gestión › Consentimientos).", true); return; }
+  const nombre = `${c.nombre} ${c.apellidos || ""}`.trim();
+  const inicial = Math.max(0, r.plantillas.findIndex((p) => p.nombre === elegida));
+  const sel = h("select", { "aria-label": "Documento" }, r.plantillas.map((p, i) => h("option", { value: i, selected: i === inicial }, p.nombre)));
+  const texto = h("div", { class: "documento texto-plantilla" });
+  const explicacion = h("textarea", { maxlength: 3000, rows: 3, placeholder: "Qué le has explicado: en qué consiste, riesgos, cuidados antes y después, alternativas" });
+  const etiquetaExp = h("label", {}, "Lo que ha explicado el profesional (sale en el documento)", explicacion);
   const pon = () => {
     const p = r.plantillas[Number(sel.value)];
     texto.replaceChildren(h("p", { class: "alerta" }, r.aviso), ...p.parrafos.map((x) => h("p", {}, x)));
     etiquetaExp.hidden = !p.pide_explicacion;
   };
   sel.addEventListener("change", pon); pon();
-  const lienzo = lienzoFirma();
-  abreDialogo(h("h2", {}, `Consentimiento de ${c.nombre} ${c.apellidos || ""}`), h("label", {}, "Documento", sel), texto, etiquetaExp,
-    h("p", {}, "Firma del cliente:"), lienzo,
+  const zona = lienzoFirma();
+  abreDialogo(h("div", { class: "dialogo-firma" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, "Consentimiento para firmar en la tablet"), h("h2", {}, nombre))),
+    h("label", {}, "Documento", sel), texto, etiquetaExp,
+    h("div", { class: "titulo-bloque" }, h("h3", {}, `Firma de ${nombre}`), h("button", { type: "button", class: "enlace", onclick: () => zona.lienzo.borrar() }, "Borrar y repetir")),
+    zona,
+    h("p", { class: "tenue pequeno" }, `Al guardar se apuntan la fecha y la hora, y quién lo recoge (${estado.yo.nombre}). Lo firmado no se puede cambiar; si el cliente cambia de opinión, se retira.`),
     h("div", { class: "acciones" },
-      h("button", { type: "button", class: "secundario", onclick: () => lienzo.borrar() }, "Borrar firma"),
       h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"),
       h("button", { type: "button", onclick: intenta(async () => {
-        if (lienzo.trazos < 5) throw new Error("Falta la firma del cliente.");
         const p = r.plantillas[Number(sel.value)];
-        const datos = { plantilla: p.nombre, firma_png_base64: lienzo.toDataURL("image/png") };
+        if (p.pide_explicacion && !explicacion.value.trim()) { explicacion.focus(); throw new Error("Escribe lo que has explicado: sale en el documento firmado."); }
+        if (zona.lienzo.trazos < 5) throw new Error("Falta la firma del cliente.");
+        const datos = { plantilla: p.nombre, firma_png_base64: zona.lienzo.toDataURL("image/png") };
         if (p.pide_explicacion) datos.explicacion = explicacion.value.trim();
         const firmado = await api("POST", `/api/clientes/${c.id}/consentimientos`, datos);
-        avisa("Consentimiento firmado y guardado."); verConsentimiento(firmado, alTerminar); alTerminar();
-      }) }, "Guardar firmado")));
+        avisa(`«${p.nombre}» firmado y guardado.`); verConsentimiento(firmado, alTerminar); alTerminar();
+      }) }, "Guardar firmado"))));
 }
 
 function verConsentimiento(x, alTerminar) {
-  abreDialogo(h("h2", {}, x.plantilla),
-    h("pre", { class: "documento" }, x.documento),
-    h("img", { class: "firma", src: x.firma, alt: "Firma del cliente" }),
-    h("p", { class: x.integro ? "vacio huella" : "alerta huella" }, x.integro ? `Huella SHA-256 del documento: ${x.documento_sha256} (comprobada)` : "¡Las huellas no cuadran! El documento o la firma se han cambiado."),
-    x.revocado_en ? h("p", { class: "alerta" }, `Retirado el ${fecha(x.revocado_en)}${x.motivo ? ": " + x.motivo : ""}`) : null,
-    h("div", { class: "acciones no-imprimir" },
-      !x.revocado_en && esGestion() ? h("button", { type: "button", class: "peligro", onclick: intenta(async () => {
-        const motivo = prompt("¿Retirar este consentimiento? Motivo (opcional):");
-        if (motivo === null) return;
-        await api("POST", `/api/consentimientos/${x.id}/retirar`, { motivo: motivo || null });
-        avisa("Consentimiento retirado."); cierraDialogo(); alTerminar();
-      }) }, "Retirar") : null,
-      h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir"),
-      h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
+  const centro = estado.cat.centro;
+  const dato = (t, v) => h("div", {}, h("dt", {}, t), h("dd", {}, v));
+  abreDialogo(h("article", { class: "documento-factura documento-consentimiento" },
+    h("div", { class: "cabecera-doc" },
+      h("div", { class: "emisor" }, h("strong", {}, centro.nombre), centro.nif ? h("span", {}, "NIF " + centro.nif) : null, centro.direccion ? h("span", {}, centro.direccion) : null),
+      h("div", { class: "titulo-factura" }, h("span", { class: "tenue" }, "Consentimiento informado"), h("strong", {}, x.plantilla), h("span", {}, `Plantilla ${x.version}`))),
+    x.revocado_en ? h("p", { class: "alerta" }, `Retirado el ${fechaHora(x.revocado_en)}${x.retirado_por ? " (lo apuntó " + x.retirado_por + ")" : ""}${x.motivo ? ": " + x.motivo : "."}`) : null,
+    h("dl", { class: "datos-documento" },
+      dato("Cliente", `${x.cliente} · ficha ${x.cliente_id}`),
+      dato("Firmado", `${fecha(x.firmado_en.slice(0, 10))} a las ${x.firmado_en.slice(11, 19)}`),
+      dato("Lo recogió", x.persona)),
+    h("h3", { class: "titulo-texto-firmado" }, "Texto firmado"),
+    h("div", { class: "texto-firmado" }, x.documento),
+    h("div", { class: "bloque-firma" },
+      h("img", { class: "firma", src: x.firma, alt: `Firma de ${x.cliente}` }),
+      h("div", { class: "pie-firma" }, h("strong", {}, x.cliente), h("span", {}, `Firmado con el dedo en la tablet el ${fecha(x.firmado_en.slice(0, 10))} a las ${x.firmado_en.slice(11, 19)}`))),
+    h("p", { class: `huella ${x.integro ? "integra" : "rota"}` },
+      x.integro ? "✓ Comprobado: el texto y la firma son los mismos que el día de la firma." : "⚠ Las huellas no cuadran: el documento o la firma se han cambiado después de firmar.",
+      h("span", { class: "codigo" }, ` Huella SHA-256 del texto: ${x.documento_sha256}`))),
+  h("div", { class: "acciones no-imprimir" },
+    !x.revocado_en && esGestion() ? h("button", { type: "button", class: "secundario peligro-suave", onclick: () => dialogoRetirar(x, alTerminar) }, "Retirar") : null,
+    h("span", { class: "hueco-acciones" }),
+    h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF"),
+    h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
 }
 
-function bloqueFotos(c) {
-  const lista = h("div", { class: "fotos" }, h("p", { class: "cargando" }, "Cargando…"));
-  const urls = [];
-  const carga = intenta(async () => {
-    const r = await api("GET", `/api/clientes/${c.id}/archivos`);
-    urls.splice(0).forEach((u) => URL.revokeObjectURL(u));
-    const nodos = [];
-    for (const a of r.archivos) {
-      const img = h("img", { alt: a.tipo });
-      const resp = await fetch(`/api/archivos/${a.id}`, { headers: { Authorization: "Bearer " + estado.token } });
-      if (resp.ok) { const u = URL.createObjectURL(await resp.blob()); urls.push(u); img.src = u; }
-      nodos.push(h("figure", {}, a.mime.startsWith("image/") ? img : h("p", {}, "Documento PDF"),
-        h("figcaption", {}, `${a.tipo === "foto_antes" ? "Antes" : a.tipo === "foto_despues" ? "Después" : "Documento"}${a.zona ? " · " + a.zona : ""} · ${fecha(a.momento.slice(0, 10))}`)));
-    }
-    lista.replaceChildren(...(nodos.length ? nodos : [h("p", { class: "vacio" }, "Sin fotos.")]));
-  });
+function dialogoRetirar(x, alTerminar) {
   const form = h("form", {},
+    h("h2", {}, `Retirar «${x.plantilla}»`),
+    h("p", { class: "tenue" }, `${x.cliente} deja sin efecto lo que firmó el ${fecha(x.firmado_en.slice(0, 10))}. El documento firmado no se borra: queda en la ficha marcado como retirado, con la fecha y el motivo.`),
+    h("label", {}, "Motivo (opcional)", h("input", { name: "motivo", maxlength: 300, placeholder: "Por ejemplo: lo pide el cliente" })),
+    h("div", { class: "acciones" },
+      h("button", { type: "button", class: "secundario", onclick: () => verConsentimiento(x, alTerminar) }, "Volver"),
+      h("button", { type: "submit", class: "peligro" }, "Retirar consentimiento")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    await api("POST", `/api/consentimientos/${x.id}/retirar`, { motivo: valor(form, "motivo") || null });
+    avisa(`«${x.plantilla}» retirado.`); cierraDialogo(); alTerminar();
+  }));
+  abreDialogo(form);
+}
+
+// Notas de sesión: solo profesionales y dirección (pueden llevar datos de salud).
+function formNota(c, citas, pre, alGuardar) {
+  const corrige = pre.corrige || null;
+  const form = h("form", { class: "form-nota" },
+    corrige ? h("p", { class: "alerta suave" }, `Corriges la nota del ${fechaHora(corrige.cita_inicio || corrige.momento)}. La original no se borra: se verán las dos.`) : null,
+    h("label", {}, "Sesión", h("select", { name: "cita_id" },
+      h("option", { value: "" }, "Sin cita (nota suelta)"),
+      citas.map((ci) => h("option", { value: ci.id, selected: (pre.cita_id || null) === ci.id }, `${fecha(ci.inicio.slice(0, 10))} · ${ci.servicio}${ci.con_nota ? " · ya tiene nota" : ""}`)))),
+    h("div", { class: "fila" },
+      h("label", {}, "Zona", h("input", { name: "zona", maxlength: 60, value: pre.zona || "", placeholder: "rostro, axilas, piernas…" })),
+      h("label", {}, "Ajustes del equipo o producto", h("input", { name: "ajustes", maxlength: 300, value: pre.ajustes || "", placeholder: "Nivel, programa, producto…" }))),
+    h("label", {}, "Qué se hizo y cómo respondió la piel", h("textarea", { name: "texto", maxlength: 2000, rows: 4, required: true, placeholder: "Lo que conviene saber en la próxima sesión" })),
+    h("div", { class: "acciones" },
+      pre.cancelar ? h("button", { type: "button", class: "secundario", onclick: pre.cancelar }, "Cancelar") : null,
+      h("button", { type: "submit" }, corrige ? "Guardar corrección" : "Guardar nota")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    if (!valor(form, "texto")) { form.elements.texto.focus(); throw new Error("Escribe la nota de la sesión."); }
+    const datos = { texto: form.elements.texto.value.trim() };
+    for (const k of ["zona", "ajustes"]) if (valor(form, k)) datos[k] = valor(form, k);
+    if (valor(form, "cita_id")) datos.cita_id = Number(valor(form, "cita_id"));
+    if (corrige) datos.corrige_id = corrige.id;
+    const r = await api("POST", `/api/clientes/${c.id}/notas`, datos);
+    avisa(corrige ? "Corrección guardada." : "Nota de la sesión guardada.");
+    alGuardar(r);
+  }));
+  return form;
+}
+
+async function dialogoNota(cita) {
+  const cliente = { id: cita.cliente_id, nombre: cita.cliente };
+  const r = await api("GET", `/api/clientes/${cliente.id}/notas`);
+  const anteriores = r.notas.filter((n) => !n.corregida_por).slice(0, 3);
+  abreDialogo(h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, "Nota de la sesión"), h("h2", {}, cita.cliente))),
+    anteriores.length ? h("div", { class: "notas-previas" }, h("h3", {}, "Últimas notas"), anteriores.map((n) => tarjetaNota(n))) : null,
+    formNota(cliente, r.citas, { cita_id: cita.id, cancelar: cierraDialogo }, () => cierraDialogo()));
+}
+
+function tarjetaNota(n, acciones) {
+  return h("li", { class: `nota-sesion${n.corregida_por ? " corregida" : ""}` },
+    h("div", { class: "cabeza-nota" },
+      h("strong", {}, fecha((n.cita_inicio || n.momento).slice(0, 10))),
+      h("span", { class: "tenue pequeno" }, [n.servicio, n.sala, n.persona].filter(Boolean).join(" · "))),
+    n.zona || n.ajustes ? h("div", { class: "receta" }, n.zona ? h("span", { class: "dato-receta" }, n.zona) : null, n.ajustes ? h("span", { class: "dato-receta" }, n.ajustes) : null) : null,
+    h("p", { class: "texto-nota" }, n.texto),
+    n.corrige_id ? h("p", { class: "tenue pequeno" }, "Corrige una nota anterior.") : null,
+    n.corregida_por ? h("p", { class: "tenue pequeno" }, "Corregida: la nota buena es la más nueva.") : null,
+    acciones || null);
+}
+
+function bloqueNotas(c) {
+  const cuerpo = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  const plegable = h("details", { class: "nueva-formula" }, h("summary", {}, "Nueva nota de sesión"));
+  let datos = null;
+  const ponForm = (pre) => {
+    plegable.replaceChildren(h("summary", {}, pre.corrige ? "Corregir una nota" : "Nueva nota de sesión"),
+      formNota(c, datos.citas, { ...pre, cancelar: () => { plegable.open = false; ponForm({ cita_id: (datos.citas.find((x) => !x.con_nota) || {}).id }); } }, (r) => { datos.notas = r.notas; carga(); }));
+  };
+  const pinta = () => {
+    ponForm({ cita_id: (datos.citas.find((x) => !x.con_nota) || {}).id });
+    cuerpo.replaceChildren(datos.notas.length ? h("ol", { class: "lista-notas" }, datos.notas.map((n) => tarjetaNota(n,
+      n.corregida_por ? null : h("div", { class: "acciones-fila" }, h("button", { type: "button", class: "enlace pequeno", onclick: () => {
+        ponForm({ corrige: n, cita_id: n.cita_id, zona: n.zona, ajustes: n.ajustes }); plegable.open = true;
+        plegable.querySelector("textarea").focus(); plegable.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } }, "Corregir")))))
+      : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin notas de sesión"), h("span", {}, "Apunta qué se hizo y cómo respondió la piel: en la próxima sesión lo tendrás delante."),
+        h("button", { type: "button", onclick: () => { plegable.open = true; plegable.querySelector("textarea").focus(); } }, "Escribir la primera")));
+  };
+  const carga = intenta(async () => { datos = await api("GET", `/api/clientes/${c.id}/notas`); pinta(); });
+  carga();
+  return h("div", { class: "tarjeta bloque-notas" }, h("h2", {}, "Notas de cada sesión"), plegable, cuerpo);
+}
+
+// Fotos antes y después: comparador lado a lado por zona, galería y subida con la cámara de la tablet.
+function bloqueFotos(c) {
+  const cuerpo = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  const urls = {};
+  let fotos = [], zonaElegida = null, izq = null, der = null, autorizada = true;
+  const imagen = async (a) => {
+    if (!urls[a.id]) {
+      const resp = await fetch(`/api/archivos/${a.id}`, { headers: { Authorization: "Bearer " + estado.token } });
+      if (!resp.ok) throw new Error("No se ha podido abrir la foto.");
+      urls[a.id] = URL.createObjectURL(await resp.blob());
+    }
+    return urls[a.id];
+  };
+  const etiquetaTipo = (a) => (a.tipo === "foto_antes" ? "Antes" : a.tipo === "foto_despues" ? "Después" : "Documento");
+  const dias = (a, b) => Math.round((new Date(b.momento.slice(0, 10) + "T12:00") - new Date(a.momento.slice(0, 10) + "T12:00")) / 86400000);
+  const figura = (a, lado) => {
+    const img = h("img", { alt: a ? `${etiquetaTipo(a)} · ${a.zona || "sin zona"} · ${fecha(a.momento.slice(0, 10))}` : "" });
+    if (a) imagen(a).then((u) => { img.src = u; }).catch((e) => avisa(e.message, true));
+    return h("figure", { class: `foto-comparada ${lado}` }, a ? img : h("div", { class: "sin-foto" }, lado === "izq" ? "Falta la foto de antes" : "Falta la foto de después"),
+      h("figcaption", {}, h("strong", {}, lado === "izq" ? "Antes" : "Después"), a ? h("span", { class: "tenue" }, `${fecha(a.momento.slice(0, 10))} · ${a.persona}`) : null));
+  };
+  const pinta = () => {
+    const imagenes = fotos.filter((a) => a.mime.startsWith("image/") && a.tipo !== "documento");
+    const zonas = [...new Set(imagenes.map((a) => a.zona || "Sin zona"))];
+    if (!zonas.includes(zonaElegida)) zonaElegida = zonas[0] || null;
+    const deZona = imagenes.filter((a) => (a.zona || "Sin zona") === zonaElegida);
+    if (!deZona.includes(izq)) izq = deZona.find((a) => a.tipo === "foto_antes") || deZona[0] || null;
+    if (!deZona.includes(der)) der = [...deZona].reverse().find((a) => a.tipo === "foto_despues" && a !== izq) || null;
+    const comparador = imagenes.length ? h("div", { class: "comparador" },
+      zonas.length > 1 ? h("div", { class: "chips", role: "group", "aria-label": "Zona" }, zonas.map((z) => h("button", { type: "button", class: `chip${z === zonaElegida ? " activa" : ""}`, "aria-pressed": z === zonaElegida ? "true" : "false", onclick: () => { zonaElegida = z; izq = der = null; pinta(); } }, z,
+        h("span", { class: "cuenta" }, String(imagenes.filter((a) => (a.zona || "Sin zona") === z).length))))) : null,
+      h("div", { class: "lado-a-lado" }, figura(izq, "izq"),
+        h("div", { class: "entre-fotos", "aria-hidden": izq && der ? null : "true" }, izq && der ? h("span", {}, plural(dias(izq, der), "día", "días")) : null),
+        figura(der, "der")),
+      deZona.length > 2 ? h("div", { class: "tira-fotos" }, h("span", { class: "tenue pequeno" }, "Toca una foto para ponerla a la izquierda o a la derecha:"),
+        h("div", { class: "miniaturas" }, deZona.map((a) => {
+          const mini = h("img", { alt: "" });
+          imagen(a).then((u) => { mini.src = u; }).catch(() => {});
+          return h("div", { class: `miniatura${a === izq || a === der ? " elegida" : ""}` }, mini, h("span", { class: "pequeno" }, `${etiquetaTipo(a)} · ${fecha(a.momento.slice(0, 10)).slice(0, 5)}`),
+            h("div", { class: "botones-mini" }, h("button", { type: "button", class: "secundario pequeno", onclick: () => { izq = a; pinta(); } }, "Izq."), h("button", { type: "button", class: "secundario pequeno", onclick: () => { der = a; pinta(); } }, "Der.")));
+        }))) : null)
+      : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin fotos todavía"), h("span", {}, "Haz la foto de antes en la primera sesión; con la de después, aquí se ven lado a lado."));
+    const documentos = fotos.filter((a) => a.tipo === "documento");
+    cuerpo.replaceChildren(...limpia([comparador,
+      documentos.length ? h("div", { class: "documentos-ficha" }, h("h3", {}, "Documentos"), documentos.map((a) => h("button", { type: "button", class: "enlace", onclick: intenta(async () => window.open(await imagen(a), "_blank", "noopener")) }, `Documento del ${fecha(a.momento.slice(0, 10))}${a.zona ? " · " + a.zona : ""}`))) : null]));
+  };
+  const zonasLista = h("datalist", { id: `zonas-${c.id}` });
+  const form = h("form", { class: "form-foto" },
     h("div", { class: "fila" },
       h("label", {}, "Tipo", h("select", { name: "tipo" }, h("option", { value: "foto_antes" }, "Antes"), h("option", { value: "foto_despues" }, "Después"), h("option", { value: "documento" }, "Documento (PDF o imagen)"))),
-      h("label", {}, "Zona", h("input", { name: "zona", maxlength: 60, placeholder: "rostro, piernas…" }))),
-    h("label", {}, "Archivo", h("input", { name: "archivo", type: "file", accept: "image/jpeg,image/png,image/webp,application/pdf", capture: "environment", required: true })),
+      h("label", {}, "Zona", h("input", { name: "zona", maxlength: 60, list: zonasLista.id, placeholder: "rostro, axilas, piernas…" }), zonasLista)),
+    h("label", {}, "Foto", h("input", { name: "archivo", type: "file", accept: "image/jpeg,image/png,image/webp,application/pdf", capture: "environment", required: true })),
     h("div", { class: "acciones" }, h("button", { type: "submit" }, "Guardar foto")));
+  const permiso = h("div", { class: "falta-firma", hidden: true }, h("span", { class: "icono-firma", "aria-hidden": "true" }, "✍"),
+    h("div", {}, h("strong", {}, "Falta la autorización para hacer fotos"), h("span", { class: "tenue pequeno" }, "Antes de la primera foto, el cliente firma «Fotos antes y después».")),
+    h("button", { type: "button", class: "pequeno", onclick: intenta(() => firmarConsentimiento(c, "Fotos antes y después", () => abreFicha(c.id))) }, "Firmar ahora"));
+  const plegable = h("details", { class: "nueva-formula" }, h("summary", {}, "Añadir foto"), permiso, form);
   form.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
     const archivo = form.elements.archivo.files[0];
-    if (!archivo) throw new Error("Elige una foto.");
+    if (!archivo) throw new Error("Elige o haz una foto.");
     const contenido = await new Promise((ok, mal) => { const lector = new FileReader(); lector.onload = () => ok(String(lector.result).split(",")[1]); lector.onerror = mal; lector.readAsDataURL(archivo); });
     const datos = { tipo: valor(form, "tipo"), contenido_base64: contenido };
     if (valor(form, "zona")) datos.zona = valor(form, "zona");
     await api("POST", `/api/clientes/${c.id}/archivos`, datos);
-    form.reset(); avisa("Foto guardada."); carga();
+    zonaElegida = datos.zona || "Sin zona"; izq = der = null;
+    form.reset(); plegable.open = false; avisa("Foto guardada."); carga();
   }));
+  const carga = intenta(async () => {
+    fotos = (await api("GET", `/api/clientes/${c.id}/archivos`)).archivos;
+    zonasLista.replaceChildren(...[...new Set(fotos.map((a) => a.zona).filter(Boolean))].map((z) => h("option", { value: z })));
+    if (tieneModulo("consentimientos") && estado.cat.perfil.consentimientos.includes("Fotos antes y después")) {
+      const r = await api("GET", `/api/clientes/${c.id}/consentimientos`);
+      autorizada = r.consentimientos.some((x) => x.plantilla === "Fotos antes y después" && !x.revocado_en);
+      permiso.hidden = autorizada; form.hidden = !autorizada;
+    }
+    pinta();
+  });
   carga();
-  return h("div", { class: "tarjeta" }, h("h2", {}, "Fotos antes y después"), lista, form);
+  return h("div", { class: "tarjeta bloque-fotos ancha" }, h("h2", {}, "Fotos antes y después"), cuerpo, plegable);
 }
 
 // ---------- dental: odontograma y plan de tratamiento (C4) ----------
@@ -1960,13 +2159,14 @@ function dialogoPersona(p, g, recarga) {
 function vistaServicios(g, recarga) {
   const ejemplo = g.servicios.some((s) => s.precio_ejemplo && s.activo);
   const tabla = g.servicios.length ? h("table", { class: "tabla-tickets tabla-gestion" },
-    h("thead", {}, h("tr", {}, h("th", {}, "Servicio"), h("th", { class: "num" }, "Duración"), h("th", { class: "num" }, "Precio"), h("th", {}, "IVA"), h("th", {}, mayus(g.sala.singular)), h("th", {}, ""))),
+    h("thead", {}, h("tr", {}, h("th", {}, "Servicio"), h("th", { class: "num" }, "Duración"), h("th", { class: "num" }, "Precio"), h("th", {}, "IVA"), h("th", {}, mayus(g.sala.singular)), tieneModulo("consentimientos") ? h("th", {}, "Consentimiento") : null, h("th", {}, ""))),
     h("tbody", {}, g.servicios.map((s) => filaClicable({ class: s.activo ? null : "de-baja" }, () => dialogoServicio(s, g, recarga),
       h("td", {}, h("strong", {}, s.nombre)),
       h("td", { class: "num" }, duracionTexto(s.duracion_min)),
       h("td", { class: "num importe" }, euros(s.precio_cent)),
       h("td", {}, h("span", { class: `pastilla ${s.exento_iva ? "conf" : "gris"}` }, s.exento_iva ? "Exento" : "Con IVA")),
       h("td", { class: "tenue" }, s.necesita_sala ? "Sí" : "No"),
+      tieneModulo("consentimientos") ? h("td", { class: "tenue" }, s.consentimiento || "—") : null,
       h("td", {}, !s.activo ? h("span", { class: "pastilla mal" }, "De baja") : s.precio_ejemplo ? h("span", { class: "pastilla aviso" }, "Precio de ejemplo") : null)))))
     : h("div", { class: "vacio-grande" }, h("strong", {}, "Todavía no hay servicios"), h("span", {}, "Crea el primero para poder dar citas y cobrar."));
   return h("section", { class: "tarjeta" },
@@ -1984,6 +2184,9 @@ function dialogoServicio(s, g, recarga) {
       h("label", {}, "Precio (€, IVA incluido)", h("input", { name: "precio", inputmode: "decimal", required: true, value: s ? euros(s.precio_cent).replace(" €", "") : "" }))),
     interruptor(`Necesita ${g.sala.singular} (no se dan dos citas a la vez en la misma)`, s ? s.necesita_sala : true, null, { name: "sala" }),
     interruptor("Exento de IVA (servicio sanitario)", s ? s.exento_iva : false, null, { name: "exento" }),
+    (g.consentimientos || []).length ? h("label", {}, "Pide consentimiento firmado", h("select", { name: "consentimiento" },
+      h("option", { value: "" }, "Ninguno"), g.consentimientos.map((n) => h("option", { value: n, selected: s && s.consentimiento === n }, n))),
+    h("span", { class: "tenue pequeno ayuda" }, "Si el cliente no lo tiene firmado, la cita lo avisa en la agenda y en Hoy.")) : null,
     g.nota_iva ? h("p", { class: "tenue pequeno" }, g.nota_iva) : h("p", { class: "tenue pequeno" }, "Confirma con tu asesor fiscal qué servicios van exentos."),
     h("div", { class: "acciones" },
       s ? h("button", { type: "button", class: s.activo ? "peligro" : "secundario", onclick: intenta(async () => {
@@ -2001,8 +2204,9 @@ function dialogoServicio(s, g, recarga) {
     if (!(precio >= 0)) throw new Error("Escribe el precio en euros, por ejemplo 25 o 32,50.");
     if (!(dur >= 5 && dur <= 600 && dur % 5 === 0)) throw new Error("La duración va de 5 a 600 minutos, de 5 en 5.");
     const datos = { nombre: valor(form, "nombre"), duracion_min: dur, precio_cent: precio, necesita_sala: form.elements.sala.checked, exento_iva: form.elements.exento.checked };
+    if (form.elements.consentimiento) datos.consentimiento = valor(form, "consentimiento");
     if (s) {
-      const cambios = Object.fromEntries(Object.entries(datos).filter(([k, v]) => s[k] !== v));
+      const cambios = Object.fromEntries(Object.entries(datos).filter(([k, v]) => (k === "consentimiento" ? (s[k] || "") !== v : s[k] !== v)));
       if (!Object.keys(cambios).length) { cierraDialogo(); return; }
       await api("PATCH", `/api/gestion/servicios/${s.id}`, cambios);
     } else await api("POST", "/api/gestion/servicios", datos);
@@ -2473,7 +2677,8 @@ async function pintaHoy() {
     const [txt, cls] = estadoCita(c);
     return h("div", { class: `fila-hoy${c.estado === "hecha" || c.estado === "no_vino" ? " pasada" : ""}`, style: colorPersona(c.persona_id) },
       h("span", { class: "hora" }, c.inicio.slice(11, 16)),
-      h("button", { type: "button", class: "quien", onclick: () => abreFicha(c.cliente_id) }, h("strong", {}, c.cliente), h("span", { class: "tenue" }, `${c.servicio} · ${c.persona}`), c.avisos ? h("span", { class: "aviso-mini" }, c.avisos) : null),
+      h("button", { type: "button", class: "quien", onclick: () => abreFicha(c.cliente_id) }, h("strong", {}, c.cliente), h("span", { class: "tenue" }, `${c.servicio} · ${c.persona}`), c.avisos ? h("span", { class: "aviso-mini" }, c.avisos) : null,
+        c.falta_consentimiento && c.estado === "pendiente" ? h("span", { class: "aviso-mini" }, `✍ Falta firmar: ${c.falta_consentimiento}`) : null),
       h("span", { class: `pastilla ${cls}` }, txt),
       h("div", { class: "acciones-fila" },
         c.estado === "pendiente" && !c.llego_en ? h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => { await api("POST", `/api/citas/${c.id}/llegada`); avisa(`${c.cliente} ya está en el centro.`); pintaHoy(); }) }, "Ha llegado") : null,
@@ -2482,6 +2687,9 @@ async function pintaHoy() {
   });
   const avisos = [];
   for (const c of r.cumpleanos) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto morado" }), h("div", {}, h("strong", {}, `Cumpleaños de ${c.nombre}`), c.telefono ? h("a", { href: enlaceWhatsApp(c.telefono, `¡Feliz cumpleaños, ${c.nombre.split(" ")[0]}! Te deseamos un día estupendo. Un abrazo de ${estado.cat.centro.nombre}.`), target: "_blank", rel: "noopener" }, "Felicitar por WhatsApp") : null)));
+  for (const c of r.consentimientos_que_faltan || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto ambar" }), h("div", {}, h("strong", {}, `Falta firmar «${c.falta_consentimiento}»: ${c.cliente}`),
+    h("span", { class: "tenue" }, `Cita a las ${c.inicio.slice(11, 16)} · ${c.servicio}`),
+    h("button", { type: "button", class: "enlace", onclick: intenta(() => firmarConsentimiento({ id: c.cliente_id, nombre: c.cliente }, c.falta_consentimiento, pintaHoy)) }, "Firmar ahora en la tablet"))));
   for (const p of r.stock_bajo) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto ambar" }), h("div", {}, h("strong", {}, `Stock bajo: ${p.nombre}`), h("span", { class: "tenue" }, `Quedan ${p.stock} (mínimo ${p.stock_minimo})`))));
   for (const c of r.sin_cobrar) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar: ${c.cliente}`), h("button", { type: "button", class: "enlace", onclick: () => cobrarCita(c) }, `Cobrar ${euros(c.precio_cent)}`))));
   for (const c of r.sin_cobrar_anteriores || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar del ${fecha(c.dia).slice(0, 5)}: ${c.cliente}`),

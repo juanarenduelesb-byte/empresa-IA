@@ -774,3 +774,89 @@ details.nueva-formula[open] summary { margin-bottom: 12px; }
 .tabla-comisiones tbody tr:hover span.enlace { text-decoration: underline; }
 @media (max-width: 1000px) { .ficha-modulos.columnas, .columnas.modulos-ficha { grid-template-columns: 1fr; } }
 .correo-centro .pastilla { justify-self: start; }
+
+/* Estética terminada (B4): firma, consentimiento imprimible, notas de sesión y fotos lado a lado */
+.falta-firma { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; background: var(--aviso-claro); border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; }
+.falta-firma > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.falta-firma strong { color: var(--aviso); }
+.icono-firma { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--papel); color: var(--aviso); font-size: 1.05rem; }
+.lista-consentimientos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+button.doc-consentimiento { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; text-align: left; background: none; border: 0; border-radius: 10px; color: var(--tinta); padding: 8px 6px; min-height: 0; font-weight: 400; }
+button.doc-consentimiento:hover { background: var(--fondo); }
+button.doc-consentimiento .texto-doc { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.icono-doc { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--acento-claro); color: var(--acento-tinta); }
+.lista-consentimientos li.retirado .icono-doc { background: var(--linea-suave); color: var(--tenue); }
+.lista-consentimientos li.retirado strong { color: var(--suave); }
+.zona-firma { position: relative; max-width: 100%; }
+.zona-firma canvas.firma { max-width: 100%; }
+.zona-firma canvas.firma { border: 1.5px dashed var(--linea); background: #fff; cursor: crosshair; }
+.zona-firma::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: 26%; border-bottom: 1px solid #D6D6D2; pointer-events: none; }
+.pista-firma { position: absolute; left: 0; right: 0; top: 40%; text-align: center; color: #9A9CA4; font-size: .95rem; pointer-events: none; transition: opacity .2s; }
+.zona-firma.firmando .pista-firma { opacity: 0; }
+dialog:has(.dialogo-firma) { width: min(720px, 96vw); }
+.dialogo-firma .texto-plantilla { max-height: 220px; }
+.dialogo-firma .titulo-bloque { margin-top: 6px; }
+.dialogo-firma .titulo-bloque h3 { margin: 0; }
+.documento-consentimiento .datos-documento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; background: var(--fondo); border-radius: 10px; padding: 12px 14px; margin: 0 0 16px; }
+.documento-consentimiento .datos-documento dt { font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
+.documento-consentimiento .datos-documento dd { margin: 2px 0 0; font-weight: 500; }
+.titulo-texto-firmado { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin: 0 0 6px; }
+.texto-firmado { white-space: pre-wrap; font-size: .92rem; line-height: 1.6; border: 1px solid var(--linea); border-radius: 10px; padding: 14px 16px; }
+.bloque-firma { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 18px 0 10px; }
+.bloque-firma img.firma { width: 300px; max-width: 100%; border: 0; border-bottom: 1px solid var(--tinta); border-radius: 0; background: transparent; }
+.pie-firma { display: flex; flex-direction: column; font-size: .86rem; }
+.pie-firma span { color: var(--suave); }
+.huella { font-size: .8rem; margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; }
+.huella.integra { background: var(--ok-claro); color: var(--ok); }
+.huella.rota { background: var(--peligro-claro); color: var(--peligro); font-weight: 600; }
+.huella .codigo { display: block; font-family: ui-monospace, "Geist Mono", "SF Mono", Menlo, monospace; font-size: .72rem; color: var(--suave); word-break: break-all; margin-top: 2px; }
+.alerta.suave { background: var(--aviso-claro); color: var(--aviso); }
+.lista-notas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.nota-sesion { border: 1px solid var(--linea); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.nota-sesion .cabeza-nota { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.nota-sesion .texto-nota { margin: 0; white-space: pre-wrap; line-height: 1.5; }
+.nota-sesion.corregida { opacity: .62; }
+.nota-sesion.corregida .texto-nota { text-decoration: line-through; text-decoration-color: var(--tenue); }
+.nota-sesion .acciones-fila { margin-top: 2px; }
+.notas-previas { margin-bottom: 14px; }
+.notas-previas h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
+.notas-previas .nota-sesion { list-style: none; margin-bottom: 8px; }
+.form-nota { margin-top: 10px; }
+.bloque-notas .nueva-formula, .bloque-fotos .nueva-formula { margin: 0 0 14px; }
+.comparador .chips { margin-bottom: 12px; }
+.lado-a-lado { display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr); align-items: center; gap: 8px; max-width: 980px; }
+.foto-comparada { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.foto-comparada img, .foto-comparada .sin-foto { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; background: var(--fondo); }
+.foto-comparada .sin-foto { display: grid; place-items: center; color: var(--tenue); border: 1.5px dashed var(--linea); font-size: .9rem; }
+.foto-comparada figcaption { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: .88rem; }
+.entre-fotos { display: grid; place-items: center; }
+.entre-fotos span { background: var(--acento-claro); color: var(--acento-tinta); border-radius: 99px; padding: 4px 10px; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.tira-fotos { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.miniaturas { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+.miniatura { flex: none; width: 132px; display: flex; flex-direction: column; gap: 4px; border-radius: 10px; padding: 4px; border: 1.5px solid transparent; }
+.miniatura.elegida { border-color: var(--acento); }
+.miniatura img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; background: var(--fondo); }
+.botones-mini { display: flex; gap: 4px; }
+.botones-mini button { flex: 1; min-height: 32px; padding: 2px 6px; }
+.documentos-ficha { margin-top: 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.aviso-cita.firma { color: var(--aviso); background: var(--aviso-claro); }
+.cita .aviso-cita.firma { border-radius: 6px; padding: 1px 6px; margin-top: 2px; width: fit-content; }
+@media (max-width: 700px) {
+  .lado-a-lado { grid-template-columns: 1fr; }
+  .entre-fotos { padding: 2px 0; }
+  .documento-consentimiento .datos-documento { grid-template-columns: 1fr; }
+}
+@media print {
+  .documento-consentimiento .datos-documento { background: none; border: 1px solid #ccc; }
+  .huella.integra { background: none; color: #000; border: 1px solid #ccc; }
+  .texto-firmado { border-color: #bbb; }
+}
+/* Arreglo (B4): la regla de a.boton de los avisos (B2) pintaba de acento también los enlaces secundarios
+   («WhatsApp» en el detalle de la cita y en la ficha), con dos acciones principales en la misma pantalla. */
+a.boton.secundario { min-height: 40px; padding: 8px 16px; border: 1px solid var(--linea); background: var(--papel); color: var(--tinta); font-size: inherit; }
+a.boton.secundario:hover { background: var(--fondo); border-color: var(--tenue); }
+.falta-firma button { background: var(--papel); color: var(--aviso); border: 1px solid rgba(138,90,0,.35); }
+.falta-firma button:hover { background: var(--papel); border-color: var(--aviso); }
+.columnas-agenda { margin-left: auto; }
+.notas-previas { margin-top: 8px; }
+.dialogo-firma .cabecera-dialogo, dialog .cabecera-dialogo > div > .tenue.pequeno { display: block; }

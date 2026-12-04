@@ -12,7 +12,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
@@ -45,6 +45,7 @@ class ServicioEjemplo(_Estricto):
     precio_ejemplo: bool
     necesita_sala: bool = True
     exento_iva: bool = False  # propuesta del perfil; el centro la confirma con su asesor fiscal
+    consentimiento: str | None = None  # consentimiento que pide (la cita avisa si el cliente no lo tiene firmado)
 
     _marcado = field_validator("precio_ejemplo")(classmethod(lambda cls, v: _solo_ejemplo(v)))
 
@@ -79,6 +80,13 @@ class Perfil(_Estricto):
     campos_ficha: list[CampoFicha] = []
     modulos: list[str]
     consentimientos: list[str] = []
+
+    @model_validator(mode="after")
+    def _consentimientos_conocidos(self):
+        for s in self.servicios:
+            if s.consentimiento is not None and s.consentimiento not in self.consentimientos:
+                raise ValueError(f"El servicio «{s.nombre}» pide un consentimiento que el perfil no tiene.")
+        return self
 
 
 def sectores() -> list[str]:
@@ -181,8 +189,9 @@ def iniciar_centro(
             for s in perfil.servicios:
                 conn.execute(
                     "INSERT INTO servicio (nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo,"
-                    " exento_iva) VALUES (?, ?, ?, ?, 1, ?)",
-                    (s.nombre, s.duracion_min, s.precio_cent, int(s.necesita_sala), int(s.exento_iva)),
+                    " exento_iva, consentimiento) VALUES (?, ?, ?, ?, 1, ?, ?)",
+                    (s.nombre, s.duracion_min, s.precio_cent, int(s.necesita_sala), int(s.exento_iva),
+                     s.consentimiento),
                 )
             for pr in perfil.productos:
                 conn.execute(

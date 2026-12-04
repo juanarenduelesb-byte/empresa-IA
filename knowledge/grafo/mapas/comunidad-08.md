@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 8
-miembros: 46
+miembros: 44
 cohesion: 0.13
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 8 · knowledge/ingenieria · Varios · empresa-ia y CEO digital
 
-46 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
+44 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
 
 ## Documentos
 
@@ -40,13 +40,8 @@ tags:
 ## Especialistas
 
 - [[knowledge/procesos/automatizacion|Especialista en automatización]]
-- [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
 - [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
 - [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
-
-## Habilidades
-
-- [[claude/habilidades/integracion-continua|Integración continua]]
 
 ## Fuentes
 

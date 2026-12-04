@@ -76,7 +76,8 @@ def componer(centro: dict, cliente: dict, plantilla: str, datos: dict, explicaci
     ]
     if explicacion:
         lineas += ["", "Explicación del profesional:", explicacion]
-    lineas += ["", f"Firmado en el centro el {firmado_en[:10]} a las {firmado_en[11:19]}."]
+    dia = f"{firmado_en[8:10]}/{firmado_en[5:7]}/{firmado_en[:4]}"  # 04/12/2026, como lo lee el cliente
+    lineas += ["", f"Firmado en el centro el {dia} a las {firmado_en[11:19]}."]
     return "\n".join(lineas)
 
 
@@ -156,10 +157,15 @@ def de_cliente(conn: sqlite3.Connection, cliente_id: int) -> list[dict]:
 
 
 def ver(conn: sqlite3.Connection, consentimiento_id: int) -> dict:
-    """El consentimiento completo, con la firma como imagen y la comprobación de las huellas."""
+    """El consentimiento completo, con la firma como imagen, quién lo recogió y la comprobación de las huellas.
+
+    El documento que se enseña e imprime es el texto guardado tal cual (lo que se firmó), no uno recompuesto."""
     fila = conn.execute(
-        "SELECT c.*, r.revocado_en, r.motivo FROM consentimiento c"
-        " LEFT JOIN consentimiento_revocado r ON r.consentimiento_id = c.id WHERE c.id = ?", (consentimiento_id,)
+        "SELECT c.*, r.revocado_en, r.motivo, TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente,"
+        " p.nombre AS persona, pr.nombre AS retirado_por FROM consentimiento c"
+        " JOIN cliente cl ON cl.id = c.cliente_id JOIN persona p ON p.id = c.persona_id"
+        " LEFT JOIN consentimiento_revocado r ON r.consentimiento_id = c.id"
+        " LEFT JOIN persona pr ON pr.id = r.persona_id WHERE c.id = ?", (consentimiento_id,)
     ).fetchone()
     if not fila:
         raise NoEncontrado(f"No existe el consentimiento {consentimiento_id}.")

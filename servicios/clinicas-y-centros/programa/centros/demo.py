@@ -7,7 +7,10 @@ usar y tirar y solo lleva datos inventados.
 from __future__ import annotations
 
 import sqlite3
+import struct
+import zlib
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
 from . import agenda, perfiles
 from .clientes import crear_cliente
@@ -87,6 +90,13 @@ APELLIDOS = ["García Prieto", "Navarro Gil", "Serrano Vidal", "Molina Rey", "Or
 FICHA_EJEMPLO = {
     "peluqueria": [{"tipo_cabello": "Fino y liso"}, {"tipo_cabello": "Grueso y ondulado"},
                    {"tipo_cabello": "Rizado", "alergia_tinte": "Picor leve con tintes con amoniaco"}],
+    "estetica": [{"tipo_piel": "Mixta", "fototipo": "III"}, {"tipo_piel": "Normal", "fototipo": "II"},
+                 {"tipo_piel": "Grasa", "fototipo": "IV", "medicacion": "Ninguna"},
+                 {"tipo_piel": "Seca y sensible", "fototipo": "II", "alergias": "Látex"},
+                 {"tipo_piel": "Mixta", "fototipo": "III",
+                  "contraindicaciones": "Tatuaje en la pierna izquierda: no pasar el láser por encima"},
+                 {"tipo_piel": "Sensible", "fototipo": "II",
+                  "contraindicaciones": "Rojeces tras el último peeling: valorar antes de repetir"}],
 }
 FORMULAS_EJEMPLO = [("Marca A (inventada)", "6.1", "20 vol", "1:1,5", 35, "raíz", "Cobertura total de canas"),
                     ("Marca A (inventada)", "7.3", "10 vol", "1:2", 30, "medios y puntas", "Reflejo dorado suave"),
@@ -100,7 +110,7 @@ AJUSTES_FORMULA = [  # (tono, minutos) -> (tono, minutos, resultado); todo inven
 
 
 def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ahora: datetime | None = None,
-                        semilla: int = 7) -> dict:
+                        semilla: int = 7, carpeta_archivos: Path | None = None) -> dict:
     """Centro inventado con tres semanas de citas cobradas, el día de hoy en marcha y la semana que viene.
 
     Todo es ficticio (nombres de una lista, teléfonos 600 000 1xx). Sirve para que la demo se vea como un
@@ -154,7 +164,8 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
             ficha=ficha or None, campos=perfil.campos_ficha,
         ))
     profesionales = [f["id"] for f in conn.execute("SELECT id FROM persona WHERE tiene_agenda = 1 ORDER BY id")]
-    servicios = [dict(f) for f in conn.execute("SELECT id, duracion_min, precio_cent FROM servicio ORDER BY id")]
+    servicios = [dict(f) for f in conn.execute(
+        "SELECT id, duracion_min, precio_cent, consentimiento FROM servicio ORDER BY id")]
     productos = [f["id"] for f in conn.execute("SELECT id FROM producto WHERE stock > 1 ORDER BY id")]
     recepcion = conn.execute("SELECT id FROM persona WHERE rol = 'recepcion'").fetchone()["id"]
     cortos = [s for s in servicios if s["duracion_min"] <= 60] or servicios
@@ -251,7 +262,9 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
                 "%Y-%m-%dT%H:%M"))
 
     # Bonos vendidos y fórmulas de color (peluquería).
-    servicio_bono = next(x for x in servicios if x["precio_cent"] > 0)
+    # En estética, el bono típico es el de fotodepilación (seis sesiones al precio de cinco); si no, el primero.
+    servicio_bono = next((x for x in servicios if x["consentimiento"] == "Fotodepilación"),
+                         next(x for x in servicios if x["precio_cent"] > 0))
     for cl in clientes[:4]:
         caja.cobrar(conn, (ahora - timedelta(days=10)).strftime("%Y-%m-%dT10:00"), recepcion,
                     [caja.Linea("bono", servicio_bono["id"], sesiones=5,
@@ -268,6 +281,8 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
                 formulas.registrar(conn, cl, profesionales[i % len(profesionales)], m, t,
                                    fecha=(hoy - timedelta(days=60 - 20 * k)).isoformat(), zona=z, oxidante=o,
                                    proporcion=pr, tiempo_min=mi, resultado=r)
+    if "notas_sesion" in perfil.modulos:
+        _demo_estetica(conn, rnd, ahora, profesionales, carpeta_archivos)
     if "avisos" in perfil.modulos:  # avisos encendidos, con enlace de reseña y correo del centro inventados
         from . import avisos, correo
 
@@ -338,3 +353,161 @@ def _demo_caja(conn, rnd, ahora: datetime, clientes: list[int], recepcion: int, 
             facturacion.emitir(conn, t["id"], recepcion)
     for t, motivo, dias in anular:
         caja.anular(conn, t, motivo, recepcion, (ahora - timedelta(days=dias)).strftime("%Y-%m-%dT18:10"))
+
+
+# --- Estética: consentimientos firmados, notas de sesión y fotos antes y después (todo inventado) ---
+
+def _png(ancho: int, alto: int, filas: list[bytes], canales: int = 3) -> bytes:
+    """PNG sin librerías: cada fila ya trae sus píxeles (RGB o RGBA)."""
+    def trozo(tipo: bytes, datos: bytes) -> bytes:
+        return struct.pack(">I", len(datos)) + tipo + datos + struct.pack(">I", zlib.crc32(tipo + datos))
+    cuerpo = zlib.compress(b"".join(b"\x00" + f for f in filas), 6)
+    cabecera = struct.pack(">IIBBBBB", ancho, alto, 8, 6 if canales == 4 else 2, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + trozo(b"IHDR", cabecera) + trozo(b"IDAT", cuerpo) + trozo(b"IEND", b"")
+
+
+def firma_demo(semilla: int) -> bytes:
+    """Una rúbrica inventada (trazo ondulado), en PNG transparente de 600 × 200 como la del lienzo."""
+    import math
+    import random
+
+    rnd = random.Random(semilla)
+    ancho, alto = 600, 200
+    px = [bytearray(ancho * 4) for _ in range(alto)]
+    a1, a2, f1, f2 = rnd.uniform(25, 45), rnd.uniform(8, 18), rnd.uniform(.025, .04), rnd.uniform(.08, .13)
+    previo = None
+    for x in range(60, 540):
+        y = 100 + a1 * math.sin(x * f1 + semilla) * math.exp(-(x - 60) / 700) + a2 * math.sin(x * f2)
+        puntos = [(x, y)] if previo is None else [(x - 1 + t / 4, previo + (y - previo) * t / 4) for t in range(1, 5)]
+        for cx, cy in puntos:
+            for dy in range(-2, 3):
+                for dx in range(-1, 2):
+                    xx, yy = int(cx) + dx, int(cy) + dy
+                    if 0 <= xx < ancho and 0 <= yy < alto:
+                        px[yy][xx * 4:xx * 4 + 4] = b"\x1f\x23\x28\xff"
+        previo = y
+    return _png(ancho, alto, [bytes(f) for f in px], canales=4)
+
+
+def foto_demo(semilla: int, manchas: int) -> bytes:
+    """Foto de ejemplo, sin personas: un fondo de tono cálido con manchas suaves (menos en la de «después»)."""
+    import random
+
+    rnd = random.Random(semilla)
+    ancho, alto = 480, 360
+    base = (rnd.randint(214, 232), rnd.randint(176, 192), rnd.randint(150, 166))
+    puntos = [(rnd.randint(30, ancho - 30), rnd.randint(30, alto - 30), rnd.randint(5, 13)) for _ in range(manchas)]
+    filas = []
+    for y in range(alto):
+        luz = 1.06 - .16 * y / alto
+        fila = bytearray(bytes(min(255, int(c * luz)) for c in base) * ancho)
+        for cx, cy, r in puntos:
+            if abs(y - cy) < r:
+                medio = int((r * r - (y - cy) ** 2) ** .5)
+                for x in range(max(0, cx - medio), min(ancho, cx + medio)):
+                    i = x * 3
+                    fila[i:i + 3] = bytes((max(0, fila[i] - 38), max(0, fila[i + 1] - 50), max(0, fila[i + 2] - 46)))
+        filas.append(bytes(fila))
+    return _png(ancho, alto, filas)
+
+
+NOTAS_DEMO = {  # por servicio: (zona, ajustes, nota); inventado y sin valores clínicos
+    "Sesión de fotodepilación": [
+        ("Axilas", "Nivel 3 de 5 del equipo de la demo", "Bien tolerada. Algo de rojez que se fue en unos minutos."
+         " Próxima sesión en 4 a 6 semanas."),
+        ("Piernas", "Nivel 3 de 5 del equipo de la demo", "Menos vello en la parte baja. Le he recordado evitar el sol"
+         " los próximos días."),
+        ("Ingles", "Nivel 2 de 5 del equipo de la demo", "Zona más sensible: bajado un nivel. Sin molestias al"
+         " terminar.")],
+    "Peeling químico": [("Rostro", "Producto suave de la demo, 3 minutos",
+                         "Piel algo tirante al terminar. Le he dado la pauta de cuidados de casa.")],
+    "Micropigmentación de cejas": [("Cejas", "Tono medio de la demo", "Forma acordada con la clienta antes de empezar."
+                                    " Retoque en un mes.")],
+    "Limpieza facial": [("Rostro", None, "Piel con poros más cerrados que en la visita anterior. Recomendada"
+                         " hidratación diaria."),
+                        ("Rostro", None, "Zona T con más brillo: le he recomendado una crema más ligera.")],
+    "Masaje relajante": [("Espalda", None, "Contractura en el lado derecho: insistir ahí en la próxima sesión.")],
+    "Depilación de piernas": [("Piernas", "Cera tibia", "Sin incidencias. Piel algo irritada en la rodilla"
+                               " izquierda: le he puesto calmante.")],
+    "Manicura": [("Manos", "Esmalte semipermanente, tono nude", "Uñas algo frágiles: le he propuesto un tratamiento"
+                  " fortalecedor.")],
+    "Pedicura": [("Pies", None, "Durezas en el talón. Le he recomendado crema específica a diario.")],
+}
+
+
+def _demo_estetica(conn: sqlite3.Connection, rnd, ahora: datetime, profesionales: list[int],
+                   carpeta_archivos: Path | None) -> None:
+    """Lo que hace creíble un centro de estética: consentimientos firmados antes de cada tratamiento que los
+    pide (menos el de una clienta que viene hoy, para que se vea el aviso), notas de las sesiones hechas y fotos
+    antes y después de tres clientas (si hay carpeta de archivos)."""
+    from . import archivos, consentimientos, sesiones
+
+    perfil_nombres = [n for n in perfiles.cargar("estetica").consentimientos]
+    ahora_txt = agenda.a_texto(ahora)
+    citas = [dict(f) for f in conn.execute(
+        "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.inicio, ci.fin, ci.estado, se.nombre AS servicio,"
+        " se.consentimiento FROM cita ci JOIN servicio se ON se.id = ci.servicio_id"
+        " WHERE ci.estado != 'anulada' ORDER BY ci.inicio, ci.id")]
+    # Una clienta que viene hoy a un tratamiento con consentimiento y aún no lo ha firmado.
+    antes = {(c["cliente_id"], c["consentimiento"]) for c in citas if c["consentimiento"] and c["inicio"] <= ahora_txt}
+    de_hoy = [c for c in citas if c["consentimiento"] and c["inicio"][:10] == ahora_txt[:10] and c["inicio"] > ahora_txt
+              and (c["cliente_id"], c["consentimiento"]) not in antes]  # primera vez: aún no lo ha firmado
+    sin_firmar = (de_hoy[0]["cliente_id"], de_hoy[0]["consentimiento"]) if de_hoy else None
+    firmados: set[tuple[int, str]] = set()
+    semilla = 1
+    for c in citas:
+        clave = (c["cliente_id"], c["consentimiento"])
+        if not c["consentimiento"] or clave in firmados or clave == sin_firmar:
+            continue
+        if c["inicio"] > ahora_txt and rnd.random() < .3:
+            continue  # lo firmará el día de la sesión
+        cuando = min(datetime.fromisoformat(c["inicio"]), ahora) - timedelta(minutes=rnd.randint(8, 20))
+        consentimientos.firmar(conn, c["cliente_id"], c["consentimiento"], _b64(firma_demo(semilla)),
+                               c["persona_id"], perfil_nombres, momento=cuando,
+                               explicacion="Explicado en cabina: en qué consiste, número de sesiones orientativo,"
+                                           " cuidados antes y después y alternativas. Texto de la demo.")
+        firmados.add(clave)
+        semilla += 1
+
+    # Notas de las sesiones hechas (no de todas, como en la vida real).
+    for c in citas:
+        if c["estado"] != "hecha" or rnd.random() < .35:
+            continue
+        if c["servicio"] not in NOTAS_DEMO:
+            continue
+        zona, ajustes, texto = rnd.choice(NOTAS_DEMO[c["servicio"]])
+        sesiones.escribir(conn, c["cliente_id"], c["persona_id"], texto, cita_id=c["id"], zona=zona,
+                          ajustes=ajustes, momento=datetime.fromisoformat(c["fin"]) + timedelta(minutes=5))
+
+    # Fotos antes y después: tres clientas con varias sesiones hechas, con su autorización firmada antes.
+    if carpeta_archivos is None:
+        return
+    zonas = {"Sesión de fotodepilación": "Axilas", "Limpieza facial": "Rostro", "Peeling químico": "Rostro"}
+    por_cliente: dict[tuple[int, str], list[dict]] = {}
+    for c in citas:
+        if c["estado"] == "hecha" and c["servicio"] in zonas:
+            por_cliente.setdefault((c["cliente_id"], zonas[c["servicio"]]), []).append(c)
+    elegidas, vistas = [], set()
+    for (cl, zona), cs in sorted(por_cliente.items(), key=lambda x: (-len(x[1]), x[0])):
+        if len(cs) >= 2 and cl not in vistas and len(elegidas) < 3:
+            elegidas.append((cl, zona, cs))
+            vistas.add(cl)
+    for k, (cl, zona, cs) in enumerate(elegidas):
+        primera, ultima = cs[0], cs[-1]
+        firmado = datetime.fromisoformat(primera["inicio"]) - timedelta(minutes=25)
+        consentimientos.firmar(conn, cl, archivos.CONSENTIMIENTO_FOTOS, _b64(firma_demo(100 + k)),
+                               primera["persona_id"], perfil_nombres, momento=firmado)
+        tomas = [("foto_antes", primera, 46)]
+        if len(cs) >= 3:  # una intermedia para ver la evolución
+            tomas.append(("foto_despues", cs[len(cs) // 2], 26))
+        tomas.append(("foto_despues", ultima, 12 + 4 * k))
+        for tipo, cita, manchas in tomas:
+            archivos.guardar(conn, carpeta_archivos, cl, tipo, _b64(foto_demo(200 + k, manchas)),
+                             cita["persona_id"], zona=zona, cita_id=cita["id"],
+                             momento=datetime.fromisoformat(cita["fin"]) - timedelta(minutes=2))
+
+
+def _b64(datos: bytes) -> str:
+    import base64
+
+    return base64.b64encode(datos).decode("ascii")

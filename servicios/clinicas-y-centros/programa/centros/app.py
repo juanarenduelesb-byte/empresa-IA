@@ -38,6 +38,7 @@ from . import (
     odontograma,
     perfiles,
     planes,
+    sesiones,
     stock,
     verifactu,
 )
@@ -382,6 +383,15 @@ class ServicioNuevo(_Entrada):
     precio_cent: int = Field(ge=0, le=10_000_000)
     necesita_sala: bool = True
     exento_iva: bool = False
+    consentimiento: str | None = Field(default=None, max_length=120)
+
+
+class NotaNueva(_Entrada):
+    texto: str = Field(min_length=1, max_length=2000)
+    cita_id: int | None = None
+    zona: str | None = Field(default=None, max_length=60)
+    ajustes: str | None = Field(default=None, max_length=300)
+    corrige_id: int | None = None
 
 
 class ServicioCambio(_Entrada):
@@ -391,6 +401,7 @@ class ServicioCambio(_Entrada):
     necesita_sala: bool | None = None
     exento_iva: bool | None = None
     activo: bool | None = None
+    consentimiento: str | None = Field(default=None, max_length=120)  # "" para que no pida ninguno
 
 
 class ProductoNuevo(_Entrada):
@@ -436,6 +447,15 @@ def _dia(texto: str | None) -> date:
         return date.fromisoformat(texto)
     except ValueError:
         raise DatoNoValido(f"Día no válido: «{texto}» (formato AAAA-MM-DD).") from None
+
+
+# Para cada cita (alias `ci`, servicio `se`): el consentimiento que pide el servicio, si el cliente no lo tiene
+# firmado y sin retirar. Sale en la agenda, en «Hoy» y en la ficha.
+SQL_FALTA_CONSENTIMIENTO = (
+    "CASE WHEN se.consentimiento IS NOT NULL AND NOT EXISTS (SELECT 1 FROM consentimiento co"
+    " WHERE co.cliente_id = ci.cliente_id AND co.plantilla = se.consentimiento AND NOT EXISTS"
+    " (SELECT 1 FROM consentimiento_revocado r WHERE r.consentimiento_id = co.id)) THEN se.consentimiento END"
+    " AS falta_consentimiento")
 
 
 def _filas(cursor) -> list[dict]:
@@ -573,6 +593,13 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             raise Prohibido(f"El módulo «{nombre}» no está activo en este sector.")
         return p
 
+    def consentimientos_del_centro() -> list[str]:
+        """Nombres de los consentimientos que el centro puede pedir en un servicio (ninguno sin el módulo)."""
+        perfil = con_perfil()
+        if "consentimientos" not in perfil.modulos:
+            return []
+        return [p["nombre"] for p in gestion_mod.plantillas(estado.conn, perfil, todas=True)]
+
     def gestion(s: Sesion) -> None:
         if s.rol not in ROLES_GESTION:
             raise Prohibido("Esto lo hace recepción o quien administra el centro.")
@@ -654,6 +681,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                 "agenda_por": perfil.agenda_por,
                 "campos_ficha": [c.model_dump() for c in perfil.campos_ficha],
                 "modulos": perfil.modulos,
+                "consentimientos": perfil.consentimientos,
                 "nota_precios": perfil.nota_precios,
                 "nota_iva": perfil.nota_iva,
             },
@@ -661,8 +689,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                 "SELECT id, nombre, rol, tiene_agenda FROM persona WHERE activa = 1 ORDER BY id")),
             "salas": _filas(conn.execute("SELECT id, nombre FROM sala WHERE activa = 1 ORDER BY id")),
             "servicios": _filas(conn.execute(
-                "SELECT id, nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo, exento_iva FROM servicio"
-                " WHERE activo = 1 ORDER BY nombre")),
+                "SELECT id, nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo, exento_iva,"
+                " consentimiento FROM servicio WHERE activo = 1 ORDER BY nombre")),
             "productos": _filas(conn.execute(
                 "SELECT id, nombre, precio_cent, stock, stock_minimo FROM producto WHERE activo = 1 ORDER BY nombre")),
             "formas_pago": list(caja.FORMAS),
@@ -672,13 +700,20 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.get("/api/agenda")
     def ver_agenda(s: Ses, conn: Conn, dia: str | None = None, vista: str = "dia", persona_id: int | None = None,
-                   estado: str | None = None):
+                   estado: str | None = None, por: str | None = None):
         """Agenda de un día o de la semana (lunes a domingo) que contiene `dia`, con filtro opcional por
-        profesional y por estado visible (pendiente, confirmada, en el centro, hecha, no vino, anulada)."""
+        profesional y por estado visible (pendiente, confirmada, en el centro, hecha, no vino, anulada).
+
+        `por` elige las columnas del día: «persona» o «sala» (cabinas, gabinetes); por sala solo en los sectores
+        que dan cita por profesional y sala. Sin `por`, lo que diga el perfil."""
         perfil = con_perfil()
         d = _dia(dia)
         if vista not in ("dia", "semana"):
             raise DatoNoValido("La vista tiene que ser «dia» o «semana».")
+        if por is not None and por not in ("persona", "sala"):
+            raise DatoNoValido("Las columnas van «por» persona o por sala.")
+        if por == "sala" and perfil.agenda_por == "profesional":
+            raise DatoNoValido(f"En este sector la agenda va por profesional, no por {perfil.sala.singular}.")
         if estado is not None and estado not in agenda.ESTADOS_VISIBLES:
             raise DatoNoValido(f"Estado no válido: «{estado[:30]}».")
         if persona_id is not None and not conn.execute(
@@ -692,7 +727,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             " cl.telefono AS telefono, cl.avisos AS avisos, cl.ficha AS ficha,"
             " se.nombre AS servicio, se.precio_cent AS precio_cent, pe.nombre AS persona, sa.nombre AS sala,"
             " EXISTS (SELECT 1 FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
-            "         WHERE l.cita_id = ci.id AND t.anulado = 0) AS cobrada"
+            "         WHERE l.cita_id = ci.id AND t.anulado = 0) AS cobrada, " + SQL_FALTA_CONSENTIMIENTO +
             " FROM cita ci JOIN cliente cl ON cl.id = ci.cliente_id JOIN servicio se ON se.id = ci.servicio_id"
             " JOIN persona pe ON pe.id = ci.persona_id LEFT JOIN sala sa ON sa.id = ci.sala_id"
             " WHERE substr(ci.inicio, 1, 10) BETWEEN ? AND ? AND (? IS NULL OR ci.persona_id = ?)"
@@ -718,9 +753,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                 dia_info["tramos_persona"] = _tramos(x, persona_id)
                 dia_info["ausencia"] = None if dia_info["festivo"] else agenda.cierre_del_dia(conn, x, persona_id)
             dias.append(dia_info)
-        columnas_por = "sala" if perfil.agenda_por == "sala" else "persona"
+        columnas_por = por or ("sala" if perfil.agenda_por == "sala" else "persona")
         if columnas_por == "sala":
             columnas = _filas(conn.execute("SELECT id, nombre FROM sala WHERE activa = 1 ORDER BY id"))
+            if vista == "dia" and any(c["sala_id"] is None for c in visibles):  # servicios que no usan cabina
+                columnas.append({"id": None, "nombre": f"Sin {perfil.sala.singular}"})
         else:
             columnas = _filas(conn.execute(
                 "SELECT id, nombre FROM persona WHERE activa = 1 AND tiene_agenda = 1 AND (? IS NULL OR id = ?)"
@@ -732,7 +769,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                     col["ausencia"] = None if festivo else agenda.cierre_del_dia(conn, d, col["id"])
         return {"dia": d.isoformat(), "vista": vista, "desde": desde.isoformat(), "hasta": hasta.isoformat(),
                 "dias": dias, "tramos": dias[0]["tramos"] if vista == "dia" else [],
-                "columnas_por": columnas_por, "columnas": columnas, "citas": visibles, "recuento": recuento,
+                "columnas_por": columnas_por, "columnas": columnas,
+                "puede_por_sala": perfil.agenda_por != "profesional", "citas": visibles, "recuento": recuento,
                 "filtro": {"persona_id": persona_id, "estado": estado},
                 "caja_cerrada": caja.caja_cerrada(conn, d.isoformat())}
 
@@ -777,7 +815,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             " ci.confirmada_en, TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente, cl.telefono, cl.avisos,"
             " se.nombre AS servicio, se.precio_cent, pe.nombre AS persona,"
             " EXISTS (SELECT 1 FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
-            "         WHERE l.cita_id = ci.id AND t.anulado = 0) AS cobrada"
+            "         WHERE l.cita_id = ci.id AND t.anulado = 0) AS cobrada, " + SQL_FALTA_CONSENTIMIENTO +
             " FROM cita ci JOIN cliente cl ON cl.id = ci.cliente_id JOIN servicio se ON se.id = ci.servicio_id"
             " JOIN persona pe ON pe.id = ci.persona_id"
             " WHERE substr(ci.inicio, 1, 10) = ? AND ci.estado != 'anulada' ORDER BY ci.inicio", (di,)))
@@ -818,6 +856,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                 " ORDER BY nombre")),
             "cumpleanos": cumple,
             "citas_proximos_7_dias": semana,
+            # Citas de hoy que aún no se han hecho y piden un consentimiento que el cliente no ha firmado.
+            "consentimientos_que_faltan": [c for c in citas if c["falta_consentimiento"]
+                                           and c["estado"] == "pendiente"],
             "avisos_por_mandar": por_mandar,
             "sin_cobrar_anteriores": anteriores,
         }
@@ -866,7 +907,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             "SELECT ci.id, ci.inicio, ci.fin, ci.estado, ci.llego_en, ci.confirmada_en, ci.persona_id, ci.servicio_id,"
             " ci.notas, se.nombre AS servicio, se.precio_cent, pe.nombre AS persona, sa.nombre AS sala,"
             " (SELECT t.numero FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
-            "  WHERE l.cita_id = ci.id AND t.anulado = 0) AS ticket_numero"
+            "  WHERE l.cita_id = ci.id AND t.anulado = 0) AS ticket_numero, " + SQL_FALTA_CONSENTIMIENTO +
             " FROM cita ci JOIN servicio se ON se.id = ci.servicio_id JOIN persona pe ON pe.id = ci.persona_id"
             " LEFT JOIN sala sa ON sa.id = ci.sala_id"
             " WHERE ci.cliente_id = ? ORDER BY ci.inicio DESC LIMIT 100", (cliente_id,)))
@@ -1172,6 +1213,32 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         return Response(datos, media_type=fila["mime"],
                         headers={"Content-Disposition": f'inline; filename="archivo-{archivo_id}"'})
 
+    # --- Notas de sesión (estética) ---
+
+    @app.get("/api/clientes/{cliente_id}/notas")
+    def ver_notas(cliente_id: int, s: Ses, conn: Conn):
+        modulo("notas_sesion")
+        clinico(s)  # como el odontograma: profesionales y dirección (recepción no: pueden llevar datos de salud)
+        _cliente_existe(conn, cliente_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return {"notas": sesiones.de_cliente(conn, cliente_id),
+                "citas": sesiones.citas_para_nota(conn, cliente_id, _ahora()[:10] + "T23:59")}
+
+    @app.post("/api/clientes/{cliente_id}/notas", status_code=201)
+    def nueva_nota(cliente_id: int, datos: NotaNueva, s: Ses, conn: Conn):
+        modulo("notas_sesion")
+        clinico(s)
+        if datos.cita_id is not None:
+            inicio = conn.execute("SELECT inicio FROM cita WHERE id = ?", (datos.cita_id,)).fetchone()
+            if inicio and inicio["inicio"][:10] > _ahora()[:10]:
+                raise DatoNoValido("Esa cita todavía no ha llegado: la nota se escribe el día de la sesión.")
+        with db.transaccion(conn):
+            nota_id = sesiones.escribir(conn, cliente_id, s.persona_id, datos.texto, cita_id=datos.cita_id,
+                                        zona=datos.zona, ajustes=datos.ajustes, corrige_id=datos.corrige_id,
+                                        momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": nota_id, "notas": sesiones.de_cliente(conn, cliente_id)}
+
     # --- Consentimientos ---
 
     @app.get("/api/consentimientos/plantillas")
@@ -1430,6 +1497,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             "horario": gestion_mod.horario_centro(conn),
             "festivos": gestion_mod.festivos(conn),
             "nota_iva": perfil.nota_iva,
+            "consentimientos": consentimientos_del_centro(),
         }
 
     @app.post("/api/gestion/personas", status_code=201)
@@ -1497,12 +1565,14 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.post("/api/gestion/servicios", status_code=201)
     def nuevo_servicio(datos: ServicioNuevo, s: Ses, conn: Conn):
         direccion(s)
-        return {"id": gestion_mod.alta_servicio(conn, **datos.model_dump())}
+        return {"id": gestion_mod.alta_servicio(conn, **datos.model_dump(),
+                                                consentimientos_validos=consentimientos_del_centro())}
 
     @app.patch("/api/gestion/servicios/{servicio_id}")
     def cambia_servicio(servicio_id: int, datos: ServicioCambio, s: Ses, conn: Conn):
         direccion(s)
-        gestion_mod.cambiar_servicio(conn, servicio_id, **datos.model_dump(exclude_none=True))
+        gestion_mod.cambiar_servicio(conn, servicio_id, **datos.model_dump(exclude_none=True),
+                                     consentimientos_validos=consentimientos_del_centro())
         return {"servicios": gestion_mod.servicios(conn)}
 
     @app.post("/api/gestion/productos", status_code=201)

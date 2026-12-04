@@ -1,7 +1,7 @@
 ---
 tipo: "habilidad"
 id: "decision-registro"
-usan: 4
+usan: 5
 estado: "draft"
 tags:
   - "habilidad"
@@ -33,6 +33,7 @@ Bloque Markdown listo para pegar en DECISIONS.md.
 ## Quién la usa
 
 - [CEO digital](../../knowledge/agentes/ceo.md)
+- [Plan y seguimiento](../../knowledge/agentes/pmo.md)
 - [Registro de decisiones](../../knowledge/agentes/dec.md)
 - [Arquitecto técnico](../../knowledge/agentes/ingj.md)
 - [Administración](../../knowledge/agentes/admj.md)

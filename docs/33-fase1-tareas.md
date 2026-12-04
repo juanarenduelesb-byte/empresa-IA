@@ -22,7 +22,7 @@ Rama: **`fase-1-agentes`** (nunca `main`). Mandato: [docs/32](32-mandato-agentes
 ## Tareas
 
 - [x] F0 · Base: esquema, prueba de calidad, CEO modelo, referencia copiada (04/12, de día).
-- [ ] F1 · (en curso desde 04/12 20:09) Dirección: `pmo` (absorbe `dec`) y `bib`. Referencias: `project-management/project-manager-senior.md`, `project-management/project-management-project-shepherd.md`, `project-management/project-management-meeting-notes-specialist.md`, `specialized/specialized-chief-of-staff.md`, `specialized/zk-steward.md`.
+- [x] F1 · (hecha el 04/12 20:14) Dirección: `pmo` (absorbe `dec`) y `bib`. Referencias: `project-management/project-manager-senior.md`, `project-management/project-management-project-shepherd.md`, `project-management/project-management-meeting-notes-specialist.md`, `specialized/specialized-chief-of-staff.md`, `specialized/zk-steward.md`.
 - [ ] F2 · Comercial: `comj` (absorbe `val` y `cont`), `pros`, `prop` y `exito`. Referencias: `sales/sales-discovery-coach.md`, `sales/sales-deal-strategist.md`, `sales/sales-proposal-strategist.md`, `sales/sales-outbound-strategist.md`, `sales/sales-account-strategist.md`, `specialized/customer-success-manager.md`, `marketing/` (el de contenido B2B que mejor encaje).
 - [ ] F3 · Procesos: `proj`, `dat` y `kpi`. Referencias: `specialized/specialized-workflow-architect.md`, `specialized/automation-governance-architect.md`, `testing/testing-workflow-optimizer.md`, `engineering/engineering-ai-data-remediation-engineer.md`, `support/support-analytics-reporter.md`.
 - [ ] F4 · Ingeniería (1): `ingj`, `back` e `ia`. Referencias: `engineering/engineering-software-architect.md`, `engineering/engineering-backend-architect.md`, `engineering/engineering-ai-engineer.md`, `engineering/engineering-prompt-engineer.md`, `specialized/specialized-model-qa.md`, `engineering/engineering-multi-agent-systems-architect.md`.
@@ -36,3 +36,4 @@ Rama: **`fase-1-agentes`** (nunca `main`). Mandato: [docs/32](32-mandato-agentes
 | Fecha y hora | Tanda | Qué se hizo |
 |---|---|---|
 | 04/12 20:00 | De día (Claude con Juan) | F0: análisis (docs/32), D-026 aprobada, D-045, esquema ampliado en `agentes.py`, `tests/test_calidad_agentes.py` (rúbrica de 10 dimensiones), fichas generadas con las secciones nuevas, CEO modelo con versión 2 de sus instrucciones propuesta, referencia `referencias/agency-agents/` (MIT) fuera del cerebro |
+| 04/12 20:14 | Tanda programada (Claude) | F1: `pmo` (absorbe `dec`: entradas de DECISIONS.md, análisis de opciones, pendientes y P12) y `bib` con la rúbrica completa y `revision="fase-1"`; `bib` colabora con `pmo` en lugar de `dec`; versión 1 de instrucciones propuesta para los dos (la activa un socio); fichas, oficina y cerebro regenerados; `comprobar.sh` en verde |

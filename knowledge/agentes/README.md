@@ -7,9 +7,9 @@
 ## Dirección
 
 - [CEO digital](ceo.md) · jefe: Recibir cada encargo, rellenar el contrato de tarea, decidir con una de las cinco decisiones, asignar al agente adecuado y vigilar hasta el cierre. Coordina; no ejecuta acciones privilegiadas ni aprueba las suyas.
-- [Plan y seguimiento](pmo.md): Que el plan de 12 semanas y cada proyecto avancen sin sorpresas: estado real, riesgos con dueño y recortes propuestos a tiempo.
+- [Plan y seguimiento](pmo.md): Que el plan de 12 semanas y cada proyecto avancen sin sorpresas: estado real con evidencia, riesgos con dueño, decisiones registradas a tiempo y recortes propuestos antes de que sean caros.
 - [Registro de decisiones](dec.md): Que toda decisión estructural quede registrada con fecha, motivo y estado, y que las pendientes tengan fecha límite.
-- [Bibliotecario](bib.md): Que el cerebro sea fiable: fichas con fuente y fecha, sin duplicados ni contradicciones, y que lo aprendido en cada proyecto vuelva a la base común sin datos de clientes.
+- [Bibliotecario](bib.md): Que el cerebro sea fiable: fichas con fuente y fecha, sin duplicados ni contradicciones, que se encuentren cuando hacen falta y que lo aprendido en cada proyecto vuelva a la base común sin datos de clientes.
 
 ## Comercial y clientes
 

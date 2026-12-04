@@ -58,17 +58,17 @@ De 34 agentes se proponen mantener 22, fusionar 5 y retirar 7. De 65 habilidades
 | Habilidad | La usan hoy | Veredicto | Procesos · métrica, o motivo |
 |---|---|---|---|
 | Voz y formato de Varios (`marca-varios`) | pmo, comj, prop, cont, ux, exito | mantener | P11, P31 · Criterio de claridad de la rúbrica C3 en 4 o más en los entregables |
-| Separar hecho, hipótesis y propuesta (`hecho-hipotesis-propuesta`) | ceo, dec, bib, comj, val, pros, prop, cont, dat, kpi, ia, calj, fin, seg, cfo, conta, ux | mantener | P02, P09, P13 · Cifras sin fuente ni etiqueta en entregables revisados (objetivo: 0; es bloqueante en la rúbrica C3) |
+| Separar hecho, hipótesis y propuesta (`hecho-hipotesis-propuesta`) | ceo, pmo, dec, bib, comj, val, pros, prop, cont, dat, kpi, ia, calj, fin, seg, cfo, conta, ux | mantener | P02, P09, P13 · Cifras sin fuente ni etiqueta en entregables revisados (objetivo: 0; es bloqueante en la rúbrica C3) |
 | Leer y citar el cerebro (`citar-cerebro`) | bib | mantener | P04 · Respuestas con al menos una cita a una ruta que existe · Hoy solo la tiene el Bibliotecario; la propuesta es que P04 la aplique a todos los encargos. |
 | Acta de reunión (`acta-reunion`) | pmo, dec, val, exito | mantener | P12, P32 · Siguientes pasos con responsable y fecha (100 %) |
-| Entrada de DECISIONS.md (`decision-registro`) | ceo, dec, ingj, admj | mantener | P12, P25 · Entradas de DECISIONS.md con motivo, alternativas y estado · Absorbe «adr». |
+| Entrada de DECISIONS.md (`decision-registro`) | ceo, pmo, dec, ingj, admj | mantener | P12, P25 · Entradas de DECISIONS.md con motivo, alternativas y estado · Absorbe «adr». |
 | Contrato de tarea (`contrato-de-tarea`) | ceo | mantener | P01, P02 · Encargos con contrato de tarea completo: confirmado, inferido y desconocido |
 | Las cinco decisiones del CEO (`cinco-decisiones`) | ceo | mantener | P02 · Acierto de decisión en el banco del Control A |
 | Plan con responsables y criterio (`plan-con-criterio`) | ceo, pmo, comj, proj, admj | mantener | P05 · Tareas del plan con criterio de aceptación comprobable |
 | Consultar el histórico antes de hacer (`consultar-historico`) | ceo | mantener | P04, P05 · Encargos parecidos a uno anterior en los que se cita el precedente |
 | Seguimiento semanal del plan (`plan-semanal`) | pmo | mantener | P05, P38 · Semanas con «hecho cuando» cumplido y con evidencia |
 | Registro RAID (`raid`) | pmo | mantener | P05, P38 · Riesgos con dueño y fecha de revisión, y cerrados a tiempo |
-| Análisis de opciones para decidir (`analisis-opciones`) | dec, cfo | mantener | P12, P33 · Decisiones que se presentan con al menos dos alternativas y lo que cuesta cada una |
+| Análisis de opciones para decidir (`analisis-opciones`) | pmo, dec, cfo | mantener | P12, P33 · Decisiones que se presentan con al menos dos alternativas y lo que cuesta cada una |
 | Ficha de conocimiento (`ficha-conocimiento`) | bib | mantener | P13 · Fichas con fuente, fecha y estado |
 | Contraste de fuentes (`contraste-fuentes`) | bib, leg, prov, ase, fnz, cump | mantener | P04, P13 · Afirmaciones críticas (legales, plazos, cifras) con dos fuentes («validated») |
 | Cualificación de oportunidad (`cualificacion-oportunidad`) | comj | mantener | P31 · Oportunidades con go/no-go y motivo |
@@ -173,7 +173,7 @@ Procesos con un solo agente: P04, P06, P08, P12, P13, P16, P18, P20, P21, P22, P
 
 ## Qué cambiaría en `agentes.py` si se aprueba
 
-- **Registro de decisiones** pasa a **Plan y seguimiento**, que recibe `decision-registro`, `analisis-opciones`, `hecho-hipotesis-propuesta`.
+- **Registro de decisiones** pasa a **Plan y seguimiento**.
 - **Validación** pasa a **Jefe comercial**, que recibe `entrevista-descubrimiento`, `sintesis-entrevistas`, `acta-reunion`.
 - **Contenido** pasa a **Jefe comercial**.
 - **Cumplimiento normativo** pasa a **Legal y privacidad**, que recibe `inventario-ia`, `registro-tratamientos`, `alfabetizacion-ia`.

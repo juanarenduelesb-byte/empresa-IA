@@ -1,7 +1,7 @@
 ---
 tipo: "habilidad"
 id: "hecho-hipotesis-propuesta"
-usan: 17
+usan: 18
 estado: "draft"
 tags:
   - "habilidad"
@@ -32,6 +32,7 @@ Texto con las tres capas distinguibles y una lista final de lo que está [POR CO
 ## Quién la usa
 
 - [CEO digital](../../knowledge/agentes/ceo.md)
+- [Plan y seguimiento](../../knowledge/agentes/pmo.md)
 - [Registro de decisiones](../../knowledge/agentes/dec.md)
 - [Bibliotecario](../../knowledge/agentes/bib.md)
 - [Jefe comercial](../../knowledge/agentes/comj.md)

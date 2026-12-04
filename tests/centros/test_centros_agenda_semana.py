@@ -166,7 +166,9 @@ def test_ficha_con_linea_de_tiempo_y_documentos(centro):
     assert all(x["tipo"] == "factura" for x in d["documentos"])
     # Una factura nueva del cliente aparece como documento, la primera de la lista.
     t = next(t for t in d["tickets"] if facturacion.factura_vigente(conn, t["id"]) is None)
-    r = http.post("/api/facturas", headers=cab, json={"ticket_id": t["id"], "tipo": "simplificada"})
+    # Con fecha de hoy, como hace la pantalla (un ticket de otro día no puede ir hacia atrás en la serie).
+    r = http.post("/api/facturas", headers=cab, json={"ticket_id": t["id"], "tipo": "simplificada",
+                                                      "fecha": AHORA.date().isoformat()})
     assert r.status_code == 201, r.text
     docs = http.get(f"/api/clientes/{cli}", headers=cab).json()["documentos"]
     assert len(docs) == antes + 1 and r.json()["codigo"] in [x["titulo"][8:] for x in docs]

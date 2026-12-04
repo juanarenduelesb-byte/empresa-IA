@@ -2,14 +2,14 @@
 tipo: "mapa"
 comunidad: 9
 miembros: 37
-cohesion: 0.29
+cohesion: 0.3
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 9 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Flujo ceo
 
-37 nodos agrupados por el algoritmo de Louvain. Cohesión 0.29.
+37 nodos agrupados por el algoritmo de Louvain. Cohesión 0.3.
 
 ## Documentos
 
@@ -33,8 +33,8 @@ tags:
 - [[docs/atlas/04-ejecucion|04 · Ejecución: motor de procesos, agentes y herramientas]]
 - [[docs/atlas/16-estados|16 · Estados de un encargo]]
 - [[docs/atlas/05-gateway|05 · Puerta de herramientas]]
-- [[docs/atlas/09-calidad|09 · Calidad, evaluación y aprobación humana]]
 - [[docs/atlas/03-decisiones-ceo|03 · Las cinco decisiones del CEO]]
+- [[docs/atlas/09-calidad|09 · Calidad, evaluación y aprobación humana]]
 - [[docs/atlas/00-arquitectura|00 · Arquitectura del cerebro digital]]
 - [[docs/atlas/15-componentes|15 · Conversación entre componentes]]
 - [[docs/atlas/01-organizacion|01 · Organización: modelo matricial]]

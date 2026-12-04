@@ -22,8 +22,8 @@ tags:
 - [[negocio/_texto/knowledge/administracion-finanzas/hojas/precio-y-caja.xlsx|precio-y-caja.xlsx]]
 - [[negocio/finanzas/README|Finanzas]]
 - [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
-- [[negocio/finanzas/precios/README|Precios]]
 - [[negocio/plantillas/ficha|Nombre del modelo o documento]]
+- [[negocio/finanzas/precios/README|Precios]]
 - [[negocio/finanzas/modelos/README|Modelos financieros]]
 - [[negocio/plantillas/README|Plantillas de negocio]]
 

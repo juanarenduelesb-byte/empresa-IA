@@ -31,7 +31,10 @@ def test_claves_ajenas_activas(conn):
 def test_pin_se_guarda_con_hash_y_se_comprueba(conn):
     guardados = [f["pin_hash"] for f in conn.execute("SELECT pin_hash FROM persona")]
     assert all(h.startswith("scrypt$") for h in guardados)
-    assert not any("4821" in h or "5937" in h for h in guardados)
+    # El PIN no va en claro en ningún campo (buscarlo como subcadena fallaba a veces: la sal y el hash en
+    # hexadecimal pueden contener «4821» por azar).
+    assert not any(pin in h.split("$") for h in guardados for pin in ("4821", "5937"))
+    assert all(len(h.split("$")) == 6 and len(h.split("$")[5]) == 64 for h in guardados)
     admin = conn.execute("SELECT pin_hash FROM persona WHERE rol = 'admin'").fetchone()["pin_hash"]
     assert seguridad.comprobar_pin("4821", admin)
     assert not seguridad.comprobar_pin("4822", admin)

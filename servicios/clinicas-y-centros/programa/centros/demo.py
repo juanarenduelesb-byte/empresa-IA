@@ -115,6 +115,15 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
         conn.execute("UPDATE producto SET stock = 1 WHERE id = ?", (primer_producto["id"],))
     conn.commit()
 
+    from . import gestion
+
+    # Horario propio: la tercera profesional solo trabaja por la mañana (se ve en la agenda y en Gestión).
+    ultima = conn.execute("SELECT id FROM persona WHERE tiene_agenda = 1 ORDER BY id DESC").fetchone()
+    if ultima and conn.execute("SELECT COUNT(*) FROM persona WHERE tiene_agenda = 1").fetchone()[0] >= 3:
+        mananas = [t for t in gestion.horario_centro(conn) if t["abre"] < "14:00"]
+        gestion.guardar_horario_persona(conn, ultima["id"],
+                                        [{**t, "cierra": min(t["cierra"], "14:00")} for t in mananas])
+
     hoy = ahora.date()
     clientes = []
     vistos = set()
@@ -207,6 +216,13 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
                 cobrar_cita(cid)
         elif ini <= ahora:
             agenda.marcar_llegada(conn, cid, c["inicio"])
+
+    # Días cerrados de ejemplo: vacaciones de un profesional la semana que viene y un festivo más adelante.
+    admin = conn.execute("SELECT id FROM persona WHERE rol = 'admin' ORDER BY id").fetchone()["id"]
+    vacaciones = dia_hoy + timedelta(days=8)
+    gestion.anadir_festivo(conn, vacaciones.isoformat(), (vacaciones + timedelta(days=2)).isoformat(), "Vacaciones",
+                           admin, persona_id=profesionales[1])
+    gestion.anadir_festivo(conn, (dia_hoy + timedelta(days=15)).isoformat(), None, "Fiesta local", admin)
 
     # La semana que viene, con la agenda a medio llenar.
     for d in range(1, 11):

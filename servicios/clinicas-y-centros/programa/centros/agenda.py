@@ -86,7 +86,7 @@ def solapes(
     return [f["id"] for f in conn.execute(sql, (*valores, fin, inicio, *OCUPAN, excluir_cita))]
 
 
-def tramos_del_dia(conn: sqlite3.Connection, dia: date) -> list[tuple[datetime, datetime]]:
+def _tramos_centro(conn: sqlite3.Connection, dia: date) -> list[tuple[datetime, datetime]]:
     filas = conn.execute(
         "SELECT abre, cierra FROM horario WHERE dia_semana = ? ORDER BY abre", (dia.weekday(),)
     ).fetchall()
@@ -94,8 +94,65 @@ def tramos_del_dia(conn: sqlite3.Connection, dia: date) -> list[tuple[datetime, 
     return [(a_fecha(f"{base}T{f['abre']}"), a_fecha(f"{base}T{f['cierra']}")) for f in filas]
 
 
-def dentro_de_horario(conn: sqlite3.Connection, inicio: datetime, fin: datetime) -> bool:
-    return any(a <= inicio and fin <= c for a, c in tramos_del_dia(conn, inicio.date()))
+def cierre_del_dia(conn: sqlite3.Connection, dia: date, persona_id: int | None = None) -> str | None:
+    """Motivo si ese día no hay citas: festivo del centro o, si se dice persona, su ausencia."""
+    fila = conn.execute(
+        "SELECT motivo FROM festivo WHERE fecha = ? AND (persona_id IS NULL OR persona_id IS ?)"
+        " ORDER BY persona_id IS NOT NULL LIMIT 1", (dia.isoformat(), persona_id)).fetchone()
+    return fila["motivo"] if fila else None
+
+
+def tiene_horario_propio(conn: sqlite3.Connection, persona_id: int) -> bool:
+    fila = conn.execute("SELECT 1 FROM horario_persona WHERE persona_id = ? LIMIT 1", (persona_id,)).fetchone()
+    return fila is not None
+
+
+def _cruce(a: list[tuple[datetime, datetime]], b: list[tuple[datetime, datetime]]) -> list[tuple[datetime, datetime]]:
+    """Lo que se solapa de dos listas de tramos (las dos ordenadas o no; el resultado, ordenado)."""
+    salida = []
+    for a0, a1 in a:
+        for b0, b1 in b:
+            ini, fin = max(a0, b0), min(a1, b1)
+            if ini < fin:
+                salida.append((ini, fin))
+    return sorted(salida)
+
+
+def tramos_del_dia(conn: sqlite3.Connection, dia: date,
+                   persona_id: int | None = None) -> list[tuple[datetime, datetime]]:
+    """Tramos abiertos de un día. Sin persona, los del centro (nada si es festivo). Con persona, los suyos: nada
+    si está ausente; su horario propio cruzado con el del centro, o el del centro si no tiene horario propio."""
+    if cierre_del_dia(conn, dia, persona_id):
+        return []
+    centro = _tramos_centro(conn, dia)
+    if persona_id is None or not tiene_horario_propio(conn, persona_id):
+        return centro
+    base = dia.isoformat()
+    propios = [(a_fecha(f"{base}T{f['abre']}"), a_fecha(f"{base}T{f['cierra']}")) for f in conn.execute(
+        "SELECT abre, cierra FROM horario_persona WHERE persona_id = ? AND dia_semana = ? ORDER BY abre",
+        (persona_id, dia.weekday()))]
+    return _cruce(propios, centro)
+
+
+def dentro_de_horario(conn: sqlite3.Connection, inicio: datetime, fin: datetime, persona_id: int | None = None) -> bool:
+    return any(a <= inicio and fin <= c for a, c in tramos_del_dia(conn, inicio.date(), persona_id))
+
+
+def por_que_fuera(conn: sqlite3.Connection, inicio: datetime, fin: datetime, persona_id: int | None) -> str | None:
+    """Explica por qué no cabe una cita en el horario (o None si cabe)."""
+    dia = inicio.date()
+    festivo = cierre_del_dia(conn, dia)
+    if festivo:
+        return f"Ese día el centro está cerrado ({festivo})."
+    if not dentro_de_horario(conn, inicio, fin):
+        return "La cita queda fuera del horario del centro."
+    if persona_id is not None and not dentro_de_horario(conn, inicio, fin, persona_id):
+        nombre = conn.execute("SELECT nombre FROM persona WHERE id = ?", (persona_id,)).fetchone()["nombre"]
+        ausencia = cierre_del_dia(conn, dia, persona_id)
+        if ausencia:
+            return f"{nombre} no trabaja ese día ({ausencia})."
+        return f"{nombre} no trabaja a esa hora."
+    return None
 
 
 def _validar_hueco(conn, persona_id, sala_id, servicio, inicio_dt, excluir_cita=None, forzar_horario=False):
@@ -105,8 +162,10 @@ def _validar_hueco(conn, persona_id, sala_id, servicio, inicio_dt, excluir_cita=
         raise DatoNoValido(f"El servicio «{servicio['nombre']}» necesita sala.")
     if sala_id is not None:
         _comprobar_sala(conn, sala_id)
-    if not forzar_horario and not dentro_de_horario(conn, inicio_dt, fin_dt):
-        raise FueraDeHorario("La cita queda fuera del horario del centro.")
+    if not forzar_horario:
+        motivo = por_que_fuera(conn, inicio_dt, fin_dt, persona_id)
+        if motivo:
+            raise FueraDeHorario(motivo)
     inicio, fin = a_texto(inicio_dt), a_texto(fin_dt)
     de_persona = solapes(conn, inicio, fin, persona_id=persona_id, excluir_cita=excluir_cita)
     if de_persona:
@@ -225,14 +284,17 @@ def huecos(
     desde_dt = a_fecha(desde)
     for d in range(dias):
         dia = desde_dt.date() + timedelta(days=d)
+        de_cada = {p: tramos_del_dia(conn, dia, p) for p in personas}  # horario propio, ausencias
         for abre, cierra in tramos_del_dia(conn, dia):
             momento = abre
             while momento < desde_dt:
                 momento += timedelta(minutes=paso_min)
             while momento + duracion <= cierra:
                 ini, fin = a_texto(momento), a_texto(momento + duracion)
-                if not (uno_por_hora and ini[:13] in horas_dadas):
-                    hueco = _libre(conn, ini, fin, personas, salas)
+                trabajan = [p for p in personas
+                            if any(a <= momento and momento + duracion <= c for a, c in de_cada[p])]
+                if trabajan and not (uno_por_hora and ini[:13] in horas_dadas):
+                    hueco = _libre(conn, ini, fin, trabajan, salas)
                     if hueco:
                         encontrados.append(Hueco(ini, fin, *hueco))
                         horas_dadas.add(ini[:13])

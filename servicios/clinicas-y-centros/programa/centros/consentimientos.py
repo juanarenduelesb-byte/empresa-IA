@@ -89,11 +89,21 @@ def firmar(
     nombres_perfil: list[str],
     explicacion: str | None = None,
     momento: datetime | None = None,
+    disponibles_centro: list[dict] | None = None,
 ) -> int:
-    """Guarda el consentimiento firmado. `nombres_perfil`: consentimientos que el sector permite."""
-    if plantilla not in nombres_perfil:
-        raise DatoNoValido(f"Este sector no tiene el consentimiento «{plantilla}».")
-    datos = plantillas().get(plantilla)
+    """Guarda el consentimiento firmado. `nombres_perfil`: consentimientos que el sector permite.
+
+    `disponibles_centro` (de `gestion.plantillas`): las plantillas activas del centro, con sus cambios y las
+    propias; si se pasa, manda sobre `nombres_perfil` y el archivo del programa.
+    """
+    if disponibles_centro is not None:
+        datos = next((p for p in disponibles_centro if p["nombre"] == plantilla), None)
+        if datos is None:
+            raise DatoNoValido(f"El centro no tiene activo el consentimiento «{plantilla[:80]}».")
+    else:
+        if plantilla not in nombres_perfil:
+            raise DatoNoValido(f"Este sector no tiene el consentimiento «{plantilla}».")
+        datos = plantillas().get(plantilla)
     if datos is None:
         raise DatoNoValido(f"El consentimiento «{plantilla}» todavía no tiene texto.")
     explicacion = (explicacion or "").strip() or None

@@ -102,41 +102,72 @@ async function inicio() {
 }
 
 function filaPersona(i) {
-  return h("div", { class: "fila persona-alta" },
-    h("label", {}, "Nombre", h("input", { name: `nombre${i}`, required: true, maxlength: 120 })),
+  const fila = h("div", { class: "fila persona-alta" },
+    h("label", {}, "Nombre", h("input", { name: `nombre${i}`, required: i === 0, maxlength: 120, autocomplete: "off", placeholder: i === 0 ? "Quien dirige el centro" : "" })),
     h("label", {}, "Rol", h("select", { name: `rol${i}` },
-      h("option", { value: "admin" }, "Administración"), h("option", { value: "profesional", selected: i > 0 }, "Profesional"),
+      h("option", { value: "admin", selected: i === 0 }, "Dirección"), h("option", { value: "profesional", selected: i > 0 }, "Profesional"),
       h("option", { value: "recepcion" }, "Recepción"))),
-    h("label", {}, "PIN (4 a 8 cifras)", h("input", { name: `pin${i}`, inputmode: "numeric", pattern: "[0-9]{4,8}", required: true, autocomplete: "off" })),
-    h("label", { class: "casilla" }, h("input", { type: "checkbox", name: `agenda${i}`, checked: i > 0 }), "Tiene agenda"));
+    h("label", {}, "PIN (4 a 8 cifras)", h("input", { name: `pin${i}`, inputmode: "numeric", pattern: "[0-9]{4,8}", maxlength: 8, autocomplete: "off" })),
+    h("label", { class: "casilla" }, h("input", { type: "checkbox", name: `agenda${i}`, checked: i > 0 }), "Tiene agenda"),
+    i > 0 ? h("button", { type: "button", class: "icono", "aria-label": "Quitar esta persona", title: "Quitar", onclick: () => fila.remove() }, "×") : h("span", { class: "hueco-icono" }));
+  return fila;
 }
 
+// Primer arranque: centro, equipo, horario y salas en una sola pantalla (todo se puede cambiar luego en Gestión).
 function pintaArranque(est) {
   let n = 2;
+  const sectores = Object.fromEntries(est.sectores.map((x) => [x.sector, x]));
   const equipo = h("div", {}, filaPersona(0), filaPersona(1));
-  const form = h("form", { class: "tarjeta" },
-    h("h1", {}, "Primer arranque"),
-    h("p", { class: "vacio" }, "Elige el sector, pon el nombre del centro y da de alta al equipo. Cada persona entra con su PIN."),
-    h("label", {}, "Sector", h("select", { name: "sector" }, est.sectores.map((s) => h("option", { value: s.sector }, `${s.nombre} (${s.sala})`)))),
-    h("label", {}, "Nombre del centro", h("input", { name: "nombre", required: true, maxlength: 120 })),
+  const horario = editorHorario([0, 1, 2, 3, 4].flatMap((d) => [{ dia_semana: d, abre: "09:30", cierra: "14:00" }, { dia_semana: d, abre: "16:00", cierra: "20:00" }]).concat([{ dia_semana: 5, abre: "09:30", cierra: "14:00" }]));
+  const listaSalas = h("ul", { class: "lista-salas" });
+  const tituloSalas = h("h2", {});
+  const sector = h("select", { name: "sector" }, est.sectores.map((x) => h("option", { value: x.sector }, x.nombre)));
+  let salasTocadas = false;
+  const filaSala = (nombre) => {
+    const li = h("li", {}, h("input", { value: nombre, maxlength: 60, "aria-label": "Nombre", oninput: () => { salasTocadas = true; } }),
+      h("button", { type: "button", class: "icono", "aria-label": "Quitar", title: "Quitar", onclick: () => { salasTocadas = true; li.remove(); } }, "×"));
+    return li;
+  };
+  const ponSalas = () => {
+    const x = sectores[sector.value];
+    tituloSalas.textContent = `4. ${mayus(x.salas)}`;
+    if (!salasTocadas) listaSalas.replaceChildren(...Array.from({ length: x.salas_por_defecto }, (_, i) => filaSala(`${mayus(x.sala)} ${i + 1}`)));
+  };
+  sector.addEventListener("change", ponSalas);
+  const form = h("form", { class: "tarjeta arranque" },
+    h("h1", {}, "Pon en marcha tu centro"),
+    h("p", { class: "tenue" }, "Cuatro pasos y listo. Todo se puede cambiar después en Gestión."),
+    h("h2", {}, "1. Tu centro"),
+    h("div", { class: "fila" }, h("label", {}, "Sector", sector), h("label", {}, "Nombre del centro", h("input", { name: "nombre", required: true, maxlength: 120 }))),
     h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "ejemplos", checked: true }), "Cargar servicios y productos de ejemplo (precios inventados que luego cambias)"),
-    h("h2", {}, "Equipo"), equipo,
-    h("div", { class: "acciones" },
-      h("button", { type: "button", class: "secundario", onclick: () => equipo.append(filaPersona(n++)) }, "Añadir persona"),
-      h("button", { type: "submit" }, "Crear el centro")));
+    h("h2", {}, "2. Equipo"), h("p", { class: "tenue pequeno" }, "Cada persona entra con su nombre y su PIN. Hace falta al menos una de dirección."), equipo,
+    h("button", { type: "button", class: "secundario pequeno", onclick: () => equipo.append(filaPersona(n++)) }, "+ Añadir persona"),
+    h("h2", {}, "3. Horario"), h("p", { class: "tenue pequeno" }, "Solo se dan citas dentro del horario. Los festivos se marcan después."), horario.nodo,
+    tituloSalas, h("p", { class: "tenue pequeno" }, "Dos citas no comparten el mismo sitio a la misma hora."), listaSalas,
+    h("button", { type: "button", class: "secundario pequeno", onclick: () => { salasTocadas = true; listaSalas.append(filaSala(`${mayus(sectores[sector.value].sala)} ${listaSalas.children.length + 1}`)); } }, "+ Añadir"),
+    h("div", { class: "acciones" }, h("button", { type: "submit", class: "grande" }, "Crear el centro")));
+  ponSalas();
   form.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
     const personas = [];
     for (let i = 0; i < n; i++) {
+      if (!form.elements[`nombre${i}`]) continue;
       const nombre = valor(form, `nombre${i}`);
       if (!nombre) continue;
-      personas.push({ nombre, rol: valor(form, `rol${i}`), pin: valor(form, `pin${i}`), tiene_agenda: form.elements[`agenda${i}`].checked });
+      const pin = valor(form, `pin${i}`);
+      if (!/^[0-9]{4,8}$/.test(pin)) throw new Error(`Falta el PIN de ${nombre} (de 4 a 8 cifras).`);
+      personas.push({ nombre, rol: valor(form, `rol${i}`), pin, tiene_agenda: form.elements[`agenda${i}`].checked });
     }
-    await api("POST", "/api/arranque", { sector: valor(form, "sector"), nombre: valor(form, "nombre"), equipo: personas, con_ejemplos: form.elements.ejemplos.checked });
+    if (!personas.some((p) => p.rol === "admin")) throw new Error("Hace falta al menos una persona de dirección.");
+    const tramos = horario.leer();
+    if (!tramos.length) throw new Error("Marca al menos un día abierto.");
+    const salas = [...listaSalas.querySelectorAll("input")].map((x) => x.value.trim()).filter(Boolean);
+    if (!salas.length) throw new Error(`Pon al menos un nombre en «${sectores[sector.value].salas}».`);
+    await api("POST", "/api/arranque", { sector: sector.value, nombre: valor(form, "nombre"), equipo: personas, con_ejemplos: form.elements.ejemplos.checked, horario: tramos, salas });
     avisa("Centro creado. Ya puedes entrar con tu PIN.");
     inicio();
   }));
-  pinta(h("div", { class: "centrado" }, form));
+  pinta(h("div", { class: "arranque-envoltorio" }, form));
 }
 
 function pintaEntrar(est) {
@@ -179,7 +210,7 @@ async function cargaCatalogo() {
   estado.cat = await api("GET", "/api/catalogo");
   estado.yo = estado.cat.yo;
   document.getElementById("nombre-centro").textContent = estado.cat.centro.nombre;
-  document.getElementById("quien").textContent = `${estado.yo.nombre} · ${estado.yo.rol}`;
+  document.getElementById("quien").textContent = `${estado.yo.nombre} · ${NOMBRE_ROL[estado.yo.rol] || estado.yo.rol}`;
   document.getElementById("cabecera").hidden = false;
   preparaBuscador();
 }
@@ -387,7 +418,8 @@ async function pintaAgenda() {
     h("button", { type: "button", class: "principal", onclick: () => dialogoCita({ inicio: `${ag.dia}T${(ag.dias[0].tramos[0] || { abre: "10:00" }).abre}`, persona_id: persona }) }, "Nueva cita"));
   const filtros = barraFiltros(ag);
   const abiertos = ag.dias.filter((d) => d.tramos.length);
-  if (!abiertos.length) return pinta(barra, filtros, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, semana ? "El centro está cerrado toda la semana" : "El centro está cerrado este día"), h("span", {}, "Elige otro día o cambia el horario en Gestión."), h("button", { type: "button", class: "secundario", onclick: ir(1) }, semana ? "Semana siguiente" : "Día siguiente")));
+  const festivo = !semana && ag.dias[0].festivo;
+  if (!abiertos.length) return pinta(barra, filtros, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, semana ? "El centro está cerrado toda la semana" : festivo ? `Cerrado: ${festivo}` : "El centro está cerrado este día"), h("span", {}, festivo ? "Es un día cerrado del centro. Se cambia en Gestión › Horario y festivos." : "Elige otro día o cambia el horario en Gestión."), h("button", { type: "button", class: "secundario", onclick: ir(1) }, semana ? "Semana siguiente" : "Día siguiente")));
   if (!ag.columnas.length) return pinta(barra, filtros, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "No hay nadie con agenda"), h("span", {}, "Da de alta al equipo en Gestión para empezar a dar citas.")));
 
   const ini = Math.min(...abiertos.flatMap((d) => d.tramos.map((t) => minutos(t.abre))));
@@ -400,11 +432,14 @@ async function pintaAgenda() {
     for (const d of ag.dias) {
       const citas = ag.citas.filter((c) => c.inicio.slice(0, 10) === d.dia);
       const fechaD = new Date(d.dia + "T12:00");
-      const cab = h("button", { type: "button", class: `cab-col cab-dia${d.dia === hoyISO() ? " es-hoy" : ""}${d.tramos.length ? "" : " cerrado"}`, title: "Ver este día", onclick: () => { estado.dia = d.dia; cambiaVista("dia")(); } },
+      const cerradoPor = d.festivo || d.ausencia;
+      const tramosCol = persona && d.tramos_persona ? d.tramos_persona : d.tramos;
+      const cab = h("button", { type: "button", class: `cab-col cab-dia${d.dia === hoyISO() ? " es-hoy" : ""}${d.tramos.length ? "" : " cerrado"}`, title: cerradoPor ? `${cerradoPor} · ver este día` : "Ver este día", onclick: () => { estado.dia = d.dia; cambiaVista("dia")(); } },
         h("span", { class: "dia-semana" }, fechaD.toLocaleDateString("es-ES", { weekday: "short" }).replace(".", "")),
         h("span", { class: "dia-num" }, String(fechaD.getDate())),
-        d.tramos.length ? h("span", { class: "cuenta-dia", title: citas.length === 1 ? "1 cita" : `${citas.length} citas` }, String(citas.length)) : null);
-      rejilla.append(h("div", { class: `col${d.tramos.length ? "" : " cerrada"}` }, cab, columnaAgenda(d.dia, d.tramos, ini, fin, citas, persona ? { persona_id: persona } : {})));
+        cerradoPor && d.tramos.length ? h("span", { class: "motivo-cierre", title: cerradoPor }, cerradoPor) : null,
+        d.tramos.length && !cerradoPor ? h("span", { class: "cuenta-dia", title: citas.length === 1 ? "1 cita" : `${citas.length} citas` }, String(citas.length)) : null);
+      rejilla.append(h("div", { class: `col${d.tramos.length ? "" : " cerrada"}`, title: d.festivo && !d.tramos.length ? d.festivo : null }, cab, columnaAgenda(d.dia, tramosCol, ini, fin, citas, persona ? { persona_id: persona } : {})));
       columnas++;
     }
   } else {
@@ -413,9 +448,9 @@ async function pintaAgenda() {
       const citas = ag.citas.filter((x) => x[clave] === col.id);
       const datos = { [clave]: col.id };
       if (persona && clave === "sala_id") datos.persona_id = persona;
-      const cab = h("div", { class: "cab-col", title: col.nombre }, ag.columnas_por === "persona" ? h("span", { class: "punto-persona", style: colorPersona(col.id), "aria-hidden": "true" }) : null, col.nombre,
-        h("span", { class: "cuenta-dia" }, citas.length === 1 ? "1 cita" : `${citas.length} citas`));
-      rejilla.append(h("div", { class: "col" }, cab, columnaAgenda(ag.dia, ag.dias[0].tramos, ini, fin, citas, datos)));
+      const cab = h("div", { class: "cab-col", title: col.ausencia ? `${col.nombre} · ${col.ausencia}` : col.nombre }, ag.columnas_por === "persona" ? h("span", { class: "punto-persona", style: colorPersona(col.id), "aria-hidden": "true" }) : null, col.nombre,
+        col.ausencia ? h("span", { class: "motivo-cierre" }, col.ausencia) : h("span", { class: "cuenta-dia" }, citas.length === 1 ? "1 cita" : `${citas.length} citas`));
+      rejilla.append(h("div", { class: `col${col.ausencia ? " ausente" : ""}` }, cab, columnaAgenda(ag.dia, col.tramos || ag.dias[0].tramos, ini, fin, citas, datos)));
       columnas++;
     }
   }
@@ -1065,7 +1100,8 @@ function dialogoFacturarTicket(t, alCambiar) {
       h("button", { type: "submit" }, "Emitir factura")));
   form.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
-    const cuerpo = { ticket_id: t.id, tipo };
+    // Fecha de hoy: facturar un ticket de otro día no puede ir hacia atrás en la serie (fallaba si ya había facturas posteriores).
+    const cuerpo = { ticket_id: t.id, tipo, fecha: hoyISO() };
     if (tipo === "completa") cuerpo.destinatario = { nombre: valor(form, "nombre"), nif: valor(form, "nif"), direccion: valor(form, "direccion") };
     const f = await api("POST", "/api/facturas", cuerpo);
     avisa(`Factura ${f.codigo} emitida.`);
@@ -1636,70 +1672,592 @@ function dialogoHecha(p, l, recarga) {
       }) }, "Marcar hecho")));
 }
 
-// ---------- gestión: stock, comisiones y avisos (C3) ----------
+// ---------- gestión del centro (B2): equipo, servicios, productos, horario, salas, consentimientos y avisos ----------
+const NOMBRE_ROL = { admin: "Dirección", recepcion: "Recepción", profesional: "Profesional" };
+const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+const DIAS_CORTOS = ["L", "M", "X", "J", "V", "S", "D"];
+function esDireccion() { return estado.yo && estado.yo.rol === "admin"; }
+function porcentaje(bp) { return `${(bp / 100).toLocaleString("es-ES", { maximumFractionDigits: 2 })} %`; }
+// «10», «12,5» o «7.5 %» como puntos básicos (1000 = 10 %); NaN si no vale.
+function aBp(texto) {
+  const t = String(texto).replace("%", "").replace(",", ".").trim();
+  if (t === "") return 0;
+  const n = Number(t);
+  return Number.isFinite(n) && n >= 0 && n <= 100 ? Math.round(n * 100) : NaN;
+}
+function iniciales(n) { return n.split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join(""); }
+function duracionTexto(m) { return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`; }
+function plural(n, uno, varios) { return `${n} ${n === 1 ? uno : varios}`; }
+function rangoFechas(desde, hasta) { return desde === hasta ? fecha(desde) : `del ${fecha(desde).slice(0, 5)} al ${fecha(hasta)}`; }
+
+// «L–V 09:30–14:00 y 16:00–20:00 · S 09:30–14:00»
+function resumenHorario(tramos) {
+  if (!tramos.length) return "Cerrado";
+  const porDia = DIAS.map((_, d) => tramos.filter((t) => t.dia_semana === d).map((t) => `${t.abre}–${t.cierra}`).join(" y "));
+  const grupos = [];
+  for (let d = 0; d < 7; d++) {
+    if (!porDia[d]) continue;
+    const g = grupos[grupos.length - 1];
+    if (g && g.texto === porDia[d] && g.hasta === d - 1) g.hasta = d; else grupos.push({ desde: d, hasta: d, texto: porDia[d] });
+  }
+  return grupos.map((g) => `${g.desde === g.hasta ? DIAS_CORTOS[g.desde] : `${DIAS_CORTOS[g.desde]}–${DIAS_CORTOS[g.hasta]}`} ${g.texto}`).join(" · ");
+}
+
+// Interruptor accesible: un checkbox con aspecto de interruptor.
+function interruptor(etiqueta, marcado, alCambiar, attrs = {}) {
+  const caja = h("input", { type: "checkbox", role: "switch", checked: marcado, ...attrs });
+  if (alCambiar) caja.addEventListener("change", alCambiar);
+  return h("label", { class: "interruptor" }, caja, h("span", { class: "pista", "aria-hidden": "true" }), h("span", { class: "texto-interruptor" }, etiqueta));
+}
+
+// Hora en un desplegable de 15 en 15 minutos (06:00 a 23:45), siempre en 24 horas, sea cual sea el idioma del navegador.
+function selectorHora(valorInicial, etiqueta) {
+  const horas = [];
+  for (let m = 6 * 60; m < 24 * 60; m += 15) horas.push(hhmm(m));
+  if (valorInicial && !horas.includes(valorInicial)) { horas.push(valorInicial); horas.sort(); }
+  return h("select", { class: "hora", "aria-label": etiqueta }, horas.map((x) => h("option", { value: x, selected: x === valorInicial }, x)));
+}
+
+// Editor de una semana de horario: cada día abierto o cerrado, con mañana y, si se quiere, tarde.
+function editorHorario(tramos, { textoCerrado = "Cerrado" } = {}) {
+  const dias = DIAS.map((nombre, d) => {
+    const del = tramos.filter((t) => t.dia_semana === d).sort((a, b) => a.abre.localeCompare(b.abre));
+    const campo = (i, k, def, que) => selectorHora(del[i] ? del[i][k] : def, `${nombre}, ${que}`);
+    const a1 = campo(0, "abre", "09:30", "abre"); const c1 = campo(0, "cierra", "14:00", "cierra");
+    const a2 = campo(1, "abre", "16:00", "abre por la tarde"); const c2 = campo(1, "cierra", "20:00", "cierra por la tarde");
+    const caja = h("input", { type: "checkbox", role: "switch", checked: del.length > 0, "aria-label": `${nombre}: abierto` });
+    const tarde = h("span", { class: "tramo" }, a2, h("span", { class: "tenue" }, "a"), c2,
+      h("button", { type: "button", class: "icono", "aria-label": `Quitar la tarde del ${nombre.toLowerCase()}`, title: "Quitar la tarde", onclick: () => { tarde.hidden = true; mas.hidden = false; } }, "×"));
+    const mas = h("button", { type: "button", class: "enlace pequeno", onclick: () => { tarde.hidden = false; mas.hidden = true; a2.focus(); } }, "+ Tarde");
+    tarde.hidden = del.length < 2; mas.hidden = del.length >= 2;
+    const horas = h("div", { class: "tramos" }, h("span", { class: "tramo" }, a1, h("span", { class: "tenue" }, "a"), c1), tarde, mas);
+    const cerrado = h("span", { class: "tenue cerrado-dia" }, textoCerrado);
+    const fila = h("div", { class: "dia-horario" },
+      h("label", { class: "interruptor" }, caja, h("span", { class: "pista", "aria-hidden": "true" }), h("strong", { class: "texto-interruptor" }, nombre)), horas, cerrado);
+    const repinta = () => { horas.hidden = !caja.checked; cerrado.hidden = caja.checked; fila.classList.toggle("cerrada", !caja.checked); };
+    caja.addEventListener("change", repinta);
+    repinta();
+    return {
+      fila, nombre,
+      leer() {
+        if (!caja.checked) return [];
+        const lista = [[a1, c1, "por la mañana"]];
+        if (!tarde.hidden) lista.push([a2, c2, "por la tarde"]);
+        return lista.map(([x, y, cuando]) => {
+          if (!x.value || !y.value) throw new Error(`Falta una hora del ${nombre.toLowerCase()}.`);
+          if (x.value >= y.value) throw new Error(`El ${nombre.toLowerCase()} ${cuando} abre a las ${x.value} y cierra a las ${y.value}: tiene que cerrar después.`);
+          return { dia_semana: d, abre: x.value, cierra: y.value };
+        });
+      },
+      copiaDe(o) {
+        caja.checked = o.caja.checked; a1.value = o.a1.value; c1.value = o.c1.value; a2.value = o.a2.value; c2.value = o.c2.value;
+        tarde.hidden = o.tarde.hidden; mas.hidden = o.mas.hidden; repinta();
+      },
+      caja, a1, c1, a2, c2, tarde, mas,
+    };
+  });
+  const copiar = h("button", { type: "button", class: "secundario pequeno", onclick: () => { for (let d = 1; d < 5; d++) dias[d].copiaDe(dias[0]); avisa("Copiado el lunes de martes a viernes."); } }, "Copiar el lunes de martes a viernes");
+  return {
+    nodo: h("div", { class: "editor-horario" }, dias.map((d) => d.fila), h("div", { class: "pie-editor" }, copiar)),
+    leer: () => dias.flatMap((d) => d.leer()),
+  };
+}
+
+// Aviso de citas que quedan fuera tras cambiar un horario o cerrar unos días.
+function avisaCitasFuera(lista, texto) {
+  if (!lista.length) return;
+  abreDialogo(h("h2", {}, texto),
+    h("p", { class: "tenue" }, `${plural(lista.length, "cita pendiente queda", "citas pendientes quedan")} fuera. No se ha anulado nada: muévelas o avisa a los clientes.`),
+    h("ul", { class: "efectos" }, lista.slice(0, 12).map((c) => h("li", {}, `${fechaCorta(c.inicio)} · ${c.cliente}${c.persona ? ` (${c.persona})` : ""}`))),
+    lista.length > 12 ? h("p", { class: "tenue pequeno" }, `Y ${lista.length - 12} más.`) : null,
+    h("div", { class: "acciones" },
+      h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Entendido"),
+      h("button", { type: "button", onclick: () => { cierraDialogo(); estado.dia = lista[0].inicio.slice(0, 10); estado.vistaAgenda = "dia"; muestra("agenda"); } }, "Ir a la agenda")));
+}
+
 async function pintaGestion() {
-  const bloques = [];
-  if (tieneModulo("comisiones")) bloques.push(await bloqueComisiones());
-  if (tieneModulo("stock")) bloques.push(await bloqueStock());
-  if (tieneModulo("avisos") && esGestion()) bloques.push(await bloqueAvisos());
-  pinta(bloques.length ? bloques : h("p", { class: "vacio" }, "Nada que gestionar en este sector."));
+  const dir = esDireccion();
+  const sala = estado.cat.perfil.sala;
+  const pestanas = [];
+  if (dir) pestanas.push(["equipo", "Equipo"], ["servicios", "Servicios"]);
+  if (tieneModulo("stock") && (dir || esGestion())) pestanas.push(["productos", dir ? "Productos y stock" : "Stock"]);
+  if (dir) pestanas.push(["horario", "Horario y festivos"], ["salas", mayus(sala.plural)]);
+  if (dir && tieneModulo("consentimientos")) pestanas.push(["consentimientos", "Consentimientos"]);
+  if (tieneModulo("avisos") && esGestion()) pestanas.push(["avisos", "Avisos"]);
+  if (tieneModulo("comisiones")) pestanas.push(["comisiones", dir ? "Comisiones" : "Mis comisiones"]);
+  if (!pestanas.some((p) => p[0] === estado.pestanaGestion)) estado.pestanaGestion = pestanas.length ? pestanas[0][0] : null;
+  const cabecera = h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Gestión"),
+    h("p", { class: "tenue" }, dir ? "Equipo, servicios y precios, horario, salas y textos del centro. Solo lo ve dirección." : "La configuración del centro la lleva dirección. Aquí tienes lo tuyo.")));
+  if (!pestanas.length) return pinta(cabecera, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Nada que gestionar"), h("span", {}, "La configuración del centro es solo para dirección.")));
+  const barra = h("div", { class: "pestanas", role: "tablist" }, pestanas.map(([clave, titulo]) =>
+    h("button", { type: "button", role: "tab", class: estado.pestanaGestion === clave ? "activa" : null, "aria-selected": String(estado.pestanaGestion === clave), onclick: () => { estado.pestanaGestion = clave; pintaGestion(); } }, titulo)));
+  const recarga = async () => { await cargaCatalogo(); if (estado.vista === "gestion") await pintaGestion(); };
+  const g = dir ? await api("GET", "/api/gestion") : null;
+  const vistas = {
+    equipo: () => vistaEquipo(g, recarga), servicios: () => vistaServicios(g, recarga), productos: () => vistaProductos(g, recarga),
+    horario: () => vistaHorario(g, recarga), salas: () => vistaSalas(g, recarga), consentimientos: () => vistaPlantillas(recarga),
+    avisos: () => vistaAvisos(recarga), comisiones: () => bloqueComisiones(),
+  };
+  pinta(cabecera, barra, await vistas[estado.pestanaGestion]());
+}
+
+function filaClicable(attrs, abrir, ...celdas) {
+  return h("tr", { ...attrs, tabindex: "0", onclick: abrir, onkeydown: (ev) => { if (ev.key === "Enter") abrir(); } }, ...celdas);
+}
+
+// --- Equipo ---
+function vistaEquipo(g, recarga) {
+  const activas = g.equipo.filter((p) => p.activa).length;
+  const tabla = h("table", { class: "tabla-tickets tabla-gestion" },
+    h("thead", {}, h("tr", {}, h("th", {}, "Persona"), h("th", {}, "Rol"), h("th", {}, "Agenda"), h("th", { class: "num" }, "Comisión servicios"), h("th", { class: "num" }, "Comisión producto"), h("th", {}, "Próximas"))),
+    h("tbody", {}, g.equipo.map((p) => filaClicable({ class: p.activa ? null : "de-baja" }, () => dialogoPersona(p, g, recarga),
+      h("td", {}, h("div", { class: "persona-celda" }, h("span", { class: "avatar mini", style: colorPersona(p.id) }, iniciales(p.nombre)),
+        h("div", {}, h("strong", {}, p.nombre), p.id === estado.yo.id ? h("span", { class: "tenue pequeno" }, "Tú") : null))),
+      h("td", {}, h("span", { class: `pastilla ${p.rol === "admin" ? "conf" : "gris"}` }, NOMBRE_ROL[p.rol])),
+      h("td", { class: "tenue" }, p.tiene_agenda ? (p.horario.length ? resumenHorario(p.horario) : "Horario del centro") : "Sin agenda"),
+      h("td", { class: "num" }, porcentaje(p.comision_servicios_bp)),
+      h("td", { class: "num" }, porcentaje(p.comision_productos_bp)),
+      h("td", {}, p.activa ? (p.citas_pendientes ? h("span", { class: "tenue pequeno sin-corte", title: "Citas pendientes de hoy en adelante" }, plural(p.citas_pendientes, "cita", "citas")) : null)
+        : h("span", { class: "pastilla mal" }, "De baja"))))));
+  return h("section", { class: "tarjeta" },
+    h("div", { class: "titulo-bloque" }, h("div", {}, h("h2", {}, "Equipo"), h("p", { class: "tenue pequeno" }, `${plural(activas, "persona activa", "personas activas")}. Cada una entra con su PIN.`)),
+      h("button", { type: "button", onclick: () => dialogoPersona(null, g, recarga) }, "Añadir persona")),
+    h("div", { class: "tabla-desliza" }, tabla));
+}
+
+function camposPersona(p) {
+  return [
+    h("label", {}, "Nombre", h("input", { name: "nombre", required: true, maxlength: 120, value: p ? p.nombre : "", autocomplete: "off" })),
+    h("div", { class: "fila" },
+      h("label", {}, "Rol", h("select", { name: "rol" }, ["profesional", "recepcion", "admin"].map((r) => h("option", { value: r, selected: p ? p.rol === r : r === "profesional" }, NOMBRE_ROL[r])))),
+      p ? null : h("label", {}, "PIN (4 a 8 cifras)", h("input", { name: "pin", inputmode: "numeric", pattern: "[0-9]{4,8}", required: true, autocomplete: "off", maxlength: 8 }))),
+    h("div", { class: "fila" },
+      h("label", {}, "Comisión en servicios (%)", h("input", { name: "com_s", inputmode: "decimal", value: p ? String(p.comision_servicios_bp / 100).replace(".", ",") : "0" })),
+      h("label", {}, "Comisión en producto (%)", h("input", { name: "com_p", inputmode: "decimal", value: p ? String(p.comision_productos_bp / 100).replace(".", ",") : "0" }))),
+    interruptor("Tiene agenda (se le pueden dar citas)", p ? p.tiene_agenda : true, null, { name: "agenda" }),
+    h("p", { class: "tenue pequeno" }, "Dirección lo ve todo y gestiona el centro; recepción da citas, cobra y cierra la caja; cada profesional ve la agenda, las fichas y sus comisiones."),
+  ];
+}
+
+function leePersona(form) {
+  const s = aBp(valor(form, "com_s")); const pr = aBp(valor(form, "com_p"));
+  if (Number.isNaN(s) || Number.isNaN(pr)) throw new Error("Las comisiones van del 0 al 100 %, por ejemplo 10 o 12,5.");
+  if (!valor(form, "nombre")) throw new Error("Escribe el nombre.");
+  return { nombre: valor(form, "nombre"), rol: valor(form, "rol"), tiene_agenda: form.elements.agenda.checked, comision_servicios_bp: s, comision_productos_bp: pr };
+}
+
+function dialogoPersona(p, g, recarga) {
+  const form = h("form", {}, camposPersona(p));
+  const guardar = h("button", { type: "submit" }, p ? "Guardar cambios" : "Dar de alta");
+  form.append(h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), guardar));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const datos = leePersona(form);
+    if (p) {
+      await api("PATCH", `/api/gestion/personas/${p.id}`, datos);
+      avisa(`${datos.nombre}: cambios guardados.`);
+    } else {
+      if (!/^[0-9]{4,8}$/.test(valor(form, "pin"))) throw new Error("El PIN tiene de 4 a 8 cifras.");
+      await api("POST", "/api/gestion/personas", { ...datos, pin: valor(form, "pin") });
+      avisa(`${datos.nombre} ya puede entrar con su PIN.`);
+    }
+    cierraDialogo(); await recarga();
+  }));
+  if (!p) return abreDialogo(h("div", { class: "dialogo-ancho" }, h("h2", {}, "Añadir persona al equipo"), form));
+
+  // PIN, horario propio y baja
+  const pin = h("input", { inputmode: "numeric", pattern: "[0-9]{4,8}", maxlength: 8, autocomplete: "off", "aria-label": "PIN nuevo", placeholder: "4 a 8 cifras" });
+  const bloquePin = h("div", { class: "seccion-dialogo" }, h("h3", {}, "PIN"),
+    h("p", { class: "tenue pequeno" }, p.id === estado.yo.id ? "Tu PIN para entrar." : `Si ${nombreCorto(p.nombre)} lo olvida, ponle uno nuevo. Tendrá que volver a entrar.`),
+    h("div", { class: "fila" }, pin, h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
+      if (!/^[0-9]{4,8}$/.test(pin.value)) throw new Error("El PIN tiene de 4 a 8 cifras.");
+      await api("POST", `/api/gestion/personas/${p.id}/pin`, { pin: pin.value });
+      pin.value = ""; avisa("PIN cambiado.");
+    }) }, "Cambiar PIN")));
+  let bloqueHorario = null;
+  if (p.tiene_agenda && p.activa) {
+    const propio = p.horario.length > 0;
+    const editor = editorHorario(propio ? p.horario : g.horario, { textoCerrado: "No trabaja" });
+    editor.nodo.hidden = !propio;
+    const sw = interruptor("Tiene horario propio (si no, trabaja el del centro)", propio, (ev) => { editor.nodo.hidden = !ev.target.checked; });
+    bloqueHorario = h("div", { class: "seccion-dialogo" }, h("h3", {}, "Horario"),
+      h("p", { class: "tenue pequeno" }, `Centro: ${resumenHorario(g.horario)}. Las vacaciones y días libres van en «Horario y festivos».`),
+      sw, editor.nodo,
+      h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
+        const tramos = sw.querySelector("input").checked ? editor.leer() : [];
+        if (sw.querySelector("input").checked && !tramos.length) throw new Error("Marca al menos un día o quita el horario propio.");
+        const r = await api("PUT", `/api/gestion/personas/${p.id}/horario`, { tramos });
+        avisa(tramos.length ? "Horario guardado." : `${nombreCorto(p.nombre)} trabaja el horario del centro.`);
+        cierraDialogo(); await recarga();
+        avisaCitasFuera(r.citas_fuera, `Con el horario nuevo de ${nombreCorto(p.nombre)}…`);
+      }) }, "Guardar horario")));
+  }
+  const baja = p.id === estado.yo.id ? null : h("div", { class: "seccion-dialogo" }, h("h3", {}, p.activa ? "Dar de baja" : "De baja"),
+    h("p", { class: "tenue pequeno" }, p.activa ? "No se borra nada: lo cobrado, las fichas y el historial se quedan. Deja de poder entrar y de salir en la agenda." : "Vuelve a poder entrar con su PIN."),
+    h("button", { type: "button", class: p.activa ? "peligro" : "secundario", onclick: intenta(async () => {
+      if (p.activa) {
+        if (p.citas_pendientes) throw new Error(`${p.nombre} tiene ${plural(p.citas_pendientes, "cita pendiente", "citas pendientes")}: muévelas o anúlalas antes.`);
+        const ok = await confirma(`¿Dar de baja a ${p.nombre}?`, ["Ya no podrá entrar ni tendrá agenda.", "Su historial, sus cobros y sus comisiones se quedan.", "Puedes volver a darle de alta cuando quieras."], "Dar de baja", true);
+        if (!ok) return;
+      }
+      await api("PATCH", `/api/gestion/personas/${p.id}`, { activa: !p.activa });
+      avisa(p.activa ? `${p.nombre} está de baja.` : `${p.nombre} vuelve a estar de alta.`);
+      cierraDialogo(); await recarga();
+    }) }, p.activa ? "Dar de baja" : "Volver a dar de alta"));
+  abreDialogo(h("div", { class: "dialogo-ancho" },
+    h("div", { class: "cabecera-dialogo" }, h("div", { class: "persona-celda" }, h("span", { class: "avatar mini", style: colorPersona(p.id) }, iniciales(p.nombre)), h("h2", {}, p.nombre)),
+      p.activa ? null : h("span", { class: "pastilla mal" }, "De baja")),
+    form, bloquePin, bloqueHorario, baja));
+}
+
+// --- Servicios ---
+function vistaServicios(g, recarga) {
+  const ejemplo = g.servicios.some((s) => s.precio_ejemplo && s.activo);
+  const tabla = g.servicios.length ? h("table", { class: "tabla-tickets tabla-gestion" },
+    h("thead", {}, h("tr", {}, h("th", {}, "Servicio"), h("th", { class: "num" }, "Duración"), h("th", { class: "num" }, "Precio"), h("th", {}, "IVA"), h("th", {}, mayus(g.sala.singular)), h("th", {}, ""))),
+    h("tbody", {}, g.servicios.map((s) => filaClicable({ class: s.activo ? null : "de-baja" }, () => dialogoServicio(s, g, recarga),
+      h("td", {}, h("strong", {}, s.nombre)),
+      h("td", { class: "num" }, duracionTexto(s.duracion_min)),
+      h("td", { class: "num importe" }, euros(s.precio_cent)),
+      h("td", {}, h("span", { class: `pastilla ${s.exento_iva ? "conf" : "gris"}` }, s.exento_iva ? "Exento" : "Con IVA")),
+      h("td", { class: "tenue" }, s.necesita_sala ? "Sí" : "No"),
+      h("td", {}, !s.activo ? h("span", { class: "pastilla mal" }, "De baja") : s.precio_ejemplo ? h("span", { class: "pastilla aviso" }, "Precio de ejemplo") : null)))))
+    : h("div", { class: "vacio-grande" }, h("strong", {}, "Todavía no hay servicios"), h("span", {}, "Crea el primero para poder dar citas y cobrar."));
+  return h("section", { class: "tarjeta" },
+    h("div", { class: "titulo-bloque" }, h("div", {}, h("h2", {}, "Servicios y precios"), h("p", { class: "tenue pequeno" }, "La duración ocupa la agenda; el precio sale al cobrar. Lo ya cobrado no cambia.")),
+      h("button", { type: "button", onclick: () => dialogoServicio(null, g, recarga) }, "Nuevo servicio")),
+    ejemplo ? h("p", { class: "alerta" }, "Hay precios de ejemplo (inventados). Pon los tuyos: al cambiar el precio se quita la marca.") : null,
+    h("div", { class: "tabla-desliza" }, tabla));
+}
+
+function dialogoServicio(s, g, recarga) {
+  const form = h("form", {},
+    h("label", {}, "Nombre", h("input", { name: "nombre", required: true, maxlength: 80, value: s ? s.nombre : "" })),
+    h("div", { class: "fila" },
+      h("label", {}, "Duración (minutos)", h("input", { name: "duracion", type: "number", min: 5, max: 600, step: 5, required: true, value: s ? s.duracion_min : 30 })),
+      h("label", {}, "Precio (€, IVA incluido)", h("input", { name: "precio", inputmode: "decimal", required: true, value: s ? euros(s.precio_cent).replace(" €", "") : "" }))),
+    interruptor(`Necesita ${g.sala.singular} (no se dan dos citas a la vez en la misma)`, s ? s.necesita_sala : true, null, { name: "sala" }),
+    interruptor("Exento de IVA (servicio sanitario)", s ? s.exento_iva : false, null, { name: "exento" }),
+    g.nota_iva ? h("p", { class: "tenue pequeno" }, g.nota_iva) : h("p", { class: "tenue pequeno" }, "Confirma con tu asesor fiscal qué servicios van exentos."),
+    h("div", { class: "acciones" },
+      s ? h("button", { type: "button", class: s.activo ? "peligro" : "secundario", onclick: intenta(async () => {
+        if (s.activo && !(await confirma(`¿Dar de baja «${s.nombre}»?`, ["Deja de salir para dar citas y cobrar.", "Las citas ya dadas y lo cobrado no cambian.", "Puedes volver a ofrecerlo cuando quieras."], "Dar de baja", true))) return;
+        await api("PATCH", `/api/gestion/servicios/${s.id}`, { activo: !s.activo });
+        avisa(s.activo ? "Servicio dado de baja." : "Servicio otra vez disponible.");
+        cierraDialogo(); await recarga();
+      }) }, s.activo ? "Dar de baja" : "Volver a ofrecer") : null,
+      h("span", { class: "hueco-acciones" }),
+      h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"),
+      h("button", { type: "submit" }, s ? "Guardar cambios" : "Crear servicio")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const precio = aCent(valor(form, "precio")); const dur = Number(valor(form, "duracion"));
+    if (!(precio >= 0)) throw new Error("Escribe el precio en euros, por ejemplo 25 o 32,50.");
+    if (!(dur >= 5 && dur <= 600 && dur % 5 === 0)) throw new Error("La duración va de 5 a 600 minutos, de 5 en 5.");
+    const datos = { nombre: valor(form, "nombre"), duracion_min: dur, precio_cent: precio, necesita_sala: form.elements.sala.checked, exento_iva: form.elements.exento.checked };
+    if (s) {
+      const cambios = Object.fromEntries(Object.entries(datos).filter(([k, v]) => s[k] !== v));
+      if (!Object.keys(cambios).length) { cierraDialogo(); return; }
+      await api("PATCH", `/api/gestion/servicios/${s.id}`, cambios);
+    } else await api("POST", "/api/gestion/servicios", datos);
+    avisa(s ? "Servicio guardado." : `«${datos.nombre}» creado.`);
+    cierraDialogo(); await recarga();
+  }));
+  abreDialogo(h("h2", {}, s ? s.nombre : "Nuevo servicio"), form);
+}
+
+// --- Productos y stock ---
+async function vistaProductos(g, recarga) {
+  const dir = Boolean(g);
+  const lista = dir ? g.productos : (await api("GET", "/api/stock")).productos.map((p) => ({ ...p, activo: true }));
+  const bajos = lista.filter((p) => p.activo && p.bajo);
+  const tabla = lista.length ? h("table", { class: "tabla-tickets tabla-gestion" },
+    h("thead", {}, h("tr", {}, h("th", {}, "Producto"), h("th", { class: "num" }, "Precio"), h("th", { class: "num" }, "Stock"), h("th", { class: "num" }, "Mínimo"), h("th", {}, ""), h("th", {}, ""))),
+    h("tbody", {}, lista.map((p) => {
+      const celdas = [
+        h("td", {}, h("strong", {}, p.nombre)),
+        h("td", { class: "num" }, euros(p.precio_cent)),
+        h("td", { class: `num importe${p.bajo ? " texto-aviso" : ""}` }, String(p.stock)),
+        h("td", { class: "num tenue" }, String(p.stock_minimo)),
+        h("td", {}, !p.activo ? h("span", { class: "pastilla mal" }, "De baja") : p.bajo ? h("span", { class: "pastilla aviso" }, "Pedir") : null),
+        h("td", {}, p.activo ? h("div", { class: "acciones-fila" },
+          h("button", { type: "button", class: "secundario pequeno", onclick: (ev) => { ev.stopPropagation(); dialogoStock(p, "entrada", recarga); } }, "Entrada"),
+          h("button", { type: "button", class: "secundario pequeno", onclick: (ev) => { ev.stopPropagation(); dialogoStock(p, "ajuste", recarga); } }, "Recuento")) : null),
+      ];
+      return dir ? filaClicable({ class: p.activo ? null : "de-baja" }, () => dialogoProducto(p, recarga), ...celdas) : h("tr", {}, ...celdas);
+    })))
+    : h("div", { class: "vacio-grande" }, h("strong", {}, "Todavía no hay productos"), h("span", {}, "Da de alta lo que vendes para cobrarlo en la caja y llevar el stock."));
+  return h("section", { class: "tarjeta" },
+    h("div", { class: "titulo-bloque" }, h("div", {}, h("h2", {}, dir ? "Productos y stock" : "Stock"), h("p", { class: "tenue pequeno" }, "Las ventas descuentan solas. Cada entrada y cada recuento quedan apuntados.")),
+      dir ? h("button", { type: "button", onclick: () => dialogoProducto(null, recarga) }, "Nuevo producto") : null),
+    bajos.length ? h("p", { class: "alerta" }, `Por debajo del mínimo: ${bajos.map((p) => `${p.nombre} (quedan ${p.stock})`).join(", ")}.`) : null,
+    h("div", { class: "tabla-desliza" }, tabla));
+}
+
+function dialogoStock(p, tipo, recarga) {
+  const entrada = tipo === "entrada";
+  const form = h("form", {},
+    h("p", { class: "tenue" }, `Ahora hay ${plural(p.stock, "unidad", "unidades")}.`),
+    h("label", {}, entrada ? "Unidades que entran" : "Unidades que hay de verdad (contadas)", h("input", { name: "n", type: "number", min: entrada ? 1 : 0, max: 100000, required: true, autofocus: true })),
+    h("label", {}, entrada ? "Nota (opcional: proveedor, albarán…)" : "Motivo (rotura, recuento, regalo…)", h("input", { name: "nota", maxlength: 300, required: !entrada })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, entrada ? "Apuntar entrada" : "Ajustar al recuento")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const n = Number(valor(form, "n"));
+    if (entrada) {
+      const r = await api("POST", `/api/stock/${p.id}/entrada`, { cantidad: n, nota: valor(form, "nota") || null });
+      avisa(`Entrada apuntada: ahora hay ${r.stock}.`);
+    } else {
+      const r = await api("POST", `/api/stock/${p.id}/ajuste`, { contado: n, nota: valor(form, "nota") });
+      avisa(r.diferencia === 0 ? "El recuento cuadra." : `Stock ajustado (${r.diferencia > 0 ? "+" : ""}${r.diferencia}).`);
+    }
+    cierraDialogo(); await recarga();
+  }));
+  abreDialogo(h("h2", {}, `${entrada ? "Entrada" : "Recuento"} · ${p.nombre}`), form);
+}
+
+function dialogoProducto(p, recarga) {
+  const form = h("form", {},
+    h("label", {}, "Nombre", h("input", { name: "nombre", required: true, maxlength: 80, value: p ? p.nombre : "" })),
+    h("div", { class: "fila" },
+      h("label", {}, "Precio de venta (€, IVA incluido)", h("input", { name: "precio", inputmode: "decimal", required: true, value: p ? euros(p.precio_cent).replace(" €", "") : "" })),
+      h("label", {}, "Avisar cuando queden", h("input", { name: "minimo", type: "number", min: 0, max: 100000, value: p ? p.stock_minimo : 2 })),
+      p ? null : h("label", {}, "Unidades que tienes ahora", h("input", { name: "inicial", type: "number", min: 0, max: 100000, value: 0 }))),
+    p ? h("p", { class: "tenue pequeno" }, "El stock se cambia con «Entrada» o «Recuento», para que quede apuntado.") : null,
+    h("div", { class: "acciones" },
+      p ? h("button", { type: "button", class: p.activo ? "peligro" : "secundario", onclick: intenta(async () => {
+        if (p.activo && !(await confirma(`¿Dar de baja «${p.nombre}»?`, ["Deja de salir en la caja.", "Lo vendido y sus movimientos se quedan."], "Dar de baja", true))) return;
+        await api("PATCH", `/api/gestion/productos/${p.id}`, { activo: !p.activo });
+        avisa(p.activo ? "Producto dado de baja." : "Producto otra vez a la venta.");
+        cierraDialogo(); await recarga();
+      }) }, p.activo ? "Dar de baja" : "Volver a vender") : null,
+      h("span", { class: "hueco-acciones" }),
+      h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"),
+      h("button", { type: "submit" }, p ? "Guardar cambios" : "Crear producto")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const precio = aCent(valor(form, "precio"));
+    if (!(precio >= 0)) throw new Error("Escribe el precio en euros, por ejemplo 12 o 14,50.");
+    const datos = { nombre: valor(form, "nombre"), precio_cent: precio, stock_minimo: Number(valor(form, "minimo") || 0) };
+    if (p) await api("PATCH", `/api/gestion/productos/${p.id}`, datos);
+    else await api("POST", "/api/gestion/productos", { ...datos, stock_inicial: Number(valor(form, "inicial") || 0) });
+    avisa(p ? "Producto guardado." : `«${datos.nombre}» creado.`);
+    cierraDialogo(); await recarga();
+  }));
+  abreDialogo(h("h2", {}, p ? p.nombre : "Nuevo producto"), form);
+}
+
+// --- Horario y festivos ---
+function vistaHorario(g, recarga) {
+  const editor = editorHorario(g.horario);
+  const guardar = h("button", { type: "button", onclick: intenta(async () => {
+    const tramos = editor.leer();
+    if (!tramos.length) throw new Error("El centro tiene que abrir al menos un día. Para cerrar unos días sueltos, usa los festivos.");
+    const r = await api("PUT", "/api/gestion/horario", { tramos });
+    avisa("Horario del centro guardado.");
+    await recarga();
+    avisaCitasFuera(r.citas_fuera, "Con el horario nuevo…");
+  }) }, "Guardar horario");
+  const conAgenda = g.equipo.filter((p) => p.activa && p.tiene_agenda);
+  const form = h("form", { class: "form-festivo" },
+    h("div", { class: "fila" },
+      h("label", {}, "Desde", h("input", { type: "date", name: "desde", required: true, value: hoyISO() })),
+      h("label", {}, "Hasta (opcional)", h("input", { type: "date", name: "hasta" }))),
+    h("div", { class: "fila" },
+      h("label", {}, "Para", h("select", { name: "persona" }, h("option", { value: "" }, "Todo el centro"), conAgenda.map((p) => h("option", { value: p.id }, p.nombre)))),
+      h("label", {}, "Motivo", h("input", { name: "motivo", required: true, maxlength: 80, list: "motivos-festivo", placeholder: "Festivo, vacaciones…" }))),
+    h("datalist", { id: "motivos-festivo" }, ["Festivo nacional", "Festivo autonómico", "Fiesta local", "Vacaciones", "Formación", "Asuntos propios"].map((m) => h("option", { value: m }))),
+    h("div", { class: "acciones" }, h("button", { type: "submit", class: "secundario" }, "Cerrar estos días")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const persona = valor(form, "persona");
+    const r = await api("POST", "/api/gestion/festivos", { desde: valor(form, "desde"), hasta: valor(form, "hasta") || null, motivo: valor(form, "motivo"), persona_id: persona ? Number(persona) : null });
+    avisa(`${plural(r.dias, "día cerrado", "días cerrados")}${persona ? ` para ${nombreCorto(porId(conAgenda, Number(persona)).nombre)}` : ""}.`);
+    await recarga();
+    avisaCitasFuera(r.citas_afectadas, "Esos días ya había citas");
+  }));
+  const lista = g.festivos.length ? h("ul", { class: "lista-festivos" }, g.festivos.map((f) => h("li", {},
+    h("span", { class: `punto ${f.persona_id ? "morado" : "ambar"}`, "aria-hidden": "true" }),
+    h("div", {}, h("strong", {}, rangoFechas(f.desde, f.hasta)), h("span", { class: "tenue" }, `${f.motivo} · ${f.persona || "Todo el centro"}`)),
+    h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => {
+      if (!(await confirma("¿Quitar estos días?", [`${rangoFechas(f.desde, f.hasta)} · ${f.motivo} · ${f.persona || "todo el centro"}.`, "Se vuelven a poder dar citas."], "Quitar"))) return;
+      await api("POST", "/api/gestion/festivos/quitar", { ids: f.ids }); avisa("Días abiertos otra vez."); await recarga();
+    }) }, "Quitar"))))
+    : h("p", { class: "tenue" }, "No hay festivos ni ausencias por delante.");
+  return h("div", { class: "columnas columnas-gestion" },
+    h("section", { class: "tarjeta" }, h("h2", {}, "Horario del centro"),
+      h("p", { class: "tenue pequeno" }, "Las citas solo se dan dentro de este horario. Si alguien trabaja menos horas, ponle su horario en «Equipo»."),
+      editor.nodo, h("div", { class: "acciones" }, guardar)),
+    h("section", { class: "tarjeta" }, h("h2", {}, "Festivos y ausencias"),
+      h("p", { class: "tenue pequeno" }, "Días sin citas: festivos de todo el centro o vacaciones y días libres de una persona."),
+      lista, h("h3", {}, "Cerrar unos días"), form));
+}
+
+// --- Salas, cabinas, gabinetes… ---
+function vistaSalas(g, recarga) {
+  const s = g.sala;
+  const fila = (x) => {
+    const nombre = h("input", { value: x.nombre, maxlength: 60, "aria-label": `Nombre de ${x.nombre}` });
+    const guardar = h("button", { type: "button", class: "secundario pequeno", hidden: true, onclick: intenta(async () => {
+      await api("PATCH", `/api/gestion/salas/${x.id}`, { nombre: nombre.value }); avisa("Nombre guardado."); await recarga();
+    }) }, "Guardar");
+    nombre.addEventListener("input", () => { guardar.hidden = nombre.value.trim() === x.nombre; });
+    nombre.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !guardar.hidden) guardar.click(); });
+    return h("li", { class: x.activa ? null : "de-baja" }, nombre, guardar,
+      h("span", { class: "tenue pequeno" }, x.activa ? (x.citas_pendientes ? plural(x.citas_pendientes, "cita por delante", "citas por delante") : "Libre por delante") : "De baja"),
+      h("button", { type: "button", class: x.activa ? "peligro pequeno" : "secundario pequeno", onclick: intenta(async () => {
+        if (x.activa && !(await confirma(`¿Dar de baja «${x.nombre}»?`, ["Ya no se podrán dar citas en ella.", "El historial no cambia."], "Dar de baja", true))) return;
+        await api("PATCH", `/api/gestion/salas/${x.id}`, { activa: !x.activa }); avisa(x.activa ? "Dada de baja." : "Otra vez disponible."); await recarga();
+      }) }, x.activa ? "Dar de baja" : "Volver a usar"));
+  };
+  const nueva = h("form", { class: "fila" }, h("label", {}, "Nombre", h("input", { name: "nombre", required: true, maxlength: 60, placeholder: `${mayus(s.singular)} ${g.salas.length + 1}` })),
+    h("button", { type: "submit" }, `Añadir ${s.singular}`));
+  nueva.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault(); await api("POST", "/api/gestion/salas", { nombre: valor(nueva, "nombre") }); avisa(`Añadido: ${valor(nueva, "nombre")}.`); await recarga();
+  }));
+  return h("section", { class: "tarjeta" }, h("h2", {}, mayus(s.plural)),
+    h("p", { class: "tenue pequeno" }, `Dos citas no comparten ${s.singular} a la misma hora. Ponles el nombre que usáis en el centro.`),
+    h("ul", { class: "lista-salas" }, g.salas.map(fila)), nueva);
+}
+
+// --- Plantillas de consentimiento ---
+const ORIGEN_PLANTILLA = { programa: ["Del programa", "gris"], cambiada: ["Cambiada por el centro", "conf"], propia: ["Del centro", "conf"] };
+
+async function vistaPlantillas(recarga) {
+  const r = await api("GET", "/api/gestion/plantillas");
+  const tabla = h("table", { class: "tabla-tickets tabla-gestion" },
+    h("thead", {}, h("tr", {}, h("th", {}, "Consentimiento"), h("th", {}, "Origen"), h("th", {}, "Pide explicación"), h("th", {}, "En uso"))),
+    h("tbody", {}, r.plantillas.map((p) => filaClicable({ class: p.activa ? null : "de-baja" }, () => dialogoPlantilla(p, recarga),
+      h("td", {}, h("strong", {}, p.nombre), h("span", { class: "tenue pequeno bloque" }, `${plural(p.parrafos.length, "párrafo", "párrafos")} · versión ${p.version}`)),
+      h("td", {}, h("span", { class: `pastilla ${ORIGEN_PLANTILLA[p.origen][1]}` }, ORIGEN_PLANTILLA[p.origen][0])),
+      h("td", { class: "tenue" }, p.pide_explicacion ? "Sí" : "No"),
+      h("td", { onclick: (ev) => ev.stopPropagation() }, interruptor(p.activa ? "Se puede firmar" : "Apagado", p.activa, intenta(async (ev) => {
+        await api("POST", "/api/gestion/plantillas/activar", { nombre: p.nombre, activa: ev.target.checked });
+        avisa(ev.target.checked ? `«${p.nombre}» se puede firmar.` : `«${p.nombre}» ya no sale para firmar.`); await recarga();
+      }), { "aria-label": `${p.nombre}: se puede firmar` }))))));
+  return h("section", { class: "tarjeta" },
+    h("div", { class: "titulo-bloque" }, h("div", {}, h("h2", {}, "Consentimientos"), h("p", { class: "tenue pequeno" }, "Los textos que firma el cliente en la tablet. Cambiarlos no toca lo ya firmado: cada firma guarda su texto y su versión.")),
+      h("button", { type: "button", onclick: () => dialogoPlantilla(null, recarga) }, "Nueva plantilla")),
+    h("p", { class: "alerta" }, "Las plantillas son borradores sin revisión legal ni sanitaria. Que las revise tu abogado o tu colegio profesional antes de usarlas con clientes."),
+    h("div", { class: "tabla-desliza" }, tabla));
+}
+
+function dialogoPlantilla(p, recarga) {
+  const texto = h("textarea", { name: "texto", rows: 12, required: true, maxlength: 20000, placeholder: "Un párrafo por bloque. Deja una línea en blanco entre párrafos." }, p ? p.parrafos.join("\n\n") : "");
+  const form = h("form", {},
+    p ? null : h("label", {}, "Nombre", h("input", { name: "nombre", required: true, maxlength: 80, placeholder: "Por ejemplo: Alisado con keratina" })),
+    h("label", {}, "Texto", texto),
+    interruptor("El profesional escribe qué ha explicado (obligatorio en tratamientos)", p ? p.pide_explicacion : true, null, { name: "explica" }),
+    h("p", { class: "tenue pequeno" }, "Al firmar, el documento lleva arriba el nombre del centro y del cliente, y abajo la fecha y la hora."),
+    h("div", { class: "acciones" },
+      p && p.origen === "cambiada" ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
+        if (!(await confirma("¿Volver al texto del programa?", ["Se pierde el texto del centro.", "Lo ya firmado no cambia."], "Volver al del programa"))) return;
+        await api("POST", "/api/gestion/plantillas/restablecer", { nombre: p.nombre }); avisa("Vuelve a ser la del programa."); await recarga();
+      }) }, "Volver a la del programa") : null,
+      h("span", { class: "hueco-acciones" }),
+      h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"),
+      h("button", { type: "submit" }, "Guardar plantilla")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const parrafos = texto.value.split(/\n\s*\n/).map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+    if (!parrafos.length) throw new Error("Escribe el texto del consentimiento.");
+    const nombre = p ? p.nombre : valor(form, "nombre");
+    const r = await api("PUT", "/api/gestion/plantillas", { nombre, parrafos, pide_explicacion: form.elements.explica.checked });
+    avisa(`Plantilla guardada (versión ${r.version}).`);
+    cierraDialogo(); await recarga();
+  }));
+  abreDialogo(h("div", { class: "dialogo-ancho" }, h("h2", {}, p ? p.nombre : "Nueva plantilla de consentimiento"), form));
+}
+
+// --- Avisos: interruptores, días y textos ---
+const NOMBRES_AVISO = { recordatorio: "Recordatorio la víspera", cumpleanos: "Cumpleaños", sin_venir: "Clientes sin venir", resena: "Petición de reseña" };
+const EXPLICA_AVISO = {
+  recordatorio: "El día antes de cada cita. Es parte del servicio: no pide permiso comercial.",
+  cumpleanos: "El día del cumpleaños, solo a quien acepta comunicaciones.",
+  sin_venir: "A quien no viene desde hace los días que digas y no tiene cita.",
+  resena: "El día después de una cita, como mucho una vez en los días que digas.",
+};
+const EJEMPLO_AVISO = { nombre: "Lucía", servicio: "Corte de pelo", hora: "10:30", dia: "" };
+const ORDEN_AVISOS = ["recordatorio", "cumpleanos", "sin_venir", "resena"];
+
+async function vistaAvisos(recarga) {
+  const conf = await api("GET", "/api/avisos/config");
+  const dir = esDireccion();
+  const manana = sumarDias(hoyISO(), 1);
+  const ejemplo = { ...EJEMPLO_AVISO, centro: estado.cat.centro.nombre, dia: fecha(manana) };
+  const rellena = (t) => t.replace(/\{([^{}]*)\}/g, (m, k) => (k in ejemplo ? ejemplo[k] : m));
+  const tarjeta = (t) => {
+    const texto = h("textarea", { rows: 3, maxlength: 500, disabled: !dir, "aria-label": `Texto de ${NOMBRES_AVISO[t.tipo]}` }, t.texto_actual);
+    const vista = h("p", { class: "vista-aviso" }, rellena(t.texto_actual));
+    const guardar = h("button", { type: "button", class: "secundario pequeno", hidden: true, onclick: intenta(async () => {
+      await api("PATCH", `/api/avisos/config/${t.tipo}`, { texto: texto.value }); avisa("Texto guardado."); await recarga();
+    }) }, "Guardar texto");
+    texto.addEventListener("input", () => { vista.textContent = rellena(texto.value); guardar.hidden = texto.value.trim() === t.texto_actual; });
+    const pon = (k) => {
+      const i = texto.selectionStart ?? texto.value.length;
+      texto.value = texto.value.slice(0, i) + `{${k}}` + texto.value.slice(texto.selectionEnd ?? i);
+      texto.dispatchEvent(new Event("input")); texto.focus();
+    };
+    const dias = t.dias !== null && t.dias !== undefined ? h("label", { class: "dias-aviso" }, t.tipo === "sin_venir" ? "Sin venir desde hace (días)" : "Una vez cada (días)",
+      h("input", { type: "number", min: 1, max: 730, value: t.dias, disabled: !dir, onchange: intenta(async (ev) => {
+        const n = Number(ev.target.value);
+        if (!(n >= 1 && n <= 730)) throw new Error("Los días van de 1 a 730.");
+        await api("PATCH", `/api/avisos/config/${t.tipo}`, { dias: n }); avisa("Guardado.");
+      }) })) : null;
+    return h("section", { class: `tarjeta tarjeta-aviso${t.activo ? " encendido" : ""}` },
+      h("div", { class: "titulo-bloque" }, h("h3", {}, NOMBRES_AVISO[t.tipo]),
+        interruptor(t.activo ? "Encendido" : "Apagado", t.activo, intenta(async (ev) => {
+          await api("PATCH", `/api/avisos/config/${t.tipo}`, { activo: ev.target.checked });
+          avisa(ev.target.checked ? `${NOMBRES_AVISO[t.tipo]}: encendido.` : `${NOMBRES_AVISO[t.tipo]}: apagado.`); await recarga();
+        }), { disabled: !dir, "aria-label": `${NOMBRES_AVISO[t.tipo]}: encendido` })),
+      h("p", { class: "tenue pequeno" }, EXPLICA_AVISO[t.tipo]),
+      dias, texto,
+      dir ? h("div", { class: "chips huecos-aviso" }, h("span", { class: "tenue pequeno" }, "Añadir:"), t.huecos.map((k) => h("button", { type: "button", class: "chip", onclick: () => pon(k) }, `{${k}}`))) : null,
+      h("div", { class: "previa" }, h("span", { class: "tenue pequeno" }, "Así se verá:"), vista),
+      dir ? h("div", { class: "acciones" }, t.texto ? h("button", { type: "button", class: "enlace pequeno", onclick: intenta(async () => {
+        await api("PATCH", `/api/avisos/config/${t.tipo}`, { texto_del_programa: true }); avisa("Vuelve el texto del programa."); await recarga();
+      }) }, "Volver al texto del programa") : null, guardar) : null);
+  };
+  const porTipo = Object.fromEntries(conf.tipos.map((t) => [t.tipo, t]));
+  return h("div", {},
+    h("p", { class: "alerta" }, "El programa prepara los avisos y no envía nada: se mandan con un toque desde el WhatsApp o el correo del centro."),
+    h("div", { class: "rejilla-avisos" }, ORDEN_AVISOS.filter((k) => porTipo[k]).map((k) => tarjeta(porTipo[k]))),
+    await bloqueAvisosHoy());
+}
+
+async function bloqueAvisosHoy() {
+  const dia = hoyISO();
+  const lista = h("div");
+  const pon = (avisos) => lista.replaceChildren(avisos.length ? h("table", { class: "tabla-gestion" }, h("tbody", {}, avisos.map((a) => h("tr", {},
+    h("td", {}, h("strong", {}, a.cliente), h("span", { class: "tenue pequeno bloque" }, `${NOMBRES_AVISO[a.tipo]} · ${a.destino}`)), h("td", { class: "texto-aviso-dia" }, a.texto),
+    h("td", {}, a.estado === "preparado" ? h("div", { class: "acciones-fila" },
+      a.canal === "telefono" ? h("a", { class: "boton pequeno", href: enlaceWhatsApp(a.destino, a.texto), target: "_blank", rel: "noopener" }, "WhatsApp") : null,
+      h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => { await navigator.clipboard.writeText(a.texto); avisa("Texto copiado."); }) }, "Copiar"),
+      h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => { await api("POST", `/api/avisos/${a.id}/estado`, { estado: "hecho_a_mano" }); pon((await api("GET", `/api/avisos?dia=${dia}`)).avisos); }) }, "Hecho"),
+      h("button", { type: "button", class: "enlace pequeno", onclick: intenta(async () => { await api("POST", `/api/avisos/${a.id}/estado`, { estado: "descartado" }); pon((await api("GET", `/api/avisos?dia=${dia}`)).avisos); }) }, "Descartar"))
+      : h("span", { class: `pastilla ${a.estado === "hecho_a_mano" ? "ok" : "gris"}` }, a.estado === "hecho_a_mano" ? "Hecho" : "Descartado"))))))
+    : h("div", { class: "vacio-grande" }, h("strong", {}, "No hay avisos preparados para hoy"), h("span", {}, "Enciende los que quieras arriba y pulsa «Preparar los avisos de hoy».")));
+  pon((await api("GET", `/api/avisos?dia=${dia}`)).avisos);
+  return h("section", { class: "tarjeta" },
+    h("div", { class: "titulo-bloque" }, h("h2", {}, "Avisos de hoy"),
+      h("button", { type: "button", onclick: intenta(async () => { const r = await api("POST", `/api/avisos/generar?dia=${dia}`); avisa(r.nuevos ? `${plural(r.nuevos, "aviso nuevo", "avisos nuevos")}.` : "No hay avisos nuevos."); pon(r.avisos); }) }, "Preparar los avisos de hoy")),
+    lista);
 }
 
 async function bloqueComisiones() {
-  const desde = h("input", { type: "date", value: hoyISO().slice(0, 8) + "01" });
-  const hasta = h("input", { type: "date", value: hoyISO() });
+  const desde = h("input", { type: "date", value: hoyISO().slice(0, 8) + "01", "aria-label": "Desde" });
+  const hasta = h("input", { type: "date", value: hoyISO(), "aria-label": "Hasta" });
   const tabla = h("div");
   const carga = intenta(async () => {
     const r = await api("GET", `/api/comisiones?desde=${desde.value}&hasta=${hasta.value}`);
-    tabla.replaceChildren(r.comisiones.length ? h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Persona"), h("th", { class: "num" }, "Servicios"), h("th", { class: "num" }, "Comisión"), h("th", { class: "num" }, "Producto"), h("th", { class: "num" }, "Comisión"), h("th", { class: "num" }, "Total"))),
-      h("tbody", {}, r.comisiones.map((x) => h("tr", {}, h("td", {}, x.persona), h("td", { class: "num" }, euros(x.base_servicios_cent)), h("td", { class: "num" }, euros(x.comision_servicios_cent)), h("td", { class: "num" }, euros(x.base_productos_cent)), h("td", { class: "num" }, euros(x.comision_productos_cent)), h("td", { class: "num" }, euros(x.total_cent))))))
-      : h("p", { class: "vacio" }, "Sin ventas en esas fechas."));
+    tabla.replaceChildren(r.comisiones.length ? h("table", { class: "tabla-gestion" }, h("thead", {}, h("tr", {}, h("th", {}, "Persona"), h("th", { class: "num" }, "Servicios"), h("th", { class: "num" }, "Comisión"), h("th", { class: "num" }, "Producto"), h("th", { class: "num" }, "Comisión"), h("th", { class: "num" }, "Total"))),
+      h("tbody", {}, r.comisiones.map((x) => h("tr", {}, h("td", {}, h("strong", {}, x.persona)), h("td", { class: "num" }, euros(x.base_servicios_cent)), h("td", { class: "num" }, euros(x.comision_servicios_cent)), h("td", { class: "num" }, euros(x.base_productos_cent)), h("td", { class: "num" }, euros(x.comision_productos_cent)), h("td", { class: "num importe" }, euros(x.total_cent))))))
+      : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin ventas en esas fechas"), h("span", {}, "Elige otro periodo.")));
   });
   desde.addEventListener("change", carga); hasta.addEventListener("change", carga);
   await carga();
-  return h("div", { class: "tarjeta" }, h("h2", {}, estado.yo.rol === "admin" ? "Comisiones" : "Mis comisiones"),
-    h("div", { class: "fila" }, h("label", {}, "Desde", desde), h("label", {}, "Hasta", hasta)), tabla);
-}
-
-async function bloqueStock() {
-  const r = await api("GET", "/api/stock");
-  const fila = (p) => {
-    const cantidad = h("input", { type: "number", min: 0, max: 100000, placeholder: "unidades" });
-    return h("tr", {}, h("td", {}, p.nombre), h("td", { class: "num" }, String(p.stock)), h("td", { class: "num" }, String(p.stock_minimo)),
-      h("td", {}, p.bajo ? h("span", { class: "etiqueta aviso-stock" }, "bajo mínimo") : ""),
-      esGestion() ? h("td", {}, h("div", { class: "fila" }, cantidad,
-        h("button", { type: "button", onclick: intenta(async () => { await api("POST", `/api/stock/${p.id}/entrada`, { cantidad: Number(cantidad.value) }); avisa("Entrada guardada."); muestra("gestion"); }) }, "Entrada"),
-        h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
-          const nota = prompt("Motivo del ajuste (rotura, recuento…):"); if (!nota) return;
-          await api("POST", `/api/stock/${p.id}/ajuste`, { contado: Number(cantidad.value), nota }); avisa("Stock ajustado al recuento."); muestra("gestion");
-        }) }, "Ajustar a recuento"))) : null);
-  };
-  return h("div", { class: "tarjeta" }, h("h2", {}, "Stock"),
-    r.bajo_minimo.length ? h("p", { class: "alerta" }, "Pedir: " + r.bajo_minimo.map((p) => `${p.nombre} (faltan ${p.faltan || 1})`).join(", ")) : null,
-    h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Producto"), h("th", { class: "num" }, "Stock"), h("th", { class: "num" }, "Mínimo"), h("th", {}, ""), esGestion() ? h("th", {}, "Entrada o recuento") : null)),
-      h("tbody", {}, r.productos.map(fila))));
-}
-
-const NOMBRES_AVISO = { recordatorio: "Recordatorio la víspera", cumpleanos: "Cumpleaños", sin_venir: "Clientes sin venir", resena: "Petición de reseña" };
-
-async function bloqueAvisos() {
-  const conf = await api("GET", "/api/avisos/config");
-  const dia = hoyISO();
-  const lista = h("div");
-  const pon = (avisos) => lista.replaceChildren(avisos.length ? h("table", {}, h("tbody", {}, avisos.map((a) => h("tr", {},
-    h("td", {}, NOMBRES_AVISO[a.tipo]), h("td", {}, `${a.cliente} · ${a.destino}`), h("td", {}, a.texto),
-    h("td", {}, a.estado === "preparado" ? h("div", { class: "fila" },
-      h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await navigator.clipboard.writeText(a.texto); avisa("Texto copiado."); }) }, "Copiar"),
-      h("button", { type: "button", onclick: intenta(async () => { await api("POST", `/api/avisos/${a.id}/estado`, { estado: "hecho_a_mano" }); muestra("gestion"); }) }, "Hecho"),
-      h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await api("POST", `/api/avisos/${a.id}/estado`, { estado: "descartado" }); muestra("gestion"); }) }, "Descartar"))
-      : a.estado === "hecho_a_mano" ? "hecho" : "descartado"))))) : h("p", { class: "vacio" }, "No hay avisos preparados para hoy."));
-  pon((await api("GET", `/api/avisos?dia=${dia}`)).avisos);
-  const interruptores = conf.tipos.map((t) => h("label", { class: "casilla" },
-    h("input", { type: "checkbox", checked: t.activo, disabled: estado.yo.rol !== "admin", onchange: intenta(async (ev) => { await api("PATCH", `/api/avisos/config/${t.tipo}`, { activo: ev.target.checked }); avisa("Guardado."); }) }),
-    NOMBRES_AVISO[t.tipo] + (t.dias ? ` (${t.dias} días)` : "")));
-  return h("div", { class: "tarjeta" }, h("h2", {}, "Avisos de hoy"), h("p", { class: "alerta" }, conf.aviso + " Se mandan a mano desde el teléfono o el correo del centro."),
-    h("div", { class: "fila" }, interruptores), lista,
-    h("div", { class: "acciones" }, h("button", { type: "button", onclick: intenta(async () => { const r = await api("POST", `/api/avisos/generar?dia=${dia}`); avisa(`${r.nuevos} avisos nuevos.`); pon(r.avisos); }) }, "Preparar los avisos de hoy")));
+  return h("section", { class: "tarjeta" }, h("h2", {}, esDireccion() ? "Comisiones" : "Mis comisiones"),
+    h("div", { class: "fila rango-fechas" }, h("label", {}, "Desde", desde), h("label", {}, "Hasta", hasta)), h("div", { class: "tabla-desliza" }, tabla));
 }
 
 // ---------- puesta en marcha ----------

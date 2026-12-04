@@ -1,20 +1,22 @@
 ---
 tipo: "mapa"
 comunidad: 8
-miembros: 41
-cohesion: 0.22
+miembros: 46
+cohesion: 0.2
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 8 · servicios/clinicas-y-centros · Estudios y Lista de terminado: Clínicas y centros
 
-41 nodos agrupados por el algoritmo de Louvain. Cohesión 0.22.
+46 nodos agrupados por el algoritmo de Louvain. Cohesión 0.2.
 
 ## Documentos
 
 - [[knowledge/estudios/README|Estudios]]
 - [[servicios/clinicas-y-centros/TERMINADO|Lista de terminado: Clínicas y centros]]
+- [[servicios/clinicas-y-centros/programa/README|Programa de Clínicas y centros]]
+- [[docs/informes/2026-12-03|Informe de la mañana · 03/12/2026]]
 - [[servicios/PLAN-NOCHES|Plan de noches: los 17 programas del catálogo, familia a familia]]
 - [[servicios/01-por-donde-empezar|Por dónde empezar]]
 - [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
@@ -22,12 +24,12 @@ tags:
 - [[servicios/README|Servicios: programas por sector]]
 - [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
 - [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
+- [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[servicios/clinicas-y-centros/estetica/README|Estética]]
 - [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
-- [[servicios/clinicas-y-centros/fisio/README|Fisio]]
+- [[servicios/clinicas-y-centros/dental/README|Dental]]
 - [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
 - [[servicios/complementos-ia/TERMINADO|Lista de terminado: Complementos con IA]]
-- [[servicios/clinicas-y-centros/dental/README|Dental]]
 - [[servicios/clinicas-y-centros/nutricion/README|Nutrición]]
 - [[integrations/README|Integraciones]]
 - [[servicios/oficios/taller/README|Taller]]
@@ -52,5 +54,11 @@ tags:
 - [[integrations/tests/README|Pruebas de integración]]
 - [[negocio/comercial/mercado/README|Mercado]]
 - [[integrations/connectors/README|Conectores]]
+- [[docs/fuentes/aeat/README|Documentos oficiales de la AEAT para VERI*FACTU]]
 - [[negocio/comercial/pipeline/README|Pipeline]]
 - [[negocio/comercial/propuestas/README|Propuestas]]
+
+## Decisiones
+
+- [[knowledge/grafo/decisiones/D-041|D-041 · El programa de centros es un servidor local con FastAPI, SQLite e interfaz web]]
+- [[knowledge/grafo/decisiones/D-040|D-040 · Catálogo de programas de gestión por sector, de pago único e instalados en el ordenador del cliente]]

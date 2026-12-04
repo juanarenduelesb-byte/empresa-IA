@@ -127,33 +127,55 @@ def iniciar_centro(
     equipo: list[PersonaAlta],
     horario: list[Tramo] | None = None,
     con_ejemplos: bool = True,
+    salas: list[str] | None = None,
 ) -> Perfil:
-    """Primer arranque: datos del centro, salas, horario, equipo y, si se quiere, servicios de ejemplo."""
+    """Primer arranque: datos del centro, salas, horario, equipo y, si se quiere, servicios de ejemplo.
+
+    Sin `horario`, el habitual (ver `horario_habitual`); sin `salas`, las del perfil («Puesto 1», «Puesto 2»…).
+    """
     perfil = cargar(sector)
     if conn.execute("SELECT 1 FROM centro").fetchone():
         raise DatoNoValido("Este centro ya está dado de alta.")
     if not any(p.rol == "admin" for p in equipo):
         raise DatoNoValido("Hace falta al menos una persona con rol admin.")
     horario = horario_habitual() if horario is None else horario
+    if not horario:
+        raise DatoNoValido("El centro tiene que abrir al menos un día.")
     for t in horario:
         if t.abre >= t.cierra:
             raise DatoNoValido(f"Tramo de horario al revés: {t.abre}–{t.cierra}.")
+    for dia in range(7):
+        del_dia = sorted((t.abre, t.cierra) for t in horario if t.dia_semana == dia)
+        if any(b[0] < a[1] for a, b in zip(del_dia, del_dia[1:], strict=False)):
+            raise DatoNoValido("Hay dos tramos del mismo día que se pisan.")
+    if salas is None:
+        salas = [f"{perfil.sala.singular.capitalize()} {i}" for i in range(1, perfil.sala.por_defecto + 1)]
+    salas = [" ".join(s.split()) for s in salas]
+    if not salas or any(not s or len(s) > 60 for s in salas) or len(salas) > 30:
+        raise DatoNoValido(f"Pon entre 1 y 30 {perfil.sala.plural}, cada una con nombre (hasta 60 letras).")
+    if len({s.casefold() for s in salas}) != len(salas):
+        raise DatoNoValido(f"Hay dos {perfil.sala.plural} con el mismo nombre.")
+    nombres = [" ".join(p.nombre.split()) for p in equipo]
+    if any(not n or len(n) > 120 for n in nombres):
+        raise DatoNoValido("Cada persona del equipo necesita un nombre (hasta 120 letras).")
+    if len({n.casefold() for n in nombres}) != len(nombres):
+        raise DatoNoValido("Hay dos personas del equipo con el mismo nombre: así no se distinguen al entrar.")
     hashes = [hash_pin(p.pin) for p in equipo]  # valida todos los PIN antes de escribir nada
     with transaccion(conn):
         conn.execute(
             "INSERT INTO centro (id, nombre, sector, creado) VALUES (1, ?, ?, ?)",
             (nombre, sector, datetime.now().isoformat(timespec="seconds")),
         )
-        for i in range(1, perfil.sala.por_defecto + 1):
-            conn.execute("INSERT INTO sala (nombre) VALUES (?)", (f"{perfil.sala.singular.capitalize()} {i}",))
+        for nombre_sala in salas:
+            conn.execute("INSERT INTO sala (nombre) VALUES (?)", (nombre_sala,))
         for t in horario:
             conn.execute("INSERT INTO horario (dia_semana, abre, cierra) VALUES (?, ?, ?)",
                          (t.dia_semana, t.abre, t.cierra))
-        for p, h in zip(equipo, hashes, strict=True):
+        for p, h, nombre_p in zip(equipo, hashes, nombres, strict=True):
             conn.execute(
                 "INSERT INTO persona (nombre, rol, pin_hash, tiene_agenda, comision_servicios_bp,"
                 " comision_productos_bp) VALUES (?, ?, ?, ?, ?, ?)",
-                (p.nombre, p.rol, h, int(p.tiene_agenda), p.comision_servicios_bp, p.comision_productos_bp),
+                (nombre_p, p.rol, h, int(p.tiene_agenda), p.comision_servicios_bp, p.comision_productos_bp),
             )
         if con_ejemplos:
             for s in perfil.servicios:

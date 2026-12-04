@@ -2,7 +2,7 @@
 
 **Solo se preparan; el programa no envía nada.** Cada aviso queda en la lista del día con el texto, el canal
 (teléfono o correo) y el destino, y recepción lo manda a mano o lo descarta. Los textos son plantillas fijas
-en código (sin IA). Todos los tipos empiezan apagados.
+(sin IA) que el centro puede cambiar desde Gestión. Todos los tipos empiezan apagados.
 
 Reglas:
 - Recordatorio: citas pendientes de mañana. Es parte del servicio y no pide aceptar comunicaciones
@@ -19,6 +19,7 @@ Reglas:
 from __future__ import annotations
 
 import calendar
+import re
 import sqlite3
 from datetime import date, datetime, timedelta
 
@@ -28,9 +29,61 @@ from .errores import DatoNoValido, NoEncontrado
 TIPOS = ("recordatorio", "cumpleanos", "sin_venir", "resena")
 ESTADOS = ("preparado", "hecho_a_mano", "descartado")
 
+# Textos del programa. El centro puede poner los suyos (B2) con los mismos huecos entre llaves.
+TEXTOS = {
+    "recordatorio": "Hola, {nombre}. Te recordamos tu cita de {servicio} mañana a las {hora} en {centro}. "
+                    "Si no puedes venir, avísanos, por favor.",
+    "cumpleanos": "¡Feliz cumpleaños, {nombre}! Todo el equipo de {centro} te desea un gran día.",
+    "sin_venir": "Hola, {nombre}. Hace tiempo que no te vemos por {centro}. Si te apetece, te buscamos un hueco.",
+    "resena": "Gracias por venir ayer, {nombre}. Si quieres contarnos qué tal, tu opinión ayuda mucho a {centro}.",
+}
+HUECOS = {
+    "recordatorio": ("nombre", "centro", "servicio", "hora", "dia"),
+    "cumpleanos": ("nombre", "centro"),
+    "sin_venir": ("nombre", "centro"),
+    "resena": ("nombre", "centro"),
+}
+_HUECO = re.compile(r"\{([^{}]*)\}")
+
+
+def componer(plantilla: str, valores: dict[str, str]) -> str:
+    """Rellena los huecos {nombre}, {centro}… Solo sustituye los conocidos (nada de `format`)."""
+    return _HUECO.sub(lambda m: valores.get(m.group(1), m.group(0)), plantilla)
+
+
+def validar_texto(tipo: str, texto: str) -> str:
+    texto = re.sub(r"[ \t]+", " ", (texto or "").strip())
+    if not texto:
+        raise DatoNoValido("El texto del aviso no puede quedar vacío (para volver al del programa, restablécelo).")
+    if len(texto) > 500:
+        raise DatoNoValido("El texto del aviso tiene como mucho 500 caracteres.")
+    if texto.count("{") != texto.count("}"):
+        raise DatoNoValido("Hay una llave sin cerrar: los huecos van así, {nombre}.")
+    desconocidos = [h for h in _HUECO.findall(texto) if h not in HUECOS[tipo]]
+    if desconocidos:
+        validos = ", ".join("{" + h + "}" for h in HUECOS[tipo])
+        raise DatoNoValido(f"Este aviso no tiene el hueco {{{desconocidos[0][:20]}}}. Puedes usar: {validos}.")
+    return texto
+
 
 def config(conn: sqlite3.Connection) -> list[dict]:
-    return [{**dict(f), "activo": bool(f["activo"])} for f in conn.execute("SELECT * FROM aviso_config ORDER BY tipo")]
+    return [{**dict(f), "activo": bool(f["activo"]), "texto_programa": TEXTOS[f["tipo"]],
+             "texto_actual": f["texto"] or TEXTOS[f["tipo"]], "huecos": list(HUECOS[f["tipo"]])}
+            for f in conn.execute("SELECT * FROM aviso_config ORDER BY tipo")]
+
+
+def cambiar_texto(conn: sqlite3.Connection, tipo: str, texto: str | None) -> None:
+    """Pone el texto propio del centro para un tipo de aviso; `None` vuelve al del programa."""
+    if tipo not in TIPOS:
+        raise NoEncontrado(f"No hay avisos de tipo «{tipo}».")
+    limpio = None if texto is None else validar_texto(tipo, texto)
+    if limpio == TEXTOS[tipo]:
+        limpio = None
+    conn.execute("UPDATE aviso_config SET texto = ? WHERE tipo = ?", (limpio, tipo))
+
+
+def _texto(activos: dict, tipo: str, valores: dict[str, str]) -> str:
+    return componer(activos[tipo]["texto"] or TEXTOS[tipo], valores)
 
 
 def cambiar_config(conn: sqlite3.Connection, tipo: str, activo: bool | None = None, dias: int | None = None) -> None:
@@ -94,8 +147,9 @@ def generar(conn: sqlite3.Connection, hoy: date) -> list[int]:
                 " JOIN cliente cl ON cl.id = ci.cliente_id JOIN servicio se ON se.id = ci.servicio_id"
                 " WHERE ci.estado = 'pendiente' AND substr(ci.inicio, 1, 10) = ? ORDER BY ci.inicio", (manana,)
             ).fetchall():
-                texto = (f"Hola, {c['nombre']}. Te recordamos tu cita de {c['servicio']} mañana a las "
-                         f"{c['inicio'][11:16]} en {nombre_centro}. Si no puedes venir, avísanos, por favor.")
+                texto = _texto(activos, "recordatorio", {
+                    "nombre": c["nombre"], "centro": nombre_centro, "servicio": c["servicio"],
+                    "hora": c["inicio"][11:16], "dia": f"{manana[8:10]}/{manana[5:7]}/{manana[:4]}"})
                 nuevos.append(_preparar(conn, "recordatorio", f"recordatorio:{c['cita_id']}:{c['inicio']}", c, dia,
                                         texto, c["cita_id"]))
 
@@ -103,7 +157,7 @@ def generar(conn: sqlite3.Connection, hoy: date) -> list[int]:
             for c in conn.execute("SELECT * FROM cliente WHERE acepta_comunicaciones = 1"
                                   " AND fecha_nacimiento IS NOT NULL").fetchall():
                 if _cumple_hoy(c["fecha_nacimiento"], hoy):
-                    texto = f"¡Feliz cumpleaños, {c['nombre']}! Todo el equipo de {nombre_centro} te desea un gran día."
+                    texto = _texto(activos, "cumpleanos", {"nombre": c["nombre"], "centro": nombre_centro})
                     nuevos.append(_preparar(conn, "cumpleanos", f"cumpleanos:{c['id']}:{hoy.year}", c, dia, texto))
 
         if "sin_venir" in activos:
@@ -118,8 +172,7 @@ def generar(conn: sqlite3.Connection, hoy: date) -> list[int]:
                 "                 AND substr(p.inicio, 1, 10) >= ?)",
                 (limite, dia),
             ).fetchall():
-                texto = (f"Hola, {c['nombre']}. Hace tiempo que no te vemos por {nombre_centro}. "
-                         "Si te apetece, te buscamos un hueco.")
+                texto = _texto(activos, "sin_venir", {"nombre": c["nombre"], "centro": nombre_centro})
                 nuevos.append(_preparar(conn, "sin_venir", f"sin_venir:{c['id']}:{c['ultima_cita']}", c, dia, texto))
 
         if "resena" in activos:
@@ -131,8 +184,7 @@ def generar(conn: sqlite3.Connection, hoy: date) -> list[int]:
                 " AND NOT EXISTS (SELECT 1 FROM aviso a WHERE a.tipo = 'resena' AND a.cliente_id = cl.id"
                 "                 AND a.para_dia > ?)", (ayer, desde)
             ).fetchall():
-                texto = (f"Gracias por venir ayer, {c['nombre']}. Si quieres contarnos qué tal, "
-                         f"tu opinión ayuda mucho a {nombre_centro}.")
+                texto = _texto(activos, "resena", {"nombre": c["nombre"], "centro": nombre_centro})
                 nuevos.append(_preparar(conn, "resena", f"resena:{c['id']}:{dia}", c, dia, texto))
     return [n for n in nuevos if n is not None]
 

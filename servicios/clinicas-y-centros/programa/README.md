@@ -2,7 +2,7 @@
 
 Código del núcleo común de los ocho programas de la familia ([arquitectura](../../02-arquitectura-centros.md), D-040 y D-041, **propuestas**). Paquete Python `centros`; pruebas en `tests/centros/`. **Solo datos inventados.**
 
-**Estado (04/12/2026):** hecho el núcleo de datos y reglas (tarea C1), el programa que se abre en el navegador: primer arranque, entrada con PIN, agenda, fichas de cliente y caja con ticket (tarea C2), los módulos de Peluquería y Estética (tarea C3), los de Dental (tarea C4) y la facturación (tarea C5) con su pantalla en la caja (B1, 04/12), con VERI*FACTU solo como interfaz desactivada hasta leer la especificación oficial de la AEAT. No se puede vender: ver [01-por-donde-empezar.md](../../01-por-donde-empezar.md).
+**Estado (04/12/2026):** hecho el núcleo de datos y reglas (tarea C1), el programa que se abre en el navegador: primer arranque, entrada con PIN, agenda, fichas de cliente y caja con ticket (tarea C2), los módulos de Peluquería y Estética (tarea C3), los de Dental (tarea C4) y la facturación (tarea C5) con su pantalla en la caja (B1, 04/12), la gestión del centro desde la pantalla (B2, 04/12), con VERI*FACTU solo como interfaz desactivada hasta leer la especificación oficial de la AEAT. No se puede vender: ver [01-por-donde-empezar.md](../../01-por-donde-empezar.md).
 
 ## Qué hay
 
@@ -33,9 +33,19 @@ Código del núcleo común de los ocho programas de la familia ([arquitectura](.
 | `centros/migraciones/0006_llegada.sql` | Hora de llegada del cliente en la cita (recepción la marca con un toque) |
 | `centros/migraciones/0007_confirmada.sql` | Hora a la que la recepción apunta que el cliente confirma la cita (estado «confirmada»; nada se envía) |
 | `centros/migraciones/0008_caja_completa.sql` | Anulación del ticket (quién, cuándo y motivo; un anulado no vuelve atrás y ningún ticket se borra), datos fiscales del cliente, bono anulado, sesión de bono sin cita (con el ticket que la gastó) y movimiento de stock «anulación» |
+| `centros/migraciones/0009_gestion.sql` | Horario propio por persona, festivos del centro y ausencias de una persona, plantillas de consentimiento del centro y texto propio de cada aviso |
+| `centros/gestion.py` | Gestión desde la pantalla (B2): equipo (alta, cambios, baja, PIN), servicios, productos, salas, horario del centro y de cada persona, festivos y ausencias, plantillas de consentimiento |
 | `centros/migraciones/0005_facturacion.sql` | Series, facturas y sus líneas (sin cambios ni borrado), configuración fiscal (VERI*FACTU solo desactivado) y registro de facturación preparado |
 | `centros/facturacion.py` | Factura simplificada y completa de un ticket, rectificativa por diferencias, desglose de IVA y exención, libro de facturas en CSV |
 | `centros/verifactu.py` | Interfaz de VERI*FACTU desactivada: sin formato hasta leer la especificación oficial de la AEAT |
+
+## Horario, festivos y ausencias (B2)
+- El **horario del centro** son tramos por día de la semana (hasta 4 por día, sin pisarse). Cambiarlo no anula nada: la pantalla avisa de las citas pendientes que quedan fuera.
+- El **horario propio** de una persona tiene que caber en el del centro; lo que vale cada día es el cruce de los dos. Sin horario propio, trabaja el del centro.
+- Un **festivo** cierra el día para todo el centro; una **ausencia** (vacaciones, formación…) cierra el día a una persona. Se ponen de uno en uno o por rangos de hasta 62 días.
+- Dar cita, moverla y buscar hueco lo respetan, con el motivo claro: «Ese día el centro está cerrado (Fiesta local)», «Diego Soler no trabaja ese día (Vacaciones)», «Irene Calvo no trabaja a esa hora». En la agenda, las horas en que alguien no trabaja salen rayadas y su ausencia, en la cabecera.
+- **Plantillas de consentimiento:** el centro puede cambiar el texto de una del programa, crear las suyas o apagarlas. Cada cambio tiene versión nueva y lo firmado guarda su texto, así que nada de lo firmado cambia. Siguen siendo borradores para revisar con el abogado.
+- **Textos de avisos:** con huecos `{nombre}`, `{centro}` (y en el recordatorio `{servicio}`, `{hora}` y `{dia}`); un hueco que no existe se rechaza con la lista de los que valen. Se sustituye una sola vez (un nombre con llaves no se vuelve a sustituir).
 
 ## Probarlo en el Mac sin terminal
 
@@ -109,7 +119,7 @@ python3 -m pytest -q tests/centros
 python3 -m centros --demo                    # peluquería; o --sector estetica / --sector dental
 ```
 
-Abre http://127.0.0.1:8765/ en el navegador. La demo crea un centro completo e inventado: 48 clientes, tres semanas de citas atendidas y cobradas, el día de hoy en marcha, la semana que viene medio llena, bonos con sesiones gastadas, fórmulas de color, un producto con stock bajo, NIF y dirección del centro (inventados), unas 100 facturas (simplificadas, completas para dos clientes con datos fiscales y una rectificativa) y dos tickets anulados. Personas y PIN (inventados): Laura Méndez, dirección, 2580 · Sara Pons, recepción, 3691 · Marta Ruiz 4826, Diego Soler 7395 e Irene Calvo 5162, profesionales. Al entrar se abre la pantalla **Hoy**. Atajos: `/` buscar cliente, `N` nueva cita, `C` caja, `H` hoy, `A` agenda. La base de la demo va a una carpeta temporal y se puede tirar. (Las pruebas usan la demo mínima de `demo.crear_demo`.)
+Abre http://127.0.0.1:8765/ en el navegador. La demo crea un centro completo e inventado: 48 clientes, tres semanas de citas atendidas y cobradas, el día de hoy en marcha, la semana que viene medio llena, bonos con sesiones gastadas, fórmulas de color, un producto con stock bajo, NIF y dirección del centro (inventados), unas 100 facturas (simplificadas, completas para dos clientes con datos fiscales y una rectificativa), dos tickets anulados, una profesional que solo trabaja por las mañanas, vacaciones de otro dentro de una semana y un festivo más adelante. Personas y PIN (inventados): Laura Méndez, dirección, 2580 · Sara Pons, recepción, 3691 · Marta Ruiz 4826, Diego Soler 7395 e Irene Calvo 5162, profesionales. Al entrar se abre la pantalla **Hoy**. Atajos: `/` buscar cliente, `N` nueva cita, `C` caja, `H` hoy, `A` agenda. La base de la demo va a una carpeta temporal y se puede tirar. (Las pruebas usan la demo mínima de `demo.crear_demo`.)
 
 **Desde una tablet o un móvil en la misma wifi:**
 
@@ -128,12 +138,14 @@ La consola dice la dirección (`http://IP-del-ordenador:8765/`). Sin `--red` sol
 - Clientes: buscar, crear y editar la ficha con los campos del sector; avisos que salen en la agenda; pestaña «Citas y cobros» con la línea de tiempo (próximas citas y lo pasado por meses, con el ticket de cada cita y las ventas sueltas), resumen, bonos y documentos (facturas, consentimientos y presupuestos que se abren desde ahí).
 - Caja, en tres pestañas. **Cobrar:** fichas de servicios y productos, cliente del ticket con sus bonos («Gastar una sesión»), cobro con una o varias formas de pago, y entregar ticket, factura o factura con datos. **Tickets y cierre:** los tickets de cualquier día (con su factura o «Anulado»), cada uno con «Hacer factura», «Anular ticket» (dice antes qué va a pasar: dinero a devolver, stock, sesiones, cita y rectificativa) e «Imprimir»; cierre con lo cobrado por forma de pago, la cuenta del efectivo (fondo + cobrado = debería haber; contado; cuadra, sobran o faltan, mientras se escribe) y confirmación antes de cerrar; el cierre se imprime. **Facturas:** ver arriba.
 - En la ficha, según el sector: fórmula de color; consentimientos («Firmar en la tablet»: se lee el documento, el cliente firma con el dedo y se guarda; se puede abrir, imprimir y retirar); fotos antes y después (en la tablet abre la cámara).
-- Gestión: comisiones entre dos fechas, stock con entradas y ajustes por recuento, y avisos de hoy con sus interruptores («Preparar los avisos de hoy», copiar el texto y marcarlo como hecho o descartado).
+- Gestión (B2). **Dirección** tiene pestañas para todo el centro: **Equipo** (alta con rol, PIN y comisiones; cambiar rol, comisión, agenda y PIN; horario propio de cada persona; dar de baja y volver a dar de alta), **Servicios** (nombre, duración, precio, si necesita sala y si va exento de IVA; dar de baja), **Productos y stock** (alta con stock inicial y mínimo, entrada y recuento con motivo, aviso «Pedir»), **Horario y festivos** (horario de la semana con mañana y tarde, «copiar el lunes»; festivos del centro y vacaciones o días libres de una persona, de uno o varios días), **Puestos / Cabinas / Gabinetes** (alta, nombre, baja), **Consentimientos** (cambiar el texto de una plantilla, crear una propia, apagarla o volver a la del programa) y **Avisos** (interruptores, días, texto propio con huecos `{nombre}`, `{centro}`… y vista previa; avisos de hoy con botón de WhatsApp que abre el mensaje listo, «Hecho» y «Descartar»), además de **Comisiones**. Recepción ve stock, avisos y sus comisiones; cada profesional, solo sus comisiones.
+- Primer arranque en una pantalla: sector y nombre, equipo con PIN, horario (de lunes a sábado ya puesto) y salas con su nombre (las del sector ya puestas). Todo se cambia después en Gestión.
 
 ## Seguridad del programa (C2)
 - **PIN por persona** con hash (C1). Tras 5 PIN incorrectos seguidos, esa persona y ese dispositivo quedan 5 minutos sin poder entrar.
 - **Sesión** con un token aleatorio que vive en memoria del servidor (al reiniciar hay que volver a entrar) y caduca a los 30 minutos sin uso. Se guarda en `sessionStorage` de la pestaña, no en `localStorage`.
-- **Permisos:** cualquiera del equipo ve agenda, clientes y caja; el cierre de caja es de recepción o admin; el registro de accesos a una ficha solo lo ve admin.
+- **Permisos:** cualquiera del equipo ve agenda, clientes y caja; el cierre de caja es de recepción o admin; el registro de accesos a una ficha solo lo ve admin. **La gestión del centro (`/api/gestion…`) es solo de dirección** (403 para el resto).
+- **Gestión segura:** nunca se borra nada con historia (personas, servicios, productos y salas se dan de baja); siempre queda al menos una persona de dirección activa y nadie se quita a sí mismo la dirección ni se da de baja; no se da de baja a quien tiene citas pendientes por delante ni una sala ocupada. Tras una baja, un cambio de rol o de PIN, las sesiones abiertas de esa persona se cierran (menos la de quien cambia su propio PIN).
 - **Primer arranque una sola vez:** con el centro dado de alta, la API no deja volver a darlo de alta (ni cambiar el equipo por ahí).
 - **Cabeceras:** política de contenido que solo deja cargar lo del propio programa (sin scripts en línea; las imágenes, también `data:` para la firma y `blob:` para las fotos, que se piden con la sesión), sin incrustar en otras webs, `nosniff` y sin caché. La interfaz pone todo el texto con `textContent`, nunca como HTML. No se publica la documentación automática de la API.
 - **Entradas:** la API rechaza campos que no conoce (por ejemplo, no se puede pedir `forzar_horario` desde fuera) y pone longitudes máximas.
@@ -145,7 +157,6 @@ La consola dice la dirección (`http://IP-del-ordenador:8765/`). Sin `--red` sol
 - Las fotos van sin cifrar en la carpeta, igual que la base (ver abajo).
 - **Cifrar la base y las copias.** El PIN va con hash, pero un PIN de 4 cifras se adivina en poco tiempo si alguien se lleva el archivo. Hay que cifrar el archivo (SQLCipher u otra opción) y eso es tecnología nueva: necesita decisión antes.
 - **HTTPS en la red local** para usar tablets con datos reales (sobre todo en dental): necesita decidir cómo se crea y se instala el certificado en cada centro.
-- Gestión del equipo, servicios, productos y horario desde la interfaz (hoy solo en el primer arranque y con los ejemplos del perfil); entrada de stock.
-- Lista de espera, festivos y horario por profesional.
+- Lista de espera.
 - Devoluciones parciales (hoy se anula el ticket entero) y anular tickets de un día con la caja ya cerrada.
 - **VERI*FACTU** con la especificación oficial de la AEAT (ver Facturación).

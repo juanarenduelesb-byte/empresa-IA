@@ -40,6 +40,7 @@ from . import (
     stock,
     verifactu,
 )
+from . import gestion as gestion_mod
 from .errores import CajaCerrada, DatoNoValido, ErrorCentro, NoEncontrado, Solape
 from .seguridad import comprobar_pin
 
@@ -109,6 +110,8 @@ class Arranque(_Entrada):
     nombre: str = Field(min_length=1, max_length=120)
     equipo: list[perfiles.PersonaAlta] = Field(min_length=1, max_length=50)
     con_ejemplos: bool = True
+    horario: list[perfiles.Tramo] | None = Field(default=None, max_length=28)
+    salas: list[Annotated[str, Field(max_length=60)]] | None = Field(default=None, max_length=30)
 
 
 class Entrar(_Entrada):
@@ -245,6 +248,8 @@ class Revocacion(_Entrada):
 class AvisoConfig(_Entrada):
     activo: bool | None = None
     dias: int | None = Field(default=None, ge=1, le=730)
+    texto: str | None = Field(default=None, max_length=600)
+    texto_del_programa: bool = False  # vuelve al texto que trae el programa
 
 
 class AvisoEstado(_Entrada):
@@ -316,6 +321,98 @@ class SerieNueva(_Entrada):
     codigo: str = Field(min_length=1, max_length=4)
     tipo: Literal["simplificada", "completa", "rectificativa"]
     descripcion: str = Field(min_length=1, max_length=120)
+
+
+class PersonaNueva(_Entrada):
+    nombre: str = Field(min_length=1, max_length=120)
+    rol: Literal["admin", "recepcion", "profesional"]
+    pin: str = Field(min_length=1, max_length=8)
+    tiene_agenda: bool = True
+    comision_servicios_bp: int = Field(default=0, ge=0, le=10000)
+    comision_productos_bp: int = Field(default=0, ge=0, le=10000)
+
+
+class PersonaCambio(_Entrada):
+    nombre: str | None = Field(default=None, min_length=1, max_length=120)
+    rol: Literal["admin", "recepcion", "profesional"] | None = None
+    tiene_agenda: bool | None = None
+    comision_servicios_bp: int | None = Field(default=None, ge=0, le=10000)
+    comision_productos_bp: int | None = Field(default=None, ge=0, le=10000)
+    activa: bool | None = None
+
+
+class PinNuevo(_Entrada):
+    pin: str = Field(min_length=1, max_length=8)
+
+
+class Semana(_Entrada):
+    tramos: list[perfiles.Tramo] = Field(max_length=28)
+
+
+class FestivoNuevo(_Entrada):
+    desde: str = Field(max_length=10)
+    hasta: str | None = Field(default=None, max_length=10)
+    motivo: str = Field(min_length=1, max_length=80)
+    persona_id: int | None = None
+
+
+class FestivoQuitar(_Entrada):
+    ids: list[int] = Field(min_length=1, max_length=62)
+
+
+class SalaNueva(_Entrada):
+    nombre: str = Field(min_length=1, max_length=60)
+
+
+class SalaCambio(_Entrada):
+    nombre: str | None = Field(default=None, min_length=1, max_length=60)
+    activa: bool | None = None
+
+
+class ServicioNuevo(_Entrada):
+    nombre: str = Field(min_length=1, max_length=80)
+    duracion_min: int = Field(ge=5, le=600)
+    precio_cent: int = Field(ge=0, le=10_000_000)
+    necesita_sala: bool = True
+    exento_iva: bool = False
+
+
+class ServicioCambio(_Entrada):
+    nombre: str | None = Field(default=None, min_length=1, max_length=80)
+    duracion_min: int | None = Field(default=None, ge=5, le=600)
+    precio_cent: int | None = Field(default=None, ge=0, le=10_000_000)
+    necesita_sala: bool | None = None
+    exento_iva: bool | None = None
+    activo: bool | None = None
+
+
+class ProductoNuevo(_Entrada):
+    nombre: str = Field(min_length=1, max_length=80)
+    precio_cent: int = Field(ge=0, le=10_000_000)
+    stock_minimo: int = Field(default=0, ge=0, le=100_000)
+    stock_inicial: int = Field(default=0, ge=0, le=100_000)
+
+
+class ProductoCambio(_Entrada):
+    nombre: str | None = Field(default=None, min_length=1, max_length=80)
+    precio_cent: int | None = Field(default=None, ge=0, le=10_000_000)
+    stock_minimo: int | None = Field(default=None, ge=0, le=100_000)
+    activo: bool | None = None
+
+
+class PlantillaEntrada(_Entrada):
+    nombre: str = Field(min_length=1, max_length=80)
+    parrafos: list[Annotated[str, Field(max_length=1500)]] = Field(min_length=1, max_length=30)
+    pide_explicacion: bool = True
+
+
+class PlantillaActivar(_Entrada):
+    nombre: str = Field(min_length=1, max_length=80)
+    activa: bool
+
+
+class PlantillaNombre(_Entrada):
+    nombre: str = Field(min_length=1, max_length=80)
 
 
 # --- Ayudas -------------------------------------------------------------------------------------------------
@@ -454,7 +551,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         sectores = []
         for s in perfiles.sectores():
             p = perfiles.cargar(s)
-            sectores.append({"sector": s, "nombre": p.nombre, "sala": p.sala.singular})
+            sectores.append({"sector": s, "nombre": p.nombre, "sala": p.sala.singular,
+                             "salas": p.sala.plural, "salas_por_defecto": p.sala.por_defecto})
         return {
             "iniciado": centro is not None,
             "centro": dict(centro) if centro else None,
@@ -467,8 +565,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def arrancar(datos: Arranque, conn: Conn):
         if conn.execute("SELECT 1 FROM centro").fetchone():
             raise Prohibido("Este centro ya está dado de alta.")
-        perfiles.iniciar_centro(conn, datos.sector, datos.nombre.strip(), datos.equipo,
-                                con_ejemplos=datos.con_ejemplos)
+        perfiles.iniciar_centro(conn, datos.sector, " ".join(datos.nombre.split()), datos.equipo,
+                                horario=datos.horario, con_ejemplos=datos.con_ejemplos, salas=datos.salas)
         estado._perfil = None
         return {"ok": True}
 
@@ -569,11 +667,18 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             recuento[cita["estado_visible"]] += 1
             if cita["estado_visible"] == estado or (estado is None and cita["estado"] != "anulada"):
                 visibles.append(cita)
+        def _tramos(x: date, pid: int | None = None) -> list[dict]:
+            return [{"abre": a.strftime("%H:%M"), "cierra": c.strftime("%H:%M")}
+                    for a, c in agenda.tramos_del_dia(conn, x, pid)]
+
         dias = []
         for i in range((hasta - desde).days + 1):
             x = desde + timedelta(days=i)
-            dias.append({"dia": x.isoformat(), "tramos": [{"abre": a.strftime("%H:%M"), "cierra": c.strftime("%H:%M")}
-                                                         for a, c in agenda.tramos_del_dia(conn, x)]})
+            dia_info = {"dia": x.isoformat(), "tramos": _tramos(x), "festivo": agenda.cierre_del_dia(conn, x)}
+            if persona_id is not None and vista == "semana":  # la semana de una persona: su horario y ausencias
+                dia_info["tramos_persona"] = _tramos(x, persona_id)
+                dia_info["ausencia"] = None if dia_info["festivo"] else agenda.cierre_del_dia(conn, x, persona_id)
+            dias.append(dia_info)
         columnas_por = "sala" if perfil.agenda_por == "sala" else "persona"
         if columnas_por == "sala":
             columnas = _filas(conn.execute("SELECT id, nombre FROM sala WHERE activa = 1 ORDER BY id"))
@@ -581,6 +686,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             columnas = _filas(conn.execute(
                 "SELECT id, nombre FROM persona WHERE activa = 1 AND tiene_agenda = 1 AND (? IS NULL OR id = ?)"
                 " ORDER BY id", (persona_id, persona_id)))
+            if vista == "dia":  # cada profesional con sus horas (horario propio, vacaciones)
+                for col in columnas:
+                    col["tramos"] = _tramos(d, col["id"])
+                    festivo = dias[0]["festivo"]
+                    col["ausencia"] = None if festivo else agenda.cierre_del_dia(conn, d, col["id"])
         return {"dia": d.isoformat(), "vista": vista, "desde": desde.isoformat(), "hasta": hasta.isoformat(),
                 "dias": dias, "tramos": dias[0]["tramos"] if vista == "dia" else [],
                 "columnas_por": columnas_por, "columnas": columnas, "citas": visibles, "recuento": recuento,
@@ -1002,9 +1112,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.get("/api/consentimientos/plantillas")
     def ver_plantillas(s: Ses, conn: Conn):
         perfil = modulo("consentimientos")
-        disponibles = consentimientos.disponibles(perfil.consentimientos)
-        return {"plantillas": disponibles, "sin_texto": [n for n in perfil.consentimientos
-                                                         if n not in {d["nombre"] for d in disponibles}],
+        disponibles = gestion_mod.plantillas(conn, perfil)
+        todas = {d["nombre"] for d in gestion_mod.plantillas(conn, perfil, todas=True)}
+        return {"plantillas": disponibles, "sin_texto": [n for n in perfil.consentimientos if n not in todas],
                 "aviso": consentimientos.AVISO_BORRADOR}
 
     @app.get("/api/clientes/{cliente_id}/consentimientos")
@@ -1019,7 +1129,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         perfil = modulo("consentimientos")
         with db.transaccion(conn):
             cid = consentimientos.firmar(conn, cliente_id, datos.plantilla, datos.firma_png_base64, s.persona_id,
-                                         perfil.consentimientos, explicacion=datos.explicacion)
+                                         perfil.consentimientos, explicacion=datos.explicacion,
+                                         disponibles_centro=gestion_mod.plantillas(conn, perfil))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return consentimientos.ver(conn, cid)
 
@@ -1053,7 +1164,12 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         modulo("avisos")
         if s.rol != "admin":
             raise Prohibido("Los interruptores de avisos los cambia quien administra el centro.")
-        avisos.cambiar_config(conn, tipo, activo=datos.activo, dias=datos.dias)
+        with db.transaccion(conn):
+            avisos.cambiar_config(conn, tipo, activo=datos.activo, dias=datos.dias)
+            if datos.texto_del_programa:
+                avisos.cambiar_texto(conn, tipo, None)
+            elif datos.texto is not None:
+                avisos.cambiar_texto(conn, tipo, datos.texto)
         return {"tipos": avisos.config(conn)}
 
     @app.post("/api/avisos/generar", status_code=201)
@@ -1189,6 +1305,147 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                             estado_odontograma=datos.estado_odontograma)
         clientes.registrar_acceso(conn, s.persona_id, _plan_de(conn, plan_id), "cambiar")
         return planes.ver(conn, plan_id)
+
+    # --- Gestión del centro (B2): solo dirección ---
+
+    def direccion(s: Sesion) -> None:
+        if s.rol != "admin":
+            raise Prohibido("La gestión del centro es solo para dirección.")
+
+    def cerrar_sesiones(persona_id: int, excepto: Sesion | None = None) -> None:
+        """Tras una baja, un cambio de rol o de PIN, esa persona vuelve a entrar (salvo la sesión de quien lo hace)."""
+        for token, ses in list(estado.sesiones.items()):
+            if ses.persona_id == persona_id and ses is not excepto:
+                estado.sesiones.pop(token, None)
+
+    @app.get("/api/gestion")
+    def ver_gestion(s: Ses, conn: Conn):
+        perfil = con_perfil()
+        direccion(s)
+        return {
+            "centro": dict(conn.execute("SELECT nombre, sector, nif, direccion, telefono FROM centro").fetchone()),
+            "sala": perfil.sala.model_dump(),
+            "modulos": perfil.modulos,
+            "equipo": gestion_mod.equipo(conn),
+            "servicios": gestion_mod.servicios(conn),
+            "productos": gestion_mod.productos(conn),
+            "salas": gestion_mod.salas(conn),
+            "horario": gestion_mod.horario_centro(conn),
+            "festivos": gestion_mod.festivos(conn),
+            "nota_iva": perfil.nota_iva,
+        }
+
+    @app.post("/api/gestion/personas", status_code=201)
+    def alta_persona(datos: PersonaNueva, s: Ses, conn: Conn):
+        direccion(s)
+        return {"id": gestion_mod.alta_persona(conn, **datos.model_dump())}
+
+    @app.patch("/api/gestion/personas/{persona_id}")
+    def cambia_persona(persona_id: int, datos: PersonaCambio, s: Ses, conn: Conn):
+        direccion(s)
+        cambios = datos.model_dump(exclude_none=True)
+        activa = cambios.pop("activa", None)
+        rol_antes = conn.execute("SELECT rol FROM persona WHERE id = ?", (persona_id,)).fetchone()
+        with db.transaccion(conn):
+            gestion_mod.cambiar_persona(conn, persona_id, s.persona_id, **cambios)
+            if activa is not None:
+                gestion_mod.activar_persona(conn, persona_id, activa, s.persona_id)
+        if activa is False or (rol_antes and "rol" in cambios and cambios["rol"] != rol_antes["rol"]):
+            cerrar_sesiones(persona_id)
+        return {"equipo": gestion_mod.equipo(conn)}
+
+    @app.post("/api/gestion/personas/{persona_id}/pin")
+    def cambia_pin(persona_id: int, datos: PinNuevo, s: Ses, conn: Conn):
+        direccion(s)
+        gestion_mod.cambiar_pin(conn, persona_id, datos.pin)
+        cerrar_sesiones(persona_id, excepto=s)
+        return {"ok": True}
+
+    @app.put("/api/gestion/personas/{persona_id}/horario")
+    def horario_de_persona(persona_id: int, datos: Semana, s: Ses, conn: Conn):
+        direccion(s)
+        fuera = gestion_mod.guardar_horario_persona(conn, persona_id, [t.model_dump() for t in datos.tramos])
+        return {"horario": gestion_mod.horario_persona(conn, persona_id), "citas_fuera": fuera}
+
+    @app.put("/api/gestion/horario")
+    def horario_del_centro(datos: Semana, s: Ses, conn: Conn):
+        direccion(s)
+        fuera = gestion_mod.guardar_horario_centro(conn, [t.model_dump() for t in datos.tramos])
+        return {"horario": gestion_mod.horario_centro(conn), "citas_fuera": fuera}
+
+    @app.post("/api/gestion/festivos", status_code=201)
+    def nuevo_festivo(datos: FestivoNuevo, s: Ses, conn: Conn):
+        direccion(s)
+        r = gestion_mod.anadir_festivo(conn, datos.desde, datos.hasta, datos.motivo, s.persona_id,
+                                       persona_id=datos.persona_id)
+        return {**r, "festivos": gestion_mod.festivos(conn)}
+
+    @app.post("/api/gestion/festivos/quitar")
+    def quita_festivo(datos: FestivoQuitar, s: Ses, conn: Conn):
+        direccion(s)
+        gestion_mod.quitar_festivo(conn, datos.ids)
+        return {"festivos": gestion_mod.festivos(conn)}
+
+    @app.post("/api/gestion/salas", status_code=201)
+    def nueva_sala(datos: SalaNueva, s: Ses, conn: Conn):
+        direccion(s)
+        return {"id": gestion_mod.alta_sala(conn, datos.nombre)}
+
+    @app.patch("/api/gestion/salas/{sala_id}")
+    def cambia_sala(sala_id: int, datos: SalaCambio, s: Ses, conn: Conn):
+        direccion(s)
+        gestion_mod.cambiar_sala(conn, sala_id, nombre=datos.nombre, activa=datos.activa)
+        return {"salas": gestion_mod.salas(conn)}
+
+    @app.post("/api/gestion/servicios", status_code=201)
+    def nuevo_servicio(datos: ServicioNuevo, s: Ses, conn: Conn):
+        direccion(s)
+        return {"id": gestion_mod.alta_servicio(conn, **datos.model_dump())}
+
+    @app.patch("/api/gestion/servicios/{servicio_id}")
+    def cambia_servicio(servicio_id: int, datos: ServicioCambio, s: Ses, conn: Conn):
+        direccion(s)
+        gestion_mod.cambiar_servicio(conn, servicio_id, **datos.model_dump(exclude_none=True))
+        return {"servicios": gestion_mod.servicios(conn)}
+
+    @app.post("/api/gestion/productos", status_code=201)
+    def nuevo_producto(datos: ProductoNuevo, s: Ses, conn: Conn):
+        direccion(s)
+        return {"id": gestion_mod.alta_producto(conn, datos.nombre, datos.precio_cent, datos.stock_minimo,
+                                                s.persona_id, stock_inicial=datos.stock_inicial)}
+
+    @app.patch("/api/gestion/productos/{producto_id}")
+    def cambia_producto(producto_id: int, datos: ProductoCambio, s: Ses, conn: Conn):
+        direccion(s)
+        gestion_mod.cambiar_producto(conn, producto_id, **datos.model_dump(exclude_none=True))
+        return {"productos": gestion_mod.productos(conn)}
+
+    @app.get("/api/gestion/plantillas")
+    def ver_plantillas_gestion(s: Ses, conn: Conn):
+        perfil = modulo("consentimientos")
+        direccion(s)
+        return {"plantillas": gestion_mod.plantillas(conn, perfil, todas=True), "aviso": consentimientos.AVISO_BORRADOR}
+
+    @app.put("/api/gestion/plantillas")
+    def guarda_plantilla(datos: PlantillaEntrada, s: Ses, conn: Conn):
+        perfil = modulo("consentimientos")
+        direccion(s)
+        r = gestion_mod.guardar_plantilla(conn, datos.nombre, datos.parrafos, datos.pide_explicacion, s.persona_id)
+        return {**r, "plantillas": gestion_mod.plantillas(conn, perfil, todas=True)}
+
+    @app.post("/api/gestion/plantillas/activar")
+    def activa_plantilla(datos: PlantillaActivar, s: Ses, conn: Conn):
+        perfil = modulo("consentimientos")
+        direccion(s)
+        gestion_mod.activar_plantilla(conn, perfil, datos.nombre, datos.activa, s.persona_id)
+        return {"plantillas": gestion_mod.plantillas(conn, perfil, todas=True)}
+
+    @app.post("/api/gestion/plantillas/restablecer")
+    def restablece_plantilla(datos: PlantillaNombre, s: Ses, conn: Conn):
+        perfil = modulo("consentimientos")
+        direccion(s)
+        gestion_mod.volver_a_la_del_programa(conn, datos.nombre)
+        return {"plantillas": gestion_mod.plantillas(conn, perfil, todas=True)}
 
     # --- Interfaz ---
 

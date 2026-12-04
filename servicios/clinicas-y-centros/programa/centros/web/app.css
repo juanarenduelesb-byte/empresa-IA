@@ -595,3 +595,96 @@ dl.totales-factura .total { font-size: 1.2rem; font-weight: 700; color: var(--ti
 }
 .tabla-tickets .codigo, .tabla-tickets td.num, .tabla-tickets .pastilla, .forma-fila strong { white-space: nowrap; }
 .ticket td.num, .ticket th.num { white-space: nowrap; }
+
+/* Gestión del centro (B2) */
+.interruptor { display: inline-flex; align-items: center; gap: 10px; margin: 0; cursor: pointer; font-size: .92rem; color: var(--tinta); font-weight: 500; min-height: 40px; }
+.interruptor input { position: absolute; opacity: 0; width: 1px; height: 1px; min-height: 0; margin: 0; }
+.interruptor .pista { position: relative; flex: none; width: 38px; height: 22px; border-radius: 99px; background: var(--linea); transition: background .15s; }
+.interruptor .pista::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(12,12,16,.25); transition: transform .15s; }
+.interruptor input:checked + .pista { background: var(--acento); }
+.interruptor input:checked + .pista::after { transform: translateX(16px); }
+.interruptor input:focus-visible + .pista { outline: 2px solid var(--acento); outline-offset: 2px; }
+.interruptor input:disabled + .pista { opacity: .5; }
+.interruptor:has(input:disabled) { cursor: default; }
+form > .interruptor, .seccion-dialogo > .interruptor { display: flex; margin-bottom: 6px; }
+.editor-horario { border: 1px solid var(--linea); border-radius: 12px; overflow: hidden; margin: 6px 0 8px; }
+.dia-horario { display: grid; grid-template-columns: 136px minmax(0, 1fr); align-items: center; gap: 8px 14px; padding: 8px 14px; border-bottom: 1px solid var(--linea-suave); min-height: 56px; }
+.dia-horario:last-of-type { border-bottom: 0; }
+.dia-horario.cerrada { background: var(--fondo); }
+.dia-horario .tramos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.dia-horario .tramo { display: inline-flex; align-items: center; gap: 6px; }
+.dia-horario .tramo select { width: 86px; padding-right: 6px; font-variant-numeric: tabular-nums; }
+.dia-horario .cerrado-dia { font-size: .88rem; }
+.pie-editor { padding: 10px 14px; border-top: 1px solid var(--linea-suave); background: var(--fondo); }
+dialog:has(.dialogo-ancho) { width: min(760px, 96vw); }
+dialog { max-height: 92vh; overflow-y: auto; }
+.seccion-dialogo { border-top: 1px solid var(--linea); margin-top: 20px; padding-top: 16px; }
+.seccion-dialogo h3 { margin-bottom: 4px; }
+.seccion-dialogo .fila { align-items: center; }
+.seccion-dialogo .fila input { max-width: 220px; }
+.seccion-dialogo .fila > button { margin-bottom: 0; }
+.persona-celda { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.persona-celda > div { display: flex; flex-direction: column; min-width: 0; }
+.persona-celda h2 { margin: 0; }
+.avatar.mini { --c: var(--acento); width: 36px; height: 36px; border-radius: 11px; font-size: .82rem; flex: none; background: color-mix(in srgb, var(--c) 14%, var(--papel)); color: var(--c); }
+.tabla-desliza { overflow-x: auto; margin: 0 -8px; padding: 0 8px; }
+.tabla-gestion tbody tr[tabindex] { cursor: pointer; }
+.tabla-gestion tbody tr[tabindex]:hover td { background: var(--fondo); }
+.tabla-gestion tr.de-baja td { color: var(--tenue); }
+.tabla-gestion tr.de-baja strong { font-weight: 500; }
+.tabla-gestion td { vertical-align: middle; }
+.titulo-bloque > div p { margin: 0 0 14px; }
+.titulo-bloque > button { flex: none; }
+.bloque { display: block; }
+.texto-aviso { color: var(--aviso); }
+.hueco-acciones { flex: 1; }
+.columnas-gestion { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.lista-festivos, .lista-salas { list-style: none; margin: 0 0 18px; padding: 0; }
+.lista-festivos li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--linea-suave); }
+.lista-festivos li .punto { margin-top: 0; }
+.lista-festivos li > div { display: flex; flex-direction: column; gap: 1px; }
+.lista-festivos li .tenue { font-size: .85rem; }
+.lista-salas li { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--linea-suave); }
+.lista-salas li input { max-width: 320px; }
+.lista-salas li > .tenue { margin-left: auto; white-space: nowrap; }
+.lista-salas li.de-baja input { color: var(--tenue); background: var(--fondo); }
+.rejilla-avisos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+.rejilla-avisos .tarjeta { margin-bottom: 0; }
+.tarjeta-aviso { display: flex; flex-direction: column; gap: 8px; }
+.tarjeta-aviso.encendido { border-color: color-mix(in srgb, var(--acento) 35%, var(--linea)); }
+.tarjeta-aviso .titulo-bloque { align-items: center; }
+.tarjeta-aviso h3, .tarjeta-aviso p { margin: 0; }
+.tarjeta-aviso textarea { min-height: 76px; }
+.dias-aviso { margin: 0; display: flex; align-items: center; gap: 10px; }
+.dias-aviso input { width: 96px; margin: 0; }
+.huecos-aviso { align-items: center; flex: none; }
+.huecos-aviso .chip { min-height: 28px; padding: 2px 10px; font-family: ui-monospace, "Geist Mono", "SF Mono", Menlo, monospace; font-size: .78rem; }
+.previa { background: var(--fondo); border-radius: 10px; padding: 10px 12px; }
+.vista-aviso { margin: 2px 0 0; font-size: .92rem; }
+.tarjeta-aviso .acciones { margin-top: 0; align-items: center; }
+.texto-aviso-dia { font-size: .88rem; color: var(--suave); max-width: 520px; }
+a.boton { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 4px 12px; border-radius: 10px; background: var(--acento); color: #fff; text-decoration: none; font-weight: 500; font-size: .84rem; }
+a.boton:hover { background: var(--acento-tinta); }
+.rango-fechas { max-width: 420px; }
+.motivo-cierre { margin-left: auto; font-size: .7rem; font-weight: 600; color: var(--aviso); background: var(--aviso-claro); border-radius: 99px; padding: 1px 8px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cab-dia .motivo-cierre { margin: 2px 0 0; }
+.col.ausente .cuerpo-col { opacity: .75; }
+/* Primer arranque */
+.arranque-envoltorio { max-width: 860px; margin: 3vh auto; }
+.arranque h2 { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--linea-suave); }
+.arranque h1 { font-size: 1.7rem; letter-spacing: -.02em; margin-bottom: 4px; }
+.persona-alta { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.2fr) auto 32px; gap: 12px; align-items: end; }
+.persona-alta .casilla { margin-bottom: 24px; white-space: nowrap; }
+.persona-alta > button.icono { margin-bottom: 18px; }
+.hueco-icono { width: 32px; }
+@media (max-width: 1100px) { .columnas-gestion, .rejilla-avisos { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .dia-horario { grid-template-columns: 1fr; }
+  .persona-alta { grid-template-columns: 1fr 1fr; }
+  .lista-salas li { flex-wrap: wrap; }
+}
+.pestanas { overflow-x: auto; scrollbar-width: none; }
+.pestanas::-webkit-scrollbar { display: none; }
+.pestanas button { white-space: nowrap; flex: none; }
+.persona-celda strong, .tabla-gestion .pastilla, .tabla-gestion td.num { white-space: nowrap; }
+.sin-corte { white-space: nowrap; }

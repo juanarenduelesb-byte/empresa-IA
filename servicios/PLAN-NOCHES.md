@@ -29,11 +29,11 @@ Cuando Juan dice «lanza la noche», Claude:
 |---|---|---|---|
 | A · Clínicas y centros | 1 | Primera base: datos, agenda, caja, peluquería, estética, dental y facturación | Hecha (verde: base sin pulir) |
 | A | 2 | Pantallas profesionales y Peluquería, Estética y Dental terminados | Hecha (7 de 7; los tres sectores en ✔ salvo VERI*FACTU e impuestos; queda P5 y N23 por revisión humana; [informe](../docs/informes/2026-12-04.md)) |
-| A | 3 | Fisio y Nutrición terminados, roles y cierre por inactividad | Sin lanzar |
-| A | 4 | Psicología y Veterinaria terminados, copias e importar | Sin lanzar |
-| A | 5 | Fit terminado (clases, reservas online, cuotas y remesas SEPA) | Sin lanzar |
-| A | 6 | Lo común que falta: VERI*FACTU (con los PDF), gastos e impuestos, informes, QR para tablets, correo de recordatorio, instalador | Sin lanzar |
-| A | 7 y siguientes | Auditoría completa de los ocho contra TERMINADO.md y arreglos, hasta que todo esté en ✔ | Sin lanzar |
+| A | 4 | Nutrición y Psicología terminados (Fisio si no acabó) | Sin lanzar |
+| A | 5 | Veterinaria terminada | Sin lanzar |
+| A | 6 | Fit terminado (clases, reservas online, cuotas y remesas SEPA) | Sin lanzar |
+| A | 7 | VERI*FACTU (con los PDF de la AEAT), instalador y lo común que quede | Sin lanzar |
+| A | 8 y siguientes | Auditoría completa de los ocho contra TERMINADO.md y arreglos, hasta que todo esté en ✔ | Sin lanzar |
 | B · Oficios | — | Reformas, Concesionario, Alojamientos y Taller ([lista](oficios/TERMINADO.md)) | Cuando A esté en ✔ |
 | C · Empresas y autónomos | — | Gestión, Facturas y Presupuestos ([lista](empresas-y-autonomos/TERMINADO.md)) | Cuando B esté en ✔ |
 | D · Complementos con IA | — | Recepcionista y Lectura IA ([lista](complementos-ia/TERMINADO.md)) | Cuando C esté en ✔ |

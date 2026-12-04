@@ -148,8 +148,19 @@ Se reutilizan primero las habilidades existentes. No se crean diez habilidades n
 9. Revisión independiente del diff y ausencia de cambios en `DECISIONS.md`, `CLAUDE.md` o producción.
 10. No declarar las especialidades ejecutables hasta que runtime, herramientas, permisos y pruebas de ejecución existan.
 
-## 6. Estado y siguiente paso
+## 6. Estado de implementación y aceptación
 
-Esta especificación ya se ha ajustado a la arquitectura actual de `main`. La rama de implementación parte de `main` para no arrastrar la divergencia de 19 commits de la PR #23. La PR #23 y su rama original quedan intactas.
+La rama `work/phase-2-priority-high` parte de `main` y mantiene intactas la PR #23 y su rama divergida. La implementación actual incorpora las diez fichas al catálogo fuente y añade pruebas de integridad, referencias y límites de permisos. Se reforzó especialmente Performance Benchmarker para exigir autorización humana previa, límites de carga, presupuesto, monitorización y parada segura.
 
-**Pendiente:** implementar las diez fichas en el catálogo fuente, regenerar artefactos, añadir pruebas y ejecutar CI. Hasta completar esas acciones, la Fase 2 no está terminada.
+La aceptación final no se basa en que existan diez IDs. Para cerrar la fase deben cumplirse todas estas condiciones:
+
+1. **Catálogo:** diez fichas únicas, con los campos requeridos y sin duplicar puestos permanentes.
+2. **Trazabilidad:** todos los puestos, procesos, fuentes y especialistas convocables existen en sus catálogos; las fuentes son pertinentes para la afirmación que respaldan.
+3. **Operación:** cada encargo identifica objetivo, entradas autorizadas, clasificación de datos, propietario humano, resultado, aceptación, herramientas permitidas, permisos mínimos, caducidad, presupuesto, condición de parada y evidencias.
+4. **Calidad:** cada salida separa hechos, inferencias, supuestos y recomendaciones; incluye método, límites, riesgos y evidencia reproducible.
+5. **Seguridad:** ninguna ficha confiere permisos por sí misma. Acciones externas, financieras, legales, destructivas, cambios de producción y tratamiento de datos personales requieren aprobación humana competente.
+6. **Generación:** regenerar de forma determinista las fichas, índices, navegación, fuentes y grafo; los checks deben confirmar que no hay diferencias.
+7. **Pruebas:** pruebas específicas de catálogo y seguridad, Ruff, suite completa, revisión del repositorio y checks de artefactos.
+8. **Revisión:** revisión independiente del diff, sin modificar D-002, D-006, D-026, `DECISIONS.md` ni `CLAUDE.md`.
+
+**Estado real:** implementación y pruebas específicas añadidas; la fase sigue abierta mientras no se regeneren y verifiquen todos los artefactos y la CI no supere sus controles. La CI observada también presenta fallos de base en llamadas a `get_logger()` en módulos ajenos a esta fase; deben aislarse frente a `main`, no ocultarse ni atribuirse a los especialistas. No se debe declarar la Fase 2 terminada ni fusionar la PR hasta disponer de evidencias de aceptación.

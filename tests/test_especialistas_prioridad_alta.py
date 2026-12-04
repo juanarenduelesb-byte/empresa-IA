@@ -70,3 +70,13 @@ def test_las_capacidades_no_conceden_permisos_ni_aprobaciones_automaticas():
         texto = " ".join(ficha["permisos"] + ficha["aprobacion"] + ficha["limites"]).lower()
         assert "aprobación humana" in texto or "aprobacion humana" in texto or "socios" in texto, ident
         assert ficha["limites"], ident
+
+
+def test_el_benchmark_exige_aprobacion_humana_previa_y_parada_segura():
+    ficha = next(e for e in ESPECIALISTAS if e["id"] == "performance-benchmarker")
+    aprobacion = " ".join(ficha["aprobacion"]).lower()
+    procedimiento = " ".join(ficha["procedimiento"]).lower()
+    limites = " ".join(ficha["limites"]).lower()
+    assert "autorización humana explícita" in aprobacion
+    assert "kill switch" in procedimiento
+    assert "umbral de parada" in limites

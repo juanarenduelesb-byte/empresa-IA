@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="920" viewBox="0 0 1400 920">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#081426"/><stop offset="1" stop-color="#101e34"/></linearGradient>
+ <linearGradient id="panel" x2="1" y2="1"><stop stop-color="#18304d" stop-opacity=".96"/><stop offset="1" stop-color="#101d30" stop-opacity=".98"/></linearGradient>
+ <linearGradient id="glow" x2="1"><stop stop-color="#58b9ff"/><stop offset="1" stop-color="#f5b95f"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="8"/></filter>
+ <style>
+ .h{font:700 38px Arial,sans-serif;fill:#f4f7fc}.sub{font:20px Arial,sans-serif;fill:#b8c8dc}
+ .tag{font:700 17px Arial,sans-serif;fill:#f6c875}.t{font:700 21px Arial,sans-serif;fill:#f5f8fc}
+ .b{font:16px Arial,sans-serif;fill:#c4d2e3}.small{font:14px Arial,sans-serif;fill:#aebfd3}
+ .panel{fill:url(#panel);stroke:#6ca9dc;stroke-opacity:.65;stroke-width:2}
+ .line{stroke:url(#glow);stroke-width:3;fill:none;stroke-linecap:round;opacity:.9}
+ </style>
+</defs>
+<rect width="1400" height="920" fill="url(#bg)"/>
+<circle cx="700" cy="400" r="290" fill="#2876c8" opacity=".08" filter="url(#shadow)"/>
+<text x="700" y="64" text-anchor="middle" class="h" font-size="48">VARIOS</text>
+<text x="700" y="98" text-anchor="middle" class="sub">Consultora de IA · Automatización de procesos empresariales con control</text>
+<g transform="translate(80 130)">
+ <rect width="1240" height="58" rx="18" class="panel"/>
+ <g class="tag" text-anchor="middle"><text x="103" y="35">PROCESO ANTES QUE AGENTE</text><text x="310" y="35">PERMISOS ANTES DE RECUPERAR</text><text x="520" y="35">CÓDIGO DETERMINISTA</text><text x="730" y="35">IA PARA LENGUAJE</text><text x="940" y="35">APROBACIÓN HUMANA</text><text x="1140" y="35">TRAZABILIDAD</text></g>
+</g>
+<g>
+ <path class="line" d="M365 365 H470 M930 365 H1035 M700 290 V235 M700 520 V610"/>
+ <path class="line" d="M365 590 H470 M930 590 H1035"/>
+</g>
+<g transform="translate(55 250)">
+ <rect width="310" height="150" rx="22" class="panel"/>
+ <text x="25" y="42" class="t">Negocio y cliente</text><text x="25" y="76" class="b">Necesidades, objetivos</text><text x="25" y="102" class="b">y selección del proceso</text>
+ <text x="25" y="132" class="small">Impacto y alcance definidos</text>
+</g>
+<g transform="translate(55 445)">
+ <rect width="310" height="190" rx="22" class="panel"/>
+ <text x="25" y="42" class="t">Catálogo de procesos</text><text x="25" y="78" class="b">Inventario · mapas · estados</text><text x="25" y="108" class="b">Diseño → piloto → validación</text><text x="25" y="138" class="b">Medición → escalado</text><text x="25" y="170" class="small">Procesos P01–P38 y evolución</text>
+</g>
+<g transform="translate(1035 250)">
+ <rect width="310" height="150" rx="22" class="panel"/>
+ <text x="25" y="42" class="t">Portal de cliente</text><text x="25" y="76" class="b">Seguimiento, entregables</text><text x="25" y="102" class="b">y resultados del proceso</text>
+ <text x="25" y="132" class="small">Relación y transparencia</text>
+</g>
+<g transform="translate(1035 445)">
+ <rect width="310" height="190" rx="22" class="panel"/>
+ <text x="25" y="42" class="t">Oficina de operaciones</text><text x="25" y="78" class="b">Ejecución y supervisión</text><text x="25" y="108" class="b">Finanzas y comercial</text><text x="25" y="138" class="b">KPIs e impacto medible</text><text x="25" y="170" class="small">Coordinación y control</text>
+</g>
+<g transform="translate(470 220)">
+ <rect width="460" height="100" rx="22" class="panel"/>
+ <text x="230" y="40" text-anchor="middle" class="t">CEO digital · Orquestación</text>
+ <text x="230" y="70" text-anchor="middle" class="b">Coordina el proceso, asigna agentes y aplica reglas</text>
+</g>
+<g transform="translate(470 345)">
+ <rect width="220" height="150" rx="20" class="panel"/>
+ <text x="110" y="42" text-anchor="middle" class="t">Conocimiento</text><text x="20" y="80" class="b">Biblioteca privada</text><text x="20" y="108" class="b">Documentos y políticas</text><text x="20" y="136" class="b">Contexto versionado</text>
+</g>
+<g transform="translate(710 345)">
+ <rect width="220" height="150" rx="20" class="panel"/>
+ <text x="110" y="42" text-anchor="middle" class="t">Agentes</text><text x="20" y="80" class="b">Especializados</text><text x="20" y="108" class="b">Herramientas e integraciones</text><text x="20" y="136" class="b">Ejecución trazable</text>
+</g>
+<g transform="translate(470 520)">
+ <rect width="460" height="95" rx="20" class="panel"/>
+ <text x="230" y="38" text-anchor="middle" class="t">Backend · API · PostgreSQL / RLS</text>
+ <text x="230" y="68" text-anchor="middle" class="b">Estados deterministas · permisos · auditoría</text>
+</g>
+<g transform="translate(160 680)">
+ <rect width="1080" height="82" rx="20" class="panel"/>
+ <text x="540" y="34" text-anchor="middle" class="t">Calidad, aprendizaje y auditoría</text>
+ <text x="540" y="62" text-anchor="middle" class="b">Tests · validaciones · aprobación humana según riesgo · logs · medición · mejora continua</text>
+</g>
+<g transform="translate(75 795)">
+ <text x="0" y="0" class="tag">CICLO DE TRABAJO</text>
+ <text x="0" y="36" class="b">1. Elegir proceso</text><text x="205" y="36" class="b">2. Mapear y medir</text><text x="420" y="36" class="b">3. Orquestar IA + reglas</text><text x="680" y="36" class="b">4. Aprobar y controlar</text><text x="940" y="36" class="b">5. Registrar, aprender y escalar</text>
+</g>
+<text x="700" y="890" text-anchor="middle" class="small">Arquitectura conceptual · el repositorio documenta el diseño y el estado real de construcción</text>
+</svg>

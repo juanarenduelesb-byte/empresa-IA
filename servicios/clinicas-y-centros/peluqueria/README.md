@@ -2,7 +2,7 @@
 
 Programa para peluquerías y barberías. Familia: [Clínicas y centros](../README.md).
 
-- **Estado:** núcleo común hecho con datos inventados (C1 y C2) y módulos del sector hechos (C3, 03/12/2026): fórmula de color por visita, comisiones, stock con aviso de mínimo, consentimiento de la prueba de alergia firmado en la tablet y avisos (solo se preparan). Falta la facturación (C5) y la revisión legal de las plantillas. Ver [programa](../programa/README.md).
+- **Estado (04/12/2026):** terminado con datos inventados salvo VERI*FACTU (B3): agenda con recordatorio la víspera (WhatsApp con un toque y correo en modo de prueba), felicitaciones, reseña con enlace de Google, clientes sin venir y visitas sin cobrar, cada uno con su interruptor; fórmula de color con historial comparable; comisiones por persona y periodo con liquidación; stock con aviso de mínimo; caja y facturación (B1); gestión desde la pantalla (B2). Falta VERI*FACTU (PDF de la AEAT), el envío de correo de verdad, la revisión legal de las plantillas y el recorrido completo de B6. Ver la [guía de uso](GUIA.md), la [lista de terminado](../TERMINADO.md) y el [programa](../programa/README.md).
 - **Referencia del mercado:** el competidor analizado lo vende a 790 € + IVA, pago único (03/12/2026). **Nuestro precio lo fija Álvaro** en `negocio/finanzas/precios/`; esta cifra es solo orientación.
 - **Orden de construcción:** 1 de 8 en la familia.
 - **Datos sensibles:** Baja: sin datos de salud (salvo alergias a tintes).

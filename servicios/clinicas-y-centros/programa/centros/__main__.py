@@ -14,7 +14,7 @@ import tempfile
 from pathlib import Path
 
 from . import db, demo, perfiles
-from .app import crear_app
+from .app import crear_app, programar_avisos
 
 PUERTO = 8765
 
@@ -72,7 +72,9 @@ def main(args: list[str] | None = None) -> int:
         print("Aviso: en la red local el tráfico va sin cifrar. Úsalo solo en la wifi privada del centro.")
     import uvicorn
 
-    uvicorn.run(crear_app(conn, carpeta_archivos=archivos), host=host, port=a.puerto, log_level="warning")
+    app = crear_app(conn, carpeta_archivos=archivos)
+    programar_avisos(app)  # los avisos del día se preparan solos (y los de correo salen en modo de prueba)
+    uvicorn.run(app, host=host, port=a.puerto, log_level="warning")
     return 0
 
 

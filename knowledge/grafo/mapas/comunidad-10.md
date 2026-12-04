@@ -2,57 +2,57 @@
 tipo: "mapa"
 comunidad: 10
 miembros: 37
-cohesion: 0.49
+cohesion: 0.14
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 10 · processes/catalog · P22 · Gestión de errores y reintentos y Catálogo de procesos P01–P38
+# Comunidad 10 · knowledge/administracion-finanzas · Experto en asesorías, gestorías y despachos y Especialista en contabilidad y facturación
 
-37 nodos agrupados por el algoritmo de Louvain. Cohesión 0.49.
+37 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
 
 ## Documentos
 
-- [[processes/catalog/README|Catálogo de procesos P01–P38]]
-- [[processes/catalog/P22-gestion-de-errores-y-reintentos|P22 · Gestión de errores y reintentos]]
-- [[processes/catalog/P27-gestion-de-proveedores-y-dependencias|P27 · Gestión de proveedores y dependencias]]
-- [[processes/catalog/P13-aprendizaje-y-actualizacion-de-la-wiki|P13 · Aprendizaje y actualización de la wiki]]
-- [[processes/catalog/P12-gestion-de-cambios|P12 · Gestión de cambios]]
-- [[processes/catalog/P05-diseno-del-plan|P05 · Diseño del plan]]
-- [[processes/catalog/P11-entrega-y-cierre|P11 · Entrega y cierre]]
-- [[processes/catalog/P02-clasificacion-y-triaje|P02 · Clasificación y triaje]]
-- [[processes/catalog/P25-gestion-de-cambios-y-versiones|P25 · Gestión de cambios y versiones]]
-- [[processes/catalog/P09-control-de-calidad|P09 · Control de calidad]]
-- [[processes/catalog/P19-politica-de-uso-y-limites|P19 · Política de uso y límites]]
-- [[processes/catalog/P14-gestion-de-permisos-y-aislamiento|P14 · Gestión de permisos y aislamiento]]
-- [[processes/catalog/P21-ejecucion-segura-de-herramientas|P21 · Ejecución segura de herramientas]]
-- [[processes/catalog/P16-gobierno-de-modelos-e-instrucciones|P16 · Gobierno de modelos e instrucciones]]
-- [[processes/catalog/P23-evaluacion-de-agentes-y-modelos|P23 · Evaluación de agentes y modelos]]
-- [[processes/catalog/P29-gestion-de-costes-y-capacidad|P29 · Gestión de costes y capacidad]]
-- [[processes/catalog/P20-seguridad-de-entradas-e-inyeccion-de-instrucciones|P20 · Seguridad de entradas e inyección de instrucciones]]
-- [[processes/catalog/P08-ejecucion-de-tareas|P08 · Ejecución de tareas]]
-- [[processes/catalog/P01-alta-y-recepcion-de-peticion|P01 · Alta y recepción de petición]]
-- [[processes/catalog/P18-evaluacion-y-mejora|P18 · Evaluación y mejora]]
-- [[processes/catalog/P10-aprobacion-humana|P10 · Aprobación humana]]
-- [[processes/catalog/P30-gestion-de-identidades-y-secretos|P30 · Gestión de identidades y secretos]]
-- [[processes/catalog/P28-gestion-de-incidentes|P28 · Gestión de incidentes]]
-- [[processes/catalog/P36-gestion-del-catalogo-de-conectores|P36 · Gestión del catálogo de conectores]]
-- [[processes/catalog/P04-recuperacion-de-conocimiento|P04 · Recuperación de conocimiento]]
-- [[processes/catalog/P15-observabilidad-e-incidencias|P15 · Observabilidad e incidencias]]
-- [[processes/catalog/P06-asignacion-y-coordinacion|P06 · Asignación y coordinación]]
-- [[processes/catalog/P17-seguridad-y-continuidad|P17 · Seguridad y continuidad]]
-- [[processes/catalog/P24-gestion-del-ciclo-de-vida-del-dato|P24 · Gestión del ciclo de vida del dato]]
-- [[processes/catalog/P07-ingesta-documental|P07 · Ingesta documental]]
-- [[processes/catalog/P26-continuidad-y-recuperacion|P26 · Continuidad y recuperación]]
-- [[processes/catalog/P03-gestion-de-aclaraciones|P03 · Gestión de aclaraciones]]
-- [[precedents/plantilla-incidente|Incidente: <título>]]
-- [[processes/runbooks/fuga-sospechada|Fuga de datos sospechada]]
+- [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
+- [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
+- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
+- [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
+- [[docs/27-finanzas|Finanzas: forma jurídica, facturación, precio y caja (D2)]]
+- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
+- [[negocio/_texto/knowledge/administracion-finanzas/hojas/precio-y-caja.xlsx|precio-y-caja.xlsx]]
+- [[negocio/finanzas/README|Finanzas]]
+- [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
+- [[negocio/plantillas/ficha|Nombre del modelo o documento]]
+- [[negocio/finanzas/precios/README|Precios]]
+- [[negocio/finanzas/modelos/README|Modelos financieros]]
+- [[negocio/plantillas/README|Plantillas de negocio]]
 
-## Decisiones
+## Especialistas
 
-- [[knowledge/grafo/decisiones/D-005|D-005 · Aislamiento multi-cliente]]
+- [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
+- [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
+- [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
+- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
+- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
 
-## Procesos
+## Fuentes
 
-- [[processes/catalog/P22-gestion-de-errores-y-reintentos|P22 · Gestión de errores y reintentos]]
-- [[processes/catalog/P28-gestion-de-incidentes|P28 · Gestión de incidentes]]
+- [[knowledge/grafo/fuentes/VERIFACTU-RDL43|VERIFACTU-RDL43 · Real Decreto-ley 43/2026: aplazamiento de la adaptación de los sistemas informáticos de facturación (Verifactu)]]
+- [[knowledge/grafo/fuentes/AEAT-FACTURA-CAL|AEAT-FACTURA-CAL · Factura electrónica obligatoria: calendario de implantación]]
+- [[knowledge/grafo/fuentes/VERIFACTU-RDL15|VERIFACTU-RDL15 · Real Decreto-ley 15/2025, de 2 de diciembre (modifica el RD 1007/2023: plazos de Verifactu)]]
+- [[knowledge/grafo/fuentes/FACTURA-B2B|FACTURA-B2B · Real Decreto 238/2026, factura electrónica obligatoria entre empresas]]
+- [[knowledge/grafo/fuentes/PGC-PYMES|PGC-PYMES · Real Decreto 1515/2007, Plan General de Contabilidad de Pymes]]
+- [[knowledge/grafo/fuentes/VERIFACTU-2028|VERIFACTU-2028 · Hacienda anuncia el aplazamiento de Verifactu a octubre de 2028]]
+- [[knowledge/grafo/fuentes/ORDEN-HAC-1028-2026|ORDEN-HAC-1028-2026 · Orden HAC/1028/2026, de 2 de octubre, por la que se regula la solución pública de facturación electrónica]]
+- [[knowledge/grafo/fuentes/LIS-27-2014|LIS-27-2014 · Ley 27/2014, del Impuesto sobre Sociedades]]
+- [[knowledge/grafo/fuentes/LEY-MOROSIDAD-3-2004|LEY-MOROSIDAD-3-2004 · Ley 3/2004, medidas de lucha contra la morosidad en operaciones comerciales]]
+- [[knowledge/grafo/fuentes/RD-1619-2012|RD-1619-2012 · Real Decreto 1619/2012, Reglamento por el que se regulan las obligaciones de facturación]]
+- [[knowledge/grafo/fuentes/HOLDED-ASESORIAS-2026|HOLDED-ASESORIAS-2026 · Impacto normativo 2026-2027 en asesorías y despachos]]
+- [[knowledge/grafo/fuentes/LEY-STARTUPS-28-2022|LEY-STARTUPS-28-2022 · Ley 28/2022, de fomento del ecosistema de las empresas emergentes]]
+- [[knowledge/grafo/fuentes/AEAT-FE-OBLIGADOS|AEAT-FE-OBLIGADOS · Factura electrónica: quiénes están obligados y qué operaciones incluye]]
+- [[knowledge/grafo/fuentes/CDTI-NEOTEC-2026|CDTI-NEOTEC-2026 · Programa NEOTEC 2026 (CDTI)]]
+- [[knowledge/grafo/fuentes/ENISA-2026|ENISA-2026 · ENISA: préstamos participativos (líneas 2026)]]
+- [[knowledge/grafo/fuentes/LIVA-37-1992|LIVA-37-1992 · Ley 37/1992, del Impuesto sobre el Valor Añadido]]
+- [[knowledge/grafo/fuentes/AEAT-IS-TIPOS|AEAT-IS-TIPOS · Impuesto sobre Sociedades: tipo impositivo (microempresas, reducida dimensión y general)]]
+- [[knowledge/grafo/fuentes/LSC-ART4|LSC-ART4 · Ley de Sociedades de Capital (RDLeg 1/2010), art. 4: capital mínimo]]
+- [[knowledge/grafo/fuentes/SEGSOC-RETA-2026|SEGSOC-RETA-2026 · Cotización de trabajadores autónomos 2026 y encuadramiento de socios con control efectivo]]

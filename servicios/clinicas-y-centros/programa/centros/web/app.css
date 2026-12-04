@@ -688,3 +688,89 @@ a.boton:hover { background: var(--acento-tinta); }
 .pestanas button { white-space: nowrap; flex: none; }
 .persona-celda strong, .tabla-gestion .pastilla, .tabla-gestion td.num { white-space: nowrap; }
 .sin-corte { white-space: nowrap; }
+
+/* Peluquería terminada (B3): avisos con correo, comisiones y fórmulas comparables */
+.punto.azul { background: var(--acento); }
+.nowrap { white-space: nowrap; }
+.correo-centro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto; gap: 16px; align-items: center; }
+.correo-centro h3, .correo-centro p { margin: 0; }
+.fila-enlace { display: flex; gap: 8px; align-items: center; }
+.fila-enlace input { flex: 1; margin: 0; min-width: 0; }
+.enlace-resena label { margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: .86rem; }
+.enlace-resena p { margin: 4px 0 0; }
+.pie-aviso { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--linea-suave); padding-top: 8px; margin-top: 2px; }
+.pie-aviso .interruptor { font-size: .86rem; color: var(--suave); }
+.lista-avisos { display: flex; flex-direction: column; }
+.fila-aviso { display: grid; grid-template-columns: 34px minmax(0, 14rem) minmax(0, 1fr) 26rem; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--linea-suave); }
+.fila-aviso:last-child { border-bottom: 0; }
+.fila-aviso.resuelto { opacity: .72; }
+.fila-aviso .texto-aviso-dia { margin: 0; max-width: none; }
+.quien-aviso { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.quien-aviso .tenue { overflow: hidden; text-overflow: ellipsis; }
+.enlace-nombre { background: none; border: 0; padding: 0; min-height: 0; color: var(--tinta); font-weight: 600; text-align: left; }
+.enlace-nombre:hover { background: none; color: var(--acento); text-decoration: underline; }
+.icono-aviso { width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-weight: 600; background: var(--acento-claro); color: var(--acento-tinta); }
+.icono-aviso.cumpleanos { background: #F8E7F4; color: #8E1279; }
+.icono-aviso.resena { background: var(--aviso-claro); color: var(--aviso); }
+.icono-aviso.sin_cobrar { background: var(--peligro-claro); color: var(--peligro); }
+.icono-aviso.sin_venir { background: var(--fondo); color: var(--suave); }
+@media (prefers-color-scheme: dark) { .icono-aviso.cumpleanos { background: #2C1527; color: #F28FDD; } }
+a.boton.whatsapp { background: #157F4B; }
+a.boton.whatsapp:hover { background: #0F6A3D; }
+.titulo-bloque > div > .tenue { display: block; font-size: .88rem; margin-top: -8px; }
+.cabeceras-correo { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0 0 14px; font-size: .9rem; }
+.cabeceras-correo dt { color: var(--tenue); }
+.cabeceras-correo dd { margin: 0; }
+.cuerpo-correo { white-space: pre-wrap; background: var(--fondo); border-radius: 10px; padding: 14px 16px; line-height: 1.55; margin-bottom: 12px; }
+.correo-crudo { white-space: pre-wrap; word-break: break-all; font-size: .76rem; background: var(--fondo); border-radius: 10px; padding: 12px; max-height: 260px; overflow: auto; }
+details summary { cursor: pointer; color: var(--suave); }
+.kpis-comisiones { grid-template-columns: repeat(3, 1fr); margin-top: 16px; }
+.kpis-comisiones .kpi { background: var(--fondo); border: 0; }
+.tabla-comisiones tbody td { vertical-align: middle; }
+.tabla-comisiones tfoot th { color: var(--tinta); font-size: .9rem; text-transform: none; letter-spacing: 0; border-top: 1px solid var(--linea); border-bottom: 0; }
+.tabla-comisiones .importe, .tabla-comisiones tfoot .importe { font-weight: 700; }
+.persona-color { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+.lineas-comision td { vertical-align: top; }
+.bloque-formulas h2 { margin-bottom: 14px; }
+.lista-formulas { list-style: none; margin: 0 0 14px; padding: 0 0 0 18px; border-left: 2px solid var(--linea); display: flex; flex-direction: column; gap: 10px; }
+.formula { position: relative; background: var(--papel); border: 1px solid var(--linea); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; transition: border-color .15s, box-shadow .15s; }
+.formula::before { content: ""; position: absolute; left: -25px; top: 18px; width: 10px; height: 10px; border-radius: 50%; background: var(--papel); border: 2px solid var(--tenue); }
+.formula:first-child::before { background: var(--acento); border-color: var(--acento); }
+.formula.elegida { border-color: color-mix(in srgb, var(--acento) 45%, var(--linea)); box-shadow: 0 0 0 3px var(--acento-claro); }
+.formula p { margin: 0; }
+.cabeza-formula { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.fecha-formula { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.receta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; }
+.receta strong { font-size: 1.02rem; }
+.dato-receta { font-size: .8rem; font-weight: 500; padding: 2px 8px; border-radius: 99px; background: var(--fondo); color: var(--suave); font-variant-numeric: tabular-nums; }
+.formula .acciones-fila { justify-content: flex-start; }
+.marca-comparar { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 0 auto; font-size: .86rem; color: var(--suave); cursor: pointer; min-height: 32px; }
+.marca-comparar input { width: 18px; height: 18px; margin: 0; accent-color: var(--acento); }
+.bloque-comparar { border-top: 1px solid var(--linea-suave); padding-top: 14px; margin-bottom: 14px; }
+.tabla-comparar th[scope="row"] { width: 110px; text-transform: none; letter-spacing: 0; font-size: .82rem; font-weight: 500; border-bottom-color: var(--linea-suave); }
+.tabla-comparar td { font-variant-numeric: tabular-nums; }
+.tabla-comparar td.cambia, .muestra-cambia { background: var(--aviso-claro); color: var(--aviso); font-weight: 600; }
+.muestra-cambia { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; }
+.nota-comparar { margin: 0; }
+details.nueva-formula { border: 1px dashed var(--linea); border-radius: 12px; padding: 10px 14px; }
+details.nueva-formula[open] { border-style: solid; }
+details.nueva-formula summary { font-weight: 600; color: var(--acento-tinta); }
+details.nueva-formula[open] summary { margin-bottom: 12px; }
+@media (max-width: 1280px) {
+  .fila-aviso { grid-template-columns: 34px minmax(0, 1fr); }
+  .lista-avisos .fila-aviso .texto-aviso-dia, .lista-avisos .fila-aviso > .acciones-fila,
+  .lista-avisos .fila-aviso > .pastilla { grid-column: 2; justify-self: start; justify-content: flex-start; }
+}
+@media (max-width: 900px) {
+  .correo-centro { grid-template-columns: 1fr; }
+  .kpis-comisiones { grid-template-columns: 1fr 1fr 1fr; }
+}
+@media (max-width: 600px) { .kpis-comisiones { grid-template-columns: 1fr; } }
+.fila-aviso > .acciones-fila, .fila-aviso > .pastilla { justify-self: end; }
+.fila-aviso > .acciones-fila { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+.aviso-hoy div { align-items: flex-start; }
+.aviso-hoy button.enlace { min-height: 0; padding: 2px 0; font-size: .85rem; text-align: left; }
+.tabla-comisiones span.enlace { color: var(--acento); font-weight: 500; }
+.tabla-comisiones tbody tr:hover span.enlace { text-decoration: underline; }
+@media (max-width: 1000px) { .ficha-modulos.columnas, .columnas.modulos-ficha { grid-template-columns: 1fr; } }
+.correo-centro .pastilla { justify-self: start; }

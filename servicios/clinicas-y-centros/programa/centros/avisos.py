@@ -13,6 +13,14 @@ Reglas:
   de hoy en adelante.
   Uno por cada «última cita»: si vuelve y deja de venir otra vez, se prepara otro.
 - Reseña: el día después de una cita hecha, como mucho una vez cada `dias` (180 por defecto) por cliente.
+- Visitas sin cobrar (B3): citas de días anteriores en las que se marcó la llegada y no hay ticket vigente,
+  de los últimos 90 días. Es parte del servicio (no pide aceptar comunicaciones). Se prepara el día después y,
+  si sigue sin cobrar, otra vez cada `dias` (7 por defecto). Si ese día no se abre el programa, sale el primer
+  día que se abra (uno por tanda de `dias`).
+- Reseña con enlace (B3): el texto lleva `{enlace}`, el de la ficha del centro en Google; sin enlace no se
+  enciende.
+- Por correo (B3): cada tipo puede mandarse también por correo a quien tiene correo. Hoy solo existe el modo
+  de prueba (`correo.py`): el correo se compone entero y se guarda en la bandeja del programa, sin salir.
 - Generar dos veces el mismo día no duplica nada (cada aviso tiene una clave única).
 """
 
@@ -26,8 +34,9 @@ from datetime import date, datetime, timedelta
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 
-TIPOS = ("recordatorio", "cumpleanos", "sin_venir", "resena")
-ESTADOS = ("preparado", "hecho_a_mano", "descartado")
+TIPOS = ("recordatorio", "cumpleanos", "sin_venir", "resena", "sin_cobrar")
+ESTADOS = ("preparado", "hecho_a_mano", "descartado", "enviado")
+DIAS_SIN_COBRAR = 90  # más atrás no se reclama desde aquí
 
 # Textos del programa. El centro puede poner los suyos (B2) con los mismos huecos entre llaves.
 TEXTOS = {
@@ -35,14 +44,19 @@ TEXTOS = {
                     "Si no puedes venir, avísanos, por favor.",
     "cumpleanos": "¡Feliz cumpleaños, {nombre}! Todo el equipo de {centro} te desea un gran día.",
     "sin_venir": "Hola, {nombre}. Hace tiempo que no te vemos por {centro}. Si te apetece, te buscamos un hueco.",
-    "resena": "Gracias por venir ayer, {nombre}. Si quieres contarnos qué tal, tu opinión ayuda mucho a {centro}.",
+    "resena": "Gracias por venir ayer, {nombre}. Si quieres contarnos qué tal, tu opinión ayuda mucho a {centro}: "
+              "{enlace}",
+    "sin_cobrar": "Hola, {nombre}. En {centro} nos consta pendiente de pago tu visita del {dia} "
+                  "({servicio}, {importe}). Puedes pagarlo en tu próxima visita o escribirnos y te decimos cómo.",
 }
 HUECOS = {
     "recordatorio": ("nombre", "centro", "servicio", "hora", "dia"),
     "cumpleanos": ("nombre", "centro"),
     "sin_venir": ("nombre", "centro"),
-    "resena": ("nombre", "centro"),
+    "resena": ("nombre", "centro", "enlace"),
+    "sin_cobrar": ("nombre", "centro", "dia", "servicio", "importe"),
 }
+CON_DIAS = ("sin_venir", "resena", "sin_cobrar")
 _HUECO = re.compile(r"\{([^{}]*)\}")
 
 
@@ -67,7 +81,8 @@ def validar_texto(tipo: str, texto: str) -> str:
 
 
 def config(conn: sqlite3.Connection) -> list[dict]:
-    return [{**dict(f), "activo": bool(f["activo"]), "texto_programa": TEXTOS[f["tipo"]],
+    return [{**dict(f), "activo": bool(f["activo"]), "por_correo": bool(f["por_correo"]),
+             "texto_programa": TEXTOS[f["tipo"]],
              "texto_actual": f["texto"] or TEXTOS[f["tipo"]], "huecos": list(HUECOS[f["tipo"]])}
             for f in conn.execute("SELECT * FROM aviso_config ORDER BY tipo")]
 
@@ -79,24 +94,57 @@ def cambiar_texto(conn: sqlite3.Connection, tipo: str, texto: str | None) -> Non
     limpio = None if texto is None else validar_texto(tipo, texto)
     if limpio == TEXTOS[tipo]:
         limpio = None
-    conn.execute("UPDATE aviso_config SET texto = ? WHERE tipo = ?", (limpio, tipo))
+    with transaccion(conn):
+        conn.execute("UPDATE aviso_config SET texto = ? WHERE tipo = ?", (limpio, tipo))
+        if tipo == "resena" and _necesita_enlace(conn) and conn.execute(
+                "SELECT activo FROM aviso_config WHERE tipo = 'resena'").fetchone()["activo"]:
+            raise DatoNoValido("Ese texto usa {enlace} y todavía no hay enlace de reseña: ponlo antes.")
 
 
 def _texto(activos: dict, tipo: str, valores: dict[str, str]) -> str:
     return componer(activos[tipo]["texto"] or TEXTOS[tipo], valores)
 
 
-def cambiar_config(conn: sqlite3.Connection, tipo: str, activo: bool | None = None, dias: int | None = None) -> None:
-    if tipo not in TIPOS:
-        raise NoEncontrado(f"No hay avisos de tipo «{tipo}».")
-    if dias is not None:
-        if tipo not in ("sin_venir", "resena"):
-            raise DatoNoValido("Solo «sin venir» y «reseña» tienen días.")
-        if isinstance(dias, bool) or not 1 <= dias <= 730:
-            raise DatoNoValido("Los días van de 1 a 730.")
-        conn.execute("UPDATE aviso_config SET dias = ? WHERE tipo = ?", (dias, tipo))
-    if activo is not None:
-        conn.execute("UPDATE aviso_config SET activo = ? WHERE tipo = ?", (int(bool(activo)), tipo))
+def validar_enlace(enlace: str | None) -> str | None:
+    """Enlace de la ficha del centro en Google para dejar la reseña: una dirección https, sin espacios."""
+    enlace = (enlace or "").strip()
+    if not enlace:
+        return None
+    if not re.fullmatch(r"https://[^\s<>\"'{}]{4,292}", enlace) or "." not in enlace[8:].split("/")[0]:
+        raise DatoNoValido("El enlace de la reseña es una dirección que empieza por https:// (cópiala de tu ficha "
+                           "de Google: «Pedir reseñas»).")
+    return enlace
+
+
+def _necesita_enlace(conn: sqlite3.Connection) -> bool:
+    f = conn.execute("SELECT texto, enlace FROM aviso_config WHERE tipo = 'resena'").fetchone()
+    return "{enlace}" in (f["texto"] or TEXTOS["resena"]) and not f["enlace"]
+
+
+def cambiar_config(conn: sqlite3.Connection, tipo: str, activo: bool | None = None, dias: int | None = None,
+                   enlace: str | None = None, por_correo: bool | None = None) -> None:
+    """Cambia un tipo de aviso. `enlace=""` lo quita; `None` lo deja como está."""
+    with transaccion(conn):  # si algo no vale, no queda nada a medias
+        if tipo not in TIPOS:
+            raise NoEncontrado(f"No hay avisos de tipo «{tipo}».")
+        if enlace is not None:
+            if tipo != "resena":
+                raise DatoNoValido("Solo la petición de reseña lleva enlace.")
+            conn.execute("UPDATE aviso_config SET enlace = ? WHERE tipo = 'resena'", (validar_enlace(enlace),))
+        if por_correo is not None:
+            conn.execute("UPDATE aviso_config SET por_correo = ? WHERE tipo = ?", (int(bool(por_correo)), tipo))
+        if dias is not None:
+            if tipo not in CON_DIAS:
+                raise DatoNoValido("Solo «sin venir», «reseña» y «sin cobrar» tienen días.")
+            if isinstance(dias, bool) or not 1 <= dias <= 730:
+                raise DatoNoValido("Los días van de 1 a 730.")
+            conn.execute("UPDATE aviso_config SET dias = ? WHERE tipo = ?", (dias, tipo))
+        if activo is not None:
+            conn.execute("UPDATE aviso_config SET activo = ? WHERE tipo = ?", (int(bool(activo)), tipo))
+        if tipo == "resena" and _necesita_enlace(conn) and conn.execute(
+                "SELECT activo FROM aviso_config WHERE tipo = 'resena'").fetchone()["activo"]:
+            raise DatoNoValido("Para pedir reseñas, pon antes el enlace de tu ficha de Google "
+                               "(o quita {enlace} del texto).")
 
 
 def _contacto(cliente: sqlite3.Row) -> tuple[str, str] | None:
@@ -184,9 +232,43 @@ def generar(conn: sqlite3.Connection, hoy: date) -> list[int]:
                 " AND NOT EXISTS (SELECT 1 FROM aviso a WHERE a.tipo = 'resena' AND a.cliente_id = cl.id"
                 "                 AND a.para_dia > ?)", (ayer, desde)
             ).fetchall():
-                texto = _texto(activos, "resena", {"nombre": c["nombre"], "centro": nombre_centro})
+                texto = _texto(activos, "resena", {"nombre": c["nombre"], "centro": nombre_centro,
+                                                   "enlace": activos["resena"]["enlace"] or ""})
                 nuevos.append(_preparar(conn, "resena", f"resena:{c['id']}:{dia}", c, dia, texto))
+
+        if "sin_cobrar" in activos:
+            cada = activos["sin_cobrar"]["dias"] or 7
+            for c in visitas_sin_cobrar(conn, hoy):
+                pasados = (hoy - date.fromisoformat(c["dia"])).days
+                tanda = (pasados - 1) // cada  # el día después (o el primero que se abra) y luego cada `cada` días
+                texto = _texto(activos, "sin_cobrar", {
+                    "nombre": c["nombre"], "centro": nombre_centro, "servicio": c["servicio"],
+                    "dia": f"{c['dia'][8:10]}/{c['dia'][5:7]}/{c['dia'][:4]}", "importe": euros(c["precio_cent"])})
+                nuevos.append(_preparar(conn, "sin_cobrar", f"sin_cobrar:{c['cita_id']}:{tanda}", c, dia, texto,
+                                        c["cita_id"]))
     return [n for n in nuevos if n is not None]
+
+
+def euros(cent: int) -> str:
+    """1234,50 € con punto de millar, como en la pantalla."""
+    signo = "-" if cent < 0 else ""
+    e, c = divmod(abs(cent), 100)
+    return f"{signo}{e:,}".replace(",", ".") + f",{c:02d} €"
+
+
+def visitas_sin_cobrar(conn: sqlite3.Connection, hoy: date) -> list[dict]:
+    """Citas de días anteriores (hasta 90) en las que el cliente vino y no hay ticket vigente que las cobre."""
+    desde = (hoy - timedelta(days=DIAS_SIN_COBRAR)).isoformat()
+    return [dict(f) for f in conn.execute(
+        "SELECT ci.id AS cita_id, substr(ci.inicio, 1, 10) AS dia, ci.inicio, ci.servicio_id, se.nombre AS servicio,"
+        " se.precio_cent, pe.nombre AS persona, TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente, cl.*"
+        " FROM cita ci JOIN cliente cl ON cl.id = ci.cliente_id JOIN servicio se ON se.id = ci.servicio_id"
+        " JOIN persona pe ON pe.id = ci.persona_id"
+        " WHERE ci.estado IN ('pendiente', 'hecha') AND ci.llego_en IS NOT NULL"
+        " AND substr(ci.inicio, 1, 10) < ? AND substr(ci.inicio, 1, 10) >= ?"
+        " AND NOT EXISTS (SELECT 1 FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
+        "                 WHERE l.cita_id = ci.id AND t.anulado = 0)"
+        " ORDER BY ci.inicio", (hoy.isoformat(), desde))]
 
 
 def del_dia(conn: sqlite3.Connection, dia: str, estado: str | None = None) -> list[dict]:
@@ -197,7 +279,8 @@ def del_dia(conn: sqlite3.Connection, dia: str, estado: str | None = None) -> li
         filtro, args = " AND a.estado = ?", [dia, estado]
     return [dict(f) for f in conn.execute(
         "SELECT a.id, a.tipo, a.cliente_id, TRIM(c.nombre || ' ' || IFNULL(c.apellidos, '')) AS cliente, a.cita_id,"
-        " a.canal, a.destino, a.texto, a.estado FROM aviso a JOIN cliente c ON c.id = a.cliente_id"
+        " a.canal, a.destino, a.texto, a.estado, a.resuelto_en, c.telefono, c.email FROM aviso a"
+        " JOIN cliente c ON c.id = a.cliente_id"
         " WHERE a.para_dia = ?" + filtro + " ORDER BY a.tipo, a.id", args)]
 
 
@@ -205,7 +288,8 @@ def marcar(conn: sqlite3.Connection, aviso_id: int, estado: str) -> None:
     """Recepción lo ha mandado a mano o lo descarta. Un aviso ya resuelto no cambia."""
     if estado not in ("hecho_a_mano", "descartado"):
         raise DatoNoValido("Un aviso se marca como «hecho_a_mano» o «descartado».")
-    cur = conn.execute("UPDATE aviso SET estado = ? WHERE id = ? AND estado = 'preparado'", (estado, aviso_id))
+    cur = conn.execute("UPDATE aviso SET estado = ?, resuelto_en = ? WHERE id = ? AND estado = 'preparado'",
+                       (estado, datetime.now().isoformat(timespec="seconds"), aviso_id))
     if cur.rowcount != 1:
         if not conn.execute("SELECT 1 FROM aviso WHERE id = ?", (aviso_id,)).fetchone():
             raise NoEncontrado(f"No existe el aviso {aviso_id}.")

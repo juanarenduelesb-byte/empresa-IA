@@ -346,7 +346,10 @@ def test_sin_venir_y_resena(conn, ids):
     from datetime import date
 
     avisos.cambiar_config(conn, "sin_venir", activo=True, dias=60)
-    avisos.cambiar_config(conn, "resena", activo=True)
+    with pytest.raises(DatoNoValido, match="enlace"):  # sin enlace de Google no se piden reseñas
+        avisos.cambiar_config(conn, "resena", activo=True)
+    assert not {t["tipo"]: t for t in avisos.config(conn)}["resena"]["activo"]  # y no queda a medias
+    avisos.cambiar_config(conn, "resena", activo=True, enlace="https://ejemplo.invalid/resena-inventada")
     hace_tiempo = _con_contacto(conn, "Gema")
     con_cita_futura = _con_contacto(conn, "Hugo")
     reciente = _con_contacto(conn, "Iris")

@@ -92,6 +92,12 @@ FORMULAS_EJEMPLO = [("Marca A (inventada)", "6.1", "20 vol", "1:1,5", 35, "raíz
                     ("Marca A (inventada)", "7.3", "10 vol", "1:2", 30, "medios y puntas", "Reflejo dorado suave"),
                     ("Marca B (inventada)", "5.0", "30 vol", "1:1", 40, "raíz", "Muy buen resultado")]
 
+AJUSTES_FORMULA = [  # (tono, minutos) -> (tono, minutos, resultado); todo inventado
+    lambda t, m: (t, m + 5, "Más tiempo: la raíz cogía menos"),
+    lambda t, m: (t.split(".")[0] + ".13", m, "Un punto más cálido, como pidió"),
+    lambda t, m: (t, max(m - 5, 15), "Algo menos de tiempo: quedó perfecto"),
+]
+
 
 def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ahora: datetime | None = None,
                         semilla: int = 7) -> dict:
@@ -185,6 +191,7 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
 
     # Tres semanas atrás: todo atendido y cobrado, con algún «no vino».
     citas_total = 0
+    visita_sin_cobrar = False
     for d in range(21, 0, -1):
         dia = hoy - timedelta(days=d)
         if not agenda.tramos_del_dia(conn, dia):
@@ -193,6 +200,10 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
             citas_total += 1
             if rnd.random() < .05:
                 agenda.marcar_no_vino(conn, cid)
+            elif d <= 3 and not visita_sin_cobrar:  # una visita reciente se quedó sin cobrar («te lo apunto»)
+                agenda.marcar_llegada(conn, cid, conn.execute("SELECT inicio FROM cita WHERE id = ?",
+                                                              (cid,)).fetchone()["inicio"])
+                visita_sin_cobrar = True
             else:
                 cobrar_cita(cid)
 
@@ -250,15 +261,28 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
     if "formula_color" in perfil.modulos:
         for i, cl in enumerate(clientes[:16]):
             for k in range(1 + i % 3):
-                m, t, o, pr, mi, z, r = FORMULAS_EJEMPLO[(i + k) % len(FORMULAS_EJEMPLO)]
+                # Cada clienta repite su fórmula con algún ajuste de una visita a otra, como en un salón de verdad.
+                m, t, o, pr, mi, z, r = FORMULAS_EJEMPLO[i % len(FORMULAS_EJEMPLO)]
+                if k:
+                    t, mi, r = AJUSTES_FORMULA[(i + k) % len(AJUSTES_FORMULA)](t, mi)
                 formulas.registrar(conn, cl, profesionales[i % len(profesionales)], m, t,
                                    fecha=(hoy - timedelta(days=60 - 20 * k)).isoformat(), zona=z, oxidante=o,
                                    proporcion=pr, tiempo_min=mi, resultado=r)
+    if "avisos" in perfil.modulos:  # avisos encendidos, con enlace de reseña y correo del centro inventados
+        from . import avisos, correo
+
+        for tipo in ("recordatorio", "cumpleanos", "sin_venir", "sin_cobrar"):
+            avisos.cambiar_config(conn, tipo, activo=True)
+        avisos.cambiar_config(conn, "resena", activo=True, enlace=ENLACE_RESENA_DEMO)
+        avisos.cambiar_config(conn, "recordatorio", por_correo=True)
+        correo.cambiar_remitente(conn, CORREO_DEMO)
     conn.commit()
     return {"sector": perfil.sector, "dia": dia_hoy.isoformat(), "citas": citas_total, "clientes": len(clientes),
             "equipo": [(p["nombre"], p["rol"], p["pin"]) for p in EQUIPO_COMPLETO]}
 
 
+ENLACE_RESENA_DEMO = "https://resenas.ejemplo.invalid/centro-demo"  # inventado: no lleva a ningún sitio
+CORREO_DEMO = "hola@centro-demo.invalid"  # inventado: el correo está en modo de prueba y no sale
 EMISOR_DEMO = ("B00000000", "Calle Inventada 12, bajo · 28000 Ciudad Demo")  # NIF y dirección inventados
 FISCALES_DEMO = [("Estudio Creativo Inventado SL", "B11111111", "Avenida Ficticia 8, 2.º B · 28000 Ciudad Demo"),
                  ("Consultoría Ejemplo SL", "B22222222", "Plaza Imaginaria 3 · 28000 Ciudad Demo")]

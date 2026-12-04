@@ -31,6 +31,7 @@ from . import (
     clientes,
     comisiones,
     consentimientos,
+    correo,
     db,
     facturacion,
     formulas,
@@ -248,12 +249,18 @@ class Revocacion(_Entrada):
 class AvisoConfig(_Entrada):
     activo: bool | None = None
     dias: int | None = Field(default=None, ge=1, le=730)
+    enlace: str | None = Field(default=None, max_length=300)  # "" lo quita
+    por_correo: bool | None = None
     texto: str | None = Field(default=None, max_length=600)
     texto_del_programa: bool = False  # vuelve al texto que trae el programa
 
 
 class AvisoEstado(_Entrada):
     estado: Literal["hecho_a_mano", "descartado"]
+
+
+class CorreoCentro(_Entrada):
+    remitente: str | None = Field(default=None, max_length=120)
 
 
 class Anotacion(_Entrada):
@@ -469,6 +476,38 @@ def ticket_completo(conn: sqlite3.Connection, ticket_id: int) -> dict:
 
 
 # --- La aplicación ------------------------------------------------------------------------------------------
+
+
+def preparar_avisos(conn: sqlite3.Connection, perfil, dia: date | None = None) -> int:
+    """Prepara los avisos del día y manda los que van por correo (modo de prueba). Devuelve cuántos son nuevos.
+
+    Lo llaman la pantalla «Hoy» y el reloj del servidor (`programar_avisos`), así que el recordatorio de la
+    víspera sale aunque nadie abra nada. Generar dos veces no duplica.
+    """
+    if perfil is None or "avisos" not in perfil.modulos:
+        return 0
+    dia = dia or datetime.now().date()
+    nuevos = avisos.generar(conn, dia)
+    correo.enviar_automaticos(conn, dia.isoformat())
+    return len(nuevos)
+
+
+def programar_avisos(app: FastAPI, cada_segundos: int = 1800) -> threading.Thread:
+    """Hilo del servidor que prepara los avisos del día cada `cada_segundos` (por defecto, media hora)."""
+    estado = app.state.centros
+
+    def bucle() -> None:
+        while True:
+            try:
+                with estado.candado:
+                    preparar_avisos(estado.conn, estado.perfil())
+            except Exception as e:  # noqa: BLE001  (un fallo no tumba el servidor; se reintenta en la siguiente vuelta)
+                print(f"No se han podido preparar los avisos: {e}")
+            time.sleep(cada_segundos)
+
+    hilo = threading.Thread(target=bucle, name="avisos", daemon=True)
+    hilo.start()
+    return hilo
 
 
 def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: Path | None = None) -> FastAPI:
@@ -750,6 +789,17 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             "SELECT id, TRIM(nombre || ' ' || IFNULL(apellidos, '')) AS nombre, telefono FROM cliente"
             " WHERE fecha_nacimiento IS NOT NULL AND substr(fecha_nacimiento, 6, 5) = ? ORDER BY nombre",
             (di[5:],))]
+        # Avisos del día: se preparan solos al abrir «Hoy» (recepción o dirección), y los que van por correo
+        # salen en modo de prueba. Así el recordatorio de la víspera no depende de acordarse de pulsar nada.
+        perfil = estado.perfil()
+        por_mandar = None
+        if perfil and "avisos" in perfil.modulos and s.rol in ROLES_GESTION:
+            if d == datetime.now().date():
+                preparar_avisos(conn, perfil, d)
+            por_mandar = [a for a in avisos.del_dia(conn, di) if a["estado"] == "preparado"]
+        anteriores = [{k: v[k] for k in ("cita_id", "cliente_id", "cliente", "dia", "inicio", "servicio_id",
+                                         "servicio", "precio_cent", "persona")}
+                      for v in ({**x, "cliente_id": x["id"]} for x in avisos.visitas_sin_cobrar(conn, d))]
         semana = conn.execute(
             "SELECT COUNT(*) AS n FROM cita WHERE estado != 'anulada' AND substr(inicio, 1, 10) > ?"
             " AND substr(inicio, 1, 10) <= date(?, '+7 days')", (di, di)).fetchone()["n"]
@@ -768,6 +818,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                 " ORDER BY nombre")),
             "cumpleanos": cumple,
             "citas_proximos_7_dias": semana,
+            "avisos_por_mandar": por_mandar,
+            "sin_cobrar_anteriores": anteriores,
         }
 
     @app.get("/api/hueco")
@@ -1077,6 +1129,19 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         solo = None if s.rol == "admin" else s.persona_id
         return {"desde": desde, "hasta": hasta, "comisiones": comisiones.calcular(conn, desde, hasta, solo)}
 
+    @app.get("/api/comisiones/{persona_id}")
+    def ver_detalle_comisiones(persona_id: int, desde: str, hasta: str, s: Ses, conn: Conn):
+        modulo("comisiones")
+        if s.rol != "admin" and persona_id != s.persona_id:
+            raise Prohibido("Cada persona ve solo sus comisiones; las de todos, dirección.")
+        p = conn.execute("SELECT nombre FROM persona WHERE id = ?", (persona_id,)).fetchone()
+        if p is None:
+            raise NoEncontrado(f"No existe la persona {persona_id}.")
+        resumen = comisiones.calcular(conn, desde, hasta, persona_id)
+        return {"desde": desde, "hasta": hasta, "persona_id": persona_id, "persona": p["nombre"],
+                "resumen": resumen[0] if resumen else None,
+                "lineas": comisiones.detalle(conn, desde, hasta, persona_id)}
+
     # --- Archivos de la ficha (fotos antes y después) ---
 
     @app.get("/api/clientes/{cliente_id}/archivos")
@@ -1157,7 +1222,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.get("/api/avisos/config")
     def ver_config_avisos(s: Ses, conn: Conn):
         modulo("avisos")
-        return {"tipos": avisos.config(conn), "aviso": "El programa prepara los avisos; no envía nada."}
+        return {"tipos": avisos.config(conn), "correo": correo.config(conn),
+                "aviso": "El programa prepara los avisos; no envía nada."}
 
     @app.patch("/api/avisos/config/{tipo}")
     def cambiar_config_avisos(tipo: str, datos: AvisoConfig, s: Ses, conn: Conn):
@@ -1165,11 +1231,12 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         if s.rol != "admin":
             raise Prohibido("Los interruptores de avisos los cambia quien administra el centro.")
         with db.transaccion(conn):
-            avisos.cambiar_config(conn, tipo, activo=datos.activo, dias=datos.dias)
             if datos.texto_del_programa:
                 avisos.cambiar_texto(conn, tipo, None)
             elif datos.texto is not None:
                 avisos.cambiar_texto(conn, tipo, datos.texto)
+            avisos.cambiar_config(conn, tipo, activo=datos.activo, dias=datos.dias, enlace=datos.enlace,
+                                  por_correo=datos.por_correo)
         return {"tipos": avisos.config(conn)}
 
     @app.post("/api/avisos/generar", status_code=201)
@@ -1178,7 +1245,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         gestion(s)
         d = _dia(dia)
         nuevos = avisos.generar(conn, d)
-        return {"dia": d.isoformat(), "nuevos": len(nuevos), "avisos": avisos.del_dia(conn, d.isoformat())}
+        correos = correo.enviar_automaticos(conn, d.isoformat())
+        return {"dia": d.isoformat(), "nuevos": len(nuevos), "por_correo": len(correos),
+                "avisos": avisos.del_dia(conn, d.isoformat())}
 
     @app.get("/api/avisos")
     def ver_avisos(s: Ses, conn: Conn, dia: str | None = None, estado: str | None = None):
@@ -1193,6 +1262,34 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         gestion(s)
         avisos.marcar(conn, aviso_id, datos.estado)
         return {"ok": True}
+
+    @app.post("/api/avisos/{aviso_id}/correo", status_code=201)
+    def aviso_por_correo(aviso_id: int, s: Ses, conn: Conn):
+        """Modo de prueba: compone el correo y lo guarda en la bandeja; no sale del ordenador."""
+        modulo("avisos")
+        gestion(s)
+        return {"correo_id": correo.enviar_aviso(conn, aviso_id, s.persona_id), "modo": "prueba"}
+
+    @app.put("/api/correo")
+    def cambiar_correo(datos: CorreoCentro, s: Ses, conn: Conn):
+        modulo("avisos")
+        if s.rol != "admin":
+            raise Prohibido("El correo del centro lo cambia quien administra el centro.")
+        correo.cambiar_remitente(conn, datos.remitente)
+        return correo.config(conn)
+
+    @app.get("/api/correo")
+    def ver_bandeja(s: Ses, conn: Conn):
+        modulo("avisos")
+        gestion(s)
+        return {**correo.config(conn), "correos": correo.bandeja(conn)}
+
+    @app.get("/api/correo/{correo_id}")
+    def ver_correo(correo_id: int, s: Ses, conn: Conn):
+        """El mensaje entero (cabeceras y cuerpo), como se guardó."""
+        modulo("avisos")
+        gestion(s)
+        return PlainTextResponse(correo.mensaje(conn, correo_id))
 
     # --- Odontograma (dental) ---
 

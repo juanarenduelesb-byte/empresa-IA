@@ -1362,38 +1362,84 @@ function modulosFicha(c) {
   if (tieneModulo("fotos")) bloques.push(bloqueFotos(c));
   if (tieneModulo("odontograma")) bloques.push(bloqueOdontograma(c));
   if (tieneModulo("plan_tratamiento")) bloques.push(bloquePlanes(c));
-  return bloques.length ? h("div", { class: "columnas" }, bloques) : null;
+  return bloques.length ? h("div", { class: "columnas modulos-ficha" }, bloques) : null;
+}
+
+const CAMPOS_FORMULA = [["fecha", "Fecha"], ["persona", "Quién"], ["zona", "Zona"], ["marca", "Marca"], ["tono", "Tono"], ["oxidante", "Oxidante"], ["proporcion", "Proporción"], ["tiempo_min", "Tiempo"], ["resultado", "Resultado"]];
+function valorFormula(f, k) {
+  if (k === "fecha") return fecha(f.fecha);
+  if (k === "tiempo_min") return f.tiempo_min ? `${f.tiempo_min} min` : "";
+  return f[k] || "";
 }
 
 function bloqueFormulas(c) {
-  const lista = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
-  const carga = intenta(async () => {
-    const r = await api("GET", `/api/clientes/${c.id}/formulas`);
-    lista.replaceChildren(r.formulas.length ? h("table", {}, h("tbody", {}, r.formulas.map((f) => h("tr", {},
-      h("td", {}, fecha(f.fecha)), h("td", {}, `${f.marca} ${f.tono}${f.oxidante ? " · " + f.oxidante : ""}${f.proporcion ? " · " + f.proporcion : ""}`),
-      h("td", {}, f.tiempo_min ? `${f.tiempo_min} min` : ""), h("td", {}, [f.zona, f.resultado].filter(Boolean).join(" · ")))))) : h("p", { class: "vacio" }, "Sin fórmulas todavía."));
-  });
-  const form = h("form", {},
+  const cuerpo = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  const elegidas = new Set();
+  let todas = [];
+  const form = h("form", { class: "form-formula" },
     h("div", { class: "fila" },
       h("label", {}, "Marca", h("input", { name: "marca", required: true, maxlength: 60 })),
-      h("label", {}, "Tono", h("input", { name: "tono", required: true, maxlength: 60 })),
+      h("label", {}, "Tono", h("input", { name: "tono", required: true, maxlength: 60, placeholder: "7.1 + 8.0" })),
       h("label", {}, "Oxidante", h("input", { name: "oxidante", maxlength: 30, placeholder: "20 vol" }))),
     h("div", { class: "fila" },
       h("label", {}, "Proporción", h("input", { name: "proporcion", maxlength: 30, placeholder: "1:1,5" })),
-      h("label", {}, "Tiempo (min)", h("input", { name: "tiempo_min", type: "number", min: 1, max: 240 })),
+      h("label", {}, "Tiempo (min)", h("input", { name: "tiempo_min", type: "number", min: 1, max: 240, inputmode: "numeric" })),
       h("label", {}, "Zona", h("input", { name: "zona", maxlength: 60, placeholder: "raíz, medios…" }))),
-    h("label", {}, "Resultado", h("input", { name: "resultado", maxlength: 500 })),
+    h("label", {}, "Resultado", h("input", { name: "resultado", maxlength: 500, placeholder: "Cómo quedó, qué cambiar la próxima vez" })),
     h("div", { class: "acciones" }, h("button", { type: "submit" }, "Guardar fórmula")));
+  const plegable = h("details", { class: "nueva-formula" }, h("summary", {}, "Nueva fórmula"), form);
+  const repite = (f) => {
+    for (const k of ["marca", "tono", "oxidante", "proporcion", "zona"]) form.elements[k].value = f[k] || "";
+    form.elements.tiempo_min.value = f.tiempo_min || ""; form.elements.resultado.value = "";
+    plegable.open = true; form.elements.resultado.focus();
+    plegable.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    avisa(`Fórmula del ${fecha(f.fecha)} copiada: ajusta lo que cambie y guárdala.`);
+  };
+  const comparativa = () => {
+    const cols = todas.filter((f) => elegidas.has(f.id));
+    if (cols.length < 2) return h("p", { class: "tenue pequeno nota-comparar" }, todas.length > 1 ? "Marca dos o tres visitas para compararlas lado a lado." : "");
+    const base = cols[0];
+    return h("div", { class: "tabla-desliza comparar-formulas" }, h("table", { class: "tabla-comparar" },
+      h("thead", {}, h("tr", {}, h("th", {}, ""), cols.map((f, n) => h("th", {}, n === 0 ? "Más reciente" : `Antes (${n})`)))),
+      h("tbody", {}, CAMPOS_FORMULA.map(([k, t]) => h("tr", {}, h("th", { scope: "row" }, t),
+        cols.map((f, n) => { const v = valorFormula(f, k); const cambia = n > 0 && !["fecha", "persona"].includes(k) && v !== valorFormula(base, k);
+          return h("td", { class: cambia ? "cambia" : null, title: cambia ? "Distinto de la más reciente" : null }, v || h("span", { class: "tenue" }, "—")); }))))),
+      h("p", { class: "tenue pequeno" }, h("span", { class: "muestra-cambia" }), " Lo que cambia respecto a la más reciente."));
+  };
+  const pintaLista = () => {
+    if (!todas.length) return cuerpo.replaceChildren(h("div", { class: "vacio-grande" }, h("strong", {}, "Sin fórmulas todavía"), h("span", {}, "Apunta la de hoy para poder repetirla en la próxima visita."), h("button", { type: "button", onclick: () => { plegable.open = true; form.elements.marca.focus(); } }, "Apuntar la primera")));
+    const zonaComparar = h("div", {}, comparativa());
+    cuerpo.replaceChildren(
+      h("ol", { class: "lista-formulas" }, todas.map((f, n) => h("li", { class: `formula${elegidas.has(f.id) ? " elegida" : ""}` },
+        h("div", { class: "cabeza-formula" },
+          h("span", { class: "fecha-formula" }, fecha(f.fecha), n === 0 ? h("span", { class: "pastilla conf" }, "Última") : null),
+          h("span", { class: "tenue pequeno" }, f.persona)),
+        h("div", { class: "receta" }, h("strong", {}, `${f.marca} ${f.tono}`),
+          [f.oxidante, f.proporcion, f.tiempo_min ? `${f.tiempo_min} min` : null].filter(Boolean).map((x) => h("span", { class: "dato-receta" }, x))),
+        f.zona || f.resultado ? h("p", { class: "tenue pequeno" }, [f.zona, f.resultado].filter(Boolean).join(" · ")) : null,
+        h("div", { class: "acciones-fila" },
+          h("button", { type: "button", class: "secundario pequeno", onclick: () => repite(f) }, "Repetir"),
+          todas.length > 1 ? h("label", { class: "marca-comparar" }, h("input", { type: "checkbox", checked: elegidas.has(f.id), onchange: (ev) => {
+            if (ev.target.checked) { if (elegidas.size >= 3) { ev.target.checked = false; return avisa("Se comparan hasta tres visitas.", true); } elegidas.add(f.id); } else elegidas.delete(f.id);
+            pintaLista();
+          } }), "Comparar") : null)))),
+      todas.length > 1 ? h("div", { class: "bloque-comparar" }, h("h3", {}, "Comparar visitas"), zonaComparar) : null);
+  };
+  const carga = intenta(async () => {
+    todas = (await api("GET", `/api/clientes/${c.id}/formulas`)).formulas;
+    elegidas.clear(); todas.slice(0, 2).forEach((f) => elegidas.add(f.id));
+    pintaLista();
+  });
   form.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
     const datos = { marca: valor(form, "marca"), tono: valor(form, "tono") };
     for (const k of ["oxidante", "proporcion", "zona", "resultado"]) if (valor(form, k)) datos[k] = valor(form, k);
     if (valor(form, "tiempo_min")) datos.tiempo_min = Number(valor(form, "tiempo_min"));
     await api("POST", `/api/clientes/${c.id}/formulas`, datos);
-    form.reset(); avisa("Fórmula guardada."); carga();
+    form.reset(); plegable.open = false; avisa("Fórmula guardada."); carga();
   }));
   carga();
-  return h("div", { class: "tarjeta" }, h("h2", {}, "Fórmula de color"), lista, h("h3", {}, "Nueva fórmula"), form);
+  return h("div", { class: "tarjeta bloque-formulas" }, h("h2", {}, "Fórmula de color"), cuerpo, plegable);
 }
 
 function bloqueConsentimientos(c) {
@@ -2170,22 +2216,27 @@ function dialogoPlantilla(p, recarga) {
 }
 
 // --- Avisos: interruptores, días y textos ---
-const NOMBRES_AVISO = { recordatorio: "Recordatorio la víspera", cumpleanos: "Cumpleaños", sin_venir: "Clientes sin venir", resena: "Petición de reseña" };
+const NOMBRES_AVISO = { recordatorio: "Recordatorio la víspera", cumpleanos: "Cumpleaños", sin_venir: "Clientes sin venir", resena: "Petición de reseña", sin_cobrar: "Visitas sin cobrar" };
 const EXPLICA_AVISO = {
   recordatorio: "El día antes de cada cita. Es parte del servicio: no pide permiso comercial.",
   cumpleanos: "El día del cumpleaños, solo a quien acepta comunicaciones.",
   sin_venir: "A quien no viene desde hace los días que digas y no tiene cita.",
-  resena: "El día después de una cita, como mucho una vez en los días que digas.",
+  resena: "El día después de una cita, con el enlace de tu ficha de Google. Como mucho una vez en los días que digas.",
+  sin_cobrar: "A quien vino y se quedó sin cobrar: el día después y otra vez cada los días que digas, hasta que pague.",
 };
-const EJEMPLO_AVISO = { nombre: "Lucía", servicio: "Corte de pelo", hora: "10:30", dia: "" };
-const ORDEN_AVISOS = ["recordatorio", "cumpleanos", "sin_venir", "resena"];
+const DIAS_AVISO = { sin_venir: "Sin venir desde hace (días)", resena: "Una vez cada (días)", sin_cobrar: "Repetir cada (días)" };
+const EJEMPLO_AVISO = { nombre: "Lucía", servicio: "Corte de pelo", hora: "10:30", dia: "", importe: "28,00 €", enlace: "" };
+const ORDEN_AVISOS = ["recordatorio", "resena", "cumpleanos", "sin_venir", "sin_cobrar"];
+const ESTADO_AVISO = { hecho_a_mano: ["Hecho", "ok"], enviado: ["Enviado por correo", "ok"], descartado: ["Descartado", "gris"] };
 
 async function vistaAvisos(recarga) {
   const conf = await api("GET", "/api/avisos/config");
   const dir = esDireccion();
   const manana = sumarDias(hoyISO(), 1);
-  const ejemplo = { ...EJEMPLO_AVISO, centro: estado.cat.centro.nombre, dia: fecha(manana) };
+  const resena = conf.tipos.find((t) => t.tipo === "resena");
+  const ejemplo = { ...EJEMPLO_AVISO, centro: estado.cat.centro.nombre, dia: fecha(manana), enlace: (resena && resena.enlace) || "(tu enlace de Google)" };
   const rellena = (t) => t.replace(/\{([^{}]*)\}/g, (m, k) => (k in ejemplo ? ejemplo[k] : m));
+  const cambia = (tipo, datos, texto) => intenta(async () => { await api("PATCH", `/api/avisos/config/${tipo}`, datos); avisa(texto); await recarga(); });
   const tarjeta = (t) => {
     const texto = h("textarea", { rows: 3, maxlength: 500, disabled: !dir, "aria-label": `Texto de ${NOMBRES_AVISO[t.tipo]}` }, t.texto_actual);
     const vista = h("p", { class: "vista-aviso" }, rellena(t.texto_actual));
@@ -2198,66 +2249,183 @@ async function vistaAvisos(recarga) {
       texto.value = texto.value.slice(0, i) + `{${k}}` + texto.value.slice(texto.selectionEnd ?? i);
       texto.dispatchEvent(new Event("input")); texto.focus();
     };
-    const dias = t.dias !== null && t.dias !== undefined ? h("label", { class: "dias-aviso" }, t.tipo === "sin_venir" ? "Sin venir desde hace (días)" : "Una vez cada (días)",
+    const dias = t.dias !== null && t.dias !== undefined ? h("label", { class: "dias-aviso" }, DIAS_AVISO[t.tipo],
       h("input", { type: "number", min: 1, max: 730, value: t.dias, disabled: !dir, onchange: intenta(async (ev) => {
         const n = Number(ev.target.value);
         if (!(n >= 1 && n <= 730)) throw new Error("Los días van de 1 a 730.");
         await api("PATCH", `/api/avisos/config/${t.tipo}`, { dias: n }); avisa("Guardado.");
       }) })) : null;
-    return h("section", { class: `tarjeta tarjeta-aviso${t.activo ? " encendido" : ""}` },
+    let enlace = null;
+    if (t.tipo === "resena") {
+      const campo = h("input", { type: "url", inputmode: "url", maxlength: 300, value: t.enlace || "", placeholder: "https://…", disabled: !dir, "aria-label": "Enlace para dejar la reseña en Google" });
+      const guardarEnlace = h("button", { type: "button", class: "secundario pequeno", hidden: true, onclick: intenta(async () => {
+        await api("PATCH", "/api/avisos/config/resena", { enlace: campo.value.trim() }); avisa(campo.value.trim() ? "Enlace de reseña guardado." : "Enlace quitado."); await recarga();
+      }) }, "Guardar enlace");
+      campo.addEventListener("input", () => { guardarEnlace.hidden = campo.value.trim() === (t.enlace || ""); });
+      enlace = h("div", { class: "enlace-resena" },
+        h("label", {}, "Enlace de tu ficha de Google para dejar la reseña", h("div", { class: "fila-enlace" }, campo, guardarEnlace)),
+        h("p", { class: "tenue pequeno" }, t.enlace ? "Sale en el mensaje en lugar de {enlace}." : "En Google, en tu ficha de empresa, «Pedir reseñas» te da el enlace. Sin él, este aviso no se puede encender."));
+    }
+    const porCorreo = interruptor("También por correo", t.por_correo, cambia(t.tipo, { por_correo: !t.por_correo }, t.por_correo ? "Ya no se manda por correo." : "Se mandará también por correo a quien tenga correo."),
+      { disabled: !dir, "aria-label": `${NOMBRES_AVISO[t.tipo]}: también por correo` });
+    return h("section", { class: `tarjeta tarjeta-aviso${t.activo ? " encendido" : ""}`, "data-tipo": t.tipo },
       h("div", { class: "titulo-bloque" }, h("h3", {}, NOMBRES_AVISO[t.tipo]),
         interruptor(t.activo ? "Encendido" : "Apagado", t.activo, intenta(async (ev) => {
-          await api("PATCH", `/api/avisos/config/${t.tipo}`, { activo: ev.target.checked });
+          try { await api("PATCH", `/api/avisos/config/${t.tipo}`, { activo: ev.target.checked }); } catch (e) { ev.target.checked = !ev.target.checked; throw e; }
           avisa(ev.target.checked ? `${NOMBRES_AVISO[t.tipo]}: encendido.` : `${NOMBRES_AVISO[t.tipo]}: apagado.`); await recarga();
         }), { disabled: !dir, "aria-label": `${NOMBRES_AVISO[t.tipo]}: encendido` })),
       h("p", { class: "tenue pequeno" }, EXPLICA_AVISO[t.tipo]),
-      dias, texto,
+      enlace, dias, texto,
       dir ? h("div", { class: "chips huecos-aviso" }, h("span", { class: "tenue pequeno" }, "Añadir:"), t.huecos.map((k) => h("button", { type: "button", class: "chip", onclick: () => pon(k) }, `{${k}}`))) : null,
       h("div", { class: "previa" }, h("span", { class: "tenue pequeno" }, "Así se verá:"), vista),
-      dir ? h("div", { class: "acciones" }, t.texto ? h("button", { type: "button", class: "enlace pequeno", onclick: intenta(async () => {
-        await api("PATCH", `/api/avisos/config/${t.tipo}`, { texto_del_programa: true }); avisa("Vuelve el texto del programa."); await recarga();
-      }) }, "Volver al texto del programa") : null, guardar) : null);
+      h("div", { class: "pie-aviso" }, porCorreo,
+        dir ? h("div", { class: "acciones" }, t.texto ? h("button", { type: "button", class: "enlace pequeno", onclick: cambia(t.tipo, { texto_del_programa: true }, "Vuelve el texto del programa.") }, "Volver al texto del programa") : null, guardar) : null));
   };
   const porTipo = Object.fromEntries(conf.tipos.map((t) => [t.tipo, t]));
   return h("div", {},
-    h("p", { class: "alerta" }, "El programa prepara los avisos y no envía nada: se mandan con un toque desde el WhatsApp o el correo del centro."),
+    h("p", { class: "alerta" }, "El programa prepara los avisos cada mañana al abrir «Hoy». WhatsApp: se abre el mensaje listo y lo mandas tú con un toque. Correo: modo de prueba, se compone y se guarda en la bandeja de abajo, sin salir del ordenador."),
+    bloqueCorreoCentro(conf.correo, dir, recarga),
     h("div", { class: "rejilla-avisos" }, ORDEN_AVISOS.filter((k) => porTipo[k]).map((k) => tarjeta(porTipo[k]))),
-    await bloqueAvisosHoy());
+    await bloqueAvisosHoy(),
+    await bloqueBandeja());
+}
+
+function bloqueCorreoCentro(c, dir, recarga) {
+  const campo = h("input", { type: "email", maxlength: 120, value: c.remitente || "", placeholder: "hola@tucentro.es", disabled: !dir, "aria-label": "Correo del centro" });
+  const guardar = h("button", { type: "button", class: "secundario", hidden: true, onclick: intenta(async () => {
+    await api("PUT", "/api/correo", { remitente: campo.value.trim() || null }); avisa("Correo del centro guardado."); await recarga();
+  }) }, "Guardar");
+  campo.addEventListener("input", () => { guardar.hidden = campo.value.trim() === (c.remitente || ""); });
+  return h("section", { class: "tarjeta correo-centro" },
+    h("div", {}, h("h3", {}, "Correo del centro"), h("p", { class: "tenue pequeno" }, c.remitente ? "Los correos salen con este remitente." : "Ponlo para poder mandar avisos por correo.")),
+    h("div", { class: "fila-enlace" }, campo, guardar),
+    h("span", { class: "pastilla aviso" }, "Modo de prueba"));
+}
+
+function iconoCanal(tipo) {
+  return h("span", { class: `icono-aviso ${tipo}`, "aria-hidden": "true" }, { recordatorio: "◷", cumpleanos: "✦", sin_venir: "↺", resena: "★", sin_cobrar: "€" }[tipo] || "•");
 }
 
 async function bloqueAvisosHoy() {
   const dia = hoyISO();
   const lista = h("div");
-  const pon = (avisos) => lista.replaceChildren(avisos.length ? h("table", { class: "tabla-gestion" }, h("tbody", {}, avisos.map((a) => h("tr", {},
-    h("td", {}, h("strong", {}, a.cliente), h("span", { class: "tenue pequeno bloque" }, `${NOMBRES_AVISO[a.tipo]} · ${a.destino}`)), h("td", { class: "texto-aviso-dia" }, a.texto),
-    h("td", {}, a.estado === "preparado" ? h("div", { class: "acciones-fila" },
-      a.canal === "telefono" ? h("a", { class: "boton pequeno", href: enlaceWhatsApp(a.destino, a.texto), target: "_blank", rel: "noopener" }, "WhatsApp") : null,
-      h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => { await navigator.clipboard.writeText(a.texto); avisa("Texto copiado."); }) }, "Copiar"),
-      h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => { await api("POST", `/api/avisos/${a.id}/estado`, { estado: "hecho_a_mano" }); pon((await api("GET", `/api/avisos?dia=${dia}`)).avisos); }) }, "Hecho"),
-      h("button", { type: "button", class: "enlace pequeno", onclick: intenta(async () => { await api("POST", `/api/avisos/${a.id}/estado`, { estado: "descartado" }); pon((await api("GET", `/api/avisos?dia=${dia}`)).avisos); }) }, "Descartar"))
-      : h("span", { class: `pastilla ${a.estado === "hecho_a_mano" ? "ok" : "gris"}` }, a.estado === "hecho_a_mano" ? "Hecho" : "Descartado"))))))
-    : h("div", { class: "vacio-grande" }, h("strong", {}, "No hay avisos preparados para hoy"), h("span", {}, "Enciende los que quieras arriba y pulsa «Preparar los avisos de hoy».")));
-  pon((await api("GET", `/api/avisos?dia=${dia}`)).avisos);
-  return h("section", { class: "tarjeta" },
-    h("div", { class: "titulo-bloque" }, h("h2", {}, "Avisos de hoy"),
-      h("button", { type: "button", onclick: intenta(async () => { const r = await api("POST", `/api/avisos/generar?dia=${dia}`); avisa(r.nuevos ? `${plural(r.nuevos, "aviso nuevo", "avisos nuevos")}.` : "No hay avisos nuevos."); pon(r.avisos); }) }, "Preparar los avisos de hoy")),
+  const recarga = async () => pon((await api("GET", `/api/avisos?dia=${dia}`)).avisos);
+  const marca = (a, est, texto) => intenta(async () => { await api("POST", `/api/avisos/${a.id}/estado`, { estado: est }); avisa(texto); await recarga(); });
+  const pon = (todos) => {
+    const orden = (a) => (a.estado === "preparado" ? 0 : 1) * 10 + ORDEN_AVISOS.indexOf(a.tipo);
+    const avisos = [...todos].sort((a, b) => orden(a) - orden(b) || a.id - b.id);
+    const quedan = avisos.filter((a) => a.estado === "preparado").length;
+    resumen.textContent = avisos.length ? (quedan ? `${plural(quedan, "por mandar", "por mandar")} de ${avisos.length}` : `Todo mandado (${avisos.length})`) : "";
+    lista.replaceChildren(avisos.length ? h("div", { class: "lista-avisos" }, avisos.map((a) => h("div", { class: `fila-aviso${a.estado !== "preparado" ? " resuelto" : ""}` },
+      iconoCanal(a.tipo),
+      h("div", { class: "quien-aviso" }, h("button", { type: "button", class: "enlace-nombre", onclick: () => abreFicha(a.cliente_id) }, a.cliente),
+        h("span", { class: "tenue pequeno" }, [NOMBRES_AVISO[a.tipo], a.telefono, a.email].filter(Boolean).join(" · "))),
+      h("p", { class: "texto-aviso-dia" }, a.texto),
+      a.estado === "preparado" ? h("div", { class: "acciones-fila" },
+        a.telefono ? h("a", { class: "boton pequeno whatsapp", href: enlaceWhatsApp(a.telefono, a.texto), target: "_blank", rel: "noopener" }, "WhatsApp") : null,
+        a.email ? h("button", { type: "button", class: a.telefono ? "secundario pequeno" : "pequeno", onclick: intenta(async () => { await api("POST", `/api/avisos/${a.id}/correo`); avisa(`Correo a ${a.cliente} guardado en la bandeja (modo de prueba).`); await recarga(); }) }, "Correo") : null,
+        h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => { await navigator.clipboard.writeText(a.texto); avisa("Texto copiado."); }) }, "Copiar"),
+        h("button", { type: "button", class: "secundario pequeno", onclick: marca(a, "hecho_a_mano", "Marcado como hecho.") }, "Hecho"),
+        h("button", { type: "button", class: "enlace pequeno", onclick: marca(a, "descartado", "Aviso descartado.") }, "Descartar"))
+        : h("span", { class: `pastilla ${ESTADO_AVISO[a.estado][1]}` }, ESTADO_AVISO[a.estado][0]))))
+      : h("div", { class: "vacio-grande" }, h("strong", {}, "No hay avisos para hoy"), h("span", {}, "Enciende los que quieras arriba: se preparan solos cada mañana al abrir «Hoy».")));
+  };
+  const resumen = h("span", { class: "tenue" });
+  await recarga();
+  return h("section", { class: "tarjeta", id: "avisos-hoy" },
+    h("div", { class: "titulo-bloque" }, h("div", {}, h("h2", {}, "Avisos de hoy"), resumen),
+      h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
+        const r = await api("POST", `/api/avisos/generar?dia=${dia}`);
+        avisa(r.nuevos ? `${plural(r.nuevos, "aviso nuevo", "avisos nuevos")}${r.por_correo ? `, ${plural(r.por_correo, "por correo", "por correo")}` : ""}.` : "Está todo preparado: no hay avisos nuevos.");
+        pon(r.avisos);
+      }) }, "Buscar avisos nuevos")),
     lista);
 }
 
-async function bloqueComisiones() {
-  const desde = h("input", { type: "date", value: hoyISO().slice(0, 8) + "01", "aria-label": "Desde" });
-  const hasta = h("input", { type: "date", value: hoyISO(), "aria-label": "Hasta" });
-  const tabla = h("div");
-  const carga = intenta(async () => {
-    const r = await api("GET", `/api/comisiones?desde=${desde.value}&hasta=${hasta.value}`);
-    tabla.replaceChildren(r.comisiones.length ? h("table", { class: "tabla-gestion" }, h("thead", {}, h("tr", {}, h("th", {}, "Persona"), h("th", { class: "num" }, "Servicios"), h("th", { class: "num" }, "Comisión"), h("th", { class: "num" }, "Producto"), h("th", { class: "num" }, "Comisión"), h("th", { class: "num" }, "Total"))),
-      h("tbody", {}, r.comisiones.map((x) => h("tr", {}, h("td", {}, h("strong", {}, x.persona)), h("td", { class: "num" }, euros(x.base_servicios_cent)), h("td", { class: "num" }, euros(x.comision_servicios_cent)), h("td", { class: "num" }, euros(x.base_productos_cent)), h("td", { class: "num" }, euros(x.comision_productos_cent)), h("td", { class: "num importe" }, euros(x.total_cent))))))
-      : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin ventas en esas fechas"), h("span", {}, "Elige otro periodo.")));
+async function bloqueBandeja() {
+  const r = await api("GET", "/api/correo");
+  const abre = (c) => intenta(async () => {
+    const resp = await fetch(`/api/correo/${c.id}`, { headers: { Authorization: "Bearer " + estado.token } });
+    if (!resp.ok) throw new Error("No se ha podido abrir el correo.");
+    const crudo = await resp.text();
+    abreDialogo(h("h2", {}, c.asunto),
+      h("dl", { class: "cabeceras-correo" }, h("dt", {}, "Para"), h("dd", {}, c.para), h("dt", {}, "Fecha"), h("dd", {}, `${fecha(c.enviado_en.slice(0, 10))}, ${c.enviado_en.slice(11, 16)}`),
+        h("dt", {}, "Quién"), h("dd", {}, c.persona || "Automático, al preparar los avisos")),
+      h("div", { class: "cuerpo-correo" }, c.cuerpo),
+      h("details", {}, h("summary", {}, "Ver el mensaje completo, con cabeceras"), h("pre", { class: "correo-crudo" }, crudo)),
+      h("p", { class: "alerta" }, "Modo de prueba: este correo no ha salido del ordenador."),
+      h("div", { class: "acciones" }, h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
   });
-  desde.addEventListener("change", carga); hasta.addEventListener("change", carga);
-  await carga();
-  return h("section", { class: "tarjeta" }, h("h2", {}, esDireccion() ? "Comisiones" : "Mis comisiones"),
-    h("div", { class: "fila rango-fechas" }, h("label", {}, "Desde", desde), h("label", {}, "Hasta", hasta)), h("div", { class: "tabla-desliza" }, tabla));
+  return h("section", { class: "tarjeta" },
+    h("div", { class: "titulo-bloque" }, h("div", {}, h("h2", {}, "Bandeja de correo"), h("span", { class: "tenue" }, "Modo de prueba: lo que saldría, sin salir del ordenador")), h("span", { class: "pastilla aviso" }, "Prueba")),
+    r.correos.length ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-gestion" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Cuándo"), h("th", {}, "Para"), h("th", {}, "Asunto"), h("th", {}, "Aviso"))),
+      h("tbody", {}, r.correos.map((c) => filaClicable({}, abre(c),
+        h("td", { class: "nowrap" }, `${fecha(c.enviado_en.slice(0, 10))} ${c.enviado_en.slice(11, 16)}`), h("td", {}, c.para), h("td", {}, h("strong", {}, c.asunto)),
+        h("td", {}, c.tipo ? NOMBRES_AVISO[c.tipo] : "")))))) 
+      : h("div", { class: "vacio-grande" }, h("strong", {}, "Todavía no hay correos"), h("span", {}, "Pon el correo del centro y enciende «También por correo» en un aviso, o pulsa «Correo» en un aviso de hoy.")));
+}
+
+async function bloqueComisiones() {
+  if (!estado.rangoComisiones) estado.rangoComisiones = { clave: "mes", desde: rangoFacturas("mes")[0], hasta: rangoFacturas("mes")[1] };
+  const rg = estado.rangoComisiones;
+  const dir = esDireccion();
+  const r = await api("GET", `/api/comisiones?desde=${rg.desde}&hasta=${rg.hasta}`);
+  const repinta = () => { if (estado.vista === "gestion") pintaGestion(); };
+  const elige = (clave) => { const [d, hh] = rangoFacturas(clave); estado.rangoComisiones = { clave, desde: d, hasta: hh }; repinta(); };
+  const fechaCampo = (k) => h("input", { type: "date", value: rg[k], "aria-label": k === "desde" ? "Desde" : "Hasta", onchange: (ev) => { if (ev.target.value) { estado.rangoComisiones = { ...rg, clave: null, [k]: ev.target.value }; repinta(); } } });
+  const filtros = h("div", { class: "filtros-agenda filtros-facturas" },
+    h("div", { class: "chips" }, [["mes", "Este mes"], ["mes_pasado", "Mes pasado"], ["trimestre", "Este trimestre"], ["anio", "Este año"]].map(([k, t]) =>
+      h("button", { type: "button", class: `chip${rg.clave === k ? " activa" : ""}`, "aria-pressed": String(rg.clave === k), onclick: () => elige(k) }, t))),
+    h("div", { class: "rango" }, fechaCampo("desde"), h("span", { class: "tenue" }, "a"), fechaCampo("hasta")));
+  const suma = (k) => r.comisiones.reduce((a, x) => a + x[k], 0);
+  const pct = (lista) => lista.length ? lista.map(porcentaje).join(" y ") : "—";
+  const cifras = h("div", { class: "kpis kpis-comisiones" },
+    [[dir ? "Comisiones del equipo" : "Tus comisiones", euros(suma("total_cent")), `${rangoFechas(rg.desde, rg.hasta)}`],
+      ["Servicios vendidos", euros(suma("base_servicios_cent")), `${plural(suma("lineas_servicios"), "línea", "líneas")} con comisión`],
+      ["Producto vendido", euros(suma("base_productos_cent")), `${plural(suma("lineas_productos"), "línea", "líneas")} con comisión`]].map(([e, v, d]) =>
+      h("div", { class: "kpi" }, h("span", { class: "tenue" }, e), h("strong", {}, v), h("span", { class: "detalle" }, d))));
+  const tabla = r.comisiones.length ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-gestion tabla-comisiones" },
+    h("thead", {}, h("tr", {}, h("th", {}, "Persona"), h("th", { class: "num" }, "Servicios"), h("th", { class: "num" }, "%"), h("th", { class: "num" }, "Comisión"),
+      h("th", { class: "num" }, "Producto"), h("th", { class: "num" }, "%"), h("th", { class: "num" }, "Comisión"), h("th", { class: "num" }, "Total"), h("th", {}, ""))),
+    h("tbody", {}, r.comisiones.map((x) => filaClicable({ style: colorPersona(x.persona_id) }, intenta(() => dialogoComisiones(x.persona_id, rg)),
+      h("td", {}, h("span", { class: "persona-color" }, h("span", { class: "punto-persona" }), h("strong", {}, x.persona))),
+      h("td", { class: "num" }, euros(x.base_servicios_cent)), h("td", { class: "num tenue" }, pct(x.porcentajes_servicios_bp)), h("td", { class: "num" }, euros(x.comision_servicios_cent)),
+      h("td", { class: "num" }, euros(x.base_productos_cent)), h("td", { class: "num tenue" }, pct(x.porcentajes_productos_bp)), h("td", { class: "num" }, euros(x.comision_productos_cent)),
+      h("td", { class: "num importe" }, euros(x.total_cent)), h("td", { class: "num" }, h("span", { class: "enlace pequeno" }, "Ver detalle"))))),
+    r.comisiones.length > 1 ? h("tfoot", {}, h("tr", {}, h("th", {}, "Total"), h("th", { class: "num" }, euros(suma("base_servicios_cent"))), h("th", {}), h("th", { class: "num" }, euros(suma("comision_servicios_cent"))),
+      h("th", { class: "num" }, euros(suma("base_productos_cent"))), h("th", {}), h("th", { class: "num" }, euros(suma("comision_productos_cent"))), h("th", { class: "num importe" }, euros(suma("total_cent"))), h("th", {}))) : null))
+    : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin ventas con comisión en estas fechas"), h("span", {}, "Elige otro periodo. Las comisiones salen de lo cobrado en caja con el porcentaje de cada persona."));
+  return h("section", { class: "tarjeta" },
+    h("div", { class: "titulo-bloque" }, h("div", {}, h("h2", {}, dir ? "Comisiones del equipo" : "Mis comisiones"),
+      h("span", { class: "tenue" }, "De lo cobrado en caja, con el porcentaje que tenía cada persona al cobrar. Los tickets anulados no cuentan.")),
+      !dir ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoComisiones(estado.yo.id, rg)) }, "Ver detalle") : null),
+    filtros, cifras, tabla);
+}
+
+async function dialogoComisiones(personaId, rg) {
+  const d = await api("GET", `/api/comisiones/${personaId}?desde=${rg.desde}&hasta=${rg.hasta}`);
+  const x = d.resumen;
+  const lineas = d.lineas.length ? h("table", { class: "lineas-factura lineas-comision" },
+    h("thead", {}, h("tr", {}, h("th", {}, "Fecha"), h("th", {}, "Concepto"), h("th", { class: "num" }, "Venta"), h("th", { class: "num" }, "%"), h("th", { class: "num" }, "Comisión"))),
+    h("tbody", {}, d.lineas.map((l) => h("tr", {},
+      h("td", { class: "nowrap" }, fecha(l.fecha.slice(0, 10))),
+      h("td", {}, l.descripcion, l.cantidad > 1 ? ` × ${l.cantidad}` : "", h("span", { class: "tenue bloque pequeno" }, [l.ticket, l.cliente].filter(Boolean).join(" · "))),
+      h("td", { class: "num" }, euros(l.base_cent)), h("td", { class: "num tenue" }, porcentaje(l.bp)), h("td", { class: "num" }, euros(l.comision_cent))))))
+    : h("p", { class: "vacio" }, "Sin ventas con comisión en estas fechas.");
+  const totales = x ? h("dl", { class: "totales-factura" },
+    h("dt", {}, `Servicios (${euros(x.base_servicios_cent)})`), h("dd", {}, euros(x.comision_servicios_cent)),
+    h("dt", {}, `Producto (${euros(x.base_productos_cent)})`), h("dd", {}, euros(x.comision_productos_cent)),
+    h("dt", { class: "total" }, "Total comisiones"), h("dd", { class: "total" }, euros(x.total_cent))) : null;
+  abreDialogo(h("article", { class: "documento-factura documento-comisiones" },
+    h("div", { class: "cabecera-doc" },
+      h("div", { class: "emisor" }, h("strong", {}, estado.cat.centro.nombre), estado.cat.centro.nif ? h("span", {}, "NIF " + estado.cat.centro.nif) : null),
+      h("div", { class: "titulo-factura" }, h("span", { class: "tenue" }, "Liquidación de comisiones"), h("strong", {}, d.persona), h("span", {}, rangoFechas(d.desde, d.hasta)))),
+    lineas, totales,
+    h("p", { class: "nota-factura" }, "Cada línea muestra su comisión redondeada; el total se redondea una vez por persona, tipo y porcentaje, así que puede diferir en algún céntimo de la suma de las líneas. Documento interno, no es una nómina.")),
+  h("div", { class: "acciones no-imprimir" },
+    h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF"),
+    h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
 }
 
 // ---------- puesta en marcha ----------
@@ -2286,7 +2454,7 @@ function enlaceWhatsApp(telefono, texto) {
 function refrescaVista() { muestra(estado.vista === "clientes" ? "agenda" : estado.vista); }
 function saludo() { const h0 = new Date().getHours(); return h0 < 14 ? "Buenos días" : h0 < 21 ? "Buenas tardes" : "Buenas noches"; }
 function cobrarCita(c) {
-  estado.caja = [{ tipo: "servicio", ref_id: c.servicio_id, cantidad: 1, cita_id: c.id, descripcion: `${c.servicio} · cita de las ${c.inicio.slice(11, 16)}`, precio_cent: c.precio_cent }];
+  estado.caja = [{ tipo: "servicio", ref_id: c.servicio_id, cantidad: 1, cita_id: c.id, descripcion: `${c.servicio} · cita ${c.inicio.slice(0, 10) === hoyISO() ? "de las" : `del ${fecha(c.inicio.slice(0, 10)).slice(0, 5)} a las`} ${c.inicio.slice(11, 16)}`, precio_cent: c.precio_cent }];
   estado.clienteCaja = { id: c.cliente_id, nombre: c.cliente };
   estado.datosFiscalesCaja = null; estado.pestanaCaja = "cobrar";
   muestra("caja");
@@ -2316,6 +2484,14 @@ async function pintaHoy() {
   for (const c of r.cumpleanos) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto morado" }), h("div", {}, h("strong", {}, `Cumpleaños de ${c.nombre}`), c.telefono ? h("a", { href: enlaceWhatsApp(c.telefono, `¡Feliz cumpleaños, ${c.nombre.split(" ")[0]}! Te deseamos un día estupendo. Un abrazo de ${estado.cat.centro.nombre}.`), target: "_blank", rel: "noopener" }, "Felicitar por WhatsApp") : null)));
   for (const p of r.stock_bajo) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto ambar" }), h("div", {}, h("strong", {}, `Stock bajo: ${p.nombre}`), h("span", { class: "tenue" }, `Quedan ${p.stock} (mínimo ${p.stock_minimo})`))));
   for (const c of r.sin_cobrar) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar: ${c.cliente}`), h("button", { type: "button", class: "enlace", onclick: () => cobrarCita(c) }, `Cobrar ${euros(c.precio_cent)}`))));
+  for (const c of r.sin_cobrar_anteriores || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar del ${fecha(c.dia).slice(0, 5)}: ${c.cliente}`),
+    h("span", { class: "tenue" }, `${c.servicio} · ${euros(c.precio_cent)}`), h("button", { type: "button", class: "enlace", onclick: () => cobrarCita({ id: c.cita_id, cliente_id: c.cliente_id, cliente: c.cliente, servicio_id: c.servicio_id, servicio: c.servicio, precio_cent: c.precio_cent, inicio: c.inicio }) }, "Cobrar"))));
+  if (r.avisos_por_mandar && r.avisos_por_mandar.length) {
+    const n = r.avisos_por_mandar.length;
+    const tipos = [...new Set(r.avisos_por_mandar.map((a) => NOMBRES_AVISO[a.tipo].toLowerCase()))].join(", ");
+    avisos.unshift(h("div", { class: "aviso-hoy" }, h("span", { class: "punto azul" }), h("div", {}, h("strong", {}, `${plural(n, "aviso para mandar", "avisos para mandar")}`), h("span", { class: "tenue" }, mayus(tipos)),
+      h("button", { type: "button", class: "enlace", onclick: () => { estado.pestanaGestion = "avisos"; muestra("gestion"); } }, "Mandar por WhatsApp o correo"))));
+  }
   const pendientes = r.citas.filter((c) => c.estado === "pendiente" && !c.llego_en && c.inicio >= ya).length;
   pinta(
     h("div", { class: "cabecera-vista" },

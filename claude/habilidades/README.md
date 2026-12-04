@@ -17,7 +17,7 @@ Formas de trabajar que se pueden repetir y revisar. Las usan los agentes de la o
 | [Consultar el histórico antes de hacer](consultar-historico.md) | Antes de cualquier entregable que se parezca a algo ya hecho. | ceo |
 | [Seguimiento semanal del plan](plan-semanal.md) | Cada lunes y viernes del plan de 12 semanas (docs/10). | pmo |
 | [Registro RAID](raid.md) | Al arrancar un proyecto y en cada revisión. | pmo |
-| [Análisis de opciones para decidir](analisis-opciones.md) | Cuando los socios deben elegir entre alternativas. | pmo, dec, cfo |
+| [Análisis de opciones para decidir](analisis-opciones.md) | Cuando los socios deben elegir entre alternativas. | pmo, dec, ingj, cfo |
 | [Ficha de conocimiento](ficha-conocimiento.md) | Al convertir algo aprendido en conocimiento reutilizable (knowledge/plantillas/ficha-conocimiento.md). | bib |
 | [Contraste de fuentes](contraste-fuentes.md) | Cuando una afirmación es crítica (legal, cifra de mercado, fecha de entrada en vigor). | bib, pros, leg, prov, ase, fnz, cump |
 | [Cualificación de oportunidad](cualificacion-oportunidad.md) | Antes de dedicar horas a una cuenta (P31, knowledge/plantillas/ficha-oportunidad.md). | comj |

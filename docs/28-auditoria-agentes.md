@@ -68,7 +68,7 @@ De 34 agentes se proponen mantener 22, fusionar 5 y retirar 7. De 65 habilidades
 | Consultar el histórico antes de hacer (`consultar-historico`) | ceo | mantener | P04, P05 · Encargos parecidos a uno anterior en los que se cita el precedente |
 | Seguimiento semanal del plan (`plan-semanal`) | pmo | mantener | P05, P38 · Semanas con «hecho cuando» cumplido y con evidencia |
 | Registro RAID (`raid`) | pmo | mantener | P05, P38 · Riesgos con dueño y fecha de revisión, y cerrados a tiempo |
-| Análisis de opciones para decidir (`analisis-opciones`) | pmo, dec, cfo | mantener | P12, P33 · Decisiones que se presentan con al menos dos alternativas y lo que cuesta cada una |
+| Análisis de opciones para decidir (`analisis-opciones`) | pmo, dec, ingj, cfo | mantener | P12, P33 · Decisiones que se presentan con al menos dos alternativas y lo que cuesta cada una |
 | Ficha de conocimiento (`ficha-conocimiento`) | bib | mantener | P13 · Fichas con fuente, fecha y estado |
 | Contraste de fuentes (`contraste-fuentes`) | bib, pros, leg, prov, ase, fnz, cump | mantener | P04, P13 · Afirmaciones críticas (legales, plazos, cifras) con dos fuentes («validated») |
 | Cualificación de oportunidad (`cualificacion-oportunidad`) | comj | mantener | P31 · Oportunidades con go/no-go y motivo |

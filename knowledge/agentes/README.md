@@ -28,9 +28,9 @@
 
 ## Ingeniería
 
-- [Arquitecto técnico](ingj.md) · jefe: Traducir cada semana del plan en tareas pequeñas para Claude Code, con tests, dentro del stack decidido y sin deuda de seguridad.
-- [Backend](back.md): Modelo de datos, API, migraciones y tests del sistema, con aislamiento entre clientes y auditoría desde el primer día.
-- [IA y evaluación](ia.md): Instrucciones, extracción estructurada, adaptador de modelos y examen de 50 casos con cifras reales de acierto, coste e invenciones.
+- [Arquitecto técnico](ingj.md) · jefe: Traducir cada semana del plan en tareas pequeñas para Claude Code, con pruebas primero, dentro del stack decidido y sin deuda de seguridad, y guardar las fronteras del monolito modular para que el sistema se pueda cambiar sin reescribirlo.
+- [Backend](back.md): Modelo de datos, API, migraciones, motor de estados y pruebas del sistema, con el aislamiento entre clientes en la propia base, una auditoría que no se puede alterar y operaciones que se pueden repetir sin duplicar.
+- [IA y evaluación](ia.md): Instrucciones, extracción estructurada, recuperación con citas y adaptador de modelos, con cifras de acierto por campo, invenciones, coste y latencia frente a un examen fijo, sin dar por buena ninguna versión que no haya pasado la regresión.
 - [Integraciones](int.md): Conectar sistemas a través de una puerta de herramientas con lista cerrada, aprobaciones y botón de parada.
 - [Plataforma y operaciones](ops.md): Que el sistema se construya, despliegue, vigile y recupere de forma reproducible: integración continua, secretos, entornos, copias con restauración probada, monitorización e incidentes.
 - [Diseño y experiencia](ux.md): Que una persona no técnica pueda revisar, aprobar y entender lo que hace el sistema sin ayuda.

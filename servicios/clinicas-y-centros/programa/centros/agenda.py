@@ -155,6 +155,17 @@ def por_que_fuera(conn: sqlite3.Connection, inicio: datetime, fin: datetime, per
     return None
 
 
+def _quien(conn, tabla: str, id_: int) -> str:
+    f = conn.execute(f"SELECT nombre FROM {tabla} WHERE id = ?", (id_,)).fetchone()  # tabla fija: persona o sala
+    return f["nombre"] if f else ("Esa persona" if tabla == "persona" else "Esa sala")
+
+
+def _tramo(conn, citas: list[int]) -> str:
+    """«de 12:30 a 13:00»: la primera cita que choca, para que recepción sepa a qué hora mover (B6)."""
+    f = conn.execute("SELECT inicio, fin FROM cita WHERE id = ?", (citas[0],)).fetchone()
+    return f"de {f['inicio'][11:16]} a {f['fin'][11:16]}" if f else "a esa hora"
+
+
 def _validar_hueco(conn, persona_id, sala_id, servicio, inicio_dt, excluir_cita=None, forzar_horario=False):
     fin_dt = inicio_dt + timedelta(minutes=servicio["duracion_min"])
     _comprobar_persona(conn, persona_id)
@@ -169,11 +180,11 @@ def _validar_hueco(conn, persona_id, sala_id, servicio, inicio_dt, excluir_cita=
     inicio, fin = a_texto(inicio_dt), a_texto(fin_dt)
     de_persona = solapes(conn, inicio, fin, persona_id=persona_id, excluir_cita=excluir_cita)
     if de_persona:
-        raise Solape("Esa persona ya tiene una cita a esa hora.", de_persona)
+        raise Solape(f"{_quien(conn, 'persona', persona_id)} ya tiene una cita {_tramo(conn, de_persona)}.", de_persona)
     if sala_id is not None:
         de_sala = solapes(conn, inicio, fin, sala_id=sala_id, excluir_cita=excluir_cita)
         if de_sala:
-            raise Solape("Esa sala ya está ocupada a esa hora.", de_sala)
+            raise Solape(f"{_quien(conn, 'sala', sala_id)} ya tiene una cita {_tramo(conn, de_sala)}.", de_sala)
     return inicio, fin
 
 

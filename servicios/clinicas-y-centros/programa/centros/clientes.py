@@ -139,16 +139,48 @@ def actualizar_cliente(
                      (json.dumps(validar_ficha(ficha, campos), ensure_ascii=False), cliente_id))
 
 
+def _plano(texto: str) -> str:
+    """Minúsculas, sin tildes ni espacios de más: «  ÁLVARO » y «alvaro» se encuentran igual."""
+    import unicodedata
+
+    t = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode().lower()
+    return " ".join(t.split())
+
+
 def buscar(conn: sqlite3.Connection, texto: str = "", limite: int = 30) -> list[dict]:
-    """Busca por nombre, apellidos o teléfono (sin distinguir mayúsculas). Sin texto, los últimos dados de alta."""
-    patron = f"%{texto.strip()}%"
-    filas = conn.execute(
-        "SELECT id, nombre, apellidos, telefono FROM cliente"
-        " WHERE nombre LIKE ? OR apellidos LIKE ? OR telefono LIKE ? OR (nombre || ' ' || IFNULL(apellidos, '')) LIKE ?"
-        " ORDER BY id DESC LIMIT ?",
-        (patron, patron, patron, patron, max(1, min(limite, 100))),
-    )
-    return [dict(f) for f in filas]
+    """Busca por nombre, apellidos o teléfono, sin distinguir mayúsculas ni tildes («maria» encuentra a «María»).
+
+    Sin texto, los últimos dados de alta. El filtro se hace en Python porque LIKE de SQLite solo ignora las
+    mayúsculas sin tilde; un centro tiene pocos miles de fichas, así que recorrerlas es inmediato.
+    """
+    limite = max(1, min(limite, 100))
+    buscado = _plano(texto)
+    filas = conn.execute("SELECT id, nombre, apellidos, telefono FROM cliente ORDER BY id DESC")
+    salida = []
+    for f in filas:
+        nombre = _plano(f"{f['nombre']} {f['apellidos'] or ''}")
+        telefono = (f["telefono"] or "").replace(" ", "")
+        if not buscado or buscado in nombre or buscado.replace(" ", "") in telefono:
+            salida.append(dict(f))
+            if len(salida) >= limite:
+                break
+    return salida
+
+
+_NADA = {"no", "ninguna", "ninguno", "ningunas", "ningunos", "ninguna conocida", "ninguno conocido",
+         "ningunas conocidas", "ningunos conocidos", "no conocidas", "no conocida", "nada", "sin alergias",
+         "no tiene", "-", "—"}
+
+
+def _sin_nada(valor) -> bool:
+    """«Ninguna conocida», «No» o «-» en un campo de texto: no hay nada que avisar (una alarma roja falsa enseña a
+    no mirar las de verdad)."""
+    if not isinstance(valor, str):
+        return False
+    import unicodedata
+
+    t = unicodedata.normalize("NFKD", valor).encode("ascii", "ignore").decode().strip().strip(".").lower()
+    return " ".join(t.split()) in _NADA
 
 
 def alertas(ficha: str | dict | None, campos: list | None) -> list[str]:
@@ -164,7 +196,7 @@ def alertas(ficha: str | dict | None, campos: list | None) -> list[str]:
         if not getattr(campo, "alerta_cita", False):
             continue
         valor = datos.get(campo.clave)
-        if valor is None or valor == "" or valor is False:
+        if valor is None or valor == "" or valor is False or _sin_nada(valor):
             continue
         salida.append(campo.etiqueta if valor is True else f"{campo.etiqueta}: {valor}")
     return salida

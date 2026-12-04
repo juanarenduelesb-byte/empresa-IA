@@ -279,4 +279,8 @@ def test_alertas_de_la_ficha():
                              "medicacion": "Medicación inventada"}, campos) == [
         "Alergias: Alergia inventada A", "Toma anticoagulantes"]  # la medicación no es aviso de cita
     assert clientes.alertas('{"anticoagulantes": true}', campos) == ["Toma anticoagulantes"]
+    # Lo que dice «nada» no es una alarma (B6: «Alergias: Ninguna conocida» salía en rojo en cada cita).
+    for nada in ("Ninguna conocida", "  ninguna. ", "No", "-", "Ningunas conocidas"):
+        assert clientes.alertas({"alergias": nada}, campos) == [], nada
+    assert clientes.alertas({"alergias": "Ninguna salvo la penicilina (inventado)"}, campos) != []
     assert clientes.alertas({"alergia_tinte": "x"}, perfiles.cargar("peluqueria").campos_ficha) == []

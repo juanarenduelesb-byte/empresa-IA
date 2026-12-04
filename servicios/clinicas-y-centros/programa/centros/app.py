@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, Header, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
@@ -535,6 +536,44 @@ def programar_avisos(app: FastAPI, cada_segundos: int = 1800) -> threading.Threa
     return hilo
 
 
+_MOTIVOS_VALIDACION = {
+    "missing": "falta",
+    "string_too_short": "es demasiado corto",
+    "string_too_long": "es demasiado largo",
+    "too_short": "tiene muy pocos elementos",
+    "too_long": "tiene demasiados elementos",
+    "int_parsing": "tiene que ser un número entero",
+    "int_type": "tiene que ser un número entero",
+    "float_parsing": "tiene que ser un número",
+    "bool_parsing": "tiene que ser sí o no",
+    "bool_type": "tiene que ser sí o no",
+    "string_type": "tiene que ser un texto",
+    "greater_than": "es demasiado pequeño",
+    "greater_than_equal": "es demasiado pequeño",
+    "less_than": "es demasiado grande",
+    "less_than_equal": "es demasiado grande",
+    "literal_error": "no es una de las opciones",
+    "enum": "no es una de las opciones",
+    "string_pattern_mismatch": "no tiene el formato esperado",
+    "extra_forbidden": "sobra",
+    "json_invalid": "no se puede leer",
+    "date_from_datetime_parsing": "no es una fecha válida",
+    "date_parsing": "no es una fecha válida",
+}
+
+
+def explica_validacion(errores: list[dict]) -> str:
+    """«Revisa los datos: nombre falta; precio_cent tiene que ser un número entero.» Sin repetir el mismo campo."""
+    partes: list[str] = []
+    for e in errores:
+        loc = [str(x) for x in e.get("loc", ()) if x not in ("body", "query", "path")]
+        campo = ".".join(loc) or "los datos"
+        texto = f"{campo} {_MOTIVOS_VALIDACION.get(e.get('type', ''), 'no es válido')}"
+        if texto not in partes:
+            partes.append(texto)
+    return "Revisa los datos: " + "; ".join(partes[:6]) + "."
+
+
 def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: Path | None = None) -> FastAPI:
     """Crea la app sobre una conexión ya abierta y migrada (`db.abrir(ruta, hilos=True)`).
 
@@ -543,6 +582,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     estado = Estado(conn=conn, reloj=reloj)
     app = FastAPI(title="Programa de centros", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.centros = estado
+
+    @app.exception_handler(RequestValidationError)
+    async def _datos_no_validos(request: Request, exc: RequestValidationError):
+        """Los datos que no pasan la validación se explican en español, campo por campo (nada de «Field required»)."""
+        return JSONResponse({"detalle": explica_validacion(exc.errors())}, status_code=422)
 
     @app.exception_handler(ErrorCentro)
     async def _error(request: Request, exc: ErrorCentro):
@@ -680,6 +724,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         return {
             "centro": dict(conn.execute("SELECT nombre, sector, nif, direccion, telefono FROM centro").fetchone()),
             "yo": {"id": s.persona_id, "nombre": s.nombre, "rol": s.rol},
+            "inactividad_s": INACTIVIDAD_S,
             "perfil": {
                 "nombre": perfil.nombre,
                 "sala": perfil.sala.model_dump(),
@@ -891,7 +936,16 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.get("/api/clientes")
     def lista_clientes(s: Ses, conn: Conn, q: str = ""):
-        return {"clientes": clientes.buscar(conn, q[:60])}
+        lista = clientes.buscar(conn, q[:60])
+        ahora_txt = datetime.now().strftime("%Y-%m-%dT%H:%M")
+        for c in lista:  # última visita y próxima cita, para la lista de Clientes (B6)
+            fila = conn.execute(
+                "SELECT (SELECT MAX(inicio) FROM cita WHERE cliente_id = :c AND estado = 'hecha') AS ultima,"
+                " (SELECT MIN(inicio) FROM cita WHERE cliente_id = :c AND estado = 'pendiente'"
+                " AND inicio >= :a) AS proxima",
+                {"c": c["id"], "a": ahora_txt}).fetchone()
+            c["ultima_visita"], c["proxima_cita"] = fila["ultima"], fila["proxima"]
+        return {"clientes": lista}
 
     @app.post("/api/clientes", status_code=201)
     def nuevo_cliente(datos: ClienteNuevo, s: Ses, conn: Conn):

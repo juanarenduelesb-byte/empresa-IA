@@ -29,7 +29,7 @@ def test_misma_sala_a_la_misma_hora_no(conn, ids):
     with pytest.raises(Solape) as e:
         cita(conn, ids, "10:00", persona=1, sala=0, cliente=1)
     assert e.value.citas == [primera]
-    assert "sala" in str(e.value)
+    assert str(e.value) == "Puesto 1 ya tiene una cita de 10:00 a 10:30."  # B6: dice qué sala y a qué hora
 
 
 def test_una_que_empieza_cuando_acaba_otra_no_solapa(conn, ids):

@@ -477,10 +477,10 @@ a.boton:hover { background: var(--fondo); border-color: var(--tenue); }
 details.bloque-caja { background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); padding: 14px 18px; }
 details.bloque-caja[open] summary { margin-bottom: 14px; }
 .rejilla-fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.ficha-venta { display: grid; grid-template-areas: "n n" "d p"; gap: 6px 8px; align-items: end; text-align: left; min-height: 86px; padding: 14px;
+.ficha-venta { display: grid; grid-template-areas: "n n" "d p"; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; align-items: end; text-align: left; min-height: 86px; padding: 14px;
   background: var(--papel); color: var(--tinta); border: 1px solid var(--linea); border-radius: 12px; box-shadow: var(--sombra); font-weight: 400; }
 .ficha-venta:hover { background: var(--papel); border-color: var(--acento); box-shadow: 0 0 0 3px var(--acento-claro); }
-.ficha-venta .nombre { grid-area: n; font-weight: 600; line-height: 1.25; align-self: start; }
+.ficha-venta .nombre { grid-area: n; font-weight: 600; line-height: 1.25; align-self: start; min-width: 0; overflow-wrap: break-word; hyphens: auto; }
 .ficha-venta .detalle { grid-area: d; font-size: .78rem; color: var(--tenue); }
 .ficha-venta .precio { grid-area: p; font-weight: 600; font-variant-numeric: tabular-nums; justify-self: end; }
 .ficha-venta.agotado { opacity: .45; }
@@ -974,3 +974,14 @@ a.boton.secundario:hover { background: var(--fondo); border-color: var(--tenue);
 .columnas-agenda { margin-left: auto; }
 .notas-previas { margin-top: 8px; }
 .dialogo-firma .cabecera-dialogo, dialog .cabecera-dialogo > div > .tenue.pequeno { display: block; }
+
+/* Lista de clientes (B6): avatar, nombre y teléfono, última visita y próxima cita. */
+.lista-clientes { display: flex; flex-direction: column; margin-top: 14px; }
+.fila-cliente { display: grid; grid-template-columns: 40px minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; text-align: left; background: var(--papel); color: var(--tinta); border: 0; border-bottom: 1px solid var(--linea-suave); border-radius: 0; padding: 12px 6px; min-height: 0; font-weight: 400; transition: background .15s ease; }
+.fila-cliente:last-child { border-bottom: 0; }
+.fila-cliente:hover, .fila-cliente:focus-visible { background: var(--acento-claro); }
+.fila-cliente .avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--acento-claro); color: var(--acento-tinta); font-weight: 600; font-size: 14px; }
+.fila-cliente .quien, .fila-cliente .visita { display: flex; flex-direction: column; min-width: 0; }
+.fila-cliente .quien strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fila-cliente .proxima { color: var(--acento-tinta); font-weight: 500; }
+@media (max-width: 900px) { .fila-cliente { grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr); } .fila-cliente .visita:last-child { display: none; } }

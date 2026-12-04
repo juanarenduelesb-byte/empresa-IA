@@ -7,15 +7,15 @@ tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 2 · claude/habilidades · Habilidades de los agentes y Administración
+# Comunidad 2 · claude/habilidades · Habilidades de los agentes y Experto en asesorías y despachos
 
 99 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
 - [[claude/habilidades/README|Habilidades de los agentes]]
-- [[knowledge/agentes/admj|Administración]]
 - [[knowledge/agentes/ase|Experto en asesorías y despachos]]
+- [[knowledge/agentes/admj|Administración]]
 - [[knowledge/agentes/back|Backend]]
 - [[knowledge/agentes/proj|Arquitecto de procesos]]
 - [[knowledge/agentes/README|Agentes de la oficina]]

@@ -5,6 +5,8 @@ departamento: "Comercial y clientes"
 jefe: false
 rol: "Ofertas"
 estado: "draft"
+auditoria: "activo"
+revision: "pendiente"
 habilidades: 4
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Propuestas
 
-**Departamento:** Comercial y clientes · **Puesto en la oficina:** `prop` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Comercial y clientes · **Puesto en la oficina:** `prop` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** pendiente
 
 > Escribir propuestas que un comité entienda en cinco minutos: problema del cliente, alcance cerrado, entregables, calendario, precio decidido y siguiente paso.
 

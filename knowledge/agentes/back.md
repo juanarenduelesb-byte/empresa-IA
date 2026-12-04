@@ -5,6 +5,8 @@ departamento: "Ingeniería"
 jefe: false
 rol: "FastAPI y PostgreSQL"
 estado: "draft"
+auditoria: "activo"
+revision: "pendiente"
 habilidades: 3
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Backend
 
-**Departamento:** Ingeniería · **Puesto en la oficina:** `back` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Ingeniería · **Puesto en la oficina:** `back` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** pendiente
 
 > Modelo de datos, API, migraciones y tests del sistema, con aislamiento entre clientes y auditoría desde el primer día.
 

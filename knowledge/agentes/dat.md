@@ -5,6 +5,8 @@ departamento: "Procesos"
 jefe: false
 rol: "Casos inventados"
 estado: "draft"
+auditoria: "activo"
+revision: "pendiente"
 habilidades: 2
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Datos de prueba
 
-**Departamento:** Procesos · **Puesto en la oficina:** `dat` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Procesos · **Puesto en la oficina:** `dat` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** pendiente
 
 > Crear casos inventados realistas, con su resultado esperado, que prueben el camino normal, las excepciones y las trampas.
 

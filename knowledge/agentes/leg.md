@@ -5,6 +5,8 @@ departamento: "Calidad, seguridad y legal"
 jefe: false
 rol: "RGPD y Reglamento IA"
 estado: "draft"
+auditoria: "activo"
+revision: "pendiente"
 habilidades: 4
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Legal y privacidad
 
-**Departamento:** Calidad, seguridad y legal · **Puesto en la oficina:** `leg` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Calidad, seguridad y legal · **Puesto en la oficina:** `leg` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** pendiente
 
 > Mapear obligaciones (RGPD, Reglamento de IA, DORA, NIS2 y sectoriales), preparar preguntas para el abogado y borradores de cláusulas para revisión.
 

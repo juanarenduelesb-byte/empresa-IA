@@ -5,6 +5,8 @@ departamento: "Sectores"
 jefe: false
 rol: "Financiero no bancario"
 estado: "draft"
+auditoria: "en reserva (D-026): no se asigna trabajo"
+revision: "pendiente"
 habilidades: 3
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Experto en servicios financieros
 
-**Departamento:** Sectores · **Puesto en la oficina:** `fnz` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Sectores · **Puesto en la oficina:** `fnz` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** en reserva (D-026): no se asigna trabajo · **Revisión del mandato:** pendiente
 
 > Aportar las claves de gestoras, empresas de servicios de inversión, entidades de pago y plataformas de financiación, y recordar lo que DORA exige a Varios como proveedor TIC.
 

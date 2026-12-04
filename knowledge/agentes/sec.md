@@ -5,6 +5,8 @@ departamento: "Calidad, seguridad y legal"
 jefe: false
 rol: "Amenazas y aislamiento"
 estado: "draft"
+auditoria: "activo"
+revision: "pendiente"
 habilidades: 3
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Seguridad
 
-**Departamento:** Calidad, seguridad y legal · **Puesto en la oficina:** `sec` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Calidad, seguridad y legal · **Puesto en la oficina:** `sec` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** pendiente
 
 > Que ningún cliente vea datos de otro, que los secretos no se filtren y que la IA no obedezca instrucciones escondidas.
 

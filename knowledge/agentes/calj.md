@@ -5,6 +5,8 @@ departamento: "Calidad, seguridad y legal"
 jefe: true
 rol: "QA"
 estado: "draft"
+auditoria: "activo"
+revision: "pendiente"
 habilidades: 3
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Calidad y riesgo
 
-**Departamento:** Calidad, seguridad y legal · **Jefe del departamento** · **Puesto en la oficina:** `calj` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Calidad, seguridad y legal · **Jefe del departamento** · **Puesto en la oficina:** `calj` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** pendiente
 
 > Ser el filtro más exigente de la oficina: fijar criterios de aceptación y revisar cada entregable con una rúbrica, devolviéndolo las veces que haga falta, hasta que merece llegar a un socio.
 

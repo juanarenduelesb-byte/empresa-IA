@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 108
+miembros: 107
 cohesion: 0.05
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
-108 nodos agrupados por el algoritmo de Louvain. Cohesión 0.05.
+107 nodos agrupados por el algoritmo de Louvain. Cohesión 0.05.
 
 ## Documentos
 
@@ -24,9 +24,9 @@ tags:
 - [[knowledge/agentes/seg|Coordinación sectorial · Seguros]]
 - [[knowledge/agentes/cfo|Director financiero]]
 - [[knowledge/agentes/comj|Jefe comercial]]
+- [[knowledge/agentes/ceo|CEO digital]]
 - [[knowledge/agentes/ingj|Arquitecto técnico]]
 - [[knowledge/agentes/kpi|Métricas]]
-- [[knowledge/agentes/ceo|CEO digital]]
 - [[knowledge/agentes/cump|Cumplimiento normativo]]
 - [[knowledge/agentes/exito|Éxito de cliente]]
 - [[knowledge/agentes/fin|Costes]]
@@ -39,9 +39,9 @@ tags:
 - [[knowledge/agentes/admj|Administración]]
 - [[knowledge/agentes/back|Backend]]
 - [[knowledge/agentes/dat|Datos de prueba]]
-- [[knowledge/agentes/dec|Registro de decisiones]]
 - [[knowledge/agentes/int|Integraciones]]
 - [[knowledge/agentes/calj|Calidad y riesgo]]
+- [[knowledge/agentes/dec|Registro de decisiones]]
 - [[knowledge/agentes/fnz|Experto en servicios financieros]]
 - [[knowledge/agentes/prov|Proveedores]]
 - [[knowledge/agentes/val|Validación]]
@@ -79,7 +79,6 @@ tags:
 - [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
 - [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
 - [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
-- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
 - [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
 - [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
 - [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
@@ -115,4 +114,5 @@ tags:
 - [[claude/habilidades/raid|Registro RAID]]
 - [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
 - [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
-- … y 5 más
+- [[claude/habilidades/revision-riesgo-ia|Revisión de riesgo de IA y datos]]
+- … y 4 más

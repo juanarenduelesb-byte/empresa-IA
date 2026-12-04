@@ -5,6 +5,8 @@ departamento: "Procesos"
 jefe: false
 rol: "Línea base"
 estado: "draft"
+auditoria: "activo"
+revision: "pendiente"
 habilidades: 4
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Métricas
 
-**Departamento:** Procesos · **Puesto en la oficina:** `kpi` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Procesos · **Puesto en la oficina:** `kpi` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** pendiente
 
 > Definir qué se mide, cómo y frente a qué línea base, para que el pago 50/50 y las decisiones se apoyen en cifras defendibles.
 

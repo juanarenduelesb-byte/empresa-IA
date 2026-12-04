@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from org_data.agentes import AGENTES, DEPS, REGLAS_OFICINA  # noqa: E402
 from org_data.especialistas import ESPECIALISTAS  # noqa: E402
 from org_data.habilidades import HABILIDADES  # noqa: E402
+from org_data.auditoria import AGENTES as AUD  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AVISO = "<!-- Generado por tools/agentes_gen.py desde tools/org_data/. No editar a mano. -->\n"
@@ -80,15 +81,49 @@ def usan(hid):
     return [a for a in AGENTES if hid in a["habilidades"]]
 
 
+def tabla(cab, filas):
+    if not filas:
+        return "—"
+    return "\n".join(["| " + " | ".join(cab) + " |", "|" + "---|" * len(cab)] + ["| " + " | ".join(str(c).replace("|", "/") for c in f) + " |" for f in filas])
+
+
+def estado_auditoria(a):
+    v = AUD.get(a["id"], {})
+    if v.get("veredicto") == "fusionar":
+        return f"fusionado en `{v['destino']}` (D-026)"
+    if v.get("veredicto") == "retirar":
+        return "en reserva (D-026): no se asigna trabajo"
+    return "activo"
+
+
+def ficha_fase1(a):
+    if not a.get("revision"):
+        return []
+    return [
+        "## Estilo de trabajo\n", a["estilo"], "",
+        "## Qué necesita para empezar\n", lista(a["entradas"]), "",
+        "## Qué no le corresponde\n", lista(a["no_hace"]), "",
+        "## Metodologías\n", tabla(["Método", "Cuándo", "Cómo"], a["metodologias"]), "",
+        "## Plantillas de sus entregables\n",
+        "\n".join(f"### {pl['entregable']}\n\n" + lista(pl["apartados"]) + f"\n\n**Se acepta si:** {pl['aceptacion']}\n" for pl in a["plantillas"]), "",
+        "## Gestión de la incertidumbre\n", lista(a["incertidumbre"]), "",
+        "## Escalado\n", tabla(["Cuándo", "A quién", "Qué entrega"], a["escalado"]), "",
+        "## Herramientas y permisos\n", "**Herramientas autorizadas:**\n", lista(a["herramientas"]), "", "**Permisos:**\n", lista(a["permisos"]), "",
+        "## Casos\n", tabla(["Situación", "Qué hace"], a["casos"]), "",
+        "## Métricas\n", tabla(["Métrica", "Cómo se mide", "Umbral"], a["metricas"]), "",
+    ]
+
+
 def ficha_md(a):
-    out = [fm({"tipo": "agente", "puesto": a["id"], "departamento": DEPS[a["dep"]], "jefe": a["lead"], "rol": a["rol"], "estado": "draft",
+    out = [fm({"tipo": "agente", "puesto": a["id"], "departamento": DEPS[a["dep"]], "jefe": a["lead"], "rol": a["rol"], "estado": "draft", "auditoria": estado_auditoria(a), "revision": a.get("revision") or "pendiente",
                "habilidades": len(a["habilidades"]), "tags": ["agente", "dep/" + a["dep"]]}) + AVISO, f"# {a['nombre']}\n",
-           f"**Departamento:** {DEPS[a['dep']]}{' · **Jefe del departamento**' if a['lead'] else ''} · **Puesto en la oficina:** `{a['id']}` · **Estado:** draft, pendiente de revisión de un socio\n",
+           f"**Departamento:** {DEPS[a['dep']]}{' · **Jefe del departamento**' if a['lead'] else ''} · **Puesto en la oficina:** `{a['id']}` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** {estado_auditoria(a)} · **Revisión del mandato:** {a.get('revision') or 'pendiente'}\n",
            f"> {a['mision']}\n",
            f"**Nivel:** {a['nivel']}\n",
            *(["## Lectura obligatoria\n", "Antes de escribir a un cliente o al público:\n",
                lista(f"[{r.split('/')[-1]}](../../{r})" for r in a["lectura"]), ""] if a["lectura"] else []),
            "## Responsabilidades\n", lista(a["responsabilidades"]), "",
+           *ficha_fase1(a),
            "## Entregables\n", lista(a["entregables"]), "",
            "## Cómo trabaja\n", "\n".join(f"{i}. {p}" for i, p in enumerate(a["procedimiento"], 1)), "",
            "## Reglas del puesto\n", lista(a["reglas"]), "",

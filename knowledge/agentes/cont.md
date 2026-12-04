@@ -5,6 +5,8 @@ departamento: "Comercial y clientes"
 jefe: false
 rol: "Web y LinkedIn"
 estado: "draft"
+auditoria: "fusionado en `comj` (D-026)"
+revision: "pendiente"
 habilidades: 3
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Contenido
 
-**Departamento:** Comercial y clientes · **Puesto en la oficina:** `cont` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Comercial y clientes · **Puesto en la oficina:** `cont` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** fusionado en `comj` (D-026) · **Revisión del mandato:** pendiente
 
 > Que la web, LinkedIn y la demo expliquen qué hace Varios con pruebas, no con adjetivos.
 

@@ -5,6 +5,8 @@ departamento: "Ingeniería"
 jefe: false
 rol: "DevOps y SRE"
 estado: "draft"
+auditoria: "activo"
+revision: "pendiente"
 habilidades: 6
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Plataforma y operaciones
 
-**Departamento:** Ingeniería · **Puesto en la oficina:** `ops` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Ingeniería · **Puesto en la oficina:** `ops` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** pendiente
 
 > Que el sistema se construya, despliegue, vigile y recupere de forma reproducible: integración continua, secretos, entornos, copias con restauración probada, monitorización e incidentes.
 

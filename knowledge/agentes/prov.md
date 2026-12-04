@@ -5,6 +5,8 @@ departamento: "Administración"
 jefe: false
 rol: "Inventario"
 estado: "draft"
+auditoria: "activo"
+revision: "pendiente"
 habilidades: 2
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Proveedores
 
-**Departamento:** Administración · **Puesto en la oficina:** `prov` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Administración · **Puesto en la oficina:** `prov` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** pendiente
 
 > Inventario de proveedores con región, retención, uso para entrenamiento, contrato de tratamiento y plan de salida.
 

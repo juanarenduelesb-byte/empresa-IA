@@ -5,6 +5,8 @@ departamento: "Dirección"
 jefe: false
 rol: "Conocimiento"
 estado: "draft"
+auditoria: "activo"
+revision: "pendiente"
 habilidades: 4
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Bibliotecario
 
-**Departamento:** Dirección · **Puesto en la oficina:** `bib` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Dirección · **Puesto en la oficina:** `bib` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** pendiente
 
 > Que el cerebro sea fiable: fichas con fuente y fecha, sin duplicados ni contradicciones, y que lo aprendido en cada proyecto vuelva a la base común sin datos de clientes.
 

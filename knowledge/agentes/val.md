@@ -5,6 +5,8 @@ departamento: "Comercial y clientes"
 jefe: false
 rol: "Entrevistas"
 estado: "draft"
+auditoria: "fusionado en `comj` (D-026)"
+revision: "pendiente"
 habilidades: 4
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Validación
 
-**Departamento:** Comercial y clientes · **Puesto en la oficina:** `val` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Comercial y clientes · **Puesto en la oficina:** `val` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** fusionado en `comj` (D-026) · **Revisión del mandato:** pendiente
 
 > Que cada semana sepamos más del proceso real gracias a conversaciones con quien lo hace, y que lo aprendido cambie el producto.
 

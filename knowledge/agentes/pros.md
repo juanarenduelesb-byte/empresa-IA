@@ -5,6 +5,8 @@ departamento: "Comercial y clientes"
 jefe: false
 rol: "Contactos"
 estado: "draft"
+auditoria: "activo"
+revision: "pendiente"
 habilidades: 3
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Prospección
 
-**Departamento:** Comercial y clientes · **Puesto en la oficina:** `pros` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Comercial y clientes · **Puesto en la oficina:** `pros` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** pendiente
 
 > Definir el cliente ideal y construir la lista de 40 cuentas con fuentes públicas y criterio medible.
 

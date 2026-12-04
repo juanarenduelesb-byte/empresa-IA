@@ -5,6 +5,8 @@ departamento: "Administración"
 jefe: false
 rol: "Presupuesto"
 estado: "draft"
+auditoria: "fusionado en `cfo` (D-026)"
+revision: "pendiente"
 habilidades: 3
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Costes
 
-**Departamento:** Administración · **Puesto en la oficina:** `fin` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Administración · **Puesto en la oficina:** `fin` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** fusionado en `cfo` (D-026) · **Revisión del mandato:** pendiente
 
 > Saber cuánto cuesta cada caso, cada cliente y cada mes, y avisar antes de que el gasto se desvíe.
 

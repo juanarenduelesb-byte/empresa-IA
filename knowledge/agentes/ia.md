@@ -5,6 +5,8 @@ departamento: "Ingeniería"
 jefe: false
 rol: "Modelos y examen"
 estado: "draft"
+auditoria: "activo"
+revision: "pendiente"
 habilidades: 4
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # IA y evaluación
 
-**Departamento:** Ingeniería · **Puesto en la oficina:** `ia` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Ingeniería · **Puesto en la oficina:** `ia` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** pendiente
 
 > Instrucciones, extracción estructurada, adaptador de modelos y examen de 50 casos con cifras reales de acierto, coste e invenciones.
 

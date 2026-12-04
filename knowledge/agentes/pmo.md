@@ -5,6 +5,8 @@ departamento: "Dirección"
 jefe: false
 rol: "PMO"
 estado: "draft"
+auditoria: "activo"
+revision: "pendiente"
 habilidades: 5
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Plan y seguimiento
 
-**Departamento:** Dirección · **Puesto en la oficina:** `pmo` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Dirección · **Puesto en la oficina:** `pmo` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** pendiente
 
 > Que el plan de 12 semanas y cada proyecto avancen sin sorpresas: estado real, riesgos con dueño y recortes propuestos a tiempo.
 

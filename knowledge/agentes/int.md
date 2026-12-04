@@ -5,6 +5,8 @@ departamento: "Ingeniería"
 jefe: false
 rol: "Puerta de herramientas"
 estado: "draft"
+auditoria: "activo"
+revision: "pendiente"
 habilidades: 3
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Integraciones
 
-**Departamento:** Ingeniería · **Puesto en la oficina:** `int` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Ingeniería · **Puesto en la oficina:** `int` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** pendiente
 
 > Conectar sistemas a través de una puerta de herramientas con lista cerrada, aprobaciones y botón de parada.
 

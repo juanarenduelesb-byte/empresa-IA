@@ -5,6 +5,8 @@ departamento: "Ingeniería"
 jefe: true
 rol: "Ingeniería"
 estado: "draft"
+auditoria: "activo"
+revision: "pendiente"
 habilidades: 5
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Arquitecto técnico
 
-**Departamento:** Ingeniería · **Jefe del departamento** · **Puesto en la oficina:** `ingj` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Ingeniería · **Jefe del departamento** · **Puesto en la oficina:** `ingj` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** pendiente
 
 > Traducir cada semana del plan en tareas pequeñas para Claude Code, con tests, dentro del stack decidido y sin deuda de seguridad.
 

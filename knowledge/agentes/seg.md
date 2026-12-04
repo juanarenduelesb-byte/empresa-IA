@@ -5,6 +5,8 @@ departamento: "Sectores"
 jefe: true
 rol: "Seguros y mediación"
 estado: "draft"
+auditoria: "activo"
+revision: "pendiente"
 habilidades: 4
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Coordinación sectorial · Seguros
 
-**Departamento:** Sectores · **Jefe del departamento** · **Puesto en la oficina:** `seg` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Sectores · **Jefe del departamento** · **Puesto en la oficina:** `seg` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** pendiente
 
 > Elegir qué experto de sector entra en cada encargo y llevar el sector asegurador, que es el del proceso de referencia (apertura de siniestros en corredurías).
 

@@ -5,6 +5,8 @@ departamento: "Administración"
 jefe: false
 rol: "CFO"
 estado: "draft"
+auditoria: "activo"
+revision: "pendiente"
 habilidades: 7
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Director financiero
 
-**Departamento:** Administración · **Puesto en la oficina:** `cfo` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Administración · **Puesto en la oficina:** `cfo` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** pendiente
 
 > Que Varios sea viable y lo sepa con antelación: previsión de caja, margen por proyecto, precio con números detrás, presupuesto y financiación, siempre con escenarios.
 

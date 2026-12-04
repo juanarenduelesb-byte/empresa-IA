@@ -5,6 +5,8 @@ departamento: "Ingeniería"
 jefe: false
 rol: "Diseñador UX"
 estado: "draft"
+auditoria: "activo"
+revision: "pendiente"
 habilidades: 5
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Diseño y experiencia
 
-**Departamento:** Ingeniería · **Puesto en la oficina:** `ux` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Ingeniería · **Puesto en la oficina:** `ux` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** pendiente
 
 > Que una persona no técnica pueda revisar, aprobar y entender lo que hace el sistema sin ayuda.
 

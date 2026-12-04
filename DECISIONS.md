@@ -206,7 +206,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: «proceso antes que agente» (CLAUDE.md) y la recomendación de Anthropic de empezar por lo más simple y añadir complejidad solo cuando hace falta (fuente `ANTHROPIC-AGENTES`). Con 0 clientes y un solo proceso de referencia (D-011), un agente sin proceso no se puede medir ni probar.
 - Alternativas descartadas: mantener los 34 (más rutas que probar y más tokens sin trabajo que hacer); retirar también Éxito de cliente y Diseño (P37, P38 y P10 los necesitan antes del primer piloto).
 - Riesgo: perder conocimiento de sectores retirados. Mitigación: las fichas de knowledge/ se conservan y una oportunidad del sector que pase P31 los recupera. Una prueba (`tests/test_auditoria_agentes.py`) impide añadir un agente sin proceso y métrica.
-- Estado: propuesta. Hasta que se apruebe no se toca `agentes.py`.
+- Estado: **aprobada** por Juan el 04/12/2026 (fase 1 del mandato de agentes, D-045). Los 5 fusionados pasan sus responsabilidades a su destino y los 7 retirados quedan en reserva; ninguna ficha se borra.
 
 ## D-027 — Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio
 - Fecha: 2026-11-26
@@ -345,6 +345,13 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: PostgreSQL es demasiado para instalar y mantener en el ordenador de una peluquería; SQLite es un archivo, no necesita servidor, se copia fácil y viene con Python. Reutilizamos el stack que ya conocemos.
 - Alternativas: aplicación de escritorio nativa (más trabajo por sistema operativo); aplicación en la nube (cuotas y datos fuera, justo lo contrario de lo que se vende); Electron (otra tecnología y más peso).
 - Estado: propuesta.
+
+## D-045 — Mandato de agentes en cinco fases
+- Fecha: 2026-12-04 (encargo de Juan)
+- Decisión: llevar la organización de agentes a nivel profesional en cinco fases, una tras otra y cada una con pruebas y evidencia: (1) auditar y perfeccionar los puestos actuales; (2) diez especialistas de prioridad alta (Product Manager, UX Researcher, Data Engineer, Knowledge Graph Engineer, Test Automation Engineer, Performance Benchmarker, Threat Intelligence Analyst, Incident Responder, Cloud Security Architect y FP&A Analyst); (3) diez de prioridad media elegidos por necesidad real; (4) evaluación de los 283 perfiles de Agency Agents (licencia MIT, AgentLand Contributors) como referencia, sin importarlos en bloque; (5) oficina 3D conectada a datos y operaciones reales. Análisis previo en `docs/32-mandato-agentes-analisis.md`.
+- Cómo: rúbrica de diez dimensiones comprobada por `tests/test_calidad_agentes.py`; los datos siguen en `tools/org_data/` y todo lo demás se genera; trabajo en ramas (`fase-1-agentes`…) con propuesta de cambios revisable, sin subir directo a `main`. Se respetan D-002 (especialistas por encargo), D-006 (CEO limitado) y D-026.
+- Motivo: los puestos actuales están bien conectados (procesos, conocimiento, permisos) pero son poco profundos frente a la referencia: entregables sin plantilla, métricas sin umbral, límites y escalado escasos.
+- Estado: aprobada por Juan (su encargo del 04/12/2026); cada fase se cierra con su propia revisión.
 
 ## Decisiones pendientes (con fecha límite)
 | Decisión | Quién | Antes de |

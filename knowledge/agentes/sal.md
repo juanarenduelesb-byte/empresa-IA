@@ -5,6 +5,8 @@ departamento: "Sectores"
 jefe: false
 rol: "Sanidad privada"
 estado: "draft"
+auditoria: "en reserva (D-026): no se asigna trabajo"
+revision: "pendiente"
 habilidades: 3
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Experto en sanidad privada
 
-**Departamento:** Sectores · **Puesto en la oficina:** `sal` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Sectores · **Puesto en la oficina:** `sal` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** en reserva (D-026): no se asigna trabajo · **Revisión del mandato:** pendiente
 
 > Aportar las claves de clínicas, hospitales privados, laboratorios y aseguradoras de salud en la parte administrativa.
 

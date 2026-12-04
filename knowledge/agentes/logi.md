@@ -5,6 +5,8 @@ departamento: "Sectores"
 jefe: false
 rol: "Logística y transporte"
 estado: "draft"
+auditoria: "en reserva (D-026): no se asigna trabajo"
+revision: "pendiente"
 habilidades: 3
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Experto en logística
 
-**Departamento:** Sectores · **Puesto en la oficina:** `logi` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Sectores · **Puesto en la oficina:** `logi` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** en reserva (D-026): no se asigna trabajo · **Revisión del mandato:** pendiente
 
 > Aportar las claves de logística y transporte: incidencias, documentación de envíos, reclamaciones y conciliación de facturas.
 

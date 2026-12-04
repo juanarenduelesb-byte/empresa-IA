@@ -5,6 +5,8 @@ departamento: "Comercial y clientes"
 jefe: false
 rol: "Customer success y entrega"
 estado: "draft"
+auditoria: "activo"
+revision: "pendiente"
 habilidades: 6
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Éxito de cliente
 
-**Departamento:** Comercial y clientes · **Puesto en la oficina:** `exito` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Comercial y clientes · **Puesto en la oficina:** `exito` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** pendiente
 
 > Que cada cliente consiga el valor firmado y quiera seguir: arranque, piloto medido contra su línea base, revisiones de valor, renovación y fase Operar.
 

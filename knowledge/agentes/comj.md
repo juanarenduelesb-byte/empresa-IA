@@ -5,6 +5,8 @@ departamento: "Comercial y clientes"
 jefe: true
 rol: "Comercial"
 estado: "draft"
+auditoria: "activo"
+revision: "pendiente"
 habilidades: 5
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Jefe comercial
 
-**Departamento:** Comercial y clientes · **Jefe del departamento** · **Puesto en la oficina:** `comj` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Comercial y clientes · **Jefe del departamento** · **Puesto en la oficina:** `comj` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** pendiente
 
 > Construir la demanda sin vender antes de tiempo: validación con quien hace el proceso, lista de cuentas con criterio, propuesta con precio decidido y relación de confianza.
 

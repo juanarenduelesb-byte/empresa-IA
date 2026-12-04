@@ -5,6 +5,8 @@ departamento: "Administración"
 jefe: false
 rol: "Contable"
 estado: "draft"
+auditoria: "en reserva (D-026): no se asigna trabajo"
+revision: "pendiente"
 habilidades: 5
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Contabilidad y facturación
 
-**Departamento:** Administración · **Puesto en la oficina:** `conta` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Administración · **Puesto en la oficina:** `conta` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** en reserva (D-026): no se asigna trabajo · **Revisión del mandato:** pendiente
 
 > Que cada euro esté registrado, facturado, cobrado y conciliado, y que el gestor reciba cada trimestre la información completa y sin sorpresas.
 

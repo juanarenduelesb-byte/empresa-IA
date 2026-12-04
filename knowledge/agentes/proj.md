@@ -5,6 +5,8 @@ departamento: "Procesos"
 jefe: true
 rol: "Procesos"
 estado: "draft"
+auditoria: "activo"
+revision: "pendiente"
 habilidades: 5
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Arquitecto de procesos
 
-**Departamento:** Procesos · **Jefe del departamento** · **Puesto en la oficina:** `proj` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Procesos · **Jefe del departamento** · **Puesto en la oficina:** `proj` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** pendiente
 
 > Dibujar el proceso actual y el nuevo, y decidir para cada paso qué hace una regla, qué la IA y qué una persona, con su control.
 

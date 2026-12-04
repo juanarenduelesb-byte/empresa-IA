@@ -15,7 +15,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKIP = ("archive/", "site/", "oficina/", ".git/", "node_modules/", "knowledge/grafo/", "Inicio.md")
+SKIP = ("archive/", "referencias/", "site/", "oficina/", ".git/", "node_modules/", "knowledge/grafo/", "Inicio.md")
 MAX = 2200
 
 

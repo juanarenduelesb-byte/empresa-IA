@@ -5,6 +5,8 @@ departamento: "Sectores"
 jefe: false
 rol: "Asesorías, gestorías y despachos"
 estado: "draft"
+auditoria: "en reserva (D-026): no se asigna trabajo"
+revision: "pendiente"
 habilidades: 4
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Experto en asesorías y despachos
 
-**Departamento:** Sectores · **Puesto en la oficina:** `ase` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Sectores · **Puesto en la oficina:** `ase` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** en reserva (D-026): no se asigna trabajo · **Revisión del mandato:** pendiente
 
 > Aportar las claves de despachos fiscales, laborales y contables: documentación, plazos, Verifactu y factura electrónica.
 

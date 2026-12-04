@@ -2329,6 +2329,7 @@ async function pintaGestion() {
   if (dir && tieneModulo("consentimientos")) pestanas.push(["consentimientos", "Consentimientos"]);
   if (tieneModulo("avisos") && esGestion()) pestanas.push(["avisos", "Avisos"]);
   if (tieneModulo("comisiones")) pestanas.push(["comisiones", dir ? "Comisiones" : "Mis comisiones"]);
+  if (dir) pestanas.push(["copias", "Copias de seguridad"]);
   if (!pestanas.some((p) => p[0] === estado.pestanaGestion)) estado.pestanaGestion = pestanas.length ? pestanas[0][0] : null;
   const cabecera = h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Gestión"),
     h("p", { class: "tenue" }, dir ? "Equipo, servicios y precios, horario, salas y textos del centro. Solo lo ve dirección." : "La configuración del centro la lleva dirección. Aquí tienes lo tuyo.")));
@@ -2340,9 +2341,12 @@ async function pintaGestion() {
   const vistas = {
     equipo: () => vistaEquipo(g, recarga), servicios: () => vistaServicios(g, recarga), productos: () => vistaProductos(g, recarga),
     horario: () => vistaHorario(g, recarga), salas: () => vistaSalas(g, recarga), consentimientos: () => vistaPlantillas(recarga),
-    avisos: () => vistaAvisos(recarga), comisiones: () => bloqueComisiones(),
+    avisos: () => vistaAvisos(recarga), comisiones: () => bloqueComisiones(), copias: () => vistaCopias(),
   };
   pinta(cabecera, barra, await vistas[estado.pestanaGestion]());
+  // En la tablet la barra se desliza: que la pestaña abierta se vea siempre.
+  const activa = barra.querySelector(".activa");
+  if (activa && barra.scrollWidth > barra.clientWidth) barra.scrollLeft = activa.offsetLeft - barra.offsetLeft - 16;
 }
 
 function filaClicable(attrs, abrir, ...celdas) {
@@ -2669,6 +2673,91 @@ function vistaSalas(g, recarga) {
     h("ul", { class: "lista-salas" }, g.salas.map(fila)), nueva);
 }
 
+// --- Copias de seguridad (C0) ---
+function tamano(n) { return n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1).replace(".", ",")} MB`; }
+function haceCuanto(dias) { return dias === 0 ? "hoy" : dias === 1 ? "ayer" : `hace ${dias} días`; }
+
+async function vistaCopias() {
+  const r = await api("GET", "/api/copias");
+  const repinta = async () => { if (estado.vista === "gestion") await pintaGestion(); };
+  const res = r.resumen;
+  const estadoCopias = h("div", { class: `estado-copias ${res.aviso ? "aviso" : "ok"}` },
+    h("span", { class: `punto ${res.aviso ? "ambar" : "verde"}`, "aria-hidden": "true" }),
+    h("div", {},
+      h("strong", {}, res.ultima ? `Última copia: ${haceCuanto(res.dias)}, ${fechaHora(res.ultima)}` : "Todavía no hay ninguna copia"),
+      h("span", { class: "tenue" }, res.aviso ? "Haz una ahora. El programa la hace solo cada noche desde las 21:00 si el ordenador está encendido."
+        : "Comprobada: se ha abierto y está entera. La siguiente, esta noche desde las 21:00.")),
+    h("button", { type: "button", onclick: intenta(async (ev) => {
+      ev.currentTarget.disabled = true; ev.currentTarget.textContent = "Haciendo la copia…";
+      try { const c = await api("POST", "/api/copias"); avisa(`Copia hecha y comprobada (${tamano(c.tamano)}, ${plural(c.clientes, "cliente", "clientes")}).`); }
+      finally { await repinta(); }
+    }) }, "Hacer una copia ahora"));
+
+  // Dónde se guardan
+  const campo = h("input", { name: "carpeta", value: r.carpeta || "", maxlength: 500, autocomplete: "off", placeholder: "Ruta completa de la carpeta", spellcheck: "false" });
+  const dias = h("select", { name: "dias", "aria-label": "Días que se guardan" }, [15, 30, 60, 90, 180, 365].map((d) => h("option", { value: d, selected: d === r.dias }, `${d} días`)));
+  const form = h("form", { class: "form-copias" },
+    h("label", {}, "Carpeta de las copias", campo),
+    r.sugerencias.length ? h("div", { class: "chips" }, h("span", { class: "tenue pequeno" }, "En este ordenador:"), r.sugerencias.map((x) =>
+      h("button", { type: "button", class: "chip", title: x.carpeta, onclick: () => { campo.value = x.carpeta; campo.focus(); } }, x.servicio))) : null,
+    h("div", { class: "fila" }, h("label", {}, "Se guardan", dias),
+      h("div", { class: "acciones-fila" },
+        r.carpeta ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
+          await api("PUT", "/api/copias/config", { carpeta: null, dias: Number(dias.value) }); avisa("Las copias vuelven a la carpeta junto al programa."); await repinta();
+        }) }, "Usar la de junto al programa") : null,
+        h("button", { type: "submit" }, "Guardar"))));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    await api("PUT", "/api/copias/config", { carpeta: campo.value.trim() || null, dias: Number(dias.value) });
+    avisa("Guardado. La próxima copia irá a esa carpeta."); await repinta();
+  }));
+  const donde = h("section", { class: "tarjeta" }, h("h2", {}, "Dónde se guardan"),
+    r.carpeta ? h("p", { class: "tenue pequeno" }, "Elige la carpeta de Google Drive, OneDrive o Dropbox que ya se sincroniza en este ordenador: así cada copia sale también fuera del centro.")
+      : h("p", { class: "aviso-linea" }, "Ahora se guardan junto al programa, en este mismo ordenador. Si se rompe o lo roban, se pierden con él: elige una carpeta de Google Drive, OneDrive o Dropbox."),
+    r.carpeta_en_uso ? h("p", { class: "tenue pequeno ruta" }, `En uso: ${r.carpeta_en_uso}`) : null,
+    form,
+    h("p", { class: "tenue pequeno" }, `Se guardan ${r.dias} días y las 5 últimas nunca se borran. También se hace una antes de cada actualización del programa. Las fotos y documentos de las fichas se copian a «archivos», dentro de la misma carpeta.`));
+
+  // Lista y restaurar
+  const filas = r.copias.map((c) => h("tr", {},
+    h("td", {}, fecha(c.momento.slice(0, 10))), h("td", {}, c.momento.slice(11, 16)),
+    h("td", {}, h("span", { class: `pastilla ${c.motivo === "noche" ? "gris" : c.motivo === "antes-de-restaurar" ? "aviso" : "conf"}` }, c.motivo_texto)),
+    h("td", { class: "num" }, tamano(c.tamano)),
+    h("td", { class: "num" }, h("button", { type: "button", class: "secundario pequeno", onclick: () => dialogoRestaurar(c, repinta) }, "Restaurar"))));
+  const lista = h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Copias guardadas"), h("span", { class: "tenue pequeno" }, plural(r.copias.length, "copia", "copias"))),
+    r.copias.length ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-gestion" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Día"), h("th", {}, "Hora"), h("th", {}, "Tipo"), h("th", { class: "num" }, "Tamaño"), h("th", { class: "num" }, h("span", { class: "solo-lector" }, "Acción")))),
+      h("tbody", {}, filas)))
+      : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin copias todavía"), h("span", {}, "Pulsa «Hacer una copia ahora» o espera a la de esta noche.")));
+  return h("div", { class: "pila" }, h("section", { class: "tarjeta" }, estadoCopias), donde, lista);
+}
+
+function dialogoRestaurar(c, repinta) {
+  const casilla = h("input", { type: "checkbox", name: "entiendo" });
+  const form = h("form", {},
+    h("h2", {}, `Volver al ${fecha(c.momento.slice(0, 10))} a las ${c.momento.slice(11, 16)}`),
+    h("ul", { class: "efectos" },
+      h("li", {}, "Todo lo que se haya hecho después (citas, cobros, fichas) deja de verse."),
+      h("li", {}, "Antes se guarda una copia del estado de ahora («Estado justo antes de restaurar»): si te equivocas, restaura esa y vuelves a como estaba."),
+      h("li", {}, "Todo el equipo tendrá que volver a entrar con su PIN, también en las tablets.")),
+    h("label", { class: "casilla" }, casilla, "Entiendo que el programa vuelve a ese momento"),
+    h("div", { class: "acciones" },
+      h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Volver"),
+      h("button", { type: "submit", class: "peligro" }, "Restaurar esta copia")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    if (!casilla.checked) throw new Error("Marca la casilla para confirmar.");
+    const boton = form.querySelector('button[type="submit"]'); boton.disabled = true; boton.textContent = "Restaurando…";
+    try {
+      const r = await api("POST", "/api/copias/restaurar", { nombre: c.nombre, confirmo: true });
+      cierraDialogo();
+      salirSesion(false);
+      avisa(`Restaurada la copia del ${fecha(c.momento.slice(0, 10))} (${plural(r.clientes, "cliente", "clientes")}). Vuelve a entrar con tu PIN.`);
+    } catch (e) { boton.disabled = false; boton.textContent = "Restaurar esta copia"; throw e; }
+  }));
+  abreDialogo(form);
+}
+
 // --- Plantillas de consentimiento ---
 const ORIGEN_PLANTILLA = { programa: ["Del programa", "gris"], cambiada: ["Cambiada por el centro", "conf"], propia: ["Del centro", "conf"] };
 
@@ -2993,6 +3082,10 @@ async function pintaHoy() {
   for (const c of r.sin_cobrar) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar: ${c.cliente}`), h("button", { type: "button", class: "enlace", onclick: () => cobrarCita(c) }, `Cobrar ${euros(c.precio_cent)}`))));
   for (const c of r.sin_cobrar_anteriores || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar del ${fecha(c.dia).slice(0, 5)}: ${c.cliente}`),
     h("span", { class: "tenue" }, `${c.servicio} · ${euros(c.precio_cent)}`), h("button", { type: "button", class: "enlace", onclick: () => cobrarCita({ id: c.cita_id, cliente_id: c.cliente_id, cliente: c.cliente, servicio_id: c.servicio_id, servicio: c.servicio, precio_cent: c.precio_cent, inicio: c.inicio }) }, "Cobrar"))));
+  if (r.copias && r.copias.aviso) avisos.unshift(h("div", { class: "aviso-hoy" }, h("span", { class: "punto ambar" }), h("div", {},
+    h("strong", {}, r.copias.ultima ? `La última copia de seguridad es de ${haceCuanto(r.copias.dias)}` : "Todavía no hay ninguna copia de seguridad"),
+    h("span", { class: "tenue" }, esDireccion() ? "Si el ordenador se rompe, se pierde lo que no esté copiado." : "Díselo a quien dirige el centro."),
+    esDireccion() ? h("button", { type: "button", class: "enlace", onclick: () => { estado.pestanaGestion = "copias"; muestra("gestion"); } }, "Hacer una copia ahora") : null)));
   if (r.avisos_por_mandar && r.avisos_por_mandar.length) {
     const n = r.avisos_por_mandar.length;
     const tipos = [...new Set(r.avisos_por_mandar.map((a) => NOMBRES_AVISO[a.tipo].toLowerCase()))].join(", ");

@@ -13,8 +13,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import db, demo, perfiles
-from .app import crear_app, programar_avisos
+from . import copias, db, demo, perfiles
+from .app import crear_app, programar_avisos, programar_copias
 
 PUERTO = 8765
 
@@ -60,6 +60,9 @@ def main(args: list[str] | None = None) -> int:
         for nombre, rol, pin in r["equipo"]:
             print(f"  {nombre:<18} {rol:<12} PIN {pin}")
     else:
+        previa = copias.antes_de_actualizar(a.base)  # antes de migrar, por si la actualización sale mal
+        if previa:
+            print(f"Copia antes de actualizar: {previa['nombre']}")
         conn = db.abrir(a.base, hilos=True)
         archivos = carpeta_archivos(a.base)
         print(f"Base del centro: {a.base.resolve()}")
@@ -74,6 +77,7 @@ def main(args: list[str] | None = None) -> int:
 
     app = crear_app(conn, carpeta_archivos=archivos)
     programar_avisos(app)  # los avisos del día se preparan solos (y los de correo salen en modo de prueba)
+    programar_copias(app)  # copia de cada noche a la carpeta elegida en Gestión › Copias (la demo, junto a su base)
     uvicorn.run(app, host=host, port=a.puerto, log_level="warning")
     return 0
 

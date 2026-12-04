@@ -985,3 +985,18 @@ a.boton.secundario:hover { background: var(--fondo); border-color: var(--tenue);
 .fila-cliente .quien strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fila-cliente .proxima { color: var(--acento-tinta); font-weight: 500; }
 @media (max-width: 900px) { .fila-cliente { grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr); } .fila-cliente .visita:last-child { display: none; } }
+
+/* Copias de seguridad (C0) */
+.pila { display: grid; gap: 16px; }
+.estado-copias { display: flex; gap: 12px; align-items: flex-start; }
+.estado-copias > div { flex: 1; display: grid; gap: 2px; }
+.estado-copias .punto { width: 12px; height: 12px; margin-top: 5px; }
+.punto.verde { background: var(--ok); }
+.aviso-linea { background: var(--aviso-claro); color: var(--aviso); border-radius: 8px; padding: 10px 12px; font-size: .92rem; }
+.ruta { word-break: break-all; font-variant-numeric: tabular-nums; }
+.form-copias { display: grid; gap: 12px; margin: 8px 0; }
+.form-copias .chips { align-items: center; }
+.form-copias .fila { align-items: flex-end; }
+@media (max-width: 900px) { .estado-copias { flex-wrap: wrap; } .estado-copias > button { width: 100%; } }
+.form-copias .fila > label { flex: 0 1 220px; }
+.form-copias .fila .acciones-fila { margin-left: auto; }

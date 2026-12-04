@@ -32,6 +32,7 @@ from . import (
     clientes,
     comisiones,
     consentimientos,
+    copias,
     correo,
     db,
     facturacion,
@@ -439,6 +440,16 @@ class PlantillaNombre(_Entrada):
     nombre: str = Field(min_length=1, max_length=80)
 
 
+class CopiasConfig(_Entrada):
+    carpeta: str | None = Field(default=None, max_length=500)
+    dias: int = Field(default=30, ge=7, le=365)
+
+
+class Restaurar(_Entrada):
+    nombre: str = Field(min_length=1, max_length=120)
+    confirmo: Literal[True]
+
+
 # --- Ayudas -------------------------------------------------------------------------------------------------
 
 
@@ -536,6 +547,36 @@ def programar_avisos(app: FastAPI, cada_segundos: int = 1800) -> threading.Threa
     return hilo
 
 
+def copia_si_toca(app: FastAPI, ahora: datetime | None = None) -> dict | None:
+    """Hace la copia de la noche si toca (ver `copias.toca_copia_nocturna`). Devuelve la copia o None."""
+    estado = app.state.centros
+    with estado.candado:
+        conn = estado.conn
+        if conn.execute("SELECT 1 FROM centro").fetchone() is None:
+            return None
+        carpeta = copias.carpeta_de(conn)
+        if carpeta is None or not copias.toca_copia_nocturna(conn, ahora):
+            return None
+        return copias.hacer(conn, carpeta, "noche", ahora, app.state.carpeta_archivos,
+                            dias=copias.config(conn)["dias"])
+
+
+def programar_copias(app: FastAPI, cada_segundos: int = 1800) -> threading.Thread:
+    """Hilo del servidor que mira cada media hora si toca la copia de la noche."""
+
+    def bucle() -> None:
+        while True:
+            try:
+                copia_si_toca(app)
+            except Exception as e:  # noqa: BLE001  (se reintenta en la siguiente vuelta; «Hoy» avisa si no hay copias)
+                print(f"No se ha podido hacer la copia de seguridad: {e}")
+            time.sleep(cada_segundos)
+
+    hilo = threading.Thread(target=bucle, name="copias", daemon=True)
+    hilo.start()
+    return hilo
+
+
 _MOTIVOS_VALIDACION = {
     "missing": "falta",
     "string_too_short": "es demasiado corto",
@@ -582,6 +623,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     estado = Estado(conn=conn, reloj=reloj)
     app = FastAPI(title="Programa de centros", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.centros = estado
+    app.state.carpeta_archivos = carpeta_archivos
 
     @app.exception_handler(RequestValidationError)
     async def _datos_no_validos(request: Request, exc: RequestValidationError):
@@ -913,6 +955,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                                            and c["estado"] == "pendiente"],
             "avisos_por_mandar": por_mandar,
             "sin_cobrar_anteriores": anteriores,
+            # Recepción y dirección ven si la última copia es vieja; solo dirección puede arreglarlo.
+            "copias": copias.resumen(conn) if s.rol in ROLES_GESTION else None,
         }
 
     @app.get("/api/hueco")
@@ -1713,6 +1757,43 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         direccion(s)
         gestion_mod.volver_a_la_del_programa(conn, datos.nombre)
         return {"plantillas": gestion_mod.plantillas(conn, perfil, todas=True)}
+
+    # --- Copias de seguridad (C0): solo dirección ---
+
+    @app.get("/api/copias")
+    def ver_copias(s: Ses, conn: Conn):
+        direccion(s)
+        carpeta = copias.carpeta_de(conn)
+        return {
+            **copias.config(conn),
+            "carpeta_en_uso": str(carpeta) if carpeta else None,
+            "resumen": copias.resumen(conn),
+            "copias": copias.listar(carpeta),
+            "sugerencias": copias.sugerencias(),
+        }
+
+    @app.put("/api/copias/config")
+    def config_copias(datos: CopiasConfig, s: Ses, conn: Conn):
+        direccion(s)
+        return copias.poner_config(conn, datos.carpeta, datos.dias)
+
+    @app.post("/api/copias", status_code=201)
+    def copia_ahora(s: Ses, conn: Conn):
+        direccion(s)
+        carpeta = copias.carpeta_de(conn)
+        if carpeta is None:
+            raise DatoNoValido("Elige primero la carpeta donde guardar las copias.")
+        return copias.hacer(conn, carpeta, "manual", carpeta_archivos=carpeta_archivos, quien=s.nombre,
+                            dias=copias.config(conn)["dias"])
+
+    @app.post("/api/copias/restaurar", status_code=201)
+    def restaurar_copia(datos: Restaurar, s: Ses, conn: Conn):
+        direccion(s)
+        r = copias.restaurar(conn, datos.nombre, carpeta_archivos, quien=s.nombre)
+        # La base es otra: el sector puede cambiar y las personas o sus PIN también. Todos vuelven a entrar.
+        estado._perfil = None
+        estado.sesiones.clear()
+        return r
 
     # --- Interfaz ---
 

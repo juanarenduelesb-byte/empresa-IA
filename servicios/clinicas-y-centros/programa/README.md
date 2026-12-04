@@ -172,6 +172,17 @@ La consola dice la dirección (`http://IP-del-ordenador:8765/`). Sin `--red` sol
 - Gestión (B2). **Dirección** tiene pestañas para todo el centro: **Equipo** (alta con rol, PIN y comisiones; cambiar rol, comisión, agenda y PIN; horario propio de cada persona; dar de baja y volver a dar de alta), **Servicios** (nombre, duración, precio, si necesita sala, si va exento de IVA y qué consentimiento pide; dar de baja), **Productos y stock** (alta con stock inicial y mínimo, entrada y recuento con motivo, aviso «Pedir»), **Horario y festivos** (horario de la semana con mañana y tarde, «copiar el lunes»; festivos del centro y vacaciones o días libres de una persona, de uno o varios días), **Puestos / Cabinas / Gabinetes** (alta, nombre, baja), **Consentimientos** (cambiar el texto de una plantilla, crear una propia, apagarla o volver a la del programa) y **Avisos** (interruptores, días, texto propio con huecos `{nombre}`, `{centro}`… y vista previa; avisos de hoy con botón de WhatsApp que abre el mensaje listo, «Hecho» y «Descartar»), además de **Comisiones**. Recepción ve stock, avisos y sus comisiones; cada profesional, solo sus comisiones.
 - Primer arranque en una pantalla: sector y nombre, equipo con PIN, horario (de lunes a sábado ya puesto) y salas con su nombre (las del sector ya puestas). Todo se cambia después en Gestión.
 
+## Copias de seguridad (C0, noche del 04/12)
+- **Gestión › Copias de seguridad** (solo dirección): carpeta de las copias, cuántos días se guardan, «Hacer una copia ahora», lista de copias y **restaurar** desde la pantalla. Sugiere con un toque las carpetas de Google Drive, OneDrive o Dropbox que ya se sincronizan en el ordenador (en Windows y en Mac) y crea dentro «Copias del centro».
+- **Cómo se copia:** con la API de copia en caliente de SQLite (`sqlite3.Connection.backup`, la que recomienda SQLite), nunca copiando el archivo con el programa abierto. Primero con un nombre temporal; se **comprueba que abre** (integridad, versión y centro) y solo entonces toma su nombre `centro-AAAAMMDD-HHMMSS-motivo.sqlite`. Es un solo archivo, sin `-wal` ni `-shm`, para que el sincronizador no suba nada a medias.
+- **Cuándo:** cada noche desde las 21:00 si el programa está abierto; si la última tiene más de un día (el ordenador estuvo apagado), en cuanto arranca; **antes de cada actualización** (si el programa trae migraciones nuevas, copia antes de tocar la base); y a mano.
+- **Cuánto:** 30 días por defecto (de 15 a 365); las 5 últimas no se borran nunca.
+- **Fotos y documentos** de las fichas se copian a `archivos/` dentro de la carpeta, solo los que falten (van por huella).
+- **Restaurar** comprueba la copia, guarda antes el estado de ese momento («Estado justo antes de restaurar», para deshacerlo), vuelca la copia, aplica las migraciones que le falten y cierra todas las sesiones. Dónde y cuánto se guarda no vuelve atrás con los datos.
+- **Registro:** cada copia y cada restauración, con quién la hizo, en `registro-copias.txt` dentro de la carpeta.
+- **Aviso en «Hoy»** para recepción y dirección si no hay copias o la última tiene más de 2 días.
+- **Sin cifrar todavía:** las copias salen a la nube del centro tal cual. Propuesta en D-042 (no instalada).
+
 ## Seguridad del programa (C2)
 - **PIN por persona** con hash (C1). Tras 5 PIN incorrectos seguidos, esa persona y ese dispositivo quedan 5 minutos sin poder entrar.
 - **Sesión** con un token aleatorio que vive en memoria del servidor (al reiniciar hay que volver a entrar) y caduca a los 30 minutos sin uso. Se guarda en `sessionStorage` de la pestaña, no en `localStorage`.
@@ -186,8 +197,8 @@ La consola dice la dirección (`http://IP-del-ordenador:8765/`). Sin `--red` sol
 - **Revisión legal de las plantillas de consentimiento** y de si el recordatorio de cita necesita permiso; hasta entonces el documento dice «borrador, no usar con clientes reales».
 - Borrar fotos o documentos de una ficha (derecho de supresión) y qué pasa con los consentimientos al borrar un cliente: hoy no se borra nada.
 - Las fotos van sin cifrar en la carpeta, igual que la base (ver abajo).
-- **Cifrar la base y las copias.** El PIN va con hash, pero un PIN de 4 cifras se adivina en poco tiempo si alguien se lleva el archivo. Hay que cifrar el archivo (SQLCipher u otra opción) y eso es tecnología nueva: necesita decisión antes.
-- **HTTPS en la red local** para usar tablets con datos reales (sobre todo en dental): necesita decidir cómo se crea y se instala el certificado en cada centro.
+- **Cifrar la base y las copias.** El PIN va con hash, pero un PIN de 4 cifras se adivina en poco tiempo si alguien se lleva el archivo o la copia de la nube. Propuesta con comparativa y fuentes en D-042 (`DECISIONS.md`), pendiente de Juan.
+- **HTTPS en la red local** para usar tablets con datos reales (sobre todo en dental): propuesta en D-042 (certificado propio del centro servido por uvicorn).
 - Lista de espera.
 - Devoluciones parciales (hoy se anula el ticket entero) y anular tickets de un día con la caja ya cerrada.
 - **VERI*FACTU** con la especificación oficial de la AEAT (ver Facturación).

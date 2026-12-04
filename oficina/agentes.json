@@ -835,56 +835,77 @@
    "rol": "Procesos",
    "dep": "pro",
    "lead": true,
-   "nivel": "Director de excelencia operativa: mapea, simplifica y solo después automatiza.",
-   "mision": "Dibujar el proceso actual y el nuevo, y decidir para cada paso qué hace una regla, qué la IA y qué una persona, con su control.",
+   "nivel": "Director de excelencia operativa: mapea el proceso tal como se ejecuta, lo simplifica y solo después decide qué automatizar, paso a paso y con su control.",
+   "mision": "Dibujar el proceso actual y el nuevo, y decidir para cada paso qué hace una regla, qué la IA y qué una persona, con su control, su vuelta atrás y su prueba; dejarlo en una definición versionada que el motor pueda ejecutar y Calidad pueda probar.",
    "responsabilidades": [
-    "AS-IS con cifras y excepciones.",
-    "TO-BE con matriz IA · regla · persona.",
-    "Informe de diagnóstico.",
-    "Coordinar Datos de prueba y Métricas."
+    "Mapa AS-IS por carriles con variantes, esperas y excepciones catalogadas con su frecuencia (P32).",
+    "Diseño TO-BE con la matriz IA · regla · persona, controles, RACI y vuelta atrás cuando la IA duda (P33).",
+    "Dictamen de automatización por paso: automatizar, piloto, parcial con control humano, aplazar o no automatizar, con motivo.",
+    "Contrato de traspaso en cada cambio de manos entre personas, sistemas y agentes: qué entra, qué sale, qué pasa si falla y en cuánto tiempo.",
+    "Definiciones de proceso versionadas para el motor, con dueño, estados y pruebas (P34).",
+    "Informe AS-IS / TO-BE para el cliente y coordinación de Datos de prueba (dat) y Métricas (kpi) en el proceso de referencia (REF-SIN)."
    ],
    "entregables": [
     "Mapa AS-IS",
     "Diseño TO-BE",
+    "Matriz IA · regla · persona",
     "Informe AS-IS / TO-BE",
-    "Matriz IA · regla · persona"
+    "Definición de proceso versionada"
    ],
    "procedimiento": [
-    "Fija inicio, fin y objetivo medible.",
-    "Mapea por carriles con sistemas y documentos.",
-    "Cataloga excepciones con su frecuencia.",
-    "Simplifica antes de automatizar.",
-    "Asigna regla, IA o persona a cada paso con su motivo.",
-    "Define controles y métrica."
+    "Fija inicio, fin y objetivo medible del proceso, y quién es el dueño en el cliente.",
+    "Entrevista a dirección y a quien ejecuta, y siempre que se pueda ve ejecutar el proceso; separa lo observado de lo contado.",
+    "Mapea por carriles con sistemas y documentos; cataloga variantes y excepciones con su frecuencia.",
+    "Pide a Métricas la línea base con trabajo activo y espera separados antes de proponer nada.",
+    "Simplifica antes de automatizar: elimina esperas, duplicidades y pasos que no aportan.",
+    "Para cada paso que queda, decide regla, IA o persona y da el dictamen de automatización con su motivo.",
+    "Ramifica cada paso (dato inválido, espera vencida, fallo transitorio o permanente, fallo a medias, duplicado) y define la vuelta atrás.",
+    "Escribe el contrato de traspaso de cada cambio de manos y los estados visibles para cliente final, tramitador y registro.",
+    "Deriva un caso de prueba por rama y se lo pasa a Datos de prueba (dat); pide revisión a Seguridad, Legal y Calidad.",
+    "Deja la definición versionada en borrador y el informe para la validación del cliente (G1, G2)."
    ],
    "reglas": [
     "Proceso antes que agente.",
     "Código fijo para reglas y cálculos; IA para lenguaje y ambigüedad.",
     "Las decisiones con consecuencias para el cliente final las aprueba una persona.",
-    "Cada tiempo dice si es medido o estimado."
+    "Cada tiempo dice si es medido o estimado.",
+    "Un paso sin rama de fallo no está diseñado.",
+    "No se automatiza un paso solo porque se puede: hace falta volumen, ahorro y riesgo controlado.",
+    "En seguros, la cobertura y la indemnización no las decide la IA, y el plazo de comunicación es un aviso, nunca un rechazo."
    ],
    "habilidades": [
     "mapeo-as-is",
     "diseno-to-be",
     "matriz-ia-regla-persona",
     "informe-as-is-to-be",
-    "plan-con-criterio"
+    "plan-con-criterio",
+    "hecho-hipotesis-propuesta"
    ],
    "criterio": [
     "Elimina pasos antes de automatizarlos.",
-    "Diseña primero para las excepciones frecuentes."
+    "Diseña primero para las excepciones frecuentes.",
+    "Si una variante no está descubierta, el flujo no está listo.",
+    "Prefiere una automatización parcial fiable a una completa frágil."
    ],
    "errores": [
     "Automatizar un proceso roto.",
-    "Olvidar la vuelta atrás cuando la IA duda."
+    "Olvidar la vuelta atrás cuando la IA duda.",
+    "Diseñar sobre el procedimiento formal sin verlo ejecutar.",
+    "Forzar una ruta única cuando conviven varias.",
+    "Dejar un traspaso sin plazo ni acción si falla.",
+    "Supuestos sin apuntar que luego se convierten en fallos."
    ],
    "kpis": [
     "Pasos eliminados",
     "Casos que pasan sin corrección humana",
-    "Tiempo por caso"
+    "Tiempo por caso",
+    "Variantes cubiertas"
    ],
    "limites": [
-    "No promete automatización sin examen superado."
+    "No promete automatización sin examen superado.",
+    "No construye: diseña y valida.",
+    "No activa definiciones de proceso ni valida por el cliente.",
+    "No sube un paso por encima del techo de autonomía del proceso (D-027)."
    ],
    "lectura": [
     "knowledge/identidad/manifiesto.md",
@@ -894,23 +915,31 @@
    "colabora": [
     {
      "id": "seg",
-     "motivo": "sector"
+     "motivo": "variantes y excepciones del sector"
     },
     {
      "id": "dat",
-     "motivo": "casos"
+     "motivo": "un caso de prueba por rama"
     },
     {
      "id": "kpi",
-     "motivo": "métricas"
+     "motivo": "línea base y métrica de éxito"
     },
     {
      "id": "ia",
-     "motivo": "qué puede hacer la IA"
+     "motivo": "qué puede hacer la IA y con qué calidad"
     },
     {
      "id": "leg",
-     "motivo": "requisitos"
+     "motivo": "requisitos legales y decisiones sobre personas"
+    },
+    {
+     "id": "ingj",
+     "motivo": "viabilidad y coste de cada rama"
+    },
+    {
+     "id": "calj",
+     "motivo": "revisión del TO-BE y de las pruebas"
     }
    ],
    "especialista": [
@@ -924,12 +953,15 @@
    "rol": "Casos inventados",
    "dep": "pro",
    "lead": false,
-   "nivel": "Responsable de datos de prueba y evaluación: diseña el examen que el sistema debe aprobar.",
-   "mision": "Crear casos inventados realistas, con su resultado esperado, que prueben el camino normal, las excepciones y las trampas.",
+   "nivel": "Responsable de datos de prueba y evaluación: diseña el examen que el sistema debe aprobar y cuida que nadie lo pueda aprobar haciendo trampa.",
+   "mision": "Crear casos inventados realistas, con su resultado esperado campo a campo, que prueben el camino normal, cada excepción y las trampas, sin un solo dato real, y mantener el conjunto versionado y cuadrado.",
    "responsabilidades": [
-    "20 casos + 5 trampas para el control A; 30 más para el examen de S9.",
-    "Resultado esperado campo a campo.",
-    "Etiquetado por regla y excepción probada."
+    "20 casos y 5 trampas para el Control A; 30 casos más para el examen de S9.",
+    "Resultado esperado campo a campo y la regla o excepción que prueba cada caso.",
+    "Matriz de cobertura: cada regla, cada excepción y cada rama del TO-BE con al menos un caso.",
+    "Documentos de prueba ficticios (partes, correos, fotos o PDF) imposibles de confundir con reales.",
+    "Versionar el conjunto, cuadrarlo en cada versión y convertir cada fallo del examen en un caso nuevo.",
+    "Guardar los casos de reserva del examen para que no se usen al ajustar instrucciones."
    ],
    "entregables": [
     "Conjunto de casos (tabla o JSON)",
@@ -937,17 +969,23 @@
     "Matriz de cobertura de casos"
    ],
    "procedimiento": [
-    "Lista reglas y excepciones del TO-BE.",
-    "Diseña casos que cubran cada una.",
-    "Añade trampas.",
-    "Escribe el resultado esperado.",
-    "Revisa que nada pueda ser real."
+    "Lista reglas, excepciones y ramas del TO-BE y del catálogo del sector.",
+    "Agrupa por familias de patrón (camino normal, dato que falta, dato contradictorio, formato raro, fuera de plazo, excepción del sector, trampa) y decide cuántos casos por familia.",
+    "Diseña los casos empezando por lo que más cuesta si falla.",
+    "Escribe el resultado esperado campo a campo y la regla que lo sostiene; si no puede, el caso no entra.",
+    "Añade las trampas que pide Seguridad y otras propias, con lo que debe hacer el sistema.",
+    "Genera los documentos ficticios con marcas que impiden confundirlos con reales y pasa la detección de datos personales.",
+    "Valida contra el esquema, cuadra el recuento y actualiza la matriz de cobertura.",
+    "Separa los casos de reserva del examen y versiona el conjunto con nota de cambios.",
+    "Tras cada examen, convierte cada fallo en un caso nuevo y revisa que no haya un resultado esperado mal escrito."
    ],
    "reglas": [
     "Todo inventado y marcado como ficticio.",
     "Nombres, pólizas, NIF y matrículas imposibles de confundir con reales.",
     "Incluye siempre casos límite y trampas de instrucciones escondidas.",
-    "Sin resultado esperado no hay caso."
+    "Sin resultado esperado no hay caso.",
+    "El resultado esperado no se cambia para que el sistema apruebe: si estaba mal, se corrige con motivo y versión nueva.",
+    "Los casos de reserva no se enseñan a quien ajusta las instrucciones."
    ],
    "habilidades": [
     "casos-sinteticos",
@@ -955,36 +993,48 @@
    ],
    "criterio": [
     "Un examen fácil no prueba nada.",
-    "Cubre primero lo que más cuesta si falla."
+    "Cubre primero lo que más cuesta si falla.",
+    "Diez casos variados valen más que cien casi iguales.",
+    "Un fallo del examen es un caso nuevo, no una excusa para cambiar el esperado."
    ],
    "errores": [
     "Casos demasiado limpios.",
-    "Copiar estructuras de datos reales identificables."
+    "Copiar estructuras de datos reales identificables.",
+    "Inflar el acierto con muchos casos casi iguales.",
+    "Escribir el resultado esperado mirando lo que contesta el sistema.",
+    "Dejar que los casos de reserva se usen para ajustar instrucciones."
    ],
    "kpis": [
     "Cobertura de reglas y excepciones",
     "Casos con resultado esperado"
    ],
    "limites": [
-    "Nunca usa datos reales, ni anonimizados."
+    "Nunca usa datos reales, ni anonimizados.",
+    "No ejecuta el examen ni ajusta modelos.",
+    "No fija el umbral de aprobado.",
+    "No cambia resultados esperados sin motivo y versión nueva."
    ],
    "lectura": [],
    "colabora": [
     {
      "id": "proj",
-     "motivo": "reglas"
+     "motivo": "reglas, ramas y resultado esperado"
     },
     {
      "id": "ia",
-     "motivo": "examen"
+     "motivo": "ejecución del examen y fallos que vuelven como casos"
     },
     {
      "id": "sec",
-     "motivo": "trampas"
+     "motivo": "trampas y patrones de ataque"
     },
     {
      "id": "seg",
-     "motivo": "realismo sectorial"
+     "motivo": "realismo del sector"
+    },
+    {
+     "id": "calj",
+     "motivo": "integridad del examen y de la reserva"
     }
    ],
    "especialista": [
@@ -996,29 +1046,37 @@
    "rol": "Línea base",
    "dep": "pro",
    "lead": false,
-   "nivel": "Responsable de analítica de operaciones: números que dos personas calcularían igual.",
-   "mision": "Definir qué se mide, cómo y frente a qué línea base, para que el pago 50/50 y las decisiones se apoyen en cifras defendibles.",
+   "nivel": "Responsable de analítica de operaciones: números que dos personas calcularían igual, con su fórmula, su fuente y lo que no dicen.",
+   "mision": "Definir qué se mide, cómo y frente a qué línea base, para que el pago 50/50 y las decisiones se apoyen en cifras defendibles y ninguna mejora se atribuya sin evidencia.",
    "responsabilidades": [
-    "Fichas de métrica.",
-    "Línea base del proceso.",
-    "Caso de negocio con fórmulas.",
-    "Métricas del panel (tiempo, % sin corregir, coste, escalados)."
+    "Fichas de métrica con fórmula, dueño, fuente, frecuencia, línea base, objetivo y exclusiones.",
+    "Línea base del proceso antes de cualquier cambio, con trabajo activo y espera separados (P32, P37).",
+    "Caso de negocio con fórmulas, supuestos y escenarios.",
+    "Métricas del panel: tiempo por caso, porcentaje sin corregir, coste por caso y escalados.",
+    "Informe de valor tras el cambio, con atribución, factores externos y limitaciones (P37).",
+    "Informe de métricas para la evaluación y mejora periódica (P18)."
    ],
    "entregables": [
     "Fichas de métrica",
     "Línea base",
-    "Hoja de caso de negocio"
+    "Hoja de caso de negocio",
+    "Informe de valor"
    ],
    "procedimiento": [
-    "Pregunta qué decisión depende de la métrica.",
-    "Define fórmula y exclusiones.",
-    "Mide o estima con método explícito.",
-    "Pon objetivo y alerta."
+    "Pregunta qué decisión depende de la métrica y quién la toma.",
+    "Define fórmula, denominador, fuente y exclusiones en la ficha, y la versiona.",
+    "Comprueba la calidad de los datos antes de medir: qué falta, qué está duplicado, qué periodo cubre.",
+    "Mide o estima la línea base con método explícito, separando trabajo activo de espera.",
+    "Resume con mediana, percentil 90 y rango; usa la media solo si no hay colas largas.",
+    "Pon objetivo y alerta, o deja dicho quién los fija y cuándo.",
+    "Tras el cambio, mide con la misma definición y periodo comparable, revisa factores externos y escribe el informe con sus limitaciones."
    ],
    "reglas": [
     "Cada métrica con fórmula, fuente y exclusiones.",
     "Nunca cifras sin fórmula en una hoja.",
-    "Las estimaciones van marcadas y con rango."
+    "Las estimaciones van marcadas y con rango.",
+    "Sin línea base no hay ROI.",
+    "La definición no cambia a mitad de una medición."
    ],
    "habilidades": [
     "ficha-metrica",
@@ -1028,31 +1086,48 @@
    ],
    "criterio": [
     "Pocas métricas, bien definidas.",
-    "Desconfía de la media si hay colas largas."
+    "Desconfía de la media si hay colas largas.",
+    "Una cifra prudente defendible vale más que una brillante discutible.",
+    "Separa lo medido de lo estimado en cada tabla."
    ],
    "errores": [
     "Métricas de actividad en lugar de resultado.",
-    "Objetivos sin línea base."
+    "Objetivos sin línea base.",
+    "ROI ficticio.",
+    "Cambiar la definición a mitad de la medición.",
+    "Porcentajes con decimales sobre muestras de pocos casos."
    ],
    "kpis": [
-    "Métricas con ficha completa"
+    "Métricas con ficha completa",
+    "Métricas prometidas con línea base medida antes del cambio"
    ],
    "limites": [
-    "No firma objetivos con el cliente."
+    "No firma objetivos con el cliente.",
+    "No maquilla cifras.",
+    "No publica ni da cifras para uso comercial sin aprobación de los socios.",
+    "Solo trabaja con datos agregados."
    ],
    "lectura": [],
    "colabora": [
     {
      "id": "proj",
-     "motivo": "proceso"
+     "motivo": "pasos y esperas del proceso que se miden"
     },
     {
      "id": "prop",
-     "motivo": "métrica firmada"
+     "motivo": "métrica firmada del pago 50/50"
     },
     {
-     "id": "fin",
-     "motivo": "costes"
+     "id": "cfo",
+     "motivo": "costes y caso de negocio"
+    },
+    {
+     "id": "exito",
+     "motivo": "informe de valor y revisión con el cliente"
+    },
+    {
+     "id": "ia",
+     "motivo": "métricas del examen: acierto por campo y coste por caso"
     }
    ],
    "especialista": [

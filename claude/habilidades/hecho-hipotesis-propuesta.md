@@ -1,7 +1,7 @@
 ---
 tipo: "habilidad"
 id: "hecho-hipotesis-propuesta"
-usan: 19
+usan: 20
 estado: "draft"
 tags:
   - "habilidad"
@@ -40,6 +40,7 @@ Texto con las tres capas distinguibles y una lista final de lo que está [POR CO
 - [Prospección](../../knowledge/agentes/pros.md)
 - [Propuestas](../../knowledge/agentes/prop.md)
 - [Contenido](../../knowledge/agentes/cont.md)
+- [Arquitecto de procesos](../../knowledge/agentes/proj.md)
 - [Datos de prueba](../../knowledge/agentes/dat.md)
 - [Métricas](../../knowledge/agentes/kpi.md)
 - [IA y evaluación](../../knowledge/agentes/ia.md)

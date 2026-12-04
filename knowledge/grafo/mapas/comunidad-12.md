@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 12
-miembros: 23
-cohesion: 0.12
+miembros: 25
+cohesion: 0.11
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 12 · claude/habilidades · Ingeniero de plataforma y operaciones (DevOps/SRE) y Diseñador de producto y experiencia (UX)
 
-23 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
+25 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
 
 ## Documentos
 
@@ -31,7 +31,9 @@ tags:
 
 ## Habilidades
 
+- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
 - [[claude/habilidades/integracion-continua|Integración continua]]
+- [[claude/habilidades/observabilidad|Observabilidad y alertas]]
 - [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
 - [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
 

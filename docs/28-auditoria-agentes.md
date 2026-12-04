@@ -58,7 +58,7 @@ De 34 agentes se proponen mantener 22, fusionar 5 y retirar 7. De 65 habilidades
 | Habilidad | La usan hoy | Veredicto | Procesos · métrica, o motivo |
 |---|---|---|---|
 | Voz y formato de Varios (`marca-varios`) | pmo, comj, prop, cont, ux, exito | mantener | P11, P31 · Criterio de claridad de la rúbrica C3 en 4 o más en los entregables |
-| Separar hecho, hipótesis y propuesta (`hecho-hipotesis-propuesta`) | ceo, pmo, dec, bib, comj, val, pros, prop, cont, dat, kpi, ia, calj, fin, seg, cfo, conta, ux, exito | mantener | P02, P09, P13 · Cifras sin fuente ni etiqueta en entregables revisados (objetivo: 0; es bloqueante en la rúbrica C3) |
+| Separar hecho, hipótesis y propuesta (`hecho-hipotesis-propuesta`) | ceo, pmo, dec, bib, comj, val, pros, prop, cont, proj, dat, kpi, ia, calj, fin, seg, cfo, conta, ux, exito | mantener | P02, P09, P13 · Cifras sin fuente ni etiqueta en entregables revisados (objetivo: 0; es bloqueante en la rúbrica C3) |
 | Leer y citar el cerebro (`citar-cerebro`) | bib | mantener | P04 · Respuestas con al menos una cita a una ruta que existe · Hoy solo la tiene el Bibliotecario; la propuesta es que P04 la aplique a todos los encargos. |
 | Acta de reunión (`acta-reunion`) | pmo, dec, comj, val, exito | mantener | P12, P32 · Siguientes pasos con responsable y fecha (100 %) |
 | Entrada de DECISIONS.md (`decision-registro`) | ceo, pmo, dec, ingj, admj | mantener | P12, P25 · Entradas de DECISIONS.md con motivo, alternativas y estado · Absorbe «adr». |

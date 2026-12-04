@@ -22,9 +22,9 @@
 
 ## Procesos
 
-- [Arquitecto de procesos](proj.md) · jefe: Dibujar el proceso actual y el nuevo, y decidir para cada paso qué hace una regla, qué la IA y qué una persona, con su control.
-- [Datos de prueba](dat.md): Crear casos inventados realistas, con su resultado esperado, que prueben el camino normal, las excepciones y las trampas.
-- [Métricas](kpi.md): Definir qué se mide, cómo y frente a qué línea base, para que el pago 50/50 y las decisiones se apoyen en cifras defendibles.
+- [Arquitecto de procesos](proj.md) · jefe: Dibujar el proceso actual y el nuevo, y decidir para cada paso qué hace una regla, qué la IA y qué una persona, con su control, su vuelta atrás y su prueba; dejarlo en una definición versionada que el motor pueda ejecutar y Calidad pueda probar.
+- [Datos de prueba](dat.md): Crear casos inventados realistas, con su resultado esperado campo a campo, que prueben el camino normal, cada excepción y las trampas, sin un solo dato real, y mantener el conjunto versionado y cuadrado.
+- [Métricas](kpi.md): Definir qué se mide, cómo y frente a qué línea base, para que el pago 50/50 y las decisiones se apoyen en cifras defendibles y ninguna mejora se atribuya sin evidencia.
 
 ## Ingeniería
 

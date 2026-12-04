@@ -8,7 +8,7 @@ version: "v1.1"
 autoridad: "alta"
 vigencia: "vigente"
 estado: "validated"
-citada: 14
+citada: 15
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -23,6 +23,7 @@ tags:
 ## Citada en
 
 - [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
+- [[knowledge/agentes/proj|Arquitecto de procesos]]
 - [[knowledge/comercial/director-comercial|Director comercial]]
 - [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
 - [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]

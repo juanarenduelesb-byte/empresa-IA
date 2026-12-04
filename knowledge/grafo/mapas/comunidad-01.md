@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 1
-miembros: 103
-cohesion: 0.07
+miembros: 104
+cohesion: 0.06
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 1 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
 
-103 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
+104 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
 
 ## Documentos
 
@@ -21,8 +21,8 @@ tags:
 - [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
 - [[knowledge/sectores/seguros/excepciones|Catálogo de excepciones al abrir un siniestro]]
 - [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
-- [[knowledge/sectores/seguros/normas|Normas para abrir un siniestro en una correduría]]
 - [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
+- [[knowledge/sectores/seguros/normas|Normas para abrir un siniestro en una correduría]]
 - [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
 - [[knowledge/sectores/priorizacion|Priorización de sectores]]
 - [[docs/fuentes/Marco_Integral_Legal_Ciberseguridad_IA_Espana_UE_2026-11-16|Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16]]
@@ -57,7 +57,6 @@ tags:
 ## Fuentes
 
 - [[knowledge/grafo/fuentes/UE-RIA-OMNIBUS|UE-RIA-OMNIBUS · Reglamento (UE) 2026/1744 (ómnibus digital sobre IA), que modifica el Reglamento (UE) 2024/1689]]
-- [[knowledge/grafo/fuentes/DORA-CNMV|DORA-CNMV · Preguntas frecuentes sobre el Reglamento (UE) 2022/2554 (DORA)]]
 - [[knowledge/grafo/fuentes/LCS-50-1980|LCS-50-1980 · Ley 50/1980, de Contrato de Seguro]]
 - [[knowledge/grafo/fuentes/INE-TIC-2026|INE-TIC-2026 · Encuesta sobre el uso de TIC y del comercio electrónico en las empresas, año 2025 y primer trimestre de 2026]]
 - [[knowledge/grafo/fuentes/NIS2-DIRECTIVA|NIS2-DIRECTIVA · Directiva (UE) 2022/2555 (NIS2)]]
@@ -107,6 +106,7 @@ tags:
 - [[knowledge/grafo/fuentes/AEPD-DIRECTRICES-ENCARGO|AEPD-DIRECTRICES-ENCARGO · Directrices para la elaboración de contratos entre responsables y encargados del tratamiento]]
 - [[knowledge/grafo/fuentes/AEPD-INF-2026-0021|AEPD-INF-2026-0021 · AEPD, informe 2026-0021 sobre el anteproyecto de reforma de la Ley 20/2015]]
 - [[knowledge/grafo/fuentes/APPLE-HIG-TAB-BARS|APPLE-HIG-TAB-BARS · Human Interface Guidelines: Tab bars]]
+- [[knowledge/grafo/fuentes/CMU-RUBRICAS|CMU-RUBRICAS · Creating and Using Rubrics]]
 - [[knowledge/grafo/fuentes/EDPB-GL-07-2020|EDPB-GL-07-2020 · Directrices 07/2020 sobre los conceptos de responsable y encargado del tratamiento en el RGPD]]
 - [[knowledge/grafo/fuentes/GAP-LEY10-ASEG|GAP-LEY10-ASEG · Cómo afecta a las aseguradoras la Ley 10/2025 de servicios de atención a la clientela]]
 - [[knowledge/grafo/fuentes/GITHUB-NOTIF-INBOX|GITHUB-NOTIF-INBOX · GitHub: gestionar notificaciones desde el inbox]]
@@ -116,4 +116,4 @@ tags:
 - [[knowledge/grafo/fuentes/LEY-35-2015|LEY-35-2015 · Ley 35/2015, de reforma del sistema para la valoración de los daños y perjuicios causados a las personas en accidentes de circulación]]
 - [[knowledge/grafo/fuentes/LEY-5-2025|LEY-5-2025 · Ley 5/2025, de 24 de julio, por la que se modifican el texto refundido de la Ley sobre responsabilidad civil y seguro en la circulación de vehículos a motor y la Ley 20/2015]]
 - [[knowledge/grafo/fuentes/LOPDGDD-DA17|LOPDGDD-DA17 · Ley Orgánica 3/2018 (LOPDGDD), disposición adicional decimoséptima: tratamientos de datos de salud]]
-- … y 9 más
+- … y 10 más

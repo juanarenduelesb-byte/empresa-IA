@@ -2329,7 +2329,7 @@ async function pintaGestion() {
   if (dir && tieneModulo("consentimientos")) pestanas.push(["consentimientos", "Consentimientos"]);
   if (tieneModulo("avisos") && esGestion()) pestanas.push(["avisos", "Avisos"]);
   if (tieneModulo("comisiones")) pestanas.push(["comisiones", dir ? "Comisiones" : "Mis comisiones"]);
-  if (dir) pestanas.push(["copias", "Copias de seguridad"]);
+  if (dir) pestanas.push(["importar", "Importar y exportar"], ["copias", "Copias de seguridad"]);
   if (!pestanas.some((p) => p[0] === estado.pestanaGestion)) estado.pestanaGestion = pestanas.length ? pestanas[0][0] : null;
   const cabecera = h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Gestión"),
     h("p", { class: "tenue" }, dir ? "Equipo, servicios y precios, horario, salas y textos del centro. Solo lo ve dirección." : "La configuración del centro la lleva dirección. Aquí tienes lo tuyo.")));
@@ -2342,6 +2342,7 @@ async function pintaGestion() {
     equipo: () => vistaEquipo(g, recarga), servicios: () => vistaServicios(g, recarga), productos: () => vistaProductos(g, recarga),
     horario: () => vistaHorario(g, recarga), salas: () => vistaSalas(g, recarga), consentimientos: () => vistaPlantillas(recarga),
     avisos: () => vistaAvisos(recarga), comisiones: () => bloqueComisiones(), copias: () => vistaCopias(),
+    importar: () => vistaImportar(),
   };
   pinta(cabecera, barra, await vistas[estado.pestanaGestion]());
   // En la tablet la barra se desliza: que la pestaña abierta se vea siempre.
@@ -2756,6 +2757,198 @@ function dialogoRestaurar(c, repinta) {
     } catch (e) { boton.disabled = false; boton.textContent = "Restaurar esta copia"; throw e; }
   }));
   abreDialogo(form);
+}
+
+// --- Importar y exportar (C1) ---
+// Tres pasos, como los importadores de los programas de gestión conocidos: elegir el archivo, decir qué es cada
+// columna (con ejemplos de lo que trae) y ver fila a fila qué va a pasar antes de guardar nada.
+const TIPOS_IMPORTAR = [["clientes", "Clientes"], ["servicios", "Servicios"], ["productos", "Productos"], ["bonos", "Bonos pendientes"]];
+const NOMBRE_TIPO = { clientes: ["cliente", "clientes"], servicios: ["servicio", "servicios"], productos: ["producto", "productos"], bonos: ["bono", "bonos"] };
+const ESTADO_FILA = { nueva: ["Entra", "ok"], repetida: ["Ya estaba", "gris"], error: ["No entra", "mal"] };
+const imp = { archivo: null, analisis: null, tipo: null, columnas: {}, conTitulos: true, vista: null };
+
+function leeArchivo(file) {
+  return new Promise((resolver, rechazar) => {
+    const r = new FileReader();
+    r.onload = () => resolver(String(r.result).split(",", 2)[1] || "");
+    r.onerror = () => rechazar(new Error("No se ha podido leer el archivo."));
+    r.readAsDataURL(file);
+  });
+}
+
+async function vistaImportar() {
+  const repinta = async () => { if (estado.vista === "gestion") await pintaGestion(); };
+  const h0 = await api("GET", "/api/importaciones");
+  const exportarTarjeta = h("section", { class: "tarjeta" },
+    h("div", { class: "titulo-bloque" }, h("h2", {}, "Exportar todo el centro"),
+      h0.exportaciones.length ? h("span", { class: "tenue pequeno" }, `Última: ${fechaHora(h0.exportaciones[0].momento)} (${h0.exportaciones[0].persona})`) : null),
+    h("p", { class: "tenue" }, "Un archivo ZIP con todo: clientes, citas, ventas, bonos, servicios, productos, fichas, firmas, fotos y documentos, en hojas para Excel (CSV) y en JSON para otro programa. Los datos son vuestros y os los lleváis cuando queráis. Los PIN del equipo no salen."),
+    h("div", { class: "acciones-fila" },
+      h("button", { type: "button", class: "secundario", onclick: intenta(async (ev) => {
+        const b = ev.currentTarget; b.disabled = true; b.textContent = "Preparando el archivo…";
+        try {
+          const resp = await fetch("/api/exportar.zip", { headers: { Authorization: "Bearer " + estado.token } });
+          if (!resp.ok) { let m = "No se ha podido exportar."; try { m = (await resp.json()).detalle || m; } catch { /* nada */ } throw new Error(m); }
+          const nombre = (resp.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/);
+          const url = URL.createObjectURL(await resp.blob());
+          const a = h("a", { href: url, download: nombre ? nombre[1] : "centro-exportacion.zip" }); document.body.append(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+          avisa("Exportación descargada. Lleva datos personales: guárdala en un sitio seguro.");
+        } finally { await repinta(); }
+      }) }, "Descargar todo (ZIP)")),
+    h("p", { class: "tenue pequeno" }, "Cada exportación queda apuntada con quién la hizo y cuándo."));
+
+  const historial = h0.importaciones.length ? h("section", { class: "tarjeta" }, h("h2", {}, "Importaciones hechas"),
+    h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-gestion" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Cuándo"), h("th", {}, "Qué"), h("th", {}, "Archivo"), h("th", {}, "Quién"), h("th", { class: "num" }, "Entraron"), h("th", {}, "Estado"), h("th", { class: "num" }, h("span", { class: "solo-lector" }, "Acción")))),
+      h("tbody", {}, h0.importaciones.map((i) => h("tr", {},
+        h("td", { class: "nowrap" }, fechaHora(i.momento)), h("td", {}, mayus(i.tipo)), h("td", { class: "sin-corte" }, i.archivo), h("td", {}, i.persona),
+        h("td", { class: "num" }, i.creadas),
+        h("td", {}, i.deshecha_en ? h("span", { class: "pastilla gris", title: `Deshecha por ${i.deshecha_por_nombre}` }, i.se_quedan ? `Deshecha (se quedan ${i.se_quedan})` : "Deshecha") : h("span", { class: "pastilla ok" }, "Hecha")),
+        h("td", { class: "num" }, i.deshecha_en ? null : h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => {
+          const ok = await confirma(`¿Deshacer la importación de ${plural(i.creadas, NOMBRE_TIPO[i.tipo][0], NOMBRE_TIPO[i.tipo][1])}?`, [
+            `Se quitan los ${NOMBRE_TIPO[i.tipo][1]} que entraron con «${i.archivo}» el ${fechaHora(i.momento)}.`,
+            "Los que ya se han usado (con citas, cobros, firmas o ficha abierta) se quedan, y te decimos cuáles.",
+            "Lo demás del centro no se toca."], "Deshacer la importación", true);
+          if (!ok) return;
+          const r = await api("POST", `/api/importaciones/${i.id}/deshacer`);
+          avisa(r.se_quedan.length ? `Quitados ${r.quitadas}. Se quedan ${r.se_quedan.length} porque ya se han usado: ${r.se_quedan.slice(0, 3).join(", ")}${r.se_quedan.length > 3 ? "…" : ""}.` : `Importación deshecha: ${plural(r.quitadas, "alta quitada", "altas quitadas")}.`);
+          await repinta();
+        }) }, "Deshacer")))))))) : null;
+
+  return h("div", { class: "pila" }, h("section", { class: "tarjeta" }, pasoImportar(repinta)), historial, exportarTarjeta);
+}
+
+function pasoImportar(repinta) {
+  const caja = h("div", { class: "importar" });
+  const pinta1 = () => caja.replaceChildren(...limpia([paso1(caja, pintaTodo)]));
+  const pintaTodo = () => {
+    if (!imp.analisis) return pinta1();
+    if (imp.vista) return caja.replaceChildren(...limpia([paso3(pintaTodo, repinta)]));
+    return caja.replaceChildren(...limpia([paso2(pintaTodo)]));
+  };
+  pintaTodo();
+  return caja;
+}
+
+function cabeceraPasos(n) {
+  return h("ol", { class: "pasos-importar", "aria-label": "Pasos" }, ["Archivo", "Columnas", "Revisar e importar"].map((t, i) =>
+    h("li", { class: i + 1 === n ? "activo" : i + 1 < n ? "hecho" : null, "aria-current": i + 1 === n ? "step" : null }, h("span", {}, i + 1), t)));
+}
+
+function paso1(caja, siguiente) {
+  const entrada = h("input", { type: "file", accept: ".csv,.xlsx,.xlsm,.txt", id: "archivo-importar", class: "solo-lector" });
+  const zona = h("label", { class: "zona-archivo", for: "archivo-importar" },
+    h("strong", {}, "Elige el archivo de tu programa anterior"),
+    h("span", { class: "tenue" }, "Excel (.xlsx) o CSV. Hasta 5 MB y 20.000 filas."), entrada);
+  entrada.addEventListener("change", intenta(async () => {
+    const f = entrada.files[0];
+    if (!f) return;
+    zona.classList.add("cargando-archivo"); zona.querySelector("strong").textContent = `Leyendo «${f.name}»…`;
+    try {
+      const b64 = await leeArchivo(f);
+      const a = await api("POST", "/api/importar/analizar", { nombre: f.name, contenido_base64: b64 });
+      Object.assign(imp, { archivo: { nombre: f.name, b64 }, analisis: a, tipo: a.tipo_probable, columnas: { ...a.sugerencias[a.tipo_probable] }, conTitulos: true, vista: null });
+      siguiente();
+    } catch (e) { zona.classList.remove("cargando-archivo"); zona.querySelector("strong").textContent = "Elige el archivo de tu programa anterior"; entrada.value = ""; throw e; }
+  }));
+  return [cabeceraPasos(1), h("h2", {}, "Importar desde otro programa"),
+    h("p", { class: "tenue" }, "Trae los clientes, servicios, productos y bonos que tenías en otro programa. Antes de guardar nada verás qué entra, qué ya estaba y qué tiene un error, y siempre se puede deshacer."),
+    zona,
+    h("ol", { class: "orden-importar tenue pequeno" },
+      h("li", {}, h("strong", {}, "Servicios"), " (y productos), para que los bonos sepan a qué servicio van."),
+      h("li", {}, h("strong", {}, "Clientes"), ". Los repetidos por teléfono o correo no se duplican."),
+      h("li", {}, h("strong", {}, "Bonos pendientes"), ", con las sesiones que les quedan."))];
+}
+
+function paso2(siguiente) {
+  const a = imp.analisis;
+  const campos = a.campos[imp.tipo];
+  const tipos = h("div", { class: "segmentado", role: "radiogroup", "aria-label": "Qué vas a importar" }, TIPOS_IMPORTAR.map(([t, e]) =>
+    h("button", { type: "button", role: "radio", "aria-checked": String(imp.tipo === t), class: imp.tipo === t ? "activa" : null, onclick: () => {
+      imp.tipo = t; imp.columnas = { ...a.sugerencias[t] }; siguiente();
+    } }, e)));
+  const elegido = (i) => Object.keys(imp.columnas).find((k) => imp.columnas[k] === i) || "";
+  const filas = a.titulos.map((titulo, i) => {
+    const sel = h("select", { "aria-label": `Columna «${titulo || i + 1}»` },
+      h("option", { value: "" }, "No importar"),
+      campos.map((c) => h("option", { value: c.clave, selected: elegido(i) === c.clave }, c.etiqueta + (c.obligatorio ? " *" : ""))));
+    sel.addEventListener("change", () => {
+      for (const k of Object.keys(imp.columnas)) if (imp.columnas[k] === i) delete imp.columnas[k];
+      if (sel.value) imp.columnas[sel.value] = i;
+      siguiente();
+    });
+    const ejemplos = a.muestra.map((f) => f[i]).filter(Boolean).slice(0, 3);
+    return h("tr", { class: elegido(i) ? "mapeada" : null },
+      h("td", {}, h("strong", {}, imp.conTitulos ? (titulo || `Columna ${i + 1}`) : `Columna ${i + 1}`)),
+      h("td", { class: "tenue ejemplos" }, ejemplos.length ? ejemplos.join(" · ") : "(vacía)"),
+      h("td", {}, sel));
+  });
+  const faltan = campos.filter((c) => c.obligatorio && !(c.clave in imp.columnas)).map((c) => c.etiqueta);
+  if (imp.tipo === "clientes" && !("nombre" in imp.columnas) && !("nombre_completo" in imp.columnas)) faltan.push("Nombre");
+  if (imp.tipo === "bonos" && !("sesiones" in imp.columnas) && !("restantes" in imp.columnas)) faltan.push("Sesiones del bono o las que quedan");
+  const hoja = a.hojas.length > 1 ? h("label", {}, "Hoja del Excel", h("select", { onchange: intenta(async (ev) => {
+    const r = await api("POST", "/api/importar/analizar", { nombre: imp.archivo.nombre, contenido_base64: imp.archivo.b64, hoja: ev.target.value });
+    Object.assign(imp, { analisis: r, tipo: r.tipo_probable, columnas: { ...r.sugerencias[r.tipo_probable] } }); siguiente();
+  }) }, a.hojas.map((n) => h("option", { value: n, selected: n === a.hoja }, n)))) : null;
+  const titulos = interruptor("La primera fila son los títulos", imp.conTitulos, (ev) => { imp.conTitulos = ev.target.checked; siguiente(); });
+  return [cabeceraPasos(2),
+    h("div", { class: "titulo-bloque" }, h("h2", {}, `«${imp.archivo.nombre}»`), h("span", { class: "tenue pequeno" }, plural(a.filas + (imp.conTitulos ? 0 : 1), "fila", "filas"))),
+    h("div", { class: "fila-importar" }, h("div", {}, h("span", { class: "etiqueta-campo" }, "Qué vas a importar"), tipos), hoja, titulos),
+    h("p", { class: "tenue pequeno" }, "Hemos reconocido las columnas por su título. Revisa a qué va cada una; lo que no te sirva, déjalo en «No importar»."),
+    h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-columnas" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Columna del archivo"), h("th", {}, "Lo que trae"), h("th", {}, "Va a"))), h("tbody", {}, filas))),
+    faltan.length ? h("p", { class: "aviso-linea" }, `Falta decir qué columna es: ${faltan.join(", ")}.`) : null,
+    h("div", { class: "acciones" },
+      h("button", { type: "button", class: "secundario", onclick: () => { Object.assign(imp, { archivo: null, analisis: null, vista: null }); siguiente(); } }, "Elegir otro archivo"),
+      h("button", { type: "button", disabled: faltan.length > 0, onclick: intenta(async (ev) => {
+        ev.currentTarget.disabled = true; ev.currentTarget.textContent = "Comprobando…";
+        try { imp.vista = await api("POST", "/api/importar/vista", pedidoImportar()); siguiente(); }
+        catch (e) { siguiente(); throw e; }
+      }) }, "Ver qué va a pasar"))];
+}
+
+function pedidoImportar() {
+  return { nombre: imp.archivo.nombre, contenido_base64: imp.archivo.b64, hoja: imp.analisis.hoja, tipo: imp.tipo, columnas: imp.columnas, con_titulos: imp.conTitulos };
+}
+
+function paso3(siguiente, repinta) {
+  const v = imp.vista;
+  const [uno, varios] = NOMBRE_TIPO[v.tipo];
+  const cifra = (n, texto, clase) => h("div", { class: `cifra-importar ${clase}` }, h("strong", {}, n), h("span", {}, texto));
+  const etiquetas = Object.fromEntries(imp.analisis.campos[v.tipo].map((c) => [c.clave, c.etiqueta]));
+  const resumenFila = (f) => {
+    const c = f.celdas || {};
+    if (v.tipo === "clientes") return [c.nombre, c.apellidos].filter(Boolean).join(" ") || c.nombre_completo || "(sin nombre)";
+    if (v.tipo === "bonos") return [c.cliente, c.servicio].filter(Boolean).join(" · ");
+    return c.nombre || "(sin nombre)";
+  };
+  const detalle = (f) => f.motivo || Object.entries(f.celdas || {}).filter(([k, x]) => x && !["nombre", "apellidos", "nombre_completo", "cliente", "servicio"].includes(k)).slice(0, 3).map(([k, x]) => `${etiquetas[k] || k}: ${x}`).join(" · ");
+  const tabla = h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-vista-importar" },
+    h("thead", {}, h("tr", {}, h("th", { class: "num" }, "Fila"), h("th", {}, mayus(uno)), h("th", {}, "Qué pasa"), h("th", {}, "Detalle"))),
+    h("tbody", {}, v.filas.map((f) => h("tr", { class: `f-${f.estado}` },
+      h("td", { class: "num tenue" }, f.fila), h("td", {}, h("strong", {}, resumenFila(f))),
+      h("td", {}, h("span", { class: `pastilla ${ESTADO_FILA[f.estado][1]}` }, ESTADO_FILA[f.estado][0])),
+      h("td", { class: f.estado === "error" ? "motivo-error" : "tenue" }, detalle(f)))))));
+  return [cabeceraPasos(3),
+    h("h2", {}, v.nuevas ? `Van a entrar ${plural(v.nuevas, uno, varios)}` : `No entra ningún ${uno}`),
+    h("div", { class: "cifras-importar" }, cifra(v.nuevas, v.nuevas === 1 ? "entra" : "entran", "ok"), cifra(v.repetidas, "ya estaban (se saltan)", "gris"), cifra(v.errores, v.errores === 1 ? "tiene un error" : "tienen un error", v.errores ? "mal" : "gris")),
+    v.errores ? h("p", { class: "tenue pequeno" }, "Las filas con error no entran. Puedes importar las buenas ahora, corregir el archivo y volver a importarlo: las que ya entraron saldrán como «ya estaban».") : null,
+    tabla,
+    v.recortada ? h("p", { class: "tenue pequeno" }, "Se enseñan las primeras 300 filas con algo que revisar.") : null,
+    v.nuevas > 20 ? h("p", { class: "tenue pequeno" }, `Y ${v.nuevas - 20} ${varios} más que entran sin problema.`) : null,
+    h("div", { class: "acciones" },
+      h("button", { type: "button", class: "secundario", onclick: () => { imp.vista = null; siguiente(); } }, "Volver a las columnas"),
+      v.nuevas ? h("button", { type: "button", onclick: intenta(async (ev) => {
+        const b = ev.currentTarget; b.disabled = true; b.textContent = "Importando…";
+        try {
+          const r = await api("POST", "/api/importar", pedidoImportar());
+          avisa(`Importados ${plural(r.creadas, uno, varios)}. Si algo no está bien, «Deshacer» en la lista de abajo.`);
+          Object.assign(imp, { archivo: null, analisis: null, vista: null });
+          await cargaCatalogo();
+          await repinta();
+        } catch (e) { b.disabled = false; b.textContent = `Importar ${plural(v.nuevas, uno, varios)}`; throw e; }
+      }) }, `Importar ${plural(v.nuevas, uno, varios)}`) : null)];
 }
 
 // --- Plantillas de consentimiento ---

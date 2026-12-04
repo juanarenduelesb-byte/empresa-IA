@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 101
+miembros: 102
 cohesion: 0.07
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · docs · Trabajo nocturno de Claude y Registro de decisiones
 
-101 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
+102 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 
@@ -44,6 +44,7 @@ tags:
 - [[docs/06-seguridad-y-gobierno|Seguridad, privacidad y gobierno]]
 - [[docs/18-flujo-de-calidad-y-aprendizaje|18 · Flujo de calidad y aprendizaje continuo en la oficina]]
 - [[governance/README|Gobierno, seguridad y legal]]
+- [[docs/11-cerebro-en-claude|Cerebro en Claude]]
 - [[web/README|Web para clientes (borrador)]]
 - [[claude/instrucciones-proyecto|Instrucciones del proyecto "Varios · Cerebro" en Claude]]
 - [[docs/02-arquitectura-general|Arquitectura general]]

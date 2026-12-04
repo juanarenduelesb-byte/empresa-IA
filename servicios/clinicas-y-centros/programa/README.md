@@ -39,7 +39,17 @@ Código del núcleo común de los ocho programas de la familia ([arquitectura](.
 | `centros/correo.py` | Correo de los avisos en **modo de prueba**: compone el mensaje entero con la librería estándar `email` y lo guarda en la bandeja; no sale del ordenador |
 | `centros/migraciones/0005_facturacion.sql` | Series, facturas y sus líneas (sin cambios ni borrado), configuración fiscal (VERI*FACTU solo desactivado) y registro de facturación preparado |
 | `centros/facturacion.py` | Factura simplificada y completa de un ticket, rectificativa por diferencias, desglose de IVA y exención, libro de facturas en CSV |
+| `centros/migraciones/0014_importar_exportar.sql` | Importaciones con lo que dio de alta cada una (para deshacerla) y registro de exportaciones (sin cambios ni borrado) |
+| `centros/importar.py` | Importar clientes, servicios, productos y bonos pendientes desde CSV o Excel: columnas por su título, vista previa fila a fila, todo o nada y deshacer (C1) |
+| `centros/exportar.py` | Exportar todo el centro en un ZIP con hojas CSV, `centro.json`, tablas y archivos, sin los PIN (C1) |
 | `centros/verifactu.py` | Interfaz de VERI*FACTU desactivada: sin formato hasta leer la especificación oficial de la AEAT |
+
+## Importar y exportar (C1)
+- Solo dirección, en Gestión › Importar y exportar. Orden recomendado: servicios y productos, clientes y después bonos (un bono se enlaza con su cliente por teléfono o, si no, por nombre y apellidos, y con su servicio por el nombre, sin tildes ni mayúsculas).
+- Nada se guarda hasta «Importar»: antes se ve cada fila con «Entra», «Ya estaba» (cliente con el mismo teléfono, correo o, sin ninguno de los dos, el mismo nombre; servicio o producto con el mismo nombre) o «No entra» con el motivo. Importar es todo o nada.
+- Importes como los escribe cada programa (25,50 · 25.50 € · 1.234,50), duraciones en minutos u horas (45 · 1 h 30 min · 1:30), fechas 25/03/1990, 25/03/90 o AAAA-MM-DD. Un bono pasado no es una venta: no hace ticket ni cuenta en la caja.
+- **Deshacer** quita lo que entró y nadie ha usado. Lo usado (cliente con cita, cobro, firma o ficha abierta; bono con sesiones gastadas aquí) se queda y se dice cuál. Un producto que entró con stock no se puede borrar (sus movimientos no se borran nunca): se deja a cero con su ajuste, se desactiva y su nombre queda libre.
+- **Exportar** da un ZIP con `clientes.csv`, `servicios.csv`, `productos.csv`, `bonos.csv`, `citas.csv` y `ventas.csv` (`;`, coma decimal, fechas en español; los cuatro primeros se vuelven a importar tal cual), `centro.json` y `tablas/` con todas las tablas, y `archivos/` con fotos y documentos. Sin los PIN. Cada exportación queda apuntada y no se borra.
 
 ## Horario, festivos y ausencias (B2)
 - El **horario del centro** son tramos por día de la semana (hasta 4 por día, sin pisarse). Cambiarlo no anula nada: la pantalla avisa de las citas pendientes que quedan fuera.

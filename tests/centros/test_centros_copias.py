@@ -113,9 +113,10 @@ def test_copia_antes_de_actualizar(tmp_path):
     demo.crear_demo(c, "peluqueria", hoy=date.fromisoformat(LUNES))
     c.close()
     assert copias.antes_de_actualizar(ruta) is None  # ya está al día: no hace falta
-    # Simula una base de la versión anterior (sin la tabla de copias) y un programa que trae la 13.
+    # Simula una base de la versión 12 (sin las tablas de copias ni de importar) y un programa que trae lo nuevo.
     c = sqlite3.connect(ruta)
-    c.executescript("DROP TABLE copia_config; PRAGMA user_version = 12;")
+    c.executescript("DROP TABLE copia_config; DROP TABLE importacion_alta; DROP TABLE importacion;"
+                    " DROP TABLE exportacion; PRAGMA user_version = 12;")
     c.close()
     r = copias.antes_de_actualizar(ruta, NOCHE)
     assert r["motivo"] == "actualizacion" and (tmp_path / "centro-copias" / r["nombre"]).is_file()

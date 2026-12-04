@@ -1000,3 +1000,33 @@ a.boton.secundario:hover { background: var(--fondo); border-color: var(--tenue);
 @media (max-width: 900px) { .estado-copias { flex-wrap: wrap; } .estado-copias > button { width: 100%; } }
 .form-copias .fila > label { flex: 0 1 220px; }
 .form-copias .fila .acciones-fila { margin-left: auto; }
+
+/* Importar y exportar (C1) */
+.pasos-importar { list-style: none; display: flex; gap: 8px; padding: 0; margin: 0 0 18px; flex-wrap: wrap; }
+.pasos-importar li { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--tenue); padding-right: 14px; }
+.pasos-importar li + li::before { content: ""; width: 22px; height: 1px; background: var(--linea); margin-right: 6px; }
+.pasos-importar span { width: 24px; height: 24px; border-radius: 99px; display: inline-grid; place-items: center; font-size: .78rem; font-weight: 600; border: 1px solid var(--linea); background: var(--papel); }
+.pasos-importar li.activo { color: var(--tinta); font-weight: 600; }
+.pasos-importar li.activo span { background: var(--acento); border-color: var(--acento); color: #fff; }
+.pasos-importar li.hecho span { background: var(--acento-claro); border-color: transparent; color: var(--acento-tinta); }
+.zona-archivo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 150px; padding: 24px; border: 1.5px dashed var(--linea); border-radius: var(--radio); background: var(--fondo); cursor: pointer; text-align: center; transition: border-color .15s, background .15s; }
+.zona-archivo:hover, .zona-archivo:focus-within { border-color: var(--acento); background: var(--acento-claro); }
+.zona-archivo:focus-within { outline: 2px solid var(--acento); outline-offset: 2px; }
+.zona-archivo strong { font-size: 1.02rem; }
+.zona-archivo.cargando-archivo { opacity: .7; cursor: progress; }
+.orden-importar { margin: 16px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+.fila-importar { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-end; margin: 6px 0 12px; }
+.fila-importar > label:not(.interruptor) { display: flex; flex-direction: column; gap: 6px; min-width: 180px; }
+.etiqueta-campo { display: block; font-size: .85rem; color: var(--suave); margin-bottom: 6px; }
+.tabla-columnas td { vertical-align: middle; }
+.tabla-columnas select { min-width: 220px; width: 100%; }
+.tabla-columnas td.ejemplos { max-width: 360px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabla-columnas tr.mapeada td:first-child { box-shadow: inset 3px 0 0 var(--acento); }
+.cifras-importar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 6px 0 14px; }
+.cifra-importar { border: 1px solid var(--linea); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; background: var(--papel); }
+.cifra-importar strong { font-size: 1.7rem; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.cifra-importar span { font-size: .82rem; color: var(--suave); }
+.cifra-importar.ok strong { color: var(--ok); }
+.cifra-importar.mal strong { color: var(--peligro); }
+.tabla-vista-importar td.motivo-error { color: var(--peligro); }
+@media (max-width: 760px) { .cifras-importar { grid-template-columns: 1fr; } .tabla-columnas select { min-width: 160px; } .tabla-columnas td.ejemplos { max-width: 160px; } }

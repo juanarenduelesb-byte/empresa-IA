@@ -35,8 +35,10 @@ from . import (
     copias,
     correo,
     db,
+    exportar,
     facturacion,
     formulas,
+    importar,
     odontograma,
     perfiles,
     planes,
@@ -448,6 +450,18 @@ class CopiasConfig(_Entrada):
 class Restaurar(_Entrada):
     nombre: str = Field(min_length=1, max_length=120)
     confirmo: Literal[True]
+
+
+class ArchivoImportar(_Entrada):
+    nombre: str = Field(min_length=1, max_length=200)
+    contenido_base64: str = Field(min_length=1, max_length=7_000_000)  # 5 MB en base64
+    hoja: str | None = Field(default=None, max_length=120)
+
+
+class Importacion(ArchivoImportar):
+    tipo: Literal["clientes", "servicios", "productos", "bonos"]
+    columnas: dict[Annotated[str, Field(max_length=60)], Annotated[int, Field(ge=0, le=500)]] = Field(max_length=40)
+    con_titulos: bool = True
 
 
 # --- Ayudas -------------------------------------------------------------------------------------------------
@@ -1794,6 +1808,50 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         estado._perfil = None
         estado.sesiones.clear()
         return r
+
+    # --- Importar y exportar (C1): solo dirección ---
+
+    def _perfil_o_nada():
+        return estado.perfil()
+
+    @app.post("/api/importar/analizar")
+    def analizar_importacion(datos: ArchivoImportar, s: Ses, conn: Conn):
+        direccion(s)
+        return importar.analizar(datos.contenido_base64, datos.nombre, datos.hoja, _perfil_o_nada())
+
+    @app.post("/api/importar/vista")
+    def vista_importacion(datos: Importacion, s: Ses, conn: Conn):
+        direccion(s)
+        leido = importar.leer(datos.contenido_base64, datos.nombre, datos.hoja)
+        v = importar.vista(conn, datos.tipo, leido["filas"], datos.columnas, datos.con_titulos, _perfil_o_nada())
+        return importar.resumen_vista(v)
+
+    @app.post("/api/importar", status_code=201)
+    def hacer_importacion(datos: Importacion, s: Ses, conn: Conn):
+        direccion(s)
+        leido = importar.leer(datos.contenido_base64, datos.nombre, datos.hoja)
+        return importar.importar(conn, datos.tipo, leido["filas"], datos.columnas, datos.nombre, s.persona_id,
+                                 leido["hoja"], datos.con_titulos, _perfil_o_nada())
+
+    @app.get("/api/importaciones")
+    def ver_importaciones(s: Ses, conn: Conn):
+        direccion(s)
+        return {"importaciones": importar.historial(conn), "exportaciones": exportar.historial(conn)}
+
+    @app.post("/api/importaciones/{importacion_id}/deshacer", status_code=201)
+    def deshacer_importacion(importacion_id: int, s: Ses, conn: Conn):
+        direccion(s)
+        return importar.deshacer(conn, importacion_id, s.persona_id)
+
+    @app.get("/api/exportar.zip")
+    def exportar_centro(s: Ses, conn: Conn):
+        direccion(s)
+        perfil = _perfil_o_nada()
+        etiquetas = {c.clave: c.etiqueta for c in perfil.campos_ficha} if perfil else {}
+        sensibles = bool(perfil and any(c.sensible for c in perfil.campos_ficha))
+        nombre, contenido = exportar.exportar(conn, s.persona_id, carpeta_archivos, etiquetas, sensibles)
+        return Response(contenido, media_type="application/zip", headers={
+            "Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store"})
 
     # --- Interfaz ---
 

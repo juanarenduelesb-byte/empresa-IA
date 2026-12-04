@@ -1,0 +1,198 @@
+"""Exportar todo el centro (C1, N22): portabilidad en CSV y JSON, en un ZIP que se descarga desde Gestión.
+
+Dentro del ZIP:
+- Hojas para personas, en CSV con `;`, coma decimal y fechas 25/03/2027 (las abre bien una hoja de cálculo en
+  español): clientes, servicios, productos, bonos con sesiones, citas y ventas. Las de clientes, servicios,
+  productos y bonos llevan los mismos títulos que entiende la importación, así que sirven para pasar a otro
+  centro o volver a cargar los datos.
+- `centro.json`: todas las tablas tal cual, con sus claves, para otro programa (las imágenes de las firmas, en
+  base64). Sin los PIN: lo único que no sale del centro.
+- `tablas/`: las mismas tablas en CSV, una por archivo.
+- `archivos/`: las fotos y documentos de las fichas con su huella SHA-256 como nombre.
+
+Cada exportación queda apuntada (quién y cuándo) y no se borra: lleva datos de salud en los sectores clínicos.
+"""
+
+from __future__ import annotations
+
+import base64
+import csv
+import io
+import json
+import sqlite3
+import zipfile
+from datetime import date, datetime
+from pathlib import Path
+
+from .db import version
+
+FORMATO = "varios-centros/1"
+OCULTAS = {("persona", "pin_hash")}
+SIN_EXPORTAR = {"importacion_alta"}  # interna: solo sirve para deshacer una importación en este mismo centro
+
+
+def _ahora() -> datetime:
+    return datetime.now().replace(microsecond=0)
+
+
+def _euros(cent: int | None) -> str:
+    if cent is None:
+        return ""
+    signo = "-" if cent < 0 else ""
+    return f"{signo}{abs(cent) // 100},{abs(cent) % 100:02d}"
+
+
+def _fecha(iso: str | None) -> str:
+    if not iso:
+        return ""
+    try:
+        d = date.fromisoformat(iso[:10])
+    except ValueError:
+        return iso
+    return d.strftime("%d/%m/%Y") + (f" {iso[11:16]}" if len(iso) > 10 else "")
+
+
+def _texto(v) -> str:
+    v = "" if v is None else str(v)
+    return "'" + v if v[:1] in ("=", "+", "-", "@") else v  # que la hoja no lo tome por una fórmula
+
+
+def _csv(titulos: list[str], filas) -> bytes:
+    salida = io.StringIO()
+    w = csv.writer(salida, delimiter=";", lineterminator="\r\n")
+    w.writerow(titulos)
+    for f in filas:
+        w.writerow([_texto(x) if isinstance(x, str) else ("" if x is None else x) for x in f])
+    return ("﻿" + salida.getvalue()).encode("utf-8")  # con BOM: Excel lo abre con las tildes bien
+
+
+def tablas(conn: sqlite3.Connection) -> list[str]:
+    return [f["name"] for f in conn.execute(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
+        if f["name"] not in SIN_EXPORTAR]
+
+
+def _columnas(conn: sqlite3.Connection, tabla: str) -> list[str]:
+    return [c["name"] for c in conn.execute(f"PRAGMA table_info({tabla})") if (tabla, c["name"]) not in OCULTAS]
+
+
+def _valor_json(v):
+    if isinstance(v, bytes):
+        return {"base64": base64.b64encode(v).decode()}
+    return v
+
+
+def _hojas(conn: sqlite3.Connection, ficha_etiquetas: dict[str, str]) -> dict[str, bytes]:
+    hojas = {}
+    claves_ficha = list(ficha_etiquetas)
+    filas = []
+    for c in conn.execute("SELECT * FROM cliente ORDER BY nombre, apellidos, id"):
+        ficha = json.loads(c["ficha"] or "{}")
+        filas.append([c["id"], c["nombre"], c["apellidos"], c["telefono"], c["email"], _fecha(c["fecha_nacimiento"]),
+                      "sí" if c["acepta_comunicaciones"] else "no", c["avisos"], c["notas"], c["fiscal_nif"],
+                      c["fiscal_direccion"], _fecha(c["creado"])]
+                     + [("sí" if ficha.get(k) else "no") if isinstance(ficha.get(k), bool) else ficha.get(k)
+                        for k in claves_ficha])
+    hojas["clientes.csv"] = _csv(["Código", "Nombre", "Apellidos", "Teléfono", "Correo", "Fecha de nacimiento",
+                                  "Acepta comunicaciones", "Alergias", "Notas", "NIF", "Dirección", "Alta"]
+                                 + [ficha_etiquetas[k] for k in claves_ficha], filas)
+    hojas["servicios.csv"] = _csv(
+        ["Servicio", "Duración", "Precio", "Activo"],
+        ([s["nombre"], s["duracion_min"], _euros(s["precio_cent"]), "sí" if s["activo"] else "no"]
+         for s in conn.execute("SELECT * FROM servicio ORDER BY nombre")))
+    hojas["productos.csv"] = _csv(
+        ["Producto", "Precio", "Stock", "Stock mínimo", "Activo"],
+        ([p["nombre"], _euros(p["precio_cent"]), p["stock"], p["stock_minimo"], "sí" if p["activo"] else "no"]
+         for p in conn.execute("SELECT * FROM producto ORDER BY nombre")))
+    hojas["bonos.csv"] = _csv(
+        ["Cliente", "Teléfono", "Servicio", "Sesiones", "Usadas", "Quedan", "Precio", "Fecha de venta", "Caduca",
+         "Anulado"],
+        ([f"{b['nombre']} {b['apellidos'] or ''}".strip(), b["telefono"], b["servicio"], b["sesiones_total"],
+          b["sesiones_usadas"], b["sesiones_total"] - b["sesiones_usadas"], _euros(b["precio_cent"]),
+          _fecha(b["vendido"]), _fecha(b["caduca"]), "sí" if b["anulado"] else "no"]
+         for b in conn.execute(
+             "SELECT b.*, c.nombre, c.apellidos, c.telefono, s.nombre AS servicio FROM bono b"
+             " JOIN cliente c ON c.id = b.cliente_id JOIN servicio s ON s.id = b.servicio_id ORDER BY b.vendido")))
+    hojas["citas.csv"] = _csv(
+        ["Día y hora", "Hasta", "Cliente", "Código de cliente", "Servicio", "Profesional", "Sala", "Estado", "Notas"],
+        ([_fecha(x["inicio"]), x["fin"][11:16], f"{x['cn']} {x['ca'] or ''}".strip(), x["cliente_id"], x["sn"],
+          x["pn"], x["sala"], x["estado"].replace("_", " "), x["notas"]]
+         for x in conn.execute(
+             "SELECT ci.*, c.nombre AS cn, c.apellidos AS ca, s.nombre AS sn, p.nombre AS pn, sa.nombre AS sala"
+             " FROM cita ci JOIN cliente c ON c.id = ci.cliente_id JOIN servicio s ON s.id = ci.servicio_id"
+             " JOIN persona p ON p.id = ci.persona_id LEFT JOIN sala sa ON sa.id = ci.sala_id ORDER BY ci.inicio")))
+    hojas["ventas.csv"] = _csv(
+        ["Ticket", "Fecha", "Cliente", "Tipo", "Concepto", "Cantidad", "Precio", "Total", "Profesional", "Anulado"],
+        ([v["numero"], _fecha(v["fecha"]), f"{v['cn'] or ''} {v['ca'] or ''}".strip(), v["tipo"], v["descripcion"],
+          v["cantidad"], _euros(v["precio_unit_cent"]), _euros(v["total_cent"]), v["pn"],
+          "sí" if v["anulado"] else "no"]
+         for v in conn.execute(
+             "SELECT t.numero, t.fecha, t.anulado, c.nombre AS cn, c.apellidos AS ca, l.*, p.nombre AS pn"
+             " FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id LEFT JOIN cliente c ON c.id = t.cliente_id"
+             " LEFT JOIN persona p ON p.id = l.persona_id ORDER BY t.fecha, t.id, l.id")))
+    return hojas
+
+
+LEEME = """Exportación completa del centro «{centro}» ({sector}), hecha el {cuando} por {quien}.
+
+Hojas para abrir con Excel, Numbers o LibreOffice (separadas por punto y coma):
+  clientes.csv   Fichas de clientes ({clientes}).
+  servicios.csv  Servicios y precios.
+  productos.csv  Productos, precio y stock.
+  bonos.csv      Bonos con las sesiones usadas y las que quedan.
+  citas.csv      Todas las citas.
+  ventas.csv     Lo cobrado, línea a línea (las facturas, en Caja › Facturas › Libro de facturas).
+Las de clientes, servicios, productos y bonos se pueden volver a cargar en Gestión › Importar y exportar.
+
+Para otro programa:
+  centro.json    Todas las tablas con sus claves (formato {formato}, versión de la base {version}).
+  tablas/        Las mismas tablas, una por archivo CSV.
+  archivos/      Fotos y documentos de las fichas; el nombre de cada uno es su huella SHA-256
+                 (columna sha256 de la tabla archivo_cliente).
+
+Los PIN del equipo no se exportan. Este archivo lleva datos personales{salud}: guárdalo en un sitio
+seguro y bórralo cuando ya no haga falta.
+"""
+
+
+def exportar(conn: sqlite3.Connection, persona_id: int, carpeta_archivos: Path | None = None,
+             ficha_etiquetas: dict[str, str] | None = None, sensibles: bool = False,
+             ahora: datetime | None = None) -> tuple[str, bytes]:
+    """Devuelve (nombre del archivo, bytes del ZIP) y apunta la exportación."""
+    ahora = ahora or _ahora()
+    centro = conn.execute("SELECT * FROM centro WHERE id = 1").fetchone()
+    quien = conn.execute("SELECT nombre FROM persona WHERE id = ?", (persona_id,)).fetchone()
+    n_clientes = conn.execute("SELECT COUNT(*) FROM cliente").fetchone()[0]
+    datos = {"formato": FORMATO, "version_base": version(conn), "exportado": ahora.isoformat(), "tablas": {}}
+    zbuf = io.BytesIO()
+    with zipfile.ZipFile(zbuf, "w", zipfile.ZIP_DEFLATED) as z:
+        for nombre, contenido in _hojas(conn, ficha_etiquetas or {}).items():
+            z.writestr(nombre, contenido)
+        for t in tablas(conn):
+            cols = _columnas(conn, t)
+            filas = conn.execute(f"SELECT {', '.join(cols)} FROM {t} ORDER BY rowid").fetchall()  # noqa: S608
+            datos["tablas"][t] = [{c: _valor_json(f[c]) for c in cols} for f in filas]
+            z.writestr(f"tablas/{t}.csv", _csv(cols, ([("(imagen en centro.json)" if isinstance(f[c], bytes)
+                                                         else f[c]) for c in cols] for f in filas)))
+        z.writestr("centro.json", json.dumps(datos, ensure_ascii=False, indent=1))
+        if carpeta_archivos is not None:
+            for a in conn.execute("SELECT DISTINCT sha256 FROM archivo_cliente"):
+                ruta = Path(carpeta_archivos) / a["sha256"][:2] / a["sha256"]
+                if ruta.is_file():
+                    z.write(ruta, f"archivos/{a['sha256']}")
+        z.writestr("LEEME.txt", LEEME.format(
+            centro=centro["nombre"] if centro else "", sector=centro["sector"] if centro else "",
+            cuando=ahora.strftime("%d/%m/%Y a las %H:%M"), quien=quien["nombre"] if quien else "",
+            clientes=n_clientes, formato=FORMATO, version=version(conn),
+            salud=" y de salud" if sensibles else "").replace("\n", "\r\n"))
+    contenido = zbuf.getvalue()
+    conn.execute("INSERT INTO exportacion (persona_id, momento, tamano, clientes) VALUES (?, ?, ?, ?)",
+                 (persona_id, ahora.isoformat(), len(contenido), n_clientes))
+    nombre = f"centro-exportacion-{ahora.strftime('%Y%m%d-%H%M')}.zip"
+    return nombre, contenido
+
+
+def historial(conn: sqlite3.Connection) -> list[dict]:
+    return [dict(f) for f in conn.execute(
+        "SELECT e.momento, e.tamano, e.clientes, p.nombre AS persona FROM exportacion e"
+        " JOIN persona p ON p.id = e.persona_id ORDER BY e.id DESC LIMIT 20")]

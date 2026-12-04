@@ -28,7 +28,7 @@ Cuando Juan dice «lanza la noche», Claude:
 | Fase | Noche | Contenido | Estado |
 |---|---|---|---|
 | A · Clínicas y centros | 1 | Primera base: datos, agenda, caja, peluquería, estética, dental y facturación | Hecha (verde: base sin pulir) |
-| A | 2 | Pantallas profesionales y Peluquería, Estética y Dental terminados | Lanzada el 03/12 para la noche del 3 al 4 |
+| A | 2 | Pantallas profesionales y Peluquería, Estética y Dental terminados | Hecha (7 de 7; los tres sectores en ✔ salvo VERI*FACTU e impuestos; queda P5 y N23 por revisión humana; [informe](../docs/informes/2026-12-04.md)) |
 | A | 3 | Fisio y Nutrición terminados, roles y cierre por inactividad | Sin lanzar |
 | A | 4 | Psicología y Veterinaria terminados, copias e importar | Sin lanzar |
 | A | 5 | Fit terminado (clases, reservas online, cuotas y remesas SEPA) | Sin lanzar |

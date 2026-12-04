@@ -67,7 +67,7 @@ Formas de trabajar que se pueden repetir y revisar. Las usan los agentes de la o
 | [Plan de éxito del cliente](plan-exito-cliente.md) | Al firmar un diagnóstico o un piloto. | exito |
 | [Revisión de valor con el cliente](revision-valor.md) | Cada trimestre en Operar y al cerrar un piloto. | exito |
 | [Salud de la cuenta](salud-cuenta.md) | Cada mes por cliente. | — |
-| [Inventario y clasificación de sistemas de IA](inventario-ia.md) | Al empezar con un cliente y cada vez que cambia un uso de IA. | cump |
-| [Registro de actividades de tratamiento](registro-tratamientos.md) | Al definir cualquier tratamiento de datos personales. | cump |
-| [Programa de alfabetización en IA](alfabetizacion-ia.md) | Para Varios y como base de la oferta de formación a clientes. | cump |
+| [Inventario y clasificación de sistemas de IA](inventario-ia.md) | Al empezar con un cliente y cada vez que cambia un uso de IA. | leg, cump |
+| [Registro de actividades de tratamiento](registro-tratamientos.md) | Al definir cualquier tratamiento de datos personales. | leg, cump |
+| [Programa de alfabetización en IA](alfabetizacion-ia.md) | Para Varios y como base de la oferta de formación a clientes. | leg, cump |
 | [Matriz obligación → control → evidencia](matriz-cumplimiento.md) | Por cada norma que aplique a Varios o a un cliente. | cump |

@@ -37,9 +37,9 @@
 
 ## Calidad, seguridad y legal
 
-- [Calidad y riesgo](calj.md) · jefe: Ser el filtro más exigente de la oficina: fijar criterios de aceptación y revisar cada entregable con una rúbrica, devolviéndolo las veces que haga falta, hasta que merece llegar a un socio.
-- [Seguridad](sec.md): Que ningún cliente vea datos de otro, que los secretos no se filtren y que la IA no obedezca instrucciones escondidas.
-- [Legal y privacidad](leg.md): Mapear obligaciones (RGPD, Reglamento de IA, DORA, NIS2 y sectoriales), preparar preguntas para el abogado y borradores de cláusulas para revisión.
+- [Calidad y riesgo](calj.md) · jefe: Ser el filtro más exigente de la oficina: fijar criterios de aceptación comprobables y revisar cada entregable con la rúbrica, devolviéndolo las veces que haga falta, hasta que merece llegar a un socio. Coordina a Seguridad y a Legal cuando el riesgo lo pide.
+- [Seguridad](sec.md): Que ningún cliente vea datos de otro, que los secretos no se filtren y que la IA no obedezca instrucciones escondidas: modelo de amenazas antes del código, controles en varias capas y pruebas negativas que bloquean la fusión.
+- [Legal y privacidad](leg.md): Mapear obligaciones (RGPD, LOPDGDD, Reglamento de IA, DORA, NIS2, ENS y sectoriales) con artículo y vigencia, convertir cada una en un control con su evidencia, y preparar borradores y preguntas para el abogado. Nada de lo suyo es asesoría jurídica: todo es borrador para un profesional y los socios.
 - [Cumplimiento normativo](cump.md): Convertir cada obligación (Reglamento de IA, RGPD, DORA, ENS, NIS2 y sectoriales) en un control con su evidencia, y tener a Varios listo para una auditoría o un cuestionario de un cliente regulado.
 
 ## Administración

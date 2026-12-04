@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 11
-miembros: 41
-cohesion: 0.25
+miembros: 42
+cohesion: 0.24
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 11 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Varios — repositorio maestro
 
-41 nodos agrupados por el algoritmo de Louvain. Cohesión 0.25.
+42 nodos agrupados por el algoritmo de Louvain. Cohesión 0.24.
 
 ## Documentos
 
@@ -29,11 +29,11 @@ tags:
 - [[docs/atlas/README|Atlas de diagramas]]
 - [[docs/fuentes/07_07_infraestructura_portabilidad|Infraestructura portabilidad]]
 - [[docs/fuentes/08_08_ciclo_vida_proyecto|Ciclo vida proyecto]]
-- [[docs/atlas/02-flujo-ceo|02 · Flujo completo del CEO digital]]
-- [[docs/atlas/04-ejecucion|04 · Ejecución: motor de procesos, agentes y herramientas]]
 - [[docs/atlas/05-gateway|05 · Puerta de herramientas]]
-- [[docs/atlas/16-estados|16 · Estados de un encargo]]
+- [[docs/atlas/02-flujo-ceo|02 · Flujo completo del CEO digital]]
 - [[docs/atlas/09-calidad|09 · Calidad, evaluación y aprobación humana]]
+- [[docs/atlas/04-ejecucion|04 · Ejecución: motor de procesos, agentes y herramientas]]
+- [[docs/atlas/16-estados|16 · Estados de un encargo]]
 - [[docs/atlas/03-decisiones-ceo|03 · Las cinco decisiones del CEO]]
 - [[docs/atlas/00-arquitectura|00 · Arquitectura del cerebro digital]]
 - [[docs/atlas/15-componentes|15 · Conversación entre componentes]]
@@ -41,16 +41,20 @@ tags:
 - [[docs/atlas/14-incidentes|14 · Operación y respuesta a incidentes]]
 - [[docs/05-agentes-procesos-e-integraciones|Agentes, procesos e integraciones]]
 - [[docs/atlas/10-cambios-modelos|10 · Cambios y elección de modelos de IA]]
-- [[docs/atlas/11-infraestructura|11 · Infraestructura, desarrollo y portabilidad]]
 - [[docs/14-reglas-del-ceo|Reglas del CEO digital]]
+- [[docs/atlas/11-infraestructura|11 · Infraestructura, desarrollo y portabilidad]]
 - [[docs/04-motor-de-conocimiento|Motor de conocimiento]]
 - [[docs/01-vision-y-modelo-operativo|Visión y modelo operativo]]
 - [[docs/07-calidad-infraestructura-y-operacion|Calidad, infraestructura y operación]]
 - [[docs/atlas/13-ciclo-dato|13 · Ciclo de vida de un dato]]
 - [[docs/06-seguridad-y-gobierno|Seguridad, privacidad y gobierno]]
-- [[docs/18-flujo-de-calidad-y-aprendizaje|18 · Flujo de calidad y aprendizaje continuo en la oficina]]
 - [[governance/README|Gobierno, seguridad y legal]]
 - [[docs/atlas/06-fallos|06 · Fallos, reintentos y recuperación]]
 - [[docs/02-arquitectura-general|Arquitectura general]]
 - [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
+- [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
 - [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]
+
+## Habilidades
+
+- [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]

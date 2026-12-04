@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 14
-miembros: 13
-cohesion: 0.28
+miembros: 12
+cohesion: 0.26
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 14 · claude/habilidades · Diseño y experiencia y Diseñador de producto y experiencia (UX)
 
-13 nodos agrupados por el algoritmo de Louvain. Cohesión 0.28.
+12 nodos agrupados por el algoritmo de Louvain. Cohesión 0.26.
 
 ## Documentos
 
@@ -18,10 +18,6 @@ tags:
 - [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
 - [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
 - [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
-
-## Agentes
-
-- [[knowledge/agentes/ux|Diseño y experiencia]]
 
 ## Especialistas
 

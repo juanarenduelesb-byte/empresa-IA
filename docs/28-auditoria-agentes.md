@@ -118,9 +118,9 @@ De 34 agentes se proponen mantener 22, fusionar 5 y retirar 7. De 65 habilidades
 | Plan de éxito del cliente (`plan-exito-cliente`) | exito | mantener | P38 · Clientes con plan de éxito firmado al empezar el diagnóstico o el piloto |
 | Revisión de valor con el cliente (`revision-valor`) | exito | mantener | P37 · Revisiones con la métrica firmada medida frente a la línea base · Absorbe «salud-cuenta». |
 | Salud de la cuenta (`salud-cuenta`) | — | fusionar | Con **revision-valor**. Mide lo mismo que la revisión de valor con otra frecuencia (mensual frente a trimestral). Sin clientes, una sola habilidad con indicadores mensuales basta. |
-| Inventario y clasificación de sistemas de IA (`inventario-ia`) | cump | mantener | P16, P19 · Usos de IA inventariados y clasificados por riesgo con fuente |
-| Registro de actividades de tratamiento (`registro-tratamientos`) | cump | mantener | P24 · Tratamientos con finalidad, base y plazo de conservación |
-| Programa de alfabetización en IA (`alfabetizacion-ia`) | cump | mantener | P19 · Personas de Varios con la formación del art. 4 registrada |
+| Inventario y clasificación de sistemas de IA (`inventario-ia`) | leg, cump | mantener | P16, P19 · Usos de IA inventariados y clasificados por riesgo con fuente |
+| Registro de actividades de tratamiento (`registro-tratamientos`) | leg, cump | mantener | P24 · Tratamientos con finalidad, base y plazo de conservación |
+| Programa de alfabetización en IA (`alfabetizacion-ia`) | leg, cump | mantener | P19 · Personas de Varios con la formación del art. 4 registrada |
 | Matriz obligación → control → evidencia (`matriz-cumplimiento`) | cump | fusionar | Con **mapa-obligaciones**. La matriz obligación → control → evidencia es el mapa de obligaciones con dos columnas más; mantener las dos crea dos listas que se desincronizan. |
 
 ## Cobertura de los procesos si se aprueba
@@ -176,7 +176,7 @@ Procesos con un solo agente: P04, P06, P08, P12, P13, P16, P18, P20, P21, P22, P
 - **Registro de decisiones** pasa a **Plan y seguimiento**.
 - **Validación** pasa a **Jefe comercial**.
 - **Contenido** pasa a **Jefe comercial**.
-- **Cumplimiento normativo** pasa a **Legal y privacidad**, que recibe `inventario-ia`, `registro-tratamientos`, `alfabetizacion-ia`.
+- **Cumplimiento normativo** pasa a **Legal y privacidad**.
 - **Costes** pasa a **Director financiero**.
 - Se marcan como retirados, sin borrar su ficha: Administración, Contabilidad y facturación, Experto en sanidad privada, Experto en asesorías y despachos, Experto en servicios financieros, Experto en industria, Experto en logística.
 - Las habilidades fusionadas se unen a su destino: `adr` en `decision-registro`; `salud-cuenta` en `revision-valor`; `matriz-cumplimiento` en `mapa-obligaciones`.

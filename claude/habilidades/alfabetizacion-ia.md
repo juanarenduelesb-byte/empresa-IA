@@ -1,7 +1,7 @@
 ---
 tipo: "habilidad"
 id: "alfabetizacion-ia"
-usan: 1
+usan: 2
 estado: "draft"
 tags:
   - "habilidad"
@@ -33,4 +33,5 @@ Programa con contenidos por perfil y registro de evidencias.
 
 ## Quién la usa
 
+- [Legal y privacidad](../../knowledge/agentes/leg.md)
 - [Cumplimiento normativo](../../knowledge/agentes/cump.md)

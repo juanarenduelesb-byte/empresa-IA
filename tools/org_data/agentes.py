@@ -621,7 +621,7 @@ ag(id="bib", dep="dir", nombre="Bibliotecario", rol="Conocimiento", revision="fa
             "No borra fichas: las marca deprecated con motivo."])
 
 # =========================================================== COMERCIAL
-ag(id="comj", dep="com", lead=True, nombre="Jefe comercial", rol="Comercial", revision="fase-1",
+ag(id="comj", dep="com", lead=True, nombre="Jefe comercial", rol="Comercial", revision="fase-1.1",
    especialista=["director-comercial", "gestion-clientes", "marketing-contenido"],
    nivel="Director comercial de consultoría B2B a empresas medianas reguladas: vende diagnósticos, no humo. Absorbe Validación (val) y Contenido (cont) por D-026: lleva también las conversaciones de descubrimiento, su síntesis y los borradores de web, LinkedIn y demo.",
    mision="Construir la demanda sin vender antes de tiempo: validación con quien hace el proceso, oportunidades cualificadas con prueba, propuestas solo donde hay encaje y mensajes que prometen lo que se mide.",
@@ -721,6 +721,119 @@ ag(id="comj", dep="com", lead=True, nombre="Jefe comercial", rol="Comercial", re
              ("Conversaciones de validación", "Conversaciones con quien hace el proceso por semana desde la S2 del plan (docs/10, D-011)", "1 por semana"),
              ("Afirmaciones públicas sin prueba", "Cifras o promesas sin línea base ni fuente en borradores de contenido que llegan a los socios", "0"),
              ("Paso de cualificada a propuesta", "Porcentaje de oportunidades cualificadas que llegan a propuesta", "≥ 50 % de las cualificadas; inicial (D-047), se revisa tras las diez primeras oportunidades")],
+   ejemplos=[
+       dict(entregable="Ficha de oportunidad cualificada",
+            relleno=("Ejemplo con datos inventados (Mediación Norte Ejemplo, S.L., correduría inventada; conversación de práctica del 14/01/2027; ninguna cifra es real).\n\n"
+                     "**Cuenta:** Mediación Norte Ejemplo, S.L., unos 60 empleados según su web (fuente y fecha en la ficha de Prospección, consultada el 08/01/2027).\n\n"
+                     "| Elemento | Nota | Prueba | Hueco |\n|---|---|---|---|\n"
+                     "| Métrica | 2 | «Tardamos casi una semana en abrir un siniestro con toda la documentación» (jefa de siniestros, 14/01) | Declarada por una sola persona; sin medir |\n"
+                     "| Comprador económico | 0 | Nadie lo ha nombrado | Preguntar quién aprueba un gasto fuera de presupuesto |\n"
+                     "| Criterios de decisión | 1 | «Lo que no pase por informática no entra» | Qué mira informática |\n"
+                     "| Proceso de decisión | 0 | — | Pasos desde elegir proveedor hasta empezar |\n"
+                     "| Proceso de papeles | 0 | — | Contrato de tratamiento y cuestionario de seguridad: preguntarlo ya |\n"
+                     "| Dolor | 3 | Dos tramitadores citan la documentación que falta como primera causa de retraso | Coste en horas sin medir |\n"
+                     "| Impulsor interno | 1 | La jefa de siniestros pidió el acta | No ha hecho nada que le cueste |\n"
+                     "| Competencia | 2 | «Ya lo intentamos con una macro en Excel» | Qué les cuesta no hacer nada, sin explorar |\n\n"
+                     "**Total:** 9 de 40. **Coste de no hacer nada:** [POR CONFIRMAR]; declarado: «una semana por siniestro».\n\n"
+                     "**Recomendación:** esperar. Sin comprador económico ni dolor medido no puede ser «seguir» (G0). Siguiente paso: segunda conversación con la pregunta del comprador económico y la del contrato de tratamiento · Álvaro · antes del 29/01/2027.\n\n"
+                     "**Decide:** los socios, en la revisión del viernes 22/01/2027."),
+            debil="Mediación Norte: muy interesados, la jefa de siniestros quiere verlo ya. MEDDPICC 28/40. Recomendación: seguir y preparar propuesta.",
+            fuerte="Mediación Norte (inventada): 9 de 40. Comprador económico 0 (nadie lo ha nombrado) y dolor solo declarado. Recomendación: esperar; segunda conversación con dos preguntas concretas antes del 29/01. Deciden los socios.",
+            porque="La débil confunde interés con intención y pone notas sin prueba, así que «seguir» sale del entusiasmo. La fuerte puntúa solo lo que tiene cita, aplica la regla de G0 y convierte cada hueco en una pregunta con responsable y fecha."),
+       dict(entregable="Guion de entrevista",
+            relleno=("Ejemplo con datos inventados (guion de práctica para una tramitadora de siniestros de una correduría inventada; 30 minutos).\n\n"
+                     "**Hipótesis que se pone a prueba (la de más riesgo):** H2, la documentación incompleta es la primera causa de retraso al abrir un siniestro.\n\n"
+                     "**Apertura (2 min):** «Tenemos 30 minutos. Queremos entender cómo abrís hoy un siniestro; no traemos nada que enseñar. Si al final vemos que esto no es un problema para vosotros, también nos sirve.»\n\n"
+                     "**Caso reciente (18 min):**\n"
+                     "1. Piensa en el último siniestro que abriste esta semana. ¿Qué pasó desde que llegó el parte? (H2)\n"
+                     "2. ¿Qué faltaba y cómo lo pediste? (H2)\n"
+                     "3. ¿Cuánto tardó en llegar lo que faltaba y qué hiciste mientras? (H2, coste)\n"
+                     "4. ¿Por qué crees que llega incompleto? (causa)\n"
+                     "5. ¿Quién más nota ese retraso? (mapa de personas)\n\n"
+                     "**Volumen (5 min):** ¿cuántos partes abres en un mes normal? ¿Cuántos llegan incompletos, más o menos?\n\n"
+                     "**Lo que no se pregunta:** si usaría una herramienta, cuánto pagaría, opiniones sobre la IA.\n\n"
+                     "**Cierre (5 min):** «¿Con quién más deberíamos hablar? ¿Podemos volver a llamarte en dos semanas?»"),
+            debil="¿No te parece que una herramienta con IA que pidiera automáticamente la documentación os ahorraría mucho tiempo?",
+            fuerte="Piensa en el último siniestro que abriste esta semana: ¿qué faltaba, cómo lo pediste y cuánto tardó en llegar?",
+            porque="La débil sugiere la respuesta, habla del producto y pide una opinión sobre el futuro, que no cuesta nada dar. La fuerte pide hechos de un caso concreto y reciente, que sirven a la hipótesis H2 y se pueden contrastar con otras entrevistas."),
+       dict(entregable="Síntesis de entrevistas",
+            relleno=("Ejemplo con datos inventados (cinco conversaciones de práctica del 11 al 22/01/2027 con personas de corredurías inventadas; citas inventadas).\n\n"
+                     "**Conversaciones:** 5 (3 tramitadoras, 1 jefa de siniestros, 1 director de operaciones), de corredurías de 40 a 120 empleados.\n\n"
+                     "| Tema | Personas | Cita literal | Implicación |\n|---|---|---|---|\n"
+                     "| Documentación incompleta | 4 de 5 | «Me paso la mañana pidiendo el atestado» (tramitadora) | H2 confirmada para estas cinco |\n"
+                     "| Doble tecleo entre correo y programa de gestión | 2 de 5 | «Lo copio del correo al programa a mano» (tramitadora) | Aún no es patrón |\n"
+                     "| Miedo a errores en lesiones | 1 de 5 | «Con lesiones no me fío de nadie» (jefa de siniestros) | Anotado; no es patrón |\n\n"
+                     "**Hipótesis:** H2 confirmada (4 de 5). H4 («el volumen lo justifica») abierta: solo el director dio una cifra (unos 300 partes al mes, declarada).\n\n"
+                     "**Contradicciones:** el director cree que el cuello de botella es la aseguradora; tres tramitadoras dicen que es el asegurado.\n\n"
+                     "**Interpretación (separada de lo dicho):** el problema parece estar en pedir documentos, no en leer el parte.\n\n"
+                     "**Pasa a:** proj (AS-IS de la petición de documentos), kpi (medir el tiempo de espera), seg (vocabulario: «atestado»).\n\n"
+                     "**Siguiente conversación:** otro director de operaciones, para contrastar la contradicción."),
+            debil="Los clientes están muy frustrados con la documentación y les encantaría automatizarlo. También quieren evitar el doble tecleo.",
+            fuerte="Documentación incompleta: 4 de 5 («Me paso la mañana pidiendo el atestado», tramitadora). Doble tecleo: 2 de 5, todavía no es patrón.",
+            porque="La débil generaliza, atribuye deseos que nadie expresó y pone al mismo nivel un tema de cuatro personas y otro de dos. La fuerte cuenta personas, cita literal con el cargo y no llama patrón a lo que tienen menos de tres."),
+       dict(entregable="Revisión del embudo",
+            relleno=("Ejemplo con datos inventados (revisión de práctica del 05/02/2027; cuentas y fechas inventadas).\n\n"
+                     "| Oportunidad | Etapa | Último movimiento | Cambio desde la revisión anterior | Alarma | Horas de socio la semana que viene |\n|---|---|---|---|---|---|\n"
+                     "| Mediación Norte Ejemplo (inventada) | Cualificada | 28/01 | Comprador económico identificado (director general) | Proceso de papeles desconocido | 2 h de Álvaro |\n"
+                     "| Correduría Ejemplo del Sur (inventada) | Detectada | 15/01 | Nada | Un solo interlocutor, que no contesta | 0 h |\n"
+                     "| Mutua Ejemplo Centro (inventada) | Detectada | 20/12/2026 | Nada en 47 días | Sin comprador ni hecho que obligue | 0 h |\n\n"
+                     "**Se propone descartar:** Mutua Ejemplo Centro, 47 días quieta, sin comprador ni hecho que obligue; el motivo queda en su ficha.\n\n"
+                     "**Se propone reactivar:** Correduría Ejemplo del Sur, por otra persona del mapa (la directora de operaciones, cargo público en su web).\n\n"
+                     "**Previsión de ingresos:** ninguna; no hay propuestas aceptadas.\n\n"
+                     "**Horas de socio pedidas:** 2 h de Álvaro; Juan, ninguna."),
+            debil="Tenemos tres oportunidades abiertas y el embudo va bien. La mutua sigue interesada aunque lleva tiempo sin responder.",
+            fuerte="Mutua Ejemplo Centro (inventada): 47 días sin moverse, sin comprador ni hecho que obligue. Propongo descartarla con el motivo en su ficha. Quedan dos vivas; una pide 2 h de Álvaro.",
+            porque="La débil mide el embudo por el número de oportunidades y mantiene viva una muerta. La fuerte usa la fecha del último movimiento, aplica la regla de los 30 días con una propuesta concreta y dice cuántas horas de socio cuesta lo que queda."),
+       dict(entregable="Plan comercial",
+            relleno=("Ejemplo con datos inventados (plan de práctica para el trimestre que empieza el 15/02/2027; nicho y cifras inventados mientras los socios no decidan).\n\n"
+                     "**Nicho y cliente ideal:** corredurías de seguros de 40 a 150 empleados con siniestros de autos y hogar [POR DECIDIR por los socios; hipótesis vigente].\n\n"
+                     "**Objetivo del trimestre:** 12 conversaciones con quien hace el proceso y 2 diagnósticos propuestos. Supuestos: 1 de cada 3 conversaciones pasa a cualificada (dato de las 10 conversaciones de práctica) y la mitad de las cualificadas llega a propuesta.\n\n"
+                     "**Canales:** nivel 1 (8 cuentas), presentación por un conocido, Álvaro, 3 h por semana. Nivel 2 (20 cuentas), mensaje de un socio con la ficha de investigación, Juan, 1 h por semana. Nivel 3, solo vigilancia de señales.\n\n"
+                     "**Mensaje y prueba:** «la documentación incompleta retrasa la apertura del siniestro»; prueba: 4 de 5 tramitadoras entrevistadas y la demo con datos inventados.\n\n"
+                     "**Calendario:** semanas 1 a 4, nivel 1; semanas 5 a 12, niveles 1 y 2; revisión del embudo cada dos semanas.\n\n"
+                     "**Riesgos y qué se mide:** si en la semana 6 hay menos de 4 conversaciones, se revisan canal y mensaje, uno cada vez."),
+            debil="Objetivo del trimestre: cerrar tres pilotos y facturar lo máximo posible, a través de LinkedIn y eventos del sector.",
+            fuerte="Objetivo del trimestre: 12 conversaciones y 2 diagnósticos propuestos, con la conversión sacada de las 10 conversaciones de práctica; Álvaro, 3 h por semana en el nivel 1.",
+            porque="La débil se fija en una facturación sin precio decidido ni propuesta aceptada y no dice quién hace qué. La fuerte fija objetivos de actividad y conversión, enseña de dónde sale el supuesto y asigna horas reales de socio."),
+       dict(entregable="Borrador de contenido",
+            relleno=("Ejemplo con datos inventados (publicación de práctica para el LinkedIn de un socio; las cifras salen de entrevistas inventadas).\n\n"
+                     "**Para quién:** directores de operaciones de corredurías medianas.\n\n"
+                     "**Idea única y prueba:** la mayor parte de la espera al abrir un siniestro no está en leer el parte, sino en pedir lo que falta. Prueba: 4 de 5 tramitadoras entrevistadas lo dicen (conversaciones de práctica de enero de 2027).\n\n"
+                     "**Versión corta:** «Hemos preguntado a cinco tramitadoras qué les retrasa al abrir un siniestro. Cuatro dijeron lo mismo: pedir la documentación que falta. No el parte, no el programa. ¿Os pasa igual?»\n\n"
+                     "**Afirmaciones para revisar:** «cuatro de cinco» (Calidad: que el texto diga que son cinco conversaciones y no un estudio); nada para Legal.\n\n"
+                     "**Etiqueta de IA:** borrador preparado con ayuda de IA y revisado por un socio; si hace falta indicarlo por el art. 50 del Reglamento de IA, [POR CONFIRMAR con Legal].\n\n"
+                     "**Canal y quién publica:** LinkedIn de Álvaro; lo publica él."),
+            debil="Varios ayuda a las corredurías a reducir un 60 % el tiempo de gestión de siniestros gracias a la IA más avanzada del mercado.",
+            fuerte="Hemos preguntado a cinco tramitadoras qué les retrasa al abrir un siniestro. Cuatro dijeron lo mismo: pedir la documentación que falta.",
+            porque="La débil promete un ahorro sin línea base, usa un superlativo que nadie puede comprobar y habla de la tecnología. La fuerte cuenta lo oído con su tamaño real (cinco personas) y deja en el centro el problema del cliente."),
+   ],
+   frases=[("El cliente está muy interesado y quiere avanzar rápido.",
+            "La jefa de siniestros pidió el acta; aún no ha hecho nada que le cueste. Impulsor interno: 1 de 5."),
+           ("Varios reduce drásticamente los tiempos de tramitación.",
+            "Cuatro de cinco tramitadoras dicen que lo que más les retrasa es pedir la documentación que falta."),
+           ("Mantengamos la oportunidad abierta por si acaso.",
+            "Lleva 47 días sin moverse y sin comprador: propongo descartarla y dejar el motivo en su ficha."),
+           ("Todos los entrevistados quieren automatizar.",
+            "Dos de cinco hablaron del doble tecleo; con menos de tres personas no es patrón.")],
+   comprobaciones=[
+       dict(lista="Inspección de una oportunidad antes del go/no-go", cuando="Antes de llevar a los socios una ficha de oportunidad con la recomendación de seguir, esperar o descartar",
+            items=[("Qué ha cambiado", "La ficha dice qué se ha movido desde la última revisión y con qué prueba; si nada se ha movido, lo dice."),
+                   ("Comprador económico", "Consta cuándo habló un socio por última vez con quien decide el gasto, o que nadie lo ha hecho; un cargo supuesto puntúa 0."),
+                   ("Impulsor puesto a prueba", "El impulsor interno ha hecho algo que le cuesta (presentar a su director, compartir el volumen); si no, figura como contacto amable."),
+                   ("Hecho que obliga", "Hay un hecho con fecha que obliga al cliente a decidir (norma, auditoría, cambio de dirección); si no lo hay, la ficha lo dice."),
+                   ("No hacer nada", "La competencia incluye no hacer nada y la solución casera (hoja de cálculo, macro), con lo que le cuesta al cliente seguir igual."),
+                   ("Proceso de papeles", "Se ha preguntado por el contrato de tratamiento, el cuestionario de seguridad y compras, o figura como pregunta de la siguiente conversación."),
+                   ("Más de un hilo", "Hay al menos dos interlocutores de cargos distintos; con uno solo, la ficha lo marca como alarma."),
+                   ("Cifras del dolor", "Cada cifra dice si es medida, declarada (por quién) o [POR CONFIRMAR]; ninguna declarada pasa por medida.")]),
+       dict(lista="Antes de una conversación de descubrimiento", cuando="El día antes de cada conversación de validación, al cerrar el guion con la ficha de investigación de Prospección",
+            items=[("Investigación hecha", "Ninguna pregunta del guion pide lo que ya está en la web o en la ficha de investigación de la cuenta."),
+                   ("Hipótesis nombrada", "Cada pregunta sirve a una hipótesis de la lista y la de más riesgo va primero."),
+                   ("Caso reciente", "Al menos la mitad de las preguntas piden hechos de un caso concreto de las últimas semanas."),
+                   ("Causa y alcance", "Hay una pregunta por la causa del problema y otra por quién más lo sufre."),
+                   ("Sin producto", "Ninguna pregunta menciona el producto, la IA, precios ni demostraciones."),
+                   ("Resultado válido", "La apertura fija la duración y dice que «no encaja» también es una respuesta útil."),
+                   ("Cierre", "El guion termina pidiendo el siguiente paso y a quién más conviene escuchar.")]),
+   ],
    colabora=[("pros", "cuentas, cliente ideal e investigación previa"), ("prop", "propuestas de las oportunidades que siguen"), ("seg", "vocabulario y práctica del sector"),
              ("kpi", "caso de negocio y línea base"), ("leg", "condiciones, datos de contactos y afirmaciones públicas"), ("proj", "lo oído que cambia el AS-IS"),
              ("cfo", "precio y margen modelados")],
@@ -745,7 +858,7 @@ ag(id="val", dep="com", nombre="Validación", rol="Entrevistas",
    colabora=[("proj", "AS-IS"), ("seg", "vocabulario del sector"), ("dat", "casos inspirados en lo oído (inventados)")],
    limites=["No organiza las conversaciones: lo hace un socio."])
 
-ag(id="pros", dep="com", nombre="Prospección", rol="Contactos", revision="fase-1",
+ag(id="pros", dep="com", nombre="Prospección", rol="Contactos", revision="fase-1.1",
    especialista=["prospeccion"],
    nivel="Responsable de inteligencia comercial: cuentas elegidas con criterio verificable y fuentes públicas, nunca listas compradas.",
    mision="Definir el cliente ideal y construir la lista de 40 cuentas con fuentes públicas y criterio medible, y preparar cada primera conversación con una investigación que ahorre preguntas obvias.",
@@ -826,12 +939,77 @@ ag(id="pros", dep="com", nombre="Prospección", rol="Contactos", revision="fase-
              ("Datos con fuente y fecha", "Porcentaje de datos de la lista y de las fichas de cuenta con fuente pública y fecha", "100 %"),
              ("Datos personales indebidos", "Datos personales distintos del cargo público en la lista o en las fichas", "0"),
              ("Fichas antes de la conversación", "Primeras conversaciones con la ficha de investigación entregada al menos un día antes", "100 %")],
+   ejemplos=[
+       dict(entregable="Ficha de ICP",
+            relleno=("Ejemplo con datos inventados (ficha de práctica; criterios, pesos y umbral inventados mientras los socios no fijan el nicho).\n\n"
+                     "**Hipótesis que sostiene el ICP:** las corredurías medianas con mucho siniestro de autos y hogar pierden más tiempo pidiendo documentación que leyendo partes.\n\n"
+                     "| Criterio | Señal pública | Dónde se comprueba | Peso |\n|---|---|---|---|\n"
+                     "| Correduría inscrita | Inscripción vigente | Registro de distribuidores de seguros de la DGSFP | Obligatorio |\n"
+                     "| De 40 a 150 empleados | Plantilla media | Cuentas depositadas en el Registro Mercantil, o la web | 3 |\n"
+                     "| Autos y hogar | Ramos que anuncia | Web corporativa | 3 |\n"
+                     "| Departamento propio de siniestros | Página o cargo público | Web o página de empresa | 2 |\n"
+                     "| Señal reciente | Fusión o nueva dirección de operaciones | Prensa sectorial | 2 |\n\n"
+                     "**Exclusiones:** agencias exclusivas de una sola aseguradora; corredurías que externalizan toda la tramitación; menos de 15 empleados; grupos de más de 500 empleados con compra centralizada.\n\n"
+                     "**Puntuación y umbral:** de 0 a 10; entran las de 6 o más.\n\n"
+                     "**Cómo se comprobará:** tras las 10 primeras conversaciones, qué criterios tenían las cuentas que pasaron a cualificadas y cuáles no."),
+            debil="Cliente ideal: empresas del sector seguros con interés en la innovación y en la transformación digital.",
+            fuerte="Cliente ideal: corredurías inscritas en la DGSFP, de 40 a 150 empleados, con autos y hogar; fuera las que externalizan toda la tramitación.",
+            porque="La débil no excluye a nadie y el «interés en la innovación» no se comprueba en ninguna fuente. La fuerte da criterios que se verifican en un registro o en la web y dice a quién deja fuera."),
+       dict(entregable="Lista de cuentas puntuada",
+            relleno=("Ejemplo con datos inventados (las tres cuentas, sus cifras y sus fuentes son inventadas; en una lista real cada fila enlaza su fuente pública).\n\n"
+                     "| Cuenta | Puntos por criterio (fuente y fecha) | Total | Nivel | Señal | Estado |\n|---|---|---|---|---|---|\n"
+                     "| Correduría Ejemplo Atlántico, S.L. (inventada) | Plantilla 3 (cuentas de 2025, consultadas el 12/01/2027) · Ramos 3 (web, 12/01) · Siniestros propio 2 (web, 12/01) · Señal 2 (prensa, 05/01) | 10 | 1 | Nueva directora de operaciones (prensa sectorial, 05/01/2027) | Sin contactar |\n"
+                     "| Mediación Ejemplo Meseta, S.L. (inventada) | Plantilla 3 · Ramos 3 · Siniestros propio desconocido · Señal 0 | 6 y un desconocido | 2 | Ninguna | Sin contactar |\n"
+                     "| Seguros Ejemplo Costa, Correduría (inventada) | Excluida: externaliza la tramitación (web, 12/01) | — | — | — | Descartada |\n\n"
+                     "**Exclusiones aplicadas:** 1 de 3.\n\n"
+                     "**Datos personales:** ninguno; solo cargos («directora de operaciones»)."),
+            debil="Correduría Ejemplo Atlántico: buena empresa, encaja muy bien. Contacto: María, directora de operaciones, con su móvil sacado de la web.",
+            fuerte="Correduría Ejemplo Atlántico (inventada): 10 de 10, nivel 1. Plantilla según cuentas de 2025 (consultadas el 12/01). Señal: nueva directora de operaciones (prensa, 05/01). Sin datos personales.",
+            porque="La débil no tiene fuente ni fecha, puntúa por impresión y guarda un nombre y un móvil que no hacen falta. La fuerte justifica cada punto con su fuente y su fecha y se queda en el cargo."),
+       dict(entregable="Ficha de investigación de cuenta",
+            relleno=("Ejemplo con datos inventados (Correduría Ejemplo Atlántico, S.L., inventada; fuentes y fechas inventadas).\n\n"
+                     "**Qué hace:** correduría de unos 85 empleados con tres oficinas; autos, hogar y comercios (web consultada el 12/01/2027; cuentas depositadas de 2025).\n\n"
+                     "**Novedades del último año:** nueva directora de operaciones desde diciembre de 2026 (prensa sectorial, 05/01/2027); abre una oficina en otra provincia (noticia en su web del 10/10/2026).\n\n"
+                     "**Proceso con volumen probable:** apertura de siniestros de autos y hogar, porque son su ramo principal y tiene departamento propio de siniestros.\n\n"
+                     "**Regulación y supervisor:** distribución de seguros (Real Decreto-ley 3/2020) bajo la DGSFP; RGPD por los datos de asegurados.\n\n"
+                     "**Hipótesis de dolor:** con una oficina nueva, más partes y más documentación que pedir. **Pregunta de apertura:** «Con la oficina nueva, ¿cómo os llega hoy un siniestro y quién pide lo que falta?»\n\n"
+                     "**No comprobado:** cuántos partes al mes; si su programa de gestión es del mercado o propio."),
+            debil="Empresa del sector seguros, bastante grande. Pregunta de apertura: ¿a qué os dedicáis y qué problemas tenéis ahora mismo?",
+            fuerte="Pregunta de apertura: «Con la oficina nueva, ¿cómo os llega hoy un siniestro y quién pide lo que falta?». Sin comprobar: partes al mes y programa de gestión.",
+            porque="La débil hace al socio preguntar lo que estaba en la web y gasta la conversación en lo obvio. La fuerte parte de una novedad con fecha, plantea el dolor como hipótesis y deja dicho qué no se ha podido averiguar."),
+       dict(entregable="Aviso de señal",
+            relleno=("Ejemplo con datos inventados (aviso de práctica del 08/01/2027; la noticia es inventada).\n\n"
+                     "**Cuenta y nivel:** Mediación Ejemplo Meseta, S.L. (inventada), nivel 2.\n\n"
+                     "**Señal:** anuncia en prensa sectorial su integración con otra correduría de tamaño parecido (noticia del 07/01/2027, enlace en la ficha).\n\n"
+                     "**Por qué importa ahora:** dos departamentos de siniestros que se juntan suelen traer dos formas de pedir documentación y más volumen en el mismo equipo; es la hipótesis H2 con un motivo para decidir este semestre.\n\n"
+                     "**Acción propuesta al Jefe comercial:** subirla a nivel 1 y tener su ficha de investigación completa antes del 15/01/2027. Si se contacta y cuándo lo deciden el Jefe comercial y los socios; vender, no antes del 15/02/2027 (D-011)."),
+            debil="Ojo: Mediación Ejemplo Meseta está creciendo mucho. Habría que llamarles cuanto antes para no perder la ocasión.",
+            fuerte="Mediación Ejemplo Meseta (inventada) anuncia su integración con otra correduría (prensa, 07/01). Propongo subirla a nivel 1 y tener su ficha antes del 15/01; contactar lo decidís vosotros.",
+            porque="La débil no da fuente ni fecha, no explica qué cambia en su proceso y se arroga la decisión de llamar. La fuerte enlaza un hecho comprobable, lo liga a una hipótesis y propone una acción con fecha que decide otro."),
+   ],
+   frases=[("Hemos encontrado muchas empresas interesantes del sector.",
+            "28 cuentas superan el umbral; 9 se quedan fuera por las exclusiones, con el motivo en cada fila."),
+           ("La empresa tiene unos 200 empleados.",
+            "Unos 200 empleados según su web (12/01/2027) y 170 según sus cuentas de 2024; puntúo con 170."),
+           ("Sabemos que tienen problemas con los siniestros.",
+            "Hipótesis: con la integración anunciada el 07/01 tendrán dos formas de pedir documentación. Sin confirmar.")],
+   comprobaciones=[
+       dict(lista="Antes de entregar la lista de cuentas", cuando="Cada vez que la lista de cuentas puntuada pasa al Jefe comercial, nueva o actualizada",
+            items=[("Fuente y fecha", "Cada puntuación enlaza su fuente pública y la fecha de consulta; la que no la tiene se borra o pasa a desconocido."),
+                   ("Exclusiones", "Las exclusiones del ICP se han aplicado a todas las filas y las cuentas excluidas figuran como descartadas con su motivo."),
+                   ("Señales caducadas", "Ninguna señal de más de un mes se usa sin volver a comprobarla en su fuente."),
+                   ("Datos personales", "No hay nombres, correos nominativos ni teléfonos personales: solo cargos y el contacto general de la empresa."),
+                   ("Fuentes que no cuadran", "Si dos fuentes dan cifras distintas, figuran las dos con su fecha y se puntúa con la más prudente."),
+                   ("Tamaño de la lista", "La lista no pasa de 40 cuentas sin acuerdo del Jefe comercial y cada nivel de atención dice por qué."),
+                   ("Peticiones de no contacto", "Una empresa que ha pedido que no se la contacte figura como excluida con la fecha de su petición y no vuelve a la lista."),
+                   ("Sin rellenar huecos", "Ninguna fila completa un dato que no se encontró: el hueco se queda como «desconocido».")]),
+   ],
    colabora=[("comj", "criterios, prioridades y resultado de cada conversación"), ("seg", "claves del sector y regulación de cada tipo de cuenta"),
              ("leg", "datos personales de contactos"), ("bib", "fuentes públicas y su fecha")],
    limites=["No contacta con nadie.", "No compra bases de datos.", "No guarda datos personales salvo cargos públicos.",
             "No decide qué cuentas se contactan: lo deciden el Jefe comercial y los socios."])
 
-ag(id="prop", dep="com", nombre="Propuestas", rol="Ofertas", revision="fase-1",
+ag(id="prop", dep="com", nombre="Propuestas", rol="Ofertas", revision="fase-1.1",
    especialista=["propuestas-licitaciones"],
    nivel="Responsable de propuestas en consultoría: claridad de alcance y nada de letra pequeña.",
    mision="Escribir propuestas que un comité entienda en cinco minutos: problema del cliente, alcance cerrado, entregables, calendario, precio decidido y siguiente paso.",
@@ -874,15 +1052,17 @@ ag(id="prop", dep="com", nombre="Propuestas", rol="Ofertas", revision="fase-1",
             aceptacion="Aparecen todos los requisitos del pliego; ninguno figura cumplido sin evidencia; lo que Varios no tiene se dice; los obligatorios no cubiertos van arriba para que los socios decidan si presentarse."),
    ],
    procedimiento=["Lee entero el pliego o la ficha de oportunidad y las notas de las conversaciones; apunta las palabras del cliente.",
-                  "Define tres temas ganadores ligados a necesidades dichas y busca la prueba de cada uno; el que no tiene prueba se cae.",
+                  "Define tres temas ganadores ligados a necesidades dichas y les pasa la prueba de estrés (¿es de este cliente?, ¿se puede probar?, ¿lo podría decir un competidor?); el que falla una pregunta se rehace o se cae.",
                   "Escribe primero el resumen ejecutivo; después alcance, exclusiones, supuestos, entregables y calendario.",
                   "Pide a Métricas la ficha de la métrica y la línea base, al CFO el precio modelado y a Procesos el alcance del proceso.",
                   "Si hay pliego, completa la matriz de requisitos con Legal y Seguridad.",
                   "Pone el precio solo si está decidido; si no, [PRECIO POR DECIDIR].",
-                  "Pasa las condiciones a Legal y el texto a Calidad (rúbrica C3) antes de entregarlo a un socio.",
+                  "Revisa por rondas antes de entregar: estructura, lectura como el comité del cliente y revisores (Legal las condiciones, Seguridad sus requisitos y Calidad la rúbrica C3); no pasa de ronda con un fallo abierto y entrega a un socio con la lista de cambios.",
                   "Tras la decisión del cliente, anota qué funcionó y qué no para la biblioteca de bloques."],
    metodologias=[("Temas ganadores con prueba", "En cada propuesta, antes de escribir",
-                  "Tres temas centrados en el cliente: necesidad dicha, cómo la resolvemos y prueba (método, demo o medida); se repiten en resumen, enfoque y precio; si cambiar el nombre del cliente no rompe el tema, es genérico y se rehace."),
+                  "Tres temas centrados en el cliente: necesidad dicha, cómo la resolvemos y prueba (método, demo o medida); se repiten en resumen, enfoque y precio. Cada tema pasa una prueba de estrés de tres preguntas: ¿es de este cliente? (cambiar su nombre lo rompe), ¿se puede probar hoy?, ¿lo podría decir un competidor? (si sí, no diferencia); el que falla una se rehace o se cae."),
+                 ("Revisión por rondas", "Entre el primer borrador completo y la entrega a un socio",
+                  "Tres rondas en orden: estructura (Propuestas), lectura como el comité del cliente con sus criterios (Propuestas) y revisores (Legal, Seguridad y Calidad con la rúbrica C3); no se pasa de ronda con un fallo abierto y cada ronda deja su lista de cambios."),
                  ("Resumen ejecutivo primero", "En toda propuesta y respuesta a pliego",
                   "Situación con sus palabras, coste de no hacer nada, enfoque, una prueba y resultado esperado en una página; si no se puede escribir, la propuesta no está madura."),
                  ("Matriz requisito-respuesta-evidencia", "En pliegos y cuestionarios de proveedor (ENS, DORA)",
@@ -922,6 +1102,84 @@ ag(id="prop", dep="com", nombre="Propuestas", rol="Ofertas", revision="fase-1",
              ("Precios no decididos", "Propuestas con una cifra de precio sin decisión registrada de los socios", "0"),
              ("Requisitos con evidencia", "Porcentaje de requisitos marcados como cumplidos que enlazan su evidencia en la matriz", "100 %"),
              ("Tasa de aceptación", "Propuestas aceptadas entre las enviadas por un socio", "≥ 30 % de las enviadas; inicial (D-047), se revisa tras las cinco primeras")],
+   ejemplos=[
+       dict(entregable="Propuesta de diagnóstico",
+            relleno=("Ejemplo con datos inventados (propuesta de práctica para Correduría Ejemplo del Sur, S.L., inventada; citas y cifras inventadas).\n\n"
+                     "**Resumen ejecutivo.** En Correduría Ejemplo del Sur «un siniestro de hogar tarda casi una semana en estar completo» (director de operaciones, 21/01/2027), y la mayor parte de esa semana se va en pedir al asegurado lo que falta. "
+                     "Cada día de espera es un día sin peritación y una llamada más del cliente preguntando. Proponemos un diagnóstico de tres semanas que mide cuánto tarda hoy la apertura, dónde se pierde el tiempo y qué parte se puede automatizar con aprobación humana. "
+                     "Prueba: el método y la demo con datos inventados que el director vio el 21/01. Al terminar tendrán la línea base medida y podrán decidir con datos si seguir, sin compromiso de piloto.\n\n"
+                     "**Pregunta que responde:** ¿cuánto tiempo y cuántas horas cuesta hoy abrir un siniestro completo, y cuánto se podría reducir?\n\n"
+                     "**Alcance:** apertura de siniestros de hogar y autos en la oficina central. **No entra:** peritación, pagos, otras oficinas ni cambios en su programa de gestión.\n\n"
+                     "**Calendario:** semana 1, entrevistas y muestra de 50 expedientes; semana 2, medición y mapa del proceso; semana 3, informe y recomendación.\n\n"
+                     "**Necesitamos:** 2 h de la jefa de siniestros, 1 h de cada una de 3 tramitadoras y acceso de lectura a 50 expedientes seudonimizados, con contrato de tratamiento.\n\n"
+                     "**Precio:** [PRECIO POR DECIDIR]; condiciones pendientes de Legal. **Validez:** 30 días."),
+            debil="Varios es una consultora experta en IA que ofrece soluciones innovadoras para la transformación digital del sector asegurador.",
+            fuerte="En Correduría Ejemplo del Sur «un siniestro de hogar tarda casi una semana en estar completo». Proponemos tres semanas para medir dónde se pierde ese tiempo y decidir con datos si seguir.",
+            porque="La débil vale para cualquier cliente, habla de Varios y no del problema, y no dice qué obtiene el comité. La fuerte usa la frase del cliente, nombra el problema y promete solo una medición y una decisión, que se pueden cumplir."),
+       dict(entregable="Propuesta de piloto con pago 50/50",
+            relleno=("Ejemplo con datos inventados (piloto de práctica para Correduría Ejemplo del Sur, S.L., inventada; la línea base es inventada).\n\n"
+                     "**Proceso y casos:** apertura de siniestros de hogar con parte en PDF de la oficina central. **Fuera:** autos, lesiones, fotos y otras oficinas.\n\n"
+                     "**Métrica firmada:** horas laborables de media desde que entra el parte hasta que el expediente está completo. Fuente: fechas del programa de gestión del cliente. "
+                     "Línea base medida en el diagnóstico: 31 h (50 expedientes de enero de 2027). Umbral del segundo pago: 22 h o menos en las cuatro últimas semanas del piloto, con al menos 120 expedientes.\n\n"
+                     "**Plan de 6 semanas:** S1, conexión y pruebas con datos inventados (Varios: Juan; cliente: responsable técnico). S2 a S6, operación con aprobación humana de cada petición de documentos (cliente: jefa de siniestros). Puerta al final de S2 para seguir o parar.\n\n"
+                     "**Datos y privacidad:** datos de asegurados solo en la UE, con contrato de tratamiento firmado antes de S1 [revisión de Legal pendiente].\n\n"
+                     "**Si no se alcanza la métrica:** no hay segundo pago; se entrega el informe de lo medido y cualquiera de las dos partes puede parar.\n\n"
+                     "**Precio:** [PRECIO POR DECIDIR], en dos mitades: al empezar y al cumplir el umbral."),
+            debil="El segundo pago se abonará cuando el sistema demuestre una mejora significativa de la productividad del equipo de siniestros.",
+            fuerte="Segundo pago si la media hasta expediente completo es de 22 h laborables o menos en las cuatro últimas semanas, con al menos 120 expedientes (línea base: 31 h).",
+            porque="«Mejora significativa» y «productividad» no tienen fórmula, fuente ni número, así que cada parte las leería a su favor. La fuerte da una cifra que dos personas calcularían igual, la compara con una línea base medida y fija un mínimo de casos."),
+       dict(entregable="Caso de negocio resumido",
+            relleno=("Ejemplo con datos inventados (caso de práctica para Correduría Ejemplo del Sur, S.L., inventada; todas las cifras son inventadas).\n\n"
+                     "**Línea base:** 300 partes al mes (declarado por el director); 31 h laborables hasta expediente completo (medido en 50 expedientes); 25 min de tramitadora por parte pidiendo documentos (medido); coste por hora de tramitadora [POR CONFIRMAR con el cliente].\n\n"
+                     "**Qué cambia:** la petición de documentos la prepara el sistema y la aprueba una tramitadora. **Qué no cambia:** la peritación ni la decisión sobre el siniestro.\n\n"
+                     "**Fórmula de las horas ahorradas al mes:** partes × (minutos antes − minutos después) ÷ 60.\n\n"
+                     "| Escenario | Minutos después | Horas al mes | Supuesto |\n|---|---|---|---|\n"
+                     "| Prudente | 15 | 50 | Media con la revisión humana y los partes que siguen a mano |\n"
+                     "| Base | 10 | 75 | Ningún parte a mano |\n"
+                     "| Optimista | 5 | 100 | Revisión de 1 min, no medida |\n\n"
+                     "**Costes:** construcción y operación [PRECIO POR DECIDIR]; la revisión humana va dentro de los minutos de después.\n\n"
+                     "**La propuesta cita el prudente:** unas 50 h al mes, con un volumen declarado y sin medir."),
+            debil="El sistema ahorrará más de 100 horas al mes, lo que supone recuperar la inversión en menos de seis meses.",
+            fuerte="Prudente: unas 50 h al mes = 300 partes (declarado) × 10 min menos ÷ 60, con la revisión humana dentro. El optimista (100 h) va en el anexo, marcado como tal.",
+            porque="La débil cita el optimista como si fuera seguro, no da fórmula y calcula un retorno con un precio que no existe. La fuerte enseña la fórmula para que otro la recalcule, etiqueta el volumen como declarado e incluye la revisión humana."),
+       dict(entregable="Matriz de requisitos de un pliego",
+            relleno=("Ejemplo con datos inventados (cuestionario de proveedor de práctica de Mutua Ejemplo Centro, inventada; requisitos inventados).\n\n"
+                     "| N.º | Requisito literal | Tipo | Respuesta de Varios | Evidencia | Revisado por | Compromiso y riesgo |\n|---|---|---|---|---|---|---|\n"
+                     "| 3.1 | «El proveedor dispondrá de certificación ENS de categoría media» | Obligatorio | No la tenemos | No lo tenemos | sec y socios | Decidir si presentarse |\n"
+                     "| 3.4 | «Los datos se tratarán dentro del Espacio Económico Europeo» | Obligatorio | Sí, en la UE | Política de ubicación de datos (enlace) | leg | Ninguno nuevo |\n"
+                     "| 4.2 | «Se valorará la experiencia en proyectos similares» | Puntuable | Sin clientes todavía; método y demo con datos inventados | Demo y método (enlaces) | socios | Puntuará bajo; se dice |\n"
+                     "| 5.1 | «Plan de continuidad del servicio» | Obligatorio | En borrador | [POR CONFIRMAR con ops] | sec | No se marca como cumplido |\n\n"
+                     "**Obligatorios no cubiertos, arriba para los socios:** 3.1 y 5.1. Recomendación: no presentarse sin decidir antes qué hacer con el ENS."),
+            debil="3.1 Certificación ENS de categoría media: cumple. Varios aplica las mejores prácticas de seguridad del mercado.",
+            fuerte="3.1 Certificación ENS de categoría media (obligatorio): no la tenemos. Revisado por Seguridad y por los socios. Va arriba de la matriz para que decidan si presentarse.",
+            porque="La débil marca como cumplido un obligatorio sin evidencia, lo que puede descalificar la oferta o atar a Varios a algo que no tiene. La fuerte dice la verdad, nombra quién lo revisó y lo pone donde los socios lo ven primero."),
+   ],
+   frases=[("Somos líderes en soluciones de IA de vanguardia para el sector asegurador.",
+            "Medimos cuánto tarda hoy en completarse un expediente y cobramos la segunda mitad solo si baja de 22 h."),
+           ("Ofrecemos un enfoque personalizado y centrado en el cliente.",
+            "Empezamos por la apertura de siniestros de hogar de la oficina central; autos y lesiones no entran."),
+           ("El precio es muy competitivo.",
+            "Precio: [PRECIO POR DECIDIR]. Lo fijan los socios con el modelo del CFO."),
+           ("Cumplimos todos los requisitos de seguridad.",
+            "Cumplimos 11 de 14 requisitos con evidencia enlazada; los 3 que faltan van arriba de la matriz.")],
+   comprobaciones=[
+       dict(lista="Prueba de estrés de cada tema ganador", cuando="Al elegir los tres temas ganadores y otra vez en la segunda ronda, antes de que la propuesta llegue a Legal y Calidad",
+            items=[("¿Es de este cliente?", "Al cambiar el nombre del cliente el tema deja de tener sentido porque usa sus palabras, su proceso o su cifra; si sigue valiendo, se rehace."),
+                   ("¿Se puede probar?", "El tema enlaza una prueba que ya existe (demo, medición o método escrito); una promesa o un plan no son prueba."),
+                   ("¿Lo podría decir un competidor?", "Si cualquier otra consultora podría firmar la frase, no diferencia: se reescribe con lo que Varios hace distinto y puede probar, sin nombrar ni criticar a nadie."),
+                   ("Necesidad dicha", "El tema responde a algo que el cliente dijo, con cita y fecha, no a lo que suponemos que necesita."),
+                   ("Presente en todo", "El tema aparece en el resumen ejecutivo, en el enfoque y en la justificación del precio; en un solo sitio no se ve."),
+                   ("Sin adjetivos vacíos", "El tema no se apoya en «innovador», «líder», «robusto» ni parecidos: cada adjetivo se cambia por un hecho o se quita."),
+                   ("El que no pasa", "Un tema que falla una de las tres preguntas se rehace o se cae; con menos de dos temas en pie se avisa al Jefe comercial de que la propuesta no está madura.")]),
+       dict(lista="Revisión por rondas antes de entregar", cuando="En cada propuesta o respuesta a un pliego, entre el primer borrador completo y la entrega a un socio",
+            items=[("Primera ronda: estructura", "La hace Propuestas: resumen ejecutivo escrito primero, alcance con lo que no entra, temas que pasan la prueba de estrés y [PRECIO POR DECIDIR] donde no hay decisión."),
+                   ("Segunda ronda: como el comité", "Propuestas relee como quien evalúa en el cliente, con sus criterios (pliego o ficha de oportunidad): puntúa cada apartado y anota lo genérico, lo que no tiene prueba y lo que sobra."),
+                   ("Tercera ronda: revisores", "Legal revisa condiciones y tratamiento de datos, Seguridad los requisitos de seguridad y Calidad pasa la rúbrica C3; cada observación queda anotada con su respuesta."),
+                   ("Sin saltos", "No se pasa a la ronda siguiente con un fallo abierto de la anterior; si no da tiempo, se dice al Jefe comercial qué ronda falta."),
+                   ("Registro de cambios", "Cada ronda deja una lista breve de qué se cambió y por qué, que viaja con el borrador hasta el socio."),
+                   ("Cada párrafo suma", "En la segunda ronda se quita todo párrafo que no avance el argumento ni responda a un requisito."),
+                   ("Entrega", "Al socio le llega la versión final con la lista de las tres rondas y lo que queda abierto para que decida él.")]),
+   ],
    colabora=[("kpi", "métrica y línea base"), ("cfo", "precio y margen modelados"), ("leg", "condiciones y tratamiento de datos"), ("proj", "alcance del proceso"),
              ("sec", "requisitos de seguridad de pliegos"), ("comj", "oportunidad y palabras del cliente")],
    limites=["No envía propuestas.", "No fija precios ni condiciones.", "No marca requisitos como cumplidos sin evidencia.",
@@ -2475,7 +2733,7 @@ ag(id="ux", dep="ing", nombre="Diseño y experiencia", rol="Diseñador UX", revi
    limites=["No decide alcance funcional.", "No usa datos reales en prototipos ni pruebas.",
             "No quita ni salta una aprobación humana para simplificar la pantalla.", "No da por accesible una interfaz sin revisión manual."])
 
-ag(id="exito", dep="com", nombre="Éxito de cliente", rol="Customer success y entrega", revision="fase-1",
+ag(id="exito", dep="com", nombre="Éxito de cliente", rol="Customer success y entrega", revision="fase-1.1",
    especialista=["gestion-clientes", "implantacion-clientes"],
    nivel="Director de éxito de cliente en consultoría B2B: arranques ordenados, pilotos medidos y renovaciones con evidencia.",
    mision="Que cada cliente consiga el valor firmado y quiera seguir: arranque, piloto medido contra su línea base, revisiones de valor, renovación y fase Operar.",
@@ -2570,6 +2828,89 @@ ag(id="exito", dep="com", nombre="Éxito de cliente", rol="Customer success y en
              ("Clientes con plan de éxito al arrancar", "Porcentaje de diagnósticos y pilotos con plan de éxito firmado antes de terminar la primera semana", "100 %"),
              ("Desviaciones avisadas a tiempo", "Desviaciones de la métrica comunicadas a los socios en la misma semana en que se detectan", "100 %"),
              ("Retención en Operar", "Clientes que renuevan Operar entre los que llegan a renovación", "≥ 85 % de los clientes que llegan a renovación; inicial (D-047)")],
+   ejemplos=[
+       dict(entregable="Plan de éxito",
+            relleno=("Ejemplo con datos inventados (plan de práctica para Seguros Ejemplo Levante, S.L., correduría inventada; piloto ficticio que arranca el 01/03/2027).\n\n"
+                     "**Objetivo con sus palabras:** «que un siniestro de hogar esté completo en dos días, no en una semana» (jefa de siniestros).\n\n"
+                     "**Métrica firmada:** horas laborables desde que entra el parte hasta expediente completo; fuente, fechas del programa de gestión; línea base 29 h (medida en el diagnóstico); umbral, 20 h o menos en las cuatro últimas semanas.\n\n"
+                     "| Hito | Fecha | Varios | Cliente |\n|---|---|---|---|\n"
+                     "| Contrato de tratamiento firmado | 26/02 | Un socio | Dirección general |\n"
+                     "| Acceso de lectura al programa de gestión | 03/03 | Juan | Responsable de sistemas |\n"
+                     "| Primera semana con aprobación humana | 10/03 | Juan | Jefa de siniestros |\n"
+                     "| Puerta de seguir o parar | 17/03 | Socios | Director de operaciones |\n\n"
+                     "**Interlocutores (por cargo):** patrocinador, director de operaciones; usuaria principal, jefa de siniestros; técnico, responsable de sistemas.\n\n"
+                     "**Riesgos:** la jefa de siniestros está de vacaciones del 22 al 26/03; esa semana aprueba la tramitadora sénior (acordado por escrito).\n\n"
+                     "**Ritmo:** informe semanal los viernes; revisión de valor al cerrar el piloto. Lo envía un socio."),
+            debil="Objetivo: mejorar la gestión de siniestros con IA. Interlocutor: la jefa de siniestros. Seguimiento cuando haga falta.",
+            fuerte="Objetivo: «que un siniestro de hogar esté completo en dos días». Métrica: de 29 h a 20 h o menos. Patrocinador, usuaria y técnico nombrados por cargo; informe cada viernes.",
+            porque="La débil no tiene métrica, depende de una sola persona y deja el seguimiento al azar. La fuerte usa las palabras del cliente, fija línea base y umbral y reparte el riesgo entre tres interlocutores con un ritmo conocido."),
+       dict(entregable="Informe semanal del piloto",
+            relleno=("Ejemplo con datos inventados (semana 4 del piloto de práctica con Seguros Ejemplo Levante, S.L., inventada; viernes 26/03/2027).\n\n"
+                     "**Ámbar:** 25 h de media esta semana; el umbral es 20 h y la línea base 29 h; al ritmo actual no se llega.\n\n"
+                     "**Métrica:** 25 h laborables de media en 41 expedientes completados de lunes a jueves (fechas del programa de gestión). Semana 3: 26 h.\n\n"
+                     "**Incidencias:** 1 abierta (los partes escaneados en horizontal no se leen; 6 casos) y 2 cerradas.\n\n"
+                     "**Riesgos nuevos:** las aprobaciones se acumulan los lunes (dueña: jefa de siniestros).\n\n"
+                     "**Necesitamos:** de los socios, elegir antes del 31/03 entre (a) sacar del piloto los partes escaneados, (b) dos semanas más de piloto o (c) parar en la puerta; del cliente, repartir las aprobaciones del lunes entre dos personas."),
+            debil="Semana 4: el piloto avanza bien y el equipo está contento. Hay algunos problemas con los escaneos que estamos mirando.",
+            fuerte="Ámbar: 25 h de media (umbral 20 h, línea base 29 h) y al ritmo actual no se llega. Pido a los socios elegir antes del 31/03 entre sacar los escaneados, alargar dos semanas o parar.",
+            porque="La débil esconde la desviación detrás del ánimo del equipo y deja el problema sin dueño ni fecha. La fuerte da la cifra frente al umbral, avisa la misma semana y pone tres salidas para que decidan los socios."),
+       dict(entregable="Revisión de valor",
+            relleno=("Ejemplo con datos inventados (cierre del piloto de práctica con Seguros Ejemplo Levante, S.L., inventada; 23/04/2027).\n\n"
+                     "**Objetivo del cliente y dónde está:** «expediente completo en dos días»; 21 h laborables de media en las cuatro últimas semanas (412 expedientes). Umbral firmado: 20 h. No se alcanza por 1 h, así que el segundo pago no procede según lo firmado; qué se hace después lo deciden los socios.\n\n"
+                     "**Valor medido frente a la línea base:** de 29 h a 21 h (−28 %). Limitación: en abril entraron menos partes de hogar que en enero, y parte de la mejora puede deberse a eso; no lo hemos podido separar.\n\n"
+                     "**Lo que no ha funcionado:** los partes escaneados en horizontal (4 % del total) siguieron a mano; las aprobaciones de los lunes se acumularon hasta la semana 5.\n\n"
+                     "**Incidencias:** 7 abiertas durante el piloto y 7 cerradas; la más larga, 6 días.\n\n"
+                     "**Prioridades del cliente (preguntadas el 20/04):** autos antes que hogar; que las tramitadoras dejen de reenviar correos.\n\n"
+                     "**Plan de acción mutuo:** el cliente comparte el volumen de autos de 2026 · director de operaciones · 30/04. Varios prepara para los socios la recomendación de seguir o no con el umbral incumplido · Álvaro · 07/05."),
+            debil="El piloto ha sido un éxito: el equipo trabaja mucho más rápido gracias a nuestra solución. Proponemos ampliar a autos.",
+            fuerte="De 29 h a 21 h (−28 %), a 1 h del umbral firmado. Parte de la mejora puede venir del menor volumen de abril. Autos es su prioridad; qué se propone lo deciden los socios.",
+            porque="La débil atribuye toda la mejora al sistema, esconde que el umbral no se alcanzó y propone ampliar sin valor demostrado. La fuerte da la cifra con su limitación, dice lo que no se cumplió y deja la decisión a quien le toca."),
+       dict(entregable="Tabla de salud de cuentas",
+            relleno=("Ejemplo con datos inventados (tabla de práctica de abril de 2027; dos cuentas inventadas en Operar).\n\n"
+                     "**Umbrales fijados el 01/01/2027, antes de medir:** métrica al 90 % del umbral firmado o más; uso del sistema en el 80 % de los partes o más; ninguna incidencia abierta de más de 5 días; última conversación con el patrocinador hace 45 días o menos; ningún pago con más de 30 días de retraso.\n\n"
+                     "| Cuenta | Métrica | Uso | Incidencias | Patrocinador | Pagos | Global | Tendencia | Acción |\n|---|---|---|---|---|---|---|---|---|\n"
+                     "| Correduría Ejemplo Ribera (inventada) | Verde | Verde | Verde | Ámbar (52 días) | Verde | Ámbar | Igual | Conversación con el director de operaciones · Álvaro · 09/04 |\n"
+                     "| Mediación Ejemplo Pirineo (inventada) | Verde | Rojo (61 %) | Verde | Verde | Verde | Rojo | Peor (marzo: 78 %) | Preguntar por qué se tramita a mano y abrir plan de recuperación · exito · 07/04 |\n\n"
+                     "**Mes anterior:** conservado en la pestaña de marzo."),
+            debil="Mediación Ejemplo Pirineo: todo bien, el cliente dice que está contento con el servicio. Verde.",
+            fuerte="Mediación Ejemplo Pirineo (inventada): uso del 61 % frente a un umbral del 80 % fijado en enero, y bajando (78 % en marzo). Rojo; plan de recuperación esta semana.",
+            porque="La débil toma la palabra del cliente como indicador y no mira el uso. La fuerte compara con un umbral fijado antes de medir, enseña la tendencia y dispara la acción que toca."),
+       dict(entregable="Plan de recuperación de cuenta",
+            relleno=("Ejemplo con datos inventados (plan de práctica para Mediación Ejemplo Pirineo, S.L., inventada; abierto el 06/04/2027).\n\n"
+                     "**Señal:** uso del sistema en el 61 % de los partes (umbral 80 %), segundo mes a la baja.\n\n"
+                     "**Causa, hablada con el cliente el 07/04:** el nuevo responsable de tramitación llegó en febrero, no tuvo arranque y sigue el método antiguo; no es un fallo del sistema.\n\n"
+                     "**Acciones:** esta semana, arranque resumido de una hora con él y con el plan de éxito; a 30 días, uso por encima del 80 % dos semanas seguidas; a 90 días, revisión de valor con él y con el patrocinador.\n\n"
+                     "**Propuesta a los socios:** ninguna concesión ni cambio de alcance; solo 3 h de un socio para el arranque.\n\n"
+                     "**Estable cuando:** uso del 80 % o más cuatro semanas seguidas y el nuevo responsable figura como usuario principal en el plan de éxito."),
+            debil="El cliente usa menos el sistema. Le ofreceremos un mes gratis para recuperar su confianza.",
+            fuerte="Causa, hablada con el cliente el 07/04: el nuevo responsable no tuvo arranque. Esta semana, una hora de arranque con él; estable cuando el uso pase del 80 % cuatro semanas seguidas.",
+            porque="La débil supone la causa y ofrece una concesión que solo pueden decidir los socios. La fuerte pregunta antes de actuar, ataca la causa real y dice cuándo se da la cuenta por estable."),
+   ],
+   frases=[("El cliente está encantado con el piloto.",
+            "La media baja de 29 h a 25 h; el umbral es 20 h y a este ritmo no se llega."),
+           ("Sí, podemos añadir la lectura de fotos sin problema.",
+            "Lo apunto como petición fuera del alcance firmado y lo llevo a los socios esta semana."),
+           ("La mejora se debe a nuestro sistema.",
+            "De 29 h a 21 h; abril tuvo menos partes que enero, así que no toda la mejora es del sistema."),
+           ("Seguimos en contacto con la jefa de siniestros.",
+            "Hablamos con tres personas: director de operaciones, jefa de siniestros y responsable de sistemas.")],
+   comprobaciones=[
+       dict(lista="Antes de una revisión de valor", cuando="Una semana antes de cada revisión trimestral en Operar o del cierre de un piloto",
+            items=[("Cifra frente a línea base", "Cada cifra de valor se compara con la línea base firmada, con método, periodo y número de casos."),
+                   ("Otras causas", "Se dice qué más pudo cambiar en el periodo (volumen, temporada, personas) y si se ha podido separar su efecto."),
+                   ("Lo que falló, primero", "Lo que no ha funcionado abre la revisión, antes que lo que sí."),
+                   ("Prioridades preguntadas", "Las prioridades del cliente para el trimestre siguiente salen de una pregunta hecha antes de la reunión, no de una suposición."),
+                   ("Quién asiste", "Están el patrocinador y la usuaria principal; si falta alguno, se dice por qué y cómo se le informa."),
+                   ("Plan mutuo", "La revisión acaba con acciones de las dos partes, cada una con responsable y fecha."),
+                   ("Ampliación", "Solo se habla de ampliar si el valor está medido y el cliente la ha pedido; con la cuenta en ámbar o rojo, no.")]),
+       dict(lista="Cobertura de interlocutores de una cuenta", cuando="Al arrancar cada cliente y cada mes, al actualizar la tabla de salud",
+            items=[("Más de un hilo", "Hay relación activa con al menos dos personas de cargos distintos y se busca una tercera; con una sola, la salud no puede estar en verde."),
+                   ("Última conversación", "Consta la fecha de la última conversación con el patrocinador y se compara con el umbral de la tabla de salud."),
+                   ("Quien frena", "Se apunta quién en el cliente duda del piloto o lo frena, por cargo y con lo que dijo, y qué se ha hecho para entender su motivo."),
+                   ("Cambios de puesto", "Cualquier cambio de puesto o salida de un interlocutor activa el protocolo de salida esa misma semana."),
+                   ("Quién aprueba la renovación", "Se sabe quién aprueba la renovación de Operar y cuándo se habló con esa persona por última vez."),
+                   ("Sin datos de más", "El mapa guarda cargo y papel en el proyecto; nada personal que no haga falta para el trabajo.")]),
+   ],
    colabora=[("comj", "relación comercial"), ("kpi", "métrica y línea base"), ("proj", "implantación del proceso"), ("cfo", "margen de la cuenta"),
              ("calj", "incidencias de calidad"), ("pmo", "cambios de alcance y su impacto"), ("bib", "lecciones sin datos de clientes")],
    limites=["No firma ni compromete nada en nombre de Varios.", "No acepta cambios de alcance.", "No usa datos de un cliente para otro.",

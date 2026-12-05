@@ -38,7 +38,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--fondo); }
-main { flex: 1; padding: 28px 32px; max-width: 1480px; width: 100%; margin: 0 auto; }
+main { flex: 1; min-width: 0; padding: 28px 32px; max-width: 1480px; width: 100%; margin: 0 auto; }
 h1, h2, h3 { margin: 0 0 12px; font-weight: 600; letter-spacing: -.01em; }
 h1 { font-size: 1.5rem; } h2 { font-size: 1.15rem; } h3 { font-size: 1rem; }
 p { line-height: 1.5; }
@@ -1159,3 +1159,43 @@ button.pequeno-boton { min-height: 32px; padding: 4px 12px; font-size: .84rem; }
 .form-gasto .campo-fecha .f-anio { flex: 0 0 84px; width: 84px; }
 .form-gasto .campo-fecha .f-mes { min-width: 96px; }
 @media (max-width: 760px) { .form-gasto .fila.fila-fecha { grid-template-columns: 1fr; } }
+
+/* C4 (05/12): estados de espera y error, «Deshacer» en el aviso y envío real de correo */
+#aviso { display: flex; align-items: center; gap: 14px; }
+#aviso[hidden] { display: none; }
+#aviso .accion-aviso { background: none; border: 0; color: #A9A9FF; font-weight: 600; min-height: 32px; padding: 4px 6px; border-radius: 8px; }
+#aviso .accion-aviso:hover { background: rgba(255, 255, 255, .1); text-decoration: underline; }
+#aviso.error .accion-aviso { color: #fff; }
+button.ocupado { position: relative; color: transparent !important; cursor: progress; }
+button.ocupado::after { content: ""; position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-color: var(--tenue); border-right-color: transparent; animation: girar .7s linear infinite; }
+button:not(.secundario):not(.enlace):not(.icono).ocupado::after { border-color: #fff; border-right-color: transparent; }
+@keyframes girar { to { transform: rotate(360deg); } }
+.pantalla-cargando { display: grid; gap: 14px; padding: 8px 0; max-width: 900px; }
+.esqueleto { height: 72px; border-radius: 14px; background: linear-gradient(90deg, var(--linea) 0%, var(--papel) 50%, var(--linea) 100%); background-size: 200% 100%; animation: brillo 1.2s ease-in-out infinite; opacity: .7; }
+.esqueleto.ancho { height: 40px; width: 45%; }
+.esqueleto.corto { width: 60%; }
+@keyframes brillo { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .esqueleto, button.ocupado::after { animation: none; } }
+.pantalla-error { max-width: 520px; margin: 48px auto; text-align: center; display: grid; justify-items: center; gap: 6px; }
+.pantalla-error h2 { margin: 6px 0 0; }
+.pantalla-error p { margin: 0 0 12px; }
+.icono-error { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--peligro-claro); color: var(--peligro); font-weight: 700; font-size: 1.3rem; }
+.servidor-correo { margin-top: 16px; border-top: 1px solid var(--linea); padding-top: 14px; }
+.servidor-correo > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 4px; min-height: 32px; }
+.servidor-correo > summary::-webkit-details-marker { display: none; }
+.servidor-correo > summary::before { content: "›"; display: inline-block; width: 16px; color: var(--tenue); transition: transform .15s; }
+.servidor-correo[open] > summary::before { transform: rotate(90deg); }
+.pasos-correo { display: flex; gap: 8px; flex-wrap: wrap; padding: 0; margin: 12px 0 16px; list-style: none; counter-reset: paso; }
+.pasos-correo li { counter-increment: paso; flex: 1 1 200px; display: flex; gap: 10px; align-items: flex-start; font-size: .88rem; background: var(--fondo); border-radius: 10px; padding: 10px 12px; }
+.pasos-correo li::before { content: counter(paso); flex: 0 0 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .78rem; font-weight: 600; background: var(--papel); border: 1px solid var(--linea); color: var(--suave); }
+.pasos-correo li.hecho::before { content: "✓"; background: var(--ok); border-color: var(--ok); color: #fff; }
+.form-servidor .fila > .ancho-2 { flex: 2 1 260px; }
+.form-servidor .fila > .estrecho { flex: 0 1 110px; }
+.form-servidor .acciones { justify-content: flex-end; align-items: center; }
+.fila-probar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 12px; padding-top: 14px; border-top: 1px dashed var(--linea); }
+.fila-probar > div { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.alerta.ok { background: var(--ok-claro); color: var(--ok); }
+.alerta.peligro { background: var(--peligro-claro); color: var(--peligro); }
+.motivo-fallo { display: block; font-size: .8rem; color: var(--peligro); margin-top: 2px; }
+.estado-correo { white-space: nowrap; }
+.estado-correo button { margin-left: 8px; }

@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 103
-cohesion: 0.07
+miembros: 96
+cohesion: 0.08
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · docs · Trabajo nocturno de Claude y Registro de decisiones
 
-103 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
+96 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
@@ -24,7 +24,6 @@ tags:
 - [[docs/informes/2026-11-26|Informe de la mañana · 26/11/2026]]
 - [[governance/legal/borradores/06-politica-uso-ia|Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO]]
 - [[docs/17-cerebro-y-procesos|17 · Cerebro, conocimiento y procesos: auditoría e informe]]
-- [[README|Varios — repositorio maestro]]
 - [[docs/09-inventario-documental|Inventario documental]]
 - [[docs/22-plan-hasta-febrero|Plan de trabajo diario · 26/11/2026 → 28/02/2027]]
 - [[docs/25-portal-interno|Portal interno: auditoría de la oficina y distribución propuesta (F1)]]
@@ -40,14 +39,9 @@ tags:
 - [[Inicio|Inicio · cerebro de Varios]]
 - [[docs/informes/README|Informes de la mañana]]
 - [[governance/socios/README|Decisiones de los socios (borradores)]]
-- [[docs/07-calidad-infraestructura-y-operacion|Calidad, infraestructura y operación]]
-- [[docs/06-seguridad-y-gobierno|Seguridad, privacidad y gobierno]]
 - [[docs/18-flujo-de-calidad-y-aprendizaje|18 · Flujo de calidad y aprendizaje continuo en la oficina]]
-- [[governance/README|Gobierno, seguridad y legal]]
-- [[docs/11-cerebro-en-claude|Cerebro en Claude]]
 - [[web/README|Web para clientes (borrador)]]
 - [[claude/instrucciones-proyecto|Instrucciones del proyecto "Varios · Cerebro" en Claude]]
-- [[docs/02-arquitectura-general|Arquitectura general]]
 - [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
 - [[negocio/_texto/README|Texto generado]]
 
@@ -73,7 +67,6 @@ tags:
 - [[knowledge/grafo/decisiones/D-036|D-036 · Las versiones de las instrucciones de cada agente se guardan en un historial de solo añadir en el repositorio]]
 - [[knowledge/grafo/decisiones/D-021|D-021 · El cerebro se abre en Obsidian: el repositorio es el vault]]
 - [[knowledge/grafo/decisiones/D-003|D-003 · Obsidian como interfaz humana]]
-- [[knowledge/grafo/decisiones/D-042|D-042 · Cifrar la base y las copias del programa de centros, y HTTPS en la wifi del centro]]
 - [[knowledge/grafo/decisiones/D-015|D-015 · Entregables en archivos reales, memoria y Google Drive en la oficina de agentes]]
 - [[knowledge/grafo/decisiones/D-039|D-039 · Carpeta negocio/ para los modelos financieros y el trabajo comercial, convertidos a texto para el cerebro]]
 - [[knowledge/grafo/decisiones/D-007|D-007 · Nombre provisional: Varios]]

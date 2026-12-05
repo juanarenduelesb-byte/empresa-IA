@@ -6,7 +6,7 @@ Dentro del ZIP:
   productos y bonos llevan los mismos títulos que entiende la importación, así que sirven para pasar a otro
   centro o volver a cargar los datos.
 - `centro.json`: todas las tablas tal cual, con sus claves, para otro programa (las imágenes de las firmas, en
-  base64). Sin los PIN: lo único que no sale del centro.
+  base64). Sin los PIN ni la contraseña del correo: lo único que no sale del centro.
 - `tablas/`: las mismas tablas en CSV, una por archivo.
 - `archivos/`: las fotos y documentos de las fichas con su huella SHA-256 como nombre.
 
@@ -27,7 +27,7 @@ from pathlib import Path
 from .db import version
 
 FORMATO = "varios-centros/1"
-OCULTAS = {("persona", "pin_hash")}
+OCULTAS = {("persona", "pin_hash"), ("correo_config", "contrasena")}
 SIN_EXPORTAR = {"importacion_alta"}  # interna: solo sirve para deshacer una importación en este mismo centro
 
 

@@ -358,6 +358,14 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Alternativas: no cifrar y confiar en la cuenta de la nube del centro (es lo de hoy); servir solo en el ordenador de recepción, sin tablets (quita N21).
 - Estado: propuesta. Necesita el visto bueno de Juan antes de añadir `cryptography` o APSW (CLAUDE.md: nada sin decisión registrada).
 
+## D-043 — Envío real de los avisos por correo con el servidor del propio centro
+- Fecha: 2026-12-05
+- Decisión (propuesta): el programa de centros manda los avisos por correo con la cuenta de correo del centro (su servidor de salida SMTP), con `smtplib` y `ssl` de la librería estándar de Python (ninguna librería nueva). Viene apagado; lo enciende dirección después de un correo de prueba que llega a la dirección del centro, y cualquier cambio del servidor lo vuelve a apagar. TLS con certificado comprobado (SSL/TLS o STARTTLS); sin cifrar solo contra `localhost`. Cada intento queda en la bandeja (enviado o no salió con el motivo), sin reintentos automáticos de lo que falló.
+- Motivo: N7 de `servicios/clinicas-y-centros/TERMINADO.md` y la tarea C4 que eligió Juan para la noche del 04 al 05/12. El correo sale en nombre del centro, desde su cuenta y porque el centro lo enciende: no es un envío de Varios. Usar el servidor del centro evita contratar un servicio de envío y que los datos de sus clientes pasen por un tercero más.
+- Riesgos: (1) la contraseña del correo queda sin cifrar en la base y en las copias hasta decidir D-042 (se avisa en pantalla; mejor contraseña de aplicación); (2) algunos proveedores piden OAuth en lugar de usuario y contraseña (hipótesis: habrá centros que necesiten una contraseña de aplicación o no puedan usarlo hasta añadir OAuth); (3) los avisos comerciales necesitan el consentimiento del cliente (ya se filtra por `acepta_comunicaciones`); el recordatorio de cita sin consentimiento es una hipótesis a confirmar con el abogado (ya estaba apuntada).
+- Alternativas: un servicio de envío de correo de pago (otra cuenta, otro encargado del tratamiento); seguir solo con WhatsApp con un toque y el modo de prueba.
+- Estado: propuesta. Hecho y probado solo contra un servidor SMTP simulado; ningún correo ha salido a internet. Necesita el visto bueno de Juan.
+
 ## Decisiones pendientes (con fecha límite)
 | Decisión | Quién | Antes de |
 |---|---|---|

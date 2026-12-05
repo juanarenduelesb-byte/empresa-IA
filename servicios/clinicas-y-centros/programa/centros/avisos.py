@@ -294,3 +294,16 @@ def marcar(conn: sqlite3.Connection, aviso_id: int, estado: str) -> None:
         if not conn.execute("SELECT 1 FROM aviso WHERE id = ?", (aviso_id,)).fetchone():
             raise NoEncontrado(f"No existe el aviso {aviso_id}.")
         raise DatoNoValido("Ese aviso ya estaba resuelto.")
+
+
+def deshacer(conn: sqlite3.Connection, aviso_id: int) -> None:
+    """Vuelve a «preparado» un aviso marcado a mano o descartado (el «Deshacer» de la pantalla).
+
+    Uno enviado por correo no vuelve: el correo ya salió (o se guardó) y queda en la bandeja.
+    """
+    cur = conn.execute("UPDATE aviso SET estado = 'preparado', resuelto_en = NULL"
+                       " WHERE id = ? AND estado IN ('hecho_a_mano', 'descartado')", (aviso_id,))
+    if cur.rowcount != 1:
+        if not conn.execute("SELECT 1 FROM aviso WHERE id = ?", (aviso_id,)).fetchone():
+            raise NoEncontrado(f"No existe el aviso {aviso_id}.")
+        raise DatoNoValido("Ese aviso no se puede deshacer: o sigue preparado o ya salió por correo.")

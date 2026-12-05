@@ -56,19 +56,31 @@ function principal() { return document.getElementById("principal"); }
 function limpia(nodos) { return nodos.flat(Infinity).filter((n) => n !== null && n !== undefined && n !== false); }
 function pinta(...nodos) { principal().replaceChildren(...limpia(nodos)); }
 
-function avisa(texto, error = false) {
+// Aviso abajo de la pantalla. Con `accion` ({ texto, fn }) lleva un botón, normalmente «Deshacer», y dura más.
+function avisa(texto, error = false, accion = null) {
   const el = document.getElementById("aviso");
-  el.textContent = texto;
+  el.replaceChildren(h("span", {}, texto));
+  if (accion) {
+    el.append(h("button", { type: "button", class: "accion-aviso", onclick: async () => {
+      el.hidden = true;
+      try { await accion.fn(); } catch (e) { avisa(e.message, true); }
+    } }, accion.texto));
+  }
   el.className = error ? "error" : "";
   el.hidden = false;
   clearTimeout(avisa.t);
-  avisa.t = setTimeout(() => { el.hidden = true; }, 4000);
+  avisa.t = setTimeout(() => { el.hidden = true; }, accion ? 8000 : error ? 6000 : 4000);
 }
 
 async function api(metodo, ruta, cuerpo) {
   const cab = { "Content-Type": "application/json" };
   if (estado.token) cab.Authorization = "Bearer " + estado.token;
-  const r = await fetch(ruta, { method: metodo, headers: cab, body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo) });
+  let r;
+  try {
+    r = await fetch(ruta, { method: metodo, headers: cab, body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo) });
+  } catch {
+    throw new Error("No hay conexión con el programa. Comprueba que sigue abierto en el ordenador del centro y que estás en su wifi.");
+  }
   let datos = null;
   try { datos = await r.json(); } catch { datos = null; }
   if (r.status === 401 && estado.token) { salirSesion(false); throw new Error("La sesión ha caducado. Vuelve a entrar con tu PIN."); }
@@ -79,7 +91,35 @@ async function api(metodo, ruta, cuerpo) {
   }
   return datos;
 }
-function intenta(fn) { return async (ev) => { try { await fn(ev); } catch (e) { avisa(e.message, true); } }; }
+// Envuelve una acción: muestra el error en español y, mientras espera al programa, deja el botón pulsado
+// «ocupado» (desactivado y con un círculo que gira), así no se cobra ni se guarda dos veces por un doble toque.
+function intenta(fn) {
+  return async (ev) => {
+    let boton = null;
+    if (ev && ev.type === "submit") boton = ev.submitter || ev.currentTarget.querySelector("button[type=submit], button:not([type])");
+    else if (ev && ev.currentTarget instanceof HTMLButtonElement) boton = ev.currentTarget;
+    if (boton && boton.classList.contains("ocupado")) return;
+    const marca = boton ? setTimeout(() => { boton.classList.add("ocupado"); boton.setAttribute("aria-busy", "true"); }, 120) : null;
+    if (boton) boton.disabled = true;
+    try { await fn(ev); } catch (e) { avisa(e.message, true); } finally {
+      if (boton) { clearTimeout(marca); boton.disabled = false; boton.classList.remove("ocupado"); boton.removeAttribute("aria-busy"); }
+    }
+  };
+}
+
+// Pantalla de espera (si tarda más de un instante) y de error con «Volver a intentar», en lugar de quedarse en blanco.
+function pantallaCargando() {
+  return h("div", { class: "pantalla-cargando", role: "status", "aria-live": "polite" },
+    h("div", { class: "esqueleto ancho" }), h("div", { class: "esqueleto" }), h("div", { class: "esqueleto" }), h("div", { class: "esqueleto corto" }),
+    h("span", { class: "solo-lector" }, "Cargando…"));
+}
+function pantallaError(e, reintentar) {
+  return h("div", { class: "tarjeta pantalla-error", role: "alert" },
+    h("span", { class: "icono-error", "aria-hidden": "true" }, "!"),
+    h("h2", {}, "No se ha podido abrir esta pantalla"),
+    h("p", { class: "tenue" }, e.message),
+    h("button", { type: "button", onclick: reintentar }, "Volver a intentar"));
+}
 
 function abreDialogo(...nodos) {
   const d = document.getElementById("dialogo");
@@ -264,7 +304,11 @@ function muestra(vista) {
   estado.vista = vista;
   for (const b of document.querySelectorAll("#pestanas button")) b.classList.toggle("activa", b.dataset.vista === vista);
   const f = { hoy: pintaHoy, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, gestion: pintaGestion }[vista];
-  intenta(f)();
+  const espera = setTimeout(() => { if (estado.vista === vista) pinta(pantallaCargando()); }, 250);
+  Promise.resolve().then(f).catch((e) => {
+    if (estado.token && estado.vista === vista) pinta(pantallaError(e, () => muestra(vista)));
+    else if (estado.token) avisa(e.message, true);
+  }).finally(() => clearTimeout(espera));
 }
 
 // ---------- agenda ----------
@@ -1143,7 +1187,10 @@ async function vistaCobrar(resumen) {
         h("span", {}, String(l.cantidad)),
         h("button", { type: "button", class: "icono", "aria-label": "Uno más", onclick: () => { l.cantidad += 1; refresca(); } }, "+")) : h("div", {}),
       l.bono_id ? h("div", { class: "precio" }, euros(0)) : h("input", { class: "precio", inputmode: "decimal", value: (l.precio_cent / 100).toFixed(2).replace(".", ","), "aria-label": "Precio", onchange: (ev) => { const c = aCent(ev.target.value); if (c >= 0) l.precio_cent = c; else avisa("Precio no válido: escribe por ejemplo 25,50.", true); refresca(); } }),
-      h("button", { type: "button", class: "icono quitar", "aria-label": "Quitar", onclick: () => { estado.caja.splice(i, 1); refresca(); } }, "×")))
+      h("button", { type: "button", class: "icono quitar", "aria-label": `Quitar ${l.descripcion || "esta línea"}`, onclick: () => {
+        const [quitada] = estado.caja.splice(i, 1); refresca();
+        avisa(`Quitado del ticket: ${quitada.descripcion || "una línea"}.`, false, { texto: "Deshacer", fn: () => { estado.caja.splice(Math.min(i, estado.caja.length), 0, quitada); refresca(); } });
+      } }, "×")))
       : [h("div", { class: "vacio-ticket" }, h("strong", {}, "Ticket vacío"), h("span", {}, "Toca un servicio o un producto para añadirlo."))]));
     totalEl.replaceChildren(h("span", {}, "Total"), h("strong", {}, euros(total())));
     pintaBonos();
@@ -2137,7 +2184,10 @@ function dialogoPlan(p, alCambiar) {
     filas.push(h("tr", { class: "fila-fase" }, h("th", { colspan: 5 }, `Fase ${fase}`, h("span", { class: "tenue" }, ` · ${euros(deFase.reduce((t, l) => t + l.precio_cent, 0))}`))));
     for (const l of deFase) {
       const accion = [];
-      if (borrador && esClinico()) accion.push(h("button", { type: "button", class: "secundario pequeno", "aria-label": `Quitar ${l.descripcion}`, onclick: intenta(async () => { recarga(await api("DELETE", `/api/planes/lineas/${l.id}`)); avisa("Tratamiento quitado del plan."); }) }, "Quitar"));
+      if (borrador && esClinico()) accion.push(h("button", { type: "button", class: "secundario pequeno", "aria-label": `Quitar ${l.descripcion}`, onclick: intenta(async () => {
+        if (!(await confirma(`¿Quitar «${l.descripcion}» del plan?`, [`${l.pieza ? `Pieza ${l.pieza} · ` : ""}${euros(l.precio_cent)}.`, "El plan sigue en borrador: lo puedes volver a añadir desde el odontograma."], "Quitar del plan", true))) return;
+        recarga(await api("DELETE", `/api/planes/lineas/${l.id}`)); avisa("Tratamiento quitado del plan.");
+      }) }, "Quitar"));
       if (l.estado === "aceptada" && esClinico()) accion.push(h("button", { type: "button", class: "pequeno", onclick: () => dialogoHecha(p, l, recarga, alCambiar) }, "Hecho"));
       filas.push(h("tr", {},
         h("td", {}, h("strong", {}, l.descripcion.split(" · pieza")[0]), l.exento_iva ? null : h("span", { class: "etiqueta gris" }, "con IVA")),
@@ -3290,34 +3340,100 @@ async function vistaAvisos(recarga) {
   };
   const porTipo = Object.fromEntries(conf.tipos.map((t) => [t.tipo, t]));
   return h("div", {},
-    h("p", { class: "alerta" }, "El programa prepara los avisos cada mañana al abrir «Hoy». WhatsApp: se abre el mensaje listo y lo mandas tú con un toque. Correo: modo de prueba, se compone y se guarda en la bandeja de abajo, sin salir del ordenador."),
+    h("p", { class: "alerta" }, "El programa prepara los avisos cada mañana al abrir «Hoy». WhatsApp: se abre el mensaje listo y lo mandas tú con un toque. ",
+      conf.correo.modo === "real" ? "Correo: sale con el servidor de correo del centro a quien tiene correo en su ficha." : "Correo: modo de prueba, se compone y se guarda en la bandeja de abajo, sin salir del ordenador."),
     bloqueCorreoCentro(conf.correo, dir, recarga),
     h("div", { class: "rejilla-avisos" }, ORDEN_AVISOS.filter((k) => porTipo[k]).map((k) => tarjeta(porTipo[k]))),
-    await bloqueAvisosHoy(),
-    await bloqueBandeja());
+    await bloqueAvisosHoy(conf.correo.modo, recarga),
+    await bloqueBandeja(recarga));
 }
 
+// Correo del centro: remitente, servidor de salida (SMTP) y el interruptor del envío real, que viene apagado y
+// solo se enciende después de un correo de prueba que sale bien (C4, N7).
 function bloqueCorreoCentro(c, dir, recarga) {
+  const real = c.modo === "real";
   const campo = h("input", { type: "email", maxlength: 120, value: c.remitente || "", placeholder: "hola@tucentro.es", disabled: !dir, "aria-label": "Correo del centro" });
   const guardar = h("button", { type: "button", class: "secundario", hidden: true, onclick: intenta(async () => {
-    await api("PUT", "/api/correo", { remitente: campo.value.trim() || null }); avisa("Correo del centro guardado."); await recarga();
+    await api("PUT", "/api/correo", { remitente: campo.value.trim() || null });
+    avisa(real ? "Correo del centro guardado. El envío real se ha apagado hasta que mandes otra prueba." : "Correo del centro guardado."); await recarga();
   }) }, "Guardar");
   campo.addEventListener("input", () => { guardar.hidden = campo.value.trim() === (c.remitente || ""); });
-  return h("section", { class: "tarjeta correo-centro" },
+  const estadoPastilla = real ? h("span", { class: "pastilla ok" }, h("span", { "aria-hidden": "true" }, "✓ "), "Envío real")
+    : h("span", { class: "pastilla aviso" }, "Modo de prueba");
+  const cabecera = h("div", { class: "correo-centro" },
     h("div", {}, h("h3", {}, "Correo del centro"), h("p", { class: "tenue pequeno" }, c.remitente ? "Los correos salen con este remitente." : "Ponlo para poder mandar avisos por correo.")),
-    h("div", { class: "fila-enlace" }, campo, guardar),
-    h("span", { class: "pastilla aviso" }, "Modo de prueba"));
+    h("div", { class: "fila-enlace" }, campo, guardar), estadoPastilla);
+
+  // Servidor de salida: solo dirección lo ve entero; el resto ve en qué modo está.
+  let servidor = null;
+  if (dir) {
+    const f = h("form", { class: "form-servidor", autocomplete: "off" },
+      h("div", { class: "fila" },
+        h("label", { class: "ancho-2" }, "Servidor de salida (SMTP)", h("input", { name: "servidor", maxlength: 253, value: c.servidor || "", placeholder: "smtp.tuproveedor.es", autocapitalize: "off", spellcheck: "false" })),
+        h("label", {}, "Seguridad", h("select", { name: "seguridad", onchange: (ev) => {
+          const pu = f.elements.puerto; const def = { ssl: "465", starttls: "587" }[ev.target.value];
+          if (def && (!pu.value || pu.value === "465" || pu.value === "587")) pu.value = def;
+        } }, Object.entries(c.seguridades).map(([k, v]) => h("option", { value: k, selected: k === c.seguridad }, v)))),
+        h("label", { class: "estrecho" }, "Puerto", h("input", { name: "puerto", inputmode: "numeric", pattern: "[0-9]{1,5}", maxlength: 5, value: c.puerto || (c.seguridad === "ssl" ? 465 : 587) }))),
+      h("div", { class: "fila" },
+        h("label", {}, "Usuario (casi siempre, el mismo correo)", h("input", { name: "usuario", maxlength: 200, value: c.usuario || "", placeholder: c.remitente || "hola@tucentro.es", autocapitalize: "off", spellcheck: "false" })),
+        h("label", {}, "Contraseña", h("input", { name: "contrasena", type: "password", maxlength: 200, autocomplete: "new-password", placeholder: c.tiene_contrasena ? "Guardada (escribe otra para cambiarla)" : "" }))),
+      h("p", { class: "tenue pequeno" }, "Los datos te los da tu proveedor de correo («servidor de salida» o «SMTP»). Si lo ofrece, usa una contraseña de aplicación en lugar de la de siempre. La contraseña se guarda en este ordenador y va dentro de las copias de seguridad; nunca se enseña en pantalla ni sale en la exportación."),
+      h("div", { class: "acciones" },
+        c.servidor ? h("button", { type: "button", class: "enlace pequeno", onclick: intenta(async () => {
+          if (!(await confirma("¿Quitar el servidor de correo?", ["Se borran el servidor, el usuario y la contraseña.", "Los avisos por correo vuelven al modo de prueba: se guardan aquí y no salen."], "Quitar servidor", true))) return;
+          await api("PUT", "/api/correo/servidor", { servidor: null, seguridad: "starttls" }); avisa("Servidor quitado. El correo vuelve al modo de prueba."); await recarga();
+        }) }, "Quitar servidor") : null,
+        h("button", { type: "submit", class: "secundario" }, "Guardar servidor")));
+    f.addEventListener("submit", intenta(async (ev) => {
+      ev.preventDefault();
+      const puerto = Number(valor(f, "puerto"));
+      if (!valor(f, "servidor")) throw new Error("Escribe el servidor de salida (por ejemplo, smtp.tuproveedor.es).");
+      if (!(puerto >= 1 && puerto <= 65535)) throw new Error("El puerto es un número: lo habitual es 465 con SSL o 587 con STARTTLS.");
+      const contrasena = f.elements.contrasena.value;
+      await api("PUT", "/api/correo/servidor", { servidor: valor(f, "servidor"), puerto, seguridad: valor(f, "seguridad"), usuario: valor(f, "usuario") || null, contrasena: contrasena ? contrasena : null });
+      avisa("Servidor guardado. Ahora manda un correo de prueba para encender el envío."); await recarga();
+    }));
+    const probado = c.probado_en ? `Última prueba buena: ${fecha(c.probado_en.slice(0, 10))} a las ${c.probado_en.slice(11, 16)}.` : "Sin probar con este servidor.";
+    const probar = h("button", { type: "button", class: real ? "secundario" : null, disabled: !c.servidor || !c.remitente, onclick: intenta(async () => {
+      try {
+        await api("POST", "/api/correo/probar");
+      } catch (e) { await recarga(); throw new Error(`La prueba no ha salido: ${e.message}`); }
+      avisa(`Correo de prueba mandado a ${c.remitente}. Mira la bandeja de entrada (y el spam) y, si ha llegado, enciende el envío.`); await recarga();
+    }) }, "Mandar correo de prueba");
+    const encender = interruptor(real ? "Envío real encendido" : "Envío real apagado", real, intenta(async (ev) => {
+      const quiere = ev.target.checked;
+      if (quiere && !(await confirma("¿Encender el envío real de correo?", [
+        "Los avisos con «También por correo» saldrán solos a quien tenga correo en su ficha (los de cumpleaños, «te echamos de menos» y reseña, solo si ha aceptado recibirlos).",
+        "Cada correo queda en la bandeja; si alguno no sale, verás el motivo y podrás reintentarlo.",
+        "Lo puedes apagar cuando quieras."], "Encender"))) { ev.target.checked = false; return; }
+      try { await api("PUT", "/api/correo/modo", { modo: quiere ? "real" : "prueba" }); } catch (e) { ev.target.checked = !quiere; throw e; }
+      avisa(quiere ? "Envío real encendido." : "Envío real apagado: los correos vuelven a guardarse aquí sin salir."); await recarga();
+    }), { disabled: !real && !c.probado_en, "aria-label": "Envío real de correo" });
+    servidor = h("details", { class: "servidor-correo", open: !c.servidor || (!real && c.servidor) ? true : null },
+      h("summary", {}, h("strong", {}, "Envío de verdad con tu correo"), h("span", { class: "tenue pequeno" }, c.servidor ? ` · ${c.servidor}:${c.puerto}` : " · sin configurar")),
+      h("ol", { class: "pasos-correo" },
+        h("li", { class: c.servidor ? "hecho" : null }, "Pon el servidor de salida de tu correo."),
+        h("li", { class: c.probado_en ? "hecho" : null }, h("span", {}, "Manda un correo de prueba a ", h("strong", { class: "sin-corte" }, c.remitente || "tu correo"), " y comprueba que llega.")),
+        h("li", { class: real ? "hecho" : null }, "Enciende el envío real.")),
+      f,
+      h("div", { class: "fila-probar" }, h("div", {}, probar, h("span", { class: "tenue pequeno" }, probado)), encender));
+  }
+  return h("section", { class: "tarjeta" }, cabecera, servidor);
 }
 
 function iconoCanal(tipo) {
   return h("span", { class: `icono-aviso ${tipo}`, "aria-hidden": "true" }, { recordatorio: "◷", cumpleanos: "✦", sin_venir: "↺", resena: "★", sin_cobrar: "€" }[tipo] || "•");
 }
 
-async function bloqueAvisosHoy() {
+async function bloqueAvisosHoy(modoCorreo = "prueba", recargaTodo = null) {
   const dia = hoyISO();
   const lista = h("div");
   const recarga = async () => pon((await api("GET", `/api/avisos?dia=${dia}`)).avisos);
-  const marca = (a, est, texto) => intenta(async () => { await api("POST", `/api/avisos/${a.id}/estado`, { estado: est }); avisa(texto); await recarga(); });
+  const marca = (a, est, texto) => intenta(async () => {
+    await api("POST", `/api/avisos/${a.id}/estado`, { estado: est }); await recarga();
+    avisa(texto, false, { texto: "Deshacer", fn: async () => { await api("POST", `/api/avisos/${a.id}/deshacer`); await recarga(); avisa("Vuelve a estar por mandar."); } });
+  });
   const pon = (todos) => {
     const orden = (a) => (a.estado === "preparado" ? 0 : 1) * 10 + ORDEN_AVISOS.indexOf(a.tipo);
     const avisos = [...todos].sort((a, b) => orden(a) - orden(b) || a.id - b.id);
@@ -3330,7 +3446,15 @@ async function bloqueAvisosHoy() {
       h("p", { class: "texto-aviso-dia" }, a.texto),
       a.estado === "preparado" ? h("div", { class: "acciones-fila" },
         a.telefono ? h("a", { class: "boton pequeno whatsapp", href: enlaceWhatsApp(a.telefono, a.texto), target: "_blank", rel: "noopener" }, "WhatsApp") : null,
-        a.email ? h("button", { type: "button", class: a.telefono ? "secundario pequeno" : "pequeno", onclick: intenta(async () => { await api("POST", `/api/avisos/${a.id}/correo`); avisa(`Correo a ${a.cliente} guardado en la bandeja (modo de prueba).`); await recarga(); }) }, "Correo") : null,
+        a.email ? h("button", { type: "button", class: a.telefono ? "secundario pequeno" : "pequeno", onclick: intenta(async () => {
+          try { await api("POST", `/api/avisos/${a.id}/correo`); } catch (e) {
+            if (modoCorreo !== "real") throw e;
+            await (recargaTodo || recarga)(); // la bandeja enseña el intento con su motivo y «Reintentar»
+            throw new Error(`El correo a ${a.cliente} no ha salido: ${e.message}`);
+          }
+          avisa(modoCorreo === "real" ? `Correo enviado a ${a.cliente}.` : `Correo a ${a.cliente} guardado en la bandeja (modo de prueba).`);
+          await (recargaTodo || recarga)();
+        }) }, "Correo") : null,
         h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => { await navigator.clipboard.writeText(a.texto); avisa("Texto copiado."); }) }, "Copiar"),
         h("button", { type: "button", class: "secundario pequeno", onclick: marca(a, "hecho_a_mano", "Marcado como hecho.") }, "Hecho"),
         h("button", { type: "button", class: "enlace pequeno", onclick: marca(a, "descartado", "Aviso descartado.") }, "Descartar"))
@@ -3349,27 +3473,53 @@ async function bloqueAvisosHoy() {
     lista);
 }
 
-async function bloqueBandeja() {
+const RESULTADO_CORREO = { guardado: ["Prueba", "gris", "○"], enviado: ["Enviado", "ok", "✓"], fallido: ["No salió", "mal", "✕"] };
+
+async function bloqueBandeja(recargaTodo) {
   const r = await api("GET", "/api/correo");
+  const real = r.modo === "real";
   const abre = (c) => intenta(async () => {
     const resp = await fetch(`/api/correo/${c.id}`, { headers: { Authorization: "Bearer " + estado.token } });
     if (!resp.ok) throw new Error("No se ha podido abrir el correo.");
     const crudo = await resp.text();
+    const nota = { guardado: ["alerta", "Modo de prueba: este correo no ha salido del ordenador."],
+      enviado: ["alerta ok", "Entregado al servidor de correo del centro, que lo hace llegar."],
+      fallido: ["alerta peligro", `No salió: ${c.error}`] }[c.resultado];
     abreDialogo(h("h2", {}, c.asunto),
       h("dl", { class: "cabeceras-correo" }, h("dt", {}, "Para"), h("dd", {}, c.para), h("dt", {}, "Fecha"), h("dd", {}, `${fecha(c.enviado_en.slice(0, 10))}, ${c.enviado_en.slice(11, 16)}`),
         h("dt", {}, "Quién"), h("dd", {}, c.persona || "Automático, al preparar los avisos")),
       h("div", { class: "cuerpo-correo" }, c.cuerpo),
       h("details", {}, h("summary", {}, "Ver el mensaje completo, con cabeceras"), h("pre", { class: "correo-crudo" }, crudo)),
-      h("p", { class: "alerta" }, "Modo de prueba: este correo no ha salido del ordenador."),
+      h("p", { class: nota[0] }, nota[1]),
       h("div", { class: "acciones" }, h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
   });
+  // «Reintentar» solo en el último intento fallido de cada aviso que sigue por mandar.
+  const vistos = new Set();
+  const reintentar = (c) => {
+    if (c.resultado !== "fallido" || !c.aviso_id || c.estado_aviso !== "preparado" || vistos.has(c.aviso_id)) return null;
+    vistos.add(c.aviso_id);
+    return h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async (ev) => {
+      ev.stopPropagation();
+      try { await api("POST", `/api/avisos/${c.aviso_id}/correo`); } catch (e) { await recargaTodo(); throw new Error(`Sigue sin salir: ${e.message}`); }
+      avisa("Reintentado: el correo ha salido con el correo de la ficha."); await recargaTodo();
+    }) }, "Reintentar");
+  };
+  // Solo cuentan los que aún se pueden arreglar: avisos que siguen por mandar y cuyo último correo no salió.
+  const fallidos = new Set(r.correos.filter((c) => c.resultado === "fallido" && c.aviso_id && c.estado_aviso === "preparado").map((c) => c.aviso_id)).size;
   return h("section", { class: "tarjeta" },
-    h("div", { class: "titulo-bloque" }, h("div", {}, h("h2", {}, "Bandeja de correo"), h("span", { class: "tenue" }, "Modo de prueba: lo que saldría, sin salir del ordenador")), h("span", { class: "pastilla aviso" }, "Prueba")),
+    h("div", { class: "titulo-bloque" }, h("div", {}, h("h2", {}, "Bandeja de correo"),
+      h("span", { class: "tenue" }, real ? "Lo que ha salido con el correo del centro y lo que no, con el motivo" : "Modo de prueba: lo que saldría, sin salir del ordenador")),
+      real ? (fallidos ? h("span", { class: "pastilla mal" }, `${plural(fallidos, "sin salir", "sin salir")}`) : h("span", { class: "pastilla ok" }, "Envío real")) : h("span", { class: "pastilla aviso" }, "Prueba")),
     r.correos.length ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-gestion" },
-      h("thead", {}, h("tr", {}, h("th", {}, "Cuándo"), h("th", {}, "Para"), h("th", {}, "Asunto"), h("th", {}, "Aviso"))),
-      h("tbody", {}, r.correos.map((c) => filaClicable({}, abre(c),
-        h("td", { class: "nowrap" }, `${fecha(c.enviado_en.slice(0, 10))} ${c.enviado_en.slice(11, 16)}`), h("td", {}, c.para), h("td", {}, h("strong", {}, c.asunto)),
-        h("td", {}, c.tipo ? NOMBRES_AVISO[c.tipo] : "")))))) 
+      h("thead", {}, h("tr", {}, h("th", {}, "Cuándo"), h("th", {}, "Para"), h("th", {}, "Asunto"), h("th", {}, "Aviso"), h("th", {}, "Estado"))),
+      h("tbody", {}, r.correos.map((c) => {
+        const [txt, cls, ico] = RESULTADO_CORREO[c.resultado] || RESULTADO_CORREO.guardado;
+        return filaClicable({ class: c.resultado === "fallido" ? "fila-fallida" : null }, abre(c),
+          h("td", { class: "nowrap" }, `${fecha(c.enviado_en.slice(0, 10))} ${c.enviado_en.slice(11, 16)}`), h("td", {}, c.para),
+          h("td", {}, h("strong", {}, c.asunto), c.resultado === "fallido" ? h("span", { class: "motivo-fallo" }, c.error) : null),
+          h("td", {}, c.tipo ? NOMBRES_AVISO[c.tipo] : c.aviso_id ? "" : "Prueba del servidor"),
+          h("td", { class: "estado-correo" }, h("span", { class: `pastilla ${cls}` }, h("span", { "aria-hidden": "true" }, ico + " "), txt), reintentar(c)));
+      }))))
       : h("div", { class: "vacio-grande" }, h("strong", {}, "Todavía no hay correos"), h("span", {}, "Pon el correo del centro y enciende «También por correo» en un aviso, o pulsa «Correo» en un aviso de hoy.")));
 }
 

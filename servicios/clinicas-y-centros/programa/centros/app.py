@@ -305,6 +305,18 @@ class CorreoCentro(_Entrada):
     remitente: str | None = Field(default=None, max_length=120)
 
 
+class ServidorCorreo(_Entrada):
+    servidor: str | None = Field(default=None, max_length=253)  # vacío lo quita
+    puerto: int | None = Field(default=None, ge=1, le=65535)
+    seguridad: Literal["ssl", "starttls", "ninguna"] = "starttls"
+    usuario: str | None = Field(default=None, max_length=200)
+    contrasena: str | None = Field(default=None, max_length=200)  # None: deja la que hay; "": la quita
+
+
+class ModoCorreo(_Entrada):
+    modo: Literal["prueba", "real"]
+
+
 class Anotacion(_Entrada):
     pieza: int
     estado: str = Field(min_length=1, max_length=20)
@@ -567,7 +579,7 @@ def ticket_completo(conn: sqlite3.Connection, ticket_id: int) -> dict:
 
 
 def preparar_avisos(conn: sqlite3.Connection, perfil, dia: date | None = None) -> int:
-    """Prepara los avisos del día y manda los que van por correo (modo de prueba). Devuelve cuántos son nuevos.
+    """Prepara los avisos del día y manda los que van por correo (prueba o real). Devuelve cuántos son nuevos.
 
     Lo llaman la pantalla «Hoy» y el reloj del servidor (`programar_avisos`), así que el recordatorio de la
     víspera sale aunque nadie abra nada. Generar dos veces no duplica.
@@ -1490,13 +1502,15 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return {"ok": True}
 
-    # --- Avisos (se preparan; no se envía nada) ---
+    # --- Avisos (se preparan; por correo solo salen si el centro ha encendido el envío real) ---
 
     @app.get("/api/avisos/config")
     def ver_config_avisos(s: Ses, conn: Conn):
         modulo("avisos")
-        return {"tipos": avisos.config(conn), "correo": correo.config(conn),
-                "aviso": "El programa prepara los avisos; no envía nada."}
+        conf = correo.config(conn)
+        return {"tipos": avisos.config(conn), "correo": conf,
+                "aviso": ("El programa prepara los avisos; los de correo salen con el servidor del centro."
+                          if conf["modo"] == "real" else "El programa prepara los avisos; no envía nada.")}
 
     @app.patch("/api/avisos/config/{tipo}")
     def cambiar_config_avisos(tipo: str, datos: AvisoConfig, s: Ses, conn: Conn):
@@ -1536,19 +1550,52 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         avisos.marcar(conn, aviso_id, datos.estado)
         return {"ok": True}
 
-    @app.post("/api/avisos/{aviso_id}/correo", status_code=201)
-    def aviso_por_correo(aviso_id: int, s: Ses, conn: Conn):
-        """Modo de prueba: compone el correo y lo guarda en la bandeja; no sale del ordenador."""
+    @app.post("/api/avisos/{aviso_id}/deshacer")
+    def deshacer_aviso(aviso_id: int, s: Ses, conn: Conn):
+        """Vuelve a «por mandar» un aviso marcado como hecho o descartado por error."""
         modulo("avisos")
         gestion(s)
-        return {"correo_id": correo.enviar_aviso(conn, aviso_id, s.persona_id), "modo": "prueba"}
+        avisos.deshacer(conn, aviso_id)
+        return {"ok": True}
 
-    @app.put("/api/correo")
-    def cambiar_correo(datos: CorreoCentro, s: Ses, conn: Conn):
+    @app.post("/api/avisos/{aviso_id}/correo", status_code=201)
+    def aviso_por_correo(aviso_id: int, s: Ses, conn: Conn):
+        """Prueba: compone el correo y lo guarda en la bandeja. Real: lo manda con el servidor del centro."""
+        modulo("avisos")
+        gestion(s)
+        modo = correo.config(conn)["modo"]
+        return {"correo_id": correo.enviar_aviso(conn, aviso_id, s.persona_id), "modo": modo}
+
+    def admin_correo(s: Sesion) -> None:
         modulo("avisos")
         if s.rol != "admin":
             raise Prohibido("El correo del centro lo cambia quien administra el centro.")
+
+    @app.put("/api/correo")
+    def cambiar_correo(datos: CorreoCentro, s: Ses, conn: Conn):
+        admin_correo(s)
         correo.cambiar_remitente(conn, datos.remitente)
+        return correo.config(conn)
+
+    @app.put("/api/correo/servidor")
+    def cambiar_servidor_correo(datos: ServidorCorreo, s: Ses, conn: Conn):
+        """Servidor de salida del centro. Guardarlo vuelve al modo de prueba hasta que se pruebe."""
+        admin_correo(s)
+        correo.cambiar_servidor(conn, datos.servidor, datos.puerto, datos.seguridad, datos.usuario, datos.contrasena)
+        return correo.config(conn)
+
+    @app.post("/api/correo/probar", status_code=201)
+    def probar_correo(s: Ses, conn: Conn):
+        """Manda un correo de prueba a la dirección del centro con su servidor."""
+        admin_correo(s)
+        correo_id = correo.probar(conn, s.persona_id)
+        return {"correo_id": correo_id, **correo.config(conn)}
+
+    @app.put("/api/correo/modo")
+    def cambiar_modo_correo(datos: ModoCorreo, s: Ses, conn: Conn):
+        """Enciende o apaga el envío real (encenderlo pide una prueba que haya salido bien)."""
+        admin_correo(s)
+        correo.cambiar_modo(conn, datos.modo)
         return correo.config(conn)
 
     @app.get("/api/correo")

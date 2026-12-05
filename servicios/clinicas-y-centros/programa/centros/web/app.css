@@ -801,6 +801,9 @@ a.boton:hover { background: var(--acento-tinta); }
 .pestanas { overflow-x: auto; scrollbar-width: none; }
 .pestanas::-webkit-scrollbar { display: none; }
 .pestanas button { white-space: nowrap; flex: none; }
+.pestanas.mas-derecha { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent); }
+.pestanas.mas-izquierda { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 64px), transparent); }
+.pestanas.mas-izquierda.mas-derecha { -webkit-mask-image: linear-gradient(to right, transparent, #000 64px, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(to right, transparent, #000 64px, #000 calc(100% - 64px), transparent); }
 .persona-celda strong, .tabla-gestion .pastilla, .tabla-gestion td.num { white-space: nowrap; }
 .sin-corte { white-space: nowrap; }
 

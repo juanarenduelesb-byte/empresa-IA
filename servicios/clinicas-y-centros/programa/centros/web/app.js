@@ -54,7 +54,32 @@ function fechaLarga(iso) { return new Date(iso + "T12:00").toLocaleDateString("e
 function porId(lista, id) { return lista.find((x) => x.id === id); }
 function principal() { return document.getElementById("principal"); }
 function limpia(nodos) { return nodos.flat(Infinity).filter((n) => n !== null && n !== undefined && n !== false); }
-function pinta(...nodos) { principal().replaceChildren(...limpia(nodos)); }
+function pinta(...nodos) { principal().replaceChildren(...limpia(nodos)); requestAnimationFrame(marcaPestanas); }
+
+// Barras de pestañas que no caben (Gestión en un portátil, cualquier barra en la tablet): se difuminan por el lado
+// donde hay más pestañas, para que no parezca que se acaban donde corta la pantalla, y la rueda del ratón las desliza.
+function marcaPestanas() {
+  for (const b of principal().querySelectorAll(".pestanas")) {
+    const pon = () => {
+      const max = b.scrollWidth - b.clientWidth;
+      b.classList.toggle("mas-derecha", max > 1 && b.scrollLeft < max - 1);
+      b.classList.toggle("mas-izquierda", max > 1 && b.scrollLeft > 1);
+    };
+    if (!b.dataset.vigilada) {
+      b.dataset.vigilada = "1";
+      b.addEventListener("scroll", pon, { passive: true });
+      b.addEventListener("wheel", (ev) => {
+        const max = b.scrollWidth - b.clientWidth;
+        if (max <= 1 || Math.abs(ev.deltaY) <= Math.abs(ev.deltaX)) return;
+        const antes = b.scrollLeft;
+        b.scrollLeft = Math.min(max, Math.max(0, antes + ev.deltaY));
+        if (b.scrollLeft !== antes) ev.preventDefault();
+      }, { passive: false });
+    }
+    pon();
+  }
+}
+window.addEventListener("resize", () => requestAnimationFrame(marcaPestanas));
 
 // Aviso abajo de la pantalla. Con `accion` ({ texto, fn }) lleva un botón, normalmente «Deshacer», y dura más.
 function avisa(texto, error = false, accion = null) {
@@ -2518,9 +2543,13 @@ function cuantoEjercicio(l) {
 }
 function bloqueEjercicios(c) {
   const cuerpo = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  // «Nuevo plan» en la cabecera del bloque, como en los planes de dental: no se monta en otra fila bajo los botones.
+  const nuevo = h("button", { type: "button", class: "pequeno", hidden: true }, "Nuevo plan");
   const carga = intenta(async () => {
     const r = await api("GET", `/api/clientes/${c.id}/ejercicios`);
     const vigente = r.planes[0];
+    nuevo.hidden = !vigente;
+    nuevo.onclick = () => dialogoPlanEjercicios(c, vigente, carga);
     const resumen = (p) => h("ol", { class: "lista-ejercicios" }, p.lineas.map((l) => h("li", {}, h("strong", {}, l.nombre), h("span", { class: "tenue pequeno" }, cuantoEjercicio(l)))));
     const botones = (p) => h("div", { class: "acciones-fila" },
       h("button", { type: "button", class: "secundario", onclick: intenta(async () => verPlanEjercicios(await api("GET", `/api/planes-ejercicios/${p.id}/documento`))) }, "Ver e imprimir"),
@@ -2528,14 +2557,13 @@ function bloqueEjercicios(c) {
     cuerpo.replaceChildren(...limpia(vigente ? [
       h("div", { class: "cabeza-plan" }, h("strong", {}, vigente.titulo), h("span", { class: "tenue pequeno" }, `Vigente desde el ${fecha(vigente.momento.slice(0, 10))} · ${vigente.persona}`)),
       resumen(vigente), botones(vigente),
-      h("div", { class: "acciones-fila" }, h("button", { type: "button", onclick: () => dialogoPlanEjercicios(c, vigente, carga) }, "Nuevo plan")),
       r.planes.length > 1 ? h("details", { class: "versiones" }, h("summary", {}, `Planes anteriores (${r.planes.length - 1})`),
         h("ul", { class: "lista-versiones" }, r.planes.slice(1).map((p) => h("li", {}, h("strong", {}, p.titulo), h("span", { class: "tenue pequeno" }, ` · ${fecha(p.momento.slice(0, 10))} · ${p.persona}`), resumen(p), botones(p))))) : null]
       : [h("div", { class: "vacio-grande" }, h("strong", {}, "Sin ejercicios para casa"), h("span", {}, "Elige de tu biblioteca, ajusta series y frecuencia, e imprímelo o mándalo por WhatsApp."),
         h("button", { type: "button", onclick: () => dialogoPlanEjercicios(c, null, carga) }, "Hacer el primer plan"))]));
   });
   carga();
-  return h("div", { class: "tarjeta bloque-ejercicios" }, h("h2", {}, "Ejercicios para casa"), cuerpo);
+  return h("div", { class: "tarjeta bloque-ejercicios" }, h("div", { class: "cabecera-bloque" }, h("h2", {}, "Ejercicios para casa"), nuevo), cuerpo);
 }
 
 async function dialogoPlanEjercicios(c, base, alGuardar) {
@@ -4033,13 +4061,13 @@ async function vistaResumenInformes() {
   const csv = (t) => botonCsv(`/api/informes/${t}.csv?${q}`, `informe-${t}-${rg.desde}-${rg.hasta}.csv`);
   const filtros = filtrosPeriodo(rg, (nuevo) => { estado.rangoInformes = nuevo; pintaInformes(); },
     h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF"));
-  const ant = `frente a ${rangoFechas(r.anterior.desde, r.anterior.hasta)}`;
+  const ant = r.anterior.desde === r.anterior.hasta ? `frente al ${fecha(r.anterior.desde)}` : `frente al periodo ${rangoFechas(r.anterior.desde, r.anterior.hasta)}`;
   const cl = r.clientes;
   const kpis = h("div", { class: "kpis kpis-informe" },
     h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Facturado"), h("strong", {}, euros(r.total_cent)), variacion(r.variacion_total_pct, ant)),
     h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Ticket medio"), h("strong", {}, euros(r.ticket_medio_cent)), h("span", { class: "detalle" }, plural(r.tickets, "ticket cobrado", "tickets cobrados"))),
     h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Ocupación de la agenda"), h("strong", {}, r.ocupacion_pct === null ? "—" : `${r.ocupacion_pct} %`), h("span", { class: "detalle" }, "Horas con cita sobre las abiertas")),
-    h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Clientes atendidos"), h("strong", {}, String(cl.atendidos)), h("span", { class: "detalle" }, `${cl.nuevos} nuevos · ${cl.recurrentes} que repiten`)));
+    h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Clientes atendidos"), h("strong", {}, String(cl.atendidos)), h("span", { class: "detalle" }, `${plural(cl.nuevos, "nuevo", "nuevos")} · ${cl.recurrentes} que repiten`)));
   const vacio = r.total_cent === 0 && !r.serie.puntos.some((p) => p.tickets);
   const tituloPeriodo = h("p", { class: "solo-imprimir" }, `${estado.cat.centro.nombre} · Informe ${rangoFechas(r.desde, r.hasta)}`);
   if (vacio) {

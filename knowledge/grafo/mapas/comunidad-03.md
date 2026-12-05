@@ -2,14 +2,14 @@
 tipo: "mapa"
 comunidad: 3
 miembros: 67
-cohesion: 0.18
+cohesion: 0.17
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 3 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y Dependencias entre procesos
 
-67 nodos agrupados por el algoritmo de Louvain. Cohesión 0.18.
+67 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
 
 ## Documentos
 
@@ -26,8 +26,12 @@ tags:
 - [[knowledge/procesos/README|Procesos y operaciones]]
 - [[processes/README|Procesos]]
 - [[processes/tests/README|Plan de pruebas de procesos]]
+- [[integrations/README|Integraciones]]
 - [[knowledge/comercial/README|Comercial y clientes]]
 - [[processes/definitions/README|Definiciones ejecutables]]
+- [[integrations/contracts/README|Contratos de datos]]
+- [[integrations/connectors/README|Conectores]]
+- [[integrations/tests/README|Pruebas de integración]]
 - [[processes/runbooks/caida-proveedor-ia|Caída del proveedor de IA]]
 - [[precedents/incidents/2026-11-pr1-fusionado-antes-del-ultimo-push|Incidente: PR #1 fusionado antes del último push]]
 
@@ -58,7 +62,6 @@ tags:
 - [[processes/catalog/P14-gestion-de-permisos-y-aislamiento|P14 · Gestión de permisos y aislamiento]]
 - [[processes/catalog/P23-evaluacion-de-agentes-y-modelos|P23 · Evaluación de agentes y modelos]]
 - [[processes/catalog/P07-ingesta-documental|P07 · Ingesta documental]]
-- [[processes/catalog/P09-control-de-calidad|P09 · Control de calidad]]
 - [[processes/catalog/P18-evaluacion-y-mejora|P18 · Evaluación y mejora]]
 - [[processes/catalog/P25-gestion-de-cambios-y-versiones|P25 · Gestión de cambios y versiones]]
 - [[processes/catalog/P05-diseno-del-plan|P05 · Diseño del plan]]
@@ -76,11 +79,9 @@ tags:
 - [[knowledge/seguridad-legal/ciberseguridad|Especialista en ciberseguridad]]
 - [[knowledge/direccion/ceo-digital|CEO digital]]
 - [[knowledge/ingenieria/backend|Especialista backend]]
-- [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
 - [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
 - [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
 - [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
-- [[knowledge/ingenieria/evaluacion-ia|Especialista en evaluación de IA]]
 - [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
 - [[knowledge/procesos/metricas|Especialista en métricas]]
 - [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
@@ -88,7 +89,3 @@ tags:
 - [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
 - [[knowledge/comercial/director-comercial|Director comercial]]
 - [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/NIST-AI-600-1|NIST-AI-600-1 · AI RMF: Generative Artificial Intelligence Profile (NIST AI 600-1)]]

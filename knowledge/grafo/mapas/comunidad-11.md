@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 11
-miembros: 32
-cohesion: 0.36
+miembros: 31
+cohesion: 0.38
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 11 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Flujo ceo
 
-32 nodos agrupados por el algoritmo de Louvain. Cohesión 0.36.
+31 nodos agrupados por el algoritmo de Louvain. Cohesión 0.38.
 
 ## Documentos
 
@@ -27,16 +27,16 @@ tags:
 - [[docs/atlas/07-conocimiento|07 · Motor de conocimiento con Obsidian]]
 - [[docs/atlas/README|Atlas de diagramas]]
 - [[docs/fuentes/07_07_infraestructura_portabilidad|Infraestructura portabilidad]]
-- [[docs/atlas/05-gateway|05 · Puerta de herramientas]]
 - [[docs/fuentes/08_08_ciclo_vida_proyecto|Ciclo vida proyecto]]
+- [[docs/atlas/05-gateway|05 · Puerta de herramientas]]
 - [[docs/atlas/02-flujo-ceo|02 · Flujo completo del CEO digital]]
 - [[docs/atlas/09-calidad|09 · Calidad, evaluación y aprobación humana]]
 - [[docs/atlas/04-ejecucion|04 · Ejecución: motor de procesos, agentes y herramientas]]
 - [[docs/atlas/16-estados|16 · Estados de un encargo]]
-- [[docs/atlas/00-arquitectura|00 · Arquitectura del cerebro digital]]
 - [[docs/atlas/03-decisiones-ceo|03 · Las cinco decisiones del CEO]]
-- [[docs/atlas/01-organizacion|01 · Organización: modelo matricial]]
+- [[docs/atlas/00-arquitectura|00 · Arquitectura del cerebro digital]]
 - [[docs/atlas/15-componentes|15 · Conversación entre componentes]]
+- [[docs/atlas/01-organizacion|01 · Organización: modelo matricial]]
 - [[docs/atlas/14-incidentes|14 · Operación y respuesta a incidentes]]
 - [[docs/atlas/10-cambios-modelos|10 · Cambios y elección de modelos de IA]]
 - [[docs/14-reglas-del-ceo|Reglas del CEO digital]]
@@ -44,4 +44,3 @@ tags:
 - [[docs/04-motor-de-conocimiento|Motor de conocimiento]]
 - [[docs/atlas/13-ciclo-dato|13 · Ciclo de vida de un dato]]
 - [[docs/atlas/06-fallos|06 · Fallos, reintentos y recuperación]]
-- [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]

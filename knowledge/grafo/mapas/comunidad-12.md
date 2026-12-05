@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 12
-miembros: 28
-cohesion: 0.15
+miembros: 27
+cohesion: 0.16
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 12 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo
 
-28 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
+27 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
 
 ## Documentos
 
@@ -40,7 +40,6 @@ tags:
 ## Habilidades
 
 - [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
-- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
 
 ## Fuentes
 

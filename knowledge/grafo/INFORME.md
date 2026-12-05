@@ -80,7 +80,7 @@ Cohesión 0.16 · 69 nodos: Auditoría de agentes y habilidades frente a los pro
 
 ### 5 · claude/habilidades · Varios · empresa-ia y Habilidades de los agentes
 
-Cohesión 0.09 · 62 nodos: Varios · empresa-ia; Habilidades de los agentes; Jefe comercial; Éxito de cliente; Plan y seguimiento; Propuestas; Director comercial; Especialista en éxito de cliente (y 54 más)
+Cohesión 0.09 · 60 nodos: Varios · empresa-ia; Habilidades de los agentes; Jefe comercial; Éxito de cliente; Propuestas; Plan y seguimiento; Director comercial; Especialista en éxito de cliente (y 52 más)
 
 ### 6 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros
 
@@ -116,7 +116,7 @@ Cohesión 0.22 · 22 nodos: D-026 · Cada agente sirve a un proceso medido: de 3
 
 ### 14 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
-Cohesión 0.29 · 19 nodos: Acta de protección de la IA y examen de 50 casos; L2 (puerta técnica); Conversaciones con IA y evaluación; Reunión: IA y evaluación y Seguridad; Conversaciones con CEO digital; Conversaciones con Registro de decisiones; Conversaciones con Plan y seguimiento; Conversaciones con Bibliotecario (y 11 más)
+Cohesión 0.26 · 21 nodos: Acta de protección de la IA y examen de 50 casos; L2 (puerta técnica); Conversaciones con IA y evaluación; Reunión: IA y evaluación y Seguridad; Conversaciones con CEO digital; Conversaciones con Registro de decisiones; Conversaciones con Plan y seguimiento; Conversaciones con Bibliotecario (y 13 más)
 
 ## Huecos
 

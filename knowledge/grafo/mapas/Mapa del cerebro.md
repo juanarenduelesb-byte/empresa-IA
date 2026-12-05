@@ -15,7 +15,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · docs · Trabajo nocturno de Claude y Registro de decisiones]] (80 nodos)
 - [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · knowledge/agentes · Director financiero y Experto en asesorías, gestorías y despachos]] (71 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y Dependencias entre procesos]] (69 nodos)
-- [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · claude/habilidades · Varios · empresa-ia y Habilidades de los agentes]] (62 nodos)
+- [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · claude/habilidades · Varios · empresa-ia y Habilidades de los agentes]] (60 nodos)
 - [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros]] (58 nodos)
 - [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · servicios/clinicas-y-centros · Programa de Clínicas y centros y Informe de la mañana · 04/12/2026]] (53 nodos)
 - [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · claude/habilidades · Backend y Especialista en ciberseguridad]] (51 nodos)
@@ -24,7 +24,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Flujo ceo]] (31 nodos)
 - [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · claude/habilidades · CEO digital y CEO digital]] (27 nodos)
 - [[knowledge/grafo/mapas/comunidad-13|Comunidad 13 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre]] (22 nodos)
-- [[knowledge/grafo/mapas/comunidad-14|Comunidad 14 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación]] (19 nodos)
+- [[knowledge/grafo/mapas/comunidad-14|Comunidad 14 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación]] (21 nodos)
 
 ## Nodos centrales
 

@@ -6,9 +6,9 @@ Fecha: 05/12/2026. Rama `fase-1-agentes` (sin fusionar con `main`). Mandato: D-0
 
 - **Hecho:** los 22 puestos activos de D-026 tienen la rúbrica de diez dimensiones completa y `revision="fase-1"`, y una prueba nueva impide cerrar la fase con alguno sin revisar. Los 5 puestos fusionados pasaron su trabajo a su destino y los 7 retirados siguen en reserva; no se ha borrado ninguna ficha.
 - **Hecho:** la oficina y el cerebro muestran el estado de auditoría de cada puesto (activo, fusionado en…, en reserva) y la oficina ya no asigna trabajo a puestos fusionados ni en reserva.
-- **Hecho:** `bash tools/comprobar.sh` en verde con 743 pruebas.
+- **Hecho:** `bash tools/comprobar.sh` en verde con 743 pruebas al cerrar F8 y con 796 tras fusionar `main` en la rama (comprobación final del 05/12, apartado 8).
 - **Comparativa con Agency Agents (seis puestos, uno por departamento):** ganamos con claridad en seguridad, trazabilidad, colaboración, integración y mantenibilidad; perdemos en profundidad de plantillas y en métodos técnicos frente a los mejores perfiles de la referencia (Workflow Architect, Security Architect, Chief Financial Officer y Proposal Strategist).
-- **Necesita a un socio:** aprobar y activar las 23 versiones de instrucciones propuestas (ninguna está activa), fijar 31 umbrales de métrica pendientes y resolver un conflicto de posición en `DECISIONS.md` antes de fusionar con `main` (apartado 7).
+- **Necesita a un socio:** aprobar y activar las 23 versiones de instrucciones propuestas (ninguna está activa), fijar 31 umbrales de métrica pendientes y revisar y fusionar la propuesta #26 (el conflicto de `DECISIONS.md` ya está resuelto, apartado 8).
 
 ## 2. Qué se ha hecho, tanda a tanda
 
@@ -113,6 +113,7 @@ Primera cifra: nuestro puesto; segunda: la referencia. Referencias: `project-man
   - 1 **de datos**, en `DECISIONS.md`: `main` añade **D-042** (cifrado del programa de centros) y la rama añade **D-045** en el mismo sitio, justo antes de «Decisiones pendientes». No se contradicen; la resolución natural es conservar las dos, D-042 antes que D-045.
 - **Hecho:** el ensayo en una copia aparte, con esa resolución y los generados regenerados, pasa `comprobar.sh` en verde.
 - **Resuelto el 05/12 con el visto bueno de Juan:** se fusionó `main` en `fase-1-agentes` conservando D-042 y D-045 (en ese orden) y regenerando los generados; `comprobar.sh` en verde con 796 pruebas (las 743 de la rama más las que trae `main`).
+- **Comprobación final (tanda programada, 05/12):** `comprobar.sh` en verde (796 pruebas, generados al día), `tests/test_calidad_agentes.py` en verde (181 pruebas), los 22 activos de D-026 con `revision="fase-1"` y ninguno más, y `origin/main` ya está contenido en la rama: el ensayo de fusión en una copia no da conflictos. La propuesta #26 sigue abierta como borrador y GitHub la marca como fusionable.
 
 ## 9. Necesita aprobación de un socio
 

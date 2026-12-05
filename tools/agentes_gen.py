@@ -96,6 +96,13 @@ def estado_auditoria(a):
     return "activo"
 
 
+def auditoria_oficina(a):
+    """Estado de D-026 para la oficina: solo los activos reciben trabajo; los fusionados lo pasan a su destino."""
+    v = AUD.get(a["id"], {})
+    estado = {"fusionar": "fusionado", "retirar": "reserva"}.get(v.get("veredicto"), "activo")
+    return {"estado": estado, "destino": v.get("destino") if estado == "fusionado" else None, "texto": estado_auditoria(a).replace("`", "")}
+
+
 def ficha_fase1(a):
     if not a.get("revision"):
         return []
@@ -177,7 +184,8 @@ def json_oficina():
         "reglas_oficina": REGLAS_OFICINA,
         "agentes": {a["id"]: {k: a[k] for k in ("nombre", "rol", "dep", "lead", "nivel", "mision", "responsabilidades", "entregables", "procedimiento",
                                                  "reglas", "habilidades", "criterio", "errores", "kpis", "limites", "lectura")}
-                    | {"colabora": [{"id": c, "motivo": m} for c, m in a["colabora"]], "especialista": [esp_path(e) for e in a["especialista"]]}
+                    | {"colabora": [{"id": c, "motivo": m} for c, m in a["colabora"]], "especialista": [esp_path(e) for e in a["especialista"]],
+                       "auditoria": auditoria_oficina(a), "revision": a.get("revision") or "pendiente"}
                     for a in AGENTES},
         "habilidades": {h["id"]: {k: h[k] for k in ("nombre", "cuando", "pasos", "salida", "control")} for h in HABILIDADES},
     }, ensure_ascii=False, indent=1) + "\n"

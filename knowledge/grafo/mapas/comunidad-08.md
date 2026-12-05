@@ -25,21 +25,22 @@ tags:
 - [[knowledge/procesos/automatizacion|Especialista en automatización]]
 - [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
 - [[knowledge/ingenieria/backend|Especialista backend]]
-- [[knowledge/agentes/dat|Datos de prueba]]
 - [[knowledge/ingenieria/evaluacion-ia|Especialista en evaluación de IA]]
+- [[knowledge/agentes/dat|Datos de prueba]]
 - [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
 - [[integrations/catalog/README|Catálogo de integraciones]]
-- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
 - [[claude/habilidades/pruebas|Pruebas antes que código]]
 - [[claude/habilidades/spec-tecnica|Especificación para Claude Code]]
+- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
 - [[claude/habilidades/modelo-amenazas|Modelo de amenazas]]
 - [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
-- [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
 - [[claude/habilidades/modelo-datos|Modelo de datos]]
+- [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
 - [[claude/habilidades/ficha-integracion|Ficha de integración]]
 - [[processes/runbooks/restauracion|Restauración de copias]]
 - [[claude/habilidades/adr|Decisión de arquitectura]]
 - [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
+- [[claude/habilidades/integracion-continua|Integración continua]]
 
 ## Decisiones
 
@@ -48,7 +49,6 @@ tags:
 
 ## Especialistas
 
-- [[knowledge/procesos/automatizacion|Especialista en automatización]]
 - [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
 - [[knowledge/ingenieria/evaluacion-ia|Especialista en evaluación de IA]]
 
@@ -56,6 +56,7 @@ tags:
 
 - [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
 - [[claude/habilidades/ficha-integracion|Ficha de integración]]
+- [[claude/habilidades/integracion-continua|Integración continua]]
 
 ## Fuentes
 
@@ -69,7 +70,6 @@ tags:
 - [[knowledge/grafo/fuentes/DORA-DEVOPS|DORA-DEVOPS · Métricas DORA de entrega de software (DevOps Research and Assessment)]]
 - [[knowledge/grafo/fuentes/GOOGLE-SRE|GOOGLE-SRE · Site Reliability Engineering (libros de Google SRE)]]
 - [[knowledge/grafo/fuentes/NIST-AI-600-1|NIST-AI-600-1 · AI RMF: Generative Artificial Intelligence Profile (NIST AI 600-1)]]
-- [[knowledge/grafo/fuentes/OSS-TEMPORAL|OSS-TEMPORAL · Temporal (motor de ejecución duradera)]]
 - [[knowledge/grafo/fuentes/TWELVE-FACTOR|TWELVE-FACTOR · The Twelve-Factor App]]
 - [[knowledge/grafo/fuentes/OSS-DOCLING|OSS-DOCLING · Docling (conversión de documentos)]]
 - [[knowledge/grafo/fuentes/OSS-PRESIDIO|OSS-PRESIDIO · Microsoft Presidio (detección y anonimización de datos personales)]]

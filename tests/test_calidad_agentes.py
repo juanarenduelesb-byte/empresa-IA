@@ -128,3 +128,9 @@ def test_ceo_limitado_por_d006():
     for x in ceo["permisos"]:
         assert "credencial" not in x.lower() or x.startswith("Nunca"), "El CEO no tiene permisos sobre credenciales"
     assert all(a_quien in DESTINOS_HUMANOS for d, a_quien, e in ceo["escalado"] if "externa" in d or "contractual" in d)
+
+
+def test_cierre_fase_1_todos_los_activos_revisados():
+    """F8 (docs/33): la fase 1 se cierra con todos los puestos activos de D-026 revisados con la rúbrica."""
+    faltan = sorted(ACTIVOS - {a["id"] for a in REVISADOS})
+    assert not faltan, f"Puestos activos sin revisar en la fase 1: {faltan}"

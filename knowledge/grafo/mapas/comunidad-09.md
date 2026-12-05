@@ -2,67 +2,63 @@
 tipo: "mapa"
 comunidad: 9
 miembros: 50
-cohesion: 0.19
+cohesion: 0.12
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 9 · servicios/clinicas-y-centros · Programa de Clínicas y centros y Informe de la mañana · 04/12/2026
+# Comunidad 9 · knowledge/plantillas · Arquitecto de procesos y Arquitecto de procesos
 
-50 nodos agrupados por el algoritmo de Louvain. Cohesión 0.19.
+50 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
 
 ## Documentos
 
-- [[servicios/clinicas-y-centros/programa/README|Programa de Clínicas y centros]]
-- [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
-- [[knowledge/estudios/README|Estudios]]
-- [[servicios/clinicas-y-centros/TERMINADO|Lista de terminado: Clínicas y centros]]
-- [[docs/informes/2026-12-03|Informe de la mañana · 03/12/2026]]
-- [[servicios/PLAN-NOCHES|Plan de noches: los 17 programas del catálogo, familia a familia]]
-- [[servicios/01-por-donde-empezar|Por dónde empezar]]
-- [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
-- [[negocio/README|Negocio: finanzas y comercial]]
-- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
-- [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
-- [[servicios/oficios/TERMINADO|Lista de terminado: Oficios]]
-- [[servicios/clinicas-y-centros/dental/README|Dental]]
-- [[servicios/clinicas-y-centros/estetica/README|Estética]]
-- [[servicios/README|Servicios: programas por sector]]
-- [[servicios/clinicas-y-centros/fisio/README|Fisio]]
-- [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
-- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
-- [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
-- [[servicios/clinicas-y-centros/peluqueria/README|Peluquería]]
-- [[servicios/clinicas-y-centros/nutricion/README|Nutrición]]
-- [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
-- [[servicios/complementos-ia/TERMINADO|Lista de terminado: Complementos con IA]]
-- [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
-- [[servicios/clinicas-y-centros/README|Clínicas y centros]]
-- [[servicios/oficios/taller/README|Taller]]
-- [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
-- [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
-- [[servicios/clinicas-y-centros/veterinaria/README|Veterinaria]]
-- [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
-- [[servicios/clinicas-y-centros/ESTILO|Guía de estilo del programa de centros]]
-- [[servicios/clinicas-y-centros/fit/README|Fit]]
-- [[servicios/oficios/README|Oficios]]
-- [[servicios/oficios/reformas/README|Reformas]]
-- [[servicios/oficios/alojamientos/README|Alojamientos]]
-- [[servicios/oficios/concesionario/README|Concesionario]]
-- [[servicios/empresas-y-autonomos/README|Empresas y autónomos]]
-- [[servicios/complementos-ia/README|Complementos con IA]]
-- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
-- [[negocio/comercial/README|Comercial]]
-- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
-- [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
-- [[knowledge/README|Conocimiento]]
-- [[negocio/_texto/README|Texto generado]]
-- [[negocio/comercial/mercado/README|Mercado]]
-- [[docs/fuentes/aeat/README|Documentos oficiales de la AEAT para VERI*FACTU]]
-- [[negocio/comercial/pipeline/README|Pipeline]]
-- [[negocio/comercial/propuestas/README|Propuestas]]
+- [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
+- [[knowledge/agentes/proj|Arquitecto de procesos]]
+- [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
+- [[governance/legal/borradores/05-matriz-aprobaciones|Matriz de aprobaciones · BORRADOR]]
+- [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
+- [[knowledge/plantillas/entregables/rubrica|Rúbrica de calidad de entregables y listas de comprobación (C3)]]
+- [[knowledge/plantillas/README|Plantillas]]
+- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA)]]
+- [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
+- [[knowledge/plantillas/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · (Cliente)]]
+- [[knowledge/plantillas/entregables/02-informe-diagnostico|Informe de diagnóstico · (Cliente) · (Proceso)]]
+- [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]
+- [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
+- [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
+- [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
+- [[processes/templates/proceso-cliente|<sector> · <proceso>]]
+- [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
+- [[knowledge/glosario/README|Glosario]]
+- [[knowledge/metodologias-transversales/README|Metodologías transversales]]
+- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
+- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
+- [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
+- [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
+- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
+- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
+- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
+- [[knowledge/plantillas/entrada-decision|Entrada-decision]]
+- [[precedents/plantilla-precedente|<título>]]
+- [[knowledge/plantillas/ficha-oportunidad|Oportunidad: <empresa> (ejemplo inventado hasta que exista una real)]]
+- [[knowledge/plantillas/ficha-conocimiento|Título]]
+- [[knowledge/plantillas/ficha-investigacion|Investigación: <pregunta>]]
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-041|D-041 · El programa de centros es un servidor local con FastAPI, SQLite e interfaz web]]
-- [[knowledge/grafo/decisiones/D-040|D-040 · Catálogo de programas de gestión por sector, de pago único e instalados en el ordenador del cliente]]
+- [[knowledge/grafo/decisiones/D-009|D-009 · Unificación de puertas y estados]]
+
+## Habilidades
+
+- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/INT-ATLAS|INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue]]
+- [[knowledge/grafo/fuentes/BPMN-OMG|BPMN-OMG · BPMN 2.0.2 (ISO/IEC 19510)]]
+- [[knowledge/grafo/fuentes/PM-MANIFESTO|PM-MANIFESTO · Process Mining Manifesto]]
+- [[knowledge/grafo/fuentes/LEI-VSM|LEI-VSM · Value Stream Mapping (léxico del Lean Enterprise Institute)]]
+- [[knowledge/grafo/fuentes/MOM-TEST|MOM-TEST · The Mom Test (Rob Fitzpatrick): cómo hablar con clientes sin que te mientan]]
+- [[knowledge/grafo/fuentes/CMU-RUBRICAS|CMU-RUBRICAS · Creating and Using Rubrics]]
+- [[knowledge/grafo/fuentes/MINTO-PIRAMIDE|MINTO-PIRAMIDE · The Pyramid Principle (Barbara Minto): la respuesta primero y la estructura situación, complicación, pregunta y respuesta]]

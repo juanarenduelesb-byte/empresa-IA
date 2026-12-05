@@ -103,7 +103,13 @@
    ],
    "especialista": [
     "knowledge/direccion/ceo-digital.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "activo",
+    "destino": null,
+    "texto": "activo"
+   },
+   "revision": "fase-1"
   },
   "pmo": {
    "nombre": "Plan y seguimiento",
@@ -210,7 +216,13 @@
    ],
    "especialista": [
     "knowledge/direccion/decisiones-seguimiento.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "activo",
+    "destino": null,
+    "texto": "activo"
+   },
+   "revision": "fase-1"
   },
   "dec": {
    "nombre": "Registro de decisiones",
@@ -280,7 +292,13 @@
    ],
    "especialista": [
     "knowledge/direccion/decisiones-seguimiento.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "fusionado",
+    "destino": "pmo",
+    "texto": "fusionado en pmo (D-026)"
+   },
+   "revision": "pendiente"
   },
   "bib": {
    "nombre": "Bibliotecario",
@@ -372,7 +390,13 @@
    ],
    "especialista": [
     "knowledge/direccion/bibliotecario.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "activo",
+    "destino": null,
+    "texto": "activo"
+   },
+   "revision": "fase-1"
   },
   "comj": {
    "nombre": "Jefe comercial",
@@ -489,7 +513,13 @@
     "knowledge/comercial/director-comercial.md",
     "knowledge/comercial/gestion-clientes.md",
     "knowledge/comercial/marketing-contenido.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "activo",
+    "destino": null,
+    "texto": "activo"
+   },
+   "revision": "fase-1"
   },
   "val": {
    "nombre": "Validación",
@@ -564,7 +594,13 @@
    ],
    "especialista": [
     "knowledge/comercial/director-comercial.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "fusionado",
+    "destino": "comj",
+    "texto": "fusionado en comj (D-026)"
+   },
+   "revision": "pendiente"
   },
   "pros": {
    "nombre": "Prospección",
@@ -656,7 +692,13 @@
    ],
    "especialista": [
     "knowledge/comercial/prospeccion.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "activo",
+    "destino": null,
+    "texto": "activo"
+   },
+   "revision": "fase-1"
   },
   "prop": {
    "nombre": "Propuestas",
@@ -758,7 +800,13 @@
    ],
    "especialista": [
     "knowledge/comercial/propuestas-licitaciones.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "activo",
+    "destino": null,
+    "texto": "activo"
+   },
+   "revision": "fase-1"
   },
   "cont": {
    "nombre": "Contenido",
@@ -828,7 +876,13 @@
    ],
    "especialista": [
     "knowledge/comercial/marketing-contenido.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "fusionado",
+    "destino": "comj",
+    "texto": "fusionado en comj (D-026)"
+   },
+   "revision": "pendiente"
   },
   "proj": {
    "nombre": "Arquitecto de procesos",
@@ -946,7 +1000,13 @@
     "knowledge/procesos/arquitecto-procesos.md",
     "knowledge/procesos/automatizacion.md",
     "knowledge/procesos/implantacion-clientes.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "activo",
+    "destino": null,
+    "texto": "activo"
+   },
+   "revision": "fase-1"
   },
   "dat": {
    "nombre": "Datos de prueba",
@@ -1039,7 +1099,13 @@
    ],
    "especialista": [
     "knowledge/ingenieria/datos-ia.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "activo",
+    "destino": null,
+    "texto": "activo"
+   },
+   "revision": "fase-1"
   },
   "kpi": {
    "nombre": "Métricas",
@@ -1132,7 +1198,13 @@
    ],
    "especialista": [
     "knowledge/procesos/metricas.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "activo",
+    "destino": null,
+    "texto": "activo"
+   },
+   "revision": "fase-1"
   },
   "ingj": {
    "nombre": "Arquitecto técnico",
@@ -1235,7 +1307,13 @@
    ],
    "especialista": [
     "knowledge/ingenieria/arquitecto-tecnico.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "activo",
+    "destino": null,
+    "texto": "activo"
+   },
+   "revision": "fase-1"
   },
   "back": {
    "nombre": "Backend",
@@ -1333,7 +1411,13 @@
    ],
    "especialista": [
     "knowledge/ingenieria/backend.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "activo",
+    "destino": null,
+    "texto": "activo"
+   },
+   "revision": "fase-1"
   },
   "ia": {
    "nombre": "IA y evaluación",
@@ -1437,7 +1521,13 @@
    "especialista": [
     "knowledge/ingenieria/evaluacion-ia.md",
     "knowledge/ingenieria/datos-ia.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "activo",
+    "destino": null,
+    "texto": "activo"
+   },
+   "revision": "fase-1"
   },
   "int": {
    "nombre": "Integraciones",
@@ -1534,7 +1624,13 @@
    "especialista": [
     "knowledge/ingenieria/integraciones.md",
     "knowledge/procesos/automatizacion.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "activo",
+    "destino": null,
+    "texto": "activo"
+   },
+   "revision": "fase-1"
   },
   "calj": {
    "nombre": "Calidad y riesgo",
@@ -1628,7 +1724,13 @@
    "especialista": [
     "knowledge/seguridad-legal/calidad-riesgos.md",
     "knowledge/seguridad-legal/cumplimiento.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "activo",
+    "destino": null,
+    "texto": "activo"
+   },
+   "revision": "fase-1"
   },
   "sec": {
    "nombre": "Seguridad",
@@ -1723,7 +1825,13 @@
    ],
    "especialista": [
     "knowledge/seguridad-legal/ciberseguridad.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "activo",
+    "destino": null,
+    "texto": "activo"
+   },
+   "revision": "fase-1"
   },
   "leg": {
    "nombre": "Legal y privacidad",
@@ -1840,7 +1948,13 @@
    "especialista": [
     "knowledge/seguridad-legal/legal-privacidad.md",
     "knowledge/seguridad-legal/cumplimiento.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "activo",
+    "destino": null,
+    "texto": "activo"
+   },
+   "revision": "fase-1"
   },
   "admj": {
    "nombre": "Administración",
@@ -1908,7 +2022,13 @@
    ],
    "especialista": [
     "knowledge/administracion-finanzas/administrativo.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "reserva",
+    "destino": null,
+    "texto": "en reserva (D-026): no se asigna trabajo"
+   },
+   "revision": "pendiente"
   },
   "fin": {
    "nombre": "Costes",
@@ -1974,7 +2094,13 @@
    "especialista": [
     "knowledge/administracion-finanzas/financiero.md",
     "knowledge/administracion-finanzas/costes-proveedores.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "fusionado",
+    "destino": "cfo",
+    "texto": "fusionado en cfo (D-026)"
+   },
+   "revision": "pendiente"
   },
   "prov": {
    "nombre": "Proveedores",
@@ -2069,7 +2195,13 @@
    ],
    "especialista": [
     "knowledge/administracion-finanzas/costes-proveedores.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "activo",
+    "destino": null,
+    "texto": "activo"
+   },
+   "revision": "fase-1"
   },
   "seg": {
    "nombre": "Coordinación sectorial · Seguros",
@@ -2163,7 +2295,13 @@
    ],
    "especialista": [
     "knowledge/sectores/especialista-sectorial.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "activo",
+    "destino": null,
+    "texto": "activo"
+   },
+   "revision": "fase-1"
   },
   "sal": {
    "nombre": "Experto en sanidad privada",
@@ -2221,7 +2359,13 @@
    ],
    "especialista": [
     "knowledge/sectores/sector-sanidad.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "reserva",
+    "destino": null,
+    "texto": "en reserva (D-026): no se asigna trabajo"
+   },
+   "revision": "pendiente"
   },
   "ase": {
    "nombre": "Experto en asesorías y despachos",
@@ -2279,7 +2423,13 @@
    ],
    "especialista": [
     "knowledge/sectores/sector-despachos.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "reserva",
+    "destino": null,
+    "texto": "en reserva (D-026): no se asigna trabajo"
+   },
+   "revision": "pendiente"
   },
   "fnz": {
    "nombre": "Experto en servicios financieros",
@@ -2340,7 +2490,13 @@
    ],
    "especialista": [
     "knowledge/sectores/sector-financiero.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "reserva",
+    "destino": null,
+    "texto": "en reserva (D-026): no se asigna trabajo"
+   },
+   "revision": "pendiente"
   },
   "ind": {
    "nombre": "Experto en industria",
@@ -2396,7 +2552,13 @@
    ],
    "especialista": [
     "knowledge/sectores/sector-industria.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "reserva",
+    "destino": null,
+    "texto": "en reserva (D-026): no se asigna trabajo"
+   },
+   "revision": "pendiente"
   },
   "logi": {
    "nombre": "Experto en logística",
@@ -2452,7 +2614,13 @@
    ],
    "especialista": [
     "knowledge/sectores/sector-logistica.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "reserva",
+    "destino": null,
+    "texto": "en reserva (D-026): no se asigna trabajo"
+   },
+   "revision": "pendiente"
   },
   "cfo": {
    "nombre": "Director financiero",
@@ -2559,7 +2727,13 @@
     "knowledge/administracion-finanzas/direccion-financiera.md",
     "knowledge/administracion-finanzas/financiero.md",
     "knowledge/administracion-finanzas/costes-proveedores.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "activo",
+    "destino": null,
+    "texto": "activo"
+   },
+   "revision": "fase-1"
   },
   "conta": {
    "nombre": "Contabilidad y facturación",
@@ -2641,7 +2815,13 @@
    "especialista": [
     "knowledge/administracion-finanzas/contabilidad.md",
     "knowledge/administracion-finanzas/administrativo.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "reserva",
+    "destino": null,
+    "texto": "en reserva (D-026): no se asigna trabajo"
+   },
+   "revision": "pendiente"
   },
   "ops": {
    "nombre": "Plataforma y operaciones",
@@ -2741,7 +2921,13 @@
    ],
    "especialista": [
     "knowledge/ingenieria/plataforma-operaciones.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "activo",
+    "destino": null,
+    "texto": "activo"
+   },
+   "revision": "fase-1"
   },
   "ux": {
    "nombre": "Diseño y experiencia",
@@ -2839,7 +3025,13 @@
    ],
    "especialista": [
     "knowledge/ingenieria/diseno-experiencia.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "activo",
+    "destino": null,
+    "texto": "activo"
+   },
+   "revision": "fase-1"
   },
   "exito": {
    "nombre": "Éxito de cliente",
@@ -2951,7 +3143,13 @@
    "especialista": [
     "knowledge/comercial/gestion-clientes.md",
     "knowledge/procesos/implantacion-clientes.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "activo",
+    "destino": null,
+    "texto": "activo"
+   },
+   "revision": "fase-1"
   },
   "cump": {
    "nombre": "Cumplimiento normativo",
@@ -3041,7 +3239,13 @@
    ],
    "especialista": [
     "knowledge/seguridad-legal/cumplimiento.md"
-   ]
+   ],
+   "auditoria": {
+    "estado": "fusionado",
+    "destino": "leg",
+    "texto": "fusionado en leg (D-026)"
+   },
+   "revision": "pendiente"
   }
  },
  "habilidades": {

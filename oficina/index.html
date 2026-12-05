@@ -97,6 +97,7 @@ button{font:inherit;color:inherit}
 .dk.work .scr{fill:var(--accent)}
 .dk .bw,.dk .bq,.dk .ring{display:none}
 .dk.work .bw,.dk.wait .bq{display:inline}
+.dk.aud-off{opacity:.4}
 .dk.work .head{animation:bob 1.1s ease-in-out infinite}
 .dk .head{transform-box:fill-box;transform-origin:center}
 .dk:hover .ring,.dk:focus-visible .ring,.dk.hit .ring{display:inline}
@@ -752,7 +753,15 @@ function refLabel(i){var c=BRN&&BRN.chunks[i];if(!c)return 'sección '+i;var d=D
 var GH='https://github.com/juanarenduelesb-byte/empresa-IA/blob/main/';
 
 // ======================= CLAUDE =======================
-function roster(){return A.map(function(a){return a.id+' | '+dep(a.dep).n+(a.lead?' (jefe)':'')+' | '+a.n+' | '+a.does}).join('\n')}
+// D-026 (aprobada el 04/12/2026): solo los puestos activos reciben trabajo. Los fusionados lo pasan a su destino y los de
+// reserva, al jefe activo de su departamento (o al CEO si el departamento no tiene jefe activo). El estado viene de
+// agentes.json (tools/agentes_gen.py desde tools/org_data/auditoria.py) o, si falta, de brain.json; sin ninguno, todos cuentan como activos.
+function audOf(id){var f=fichaOf(id);return (f&&f.auditoria)||(BRN&&BRN.auditoria&&BRN.auditoria[id])||{estado:'activo'}}
+function asignable(id){return audOf(id).estado==='activo'}
+function audTxt(id){var u=audOf(id);return u.estado==='fusionado'?'fusionado en '+(ag(u.destino)?ag(u.destino).n:u.destino)+' (D-026)':u.estado==='reserva'?'en reserva (D-026): no recibe trabajo':''}
+function vivo(id){var u=audOf(id),n=0;while(u.estado==='fusionado'&&ag(u.destino)&&n++<5){id=u.destino;u=audOf(id)}
+  if(u.estado==='activo')return id;var a=ag(id),l=a&&A.find(function(x){return x.dep===a.dep&&x.lead&&asignable(x.id)});return l?l.id:'ceo'}
+function roster(){return A.filter(function(a){return asignable(a.id)}).map(function(a){return a.id+' | '+dep(a.dep).n+(a.lead?' (jefe)':'')+' | '+a.n+' | '+a.does}).join('\n')}
 function procName(c){if(!BRN||!c)return '';var p=BRN.processes.find(function(x){return x[0]===c});return p?p[1]:''}
 function skillsFor(a){var out=a.skills.filter(function(s){return SK[s]}).map(function(s){return {n:s,t:SK[s]}});Object.values(S.skills).forEach(function(k){if((k.agents||[]).indexOf(a.id)>-1||(k.deps||[]).indexOf(a.dep)>-1)out.push({n:k.name,t:(k.desc||'')+(k.body?'\n'+k.body:''),own:1,id:k.id})});return out}
 function rulesOf(id){return (S.rules[id]&&S.rules[id].list)||[]}
@@ -840,7 +849,7 @@ function wantsTeam(t){return /\ben equipo\b|que lo haga el equipo|todo el equipo
 async function addTask(text,opts){
   opts=opts||{};text=(text||'').trim();if(!text)return;
   var id=uid(),pj=proj(opts.project),t={id:id,project:pj?pj.id:'',formatReq:opts.format||'auto',text:text,title:text.slice(0,70),dep:opts.dep||'',tier:opts.tier||'default',team:!!opts.team||wantsTeam(text),forceOk:!!opts.ok,routine:opts.routine||'',late:!!opts.late,status:'cola',created:now(),when:opts.when||'',log:[{t:now(),m:'Encargo recibido'+(opts.routine?' de la rutina «'+opts.routine+'»':'')+(opts.late?' (con retraso)':'')}]};
-  if(opts.meeting){t.meeting=opts.meeting;t.agent=opts.meeting.a;t.decision='CONTINUAR';t.risk='bajo';t.title='Reunión: '+ag(opts.meeting.a).n+' y '+ag(opts.meeting.b).n;t.ceo={objetivo:'Acta de la reunión sobre: '+text,criterio:'Acta con asistentes, acuerdos, decisiones y siguientes pasos con responsable',confirmado:[],inferido:[],desconocido:[],proceso:''};lg(t,'Reunión convocada en el cerebro');await put('tasks',id,t);goBrain(opts.meeting.a);goBrain(opts.meeting.b);run(id);return id}
+  if(opts.meeting){opts.meeting={a:vivo(opts.meeting.a),b:vivo(opts.meeting.b)};t.meeting=opts.meeting;t.agent=opts.meeting.a;t.decision='CONTINUAR';t.risk='bajo';t.title='Reunión: '+ag(opts.meeting.a).n+' y '+ag(opts.meeting.b).n;t.ceo={objetivo:'Acta de la reunión sobre: '+text,criterio:'Acta con asistentes, acuerdos, decisiones y siguientes pasos con responsable',confirmado:[],inferido:[],desconocido:[],proceso:''};lg(t,'Reunión convocada en el cerebro');await put('tasks',id,t);goBrain(opts.meeting.a);goBrain(opts.meeting.b);run(id);return id}
   var H=histFor(text+(pj?' '+pj.name+' '+(pj.objective||''):''),t.project,id);
   t.hist=H.map(function(h){return {k:h.k,id:h.id,title:h.title}});
   lg(t,H.length?'Histórico: '+H.length+' antecedentes parecidos ('+H.map(function(h){return h.title}).join('; ').slice(0,160)+')':'Histórico: no hay nada parecido todavía');
@@ -849,6 +858,7 @@ async function addTask(text,opts){
   try{r=S.sample?await route(text,t.dep,{project:pj,hist:t.hist}):routeDemo(text,t.dep)}
   catch(e){if(e&&e.code==='not_granted'){S.sample=null;setStatus()}r=routeDemo(text,t.dep);r.motivo='No se pudo consultar al CEO; asignado por palabras clave.'}
   if(opts.agent&&ag(opts.agent)&&r.agente!==opts.agent&&r.decision!=='RECHAZAR'){r.motivo=(r.motivo||'')+' Asignado por el plan del proyecto a '+ag(opts.agent).n+'.';r.agente=opts.agent}
+  if(!asignable(r.agente)){var orig=r.agente;r.agente=vivo(orig);r.motivo=(r.motivo||'')+' '+ag(orig).n+' está '+audTxt(orig).replace(/: no recibe trabajo$/,'')+': lo hace '+ag(r.agente).n+'.'}
   t=Object.assign({},S.tasks[id],{agent:r.agente,decision:r.decision,risk:r.riesgo,reason:r.motivo,question:r.pregunta||'',title:r.titulo||t.title,ceo:{objetivo:r.objetivo||'',confirmado:r.confirmado||[],inferido:r.inferido||[],desconocido:r.desconocido||[],proceso:r.proceso||'',criterio:r.criterio||''},ceoRead:r.refs||[]});
   t.format=(opts.format&&opts.format!=='auto')?opts.format:(VE.KINDS[r.formato]?r.formato:'texto');
   t.sector=SECT[r.sector]?r.sector:(pj&&SECT[pj.sector]?pj.sector:'');t.reuse=r.reutiliza||'';
@@ -870,7 +880,7 @@ async function run(id,extra){
   S.working[a.id]=1;render();
   var brain=BRN?brainFor(t.text+' '+((t.ceo&&t.ceo.objetivo)||'')+(t.sector?' sector '+SECT[t.sector]:''),6,9000):{txt:'',refs:[]};
   try{
-    if(S.sample&&t.sector&&t.sector!==a.id&&!t.meeting&&!t.sectorNotes&&ag(t.sector)){
+    if(S.sample&&t.sector&&t.sector!==a.id&&!t.meeting&&!t.sectorNotes&&ag(t.sector)&&asignable(t.sector)){
       var sa=ag(t.sector);S.working[sa.id]=1;S.talk[sa.id]=S.talk[a.id]=1;render();goBrain(sa.id,a.id);
       var sc=msgStart(a.id,sa.id,'Pide las claves del sector',id);msgLine(sc,a.id,'Necesito las claves del sector '+(SECT[t.sector]||'')+' para: '+t.title);
       try{var sn=await sectorNotes(t,sa,brain);msgLine(sc,sa.id,sn);t.sectorNotes=sn;var ts=clone(S.tasks[id]);ts.sectorNotes=sn;lg(ts,sa.n+' aporta las claves del sector a '+a.n);await put('tasks',id,ts);chatPush(sa.id,{role:'assistant',content:'**Claves del sector para '+a.n+'**\n\n'+sn,task:id})}
@@ -931,14 +941,14 @@ async function run(id,extra){
 }
 function parseNotes(txt,from){var N=[];String(txt).split('\n').forEach(function(l){var m=l.match(/^\s*@([^:]{2,40}):\s*(.+)$/);if(m)N.push({from:from,to:m[1].trim(),txt:m[2].trim()})});return N}
 async function teamWork(t,lead,extra,brain){
-  var team=A.filter(function(x){return x.dep===lead.dep});
-  if(!lead.lead)lead=team.find(function(x){return x.lead});
+  var team=A.filter(function(x){return x.dep===lead.dep&&asignable(x.id)});
+  if(!lead.lead)lead=team.find(function(x){return x.lead})||lead;
   var tt=clone(S.tasks[t.id]),old=(tt.pieces||[]).map(function(pid){return S.tasks[pid]}).filter(function(p){return p&&p.result});
   var res,notes=tt.notes||[];
   if(extra&&old.length){res=old.map(function(p){return '### '+ag(p.agent).n+'\n'+p.result})}
   else{
     var plan=await S.sample.json(agentContext(lead,brain)+'\n\nEres el jefe del departamento. Reparte este encargo en 2 a 4 piezas independientes entre tu equipo (puedes quedarte una).\nEQUIPO:\n'+team.map(function(x){return x.id+' | '+x.n+' | '+x.does}).join('\n')+'\n\nENCARGO: '+t.text+'\n\nResponde SOLO JSON: {"piezas":[{"agente":id,"encargo":texto}]}',{modelTier:'quick'});
-    var pcs=(plan&&plan.piezas||[]).filter(function(p){return ag(p.agente)&&ag(p.agente).dep===lead.dep}).slice(0,4);
+    var pcs=(plan&&plan.piezas||[]).filter(function(p){return ag(p.agente)&&ag(p.agente).dep===lead.dep&&asignable(p.agente)}).slice(0,4);
     if(!pcs.length)return work(t,lead,extra,brain);
     var ids=pcs.map(function(p){return uid()});
     for(var i=0;i<pcs.length;i++){await put('tasks',ids[i],{id:ids[i],parent:t.id,piece:1,agent:pcs[i].agente,text:pcs[i].encargo,title:'Pieza: '+pcs[i].encargo.slice(0,60),status:'marcha',created:now(),log:[{t:now(),m:'Pieza asignada por '+lead.n}]});flash(pcs[i].agente)}
@@ -1194,16 +1204,16 @@ function cnt(f){return Object.values(S.tasks).filter(f).length}
 function tdep(t){return t.agent?ag(t.agent).dep:t.dep}
 function renderFloor(){
   if(!built)return;
-  A.forEach(function(x){var g=document.getElementById('dk-'+x.id);if(!g)return;var st=agentState(x.id);g.classList.toggle('work',st==='work');g.classList.toggle('wait',st==='wait');g.classList.toggle('note',!!S.notes[x.id])});
+  A.forEach(function(x){var g=document.getElementById('dk-'+x.id);if(!g)return;var st=agentState(x.id);g.classList.toggle('work',st==='work');g.classList.toggle('wait',st==='wait');g.classList.toggle('note',!!S.notes[x.id]);g.classList.toggle('aud-off',!asignable(x.id))});
   document.querySelectorAll('.plat,.nt').forEach(function(g){g.classList.toggle('dim',!!S.depFilter&&S.depFilter!==g.dataset.dep)});
   DEP.forEach(function(d){var k=document.querySelector('.kpi[data-dep="'+d.id+'"]');k.classList.toggle('dim',!!S.depFilter&&S.depFilter!==d.id);k.classList.toggle('sel',S.depFilter===d.id);
     var my=function(t){return tdep(t)===d.id};
-    document.getElementById('kn-'+d.id).innerHTML='<span><b>'+A.filter(function(x){return x.dep===d.id}).length+'</b>agentes</span><span class="a"><b>'+cnt(function(t){return my(t)&&(t.status==='cola'||t.status==='marcha')})+'</b>en curso</span><span class="w"><b>'+cnt(function(t){return my(t)&&(t.status==='aprob'||t.status==='preg')})+'</b>te esperan</span><span class="g"><b>'+cnt(function(t){return my(t)&&t.status==='hecha'})+'</b>hechas</span>'});
+    document.getElementById('kn-'+d.id).innerHTML='<span><b>'+A.filter(function(x){return x.dep===d.id&&asignable(x.id)}).length+'</b>agentes</span><span class="a"><b>'+cnt(function(t){return my(t)&&(t.status==='cola'||t.status==='marcha')})+'</b>en curso</span><span class="w"><b>'+cnt(function(t){return my(t)&&(t.status==='aprob'||t.status==='preg')})+'</b>te esperan</span><span class="g"><b>'+cnt(function(t){return my(t)&&t.status==='hecha'})+'</b>hechas</span>'});
   var nR=Object.values(S.rules).reduce(function(s,r){return s+((r.list||[]).length)},0);
   var kb=document.getElementById('kn-brain');if(kb)kb.innerHTML='<span><b>'+DOCS.length+'</b>documentos</span><span><b>'+(BRN?BRN.chunks.length:'—')+'</b>secciones</span><span><b>'+cnt(function(t){return t.status==='hecha'&&!t.piece})+'</b>entregas</span><span><b>'+nR+'</b>reglas</span><span><b>'+Object.keys(S.skills).length+'</b>habilidades propias</span><span><b>'+memList().length+'</b>en memoria</span>';
 }
 function lbl(x){return (S.agents[x.id]&&S.agents[x.id].n)?x.n:(SHORT[x.id]||x.n)}
-function refreshLabels(){A.forEach(function(x){var e=document.querySelector('.nt[data-ag="'+x.id+'"]');if(e)e.textContent=lbl(x);var g=document.getElementById('dk-'+x.id);if(g)g.setAttribute('aria-label',x.n+', '+x.r+'. Abrir agente')})}
+function refreshLabels(){A.forEach(function(x){var e=document.querySelector('.nt[data-ag="'+x.id+'"]');if(e)e.textContent=lbl(x);var g=document.getElementById('dk-'+x.id);if(g)g.setAttribute('aria-label',x.n+', '+x.r+(audTxt(x.id)?', '+audTxt(x.id):'')+'. Abrir agente')})}
 // ---- Conversaciones entre agentes (las ve la oficina 3D; las líneas son las reales del trabajo) ----
 function msgStart(from,to,reason,task,sim){if(!ag(from)||!ag(to)||from===to)return null;var id='c'+uid();S.conv[id]={id:id,from:from,to:to,reason:reason||'',task:task||'',project:task&&S.tasks[task]?S.tasks[task].project||'':'',started:Date.now(),startedIso:now(),lines:[],open:true,sim:!!sim};
   var ks=Object.keys(S.conv);if(ks.length>40)ks.slice(0,ks.length-40).forEach(function(k){if(!S.conv[k].open)delete S.conv[k]});
@@ -1335,7 +1345,7 @@ function flowSteps(t){
     ['Clasificar','Riesgo '+(t.risk||'—')+' · '+(dec||'—')+(t.reason?': '+t.reason:''),dec==='RECHAZAR'?'stop':t.decision?'ok':'pend'],
     ['Consultar el histórico',(t.hist&&t.hist.length?t.hist.length+' antecedentes: '+t.hist.map(function(h){return h.title}).join('; '):'Nada parecido todavía')+(t.reuse?' · Reutiliza: '+t.reuse:''),t.hist?(t.hist.length?'ok':'skip'):'pend'],
     ['Consultar el cerebro',((t.read||t.ceoRead||[]).length)+' secciones del repositorio'+(t.project&&proj(t.project)?' y el proyecto «'+proj(t.project).name+'» ('+projDocsList(t.project).length+' documentos)':''),(t.read||t.ceoRead||[]).length?'ok':'pend'],
-    ['Experto del sector',t.sector?(ag(t.sector).n+(t.sectorNotes?' aportó las claves del sector':t.sector===t.agent?' hace el encargo':' pendiente')):'No hacía falta',t.sector?(t.sectorNotes||t.sector===t.agent?'ok':stt==='marcha'?'cur':'pend'):'skip'],
+    ['Experto del sector',t.sector?(ag(t.sector).n+(t.sectorNotes?' aportó las claves del sector':t.sector===t.agent?' hace el encargo':!asignable(t.sector)?' en reserva (D-026): el sector se trata con su ficha de conocimiento':' pendiente')):'No hacía falta',t.sector?(t.sectorNotes||t.sector===t.agent||!asignable(t.sector)?'ok':stt==='marcha'?'cur':'pend'):'skip'],
     ['Plan y criterio',(c.criterio?'Criterio: '+c.criterio:'Sin criterio explícito')+(t.agent?' · '+ag(t.agent).n+(t.team?' y su equipo':''):''),t.agent&&dec!=='RECHAZAR'?'ok':'pend'],
     ['Ejecutar',stt==='prog'?'Programado para el '+fmt(t.when):stt==='marcha'?'Trabajando':done?'Hecho':'Pendiente',stt==='marcha'?'cur':done?'ok':'pend'],
     ['Verificar',t.qa?(t.qa.cumple?'Calidad: cumple. '+(t.qa.nota||''):'Calidad: no cumple. '+qaTxt(t.qa)):stt==='revision'?'Calidad lo revisa':(done&&!S.sample?'Sin Claude no hay revisión':'Pendiente'),t.qa?(t.qa.cumple?'ok':'warn'):stt==='revision'?'cur':'pend'],
@@ -1431,7 +1441,7 @@ function openAgent(id,tab){
   var mine=Object.values(S.tasks).filter(function(t){return t.agent===id}).sort(function(x,y){return (y.created||'').localeCompare(x.created||'')});
   var rts=routines().filter(function(r){return r.ag===id||(a.lead&&ag(r.ag).dep===a.dep)});
   var T=[['chat','Conversación'],['ficha','Ficha'],['aprende','Reglas y habilidades'],['encargos','Encargos ('+mine.length+')']];
-  var h='<div class="dh"><span class="av" style="background:'+d.c+'">'+ini(a.n)+'</span><div><h2>'+esc(a.n)+'</h2><small>'+esc(a.r)+' · '+esc(d.n)+(a.lead?' · jefe':'')+(S.working[id]?' · trabajando':'')+'</small></div><button class="btn x" type="button" id="cx">Cerrar</button></div><div class="tabs" role="tablist">'+T.map(function(x){return '<button type="button" role="tab" aria-selected="'+(tab===x[0])+'" data-tab="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div class="db" id="adb">';
+  var h='<div class="dh"><span class="av" style="background:'+d.c+'">'+ini(a.n)+'</span><div><h2>'+esc(a.n)+'</h2><small>'+esc(a.r)+' · '+esc(d.n)+(a.lead?' · jefe':'')+(audTxt(id)?' · '+esc(audTxt(id)):'')+(S.working[id]?' · trabajando':'')+'</small></div><button class="btn x" type="button" id="cx">Cerrar</button></div><div class="tabs" role="tablist">'+T.map(function(x){return '<button type="button" role="tab" aria-selected="'+(tab===x[0])+'" data-tab="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div class="db" id="adb">';
   if(tab==='chat'){
     var L=chatList(id),iv=S.interview[id];
     h+='<div id="chat"><div class="msg a"><div class="md">'+md(greet(a))+'</div></div>'+L.map(function(m){return '<div class="msg '+(m.role==='user'?'u':'a')+'">'+(m.role==='user'?esc(m.content):'<div class="md">'+md(m.content)+'</div>'+(m.task&&S.tasks[m.task]?'<button class="btn sm" type="button" data-t="'+m.task+'">Abrir el encargo</button>':''))+'</div>'}).join('')+(S.typing===id?'<div class="msg a typing">Escribiendo…</div>':'')+'</div>';
@@ -1439,7 +1449,7 @@ function openAgent(id,tab){
   }else if(tab==='ficha'){
     var o=S.agents[id]||{},F=fichaOf(id);
     if(F){var Ls=function(t,x){return x&&x.length?'<p class="sec">'+t+'</p><ul class="fx">'+x.map(function(y){return '<li>'+esc(y)+'</li>'}).join('')+'</ul>':''};
-      h+='<div class="fich"><p class="mis">'+esc(F.mision)+'</p><p class="hint">'+esc(F.nivel)+'</p>'+Ls('Responsabilidades',F.responsabilidades)+Ls('Entregables',F.entregables)+'<p class="sec">Cómo trabaja</p><ol class="fx">'+F.procedimiento.map(function(y){return '<li>'+esc(y)+'</li>'}).join('')+'</ol>'+Ls('Reglas del puesto',F.reglas)+Ls('Criterio senior',F.criterio)+Ls('Errores que evita',F.errores)+Ls('Cómo se mide',F.kpis)+Ls('Con quién trabaja',F.colabora.map(function(c){return (ag(c.id)?ag(c.id).n:c.id)+': '+c.motivo}))+Ls('Límites',F.limites)+'<p class="hint">Ficha base en el repositorio: knowledge/agentes/'+id+'.md. Para cambiarla para siempre, se cambia allí; lo de abajo la ajusta solo en esta oficina.</p></div><p class="sec">Ajustes de esta oficina</p>'}
+      h+='<div class="fich">'+(audTxt(id)?'<p class="hint"><b>Auditoría:</b> '+esc(audTxt(id))+'</p>':'')+'<p class="mis">'+esc(F.mision)+'</p><p class="hint">'+esc(F.nivel)+'</p>'+Ls('Responsabilidades',F.responsabilidades)+Ls('Entregables',F.entregables)+'<p class="sec">Cómo trabaja</p><ol class="fx">'+F.procedimiento.map(function(y){return '<li>'+esc(y)+'</li>'}).join('')+'</ol>'+Ls('Reglas del puesto',F.reglas)+Ls('Criterio senior',F.criterio)+Ls('Errores que evita',F.errores)+Ls('Cómo se mide',F.kpis)+Ls('Con quién trabaja',F.colabora.map(function(c){return (ag(c.id)?ag(c.id).n:c.id)+': '+c.motivo}))+Ls('Límites',F.limites)+'<p class="hint">Ficha base en el repositorio: knowledge/agentes/'+id+'.md. Para cambiarla para siempre, se cambia allí; lo de abajo la ajusta solo en esta oficina.</p></div><p class="sec">Ajustes de esta oficina</p>'}
     h+='<p class="hint">Cambia cómo se llama, qué hace y cómo trabaja. El departamento y el puesto de jefe no cambian. Se aplica en el siguiente encargo.</p><label class="fl">Nombre<input type="text" id="fN" value="'+esc(a.n)+'"></label><label class="fl">Qué hace<textarea id="fD">'+esc(a.does)+'</textarea></label><label class="fl">Cómo trabaja (tono, límites, a quién escala)<textarea id="fB" style="min-height:100px">'+esc(a.brief)+'</textarea></label><p class="sec">Habilidades de la casa</p>'+Object.keys(SK).map(function(s){return '<label class="ck"><input type="checkbox" data-sk="'+s+'"'+(a.skills.indexOf(s)>-1?' checked':'')+'> <b>'+esc(s)+'</b> · <span class="hint">'+esc(SK[s])+'</span></label>'}).join('')+'<div class="row" style="margin-top:12px"><button class="btn p" type="button" id="fSave">Guardar ficha</button>'+(o.n||o.does||o.brief||o.skills?'<button class="btn" type="button" id="fReset">Volver a la original</button>':'')+'</div></div>';
   }else if(tab==='aprende'){
     var sk=skillsFor(a);
@@ -1515,7 +1525,7 @@ async function interviewStep(a,v){
   if(n!=='listo'&&n!=='hecho'){iv.ans[iv.step]=n==='saltar'?'':v;iv.step++}
   if(iv.step<5&&n!=='listo'&&n!=='hecho'){chatPush(a.id,{role:'assistant',content:'**'+(iv.step+1)+'.** '+IQ[iv.step]});return reopen(a.id)}
   delete S.interview[a.id];
-  var team=A.filter(function(x){return x.dep===a.dep}),qa_=IQ.map(function(x,i){return x+'\n'+(iv.ans[i]||'(sin respuesta)')}).join('\n\n'),out;
+  var team=A.filter(function(x){return x.dep===a.dep&&asignable(x.id)}),qa_=IQ.map(function(x,i){return x+'\n'+(iv.ans[i]||'(sin respuesta)')}).join('\n\n'),out;
   if(!S.sample){out={briefs:[],skill:{nombre:'como-trabaja-'+norm(dep(a.dep).n).replace(/[^a-z]+/g,'-'),cuando:'Trabajo habitual de '+dep(a.dep).n,cuerpo:qa_},prueba:''}}
   else{S.typing=a.id;reopen(a.id);
     try{out=await S.sample.json(agentContext(a)+'\n\nHas entrevistado a un socio sobre tu departamento. Con sus respuestas escribe: una forma de trabajar (2 a 4 frases: tono, límites, a quién escala) para cada agente del equipo, y una habilidad para el trabajo más frecuente (cuándo se usa, pasos, forma del resultado, reglas). No inventes nada que no salga de las respuestas o del contexto.\n\nEQUIPO:\n'+team.map(function(x){return x.id+' | '+x.n+' | '+x.does}).join('\n')+'\n\nRESPUESTAS:\n'+qa_+'\n\nResponde SOLO JSON: {"briefs":[{"id":id,"brief":texto}],"skill":{"nombre":"en-minusculas-con-guiones","cuando":"…","cuerpo":"…"},"prueba":"un encargo para probarlo"}',{modelTier:'default'})}
@@ -1675,7 +1685,7 @@ function openDecisions(selId){
 
 // ---------- Reunión en el cerebro ----------
 function openMeeting(){
-  var opts=A.map(function(a){return '<option value="'+a.id+'">'+esc(a.n+' · '+dep(a.dep).n)+'</option>'}).join('');
+  var opts=A.filter(function(a){return asignable(a.id)}).map(function(a){return '<option value="'+a.id+'">'+esc(a.n+' · '+dep(a.dep).n)+'</option>'}).join('');
   openDrawer('<div class="dh"><div><h2>Reunión en el cerebro</h2><small>Dos agentes hablan de un tema y uno escribe el acta</small></div><button class="btn x" type="button" id="cx">Cerrar</button></div><div class="db"><label class="fl">Primer agente (escribe el acta)<select id="mA">'+opts+'</select></label><label class="fl">Segundo agente<select id="mB">'+opts+'</select></label><label class="fl">Tema<textarea id="mT" placeholder="Ejemplo: qué casos límite debe tener el examen de 50 casos"></textarea></label><div class="row"><button class="btn p" type="button" id="mGo">Convocar</button></div><p class="hint">Cada uno lee el cerebro, da su punto de vista y el primero redacta el acta. Las decisiones salen como propuestas.</p></div>');
   q('mA').value='ingj';q('mB').value='calj';
   q('mGo').onclick=function(){var a=q('mA').value,b=q('mB').value,t=q('mT').value.trim();if(a===b){toast('Elige dos agentes distintos');return}if(!t){toast('Escribe el tema');return}closeAll();addTask(t,{meeting:{a:a,b:b}})};

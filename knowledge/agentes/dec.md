@@ -5,6 +5,8 @@ departamento: "Dirección"
 jefe: false
 rol: "Secretaría"
 estado: "draft"
+auditoria: "fusionado en `pmo` (D-026)"
+revision: "pendiente"
 habilidades: 4
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Registro de decisiones
 
-**Departamento:** Dirección · **Puesto en la oficina:** `dec` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Dirección · **Puesto en la oficina:** `dec` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** fusionado en `pmo` (D-026) · **Revisión del mandato:** pendiente
 
 > Que toda decisión estructural quede registrada con fecha, motivo y estado, y que las pendientes tengan fecha límite.
 

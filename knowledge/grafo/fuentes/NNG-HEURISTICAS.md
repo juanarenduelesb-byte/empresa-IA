@@ -8,7 +8,7 @@ version: "1994, actualizada"
 autoridad: "media"
 vigencia: "vigente"
 estado: "validated"
-citada: 1
+citada: 2
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -22,4 +22,5 @@ tags:
 
 ## Citada en
 
+- [[knowledge/agentes/ux|Diseño y experiencia]]
 - [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]

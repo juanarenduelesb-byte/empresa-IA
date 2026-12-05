@@ -59,9 +59,9 @@ def generar() -> str:
     s = ["<!-- Generado por tools/auditoria_gen.py desde tools/org_data/auditoria.py. No editar a mano. -->",
          "# Auditoría de agentes y habilidades frente a los procesos (M-040)",
          "",
-         "**Estado:** propuesta (D-026), pendiente de los socios. **No se ha borrado ni cambiado ningún agente:** "
-         "`tools/org_data/agentes.py` y `tools/org_data/habilidades.py` siguen igual hasta que se apruebe. "
-         "Fecha: 26/11/2026 (tanda de las 22:00).",
+         "**Estado:** **aprobada** (D-026) por Juan el 04/12/2026, en la fase 1 del mandato de agentes (D-045, docs/33 y docs/34). "
+         "Los fusionados pasan su trabajo a su destino y los retirados quedan en reserva: **no se ha borrado ninguna ficha** y la oficina "
+         "no les asigna trabajo. Fecha de la auditoría: 26/11/2026 (tanda de las 22:00).",
          "",
          "## Conclusión",
          "",

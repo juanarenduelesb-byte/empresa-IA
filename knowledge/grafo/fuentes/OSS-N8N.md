@@ -8,7 +8,7 @@ version: "consultado 17/11/2026"
 autoridad: "alta"
 vigencia: "vigente"
 estado: "validated"
-citada: 2
+citada: 3
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -23,4 +23,5 @@ tags:
 ## Citada en
 
 - [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
+- [[knowledge/agentes/prov|Proveedores]]
 - [[knowledge/procesos/automatizacion|Especialista en automatización]]

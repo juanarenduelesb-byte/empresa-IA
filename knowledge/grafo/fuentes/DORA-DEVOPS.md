@@ -8,7 +8,7 @@ version: "informe 2025 (State of AI-assisted Software Development)"
 autoridad: "media"
 vigencia: "vigente"
 estado: "validated"
-citada: 1
+citada: 2
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -22,4 +22,5 @@ tags:
 
 ## Citada en
 
+- [[knowledge/agentes/ops|Plataforma y operaciones]]
 - [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]

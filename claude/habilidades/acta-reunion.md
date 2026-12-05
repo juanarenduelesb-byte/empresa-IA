@@ -1,7 +1,7 @@
 ---
 tipo: "habilidad"
 id: "acta-reunion"
-usan: 4
+usan: 5
 estado: "draft"
 tags:
   - "habilidad"
@@ -34,5 +34,6 @@ Acta de una página: Asistentes · Objetivo · Acuerdos · Decisiones propuestas
 
 - [Plan y seguimiento](../../knowledge/agentes/pmo.md)
 - [Registro de decisiones](../../knowledge/agentes/dec.md)
+- [Jefe comercial](../../knowledge/agentes/comj.md)
 - [Validación](../../knowledge/agentes/val.md)
 - [Éxito de cliente](../../knowledge/agentes/exito.md)

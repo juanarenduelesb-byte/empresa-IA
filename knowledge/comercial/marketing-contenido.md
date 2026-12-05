@@ -4,6 +4,7 @@ id: "marketing-contenido"
 departamento: "comercial"
 puestos:
   - "cont"
+  - "comj"
 procesos:
   - "P31"
 estado: "draft"
@@ -16,7 +17,7 @@ tags:
 
 **Departamento:** [Comercial y clientes](README.md) · **Estado:** draft · **Revisión:** pendiente de un socio · **Fuentes consultadas:** 2026-11-17
 
-**Puestos de la oficina que lo cubren:** `cont`
+**Puestos de la oficina que lo cubren:** `cont`, `comj`
 
 > Posicionamiento y contenido que prometen solo lo que se mide.
 

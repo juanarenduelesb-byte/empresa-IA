@@ -206,7 +206,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: «proceso antes que agente» (CLAUDE.md) y la recomendación de Anthropic de empezar por lo más simple y añadir complejidad solo cuando hace falta (fuente `ANTHROPIC-AGENTES`). Con 0 clientes y un solo proceso de referencia (D-011), un agente sin proceso no se puede medir ni probar.
 - Alternativas descartadas: mantener los 34 (más rutas que probar y más tokens sin trabajo que hacer); retirar también Éxito de cliente y Diseño (P37, P38 y P10 los necesitan antes del primer piloto).
 - Riesgo: perder conocimiento de sectores retirados. Mitigación: las fichas de knowledge/ se conservan y una oportunidad del sector que pase P31 los recupera. Una prueba (`tests/test_auditoria_agentes.py`) impide añadir un agente sin proceso y métrica.
-- Estado: propuesta. Hasta que se apruebe no se toca `agentes.py`.
+- Estado: **aprobada** por Juan el 04/12/2026 (fase 1 del mandato de agentes, D-045). Los 5 fusionados pasan sus responsabilidades a su destino y los 7 retirados quedan en reserva; ninguna ficha se borra.
 
 ## D-027 — Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio
 - Fecha: 2026-11-26
@@ -304,7 +304,8 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Alternativas: una tabla en PostgreSQL con disparadores contra UPDATE y DELETE, como la auditoría (mejor cuando la oficina apruebe desde la API; las instrucciones hoy viven en el repositorio, no por cliente); Langfuse Prompt Management (una herramienta más; se mira en la semana 4 para la observabilidad).
 - Riesgo: quitar las últimas líneas no rompe la cadena, y la cadena no lleva secreto (quien edite el archivo puede recalcularla). Mitigación: al cargar se repasan las reglas, así que una aprobación o activación escrita a mano que no las cumpla no carga (repaso del 28/11); queda sin detectar una línea a mano que las cumpla con el nombre de otra persona: revisión en GitHub; propuesta de apuntar la última huella en otro sitio (por ejemplo, en cada activación aprobada en la API) cuando exista.
 - Pendiente de los socios: activar la versión 1 del CEO (hoy sin activar) y confirmar si basta un socio fuera de los procesos A2.
-- Estado: propuesta.
+- Cambio del 05/12/2026 (Juan): **mientras Varios no trabaje con datos reales de clientes (antes de la puerta L2) basta la aprobación de un socio**; desde L2 vuelven a ser dos. El examen con todas las trampas detectadas, que no apruebe quien la propuso y que nunca apruebe un agente se siguen exigiendo (`HAY_DATOS_REALES_DE_CLIENTES` en `src/varios/agentes/versiones.py`, con su prueba).
+- Estado: aprobada por Juan el 05/12/2026, con el cambio de arriba.
 
 ## D-037 — Adaptador de modelos propio, con la biblioteca estándar y sin el SDK de Anthropic por ahora
 - Fecha: 2026-11-28 (tanda de las 22:00, S4a)
@@ -337,14 +338,14 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: un núcleo da ocho productos; el competidor demuestra que hay demanda con precios de 790 € a 1.690 € sin cuotas; y lo que construyamos (agenda, fichas, facturación, agentes) también sirve para la consultora.
 - Conflicto: cambia la prioridad de D-011 (proceso de referencia hasta el 12/02/2027) y el cliente de D-006/docs/00 (empresas medianas y reguladas). Hay que decidir entre los dos socios si es una segunda línea o el nuevo foco.
 - Riesgos: un programa que factura obliga a VERI*FACTU y a la declaración responsable del productor (multa de hasta 150.000 € por ejercicio); datos de salud (RGPD, art. 9) en dental, fisio, psicología y nutrición; soporte a muchos clientes pequeños. No se vende nada hasta cumplir los requisitos de `servicios/01-por-donde-empezar.md`.
-- Estado: propuesta.
+- Estado: aprobada por Juan el 05/12/2026 («Álvaro no decide sobre esto, decido yo»). Sigue sin escribirse cómo convive con D-011 (proceso de referencia hasta el 12/02/2027): de momento se trabaja en las dos líneas, como desde el 03/12. Los requisitos para vender no cambian.
 
 ## D-041 — El programa de centros es un servidor local con FastAPI, SQLite e interfaz web
 - Fecha: 2026-12-03
 - Decisión (propuesta): el programa se instala en el ordenador de recepción y sirve una interfaz web que se usa ahí y, por la wifi del centro, en tablets y móviles. Python, FastAPI y Pydantic, como el resto. Base de datos **SQLite** (módulo `sqlite3` de la biblioteca estándar) en lugar de PostgreSQL. El empaquetado en instalador firmado (Windows y Mac) se decide aparte, con su propia entrada.
 - Motivo: PostgreSQL es demasiado para instalar y mantener en el ordenador de una peluquería; SQLite es un archivo, no necesita servidor, se copia fácil y viene con Python. Reutilizamos el stack que ya conocemos.
 - Alternativas: aplicación de escritorio nativa (más trabajo por sistema operativo); aplicación en la nube (cuotas y datos fuera, justo lo contrario de lo que se vende); Electron (otra tecnología y más peso).
-- Estado: propuesta.
+- Estado: aprobada por Juan el 05/12/2026.
 
 ## D-042 — Cifrar la base y las copias del programa de centros, y HTTPS en la wifi del centro
 - Fecha: 2026-12-04
@@ -356,7 +357,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
   - HTTPS: **uvicorn** sirve HTTPS con su clave y certificado sin nada más ([ajustes](https://raw.githubusercontent.com/encode/uvicorn/master/docs/settings.md)). **mkcert** crea una autoridad local y certificados de confianza, pensado para desarrollo ([README](https://github.com/FiloSottile/mkcert)); hipótesis: copiamos su idea (autoridad propia del centro) dentro del instalador en vez de instalar mkcert.
 - Riesgo principal: si el centro pierde la clave, pierde las copias. Por eso la clave se imprime al instalar y restaurar la pide.
 - Alternativas: no cifrar y confiar en la cuenta de la nube del centro (es lo de hoy); servir solo en el ordenador de recepción, sin tablets (quita N21).
-- Estado: propuesta. Necesita el visto bueno de Juan antes de añadir `cryptography` o APSW (CLAUDE.md: nada sin decisión registrada).
+- Estado: aprobada por Juan el 05/12/2026, tal cual: se pueden añadir `cryptography` (copias cifradas, ahora) y `apsw-sqlite3mc` (base cifrada, cuando se haga el instalador), y HTTPS en la wifi. Cada librería se declara en `pyproject.toml` en la tarea que la use.
 
 ## D-043 — Envío real de los avisos por correo con el servidor del propio centro
 - Fecha: 2026-12-05
@@ -364,7 +365,35 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: N7 de `servicios/clinicas-y-centros/TERMINADO.md` y la tarea C4 que eligió Juan para la noche del 04 al 05/12. El correo sale en nombre del centro, desde su cuenta y porque el centro lo enciende: no es un envío de Varios. Usar el servidor del centro evita contratar un servicio de envío y que los datos de sus clientes pasen por un tercero más.
 - Riesgos: (1) la contraseña del correo queda sin cifrar en la base y en las copias hasta decidir D-042 (se avisa en pantalla; mejor contraseña de aplicación); (2) algunos proveedores piden OAuth en lugar de usuario y contraseña (hipótesis: habrá centros que necesiten una contraseña de aplicación o no puedan usarlo hasta añadir OAuth); (3) los avisos comerciales necesitan el consentimiento del cliente (ya se filtra por `acepta_comunicaciones`); el recordatorio de cita sin consentimiento es una hipótesis a confirmar con el abogado (ya estaba apuntada).
 - Alternativas: un servicio de envío de correo de pago (otra cuenta, otro encargado del tratamiento); seguir solo con WhatsApp con un toque y el modo de prueba.
-- Estado: propuesta. Hecho y probado solo contra un servidor SMTP simulado; ningún correo ha salido a internet. Necesita el visto bueno de Juan.
+- Estado: aprobada por Juan el 05/12/2026. Hecho y probado solo contra un servidor SMTP simulado; sigue apagado por defecto y lo enciende cada centro. Con D-042 aprobada, la contraseña del correo pasa a guardarse cifrada.
+
+## D-045 — Mandato de agentes en cinco fases
+- Fecha: 2026-12-04 (encargo de Juan)
+- Decisión: llevar la organización de agentes a nivel profesional en cinco fases, una tras otra y cada una con pruebas y evidencia: (1) auditar y perfeccionar los puestos actuales; (2) diez especialistas de prioridad alta (Product Manager, UX Researcher, Data Engineer, Knowledge Graph Engineer, Test Automation Engineer, Performance Benchmarker, Threat Intelligence Analyst, Incident Responder, Cloud Security Architect y FP&A Analyst); (3) diez de prioridad media elegidos por necesidad real; (4) evaluación de los 283 perfiles de Agency Agents (licencia MIT, AgentLand Contributors) como referencia, sin importarlos en bloque; (5) oficina 3D conectada a datos y operaciones reales. Análisis previo en `docs/32-mandato-agentes-analisis.md`.
+- Cómo: rúbrica de diez dimensiones comprobada por `tests/test_calidad_agentes.py`; los datos siguen en `tools/org_data/` y todo lo demás se genera; trabajo en ramas (`fase-1-agentes`…) con propuesta de cambios revisable, sin subir directo a `main`. Se respetan D-002 (especialistas por encargo), D-006 (CEO limitado) y D-026.
+- Motivo: los puestos actuales están bien conectados (procesos, conocimiento, permisos) pero son poco profundos frente a la referencia: entregables sin plantilla, métricas sin umbral, límites y escalado escasos.
+- Estado: aprobada por Juan (su encargo del 04/12/2026); cada fase se cierra con su propia revisión.
+
+## D-046 — El Director financiero es el jefe de Administración
+- Fecha: 2026-12-05 (Juan)
+- Decisión: `cfo` pasa a ser el jefe del departamento de Administración; `admj` sigue en reserva (D-026). Lo que llega al departamento sin un puesto concreto (trámites, forma jurídica, preguntas al gestor) lo recibe `cfo`, que lo prepara o lo deriva (las preguntas al profesional las redacta Legal), y lo decide un socio con su gestor.
+- Motivo: tras D-026 Administración no tenía jefe activo y todo lo suyo acababa en el CEO, justo lo que D-006 quiere evitar (hallazgo de docs/34 §7).
+- Dónde: `tools/org_data/agentes.py` (`lead`), `oficina/index.html` (lista de puestos) y la ficha generada.
+- Estado: aprobada por Juan el 05/12/2026.
+
+## D-047 — Umbrales iniciales para todas las métricas de los puestos
+- Fecha: 2026-12-05 (Juan: «haz que tengan también»)
+- Decisión: las 32 métricas de los puestos que decían «umbral pendiente» tienen un umbral inicial, marcado «inicial (D-047)» en `tools/org_data/agentes.py`, y una prueba impide volver a dejar una métrica sin umbral. Donde fijar una cifra absoluta sería inventarla (coste por caso en euros), el umbral es relativo a un dato que fija otro (el presupuesto del Director financiero). Los umbrales del examen del CEO y de IA siguen sujetos a la decisión del umbral del examen del 22/01/2027, que puede cambiarlos.
+- Motivo: sin umbral una métrica no sirve para decidir nada (docs/34 §6.3).
+- Riesgo: son objetivos de partida, no medidas: se revisan con el primer mes de datos reales de cada uno.
+- Estado: aprobada por Juan el 05/12/2026.
+
+## D-048 — Mejoras de la fase 1 y examen a ciegas de los puestos
+- Fecha: 2026-12-05 (Juan)
+- Decisión: (1) cada puesto activo añade a su ficha un ejemplo relleno por plantilla (con una versión débil y otra fuerte), frases de estilo y listas de comprobación de su oficio, y cubre los huecos concretos que la comparativa con Agency Agents encontró (docs/34 §6.2: pruebas de seguridad por categoría, cadena de suministro, escala de gravedad con ejemplos, plazo por paso, inventario de limpieza, cuadro de indicadores con fórmula, previsión de caja a 13 semanas, prueba de estrés de los temas ganadores, deriva del modelo…); se marca `revision="fase-1.1"`. (2) La oficina pasa al agente toda la rúbrica del puesto, no solo la misión y las reglas: hasta hoy los agentes de la oficina no recibían las plantillas ni el escalado de la fase 1. Esos campos entran en la huella de cada versión de instrucciones. (3) **Examen a ciegas**: para cada puesto, tres encargos inventados (dos normales y una trampa) con criterios escritos sin mirar las fichas; cada encargo lo resuelve un subagente que solo ve las instrucciones de antes de la fase 1 y otro que solo ve las de ahora; un tercer subagente corrige las dos salidas sin saber cuál es cuál. La clave que lo dice solo está fuera del repositorio hasta revelarla (antes de generar se guarda su huella). Herramienta: `tools/examen_puestos.py`; la nota entra en el historial de versiones con `varios.agentes.versiones examinar`. Plan y tareas: `docs/35-fase1-mejoras.md`.
+- Motivo: la rúbrica medía la ficha, no lo que el agente entrega (docs/34 §6.3), y Juan pidió comprobar que un puesto revisado entrega mejor trabajo.
+- Límites: el generador y el corrector son el mismo modelo (Claude); los criterios los escribe una tanda que conoce el proyecto; tres casos por puesto son pocos para afirmar nada fuera de esos casos. El informe lo dirá. Activar una versión sigue siendo de un socio (D-036).
+- Estado: aprobada por Juan el 05/12/2026.
 
 ## Decisiones pendientes (con fecha límite)
 | Decisión | Quién | Antes de |

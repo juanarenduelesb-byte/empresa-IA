@@ -8,7 +8,7 @@ version: "consultado 17/11/2026"
 autoridad: "baja"
 vigencia: "vigente"
 estado: "validated"
-citada: 3
+citada: 4
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -22,6 +22,7 @@ tags:
 
 ## Citada en
 
+- [[knowledge/agentes/comj|Jefe comercial]]
 - [[knowledge/comercial/director-comercial|Director comercial]]
 - [[knowledge/comercial/prospeccion|Especialista en prospección]]
 - [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]

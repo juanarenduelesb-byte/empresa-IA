@@ -1,72 +1,79 @@
 ---
 tipo: "mapa"
 comunidad: 7
-miembros: 49
+miembros: 58
 cohesion: 0.11
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 7 · knowledge/ingenieria · Varios · empresa-ia y CEO digital
+# Comunidad 7 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre
 
-49 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
+58 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
 
 ## Documentos
 
-- [[CLAUDE|Varios · empresa-ia]]
-- [[knowledge/direccion/ceo-digital|CEO digital]]
-- [[knowledge/seguridad-legal/ciberseguridad|Especialista en ciberseguridad]]
-- [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
-- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
-- [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
-- [[precedents/README|Biblioteca de precedentes]]
-- [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
-- [[knowledge/procesos/automatizacion|Especialista en automatización]]
-- [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
-- [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
-- [[knowledge/ingenieria/backend|Especialista backend]]
-- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
-- [[knowledge/ingenieria/evaluacion-ia|Especialista en evaluación de IA]]
-- [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
-- [[knowledge/agentes/ops|Plataforma y operaciones]]
-- [[integrations/README|Integraciones]]
-- [[integrations/catalog/README|Catálogo de integraciones]]
-- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
-- [[integrations/contracts/README|Contratos de datos]]
-- [[integrations/tests/README|Pruebas de integración]]
-- [[integrations/connectors/README|Conectores]]
-- [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
-- [[claude/habilidades/integracion-continua|Integración continua]]
+- [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
+- [[knowledge/estudios/README|Estudios]]
+- [[README|Varios — repositorio maestro]]
+- [[docs/09-inventario-documental|Inventario documental]]
+- [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
+- [[docs/33-fase1-tareas|Fase 1 del mandato de agentes · Lista de trabajo]]
+- [[docs/30-inventario-web|Inventario de la web interna (site/) frente a la web para clientes (N5)]]
+- [[docs/19-obsidian|Obsidian: el cerebro abierto en tu equipo]]
+- [[processes/versiones-instrucciones/README|Versiones de las instrucciones de los agentes (S4b)]]
+- [[docs/26-web-clientes|Web para clientes: estudio de referencias, estructura y textos (F2)]]
+- [[negocio/README|Negocio: finanzas y comercial]]
+- [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
+- [[servicios/oficios/TERMINADO|Lista de terminado: Oficios]]
+- [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
+- [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
+- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
+- [[docs/05-agentes-procesos-e-integraciones|Agentes, procesos e integraciones]]
+- [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
+- [[Inicio|Inicio · cerebro de Varios]]
+- [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
+- [[servicios/oficios/taller/README|Taller]]
+- [[servicios/oficios/README|Oficios]]
+- [[servicios/oficios/alojamientos/README|Alojamientos]]
+- [[servicios/oficios/concesionario/README|Concesionario]]
+- [[servicios/oficios/reformas/README|Reformas]]
+- [[docs/01-vision-y-modelo-operativo|Visión y modelo operativo]]
+- [[servicios/empresas-y-autonomos/README|Empresas y autónomos]]
+- [[servicios/complementos-ia/README|Complementos con IA]]
+- [[docs/07-calidad-infraestructura-y-operacion|Calidad, infraestructura y operación]]
+- [[governance/README|Gobierno, seguridad y legal]]
+- [[negocio/comercial/README|Comercial]]
+- [[docs/06-seguridad-y-gobierno|Seguridad, privacidad y gobierno]]
+- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
+- [[web/README|Web para clientes (borrador)]]
+- [[knowledge/README|Conocimiento]]
+- [[docs/02-arquitectura-general|Arquitectura general]]
+- [[negocio/_texto/README|Texto generado]]
+- [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
+- [[negocio/comercial/mercado/README|Mercado]]
+- [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
+- [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
+- [[claude/instrucciones-proyecto|Instrucciones del proyecto "Varios · Cerebro" en Claude]]
+- [[negocio/plantillas/ficha|Nombre del modelo o documento]]
+- [[negocio/finanzas/modelos/README|Modelos financieros]]
+- [[negocio/comercial/pipeline/README|Pipeline]]
+- [[negocio/comercial/propuestas/README|Propuestas]]
+- [[negocio/plantillas/README|Plantillas de negocio]]
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-006|D-006 · Primer proceso piloto]]
-
-## Especialistas
-
-- [[knowledge/procesos/automatizacion|Especialista en automatización]]
-- [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
-- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
+- [[knowledge/grafo/decisiones/D-026|D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]]
+- [[knowledge/grafo/decisiones/D-047|D-047 · Umbrales iniciales para todas las métricas de los puestos]]
+- [[knowledge/grafo/decisiones/D-036|D-036 · Las versiones de las instrucciones de cada agente se guardan en un historial de solo añadir en el repositorio]]
+- [[knowledge/grafo/decisiones/D-045|D-045 · Mandato de agentes en cinco fases]]
+- [[knowledge/grafo/decisiones/D-046|D-046 · El Director financiero es el jefe de Administración]]
+- [[knowledge/grafo/decisiones/D-021|D-021 · El cerebro se abre en Obsidian: el repositorio es el vault]]
+- [[knowledge/grafo/decisiones/D-048|D-048 · Mejoras de la fase 1 y examen a ciegas de los puestos]]
+- [[knowledge/grafo/decisiones/D-003|D-003 · Obsidian como interfaz humana]]
+- [[knowledge/grafo/decisiones/D-002|D-002 · Modelo matricial]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/INT-GUIA|INT-GUIA · Guía de Arranque v1.4 (diseño cerrado)]]
-- [[knowledge/grafo/fuentes/DORA-CNMV|DORA-CNMV · Preguntas frecuentes sobre el Reglamento (UE) 2022/2554 (DORA)]]
-- [[knowledge/grafo/fuentes/ENS-RD311|ENS-RD311 · Real Decreto 311/2022, Esquema Nacional de Seguridad]]
-- [[knowledge/grafo/fuentes/ISO-27001|ISO-27001 · ISO/IEC 27001:2022 (transición desde 2013 terminada el 31/10/2025)]]
-- [[knowledge/grafo/fuentes/OWASP-LLM-2025|OWASP-LLM-2025 · OWASP Top 10 for LLM Applications 2025]]
-- [[knowledge/grafo/fuentes/AEPD-AGENTICA|AEPD-AGENTICA · Inteligencia artificial agéntica desde la perspectiva de protección de datos]]
-- [[knowledge/grafo/fuentes/OSS-CAMUNDA|OSS-CAMUNDA · Camunda 8: licencia para Self-Managed]]
-- [[knowledge/grafo/fuentes/OSS-N8N|OSS-N8N · n8n: Sustainable Use License]]
-- [[knowledge/grafo/fuentes/OTEL-GENAI|OTEL-GENAI · OpenTelemetry: convenciones semánticas para IA generativa]]
-- [[knowledge/grafo/fuentes/IETF-IDEMPOTENCY|IETF-IDEMPOTENCY · The Idempotency-Key HTTP Header Field (borrador 07)]]
-- [[knowledge/grafo/fuentes/PG-RLS|PG-RLS · Recomendaciones de seguridad a nivel de fila para SaaS multicliente]]
-- [[knowledge/grafo/fuentes/NIST-AI-600-1|NIST-AI-600-1 · AI RMF: Generative Artificial Intelligence Profile (NIST AI 600-1)]]
-- [[knowledge/grafo/fuentes/OSS-LANGFUSE|OSS-LANGFUSE · Langfuse (observabilidad de LLM)]]
-- [[knowledge/grafo/fuentes/OSS-TEMPORAL|OSS-TEMPORAL · Temporal (motor de ejecución duradera)]]
-- [[knowledge/grafo/fuentes/DORA-DEVOPS|DORA-DEVOPS · Métricas DORA de entrega de software (DevOps Research and Assessment)]]
-- [[knowledge/grafo/fuentes/GOOGLE-SRE|GOOGLE-SRE · Site Reliability Engineering (libros de Google SRE)]]
-- [[knowledge/grafo/fuentes/OSS-DOCLING|OSS-DOCLING · Docling (conversión de documentos)]]
-- [[knowledge/grafo/fuentes/OSS-PRESIDIO|OSS-PRESIDIO · Microsoft Presidio (detección y anonimización de datos personales)]]
-- [[knowledge/grafo/fuentes/TWELVE-FACTOR|TWELVE-FACTOR · The Twelve-Factor App]]
-- [[knowledge/grafo/fuentes/OSS-SPIFF|OSS-SPIFF · SpiffWorkflow (motor BPMN/DMN en Python)]]
+- [[knowledge/grafo/fuentes/AEPD-GUIA-COOKIES|AEPD-GUIA-COOKIES · Guía sobre el uso de las cookies]]
+- [[knowledge/grafo/fuentes/LSSI-34-2002|LSSI-34-2002 · Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE)]]

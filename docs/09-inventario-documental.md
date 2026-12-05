@@ -63,8 +63,12 @@ Añadido el 26/11/2026: los documentos nuevos de las noches no estaban en este �
 | [25-portal-interno.md](25-portal-interno.md) | Auditoría y estructura de la oficina (D-025). |
 | [26-web-clientes.md](26-web-clientes.md) | Estudio, estructura y textos de la web para clientes. |
 | [27-finanzas.md](27-finanzas.md) | Forma jurídica, facturación, precio y caja. |
-| [28-auditoria-agentes.md](28-auditoria-agentes.md) | Auditoría de agentes y habilidades frente a los procesos (D-026, propuesta). |
+| [28-auditoria-agentes.md](28-auditoria-agentes.md) | Auditoría de agentes y habilidades frente a los procesos (D-026, aprobada el 04/12/2026). |
 | [29-autonomia.md](29-autonomia.md) | Mapa de autonomía A0–A4 por proceso (D-027, propuesta). |
 | [30-inventario-web.md](30-inventario-web.md) | Inventario de la web interna frente a la web para clientes (N5). |
 | [31-identidad.md](31-identidad.md) | Identidad y roles: comparativa de proveedores con fuente y pruebas con un proveedor simulado (S3a, D-033 propuesta). |
+| [32-mandato-agentes-analisis.md](32-mandato-agentes-analisis.md) | Mandato de agentes (D-045): análisis de Agency Agents y de nuestra organización antes de la fase 1. |
+| [33-fase1-tareas.md](33-fase1-tareas.md) | Fase 1 del mandato de agentes: lista de trabajo, reglas de cada tanda y registro. |
+| [34-fase1-informe.md](34-fase1-informe.md) | Fase 1 del mandato de agentes: informe de cierre, comparativa de calidad y lo que necesita aprobación. |
+| [35-fase1-mejoras.md](35-fase1-mejoras.md) | Fase 1 del mandato de agentes: mejoras frente a Agency Agents y examen a ciegas de los puestos (D-046 a D-048), con tareas y registro. |
 | [informes/](informes/README.md) | Informes de la mañana, uno por noche, con su índice (el más reciente arriba). |

@@ -15,7 +15,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKIP = ("archive/", "site/", "oficina/", ".git/", "node_modules/", "knowledge/grafo/", "Inicio.md")
+SKIP = ("archive/", "referencias/", "site/", "oficina/", ".git/", "node_modules/", "knowledge/grafo/", "Inicio.md")
 MAX = 2200
 
 
@@ -146,8 +146,12 @@ def main(dst):
         fh.write(grafo.informe(G, A, chunks))
     import obsidian_gen
     obsidian_gen.generar(G, A, dec)
+    from org_data.auditoria import AGENTES as AUD  # D-026: estado de cada puesto (activo, fusionado en…, en reserva)
+
+    auditoria = {i: {"estado": {"fusionar": "fusionado", "retirar": "reserva"}.get(v["veredicto"], "activo"), "destino": v.get("destino")}
+                 for i, v in AUD.items()}
     out = {"built": __import__("datetime").date.today().isoformat(), "docs": docs, "links": sorted(links), "chunks": chunks, "decisions": dec, "pending": pend,
-           "processes": procs, "graph": grafo.a_json(G, A)}
+           "processes": procs, "graph": grafo.a_json(G, A), "auditoria": auditoria}
     with open(dst, "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
     print("%d documentos, %d secciones, %d enlaces, %d decisiones, %d pendientes · grafo: %d nodos, %d relaciones, %d comunidades" % (

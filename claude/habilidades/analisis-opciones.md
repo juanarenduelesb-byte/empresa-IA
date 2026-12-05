@@ -1,7 +1,7 @@
 ---
 tipo: "habilidad"
 id: "analisis-opciones"
-usan: 2
+usan: 4
 estado: "draft"
 tags:
   - "habilidad"
@@ -32,5 +32,7 @@ Tabla de opciones y recomendación en cinco líneas.
 
 ## Quién la usa
 
+- [Plan y seguimiento](../../knowledge/agentes/pmo.md)
 - [Registro de decisiones](../../knowledge/agentes/dec.md)
+- [Arquitecto técnico](../../knowledge/agentes/ingj.md)
 - [Director financiero](../../knowledge/agentes/cfo.md)

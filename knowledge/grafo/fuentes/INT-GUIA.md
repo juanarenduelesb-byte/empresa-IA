@@ -8,7 +8,7 @@ version: "v1.4"
 autoridad: "alta"
 vigencia: "vigente"
 estado: "validated"
-citada: 11
+citada: 14
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -22,6 +22,9 @@ tags:
 
 ## Citada en
 
+- [[knowledge/agentes/ceo|CEO digital]]
+- [[knowledge/agentes/pmo|Plan y seguimiento]]
+- [[knowledge/agentes/sec|Seguridad]]
 - [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
 - [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
 - [[knowledge/direccion/ceo-digital|CEO digital]]

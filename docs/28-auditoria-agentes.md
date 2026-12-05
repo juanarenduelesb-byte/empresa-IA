@@ -1,7 +1,7 @@
 <!-- Generado por tools/auditoria_gen.py desde tools/org_data/auditoria.py. No editar a mano. -->
 # Auditoría de agentes y habilidades frente a los procesos (M-040)
 
-**Estado:** propuesta (D-026), pendiente de los socios. **No se ha borrado ni cambiado ningún agente:** `tools/org_data/agentes.py` y `tools/org_data/habilidades.py` siguen igual hasta que se apruebe. Fecha: 26/11/2026 (tanda de las 22:00).
+**Estado:** **aprobada** (D-026) por Juan el 04/12/2026, en la fase 1 del mandato de agentes (D-045, docs/33 y docs/34). Los fusionados pasan su trabajo a su destino y los retirados quedan en reserva: **no se ha borrado ninguna ficha** y la oficina no les asigna trabajo. Fecha de la auditoría: 26/11/2026 (tanda de las 22:00).
 
 ## Conclusión
 
@@ -58,22 +58,22 @@ De 34 agentes se proponen mantener 22, fusionar 5 y retirar 7. De 65 habilidades
 | Habilidad | La usan hoy | Veredicto | Procesos · métrica, o motivo |
 |---|---|---|---|
 | Voz y formato de Varios (`marca-varios`) | pmo, comj, prop, cont, ux, exito | mantener | P11, P31 · Criterio de claridad de la rúbrica C3 en 4 o más en los entregables |
-| Separar hecho, hipótesis y propuesta (`hecho-hipotesis-propuesta`) | ceo, dec, bib, comj, val, pros, prop, cont, dat, kpi, ia, calj, fin, seg, cfo, conta, ux | mantener | P02, P09, P13 · Cifras sin fuente ni etiqueta en entregables revisados (objetivo: 0; es bloqueante en la rúbrica C3) |
+| Separar hecho, hipótesis y propuesta (`hecho-hipotesis-propuesta`) | ceo, pmo, dec, bib, comj, val, pros, prop, cont, proj, dat, kpi, ia, calj, fin, seg, cfo, conta, ux, exito | mantener | P02, P09, P13 · Cifras sin fuente ni etiqueta en entregables revisados (objetivo: 0; es bloqueante en la rúbrica C3) |
 | Leer y citar el cerebro (`citar-cerebro`) | bib | mantener | P04 · Respuestas con al menos una cita a una ruta que existe · Hoy solo la tiene el Bibliotecario; la propuesta es que P04 la aplique a todos los encargos. |
-| Acta de reunión (`acta-reunion`) | pmo, dec, val, exito | mantener | P12, P32 · Siguientes pasos con responsable y fecha (100 %) |
-| Entrada de DECISIONS.md (`decision-registro`) | ceo, dec, ingj, admj | mantener | P12, P25 · Entradas de DECISIONS.md con motivo, alternativas y estado · Absorbe «adr». |
+| Acta de reunión (`acta-reunion`) | pmo, dec, comj, val, exito | mantener | P12, P32 · Siguientes pasos con responsable y fecha (100 %) |
+| Entrada de DECISIONS.md (`decision-registro`) | ceo, pmo, dec, ingj, admj | mantener | P12, P25 · Entradas de DECISIONS.md con motivo, alternativas y estado · Absorbe «adr». |
 | Contrato de tarea (`contrato-de-tarea`) | ceo | mantener | P01, P02 · Encargos con contrato de tarea completo: confirmado, inferido y desconocido |
 | Las cinco decisiones del CEO (`cinco-decisiones`) | ceo | mantener | P02 · Acierto de decisión en el banco del Control A |
 | Plan con responsables y criterio (`plan-con-criterio`) | ceo, pmo, comj, proj, admj | mantener | P05 · Tareas del plan con criterio de aceptación comprobable |
 | Consultar el histórico antes de hacer (`consultar-historico`) | ceo | mantener | P04, P05 · Encargos parecidos a uno anterior en los que se cita el precedente |
 | Seguimiento semanal del plan (`plan-semanal`) | pmo | mantener | P05, P38 · Semanas con «hecho cuando» cumplido y con evidencia |
 | Registro RAID (`raid`) | pmo | mantener | P05, P38 · Riesgos con dueño y fecha de revisión, y cerrados a tiempo |
-| Análisis de opciones para decidir (`analisis-opciones`) | dec, cfo | mantener | P12, P33 · Decisiones que se presentan con al menos dos alternativas y lo que cuesta cada una |
+| Análisis de opciones para decidir (`analisis-opciones`) | pmo, dec, ingj, cfo | mantener | P12, P33 · Decisiones que se presentan con al menos dos alternativas y lo que cuesta cada una |
 | Ficha de conocimiento (`ficha-conocimiento`) | bib | mantener | P13 · Fichas con fuente, fecha y estado |
-| Contraste de fuentes (`contraste-fuentes`) | bib, leg, prov, ase, fnz, cump | mantener | P04, P13 · Afirmaciones críticas (legales, plazos, cifras) con dos fuentes («validated») |
+| Contraste de fuentes (`contraste-fuentes`) | bib, pros, leg, prov, ase, fnz, cump | mantener | P04, P13 · Afirmaciones críticas (legales, plazos, cifras) con dos fuentes («validated») |
 | Cualificación de oportunidad (`cualificacion-oportunidad`) | comj | mantener | P31 · Oportunidades con go/no-go y motivo |
-| Entrevista de descubrimiento (`entrevista-descubrimiento`) | val | mantener | P32 · Conversaciones con al menos un hecho del pasado (no opiniones) por hipótesis |
-| Síntesis de entrevistas (`sintesis-entrevistas`) | val | mantener | P32 · Hipótesis validadas o descartadas con su evidencia |
+| Entrevista de descubrimiento (`entrevista-descubrimiento`) | comj, val | mantener | P32 · Conversaciones con al menos un hecho del pasado (no opiniones) por hipótesis |
+| Síntesis de entrevistas (`sintesis-entrevistas`) | comj, val | mantener | P32 · Hipótesis validadas o descartadas con su evidencia |
 | Cliente ideal (ICP) (`icp`) | pros | mantener | P31 · Cuentas del ICP que pasan a cualificadas |
 | Investigación previa de una cuenta (`investigacion-cuenta`) | pros | mantener | P31 · Primeras conversaciones con la ficha de la cuenta preparada y con fuentes |
 | Propuesta de diagnóstico (`propuesta-diagnostico`) | prop | mantener | P31, P38 · Propuestas que cumplen la rúbrica C3 a la primera |
@@ -86,7 +86,7 @@ De 34 agentes se proponen mantener 22, fusionar 5 y retirar 7. De 65 habilidades
 | Casos de prueba inventados (`casos-sinteticos`) | dat | mantener | P23, REF-SIN · Reglas y excepciones con caso y resultado esperado |
 | Ficha de métrica (`ficha-metrica`) | kpi, exito | mantener | P37 · Métricas prometidas con ficha completa |
 | Línea base (`linea-base`) | kpi | mantener | P32, P37 · Métricas con línea base medida antes del cambio |
-| Especificación para Claude Code (`spec-tecnica`) | ingj, back, ia, ops | mantener | P08, P25 · Tareas de construcción que pasan la revisión sin rehacer |
+| Especificación para Claude Code (`spec-tecnica`) | ingj, back, ia, int, ops | mantener | P08, P25 · Tareas de construcción que pasan la revisión sin rehacer |
 | Decisión de arquitectura (`adr`) | ingj | fusionar | Con **decision-registro**. CLAUDE.md manda justificar cada tecnología nueva en DECISIONS.md: un formato aparte para las decisiones de arquitectura es un segundo registro de lo mismo. |
 | Modelo de datos (`modelo-datos`) | back | mantener | P14, P24, P34 · Migraciones al día con los modelos (alembic check en CI) y RLS forzada en cada tabla con cliente |
 | Pruebas antes que código (`pruebas`) | ingj, back, ia, int, sec | mantener | P08, P23, P25 · CI en verde y regla nueva con su prueba |
@@ -97,7 +97,7 @@ De 34 agentes se proponen mantener 22, fusionar 5 y retirar 7. De 65 habilidades
 | Modelo de amenazas (`modelo-amenazas`) | ingj, int, sec, ops | mantener | P14, P20, P21 · Amenazas con control y prueba |
 | Revisión de riesgo de IA y datos (`revision-riesgo-ia`) | leg | mantener | P19, P24 · Usos de IA sobre datos de personas con revisión antes de construir |
 | Mapa de obligaciones (`mapa-obligaciones`) | leg, seg, sal, ase, fnz, ind, logi, cump | mantener | P19, P33 · Obligaciones con fuente oficial, control y evidencia · Absorbe «matriz-cumplimiento». |
-| Preguntas para un profesional externo (`preguntas-profesional`) | leg, admj, conta | mantener | P19, P27 · Preguntas al abogado o al gestor con respuesta y fecha |
+| Preguntas para un profesional externo (`preguntas-profesional`) | leg, admj, prov, cfo, conta | mantener | P19, P27 · Preguntas al abogado o al gestor con respuesta y fecha |
 | Coste unitario (`coste-unitario`) | fin, cfo | mantener | P29 · Coste por caso medido frente al presupuesto |
 | Ficha de proveedor (`ficha-proveedor`) | prov | mantener | P27 · Proveedores en uso con ficha completa |
 | Claves del sector para un encargo (`claves-sector`) | seg, sal, ase, fnz, ind, logi | mantener | P02, P32, REF-SIN · Encargos de un sector con sus claves antes de empezar y correcciones sectoriales de los socios |
@@ -105,9 +105,9 @@ De 34 agentes se proponen mantener 22, fusionar 5 y retirar 7. De 65 habilidades
 | Cierre contable mensual (`cierre-mensual`) | conta | retirar | Solo la usa Contabilidad, que se propone retirar: no hay sociedad ni movimientos. **Se recupera si:** Se constituye la sociedad. |
 | Facturación y cobro (`facturacion-cobro`) | conta | retirar | Solo la usa Contabilidad; no hay facturas hasta el primer diagnóstico. **Se recupera si:** Se firma el primer diagnóstico con factura. |
 | Paquete trimestral para el gestor (`paquete-gestor`) | conta | retirar | Solo la usa Contabilidad; no hay trimestres que cerrar. **Se recupera si:** Se constituye la sociedad y empieza el primer trimestre con actividad. |
-| Previsión de tesorería a 13 semanas (`prevision-tesoreria`) | cfo | retirar | La hoja precio-y-caja.xlsx (D2) ya cubre la caja a 18 meses sin ingresos; una previsión semanal no aporta hasta que haya cobros. **Se recupera si:** Se firma el primer diagnóstico y entran o salen pagos cada semana. |
+| Previsión de tesorería a 13 semanas (`prevision-tesoreria`) | — | retirar | La hoja precio-y-caja.xlsx (D2) ya cubre la caja a 18 meses sin ingresos; una previsión semanal no aporta hasta que haya cobros. **Se recupera si:** Se firma el primer diagnóstico y entran o salen pagos cada semana. |
 | Margen por proyecto y fase (`margen-proyecto`) | cfo | mantener | P29, P31 · Propuestas con margen por fase calculado antes de enviarlas |
-| Financiación pública y ventajas fiscales (`financiacion-publica`) | cfo | retirar | Ningún proceso del catálogo la usa y todavía no hay sociedad con la que pedir una ayuda. **Se recupera si:** Los socios eligen la forma jurídica (antes del 08/01/2027). |
+| Financiación pública y ventajas fiscales (`financiacion-publica`) | — | retirar | Ningún proceso del catálogo la usa y todavía no hay sociedad con la que pedir una ayuda. **Se recupera si:** Los socios eligen la forma jurídica (antes del 08/01/2027). |
 | Integración continua (`integracion-continua`) | ops | mantener | P17, P25 · Duración de CI y fallos de CI arreglados antes de la siguiente subida |
 | Copias y restauración probada (`copias-restauracion`) | ops | mantener | P26 · Restauraciones reales ensayadas y su tiempo |
 | Runbook y gestión de incidentes (`runbook-incidente`) | ops | mantener | P15, P28 · Incidentes con runbook seguido y lección registrada |
@@ -117,10 +117,10 @@ De 34 agentes se proponen mantener 22, fusionar 5 y retirar 7. De 65 habilidades
 | Revisión de accesibilidad (`revision-accesibilidad`) | ux | mantener | P10, P11 · Errores de accesibilidad WCAG 2.2 AA abiertos al entregar |
 | Plan de éxito del cliente (`plan-exito-cliente`) | exito | mantener | P38 · Clientes con plan de éxito firmado al empezar el diagnóstico o el piloto |
 | Revisión de valor con el cliente (`revision-valor`) | exito | mantener | P37 · Revisiones con la métrica firmada medida frente a la línea base · Absorbe «salud-cuenta». |
-| Salud de la cuenta (`salud-cuenta`) | exito | fusionar | Con **revision-valor**. Mide lo mismo que la revisión de valor con otra frecuencia (mensual frente a trimestral). Sin clientes, una sola habilidad con indicadores mensuales basta. |
-| Inventario y clasificación de sistemas de IA (`inventario-ia`) | cump | mantener | P16, P19 · Usos de IA inventariados y clasificados por riesgo con fuente |
-| Registro de actividades de tratamiento (`registro-tratamientos`) | cump | mantener | P24 · Tratamientos con finalidad, base y plazo de conservación |
-| Programa de alfabetización en IA (`alfabetizacion-ia`) | cump | mantener | P19 · Personas de Varios con la formación del art. 4 registrada |
+| Salud de la cuenta (`salud-cuenta`) | — | fusionar | Con **revision-valor**. Mide lo mismo que la revisión de valor con otra frecuencia (mensual frente a trimestral). Sin clientes, una sola habilidad con indicadores mensuales basta. |
+| Inventario y clasificación de sistemas de IA (`inventario-ia`) | leg, cump | mantener | P16, P19 · Usos de IA inventariados y clasificados por riesgo con fuente |
+| Registro de actividades de tratamiento (`registro-tratamientos`) | leg, cump | mantener | P24 · Tratamientos con finalidad, base y plazo de conservación |
+| Programa de alfabetización en IA (`alfabetizacion-ia`) | leg, cump | mantener | P19 · Personas de Varios con la formación del art. 4 registrada |
 | Matriz obligación → control → evidencia (`matriz-cumplimiento`) | cump | fusionar | Con **mapa-obligaciones**. La matriz obligación → control → evidencia es el mapa de obligaciones con dos columnas más; mantener las dos crea dos listas que se desincronizan. |
 
 ## Cobertura de los procesos si se aprueba
@@ -173,10 +173,10 @@ Procesos con un solo agente: P04, P06, P08, P12, P13, P16, P18, P20, P21, P22, P
 
 ## Qué cambiaría en `agentes.py` si se aprueba
 
-- **Registro de decisiones** pasa a **Plan y seguimiento**, que recibe `decision-registro`, `analisis-opciones`, `hecho-hipotesis-propuesta`.
-- **Validación** pasa a **Jefe comercial**, que recibe `entrevista-descubrimiento`, `sintesis-entrevistas`, `acta-reunion`.
+- **Registro de decisiones** pasa a **Plan y seguimiento**.
+- **Validación** pasa a **Jefe comercial**.
 - **Contenido** pasa a **Jefe comercial**.
-- **Cumplimiento normativo** pasa a **Legal y privacidad**, que recibe `inventario-ia`, `registro-tratamientos`, `alfabetizacion-ia`.
+- **Cumplimiento normativo** pasa a **Legal y privacidad**.
 - **Costes** pasa a **Director financiero**.
 - Se marcan como retirados, sin borrar su ficha: Administración, Contabilidad y facturación, Experto en sanidad privada, Experto en asesorías y despachos, Experto en servicios financieros, Experto en industria, Experto en logística.
 - Las habilidades fusionadas se unen a su destino: `adr` en `decision-registro`; `salud-cuenta` en `revision-valor`; `matriz-cumplimiento` en `mapa-obligaciones`.

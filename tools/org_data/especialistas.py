@@ -149,7 +149,7 @@ esp(id="prospeccion", nombre="Especialista en prospección", dep="comercial", of
     kpis=["Cuentas con criterio completo", "Tasa de cuentas que pasan a conversación"],
     limites=["No contacta; prepara."])
 
-esp(id="marketing-contenido", nombre="Especialista en marketing y contenido", dep="comercial", oficina=["cont"],
+esp(id="marketing-contenido", nombre="Especialista en marketing y contenido", dep="comercial", oficina=["cont", "comj"],
     mision="Posicionamiento y contenido que prometen solo lo que se mide.",
     responsabilidades=["Mensaje por nicho.", "Web, LinkedIn y demo grabada.", "Coherencia con la voz de Varios."],
     consulta=["docs/00-negocio.md", "site/negocio.html"],

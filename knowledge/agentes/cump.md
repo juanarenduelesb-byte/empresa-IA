@@ -5,6 +5,8 @@ departamento: "Calidad, seguridad y legal"
 jefe: false
 rol: "Compliance"
 estado: "draft"
+auditoria: "fusionado en `leg` (D-026)"
+revision: "pendiente"
 habilidades: 6
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Cumplimiento normativo
 
-**Departamento:** Calidad, seguridad y legal · **Puesto en la oficina:** `cump` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Calidad, seguridad y legal · **Puesto en la oficina:** `cump` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** fusionado en `leg` (D-026) · **Revisión del mandato:** pendiente
 
 > Convertir cada obligación (Reglamento de IA, RGPD, DORA, ENS, NIS2 y sectoriales) en un control con su evidencia, y tener a Varios listo para una auditoría o un cuestionario de un cliente regulado.
 

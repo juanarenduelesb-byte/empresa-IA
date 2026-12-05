@@ -1,7 +1,7 @@
 ---
 tipo: "habilidad"
 id: "contraste-fuentes"
-usan: 6
+usan: 7
 estado: "draft"
 tags:
   - "habilidad"
@@ -33,6 +33,7 @@ Afirmación + fuente primaria + fecha + nivel de confianza.
 ## Quién la usa
 
 - [Bibliotecario](../../knowledge/agentes/bib.md)
+- [Prospección](../../knowledge/agentes/pros.md)
 - [Legal y privacidad](../../knowledge/agentes/leg.md)
 - [Proveedores](../../knowledge/agentes/prov.md)
 - [Experto en asesorías y despachos](../../knowledge/agentes/ase.md)

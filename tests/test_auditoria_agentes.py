@@ -80,3 +80,24 @@ def test_la_prueba_detecta_un_agente_nuevo_sin_proceso():
     ids = {a["id"] for a in A} | {"agente-nuevo"}
     errores = _comprobar(AGENTES, ids, "Agente")
     assert any("agente-nuevo" in e for e in errores)
+
+
+def test_la_oficina_y_el_cerebro_conocen_el_estado_de_auditoria():
+    """F8 (docs/33): la oficina y el cerebro muestran el estado de D-026 y no dan trabajo a fusionados ni retirados."""
+    import json
+
+    oficina = json.loads((RAIZ / "oficina" / "agentes.json").read_text(encoding="utf-8"))["agentes"]
+    cerebro = json.loads((RAIZ / "oficina" / "brain.json").read_text(encoding="utf-8"))["auditoria"]
+    esperado = {"mantener": "activo", "fusionar": "fusionado", "retirar": "reserva"}
+    for i, e in AGENTES.items():
+        estado = esperado[e["veredicto"]]
+        assert oficina[i]["auditoria"]["estado"] == estado, i
+        assert cerebro[i]["estado"] == estado, i
+        if estado == "fusionado":
+            assert oficina[i]["auditoria"]["destino"] == e["destino"]
+            assert AGENTES[e["destino"]]["veredicto"] == "mantener", f"{i} se fusiona en un puesto que no está activo"
+    html = (RAIZ / "oficina" / "index.html").read_text(encoding="utf-8")
+    marcas = ("function asignable(", "function vivo(", "if(!asignable(r.agente))",
+              "A.filter(function(a){return asignable(a.id)})")
+    for trozo in marcas:
+        assert trozo in html, f"La oficina ya no filtra los puestos de D-026: falta «{trozo}»"

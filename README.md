@@ -65,6 +65,10 @@ Este repositorio es **la memoria oficial del proyecto**. Si algo no está aquí,
 - [29 · Autonomía por proceso](docs/29-autonomia.md)
 - [30 · Inventario de la web interna](docs/30-inventario-web.md)
 - [31 · Identidad y roles](docs/31-identidad.md)
+- [32 · Mandato de agentes: análisis](docs/32-mandato-agentes-analisis.md)
+- [33 · Fase 1 de agentes: tareas](docs/33-fase1-tareas.md)
+- [34 · Fase 1 de agentes: informe de cierre](docs/34-fase1-informe.md)
+- [35 · Fase 1 de agentes: mejoras y examen a ciegas](docs/35-fase1-mejoras.md)
 - [Atlas de diagramas](docs/atlas/README.md)
 - [Documentos fuente en Markdown](docs/fuentes/) (Guía v1.4, Atlas Evolución v1.1, Marco legal v1.0, mapas 2–9)
 

@@ -5,6 +5,8 @@ departamento: "Sectores"
 jefe: false
 rol: "Industria manufacturera"
 estado: "draft"
+auditoria: "en reserva (D-026): no se asigna trabajo"
+revision: "pendiente"
 habilidades: 3
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Experto en industria
 
-**Departamento:** Sectores · **Puesto en la oficina:** `ind` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Sectores · **Puesto en la oficina:** `ind` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** en reserva (D-026): no se asigna trabajo · **Revisión del mandato:** pendiente
 
 > Aportar las claves de la industria en procesos de oficina: compras, ofertas y pedidos, calidad y no conformidades, mantenimiento.
 

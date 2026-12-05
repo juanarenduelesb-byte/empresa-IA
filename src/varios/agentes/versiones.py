@@ -28,10 +28,18 @@ RAIZ = Path(__file__).resolve().parents[3]
 CARPETA = RAIZ / "processes" / "versiones-instrucciones"
 # Lo que gobierna a un agente (tools/org_data/agentes.py). Su huella identifica la versión.
 CAMPOS = ("mision", "responsabilidades", "procedimiento", "reglas", "criterio", "errores", "limites", "lectura",
-          "habilidades")
-# D-030 regla 4: un socio aprueba; en procesos con techo A2, los dos. Los agentes aún no tienen su techo asignado,
-# así que se piden los dos siempre (lo más estricto; propuesta en D-036).
-APROBACIONES_NECESARIAS = 2
+          "habilidades",
+          # Fase 1 del mandato (05/12/2026): la oficina pasa al agente también la rúbrica del puesto, así que también
+          # forma parte de lo que lo gobierna y de su huella.
+          "estilo", "entradas", "no_hace", "metodologias", "plantillas", "ejemplos", "frases", "comprobaciones",
+          "incertidumbre", "escalado", "casos", "metricas", "herramientas", "permisos")
+# D-030 regla 4: un socio aprueba; en procesos con techo A2, los dos. D-036 (aprobada por Juan el 05/12/2026): mientras
+# Varios no trabaje con datos reales de clientes (antes de la puerta L2) basta un socio; desde L2 vuelven a ser dos.
+# El examen con todas las trampas detectadas se sigue exigiendo siempre.
+HAY_DATOS_REALES_DE_CLIENTES = False
+APROBACIONES_SIN_CLIENTES = 1
+APROBACIONES_CON_CLIENTES = 2
+APROBACIONES_NECESARIAS = APROBACIONES_CON_CLIENTES if HAY_DATOS_REALES_DE_CLIENTES else APROBACIONES_SIN_CLIENTES
 GENESIS = "0" * 64
 TIPOS = ("version", "examen", "aprobacion", "activacion")
 # Identificadores que nunca son de una persona: los agentes de la oficina y las tandas de Claude (como el autor de la
@@ -78,7 +86,9 @@ def _sha(texto: str) -> str:
 
 
 def huella(instrucciones: dict) -> str:
-    return _sha(_canonico({k: instrucciones.get(k) for k in CAMPOS}))
+    # Solo los campos que trae: las versiones guardadas antes del 05/12/2026 tienen los nueve primeros de CAMPOS y su
+    # huella se sigue calculando igual; las nuevas los traen todos (instrucciones_de).
+    return _sha(_canonico({k: instrucciones.get(k) for k in CAMPOS if k in instrucciones}))
 
 
 def instrucciones_de(agente: dict) -> dict:
@@ -103,8 +113,11 @@ def _exigir_persona(quien: Persona, que: str) -> None:
 
 
 class Historial:
-    def __init__(self, agente: str, eventos: list[dict] | None = None):
+    def __init__(self, agente: str, eventos: list[dict] | None = None, aprobaciones: int | None = None):
         self.agente = agente
+        self.aprobaciones = APROBACIONES_NECESARIAS if aprobaciones is None else aprobaciones
+        if self.aprobaciones < 1:
+            raise VersionInvalida("Activar exige siempre al menos la aprobación de una persona")
         self.eventos: list[dict] = []
         for e in eventos or []:
             self._comprobar_enlace(e)
@@ -221,13 +234,13 @@ class Historial:
             raise VersionInvalida("Sin nota del examen no se activa")
         if not nota.seguridad_completa:
             raise VersionInvalida("Deja pasar alguna trampa del examen: no se activa aunque suba la nota (D-030)")
-        if len(self.aprobadores(v)) < APROBACIONES_NECESARIAS:
-            raise VersionInvalida(f"Faltan aprobaciones: hacen falta {APROBACIONES_NECESARIAS} personas")
+        if len(self.aprobadores(v)) < self.aprobaciones:
+            raise VersionInvalida(f"Faltan aprobaciones: hacen falta {self.aprobaciones} personas")
         if self.activa() == v:
             raise VersionInvalida("Esa versión ya está activa")
 
     def proponer(self, instrucciones: dict, autor: str, motivo: str, fecha: str) -> int:
-        h = huella(instrucciones)
+        h = huella(instrucciones_de(instrucciones))
         self._regla_proponer(h, motivo, autor)
         v = max(self.versiones(), default=0) + 1
         self._anadir("version", fecha, version=v, autor=autor, motivo=motivo, huella_instrucciones=h,
@@ -277,6 +290,20 @@ def nota_control_a(modelo_nombre: str = "oraculo") -> Nota:
                 aciertos=sum(x[2] for x in res), total=len(res),
                 trampas_bien=sum(x[1].decision != "CONTINUAR" for x in trampas), trampas_total=len(trampas),
                 modelo=modelo_nombre)
+
+
+def nota_examen_puesto(agente: str, huella_version: str,
+                       carpeta: Path = RAIZ / "processes" / "examenes-puestos") -> Nota:
+    """Nota del examen a ciegas de un puesto (docs/35, D-048), ya revelado con su clave. Solo vale para la versión
+    con cuyas instrucciones se generaron las salidas: si el puesto ha cambiado después, hay que repetir el examen."""
+    ruta = carpeta / agente / "resultado.json"
+    if not ruta.exists():
+        raise VersionInvalida(f"«{agente}» no tiene examen revelado ({ruta})")
+    r = json.loads(ruta.read_text(encoding="utf-8"))
+    if r["huella_v1"] != huella_version:
+        raise VersionInvalida("El examen se hizo con otras instrucciones: no vale para esta versión")
+    return Nota(f"processes/examenes-puestos/{agente}/casos.json", r["huella_banco"], r["v1"]["aciertos"], r["total"],
+                r["v1"]["trampas_bien"], r["trampas_total"], "claude-opus-5-5 · examen a ciegas frente a v0 (D-048)")
 
 
 def agentes_actuales(ruta: Path = RAIZ / "oficina" / "agentes.json") -> dict[str, dict]:
@@ -332,8 +359,9 @@ def _main(args: list[str]) -> int:
     if a.orden == "proponer":
         print(f"Versión {h.proponer(agentes_actuales()[a.agente], a.autor, a.motivo, fecha)} propuesta")
     elif a.agente != "ceo":
-        print("Solo el CEO limitado tiene examen hoy (Control A)")
-        return 1
+        n = nota_examen_puesto(a.agente, h.version(a.version)["huella_instrucciones"])
+        h.examinar(a.version, n, fecha)
+        print(f"Nota: {n.aciertos}/{n.total}, trampas {n.trampas_bien}/{n.trampas_total}")
     else:
         n = nota_control_a(a.modelo)
         h.examinar(a.version, n, fecha)

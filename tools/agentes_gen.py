@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from org_data.agentes import AGENTES, DEPS, REGLAS_OFICINA  # noqa: E402
 from org_data.especialistas import ESPECIALISTAS  # noqa: E402
 from org_data.habilidades import HABILIDADES  # noqa: E402
+from org_data.auditoria import AGENTES as AUD  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AVISO = "<!-- Generado por tools/agentes_gen.py desde tools/org_data/. No editar a mano. -->\n"
@@ -80,15 +81,74 @@ def usan(hid):
     return [a for a in AGENTES if hid in a["habilidades"]]
 
 
+def tabla(cab, filas):
+    if not filas:
+        return "—"
+    return "\n".join(["| " + " | ".join(cab) + " |", "|" + "---|" * len(cab)] + ["| " + " | ".join(str(c).replace("|", "/") for c in f) + " |" for f in filas])
+
+
+def estado_auditoria(a):
+    v = AUD.get(a["id"], {})
+    if v.get("veredicto") == "fusionar":
+        return f"fusionado en `{v['destino']}` (D-026)"
+    if v.get("veredicto") == "retirar":
+        return "en reserva (D-026): no se asigna trabajo"
+    return "activo"
+
+
+def auditoria_oficina(a):
+    """Estado de D-026 para la oficina: solo los activos reciben trabajo; los fusionados lo pasan a su destino."""
+    v = AUD.get(a["id"], {})
+    estado = {"fusionar": "fusionado", "retirar": "reserva"}.get(v.get("veredicto"), "activo")
+    return {"estado": estado, "destino": v.get("destino") if estado == "fusionado" else None, "texto": estado_auditoria(a).replace("`", "")}
+
+
+def ficha_fase1(a):
+    if not a.get("revision"):
+        return []
+    return [
+        "## Estilo de trabajo\n", a["estilo"], "",
+        "## Qué necesita para empezar\n", lista(a["entradas"]), "",
+        "## Qué no le corresponde\n", lista(a["no_hace"]), "",
+        "## Metodologías\n", tabla(["Método", "Cuándo", "Cómo"], a["metodologias"]), "",
+        "## Plantillas de sus entregables\n",
+        "\n".join(f"### {pl['entregable']}\n\n" + lista(pl["apartados"]) + f"\n\n**Se acepta si:** {pl['aceptacion']}\n" for pl in a["plantillas"]), "",
+        "## Gestión de la incertidumbre\n", lista(a["incertidumbre"]), "",
+        "## Escalado\n", tabla(["Cuándo", "A quién", "Qué entrega"], a["escalado"]), "",
+        "## Herramientas y permisos\n", "**Herramientas autorizadas:**\n", lista(a["herramientas"]), "", "**Permisos:**\n", lista(a["permisos"]), "",
+        "## Casos\n", tabla(["Situación", "Qué hace"], a["casos"]), "",
+        "## Métricas\n", tabla(["Métrica", "Cómo se mide", "Umbral"], a["metricas"]), "",
+        *ficha_mejoras(a),
+    ]
+
+
+def ficha_mejoras(a):
+    """Fase 1.1 (docs/35): ejemplos rellenos, frases de estilo y listas de comprobación del oficio."""
+    out = []
+    if a.get("ejemplos"):
+        out.append("## Ejemplos de sus entregables\n")
+        for e in a["ejemplos"]:
+            out += [f"### {e['entregable']} · ejemplo con datos inventados\n", e["relleno"].strip(), "",
+                    "**Débil:** " + e["debil"], "", "**Fuerte:** " + e["fuerte"], "", "**Por qué:** " + e["porque"], ""]
+    if a.get("frases"):
+        out += ["## Frases de ejemplo\n", tabla(["Débil", "Fuerte"], a["frases"]), ""]
+    if a.get("comprobaciones"):
+        out.append("## Listas de comprobación del oficio\n")
+        for c in a["comprobaciones"]:
+            out += [f"### {c['lista']}\n", f"**Cuándo:** {c['cuando']}\n", tabla(["Qué", "Comprobación"], c["items"]), ""]
+    return out
+
+
 def ficha_md(a):
-    out = [fm({"tipo": "agente", "puesto": a["id"], "departamento": DEPS[a["dep"]], "jefe": a["lead"], "rol": a["rol"], "estado": "draft",
+    out = [fm({"tipo": "agente", "puesto": a["id"], "departamento": DEPS[a["dep"]], "jefe": a["lead"], "rol": a["rol"], "estado": "draft", "auditoria": estado_auditoria(a), "revision": a.get("revision") or "pendiente",
                "habilidades": len(a["habilidades"]), "tags": ["agente", "dep/" + a["dep"]]}) + AVISO, f"# {a['nombre']}\n",
-           f"**Departamento:** {DEPS[a['dep']]}{' · **Jefe del departamento**' if a['lead'] else ''} · **Puesto en la oficina:** `{a['id']}` · **Estado:** draft, pendiente de revisión de un socio\n",
+           f"**Departamento:** {DEPS[a['dep']]}{' · **Jefe del departamento**' if a['lead'] else ''} · **Puesto en la oficina:** `{a['id']}` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** {estado_auditoria(a)} · **Revisión del mandato:** {a.get('revision') or 'pendiente'}\n",
            f"> {a['mision']}\n",
            f"**Nivel:** {a['nivel']}\n",
            *(["## Lectura obligatoria\n", "Antes de escribir a un cliente o al público:\n",
                lista(f"[{r.split('/')[-1]}](../../{r})" for r in a["lectura"]), ""] if a["lectura"] else []),
            "## Responsabilidades\n", lista(a["responsabilidades"]), "",
+           *ficha_fase1(a),
            "## Entregables\n", lista(a["entregables"]), "",
            "## Cómo trabaja\n", "\n".join(f"{i}. {p}" for i, p in enumerate(a["procedimiento"], 1)), "",
            "## Reglas del puesto\n", lista(a["reglas"]), "",
@@ -141,8 +201,11 @@ def json_oficina():
         "generado": "tools/agentes_gen.py",
         "reglas_oficina": REGLAS_OFICINA,
         "agentes": {a["id"]: {k: a[k] for k in ("nombre", "rol", "dep", "lead", "nivel", "mision", "responsabilidades", "entregables", "procedimiento",
-                                                 "reglas", "habilidades", "criterio", "errores", "kpis", "limites", "lectura")}
-                    | {"colabora": [{"id": c, "motivo": m} for c, m in a["colabora"]], "especialista": [esp_path(e) for e in a["especialista"]]}
+                                                 "reglas", "habilidades", "criterio", "errores", "kpis", "limites", "lectura",
+                                                 "estilo", "entradas", "no_hace", "metodologias", "plantillas", "ejemplos", "frases",
+                                                 "comprobaciones", "incertidumbre", "escalado", "casos", "metricas", "herramientas", "permisos")}
+                    | {"colabora": [{"id": c, "motivo": m} for c, m in a["colabora"]], "especialista": [esp_path(e) for e in a["especialista"]],
+                       "auditoria": auditoria_oficina(a), "revision": a.get("revision") or "pendiente"}
                     for a in AGENTES},
         "habilidades": {h["id"]: {k: h[k] for k in ("nombre", "cuando", "pasos", "salida", "control")} for h in HABILIDADES},
     }, ensure_ascii=False, indent=1) + "\n"

@@ -1,7 +1,7 @@
 ---
 tipo: "habilidad"
 id: "entrevista-descubrimiento"
-usan: 1
+usan: 2
 estado: "draft"
 tags:
   - "habilidad"
@@ -33,4 +33,5 @@ Guion con preguntas abiertas y, tras la conversación, notas con citas literales
 
 ## Quién la usa
 
+- [Jefe comercial](../../knowledge/agentes/comj.md)
 - [Validación](../../knowledge/agentes/val.md)

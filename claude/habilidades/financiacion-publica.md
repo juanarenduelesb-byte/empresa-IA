@@ -1,7 +1,7 @@
 ---
 tipo: "habilidad"
 id: "financiacion-publica"
-usan: 1
+usan: 0
 estado: "draft"
 tags:
   - "habilidad"
@@ -33,4 +33,4 @@ Ficha por instrumento con requisitos, encaje, coste y recomendación.
 
 ## Quién la usa
 
-- [Director financiero](../../knowledge/agentes/cfo.md)
+—

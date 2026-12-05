@@ -1,7 +1,7 @@
 ---
 tipo: "habilidad"
 id: "preguntas-profesional"
-usan: 3
+usan: 5
 estado: "draft"
 tags:
   - "habilidad"
@@ -33,4 +33,6 @@ Lista de preguntas lista para enviar (la envía un socio).
 
 - [Legal y privacidad](../../knowledge/agentes/leg.md)
 - [Administración](../../knowledge/agentes/admj.md)
+- [Proveedores](../../knowledge/agentes/prov.md)
+- [Director financiero](../../knowledge/agentes/cfo.md)
 - [Contabilidad y facturación](../../knowledge/agentes/conta.md)

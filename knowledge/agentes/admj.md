@@ -2,9 +2,11 @@
 tipo: "agente"
 puesto: "admj"
 departamento: "Administración"
-jefe: true
+jefe: false
 rol: "Empresa"
 estado: "draft"
+auditoria: "en reserva (D-026): no se asigna trabajo"
+revision: "pendiente"
 habilidades: 3
 tags:
   - "agente"
@@ -14,7 +16,7 @@ tags:
 
 # Administración
 
-**Departamento:** Administración · **Jefe del departamento** · **Puesto en la oficina:** `admj` · **Estado:** draft, pendiente de revisión de un socio
+**Departamento:** Administración · **Puesto en la oficina:** `admj` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** en reserva (D-026): no se asigna trabajo · **Revisión del mandato:** pendiente
 
 > Que la empresa exista bien: forma jurídica, facturación, trámites y obligaciones, preparando las preguntas para el gestor.
 

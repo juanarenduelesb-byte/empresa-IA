@@ -1,7 +1,7 @@
 ---
 tipo: "habilidad"
 id: "hecho-hipotesis-propuesta"
-usan: 17
+usan: 20
 estado: "draft"
 tags:
   - "habilidad"
@@ -32,6 +32,7 @@ Texto con las tres capas distinguibles y una lista final de lo que está [POR CO
 ## Quién la usa
 
 - [CEO digital](../../knowledge/agentes/ceo.md)
+- [Plan y seguimiento](../../knowledge/agentes/pmo.md)
 - [Registro de decisiones](../../knowledge/agentes/dec.md)
 - [Bibliotecario](../../knowledge/agentes/bib.md)
 - [Jefe comercial](../../knowledge/agentes/comj.md)
@@ -39,6 +40,7 @@ Texto con las tres capas distinguibles y una lista final de lo que está [POR CO
 - [Prospección](../../knowledge/agentes/pros.md)
 - [Propuestas](../../knowledge/agentes/prop.md)
 - [Contenido](../../knowledge/agentes/cont.md)
+- [Arquitecto de procesos](../../knowledge/agentes/proj.md)
 - [Datos de prueba](../../knowledge/agentes/dat.md)
 - [Métricas](../../knowledge/agentes/kpi.md)
 - [IA y evaluación](../../knowledge/agentes/ia.md)
@@ -48,3 +50,4 @@ Texto con las tres capas distinguibles y una lista final de lo que está [POR CO
 - [Director financiero](../../knowledge/agentes/cfo.md)
 - [Contabilidad y facturación](../../knowledge/agentes/conta.md)
 - [Diseño y experiencia](../../knowledge/agentes/ux.md)
+- [Éxito de cliente](../../knowledge/agentes/exito.md)

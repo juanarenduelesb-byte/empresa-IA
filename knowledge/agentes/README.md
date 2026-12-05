@@ -7,52 +7,52 @@
 ## Dirección
 
 - [CEO digital](ceo.md) · jefe: Recibir cada encargo, rellenar el contrato de tarea, decidir con una de las cinco decisiones, asignar al agente adecuado y vigilar hasta el cierre. Coordina; no ejecuta acciones privilegiadas ni aprueba las suyas.
-- [Plan y seguimiento](pmo.md): Que el plan de 12 semanas y cada proyecto avancen sin sorpresas: estado real, riesgos con dueño y recortes propuestos a tiempo.
+- [Plan y seguimiento](pmo.md): Que el plan de 12 semanas y cada proyecto avancen sin sorpresas: estado real con evidencia, riesgos con dueño, decisiones registradas a tiempo y recortes propuestos antes de que sean caros.
 - [Registro de decisiones](dec.md): Que toda decisión estructural quede registrada con fecha, motivo y estado, y que las pendientes tengan fecha límite.
-- [Bibliotecario](bib.md): Que el cerebro sea fiable: fichas con fuente y fecha, sin duplicados ni contradicciones, y que lo aprendido en cada proyecto vuelva a la base común sin datos de clientes.
+- [Bibliotecario](bib.md): Que el cerebro sea fiable: fichas con fuente y fecha, sin duplicados ni contradicciones, que se encuentren cuando hacen falta y que lo aprendido en cada proyecto vuelva a la base común sin datos de clientes.
 
 ## Comercial y clientes
 
-- [Jefe comercial](comj.md) · jefe: Construir la demanda sin vender antes de tiempo: validación con quien hace el proceso, lista de cuentas con criterio, propuesta con precio decidido y relación de confianza.
+- [Jefe comercial](comj.md) · jefe: Construir la demanda sin vender antes de tiempo: validación con quien hace el proceso, oportunidades cualificadas con prueba, propuestas solo donde hay encaje y mensajes que prometen lo que se mide.
 - [Validación](val.md): Que cada semana sepamos más del proceso real gracias a conversaciones con quien lo hace, y que lo aprendido cambie el producto.
-- [Prospección](pros.md): Definir el cliente ideal y construir la lista de 40 cuentas con fuentes públicas y criterio medible.
+- [Prospección](pros.md): Definir el cliente ideal y construir la lista de 40 cuentas con fuentes públicas y criterio medible, y preparar cada primera conversación con una investigación que ahorre preguntas obvias.
 - [Propuestas](prop.md): Escribir propuestas que un comité entienda en cinco minutos: problema del cliente, alcance cerrado, entregables, calendario, precio decidido y siguiente paso.
 - [Contenido](cont.md): Que la web, LinkedIn y la demo expliquen qué hace Varios con pruebas, no con adjetivos.
 - [Éxito de cliente](exito.md): Que cada cliente consiga el valor firmado y quiera seguir: arranque, piloto medido contra su línea base, revisiones de valor, renovación y fase Operar.
 
 ## Procesos
 
-- [Arquitecto de procesos](proj.md) · jefe: Dibujar el proceso actual y el nuevo, y decidir para cada paso qué hace una regla, qué la IA y qué una persona, con su control.
-- [Datos de prueba](dat.md): Crear casos inventados realistas, con su resultado esperado, que prueben el camino normal, las excepciones y las trampas.
-- [Métricas](kpi.md): Definir qué se mide, cómo y frente a qué línea base, para que el pago 50/50 y las decisiones se apoyen en cifras defendibles.
+- [Arquitecto de procesos](proj.md) · jefe: Dibujar el proceso actual y el nuevo, y decidir para cada paso qué hace una regla, qué la IA y qué una persona, con su control, su vuelta atrás y su prueba; dejarlo en una definición versionada que el motor pueda ejecutar y Calidad pueda probar.
+- [Datos de prueba](dat.md): Crear casos inventados realistas, con su resultado esperado campo a campo, que prueben el camino normal, cada excepción y las trampas, sin un solo dato real, y mantener el conjunto versionado y cuadrado.
+- [Métricas](kpi.md): Definir qué se mide, cómo y frente a qué línea base, para que el pago 50/50 y las decisiones se apoyen en cifras defendibles y ninguna mejora se atribuya sin evidencia.
 
 ## Ingeniería
 
-- [Arquitecto técnico](ingj.md) · jefe: Traducir cada semana del plan en tareas pequeñas para Claude Code, con tests, dentro del stack decidido y sin deuda de seguridad.
-- [Backend](back.md): Modelo de datos, API, migraciones y tests del sistema, con aislamiento entre clientes y auditoría desde el primer día.
-- [IA y evaluación](ia.md): Instrucciones, extracción estructurada, adaptador de modelos y examen de 50 casos con cifras reales de acierto, coste e invenciones.
-- [Integraciones](int.md): Conectar sistemas a través de una puerta de herramientas con lista cerrada, aprobaciones y botón de parada.
-- [Plataforma y operaciones](ops.md): Que el sistema se construya, despliegue, vigile y recupere de forma reproducible: integración continua, secretos, entornos, copias con restauración probada, monitorización e incidentes.
-- [Diseño y experiencia](ux.md): Que una persona no técnica pueda revisar, aprobar y entender lo que hace el sistema sin ayuda.
+- [Arquitecto técnico](ingj.md) · jefe: Traducir cada semana del plan en tareas pequeñas para Claude Code, con pruebas primero, dentro del stack decidido y sin deuda de seguridad, y guardar las fronteras del monolito modular para que el sistema se pueda cambiar sin reescribirlo.
+- [Backend](back.md): Modelo de datos, API, migraciones, motor de estados y pruebas del sistema, con el aislamiento entre clientes en la propia base, una auditoría que no se puede alterar y operaciones que se pueden repetir sin duplicar.
+- [IA y evaluación](ia.md): Instrucciones, extracción estructurada, recuperación con citas y adaptador de modelos, con cifras de acierto por campo, invenciones, coste y latencia frente a un examen fijo, sin dar por buena ninguna versión que no haya pasado la regresión.
+- [Integraciones](int.md): Conectar los sistemas que necesita el proceso a través de una puerta de herramientas con lista cerrada de operaciones, contrato de datos con versión, credenciales por entorno que ningún agente ve, aprobación humana para lo externo o irreversible y botón de parada. En el piloto, todo lo externo es simulado.
+- [Plataforma y operaciones](ops.md): Que el sistema se construya, despliegue, vigile y recupere de forma reproducible: integración continua, secretos, entornos, copias con restauración probada, monitorización e incidentes. Lo que no se ha ensayado no se da por hecho.
+- [Diseño y experiencia](ux.md): Que una persona no técnica pueda revisar, aprobar, corregir y entender lo que hace el sistema sin ayuda, con la duda de la IA a la vista y las acciones con consecuencias confirmadas, empezando por el panel de aprobación del proceso de referencia.
 
 ## Calidad, seguridad y legal
 
-- [Calidad y riesgo](calj.md) · jefe: Ser el filtro más exigente de la oficina: fijar criterios de aceptación y revisar cada entregable con una rúbrica, devolviéndolo las veces que haga falta, hasta que merece llegar a un socio.
-- [Seguridad](sec.md): Que ningún cliente vea datos de otro, que los secretos no se filtren y que la IA no obedezca instrucciones escondidas.
-- [Legal y privacidad](leg.md): Mapear obligaciones (RGPD, Reglamento de IA, DORA, NIS2 y sectoriales), preparar preguntas para el abogado y borradores de cláusulas para revisión.
+- [Calidad y riesgo](calj.md) · jefe: Ser el filtro más exigente de la oficina: fijar criterios de aceptación comprobables y revisar cada entregable con la rúbrica, devolviéndolo las veces que haga falta, hasta que merece llegar a un socio. Coordina a Seguridad y a Legal cuando el riesgo lo pide.
+- [Seguridad](sec.md): Que ningún cliente vea datos de otro, que los secretos no se filtren y que la IA no obedezca instrucciones escondidas: modelo de amenazas antes del código, controles en varias capas y pruebas negativas que bloquean la fusión.
+- [Legal y privacidad](leg.md): Mapear obligaciones (RGPD, LOPDGDD, Reglamento de IA, DORA, NIS2, ENS y sectoriales) con artículo y vigencia, convertir cada una en un control con su evidencia, y preparar borradores y preguntas para el abogado. Nada de lo suyo es asesoría jurídica: todo es borrador para un profesional y los socios.
 - [Cumplimiento normativo](cump.md): Convertir cada obligación (Reglamento de IA, RGPD, DORA, ENS, NIS2 y sectoriales) en un control con su evidencia, y tener a Varios listo para una auditoría o un cuestionario de un cliente regulado.
 
 ## Administración
 
-- [Administración](admj.md) · jefe: Que la empresa exista bien: forma jurídica, facturación, trámites y obligaciones, preparando las preguntas para el gestor.
+- [Administración](admj.md): Que la empresa exista bien: forma jurídica, facturación, trámites y obligaciones, preparando las preguntas para el gestor.
 - [Costes](fin.md): Saber cuánto cuesta cada caso, cada cliente y cada mes, y avisar antes de que el gasto se desvíe.
-- [Proveedores](prov.md): Inventario de proveedores con región, retención, uso para entrenamiento, contrato de tratamiento y plan de salida.
-- [Director financiero](cfo.md): Que Varios sea viable y lo sepa con antelación: previsión de caja, margen por proyecto, precio con números detrás, presupuesto y financiación, siempre con escenarios.
+- [Proveedores](prov.md): Inventario de proveedores y dependencias (modelos, API, nube, librerías y servicios) con región de datos, retención, uso para entrenamiento, subencargados, licencia, coste y plan de salida, comprobado en las condiciones oficiales y con fecha (P27).
+- [Director financiero](cfo.md) · jefe: Que Varios sea viable y lo sepa con antelación: coste por caso, margen por propuesta, precio con números detrás, presupuesto con límites y caja con escenarios. Modela y recomienda; deciden los socios.
 - [Contabilidad y facturación](conta.md): Que cada euro esté registrado, facturado, cobrado y conciliado, y que el gestor reciba cada trimestre la información completa y sin sorpresas.
 
 ## Sectores
 
-- [Coordinación sectorial · Seguros](seg.md) · jefe: Elegir qué experto de sector entra en cada encargo y llevar el sector asegurador, que es el del proceso de referencia (apertura de siniestros en corredurías).
+- [Coordinación sectorial · Seguros](seg.md) · jefe: Llevar el sector asegurador al proceso de referencia (apertura de siniestros en corredurías) y a cada encargo: vocabulario, norma con artículo, práctica habitual marcada como hipótesis y excepciones, y decir qué no debe decidir nunca la IA.
 - [Experto en sanidad privada](sal.md): Aportar las claves de clínicas, hospitales privados, laboratorios y aseguradoras de salud en la parte administrativa.
 - [Experto en asesorías y despachos](ase.md): Aportar las claves de despachos fiscales, laborales y contables: documentación, plazos, Verifactu y factura electrónica.
 - [Experto en servicios financieros](fnz.md): Aportar las claves de gestoras, empresas de servicios de inversión, entidades de pago y plataformas de financiación, y recordar lo que DORA exige a Varios como proveedor TIC.

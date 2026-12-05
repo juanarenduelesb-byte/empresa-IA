@@ -1,7 +1,7 @@
 ---
 tipo: "habilidad"
 id: "spec-tecnica"
-usan: 4
+usan: 5
 estado: "draft"
 tags:
   - "habilidad"
@@ -36,4 +36,5 @@ Especificación de una página.
 - [Arquitecto técnico](../../knowledge/agentes/ingj.md)
 - [Backend](../../knowledge/agentes/back.md)
 - [IA y evaluación](../../knowledge/agentes/ia.md)
+- [Integraciones](../../knowledge/agentes/int.md)
 - [Plataforma y operaciones](../../knowledge/agentes/ops.md)

@@ -1,7 +1,7 @@
 ---
 tipo: "habilidad"
 id: "registro-tratamientos"
-usan: 1
+usan: 2
 estado: "draft"
 tags:
   - "habilidad"
@@ -32,4 +32,5 @@ Entrada del registro (RGPD art. 30) en borrador para Legal.
 
 ## Quién la usa
 
+- [Legal y privacidad](../../knowledge/agentes/leg.md)
 - [Cumplimiento normativo](../../knowledge/agentes/cump.md)

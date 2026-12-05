@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 5
-miembros: 60
+miembros: 61
 cohesion: 0.09
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 5 · claude/habilidades · Varios · empresa-ia y Habilidades de los agentes
 
-60 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+61 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
@@ -17,8 +17,8 @@ tags:
 - [[claude/habilidades/README|Habilidades de los agentes]]
 - [[knowledge/agentes/comj|Jefe comercial]]
 - [[knowledge/agentes/exito|Éxito de cliente]]
-- [[knowledge/agentes/prop|Propuestas]]
 - [[knowledge/agentes/pmo|Plan y seguimiento]]
+- [[knowledge/agentes/prop|Propuestas]]
 - [[knowledge/comercial/director-comercial|Director comercial]]
 - [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
 - [[knowledge/agentes/kpi|Métricas]]
@@ -36,6 +36,7 @@ tags:
 - [[knowledge/identidad/voz|Guía de voz]]
 - [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
 - [[claude/habilidades/acta-reunion|Acta de reunión]]
+- [[precedents/oficina/encargos/2026-11/2026-11-27-revision-semanal-del-plan-de-12-semanas-le3xy|Revisión semanal del plan de 12 semanas]]
 - [[claude/habilidades/decision-registro|Entrada de DECISIONS.md]]
 - [[claude/habilidades/marca-varios|Voz y formato de Varios]]
 - [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
@@ -56,6 +57,7 @@ tags:
 - [[claude/habilidades/linea-base|Línea base]]
 - [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
 - [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-27-ceo-digital-a-plan-y-seguimiento-mmdo1|CEO digital → Plan y seguimiento]]
 - [[claude/habilidades/financiacion-publica|Financiación pública y ventajas fiscales]]
 
 ## Especialistas
@@ -77,7 +79,6 @@ tags:
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/DORA-CNMV|DORA-CNMV · Preguntas frecuentes sobre el Reglamento (UE) 2022/2554 (DORA)]]
 - [[knowledge/grafo/fuentes/MEDDICC|MEDDICC · MEDDIC/MEDDPICC: método de cualificación B2B]]
 - [[knowledge/grafo/fuentes/AGILE-MANIFESTO|AGILE-MANIFESTO · Manifesto for Agile Software Development]]
 - [[knowledge/grafo/fuentes/GOVUK-LENGUAJE-CLARO|GOVUK-LENGUAJE-CLARO · Use clear language (Writing to GOV.UK standards)]]

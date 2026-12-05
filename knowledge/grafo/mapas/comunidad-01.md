@@ -15,10 +15,10 @@ tags:
 
 - [[knowledge/agentes/ux|Diseño y experiencia]]
 - [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
-- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
 - [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
 - [[claude/habilidades/observabilidad|Observabilidad y alertas]]
 - [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
+- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
 - [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
 
 ## Agentes

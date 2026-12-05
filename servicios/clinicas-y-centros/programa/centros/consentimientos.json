@@ -88,5 +88,34 @@
       "He contado a la clínica mis alergias, si tomo anticoagulantes y la medicación habitual, y avisaré si cambian.",
       "He podido preguntar y me han contestado. Puedo retirar este consentimiento cuando quiera."
     ]
+  },
+  "Tratamiento de fisioterapia": {
+    "version": "borrador-2026-12-05",
+    "pide_explicacion": true,
+    "parrafos": [
+      "Me han explicado en qué consiste la valoración y el tratamiento de fisioterapia que me proponen, las técnicas que se usarán, las alternativas y qué puede pasar si no lo hago.",
+      "He contado al centro mis antecedentes, alergias y la medicación que tomo, y avisaré si cambian o si noto algo distinto entre sesiones.",
+      "Sé que puedo pedir que se pare una técnica en cualquier momento.",
+      "He podido preguntar y me han contestado. Puedo retirar este consentimiento cuando quiera."
+    ]
+  },
+  "Punción seca": {
+    "version": "borrador-2026-12-05",
+    "pide_explicacion": true,
+    "parrafos": [
+      "Me han explicado en qué consiste la punción seca, en qué zonas se hará, qué se busca con ella y las alternativas.",
+      "He contado al centro si tengo miedo a las agujas, si tomo anticoagulantes, si estoy o puedo estar embarazada y cualquier enfermedad o medicación que pueda importar, y avisaré si cambia.",
+      "Me han explicado las molestias que puedo notar después y qué hacer si no se pasan.",
+      "He podido preguntar y me han contestado. Puedo retirar este consentimiento cuando quiera."
+    ]
+  },
+  "Suelo pélvico": {
+    "version": "borrador-2026-12-05",
+    "pide_explicacion": true,
+    "parrafos": [
+      "Me han explicado en qué consiste la valoración y el tratamiento del suelo pélvico, si incluye exploración interna y las alternativas que hay.",
+      "Sé que puedo pedir que me acompañe alguien y que se pare la exploración en cualquier momento.",
+      "He podido preguntar y me han contestado. Puedo retirar este consentimiento cuando quiera."
+    ]
   }
 }

@@ -6,7 +6,7 @@ Dentro del ZIP:
   productos y bonos llevan los mismos títulos que entiende la importación, así que sirven para pasar a otro
   centro o volver a cargar los datos.
 - `centro.json`: todas las tablas tal cual, con sus claves, para otro programa (las imágenes de las firmas, en
-  base64). Sin los PIN: lo único que no sale del centro.
+  base64). Sin los PIN ni la contraseña del correo: lo único que no sale del centro.
 - `tablas/`: las mismas tablas en CSV, una por archivo.
 - `archivos/`: las fotos y documentos de las fichas con su huella SHA-256 como nombre.
 
@@ -27,7 +27,7 @@ from pathlib import Path
 from .db import version
 
 FORMATO = "varios-centros/1"
-OCULTAS = {("persona", "pin_hash")}
+OCULTAS = {("persona", "pin_hash"), ("correo_config", "contrasena")}
 SIN_EXPORTAR = {"importacion_alta"}  # interna: solo sirve para deshacer una importación en este mismo centro
 
 
@@ -148,7 +148,7 @@ Para otro programa:
   centro.json    Todas las tablas con sus claves (formato {formato}, versión de la base {version}).
   tablas/        Las mismas tablas, una por archivo CSV.
   archivos/      Fotos y documentos de las fichas; el nombre de cada uno es su huella SHA-256
-                 (columna sha256 de la tabla archivo_cliente).
+                 (columna sha256 de archivo_cliente y adjunto_sha256 de gasto).
 
 Los PIN del equipo no se exportan. Este archivo lleva datos personales{salud}: guárdalo en un sitio
 seguro y bórralo cuando ya no haga falta.
@@ -176,7 +176,8 @@ def exportar(conn: sqlite3.Connection, persona_id: int, carpeta_archivos: Path |
                                                          else f[c]) for c in cols] for f in filas)))
         z.writestr("centro.json", json.dumps(datos, ensure_ascii=False, indent=1))
         if carpeta_archivos is not None:
-            for a in conn.execute("SELECT DISTINCT sha256 FROM archivo_cliente"):
+            for a in conn.execute("SELECT sha256 FROM archivo_cliente UNION SELECT adjunto_sha256 FROM gasto"
+                                  " WHERE adjunto_sha256 IS NOT NULL"):
                 ruta = Path(carpeta_archivos) / a["sha256"][:2] / a["sha256"]
                 if ruta.is_file():
                     z.write(ruta, f"archivos/{a['sha256']}")

@@ -1,4 +1,5 @@
-"""Notas de cada sesión (estética): qué se hizo, en qué zona, con qué ajustes y cómo respondió la piel.
+"""Notas de cada sesión: qué se hizo, en qué zona, con qué ajustes y cómo respondió. En estética, la piel; en
+fisio son la evolución de la historia clínica, con la escala de dolor de 0 a 10.
 
 Las escribe y las lee el equipo que atiende (dirección y profesionales); recepción no, porque pueden llevar
 datos de salud. No se cambian ni se borran (disparadores en la base): para corregir una nota se escribe otra
@@ -28,7 +29,9 @@ def _limpio(valor: str | None, nombre: str, maximo: int, obligatorio: bool = Fal
 
 def escribir(conn: sqlite3.Connection, cliente_id: int, persona_id: int, texto: str, cita_id: int | None = None,
              zona: str | None = None, ajustes: str | None = None, corrige_id: int | None = None,
-             momento: datetime | None = None) -> int:
+             momento: datetime | None = None, dolor: int | None = None) -> int:
+    if dolor is not None and not (isinstance(dolor, int) and 0 <= dolor <= 10):
+        raise DatoNoValido("La escala de dolor va de 0 (nada) a 10 (el peor imaginable).")
     texto = _limpio(texto, "la nota", MAX_TEXTO, obligatorio=True)
     zona = _limpio(zona, "la zona", MAX_ZONA)
     ajustes = _limpio(ajustes, "los ajustes", MAX_AJUSTES)
@@ -49,16 +52,16 @@ def escribir(conn: sqlite3.Connection, cliente_id: int, persona_id: int, texto: 
         if otra["cliente_id"] != cliente_id:
             raise DatoNoValido("La nota que corriges es de otro cliente.")
     return conn.execute(
-        "INSERT INTO nota_sesion (cliente_id, cita_id, persona_id, momento, zona, ajustes, texto, corrige_id)"
-        " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO nota_sesion (cliente_id, cita_id, persona_id, momento, zona, ajustes, texto, corrige_id, dolor)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (cliente_id, cita_id, persona_id, (momento or datetime.now()).isoformat(timespec="seconds"), zona,
-         ajustes, texto, corrige_id)).lastrowid
+         ajustes, texto, corrige_id, dolor)).lastrowid
 
 
 def de_cliente(conn: sqlite3.Connection, cliente_id: int) -> list[dict]:
     """Notas del cliente, la más reciente primero, con el servicio y el día de su cita y si alguien la corrigió."""
     notas = [dict(f) for f in conn.execute(
-        "SELECT n.id, n.cita_id, n.momento, n.zona, n.ajustes, n.texto, n.corrige_id, p.nombre AS persona,"
+        "SELECT n.id, n.cita_id, n.momento, n.zona, n.ajustes, n.texto, n.corrige_id, n.dolor, p.nombre AS persona,"
         " ci.inicio AS cita_inicio, se.nombre AS servicio, sa.nombre AS sala"
         " FROM nota_sesion n JOIN persona p ON p.id = n.persona_id LEFT JOIN cita ci ON ci.id = n.cita_id"
         " LEFT JOIN servicio se ON se.id = ci.servicio_id LEFT JOIN sala sa ON sa.id = ci.sala_id"

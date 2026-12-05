@@ -5,7 +5,7 @@ const PX_5MIN = 14; // igual que --fila en app.css
 const PASO = 15; // minutos por franja de la agenda
 
 const NOMBRE_FORMA = { efectivo: "Efectivo", tarjeta: "Tarjeta", bizum: "Bizum", transferencia: "Transferencia" };
-const NOMBRE_PESTANA_SECTOR = { peluqueria: "Color y documentos", estetica: "Tratamientos y fotos", dental: "Odontograma y tratamientos" };
+const NOMBRE_PESTANA_SECTOR = { peluqueria: "Color y documentos", estetica: "Tratamientos y fotos", dental: "Odontograma y tratamientos", fisio: "Historia clínica" };
 const COLORES = ["#4646F0", "#0F9D8A", "#D9480F", "#B5179E", "#2B8A3E", "#1971C2", "#E67700"];
 const estado = { token: null, yo: null, cat: null, vista: "hoy", dia: hoyISO(), caja: [], relojes: [], relojesId: [] };
 
@@ -56,19 +56,31 @@ function principal() { return document.getElementById("principal"); }
 function limpia(nodos) { return nodos.flat(Infinity).filter((n) => n !== null && n !== undefined && n !== false); }
 function pinta(...nodos) { principal().replaceChildren(...limpia(nodos)); }
 
-function avisa(texto, error = false) {
+// Aviso abajo de la pantalla. Con `accion` ({ texto, fn }) lleva un botón, normalmente «Deshacer», y dura más.
+function avisa(texto, error = false, accion = null) {
   const el = document.getElementById("aviso");
-  el.textContent = texto;
+  el.replaceChildren(h("span", {}, texto));
+  if (accion) {
+    el.append(h("button", { type: "button", class: "accion-aviso", onclick: async () => {
+      el.hidden = true;
+      try { await accion.fn(); } catch (e) { avisa(e.message, true); }
+    } }, accion.texto));
+  }
   el.className = error ? "error" : "";
   el.hidden = false;
   clearTimeout(avisa.t);
-  avisa.t = setTimeout(() => { el.hidden = true; }, 4000);
+  avisa.t = setTimeout(() => { el.hidden = true; }, accion ? 8000 : error ? 6000 : 4000);
 }
 
 async function api(metodo, ruta, cuerpo) {
   const cab = { "Content-Type": "application/json" };
   if (estado.token) cab.Authorization = "Bearer " + estado.token;
-  const r = await fetch(ruta, { method: metodo, headers: cab, body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo) });
+  let r;
+  try {
+    r = await fetch(ruta, { method: metodo, headers: cab, body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo) });
+  } catch {
+    throw new Error("No hay conexión con el programa. Comprueba que sigue abierto en el ordenador del centro y que estás en su wifi.");
+  }
   let datos = null;
   try { datos = await r.json(); } catch { datos = null; }
   if (r.status === 401 && estado.token) { salirSesion(false); throw new Error("La sesión ha caducado. Vuelve a entrar con tu PIN."); }
@@ -79,7 +91,35 @@ async function api(metodo, ruta, cuerpo) {
   }
   return datos;
 }
-function intenta(fn) { return async (ev) => { try { await fn(ev); } catch (e) { avisa(e.message, true); } }; }
+// Envuelve una acción: muestra el error en español y, mientras espera al programa, deja el botón pulsado
+// «ocupado» (desactivado y con un círculo que gira), así no se cobra ni se guarda dos veces por un doble toque.
+function intenta(fn) {
+  return async (ev) => {
+    let boton = null;
+    if (ev && ev.type === "submit") boton = ev.submitter || ev.currentTarget.querySelector("button[type=submit], button:not([type])");
+    else if (ev && ev.currentTarget instanceof HTMLButtonElement) boton = ev.currentTarget;
+    if (boton && boton.classList.contains("ocupado")) return;
+    const marca = boton ? setTimeout(() => { boton.classList.add("ocupado"); boton.setAttribute("aria-busy", "true"); }, 120) : null;
+    if (boton) boton.disabled = true;
+    try { await fn(ev); } catch (e) { avisa(e.message, true); } finally {
+      if (boton) { clearTimeout(marca); boton.disabled = false; boton.classList.remove("ocupado"); boton.removeAttribute("aria-busy"); }
+    }
+  };
+}
+
+// Pantalla de espera (si tarda más de un instante) y de error con «Volver a intentar», en lugar de quedarse en blanco.
+function pantallaCargando() {
+  return h("div", { class: "pantalla-cargando", role: "status", "aria-live": "polite" },
+    h("div", { class: "esqueleto ancho" }), h("div", { class: "esqueleto" }), h("div", { class: "esqueleto" }), h("div", { class: "esqueleto corto" }),
+    h("span", { class: "solo-lector" }, "Cargando…"));
+}
+function pantallaError(e, reintentar) {
+  return h("div", { class: "tarjeta pantalla-error", role: "alert" },
+    h("span", { class: "icono-error", "aria-hidden": "true" }, "!"),
+    h("h2", {}, "No se ha podido abrir esta pantalla"),
+    h("p", { class: "tenue" }, e.message),
+    h("button", { type: "button", onclick: reintentar }, "Volver a intentar"));
+}
 
 function abreDialogo(...nodos) {
   const d = document.getElementById("dialogo");
@@ -224,6 +264,8 @@ async function cargaCatalogo() {
   const soloComisiones = !esGestion();
   botonGestion.hidden = soloComisiones && !tieneModulo("comisiones");
   botonGestion.textContent = soloComisiones ? "Mis comisiones" : "Gestión";
+  // Informes, gastos e impuestos: solo dirección (la API también lo exige).
+  document.querySelector('#pestanas button[data-vista="informes"]').hidden = !esDireccion();
   preparaBuscador();
   vigilaInactividad();
 }
@@ -261,8 +303,12 @@ function muestra(vista) {
   estado.relojesId = [];
   estado.vista = vista;
   for (const b of document.querySelectorAll("#pestanas button")) b.classList.toggle("activa", b.dataset.vista === vista);
-  const f = { hoy: pintaHoy, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, gestion: pintaGestion }[vista];
-  intenta(f)();
+  const f = { hoy: pintaHoy, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, gestion: pintaGestion }[vista];
+  const espera = setTimeout(() => { if (estado.vista === vista) pinta(pantallaCargando()); }, 250);
+  Promise.resolve().then(f).catch((e) => {
+    if (estado.token && estado.vista === vista) pinta(pantallaError(e, () => muestra(vista)));
+    else if (estado.token) avisa(e.message, true);
+  }).finally(() => clearTimeout(espera));
 }
 
 // ---------- agenda ----------
@@ -863,7 +909,9 @@ function pintaFicha(d) {
   const nombre = `${c.nombre} ${c.apellidos || ""}`.trim();
   const modulos = modulosFicha(c, d);
   const pestanas = [["datos", "Datos", form], ["historial", "Citas y cobros", historial]];
-  if (modulos) pestanas.splice(1, 0, ["sector", NOMBRE_PESTANA_SECTOR[estado.cat.centro.sector] || "Ficha del sector", modulos]);
+  // Con historia clínica, recepción solo ve los consentimientos: la pestaña se llama así (la historia no la ve).
+  const nombreSector = tieneModulo("historia_clinica") && !esClinico() ? "Consentimientos" : NOMBRE_PESTANA_SECTOR[estado.cat.centro.sector];
+  if (modulos) pestanas.splice(1, 0, ["sector", nombreSector || "Ficha del sector", modulos]);
   const contenido = h("div", { class: "contenido-pestana" });
   const barra = h("div", { class: "pestanas", role: "tablist" });
   const elige = (clave) => {
@@ -1141,7 +1189,10 @@ async function vistaCobrar(resumen) {
         h("span", {}, String(l.cantidad)),
         h("button", { type: "button", class: "icono", "aria-label": "Uno más", onclick: () => { l.cantidad += 1; refresca(); } }, "+")) : h("div", {}),
       l.bono_id ? h("div", { class: "precio" }, euros(0)) : h("input", { class: "precio", inputmode: "decimal", value: (l.precio_cent / 100).toFixed(2).replace(".", ","), "aria-label": "Precio", onchange: (ev) => { const c = aCent(ev.target.value); if (c >= 0) l.precio_cent = c; else avisa("Precio no válido: escribe por ejemplo 25,50.", true); refresca(); } }),
-      h("button", { type: "button", class: "icono quitar", "aria-label": "Quitar", onclick: () => { estado.caja.splice(i, 1); refresca(); } }, "×")))
+      h("button", { type: "button", class: "icono quitar", "aria-label": `Quitar ${l.descripcion || "esta línea"}`, onclick: () => {
+        const [quitada] = estado.caja.splice(i, 1); refresca();
+        avisa(`Quitado del ticket: ${quitada.descripcion || "una línea"}.`, false, { texto: "Deshacer", fn: () => { estado.caja.splice(Math.min(i, estado.caja.length), 0, quitada); refresca(); } });
+      } }, "×")))
       : [h("div", { class: "vacio-ticket" }, h("strong", {}, "Ticket vacío"), h("span", {}, "Toca un servicio o un producto para añadirlo."))]));
     totalEl.replaceChildren(h("span", {}, "Total"), h("strong", {}, euros(total())));
     pintaBonos();
@@ -1541,6 +1592,11 @@ function modulosFicha(c, d) {
     if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
     return h("div", { class: "columnas modulos-ficha" }, bloques);
   }
+  if (tieneModulo("historia_clinica")) {  // fisio (y psicología y nutrición): historia común; recepción solo firma
+    if (esClinico()) bloques.push(bloqueHistoria(c), bloqueEjercicios(c), bloqueNotas(c));
+    if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
+    return h("div", { class: "columnas modulos-ficha" }, bloques);
+  }
   if (tieneModulo("formula_color")) bloques.push(bloqueFormulas(c));
   if (tieneModulo("fotos")) bloques.push(bloqueFotos(c));  // ancha: el comparador va arriba, a todo lo ancho
   if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
@@ -1763,17 +1819,28 @@ function dialogoRetirar(x, alTerminar) {
 }
 
 // Notas de sesión: solo profesionales y dirección (pueden llevar datos de salud).
+// Escala de dolor de 0 a 10 con botones grandes (táctil); «Sin medir» si no se preguntó.
+function escalaDolor(inicial) {
+  const caja = h("fieldset", { class: "escala-dolor" }, h("legend", {}, "Dolor hoy (0 nada · 10 el peor imaginable)"),
+    h("div", { class: "botones-dolor" },
+      h("label", { class: "sin-medir" }, h("input", { type: "radio", name: "dolor", value: "", checked: inicial === null || inicial === undefined }), h("span", {}, "Sin medir")),
+      Array.from({ length: 11 }, (_, n) => h("label", { class: `nivel-${nivelDolor(n)}` }, h("input", { type: "radio", name: "dolor", value: String(n), checked: inicial === n }), h("span", {}, String(n))))));
+  return caja;
+}
+
 function formNota(c, citas, pre, alGuardar) {
   const corrige = pre.corrige || null;
+  const conDolor = tieneModulo("escala_dolor");
   const form = h("form", { class: "form-nota" },
     corrige ? h("p", { class: "alerta suave" }, `Corriges la nota del ${fechaHora(corrige.cita_inicio || corrige.momento)}. La original no se borra: se verán las dos.`) : null,
     h("label", {}, "Sesión", h("select", { name: "cita_id" },
       h("option", { value: "" }, "Sin cita (nota suelta)"),
       citas.map((ci) => h("option", { value: ci.id, selected: (pre.cita_id || null) === ci.id }, `${fecha(ci.inicio.slice(0, 10))} · ${ci.servicio}${ci.con_nota ? " · ya tiene nota" : ""}`)))),
     h("div", { class: "fila" },
-      h("label", {}, "Zona", h("input", { name: "zona", maxlength: 60, value: pre.zona || "", placeholder: "rostro, axilas, piernas…" })),
-      h("label", {}, "Ajustes del equipo o producto", h("input", { name: "ajustes", maxlength: 300, value: pre.ajustes || "", placeholder: "Nivel, programa, producto…" }))),
-    h("label", {}, "Qué se hizo y cómo respondió la piel", h("textarea", { name: "texto", maxlength: 2000, rows: 4, required: true, placeholder: "Lo que conviene saber en la próxima sesión" })),
+      h("label", {}, "Zona", h("input", { name: "zona", maxlength: 60, value: pre.zona || "", placeholder: conDolor ? "lumbar, hombro derecho…" : "rostro, axilas, piernas…" })),
+      h("label", {}, conDolor ? "Técnicas" : "Ajustes del equipo o producto", h("input", { name: "ajustes", maxlength: 300, value: pre.ajustes || "", placeholder: conDolor ? "Terapia manual, punción seca, ejercicio…" : "Nivel, programa, producto…" }))),
+    conDolor ? escalaDolor(pre.dolor) : null,
+    h("label", {}, conDolor ? "Evolución: qué se hizo y cómo respondió" : "Qué se hizo y cómo respondió la piel", h("textarea", { name: "texto", maxlength: 2000, rows: 4, required: true, placeholder: "Lo que conviene saber en la próxima sesión" })),
     h("div", { class: "acciones" },
       pre.cancelar ? h("button", { type: "button", class: "secundario", onclick: pre.cancelar }, "Cancelar") : null,
       h("button", { type: "submit" }, corrige ? "Guardar corrección" : "Guardar nota")));
@@ -1782,6 +1849,7 @@ function formNota(c, citas, pre, alGuardar) {
     if (!valor(form, "texto")) { form.elements.texto.focus(); throw new Error("Escribe la nota de la sesión."); }
     const datos = { texto: form.elements.texto.value.trim() };
     for (const k of ["zona", "ajustes"]) if (valor(form, k)) datos[k] = valor(form, k);
+    if (conDolor && form.elements.dolor.value !== "") datos.dolor = Number(form.elements.dolor.value);
     if (valor(form, "cita_id")) datos.cita_id = Number(valor(form, "cita_id"));
     if (corrige) datos.corrige_id = corrige.id;
     const r = await api("POST", `/api/clientes/${c.id}/notas`, datos);
@@ -1804,7 +1872,8 @@ function tarjetaNota(n, acciones) {
   return h("li", { class: `nota-sesion${n.corregida_por ? " corregida" : ""}` },
     h("div", { class: "cabeza-nota" },
       h("strong", {}, fecha((n.cita_inicio || n.momento).slice(0, 10))),
-      h("span", { class: "tenue pequeno" }, [n.servicio, n.sala, n.persona].filter(Boolean).join(" · "))),
+      h("span", { class: "tenue pequeno" }, [n.servicio, n.sala, n.persona].filter(Boolean).join(" · ")),
+      n.dolor !== null && n.dolor !== undefined ? pastillaDolor(n.dolor) : null),
     n.zona || n.ajustes ? h("div", { class: "receta" }, n.zona ? h("span", { class: "dato-receta" }, n.zona) : null, n.ajustes ? h("span", { class: "dato-receta" }, n.ajustes) : null) : null,
     h("p", { class: "texto-nota" }, n.texto),
     n.corrige_id ? h("p", { class: "tenue pequeno" }, "Corrige una nota anterior.") : null,
@@ -1820,19 +1889,26 @@ function bloqueNotas(c) {
     plegable.replaceChildren(h("summary", {}, pre.corrige ? "Corregir una nota" : "Nueva nota de sesión"),
       formNota(c, datos.citas, { ...pre, cancelar: () => { plegable.open = false; ponForm({ cita_id: (datos.citas.find((x) => !x.con_nota) || {}).id }); } }, (r) => { datos.notas = r.notas; carga(); }));
   };
+  const conDolor = tieneModulo("escala_dolor");
+  const grafica = h("div", {});
   const pinta = () => {
     ponForm({ cita_id: (datos.citas.find((x) => !x.con_nota) || {}).id });
+    if (conDolor) {
+      const serie = datos.notas.filter((n) => !n.corregida_por && n.dolor !== null && n.dolor !== undefined)
+        .map((n) => ({ fecha: n.cita_inicio || n.momento, dolor: n.dolor, zona: n.zona })).sort((a, b) => a.fecha.localeCompare(b.fecha));
+      grafica.replaceChildren(graficaDolor(serie));
+    }
     cuerpo.replaceChildren(datos.notas.length ? h("ol", { class: "lista-notas" }, datos.notas.map((n) => tarjetaNota(n,
       n.corregida_por ? null : h("div", { class: "acciones-fila" }, h("button", { type: "button", class: "enlace pequeno", onclick: () => {
-        ponForm({ corrige: n, cita_id: n.cita_id, zona: n.zona, ajustes: n.ajustes }); plegable.open = true;
+        ponForm({ corrige: n, cita_id: n.cita_id, zona: n.zona, ajustes: n.ajustes, dolor: n.dolor }); plegable.open = true;
         plegable.querySelector("textarea").focus(); plegable.scrollIntoView({ behavior: "smooth", block: "nearest" });
       } }, "Corregir")))))
-      : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin notas de sesión"), h("span", {}, "Apunta qué se hizo y cómo respondió la piel: en la próxima sesión lo tendrás delante."),
+      : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin notas de sesión"), h("span", {}, conDolor ? "Apunta qué se hizo, cómo respondió y el dolor de 0 a 10: verás la evolución en la gráfica." : "Apunta qué se hizo y cómo respondió la piel: en la próxima sesión lo tendrás delante."),
         h("button", { type: "button", onclick: () => { plegable.open = true; plegable.querySelector("textarea").focus(); } }, "Escribir la primera")));
   };
   const carga = intenta(async () => { datos = await api("GET", `/api/clientes/${c.id}/notas`); pinta(); });
   carga();
-  return h("div", { class: "tarjeta bloque-notas" }, h("h2", {}, "Notas de cada sesión"), plegable, cuerpo);
+  return h("div", { class: `tarjeta bloque-notas${conDolor ? " con-dolor" : ""}` }, h("h2", {}, conDolor ? "Evolución por sesión" : "Notas de cada sesión"), conDolor ? grafica : null, plegable, cuerpo);
 }
 
 // Fotos antes y después: comparador lado a lado por zona, galería y subida con la cámara de la tablet.
@@ -2135,7 +2211,10 @@ function dialogoPlan(p, alCambiar) {
     filas.push(h("tr", { class: "fila-fase" }, h("th", { colspan: 5 }, `Fase ${fase}`, h("span", { class: "tenue" }, ` · ${euros(deFase.reduce((t, l) => t + l.precio_cent, 0))}`))));
     for (const l of deFase) {
       const accion = [];
-      if (borrador && esClinico()) accion.push(h("button", { type: "button", class: "secundario pequeno", "aria-label": `Quitar ${l.descripcion}`, onclick: intenta(async () => { recarga(await api("DELETE", `/api/planes/lineas/${l.id}`)); avisa("Tratamiento quitado del plan."); }) }, "Quitar"));
+      if (borrador && esClinico()) accion.push(h("button", { type: "button", class: "secundario pequeno", "aria-label": `Quitar ${l.descripcion}`, onclick: intenta(async () => {
+        if (!(await confirma(`¿Quitar «${l.descripcion}» del plan?`, [`${l.pieza ? `Pieza ${l.pieza} · ` : ""}${euros(l.precio_cent)}.`, "El plan sigue en borrador: lo puedes volver a añadir desde el odontograma."], "Quitar del plan", true))) return;
+        recarga(await api("DELETE", `/api/planes/lineas/${l.id}`)); avisa("Tratamiento quitado del plan.");
+      }) }, "Quitar"));
       if (l.estado === "aceptada" && esClinico()) accion.push(h("button", { type: "button", class: "pequeno", onclick: () => dialogoHecha(p, l, recarga, alCambiar) }, "Hecho"));
       filas.push(h("tr", {},
         h("td", {}, h("strong", {}, l.descripcion.split(" · pieza")[0]), l.exento_iva ? null : h("span", { class: "etiqueta gris" }, "con IVA")),
@@ -2343,6 +2422,194 @@ function bloqueTratamientos(c) {
   estado.recargaTratamientos = carga;
   carga();
   return h("div", { class: "tarjeta bloque-trat" }, h("h2", {}, "Tratamientos: pendiente y hecho"), cuerpo);
+}
+
+// ---------- historia clínica común (fisio; después psicología y nutrición) y ejercicios para casa (C5) ----------
+function svg(tag, attrs, ...hijos) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v !== null && v !== undefined && v !== false) el.setAttribute(k, v);
+  for (const hijo of hijos.flat(Infinity)) if (hijo !== null && hijo !== undefined && hijo !== false) el.append(hijo instanceof Node ? hijo : document.createTextNode(String(hijo)));
+  return el;
+}
+function nivelDolor(n) { return n >= 7 ? "mal" : n >= 4 ? "en" : "ok"; }
+function pastillaDolor(n) { return h("span", { class: `pastilla dolor ${nivelDolor(n)}`, title: "Escala de dolor de 0 (nada) a 10 (el peor imaginable)" }, `Dolor ${n}/10`); }
+
+// Gráfica de la escala de dolor: una medida por sesión, de la más antigua a la más reciente. El texto de arriba
+// dice lo mismo que la línea, para no depender de verla.
+function graficaDolor(serie) {
+  if (!serie.length) return h("div", { class: "vacio-grande" }, h("strong", {}, "Sin medidas de dolor"), h("span", {}, "Al escribir la nota de cada sesión, marca el dolor de 0 a 10: aquí verás cómo evoluciona."));
+  const W = 1000, H = 220, iz = 34, de = 14, ar = 14, ab = 30;
+  const x = (i) => serie.length === 1 ? (iz + W - de) / 2 : iz + (i * (W - iz - de)) / (serie.length - 1);
+  const y = (v) => ar + ((10 - v) * (H - ar - ab)) / 10;
+  const primero = serie[0], ultimo = serie[serie.length - 1];
+  const dif = ultimo.dolor - primero.dolor;
+  const resumen = serie.length === 1 ? `Una medida: ${ultimo.dolor} de 10 (${fecha(ultimo.fecha.slice(0, 10))}).`
+    : `De ${primero.dolor} a ${ultimo.dolor} en ${serie.length} sesiones` + (dif < 0 ? ` (${Math.abs(dif)} ${Math.abs(dif) === 1 ? "punto" : "puntos"} menos).` : dif > 0 ? ` (${dif} ${dif === 1 ? "punto" : "puntos"} más).` : " (igual).");
+  const marcas = [0, 5, 10].map((v) => [svg("line", { x1: iz, x2: W - de, y1: y(v), y2: y(v), class: "rejilla" }), svg("text", { x: iz - 8, y: y(v) + 4, class: "eje", "text-anchor": "end" }, String(v))]);
+  const linea = serie.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.dolor).toFixed(1)}`).join(" ");
+  const area = `${linea} L${x(serie.length - 1).toFixed(1)},${y(0)} L${x(0).toFixed(1)},${y(0)} Z`;
+  const puntos = serie.map((p, i) => svg("circle", { cx: x(i), cy: y(p.dolor), r: i === serie.length - 1 ? 5.5 : 4, class: `punto ${nivelDolor(p.dolor)}` },
+    svg("title", {}, `${fecha(p.fecha.slice(0, 10))}: dolor ${p.dolor} de 10${p.zona ? ` · ${p.zona}` : ""}`)));
+  const fechas = [svg("text", { x: x(0), y: H - 8, class: "eje", "text-anchor": serie.length === 1 ? "middle" : "start" }, fecha(primero.fecha.slice(0, 10)))];
+  if (serie.length > 1) fechas.push(svg("text", { x: x(serie.length - 1), y: H - 8, class: "eje", "text-anchor": "end" }, fecha(ultimo.fecha.slice(0, 10))));
+  return h("figure", { class: "grafica-dolor" },
+    h("figcaption", {}, h("span", { class: `cifra-dolor ${nivelDolor(ultimo.dolor)}` }, String(ultimo.dolor), h("small", {}, "/10")), h("span", {}, h("strong", {}, "Dolor en la última sesión"), h("span", { class: "tenue pequeno" }, resumen))),
+    svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Escala de dolor por sesión. ${resumen}` },
+      marcas, svg("path", { d: area, class: "area" }), svg("path", { d: linea, class: "linea" }), puntos, fechas));
+}
+
+function bloqueHistoria(c) {
+  const cuerpo = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  const carga = intenta(async () => {
+    const r = await api("GET", `/api/clientes/${c.id}/historia`);
+    const a = r.actual;
+    if (!a) {
+      cuerpo.replaceChildren(h("div", { class: "vacio-grande" }, h("strong", {}, "Sin valoración inicial"),
+        h("span", {}, "Motivo de consulta, antecedentes, alergias, medicación y lo que encuentras al explorar. Las alergias y la medicación saldrán como aviso en cada cita."),
+        h("button", { type: "button", onclick: () => dialogoHistoria(c, r, carga) }, "Hacer la valoración")));
+      return;
+    }
+    const filas = r.campos.filter((cp) => a[cp.clave]).map((cp) => [h("dt", {}, cp.etiqueta),
+      h("dd", { class: ["alergias", "medicacion"].includes(cp.clave) && !/^(ninguna|no|-)/i.test(a[cp.clave]) ? "dato-alerta" : null }, a[cp.clave])]);
+    const vacios = r.campos.filter((cp) => !a[cp.clave]).map((cp) => cp.etiqueta.toLowerCase());
+    cuerpo.replaceChildren(...limpia([
+      h("p", { class: "tenue pequeno" }, `Versión ${a.version} · ${fechaHora(a.momento)} · ${a.persona}`),
+      h("dl", { class: "historia" }, filas),
+      vacios.length ? h("p", { class: "tenue pequeno" }, `Sin rellenar: ${vacios.join(", ")}.`) : null,
+      h("div", { class: "acciones-fila" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoHistoria(c, r, carga) }, "Actualizar la valoración")),
+      r.versiones.length > 1 ? h("details", { class: "versiones" }, h("summary", {}, `Versiones anteriores (${r.versiones.length - 1})`),
+        h("ol", { class: "lista-versiones" }, r.versiones.slice(1).map((v) => h("li", {},
+          h("strong", {}, `Versión ${v.version}`), h("span", { class: "tenue pequeno" }, ` · ${fechaHora(v.momento)} · ${v.persona}`),
+          h("p", { class: "pequeno" }, v.version === 1 ? "Valoración inicial." : `Cambió: ${v.cambios.join(", ").toLowerCase()}.`),
+          h("dl", { class: "historia pequeno" }, r.campos.filter((cp) => v[cp.clave]).map((cp) => [h("dt", {}, cp.etiqueta), h("dd", {}, v[cp.clave])])))))) : null]));
+  });
+  carga();
+  return h("div", { class: "tarjeta bloque-historia" }, h("h2", {}, "Valoración"), cuerpo);
+}
+
+function dialogoHistoria(c, r, alGuardar) {
+  const a = r.actual || {};
+  const ayuda = { motivo: "Qué le pasa y desde cuándo", antecedentes: "Lesiones, operaciones, enfermedades que importen", alergias: "Medicamentos, látex, cremas… o «Ninguna conocida»",
+    medicacion: "Lo que toma ahora o «Ninguna»", habitos: "Trabajo, deporte, sueño, postura", exploracion: "Lo que encuentras al explorar y tu valoración", objetivos: "Qué quiere conseguir el paciente" };
+  const filas = { motivo: 2, antecedentes: 3, alergias: 1, medicacion: 2, habitos: 2, exploracion: 4, objetivos: 2 };
+  const form = h("form", { class: "form-historia" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, r.actual ? `Versión ${r.actual.version + 1}` : "Valoración inicial"), h("h2", {}, `${c.nombre} ${c.apellidos || ""}`.trim()))),
+    r.actual ? h("p", { class: "tenue pequeno" }, "Se guarda como versión nueva: la anterior no se borra y se ve en «Versiones anteriores».") : null,
+    r.campos.map((cp) => h("label", {}, cp.etiqueta, h("textarea", { name: cp.clave, rows: filas[cp.clave] || 2, maxlength: cp.maximo, placeholder: ayuda[cp.clave] || "" }, a[cp.clave] || ""))),
+    h("p", { class: "tenue pequeno" }, "Alergias y medicación salen como aviso en cada cita, también para recepción. El resto solo lo ven los profesionales y dirección."),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, "Guardar valoración")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const datos = {};
+    for (const cp of r.campos) datos[cp.clave] = valor(form, cp.clave) || null;
+    if (!Object.values(datos).some(Boolean)) throw new Error("Escribe al menos un apartado de la valoración.");
+    await api("POST", `/api/clientes/${c.id}/historia`, datos);
+    avisa("Valoración guardada."); cierraDialogo(); alGuardar();
+  }));
+  abreDialogo(form);
+}
+
+// Ejercicios para casa: el plan vigente arriba, los anteriores plegados; imprimir y mandar por WhatsApp.
+function cuantoEjercicio(l) {
+  const p = [];
+  if (l.series && l.repeticiones) p.push(`${l.series} × ${l.repeticiones}`); else if (l.series) p.push(`${l.series} series`); else if (l.repeticiones) p.push(l.repeticiones);
+  if (l.frecuencia) p.push(l.frecuencia);
+  return p.join(" · ");
+}
+function bloqueEjercicios(c) {
+  const cuerpo = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  const carga = intenta(async () => {
+    const r = await api("GET", `/api/clientes/${c.id}/ejercicios`);
+    const vigente = r.planes[0];
+    const resumen = (p) => h("ol", { class: "lista-ejercicios" }, p.lineas.map((l) => h("li", {}, h("strong", {}, l.nombre), h("span", { class: "tenue pequeno" }, cuantoEjercicio(l)))));
+    const botones = (p) => h("div", { class: "acciones-fila" },
+      h("button", { type: "button", class: "secundario", onclick: intenta(async () => verPlanEjercicios(await api("GET", `/api/planes-ejercicios/${p.id}/documento`))) }, "Ver e imprimir"),
+      p.telefono ? h("a", { class: "boton whatsapp", href: enlaceWhatsApp(p.telefono, p.whatsapp), target: "_blank", rel: "noopener" }, "Mandar por WhatsApp") : h("span", { class: "tenue pequeno" }, "Sin teléfono en la ficha"));
+    cuerpo.replaceChildren(...limpia(vigente ? [
+      h("div", { class: "cabeza-plan" }, h("strong", {}, vigente.titulo), h("span", { class: "tenue pequeno" }, `Vigente desde el ${fecha(vigente.momento.slice(0, 10))} · ${vigente.persona}`)),
+      resumen(vigente), botones(vigente),
+      h("div", { class: "acciones-fila" }, h("button", { type: "button", onclick: () => dialogoPlanEjercicios(c, vigente, carga) }, "Nuevo plan")),
+      r.planes.length > 1 ? h("details", { class: "versiones" }, h("summary", {}, `Planes anteriores (${r.planes.length - 1})`),
+        h("ul", { class: "lista-versiones" }, r.planes.slice(1).map((p) => h("li", {}, h("strong", {}, p.titulo), h("span", { class: "tenue pequeno" }, ` · ${fecha(p.momento.slice(0, 10))} · ${p.persona}`), resumen(p), botones(p))))) : null]
+      : [h("div", { class: "vacio-grande" }, h("strong", {}, "Sin ejercicios para casa"), h("span", {}, "Elige de tu biblioteca, ajusta series y frecuencia, e imprímelo o mándalo por WhatsApp."),
+        h("button", { type: "button", onclick: () => dialogoPlanEjercicios(c, null, carga) }, "Hacer el primer plan"))]));
+  });
+  carga();
+  return h("div", { class: "tarjeta bloque-ejercicios" }, h("h2", {}, "Ejercicios para casa"), cuerpo);
+}
+
+async function dialogoPlanEjercicios(c, base, alGuardar) {
+  let biblio = (await api("GET", "/api/ejercicios")).ejercicios;
+  const elegidos = new Map((base ? base.lineas : []).filter((l) => biblio.some((e) => e.id === l.ejercicio_id)).map((l) => [l.ejercicio_id, { series: l.series, repeticiones: l.repeticiones, frecuencia: l.frecuencia, nota: l.nota }]));
+  const lista = h("div", { class: "biblioteca" });
+  const cuenta = h("span", { class: "cuenta" });
+  const pintaLista = () => {
+    cuenta.textContent = String(elegidos.size);
+    // Las zonas con algo elegido van primero: al abrir desde el plan vigente se ve lo que ya lleva.
+    const todas = [...new Set(biblio.map((e) => e.zona || "General"))];
+    const conAlgo = new Set(biblio.filter((e) => elegidos.has(e.id)).map((e) => e.zona || "General"));
+    const zonas = [...todas.filter((z) => conAlgo.has(z)), ...todas.filter((z) => !conAlgo.has(z))];
+    lista.replaceChildren(...zonas.map((z) => h("fieldset", { class: "zona-ejercicios" }, h("legend", {}, z), biblio.filter((e) => (e.zona || "General") === z).map((e) => {
+      const sel = elegidos.get(e.id);
+      const casilla = h("input", { type: "checkbox", checked: !!sel, onchange: (ev) => { if (ev.target.checked) elegidos.set(e.id, { series: e.series, repeticiones: e.repeticiones, frecuencia: "Todos los días", nota: null }); else elegidos.delete(e.id); pintaLista(); } });
+      const campo = (k, etq, attrs) => h("label", {}, etq, h("input", { ...attrs, value: sel[k] ?? "", oninput: (ev) => { sel[k] = ev.target.value.trim() || null; } }));
+      return h("div", { class: `ejercicio${sel ? " elegido" : ""}` },
+        h("label", { class: "casilla" }, casilla, h("span", {}, h("strong", {}, e.nombre), h("span", { class: "tenue pequeno" }, e.descripcion))),
+        sel ? h("div", { class: "fila ajustes-ejercicio" }, campo("series", "Series", { type: "number", min: 1, max: 20, inputmode: "numeric" }), campo("repeticiones", "Repeticiones o tiempo", { maxlength: 40 }),
+          campo("frecuencia", "Cuándo", { maxlength: 60 }), campo("nota", "Nota para este paciente", { maxlength: 300, placeholder: "Opcional" })) : null);
+    }))));
+    if (!biblio.length) lista.replaceChildren(h("p", { class: "tenue" }, "Tu biblioteca está vacía: añade el primer ejercicio aquí debajo."));
+  };
+  const nuevo = h("form", { class: "nuevo-ejercicio" },
+    h("div", { class: "fila" }, h("label", {}, "Nombre", h("input", { name: "nombre", maxlength: 80, required: true })), h("label", {}, "Zona", h("input", { name: "zona", maxlength: 40, placeholder: "Hombro, rodilla…" }))),
+    h("label", {}, "Cómo se hace", h("textarea", { name: "descripcion", rows: 3, maxlength: 1000, required: true, placeholder: "Con tus palabras, como se lo explicarías al paciente" })),
+    h("div", { class: "fila" }, h("label", {}, "Series", h("input", { name: "series", type: "number", min: 1, max: 20, inputmode: "numeric" })), h("label", {}, "Repeticiones o tiempo", h("input", { name: "repeticiones", maxlength: 40, placeholder: "10 repeticiones, 30 segundos…" }))),
+    h("div", { class: "acciones" }, h("button", { type: "submit", class: "secundario" }, "Añadir a la biblioteca y al plan")));
+  nuevo.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const datos = { nombre: valor(nuevo, "nombre"), descripcion: valor(nuevo, "descripcion"), zona: valor(nuevo, "zona") || null, repeticiones: valor(nuevo, "repeticiones") || null };
+    if (valor(nuevo, "series")) datos.series = Number(valor(nuevo, "series"));
+    const r = await api("POST", "/api/ejercicios", datos);
+    biblio = (await api("GET", "/api/ejercicios")).ejercicios;
+    elegidos.set(r.id, { series: datos.series || null, repeticiones: datos.repeticiones, frecuencia: "Todos los días", nota: null });
+    nuevo.reset(); nuevo.parentElement.open = false; pintaLista(); avisa(`«${datos.nombre}» está en tu biblioteca.`);
+  }));
+  const form = h("form", { class: "form-plan-ejercicios" },
+    h("div", { class: "fila" }, h("label", {}, "Título", h("input", { name: "titulo", maxlength: 80, required: true, value: base ? base.titulo : "", placeholder: "Por ejemplo: rodilla, semana 1" }))),
+    h("h3", {}, "Ejercicios", cuenta), lista,
+    h("label", {}, "Indicaciones generales", h("textarea", { name: "indicaciones", rows: 2, maxlength: 1000, placeholder: "Por ejemplo: hazlos sin dolor; una molestia suave es normal." }, base && base.indicaciones || "")),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, "Guardar y ver el plan")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    if (!elegidos.size) throw new Error("Marca al menos un ejercicio.");
+    const lineas = [...elegidos].map(([id, x]) => ({ ejercicio_id: id, series: x.series ? Number(x.series) : null, repeticiones: x.repeticiones || null, frecuencia: x.frecuencia || null, nota: x.nota || null }));
+    const r = await api("POST", `/api/clientes/${c.id}/ejercicios`, { titulo: valor(form, "titulo"), indicaciones: valor(form, "indicaciones") || null, lineas });
+    alGuardar(); avisa("Plan de ejercicios guardado.");
+    verPlanEjercicios(await api("GET", `/api/planes-ejercicios/${r.id}/documento`));
+  }));
+  pintaLista();
+  abreDialogo(h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, base ? "Plan nuevo a partir del vigente" : "Plan de ejercicios"), h("h2", {}, `${c.nombre} ${c.apellidos || ""}`.trim()))),
+    base ? h("p", { class: "tenue pequeno" }, "El plan que ya tiene no cambia: este será el nuevo vigente y el anterior queda guardado.") : null,
+    h("details", { class: "nueva-formula" }, h("summary", {}, "Añadir un ejercicio nuevo a tu biblioteca"), nuevo), form);
+}
+
+function verPlanEjercicios(doc) {
+  const centro = doc.centro;
+  abreDialogo(h("article", { class: "documento-factura documento-ejercicios" },
+    h("div", { class: "cabecera-doc" },
+      h("div", { class: "emisor" }, h("strong", {}, centro.nombre), centro.direccion ? h("span", {}, centro.direccion) : null, centro.telefono ? h("span", {}, "Tel. " + centro.telefono) : null),
+      h("div", { class: "titulo-factura" }, h("span", { class: "tenue" }, "Ejercicios para casa"), h("strong", {}, doc.titulo), h("span", {}, "Fecha " + fecha(doc.momento.slice(0, 10))))),
+    h("section", { class: "destinatario" }, h("span", { class: "tenue" }, "Paciente"), h("strong", {}, doc.cliente), h("span", {}, `Te los ha preparado ${doc.persona}`)),
+    h("ol", { class: "ejercicios-doc" }, doc.lineas.map((l) => h("li", {},
+      h("span", { class: "num-ejercicio", "aria-hidden": "true" }, String(l.orden)),
+      h("div", {}, h("div", { class: "cabeza-ejercicio" }, h("strong", {}, l.nombre), cuantoEjercicio(l) ? h("span", { class: "cuanto" }, cuantoEjercicio(l)) : null),
+        h("p", {}, l.descripcion), l.nota ? h("p", { class: "nota-ejercicio" }, "Importante: " + l.nota) : null)))),
+    doc.indicaciones ? h("p", { class: "indicaciones-doc" }, doc.indicaciones) : null,
+    h("p", { class: "nota-factura" }, "Si algún ejercicio te duele más de lo normal, para y avísanos. Tráelo a la próxima sesión para revisarlo juntos.")),
+  h("div", { class: "acciones no-imprimir" },
+    h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF"),
+    doc.telefono ? h("a", { class: "boton secundario whatsapp", href: enlaceWhatsApp(doc.telefono, doc.whatsapp), target: "_blank", rel: "noopener" }, "Mandar por WhatsApp") : null,
+    h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
 }
 
 // ---------- gestión del centro (B2): equipo, servicios, productos, horario, salas, consentimientos y avisos ----------
@@ -3288,34 +3555,100 @@ async function vistaAvisos(recarga) {
   };
   const porTipo = Object.fromEntries(conf.tipos.map((t) => [t.tipo, t]));
   return h("div", {},
-    h("p", { class: "alerta" }, "El programa prepara los avisos cada mañana al abrir «Hoy». WhatsApp: se abre el mensaje listo y lo mandas tú con un toque. Correo: modo de prueba, se compone y se guarda en la bandeja de abajo, sin salir del ordenador."),
+    h("p", { class: "alerta" }, "El programa prepara los avisos cada mañana al abrir «Hoy». WhatsApp: se abre el mensaje listo y lo mandas tú con un toque. ",
+      conf.correo.modo === "real" ? "Correo: sale con el servidor de correo del centro a quien tiene correo en su ficha." : "Correo: modo de prueba, se compone y se guarda en la bandeja de abajo, sin salir del ordenador."),
     bloqueCorreoCentro(conf.correo, dir, recarga),
     h("div", { class: "rejilla-avisos" }, ORDEN_AVISOS.filter((k) => porTipo[k]).map((k) => tarjeta(porTipo[k]))),
-    await bloqueAvisosHoy(),
-    await bloqueBandeja());
+    await bloqueAvisosHoy(conf.correo.modo, recarga),
+    await bloqueBandeja(recarga));
 }
 
+// Correo del centro: remitente, servidor de salida (SMTP) y el interruptor del envío real, que viene apagado y
+// solo se enciende después de un correo de prueba que sale bien (C4, N7).
 function bloqueCorreoCentro(c, dir, recarga) {
+  const real = c.modo === "real";
   const campo = h("input", { type: "email", maxlength: 120, value: c.remitente || "", placeholder: "hola@tucentro.es", disabled: !dir, "aria-label": "Correo del centro" });
   const guardar = h("button", { type: "button", class: "secundario", hidden: true, onclick: intenta(async () => {
-    await api("PUT", "/api/correo", { remitente: campo.value.trim() || null }); avisa("Correo del centro guardado."); await recarga();
+    await api("PUT", "/api/correo", { remitente: campo.value.trim() || null });
+    avisa(real ? "Correo del centro guardado. El envío real se ha apagado hasta que mandes otra prueba." : "Correo del centro guardado."); await recarga();
   }) }, "Guardar");
   campo.addEventListener("input", () => { guardar.hidden = campo.value.trim() === (c.remitente || ""); });
-  return h("section", { class: "tarjeta correo-centro" },
+  const estadoPastilla = real ? h("span", { class: "pastilla ok" }, h("span", { "aria-hidden": "true" }, "✓ "), "Envío real")
+    : h("span", { class: "pastilla aviso" }, "Modo de prueba");
+  const cabecera = h("div", { class: "correo-centro" },
     h("div", {}, h("h3", {}, "Correo del centro"), h("p", { class: "tenue pequeno" }, c.remitente ? "Los correos salen con este remitente." : "Ponlo para poder mandar avisos por correo.")),
-    h("div", { class: "fila-enlace" }, campo, guardar),
-    h("span", { class: "pastilla aviso" }, "Modo de prueba"));
+    h("div", { class: "fila-enlace" }, campo, guardar), estadoPastilla);
+
+  // Servidor de salida: solo dirección lo ve entero; el resto ve en qué modo está.
+  let servidor = null;
+  if (dir) {
+    const f = h("form", { class: "form-servidor", autocomplete: "off" },
+      h("div", { class: "fila" },
+        h("label", { class: "ancho-2" }, "Servidor de salida (SMTP)", h("input", { name: "servidor", maxlength: 253, value: c.servidor || "", placeholder: "smtp.tuproveedor.es", autocapitalize: "off", spellcheck: "false" })),
+        h("label", {}, "Seguridad", h("select", { name: "seguridad", onchange: (ev) => {
+          const pu = f.elements.puerto; const def = { ssl: "465", starttls: "587" }[ev.target.value];
+          if (def && (!pu.value || pu.value === "465" || pu.value === "587")) pu.value = def;
+        } }, Object.entries(c.seguridades).map(([k, v]) => h("option", { value: k, selected: k === c.seguridad }, v)))),
+        h("label", { class: "estrecho" }, "Puerto", h("input", { name: "puerto", inputmode: "numeric", pattern: "[0-9]{1,5}", maxlength: 5, value: c.puerto || (c.seguridad === "ssl" ? 465 : 587) }))),
+      h("div", { class: "fila" },
+        h("label", {}, "Usuario (casi siempre, el mismo correo)", h("input", { name: "usuario", maxlength: 200, value: c.usuario || "", placeholder: c.remitente || "hola@tucentro.es", autocapitalize: "off", spellcheck: "false" })),
+        h("label", {}, "Contraseña", h("input", { name: "contrasena", type: "password", maxlength: 200, autocomplete: "new-password", placeholder: c.tiene_contrasena ? "Guardada (escribe otra para cambiarla)" : "" }))),
+      h("p", { class: "tenue pequeno" }, "Los datos te los da tu proveedor de correo («servidor de salida» o «SMTP»). Si lo ofrece, usa una contraseña de aplicación en lugar de la de siempre. La contraseña se guarda en este ordenador y va dentro de las copias de seguridad; nunca se enseña en pantalla ni sale en la exportación."),
+      h("div", { class: "acciones" },
+        c.servidor ? h("button", { type: "button", class: "enlace pequeno", onclick: intenta(async () => {
+          if (!(await confirma("¿Quitar el servidor de correo?", ["Se borran el servidor, el usuario y la contraseña.", "Los avisos por correo vuelven al modo de prueba: se guardan aquí y no salen."], "Quitar servidor", true))) return;
+          await api("PUT", "/api/correo/servidor", { servidor: null, seguridad: "starttls" }); avisa("Servidor quitado. El correo vuelve al modo de prueba."); await recarga();
+        }) }, "Quitar servidor") : null,
+        h("button", { type: "submit", class: "secundario" }, "Guardar servidor")));
+    f.addEventListener("submit", intenta(async (ev) => {
+      ev.preventDefault();
+      const puerto = Number(valor(f, "puerto"));
+      if (!valor(f, "servidor")) throw new Error("Escribe el servidor de salida (por ejemplo, smtp.tuproveedor.es).");
+      if (!(puerto >= 1 && puerto <= 65535)) throw new Error("El puerto es un número: lo habitual es 465 con SSL o 587 con STARTTLS.");
+      const contrasena = f.elements.contrasena.value;
+      await api("PUT", "/api/correo/servidor", { servidor: valor(f, "servidor"), puerto, seguridad: valor(f, "seguridad"), usuario: valor(f, "usuario") || null, contrasena: contrasena ? contrasena : null });
+      avisa("Servidor guardado. Ahora manda un correo de prueba para encender el envío."); await recarga();
+    }));
+    const probado = c.probado_en ? `Última prueba buena: ${fecha(c.probado_en.slice(0, 10))} a las ${c.probado_en.slice(11, 16)}.` : "Sin probar con este servidor.";
+    const probar = h("button", { type: "button", class: real ? "secundario" : null, disabled: !c.servidor || !c.remitente, onclick: intenta(async () => {
+      try {
+        await api("POST", "/api/correo/probar");
+      } catch (e) { await recarga(); throw new Error(`La prueba no ha salido: ${e.message}`); }
+      avisa(`Correo de prueba mandado a ${c.remitente}. Mira la bandeja de entrada (y el spam) y, si ha llegado, enciende el envío.`); await recarga();
+    }) }, "Mandar correo de prueba");
+    const encender = interruptor(real ? "Envío real encendido" : "Envío real apagado", real, intenta(async (ev) => {
+      const quiere = ev.target.checked;
+      if (quiere && !(await confirma("¿Encender el envío real de correo?", [
+        "Los avisos con «También por correo» saldrán solos a quien tenga correo en su ficha (los de cumpleaños, «te echamos de menos» y reseña, solo si ha aceptado recibirlos).",
+        "Cada correo queda en la bandeja; si alguno no sale, verás el motivo y podrás reintentarlo.",
+        "Lo puedes apagar cuando quieras."], "Encender"))) { ev.target.checked = false; return; }
+      try { await api("PUT", "/api/correo/modo", { modo: quiere ? "real" : "prueba" }); } catch (e) { ev.target.checked = !quiere; throw e; }
+      avisa(quiere ? "Envío real encendido." : "Envío real apagado: los correos vuelven a guardarse aquí sin salir."); await recarga();
+    }), { disabled: !real && !c.probado_en, "aria-label": "Envío real de correo" });
+    servidor = h("details", { class: "servidor-correo", open: !c.servidor || (!real && c.servidor) ? true : null },
+      h("summary", {}, h("strong", {}, "Envío de verdad con tu correo"), h("span", { class: "tenue pequeno" }, c.servidor ? ` · ${c.servidor}:${c.puerto}` : " · sin configurar")),
+      h("ol", { class: "pasos-correo" },
+        h("li", { class: c.servidor ? "hecho" : null }, "Pon el servidor de salida de tu correo."),
+        h("li", { class: c.probado_en ? "hecho" : null }, h("span", {}, "Manda un correo de prueba a ", h("strong", { class: "sin-corte" }, c.remitente || "tu correo"), " y comprueba que llega.")),
+        h("li", { class: real ? "hecho" : null }, "Enciende el envío real.")),
+      f,
+      h("div", { class: "fila-probar" }, h("div", {}, probar, h("span", { class: "tenue pequeno" }, probado)), encender));
+  }
+  return h("section", { class: "tarjeta" }, cabecera, servidor);
 }
 
 function iconoCanal(tipo) {
   return h("span", { class: `icono-aviso ${tipo}`, "aria-hidden": "true" }, { recordatorio: "◷", cumpleanos: "✦", sin_venir: "↺", resena: "★", sin_cobrar: "€" }[tipo] || "•");
 }
 
-async function bloqueAvisosHoy() {
+async function bloqueAvisosHoy(modoCorreo = "prueba", recargaTodo = null) {
   const dia = hoyISO();
   const lista = h("div");
   const recarga = async () => pon((await api("GET", `/api/avisos?dia=${dia}`)).avisos);
-  const marca = (a, est, texto) => intenta(async () => { await api("POST", `/api/avisos/${a.id}/estado`, { estado: est }); avisa(texto); await recarga(); });
+  const marca = (a, est, texto) => intenta(async () => {
+    await api("POST", `/api/avisos/${a.id}/estado`, { estado: est }); await recarga();
+    avisa(texto, false, { texto: "Deshacer", fn: async () => { await api("POST", `/api/avisos/${a.id}/deshacer`); await recarga(); avisa("Vuelve a estar por mandar."); } });
+  });
   const pon = (todos) => {
     const orden = (a) => (a.estado === "preparado" ? 0 : 1) * 10 + ORDEN_AVISOS.indexOf(a.tipo);
     const avisos = [...todos].sort((a, b) => orden(a) - orden(b) || a.id - b.id);
@@ -3328,7 +3661,15 @@ async function bloqueAvisosHoy() {
       h("p", { class: "texto-aviso-dia" }, a.texto),
       a.estado === "preparado" ? h("div", { class: "acciones-fila" },
         a.telefono ? h("a", { class: "boton pequeno whatsapp", href: enlaceWhatsApp(a.telefono, a.texto), target: "_blank", rel: "noopener" }, "WhatsApp") : null,
-        a.email ? h("button", { type: "button", class: a.telefono ? "secundario pequeno" : "pequeno", onclick: intenta(async () => { await api("POST", `/api/avisos/${a.id}/correo`); avisa(`Correo a ${a.cliente} guardado en la bandeja (modo de prueba).`); await recarga(); }) }, "Correo") : null,
+        a.email ? h("button", { type: "button", class: a.telefono ? "secundario pequeno" : "pequeno", onclick: intenta(async () => {
+          try { await api("POST", `/api/avisos/${a.id}/correo`); } catch (e) {
+            if (modoCorreo !== "real") throw e;
+            await (recargaTodo || recarga)(); // la bandeja enseña el intento con su motivo y «Reintentar»
+            throw new Error(`El correo a ${a.cliente} no ha salido: ${e.message}`);
+          }
+          avisa(modoCorreo === "real" ? `Correo enviado a ${a.cliente}.` : `Correo a ${a.cliente} guardado en la bandeja (modo de prueba).`);
+          await (recargaTodo || recarga)();
+        }) }, "Correo") : null,
         h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => { await navigator.clipboard.writeText(a.texto); avisa("Texto copiado."); }) }, "Copiar"),
         h("button", { type: "button", class: "secundario pequeno", onclick: marca(a, "hecho_a_mano", "Marcado como hecho.") }, "Hecho"),
         h("button", { type: "button", class: "enlace pequeno", onclick: marca(a, "descartado", "Aviso descartado.") }, "Descartar"))
@@ -3347,27 +3688,53 @@ async function bloqueAvisosHoy() {
     lista);
 }
 
-async function bloqueBandeja() {
+const RESULTADO_CORREO = { guardado: ["Prueba", "gris", "○"], enviado: ["Enviado", "ok", "✓"], fallido: ["No salió", "mal", "✕"] };
+
+async function bloqueBandeja(recargaTodo) {
   const r = await api("GET", "/api/correo");
+  const real = r.modo === "real";
   const abre = (c) => intenta(async () => {
     const resp = await fetch(`/api/correo/${c.id}`, { headers: { Authorization: "Bearer " + estado.token } });
     if (!resp.ok) throw new Error("No se ha podido abrir el correo.");
     const crudo = await resp.text();
+    const nota = { guardado: ["alerta", "Modo de prueba: este correo no ha salido del ordenador."],
+      enviado: ["alerta ok", "Entregado al servidor de correo del centro, que lo hace llegar."],
+      fallido: ["alerta peligro", `No salió: ${c.error}`] }[c.resultado];
     abreDialogo(h("h2", {}, c.asunto),
       h("dl", { class: "cabeceras-correo" }, h("dt", {}, "Para"), h("dd", {}, c.para), h("dt", {}, "Fecha"), h("dd", {}, `${fecha(c.enviado_en.slice(0, 10))}, ${c.enviado_en.slice(11, 16)}`),
         h("dt", {}, "Quién"), h("dd", {}, c.persona || "Automático, al preparar los avisos")),
       h("div", { class: "cuerpo-correo" }, c.cuerpo),
       h("details", {}, h("summary", {}, "Ver el mensaje completo, con cabeceras"), h("pre", { class: "correo-crudo" }, crudo)),
-      h("p", { class: "alerta" }, "Modo de prueba: este correo no ha salido del ordenador."),
+      h("p", { class: nota[0] }, nota[1]),
       h("div", { class: "acciones" }, h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
   });
+  // «Reintentar» solo en el último intento fallido de cada aviso que sigue por mandar.
+  const vistos = new Set();
+  const reintentar = (c) => {
+    if (c.resultado !== "fallido" || !c.aviso_id || c.estado_aviso !== "preparado" || vistos.has(c.aviso_id)) return null;
+    vistos.add(c.aviso_id);
+    return h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async (ev) => {
+      ev.stopPropagation();
+      try { await api("POST", `/api/avisos/${c.aviso_id}/correo`); } catch (e) { await recargaTodo(); throw new Error(`Sigue sin salir: ${e.message}`); }
+      avisa("Reintentado: el correo ha salido con el correo de la ficha."); await recargaTodo();
+    }) }, "Reintentar");
+  };
+  // Solo cuentan los que aún se pueden arreglar: avisos que siguen por mandar y cuyo último correo no salió.
+  const fallidos = new Set(r.correos.filter((c) => c.resultado === "fallido" && c.aviso_id && c.estado_aviso === "preparado").map((c) => c.aviso_id)).size;
   return h("section", { class: "tarjeta" },
-    h("div", { class: "titulo-bloque" }, h("div", {}, h("h2", {}, "Bandeja de correo"), h("span", { class: "tenue" }, "Modo de prueba: lo que saldría, sin salir del ordenador")), h("span", { class: "pastilla aviso" }, "Prueba")),
+    h("div", { class: "titulo-bloque" }, h("div", {}, h("h2", {}, "Bandeja de correo"),
+      h("span", { class: "tenue" }, real ? "Lo que ha salido con el correo del centro y lo que no, con el motivo" : "Modo de prueba: lo que saldría, sin salir del ordenador")),
+      real ? (fallidos ? h("span", { class: "pastilla mal" }, `${plural(fallidos, "sin salir", "sin salir")}`) : h("span", { class: "pastilla ok" }, "Envío real")) : h("span", { class: "pastilla aviso" }, "Prueba")),
     r.correos.length ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-gestion" },
-      h("thead", {}, h("tr", {}, h("th", {}, "Cuándo"), h("th", {}, "Para"), h("th", {}, "Asunto"), h("th", {}, "Aviso"))),
-      h("tbody", {}, r.correos.map((c) => filaClicable({}, abre(c),
-        h("td", { class: "nowrap" }, `${fecha(c.enviado_en.slice(0, 10))} ${c.enviado_en.slice(11, 16)}`), h("td", {}, c.para), h("td", {}, h("strong", {}, c.asunto)),
-        h("td", {}, c.tipo ? NOMBRES_AVISO[c.tipo] : "")))))) 
+      h("thead", {}, h("tr", {}, h("th", {}, "Cuándo"), h("th", {}, "Para"), h("th", {}, "Asunto"), h("th", {}, "Aviso"), h("th", {}, "Estado"))),
+      h("tbody", {}, r.correos.map((c) => {
+        const [txt, cls, ico] = RESULTADO_CORREO[c.resultado] || RESULTADO_CORREO.guardado;
+        return filaClicable({ class: c.resultado === "fallido" ? "fila-fallida" : null }, abre(c),
+          h("td", { class: "nowrap" }, `${fecha(c.enviado_en.slice(0, 10))} ${c.enviado_en.slice(11, 16)}`), h("td", {}, c.para),
+          h("td", {}, h("strong", {}, c.asunto), c.resultado === "fallido" ? h("span", { class: "motivo-fallo" }, c.error) : null),
+          h("td", {}, c.tipo ? NOMBRES_AVISO[c.tipo] : c.aviso_id ? "" : "Prueba del servidor"),
+          h("td", { class: "estado-correo" }, h("span", { class: `pastilla ${cls}` }, h("span", { "aria-hidden": "true" }, ico + " "), txt), reintentar(c)));
+      }))))
       : h("div", { class: "vacio-grande" }, h("strong", {}, "Todavía no hay correos"), h("span", {}, "Pon el correo del centro y enciende «También por correo» en un aviso, o pulsa «Correo» en un aviso de hoy.")));
 }
 
@@ -3570,4 +3937,342 @@ function preparaBuscador() {
     else if (ev.key === "h" || ev.key === "H") { ev.preventDefault(); muestra("hoy"); }
     else if (ev.key === "a" || ev.key === "A") { ev.preventDefault(); muestra("agenda"); }
   });
+}
+
+// ---------- informes, gastos e impuestos (C3): solo dirección ----------
+const PERIODOS = [["mes", "Este mes"], ["mes_pasado", "Mes pasado"], ["trimestre", "Este trimestre"], ["anio", "Este año"]];
+const NOMBRE_FORMA_GASTO = { efectivo: "Efectivo", tarjeta: "Tarjeta", transferencia: "Transferencia", domiciliacion: "Domiciliación", bizum: "Bizum" };
+const TIPOS_IVA_GASTO = [[2100, "21 %"], [1000, "10 %"], [400, "4 %"], [0, "Sin IVA (0 %)"]];
+
+function periodoInicial() { const [d, hh] = rangoFacturas("mes"); return { clave: "mes", desde: d, hasta: hh }; }
+
+// Chips de periodo y fechas desde/hasta; `alCambiar` recibe el rango nuevo.
+function filtrosPeriodo(rg, alCambiar, ...extra) {
+  const campo = (k) => campoFecha(null, rg[k], { etiqueta: k === "desde" ? "Desde" : "Hasta", clase: "compacta",
+    alCambiar: (v) => { if (v) alCambiar({ ...rg, clave: null, [k]: v }); } });
+  return h("div", { class: "filtros-agenda filtros-facturas no-imprimir" },
+    h("div", { class: "chips" }, PERIODOS.map(([k, t]) =>
+      h("button", { type: "button", class: `chip${rg.clave === k ? " activa" : ""}`, "aria-pressed": String(rg.clave === k),
+        onclick: () => { const [d, hh] = rangoFacturas(k); alCambiar({ clave: k, desde: d, hasta: hh }); } }, t))),
+    h("div", { class: "rango" }, campo("desde"), h("span", { class: "tenue" }, "a"), campo("hasta")), ...extra);
+}
+
+// Descarga un archivo de la API con la sesión (CSV o documento) sin dejarlo en la caché del navegador.
+async function descargaApi(ruta, nombre, aviso) {
+  const resp = await fetch(ruta, { headers: { Authorization: "Bearer " + estado.token } });
+  if (!resp.ok) { let m = "No se ha podido descargar."; try { m = (await resp.json()).detalle || m; } catch { /* nada */ } throw new Error(m); }
+  const url = URL.createObjectURL(await resp.blob());
+  const a = h("a", { href: url, download: nombre });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  if (aviso) avisa(aviso);
+}
+function botonCsv(ruta, nombre, texto = "CSV") {
+  return h("button", { type: "button", class: "secundario pequeno-boton no-imprimir", title: "Descargar para la hoja de cálculo",
+    onclick: intenta(() => descargaApi(ruta, nombre, "Descargado: ábrelo con la hoja de cálculo.")) }, texto);
+}
+
+// Redondea hacia arriba a 1, 2 o 5 por potencia de diez (para las líneas de la gráfica).
+function maximoRedondo(v) {
+  if (v <= 0) return 100;
+  const p = 10 ** Math.floor(Math.log10(v));
+  for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p;
+  return 10 * p;
+}
+function eurosRedondos(c) { return euros(c).replace(/,00 €$/, " €"); }
+function variacion(pct, texto) {
+  if (pct === null || pct === undefined) return h("span", { class: "detalle" }, "Sin datos del periodo anterior");
+  const sube = pct >= 0;
+  const cifra = pct > 900 ? `▲ ${Math.floor(pct / 100 + 1)} veces más` : `${sube ? "▲ +" : "▼ "}${pct} %`; // +28.355 % no se lee: «284 veces más»
+  return h("span", { class: "detalle" }, h("span", { class: sube ? "texto-ok" : "texto-aviso" }, cifra), ` ${texto}`);
+}
+
+// Gráfica de columnas en HTML (se ve nítida a cualquier ancho e imprime bien).
+function graficaColumnas(puntos, por) {
+  const max = maximoRedondo(Math.max(0, ...puntos.map((p) => p.total_cent)));
+  const hoy = hoyISO();
+  const etiqueta = (p) => por === "dia" ? fecha(p.clave) : `${mayus(MESES[Number(p.clave.slice(5, 7)) - 1])} ${p.clave.slice(0, 4)}`;
+  const corta = (p, i) => {
+    if (por === "mes") return mayus(MESES[Number(p.clave.slice(5, 7)) - 1].slice(0, 3));
+    const paso = puntos.length > 35 ? 7 : puntos.length > 14 ? 3 : 1;
+    return i % paso === 0 ? p.clave.slice(8, 10) + "/" + p.clave.slice(5, 7) : "";
+  };
+  const total = puntos.reduce((a, p) => a + p.total_cent, 0);
+  const mejor = puntos.reduce((a, p) => (p.total_cent > a.total_cent ? p : a), puntos[0] || { total_cent: 0 });
+  return h("div", { class: "grafica", role: "img", "aria-label": `Facturación ${por === "dia" ? "por día" : "por mes"}: ${euros(total)} en total; el mejor, ${mejor.total_cent ? etiqueta(mejor) + " con " + euros(mejor.total_cent) : "ninguno"}.` },
+    h("div", { class: "grafica-ejes" }, [1, 0.5, 0].map((f) => h("span", { style: `bottom:${f * 100}%` }, eurosRedondos(Math.round(max * f))))),
+    h("div", { class: `grafica-columnas${puntos.length > 40 ? " densa" : ""}` }, puntos.map((p, i) => h("div", { class: `col${p.clave === hoy ? " hoy" : ""}${p.total_cent === 0 ? " cero" : ""}`, title: `${etiqueta(p)}: ${euros(p.total_cent)} · ${plural(p.tickets, "ticket", "tickets")}` },
+      h("span", { class: "barra-col", style: `height:${Math.max(p.total_cent ? 1.5 : 0, (100 * p.total_cent) / max)}%` }),
+      h("span", { class: "eje-x" }, corta(p, i))))));
+}
+
+function barraHorizontal(partes, max) {
+  return h("div", { class: "barra-h" }, partes.map(([v, clase]) => h("span", { class: clase, style: `width:${max ? (100 * v) / max : 0}%` })));
+}
+
+async function pintaInformes() {
+  const cabecera = h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Informes"),
+    h("p", { class: "tenue" }, "Cómo va el centro: facturación, equipo, ocupación, clientes, gastos e impuestos. Solo lo ve dirección.")));
+  if (!esDireccion()) return pinta(cabecera, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Solo para dirección"), h("span", {}, "Los informes y los gastos del centro los ve quien lo administra.")));
+  const pestanas = [["resumen", "Resumen"], ["gastos", "Gastos"], ["impuestos", "Impuestos (orientativo)"]];
+  if (!pestanas.some((p) => p[0] === estado.pestanaInformes)) estado.pestanaInformes = "resumen";
+  const barra = h("div", { class: "pestanas no-imprimir", role: "tablist" }, pestanas.map(([clave, titulo]) =>
+    h("button", { type: "button", role: "tab", class: estado.pestanaInformes === clave ? "activa" : null, "aria-selected": String(estado.pestanaInformes === clave), onclick: () => { estado.pestanaInformes = clave; pintaInformes(); } }, titulo)));
+  principal().setAttribute("aria-busy", "true");
+  try {
+    const vista = await { resumen: vistaResumenInformes, gastos: vistaGastos, impuestos: vistaImpuestos }[estado.pestanaInformes]();
+    if (estado.vista === "informes") pinta(cabecera, barra, vista);
+  } finally { principal().removeAttribute("aria-busy"); }
+}
+
+async function vistaResumenInformes() {
+  if (!estado.rangoInformes) estado.rangoInformes = periodoInicial();
+  const rg = estado.rangoInformes;
+  const r = await api("GET", `/api/informes?desde=${rg.desde}&hasta=${rg.hasta}`);
+  const q = `desde=${rg.desde}&hasta=${rg.hasta}`;
+  const csv = (t) => botonCsv(`/api/informes/${t}.csv?${q}`, `informe-${t}-${rg.desde}-${rg.hasta}.csv`);
+  const filtros = filtrosPeriodo(rg, (nuevo) => { estado.rangoInformes = nuevo; pintaInformes(); },
+    h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF"));
+  const ant = `frente a ${rangoFechas(r.anterior.desde, r.anterior.hasta)}`;
+  const cl = r.clientes;
+  const kpis = h("div", { class: "kpis kpis-informe" },
+    h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Facturado"), h("strong", {}, euros(r.total_cent)), variacion(r.variacion_total_pct, ant)),
+    h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Ticket medio"), h("strong", {}, euros(r.ticket_medio_cent)), h("span", { class: "detalle" }, plural(r.tickets, "ticket cobrado", "tickets cobrados"))),
+    h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Ocupación de la agenda"), h("strong", {}, r.ocupacion_pct === null ? "—" : `${r.ocupacion_pct} %`), h("span", { class: "detalle" }, "Horas con cita sobre las abiertas")),
+    h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Clientes atendidos"), h("strong", {}, String(cl.atendidos)), h("span", { class: "detalle" }, `${cl.nuevos} nuevos · ${cl.recurrentes} que repiten`)));
+  const vacio = r.total_cent === 0 && !r.serie.puntos.some((p) => p.tickets);
+  const tituloPeriodo = h("p", { class: "solo-imprimir" }, `${estado.cat.centro.nombre} · Informe ${rangoFechas(r.desde, r.hasta)}`);
+  if (vacio) {
+    return h("div", {}, filtros, tituloPeriodo, kpis, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Sin cobros en estas fechas"),
+      h("span", {}, "Los informes salen de lo cobrado en caja y de la agenda. Elige otro periodo o cobra la primera cita."),
+      h("button", { type: "button", onclick: () => muestra("caja") }, "Ir a la caja")));
+  }
+  const maxProf = Math.max(1, ...r.profesionales.map((p) => p.total_cent));
+  const profesionales = h("section", { class: "tarjeta" },
+    h("div", { class: "titulo-bloque" }, h("h2", {}, "Por profesional"), csv("profesionales")),
+    h("p", { class: "tenue pequeno" }, h("span", { class: "muestra muestra-servicio" }), " Servicios y bonos  ", h("span", { class: "muestra muestra-producto" }), " Producto"),
+    h("div", { class: "lista-barras" }, r.profesionales.map((p) => h("div", { class: "fila-barra", style: colorPersona(p.persona_id) },
+      h("span", { class: "nombre-barra" }, h("strong", {}, p.persona), p.persona_id === null ? h("span", { class: "tenue pequeno" }, "Bonos y ventas sueltas") : h("span", { class: "tenue pequeno" }, plural(p.citas_hechas, "cita hecha", "citas hechas"))),
+      barraHorizontal([[p.servicios_cent, "servicio"], [p.productos_cent, "producto"]], maxProf),
+      h("span", { class: "num importe" }, euros(p.total_cent))))));
+  const ocupacion = h("section", { class: "tarjeta" },
+    h("div", { class: "titulo-bloque" }, h("h2", {}, "Ocupación"), csv("ocupacion")),
+    r.ocupacion.length ? h("div", { class: "lista-barras" }, r.ocupacion.map((o) => h("div", { class: "fila-barra" },
+      h("span", { class: "nombre-barra" }, h("strong", {}, o.persona), h("span", { class: "tenue pequeno" }, `${(o.minutos_ocupados / 60).toFixed(1).replace(".", ",")} h de ${(o.minutos_abiertos / 60).toFixed(0)} h${o.no_vino ? ` · ${plural(o.no_vino, "no vino", "no vinieron")}` : ""}`)),
+      h("div", { class: "barra-h pista", role: "progressbar", "aria-valuenow": o.ocupacion_pct, "aria-valuemin": 0, "aria-valuemax": 100, "aria-label": `Ocupación de ${o.persona}` }, h("span", { class: "servicio", style: `width:${Math.min(100, o.ocupacion_pct)}%` })),
+      h("span", { class: "num importe" }, `${o.ocupacion_pct} %`))))
+      : h("p", { class: "vacio" }, "Nadie del equipo tiene horario abierto en estas fechas."));
+  const maxServ = Math.max(1, ...r.servicios.map((x) => x.total_cent));
+  const servicios = h("section", { class: "tarjeta" },
+    h("div", { class: "titulo-bloque" }, h("h2", {}, "Servicios"), csv("servicios")),
+    h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-gestion tabla-informe" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Servicio"), h("th", { class: "num" }, "Veces"), h("th", { class: "num" }, "Facturado"), h("th", { class: "col-barra" }, ""))),
+      h("tbody", {}, r.servicios.slice(0, 12).map((x) => h("tr", {},
+        h("td", {}, x.servicio), h("td", { class: "num" }, String(x.veces), x.con_bono ? h("span", { class: "tenue pequeno bloque" }, `${x.con_bono} con bono`) : null),
+        h("td", { class: "num importe" }, euros(x.total_cent)), h("td", { class: "col-barra" }, barraHorizontal([[x.total_cent, "servicio"]], maxServ))))))),
+    r.servicios.length > 12 ? h("p", { class: "tenue pequeno" }, `Y ${plural(r.servicios.length - 12, "servicio más", "servicios más")} en el CSV.`) : null);
+  const productos = r.productos.length ? h("section", { class: "tarjeta" },
+    h("div", { class: "titulo-bloque" }, h("h2", {}, "Producto vendido"), csv("productos")),
+    h("table", { class: "tabla-gestion tabla-informe" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Producto"), h("th", { class: "num" }, "Unidades"), h("th", { class: "num" }, "Facturado"))),
+      h("tbody", {}, r.productos.slice(0, 8).map((x) => h("tr", {}, h("td", {}, x.producto), h("td", { class: "num" }, String(x.unidades)), h("td", { class: "num importe" }, euros(x.total_cent))))))) : null;
+  const pctNuevos = cl.atendidos ? Math.round((100 * cl.nuevos) / cl.atendidos) : 0;
+  const clientes = h("section", { class: "tarjeta" },
+    h("h2", {}, "Clientes"),
+    h("div", { class: "cifras-dobles" },
+      h("div", {}, h("strong", {}, String(cl.nuevos)), h("span", { class: "tenue" }, "Primera visita")),
+      h("div", {}, h("strong", {}, String(cl.recurrentes)), h("span", { class: "tenue" }, "Ya habían venido"))),
+    h("div", { class: "barra-h pista", role: "img", "aria-label": `${pctNuevos} % nuevos` }, h("span", { class: "producto", style: `width:${pctNuevos}%` }), h("span", { class: "servicio", style: `width:${100 - pctNuevos}%` })),
+    h("p", { class: "tenue pequeno" }, `${variacion(r.variacion_clientes_pct, ant).textContent}. ${plural(cl.fichas_nuevas, "ficha nueva", "fichas nuevas")} en el periodo.`));
+  const b = r.bonos;
+  const bonos = tieneModulo("bonos") || b.vendidos || b.sesiones_gastadas ? h("section", { class: "tarjeta" },
+    h("h2", {}, "Bonos"),
+    h("div", { class: "cifras-dobles" },
+      h("div", {}, h("strong", {}, String(b.vendidos)), h("span", { class: "tenue" }, `vendidos · ${euros(b.vendidos_cent)}`)),
+      h("div", {}, h("strong", {}, String(b.sesiones_gastadas)), h("span", { class: "tenue" }, "sesiones gastadas"))),
+    h("p", { class: "tenue pequeno" }, `Quedan ${plural(b.sesiones_pendientes, "sesión", "sesiones")} por gastar en bonos vigentes: es trabajo ya cobrado.`)) : null;
+  return h("div", { class: "informe" }, filtros, tituloPeriodo, kpis,
+    h("section", { class: "tarjeta" },
+      h("div", { class: "titulo-bloque" }, h("div", {}, h("h2", {}, r.serie.por === "dia" ? "Facturación por día" : "Facturación por mes"),
+        h("span", { class: "tenue" }, `${rangoFechas(r.desde, r.hasta)} · IVA incluido · tickets no anulados`)), csv("dias")),
+      graficaColumnas(r.serie.puntos, r.serie.por)),
+    h("div", { class: "columnas-informe" }, profesionales, ocupacion, servicios, h("div", { class: "pila" }, clientes, bonos, productos)));
+}
+
+// --- Gastos ---
+async function vistaGastos() {
+  if (!estado.rangoGastos) estado.rangoGastos = periodoInicial();
+  const rg = estado.rangoGastos;
+  const r = await api("GET", `/api/gastos?desde=${rg.desde}&hasta=${rg.hasta}${estado.gastosBorrados ? "&borrados=true" : ""}`);
+  const repinta = () => { if (estado.vista === "informes") pintaInformes(); };
+  const nuevo = h("button", { type: "button", onclick: () => dialogoGasto(null, r, repinta) }, "Apuntar gasto");
+  const filtros = filtrosPeriodo(rg, (n) => { estado.rangoGastos = n; repinta(); },
+    botonCsv(`/api/gastos.csv?desde=${rg.desde}&hasta=${rg.hasta}`, `libro-gastos-${rg.desde}-${rg.hasta}.csv`, "Libro de gastos (CSV)"), nuevo);
+  const t = r.totales;
+  const kpis = h("div", { class: "kpis" },
+    [["Gastos", euros(t.total_cent), "IVA incluido"], ["IVA soportado", euros(t.cuota_cent), "De las facturas de proveedores"],
+      ["Apuntes", String(t.numero), rangoFechas(r.desde, r.hasta)],
+      ["Sin documento", String(r.sin_documento), r.sin_documento ? "Adjunta la factura: la pedirá la gestoría" : "Todos con su factura"]].map(([e, v, d], i) =>
+      h("div", { class: `kpi estatico${i === 3 && r.sin_documento ? " kpi-aviso" : ""}` }, h("span", { class: "tenue" }, e), h("strong", {}, v), h("span", { class: "detalle" }, d))));
+  const abrir = (g) => () => dialogoDetalleGasto(g, r, repinta);
+  const tabla = r.gastos.length ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-gastos" },
+    h("thead", {}, h("tr", {}, h("th", {}, "Fecha"), h("th", {}, "Proveedor"), h("th", {}, "Categoría"), h("th", { class: "num" }, "IVA"), h("th", { class: "num" }, "Total"), h("th", {}, "Factura"))),
+    h("tbody", {}, r.gastos.map((g) => filaClicable({ class: g.borrado_en ? "rectificada" : null }, abrir(g),
+      h("td", { class: "num nowrap" }, fecha(g.fecha)),
+      h("td", { class: "concepto-ticket" }, h("strong", {}, g.proveedor), h("span", { class: "tenue" }, g.borrado_en ? `Borrado: ${g.motivo_borrado}` : (g.concepto || ""))),
+      h("td", {}, h("span", { class: "pastilla gris" }, g.categoria_nombre)),
+      h("td", { class: "num tenue" }, euros(g.cuota_cent)),
+      h("td", { class: "num importe" }, euros(g.total_cent)),
+      h("td", {}, g.tiene_adjunto ? h("span", { class: "pastilla ok" }, "Adjunta") : h("span", { class: "pastilla aviso" }, "Falta")))))))
+    : h("div", { class: "vacio-grande" }, h("strong", {}, "No hay gastos apuntados en estas fechas"),
+      h("span", { class: "tenue" }, "Apunta cada factura de proveedor (alquiler, luz, producto…) con su foto o PDF: el resumen de impuestos sale de aquí."),
+      h("button", { type: "button", onclick: () => dialogoGasto(null, r, repinta) }, "Apuntar el primer gasto"));
+  const maxCat = Math.max(1, ...r.por_categoria.map((c) => c.total_cent));
+  const categorias = h("aside", { class: "tarjeta" }, h("h2", {}, "Por categoría"),
+    r.por_categoria.length ? h("div", { class: "lista-barras" }, r.por_categoria.map((c) => h("div", { class: "fila-barra compacta" },
+      h("span", { class: "nombre-barra" }, h("strong", {}, c.nombre), h("span", { class: "tenue pequeno" }, plural(c.numero, "apunte", "apuntes"))),
+      barraHorizontal([[c.total_cent, "servicio"]], maxCat), h("span", { class: "num importe" }, euros(c.total_cent)))))
+      : h("p", { class: "vacio" }, "Aún no hay gastos."),
+    h("label", { class: "interruptor-fila no-imprimir" }, h("input", { type: "checkbox", checked: estado.gastosBorrados ? true : null, onchange: (ev) => { estado.gastosBorrados = ev.target.checked; repinta(); } }), " Ver también los borrados y corregidos"));
+  return h("div", {}, filtros, kpis, h("div", { class: "caja-dia" }, h("section", { class: "tarjeta" }, tabla), categorias));
+}
+
+function dialogoGasto(g, r, alGuardar) {
+  const categorias = r.categorias;
+  const cat = h("select", { name: "categoria", required: true }, categorias.map((c) => h("option", { value: c.codigo, selected: g && g.categoria === c.codigo ? true : null }, c.nombre)));
+  const iva = h("select", { name: "tipo_iva_bp" }, TIPOS_IVA_GASTO.map(([v, t]) => h("option", { value: String(v), selected: (g ? g.tipo_iva_bp : 2100) === v ? true : null }, t)));
+  const total = h("input", { name: "total", inputmode: "decimal", required: true, autocomplete: "off", placeholder: "0,00", value: g ? euros(g.total_cent).replace(" €", "") : "" });
+  const desglose = h("p", { class: "tenue pequeno desglose-gasto", "aria-live": "polite" });
+  const calcula = () => {
+    const c = aCent(total.value); const bp = Number(iva.value);
+    if (!Number.isFinite(c) || c <= 0) { desglose.textContent = "Escribe el total que pone la factura, IVA incluido."; return; }
+    const base = Math.floor((c * 10000 * 2 + (10000 + bp)) / (2 * (10000 + bp)));
+    desglose.textContent = `Base ${euros(base)} + IVA ${euros(c - base)} = ${euros(c)}`;
+  };
+  total.addEventListener("input", calcula); iva.addEventListener("change", calcula);
+  cat.addEventListener("change", () => { const c = categorias.find((x) => x.codigo === cat.value); if (c && !g) { iva.value = String(c.tipo_iva_bp); calcula(); } });
+  if (!g) { const c = categorias.find((x) => x.codigo === cat.value); iva.value = String(c ? c.tipo_iva_bp : 2100); }
+  calcula();
+  const proveedores = [...new Set(r.gastos.map((x) => x.proveedor))].sort();
+  const lista = h("datalist", { id: "proveedores-gasto" }, proveedores.map((p) => h("option", { value: p })));
+  const archivo = h("input", { type: "file", name: "documento", accept: "application/pdf,image/jpeg,image/png,image/webp" });
+  const forma = h("select", { name: "forma_pago" }, h("option", { value: "" }, "Sin indicar"), Object.entries(NOMBRE_FORMA_GASTO).map(([v, t]) => h("option", { value: v, selected: g && g.forma_pago === v ? true : null }, t)));
+  const form = h("form", { class: "form-gasto" },
+    h("h2", {}, g ? "Corregir gasto" : "Apuntar gasto"),
+    g ? h("p", { class: "tenue pequeno" }, "Se apunta como gasto nuevo y el anterior queda borrado con su motivo: nada se pierde.") : null,
+    h("div", { class: "fila fila-fecha" },
+      h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Fecha de la factura"), campoFecha("fecha", g ? g.fecha : hoyISO(), { etiqueta: "Fecha de la factura", hasta: hoyISO() })),
+      h("label", {}, "Categoría", cat)),
+    h("label", {}, "Proveedor", h("input", { name: "proveedor", required: true, maxlength: 120, list: "proveedores-gasto", autocomplete: "off", value: g ? g.proveedor : "" }), lista),
+    h("label", {}, "Concepto", h("input", { name: "concepto", maxlength: 200, value: g && g.concepto ? g.concepto : "", placeholder: "Por ejemplo: pedido de tintes de noviembre" })),
+    h("div", { class: "fila" }, h("label", {}, "Total con IVA (€)", total), h("label", {}, "IVA de la factura", iva)),
+    desglose,
+    h("div", { class: "fila" },
+      h("label", {}, "Número de factura", h("input", { name: "numero_factura", maxlength: 40, value: g && g.numero_factura ? g.numero_factura : "" })),
+      h("label", {}, "Forma de pago", forma)),
+    r.puede_adjuntar ? h("label", {}, g && g.tiene_adjunto ? "Factura (PDF o foto; si no eliges otra, se queda la que tenía)" : "Factura (PDF o foto)", archivo)
+      : h("p", { class: "tenue pequeno" }, "Para adjuntar facturas, el programa necesita su carpeta de archivos."),
+    h("p", { class: "tenue pequeno" }, "Si la factura lleva dos tipos de IVA, apúntala en dos líneas."),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, g ? "Guardar corrección" : "Apuntar gasto")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const c = aCent(total.value);
+    if (!Number.isFinite(c) || c <= 0) throw new Error("Escribe el total de la factura, por ejemplo 145,20.");
+    const fich = archivo.files && archivo.files[0];
+    if (fich && fich.size > 8 * 1024 * 1024) throw new Error("La factura pasa de 8 MB: haz la foto más pequeña o guarda el PDF de nuevo.");
+    const cuerpo = { fecha: valor(form, "fecha"), categoria: cat.value, proveedor: valor(form, "proveedor"), concepto: valor(form, "concepto") || null,
+      numero_factura: valor(form, "numero_factura") || null, total_cent: c, tipo_iva_bp: Number(iva.value), forma_pago: forma.value || null,
+      adjunto_base64: fich ? await leeArchivo(fich) : null };
+    await api("POST", g ? `/api/gastos/${g.id}/corregir` : "/api/gastos", cuerpo);
+    cierraDialogo(); avisa(g ? "Gasto corregido." : `Gasto apuntado: ${euros(c)}.`); alGuardar();
+  }));
+  abreDialogo(form);
+  form.elements.proveedor.focus();
+}
+
+async function dialogoDetalleGasto(g, r, alCambiar) {
+  let vista = null;
+  if (g.tiene_adjunto) {
+    const resp = await fetch(`/api/gastos/${g.id}/documento`, { headers: { Authorization: "Bearer " + estado.token } });
+    if (resp.ok) {
+      const blob = await resp.blob();
+      if (blob.type.startsWith("image/")) vista = h("img", { class: "documento-gasto", src: URL.createObjectURL(blob), alt: `Factura de ${g.proveedor}` });
+    }
+  }
+  const datos = [["Fecha", fecha(g.fecha)], ["Categoría", g.categoria_nombre], ["Concepto", g.concepto || "—"], ["Número de factura", g.numero_factura || "—"],
+    ["Base", euros(g.base_cent)], [`IVA (${porcentaje(g.tipo_iva_bp)})`, euros(g.cuota_cent)], ["Total", euros(g.total_cent)],
+    ["Forma de pago", NOMBRE_FORMA_GASTO[g.forma_pago] || "—"], ["Apuntado", `${fechaHora(g.apuntado_en.slice(0, 16))} por ${g.apuntado_por}`]];
+  abreDialogo(h("h2", {}, g.proveedor),
+    g.borrado_en ? h("p", { class: "alerta" }, `Borrado el ${fechaHora(g.borrado_en.slice(0, 16))}: ${g.motivo_borrado}. No cuenta en los totales.`) : null,
+    h("dl", { class: "cuenta-efectivo datos-gasto" }, datos.map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v)))),
+    vista,
+    h("div", { class: "acciones" },
+      g.tiene_adjunto ? h("button", { type: "button", class: "secundario", onclick: intenta(() => descargaApi(`/api/gastos/${g.id}/documento`, `factura-gasto-${g.id}${vista ? "" : ".pdf"}`, "Factura descargada.")) }, "Descargar factura") : h("span", { class: "pastilla aviso" }, "Sin factura adjunta"),
+      g.borrado_en ? null : h("button", { type: "button", class: "secundario peligro-suave", onclick: () => dialogoBorrarGasto(g, alCambiar) }, "Borrar"),
+      g.borrado_en ? null : h("button", { type: "button", class: "secundario", onclick: () => dialogoGasto(g, r, alCambiar) }, "Corregir"),
+      h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
+}
+
+function dialogoBorrarGasto(g, alCambiar) {
+  const form = h("form", {},
+    h("h2", {}, "Borrar este gasto"),
+    h("ul", { class: "efectos" }, h("li", {}, `${g.proveedor} · ${euros(g.total_cent)} del ${fecha(g.fecha)}`), h("li", {}, "Deja de contar en los totales y en el resumen de impuestos."), h("li", {}, "Queda guardado con el motivo: se puede ver con «Ver también los borrados».")),
+    h("label", {}, "Motivo", h("input", { name: "motivo", required: true, minlength: 3, maxlength: 200, placeholder: "Por ejemplo: apuntado dos veces" })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Volver"), h("button", { type: "submit", class: "peligro" }, "Borrar gasto")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    await api("POST", `/api/gastos/${g.id}/borrar`, { motivo: valor(form, "motivo") });
+    cierraDialogo(); avisa("Gasto borrado. Sigue guardado con su motivo."); alCambiar();
+  }));
+  abreDialogo(form);
+  form.elements.motivo.focus();
+}
+
+// --- Impuestos (orientativo) ---
+async function vistaImpuestos() {
+  const hoy = hoyISO();
+  if (!estado.trimestre) estado.trimestre = { anio: Number(hoy.slice(0, 4)), t: Math.floor((Number(hoy.slice(5, 7)) - 1) / 3) + 1 };
+  const tr = estado.trimestre;
+  const r = await api("GET", `/api/impuestos?anio=${tr.anio}&trimestre=${tr.t}`);
+  const repinta = () => { if (estado.vista === "informes") pintaInformes(); };
+  const anioHoy = Number(hoy.slice(0, 4));
+  const anios = h("select", { class: "anio-impuestos", "aria-label": "Año", onchange: (ev) => { estado.trimestre = { ...tr, anio: Number(ev.target.value) }; repinta(); } },
+    [anioHoy, anioHoy - 1, anioHoy - 2].map((a) => h("option", { value: String(a), selected: a === tr.anio ? true : null }, String(a))));
+  const filtros = h("div", { class: "filtros-agenda filtros-facturas no-imprimir" },
+    h("div", { class: "chips" }, [1, 2, 3, 4].map((t) => h("button", { type: "button", class: `chip${tr.t === t ? " activa" : ""}`, "aria-pressed": String(tr.t === t), onclick: () => { estado.trimestre = { ...tr, t }; repinta(); } }, `${t}.º trimestre`))),
+    anios,
+    botonCsv(`/api/impuestos.csv?anio=${tr.anio}&trimestre=${tr.t}`, `resumen-${tr.anio}-${tr.t}T.csv`, "Para la gestoría (CSV)"),
+    h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF"));
+  const fila = (k, v, clase = "") => h("div", { class: clase }, h("dt", {}, k), h("dd", {}, v));
+  const exenta = r.situacion_iva === "exenta";
+  const iva = h("section", { class: "tarjeta" },
+    h("h2", {}, "IVA del trimestre"),
+    h("p", { class: `aviso-impuestos ${r.situacion_iva === "con_iva" ? "" : "ambar"}` }, r.aviso),
+    h("dl", { class: "cuenta-efectivo cuenta-impuestos" },
+      fila(`Ventas con IVA (base, al ${porcentaje(r.ventas.tipo_iva_bp)})`, euros(r.ventas.base_cent)),
+      fila("IVA de tus ventas (repercutido)", euros(r.iva_repercutido_cent)),
+      r.ventas.exento_cent ? fila("Ventas exentas de IVA", euros(r.ventas.exento_cent)) : null,
+      fila("IVA de tus gastos (soportado)", euros(r.iva_soportado_cent)),
+      exenta ? null : fila(r.situacion_iva === "mixta" ? "Resultado sin aplicar la prorrata" : "Resultado orientativo", euros(r.resultado_iva_cent), "total")),
+    h("p", { class: "tenue pequeno" }, `Plazo habitual del modelo 303 de este trimestre: ${r.plazo_303}.`));
+  const cuentas = h("section", { class: "tarjeta" },
+    h("h2", {}, "Ingresos y gastos"),
+    h("dl", { class: "cuenta-efectivo cuenta-impuestos" },
+      fila("Ingresos sin IVA", euros(r.ingresos_cent)),
+      fila(exenta ? "Gastos (con su IVA, que no se recupera)" : "Gastos sin IVA", euros(r.gastos_cent)),
+      fila("Diferencia del trimestre", euros(r.diferencia_cent), `total ${r.diferencia_cent < 0 ? "negativo" : ""}`),
+      fila(`Acumulado del año (${rangoFechas(r.acumulado.desde, r.acumulado.hasta)})`, euros(r.acumulado.diferencia_cent))),
+    h("p", { class: "tenue pequeno" }, "La diferencia acumulada es la base que suele mirar la gestoría para el pago fraccionado si el centro es de un autónomo; aquí no se calcula."));
+  const maxCat = Math.max(1, ...r.gastos_por_categoria.map((c) => c.total_cent));
+  const cats = h("section", { class: "tarjeta" },
+    h("div", { class: "titulo-bloque" }, h("h2", {}, "Gastos del trimestre"), h("button", { type: "button", class: "secundario no-imprimir", onclick: () => { estado.pestanaInformes = "gastos"; estado.rangoGastos = { clave: null, desde: r.desde, hasta: r.hasta < hoy ? r.hasta : hoy }; pintaInformes(); } }, "Ver los gastos")),
+    r.gastos_por_categoria.length ? h("div", { class: "lista-barras" }, r.gastos_por_categoria.map((c) => h("div", { class: "fila-barra compacta" },
+      h("span", { class: "nombre-barra" }, h("strong", {}, c.nombre), h("span", { class: "tenue pequeno" }, `IVA ${euros(c.cuota_cent)}`)),
+      barraHorizontal([[c.total_cent, "producto"]], maxCat), h("span", { class: "num importe" }, euros(c.total_cent)))))
+      : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin gastos apuntados en este trimestre"), h("span", { class: "tenue" }, "Sin gastos, el resumen solo cuenta las ventas."),
+        h("button", { type: "button", onclick: () => { estado.pestanaInformes = "gastos"; pintaInformes(); } }, "Apuntar gastos")));
+  return h("div", { class: "informe" }, filtros,
+    h("p", { class: "solo-imprimir" }, `${estado.cat.centro.nombre} · Resumen del ${tr.t}.º trimestre de ${tr.anio}`),
+    h("div", { class: "aviso-orientativo" }, h("strong", {}, r.nota.split(":")[0] + ":"), r.nota.slice(r.nota.indexOf(":") + 1)),
+    h("div", { class: "columnas-informe" }, iva, cuentas), cats);
 }

@@ -113,17 +113,22 @@ def test_copia_antes_de_actualizar(tmp_path):
     demo.crear_demo(c, "peluqueria", hoy=date.fromisoformat(LUNES))
     c.close()
     assert copias.antes_de_actualizar(ruta) is None  # ya está al día: no hace falta
-    # Simula una base de la versión 12 (sin lo de copias, importar, lista de espera ni el cobro del plan) y un
-    # programa que trae lo nuevo.
-    c = sqlite3.connect(ruta)
-    c.executescript("DROP TABLE copia_config; DROP TABLE importacion_alta; DROP TABLE importacion;"
-                    " DROP TABLE exportacion; DROP TABLE espera; DROP INDEX linea_ticket_plan;"
-                    " ALTER TABLE linea_ticket DROP COLUMN plan_linea_id; PRAGMA user_version = 12;")
+    # Una base de verdad de la versión 12: solo con las migraciones hasta la 12 y un centro dado de alta, y un
+    # programa que trae lo nuevo. (Antes se quitaban a mano las tablas nuevas y había que tocar esta prueba en
+    # cada migración.)
+    vieja = tmp_path / "vieja.sqlite"
+    c = sqlite3.connect(vieja)
+    for numero, archivo in db.migraciones():
+        if numero <= 12:
+            c.executescript(f"BEGIN;\n{archivo.read_text(encoding='utf-8')}\nPRAGMA user_version = {numero};\nCOMMIT;")
+    c.execute("INSERT INTO centro (id, nombre, sector, creado) VALUES (1, 'Peluquería Vieja (inventada)',"
+              " 'peluqueria', '2027-01-04T09:00')")
+    c.commit()
     c.close()
-    r = copias.antes_de_actualizar(ruta, NOCHE)
-    assert r["motivo"] == "actualizacion" and (tmp_path / "centro-copias" / r["nombre"]).is_file()
-    assert copias.comprobar(tmp_path / "centro-copias" / r["nombre"])["version"] == 12
-    c = db.abrir(ruta)  # ahora sí migra
+    r = copias.antes_de_actualizar(vieja, NOCHE)
+    assert r["motivo"] == "actualizacion" and (tmp_path / "vieja-copias" / r["nombre"]).is_file()
+    assert copias.comprobar(tmp_path / "vieja-copias" / r["nombre"])["version"] == 12
+    c = db.abrir(vieja)  # ahora sí migra
     assert db.version(c) == db.migraciones()[-1][0]
     c.close()
     assert copias.antes_de_actualizar(tmp_path / "no-existe.sqlite") is None

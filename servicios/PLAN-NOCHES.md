@@ -31,7 +31,7 @@ Cuando Juan dice «lanza la noche», Claude:
 | A · Clínicas y centros | 1 | Primera base: datos, agenda, caja, peluquería, estética, dental y facturación | Hecha (verde: base sin pulir) |
 | A | 2 | Pantallas profesionales y Peluquería, Estética y Dental terminados | Hecha (7 de 7; los tres sectores en ✔ salvo VERI*FACTU e impuestos; queda P5 y N23 por revisión humana; [informe](../docs/informes/2026-12-04.md)) |
 | A | 3 | Cierre de lo común (copias, importar, lista de espera, QR, informes, gastos, correo) y Fisio | Hecha (7 de 7; lo común en ✔ salvo VERI*FACTU; Fisio en ✔ salvo VERI*FACTU; 4 de 8 sectores completos; queda P5 por revisión humana; [informe](../docs/informes/2026-12-05.md)) |
-| A | 4 | Nutrición y Psicología terminados (Fisio si no acabó) | Sin lanzar |
+| A | 4 | Psicología y Nutrición terminados, y cifrado (D-042) | Lanzada el 05/12 (tareas D0 a D6 en docs/21) |
 | A | 5 | Veterinaria terminada | Sin lanzar |
 | A | 6 | Fit terminado (clases, reservas online, cuotas y remesas SEPA) | Sin lanzar |
 | A | 7 | VERI*FACTU (con los PDF de la AEAT), instalador y lo común que quede | Sin lanzar |
@@ -51,11 +51,8 @@ Detalle en `docs/21-trabajo-nocturno.md` (tareas B0 a B6). Objetivo: Peluquería
 - N3 roles con permisos por pantalla y API; N2 cierre por inactividad.
 - Auditoría de la noche contra TERMINADO.md con capturas.
 
-## Noche 4 · Psicología y Veterinaria
-- PS1 a PS5: notas cifradas aparte que solo lee quien las escribe (con decisión de cifrado si hace falta librería), videollamada, tareas imprimibles, consentimientos de menores y online.
-- VE1 a VE4: cliente con animales, cartilla de vacunas con aviso, quirófano, autorización de cirugía, venta de pienso con IVA.
-- N20 copias con restauración; N22 importar y exportar.
-- Auditoría con capturas.
+## Noche 4 · Psicología y Nutrición (corregida el 05/12)
+Esta sección decía «Psicología y Veterinaria» y la tabla «Nutrición y Psicología»; manda la tabla. Detalle en `docs/21-trabajo-nocturno.md` (tareas D0 a D6): cifrado de D-042, PS1 a PS4, NU1 a NU3, ideas del informe del 05/12 y auditoría. Veterinaria pasa a la noche 5 (VE1 a VE4: cliente con animales, cartilla de vacunas con aviso, quirófano, autorización de cirugía, venta de pienso con IVA).
 
 ## Noche 5 · Fit
 - FT1 a FT5: clases con plazas, reservas, lista de espera y asistencia; página de reserva para socios en la red del centro; tarifas y cuotas que generan factura; remesa SEPA (pain.008) validada contra el esquema oficial; recibos devueltos; entrenamientos personales.

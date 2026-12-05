@@ -15,8 +15,8 @@ tags:
 
 - [[precedents/oficina/encargos/2026-11/2026-11-17-propuesta-de-proceso-de-referencia-siniestros-en-c-tcpkm|Propuesta de proceso de referencia: siniestros en corredurías]]
 - [[precedents/oficina/chats/coordinacion-sectorial-seguros|Conversaciones con Coordinación sectorial · Seguros]]
-- [[precedents/oficina/encargos/2026-11/2026-11-17-guion-de-validacion-semanal-apertura-de-siniestros-zmgmn|Guion de validación semanal: apertura de siniestros]]
 - [[precedents/oficina/chats/arquitecto-de-procesos|Conversaciones con Arquitecto de procesos]]
+- [[precedents/oficina/encargos/2026-11/2026-11-17-guion-de-validacion-semanal-apertura-de-siniestros-zmgmn|Guion de validación semanal: apertura de siniestros]]
 - [[precedents/oficina/memoria|Memoria de la oficina]]
 - [[precedents/oficina/encargos/2026-11/2026-11-17-linea-base-y-fichas-de-metricas-atalaya-23vgx|Línea base y fichas de métricas · Atalaya]]
 - [[precedents/oficina/encargos/2026-11/2026-11-17-claves-del-sector-seguros-para-atalaya-5h5ie|Claves del sector seguros para Atalaya]]

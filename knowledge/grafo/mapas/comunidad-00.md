@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 103
+miembros: 101
 cohesion: 0.09
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones
 
-103 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+101 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
@@ -33,7 +33,6 @@ tags:
 - [[servicios/01-por-donde-empezar|Por dónde empezar]]
 - [[docs/25-portal-interno|Portal interno: auditoría de la oficina y distribución propuesta (F1)]]
 - [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
-- [[processes/versiones-instrucciones/README|Versiones de las instrucciones de los agentes (S4b)]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
 - [[servicios/clinicas-y-centros/dental/README|Dental]]
@@ -61,20 +60,19 @@ tags:
 - [[knowledge/grafo/decisiones/D-033|D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios]]
 - [[knowledge/grafo/decisiones/D-019|D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo]]
 - [[knowledge/grafo/decisiones/D-027|D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio]]
+- [[knowledge/grafo/decisiones/D-042|D-042 · Cifrar la base y las copias del programa de centros, y HTTPS en la wifi del centro]]
 - [[knowledge/grafo/decisiones/D-030|D-030 · La oficina mejora evolucionando sus instrucciones contra un examen, no sus modelos]]
 - [[knowledge/grafo/decisiones/D-041|D-041 · El programa de centros es un servidor local con FastAPI, SQLite e interfaz web]]
 - [[knowledge/grafo/decisiones/D-012|D-012 · Las propuestas de cambios de Claude se aceptan solas]]
 - [[knowledge/grafo/decisiones/D-040|D-040 · Catálogo de programas de gestión por sector, de pago único e instalados en el ordenador del cliente]]
-- [[knowledge/grafo/decisiones/D-042|D-042 · Cifrar la base y las copias del programa de centros, y HTTPS en la wifi del centro]]
 - [[knowledge/grafo/decisiones/D-025|D-025 · La oficina se organiza en siete secciones y se abre en Inicio]]
 - [[knowledge/grafo/decisiones/D-023|D-023 · Base de datos real: PostgreSQL con RLS, auditoría inmutable y conocimiento con citas]]
-- [[knowledge/grafo/decisiones/D-036|D-036 · Las versiones de las instrucciones de cada agente se guardan en un historial de solo añadir en el repositorio]]
 - [[knowledge/grafo/decisiones/D-038|D-038 · Las referencias entre tablas de cliente exigen el mismo cliente en la propia base]]
 - [[knowledge/grafo/decisiones/D-024|D-024 · Paquete de dominio de seguros con un archivo máquina como fuente de las reglas]]
+- [[knowledge/grafo/decisiones/D-043|D-043 · Envío real de los avisos por correo con el servidor del propio centro]]
 - [[knowledge/grafo/decisiones/D-028|D-028 · La oficina guarda en la API: identidad por token firmado y PyJWT]]
 - [[knowledge/grafo/decisiones/D-037|D-037 · Adaptador de modelos propio, con la biblioteca estándar y sin el SDK de Anthropic por ahora]]
 - [[knowledge/grafo/decisiones/D-031|D-031 · Posponer, caducar y tareas se guardan en la API; una aprobación caducada vuelve como pregunta]]
-- [[knowledge/grafo/decisiones/D-043|D-043 · Envío real de los avisos por correo con el servidor del propio centro]]
 - [[knowledge/grafo/decisiones/D-029|D-029 · El trabajo nocturno de Claude sube directo a `main`, sin propuesta de cambios]]
 - [[knowledge/grafo/decisiones/D-035|D-035 · Proveedor de identidad simulado en la API para entrar en local, y espacio interno «Varios» en la semilla]]
 - [[knowledge/grafo/decisiones/D-022|D-022 · Trabajo nocturno de Claude con plan diario e informe de la mañana]]

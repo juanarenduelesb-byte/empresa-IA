@@ -148,7 +148,7 @@ Para otro programa:
   centro.json    Todas las tablas con sus claves (formato {formato}, versión de la base {version}).
   tablas/        Las mismas tablas, una por archivo CSV.
   archivos/      Fotos y documentos de las fichas; el nombre de cada uno es su huella SHA-256
-                 (columna sha256 de la tabla archivo_cliente).
+                 (columna sha256 de archivo_cliente y adjunto_sha256 de gasto).
 
 Los PIN del equipo no se exportan. Este archivo lleva datos personales{salud}: guárdalo en un sitio
 seguro y bórralo cuando ya no haga falta.
@@ -176,7 +176,8 @@ def exportar(conn: sqlite3.Connection, persona_id: int, carpeta_archivos: Path |
                                                          else f[c]) for c in cols] for f in filas)))
         z.writestr("centro.json", json.dumps(datos, ensure_ascii=False, indent=1))
         if carpeta_archivos is not None:
-            for a in conn.execute("SELECT DISTINCT sha256 FROM archivo_cliente"):
+            for a in conn.execute("SELECT sha256 FROM archivo_cliente UNION SELECT adjunto_sha256 FROM gasto"
+                                  " WHERE adjunto_sha256 IS NOT NULL"):
                 ruta = Path(carpeta_archivos) / a["sha256"][:2] / a["sha256"]
                 if ruta.is_file():
                     z.write(ruta, f"archivos/{a['sha256']}")

@@ -119,6 +119,7 @@ header nav button[data-vista="hoy"] { --icono: url('data:image/svg+xml;utf8,<svg
 header nav button[data-vista="agenda"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>'); }
 header nav button[data-vista="clientes"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7M16 4.5a4 4 0 0 1 0 7M22 21c0-3-1.8-5.6-4.5-6.6"/></svg>'); }
 header nav button[data-vista="caja"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M2 11h20M6 15h4"/></svg>'); }
+header nav button[data-vista="informes"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>'); }
 header nav button[data-vista="gestion"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>'); }
 header nav button:hover { background: var(--fondo); color: var(--tinta); border-color: transparent; }
 header nav button.activa { background: var(--acento-claro); color: var(--acento-tinta); }
@@ -697,7 +698,7 @@ dl.totales-factura { display: grid; grid-template-columns: auto auto; justify-co
 dl.totales-factura dt { color: var(--suave); } dl.totales-factura dd { margin: 0; text-align: right; }
 dl.totales-factura .total { font-size: 1.2rem; font-weight: 700; color: var(--tinta); padding-top: 8px; border-top: 1px solid var(--linea); }
 .nota-factura { font-size: .8rem; color: var(--tenue); margin: 6px 0 0; }
-@media (max-width: 1100px) { .caja-dia { grid-template-columns: 1fr; } .kpis-facturas { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 1100px) { .caja-dia { grid-template-columns: minmax(0, 1fr); } .kpis-facturas { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 760px) { .kpis-facturas { grid-template-columns: repeat(2, 1fr); } .forma-fila { grid-template-columns: 90px minmax(0, 1fr) auto; } }
 @media print {
   body:has(dialog[open]) > main, body:has(dialog[open]) > footer { display: none !important; }
@@ -1079,3 +1080,82 @@ button.secundario .contador { background: var(--acento-claro); color: var(--acen
 
 .lista-trat .cobro-trat { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
 .cobrar-hecho { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 12px; background: var(--aviso-claro); margin: 12px 0; }
+
+/* Informes, gastos e impuestos (C3) */
+.kpis-informe .detalle { line-height: 1.35; }
+.kpi.kpi-aviso { border-color: var(--aviso); background: var(--aviso-claro); }
+.kpi.kpi-aviso strong { color: var(--aviso); }
+button.pequeno-boton { min-height: 32px; padding: 4px 12px; font-size: .84rem; }
+.informe .titulo-bloque { gap: 12px; align-items: flex-start; }
+.informe .titulo-bloque h2 { margin-bottom: 2px; }
+.informe .titulo-bloque > div { display: flex; flex-direction: column; }
+.informe .titulo-bloque > div > .tenue { display: block; font-size: .86rem; }
+.filtros-facturas select.anio-impuestos { width: auto; min-width: 96px; flex: 0 0 auto; }
+.tabla-gastos .concepto-ticket { min-width: 190px; }
+.fila-barra.compacta .nombre-barra strong { white-space: normal; }
+.grafica { position: relative; margin: 18px 0 4px 64px; height: 230px; }
+.grafica-ejes { position: absolute; inset: 0 0 26px -64px; pointer-events: none; }
+.grafica-ejes span { position: absolute; left: 0; right: 0; transform: translateY(50%); font-size: .74rem; color: var(--tenue);
+  font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 8px; }
+.grafica-ejes span::after { content: ""; flex: 1; border-top: 1px dashed var(--linea); }
+.grafica-ejes span { padding-right: 0; }
+.grafica-ejes span:last-child::after { border-top-style: solid; }
+.grafica-columnas { position: absolute; inset: 0 0 0 0; display: flex; align-items: stretch; gap: 4px; padding-left: 4px; }
+.grafica-columnas.densa { gap: 1px; }
+.grafica-columnas .col { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; position: relative; padding-bottom: 26px; }
+.grafica-columnas .barra-col { display: block; background: var(--acento); opacity: .82; border-radius: 4px 4px 1px 1px; transition: opacity .15s; }
+.grafica-columnas .col:hover .barra-col { opacity: 1; }
+.grafica-columnas .col.hoy .barra-col { opacity: 1; background: var(--acento-tinta); }
+.grafica-columnas .eje-x { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); font-size: .72rem; color: var(--tenue); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.columnas-informe { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; margin-top: 20px; }
+.columnas-informe > .tarjeta, .pila > .tarjeta { margin: 0; }
+.pila { display: flex; flex-direction: column; gap: 20px; }
+.lista-barras { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
+.fila-barra { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+.fila-barra.compacta { grid-template-columns: minmax(120px, 44%) minmax(0, 1fr) auto; }
+.nombre-barra { display: flex; flex-direction: column; min-width: 0; }
+.nombre-barra strong { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fila-barra .importe { min-width: 84px; text-align: right; }
+.barra-h { display: flex; height: 10px; border-radius: 99px; overflow: hidden; }
+.barra-h.pista { background: var(--linea-suave); }
+.barra-h span { display: block; height: 100%; }
+.barra-h .servicio, .muestra-servicio { background: var(--acento); }
+.barra-h .producto, .muestra-producto { background: #9C9CF6; }
+.muestra { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; }
+.tabla-informe .col-barra { width: 34%; }
+.tabla-informe td { vertical-align: middle; }
+.cifras-dobles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 4px 0 14px; }
+.cifras-dobles div { display: flex; flex-direction: column; gap: 2px; }
+.cifras-dobles strong { font-size: 1.6rem; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.cifras-dobles .tenue { font-size: .84rem; }
+.solo-imprimir { display: none; }
+.aviso-orientativo { background: var(--aviso-claro); color: var(--aviso); border-radius: 12px; padding: 12px 16px; margin: 0 0 4px; font-size: .92rem; line-height: 1.5; }
+.aviso-impuestos { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: var(--acento-claro); color: var(--acento-tinta); font-size: .9rem; }
+.aviso-impuestos.ambar { background: var(--aviso-claro); color: var(--aviso); }
+.cuenta-impuestos .total dt, .cuenta-impuestos .total dd { font-weight: 600; font-size: 1.05rem; }
+.cuenta-impuestos .total.negativo dd { color: var(--aviso); }
+.tabla-gastos td { vertical-align: middle; }
+.form-gasto .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-gasto .fila > * { min-width: 0; }
+.desglose-gasto { margin: -4px 0 10px; font-variant-numeric: tabular-nums; }
+.documento-gasto { display: block; max-width: 100%; max-height: 50vh; margin: 6px auto 12px; border: 1px solid var(--linea); border-radius: 10px; }
+.datos-gasto { margin-bottom: 10px; }
+.interruptor-fila { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: .88rem; color: var(--suave); }
+.interruptor-fila input { width: 18px; height: 18px; min-height: 0; }
+@media (max-width: 1100px) { .columnas-informe { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .fila-barra, .fila-barra.compacta { grid-template-columns: minmax(0, 1fr) auto; } .fila-barra .barra-h { grid-column: 1 / -1; grid-row: 2; } .form-gasto .fila { grid-template-columns: 1fr; } .grafica { margin-left: 52px; } .grafica-ejes { left: -52px; } }
+@media print {
+  .solo-imprimir { display: block; font-weight: 600; margin: 0 0 12px; }
+  .informe .tarjeta { break-inside: avoid; border: 1px solid #ddd; margin-bottom: 12px; }
+  .columnas-informe { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grafica-columnas .barra-col, .barra-h span { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .kpis { grid-template-columns: repeat(4, 1fr); }
+}
+.tabla-gastos .pastilla { white-space: normal; text-align: left; }
+@media (max-width: 999px) { .tabla-gastos th:nth-child(4), .tabla-gastos td:nth-child(4) { display: none; } }
+.informe .titulo-bloque > div > .tenue { margin-top: 0; }
+.form-gasto .fila.fila-fecha { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.form-gasto .campo-fecha .f-dia { flex: 0 0 64px; width: 64px; }
+.form-gasto .campo-fecha .f-anio { flex: 0 0 84px; width: 84px; }
+.form-gasto .campo-fecha .f-mes { min-width: 96px; }
+@media (max-width: 760px) { .form-gasto .fila.fila-fecha { grid-template-columns: 1fr; } }

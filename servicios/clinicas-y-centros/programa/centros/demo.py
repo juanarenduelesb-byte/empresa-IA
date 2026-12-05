@@ -304,6 +304,7 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
         _demo_estetica(conn, rnd, ahora, profesionales, carpeta_archivos)
     if "odontograma" in perfil.modulos:
         _demo_dental(conn, rnd, ahora, profesionales, carpeta_archivos)
+    _demo_gastos(conn, ahora, carpeta_archivos)
     if "avisos" in perfil.modulos:  # avisos encendidos, con enlace de reseña y correo del centro inventados
         from . import avisos, correo
 
@@ -374,6 +375,78 @@ def _demo_caja(conn, rnd, ahora: datetime, clientes: list[int], recepcion: int, 
             facturacion.emitir(conn, t["id"], recepcion)
     for t, motivo, dias in anular:
         caja.anular(conn, t, motivo, recepcion, (ahora - timedelta(days=dias)).strftime("%Y-%m-%dT18:10"))
+
+
+# --- Gastos del centro (C3): facturas de proveedores inventados desde que empieza la demo ---
+
+GASTOS_MENSUALES = [  # (día del mes, categoría, proveedor, concepto, total en céntimos, IVA en pb, forma de pago)
+    (1, "alquiler", "Inmobiliaria Ficticia SL", "Alquiler del local", 145200, 2100, "transferencia"),
+    (5, "suministros", "Eléctrica Inventada SA", "Luz del mes", 18934, 2100, "domiciliacion"),
+    (8, "suministros", "Telefonía Ejemplo SA", "Teléfono e internet", 4840, 2100, "domiciliacion"),
+    (10, "personal", "Nóminas del equipo (demo)", "Nóminas y Seguridad Social", 340000, 0, "transferencia"),
+    (12, "gestoria", "Asesoría Imaginaria SL", "Cuota mensual de la gestoría", 9680, 2100, "domiciliacion"),
+    (15, "banco", "Banco Demo", "Comisiones del datáfono", 3412, 0, "domiciliacion"),
+    (20, "producto", "Distribuidora Ficticia de Belleza SL", "Pedido de producto y material", 38720, 2100,
+     "transferencia"),
+]
+GASTOS_SUELTOS = [  # (días atrás, categoría, proveedor, concepto, total, IVA, forma de pago)
+    (16, "mantenimiento", "Limpiezas Inventadas SL", "Limpieza a fondo", 12100, 2100, "tarjeta"),
+    (9, "publicidad", "Imprenta Ejemplo", "Tarjetas y folletos", 8470, 2100, "tarjeta"),
+    (18, "seguros", "Aseguradora Ficticia SA", "Seguro del local (semestre)", 31250, 0, "domiciliacion"),
+    (6, "formacion", "Academia Inventada", "Curso de técnicas nuevas", 18150, 2100, "tarjeta"),
+    (12, "equipos", "Mobiliario Demo SL", "Silla de trabajo", 26620, 2100, "tarjeta"),
+]
+
+
+def pdf_demo(texto: str) -> bytes:
+    """PDF de una página con una línea de texto (factura de proveedor inventada para la demo)."""
+    limpio = texto.encode("latin-1", "replace").replace(b"\\", b"").replace(b"(", b"").replace(b")", b"")
+    flujo = b"BT /F1 14 Tf 60 760 Td (" + limpio + b") Tj 0 -24 Td (Documento inventado para la demo) Tj ET"
+    objetos = [b"<< /Type /Catalog /Pages 2 0 R >>", b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+               b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R"
+               b" /Resources << /Font << /F1 5 0 R >> >> >>",
+               b"<< /Length " + str(len(flujo)).encode() + b" >>\nstream\n" + flujo + b"\nendstream",
+               b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
+    salida = bytearray(b"%PDF-1.4\n")
+    posiciones = []
+    for i, o in enumerate(objetos, 1):
+        posiciones.append(len(salida))
+        salida += f"{i} 0 obj\n".encode() + o + b"\nendobj\n"
+    xref = len(salida)
+    salida += f"xref\n0 {len(objetos) + 1}\n0000000000 65535 f \n".encode()
+    for pos in posiciones:
+        salida += f"{pos:010d} 00000 n \n".encode()
+    salida += f"trailer\n<< /Size {len(objetos) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
+    return bytes(salida)
+
+
+def _demo_gastos(conn: sqlite3.Connection, ahora: datetime, carpeta_archivos: Path | None) -> None:
+    from . import gastos
+
+    admin = conn.execute("SELECT id FROM persona WHERE rol = 'admin' ORDER BY id").fetchone()["id"]
+    hoy = ahora.date()
+    # Desde el primer ticket de la demo: antes el centro inventado no tenía actividad y saldría con pérdidas.
+    primero = conn.execute("SELECT MIN(substr(fecha, 1, 10)) FROM ticket").fetchone()[0]
+    inicio = date.fromisoformat(primero) if primero else hoy - timedelta(days=21)
+    apuntes = []
+    for meses_atras in range(4, -1, -1):
+        y, m = hoy.year, hoy.month - meses_atras
+        while m < 1:
+            y, m = y - 1, m + 12
+        for dia, *resto in GASTOS_MENSUALES:
+            f = date(y, m, dia)
+            if inicio <= f <= hoy:
+                apuntes.append((f, *resto))
+    for dias, *resto in GASTOS_SUELTOS:
+        if hoy - timedelta(days=dias) >= inicio:
+            apuntes.append((hoy - timedelta(days=dias), *resto))
+    for k, (f, cat, prov, concepto, total, iva, forma) in enumerate(sorted(apuntes)):
+        adjunto = None
+        if carpeta_archivos is not None and k % 3 != 2:  # uno de cada tres, sin documento (se ve el aviso)
+            adjunto = _b64(pdf_demo(f"{prov} - {concepto} - {f.strftime('%d/%m/%Y')}"))
+        gastos.apuntar(conn, admin, f.isoformat(), cat, prov, total, iva, concepto=concepto,
+                       numero_factura=f"F-{f.strftime('%y%m')}-{k + 1:03d}", forma_pago=forma,
+                       adjunto_base64=adjunto, carpeta=carpeta_archivos, momento=ahora)
 
 
 # --- Estética: consentimientos firmados, notas de sesión y fotos antes y después (todo inventado) ---

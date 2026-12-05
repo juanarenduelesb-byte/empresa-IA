@@ -39,7 +39,9 @@ from . import (
     exportar,
     facturacion,
     formulas,
+    gastos,
     importar,
+    informes,
     odontograma,
     perfiles,
     planes,
@@ -222,6 +224,22 @@ class Cobro(_Entrada):
 
 class Anulacion(_Entrada):
     motivo: str = Field(min_length=5, max_length=300)
+
+
+class GastoNuevo(_Entrada):
+    fecha: str = Field(min_length=10, max_length=10)
+    categoria: str = Field(min_length=1, max_length=40)
+    proveedor: str = Field(min_length=1, max_length=120)
+    concepto: str | None = Field(default=None, max_length=200)
+    numero_factura: str | None = Field(default=None, max_length=40)
+    total_cent: int = Field(gt=0)
+    tipo_iva_bp: int = Field(ge=0, le=10000)
+    forma_pago: str | None = Field(default=None, max_length=20)
+    adjunto_base64: str | None = Field(default=None, max_length=11_200_000)  # 8 MB en base64
+
+
+class GastoBorrar(_Entrada):
+    motivo: str = Field(min_length=3, max_length=200)
 
 
 class Cierre(_Entrada):
@@ -1915,6 +1933,75 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         nombre, contenido = exportar.exportar(conn, s.persona_id, carpeta_archivos, etiquetas, sensibles)
         return Response(contenido, media_type="application/zip", headers={
             "Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store"})
+
+    # --- Informes, gastos e impuestos (C3): solo dirección ---
+
+    def _csv(cuerpo: str, nombre: str) -> PlainTextResponse:
+        return PlainTextResponse("\ufeff" + cuerpo, media_type="text/csv; charset=utf-8", headers={
+            "Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store"})
+
+    @app.get("/api/informes")
+    def ver_informes(desde: str, hasta: str, s: Ses, conn: Conn):
+        if s.rol != "admin":
+            raise Prohibido("Los informes del centro son solo para dirección.")
+        return informes.resumen(conn, desde, hasta)
+
+    @app.get("/api/informes/{tabla}.csv")
+    def informe_csv(tabla: str, desde: str, hasta: str, s: Ses, conn: Conn):
+        if s.rol != "admin":
+            raise Prohibido("Los informes del centro son solo para dirección.")
+        return _csv(informes.informe_csv(conn, desde, hasta, tabla), f"informe-{tabla}-{desde}-{hasta}.csv")
+
+    def _solo_direccion_gastos(s: Sesion) -> None:
+        if s.rol != "admin":
+            raise Prohibido("Los gastos y los impuestos del centro son solo para dirección.")
+
+    @app.get("/api/gastos")
+    def ver_gastos(desde: str, hasta: str, s: Ses, conn: Conn, borrados: bool = False):
+        _solo_direccion_gastos(s)
+        return {**gastos.lista(conn, desde, hasta, borrados),
+                "categorias": [{"codigo": c, "nombre": n, "tipo_iva_bp": t} for c, n, t in gastos.CATEGORIAS],
+                "puede_adjuntar": carpeta_archivos is not None}
+
+    @app.get("/api/gastos.csv")
+    def gastos_csv(desde: str, hasta: str, s: Ses, conn: Conn):
+        _solo_direccion_gastos(s)
+        return _csv(gastos.lista_csv(conn, desde, hasta), f"libro-gastos-{desde}-{hasta}.csv")
+
+    @app.post("/api/gastos", status_code=201)
+    def nuevo_gasto(datos: GastoNuevo, s: Ses, conn: Conn):
+        _solo_direccion_gastos(s)
+        gid = gastos.apuntar(conn, s.persona_id, carpeta=carpeta_archivos, **datos.model_dump())
+        return {"id": gid}
+
+    @app.post("/api/gastos/{gasto_id}/corregir", status_code=201)
+    def corregir_gasto(gasto_id: int, datos: GastoNuevo, s: Ses, conn: Conn):
+        _solo_direccion_gastos(s)
+        gid = gastos.apuntar(conn, s.persona_id, carpeta=carpeta_archivos, corrige_id=gasto_id, **datos.model_dump())
+        return {"id": gid}
+
+    @app.post("/api/gastos/{gasto_id}/borrar")
+    def borrar_gasto(gasto_id: int, datos: GastoBorrar, s: Ses, conn: Conn):
+        _solo_direccion_gastos(s)
+        gastos.borrar(conn, gasto_id, s.persona_id, datos.motivo)
+        return {"ok": True}
+
+    @app.get("/api/gastos/{gasto_id}/documento")
+    def documento_gasto(gasto_id: int, s: Ses, conn: Conn):
+        _solo_direccion_gastos(s)
+        mime, contenido = gastos.adjunto(conn, carpeta_archivos, gasto_id)
+        return Response(contenido, media_type=mime, headers={
+            "Content-Disposition": f'inline; filename="gasto-{gasto_id}"', "Cache-Control": "no-store"})
+
+    @app.get("/api/impuestos")
+    def ver_impuestos(anio: int, trimestre: int, s: Ses, conn: Conn):
+        _solo_direccion_gastos(s)
+        return gastos.resumen_trimestre(conn, anio, trimestre)
+
+    @app.get("/api/impuestos.csv")
+    def impuestos_csv(anio: int, trimestre: int, s: Ses, conn: Conn):
+        _solo_direccion_gastos(s)
+        return _csv(gastos.resumen_csv(conn, anio, trimestre), f"resumen-{anio}-{trimestre}T.csv")
 
     # --- Interfaz ---
 

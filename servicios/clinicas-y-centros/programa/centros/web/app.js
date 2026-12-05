@@ -224,6 +224,8 @@ async function cargaCatalogo() {
   const soloComisiones = !esGestion();
   botonGestion.hidden = soloComisiones && !tieneModulo("comisiones");
   botonGestion.textContent = soloComisiones ? "Mis comisiones" : "Gestión";
+  // Informes, gastos e impuestos: solo dirección (la API también lo exige).
+  document.querySelector('#pestanas button[data-vista="informes"]').hidden = !esDireccion();
   preparaBuscador();
   vigilaInactividad();
 }
@@ -261,7 +263,7 @@ function muestra(vista) {
   estado.relojesId = [];
   estado.vista = vista;
   for (const b of document.querySelectorAll("#pestanas button")) b.classList.toggle("activa", b.dataset.vista === vista);
-  const f = { hoy: pintaHoy, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, gestion: pintaGestion }[vista];
+  const f = { hoy: pintaHoy, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, gestion: pintaGestion }[vista];
   intenta(f)();
 }
 
@@ -3570,4 +3572,342 @@ function preparaBuscador() {
     else if (ev.key === "h" || ev.key === "H") { ev.preventDefault(); muestra("hoy"); }
     else if (ev.key === "a" || ev.key === "A") { ev.preventDefault(); muestra("agenda"); }
   });
+}
+
+// ---------- informes, gastos e impuestos (C3): solo dirección ----------
+const PERIODOS = [["mes", "Este mes"], ["mes_pasado", "Mes pasado"], ["trimestre", "Este trimestre"], ["anio", "Este año"]];
+const NOMBRE_FORMA_GASTO = { efectivo: "Efectivo", tarjeta: "Tarjeta", transferencia: "Transferencia", domiciliacion: "Domiciliación", bizum: "Bizum" };
+const TIPOS_IVA_GASTO = [[2100, "21 %"], [1000, "10 %"], [400, "4 %"], [0, "Sin IVA (0 %)"]];
+
+function periodoInicial() { const [d, hh] = rangoFacturas("mes"); return { clave: "mes", desde: d, hasta: hh }; }
+
+// Chips de periodo y fechas desde/hasta; `alCambiar` recibe el rango nuevo.
+function filtrosPeriodo(rg, alCambiar, ...extra) {
+  const campo = (k) => campoFecha(null, rg[k], { etiqueta: k === "desde" ? "Desde" : "Hasta", clase: "compacta",
+    alCambiar: (v) => { if (v) alCambiar({ ...rg, clave: null, [k]: v }); } });
+  return h("div", { class: "filtros-agenda filtros-facturas no-imprimir" },
+    h("div", { class: "chips" }, PERIODOS.map(([k, t]) =>
+      h("button", { type: "button", class: `chip${rg.clave === k ? " activa" : ""}`, "aria-pressed": String(rg.clave === k),
+        onclick: () => { const [d, hh] = rangoFacturas(k); alCambiar({ clave: k, desde: d, hasta: hh }); } }, t))),
+    h("div", { class: "rango" }, campo("desde"), h("span", { class: "tenue" }, "a"), campo("hasta")), ...extra);
+}
+
+// Descarga un archivo de la API con la sesión (CSV o documento) sin dejarlo en la caché del navegador.
+async function descargaApi(ruta, nombre, aviso) {
+  const resp = await fetch(ruta, { headers: { Authorization: "Bearer " + estado.token } });
+  if (!resp.ok) { let m = "No se ha podido descargar."; try { m = (await resp.json()).detalle || m; } catch { /* nada */ } throw new Error(m); }
+  const url = URL.createObjectURL(await resp.blob());
+  const a = h("a", { href: url, download: nombre });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  if (aviso) avisa(aviso);
+}
+function botonCsv(ruta, nombre, texto = "CSV") {
+  return h("button", { type: "button", class: "secundario pequeno-boton no-imprimir", title: "Descargar para la hoja de cálculo",
+    onclick: intenta(() => descargaApi(ruta, nombre, "Descargado: ábrelo con la hoja de cálculo.")) }, texto);
+}
+
+// Redondea hacia arriba a 1, 2 o 5 por potencia de diez (para las líneas de la gráfica).
+function maximoRedondo(v) {
+  if (v <= 0) return 100;
+  const p = 10 ** Math.floor(Math.log10(v));
+  for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p;
+  return 10 * p;
+}
+function eurosRedondos(c) { return euros(c).replace(/,00 €$/, " €"); }
+function variacion(pct, texto) {
+  if (pct === null || pct === undefined) return h("span", { class: "detalle" }, "Sin datos del periodo anterior");
+  const sube = pct >= 0;
+  const cifra = pct > 900 ? `▲ ${Math.floor(pct / 100 + 1)} veces más` : `${sube ? "▲ +" : "▼ "}${pct} %`; // +28.355 % no se lee: «284 veces más»
+  return h("span", { class: "detalle" }, h("span", { class: sube ? "texto-ok" : "texto-aviso" }, cifra), ` ${texto}`);
+}
+
+// Gráfica de columnas en HTML (se ve nítida a cualquier ancho e imprime bien).
+function graficaColumnas(puntos, por) {
+  const max = maximoRedondo(Math.max(0, ...puntos.map((p) => p.total_cent)));
+  const hoy = hoyISO();
+  const etiqueta = (p) => por === "dia" ? fecha(p.clave) : `${mayus(MESES[Number(p.clave.slice(5, 7)) - 1])} ${p.clave.slice(0, 4)}`;
+  const corta = (p, i) => {
+    if (por === "mes") return mayus(MESES[Number(p.clave.slice(5, 7)) - 1].slice(0, 3));
+    const paso = puntos.length > 35 ? 7 : puntos.length > 14 ? 3 : 1;
+    return i % paso === 0 ? p.clave.slice(8, 10) + "/" + p.clave.slice(5, 7) : "";
+  };
+  const total = puntos.reduce((a, p) => a + p.total_cent, 0);
+  const mejor = puntos.reduce((a, p) => (p.total_cent > a.total_cent ? p : a), puntos[0] || { total_cent: 0 });
+  return h("div", { class: "grafica", role: "img", "aria-label": `Facturación ${por === "dia" ? "por día" : "por mes"}: ${euros(total)} en total; el mejor, ${mejor.total_cent ? etiqueta(mejor) + " con " + euros(mejor.total_cent) : "ninguno"}.` },
+    h("div", { class: "grafica-ejes" }, [1, 0.5, 0].map((f) => h("span", { style: `bottom:${f * 100}%` }, eurosRedondos(Math.round(max * f))))),
+    h("div", { class: `grafica-columnas${puntos.length > 40 ? " densa" : ""}` }, puntos.map((p, i) => h("div", { class: `col${p.clave === hoy ? " hoy" : ""}${p.total_cent === 0 ? " cero" : ""}`, title: `${etiqueta(p)}: ${euros(p.total_cent)} · ${plural(p.tickets, "ticket", "tickets")}` },
+      h("span", { class: "barra-col", style: `height:${Math.max(p.total_cent ? 1.5 : 0, (100 * p.total_cent) / max)}%` }),
+      h("span", { class: "eje-x" }, corta(p, i))))));
+}
+
+function barraHorizontal(partes, max) {
+  return h("div", { class: "barra-h" }, partes.map(([v, clase]) => h("span", { class: clase, style: `width:${max ? (100 * v) / max : 0}%` })));
+}
+
+async function pintaInformes() {
+  const cabecera = h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Informes"),
+    h("p", { class: "tenue" }, "Cómo va el centro: facturación, equipo, ocupación, clientes, gastos e impuestos. Solo lo ve dirección.")));
+  if (!esDireccion()) return pinta(cabecera, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Solo para dirección"), h("span", {}, "Los informes y los gastos del centro los ve quien lo administra.")));
+  const pestanas = [["resumen", "Resumen"], ["gastos", "Gastos"], ["impuestos", "Impuestos (orientativo)"]];
+  if (!pestanas.some((p) => p[0] === estado.pestanaInformes)) estado.pestanaInformes = "resumen";
+  const barra = h("div", { class: "pestanas no-imprimir", role: "tablist" }, pestanas.map(([clave, titulo]) =>
+    h("button", { type: "button", role: "tab", class: estado.pestanaInformes === clave ? "activa" : null, "aria-selected": String(estado.pestanaInformes === clave), onclick: () => { estado.pestanaInformes = clave; pintaInformes(); } }, titulo)));
+  principal().setAttribute("aria-busy", "true");
+  try {
+    const vista = await { resumen: vistaResumenInformes, gastos: vistaGastos, impuestos: vistaImpuestos }[estado.pestanaInformes]();
+    if (estado.vista === "informes") pinta(cabecera, barra, vista);
+  } finally { principal().removeAttribute("aria-busy"); }
+}
+
+async function vistaResumenInformes() {
+  if (!estado.rangoInformes) estado.rangoInformes = periodoInicial();
+  const rg = estado.rangoInformes;
+  const r = await api("GET", `/api/informes?desde=${rg.desde}&hasta=${rg.hasta}`);
+  const q = `desde=${rg.desde}&hasta=${rg.hasta}`;
+  const csv = (t) => botonCsv(`/api/informes/${t}.csv?${q}`, `informe-${t}-${rg.desde}-${rg.hasta}.csv`);
+  const filtros = filtrosPeriodo(rg, (nuevo) => { estado.rangoInformes = nuevo; pintaInformes(); },
+    h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF"));
+  const ant = `frente a ${rangoFechas(r.anterior.desde, r.anterior.hasta)}`;
+  const cl = r.clientes;
+  const kpis = h("div", { class: "kpis kpis-informe" },
+    h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Facturado"), h("strong", {}, euros(r.total_cent)), variacion(r.variacion_total_pct, ant)),
+    h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Ticket medio"), h("strong", {}, euros(r.ticket_medio_cent)), h("span", { class: "detalle" }, plural(r.tickets, "ticket cobrado", "tickets cobrados"))),
+    h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Ocupación de la agenda"), h("strong", {}, r.ocupacion_pct === null ? "—" : `${r.ocupacion_pct} %`), h("span", { class: "detalle" }, "Horas con cita sobre las abiertas")),
+    h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Clientes atendidos"), h("strong", {}, String(cl.atendidos)), h("span", { class: "detalle" }, `${cl.nuevos} nuevos · ${cl.recurrentes} que repiten`)));
+  const vacio = r.total_cent === 0 && !r.serie.puntos.some((p) => p.tickets);
+  const tituloPeriodo = h("p", { class: "solo-imprimir" }, `${estado.cat.centro.nombre} · Informe ${rangoFechas(r.desde, r.hasta)}`);
+  if (vacio) {
+    return h("div", {}, filtros, tituloPeriodo, kpis, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Sin cobros en estas fechas"),
+      h("span", {}, "Los informes salen de lo cobrado en caja y de la agenda. Elige otro periodo o cobra la primera cita."),
+      h("button", { type: "button", onclick: () => muestra("caja") }, "Ir a la caja")));
+  }
+  const maxProf = Math.max(1, ...r.profesionales.map((p) => p.total_cent));
+  const profesionales = h("section", { class: "tarjeta" },
+    h("div", { class: "titulo-bloque" }, h("h2", {}, "Por profesional"), csv("profesionales")),
+    h("p", { class: "tenue pequeno" }, h("span", { class: "muestra muestra-servicio" }), " Servicios y bonos  ", h("span", { class: "muestra muestra-producto" }), " Producto"),
+    h("div", { class: "lista-barras" }, r.profesionales.map((p) => h("div", { class: "fila-barra", style: colorPersona(p.persona_id) },
+      h("span", { class: "nombre-barra" }, h("strong", {}, p.persona), p.persona_id === null ? h("span", { class: "tenue pequeno" }, "Bonos y ventas sueltas") : h("span", { class: "tenue pequeno" }, plural(p.citas_hechas, "cita hecha", "citas hechas"))),
+      barraHorizontal([[p.servicios_cent, "servicio"], [p.productos_cent, "producto"]], maxProf),
+      h("span", { class: "num importe" }, euros(p.total_cent))))));
+  const ocupacion = h("section", { class: "tarjeta" },
+    h("div", { class: "titulo-bloque" }, h("h2", {}, "Ocupación"), csv("ocupacion")),
+    r.ocupacion.length ? h("div", { class: "lista-barras" }, r.ocupacion.map((o) => h("div", { class: "fila-barra" },
+      h("span", { class: "nombre-barra" }, h("strong", {}, o.persona), h("span", { class: "tenue pequeno" }, `${(o.minutos_ocupados / 60).toFixed(1).replace(".", ",")} h de ${(o.minutos_abiertos / 60).toFixed(0)} h${o.no_vino ? ` · ${plural(o.no_vino, "no vino", "no vinieron")}` : ""}`)),
+      h("div", { class: "barra-h pista", role: "progressbar", "aria-valuenow": o.ocupacion_pct, "aria-valuemin": 0, "aria-valuemax": 100, "aria-label": `Ocupación de ${o.persona}` }, h("span", { class: "servicio", style: `width:${Math.min(100, o.ocupacion_pct)}%` })),
+      h("span", { class: "num importe" }, `${o.ocupacion_pct} %`))))
+      : h("p", { class: "vacio" }, "Nadie del equipo tiene horario abierto en estas fechas."));
+  const maxServ = Math.max(1, ...r.servicios.map((x) => x.total_cent));
+  const servicios = h("section", { class: "tarjeta" },
+    h("div", { class: "titulo-bloque" }, h("h2", {}, "Servicios"), csv("servicios")),
+    h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-gestion tabla-informe" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Servicio"), h("th", { class: "num" }, "Veces"), h("th", { class: "num" }, "Facturado"), h("th", { class: "col-barra" }, ""))),
+      h("tbody", {}, r.servicios.slice(0, 12).map((x) => h("tr", {},
+        h("td", {}, x.servicio), h("td", { class: "num" }, String(x.veces), x.con_bono ? h("span", { class: "tenue pequeno bloque" }, `${x.con_bono} con bono`) : null),
+        h("td", { class: "num importe" }, euros(x.total_cent)), h("td", { class: "col-barra" }, barraHorizontal([[x.total_cent, "servicio"]], maxServ))))))),
+    r.servicios.length > 12 ? h("p", { class: "tenue pequeno" }, `Y ${plural(r.servicios.length - 12, "servicio más", "servicios más")} en el CSV.`) : null);
+  const productos = r.productos.length ? h("section", { class: "tarjeta" },
+    h("div", { class: "titulo-bloque" }, h("h2", {}, "Producto vendido"), csv("productos")),
+    h("table", { class: "tabla-gestion tabla-informe" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Producto"), h("th", { class: "num" }, "Unidades"), h("th", { class: "num" }, "Facturado"))),
+      h("tbody", {}, r.productos.slice(0, 8).map((x) => h("tr", {}, h("td", {}, x.producto), h("td", { class: "num" }, String(x.unidades)), h("td", { class: "num importe" }, euros(x.total_cent))))))) : null;
+  const pctNuevos = cl.atendidos ? Math.round((100 * cl.nuevos) / cl.atendidos) : 0;
+  const clientes = h("section", { class: "tarjeta" },
+    h("h2", {}, "Clientes"),
+    h("div", { class: "cifras-dobles" },
+      h("div", {}, h("strong", {}, String(cl.nuevos)), h("span", { class: "tenue" }, "Primera visita")),
+      h("div", {}, h("strong", {}, String(cl.recurrentes)), h("span", { class: "tenue" }, "Ya habían venido"))),
+    h("div", { class: "barra-h pista", role: "img", "aria-label": `${pctNuevos} % nuevos` }, h("span", { class: "producto", style: `width:${pctNuevos}%` }), h("span", { class: "servicio", style: `width:${100 - pctNuevos}%` })),
+    h("p", { class: "tenue pequeno" }, `${variacion(r.variacion_clientes_pct, ant).textContent}. ${plural(cl.fichas_nuevas, "ficha nueva", "fichas nuevas")} en el periodo.`));
+  const b = r.bonos;
+  const bonos = tieneModulo("bonos") || b.vendidos || b.sesiones_gastadas ? h("section", { class: "tarjeta" },
+    h("h2", {}, "Bonos"),
+    h("div", { class: "cifras-dobles" },
+      h("div", {}, h("strong", {}, String(b.vendidos)), h("span", { class: "tenue" }, `vendidos · ${euros(b.vendidos_cent)}`)),
+      h("div", {}, h("strong", {}, String(b.sesiones_gastadas)), h("span", { class: "tenue" }, "sesiones gastadas"))),
+    h("p", { class: "tenue pequeno" }, `Quedan ${plural(b.sesiones_pendientes, "sesión", "sesiones")} por gastar en bonos vigentes: es trabajo ya cobrado.`)) : null;
+  return h("div", { class: "informe" }, filtros, tituloPeriodo, kpis,
+    h("section", { class: "tarjeta" },
+      h("div", { class: "titulo-bloque" }, h("div", {}, h("h2", {}, r.serie.por === "dia" ? "Facturación por día" : "Facturación por mes"),
+        h("span", { class: "tenue" }, `${rangoFechas(r.desde, r.hasta)} · IVA incluido · tickets no anulados`)), csv("dias")),
+      graficaColumnas(r.serie.puntos, r.serie.por)),
+    h("div", { class: "columnas-informe" }, profesionales, ocupacion, servicios, h("div", { class: "pila" }, clientes, bonos, productos)));
+}
+
+// --- Gastos ---
+async function vistaGastos() {
+  if (!estado.rangoGastos) estado.rangoGastos = periodoInicial();
+  const rg = estado.rangoGastos;
+  const r = await api("GET", `/api/gastos?desde=${rg.desde}&hasta=${rg.hasta}${estado.gastosBorrados ? "&borrados=true" : ""}`);
+  const repinta = () => { if (estado.vista === "informes") pintaInformes(); };
+  const nuevo = h("button", { type: "button", onclick: () => dialogoGasto(null, r, repinta) }, "Apuntar gasto");
+  const filtros = filtrosPeriodo(rg, (n) => { estado.rangoGastos = n; repinta(); },
+    botonCsv(`/api/gastos.csv?desde=${rg.desde}&hasta=${rg.hasta}`, `libro-gastos-${rg.desde}-${rg.hasta}.csv`, "Libro de gastos (CSV)"), nuevo);
+  const t = r.totales;
+  const kpis = h("div", { class: "kpis" },
+    [["Gastos", euros(t.total_cent), "IVA incluido"], ["IVA soportado", euros(t.cuota_cent), "De las facturas de proveedores"],
+      ["Apuntes", String(t.numero), rangoFechas(r.desde, r.hasta)],
+      ["Sin documento", String(r.sin_documento), r.sin_documento ? "Adjunta la factura: la pedirá la gestoría" : "Todos con su factura"]].map(([e, v, d], i) =>
+      h("div", { class: `kpi estatico${i === 3 && r.sin_documento ? " kpi-aviso" : ""}` }, h("span", { class: "tenue" }, e), h("strong", {}, v), h("span", { class: "detalle" }, d))));
+  const abrir = (g) => () => dialogoDetalleGasto(g, r, repinta);
+  const tabla = r.gastos.length ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-gastos" },
+    h("thead", {}, h("tr", {}, h("th", {}, "Fecha"), h("th", {}, "Proveedor"), h("th", {}, "Categoría"), h("th", { class: "num" }, "IVA"), h("th", { class: "num" }, "Total"), h("th", {}, "Factura"))),
+    h("tbody", {}, r.gastos.map((g) => filaClicable({ class: g.borrado_en ? "rectificada" : null }, abrir(g),
+      h("td", { class: "num nowrap" }, fecha(g.fecha)),
+      h("td", { class: "concepto-ticket" }, h("strong", {}, g.proveedor), h("span", { class: "tenue" }, g.borrado_en ? `Borrado: ${g.motivo_borrado}` : (g.concepto || ""))),
+      h("td", {}, h("span", { class: "pastilla gris" }, g.categoria_nombre)),
+      h("td", { class: "num tenue" }, euros(g.cuota_cent)),
+      h("td", { class: "num importe" }, euros(g.total_cent)),
+      h("td", {}, g.tiene_adjunto ? h("span", { class: "pastilla ok" }, "Adjunta") : h("span", { class: "pastilla aviso" }, "Falta")))))))
+    : h("div", { class: "vacio-grande" }, h("strong", {}, "No hay gastos apuntados en estas fechas"),
+      h("span", { class: "tenue" }, "Apunta cada factura de proveedor (alquiler, luz, producto…) con su foto o PDF: el resumen de impuestos sale de aquí."),
+      h("button", { type: "button", onclick: () => dialogoGasto(null, r, repinta) }, "Apuntar el primer gasto"));
+  const maxCat = Math.max(1, ...r.por_categoria.map((c) => c.total_cent));
+  const categorias = h("aside", { class: "tarjeta" }, h("h2", {}, "Por categoría"),
+    r.por_categoria.length ? h("div", { class: "lista-barras" }, r.por_categoria.map((c) => h("div", { class: "fila-barra compacta" },
+      h("span", { class: "nombre-barra" }, h("strong", {}, c.nombre), h("span", { class: "tenue pequeno" }, plural(c.numero, "apunte", "apuntes"))),
+      barraHorizontal([[c.total_cent, "servicio"]], maxCat), h("span", { class: "num importe" }, euros(c.total_cent)))))
+      : h("p", { class: "vacio" }, "Aún no hay gastos."),
+    h("label", { class: "interruptor-fila no-imprimir" }, h("input", { type: "checkbox", checked: estado.gastosBorrados ? true : null, onchange: (ev) => { estado.gastosBorrados = ev.target.checked; repinta(); } }), " Ver también los borrados y corregidos"));
+  return h("div", {}, filtros, kpis, h("div", { class: "caja-dia" }, h("section", { class: "tarjeta" }, tabla), categorias));
+}
+
+function dialogoGasto(g, r, alGuardar) {
+  const categorias = r.categorias;
+  const cat = h("select", { name: "categoria", required: true }, categorias.map((c) => h("option", { value: c.codigo, selected: g && g.categoria === c.codigo ? true : null }, c.nombre)));
+  const iva = h("select", { name: "tipo_iva_bp" }, TIPOS_IVA_GASTO.map(([v, t]) => h("option", { value: String(v), selected: (g ? g.tipo_iva_bp : 2100) === v ? true : null }, t)));
+  const total = h("input", { name: "total", inputmode: "decimal", required: true, autocomplete: "off", placeholder: "0,00", value: g ? euros(g.total_cent).replace(" €", "") : "" });
+  const desglose = h("p", { class: "tenue pequeno desglose-gasto", "aria-live": "polite" });
+  const calcula = () => {
+    const c = aCent(total.value); const bp = Number(iva.value);
+    if (!Number.isFinite(c) || c <= 0) { desglose.textContent = "Escribe el total que pone la factura, IVA incluido."; return; }
+    const base = Math.floor((c * 10000 * 2 + (10000 + bp)) / (2 * (10000 + bp)));
+    desglose.textContent = `Base ${euros(base)} + IVA ${euros(c - base)} = ${euros(c)}`;
+  };
+  total.addEventListener("input", calcula); iva.addEventListener("change", calcula);
+  cat.addEventListener("change", () => { const c = categorias.find((x) => x.codigo === cat.value); if (c && !g) { iva.value = String(c.tipo_iva_bp); calcula(); } });
+  if (!g) { const c = categorias.find((x) => x.codigo === cat.value); iva.value = String(c ? c.tipo_iva_bp : 2100); }
+  calcula();
+  const proveedores = [...new Set(r.gastos.map((x) => x.proveedor))].sort();
+  const lista = h("datalist", { id: "proveedores-gasto" }, proveedores.map((p) => h("option", { value: p })));
+  const archivo = h("input", { type: "file", name: "documento", accept: "application/pdf,image/jpeg,image/png,image/webp" });
+  const forma = h("select", { name: "forma_pago" }, h("option", { value: "" }, "Sin indicar"), Object.entries(NOMBRE_FORMA_GASTO).map(([v, t]) => h("option", { value: v, selected: g && g.forma_pago === v ? true : null }, t)));
+  const form = h("form", { class: "form-gasto" },
+    h("h2", {}, g ? "Corregir gasto" : "Apuntar gasto"),
+    g ? h("p", { class: "tenue pequeno" }, "Se apunta como gasto nuevo y el anterior queda borrado con su motivo: nada se pierde.") : null,
+    h("div", { class: "fila fila-fecha" },
+      h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Fecha de la factura"), campoFecha("fecha", g ? g.fecha : hoyISO(), { etiqueta: "Fecha de la factura", hasta: hoyISO() })),
+      h("label", {}, "Categoría", cat)),
+    h("label", {}, "Proveedor", h("input", { name: "proveedor", required: true, maxlength: 120, list: "proveedores-gasto", autocomplete: "off", value: g ? g.proveedor : "" }), lista),
+    h("label", {}, "Concepto", h("input", { name: "concepto", maxlength: 200, value: g && g.concepto ? g.concepto : "", placeholder: "Por ejemplo: pedido de tintes de noviembre" })),
+    h("div", { class: "fila" }, h("label", {}, "Total con IVA (€)", total), h("label", {}, "IVA de la factura", iva)),
+    desglose,
+    h("div", { class: "fila" },
+      h("label", {}, "Número de factura", h("input", { name: "numero_factura", maxlength: 40, value: g && g.numero_factura ? g.numero_factura : "" })),
+      h("label", {}, "Forma de pago", forma)),
+    r.puede_adjuntar ? h("label", {}, g && g.tiene_adjunto ? "Factura (PDF o foto; si no eliges otra, se queda la que tenía)" : "Factura (PDF o foto)", archivo)
+      : h("p", { class: "tenue pequeno" }, "Para adjuntar facturas, el programa necesita su carpeta de archivos."),
+    h("p", { class: "tenue pequeno" }, "Si la factura lleva dos tipos de IVA, apúntala en dos líneas."),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, g ? "Guardar corrección" : "Apuntar gasto")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const c = aCent(total.value);
+    if (!Number.isFinite(c) || c <= 0) throw new Error("Escribe el total de la factura, por ejemplo 145,20.");
+    const fich = archivo.files && archivo.files[0];
+    if (fich && fich.size > 8 * 1024 * 1024) throw new Error("La factura pasa de 8 MB: haz la foto más pequeña o guarda el PDF de nuevo.");
+    const cuerpo = { fecha: valor(form, "fecha"), categoria: cat.value, proveedor: valor(form, "proveedor"), concepto: valor(form, "concepto") || null,
+      numero_factura: valor(form, "numero_factura") || null, total_cent: c, tipo_iva_bp: Number(iva.value), forma_pago: forma.value || null,
+      adjunto_base64: fich ? await leeArchivo(fich) : null };
+    await api("POST", g ? `/api/gastos/${g.id}/corregir` : "/api/gastos", cuerpo);
+    cierraDialogo(); avisa(g ? "Gasto corregido." : `Gasto apuntado: ${euros(c)}.`); alGuardar();
+  }));
+  abreDialogo(form);
+  form.elements.proveedor.focus();
+}
+
+async function dialogoDetalleGasto(g, r, alCambiar) {
+  let vista = null;
+  if (g.tiene_adjunto) {
+    const resp = await fetch(`/api/gastos/${g.id}/documento`, { headers: { Authorization: "Bearer " + estado.token } });
+    if (resp.ok) {
+      const blob = await resp.blob();
+      if (blob.type.startsWith("image/")) vista = h("img", { class: "documento-gasto", src: URL.createObjectURL(blob), alt: `Factura de ${g.proveedor}` });
+    }
+  }
+  const datos = [["Fecha", fecha(g.fecha)], ["Categoría", g.categoria_nombre], ["Concepto", g.concepto || "—"], ["Número de factura", g.numero_factura || "—"],
+    ["Base", euros(g.base_cent)], [`IVA (${porcentaje(g.tipo_iva_bp)})`, euros(g.cuota_cent)], ["Total", euros(g.total_cent)],
+    ["Forma de pago", NOMBRE_FORMA_GASTO[g.forma_pago] || "—"], ["Apuntado", `${fechaHora(g.apuntado_en.slice(0, 16))} por ${g.apuntado_por}`]];
+  abreDialogo(h("h2", {}, g.proveedor),
+    g.borrado_en ? h("p", { class: "alerta" }, `Borrado el ${fechaHora(g.borrado_en.slice(0, 16))}: ${g.motivo_borrado}. No cuenta en los totales.`) : null,
+    h("dl", { class: "cuenta-efectivo datos-gasto" }, datos.map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v)))),
+    vista,
+    h("div", { class: "acciones" },
+      g.tiene_adjunto ? h("button", { type: "button", class: "secundario", onclick: intenta(() => descargaApi(`/api/gastos/${g.id}/documento`, `factura-gasto-${g.id}${vista ? "" : ".pdf"}`, "Factura descargada.")) }, "Descargar factura") : h("span", { class: "pastilla aviso" }, "Sin factura adjunta"),
+      g.borrado_en ? null : h("button", { type: "button", class: "secundario peligro-suave", onclick: () => dialogoBorrarGasto(g, alCambiar) }, "Borrar"),
+      g.borrado_en ? null : h("button", { type: "button", class: "secundario", onclick: () => dialogoGasto(g, r, alCambiar) }, "Corregir"),
+      h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
+}
+
+function dialogoBorrarGasto(g, alCambiar) {
+  const form = h("form", {},
+    h("h2", {}, "Borrar este gasto"),
+    h("ul", { class: "efectos" }, h("li", {}, `${g.proveedor} · ${euros(g.total_cent)} del ${fecha(g.fecha)}`), h("li", {}, "Deja de contar en los totales y en el resumen de impuestos."), h("li", {}, "Queda guardado con el motivo: se puede ver con «Ver también los borrados».")),
+    h("label", {}, "Motivo", h("input", { name: "motivo", required: true, minlength: 3, maxlength: 200, placeholder: "Por ejemplo: apuntado dos veces" })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Volver"), h("button", { type: "submit", class: "peligro" }, "Borrar gasto")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    await api("POST", `/api/gastos/${g.id}/borrar`, { motivo: valor(form, "motivo") });
+    cierraDialogo(); avisa("Gasto borrado. Sigue guardado con su motivo."); alCambiar();
+  }));
+  abreDialogo(form);
+  form.elements.motivo.focus();
+}
+
+// --- Impuestos (orientativo) ---
+async function vistaImpuestos() {
+  const hoy = hoyISO();
+  if (!estado.trimestre) estado.trimestre = { anio: Number(hoy.slice(0, 4)), t: Math.floor((Number(hoy.slice(5, 7)) - 1) / 3) + 1 };
+  const tr = estado.trimestre;
+  const r = await api("GET", `/api/impuestos?anio=${tr.anio}&trimestre=${tr.t}`);
+  const repinta = () => { if (estado.vista === "informes") pintaInformes(); };
+  const anioHoy = Number(hoy.slice(0, 4));
+  const anios = h("select", { class: "anio-impuestos", "aria-label": "Año", onchange: (ev) => { estado.trimestre = { ...tr, anio: Number(ev.target.value) }; repinta(); } },
+    [anioHoy, anioHoy - 1, anioHoy - 2].map((a) => h("option", { value: String(a), selected: a === tr.anio ? true : null }, String(a))));
+  const filtros = h("div", { class: "filtros-agenda filtros-facturas no-imprimir" },
+    h("div", { class: "chips" }, [1, 2, 3, 4].map((t) => h("button", { type: "button", class: `chip${tr.t === t ? " activa" : ""}`, "aria-pressed": String(tr.t === t), onclick: () => { estado.trimestre = { ...tr, t }; repinta(); } }, `${t}.º trimestre`))),
+    anios,
+    botonCsv(`/api/impuestos.csv?anio=${tr.anio}&trimestre=${tr.t}`, `resumen-${tr.anio}-${tr.t}T.csv`, "Para la gestoría (CSV)"),
+    h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF"));
+  const fila = (k, v, clase = "") => h("div", { class: clase }, h("dt", {}, k), h("dd", {}, v));
+  const exenta = r.situacion_iva === "exenta";
+  const iva = h("section", { class: "tarjeta" },
+    h("h2", {}, "IVA del trimestre"),
+    h("p", { class: `aviso-impuestos ${r.situacion_iva === "con_iva" ? "" : "ambar"}` }, r.aviso),
+    h("dl", { class: "cuenta-efectivo cuenta-impuestos" },
+      fila(`Ventas con IVA (base, al ${porcentaje(r.ventas.tipo_iva_bp)})`, euros(r.ventas.base_cent)),
+      fila("IVA de tus ventas (repercutido)", euros(r.iva_repercutido_cent)),
+      r.ventas.exento_cent ? fila("Ventas exentas de IVA", euros(r.ventas.exento_cent)) : null,
+      fila("IVA de tus gastos (soportado)", euros(r.iva_soportado_cent)),
+      exenta ? null : fila(r.situacion_iva === "mixta" ? "Resultado sin aplicar la prorrata" : "Resultado orientativo", euros(r.resultado_iva_cent), "total")),
+    h("p", { class: "tenue pequeno" }, `Plazo habitual del modelo 303 de este trimestre: ${r.plazo_303}.`));
+  const cuentas = h("section", { class: "tarjeta" },
+    h("h2", {}, "Ingresos y gastos"),
+    h("dl", { class: "cuenta-efectivo cuenta-impuestos" },
+      fila("Ingresos sin IVA", euros(r.ingresos_cent)),
+      fila(exenta ? "Gastos (con su IVA, que no se recupera)" : "Gastos sin IVA", euros(r.gastos_cent)),
+      fila("Diferencia del trimestre", euros(r.diferencia_cent), `total ${r.diferencia_cent < 0 ? "negativo" : ""}`),
+      fila(`Acumulado del año (${rangoFechas(r.acumulado.desde, r.acumulado.hasta)})`, euros(r.acumulado.diferencia_cent))),
+    h("p", { class: "tenue pequeno" }, "La diferencia acumulada es la base que suele mirar la gestoría para el pago fraccionado si el centro es de un autónomo; aquí no se calcula."));
+  const maxCat = Math.max(1, ...r.gastos_por_categoria.map((c) => c.total_cent));
+  const cats = h("section", { class: "tarjeta" },
+    h("div", { class: "titulo-bloque" }, h("h2", {}, "Gastos del trimestre"), h("button", { type: "button", class: "secundario no-imprimir", onclick: () => { estado.pestanaInformes = "gastos"; estado.rangoGastos = { clave: null, desde: r.desde, hasta: r.hasta < hoy ? r.hasta : hoy }; pintaInformes(); } }, "Ver los gastos")),
+    r.gastos_por_categoria.length ? h("div", { class: "lista-barras" }, r.gastos_por_categoria.map((c) => h("div", { class: "fila-barra compacta" },
+      h("span", { class: "nombre-barra" }, h("strong", {}, c.nombre), h("span", { class: "tenue pequeno" }, `IVA ${euros(c.cuota_cent)}`)),
+      barraHorizontal([[c.total_cent, "producto"]], maxCat), h("span", { class: "num importe" }, euros(c.total_cent)))))
+      : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin gastos apuntados en este trimestre"), h("span", { class: "tenue" }, "Sin gastos, el resumen solo cuenta las ventas."),
+        h("button", { type: "button", onclick: () => { estado.pestanaInformes = "gastos"; pintaInformes(); } }, "Apuntar gastos")));
+  return h("div", { class: "informe" }, filtros,
+    h("p", { class: "solo-imprimir" }, `${estado.cat.centro.nombre} · Resumen del ${tr.t}.º trimestre de ${tr.anio}`),
+    h("div", { class: "aviso-orientativo" }, h("strong", {}, r.nota.split(":")[0] + ":"), r.nota.slice(r.nota.indexOf(":") + 1)),
+    h("div", { class: "columnas-informe" }, iva, cuentas), cats);
 }

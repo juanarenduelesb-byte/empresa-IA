@@ -14,8 +14,12 @@ if [ -z "$SECTOR" ]; then
   read -r -t 20 OPCION || true
   case "$OPCION" in 2) SECTOR=estetica ;; 3) SECTOR=dental ;; *) SECTOR=peluqueria ;; esac
 fi
+RED=""
+echo ""; echo "¿También en tablets y móviles por la wifi (solo en una wifi privada)?  s) sí   (Enter = solo este ordenador)"
+read -r -t 20 WIFI || true
+case "$WIFI" in s|S|si|sí|Sí) RED="--red"; echo "En la tablet: Gestión › Tablets y móviles tiene el código QR para entrar." ;; esac
 echo ""
 echo "Abriendo la demo de $SECTOR. Entra como Sara Pons (PIN 3691) o Laura Méndez (PIN 2580)."
 ( sleep 3; open "http://127.0.0.1:8765/" ) &
 cd servicios/clinicas-y-centros/programa
-python3 -m centros --demo --sector "$SECTOR"
+python3 -m centros --demo --sector "$SECTOR" $RED

@@ -39,7 +39,29 @@ Código del núcleo común de los ocho programas de la familia ([arquitectura](.
 | `centros/correo.py` | Correo de los avisos en **modo de prueba**: compone el mensaje entero con la librería estándar `email` y lo guarda en la bandeja; no sale del ordenador |
 | `centros/migraciones/0005_facturacion.sql` | Series, facturas y sus líneas (sin cambios ni borrado), configuración fiscal (VERI*FACTU solo desactivado) y registro de facturación preparado |
 | `centros/facturacion.py` | Factura simplificada y completa de un ticket, rectificativa por diferencias, desglose de IVA y exención, libro de facturas en CSV |
+| `centros/migraciones/0014_importar_exportar.sql` | Importaciones con lo que dio de alta cada una (para deshacerla) y registro de exportaciones (sin cambios ni borrado) |
+| `centros/importar.py` | Importar clientes, servicios, productos y bonos pendientes desde CSV o Excel: columnas por su título, vista previa fila a fila, todo o nada y deshacer (C1) |
+| `centros/exportar.py` | Exportar todo el centro en un ZIP con hojas CSV, `centro.json`, tablas y archivos, sin los PIN (C1) |
+| `centros/migraciones/0015_espera_y_plan_cobro.sql` | Lista de espera y enlace de cada línea del ticket con el tratamiento del plan dental que cobra (C2) |
+| `centros/espera.py` | Lista de espera: apuntar, a quién le cabe un hueco que se libera (por orden de llegada), avisar, dar la cita y quitar (C2, N6) |
+| `centros/qr.py` | Códigos QR sin librerías (norma ISO/IEC 18004, modo byte, nivel M, versiones 1 a 10) para entrar desde la tablet (C2, N21) |
 | `centros/verifactu.py` | Interfaz de VERI*FACTU desactivada: sin formato hasta leer la especificación oficial de la AEAT |
+
+## Importar y exportar (C1)
+- Solo dirección, en Gestión › Importar y exportar. Orden recomendado: servicios y productos, clientes y después bonos (un bono se enlaza con su cliente por teléfono o, si no, por nombre y apellidos, y con su servicio por el nombre, sin tildes ni mayúsculas).
+- Nada se guarda hasta «Importar»: antes se ve cada fila con «Entra», «Ya estaba» (cliente con el mismo teléfono, correo o, sin ninguno de los dos, el mismo nombre; servicio o producto con el mismo nombre) o «No entra» con el motivo. Importar es todo o nada.
+- Importes como los escribe cada programa (25,50 · 25.50 € · 1.234,50), duraciones en minutos u horas (45 · 1 h 30 min · 1:30), fechas 25/03/1990, 25/03/90 o AAAA-MM-DD. Un bono pasado no es una venta: no hace ticket ni cuenta en la caja.
+- **Deshacer** quita lo que entró y nadie ha usado. Lo usado (cliente con cita, cobro, firma o ficha abierta; bono con sesiones gastadas aquí) se queda y se dice cuál. Un producto que entró con stock no se puede borrar (sus movimientos no se borran nunca): se deja a cero con su ajuste, se desactiva y su nombre queda libre.
+- **Exportar** da un ZIP con `clientes.csv`, `servicios.csv`, `productos.csv`, `bonos.csv`, `citas.csv` y `ventas.csv` (`;`, coma decimal, fechas en español; los cuatro primeros se vuelven a importar tal cual), `centro.json` y `tablas/` con todas las tablas, y `archivos/` con fotos y documentos. Sin los PIN. Cada exportación queda apuntada y no se borra.
+
+## Lista de espera, tablets y detalles (C2)
+- **Lista de espera** (Agenda › «Lista de espera», con cuántos esperan): cliente, servicio, con quién (o cualquiera), desde y hasta qué día y mañana, tarde o cualquier hora, con nota. Un cliente no está dos veces esperando el mismo servicio. «Buscar hueco» en cada apunte enseña las horas libres que encajan con lo que pidió y «Dar la cita» la crea con las reglas de siempre y lo saca de la lista. También se apunta desde «Buscar hueco» cuando ninguna hora le viene bien.
+- **Al anular una cita** el programa enseña el hueco libre y a quién de la lista le cabe, **por orden de llegada**: misma persona (o le vale cualquiera), día dentro de lo que pidió, franja, horario y sala libres, comprobado como si se diera la cita. «Avisar por WhatsApp» abre el mensaje listo con el día y la hora y apunta que se avisó (nada se envía solo); «Dar la cita» la reserva. Un hueco que ya ha pasado no propone a nadie. API: `GET/POST /api/espera`, `GET /api/espera/candidatos?inicio=&persona_id=`, `POST /api/espera/{id}/avisado|citar|quitar`; `POST /api/citas/{id}/anular` devuelve el hueco y los candidatos.
+- **Tablets y móviles** (Gestión › Tablets y móviles, recepción y dirección): si el programa se abrió en la wifi (`--red`, o «s» en el `.command`), enseña la dirección y un **código QR** para entrar apuntando con la cámara, con los pasos y el aviso de usarlo solo en la wifi privada. Si no, explica cómo abrirlo en la wifi. El QR lo genera `qr.py` (sin librerías): la prueba lo compara con uno leído por un lector real (OpenCV) y, si OpenCV está instalado, lo vuelve a leer.
+- **Fechas y horas con desplegables** en todas las pantallas (día, mes con nombre y año; hora de 24 h de 5 en 5 minutos): ya no salen en el formato del sistema («12/04/2026 10:00 AM» en un ordenador en inglés). Un 31 de febrero se corrige solo.
+- **«Por cobrar» en «Hoy»** cuenta lo de hoy y lo atrasado («18,00 € · 1 de otro día»), coherente con el aviso de al lado.
+- **Pantalla del PIN:** cuatro círculos que se rellenan al teclear y una pista («Hola, Sara. Teclea tu PIN.»), sin huecos vacíos.
+- **Dental, lo hecho con su cobro:** cada línea del ticket puede llevar el tratamiento del plan que cobra (`plan_linea_id`). En la ficha, «Hecho sin cobrar» con el total y «Cobrar lo hecho» (o «Cobrar» en cada uno) llevan a la caja los tratamientos con el precio y la exención del presupuesto aceptado; lo cobrado sale «✓ Cobrado». No se cobra dos veces, ni de otro paciente, ni lo no aceptado; anular el ticket lo deja otra vez sin cobrar.
 
 ## Horario, festivos y ausencias (B2)
 - El **horario del centro** son tramos por día de la semana (hasta 4 por día, sin pisarse). Cambiarlo no anula nada: la pantalla avisa de las citas pendientes que quedan fuera.
@@ -53,7 +75,7 @@ Código del núcleo común de los ocho programas de la familia ([arquitectura](.
 
 1. Clona el repositorio una vez con GitHub Desktop.
 2. Haz doble clic en **`Probar programa de centros.command`** (en la raíz del repositorio): actualiza si puede, prepara Python la primera vez, pregunta el sector y abre el navegador.
-3. Cada doble clic se actualiza solo desde GitHub (si no puede, sigue con la versión que tienes). Pregunta qué demo abrir: peluquería, estética o dental.
+3. Cada doble clic se actualiza solo desde GitHub (si no puede, sigue con la versión que tienes). Pregunta qué demo abrir: peluquería, estética o dental, y si se abre también para tablets y móviles por la wifi.
 
 ## Reglas que conviene saber
 - **Un archivo = un centro.** El programa se instala en el ordenador del centro y no hay varios clientes en la misma base, así que no hace falta separar por cliente dentro de ella.
@@ -158,7 +180,7 @@ Abre http://127.0.0.1:8765/ en el navegador. La demo crea un centro completo e i
 python3 -m centros --demo --red
 ```
 
-La consola dice la dirección (`http://IP-del-ordenador:8765/`). Sin `--red` solo escucha en el propio ordenador (127.0.0.1). Si el ordenador tiene cortafuegos, hay que dejar pasar ese puerto.
+La consola dice la dirección (`http://IP-del-ordenador:8765/`) y Gestión › Tablets y móviles enseña el código QR para entrar con la cámara. Sin `--red` solo escucha en el propio ordenador (127.0.0.1). Si el ordenador tiene cortafuegos, hay que dejar pasar ese puerto.
 
 **Con una base propia** (sin demo): `python3 -m centros --base centro.sqlite`. La primera vez enseña el primer arranque: sector, nombre del centro y equipo con PIN.
 
@@ -171,6 +193,17 @@ La consola dice la dirección (`http://IP-del-ordenador:8765/`). Sin `--red` sol
 - En la ficha, según el sector: fórmula de color; consentimientos («Firmar en la tablet»: se lee el documento, el cliente firma con el dedo y se guarda; se abre como documento imprimible, se guarda como PDF y se retira con motivo); notas de cada sesión; fotos antes y después lado a lado (en la tablet abre la cámara).
 - Gestión (B2). **Dirección** tiene pestañas para todo el centro: **Equipo** (alta con rol, PIN y comisiones; cambiar rol, comisión, agenda y PIN; horario propio de cada persona; dar de baja y volver a dar de alta), **Servicios** (nombre, duración, precio, si necesita sala, si va exento de IVA y qué consentimiento pide; dar de baja), **Productos y stock** (alta con stock inicial y mínimo, entrada y recuento con motivo, aviso «Pedir»), **Horario y festivos** (horario de la semana con mañana y tarde, «copiar el lunes»; festivos del centro y vacaciones o días libres de una persona, de uno o varios días), **Puestos / Cabinas / Gabinetes** (alta, nombre, baja), **Consentimientos** (cambiar el texto de una plantilla, crear una propia, apagarla o volver a la del programa) y **Avisos** (interruptores, días, texto propio con huecos `{nombre}`, `{centro}`… y vista previa; avisos de hoy con botón de WhatsApp que abre el mensaje listo, «Hecho» y «Descartar»), además de **Comisiones**. Recepción ve stock, avisos y sus comisiones; cada profesional, solo sus comisiones.
 - Primer arranque en una pantalla: sector y nombre, equipo con PIN, horario (de lunes a sábado ya puesto) y salas con su nombre (las del sector ya puestas). Todo se cambia después en Gestión.
+
+## Copias de seguridad (C0, noche del 04/12)
+- **Gestión › Copias de seguridad** (solo dirección): carpeta de las copias, cuántos días se guardan, «Hacer una copia ahora», lista de copias y **restaurar** desde la pantalla. Sugiere con un toque las carpetas de Google Drive, OneDrive o Dropbox que ya se sincronizan en el ordenador (en Windows y en Mac) y crea dentro «Copias del centro».
+- **Cómo se copia:** con la API de copia en caliente de SQLite (`sqlite3.Connection.backup`, la que recomienda SQLite), nunca copiando el archivo con el programa abierto. Primero con un nombre temporal; se **comprueba que abre** (integridad, versión y centro) y solo entonces toma su nombre `centro-AAAAMMDD-HHMMSS-motivo.sqlite`. Es un solo archivo, sin `-wal` ni `-shm`, para que el sincronizador no suba nada a medias.
+- **Cuándo:** cada noche desde las 21:00 si el programa está abierto; si la última tiene más de un día (el ordenador estuvo apagado), en cuanto arranca; **antes de cada actualización** (si el programa trae migraciones nuevas, copia antes de tocar la base); y a mano.
+- **Cuánto:** 30 días por defecto (de 15 a 365); las 5 últimas no se borran nunca.
+- **Fotos y documentos** de las fichas se copian a `archivos/` dentro de la carpeta, solo los que falten (van por huella).
+- **Restaurar** comprueba la copia, guarda antes el estado de ese momento («Estado justo antes de restaurar», para deshacerlo), vuelca la copia, aplica las migraciones que le falten y cierra todas las sesiones. Dónde y cuánto se guarda no vuelve atrás con los datos.
+- **Registro:** cada copia y cada restauración, con quién la hizo, en `registro-copias.txt` dentro de la carpeta.
+- **Aviso en «Hoy»** para recepción y dirección si no hay copias o la última tiene más de 2 días.
+- **Sin cifrar todavía:** las copias salen a la nube del centro tal cual. Propuesta en D-042 (no instalada).
 
 ## Seguridad del programa (C2)
 - **PIN por persona** con hash (C1). Tras 5 PIN incorrectos seguidos, esa persona y ese dispositivo quedan 5 minutos sin poder entrar.
@@ -186,8 +219,7 @@ La consola dice la dirección (`http://IP-del-ordenador:8765/`). Sin `--red` sol
 - **Revisión legal de las plantillas de consentimiento** y de si el recordatorio de cita necesita permiso; hasta entonces el documento dice «borrador, no usar con clientes reales».
 - Borrar fotos o documentos de una ficha (derecho de supresión) y qué pasa con los consentimientos al borrar un cliente: hoy no se borra nada.
 - Las fotos van sin cifrar en la carpeta, igual que la base (ver abajo).
-- **Cifrar la base y las copias.** El PIN va con hash, pero un PIN de 4 cifras se adivina en poco tiempo si alguien se lleva el archivo. Hay que cifrar el archivo (SQLCipher u otra opción) y eso es tecnología nueva: necesita decisión antes.
-- **HTTPS en la red local** para usar tablets con datos reales (sobre todo en dental): necesita decidir cómo se crea y se instala el certificado en cada centro.
-- Lista de espera.
+- **Cifrar la base y las copias.** El PIN va con hash, pero un PIN de 4 cifras se adivina en poco tiempo si alguien se lleva el archivo o la copia de la nube. Propuesta con comparativa y fuentes en D-042 (`DECISIONS.md`), pendiente de Juan.
+- **HTTPS en la red local** para usar tablets con datos reales (sobre todo en dental): propuesta en D-042 (certificado propio del centro servido por uvicorn).
 - Devoluciones parciales (hoy se anula el ticket entero) y anular tickets de un día con la caja ya cerrada.
 - **VERI*FACTU** con la especificación oficial de la AEAT (ver Facturación).

@@ -32,6 +32,7 @@ class Linea:
     bono_id: int | None = None  # pagar el servicio con una sesión de este bono
     sesiones: int | None = None  # solo para vender un bono
     caduca: str | None = None  # solo para vender un bono
+    plan_linea_id: int | None = None  # dental: el tratamiento del plan que se cobra (idea 4 del 04/12)
 
 
 @dataclass
@@ -72,18 +73,49 @@ def _linea_servicio(conn, ln: Linea, cliente_id: int | None, momento: str):
                         " WHERE l.cita_id = ? AND t.anulado = 0", (ln.cita_id,)).fetchone():
             raise DatoNoValido("Esa cita ya está cobrada.")
         persona = persona or cita["persona_id"]
+    plan = _linea_plan(conn, ln, cliente_id) if ln.plan_linea_id is not None else None
     if ln.bono_id is not None:
+        if plan is not None:
+            raise DatoNoValido("Un tratamiento del plan no se paga con sesiones de bono.")
         if ln.cita_id is None and cliente_id is None:
             raise DatoNoValido("Para gastar una sesión de bono, elige el cliente del ticket.")
         bonos.descontar_sesion(conn, ln.bono_id, ln.cita_id, cliente_id=cliente_id, servicio_id=ln.ref_id,
                                fecha=momento)
         precio = 0
+    elif plan is not None:  # el precio del presupuesto aceptado, salvo que se cambie a mano (descuento)
+        precio = plan["precio_cent"] if ln.precio_unit_cent is None else ln.precio_unit_cent
     else:
         precio = servicio["precio_cent"] if ln.precio_unit_cent is None else ln.precio_unit_cent
     if ln.cita_id is not None:
         conn.execute("UPDATE cita SET estado = 'hecha' WHERE id = ?", (ln.cita_id,))
+    if plan is not None:
+        persona = persona or plan["hecha_por"]
+        return plan["descripcion"], precio, persona
     nombre = servicio["nombre"] + (" · sesión de bono" if ln.bono_id is not None else "")
     return nombre, precio, persona
+
+
+def _linea_plan(conn, ln: Linea, cliente_id: int | None) -> sqlite3.Row:
+    """Comprueba que el tratamiento del plan se puede cobrar en este ticket y lo devuelve."""
+    if cliente_id is None:
+        raise DatoNoValido("Para cobrar un tratamiento del plan, elige el paciente del ticket.")
+    if ln.cantidad != 1:
+        raise DatoNoValido("Cada tratamiento del plan se cobra en su propia línea.")
+    fila = conn.execute(
+        "SELECT l.*, pt.cliente_id, pt.estado AS estado_plan FROM plan_linea l"
+        " JOIN plan_tratamiento pt ON pt.id = l.plan_id WHERE l.id = ?", (ln.plan_linea_id,)).fetchone()
+    if not fila:
+        raise NoEncontrado(f"No existe el tratamiento {ln.plan_linea_id} del plan.")
+    if fila["cliente_id"] != cliente_id:
+        raise DatoNoValido("Ese tratamiento es del plan de otro paciente.")
+    if fila["estado"] not in ("aceptada", "hecha"):
+        raise DatoNoValido("Solo se cobra lo que el paciente ha aceptado.")
+    if fila["servicio_id"] != ln.ref_id:
+        raise DatoNoValido("La línea no es del servicio de ese tratamiento.")
+    if conn.execute("SELECT 1 FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
+                    " WHERE l.plan_linea_id = ? AND t.anulado = 0", (ln.plan_linea_id,)).fetchone():
+        raise DatoNoValido("Ese tratamiento ya está cobrado.")
+    return fila
 
 
 def _linea_producto(conn, ln: Linea):
@@ -110,9 +142,12 @@ def _comision_bp(conn, persona_id: int | None, tipo: str) -> int | None:
 
 
 def _exento_iva(conn, ln: Linea) -> int:
-    """Marca de exención del servicio al cobrar (servicios y bonos); los productos llevan IVA."""
+    """Marca de exención del servicio al cobrar (servicios y bonos); los productos llevan IVA. Un tratamiento del
+    plan lleva la del presupuesto que aceptó el paciente."""
     if ln.tipo == "producto":
         return 0
+    if ln.plan_linea_id is not None:
+        return conn.execute("SELECT exento_iva FROM plan_linea WHERE id = ?", (ln.plan_linea_id,)).fetchone()[0]
     return conn.execute("SELECT exento_iva FROM servicio WHERE id = ?", (ln.ref_id,)).fetchone()["exento_iva"]
 
 
@@ -133,6 +168,10 @@ def cobrar(
             raise DatoNoValido("La cantidad tiene que ser positiva.")
         if ln.precio_unit_cent is not None and ln.precio_unit_cent < 0:
             raise DatoNoValido("El precio no puede ser negativo.")
+        if ln.plan_linea_id is not None and ln.tipo != "servicio":
+            raise DatoNoValido("Un tratamiento del plan se cobra como servicio.")
+    if len({ln.plan_linea_id for ln in lineas if ln.plan_linea_id}) != sum(1 for ln in lineas if ln.plan_linea_id):
+        raise DatoNoValido("El mismo tratamiento del plan está dos veces en el ticket.")
     for p in pagos:
         if p.forma not in FORMAS:
             raise DatoNoValido(f"Forma de pago desconocida: «{p.forma}».")
@@ -188,10 +227,10 @@ def cobrar(
         for ln, descripcion, precio, importe, persona, bono_id in filas:
             conn.execute(
                 "INSERT INTO linea_ticket (ticket_id, tipo, ref_id, descripcion, cantidad, precio_unit_cent,"
-                " total_cent, persona_id, cita_id, bono_id, comision_bp, exento_iva)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                " total_cent, persona_id, cita_id, bono_id, comision_bp, exento_iva, plan_linea_id)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (ticket_id, ln.tipo, ln.ref_id, descripcion, ln.cantidad, precio, importe, persona, ln.cita_id,
-                 bono_id, _comision_bp(conn, persona, ln.tipo), _exento_iva(conn, ln)),
+                 bono_id, _comision_bp(conn, persona, ln.tipo), _exento_iva(conn, ln), ln.plan_linea_id),
             )
             if ln.tipo == "producto":
                 pendiente[ln.ref_id] -= ln.cantidad

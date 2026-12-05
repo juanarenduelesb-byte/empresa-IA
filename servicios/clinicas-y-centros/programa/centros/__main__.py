@@ -13,8 +13,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import db, demo, perfiles
-from .app import crear_app, programar_avisos
+from . import copias, db, demo, perfiles
+from .app import crear_app, programar_avisos, programar_copias
 
 PUERTO = 8765
 
@@ -60,20 +60,27 @@ def main(args: list[str] | None = None) -> int:
         for nombre, rol, pin in r["equipo"]:
             print(f"  {nombre:<18} {rol:<12} PIN {pin}")
     else:
+        previa = copias.antes_de_actualizar(a.base)  # antes de migrar, por si la actualización sale mal
+        if previa:
+            print(f"Copia antes de actualizar: {previa['nombre']}")
         conn = db.abrir(a.base, hilos=True)
         archivos = carpeta_archivos(a.base)
         print(f"Base del centro: {a.base.resolve()}")
         print(f"Fotos y documentos de las fichas: {archivos.resolve()}")
     host = host_para(a.red)
     print(f"Abre http://127.0.0.1:{a.puerto}/ en este ordenador.")
+    direccion = None
     if a.red:
         ip = ip_local()
+        direccion = f"http://{ip}:{a.puerto}/" if ip else None
         print(f"En tablets y móviles de la misma wifi: http://{ip or 'IP-DE-ESTE-ORDENADOR'}:{a.puerto}/")
+        print("O en Gestión › Tablets y móviles, apunta con la cámara de la tablet al código QR.")
         print("Aviso: en la red local el tráfico va sin cifrar. Úsalo solo en la wifi privada del centro.")
     import uvicorn
 
-    app = crear_app(conn, carpeta_archivos=archivos)
+    app = crear_app(conn, carpeta_archivos=archivos, direccion_red=direccion)
     programar_avisos(app)  # los avisos del día se preparan solos (y los de correo salen en modo de prueba)
+    programar_copias(app)  # copia de cada noche a la carpeta elegida en Gestión › Copias (la demo, junto a su base)
     uvicorn.run(app, host=host, port=a.puerto, log_level="warning")
     return 0
 

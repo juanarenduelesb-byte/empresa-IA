@@ -32,13 +32,18 @@ from . import (
     clientes,
     comisiones,
     consentimientos,
+    copias,
     correo,
     db,
+    espera,
+    exportar,
     facturacion,
     formulas,
+    importar,
     odontograma,
     perfiles,
     planes,
+    qr,
     sesiones,
     stock,
     verifactu,
@@ -106,6 +111,22 @@ class Estado:
 
 class _Entrada(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+class EsperaNueva(_Entrada):
+    cliente_id: int
+    servicio_id: int
+    persona_id: int | None = None
+    desde: str = Field(max_length=10)
+    hasta: str | None = Field(default=None, max_length=10)
+    franja: Literal["cualquiera", "manana", "tarde"] = "cualquiera"
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class EsperaCita(_Entrada):
+    inicio: str = Field(max_length=16)
+    persona_id: int
+    sala_id: int | None = None
 
 
 class Arranque(_Entrada):
@@ -177,6 +198,7 @@ class LineaEntrada(_Entrada):
     bono_id: int | None = None
     sesiones: int | None = Field(default=None, ge=1, le=100)
     caduca: str | None = None
+    plan_linea_id: int | None = None
 
 
 class PagoEntrada(_Entrada):
@@ -439,6 +461,28 @@ class PlantillaNombre(_Entrada):
     nombre: str = Field(min_length=1, max_length=80)
 
 
+class CopiasConfig(_Entrada):
+    carpeta: str | None = Field(default=None, max_length=500)
+    dias: int = Field(default=30, ge=7, le=365)
+
+
+class Restaurar(_Entrada):
+    nombre: str = Field(min_length=1, max_length=120)
+    confirmo: Literal[True]
+
+
+class ArchivoImportar(_Entrada):
+    nombre: str = Field(min_length=1, max_length=200)
+    contenido_base64: str = Field(min_length=1, max_length=7_000_000)  # 5 MB en base64
+    hoja: str | None = Field(default=None, max_length=120)
+
+
+class Importacion(ArchivoImportar):
+    tipo: Literal["clientes", "servicios", "productos", "bonos"]
+    columnas: dict[Annotated[str, Field(max_length=60)], Annotated[int, Field(ge=0, le=500)]] = Field(max_length=40)
+    con_titulos: bool = True
+
+
 # --- Ayudas -------------------------------------------------------------------------------------------------
 
 
@@ -536,6 +580,36 @@ def programar_avisos(app: FastAPI, cada_segundos: int = 1800) -> threading.Threa
     return hilo
 
 
+def copia_si_toca(app: FastAPI, ahora: datetime | None = None) -> dict | None:
+    """Hace la copia de la noche si toca (ver `copias.toca_copia_nocturna`). Devuelve la copia o None."""
+    estado = app.state.centros
+    with estado.candado:
+        conn = estado.conn
+        if conn.execute("SELECT 1 FROM centro").fetchone() is None:
+            return None
+        carpeta = copias.carpeta_de(conn)
+        if carpeta is None or not copias.toca_copia_nocturna(conn, ahora):
+            return None
+        return copias.hacer(conn, carpeta, "noche", ahora, app.state.carpeta_archivos,
+                            dias=copias.config(conn)["dias"])
+
+
+def programar_copias(app: FastAPI, cada_segundos: int = 1800) -> threading.Thread:
+    """Hilo del servidor que mira cada media hora si toca la copia de la noche."""
+
+    def bucle() -> None:
+        while True:
+            try:
+                copia_si_toca(app)
+            except Exception as e:  # noqa: BLE001  (se reintenta en la siguiente vuelta; «Hoy» avisa si no hay copias)
+                print(f"No se ha podido hacer la copia de seguridad: {e}")
+            time.sleep(cada_segundos)
+
+    hilo = threading.Thread(target=bucle, name="copias", daemon=True)
+    hilo.start()
+    return hilo
+
+
 _MOTIVOS_VALIDACION = {
     "missing": "falta",
     "string_too_short": "es demasiado corto",
@@ -574,7 +648,8 @@ def explica_validacion(errores: list[dict]) -> str:
     return "Revisa los datos: " + "; ".join(partes[:6]) + "."
 
 
-def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: Path | None = None) -> FastAPI:
+def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: Path | None = None,
+              direccion_red: str | None = None) -> FastAPI:
     """Crea la app sobre una conexión ya abierta y migrada (`db.abrir(ruta, hilos=True)`).
 
     `carpeta_archivos`: dónde se guardan fotos y documentos de las fichas (sin ella, no se pueden subir).
@@ -582,6 +657,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     estado = Estado(conn=conn, reloj=reloj)
     app = FastAPI(title="Programa de centros", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.centros = estado
+    app.state.carpeta_archivos = carpeta_archivos
+    app.state.direccion_red = direccion_red  # «http://IP:puerto/» si se arrancó con --red (tablets por la wifi)
 
     @app.exception_handler(RequestValidationError)
     async def _datos_no_validos(request: Request, exc: RequestValidationError):
@@ -839,8 +916,50 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.post("/api/citas/{cita_id}/anular")
     def anular(cita_id: int, s: Ses, conn: Conn):
+        """Anula la cita y dice a quién de la lista de espera le cabe el hueco que queda libre (N6)."""
         agenda.anular_cita(conn, cita_id)
+        c = conn.execute("SELECT inicio, fin, persona_id, sala_id FROM cita WHERE id = ?", (cita_id,)).fetchone()
+        return {"ok": True, "hueco": dict(c),
+                "espera": espera.candidatos(conn, c["inicio"], c["persona_id"], c["sala_id"])}
+
+    # --- Lista de espera (C2, N6) ---
+
+    @app.get("/api/espera")
+    def ver_espera(s: Ses, conn: Conn):
+        return {"espera": espera.lista(conn, datetime.now().date().isoformat())}
+
+    @app.post("/api/espera", status_code=201)
+    def apuntar_espera(datos: EsperaNueva, s: Ses, conn: Conn):
+        eid = espera.apuntar(conn, datos.cliente_id, datos.servicio_id, s.persona_id, datos.desde, datos.hasta,
+                             datos.persona_id, datos.franja, datos.nota)
+        return {"id": eid}
+
+    @app.get("/api/espera/candidatos")
+    def candidatos_espera(inicio: str, persona_id: int, s: Ses, conn: Conn, sala_id: int | None = None):
+        """A quién avisar para un hueco libre concreto (por ejemplo, uno que se ve libre en la agenda)."""
+        return {"espera": espera.candidatos(conn, inicio[:16], persona_id, sala_id)}
+
+    @app.post("/api/espera/{espera_id}/avisado")
+    def espera_avisado(espera_id: int, s: Ses, conn: Conn):
+        espera.marcar_avisado(conn, espera_id)
         return {"ok": True}
+
+    @app.post("/api/espera/{espera_id}/citar", status_code=201)
+    def espera_citar(espera_id: int, datos: EsperaCita, s: Ses, conn: Conn):
+        return {"id": espera.citar(conn, espera_id, datos.inicio, datos.persona_id, datos.sala_id)}
+
+    @app.post("/api/espera/{espera_id}/quitar")
+    def espera_quitar(espera_id: int, s: Ses, conn: Conn):
+        espera.quitar(conn, espera_id)
+        return {"ok": True}
+
+    # --- Tablets y móviles por la wifi (C2, N21) ---
+
+    @app.get("/api/red")
+    def ver_red(s: Ses):
+        """Dirección para entrar desde otra pantalla de la wifi y su QR (solo si se arrancó con --red)."""
+        url = app.state.direccion_red
+        return {"activa": url is not None, "url": url, "qr_svg": qr.svg(url) if url else None}
 
     @app.post("/api/citas/{cita_id}/llegada")
     def llegada(cita_id: int, s: Ses, conn: Conn):
@@ -913,6 +1032,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                                            and c["estado"] == "pendiente"],
             "avisos_por_mandar": por_mandar,
             "sin_cobrar_anteriores": anteriores,
+            # Recepción y dirección ven si la última copia es vieja; solo dirección puede arreglarlo.
+            "copias": copias.resumen(conn) if s.rol in ROLES_GESTION else None,
         }
 
     @app.get("/api/hueco")
@@ -1713,6 +1834,87 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         direccion(s)
         gestion_mod.volver_a_la_del_programa(conn, datos.nombre)
         return {"plantillas": gestion_mod.plantillas(conn, perfil, todas=True)}
+
+    # --- Copias de seguridad (C0): solo dirección ---
+
+    @app.get("/api/copias")
+    def ver_copias(s: Ses, conn: Conn):
+        direccion(s)
+        carpeta = copias.carpeta_de(conn)
+        return {
+            **copias.config(conn),
+            "carpeta_en_uso": str(carpeta) if carpeta else None,
+            "resumen": copias.resumen(conn),
+            "copias": copias.listar(carpeta),
+            "sugerencias": copias.sugerencias(),
+        }
+
+    @app.put("/api/copias/config")
+    def config_copias(datos: CopiasConfig, s: Ses, conn: Conn):
+        direccion(s)
+        return copias.poner_config(conn, datos.carpeta, datos.dias)
+
+    @app.post("/api/copias", status_code=201)
+    def copia_ahora(s: Ses, conn: Conn):
+        direccion(s)
+        carpeta = copias.carpeta_de(conn)
+        if carpeta is None:
+            raise DatoNoValido("Elige primero la carpeta donde guardar las copias.")
+        return copias.hacer(conn, carpeta, "manual", carpeta_archivos=carpeta_archivos, quien=s.nombre,
+                            dias=copias.config(conn)["dias"])
+
+    @app.post("/api/copias/restaurar", status_code=201)
+    def restaurar_copia(datos: Restaurar, s: Ses, conn: Conn):
+        direccion(s)
+        r = copias.restaurar(conn, datos.nombre, carpeta_archivos, quien=s.nombre)
+        # La base es otra: el sector puede cambiar y las personas o sus PIN también. Todos vuelven a entrar.
+        estado._perfil = None
+        estado.sesiones.clear()
+        return r
+
+    # --- Importar y exportar (C1): solo dirección ---
+
+    def _perfil_o_nada():
+        return estado.perfil()
+
+    @app.post("/api/importar/analizar")
+    def analizar_importacion(datos: ArchivoImportar, s: Ses, conn: Conn):
+        direccion(s)
+        return importar.analizar(datos.contenido_base64, datos.nombre, datos.hoja, _perfil_o_nada())
+
+    @app.post("/api/importar/vista")
+    def vista_importacion(datos: Importacion, s: Ses, conn: Conn):
+        direccion(s)
+        leido = importar.leer(datos.contenido_base64, datos.nombre, datos.hoja)
+        v = importar.vista(conn, datos.tipo, leido["filas"], datos.columnas, datos.con_titulos, _perfil_o_nada())
+        return importar.resumen_vista(v)
+
+    @app.post("/api/importar", status_code=201)
+    def hacer_importacion(datos: Importacion, s: Ses, conn: Conn):
+        direccion(s)
+        leido = importar.leer(datos.contenido_base64, datos.nombre, datos.hoja)
+        return importar.importar(conn, datos.tipo, leido["filas"], datos.columnas, datos.nombre, s.persona_id,
+                                 leido["hoja"], datos.con_titulos, _perfil_o_nada())
+
+    @app.get("/api/importaciones")
+    def ver_importaciones(s: Ses, conn: Conn):
+        direccion(s)
+        return {"importaciones": importar.historial(conn), "exportaciones": exportar.historial(conn)}
+
+    @app.post("/api/importaciones/{importacion_id}/deshacer", status_code=201)
+    def deshacer_importacion(importacion_id: int, s: Ses, conn: Conn):
+        direccion(s)
+        return importar.deshacer(conn, importacion_id, s.persona_id)
+
+    @app.get("/api/exportar.zip")
+    def exportar_centro(s: Ses, conn: Conn):
+        direccion(s)
+        perfil = _perfil_o_nada()
+        etiquetas = {c.clave: c.etiqueta for c in perfil.campos_ficha} if perfil else {}
+        sensibles = bool(perfil and any(c.sensible for c in perfil.campos_ficha))
+        nombre, contenido = exportar.exportar(conn, s.persona_id, carpeta_archivos, etiquetas, sensibles)
+        return Response(contenido, media_type="application/zip", headers={
+            "Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store"})
 
     # --- Interfaz ---
 

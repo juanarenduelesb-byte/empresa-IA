@@ -112,14 +112,14 @@ Primera cifra: nuestro puesto; segunda: la referencia. Referencias: `project-man
   - 9 **generados** (`oficina/brain.json`, `knowledge/grafo/INFORME.md` y 7 mapas de `knowledge/grafo/mapas/`): se resuelven regenerando con `python3 tools/brain_build.py oficina/brain.json` después de fusionar.
   - 1 **de datos**, en `DECISIONS.md`: `main` añade **D-042** (cifrado del programa de centros) y la rama añade **D-045** en el mismo sitio, justo antes de «Decisiones pendientes». No se contradicen; la resolución natural es conservar las dos, D-042 antes que D-045.
 - **Hecho:** el ensayo en una copia aparte, con esa resolución y los generados regenerados, pasa `comprobar.sh` en verde.
-- **Para Juan:** el conflicto de `DECISIONS.md` es de datos y no se ha resuelto en la rama. Al fusionar, conserva las dos entradas y regenera; o, si lo prefieres, fusiona antes `main` en `fase-1-agentes` y lo resuelve una tanda con tu visto bueno.
+- **Resuelto el 05/12 con el visto bueno de Juan:** se fusionó `main` en `fase-1-agentes` conservando D-042 y D-045 (en ese orden) y regenerando los generados; `comprobar.sh` en verde con 796 pruebas (las 743 de la rama más las que trae `main`).
 
 ## 9. Necesita aprobación de un socio
 
 1. **Versiones de instrucciones (23, ninguna activa).** Versión 1 propuesta, al día con su puesto, para `back`, `bib`, `calj`, `cfo`, `comj`, `dat`, `exito`, `ia`, `ingj`, `int`, `kpi`, `leg`, `ops`, `pmo`, `proj`, `prop`, `pros`, `prov`, `sec`, `seg` y `ux`; el CEO tiene la versión 1 examinada y la 2 propuesta. Aprobar y activar lo hace una persona identificada (`processes/versiones-instrucciones/`).
 2. **Umbrales pendientes:** 31 métricas dicen quién fija su umbral (casi siempre los socios, algunas al cerrar el Control A o con el primer cliente).
 3. **Jefe de Administración** tras D-026 (apartado 7).
-4. **Fusión con `main`** y el conflicto de `DECISIONS.md` (apartado 8).
+4. **Fusión con `main`:** el conflicto de `DECISIONS.md` ya está resuelto (apartado 8); falta revisar y fusionar la propuesta #26.
 5. **Revisión independiente** de dos de las seis comparativas (apartado 6).
 
 ## 10. Pendientes que pasan a otras fases

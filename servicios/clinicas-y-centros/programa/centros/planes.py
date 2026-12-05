@@ -389,7 +389,11 @@ def tratamientos(conn: sqlite3.Connection, cliente_id: int) -> dict:
     """Lo pendiente (aceptado sin hacer) y lo hecho del paciente, de todos sus planes, con las sumas."""
     filas = [dict(f) for f in conn.execute(
         "SELECT l.id, l.plan_id, l.fase, l.descripcion, l.pieza, l.cara, l.precio_cent, l.exento_iva, l.estado,"
-        " l.hecha_en, l.cita_id, l.servicio_id, pe.nombre AS hecha_por, pt.titulo AS plan, pt.presupuesto_numero"
+        " l.hecha_en, l.cita_id, l.servicio_id, pe.nombre AS hecha_por, pt.titulo AS plan, pt.presupuesto_numero,"
+        " (SELECT t.numero FROM linea_ticket lt JOIN ticket t ON t.id = lt.ticket_id"
+        "   WHERE lt.plan_linea_id = l.id AND t.anulado = 0) AS cobrado_ticket,"
+        " (SELECT t.id FROM linea_ticket lt JOIN ticket t ON t.id = lt.ticket_id"
+        "   WHERE lt.plan_linea_id = l.id AND t.anulado = 0) AS cobrado_ticket_id"
         " FROM plan_linea l JOIN plan_tratamiento pt ON pt.id = l.plan_id"
         " LEFT JOIN persona pe ON pe.id = l.hecha_por"
         " WHERE pt.cliente_id = ? AND l.estado IN ('aceptada', 'hecha')"
@@ -398,6 +402,11 @@ def tratamientos(conn: sqlite3.Connection, cliente_id: int) -> dict:
         f["exento_iva"] = bool(f["exento_iva"])
     pendientes = [f for f in filas if f["estado"] == "aceptada"]
     hechos = [f for f in filas if f["estado"] == "hecha"]
+    sin_cobrar = [f for f in hechos if not f["cobrado_ticket"]]
     return {"pendientes": pendientes, "hechos": hechos,
             "pendiente_cent": sum(f["precio_cent"] for f in pendientes),
-            "hecho_cent": sum(f["precio_cent"] for f in hechos)}
+            "hecho_cent": sum(f["precio_cent"] for f in hechos),
+            # Lo hecho que aún no ha pasado por caja (idea 4 del 04/12): se cobra desde la ficha con un toque.
+            "hecho_sin_cobrar": [f["id"] for f in sin_cobrar],
+            "hecho_sin_cobrar_cent": sum(f["precio_cent"] for f in sin_cobrar),
+            "cobrado_cent": sum(f["precio_cent"] for f in filas if f["cobrado_ticket"])}

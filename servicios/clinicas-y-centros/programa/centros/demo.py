@@ -256,6 +256,21 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
         if agenda.tramos_del_dia(conn, dia):
             citas_total += len(llenar_dia(dia, rnd.randint(2, 4)))
 
+    # Lista de espera (C2): tres clientes que querían venir antes de lo que había, apuntados hace unos días.
+    from . import espera
+
+    con_cita = {f["cliente_id"] for f in conn.execute("SELECT DISTINCT cliente_id FROM cita WHERE inicio >= ?",
+                                                      (agenda.a_texto(ahora),))}
+    libres = [cl for cl in clientes if cl not in con_cita][:3]
+    activos = [x for x in servicios if x["precio_cent"] > 0]
+    deseos = [(profesionales[0], "manana", "Prefiere a primera hora"), (None, "cualquiera", None),
+              (None, "tarde", "Sale de trabajar a las 17:00")]
+    for k, (cl, (persona, franja, nota)) in enumerate(zip(libres, deseos, strict=False)):
+        espera.apuntar(conn, cl, activos[k % len(activos)]["id"], recepcion, dia_hoy.isoformat(),
+                       hasta=(dia_hoy + timedelta(days=14)).isoformat() if k == 0 else None, persona_id=persona,
+                       franja=franja, nota=nota, momento=(ahora - timedelta(days=3 - k, hours=2)).isoformat(
+                           timespec="seconds"))
+
     # Confirmaciones apuntadas por recepción: casi todo lo de hoy y mañana, menos lo de más adelante.
     rnd_conf = random.Random(semilla + 1)
     for c in conn.execute("SELECT id, inicio FROM cita WHERE estado = 'pendiente' AND llego_en IS NULL"
@@ -586,7 +601,7 @@ def _demo_dental(conn: sqlite3.Connection, rnd, ahora: datetime, profesionales: 
     """Lo que hace creíble una clínica dental: consentimientos firmados, odontogramas con hallazgos e historial,
     planes en todos sus estados (borrador, presupuesto por decidir, aceptado y firmado a medias, terminado y
     rechazado) y fotos clínicas de dos pacientes. Todo inventado."""
-    from . import archivos, odontograma, planes
+    from . import archivos, caja, odontograma, planes
 
     _demo_consentimientos(conn, rnd, ahora, "dental")
     perfil = perfiles.cargar("dental")
@@ -661,6 +676,14 @@ def _demo_dental(conn: sqlite3.Connection, rnd, ahora: datetime, profesionales: 
     presentar(p3, 95)
     firmar(p3, 94, 3)
     hacer(p3, 10, 85)
+    # Lo hecho de ese plan se cobró en su día, cada tratamiento enlazado con su línea del plan (C2). Lo hecho del
+    # plan 1 queda sin cobrar, para que se vea «Hecho sin cobrar» en la ficha.
+    recep = conn.execute("SELECT id FROM persona WHERE rol = 'recepcion' ORDER BY id").fetchone()["id"]
+    for ln in planes.ver(conn, p3)["lineas"]:
+        if ln["estado"] == "hecha":
+            pagos = [caja.Pago("tarjeta", ln["precio_cent"])] if ln["precio_cent"] else []
+            caja.cobrar(conn, ln["hecha_en"][:16], recep, [caja.Linea("servicio", ln["servicio_id"],
+                        plan_linea_id=ln["id"])], pagos, cliente_id=pacientes[2])
     # 4. Rechazado (el paciente prefirió pensarlo).
     p4 = plan(pacientes[3], "Endodoncia y corona", 60, [("Endodoncia", 15, "", 2), ("Corona", 15, "", 3)])
     presentar(p4, 60)

@@ -174,9 +174,15 @@ function pintaEntrar(est) {
   document.getElementById("cabecera").hidden = true;
   let elegida = null;
   let pin = "";
-  const puntos = h("div", { class: "puntos", "aria-live": "polite" });
+  // Cuatro círculos que se rellenan al teclear y una pista debajo: la pantalla no tiene huecos vacíos (idea 3 del 04/12).
+  const puntos = h("div", { class: "puntos", "aria-hidden": "true" });
+  const pista = h("p", { class: "pista-pin", "aria-live": "polite" }, "Toca tu nombre y teclea tu PIN.");
+  const pintaPuntos = () => {
+    puntos.replaceChildren(...Array.from({ length: Math.max(4, pin.length) }, (_, i) => h("span", { class: i < pin.length ? "punto lleno" : "punto" })));
+    if (elegida) pista.textContent = pin.length ? `${pin.length} ${pin.length === 1 ? "cifra" : "cifras"} · pulsa OK` : `Hola, ${est.equipo.find((p) => p.id === elegida).nombre.split(" ")[0]}. Teclea tu PIN.`;
+  };
   const botones = est.equipo.map((p) => h("button", { type: "button", onclick: (ev) => {
-    elegida = p.id; pin = ""; puntos.textContent = "";
+    elegida = p.id; pin = ""; pintaPuntos();
     for (const b of botones) b.classList.remove("elegida");
     ev.currentTarget.classList.add("elegida");
   } }, p.nombre));
@@ -192,7 +198,7 @@ function pintaEntrar(est) {
     if (t === "←") pin = pin.slice(0, -1);
     else if (t === "OK") { entrar(); pin = ""; }
     else if (pin.length < 8) pin += t;
-    puntos.textContent = "•".repeat(pin.length);
+    pintaPuntos();
   } }, t);
   const teclado = h("div", { class: "teclado" }, ["1", "2", "3", "4", "5", "6", "7", "8", "9", "←", "0", "OK"].map(tecla));
   document.onkeydown = (ev) => {
@@ -200,10 +206,11 @@ function pintaEntrar(est) {
     if (/^[0-9]$/.test(ev.key) && pin.length < 8) pin += ev.key;
     else if (ev.key === "Backspace") pin = pin.slice(0, -1);
     else if (ev.key === "Enter") { entrar(); pin = ""; }
-    puntos.textContent = "•".repeat(pin.length);
+    pintaPuntos();
   };
+  pintaPuntos();
   pinta(h("div", { class: "centrado tarjeta" }, h("h1", {}, est.centro.nombre), h("p", { class: "vacio" }, "¿Quién eres?"),
-    h("div", { class: "equipo" }, botones), puntos, teclado));
+    h("div", { class: "equipo" }, botones), puntos, pista, teclado));
 }
 
 async function cargaCatalogo() {
@@ -433,9 +440,10 @@ async function pintaAgenda() {
   if (estado.filtro.estado) q.set("estado", estado.filtro.estado);
   const porSala = !semana && estado.columnasAgenda === "sala" && estado.cat.perfil.agenda_por !== "profesional";
   if (porSala) q.set("por", "sala");
-  const ag = await api("GET", "/api/agenda?" + q);
+  const [ag, esp] = await Promise.all([api("GET", "/api/agenda?" + q), api("GET", "/api/espera")]);
+  const enEspera = esp.espera.filter((e) => !e.caducada).length;
   estado.agendaPor = ag.columnas_por;
-  const fechaCampo = h("input", { type: "date", value: estado.dia, "aria-label": "Ir al día", onchange: (ev) => { estado.dia = ev.target.value || hoyISO(); pintaAgenda().catch((e) => avisa(e.message, true)); } });
+  const fechaCampo = campoFecha(null, estado.dia, { etiqueta: "Ir al día", clase: "compacta", alCambiar: (v) => { estado.dia = v || hoyISO(); pintaAgenda().catch((e) => avisa(e.message, true)); } });
   const salto = semana ? 7 : 1;
   const ir = (n) => () => { estado.dia = n === 0 ? hoyISO() : sumarDias(estado.dia, n * salto); muestra("agenda"); };
   const cambiaVista = (v) => () => { estado.vistaAgenda = v; try { localStorage.setItem("centros_vista_agenda", v); } catch { /* sin almacenamiento */ } muestra("agenda"); };
@@ -453,6 +461,8 @@ async function pintaAgenda() {
     h("button", { type: "button", class: "secundario", onclick: () => dialogoHueco({ persona_id: persona }) }, "Buscar hueco"),
     h("button", { type: "button", class: "principal", onclick: () => dialogoCita({ inicio: `${ag.dia}T${(ag.dias[0].tramos[0] || { abre: "10:00" }).abre}`, persona_id: persona }) }, "Nueva cita"));
   const filtros = barraFiltros(ag);
+  // La lista de espera, a la derecha de los filtros (C2, N6), con cuántos esperan.
+  filtros.append(h("button", { type: "button", class: "secundario boton-espera", onclick: intenta(() => dialogoEspera()) }, "Lista de espera", enEspera ? h("span", { class: "contador", "aria-label": `${enEspera} en espera` }, String(enEspera)) : null));
   const abiertos = ag.dias.filter((d) => d.tramos.length);
   const festivo = !semana && ag.dias[0].festivo;
   if (!abiertos.length) return pinta(barra, filtros, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, semana ? "El centro está cerrado toda la semana" : festivo ? `Cerrado: ${festivo}` : "El centro está cerrado este día"), h("span", {}, festivo ? "Es un día cerrado del centro. Se cambia en Gestión › Horario y festivos." : "Elige otro día o cambia el horario en Gestión."), h("button", { type: "button", class: "secundario", onclick: ir(1) }, semana ? "Semana siguiente" : "Día siguiente")));
@@ -510,8 +520,10 @@ function dialogoHueco(pre) {
     h("label", {}, "Servicio", h("select", { name: "servicio_id", required: true }, opciones(cat.servicios.map((s) => ({ id: s.id, nombre: `${s.nombre} · ${s.duracion_min} min · ${euros(s.precio_cent)}` })), pre.servicio_id || null, "Elige un servicio"))),
     h("div", { class: "fila" },
       h("label", {}, "Profesional", h("select", { name: "persona_id" }, opciones(profesionales, pre.persona_id || null, "Cualquiera"))),
-      h("label", {}, "A partir del", h("input", { type: "date", name: "desde", value: desdeDia, min: hoyISO() }))),
-    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar"), h("button", { type: "submit" }, "Buscar")),
+      h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "A partir del"), campoFecha("desde", desdeDia, { etiqueta: "A partir del" }))),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar"),
+      h("button", { type: "button", class: "secundario", title: "Si ninguna hora le viene bien, te avisamos cuando se libere una", onclick: () => dialogoApuntarEspera({ servicio_id: Number(valor(form, "servicio_id")) || null, persona_id: Number(valor(form, "persona_id")) || null, desde: valor(form, "desde"), cliente: pre.cliente }) }, "Apuntar en la lista de espera"),
+      h("button", { type: "submit" }, "Buscar")),
     lista);
   form.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
@@ -535,6 +547,7 @@ function dialogoHueco(pre) {
 function dialogoCita(pre) {
   const cat = estado.cat;
   const profesionales = cat.personas.filter((p) => p.tiene_agenda);
+  const cuando = campoFechaHora("inicio", pre.inicio, { etiqueta: "Día y hora" });
   const form = h("form", {},
     h("h2", {}, "Nueva cita"),
     selectorCliente(pre.cliente || null),
@@ -543,7 +556,7 @@ function dialogoCita(pre) {
       h("label", {}, "Profesional", h("select", { name: "persona_id", required: true }, opciones(profesionales, pre.persona_id || null, "Elige"))),
       cat.salas.length ? h("label", {}, mayus(cat.perfil.sala.singular), h("select", { name: "sala_id" }, opciones(cat.salas, pre.sala_id || null, "Sin " + cat.perfil.sala.singular.toLowerCase()))) : null),
     h("div", { class: "fila" },
-      h("label", {}, "Día y hora", h("input", { type: "datetime-local", name: "inicio", value: pre.inicio, step: 300, required: true })),
+      h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Día y hora"), cuando),
       h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
         const servicio = valor(form, "servicio_id");
         if (!servicio) throw new Error("Elige primero el servicio.");
@@ -552,7 +565,7 @@ function dialogoCita(pre) {
         if (valor(form, "sala_id")) q.set("sala_id", valor(form, "sala_id"));
         const r = await api("GET", "/api/hueco?" + q);
         if (!r.hueco) throw new Error("No hay hueco en los próximos 30 días.");
-        form.elements.inicio.value = r.hueco.inicio;
+        cuando.poner(r.hueco.inicio);
         form.elements.persona_id.value = String(r.hueco.persona_id);
         if (form.elements.sala_id) form.elements.sala_id.value = r.hueco.sala_id ? String(r.hueco.sala_id) : "";
         avisa(`Primer hueco: ${fechaLarga(r.hueco.inicio.slice(0, 10))}, a las ${r.hueco.inicio.slice(11, 16)}.`);
@@ -588,7 +601,7 @@ function dialogoDetalleCita(c) {
     h("h3", {}, "Mover la cita"),
     h("div", { class: "botones-mover" }, mueve(-PASO, "15 min antes"), mueve(PASO, "15 min después"), mueve(1440, "Al día siguiente"), mueve(7 * 1440, "Una semana después")),
     h("div", { class: "fila" },
-      h("label", {}, "Otro día y hora", h("input", { type: "datetime-local", name: "inicio", value: c.inicio.slice(0, 16), step: 300 })),
+      h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Otro día y hora"), campoFechaHora("inicio", c.inicio.slice(0, 16), { etiqueta: "Otro día y hora" })),
       h("label", {}, "Profesional", h("select", { name: "persona_id" }, opciones(cat.personas.filter((p) => p.tiene_agenda), c.persona_id))),
       cat.salas.length ? h("label", {}, mayus(cat.perfil.sala.singular), h("select", { name: "sala_id" }, opciones(cat.salas, c.sala_id, "Sin " + cat.perfil.sala.singular.toLowerCase()))) : null,
       h("button", { type: "submit", class: "secundario" }, "Mover")));
@@ -627,11 +640,112 @@ function dialogoDetalleCita(c) {
     h("div", { class: "acciones" },
       pendiente ? h("button", { type: "button", class: "peligro", onclick: intenta(async () => {
         if (!(await confirma(`¿Anular la cita de ${c.cliente}?`, [`${fechaLarga(c.inicio.slice(0, 10))} a las ${c.inicio.slice(11, 16)} · ${c.servicio}.`, "El hueco queda libre para otra cita.", "La cita anulada se queda en su ficha."], "Anular la cita", true))) return;
-        await api("POST", `/api/citas/${c.id}/anular`); tras("Cita anulada.");
+        const r = await api("POST", `/api/citas/${c.id}/anular`); tras("Cita anulada.");
+        if (r.espera && r.espera.length) dialogoHuecoLibre(r.hueco, r.espera);
       }) }, "Anular cita") : null,
       h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar")));
 }
 
+
+// --- Lista de espera (C2, N6) ---
+function textoEspera(e) {
+  return [e.persona ? `con ${e.persona}` : "con cualquiera", e.hasta ? `del ${fecha(e.desde).slice(0, 5)} al ${fecha(e.hasta)}` : `desde el ${fecha(e.desde)}`, e.franja_texto].join(" · ");
+}
+function mensajeHueco(e, inicio) {
+  return `Hola, ${e.cliente.split(" ")[0]}. Se ha quedado libre un hueco el ${fechaLarga(inicio.slice(0, 10))} a las ${inicio.slice(11, 16)} para ${e.servicio.toLowerCase()} en ${estado.cat.centro.nombre}. ¿Te viene bien? Contéstanos y te lo reservamos.`;
+}
+// WhatsApp con un toque: abre el mensaje listo y apunta que se avisó (nada se envía solo).
+function botonAvisar(e, inicio, alAvisar) {
+  if (!e.telefono) return h("span", { class: "tenue pequeno" }, "Sin teléfono en la ficha");
+  return h("a", { class: "boton secundario", href: enlaceWhatsApp(e.telefono, mensajeHueco(e, inicio)), target: "_blank", rel: "noopener",
+    onclick: () => { api("POST", `/api/espera/${e.id}/avisado`).then(() => { avisa(`Avisado ${e.cliente.split(" ")[0]} por WhatsApp.`); if (alAvisar) alAvisar(); }).catch((x) => avisa(x.message, true)); } },
+  e.avisos ? "Volver a avisar" : "Avisar por WhatsApp");
+}
+
+// Tras anular: el hueco que queda libre y, por orden de llegada a la lista, a quién le cabe.
+function dialogoHuecoLibre(hueco, candidatos) {
+  const persona = (estado.cat.personas.find((p) => p.id === hueco.persona_id) || {}).nombre || "";
+  const fila = (e) => h("li", {},
+    h("div", { class: "quien-espera" }, h("strong", {}, e.cliente), h("span", { class: "tenue pequeno" }, `${e.servicio} · ${e.duracion_min} min · espera desde el ${fecha(e.creado_en.slice(0, 10))}`),
+      e.nota ? h("span", { class: "pequeno" }, e.nota) : null, e.avisado_en ? h("span", { class: "pequeno tenue" }, `Avisado el ${fecha(e.avisado_en.slice(0, 10))} a las ${e.avisado_en.slice(11, 16)}`) : null),
+    h("div", { class: "acciones-espera" }, botonAvisar(e, e.inicio),
+      h("button", { type: "button", class: "pequeno", onclick: intenta(async () => {
+        await api("POST", `/api/espera/${e.id}/citar`, { inicio: e.inicio, persona_id: e.persona_id_hueco, sala_id: e.sala_id_hueco });
+        cierraDialogo(); avisa(`Cita para ${e.cliente}: ${fechaLarga(e.inicio.slice(0, 10))}, a las ${e.inicio.slice(11, 16)}.`); refrescaVista();
+      }) }, "Dar la cita")));
+  abreDialogo(h("h2", {}, "Hueco libre"),
+    h("div", { class: "hueco-libre" }, h("span", { class: "hora-libre" }, hueco.inicio.slice(11, 16)),
+      h("div", {}, h("strong", {}, mayus(fechaLarga(hueco.inicio.slice(0, 10)))), h("span", { class: "tenue pequeno" }, `De ${hueco.inicio.slice(11, 16)} a ${hueco.fin.slice(11, 16)} · con ${persona}`))),
+    h("p", { class: "tenue" }, candidatos.length === 1 ? "Una persona de la lista de espera cabe en este hueco:" : `${candidatos.length} personas de la lista de espera caben en este hueco, por orden de llegada:`),
+    h("ul", { class: "lista-espera" }, candidatos.map(fila)),
+    h("p", { class: "tenue pequeno" }, "«Avisar» abre WhatsApp con el mensaje listo; tú decides si lo envías. Cuando conteste que sí, «Dar la cita»."),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Ahora no")));
+}
+
+async function dialogoEspera() {
+  const r = await api("GET", "/api/espera");
+  const repinta = () => dialogoEspera().catch((x) => avisa(x.message, true));
+  const huecosDe = (e, caja) => intenta(async () => {
+    const desde = e.desde > hoyISO() ? `${e.desde}T00:00` : ahoraISO();
+    const q = new URLSearchParams({ servicio_id: String(e.servicio_id), desde, cuantos: "6" });
+    if (e.persona_id) q.set("persona_id", String(e.persona_id));
+    caja.replaceChildren(h("p", { class: "tenue pequeno" }, "Buscando…"));
+    const lista = (await api("GET", "/api/huecos?" + q)).huecos.filter((x) => (!e.hasta || x.inicio.slice(0, 10) <= e.hasta)
+      && (e.franja === "cualquiera" || (e.franja === "manana") === (x.inicio.slice(11, 16) < "14:00")));
+    if (!lista.length) { caja.replaceChildren(h("p", { class: "tenue pequeno" }, "Ahora no hay hueco con lo que pidió. Te lo propongo cuando se anule una cita.")); return; }
+    caja.replaceChildren(h("div", { class: "chips" }, lista.map((x) => h("button", { type: "button", class: "chip hueco", onclick: intenta(async () => {
+      if (!(await confirma(`¿Cita para ${e.cliente}?`, [`${fechaLarga(x.inicio.slice(0, 10))}, a las ${x.inicio.slice(11, 16)} · ${e.servicio} con ${x.persona}.`, "Sale de la lista de espera."], "Dar la cita"))) return;
+      await api("POST", `/api/espera/${e.id}/citar`, { inicio: x.inicio, persona_id: x.persona_id, sala_id: x.sala_id });
+      avisa(`Cita para ${e.cliente}: ${fechaLarga(x.inicio.slice(0, 10))}, a las ${x.inicio.slice(11, 16)}.`); cierraDialogo(); refrescaVista();
+    }) }, h("strong", {}, `${fecha(x.inicio.slice(0, 10)).slice(0, 5)} ${x.inicio.slice(11, 16)}`), ` · ${x.persona}`))));
+  });
+  const fila = (e) => {
+    const caja = h("div", { class: "huecos-espera" });
+    return h("li", { class: e.caducada ? "caducada" : null },
+      h("div", { class: "quien-espera" }, h("strong", {}, e.cliente), h("span", { class: "pequeno" }, `${e.servicio} · ${textoEspera(e)}`),
+        e.nota ? h("span", { class: "pequeno tenue" }, e.nota) : null,
+        e.caducada ? h("span", { class: "pastilla mal" }, "Ya pasó su fecha") : e.avisado_en ? h("span", { class: "pequeno tenue" }, `Avisado ${plural(e.avisos, "vez", "veces")}, la última el ${fecha(e.avisado_en.slice(0, 10))}`) : null),
+      h("div", { class: "acciones-espera" },
+        h("button", { type: "button", class: "secundario pequeno", onclick: huecosDe(e, caja) }, "Buscar hueco"),
+        h("button", { type: "button", class: "peligro pequeno", onclick: intenta(async () => {
+          if (!(await confirma(`¿Quitar a ${e.cliente} de la lista?`, [`${e.servicio} · ${textoEspera(e)}.`, "Ya no se le propondrá cuando se libere un hueco."], "Quitar de la lista", true))) return;
+          await api("POST", `/api/espera/${e.id}/quitar`); avisa(`${e.cliente} ya no está en la lista de espera.`); repinta(); refrescaVista();
+        }) }, "Quitar")),
+      h("div", { style: "grid-column: 1 / -1" }, caja));
+  };
+  abreDialogo(h("div", { class: "cabecera-dialogo" }, h("h2", {}, "Lista de espera"), h("button", { type: "button", onclick: () => dialogoApuntarEspera({}) }, "Apuntar a alguien")),
+    h("p", { class: "tenue" }, "Quien quiere venir antes de lo que hay. Al anular una cita te digo a quién le cabe el hueco, por orden de llegada."),
+    r.espera.length ? h("ul", { class: "lista-espera" }, r.espera.map(fila))
+      : h("div", { class: "vacio-grande" }, h("strong", {}, "Nadie en la lista de espera"), h("span", {}, "Cuando un cliente quiera una hora que no hay, apúntalo y te aviso al liberarse un hueco."),
+        h("button", { type: "button", class: "secundario", onclick: () => dialogoApuntarEspera({}) }, "Apuntar al primero")),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar")));
+}
+
+function dialogoApuntarEspera(pre) {
+  const cat = estado.cat;
+  const form = h("form", {},
+    h("h2", {}, "Apuntar en la lista de espera"),
+    selectorCliente(pre.cliente || null),
+    h("label", {}, "Servicio", h("select", { name: "servicio_id", required: true }, opciones(cat.servicios.map((x) => ({ id: x.id, nombre: `${x.nombre} · ${x.duracion_min} min` })), pre.servicio_id || null, "Elige un servicio"))),
+    h("div", { class: "fila" },
+      h("label", {}, "Con quién", h("select", { name: "persona_id" }, opciones(cat.personas.filter((p) => p.tiene_agenda), pre.persona_id || null, "Le vale cualquiera"))),
+      h("label", {}, "Cuándo le viene bien", h("select", { name: "franja" }, [["cualquiera", "A cualquier hora"], ["manana", "Por la mañana"], ["tarde", "Por la tarde"]].map(([v, t]) => h("option", { value: v }, t))))),
+    h("div", { class: "fila" },
+      h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Desde"), campoFecha("desde", pre.desde && pre.desde > hoyISO() ? pre.desde : hoyISO(), { etiqueta: "Desde" })),
+      h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Hasta (opcional)"), campoFecha("hasta", "", { etiqueta: "Hasta", vacia: true }))),
+    h("label", {}, "Nota", h("input", { name: "nota", maxlength: 300, placeholder: "Opcional: «mejor a primera hora», «avisar por la tarde»…" })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, "Apuntar")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    if (!valor(form, "cliente_id")) throw new Error("Elige el cliente.");
+    if (!valor(form, "servicio_id")) throw new Error("Elige el servicio.");
+    await api("POST", "/api/espera", { cliente_id: Number(valor(form, "cliente_id")), servicio_id: Number(valor(form, "servicio_id")),
+      persona_id: valor(form, "persona_id") ? Number(valor(form, "persona_id")) : null, franja: valor(form, "franja"),
+      desde: valor(form, "desde"), hasta: valor(form, "hasta") || null, nota: valor(form, "nota") || null });
+    cierraDialogo(); avisa("Apuntado en la lista de espera. Te lo propongo cuando se libere un hueco."); refrescaVista();
+  }));
+  abreDialogo(form);
+}
 
 function selectorCliente(inicial) {
   const oculto = h("input", { type: "hidden", name: "cliente_id", value: inicial ? String(inicial.id) : "" });
@@ -716,7 +830,7 @@ function pintaFicha(d) {
     h("div", { class: "fila" },
       h("label", {}, "Teléfono", h("input", { name: "telefono", value: c.telefono || "", inputmode: "tel", maxlength: 30 })),
       h("label", {}, "Correo", h("input", { name: "email", type: "email", value: c.email || "", maxlength: 120 })),
-      h("label", {}, "Fecha de nacimiento", h("input", { name: "fecha_nacimiento", type: "date", value: c.fecha_nacimiento || "" }))),
+      h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Fecha de nacimiento"), campoFecha("fecha_nacimiento", c.fecha_nacimiento || "", { etiqueta: "Fecha de nacimiento", vacia: true, desde: "1915", hasta: hoyISO() }))),
     h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "acepta_comunicaciones", checked: !!c.acepta_comunicaciones }), "Acepta recibir comunicaciones"),
     h("label", {}, "Avisos (se ven en la agenda: alergias, cuidado con…)", h("input", { name: "avisos", value: c.avisos || "", maxlength: 500 })),
     campos.length ? h("h2", {}, "Ficha de " + estado.cat.perfil.nombre.toLowerCase()) : null,
@@ -1080,7 +1194,7 @@ async function vistaCobrar(resumen) {
     if (!estado.caja.length) throw new Error("Añade algo al ticket.");
     const t = total();
     const lineas = estado.caja.map((l) => ({ tipo: l.tipo, ref_id: l.ref_id, cantidad: l.cantidad, precio_unit_cent: l.bono_id ? null : l.precio_cent,
-      cita_id: l.cita_id || null, bono_id: l.bono_id || null, sesiones: l.sesiones || null }));
+      cita_id: l.cita_id || null, bono_id: l.bono_id || null, sesiones: l.sesiones || null, plan_linea_id: l.plan_linea_id || null }));
     const lista = t > 0 ? pagos.filter((p) => p.importe_cent > 0) : [];
     const suma = lista.reduce((s, p) => s + p.importe_cent, 0);
     if (t > 0 && suma !== t) throw new Error(`Los pagos suman ${euros(suma)} y el total es ${euros(t)}.`);
@@ -1218,7 +1332,7 @@ async function vistaTicketsCierre() {
       h("button", { type: "button", class: "secundario", disabled: dia === hoyISO(), onclick: () => irA(hoyISO()) }, "Hoy"),
       h("button", { type: "button", class: "secundario", "aria-label": "Día siguiente", disabled: dia >= hoyISO(), onclick: () => irA(sumarDias(dia, 1)) }, "›")),
     h("h2", {}, fechaLarga(dia)),
-    h("input", { type: "date", value: dia, max: hoyISO(), "aria-label": "Elegir día", onchange: (ev) => { if (ev.target.value) irA(ev.target.value); } }));
+    campoFecha(null, dia, { etiqueta: "Elegir día", clase: "compacta", hasta: hoyISO(), alCambiar: (v) => { if (v) irA(v > hoyISO() ? hoyISO() : v); } }));
   const abrir = (t) => intenta(async () => muestraTicket(await api("GET", `/api/tickets/${t.id}`), recarga));
   const tabla = r.tickets_dia.length ? h("table", { class: "tabla-tickets" },
     h("thead", {}, h("tr", {}, h("th", {}, "Hora"), h("th", {}, "Ticket"), h("th", {}, "Cliente y concepto"), h("th", {}, "Pago"), h("th", { class: "num" }, "Total"), h("th", {}, ""))),
@@ -1343,8 +1457,8 @@ async function vistaFacturas() {
   const [r, conf] = await Promise.all([api("GET", `/api/facturas?desde=${rg.desde}&hasta=${rg.hasta}`), api("GET", "/api/facturacion")]);
   const recarga = () => { if (estado.vista === "caja") pintaCaja(); };
   const elige = (clave) => { const [d, hh] = rangoFacturas(clave); estado.rangoFacturas = { clave, desde: d, hasta: hh }; pintaCaja(); };
-  const desde = h("input", { type: "date", value: rg.desde, "aria-label": "Desde", onchange: (ev) => { if (ev.target.value) { estado.rangoFacturas = { ...rg, clave: null, desde: ev.target.value }; pintaCaja(); } } });
-  const hasta = h("input", { type: "date", value: rg.hasta, "aria-label": "Hasta", onchange: (ev) => { if (ev.target.value) { estado.rangoFacturas = { ...rg, clave: null, hasta: ev.target.value }; pintaCaja(); } } });
+  const desde = campoFecha(null, rg.desde, { etiqueta: "Desde", clase: "compacta", alCambiar: (v) => { if (v) { estado.rangoFacturas = { ...rg, clave: null, desde: v }; pintaCaja(); } } });
+  const hasta = campoFecha(null, rg.hasta, { etiqueta: "Hasta", clase: "compacta", alCambiar: (v) => { if (v) { estado.rangoFacturas = { ...rg, clave: null, hasta: v }; pintaCaja(); } } });
   const descargar = h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
     const resp = await fetch(`/api/facturas/libro.csv?desde=${rg.desde}&hasta=${rg.hasta}`, { headers: { Authorization: "Bearer " + estado.token } });
     if (!resp.ok) { let m = "No se ha podido descargar el libro."; try { m = (await resp.json()).detalle || m; } catch { /* nada */ } throw new Error(m); }
@@ -2187,8 +2301,17 @@ function dialogoHecha(p, l, recarga, alCambiar) {
         const datos = {};
         if (l.pieza && sel.value) datos.estado_odontograma = sel.value;
         recarga(await api("POST", `/api/planes/lineas/${l.id}/hecha`, datos));
-        avisa("Tratamiento marcado como hecho.");
+        avisa("Tratamiento marcado como hecho. Queda en la ficha, en «Hecho sin cobrar», para cobrarlo con un toque.");
       }) }, "Marcar hecho")));
+}
+
+// Lleva a la caja los tratamientos hechos, cada uno con su línea del plan y el precio del presupuesto aceptado.
+function cobrarTratamientos(c, lineas) {
+  estado.caja = lineas.map((l) => ({ tipo: "servicio", ref_id: l.servicio_id, cantidad: 1, plan_linea_id: l.id,
+    descripcion: l.descripcion, precio_cent: l.precio_cent }));
+  estado.clienteCaja = { id: c.id, nombre: `${c.nombre} ${c.apellidos || ""}`.trim() };
+  estado.datosFiscalesCaja = null; estado.pestanaCaja = "cobrar";
+  muestra("caja");
 }
 
 // Lo pendiente y lo hecho del paciente, de todos sus planes.
@@ -2200,11 +2323,19 @@ function bloqueTratamientos(c) {
       h("span", { class: `marca-trat ${hecho ? "ok" : ""}`, "aria-hidden": "true" }, hecho ? "✓" : ""),
       h("span", { class: "texto-trat" }, h("strong", {}, l.descripcion.split(" · pieza")[0] + (l.pieza ? ` · ${piezaTexto(l)}` : "")),
         h("span", { class: "tenue pequeno" }, hecho ? [fecha(l.hecha_en.slice(0, 10)), l.hecha_por, l.presupuesto_numero].filter(Boolean).join(" · ") : [`Fase ${l.fase}`, l.presupuesto_numero].filter(Boolean).join(" · "))),
-      h("span", { class: "num" }, euros(l.precio_cent)),
+      hecho ? h("span", { class: "cobro-trat" }, h("span", { class: "num" }, euros(l.precio_cent)),
+        l.cobrado_ticket ? h("span", { class: "pastilla ok", title: `Cobrado en el ticket ${l.cobrado_ticket}` }, "✓ Cobrado")
+          : h("button", { type: "button", class: "pequeno secundario", onclick: () => cobrarTratamientos(c, [l]) }, "Cobrar"))
+        : h("span", { class: "num" }, euros(l.precio_cent)),
       !hecho && esClinico() ? h("button", { type: "button", class: "pequeno secundario", onclick: intenta(async () => { const p = await api("GET", `/api/planes/${l.plan_id}`); dialogoHecha(p, p.lineas.find((x) => x.id === l.id), (nuevo) => { carga(); if (estado.recargaPlanes) estado.recargaPlanes(); if (estado.recargaOdonto) estado.recargaOdonto(); dialogoPlan(nuevo, () => { if (estado.recargaPlanes) estado.recargaPlanes(); }); }, () => {}); }) }, "Hecho") : null);
     const total = r.pendiente_cent + r.hecho_cent;
+    const sinCobrar = r.hechos.filter((l) => !l.cobrado_ticket);
     cuerpo.replaceChildren(...limpia([
       total ? barraProgreso(r.hecho_cent, total, `Hecho ${euros(r.hecho_cent)} · pendiente ${euros(r.pendiente_cent)}`) : null,
+      // Lo hecho que aún no ha pasado por caja (idea 4 del 04/12), con su precio del presupuesto.
+      sinCobrar.length ? h("div", { class: "cobrar-hecho" },
+        h("span", {}, h("strong", {}, `Hecho sin cobrar: ${euros(r.hecho_sin_cobrar_cent)}`), h("span", { class: "tenue pequeno" }, ` · ${plural(sinCobrar.length, "tratamiento", "tratamientos")}`)),
+        h("button", { type: "button", class: "pequeno", onclick: () => cobrarTratamientos(c, sinCobrar) }, "Cobrar lo hecho")) : null,
       h("h3", {}, "Pendiente", h("span", { class: "cuenta" }, String(r.pendientes.length))),
       r.pendientes.length ? h("ul", { class: "lista-trat" }, r.pendientes.map((l) => fila(l, false))) : h("p", { class: "tenue" }, r.hechos.length ? "Nada pendiente: todo lo aceptado está hecho." : "Nada aceptado todavía. Lo pendiente sale aquí cuando el paciente acepta un presupuesto."),
       r.hechos.length ? [h("h3", {}, "Hecho", h("span", { class: "cuenta" }, String(r.hechos.length))), h("ul", { class: "lista-trat" }, r.hechos.map((l) => fila(l, true)))] : null]));
@@ -2260,6 +2391,67 @@ function selectorHora(valorInicial, etiqueta) {
   for (let m = 6 * 60; m < 24 * 60; m += 15) horas.push(hhmm(m));
   if (valorInicial && !horas.includes(valorInicial)) { horas.push(valorInicial); horas.sort(); }
   return h("select", { class: "hora", "aria-label": etiqueta }, horas.map((x) => h("option", { value: x, selected: x === valorInicial }, x)));
+}
+
+// Fecha con desplegables de día, mes y año, siempre en español y sea cual sea el idioma del ordenador (idea 1 del
+// informe del 04/12: el selector del sistema salía como «12/04/2026» o en inglés). Lleva un campo oculto `nombre`
+// con la fecha AAAA-MM-DD para los formularios; `alCambiar` recibe la fecha nueva. Con `vacia`, se puede dejar sin
+// fecha. `desde` y `hasta` acotan los años (por defecto, de tres años atrás a tres adelante).
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+function campoFecha(nombre, inicial, { etiqueta = "Fecha", vacia = false, desde = null, hasta = null, alCambiar = null, clase = "" } = {}) {
+  const anioHoy = Number(hoyISO().slice(0, 4));
+  const a1 = desde ? Number(String(desde).slice(0, 4)) : anioHoy - 3;
+  const a2 = hasta ? Number(String(hasta).slice(0, 4)) : anioHoy + 3;
+  const oculto = h("input", { type: "hidden", name: nombre, value: inicial || "" });
+  const op = (v, t) => h("option", { value: v }, t);
+  const dias = h("select", { class: "f-dia", "aria-label": `${etiqueta}: día` }, vacia ? op("", "Día") : null, Array.from({ length: 31 }, (_, i) => op(String(i + 1), String(i + 1))));
+  const nombresMes = clase.includes("compacta") ? MESES.map((m) => (m.length > 4 ? m.slice(0, m === "septiembre" ? 4 : 3) : m)) : MESES;
+  const meses = h("select", { class: "f-mes", "aria-label": `${etiqueta}: mes` }, vacia ? op("", "Mes") : null, nombresMes.map((m, i) => op(String(i + 1), m)));
+  const anios = [];
+  for (let a = a1; a <= a2; a++) anios.push(op(String(a), String(a)));
+  const anio = h("select", { class: "f-anio", "aria-label": `${etiqueta}: año` }, vacia ? op("", "Año") : null, desde && a2 - a1 > 20 ? anios.reverse() : anios);
+  const poner = (iso) => {
+    const [a, m, d] = (iso || "").slice(0, 10).split("-");
+    if (a && ![...anio.options].some((o) => o.value === String(Number(a)))) anio.append(op(String(Number(a)), String(Number(a))));
+    anio.value = a ? String(Number(a)) : ""; meses.value = m ? String(Number(m)) : ""; dias.value = d ? String(Number(d)) : "";
+    if (!vacia && !a) poner(hoyISO());
+    oculto.value = leer();
+  };
+  const leer = () => {
+    if (!dias.value || !meses.value || !anio.value) return "";
+    const ultimo = new Date(Number(anio.value), Number(meses.value), 0).getDate();
+    if (Number(dias.value) > ultimo) dias.value = String(ultimo); // 31 de febrero → 28 o 29
+    return `${anio.value}-${meses.value.padStart(2, "0")}-${dias.value.padStart(2, "0")}`;
+  };
+  const cambio = () => { oculto.value = leer(); if (alCambiar && (oculto.value || vacia)) alCambiar(oculto.value); };
+  for (const x of [dias, meses, anio]) x.addEventListener("change", cambio);
+  poner(inicial);
+  const caja = h("span", { class: `campo-fecha ${clase}`.trim(), role: "group", "aria-label": etiqueta }, dias, meses, anio, oculto);
+  caja.poner = poner; caja.valor = () => oculto.value;
+  return caja;
+}
+
+// Día y hora: la fecha con desplegables y la hora en 24 horas, de 5 en 5 minutos. El campo oculto `nombre` lleva
+// «AAAA-MM-DDTHH:MM».
+function campoFechaHora(nombre, inicial, { etiqueta = "Día y hora" } = {}) {
+  const oculto = h("input", { type: "hidden", name: nombre, value: "" });
+  const op = (v) => h("option", { value: v }, v);
+  const horas = h("select", { class: "f-hora", "aria-label": `${etiqueta}: hora` }, Array.from({ length: 18 }, (_, i) => op(String(i + 6).padStart(2, "0"))));
+  const minutos = h("select", { class: "f-min", "aria-label": `${etiqueta}: minutos` }, Array.from({ length: 12 }, (_, i) => op(String(i * 5).padStart(2, "0"))));
+  const junta = () => { oculto.value = dia.valor() ? `${dia.valor()}T${horas.value}:${minutos.value}` : ""; };
+  const dia = campoFecha(null, (inicial || "").slice(0, 10), { etiqueta, alCambiar: junta });
+  const poner = (iso) => {
+    dia.poner(iso.slice(0, 10));
+    const hh = iso.slice(11, 13) || "10"; const mm = iso.slice(14, 16) || "00";
+    if (![...horas.options].some((o) => o.value === hh)) horas.append(op(hh));
+    if (![...minutos.options].some((o) => o.value === mm)) minutos.append(op(mm));
+    horas.value = hh; minutos.value = mm; junta();
+  };
+  horas.addEventListener("change", junta); minutos.addEventListener("change", junta);
+  poner(inicial || `${hoyISO()}T10:00`);
+  const caja = h("span", { class: "campo-fecha-hora", role: "group", "aria-label": etiqueta }, dia, h("span", { class: "campo-hora" }, horas, h("span", { "aria-hidden": "true" }, ":"), minutos), oculto);
+  caja.poner = poner; caja.valor = () => oculto.value;
+  return caja;
 }
 
 // Editor de una semana de horario: cada día abierto o cerrado, con mañana y, si se quiere, tarde.
@@ -2329,6 +2521,8 @@ async function pintaGestion() {
   if (dir && tieneModulo("consentimientos")) pestanas.push(["consentimientos", "Consentimientos"]);
   if (tieneModulo("avisos") && esGestion()) pestanas.push(["avisos", "Avisos"]);
   if (tieneModulo("comisiones")) pestanas.push(["comisiones", dir ? "Comisiones" : "Mis comisiones"]);
+  if (esGestion()) pestanas.push(["tablets", "Tablets y móviles"]);
+  if (dir) pestanas.push(["importar", "Importar y exportar"], ["copias", "Copias de seguridad"]);
   if (!pestanas.some((p) => p[0] === estado.pestanaGestion)) estado.pestanaGestion = pestanas.length ? pestanas[0][0] : null;
   const cabecera = h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Gestión"),
     h("p", { class: "tenue" }, dir ? "Equipo, servicios y precios, horario, salas y textos del centro. Solo lo ve dirección." : "La configuración del centro la lleva dirección. Aquí tienes lo tuyo.")));
@@ -2340,9 +2534,13 @@ async function pintaGestion() {
   const vistas = {
     equipo: () => vistaEquipo(g, recarga), servicios: () => vistaServicios(g, recarga), productos: () => vistaProductos(g, recarga),
     horario: () => vistaHorario(g, recarga), salas: () => vistaSalas(g, recarga), consentimientos: () => vistaPlantillas(recarga),
-    avisos: () => vistaAvisos(recarga), comisiones: () => bloqueComisiones(),
+    avisos: () => vistaAvisos(recarga), comisiones: () => bloqueComisiones(), copias: () => vistaCopias(),
+    importar: () => vistaImportar(), tablets: () => vistaTablets(),
   };
   pinta(cabecera, barra, await vistas[estado.pestanaGestion]());
+  // En la tablet la barra se desliza: que la pestaña abierta se vea siempre.
+  const activa = barra.querySelector(".activa");
+  if (activa && barra.scrollWidth > barra.clientWidth) barra.scrollLeft = activa.offsetLeft - barra.offsetLeft - 16;
 }
 
 function filaClicable(attrs, abrir, ...celdas) {
@@ -2610,8 +2808,8 @@ function vistaHorario(g, recarga) {
   const conAgenda = g.equipo.filter((p) => p.activa && p.tiene_agenda);
   const form = h("form", { class: "form-festivo" },
     h("div", { class: "fila" },
-      h("label", {}, "Desde", h("input", { type: "date", name: "desde", required: true, value: hoyISO() })),
-      h("label", {}, "Hasta (opcional)", h("input", { type: "date", name: "hasta" }))),
+      h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Desde"), campoFecha("desde", hoyISO(), { etiqueta: "Desde" })),
+      h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Hasta (opcional)"), campoFecha("hasta", "", { etiqueta: "Hasta", vacia: true }))),
     h("div", { class: "fila" },
       h("label", {}, "Para", h("select", { name: "persona" }, h("option", { value: "" }, "Todo el centro"), conAgenda.map((p) => h("option", { value: p.id }, p.nombre)))),
       h("label", {}, "Motivo", h("input", { name: "motivo", required: true, maxlength: 80, list: "motivos-festivo", placeholder: "Festivo, vacaciones…" }))),
@@ -2667,6 +2865,310 @@ function vistaSalas(g, recarga) {
   return h("section", { class: "tarjeta" }, h("h2", {}, mayus(s.plural)),
     h("p", { class: "tenue pequeno" }, `Dos citas no comparten ${s.singular} a la misma hora. Ponles el nombre que usáis en el centro.`),
     h("ul", { class: "lista-salas" }, g.salas.map(fila)), nueva);
+}
+
+// --- Tablets y móviles por la wifi (C2, N21) ---
+async function vistaTablets() {
+  const r = await api("GET", "/api/red");
+  if (!r.activa) {
+    return h("div", { class: "tarjeta" }, h("h2", {}, "Tablets y móviles"),
+      h("p", {}, "Ahora el programa solo se abre en este ordenador. Para usarlo también en la tablet de recepción o en los móviles del equipo:"),
+      h("ol", {},
+        h("li", {}, "Cierra el programa."),
+        h("li", {}, "Vuelve a abrirlo y responde «s» a «¿También en tablets y móviles por la wifi?» (si lo arrancas a mano, añade ", h("code", {}, "--red"), ")."),
+        h("li", {}, "Vuelve a esta pestaña: aquí saldrá un código QR para entrar apuntando con la cámara.")),
+      h("p", { class: "alerta" }, "Solo en la wifi privada del centro, nunca en una wifi para clientes: dentro de la wifi los datos viajan sin cifrar."));
+  }
+  const img = h("img", { src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(r.qr_svg), alt: `Código QR con la dirección ${r.url}`, width: 260, height: 260 });
+  return h("div", { class: "tarjeta" }, h("h2", {}, "Tablets y móviles"),
+    h("div", { class: "tablets" },
+      h("div", { class: "qr" }, img),
+      h("div", {},
+        h("p", { class: "tenue" }, "Dirección en la wifi del centro"),
+        h("p", { class: "direccion" }, r.url),
+        h("ol", {},
+          h("li", {}, "Conecta la tablet o el móvil a la misma wifi que este ordenador."),
+          h("li", {}, "Abre la cámara y apunta al código. Toca el enlace que aparece."),
+          h("li", {}, "Entra con tu PIN. Para tenerlo a mano, en el navegador elige «Añadir a pantalla de inicio».")),
+        h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await navigator.clipboard.writeText(r.url); avisa("Dirección copiada."); }) }, "Copiar la dirección")),
+        h("p", { class: "alerta" }, "Solo en la wifi privada del centro, nunca en una wifi para clientes: dentro de la wifi los datos viajan sin cifrar (la propuesta D-042 lo resuelve). Este ordenador tiene que estar encendido y con el programa abierto."))));
+}
+
+// --- Copias de seguridad (C0) ---
+function tamano(n) { return n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1).replace(".", ",")} MB`; }
+function haceCuanto(dias) { return dias === 0 ? "hoy" : dias === 1 ? "ayer" : `hace ${dias} días`; }
+
+async function vistaCopias() {
+  const r = await api("GET", "/api/copias");
+  const repinta = async () => { if (estado.vista === "gestion") await pintaGestion(); };
+  const res = r.resumen;
+  const estadoCopias = h("div", { class: `estado-copias ${res.aviso ? "aviso" : "ok"}` },
+    h("span", { class: `punto ${res.aviso ? "ambar" : "verde"}`, "aria-hidden": "true" }),
+    h("div", {},
+      h("strong", {}, res.ultima ? `Última copia: ${haceCuanto(res.dias)}, ${fechaHora(res.ultima)}` : "Todavía no hay ninguna copia"),
+      h("span", { class: "tenue" }, res.aviso ? "Haz una ahora. El programa la hace solo cada noche desde las 21:00 si el ordenador está encendido."
+        : "Comprobada: se ha abierto y está entera. La siguiente, esta noche desde las 21:00.")),
+    h("button", { type: "button", onclick: intenta(async (ev) => {
+      ev.currentTarget.disabled = true; ev.currentTarget.textContent = "Haciendo la copia…";
+      try { const c = await api("POST", "/api/copias"); avisa(`Copia hecha y comprobada (${tamano(c.tamano)}, ${plural(c.clientes, "cliente", "clientes")}).`); }
+      finally { await repinta(); }
+    }) }, "Hacer una copia ahora"));
+
+  // Dónde se guardan
+  const campo = h("input", { name: "carpeta", value: r.carpeta || "", maxlength: 500, autocomplete: "off", placeholder: "Ruta completa de la carpeta", spellcheck: "false" });
+  const dias = h("select", { name: "dias", "aria-label": "Días que se guardan" }, [15, 30, 60, 90, 180, 365].map((d) => h("option", { value: d, selected: d === r.dias }, `${d} días`)));
+  const form = h("form", { class: "form-copias" },
+    h("label", {}, "Carpeta de las copias", campo),
+    r.sugerencias.length ? h("div", { class: "chips" }, h("span", { class: "tenue pequeno" }, "En este ordenador:"), r.sugerencias.map((x) =>
+      h("button", { type: "button", class: "chip", title: x.carpeta, onclick: () => { campo.value = x.carpeta; campo.focus(); } }, x.servicio))) : null,
+    h("div", { class: "fila" }, h("label", {}, "Se guardan", dias),
+      h("div", { class: "acciones-fila" },
+        r.carpeta ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
+          await api("PUT", "/api/copias/config", { carpeta: null, dias: Number(dias.value) }); avisa("Las copias vuelven a la carpeta junto al programa."); await repinta();
+        }) }, "Usar la de junto al programa") : null,
+        h("button", { type: "submit" }, "Guardar"))));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    await api("PUT", "/api/copias/config", { carpeta: campo.value.trim() || null, dias: Number(dias.value) });
+    avisa("Guardado. La próxima copia irá a esa carpeta."); await repinta();
+  }));
+  const donde = h("section", { class: "tarjeta" }, h("h2", {}, "Dónde se guardan"),
+    r.carpeta ? h("p", { class: "tenue pequeno" }, "Elige la carpeta de Google Drive, OneDrive o Dropbox que ya se sincroniza en este ordenador: así cada copia sale también fuera del centro.")
+      : h("p", { class: "aviso-linea" }, "Ahora se guardan junto al programa, en este mismo ordenador. Si se rompe o lo roban, se pierden con él: elige una carpeta de Google Drive, OneDrive o Dropbox."),
+    r.carpeta_en_uso ? h("p", { class: "tenue pequeno ruta" }, `En uso: ${r.carpeta_en_uso}`) : null,
+    form,
+    h("p", { class: "tenue pequeno" }, `Se guardan ${r.dias} días y las 5 últimas nunca se borran. También se hace una antes de cada actualización del programa. Las fotos y documentos de las fichas se copian a «archivos», dentro de la misma carpeta.`));
+
+  // Lista y restaurar
+  const filas = r.copias.map((c) => h("tr", {},
+    h("td", {}, fecha(c.momento.slice(0, 10))), h("td", {}, c.momento.slice(11, 16)),
+    h("td", {}, h("span", { class: `pastilla ${c.motivo === "noche" ? "gris" : c.motivo === "antes-de-restaurar" ? "aviso" : "conf"}` }, c.motivo_texto)),
+    h("td", { class: "num" }, tamano(c.tamano)),
+    h("td", { class: "num" }, h("button", { type: "button", class: "secundario pequeno", onclick: () => dialogoRestaurar(c, repinta) }, "Restaurar"))));
+  const lista = h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Copias guardadas"), h("span", { class: "tenue pequeno" }, plural(r.copias.length, "copia", "copias"))),
+    r.copias.length ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-gestion" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Día"), h("th", {}, "Hora"), h("th", {}, "Tipo"), h("th", { class: "num" }, "Tamaño"), h("th", { class: "num" }, h("span", { class: "solo-lector" }, "Acción")))),
+      h("tbody", {}, filas)))
+      : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin copias todavía"), h("span", {}, "Pulsa «Hacer una copia ahora» o espera a la de esta noche.")));
+  return h("div", { class: "pila" }, h("section", { class: "tarjeta" }, estadoCopias), donde, lista);
+}
+
+function dialogoRestaurar(c, repinta) {
+  const casilla = h("input", { type: "checkbox", name: "entiendo" });
+  const form = h("form", {},
+    h("h2", {}, `Volver al ${fecha(c.momento.slice(0, 10))} a las ${c.momento.slice(11, 16)}`),
+    h("ul", { class: "efectos" },
+      h("li", {}, "Todo lo que se haya hecho después (citas, cobros, fichas) deja de verse."),
+      h("li", {}, "Antes se guarda una copia del estado de ahora («Estado justo antes de restaurar»): si te equivocas, restaura esa y vuelves a como estaba."),
+      h("li", {}, "Todo el equipo tendrá que volver a entrar con su PIN, también en las tablets.")),
+    h("label", { class: "casilla" }, casilla, "Entiendo que el programa vuelve a ese momento"),
+    h("div", { class: "acciones" },
+      h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Volver"),
+      h("button", { type: "submit", class: "peligro" }, "Restaurar esta copia")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    if (!casilla.checked) throw new Error("Marca la casilla para confirmar.");
+    const boton = form.querySelector('button[type="submit"]'); boton.disabled = true; boton.textContent = "Restaurando…";
+    try {
+      const r = await api("POST", "/api/copias/restaurar", { nombre: c.nombre, confirmo: true });
+      cierraDialogo();
+      salirSesion(false);
+      avisa(`Restaurada la copia del ${fecha(c.momento.slice(0, 10))} (${plural(r.clientes, "cliente", "clientes")}). Vuelve a entrar con tu PIN.`);
+    } catch (e) { boton.disabled = false; boton.textContent = "Restaurar esta copia"; throw e; }
+  }));
+  abreDialogo(form);
+}
+
+// --- Importar y exportar (C1) ---
+// Tres pasos, como los importadores de los programas de gestión conocidos: elegir el archivo, decir qué es cada
+// columna (con ejemplos de lo que trae) y ver fila a fila qué va a pasar antes de guardar nada.
+const TIPOS_IMPORTAR = [["clientes", "Clientes"], ["servicios", "Servicios"], ["productos", "Productos"], ["bonos", "Bonos pendientes"]];
+const NOMBRE_TIPO = { clientes: ["cliente", "clientes"], servicios: ["servicio", "servicios"], productos: ["producto", "productos"], bonos: ["bono", "bonos"] };
+const ESTADO_FILA = { nueva: ["Entra", "ok"], repetida: ["Ya estaba", "gris"], error: ["No entra", "mal"] };
+const imp = { archivo: null, analisis: null, tipo: null, columnas: {}, conTitulos: true, vista: null };
+
+function leeArchivo(file) {
+  return new Promise((resolver, rechazar) => {
+    const r = new FileReader();
+    r.onload = () => resolver(String(r.result).split(",", 2)[1] || "");
+    r.onerror = () => rechazar(new Error("No se ha podido leer el archivo."));
+    r.readAsDataURL(file);
+  });
+}
+
+async function vistaImportar() {
+  const repinta = async () => { if (estado.vista === "gestion") await pintaGestion(); };
+  const h0 = await api("GET", "/api/importaciones");
+  const exportarTarjeta = h("section", { class: "tarjeta" },
+    h("div", { class: "titulo-bloque" }, h("h2", {}, "Exportar todo el centro"),
+      h0.exportaciones.length ? h("span", { class: "tenue pequeno" }, `Última: ${fechaHora(h0.exportaciones[0].momento)} (${h0.exportaciones[0].persona})`) : null),
+    h("p", { class: "tenue" }, "Un archivo ZIP con todo: clientes, citas, ventas, bonos, servicios, productos, fichas, firmas, fotos y documentos, en hojas para Excel (CSV) y en JSON para otro programa. Los datos son vuestros y os los lleváis cuando queráis. Los PIN del equipo no salen."),
+    h("div", { class: "acciones-fila" },
+      h("button", { type: "button", class: "secundario", onclick: intenta(async (ev) => {
+        const b = ev.currentTarget; b.disabled = true; b.textContent = "Preparando el archivo…";
+        try {
+          const resp = await fetch("/api/exportar.zip", { headers: { Authorization: "Bearer " + estado.token } });
+          if (!resp.ok) { let m = "No se ha podido exportar."; try { m = (await resp.json()).detalle || m; } catch { /* nada */ } throw new Error(m); }
+          const nombre = (resp.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/);
+          const url = URL.createObjectURL(await resp.blob());
+          const a = h("a", { href: url, download: nombre ? nombre[1] : "centro-exportacion.zip" }); document.body.append(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+          avisa("Exportación descargada. Lleva datos personales: guárdala en un sitio seguro.");
+        } finally { await repinta(); }
+      }) }, "Descargar todo (ZIP)")),
+    h("p", { class: "tenue pequeno" }, "Cada exportación queda apuntada con quién la hizo y cuándo."));
+
+  const historial = h0.importaciones.length ? h("section", { class: "tarjeta" }, h("h2", {}, "Importaciones hechas"),
+    h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-gestion" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Cuándo"), h("th", {}, "Qué"), h("th", {}, "Archivo"), h("th", {}, "Quién"), h("th", { class: "num" }, "Entraron"), h("th", {}, "Estado"), h("th", { class: "num" }, h("span", { class: "solo-lector" }, "Acción")))),
+      h("tbody", {}, h0.importaciones.map((i) => h("tr", {},
+        h("td", { class: "nowrap" }, fechaHora(i.momento)), h("td", {}, mayus(i.tipo)), h("td", { class: "sin-corte" }, i.archivo), h("td", {}, i.persona),
+        h("td", { class: "num" }, i.creadas),
+        h("td", {}, i.deshecha_en ? h("span", { class: "pastilla gris", title: `Deshecha por ${i.deshecha_por_nombre}` }, i.se_quedan ? `Deshecha (se quedan ${i.se_quedan})` : "Deshecha") : h("span", { class: "pastilla ok" }, "Hecha")),
+        h("td", { class: "num" }, i.deshecha_en ? null : h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => {
+          const ok = await confirma(`¿Deshacer la importación de ${plural(i.creadas, NOMBRE_TIPO[i.tipo][0], NOMBRE_TIPO[i.tipo][1])}?`, [
+            `Se quitan los ${NOMBRE_TIPO[i.tipo][1]} que entraron con «${i.archivo}» el ${fechaHora(i.momento)}.`,
+            "Los que ya se han usado (con citas, cobros, firmas o ficha abierta) se quedan, y te decimos cuáles.",
+            "Lo demás del centro no se toca."], "Deshacer la importación", true);
+          if (!ok) return;
+          const r = await api("POST", `/api/importaciones/${i.id}/deshacer`);
+          avisa(r.se_quedan.length ? `Quitados ${r.quitadas}. Se quedan ${r.se_quedan.length} porque ya se han usado: ${r.se_quedan.slice(0, 3).join(", ")}${r.se_quedan.length > 3 ? "…" : ""}.` : `Importación deshecha: ${plural(r.quitadas, "alta quitada", "altas quitadas")}.`);
+          await repinta();
+        }) }, "Deshacer")))))))) : null;
+
+  return h("div", { class: "pila" }, h("section", { class: "tarjeta" }, pasoImportar(repinta)), historial, exportarTarjeta);
+}
+
+function pasoImportar(repinta) {
+  const caja = h("div", { class: "importar" });
+  const pinta1 = () => caja.replaceChildren(...limpia([paso1(caja, pintaTodo)]));
+  const pintaTodo = () => {
+    if (!imp.analisis) return pinta1();
+    if (imp.vista) return caja.replaceChildren(...limpia([paso3(pintaTodo, repinta)]));
+    return caja.replaceChildren(...limpia([paso2(pintaTodo)]));
+  };
+  pintaTodo();
+  return caja;
+}
+
+function cabeceraPasos(n) {
+  return h("ol", { class: "pasos-importar", "aria-label": "Pasos" }, ["Archivo", "Columnas", "Revisar e importar"].map((t, i) =>
+    h("li", { class: i + 1 === n ? "activo" : i + 1 < n ? "hecho" : null, "aria-current": i + 1 === n ? "step" : null }, h("span", {}, i + 1), t)));
+}
+
+function paso1(caja, siguiente) {
+  const entrada = h("input", { type: "file", accept: ".csv,.xlsx,.xlsm,.txt", id: "archivo-importar", class: "solo-lector" });
+  const zona = h("label", { class: "zona-archivo", for: "archivo-importar" },
+    h("strong", {}, "Elige el archivo de tu programa anterior"),
+    h("span", { class: "tenue" }, "Excel (.xlsx) o CSV. Hasta 5 MB y 20.000 filas."), entrada);
+  entrada.addEventListener("change", intenta(async () => {
+    const f = entrada.files[0];
+    if (!f) return;
+    zona.classList.add("cargando-archivo"); zona.querySelector("strong").textContent = `Leyendo «${f.name}»…`;
+    try {
+      const b64 = await leeArchivo(f);
+      const a = await api("POST", "/api/importar/analizar", { nombre: f.name, contenido_base64: b64 });
+      Object.assign(imp, { archivo: { nombre: f.name, b64 }, analisis: a, tipo: a.tipo_probable, columnas: { ...a.sugerencias[a.tipo_probable] }, conTitulos: true, vista: null });
+      siguiente();
+    } catch (e) { zona.classList.remove("cargando-archivo"); zona.querySelector("strong").textContent = "Elige el archivo de tu programa anterior"; entrada.value = ""; throw e; }
+  }));
+  return [cabeceraPasos(1), h("h2", {}, "Importar desde otro programa"),
+    h("p", { class: "tenue" }, "Trae los clientes, servicios, productos y bonos que tenías en otro programa. Antes de guardar nada verás qué entra, qué ya estaba y qué tiene un error, y siempre se puede deshacer."),
+    zona,
+    h("ol", { class: "orden-importar tenue pequeno" },
+      h("li", {}, h("strong", {}, "Servicios"), " (y productos), para que los bonos sepan a qué servicio van."),
+      h("li", {}, h("strong", {}, "Clientes"), ". Los repetidos por teléfono o correo no se duplican."),
+      h("li", {}, h("strong", {}, "Bonos pendientes"), ", con las sesiones que les quedan."))];
+}
+
+function paso2(siguiente) {
+  const a = imp.analisis;
+  const campos = a.campos[imp.tipo];
+  const tipos = h("div", { class: "segmentado", role: "radiogroup", "aria-label": "Qué vas a importar" }, TIPOS_IMPORTAR.map(([t, e]) =>
+    h("button", { type: "button", role: "radio", "aria-checked": String(imp.tipo === t), class: imp.tipo === t ? "activa" : null, onclick: () => {
+      imp.tipo = t; imp.columnas = { ...a.sugerencias[t] }; siguiente();
+    } }, e)));
+  const elegido = (i) => Object.keys(imp.columnas).find((k) => imp.columnas[k] === i) || "";
+  const filas = a.titulos.map((titulo, i) => {
+    const sel = h("select", { "aria-label": `Columna «${titulo || i + 1}»` },
+      h("option", { value: "" }, "No importar"),
+      campos.map((c) => h("option", { value: c.clave, selected: elegido(i) === c.clave }, c.etiqueta + (c.obligatorio ? " *" : ""))));
+    sel.addEventListener("change", () => {
+      for (const k of Object.keys(imp.columnas)) if (imp.columnas[k] === i) delete imp.columnas[k];
+      if (sel.value) imp.columnas[sel.value] = i;
+      siguiente();
+    });
+    const ejemplos = a.muestra.map((f) => f[i]).filter(Boolean).slice(0, 3);
+    return h("tr", { class: elegido(i) ? "mapeada" : null },
+      h("td", {}, h("strong", {}, imp.conTitulos ? (titulo || `Columna ${i + 1}`) : `Columna ${i + 1}`)),
+      h("td", { class: "tenue ejemplos" }, ejemplos.length ? ejemplos.join(" · ") : "(vacía)"),
+      h("td", {}, sel));
+  });
+  const faltan = campos.filter((c) => c.obligatorio && !(c.clave in imp.columnas)).map((c) => c.etiqueta);
+  if (imp.tipo === "clientes" && !("nombre" in imp.columnas) && !("nombre_completo" in imp.columnas)) faltan.push("Nombre");
+  if (imp.tipo === "bonos" && !("sesiones" in imp.columnas) && !("restantes" in imp.columnas)) faltan.push("Sesiones del bono o las que quedan");
+  const hoja = a.hojas.length > 1 ? h("label", {}, "Hoja del Excel", h("select", { onchange: intenta(async (ev) => {
+    const r = await api("POST", "/api/importar/analizar", { nombre: imp.archivo.nombre, contenido_base64: imp.archivo.b64, hoja: ev.target.value });
+    Object.assign(imp, { analisis: r, tipo: r.tipo_probable, columnas: { ...r.sugerencias[r.tipo_probable] } }); siguiente();
+  }) }, a.hojas.map((n) => h("option", { value: n, selected: n === a.hoja }, n)))) : null;
+  const titulos = interruptor("La primera fila son los títulos", imp.conTitulos, (ev) => { imp.conTitulos = ev.target.checked; siguiente(); });
+  return [cabeceraPasos(2),
+    h("div", { class: "titulo-bloque" }, h("h2", {}, `«${imp.archivo.nombre}»`), h("span", { class: "tenue pequeno" }, plural(a.filas + (imp.conTitulos ? 0 : 1), "fila", "filas"))),
+    h("div", { class: "fila-importar" }, h("div", {}, h("span", { class: "etiqueta-campo" }, "Qué vas a importar"), tipos), hoja, titulos),
+    h("p", { class: "tenue pequeno" }, "Hemos reconocido las columnas por su título. Revisa a qué va cada una; lo que no te sirva, déjalo en «No importar»."),
+    h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-columnas" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Columna del archivo"), h("th", {}, "Lo que trae"), h("th", {}, "Va a"))), h("tbody", {}, filas))),
+    faltan.length ? h("p", { class: "aviso-linea" }, `Falta decir qué columna es: ${faltan.join(", ")}.`) : null,
+    h("div", { class: "acciones" },
+      h("button", { type: "button", class: "secundario", onclick: () => { Object.assign(imp, { archivo: null, analisis: null, vista: null }); siguiente(); } }, "Elegir otro archivo"),
+      h("button", { type: "button", disabled: faltan.length > 0, onclick: intenta(async (ev) => {
+        ev.currentTarget.disabled = true; ev.currentTarget.textContent = "Comprobando…";
+        try { imp.vista = await api("POST", "/api/importar/vista", pedidoImportar()); siguiente(); }
+        catch (e) { siguiente(); throw e; }
+      }) }, "Ver qué va a pasar"))];
+}
+
+function pedidoImportar() {
+  return { nombre: imp.archivo.nombre, contenido_base64: imp.archivo.b64, hoja: imp.analisis.hoja, tipo: imp.tipo, columnas: imp.columnas, con_titulos: imp.conTitulos };
+}
+
+function paso3(siguiente, repinta) {
+  const v = imp.vista;
+  const [uno, varios] = NOMBRE_TIPO[v.tipo];
+  const cifra = (n, texto, clase) => h("div", { class: `cifra-importar ${clase}` }, h("strong", {}, n), h("span", {}, texto));
+  const etiquetas = Object.fromEntries(imp.analisis.campos[v.tipo].map((c) => [c.clave, c.etiqueta]));
+  const resumenFila = (f) => {
+    const c = f.celdas || {};
+    if (v.tipo === "clientes") return [c.nombre, c.apellidos].filter(Boolean).join(" ") || c.nombre_completo || "(sin nombre)";
+    if (v.tipo === "bonos") return [c.cliente, c.servicio].filter(Boolean).join(" · ");
+    return c.nombre || "(sin nombre)";
+  };
+  const detalle = (f) => f.motivo || Object.entries(f.celdas || {}).filter(([k, x]) => x && !["nombre", "apellidos", "nombre_completo", "cliente", "servicio"].includes(k)).slice(0, 3).map(([k, x]) => `${etiquetas[k] || k}: ${x}`).join(" · ");
+  const tabla = h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-vista-importar" },
+    h("thead", {}, h("tr", {}, h("th", { class: "num" }, "Fila"), h("th", {}, mayus(uno)), h("th", {}, "Qué pasa"), h("th", {}, "Detalle"))),
+    h("tbody", {}, v.filas.map((f) => h("tr", { class: `f-${f.estado}` },
+      h("td", { class: "num tenue" }, f.fila), h("td", {}, h("strong", {}, resumenFila(f))),
+      h("td", {}, h("span", { class: `pastilla ${ESTADO_FILA[f.estado][1]}` }, ESTADO_FILA[f.estado][0])),
+      h("td", { class: f.estado === "error" ? "motivo-error" : "tenue" }, detalle(f)))))));
+  return [cabeceraPasos(3),
+    h("h2", {}, v.nuevas ? `Van a entrar ${plural(v.nuevas, uno, varios)}` : `No entra ningún ${uno}`),
+    h("div", { class: "cifras-importar" }, cifra(v.nuevas, v.nuevas === 1 ? "entra" : "entran", "ok"), cifra(v.repetidas, "ya estaban (se saltan)", "gris"), cifra(v.errores, v.errores === 1 ? "tiene un error" : "tienen un error", v.errores ? "mal" : "gris")),
+    v.errores ? h("p", { class: "tenue pequeno" }, "Las filas con error no entran. Puedes importar las buenas ahora, corregir el archivo y volver a importarlo: las que ya entraron saldrán como «ya estaban».") : null,
+    tabla,
+    v.recortada ? h("p", { class: "tenue pequeno" }, "Se enseñan las primeras 300 filas con algo que revisar.") : null,
+    v.nuevas > 20 ? h("p", { class: "tenue pequeno" }, `Y ${v.nuevas - 20} ${varios} más que entran sin problema.`) : null,
+    h("div", { class: "acciones" },
+      h("button", { type: "button", class: "secundario", onclick: () => { imp.vista = null; siguiente(); } }, "Volver a las columnas"),
+      v.nuevas ? h("button", { type: "button", onclick: intenta(async (ev) => {
+        const b = ev.currentTarget; b.disabled = true; b.textContent = "Importando…";
+        try {
+          const r = await api("POST", "/api/importar", pedidoImportar());
+          avisa(`Importados ${plural(r.creadas, uno, varios)}. Si algo no está bien, «Deshacer» en la lista de abajo.`);
+          Object.assign(imp, { archivo: null, analisis: null, vista: null });
+          await cargaCatalogo();
+          await repinta();
+        } catch (e) { b.disabled = false; b.textContent = `Importar ${plural(v.nuevas, uno, varios)}`; throw e; }
+      }) }, `Importar ${plural(v.nuevas, uno, varios)}`) : null)];
 }
 
 // --- Plantillas de consentimiento ---
@@ -2876,7 +3378,7 @@ async function bloqueComisiones() {
   const r = await api("GET", `/api/comisiones?desde=${rg.desde}&hasta=${rg.hasta}`);
   const repinta = () => { if (estado.vista === "gestion") pintaGestion(); };
   const elige = (clave) => { const [d, hh] = rangoFacturas(clave); estado.rangoComisiones = { clave, desde: d, hasta: hh }; repinta(); };
-  const fechaCampo = (k) => h("input", { type: "date", value: rg[k], "aria-label": k === "desde" ? "Desde" : "Hasta", onchange: (ev) => { if (ev.target.value) { estado.rangoComisiones = { ...rg, clave: null, [k]: ev.target.value }; repinta(); } } });
+  const fechaCampo = (k) => campoFecha(null, rg[k], { etiqueta: k === "desde" ? "Desde" : "Hasta", clase: "compacta", alCambiar: (v) => { if (v) { estado.rangoComisiones = { ...rg, clave: null, [k]: v }; repinta(); } } });
   const filtros = h("div", { class: "filtros-agenda filtros-facturas" },
     h("div", { class: "chips" }, [["mes", "Este mes"], ["mes_pasado", "Mes pasado"], ["trimestre", "Este trimestre"], ["anio", "Este año"]].map(([k, t]) =>
       h("button", { type: "button", class: `chip${rg.clave === k ? " activa" : ""}`, "aria-pressed": String(rg.clave === k), onclick: () => elige(k) }, t))),
@@ -2993,6 +3495,10 @@ async function pintaHoy() {
   for (const c of r.sin_cobrar) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar: ${c.cliente}`), h("button", { type: "button", class: "enlace", onclick: () => cobrarCita(c) }, `Cobrar ${euros(c.precio_cent)}`))));
   for (const c of r.sin_cobrar_anteriores || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar del ${fecha(c.dia).slice(0, 5)}: ${c.cliente}`),
     h("span", { class: "tenue" }, `${c.servicio} · ${euros(c.precio_cent)}`), h("button", { type: "button", class: "enlace", onclick: () => cobrarCita({ id: c.cita_id, cliente_id: c.cliente_id, cliente: c.cliente, servicio_id: c.servicio_id, servicio: c.servicio, precio_cent: c.precio_cent, inicio: c.inicio }) }, "Cobrar"))));
+  if (r.copias && r.copias.aviso) avisos.unshift(h("div", { class: "aviso-hoy" }, h("span", { class: "punto ambar" }), h("div", {},
+    h("strong", {}, r.copias.ultima ? `La última copia de seguridad es de ${haceCuanto(r.copias.dias)}` : "Todavía no hay ninguna copia de seguridad"),
+    h("span", { class: "tenue" }, esDireccion() ? "Si el ordenador se rompe, se pierde lo que no esté copiado." : "Díselo a quien dirige el centro."),
+    esDireccion() ? h("button", { type: "button", class: "enlace", onclick: () => { estado.pestanaGestion = "copias"; muestra("gestion"); } }, "Hacer una copia ahora") : null)));
   if (r.avisos_por_mandar && r.avisos_por_mandar.length) {
     const n = r.avisos_por_mandar.length;
     const tipos = [...new Set(r.avisos_por_mandar.map((a) => NOMBRES_AVISO[a.tipo].toLowerCase()))].join(", ");
@@ -3000,6 +3506,8 @@ async function pintaHoy() {
       h("button", { type: "button", class: "enlace", onclick: () => { estado.pestanaGestion = "avisos"; muestra("gestion"); } }, "Mandar por WhatsApp o correo"))));
   }
   const pendientes = r.citas.filter((c) => c.estado === "pendiente" && !c.llego_en && c.inicio >= ya).length;
+  const atrasadas = (r.sin_cobrar_anteriores || []).length;
+  const porCobrar = [...r.sin_cobrar, ...(r.sin_cobrar_anteriores || [])];
   pinta(
     h("div", { class: "cabecera-vista" },
       h("div", {}, h("h1", {}, `${saludo()}, ${estado.yo.nombre.split(" ")[0]}`), h("p", { class: "tenue" }, fechaLarga(r.dia))),
@@ -3009,7 +3517,8 @@ async function pintaHoy() {
     h("div", { class: "kpis" },
       kpi("Citas de hoy", String(r.total_citas), `${plural(r.atendidas, "atendida", "atendidas")} · ${pendientes} por venir`, () => { estado.dia = r.dia; muestra("agenda"); }),
       kpi("Cobrado hoy", euros(r.caja.total_cent), plural(r.caja.tickets, "ticket", "tickets"), () => muestra("caja")),
-      kpi("Por cobrar", String(r.sin_cobrar.length), r.sin_cobrar.length ? euros(r.sin_cobrar.reduce((s, c) => s + c.precio_cent, 0)) : "Todo al día"),
+      // Lo de hoy y lo atrasado juntos (idea 2 del 04/12): la tarjeta no dice «Todo al día» si queda algo de otro día.
+      kpi("Por cobrar", String(porCobrar.length), porCobrar.length ? `${euros(porCobrar.reduce((s, c) => s + c.precio_cent, 0))}${atrasadas ? ` · ${plural(atrasadas, "de otro día", "de otros días")}` : ""}` : "Todo al día"),
       kpi("Próximos 7 días", String(r.citas_proximos_7_dias), r.citas_proximos_7_dias === 1 ? "cita reservada" : "citas reservadas", () => { estado.dia = sumarDias(r.dia, 1); muestra("agenda"); })),
     h("div", { class: "hoy" },
       h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Agenda de hoy"), h("button", { type: "button", class: "enlace", onclick: () => { estado.dia = r.dia; muestra("agenda"); } }, "Ver agenda completa")),

@@ -1199,3 +1199,73 @@ button:not(.secundario):not(.enlace):not(.icono).ocupado::after { border-color: 
 .motivo-fallo { display: block; font-size: .8rem; color: var(--peligro); margin-top: 2px; }
 .estado-correo { white-space: nowrap; }
 .estado-correo button { margin-left: 8px; }
+
+/* --- Historia clínica común y fisio (C5) --- */
+dl.historia { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr); gap: 8px 14px; margin: 6px 0 12px; font-size: .92rem; }
+dl.historia dt { color: var(--suave); font-size: .85rem; padding-top: 1px; }
+dl.historia dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+dl.historia dd.dato-alerta { color: var(--peligro); font-weight: 600; }
+dl.historia.pequeno { font-size: .85rem; margin-top: 4px; }
+.versiones { margin-top: 12px; border-top: 1px solid var(--linea-suave); padding-top: 10px; }
+.versiones > summary { cursor: pointer; color: var(--suave); font-size: .88rem; min-height: 32px; display: flex; align-items: center; }
+.lista-versiones { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 10px; }
+.lista-versiones > li { background: var(--fondo); border-radius: 10px; padding: 10px 12px; }
+.lista-versiones p { margin: 4px 0; }
+.form-historia textarea { resize: vertical; }
+.bloque-notas.con-dolor { grid-column: 1 / -1; }
+.grafica-dolor { margin: 4px 0 14px; }
+.grafica-dolor figcaption { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+.grafica-dolor figcaption > span:last-child { display: flex; flex-direction: column; }
+.cifra-dolor { font-size: 2rem; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1; }
+.cifra-dolor small { font-size: .9rem; color: var(--tenue); font-weight: 500; margin-left: 2px; }
+.cifra-dolor.ok { color: var(--ok); } .cifra-dolor.en { color: var(--aviso); } .cifra-dolor.mal { color: var(--peligro); }
+.grafica-dolor svg { width: 100%; height: auto; max-height: 230px; display: block; }
+.grafica-dolor .rejilla { stroke: var(--linea); stroke-width: 1; }
+.grafica-dolor .eje { fill: var(--tenue); font-size: 14px; font-variant-numeric: tabular-nums; }
+.grafica-dolor .linea { fill: none; stroke: var(--acento); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.grafica-dolor .area { fill: var(--acento); opacity: .07; }
+.grafica-dolor .punto { fill: var(--papel); stroke: var(--acento); stroke-width: 2.5; }
+.pastilla.dolor { margin-left: auto; font-variant-numeric: tabular-nums; }
+.escala-dolor { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+.escala-dolor legend { font-size: .85rem; color: var(--suave); font-weight: 500; margin-bottom: 6px; padding: 0; }
+.botones-dolor { display: flex; gap: 4px; flex-wrap: wrap; }
+.botones-dolor label { position: relative; margin: 0; }
+.botones-dolor input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.botones-dolor span { display: grid; place-items: center; min-width: 40px; height: 40px; padding: 0 8px; border: 1px solid var(--linea); border-radius: 10px; background: var(--papel); font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; color: var(--tinta); }
+.botones-dolor .sin-medir span { font-weight: 500; color: var(--suave); }
+.botones-dolor input:focus-visible + span { outline: 2px solid var(--acento); outline-offset: 2px; }
+.botones-dolor input:checked + span { background: var(--acento); border-color: var(--acento); color: #fff; }
+.botones-dolor .nivel-ok input:checked + span { background: var(--ok); border-color: var(--ok); }
+.botones-dolor .nivel-en input:checked + span { background: var(--aviso); border-color: var(--aviso); }
+.botones-dolor .nivel-mal input:checked + span { background: var(--peligro); border-color: var(--peligro); }
+.lista-ejercicios { margin: 8px 0 10px; padding-left: 22px; display: grid; gap: 6px; }
+.lista-ejercicios li { padding-left: 2px; }
+.lista-ejercicios li span { display: block; }
+dialog:has(.form-plan-ejercicios) { width: min(760px, 96vw); }
+.biblioteca { display: grid; gap: 12px; max-height: 46vh; overflow-y: auto; padding-right: 4px; margin-bottom: 14px; }
+.zona-ejercicios { border: 1px solid var(--linea); border-radius: 12px; padding: 8px 12px 10px; margin: 0; min-width: 0; }
+.zona-ejercicios legend { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); font-weight: 600; padding: 0 6px; }
+.ejercicio { padding: 8px 6px; border-radius: 10px; }
+.ejercicio + .ejercicio { border-top: 1px solid var(--linea-suave); }
+.ejercicio.elegido { background: var(--acento-claro); }
+.ejercicio label.casilla { align-items: flex-start; }
+.ejercicio label.casilla input { margin-top: 2px; flex: 0 0 auto; }
+.ejercicio label.casilla > span { display: flex; flex-direction: column; gap: 2px; }
+.ajustes-ejercicio { margin: 8px 0 0 28px; }
+.ajustes-ejercicio label { flex: 1 1 130px; margin-bottom: 0; }
+.ejercicios-doc { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 12px; }
+.ejercicios-doc > li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--linea-suave); break-inside: avoid; }
+.num-ejercicio { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--acento); color: #fff; font-weight: 600; font-size: .9rem; }
+.cabeza-ejercicio { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.cabeza-ejercicio .cuanto { font-weight: 600; color: var(--acento-tinta); font-variant-numeric: tabular-nums; }
+.ejercicios-doc p { margin: 4px 0 0; line-height: 1.5; }
+.nota-ejercicio { color: var(--aviso); font-weight: 500; }
+.indicaciones-doc { background: var(--fondo); border-radius: 10px; padding: 12px 14px; }
+@media print {
+  .num-ejercicio { background: none; color: #000; border: 1.5px solid #000; }
+  .cabeza-ejercicio .cuanto, .nota-ejercicio { color: #000; }
+  .indicaciones-doc { background: none; border: 1px solid #ccc; }
+}
+.cabeza-plan { display: flex; flex-direction: column; gap: 2px; }
+.grafica-dolor svg { max-height: 240px; }
+.bloque-ejercicios .acciones-fila a.boton, .documento-ejercicios ~ .acciones a.boton { min-height: 40px; display: inline-flex; align-items: center; padding: 0 16px; font-size: .95rem; }

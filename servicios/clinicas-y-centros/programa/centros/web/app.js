@@ -5,7 +5,7 @@ const PX_5MIN = 14; // igual que --fila en app.css
 const PASO = 15; // minutos por franja de la agenda
 
 const NOMBRE_FORMA = { efectivo: "Efectivo", tarjeta: "Tarjeta", bizum: "Bizum", transferencia: "Transferencia" };
-const NOMBRE_PESTANA_SECTOR = { peluqueria: "Color y documentos", estetica: "Tratamientos y fotos", dental: "Odontograma y tratamientos" };
+const NOMBRE_PESTANA_SECTOR = { peluqueria: "Color y documentos", estetica: "Tratamientos y fotos", dental: "Odontograma y tratamientos", fisio: "Historia clínica" };
 const COLORES = ["#4646F0", "#0F9D8A", "#D9480F", "#B5179E", "#2B8A3E", "#1971C2", "#E67700"];
 const estado = { token: null, yo: null, cat: null, vista: "hoy", dia: hoyISO(), caja: [], relojes: [], relojesId: [] };
 
@@ -909,7 +909,9 @@ function pintaFicha(d) {
   const nombre = `${c.nombre} ${c.apellidos || ""}`.trim();
   const modulos = modulosFicha(c, d);
   const pestanas = [["datos", "Datos", form], ["historial", "Citas y cobros", historial]];
-  if (modulos) pestanas.splice(1, 0, ["sector", NOMBRE_PESTANA_SECTOR[estado.cat.centro.sector] || "Ficha del sector", modulos]);
+  // Con historia clínica, recepción solo ve los consentimientos: la pestaña se llama así (la historia no la ve).
+  const nombreSector = tieneModulo("historia_clinica") && !esClinico() ? "Consentimientos" : NOMBRE_PESTANA_SECTOR[estado.cat.centro.sector];
+  if (modulos) pestanas.splice(1, 0, ["sector", nombreSector || "Ficha del sector", modulos]);
   const contenido = h("div", { class: "contenido-pestana" });
   const barra = h("div", { class: "pestanas", role: "tablist" });
   const elige = (clave) => {
@@ -1590,6 +1592,11 @@ function modulosFicha(c, d) {
     if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
     return h("div", { class: "columnas modulos-ficha" }, bloques);
   }
+  if (tieneModulo("historia_clinica")) {  // fisio (y psicología y nutrición): historia común; recepción solo firma
+    if (esClinico()) bloques.push(bloqueHistoria(c), bloqueEjercicios(c), bloqueNotas(c));
+    if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
+    return h("div", { class: "columnas modulos-ficha" }, bloques);
+  }
   if (tieneModulo("formula_color")) bloques.push(bloqueFormulas(c));
   if (tieneModulo("fotos")) bloques.push(bloqueFotos(c));  // ancha: el comparador va arriba, a todo lo ancho
   if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
@@ -1812,17 +1819,28 @@ function dialogoRetirar(x, alTerminar) {
 }
 
 // Notas de sesión: solo profesionales y dirección (pueden llevar datos de salud).
+// Escala de dolor de 0 a 10 con botones grandes (táctil); «Sin medir» si no se preguntó.
+function escalaDolor(inicial) {
+  const caja = h("fieldset", { class: "escala-dolor" }, h("legend", {}, "Dolor hoy (0 nada · 10 el peor imaginable)"),
+    h("div", { class: "botones-dolor" },
+      h("label", { class: "sin-medir" }, h("input", { type: "radio", name: "dolor", value: "", checked: inicial === null || inicial === undefined }), h("span", {}, "Sin medir")),
+      Array.from({ length: 11 }, (_, n) => h("label", { class: `nivel-${nivelDolor(n)}` }, h("input", { type: "radio", name: "dolor", value: String(n), checked: inicial === n }), h("span", {}, String(n))))));
+  return caja;
+}
+
 function formNota(c, citas, pre, alGuardar) {
   const corrige = pre.corrige || null;
+  const conDolor = tieneModulo("escala_dolor");
   const form = h("form", { class: "form-nota" },
     corrige ? h("p", { class: "alerta suave" }, `Corriges la nota del ${fechaHora(corrige.cita_inicio || corrige.momento)}. La original no se borra: se verán las dos.`) : null,
     h("label", {}, "Sesión", h("select", { name: "cita_id" },
       h("option", { value: "" }, "Sin cita (nota suelta)"),
       citas.map((ci) => h("option", { value: ci.id, selected: (pre.cita_id || null) === ci.id }, `${fecha(ci.inicio.slice(0, 10))} · ${ci.servicio}${ci.con_nota ? " · ya tiene nota" : ""}`)))),
     h("div", { class: "fila" },
-      h("label", {}, "Zona", h("input", { name: "zona", maxlength: 60, value: pre.zona || "", placeholder: "rostro, axilas, piernas…" })),
-      h("label", {}, "Ajustes del equipo o producto", h("input", { name: "ajustes", maxlength: 300, value: pre.ajustes || "", placeholder: "Nivel, programa, producto…" }))),
-    h("label", {}, "Qué se hizo y cómo respondió la piel", h("textarea", { name: "texto", maxlength: 2000, rows: 4, required: true, placeholder: "Lo que conviene saber en la próxima sesión" })),
+      h("label", {}, "Zona", h("input", { name: "zona", maxlength: 60, value: pre.zona || "", placeholder: conDolor ? "lumbar, hombro derecho…" : "rostro, axilas, piernas…" })),
+      h("label", {}, conDolor ? "Técnicas" : "Ajustes del equipo o producto", h("input", { name: "ajustes", maxlength: 300, value: pre.ajustes || "", placeholder: conDolor ? "Terapia manual, punción seca, ejercicio…" : "Nivel, programa, producto…" }))),
+    conDolor ? escalaDolor(pre.dolor) : null,
+    h("label", {}, conDolor ? "Evolución: qué se hizo y cómo respondió" : "Qué se hizo y cómo respondió la piel", h("textarea", { name: "texto", maxlength: 2000, rows: 4, required: true, placeholder: "Lo que conviene saber en la próxima sesión" })),
     h("div", { class: "acciones" },
       pre.cancelar ? h("button", { type: "button", class: "secundario", onclick: pre.cancelar }, "Cancelar") : null,
       h("button", { type: "submit" }, corrige ? "Guardar corrección" : "Guardar nota")));
@@ -1831,6 +1849,7 @@ function formNota(c, citas, pre, alGuardar) {
     if (!valor(form, "texto")) { form.elements.texto.focus(); throw new Error("Escribe la nota de la sesión."); }
     const datos = { texto: form.elements.texto.value.trim() };
     for (const k of ["zona", "ajustes"]) if (valor(form, k)) datos[k] = valor(form, k);
+    if (conDolor && form.elements.dolor.value !== "") datos.dolor = Number(form.elements.dolor.value);
     if (valor(form, "cita_id")) datos.cita_id = Number(valor(form, "cita_id"));
     if (corrige) datos.corrige_id = corrige.id;
     const r = await api("POST", `/api/clientes/${c.id}/notas`, datos);
@@ -1853,7 +1872,8 @@ function tarjetaNota(n, acciones) {
   return h("li", { class: `nota-sesion${n.corregida_por ? " corregida" : ""}` },
     h("div", { class: "cabeza-nota" },
       h("strong", {}, fecha((n.cita_inicio || n.momento).slice(0, 10))),
-      h("span", { class: "tenue pequeno" }, [n.servicio, n.sala, n.persona].filter(Boolean).join(" · "))),
+      h("span", { class: "tenue pequeno" }, [n.servicio, n.sala, n.persona].filter(Boolean).join(" · ")),
+      n.dolor !== null && n.dolor !== undefined ? pastillaDolor(n.dolor) : null),
     n.zona || n.ajustes ? h("div", { class: "receta" }, n.zona ? h("span", { class: "dato-receta" }, n.zona) : null, n.ajustes ? h("span", { class: "dato-receta" }, n.ajustes) : null) : null,
     h("p", { class: "texto-nota" }, n.texto),
     n.corrige_id ? h("p", { class: "tenue pequeno" }, "Corrige una nota anterior.") : null,
@@ -1869,19 +1889,26 @@ function bloqueNotas(c) {
     plegable.replaceChildren(h("summary", {}, pre.corrige ? "Corregir una nota" : "Nueva nota de sesión"),
       formNota(c, datos.citas, { ...pre, cancelar: () => { plegable.open = false; ponForm({ cita_id: (datos.citas.find((x) => !x.con_nota) || {}).id }); } }, (r) => { datos.notas = r.notas; carga(); }));
   };
+  const conDolor = tieneModulo("escala_dolor");
+  const grafica = h("div", {});
   const pinta = () => {
     ponForm({ cita_id: (datos.citas.find((x) => !x.con_nota) || {}).id });
+    if (conDolor) {
+      const serie = datos.notas.filter((n) => !n.corregida_por && n.dolor !== null && n.dolor !== undefined)
+        .map((n) => ({ fecha: n.cita_inicio || n.momento, dolor: n.dolor, zona: n.zona })).sort((a, b) => a.fecha.localeCompare(b.fecha));
+      grafica.replaceChildren(graficaDolor(serie));
+    }
     cuerpo.replaceChildren(datos.notas.length ? h("ol", { class: "lista-notas" }, datos.notas.map((n) => tarjetaNota(n,
       n.corregida_por ? null : h("div", { class: "acciones-fila" }, h("button", { type: "button", class: "enlace pequeno", onclick: () => {
-        ponForm({ corrige: n, cita_id: n.cita_id, zona: n.zona, ajustes: n.ajustes }); plegable.open = true;
+        ponForm({ corrige: n, cita_id: n.cita_id, zona: n.zona, ajustes: n.ajustes, dolor: n.dolor }); plegable.open = true;
         plegable.querySelector("textarea").focus(); plegable.scrollIntoView({ behavior: "smooth", block: "nearest" });
       } }, "Corregir")))))
-      : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin notas de sesión"), h("span", {}, "Apunta qué se hizo y cómo respondió la piel: en la próxima sesión lo tendrás delante."),
+      : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin notas de sesión"), h("span", {}, conDolor ? "Apunta qué se hizo, cómo respondió y el dolor de 0 a 10: verás la evolución en la gráfica." : "Apunta qué se hizo y cómo respondió la piel: en la próxima sesión lo tendrás delante."),
         h("button", { type: "button", onclick: () => { plegable.open = true; plegable.querySelector("textarea").focus(); } }, "Escribir la primera")));
   };
   const carga = intenta(async () => { datos = await api("GET", `/api/clientes/${c.id}/notas`); pinta(); });
   carga();
-  return h("div", { class: "tarjeta bloque-notas" }, h("h2", {}, "Notas de cada sesión"), plegable, cuerpo);
+  return h("div", { class: `tarjeta bloque-notas${conDolor ? " con-dolor" : ""}` }, h("h2", {}, conDolor ? "Evolución por sesión" : "Notas de cada sesión"), conDolor ? grafica : null, plegable, cuerpo);
 }
 
 // Fotos antes y después: comparador lado a lado por zona, galería y subida con la cámara de la tablet.
@@ -2395,6 +2422,194 @@ function bloqueTratamientos(c) {
   estado.recargaTratamientos = carga;
   carga();
   return h("div", { class: "tarjeta bloque-trat" }, h("h2", {}, "Tratamientos: pendiente y hecho"), cuerpo);
+}
+
+// ---------- historia clínica común (fisio; después psicología y nutrición) y ejercicios para casa (C5) ----------
+function svg(tag, attrs, ...hijos) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v !== null && v !== undefined && v !== false) el.setAttribute(k, v);
+  for (const hijo of hijos.flat(Infinity)) if (hijo !== null && hijo !== undefined && hijo !== false) el.append(hijo instanceof Node ? hijo : document.createTextNode(String(hijo)));
+  return el;
+}
+function nivelDolor(n) { return n >= 7 ? "mal" : n >= 4 ? "en" : "ok"; }
+function pastillaDolor(n) { return h("span", { class: `pastilla dolor ${nivelDolor(n)}`, title: "Escala de dolor de 0 (nada) a 10 (el peor imaginable)" }, `Dolor ${n}/10`); }
+
+// Gráfica de la escala de dolor: una medida por sesión, de la más antigua a la más reciente. El texto de arriba
+// dice lo mismo que la línea, para no depender de verla.
+function graficaDolor(serie) {
+  if (!serie.length) return h("div", { class: "vacio-grande" }, h("strong", {}, "Sin medidas de dolor"), h("span", {}, "Al escribir la nota de cada sesión, marca el dolor de 0 a 10: aquí verás cómo evoluciona."));
+  const W = 1000, H = 220, iz = 34, de = 14, ar = 14, ab = 30;
+  const x = (i) => serie.length === 1 ? (iz + W - de) / 2 : iz + (i * (W - iz - de)) / (serie.length - 1);
+  const y = (v) => ar + ((10 - v) * (H - ar - ab)) / 10;
+  const primero = serie[0], ultimo = serie[serie.length - 1];
+  const dif = ultimo.dolor - primero.dolor;
+  const resumen = serie.length === 1 ? `Una medida: ${ultimo.dolor} de 10 (${fecha(ultimo.fecha.slice(0, 10))}).`
+    : `De ${primero.dolor} a ${ultimo.dolor} en ${serie.length} sesiones` + (dif < 0 ? ` (${Math.abs(dif)} ${Math.abs(dif) === 1 ? "punto" : "puntos"} menos).` : dif > 0 ? ` (${dif} ${dif === 1 ? "punto" : "puntos"} más).` : " (igual).");
+  const marcas = [0, 5, 10].map((v) => [svg("line", { x1: iz, x2: W - de, y1: y(v), y2: y(v), class: "rejilla" }), svg("text", { x: iz - 8, y: y(v) + 4, class: "eje", "text-anchor": "end" }, String(v))]);
+  const linea = serie.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.dolor).toFixed(1)}`).join(" ");
+  const area = `${linea} L${x(serie.length - 1).toFixed(1)},${y(0)} L${x(0).toFixed(1)},${y(0)} Z`;
+  const puntos = serie.map((p, i) => svg("circle", { cx: x(i), cy: y(p.dolor), r: i === serie.length - 1 ? 5.5 : 4, class: `punto ${nivelDolor(p.dolor)}` },
+    svg("title", {}, `${fecha(p.fecha.slice(0, 10))}: dolor ${p.dolor} de 10${p.zona ? ` · ${p.zona}` : ""}`)));
+  const fechas = [svg("text", { x: x(0), y: H - 8, class: "eje", "text-anchor": serie.length === 1 ? "middle" : "start" }, fecha(primero.fecha.slice(0, 10)))];
+  if (serie.length > 1) fechas.push(svg("text", { x: x(serie.length - 1), y: H - 8, class: "eje", "text-anchor": "end" }, fecha(ultimo.fecha.slice(0, 10))));
+  return h("figure", { class: "grafica-dolor" },
+    h("figcaption", {}, h("span", { class: `cifra-dolor ${nivelDolor(ultimo.dolor)}` }, String(ultimo.dolor), h("small", {}, "/10")), h("span", {}, h("strong", {}, "Dolor en la última sesión"), h("span", { class: "tenue pequeno" }, resumen))),
+    svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Escala de dolor por sesión. ${resumen}` },
+      marcas, svg("path", { d: area, class: "area" }), svg("path", { d: linea, class: "linea" }), puntos, fechas));
+}
+
+function bloqueHistoria(c) {
+  const cuerpo = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  const carga = intenta(async () => {
+    const r = await api("GET", `/api/clientes/${c.id}/historia`);
+    const a = r.actual;
+    if (!a) {
+      cuerpo.replaceChildren(h("div", { class: "vacio-grande" }, h("strong", {}, "Sin valoración inicial"),
+        h("span", {}, "Motivo de consulta, antecedentes, alergias, medicación y lo que encuentras al explorar. Las alergias y la medicación saldrán como aviso en cada cita."),
+        h("button", { type: "button", onclick: () => dialogoHistoria(c, r, carga) }, "Hacer la valoración")));
+      return;
+    }
+    const filas = r.campos.filter((cp) => a[cp.clave]).map((cp) => [h("dt", {}, cp.etiqueta),
+      h("dd", { class: ["alergias", "medicacion"].includes(cp.clave) && !/^(ninguna|no|-)/i.test(a[cp.clave]) ? "dato-alerta" : null }, a[cp.clave])]);
+    const vacios = r.campos.filter((cp) => !a[cp.clave]).map((cp) => cp.etiqueta.toLowerCase());
+    cuerpo.replaceChildren(...limpia([
+      h("p", { class: "tenue pequeno" }, `Versión ${a.version} · ${fechaHora(a.momento)} · ${a.persona}`),
+      h("dl", { class: "historia" }, filas),
+      vacios.length ? h("p", { class: "tenue pequeno" }, `Sin rellenar: ${vacios.join(", ")}.`) : null,
+      h("div", { class: "acciones-fila" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoHistoria(c, r, carga) }, "Actualizar la valoración")),
+      r.versiones.length > 1 ? h("details", { class: "versiones" }, h("summary", {}, `Versiones anteriores (${r.versiones.length - 1})`),
+        h("ol", { class: "lista-versiones" }, r.versiones.slice(1).map((v) => h("li", {},
+          h("strong", {}, `Versión ${v.version}`), h("span", { class: "tenue pequeno" }, ` · ${fechaHora(v.momento)} · ${v.persona}`),
+          h("p", { class: "pequeno" }, v.version === 1 ? "Valoración inicial." : `Cambió: ${v.cambios.join(", ").toLowerCase()}.`),
+          h("dl", { class: "historia pequeno" }, r.campos.filter((cp) => v[cp.clave]).map((cp) => [h("dt", {}, cp.etiqueta), h("dd", {}, v[cp.clave])])))))) : null]));
+  });
+  carga();
+  return h("div", { class: "tarjeta bloque-historia" }, h("h2", {}, "Valoración"), cuerpo);
+}
+
+function dialogoHistoria(c, r, alGuardar) {
+  const a = r.actual || {};
+  const ayuda = { motivo: "Qué le pasa y desde cuándo", antecedentes: "Lesiones, operaciones, enfermedades que importen", alergias: "Medicamentos, látex, cremas… o «Ninguna conocida»",
+    medicacion: "Lo que toma ahora o «Ninguna»", habitos: "Trabajo, deporte, sueño, postura", exploracion: "Lo que encuentras al explorar y tu valoración", objetivos: "Qué quiere conseguir el paciente" };
+  const filas = { motivo: 2, antecedentes: 3, alergias: 1, medicacion: 2, habitos: 2, exploracion: 4, objetivos: 2 };
+  const form = h("form", { class: "form-historia" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, r.actual ? `Versión ${r.actual.version + 1}` : "Valoración inicial"), h("h2", {}, `${c.nombre} ${c.apellidos || ""}`.trim()))),
+    r.actual ? h("p", { class: "tenue pequeno" }, "Se guarda como versión nueva: la anterior no se borra y se ve en «Versiones anteriores».") : null,
+    r.campos.map((cp) => h("label", {}, cp.etiqueta, h("textarea", { name: cp.clave, rows: filas[cp.clave] || 2, maxlength: cp.maximo, placeholder: ayuda[cp.clave] || "" }, a[cp.clave] || ""))),
+    h("p", { class: "tenue pequeno" }, "Alergias y medicación salen como aviso en cada cita, también para recepción. El resto solo lo ven los profesionales y dirección."),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, "Guardar valoración")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const datos = {};
+    for (const cp of r.campos) datos[cp.clave] = valor(form, cp.clave) || null;
+    if (!Object.values(datos).some(Boolean)) throw new Error("Escribe al menos un apartado de la valoración.");
+    await api("POST", `/api/clientes/${c.id}/historia`, datos);
+    avisa("Valoración guardada."); cierraDialogo(); alGuardar();
+  }));
+  abreDialogo(form);
+}
+
+// Ejercicios para casa: el plan vigente arriba, los anteriores plegados; imprimir y mandar por WhatsApp.
+function cuantoEjercicio(l) {
+  const p = [];
+  if (l.series && l.repeticiones) p.push(`${l.series} × ${l.repeticiones}`); else if (l.series) p.push(`${l.series} series`); else if (l.repeticiones) p.push(l.repeticiones);
+  if (l.frecuencia) p.push(l.frecuencia);
+  return p.join(" · ");
+}
+function bloqueEjercicios(c) {
+  const cuerpo = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  const carga = intenta(async () => {
+    const r = await api("GET", `/api/clientes/${c.id}/ejercicios`);
+    const vigente = r.planes[0];
+    const resumen = (p) => h("ol", { class: "lista-ejercicios" }, p.lineas.map((l) => h("li", {}, h("strong", {}, l.nombre), h("span", { class: "tenue pequeno" }, cuantoEjercicio(l)))));
+    const botones = (p) => h("div", { class: "acciones-fila" },
+      h("button", { type: "button", class: "secundario", onclick: intenta(async () => verPlanEjercicios(await api("GET", `/api/planes-ejercicios/${p.id}/documento`))) }, "Ver e imprimir"),
+      p.telefono ? h("a", { class: "boton whatsapp", href: enlaceWhatsApp(p.telefono, p.whatsapp), target: "_blank", rel: "noopener" }, "Mandar por WhatsApp") : h("span", { class: "tenue pequeno" }, "Sin teléfono en la ficha"));
+    cuerpo.replaceChildren(...limpia(vigente ? [
+      h("div", { class: "cabeza-plan" }, h("strong", {}, vigente.titulo), h("span", { class: "tenue pequeno" }, `Vigente desde el ${fecha(vigente.momento.slice(0, 10))} · ${vigente.persona}`)),
+      resumen(vigente), botones(vigente),
+      h("div", { class: "acciones-fila" }, h("button", { type: "button", onclick: () => dialogoPlanEjercicios(c, vigente, carga) }, "Nuevo plan")),
+      r.planes.length > 1 ? h("details", { class: "versiones" }, h("summary", {}, `Planes anteriores (${r.planes.length - 1})`),
+        h("ul", { class: "lista-versiones" }, r.planes.slice(1).map((p) => h("li", {}, h("strong", {}, p.titulo), h("span", { class: "tenue pequeno" }, ` · ${fecha(p.momento.slice(0, 10))} · ${p.persona}`), resumen(p), botones(p))))) : null]
+      : [h("div", { class: "vacio-grande" }, h("strong", {}, "Sin ejercicios para casa"), h("span", {}, "Elige de tu biblioteca, ajusta series y frecuencia, e imprímelo o mándalo por WhatsApp."),
+        h("button", { type: "button", onclick: () => dialogoPlanEjercicios(c, null, carga) }, "Hacer el primer plan"))]));
+  });
+  carga();
+  return h("div", { class: "tarjeta bloque-ejercicios" }, h("h2", {}, "Ejercicios para casa"), cuerpo);
+}
+
+async function dialogoPlanEjercicios(c, base, alGuardar) {
+  let biblio = (await api("GET", "/api/ejercicios")).ejercicios;
+  const elegidos = new Map((base ? base.lineas : []).filter((l) => biblio.some((e) => e.id === l.ejercicio_id)).map((l) => [l.ejercicio_id, { series: l.series, repeticiones: l.repeticiones, frecuencia: l.frecuencia, nota: l.nota }]));
+  const lista = h("div", { class: "biblioteca" });
+  const cuenta = h("span", { class: "cuenta" });
+  const pintaLista = () => {
+    cuenta.textContent = String(elegidos.size);
+    // Las zonas con algo elegido van primero: al abrir desde el plan vigente se ve lo que ya lleva.
+    const todas = [...new Set(biblio.map((e) => e.zona || "General"))];
+    const conAlgo = new Set(biblio.filter((e) => elegidos.has(e.id)).map((e) => e.zona || "General"));
+    const zonas = [...todas.filter((z) => conAlgo.has(z)), ...todas.filter((z) => !conAlgo.has(z))];
+    lista.replaceChildren(...zonas.map((z) => h("fieldset", { class: "zona-ejercicios" }, h("legend", {}, z), biblio.filter((e) => (e.zona || "General") === z).map((e) => {
+      const sel = elegidos.get(e.id);
+      const casilla = h("input", { type: "checkbox", checked: !!sel, onchange: (ev) => { if (ev.target.checked) elegidos.set(e.id, { series: e.series, repeticiones: e.repeticiones, frecuencia: "Todos los días", nota: null }); else elegidos.delete(e.id); pintaLista(); } });
+      const campo = (k, etq, attrs) => h("label", {}, etq, h("input", { ...attrs, value: sel[k] ?? "", oninput: (ev) => { sel[k] = ev.target.value.trim() || null; } }));
+      return h("div", { class: `ejercicio${sel ? " elegido" : ""}` },
+        h("label", { class: "casilla" }, casilla, h("span", {}, h("strong", {}, e.nombre), h("span", { class: "tenue pequeno" }, e.descripcion))),
+        sel ? h("div", { class: "fila ajustes-ejercicio" }, campo("series", "Series", { type: "number", min: 1, max: 20, inputmode: "numeric" }), campo("repeticiones", "Repeticiones o tiempo", { maxlength: 40 }),
+          campo("frecuencia", "Cuándo", { maxlength: 60 }), campo("nota", "Nota para este paciente", { maxlength: 300, placeholder: "Opcional" })) : null);
+    }))));
+    if (!biblio.length) lista.replaceChildren(h("p", { class: "tenue" }, "Tu biblioteca está vacía: añade el primer ejercicio aquí debajo."));
+  };
+  const nuevo = h("form", { class: "nuevo-ejercicio" },
+    h("div", { class: "fila" }, h("label", {}, "Nombre", h("input", { name: "nombre", maxlength: 80, required: true })), h("label", {}, "Zona", h("input", { name: "zona", maxlength: 40, placeholder: "Hombro, rodilla…" }))),
+    h("label", {}, "Cómo se hace", h("textarea", { name: "descripcion", rows: 3, maxlength: 1000, required: true, placeholder: "Con tus palabras, como se lo explicarías al paciente" })),
+    h("div", { class: "fila" }, h("label", {}, "Series", h("input", { name: "series", type: "number", min: 1, max: 20, inputmode: "numeric" })), h("label", {}, "Repeticiones o tiempo", h("input", { name: "repeticiones", maxlength: 40, placeholder: "10 repeticiones, 30 segundos…" }))),
+    h("div", { class: "acciones" }, h("button", { type: "submit", class: "secundario" }, "Añadir a la biblioteca y al plan")));
+  nuevo.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const datos = { nombre: valor(nuevo, "nombre"), descripcion: valor(nuevo, "descripcion"), zona: valor(nuevo, "zona") || null, repeticiones: valor(nuevo, "repeticiones") || null };
+    if (valor(nuevo, "series")) datos.series = Number(valor(nuevo, "series"));
+    const r = await api("POST", "/api/ejercicios", datos);
+    biblio = (await api("GET", "/api/ejercicios")).ejercicios;
+    elegidos.set(r.id, { series: datos.series || null, repeticiones: datos.repeticiones, frecuencia: "Todos los días", nota: null });
+    nuevo.reset(); nuevo.parentElement.open = false; pintaLista(); avisa(`«${datos.nombre}» está en tu biblioteca.`);
+  }));
+  const form = h("form", { class: "form-plan-ejercicios" },
+    h("div", { class: "fila" }, h("label", {}, "Título", h("input", { name: "titulo", maxlength: 80, required: true, value: base ? base.titulo : "", placeholder: "Por ejemplo: rodilla, semana 1" }))),
+    h("h3", {}, "Ejercicios", cuenta), lista,
+    h("label", {}, "Indicaciones generales", h("textarea", { name: "indicaciones", rows: 2, maxlength: 1000, placeholder: "Por ejemplo: hazlos sin dolor; una molestia suave es normal." }, base && base.indicaciones || "")),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, "Guardar y ver el plan")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    if (!elegidos.size) throw new Error("Marca al menos un ejercicio.");
+    const lineas = [...elegidos].map(([id, x]) => ({ ejercicio_id: id, series: x.series ? Number(x.series) : null, repeticiones: x.repeticiones || null, frecuencia: x.frecuencia || null, nota: x.nota || null }));
+    const r = await api("POST", `/api/clientes/${c.id}/ejercicios`, { titulo: valor(form, "titulo"), indicaciones: valor(form, "indicaciones") || null, lineas });
+    alGuardar(); avisa("Plan de ejercicios guardado.");
+    verPlanEjercicios(await api("GET", `/api/planes-ejercicios/${r.id}/documento`));
+  }));
+  pintaLista();
+  abreDialogo(h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, base ? "Plan nuevo a partir del vigente" : "Plan de ejercicios"), h("h2", {}, `${c.nombre} ${c.apellidos || ""}`.trim()))),
+    base ? h("p", { class: "tenue pequeno" }, "El plan que ya tiene no cambia: este será el nuevo vigente y el anterior queda guardado.") : null,
+    h("details", { class: "nueva-formula" }, h("summary", {}, "Añadir un ejercicio nuevo a tu biblioteca"), nuevo), form);
+}
+
+function verPlanEjercicios(doc) {
+  const centro = doc.centro;
+  abreDialogo(h("article", { class: "documento-factura documento-ejercicios" },
+    h("div", { class: "cabecera-doc" },
+      h("div", { class: "emisor" }, h("strong", {}, centro.nombre), centro.direccion ? h("span", {}, centro.direccion) : null, centro.telefono ? h("span", {}, "Tel. " + centro.telefono) : null),
+      h("div", { class: "titulo-factura" }, h("span", { class: "tenue" }, "Ejercicios para casa"), h("strong", {}, doc.titulo), h("span", {}, "Fecha " + fecha(doc.momento.slice(0, 10))))),
+    h("section", { class: "destinatario" }, h("span", { class: "tenue" }, "Paciente"), h("strong", {}, doc.cliente), h("span", {}, `Te los ha preparado ${doc.persona}`)),
+    h("ol", { class: "ejercicios-doc" }, doc.lineas.map((l) => h("li", {},
+      h("span", { class: "num-ejercicio", "aria-hidden": "true" }, String(l.orden)),
+      h("div", {}, h("div", { class: "cabeza-ejercicio" }, h("strong", {}, l.nombre), cuantoEjercicio(l) ? h("span", { class: "cuanto" }, cuantoEjercicio(l)) : null),
+        h("p", {}, l.descripcion), l.nota ? h("p", { class: "nota-ejercicio" }, "Importante: " + l.nota) : null)))),
+    doc.indicaciones ? h("p", { class: "indicaciones-doc" }, doc.indicaciones) : null,
+    h("p", { class: "nota-factura" }, "Si algún ejercicio te duele más de lo normal, para y avísanos. Tráelo a la próxima sesión para revisarlo juntos.")),
+  h("div", { class: "acciones no-imprimir" },
+    h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF"),
+    doc.telefono ? h("a", { class: "boton secundario whatsapp", href: enlaceWhatsApp(doc.telefono, doc.whatsapp), target: "_blank", rel: "noopener" }, "Mandar por WhatsApp") : null,
+    h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
 }
 
 // ---------- gestión del centro (B2): equipo, servicios, productos, horario, salas, consentimientos y avisos ----------

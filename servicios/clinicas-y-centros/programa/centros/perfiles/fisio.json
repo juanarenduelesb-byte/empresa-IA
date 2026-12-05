@@ -1,0 +1,31 @@
+{
+  "sector": "fisio",
+  "nombre": "Clínica de fisioterapia",
+  "sala": {"singular": "box", "plural": "boxes", "por_defecto": 3},
+  "agenda_por": "profesional_y_sala",
+  "nota_precios": "Precios inventados para la demo. Cada centro pone los suyos.",
+  "nota_iva": "Propuesta sin revisar: la asistencia sanitaria a personas que presta un profesional sanitario va exenta de IVA y la venta de productos no. Cada centro confirma con su asesor fiscal qué servicios marca como exentos (por ejemplo, la osteopatía o el pilates según quién y para qué los haga).",
+  "servicios": [
+    {"nombre": "Valoración inicial", "duracion_min": 60, "precio_cent": 5000, "precio_ejemplo": true, "necesita_sala": true, "exento_iva": true, "consentimiento": "Tratamiento de fisioterapia"},
+    {"nombre": "Sesión de fisioterapia", "duracion_min": 45, "precio_cent": 4000, "precio_ejemplo": true, "necesita_sala": true, "exento_iva": true, "consentimiento": "Tratamiento de fisioterapia"},
+    {"nombre": "Punción seca", "duracion_min": 30, "precio_cent": 3500, "precio_ejemplo": true, "necesita_sala": true, "exento_iva": true, "consentimiento": "Punción seca"},
+    {"nombre": "Fisioterapia deportiva", "duracion_min": 45, "precio_cent": 4500, "precio_ejemplo": true, "necesita_sala": true, "exento_iva": true, "consentimiento": "Tratamiento de fisioterapia"},
+    {"nombre": "Suelo pélvico", "duracion_min": 45, "precio_cent": 5000, "precio_ejemplo": true, "necesita_sala": true, "exento_iva": true, "consentimiento": "Suelo pélvico"},
+    {"nombre": "Osteopatía", "duracion_min": 60, "precio_cent": 5500, "precio_ejemplo": true, "necesita_sala": true, "exento_iva": true, "consentimiento": "Tratamiento de fisioterapia"},
+    {"nombre": "Revisión", "duracion_min": 30, "precio_cent": 3000, "precio_ejemplo": true, "necesita_sala": true, "exento_iva": true}
+  ],
+  "productos": [
+    {"nombre": "Banda elástica de resistencia media", "precio_cent": 1200, "precio_ejemplo": true, "stock_minimo": 3},
+    {"nombre": "Venda neuromuscular (rollo)", "precio_cent": 1500, "precio_ejemplo": true, "stock_minimo": 2},
+    {"nombre": "Crema de masaje", "precio_cent": 1800, "precio_ejemplo": true, "stock_minimo": 2},
+    {"nombre": "Pelota de masaje", "precio_cent": 900, "precio_ejemplo": true, "stock_minimo": 2}
+  ],
+  "campos_ficha": [
+    {"clave": "profesion", "etiqueta": "Profesión o actividad", "tipo": "texto"},
+    {"clave": "deporte", "etiqueta": "Deporte que practica", "tipo": "texto"},
+    {"clave": "derivado_por", "etiqueta": "Viene de parte de", "tipo": "texto"},
+    {"clave": "lateralidad", "etiqueta": "Lado dominante", "tipo": "opcion", "opciones": ["Diestro", "Zurdo", "Ambidiestro"]}
+  ],
+  "modulos": ["agenda", "clientes", "bonos", "caja", "stock", "consentimientos", "avisos", "historia_clinica", "notas_sesion", "escala_dolor", "ejercicios"],
+  "consentimientos": ["Tratamiento de fisioterapia", "Punción seca", "Suelo pélvico", "Comunicaciones comerciales"]
+}

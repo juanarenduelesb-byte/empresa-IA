@@ -30,10 +30,15 @@ CLIENTES_DEMO = [
     ("Cliente", "Inventado Cinco", "600000005"),
 ]
 
+# Cuánto sale cada servicio en la agenda de la demo (1 si no se dice), para que se parezca a un centro de verdad:
+# en fisio casi todo son sesiones; suelo pélvico y punción seca, menos.
+PESOS_DEMO = {"fisio": {"Sesión de fisioterapia": 8, "Revisión": 3, "Fisioterapia deportiva": 2, "Punción seca": 2}}
+
 NOMBRES_DEMO = {
     "peluqueria": "Peluquería Demo (inventada)",
     "estetica": "Centro de Estética Demo (inventado)",
     "dental": "Clínica Dental Demo (inventada)",
+    "fisio": "Clínica de Fisioterapia Demo (inventada)",
 }
 
 
@@ -101,6 +106,11 @@ FICHA_EJEMPLO = {
                {"alergias": "Penicilina", "anticoagulantes": False},
                {"anticoagulantes": True, "medicacion": "Anticoagulante oral (dato inventado)"},
                {"alergias": "Látex", "anticoagulantes": False}, {"anticoagulantes": False, "medicacion": "Ninguna"}],
+    "fisio": [{"profesion": "Administrativa", "lateralidad": "Diestro"},
+              {"profesion": "Repartidor", "deporte": "Pádel"},
+              {"profesion": "Profesora", "deporte": "Correr", "lateralidad": "Zurdo"},
+              {"profesion": "Programador", "derivado_por": "Su médico de cabecera"},
+              {"deporte": "Fútbol", "lateralidad": "Diestro"}, {"profesion": "Jubilada", "derivado_por": "Una amiga"}],
 }
 FORMULAS_EJEMPLO = [("Marca A (inventada)", "6.1", "20 vol", "1:1,5", 35, "raíz", "Cobertura total de canas"),
                     ("Marca A (inventada)", "7.3", "10 vol", "1:2", 30, "medios y puntas", "Reflejo dorado suave"),
@@ -169,7 +179,7 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
         ))
     profesionales = [f["id"] for f in conn.execute("SELECT id FROM persona WHERE tiene_agenda = 1 ORDER BY id")]
     servicios = [dict(f) for f in conn.execute(
-        "SELECT id, duracion_min, precio_cent, consentimiento FROM servicio ORDER BY id")]
+        "SELECT id, nombre, duracion_min, precio_cent, consentimiento FROM servicio ORDER BY id")]
     productos = [f["id"] for f in conn.execute("SELECT id FROM producto WHERE stock > 1 ORDER BY id")]
     recepcion = conn.execute("SELECT id FROM persona WHERE rol = 'recepcion'").fetchone()["id"]
     cortos = [s for s in servicios if s["duracion_min"] <= 60] or servicios
@@ -179,7 +189,9 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
         for prof in profesionales:
             desde = f"{dia.isoformat()}T09:00"
             for _ in range(por_persona):
-                s = rnd.choice(cortos if rnd.random() < .8 else servicios)
+                grupo = cortos if rnd.random() < .8 else servicios
+                pesos = PESOS_DEMO.get(sector)
+                s = rnd.choices(grupo, [pesos.get(x["nombre"], 1) for x in grupo])[0] if pesos else rnd.choice(grupo)
                 hueco = agenda.primer_hueco(conn, s["id"], desde, persona_id=prof, dias=1)
                 if not hueco or hueco.inicio[:10] != dia.isoformat():
                     break
@@ -282,7 +294,9 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
 
     # Bonos vendidos y fórmulas de color (peluquería).
     # En estética, el bono típico es el de fotodepilación (seis sesiones al precio de cinco); si no, el primero.
-    servicio_bono = next((x for x in servicios if x["consentimiento"] == "Fotodepilación"),
+    # En fisio, el de sesiones de fisioterapia.
+    servicio_bono = next((x for x in servicios if x["consentimiento"] == "Fotodepilación"
+                          or x["nombre"] == "Sesión de fisioterapia"),
                          next(x for x in servicios if x["precio_cent"] > 0))
     for cl in clientes[:4]:
         caja.cobrar(conn, (ahora - timedelta(days=10)).strftime("%Y-%m-%dT10:00"), recepcion,
@@ -300,7 +314,9 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
                 formulas.registrar(conn, cl, profesionales[i % len(profesionales)], m, t,
                                    fecha=(hoy - timedelta(days=60 - 20 * k)).isoformat(), zona=z, oxidante=o,
                                    proporcion=pr, tiempo_min=mi, resultado=r)
-    if "notas_sesion" in perfil.modulos:
+    if "historia_clinica" in perfil.modulos:
+        _demo_fisio(conn, rnd, ahora, profesionales, perfil.sector)
+    elif "notas_sesion" in perfil.modulos:
         _demo_estetica(conn, rnd, ahora, profesionales, carpeta_archivos)
     if "odontograma" in perfil.modulos:
         _demo_dental(conn, rnd, ahora, profesionales, carpeta_archivos)
@@ -510,6 +526,8 @@ EXPLICACIONES_DEMO = {
                 " alternativas. Texto de la demo.",
     "dental": "Explicado en el gabinete: en qué consiste, alternativas, riesgos frecuentes y cuidados después."
               " Texto de la demo.",
+    "fisio": "Explicado en el box: en qué consiste, zonas, molestias que puede notar después y alternativas."
+             " Texto de la demo.",
 }
 
 NOTAS_DEMO = {  # por servicio: (zona, ajustes, nota); inventado y sin valores clínicos
@@ -788,3 +806,101 @@ def _demo_dental(conn: sqlite3.Connection, rnd, ahora: datetime, profesionales: 
                 break
             archivos.guardar(conn, carpeta_archivos, cl, tipo, _b64(foto_dental_demo(400 + 10 * k + i, zona, mejora)),
                              doctor, zona=zona, momento=en(dias - k, "10:20"))
+
+
+# --- Fisio (C5): historia clínica, evolución con escala de dolor y ejercicios. Todo inventado y sin pautas clínicas
+# reales: los textos solo sirven para que la pantalla se vea llena.
+CASOS_FISIO = [  # (motivo, zona, antecedentes, hábitos, objetivos)
+    ("Dolor lumbar desde hace tres semanas al agacharse", "Zona lumbar", "Episodios parecidos hace dos años.",
+     "Trabaja sentada muchas horas.", "Volver a agacharse sin dolor y caminar una hora."),
+    ("Dolor en el hombro derecho al levantar el brazo", "Hombro derecho", "Sin operaciones.",
+     "Juega al pádel dos veces por semana.", "Volver a jugar al pádel en un mes."),
+    ("Molestias en la rodilla izquierda al correr", "Rodilla izquierda", "Esguince de tobillo izquierdo hace años.",
+     "Corre tres días por semana.", "Terminar una carrera de 10 km sin molestias."),
+    ("Dolor de cuello y cabeza al final del día", "Cervical", "Sin antecedentes de interés.",
+     "Muchas horas con el ordenador y poco descanso.", "Pasar el día de trabajo sin dolor de cabeza."),
+    ("Recuperación tras esguince de tobillo", "Tobillo derecho", "Primer esguince.",
+     "Juega al fútbol los fines de semana.", "Volver a entrenar con el equipo."),
+]
+EVOLUCION_FISIO = [  # notas de evolución inventadas, sin dosis ni pautas
+    "Mejor que la semana pasada. Trabajo manual y ejercicios activos; los hace en casa casi todos los días.",
+    "Refiere menos molestia por la mañana. Se progresa en los ejercicios y se revisa cómo los hace.",
+    "Buena tolerancia a la sesión. Le he recordado no forzar si el dolor sube durante el ejercicio.",
+    "Ha tenido un día malo tras un esfuerzo en el trabajo. Sesión más suave; seguimos con el plan.",
+    "Se mueve con más soltura. Valoramos espaciar las sesiones si sigue así.",
+]
+EJERCICIOS_DEMO = [  # (nombre, zona, cómo se hace, series, repeticiones); descripciones generales escritas para la demo
+    ("Puente de glúteo", "Zona lumbar", "Tumbado boca arriba con las rodillas dobladas, sube la cadera despacio hasta"
+     " alinear tronco y muslos y baja sin prisa.", 3, "10 repeticiones"),
+    ("Gato y camello", "Zona lumbar", "A cuatro patas, redondea la espalda mirando al ombligo y luego húndela"
+     " suavemente mirando al frente. Movimiento lento y sin dolor.", 2, "10 repeticiones"),
+    ("Rodillas al pecho", "Zona lumbar", "Tumbado boca arriba, lleva una rodilla al pecho con ayuda de las manos y"
+     " mantén la postura respirando tranquilo. Cambia de pierna.", 2, "30 segundos por lado"),
+    ("Péndulo de hombro", "Hombro", "Apoya la mano sana en una mesa, deja colgar el brazo y haz círculos pequeños"
+     " dejando que el peso del brazo haga el movimiento.", 2, "1 minuto"),
+    ("Rotación externa con banda", "Hombro", "Codo pegado al cuerpo y doblado, sujeta la banda y abre el antebrazo"
+     " hacia fuera sin separar el codo. Vuelve despacio.", 3, "12 repeticiones"),
+    ("Retracción de barbilla", "Cervical", "Sentado con la espalda apoyada, lleva la barbilla hacia atrás como"
+     " haciendo papada, sin bajar la cabeza. Mantén y suelta.", 2, "10 de 5 segundos"),
+    ("Estiramiento del trapecio", "Cervical", "Sentado, inclina la cabeza hacia un lado llevando la oreja al hombro"
+     " sin subirlo. Mantén notando un estiramiento suave.", 2, "30 segundos por lado"),
+    ("Sentadilla a la silla", "Rodilla", "De pie delante de una silla, baja como para sentarte hasta rozarla y sube"
+     " empujando con los talones. Rodillas en la línea de los pies.", 3, "10 repeticiones"),
+    ("Extensión de rodilla sentado", "Rodilla", "Sentado en una silla, estira la rodilla del todo, mantén un momento"
+     " y baja despacio.", 3, "12 repeticiones"),
+    ("Equilibrio sobre un pie", "Tobillo", "De pie junto a una pared por seguridad, levanta un pie y mantén el"
+     " equilibrio sin apoyarte. Si es fácil, cierra los ojos.", 3, "30 segundos"),
+    ("Elevación de talones", "Tobillo", "De pie, sube de puntillas despacio y baja controlando. Puedes apoyar las"
+     " manos en una pared.", 3, "15 repeticiones"),
+    ("Respiración diafragmática", None, "Tumbado con una mano en el pecho y otra en la tripa, toma aire por la nariz"
+     " llevándolo a la tripa y suéltalo despacio por la boca.", None, "5 minutos"),
+]
+ZONA_EJERCICIOS = {"Zona lumbar": "Zona lumbar", "Hombro derecho": "Hombro", "Rodilla izquierda": "Rodilla",
+                   "Cervical": "Cervical", "Tobillo derecho": "Tobillo"}
+
+
+def _demo_fisio(conn: sqlite3.Connection, rnd, ahora: datetime, profesionales: list[int], sector: str) -> None:
+    """Lo que hace creíble una clínica de fisio: consentimientos firmados (menos uno de hoy, para ver el aviso),
+    historia clínica con valoración, evolución de cada sesión con la escala de dolor bajando poco a poco,
+    biblioteca de ejercicios y planes entregados."""
+    from . import ejercicios, historia, sesiones
+
+    _demo_consentimientos(conn, rnd, ahora, sector)
+    ahora_txt = agenda.a_texto(ahora)
+    for nombre, zona, desc, series, reps in EJERCICIOS_DEMO:
+        ejercicios.crear(conn, nombre, desc, profesionales[0], zona=zona, series=series, repeticiones=reps,
+                         momento=ahora - timedelta(days=60))
+    biblio = {e["nombre"]: e for e in ejercicios.biblioteca(conn)}
+    citas = [dict(f) for f in conn.execute(
+        "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.inicio, ci.fin, ci.estado FROM cita ci"
+        " WHERE ci.estado != 'anulada' ORDER BY ci.inicio, ci.id")]
+    por_cliente: dict[int, list[dict]] = {}
+    for c in citas:
+        por_cliente.setdefault(c["cliente_id"], []).append(c)
+    for k, (cl, cs) in enumerate(sorted(por_cliente.items())):
+        motivo, zona, antecedentes, habitos, objetivos = CASOS_FISIO[k % len(CASOS_FISIO)]
+        primera = cs[0]
+        inicio = datetime.fromisoformat(primera["inicio"])
+        historia.guardar(conn, cl, primera["persona_id"], {
+            "motivo": motivo, "antecedentes": antecedentes, "habitos": habitos, "objetivos": objetivos,
+            "alergias": "Látex" if k % 9 == 4 else ("Ninguna conocida" if k % 2 else None),
+            "medicacion": "Analgésico ocasional (dato inventado)" if k % 7 == 3 else None,
+            "exploracion": f"{zona}: movilidad algo limitada y dolor a la presión. Texto inventado para la demo.",
+        }, momento=min(inicio, ahora) - timedelta(minutes=5))
+        hechas = [c for c in cs if c["estado"] == "hecha" and c["inicio"] < ahora_txt]
+        dolor = rnd.randint(6, 8)
+        for i, c in enumerate(hechas):
+            if i and rnd.random() < .2:
+                continue  # no todas las sesiones llevan nota, como en la vida real
+            sesiones.escribir(conn, cl, c["persona_id"], EVOLUCION_FISIO[(k + i) % len(EVOLUCION_FISIO)],
+                              cita_id=c["id"], zona=zona, dolor=dolor,
+                              momento=datetime.fromisoformat(c["fin"]) + timedelta(minutes=5))
+            dolor = max(0, min(10, dolor - rnd.choice([0, 1, 1, 2]) + (1 if rnd.random() < .12 else 0)))
+        if len(hechas) >= 2 and k % 3 != 2:
+            propios = [e for e in biblio.values() if e["zona"] == ZONA_EJERCICIOS[zona]]
+            extra = biblio["Respiración diafragmática"]
+            ejercicios.entregar(conn, cl, hechas[0]["persona_id"], f"{zona} · semana 1",
+                                [{"ejercicio_id": e["id"], "frecuencia": "Todos los días"} for e in propios]
+                                + [{"ejercicio_id": extra["id"], "frecuencia": "Antes de dormir"}],
+                                indicaciones="Hazlos sin dolor: una molestia suave es normal, un dolor que sube no.",
+                                momento=datetime.fromisoformat(hechas[0]["fin"]) + timedelta(minutes=10))

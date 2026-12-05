@@ -35,11 +35,13 @@ from . import (
     copias,
     correo,
     db,
+    ejercicios,
     espera,
     exportar,
     facturacion,
     formulas,
     gastos,
+    historia,
     importar,
     informes,
     odontograma,
@@ -446,10 +448,44 @@ class ServicioNuevo(_Entrada):
 
 class NotaNueva(_Entrada):
     texto: str = Field(min_length=1, max_length=2000)
+    dolor: int | None = Field(default=None, ge=0, le=10)  # escala de dolor de la sesión (fisio)
     cita_id: int | None = None
     zona: str | None = Field(default=None, max_length=60)
     ajustes: str | None = Field(default=None, max_length=300)
     corrige_id: int | None = None
+
+
+class HistoriaNueva(_Entrada):
+    motivo: str | None = Field(default=None, max_length=1000)
+    antecedentes: str | None = Field(default=None, max_length=2000)
+    alergias: str | None = Field(default=None, max_length=300)
+    medicacion: str | None = Field(default=None, max_length=500)
+    habitos: str | None = Field(default=None, max_length=1000)
+    exploracion: str | None = Field(default=None, max_length=3000)
+    objetivos: str | None = Field(default=None, max_length=1000)
+
+
+class EjercicioDatos(_Entrada):
+    nombre: str | None = Field(default=None, max_length=80)
+    zona: str | None = Field(default=None, max_length=40)
+    descripcion: str | None = Field(default=None, max_length=1000)
+    series: int | None = Field(default=None, ge=1, le=20)
+    repeticiones: str | None = Field(default=None, max_length=40)
+    activo: bool | None = None
+
+
+class LineaPlanEjercicios(_Entrada):
+    ejercicio_id: int
+    series: int | None = Field(default=None, ge=1, le=20)
+    repeticiones: str | None = Field(default=None, max_length=40)
+    frecuencia: str | None = Field(default=None, max_length=60)
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class PlanEjerciciosNuevo(_Entrada):
+    titulo: str = Field(min_length=1, max_length=80)
+    indicaciones: str | None = Field(default=None, max_length=1000)
+    lineas: list[LineaPlanEjercicios] = Field(min_length=1, max_length=15)
 
 
 class ServicioCambio(_Entrada):
@@ -894,8 +930,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             (desde.isoformat(), hasta.isoformat(), persona_id, persona_id)))
         recuento = dict.fromkeys(agenda.ESTADOS_VISIBLES, 0)
         visibles = []
+        de_historia = (historia.alertas(conn, sorted({c["cliente_id"] for c in citas}))
+                       if "historia_clinica" in perfil.modulos else {})
         for cita in citas:  # alergias, anticoagulantes…: lo que el perfil marca como aviso en la cita
-            cita["alertas"] = clientes.alertas(cita.pop("ficha"), perfil.campos_ficha)
+            cita["alertas"] = (clientes.alertas(cita.pop("ficha"), perfil.campos_ficha)
+                               + de_historia.get(cita["cliente_id"], []))
             cita["estado_visible"] = agenda.estado_visible(cita["estado"], cita["llego_en"], cita["confirmada_en"])
             recuento[cita["estado_visible"]] += 1
             if cita["estado_visible"] == estado or (estado is None and cita["estado"] != "anulada"):
@@ -1451,11 +1490,92 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             if inicio and inicio["inicio"][:10] > _ahora()[:10]:
                 raise DatoNoValido("Esa cita todavía no ha llegado: la nota se escribe el día de la sesión.")
         with db.transaccion(conn):
+            if datos.dolor is not None and "escala_dolor" not in con_perfil().modulos:
+                raise DatoNoValido("La escala de dolor no está activa en este sector.")
             nota_id = sesiones.escribir(conn, cliente_id, s.persona_id, datos.texto, cita_id=datos.cita_id,
                                         zona=datos.zona, ajustes=datos.ajustes, corrige_id=datos.corrige_id,
-                                        momento=datetime.fromisoformat(_ahora()))
+                                        momento=datetime.fromisoformat(_ahora()), dolor=datos.dolor)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return {"id": nota_id, "notas": sesiones.de_cliente(conn, cliente_id)}
+
+    # --- Historia clínica común (fisio; después psicología y nutrición) ---
+
+    @app.get("/api/clientes/{cliente_id}/historia")
+    def ver_historia(cliente_id: int, s: Ses, conn: Conn):
+        perfil = modulo("historia_clinica")
+        clinico(s)  # datos de salud: profesionales y dirección; recepción solo ve los avisos en la cita
+        _cliente_existe(conn, cliente_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return {"actual": historia.actual(conn, cliente_id), "versiones": historia.versiones(conn, cliente_id),
+                "campos": [{"clave": c, "etiqueta": e, "maximo": m} for c, e, m in historia.CAMPOS],
+                "dolor": historia.evolucion_dolor(conn, cliente_id) if "escala_dolor" in perfil.modulos else None}
+
+    @app.post("/api/clientes/{cliente_id}/historia", status_code=201)
+    def guardar_historia(cliente_id: int, datos: HistoriaNueva, s: Ses, conn: Conn):
+        modulo("historia_clinica")
+        clinico(s)
+        with db.transaccion(conn):
+            hid = historia.guardar(conn, cliente_id, s.persona_id, datos.model_dump(),
+                                   momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": hid, "actual": historia.actual(conn, cliente_id)}
+
+    # --- Ejercicios (fisio): biblioteca del centro y planes para casa ---
+
+    @app.get("/api/ejercicios")
+    def ver_ejercicios(s: Ses, conn: Conn, todos: bool = False):
+        modulo("ejercicios")
+        clinico(s)
+        return {"ejercicios": ejercicios.biblioteca(conn, todos=todos)}
+
+    @app.post("/api/ejercicios", status_code=201)
+    def crear_ejercicio(datos: EjercicioDatos, s: Ses, conn: Conn):
+        modulo("ejercicios")
+        clinico(s)
+        with db.transaccion(conn):
+            eid = ejercicios.crear(conn, datos.nombre or "", datos.descripcion or "", s.persona_id, zona=datos.zona,
+                                   series=datos.series, repeticiones=datos.repeticiones,
+                                   momento=datetime.fromisoformat(_ahora()))
+        return {"id": eid}
+
+    @app.patch("/api/ejercicios/{ejercicio_id}")
+    def cambiar_ejercicio(ejercicio_id: int, datos: EjercicioDatos, s: Ses, conn: Conn):
+        modulo("ejercicios")
+        clinico(s)
+        with db.transaccion(conn):
+            ejercicios.cambiar(conn, ejercicio_id, **datos.model_dump(exclude_unset=True))
+        return {"ok": True}
+
+    @app.get("/api/clientes/{cliente_id}/ejercicios")
+    def ver_planes_ejercicios(cliente_id: int, s: Ses, conn: Conn):
+        modulo("ejercicios")
+        clinico(s)
+        _cliente_existe(conn, cliente_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        centro = conn.execute("SELECT nombre FROM centro").fetchone()["nombre"]
+        return {"planes": [{**p, "whatsapp": ejercicios.texto_whatsapp(p, centro)}
+                           for p in ejercicios.de_cliente(conn, cliente_id)]}
+
+    @app.post("/api/clientes/{cliente_id}/ejercicios", status_code=201)
+    def entregar_plan_ejercicios(cliente_id: int, datos: PlanEjerciciosNuevo, s: Ses, conn: Conn):
+        modulo("ejercicios")
+        clinico(s)
+        with db.transaccion(conn):
+            pid = ejercicios.entregar(conn, cliente_id, s.persona_id, datos.titulo,
+                                      [x.model_dump() for x in datos.lineas], indicaciones=datos.indicaciones,
+                                      momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": pid}
+
+    @app.get("/api/planes-ejercicios/{plan_id}/documento")
+    def documento_plan_ejercicios(plan_id: int, s: Ses, conn: Conn):
+        """El plan para imprimir y el texto para WhatsApp (lo abre la persona: nada se envía solo)."""
+        modulo("ejercicios")
+        clinico(s)
+        datos = ejercicios.plan(conn, plan_id)
+        clientes.registrar_acceso(conn, s.persona_id, datos["cliente_id"], "ver")
+        centro = dict(conn.execute("SELECT nombre, direccion, telefono FROM centro").fetchone())
+        return {**datos, "centro": centro, "whatsapp": ejercicios.texto_whatsapp(datos, centro["nombre"])}
 
     # --- Consentimientos ---
 

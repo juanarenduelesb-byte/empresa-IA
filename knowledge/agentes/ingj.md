@@ -140,7 +140,7 @@ Empieza por el problema y sus restricciones, no por la herramienta. Presenta al 
 | Cambios en main reversibles con CI en verde | Cambios fusionados en main con CI en verde y que se pueden revertir sin pérdida de datos (auditoría D-026) | 100 % |
 | Dependencias sin decisión registrada | Paquetes de pyproject.toml que no están en el stack de CLAUDE.md ni en una entrada de DECISIONS.md | 0 |
 | Especificaciones con prueba negativa | Especificaciones técnicas con al menos una prueba de acceso cruzado, permisos o entrada mala | 100 % |
-| Defectos que llegan a la demo | Defectos del Control A o B que una prueba de la especificación debía haber detectado | Umbral pendiente: lo fijan los socios tras el Control A (18/12/2026) |
+| Defectos que llegan a la demo | Defectos del Control A o B que una prueba de la especificación debía haber detectado | 0 graves y ≤ 2 medios por control (A o B); inicial (D-047) |
 
 ## Entregables
 

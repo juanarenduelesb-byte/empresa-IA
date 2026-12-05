@@ -135,10 +135,10 @@ Seco, concreto y verificable. Cada problema lleva dónde está (archivo, apartad
 
 | Métrica | Cómo se mide | Umbral |
 |---|---|---|
-| Defectos que encuentran los socios después de Calidad | Problemas graves o medios que señala un socio en entregables que Calidad dio por buenos (auditoría D-026) | 0 graves; para los medios, umbral pendiente: lo fijan los socios con los datos del primer mes de piloto |
+| Defectos que encuentran los socios después de Calidad | Problemas graves o medios que señala un socio en entregables que Calidad dio por buenos (auditoría D-026) | 0 graves y ≤ 1 medio por cada 10 entregables; inicial (D-047) |
 | Problemas con sitio y arreglo | Porcentaje de problemas graves y medios de cada veredicto que dicen dónde están y cómo arreglarlos | 100 % |
 | Aprobaciones de una versión distinta | Entregas cuya versión no coincide con la aprobada por el socio (P10) | 0 |
-| Entregables que cumplen a la primera | Porcentaje de entregables que cumplen en la primera ronda (first-pass yield) | Umbral pendiente: se mide en el piloto y lo fijan los socios |
+| Entregables que cumplen a la primera | Porcentaje de entregables que cumplen en la primera ronda (first-pass yield) | ≥ 70 % en la primera ronda; inicial (D-047) |
 
 ## Entregables
 

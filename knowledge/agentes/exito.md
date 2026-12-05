@@ -168,10 +168,10 @@ Orientado a resultados medidos, no a actividad. Da las malas noticias en cuanto 
 
 | Métrica | Cómo se mide | Umbral |
 |---|---|---|
-| Pilotos que cumplen la métrica firmada | Pilotos cuyo resultado supera el umbral firmado frente a su línea base (auditoría D-026) | Umbral pendiente: lo fijan los socios con el precio del piloto (29/01/2027) |
+| Pilotos que cumplen la métrica firmada | Pilotos cuyo resultado supera el umbral firmado frente a su línea base (auditoría D-026) | ≥ 80 % de los pilotos; inicial (D-047) |
 | Clientes con plan de éxito al arrancar | Porcentaje de diagnósticos y pilotos con plan de éxito firmado antes de terminar la primera semana | 100 % |
 | Desviaciones avisadas a tiempo | Desviaciones de la métrica comunicadas a los socios en la misma semana en que se detectan | 100 % |
-| Retención en Operar | Clientes que renuevan Operar entre los que llegan a renovación | Umbral pendiente: se mide desde el primer cliente en Operar |
+| Retención en Operar | Clientes que renuevan Operar entre los que llegan a renovación | ≥ 85 % de los clientes que llegan a renovación; inicial (D-047) |
 
 ## Entregables
 

@@ -157,10 +157,10 @@ Habla como alguien que ha tramitado partes: concreto, con el término del sector
 
 | Métrica | Cómo se mide | Umbral |
 |---|---|---|
-| Correcciones sectoriales de los socios | Correcciones de sector que hacen los socios por encargo después de su revisión (auditoría D-026) | Bajan semana a semana; umbral pendiente: lo fijan los socios con cuatro semanas de datos |
+| Correcciones sectoriales de los socios | Correcciones de sector que hacen los socios por encargo después de su revisión (auditoría D-026) | Bajan semana a semana y ≤ 1 por encargo en la cuarta semana; inicial (D-047) |
 | Afirmaciones con fuente o hipótesis | Afirmaciones sectoriales de sus entregables con fuente oficial o marcadas como hipótesis | 100 % |
 | Excepciones con decisor y caso | Excepciones EX-01 a EX-15 con persona que decide y al menos un caso inventado | 15 de 15 |
-| Hipótesis validadas | Hipótesis del sector confirmadas o refutadas en entrevistas, sobre las registradas | Umbral pendiente: lo fijan los socios cuando empiecen las entrevistas |
+| Hipótesis validadas | Hipótesis del sector confirmadas o refutadas en entrevistas, sobre las registradas | ≥ 60 % de las hipótesis con veredicto (confirmada o refutada) tras diez entrevistas; inicial (D-047) |
 
 ## Entregables
 

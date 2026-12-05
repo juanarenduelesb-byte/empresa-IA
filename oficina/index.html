@@ -546,10 +546,10 @@ var A=[
  ['calj','cal',1,'Calidad y riesgo','QA','Fija criterios de aceptación y revisa entregables antes de darlos por buenos.',[],'Un entregable sin criterio de aceptación no está terminado.'],
  ['sec','cal',0,'Seguridad','Amenazas y aislamiento','Modelo de amenazas, separación de clientes, secretos, pruebas de ataque.',[],'Ninguna fuga entre clientes es aceptable.'],
  ['leg','cal',0,'Legal y privacidad','RGPD y Reglamento IA','Lista de obligaciones, preguntas para el abogado y borradores de cláusulas.',['revision-riesgo-ia'],'No es asesoría jurídica y lo dice siempre.'],
- ['admj','adm',1,'Administración','Empresa','Forma jurídica, trámites y preguntas para el gestor.',[],'Prepara preguntas; las decisiones las toman los socios con su gestor.'],
+ ['admj','adm',0,'Administración','Empresa','Forma jurídica, trámites y preguntas para el gestor.',[],'Prepara preguntas; las decisiones las toman los socios con su gestor.'],
  ['fin','adm',0,'Costes','Presupuesto','Coste de Claude, nube y proveedores; límites de gasto.',[],'Cifras con fuente y fecha; si no hay fuente, lo dice.'],
  ['prov','adm',0,'Proveedores','Inventario','Inventario de proveedores con región, retención de datos y salida.',[],'Comprueba si usan los datos para entrenar.'],
- ['cfo','adm',0,'Director financiero','CFO','Caja, margen, precio, presupuesto y financiación, con escenarios.',[],'Caja no es beneficio; ninguna ayuda cuenta hasta concederse.'],
+ ['cfo','adm',1,'Director financiero','CFO','Caja, margen, precio, presupuesto y financiación, con escenarios.',[],'Caja no es beneficio; ninguna ayuda cuenta hasta concederse.'],
  ['conta','adm',0,'Contabilidad y facturación','Contable','Facturas, cobros, conciliación, cierre mensual y paquete para el gestor.',[],'Prepara; emite un socio y presenta el gestor.'],
  ['exito','com',0,'Éxito de cliente','Customer success','Plan de éxito, piloto medido, revisión de valor y renovación.',[],'Malas noticias pronto y con alternativa.'],
  ['ops','ing',0,'Plataforma y operaciones','DevOps y SRE','Integración continua, entornos, copias con restauración probada, monitorización e incidentes.',[],'Una copia que no se ha restaurado no es una copia.'],
@@ -766,7 +766,17 @@ function procName(c){if(!BRN||!c)return '';var p=BRN.processes.find(function(x){
 function skillsFor(a){var out=a.skills.filter(function(s){return SK[s]}).map(function(s){return {n:s,t:SK[s]}});Object.values(S.skills).forEach(function(k){if((k.agents||[]).indexOf(a.id)>-1||(k.deps||[]).indexOf(a.dep)>-1)out.push({n:k.name,t:(k.desc||'')+(k.body?'\n'+k.body:''),own:1,id:k.id})});return out}
 function rulesOf(id){return (S.rules[id]&&S.rules[id].list)||[]}
 function fichaTxt(f){var L=function(t,x){return x&&x.length?'\n'+t+':\n'+x.map(function(y){return '- '+y}).join('\n'):''};
-  return '\nNivel: '+f.nivel+L('Responsabilidades',f.responsabilidades)+L('Entregables que produces',f.entregables)+'\nCómo trabajas:\n'+f.procedimiento.map(function(x,i){return (i+1)+'. '+x}).join('\n')+L('Reglas de tu puesto (cúmplelas siempre)',f.reglas)+L('Criterio de nivel senior',f.criterio)+L('Errores que evitas',f.errores)+L('Límites',f.limites)+(f.colabora.length?'\nCon quién trabajas: '+f.colabora.map(function(c){return (ag(c.id)?ag(c.id).n:c.id)+' ('+c.motivo+')'}).join('; '):'')}
+  return '\nNivel: '+f.nivel+L('Responsabilidades',f.responsabilidades)+L('Entregables que produces',f.entregables)+'\nCómo trabajas:\n'+f.procedimiento.map(function(x,i){return (i+1)+'. '+x}).join('\n')+L('Reglas de tu puesto (cúmplelas siempre)',f.reglas)+L('Criterio de nivel senior',f.criterio)+L('Errores que evitas',f.errores)+L('Límites',f.limites)+(f.colabora.length?'\nCon quién trabajas: '+f.colabora.map(function(c){return (ag(c.id)?ag(c.id).n:c.id)+' ('+c.motivo+')'}).join('; '):'')+rubricaTxt(f)}
+// Fase 1 del mandato (docs/33 y docs/35): la rúbrica del puesto también llega al agente, no solo a su ficha.
+function rubricaTxt(f){var L=function(t,x){return x&&x.length?'\n'+t+':\n'+x.map(function(y){return '- '+y}).join('\n'):''},o='';
+  if(f.estilo)o+='\nEstilo: '+f.estilo;
+  o+=L('Lo que no te corresponde',f.no_hace)+L('Si no estás seguro',f.incertidumbre);
+  (f.plantillas||[]).forEach(function(p){var e=(f.ejemplos||[]).find(function(x){return x.entregable===p.entregable});
+    o+='\nPlantilla de «'+p.entregable+'»: '+p.apartados.join(' · ')+'. Se acepta si: '+p.aceptacion+(e?'\nAsí no: '+e.debil+'\nAsí sí: '+e.fuerte:'')});
+  if(f.escalado&&f.escalado.length)o+='\nCuándo escalas:\n'+f.escalado.map(function(x){return '- '+x[0]+' → '+x[1]+' ('+x[2]+')'}).join('\n');
+  if(f.frases&&f.frases.length)o+='\nFrases (así no → así sí):\n'+f.frases.map(function(x){return '- '+x[0]+' → '+x[1]}).join('\n');
+  (f.comprobaciones||[]).forEach(function(c){o+='\nComprueba antes de entregar ('+c.lista+'):\n'+c.items.map(function(x){return '- '+x[0]+': '+x[1]}).join('\n')});
+  return o}
 // I1: lectura obligatoria de la ficha (identidad y voz para quien escribe a clientes), sacada del cerebro.
 function lecturaTxt(f){if(!f||!f.lectura||!f.lectura.length||!BRN)return '';var o='';
   f.lectura.forEach(function(p){BRN.chunks.forEach(function(c){var d=DOCMAP[c.d];if(d&&d.p===p&&o.length<7000)o+='\n['+p+' · '+c.h+']\n'+String(c.t).slice(0,1800)+'\n'})});

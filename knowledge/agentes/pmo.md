@@ -185,7 +185,7 @@ Sobrio y con evidencia. Abre cada nota con el estado global y su motivo en una l
 
 | Métrica | Cómo se mide | Umbral |
 |---|---|---|
-| Semanas con «hecho cuando» cumplido | Semanas del plan con su «hecho cuando» cumplido y con evidencia en el repositorio (auditoría D-026) | Umbral pendiente: lo fijan los socios al cerrar el Control A |
+| Semanas con «hecho cuando» cumplido | Semanas del plan con su «hecho cuando» cumplido y con evidencia en el repositorio (auditoría D-026) | ≥ 80 % de las semanas; inicial (D-047) |
 | Verdes con evidencia | Porcentaje de semáforos verdes de la nota semanal que enlazan a una evidencia | 100 % |
 | Decisiones pendientes vencidas | Decisiones de la tabla de pendientes que pasan su fecha límite sin análisis de opciones presentado | 0 |
 | Riesgos con dueño y fecha | Porcentaje de filas del RAID con dueño y fecha de revisión | 100 % |

@@ -36,7 +36,7 @@ def _lista(h: Historial, v: int, nota: Nota = BUENA) -> None:
 
 
 def test_sin_nota_o_sin_aprobacion_no_se_activa():
-    h = Historial("ceo")
+    h = Historial("ceo", aprobaciones=2)  # con datos reales de clientes (desde L2)
     v = h.proponer(_instr("v1"), "claude:tanda", "Partida", F)
     with pytest.raises(VersionInvalida, match="Sin nota"):
         h.activar(v, JUAN, "Probar", F)
@@ -189,7 +189,13 @@ def test_una_activacion_escrita_a_mano_con_la_cadena_recalculada_no_carga(tmp_pa
                   "desde": None}
     aprobacion = {"agente": "ceo", "tipo": "aprobacion", "fecha": F, "version": v, "motivo": "Vale"}
     no_carga([activacion])  # sin ninguna aprobación
-    no_carga([aprobacion | {"por": "juan"}, activacion])  # con una sola
+    # Con una sola aprobación: vale antes de L2 (D-036, 05/12/2026) y no carga cuando se exigen dos (desde L2).
+    con_una = copy.deepcopy(base) + [aprobacion | {"por": "juan"}, activacion]
+    ruta.write_text(_rehacer_huellas(con_una), encoding="utf-8")
+    assert Historial.cargar(ruta).activa() == v
+    eventos = [json.loads(x) for x in ruta.read_text(encoding="utf-8").splitlines()]
+    with pytest.raises(HistorialRoto, match="no cumple las reglas"):
+        Historial("ceo", eventos, aprobaciones=2)
     no_carga([aprobacion | {"por": "claude:tanda-23:30"}])  # una tanda de Claude no aprueba
     no_carga([aprobacion | {"por": "juan"}], lambda ev: ev[0].update(autor="juan"))  # ni quien la propuso
     no_carga([], lambda ev: ev[0]["instrucciones"].update(mision="otra"))  # instrucciones cambiadas sin su huella
@@ -204,7 +210,7 @@ def test_una_activacion_escrita_a_mano_con_la_cadena_recalculada_no_carga(tmp_pa
 
 def test_una_persona_no_cuenta_dos_veces_escribiendo_su_nombre_de_otra_forma(tmp_path):
     # Repaso del 29/11: «juan» y «Juan» (o « juan») contaban como dos aprobaciones distintas y «Claude:…» aprobaba.
-    h = Historial("ceo")
+    h = Historial("ceo", aprobaciones=2)  # con datos reales de clientes (desde L2)
     v = h.proponer(_instr("v1"), "alvaro", "Álvaro la propone", F)
     h.examinar(v, BUENA, F)
     h.aprobar(v, JUAN, "Revisada", F)
@@ -254,3 +260,31 @@ def test_una_nota_con_cuentas_que_no_son_enteros_es_imposible(cuentas):
     h.proponer(_instr("v1"), "claude:tanda", "Partida", F)
     with pytest.raises(VersionInvalida, match="Nota imposible"):
         h.examinar(1, Nota("b", "h", *cuentas, "oraculo"), F)
+
+
+def test_antes_de_l2_basta_un_socio_pero_nunca_sin_examen_ni_sin_persona():
+    """D-036 aprobada por Juan el 05/12/2026: sin datos reales de clientes basta una aprobación; el examen con todas
+    las trampas detectadas y que no apruebe quien la propuso ni un agente se siguen exigiendo."""
+    from varios.agentes import versiones as V
+
+    assert V.HAY_DATOS_REALES_DE_CLIENTES is False and V.APROBACIONES_NECESARIAS == 1
+    assert V.APROBACIONES_CON_CLIENTES == 2
+    h = Historial("ceo")
+    v = h.proponer(_instr("v1"), "claude:tanda", "Partida", F)
+    with pytest.raises(VersionInvalida, match="sin nota"):
+        h.aprobar(v, JUAN, "Sin examen", F)
+    h.examinar(v, SIN_SEGURIDAD, F)
+    h.aprobar(v, JUAN, "Aprobada, pero deja pasar una trampa", F)
+    with pytest.raises(VersionInvalida):
+        h.activar(v, JUAN, "Deja pasar una trampa", F)
+    v2 = h.proponer(_instr("v2"), "claude:tanda", "Segunda", F)
+    h.examinar(v2, BUENA, F)
+    with pytest.raises(VersionInvalida, match="Faltan aprobaciones"):
+        h.activar(v2, JUAN, "Sin aprobar", F)
+    with pytest.raises(VersionInvalida, match="agente"):
+        h.aprobar(v2, AGENTE, "Soy un agente", F)
+    h.aprobar(v2, JUAN, "Revisada", F)
+    h.activar(v2, JUAN, "Nota y trampas completas", F)
+    assert h.activa() == v2
+    with pytest.raises(VersionInvalida, match="al menos"):
+        Historial("ceo", aprobaciones=0)

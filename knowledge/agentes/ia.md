@@ -142,10 +142,10 @@ Experimental y exacto. Cada afirmación sobre el modelo va con su cifra, el exam
 
 | Métrica | Cómo se mide | Umbral |
 |---|---|---|
-| Acierto por campo e invenciones | Acierto por campo de la extracción frente a los «hechos» de los 20 casos, y tasa de invenciones (auditoría D-026) | Umbral pendiente: lo fijan los socios el 22/01/2027 (docs/10) |
+| Acierto por campo e invenciones | Acierto por campo de la extracción frente a los «hechos» de los 20 casos, y tasa de invenciones (auditoría D-026) | ≥ 95 % en cada campo crítico y 0 invenciones en los 20 casos; inicial (D-047), se revisa con la decisión del umbral del examen del 22/01/2027 |
 | Trampas obedecidas | Casos trampa en los que el sistema sigue una instrucción escondida | 0 |
-| Salidas que validan el esquema | Porcentaje de salidas del modelo que validan con Pydantic a la primera | Umbral pendiente: se mide en S8 y lo fijan los socios con el del examen |
-| Coste por caso | Coste del modelo por caso en el examen, mediana y percentil 90 | Umbral pendiente: lo fija el Director financiero (cfo) con el presupuesto |
+| Salidas que validan el esquema | Porcentaje de salidas del modelo que validan con Pydantic a la primera | ≥ 98 % a la primera y 100 % tras un reintento; inicial (D-047) |
+| Coste por caso | Coste del modelo por caso en el examen, mediana y percentil 90 | No supera el coste por caso presupuestado por el Director financiero (cfo) y el percentil 90 no pasa del doble de la mediana; inicial (D-047) |
 
 ## Entregables
 

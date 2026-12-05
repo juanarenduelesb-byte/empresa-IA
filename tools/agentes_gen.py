@@ -118,7 +118,25 @@ def ficha_fase1(a):
         "## Herramientas y permisos\n", "**Herramientas autorizadas:**\n", lista(a["herramientas"]), "", "**Permisos:**\n", lista(a["permisos"]), "",
         "## Casos\n", tabla(["Situación", "Qué hace"], a["casos"]), "",
         "## Métricas\n", tabla(["Métrica", "Cómo se mide", "Umbral"], a["metricas"]), "",
+        *ficha_mejoras(a),
     ]
+
+
+def ficha_mejoras(a):
+    """Fase 1.1 (docs/35): ejemplos rellenos, frases de estilo y listas de comprobación del oficio."""
+    out = []
+    if a.get("ejemplos"):
+        out.append("## Ejemplos de sus entregables\n")
+        for e in a["ejemplos"]:
+            out += [f"### {e['entregable']} · ejemplo con datos inventados\n", e["relleno"].strip(), "",
+                    "**Débil:** " + e["debil"], "", "**Fuerte:** " + e["fuerte"], "", "**Por qué:** " + e["porque"], ""]
+    if a.get("frases"):
+        out += ["## Frases de ejemplo\n", tabla(["Débil", "Fuerte"], a["frases"]), ""]
+    if a.get("comprobaciones"):
+        out.append("## Listas de comprobación del oficio\n")
+        for c in a["comprobaciones"]:
+            out += [f"### {c['lista']}\n", f"**Cuándo:** {c['cuando']}\n", tabla(["Qué", "Comprobación"], c["items"]), ""]
+    return out
 
 
 def ficha_md(a):
@@ -183,7 +201,9 @@ def json_oficina():
         "generado": "tools/agentes_gen.py",
         "reglas_oficina": REGLAS_OFICINA,
         "agentes": {a["id"]: {k: a[k] for k in ("nombre", "rol", "dep", "lead", "nivel", "mision", "responsabilidades", "entregables", "procedimiento",
-                                                 "reglas", "habilidades", "criterio", "errores", "kpis", "limites", "lectura")}
+                                                 "reglas", "habilidades", "criterio", "errores", "kpis", "limites", "lectura",
+                                                 "estilo", "entradas", "no_hace", "metodologias", "plantillas", "ejemplos", "frases",
+                                                 "comprobaciones", "incertidumbre", "escalado", "casos", "metricas", "herramientas", "permisos")}
                     | {"colabora": [{"id": c, "motivo": m} for c, m in a["colabora"]], "especialista": [esp_path(e) for e in a["especialista"]],
                        "auditoria": auditoria_oficina(a), "revision": a.get("revision") or "pendiente"}
                     for a in AGENTES},

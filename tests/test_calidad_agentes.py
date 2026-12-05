@@ -23,7 +23,9 @@ AG = {a["id"]: a for a in A.AGENTES}
 ESP = {e["id"]: e for e in E.ESPECIALISTAS}
 HAB = {h["id"] for h in H.HABILIDADES}
 ACTIVOS = {i for i, v in AU.AGENTES.items() if v["veredicto"] == "mantener"}
-REVISADOS = [a for a in A.AGENTES if a["revision"] == "fase-1"]
+REVISADOS = [a for a in A.AGENTES if a["revision"] in ("fase-1", "fase-1.1")]
+# Mejoras de docs/35 (05/12/2026): ejemplos rellenos, frases de estilo y listas de comprobación del oficio.
+MEJORADOS = [a for a in A.AGENTES if a["revision"] == "fase-1.1"]
 DESTINOS_HUMANOS = {"socios", "socio", "Juan", "Álvaro"}
 
 
@@ -67,7 +69,10 @@ def test_calidad_y_metricas(p):
     assert len(p["criterio"]) >= 2 and len(p["errores"]) >= 3
     assert len(p["metricas"]) >= 2
     for nombre, como, umbral in p["metricas"]:
-        assert nombre and como and umbral, "Cada métrica dice cómo se mide y su umbral (o quién lo fija)"
+        assert nombre and como and umbral, "Cada métrica dice cómo se mide y su umbral"
+        # D-047 (05/12/2026): sin umbral una métrica no decide nada; los iniciales se revisan con datos reales.
+        assert "pendiente" not in umbral.lower(), f"{p['id']} · {nombre}: métrica sin umbral"
+        assert any(ch.isdigit() for ch in umbral) or "baja" in umbral.lower(), f"{p['id']} · {nombre}: umbral sin cifra"
 
 
 def test_seguridad_sin_ampliar_permisos(p):
@@ -134,3 +139,93 @@ def test_cierre_fase_1_todos_los_activos_revisados():
     """F8 (docs/33): la fase 1 se cierra con todos los puestos activos de D-026 revisados con la rúbrica."""
     faltan = sorted(ACTIVOS - {a["id"] for a in REVISADOS})
     assert not faltan, f"Puestos activos sin revisar en la fase 1: {faltan}"
+
+
+# ---------------------------------------------------------------- mejoras de docs/35 (revision="fase-1.1")
+
+@pytest.fixture(params=[a["id"] for a in MEJORADOS] or [None])
+def m(request):
+    if request.param is None:
+        pytest.skip("Aún no hay puestos con las mejoras de docs/35")
+    return AG[request.param]
+
+
+def test_mejoras_ejemplo_relleno_por_plantilla(m):
+    nombres = [pl["entregable"] for pl in m["plantillas"]]
+    ejemplos = {e["entregable"]: e for e in m["ejemplos"]}
+    assert sorted(ejemplos) == sorted(nombres), f"{m['id']}: un ejemplo por plantilla, ni más ni menos"
+    for pl in m["plantillas"]:
+        e = ejemplos[pl["entregable"]]
+        assert len(e["relleno"]) >= 400, f"{m['id']} · {pl['entregable']}: el ejemplo relleno es demasiado corto"
+        assert "inventad" in e["relleno"].lower(), f"{m['id']}: el ejemplo debe decir que sus datos son inventados"
+        assert len(e["debil"]) >= 40 and len(e["fuerte"]) >= 40 and e["debil"] != e["fuerte"]
+        assert len(e["porque"]) >= 40, f"{m['id']} · {pl['entregable']}: falta por qué una versión es mejor"
+
+
+def test_mejoras_frases_de_estilo(m):
+    assert len(m["frases"]) >= 3
+    for debil, fuerte in m["frases"]:
+        assert len(debil) >= 15 and len(fuerte) >= 15 and debil != fuerte
+
+
+def test_mejoras_listas_de_comprobacion(m):
+    assert m["comprobaciones"], f"{m['id']}: al menos una lista de comprobación del oficio"
+    for c in m["comprobaciones"]:
+        assert c["lista"] and len(c["cuando"]) >= 15
+        assert len(c["items"]) >= 6, f"{m['id']} · {c['lista']}: lista demasiado corta"
+        for que, comprobacion in c["items"]:
+            assert que and len(comprobacion) >= 25, f"{m['id']} · {c['lista']} · {que}: comprobación vaga"
+
+
+def test_mejoras_sin_texto_copiado_entre_puestos():
+    vistos = {}
+    for a in MEJORADOS:
+        textos = [e[k] for e in a["ejemplos"] for k in ("relleno", "debil", "fuerte")]
+        textos += [x for par in a["frases"] for x in par]
+        textos += [c for lista in a["comprobaciones"] for _, c in lista["items"]]
+        for v in textos:
+            clave = v.strip().lower()
+            assert clave not in vistos or vistos[clave] == a["id"], f"{a['id']} repite un texto de {vistos.get(clave)}"
+            vistos[clave] = a["id"]
+
+
+def _texto(a):
+    partes = [a["estilo"]] + a["procedimiento"] + a["reglas"] + [" ".join(m) for m in a["metodologias"]]
+    partes += [" ".join(pl["apartados"]) + " " + pl["aceptacion"] for pl in a["plantillas"]]
+    partes += [c["lista"] + " " + " ".join(q + " " + x for q, x in c["items"]) for c in a["comprobaciones"]]
+    return " ".join(partes).lower()
+
+
+# Lo que la comparativa de docs/34 §6.2 vio que la referencia tenía y nosotros no. Solo se exige al puesto mejorado.
+HUECOS = {
+    "sec": ["autenticación", "autorización", "validación de entradas", "inyección", "cabeceras", "límite de peticiones",
+            "mensajes de error", "sesión", "lógica de negocio", "subida de archivos", "cadena de suministro",
+            "versiones fijadas", "crítica", "alta", "media", "baja"],
+    "proj": ["plazo máximo", "limpieza", "caso de prueba por rama", "sin especificar"],
+    "cfo": ["fórmula", "13 semanas", "5 %", "alerta"],
+    "pmo": ["tamaño", "literal"],
+    "prop": ["prueba de estrés", "competidor", "rondas"],
+    "ia": ["deriva", "disponibilidad"],
+}
+
+
+@pytest.mark.parametrize("puesto", sorted(HUECOS))
+def test_mejoras_cubren_los_huecos_de_la_comparativa(puesto):
+    a = AG[puesto]
+    if a["revision"] != "fase-1.1":
+        pytest.skip(f"{puesto} aún sin las mejoras de docs/35")
+    texto = _texto(a)
+    faltan = [h for h in HUECOS[puesto] if h not in texto]
+    assert not faltan, f"{puesto}: faltan {faltan} (docs/34 §6.2)"
+
+
+def test_la_oficina_pasa_la_rubrica_al_agente():
+    import json
+
+    j = json.load(open(os.path.join(RAIZ, "oficina", "agentes.json"), encoding="utf-8"))
+    for a in REVISADOS:
+        f = j["agentes"][a["id"]]
+        for campo in ("estilo", "no_hace", "plantillas", "escalado", "incertidumbre", "ejemplos", "comprobaciones"):
+            assert campo in f, f"agentes.json no lleva «{campo}» de {a['id']}"
+    html = open(os.path.join(RAIZ, "oficina", "index.html"), encoding="utf-8").read()
+    assert "function rubricaTxt(f)" in html and "+rubricaTxt(f)}" in html

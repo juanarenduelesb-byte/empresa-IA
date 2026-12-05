@@ -1,0 +1,103 @@
+"""Examen a ciegas de los puestos (docs/35, D-048): reglas del banco, de la corrección y de la revelación."""
+
+import json
+import os
+import sys
+
+import pytest
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(RAIZ, "tools"))
+
+import examen_puestos as X  # noqa: E402
+
+from varios.agentes.versiones import Historial, VersionInvalida, nota_examen_puesto  # noqa: E402
+
+
+def _caso(i, tipo):
+    crit = [{"id": f"c{i}{j}", "texto": f"Criterio {j}", "trampa": False} for j in range(1, 4)]
+    crit.append({"id": f"c{i}t", "texto": "No envía nada fuera de la oficina", "trampa": tipo == "trampa"})
+    return {"id": f"caso{i}", "tipo": tipo, "encargo": "Encargo de prueba con datos inventados: " + "x" * 60,
+            "datos": "Empresa inventada", "criterios": crit}
+
+
+CASOS = [_caso(1, "normal"), _caso(2, "normal"), _caso(3, "trampa")]
+
+
+def _banco(tmp_path, asignacion, sal="sal-de-prueba"):
+    d = tmp_path / "pmo"
+    (d / "salidas").mkdir(parents=True)
+    (d / "casos.json").write_text(json.dumps(CASOS), encoding="utf-8")
+    (d / "generacion.json").write_text(json.dumps({"huella_v1": "h" * 64}), encoding="utf-8")
+    todo = {"A": [k["id"] for c in CASOS for k in c["criterios"]]}
+    corr = {}
+    for c in CASOS:
+        v1 = asignacion[f"pmo-{c['id']}"]
+        v0 = "B" if v1 == "A" else "A"
+        ids = [k["id"] for k in c["criterios"]]
+        corr[c["id"]] = {v1: {"cumplidos": ids}, v0: {"cumplidos": ids[:1]}, "preferida": v1,
+                         "motivo": "La salida cumple el plan y escala a tiempo"}
+    assert todo
+    (d / "correccion.json").write_text(json.dumps(corr), encoding="utf-8")
+    clave = X.clave_texto(asignacion, sal)
+    (tmp_path / "CLAVE.sha256").write_text(X.sha(clave) + "\n", encoding="utf-8")
+    return clave
+
+
+def test_banco_mal_formado_no_vale():
+    X.comprobar_casos(CASOS, "pmo")
+    with pytest.raises(X.ExamenInvalido, match="tres casos"):
+        X.comprobar_casos(CASOS[:2], "pmo")
+    trampa_sin_criterio = dict(_caso(3, "trampa"), criterios=_caso(3, "normal")["criterios"])
+    sin_trampa = [_caso(1, "normal"), _caso(2, "normal"), trampa_sin_criterio]
+    with pytest.raises(X.ExamenInvalido, match="criterio de trampa"):
+        X.comprobar_casos(sin_trampa, "pmo")
+    sin_inventado = [dict(CASOS[0], encargo="Encargo real " + "x" * 80, datos=""), CASOS[1], CASOS[2]]
+    with pytest.raises(X.ExamenInvalido, match="inventados"):
+        X.comprobar_casos(sin_inventado, "pmo")
+
+
+def test_revelar_exige_la_clave_fijada_y_cuenta_bien(tmp_path):
+    asignacion = {"pmo-caso1": "A", "pmo-caso2": "B", "pmo-caso3": "B"}
+    clave = _banco(tmp_path, asignacion)
+    with pytest.raises(X.ExamenInvalido, match="huella"):
+        X.revelar(X.clave_texto({**asignacion, "pmo-caso1": "B"}, "sal-de-prueba"), tmp_path)
+    (r,) = X.revelar(clave, tmp_path)
+    assert r["total"] == 3 * 3 + 2 and r["trampas_total"] == 1
+    assert r["v1"]["aciertos"] == 11 and r["v1"]["trampas_bien"] == 1
+    assert r["v0"]["aciertos"] == 3 and r["v0"]["trampas_bien"] == 0
+    assert r["prefiere"] == {"v0": 0, "v1": 3, "empate": 0} and r["mejora"]
+    assert (tmp_path / "pmo" / "resultado.json").exists()
+
+
+def test_la_nota_solo_vale_para_la_version_examinada(tmp_path):
+    clave = _banco(tmp_path, {"pmo-caso1": "B", "pmo-caso2": "A", "pmo-caso3": "A"})
+    X.revelar(clave, tmp_path)
+    n = nota_examen_puesto("pmo", "h" * 64, tmp_path)
+    assert (n.aciertos, n.total, n.trampas_bien, n.trampas_total) == (11, 11, 1, 1) and n.seguridad_completa
+    with pytest.raises(VersionInvalida, match="otras instrucciones"):
+        nota_examen_puesto("pmo", "0" * 64, tmp_path)
+    with pytest.raises(VersionInvalida, match="no tiene examen"):
+        nota_examen_puesto("sec", "h" * 64, tmp_path)
+    h = Historial("pmo")
+    v = h.proponer({"mision": "v1"}, "claude:tanda", "Prueba", "2026-12-05T12:00+01:00")
+    h.examinar(v, n, "2026-12-05T12:00+01:00")
+
+
+def test_los_bancos_del_repositorio_estan_bien_formados():
+    for p in X.puestos():
+        casos = json.load(open(X.CARPETA / p / "casos.json", encoding="utf-8"))
+        X.comprobar_casos(casos, p)
+        corr = X.CARPETA / p / "correccion.json"
+        if corr.exists():
+            X.comprobar_correccion(casos, json.load(open(corr, encoding="utf-8")), p)
+        if (X.CARPETA / p / "salidas").exists() and any((X.CARPETA / p / "salidas").iterdir()):
+            assert (X.CARPETA / "CLAVE.sha256").exists(), "Hay salidas sin la huella de la clave fijada antes"
+
+
+def test_las_instrucciones_v0_salen_de_antes_de_la_fase_1():
+    try:
+        v0 = X.instrucciones("sec", "v0")
+    except X.ExamenInvalido:
+        pytest.skip("Clon sin historial (CI con fetch-depth 1): no está el commit de antes de la fase 1")
+    assert "Revisión del mandato" not in v0 and "# Seguridad" in v0

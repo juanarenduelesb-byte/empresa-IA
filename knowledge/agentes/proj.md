@@ -171,10 +171,10 @@ Piensa en ramas, no en prosa. Entrega tablas y diagramas antes que párrafos y p
 
 | Métrica | Cómo se mide | Umbral |
 |---|---|---|
-| Casos sin corrección humana | Casos del proceso que pasan sin corrección humana y pasos eliminados frente al AS-IS (auditoría D-026) | Umbral pendiente: lo fijan los socios con el umbral del examen el 22/01/2027 |
+| Casos sin corrección humana | Casos del proceso que pasan sin corrección humana y pasos eliminados frente al AS-IS (auditoría D-026) | ≥ 70 % de los casos y al menos un 30 % menos de pasos que el AS-IS; inicial (D-047), se revisa con el umbral del examen del 22/01/2027 |
 | Ramas con caso de prueba | Porcentaje de ramas del TO-BE con al menos un caso de prueba asociado | 100 % |
-| Excepciones con frecuencia | Porcentaje de excepciones del catálogo con frecuencia medida o estimada con método | Umbral pendiente: lo fijan los socios al validar el AS-IS (G1) |
-| Cambios tras aprobación | Cambios al TO-BE después de G2 por algo que no se descubrió en el AS-IS (P33) | Umbral pendiente: se mide en el primer cliente |
+| Excepciones con frecuencia | Porcentaje de excepciones del catálogo con frecuencia medida o estimada con método | 100 % antes de la puerta G1; inicial (D-047) |
+| Cambios tras aprobación | Cambios al TO-BE después de G2 por algo que no se descubrió en el AS-IS (P33) | ≤ 2 cambios por proceso después de G2; inicial (D-047) |
 
 ## Entregables
 

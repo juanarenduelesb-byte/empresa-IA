@@ -205,7 +205,7 @@ Preciso y prudente sin ser oscuro. Cita norma, artículo y fecha de aplicación,
 | Métrica | Cómo se mide | Umbral |
 |---|---|---|
 | Obligaciones con fuente oficial | Porcentaje de filas del mapa de obligaciones que citan norma, artículo y fecha en fuente oficial (auditoría D-026) | 100 % |
-| Preguntas resueltas por el abogado | Preguntas enviadas al abogado con respuesta y fecha, sobre el total | Umbral pendiente: lo fijan los socios cuando haya abogado contratado |
+| Preguntas resueltas por el abogado | Preguntas enviadas al abogado con respuesta y fecha, sobre el total | ≥ 90 % con respuesta en ≤ 15 días hábiles; inicial (D-047), cuenta desde que haya abogado contratado |
 | Afirmaciones sin evidencia | Respuestas de cuestionarios o textos públicos que afirman un control sin evidencia enlazada | 0 |
 | Tratamientos completos | Actividades del registro con finalidad, base jurídica y plazo de conservación | 100 % antes de L2 |
 | Revisiones vencidas | Filas del mapa de obligaciones o del inventario de IA con fecha de revisión pasada | 0 |

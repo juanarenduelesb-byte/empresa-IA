@@ -152,11 +152,11 @@ Habla con datos de la última ejecución: cuánto tarda la integración continua
 
 | Métrica | Cómo se mide | Umbral |
 |---|---|---|
-| Tiempo de recuperación ensayado | Minutos de una restauración real en limpio, medidos con reloj (auditoría D-026) | Umbral pendiente: el RTO lo fijan los socios por criticidad (P26) antes de S11 |
+| Tiempo de recuperación ensayado | Minutos de una restauración real en limpio, medidos con reloj (auditoría D-026) | ≤ 4 horas de recuperación (RTO) y ≤ 24 horas de datos perdidos (RPO) para la base del piloto; inicial (D-047), P26 lo afina por criticidad |
 | Integración continua en verde sin trampas | Ejecuciones de la rama principal en verde sin pruebas saltadas ni marcadas como opcionales | 100 % |
 | Runbooks ensayados | Runbooks de processes/runbooks/ con fecha de ensayo, sobre el total | 100 % antes de L2 |
 | Secretos en el repositorio | Hallazgos del escáner de secretos en la rama principal | 0 |
-| Duración de la integración continua | Minutos de la ejecución completa en GitHub Actions | Umbral pendiente: se mide en el piloto y lo fija el Arquitecto técnico (ingj) |
+| Duración de la integración continua | Minutos de la ejecución completa en GitHub Actions | ≤ 15 minutos; inicial (D-047) |
 
 ## Entregables
 

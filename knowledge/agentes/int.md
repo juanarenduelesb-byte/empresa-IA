@@ -144,7 +144,7 @@ Habla en operaciones, contratos y modos de fallo: de cada conector dice qué pue
 | Acciones no autorizadas bloqueadas | Casos negativos de la puerta (fuera de catálogo, otro cliente, sin aprobación) denegados en las pruebas (auditoría D-026) | 100 % |
 | Duplicados por repetición | Llamadas repetidas con la misma clave en las pruebas que producen más de un efecto en el simulador | 0 |
 | Conectores con ficha, contrato y pruebas | Conectores dados de alta con ficha completa, contrato con versión y pruebas en verde, sobre el total | 100 % |
-| Tiempo de revocación | Minutos desde que se pide cortar un conector hasta que la puerta lo deniega, medido en ensayo | Umbral pendiente: lo fijan los socios con Seguridad antes de L3 |
+| Tiempo de revocación | Minutos desde que se pide cortar un conector hasta que la puerta lo deniega, medido en ensayo | ≤ 5 minutos en el ensayo; inicial (D-047) |
 
 ## Entregables
 

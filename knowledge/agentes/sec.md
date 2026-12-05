@@ -140,7 +140,7 @@ Directo sobre el riesgo y siempre con el arreglo al lado. Cada hallazgo dice qu�
 | Pruebas de aislamiento en verde | Pruebas de acceso cruzado entre clientes que pasan en la integración continua, sin saltadas | 100 % |
 | Amenazas altas y críticas con control y prueba | Porcentaje de amenazas altas o críticas del modelo con control y prueba enlazada | 100 % antes de L2 |
 | Secretos en el repositorio | Hallazgos del escáner de secretos en la rama principal | 0 |
-| Hallazgos abiertos por gravedad | Hallazgos abiertos y días que llevan abiertos, por gravedad | Umbral pendiente: los plazos de cierre por gravedad los fijan los socios antes de L2 |
+| Hallazgos abiertos por gravedad | Hallazgos abiertos y días que llevan abiertos, por gravedad | Crítica: bloquea la fusión y no llega a la rama principal; alta ≤ 7 días; media ≤ 30 días; baja ≤ 90 días; inicial (D-047) |
 
 ## Entregables
 

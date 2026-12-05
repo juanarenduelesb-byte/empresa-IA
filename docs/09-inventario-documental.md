@@ -70,4 +70,5 @@ Añadido el 26/11/2026: los documentos nuevos de las noches no estaban en este �
 | [32-mandato-agentes-analisis.md](32-mandato-agentes-analisis.md) | Mandato de agentes (D-045): análisis de Agency Agents y de nuestra organización antes de la fase 1. |
 | [33-fase1-tareas.md](33-fase1-tareas.md) | Fase 1 del mandato de agentes: lista de trabajo, reglas de cada tanda y registro. |
 | [34-fase1-informe.md](34-fase1-informe.md) | Fase 1 del mandato de agentes: informe de cierre, comparativa de calidad y lo que necesita aprobación. |
+| [35-fase1-mejoras.md](35-fase1-mejoras.md) | Fase 1 del mandato de agentes: mejoras frente a Agency Agents y examen a ciegas de los puestos (D-046 a D-048), con tareas y registro. |
 | [informes/](informes/README.md) | Informes de la mañana, uno por noche, con su índice (el más reciente arriba). |

@@ -104,7 +104,7 @@ Primera cifra: nuestro puesto; segunda: la referencia. Referencias: `project-man
 - **Hecho:** en la oficina, el CEO solo ve los 22 activos al repartir; si el reparto, el plan de un proyecto, una rutina o el modo sin Claude eligen un puesto fusionado, el encargo pasa a su destino; si eligen uno en reserva, pasa al jefe activo de su departamento o, si no lo hay, al CEO, y el motivo queda en el registro del encargo. El trabajo en equipo, las reuniones y «Preparar el departamento» solo usan puestos activos. No se pide la opinión de un experto de sector en reserva; su sector se trata con su ficha de conocimiento.
 - **Hecho:** la planta 2D atenúa las mesas de los 12 puestos fusionados o en reserva; la cabecera y la pestaña «Ficha» del agente dicen su estado; el contador de cada departamento cuenta solo activos.
 - **Pendiente para la fase 5:** la vista 3D (`oficina3d.js`, `edificio.js`) no distingue todavía los puestos en reserva; las mesas siguen en su sitio.
-- **Hallazgo:** tras D-026, **Administración no tiene jefe activo** (`admj` está en reserva), así que lo que cae en ese departamento sin un puesto concreto va al CEO. Pregunta para los socios: ¿pasa `cfo` a jefe de Administración? Cambiar quién es jefe toca la estructura, así que no se ha hecho.
+- **Hallazgo:** tras D-026, **Administración no tiene jefe activo** (`admj` está en reserva), así que lo que cae en ese departamento sin un puesto concreto va al CEO. Resuelto el 05/12/2026: `cfo` es el jefe de Administración (D-046, aprobada por Juan).
 
 ## 8. Fusión con `main` (tarea e)
 
@@ -114,6 +114,10 @@ Primera cifra: nuestro puesto; segunda: la referencia. Referencias: `project-man
 - **Hecho:** el ensayo en una copia aparte, con esa resolución y los generados regenerados, pasa `comprobar.sh` en verde.
 - **Resuelto el 05/12 con el visto bueno de Juan:** se fusionó `main` en `fase-1-agentes` conservando D-042 y D-045 (en ese orden) y regenerando los generados; `comprobar.sh` en verde con 796 pruebas (las 743 de la rama más las que trae `main`).
 - **Comprobación final (tanda programada, 05/12):** `comprobar.sh` en verde (796 pruebas, generados al día), `tests/test_calidad_agentes.py` en verde (181 pruebas), los 22 activos de D-026 con `revision="fase-1"` y ninguno más, y `origin/main` ya está contenido en la rama: el ensayo de fusión en una copia no da conflictos. La propuesta #26 sigue abierta como borrador y GitHub la marca como fusionable.
+
+## 8 bis. Lo que pasó después (05/12/2026)
+
+Juan pidió cerrar todo lo que este informe dejaba abierto: las mejoras que faltaban frente a Agency Agents, el examen de lo entregado, los 31 umbrales (eran 32: el CEO tiene dos), el jefe de Administración y el registro de F1 (decía 717 pruebas; eran 589). Plan y tareas en [docs/35](35-fase1-mejoras.md); decisiones D-046, D-047 y D-048. Hallazgo del 05/12: hasta hoy la oficina no pasaba a los agentes las plantillas, el escalado ni los casos de la fase 1 (solo misión, reglas, criterio, errores y límites); arreglado en la misma subida.
 
 ## 9. Necesita aprobación de un socio
 

@@ -184,7 +184,7 @@ Escéptico con lo que oye y exacto con lo que escribe. Cada valoración de una o
 | Oportunidades con go/no-go y motivo | Porcentaje de oportunidades cualificadas con decisión, motivo y prueba por elemento MEDDPICC (auditoría D-026) | 100 % |
 | Conversaciones de validación | Conversaciones con quien hace el proceso por semana desde la S2 del plan (docs/10, D-011) | 1 por semana |
 | Afirmaciones públicas sin prueba | Cifras o promesas sin línea base ni fuente en borradores de contenido que llegan a los socios | 0 |
-| Paso de cualificada a propuesta | Porcentaje de oportunidades cualificadas que llegan a propuesta | Umbral pendiente: lo fijan los socios tras las diez primeras oportunidades (desde el 15/02/2027) |
+| Paso de cualificada a propuesta | Porcentaje de oportunidades cualificadas que llegan a propuesta | ≥ 50 % de las cualificadas; inicial (D-047), se revisa tras las diez primeras oportunidades |
 
 ## Entregables
 

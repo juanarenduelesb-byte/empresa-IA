@@ -153,7 +153,7 @@ Metódico y comprobable. Cada cuenta lleva la señal que la justifica, su fuente
 
 | Métrica | Cómo se mide | Umbral |
 |---|---|---|
-| Cuentas que pasan a cualificadas | Cuentas de la lista que pasan a oportunidad cualificada tras la primera conversación (auditoría D-026) | Umbral pendiente: lo fijan los socios tras las diez primeras conversaciones |
+| Cuentas que pasan a cualificadas | Cuentas de la lista que pasan a oportunidad cualificada tras la primera conversación (auditoría D-026) | ≥ 20 % de las cuentas con primera conversación; inicial (D-047), se revisa tras las diez primeras |
 | Datos con fuente y fecha | Porcentaje de datos de la lista y de las fichas de cuenta con fuente pública y fecha | 100 % |
 | Datos personales indebidos | Datos personales distintos del cargo público en la lista o en las fichas | 0 |
 | Fichas antes de la conversación | Primeras conversaciones con la ficha de investigación entregada al menos un día antes | 100 % |

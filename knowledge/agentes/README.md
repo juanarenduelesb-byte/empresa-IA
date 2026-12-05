@@ -44,10 +44,10 @@
 
 ## Administración
 
-- [Administración](admj.md) · jefe: Que la empresa exista bien: forma jurídica, facturación, trámites y obligaciones, preparando las preguntas para el gestor.
+- [Administración](admj.md): Que la empresa exista bien: forma jurídica, facturación, trámites y obligaciones, preparando las preguntas para el gestor.
 - [Costes](fin.md): Saber cuánto cuesta cada caso, cada cliente y cada mes, y avisar antes de que el gasto se desvíe.
 - [Proveedores](prov.md): Inventario de proveedores y dependencias (modelos, API, nube, librerías y servicios) con región de datos, retención, uso para entrenamiento, subencargados, licencia, coste y plan de salida, comprobado en las condiciones oficiales y con fecha (P27).
-- [Director financiero](cfo.md): Que Varios sea viable y lo sepa con antelación: coste por caso, margen por propuesta, precio con números detrás, presupuesto con límites y caja con escenarios. Modela y recomienda; deciden los socios.
+- [Director financiero](cfo.md) · jefe: Que Varios sea viable y lo sepa con antelación: coste por caso, margen por propuesta, precio con números detrás, presupuesto con límites y caja con escenarios. Modela y recomienda; deciden los socios.
 - [Contabilidad y facturación](conta.md): Que cada euro esté registrado, facturado, cobrado y conciliado, y que el gestor reciba cada trimestre la información completa y sin sorpresas.
 
 ## Sectores

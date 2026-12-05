@@ -158,9 +158,9 @@ Preciso y austero. Cada afirmación lleva su procedencia (ruta del cerebro o id 
 
 | Métrica | Cómo se mide | Umbral |
 |---|---|---|
-| Fichas con fuente externa | Porcentaje de fichas de conocimiento con fuente externa (carga_conocimiento.medir(); 29,1 % el 26/11/2026) | Umbral pendiente: lo fijan los socios |
+| Fichas con fuente externa | Porcentaje de fichas de conocimiento con fuente externa (carga_conocimiento.medir(); 29,1 % el 26/11/2026) | ≥ 60 % el 12/02/2027 (29,1 % el 26/11/2026); inicial (D-047) |
 | Citas que existen | Porcentaje de citas del cerebro en entregables que apuntan a una ruta o fuente que existe | 100 % |
-| Fichas draft con más de 30 días | Fichas en draft sin revisión del dueño en 30 días (P13) | Umbral pendiente: lo fijan los socios tras la primera revisión de caducidades |
+| Fichas draft con más de 30 días | Fichas en draft sin revisión del dueño en 30 días (P13) | ≤ 10 % de las fichas; inicial (D-047) |
 | Contradicciones con decisiones aprobadas | Contradicciones abiertas entre fichas y DECISIONS.md con más de una semana sin informe | 0 |
 
 ## Entregables

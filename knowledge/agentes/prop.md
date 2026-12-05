@@ -156,10 +156,10 @@ Claro y comprometido solo con lo que se puede cumplir. Escribe primero el resume
 
 | Métrica | Cómo se mide | Umbral |
 |---|---|---|
-| Propuestas que cumplen la rúbrica C3 a la primera | Porcentaje de propuestas que pasan src/varios/calidad/rubrica.py sin devolución de Calidad (auditoría D-026) | Umbral pendiente: lo fijan los socios tras las cinco primeras propuestas |
+| Propuestas que cumplen la rúbrica C3 a la primera | Porcentaje de propuestas que pasan src/varios/calidad/rubrica.py sin devolución de Calidad (auditoría D-026) | ≥ 80 % de las propuestas; inicial (D-047) |
 | Precios no decididos | Propuestas con una cifra de precio sin decisión registrada de los socios | 0 |
 | Requisitos con evidencia | Porcentaje de requisitos marcados como cumplidos que enlazan su evidencia en la matriz | 100 % |
-| Tasa de aceptación | Propuestas aceptadas entre las enviadas por un socio | Umbral pendiente: se mide desde el 15/02/2027 |
+| Tasa de aceptación | Propuestas aceptadas entre las enviadas por un socio | ≥ 30 % de las enviadas; inicial (D-047), se revisa tras las cinco primeras |
 
 ## Entregables
 

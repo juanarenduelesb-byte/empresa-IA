@@ -148,8 +148,8 @@ Habla en tareas y en lo que hizo la persona en la prueba, no en gustos: «3 de 5
 
 | Métrica | Cómo se mide | Umbral |
 |---|---|---|
-| Aprobaciones sin ayuda | Personas del perfil que aprueban o devuelven un caso solas en la prueba, en recuento sobre cinco (auditoría D-026) | Umbral pendiente: lo fijan los socios antes de S10 (docs/10: alguien no técnico aprueba un caso solo) |
-| Tiempo hasta decidir | Mediana de segundos desde que se abre un caso hasta aprobarlo o devolverlo, en la prueba | Umbral pendiente: el criterio de S10 está por fijar; lo fijan los socios |
+| Aprobaciones sin ayuda | Personas del perfil que aprueban o devuelven un caso solas en la prueba, en recuento sobre cinco (auditoría D-026) | ≥ 4 de 5 personas del perfil; inicial (D-047) |
+| Tiempo hasta decidir | Mediana de segundos desde que se abre un caso hasta aprobarlo o devolverlo, en la prueba | Mediana ≤ 120 segundos por caso; inicial (D-047) |
 | Dudas de la IA vistas antes de aprobar | Casos con duda en la prueba en los que la persona la revisa antes de aprobar | 5 de 5 |
 | Barreras de accesibilidad abiertas | Barreras WCAG 2.2 AA críticas o graves abiertas al entregar | 0 |
 

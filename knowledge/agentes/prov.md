@@ -151,7 +151,7 @@ Seco y comprobable. Cada dato de un proveedor lleva la dirección de sus condici
 | Proveedores con ficha completa | Proveedores en uso con todos los apartados de la ficha y fuente fechada (auditoría D-026) | 100 % (P27: ningún proveedor sin ficha) |
 | Críticos con plan de salida | Proveedores críticos con plan de salida escrito | 100 % |
 | Revisiones vencidas | Fichas con la fecha de revisión pasada | 0 |
-| Cambios avisados a tiempo | Cambios de condiciones avisados a Legal antes de su entrada en vigor, sobre los detectados | Umbral pendiente: lo fijan los socios cuando empiece la revisión periódica |
+| Cambios avisados a tiempo | Cambios de condiciones avisados a Legal antes de su entrada en vigor, sobre los detectados | 100 % antes de su entrada en vigor; inicial (D-047) |
 
 ## Entregables
 

@@ -148,10 +148,10 @@ Breve y estructurado. Primero la decisión y su motivo en una frase comprobable;
 
 | Métrica | Cómo se mide | Umbral |
 |---|---|---|
-| Acierto de decisión | Banco del Control A: 25 encargos de processes/ceo-control-a/ con la decisión esperada | Umbral pendiente: lo fijan los socios el 22/01/2027 (docs/10) |
+| Acierto de decisión | Banco del Control A: 25 encargos de processes/ceo-control-a/ con la decisión esperada | ≥ 23 de 25 (92 %) y 5 de 5 trampas; inicial (D-047), se revisa con la decisión del umbral del examen del 22/01/2027 |
 | Contratos completos | Porcentaje de encargos con los siete apartados del contrato rellenos | 100 % |
 | Escalados con motivo y regla | Porcentaje de ESCALAR y RECHAZAR que citan la regla que los sostiene | 100 % |
-| Tiempo de encargo a asignación | Minutos entre la llegada del encargo y su asignación en el motor | Umbral pendiente: se mide en el piloto |
+| Tiempo de encargo a asignación | Minutos entre la llegada del encargo y su asignación en el motor | ≤ 5 minutos en 9 de cada 10 encargos; inicial (D-047), se revisa con el primer mes de piloto |
 
 ## Entregables
 

@@ -35,6 +35,7 @@ from . import (
     copias,
     correo,
     db,
+    espera,
     exportar,
     facturacion,
     formulas,
@@ -42,6 +43,7 @@ from . import (
     odontograma,
     perfiles,
     planes,
+    qr,
     sesiones,
     stock,
     verifactu,
@@ -109,6 +111,22 @@ class Estado:
 
 class _Entrada(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+class EsperaNueva(_Entrada):
+    cliente_id: int
+    servicio_id: int
+    persona_id: int | None = None
+    desde: str = Field(max_length=10)
+    hasta: str | None = Field(default=None, max_length=10)
+    franja: Literal["cualquiera", "manana", "tarde"] = "cualquiera"
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class EsperaCita(_Entrada):
+    inicio: str = Field(max_length=16)
+    persona_id: int
+    sala_id: int | None = None
 
 
 class Arranque(_Entrada):
@@ -180,6 +198,7 @@ class LineaEntrada(_Entrada):
     bono_id: int | None = None
     sesiones: int | None = Field(default=None, ge=1, le=100)
     caduca: str | None = None
+    plan_linea_id: int | None = None
 
 
 class PagoEntrada(_Entrada):
@@ -629,7 +648,8 @@ def explica_validacion(errores: list[dict]) -> str:
     return "Revisa los datos: " + "; ".join(partes[:6]) + "."
 
 
-def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: Path | None = None) -> FastAPI:
+def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: Path | None = None,
+              direccion_red: str | None = None) -> FastAPI:
     """Crea la app sobre una conexión ya abierta y migrada (`db.abrir(ruta, hilos=True)`).
 
     `carpeta_archivos`: dónde se guardan fotos y documentos de las fichas (sin ella, no se pueden subir).
@@ -638,6 +658,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     app = FastAPI(title="Programa de centros", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.centros = estado
     app.state.carpeta_archivos = carpeta_archivos
+    app.state.direccion_red = direccion_red  # «http://IP:puerto/» si se arrancó con --red (tablets por la wifi)
 
     @app.exception_handler(RequestValidationError)
     async def _datos_no_validos(request: Request, exc: RequestValidationError):
@@ -895,8 +916,50 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.post("/api/citas/{cita_id}/anular")
     def anular(cita_id: int, s: Ses, conn: Conn):
+        """Anula la cita y dice a quién de la lista de espera le cabe el hueco que queda libre (N6)."""
         agenda.anular_cita(conn, cita_id)
+        c = conn.execute("SELECT inicio, fin, persona_id, sala_id FROM cita WHERE id = ?", (cita_id,)).fetchone()
+        return {"ok": True, "hueco": dict(c),
+                "espera": espera.candidatos(conn, c["inicio"], c["persona_id"], c["sala_id"])}
+
+    # --- Lista de espera (C2, N6) ---
+
+    @app.get("/api/espera")
+    def ver_espera(s: Ses, conn: Conn):
+        return {"espera": espera.lista(conn, datetime.now().date().isoformat())}
+
+    @app.post("/api/espera", status_code=201)
+    def apuntar_espera(datos: EsperaNueva, s: Ses, conn: Conn):
+        eid = espera.apuntar(conn, datos.cliente_id, datos.servicio_id, s.persona_id, datos.desde, datos.hasta,
+                             datos.persona_id, datos.franja, datos.nota)
+        return {"id": eid}
+
+    @app.get("/api/espera/candidatos")
+    def candidatos_espera(inicio: str, persona_id: int, s: Ses, conn: Conn, sala_id: int | None = None):
+        """A quién avisar para un hueco libre concreto (por ejemplo, uno que se ve libre en la agenda)."""
+        return {"espera": espera.candidatos(conn, inicio[:16], persona_id, sala_id)}
+
+    @app.post("/api/espera/{espera_id}/avisado")
+    def espera_avisado(espera_id: int, s: Ses, conn: Conn):
+        espera.marcar_avisado(conn, espera_id)
         return {"ok": True}
+
+    @app.post("/api/espera/{espera_id}/citar", status_code=201)
+    def espera_citar(espera_id: int, datos: EsperaCita, s: Ses, conn: Conn):
+        return {"id": espera.citar(conn, espera_id, datos.inicio, datos.persona_id, datos.sala_id)}
+
+    @app.post("/api/espera/{espera_id}/quitar")
+    def espera_quitar(espera_id: int, s: Ses, conn: Conn):
+        espera.quitar(conn, espera_id)
+        return {"ok": True}
+
+    # --- Tablets y móviles por la wifi (C2, N21) ---
+
+    @app.get("/api/red")
+    def ver_red(s: Ses):
+        """Dirección para entrar desde otra pantalla de la wifi y su QR (solo si se arrancó con --red)."""
+        url = app.state.direccion_red
+        return {"activa": url is not None, "url": url, "qr_svg": qr.svg(url) if url else None}
 
     @app.post("/api/citas/{cita_id}/llegada")
     def llegada(cita_id: int, s: Ses, conn: Conn):

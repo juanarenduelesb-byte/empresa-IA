@@ -1030,3 +1030,52 @@ a.boton.secundario:hover { background: var(--fondo); border-color: var(--tenue);
 .cifra-importar.mal strong { color: var(--peligro); }
 .tabla-vista-importar td.motivo-error { color: var(--peligro); }
 @media (max-width: 760px) { .cifras-importar { grid-template-columns: 1fr; } .tabla-columnas select { min-width: 160px; } .tabla-columnas td.ejemplos { max-width: 160px; } }
+
+/* --- C2: fechas con desplegables, lista de espera, tablets por la wifi, PIN y cobro de lo hecho del plan --- */
+.campo { display: block; margin-bottom: 14px; }
+.etiqueta-campo { display: block; font-size: .82rem; font-weight: 500; color: var(--suave); margin-bottom: 6px; }
+.fila > .campo { flex: 1; min-width: 260px; }
+/* Día, mes y año siempre en una línea; el mes se estira y los números no bailan. */
+.campo-fecha { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; width: 100%; }
+.campo-fecha-hora { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.campo-fecha-hora .campo-fecha { width: auto; flex: 1 1 260px; }
+.campo-fecha select, .campo-fecha-hora select { font-variant-numeric: tabular-nums; padding: 8px 28px 8px 12px; }
+.campo-fecha .f-dia { flex: 0 0 82px; width: 82px; }
+.campo-fecha .f-mes { flex: 1 1 auto; min-width: 0; width: auto; }
+.campo-fecha .f-anio { flex: 0 0 100px; width: 100px; }
+.campo-hora { display: inline-flex; gap: 4px; align-items: center; }
+.campo-hora select { width: 80px; }
+.campo-fecha.compacta { display: inline-flex; width: auto; }
+.campo-fecha.compacta select { min-height: 36px; padding: 6px 26px 6px 10px; font-size: .9rem; }
+.campo-fecha.compacta .f-dia { flex-basis: 66px; width: 66px; }
+.campo-fecha.compacta .f-mes { flex: 0 0 80px; width: 80px; }
+.campo-fecha.compacta .f-anio { flex-basis: 96px; width: 96px; }
+
+.lista-espera { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.lista-espera li { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; align-items: center; padding: 12px 14px; border: 1px solid var(--linea); border-radius: 12px; background: var(--papel); }
+.lista-espera li.caducada { opacity: .7; }
+.lista-espera .quien-espera > * { display: block; }
+.lista-espera .quien-espera .pastilla { display: inline-block; margin-top: 4px; }
+.lista-espera .acciones-espera { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.lista-espera .acciones-espera > * { min-height: 40px; }
+.hueco-libre { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 12px; background: var(--acento-claro); margin-bottom: 14px; }
+.hueco-libre > div > * { display: block; }
+.hueco-libre .hora-libre { font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.contador { display: inline-block; min-width: 22px; padding: 0 7px; margin-left: 6px; border-radius: 999px; background: var(--acento); color: #fff; font-size: .78rem; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums; }
+.filtros-agenda .boton-espera { margin-left: auto; }
+button.secundario .contador { background: var(--acento-claro); color: var(--acento); }
+
+.tablets { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 28px; align-items: start; }
+.tablets .qr { background: #fff; border: 1px solid var(--linea); border-radius: 14px; padding: 14px; }
+.tablets .qr img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.tablets .direccion { font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; word-break: break-all; }
+.tablets ol { padding-left: 20px; margin: 10px 0 0; display: grid; gap: 8px; }
+@media (max-width: 900px) { .tablets { grid-template-columns: 1fr; } .tablets .qr { max-width: 300px; } }
+
+.puntos { display: flex; justify-content: center; gap: 12px; min-height: 2rem; align-items: center; }
+.puntos .punto { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--linea); transition: background .12s, border-color .12s; }
+.puntos .punto.lleno { background: var(--acento); border-color: var(--acento); }
+.pista-pin { text-align: center; color: var(--suave); font-size: .9rem; min-height: 1.4em; margin: 6px 0 0; }
+
+.lista-trat .cobro-trat { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
+.cobrar-hecho { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 12px; background: var(--aviso-claro); margin: 12px 0; }

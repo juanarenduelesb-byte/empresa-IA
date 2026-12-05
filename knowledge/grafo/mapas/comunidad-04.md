@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 4
-miembros: 69
-cohesion: 0.16
+miembros: 65
+cohesion: 0.18
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 4 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y Dependencias entre procesos
 
-69 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
+65 nodos agrupados por el algoritmo de Louvain. Cohesión 0.18.
 
 ## Documentos
 
@@ -26,12 +26,8 @@ tags:
 - [[knowledge/procesos/README|Procesos y operaciones]]
 - [[processes/README|Procesos]]
 - [[processes/tests/README|Plan de pruebas de procesos]]
-- [[integrations/README|Integraciones]]
 - [[knowledge/comercial/README|Comercial y clientes]]
 - [[processes/definitions/README|Definiciones ejecutables]]
-- [[integrations/contracts/README|Contratos de datos]]
-- [[integrations/connectors/README|Conectores]]
-- [[integrations/tests/README|Pruebas de integración]]
 - [[processes/runbooks/caida-proveedor-ia|Caída del proveedor de IA]]
 - [[precedents/incidents/2026-11-pr1-fusionado-antes-del-ultimo-push|Incidente: PR #1 fusionado antes del último push]]
 

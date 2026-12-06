@@ -302,6 +302,7 @@ class Firma(_Entrada):
     # Consentimientos de menores (PS4): firman los progenitores; con uno solo, el motivo.
     firmantes: list[Firmante] | None = Field(default=None, max_length=2)
     motivo_un_firmante: str | None = Field(default=None, max_length=300)
+    cita_id: int | None = None  # autorizaciones de una intervención (VE3): la cita que se autoriza
 
 
 class Videollamada(_Entrada):
@@ -553,11 +554,13 @@ class FestivoQuitar(_Entrada):
 
 class SalaNueva(_Entrada):
     nombre: str = Field(min_length=1, max_length=60)
+    quirofano: bool = False  # veterinaria (VE3)
 
 
 class SalaCambio(_Entrada):
     nombre: str | None = Field(default=None, min_length=1, max_length=60)
     activa: bool | None = None
+    quirofano: bool | None = None
 
 
 class ServicioNuevo(_Entrada):
@@ -568,6 +571,7 @@ class ServicioNuevo(_Entrada):
     exento_iva: bool = False
     consentimiento: str | None = Field(default=None, max_length=120)
     online: bool = False
+    quirofano: bool = False  # veterinaria (VE3): se hace en el quirófano
 
 
 class NotaNueva(_Entrada):
@@ -631,6 +635,7 @@ class ServicioCambio(_Entrada):
     activo: bool | None = None
     consentimiento: str | None = Field(default=None, max_length=120)  # "" para que no pida ninguno
     online: bool | None = None
+    quirofano: bool | None = None
 
 
 class ProductoNuevo(_Entrada):
@@ -707,7 +712,8 @@ SQL_FALTA_CONSENTIMIENTO = (
     "CASE WHEN se.consentimiento IS NOT NULL AND NOT EXISTS (SELECT 1 FROM consentimiento co"
     " WHERE co.cliente_id = ci.cliente_id AND co.plantilla IN (se.consentimiento, se.consentimiento || '"
     + consentimientos.SUFIJO_MENORES + "') AND NOT EXISTS"
-    " (SELECT 1 FROM consentimiento_revocado r WHERE r.consentimiento_id = co.id)) THEN se.consentimiento END"
+    " (SELECT 1 FROM consentimiento_revocado r WHERE r.consentimiento_id = co.id)"
+    " AND (co.cita_id IS NULL OR co.cita_id = ci.id)) THEN se.consentimiento END"  # VE3: la de esa intervención
     " AS falta_consentimiento")
 
 
@@ -926,6 +932,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             raise Prohibido(f"El módulo «{nombre}» no está activo en este sector.")
         return p
 
+    def sin_quirofano(pide: bool | None) -> None:
+        """Marcar salas o servicios de quirófano solo en los sectores que lo tienen (veterinaria, VE3)."""
+        if pide and "quirofano" not in con_perfil().modulos:
+            raise DatoNoValido("Este sector no tiene quirófano.")
+
     def consentimientos_del_centro() -> list[str]:
         """Nombres de los consentimientos que el centro puede pedir en un servicio (ninguno sin el módulo)."""
         perfil = con_perfil()
@@ -1018,6 +1029,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                 "campos_ficha": [c.model_dump() for c in perfil.campos_ficha],
                 "modulos": perfil.modulos,
                 "consentimientos": perfil.consentimientos,
+                # Autorizaciones que se firman para una cita concreta (cirugía y anestesia, VE3).
+                "consentimientos_por_cita": [n for n, p in consentimientos.plantillas().items()
+                                             if p.get("por_cita") and n in perfil.consentimientos],
                 "nota_precios": perfil.nota_precios,
                 "nota_iva": perfil.nota_iva,
                 "zonas_fotos": perfil.zonas_fotos,
@@ -1025,10 +1039,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             },
             "personas": _filas(conn.execute(
                 "SELECT id, nombre, rol, tiene_agenda FROM persona WHERE activa = 1 ORDER BY id")),
-            "salas": _filas(conn.execute("SELECT id, nombre FROM sala WHERE activa = 1 ORDER BY id")),
+            "salas": _filas(conn.execute("SELECT id, nombre, quirofano FROM sala WHERE activa = 1 ORDER BY id")),
             "servicios": _filas(conn.execute(
                 "SELECT id, nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo, exento_iva,"
-                " consentimiento, online, bono_servicio_id FROM servicio WHERE activo = 1 ORDER BY nombre")),
+                " consentimiento, online, bono_servicio_id, quirofano FROM servicio WHERE activo = 1 ORDER BY nombre")),
             "productos": _filas(conn.execute(
                 "SELECT id, nombre, precio_cent, stock, stock_minimo FROM producto WHERE activo = 1 ORDER BY nombre")),
             "formas_pago": list(caja.FORMAS),
@@ -1101,7 +1115,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             dias.append(dia_info)
         columnas_por = por or ("sala" if perfil.agenda_por == "sala" else "persona")
         if columnas_por == "sala":
-            columnas = _filas(conn.execute("SELECT id, nombre FROM sala WHERE activa = 1 ORDER BY id"))
+            columnas = _filas(conn.execute("SELECT id, nombre, quirofano FROM sala WHERE activa = 1 ORDER BY id"))
             if vista == "dia" and any(c["sala_id"] is None for c in visibles):  # servicios que no usan cabina
                 columnas.append({"id": None, "nombre": f"Sin {perfil.sala.singular}"})
         else:
@@ -2189,7 +2203,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                 perfil.consentimientos, explicacion=datos.explicacion,
                 disponibles_centro=gestion_mod.plantillas(conn, perfil),
                 firmantes=[f.model_dump() for f in datos.firmantes] if datos.firmantes else None,
-                motivo_un_firmante=datos.motivo_un_firmante, momento=datetime.fromisoformat(_ahora()))
+                motivo_un_firmante=datos.motivo_un_firmante, momento=datetime.fromisoformat(_ahora()),
+                cita_id=datos.cita_id)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return consentimientos.ver(conn, cid)
 
@@ -2557,23 +2572,27 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.post("/api/gestion/salas", status_code=201)
     def nueva_sala(datos: SalaNueva, s: Ses, conn: Conn):
         direccion(s)
-        return {"id": gestion_mod.alta_sala(conn, datos.nombre)}
+        sin_quirofano(datos.quirofano)
+        return {"id": gestion_mod.alta_sala(conn, datos.nombre, quirofano=datos.quirofano)}
 
     @app.patch("/api/gestion/salas/{sala_id}")
     def cambia_sala(sala_id: int, datos: SalaCambio, s: Ses, conn: Conn):
         direccion(s)
-        gestion_mod.cambiar_sala(conn, sala_id, nombre=datos.nombre, activa=datos.activa)
+        sin_quirofano(datos.quirofano)
+        gestion_mod.cambiar_sala(conn, sala_id, nombre=datos.nombre, activa=datos.activa, quirofano=datos.quirofano)
         return {"salas": gestion_mod.salas(conn)}
 
     @app.post("/api/gestion/servicios", status_code=201)
     def nuevo_servicio(datos: ServicioNuevo, s: Ses, conn: Conn):
         direccion(s)
+        sin_quirofano(datos.quirofano)
         return {"id": gestion_mod.alta_servicio(conn, **datos.model_dump(),
                                                 consentimientos_validos=consentimientos_del_centro())}
 
     @app.patch("/api/gestion/servicios/{servicio_id}")
     def cambia_servicio(servicio_id: int, datos: ServicioCambio, s: Ses, conn: Conn):
         direccion(s)
+        sin_quirofano(datos.quirofano)
         gestion_mod.cambiar_servicio(conn, servicio_id, **datos.model_dump(exclude_none=True),
                                      consentimientos_validos=consentimientos_del_centro())
         return {"servicios": gestion_mod.servicios(conn)}

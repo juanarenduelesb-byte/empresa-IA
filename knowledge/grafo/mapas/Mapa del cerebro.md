@@ -18,7 +18,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · claude/habilidades · Varios · empresa-ia y Habilidades de los agentes]] (62 nodos)
 - [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · knowledge/plantillas · Arquitecto de procesos y Arquitecto de procesos]] (62 nodos)
 - [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros]] (58 nodos)
-- [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · servicios/clinicas-y-centros · Programa de Clínicas y centros y Informe de la mañana · 05/12/2026]] (53 nodos)
+- [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · servicios/clinicas-y-centros · Programa de Clínicas y centros y Lista de terminado: Clínicas y centros]] (53 nodos)
 - [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · claude/habilidades · Backend y Especialista en ciberseguridad]] (52 nodos)
 - [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · processes/catalog · Índice del conocimiento de Varios y P22 · Gestión de errores y reintentos]] (47 nodos)
 - [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Flujo ceo]] (31 nodos)

@@ -928,6 +928,11 @@ dialog:has(.dialogo-firma) { width: min(720px, 96vw); }
 .documento-consentimiento .datos-documento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; background: var(--fondo); border-radius: 10px; padding: 12px 14px; margin: 0 0 16px; }
 .documento-consentimiento .datos-documento dt { font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
 .documento-consentimiento .datos-documento dd { margin: 2px 0 0; font-weight: 500; }
+/* Autorización de una intervención (VE3): el animal y la cita que se autorizan, encima del texto. */
+.dialogo-firma dl.intervencion { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; background: var(--acento-claro); border-radius: 10px; padding: 12px 14px; margin: 4px 0 12px; }
+.dialogo-firma dl.intervencion dt { font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
+.dialogo-firma dl.intervencion dd { margin: 2px 0 0; font-weight: 500; }
+@media (max-width: 900px) { .dialogo-firma dl.intervencion { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .titulo-texto-firmado { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin: 0 0 6px; }
 .texto-firmado { white-space: pre-wrap; font-size: .92rem; line-height: 1.6; border: 1px solid var(--linea); border-radius: 10px; padding: 14px 16px; }
 .bloque-firma { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 18px 0 10px; }

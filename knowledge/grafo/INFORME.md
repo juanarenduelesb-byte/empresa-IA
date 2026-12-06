@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 6139 nodos: seccion 5291, documento 458, fuente 153, habilidad 65, decision 47, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 9583 relaciones: 61 % EXTRACTADAS (escritas en la fuente), 37 % INFERIDAS (temas compartidos, con puntuación) y 233 AMBIGUAS (para revisar).
+- 6143 nodos: seccion 5295, documento 458, fuente 153, habilidad 65, decision 47, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 9588 relaciones: 61 % EXTRACTADAS (escritas en la fuente), 37 % INFERIDAS (temas compartidos, con puntuación) y 233 AMBIGUAS (para revisar).
 - 15 comunidades de temas.
 
 ## Nodos centrales
@@ -90,9 +90,9 @@ Cohesión 0.09 · 62 nodos: Arquitecto de procesos; Arquitecto de procesos; Cali
 
 Cohesión 0.16 · 58 nodos: Propuesta de proceso de referencia: siniestros en corredurías; Conversaciones con Coordinación sectorial · Seguros; D-011 · Construir primero, clientes desde el 15/02/2027; Conversaciones con Arquitecto de procesos; Guion de validación semanal: apertura de siniestros; Memoria de la oficina; Línea base y fichas de métricas · Atalaya; CCS · Consorcio de Compensación de Seguros: riesgos extraordinarios (y 50 más)
 
-### 8 · servicios/clinicas-y-centros · Programa de Clínicas y centros y Informe de la mañana · 05/12/2026
+### 8 · servicios/clinicas-y-centros · Programa de Clínicas y centros y Lista de terminado: Clínicas y centros
 
-Cohesión 0.2 · 53 nodos: Programa de Clínicas y centros; Informe de la mañana · 05/12/2026; Lista de terminado: Clínicas y centros; Informe de la mañana · 04/12/2026; Informe de la mañana · 03/12/2026; Estudios; Plan de noches: los 17 programas del catálogo, familia a familia; Por dónde empezar (y 45 más)
+Cohesión 0.2 · 53 nodos: Programa de Clínicas y centros; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Informe de la mañana · 04/12/2026; Informe de la mañana · 03/12/2026; Estudios; Plan de noches: los 17 programas del catálogo, familia a familia; Por dónde empezar (y 45 más)
 
 ### 9 · claude/habilidades · Backend y Especialista en ciberseguridad
 
@@ -112,7 +112,7 @@ Cohesión 0.21 · 26 nodos: D-026 · Cada agente sirve a un proceso medido: de 3
 
 ### 13 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
-Cohesión 0.29 · 19 nodos: Acta de protección de la IA y examen de 50 casos; L2 (puerta técnica); Conversaciones con IA y evaluación; Reunión: IA y evaluación y Seguridad; Conversaciones con CEO digital; Conversaciones con Registro de decisiones; Conversaciones con Plan y seguimiento; Conversaciones con Bibliotecario (y 11 más)
+Cohesión 0.29 · 19 nodos: Acta de protección de la IA y examen de 50 casos; L2 (puerta técnica); Conversaciones con IA y evaluación; Reunión: IA y evaluación y Seguridad; Conversaciones con CEO digital; Conversaciones con Registro de decisiones; Conversaciones con Bibliotecario; Conversaciones con Plan y seguimiento (y 11 más)
 
 ### 14 · claude/habilidades · CEO digital y CEO digital
 

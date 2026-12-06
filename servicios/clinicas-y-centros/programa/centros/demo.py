@@ -36,7 +36,11 @@ PESOS_DEMO = {"fisio": {"Sesión de fisioterapia": 8, "Revisión": 3, "Fisiotera
               "psicologia": {"Sesión de seguimiento": 8, "Sesión online": 3, "Primera consulta": 2,
                              "Terapia de pareja": 2},
               "nutricion": {"Revisión": 8, "Revisión con plan nuevo": 3, "Primera consulta": 2,
-                            "Medición de composición corporal": 2, "Consulta online": 2}}
+                            "Medición de composición corporal": 2, "Consulta online": 2},
+              # Veterinaria: sobre todo consultas y vacunas; alguna cirugía en el quirófano (VE3).
+              "veterinaria": {"Consulta": 8, "Vacunación": 5, "Revisión": 4, "Desparasitación": 2,
+                              "Implantación de chip": 1, "Consulta de urgencia": 1, "Esterilización": .6,
+                              "Cirugía menor": .6, "Limpieza dental con anestesia": .5}}
 
 NOMBRES_DEMO = {
     "peluqueria": "Peluquería Demo (inventada)",
@@ -556,6 +560,9 @@ EXPLICACIONES_DEMO = {
                   " confidencialidad y alternativas. Texto de la demo.",
     "nutricion": "Explicado en la primera consulta: qué medimos, cada cuánto son las revisiones, cómo es el plan y"
                  " alternativas. Texto de la demo.",
+    "veterinaria": "Explicado en consulta: en qué consiste la intervención, anestesia general con intubación,"
+                   " riesgo anestésico según edad y analítica previa, ayuno de 8 horas y cuidados en casa después."
+                   " Texto de la demo.",
 }
 
 NOTAS_DEMO = {  # por servicio: (zona, ajustes, nota); inventado y sin valores clínicos
@@ -1390,3 +1397,21 @@ def _demo_veterinaria(conn: sqlite3.Connection, rnd, ahora: datetime) -> None:
         suyos = [a for a in por_cliente.get(f["cliente_id"], []) if a != ultimo] or por_cliente.get(f["cliente_id"])
         if suyos:
             conn.execute("UPDATE cita SET animal_id = ? WHERE id = ?", (suyos[f["id"] % len(suyos)], f["id"]))
+    # Autorización de cirugía y anestesia (VE3) firmada antes de cada intervención, menos la próxima cirugía (para
+    # que se vea el aviso «Falta firmar» en la agenda y en «Hoy»).
+    from . import consentimientos
+
+    ahora_txt = agenda.a_texto(ahora)
+    cirugias = conn.execute(
+        "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.inicio, se.consentimiento FROM cita ci"
+        " JOIN servicio se ON se.id = ci.servicio_id WHERE se.quirofano = 1 AND se.consentimiento IS NOT NULL"
+        " AND ci.estado IN ('pendiente', 'hecha') ORDER BY ci.inicio").fetchall()
+    proxima = next((c["id"] for c in cirugias if c["inicio"] > ahora_txt), None)
+    nombres = perfiles.cargar("veterinaria").consentimientos
+    for k, c in enumerate(cirugias):
+        if c["id"] == proxima or (c["inicio"] > ahora_txt and k % 3 == 2):
+            continue  # la próxima, y alguna más adelante, todavía sin firmar
+        cuando = min(datetime.fromisoformat(c["inicio"]) - timedelta(minutes=20), ahora - timedelta(minutes=5))
+        consentimientos.firmar(conn, c["cliente_id"], c["consentimiento"], _b64(firma_demo(200 + k)),
+                               c["persona_id"], nombres, explicacion=EXPLICACIONES_DEMO["veterinaria"],
+                               momento=cuando, cita_id=c["id"])

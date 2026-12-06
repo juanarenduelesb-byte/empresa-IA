@@ -335,20 +335,23 @@ def quitar_festivo(conn: sqlite3.Connection, ids: list[int]) -> int:
 
 
 def salas(conn: sqlite3.Connection) -> list[dict]:
-    return [{**dict(f), "activa": bool(f["activa"])} for f in conn.execute(
-        "SELECT s.id, s.nombre, s.activa, (SELECT COUNT(*) FROM cita c WHERE c.sala_id = s.id"
+    return [{**dict(f), "activa": bool(f["activa"]), "quirofano": bool(f["quirofano"])} for f in conn.execute(
+        "SELECT s.id, s.nombre, s.activa, s.quirofano, (SELECT COUNT(*) FROM cita c WHERE c.sala_id = s.id"
         " AND c.estado = 'pendiente' AND c.inicio >= ?) AS citas_pendientes FROM sala s ORDER BY s.activa DESC, s.id",
         (_hoy_texto(),))]
 
 
-def alta_sala(conn: sqlite3.Connection, nombre: str) -> int:
+def alta_sala(conn: sqlite3.Connection, nombre: str, quirofano: bool = False) -> int:
+    """Nueva sala. Con `quirofano` (veterinaria, VE3), solo se reserva para los servicios de quirófano."""
     nombre = _texto(nombre, "el nombre", 60)
     with transaccion(conn):
         _nombre_libre(conn, "sala", nombre)
-        return conn.execute("INSERT INTO sala (nombre) VALUES (?)", (nombre,)).lastrowid
+        return conn.execute("INSERT INTO sala (nombre, quirofano) VALUES (?, ?)",
+                            (nombre, int(bool(quirofano)))).lastrowid
 
 
-def cambiar_sala(conn: sqlite3.Connection, sala_id: int, nombre: str | None = None, activa: bool | None = None) -> None:
+def cambiar_sala(conn: sqlite3.Connection, sala_id: int, nombre: str | None = None, activa: bool | None = None,
+                 quirofano: bool | None = None) -> None:
     with transaccion(conn):
         fila = conn.execute("SELECT * FROM sala WHERE id = ?", (sala_id,)).fetchone()
         if not fila:
@@ -365,6 +368,11 @@ def cambiar_sala(conn: sqlite3.Connection, sala_id: int, nombre: str | None = No
                 raise DatoNoValido("Tiene que quedar al menos una activa.")
         if activa is not None:
             conn.execute("UPDATE sala SET activa = ? WHERE id = ?", (int(bool(activa)), sala_id))
+        if quirofano is not None and bool(quirofano) != bool(fila["quirofano"]):
+            n = _citas_pendientes(conn, "sala_id", sala_id)
+            if n:  # las citas que tiene dejarían de cumplir la regla del quirófano
+                raise DatoNoValido(f"«{fila['nombre']}» tiene {_citas(n)}: muévelas antes de cambiar si es quirófano.")
+            conn.execute("UPDATE sala SET quirofano = ? WHERE id = ?", (int(bool(quirofano)), sala_id))
 
 
 # --- Servicios y productos ------------------------------------------------------------------------------------
@@ -372,10 +380,10 @@ def cambiar_sala(conn: sqlite3.Connection, sala_id: int, nombre: str | None = No
 
 def servicios(conn: sqlite3.Connection) -> list[dict]:
     return [{**dict(f), **{k: bool(f[k]) for k in ("necesita_sala", "precio_ejemplo", "exento_iva", "activo",
-                                                    "online")}}
+                                                    "online", "quirofano")}}
             for f in conn.execute(
                 "SELECT id, nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo, exento_iva, activo,"
-                " consentimiento, online FROM servicio ORDER BY activo DESC, nombre COLLATE NOCASE")]
+                " consentimiento, online, quirofano FROM servicio ORDER BY activo DESC, nombre COLLATE NOCASE")]
 
 
 def _duracion(v: int) -> int:
@@ -400,31 +408,45 @@ def _consentimiento(nombre: str | None, validos: list[str] | None) -> str | None
     return nombre
 
 
+def _quirofano(conn: sqlite3.Connection, quirofano: bool, necesita_sala: bool, online: bool) -> None:
+    """Un servicio de quirófano (VE3) usa sala, no es online y el centro tiene al menos un quirófano activo."""
+    if not quirofano:
+        return
+    if online or not necesita_sala:
+        raise DatoNoValido("Un servicio de quirófano se hace en el quirófano: no puede ser online ni ir sin sala.")
+    if not conn.execute("SELECT 1 FROM sala WHERE quirofano = 1 AND activa = 1").fetchone():
+        raise DatoNoValido("El centro no tiene ningún quirófano: márcalo antes en Gestión.")
+
+
 def alta_servicio(conn: sqlite3.Connection, nombre: str, duracion_min: int, precio_cent: int,
                   necesita_sala: bool = True, exento_iva: bool = False, consentimiento: str | None = None,
-                  consentimientos_validos: list[str] | None = None, online: bool = False) -> int:
+                  consentimientos_validos: list[str] | None = None, online: bool = False,
+                  quirofano: bool = False) -> int:
     nombre = _texto(nombre, "el nombre", 80)
     _duracion(duracion_min)
     _precio(precio_cent)
     consentimiento = _consentimiento(consentimiento, consentimientos_validos)
     with transaccion(conn):
         _nombre_libre(conn, "servicio", nombre)
+        _quirofano(conn, quirofano, necesita_sala, online)
         return conn.execute(
             "INSERT INTO servicio (nombre, duracion_min, precio_cent, necesita_sala, exento_iva, consentimiento,"
-            " online) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            " online, quirofano) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             (nombre, duracion_min, precio_cent, int(bool(necesita_sala)), int(bool(exento_iva)),
-             consentimiento, int(bool(online)))).lastrowid
+             consentimiento, int(bool(online)), int(bool(quirofano)))).lastrowid
 
 
 def cambiar_servicio(conn: sqlite3.Connection, servicio_id: int, nombre: str | None = None,
                      duracion_min: int | None = None, precio_cent: int | None = None,
                      necesita_sala: bool | None = None, exento_iva: bool | None = None,
                      activo: bool | None = None, consentimiento: str | None = None,
-                     consentimientos_validos: list[str] | None = None, online: bool | None = None) -> None:
+                     consentimientos_validos: list[str] | None = None, online: bool | None = None,
+                     quirofano: bool | None = None) -> None:
     """Las citas ya dadas guardan su hora de fin y lo cobrado guarda su precio y su IVA: cambiar el servicio solo
-    vale para lo nuevo."""
+    vale para lo nuevo. Si es de quirófano o no (VE3) solo cambia sin citas pendientes."""
     with transaccion(conn):
-        if not conn.execute("SELECT 1 FROM servicio WHERE id = ?", (servicio_id,)).fetchone():
+        actual = conn.execute("SELECT * FROM servicio WHERE id = ?", (servicio_id,)).fetchone()
+        if not actual:
             raise NoEncontrado(f"No existe el servicio {servicio_id}.")
         cambios: dict = {}
         if nombre is not None:
@@ -445,6 +467,16 @@ def cambiar_servicio(conn: sqlite3.Connection, servicio_id: int, nombre: str | N
             cambios["online"] = int(bool(online))
         if consentimiento is not None:  # "" lo quita
             cambios["consentimiento"] = _consentimiento(consentimiento, consentimientos_validos)
+        if quirofano is not None and bool(quirofano) != bool(actual["quirofano"]):
+            n = _citas_pendientes(conn, "servicio_id", servicio_id)
+            if n:
+                raise DatoNoValido(f"«{actual['nombre']}» tiene {_citas(n)}: cámbialo cuando no tenga citas"
+                                   " pendientes.")
+            cambios["quirofano"] = int(bool(quirofano))
+        if {"quirofano", "necesita_sala", "online"} & cambios.keys():
+            _quirofano(conn, bool(cambios.get("quirofano", actual["quirofano"])),
+                       bool(cambios.get("necesita_sala", actual["necesita_sala"])),
+                       bool(cambios.get("online", actual["online"])))
         if cambios:
             conn.execute(f"UPDATE servicio SET {', '.join(f'{k} = ?' for k in cambios)} WHERE id = ?",
                          (*cambios.values(), servicio_id))
@@ -518,12 +550,13 @@ def plantillas(conn: sqlite3.Connection, perfil: perfiles.Perfil, todas: bool = 
             d = {"nombre": nombre, "version": f["version"], "pide_explicacion": bool(f["pide_explicacion"]),
                  "parrafos": json.loads(f["parrafos"]), "activa": bool(f["activa"]),
                  "origen": "cambiada" if nombre in del_programa else "propia", "cambiada_en": f["cambiada_en"],
-                 "menores": bool(del_programa.get(nombre, {}).get("menores"))}
+                 "menores": bool(del_programa.get(nombre, {}).get("menores")),
+                 "por_cita": bool(del_programa.get(nombre, {}).get("por_cita"))}
         elif nombre in del_programa:
             p = del_programa[nombre]
             d = {"nombre": nombre, "version": p["version"], "pide_explicacion": p["pide_explicacion"],
                  "parrafos": p["parrafos"], "activa": True, "origen": "programa", "cambiada_en": None,
-                 "menores": bool(p.get("menores"))}
+                 "menores": bool(p.get("menores")), "por_cita": bool(p.get("por_cita"))}
         else:
             continue
         if todas or d["activa"]:

@@ -36,6 +36,9 @@ class Sala(_Estricto):
     singular: str
     plural: str
     por_defecto: int = Field(ge=1, le=20)
+    # Veterinaria (VE3): salas que son quirófano. Se crean además de las de `por_defecto`; solo se reservan para
+    # los servicios de quirófano y nunca dos veces a la vez.
+    quirofanos: list[str] = []
 
 
 class ServicioEjemplo(_Estricto):
@@ -48,6 +51,7 @@ class ServicioEjemplo(_Estricto):
     exento_iva: bool = False  # propuesta del perfil; el centro la confirma con su asesor fiscal
     consentimiento: str | None = None  # consentimiento que pide (la cita avisa si el cliente no lo tiene firmado)
     gasta_bono_de: str | None = None  # gasta sesiones del bono de otro servicio del perfil (D4: online → «Revisión»)
+    quirofano: bool = False  # se hace en el quirófano (veterinaria, VE3): ocupa una sala marcada como quirófano
 
     _marcado = field_validator("precio_ejemplo")(classmethod(lambda cls, v: _solo_ejemplo(v)))
 
@@ -117,6 +121,9 @@ class Perfil(_Estricto):
                 raise ValueError(f"El servicio «{s.nombre}» pide un consentimiento que el perfil no tiene.")
         nombres = {s.nombre for s in self.servicios}
         for s in self.servicios:
+            if s.quirofano and (not self.sala.quirofanos or not s.necesita_sala or s.online):
+                raise ValueError(f"El servicio «{s.nombre}» es de quirófano, pero el perfil no tiene quirófano o el"
+                                 " servicio no usa sala.")
             if s.gasta_bono_de is not None and (s.gasta_bono_de not in nombres or s.gasta_bono_de == s.nombre):
                 raise ValueError(f"El servicio «{s.nombre}» gasta el bono de «{s.gasta_bono_de}», que no es otro"
                                  " servicio del perfil.")
@@ -214,6 +221,9 @@ def iniciar_centro(
         )
         for nombre_sala in salas:
             conn.execute("INSERT INTO sala (nombre) VALUES (?)", (nombre_sala,))
+        for nombre_q in perfil.sala.quirofanos:  # VE3: el quirófano se añade a las salas (o se marca si ya está)
+            conn.execute("INSERT INTO sala (nombre, quirofano) VALUES (?, 1)"
+                         " ON CONFLICT (nombre) DO UPDATE SET quirofano = 1", (nombre_q,))
         for t in horario:
             conn.execute("INSERT INTO horario (dia_semana, abre, cierra) VALUES (?, ?, ?)",
                          (t.dia_semana, t.abre, t.cierra))
@@ -227,9 +237,9 @@ def iniciar_centro(
             for s in perfil.servicios:
                 conn.execute(
                     "INSERT INTO servicio (nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo,"
-                    " exento_iva, consentimiento, online) VALUES (?, ?, ?, ?, 1, ?, ?, ?)",
+                    " exento_iva, consentimiento, online, quirofano) VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?)",
                     (s.nombre, s.duracion_min, s.precio_cent, int(s.necesita_sala), int(s.exento_iva),
-                     s.consentimiento, int(s.online)),
+                     s.consentimiento, int(s.online), int(s.quirofano)),
                 )
             for s in perfil.servicios:
                 if s.gasta_bono_de:

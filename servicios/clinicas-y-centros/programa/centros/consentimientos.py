@@ -12,6 +12,10 @@ en nombre del paciente. Firman los dos o, si firma uno solo, se escribe el motiv
 Con la fecha de nacimiento en la ficha, el programa no deja firmar el de menores a un adulto ni el de adultos a
 un menor de 16 si hay versión de menores. Regla propuesta, sin revisión legal: la confirma el abogado.
 
+Autorizaciones de una intervención (VE3): las plantillas marcadas con `por_cita` («Cirugía y anestesia» de
+veterinaria) se firman para una cita concreta y su animal: el documento dice qué animal (especie, raza, sexo, chip y
+último peso), qué intervención, cuándo y quién la hace. Sirven solo para esa cita: otra cirugía pide otra firma.
+
 Las plantillas (`consentimientos.json`) son BORRADORES inventados sin revisión legal ni sanitaria.
 """
 
@@ -47,7 +51,8 @@ def disponibles(nombres_perfil: list[str]) -> list[dict]:
     """Plantillas del perfil que ya tienen texto (las que no, aún no se pueden firmar)."""
     todas = plantillas()
     return [{"nombre": n, "version": todas[n]["version"], "pide_explicacion": todas[n]["pide_explicacion"],
-             "parrafos": todas[n]["parrafos"], "menores": bool(todas[n].get("menores"))}
+             "parrafos": todas[n]["parrafos"], "menores": bool(todas[n].get("menores")),
+             "por_cita": bool(todas[n].get("por_cita"))}
             for n in nombres_perfil if n in todas]
 
 
@@ -94,6 +99,54 @@ def _lineas_firmantes(firmantes: list[dict], motivo: str | None) -> list[str]:
     if motivo:
         lineas.append(f"Firma un solo progenitor. Motivo por el que no firma el otro: {motivo}")
     return lineas
+
+
+def _peso_texto(kg: float) -> str:
+    return f"{kg:.2f}".rstrip("0").rstrip(".").replace(".", ",") + " kg"
+
+
+def _lineas_cita(conn: sqlite3.Connection, cliente_id: int, cita_id: int | None, plantilla: str, momento: datetime
+                 ) -> tuple[list[str], int | None]:
+    """Para una autorización por cita: comprueba la cita y escribe el animal y la intervención (VE3). Se firma antes
+    de empezar: con la cita pendiente o, si ya está hecha, con la hora de la firma anterior a su inicio."""
+    if cita_id is None:
+        raise DatoNoValido(f"«{plantilla}» se firma para una intervención concreta: ábrelo desde su cita.")
+    cita = conn.execute(
+        "SELECT ci.*, se.nombre AS servicio, pe.nombre AS persona, sa.nombre AS sala FROM cita ci"
+        " JOIN servicio se ON se.id = ci.servicio_id JOIN persona pe ON pe.id = ci.persona_id"
+        " LEFT JOIN sala sa ON sa.id = ci.sala_id WHERE ci.id = ?", (cita_id,)).fetchone()
+    if not cita or cita["cliente_id"] != cliente_id:
+        raise DatoNoValido("Esa cita no es de este cliente.")
+    antes = momento.strftime("%Y-%m-%dT%H:%M") < cita["inicio"]
+    if cita["estado"] in ("anulada", "no_vino") or (cita["estado"] == "hecha" and not antes):
+        raise DatoNoValido("La autorización se firma antes de la intervención, con la cita pendiente.")
+    if conn.execute(
+            "SELECT 1 FROM consentimiento c WHERE c.cita_id = ? AND c.plantilla = ? AND NOT EXISTS"
+            " (SELECT 1 FROM consentimiento_revocado r WHERE r.consentimiento_id = c.id)",
+            (cita_id, plantilla)).fetchone():
+        raise DatoNoValido(f"«{plantilla}» ya está firmado para esta cita.")
+    lineas = []
+    if cita["animal_id"] is not None:
+        from .animales import ESPECIES, sexo_texto  # solo veterinaria
+
+        a = dict(conn.execute("SELECT * FROM animal WHERE id = ?", (cita["animal_id"],)).fetchone())
+        peso = conn.execute(
+            "SELECT w.peso_kg, w.fecha FROM peso_animal w WHERE w.animal_id = ? AND w.id NOT IN"
+            " (SELECT corrige_id FROM peso_animal WHERE corrige_id IS NOT NULL) ORDER BY w.fecha DESC, w.momento DESC,"
+            " w.id DESC LIMIT 1", (a["id"],)).fetchone()
+        partes = [ESPECIES[a["especie"]], a["raza"], sexo_texto(a),
+                  f"nacimiento {a['fecha_nacimiento'][8:10]}/{a['fecha_nacimiento'][5:7]}/{a['fecha_nacimiento'][:4]}"
+                  + (" (aproximado)" if a["nacimiento_aprox"] else "") if a["fecha_nacimiento"] else None,
+                  f"chip {a['chip']}" if a["chip"] else "sin chip",
+                  f"{_peso_texto(peso['peso_kg'])} el {peso['fecha'][8:10]}/{peso['fecha'][5:7]}/{peso['fecha'][:4]}"
+                  if peso else "sin peso apuntado"]
+        lineas.append(f"Animal: {a['nombre']} ({', '.join(x for x in partes if x)}) (ficha {a['id']})")
+        if a["alergias"]:
+            lineas.append(f"Alergias que constan: {a['alergias']}")
+    dia = f"{cita['inicio'][8:10]}/{cita['inicio'][5:7]}/{cita['inicio'][:4]}"
+    lineas.append(f"Intervención: {cita['servicio']}, el {dia} a las {cita['inicio'][11:16]}, con {cita['persona']}"
+                  + (f" ({cita['sala']})" if cita["sala"] else "") + f" (cita {cita['id']})")
+    return lineas, cita["animal_id"]
 
 
 def huella(datos: bytes) -> str:
@@ -149,6 +202,7 @@ def firmar(
     disponibles_centro: list[dict] | None = None,
     firmantes: list[dict] | None = None,
     motivo_un_firmante: str | None = None,
+    cita_id: int | None = None,
 ) -> int:
     """Guarda el consentimiento firmado. `nombres_perfil`: consentimientos que el sector permite.
 
@@ -158,6 +212,8 @@ def firmar(
     `firmantes` (solo en plantillas de menores): [{nombre, relacion, firma_png_base64}], uno o dos; con uno,
     `motivo_un_firmante` es obligatorio. La primera firma es también la del consentimiento (`firma_base64` no
     se usa).
+
+    `cita_id` (solo en plantillas `por_cita`, VE3): la cita de la intervención que se autoriza.
     """
     if disponibles_centro is not None:
         datos = next((p for p in disponibles_centro if p["nombre"] == plantilla), None)
@@ -197,14 +253,22 @@ def firmar(
                                f"{SUFIJO_MENORES}», con sus progenitores.")
         firma = leer_firma(firma_base64)
         lista, lineas = [], None
+    animal_id = None
+    if datos.get("por_cita"):
+        de_cita, animal_id = _lineas_cita(conn, cliente_id, cita_id, plantilla, momento)
+        lineas = [*(lineas or []), *de_cita]
+    elif cita_id is not None:
+        raise DatoNoValido(f"«{plantilla}» no va de una cita concreta: se firma desde la ficha.")
+    else:
+        cita_id = None
     centro = dict(conn.execute("SELECT nombre, nif FROM centro").fetchone())
     firmado_en = momento.isoformat(timespec="seconds")
     documento = componer(centro, dict(cliente), plantilla, datos, explicacion, firmado_en, lineas)
     cid = conn.execute(
         "INSERT INTO consentimiento (cliente_id, plantilla, version, documento, documento_sha256, firma_png,"
-        " firma_sha256, firmado_en, persona_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        " firma_sha256, firmado_en, persona_id, cita_id, animal_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (cliente_id, plantilla, datos["version"], documento, huella(documento.encode("utf-8")), firma,
-         huella(firma), firmado_en, persona_id),
+         huella(firma), firmado_en, persona_id, cita_id, animal_id),
     ).lastrowid
     conn.executemany(
         "INSERT INTO consentimiento_firmante (consentimiento_id, orden, nombre, relacion, firma_png, firma_sha256)"
@@ -235,10 +299,14 @@ def vigente(conn: sqlite3.Connection, cliente_id: int, plantilla: str) -> bool:
 
 
 def de_cliente(conn: sqlite3.Connection, cliente_id: int) -> list[dict]:
+    """Los consentimientos del cliente; los de una intervención llevan su cita, su animal y el servicio (VE3)."""
     return [dict(f) for f in conn.execute(
         "SELECT c.id, c.plantilla, c.version, c.firmado_en, c.documento_sha256, p.nombre AS persona,"
-        " r.revocado_en FROM consentimiento c JOIN persona p ON p.id = c.persona_id"
-        " LEFT JOIN consentimiento_revocado r ON r.consentimiento_id = c.id WHERE c.cliente_id = ?"
+        " r.revocado_en, c.cita_id, ci.inicio AS cita_inicio, se.nombre AS cita_servicio,"
+        " an.nombre AS animal FROM consentimiento c JOIN persona p ON p.id = c.persona_id"
+        " LEFT JOIN consentimiento_revocado r ON r.consentimiento_id = c.id"
+        " LEFT JOIN cita ci ON ci.id = c.cita_id LEFT JOIN servicio se ON se.id = ci.servicio_id"
+        " LEFT JOIN animal an ON an.id = c.animal_id WHERE c.cliente_id = ?"
         " ORDER BY c.firmado_en DESC, c.id DESC", (cliente_id,))]
 
 

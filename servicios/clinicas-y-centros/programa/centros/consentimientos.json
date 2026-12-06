@@ -171,5 +171,18 @@
       "Me conecto desde un sitio tranquilo y no grabo la consulta; el profesional tampoco la graba. Sé que la videollamada pasa por un servicio externo que elige el centro.",
       "Puedo volver a las consultas en el centro y retirar este consentimiento cuando quiera."
     ]
+  },
+  "Cirugía y anestesia": {
+    "version": "borrador-2026-12-06",
+    "pide_explicacion": true,
+    "por_cita": true,
+    "parrafos": [
+      "Como responsable del animal que se indica arriba, autorizo al equipo veterinario de la clínica a hacerle la intervención indicada y la anestesia (o sedación) que necesite.",
+      "Me han explicado en qué consiste la intervención, el tipo de anestesia, los riesgos propios de la anestesia y de la cirugía según la edad, la especie y el estado de salud de mi animal, las alternativas y qué puede pasar si no se hace.",
+      "He informado de su medicación, alergias, enfermedades y reacciones anteriores que conozco, y he seguido las indicaciones de ayuno que me han dado.",
+      "Autorizo que, si durante la intervención surge una complicación, el equipo tome las medidas urgentes necesarias para su vida y bienestar. Si hace falta ampliar la intervención y no es urgente, me llamarán antes al teléfono de mi ficha.",
+      "Me han informado del precio aproximado y de que puede cambiar si surgen complicaciones o hace falta más tiempo de hospitalización.",
+      "He podido preguntar y me han contestado."
+    ]
   }
 }

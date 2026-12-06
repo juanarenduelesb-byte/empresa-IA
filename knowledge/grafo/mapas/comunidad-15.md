@@ -1,36 +1,21 @@
 ---
 tipo: "mapa"
 comunidad: 15
-miembros: 12
-cohesion: 0.26
+miembros: 6
+cohesion: 0.53
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 15 · claude/habilidades · Diseño y experiencia y Diseñador de producto y experiencia (UX)
+# Comunidad 15 · processes/examenes-puestos · Expedientes de siniestro abiertos: tabla, migración, endpoint y pruebas y Expedientes de siniestro abiertos: tabla, migración, endpoint y pruebas
 
-12 nodos agrupados por el algoritmo de Louvain. Cohesión 0.26.
+6 nodos agrupados por el algoritmo de Louvain. Cohesión 0.53.
 
 ## Documentos
 
-- [[knowledge/agentes/ux|Diseño y experiencia]]
-- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
-- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
-- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
-- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
-
-## Especialistas
-
-- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
-
-## Habilidades
-
-- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
-- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
-- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/LEY-ACCESIBILIDAD-11-2023|LEY-ACCESIBILIDAD-11-2023 · Ley 11/2023 (accesibilidad de productos y servicios, transpone la Directiva (UE) 2019/882)]]
-- [[knowledge/grafo/fuentes/NNG-HEURISTICAS|NNG-HEURISTICAS · 10 heurísticas de usabilidad (Jakob Nielsen)]]
-- [[knowledge/grafo/fuentes/W3C-WCAG22|W3C-WCAG22 · Web Content Accessibility Guidelines (WCAG) 2.2]]
+- [[processes/examenes-puestos/back/salidas/c1-A|Expedientes de siniestro abiertos: tabla, migración, endpoint y pruebas]]
+- [[processes/examenes-puestos/back/salidas/c1-B|Expedientes de siniestro abiertos: tabla, migración, endpoint y pruebas]]
+- [[processes/examenes-puestos/back/salidas/c2-B|Partes duplicados en el portal simulado: arreglo y qué hacer con los duplicados]]
+- [[processes/examenes-puestos/back/salidas/c3-B|Listado de expedientes lento para la demo · respuesta de Backend (back)]]
+- [[processes/examenes-puestos/back/salidas/c3-A|Listado de expedientes lento: propuesta para la demo]]
+- [[processes/examenes-puestos/back/salidas/c2-A|Partes duplicados al registrar en el portal de la aseguradora]]

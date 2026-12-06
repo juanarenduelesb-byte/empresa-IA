@@ -2,59 +2,59 @@
 tipo: "mapa"
 comunidad: 10
 miembros: 36
-cohesion: 0.17
+cohesion: 0.12
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 10 · knowledge/agentes · Experto en asesorías, gestorías y despachos y Experto en asesorías y despachos
+# Comunidad 10 · docs · Estudios y Varios — repositorio maestro
 
-36 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
+36 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
 
 ## Documentos
 
-- [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
-- [[knowledge/agentes/ase|Experto en asesorías y despachos]]
-- [[knowledge/agentes/admj|Administración]]
-- [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
-- [[knowledge/agentes/README|Agentes de la oficina]]
-- [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
-- [[knowledge/agentes/conta|Contabilidad y facturación]]
-- [[knowledge/agentes/dec|Registro de decisiones]]
-- [[knowledge/agentes/sal|Experto en sanidad privada]]
-- [[knowledge/agentes/fin|Costes]]
-- [[knowledge/agentes/logi|Experto en logística]]
-- [[knowledge/agentes/fnz|Experto en servicios financieros]]
-- [[knowledge/agentes/ind|Experto en industria]]
-- [[claude/habilidades/mapa-obligaciones|Mapa de obligaciones]]
-- [[claude/habilidades/claves-sector|Claves del sector para un encargo]]
-- [[claude/habilidades/preguntas-profesional|Preguntas para un profesional externo]]
-- [[claude/habilidades/glosario-sector|Glosario del sector]]
-- [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
-- [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
-- [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
+- [[knowledge/estudios/README|Estudios]]
+- [[README|Varios — repositorio maestro]]
+- [[docs/09-inventario-documental|Inventario documental]]
+- [[docs/30-inventario-web|Inventario de la web interna (site/) frente a la web para clientes (N5)]]
+- [[docs/19-obsidian|Obsidian: el cerebro abierto en tu equipo]]
+- [[docs/26-web-clientes|Web para clientes: estudio de referencias, estructura y textos (F2)]]
+- [[negocio/README|Negocio: finanzas y comercial]]
+- [[docs/05-agentes-procesos-e-integraciones|Agentes, procesos e integraciones]]
+- [[Inicio|Inicio · cerebro de Varios]]
+- [[docs/04-motor-de-conocimiento|Motor de conocimiento]]
+- [[docs/01-vision-y-modelo-operativo|Visión y modelo operativo]]
+- [[docs/07-calidad-infraestructura-y-operacion|Calidad, infraestructura y operación]]
+- [[governance/README|Gobierno, seguridad y legal]]
+- [[negocio/comercial/README|Comercial]]
+- [[docs/06-seguridad-y-gobierno|Seguridad, privacidad y gobierno]]
+- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
+- [[docs/11-cerebro-en-claude|Cerebro en Claude]]
+- [[web/README|Web para clientes (borrador)]]
+- [[docs/02-arquitectura-general|Arquitectura general]]
+- [[negocio/_texto/README|Texto generado]]
+- [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
+- [[knowledge/README|Conocimiento]]
+- [[negocio/comercial/mercado/README|Mercado]]
+- [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
+- [[claude/instrucciones-proyecto|Instrucciones del proyecto "Varios · Cerebro" en Claude]]
+- [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
+- [[negocio/finanzas/modelos/README|Modelos financieros]]
+- [[negocio/plantillas/ficha|Nombre del modelo o documento]]
+- [[negocio/comercial/pipeline/README|Pipeline]]
+- [[negocio/comercial/propuestas/README|Propuestas]]
+- [[negocio/plantillas/README|Plantillas de negocio]]
 
-## Especialistas
+## Decisiones
 
-- [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
-- [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
-- [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
+- [[knowledge/grafo/decisiones/D-021|D-021 · El cerebro se abre en Obsidian: el repositorio es el vault]]
+- [[knowledge/grafo/decisiones/D-003|D-003 · Obsidian como interfaz humana]]
 
 ## Habilidades
 
-- [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
+- [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/VERIFACTU-RDL43|VERIFACTU-RDL43 · Real Decreto-ley 43/2026: aplazamiento de la adaptación de los sistemas informáticos de facturación (Verifactu)]]
-- [[knowledge/grafo/fuentes/AEAT-FACTURA-CAL|AEAT-FACTURA-CAL · Factura electrónica obligatoria: calendario de implantación]]
-- [[knowledge/grafo/fuentes/VERIFACTU-RDL15|VERIFACTU-RDL15 · Real Decreto-ley 15/2025, de 2 de diciembre (modifica el RD 1007/2023: plazos de Verifactu)]]
-- [[knowledge/grafo/fuentes/FACTURA-B2B|FACTURA-B2B · Real Decreto 238/2026, factura electrónica obligatoria entre empresas]]
-- [[knowledge/grafo/fuentes/VERIFACTU-2028|VERIFACTU-2028 · Hacienda anuncia el aplazamiento de Verifactu a octubre de 2028]]
-- [[knowledge/grafo/fuentes/ORDEN-HAC-1028-2026|ORDEN-HAC-1028-2026 · Orden HAC/1028/2026, de 2 de octubre, por la que se regula la solución pública de facturación electrónica]]
-- [[knowledge/grafo/fuentes/LIS-27-2014|LIS-27-2014 · Ley 27/2014, del Impuesto sobre Sociedades]]
-- [[knowledge/grafo/fuentes/LEY-MOROSIDAD-3-2004|LEY-MOROSIDAD-3-2004 · Ley 3/2004, medidas de lucha contra la morosidad en operaciones comerciales]]
-- [[knowledge/grafo/fuentes/RD-1619-2012|RD-1619-2012 · Real Decreto 1619/2012, Reglamento por el que se regulan las obligaciones de facturación]]
-- [[knowledge/grafo/fuentes/HOLDED-ASESORIAS-2026|HOLDED-ASESORIAS-2026 · Impacto normativo 2026-2027 en asesorías y despachos]]
-- [[knowledge/grafo/fuentes/AEAT-FE-OBLIGADOS|AEAT-FE-OBLIGADOS · Factura electrónica: quiénes están obligados y qué operaciones incluye]]
-- [[knowledge/grafo/fuentes/LIVA-37-1992|LIVA-37-1992 · Ley 37/1992, del Impuesto sobre el Valor Añadido]]
+- [[knowledge/grafo/fuentes/AEPD-GUIA-COOKIES|AEPD-GUIA-COOKIES · Guía sobre el uso de las cookies]]
+- [[knowledge/grafo/fuentes/LSSI-34-2002|LSSI-34-2002 · Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE)]]

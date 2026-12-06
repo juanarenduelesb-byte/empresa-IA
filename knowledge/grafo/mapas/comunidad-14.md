@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 14
-miembros: 12
+miembros: 11
 cohesion: 0.24
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 14 · precedents/oficina · CEO digital y CEO digital
 
-12 nodos agrupados por el algoritmo de Louvain. Cohesión 0.24.
+11 nodos agrupados por el algoritmo de Louvain. Cohesión 0.24.
 
 ## Documentos
 
@@ -27,7 +27,3 @@ tags:
 
 - [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
 - [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/INT-GUIA|INT-GUIA · Guía de Arranque v1.4 (diseño cerrado)]]

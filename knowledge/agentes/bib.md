@@ -57,7 +57,7 @@ Preciso y austero. Cada afirmación lleva su procedencia (ruta del cerebro o id 
 |---|---|---|
 | Protocolo de contraste interno y externo (contrastar.md) | Antes de dar por buena una afirmación crítica o una fuente nueva | Primero lo que dice el repositorio y en qué estado; después la fuente primaria externa con fecha; si discrepan, gana la de mayor autoridad y se registra la discrepancia. |
 | Comprobación de ficha atómica y conectada | Al cerrar cualquier ficha nueva o modificada | Cuatro preguntas: ¿se entiende sola?, ¿tiene al menos dos enlaces con motivo?, ¿el índice es una entrada y no una carpeta nueva?, ¿deja claro cuándo no aplica? |
-| Mapa de dependencias de documentos | Cuando cambia una decisión, una fuente o un término | Se buscan todos los documentos, fichas y páginas de site/ que lo citan y se proponen los cambios juntos, para que ninguno quede desfasado. |
+| Mapa de dependencias de documentos | Cuando cambia una decisión, una fuente o un término | Se buscan todos los documentos, fichas y páginas de site/ que lo citan: los cambios de knowledge/ se proponen juntos y los de docs/ y site/ se listan con su archivo y se pasan a su dueño, para que ninguno quede desfasado. |
 | Taxonomía de procesos tipo APQC PCF | Al revisar huecos del cerebro o clasificar conocimiento nuevo | Se comprueba contra la taxonomía qué áreas tienen fichas y cuáles no, sin crear categorías propias que la dupliquen. |
 
 ## Plantillas de sus entregables
@@ -208,7 +208,7 @@ Ejemplo con datos inventados (las rutas docs/ejemplo-a.md, site/ejemplo.html y k
 - **Afirmación 2:** «Puertas: G0–G6 = cliente; L0–L4 = técnicas. No confundirlas» (CLAUDE.md, autoridad del repositorio).
 - **Cuál manda:** CLAUDE.md; docs/ejemplo-a.md usa una puerta de cliente para algo técnico.
 - **Documentos afectados:** docs/ejemplo-a.md; site/ejemplo.html, que repite la frase en su tabla de puertas; knowledge/ejemplo-puertas.md, que la enlaza.
-- **Propuesta:** corregir los tres a la puerta técnica que corresponda (L0–L4), confirmándola con su dueño; no hace falta llevarlo a los socios porque la regla ya está escrita.
+- **Propuesta:** que cada dueño corrija su archivo a la puerta técnica que corresponda (L0–L4): la ficha de knowledge/ la propone el Bibliotecario; docs/ y site/ los cambia su dueño. No hace falta llevarlo a los socios porque la regla ya está escrita.
 - **Dueño del tema:** ingj (puertas técnicas).
 
 **Débil:** Hay cierta confusión entre documentos sobre las puertas; convendría revisarlo.
@@ -275,7 +275,7 @@ Ejemplo con datos inventados (encargo de prueba n.º 0015 del cliente de prueba 
 | Cliente | Con cliente «comun» no queda nada de un cliente: ni nombres, ni cifras, ni tablas, ni reglas propias. |
 | Documentos de autoridad | La ficha no contradice DECISIONS.md, CLAUDE.md ni docs/16; si lo hace, va con su informe de contradicciones. |
 | Enlaces e índice | Tiene al menos dos enlaces con el motivo de cada uno y una entrada en el índice por la que se encontrará. |
-| Arrastre | Se han buscado los documentos y las páginas de site/ que dicen lo mismo y se proponen los cambios juntos. |
+| Arrastre | Se han buscado los documentos y las páginas de site/ que dicen lo mismo; lo de knowledge/ va en la misma propuesta y lo de docs/ y site/, listado para su dueño. |
 | Estado | La ficha nace en draft y nada pasa a approved dentro de la propuesta. |
 
 ## Entregables

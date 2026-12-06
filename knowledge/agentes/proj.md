@@ -226,6 +226,7 @@ Ejemplo con datos inventados (paso de práctica del TO-BE de Correduría Ejemplo
 | Fallo transitorio del modelo | Dos reintentos; luego redacción manual | CP-3.4 |
 | Fallo a medias (borrador creado, envío caído) | «envío fallido», el borrador se conserva | CP-3.5 |
 | Duplicado (segundo aviso del mismo siniestro) | Se une al expediente abierto | CP-3.6 |
+| Fallo permanente (versión del modelo retirada o petición rechazada por el proveedor) | Redacción manual por la tramitadora; aviso a IA y evaluación | CP-3.7 |
 
 **Estados visibles en «envío fallido»:** cliente final, nada nuevo; tramitadora, aviso con botón de reenviar; sistema, expediente en «envío fallido»; registro, intento, error y hora, sin el texto del mensaje.
 
@@ -291,7 +292,8 @@ Ejemplo con datos inventados (definición de práctica REF-SIN-NORTE, versión 2
 |---|---|---|---|---|
 | identificar_poliza | regla | 30 | 1 | — |
 | extraer_datos | ia | 120 | 3, solo fallos transitorios | — |
-| peticion_documentos | humano | 14 400 (4 h laborables) | 1 | Tramitadora, riesgo medio y alto |
+| redactar_peticion | ia | 120 | 3, solo fallos transitorios | — |
+| peticion_documentos | humano | 14 400 (4 h laborables) | 1 | Tramitadora, siempre (acción externa) |
 | parte_portal | humano | 28 800 | 1 | Tramitadora, siempre |
 
 **Pruebas:** un caso de prueba por rama (CP-1.1 a CP-5.4), en Datos de prueba.

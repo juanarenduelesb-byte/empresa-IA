@@ -36,7 +36,7 @@ Formas de trabajar que se pueden repetir y revisar. Las usan los agentes de la o
 | [Ficha de métrica](ficha-metrica.md) | Para cada métrica que se promete o se mide (knowledge/plantillas/ficha-kpi.md). | kpi, exito |
 | [Línea base](linea-base.md) | Antes de cambiar un proceso. | kpi |
 | [Especificación para Claude Code](spec-tecnica.md) | Cada tarea de construcción del plan. | ingj, back, ia, int, ops |
-| [Decisión de arquitectura](adr.md) | Al elegir una tecnología, un patrón o un cambio de modelo de datos. | ingj |
+| [Decisión de arquitectura](adr.md) | Al elegir una tecnología, un patrón o un cambio de modelo de datos. | — |
 | [Modelo de datos](modelo-datos.md) | Al diseñar tablas, migraciones o esquemas. | back |
 | [Pruebas antes que código](pruebas.md) | Siempre en ingeniería. | ingj, back, ia, int, sec |
 | [Evaluación de modelos](evaluacion-modelos.md) | Antes de elegir modelo o cambiar instrucciones (P23). | ia |

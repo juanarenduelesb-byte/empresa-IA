@@ -226,7 +226,7 @@ Ejemplo con datos inventados (semana 4 del piloto de práctica con Seguros Ejemp
 
 Ejemplo con datos inventados (cierre del piloto de práctica con Seguros Ejemplo Levante, S.L., inventada; 23/04/2027).
 
-**Objetivo del cliente y dónde está:** «expediente completo en dos días»; 21 h laborables de media en las cuatro últimas semanas (412 expedientes). Umbral firmado: 20 h. No se alcanza por 1 h, así que el segundo pago no procede según lo firmado; qué se hace después lo deciden los socios.
+**Objetivo del cliente y dónde está:** «expediente completo en dos días»; 21 h laborables de media en las cuatro últimas semanas (412 expedientes). Umbral firmado: 20 h. No se alcanza por 1 h; qué supone eso para el segundo pago según lo firmado y qué se hace después lo confirman los socios.
 
 **Valor medido frente a la línea base:** de 29 h a 21 h (−28 %). Limitación: en abril entraron menos partes de hogar que en enero, y parte de la mejora puede deberse a eso; no lo hemos podido separar.
 

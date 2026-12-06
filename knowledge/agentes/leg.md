@@ -414,7 +414,7 @@ Ejemplo con datos inventados (respuesta de práctica a un cuestionario de Asegur
 |---|---|
 | Cumplimos con el RGPD. | Los datos de cada cliente están separados por RLS en la base, con pruebas que fallan si se quita; el registro de tratamientos aún es un borrador. |
 | El Reglamento de IA nos obliga a hacer una evaluación de conformidad. | Solo si el uso fuera de alto riesgo (Anexo III), y entonces desde el 02/12/2027 según el calendario modificado; la clasificación es orientativa y la confirma el abogado. |
-| Tenemos una política de control de accesos. | La política pide una revisión de accesos cada trimestre; se ha hecho una, el 01/12, y está su registro. Antes de esa, ninguna. |
+| Tenemos una política de control de accesos. | (Ejemplo inventado) La política pide una revisión de accesos cada trimestre; se ha hecho una, el 01/12, y está su registro. Antes de esa, ninguna. |
 | Por si acaso, pedimos el consentimiento a todo el mundo. | Para tramitar el siniestro la base es la ejecución del contrato (art. 6.1.b); pedir además el consentimiento confunde, porque parece que se puede retirar y el trámite seguiría. |
 
 ## Listas de comprobación del oficio

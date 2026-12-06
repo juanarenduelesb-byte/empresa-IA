@@ -189,6 +189,7 @@ Ejemplo con datos inventados (plan de práctica para la ruta de encargos de la A
 | Autorización | Cuerpo con `cliente_id` de otro: el campo se rechaza | Suplantación | Bloquea |
 | Autenticación | Token caducado, sin firma o con otra audiencia: 401 | Suplantación | Bloquea |
 | Validación de entradas | Título de 10 000 caracteres y campos de más: 422 sin guardar nada | Manipulación | Bloquea |
+| Inyección | Título con `'; DROP TABLE encargo; --` y con una orden para el modelo: se guarda como texto, nada se ejecuta y la orden no se obedece | Manipulación | Bloquea |
 | Mensajes de error | Error forzado en la base: respuesta sin traza ni SQL | Revelación | Bloquea |
 | Lógica de negocio | Aprobar un encargo propio: 403 | Elevación | Bloquea |
 | Límite de peticiones | 61 peticiones en un minuto: la 61 recibe 429 | Denegación | Avisa: límite [POR CONFIRMAR] |

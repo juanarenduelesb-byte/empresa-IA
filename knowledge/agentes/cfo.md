@@ -229,7 +229,7 @@ Ejemplo con cifras inventadas (diagnóstico para la correduría inventada «Corr
 | Horas reales | 80 | 60 | 50 |
 | Coste | 5.200 € | 4.000 € | 3.400 € |
 
-**Piloto 50/50:** con una probabilidad de cumplir la métrica del 50 % (hipótesis), se cobra de media el 75 % del precio; si el piloto falla, con cualquier margen por debajo del 100 % se pierde dinero.
+**Piloto 50/50:** con una probabilidad de cumplir la métrica del 50 % (hipótesis), se cobra de media el 75 % del precio; si el piloto falla, con cualquier margen por debajo del 50 % se pierde dinero.
 
 **Recomendación:** fijar la tarifa con el escenario prudente (80 horas). **Lo que se sacrifica:** un precio más alto y menos fácil de vender. **Deciden:** los socios, antes del 29/01/2027.
 

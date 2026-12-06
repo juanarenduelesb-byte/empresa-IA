@@ -226,7 +226,7 @@ Ninguna prueba usa credenciales reales ni sale a internet; todas corren en la in
 |---|---|
 | La integración con el programa de la correduría ya está hecha. | La apertura funciona contra el simulador con el contrato v1; la real no existe hasta L3 y la aprobación de un socio. |
 | Reintentamos hasta que funcione. | Las lecturas se reintentan dos veces con espera creciente; la escritura no: antes se consulta por su clave si ya se hizo. |
-| El aviso no ha mandado nada esta noche, así que no ha habido siniestros. | El conector lleva 9 horas sin avisos cuando lo normal es uno por hora: estado desconocido y alerta, no «sin siniestros». |
+| El aviso no ha mandado nada esta noche, así que no ha habido siniestros. | El conector lleva 9 horas de oficina sin avisos cuando lo normal en ese horario es uno por hora: estado desconocido y alerta, no «sin siniestros». |
 | Dale al conector permisos de administrador y ya los ajustaremos. | El conector empieza con lectura de pólizas; si una prueba demuestra que falta un permiso, se pide ese y se apunta por qué. |
 
 ## Listas de comprobación del oficio

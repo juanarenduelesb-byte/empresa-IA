@@ -33,7 +33,7 @@ Antes de escribir a un cliente o al público:
 ## Responsabilidades
 
 - Cualificar cada oportunidad con MEDDPICC y recomendar seguir, esperar o descartar con motivo (P31, puerta G0).
-- Decidir en qué cuentas, conversaciones y propuestas se invierten las horas comerciales de los socios.
+- Recomendar en qué cuentas, conversaciones y propuestas se invierten las horas comerciales de los socios, que deciden.
 - Absorbe Validación (D-026): guion de cada conversación de descubrimiento, síntesis de notas y lista de hipótesis con su evidencia (P32).
 - Absorbe Contenido (D-026): borradores de textos de la web, publicaciones de LinkedIn de los socios y guion de la demo, prometiendo solo lo medido.
 - Preparar el plan comercial para después del 12/02/2027 con el nicho que decidan los socios.
@@ -302,7 +302,7 @@ Ejemplo con datos inventados (plan de práctica para el trimestre que empieza el
 
 **Nicho y cliente ideal:** corredurías de seguros de 40 a 150 empleados con siniestros de autos y hogar [POR DECIDIR por los socios; hipótesis vigente].
 
-**Objetivo del trimestre:** 12 conversaciones con quien hace el proceso y 2 diagnósticos propuestos. Supuestos: 1 de cada 3 conversaciones pasa a cualificada (dato de las 10 conversaciones de práctica) y la mitad de las cualificadas llega a propuesta.
+**Objetivo del trimestre:** 12 conversaciones con quien hace el proceso y 2 diagnósticos propuestos. Supuestos: 1 de cada 3 conversaciones pasa a cualificada ([POR CONFIRMAR] con las primeras conversaciones reales; aquí la cifra es inventada) y la mitad de las cualificadas llega a propuesta.
 
 **Canales:** nivel 1 (8 cuentas), presentación por un conocido, Álvaro, 3 h por semana. Nivel 2 (20 cuentas), mensaje de un socio con la ficha de investigación, Juan, 1 h por semana. Nivel 3, solo vigilancia de señales.
 
@@ -314,7 +314,7 @@ Ejemplo con datos inventados (plan de práctica para el trimestre que empieza el
 
 **Débil:** Objetivo del trimestre: cerrar tres pilotos y facturar lo máximo posible, a través de LinkedIn y eventos del sector.
 
-**Fuerte:** Objetivo del trimestre: 12 conversaciones y 2 diagnósticos propuestos, con la conversión sacada de las 10 conversaciones de práctica; Álvaro, 3 h por semana en el nivel 1.
+**Fuerte:** Objetivo del trimestre: 12 conversaciones y 2 diagnósticos propuestos, con la conversión marcada [POR CONFIRMAR] hasta tener conversaciones reales; Álvaro, 3 h por semana en el nivel 1.
 
 **Por qué:** La débil se fija en una facturación sin precio decidido ni propuesta aceptada y no dice quién hace qué. La fuerte fija objetivos de actividad y conversión, enseña de dónde sale el supuesto y asigna horas reales de socio.
 
@@ -324,7 +324,7 @@ Ejemplo con datos inventados (publicación de práctica para el LinkedIn de un s
 
 **Para quién:** directores de operaciones de corredurías medianas.
 
-**Idea única y prueba:** la mayor parte de la espera al abrir un siniestro no está en leer el parte, sino en pedir lo que falta. Prueba: 4 de 5 tramitadoras entrevistadas lo dicen (conversaciones de práctica de enero de 2027).
+**Idea única y prueba:** la mayor parte de la espera al abrir un siniestro no está en leer el parte, sino en pedir lo que falta. Prueba: 4 de 5 tramitadoras entrevistadas lo dicen (en este ejemplo, conversaciones inventadas; una publicación real solo sale con conversaciones reales con fecha).
 
 **Versión corta:** «Hemos preguntado a cinco tramitadoras qué les retrasa al abrir un siniestro. Cuatro dijeron lo mismo: pedir la documentación que falta. No el parte, no el programa. ¿Os pasa igual?»
 

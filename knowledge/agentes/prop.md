@@ -80,6 +80,7 @@ Claro y comprometido solo con lo que se puede cumplir. Escribe primero el resume
 - Lo que necesitamos del cliente (personas, datos, accesos) y supuestos
 - Precio o [PRECIO POR DECIDIR], y condiciones revisadas por Legal
 - Siguiente paso y validez de la oferta
+- Anexo interno (no va al cliente): temas ganadores con su prueba de estrés y cambios de cada ronda de revisión
 
 **Se acepta si:** Cambiar el nombre del cliente rompe el texto (no es genérica); el alcance dice lo que no entra; ningún precio sin decisión de los socios; pasa la rúbrica C3 (src/varios/calidad/rubrica.py) antes de llegar a un socio.
 
@@ -180,6 +181,8 @@ Ejemplo con datos inventados (propuesta de práctica para Correduría Ejemplo de
 
 **Precio:** [PRECIO POR DECIDIR]; condiciones pendientes de Legal. **Validez:** 30 días.
 
+**Anexo interno · prueba de estrés del tema ganador «la espera está en pedir lo que falta»:** ¿es de este cliente? Sí, lo dijo su director el 21/01. ¿Se puede probar? En el diagnóstico, con la muestra de 50 expedientes. ¿Lo podría decir un competidor? Sí, si se queda en «agilizamos siniestros»; por eso el resumen usa su cita y su cifra. **Rondas:** 1, estructura (se quitó un apartado de tecnología); 2, lectura como su comité (se añadió qué no entra); 3, Legal, Seguridad y Calidad con la rúbrica C3.
+
 **Débil:** Varios es una consultora experta en IA que ofrece soluciones innovadoras para la transformación digital del sector asegurador.
 
 **Fuerte:** En Correduría Ejemplo del Sur «un siniestro de hogar tarda casi una semana en estar completo». Proponemos tres semanas para medir dónde se pierde ese tiempo y decidir con datos si seguir.
@@ -192,7 +195,7 @@ Ejemplo con datos inventados (piloto de práctica para Correduría Ejemplo del S
 
 **Proceso y casos:** apertura de siniestros de hogar con parte en PDF de la oficina central. **Fuera:** autos, lesiones, fotos y otras oficinas.
 
-**Métrica firmada:** horas laborables de media desde que entra el parte hasta que el expediente está completo. Fuente: fechas del programa de gestión del cliente. Línea base medida en el diagnóstico: 31 h (50 expedientes de enero de 2027). Umbral del segundo pago: 22 h o menos en las cuatro últimas semanas del piloto, con al menos 120 expedientes.
+**Métrica firmada:** mediana de horas laborables desde que entra el parte hasta que el expediente está completo. Fuente: fechas del programa de gestión del cliente. Línea base medida en el diagnóstico: 31 h (50 expedientes de enero de 2027). Umbral del segundo pago: 22 h o menos en las cuatro últimas semanas del piloto, con al menos 120 expedientes.
 
 **Plan de 6 semanas:** S1, conexión y pruebas con datos inventados (Varios: Juan; cliente: responsable técnico). S2 a S6, operación con aprobación humana de cada petición de documentos (cliente: jefa de siniestros). Puerta al final de S2 para seguir o parar.
 
@@ -241,7 +244,7 @@ Ejemplo con datos inventados (cuestionario de proveedor de práctica de Mutua Ej
 | N.º | Requisito literal | Tipo | Respuesta de Varios | Evidencia | Revisado por | Compromiso y riesgo |
 |---|---|---|---|---|---|---|
 | 3.1 | «El proveedor dispondrá de certificación ENS de categoría media» | Obligatorio | No la tenemos | No lo tenemos | sec y socios | Decidir si presentarse |
-| 3.4 | «Los datos se tratarán dentro del Espacio Económico Europeo» | Obligatorio | Sí, en la UE | Política de ubicación de datos (enlace) | leg | Ninguno nuevo |
+| 3.4 | «Los datos se tratarán dentro del Espacio Económico Europeo» | Obligatorio | [POR CONFIRMAR] | Ninguna todavía: el alojamiento y la región de datos los decide Juan antes del 05/02/2027 | leg | No se marca cumplido sin esa decisión |
 | 4.2 | «Se valorará la experiencia en proyectos similares» | Puntuable | Sin clientes todavía; método y demo con datos inventados | Demo y método (enlaces) | socios | Puntuará bajo; se dice |
 | 5.1 | «Plan de continuidad del servicio» | Obligatorio | En borrador | [POR CONFIRMAR con ops] | sec | No se marca como cumplido |
 

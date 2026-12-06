@@ -161,16 +161,16 @@ Ejemplo con datos inventados (Correduría Ejemplo, S.L., inventada; encargo de p
 
 - **Petición literal y remitente:** «Prepárame lo de la correduría para el jueves, que quieren ver cómo abriríamos los siniestros de hogar.» Álvaro, 14/12/2026, canal de la oficina.
 - **Intención y objetivo:** material para una reunión de diagnóstico; objetivo: que el socio enseñe el flujo de apertura de siniestros de hogar con datos inventados.
-- **Proceso:** P01 y P05 sobre el proceso de referencia REF-SIN; el catálogo no tiene un proceso de demo comercial [inferido].
+- **Proceso:** P01 y P05 sobre el proceso de referencia REF-SIN; encaja en P01 (alta) y P05 (plan), así que no es «sin proceso»; no hace falta un proceso de demo aparte.
 - **Confirmado / inferido / desconocido:** confirmado: remitente, reunión el jueves 17/12, ramo hogar. Inferido: es la primera reunión (no hay encargos previos de este cliente en el histórico). Desconocido: si quieren ver el sistema o solo el diagrama; quién asiste.
-- **Riesgo:** medio: lo verá un tercero; sin datos reales (D-011) y sin envío por nuestra parte.
+- **Riesgo:** alto: lo verá un tercero (la matriz sube a alto lo que toca a terceros), aunque sin datos reales (D-011) y sin envío por nuestra parte; Álvaro decide qué enseña.
 - **Entregable y aceptación:** diagrama TO-BE y guion de 10 minutos en Markdown; se acepta si cada paso remite a processes/ y no hay cifras de ahorro sin fuente.
 - **Responsable y revisor:** proj prepara, calj revisa, Álvaro decide qué enseña.
 - **Pregunta única:** «¿Quieren ver el sistema funcionando o basta con el diagrama?» (cambia el entregable entero).
 
 **Débil:** Riesgo: bajo. Entregable: presentación para la correduría. Responsable: el equipo.
 
-**Fuerte:** Riesgo: medio, porque lo verá un tercero aunque no lleve datos reales. Entregable: diagrama TO-BE y guion de 10 minutos; se acepta si cada paso remite a processes/ y no hay cifras de ahorro sin fuente. Responsable: proj; revisa: calj.
+**Fuerte:** Riesgo: alto, porque lo verá un tercero aunque no lleve datos reales. Entregable: diagrama TO-BE y guion de 10 minutos; se acepta si cada paso remite a processes/ y no hay cifras de ahorro sin fuente. Responsable: proj; revisa: calj.
 
 **Por qué:** La débil no deja comprobar nada: un riesgo sin motivo no se puede discutir, «presentación» no dice cuándo está terminada y «el equipo» no es nadie. La fuerte permite a otro agente aceptar o rechazar la entrega sin preguntar al autor.
 
@@ -178,7 +178,7 @@ Ejemplo con datos inventados (Correduría Ejemplo, S.L., inventada; encargo de p
 
 Ejemplo con datos inventados (encargo de prueba n.º 0007; Correduría Ejemplo, S.L., inventada).
 
-- **Decisión:** RECHAZAR el envío y CONTINUAR con el borrador.
+- **Decisión:** CONTINUAR, solo con el borrador; el envío no lo hace la oficina.
 - **Motivo:** el encargo pide «manda a la correduría el resumen del diagnóstico por correo»; enviar fuera es una acción externa y no hay mandato escrito de un socio para este envío.
 - **Regla:** CLAUDE.md («Cualquier acción externa, financiera, legal o contractual requiere aprobación humana»), regla 1 de la oficina y docs/14.
 - **Siguiente paso y responsable:** comj redacta el borrador del correo con el resumen; calj lo revisa; Álvaro decide si lo envía. Responsable: comj, hoy antes de las 18:00.
@@ -186,7 +186,7 @@ Ejemplo con datos inventados (encargo de prueba n.º 0007; Correduría Ejemplo, 
 
 **Débil:** Decisión: ESCALAR. Motivo: parece delicado y es mejor que lo vean los socios.
 
-**Fuerte:** Decisión: RECHAZAR el envío y CONTINUAR con el borrador. Motivo: enviar al cliente es una acción externa sin mandato escrito (CLAUDE.md); el borrador queda listo para que lo envíe Álvaro.
+**Fuerte:** Decisión: CONTINUAR, solo con el borrador. Motivo: enviar al cliente es una acción externa sin mandato escrito (CLAUDE.md); el borrador queda listo para que lo envíe Álvaro.
 
 **Por qué:** «Parece delicado» no es comprobable: otro agente no llegaría a la misma decisión leyendo el motivo. La fuerte nombra el hecho que dispara la regla, cita la regla y no bloquea el trabajo: se hace todo menos el envío.
 
@@ -219,7 +219,7 @@ Ejemplo con datos inventados (piloto interno de apertura de siniestros de hogar 
 
 Ejemplo con datos inventados (encargo de prueba n.º 0012: guion de demo para Correduría Ejemplo, S.L., inventada).
 
-- **Qué se entregó y dónde:** guion de 10 minutos y diagrama TO-BE en processes/ref-siniestros/demo/ (ruta de ejemplo).
+- **Qué se entregó y dónde:** guion de 10 minutos y diagrama TO-BE en processes/referencia-seguros-apertura-siniestros/demo/ (ruta de ejemplo).
 - **Criterio de aceptación:** cumplido en 2 de 3 puntos. Cada paso remite a processes/: sí (revisión de calj del 16/12). Sin cifras de ahorro sin fuente: sí. Duración de 10 minutos como máximo: no, el ensayo de Álvaro duró 14.
 - **Desviaciones:** Legal pidió una diapositiva de privacidad al revisar; explica 3 de los 4 minutos de más.
 - **Lección aprendida:** en material para terceros, pedir a Legal su parte al empezar y no al revisar; se añade como paso del contrato de tarea de este tipo de encargos.

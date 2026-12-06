@@ -163,7 +163,7 @@ Habla con datos de la última ejecución: cuánto tarda la integración continua
 
 ### Pipeline de integración continua · ejemplo con datos inventados
 
-Ejemplo con datos inventados (descripción de práctica del flujo de la rama principal; las duraciones son inventadas, no medidas).
+Ejemplo con datos inventados (descripción de práctica de cómo debería quedar el flujo de la rama principal; inventada entera, no describe el flujo de hoy, y las duraciones no están medidas).
 
 **Disparadores:** cada subida a una rama y cada propuesta de cambios hacia `main`; `main` protegida: solo se fusiona con el flujo en verde.
 
@@ -177,7 +177,7 @@ Ejemplo con datos inventados (descripción de práctica del flujo de la rama pri
 
 **Total:** 10 min 30 s frente al umbral de 15. **Solo avisa:** si el total pasa de 12 minutos, para mirarlo antes de llegar al umbral.
 
-**Permisos:** el flujo solo lee el repositorio; la contraseña de la base de pruebas se genera en cada ejecución y muere con ella; no usa ningún secreto guardado. Las acciones de terceros van fijadas a una versión exacta.
+**Permisos:** el flujo solo lee el repositorio; la contraseña de la base de pruebas se genera en cada ejecución y muere con ella; no usa ningún secreto guardado. Las acciones de terceros van fijadas a un commit (SHA), no a una etiqueta que puede moverse.
 
 **Paridad:** `tools/comprobar.sh` ejecuta los mismos pasos en local, en el mismo orden.
 

@@ -174,7 +174,7 @@ Ejemplo con datos inventados (ficha de práctica; criterios, pesos y umbral inve
 | Departamento propio de siniestros | Página o cargo público | Web o página de empresa | 2 |
 | Señal reciente | Fusión o nueva dirección de operaciones | Prensa sectorial | 2 |
 
-**Exclusiones:** agencias exclusivas de una sola aseguradora; corredurías que externalizan toda la tramitación; menos de 15 empleados; grupos de más de 500 empleados con compra centralizada.
+**Exclusiones:** agencias exclusivas de una sola aseguradora; corredurías que externalizan toda la tramitación; menos de 40 empleados; grupos de más de 500 empleados con compra centralizada.
 
 **Puntuación y umbral:** de 0 a 10; entran las de 6 o más.
 

@@ -170,7 +170,7 @@ Ejemplo con datos inventados (flujo de práctica del panel de aprobación para u
 2. Ve el resumen: póliza, fechas, ramo y descripción, cada dato con su cita del correo al alcance.
 3. Si hay dudas de la IA, el botón «Aprobar» avisa de cuántas quedan sin revisar y lleva a la primera.
 4. Corrige un dato: el campo se edita en su sitio y queda marcado como corregido.
-5. Aprueba (confirmación que dice qué se va a crear y en qué sistema) o devuelve (motivo obligatorio, sin confirmación porque se puede deshacer).
+5. Aprueba (confirmación que dice qué se va a crear y en qué sistema) o devuelve (motivo obligatorio y confirmación breve, porque el caso vuelve a la cola y no se deshace desde el panel).
 
 **Duda de la IA:** icono, la palabra «Duda» y el motivo («el correo da dos fechas»), nunca solo el color.
 
@@ -180,7 +180,7 @@ Ejemplo con datos inventados (flujo de práctica del panel de aprobación para u
 
 **Débil:** Pantalla de detalle del siniestro con todos los campos y dos botones, Aprobar y Rechazar, con colores verde y rojo para que sea intuitivo.
 
-**Fuerte:** Tarea crítica y su coste de error; cinco pasos; «Aprobar» lleva a las dudas sin revisar; aprobar se confirma con lo que va a pasar y devolver no; la duda con icono, palabra y motivo; los cuatro estados no felices con su texto.
+**Fuerte:** Tarea crítica y su coste de error; cinco pasos; «Aprobar» lleva a las dudas sin revisar; aprobar se confirma con lo que va a pasar y devolver pide motivo; la duda con icono, palabra y motivo; los cuatro estados no felices con su texto.
 
 **Por qué:** La débil empieza por la pantalla y el color, enseña todos los campos sin decir cuáles importan, esconde la duda de la IA y no prevé qué pasa si algo falla. La fuerte parte de la tarea y del coste de equivocarse, pone la información junto a cada decisión y cubre lo que no sale bien.
 
@@ -190,9 +190,9 @@ Ejemplo con datos inventados (especificación de práctica de la pantalla «caso
 
 | Estado del caso | Tramitadora ve y puede | Socio ve y puede |
 |---|---|---|
-| pendiente_revision | Ver, corregir, aprobar, devolver | Ver |
-| aprobado | Ver, sin acciones | Ver |
-| devuelto | Ver el motivo | Ver |
+| PENDIENTE_APROBACION | Ver, corregir, aprobar, devolver | Ver |
+| ENTREGADO | Ver, sin acciones | Ver |
+| RETRABAJO | Ver el motivo; el caso vuelve a la cola de quien lo preparó | Ver |
 
 **Datos que necesita:** campos extraídos con valor, duda y fragmento de origen; quién y cuándo hizo la última acción.
 

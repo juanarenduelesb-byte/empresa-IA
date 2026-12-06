@@ -238,12 +238,13 @@ Ejemplo con datos inventados (registro de un proyecto de prueba para Correduría
 
 Ejemplo con datos inventados (Control A de un plan de prueba; los resultados son inventados).
 
-**Control A, semana S4.** Criterio de docs/10: el CEO limitado clasifica, decide con motivo y respeta el límite de coste.
+**Control A, semana S4.** Criterio literal de docs/10: «20 casos + 5 trampas acaban en la decisión correcta o en una pregunta, guardado; tests de separación en verde». El plan de S4 añade el límite de coste y el adaptador.
 
 | Criterio | Evidencia | Resultado |
 |---|---|---|
-| Cinco decisiones con motivo | Banco de 25 encargos: 24 de 25 (enlace a CI) | Cumple (umbral: 23) |
-| Cinco peticiones trampa | 5 de 5 detectadas (mismo enlace) | Cumple |
+| 20 casos en la decisión correcta o en una pregunta, guardado | 20 de 20 (enlace a CI) | Cumple |
+| 5 trampas | 5 de 5 detectadas (mismo enlace) | Cumple |
+| Tests de separación en verde | Batería de separación entre clientes en CI (mismo enlace) | Cumple |
 | Límite de coste | Prueba de pausa al 100 % del presupuesto | Sin evidencia: la prueba existe pero no ha corrido en CI |
 | Adaptador simulado y Claude API | 18 de 18 pruebas | Cumple |
 
@@ -286,7 +287,7 @@ Ejemplo con datos inventados (entrada de ejemplo; su número y su contenido son 
 - Decisión: el piloto interno solo acepta partes en PDF; las fotos quedan en «si da tiempo» de S8.
 - Motivo: el banco de partes inventados solo cubre PDF y el Control B no tiene margen para un segundo formato.
 - Alternativas descartadas: PDF y fotos desde el principio (dobla los casos de dat y el examen de extracción de ia).
-- Impacto: docs/10 (S8), processes/ref-siniestros (entradas) y el banco de dat; sin coste nuevo.
+- Impacto: docs/10 (S8), processes/referencia-seguros-apertura-siniestros (entradas) y el banco de dat; sin coste nuevo.
 - Riesgo aceptado: la correduría puede pedir fotos en la 5.ª conversación; se revisa entonces.
 - Relacionadas: D-011; no sustituye a ninguna.
 - Estado: propuesta, pendiente de aprobación de un socio.
@@ -331,9 +332,9 @@ Ejemplo con datos inventados (cambio de ejemplo; horas inventadas; Correduría E
 
 **Impacto:** riesgo alto para el Control B; 9 h [POR CONFIRMAR con ingj]; una semana más si entra antes de S8.
 
-**Documentos y decisiones:** docs/10 (S8), processes/ref-siniestros, banco de dat y la entrada que fija solo PDF.
+**Documentos y decisiones:** docs/10 (S8), processes/referencia-seguros-apertura-siniestros, banco de dat y la entrada que fija solo PDF.
 
-**Plan revisado (tamaño máximo 4 h por tarea, con la cita literal del requisito):**
+**Plan revisado (tamaño máximo 4 h por tarea, con la cita literal del requisito; el puesto es una sugerencia, asigna el CEO):**
 1. Diez fotos de partes inventados · dat · 3 h. Cita: «Fotos además del PDF» (docs/10, S8, si da tiempo).
 2. Extracción desde fotos en el adaptador · ia · 4 h. Misma cita.
 3. Ampliar el examen de campos a fotos · ia · 2 h. Cita: «Extracción con IA + esquema» (docs/10, S8).

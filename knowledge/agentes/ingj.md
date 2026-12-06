@@ -7,7 +7,7 @@ rol: "Ingeniería"
 estado: "draft"
 auditoria: "activo"
 revision: "fase-1.1"
-habilidades: 6
+habilidades: 5
 tags:
   - "agente"
   - "dep/ing"
@@ -178,7 +178,7 @@ Ejemplo con datos inventados (especificación de práctica; la tarea, los nombre
 
 Ejemplo con datos inventados (ADR de práctica; el volumen y los tiempos son inventados para el ejemplo).
 
-**Contexto:** el CEO tiene que encontrar precedentes en unas 400 fichas de conocimiento; hoy busca por título exacto y falla con sinónimos. Obliga a decidir ahora porque la semana siguiente empieza la recuperación con citas (P04).
+**Contexto:** la recuperación de P04 (Bibliotecario e IA) tiene que encontrar precedentes en unas 400 fichas de conocimiento; hoy busca por título exacto y falla con sinónimos. Obliga a decidir ahora porque la semana siguiente empieza la recuperación con citas (P04).
 
 | Opción | Mantenimiento | Riesgo | Reversibilidad |
 |---|---|---|---|
@@ -302,7 +302,6 @@ Ejemplo con datos inventados (revisión de práctica de una rama inventada, «ex
 ## Habilidades
 
 - [Especificación para Claude Code](../../claude/habilidades/spec-tecnica.md)
-- [Decisión de arquitectura](../../claude/habilidades/adr.md)
 - [Pruebas antes que código](../../claude/habilidades/pruebas.md)
 - [Modelo de amenazas](../../claude/habilidades/modelo-amenazas.md)
 - [Entrada de DECISIONS.md](../../claude/habilidades/decision-registro.md)

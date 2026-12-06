@@ -339,6 +339,19 @@ def resumen_dia(conn: sqlite3.Connection, dia: str) -> dict:
             "anulado_cent": a["total"]}
 
 
+def ultimo_dia_con_cobros(conn: sqlite3.Connection, antes_de: str) -> dict | None:
+    """El último día anterior a `antes_de` con tickets no anulados y lo que se cobró, o None si no hay ninguno.
+
+    Lo enseña «Hoy» mientras el día no tiene cobros (de madrugada o antes de abrir): «Cobrado hoy 0 €» solo no dice
+    nada; con lo del último día abierto, sí."""
+    f = conn.execute(
+        "SELECT substr(fecha, 1, 10) AS dia, COUNT(*) AS n, SUM(total_cent) AS total FROM ticket"
+        " WHERE anulado = 0 AND substr(fecha, 1, 10) < ? GROUP BY substr(fecha, 1, 10)"
+        " ORDER BY dia DESC LIMIT 1", (antes_de,)
+    ).fetchone()
+    return {"dia": f["dia"], "tickets": f["n"], "total_cent": f["total"]} if f else None
+
+
 def cerrar_caja(
     conn: sqlite3.Connection,
     dia: str,

@@ -334,7 +334,7 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
     elif "mediciones" in perfil.modulos:
         _demo_nutricion(conn, rnd, ahora, perfil.sector)
     elif "historia_clinica" in perfil.modulos:
-        _demo_fisio(conn, rnd, ahora, profesionales, perfil.sector)
+        _demo_fisio(conn, rnd, ahora, profesionales, perfil.sector, carpeta_archivos)
     elif "notas_sesion" in perfil.modulos:
         _demo_estetica(conn, rnd, ahora, profesionales, carpeta_archivos)
     if "odontograma" in perfil.modulos:
@@ -893,11 +893,72 @@ EJERCICIOS_DEMO = [  # (nombre, zona, cómo se hace, series, repeticiones); desc
     ("Respiración diafragmática", None, "Tumbado con una mano en el pecho y otra en la tripa, toma aire por la nariz"
      " llevándolo a la tripa y suéltalo despacio por la boca.", None, "5 minutos"),
 ]
+# Dibujos esquemáticos de la demo (D5): una figura de palitos por postura, hecha aquí sin librerías. Cada postura es
+# (cabeza, segmentos del cuerpo, segmentos del mueble) en un lienzo de 240 × 160 con el suelo en y = 142.
+POSTURAS_DEMO = {
+    "puente": ((38, 124), [(52, 130, 112, 100), (112, 100, 158, 96), (158, 96, 176, 140), (52, 130, 92, 138)], []),
+    "cuatro_patas": ((58, 66), [(76, 78, 160, 80), (80, 80, 82, 140), (160, 80, 160, 140), (160, 140, 204, 140)], []),
+    "rodilla_pecho": ((36, 126), [(50, 132, 130, 134), (130, 134, 204, 136), (130, 134, 104, 98), (104, 98, 134, 110),
+                                  (62, 132, 102, 102)], []),
+    "pendulo": ((92, 52), [(104, 62, 164, 76), (164, 76, 176, 140), (164, 76, 150, 140), (112, 66, 112, 116),
+                           (110, 66, 196, 80)], [(186, 82, 226, 82), (222, 82, 222, 140)]),
+    "banda": ((120, 30), [(120, 44, 120, 96), (120, 96, 106, 140), (120, 96, 134, 140), (120, 54, 104, 82),
+                          (104, 82, 76, 76), (120, 54, 112, 84), (112, 84, 140, 86)], [(76, 76, 40, 70)]),
+    "sentado": ((112, 34), [(112, 48, 116, 98), (116, 98, 156, 98), (156, 98, 156, 140), (114, 58, 132, 86)],
+                [(96, 100, 150, 100), (100, 100, 100, 140), (146, 100, 146, 140), (96, 100, 92, 50)]),
+    "trapecio": ((124, 32), [(112, 48, 116, 98), (116, 98, 156, 98), (156, 98, 156, 140), (114, 58, 132, 86)],
+                 [(96, 100, 150, 100), (100, 100, 100, 140), (146, 100, 146, 140), (96, 100, 92, 50)]),
+    "extension": ((112, 34), [(112, 48, 116, 98), (116, 98, 156, 98), (156, 98, 198, 92), (114, 58, 132, 86)],
+                  [(96, 100, 150, 100), (100, 100, 100, 140), (146, 100, 146, 140), (96, 100, 92, 50)]),
+    "sentadilla": ((114, 48), [(118, 60, 128, 104), (128, 104, 162, 108), (162, 108, 152, 140), (120, 68, 168, 70)],
+                   [(84, 108, 124, 108), (88, 108, 88, 140), (120, 108, 120, 140), (84, 108, 80, 60)]),
+    "un_pie": ((120, 30), [(120, 44, 120, 96), (120, 96, 112, 140), (120, 96, 142, 114), (142, 114, 130, 126),
+                           (120, 54, 96, 84), (120, 54, 146, 84)], []),
+    "puntillas": ((120, 26), [(120, 40, 120, 92), (120, 92, 112, 132), (120, 92, 130, 132), (112, 132, 104, 140),
+                              (130, 132, 138, 140), (120, 52, 160, 52)], [(170, 20, 170, 142)]),
+    "tumbado": ((36, 126), [(50, 132, 130, 134), (130, 134, 204, 136), (70, 132, 96, 118), (96, 118, 112, 124)], []),
+}
+POSTURA_EJERCICIO = {"Puente de glúteo": "puente", "Gato y camello": "cuatro_patas",
+                     "Rodillas al pecho": "rodilla_pecho",
+                     "Péndulo de hombro": "pendulo", "Rotación externa con banda": "banda",
+                     "Retracción de barbilla": "sentado", "Estiramiento del trapecio": "trapecio",
+                     "Sentadilla a la silla": "sentadilla", "Extensión de rodilla sentado": "extension",
+                     "Equilibrio sobre un pie": "un_pie", "Elevación de talones": "puntillas"}
+
+
+def dibujo_ejercicio_demo(postura: str) -> bytes:
+    """PNG de 240 × 160 con la figura de la postura en el color de acento, el mueble en gris y el suelo."""
+    ancho, alto = 240, 160
+    pix = bytearray(b"\xff" * ancho * alto * 3)
+
+    def punto(x: float, y: float, r: float, color: tuple[int, int, int]) -> None:
+        for yy in range(int(y - r), int(y + r) + 1):
+            for xx in range(int(x - r), int(x + r) + 1):
+                if 0 <= xx < ancho and 0 <= yy < alto and (xx - x) ** 2 + (yy - y) ** 2 <= r * r:
+                    i = (yy * ancho + xx) * 3
+                    pix[i:i + 3] = bytes(color)
+
+    def linea(x0, y0, x1, y1, r, color) -> None:
+        pasos = max(abs(x1 - x0), abs(y1 - y0), 1)
+        for k in range(pasos + 1):
+            punto(x0 + (x1 - x0) * k / pasos, y0 + (y1 - y0) * k / pasos, r, color)
+
+    cabeza, cuerpo, mueble = POSTURAS_DEMO[postura]
+    linea(10, 142, 230, 142, 1.2, (200, 200, 196))
+    for seg in mueble:
+        linea(*seg, 2.2, (150, 152, 160))
+    for seg in cuerpo:
+        linea(*seg, 3.6, (70, 70, 240))
+    punto(*cabeza, 10, (70, 70, 240))
+    return _png(ancho, alto, [bytes(pix[f * ancho * 3:(f + 1) * ancho * 3]) for f in range(alto)])
+
+
 ZONA_EJERCICIOS = {"Zona lumbar": "Zona lumbar", "Hombro derecho": "Hombro", "Rodilla izquierda": "Rodilla",
                    "Cervical": "Cervical", "Tobillo derecho": "Tobillo"}
 
 
-def _demo_fisio(conn: sqlite3.Connection, rnd, ahora: datetime, profesionales: list[int], sector: str) -> None:
+def _demo_fisio(conn: sqlite3.Connection, rnd, ahora: datetime, profesionales: list[int], sector: str,
+                carpeta_archivos: Path | None = None) -> None:
     """Lo que hace creíble una clínica de fisio: consentimientos firmados (menos uno de hoy, para ver el aviso),
     historia clínica con valoración, evolución de cada sesión con la escala de dolor bajando poco a poco,
     biblioteca de ejercicios y planes entregados."""
@@ -909,6 +970,10 @@ def _demo_fisio(conn: sqlite3.Connection, rnd, ahora: datetime, profesionales: l
         ejercicios.crear(conn, nombre, desc, profesionales[0], zona=zona, series=series, repeticiones=reps,
                          momento=ahora - timedelta(days=60))
     biblio = {e["nombre"]: e for e in ejercicios.biblioteca(conn)}
+    if carpeta_archivos is not None:  # dibujos de ejemplo (D5); la respiración se queda sin, para ver cómo sale
+        for nombre, postura in POSTURA_EJERCICIO.items():
+            ejercicios.poner_imagen(conn, carpeta_archivos, biblio[nombre]["id"],
+                                    _b64(dibujo_ejercicio_demo(postura)))
     citas = [dict(f) for f in conn.execute(
         "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.inicio, ci.fin, ci.estado FROM cita ci"
         " WHERE ci.estado != 'anulada' ORDER BY ci.inicio, ci.id")]

@@ -144,13 +144,15 @@ Hojas para abrir con Excel, Numbers o LibreOffice (separadas por punto y coma):
   bonos.csv      Bonos con las sesiones usadas y las que quedan.
   citas.csv      Todas las citas.
   ventas.csv     Lo cobrado, línea a línea (las facturas, en Caja › Facturas › Libro de facturas).
-Las de clientes, servicios, productos y bonos se pueden volver a cargar en Gestión › Importar y exportar.
+Las de clientes, servicios, productos y bonos se pueden volver a cargar en Gestión › Importar y exportar;
+las citas que aún no han pasado, como «Citas futuras», y las ventas, como «Historial de ventas».
 
 Para otro programa:
   centro.json    Todas las tablas con sus claves (formato {formato}, versión de la base {version}).
   tablas/        Las mismas tablas, una por archivo CSV.
   archivos/      Fotos y documentos de las fichas; el nombre de cada uno es su huella SHA-256
-                 (columna sha256 de archivo_cliente y adjunto_sha256 de gasto).
+                 (columna sha256 de archivo_cliente, adjunto_sha256 de gasto e imagen_sha256 de
+                 ejercicio y plan_ejercicios_linea).
 
 Los PIN del equipo no se exportan. Este archivo lleva datos personales{salud}: guárdalo en un sitio
 seguro y bórralo cuando ya no haga falta.
@@ -179,7 +181,9 @@ def exportar(conn: sqlite3.Connection, persona_id: int, carpeta_archivos: Path |
         z.writestr("centro.json", json.dumps(datos, ensure_ascii=False, indent=1))
         if carpeta_archivos is not None:
             for a in conn.execute("SELECT sha256 FROM archivo_cliente UNION SELECT adjunto_sha256 FROM gasto"
-                                  " WHERE adjunto_sha256 IS NOT NULL"):
+                                  " WHERE adjunto_sha256 IS NOT NULL UNION SELECT imagen_sha256 FROM ejercicio"
+                                  " WHERE imagen_sha256 IS NOT NULL UNION SELECT imagen_sha256"
+                                  " FROM plan_ejercicios_linea WHERE imagen_sha256 IS NOT NULL"):
                 ruta = Path(carpeta_archivos) / a["sha256"][:2] / a["sha256"]
                 if ruta.is_file():
                     z.write(ruta, f"archivos/{a['sha256']}")

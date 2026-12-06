@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 6133 nodos: seccion 5285, documento 458, fuente 153, habilidad 65, decision 47, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 9574 relaciones: 61 % EXTRACTADAS (escritas en la fuente), 37 % INFERIDAS (temas compartidos, con puntuación) y 233 AMBIGUAS (para revisar).
+- 6137 nodos: seccion 5289, documento 458, fuente 153, habilidad 65, decision 47, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 9577 relaciones: 61 % EXTRACTADAS (escritas en la fuente), 37 % INFERIDAS (temas compartidos, con puntuación) y 233 AMBIGUAS (para revisar).
 - 14 comunidades de temas.
 
 ## Nodos centrales
@@ -15,7 +15,7 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 1. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 263 conexiones
 2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 193 conexiones
-3. **Registro de decisiones** (`DECISIONS.md`) · 185 conexiones
+3. **Registro de decisiones** (`DECISIONS.md`) · 184 conexiones
 4. **Índice del conocimiento de Varios** (`knowledge/INDEX.md`) · 125 conexiones
 5. **Fase 1 del mandato de agentes · Informe de cierre** (`docs/34-fase1-informe.md`) · 96 conexiones
 6. **Guia de Arranque Proyecto v1.4 Diseno Cerrado** (`docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md`) · 89 conexiones
@@ -33,7 +33,7 @@ Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 - **Registro de fuentes** · intermediación 0.133 · une la comunidad 0 con 1, 2, 3, 4, 5, 6
 - **Trabajo nocturno de Claude** · intermediación 0.066 · une la comunidad 2 con 0, 3, 4, 5, 6, 7
 - **Registro de decisiones** · intermediación 0.057 · une la comunidad 2 con 0, 1, 3, 4, 5, 6
-- **Habilidades de los agentes** · intermediación 0.039 · une la comunidad 5 con 0, 1, 2, 3, 4, 6
+- **Habilidades de los agentes** · intermediación 0.04 · une la comunidad 5 con 0, 1, 2, 3, 4, 6
 - **L2 (puerta técnica)** · intermediación 0.017 · une la comunidad 13 con 0, 1, 2, 3, 4, 5
 - **Índice del conocimiento de Varios** · intermediación 0.015 · une la comunidad 10 con 0, 1, 2, 3, 4, 5
 - **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.014 · une la comunidad 11 con 0, 2, 3, 4, 5, 6
@@ -49,18 +49,18 @@ Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlaza
 - `claude/habilidades/business-case.md` › Pasos  ↔  `knowledge/agentes/prop.md` › Caso de negocio resumido  [INFERIDA 0.85]
 - `DECISIONS.md` › D-043 — Envío real de los avisos por correo con el servidor del propio centro  ↔  `servicios/clinicas-y-centros/programa/README.md` › Envío real de correo (C4, 05/12)  [INFERIDA 0.85]
 - `docs/21-trabajo-nocturno.md` › Registro  ↔  `servicios/clinicas-y-centros/programa/README.md` › Qué hay  [INFERIDA 0.85]
-- `docs/21-trabajo-nocturno.md` › Registro  ↔  `servicios/clinicas-y-centros/programa/README.md` › Módulos de Peluquería y Estética (C3)  [INFERIDA 0.85]
 - `docs/21-trabajo-nocturno.md` › Registro  ↔  `servicios/clinicas-y-centros/programa/README.md` › Facturación (C5)  [INFERIDA 0.85]
 - `docs/21-trabajo-nocturno.md` › Registro  ↔  `servicios/clinicas-y-centros/programa/README.md` › Avisos, correo, comisiones y fórmulas (B3, Peluquería terminada)  [INFERIDA 0.85]
 - `docs/21-trabajo-nocturno.md` › Registro  ↔  `servicios/clinicas-y-centros/programa/README.md` › Estética terminada (B4)  [INFERIDA 0.85]
 - `docs/21-trabajo-nocturno.md` › Registro  ↔  `servicios/clinicas-y-centros/programa/README.md` › Estética terminada (B4)  [INFERIDA 0.85]
 - `docs/21-trabajo-nocturno.md` › Registro  ↔  `servicios/clinicas-y-centros/programa/README.md` › Envío real de correo (C4, 05/12)  [INFERIDA 0.85]
+- `docs/21-trabajo-nocturno.md` › Registro  ↔  `servicios/clinicas-y-centros/TERMINADO.md` › Común a los ocho  [INFERIDA 0.85]
 
 ## Comunidades
 
 ### 0 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
 
-Cohesión 0.07 · 100 nodos: Registro de fuentes; Coordinación sectorial y seguros; Legal y privacidad; Responsable de cumplimiento normativo; Experto en sanidad privada; Especialista legal y privacidad; Experto en servicios financieros no bancarios; Catálogo de excepciones al abrir un siniestro (y 92 más)
+Cohesión 0.07 · 100 nodos: Registro de fuentes; Coordinación sectorial y seguros; Legal y privacidad; Responsable de cumplimiento normativo; Experto en sanidad privada; Especialista legal y privacidad; Experto en servicios financieros no bancarios; Experto en logística y transporte (y 92 más)
 
 ### 1 · claude/habilidades · Legal y privacidad y Diseño y experiencia
 

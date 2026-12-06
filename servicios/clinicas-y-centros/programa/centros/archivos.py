@@ -79,6 +79,17 @@ def guardar(
             raise NoEncontrado(f"No existe la cita {cita_id}.")
         if cita["cliente_id"] != cliente_id:
             raise DatoNoValido("La cita es de otro cliente.")
+    sha = escribir(carpeta, datos)
+    return conn.execute(
+        "INSERT INTO archivo_cliente (cliente_id, tipo, zona, cita_id, sha256, mime, tamano, nota, persona_id,"
+        " momento) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (cliente_id, tipo, zona, cita_id, sha, mime, len(datos), nota, persona_id,
+         (momento or datetime.now()).isoformat(timespec="seconds")),
+    ).lastrowid
+
+
+def escribir(carpeta: Path, datos: bytes) -> str:
+    """Guarda los bytes con el nombre de su huella (si ya estaban, no se reescriben) y devuelve la huella."""
     sha = hashlib.sha256(datos).hexdigest()
     destino = _ruta(Path(carpeta), sha)
     if not destino.exists():
@@ -87,12 +98,18 @@ def guardar(
         with os.fdopen(fd, "wb") as f:
             f.write(datos)
         os.replace(temporal, destino)
-    return conn.execute(
-        "INSERT INTO archivo_cliente (cliente_id, tipo, zona, cita_id, sha256, mime, tamano, nota, persona_id,"
-        " momento) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        (cliente_id, tipo, zona, cita_id, sha, mime, len(datos), nota, persona_id,
-         (momento or datetime.now()).isoformat(timespec="seconds")),
-    ).lastrowid
+    return sha
+
+
+def leer_huella(carpeta: Path, sha: str) -> bytes:
+    """Los bytes guardados con esa huella, después de comprobar que el archivo del disco no ha cambiado."""
+    ruta = _ruta(Path(carpeta), sha)
+    if not ruta.is_file():
+        raise NoEncontrado("El archivo no está en la carpeta del centro (¿se ha movido o borrado?).")
+    datos = ruta.read_bytes()
+    if hashlib.sha256(datos).hexdigest() != sha:
+        raise DatoNoValido("El archivo del disco no coincide con el que se guardó: se ha modificado.")
+    return datos
 
 
 def de_cliente(conn: sqlite3.Connection, cliente_id: int) -> list[dict]:
@@ -108,10 +125,4 @@ def leer(conn: sqlite3.Connection, carpeta: Path, archivo_id: int) -> tuple[dict
     fila = conn.execute("SELECT * FROM archivo_cliente WHERE id = ?", (archivo_id,)).fetchone()
     if not fila:
         raise NoEncontrado(f"No existe el archivo {archivo_id}.")
-    ruta = _ruta(Path(carpeta), fila["sha256"])
-    if not ruta.is_file():
-        raise NoEncontrado("El archivo no está en la carpeta del centro (¿se ha movido o borrado?).")
-    datos = ruta.read_bytes()
-    if hashlib.sha256(datos).hexdigest() != fila["sha256"]:
-        raise DatoNoValido("El archivo del disco no coincide con el que se guardó: se ha modificado.")
-    return dict(fila), datos
+    return dict(fila), leer_huella(carpeta, fila["sha256"])

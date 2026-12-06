@@ -29,7 +29,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 - [[knowledge/fuentes/registro|Registro de fuentes]] · 263 vecinos
 - [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 193 vecinos
-- [[DECISIONS|Registro de decisiones]] · 185 vecinos
+- [[DECISIONS|Registro de decisiones]] · 184 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · 125 vecinos
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · 96 vecinos
 - [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · 89 vecinos

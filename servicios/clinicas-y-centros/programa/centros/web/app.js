@@ -284,11 +284,12 @@ async function cargaCatalogo() {
   document.getElementById("nombre-centro").textContent = estado.cat.centro.nombre;
   document.getElementById("quien").textContent = `${estado.yo.nombre} · ${NOMBRE_ROL[estado.yo.rol] || estado.yo.rol}`;
   document.getElementById("cabecera").hidden = false;
-  // Gestión: dirección y recepción la ven; la profesional solo si tiene comisiones (y entonces se llama así).
+  // Gestión: dirección y recepción la ven; la profesional, si tiene comisiones o biblioteca de ejercicios (y el
+  // botón se llama como lo único que ve: «Mis comisiones» o «Ejercicios»; con las dos cosas, «Gestión»).
   const botonGestion = document.querySelector('#pestanas button[data-vista="gestion"]');
-  const soloComisiones = !esGestion();
-  botonGestion.hidden = soloComisiones && !tieneModulo("comisiones");
-  botonGestion.textContent = soloComisiones ? "Mis comisiones" : "Gestión";
+  const suyo = esGestion() ? null : [tieneModulo("comisiones") ? "Mis comisiones" : null, tieneModulo("ejercicios") && esClinico() ? "Ejercicios" : null].filter(Boolean);
+  botonGestion.hidden = !!suyo && !suyo.length;
+  botonGestion.textContent = suyo && suyo.length === 1 ? suyo[0] : "Gestión";
   // Informes, gastos e impuestos: solo dirección (la API también lo exige).
   document.querySelector('#pestanas button[data-vista="informes"]').hidden = !esDireccion();
   preparaBuscador();
@@ -1050,7 +1051,16 @@ function lineaDeTiempo(d, c) {
         h("span", { class: "texto-doc" }, h("strong", {}, x.titulo), h("span", { class: "tenue" }, [x.detalle, x.fecha ? fecha(x.fecha.slice(0, 10)) : null].filter(Boolean).join(" · "))),
         x.importe_cent !== null && x.importe_cent !== undefined ? h("span", { class: "num" }, euros(x.importe_cent)) : null))))
       : h("p", { class: "tenue" }, "Aquí aparecerán sus facturas, consentimientos firmados y presupuestos."));
-  return h("div", { class: "ficha-historial" }, linea, h("aside", {}, resumen, bonos, documentos));
+  // Historial del programa anterior (importado, D5): solo consulta; no cuenta en «Gastado» ni en la caja.
+  const vi = d.ventas_importadas || [];
+  const anterior = vi.length ? h("section", { class: "tarjeta" }, h("h2", {}, "Programa anterior"),
+    h("dl", { class: "datos-cita" },
+      dato("Compras", String(vi.length)), dato("Total", euros(vi.reduce((s2, x) => s2 + x.importe_cent, 0))),
+      dato("Última", fecha(vi[0].fecha)), dato("Primera", fecha(vi[vi.length - 1].fecha))),
+    h("details", { class: "versiones" }, h("summary", {}, "Ver lo que compró"),
+      h("ul", { class: "lista-anterior" }, vi.map((x) => h("li", {}, h("span", {}, h("strong", {}, x.concepto), h("span", { class: "tenue pequeno" }, [fecha(x.fecha), x.profesional, x.documento].filter(Boolean).join(" · "))), h("span", { class: "num" }, euros(x.importe_cent)))))),
+    h("p", { class: "tenue pequeno" }, "Importado del programa que usabais antes. No cuenta en la caja ni en los informes.")) : null;
+  return h("div", { class: "ficha-historial" }, linea, h("aside", {}, resumen, bonos, anterior, documentos));
 }
 
 const TIPO_FACTURA = { simplificada: "Factura simplificada", completa: "Factura", rectificativa: "Factura rectificativa" };
@@ -2726,8 +2736,9 @@ async function dialogoPlanEjercicios(c, base, alGuardar) {
       const sel = elegidos.get(e.id);
       const casilla = h("input", { type: "checkbox", checked: !!sel, onchange: (ev) => { if (ev.target.checked) elegidos.set(e.id, { series: e.series, repeticiones: e.repeticiones, frecuencia: "Todos los días", nota: null }); else elegidos.delete(e.id); pintaLista(); } });
       const campo = (k, etq, attrs) => h("label", {}, etq, h("input", { ...attrs, value: sel[k] ?? "", oninput: (ev) => { sel[k] = ev.target.value.trim() || null; } }));
-      return h("div", { class: `ejercicio${sel ? " elegido" : ""}` },
-        h("label", { class: "casilla" }, casilla, h("span", {}, h("strong", {}, e.nombre), h("span", { class: "tenue pequeno" }, e.descripcion))),
+      return h("div", { class: `ejercicio${sel ? " elegido" : ""}${e.tiene_imagen ? " con-imagen" : ""}` },
+        h("label", { class: "casilla" }, casilla, h("span", {}, h("strong", {}, e.nombre), h("span", { class: "tenue pequeno" }, e.descripcion)),
+          e.tiene_imagen ? imagenProtegida(`/api/ejercicios/${e.id}/imagen`, "", "miniatura-ejercicio") : null),
         sel ? h("div", { class: "fila ajustes-ejercicio" }, campo("series", "Series", { type: "number", min: 1, max: 20, inputmode: "numeric" }), campo("repeticiones", "Repeticiones o tiempo", { maxlength: 40 }),
           campo("frecuencia", "Cuándo", { maxlength: 60 }), campo("nota", "Nota para este paciente", { maxlength: 300, placeholder: "Opcional" })) : null);
     }))));
@@ -2737,12 +2748,16 @@ async function dialogoPlanEjercicios(c, base, alGuardar) {
     h("div", { class: "fila" }, h("label", {}, "Nombre", h("input", { name: "nombre", maxlength: 80, required: true })), h("label", {}, "Zona", h("input", { name: "zona", maxlength: 40, placeholder: "Hombro, rodilla…" }))),
     h("label", {}, "Cómo se hace", h("textarea", { name: "descripcion", rows: 3, maxlength: 1000, required: true, placeholder: "Con tus palabras, como se lo explicarías al paciente" })),
     h("div", { class: "fila" }, h("label", {}, "Series", h("input", { name: "series", type: "number", min: 1, max: 20, inputmode: "numeric" })), h("label", {}, "Repeticiones o tiempo", h("input", { name: "repeticiones", maxlength: 40, placeholder: "10 repeticiones, 30 segundos…" }))),
+    h("label", {}, "Imagen (opcional)", h("input", { name: "imagen", type: "file", accept: "image/jpeg,image/png,image/webp" })),
     h("div", { class: "acciones" }, h("button", { type: "submit", class: "secundario" }, "Añadir a la biblioteca y al plan")));
   nuevo.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
     const datos = { nombre: valor(nuevo, "nombre"), descripcion: valor(nuevo, "descripcion"), zona: valor(nuevo, "zona") || null, repeticiones: valor(nuevo, "repeticiones") || null };
     if (valor(nuevo, "series")) datos.series = Number(valor(nuevo, "series"));
+    const archivo = nuevo.elements.imagen.files[0];
+    const imagen = archivo ? await reducirImagen(archivo) : null;  // antes de crear: si no vale, no se crea nada
     const r = await api("POST", "/api/ejercicios", datos);
+    if (imagen) await api("PUT", `/api/ejercicios/${r.id}/imagen`, { contenido_base64: imagen });
     biblio = (await api("GET", "/api/ejercicios")).ejercicios;
     elegidos.set(r.id, { series: datos.series || null, repeticiones: datos.repeticiones, frecuencia: "Todos los días", nota: null });
     nuevo.reset(); nuevo.parentElement.open = false; pintaLista(); avisa(`«${datos.nombre}» está en tu biblioteca.`);
@@ -2766,6 +2781,107 @@ async function dialogoPlanEjercicios(c, base, alGuardar) {
     h("details", { class: "nueva-formula" }, h("summary", {}, "Añadir un ejercicio nuevo a tu biblioteca"), nuevo), form);
 }
 
+// Imagen que pide el PIN (no vale un <img src> a secas): se baja con la sesión y se enseña como blob.
+function imagenProtegida(ruta, alt, clase) {
+  const img = h("img", { alt, class: clase, loading: "lazy" });
+  fetch(ruta, { headers: { Authorization: "Bearer " + estado.token } })
+    .then((r) => (r.ok ? r.blob() : Promise.reject(new Error("sin imagen"))))
+    .then((b) => { img.src = URL.createObjectURL(b); })
+    .catch(() => img.replaceWith(h("span", { class: `${clase} sin-imagen`, "aria-hidden": "true" }, "Sin imagen")));
+  return img;
+}
+
+// Foto de la tablet (4–8 MB) a una imagen de 1.200 px en JPEG: sobra para la hoja y pesa poco en la copia.
+async function reducirImagen(archivo, lado = 1200) {
+  if (!/^image\/(jpeg|png|webp)$/.test(archivo.type)) throw new Error("La imagen tiene que ser JPEG, PNG o WebP.");
+  let mapa;
+  try { mapa = await createImageBitmap(archivo); } catch { throw new Error("No se puede leer esa imagen. Prueba con otra."); }
+  const k = Math.min(1, lado / Math.max(mapa.width, mapa.height));
+  const lienzo = h("canvas", { width: Math.max(1, Math.round(mapa.width * k)), height: Math.max(1, Math.round(mapa.height * k)) });
+  const ctx = lienzo.getContext("2d");
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, lienzo.width, lienzo.height);  // un PNG con transparencia, sobre blanco
+  ctx.drawImage(mapa, 0, 0, lienzo.width, lienzo.height);
+  return lienzo.toDataURL("image/jpeg", 0.85).split(",")[1];
+}
+
+// --- Gestión › Ejercicios (fisio, D5): la biblioteca del centro con su imagen; cambiar, retirar y volver a usar ---
+async function vistaEjercicios() {
+  const todos = !!estado.verRetirados;
+  const lista = (await api("GET", `/api/ejercicios${todos ? "?todos=true" : ""}`)).ejercicios;
+  const repinta = () => { if (estado.vista === "gestion") pintaGestion(); };
+  const activos = lista.filter((e) => e.activo).length;
+  const zonas = [...new Set(lista.map((e) => e.zona || "General"))];
+  const tarjeta = (e) => h("button", { type: "button", class: `ejercicio-biblio${e.activo ? "" : " retirado"}`, onclick: () => dialogoEjercicio(e, repinta) },
+    e.tiene_imagen ? imagenProtegida(`/api/ejercicios/${e.id}/imagen`, "", "miniatura-ejercicio") : h("span", { class: "miniatura-ejercicio sin-imagen", "aria-hidden": "true" }, "Sin imagen"),
+    h("span", { class: "texto-ejercicio" }, h("strong", {}, e.nombre),
+      h("span", { class: "tenue pequeno" }, [cuantoEjercicio(e), e.usos ? `en ${plural(e.usos, "plan", "planes")}` : "sin usar todavía"].filter(Boolean).join(" · ")),
+      e.activo ? null : h("span", { class: "pastilla gris" }, "Retirado")));
+  return h("section", { class: "tarjeta" },
+    h("div", { class: "titulo-bloque" }, h("div", {}, h("h2", {}, "Biblioteca de ejercicios"),
+      h("p", { class: "tenue pequeno" }, `${plural(activos, "ejercicio", "ejercicios")} para los planes de casa. Con imagen, sale en la hoja que se lleva el paciente.`)),
+      h("div", { class: "acciones-fila" }, interruptor("Ver retirados", todos, (ev) => { estado.verRetirados = ev.target.checked; repinta(); }),
+        h("button", { type: "button", onclick: () => dialogoEjercicio(null, repinta) }, "Añadir ejercicio"))),
+    lista.length ? zonas.map((z) => h("div", { class: "zona-biblio" }, h("h3", {}, z), h("div", { class: "rejilla-ejercicios" }, lista.filter((e) => (e.zona || "General") === z).map(tarjeta))))
+      : h("div", { class: "vacio-grande" }, h("strong", {}, "La biblioteca está vacía"), h("span", {}, "Añade los ejercicios que mandáis para casa, con vuestras palabras y una imagen de la postura."),
+        h("button", { type: "button", onclick: () => dialogoEjercicio(null, repinta) }, "Añadir el primero")));
+}
+
+function dialogoEjercicio(e, alGuardar) {
+  let imagenNueva = null;
+  const vista = h("div", { class: "vista-imagen-ejercicio" });
+  const pintaVista = () => vista.replaceChildren(
+    imagenNueva ? h("img", { alt: "Imagen nueva", class: "imagen-ejercicio-grande", src: "data:image/jpeg;base64," + imagenNueva })
+      : e && e.tiene_imagen ? imagenProtegida(`/api/ejercicios/${e.id}/imagen`, `Imagen de «${e.nombre}»`, "imagen-ejercicio-grande")
+        : h("span", { class: "imagen-ejercicio-grande sin-imagen" }, "Sin imagen"));
+  const archivo = h("input", { type: "file", accept: "image/jpeg,image/png,image/webp", class: "solo-lector", "aria-label": "Imagen del ejercicio" });
+  archivo.addEventListener("change", intenta(async () => {
+    if (!archivo.files[0]) return;
+    imagenNueva = await reducirImagen(archivo.files[0]); pintaVista(); botonQuitar.hidden = false;
+  }));
+  // Quitar una imagen recién elegida no toca nada; quitar la guardada se confirma y se hace al momento (la
+  // confirmación usa la misma ventana, así que después se vuelve a abrir el ejercicio).
+  const botonQuitar = h("button", { type: "button", class: "secundario pequeno", hidden: !(e && e.tiene_imagen), onclick: intenta(async () => {
+    if (imagenNueva) { imagenNueva = null; archivo.value = ""; botonQuitar.hidden = !(e && e.tiene_imagen); pintaVista(); return; }
+    const ok = await confirma(`¿Quitar la imagen de «${e.nombre}»?`, ["Los planes ya entregados se quedan con la suya.", "Puedes poner otra cuando quieras."], "Quitar la imagen", true);
+    if (ok) {
+      await api("DELETE", `/api/ejercicios/${e.id}/imagen`);
+      e.tiene_imagen = 0; alGuardar(); avisa("Imagen quitada.");
+    }
+    dialogoEjercicio(e, alGuardar);
+  }) }, "Quitar la imagen");
+  const form = h("form", { class: "form-ejercicio" },
+    h("div", { class: "ejercicio-con-imagen" },
+      h("div", { class: "columna-imagen" }, vista,
+        h("div", { class: "acciones-fila" }, archivo, h("button", { type: "button", class: "secundario pequeno", onclick: () => archivo.click() }, e && e.tiene_imagen ? "Cambiar la imagen" : "Poner imagen"), botonQuitar),
+        h("p", { class: "tenue pequeno" }, "Una foto o un dibujo de la postura. Los planes ya entregados se quedan con la imagen que llevaban.")),
+      h("div", {},
+        h("div", { class: "fila" }, h("label", {}, "Nombre", h("input", { name: "nombre", maxlength: 80, required: true, value: e ? e.nombre : "" })),
+          h("label", {}, "Zona", h("input", { name: "zona", maxlength: 40, value: e && e.zona ? e.zona : "", placeholder: "Hombro, rodilla…" }))),
+        h("label", {}, "Cómo se hace", h("textarea", { name: "descripcion", rows: 4, maxlength: 1000, required: true, placeholder: "Con tus palabras, como se lo explicarías al paciente" }, e ? e.descripcion : "")),
+        h("div", { class: "fila" }, h("label", {}, "Series", h("input", { name: "series", type: "number", min: 1, max: 20, inputmode: "numeric", value: e && e.series ? String(e.series) : "" })),
+          h("label", {}, "Repeticiones o tiempo", h("input", { name: "repeticiones", maxlength: 40, value: e && e.repeticiones ? e.repeticiones : "", placeholder: "10 repeticiones, 30 segundos…" }))))),
+    h("div", { class: "acciones" },
+      e ? h("button", { type: "button", class: e.activo ? "peligro" : "secundario", onclick: intenta(async () => {
+        if (e.activo && !(await confirma(`¿Retirar «${e.nombre}»?`, ["Deja de salir al hacer un plan.", "Los planes ya entregados no cambian.", "Puedes volver a usarlo cuando quieras (con «Ver retirados»)."], "Retirar", true))) return;
+        await api("PATCH", `/api/ejercicios/${e.id}`, { activo: !e.activo });
+        cierraDialogo(); avisa(e.activo ? `«${e.nombre}» retirado.` : `«${e.nombre}» vuelve a la biblioteca.`); alGuardar();
+      }) }, e.activo ? "Retirar" : "Volver a usar") : null,
+      h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, "Guardar")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const datos = { nombre: valor(form, "nombre"), descripcion: valor(form, "descripcion"), zona: valor(form, "zona"), repeticiones: valor(form, "repeticiones") };
+    if (valor(form, "series")) datos.series = Number(valor(form, "series"));
+    let id = e && e.id;
+    if (e) await api("PATCH", `/api/ejercicios/${id}`, datos);
+    else id = (await api("POST", "/api/ejercicios", { ...datos, zona: datos.zona || null, repeticiones: datos.repeticiones || null })).id;
+    if (imagenNueva) await api("PUT", `/api/ejercicios/${id}/imagen`, { contenido_base64: imagenNueva });
+    cierraDialogo(); avisa(e ? `«${datos.nombre}» guardado.` : `«${datos.nombre}» está en la biblioteca.`); alGuardar();
+  }));
+  pintaVista();
+  abreDialogo(h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, "Biblioteca de ejercicios"), h("h2", {}, e ? e.nombre : "Ejercicio nuevo")),
+    e && !e.activo ? h("span", { class: "pastilla gris" }, "Retirado") : null), form);
+}
+
 function verPlanEjercicios(doc) {
   const centro = doc.centro;
   abreDialogo(h("article", { class: "documento-factura documento-ejercicios" },
@@ -2773,10 +2889,12 @@ function verPlanEjercicios(doc) {
       h("div", { class: "emisor" }, h("strong", {}, centro.nombre), centro.direccion ? h("span", {}, centro.direccion) : null, centro.telefono ? h("span", {}, "Tel. " + centro.telefono) : null),
       h("div", { class: "titulo-factura" }, h("span", { class: "tenue" }, "Ejercicios para casa"), h("strong", {}, doc.titulo), h("span", {}, "Fecha " + fecha(doc.momento.slice(0, 10))))),
     h("section", { class: "destinatario" }, h("span", { class: "tenue" }, "Paciente"), h("strong", {}, doc.cliente), h("span", {}, `Te los ha preparado ${doc.persona}`)),
-    h("ol", { class: "ejercicios-doc" }, doc.lineas.map((l) => h("li", {},
+    h("ol", { class: "ejercicios-doc" }, doc.lineas.map((l) => h("li", { class: l.tiene_imagen ? "con-imagen" : null },
       h("span", { class: "num-ejercicio", "aria-hidden": "true" }, String(l.orden)),
       h("div", {}, h("div", { class: "cabeza-ejercicio" }, h("strong", {}, l.nombre), cuantoEjercicio(l) ? h("span", { class: "cuanto" }, cuantoEjercicio(l)) : null),
-        h("p", {}, l.descripcion), l.nota ? h("p", { class: "nota-ejercicio" }, "Importante: " + l.nota) : null)))),
+        h("p", {}, l.descripcion), l.nota ? h("p", { class: "nota-ejercicio" }, "Importante: " + l.nota) : null),
+      // La imagen tal como se entregó en este plan (aunque luego cambie en la biblioteca).
+      l.tiene_imagen ? imagenProtegida(`/api/planes-ejercicios/${doc.id}/imagenes/${l.orden}`, `Cómo se hace «${l.nombre}»`, "imagen-ejercicio-doc") : null))),
     doc.indicaciones ? h("p", { class: "indicaciones-doc" }, doc.indicaciones) : null,
     h("p", { class: "nota-factura" }, "Si algún ejercicio te duele más de lo normal, para y avísanos. Tráelo a la próxima sesión para revisarlo juntos.")),
   h("div", { class: "acciones no-imprimir" },
@@ -3425,6 +3543,7 @@ async function pintaGestion() {
   if (dir && tieneModulo("consentimientos")) pestanas.push(["consentimientos", "Consentimientos"]);
   if (tieneModulo("avisos") && esGestion()) pestanas.push(["avisos", "Avisos"]);
   if (tieneModulo("comisiones")) pestanas.push(["comisiones", dir ? "Comisiones" : "Mis comisiones"]);
+  if (tieneModulo("ejercicios") && esClinico()) pestanas.push(["ejercicios", "Ejercicios"]);
   if (esGestion()) pestanas.push(["tablets", "Tablets y móviles"]);
   if (dir) pestanas.push(["importar", "Importar y exportar"], ["copias", "Copias de seguridad"]);
   if (!pestanas.some((p) => p[0] === estado.pestanaGestion)) estado.pestanaGestion = pestanas.length ? pestanas[0][0] : null;
@@ -3439,7 +3558,7 @@ async function pintaGestion() {
     equipo: () => vistaEquipo(g, recarga), servicios: () => vistaServicios(g, recarga), productos: () => vistaProductos(g, recarga),
     horario: () => vistaHorario(g, recarga), salas: () => vistaSalas(g, recarga), consentimientos: () => vistaPlantillas(recarga),
     avisos: () => vistaAvisos(recarga), comisiones: () => bloqueComisiones(), copias: () => vistaCopias(),
-    importar: () => vistaImportar(), tablets: () => vistaTablets(),
+    importar: () => vistaImportar(), tablets: () => vistaTablets(), ejercicios: () => vistaEjercicios(),
   };
   pinta(cabecera, barra, await vistas[estado.pestanaGestion]());
   // En la tablet la barra se desliza: que la pestaña abierta se vea siempre.
@@ -3454,15 +3573,15 @@ function filaClicable(attrs, abrir, ...celdas) {
 // --- Equipo ---
 function vistaEquipo(g, recarga) {
   const activas = g.equipo.filter((p) => p.activa).length;
+  const conCom = tieneModulo("comisiones"); // fisio, dental, psicología o nutrición no pagan comisiones: ni columnas
   const tabla = h("table", { class: "tabla-tickets tabla-gestion" },
-    h("thead", {}, h("tr", {}, h("th", {}, "Persona"), h("th", {}, "Rol"), h("th", {}, "Agenda"), h("th", { class: "num" }, "Comisión servicios"), h("th", { class: "num" }, "Comisión producto"), h("th", {}, "Próximas"))),
+    h("thead", {}, h("tr", {}, h("th", {}, "Persona"), h("th", {}, "Rol"), h("th", {}, "Agenda"), conCom ? [h("th", { class: "num" }, "Comisión servicios"), h("th", { class: "num" }, "Comisión producto")] : null, h("th", {}, "Próximas"))),
     h("tbody", {}, g.equipo.map((p) => filaClicable({ class: p.activa ? null : "de-baja" }, () => dialogoPersona(p, g, recarga),
       h("td", {}, h("div", { class: "persona-celda" }, h("span", { class: "avatar mini", style: colorPersona(p.id) }, iniciales(p.nombre)),
         h("div", {}, h("strong", {}, p.nombre), p.id === estado.yo.id ? h("span", { class: "tenue pequeno" }, "Tú") : null))),
       h("td", {}, h("span", { class: `pastilla ${p.rol === "admin" ? "conf" : "gris"}` }, NOMBRE_ROL[p.rol])),
       h("td", { class: "tenue" }, p.tiene_agenda ? (p.horario.length ? resumenHorario(p.horario) : "Horario del centro") : "Sin agenda"),
-      h("td", { class: "num" }, porcentaje(p.comision_servicios_bp)),
-      h("td", { class: "num" }, porcentaje(p.comision_productos_bp)),
+      conCom ? [h("td", { class: "num" }, porcentaje(p.comision_servicios_bp)), h("td", { class: "num" }, porcentaje(p.comision_productos_bp))] : null,
       h("td", {}, p.activa ? (p.citas_pendientes ? h("span", { class: "tenue pequeno sin-corte", title: "Citas pendientes de hoy en adelante" }, plural(p.citas_pendientes, "cita", "citas")) : null)
         : h("span", { class: "pastilla mal" }, "De baja"))))));
   return h("section", { class: "tarjeta" },
@@ -3472,16 +3591,21 @@ function vistaEquipo(g, recarga) {
 }
 
 function camposPersona(p) {
+  const conCom = tieneModulo("comisiones");
+  const comS = p ? String(p.comision_servicios_bp / 100).replace(".", ",") : "0";
+  const comP = p ? String(p.comision_productos_bp / 100).replace(".", ",") : "0";
   return [
     h("label", {}, "Nombre", h("input", { name: "nombre", required: true, maxlength: 120, value: p ? p.nombre : "", autocomplete: "off" })),
     h("div", { class: "fila" },
       h("label", {}, "Rol", h("select", { name: "rol" }, ["profesional", "recepcion", "admin"].map((r) => h("option", { value: r, selected: p ? p.rol === r : r === "profesional" }, NOMBRE_ROL[r])))),
       p ? null : h("label", {}, "PIN (4 a 8 cifras)", h("input", { name: "pin", inputmode: "numeric", pattern: "[0-9]{4,8}", required: true, autocomplete: "off", maxlength: 8 }))),
-    h("div", { class: "fila" },
-      h("label", {}, "Comisión en servicios (%)", h("input", { name: "com_s", inputmode: "decimal", value: p ? String(p.comision_servicios_bp / 100).replace(".", ",") : "0" })),
-      h("label", {}, "Comisión en producto (%)", h("input", { name: "com_p", inputmode: "decimal", value: p ? String(p.comision_productos_bp / 100).replace(".", ",") : "0" }))),
+    // Sin el módulo de comisiones no se enseñan, pero se conservan los porcentajes que ya tuviera.
+    conCom ? h("div", { class: "fila" },
+      h("label", {}, "Comisión en servicios (%)", h("input", { name: "com_s", inputmode: "decimal", value: comS })),
+      h("label", {}, "Comisión en producto (%)", h("input", { name: "com_p", inputmode: "decimal", value: comP })))
+      : [h("input", { type: "hidden", name: "com_s", value: comS }), h("input", { type: "hidden", name: "com_p", value: comP })],
     interruptor("Tiene agenda (se le pueden dar citas)", p ? p.tiene_agenda : true, null, { name: "agenda" }),
-    h("p", { class: "tenue pequeno" }, "Dirección lo ve todo y gestiona el centro; recepción da citas, cobra y cierra la caja; cada profesional ve la agenda, las fichas y sus comisiones."),
+    h("p", { class: "tenue pequeno" }, `Dirección lo ve todo y gestiona el centro; recepción da citas, cobra y cierra la caja; cada profesional ve la agenda${conCom ? ", las fichas y sus comisiones" : " y las fichas"}.`),
   ];
 }
 
@@ -3922,9 +4046,10 @@ function dialogoRestaurar(c, repinta) {
 // --- Importar y exportar (C1) ---
 // Tres pasos, como los importadores de los programas de gestión conocidos: elegir el archivo, decir qué es cada
 // columna (con ejemplos de lo que trae) y ver fila a fila qué va a pasar antes de guardar nada.
-const TIPOS_IMPORTAR = [["clientes", "Clientes"], ["servicios", "Servicios"], ["productos", "Productos"], ["bonos", "Bonos pendientes"]];
-const NOMBRE_TIPO = { clientes: ["cliente", "clientes"], servicios: ["servicio", "servicios"], productos: ["producto", "productos"], bonos: ["bono", "bonos"] };
+const TIPOS_IMPORTAR = [["clientes", "Clientes"], ["servicios", "Servicios"], ["productos", "Productos"], ["bonos", "Bonos pendientes"], ["citas", "Citas futuras"], ["ventas", "Historial de ventas"]];
+const NOMBRE_TIPO = { clientes: ["cliente", "clientes"], servicios: ["servicio", "servicios"], productos: ["producto", "productos"], bonos: ["bono", "bonos"], citas: ["cita", "citas"], ventas: ["venta", "ventas"] };
 const ESTADO_FILA = { nueva: ["Entra", "ok"], repetida: ["Ya estaba", "gris"], error: ["No entra", "mal"] };
+const TIPO_FEMENINO = new Set(["citas", "ventas"]);  // «ninguna cita», «importadas»
 const imp = { archivo: null, analisis: null, tipo: null, columnas: {}, conTitulos: true, vista: null };
 
 function leeArchivo(file) {
@@ -4013,12 +4138,14 @@ function paso1(caja, siguiente) {
     } catch (e) { zona.classList.remove("cargando-archivo"); zona.querySelector("strong").textContent = "Elige el archivo de tu programa anterior"; entrada.value = ""; throw e; }
   }));
   return [cabeceraPasos(1), h("h2", {}, "Importar desde otro programa"),
-    h("p", { class: "tenue" }, "Trae los clientes, servicios, productos y bonos que tenías en otro programa. Antes de guardar nada verás qué entra, qué ya estaba y qué tiene un error, y siempre se puede deshacer."),
+    h("p", { class: "tenue" }, "Trae los clientes, servicios, productos, bonos, citas que faltan e historial de ventas que tenías en otro programa. Antes de guardar nada verás qué entra, qué ya estaba y qué tiene un error, y siempre se puede deshacer."),
     zona,
     h("ol", { class: "orden-importar tenue pequeno" },
-      h("li", {}, h("strong", {}, "Servicios"), " (y productos), para que los bonos sepan a qué servicio van."),
+      h("li", {}, h("strong", {}, "Servicios"), " (y productos), para que los bonos y las citas sepan a qué servicio van."),
       h("li", {}, h("strong", {}, "Clientes"), ". Los repetidos por teléfono o correo no se duplican."),
-      h("li", {}, h("strong", {}, "Bonos pendientes"), ", con las sesiones que les quedan."))];
+      h("li", {}, h("strong", {}, "Bonos pendientes"), ", con las sesiones que les quedan."),
+      h("li", {}, h("strong", {}, "Citas futuras"), ", con las reglas de la agenda: horario, ausencias y que nadie tenga dos a la vez. El día y la hora pueden ir juntos o en dos columnas; las pasadas no entran."),
+      h("li", {}, h("strong", {}, "Historial de ventas"), ", que se ve en la ficha de cada cliente. No es caja: no se factura ni cuenta en el cierre ni en los informes."))];
 }
 
 function paso2(siguiente) {
@@ -4080,10 +4207,11 @@ function paso3(siguiente, repinta) {
   const resumenFila = (f) => {
     const c = f.celdas || {};
     if (v.tipo === "clientes") return [c.nombre, c.apellidos].filter(Boolean).join(" ") || c.nombre_completo || "(sin nombre)";
-    if (v.tipo === "bonos") return [c.cliente, c.servicio].filter(Boolean).join(" · ");
+    if (v.tipo === "bonos" || v.tipo === "citas") return [c.cliente, c.servicio].filter(Boolean).join(" · ");
+    if (v.tipo === "ventas") return [c.cliente, c.concepto].filter(Boolean).join(" · ");
     return c.nombre || "(sin nombre)";
   };
-  const detalle = (f) => f.motivo || Object.entries(f.celdas || {}).filter(([k, x]) => x && !["nombre", "apellidos", "nombre_completo", "cliente", "servicio"].includes(k)).slice(0, 3).map(([k, x]) => `${etiquetas[k] || k}: ${x}`).join(" · ");
+  const detalle = (f) => f.motivo || Object.entries(f.celdas || {}).filter(([k, x]) => x && !["nombre", "apellidos", "nombre_completo", "cliente", "servicio", "concepto"].includes(k)).slice(0, 3).map(([k, x]) => `${etiquetas[k] || k}: ${x}`).join(" · ");
   const tabla = h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-vista-importar" },
     h("thead", {}, h("tr", {}, h("th", { class: "num" }, "Fila"), h("th", {}, mayus(uno)), h("th", {}, "Qué pasa"), h("th", {}, "Detalle"))),
     h("tbody", {}, v.filas.map((f) => h("tr", { class: `f-${f.estado}` },
@@ -4091,7 +4219,7 @@ function paso3(siguiente, repinta) {
       h("td", {}, h("span", { class: `pastilla ${ESTADO_FILA[f.estado][1]}` }, ESTADO_FILA[f.estado][0])),
       h("td", { class: f.estado === "error" ? "motivo-error" : "tenue" }, detalle(f)))))));
   return [cabeceraPasos(3),
-    h("h2", {}, v.nuevas ? `Van a entrar ${plural(v.nuevas, uno, varios)}` : `No entra ningún ${uno}`),
+    h("h2", {}, v.nuevas ? `${v.nuevas === 1 ? "Va" : "Van"} a entrar ${plural(v.nuevas, uno, varios)}` : `No entra ${TIPO_FEMENINO.has(v.tipo) ? "ninguna" : "ningún"} ${uno}`),
     h("div", { class: "cifras-importar" }, cifra(v.nuevas, v.nuevas === 1 ? "entra" : "entran", "ok"), cifra(v.repetidas, "ya estaban (se saltan)", "gris"), cifra(v.errores, v.errores === 1 ? "tiene un error" : "tienen un error", v.errores ? "mal" : "gris")),
     v.errores ? h("p", { class: "tenue pequeno" }, "Las filas con error no entran. Puedes importar las buenas ahora, corregir el archivo y volver a importarlo: las que ya entraron saldrán como «ya estaban».") : null,
     tabla,
@@ -4103,7 +4231,8 @@ function paso3(siguiente, repinta) {
         const b = ev.currentTarget; b.disabled = true; b.textContent = "Importando…";
         try {
           const r = await api("POST", "/api/importar", pedidoImportar());
-          avisa(`Importados ${plural(r.creadas, uno, varios)}. Si algo no está bien, «Deshacer» en la lista de abajo.`);
+          const hecho = `importad${TIPO_FEMENINO.has(v.tipo) ? "a" : "o"}${r.creadas === 1 ? "" : "s"}`;
+          avisa(`${mayus(plural(r.creadas, uno, varios))} ${hecho}. Si algo no está bien, «Deshacer» en la lista de abajo.`);
           Object.assign(imp, { archivo: null, analisis: null, vista: null });
           await cargaCatalogo();
           await repinta();
@@ -4557,7 +4686,10 @@ async function pintaHoy() {
         h("button", { type: "button", onclick: () => dialogoCita({ inicio: `${hoyISO()}T${ya.slice(11, 13)}:00` }) }, "Nueva cita"))),
     h("div", { class: "kpis" },
       kpi("Citas de hoy", String(r.total_citas), `${plural(r.atendidas, "atendida", "atendidas")} · ${pendientes} por venir`, () => { estado.dia = r.dia; muestra("agenda"); }),
-      kpi("Cobrado hoy", euros(r.caja.total_cent), plural(r.caja.tickets, "ticket", "tickets"), () => muestra("caja")),
+      // Sin cobros aún (de madrugada o antes de abrir), lo del último día con caja en vez de un «0 tickets» a secas.
+      kpi("Cobrado hoy", euros(r.caja.total_cent), !r.caja.tickets && r.caja_anterior
+        ? `Aún sin tickets · ${r.caja_anterior.dia === sumarDias(r.dia, -1) ? "ayer" : `el ${fecha(r.caja_anterior.dia).slice(0, 5)}`}, ${euros(r.caja_anterior.total_cent)}`
+        : plural(r.caja.tickets, "ticket", "tickets"), () => muestra("caja")),
       // Lo de hoy y lo atrasado juntos (idea 2 del 04/12): la tarjeta no dice «Todo al día» si queda algo de otro día.
       kpi("Por cobrar", String(porCobrar.length), porCobrar.length ? `${euros(porCobrar.reduce((s, c) => s + c.precio_cent, 0))}${atrasadas ? ` · ${plural(atrasadas, "de otro día", "de otros días")}` : ""}` : "Todo al día"),
       kpi("Próximos 7 días", String(r.citas_proximos_7_dias), r.citas_proximos_7_dias === 1 ? "cita reservada" : "citas reservadas", () => { estado.dia = sumarDias(r.dia, 1); muestra("agenda"); })),

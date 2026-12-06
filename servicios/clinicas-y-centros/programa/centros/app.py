@@ -558,6 +558,10 @@ class EjercicioDatos(_Entrada):
     activo: bool | None = None
 
 
+class ImagenEjercicio(_Entrada):
+    contenido_base64: str = Field(min_length=1, max_length=4_200_000)  # 3 MB en base64
+
+
 class LineaPlanEjercicios(_Entrada):
     ejercicio_id: int
     series: int | None = Field(default=None, ge=1, le=20)
@@ -630,7 +634,7 @@ class ArchivoImportar(_Entrada):
 
 
 class Importacion(ArchivoImportar):
-    tipo: Literal["clientes", "servicios", "productos", "bonos"]
+    tipo: Literal["clientes", "servicios", "productos", "bonos", "citas", "ventas"]
     columnas: dict[Annotated[str, Field(max_length=60)], Annotated[int, Field(ge=0, le=500)]] = Field(max_length=40)
     con_titulos: bool = True
 
@@ -1185,6 +1189,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         anteriores = [{k: v[k] for k in ("cita_id", "cliente_id", "cliente", "dia", "inicio", "servicio_id",
                                          "servicio", "precio_cent", "persona")}
                       for v in ({**x, "cliente_id": x["id"]} for x in avisos.visitas_sin_cobrar(conn, d))]
+        resumen_caja = caja.resumen_dia(conn, di)
         semana = conn.execute(
             "SELECT COUNT(*) AS n FROM cita WHERE estado != 'anulada' AND substr(inicio, 1, 10) > ?"
             " AND substr(inicio, 1, 10) <= date(?, '+7 days')", (di, di)).fetchone()["n"]
@@ -1196,7 +1201,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             "no_vinieron": sum(1 for c in citas if c["estado"] == "no_vino"),
             "en_centro": [c for c in citas if c["llego_en"] and c["estado"] == "pendiente"],
             "sin_cobrar": sin_cobrar,
-            "caja": caja.resumen_dia(conn, di),
+            "caja": resumen_caja,
+            # Sin cobros todavía (de madrugada, antes de abrir o un día cerrado): lo del último día con caja.
+            "caja_anterior": None if resumen_caja["tickets"] else caja.ultimo_dia_con_cobros(conn, di),
             "caja_cerrada": caja.caja_cerrada(conn, di),
             "stock_bajo": _filas(conn.execute(
                 "SELECT id, nombre, stock, stock_minimo FROM producto WHERE activo = 1 AND stock <= stock_minimo"
@@ -1304,6 +1311,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                 " FROM bono b JOIN servicio se ON se.id = b.servicio_id WHERE b.cliente_id = ? AND b.anulado = 0"
                 " ORDER BY b.id DESC",
                 (cliente_id,))),
+            # Historial del programa anterior (importado, D5): solo consulta, no son tickets de esta caja.
+            "ventas_importadas": _filas(conn.execute(
+                "SELECT fecha, concepto, importe_cent, profesional, forma_pago, documento FROM venta_importada"
+                " WHERE cliente_id = ? ORDER BY fecha DESC, id DESC LIMIT 500", (cliente_id,))),
             "tickets": _filas(conn.execute(
                 "SELECT t.id, t.numero, t.fecha, t.total_cent, (SELECT GROUP_CONCAT(l.descripcion, ' · ')"
                 " FROM linea_ticket l WHERE l.ticket_id = t.id) AS concepto,"
@@ -1695,6 +1706,37 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         with db.transaccion(conn):
             ejercicios.cambiar(conn, ejercicio_id, **datos.model_dump(exclude_unset=True))
         return {"ok": True}
+
+    @app.put("/api/ejercicios/{ejercicio_id}/imagen")
+    def poner_imagen_ejercicio(ejercicio_id: int, datos: ImagenEjercicio, s: Ses, conn: Conn):
+        modulo("ejercicios")
+        clinico(s)
+        with db.transaccion(conn):
+            ejercicios.poner_imagen(conn, carpeta(), ejercicio_id, datos.contenido_base64)
+        return {"ok": True}
+
+    @app.delete("/api/ejercicios/{ejercicio_id}/imagen")
+    def quitar_imagen_ejercicio(ejercicio_id: int, s: Ses, conn: Conn):
+        modulo("ejercicios")
+        clinico(s)
+        with db.transaccion(conn):
+            ejercicios.poner_imagen(conn, carpeta_archivos, ejercicio_id, None)
+        return {"ok": True}
+
+    @app.get("/api/ejercicios/{ejercicio_id}/imagen")
+    def ver_imagen_ejercicio(ejercicio_id: int, s: Ses, conn: Conn):
+        modulo("ejercicios")
+        clinico(s)
+        mime, contenido = ejercicios.imagen(conn, carpeta_archivos, ejercicio_id)
+        return Response(contenido, media_type=mime, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/planes-ejercicios/{plan_id}/imagenes/{orden}")
+    def ver_imagen_plan(plan_id: int, orden: int, s: Ses, conn: Conn):
+        """La imagen de un ejercicio tal como se entregó en el plan (para la hoja impresa)."""
+        modulo("ejercicios")
+        clinico(s)
+        mime, contenido = ejercicios.imagen_de_plan(conn, carpeta_archivos, plan_id, orden)
+        return Response(contenido, media_type=mime, headers={"Cache-Control": "no-store"})
 
     @app.get("/api/clientes/{cliente_id}/ejercicios")
     def ver_planes_ejercicios(cliente_id: int, s: Ses, conn: Conn):
@@ -2431,7 +2473,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def vista_importacion(datos: Importacion, s: Ses, conn: Conn):
         direccion(s)
         leido = importar.leer(datos.contenido_base64, datos.nombre, datos.hoja)
-        v = importar.vista(conn, datos.tipo, leido["filas"], datos.columnas, datos.con_titulos, _perfil_o_nada())
+        v = importar.vista(conn, datos.tipo, leido["filas"], datos.columnas, datos.con_titulos, _perfil_o_nada(),
+                           _ahora())
         return importar.resumen_vista(v)
 
     @app.post("/api/importar", status_code=201)
@@ -2439,7 +2482,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         direccion(s)
         leido = importar.leer(datos.contenido_base64, datos.nombre, datos.hoja)
         return importar.importar(conn, datos.tipo, leido["filas"], datos.columnas, datos.nombre, s.persona_id,
-                                 leido["hoja"], datos.con_titulos, _perfil_o_nada())
+                                 leido["hoja"], datos.con_titulos, _perfil_o_nada(), _ahora())
 
     @app.get("/api/importaciones")
     def ver_importaciones(s: Ses, conn: Conn):

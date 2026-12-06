@@ -548,9 +548,19 @@ dl.datos-cita dd { margin: 0; font-variant-numeric: tabular-nums; }
 .mover-cita h3 { font-size: .9rem; color: var(--suave); font-weight: 600; }
 .botones-mover { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
 .botones-mover button { min-height: 36px; padding: 4px 12px; font-size: .86rem; }
-.mover-cita .fila label { flex: 1; min-width: 140px; margin-bottom: 0; }
-.mover-cita .fila label:first-child { flex: 1.6; min-width: 210px; }
+/* Rejilla: el día y la hora en una línea; debajo Profesional, sala y «Mover», con los campos alineados abajo. */
+.mover-cita .fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+.mover-cita .fila > .campo { grid-column: 1 / -1; min-width: 0; margin-bottom: 0; }
+.mover-cita .campo-fecha-hora { flex-wrap: nowrap; }
+.mover-cita .campo-fecha-hora .campo-fecha { flex: 1 1 auto; }
+.mover-cita .fila label { min-width: 0; margin-bottom: 0; }
+.mover-cita .fila label:only-of-type { grid-column: span 2; }
 .mover-cita .fila button { margin-bottom: 0; }
+@media (max-width: 560px) {
+  .mover-cita .fila { grid-template-columns: minmax(0, 1fr); }
+  .mover-cita .fila label:only-of-type { grid-column: auto; }
+  .mover-cita .campo-fecha-hora { flex-wrap: wrap; }
+}
 dialog:has(.lista-huecos), dialog:has(.mover-cita) { width: min(640px, 94vw); }
 .lista-huecos { margin-top: 16px; }
 .dia-huecos { margin-bottom: 14px; }
@@ -1263,6 +1273,32 @@ dialog:has(.form-plan-ejercicios) { width: min(760px, 96vw); }
 .cabeza-ejercicio .cuanto { font-weight: 600; color: var(--acento-tinta); font-variant-numeric: tabular-nums; }
 .ejercicios-doc p { margin: 4px 0 0; line-height: 1.5; }
 .nota-ejercicio { color: var(--aviso); font-weight: 500; }
+/* Imagen de cada ejercicio (D5): en la hoja, a la derecha del texto; en la biblioteca, en tarjetas con miniatura. */
+.ejercicios-doc > li.con-imagen { grid-template-columns: 32px minmax(0, 1fr) 150px; }
+.imagen-ejercicio-doc { width: 150px; height: 112px; object-fit: contain; border-radius: 10px; border: 1px solid var(--linea); background: #fff; }
+.miniatura-ejercicio { width: 64px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid var(--linea); background: #fff; flex: 0 0 auto; }
+.sin-imagen { display: grid; place-items: center; font-size: .72rem; color: var(--tenue); background: var(--fondo); border-style: dashed; text-align: center; }
+.ejercicio.con-imagen label.casilla > span { flex: 1 1 auto; }
+.ejercicio label.casilla .miniatura-ejercicio { margin-left: auto; }
+.zona-biblio + .zona-biblio { margin-top: 16px; }
+.zona-biblio h3 { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); font-weight: 600; margin: 0 0 8px; }
+.rejilla-ejercicios { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.ejercicio-biblio { display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px; min-height: 0; border: 1px solid var(--linea); border-radius: 12px; background: var(--papel); color: var(--tinta); font-weight: 400; }
+.ejercicio-biblio:hover { border-color: var(--acento); background: var(--papel); }
+.ejercicio-biblio .texto-ejercicio { display: flex; flex-direction: column; gap: 2px; min-width: 0; align-items: flex-start; }
+.ejercicio-biblio .texto-ejercicio strong { overflow-wrap: anywhere; }
+.ejercicio-biblio.retirado { opacity: .7; }
+.ejercicio-biblio.retirado .miniatura-ejercicio { filter: grayscale(1); }
+dialog:has(.form-ejercicio) { width: min(760px, 96vw); }
+.ejercicio-con-imagen { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; align-items: start; }
+.columna-imagen { display: grid; gap: 8px; }
+.columna-imagen .acciones-fila { display: flex; gap: 6px; flex-wrap: wrap; }
+.imagen-ejercicio-grande { width: 220px; height: 165px; object-fit: contain; border-radius: 12px; border: 1px solid var(--linea); background: #fff; }
+@media (max-width: 640px) {
+  .ejercicio-con-imagen { grid-template-columns: minmax(0, 1fr); }
+  .ejercicios-doc > li.con-imagen { grid-template-columns: 32px minmax(0, 1fr); }
+  .ejercicios-doc > li.con-imagen .imagen-ejercicio-doc { grid-column: 2; }
+}
 .indicaciones-doc { background: var(--fondo); border-radius: 10px; padding: 12px 14px; }
 @media print {
   .num-ejercicio { background: none; color: #000; border: 1.5px solid #000; }
@@ -1361,3 +1397,9 @@ dialog:has(.form-dieta), dialog:has(.documento-dieta) { width: min(860px, 96vw);
 .elegir-revision .campo-fecha { width: auto; flex: 0 1 360px; }
 .elegir-revision .campo-fecha .f-mes { min-width: 130px; }
 .elegir-revision .campo-fecha .f-dia { flex-basis: 92px; width: 92px; }
+
+/* D5: historial del programa anterior en la ficha */
+.lista-anterior { list-style: none; margin: 8px 0 0; padding: 0; max-height: 320px; overflow-y: auto; }
+.lista-anterior li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--linea-suave); }
+.lista-anterior li > span:first-child { display: flex; flex-direction: column; min-width: 0; }
+.lista-anterior .num { font-variant-numeric: tabular-nums; white-space: nowrap; }

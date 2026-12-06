@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 1
-miembros: 103
+miembros: 105
 cohesion: 0.06
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 1 · knowledge/sectores · Registro de fuentes y Legal y privacidad
 
-103 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
+105 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
 
 ## Documentos
 
@@ -18,20 +18,21 @@ tags:
 - [[knowledge/sectores/especialista-sectorial|Coordinación sectorial y seguros]]
 - [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
 - [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
-- [[knowledge/agentes/seg|Coordinación sectorial · Seguros]]
 - [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
 - [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
 - [[knowledge/sectores/seguros/excepciones|Catálogo de excepciones al abrir un siniestro]]
 - [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
+- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
 - [[knowledge/sectores/seguros/normas|Normas para abrir un siniestro en una correduría]]
+- [[precedents/README|Biblioteca de precedentes]]
 - [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
 - [[knowledge/agentes/cump|Cumplimiento normativo]]
 - [[knowledge/sectores/priorizacion|Priorización de sectores]]
 - [[docs/fuentes/Marco_Integral_Legal_Ciberseguridad_IA_Espana_UE_2026-11-16|Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16]]
 - [[knowledge/sectores/seguros/README|Paquete de dominio · seguros y corredurías]]
 - [[knowledge/sectores/README|Sectores]]
-- [[knowledge/sectores/seguros/glosario-siniestros|Glosario de siniestros]]
 - [[governance/legal/borradores/README|Borradores legales para abogado (D1)]]
+- [[knowledge/sectores/seguros/glosario-siniestros|Glosario de siniestros]]
 - [[processes/examenes-puestos/bib/salidas/c1-A|Ficha de conocimiento: plazo para comunicar un siniestro]]
 - [[governance/legal/borradores/02-encargo-tratamiento|Contrato de encargo del tratamiento (art. 28 RGPD) · BORRADOR PARA ABOGADO]]
 - [[governance/legal/borradores/04-anexo-uso-ia|Anexo de uso de inteligencia artificial · BORRADOR PARA ABOGADO]]
@@ -44,8 +45,8 @@ tags:
 - [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
 - [[governance/socios/README|Decisiones de los socios (borradores)]]
 - [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
-- [[processes/examenes-puestos/bib/salidas/c1-B|Ficha de conocimiento: plazo para comunicar un siniestro]]
 - [[knowledge/plantillas/ficha-fuente|Ficha-fuente]]
+- [[processes/examenes-puestos/bib/salidas/c1-B|Ficha de conocimiento: plazo para comunicar un siniestro]]
 - [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
 - [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
 - [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
@@ -63,6 +64,7 @@ tags:
 ## Fuentes
 
 - [[knowledge/grafo/fuentes/UE-RIA-OMNIBUS|UE-RIA-OMNIBUS · Reglamento (UE) 2026/1744 (ómnibus digital sobre IA), que modifica el Reglamento (UE) 2024/1689]]
+- [[knowledge/grafo/fuentes/DORA-CNMV|DORA-CNMV · Preguntas frecuentes sobre el Reglamento (UE) 2022/2554 (DORA)]]
 - [[knowledge/grafo/fuentes/LCS-50-1980|LCS-50-1980 · Ley 50/1980, de Contrato de Seguro]]
 - [[knowledge/grafo/fuentes/INE-TIC-2026|INE-TIC-2026 · Encuesta sobre el uso de TIC y del comercio electrónico en las empresas, año 2025 y primer trimestre de 2026]]
 - [[knowledge/grafo/fuentes/NIS2-DIRECTIVA|NIS2-DIRECTIVA · Directiva (UE) 2022/2555 (NIS2)]]
@@ -121,4 +123,4 @@ tags:
 - [[knowledge/grafo/fuentes/UC3M-PACTOS|UC3M-PACTOS · Guía de los tipos de cláusulas en los pactos de socios en S.A. y S.L.]]
 - [[knowledge/grafo/fuentes/CCS-MEDIADOR|CCS-MEDIADOR · Aprendizajes del CCS en la gestión de catástrofes]]
 - [[knowledge/grafo/fuentes/DGT-MANUAL-SEGURO-2026|DGT-MANUAL-SEGURO-2026 · DGT, manual X «Seguro del automóvil»]]
-- [[knowledge/grafo/fuentes/NIS2-ANTEPROYECTO|NIS2-ANTEPROYECTO · Anteproyecto de Ley de Coordinación y Gobernanza de la Ciberseguridad]]
+- … y 1 más

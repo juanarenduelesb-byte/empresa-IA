@@ -1,23 +1,24 @@
 ---
 tipo: "mapa"
 comunidad: 3
-miembros: 81
-cohesion: 0.08
+miembros: 80
+cohesion: 0.09
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 3 · knowledge/agentes · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Director financiero
 
-81 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+80 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
 - [[knowledge/agentes/cfo|Director financiero]]
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
 - [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
-- [[knowledge/agentes/ase|Experto en asesorías y despachos]]
+- [[knowledge/agentes/seg|Coordinación sectorial · Seguros]]
 - [[knowledge/agentes/admj|Administración]]
+- [[knowledge/agentes/ase|Experto en asesorías y despachos]]
 - [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
 - [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
 - [[knowledge/agentes/prov|Proveedores]]
@@ -30,12 +31,12 @@ tags:
 - [[docs/33-fase1-tareas|Fase 1 del mandato de agentes · Lista de trabajo]]
 - [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
 - [[knowledge/agentes/dec|Registro de decisiones]]
-- [[knowledge/agentes/sal|Experto en sanidad privada]]
 - [[negocio/_texto/knowledge/administracion-finanzas/hojas/precio-y-caja.xlsx|precio-y-caja.xlsx]]
+- [[knowledge/agentes/sal|Experto en sanidad privada]]
 - [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
 - [[knowledge/agentes/fin|Costes]]
-- [[knowledge/agentes/fnz|Experto en servicios financieros]]
 - [[knowledge/agentes/logi|Experto en logística]]
+- [[knowledge/agentes/fnz|Experto en servicios financieros]]
 - [[knowledge/agentes/ind|Experto en industria]]
 - [[knowledge/administracion-finanzas/README|Administración y finanzas]]
 - [[claude/habilidades/mapa-obligaciones|Mapa de obligaciones]]
@@ -75,7 +76,6 @@ tags:
 - [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
 - [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
 - [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
-- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
 - [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
 
 ## Habilidades
@@ -86,7 +86,6 @@ tags:
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/DORA-CNMV|DORA-CNMV · Preguntas frecuentes sobre el Reglamento (UE) 2022/2554 (DORA)]]
 - [[knowledge/grafo/fuentes/VERIFACTU-RDL43|VERIFACTU-RDL43 · Real Decreto-ley 43/2026: aplazamiento de la adaptación de los sistemas informáticos de facturación (Verifactu)]]
 - [[knowledge/grafo/fuentes/AEAT-FACTURA-CAL|AEAT-FACTURA-CAL · Factura electrónica obligatoria: calendario de implantación]]
 - [[knowledge/grafo/fuentes/VERIFACTU-RDL15|VERIFACTU-RDL15 · Real Decreto-ley 15/2025, de 2 de diciembre (modifica el RD 1007/2023: plazos de Verifactu)]]

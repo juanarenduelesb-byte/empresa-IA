@@ -7,15 +7,15 @@ tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 8 · servicios/clinicas-y-centros · Programa de Clínicas y centros y Lista de terminado: Clínicas y centros
+# Comunidad 8 · servicios/clinicas-y-centros · Programa de Clínicas y centros y Informe de la mañana · 05/12/2026
 
 53 nodos agrupados por el algoritmo de Louvain. Cohesión 0.2.
 
 ## Documentos
 
 - [[servicios/clinicas-y-centros/programa/README|Programa de Clínicas y centros]]
-- [[servicios/clinicas-y-centros/TERMINADO|Lista de terminado: Clínicas y centros]]
 - [[docs/informes/2026-12-05|Informe de la mañana · 05/12/2026]]
+- [[servicios/clinicas-y-centros/TERMINADO|Lista de terminado: Clínicas y centros]]
 - [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
 - [[docs/informes/2026-12-03|Informe de la mañana · 03/12/2026]]
 - [[knowledge/estudios/README|Estudios]]
@@ -25,34 +25,34 @@ tags:
 - [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
-- [[servicios/oficios/TERMINADO|Lista de terminado: Oficios]]
 - [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
+- [[servicios/oficios/TERMINADO|Lista de terminado: Oficios]]
+- [[servicios/clinicas-y-centros/estetica/README|Estética]]
 - [[servicios/clinicas-y-centros/dental/README|Dental]]
 - [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
-- [[servicios/clinicas-y-centros/estetica/README|Estética]]
 - [[servicios/README|Servicios: programas por sector]]
 - [[servicios/clinicas-y-centros/nutricion/README|Nutrición]]
+- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
 - [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
-- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
 - [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
+- [[servicios/clinicas-y-centros/veterinaria/README|Veterinaria]]
 - [[servicios/clinicas-y-centros/peluqueria/README|Peluquería]]
 - [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
-- [[servicios/clinicas-y-centros/veterinaria/README|Veterinaria]]
 - [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
 - [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
 - [[servicios/complementos-ia/TERMINADO|Lista de terminado: Complementos con IA]]
+- [[servicios/clinicas-y-centros/fit/README|Fit]]
 - [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
 - [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
 - [[servicios/oficios/taller/README|Taller]]
-- [[servicios/clinicas-y-centros/fit/README|Fit]]
 - [[servicios/oficios/README|Oficios]]
 - [[servicios/oficios/alojamientos/README|Alojamientos]]
 - [[servicios/oficios/concesionario/README|Concesionario]]
 - [[servicios/oficios/reformas/README|Reformas]]
-- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
 - [[servicios/empresas-y-autonomos/README|Empresas y autónomos]]
+- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[servicios/complementos-ia/README|Complementos con IA]]
 - [[servicios/clinicas-y-centros/ESTILO|Guía de estilo del programa de centros]]
 - [[negocio/comercial/README|Comercial]]

@@ -76,6 +76,22 @@ class HallazgoTratamiento(_Estricto):
     con_cara: bool = False  # el tratamiento va en la cara del hallazgo (empaste); si no, en la pieza (corona)
 
 
+class PautaEjemplo(_Estricto):
+    """Vacuna o desparasitación de la cartilla (veterinaria) con un intervalo de ejemplo: lo pone cada clínica."""
+    nombre: str
+    tipo: Literal["vacuna", "desparasitacion_interna", "desparasitacion_externa"]
+    especies: list[Literal["perro", "gato", "conejo", "huron", "ave", "roedor", "reptil", "otra"]] = []
+    intervalo_dias: int = Field(ge=7, le=1825)
+    intervalo_ejemplo: bool
+
+    @field_validator("intervalo_ejemplo")
+    @classmethod
+    def _solo_ejemplo(cls, v: bool) -> bool:
+        if not v:
+            raise ValueError("Un perfil solo trae intervalos de ejemplo: intervalo_ejemplo tiene que ser true")
+        return v
+
+
 class Perfil(_Estricto):
     sector: str = Field(pattern=r"^[a-z]+$")
     nombre: str
@@ -91,6 +107,8 @@ class Perfil(_Estricto):
     # Dental: qué tratamiento propone cada hallazgo del odontograma al pasarlo al plan (caries → Empaste).
     hallazgo_tratamiento: dict[str, HallazgoTratamiento] = {}
     zonas_fotos: list[str] = []  # zonas que se proponen al subir una foto (dental: sonrisa, arcadas…)
+    pautas: list[PautaEjemplo] = []  # veterinaria: vacunas y desparasitaciones de la cartilla (V1)
+    nota_pautas: str | None = None
 
     @model_validator(mode="after")
     def _consentimientos_conocidos(self):
@@ -222,4 +240,8 @@ def iniciar_centro(
                     "INSERT INTO producto (nombre, precio_cent, stock_minimo) VALUES (?, ?, ?)",
                     (pr.nombre, pr.precio_cent, pr.stock_minimo),
                 )
+        if "cartilla" in perfil.modulos:  # las pautas hacen falta para apuntar dosis, con ejemplos o sin ellos
+            from .animales import sembrar_pautas
+
+            sembrar_pautas(conn, perfil.pautas)
     return perfil

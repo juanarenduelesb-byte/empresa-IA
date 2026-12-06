@@ -1,0 +1,34 @@
+{
+  "sector": "veterinaria",
+  "nombre": "Clínica veterinaria",
+  "sala": {"singular": "consulta", "plural": "consultas", "por_defecto": 2},
+  "agenda_por": "profesional_y_sala",
+  "nota_precios": "Precios inventados para la demo. Cada clínica pone los suyos.",
+  "nota_iva": "Propuesta sin revisar: la asistencia veterinaria a animales de compañía y la venta de pienso y antiparasitarios llevan el IVA general. Cada clínica lo confirma con su asesor fiscal.",
+  "servicios": [
+    {"nombre": "Consulta", "duracion_min": 20, "precio_cent": 3500, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Revisión", "duracion_min": 15, "precio_cent": 2000, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Vacunación", "duracion_min": 15, "precio_cent": 4000, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Desparasitación", "duracion_min": 10, "precio_cent": 1500, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Implantación de chip", "duracion_min": 15, "precio_cent": 3500, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Consulta de urgencia", "duracion_min": 30, "precio_cent": 6000, "precio_ejemplo": true, "necesita_sala": true}
+  ],
+  "productos": [],
+  "campos_ficha": [
+    {"clave": "como_nos_conocio", "etiqueta": "Cómo nos conoció", "tipo": "opcion", "opciones": ["Recomendación", "Paso por delante", "Internet", "Protectora", "Otro"]}
+  ],
+  "modulos": ["agenda", "clientes", "bonos", "caja", "consentimientos", "avisos", "animales", "cartilla"],
+  "consentimientos": ["Comunicaciones comerciales"],
+  "nota_pautas": "Intervalos de ejemplo para la demo, no una recomendación: cada clínica pone los suyos según la ficha técnica de cada producto, su criterio y la norma de su comunidad autónoma (la periodicidad de la rabia la fija cada comunidad).",
+  "pautas": [
+    {"nombre": "Rabia", "tipo": "vacuna", "especies": ["perro", "gato", "huron"], "intervalo_dias": 365, "intervalo_ejemplo": true},
+    {"nombre": "Polivalente del perro (con leptospirosis)", "tipo": "vacuna", "especies": ["perro"], "intervalo_dias": 365, "intervalo_ejemplo": true},
+    {"nombre": "Tos de las perreras", "tipo": "vacuna", "especies": ["perro"], "intervalo_dias": 365, "intervalo_ejemplo": true},
+    {"nombre": "Trivalente felina", "tipo": "vacuna", "especies": ["gato"], "intervalo_dias": 365, "intervalo_ejemplo": true},
+    {"nombre": "Leucemia felina", "tipo": "vacuna", "especies": ["gato"], "intervalo_dias": 365, "intervalo_ejemplo": true},
+    {"nombre": "Mixomatosis y enfermedad hemorrágica", "tipo": "vacuna", "especies": ["conejo"], "intervalo_dias": 365, "intervalo_ejemplo": true},
+    {"nombre": "Desparasitación interna", "tipo": "desparasitacion_interna", "especies": [], "intervalo_dias": 90, "intervalo_ejemplo": true},
+    {"nombre": "Desparasitación externa mensual", "tipo": "desparasitacion_externa", "especies": ["perro", "gato", "huron", "conejo"], "intervalo_dias": 30, "intervalo_ejemplo": true},
+    {"nombre": "Collar antiparasitario", "tipo": "desparasitacion_externa", "especies": ["perro", "gato"], "intervalo_dias": 180, "intervalo_ejemplo": true}
+  ]
+}

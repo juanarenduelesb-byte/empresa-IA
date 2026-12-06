@@ -45,6 +45,7 @@ NOMBRES_DEMO = {
     "fisio": "Clínica de Fisioterapia Demo (inventada)",
     "psicologia": "Centro de Psicología Demo (inventado)",
     "nutricion": "Consulta de Nutrición Demo (inventada)",
+    "veterinaria": "Clínica Veterinaria Demo (inventada)",
 }
 
 
@@ -337,6 +338,8 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
         _demo_fisio(conn, rnd, ahora, profesionales, perfil.sector, carpeta_archivos)
     elif "notas_sesion" in perfil.modulos:
         _demo_estetica(conn, rnd, ahora, profesionales, carpeta_archivos)
+    if "animales" in perfil.modulos:
+        _demo_veterinaria(conn, rnd, ahora)
     if "odontograma" in perfil.modulos:
         _demo_dental(conn, rnd, ahora, profesionales, carpeta_archivos)
     _demo_gastos(conn, ahora, carpeta_archivos)
@@ -1274,3 +1277,116 @@ def _demo_nutricion(conn: sqlite3.Connection, rnd, ahora: datetime, sector: str)
         revisiones.apuntar(conn, cl, recepcion, (ahora.date() + timedelta(days=1 + k)).isoformat(),
                            con_persona_id=revisiones.actual(conn, cl)["con_persona_id"],
                            nota="Llamó para adelantarla (dato inventado).", momento=ahora - timedelta(hours=2))
+
+
+# --- Veterinaria (V1): animales, pesos, cartilla e historia, todo inventado -------------------------------------
+
+ANIMALES_DEMO = {  # especie: (nombres, razas, peso adulto en kg (mínimo, máximo))
+    "perro": (["Toby", "Luna", "Coco", "Rocky", "Kira", "Bimba", "Max", "Nala", "Thor", "Lola", "Brownie", "Canela"],
+              ["Mestizo", "Labrador retriever", "Yorkshire terrier", "Beagle", "Bodeguero andaluz", "Galgo español",
+               "Border collie", "Golden retriever"], (5.0, 32.0)),
+    "gato": (["Misi", "Simba", "Nube", "Michi", "Olivia", "Tigre", "Mora", "Pipa"],
+             ["Común europeo", "Siamés", "Persa", "Común europeo"], (3.2, 6.0)),
+    "conejo": (["Copito", "Pelusa"], ["Belier enano"], (1.4, 2.2)),
+    "huron": (["Chispa"], [None], (0.8, 1.6)),
+    "ave": (["Kiwi"], ["Agapornis"], (0.04, 0.06)),
+}
+VACUNAS_DEMO = {"perro": ["Rabia", "Polivalente del perro (con leptospirosis)"], "gato": ["Trivalente felina"],
+                "conejo": ["Mixomatosis y enfermedad hemorrágica"], "huron": ["Rabia"], "ave": []}
+HISTORIAS_VET_DEMO = [
+    {"motivo": "Revisión anual y vacunas", "antecedentes": "Sin enfermedades conocidas. Adoptado de una protectora.",
+     "alergias": "Ninguna conocida", "habitos": "Pienso seco dos veces al día, tres paseos.",
+     "exploracion": "Buen estado general. Sarro leve en premolares.", "objetivos": "Limpieza de boca en primavera."},
+    {"motivo": "Cojea de la pata trasera derecha desde hace una semana", "alergias": "Amoxicilina (vómitos)",
+     "medicacion": "Antiinflamatorio cinco días (dato inventado)", "exploracion": "Dolor a la flexión de rodilla.",
+     "objetivos": "Reposo y revisión en diez días."},
+    {"motivo": "Picor y se rasca las orejas", "antecedentes": "Otitis el invierno pasado.",
+     "alergias": "Ninguna conocida", "exploracion": "Cerumen oscuro en el oído izquierdo.",
+     "objetivos": "Limpieza y gotas; revisión en dos semanas."},
+]
+
+
+def _demo_veterinaria(conn: sqlite3.Connection, rnd, ahora: datetime) -> None:
+    """Clínica veterinaria creíble: cada cliente con uno o dos animales (sobre todo perros y gatos), su peso a lo
+    largo del año, la cartilla con vacunas y desparasitaciones (unas al día, otras que tocan este mes y alguna
+    vencida, una ya avisada), alergias, historia de unos cuantos y un animal de baja. Cada cita es de uno de los
+    animales de su dueño. Los chips empiezan por 999, el código que la norma ISO reserva para pruebas."""
+    from . import animales, historia
+
+    hoy = ahora.date()
+    profesionales = [f["id"] for f in conn.execute("SELECT id FROM persona WHERE tiene_agenda = 1 ORDER BY id")]
+    recepcion = conn.execute("SELECT id FROM persona WHERE rol = 'recepcion' ORDER BY id").fetchone()["id"]
+    pautas = {p["nombre"]: p for p in animales.pautas(conn)}
+    clientes = [f["id"] for f in conn.execute("SELECT id FROM cliente ORDER BY id")]
+    usados: set[str] = set()
+    por_cliente: dict[int, list[int]] = {}
+    n_animal = 0
+    for i, cl in enumerate(clientes):
+        for _ in range(2 if i % 4 == 1 else 1):
+            n_animal += 1
+            especie = ("perro" if n_animal % 20 in (1, 2, 4, 6, 7, 9, 11, 12, 14, 16, 17)
+                       else "gato" if n_animal % 20 not in (3, 13, 19) else ("conejo", "huron", "ave")[n_animal % 3])
+            nombres, razas, (pmin, pmax) = ANIMALES_DEMO[especie]
+            nombre = next((x for x in rnd.sample(nombres, len(nombres)) if x not in usados), rnd.choice(nombres))
+            usados.add(nombre)
+            if len(usados) >= sum(len(v[0]) for v in ANIMALES_DEMO.values()):
+                usados.clear()
+            joven = n_animal % 9 == 5  # algún cachorro o gatito que todavía crece
+            nacio = hoy - timedelta(days=rnd.randint(70, 150) if joven else rnd.randint(400, 4800))
+            aid = animales.crear(conn, cl, {
+                "nombre": nombre, "especie": especie, "raza": rnd.choice(razas),
+                "sexo": rnd.choice(("macho", "hembra")),
+                "esterilizado": not joven and rnd.random() < .6, "fecha_nacimiento": nacio.isoformat(),
+                "nacimiento_aprox": n_animal % 7 == 3,
+                "chip": f"999{n_animal:012d}" if especie in ("perro", "gato", "huron") else None,
+                "color": rnd.choice(("Negro", "Canela", "Blanco y negro", "Atigrado", "Gris", "Tricolor")),
+                "alergias": "Amoxicilina" if n_animal in (2, 15) else "Pollo (picor)" if n_animal == 8 else None,
+            }, momento=ahora)
+            por_cliente.setdefault(cl, []).append(aid)
+            # Peso: cuatro o cinco pesadas en el último año; el joven crece, el adulto varía poco.
+            adulto = round(rnd.uniform(pmin, pmax), 2)
+            for j, dias in enumerate(sorted(rnd.sample(range(5, 360), rnd.randint(3, 5)), reverse=True)):
+                dia = hoy - timedelta(days=dias)
+                if dia < nacio + timedelta(days=50):
+                    continue
+                if joven:
+                    peso = adulto * min(1, (dia - nacio).days / 300) * .9 + adulto * .05
+                else:
+                    peso = adulto * (1 + rnd.uniform(-.06, .06) + (.03 if j > 2 and n_animal % 5 == 0 else 0))
+                animales.pesar(conn, aid, profesionales[(n_animal + j) % len(profesionales)],
+                               round(max(peso, .02), 2 if peso < 10 else 1), fecha=dia.isoformat(),
+                               momento=ahora - timedelta(days=dias))
+            # Cartilla: la última dosis de cada vacuna y desparasitación. Unas tocan este mes y alguna está vencida.
+            vet = profesionales[n_animal % len(profesionales)]
+            for v, nombre_pauta in enumerate(VACUNAS_DEMO[especie]):
+                if joven:
+                    continue
+                desfase = (n_animal * 7 + v * 11) % 40 - 12  # entre 12 días vencida y 27 por venir
+                dia = hoy - timedelta(days=365 - desfase) if (n_animal + v) % 3 == 0 else \
+                    hoy - timedelta(days=rnd.randint(60, 300))
+                animales.aplicar(conn, aid, pautas[nombre_pauta]["id"], vet, fecha=dia.isoformat(),
+                                 lote=f"DEMO-{rnd.randint(1000, 9999)}", momento=ahora)
+            if especie != "ave":
+                dia = hoy - timedelta(days=(n_animal * 13) % 100 + 1)
+                animales.aplicar(conn, aid, pautas["Desparasitación interna"]["id"], vet, fecha=dia.isoformat(),
+                                 momento=ahora)
+            if especie == "perro" and n_animal % 3 == 1:
+                dia = hoy - timedelta(days=(n_animal * 5) % 40 + 1)
+                animales.aplicar(conn, aid, pautas["Desparasitación externa mensual"]["id"], vet,
+                                 fecha=dia.isoformat(), producto="Pipeta (marca inventada)", momento=ahora)
+            if n_animal % 6 == 2:
+                datos_h = dict(HISTORIAS_VET_DEMO[n_animal % len(HISTORIAS_VET_DEMO)])
+                alergia = conn.execute("SELECT alergias FROM animal WHERE id = ?", (aid,)).fetchone()[0]
+                datos_h["alergias"] = alergia or datos_h.get("alergias")  # la historia dice lo mismo que la ficha
+                historia.guardar(conn, aid, vet, datos_h, momento=ahora - timedelta(days=30), animal=True)
+    # Una dosis de este mes ya avisada por recepción, y un animal de baja (su historia se queda).
+    lista = animales.del_mes(conn, hoy)
+    if lista:
+        animales.marcar_avisado(conn, lista[0]["dosis_id"], recepcion, momento=ahora - timedelta(days=2))
+    ultimo = por_cliente[clientes[-1]][-1]
+    animales.cambiar(conn, ultimo, {"baja": "fallecido"}, hoy - timedelta(days=40))
+    # Cada cita es de un animal de su dueño (con dos animales, se alternan).
+    for f in conn.execute("SELECT id, cliente_id FROM cita ORDER BY id").fetchall():
+        suyos = [a for a in por_cliente.get(f["cliente_id"], []) if a != ultimo] or por_cliente.get(f["cliente_id"])
+        if suyos:
+            conn.execute("UPDATE cita SET animal_id = ? WHERE id = ?", (suyos[f["id"] % len(suyos)], f["id"]))

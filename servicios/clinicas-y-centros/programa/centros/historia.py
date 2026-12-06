@@ -39,40 +39,49 @@ def _limpio(valor: str | None, etiqueta: str, maximo: int) -> str | None:
     return valor
 
 
+def _destino(animal: bool) -> tuple[str, str]:
+    """Tabla y columna de la historia: la del cliente o (veterinaria, V1) la de cada animal."""
+    return ("historia_animal", "animal_id") if animal else ("historia_clinica", "cliente_id")
+
+
 def guardar(conn: sqlite3.Connection, cliente_id: int, persona_id: int, datos: dict,
-            momento: datetime | None = None) -> int:
-    """Guarda una versión nueva de la valoración. Si no cambia nada respecto a la última, no crea otra."""
-    if not conn.execute("SELECT 1 FROM cliente WHERE id = ?", (cliente_id,)).fetchone():
-        raise NoEncontrado(f"No existe el cliente {cliente_id}.")
+            momento: datetime | None = None, animal: bool = False) -> int:
+    """Guarda una versión nueva de la valoración. Si no cambia nada respecto a la última, no crea otra.
+
+    Con `animal=True`, `cliente_id` es el id del animal y la historia es la suya (veterinaria)."""
+    tabla, columna = _destino(animal)
+    if not conn.execute(f"SELECT 1 FROM {'animal' if animal else 'cliente'} WHERE id = ?", (cliente_id,)).fetchone():
+        raise NoEncontrado(f"No existe el {'animal' if animal else 'cliente'} {cliente_id}.")
     desconocidas = set(datos) - {c for c, _, _ in CAMPOS}
     if desconocidas:
         raise DatoNoValido(f"La historia no tiene el apartado «{sorted(desconocidas)[0]}».")
     valores = {c: _limpio(datos.get(c), e, m) for c, e, m in CAMPOS}
     if not any(valores.values()):
         raise DatoNoValido("Escribe al menos un apartado de la historia.")
-    ultima = actual(conn, cliente_id)
+    ultima = actual(conn, cliente_id, animal)
     if ultima and all(ultima[c] == valores[c] for c, _, _ in CAMPOS):
         return ultima["id"]
     version = (ultima["version"] + 1) if ultima else 1
     return conn.execute(
-        "INSERT INTO historia_clinica (cliente_id, version, persona_id, momento, " + ", ".join(c for c, _, _ in CAMPOS)
+        f"INSERT INTO {tabla} ({columna}, version, persona_id, momento, " + ", ".join(c for c, _, _ in CAMPOS)
         + ") VALUES (?, ?, ?, ?" + ", ?" * len(CAMPOS) + ")",
         (cliente_id, version, persona_id, (momento or datetime.now()).isoformat(timespec="seconds"),
          *[valores[c] for c, _, _ in CAMPOS])).lastrowid
 
 
-_SELECT = ("SELECT h.*, p.nombre AS persona FROM historia_clinica h JOIN persona p ON p.id = h.persona_id"
-           " WHERE h.cliente_id = ?")
+def _select(animal: bool) -> str:
+    tabla, columna = _destino(animal)
+    return f"SELECT h.*, p.nombre AS persona FROM {tabla} h JOIN persona p ON p.id = h.persona_id WHERE h.{columna} = ?"
 
 
-def actual(conn: sqlite3.Connection, cliente_id: int) -> dict | None:
-    fila = conn.execute(_SELECT + " ORDER BY h.version DESC LIMIT 1", (cliente_id,)).fetchone()
+def actual(conn: sqlite3.Connection, cliente_id: int, animal: bool = False) -> dict | None:
+    fila = conn.execute(_select(animal) + " ORDER BY h.version DESC LIMIT 1", (cliente_id,)).fetchone()
     return dict(fila) if fila else None
 
 
-def versiones(conn: sqlite3.Connection, cliente_id: int) -> list[dict]:
+def versiones(conn: sqlite3.Connection, cliente_id: int, animal: bool = False) -> list[dict]:
     """Todas las versiones, la más reciente primero, con qué apartados cambiaron respecto a la anterior."""
-    filas = [dict(f) for f in conn.execute(_SELECT + " ORDER BY h.version", (cliente_id,))]
+    filas = [dict(f) for f in conn.execute(_select(animal) + " ORDER BY h.version", (cliente_id,))]
     anterior: dict | None = None
     for f in filas:
         f["cambios"] = [e for c, e, _ in CAMPOS if (anterior or {}).get(c) != f[c]]

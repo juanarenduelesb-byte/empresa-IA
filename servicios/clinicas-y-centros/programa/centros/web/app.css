@@ -1403,3 +1403,46 @@ dialog:has(.form-dieta), dialog:has(.documento-dieta) { width: min(860px, 96vw);
 .lista-anterior li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--linea-suave); }
 .lista-anterior li > span:first-child { display: flex; flex-direction: column; min-width: 0; }
 .lista-anterior .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- veterinaria (V1): animales del cliente, peso, cartilla y «Vacunas de este mes» ---------- */
+.bloque-animales { display: flex; flex-direction: column; gap: 16px; }
+.bloque-animales > .tarjeta { margin-bottom: 0; }
+.lista-animales { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.tarjeta-animal { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; text-align: left; padding: 12px 14px; border: 1px solid var(--linea); border-radius: 12px; background: var(--papel); color: var(--tinta); cursor: pointer; min-height: 64px; }
+.tarjeta-animal:hover { border-color: var(--acento); }
+.tarjeta-animal.elegido { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); background: var(--acento-claro); }
+.tarjeta-animal.de-baja { opacity: .7; }
+.tarjeta-animal > .pastilla, .tarjeta-animal > .aviso-mini { grid-column: 2; justify-self: start; white-space: normal; }
+.datos-animal { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.datos-animal strong { font-size: 1.02rem; }
+.icono-especie { font-size: 1.6rem; line-height: 1; grid-row: span 3; align-self: start; }
+.icono-especie.grande { font-size: 2.4rem; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; background: var(--acento-claro); }
+.cabecera-animal { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: start; margin-bottom: 0; }
+.cabecera-animal h2 { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 2px; font-size: 1.3rem; }
+.cabecera-animal .alerta { margin: 6px 0 0; }
+.datos-animal-lista { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 10px 0 0; font-size: .9rem; }
+.datos-animal-lista dt { color: var(--tenue); }
+.datos-animal-lista dd { margin: 0; }
+.cifra-chip { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.detalle-animal { display: flex; flex-direction: column; gap: 16px; }
+.lista-proximas { list-style: none; margin: 0; padding: 0; }
+.lista-proximas li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--linea-suave); }
+.lista-proximas li:last-child { border-bottom: 0; }
+.lista-proximas li > div:first-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cuando-dosis { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; text-align: right; }
+.cuando-dosis .boton { margin-top: 2px; }
+.lista-visitas { list-style: none; margin: 0; padding: 0; font-size: .92rem; }
+.lista-visitas li { padding: 6px 0; border-bottom: 1px solid var(--linea-suave); }
+.lista-visitas li:last-child { border-bottom: 0; }
+.columna-hoy { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.columna-hoy > .tarjeta { margin-bottom: 0; }
+.vacunas-mes .titulo-bloque { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.form-dosis .casilla, .form-animal .casilla { align-self: end; min-height: 44px; }
+@media (max-width: 760px) {
+  .cabecera-animal { grid-template-columns: auto minmax(0, 1fr); }
+  .cabecera-animal .acciones-cabecera { grid-column: 1 / -1; }
+  .lista-proximas li { grid-template-columns: 1fr; }
+  .cuando-dosis { align-items: flex-start; text-align: left; }
+}
+.acciones-fila input.corto { width: 90px; }
+tr.retirado { opacity: .6; }

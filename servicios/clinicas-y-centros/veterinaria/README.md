@@ -2,7 +2,7 @@
 
 Programa para clínicas veterinarias. Familia: [Clínicas y centros](../README.md).
 
-- **Estado:** idea analizada. No hay código todavía.
+- **Estado:** en construcción (06/12/2026): animales con peso e historia, cita de un animal y cartilla con aviso por WhatsApp (V1, ver el [README del programa](../programa/README.md#veterinaria-i-v1-0612)). Faltan quirófano, autorizaciones, caja con pienso (V2) y la demo completa con guía (V3).
 - **Referencia del mercado:** el competidor analizado lo vende a 1.490 € + IVA, pago único (03/12/2026). **Nuestro precio lo fija Álvaro** en `negocio/finanzas/precios/`; esta cifra es solo orientación.
 - **Orden de construcción:** 8 de 8 en la familia.
 - **Datos sensibles:** Media: datos del dueño; los del animal no son datos personales.

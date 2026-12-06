@@ -197,17 +197,19 @@ def crear_cita(
     sala_id: int | None = None,
     notas: str | None = None,
     forzar_horario: bool = False,
+    animal_id: int | None = None,
 ) -> int:
-    """Crea la cita si la persona y la sala están libres. La duración sale del servicio."""
+    """Crea la cita si la persona y la sala están libres. La duración sale del servicio. En veterinaria lleva el
+    animal (la base comprueba que sea del cliente)."""
     with transaccion(conn):  # BEGIN IMMEDIATE: nadie más escribe entre comprobar y guardar
         if not conn.execute("SELECT 1 FROM cliente WHERE id = ?", (cliente_id,)).fetchone():
             raise NoEncontrado(f"No existe el cliente {cliente_id}.")
         servicio = _servicio(conn, servicio_id)
         ini, fin = _validar_hueco(conn, persona_id, sala_id, servicio, a_fecha(inicio), forzar_horario=forzar_horario)
         cur = conn.execute(
-            "INSERT INTO cita (cliente_id, persona_id, sala_id, servicio_id, inicio, fin, notas)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (cliente_id, persona_id, sala_id, servicio_id, ini, fin, notas),
+            "INSERT INTO cita (cliente_id, persona_id, sala_id, servicio_id, inicio, fin, notas, animal_id)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (cliente_id, persona_id, sala_id, servicio_id, ini, fin, notas, animal_id),
         )
         return cur.lastrowid
 

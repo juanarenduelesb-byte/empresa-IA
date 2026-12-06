@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 118
+miembros: 117
 cohesion: 0.08
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones
 
-118 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+117 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
@@ -17,9 +17,9 @@ tags:
 - [[DECISIONS|Registro de decisiones]]
 - [[servicios/clinicas-y-centros/programa/README|Programa de Clínicas y centros]]
 - [[docs/24-base-de-datos|Base de datos (D-023, propuesta)]]
-- [[docs/informes/2026-11-29|Informe de la mañana · 29/11/2026]]
-- [[docs/informes/2026-11-28|Informe de la mañana · 28/11/2026]]
 - [[docs/informes/2026-11-27|Informe de la mañana · 27/11/2026]]
+- [[docs/informes/2026-11-28|Informe de la mañana · 28/11/2026]]
+- [[docs/informes/2026-11-29|Informe de la mañana · 29/11/2026]]
 - [[docs/informes/2026-12-05|Informe de la mañana · 05/12/2026]]
 - [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
 - [[servicios/clinicas-y-centros/TERMINADO|Lista de terminado: Clínicas y centros]]
@@ -36,33 +36,33 @@ tags:
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[processes/versiones-instrucciones/README|Versiones de las instrucciones de los agentes (S4b)]]
 - [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
-- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
-- [[servicios/oficios/TERMINADO|Lista de terminado: Oficios]]
 - [[servicios/README|Servicios: programas por sector]]
 - [[servicios/clinicas-y-centros/dental/README|Dental]]
-- [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
+- [[servicios/oficios/TERMINADO|Lista de terminado: Oficios]]
+- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
 - [[processes/ceo-control-a/README|Banco del Control A: 25 encargos para el CEO limitado (C2)]]
-- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
 - [[servicios/clinicas-y-centros/estetica/README|Estética]]
+- [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
+- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
 - [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
 - [[servicios/clinicas-y-centros/peluqueria/README|Peluquería]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
-- [[servicios/clinicas-y-centros/nutricion/README|Nutrición]]
 - [[servicios/clinicas-y-centros/veterinaria/README|Veterinaria]]
-- [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
 - [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
 - [[servicios/complementos-ia/TERMINADO|Lista de terminado: Complementos con IA]]
-- [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
+- [[servicios/clinicas-y-centros/nutricion/README|Nutrición]]
+- [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
 - [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
+- [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
 - [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
 - [[servicios/oficios/taller/README|Taller]]
 - [[docs/informes/README|Informes de la mañana]]
+- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[servicios/clinicas-y-centros/fit/README|Fit]]
 - [[servicios/oficios/README|Oficios]]
 - [[servicios/oficios/alojamientos/README|Alojamientos]]
 - [[servicios/oficios/concesionario/README|Concesionario]]
 - [[servicios/oficios/reformas/README|Reformas]]
-- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[servicios/empresas-y-autonomos/README|Empresas y autónomos]]
 - [[servicios/clinicas-y-centros/ESTILO|Guía de estilo del programa de centros]]
 - [[servicios/complementos-ia/README|Complementos con IA]]
@@ -71,7 +71,6 @@ tags:
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-012|D-012 · Las propuestas de cambios de Claude se aceptan solas]]
 - [[knowledge/grafo/decisiones/D-027|D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio]]
 - [[knowledge/grafo/decisiones/D-033|D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios]]
 - [[knowledge/grafo/decisiones/D-019|D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo]]

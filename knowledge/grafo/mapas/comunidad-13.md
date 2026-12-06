@@ -1,40 +1,45 @@
 ---
 tipo: "mapa"
 comunidad: 13
-miembros: 13
-cohesion: 0.23
+miembros: 24
+cohesion: 0.19
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 13 · claude/habilidades · Diseño y experiencia y Diseñador de producto y experiencia (UX)
+# Comunidad 13 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo
 
-13 nodos agrupados por el algoritmo de Louvain. Cohesión 0.23.
+24 nodos agrupados por el algoritmo de Louvain. Cohesión 0.19.
 
 ## Documentos
 
-- [[knowledge/agentes/ux|Diseño y experiencia]]
-- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
-- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
-- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
-- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
-
-## Decisiones
-
-- [[knowledge/grafo/decisiones/D-007|D-007 · Nombre provisional: Varios]]
+- [[knowledge/agentes/leg|Legal y privacidad]]
+- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
+- [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
+- [[docs/fuentes/Marco_Integral_Legal_Ciberseguridad_IA_Espana_UE_2026-11-16|Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16]]
+- [[knowledge/agentes/cump|Cumplimiento normativo]]
+- [[processes/examenes-puestos/leg/salidas/c2-B|¿Es de alto riesgo el sistema de apertura de siniestros? · Correduría Ejemplo, S.L.]]
+- [[governance/legal/borradores/04-anexo-uso-ia|Anexo de uso de inteligencia artificial · BORRADOR PARA ABOGADO]]
+- [[processes/examenes-puestos/leg/salidas/c1-B|Registro de actividades de tratamiento · Apertura de siniestros con Correduría Ejemplo, S.L. (inventada)]]
+- [[processes/examenes-puestos/leg/salidas/c2-A|¿Es de «alto riesgo» el sistema de apertura de siniestros? Respuesta para revisar con el abogado]]
+- [[processes/examenes-puestos/leg/salidas/c1-A|Borrador: entrada del registro de actividades de tratamiento (RAT). Piloto de apertura de siniestros con Correduría Ejemplo]]
+- [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
+- [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
+- [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
+- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
+- [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
 
 ## Especialistas
 
-- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
-
-## Habilidades
-
-- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
-- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
-- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
+- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/LEY-ACCESIBILIDAD-11-2023|LEY-ACCESIBILIDAD-11-2023 · Ley 11/2023 (accesibilidad de productos y servicios, transpone la Directiva (UE) 2019/882)]]
-- [[knowledge/grafo/fuentes/NNG-HEURISTICAS|NNG-HEURISTICAS · 10 heurísticas de usabilidad (Jakob Nielsen)]]
-- [[knowledge/grafo/fuentes/W3C-WCAG22|W3C-WCAG22 · Web Content Accessibility Guidelines (WCAG) 2.2]]
+- [[knowledge/grafo/fuentes/UE-RIA-OMNIBUS|UE-RIA-OMNIBUS · Reglamento (UE) 2026/1744 (ómnibus digital sobre IA), que modifica el Reglamento (UE) 2024/1689]]
+- [[knowledge/grafo/fuentes/RGPD-2016-679|RGPD-2016-679 · Reglamento (UE) 2016/679, General de Protección de Datos]]
+- [[knowledge/grafo/fuentes/DORA-2022-2554|DORA-2022-2554 · Reglamento (UE) 2022/2554 (DORA), resiliencia operativa digital del sector financiero]]
+- [[knowledge/grafo/fuentes/NIS2-ES|NIS2-ES · Estado de la transposición de NIS2 en España]]
+- [[knowledge/grafo/fuentes/RIA-ART4-ALFABETIZACION|RIA-ART4-ALFABETIZACION · Reglamento de IA, artículo 4: alfabetización en IA]]
+- [[knowledge/grafo/fuentes/AEPD-RIA-ART5|AEPD-RIA-ART5 · La AEPD recuerda que ya puede actuar ante sistemas de IA]]
+- [[knowledge/grafo/fuentes/ISO-42001|ISO-42001 · ISO/IEC 42001:2023 Sistema de gestión de IA]]
+- [[knowledge/grafo/fuentes/RIA-2024-1689|RIA-2024-1689 · Reglamento (UE) 2024/1689, de inteligencia artificial]]

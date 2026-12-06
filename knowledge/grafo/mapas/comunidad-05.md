@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 5
-miembros: 67
-cohesion: 0.17
+miembros: 70
+cohesion: 0.16
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 5 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y Dependencias entre procesos
 
-67 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
+70 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
 
 ## Documentos
 
@@ -26,6 +26,7 @@ tags:
 - [[knowledge/procesos/README|Procesos y operaciones]]
 - [[processes/README|Procesos]]
 - [[processes/tests/README|Plan de pruebas de procesos]]
+- [[processes/runbooks/README|Runbooks]]
 - [[integrations/README|Integraciones]]
 - [[knowledge/comercial/README|Comercial y clientes]]
 - [[processes/definitions/README|Definiciones ejecutables]]
@@ -33,6 +34,8 @@ tags:
 - [[integrations/connectors/README|Conectores]]
 - [[integrations/tests/README|Pruebas de integración]]
 - [[processes/runbooks/caida-proveedor-ia|Caída del proveedor de IA]]
+- [[processes/runbooks/workflow-fallido|Workflow bloqueado o fallido]]
+- [[processes/runbooks/credencial-comprometida|Credencial comprometida]]
 - [[precedents/incidents/2026-11-pr1-fusionado-antes-del-ultimo-push|Incidente: PR #1 fusionado antes del último push]]
 
 ## Decisiones
@@ -55,8 +58,8 @@ tags:
 - [[processes/catalog/P11-entrega-y-cierre|P11 · Entrega y cierre]]
 - [[processes/catalog/P12-gestion-de-cambios|P12 · Gestión de cambios]]
 - [[processes/catalog/P20-seguridad-de-entradas-e-inyeccion-de-instrucciones|P20 · Seguridad de entradas e inyección de instrucciones]]
-- [[processes/catalog/P13-aprendizaje-y-actualizacion-de-la-wiki|P13 · Aprendizaje y actualización de la wiki]]
 - [[processes/catalog/P34-gestion-de-definiciones-de-proceso|P34 · Gestión de definiciones de proceso]]
+- [[processes/catalog/P13-aprendizaje-y-actualizacion-de-la-wiki|P13 · Aprendizaje y actualización de la wiki]]
 - [[processes/catalog/P04-recuperacion-de-conocimiento|P04 · Recuperación de conocimiento]]
 - [[processes/catalog/P08-ejecucion-de-tareas|P08 · Ejecución de tareas]]
 - [[processes/catalog/P14-gestion-de-permisos-y-aislamiento|P14 · Gestión de permisos y aislamiento]]

@@ -1,18 +1,19 @@
 ---
 tipo: "mapa"
 comunidad: 11
-miembros: 31
+miembros: 32
 cohesion: 0.19
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 11 · knowledge/plantillas · Bibliotecario y Bibliotecario / responsable de conocimiento
+# Comunidad 11 · knowledge/plantillas · Varios · empresa-ia y Bibliotecario
 
-31 nodos agrupados por el algoritmo de Louvain. Cohesión 0.19.
+32 nodos agrupados por el algoritmo de Louvain. Cohesión 0.19.
 
 ## Documentos
 
+- [[CLAUDE|Varios · empresa-ia]]
 - [[knowledge/agentes/bib|Bibliotecario]]
 - [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
 - [[governance/legal/borradores/05-matriz-aprobaciones|Matriz de aprobaciones · BORRADOR]]
@@ -25,8 +26,8 @@ tags:
 - [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
 - [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
 - [[knowledge/glosario/README|Glosario]]
-- [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
 - [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
+- [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
 - [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
 - [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
 - [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]

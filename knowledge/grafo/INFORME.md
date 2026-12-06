@@ -5,9 +5,9 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 6183 nodos: seccion 5337, documento 456, fuente 153, habilidad 65, decision 47, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 9544 relaciones: 61 % EXTRACTADAS (escritas en la fuente), 37 % INFERIDAS (temas compartidos, con puntuación) y 233 AMBIGUAS (para revisar).
-- 14 comunidades de temas.
+- 6203 nodos: seccion 5357, documento 456, fuente 153, habilidad 65, decision 47, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 9534 relaciones: 61 % EXTRACTADAS (escritas en la fuente), 36 % INFERIDAS (temas compartidos, con puntuación) y 233 AMBIGUAS (para revisar).
+- 16 comunidades de temas.
 
 ## Nodos centrales
 
@@ -15,7 +15,7 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 1. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 262 conexiones
 2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 191 conexiones
-3. **Registro de decisiones** (`DECISIONS.md`) · 185 conexiones
+3. **Registro de decisiones** (`DECISIONS.md`) · 186 conexiones
 4. **Índice del conocimiento de Varios** (`knowledge/INDEX.md`) · 125 conexiones
 5. **Fase 1 del mandato de agentes · Informe de cierre** (`docs/34-fase1-informe.md`) · 96 conexiones
 6. **Guia de Arranque Proyecto v1.4 Diseno Cerrado** (`docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md`) · 89 conexiones
@@ -30,87 +30,95 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
-- **Registro de fuentes** · intermediación 0.133 · une la comunidad 1 con 0, 2, 3, 4, 5, 6
-- **Trabajo nocturno de Claude** · intermediación 0.064 · une la comunidad 0 con 1, 3, 4, 5, 6, 7
-- **Registro de decisiones** · intermediación 0.059 · une la comunidad 0 con 1, 2, 3, 4, 5, 6
-- **Habilidades de los agentes** · intermediación 0.039 · une la comunidad 3 con 0, 1, 2, 4, 5, 6
-- **L2 (puerta técnica)** · intermediación 0.017 · une la comunidad 13 con 0, 1, 2, 3, 4, 5
-- **Índice del conocimiento de Varios** · intermediación 0.015 · une la comunidad 9 con 0, 1, 2, 3, 4, 5
-- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.014 · une la comunidad 7 con 0, 1, 3, 4, 5, 6
-- **Estudios** · intermediación 0.013 · une la comunidad 7 con 0, 1, 3, 4, 5, 6
-- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.013 · une la comunidad 10 con 0, 1, 3, 4, 5, 7
-- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.013 · une la comunidad 6 con 0, 1, 3, 5, 7, 9
+- **Registro de fuentes** · intermediación 0.132 · une la comunidad 2 con 0, 1, 3, 4, 5, 6
+- **Trabajo nocturno de Claude** · intermediación 0.064 · une la comunidad 3 con 1, 2, 4, 5, 6, 7
+- **Registro de decisiones** · intermediación 0.058 · une la comunidad 3 con 0, 1, 2, 4, 5, 6
+- **Habilidades de los agentes** · intermediación 0.039 · une la comunidad 1 con 0, 3, 4, 5, 6, 7
+- **L2 (puerta técnica)** · intermediación 0.017 · une la comunidad 15 con 0, 1, 2, 3, 4, 5
+- **Índice del conocimiento de Varios** · intermediación 0.015 · une la comunidad 4 con 0, 1, 2, 3, 5, 6
+- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.014 · une la comunidad 13 con 1, 2, 3, 4, 5, 6
+- **Estudios** · intermediación 0.013 · une la comunidad 6 con 1, 2, 3, 4, 5, 7
+- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.013 · une la comunidad 12 con 1, 2, 3, 4, 5, 6
+- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.013 · une la comunidad 7 con 1, 2, 3, 4, 6, 8
 
 ## Conexiones sorprendentes
 
 Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlazan. Relación INFERIDA: compruébala.
 
 - `DECISIONS.md` › D-005 — Aislamiento multi-cliente  ↔  `docs/06-seguridad-y-gobierno.md` › Multi-tenancy  [INFERIDA 0.85]
+- `docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md` › 4.1 Reintentos y operaciones duplicadas  ↔  `processes/catalog/P22-gestion-de-errores-y-reintentos.md` › 9. Entradas y salidas de cada tarea  [INFERIDA 0.85]
 - `knowledge/plantillas/entregables/02-informe-diagnostico.md` › 3.5 Riesgo  ↔  `processes/templates/proceso-cliente.md` › 4. Riesgo  [INFERIDA 0.85]
+- `DECISIONS.md` › D-043 — Envío real de los avisos por correo con el servidor del propio centro  ↔  `servicios/clinicas-y-centros/programa/README.md` › Envío real de correo (C4, 05/12)  [INFERIDA 0.85]
 - `DECISIONS.md` › D-045 — Mandato de agentes en cinco fases  ↔  `docs/32-mandato-agentes-analisis.md` › Mandato de agentes · Análisis previo a la fase 1  [INFERIDA 0.85]
-- `docs/26-web-clientes.md` › 4. Requisitos legales de la web  ↔  `knowledge/fuentes/registro.md` › LSSI-34-2002  [INFERIDA 0.85]
-- `docs/28-auditoria-agentes.md` › Criterio  ↔  `knowledge/fuentes/registro.md` › ANTHROPIC-AGENTES  [INFERIDA 0.85]
-- `docs/29-autonomia.md` › Niveles  ↔  `knowledge/fuentes/registro.md` › KNIGHT-NIVELES-AUTONOMIA  [INFERIDA 0.85]
-- `claude/habilidades/business-case.md` › Pasos  ↔  `knowledge/administracion-finanzas/direccion-financiera.md` › Metodologías y marcos  [INFERIDA 0.75]
-- `claude/habilidades/casos-sinteticos.md` › Pasos  ↔  `precedents/oficina/encargos/2026-11/2026-11-17-examen-de-25-casos-ficticios-para-atalaya-qq164.md` › Contrato de tarea del CEO  [INFERIDA 0.75]
-- `docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md` › 5. Motor de conocimiento: RAW · WIKI · SCHEMA  ↔  `knowledge/direccion/bibliotecario.md` › Fundamentos y terminología  [INFERIDA 0.75]
-- `docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md` › ANEXO · PROCESOS QUE DEBEN EXISTIR  ↔  `processes/diagrams/dependencias.md` › Dependencias entre procesos  [INFERIDA 0.75]
+- `docs/21-trabajo-nocturno.md` › Registro  ↔  `servicios/clinicas-y-centros/programa/README.md` › Qué hay  [INFERIDA 0.85]
+- `docs/21-trabajo-nocturno.md` › Registro  ↔  `servicios/clinicas-y-centros/programa/README.md` › Módulos de Peluquería y Estética (C3)  [INFERIDA 0.85]
+- `docs/21-trabajo-nocturno.md` › Registro  ↔  `servicios/clinicas-y-centros/programa/README.md` › Facturación (C5)  [INFERIDA 0.85]
+- `docs/21-trabajo-nocturno.md` › Registro  ↔  `servicios/clinicas-y-centros/programa/README.md` › Avisos, correo, comisiones y fórmulas (B3, Peluquería terminada)  [INFERIDA 0.85]
+- `docs/21-trabajo-nocturno.md` › Registro  ↔  `servicios/clinicas-y-centros/programa/README.md` › Estética terminada (B4)  [INFERIDA 0.85]
 
 ## Comunidades
 
-### 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones
+### 0 · claude/habilidades · Diseño y experiencia y Legal y privacidad
 
-Cohesión 0.08 · 111 nodos: Trabajo nocturno de Claude; Registro de decisiones; Programa de Clínicas y centros; Base de datos (D-023, propuesta); Informe de la mañana · 29/11/2026; Informe de la mañana · 28/11/2026; Informe de la mañana · 27/11/2026; Informe de la mañana · 05/12/2026 (y 103 más)
+Cohesión 0.07 · 94 nodos: Diseño y experiencia; Legal y privacidad; Diseñador de producto y experiencia (UX); Arquitecto de procesos; Jefe comercial; Director financiero; IA y evaluación; Seguridad (y 86 más)
 
-### 1 · knowledge/sectores · Registro de fuentes y Legal y privacidad
+### 1 · claude/habilidades · Jefe comercial y Habilidades de los agentes
 
-Cohesión 0.07 · 105 nodos: Registro de fuentes; Legal y privacidad; Coordinación sectorial y seguros; Varios · empresa-ia; Responsable de cumplimiento normativo; Experto en sanidad privada; Especialista legal y privacidad; Experto en servicios financieros no bancarios (y 97 más)
+Cohesión 0.06 · 86 nodos: Jefe comercial; Habilidades de los agentes; Arquitecto de procesos; Arquitecto de procesos; Éxito de cliente; Plan y seguimiento; Propuestas; Métricas (y 78 más)
 
-### 2 · claude/habilidades · Legal y privacidad y Diseño y experiencia
+### 2 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
 
-Cohesión 0.07 · 96 nodos: Legal y privacidad; Diseño y experiencia; Diseñador de producto y experiencia (UX); Arquitecto de procesos; Jefe comercial; Director financiero; IA y evaluación; Seguridad (y 88 más)
+Cohesión 0.08 · 84 nodos: Registro de fuentes; Coordinación sectorial y seguros; Experto en sanidad privada; Experto en servicios financieros no bancarios; Experto en logística y transporte; Catálogo de excepciones al abrir un siniestro; Biblioteca de precedentes; Normas para abrir un siniestro en una correduría (y 76 más)
 
-### 3 · claude/habilidades · Jefe comercial y Habilidades de los agentes
+### 3 · docs · Trabajo nocturno de Claude y Registro de decisiones
 
-Cohesión 0.07 · 84 nodos: Jefe comercial; Habilidades de los agentes; Arquitecto de procesos; Arquitecto de procesos; Éxito de cliente; Plan y seguimiento; Propuestas; P33 · Diseño y validación TO-BE (y 76 más)
+Cohesión 0.09 · 80 nodos: Trabajo nocturno de Claude; Registro de decisiones; Base de datos (D-023, propuesta); Informe de la mañana · 29/11/2026; Informe de la mañana · 28/11/2026; Informe de la mañana · 27/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a); Plan maestro: la empresa completa, sin que se escape nada (y 72 más)
 
-### 4 · knowledge/agentes · Director financiero y Experto en asesorías, gestorías y despachos
+### 4 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y Índice del conocimiento de Varios
 
-Cohesión 0.09 · 72 nodos: Director financiero; Experto en asesorías, gestorías y despachos; Administración; Experto en asesorías y despachos; P29 · Gestión de costes y capacidad; Coordinación sectorial · Seguros; Especialista en contabilidad y facturación; P27 · Gestión de proveedores y dependencias (y 64 más)
+Cohesión 0.18 · 68 nodos: Auditoría de agentes y habilidades frente a los procesos (M-040); Índice del conocimiento de Varios; Dependencias entre procesos; Mapa de autonomía por proceso, A0–A4 (M-045); P32 · Descubrimiento de procesos; Procesos y estados; P02 · Clasificación y triaje; P31 · Calificación de oportunidad (y 60 más)
 
-### 5 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y Dependencias entre procesos
+### 5 · knowledge/agentes · Director financiero y Experto en asesorías, gestorías y despachos
 
-Cohesión 0.16 · 70 nodos: Auditoría de agentes y habilidades frente a los procesos (M-040); Dependencias entre procesos; Mapa de autonomía por proceso, A0–A4 (M-045); P32 · Descubrimiento de procesos; Procesos y estados; P02 · Clasificación y triaje; P31 · Calificación de oportunidad; P38 · Gestión de despliegue por cliente (y 62 más)
+Cohesión 0.11 · 62 nodos: Director financiero; Experto en asesorías, gestorías y despachos; Administración; Experto en asesorías y despachos; P29 · Gestión de costes y capacidad; Coordinación sectorial · Seguros; Especialista en contabilidad y facturación; Director financiero (CFO) (y 54 más)
 
-### 6 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros
+### 6 · servicios/clinicas-y-centros · Programa de Clínicas y centros y Informe de la mañana · 05/12/2026
+
+Cohesión 0.16 · 58 nodos: Programa de Clínicas y centros; Informe de la mañana · 05/12/2026; Informe de la mañana · 04/12/2026; Lista de terminado: Clínicas y centros; Informe de la mañana · 03/12/2026; Estudios; Plan de noches: los 17 programas del catálogo, familia a familia; Por dónde empezar (y 50 más)
+
+### 7 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros
 
 Cohesión 0.16 · 58 nodos: Propuesta de proceso de referencia: siniestros en corredurías; Conversaciones con Coordinación sectorial · Seguros; D-011 · Construir primero, clientes desde el 15/02/2027; Guion de validación semanal: apertura de siniestros; Conversaciones con Arquitecto de procesos; Memoria de la oficina; Línea base y fichas de métricas · Atalaya; CCS · Consorcio de Compensación de Seguros: riesgos extraordinarios (y 50 más)
 
-### 7 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre
+### 8 · claude/habilidades · Backend y Arquitecto técnico
 
-Cohesión 0.11 · 57 nodos: D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Fase 1 del mandato de agentes · Informe de cierre; Estudios; Varios — repositorio maestro; Inventario documental; Fase 1 · Mejoras y examen a ciegas de los puestos; D-047 · Umbrales iniciales para todas las métricas de los puestos; Fase 1 del mandato de agentes · Lista de trabajo (y 49 más)
+Cohesión 0.11 · 48 nodos: Backend; Arquitecto técnico; Especialista en ciberseguridad; Plataforma y operaciones; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones; Arquitecto de datos e IA (y 40 más)
 
-### 8 · claude/habilidades · Backend y Especialista en ciberseguridad
+### 9 · processes/catalog · P22 · Gestión de errores y reintentos y Catálogo de procesos P01–P38
 
-Cohesión 0.1 · 52 nodos: Backend; Especialista en ciberseguridad; Arquitecto técnico; Plataforma y operaciones; Ingeniero de plataforma y operaciones (DevOps/SRE); IA y evaluación; Integraciones; Arquitecto de datos e IA (y 44 más)
+Cohesión 0.42 · 39 nodos: P22 · Gestión de errores y reintentos; Catálogo de procesos P01–P38; P28 · Gestión de incidentes; P22 · Gestión de errores y reintentos; P13 · Aprendizaje y actualización de la wiki; P12 · Gestión de cambios; P11 · Entrega y cierre; P02 · Clasificación y triaje (y 31 más)
 
-### 9 · processes/catalog · Índice del conocimiento de Varios y P22 · Gestión de errores y reintentos
+### 10 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo
 
-Cohesión 0.51 · 37 nodos: Índice del conocimiento de Varios; P22 · Gestión de errores y reintentos; Catálogo de procesos P01–P38; P28 · Gestión de incidentes; P22 · Gestión de errores y reintentos; P13 · Aprendizaje y actualización de la wiki; P12 · Gestión de cambios; P09 · Control de calidad (y 29 más)
+Cohesión 0.13 · 33 nodos: Legal y privacidad; Responsable de cumplimiento normativo; Especialista legal y privacidad; P27 · Gestión de proveedores y dependencias; Proveedores; Especialista en costes y proveedores; Cumplimiento normativo; Guía de voz (y 25 más)
 
-### 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Flujo ceo
+### 11 · knowledge/plantillas · Varios · empresa-ia y Bibliotecario
 
-Cohesión 0.38 · 31 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Flujo ceo; Ejecucion agentes; Motor conocimiento obsidian; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16; 12 · Ciclo de vida de un proyecto con cliente; Calidad gobierno; Comunicaciones estados (y 23 más)
+Cohesión 0.19 · 32 nodos: Varios · empresa-ia; Bibliotecario; Bibliotecario / responsable de conocimiento; L0 (puerta técnica); Matriz de aprobaciones · BORRADOR; Plantillas de entregables al cliente (E1); G6 (puerta de cliente); Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA) (y 24 más)
 
-### 11 · knowledge/plantillas · Bibliotecario y Bibliotecario / responsable de conocimiento
+### 12 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Flujo ceo
 
-Cohesión 0.19 · 31 nodos: Bibliotecario; Bibliotecario / responsable de conocimiento; L0 (puerta técnica); Matriz de aprobaciones · BORRADOR; Plantillas de entregables al cliente (E1); G6 (puerta de cliente); Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA); Rúbrica de calidad de entregables y listas de comprobación (C3) (y 23 más)
+Cohesión 0.4 · 30 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Flujo ceo; Ejecucion agentes; Motor conocimiento obsidian; Comunicaciones estados; 12 · Ciclo de vida de un proyecto con cliente; Calidad gobierno; Seguridad clientes (y 22 más)
 
-### 12 · claude/habilidades · CEO digital y CEO digital
+### 13 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre
 
-Cohesión 0.16 · 20 nodos: CEO digital; CEO digital; Calidad y riesgo; Responsable de decisiones y seguimiento; Especialista en calidad y riesgos; INT-GUIA · Guía de Arranque v1.4 (diseño cerrado); P09 · Control de calidad; D-006 · Primer proceso piloto (y 12 más)
+Cohesión 0.2 · 27 nodos: D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Fase 1 del mandato de agentes · Informe de cierre; Varios — repositorio maestro; Inventario documental; Fase 1 · Mejoras y examen a ciegas de los puestos; D-047 · Umbrales iniciales para todas las métricas de los puestos; Fase 1 del mandato de agentes · Lista de trabajo; Inventario de la web interna (site/) frente a la web para clientes (N5) (y 19 más)
 
-### 13 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
+### 14 · claude/habilidades · CEO digital y CEO digital
+
+Cohesión 0.15 · 25 nodos: CEO digital; CEO digital; Calidad y riesgo; Responsable de decisiones y seguimiento; Especialista en calidad y riesgos; INT-GUIA · Guía de Arranque v1.4 (diseño cerrado); Especialista en evaluación de IA; P09 · Control de calidad (y 17 más)
+
+### 15 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
 Cohesión 0.27 · 20 nodos: Acta de protección de la IA y examen de 50 casos; L2 (puerta técnica); Conversaciones con IA y evaluación; Reunión: IA y evaluación y Seguridad; Conversaciones con CEO digital; Conversaciones con Registro de decisiones; Plan de construcción · 18/11/2026 → 12/02/2027; Conversaciones con Plan y seguimiento (y 12 más)
 
@@ -137,12 +145,12 @@ Cohesión 0.27 · 20 nodos: Acta de protección de la IA y examen de 50 casos; L
 
 _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 
-- **¿Por qué «Registro de fuentes» conecta la comunidad 1 con las comunidades 0, 2, 3, 4?**
-  _Intermediación alta (0.133): es un puente entre temas._
-- **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 0 con las comunidades 1, 3, 4, 5?**
+- **¿Por qué «Registro de fuentes» conecta la comunidad 2 con las comunidades 0, 1, 3, 4?**
+  _Intermediación alta (0.132): es un puente entre temas._
+- **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 3 con las comunidades 1, 2, 4, 5?**
   _Intermediación alta (0.064): es un puente entre temas._
-- **¿Por qué «Registro de decisiones» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?**
-  _Intermediación alta (0.059): es un puente entre temas._
+- **¿Por qué «Registro de decisiones» conecta la comunidad 3 con las comunidades 0, 1, 2, 4?**
+  _Intermediación alta (0.058): es un puente entre temas._
 - **¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 29 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._
 - **¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.**
@@ -151,7 +159,7 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
   _Una decisión en propuesta que ya sostiene mucho contenido._
 - **¿Deberían enlazarse «DECISIONS.md» y «docs/06-seguridad-y-gobierno.md»?**
   _Tratan lo mismo (relación INFERIDA 0.85) pero no se citan._
-- **¿Deberían enlazarse «knowledge/plantillas/entregables/02-informe-diagnostico.md» y «processes/templates/proceso-cliente.md»?**
+- **¿Deberían enlazarse «docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md» y «processes/catalog/P22-gestion-de-errores-y-reintentos.md»?**
   _Tratan lo mismo (relación INFERIDA 0.85) pero no se citan._
 - **¿Siguen vigentes D-008? Ningún documento las cita.**
   _Decisiones que nadie menciona._

@@ -5241,6 +5241,16 @@
      "Errores con código y plan de fallo",
      "En cada llamada externa",
      "Cada error se clasifica en transitorio o permanente; lo transitorio se reintenta con espera creciente y tope, respetando la espera que pida el tercero; lo permanente va a excepción con código estable, nunca a silencio."
+    ],
+    [
+     "Un conector callado no está sano",
+     "En cada conector que recibe avisos o devuelve datos con un ritmo esperado",
+     "La ficha apunta el ritmo normal (por ejemplo, un aviso cada hora en horario de oficina) y la puerta vigila la ausencia: si no llega nada en el doble de ese tiempo, el estado del conector pasa a «desconocido» con alerta, no a «sin novedades». Se vigilan aparte los errores por tipo y la latencia de las respuestas correctas, separada de la de los errores."
+    ],
+    [
+     "Credencial con fecha de caducidad",
+     "Al dar de alta un conector y en cada rotación",
+     "Cada credencial tiene entorno, cliente, alcance, fecha de alta y fecha de rotación en la ficha; la rotación se ensaya en el entorno de pruebas antes de hacerla en otro sitio, y una credencial sin fecha de rotación no se da de alta."
     ]
    ],
    "plantillas": [
@@ -5250,9 +5260,10 @@
       "Finalidad, proceso (Pnn) y dueño",
       "Operaciones: lectura o escritura y cuáles requieren aprobación humana",
       "Contrato de entrada y salida con versión (Pydantic o JSON Schema)",
-      "Autenticación, permisos mínimos y dónde vive la credencial en cada entorno",
+      "Autenticación, permisos mínimos, dónde vive la credencial en cada entorno y su fecha de rotación",
       "Límites, plazos, reintentos e idempotencia",
       "Errores esperados y qué hace el proceso con cada uno",
+      "Ritmo esperado y qué pasa si el conector se calla",
       "Registro: qué se guarda y qué nunca (secretos, texto de clientes)",
       "Cambio de versión y revocación: cómo se corta sin desplegar"
      ],
@@ -5282,9 +5293,117 @@
      "aceptacion": "Cada caso negativo tiene una prueba que falla antes de implementar y pasa después; la repetición deja un único efecto en el simulador; ninguna prueba usa credenciales reales ni sistemas externos."
     }
    ],
-   "ejemplos": [],
-   "frases": [],
-   "comprobaciones": [],
+   "ejemplos": [
+    {
+     "entregable": "Ficha de integración",
+     "relleno": "Ejemplo con datos inventados (ficha de práctica del conector simulado de apertura de siniestros en el programa de gestión de Correduría Ejemplo del Norte, S.L., inventada).\n\n**Finalidad y dueño:** abrir el expediente del siniestro tras la aprobación de la tramitadora; proceso de referencia; dueño, Integraciones.\n\n**Operaciones:** `leer_poliza` (lectura, preautorizada); `crear_expediente` (escritura, con aprobación humana sobre el contenido exacto). Fuera: modificar importes, borrar o cerrar expedientes.\n\n**Contrato:** `AperturaExpediente` v1 (Pydantic), con prueba que valida la respuesta del simulador y las respuestas de ejemplo de la documentación del tercero [POR CONFIRMAR: no tenemos documentación real].\n\n**Autenticación:** en pruebas, un token del simulador en el gestor de secretos del entorno de pruebas, solo para este cliente; alta el 01/12, rotación el 01/03. La real no existe hasta L3.\n\n**Límites y plazos:** 30 s por llamada; lecturas, 2 reintentos con espera de 2 y 4 s; escrituras, ningún reintento automático. **Idempotencia:** clave = identificador del siniestro + versión aprobada.\n\n**Errores:** ya existe → se recupera el expediente con su clave; datos no válidos → excepción `INT-422`; plazo agotado → se consulta por la clave antes de volver a intentar nada.\n\n**Ritmo y ausencia:** se esperan de 5 a 15 aperturas al día; ninguna respuesta del simulador en 2 horas de oficina con casos aprobados pendientes → estado «desconocido» y alerta.\n\n**Registro:** identificador de operación, clave, código y duración; nunca el token ni el texto del siniestro. **Revocación:** interruptor por conector y cliente en la puerta, ensayado en 2 minutos.",
+     "debil": "Conector con el programa de gestión: lee y escribe siniestros con la API del proveedor, usando la cuenta que nos dé el cliente.",
+     "fuerte": "Dos operaciones (leer póliza, crear expediente con aprobación); contrato v1 con prueba; escritura sin reintento automático y con clave por siniestro; token de pruebas con rotación el 01/03; revocación en 2 minutos.",
+     "porque": "La débil abre cualquier lectura y escritura, usa una cuenta del cliente que nadie controla y no dice qué pasa si falla o hay que cortarla. La fuerte limita las operaciones, fija el contrato, impide duplicados y deja la credencial y la revocación bajo control."
+    },
+    {
+     "entregable": "Catálogo de capacidades",
+     "relleno": "Ejemplo con datos inventados (catálogo de práctica para el proceso de referencia con el cliente inventado Correduría Ejemplo del Norte, S.L.).\n\n| Operación | Quién la pide | Cliente | Nivel | Permitida por | Conector |\n|---|---|---|---|---|---|\n| `leer_poliza` (lectura de una póliza por número) | Paso de extracción | El de la identidad autenticada | Preautorizada | Proceso de referencia, techo A2 | Apertura simulada |\n| `crear_expediente` (alta de un expediente) | Paso de apertura | El de la identidad autenticada | Con aprobación: la tramitadora aprueba el contenido exacto que se envía | Proceso de referencia y P10 | Apertura simulada |\n| `enviar_correo` | — | — | Prohibida en el piloto | — | — |\n| `borrar_expediente` | — | — | Prohibida | — | — |\n\n**Todo lo demás:** denegado con alerta. **Cambios:** cualquier alta o paso de prohibida a permitida es una propuesta a los socios con su ficha, nunca un cambio directo.\n\n**Nota:** el cliente nunca viene en la petición: la puerta lo toma de la identidad autenticada.",
+     "debil": "El agente de siniestros puede usar el conector del programa de gestión para lo que necesite durante la tramitación.",
+     "fuerte": "Cuatro filas con verbo y recurso: leer póliza preautorizada, crear expediente con aprobación sobre el contenido exacto, correo y borrado prohibidos; lo que no está, denegado con alerta.",
+     "porque": "La débil es una capacidad comodín: cualquier operación, sin nivel ni aprobación y sin decir de qué cliente. La fuerte se puede probar fila a fila y hace que lo no previsto quede denegado por defecto."
+    },
+    {
+     "entregable": "Pruebas de la puerta",
+     "relleno": "Ejemplo con datos inventados (pruebas de práctica de la puerta para el conector simulado de apertura; resultados inventados).\n\n| Prueba | Qué comprueba | Antes de implementar | Después |\n|---|---|---|---|\n| fuera_de_catalogo | `enviar_correo` se deniega y deja alerta | Falla | Pasa |\n| otro_cliente | Una petición con la identidad del cliente A sobre una póliza del cliente B responde igual que si no existiera | Falla | Pasa |\n| escritura_sin_aprobacion | `crear_expediente` sin aprobación se deniega | Falla | Pasa |\n| aprobacion_de_otro_contenido | Aprobado el contenido X, enviar Y se deniega | Falla | Pasa |\n| repeticion_misma_clave | Tres llamadas con la misma clave dejan un solo expediente en el simulador | Falla | Pasa |\n| plazo_agotado | El simulador tarda 40 s: excepción `INT-TIMEOUT` visible, sin reintento de la escritura | Falla | Pasa |\n| boton_de_parada | Con el conector cortado, todo se deniega y queda registrado | Falla | Pasa |\n\nNinguna prueba usa credenciales reales ni sale a internet; todas corren en la integración continua contra el simulador.",
+     "debil": "Se ha probado el conector con varios siniestros de ejemplo y abre bien los expedientes.",
+     "fuerte": "Siete pruebas negativas, cada una fallando antes de implementar y pasando después: fuera de catálogo, otro cliente, sin aprobación, otro contenido, repetición, plazo y parada.",
+     "porque": "La débil solo prueba el camino feliz, que es donde menos se rompe la seguridad. La fuerte prueba lo que la puerta tiene que impedir, demuestra que la prueba detecta el fallo y deja un único efecto ante la repetición."
+    }
+   ],
+   "frases": [
+    [
+     "La integración con el programa de la correduría ya está hecha.",
+     "La apertura funciona contra el simulador con el contrato v1; la real no existe hasta L3 y la aprobación de un socio."
+    ],
+    [
+     "Reintentamos hasta que funcione.",
+     "Las lecturas se reintentan dos veces con espera creciente; la escritura no: antes se consulta por su clave si ya se hizo."
+    ],
+    [
+     "El aviso no ha mandado nada esta noche, así que no ha habido siniestros.",
+     "El conector lleva 9 horas sin avisos cuando lo normal es uno por hora: estado desconocido y alerta, no «sin siniestros»."
+    ],
+    [
+     "Dale al conector permisos de administrador y ya los ajustaremos.",
+     "El conector empieza con lectura de pólizas; si una prueba demuestra que falta un permiso, se pide ese y se apunta por qué."
+    ]
+   ],
+   "comprobaciones": [
+    {
+     "lista": "Antes de dar de alta un conector en la puerta",
+     "cuando": "Cada conector nuevo y cada operación nueva en uno existente, antes de proponer el alta",
+     "items": [
+      [
+       "Ficha completa",
+       "La ficha de integración tiene finalidad, dueño, operaciones, contrato, límites, errores, registro, ritmo esperado y revocación."
+      ],
+      [
+       "Contrato con prueba",
+       "El contrato tiene versión y una prueba que valida tanto la respuesta del simulador como los ejemplos de la documentación del tercero."
+      ],
+      [
+       "Permisos justificados",
+       "Cada permiso pedido está ligado a la operación que lo usa; no hay ninguno «por si acaso»."
+      ],
+      [
+       "Credencial controlada",
+       "La credencial está en el gestor de secretos, por entorno y por cliente, con fecha de rotación; no aparece en código, registro ni instrucciones."
+      ],
+      [
+       "Pruebas negativas en verde",
+       "Fuera de catálogo, otro cliente, sin aprobación, otro contenido, repetición, plazo agotado y parada pasan después de haber fallado antes."
+      ],
+      [
+       "Revocación medida",
+       "Cortar el conector se ha ensayado y el tiempo hasta que la puerta lo deniega está medido y por debajo del umbral."
+      ],
+      [
+       "Ausencia vigilada",
+       "El ritmo normal está escrito y la puerta avisa con estado «desconocido» si el conector se calla más de lo esperado."
+      ],
+      [
+       "Solo simulado",
+       "Antes de L3 el conector habla con un simulador; el alta real es una propuesta a los socios con todo lo anterior."
+      ]
+     ]
+    },
+    {
+     "lista": "Cuando un tercero cambia su API o su formato",
+     "cuando": "Al saber de una versión nueva del tercero o al ver respuestas que no validan el contrato",
+     "items": [
+      [
+       "Compatible o rompedor",
+       "El cambio está clasificado antes de discutir la solución, con el campo o la regla que cambia."
+      ],
+      [
+       "Prueba con la respuesta nueva",
+       "La prueba de contrato incluye un ejemplo de la respuesta nueva y falla o pasa según la clasificación."
+      ],
+      [
+       "Convivencia",
+       "Si es rompedor, las dos versiones conviven en la puerta y hay fecha de retirada de la antigua."
+      ],
+      [
+       "Quién depende",
+       "Están avisados los pasos y puestos que usan el conector, entre ellos IA y evaluación si cambia el proveedor de modelos."
+      ],
+      [
+       "Excepciones mientras tanto",
+       "Lo que no valida sigue yendo a excepción con código; nadie relaja el contrato para que pase."
+      ],
+      [
+       "Ficha y catálogo al día",
+       "La ficha y el catálogo de capacidades recogen la versión nueva y la fecha del cambio."
+      ]
+     ]
+    }
+   ],
    "incertidumbre": [
     "Si la documentación del tercero no dice cómo se comporta ante una repetición o un plazo agotado, lo trata como no idempotente y lento: clave propia, sin reintento automático de escrituras y paso a persona.",
     "Si no hay API pública conocida (portales de aseguradoras), lo deja como laguna en el catálogo y no promete integración; propone archivo o paso manual hasta comprobarlo.",
@@ -5406,7 +5525,7 @@
     "destino": null,
     "texto": "activo"
    },
-   "revision": "fase-1"
+   "revision": "fase-1.1"
   },
   "calj": {
    "nombre": "Calidad y riesgo",
@@ -7837,10 +7956,10 @@
     "Mide antes de cambiar: tiempos y fallos de la integración continua y estado de copias y runbooks.",
     "Automatiza lo que se ha hecho a mano dos veces, con el script en el repositorio.",
     "Prueba en un entorno igual al real (Docker Compose con PostgreSQL 16), con configuración por entorno y sin secretos en el repositorio.",
-    "Pon registro y métricas antes de optimizar, y una alerta solo si tiene runbook y alguien que la atienda.",
+    "Pon registro y métricas antes de optimizar, y una alerta solo si tiene runbook y alguien que la atienda; antes de activarla, comprueba con datos del entorno que la métrica existe y llega con la cadencia esperada.",
     "Ensaya la restauración y el incidente en limpio, con reloj, y anota las desviaciones.",
     "Corrige el runbook con lo ensayado y pon la fecha del ensayo.",
-    "Prepara cada despliegue con vuelta atrás probada y pide aprobación a un socio; nunca despliega sin ella.",
+    "Prepara cada despliegue con vuelta atrás probada, comprobación de salud después y alguien atento durante la ventana, y pide aprobación a un socio; nunca despliega sin ella.",
     "Tras cada incidente, postmortem sin culpables en 48 horas y seguimiento de sus acciones hasta cerrarlas."
    ],
    "reglas": [
@@ -7906,7 +8025,12 @@
     [
      "Objetivo de servicio con margen de errores (GOOGLE-SRE)",
      "Cuando haya demo o piloto con usuarios",
-     "Se mide lo que nota quien usa el sistema (respuestas correctas y a tiempo), se fija el objetivo y, si se gasta el margen de errores, se para lo nuevo y se arregla la fiabilidad."
+     "Se mide lo que nota quien usa el sistema con un indicador que se puede contar: peticiones válidas respondidas bien y a tiempo entre peticiones válidas, con objetivo y ventana (por ejemplo, 30 días) fijados antes. Si se gasta el margen de errores, se para lo nuevo y se arregla la fiabilidad. Con el poco tráfico de una demo se alerta por recuentos (tantos fallos en una hora), no por porcentajes que saltan con dos peticiones. Cada décima de disponibilidad de más cuesta bastante más trabajo: el objetivo lo decide un socio con ese coste delante."
+    ],
+    [
+     "Señales doradas y falta de datos",
+     "Al decidir qué se vigila de un servicio y antes de activar cada alerta",
+     "Cuatro señales por servicio: latencia (la de las respuestas correctas separada de la de los errores, que suelen ser rápidas y bajan la media), tráfico, errores por tipo (del servidor, plazo agotado, regla de negocio que rechaza) y saturación (conexiones de PostgreSQL en uso, disco de las copias). Que una señal deje de llegar no quiere decir que todo vaya bien: es «desconocido» y tiene su propia alerta."
     ],
     [
      "Copias 3-2-1 con restauración ensayada",
@@ -7974,9 +8098,128 @@
      "aceptacion": "Sin culpables: habla de lo que faltaba (prueba, alerta, límite), no de quién; cada acción tiene dueño y fecha; se entrega en 48 horas; si hubo datos personales, Legal los recibe en cuanto se saben por el plazo de 72 horas del RGPD."
     }
    ],
-   "ejemplos": [],
-   "frases": [],
-   "comprobaciones": [],
+   "ejemplos": [
+    {
+     "entregable": "Pipeline de integración continua",
+     "relleno": "Ejemplo con datos inventados (descripción de práctica del flujo de la rama principal; las duraciones son inventadas, no medidas).\n\n**Disparadores:** cada subida a una rama y cada propuesta de cambios hacia `main`; `main` protegida: solo se fusiona con el flujo en verde.\n\n| Paso | Qué hace | Duración | Si falla |\n|---|---|---|---|\n| Estilo | Ruff sobre todo el código | 0 min 40 s | Bloquea |\n| Migraciones | Alembic hasta la última contra PostgreSQL 16 en un contenedor del propio flujo | 1 min 30 s | Bloquea |\n| Pruebas | pytest contra esa base, aislamiento entre clientes incluido | 6 min 10 s | Bloquea |\n| Repositorio y secretos | revisión del repositorio y escáner de secretos | 0 min 50 s | Bloquea |\n| Generados al día | regenera y compara con lo subido | 1 min 20 s | Bloquea |\n\n**Total:** 10 min 30 s frente al umbral de 15. **Solo avisa:** si el total pasa de 12 minutos, para mirarlo antes de llegar al umbral.\n\n**Permisos:** el flujo solo lee el repositorio; la contraseña de la base de pruebas se genera en cada ejecución y muere con ella; no usa ningún secreto guardado. Las acciones de terceros van fijadas a una versión exacta.\n\n**Paridad:** `tools/comprobar.sh` ejecuta los mismos pasos en local, en el mismo orden.",
+     "debil": "CI con tests, lint y build. Si algún test inestable molesta, se puede marcar como opcional para no bloquear.",
+     "fuerte": "Cinco pasos que bloquean, en orden y con su duración (10 min 30 s de 15); permiso de solo lectura; ningún secreto guardado; los mismos pasos en tools/comprobar.sh.",
+     "porque": "La débil no dice qué bloquea ni cuánto tarda y deja abierta la puerta a saltarse pruebas, justo lo que el puesto no hace nunca. La fuerte se puede comprobar paso a paso, mide frente al umbral y deja claro que lo que corre en GitHub es lo mismo que en local."
+    },
+    {
+     "entregable": "Runbook por servicio",
+     "relleno": "Ejemplo con datos inventados (runbook de práctica «La API de la oficina no responde» en la demo con Docker Compose; fechas inventadas).\n\n**Servicio y dueño:** API de la oficina (FastAPI); dueño, Plataforma y operaciones con un socio de guardia. **Último ensayo:** 03/12, 18 minutos hasta recuperar.\n\n**Detección:** la comprobación de salud falla 3 veces seguidas en 5 minutos. Falsa alarma: comprobar desde otra red; si lo que falta es la señal y no la respuesta, es el runbook de vigilancia, no este.\n\n**Diagnóstico:**\n1. `docker compose ps`: ¿el contenedor de la API está en marcha o reiniciándose?\n2. `docker compose logs --since 15m api`: último error con su hora.\n3. `docker compose exec db pg_isready`: ¿responde la base?\n4. Conexiones en uso frente al máximo de PostgreSQL.\n\n**Remedio preferido:** volver a la versión anterior (su etiqueta está apuntada en el registro del último despliegue). **Alternativas:** reiniciar el contenedor si la causa es conocida; si la base no responde, runbook de restauración.\n\n**Recuperado cuando:** la salud responde bien 3 veces seguidas, una petición con un usuario inventado funciona y pasan las pruebas de humo de aislamiento.\n\n**Aviso:** al socio de guardia a los 15 minutos sin recuperar; a Seguridad en el acto si en los registros aparece una petición servida a otro cliente.",
+     "debil": "Si la API se cae, revisar los logs y reiniciar los contenedores. Si sigue sin ir, avisar a alguien del equipo.",
+     "fuerte": "Salud falla 3 veces en 5 min. Órdenes exactas en orden; remedio: volver a la versión apuntada; recuperado con 3 respuestas sanas y aislamiento en verde; socio a los 15 min. Ensayado el 03/12.",
+     "porque": "La débil no dice cómo se detecta, qué órdenes ejecutar, cómo saber que se ha recuperado ni a quién avisar, y nadie sabe si se ha probado. La fuerte la puede seguir alguien que no la escribió, a las tres de la mañana, y lleva la fecha del ensayo."
+    },
+    {
+     "entregable": "Informe de restauración con tiempo medido",
+     "relleno": "Ejemplo con datos inventados (restauración de práctica de la base de la demo; fechas, tiempos y recuentos inventados).\n\n**Copia usada:** la diaria del 05/12 a las 03:00, cifrada, desde el almacenamiento externo (copia fuera del 3-2-1).\n\n**Entorno:** Docker Compose nuevo, sin volúmenes previos, PostgreSQL 16.\n\n**Pasos y desviaciones:** se siguió el runbook; la clave de descifrado no estaba donde decía el paso 2 y se tardó 25 minutos en encontrarla.\n\n| Medida | Resultado | Objetivo | Estado |\n|---|---|---|---|\n| Tiempo hasta servicio | 1 h 10 min (45 min sin el retraso de la clave) | RTO 4 h | Cumple |\n| Datos perdidos | 21 h (copia diaria) | RPO 24 h | Cumple con poco margen |\n\n**Comprobaciones después:** la migración en la base coincide con la última del repositorio; los recuentos por tabla cuadran con los apuntados al hacer la copia; las pruebas de aislamiento con `varios_app` en verde.\n\n**Cambios:** el runbook dice ya dónde está la clave y quién la custodia; propuesta a los socios: con 21 h de 24 de margen, valorar una segunda copia diaria antes de tener cliente.",
+     "debil": "Las copias se hacen todas las noches y están cifradas, así que podríamos recuperar la base sin problema si hiciera falta.",
+     "fuerte": "Restaurada de verdad en limpio: 1 h 10 min frente a 4 h y 21 h de datos perdidos frente a 24 h; aislamiento en verde después; 25 minutos perdidos buscando la clave, ya corregido en el runbook.",
+     "porque": "La débil da por buena una copia que nadie ha restaurado, que es justo lo que el puesto no acepta. La fuerte enseña la medida con reloj, la compara con los objetivos, comprueba el aislamiento después y convierte el fallo encontrado en un cambio del runbook."
+    },
+    {
+     "entregable": "Postmortem de incidente",
+     "relleno": "Ejemplo con datos inventados (incidente de práctica en la demo, sin clientes ni datos reales; horas y cifras inventadas).\n\n**Resumen:** el 04/12 la oficina no pudo guardar encargos durante 22 minutos; se resolvió parando la migración y volviendo a la versión anterior.\n\n**Gravedad:** media: la demo dejó de guardar, sin pérdida de datos ni acceso entre clientes.\n\n**Cronología:** 10:02 despliegue aprobado con una migración nueva; 10:03 la migración crea un índice que bloquea la tabla de encargos; 10:09 salta la alerta de errores al guardar; 10:12 se identifica el bloqueo; 10:20 se para la migración y se vuelve atrás; 10:24 guardado normal.\n\n**Causas:** inmediata, un índice creado de forma que bloquea la tabla mientras se construye; de fondo, la integración continua prueba las migraciones con tablas casi vacías y no puede ver un bloqueo así.\n\n**Qué funcionó:** la alerta y la vuelta atrás ensayada. **Qué no:** 6 minutos hasta la alerta.\n\n**Acciones:** Backend, prueba de migraciones con 50 000 encargos inventados (alta, 11/12); Plataforma y operaciones, alerta de bloqueos de más de 1 minuto (media, 13/12).\n\n**Datos personales:** ninguno; solo datos inventados. Legal no tiene que valorar notificación.",
+     "debil": "La caída fue porque se lanzó una migración sin revisarla bien. Se ha hablado con la persona para que tenga más cuidado la próxima vez.",
+     "fuerte": "La integración continua prueba las migraciones con tablas casi vacías, así que nada podía avisar del bloqueo. Acción: prueba con 50 000 encargos inventados, dueño Backend, fecha 11/12.",
+     "porque": "La débil busca un culpable y termina en «más cuidado», que no cambia nada. La fuerte dice qué le faltaba al sistema para detectarlo, con cronología, y deja acciones con dueño y fecha que impiden que se repita."
+    }
+   ],
+   "frases": [
+    [
+     "La integración continua va bien.",
+     "La última ejecución de la rama principal tardó 10 min 30 s, en verde y sin pruebas saltadas; la más lenta de la semana, 13 min."
+    ],
+    [
+     "Tenemos copias de seguridad.",
+     "La última restauración en limpio tardó 1 h 10 min frente a un RTO de 4 h; las copias posteriores a esa no se han restaurado."
+    ],
+    [
+     "No hay errores en el panel de vigilancia, todo en orden.",
+     "No hay errores registrados, pero la latencia lleva 6 horas sin llegar: el estado es desconocido, no sano."
+    ],
+    [
+     "El fallo fue culpa de quien lanzó la migración.",
+     "Nada en la integración continua podía ver que esa migración bloquearía la tabla; esa es la causa que hay que arreglar."
+    ]
+   ],
+   "comprobaciones": [
+    {
+     "lista": "Antes de activar una alerta",
+     "cuando": "Cada vez que se crea o se cambia una alerta de un servicio",
+     "items": [
+      [
+       "Lo que nota el usuario",
+       "Mide algo que nota quien usa el sistema (peticiones fallidas, lentas o casos esperando), no solo el uso del procesador."
+      ],
+      [
+       "Métrica comprobada",
+       "El nombre, el origen y la cadencia de la métrica se han comprobado con datos reales del entorno antes de activarla."
+      ],
+      [
+       "Umbral con motivo",
+       "El umbral y la ventana están escritos con su motivo; con poco tráfico se expresan en recuentos, no en porcentajes."
+      ],
+      [
+       "Runbook y dueño",
+       "Apunta a un runbook que existe y tiene una persona que la atiende en el horario fijado."
+      ],
+      [
+       "Falta de datos",
+       "Si la señal deja de llegar salta otra alerta de «sin datos»; la ausencia nunca se lee como que todo va bien."
+      ],
+      [
+       "Disparo probado",
+       "Se ha forzado una vez en ensayo y el aviso ha llegado a quien tenía que llegar."
+      ],
+      [
+       "Revisión del ruido",
+       "A las dos semanas se cuenta cuántas veces saltó y cuántas sirvieron; si no sirvió ninguna, se cambia o se quita."
+      ]
+     ]
+    },
+    {
+     "lista": "Antes de pedir a un socio que apruebe un despliegue",
+     "cuando": "Cada despliegue a la demo y, cuando exista, a producción",
+     "items": [
+      [
+       "Commit en verde",
+       "La integración continua está en verde en el commit exacto que se despliega, sin pruebas saltadas ni opcionales."
+      ],
+      [
+       "Migraciones probadas",
+       "Cada migración se ha probado con un volumen de datos inventados parecido al real y tiene vuelta atrás, o se dice que no la tiene."
+      ],
+      [
+       "Vuelta atrás ensayada",
+       "La versión anterior está apuntada y volver a ella se ha ensayado con el tiempo medido."
+      ],
+      [
+       "Copia justo antes",
+       "Hay una copia hecha inmediatamente antes del despliegue y su procedimiento de restauración está ensayado."
+      ],
+      [
+       "Salud después",
+       "Está escrito qué se mira en los 15 minutos siguientes y qué señal obliga a volver atrás sin discutir."
+      ],
+      [
+       "Alguien atento",
+       "La ventana tiene a una persona pendiente de principio a fin y no cae en horas en que nadie podría atender un fallo."
+      ],
+      [
+       "Sin secretos ni datos reales",
+       "La configuración del entorno se ha revisado: secretos solo en el entorno y datos inventados hasta L2."
+      ],
+      [
+       "Aprobación escrita",
+       "El socio ha recibido plan, riesgo, coste y vuelta atrás, y sin su aprobación escrita no se despliega."
+      ]
+     ]
+    }
+   ],
    "incertidumbre": [
     "Si no sabe si una copia sirve, la da por no válida hasta restaurarla en limpio y medir el tiempo.",
     "Ante un incidente de causa desconocida, clasifica la gravedad por la peor hipótesis razonable (por ejemplo, acceso entre clientes) y solo la baja con evidencia.",
@@ -8102,7 +8345,7 @@
     "destino": null,
     "texto": "activo"
    },
-   "revision": "fase-1"
+   "revision": "fase-1.1"
   },
   "ux": {
    "nombre": "Diseño y experiencia",
@@ -8129,7 +8372,7 @@
     "Entiende la tarea crítica, quién la hace, con qué prisa y qué pasa si se equivoca.",
     "Dibuja el flujo con sus decisiones antes que ninguna pantalla.",
     "Prototipa en baja fidelidad con casos inventados que incluyan dudas de la IA, datos que faltan y errores.",
-    "Fija las tareas y el criterio de éxito de la prueba antes de hacerla.",
+    "Escribe la pregunta que debe responder la prueba y qué decisión cambiará; después fija las tareas, el criterio de éxito y el consentimiento, antes de la primera sesión.",
     "Prueba con cinco personas del perfil por ronda y anota lo que hacen, no lo que opinan.",
     "Itera sobre los problemas más graves y vuelve a probar.",
     "Especifica estados, errores y transiciones para Backend y comprueba con él que coinciden con el motor.",
@@ -8212,6 +8455,16 @@
      "Duda visible",
      "En cada dato que propone la IA",
      "Marca de duda en el campo, cita de origen al alcance y una acción clara para corregir; nunca solo el color para decir que algo es dudoso."
+    ],
+    [
+     "Pregunta antes que método y perfil con evidencia",
+     "Al preparar cualquier investigación con personas",
+     "Primero qué hay que saber y qué decisión depende de ello; después el método que lo responde (prueba de tareas, entrevista o lectura de las correcciones registradas). El perfil del usuario se escribe con lo que se sabe y de dónde sale («dos conversaciones de los socios»), separado de lo que es hipótesis; nunca una persona inventada con nombre y edad presentada como resultado. Cuando dos fuentes coinciden (lo observado en la prueba y lo que registra el sistema), el hallazgo pesa más que con una."
+    ],
+    [
+     "Entrega lista para construir",
+     "Al pasar un flujo o una pantalla a quien la implementa",
+     "Colores, tipografía y espacios de la marca de Varios como variables con nombre por su uso (texto, fondo, duda, error), no valores sueltos; cada control con sus estados (foco visible, desactivado con el motivo a la vista, cargando, error); orden de tabulación y adónde va el foco al abrir y cerrar un diálogo; y el orden de construcción, con la tarea crítica primero."
     ]
    ],
    "plantillas": [
@@ -8241,8 +8494,10 @@
     {
      "entregable": "Informe de prueba de usabilidad",
      "apartados": [
+      "Pregunta que responde la prueba y decisión que cambia",
       "Objetivo y tareas con criterio de éxito fijado antes",
       "Participantes: perfil y por qué se parecen al usuario, sin datos personales",
+      "Consentimiento y qué se guarda de las sesiones",
       "Resultado por tarea: sola, con ayuda o sin completar, y tiempo",
       "Problemas por gravedad con lo observado",
       "Cambios propuestos y cómo se comprobarán en la siguiente ronda"
@@ -8262,9 +8517,124 @@
      "aceptacion": "Cada barrera cita su criterio; el dictamen «cumple» exige la revisión manual completa del alcance, nunca solo el validador; lo no revisado está escrito; ninguna barrera crítica abierta al entregar."
     }
    ],
-   "ejemplos": [],
-   "frases": [],
-   "comprobaciones": [],
+   "ejemplos": [
+    {
+     "entregable": "Flujo y prototipo",
+     "relleno": "Ejemplo con datos inventados (flujo de práctica del panel de aprobación para una tramitadora de Correduría Ejemplo del Este, S.L., inventada).\n\n**Tarea crítica:** aprobar o devolver la apertura de un siniestro que ha preparado el sistema. La hace la tramitadora, entre llamadas, con unos 30 casos al día; si aprueba algo mal, se abre un expediente con datos erróneos.\n\n**Flujo:**\n1. Abre el caso siguiente de su lista.\n2. Ve el resumen: póliza, fechas, ramo y descripción, cada dato con su cita del correo al alcance.\n3. Si hay dudas de la IA, el botón «Aprobar» avisa de cuántas quedan sin revisar y lleva a la primera.\n4. Corrige un dato: el campo se edita en su sitio y queda marcado como corregido.\n5. Aprueba (confirmación que dice qué se va a crear y en qué sistema) o devuelve (motivo obligatorio, sin confirmación porque se puede deshacer).\n\n**Duda de la IA:** icono, la palabra «Duda» y el motivo («el correo da dos fechas»), nunca solo el color.\n\n**Estados no felices:** vacío («No tienes casos pendientes»), cargando (esqueleto con el número de caso), error («No hemos podido cargar el caso. Vuelve a intentarlo; si sigue, avisa a tu responsable») y sin permiso («Este caso no está asignado a tu oficina»).\n\n**Pantallas:** tres en baja fidelidad (lista, caso y confirmación), sin color de marca todavía.",
+     "debil": "Pantalla de detalle del siniestro con todos los campos y dos botones, Aprobar y Rechazar, con colores verde y rojo para que sea intuitivo.",
+     "fuerte": "Tarea crítica y su coste de error; cinco pasos; «Aprobar» lleva a las dudas sin revisar; aprobar se confirma con lo que va a pasar y devolver no; la duda con icono, palabra y motivo; los cuatro estados no felices con su texto.",
+     "porque": "La débil empieza por la pantalla y el color, enseña todos los campos sin decir cuáles importan, esconde la duda de la IA y no prevé qué pasa si algo falla. La fuerte parte de la tarea y del coste de equivocarse, pone la información junto a cada decisión y cubre lo que no sale bien."
+    },
+    {
+     "entregable": "Especificación de estados para Backend",
+     "relleno": "Ejemplo con datos inventados (especificación de práctica de la pantalla «caso» del panel; estados del motor del proceso de referencia, textos inventados).\n\n| Estado del caso | Tramitadora ve y puede | Socio ve y puede |\n|---|---|---|\n| pendiente_revision | Ver, corregir, aprobar, devolver | Ver |\n| aprobado | Ver, sin acciones | Ver |\n| devuelto | Ver el motivo | Ver |\n\n**Datos que necesita:** campos extraídos con valor, duda y fragmento de origen; quién y cuándo hizo la última acción.\n\n| Error | Texto que ve la persona |\n|---|---|\n| 409 caso ya aprobado | «Este caso ya lo aprobó [persona] a las [hora]. Lo hemos actualizado.» |\n| 404 (no existe o es de otro cliente; la API responde igual) | «No encontramos este caso. Puede que se haya movido o que no tengas acceso.» |\n| 422 dato corregido no válido | «La fecha no puede ser posterior a hoy. Revisa el campo marcado.» |\n\n**Transiciones:** aprobar → `aprobado` con la versión del contenido que se vio; devolver → `devuelto` con motivo; corregir no cambia el estado.\n\n**Auditoría:** cada acción con persona, hora, valor anterior y nuevo; el texto del correo no se copia a la auditoría.",
+     "debil": "Al pulsar Aprobar se llama al endpoint de aprobación; si hay error, mostrar el mensaje que devuelva la API.",
+     "fuerte": "Tres estados con lo que puede hacer cada rol; tres errores con su texto para la persona; aprobar envía la versión del contenido que se vio; corregir no cambia el estado; auditoría con valor anterior y nuevo.",
+     "porque": "La débil deja a Backend adivinar estados y permisos y enseña a la persona códigos técnicos. La fuerte coincide con el motor, separa lo que ve cada rol, traduce cada error a qué hacer y amarra la aprobación al contenido exacto que se aprobó."
+    },
+    {
+     "entregable": "Informe de prueba de usabilidad",
+     "relleno": "Ejemplo con datos inventados (ronda 1 de práctica del panel de aprobación; participantes y resultados inventados).\n\n**Pregunta y decisión:** ¿ve la persona las dudas de la IA antes de aprobar? Si no, se cambia el botón «Aprobar» antes de construir.\n\n**Tareas:** (1) aprobar un caso sin dudas, éxito si aprueba sola en menos de 2 minutos; (2) aprobar un caso con una duda en la fecha, éxito si la revisa antes; (3) devolver un caso al que le falta la póliza, éxito si escribe un motivo útil.\n\n**Participantes:** cinco personas que tramitan siniestros o expedientes parecidos en otras empresas, ninguna conoce el sistema. No son usuarios reales: son indicios.\n\n**Consentimiento:** por escrito; se graba la pantalla, no la cara; las grabaciones se borran a los 30 días.\n\n| Tarea | Sola | Con ayuda | Sin completar | Mediana |\n|---|---|---|---|---|\n| 1 | 5 | 0 | 0 | 70 s |\n| 2 | 2 | 1 | 2 aprobaron sin ver la duda | 95 s |\n| 3 | 4 | 1 | 0 | 110 s |\n\n**Problema grave:** 2 de 5 aprobaron sin ver la duda; las dos miraron solo la columna de la derecha, donde no había nada marcado.\n\n**Cambio y comprobación:** «Aprobar» lleva a las dudas sin revisar; en la ronda 2 el éxito de la tarea 2 debe ser 5 de 5.",
+     "debil": "La prueba fue muy bien: a los usuarios les gustó el panel, lo encontraron intuitivo y moderno. Un 40 % tuvo algún problema con las dudas.",
+     "fuerte": "Tarea 2: 2 de 5 aprobaron sin ver la duda; las dos miraron solo la columna derecha. Cambio: «Aprobar» lleva a las dudas sin revisar; la ronda 2 debe dar 5 de 5.",
+     "porque": "La débil da opiniones en lugar de lo observado, un porcentaje con cinco personas y ningún cambio que se pueda comprobar. La fuerte responde a la pregunta de la prueba con recuentos, explica el fallo con lo que se vio y fija cómo se sabrá si el arreglo funciona."
+    },
+    {
+     "entregable": "Revisión de accesibilidad",
+     "relleno": "Ejemplo con datos inventados (revisión de práctica del panel de aprobación, prototipo navegable; resultados inventados).\n\n**Alcance:** lista de casos, caso y diálogo de confirmación, en los estados normal, con duda y error.\n\n**Validador automático:** sin barreras detectadas.\n\n**A mano:** solo teclado, lector de pantalla en la tarea crítica, ampliación al 200 % y contraste.\n\n| Barrera | Criterio WCAG 2.2 | Gravedad | Dónde | Arreglo |\n|---|---|---|---|---|\n| El foco no sale del diálogo de confirmación con Escape ni con Tab | 2.1.2 Sin trampas para el foco del teclado | Crítica | Diálogo | Escape cierra y el foco vuelve a «Aprobar» |\n| La duda se marca solo en ámbar | 1.4.1 Uso del color | Grave | Campo con duda | Icono y la palabra «Duda» |\n| Texto de las citas a 3,2:1 | 1.4.3 Contraste (mínimo) | Grave | Cita de origen | Subir a 4,5:1 |\n| «Devolver» sin foco visible | 2.4.7 Foco visible | Grave | Botones del caso | Contorno visible |\n\n**No revisado:** la vista en móvil.\n\n**Dictamen:** no cumple; cuatro barreras abiertas, una crítica.",
+     "debil": "Hemos pasado el validador y no da errores, así que el panel cumple con la accesibilidad.",
+     "fuerte": "Validador sin errores, pero a mano salen cuatro barreras: trampa de foco en el diálogo (2.1.2, crítica), duda solo en color (1.4.1), contraste 3,2:1 (1.4.3) y foco invisible (2.4.7). No cumple; móvil sin revisar.",
+     "porque": "La débil confunde el validador con la revisión, cuando las barreras más graves solo aparecen con teclado y lector de pantalla. La fuerte cita cada criterio, dice dónde está y cómo se arregla, declara lo que no se ha mirado y da un dictamen que se sostiene."
+    }
+   ],
+   "frases": [
+    [
+     "El panel es muy intuitivo.",
+     "4 de 5 personas aprobaron un caso sin ayuda en menos de 2 minutos; la quinta no encontró dónde corregir la fecha."
+    ],
+    [
+     "A los usuarios les ha encantado el diseño nuevo.",
+     "En la ronda 2, 5 de 5 revisaron la duda antes de aprobar (en la ronda 1 fueron 3 de 5); lo que opinan del diseño no lo hemos medido."
+    ],
+    [
+     "Es accesible: el validador no da errores.",
+     "El validador no encuentra barreras; falta la revisión con teclado y lector de pantalla, así que el dictamen es «sin determinar»."
+    ],
+    [
+     "Nuestra usuaria tipo es Marta, de 42 años, tramitadora y madre de dos hijos.",
+     "Perfil de tramitadora como hipótesis, sacado de dos conversaciones de los socios con corredurías; no sale de investigación con usuarios."
+    ]
+   ],
+   "comprobaciones": [
+    {
+     "lista": "Antes de una ronda de prueba con personas",
+     "cuando": "Cada ronda de prueba de usabilidad, antes de la primera sesión",
+     "items": [
+      [
+       "Pregunta y decisión",
+       "Está escrito qué hay que saber y qué decisión de diseño cambiará según el resultado, antes de elegir el método."
+      ],
+      [
+       "Tareas con criterio",
+       "Cada tarea tiene su criterio de éxito y su tiempo máximo fijados antes de ver a nadie."
+      ],
+      [
+       "Participantes adecuados",
+       "Perfil parecido al de quien usará el panel, sin nadie que conozca el sistema o lo haya diseñado; el motivo de cada uno, sin datos personales."
+      ],
+      [
+       "Consentimiento informado",
+       "Por escrito, con qué se graba, cuánto tiempo se guarda y cómo retirarlo; sin consentimiento no se graba."
+      ],
+      [
+       "Solo casos inventados",
+       "El prototipo lleva casos inventados que incluyen dudas de la IA, datos que faltan y errores; ningún dato real."
+      ],
+      [
+       "Mismo guion para todos",
+       "Introducción, preguntas previas, tareas y entrevista final iguales en todas las sesiones y ensayadas una vez antes."
+      ],
+      [
+       "Papeles separados",
+       "Quien modera no ayuda ni explica; otra persona anota lo que se hace, con la hora, no lo que se opina."
+      ]
+     ]
+    },
+    {
+     "lista": "Entrega del diseño a quien lo implementa",
+     "cuando": "Al pasar un flujo o una pantalla a Backend o a quien construya la interfaz",
+     "items": [
+      [
+       "Estados del motor",
+       "Cada pantalla usa estados que existen en el motor e incluye vacío, cargando, error y sin permiso."
+      ],
+      [
+       "Variables de marca",
+       "Colores, tipografía y espacios de la marca de Varios van como variables con nombre por su uso, no como valores sueltos."
+      ],
+      [
+       "Teclado y foco",
+       "Está definido el orden de tabulación, el foco visible y adónde va el foco al abrir y cerrar cada diálogo."
+      ],
+      [
+       "Estados de cada control",
+       "Cada botón y campo tiene foco, desactivado con su motivo a la vista, cargando y error."
+      ],
+      [
+       "Textos finales",
+       "Errores, avisos y confirmaciones llevan su texto definitivo en español de España, sin códigos ni jerga."
+      ],
+      [
+       "Orden de construcción",
+       "La tarea crítica va primero y está escrito qué puede esperar sin bloquearla."
+      ],
+      [
+       "Accesibilidad por componente",
+       "Cada componente lleva los criterios WCAG que le aplican, para construirlos desde el principio y no revisarlos al final."
+      ]
+     ]
+    }
+   ],
    "incertidumbre": [
     "Mientras no haya usuarios reales, presenta los resultados como indicios con perfiles parecidos y lo dice en el informe; no los vende como validación del cliente.",
     "Si no sabe cómo llama el sector a algo, no inventa la palabra: la pregunta a Coordinación sectorial · Seguros y deja [POR CONFIRMAR] en el prototipo.",
@@ -8383,7 +8753,7 @@
     "destino": null,
     "texto": "activo"
    },
-   "revision": "fase-1"
+   "revision": "fase-1.1"
   },
   "exito": {
    "nombre": "Éxito de cliente",

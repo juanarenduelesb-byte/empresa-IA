@@ -6,7 +6,7 @@ jefe: false
 rol: "Puerta de herramientas"
 estado: "draft"
 auditoria: "activo"
-revision: "fase-1"
+revision: "fase-1.1"
 habilidades: 4
 tags:
   - "agente"
@@ -16,7 +16,7 @@ tags:
 
 # Integraciones
 
-**Departamento:** Ingeniería · **Puesto en la oficina:** `int` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** fase-1
+**Departamento:** Ingeniería · **Puesto en la oficina:** `int` · **Estado:** draft, pendiente de revisión de un socio · **Auditoría:** activo · **Revisión del mandato:** fase-1.1
 
 > Conectar los sistemas que necesita el proceso a través de una puerta de herramientas con lista cerrada de operaciones, contrato de datos con versión, credenciales por entorno que ningún agente ve, aprobación humana para lo externo o irreversible y botón de parada. En el piloto, todo lo externo es simulado.
 
@@ -59,6 +59,8 @@ Habla en operaciones, contratos y modos de fallo: de cada conector dice qué pue
 | Compatible o rompedor | En cada cambio de un contrato de entrada o salida | Añadir un campo opcional es compatible; quitar o renombrar un campo, cambiar su tipo o endurecer una validación es rompedor y pide versión nueva, convivencia de las dos y fecha de retirada. |
 | API primero; pantallas solo con justificación (INT-ATLAS §3.3) | Al elegir cómo hablar con un sistema | API documentada si existe; si no, exportación o archivo; automatizar pantallas solo con justificación escrita, entorno aislado, detección de cambios en la interfaz y alternativa manual. |
 | Errores con código y plan de fallo | En cada llamada externa | Cada error se clasifica en transitorio o permanente; lo transitorio se reintenta con espera creciente y tope, respetando la espera que pida el tercero; lo permanente va a excepción con código estable, nunca a silencio. |
+| Un conector callado no está sano | En cada conector que recibe avisos o devuelve datos con un ritmo esperado | La ficha apunta el ritmo normal (por ejemplo, un aviso cada hora en horario de oficina) y la puerta vigila la ausencia: si no llega nada en el doble de ese tiempo, el estado del conector pasa a «desconocido» con alerta, no a «sin novedades». Se vigilan aparte los errores por tipo y la latencia de las respuestas correctas, separada de la de los errores. |
+| Credencial con fecha de caducidad | Al dar de alta un conector y en cada rotación | Cada credencial tiene entorno, cliente, alcance, fecha de alta y fecha de rotación en la ficha; la rotación se ensaya en el entorno de pruebas antes de hacerla en otro sitio, y una credencial sin fecha de rotación no se da de alta. |
 
 ## Plantillas de sus entregables
 
@@ -67,9 +69,10 @@ Habla en operaciones, contratos y modos de fallo: de cada conector dice qué pue
 - Finalidad, proceso (Pnn) y dueño
 - Operaciones: lectura o escritura y cuáles requieren aprobación humana
 - Contrato de entrada y salida con versión (Pydantic o JSON Schema)
-- Autenticación, permisos mínimos y dónde vive la credencial en cada entorno
+- Autenticación, permisos mínimos, dónde vive la credencial en cada entorno y su fecha de rotación
 - Límites, plazos, reintentos e idempotencia
 - Errores esperados y qué hace el proceso con cada uno
+- Ritmo esperado y qué pasa si el conector se calla
 - Registro: qué se guarda y qué nunca (secretos, texto de clientes)
 - Cambio de versión y revocación: cómo se corta sin desplegar
 
@@ -145,6 +148,116 @@ Habla en operaciones, contratos y modos de fallo: de cada conector dice qué pue
 | Duplicados por repetición | Llamadas repetidas con la misma clave en las pruebas que producen más de un efecto en el simulador | 0 |
 | Conectores con ficha, contrato y pruebas | Conectores dados de alta con ficha completa, contrato con versión y pruebas en verde, sobre el total | 100 % |
 | Tiempo de revocación | Minutos desde que se pide cortar un conector hasta que la puerta lo deniega, medido en ensayo | ≤ 5 minutos en el ensayo; inicial (D-047) |
+
+## Ejemplos de sus entregables
+
+### Ficha de integración · ejemplo con datos inventados
+
+Ejemplo con datos inventados (ficha de práctica del conector simulado de apertura de siniestros en el programa de gestión de Correduría Ejemplo del Norte, S.L., inventada).
+
+**Finalidad y dueño:** abrir el expediente del siniestro tras la aprobación de la tramitadora; proceso de referencia; dueño, Integraciones.
+
+**Operaciones:** `leer_poliza` (lectura, preautorizada); `crear_expediente` (escritura, con aprobación humana sobre el contenido exacto). Fuera: modificar importes, borrar o cerrar expedientes.
+
+**Contrato:** `AperturaExpediente` v1 (Pydantic), con prueba que valida la respuesta del simulador y las respuestas de ejemplo de la documentación del tercero [POR CONFIRMAR: no tenemos documentación real].
+
+**Autenticación:** en pruebas, un token del simulador en el gestor de secretos del entorno de pruebas, solo para este cliente; alta el 01/12, rotación el 01/03. La real no existe hasta L3.
+
+**Límites y plazos:** 30 s por llamada; lecturas, 2 reintentos con espera de 2 y 4 s; escrituras, ningún reintento automático. **Idempotencia:** clave = identificador del siniestro + versión aprobada.
+
+**Errores:** ya existe → se recupera el expediente con su clave; datos no válidos → excepción `INT-422`; plazo agotado → se consulta por la clave antes de volver a intentar nada.
+
+**Ritmo y ausencia:** se esperan de 5 a 15 aperturas al día; ninguna respuesta del simulador en 2 horas de oficina con casos aprobados pendientes → estado «desconocido» y alerta.
+
+**Registro:** identificador de operación, clave, código y duración; nunca el token ni el texto del siniestro. **Revocación:** interruptor por conector y cliente en la puerta, ensayado en 2 minutos.
+
+**Débil:** Conector con el programa de gestión: lee y escribe siniestros con la API del proveedor, usando la cuenta que nos dé el cliente.
+
+**Fuerte:** Dos operaciones (leer póliza, crear expediente con aprobación); contrato v1 con prueba; escritura sin reintento automático y con clave por siniestro; token de pruebas con rotación el 01/03; revocación en 2 minutos.
+
+**Por qué:** La débil abre cualquier lectura y escritura, usa una cuenta del cliente que nadie controla y no dice qué pasa si falla o hay que cortarla. La fuerte limita las operaciones, fija el contrato, impide duplicados y deja la credencial y la revocación bajo control.
+
+### Catálogo de capacidades · ejemplo con datos inventados
+
+Ejemplo con datos inventados (catálogo de práctica para el proceso de referencia con el cliente inventado Correduría Ejemplo del Norte, S.L.).
+
+| Operación | Quién la pide | Cliente | Nivel | Permitida por | Conector |
+|---|---|---|---|---|---|
+| `leer_poliza` (lectura de una póliza por número) | Paso de extracción | El de la identidad autenticada | Preautorizada | Proceso de referencia, techo A2 | Apertura simulada |
+| `crear_expediente` (alta de un expediente) | Paso de apertura | El de la identidad autenticada | Con aprobación: la tramitadora aprueba el contenido exacto que se envía | Proceso de referencia y P10 | Apertura simulada |
+| `enviar_correo` | — | — | Prohibida en el piloto | — | — |
+| `borrar_expediente` | — | — | Prohibida | — | — |
+
+**Todo lo demás:** denegado con alerta. **Cambios:** cualquier alta o paso de prohibida a permitida es una propuesta a los socios con su ficha, nunca un cambio directo.
+
+**Nota:** el cliente nunca viene en la petición: la puerta lo toma de la identidad autenticada.
+
+**Débil:** El agente de siniestros puede usar el conector del programa de gestión para lo que necesite durante la tramitación.
+
+**Fuerte:** Cuatro filas con verbo y recurso: leer póliza preautorizada, crear expediente con aprobación sobre el contenido exacto, correo y borrado prohibidos; lo que no está, denegado con alerta.
+
+**Por qué:** La débil es una capacidad comodín: cualquier operación, sin nivel ni aprobación y sin decir de qué cliente. La fuerte se puede probar fila a fila y hace que lo no previsto quede denegado por defecto.
+
+### Pruebas de la puerta · ejemplo con datos inventados
+
+Ejemplo con datos inventados (pruebas de práctica de la puerta para el conector simulado de apertura; resultados inventados).
+
+| Prueba | Qué comprueba | Antes de implementar | Después |
+|---|---|---|---|
+| fuera_de_catalogo | `enviar_correo` se deniega y deja alerta | Falla | Pasa |
+| otro_cliente | Una petición con la identidad del cliente A sobre una póliza del cliente B responde igual que si no existiera | Falla | Pasa |
+| escritura_sin_aprobacion | `crear_expediente` sin aprobación se deniega | Falla | Pasa |
+| aprobacion_de_otro_contenido | Aprobado el contenido X, enviar Y se deniega | Falla | Pasa |
+| repeticion_misma_clave | Tres llamadas con la misma clave dejan un solo expediente en el simulador | Falla | Pasa |
+| plazo_agotado | El simulador tarda 40 s: excepción `INT-TIMEOUT` visible, sin reintento de la escritura | Falla | Pasa |
+| boton_de_parada | Con el conector cortado, todo se deniega y queda registrado | Falla | Pasa |
+
+Ninguna prueba usa credenciales reales ni sale a internet; todas corren en la integración continua contra el simulador.
+
+**Débil:** Se ha probado el conector con varios siniestros de ejemplo y abre bien los expedientes.
+
+**Fuerte:** Siete pruebas negativas, cada una fallando antes de implementar y pasando después: fuera de catálogo, otro cliente, sin aprobación, otro contenido, repetición, plazo y parada.
+
+**Por qué:** La débil solo prueba el camino feliz, que es donde menos se rompe la seguridad. La fuerte prueba lo que la puerta tiene que impedir, demuestra que la prueba detecta el fallo y deja un único efecto ante la repetición.
+
+## Frases de ejemplo
+
+| Débil | Fuerte |
+|---|---|
+| La integración con el programa de la correduría ya está hecha. | La apertura funciona contra el simulador con el contrato v1; la real no existe hasta L3 y la aprobación de un socio. |
+| Reintentamos hasta que funcione. | Las lecturas se reintentan dos veces con espera creciente; la escritura no: antes se consulta por su clave si ya se hizo. |
+| El aviso no ha mandado nada esta noche, así que no ha habido siniestros. | El conector lleva 9 horas sin avisos cuando lo normal es uno por hora: estado desconocido y alerta, no «sin siniestros». |
+| Dale al conector permisos de administrador y ya los ajustaremos. | El conector empieza con lectura de pólizas; si una prueba demuestra que falta un permiso, se pide ese y se apunta por qué. |
+
+## Listas de comprobación del oficio
+
+### Antes de dar de alta un conector en la puerta
+
+**Cuándo:** Cada conector nuevo y cada operación nueva en uno existente, antes de proponer el alta
+
+| Qué | Comprobación |
+|---|---|
+| Ficha completa | La ficha de integración tiene finalidad, dueño, operaciones, contrato, límites, errores, registro, ritmo esperado y revocación. |
+| Contrato con prueba | El contrato tiene versión y una prueba que valida tanto la respuesta del simulador como los ejemplos de la documentación del tercero. |
+| Permisos justificados | Cada permiso pedido está ligado a la operación que lo usa; no hay ninguno «por si acaso». |
+| Credencial controlada | La credencial está en el gestor de secretos, por entorno y por cliente, con fecha de rotación; no aparece en código, registro ni instrucciones. |
+| Pruebas negativas en verde | Fuera de catálogo, otro cliente, sin aprobación, otro contenido, repetición, plazo agotado y parada pasan después de haber fallado antes. |
+| Revocación medida | Cortar el conector se ha ensayado y el tiempo hasta que la puerta lo deniega está medido y por debajo del umbral. |
+| Ausencia vigilada | El ritmo normal está escrito y la puerta avisa con estado «desconocido» si el conector se calla más de lo esperado. |
+| Solo simulado | Antes de L3 el conector habla con un simulador; el alta real es una propuesta a los socios con todo lo anterior. |
+
+### Cuando un tercero cambia su API o su formato
+
+**Cuándo:** Al saber de una versión nueva del tercero o al ver respuestas que no validan el contrato
+
+| Qué | Comprobación |
+|---|---|
+| Compatible o rompedor | El cambio está clasificado antes de discutir la solución, con el campo o la regla que cambia. |
+| Prueba con la respuesta nueva | La prueba de contrato incluye un ejemplo de la respuesta nueva y falla o pasa según la clasificación. |
+| Convivencia | Si es rompedor, las dos versiones conviven en la puerta y hay fecha de retirada de la antigua. |
+| Quién depende | Están avisados los pasos y puestos que usan el conector, entre ellos IA y evaluación si cambia el proveedor de modelos. |
+| Excepciones mientras tanto | Lo que no valida sigue yendo a excepción con código; nadie relaja el contrato para que pase. |
+| Ficha y catálogo al día | La ficha y el catálogo de capacidades recogen la versión nueva y la fecha del cambio. |
 
 ## Entregables
 

@@ -414,6 +414,7 @@ function tarjetaCita(c, modo, ini) {
   mini ? h("strong", {}, aviso + nombreCorto(c.cliente)) : h("strong", {}, aviso + `${c.inicio.slice(11, 16)} ${c.cliente}`),
   mini ? null : h("span", { class: "servicio-cita" }, c.servicio,
     !compacta && estado.agendaPor === "persona" && c.sala ? ` · ${c.sala}` : "",
+    !compacta && c.online ? " · videollamada" : "",
     estado.agendaPor === "sala" && !compacta ? ` · ${c.persona}` : ""),
   !compacta && c.avisos ? h("div", { class: "aviso-cita" }, c.avisos) : null,
   !compacta ? (c.alertas || []).map((a) => h("div", { class: "aviso-cita salud" }, a)) : null,
@@ -689,10 +690,11 @@ function dialogoDetalleCita(c) {
     c.falta_consentimiento && c.estado === "pendiente" ? h("div", { class: "falta-firma" }, h("span", { class: "icono-firma", "aria-hidden": "true" }, "✍"),
       h("div", {}, h("strong", {}, `Falta firmar «${c.falta_consentimiento}»`), h("span", { class: "tenue pequeno" }, `${c.servicio} lo pide antes de empezar.`)),
       h("button", { type: "button", class: "pequeno", onclick: intenta(() => firmarConsentimiento({ id: c.cliente_id, nombre: c.cliente }, c.falta_consentimiento, refrescaVista)) }, "Firmar ahora")) : null,
+    !["anulada", "no_vino"].includes(c.estado) ? bloqueVideollamada(c, () => { cierraDialogo(); refrescaVista(); }) : null,
     h("dl", { class: "datos-cita" },
       dato("Cuándo", `${fechaLarga(c.inicio.slice(0, 10))}, de ${c.inicio.slice(11, 16)} a ${c.fin.slice(11, 16)}`),
       dato("Servicio", `${c.servicio} · ${euros(c.precio_cent)}`),
-      dato("Atiende", c.persona + (c.sala ? ` · ${c.sala}` : "")),
+      dato("Atiende", c.persona + (c.sala ? ` · ${c.sala}` : c.online ? " · por videollamada" : "")),
       c.telefono ? dato("Teléfono", tel(c.telefono)) : null,
       c.confirmada_en ? dato("Confirmada", fecha(c.confirmada_en)) : null,
       c.llego_en ? dato("Llegó", `a las ${c.llego_en.slice(11, 16)}`) : null,
@@ -707,7 +709,7 @@ function dialogoDetalleCita(c) {
         ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoNota(c)) }, "Nota de la sesión") : null,
       tieneModulo("notas_confidenciales") && estado.yo.notas_confidenciales && c.persona_id === estado.yo.id && !["anulada", "no_vino"].includes(c.estado) && c.inicio.slice(0, 10) <= hoyISO()
         ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoConfidencial(c)) }, "🔒 Nota de la sesión") : null,
-      c.telefono && pendiente ? h("a", { class: "boton secundario", href: enlaceWhatsApp(c.telefono, `Hola, ${c.cliente.split(" ")[0]}. Te recordamos tu cita del ${fechaLarga(c.inicio.slice(0, 10))} a las ${c.inicio.slice(11, 16)} en ${cat.centro.nombre}. ¿Nos confirmas que vienes?`), target: "_blank", rel: "noopener" }, "WhatsApp") : null,
+      c.telefono && pendiente ? h("a", { class: "boton secundario", href: enlaceWhatsApp(c.telefono, `Hola, ${c.cliente.split(" ")[0]}. Te recordamos tu cita del ${fechaLarga(c.inicio.slice(0, 10))} a las ${c.inicio.slice(11, 16)} en ${cat.centro.nombre}.${c.online && c.enlace_video ? ` Es por videollamada: entra desde aquí unos minutos antes, ${c.enlace_video}.` : ""} ¿Nos confirmas que ${c.online ? "te conectas" : "vienes"}?`), target: "_blank", rel: "noopener" }, "WhatsApp") : null,
       !c.cobrada && !["anulada", "no_vino"].includes(c.estado) ? h("button", { type: "button", onclick: () => { cierraDialogo(); cobrarCita(c); } }, "Cobrar") : null),
     pendiente ? form : null,
     h("div", { class: "acciones" },
@@ -1623,6 +1625,7 @@ function modulosFicha(c, d) {
     if (esClinico()) {
       bloques.push(bloqueHistoria(c));
       if (tieneModulo("ejercicios")) bloques.push(bloqueEjercicios(c));
+      if (tieneModulo("tareas")) bloques.push(bloqueTareas(c));
       if (tieneModulo("notas_sesion")) bloques.push(bloqueNotas(c));
       if (tieneModulo("notas_confidenciales")) bloques.push(estado.yo.notas_confidenciales ? bloqueConfidenciales(c) : avisoConfidenciales());
     }
@@ -1786,21 +1789,57 @@ function dialogoFirma(c, r, alTerminar, elegida) {
     texto.replaceChildren(h("p", { class: "alerta" }, r.aviso), ...p.parrafos.map((x) => h("p", {}, x)));
     etiquetaExp.hidden = !p.pide_explicacion;
   };
-  sel.addEventListener("change", pon); pon();
   const zona = lienzoFirma();
+  // Menores (PS4): firman los progenitores; si firma uno solo, se escribe por qué no firma el otro.
+  const relaciones = ["Madre", "Padre", "Tutor o tutora legal"];
+  const progenitor = (n, rel) => {
+    const nombreP = h("input", { maxlength: 120, autocomplete: "off", placeholder: "Nombre y apellidos" });
+    const relacion = h("select", {}, relaciones.map((r) => h("option", { value: r, selected: r === rel }, r)));
+    const lienzo = lienzoFirma();
+    const caja = h("div", { class: "firmante" },
+      h("div", { class: "fila" }, h("label", {}, `Quien firma (${n}.º)`, nombreP), h("label", {}, "Es", relacion)),
+      h("div", { class: "titulo-bloque" }, h("h3", {}, `Firma ${n === 1 ? "del primer" : "del segundo"} progenitor`), h("button", { type: "button", class: "enlace", onclick: () => lienzo.lienzo.borrar() }, "Borrar y repetir")),
+      lienzo);
+    return { caja, leer: () => ({ nombre: nombreP.value.trim(), relacion: relacion.value, firma_png_base64: lienzo.lienzo.toDataURL("image/png") }), nombreP, lienzo };
+  };
+  const p1 = progenitor(1, "Madre"), p2 = progenitor(2, "Padre");
+  const motivo = h("textarea", { maxlength: 300, rows: 2, placeholder: "Por ejemplo: tiene la patria potestad en exclusiva por resolución judicial" });
+  const etiquetaMotivo = h("label", {}, "Por qué no firma el otro progenitor (sale en el documento)", motivo);
+  const uno = h("input", { type: "checkbox" });
+  const ponUno = () => { p2.caja.hidden = uno.checked; etiquetaMotivo.hidden = !uno.checked; };
+  uno.addEventListener("change", ponUno); ponUno();
+  const bloqueMenores = h("div", { class: "bloque-menores" },
+    h("p", { class: "alerta suave" }, `${nombre} es menor: firman por él o ella sus progenitores o tutores, los dos si es posible. Propuesta sin revisión legal.`),
+    p1.caja, h("label", { class: "casilla" }, uno, h("span", {}, "Firma un solo progenitor")), etiquetaMotivo, p2.caja);
+  const firmaPropia = h("div", {},
+    h("div", { class: "titulo-bloque" }, h("h3", {}, `Firma de ${nombre}`), h("button", { type: "button", class: "enlace", onclick: () => zona.lienzo.borrar() }, "Borrar y repetir")),
+    zona);
+  const ponMenores = () => { const m = !!r.plantillas[Number(sel.value)].menores; bloqueMenores.hidden = !m; firmaPropia.hidden = m; };
+  sel.addEventListener("change", () => { pon(); ponMenores(); }); pon(); ponMenores();
   abreDialogo(h("div", { class: "dialogo-firma" },
     h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, "Consentimiento para firmar en la tablet"), h("h2", {}, nombre))),
     h("label", {}, "Documento", sel), texto, etiquetaExp,
-    h("div", { class: "titulo-bloque" }, h("h3", {}, `Firma de ${nombre}`), h("button", { type: "button", class: "enlace", onclick: () => zona.lienzo.borrar() }, "Borrar y repetir")),
-    zona,
+    firmaPropia, bloqueMenores,
     h("p", { class: "tenue pequeno" }, `Al guardar se apuntan la fecha y la hora, y quién lo recoge (${estado.yo.nombre}). Lo firmado no se puede cambiar; si el cliente cambia de opinión, se retira.`),
     h("div", { class: "acciones" },
       h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"),
       h("button", { type: "button", onclick: intenta(async () => {
         const p = r.plantillas[Number(sel.value)];
         if (p.pide_explicacion && !explicacion.value.trim()) { explicacion.focus(); throw new Error("Escribe lo que has explicado: sale en el documento firmado."); }
-        if (zona.lienzo.trazos < 5) throw new Error("Falta la firma del cliente.");
-        const datos = { plantilla: p.nombre, firma_png_base64: zona.lienzo.toDataURL("image/png") };
+        const datos = { plantilla: p.nombre };
+        if (p.menores) {
+          const lista = [p1, ...(uno.checked ? [] : [p2])];
+          for (const x of lista) {
+            if (x.nombreP.value.trim().length < 3) { x.nombreP.focus(); throw new Error("Escribe el nombre y apellidos de quien firma."); }
+            if (x.lienzo.lienzo.trazos < 5) throw new Error(`Falta la firma de ${x.nombreP.value.trim()}.`);
+          }
+          if (uno.checked && motivo.value.trim().length < 10) { motivo.focus(); throw new Error("Escribe por qué no firma el otro progenitor."); }
+          datos.firmantes = lista.map((x) => x.leer());
+          if (uno.checked) datos.motivo_un_firmante = motivo.value.trim();
+        } else {
+          if (zona.lienzo.trazos < 5) throw new Error("Falta la firma del cliente.");
+          datos.firma_png_base64 = zona.lienzo.toDataURL("image/png");
+        }
         if (p.pide_explicacion) datos.explicacion = explicacion.value.trim();
         const firmado = await api("POST", `/api/clientes/${c.id}/consentimientos`, datos);
         avisa(`«${p.nombre}» firmado y guardado.`); verConsentimiento(firmado, alTerminar); alTerminar();
@@ -1821,9 +1860,9 @@ function verConsentimiento(x, alTerminar) {
       dato("Lo recogió", x.persona)),
     h("h3", { class: "titulo-texto-firmado" }, "Texto firmado"),
     h("div", { class: "texto-firmado" }, x.documento),
-    h("div", { class: "bloque-firma" },
-      h("img", { class: "firma", src: x.firma, alt: `Firma de ${x.cliente}` }),
-      h("div", { class: "pie-firma" }, h("strong", {}, x.cliente), h("span", {}, `Firmado con el dedo en la tablet el ${fecha(x.firmado_en.slice(0, 10))} a las ${x.firmado_en.slice(11, 19)}`))),
+    (x.firmantes && x.firmantes.length ? x.firmantes : [{ nombre: x.cliente, firma: x.firma }]).map((f) => h("div", { class: "bloque-firma" },
+      h("img", { class: "firma", src: f.firma, alt: `Firma de ${f.nombre}` }),
+      h("div", { class: "pie-firma" }, h("strong", {}, f.nombre + (f.relacion ? ` (${f.relacion.toLowerCase()} de ${x.cliente})` : "")), h("span", {}, `Firmado con el dedo en la tablet el ${fecha(x.firmado_en.slice(0, 10))} a las ${x.firmado_en.slice(11, 19)}`)))),
     h("p", { class: `huella ${x.integro ? "integra" : "rota"}` },
       x.integro ? "✓ Comprobado: el texto y la firma son los mismos que el día de la firma." : "⚠ Las huellas no cuadran: el documento o la firma se han cambiado después de firmar.",
       h("span", { class: "codigo" }, ` Huella SHA-256 del texto: ${x.documento_sha256}`))),
@@ -2731,6 +2770,110 @@ function verPlanEjercicios(doc) {
     h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
 }
 
+// ---------- tareas para el paciente (psicología, PS3) ----------
+// La última arriba y las anteriores plegadas; imprimir y mandar por WhatsApp (lo abre la persona: nada se envía solo).
+function bloqueTareas(c) {
+  const cuerpo = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  const nueva = h("button", { type: "button", class: "pequeno", hidden: true }, "Nueva tarea");
+  const carga = intenta(async () => {
+    const r = await api("GET", `/api/clientes/${c.id}/tareas`);
+    const ultima = r.tareas[0];
+    nueva.hidden = !ultima;
+    nueva.onclick = () => dialogoTarea(c, carga);
+    const botones = (t) => h("div", { class: "acciones-fila" },
+      h("button", { type: "button", class: "secundario", onclick: intenta(async () => verTarea(await api("GET", `/api/tareas/${t.id}/documento`))) }, "Ver e imprimir"),
+      t.telefono ? h("a", { class: "boton whatsapp", href: enlaceWhatsApp(t.telefono, t.whatsapp), target: "_blank", rel: "noopener" }, "Mandar por WhatsApp") : h("span", { class: "tenue pequeno" }, "Sin teléfono en la ficha"));
+    const linea = (t) => h("span", { class: "tenue pequeno" }, `${fecha(t.momento.slice(0, 10))} · ${t.persona}${t.para_cuando ? " · para " + t.para_cuando.toLowerCase() : ""}`);
+    cuerpo.replaceChildren(...limpia(ultima ? [
+      h("div", { class: "cabeza-plan" }, h("strong", {}, ultima.titulo), linea(ultima)),
+      h("p", { class: "texto-tarea" }, ultima.instrucciones), botones(ultima),
+      r.tareas.length > 1 ? h("details", { class: "versiones" }, h("summary", {}, `Tareas anteriores (${r.tareas.length - 1})`),
+        h("ul", { class: "lista-versiones" }, r.tareas.slice(1).map((t) => h("li", {}, h("strong", {}, t.titulo), " ", linea(t), botones(t))))) : null]
+      : [h("div", { class: "vacio-grande" }, h("strong", {}, "Sin tareas para casa"), h("span", {}, "Elige una plantilla del centro o escríbela para este paciente, e imprímela o mándala por WhatsApp."),
+        h("button", { type: "button", onclick: () => dialogoTarea(c, carga) }, "Entregar la primera tarea"))]));
+  });
+  carga();
+  return h("div", { class: "tarjeta bloque-tareas" }, h("div", { class: "cabecera-bloque" }, h("h2", {}, "Tareas para casa"), nueva), cuerpo);
+}
+
+async function dialogoTarea(c, alGuardar) {
+  const plantillas = (await api("GET", "/api/tareas/plantillas")).plantillas;
+  const sel = h("select", { name: "plantilla" }, h("option", { value: "" }, "Escribirla para este paciente"), plantillas.map((p) => h("option", { value: p.id }, p.titulo)));
+  const titulo = h("input", { name: "titulo", maxlength: 80, required: true, placeholder: "Por ejemplo: registro de pensamientos" });
+  const texto = h("textarea", { name: "instrucciones", rows: 6, maxlength: 2000, required: true, placeholder: "Qué tiene que hacer, cuándo y cómo apuntarlo, con tus palabras" });
+  const guardar = h("input", { type: "checkbox", name: "guardar" });
+  const etiquetaGuardar = h("label", { class: "casilla" }, guardar, h("span", {}, "Guardarla también como plantilla del centro"));
+  sel.addEventListener("change", () => {
+    const p = plantillas.find((x) => String(x.id) === sel.value);
+    titulo.value = p ? p.titulo : ""; texto.value = p ? p.instrucciones : "";
+    etiquetaGuardar.hidden = !!p; if (p) guardar.checked = false;
+  });
+  if (plantillas.length) { sel.value = String(plantillas[0].id); sel.dispatchEvent(new Event("change")); }
+  const form = h("form", { class: "form-tarea" },
+    h("label", {}, "Plantilla", sel),
+    h("label", {}, "Título", titulo),
+    h("label", {}, "Instrucciones (puedes adaptarlas a este paciente)", texto),
+    h("label", {}, "Para cuándo", h("input", { name: "para_cuando", maxlength: 60, placeholder: "La próxima sesión, esta semana…" })),
+    etiquetaGuardar,
+    h("p", { class: "tenue pequeno" }, "Lo entregado no cambia aunque luego cambies la plantilla. Recepción no ve las tareas."),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, "Entregar y ver")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    let plantillaId = sel.value ? Number(sel.value) : null;
+    if (!plantillaId && guardar.checked) plantillaId = (await api("POST", "/api/tareas/plantillas", { titulo: titulo.value.trim(), instrucciones: texto.value.trim() })).id;
+    const r = await api("POST", `/api/clientes/${c.id}/tareas`, { plantilla_id: plantillaId, titulo: titulo.value.trim(), instrucciones: texto.value.trim(), para_cuando: valor(form, "para_cuando") || null });
+    alGuardar(); avisa("Tarea entregada.");
+    verTarea(await api("GET", `/api/tareas/${r.id}/documento`));
+  }));
+  abreDialogo(h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, "Tarea para casa"), h("h2", {}, `${c.nombre} ${c.apellidos || ""}`.trim()))), form);
+}
+
+function verTarea(doc) {
+  const centro = doc.centro;
+  abreDialogo(h("article", { class: "documento-factura documento-tarea" },
+    h("div", { class: "cabecera-doc" },
+      h("div", { class: "emisor" }, h("strong", {}, centro.nombre), centro.direccion ? h("span", {}, centro.direccion) : null, centro.telefono ? h("span", {}, "Tel. " + centro.telefono) : null),
+      h("div", { class: "titulo-factura" }, h("span", { class: "tenue" }, "Tarea para casa"), h("strong", {}, doc.titulo), h("span", {}, "Fecha " + fecha(doc.momento.slice(0, 10))))),
+    h("section", { class: "destinatario" }, h("span", { class: "tenue" }, "Para"), h("strong", {}, doc.cliente), h("span", {}, `Te la ha preparado ${doc.persona}`)),
+    h("div", { class: "texto-tarea-doc" }, doc.instrucciones),
+    doc.para_cuando ? h("p", { class: "indicaciones-doc" }, `Para: ${doc.para_cuando}.`) : null,
+    h("div", { class: "hueco-escribir", "aria-hidden": "true" }, h("span", { class: "tenue pequeno" }, "Tus notas")),
+    h("p", { class: "nota-factura" }, "Tráela a la próxima sesión y la vemos juntos. Si algo te cuesta, no pasa nada: lo hablamos.")),
+  h("div", { class: "acciones no-imprimir" },
+    h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF"),
+    doc.telefono ? h("a", { class: "boton secundario whatsapp", href: enlaceWhatsApp(doc.telefono, doc.whatsapp), target: "_blank", rel: "noopener" }, "Mandar por WhatsApp") : null,
+    h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
+}
+
+// ---------- videollamada (psicología, PS2): el enlace de la sala de cada profesional ----------
+function bloqueVideollamada(c, alCambiar) {
+  if (!c.online) return null;
+  if (c.enlace_video) return h("div", { class: "videollamada" },
+    h("span", { class: "icono-video", "aria-hidden": "true" }, "▶"),
+    h("div", {}, h("strong", {}, "Sesión por videollamada"), h("span", { class: "tenue pequeno enlace-video" }, c.enlace_video)),
+    h("a", { class: "boton pequeno", href: c.enlace_video, target: "_blank", rel: "noopener noreferrer" }, "Entrar a la videollamada"));
+  const mia = estado.yo.id === c.persona_id && estado.yo.rol === "profesional";
+  return h("div", { class: "videollamada sin-enlace" },
+    h("span", { class: "icono-video", "aria-hidden": "true" }, "▶"),
+    h("div", {}, h("strong", {}, "Sesión por videollamada sin enlace"), h("span", { class: "tenue pequeno" }, mia ? "Pon el enlace de tu sala y saldrá aquí y en el recordatorio." : `${c.persona} no ha puesto su enlace. Dirección lo pone en Gestión › Equipo.`)),
+    mia ? h("button", { type: "button", class: "pequeno", onclick: () => dialogoMiVideollamada(alCambiar) }, "Poner mi enlace") : null);
+}
+
+async function dialogoMiVideollamada(alCambiar) {
+  const actual = (await api("GET", "/api/yo/videollamada")).enlace;
+  const form = h("form", {},
+    h("h2", {}, "Mi sala de videollamada"),
+    h("p", { class: "tenue" }, "El enlace fijo de tu sala en el servicio de videollamada que use el centro. Sale en las citas online, en su WhatsApp y en el recordatorio. El programa no se conecta a ese servicio."),
+    h("label", {}, "Enlace", h("input", { name: "enlace", type: "url", maxlength: 300, value: actual || "", placeholder: "https://…" })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, "Guardar")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    await api("PUT", "/api/yo/videollamada", { enlace: valor(form, "enlace") || null });
+    cierraDialogo(); avisa("Enlace de videollamada guardado."); if (alCambiar) alCambiar();
+  }));
+  abreDialogo(form);
+}
+
 // ---------- gestión del centro (B2): equipo, servicios, productos, horario, salas, consentimientos y avisos ----------
 const NOMBRE_ROL = { admin: "Dirección", recepcion: "Recepción", profesional: "Profesional" };
 const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
@@ -3002,6 +3145,16 @@ function dialogoPersona(p, g, recarga) {
       await api("POST", `/api/gestion/personas/${p.id}/pin`, { pin: pin.value });
       pin.value = ""; avisa("PIN cambiado.");
     }) }, "Cambiar PIN")));
+  let bloqueVideo = null;
+  if (g.modulos.includes("videollamada") && p.tiene_agenda && p.activa) {
+    const enlace = h("input", { type: "url", maxlength: 300, value: p.enlace_video || "", placeholder: "https://…", "aria-label": "Enlace de su sala de videollamada" });
+    bloqueVideo = h("div", { class: "seccion-dialogo" }, h("h3", {}, "Videollamada"),
+      h("p", { class: "tenue pequeno" }, "El enlace fijo de su sala en el servicio de videollamada del centro. Sale en sus citas online, en su WhatsApp y en el recordatorio. Vacío, lo quita."),
+      h("div", { class: "fila" }, enlace, h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
+        await api("PUT", `/api/gestion/personas/${p.id}/videollamada`, { enlace: enlace.value.trim() || null });
+        avisa(enlace.value.trim() ? "Enlace de videollamada guardado." : "Enlace quitado."); cierraDialogo(); await recarga();
+      }) }, "Guardar enlace")));
+  }
   let bloqueHorario = null;
   if (p.tiene_agenda && p.activa) {
     const propio = p.horario.length > 0;
@@ -3035,7 +3188,7 @@ function dialogoPersona(p, g, recarga) {
   abreDialogo(h("div", { class: "dialogo-ancho" },
     h("div", { class: "cabecera-dialogo" }, h("div", { class: "persona-celda" }, h("span", { class: "avatar mini", style: colorPersona(p.id) }, iniciales(p.nombre)), h("h2", {}, p.nombre)),
       p.activa ? null : h("span", { class: "pastilla mal" }, "De baja")),
-    form, bloquePin, bloqueHorario, baja));
+    form, bloquePin, bloqueVideo, bloqueHorario, baja));
 }
 
 // --- Servicios ---
@@ -3048,7 +3201,7 @@ function vistaServicios(g, recarga) {
       h("td", { class: "num" }, duracionTexto(s.duracion_min)),
       h("td", { class: "num importe" }, euros(s.precio_cent)),
       h("td", {}, h("span", { class: `pastilla ${s.exento_iva ? "conf" : "gris"}` }, s.exento_iva ? "Exento" : "Con IVA")),
-      h("td", { class: "tenue" }, s.necesita_sala ? "Sí" : "No"),
+      h("td", { class: "tenue" }, s.online ? "Videollamada" : s.necesita_sala ? "Sí" : "No"),
       tieneModulo("consentimientos") ? h("td", { class: "tenue" }, s.consentimiento || "—") : null,
       h("td", {}, !s.activo ? h("span", { class: "pastilla mal" }, "De baja") : s.precio_ejemplo ? h("span", { class: "pastilla aviso" }, "Precio de ejemplo") : null)))))
     : h("div", { class: "vacio-grande" }, h("strong", {}, "Todavía no hay servicios"), h("span", {}, "Crea el primero para poder dar citas y cobrar."));
@@ -3067,6 +3220,7 @@ function dialogoServicio(s, g, recarga) {
       h("label", {}, "Precio (€, IVA incluido)", h("input", { name: "precio", inputmode: "decimal", required: true, value: s ? euros(s.precio_cent).replace(" €", "") : "" }))),
     interruptor(`Necesita ${g.sala.singular} (no se dan dos citas a la vez en la misma)`, s ? s.necesita_sala : true, null, { name: "sala" }),
     interruptor("Exento de IVA (servicio sanitario)", s ? s.exento_iva : false, null, { name: "exento" }),
+    g.modulos.includes("videollamada") ? interruptor("Por videollamada (la cita lleva el enlace de quien atiende)", s ? s.online : false, null, { name: "online" }) : null,
     (g.consentimientos || []).length ? h("label", {}, "Pide consentimiento firmado", h("select", { name: "consentimiento" },
       h("option", { value: "" }, "Ninguno"), g.consentimientos.map((n) => h("option", { value: n, selected: s && s.consentimiento === n }, n))),
     h("span", { class: "tenue pequeno ayuda" }, "Si el cliente no lo tiene firmado, la cita lo avisa en la agenda y en Hoy.")) : null,
@@ -3087,6 +3241,7 @@ function dialogoServicio(s, g, recarga) {
     if (!(precio >= 0)) throw new Error("Escribe el precio en euros, por ejemplo 25 o 32,50.");
     if (!(dur >= 5 && dur <= 600 && dur % 5 === 0)) throw new Error("La duración va de 5 a 600 minutos, de 5 en 5.");
     const datos = { nombre: valor(form, "nombre"), duracion_min: dur, precio_cent: precio, necesita_sala: form.elements.sala.checked, exento_iva: form.elements.exento.checked };
+    if (form.elements.online) datos.online = form.elements.online.checked;
     if (form.elements.consentimiento) datos.consentimiento = valor(form, "consentimiento");
     if (s) {
       const cambios = Object.fromEntries(Object.entries(datos).filter(([k, v]) => (k === "consentimiento" ? (s[k] || "") !== v : s[k] !== v)));

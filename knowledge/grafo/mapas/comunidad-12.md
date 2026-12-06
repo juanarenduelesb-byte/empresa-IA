@@ -40,7 +40,7 @@ tags:
 - [[docs/atlas/10-cambios-modelos|10 · Cambios y elección de modelos de IA]]
 - [[docs/14-reglas-del-ceo|Reglas del CEO digital]]
 - [[docs/atlas/11-infraestructura|11 · Infraestructura, desarrollo y portabilidad]]
-- [[docs/04-motor-de-conocimiento|Motor de conocimiento]]
 - [[docs/atlas/13-ciclo-dato|13 · Ciclo de vida de un dato]]
+- [[docs/04-motor-de-conocimiento|Motor de conocimiento]]
 - [[docs/atlas/06-fallos|06 · Fallos, reintentos y recuperación]]
 - [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]

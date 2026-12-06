@@ -53,7 +53,9 @@ from . import (
     qr,
     sesiones,
     stock,
+    tareas,
     verifactu,
+    videollamada,
 )
 from . import gestion as gestion_mod
 from .errores import CajaCerrada, DatoNoValido, ErrorCentro, NoEncontrado, Solape
@@ -283,10 +285,36 @@ class ArchivoNuevo(_Entrada):
     nota: str | None = Field(default=None, max_length=300)
 
 
+class Firmante(_Entrada):
+    nombre: str = Field(min_length=1, max_length=120)
+    relacion: str = Field(min_length=1, max_length=40)
+    firma_png_base64: str = Field(min_length=1, max_length=420_000)
+
+
 class Firma(_Entrada):
     plantilla: str = Field(min_length=1, max_length=80)
-    firma_png_base64: str = Field(min_length=1, max_length=420_000)
+    firma_png_base64: str | None = Field(default=None, min_length=1, max_length=420_000)
     explicacion: str | None = Field(default=None, max_length=3000)
+    # Consentimientos de menores (PS4): firman los progenitores; con uno solo, el motivo.
+    firmantes: list[Firmante] | None = Field(default=None, max_length=2)
+    motivo_un_firmante: str | None = Field(default=None, max_length=300)
+
+
+class Videollamada(_Entrada):
+    enlace: str | None = Field(default=None, max_length=300)  # vacío lo quita
+
+
+class TareaPlantillaDatos(_Entrada):
+    titulo: str | None = Field(default=None, max_length=80)
+    instrucciones: str | None = Field(default=None, max_length=2000)
+    activa: bool | None = None
+
+
+class TareaNueva(_Entrada):
+    plantilla_id: int | None = None
+    titulo: str | None = Field(default=None, max_length=80)
+    instrucciones: str | None = Field(default=None, max_length=2000)
+    para_cuando: str | None = Field(default=None, max_length=60)
 
 
 class Revocacion(_Entrada):
@@ -447,6 +475,7 @@ class ServicioNuevo(_Entrada):
     necesita_sala: bool = True
     exento_iva: bool = False
     consentimiento: str | None = Field(default=None, max_length=120)
+    online: bool = False
 
 
 class NotaNueva(_Entrada):
@@ -505,6 +534,7 @@ class ServicioCambio(_Entrada):
     exento_iva: bool | None = None
     activo: bool | None = None
     consentimiento: str | None = Field(default=None, max_length=120)  # "" para que no pida ninguno
+    online: bool | None = None
 
 
 class ProductoNuevo(_Entrada):
@@ -579,7 +609,8 @@ def _dia(texto: str | None) -> date:
 # firmado y sin retirar. Sale en la agenda, en «Hoy» y en la ficha.
 SQL_FALTA_CONSENTIMIENTO = (
     "CASE WHEN se.consentimiento IS NOT NULL AND NOT EXISTS (SELECT 1 FROM consentimiento co"
-    " WHERE co.cliente_id = ci.cliente_id AND co.plantilla = se.consentimiento AND NOT EXISTS"
+    " WHERE co.cliente_id = ci.cliente_id AND co.plantilla IN (se.consentimiento, se.consentimiento || '"
+    + consentimientos.SUFIJO_MENORES + "') AND NOT EXISTS"
     " (SELECT 1 FROM consentimiento_revocado r WHERE r.consentimiento_id = co.id)) THEN se.consentimiento END"
     " AS falta_consentimiento")
 
@@ -901,7 +932,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             "salas": _filas(conn.execute("SELECT id, nombre FROM sala WHERE activa = 1 ORDER BY id")),
             "servicios": _filas(conn.execute(
                 "SELECT id, nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo, exento_iva,"
-                " consentimiento FROM servicio WHERE activo = 1 ORDER BY nombre")),
+                " consentimiento, online FROM servicio WHERE activo = 1 ORDER BY nombre")),
             "productos": _filas(conn.execute(
                 "SELECT id, nombre, precio_cent, stock, stock_minimo FROM producto WHERE activo = 1 ORDER BY nombre")),
             "formas_pago": list(caja.FORMAS),
@@ -937,6 +968,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             " ci.llego_en, ci.confirmada_en, ci.notas, TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente,"
             " cl.telefono AS telefono, cl.avisos AS avisos, cl.ficha AS ficha,"
             " se.nombre AS servicio, se.precio_cent AS precio_cent, pe.nombre AS persona, sa.nombre AS sala,"
+            " se.online AS online, CASE WHEN se.online = 1 THEN pe.enlace_video END AS enlace_video,"
             " EXISTS (SELECT 1 FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
             "         WHERE l.cita_id = ci.id AND t.anulado = 0) AS cobrada, " + SQL_FALTA_CONSENTIMIENTO +
             " FROM cita ci JOIN cliente cl ON cl.id = ci.cliente_id JOIN servicio se ON se.id = ci.servicio_id"
@@ -1081,7 +1113,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         citas = _filas(conn.execute(
             "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.servicio_id, ci.inicio, ci.fin, ci.estado, ci.llego_en,"
             " ci.confirmada_en, TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente, cl.telefono, cl.avisos,"
-            " se.nombre AS servicio, se.precio_cent, pe.nombre AS persona,"
+            " se.nombre AS servicio, se.precio_cent, pe.nombre AS persona, se.online,"
+            " CASE WHEN se.online = 1 THEN pe.enlace_video END AS enlace_video,"
             " EXISTS (SELECT 1 FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
             "         WHERE l.cita_id = ci.id AND t.anulado = 0) AS cobrada, " + SQL_FALTA_CONSENTIMIENTO +
             " FROM cita ci JOIN cliente cl ON cl.id = ci.cliente_id JOIN servicio se ON se.id = ci.servicio_id"
@@ -1185,6 +1218,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         citas = _filas(conn.execute(
             "SELECT ci.id, ci.inicio, ci.fin, ci.estado, ci.llego_en, ci.confirmada_en, ci.persona_id, ci.servicio_id,"
             " ci.notas, se.nombre AS servicio, se.precio_cent, pe.nombre AS persona, sa.nombre AS sala,"
+            " se.online, CASE WHEN se.online = 1 THEN pe.enlace_video END AS enlace_video,"
             " (SELECT t.numero FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
             "  WHERE l.cita_id = ci.id AND t.anulado = 0) AS ticket_numero, " + SQL_FALTA_CONSENTIMIENTO +
             " FROM cita ci JOIN servicio se ON se.id = ci.servicio_id JOIN persona pe ON pe.id = ci.persona_id"
@@ -1647,6 +1681,78 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         centro = dict(conn.execute("SELECT nombre, direccion, telefono FROM centro").fetchone())
         return {**datos, "centro": centro, "whatsapp": ejercicios.texto_whatsapp(datos, centro["nombre"])}
 
+    # --- Tareas para el paciente (psicología, PS3): plantillas del centro y tareas entregadas ---
+
+    @app.get("/api/tareas/plantillas")
+    def ver_plantillas_tareas(s: Ses, conn: Conn, todas: bool = False):
+        modulo("tareas")
+        clinico(s)
+        return {"plantillas": tareas.plantillas(conn, todas=todas)}
+
+    @app.post("/api/tareas/plantillas", status_code=201)
+    def crear_plantilla_tarea(datos: TareaPlantillaDatos, s: Ses, conn: Conn):
+        modulo("tareas")
+        clinico(s)
+        with db.transaccion(conn):
+            pid = tareas.crear_plantilla(conn, datos.titulo or "", datos.instrucciones or "", s.persona_id,
+                                         momento=datetime.fromisoformat(_ahora()))
+        return {"id": pid}
+
+    @app.patch("/api/tareas/plantillas/{plantilla_id}")
+    def cambiar_plantilla_tarea(plantilla_id: int, datos: TareaPlantillaDatos, s: Ses, conn: Conn):
+        modulo("tareas")
+        clinico(s)
+        with db.transaccion(conn):
+            tareas.cambiar_plantilla(conn, plantilla_id, **datos.model_dump(exclude_none=True))
+        return {"plantillas": tareas.plantillas(conn, todas=True)}
+
+    @app.get("/api/clientes/{cliente_id}/tareas")
+    def ver_tareas(cliente_id: int, s: Ses, conn: Conn):
+        modulo("tareas")
+        clinico(s)
+        _cliente_existe(conn, cliente_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        centro = conn.execute("SELECT nombre FROM centro").fetchone()["nombre"]
+        return {"tareas": [{**t, "whatsapp": tareas.texto_whatsapp(t, centro)}
+                           for t in tareas.de_cliente(conn, cliente_id)]}
+
+    @app.post("/api/clientes/{cliente_id}/tareas", status_code=201)
+    def entregar_tarea(cliente_id: int, datos: TareaNueva, s: Ses, conn: Conn):
+        modulo("tareas")
+        clinico(s)
+        with db.transaccion(conn):
+            tid = tareas.entregar(conn, cliente_id, s.persona_id, titulo=datos.titulo,
+                                  instrucciones=datos.instrucciones, plantilla_id=datos.plantilla_id,
+                                  para_cuando=datos.para_cuando, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": tid}
+
+    @app.get("/api/tareas/{tarea_id}/documento")
+    def documento_tarea(tarea_id: int, s: Ses, conn: Conn):
+        """La tarea para imprimir y el texto para WhatsApp (lo abre la persona: nada se envía solo)."""
+        modulo("tareas")
+        clinico(s)
+        datos = tareas.una(conn, tarea_id)
+        clientes.registrar_acceso(conn, s.persona_id, datos["cliente_id"], "ver")
+        centro = dict(conn.execute("SELECT nombre, direccion, telefono FROM centro").fetchone())
+        return {**datos, "centro": centro, "whatsapp": tareas.texto_whatsapp(datos, centro["nombre"])}
+
+    # --- Videollamada (psicología, PS2): el enlace de la sala de cada profesional ---
+
+    @app.get("/api/yo/videollamada")
+    def ver_mi_videollamada(s: Ses, conn: Conn):
+        modulo("videollamada")
+        return {"enlace": videollamada.de_persona(conn, s.persona_id)}
+
+    @app.put("/api/yo/videollamada")
+    def cambiar_mi_videollamada(datos: Videollamada, s: Ses, conn: Conn):
+        modulo("videollamada")
+        if s.rol != "profesional":
+            raise Prohibido("Cada profesional pone su enlace; dirección lo cambia en Gestión › Equipo.")
+        with db.transaccion(conn):
+            enlace = videollamada.cambiar(conn, s.persona_id, datos.enlace)
+        return {"enlace": enlace}
+
     # --- Consentimientos ---
 
     @app.get("/api/consentimientos/plantillas")
@@ -1668,9 +1774,12 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def firmar(cliente_id: int, datos: Firma, s: Ses, conn: Conn):
         perfil = modulo("consentimientos")
         with db.transaccion(conn):
-            cid = consentimientos.firmar(conn, cliente_id, datos.plantilla, datos.firma_png_base64, s.persona_id,
-                                         perfil.consentimientos, explicacion=datos.explicacion,
-                                         disponibles_centro=gestion_mod.plantillas(conn, perfil))
+            cid = consentimientos.firmar(
+                conn, cliente_id, datos.plantilla, datos.firma_png_base64 or "", s.persona_id,
+                perfil.consentimientos, explicacion=datos.explicacion,
+                disponibles_centro=gestion_mod.plantillas(conn, perfil),
+                firmantes=[f.model_dump() for f in datos.firmantes] if datos.firmantes else None,
+                motivo_un_firmante=datos.motivo_un_firmante, momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return consentimientos.ver(conn, cid)
 
@@ -1993,6 +2102,14 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                 gestion_mod.activar_persona(conn, persona_id, activa, s.persona_id)
         if activa is False or (rol_antes and "rol" in cambios and cambios["rol"] != rol_antes["rol"]):
             cerrar_sesiones(persona_id)
+        return {"equipo": gestion_mod.equipo(conn)}
+
+    @app.put("/api/gestion/personas/{persona_id}/videollamada")
+    def cambia_videollamada(persona_id: int, datos: Videollamada, s: Ses, conn: Conn):
+        modulo("videollamada")
+        direccion(s)
+        with db.transaccion(conn):
+            videollamada.cambiar(conn, persona_id, datos.enlace)
         return {"equipo": gestion_mod.equipo(conn)}
 
     @app.post("/api/gestion/personas/{persona_id}/pin")

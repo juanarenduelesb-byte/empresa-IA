@@ -7,6 +7,8 @@
 Reglas:
 - Recordatorio: citas pendientes de mañana. Es parte del servicio y no pide aceptar comunicaciones
   comerciales (hipótesis: que lo confirme el abogado antes de vender).
+- Recordatorio de una sesión online (PS2): lleva el enlace de videollamada de quien atiende, con el hueco
+  {videollamada} o, si el texto del centro no lo pone, al final.
 - Cumpleaños, sin venir y reseña son comerciales: solo a quien tiene `acepta_comunicaciones`.
 - Cumpleaños: el día del cumpleaños; quien nació un 29 de febrero, el 28 en los años no bisiestos.
 - Sin venir: la última cita hecha fue hace `dias` o más (60 por defecto) y no tiene ninguna cita pendiente
@@ -50,7 +52,7 @@ TEXTOS = {
                   "({servicio}, {importe}). Puedes pagarlo en tu próxima visita o escribirnos y te decimos cómo.",
 }
 HUECOS = {
-    "recordatorio": ("nombre", "centro", "servicio", "hora", "dia"),
+    "recordatorio": ("nombre", "centro", "servicio", "hora", "dia", "videollamada"),
     "cumpleanos": ("nombre", "centro"),
     "sin_venir": ("nombre", "centro"),
     "resena": ("nombre", "centro", "enlace"),
@@ -63,6 +65,13 @@ _HUECO = re.compile(r"\{([^{}]*)\}")
 def componer(plantilla: str, valores: dict[str, str]) -> str:
     """Rellena los huecos {nombre}, {centro}… Solo sustituye los conocidos (nada de `format`)."""
     return _HUECO.sub(lambda m: valores.get(m.group(1), m.group(0)), plantilla)
+
+
+def con_videollamada(texto: str, plantilla: str | None, enlace: str | None) -> str:
+    """Sesión online (PS2): si el texto del centro no pone el enlace con {videollamada}, se añade al final."""
+    if not enlace or "{videollamada}" in (plantilla or TEXTOS["recordatorio"]):
+        return texto
+    return f"{texto} Es por videollamada: entra desde aquí unos minutos antes, {enlace}"
 
 
 def validar_texto(tipo: str, texto: str) -> str:
@@ -191,13 +200,17 @@ def generar(conn: sqlite3.Connection, hoy: date) -> list[int]:
         if "recordatorio" in activos:
             manana = (hoy + timedelta(days=1)).isoformat()
             for c in conn.execute(
-                "SELECT ci.id AS cita_id, ci.inicio, se.nombre AS servicio, cl.* FROM cita ci"
+                "SELECT ci.id AS cita_id, ci.inicio, se.nombre AS servicio,"
+                " CASE WHEN se.online = 1 THEN pe.enlace_video END AS videollamada, cl.* FROM cita ci"
                 " JOIN cliente cl ON cl.id = ci.cliente_id JOIN servicio se ON se.id = ci.servicio_id"
+                " JOIN persona pe ON pe.id = ci.persona_id"
                 " WHERE ci.estado = 'pendiente' AND substr(ci.inicio, 1, 10) = ? ORDER BY ci.inicio", (manana,)
             ).fetchall():
                 texto = _texto(activos, "recordatorio", {
                     "nombre": c["nombre"], "centro": nombre_centro, "servicio": c["servicio"],
-                    "hora": c["inicio"][11:16], "dia": f"{manana[8:10]}/{manana[5:7]}/{manana[:4]}"})
+                    "hora": c["inicio"][11:16], "dia": f"{manana[8:10]}/{manana[5:7]}/{manana[:4]}",
+                    "videollamada": c["videollamada"] or ""})
+                texto = con_videollamada(texto, activos["recordatorio"]["texto"], c["videollamada"])
                 nuevos.append(_preparar(conn, "recordatorio", f"recordatorio:{c['cita_id']}:{c['inicio']}", c, dia,
                                         texto, c["cita_id"]))
 

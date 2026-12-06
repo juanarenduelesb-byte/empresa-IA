@@ -6,6 +6,12 @@ PNG de la firma y su huella, y la fecha y hora. Nada de eso se puede cambiar ni 
 base); retirar un consentimiento es otra fila en `consentimiento_revocado`. `verificar` recalcula las huellas
 para comprobar que nadie ha tocado el documento ni la firma.
 
+Consentimientos de menores (PS4): las plantillas marcadas con `menores` las firman los progenitores o tutores
+en nombre del paciente. Firman los dos o, si firma uno solo, se escribe el motivo por el que no firma el otro
+(sale en el documento). Cada firma se guarda con su huella, y las huellas salen también en el texto firmado.
+Con la fecha de nacimiento en la ficha, el programa no deja firmar el de menores a un adulto ni el de adultos a
+un menor de 16 si hay versión de menores. Regla propuesta, sin revisión legal: la confirma el abogado.
+
 Las plantillas (`consentimientos.json`) son BORRADORES inventados sin revisión legal ni sanitaria.
 """
 
@@ -17,7 +23,7 @@ import hashlib
 import json
 import sqlite3
 import struct
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 from .errores import DatoNoValido, NoEncontrado
@@ -27,6 +33,9 @@ FIRMA_MIN, FIRMA_MAX = 100, 300 * 1024
 PNG = b"\x89PNG\r\n\x1a\n"
 MAX_EXPLICACION = 3000
 AVISO_BORRADOR = "BORRADOR SIN REVISIÓN LEGAL. NO USAR CON CLIENTES REALES."
+SUFIJO_MENORES = " de menores"  # «Tratamiento psicológico de menores» cuenta como «Tratamiento psicológico»
+EDAD_PROPIA = 16  # hipótesis para el abogado: desde los 16 firma el propio paciente (Ley 41/2002, art. 9)
+RELACIONES = ("Madre", "Padre", "Tutor o tutora legal")
 
 
 def plantillas() -> dict[str, dict]:
@@ -38,7 +47,53 @@ def disponibles(nombres_perfil: list[str]) -> list[dict]:
     """Plantillas del perfil que ya tienen texto (las que no, aún no se pueden firmar)."""
     todas = plantillas()
     return [{"nombre": n, "version": todas[n]["version"], "pide_explicacion": todas[n]["pide_explicacion"],
-             "parrafos": todas[n]["parrafos"]} for n in nombres_perfil if n in todas]
+             "parrafos": todas[n]["parrafos"], "menores": bool(todas[n].get("menores"))}
+            for n in nombres_perfil if n in todas]
+
+
+def edad(nacimiento: str | None, dia: date) -> int | None:
+    """Años cumplidos el `dia`; None si la ficha no tiene una fecha válida."""
+    try:
+        n = date.fromisoformat(nacimiento or "")
+    except ValueError:
+        return None
+    return dia.year - n.year - ((dia.month, dia.day) < (n.month, n.day))
+
+
+def _firmantes(firmantes: list[dict] | None, motivo: str | None) -> tuple[list[dict], str | None]:
+    """Valida los progenitores o tutores que firman un consentimiento de menores."""
+    firmantes = firmantes or []
+    if not 1 <= len(firmantes) <= 2:
+        raise DatoNoValido("Un consentimiento de menores lo firman los dos progenitores (o uno, con el motivo).")
+    salida = []
+    for i, f in enumerate(firmantes, start=1):
+        nombre = " ".join((f.get("nombre") or "").split())
+        if not 3 <= len(nombre) <= 120:
+            raise DatoNoValido(f"Escribe el nombre y apellidos de quien firma ({i}.º).")
+        if f.get("relacion") not in RELACIONES:
+            raise DatoNoValido("Quien firma es la madre, el padre o el tutor o tutora legal.")
+        salida.append({"nombre": nombre, "relacion": f["relacion"], "firma": leer_firma(f.get("firma_png_base64"))})
+    if len(salida) == 2 and salida[0]["nombre"].casefold() == salida[1]["nombre"].casefold():
+        raise DatoNoValido("Las dos firmas son de personas distintas.")
+    motivo = " ".join((motivo or "").split()) or None
+    if len(salida) == 1:
+        if not motivo or len(motivo) < 10:
+            raise DatoNoValido("Firma un solo progenitor: escribe por qué no firma el otro (por ejemplo, que tiene"
+                               " la patria potestad en exclusiva o que se le ha informado y lo apunta así el juez).")
+        if len(motivo) > 300:
+            raise DatoNoValido("El motivo tiene como mucho 300 caracteres.")
+    else:
+        motivo = None
+    return salida, motivo
+
+
+def _lineas_firmantes(firmantes: list[dict], motivo: str | None) -> list[str]:
+    lineas = ["Paciente menor de edad. Firman en su nombre:"]
+    lineas += [f"{i}. {f['nombre']} ({f['relacion'].lower()}). Huella de su firma: {huella(f['firma'])}"
+               for i, f in enumerate(firmantes, start=1)]
+    if motivo:
+        lineas.append(f"Firma un solo progenitor. Motivo por el que no firma el otro: {motivo}")
+    return lineas
 
 
 def huella(datos: bytes) -> str:
@@ -63,7 +118,7 @@ def leer_firma(firma_base64: str) -> bytes:
 
 
 def componer(centro: dict, cliente: dict, plantilla: str, datos: dict, explicacion: str | None,
-             firmado_en: str) -> str:
+             firmado_en: str, firmantes: list[str] | None = None) -> str:
     """El documento exacto que se firma. Cambiar una coma cambia la huella."""
     lineas = [
         centro["nombre"] + (f" · NIF {centro['nif']}" if centro.get("nif") else ""),
@@ -71,6 +126,7 @@ def componer(centro: dict, cliente: dict, plantilla: str, datos: dict, explicaci
         AVISO_BORRADOR,
         "",
         f"Cliente: {' '.join(x for x in (cliente['nombre'], cliente.get('apellidos')) if x)} (ficha {cliente['id']})",
+        *(firmantes or []),
         "",
         *datos["parrafos"],
     ]
@@ -91,11 +147,17 @@ def firmar(
     explicacion: str | None = None,
     momento: datetime | None = None,
     disponibles_centro: list[dict] | None = None,
+    firmantes: list[dict] | None = None,
+    motivo_un_firmante: str | None = None,
 ) -> int:
     """Guarda el consentimiento firmado. `nombres_perfil`: consentimientos que el sector permite.
 
     `disponibles_centro` (de `gestion.plantillas`): las plantillas activas del centro, con sus cambios y las
     propias; si se pasa, manda sobre `nombres_perfil` y el archivo del programa.
+
+    `firmantes` (solo en plantillas de menores): [{nombre, relacion, firma_png_base64}], uno o dos; con uno,
+    `motivo_un_firmante` es obligatorio. La primera firma es también la del consentimiento (`firma_base64` no
+    se usa).
     """
     if disponibles_centro is not None:
         datos = next((p for p in disponibles_centro if p["nombre"] == plantilla), None)
@@ -112,19 +174,43 @@ def firmar(
         raise DatoNoValido("Este consentimiento necesita que el profesional escriba qué ha explicado.")
     if explicacion and len(explicacion) > MAX_EXPLICACION:
         raise DatoNoValido(f"La explicación tiene como mucho {MAX_EXPLICACION} caracteres.")
-    firma = leer_firma(firma_base64)
-    cliente = conn.execute("SELECT id, nombre, apellidos FROM cliente WHERE id = ?", (cliente_id,)).fetchone()
+    cliente = conn.execute("SELECT id, nombre, apellidos, fecha_nacimiento FROM cliente WHERE id = ?",
+                           (cliente_id,)).fetchone()
     if not cliente:
         raise NoEncontrado(f"No existe el cliente {cliente_id}.")
+    momento = momento or datetime.now()
+    anos = edad(cliente["fecha_nacimiento"], momento.date())
+    menores = bool(datos.get("menores"))
+    if menores:
+        if anos is not None and anos >= 18:
+            raise DatoNoValido(f"Según su ficha, {cliente['nombre']} es mayor de edad: firma el consentimiento de"
+                               " adultos.")
+        lista, motivo = _firmantes(firmantes, motivo_un_firmante)
+        firma = lista[0]["firma"]
+        lineas = _lineas_firmantes(lista, motivo)
+    else:
+        if firmantes:
+            raise DatoNoValido("Este consentimiento lo firma el propio cliente.")
+        nombres = {p["nombre"] for p in disponibles_centro} if disponibles_centro is not None else set(nombres_perfil)
+        if anos is not None and anos < EDAD_PROPIA and plantilla + SUFIJO_MENORES in nombres:
+            raise DatoNoValido(f"Según su ficha, {cliente['nombre']} tiene {anos} años: firma «{plantilla}"
+                               f"{SUFIJO_MENORES}», con sus progenitores.")
+        firma = leer_firma(firma_base64)
+        lista, lineas = [], None
     centro = dict(conn.execute("SELECT nombre, nif FROM centro").fetchone())
-    firmado_en = (momento or datetime.now()).isoformat(timespec="seconds")
-    documento = componer(centro, dict(cliente), plantilla, datos, explicacion, firmado_en)
-    return conn.execute(
+    firmado_en = momento.isoformat(timespec="seconds")
+    documento = componer(centro, dict(cliente), plantilla, datos, explicacion, firmado_en, lineas)
+    cid = conn.execute(
         "INSERT INTO consentimiento (cliente_id, plantilla, version, documento, documento_sha256, firma_png,"
         " firma_sha256, firmado_en, persona_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (cliente_id, plantilla, datos["version"], documento, huella(documento.encode("utf-8")), firma,
          huella(firma), firmado_en, persona_id),
     ).lastrowid
+    conn.executemany(
+        "INSERT INTO consentimiento_firmante (consentimiento_id, orden, nombre, relacion, firma_png, firma_sha256)"
+        " VALUES (?, ?, ?, ?, ?, ?)",
+        [(cid, i, f["nombre"], f["relacion"], f["firma"], huella(f["firma"])) for i, f in enumerate(lista, start=1)])
+    return cid
 
 
 def revocar(conn: sqlite3.Connection, consentimiento_id: int, persona_id: int, motivo: str | None = None) -> None:
@@ -141,11 +227,11 @@ def revocar(conn: sqlite3.Connection, consentimiento_id: int, persona_id: int, m
 
 
 def vigente(conn: sqlite3.Connection, cliente_id: int, plantilla: str) -> bool:
-    """¿Tiene el cliente firmado ese consentimiento y sin retirar?"""
+    """¿Tiene el cliente firmado ese consentimiento (o su versión de menores) y sin retirar?"""
     return conn.execute(
         "SELECT 1 FROM consentimiento c LEFT JOIN consentimiento_revocado r ON r.consentimiento_id = c.id"
-        " WHERE c.cliente_id = ? AND c.plantilla = ? AND r.consentimiento_id IS NULL", (cliente_id, plantilla)
-    ).fetchone() is not None
+        " WHERE c.cliente_id = ? AND c.plantilla IN (?, ?) AND r.consentimiento_id IS NULL",
+        (cliente_id, plantilla, plantilla + SUFIJO_MENORES)).fetchone() is not None
 
 
 def de_cliente(conn: sqlite3.Connection, cliente_id: int) -> list[dict]:
@@ -172,6 +258,11 @@ def ver(conn: sqlite3.Connection, consentimiento_id: int) -> dict:
     datos = dict(fila)
     firma = datos.pop("firma_png")
     datos["firma"] = "data:image/png;base64," + base64.b64encode(firma).decode("ascii")
+    datos["firmantes"] = [
+        {"orden": f["orden"], "nombre": f["nombre"], "relacion": f["relacion"],
+         "firma": "data:image/png;base64," + base64.b64encode(f["firma_png"]).decode("ascii")}
+        for f in conn.execute("SELECT * FROM consentimiento_firmante WHERE consentimiento_id = ? ORDER BY orden",
+                              (consentimiento_id,))]
     datos["integro"] = verificar(conn, consentimiento_id)
     return datos
 
@@ -182,5 +273,9 @@ def verificar(conn: sqlite3.Connection, consentimiento_id: int) -> bool:
                         " WHERE id = ?", (consentimiento_id,)).fetchone()
     if not fila:
         raise NoEncontrado(f"No existe el consentimiento {consentimiento_id}.")
+    firmantes = conn.execute("SELECT firma_png, firma_sha256 FROM consentimiento_firmante"
+                             " WHERE consentimiento_id = ?", (consentimiento_id,)).fetchall()
     return (huella(fila["documento"].encode("utf-8")) == fila["documento_sha256"]
-            and huella(fila["firma_png"]) == fila["firma_sha256"])
+            and huella(fila["firma_png"]) == fila["firma_sha256"]
+            and all(huella(f["firma_png"]) == f["firma_sha256"]
+                    and f"Huella de su firma: {f['firma_sha256']}" in fila["documento"] for f in firmantes))

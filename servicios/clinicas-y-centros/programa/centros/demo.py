@@ -32,7 +32,9 @@ CLIENTES_DEMO = [
 
 # Cuánto sale cada servicio en la agenda de la demo (1 si no se dice), para que se parezca a un centro de verdad:
 # en fisio casi todo son sesiones; suelo pélvico y punción seca, menos.
-PESOS_DEMO = {"fisio": {"Sesión de fisioterapia": 8, "Revisión": 3, "Fisioterapia deportiva": 2, "Punción seca": 2}}
+PESOS_DEMO = {"fisio": {"Sesión de fisioterapia": 8, "Revisión": 3, "Fisioterapia deportiva": 2, "Punción seca": 2},
+              "psicologia": {"Sesión de seguimiento": 8, "Sesión online": 3, "Primera consulta": 2,
+                             "Terapia de pareja": 2}}
 
 NOMBRES_DEMO = {
     "peluqueria": "Peluquería Demo (inventada)",
@@ -107,6 +109,10 @@ FICHA_EJEMPLO = {
                {"alergias": "Penicilina", "anticoagulantes": False},
                {"anticoagulantes": True, "medicacion": "Anticoagulante oral (dato inventado)"},
                {"alergias": "Látex", "anticoagulantes": False}, {"anticoagulantes": False, "medicacion": "Ninguna"}],
+    "psicologia": [{"ocupacion": "Enfermera", "contacto_preferido": "WhatsApp"},
+                   {"ocupacion": "Estudiante", "derivado_por": "Su médico de cabecera"},
+                   {"ocupacion": "Autónomo", "contacto_preferido": "Correo"},
+                   {"contacto_preferido": "Solo en consulta"}, {"ocupacion": "Opositora", "derivado_por": "Una amiga"}],
     "fisio": [{"profesion": "Administrativa", "lateralidad": "Diestro"},
               {"profesion": "Repartidor", "deporte": "Pádel"},
               {"profesion": "Profesora", "deporte": "Correr", "lateralidad": "Zurdo"},
@@ -297,7 +303,7 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
     # En estética, el bono típico es el de fotodepilación (seis sesiones al precio de cinco); si no, el primero.
     # En fisio, el de sesiones de fisioterapia.
     servicio_bono = next((x for x in servicios if x["consentimiento"] == "Fotodepilación"
-                          or x["nombre"] == "Sesión de fisioterapia"),
+                          or x["nombre"] in ("Sesión de fisioterapia", "Sesión de seguimiento")),
                          next(x for x in servicios if x["precio_cent"] > 0))
     for cl in clientes[:4]:
         caja.cobrar(conn, (ahora - timedelta(days=10)).strftime("%Y-%m-%dT10:00"), recepcion,
@@ -531,6 +537,8 @@ EXPLICACIONES_DEMO = {
               " Texto de la demo.",
     "fisio": "Explicado en el box: en qué consiste, zonas, molestias que puede notar después y alternativas."
              " Texto de la demo.",
+    "psicologia": "Explicado en la primera sesión: cómo trabajamos, número orientativo de sesiones, límites de la"
+                  " confidencialidad y alternativas. Texto de la demo.",
 }
 
 NOTAS_DEMO = {  # por servicio: (zona, ajustes, nota); inventado y sin valores clínicos
@@ -557,12 +565,17 @@ NOTAS_DEMO = {  # por servicio: (zona, ajustes, nota); inventado y sin valores c
 }
 
 
-def _demo_consentimientos(conn: sqlite3.Connection, rnd, ahora: datetime, sector: str) -> list[str]:
+def _demo_consentimientos(conn: sqlite3.Connection, rnd, ahora: datetime, sector: str,
+                          menores: dict[int, tuple[list[dict], str | None]] | None = None) -> list[str]:
     """Consentimientos firmados antes de cada tratamiento que los pide, menos el de un cliente que viene hoy por
-    primera vez (para que se vea el aviso «Falta firmar»). Devuelve los nombres de consentimiento del perfil."""
+    primera vez (para que se vea el aviso «Falta firmar»). Devuelve los nombres de consentimiento del perfil.
+
+    `menores` (psicología): cliente -> (progenitores, motivo); firman la versión de menores en su nombre."""
     from . import consentimientos
 
+    menores = menores or {}
     perfil_nombres = [n for n in perfiles.cargar(sector).consentimientos]
+    textos = consentimientos.plantillas()
     ahora_txt = agenda.a_texto(ahora)
     citas = [dict(f) for f in conn.execute(
         "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.inicio, ci.fin, ci.estado, se.nombre AS servicio,"
@@ -582,9 +595,17 @@ def _demo_consentimientos(conn: sqlite3.Connection, rnd, ahora: datetime, sector
         if c["inicio"] > ahora_txt and rnd.random() < .3:
             continue  # lo firmará el día de la sesión
         cuando = min(datetime.fromisoformat(c["inicio"]), ahora) - timedelta(minutes=rnd.randint(8, 20))
-        consentimientos.firmar(conn, c["cliente_id"], c["consentimiento"], _b64(firma_demo(semilla)),
-                               c["persona_id"], perfil_nombres, momento=cuando,
-                               explicacion=EXPLICACIONES_DEMO.get(sector, EXPLICACIONES_DEMO["estetica"]))
+        plantilla, firmantes, motivo = c["consentimiento"], None, None
+        menor_de = plantilla + consentimientos.SUFIJO_MENORES
+        if c["cliente_id"] in menores and menor_de in perfil_nombres:
+            plantilla = menor_de
+            padres, motivo = menores[c["cliente_id"]]
+            firmantes = [{**p, "firma_png_base64": _b64(firma_demo(semilla + 50 * k))} for k, p in enumerate(padres)]
+        consentimientos.firmar(conn, c["cliente_id"], plantilla, _b64(firma_demo(semilla)),
+                               c["persona_id"], perfil_nombres, momento=cuando, firmantes=firmantes,
+                               motivo_un_firmante=motivo,
+                               explicacion=EXPLICACIONES_DEMO.get(sector, EXPLICACIONES_DEMO["estetica"])
+                               if textos[plantilla]["pide_explicacion"] else None)
         firmados.add(clave)
         semilla += 1
     return perfil_nombres
@@ -922,35 +943,110 @@ CASOS_PSICOLOGIA = [
     ("Estrés por oposiciones", "Nada relevante (inventado).", "Estudia muchas horas seguidas.",
      "Organizar el estudio y el descanso."),
 ]
-NOTAS_PSICOLOGIA = [
-    "Primera sesión: encuadre, confidencialidad y motivo. Buena disposición. Texto inventado para la demo.",
-    "Revisamos el registro de la semana. Identifica dos situaciones disparadoras. Texto inventado.",
-    "Trabajamos respiración y reestructuración de un pensamiento automático. Tarea para casa. Texto inventado.",
-    "Refiere mejoría en el sueño. Repasamos la tarea; cuesta mantenerla los fines de semana. Texto inventado.",
-    "Sesión centrada en planificar actividades agradables. Se va con un plan sencillo. Texto inventado.",
+# Notas por tipo de sesión, para que casen con la cita (D2). Todo inventado.
+NOTAS_PSICOLOGIA = {
+    "Primera consulta": [
+        "Primera sesión: encuadre, confidencialidad y motivo de consulta. Buena disposición. Texto inventado.",
+    ],
+    "Sesión de seguimiento": [
+        "Revisamos el registro de la semana. Identifica dos situaciones disparadoras. Texto inventado.",
+        "Trabajamos respiración y reestructuración de un pensamiento automático. Tarea para casa. Texto inventado.",
+        "Refiere mejoría en el sueño. Repasamos la tarea; cuesta mantenerla los fines de semana. Texto inventado.",
+        "Sesión centrada en planificar actividades agradables. Se va con un plan sencillo. Texto inventado.",
+    ],
+    "Terapia de pareja": [
+        "Sesión conjunta: cada uno cuenta qué espera de la terapia. Acordamos normas para hablar. Texto inventado.",
+        "Practicamos turnos de palabra en un conflicto reciente. Mejor escucha que la semana pasada. Texto inventado.",
+    ],
+    "Sesión online": [
+        "Sesión por videollamada sin incidencias. Repasamos la tarea y ajustamos la siguiente. Texto inventado.",
+        "Videollamada: buena conexión, habla desde un sitio tranquilo. Seguimos con el plan acordado. Texto inventado.",
+    ],
+}
+# Menores (PS4): motivo de consulta propio y quién firma por ellos. Nombres inventados.
+CASOS_MENORES = [
+    ("Ansiedad ante los exámenes y dolores de tripa antes del colegio", "Nada relevante (inventado).",
+     "Duerme bien; deja de comer en época de exámenes.", "Que vaya al colegio más tranquilo."),
+    ("Rabietas y peleas en casa desde la separación de los padres", "Sin tratamiento previo (inventado).",
+     "Pasa semanas alternas con cada progenitor.", "Que pueda poner nombre a lo que siente."),
 ]
+FIRMANTES_MENORES = [
+    ([{"nombre": "Progenitora Inventada Uno", "relacion": "Madre"},
+      {"nombre": "Progenitor Inventado Uno", "relacion": "Padre"}], None),
+    ([{"nombre": "Progenitora Inventada Dos", "relacion": "Madre"}],
+     "Tiene la patria potestad en exclusiva por resolución judicial (dato inventado para la demo)."),
+]
+TAREAS_DEMO = [
+    ("Registro de pensamientos", "Cuando notes que te agobias, apunta en una hoja: qué pasaba, qué pensaste, qué"
+     " sentiste (del 0 al 10) y qué hiciste. Una línea por situación; no hace falta escribir mucho."),
+    ("Actividades agradables", "Elige tres cosas pequeñas que antes te gustaban (pasear, llamar a alguien, cocinar"
+     " algo). Ponles día y hora en la semana y apunta después cómo te has sentido del 0 al 10."),
+    ("Respiración diafragmática", "Dos veces al día, cinco minutos: una mano en el pecho y otra en la tripa. Coge"
+     " aire por la nariz en 4 tiempos notando que sube la tripa, y suéltalo por la boca en 6."),
+    ("Diario de sueño", "Cada mañana apunta a qué hora te acostaste, cuánto tardaste en dormirte, si te despertaste"
+     " y cómo has descansado del 0 al 10. Tráelo a la próxima sesión."),
+    ("Turnos de palabra (pareja)", "Una vez esta semana, 20 minutos: uno habla de algo que le preocupa y el otro solo"
+     " escucha y resume lo que ha entendido. Luego cambiáis. Sin resolver nada todavía."),
+]
+ENLACE_VIDEO_DEMO = "https://videollamada.ejemplo.invalid/sala-{}"  # inventado: no lleva a ningún sitio
 
 
 def _demo_psicologia(conn: sqlite3.Connection, rnd, ahora: datetime, sector: str) -> None:
-    """Centro de psicología creíble: consentimientos firmados, historia común y notas confidenciales de cada
-    sesión, cifradas con la clave de quien atiende (solo las lee esa persona)."""
-    from . import confidencial, historia
+    """Centro de psicología creíble: consentimientos firmados (dos menores, por sus progenitores), historia
+    común, notas confidenciales de cada sesión cifradas con la clave de quien atiende y acordes con el tipo de
+    sesión, enlaces de videollamada, plantillas de tareas y tareas entregadas."""
+    from . import confidencial, historia, tareas, videollamada
 
-    _demo_consentimientos(conn, rnd, ahora, sector)
     ahora_txt = agenda.a_texto(ahora)
+    profesionales = [f["id"] for f in conn.execute("SELECT id FROM persona WHERE tiene_agenda = 1 ORDER BY id")]
+    for k, pid in enumerate(profesionales[:-1]):  # la última aún no lo ha puesto: se ve el aviso en la cita
+        videollamada.cambiar(conn, pid, ENLACE_VIDEO_DEMO.format(k + 1))
     por_cliente: dict[int, list[dict]] = {}
-    for f in conn.execute("SELECT id, cliente_id, persona_id, inicio, fin, estado FROM cita WHERE estado != 'anulada'"
-                          " ORDER BY inicio, id"):
+    for f in conn.execute("SELECT ci.id, ci.cliente_id, ci.persona_id, ci.inicio, ci.fin, ci.estado,"
+                          " se.nombre AS servicio FROM cita ci JOIN servicio se ON se.id = ci.servicio_id"
+                          " WHERE ci.estado != 'anulada' ORDER BY ci.inicio, ci.id"):
         por_cliente.setdefault(f["cliente_id"], []).append(dict(f))
+    # Dos menores (13 y 15 años): clientes sin terapia de pareja ni online, con alguna sesión ya hecha.
+    candidatos = [cl for cl, cs in sorted(por_cliente.items())
+                  if not any(c["servicio"] in ("Terapia de pareja", "Sesión online") for c in cs)
+                  and any(c["estado"] == "hecha" for c in cs)][:2]
+    menores = {}
+    for k, cl in enumerate(candidatos):
+        nac = date(ahora.year - (13 + 2 * k), 3 + k, 14)
+        conn.execute("UPDATE cliente SET fecha_nacimiento = ? WHERE id = ?", (nac.isoformat(), cl))
+        menores[cl] = FIRMANTES_MENORES[k]
+    _demo_consentimientos(conn, rnd, ahora, sector, menores=menores)
+
+    for nombre, texto in TAREAS_DEMO:
+        tareas.crear_plantilla(conn, nombre, texto, profesionales[0], momento=ahora - timedelta(days=60))
+    plantillas = {p["titulo"]: p["id"] for p in tareas.plantillas(conn)}
+    para_tipo = {"Terapia de pareja": "Turnos de palabra (pareja)"}
+
     for k, (cl, cs) in enumerate(sorted(por_cliente.items())):
-        motivo, antecedentes, habitos, objetivos = CASOS_PSICOLOGIA[k % len(CASOS_PSICOLOGIA)]
+        if cl in menores:
+            motivo, antecedentes, habitos, objetivos = CASOS_MENORES[candidatos.index(cl)]
+        elif any(c["servicio"] == "Terapia de pareja" for c in cs):
+            motivo, antecedentes, habitos, objetivos = CASOS_PSICOLOGIA[2]
+        else:
+            motivo, antecedentes, habitos, objetivos = [x for i, x in enumerate(CASOS_PSICOLOGIA) if i != 2][k % 4]
         primera = cs[0]
         historia.guardar(conn, cl, primera["persona_id"], {
             "motivo": motivo, "antecedentes": antecedentes, "habitos": habitos, "objetivos": objetivos},
             momento=min(datetime.fromisoformat(primera["inicio"]), ahora) - timedelta(minutes=5))
         hechas = [c for c in cs if c["estado"] == "hecha" and c["inicio"] < ahora_txt]
+        vistas: dict[str, int] = {}
         for i, c in enumerate(hechas):
             if i and rnd.random() < .2:
                 continue
-            confidencial.escribir(conn, cl, c["persona_id"], NOTAS_PSICOLOGIA[min(i, len(NOTAS_PSICOLOGIA) - 1)],
-                                  cita_id=c["id"], momento=datetime.fromisoformat(c["fin"]) + timedelta(minutes=5))
+            textos = NOTAS_PSICOLOGIA[c["servicio"]]
+            n = vistas.get(c["servicio"], 0)
+            vistas[c["servicio"]] = n + 1
+            confidencial.escribir(conn, cl, c["persona_id"], textos[min(n, len(textos) - 1)], cita_id=c["id"],
+                                  momento=datetime.fromisoformat(c["fin"]) + timedelta(minutes=5))
+        # Tarea para casa al acabar una de las sesiones (no todos los pacientes tienen).
+        if hechas and k % 3 != 2:
+            c = hechas[-1]
+            titulo = para_tipo.get(c["servicio"]) or list(plantillas)[(k + 1) % 4]
+            tareas.entregar(conn, cl, c["persona_id"], plantilla_id=plantillas[titulo],
+                            para_cuando="La próxima sesión" if k % 2 else "Esta semana, todos los días",
+                            momento=datetime.fromisoformat(c["fin"]) + timedelta(minutes=2))

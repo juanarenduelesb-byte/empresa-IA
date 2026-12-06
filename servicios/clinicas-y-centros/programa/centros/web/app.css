@@ -1280,3 +1280,21 @@ dialog:has(.form-plan-ejercicios) { width: min(760px, 96vw); }
 /* Psicología: notas confidenciales (D1, PS1) */
 .bloque-confidencial .candado { margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; background: var(--acento-claro); color: var(--acento-tinta); }
 .bloque-confidencial.bloqueado p { margin: 0 0 8px; }
+
+/* Psicología II (D2): videollamada, tareas para casa y consentimientos de menores */
+.videollamada { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; background: var(--acento-claro); border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; }
+.videollamada > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.videollamada strong { color: var(--acento-tinta); }
+.videollamada .enlace-video { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.videollamada a.boton { min-height: 36px; display: inline-flex; align-items: center; padding: 0 14px; text-decoration: none; }
+.videollamada.sin-enlace { background: var(--aviso-claro); }
+.videollamada.sin-enlace strong, .videollamada.sin-enlace .icono-video { color: var(--aviso); }
+.icono-video { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--papel); color: var(--acento-tinta); font-size: .9rem; }
+@media (max-width: 640px) { .videollamada { grid-template-columns: 34px minmax(0, 1fr); } .videollamada > :last-child:not(div) { grid-column: 1 / -1; } }
+.texto-tarea { white-space: pre-line; line-height: 1.5; margin: 6px 0 10px; }
+.bloque-tareas .acciones-fila a.boton, .documento-tarea ~ .acciones a.boton { min-height: 40px; display: inline-flex; align-items: center; padding: 0 16px; font-size: .95rem; }
+.texto-tarea-doc { white-space: pre-line; line-height: 1.6; font-size: 1.02rem; margin: 0 0 16px; }
+.hueco-escribir { min-height: 180px; border: 1px dashed var(--linea); border-radius: 10px; padding: 8px 12px; margin: 0 0 16px; }
+@media print { .hueco-escribir { border-color: #999; min-height: 320px; } }
+.bloque-menores .firmante { border-top: 1px solid var(--linea-suave); padding-top: 12px; margin-top: 12px; }
+.bloque-menores .alerta.suave { margin-top: 0; }

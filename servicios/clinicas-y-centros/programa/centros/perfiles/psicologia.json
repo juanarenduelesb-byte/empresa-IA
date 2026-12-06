@@ -9,7 +9,7 @@
     {"nombre": "Primera consulta", "duracion_min": 50, "precio_cent": 6000, "precio_ejemplo": true, "necesita_sala": true, "exento_iva": true, "consentimiento": "Tratamiento psicológico"},
     {"nombre": "Sesión de seguimiento", "duracion_min": 50, "precio_cent": 5500, "precio_ejemplo": true, "necesita_sala": true, "exento_iva": true, "consentimiento": "Tratamiento psicológico"},
     {"nombre": "Terapia de pareja", "duracion_min": 50, "precio_cent": 7000, "precio_ejemplo": true, "necesita_sala": true, "exento_iva": true, "consentimiento": "Tratamiento psicológico"},
-    {"nombre": "Sesión online", "duracion_min": 50, "precio_cent": 5500, "precio_ejemplo": true, "necesita_sala": false, "exento_iva": true, "consentimiento": "Tratamiento psicológico"}
+    {"nombre": "Sesión online", "duracion_min": 50, "precio_cent": 5500, "precio_ejemplo": true, "necesita_sala": false, "online": true, "exento_iva": true, "consentimiento": "Terapia online"}
   ],
   "productos": [],
   "campos_ficha": [
@@ -17,6 +17,6 @@
     {"clave": "derivado_por", "etiqueta": "Viene de parte de", "tipo": "texto"},
     {"clave": "contacto_preferido", "etiqueta": "Cómo prefiere que le contactemos", "tipo": "opcion", "opciones": ["Teléfono", "WhatsApp", "Correo", "Solo en consulta"]}
   ],
-  "modulos": ["agenda", "clientes", "bonos", "caja", "consentimientos", "avisos", "historia_clinica", "notas_confidenciales"],
-  "consentimientos": ["Tratamiento psicológico", "Comunicaciones comerciales"]
+  "modulos": ["agenda", "clientes", "bonos", "caja", "consentimientos", "avisos", "historia_clinica", "notas_confidenciales", "videollamada", "tareas"],
+  "consentimientos": ["Tratamiento psicológico", "Tratamiento psicológico de menores", "Terapia online", "Comunicaciones comerciales"]
 }

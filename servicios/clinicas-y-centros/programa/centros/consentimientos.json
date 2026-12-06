@@ -127,5 +127,29 @@
       "Sé que el profesional apunta notas de cada sesión que solo lee él o ella, y que la historia clínica la comparte el equipo que me atiende.",
       "He podido preguntar y me han contestado. Puedo dejar el tratamiento y retirar este consentimiento cuando quiera."
     ]
+  },
+  "Tratamiento psicológico de menores": {
+    "version": "borrador-2026-12-06",
+    "pide_explicacion": true,
+    "menores": true,
+    "parrafos": [
+      "Como madre, padre o tutor del paciente menor de edad, me han explicado en qué consiste la evaluación y el tratamiento psicológico que le proponen, cuántas sesiones se prevén, las alternativas y qué puede pasar si no lo hace.",
+      "Sé que lo que el menor cuenta en consulta es confidencial. El profesional nos informará de cómo va el tratamiento y de cualquier riesgo para su salud o su seguridad, pero no de todo lo que cuente en sesión, para que pueda confiar en el tratamiento.",
+      "Sé que el profesional apunta notas de cada sesión que solo lee él o ella, y que la historia clínica la comparte el equipo que le atiende.",
+      "Se ha escuchado la opinión del menor según su edad y madurez.",
+      "Si firma un solo progenitor, queda escrito en este documento el motivo por el que no firma el otro.",
+      "Podemos dejar el tratamiento y retirar este consentimiento cuando queramos."
+    ]
+  },
+  "Terapia online": {
+    "version": "borrador-2026-12-06",
+    "pide_explicacion": false,
+    "parrafos": [
+      "Acepto hacer sesiones de psicología por videollamada, con el enlace que me da el centro, en lugar de en la consulta o además de ella.",
+      "Me conecto desde un sitio tranquilo en el que nadie me oiga, y no grabo la sesión; el profesional tampoco la graba.",
+      "Sé que la videollamada pasa por un servicio externo que elige el centro, y que si la conexión se corta el profesional me llamará al teléfono de mi ficha.",
+      "Si en algún momento estoy en peligro o en una urgencia, la videollamada no sirve: llamo al 112.",
+      "Puedo volver a las sesiones en la consulta y retirar este consentimiento cuando quiera."
+    ]
   }
 }

@@ -64,6 +64,7 @@ def equipo(conn: sqlite3.Connection) -> list[dict]:
     ahora = _hoy_texto()
     filas = conn.execute(
         "SELECT p.id, p.nombre, p.rol, p.tiene_agenda, p.activa, p.comision_servicios_bp, p.comision_productos_bp,"
+        " p.enlace_video,"
         " (SELECT COUNT(*) FROM cita c WHERE c.persona_id = p.id AND c.estado = 'pendiente' AND c.inicio >= ?)"
         "   AS citas_pendientes"
         " FROM persona p ORDER BY p.activa DESC, p.nombre COLLATE NOCASE", (ahora,)).fetchall()
@@ -370,10 +371,11 @@ def cambiar_sala(conn: sqlite3.Connection, sala_id: int, nombre: str | None = No
 
 
 def servicios(conn: sqlite3.Connection) -> list[dict]:
-    return [{**dict(f), **{k: bool(f[k]) for k in ("necesita_sala", "precio_ejemplo", "exento_iva", "activo")}}
+    return [{**dict(f), **{k: bool(f[k]) for k in ("necesita_sala", "precio_ejemplo", "exento_iva", "activo",
+                                                    "online")}}
             for f in conn.execute(
                 "SELECT id, nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo, exento_iva, activo,"
-                " consentimiento FROM servicio ORDER BY activo DESC, nombre COLLATE NOCASE")]
+                " consentimiento, online FROM servicio ORDER BY activo DESC, nombre COLLATE NOCASE")]
 
 
 def _duracion(v: int) -> int:
@@ -400,7 +402,7 @@ def _consentimiento(nombre: str | None, validos: list[str] | None) -> str | None
 
 def alta_servicio(conn: sqlite3.Connection, nombre: str, duracion_min: int, precio_cent: int,
                   necesita_sala: bool = True, exento_iva: bool = False, consentimiento: str | None = None,
-                  consentimientos_validos: list[str] | None = None) -> int:
+                  consentimientos_validos: list[str] | None = None, online: bool = False) -> int:
     nombre = _texto(nombre, "el nombre", 80)
     _duracion(duracion_min)
     _precio(precio_cent)
@@ -408,17 +410,17 @@ def alta_servicio(conn: sqlite3.Connection, nombre: str, duracion_min: int, prec
     with transaccion(conn):
         _nombre_libre(conn, "servicio", nombre)
         return conn.execute(
-            "INSERT INTO servicio (nombre, duracion_min, precio_cent, necesita_sala, exento_iva, consentimiento)"
-            " VALUES (?, ?, ?, ?, ?, ?)",
+            "INSERT INTO servicio (nombre, duracion_min, precio_cent, necesita_sala, exento_iva, consentimiento,"
+            " online) VALUES (?, ?, ?, ?, ?, ?, ?)",
             (nombre, duracion_min, precio_cent, int(bool(necesita_sala)), int(bool(exento_iva)),
-             consentimiento)).lastrowid
+             consentimiento, int(bool(online)))).lastrowid
 
 
 def cambiar_servicio(conn: sqlite3.Connection, servicio_id: int, nombre: str | None = None,
                      duracion_min: int | None = None, precio_cent: int | None = None,
                      necesita_sala: bool | None = None, exento_iva: bool | None = None,
                      activo: bool | None = None, consentimiento: str | None = None,
-                     consentimientos_validos: list[str] | None = None) -> None:
+                     consentimientos_validos: list[str] | None = None, online: bool | None = None) -> None:
     """Las citas ya dadas guardan su hora de fin y lo cobrado guarda su precio y su IVA: cambiar el servicio solo
     vale para lo nuevo."""
     with transaccion(conn):
@@ -439,6 +441,8 @@ def cambiar_servicio(conn: sqlite3.Connection, servicio_id: int, nombre: str | N
             cambios["exento_iva"] = int(bool(exento_iva))
         if activo is not None:
             cambios["activo"] = int(bool(activo))
+        if online is not None:
+            cambios["online"] = int(bool(online))
         if consentimiento is not None:  # "" lo quita
             cambios["consentimiento"] = _consentimiento(consentimiento, consentimientos_validos)
         if cambios:
@@ -513,11 +517,13 @@ def plantillas(conn: sqlite3.Connection, perfil: perfiles.Perfil, todas: bool = 
         if f is not None:
             d = {"nombre": nombre, "version": f["version"], "pide_explicacion": bool(f["pide_explicacion"]),
                  "parrafos": json.loads(f["parrafos"]), "activa": bool(f["activa"]),
-                 "origen": "cambiada" if nombre in del_programa else "propia", "cambiada_en": f["cambiada_en"]}
+                 "origen": "cambiada" if nombre in del_programa else "propia", "cambiada_en": f["cambiada_en"],
+                 "menores": bool(del_programa.get(nombre, {}).get("menores"))}
         elif nombre in del_programa:
             p = del_programa[nombre]
             d = {"nombre": nombre, "version": p["version"], "pide_explicacion": p["pide_explicacion"],
-                 "parrafos": p["parrafos"], "activa": True, "origen": "programa", "cambiada_en": None}
+                 "parrafos": p["parrafos"], "activa": True, "origen": "programa", "cambiada_en": None,
+                 "menores": bool(p.get("menores"))}
         else:
             continue
         if todas or d["activa"]:

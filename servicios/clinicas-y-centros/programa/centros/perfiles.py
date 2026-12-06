@@ -44,6 +44,7 @@ class ServicioEjemplo(_Estricto):
     precio_cent: int = Field(ge=0)
     precio_ejemplo: bool
     necesita_sala: bool = True
+    online: bool = False  # por videollamada, con el enlace de quien atiende (PS2)
     exento_iva: bool = False  # propuesta del perfil; el centro la confirma con su asesor fiscal
     consentimiento: str | None = None  # consentimiento que pide (la cita avisa si el cliente no lo tiene firmado)
 
@@ -203,9 +204,9 @@ def iniciar_centro(
             for s in perfil.servicios:
                 conn.execute(
                     "INSERT INTO servicio (nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo,"
-                    " exento_iva, consentimiento) VALUES (?, ?, ?, ?, 1, ?, ?)",
+                    " exento_iva, consentimiento, online) VALUES (?, ?, ?, ?, 1, ?, ?, ?)",
                     (s.nombre, s.duracion_min, s.precio_cent, int(s.necesita_sala), int(s.exento_iva),
-                     s.consentimiento),
+                     s.consentimiento, int(s.online)),
                 )
             for pr in perfil.productos:
                 conn.execute(

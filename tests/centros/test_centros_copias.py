@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta
 
 import pytest
 from centros import app as app_mod
-from centros import copias, db, demo
+from centros import cifrado, copias, db, demo
 from centros.clientes import crear_cliente
 from centros.errores import DatoNoValido, NoEncontrado
 from conftest import LUNES
@@ -101,7 +101,11 @@ def test_el_hilo_hace_la_copia_de_la_noche(base, tmp_path):
     app = app_mod.crear_app(conn, carpeta_archivos=archivos)
     r = app_mod.copia_si_toca(app, NOCHE)
     assert r and r["motivo"] == "noche" and r["archivos_nuevos"] == 1
-    assert (ruta.with_name("centro-copias") / "archivos" / "ab" / "abcdef").read_bytes() == b"foto inventada"
+    # La foto sale cifrada con la clave del centro (D0): en la nube no se ve.
+    en_la_nube = (ruta.with_name("centro-copias") / "archivos" / "ab" / "abcdef.cifrado").read_bytes()
+    assert b"foto inventada" not in en_la_nube
+    assert cifrado.descifrar(en_la_nube, cifrado.clave_de(conn)) == b"foto inventada"
+    assert r["nombre"].endswith("-noche.cifrada") and r["cifrada"]
     assert app_mod.copia_si_toca(app, NOCHE + timedelta(minutes=30)) is None
     # La foto no se vuelve a copiar cada noche: va por huella.
     assert app_mod.copia_si_toca(app, NOCHE + timedelta(days=1))["archivos_nuevos"] == 0
@@ -127,7 +131,8 @@ def test_copia_antes_de_actualizar(tmp_path):
     c.close()
     r = copias.antes_de_actualizar(vieja, NOCHE)
     assert r["motivo"] == "actualizacion" and (tmp_path / "vieja-copias" / r["nombre"]).is_file()
-    assert copias.comprobar(tmp_path / "vieja-copias" / r["nombre"])["version"] == 12
+    assert r["nombre"].endswith(".cifrada")  # con la clave del centro, junto a la base (D0)
+    assert copias.comprobar(tmp_path / "vieja-copias" / r["nombre"], cifrado.clave_de_base(vieja))["version"] == 12
     c = db.abrir(vieja)  # ahora sí migra
     assert db.version(c) == db.migraciones()[-1][0]
     c.close()
@@ -247,9 +252,15 @@ def test_api_copias_solo_direccion_y_restaurar_cierra_sesiones(base, tmp_path):
     # Restaurar pide confirmarlo y, hecho, todos vuelven a entrar con su PIN.
     nombre = hecha.json()["nombre"]
     assert cliente.post("/api/copias/restaurar", headers=cab, json={"nombre": nombre}).status_code == 422
-    r = cliente.post("/api/copias/restaurar", headers=cab, json={"nombre": hecha.json()["nombre"], "confirmo": True})
+    # La copia sale cifrada (D0): sin la clave impresa no se restaura.
+    assert hecha.json()["cifrada"] is True
+    sin_clave = cliente.post("/api/copias/restaurar", headers=cab, json={"nombre": nombre, "confirmo": True})
+    assert sin_clave.status_code == 400 and "clave" in sin_clave.json()["detalle"]
+    clave = cliente.get("/api/copias/clave", headers=cab).json()["clave"]
+    r = cliente.post("/api/copias/restaurar", headers=cab, json={"nombre": nombre, "confirmo": True,
+                                                                 "clave": clave.lower()})
     assert r.status_code == 201, r.text
-    assert r.json()["previa"].endswith("antes-de-restaurar.sqlite")
+    assert r.json()["previa"].endswith("antes-de-restaurar.cifrada")
     assert cliente.get("/api/hoy", headers=cab).status_code == 401
     assert cliente.get("/api/hoy", headers=recepcion).status_code == 401
     cab = _entrar(cliente, ids, "Admin Demo")

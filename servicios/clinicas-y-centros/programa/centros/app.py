@@ -29,6 +29,8 @@ from . import (
     archivos,
     avisos,
     caja,
+    certificados,
+    cifrado,
     clientes,
     comisiones,
     consentimientos,
@@ -535,6 +537,7 @@ class CopiasConfig(_Entrada):
 class Restaurar(_Entrada):
     nombre: str = Field(min_length=1, max_length=120)
     confirmo: Literal[True]
+    clave: str | None = Field(default=None, max_length=120)  # la clave impresa (copias cifradas, D0)
 
 
 class ArchivoImportar(_Entrada):
@@ -657,7 +660,7 @@ def copia_si_toca(app: FastAPI, ahora: datetime | None = None) -> dict | None:
         if carpeta is None or not copias.toca_copia_nocturna(conn, ahora):
             return None
         return copias.hacer(conn, carpeta, "noche", ahora, app.state.carpeta_archivos,
-                            dias=copias.config(conn)["dias"])
+                            dias=copias.config(conn)["dias"], clave=cifrado.clave_de(conn))
 
 
 def programar_copias(app: FastAPI, cada_segundos: int = 1800) -> threading.Thread:
@@ -715,7 +718,7 @@ def explica_validacion(errores: list[dict]) -> str:
 
 
 def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: Path | None = None,
-              direccion_red: str | None = None) -> FastAPI:
+              direccion_red: str | None = None, autoridad: Path | None = None) -> FastAPI:
     """Crea la app sobre una conexión ya abierta y migrada (`db.abrir(ruta, hilos=True)`).
 
     `carpeta_archivos`: dónde se guardan fotos y documentos de las fichas (sin ella, no se pueden subir).
@@ -724,7 +727,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     app = FastAPI(title="Programa de centros", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.centros = estado
     app.state.carpeta_archivos = carpeta_archivos
-    app.state.direccion_red = direccion_red  # «http://IP:puerto/» si se arrancó con --red (tablets por la wifi)
+    app.state.direccion_red = direccion_red  # «https://IP:puerto/» si se arrancó con --red (tablets por la wifi)
+    app.state.autoridad = autoridad  # certificado de la autoridad del centro (HTTPS en la wifi, D0)
+    with estado.candado:
+        cifrado.clave_de(conn)  # la clave del centro se crea al instalar (primer arranque), no en la primera copia
+        correo.cifrar_contrasena_guardada(conn)  # contraseñas del correo de antes de D0: se cifran
 
     @app.exception_handler(RequestValidationError)
     async def _datos_no_validos(request: Request, exc: RequestValidationError):
@@ -1028,7 +1035,19 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def ver_red(s: Ses):
         """Dirección para entrar desde otra pantalla de la wifi y su QR (solo si se arrancó con --red)."""
         url = app.state.direccion_red
-        return {"activa": url is not None, "url": url, "qr_svg": qr.svg(url) if url else None}
+        autoridad = url + "autoridad.crt" if url and app.state.autoridad else None
+        return {"activa": url is not None, "url": url, "qr_svg": qr.svg(url) if url else None,
+                "autoridad_url": autoridad, "autoridad_qr_svg": qr.svg(autoridad) if autoridad else None,
+                "autoridad_huella": certificados.huella(app.state.autoridad) if autoridad else None}
+
+    @app.get("/autoridad.crt")
+    def certificado_autoridad():
+        """Certificado (público) de la autoridad del centro, para instalarlo en las tablets. Sin sesión: la tablet
+        aún no confía en el programa. La clave privada nunca sale."""
+        if not app.state.autoridad:
+            raise NoEncontrado("Este programa no se ha arrancado con HTTPS en la wifi.")
+        return Response(Path(app.state.autoridad).read_bytes(), media_type="application/x-x509-ca-cert",
+                        headers={"Content-Disposition": 'attachment; filename="autoridad-del-centro.crt"'})
 
     @app.post("/api/citas/{cita_id}/llegada")
     def llegada(cita_id: int, s: Ses, conn: Conn):
@@ -2046,12 +2065,26 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         if carpeta is None:
             raise DatoNoValido("Elige primero la carpeta donde guardar las copias.")
         return copias.hacer(conn, carpeta, "manual", carpeta_archivos=carpeta_archivos, quien=s.nombre,
-                            dias=copias.config(conn)["dias"])
+                            dias=copias.config(conn)["dias"], clave=cifrado.clave_de(conn))
+
+    @app.get("/api/copias/clave")
+    def clave_copias(s: Ses, conn: Conn):
+        """La clave de las copias, para imprimirla. Solo dirección; queda apuntado en el registro de copias."""
+        direccion(s)
+        carpeta = copias.carpeta_de(conn)
+        if carpeta and carpeta.is_dir():
+            copias.apuntar(carpeta, f"Clave de las copias vista para imprimir · {s.nombre}")
+        return {"clave": cifrado.texto_de(cifrado.clave_de(conn)),
+                "aviso": "Imprímela y guárdala fuera del ordenador. Sin ella no se puede restaurar una copia cifrada."}
 
     @app.post("/api/copias/restaurar", status_code=201)
     def restaurar_copia(datos: Restaurar, s: Ses, conn: Conn):
         direccion(s)
-        r = copias.restaurar(conn, datos.nombre, carpeta_archivos, quien=s.nombre)
+        clave = cifrado.leer_texto(datos.clave) if datos.clave else None
+        clave_centro = cifrado.clave_de(conn)
+        r = copias.restaurar(conn, datos.nombre, carpeta_archivos, quien=s.nombre, clave=clave,
+                             clave_centro=clave_centro)
+        r["correo"] = correo.cifrar_contrasena_guardada(conn, clave)
         # La base es otra: el sector puede cambiar y las personas o sus PIN también. Todos vuelven a entrar.
         estado._perfil = None
         estado.sesiones.clear()

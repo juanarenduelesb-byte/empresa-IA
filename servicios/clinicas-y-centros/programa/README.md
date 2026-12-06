@@ -45,6 +45,8 @@ Código del núcleo común de los ocho programas de la familia ([arquitectura](.
 | `centros/exportar.py` | Exportar todo el centro en un ZIP con hojas CSV, `centro.json`, tablas y archivos, sin los PIN (C1) |
 | `centros/migraciones/0015_espera_y_plan_cobro.sql` | Lista de espera y enlace de cada línea del ticket con el tratamiento del plan dental que cobra (C2) |
 | `centros/espera.py` | Lista de espera: apuntar, a quién le cabe un hueco que se libera (por orden de llegada), avisar, dar la cita y quitar (C2, N6) |
+| `centros/cifrado.py` | Clave del centro (se crea al instalar, se imprime, se pide al restaurar) y cifrado AES-GCM de copias, fotos de las copias y la contraseña del correo (D0, D-042) |
+| `centros/certificados.py` | HTTPS en la wifi: autoridad propia del centro y certificado del servidor para uvicorn (D0, D-042) |
 | `centros/qr.py` | Códigos QR sin librerías (norma ISO/IEC 18004, modo byte, nivel M, versiones 1 a 10) para entrar desde la tablet (C2, N21) |
 | `centros/migraciones/0016_gastos.sql` | Gastos del centro con su factura adjunta; no se cambian ni se borran de la base (se corrigen o se marcan como borrados con motivo) (C3) |
 | `centros/gastos.py` | Gastos por categoría con factura adjunta, libro de gastos en CSV y resumen trimestral **orientativo** de IVA e ingresos y gastos (C3, N15) |
@@ -71,7 +73,7 @@ Código del núcleo común de los ocho programas de la familia ([arquitectura](.
 ## Lista de espera, tablets y detalles (C2)
 - **Lista de espera** (Agenda › «Lista de espera», con cuántos esperan): cliente, servicio, con quién (o cualquiera), desde y hasta qué día y mañana, tarde o cualquier hora, con nota. Un cliente no está dos veces esperando el mismo servicio. «Buscar hueco» en cada apunte enseña las horas libres que encajan con lo que pidió y «Dar la cita» la crea con las reglas de siempre y lo saca de la lista. También se apunta desde «Buscar hueco» cuando ninguna hora le viene bien.
 - **Al anular una cita** el programa enseña el hueco libre y a quién de la lista le cabe, **por orden de llegada**: misma persona (o le vale cualquiera), día dentro de lo que pidió, franja, horario y sala libres, comprobado como si se diera la cita. «Avisar por WhatsApp» abre el mensaje listo con el día y la hora y apunta que se avisó (nada se envía solo); «Dar la cita» la reserva. Un hueco que ya ha pasado no propone a nadie. API: `GET/POST /api/espera`, `GET /api/espera/candidatos?inicio=&persona_id=`, `POST /api/espera/{id}/avisado|citar|quitar`; `POST /api/citas/{id}/anular` devuelve el hueco y los candidatos.
-- **Tablets y móviles** (Gestión › Tablets y móviles, recepción y dirección): si el programa se abrió en la wifi (`--red`, o «s» en el `.command`), enseña la dirección y un **código QR** para entrar apuntando con la cámara, con los pasos y el aviso de usarlo solo en la wifi privada. Si no, explica cómo abrirlo en la wifi. El QR lo genera `qr.py` (sin librerías): la prueba lo compara con uno leído por un lector real (OpenCV) y, si OpenCV está instalado, lo vuelve a leer.
+- **Tablets y móviles** (Gestión › Tablets y móviles, recepción y dirección): si el programa se abrió en la wifi (`--red`, o «s» en el `.command`), enseña la dirección y un **código QR** para entrar apuntando con la cámara, con los pasos y el aviso de usarlo solo en la wifi privada. Con HTTPS (D0) enseña antes un primer QR para instalar la autoridad del centro en la tablet, con los pasos de iPad y Android y su huella. Si no, explica cómo abrirlo en la wifi. El QR lo genera `qr.py` (sin librerías): la prueba lo compara con uno leído por un lector real (OpenCV) y, si OpenCV está instalado, lo vuelve a leer.
 - **Fechas y horas con desplegables** en todas las pantallas (día, mes con nombre y año; hora de 24 h de 5 en 5 minutos): ya no salen en el formato del sistema («12/04/2026 10:00 AM» en un ordenador en inglés). Un 31 de febrero se corrige solo.
 - **«Por cobrar» en «Hoy»** cuenta lo de hoy y lo atrasado («18,00 € · 1 de otro día»), coherente con el aviso de al lado.
 - **Pantalla del PIN:** cuatro círculos que se rellenan al teclear y una pista («Hola, Sara. Teclea tu PIN.»), sin huecos vacíos.
@@ -125,7 +127,7 @@ Viene **apagado**. Gestión › Avisos › «Envío de verdad con tu correo» (s
 Reglas:
 - `smtplib` de la librería estándar con `ssl.create_default_context()`: el certificado del servidor se comprueba siempre. «Sin cifrar» solo se admite con un servidor en el mismo ordenador (`localhost`), para probar: una contraseña nunca viaja a la vista por la red.
 - Espera máxima de 10 segundos por paso. Si un correo no sale, el aviso sigue «por mandar» (para WhatsApp o «Reintentar» desde la bandeja) y los automáticos **no lo reintentan solos**; si no se puede ni conectar, la tanda automática se para en el primero.
-- La contraseña se guarda en la base **sin cifrar** hasta que se decida D-042; no sale por la API (solo «hay una guardada») ni en la exportación, pero sí va dentro de las copias, que son la base entera.
+- La contraseña se guarda en la base **cifrada** con la clave del centro (D0, D-042; `cifrado.py`): ni en la base ni en sus copias está en claro, no sale por la API (solo «hay una guardada») ni en la exportación. Las de antes se cifran al arrancar; tras restaurar una copia de otro ordenador se pasa a la clave de este o, si no se puede leer, se borra y el correo vuelve a prueba.
 - Probado solo contra un servidor SMTP simulado en `127.0.0.1` dentro de las pruebas (`tests/centros/test_centros_correo_real.py`); ningún correo ha salido a internet. Decisión: D-043 (propuesta).
 
 ## Estados de espera, error y deshacer (C4, P3)
@@ -240,7 +242,7 @@ La consola dice la dirección (`http://IP-del-ordenador:8765/`) y Gestión › T
 - **Restaurar** comprueba la copia, guarda antes el estado de ese momento («Estado justo antes de restaurar», para deshacerlo), vuelca la copia, aplica las migraciones que le falten y cierra todas las sesiones. Dónde y cuánto se guarda no vuelve atrás con los datos.
 - **Registro:** cada copia y cada restauración, con quién la hizo, en `registro-copias.txt` dentro de la carpeta.
 - **Aviso en «Hoy»** para recepción y dirección si no hay copias o la última tiene más de 2 días.
-- **Sin cifrar todavía:** las copias salen a la nube del centro tal cual. Propuesta en D-042 (no instalada).
+- **Cifradas (D0, D-042):** cada copia sale a la carpeta ya cifrada con AES-GCM (`cryptography`) y la **clave del centro**, como `centro-…-motivo.cifrada`; la base se copia y se comprueba antes en una carpeta temporal de este ordenador, así que a la nube nunca llega en claro. Las fotos y documentos van como `huella.cifrado`. La clave se crea al instalar (primer arranque) en `centro-clave.txt`, junto a la base (no dentro), se enseña en la consola y en Gestión › Copias › «Ver e imprimir la clave», y **restaurar una copia cifrada la pide**: con una clave equivocada o una copia tocada no se cambia nada. Las copias antiguas `.sqlite` se siguen restaurando, con aviso y la marca «Sin cifrar» en la lista. Si se pierden la clave y el ordenador, las copias no sirven: por eso se imprime.
 
 ## Seguridad del programa (C2)
 - **PIN por persona** con hash (C1). Tras 5 PIN incorrectos seguidos, esa persona y ese dispositivo quedan 5 minutos sin poder entrar.
@@ -250,13 +252,12 @@ La consola dice la dirección (`http://IP-del-ordenador:8765/`) y Gestión › T
 - **Primer arranque una sola vez:** con el centro dado de alta, la API no deja volver a darlo de alta (ni cambiar el equipo por ahí).
 - **Cabeceras:** política de contenido que solo deja cargar lo del propio programa (sin scripts en línea; las imágenes, también `data:` para la firma y `blob:` para las fotos, que se piden con la sesión), sin incrustar en otras webs, `nosniff` y sin caché. La interfaz pone todo el texto con `textContent`, nunca como HTML. No se publica la documentación automática de la API.
 - **Entradas:** la API rechaza campos que no conoce (por ejemplo, no se puede pedir `forzar_horario` desde fuera) y pone longitudes máximas.
-- **Red local sin cifrar:** con `--red` el tráfico va por HTTP. Vale para probar en la wifi privada del centro; para venderlo hace falta HTTPS en la red local o que solo se use en el propio ordenador (pendiente, ver abajo).
+- **HTTPS en la wifi (D0, D-042):** con `--red` el programa sirve HTTPS con una **autoridad propia del centro** (`certificados.py`, la idea de mkcert): la primera vez crea la autoridad (10 años) y un certificado del servidor para `localhost`, `127.0.0.1` y la IP de la wifi (825 días, se rehace si cambia la IP), en `centro-https/`. Cada tablet instala la autoridad una vez desde el primer QR de Gestión › Tablets y móviles (`/autoridad.crt`, solo el certificado público) y entra con el segundo. `--sin-https` lo apaga, solo para probar.
 
 ## Lo que falta en el núcleo
 - **Revisión legal de las plantillas de consentimiento** y de si el recordatorio de cita necesita permiso; hasta entonces el documento dice «borrador, no usar con clientes reales».
 - Borrar fotos o documentos de una ficha (derecho de supresión) y qué pasa con los consentimientos al borrar un cliente: hoy no se borra nada.
-- Las fotos van sin cifrar en la carpeta, igual que la base (ver abajo).
-- **Cifrar la base y las copias.** El PIN va con hash, pero un PIN de 4 cifras se adivina en poco tiempo si alguien se lleva el archivo o la copia de la nube. Propuesta con comparativa y fuentes en D-042 (`DECISIONS.md`), pendiente de Juan.
-- **HTTPS en la red local** para usar tablets con datos reales (sobre todo en dental): propuesta en D-042 (certificado propio del centro servido por uvicorn).
+- **Cifrar la base en el ordenador** (D-042, parte 2: `apsw-sqlite3mc`, con el instalador). Las copias y la wifi ya van cifradas (D0); la base y las fotos del propio ordenador aún no: un PIN de 4 cifras se adivina rápido si alguien se lleva el archivo.
+- Instalar la autoridad del centro en el ordenador de recepción desde el instalador (hoy el navegador de ese ordenador avisa la primera vez con `--red`).
 - Devoluciones parciales (hoy se anula el ticket entero) y anular tickets de un día con la caja ya cerrada.
 - **VERI*FACTU** con la especificación oficial de la AEAT (ver Facturación).

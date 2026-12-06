@@ -3172,10 +3172,21 @@ async function vistaTablets() {
         h("li", {}, "Cierra el programa."),
         h("li", {}, "Vuelve a abrirlo y responde «s» a «¿También en tablets y móviles por la wifi?» (si lo arrancas a mano, añade ", h("code", {}, "--red"), ")."),
         h("li", {}, "Vuelve a esta pestaña: aquí saldrá un código QR para entrar apuntando con la cámara.")),
-      h("p", { class: "alerta" }, "Solo en la wifi privada del centro, nunca en una wifi para clientes: dentro de la wifi los datos viajan sin cifrar."));
+      h("p", { class: "alerta" }, "Solo en la wifi privada del centro, nunca en una wifi para clientes."));
   }
+  const autoridad = r.autoridad_url ? h("section", { class: "tarjeta" }, h("h2", {}, "1. Una vez por tablet: la autoridad del centro"),
+    h("div", { class: "tablets" },
+      h("div", { class: "qr" }, h("img", { src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(r.autoridad_qr_svg), alt: `Código QR para instalar la autoridad del centro (${r.autoridad_url})`, width: 220, height: 220 })),
+      h("div", {},
+        h("p", {}, "La conexión con la tablet va cifrada (HTTPS) con un certificado del propio centro. Para que la tablet se fíe de él:"),
+        h("ol", {},
+          h("li", {}, "Apunta con la cámara a este código y toca el enlace. La primera vez el navegador avisa de que la conexión no es de confianza: es normal, todavía no conoce al centro; sigue y descarga el certificado."),
+          h("li", {}, "iPad o iPhone: Ajustes › Perfil descargado › Instalar; luego Ajustes › General › Información › Ajustes de confianza de certificados, y activa «Autoridad de…»."),
+          h("li", {}, "Android: Ajustes › Seguridad › Cifrado y credenciales › Instalar un certificado › Certificado de CA.")),
+        h("p", { class: "tenue pequeno" }, "Comprueba que la huella que enseña la tablet empieza igual: ", h("code", {}, r.autoridad_huella.slice(0, 23))))))
+    : h("p", { class: "alerta" }, "Arrancado sin HTTPS: dentro de la wifi los datos viajan sin cifrar. Úsalo solo para probar.");
   const img = h("img", { src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(r.qr_svg), alt: `Código QR con la dirección ${r.url}`, width: 260, height: 260 });
-  return h("div", { class: "tarjeta" }, h("h2", {}, "Tablets y móviles"),
+  return h("div", { class: "pila" }, autoridad, h("div", { class: "tarjeta" }, h("h2", {}, r.autoridad_url ? "2. Entrar desde la tablet o el móvil" : "Tablets y móviles"),
     h("div", { class: "tablets" },
       h("div", { class: "qr" }, img),
       h("div", {},
@@ -3186,7 +3197,7 @@ async function vistaTablets() {
           h("li", {}, "Abre la cámara y apunta al código. Toca el enlace que aparece."),
           h("li", {}, "Entra con tu PIN. Para tenerlo a mano, en el navegador elige «Añadir a pantalla de inicio».")),
         h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await navigator.clipboard.writeText(r.url); avisa("Dirección copiada."); }) }, "Copiar la dirección")),
-        h("p", { class: "alerta" }, "Solo en la wifi privada del centro, nunca en una wifi para clientes: dentro de la wifi los datos viajan sin cifrar (la propuesta D-042 lo resuelve). Este ordenador tiene que estar encendido y con el programa abierto."))));
+        h("p", { class: "alerta" }, "Solo en la wifi privada del centro, nunca en una wifi para clientes. Este ordenador tiene que estar encendido y con el programa abierto.")))));
 }
 
 // --- Copias de seguridad (C0) ---
@@ -3237,7 +3248,7 @@ async function vistaCopias() {
   // Lista y restaurar
   const filas = r.copias.map((c) => h("tr", {},
     h("td", {}, fecha(c.momento.slice(0, 10))), h("td", {}, c.momento.slice(11, 16)),
-    h("td", {}, h("span", { class: `pastilla ${c.motivo === "noche" ? "gris" : c.motivo === "antes-de-restaurar" ? "aviso" : "conf"}` }, c.motivo_texto)),
+    h("td", {}, h("span", { class: `pastilla ${c.motivo === "noche" ? "gris" : c.motivo === "antes-de-restaurar" ? "aviso" : "conf"}` }, c.motivo_texto), c.cifrada ? null : h("span", { class: "pastilla aviso", title: "Copia de antes del cifrado" }, "Sin cifrar")),
     h("td", { class: "num" }, tamano(c.tamano)),
     h("td", { class: "num" }, h("button", { type: "button", class: "secundario pequeno", onclick: () => dialogoRestaurar(c, repinta) }, "Restaurar"))));
   const lista = h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Copias guardadas"), h("span", { class: "tenue pequeno" }, plural(r.copias.length, "copia", "copias"))),
@@ -3245,17 +3256,29 @@ async function vistaCopias() {
       h("thead", {}, h("tr", {}, h("th", {}, "Día"), h("th", {}, "Hora"), h("th", {}, "Tipo"), h("th", { class: "num" }, "Tamaño"), h("th", { class: "num" }, h("span", { class: "solo-lector" }, "Acción")))),
       h("tbody", {}, filas)))
       : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin copias todavía"), h("span", {}, "Pulsa «Hacer una copia ahora» o espera a la de esta noche.")));
-  return h("div", { class: "pila" }, h("section", { class: "tarjeta" }, estadoCopias), donde, lista);
+  const verClave = h("div", { class: "clave-copias" });
+  const clave = h("section", { class: "tarjeta" }, h("h2", {}, "Clave de las copias"),
+    h("p", { class: "tenue pequeno" }, "Las copias salen cifradas con la clave del centro: en Google Drive, OneDrive o Dropbox nadie puede leerlas sin ella. Para restaurar una copia hace falta escribirla. Imprímela y guárdala fuera del ordenador: si se pierden la clave y el ordenador, las copias no sirven."),
+    verClave,
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
+      const k = await api("GET", "/api/copias/clave");
+      verClave.replaceChildren(h("p", { class: "clave", translate: "no" }, k.clave));
+      window.print();
+    }) }, "Ver e imprimir la clave")));
+  return h("div", { class: "pila" }, h("section", { class: "tarjeta" }, estadoCopias), clave, donde, lista);
 }
 
 function dialogoRestaurar(c, repinta) {
   const casilla = h("input", { type: "checkbox", name: "entiendo" });
+  const campoClave = c.cifrada ? h("input", { name: "clave", autocomplete: "off", spellcheck: "false", maxlength: 120, placeholder: "ABCD-EFGH-…", translate: "no" }) : null;
   const form = h("form", {},
     h("h2", {}, `Volver al ${fecha(c.momento.slice(0, 10))} a las ${c.momento.slice(11, 16)}`),
     h("ul", { class: "efectos" },
       h("li", {}, "Todo lo que se haya hecho después (citas, cobros, fichas) deja de verse."),
       h("li", {}, "Antes se guarda una copia del estado de ahora («Estado justo antes de restaurar»): si te equivocas, restaura esa y vuelves a como estaba."),
       h("li", {}, "Todo el equipo tendrá que volver a entrar con su PIN, también en las tablets.")),
+    campoClave ? h("label", {}, "Clave de las copias (la impresa)", campoClave)
+      : h("p", { class: "aviso-linea" }, "Esta copia es de antes del cifrado: se puede restaurar, pero no estaba cifrada en la nube."),
     h("label", { class: "casilla" }, casilla, "Entiendo que el programa vuelve a ese momento"),
     h("div", { class: "acciones" },
       h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Volver"),
@@ -3265,10 +3288,11 @@ function dialogoRestaurar(c, repinta) {
     if (!casilla.checked) throw new Error("Marca la casilla para confirmar.");
     const boton = form.querySelector('button[type="submit"]'); boton.disabled = true; boton.textContent = "Restaurando…";
     try {
-      const r = await api("POST", "/api/copias/restaurar", { nombre: c.nombre, confirmo: true });
+      const r = await api("POST", "/api/copias/restaurar", { nombre: c.nombre, confirmo: true, clave: campoClave ? campoClave.value : null });
       cierraDialogo();
       salirSesion(false);
-      avisa(`Restaurada la copia del ${fecha(c.momento.slice(0, 10))} (${plural(r.clientes, "cliente", "clientes")}). Vuelve a entrar con tu PIN.`);
+      avisa(`Restaurada la copia del ${fecha(c.momento.slice(0, 10))} (${plural(r.clientes, "cliente", "clientes")}). Vuelve a entrar con tu PIN.`
+        + (r.aviso ? ` ${r.aviso}` : "") + (r.correo === "borrada" ? " Vuelve a escribir la contraseña del correo en Gestión › Avisos." : ""));
     } catch (e) { boton.disabled = false; boton.textContent = "Restaurar esta copia"; throw e; }
   }));
   abreDialogo(form);

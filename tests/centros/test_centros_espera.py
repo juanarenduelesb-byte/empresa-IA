@@ -151,7 +151,8 @@ def test_api_red_con_qr_solo_si_se_arranca_en_la_wifi(demo_http):
     _, _, http_con = demo_http
     http, entrar = http_con()
     r = http.get("/api/red", headers=entrar("Recepción Demo")).json()
-    assert r == {"activa": False, "url": None, "qr_svg": None}
+    assert r == {"activa": False, "url": None, "qr_svg": None, "autoridad_url": None, "autoridad_qr_svg": None,
+                 "autoridad_huella": None}
     http, entrar = http_con("http://192.168.1.34:8765/")
     r = http.get("/api/red", headers=entrar("Admin Demo")).json()
     assert r["activa"] and r["url"] == "http://192.168.1.34:8765/"

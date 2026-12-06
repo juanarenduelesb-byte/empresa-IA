@@ -14,6 +14,8 @@ cambia ni se borra.
   prueba hasta que se pruebe otra vez. Si un correo no sale, queda en la bandeja como «No salió» con el motivo
   en español, el aviso sigue preparado (para mandarlo por WhatsApp o reintentar) y los automáticos no lo
   reintentan solos. Si falla la conexión, la tanda automática se para ahí: no insiste con cada aviso.
+- La contraseña del servidor se guarda **cifrada** con la clave del centro (D0, D-042; ver `cifrado.py`): en la
+  base y en sus copias no está en claro, y solo se descifra en memoria para entregarla al servidor.
 
 Reglas:
 - Solo avisos «preparados» y solo a clientes con correo (el de la ficha en ese momento).
@@ -35,6 +37,7 @@ from datetime import datetime
 from email.message import EmailMessage
 from email.utils import format_datetime, formataddr, make_msgid
 
+from . import cifrado
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 
@@ -117,9 +120,53 @@ def cambiar_servidor(conn: sqlite3.Connection, servidor: str | None, puerto: int
         raise DatoNoValido("La contraseña es demasiado larga.")
     if contrasena is None:
         contrasena = conn.execute("SELECT contrasena FROM correo_config WHERE id = 1").fetchone()["contrasena"]
+    elif contrasena:
+        contrasena = cifrado.cifrar_texto(contrasena, cifrado.clave_de(conn))  # D0: nunca en claro en la base
     conn.execute("UPDATE correo_config SET servidor = ?, puerto = ?, seguridad = ?, usuario = ?, contrasena = ?,"
                  " modo = 'prueba', probado_en = NULL WHERE id = 1",
                  (servidor, int(puerto), seguridad, usuario, contrasena or None))
+
+
+def contrasena(conn: sqlite3.Connection) -> str | None:
+    """La contraseña del correo, descifrada con la clave del centro solo para entregarla al servidor."""
+    guardada = conn.execute("SELECT contrasena FROM correo_config WHERE id = 1").fetchone()["contrasena"]
+    try:
+        return cifrado.descifrar_texto(guardada, cifrado.clave_de(conn))
+    except DatoNoValido:
+        raise NoSalio("No se puede leer la contraseña del correo con la clave de este ordenador (¿se restauró una "
+                      "copia de otro?). Vuelve a escribirla en Gestión, Avisos.", True) from None
+
+
+def cifrar_contrasena_guardada(conn: sqlite3.Connection, clave_anterior: bytes | None = None) -> str:
+    """Al arrancar y tras restaurar: deja la contraseña cifrada con la clave de este ordenador.
+
+    Las de antes de D0 (en claro) se cifran; las cifradas con otra clave (`clave_anterior`, la de la copia
+    restaurada) se pasan a la de este ordenador. Si no se puede leer, se borra y el correo vuelve a prueba.
+    Devuelve «nada», «cifrada», «igual» o «borrada».
+    """
+    fila = conn.execute("SELECT contrasena FROM correo_config WHERE id = 1").fetchone()
+    guardada = fila["contrasena"] if fila else None
+    if not guardada:
+        return "nada"
+    clave = cifrado.clave_de(conn)
+    if not guardada.startswith(cifrado.PREFIJO_TEXTO):
+        texto = guardada
+    else:
+        texto = None
+        for k in (clave, clave_anterior):
+            try:
+                texto = cifrado.descifrar_texto(guardada, k) if k else None
+            except DatoNoValido:
+                continue
+            if texto is not None:
+                if k == clave:
+                    return "igual"
+                break
+    if texto is None:
+        conn.execute("UPDATE correo_config SET contrasena = NULL, modo = 'prueba', probado_en = NULL WHERE id = 1")
+        return "borrada"
+    conn.execute("UPDATE correo_config SET contrasena = ? WHERE id = 1", (cifrado.cifrar_texto(texto, clave),))
+    return "cifrada"
 
 
 def cambiar_modo(conn: sqlite3.Connection, modo: str) -> None:
@@ -155,7 +202,7 @@ class NoSalio(DatoNoValido):
         self.conexion = conexion
 
 
-def _entregar(cfg: sqlite3.Row, msg: EmailMessage) -> None:
+def _entregar(cfg: sqlite3.Row, msg: EmailMessage, clave_correo: str | None = None) -> None:
     """Entrega el mensaje al servidor del centro. Traduce cada fallo a una frase en español (`NoSalio`)."""
     servidor, puerto, seguridad = cfg["servidor"], cfg["puerto"], cfg["seguridad"]
     if seguridad == "ninguna" and servidor not in LOCALES:  # la base no debería tenerlo; por si acaso
@@ -172,7 +219,7 @@ def _entregar(cfg: sqlite3.Row, msg: EmailMessage) -> None:
                 smtp.starttls(context=contexto)
             hablando = True
             if cfg["usuario"]:
-                smtp.login(cfg["usuario"], cfg["contrasena"] or "")
+                smtp.login(cfg["usuario"], clave_correo or "")
             smtp.send_message(msg)
     except smtplib.SMTPAuthenticationError as e:
         raise NoSalio("El servidor no acepta el usuario o la contraseña. Si tu proveedor lo pide, usa una "
@@ -232,7 +279,7 @@ def probar(conn: sqlite3.Connection, persona_id: int | None, momento: datetime |
     msg = componer(centro, cfg["remitente"], cfg["remitente"], centro, "prueba", texto, momento,
                    asunto="Correo de prueba del programa")
     try:
-        _entregar(cfg, msg)
+        _entregar(cfg, msg, contrasena(conn))
     except NoSalio as e:
         with transaccion(conn):
             _guardar(conn, msg, None, None, cfg["remitente"], texto, "real", "fallido", e.motivo, persona_id, momento)
@@ -270,7 +317,7 @@ def enviar_aviso(conn: sqlite3.Connection, aviso_id: int, persona_id: int | None
     real = cfg["modo"] == "real"
     if real:
         try:
-            _entregar(cfg, msg)
+            _entregar(cfg, msg, contrasena(conn))
         except NoSalio as e:
             with transaccion(conn):
                 _guardar(conn, msg, a["id"], a["cliente_id"], a["email"], a["texto"], "real", "fallido", e.motivo,

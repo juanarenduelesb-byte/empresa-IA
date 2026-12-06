@@ -15,7 +15,7 @@ from datetime import date
 from email import policy
 
 import pytest
-from centros import avisos, correo, db, exportar, perfiles
+from centros import avisos, cifrado, correo, db, exportar, perfiles
 from centros.app import crear_app
 from centros.clientes import crear_cliente
 from centros.errores import DatoNoValido
@@ -222,7 +222,10 @@ def test_la_contrasena_no_sale_por_la_api_ni_en_la_exportacion(conn, smtp):
     _configurar(conn, smtp)
     assert "contrasena" not in correo.config(conn) and correo.config(conn)["tiene_contrasena"] is True
     correo.cambiar_servidor(conn, "127.0.0.1", smtp.server_address[1], "ninguna", USUARIO, None)  # la deja
-    assert conn.execute("SELECT contrasena FROM correo_config").fetchone()[0] == CLAVE
+    # D0 (D-042): la base guarda la contraseña cifrada con la clave del centro, no en claro, y se sigue leyendo.
+    guardada = conn.execute("SELECT contrasena FROM correo_config").fetchone()[0]
+    assert CLAVE not in guardada and guardada.startswith(cifrado.PREFIJO_TEXTO)
+    assert correo.contrasena(conn) == CLAVE
     assert ("correo_config", "contrasena") in exportar.OCULTAS
 
 

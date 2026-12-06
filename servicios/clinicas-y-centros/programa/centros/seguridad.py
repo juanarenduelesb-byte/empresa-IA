@@ -3,8 +3,8 @@
 scrypt (biblioteca estándar) con sal aleatoria por persona y comparación en tiempo constante. Parámetros
 N=2**14, r=8, p=1: el mínimo que da la hoja de almacenamiento de contraseñas de OWASP para scrypt es N=2**17;
 aquí se usa menos porque se comprueba en el ordenador de recepción en cada cambio de persona. Un PIN de 4 a 8
-cifras se adivina rápido aunque lleve hash si alguien se lleva el archivo: por eso hace falta cifrar la base y
-las copias (pendiente, ver README) y limitar los intentos en la interfaz (C2).
+cifras se adivina rápido aunque lleve hash si alguien se lleva el archivo: por eso las copias van cifradas (D0,
+`cifrado.py`), falta cifrar la base del ordenador (D-042, con el instalador) y se limitan los intentos (C2).
 """
 
 from __future__ import annotations

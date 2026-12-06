@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 5
-miembros: 62
+miembros: 60
 cohesion: 0.11
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 5 · knowledge/agentes · Director financiero y Experto en asesorías, gestorías y despachos
 
-62 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
+60 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
 
 ## Documentos
 
@@ -24,8 +24,6 @@ tags:
 - [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
 - [[docs/27-finanzas|Finanzas: forma jurídica, facturación, precio y caja (D2)]]
 - [[knowledge/agentes/conta|Contabilidad y facturación]]
-- [[knowledge/agentes/cont|Contenido]]
-- [[claude/habilidades/hecho-hipotesis-propuesta|Separar hecho, hipótesis y propuesta]]
 - [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
 - [[knowledge/agentes/dec|Registro de decisiones]]
 - [[knowledge/agentes/sal|Experto en sanidad privada]]

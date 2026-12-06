@@ -41,7 +41,7 @@ Las tareas M van en orden; cada una es una tanda. Las X empiezan cuando M8 está
 - [x] X0 · Banco de casos, primera mitad (depende de M8): `back`, `bib`, `calj`, `ceo`, `cfo`, `comj`, `dat`, `exito`, `ia`, `ingj`, `int`. Ver §4.1.
 - [x] X0b · Banco de casos, segunda mitad (depende de M8): `kpi`, `leg`, `ops`, `pmo`, `proj`, `prop`, `pros`, `prov`, `sec`, `seg`, `ux`. Ver §4.1.
 - [~] (en curso, 06/12 20:57; hechos `back` y `bib`) X1 · Generar salidas (depende de X0 y X0b): `back`, `bib`, `calj`, `ceo`, `cfo`, `comj`. Ver §4.2.
-- [ ] X2 · Generar salidas: `dat`, `exito`, `ia`, `ingj`, `int`, `kpi`. Ver §4.2.
+- [~] (en curso, 06/12 21:37) X2 · Generar salidas: `dat`, `exito`, `ia`, `ingj`, `int`, `kpi`. Ver §4.2.
 - [ ] X3 · Generar salidas: `leg`, `ops`, `pmo`, `proj`, `prop`. Ver §4.2.
 - [ ] X4 · Generar salidas: `pros`, `prov`, `sec`, `seg`, `ux`. Ver §4.2.
 - [ ] X5 · Corregir a ciegas (depende de X1 a X4): los once primeros por orden alfabético. Ver §4.3.

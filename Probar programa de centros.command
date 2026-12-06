@@ -10,9 +10,9 @@ source .venv/bin/activate
 pip install -q -e ".[dev]"
 SECTOR="${1:-}"
 if [ -z "$SECTOR" ]; then
-  echo ""; echo "¿Qué demo abro?  1) Peluquería   2) Estética   3) Dental   4) Fisio   5) Psicología   6) Nutrición   (Enter = peluquería)"
+  echo ""; echo "¿Qué demo abro?  1) Peluquería   2) Estética   3) Dental   4) Fisio   5) Psicología   6) Nutrición   7) Veterinaria   (Enter = peluquería)"
   read -r -t 20 OPCION || true
-  case "$OPCION" in 2) SECTOR=estetica ;; 3) SECTOR=dental ;; 4) SECTOR=fisio ;; 5) SECTOR=psicologia ;; 6) SECTOR=nutricion ;; *) SECTOR=peluqueria ;; esac
+  case "$OPCION" in 2) SECTOR=estetica ;; 3) SECTOR=dental ;; 4) SECTOR=fisio ;; 5) SECTOR=psicologia ;; 6) SECTOR=nutricion ;; 7) SECTOR=veterinaria ;; *) SECTOR=peluqueria ;; esac
 fi
 RED=""
 echo ""; echo "¿También en tablets y móviles por la wifi (solo en una wifi privada)?  s) sí   (Enter = solo este ordenador)"

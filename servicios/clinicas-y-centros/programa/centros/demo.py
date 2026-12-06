@@ -1300,6 +1300,16 @@ ANIMALES_DEMO = {  # especie: (nombres, razas, peso adulto en kg (mínimo, máxi
 }
 VACUNAS_DEMO = {"perro": ["Rabia", "Polivalente del perro (con leptospirosis)"], "gato": ["Trivalente felina"],
                 "conejo": ["Mixomatosis y enfermedad hemorrágica"], "huron": ["Rabia"], "ave": []}
+# El sexo casa con el nombre cuando el nombre lo dice (una «Thor» esterilizada como hembra no es creíble); si no,
+# al azar. `rnd.choice` se llama igual en los dos casos para que el resto de la demo no cambie.
+SEXO_DEMO = {**dict.fromkeys(("Toby", "Rocky", "Max", "Thor", "Simba", "Tigre", "Copito"), "macho"),
+             **dict.fromkeys(("Luna", "Kira", "Bimba", "Nala", "Lola", "Canela", "Nube", "Olivia", "Mora", "Pipa",
+                              "Pelusa", "Chispa"), "hembra")}
+PRIMOVACUNA_DEMO = {"perro": "Polivalente del perro (con leptospirosis)", "gato": "Trivalente felina"}
+HISTORIA_CACHORRO_DEMO = {
+    "motivo": "Primera visita: revisión general y plan de vacunas", "antecedentes": "Llegó a casa hace dos semanas.",
+    "alergias": "Ninguna conocida", "habitos": "Pienso de cachorro en cuatro tomas.",
+    "exploracion": "Buen estado general. Sin parásitos visibles.", "objetivos": "Completar la primovacunación."}
 HISTORIAS_VET_DEMO = [
     {"motivo": "Revisión anual y vacunas", "antecedentes": "Sin enfermedades conocidas. Adoptado de una protectora.",
      "alergias": "Ninguna conocida", "habitos": "Pienso seco dos veces al día, tres paseos.",
@@ -1342,7 +1352,7 @@ def _demo_veterinaria(conn: sqlite3.Connection, rnd, ahora: datetime) -> None:
             nacio = hoy - timedelta(days=rnd.randint(70, 150) if joven else rnd.randint(400, 4800))
             aid = animales.crear(conn, cl, {
                 "nombre": nombre, "especie": especie, "raza": rnd.choice(razas),
-                "sexo": rnd.choice(("macho", "hembra")),
+                "sexo": SEXO_DEMO.get(nombre, rnd.choice(("macho", "hembra"))),  # el nombre manda si lo dice
                 "esterilizado": not joven and rnd.random() < .6, "fecha_nacimiento": nacio.isoformat(),
                 "nacimiento_aprox": n_animal % 7 == 3,
                 "chip": f"999{n_animal:012d}" if especie in ("perro", "gato", "huron") else None,
@@ -1365,6 +1375,13 @@ def _demo_veterinaria(conn: sqlite3.Connection, rnd, ahora: datetime) -> None:
                                momento=ahora - timedelta(days=dias))
             # Cartilla: la última dosis de cada vacuna y desparasitación. Unas tocan este mes y alguna está vencida.
             vet = profesionales[n_animal % len(profesionales)]
+            if joven and especie in PRIMOVACUNA_DEMO:
+                # Cachorro o gatito a mitad de la primovacunación: primera dosis hace tres semanas y la segunda a
+                # las cuatro, que sale en «Vacunas de este mes». Sin `rnd`, para no cambiar el resto de la demo.
+                puesta = max(hoy - timedelta(days=17 + n_animal % 4 * 2), nacio + timedelta(days=56))
+                animales.aplicar(conn, aid, pautas[PRIMOVACUNA_DEMO[especie]]["id"], vet, fecha=puesta.isoformat(),
+                                 lote=f"DEMO-{1000 + n_animal}", proxima=(puesta + timedelta(days=28)).isoformat(),
+                                 nota="Primovacunación: 1.ª dosis", momento=ahora)
             for v, nombre_pauta in enumerate(VACUNAS_DEMO[especie]):
                 if joven:
                     continue
@@ -1374,15 +1391,18 @@ def _demo_veterinaria(conn: sqlite3.Connection, rnd, ahora: datetime) -> None:
                 animales.aplicar(conn, aid, pautas[nombre_pauta]["id"], vet, fecha=dia.isoformat(),
                                  lote=f"DEMO-{rnd.randint(1000, 9999)}", momento=ahora)
             if especie != "ave":
-                dia = hoy - timedelta(days=(n_animal * 13) % 100 + 1)
+                # Nunca antes de que nazca: a un cachorro se le desparasita desde las dos o tres semanas.
+                dia = max(hoy - timedelta(days=(n_animal * 13) % 100 + 1), nacio + timedelta(days=21))
                 animales.aplicar(conn, aid, pautas["Desparasitación interna"]["id"], vet, fecha=dia.isoformat(),
                                  momento=ahora)
             if especie == "perro" and n_animal % 3 == 1:
-                dia = hoy - timedelta(days=(n_animal * 5) % 40 + 1)
+                dia = max(hoy - timedelta(days=(n_animal * 5) % 40 + 1), nacio + timedelta(days=56))
                 animales.aplicar(conn, aid, pautas["Desparasitación externa mensual"]["id"], vet,
                                  fecha=dia.isoformat(), producto="Pipeta (marca inventada)", momento=ahora)
             if n_animal % 6 == 2:
-                datos_h = dict(HISTORIAS_VET_DEMO[n_animal % len(HISTORIAS_VET_DEMO)])
+                # Un cachorro no tiene «otitis el invierno pasado»: su historia es la de la primera visita.
+                datos_h = dict(HISTORIA_CACHORRO_DEMO if joven else
+                               HISTORIAS_VET_DEMO[n_animal % len(HISTORIAS_VET_DEMO)])
                 alergia = conn.execute("SELECT alergias FROM animal WHERE id = ?", (aid,)).fetchone()[0]
                 datos_h["alergias"] = alergia or datos_h.get("alergias")  # la historia dice lo mismo que la ficha
                 historia.guardar(conn, aid, vet, datos_h, momento=ahora - timedelta(days=30), animal=True)
@@ -1397,6 +1417,7 @@ def _demo_veterinaria(conn: sqlite3.Connection, rnd, ahora: datetime) -> None:
         suyos = [a for a in por_cliente.get(f["cliente_id"], []) if a != ultimo] or por_cliente.get(f["cliente_id"])
         if suyos:
             conn.execute("UPDATE cita SET animal_id = ? WHERE id = ?", (suyos[f["id"] % len(suyos)], f["id"]))
+    _cirugia_de_hoy(conn, ahora, profesionales, recepcion, ultimo)
     # Autorización de cirugía y anestesia (VE3) firmada antes de cada intervención, menos la próxima cirugía (para
     # que se vea el aviso «Falta firmar» en la agenda y en «Hoy»).
     from . import consentimientos
@@ -1415,3 +1436,48 @@ def _demo_veterinaria(conn: sqlite3.Connection, rnd, ahora: datetime) -> None:
         consentimientos.firmar(conn, c["cliente_id"], c["consentimiento"], _b64(firma_demo(200 + k)),
                                c["persona_id"], nombres, explicacion=EXPLICACIONES_DEMO["veterinaria"],
                                momento=cuando, cita_id=c["id"])
+
+
+def _cirugia_de_hoy(conn: sqlite3.Connection, ahora: datetime, profesionales: list[int], recepcion: int,
+                    de_baja: int) -> int | None:
+    """Una esterilización en el quirófano el día de la demo (V3), si el azar no ha puesto ya una cirugía ese día:
+    así la agenda «Consultas y quirófano» y «Hoy» la enseñan siempre. Va en el primer hueco que quede desde ahora
+    (pendiente, con la autorización sin firmar si es la próxima); si el día ya ha pasado, por la mañana, atendida
+    y cobrada. La paciente es una perra o gata sin esterilizar de la demo."""
+    from . import caja
+
+    dia = siguiente_dia_abierto(conn, ahora.date())
+    if conn.execute("SELECT 1 FROM cita ci JOIN servicio se ON se.id = ci.servicio_id WHERE se.quirofano = 1"
+                    " AND ci.estado != 'anulada' AND substr(ci.inicio, 1, 10) = ?", (dia.isoformat(),)).fetchone():
+        return None
+    srv = conn.execute("SELECT id, precio_cent FROM servicio WHERE nombre = 'Esterilización' AND activo = 1"
+                       ).fetchone()
+    paciente = conn.execute(
+        "SELECT id, cliente_id FROM animal WHERE especie IN ('perro', 'gato') AND sexo = 'hembra'"
+        " AND esterilizado = 0 AND baja IS NULL AND id != ? AND fecha_nacimiento <= ? ORDER BY id",
+        (de_baja, (dia - timedelta(days=365)).isoformat())).fetchone()
+    if not srv or not paciente:
+        return None
+    siguiente = ahora + timedelta(minutes=-ahora.minute % 15)
+    desde_ahora = max(f"{dia.isoformat()}T09:00", agenda.a_texto(siguiente))
+
+    def primero(desde: str):
+        huecos = [h for p in profesionales
+                  if (h := agenda.primer_hueco(conn, srv["id"], desde, persona_id=p, dias=1))
+                  and h.inicio[:10] == dia.isoformat()]
+        return min(huecos, key=lambda h: h.inicio) if huecos else None
+
+    hueco = primero(desde_ahora) or primero(f"{dia.isoformat()}T09:00")
+    if not hueco:
+        return None
+    cid = agenda.crear_cita(conn, paciente["cliente_id"], hueco.persona_id, srv["id"], hueco.inicio,
+                            sala_id=hueco.sala_id, animal_id=paciente["id"],
+                            notas="En ayunas desde las 22:00 de ayer (demo)")
+    ini, fin = datetime.fromisoformat(hueco.inicio), datetime.fromisoformat(hueco.fin)
+    if ini <= ahora:
+        agenda.marcar_llegada(conn, cid, hueco.inicio)
+    if fin <= ahora:
+        caja.cobrar(conn, hueco.fin, recepcion,
+                    [caja.Linea("servicio", srv["id"], persona_id=hueco.persona_id, cita_id=cid)],
+                    [caja.Pago("tarjeta", srv["precio_cent"])], cliente_id=paciente["cliente_id"])
+    return cid

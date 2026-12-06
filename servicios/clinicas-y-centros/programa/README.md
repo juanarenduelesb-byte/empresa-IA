@@ -58,6 +58,9 @@ Código del núcleo común de los ocho programas de la familia ([arquitectura](.
 | `centros/migraciones/0020_psicologia_ii.sql` | Enlace de videollamada por persona y servicios online, plantillas y tareas para el paciente, y firmas de los progenitores en consentimientos de menores (D2) |
 | `centros/videollamada.py` | Enlace de la sala de videollamada de cada profesional (solo lo guarda y lo enseña; no se conecta a ningún servicio) (D2, PS2) |
 | `centros/tareas.py` | Plantillas de tareas del centro, tareas entregadas con su copia exacta y texto para WhatsApp (D2, PS3) |
+| `centros/migraciones/0021_nutricion.sql` | Mediciones y objetivos de nutrición (sin cambios ni borrado), plantillas de dieta y planes entregados con su copia exacta (D3) |
+| `centros/nutricion.py` | Mediciones con IMC y tramo de la OMS para adultos, objetivo y evolución; plantillas de dieta, planes con menú semanal y texto para WhatsApp (D3, NU1 y NU2) |
+| `centros/perfiles/nutricion.json` | Perfil de nutrición: consulta, servicios exentos (propuesta), ficha con tipo de alimentación y consentimiento de tratamiento nutricional en borrador (D3) |
 | `centros/verifactu.py` | Interfaz de VERI*FACTU desactivada: sin formato hasta leer la especificación oficial de la AEAT |
 
 ## Importar y exportar (C1)
@@ -164,6 +167,12 @@ Migración `0020_psicologia_ii.sql`; pruebas en `tests/centros/test_centros_psic
 - **Tareas** (módulo `tareas`): `GET/POST /api/tareas/plantillas`, `PATCH /api/tareas/plantillas/{id}` (cambiar o retirar), `GET/POST /api/clientes/{id}/tareas` y `GET /api/tareas/{id}/documento` (hoja A4 y texto de WhatsApp). Solo profesionales y dirección. Lo entregado guarda la copia exacta y no se cambia ni se borra.
 - **Consentimientos de menores:** una plantilla con `"menores": true` se firma con `firmantes` (uno o dos: nombre, relación «Madre», «Padre» o «Tutor o tutora legal» y firma) y, con uno, `motivo_un_firmante`. Las firmas van a `consentimiento_firmante` con su huella, que también sale en el texto firmado; `verificar` comprueba todas. «X de menores» cuenta como «X» para la cita. Con la fecha de nacimiento de la ficha: el de menores no se firma a un adulto y el de adultos no se firma a un menor de 16 si hay versión de menores (`consentimientos.EDAD_PROPIA`, hipótesis para el abogado).
 - **Demo:** enlaces en todas las profesionales menos una (para ver el aviso), dos menores con su consentimiento (dos progenitores; uno con motivo), notas que casan con el tipo de sesión, cinco plantillas de tareas y tareas entregadas, bonos de sesiones de seguimiento y consentimiento de terapia online sin la explicación de otro sector.
+
+## Nutrición I (D3, 06/12)
+Migración `0021_nutricion.sql`; pruebas en `tests/centros/test_centros_nutricion.py`. Perfil `perfiles/nutricion.json` sobre la historia clínica común (módulos `mediciones` y `dietas`).
+- **Mediciones** (módulo `mediciones`): `GET/POST /api/clientes/{id}/mediciones` y `POST /api/clientes/{id}/objetivo`. Peso, talla, grasa, músculo, cintura, cadera, brazo y muslo, con decimales con coma o punto y límites que solo descartan errores al teclear. No se cambian ni se borran: `corrige_id` apunta otra que la sustituye. IMC = peso / talla² con la talla de la última medición que la tenga; tramo de la [OMS para adultos](https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight) y, en menores de 18 (por la fecha de nacimiento), sin tramo. El objetivo se guarda como uno nuevo cada vez; vale el último. Solo profesionales y dirección, con registro de accesos.
+- **Planes de dieta** (módulo `dietas`): `GET/POST /api/dietas/plantillas`, `PATCH /api/dietas/plantillas/{id}` (cambiar o retirar), `GET/POST /api/clientes/{id}/dietas` y `GET /api/dietas/{id}/documento` (semana en A4 y texto de WhatsApp). Menú `{día: {comida: texto}}` de lunes a domingo con Desayuno, Media mañana, Comida, Merienda y Cena; lo vacío se quita. Lo entregado guarda la copia exacta y no se cambia ni se borra; el último es el vigente.
+- **Demo** (`--sector nutricion`): consentimientos firmados, valoración, una medición en casi cada consulta hecha (algunos con mediciones previas pasadas del papel), objetivos, tres plantillas de dieta y planes entregados. Falta para D4: consulta online, bonos de revisiones, recordatorios de revisión, guía y opción en el `.command`.
 
 ## Dental terminado (B5)
 Migración `0012_dental.sql`; pruebas en `tests/centros/test_centros_dental_b5.py`. Guía de uso en [dental/GUIA.md](../dental/GUIA.md).

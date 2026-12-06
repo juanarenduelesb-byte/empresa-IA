@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 4
-miembros: 68
+miembros: 73
 cohesion: 0.09
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 4 · knowledge/agentes · Director financiero y Experto en asesorías, gestorías y despachos
 
-68 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+73 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
@@ -20,6 +20,7 @@ tags:
 - [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
 - [[knowledge/agentes/seg|Coordinación sectorial · Seguros]]
 - [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
+- [[knowledge/agentes/prov|Proveedores]]
 - [[knowledge/agentes/README|Agentes de la oficina]]
 - [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
 - [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
@@ -37,10 +38,13 @@ tags:
 - [[knowledge/administracion-finanzas/README|Administración y finanzas]]
 - [[claude/habilidades/mapa-obligaciones|Mapa de obligaciones]]
 - [[claude/habilidades/claves-sector|Claves del sector para un encargo]]
+- [[claude/habilidades/preguntas-profesional|Preguntas para un profesional externo]]
 - [[negocio/finanzas/README|Finanzas]]
 - [[claude/habilidades/glosario-sector|Glosario del sector]]
 - [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
+- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
 - [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
+- [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
 - [[claude/habilidades/coste-unitario|Coste unitario]]
 - [[negocio/finanzas/precios/README|Precios]]
 - [[negocio/plantillas/ficha|Nombre del modelo o documento]]
@@ -66,6 +70,7 @@ tags:
 
 ## Habilidades
 
+- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
 - [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
 - [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
 

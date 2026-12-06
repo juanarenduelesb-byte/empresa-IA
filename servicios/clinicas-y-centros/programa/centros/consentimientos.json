@@ -151,5 +151,15 @@
       "Si en algún momento estoy en peligro o en una urgencia, la videollamada no sirve: llamo al 112.",
       "Puedo volver a las sesiones en la consulta y retirar este consentimiento cuando quiera."
     ]
+  },
+  "Tratamiento nutricional": {
+    "version": "borrador-2026-12-06",
+    "pide_explicacion": true,
+    "parrafos": [
+      "Me han explicado en qué consiste la valoración y el plan de alimentación que me proponen, cuántas revisiones se prevén, las alternativas y qué puede pasar si no lo sigo.",
+      "Acepto que en cada consulta me tomen medidas (peso, talla, composición corporal y perímetros) y que se apunten en mi historia, que solo ven los profesionales que me atienden.",
+      "Sé que el plan de alimentación es orientativo y no sustituye a mi médico: si tomo medicación, estoy embarazada o tengo una enfermedad, lo digo para que el plan lo tenga en cuenta.",
+      "He podido preguntar y me han contestado. Puedo dejar el tratamiento y retirar este consentimiento cuando quiera."
+    ]
   }
 }

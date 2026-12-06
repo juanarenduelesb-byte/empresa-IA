@@ -1298,3 +1298,52 @@ dialog:has(.form-plan-ejercicios) { width: min(760px, 96vw); }
 @media print { .hueco-escribir { border-color: #999; min-height: 320px; } }
 .bloque-menores .firmante { border-top: 1px solid var(--linea-suave); padding-top: 12px; margin-top: 12px; }
 .bloque-menores .alerta.suave { margin-top: 0; }
+
+/* Nutrición I (D3): mediciones con IMC y objetivo, y planes de dieta con menú semanal */
+.cifras-medidas { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 8px 0 12px; }
+.cifra-medida { border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; min-width: 0; background: var(--papel); }
+.cifra-medida strong { font-size: 1.45rem; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.cifra-medida strong small { font-size: .85rem; font-weight: 500; color: var(--tenue); }
+.cifra-medida.elegida { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
+.cifra-medida .pastilla { align-self: flex-start; white-space: normal; }
+.objetivo-nutricion { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--fondo); border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; }
+.objetivo-nutricion > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.objetivo-nutricion > button { flex: 0 0 auto; }
+.grafica-medida .objetivo { stroke: var(--suave); stroke-width: 2; stroke-dasharray: 8 6; }
+.grafica-medida .objetivo-texto { fill: var(--suave); font-weight: 600; }
+.grafica-medida .cifra-dolor { color: var(--tinta); }
+.tabla-medidas td, .tabla-medidas th { white-space: nowrap; }
+.tabla-medidas .nota-medida { display: block; white-space: normal; max-width: 240px; }
+.form-medicion .grupo-medidas { border: 1px solid var(--linea); border-radius: 12px; padding: 8px 12px 4px; margin: 0 0 12px; min-width: 0; }
+.form-medicion .grupo-medidas legend { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); font-weight: 600; padding: 0 6px; }
+.rejilla-medidas { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0 12px; }
+.rejilla-medidas input { font-variant-numeric: tabular-nums; }
+.menu-hoy { border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px; margin: 8px 0 10px; }
+.menu-hoy > span { text-transform: uppercase; letter-spacing: .05em; font-weight: 600; font-size: .74rem; }
+.menu-hoy dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 6px 0 0; }
+.menu-hoy dt { color: var(--suave); font-size: .88rem; }
+.menu-hoy dd { margin: 0; }
+.bloque-dietas .acciones-fila a.boton, .documento-dieta ~ .acciones a.boton { min-height: 40px; display: inline-flex; align-items: center; padding: 0 16px; font-size: .95rem; }
+dialog:has(.form-dieta), dialog:has(.documento-dieta) { width: min(860px, 96vw); }
+.form-dieta .fila label { flex: 1 1 220px; }
+.dias-menu { margin: 0 0 10px; }
+.dias-menu .chip.con-menu::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--acento); margin-left: 6px; display: inline-block; vertical-align: middle; }
+.dias-menu .chip.activa.con-menu::after { background: var(--papel); }
+.editor-dia { border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px 2px; margin: 0 0 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 12px; }
+.editor-dia > .acciones-fila { grid-column: 1 / -1; }
+.editor-dia textarea { min-height: 60px; }
+.plantilla-acciones:empty { display: none; }
+.plantilla-acciones details { flex-basis: 100%; }
+.plantilla-acciones ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+.menu-doc { font-size: .88rem; margin: 0 0 16px; table-layout: fixed; min-width: 640px; }
+.menu-doc th, .menu-doc td { border: 1px solid var(--linea); padding: 8px; vertical-align: top; text-align: left; line-height: 1.4; }
+.menu-doc thead th { background: var(--fondo); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); }
+.menu-doc tbody th { width: 92px; background: var(--fondo); }
+@media (max-width: 640px) { .objetivo-nutricion { flex-direction: column; align-items: stretch; } }
+@media print {
+  .menu-doc { min-width: 0; font-size: 9pt; }
+  .menu-doc th, .menu-doc td { border-color: #999; padding: 5px; }
+  .menu-doc thead th, .menu-doc tbody th { background: none; color: #000; }
+  .documento-dieta .tabla-desliza { overflow: visible; }
+}
+.confirma-en-linea { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }

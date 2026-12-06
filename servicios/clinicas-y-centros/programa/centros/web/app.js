@@ -5,7 +5,7 @@ const PX_5MIN = 14; // igual que --fila en app.css
 const PASO = 15; // minutos por franja de la agenda
 
 const NOMBRE_FORMA = { efectivo: "Efectivo", tarjeta: "Tarjeta", bizum: "Bizum", transferencia: "Transferencia" };
-const NOMBRE_PESTANA_SECTOR = { peluqueria: "Color y documentos", estetica: "Tratamientos y fotos", dental: "Odontograma y tratamientos", fisio: "Historia clínica", psicologia: "Historia y notas" };
+const NOMBRE_PESTANA_SECTOR = { nutricion: "Nutrición", peluqueria: "Color y documentos", estetica: "Tratamientos y fotos", dental: "Odontograma y tratamientos", fisio: "Historia clínica", psicologia: "Historia y notas" };
 const COLORES = ["#4646F0", "#0F9D8A", "#D9480F", "#B5179E", "#2B8A3E", "#1971C2", "#E67700"];
 const estado = { token: null, yo: null, cat: null, vista: "hoy", dia: hoyISO(), caja: [], relojes: [], relojesId: [] };
 
@@ -1623,7 +1623,9 @@ function modulosFicha(c, d) {
   }
   if (tieneModulo("historia_clinica")) {  // fisio (y psicología y nutrición): historia común; recepción solo firma
     if (esClinico()) {
+      if (tieneModulo("mediciones")) bloques.push(bloqueMediciones(c));  // nutrición: lo que más se mira, arriba
       bloques.push(bloqueHistoria(c));
+      if (tieneModulo("dietas")) bloques.push(bloqueDietas(c));
       if (tieneModulo("ejercicios")) bloques.push(bloqueEjercicios(c));
       if (tieneModulo("tareas")) bloques.push(bloqueTareas(c));
       if (tieneModulo("notas_sesion")) bloques.push(bloqueNotas(c));
@@ -2646,6 +2648,8 @@ function dialogoHistoria(c, r, alGuardar) {
   const a = r.actual || {};
   const ayuda = { motivo: "Qué le pasa y desde cuándo", antecedentes: "Lesiones, operaciones, enfermedades que importen", alergias: "Medicamentos, látex, cremas… o «Ninguna conocida»",
     medicacion: "Lo que toma ahora o «Ninguna»", habitos: "Trabajo, deporte, sueño, postura", exploracion: "Lo que encuentras al explorar y tu valoración", objetivos: "Qué quiere conseguir el paciente" };
+  if (tieneModulo("mediciones")) Object.assign(ayuda, { antecedentes: "Enfermedades, operaciones, embarazo, analíticas que traiga", alergias: "Alimentos, medicamentos… o «Ninguna conocida»",
+    habitos: "Comidas al día, horarios, picoteo, comer fuera, actividad física, sueño", exploracion: "Lo que observas y tu valoración (las medidas van en Mediciones)" });
   const filas = { motivo: 2, antecedentes: 3, alergias: 1, medicacion: 2, habitos: 2, exploracion: 4, objetivos: 2 };
   const form = h("form", { class: "form-historia" },
     h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, r.actual ? `Versión ${r.actual.version + 1}` : "Valoración inicial"), h("h2", {}, `${c.nombre} ${c.apellidos || ""}`.trim()))),
@@ -2839,6 +2843,327 @@ function verTarea(doc) {
     doc.para_cuando ? h("p", { class: "indicaciones-doc" }, `Para: ${doc.para_cuando}.`) : null,
     h("div", { class: "hueco-escribir", "aria-hidden": "true" }, h("span", { class: "tenue pequeno" }, "Tus notas")),
     h("p", { class: "nota-factura" }, "Tráela a la próxima sesión y la vemos juntos. Si algo te cuesta, no pasa nada: lo hablamos.")),
+  h("div", { class: "acciones no-imprimir" },
+    h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF"),
+    doc.telefono ? h("a", { class: "boton secundario whatsapp", href: enlaceWhatsApp(doc.telefono, doc.whatsapp), target: "_blank", rel: "noopener" }, "Mandar por WhatsApp") : null,
+    h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
+}
+
+// ---------- nutrición (D3): mediciones con IMC y objetivo (NU1) y planes de dieta con menú semanal (NU2) ----------
+// Las cifras en formato español; el IMC y su tramo los calcula el servidor (código fijo), aquí solo se pintan.
+function num1(n) { return n === null || n === undefined ? "—" : Number(n).toLocaleString("es-ES", { maximumFractionDigits: 1 }); }
+function leeNumero(texto, etiqueta) {
+  const t = String(texto || "").trim().replace(/\s/g, "").replace(",", ".");
+  if (!t) return null;
+  const n = Number(t);
+  if (!Number.isFinite(n)) throw new Error(`${etiqueta}: escribe un número (por ejemplo, 72,5).`);
+  return n;
+}
+function cambioMedida(n, unidad) {
+  if (n === null || n === undefined) return null;
+  if (n === 0) return "Igual que la primera";
+  return `${n > 0 ? "+" : "−"}${num1(Math.abs(n))} ${unidad} desde la primera`;
+}
+function pastillaTramo(t) {
+  if (!t) return null;
+  return h("span", { class: `pastilla tramo-imc ${t.nivel === "atencion" ? "aviso" : t.nivel === "normal" ? "conf" : "gris"}`, title: "Clasificación de la OMS para adultos. Orientativa: la valoración es del profesional." }, t.nombre);
+}
+function textoFalta(r) {
+  if (r.falta === undefined || r.falta === null) return null;
+  if (Math.abs(r.falta) < 0.05) return "objetivo conseguido";
+  return `faltan ${num1(Math.abs(r.falta))} ${r.unidad} por ${r.falta < 0 ? "bajar" : "subir"}`;
+}
+
+function bloqueMediciones(c) {
+  const cuerpo = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  const nueva = h("button", { type: "button", class: "pequeno", hidden: true }, "Nueva medición");
+  let elegida = "peso_kg";
+  let datos = null;
+  const pintaBloque = () => {
+    const r = datos;
+    nueva.hidden = !r.mediciones.length;
+    nueva.onclick = () => dialogoMedicion(c, r, null, recibe);
+    if (!r.mediciones.length) {
+      cuerpo.replaceChildren(h("div", { class: "vacio-grande" }, h("strong", {}, "Sin mediciones"),
+        h("span", {}, "Apunta peso, talla, grasa, músculo y perímetros en cada consulta: verás el IMC, la evolución en una gráfica y cuánto falta para el objetivo."),
+        h("button", { type: "button", onclick: () => dialogoMedicion(c, r, null, recibe) }, "Apuntar la primera medición")));
+      return;
+    }
+    const ult = r.mediciones[0];
+    const conImc = r.mediciones.find((m) => m.imc !== null);
+    const res = r.resumen;
+    const tile = (clave, extra) => {
+      const x = res[clave];
+      if (!x) return null;
+      return h("div", { class: `cifra-medida${clave === elegida ? " elegida" : ""}` },
+        h("span", { class: "tenue pequeno" }, x.etiqueta),
+        h("strong", {}, num1(x.ultimo), h("small", {}, ` ${x.unidad}`)),
+        h("span", { class: "tenue pequeno" }, cambioMedida(x.cambio, x.unidad) || `El ${fecha(x.fecha)}`), extra || null);
+    };
+    const cifras = h("div", { class: "cifras-medidas" },
+      tile("peso_kg"),
+      h("div", { class: "cifra-medida" }, h("span", { class: "tenue pequeno" }, "IMC"),
+        h("strong", {}, conImc ? num1(conImc.imc) : "—"),
+        conImc ? pastillaTramo(conImc.tramo) : h("span", { class: "tenue pequeno" }, "Falta la talla para calcularlo"),
+        conImc ? h("span", { class: "tenue pequeno" }, `Talla ${num1(conImc.talla_cm)} cm`) : null),
+      tile("grasa_pct"), tile("musculo_kg"), tile("cintura_cm"));
+    const o = r.objetivo;
+    const partesObj = [];
+    if (o) {
+      for (const k of ["peso_kg", "grasa_pct", "cintura_cm"]) if (o[k] !== null && o[k] !== undefined) {
+        const x = res[k]; const etq = { peso_kg: "peso", grasa_pct: "grasa", cintura_cm: "cintura" }[k];
+        const uni = { peso_kg: "kg", grasa_pct: "%", cintura_cm: "cm" }[k];
+        partesObj.push(`${etq} ${num1(o[k])} ${uni}` + (x && textoFalta(x) ? ` (${textoFalta(x)})` : ""));
+      }
+    }
+    const objetivo = h("div", { class: "objetivo-nutricion" },
+      h("div", {}, h("strong", {}, "Objetivo"),
+        o ? h("span", {}, [partesObj.join(" · "), o.texto].filter(Boolean).join(". ") + (o.para_fecha ? ` · para el ${fecha(o.para_fecha)}` : ""))
+          : h("span", { class: "tenue" }, "Sin objetivo: ponlo para ver cuánto falta en cada revisión."),
+        o ? h("span", { class: "tenue pequeno" }, `Puesto el ${fecha(o.momento.slice(0, 10))} · ${o.persona}`) : null),
+      h("button", { type: "button", class: "secundario pequeno", onclick: () => dialogoObjetivo(c, r, recibe) }, o ? "Cambiar objetivo" : "Poner objetivo"));
+    const disponibles = Object.keys(res);
+    if (!res[elegida]) elegida = disponibles[0];
+    const chips = h("div", { class: "chips", role: "group", "aria-label": "Qué medida ver en la gráfica" },
+      disponibles.map((k) => h("button", { type: "button", class: `chip${k === elegida ? " activa" : ""}`, "aria-pressed": String(k === elegida), onclick: () => { elegida = k; pintaBloque(); } }, res[k].etiqueta)));
+    const serie = r.mediciones.filter((m) => m[elegida] !== null).map((m) => ({ fecha: m.fecha, valor: m[elegida] })).reverse();
+    const meta = o && o[elegida] !== undefined ? o[elegida] : null;
+    const cols = r.medidas.filter((m) => r.mediciones.some((x) => x[m.clave] !== null && (m.clave !== "talla_cm" || x.talla_medida)));
+    const tabla = h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-medidas" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Fecha"), cols.map((m) => h("th", { class: "num" }, `${m.etiqueta} (${m.unidad})`)), h("th", { class: "num" }, "IMC"), h("th", {}, "Quién"), h("th", { class: "no-imprimir" }, ""))),
+      h("tbody", {}, r.mediciones.map((m) => h("tr", {},
+        h("td", {}, fecha(m.fecha), m.corrige_id ? h("span", { class: "tenue pequeno" }, " (corregida)") : null, m.nota ? h("span", { class: "tenue pequeno nota-medida" }, m.nota) : null),
+        cols.map((cm) => h("td", { class: "num" }, cm.clave === "talla_cm" && !m.talla_medida ? "" : num1(m[cm.clave]))),
+        h("td", { class: "num" }, m.imc !== null ? num1(m.imc) : ""),
+        h("td", { class: "tenue pequeno" }, m.persona),
+        h("td", { class: "no-imprimir" }, h("button", { type: "button", class: "secundario pequeno", onclick: () => dialogoMedicion(c, r, m, recibe) }, "Corregir")))))));
+    cuerpo.replaceChildren(...limpia([
+      h("p", { class: "tenue pequeno" }, `Última medición: ${fecha(ult.fecha)} · ${ult.persona}`),
+      cifras, objetivo,
+      disponibles.length > 1 ? chips : null,
+      graficaMedida(serie, res[elegida], meta),
+      h("details", { class: "versiones" }, h("summary", {}, `Todas las mediciones (${r.mediciones.length})`), tabla),
+      h("p", { class: "tenue pequeno" }, "Tramos del IMC de la OMS para adultos; en menores de 18 años se valora con tablas por edad. Es orientativo: la valoración es tuya.")]));
+  };
+  const recibe = (r) => { datos = r; pintaBloque(); };
+  intenta(async () => recibe(await api("GET", `/api/clientes/${c.id}/mediciones`)))();
+  return h("div", { class: "tarjeta bloque-mediciones" }, h("div", { class: "cabecera-bloque" }, h("h2", {}, "Mediciones"), nueva), cuerpo);
+}
+
+// Gráfica de una medida con el tiempo de verdad en el eje horizontal (las revisiones no son regulares) y la línea
+// del objetivo si lo hay. El texto de arriba dice lo mismo que la línea, para no depender de verla.
+function graficaMedida(serie, info, meta) {
+  if (!serie.length || !info) return null;
+  const W = 1000, H = 220, iz = 52, de = 14, ar = 14, ab = 30;
+  const t = (p) => new Date(p.fecha + "T12:00").getTime();
+  const t0 = t(serie[0]), t1 = t(serie[serie.length - 1]);
+  const x = (p) => serie.length === 1 || t1 === t0 ? (iz + W - de) / 2 : iz + ((t(p) - t0) * (W - iz - de)) / (t1 - t0);
+  const valores = serie.map((p) => p.valor).concat(meta !== null && meta !== undefined ? [meta] : []);
+  let lo = Math.min(...valores), hi = Math.max(...valores);
+  const margen = Math.max((hi - lo) * 0.15, 1);
+  lo = Math.floor(lo - margen); hi = Math.ceil(hi + margen);
+  const y = (v) => ar + ((hi - v) * (H - ar - ab)) / (hi - lo);
+  const primero = serie[0], ultimo = serie[serie.length - 1];
+  const dif = Math.round((ultimo.valor - primero.valor) * 10) / 10;
+  const resumen = serie.length === 1 ? `Una medida: ${num1(ultimo.valor)} ${info.unidad} (${fecha(ultimo.fecha)}).`
+    : `De ${num1(primero.valor)} a ${num1(ultimo.valor)} ${info.unidad} en ${serie.length} mediciones` + (dif ? ` (${dif > 0 ? "+" : "−"}${num1(Math.abs(dif))} ${info.unidad}).` : " (igual).")
+      + (meta !== null && meta !== undefined ? ` Objetivo: ${num1(meta)} ${info.unidad}.` : "");
+  const marcas = [lo, (lo + hi) / 2, hi].map((v) => [svg("line", { x1: iz, x2: W - de, y1: y(v), y2: y(v), class: "rejilla" }), svg("text", { x: iz - 8, y: y(v) + 4, class: "eje", "text-anchor": "end" }, num1(Math.round(v * 10) / 10))]);
+  const linea = serie.map((p, i) => `${i ? "L" : "M"}${x(p).toFixed(1)},${y(p.valor).toFixed(1)}`).join(" ");
+  const puntos = serie.map((p, i) => svg("circle", { cx: x(p), cy: y(p.valor), r: i === serie.length - 1 ? 5.5 : 4, class: "punto" }, svg("title", {}, `${fecha(p.fecha)}: ${num1(p.valor)} ${info.unidad}`)));
+  const objetivo = meta !== null && meta !== undefined ? [svg("line", { x1: iz, x2: W - de, y1: y(meta), y2: y(meta), class: "objetivo" }), svg("text", { x: iz + 8, y: y(meta) + (y(meta) > H / 2 ? -6 : 16), class: "eje objetivo-texto", "text-anchor": "start" }, `Objetivo ${num1(meta)}`)] : null;
+  const fechas = [svg("text", { x: x(primero), y: H - 8, class: "eje", "text-anchor": serie.length === 1 ? "middle" : "start" }, fecha(primero.fecha))];
+  if (serie.length > 1) fechas.push(svg("text", { x: x(ultimo), y: H - 8, class: "eje", "text-anchor": "end" }, fecha(ultimo.fecha)));
+  return h("figure", { class: "grafica-dolor grafica-medida" },
+    h("figcaption", {}, h("span", { class: "cifra-dolor" }, num1(ultimo.valor), h("small", {}, ` ${info.unidad}`)), h("span", {}, h("strong", {}, `${info.etiqueta} en la última medición`), h("span", { class: "tenue pequeno" }, resumen))),
+    svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${info.etiqueta} por medición. ${resumen}` },
+      marcas, objetivo, svg("path", { d: linea, class: "linea" }), puntos, fechas));
+}
+
+function dialogoMedicion(c, r, corrige, alGuardar) {
+  const talla = r.mediciones.find((m) => m.talla_cm !== null);
+  const pre = corrige || {};
+  const campo = (m) => h("label", {}, `${m.etiqueta} (${m.unidad})`,
+    h("input", { name: m.clave, inputmode: "decimal", autocomplete: "off", value: pre[m.clave] !== null && pre[m.clave] !== undefined && (m.clave !== "talla_cm" || pre.talla_medida) ? num1(pre[m.clave]).replace(/\./g, "") : "",
+      placeholder: m.clave === "talla_cm" && talla ? `Última: ${num1(talla.talla_cm)}` : "" }));
+  const grupo = (titulo, claves) => h("fieldset", { class: "grupo-medidas" }, h("legend", {}, titulo), h("div", { class: "rejilla-medidas" }, r.medidas.filter((m) => claves.includes(m.clave)).map(campo)));
+  const fechaCampo = campoFecha("fecha", pre.fecha || hoyISO(), { etiqueta: "Fecha de la medición", hasta: hoyISO() });
+  const form = h("form", { class: "form-medicion" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, corrige ? `Corregir la medición del ${fecha(corrige.fecha)}` : "Nueva medición"), h("h2", {}, `${c.nombre} ${c.apellidos || ""}`.trim()))),
+    corrige ? h("p", { class: "tenue pequeno" }, "La medición anterior no se borra: queda guardada y la gráfica usa esta.") : null,
+    grupo("Peso y talla", ["peso_kg", "talla_cm"]),
+    grupo("Composición corporal", ["grasa_pct", "musculo_kg"]),
+    grupo("Perímetros", ["cintura_cm", "cadera_cm", "brazo_cm", "muslo_cm"]),
+    h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Fecha"), fechaCampo),
+    h("p", { class: "tenue pequeno" }, "Si pasas mediciones antiguas en papel, pon el día en que se tomaron."),
+    h("label", {}, "Nota", h("input", { name: "nota", maxlength: 300, value: pre.nota || "", placeholder: "Por ejemplo: medido en ayunas" })),
+    h("p", { class: "tenue pequeno" }, "Apunta solo lo que mides hoy: lo vacío no cuenta. Si no mides la talla, se usa la última."),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, "Guardar medición")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const datos = { fecha: valor(form, "fecha") || null, nota: valor(form, "nota") || null };
+    for (const m of r.medidas) datos[m.clave] = leeNumero(valor(form, m.clave), m.etiqueta);
+    if (corrige) datos.corrige_id = corrige.id;
+    if (!r.medidas.some((m) => m.clave !== "talla_cm" && datos[m.clave] !== null)) throw new Error("Apunta al menos una medida: peso, grasa, músculo o algún perímetro.");
+    const nuevo = await api("POST", `/api/clientes/${c.id}/mediciones`, datos);
+    const m = nuevo.mediciones.find((x) => x.id === nuevo.id);
+    cierraDialogo(); alGuardar(nuevo);
+    avisa(m && m.imc !== null ? `Medición guardada. IMC ${num1(m.imc)}${m.tramo ? ` (${m.tramo.nombre.toLowerCase()})` : ""}.` : "Medición guardada.");
+  }));
+  abreDialogo(form);
+  form.querySelector("input[name=peso_kg]").focus();
+}
+
+function dialogoObjetivo(c, r, alGuardar) {
+  const o = r.objetivo || {};
+  const campo = (clave, etq) => h("label", {}, etq, h("input", { name: clave, inputmode: "decimal", autocomplete: "off", value: o[clave] !== null && o[clave] !== undefined ? num1(o[clave]) : "" }));
+  const form = h("form", { class: "form-objetivo" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, r.objetivo ? "Cambiar el objetivo" : "Objetivo"), h("h2", {}, `${c.nombre} ${c.apellidos || ""}`.trim()))),
+    h("div", { class: "rejilla-medidas" }, campo("peso_kg", "Peso (kg)"), campo("grasa_pct", "Grasa (%)"), campo("cintura_cm", "Cintura (cm)")),
+    h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Para cuándo (opcional)"), campoFecha("para_fecha", o.para_fecha || "", { etiqueta: "Para cuándo", vacia: true, desde: hoyISO() })),
+    h("label", {}, "Con tus palabras (opcional)", h("input", { name: "texto", maxlength: 300, value: o.texto || "", placeholder: "Por ejemplo: cenar antes de las 21:30 cinco días" })),
+    r.objetivo ? h("p", { class: "tenue pequeno" }, "El objetivo anterior queda guardado.") : null,
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, "Guardar objetivo")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const datos = { peso_kg: leeNumero(valor(form, "peso_kg"), "Peso"), grasa_pct: leeNumero(valor(form, "grasa_pct"), "Grasa"), cintura_cm: leeNumero(valor(form, "cintura_cm"), "Cintura"),
+      para_fecha: valor(form, "para_fecha") || null, texto: valor(form, "texto") || null };
+    const nuevo = await api("POST", `/api/clientes/${c.id}/objetivo`, datos);
+    cierraDialogo(); alGuardar(nuevo); avisa("Objetivo guardado.");
+  }));
+  abreDialogo(form);
+}
+
+// Planes de dieta: el vigente arriba con el menú de hoy; la semana entera se ve, se imprime y se manda por WhatsApp.
+function diaDeHoy(dias) { return dias[(new Date(hoyISO() + "T12:00").getDay() + 6) % 7]; }
+function bloqueDietas(c) {
+  const cuerpo = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  const nuevo = h("button", { type: "button", class: "pequeno", hidden: true }, "Nuevo plan");
+  const carga = intenta(async () => {
+    const r = await api("GET", `/api/clientes/${c.id}/dietas`);
+    const vigente = r.planes[0];
+    nuevo.hidden = !vigente;
+    nuevo.onclick = () => dialogoDieta(c, vigente, carga);
+    const botones = (p) => h("div", { class: "acciones-fila" },
+      h("button", { type: "button", class: "secundario", onclick: intenta(async () => verDieta(await api("GET", `/api/dietas/${p.id}/documento`))) }, "Ver la semana e imprimir"),
+      p.telefono ? h("a", { class: "boton whatsapp", href: enlaceWhatsApp(p.telefono, p.whatsapp), target: "_blank", rel: "noopener" }, "Mandar por WhatsApp") : h("span", { class: "tenue pequeno" }, "Sin teléfono en la ficha"));
+    if (!vigente) {
+      cuerpo.replaceChildren(h("div", { class: "vacio-grande" }, h("strong", {}, "Sin plan de dieta"),
+        h("span", {}, "Parte de una plantilla del centro o escribe el menú de la semana, adáptalo a este paciente e imprímelo o mándalo por WhatsApp."),
+        h("button", { type: "button", onclick: () => dialogoDieta(c, null, carga) }, "Hacer el primer plan")));
+      return;
+    }
+    const hoy = diaDeHoy(r.dias);
+    const dia = vigente.menu[hoy] ? hoy : Object.keys(vigente.menu)[0];
+    cuerpo.replaceChildren(...limpia([
+      h("div", { class: "cabeza-plan" }, h("strong", {}, vigente.titulo), h("span", { class: "tenue pequeno" }, `Vigente desde el ${fecha(vigente.momento.slice(0, 10))} · ${vigente.persona}`)),
+      h("div", { class: "menu-hoy" }, h("span", { class: "tenue pequeno" }, dia === hoy ? `Hoy, ${hoy.toLowerCase()}` : dia),
+        h("dl", {}, r.comidas.filter((cm) => vigente.menu[dia][cm]).map((cm) => [h("dt", {}, cm), h("dd", {}, vigente.menu[dia][cm])]))),
+      botones(vigente),
+      r.planes.length > 1 ? h("details", { class: "versiones" }, h("summary", {}, `Planes anteriores (${r.planes.length - 1})`),
+        h("ul", { class: "lista-versiones" }, r.planes.slice(1).map((p) => h("li", {}, h("strong", {}, p.titulo), h("span", { class: "tenue pequeno" }, ` · ${fecha(p.momento.slice(0, 10))} · ${p.persona}`), botones(p))))) : null]));
+  });
+  carga();
+  return h("div", { class: "tarjeta bloque-dietas" }, h("div", { class: "cabecera-bloque" }, h("h2", {}, "Plan de dieta"), nuevo), cuerpo);
+}
+
+async function dialogoDieta(c, base, alGuardar) {
+  const datosPl = await api("GET", "/api/dietas/plantillas?todas=true");
+  let plantillas = datosPl.plantillas;
+  const { dias, comidas } = datosPl;
+  let menu = {};
+  let diaActivo = dias[0];
+  let origen = null; // plantilla de la que sale el plan
+  const copia = (m) => JSON.parse(JSON.stringify(m || {}));
+  const titulo = h("input", { name: "titulo", maxlength: 80, required: true, placeholder: "Por ejemplo: mediterránea, semana 1" });
+  const indicaciones = h("textarea", { name: "indicaciones", rows: 3, maxlength: 1500, placeholder: "Agua, aceite, cómo cocinar, qué hacer si come fuera…" });
+  const sel = h("select", { name: "plantilla" });
+  const pintaSel = () => sel.replaceChildren(...limpia([
+    base ? h("option", { value: "vigente" }, "Partir del plan vigente") : null,
+    h("option", { value: "" }, "Empezar en blanco"),
+    plantillas.filter((p) => p.activa).map((p) => h("option", { value: p.id }, p.titulo))]));
+  const pestanas = h("div", { class: "chips dias-menu", role: "group", "aria-label": "Día del menú" });
+  const editor = h("div", { class: "editor-dia" });
+  const lleno = (d) => menu[d] && Object.values(menu[d]).some((v) => v && v.trim());
+  const pintaEditor = () => {
+    pestanas.replaceChildren(...dias.map((d) => h("button", { type: "button", class: `chip${d === diaActivo ? " activa" : ""}${lleno(d) ? " con-menu" : ""}`, "aria-pressed": String(d === diaActivo), onclick: () => { diaActivo = d; pintaEditor(); } }, d)));
+    editor.replaceChildren(
+      ...comidas.map((cm) => h("label", {}, cm, h("textarea", { rows: 2, maxlength: 200, oninput: (ev) => { (menu[diaActivo] ||= {})[cm] = ev.target.value; pestanas.querySelectorAll(".chip")[dias.indexOf(diaActivo)].classList.toggle("con-menu", lleno(diaActivo)); } }, (menu[diaActivo] || {})[cm] || ""))),
+      h("div", { class: "acciones-fila" },
+        h("button", { type: "button", class: "secundario pequeno", onclick: () => {
+          const vacios = dias.filter((d) => !lleno(d));
+          if (!lleno(diaActivo)) return avisa("Este día está vacío: escribe algo antes de copiarlo.", true);
+          if (!vacios.length) return avisa("No hay días vacíos.", true);
+          for (const d of vacios) menu[d] = copia(menu[diaActivo]);
+          pintaEditor(); avisa(`Copiado a ${vacios.length === 1 ? vacios[0].toLowerCase() : `${vacios.length} días`}.`);
+        } }, `Copiar el ${diaActivo.toLowerCase()} a los días vacíos`)));
+  };
+  const accionesPlantilla = h("div", { class: "acciones-fila plantilla-acciones" });
+  const guardar = h("input", { type: "checkbox", name: "guardar" });
+  const etiquetaGuardar = h("label", { class: "casilla" }, guardar, h("span", {}, "Guardarlo también como plantilla del centro"));
+  const pintaAccionesPlantilla = () => {
+    etiquetaGuardar.hidden = !!origen;
+    accionesPlantilla.replaceChildren(...limpia([origen ? [
+      h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => {
+        const r = await api("PATCH", `/api/dietas/plantillas/${origen.id}`, { titulo: titulo.value.trim(), indicaciones: indicaciones.value.trim(), menu });
+        plantillas = r.plantillas; origen = plantillas.find((p) => p.id === origen.id); avisa("Plantilla del centro actualizada. Los planes ya entregados no cambian.");
+      }) }, "Guardar los cambios en la plantilla"),
+      // Confirmación dentro de la misma ventana (abrir otra cerraría el plan a medio escribir).
+      h("button", { type: "button", class: "secundario pequeno", onclick: (ev) => ev.target.replaceWith(h("span", { class: "confirma-en-linea" },
+        h("span", { class: "pequeno" }, `¿Retirar «${origen.titulo}»? No se borra: lo entregado sigue igual y la puedes volver a usar.`),
+        h("button", { type: "button", class: "peligro pequeno", onclick: intenta(async () => {
+          const r = await api("PATCH", `/api/dietas/plantillas/${origen.id}`, { activa: false });
+          plantillas = r.plantillas; origen = null; pintaSel(); sel.value = ""; pintaAccionesPlantilla(); avisa("Plantilla retirada.");
+        }) }, "Sí, retirarla"),
+        h("button", { type: "button", class: "secundario pequeno", onclick: pintaAccionesPlantilla }, "No"))) }, "Retirar la plantilla")] : null,
+      plantillas.some((p) => !p.activa) ? h("details", { class: "retiradas" }, h("summary", {}, `Plantillas retiradas (${plantillas.filter((p) => !p.activa).length})`),
+        h("ul", {}, plantillas.filter((p) => !p.activa).map((p) => h("li", {}, p.titulo, " ", h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => {
+          plantillas = (await api("PATCH", `/api/dietas/plantillas/${p.id}`, { activa: true })).plantillas; pintaSel(); sel.value = String(p.id); sel.dispatchEvent(new Event("change")); avisa(`«${p.titulo}» vuelve a estar disponible.`);
+        }) }, "Volver a usarla"))))) : null]));
+  };
+  sel.addEventListener("change", () => {
+    if (sel.value === "vigente") { origen = null; menu = copia(base.menu); titulo.value = base.titulo; indicaciones.value = base.indicaciones || ""; }
+    else if (sel.value) { origen = plantillas.find((p) => String(p.id) === sel.value); menu = copia(origen.menu); titulo.value = origen.titulo; indicaciones.value = origen.indicaciones || ""; }
+    else { origen = null; menu = {}; titulo.value = ""; indicaciones.value = ""; }
+    guardar.checked = false; diaActivo = dias[0]; pintaEditor(); pintaAccionesPlantilla();
+  });
+  pintaSel();
+  if (base) sel.value = "vigente"; else if (plantillas.some((p) => p.activa)) sel.value = String(plantillas.find((p) => p.activa).id);
+  sel.dispatchEvent(new Event("change"));
+  const form = h("form", { class: "form-dieta" },
+    h("div", { class: "fila" }, h("label", {}, "Partir de", sel), h("label", {}, "Título", titulo)),
+    accionesPlantilla,
+    h("h3", {}, "Menú de la semana"), pestanas, editor,
+    h("label", {}, "Indicaciones generales", indicaciones),
+    etiquetaGuardar,
+    h("p", { class: "tenue pequeno" }, "Lo entregado no cambia aunque luego cambies la plantilla. Recepción no ve los planes."),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, "Entregar y ver")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    if (!dias.some(lleno)) throw new Error("Escribe al menos una comida del menú.");
+    let plantillaId = origen ? origen.id : null;
+    if (!origen && guardar.checked) plantillaId = (await api("POST", "/api/dietas/plantillas", { titulo: titulo.value.trim(), indicaciones: indicaciones.value.trim() || null, menu })).id;
+    const r = await api("POST", `/api/clientes/${c.id}/dietas`, { plantilla_id: plantillaId, titulo: titulo.value.trim(), indicaciones: indicaciones.value.trim() || null, menu });
+    alGuardar(); avisa("Plan de dieta entregado.");
+    verDieta(await api("GET", `/api/dietas/${r.id}/documento`));
+  }));
+  abreDialogo(h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, base ? "Plan nuevo (el vigente queda guardado)" : "Plan de dieta"), h("h2", {}, `${c.nombre} ${c.apellidos || ""}`.trim()))), form);
+}
+
+function verDieta(doc) {
+  const centro = doc.centro;
+  const dias = doc.dias.filter((d) => doc.menu[d]);
+  const comidas = doc.comidas.filter((cm) => dias.some((d) => doc.menu[d][cm]));
+  abreDialogo(h("article", { class: "documento-factura documento-dieta" },
+    h("div", { class: "cabecera-doc" },
+      h("div", { class: "emisor" }, h("strong", {}, centro.nombre), centro.direccion ? h("span", {}, centro.direccion) : null, centro.telefono ? h("span", {}, "Tel. " + centro.telefono) : null),
+      h("div", { class: "titulo-factura" }, h("span", { class: "tenue" }, "Plan de alimentación"), h("strong", {}, doc.titulo), h("span", {}, "Fecha " + fecha(doc.momento.slice(0, 10))))),
+    h("section", { class: "destinatario" }, h("span", { class: "tenue" }, "Para"), h("strong", {}, doc.cliente), h("span", {}, `Te lo ha preparado ${doc.persona}`)),
+    h("div", { class: "tabla-desliza" }, h("table", { class: "menu-doc" },
+      h("thead", {}, h("tr", {}, h("th", {}, ""), comidas.map((cm) => h("th", {}, cm)))),
+      h("tbody", {}, dias.map((d) => h("tr", {}, h("th", { scope: "row" }, d), comidas.map((cm) => h("td", {}, doc.menu[d][cm] || "—"))))))),
+    doc.indicaciones ? h("p", { class: "indicaciones-doc" }, doc.indicaciones) : null,
+    h("p", { class: "nota-factura" }, "Es una guía: si un día no puedes seguirla, no pasa nada; lo vemos en la próxima revisión.")),
   h("div", { class: "acciones no-imprimir" },
     h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF"),
     doc.telefono ? h("a", { class: "boton secundario whatsapp", href: enlaceWhatsApp(doc.telefono, doc.whatsapp), target: "_blank", rel: "noopener" }, "Mandar por WhatsApp") : null,

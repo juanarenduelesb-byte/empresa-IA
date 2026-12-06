@@ -15,9 +15,9 @@ tags:
 
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
 - [[knowledge/direccion/ceo-digital|CEO digital]]
+- [[knowledge/agentes/ceo|CEO digital]]
 - [[README|Varios — repositorio maestro]]
 - [[docs/09-inventario-documental|Inventario documental]]
-- [[knowledge/agentes/ceo|CEO digital]]
 - [[knowledge/agentes/calj|Calidad y riesgo]]
 - [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
 - [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]

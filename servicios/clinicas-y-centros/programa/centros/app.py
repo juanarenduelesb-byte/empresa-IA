@@ -47,6 +47,7 @@ from . import (
     historia,
     importar,
     informes,
+    nutricion,
     odontograma,
     perfiles,
     planes,
@@ -315,6 +316,43 @@ class TareaNueva(_Entrada):
     titulo: str | None = Field(default=None, max_length=80)
     instrucciones: str | None = Field(default=None, max_length=2000)
     para_cuando: str | None = Field(default=None, max_length=60)
+
+
+class MedicionNueva(_Entrada):
+    fecha: str | None = Field(default=None, max_length=10)  # vacía: hoy; sirve para pasar mediciones en papel
+    cita_id: int | None = None
+    corrige_id: int | None = None
+    nota: str | None = Field(default=None, max_length=300)
+    talla_cm: float | None = None
+    peso_kg: float | None = None
+    grasa_pct: float | None = None
+    musculo_kg: float | None = None
+    cintura_cm: float | None = None
+    cadera_cm: float | None = None
+    brazo_cm: float | None = None
+    muslo_cm: float | None = None
+
+
+class ObjetivoNutricion(_Entrada):
+    peso_kg: float | None = None
+    grasa_pct: float | None = None
+    cintura_cm: float | None = None
+    para_fecha: str | None = Field(default=None, max_length=10)
+    texto: str | None = Field(default=None, max_length=300)
+
+
+class DietaPlantillaDatos(_Entrada):
+    titulo: str | None = Field(default=None, max_length=80)
+    indicaciones: str | None = Field(default=None, max_length=1500)
+    menu: dict[str, dict[str, str]] | None = None
+    activa: bool | None = None
+
+
+class DietaNueva(_Entrada):
+    plantilla_id: int | None = None
+    titulo: str = Field(min_length=1, max_length=80)
+    indicaciones: str | None = Field(default=None, max_length=1500)
+    menu: dict[str, dict[str, str]]
 
 
 class Revocacion(_Entrada):
@@ -1736,6 +1774,95 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         clientes.registrar_acceso(conn, s.persona_id, datos["cliente_id"], "ver")
         centro = dict(conn.execute("SELECT nombre, direccion, telefono FROM centro").fetchone())
         return {**datos, "centro": centro, "whatsapp": tareas.texto_whatsapp(datos, centro["nombre"])}
+
+    # --- Nutrición (NU1 y NU2): mediciones con IMC y objetivo, y planes de dieta con menú semanal ---
+
+    @app.get("/api/clientes/{cliente_id}/mediciones")
+    def ver_mediciones(cliente_id: int, s: Ses, conn: Conn):
+        modulo("mediciones")
+        clinico(s)  # datos de salud: profesionales y dirección
+        _cliente_existe(conn, cliente_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return nutricion.evolucion(conn, cliente_id)
+
+    @app.post("/api/clientes/{cliente_id}/mediciones", status_code=201)
+    def nueva_medicion(cliente_id: int, datos: MedicionNueva, s: Ses, conn: Conn):
+        modulo("mediciones")
+        clinico(s)
+        medidas = datos.model_dump(exclude={"fecha", "cita_id", "corrige_id", "nota"})
+        with db.transaccion(conn):
+            mid = nutricion.medir(conn, cliente_id, s.persona_id, medidas, fecha=datos.fecha,
+                                  cita_id=datos.cita_id, nota=datos.nota, corrige_id=datos.corrige_id,
+                                  momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": mid, **nutricion.evolucion(conn, cliente_id)}
+
+    @app.post("/api/clientes/{cliente_id}/objetivo", status_code=201)
+    def nuevo_objetivo(cliente_id: int, datos: ObjetivoNutricion, s: Ses, conn: Conn):
+        modulo("mediciones")
+        clinico(s)
+        with db.transaccion(conn):
+            oid = nutricion.poner_objetivo(conn, cliente_id, s.persona_id, momento=datetime.fromisoformat(_ahora()),
+                                           **datos.model_dump())
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": oid, **nutricion.evolucion(conn, cliente_id)}
+
+    @app.get("/api/dietas/plantillas")
+    def ver_plantillas_dieta(s: Ses, conn: Conn, todas: bool = False):
+        modulo("dietas")
+        clinico(s)
+        return {"plantillas": nutricion.plantillas(conn, todas=todas), "dias": nutricion.DIAS,
+                "comidas": nutricion.COMIDAS}
+
+    @app.post("/api/dietas/plantillas", status_code=201)
+    def crear_plantilla_dieta(datos: DietaPlantillaDatos, s: Ses, conn: Conn):
+        modulo("dietas")
+        clinico(s)
+        with db.transaccion(conn):
+            pid = nutricion.crear_plantilla(conn, datos.titulo or "", datos.menu or {}, datos.indicaciones,
+                                            s.persona_id, momento=datetime.fromisoformat(_ahora()))
+        return {"id": pid}
+
+    @app.patch("/api/dietas/plantillas/{plantilla_id}")
+    def cambiar_plantilla_dieta(plantilla_id: int, datos: DietaPlantillaDatos, s: Ses, conn: Conn):
+        modulo("dietas")
+        clinico(s)
+        with db.transaccion(conn):
+            nutricion.cambiar_plantilla(conn, plantilla_id, **datos.model_dump(exclude_unset=True))
+        return {"plantillas": nutricion.plantillas(conn, todas=True)}
+
+    @app.get("/api/clientes/{cliente_id}/dietas")
+    def ver_dietas(cliente_id: int, s: Ses, conn: Conn):
+        modulo("dietas")
+        clinico(s)
+        _cliente_existe(conn, cliente_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        centro = conn.execute("SELECT nombre FROM centro").fetchone()["nombre"]
+        return {"planes": [{**p, "whatsapp": nutricion.texto_whatsapp(p, centro)}
+                           for p in nutricion.de_cliente(conn, cliente_id)],
+                "dias": nutricion.DIAS, "comidas": nutricion.COMIDAS}
+
+    @app.post("/api/clientes/{cliente_id}/dietas", status_code=201)
+    def entregar_dieta(cliente_id: int, datos: DietaNueva, s: Ses, conn: Conn):
+        modulo("dietas")
+        clinico(s)
+        with db.transaccion(conn):
+            pid = nutricion.entregar(conn, cliente_id, s.persona_id, datos.titulo, datos.menu,
+                                     indicaciones=datos.indicaciones, plantilla_id=datos.plantilla_id,
+                                     momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": pid}
+
+    @app.get("/api/dietas/{plan_id}/documento")
+    def documento_dieta(plan_id: int, s: Ses, conn: Conn):
+        """El menú para imprimir y el texto para WhatsApp (lo abre la persona: nada se envía solo)."""
+        modulo("dietas")
+        clinico(s)
+        datos = nutricion.plan(conn, plan_id)
+        clientes.registrar_acceso(conn, s.persona_id, datos["cliente_id"], "ver")
+        centro = dict(conn.execute("SELECT nombre, direccion, telefono FROM centro").fetchone())
+        return {**datos, "centro": centro, "whatsapp": nutricion.texto_whatsapp(datos, centro["nombre"]),
+                "dias": nutricion.DIAS, "comidas": nutricion.COMIDAS}
 
     # --- Videollamada (psicología, PS2): el enlace de la sala de cada profesional ---
 

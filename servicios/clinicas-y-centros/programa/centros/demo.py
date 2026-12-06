@@ -34,7 +34,9 @@ CLIENTES_DEMO = [
 # en fisio casi todo son sesiones; suelo pélvico y punción seca, menos.
 PESOS_DEMO = {"fisio": {"Sesión de fisioterapia": 8, "Revisión": 3, "Fisioterapia deportiva": 2, "Punción seca": 2},
               "psicologia": {"Sesión de seguimiento": 8, "Sesión online": 3, "Primera consulta": 2,
-                             "Terapia de pareja": 2}}
+                             "Terapia de pareja": 2},
+              "nutricion": {"Revisión": 8, "Revisión con plan nuevo": 3, "Primera consulta": 2,
+                            "Medición de composición corporal": 2}}
 
 NOMBRES_DEMO = {
     "peluqueria": "Peluquería Demo (inventada)",
@@ -42,6 +44,7 @@ NOMBRES_DEMO = {
     "dental": "Clínica Dental Demo (inventada)",
     "fisio": "Clínica de Fisioterapia Demo (inventada)",
     "psicologia": "Centro de Psicología Demo (inventado)",
+    "nutricion": "Consulta de Nutrición Demo (inventada)",
 }
 
 
@@ -113,6 +116,11 @@ FICHA_EJEMPLO = {
                    {"ocupacion": "Estudiante", "derivado_por": "Su médico de cabecera"},
                    {"ocupacion": "Autónomo", "contacto_preferido": "Correo"},
                    {"contacto_preferido": "Solo en consulta"}, {"ocupacion": "Opositora", "derivado_por": "Una amiga"}],
+    "nutricion": [{"tipo_alimentacion": "Sin restricciones", "actividad_fisica": "Camina 30 minutos al día"},
+                  {"tipo_alimentacion": "Vegetariana", "actividad_fisica": "Yoga dos días"},
+                  {"tipo_alimentacion": "Sin restricciones", "derivado_por": "Su médico de cabecera"},
+                  {"actividad_fisica": "Gimnasio tres días", "tipo_alimentacion": "Sin restricciones"},
+                  {"tipo_alimentacion": "Sin gluten", "derivado_por": "Una amiga"}],
     "fisio": [{"profesion": "Administrativa", "lateralidad": "Diestro"},
               {"profesion": "Repartidor", "deporte": "Pádel"},
               {"profesion": "Profesora", "deporte": "Correr", "lateralidad": "Zurdo"},
@@ -303,7 +311,7 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
     # En estética, el bono típico es el de fotodepilación (seis sesiones al precio de cinco); si no, el primero.
     # En fisio, el de sesiones de fisioterapia.
     servicio_bono = next((x for x in servicios if x["consentimiento"] == "Fotodepilación"
-                          or x["nombre"] in ("Sesión de fisioterapia", "Sesión de seguimiento")),
+                          or x["nombre"] in ("Sesión de fisioterapia", "Sesión de seguimiento", "Revisión")),
                          next(x for x in servicios if x["precio_cent"] > 0))
     for cl in clientes[:4]:
         caja.cobrar(conn, (ahora - timedelta(days=10)).strftime("%Y-%m-%dT10:00"), recepcion,
@@ -323,6 +331,8 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
                                    proporcion=pr, tiempo_min=mi, resultado=r)
     if "notas_confidenciales" in perfil.modulos:
         _demo_psicologia(conn, rnd, ahora, perfil.sector)
+    elif "mediciones" in perfil.modulos:
+        _demo_nutricion(conn, rnd, ahora, perfil.sector)
     elif "historia_clinica" in perfil.modulos:
         _demo_fisio(conn, rnd, ahora, profesionales, perfil.sector)
     elif "notas_sesion" in perfil.modulos:
@@ -539,6 +549,8 @@ EXPLICACIONES_DEMO = {
              " Texto de la demo.",
     "psicologia": "Explicado en la primera sesión: cómo trabajamos, número orientativo de sesiones, límites de la"
                   " confidencialidad y alternativas. Texto de la demo.",
+    "nutricion": "Explicado en la primera consulta: qué medimos, cada cuánto son las revisiones, cómo es el plan y"
+                 " alternativas. Texto de la demo.",
 }
 
 NOTAS_DEMO = {  # por servicio: (zona, ajustes, nota); inventado y sin valores clínicos
@@ -1050,3 +1062,127 @@ def _demo_psicologia(conn: sqlite3.Connection, rnd, ahora: datetime, sector: str
             tareas.entregar(conn, cl, c["persona_id"], plantilla_id=plantillas[titulo],
                             para_cuando="La próxima sesión" if k % 2 else "Esta semana, todos los días",
                             momento=datetime.fromisoformat(c["fin"]) + timedelta(minutes=2))
+
+
+# Nutrición (D3): casos inventados, sin ningún dato de una persona real. (motivo, hábitos, objetivo, peso, talla,
+# grasa, cambio por revisión en kg). Las cifras son de ejemplo: no son de nadie ni una pauta.
+CASOS_NUTRICION = [
+    ("Quiere perder peso tras dejar de fumar", "Pica entre horas por la tarde; cena tarde.",
+     "Bajar unos kilos sin pasar hambre.", 84.0, 172, 31.0, -0.8),
+    ("Cansancio y comidas muy desordenadas por el trabajo a turnos", "Come fuera tres días; poca fruta.",
+     "Organizar las comidas de la semana.", 63.5, 165, 27.0, -0.2),
+    ("Preparación de una carrera de 10 km", "Entrena cuatro días; desayuna poco.",
+     "Comer mejor para entrenar y recuperar.", 71.0, 178, 18.5, 0.1),
+    ("Recomendación de su médico de cabecera para cuidar la alimentación", "Mucho embutido y pan; poca verdura.",
+     "Aprender a comer variado.", 92.5, 168, 36.0, -0.9),
+    ("Dieta vegetariana desde hace poco y quiere hacerlo bien", "Mucha pasta; pocas legumbres.",
+     "Un menú vegetariano completo.", 58.0, 160, 25.0, 0.0),
+]
+NOTAS_MEDICION = ["Medido en ayunas, con la báscula de la consulta (dato inventado).",
+                  "Medido por la tarde, después de comer: tenerlo en cuenta (dato inventado).", None, None]
+
+
+def _menu_demo(desayunos, medias, comidas, meriendas, cenas) -> dict:
+    """Menú de siete días con lo que se pasa, rotando cada lista. Todo inventado y sin cantidades."""
+    from .nutricion import COMIDAS, DIAS
+
+    listas = (desayunos, medias, comidas, meriendas, cenas)
+    return {d: {c: lista[i % len(lista)] for c, lista in zip(COMIDAS, listas, strict=True)}
+            for i, d in enumerate(DIAS)}
+
+
+DIETAS_DEMO = [
+    ("Mediterránea equilibrada", "Agua como bebida habitual. Aceite de oliva para cocinar y aliñar. Fruta de"
+     " temporada. Texto de la demo: no es una pauta para nadie.", _menu_demo(
+        ["Tostada integral con tomate y aceite, y café con leche", "Yogur natural con avena y fruta",
+         "Tostada integral con queso fresco y una pieza de fruta"],
+        ["Una pieza de fruta", "Un puñado de frutos secos sin sal", "Yogur natural"],
+        ["Lentejas con verduras y ensalada", "Pollo al horno con patata y pimiento", "Arroz con verduras y sepia",
+         "Garbanzos con espinacas", "Merluza a la plancha con ensalada y pan integral", "Pasta integral con atún y"
+         " tomate", "Paella de verduras y ensalada"],
+        ["Fruta y un vaso de leche", "Bocadillo pequeño de pan integral con pavo", "Yogur con nueces"],
+        ["Tortilla francesa con ensalada", "Crema de calabacín y pescado blanco", "Verduras salteadas con huevo",
+         "Sopa de verduras y queso fresco", "Sardinas al horno con tomate", "Revuelto de setas y pan integral",
+         "Ensalada completa con legumbre"])),
+    ("Vegetariana completa", "Legumbre al menos cuatro días. Huevos y lácteos según tolere. Texto de la demo: no"
+     " es una pauta para nadie.", _menu_demo(
+        ["Porridge de avena con fruta", "Tostada integral con hummus", "Yogur con semillas y fruta"],
+        ["Una pieza de fruta", "Frutos secos sin sal"],
+        ["Lentejas estofadas con arroz", "Garbanzos al curry con verduras", "Tofu salteado con quinoa",
+         "Alubias con verduras", "Pasta integral con lentejas y tomate", "Paella de verduras y garbanzos",
+         "Ensalada de quinoa y huevo"],
+        ["Fruta y yogur", "Pan integral con queso fresco"],
+        ["Tortilla de patata y ensalada", "Crema de verduras y huevo duro", "Hamburguesa de legumbre casera",
+         "Verduras al horno con queso fresco"])),
+    ("Semana de tuppers", "Para quien come fuera de casa: se cocina el domingo y el miércoles. Texto de la demo:"
+     " no es una pauta para nadie.", _menu_demo(
+        ["Café con leche y tostada integral con aceite"],
+        ["Fruta"],
+        ["Ensalada de pasta con pollo", "Arroz con lentejas y verduras", "Ensalada de garbanzos con atún"],
+        ["Yogur natural"],
+        ["Pescado a la plancha y verduras", "Tortilla y ensalada", "Crema de verduras y queso fresco"])),
+]
+
+
+def _demo_nutricion(conn: sqlite3.Connection, rnd, ahora: datetime, sector: str) -> None:
+    """Consulta de nutrición creíble: consentimientos firmados, historia común, una medición en cada consulta
+    hecha (el peso cambia poco a poco y no siempre a mejor), objetivos, plantillas de dieta y planes entregados."""
+    from . import historia, nutricion
+
+    _demo_consentimientos(conn, rnd, ahora, sector)
+    ahora_txt = agenda.a_texto(ahora)
+    profesionales = [f["id"] for f in conn.execute("SELECT id FROM persona WHERE tiene_agenda = 1 ORDER BY id")]
+    for titulo, indicaciones, menu in DIETAS_DEMO:
+        nutricion.crear_plantilla(conn, titulo, menu, indicaciones, profesionales[0],
+                                  momento=ahora - timedelta(days=60))
+    plantillas = {p["titulo"]: p for p in nutricion.plantillas(conn)}
+    por_cliente: dict[int, list[dict]] = {}
+    for f in conn.execute("SELECT ci.id, ci.cliente_id, ci.persona_id, ci.inicio, ci.fin, ci.estado,"
+                          " se.nombre AS servicio FROM cita ci JOIN servicio se ON se.id = ci.servicio_id"
+                          " WHERE ci.estado != 'anulada' ORDER BY ci.inicio, ci.id"):
+        por_cliente.setdefault(f["cliente_id"], []).append(dict(f))
+    for k, (cl, cs) in enumerate(sorted(por_cliente.items())):
+        motivo, habitos, objetivos, peso, talla, grasa, paso = CASOS_NUTRICION[k % len(CASOS_NUTRICION)]
+        peso += (k % 7) - 3  # que no pesen todos igual
+        primera = cs[0]
+        historia.guardar(conn, cl, primera["persona_id"], {
+            "motivo": motivo, "habitos": habitos, "objetivos": objetivos,
+            "alergias": "Intolerancia a la lactosa (dato inventado)" if k % 8 == 5 else (
+                "Ninguna conocida" if k % 2 else None),
+            "antecedentes": "Nada relevante (inventado)." if k % 3 else None},
+            momento=min(datetime.fromisoformat(primera["inicio"]), ahora) - timedelta(minutes=5))
+        hechas = [c for c in cs if c["estado"] == "hecha" and c["inicio"] < ahora_txt]
+        # Algunos traen mediciones de antes, apuntadas en papel, para que la gráfica tenga recorrido.
+        previas = 3 if k % 4 == 0 else 0
+        for i in range(previas):
+            dia = (datetime.fromisoformat(primera["inicio"]) - timedelta(days=14 * (previas - i))).date()
+            nutricion.medir(conn, cl, primera["persona_id"], {
+                "peso_kg": peso + 0.3 * (previas - i), "talla_cm": talla if i == 0 else None},
+                fecha=dia.isoformat(), nota="Pasada de su hoja en papel (dato inventado).",
+                momento=min(datetime.fromisoformat(primera["inicio"]), ahora) - timedelta(minutes=20 - i))
+        for i, c in enumerate(hechas):
+            if i == 0 or c["servicio"] != "Revisión" or rnd.random() < .85:  # casi siempre se mide
+                medidas = {"peso_kg": peso, "grasa_pct": grasa, "cintura_cm": round(peso * 1.05, 1)}
+                if i == 0:
+                    medidas.update(talla_cm=talla, cadera_cm=round(peso * 1.2, 1))
+                if c["servicio"] == "Medición de composición corporal" or i == 0:
+                    medidas["musculo_kg"] = round(peso * 0.42, 1)
+                nutricion.medir(conn, cl, c["persona_id"], medidas, fecha=c["inicio"][:10], cita_id=c["id"],
+                                nota=NOTAS_MEDICION[(k + i) % len(NOTAS_MEDICION)],
+                                momento=datetime.fromisoformat(c["fin"]) - timedelta(minutes=10))
+            peso = round(peso + paso + rnd.choice([-0.3, 0, 0, 0.2, 0.4]), 1)
+            grasa = round(max(8.0, grasa + (paso * 0.4) + rnd.choice([-0.2, 0, 0.1])), 1)
+        if hechas and k % 5 != 4:
+            primera_hecha = hechas[0]
+            meta = round(peso + paso * 8, 0) if paso < 0 else None
+            nutricion.poner_objetivo(
+                conn, cl, primera_hecha["persona_id"], peso_kg=meta,
+                texto=None if meta else objetivos,
+                momento=datetime.fromisoformat(primera_hecha["fin"]) - timedelta(minutes=3))
+        if hechas and k % 3 != 2:
+            p = plantillas["Vegetariana completa" if "vegetariana" in motivo.lower() else (
+                "Mediterránea equilibrada" if k % 4 else "Semana de tuppers")]
+            ultima = hechas[-1]
+            nutricion.entregar(conn, cl, ultima["persona_id"], f"{p['titulo']} · semana {1 + k % 3}", p["menu"],
+                               p["indicaciones"], plantilla_id=p["id"],
+                               momento=datetime.fromisoformat(ultima["fin"]) - timedelta(minutes=2))

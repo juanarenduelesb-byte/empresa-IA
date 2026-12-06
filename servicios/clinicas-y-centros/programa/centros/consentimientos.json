@@ -161,5 +161,15 @@
       "Sé que el plan de alimentación es orientativo y no sustituye a mi médico: si tomo medicación, estoy embarazada o tengo una enfermedad, lo digo para que el plan lo tenga en cuenta.",
       "He podido preguntar y me han contestado. Puedo dejar el tratamiento y retirar este consentimiento cuando quiera."
     ]
+  },
+  "Consulta nutricional online": {
+    "version": "borrador-2026-12-06",
+    "pide_explicacion": false,
+    "parrafos": [
+      "Acepto hacer consultas de nutrición por videollamada, con el enlace que me da el centro, en lugar de en la consulta o además de ella.",
+      "Sé que por videollamada no me pueden medir la composición corporal: si me peso en casa, digo con qué báscula y a qué hora, y las medidas que dé yo se apuntan como mías.",
+      "Me conecto desde un sitio tranquilo y no grabo la consulta; el profesional tampoco la graba. Sé que la videollamada pasa por un servicio externo que elige el centro.",
+      "Puedo volver a las consultas en el centro y retirar este consentimiento cuando quiera."
+    ]
   }
 }

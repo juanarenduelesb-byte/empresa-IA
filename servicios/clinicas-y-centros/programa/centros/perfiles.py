@@ -47,6 +47,7 @@ class ServicioEjemplo(_Estricto):
     online: bool = False  # por videollamada, con el enlace de quien atiende (PS2)
     exento_iva: bool = False  # propuesta del perfil; el centro la confirma con su asesor fiscal
     consentimiento: str | None = None  # consentimiento que pide (la cita avisa si el cliente no lo tiene firmado)
+    gasta_bono_de: str | None = None  # gasta sesiones del bono de otro servicio del perfil (D4: online → «Revisión»)
 
     _marcado = field_validator("precio_ejemplo")(classmethod(lambda cls, v: _solo_ejemplo(v)))
 
@@ -97,6 +98,10 @@ class Perfil(_Estricto):
             if s.consentimiento is not None and s.consentimiento not in self.consentimientos:
                 raise ValueError(f"El servicio «{s.nombre}» pide un consentimiento que el perfil no tiene.")
         nombres = {s.nombre for s in self.servicios}
+        for s in self.servicios:
+            if s.gasta_bono_de is not None and (s.gasta_bono_de not in nombres or s.gasta_bono_de == s.nombre):
+                raise ValueError(f"El servicio «{s.nombre}» gasta el bono de «{s.gasta_bono_de}», que no es otro"
+                                 " servicio del perfil.")
         for hallazgo, propuesta in self.hallazgo_tratamiento.items():
             if propuesta.servicio not in nombres:
                 raise ValueError(f"El hallazgo «{hallazgo}» propone «{propuesta.servicio}», que no es un servicio"
@@ -208,6 +213,10 @@ def iniciar_centro(
                     (s.nombre, s.duracion_min, s.precio_cent, int(s.necesita_sala), int(s.exento_iva),
                      s.consentimiento, int(s.online)),
                 )
+            for s in perfil.servicios:
+                if s.gasta_bono_de:
+                    conn.execute("UPDATE servicio SET bono_servicio_id = (SELECT id FROM servicio WHERE nombre = ?)"
+                                 " WHERE nombre = ?", (s.gasta_bono_de, s.nombre))
             for pr in perfil.productos:
                 conn.execute(
                     "INSERT INTO producto (nombre, precio_cent, stock_minimo) VALUES (?, ?, ?)",

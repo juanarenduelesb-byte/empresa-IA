@@ -52,6 +52,7 @@ from . import (
     perfiles,
     planes,
     qr,
+    revisiones,
     sesiones,
     stock,
     tareas,
@@ -316,6 +317,13 @@ class TareaNueva(_Entrada):
     titulo: str | None = Field(default=None, max_length=80)
     instrucciones: str | None = Field(default=None, max_length=2000)
     para_cuando: str | None = Field(default=None, max_length=60)
+
+
+class RevisionNueva(_Entrada):
+    para_dia: str | None = Field(default=None, max_length=10)  # vacía: quita la revisión prevista
+    semanas: int | None = Field(default=None, ge=1, le=104)  # o «dentro de N semanas» desde hoy
+    con_persona_id: int | None = None
+    nota: str | None = Field(default=None, max_length=200)
 
 
 class MedicionNueva(_Entrada):
@@ -970,7 +978,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             "salas": _filas(conn.execute("SELECT id, nombre FROM sala WHERE activa = 1 ORDER BY id")),
             "servicios": _filas(conn.execute(
                 "SELECT id, nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo, exento_iva,"
-                " consentimiento, online FROM servicio WHERE activo = 1 ORDER BY nombre")),
+                " consentimiento, online, bono_servicio_id FROM servicio WHERE activo = 1 ORDER BY nombre")),
             "productos": _filas(conn.execute(
                 "SELECT id, nombre, precio_cent, stock, stock_minimo FROM producto WHERE activo = 1 ORDER BY nombre")),
             "formas_pago": list(caja.FORMAS),
@@ -1774,6 +1782,30 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         clientes.registrar_acceso(conn, s.persona_id, datos["cliente_id"], "ver")
         centro = dict(conn.execute("SELECT nombre, direccion, telefono FROM centro").fetchone())
         return {**datos, "centro": centro, "whatsapp": tareas.texto_whatsapp(datos, centro["nombre"])}
+
+    # --- Próxima revisión (NU4): la ven y la apuntan todos (recepción da la cita); no lleva datos de salud ---
+
+    @app.get("/api/clientes/{cliente_id}/revision")
+    def ver_revision(cliente_id: int, s: Ses, conn: Conn):
+        modulo("revisiones")
+        _cliente_existe(conn, cliente_id)
+        return {"revision": revisiones.actual(conn, cliente_id), "semanas": list(revisiones.SEMANAS)}
+
+    @app.post("/api/clientes/{cliente_id}/revision", status_code=201)
+    def apuntar_revision(cliente_id: int, datos: RevisionNueva, s: Ses, conn: Conn):
+        modulo("revisiones")
+        _cliente_existe(conn, cliente_id)
+        ahora = datetime.fromisoformat(_ahora())
+        para_dia = datos.para_dia
+        if datos.semanas is not None:
+            if para_dia:
+                raise DatoNoValido("Di la fecha o las semanas, no las dos.")
+            para_dia = (ahora.date() + timedelta(weeks=datos.semanas)).isoformat()
+        with db.transaccion(conn):
+            rid = revisiones.apuntar(conn, cliente_id, s.persona_id, para_dia, con_persona_id=datos.con_persona_id,
+                                     nota=datos.nota, momento=ahora)
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": rid, "revision": revisiones.actual(conn, cliente_id), "semanas": list(revisiones.SEMANAS)}
 
     # --- Nutrición (NU1 y NU2): mediciones con IMC y objetivo, y planes de dieta con menú semanal ---
 

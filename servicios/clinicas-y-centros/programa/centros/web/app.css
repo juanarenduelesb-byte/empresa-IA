@@ -1347,3 +1347,17 @@ dialog:has(.form-dieta), dialog:has(.documento-dieta) { width: min(860px, 96vw);
   .documento-dieta .tabla-desliza { overflow: visible; }
 }
 .confirma-en-linea { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* Próxima revisión (D4, NU4) */
+.bloque-revision .cifra-revision { margin: 2px 0 6px; font-size: 1.05rem; }
+.bloque-revision .cifra-revision strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.estado-revision { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 6px; padding: 8px 12px; border-radius: 10px; background: var(--linea-suave); color: var(--suave); }
+.estado-revision.ok { background: var(--ok-claro); color: var(--ok); }
+.estado-revision.atencion { background: var(--aviso-claro); color: var(--aviso); }
+.estado-revision .enlace { margin-left: auto; min-height: 40px; }
+.elegir-revision { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.semanas-revision .chip { min-height: 40px; }
+.elegir-revision .otra-fecha { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.elegir-revision .campo-fecha { width: auto; flex: 0 1 360px; }
+.elegir-revision .campo-fecha .f-mes { min-width: 130px; }
+.elegir-revision .campo-fecha .f-dia { flex-basis: 92px; width: 92px; }

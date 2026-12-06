@@ -2,14 +2,14 @@
 tipo: "mapa"
 comunidad: 11
 miembros: 42
-cohesion: 0.11
+cohesion: 0.12
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 11 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre
 
-42 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
+42 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
 
 ## Documentos
 

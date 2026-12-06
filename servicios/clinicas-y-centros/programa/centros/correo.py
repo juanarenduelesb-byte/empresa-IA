@@ -47,6 +47,7 @@ ASUNTOS = {
     "sin_venir": "Te echamos de menos en {centro}",
     "resena": "¿Qué tal tu visita a {centro}?",
     "sin_cobrar": "Visita pendiente de pago en {centro}",
+    "revision": "Te toca la revisión en {centro}",
 }
 _ETIQUETA = r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,62}[A-Za-z0-9])?"
 _SERVIDOR = re.compile(rf"^(?=.{{1,253}}$){_ETIQUETA}(?:\.{_ETIQUETA})*$")

@@ -21,6 +21,9 @@ Reglas:
   día que se abra (uno por tanda de `dias`).
 - Reseña con enlace (B3): el texto lleva `{enlace}`, el de la ficha del centro en Google; sin enlace no se
   enciende.
+- Revisión (D4, NU4): `dias` antes (3 por defecto) de la próxima revisión apuntada en la ficha, a quien no tiene
+  ninguna cita después de apuntarla (`revisiones.py`). Parte del servicio, como el recordatorio. Uno por
+  revisión apuntada.
 - Por correo (B3): cada tipo puede mandarse también por correo a quien tiene correo. Hoy solo existe el modo
   de prueba (`correo.py`): el correo se compone entero y se guarda en la bandeja del programa, sin salir.
 - Generar dos veces el mismo día no duplica nada (cada aviso tiene una clave única).
@@ -33,10 +36,11 @@ import re
 import sqlite3
 from datetime import date, datetime, timedelta
 
+from . import revisiones
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 
-TIPOS = ("recordatorio", "cumpleanos", "sin_venir", "resena", "sin_cobrar")
+TIPOS = ("recordatorio", "cumpleanos", "sin_venir", "resena", "sin_cobrar", "revision")
 ESTADOS = ("preparado", "hecho_a_mano", "descartado", "enviado")
 DIAS_SIN_COBRAR = 90  # más atrás no se reclama desde aquí
 
@@ -50,6 +54,8 @@ TEXTOS = {
               "{enlace}",
     "sin_cobrar": "Hola, {nombre}. En {centro} nos consta pendiente de pago tu visita del {dia} "
                   "({servicio}, {importe}). Puedes pagarlo en tu próxima visita o escribirnos y te decimos cómo.",
+    "revision": "Hola, {nombre}. Hacia el {dia} te toca la revisión en {centro}. Escríbenos o llámanos y te "
+                "damos hora.",
 }
 HUECOS = {
     "recordatorio": ("nombre", "centro", "servicio", "hora", "dia", "videollamada"),
@@ -57,8 +63,9 @@ HUECOS = {
     "sin_venir": ("nombre", "centro"),
     "resena": ("nombre", "centro", "enlace"),
     "sin_cobrar": ("nombre", "centro", "dia", "servicio", "importe"),
+    "revision": ("nombre", "centro", "dia", "profesional"),
 }
-CON_DIAS = ("sin_venir", "resena", "sin_cobrar")
+CON_DIAS = ("sin_venir", "resena", "sin_cobrar", "revision")
 _HUECO = re.compile(r"\{([^{}]*)\}")
 
 
@@ -144,7 +151,7 @@ def cambiar_config(conn: sqlite3.Connection, tipo: str, activo: bool | None = No
             conn.execute("UPDATE aviso_config SET por_correo = ? WHERE tipo = ?", (int(bool(por_correo)), tipo))
         if dias is not None:
             if tipo not in CON_DIAS:
-                raise DatoNoValido("Solo «sin venir», «reseña» y «sin cobrar» tienen días.")
+                raise DatoNoValido("Solo «sin venir», «reseña», «sin cobrar» y «revisión» tienen días.")
             if isinstance(dias, bool) or not 1 <= dias <= 730:
                 raise DatoNoValido("Los días van de 1 a 730.")
             conn.execute("UPDATE aviso_config SET dias = ? WHERE tipo = ?", (dias, tipo))
@@ -259,6 +266,14 @@ def generar(conn: sqlite3.Connection, hoy: date) -> list[int]:
                     "dia": f"{c['dia'][8:10]}/{c['dia'][5:7]}/{c['dia'][:4]}", "importe": euros(c["precio_cent"])})
                 nuevos.append(_preparar(conn, "sin_cobrar", f"sin_cobrar:{c['cita_id']}:{tanda}", c, dia, texto,
                                         c["cita_id"]))
+
+        if "revision" in activos:
+            for c in revisiones.por_avisar(conn, hoy, activos["revision"]["dias"] or 3):
+                d = c["para_dia"]
+                texto = _texto(activos, "revision", {
+                    "nombre": c["nombre"], "centro": nombre_centro, "dia": f"{d[8:10]}/{d[5:7]}/{d[:4]}",
+                    "profesional": c["con_persona"] or ""})
+                nuevos.append(_preparar(conn, "revision", f"revision:{c['revision_id']}", c, dia, texto))
     return [n for n in nuevos if n is not None]
 
 

@@ -36,7 +36,7 @@ PESOS_DEMO = {"fisio": {"Sesión de fisioterapia": 8, "Revisión": 3, "Fisiotera
               "psicologia": {"Sesión de seguimiento": 8, "Sesión online": 3, "Primera consulta": 2,
                              "Terapia de pareja": 2},
               "nutricion": {"Revisión": 8, "Revisión con plan nuevo": 3, "Primera consulta": 2,
-                            "Medición de composición corporal": 2}}
+                            "Medición de composición corporal": 2, "Consulta online": 2}}
 
 NOMBRES_DEMO = {
     "peluqueria": "Peluquería Demo (inventada)",
@@ -345,6 +345,8 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
 
         for tipo in ("recordatorio", "cumpleanos", "sin_venir", "sin_cobrar"):
             avisos.cambiar_config(conn, tipo, activo=True)
+        if "revisiones" in perfil.modulos:
+            avisos.cambiar_config(conn, "revision", activo=True)
         avisos.cambiar_config(conn, "resena", activo=True, enlace=ENLACE_RESENA_DEMO)
         avisos.cambiar_config(conn, "recordatorio", por_correo=True)
         correo.cambiar_remitente(conn, CORREO_DEMO)
@@ -1126,12 +1128,16 @@ DIETAS_DEMO = [
 
 def _demo_nutricion(conn: sqlite3.Connection, rnd, ahora: datetime, sector: str) -> None:
     """Consulta de nutrición creíble: consentimientos firmados, historia común, una medición en cada consulta
-    hecha (el peso cambia poco a poco y no siempre a mejor), objetivos, plantillas de dieta y planes entregados."""
-    from . import historia, nutricion
+    hecha (el peso cambia poco a poco y no siempre a mejor), objetivos, plantillas de dieta y planes entregados;
+    consultas online con el enlace de cada dietista (la última aún no lo ha puesto) y la próxima revisión de cada
+    paciente, unas con cita y otras todavía sin ella (D4)."""
+    from . import historia, nutricion, revisiones, videollamada
 
     _demo_consentimientos(conn, rnd, ahora, sector)
     ahora_txt = agenda.a_texto(ahora)
     profesionales = [f["id"] for f in conn.execute("SELECT id FROM persona WHERE tiene_agenda = 1 ORDER BY id")]
+    for k, pid in enumerate(profesionales[:-1]):  # la última aún no lo ha puesto: se ve el aviso en la cita
+        videollamada.cambiar(conn, pid, ENLACE_VIDEO_DEMO.format(k + 1))
     for titulo, indicaciones, menu in DIETAS_DEMO:
         nutricion.crear_plantilla(conn, titulo, menu, indicaciones, profesionales[0],
                                   momento=ahora - timedelta(days=60))
@@ -1161,7 +1167,11 @@ def _demo_nutricion(conn: sqlite3.Connection, rnd, ahora: datetime, sector: str)
                 fecha=dia.isoformat(), nota="Pasada de su hoja en papel (dato inventado).",
                 momento=min(datetime.fromisoformat(primera["inicio"]), ahora) - timedelta(minutes=20 - i))
         for i, c in enumerate(hechas):
-            if i == 0 or c["servicio"] != "Revisión" or rnd.random() < .85:  # casi siempre se mide
+            if c["servicio"] == "Consulta online" and i:  # por videollamada no se mide: el peso de su báscula
+                nutricion.medir(conn, cl, c["persona_id"], {"peso_kg": peso}, fecha=c["inicio"][:10], cita_id=c["id"],
+                                nota="Se ha pesado en casa por la mañana; lo dice el paciente (dato inventado).",
+                                momento=datetime.fromisoformat(c["fin"]) - timedelta(minutes=10))
+            elif i == 0 or c["servicio"] != "Revisión" or rnd.random() < .85:  # casi siempre se mide
                 medidas = {"peso_kg": peso, "grasa_pct": grasa, "cintura_cm": round(peso * 1.05, 1)}
                 if i == 0:
                     medidas.update(talla_cm=talla, cadera_cm=round(peso * 1.2, 1))
@@ -1186,3 +1196,16 @@ def _demo_nutricion(conn: sqlite3.Connection, rnd, ahora: datetime, sector: str)
             nutricion.entregar(conn, cl, ultima["persona_id"], f"{p['titulo']} · semana {1 + k % 3}", p["menu"],
                                p["indicaciones"], plantilla_id=p["id"],
                                momento=datetime.fromisoformat(ultima["fin"]) - timedelta(minutes=2))
+        # Próxima revisión, apuntada al terminar la última consulta: 2 a 4 semanas después (D4, NU4).
+        if hechas and k % 6 != 5:
+            ultima = hechas[-1]
+            fin = datetime.fromisoformat(ultima["fin"])
+            revisiones.apuntar(conn, cl, ultima["persona_id"], (fin.date() + timedelta(weeks=2 + k % 3)).isoformat(),
+                               con_persona_id=ultima["persona_id"], momento=fin - timedelta(minutes=1))
+    # Dos pacientes llamaron para adelantarla y aún no tienen hora: salen hoy en los avisos de revisión.
+    recepcion = conn.execute("SELECT id FROM persona WHERE rol = 'recepcion'").fetchone()["id"]
+    sin_cita = [cl for cl in sorted(por_cliente) if (r := revisiones.actual(conn, cl)) and not r["cita"]]
+    for k, cl in enumerate(sin_cita[:2]):
+        revisiones.apuntar(conn, cl, recepcion, (ahora.date() + timedelta(days=1 + k)).isoformat(),
+                           con_persona_id=revisiones.actual(conn, cl)["con_persona_id"],
+                           nota="Llamó para adelantarla (dato inventado).", momento=ahora - timedelta(hours=2))

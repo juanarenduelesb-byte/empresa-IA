@@ -18,8 +18,8 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · claude/habilidades · Varios · empresa-ia y Habilidades de los agentes]] (62 nodos)
 - [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros]] (58 nodos)
 - [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · knowledge/plantillas · Arquitecto de procesos y Arquitecto de procesos]] (56 nodos)
-- [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · claude/habilidades · Backend y Especialista en ciberseguridad]] (52 nodos)
-- [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · servicios/clinicas-y-centros · Programa de Clínicas y centros y Lista de terminado: Clínicas y centros]] (52 nodos)
+- [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · servicios/clinicas-y-centros · Programa de Clínicas y centros y Lista de terminado: Clínicas y centros]] (53 nodos)
+- [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · claude/habilidades · Backend y Especialista en ciberseguridad]] (52 nodos)
 - [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · processes/catalog · Índice del conocimiento de Varios y P22 · Gestión de errores y reintentos]] (47 nodos)
 - [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre]] (42 nodos)
 - [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Flujo ceo]] (31 nodos)
@@ -28,7 +28,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Nodos centrales
 
 - [[knowledge/fuentes/registro|Registro de fuentes]] · 263 vecinos
-- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 192 vecinos
+- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 193 vecinos
 - [[DECISIONS|Registro de decisiones]] · 185 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · 125 vecinos
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · 96 vecinos
@@ -51,19 +51,19 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[claude/habilidades/README|Habilidades de los agentes]] · conecta las comunidades 0, 1, 2, 3, 4, 6
 - L2 (puerta técnica) · conecta las comunidades 0, 1, 2, 3, 4, 5
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · conecta las comunidades 0, 1, 2, 3, 4, 5
-- [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · conecta las comunidades 0, 2, 3, 4, 5, 7
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · conecta las comunidades 0, 2, 3, 4, 5, 6
 - [[knowledge/estudios/README|Estudios]] · conecta las comunidades 0, 2, 3, 4, 5, 6
+- [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · conecta las comunidades 0, 2, 3, 4, 5, 7
 - [[knowledge/agentes/leg|Legal y privacidad]] · conecta las comunidades 1, 2, 3, 4, 5, 6
 
 ## Preguntas abiertas
 
 - ¿Por qué «Registro de fuentes» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?  
-  Intermediación alta (0.13): es un puente entre temas.
+  Intermediación alta (0.133): es un puente entre temas.
 - ¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 2 con las comunidades 0, 3, 4, 5?  
-  Intermediación alta (0.065): es un puente entre temas.
+  Intermediación alta (0.066): es un puente entre temas.
 - ¿Por qué «Registro de decisiones» conecta la comunidad 2 con las comunidades 0, 1, 3, 4?  
-  Intermediación alta (0.059): es un puente entre temas.
+  Intermediación alta (0.057): es un puente entre temas.
 - ¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.  
   Una decisión en propuesta que ya sostiene mucho contenido.
 - ¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 26 secciones.  

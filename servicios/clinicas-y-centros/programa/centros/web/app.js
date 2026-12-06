@@ -1177,7 +1177,7 @@ async function vistaCobrar(resumen) {
       })] : []));
   };
   const gastarSesion = (b) => {
-    const libre = estado.caja.find((l) => l.tipo === "servicio" && l.ref_id === b.servicio_id && !l.bono_id);
+    const libre = estado.caja.find((l) => l.tipo === "servicio" && bonoSirve(b, l.ref_id) && !l.bono_id);
     if (libre) libre.bono_id = b.id;
     else estado.caja.push({ tipo: "servicio", ref_id: b.servicio_id, cantidad: 1, bono_id: b.id, descripcion: `${b.servicio} · sesión de bono`, precio_cent: 0 });
     avisa(`Sesión del bono «${b.servicio}» añadida al ticket.`);
@@ -1211,8 +1211,8 @@ async function vistaCobrar(resumen) {
       h("div", { class: "concepto" }, h("strong", {}, l.descripcion),
         l.bono_id ? h("span", { class: "etiqueta verde" }, "Con bono") : null,
         l.bono_id && !l.descripcion.endsWith("sesión de bono") ? h("button", { type: "button", class: "enlace", onclick: () => { l.bono_id = null; refresca(); } }, "Pagar sin bono") : null,
-        l.tipo === "servicio" && !l.bono_id && bonosCliente.some((b) => b.servicio_id === l.ref_id && b.sesiones_total - b.sesiones_usadas - usadasEnTicket(b) > 0)
-          ? h("button", { type: "button", class: "enlace", onclick: () => { const b = bonosCliente.find((x) => x.servicio_id === l.ref_id && x.sesiones_total - x.sesiones_usadas - usadasEnTicket(x) > 0); l.bono_id = b.id; refresca(); } }, "Pagar con su bono") : null),
+        l.tipo === "servicio" && !l.bono_id && bonosCliente.some((b) => bonoSirve(b, l.ref_id) && b.sesiones_total - b.sesiones_usadas - usadasEnTicket(b) > 0)
+          ? h("button", { type: "button", class: "enlace", onclick: () => { const b = bonosCliente.find((x) => bonoSirve(x, l.ref_id) && x.sesiones_total - x.sesiones_usadas - usadasEnTicket(x) > 0); l.bono_id = b.id; refresca(); } }, "Pagar con su bono") : null),
       l.tipo === "producto" ? h("div", { class: "cantidad" },
         h("button", { type: "button", class: "icono", "aria-label": "Uno menos", onclick: () => { l.cantidad = Math.max(1, l.cantidad - 1); refresca(); } }, "−"),
         h("span", {}, String(l.cantidad)),
@@ -1608,6 +1608,16 @@ function panelFacturacion(conf, recarga) {
     h("p", { class: "tenue pequeno" }, "VERI*FACTU: desactivado hasta tener la especificación oficial de la AEAT y la declaración responsable. Revisa los textos y tipos de IVA con tu asesor fiscal."));
 }
 
+// Psicología habla de sesiones; nutrición, de consultas.
+function palabraSesion() { return estado.cat.centro.sector === "psicologia" ? "Sesión" : "Consulta"; }
+
+// Un bono sirve para su servicio y para los que gastan sus sesiones (D4: la consulta online gasta el de «Revisión»).
+function bonoSirve(b, servicioId) {
+  if (b.servicio_id === servicioId) return true;
+  const s = estado.cat.servicios.find((x) => x.id === servicioId);
+  return !!s && s.bono_servicio_id === b.servicio_id;
+}
+
 // ---------- módulos del sector en la ficha (C3) ----------
 function tieneModulo(m) { return estado.cat.perfil.modulos.includes(m); }
 function esGestion() { return ["admin", "recepcion"].includes(estado.yo.rol); }
@@ -1624,13 +1634,14 @@ function modulosFicha(c, d) {
   if (tieneModulo("historia_clinica")) {  // fisio (y psicología y nutrición): historia común; recepción solo firma
     if (esClinico()) {
       if (tieneModulo("mediciones")) bloques.push(bloqueMediciones(c));  // nutrición: lo que más se mira, arriba
+      if (tieneModulo("revisiones")) bloques.push(bloqueRevision(c));
       bloques.push(bloqueHistoria(c));
       if (tieneModulo("dietas")) bloques.push(bloqueDietas(c));
       if (tieneModulo("ejercicios")) bloques.push(bloqueEjercicios(c));
       if (tieneModulo("tareas")) bloques.push(bloqueTareas(c));
       if (tieneModulo("notas_sesion")) bloques.push(bloqueNotas(c));
       if (tieneModulo("notas_confidenciales")) bloques.push(estado.yo.notas_confidenciales ? bloqueConfidenciales(c) : avisoConfidenciales());
-    }
+    } else if (tieneModulo("revisiones")) bloques.push(bloqueRevision(c));  // recepción: cuándo vuelve, para darle hora
     if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
     return h("div", { class: "columnas modulos-ficha" }, bloques);
   }
@@ -2776,6 +2787,45 @@ function verPlanEjercicios(doc) {
 
 // ---------- tareas para el paciente (psicología, PS3) ----------
 // La última arriba y las anteriores plegadas; imprimir y mandar por WhatsApp (lo abre la persona: nada se envía solo).
+// Próxima revisión (D4, NU4): cuándo le toca volver. La ven y la apuntan profesionales y recepción; unos días
+// antes, el aviso «Revisión» la recuerda a quien todavía no tiene cita.
+function bloqueRevision(c) {
+  const cuerpo = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  const pinta = (r) => {
+    const rev = r.revision;
+    const apunta = (datos, texto) => intenta(async () => { pinta(await api("POST", `/api/clientes/${c.id}/revision`, datos)); avisa(texto); });
+    const chips = h("div", { class: "chips semanas-revision", role: "group", "aria-label": "Próxima revisión dentro de" },
+      r.semanas.map((n) => h("button", { type: "button", class: "chip", onclick: apunta({ semanas: n }, `Revisión apuntada para dentro de ${plural(n, "semana", "semanas")}.`) },
+        n === 1 ? "1 semana" : `${n} semanas`)));
+    const otraFecha = campoFecha(null, "", { etiqueta: "Otra fecha para la revisión", vacia: true, desde: hoyISO(), hasta: sumarDias(hoyISO(), 730) });
+    const ponFecha = h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
+      const v = otraFecha.valor();
+      if (!v) throw new Error("Elige el día, el mes y el año de la revisión.");
+      await apunta({ para_dia: v }, `Revisión apuntada para el ${fecha(v)}.`)();
+    }) }, "Apuntar");
+    const elegir = h("div", { class: "elegir-revision" }, h("span", { class: "tenue pequeno" }, rev ? "Cambiarla a dentro de:" : "Le toca volver dentro de:"), chips,
+      h("div", { class: "otra-fecha" }, h("span", { class: "tenue pequeno" }, "u otra fecha"), otraFecha, ponFecha));
+    if (!rev) {
+      cuerpo.replaceChildren(h("p", { class: "tenue" }, "Sin revisión prevista. Apúntala al terminar la consulta: unos días antes, si no ha pedido hora, sale en los avisos para mandarle un WhatsApp."), elegir);
+      return;
+    }
+    const dias = Math.round((new Date(rev.para_dia + "T12:00") - new Date(hoyISO() + "T12:00")) / 86400000);
+    const cuando = dias === 0 ? "hoy" : dias === 1 ? "mañana" : dias > 1 ? `dentro de ${dias} días` : `hace ${-dias} ${-dias === 1 ? "día" : "días"}`;
+    const estadoCita = rev.cita
+      ? h("p", { class: "estado-revision ok" }, h("span", { "aria-hidden": "true" }, "✓ "), rev.cita.estado === "hecha" ? `Ya vino el ${fecha(rev.cita.inicio.slice(0, 10))}` : `Tiene cita${rev.cita.inicio.slice(0, 10) < rev.para_dia ? " antes" : ""} el ${fecha(rev.cita.inicio.slice(0, 10))} a las ${rev.cita.inicio.slice(11, 16)} (${rev.cita.servicio})`)
+      : h("p", { class: `estado-revision ${dias <= 7 ? "atencion" : ""}` }, h("span", { "aria-hidden": "true" }, "! "), "Todavía no tiene cita",
+        h("button", { type: "button", class: "enlace", onclick: () => dialogoCita({ inicio: `${rev.para_dia}T10:00`, cliente: { id: c.id, nombre: c.nombre } }) }, "Darle cita"));
+    cuerpo.replaceChildren(
+      h("div", { class: "cifra-revision" }, h("strong", {}, fecha(rev.para_dia)), h("span", { class: "tenue" }, ` · ${cuando}${rev.con_persona ? " · con " + rev.con_persona : ""}`)),
+      estadoCita,
+      h("p", { class: "tenue pequeno" }, `Apuntada por ${rev.apuntada_por} el ${fecha(rev.momento.slice(0, 10))}.${rev.nota ? " " + rev.nota : ""}`),
+      h("details", { class: "versiones" }, h("summary", {}, "Cambiar o quitar"), elegir,
+        h("button", { type: "button", class: "enlace peligro", onclick: intenta(async () => { if (await confirma("¿Quitar la revisión prevista?", ["No saldrá en los avisos.", "Puedes volver a apuntarla cuando quieras."], "Quitarla", true)) await apunta({ para_dia: null }, "Revisión prevista quitada.")(); }) }, "Quitar la revisión prevista")));
+  };
+  intenta(async () => pinta(await api("GET", `/api/clientes/${c.id}/revision`)))();
+  return h("div", { class: "tarjeta bloque-revision" }, h("div", { class: "cabecera-bloque" }, h("h2", {}, "Próxima revisión")), cuerpo);
+}
+
 function bloqueTareas(c) {
   const cuerpo = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
   const nueva = h("button", { type: "button", class: "pequeno", hidden: true }, "Nueva tarea");
@@ -3175,12 +3225,12 @@ function bloqueVideollamada(c, alCambiar) {
   if (!c.online) return null;
   if (c.enlace_video) return h("div", { class: "videollamada" },
     h("span", { class: "icono-video", "aria-hidden": "true" }, "▶"),
-    h("div", {}, h("strong", {}, "Sesión por videollamada"), h("span", { class: "tenue pequeno enlace-video" }, c.enlace_video)),
+    h("div", {}, h("strong", {}, `${palabraSesion()} por videollamada`), h("span", { class: "tenue pequeno enlace-video" }, c.enlace_video)),
     h("a", { class: "boton pequeno", href: c.enlace_video, target: "_blank", rel: "noopener noreferrer" }, "Entrar a la videollamada"));
   const mia = estado.yo.id === c.persona_id && estado.yo.rol === "profesional";
   return h("div", { class: "videollamada sin-enlace" },
     h("span", { class: "icono-video", "aria-hidden": "true" }, "▶"),
-    h("div", {}, h("strong", {}, "Sesión por videollamada sin enlace"), h("span", { class: "tenue pequeno" }, mia ? "Pon el enlace de tu sala y saldrá aquí y en el recordatorio." : `${c.persona} no ha puesto su enlace. Dirección lo pone en Gestión › Equipo.`)),
+    h("div", {}, h("strong", {}, `${palabraSesion()} por videollamada sin enlace`), h("span", { class: "tenue pequeno" }, mia ? "Pon el enlace de tu sala y saldrá aquí y en el recordatorio." : `${c.persona} no ha puesto su enlace. Dirección lo pone en Gestión › Equipo.`)),
     mia ? h("button", { type: "button", class: "pequeno", onclick: () => dialogoMiVideollamada(alCambiar) }, "Poner mi enlace") : null);
 }
 
@@ -4111,17 +4161,18 @@ function dialogoPlantilla(p, recarga) {
 }
 
 // --- Avisos: interruptores, días y textos ---
-const NOMBRES_AVISO = { recordatorio: "Recordatorio la víspera", cumpleanos: "Cumpleaños", sin_venir: "Clientes sin venir", resena: "Petición de reseña", sin_cobrar: "Visitas sin cobrar" };
+const NOMBRES_AVISO = { recordatorio: "Recordatorio la víspera", cumpleanos: "Cumpleaños", sin_venir: "Clientes sin venir", resena: "Petición de reseña", sin_cobrar: "Visitas sin cobrar", revision: "Revisión sin cita" };
 const EXPLICA_AVISO = {
   recordatorio: "El día antes de cada cita. Es parte del servicio: no pide permiso comercial.",
   cumpleanos: "El día del cumpleaños, solo a quien acepta comunicaciones.",
   sin_venir: "A quien no viene desde hace los días que digas y no tiene cita.",
   resena: "El día después de una cita, con el enlace de tu ficha de Google. Como mucho una vez en los días que digas.",
   sin_cobrar: "A quien vino y se quedó sin cobrar: el día después y otra vez cada los días que digas, hasta que pague.",
+  revision: "Unos días antes de la próxima revisión apuntada en la ficha, a quien todavía no ha pedido hora. Es parte del servicio: no pide permiso comercial.",
 };
-const DIAS_AVISO = { sin_venir: "Sin venir desde hace (días)", resena: "Una vez cada (días)", sin_cobrar: "Repetir cada (días)" };
-const EJEMPLO_AVISO = { nombre: "Lucía", servicio: "Corte de pelo", hora: "10:30", dia: "", importe: "28,00 €", enlace: "" };
-const ORDEN_AVISOS = ["recordatorio", "resena", "cumpleanos", "sin_venir", "sin_cobrar"];
+const DIAS_AVISO = { sin_venir: "Sin venir desde hace (días)", resena: "Una vez cada (días)", sin_cobrar: "Repetir cada (días)", revision: "Avisar antes (días)" };
+const EJEMPLO_AVISO = { nombre: "Lucía", servicio: "Corte de pelo", hora: "10:30", dia: "", importe: "28,00 €", enlace: "", profesional: "Elena" };
+const ORDEN_AVISOS = ["recordatorio", "revision", "resena", "cumpleanos", "sin_venir", "sin_cobrar"];
 const ESTADO_AVISO = { hecho_a_mano: ["Hecho", "ok"], enviado: ["Enviado por correo", "ok"], descartado: ["Descartado", "gris"] };
 
 async function vistaAvisos(recarga) {
@@ -4181,7 +4232,7 @@ async function vistaAvisos(recarga) {
     h("p", { class: "alerta" }, "El programa prepara los avisos cada mañana al abrir «Hoy». WhatsApp: se abre el mensaje listo y lo mandas tú con un toque. ",
       conf.correo.modo === "real" ? "Correo: sale con el servidor de correo del centro a quien tiene correo en su ficha." : "Correo: modo de prueba, se compone y se guarda en la bandeja de abajo, sin salir del ordenador."),
     bloqueCorreoCentro(conf.correo, dir, recarga),
-    h("div", { class: "rejilla-avisos" }, ORDEN_AVISOS.filter((k) => porTipo[k]).map((k) => tarjeta(porTipo[k]))),
+    h("div", { class: "rejilla-avisos" }, ORDEN_AVISOS.filter((k) => porTipo[k] && (k !== "revision" || tieneModulo("revisiones"))).map((k) => tarjeta(porTipo[k]))),
     await bloqueAvisosHoy(conf.correo.modo, recarga),
     await bloqueBandeja(recarga));
 }
@@ -4261,7 +4312,7 @@ function bloqueCorreoCentro(c, dir, recarga) {
 }
 
 function iconoCanal(tipo) {
-  return h("span", { class: `icono-aviso ${tipo}`, "aria-hidden": "true" }, { recordatorio: "◷", cumpleanos: "✦", sin_venir: "↺", resena: "★", sin_cobrar: "€" }[tipo] || "•");
+  return h("span", { class: `icono-aviso ${tipo}`, "aria-hidden": "true" }, { recordatorio: "◷", cumpleanos: "✦", sin_venir: "↺", resena: "★", sin_cobrar: "€", revision: "⟳" }[tipo] || "•");
 }
 
 async function bloqueAvisosHoy(modoCorreo = "prueba", recargaTodo = null) {

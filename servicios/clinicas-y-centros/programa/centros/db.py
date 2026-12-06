@@ -40,10 +40,38 @@ def migrar(conn: sqlite3.Connection) -> int:
         if numero <= actual:
             continue
         sql = ruta.read_text(encoding="utf-8")
-        # executescript hace COMMIT antes de empezar; la transacción se abre dentro del propio script.
-        conn.executescript(f"BEGIN;\n{sql}\nPRAGMA user_version = {numero};\nCOMMIT;")
+        if sql.startswith(SIN_CLAVES_AJENAS):
+            _migrar_rehaciendo_tablas(conn, sql, numero)
+        else:
+            # executescript hace COMMIT antes de empezar; la transacción se abre dentro del propio script.
+            conn.executescript(f"BEGIN;\n{sql}\nPRAGMA user_version = {numero};\nCOMMIT;")
         actual = numero
     return actual
+
+
+# Primera línea de una migración que rehace una tabla a la que apuntan otras (para ampliar un CHECK). Sigue el
+# procedimiento de SQLite (https://www.sqlite.org/lang_altertable.html#otheralter): claves ajenas apagadas
+# mientras dura, comprobación de todas antes de confirmar y, si algo no cuadra, no se aplica nada.
+SIN_CLAVES_AJENAS = "-- rehace-tablas"
+
+
+def _migrar_rehaciendo_tablas(conn: sqlite3.Connection, sql: str, numero: int) -> None:
+    claves = conn.execute("PRAGMA foreign_keys").fetchone()[0]
+    conn.execute("PRAGMA foreign_keys = OFF")  # fuera de una transacción: dentro no tiene efecto
+    try:
+        conn.executescript(f"BEGIN;\n{sql}")
+        rotas = conn.execute("PRAGMA foreign_key_check").fetchall()
+        if rotas:
+            conn.execute("ROLLBACK")
+            raise RuntimeError(f"La migración {numero} deja claves ajenas rotas: {[tuple(r) for r in rotas][:5]}")
+        conn.execute(f"PRAGMA user_version = {numero}")
+        conn.execute("COMMIT")
+    except BaseException:
+        if conn.in_transaction:
+            conn.execute("ROLLBACK")
+        raise
+    finally:
+        conn.execute(f"PRAGMA foreign_keys = {'ON' if claves else 'OFF'}")
 
 
 def abrir(ruta: str | Path = ":memory:", hilos: bool = False) -> sqlite3.Connection:

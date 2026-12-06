@@ -28,7 +28,9 @@ from .db import version
 
 FORMATO = "varios-centros/1"
 OCULTAS = {("persona", "pin_hash"), ("correo_config", "contrasena")}
-SIN_EXPORTAR = {"importacion_alta"}  # interna: solo sirve para deshacer una importación en este mismo centro
+# importacion_alta: interna, solo sirve para deshacer una importación en este mismo centro. Las notas
+# confidenciales de psicología (y la clave de cada profesional) no salen nunca: solo las lee quien las escribe.
+SIN_EXPORTAR = {"importacion_alta", "nota_confidencial", "clave_notas"}
 
 
 def _ahora() -> datetime:

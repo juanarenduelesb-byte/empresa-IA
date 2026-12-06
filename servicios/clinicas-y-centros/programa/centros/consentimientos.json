@@ -117,5 +117,15 @@
       "Sé que puedo pedir que me acompañe alguien y que se pare la exploración en cualquier momento.",
       "He podido preguntar y me han contestado. Puedo retirar este consentimiento cuando quiera."
     ]
+  },
+  "Tratamiento psicológico": {
+    "version": "borrador-2026-12-06",
+    "pide_explicacion": true,
+    "parrafos": [
+      "Me han explicado en qué consiste la evaluación y el tratamiento psicológico que me proponen, cuántas sesiones se prevén, las alternativas y qué puede pasar si no lo hago.",
+      "Sé que lo que cuento en consulta es confidencial y que el profesional solo puede romper esa confidencialidad en los casos que marca la ley, que me han explicado.",
+      "Sé que el profesional apunta notas de cada sesión que solo lee él o ella, y que la historia clínica la comparte el equipo que me atiende.",
+      "He podido preguntar y me han contestado. Puedo dejar el tratamiento y retirar este consentimiento cuando quiera."
+    ]
   }
 }

@@ -39,6 +39,7 @@ NOMBRES_DEMO = {
     "estetica": "Centro de Estética Demo (inventado)",
     "dental": "Clínica Dental Demo (inventada)",
     "fisio": "Clínica de Fisioterapia Demo (inventada)",
+    "psicologia": "Centro de Psicología Demo (inventado)",
 }
 
 
@@ -314,7 +315,9 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
                 formulas.registrar(conn, cl, profesionales[i % len(profesionales)], m, t,
                                    fecha=(hoy - timedelta(days=60 - 20 * k)).isoformat(), zona=z, oxidante=o,
                                    proporcion=pr, tiempo_min=mi, resultado=r)
-    if "historia_clinica" in perfil.modulos:
+    if "notas_confidenciales" in perfil.modulos:
+        _demo_psicologia(conn, rnd, ahora, perfil.sector)
+    elif "historia_clinica" in perfil.modulos:
         _demo_fisio(conn, rnd, ahora, profesionales, perfil.sector)
     elif "notas_sesion" in perfil.modulos:
         _demo_estetica(conn, rnd, ahora, profesionales, carpeta_archivos)
@@ -904,3 +907,50 @@ def _demo_fisio(conn: sqlite3.Connection, rnd, ahora: datetime, profesionales: l
                                 + [{"ejercicio_id": extra["id"], "frecuencia": "Antes de dormir"}],
                                 indicaciones="Hazlos sin dolor: una molestia suave es normal, un dolor que sube no.",
                                 momento=datetime.fromisoformat(hechas[0]["fin"]) + timedelta(minutes=10))
+
+
+# Psicología (D1): casos inventados, sin ningún dato de una persona real. (motivo, antecedentes, hábitos, objetivos)
+CASOS_PSICOLOGIA = [
+    ("Ansiedad en el trabajo desde hace unos meses", "Sin tratamiento psicológico previo (inventado).",
+     "Duerme mal entre semana; hace deporte dos días.", "Reconocer las señales y tener herramientas propias."),
+    ("Duelo por una pérdida reciente", "Nada relevante (inventado).", "Ha dejado de quedar con sus amigos.",
+     "Volver a su rutina a su ritmo."),
+    ("Dificultades de pareja y comunicación", "Terapia individual hace años (inventado).",
+     "Trabajan los dos a turnos.", "Hablar de los conflictos sin escalar."),
+    ("Bajo estado de ánimo y poca energía", "Sin antecedentes (inventado).", "Pasa mucho tiempo solo en casa.",
+     "Recuperar actividades que le gustaban."),
+    ("Estrés por oposiciones", "Nada relevante (inventado).", "Estudia muchas horas seguidas.",
+     "Organizar el estudio y el descanso."),
+]
+NOTAS_PSICOLOGIA = [
+    "Primera sesión: encuadre, confidencialidad y motivo. Buena disposición. Texto inventado para la demo.",
+    "Revisamos el registro de la semana. Identifica dos situaciones disparadoras. Texto inventado.",
+    "Trabajamos respiración y reestructuración de un pensamiento automático. Tarea para casa. Texto inventado.",
+    "Refiere mejoría en el sueño. Repasamos la tarea; cuesta mantenerla los fines de semana. Texto inventado.",
+    "Sesión centrada en planificar actividades agradables. Se va con un plan sencillo. Texto inventado.",
+]
+
+
+def _demo_psicologia(conn: sqlite3.Connection, rnd, ahora: datetime, sector: str) -> None:
+    """Centro de psicología creíble: consentimientos firmados, historia común y notas confidenciales de cada
+    sesión, cifradas con la clave de quien atiende (solo las lee esa persona)."""
+    from . import confidencial, historia
+
+    _demo_consentimientos(conn, rnd, ahora, sector)
+    ahora_txt = agenda.a_texto(ahora)
+    por_cliente: dict[int, list[dict]] = {}
+    for f in conn.execute("SELECT id, cliente_id, persona_id, inicio, fin, estado FROM cita WHERE estado != 'anulada'"
+                          " ORDER BY inicio, id"):
+        por_cliente.setdefault(f["cliente_id"], []).append(dict(f))
+    for k, (cl, cs) in enumerate(sorted(por_cliente.items())):
+        motivo, antecedentes, habitos, objetivos = CASOS_PSICOLOGIA[k % len(CASOS_PSICOLOGIA)]
+        primera = cs[0]
+        historia.guardar(conn, cl, primera["persona_id"], {
+            "motivo": motivo, "antecedentes": antecedentes, "habitos": habitos, "objetivos": objetivos},
+            momento=min(datetime.fromisoformat(primera["inicio"]), ahora) - timedelta(minutes=5))
+        hechas = [c for c in cs if c["estado"] == "hecha" and c["inicio"] < ahora_txt]
+        for i, c in enumerate(hechas):
+            if i and rnd.random() < .2:
+                continue
+            confidencial.escribir(conn, cl, c["persona_id"], NOTAS_PSICOLOGIA[min(i, len(NOTAS_PSICOLOGIA) - 1)],
+                                  cita_id=c["id"], momento=datetime.fromisoformat(c["fin"]) + timedelta(minutes=5))

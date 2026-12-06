@@ -5,7 +5,7 @@ const PX_5MIN = 14; // igual que --fila en app.css
 const PASO = 15; // minutos por franja de la agenda
 
 const NOMBRE_FORMA = { efectivo: "Efectivo", tarjeta: "Tarjeta", bizum: "Bizum", transferencia: "Transferencia" };
-const NOMBRE_PESTANA_SECTOR = { peluqueria: "Color y documentos", estetica: "Tratamientos y fotos", dental: "Odontograma y tratamientos", fisio: "Historia clínica" };
+const NOMBRE_PESTANA_SECTOR = { peluqueria: "Color y documentos", estetica: "Tratamientos y fotos", dental: "Odontograma y tratamientos", fisio: "Historia clínica", psicologia: "Historia y notas" };
 const COLORES = ["#4646F0", "#0F9D8A", "#D9480F", "#B5179E", "#2B8A3E", "#1971C2", "#E67700"];
 const estado = { token: null, yo: null, cat: null, vista: "hoy", dia: hoyISO(), caja: [], relojes: [], relojesId: [] };
 
@@ -705,6 +705,8 @@ function dialogoDetalleCita(c) {
       h("button", { type: "button", class: "secundario", onclick: () => { cierraDialogo(); abreFicha(c.cliente_id); } }, "Ver ficha"),
       tieneModulo("notas_sesion") && esClinico() && !["anulada", "no_vino"].includes(c.estado) && c.inicio.slice(0, 10) <= hoyISO()
         ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoNota(c)) }, "Nota de la sesión") : null,
+      tieneModulo("notas_confidenciales") && estado.yo.notas_confidenciales && c.persona_id === estado.yo.id && !["anulada", "no_vino"].includes(c.estado) && c.inicio.slice(0, 10) <= hoyISO()
+        ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoConfidencial(c)) }, "🔒 Nota de la sesión") : null,
       c.telefono && pendiente ? h("a", { class: "boton secundario", href: enlaceWhatsApp(c.telefono, `Hola, ${c.cliente.split(" ")[0]}. Te recordamos tu cita del ${fechaLarga(c.inicio.slice(0, 10))} a las ${c.inicio.slice(11, 16)} en ${cat.centro.nombre}. ¿Nos confirmas que vienes?`), target: "_blank", rel: "noopener" }, "WhatsApp") : null,
       !c.cobrada && !["anulada", "no_vino"].includes(c.estado) ? h("button", { type: "button", onclick: () => { cierraDialogo(); cobrarCita(c); } }, "Cobrar") : null),
     pendiente ? form : null,
@@ -1618,7 +1620,12 @@ function modulosFicha(c, d) {
     return h("div", { class: "columnas modulos-ficha" }, bloques);
   }
   if (tieneModulo("historia_clinica")) {  // fisio (y psicología y nutrición): historia común; recepción solo firma
-    if (esClinico()) bloques.push(bloqueHistoria(c), bloqueEjercicios(c), bloqueNotas(c));
+    if (esClinico()) {
+      bloques.push(bloqueHistoria(c));
+      if (tieneModulo("ejercicios")) bloques.push(bloqueEjercicios(c));
+      if (tieneModulo("notas_sesion")) bloques.push(bloqueNotas(c));
+      if (tieneModulo("notas_confidenciales")) bloques.push(estado.yo.notas_confidenciales ? bloqueConfidenciales(c) : avisoConfidenciales());
+    }
     if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
     return h("div", { class: "columnas modulos-ficha" }, bloques);
   }
@@ -1934,6 +1941,90 @@ function bloqueNotas(c) {
   const carga = intenta(async () => { datos = await api("GET", `/api/clientes/${c.id}/notas`); pinta(); });
   carga();
   return h("div", { class: `tarjeta bloque-notas${conDolor ? " con-dolor" : ""}` }, h("h2", {}, conDolor ? "Evolución por sesión" : "Notas de cada sesión"), conDolor ? grafica : null, plegable, cuerpo);
+}
+
+// ---------- psicología: notas de sesión confidenciales (D1, PS1) ----------
+// Solo las lee quien las escribe: el servidor las guarda cifradas con la clave de cada profesional y no se las da
+// a nadie más (ni a dirección ni a recepción, tampoco al exportar).
+const LEYENDA_CONFIDENCIAL = "Solo las lees tú: van cifradas con tu clave. Ni dirección ni recepción pueden verlas, tampoco al exportar.";
+
+function avisoConfidenciales() {
+  return h("div", { class: "tarjeta bloque-confidencial bloqueado" }, h("h2", {}, "🔒 Notas de cada sesión"),
+    h("p", {}, "Las notas de sesión de psicología solo las lee el profesional que las escribe."),
+    h("p", { class: "tenue pequeno" }, "La dirección ve la historia clínica, los consentimientos, las citas y los cobros, pero no estas notas."));
+}
+
+function formConfidencial(c, citas, pre, alGuardar) {
+  const corrige = pre.corrige || null;
+  const form = h("form", { class: "form-nota" },
+    corrige ? h("p", { class: "alerta suave" }, `Corriges tu nota del ${fechaHora(corrige.cita_inicio || corrige.momento)}. La original no se borra: se verán las dos.`) : null,
+    h("label", {}, "Sesión", h("select", { name: "cita_id" },
+      h("option", { value: "" }, "Sin cita (nota suelta)"),
+      citas.map((ci) => h("option", { value: ci.id, selected: (pre.cita_id || null) === ci.id }, `${fecha(ci.inicio.slice(0, 10))} · ${ci.servicio}`)))),
+    h("label", {}, "Nota de la sesión", h("textarea", { name: "texto", maxlength: 5000, rows: 6, required: true, placeholder: "Lo que trabajasteis, lo que observas y lo que queda para la próxima" })),
+    h("p", { class: "tenue pequeno candado" }, LEYENDA_CONFIDENCIAL),
+    h("div", { class: "acciones" },
+      pre.cancelar ? h("button", { type: "button", class: "secundario", onclick: pre.cancelar }, "Cancelar") : null,
+      h("button", { type: "submit" }, corrige ? "Guardar corrección" : "Guardar nota")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    if (!valor(form, "texto")) { form.elements.texto.focus(); throw new Error("Escribe la nota de la sesión."); }
+    const datos = { texto: form.elements.texto.value.trim() };
+    if (valor(form, "cita_id")) datos.cita_id = Number(valor(form, "cita_id"));
+    if (corrige) datos.corrige_id = corrige.id;
+    const r = await api("POST", `/api/clientes/${c.id}/confidenciales`, datos);
+    avisa(corrige ? "Corrección guardada (cifrada)." : "Nota guardada (cifrada).");
+    alGuardar(r);
+  }));
+  return form;
+}
+
+function tarjetaConfidencial(n, acciones) {
+  return h("li", { class: `nota-sesion${n.corregida_por ? " corregida" : ""}` },
+    h("div", { class: "cabeza-nota" },
+      h("strong", {}, fecha((n.cita_inicio || n.momento).slice(0, 10))),
+      h("span", { class: "tenue pequeno" }, n.servicio || "Nota suelta")),
+    h("p", { class: "texto-nota" }, n.texto),
+    n.corrige_id ? h("p", { class: "tenue pequeno" }, "Corrige una nota anterior.") : null,
+    n.corregida_por ? h("p", { class: "tenue pequeno" }, "Corregida: la nota buena es la más nueva.") : null,
+    acciones || null);
+}
+
+async function dialogoConfidencial(cita) {
+  const cliente = { id: cita.cliente_id, nombre: cita.cliente };
+  const r = await api("GET", `/api/clientes/${cliente.id}/confidenciales`);
+  const anteriores = r.notas.filter((n) => !n.corregida_por).slice(0, 3);
+  abreDialogo(h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, "🔒 Nota de la sesión (solo tú)"), h("h2", {}, cita.cliente))),
+    anteriores.length ? h("div", { class: "notas-previas" }, h("h3", {}, "Tus últimas notas"), anteriores.map((n) => tarjetaConfidencial(n))) : null,
+    formConfidencial(cliente, r.citas, { cita_id: cita.id, cancelar: cierraDialogo }, () => cierraDialogo()));
+}
+
+function bloqueConfidenciales(c) {
+  const cuerpo = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  const plegable = h("details", { class: "nueva-formula" }, h("summary", {}, "Nueva nota de sesión"));
+  const otros = h("p", { class: "tenue pequeno", hidden: true });
+  let datos = null;
+  const libre = () => (datos.citas.find((x) => !datos.notas.some((n) => n.cita_id === x.id)) || {}).id;
+  const ponForm = (pre) => {
+    plegable.replaceChildren(h("summary", {}, pre.corrige ? "Corregir una nota" : "Nueva nota de sesión"),
+      formConfidencial(c, datos.citas, { ...pre, cancelar: () => { plegable.open = false; ponForm({ cita_id: libre() }); } }, (r) => { datos.notas = r.notas; datos.de_otros = r.de_otros; pinta(); }));
+  };
+  const pinta = () => {
+    ponForm({ cita_id: libre() });
+    otros.hidden = !datos.de_otros;
+    otros.textContent = datos.de_otros ? `Hay ${plural(datos.de_otros, "nota", "notas")} de otros profesionales sobre este paciente: solo las lee quien las escribió.` : "";
+    cuerpo.replaceChildren(datos.notas.length ? h("ol", { class: "lista-notas" }, datos.notas.map((n) => tarjetaConfidencial(n,
+      n.corregida_por ? null : h("div", { class: "acciones-fila" }, h("button", { type: "button", class: "enlace pequeno", onclick: () => {
+        ponForm({ corrige: n, cita_id: n.cita_id }); plegable.open = true;
+        plegable.querySelector("textarea").focus(); plegable.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } }, "Corregir")))))
+      : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin notas tuyas"), h("span", {}, "Apunta lo de cada sesión: solo tú podrás leerlo."),
+        h("button", { type: "button", onclick: () => { plegable.open = true; plegable.querySelector("textarea").focus(); } }, "Escribir la primera")));
+  };
+  const carga = intenta(async () => { datos = await api("GET", `/api/clientes/${c.id}/confidenciales`); pinta(); });
+  carga();
+  return h("div", { class: "tarjeta bloque-notas bloque-confidencial" }, h("h2", {}, "🔒 Mis notas de sesión"),
+    h("p", { class: "tenue pequeno candado" }, LEYENDA_CONFIDENCIAL), otros, plegable, cuerpo);
 }
 
 // Fotos antes y después: comparador lado a lado por zona, galería y subida con la cámara de la tablet.

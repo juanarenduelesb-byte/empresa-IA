@@ -1276,3 +1276,7 @@ dialog:has(.form-plan-ejercicios) { width: min(760px, 96vw); }
 /* D0: clave de las copias, para leerla e imprimirla sin confundir letras */
 .clave-copias .clave { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 1.15rem; letter-spacing: .06em; word-break: break-word; padding: .75rem 1rem; border: 1px dashed var(--linea); border-radius: 8px; }
 @media print { .clave-copias .clave { font-size: 14pt; border-color: #000; } }
+
+/* Psicología: notas confidenciales (D1, PS1) */
+.bloque-confidencial .candado { margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; background: var(--acento-claro); color: var(--acento-tinta); }
+.bloque-confidencial.bloqueado p { margin: 0 0 8px; }

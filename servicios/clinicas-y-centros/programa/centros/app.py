@@ -33,6 +33,7 @@ from . import (
     cifrado,
     clientes,
     comisiones,
+    confidencial,
     consentimientos,
     copias,
     correo,
@@ -457,6 +458,12 @@ class NotaNueva(_Entrada):
     corrige_id: int | None = None
 
 
+class NotaConfidencialNueva(_Entrada):
+    texto: str = Field(min_length=1, max_length=confidencial.MAX_TEXTO)
+    cita_id: int | None = None
+    corrige_id: int | None = None
+
+
 class HistoriaNueva(_Entrada):
     motivo: str | None = Field(default=None, max_length=1000)
     antecedentes: str | None = Field(default=None, max_length=2000)
@@ -873,7 +880,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         perfil = con_perfil()
         return {
             "centro": dict(conn.execute("SELECT nombre, sector, nif, direccion, telefono FROM centro").fetchone()),
-            "yo": {"id": s.persona_id, "nombre": s.nombre, "rol": s.rol},
+            "yo": {"id": s.persona_id, "nombre": s.nombre, "rol": s.rol,
+                   "notas_confidenciales": "notas_confidenciales" in perfil.modulos
+                   and confidencial.puede_escribir(conn, s.persona_id)},
             "inactividad_s": INACTIVIDAD_S,
             "perfil": {
                 "nombre": perfil.nombre,
@@ -1516,6 +1525,48 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                                         momento=datetime.fromisoformat(_ahora()), dolor=datos.dolor)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return {"id": nota_id, "notas": sesiones.de_cliente(conn, cliente_id)}
+
+    # --- Notas confidenciales (psicología, PS1): solo las lee quien las escribe ---
+
+    def confidencial_propio(s: Sesion, conn: sqlite3.Connection) -> None:
+        modulo("notas_confidenciales")
+        if not confidencial.puede_escribir(conn, s.persona_id):
+            raise Prohibido("Las notas confidenciales solo las ve el profesional que las escribe: ni dirección ni"
+                            " recepción.")
+
+    @app.get("/api/clientes/{cliente_id}/confidenciales")
+    def ver_confidenciales(cliente_id: int, s: Ses, conn: Conn):
+        confidencial_propio(s, conn)
+        _cliente_existe(conn, cliente_id)
+        with db.transaccion(conn):
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+            datos = confidencial.mias(conn, cliente_id, s.persona_id)
+        return {**datos, "citas": sesiones.citas_para_nota(conn, cliente_id, _ahora()[:10] + "T23:59")}
+
+    @app.get("/api/confidenciales/{nota_id}")
+    def ver_confidencial(nota_id: int, s: Ses, conn: Conn):
+        confidencial_propio(s, conn)
+        autora = confidencial.autora(conn, nota_id)
+        if autora is None:
+            raise NoEncontrado("No existe esa nota.")
+        if autora != s.persona_id:
+            raise Prohibido("Esta nota confidencial es de otro profesional: solo la lee quien la escribe.")
+        nota = confidencial.una(conn, nota_id, s.persona_id)
+        clientes.registrar_acceso(conn, s.persona_id, nota["cliente_id"], "ver")
+        return nota
+
+    @app.post("/api/clientes/{cliente_id}/confidenciales", status_code=201)
+    def nueva_confidencial(cliente_id: int, datos: NotaConfidencialNueva, s: Ses, conn: Conn):
+        confidencial_propio(s, conn)
+        if datos.cita_id is not None:
+            inicio = conn.execute("SELECT inicio FROM cita WHERE id = ?", (datos.cita_id,)).fetchone()
+            if inicio and inicio["inicio"][:10] > _ahora()[:10]:
+                raise DatoNoValido("Esa cita todavía no ha llegado: la nota se escribe el día de la sesión.")
+        with db.transaccion(conn):
+            nota_id = confidencial.escribir(conn, cliente_id, s.persona_id, datos.texto, cita_id=datos.cita_id,
+                                            corrige_id=datos.corrige_id, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": nota_id, **confidencial.mias(conn, cliente_id, s.persona_id)}
 
     # --- Historia clínica común (fisio; después psicología y nutrición) ---
 

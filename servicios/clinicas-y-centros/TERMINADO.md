@@ -85,7 +85,7 @@ Estados: ✘ no hecho · ◐ hecho por detrás pero sin pantalla o a medias · �
 ## Psicología
 | # | Qué tiene que hacer | Estado |
 |---|---|---|
-| PS1 | Notas de sesión confidenciales: solo las ve quien las escribe, ni la dirección | ✘ |
+| PS1 | Notas de sesión confidenciales: solo las ve quien las escribe, ni la dirección | ✔ (06/12, D1, tanda de recuperación: perfil de psicología sobre la historia clínica común, agenda de sesiones de 50 minutos (primera, seguimiento, pareja y online sin sala); **notas cifradas con una clave de cada profesional** (`confidencial.py`, migración 0019) que solo lee quien las escribe: dirección sin agenda y recepción, 403; otro profesional, 403 en la nota y solo el número de las de otros; no están en claro en la base ni salen al exportar; sin cambios ni borrado; `test_centros_psicologia.py`; [notas](../../docs/informes/capturas/2026-12-06/psicologia-notas-confidenciales-1440.png), [tableta](../../docs/informes/capturas/2026-12-06/psicologia-notas-confidenciales-820.png), [lo que ve dirección](../../docs/informes/capturas/2026-12-06/psicologia-direccion-sin-notas-1440.png). Límite: con la base y el archivo de la clave del centro a la vez se podrían descifrar; envolver también con algo que solo sepa el profesional queda para el instalador) |
 | PS2 | Sesiones online por videollamada con un clic (enlace configurable) | ✘ |
 | PS3 | Tareas para el paciente por WhatsApp o en PDF, y bonos | ✘ |
 | PS4 | Consentimientos de menores (dos progenitores) y de terapia online | ✘ |

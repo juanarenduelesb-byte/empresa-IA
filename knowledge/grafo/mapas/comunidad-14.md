@@ -1,40 +1,39 @@
 ---
 tipo: "mapa"
 comunidad: 14
-miembros: 13
-cohesion: 0.23
+miembros: 22
+cohesion: 0.25
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 14 · claude/habilidades · Diseño y experiencia y Diseñador de producto y experiencia (UX)
+# Comunidad 14 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
-13 nodos agrupados por el algoritmo de Louvain. Cohesión 0.23.
+22 nodos agrupados por el algoritmo de Louvain. Cohesión 0.25.
 
 ## Documentos
 
-- [[knowledge/agentes/ux|Diseño y experiencia]]
-- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
-- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
-- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
-- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
+- [[precedents/oficina/encargos/2026-11/2026-11-17-acta-de-proteccion-de-la-ia-y-examen-de-50-casos-6sxjn|Acta de protección de la IA y examen de 50 casos]]
+- [[precedents/oficina/chats/ia-y-evaluacion|Conversaciones con IA y evaluación]]
+- [[precedents/oficina/encargos/2026-11/2026-11-17-reunion-ia-y-evaluacion-y-seguridad-zyn2w|Reunión: IA y evaluación y Seguridad]]
+- [[precedents/oficina/chats/ceo-digital|Conversaciones con CEO digital]]
+- [[precedents/oficina/chats/registro-de-decisiones|Conversaciones con Registro de decisiones]]
+- [[docs/10-plan-12-semanas|Plan de construcción · 18/11/2026 → 12/02/2027]]
+- [[precedents/oficina/chats/bibliotecario|Conversaciones con Bibliotecario]]
+- [[precedents/oficina/chats/plan-y-seguimiento|Conversaciones con Plan y seguimiento]]
+- [[processes/examenes-puestos/back/salidas/c3-B|Listado de expedientes lento para la demo · respuesta de Backend (back)]]
+- [[precedents/oficina/encargos/2026-11/2026-11-27-propuestas-de-entradas-para-decisions-md-l4uc4|Propuestas de entradas para DECISIONS.md]]
+- [[processes/examenes-puestos/back/salidas/c3-A|Listado de expedientes lento: propuesta para la demo]]
+- [[processes/examenes-puestos/dat/salidas/c3-B|Datos de prueba (dat) · Respuesta al encargo sobre los 5 casos de reserva fallados]]
+- [[processes/examenes-puestos/calj/salidas/c2-A|Criterio de aceptación · Pantalla de aprobación del parte (demo, datos inventados)]]
+- [[precedents/oficina/chats/seguridad|Conversaciones con Seguridad]]
+- [[processes/examenes-puestos/calj/salidas/c2-B|Criterios de aceptación: pantalla de aprobación del parte (demo con datos inventados)]]
+- [[processes/examenes-puestos/dat/salidas/c3-A|Banco de reserva: 5 fallos del modelo. Propuesta de Datos de prueba (dat)]]
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-007|D-007 · Nombre provisional: Varios]]
-
-## Especialistas
-
-- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
-
-## Habilidades
-
-- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
-- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
-- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/LEY-ACCESIBILIDAD-11-2023|LEY-ACCESIBILIDAD-11-2023 · Ley 11/2023 (accesibilidad de productos y servicios, transpone la Directiva (UE) 2019/882)]]
-- [[knowledge/grafo/fuentes/NNG-HEURISTICAS|NNG-HEURISTICAS · 10 heurísticas de usabilidad (Jakob Nielsen)]]
-- [[knowledge/grafo/fuentes/W3C-WCAG22|W3C-WCAG22 · Web Content Accessibility Guidelines (WCAG) 2.2]]
+- [[knowledge/grafo/decisiones/D-012|D-012 · Las propuestas de cambios de Claude se aceptan solas]]
+- [[knowledge/grafo/decisiones/D-013|D-013 · Conocimiento y catálogo de procesos generados desde datos]]
+- [[knowledge/grafo/decisiones/D-017|D-017 · La oficina se vuelca cada noche a GitHub y las automatizaciones van por GitHub Actions]]
+- [[knowledge/grafo/decisiones/D-014|D-014 · Adelantar un prototipo mínimo del motor de procesos]]
+- [[knowledge/grafo/decisiones/D-016|D-016 · Vista 3D de la oficina de agentes con Three.js]]

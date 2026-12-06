@@ -1,40 +1,44 @@
 ---
 tipo: "mapa"
 comunidad: 12
-miembros: 24
-cohesion: 0.24
+miembros: 29
+cohesion: 0.43
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 12 · knowledge/plantillas · Calidad y riesgo y Matriz de aprobaciones · BORRADOR
+# Comunidad 12 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Flujo ceo
 
-24 nodos agrupados por el algoritmo de Louvain. Cohesión 0.24.
+29 nodos agrupados por el algoritmo de Louvain. Cohesión 0.43.
 
 ## Documentos
 
-- [[knowledge/agentes/calj|Calidad y riesgo]]
-- [[governance/legal/borradores/05-matriz-aprobaciones|Matriz de aprobaciones · BORRADOR]]
-- [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
-- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA)]]
-- [[knowledge/plantillas/entregables/rubrica|Rúbrica de calidad de entregables y listas de comprobación (C3)]]
-- [[knowledge/plantillas/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · (Cliente)]]
-- [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
-- [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
-- [[knowledge/plantillas/entregables/02-informe-diagnostico|Informe de diagnóstico · (Cliente) · (Proceso)]]
-- [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
-- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
-- [[docs/18-flujo-de-calidad-y-aprendizaje|18 · Flujo de calidad y aprendizaje continuo en la oficina]]
-- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
-- [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
-- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
-
-## Habilidades
-
-- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
-- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/CMU-RUBRICAS|CMU-RUBRICAS · Creating and Using Rubrics]]
-- [[knowledge/grafo/fuentes/MINTO-PIRAMIDE|MINTO-PIRAMIDE · The Pyramid Principle (Barbara Minto): la respuesta primero y la estructura situación, complicación, pregunta y respuesta]]
+- [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]]
+- [[docs/fuentes/02_02_flujo_ceo|Flujo ceo]]
+- [[docs/fuentes/04_04_ejecucion_agentes|Ejecucion agentes]]
+- [[docs/fuentes/03_03_motor_conocimiento_obsidian|Motor conocimiento obsidian]]
+- [[docs/atlas/12-ciclo-proyecto|12 · Ciclo de vida de un proyecto con cliente]]
+- [[docs/fuentes/09_09_comunicaciones_estados|Comunicaciones estados]]
+- [[docs/fuentes/06_06_calidad_gobierno|Calidad gobierno]]
+- [[docs/atlas/07-conocimiento|07 · Motor de conocimiento con Obsidian]]
+- [[docs/fuentes/05_05_seguridad_clientes|Seguridad clientes]]
+- [[docs/16-correcciones|Registro de correcciones a los documentos recibidos el 17/11/2026]]
+- [[docs/atlas/08-seguridad|08 · Seguridad, identidad y aislamiento de clientes]]
+- [[docs/atlas/README|Atlas de diagramas]]
+- [[docs/fuentes/07_07_infraestructura_portabilidad|Infraestructura portabilidad]]
+- [[docs/fuentes/08_08_ciclo_vida_proyecto|Ciclo vida proyecto]]
+- [[docs/atlas/02-flujo-ceo|02 · Flujo completo del CEO digital]]
+- [[docs/atlas/05-gateway|05 · Puerta de herramientas]]
+- [[docs/atlas/04-ejecucion|04 · Ejecución: motor de procesos, agentes y herramientas]]
+- [[docs/atlas/09-calidad|09 · Calidad, evaluación y aprobación humana]]
+- [[docs/atlas/16-estados|16 · Estados de un encargo]]
+- [[docs/atlas/00-arquitectura|00 · Arquitectura del cerebro digital]]
+- [[docs/atlas/03-decisiones-ceo|03 · Las cinco decisiones del CEO]]
+- [[docs/atlas/15-componentes|15 · Conversación entre componentes]]
+- [[docs/atlas/01-organizacion|01 · Organización: modelo matricial]]
+- [[docs/atlas/14-incidentes|14 · Operación y respuesta a incidentes]]
+- [[docs/atlas/10-cambios-modelos|10 · Cambios y elección de modelos de IA]]
+- [[docs/atlas/11-infraestructura|11 · Infraestructura, desarrollo y portabilidad]]
+- [[docs/14-reglas-del-ceo|Reglas del CEO digital]]
+- [[docs/atlas/13-ciclo-dato|13 · Ciclo de vida de un dato]]
+- [[docs/atlas/06-fallos|06 · Fallos, reintentos y recuperación]]

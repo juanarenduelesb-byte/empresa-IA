@@ -405,6 +405,7 @@ dialog[open] { animation: aparecer .16s ease-out; }
 .acciones { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
 #aviso { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--tinta); color: var(--fondo); padding: 12px 20px; border-radius: 12px; z-index: 10; max-width: 90vw; box-shadow: var(--sombra); font-size: .92rem; }
 #aviso.error { background: var(--peligro); color: #fff; }
+#aviso.atencion { background: var(--aviso-claro); color: var(--aviso); border: 1px solid var(--aviso); }
 
 /* Piezas comunes de la versión pulida */
 .tenue { color: var(--tenue); }
@@ -1184,6 +1185,7 @@ button.pequeno-boton { min-height: 32px; padding: 4px 12px; font-size: .84rem; }
 #aviso .accion-aviso { background: none; border: 0; color: #A9A9FF; font-weight: 600; min-height: 32px; padding: 4px 6px; border-radius: 8px; }
 #aviso .accion-aviso:hover { background: rgba(255, 255, 255, .1); text-decoration: underline; }
 #aviso.error .accion-aviso { color: #fff; }
+#aviso.atencion .accion-aviso { color: var(--aviso); }
 button.ocupado { position: relative; color: transparent !important; cursor: progress; }
 button.ocupado::after { content: ""; position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-color: var(--tenue); border-right-color: transparent; animation: girar .7s linear infinite; }
 button:not(.secundario):not(.enlace):not(.icono).ocupado::after { border-color: #fff; border-right-color: transparent; }

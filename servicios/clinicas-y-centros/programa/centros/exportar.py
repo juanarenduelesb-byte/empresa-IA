@@ -84,7 +84,7 @@ def _valor_json(v):
     return v
 
 
-def _hojas(conn: sqlite3.Connection, ficha_etiquetas: dict[str, str]) -> dict[str, bytes]:
+def _hojas(conn: sqlite3.Connection, ficha_etiquetas: dict[str, str], con_animales: bool = False) -> dict[str, bytes]:
     hojas = {}
     claves_ficha = list(ficha_etiquetas)
     filas = []
@@ -115,14 +115,20 @@ def _hojas(conn: sqlite3.Connection, ficha_etiquetas: dict[str, str]) -> dict[st
          for b in conn.execute(
              "SELECT b.*, c.nombre, c.apellidos, c.telefono, s.nombre AS servicio FROM bono b"
              " JOIN cliente c ON c.id = b.cliente_id JOIN servicio s ON s.id = b.servicio_id ORDER BY b.vendido")))
+    # En veterinaria cada cita es de un animal: la hoja lo lleva (por su nombre, como lo entiende la
+    # importación) para que, al volver a cargarla, la cita no se quede sin animal si el dueño tiene varios.
     hojas["citas.csv"] = _csv(
-        ["Día y hora", "Hasta", "Cliente", "Código de cliente", "Servicio", "Profesional", "Sala", "Estado", "Notas"],
-        ([_fecha(x["inicio"]), x["fin"][11:16], f"{x['cn']} {x['ca'] or ''}".strip(), x["cliente_id"], x["sn"],
-          x["pn"], x["sala"], x["estado"].replace("_", " "), x["notas"]]
+        ["Día y hora", "Hasta", "Cliente", "Código de cliente"] + (["Animal"] if con_animales else [])
+        + ["Servicio", "Profesional", "Sala", "Estado", "Notas"],
+        ([_fecha(x["inicio"]), x["fin"][11:16], f"{x['cn']} {x['ca'] or ''}".strip(), x["cliente_id"]]
+         + ([x["animal"]] if con_animales else [])
+         + [x["sn"], x["pn"], x["sala"], x["estado"].replace("_", " "), x["notas"]]
          for x in conn.execute(
-             "SELECT ci.*, c.nombre AS cn, c.apellidos AS ca, s.nombre AS sn, p.nombre AS pn, sa.nombre AS sala"
-             " FROM cita ci JOIN cliente c ON c.id = ci.cliente_id JOIN servicio s ON s.id = ci.servicio_id"
-             " JOIN persona p ON p.id = ci.persona_id LEFT JOIN sala sa ON sa.id = ci.sala_id ORDER BY ci.inicio")))
+             "SELECT ci.*, c.nombre AS cn, c.apellidos AS ca, s.nombre AS sn, p.nombre AS pn, sa.nombre AS sala,"
+             " an.nombre AS animal FROM cita ci JOIN cliente c ON c.id = ci.cliente_id"
+             " JOIN servicio s ON s.id = ci.servicio_id JOIN persona p ON p.id = ci.persona_id"
+             " LEFT JOIN sala sa ON sa.id = ci.sala_id LEFT JOIN animal an ON an.id = ci.animal_id"
+             " ORDER BY ci.inicio")))
     hojas["ventas.csv"] = _csv(
         ["Ticket", "Fecha", "Cliente", "Tipo", "Concepto", "Cantidad", "Precio", "Total", "Profesional", "Anulado"],
         ([v["numero"], _fecha(v["fecha"]), f"{v['cn'] or ''} {v['ca'] or ''}".strip(), v["tipo"], v["descripcion"],
@@ -142,7 +148,7 @@ Hojas para abrir con Excel, Numbers o LibreOffice (separadas por punto y coma):
   servicios.csv  Servicios y precios.
   productos.csv  Productos, precio y stock.
   bonos.csv      Bonos con las sesiones usadas y las que quedan.
-  citas.csv      Todas las citas.
+  citas.csv      Todas las citas{animal}.
   ventas.csv     Lo cobrado, línea a línea (las facturas, en Caja › Facturas › Libro de facturas).
 Las de clientes, servicios, productos y bonos se pueden volver a cargar en Gestión › Importar y exportar;
 las citas que aún no han pasado, como «Citas futuras», y las ventas, como «Historial de ventas».
@@ -161,7 +167,7 @@ seguro y bórralo cuando ya no haga falta.
 
 def exportar(conn: sqlite3.Connection, persona_id: int, carpeta_archivos: Path | None = None,
              ficha_etiquetas: dict[str, str] | None = None, sensibles: bool = False,
-             ahora: datetime | None = None) -> tuple[str, bytes]:
+             ahora: datetime | None = None, con_animales: bool = False) -> tuple[str, bytes]:
     """Devuelve (nombre del archivo, bytes del ZIP) y apunta la exportación."""
     ahora = ahora or _ahora()
     centro = conn.execute("SELECT * FROM centro WHERE id = 1").fetchone()
@@ -170,7 +176,7 @@ def exportar(conn: sqlite3.Connection, persona_id: int, carpeta_archivos: Path |
     datos = {"formato": FORMATO, "version_base": version(conn), "exportado": ahora.isoformat(), "tablas": {}}
     zbuf = io.BytesIO()
     with zipfile.ZipFile(zbuf, "w", zipfile.ZIP_DEFLATED) as z:
-        for nombre, contenido in _hojas(conn, ficha_etiquetas or {}).items():
+        for nombre, contenido in _hojas(conn, ficha_etiquetas or {}, con_animales).items():
             z.writestr(nombre, contenido)
         for t in tablas(conn):
             cols = _columnas(conn, t)
@@ -191,7 +197,8 @@ def exportar(conn: sqlite3.Connection, persona_id: int, carpeta_archivos: Path |
             centro=centro["nombre"] if centro else "", sector=centro["sector"] if centro else "",
             cuando=ahora.strftime("%d/%m/%Y a las %H:%M"), quien=quien["nombre"] if quien else "",
             clientes=n_clientes, formato=FORMATO, version=version(conn),
-            salud=" y de salud" if sensibles else "").replace("\n", "\r\n"))
+            salud=" y de salud" if sensibles else "",
+            animal=", con el animal de cada una" if con_animales else "").replace("\n", "\r\n"))
     contenido = zbuf.getvalue()
     conn.execute("INSERT INTO exportacion (persona_id, momento, tamano, clientes) VALUES (?, ?, ?, ?)",
                  (persona_id, ahora.isoformat(), len(contenido), n_clientes))

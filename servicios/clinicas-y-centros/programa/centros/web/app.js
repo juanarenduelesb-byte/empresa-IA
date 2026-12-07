@@ -82,6 +82,7 @@ function marcaPestanas() {
 window.addEventListener("resize", () => requestAnimationFrame(marcaPestanas));
 
 // Aviso abajo de la pantalla. Con `accion` ({ texto, fn }) lleva un botón, normalmente «Deshacer», y dura más.
+// `error`: true (rojo, falló algo), "atencion" (ámbar: se hizo, pero mira esto) o false.
 function avisa(texto, error = false, accion = null) {
   const el = document.getElementById("aviso");
   el.replaceChildren(h("span", {}, texto));
@@ -91,10 +92,10 @@ function avisa(texto, error = false, accion = null) {
       try { await accion.fn(); } catch (e) { avisa(e.message, true); }
     } }, accion.texto));
   }
-  el.className = error ? "error" : "";
+  el.className = error === "atencion" ? "atencion" : error ? "error" : "";
   el.hidden = false;
   clearTimeout(avisa.t);
-  avisa.t = setTimeout(() => { el.hidden = true; }, accion ? 8000 : error ? 6000 : 4000);
+  avisa.t = setTimeout(() => { el.hidden = true; }, accion || error === "atencion" ? 8000 : error ? 6000 : 4000);
 }
 
 async function api(metodo, ruta, cuerpo) {
@@ -399,7 +400,7 @@ function mayus(t) { return t ? t[0].toUpperCase() + t.slice(1) : t; }
 
 async function moverCita(c, cambios, texto) {
   const r = await api("PATCH", `/api/citas/${c.id}`, { inicio: cambios.inicio || c.inicio.slice(0, 16), persona_id: cambios.persona_id, sala_id: cambios.sala_id });
-  avisa([texto || `Cita movida al ${fecha(cambios.inicio || c.inicio)}.`, r && r.aviso].filter(Boolean).join(" "), !!(r && r.aviso));
+  avisa([texto || `Cita movida al ${fecha(cambios.inicio || c.inicio)}.`, r && r.aviso].filter(Boolean).join(" "), r && r.aviso ? "atencion" : false);
 }
 
 // Veterinaria: la cita es de un animal; se nombra el animal y, entre paréntesis, su dueño.
@@ -692,7 +693,7 @@ function dialogoCita(pre) {
       persona_id: Number(valor(form, "persona_id")), sala_id: valor(form, "sala_id") ? Number(valor(form, "sala_id")) : null,
       inicio, notas: valor(form, "notas") || null, animal_id: conAnimal ? Number(valor(form, "animal_id")) : null,
     });
-    cierraDialogo(); avisa([`Cita guardada: ${fechaLarga(inicio.slice(0, 10))}, a las ${inicio.slice(11, 16)}.`, r.aviso].filter(Boolean).join(" "), !!r.aviso); estado.dia = inicio.slice(0, 10); muestra("agenda");
+    cierraDialogo(); avisa([`Cita guardada: ${fechaLarga(inicio.slice(0, 10))}, a las ${inicio.slice(11, 16)}.`, r.aviso].filter(Boolean).join(" "), r.aviso ? "atencion" : false); estado.dia = inicio.slice(0, 10); muestra("agenda");
   }));
   abreDialogo(form);
 }
@@ -777,6 +778,12 @@ function botonAvisar(e, inicio, alAvisar) {
 }
 
 // Tras anular: el hueco que queda libre y, por orden de llegada a la lista, a quién le cabe.
+// La cita que sale de la lista de espera, con el aviso si el cliente (o el animal) ya tiene otra a esa hora.
+function avisaCitaEspera(e, inicio, r) {
+  avisa([`Cita para ${quienEspera(e)}: ${fechaLarga(inicio.slice(0, 10))}, a las ${inicio.slice(11, 16)}.`, r && r.aviso].filter(Boolean).join(" "),
+    r && r.aviso ? "atencion" : false);
+}
+
 function dialogoHuecoLibre(hueco, candidatos) {
   const persona = (estado.cat.personas.find((p) => p.id === hueco.persona_id) || {}).nombre || "";
   const fila = (e) => h("li", {},
@@ -784,8 +791,8 @@ function dialogoHuecoLibre(hueco, candidatos) {
       e.nota ? h("span", { class: "pequeno" }, e.nota) : null, e.avisado_en ? h("span", { class: "pequeno tenue" }, `Avisado el ${fecha(e.avisado_en.slice(0, 10))} a las ${e.avisado_en.slice(11, 16)}`) : null),
     h("div", { class: "acciones-espera" }, botonAvisar(e, e.inicio),
       h("button", { type: "button", class: "pequeno", onclick: intenta(async () => {
-        await api("POST", `/api/espera/${e.id}/citar`, { inicio: e.inicio, persona_id: e.persona_id_hueco, sala_id: e.sala_id_hueco });
-        cierraDialogo(); avisa(`Cita para ${quienEspera(e)}: ${fechaLarga(e.inicio.slice(0, 10))}, a las ${e.inicio.slice(11, 16)}.`); refrescaVista();
+        const r = await api("POST", `/api/espera/${e.id}/citar`, { inicio: e.inicio, persona_id: e.persona_id_hueco, sala_id: e.sala_id_hueco });
+        cierraDialogo(); avisaCitaEspera(e, e.inicio, r); refrescaVista();
       }) }, "Dar la cita")));
   abreDialogo(h("h2", {}, "Hueco libre"),
     h("div", { class: "hueco-libre" }, h("span", { class: "hora-libre" }, hueco.inicio.slice(11, 16)),
@@ -809,8 +816,8 @@ async function dialogoEspera() {
     if (!lista.length) { caja.replaceChildren(h("p", { class: "tenue pequeno" }, "Ahora no hay hueco con lo que pidió. Te lo propongo cuando se anule una cita.")); return; }
     caja.replaceChildren(h("div", { class: "chips" }, lista.map((x) => h("button", { type: "button", class: "chip hueco", onclick: intenta(async () => {
       if (!(await confirma(`¿Cita para ${quienEspera(e)}?`, [`${fechaLarga(x.inicio.slice(0, 10))}, a las ${x.inicio.slice(11, 16)} · ${e.servicio} con ${x.persona}.`, "Sale de la lista de espera."], "Dar la cita"))) return;
-      await api("POST", `/api/espera/${e.id}/citar`, { inicio: x.inicio, persona_id: x.persona_id, sala_id: x.sala_id });
-      avisa(`Cita para ${quienEspera(e)}: ${fechaLarga(x.inicio.slice(0, 10))}, a las ${x.inicio.slice(11, 16)}.`); cierraDialogo(); refrescaVista();
+      const r = await api("POST", `/api/espera/${e.id}/citar`, { inicio: x.inicio, persona_id: x.persona_id, sala_id: x.sala_id });
+      avisaCitaEspera(e, x.inicio, r); cierraDialogo(); refrescaVista();
     }) }, h("strong", {}, `${fecha(x.inicio.slice(0, 10)).slice(0, 5)} ${x.inicio.slice(11, 16)}`), ` · ${x.persona}`))));
   });
   const fila = (e) => {

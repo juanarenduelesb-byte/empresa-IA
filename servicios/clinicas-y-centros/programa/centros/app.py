@@ -2748,7 +2748,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         perfil = _perfil_o_nada()
         etiquetas = {c.clave: c.etiqueta for c in perfil.campos_ficha} if perfil else {}
         sensibles = bool(perfil and any(c.sensible for c in perfil.campos_ficha))
-        nombre, contenido = exportar.exportar(conn, s.persona_id, carpeta_archivos, etiquetas, sensibles)
+        nombre, contenido = exportar.exportar(conn, s.persona_id, carpeta_archivos, etiquetas, sensibles,
+                                              con_animales=bool(perfil and "animales" in perfil.modulos))
         return Response(contenido, media_type="application/zip", headers={
             "Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store"})
 

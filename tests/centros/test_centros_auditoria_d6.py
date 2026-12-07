@@ -150,7 +150,8 @@ def test_pantalla_avisa_y_no_anuncia_dosis_de_un_animal_de_baja():
 
     js = (Path(__file__).resolve().parents[2] / "servicios/clinicas-y-centros/programa/centros/web/app.js").read_text(
         encoding="utf-8")
-    assert js.count("r.aviso].filter(Boolean)") == 2  # cita nueva y cita movida enseñan el aviso
+    # cita nueva, cita movida y cita desde la lista de espera enseñan el aviso (repaso del 07/12, en ámbar)
+    assert js.count("r.aviso].filter(Boolean)") == 3
     assert "De baja: ya no se le avisa de ninguna dosis." in js
     assert 'esClinico() && !a.baja ? h("button", { type: "button", class: "pequeno", onclick: () => dialogoPeso(' in js
     assert "res.citas_pendientes" in js

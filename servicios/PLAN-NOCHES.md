@@ -31,8 +31,8 @@ Cuando Juan dice «lanza la noche», Claude:
 | A · Clínicas y centros | 1 | Primera base: datos, agenda, caja, peluquería, estética, dental y facturación | Hecha (verde: base sin pulir) |
 | A | 2 | Pantallas profesionales y Peluquería, Estética y Dental terminados | Hecha (7 de 7; los tres sectores en ✔ salvo VERI*FACTU e impuestos; queda P5 y N23 por revisión humana; [informe](../docs/informes/2026-12-04.md)) |
 | A | 3 | Cierre de lo común (copias, importar, lista de espera, QR, informes, gastos, correo) y Fisio | Hecha (7 de 7; lo común en ✔ salvo VERI*FACTU; Fisio en ✔ salvo VERI*FACTU; 4 de 8 sectores completos; queda P5 por revisión humana; [informe](../docs/informes/2026-12-05.md)) |
-| A | 4 | Psicología y Nutrición terminados, y cifrado (D-042) | D0 a D3 hechas el 06/12 por las tandas de recuperación; D4 a D6 el 06/12 |
-| A | 5 | Veterinaria terminada | Lanzada el 06/12 (V1 a V3 en docs/21) |
+| A | 4 | Psicología y Nutrición terminados, y cifrado (D-042) | Hecha (7 de 7, D0 a D6, recuperada el 06/12 tras una noche sin créditos; cifrado de D-042 hecho salvo la base, que va con el instalador; Psicología y Nutrición en ✔ salvo VERI*FACTU; [informe](../docs/informes/2026-12-07.md)) |
+| A | 5 | Veterinaria terminada | Hecha (3 de 3, V1 a V3; Veterinaria en ✔ salvo VERI*FACTU; 7 de 8 sectores completos; queda P5 por revisión humana; [informe](../docs/informes/2026-12-07.md)) |
 | A | 6 | Fit terminado (clases, reservas online, cuotas y remesas SEPA) | Sin lanzar |
 | A | 7 | VERI*FACTU (con los PDF de la AEAT), instalador y lo común que quede | Sin lanzar |
 | A | 8 y siguientes | Auditoría completa de los ocho contra TERMINADO.md y arreglos, hasta que todo esté en ✔ | Sin lanzar |

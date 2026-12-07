@@ -1,39 +1,45 @@
 ---
 tipo: "mapa"
 comunidad: 14
-miembros: 22
-cohesion: 0.25
+miembros: 24
+cohesion: 0.19
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 14 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
+# Comunidad 14 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo
 
-22 nodos agrupados por el algoritmo de Louvain. Cohesión 0.25.
+24 nodos agrupados por el algoritmo de Louvain. Cohesión 0.19.
 
 ## Documentos
 
-- [[precedents/oficina/encargos/2026-11/2026-11-17-acta-de-proteccion-de-la-ia-y-examen-de-50-casos-6sxjn|Acta de protección de la IA y examen de 50 casos]]
-- [[precedents/oficina/chats/ia-y-evaluacion|Conversaciones con IA y evaluación]]
-- [[precedents/oficina/encargos/2026-11/2026-11-17-reunion-ia-y-evaluacion-y-seguridad-zyn2w|Reunión: IA y evaluación y Seguridad]]
-- [[precedents/oficina/chats/ceo-digital|Conversaciones con CEO digital]]
-- [[precedents/oficina/chats/registro-de-decisiones|Conversaciones con Registro de decisiones]]
-- [[docs/10-plan-12-semanas|Plan de construcción · 18/11/2026 → 12/02/2027]]
-- [[precedents/oficina/chats/bibliotecario|Conversaciones con Bibliotecario]]
-- [[precedents/oficina/chats/plan-y-seguimiento|Conversaciones con Plan y seguimiento]]
-- [[processes/examenes-puestos/back/salidas/c3-B|Listado de expedientes lento para la demo · respuesta de Backend (back)]]
-- [[precedents/oficina/encargos/2026-11/2026-11-27-propuestas-de-entradas-para-decisions-md-l4uc4|Propuestas de entradas para DECISIONS.md]]
-- [[processes/examenes-puestos/back/salidas/c3-A|Listado de expedientes lento: propuesta para la demo]]
-- [[processes/examenes-puestos/dat/salidas/c3-B|Datos de prueba (dat) · Respuesta al encargo sobre los 5 casos de reserva fallados]]
-- [[processes/examenes-puestos/calj/salidas/c2-A|Criterio de aceptación · Pantalla de aprobación del parte (demo, datos inventados)]]
-- [[precedents/oficina/chats/seguridad|Conversaciones con Seguridad]]
-- [[processes/examenes-puestos/calj/salidas/c2-B|Criterios de aceptación: pantalla de aprobación del parte (demo con datos inventados)]]
-- [[processes/examenes-puestos/dat/salidas/c3-A|Banco de reserva: 5 fallos del modelo. Propuesta de Datos de prueba (dat)]]
+- [[knowledge/agentes/leg|Legal y privacidad]]
+- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
+- [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
+- [[knowledge/agentes/cump|Cumplimiento normativo]]
+- [[docs/fuentes/Marco_Integral_Legal_Ciberseguridad_IA_Espana_UE_2026-11-16|Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16]]
+- [[processes/examenes-puestos/leg/salidas/c2-B|¿Es de alto riesgo el sistema de apertura de siniestros? · Correduría Ejemplo, S.L.]]
+- [[governance/legal/borradores/04-anexo-uso-ia|Anexo de uso de inteligencia artificial · BORRADOR PARA ABOGADO]]
+- [[processes/examenes-puestos/leg/salidas/c1-B|Registro de actividades de tratamiento · Apertura de siniestros con Correduría Ejemplo, S.L. (inventada)]]
+- [[processes/examenes-puestos/leg/salidas/c2-A|¿Es de «alto riesgo» el sistema de apertura de siniestros? Respuesta para revisar con el abogado]]
+- [[processes/examenes-puestos/leg/salidas/c1-A|Borrador: entrada del registro de actividades de tratamiento (RAT). Piloto de apertura de siniestros con Correduría Ejemplo]]
+- [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
+- [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
+- [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
+- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
+- [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
 
-## Decisiones
+## Especialistas
 
-- [[knowledge/grafo/decisiones/D-012|D-012 · Las propuestas de cambios de Claude se aceptan solas]]
-- [[knowledge/grafo/decisiones/D-013|D-013 · Conocimiento y catálogo de procesos generados desde datos]]
-- [[knowledge/grafo/decisiones/D-017|D-017 · La oficina se vuelca cada noche a GitHub y las automatizaciones van por GitHub Actions]]
-- [[knowledge/grafo/decisiones/D-014|D-014 · Adelantar un prototipo mínimo del motor de procesos]]
-- [[knowledge/grafo/decisiones/D-016|D-016 · Vista 3D de la oficina de agentes con Three.js]]
+- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/UE-RIA-OMNIBUS|UE-RIA-OMNIBUS · Reglamento (UE) 2026/1744 (ómnibus digital sobre IA), que modifica el Reglamento (UE) 2024/1689]]
+- [[knowledge/grafo/fuentes/RGPD-2016-679|RGPD-2016-679 · Reglamento (UE) 2016/679, General de Protección de Datos]]
+- [[knowledge/grafo/fuentes/DORA-2022-2554|DORA-2022-2554 · Reglamento (UE) 2022/2554 (DORA), resiliencia operativa digital del sector financiero]]
+- [[knowledge/grafo/fuentes/NIS2-ES|NIS2-ES · Estado de la transposición de NIS2 en España]]
+- [[knowledge/grafo/fuentes/RIA-ART4-ALFABETIZACION|RIA-ART4-ALFABETIZACION · Reglamento de IA, artículo 4: alfabetización en IA]]
+- [[knowledge/grafo/fuentes/AEPD-RIA-ART5|AEPD-RIA-ART5 · La AEPD recuerda que ya puede actuar ante sistemas de IA]]
+- [[knowledge/grafo/fuentes/ISO-42001|ISO-42001 · ISO/IEC 42001:2023 Sistema de gestión de IA]]
+- [[knowledge/grafo/fuentes/RIA-2024-1689|RIA-2024-1689 · Reglamento (UE) 2024/1689, de inteligencia artificial]]

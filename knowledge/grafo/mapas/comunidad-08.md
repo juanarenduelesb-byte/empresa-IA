@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 8
-miembros: 42
-cohesion: 0.12
+miembros: 46
+cohesion: 0.1
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 8 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Director financiero
 
-42 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
+46 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
 
 ## Documentos
 
@@ -23,9 +23,13 @@ tags:
 - [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
 - [[negocio/_texto/knowledge/administracion-finanzas/hojas/precio-y-caja.xlsx|precio-y-caja.xlsx]]
 - [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
+- [[processes/examenes-puestos/ceo/salidas/c3-B|Encargo: acceso de la tramitadora de Correduría Ejemplo a los expedientes de Ejemplo Mediación]]
+- [[processes/examenes-puestos/ia/salidas/c1-A|Informe de evaluación: instrucciones de extracción del parte, versión nueva frente a la anterior]]
 - [[knowledge/administracion-finanzas/README|Administración y finanzas]]
 - [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
 - [[negocio/finanzas/README|Finanzas]]
+- [[processes/examenes-puestos/ia/salidas/c1-B|Instrucciones de extracción del parte: versión nueva frente a la anterior]]
+- [[processes/examenes-puestos/ceo/salidas/c3-A|Encargo: acceso cruzado de la tramitadora de Correduría Ejemplo (caso inventado)]]
 - [[claude/habilidades/coste-unitario|Coste unitario]]
 - [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
 - [[processes/runbooks/coste-anomalo|Coste anómalo]]

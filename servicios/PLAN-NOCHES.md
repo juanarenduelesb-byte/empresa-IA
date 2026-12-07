@@ -33,7 +33,7 @@ Cuando Juan dice «lanza la noche», Claude:
 | A | 3 | Cierre de lo común (copias, importar, lista de espera, QR, informes, gastos, correo) y Fisio | Hecha (7 de 7; lo común en ✔ salvo VERI*FACTU; Fisio en ✔ salvo VERI*FACTU; 4 de 8 sectores completos; queda P5 por revisión humana; [informe](../docs/informes/2026-12-05.md)) |
 | A | 4 | Psicología y Nutrición terminados, y cifrado (D-042) | Hecha (7 de 7, D0 a D6, recuperada el 06/12 tras una noche sin créditos; cifrado de D-042 hecho salvo la base, que va con el instalador; Psicología y Nutrición en ✔ salvo VERI*FACTU; [informe](../docs/informes/2026-12-07.md)) |
 | A | 5 | Veterinaria terminada | Hecha (3 de 3, V1 a V3; Veterinaria en ✔ salvo VERI*FACTU; 7 de 8 sectores completos; queda P5 por revisión humana; [informe](../docs/informes/2026-12-07.md)) |
-| A | 6 | Fit terminado (clases, reservas online, cuotas y remesas SEPA) | Sin lanzar |
+| A | 6 | Fit terminado (clases, reservas online, cuotas y remesas SEPA) | Lanzada el 07/12 (3 tandas, F1 a F3; ver docs/21) |
 | A | 7 | VERI*FACTU (con los PDF de la AEAT), instalador y lo común que quede | Sin lanzar |
 | A | 8 y siguientes | Auditoría completa de los ocho contra TERMINADO.md y arreglos, hasta que todo esté en ✔ | Sin lanzar |
 | B · Oficios | — | Reformas, Concesionario, Alojamientos y Taller ([lista](oficios/TERMINADO.md)) | Cuando A esté en ✔ |
@@ -54,15 +54,15 @@ Detalle en `docs/21-trabajo-nocturno.md` (tareas B0 a B6). Objetivo: Peluquería
 ## Noche 4 · Psicología y Nutrición (corregida el 05/12)
 Esta sección decía «Psicología y Veterinaria» y la tabla «Nutrición y Psicología»; manda la tabla. Detalle en `docs/21-trabajo-nocturno.md` (tareas D0 a D6): cifrado de D-042, PS1 a PS4, NU1 a NU3, ideas del informe del 05/12 y auditoría. Veterinaria pasa a la noche 5 (VE1 a VE4: cliente con animales, cartilla de vacunas con aviso, quirófano, autorización de cirugía, venta de pienso con IVA).
 
-## Noche 5 · Fit
+## Noche 6 · Fit (antes numerada 5; manda la tabla)
 - FT1 a FT5: clases con plazas, reservas, lista de espera y asistencia; página de reserva para socios en la red del centro; tarifas y cuotas que generan factura; remesa SEPA (pain.008) validada contra el esquema oficial; recibos devueltos; entrenamientos personales.
 - Auditoría con capturas.
 
-## Noche 6 · Lo común que falta
+## Noche 7 · Lo común que falta (antes numerada 6)
 - N14 VERI*FACTU con los PDF de la AEAT (si están); N15 gastos e IVA orientativo; N19 informes; N21 QR para tablets; N7 correo de recordatorio (servidor de correo del cliente, configurable, probado con uno simulado).
 - Propuesta de instalador (D-043) y flujo que genera los instaladores sin firmar.
 
-## Noche 7 y siguientes · Auditoría hasta el ✔
+## Noche 8 y siguientes · Auditoría hasta el ✔
 - Recorrido completo de los ocho sectores como recepcionista y como profesional, con capturas. Cada ✘ o ◐ que quede se arregla esa misma noche o pasa a la siguiente. Se repite hasta que TERMINADO.md esté entero en ✔ (salvo lo que dependa de vosotros).
 
 ## Fases B, C y D

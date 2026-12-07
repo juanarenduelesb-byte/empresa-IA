@@ -1149,12 +1149,12 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             raise DatoNoValido("En este centro las citas no llevan animal.")
         cita_id = agenda.crear_cita(conn, datos.cliente_id, datos.persona_id, datos.servicio_id, datos.inicio,
                                     sala_id=datos.sala_id, notas=datos.notas, animal_id=datos.animal_id)
-        return {"id": cita_id}
+        return {"id": cita_id, "aviso": agenda.coincide_cliente(conn, cita_id)}
 
     @app.patch("/api/citas/{cita_id}")
     def mover(cita_id: int, datos: CitaMover, s: Ses, conn: Conn):
         agenda.mover_cita(conn, cita_id, datos.inicio, persona_id=datos.persona_id, sala_id=datos.sala_id)
-        return {"ok": True}
+        return {"ok": True, "aviso": agenda.coincide_cliente(conn, cita_id)}
 
     @app.post("/api/citas/{cita_id}/anular")
     def anular(cita_id: int, s: Ses, conn: Conn):
@@ -1991,7 +1991,12 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         with db.transaccion(conn):
             animales.cambiar(conn, animal_id, cambios, hoy=_hoy())
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
-        return _animal_completo(conn, animal_id)
+        r = _animal_completo(conn, animal_id)
+        # De baja con citas por venir: no se anulan solas (puede ser un error), pero se dice cuáles quedan (D6).
+        r["citas_pendientes"] = [dict(f) for f in conn.execute(
+            "SELECT id, inicio FROM cita WHERE animal_id = ? AND estado = 'pendiente' AND inicio >= ? ORDER BY inicio",
+            (animal_id, _ahora()))] if cambios.get("baja") else []
+        return r
 
     @app.post("/api/animales/{animal_id}/pesos", status_code=201)
     def nuevo_peso(animal_id: int, datos: PesoNuevo, s: Ses, conn: Conn):

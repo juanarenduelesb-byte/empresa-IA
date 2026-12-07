@@ -253,6 +253,29 @@ def mover_cita(
         )
 
 
+def coincide_cliente(conn: sqlite3.Connection, cita_id: int) -> str | None:
+    """Aviso (no bloquea) si el cliente ya tiene otra cita a la misma hora con otra persona del equipo (D6).
+
+    En peluquería o estética puede ser a propósito (manicura mientras actúa el tinte), así que no se prohíbe;
+    recepción lo ve al guardar. En veterinaria cuenta el animal: dos animales del mismo dueño sí pueden ir a la vez.
+    """
+    c = _cita(conn, cita_id)
+    if c["animal_id"] is not None:
+        filtro, valor = "o.animal_id = ?", c["animal_id"]
+        quien = conn.execute("SELECT nombre FROM animal WHERE id = ?", (c["animal_id"],)).fetchone()["nombre"]
+    else:
+        filtro, valor = "o.cliente_id = ?", c["cliente_id"]
+        quien = conn.execute("SELECT nombre FROM cliente WHERE id = ?", (c["cliente_id"],)).fetchone()["nombre"]
+    otra = conn.execute(
+        f"SELECT o.inicio, o.fin, p.nombre AS persona FROM cita o JOIN persona p ON p.id = o.persona_id"
+        f" WHERE {filtro} AND o.id != ? AND o.estado != 'anulada' AND o.inicio < ? AND o.fin > ?"
+        " ORDER BY o.inicio LIMIT 1", (valor, cita_id, c["fin"], c["inicio"])).fetchone()  # filtro fijo, sin datos
+    if not otra:
+        return None
+    return (f"Ojo: {quien} ya tiene otra cita de {otra['inicio'][11:16]} a {otra['fin'][11:16]} con "
+            f"{otra['persona']}. Si no es a propósito, mueve una de las dos.")
+
+
 def anular_cita(conn: sqlite3.Connection, cita_id: int) -> None:
     with transaccion(conn):
         cita = _cita(conn, cita_id)

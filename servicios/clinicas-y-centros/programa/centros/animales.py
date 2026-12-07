@@ -211,6 +211,8 @@ def _presenta(a: dict, hoy: date) -> dict:
     a["sexo_texto"] = sexo_texto(a)
     a["edad"] = edad(a["fecha_nacimiento"], hoy, a["nacimiento_aprox"])
     a["baja_texto"] = BAJAS.get(a["baja"]) if a["baja"] else None
+    if a["baja"] == "fallecido" and a["sexo"] == "hembra":
+        a["baja_texto"] = "Fallecida"  # «Pipa · Fallecido» chirría (D6)
     return a
 
 

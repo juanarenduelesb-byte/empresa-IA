@@ -398,8 +398,8 @@ function nombreCorto(n) { return n.split(/\s+/)[0]; }
 function mayus(t) { return t ? t[0].toUpperCase() + t.slice(1) : t; }
 
 async function moverCita(c, cambios, texto) {
-  await api("PATCH", `/api/citas/${c.id}`, { inicio: cambios.inicio || c.inicio.slice(0, 16), persona_id: cambios.persona_id, sala_id: cambios.sala_id });
-  avisa(texto || `Cita movida al ${fecha(cambios.inicio || c.inicio)}.`);
+  const r = await api("PATCH", `/api/citas/${c.id}`, { inicio: cambios.inicio || c.inicio.slice(0, 16), persona_id: cambios.persona_id, sala_id: cambios.sala_id });
+  avisa([texto || `Cita movida al ${fecha(cambios.inicio || c.inicio)}.`, r && r.aviso].filter(Boolean).join(" "), !!(r && r.aviso));
 }
 
 // Veterinaria: la cita es de un animal; se nombra el animal y, entre paréntesis, su dueño.
@@ -687,12 +687,12 @@ function dialogoCita(pre) {
     if (!valor(form, "persona_id")) throw new Error("Elige quién atiende la cita.");
     if (conAnimal && !valor(form, "animal_id")) throw new Error("Elige el animal de la cita.");
     const inicio = valor(form, "inicio").slice(0, 16);
-    await api("POST", "/api/citas", {
+    const r = await api("POST", "/api/citas", {
       cliente_id: Number(valor(form, "cliente_id")), servicio_id: Number(valor(form, "servicio_id")),
       persona_id: Number(valor(form, "persona_id")), sala_id: valor(form, "sala_id") ? Number(valor(form, "sala_id")) : null,
       inicio, notas: valor(form, "notas") || null, animal_id: conAnimal ? Number(valor(form, "animal_id")) : null,
     });
-    cierraDialogo(); avisa(`Cita guardada: ${fechaLarga(inicio.slice(0, 10))}, a las ${inicio.slice(11, 16)}.`); estado.dia = inicio.slice(0, 10); muestra("agenda");
+    cierraDialogo(); avisa([`Cita guardada: ${fechaLarga(inicio.slice(0, 10))}, a las ${inicio.slice(11, 16)}.`, r.aviso].filter(Boolean).join(" "), !!r.aviso); estado.dia = inicio.slice(0, 10); muestra("agenda");
   }));
   abreDialogo(form);
 }
@@ -3147,7 +3147,7 @@ async function vistaAnimal(c, animalId, caja, recargaLista) {
   if (esClinico()) bloques.push(bloqueHistoria({ id: a.id, nombre: a.nombre, apellidos: `(${ICONO_ESPECIE[a.especie] ? a.especie_texto.toLowerCase() : ""} de ${c.nombre})`, base: `/api/animales/${a.id}` }));
   const visitas = h("div", { class: "tarjeta" }, h("h2", {}, "Visitas"),
     r.citas.length ? h("ul", { class: "lista-visitas" }, r.citas.slice(0, 12).map((x) => h("li", {}, h("strong", {}, fechaHora(x.inicio)), h("span", { class: "tenue pequeno" }, ` ${x.servicio} · ${x.persona}${x.estado === "no_vino" ? " · no vino" : x.estado === "pendiente" ? " · pendiente" : ""}`))))
-      : h("p", { class: "tenue" }, "Todavía no ha venido."));
+      : h("p", { class: "tenue" }, a.baja ? "Sin visitas apuntadas." : "Todavía no ha venido."));
   bloques.push(visitas);
   caja.replaceChildren(cabecera, h("div", { class: "columnas modulos-ficha" }, bloques));
 }
@@ -3155,7 +3155,7 @@ async function vistaAnimal(c, animalId, caja, recargaLista) {
 function bloquePeso(a, r, alGuardar) {
   const serie = r.pesos.map((p) => ({ fecha: p.fecha, valor: p.peso_kg }));
   const ult = r.pesos[r.pesos.length - 1];
-  const boton = esClinico() ? h("button", { type: "button", class: "pequeno", onclick: () => dialogoPeso(a, null, alGuardar) }, "Apuntar peso") : null;
+  const boton = esClinico() && !a.baja ? h("button", { type: "button", class: "pequeno", onclick: () => dialogoPeso(a, null, alGuardar) }, "Apuntar peso") : null;
   const tabla = r.pesos.length ? h("details", { class: "versiones" }, h("summary", {}, `Todas las pesadas (${r.pesos.length})`),
     h("table", { class: "tabla-tickets" }, h("thead", {}, h("tr", {}, h("th", {}, "Fecha"), h("th", { class: "num" }, "Peso"), h("th", {}, "Quién"), esClinico() ? h("th", { class: "no-imprimir" }, "") : null)),
       h("tbody", {}, [...r.pesos].reverse().map((p) => h("tr", {}, h("td", {}, fecha(p.fecha), p.corrige_id ? h("span", { class: "tenue pequeno" }, " (corregido)") : null, p.nota ? h("span", { class: "tenue pequeno nota-medida" }, p.nota) : null),
@@ -3201,7 +3201,9 @@ function bloqueCartilla(c, a, r, alGuardar) {
         h("td", {}, d.proxima ? fecha(d.proxima) : "—"), h("td", { class: "tenue pequeno" }, d.persona),
         esClinico() ? h("td", { class: "no-imprimir" }, h("button", { type: "button", class: "secundario pequeno", onclick: () => dialogoDosis(a, k, d, alGuardar) }, "Corregir")) : null)))))) : null;
   return h("div", { class: "tarjeta bloque-cartilla" }, h("div", { class: "cabecera-bloque" }, h("h2", {}, "Cartilla"), boton),
-    k.proximas.length ? h("ul", { class: "lista-proximas" }, proximas)
+    // De baja (fallecido, otro dueño o ya no viene): no se anuncia lo que «toca»; queda el historial (D6).
+    a.baja ? h("p", { class: "tenue" }, `De baja: ya no se le avisa de ninguna dosis.${k.dosis.length ? " Su historial de dosis sigue aquí." : ""}`)
+    : k.proximas.length ? h("ul", { class: "lista-proximas" }, proximas)
       : h("div", { class: "vacio-grande" }, h("strong", {}, "Cartilla vacía"), h("span", {}, "Apunta sus vacunas y desparasitaciones (también las que trae en su cartilla de papel): la próxima dosis se calcula sola y sale en «Hoy» cuando toca.")),
     tabla);
 }
@@ -3283,7 +3285,11 @@ function dialogoAnimal(c, r, alGuardar) {
     if (r) datos.baja = valor(form, "baja") || null;
     else if (form.elements.peso_kg) { const p = leeNumero(valor(form, "peso_kg"), "Peso"); if (p !== null) datos.peso_kg = p; }
     const res = r ? await api("PATCH", `/api/animales/${a.id}`, datos) : await api("POST", `/api/clientes/${c.id}/animales`, datos);
-    cierraDialogo(); avisa(r ? "Datos guardados." : `${datos.nombre} dado de alta.`); alGuardar(res);
+    const quedan = (res && res.citas_pendientes) || [];
+    cierraDialogo();
+    if (quedan.length) avisa(`Datos guardados. Ojo: ${datos.nombre} tiene ${plural(quedan.length, "cita pendiente", "citas pendientes")} (la primera, ${fechaCorta(quedan[0].inicio)}): anúlalas desde la agenda si ya no va a venir.`, true);
+    else avisa(r ? "Datos guardados." : `${datos.nombre} dado de alta.`);
+    alGuardar(res);
   }));
   abreDialogo(form);
   form.elements.nombre.focus();

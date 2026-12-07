@@ -204,6 +204,8 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
     recepcion = conn.execute("SELECT id FROM persona WHERE rol = 'recepcion'").fetchone()["id"]
     cortos = [s for s in servicios if s["duracion_min"] <= 60] or servicios
 
+    un_dia = bool({"historia_clinica", "odontograma", "animales"} & set(perfil.modulos))
+
     def llenar_dia(dia: date, por_persona: int) -> list[int]:
         hechas = []
         for prof in profesionales:
@@ -215,8 +217,18 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
                 hueco = agenda.primer_hueco(conn, s["id"], desde, persona_id=prof, dias=1)
                 if not hueco or hueco.inicio[:10] != dia.isoformat():
                     break
-                cita = agenda.crear_cita(conn, rnd.choice(clientes), prof, s["id"], hueco.inicio,
-                                         sala_id=hueco.sala_id)
+                # Nadie está en dos sitios a la vez (D6): el cliente se elige entre los que no tienen otra cita
+                # a esa hora con otra persona del equipo; en clínicas, ni otra ese mismo día (un paciente no va a
+                # tres sesiones de psicología en una mañana). Se pasa al siguiente de la lista sin tirar otra vez
+                # los dados, para que el resto de la demo salga igual.
+                desde_c, hasta_c = (dia.isoformat(), f"{dia.isoformat()}T24") if un_dia else (hueco.inicio, hueco.fin)
+                elegido = clientes.index(rnd.choice(clientes))
+                for k in range(len(clientes)):
+                    cliente = clientes[(elegido + k) % len(clientes)]
+                    if not conn.execute("SELECT 1 FROM cita WHERE cliente_id = ? AND estado != 'anulada'"
+                                        " AND inicio < ? AND fin > ?", (cliente, hasta_c, desde_c)).fetchone():
+                        break
+                cita = agenda.crear_cita(conn, cliente, prof, s["id"], hueco.inicio, sala_id=hueco.sala_id)
                 hechas.append(cita)
                 salto = rnd.choice([0, 0, 15, 30])
                 fin = datetime.fromisoformat(hueco.fin) + timedelta(minutes=salto)
@@ -1410,7 +1422,9 @@ def _demo_veterinaria(conn: sqlite3.Connection, rnd, ahora: datetime) -> None:
     lista = animales.del_mes(conn, hoy)
     if lista:
         animales.marcar_avisado(conn, lista[0]["dosis_id"], recepcion, momento=ahora - timedelta(days=2))
-    ultimo = por_cliente[clientes[-1]][-1]
+    # De un dueño con dos animales (D6): así sus citas son del otro y el de baja no tiene citas ni cirugías
+    # después de su baja (antes era el único animal del último cliente y se quedaba con todas sus citas).
+    ultimo = next(v for v in reversed(por_cliente.values()) if len(v) > 1)[-1]
     animales.cambiar(conn, ultimo, {"baja": "fallecido"}, hoy - timedelta(days=40))
     # Cada cita es de un animal de su dueño (con dos animales, se alternan).
     for f in conn.execute("SELECT id, cliente_id FROM cita ORDER BY id").fetchall():

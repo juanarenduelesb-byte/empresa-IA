@@ -22,7 +22,7 @@ La demo es la **Clínica Veterinaria Demo (inventada)**: 48 clientes con 60 anim
    - **Peso** con gráfica de evolución (los cachorros crecen; los adultos varían poco).
    - **Cartilla** de vacunas y desparasitaciones con la próxima dosis calculada y su estado (vencida, pronto, al día).
    - **Historia** del animal por versiones (solo veterinarios y dirección); sus alergias salen como aviso en cada cita.
-   - Un animal de un cliente está de baja (fallecido): su historia se queda.
+   - Un animal de un cliente está de baja (fallecido): su historia y sus dosis se quedan, pero la cartilla ya no anuncia lo que «toca», no se le apunta peso y no tiene citas después de la baja (su dueño viene con su otro animal). Si das de baja un animal con citas pendientes, el programa te dice cuáles quedan para que las anules.
 5. **Caja:** consultas, vacunas y cirugías con el IVA general, y venta de pienso y antiparasitarios que descuenta stock.
 6. **Gestión** (dirección): **Vacunas y desparasitaciones** (las pautas de la demo son ejemplos y lo dicen), **Consultas y quirófano**, **Servicios** («se hace en el quirófano») y **Productos y stock**.
 

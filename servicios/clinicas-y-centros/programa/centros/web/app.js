@@ -763,8 +763,10 @@ function dialogoDetalleCita(c) {
 function textoEspera(e) {
   return [e.persona ? `con ${e.persona}` : "con cualquiera", e.hasta ? `del ${fecha(e.desde).slice(0, 5)} al ${fecha(e.hasta)}` : `desde el ${fecha(e.desde)}`, e.franja_texto].join(" · ");
 }
+// En veterinaria, el animal delante del dueño: «Toby · Claudia Pérez».
+function quienEspera(e) { return e.animal ? `${e.animal} · ${e.cliente}` : e.cliente; }
 function mensajeHueco(e, inicio) {
-  return `Hola, ${e.cliente.split(" ")[0]}. Se ha quedado libre un hueco el ${fechaLarga(inicio.slice(0, 10))} a las ${inicio.slice(11, 16)} para ${e.servicio.toLowerCase()} en ${estado.cat.centro.nombre}. ¿Te viene bien? Contéstanos y te lo reservamos.`;
+  return `Hola, ${e.cliente.split(" ")[0]}. Se ha quedado libre un hueco el ${fechaLarga(inicio.slice(0, 10))} a las ${inicio.slice(11, 16)} para ${e.servicio.toLowerCase()}${e.animal ? ` de ${e.animal}` : ""} en ${estado.cat.centro.nombre}. ¿Te viene bien? Contéstanos y te lo reservamos.`;
 }
 // WhatsApp con un toque: abre el mensaje listo y apunta que se avisó (nada se envía solo).
 function botonAvisar(e, inicio, alAvisar) {
@@ -778,12 +780,12 @@ function botonAvisar(e, inicio, alAvisar) {
 function dialogoHuecoLibre(hueco, candidatos) {
   const persona = (estado.cat.personas.find((p) => p.id === hueco.persona_id) || {}).nombre || "";
   const fila = (e) => h("li", {},
-    h("div", { class: "quien-espera" }, h("strong", {}, e.cliente), h("span", { class: "tenue pequeno" }, `${e.servicio} · ${e.duracion_min} min · espera desde el ${fecha(e.creado_en.slice(0, 10))}`),
+    h("div", { class: "quien-espera" }, h("strong", {}, quienEspera(e)), h("span", { class: "tenue pequeno" }, `${e.servicio} · ${e.duracion_min} min · espera desde el ${fecha(e.creado_en.slice(0, 10))}`),
       e.nota ? h("span", { class: "pequeno" }, e.nota) : null, e.avisado_en ? h("span", { class: "pequeno tenue" }, `Avisado el ${fecha(e.avisado_en.slice(0, 10))} a las ${e.avisado_en.slice(11, 16)}`) : null),
     h("div", { class: "acciones-espera" }, botonAvisar(e, e.inicio),
       h("button", { type: "button", class: "pequeno", onclick: intenta(async () => {
         await api("POST", `/api/espera/${e.id}/citar`, { inicio: e.inicio, persona_id: e.persona_id_hueco, sala_id: e.sala_id_hueco });
-        cierraDialogo(); avisa(`Cita para ${e.cliente}: ${fechaLarga(e.inicio.slice(0, 10))}, a las ${e.inicio.slice(11, 16)}.`); refrescaVista();
+        cierraDialogo(); avisa(`Cita para ${quienEspera(e)}: ${fechaLarga(e.inicio.slice(0, 10))}, a las ${e.inicio.slice(11, 16)}.`); refrescaVista();
       }) }, "Dar la cita")));
   abreDialogo(h("h2", {}, "Hueco libre"),
     h("div", { class: "hueco-libre" }, h("span", { class: "hora-libre" }, hueco.inicio.slice(11, 16)),
@@ -806,15 +808,15 @@ async function dialogoEspera() {
       && (e.franja === "cualquiera" || (e.franja === "manana") === (x.inicio.slice(11, 16) < "14:00")));
     if (!lista.length) { caja.replaceChildren(h("p", { class: "tenue pequeno" }, "Ahora no hay hueco con lo que pidió. Te lo propongo cuando se anule una cita.")); return; }
     caja.replaceChildren(h("div", { class: "chips" }, lista.map((x) => h("button", { type: "button", class: "chip hueco", onclick: intenta(async () => {
-      if (!(await confirma(`¿Cita para ${e.cliente}?`, [`${fechaLarga(x.inicio.slice(0, 10))}, a las ${x.inicio.slice(11, 16)} · ${e.servicio} con ${x.persona}.`, "Sale de la lista de espera."], "Dar la cita"))) return;
+      if (!(await confirma(`¿Cita para ${quienEspera(e)}?`, [`${fechaLarga(x.inicio.slice(0, 10))}, a las ${x.inicio.slice(11, 16)} · ${e.servicio} con ${x.persona}.`, "Sale de la lista de espera."], "Dar la cita"))) return;
       await api("POST", `/api/espera/${e.id}/citar`, { inicio: x.inicio, persona_id: x.persona_id, sala_id: x.sala_id });
-      avisa(`Cita para ${e.cliente}: ${fechaLarga(x.inicio.slice(0, 10))}, a las ${x.inicio.slice(11, 16)}.`); cierraDialogo(); refrescaVista();
+      avisa(`Cita para ${quienEspera(e)}: ${fechaLarga(x.inicio.slice(0, 10))}, a las ${x.inicio.slice(11, 16)}.`); cierraDialogo(); refrescaVista();
     }) }, h("strong", {}, `${fecha(x.inicio.slice(0, 10)).slice(0, 5)} ${x.inicio.slice(11, 16)}`), ` · ${x.persona}`))));
   });
   const fila = (e) => {
     const caja = h("div", { class: "huecos-espera" });
     return h("li", { class: e.caducada ? "caducada" : null },
-      h("div", { class: "quien-espera" }, h("strong", {}, e.cliente), h("span", { class: "pequeno" }, `${e.servicio} · ${textoEspera(e)}`),
+      h("div", { class: "quien-espera" }, h("strong", {}, quienEspera(e)), h("span", { class: "pequeno" }, `${e.servicio} · ${textoEspera(e)}`),
         e.nota ? h("span", { class: "pequeno tenue" }, e.nota) : null,
         e.caducada ? h("span", { class: "pastilla mal" }, "Ya pasó su fecha") : e.avisado_en ? h("span", { class: "pequeno tenue" }, `Avisado ${plural(e.avisos, "vez", "veces")}, la última el ${fecha(e.avisado_en.slice(0, 10))}`) : null),
       h("div", { class: "acciones-espera" },
@@ -835,9 +837,21 @@ async function dialogoEspera() {
 
 function dialogoApuntarEspera(pre) {
   const cat = estado.cat;
+  // Veterinaria: el apunte es de uno de los animales del cliente, como la cita que saldrá de él (repaso 07/12).
+  const conAnimal = tieneModulo("animales");
+  const selAnimal = h("select", { name: "animal_id", required: true }, h("option", { value: "" }, "Elige primero el cliente"));
+  const cargaAnimales = intenta(async (clienteId) => {
+    const r = await api("GET", `/api/clientes/${clienteId}/animales`);
+    const vivos = r.animales.filter((a) => !a.baja);
+    selAnimal.replaceChildren(h("option", { value: "" }, vivos.length ? "Elige el animal" : "Sin animales: dalo de alta en su ficha"),
+      ...vivos.map((a) => h("option", { value: String(a.id), selected: a.id === pre.animal_id }, `${a.nombre} · ${a.especie_texto}${a.raza ? ` · ${a.raza}` : ""}`)));
+    if (vivos.length === 1) selAnimal.value = String(vivos[0].id);
+  });
+  if (conAnimal && pre.cliente) cargaAnimales(pre.cliente.id);
   const form = h("form", {},
     h("h2", {}, "Apuntar en la lista de espera"),
-    selectorCliente(pre.cliente || null),
+    selectorCliente(pre.cliente || null, conAnimal ? cargaAnimales : null),
+    conAnimal ? h("label", {}, "Animal", selAnimal) : null,
     h("label", {}, "Servicio", h("select", { name: "servicio_id", required: true }, opciones(cat.servicios.map((x) => ({ id: x.id, nombre: `${x.nombre} · ${x.duracion_min} min` })), pre.servicio_id || null, "Elige un servicio"))),
     h("div", { class: "fila" },
       h("label", {}, "Con quién", h("select", { name: "persona_id" }, opciones(cat.personas.filter((p) => p.tiene_agenda), pre.persona_id || null, "Le vale cualquiera"))),
@@ -850,8 +864,10 @@ function dialogoApuntarEspera(pre) {
   form.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
     if (!valor(form, "cliente_id")) throw new Error("Elige el cliente.");
+    if (conAnimal && !valor(form, "animal_id")) throw new Error("Elige el animal.");
     if (!valor(form, "servicio_id")) throw new Error("Elige el servicio.");
     await api("POST", "/api/espera", { cliente_id: Number(valor(form, "cliente_id")), servicio_id: Number(valor(form, "servicio_id")),
+      animal_id: conAnimal ? Number(valor(form, "animal_id")) : null,
       persona_id: valor(form, "persona_id") ? Number(valor(form, "persona_id")) : null, franja: valor(form, "franja"),
       desde: valor(form, "desde"), hasta: valor(form, "hasta") || null, nota: valor(form, "nota") || null });
     cierraDialogo(); avisa("Apuntado en la lista de espera. Te lo propongo cuando se libere un hueco."); refrescaVista();

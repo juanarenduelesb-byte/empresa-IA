@@ -204,6 +204,26 @@ def cambiar(conn: sqlite3.Connection, animal_id: int, datos: dict, hoy: date | N
                      (*cambios.values(), animal_id))
 
 
+def para_cita(conn: sqlite3.Connection, cliente_id: int, animal_id: int | None) -> int:
+    """El animal de una cita (o de un apunte de la lista de espera, o de una cita importada): del cliente y de
+    alta. Sin decirlo, vale el único animal de alta del cliente; con varios (o ninguno), hay que elegir.
+    Repaso del 07/12: la lista de espera y la importación daban citas sin animal en veterinaria."""
+    if animal_id is None:
+        vivos = [f["id"] for f in conn.execute(
+            "SELECT id FROM animal WHERE cliente_id = ? AND baja IS NULL ORDER BY id", (cliente_id,))]
+        if len(vivos) == 1:
+            return vivos[0]
+        if not vivos:
+            raise DatoNoValido("Ese cliente no tiene ningún animal de alta: dalo de alta en su ficha para darle cita.")
+        raise DatoNoValido(f"Ese cliente tiene {len(vivos)} animales de alta: elige el animal de la cita.")
+    a = conn.execute("SELECT cliente_id, nombre, baja FROM animal WHERE id = ?", (animal_id,)).fetchone()
+    if not a or a["cliente_id"] != cliente_id:
+        raise DatoNoValido("Ese animal no es de este cliente.")
+    if a["baja"]:
+        raise DatoNoValido(f"{a['nombre']} está de baja: vuelve a darlo de alta en su ficha para darle cita.")
+    return animal_id
+
+
 def _presenta(a: dict, hoy: date) -> dict:
     a["esterilizado"] = bool(a["esterilizado"])
     a["nacimiento_aprox"] = bool(a["nacimiento_aprox"])

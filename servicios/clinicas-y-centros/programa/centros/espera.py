@@ -43,8 +43,9 @@ def _franja_vale(franja: str, hora: str) -> bool:
 
 def apuntar(conn: sqlite3.Connection, cliente_id: int, servicio_id: int, creado_por: int,
             desde: str, hasta: str | None = None, persona_id: int | None = None, franja: str = "cualquiera",
-            nota: str | None = None, momento: str | None = None) -> int:
-    """Apunta al cliente en la lista. Un cliente no está dos veces esperando el mismo servicio."""
+            nota: str | None = None, momento: str | None = None, animal_id: int | None = None) -> int:
+    """Apunta al cliente en la lista. Un cliente no está dos veces esperando el mismo servicio (en veterinaria,
+    el mismo animal: dos animales del mismo dueño sí)."""
     if franja not in FRANJAS:
         raise DatoNoValido(f"Franja desconocida: «{franja}».")
     d, hs = _dia(desde, "desde"), _dia(hasta, "hasta")
@@ -59,21 +60,22 @@ def apuntar(conn: sqlite3.Connection, cliente_id: int, servicio_id: int, creado_
         agenda._servicio(conn, servicio_id)
         if persona_id is not None:
             agenda._comprobar_persona(conn, persona_id)
-        if conn.execute("SELECT 1 FROM espera WHERE cliente_id = ? AND servicio_id = ? AND estado = 'esperando'",
-                        (cliente_id, servicio_id)).fetchone():
-            raise DatoNoValido("Ese cliente ya está en la lista de espera para ese servicio.")
+        if conn.execute("SELECT 1 FROM espera WHERE cliente_id = ? AND servicio_id = ? AND estado = 'esperando'"
+                        " AND animal_id IS ?", (cliente_id, servicio_id, animal_id)).fetchone():
+            raise DatoNoValido(("Ese animal" if animal_id else "Ese cliente")
+                               + " ya está en la lista de espera para ese servicio.")
         return conn.execute(
             "INSERT INTO espera (cliente_id, servicio_id, persona_id, desde, hasta, franja, nota, creado_en,"
-            " creado_por) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (cliente_id, servicio_id, persona_id, d, hs, franja, nota, momento or _ahora(), creado_por),
+            " creado_por, animal_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (cliente_id, servicio_id, persona_id, d, hs, franja, nota, momento or _ahora(), creado_por, animal_id),
         ).lastrowid
 
 
 SQL_LISTA = (
     "SELECT e.*, TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente, cl.telefono, cl.avisos,"
-    " se.nombre AS servicio, se.duracion_min, se.precio_cent, pe.nombre AS persona"
+    " se.nombre AS servicio, se.duracion_min, se.precio_cent, pe.nombre AS persona, an.nombre AS animal"
     " FROM espera e JOIN cliente cl ON cl.id = e.cliente_id JOIN servicio se ON se.id = e.servicio_id"
-    " LEFT JOIN persona pe ON pe.id = e.persona_id"
+    " LEFT JOIN persona pe ON pe.id = e.persona_id LEFT JOIN animal an ON an.id = e.animal_id"
 )
 
 
@@ -146,16 +148,18 @@ def marcar_avisado(conn: sqlite3.Connection, espera_id: int, momento: str | None
 
 
 def citar(conn: sqlite3.Connection, espera_id: int, inicio: str, persona_id: int, sala_id: int | None = None,
-          momento: str | None = None) -> int:
-    """Da la cita al de la lista (con las reglas de siempre) y lo saca de la lista. Todo o nada."""
+          momento: str | None = None, animal_id: int | None = None) -> int:
+    """Da la cita al de la lista (con las reglas de siempre) y lo saca de la lista. Todo o nada. En veterinaria,
+    `animal_id` es el del apunte (o el que se elige si el apunte es de antes de guardarlo)."""
     with transaccion(conn):
         e = _apunte(conn, espera_id)
         if e["estado"] != "esperando":
             raise DatoNoValido("Ese cliente ya no está en la lista de espera.")
         cita_id = agenda.crear_cita(conn, e["cliente_id"], persona_id, e["servicio_id"], inicio, sala_id=sala_id,
-                                    notas="Desde la lista de espera")
-        conn.execute("UPDATE espera SET estado = 'citado', cita_id = ?, cerrado_en = ? WHERE id = ?",
-                     (cita_id, momento or _ahora(), espera_id))
+                                    notas="Desde la lista de espera", animal_id=animal_id)
+        conn.execute("UPDATE espera SET estado = 'citado', cita_id = ?, cerrado_en = ?,"
+                     " animal_id = IFNULL(animal_id, ?) WHERE id = ?",
+                     (cita_id, momento or _ahora(), animal_id, espera_id))
         return cita_id
 
 

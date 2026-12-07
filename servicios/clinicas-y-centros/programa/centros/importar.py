@@ -315,7 +315,31 @@ def campos(tipo: str, perfil=None) -> list[dict]:
     if tipo == "clientes" and perfil is not None:
         lista += [{"clave": "ficha." + c.clave, "etiqueta": c.etiqueta, "obligatorio": False}
                   for c in perfil.campos_ficha]
+    if tipo == "citas" and _con_animales(perfil):
+        lista.append({"clave": "animal", "etiqueta": "Animal (nombre)", "obligatorio": False})
     return lista
+
+
+# Veterinaria: cada cita es de un animal del cliente (repaso del 07/12: la importación las daba sin animal).
+TITULOS_ANIMAL = ("animal", "mascota", "nombre animal", "nombre mascota", "nombre del animal", "paciente animal")
+
+
+def _con_animales(perfil) -> bool:
+    return perfil is not None and "animales" in perfil.modulos
+
+
+def _animal_importado(conn: sqlite3.Connection, cliente_id: int, nombre: str) -> int:
+    """El animal de la cita importada: por su nombre entre los de alta del cliente, o el único que tenga."""
+    from . import animales
+
+    if not nombre:
+        return animales.para_cita(conn, cliente_id, None)
+    iguales = [f["id"] for f in conn.execute("SELECT id, nombre FROM animal WHERE cliente_id = ? AND baja IS NULL",
+                                             (cliente_id,)) if normaliza(f["nombre"]) == normaliza(nombre)]
+    if len(iguales) != 1:
+        raise DatoNoValido(f"El cliente no tiene {'un solo' if iguales else 'ningún'} animal de alta que se llame"
+                           f" «{nombre}»: dalo de alta en su ficha (o corrige el nombre).")
+    return iguales[0]
 
 
 def analizar(contenido_base64: str, nombre: str, hoja: str | None = None, perfil=None) -> dict:
@@ -329,6 +353,11 @@ def analizar(contenido_base64: str, nombre: str, hoja: str | None = None, perfil
             if normaliza(t) in (normaliza(c.etiqueta), c.clave.replace("_", " ")) \
                     and i not in sugerencias["clientes"].values():
                 sugerencias["clientes"]["ficha." + c.clave] = i
+    if _con_animales(perfil):
+        for i, t in enumerate(titulos):
+            if normaliza(t) in TITULOS_ANIMAL and i not in sugerencias["citas"].values():
+                sugerencias["citas"]["animal"] = i
+                break
     # El tipo más probable: el que reconoce más columnas (en empate, el primero: clientes).
     probable = max(TIPOS, key=lambda t: (len(sugerencias[t]), -TIPOS.index(t)))
     return {
@@ -761,12 +790,12 @@ def _dar_cita(conn: sqlite3.Connection, d: dict) -> int:
         for sala in salas:
             try:
                 return agenda.crear_cita(conn, d["cliente_id"], d["persona_id"], d["servicio_id"], d["inicio"],
-                                         sala_id=sala, notas=d["notas"])
+                                         sala_id=sala, notas=d["notas"], animal_id=d.get("animal_id"))
             except ErrorCentro as e:
                 ultimo = e
         raise ultimo or DatoNoValido("El servicio necesita sala y el centro no tiene ninguna.")
     return agenda.crear_cita(conn, d["cliente_id"], d["persona_id"], d["servicio_id"], d["inicio"],
-                             sala_id=d["sala_id"], notas=d["notas"])
+                             sala_id=d["sala_id"], notas=d["notas"], animal_id=d.get("animal_id"))
 
 
 def vista(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas: dict[str, int],
@@ -824,6 +853,8 @@ def _vista(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas
                 datos = _producto(celdas)
             elif tipo == "citas":
                 datos = _cita(celdas, buscador, equipo, ahora)
+                if _con_animales(perfil):
+                    datos["animal_id"] = _animal_importado(conn, datos["cliente_id"], celdas.get("animal", ""))
             elif tipo == "ventas":
                 datos = _venta(celdas, buscador, ahora[:10])
             else:

@@ -133,12 +133,14 @@ class EsperaNueva(_Entrada):
     hasta: str | None = Field(default=None, max_length=10)
     franja: Literal["cualquiera", "manana", "tarde"] = "cualquiera"
     nota: str | None = Field(default=None, max_length=300)
+    animal_id: int | None = None  # veterinaria: de qué animal es (con uno solo de alta, ese)
 
 
 class EsperaCita(_Entrada):
     inicio: str = Field(max_length=16)
     persona_id: int
     sala_id: int | None = None
+    animal_id: int | None = None  # veterinaria: si el apunte no lo dice (apuntes de antes del 07/12)
 
 
 class Arranque(_Entrada):
@@ -1140,11 +1142,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         if "animales" in perfil.modulos:  # veterinaria: cada cita es de un animal del cliente, que esté de alta
             if datos.animal_id is None:
                 raise DatoNoValido("Elige el animal de la cita (o dalo de alta en la ficha del cliente).")
-            a = conn.execute("SELECT cliente_id, nombre, baja FROM animal WHERE id = ?", (datos.animal_id,)).fetchone()
-            if not a or a["cliente_id"] != datos.cliente_id:
-                raise DatoNoValido("Ese animal no es de este cliente.")
-            if a["baja"]:
-                raise DatoNoValido(f"{a['nombre']} está de baja: vuelve a darlo de alta en su ficha para darle cita.")
+            animales.para_cita(conn, datos.cliente_id, datos.animal_id)
         elif datos.animal_id is not None:
             raise DatoNoValido("En este centro las citas no llevan animal.")
         cita_id = agenda.crear_cita(conn, datos.cliente_id, datos.persona_id, datos.servicio_id, datos.inicio,
@@ -1170,10 +1168,20 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def ver_espera(s: Ses, conn: Conn):
         return {"espera": espera.lista(conn, datetime.now().date().isoformat())}
 
+    def _animal_espera(conn: sqlite3.Connection, cliente_id: int, animal_id: int | None) -> int | None:
+        """Veterinaria: la cita que sale de la lista de espera también es de un animal del cliente, de alta
+        (repaso del 07/12: antes salía sin animal, sin sus alergias ni su autorización de cirugía)."""
+        if "animales" in con_perfil().modulos:
+            return animales.para_cita(conn, cliente_id, animal_id)
+        if animal_id is not None:
+            raise DatoNoValido("En este centro las citas no llevan animal.")
+        return None
+
     @app.post("/api/espera", status_code=201)
     def apuntar_espera(datos: EsperaNueva, s: Ses, conn: Conn):
+        animal_id = _animal_espera(conn, datos.cliente_id, datos.animal_id)
         eid = espera.apuntar(conn, datos.cliente_id, datos.servicio_id, s.persona_id, datos.desde, datos.hasta,
-                             datos.persona_id, datos.franja, datos.nota)
+                             datos.persona_id, datos.franja, datos.nota, animal_id=animal_id)
         return {"id": eid}
 
     @app.get("/api/espera/candidatos")
@@ -1188,7 +1196,14 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.post("/api/espera/{espera_id}/citar", status_code=201)
     def espera_citar(espera_id: int, datos: EsperaCita, s: Ses, conn: Conn):
-        return {"id": espera.citar(conn, espera_id, datos.inicio, datos.persona_id, datos.sala_id)}
+        apunte = conn.execute("SELECT cliente_id, animal_id FROM espera WHERE id = ?", (espera_id,)).fetchone()
+        animal_id = None
+        if apunte is not None:
+            if datos.animal_id is not None and apunte["animal_id"] not in (None, datos.animal_id):
+                raise DatoNoValido("El apunte de la lista de espera es de otro animal.")
+            animal_id = _animal_espera(conn, apunte["cliente_id"], apunte["animal_id"] or datos.animal_id)
+        cita_id = espera.citar(conn, espera_id, datos.inicio, datos.persona_id, datos.sala_id, animal_id=animal_id)
+        return {"id": cita_id, "aviso": agenda.coincide_cliente(conn, cita_id)}
 
     @app.post("/api/espera/{espera_id}/quitar")
     def espera_quitar(espera_id: int, s: Ses, conn: Conn):

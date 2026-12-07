@@ -1431,6 +1431,11 @@ def _demo_veterinaria(conn: sqlite3.Connection, rnd, ahora: datetime) -> None:
         suyos = [a for a in por_cliente.get(f["cliente_id"], []) if a != ultimo] or por_cliente.get(f["cliente_id"])
         if suyos:
             conn.execute("UPDATE cita SET animal_id = ? WHERE id = ?", (suyos[f["id"] % len(suyos)], f["id"]))
+    # Y cada apunte de la lista de espera (repaso del 07/12: así «Dar la cita» la da al animal apuntado).
+    for f in conn.execute("SELECT id, cliente_id FROM espera ORDER BY id").fetchall():
+        suyos = [a for a in por_cliente.get(f["cliente_id"], []) if a != ultimo]
+        if suyos:
+            conn.execute("UPDATE espera SET animal_id = ? WHERE id = ?", (suyos[0], f["id"]))
     _cirugia_de_hoy(conn, ahora, profesionales, recepcion, ultimo)
     # Autorización de cirugía y anestesia (VE3) firmada antes de cada intervención, menos la próxima cirugía (para
     # que se vea el aviso «Falta firmar» en la agenda y en «Hoy»).

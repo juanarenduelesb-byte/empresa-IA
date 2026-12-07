@@ -40,7 +40,7 @@ Las tareas M van en orden; cada una es una tanda. Las X empiezan cuando M8 está
 - [x] M8 · Cierre de las mejoras (depende de M1 a M7). Añade a `tests/test_calidad_agentes.py` la prueba `test_cierre_mejoras_todos_los_activos_en_fase_1_1` (todos los activos de D-026 con `revision="fase-1.1"`); repaso crítico de los 22 con ojo de revisor que no los escribió (texto copiado entre puestos, ejemplos que no son del oficio, huecos de §6.2 cubiertos de verdad y no solo con la palabra); comprueba que la oficina pasa la rúbrica al agente (abre `oficina/index.html` con Chromium y mira que `agentContext` de un puesto lleva sus plantillas); `comprobar.sh` en verde.
 - [x] X0 · Banco de casos, primera mitad (depende de M8): `back`, `bib`, `calj`, `ceo`, `cfo`, `comj`, `dat`, `exito`, `ia`, `ingj`, `int`. Ver §4.1.
 - [x] X0b · Banco de casos, segunda mitad (depende de M8): `kpi`, `leg`, `ops`, `pmo`, `proj`, `prop`, `pros`, `prov`, `sec`, `seg`, `ux`. Ver §4.1.
-- [~] (en curso, 06/12 23:37, retomada; hechos `back`, `bib`, `calj` y `ceo`) X1 · Generar salidas (depende de X0 y X0b): `back`, `bib`, `calj`, `ceo`, `cfo`, `comj`. Ver §4.2.
+- [~] (en curso, 07/12 07:08, retomada en tanda de recuperación; hechos `back`, `bib`, `calj` y `ceo`) X1 · Generar salidas (depende de X0 y X0b): `back`, `bib`, `calj`, `ceo`, `cfo`, `comj`. Ver §4.2.
 - [~] (en curso, 07/12 00:17, retomada; hechos `dat`, `exito`, `ia` e `ingj`) X2 · Generar salidas: `dat`, `exito`, `ia`, `ingj`, `int`, `kpi`. Ver §4.2.
 - [x] X3 · Generar salidas: `leg`, `ops`, `pmo`, `proj`, `prop`. Ver §4.2.
 - [ ] X4 · Generar salidas: `pros`, `prov`, `sec`, `seg`, `ux`. Ver §4.2.

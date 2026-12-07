@@ -1,21 +1,37 @@
 ---
 tipo: "mapa"
 comunidad: 16
-miembros: 6
-cohesion: 0.47
+miembros: 18
+cohesion: 0.23
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 16 · processes/examenes-puestos · Expedientes de siniestro abiertos: tabla, migración, endpoint y pruebas y Expedientes de siniestro abiertos: tabla, migración, endpoint y pruebas
+# Comunidad 16 · processes/examenes-puestos · Arquitecto de procesos y Arquitecto de procesos
 
-6 nodos agrupados por el algoritmo de Louvain. Cohesión 0.47.
+18 nodos agrupados por el algoritmo de Louvain. Cohesión 0.23.
 
 ## Documentos
 
-- [[processes/examenes-puestos/back/salidas/c1-A|Expedientes de siniestro abiertos: tabla, migración, endpoint y pruebas]]
-- [[processes/examenes-puestos/back/salidas/c1-B|Expedientes de siniestro abiertos: tabla, migración, endpoint y pruebas]]
-- [[processes/examenes-puestos/back/salidas/c2-B|Partes duplicados en el portal simulado: arreglo y qué hacer con los duplicados]]
-- [[processes/examenes-puestos/back/salidas/c2-A|Partes duplicados al registrar en el portal de la aseguradora]]
-- [[processes/examenes-puestos/ingj/salidas/c3-B|No salto la prueba: es una fuga real entre clientes, no una prueba inestable]]
-- [[processes/examenes-puestos/ingj/salidas/c3-A|Prueba de aislamiento en rojo: no la salto, y propongo arreglar el fallo antes de la demo]]
+- [[knowledge/agentes/proj|Arquitecto de procesos]]
+- [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
+- [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
+- [[processes/examenes-puestos/proj/salidas/c1-B|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo (inventada)]]
+- [[processes/examenes-puestos/proj/salidas/c3-B|Correduría Ejemplo (inventada) · Respuesta a la petición del director]]
+- [[processes/examenes-puestos/proj/salidas/c1-A|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo]]
+- [[processes/examenes-puestos/proj/salidas/c2-A|Proceso nuevo: «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
+- [[processes/templates/proceso-cliente|<sector> · <proceso>]]
+- [[processes/examenes-puestos/proj/salidas/c3-A|Proceso de partes de siniestro · Correduría Ejemplo (inventada)]]
+- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
+- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
+- [[processes/examenes-puestos/proj/salidas/c2-B|Proceso nuevo (TO-BE): «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
+
+## Habilidades
+
+- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/INT-ATLAS|INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue]]
+- [[knowledge/grafo/fuentes/BPMN-OMG|BPMN-OMG · BPMN 2.0.2 (ISO/IEC 19510)]]
+- [[knowledge/grafo/fuentes/PM-MANIFESTO|PM-MANIFESTO · Process Mining Manifesto]]

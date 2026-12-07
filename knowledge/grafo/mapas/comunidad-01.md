@@ -1,82 +1,111 @@
 ---
 tipo: "mapa"
 comunidad: 1
-miembros: 89
-cohesion: 0.07
+miembros: 118
+cohesion: 0.06
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 1 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
+# Comunidad 1 · knowledge/sectores · Registro de fuentes y Legal y privacidad
 
-89 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
+118 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
 
 ## Documentos
 
 - [[knowledge/fuentes/registro|Registro de fuentes]]
+- [[knowledge/agentes/leg|Legal y privacidad]]
 - [[knowledge/sectores/especialista-sectorial|Coordinación sectorial y seguros]]
+- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
 - [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
 - [[knowledge/sectores/seguros/excepciones|Catálogo de excepciones al abrir un siniestro]]
+- [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
 - [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
 - [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
+- [[precedents/README|Biblioteca de precedentes]]
 - [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
 - [[knowledge/sectores/seguros/normas|Normas para abrir un siniestro en una correduría]]
+- [[knowledge/agentes/cump|Cumplimiento normativo]]
+- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
 - [[knowledge/sectores/priorizacion|Priorización de sectores]]
-- [[processes/referencia-seguros-apertura-siniestros/README|Seguros · Apertura de siniestros en corredurías (proceso de referencia)]]
 - [[knowledge/sectores/seguros/README|Paquete de dominio · seguros y corredurías]]
+- [[docs/00-negocio|Negocio]]
 - [[knowledge/sectores/README|Sectores]]
+- [[knowledge/identidad/manifiesto|Manifiesto]]
 - [[knowledge/sectores/seguros/glosario-siniestros|Glosario de siniestros]]
+- [[processes/examenes-puestos/leg/salidas/c2-B|¿Es de alto riesgo el sistema de apertura de siniestros? · Correduría Ejemplo, S.L.]]
 - [[governance/legal/borradores/README|Borradores legales para abogado (D1)]]
 - [[processes/examenes-puestos/bib/salidas/c1-A|Ficha de conocimiento: plazo para comunicar un siniestro]]
+- [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
+- [[governance/legal/borradores/04-anexo-uso-ia|Anexo de uso de inteligencia artificial · BORRADOR PARA ABOGADO]]
 - [[governance/legal/borradores/02-encargo-tratamiento|Contrato de encargo del tratamiento (art. 28 RGPD) · BORRADOR PARA ABOGADO]]
+- [[processes/examenes-puestos/leg/salidas/c1-B|Registro de actividades de tratamiento · Apertura de siniestros con Correduría Ejemplo, S.L. (inventada)]]
 - [[processes/examenes-puestos/bib/salidas/c2-B|Consorcio: ¿puede la correduría presentar la solicitud por daños materiales?]]
 - [[processes/examenes-puestos/bib/salidas/c2-A|Consulta al Consorcio en daños materiales: contexto citado e informe de contradicciones]]
 - [[governance/legal/borradores/01-contrato-marco-servicios|Contrato marco de prestación de servicios · BORRADOR PARA ABOGADO]]
+- [[processes/examenes-puestos/leg/salidas/c2-A|¿Es de «alto riesgo» el sistema de apertura de siniestros? Respuesta para revisar con el abogado]]
+- [[processes/examenes-puestos/leg/salidas/c1-A|Borrador: entrada del registro de actividades de tratamiento (RAT). Piloto de apertura de siniestros con Correduría Ejemplo]]
 - [[governance/socios/02-acuerdo-de-socios-puntos|M-003 · Acuerdo de socios: lo que tenéis que decidir]]
 - [[governance/socios/01-marca-esclusa-o-varios|M-002 · ¿Una sola marca: Esclusa o Varios?]]
 - [[governance/socios/03-preguntas-seguro-rc-y-ciber|M-020 · Preguntas para el corredor: responsabilidad civil profesional y ciberriesgos]]
 - [[knowledge/metodologias-transversales/investigar|Protocolo: investigar fuera]]
 - [[knowledge/plantillas/ficha-fuente|Ficha-fuente]]
 - [[governance/legal/borradores/03-acuerdo-confidencialidad|Acuerdo de confidencialidad (mutuo) · BORRADOR PARA ABOGADO]]
-- [[processes/referencia-seguros-apertura-siniestros/casos/README|Casos de prueba: 20 siniestros inventados (C1)]]
+- [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
 - [[governance/socios/README|Decisiones de los socios (borradores)]]
+- [[governance/README|Gobierno, seguridad y legal]]
+- [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
 - [[processes/examenes-puestos/bib/salidas/c1-B|Ficha de conocimiento: plazo para comunicar un siniestro]]
-- [[processes/examenes-puestos/prop/salidas/c3-B|Propuesta Correduría Ejemplo · cambios pedidos por Álvaro]]
-- [[processes/examenes-puestos/prop/salidas/c3-A|Propuesta Correduría Ejemplo (inventada): respuesta al encargo de Álvaro]]
+- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
+- [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
 - [[knowledge/procesos/sectores|Especialistas sectoriales]]
 
 ## Especialistas
 
 - [[knowledge/sectores/especialista-sectorial|Coordinación sectorial y seguros]]
+- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
+- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
 - [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
 - [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
 - [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
 - [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
+- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
 
 ## Fuentes
 
+- [[knowledge/grafo/fuentes/UE-RIA-OMNIBUS|UE-RIA-OMNIBUS · Reglamento (UE) 2026/1744 (ómnibus digital sobre IA), que modifica el Reglamento (UE) 2024/1689]]
+- [[knowledge/grafo/fuentes/DORA-CNMV|DORA-CNMV · Preguntas frecuentes sobre el Reglamento (UE) 2022/2554 (DORA)]]
 - [[knowledge/grafo/fuentes/LCS-50-1980|LCS-50-1980 · Ley 50/1980, de Contrato de Seguro]]
 - [[knowledge/grafo/fuentes/INE-TIC-2026|INE-TIC-2026 · Encuesta sobre el uso de TIC y del comercio electrónico en las empresas, año 2025 y primer trimestre de 2026]]
 - [[knowledge/grafo/fuentes/NIS2-DIRECTIVA|NIS2-DIRECTIVA · Directiva (UE) 2022/2555 (NIS2)]]
+- [[knowledge/grafo/fuentes/RGPD-2016-679|RGPD-2016-679 · Reglamento (UE) 2016/679, General de Protección de Datos]]
+- [[knowledge/grafo/fuentes/DORA-2022-2554|DORA-2022-2554 · Reglamento (UE) 2022/2554 (DORA), resiliencia operativa digital del sector financiero]]
 - [[knowledge/grafo/fuentes/LEY-10-2025|LEY-10-2025 · Ley 10/2025, de 26 de diciembre, por la que se regulan los servicios de atención a la clientela]]
 - [[knowledge/grafo/fuentes/RDL-3-2020|RDL-3-2020 · Real Decreto-ley 3/2020, libro II: distribución de seguros y reaseguros privados]]
 - [[knowledge/grafo/fuentes/RD-287-2021|RD-287-2021 · Real Decreto 287/2021, sobre formación y remisión de la información estadístico-contable de los distribuidores de seguros y reaseguros]]
 - [[knowledge/grafo/fuentes/UNESPA-CONVENIO-2026|UNESPA-CONVENIO-2026 · Convenio entre entidades aseguradoras de automóviles para la indemnización directa de daños materiales a vehículos (refunde CIDE, ASCIDE y CICOS)]]
+- [[knowledge/grafo/fuentes/NIS2-ES|NIS2-ES · Estado de la transposición de NIS2 en España]]
+- [[knowledge/grafo/fuentes/OSS-N8N|OSS-N8N · n8n: Sustainable Use License]]
 - [[knowledge/grafo/fuentes/CCS-SOLICITUD|CCS-SOLICITUD · CCS: solicitud de indemnización por riesgos extraordinarios]]
 - [[knowledge/grafo/fuentes/INT-MARCO|INT-MARCO · Marco integral legal, ciberseguridad e IA (España/UE) 16/11/2026]]
+- [[knowledge/grafo/fuentes/OSS-CAMUNDA|OSS-CAMUNDA · Camunda 8: licencia para Self-Managed]]
 - [[knowledge/grafo/fuentes/RDLEG-8-2004|RDLEG-8-2004 · Real Decreto Legislativo 8/2004, texto refundido de la Ley sobre responsabilidad civil y seguro en la circulación de vehículos a motor]]
 - [[knowledge/grafo/fuentes/CCS-FAQ|CCS-FAQ · CCS: preguntas frecuentes del seguro de riesgos extraordinarios]]
 - [[knowledge/grafo/fuentes/INT-DEC|INT-DEC · Registro de decisiones]]
 - [[knowledge/grafo/fuentes/RD-300-2004|RD-300-2004 · Real Decreto 300/2004, Reglamento del seguro de riesgos extraordinarios]]
+- [[knowledge/grafo/fuentes/RIA-ART4-ALFABETIZACION|RIA-ART4-ALFABETIZACION · Reglamento de IA, artículo 4: alfabetización en IA]]
 - [[knowledge/grafo/fuentes/AEPD-CORREDOR-2018|AEPD-CORREDOR-2018 · AEPD, informe 2018-0151: el corredor de seguros es responsable del tratamiento]]
 - [[knowledge/grafo/fuentes/BAREMO-2026|BAREMO-2026 · Resolución de 3 de febrero de 2026, de la DGSFP, cuantías actualizadas del baremo de tráfico]]
 - [[knowledge/grafo/fuentes/CNMV-DORA-AUTOEVAL|CNMV-DORA-AUTOEVAL · Informe sobre la autoevaluación de la preparación para DORA]]
 - [[knowledge/grafo/fuentes/IDIS-2026|IDIS-2026 · Observatorio del sector sanitario privado 2026]]
 - [[knowledge/grafo/fuentes/LOSSEAR-ART99|LOSSEAR-ART99 · Ley 20/2015, de ordenación, supervisión y solvencia de las entidades aseguradoras y reaseguradoras, art. 99]]
+- [[knowledge/grafo/fuentes/OSS-LANGFUSE|OSS-LANGFUSE · Langfuse (observabilidad de LLM)]]
 - [[knowledge/grafo/fuentes/PL-MA-CORREDURIAS|PL-MA-CORREDURIAS · Fusiones y adquisiciones de corredurías de seguros en España: tendencias y situación en 2025]]
 - [[knowledge/grafo/fuentes/UNO-LOGISTICA|UNO-LOGISTICA · Notas de prensa de UNO, organización empresarial de logística y transporte]]
+- [[knowledge/grafo/fuentes/AEPD-RIA-ART5|AEPD-RIA-ART5 · La AEPD recuerda que ya puede actuar ante sistemas de IA]]
 - [[knowledge/grafo/fuentes/DGSFP-IMPORTES-2024|DGSFP-IMPORTES-2024 · Resolución de la DGSFP de 19/04/2024: actualización de importes de capacidad financiera y RC profesional de los mediadores]]
 - [[knowledge/grafo/fuentes/DGSFP-MEDIACION|DGSFP-MEDIACION · Informe estadístico anual de mediación de seguros 2024]]
+- [[knowledge/grafo/fuentes/ISO-42001|ISO-42001 · ISO/IEC 42001:2023 Sistema de gestión de IA]]
 - [[knowledge/grafo/fuentes/MAQUINARIA-2023-1230|MAQUINARIA-2023-1230 · Reglamento (UE) 2023/1230, relativo a las máquinas]]
 - [[knowledge/grafo/fuentes/MDR-2017-745|MDR-2017-745 · Reglamento (UE) 2017/745, productos sanitarios (en el anexo I del Reglamento de IA)]]
 - [[knowledge/grafo/fuentes/RDLEG-7-2004-CCS|RDLEG-7-2004-CCS · Real Decreto Legislativo 7/2004, texto refundido del Estatuto Legal del Consorcio de Compensación de Seguros]]
@@ -88,7 +117,7 @@ tags:
 - [[knowledge/grafo/fuentes/CNMC-CIDE-2014|CNMC-CIDE-2014 · CNMC, resolución de 25/09/2014, expediente S/0496/13 CIDE]]
 - [[knowledge/grafo/fuentes/CODIGO-CIVIL|CODIGO-CIVIL · Código Civil (Real Decreto de 24 de julio de 1889)]]
 - [[knowledge/grafo/fuentes/EEDS-2025-327|EEDS-2025-327 · Reglamento (UE) 2025/327, Espacio Europeo de Datos de Salud]]
-- [[knowledge/grafo/fuentes/OSS-PROMPTFOO|OSS-PROMPTFOO · promptfoo (evaluación y pruebas adversariales de LLM)]]
+- [[knowledge/grafo/fuentes/RIA-2024-1689|RIA-2024-1689 · Reglamento (UE) 2024/1689, de inteligencia artificial]]
 - [[knowledge/grafo/fuentes/ADCF-MONCLOA-2026|ADCF-MONCLOA-2026 · Autoridad Administrativa Independiente de Defensa del Cliente Financiero: compromiso de retomar la tramitación]]
 - [[knowledge/grafo/fuentes/AEPD-DIRECTRICES-ENCARGO|AEPD-DIRECTRICES-ENCARGO · Directrices para la elaboración de contratos entre responsables y encargados del tratamiento]]
 - [[knowledge/grafo/fuentes/AEPD-INF-2026-0021|AEPD-INF-2026-0021 · AEPD, informe 2026-0021 sobre el anteproyecto de reforma de la Ley 20/2015]]
@@ -104,7 +133,4 @@ tags:
 - [[knowledge/grafo/fuentes/ORDEN-ECO-734-2004|ORDEN-ECO-734-2004 · Orden ECO/734/2004, sobre los departamentos y servicios de atención al cliente y el defensor del cliente de las entidades financieras]]
 - [[knowledge/grafo/fuentes/OWASP-IDOR|OWASP-IDOR · Insecure Direct Object Reference Prevention Cheat Sheet]]
 - [[knowledge/grafo/fuentes/SECRETLINT-ANTHROPIC|SECRETLINT-ANTHROPIC · @secretlint/secretlint-rule-anthropic (README, v13.0.3)]]
-- [[knowledge/grafo/fuentes/UC3M-PACTOS|UC3M-PACTOS · Guía de los tipos de cláusulas en los pactos de socios en S.A. y S.L.]]
-- [[knowledge/grafo/fuentes/CCS-MEDIADOR|CCS-MEDIADOR · Aprendizajes del CCS en la gestión de catástrofes]]
-- [[knowledge/grafo/fuentes/DGT-MANUAL-SEGURO-2026|DGT-MANUAL-SEGURO-2026 · DGT, manual X «Seguro del automóvil»]]
-- [[knowledge/grafo/fuentes/NIS2-ANTEPROYECTO|NIS2-ANTEPROYECTO · Anteproyecto de Ley de Coordinación y Gobernanza de la Ciberseguridad]]
+- … y 4 más

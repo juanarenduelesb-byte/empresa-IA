@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 119
-cohesion: 0.08
+miembros: 134
+cohesion: 0.07
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones
 
-119 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+134 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 
@@ -19,27 +19,31 @@ tags:
 - [[docs/24-base-de-datos|Base de datos (D-023, propuesta)]]
 - [[docs/informes/2026-11-29|Informe de la mañana · 29/11/2026]]
 - [[docs/informes/2026-11-28|Informe de la mañana · 28/11/2026]]
-- [[docs/informes/2026-11-27|Informe de la mañana · 27/11/2026]]
 - [[docs/informes/2026-12-05|Informe de la mañana · 05/12/2026]]
+- [[docs/informes/2026-11-27|Informe de la mañana · 27/11/2026]]
 - [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
 - [[servicios/clinicas-y-centros/TERMINADO|Lista de terminado: Clínicas y centros]]
 - [[docs/31-identidad|Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a)]]
 - [[docs/informes/2026-12-03|Informe de la mañana · 03/12/2026]]
 - [[docs/23-plan-maestro|Plan maestro: la empresa completa, sin que se escape nada]]
+- [[knowledge/estudios/README|Estudios]]
 - [[docs/informes/2026-11-26|Informe de la mañana · 26/11/2026]]
 - [[governance/legal/borradores/06-politica-uso-ia|Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO]]
 - [[servicios/PLAN-NOCHES|Plan de noches: los 17 programas del catálogo, familia a familia]]
 - [[docs/22-plan-hasta-febrero|Plan de trabajo diario · 26/11/2026 → 28/02/2027]]
 - [[servicios/01-por-donde-empezar|Por dónde empezar]]
+- [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]
 - [[docs/25-portal-interno|Portal interno: auditoría de la oficina y distribución propuesta (F1)]]
 - [[knowledge/identidad/README|Identidad de la empresa]]
 - [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
+- [[docs/19-obsidian|Obsidian: el cerebro abierto en tu equipo]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[processes/versiones-instrucciones/README|Versiones de las instrucciones de los agentes (S4b)]]
 - [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
 - [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
-- [[servicios/README|Servicios: programas por sector]]
+- [[negocio/README|Negocio: finanzas y comercial]]
 - [[servicios/clinicas-y-centros/dental/README|Dental]]
+- [[servicios/README|Servicios: programas por sector]]
 - [[servicios/oficios/TERMINADO|Lista de terminado: Oficios]]
 - [[processes/ceo-control-a/README|Banco del Control A: 25 encargos para el CEO limitado (C2)]]
 - [[servicios/clinicas-y-centros/estetica/README|Estética]]
@@ -53,10 +57,11 @@ tags:
 - [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
 - [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
 - [[servicios/clinicas-y-centros/nutricion/README|Nutrición]]
-- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
+- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
 - [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
+- [[Inicio|Inicio · cerebro de Varios]]
 - [[servicios/oficios/taller/README|Taller]]
 - [[docs/informes/README|Informes de la mañana]]
 - [[servicios/clinicas-y-centros/fit/README|Fit]]
@@ -67,8 +72,8 @@ tags:
 - [[servicios/empresas-y-autonomos/README|Empresas y autónomos]]
 - [[servicios/complementos-ia/README|Complementos con IA]]
 - [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
-- [[servicios/clinicas-y-centros/ESTILO|Guía de estilo del programa de centros]]
-- [[docs/fuentes/aeat/README|Documentos oficiales de la AEAT para VERI*FACTU]]
+- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
+- … y 9 más
 
 ## Decisiones
 
@@ -91,6 +96,8 @@ tags:
 - [[knowledge/grafo/decisiones/D-029|D-029 · El trabajo nocturno de Claude sube directo a `main`, sin propuesta de cambios]]
 - [[knowledge/grafo/decisiones/D-035|D-035 · Proveedor de identidad simulado en la API para entrar en local, y espacio interno «Varios» en la semilla]]
 - [[knowledge/grafo/decisiones/D-022|D-022 · Trabajo nocturno de Claude con plan diario e informe de la mañana]]
+- [[knowledge/grafo/decisiones/D-021|D-021 · El cerebro se abre en Obsidian: el repositorio es el vault]]
+- [[knowledge/grafo/decisiones/D-003|D-003 · Obsidian como interfaz humana]]
 - [[knowledge/grafo/decisiones/D-039|D-039 · Carpeta negocio/ para los modelos financieros y el trabajo comercial, convertidos a texto para el cerebro]]
 - [[knowledge/grafo/decisiones/D-007|D-007 · Nombre provisional: Varios]]
 - [[knowledge/grafo/decisiones/D-015|D-015 · Entregables en archivos reales, memoria y Google Drive en la oficina de agentes]]

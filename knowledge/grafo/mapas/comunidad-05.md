@@ -1,98 +1,85 @@
 ---
 tipo: "mapa"
 comunidad: 5
-miembros: 71
-cohesion: 0.06
+miembros: 62
+cohesion: 0.09
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 5 · claude/habilidades · CEO digital y Habilidades de los agentes
+# Comunidad 5 · claude/habilidades · Backend y Plataforma y operaciones
 
-71 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
+62 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
-- [[knowledge/direccion/ceo-digital|CEO digital]]
-- [[claude/habilidades/README|Habilidades de los agentes]]
-- [[knowledge/agentes/exito|Éxito de cliente]]
-- [[knowledge/agentes/pmo|Plan y seguimiento]]
-- [[knowledge/agentes/ceo|CEO digital]]
-- [[knowledge/agentes/prop|Propuestas]]
-- [[knowledge/agentes/kpi|Métricas]]
-- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
-- [[knowledge/agentes/prov|Proveedores]]
-- [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
-- [[knowledge/agentes/ux|Diseño y experiencia]]
-- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
-- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
-- [[processes/examenes-puestos/prop/salidas/c2-A|Caso de negocio del piloto: Correduría Ejemplo (borrador para Juan)]]
-- [[processes/examenes-puestos/pmo/salidas/c1-A|Seguimiento del plan · Semana 7]]
-- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
-- [[claude/habilidades/business-case|Caso de negocio]]
-- [[processes/examenes-puestos/pmo/salidas/c1-B|Seguimiento de la semana 7 · nota del lunes 07/12/2026]]
-- [[claude/habilidades/decision-registro|Entrada de DECISIONS.md]]
-- [[processes/examenes-puestos/prop/salidas/c2-B|Caso de negocio: piloto de apertura de siniestros en Correduría Ejemplo]]
-- [[claude/habilidades/marca-varios|Voz y formato de Varios]]
-- [[processes/examenes-puestos/pmo/salidas/c3-B|Seguimiento semana 6 y decisión de alojamiento: borrador para Álvaro]]
-- [[processes/examenes-puestos/pmo/salidas/c3-A|Nota para Álvaro · semana 6 y alojamiento]]
-- [[claude/habilidades/plan-con-criterio|Plan con responsables y criterio]]
-- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
-- [[claude/habilidades/analisis-opciones|Análisis de opciones para decidir]]
-- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
-- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
-- [[processes/examenes-puestos/exito/salidas/c2-A|Revisión de valor de Correduría Ejemplo (inventada): borrador para Juan]]
-- [[claude/habilidades/ficha-metrica|Ficha de métrica]]
-- [[knowledge/plantillas/ficha-kpi|KPI: <nombre>]]
-- [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
-- [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
-- [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
-- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
-- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
-- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
-- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
-- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
-- [[knowledge/plantillas/entrada-decision|Entrada-decision]]
-- [[processes/examenes-puestos/exito/salidas/c2-B|Revisión trimestral de valor · Correduría Ejemplo (caso inventado)]]
-- [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
-- [[claude/habilidades/raid|Registro RAID]]
-- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
-- [[claude/habilidades/linea-base|Línea base]]
-- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
-- [[claude/habilidades/adr|Decisión de arquitectura]]
-- [[claude/habilidades/financiacion-publica|Financiación pública y ventajas fiscales]]
+- [[knowledge/agentes/back|Backend]]
+- [[knowledge/agentes/ops|Plataforma y operaciones]]
+- [[knowledge/agentes/ingj|Arquitecto técnico]]
+- [[knowledge/agentes/ia|IA y evaluación]]
+- [[knowledge/seguridad-legal/ciberseguridad|Especialista en ciberseguridad]]
+- [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
+- [[knowledge/agentes/int|Integraciones]]
+- [[knowledge/agentes/sec|Seguridad]]
+- [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
+- [[knowledge/ingenieria/backend|Especialista backend]]
+- [[precedents/README|Biblioteca de precedentes]]
+- [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
+- [[knowledge/agentes/dat|Datos de prueba]]
+- [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
+- [[knowledge/procesos/automatizacion|Especialista en automatización]]
+- [[knowledge/ingenieria/evaluacion-ia|Especialista en evaluación de IA]]
+- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
+- [[processes/examenes-puestos/ops/salidas/c1-A|Plan de copias y restauración · base de datos del piloto]]
+- [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
+- [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
+- [[processes/examenes-puestos/ops/salidas/c1-B|Plan de copias y restauración · BD del piloto (PostgreSQL en Docker Compose)]]
+- [[integrations/catalog/README|Catálogo de integraciones]]
+- [[processes/examenes-puestos/ops/salidas/c3-A|Producción lenta antes de la demo: propuesta de Plataforma y operaciones]]
+- [[claude/habilidades/pruebas|Pruebas antes que código]]
+- [[claude/habilidades/spec-tecnica|Especificación para Claude Code]]
+- [[claude/habilidades/modelo-amenazas|Modelo de amenazas]]
+- [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
+- [[processes/examenes-puestos/ops/salidas/c2-A|Postmortem: corte de la demo de Correduría Ejemplo]]
+- [[processes/examenes-puestos/ops/salidas/c2-B|Postmortem: corte de la demo de Correduría Ejemplo (05/12/2026)]]
+- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
+- [[processes/examenes-puestos/ops/salidas/c3-B|Demo con Correduría Ejemplo: plan para la próxima hora]]
+- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
+- [[claude/habilidades/ficha-integracion|Ficha de integración]]
+- [[claude/habilidades/modelo-datos|Modelo de datos]]
+- [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-007|D-007 · Nombre provisional: Varios]]
+- [[knowledge/grafo/decisiones/D-005|D-005 · Aislamiento multi-cliente]]
+- [[knowledge/grafo/decisiones/D-004|D-004 · PostgreSQL como fuente operativa]]
 
 ## Especialistas
 
-- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
-
-## Habilidades
-
-- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
-- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
-- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
-- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
-- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
-- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
-- [[claude/habilidades/linea-base|Línea base]]
-- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
-- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
-- [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
-- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
-- [[claude/habilidades/raid|Registro RAID]]
-- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
-- [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
-- [[claude/habilidades/adr|Decisión de arquitectura]]
-- [[claude/habilidades/financiacion-publica|Financiación pública y ventajas fiscales]]
-- [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
+- [[knowledge/procesos/automatizacion|Especialista en automatización]]
+- [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
+- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
+- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
 
 ## Fuentes
 
+- [[knowledge/grafo/fuentes/INT-ATLAS|INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue]]
 - [[knowledge/grafo/fuentes/INT-GUIA|INT-GUIA · Guía de Arranque v1.4 (diseño cerrado)]]
-- [[knowledge/grafo/fuentes/LEY-ACCESIBILIDAD-11-2023|LEY-ACCESIBILIDAD-11-2023 · Ley 11/2023 (accesibilidad de productos y servicios, transpone la Directiva (UE) 2019/882)]]
-- [[knowledge/grafo/fuentes/NNG-HEURISTICAS|NNG-HEURISTICAS · 10 heurísticas de usabilidad (Jakob Nielsen)]]
-- [[knowledge/grafo/fuentes/W3C-WCAG22|W3C-WCAG22 · Web Content Accessibility Guidelines (WCAG) 2.2]]
+- [[knowledge/grafo/fuentes/DORA-CNMV|DORA-CNMV · Preguntas frecuentes sobre el Reglamento (UE) 2022/2554 (DORA)]]
+- [[knowledge/grafo/fuentes/ENS-RD311|ENS-RD311 · Real Decreto 311/2022, Esquema Nacional de Seguridad]]
+- [[knowledge/grafo/fuentes/ISO-27001|ISO-27001 · ISO/IEC 27001:2022 (transición desde 2013 terminada el 31/10/2025)]]
+- [[knowledge/grafo/fuentes/OSS-N8N|OSS-N8N · n8n: Sustainable Use License]]
+- [[knowledge/grafo/fuentes/OWASP-LLM-2025|OWASP-LLM-2025 · OWASP Top 10 for LLM Applications 2025]]
+- [[knowledge/grafo/fuentes/AEPD-AGENTICA|AEPD-AGENTICA · Inteligencia artificial agéntica desde la perspectiva de protección de datos]]
+- [[knowledge/grafo/fuentes/OSS-CAMUNDA|OSS-CAMUNDA · Camunda 8: licencia para Self-Managed]]
+- [[knowledge/grafo/fuentes/OTEL-GENAI|OTEL-GENAI · OpenTelemetry: convenciones semánticas para IA generativa]]
+- [[knowledge/grafo/fuentes/IETF-IDEMPOTENCY|IETF-IDEMPOTENCY · The Idempotency-Key HTTP Header Field (borrador 07)]]
+- [[knowledge/grafo/fuentes/PG-RLS|PG-RLS · Recomendaciones de seguridad a nivel de fila para SaaS multicliente]]
+- [[knowledge/grafo/fuentes/DORA-DEVOPS|DORA-DEVOPS · Métricas DORA de entrega de software (DevOps Research and Assessment)]]
+- [[knowledge/grafo/fuentes/GOOGLE-SRE|GOOGLE-SRE · Site Reliability Engineering (libros de Google SRE)]]
+- [[knowledge/grafo/fuentes/OSS-LANGFUSE|OSS-LANGFUSE · Langfuse (observabilidad de LLM)]]
+- [[knowledge/grafo/fuentes/OSS-TEMPORAL|OSS-TEMPORAL · Temporal (motor de ejecución duradera)]]
+- [[knowledge/grafo/fuentes/TWELVE-FACTOR|TWELVE-FACTOR · The Twelve-Factor App]]
+- [[knowledge/grafo/fuentes/OSS-DOCLING|OSS-DOCLING · Docling (conversión de documentos)]]
+- [[knowledge/grafo/fuentes/OSS-PRESIDIO|OSS-PRESIDIO · Microsoft Presidio (detección y anonimización de datos personales)]]
+- [[knowledge/grafo/fuentes/OSS-SPIFF|OSS-SPIFF · SpiffWorkflow (motor BPMN/DMN en Python)]]

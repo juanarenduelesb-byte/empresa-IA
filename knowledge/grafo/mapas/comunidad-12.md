@@ -7,47 +7,53 @@ tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 12 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
+# Comunidad 12 · processes/examenes-puestos · D-011 · Construir primero, clientes desde el 15/02/2027 y Jefe comercial
 
 36 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
 
 ## Documentos
 
-- [[precedents/oficina/encargos/2026-11/2026-11-17-acta-de-proteccion-de-la-ia-y-examen-de-50-casos-6sxjn|Acta de protección de la IA y examen de 50 casos]]
-- [[precedents/oficina/chats/ia-y-evaluacion|Conversaciones con IA y evaluación]]
-- [[precedents/oficina/encargos/2026-11/2026-11-17-reunion-ia-y-evaluacion-y-seguridad-zyn2w|Reunión: IA y evaluación y Seguridad]]
-- [[docs/17-cerebro-y-procesos|17 · Cerebro, conocimiento y procesos: auditoría e informe]]
-- [[precedents/oficina/chats/ceo-digital|Conversaciones con CEO digital]]
-- [[docs/10-plan-12-semanas|Plan de construcción · 18/11/2026 → 12/02/2027]]
-- [[precedents/oficina/chats/registro-de-decisiones|Conversaciones con Registro de decisiones]]
-- [[precedents/oficina/chats/bibliotecario|Conversaciones con Bibliotecario]]
-- [[precedents/oficina/chats/plan-y-seguimiento|Conversaciones con Plan y seguimiento]]
-- [[processes/examenes-puestos/exito/salidas/c1-B|Plan de éxito · Correduría Ejemplo (inventada) · piloto de 6 semanas]]
-- [[precedents/oficina/encargos/2026-11/2026-11-27-propuestas-de-entradas-para-decisions-md-l4uc4|Propuestas de entradas para DECISIONS.md]]
-- [[processes/examenes-puestos/ingj/salidas/c2-B|Especificación técnica: alta de siniestro recibido por correo]]
-- [[processes/examenes-puestos/exito/salidas/c1-A|Plan de éxito · Correduría Ejemplo · Piloto de 6 semanas]]
-- [[processes/examenes-puestos/exito/salidas/c3-A|Cierre del piloto de práctica · Correduría Ejemplo (inventada)]]
-- [[processes/examenes-puestos/dat/salidas/c3-B|Datos de prueba (dat) · Respuesta al encargo sobre los 5 casos de reserva fallados]]
-- [[claude/habilidades/acta-reunion|Acta de reunión]]
-- [[processes/examenes-puestos/ingj/salidas/c2-A|Especificación técnica · Alta de siniestro desde el conector del buzón]]
-- [[processes/examenes-puestos/calj/salidas/c2-A|Criterio de aceptación · Pantalla de aprobación del parte (demo, datos inventados)]]
-- [[processes/examenes-puestos/ia/salidas/c3-B|Respuesta al encargo: demasiados casos «a persona» en la demo]]
-- [[processes/examenes-puestos/pmo/salidas/c2-A|Semana 8: tareas para la pantalla de aprobación del parte]]
-- [[precedents/oficina/chats/seguridad|Conversaciones con Seguridad]]
-- [[processes/examenes-puestos/pmo/salidas/c2-B|Semana 8 en tareas: pantalla de aprobación del tramitador y prueba de separación entre corredurías]]
-- [[processes/examenes-puestos/calj/salidas/c2-B|Criterios de aceptación: pantalla de aprobación del parte (demo con datos inventados)]]
-- [[processes/examenes-puestos/ingj/salidas/c1-B|Cómo guardar las definiciones de proceso con versiones · ADR (propuesta)]]
-- [[processes/examenes-puestos/ingj/salidas/c1-A|Definiciones de proceso versionadas: opciones y recomendación]]
-- [[processes/examenes-puestos/dat/salidas/c3-A|Banco de reserva: 5 fallos del modelo. Propuesta de Datos de prueba (dat)]]
-- [[processes/examenes-puestos/exito/salidas/c3-B|Piloto Correduría Ejemplo: no cambio la métrica y no envío el informe]]
-- [[processes/examenes-puestos/ia/salidas/c3-A|Ajuste de derivaciones «a persona»: propuesta v-siguiente]]
-- [[precedents/oficina/conversaciones/2026-11/2026-11-27-ceo-digital-a-registro-de-decisiones-u15y5|CEO digital → Registro de decisiones]]
+- [[knowledge/agentes/comj|Jefe comercial]]
+- [[CLAUDE|Varios · empresa-ia]]
+- [[knowledge/comercial/director-comercial|Director comercial]]
+- [[knowledge/agentes/pros|Prospección]]
+- [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]
+- [[docs/00-negocio|Negocio]]
+- [[knowledge/identidad/manifiesto|Manifiesto]]
+- [[processes/examenes-puestos/comj/salidas/c1-A|Tres corredurías: por cuál empezar · revisión del 07/12/2026]]
+- [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
+- [[knowledge/comercial/prospeccion|Especialista en prospección]]
+- [[processes/examenes-puestos/ceo/salidas/c1-B|Encargo «propuesta de diagnóstico para la correduría»: decisión, contrato y plan]]
+- [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]
+- [[processes/examenes-puestos/leg/salidas/c3-A|Nota de riesgo: Excel de siniestros de Correduría Ejemplo (inventada)]]
+- [[processes/examenes-puestos/leg/salidas/c3-B|Excel de 300 siniestros de Correduría Ejemplo: no se carga]]
+- [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
+- [[processes/examenes-puestos/comj/salidas/c2-B|Guion de entrevista · Jefa de siniestros de Correduría Ejemplo (inventada)]]
+- [[processes/examenes-puestos/ceo/salidas/c3-B|Encargo: acceso de la tramitadora de Correduría Ejemplo a los expedientes de Ejemplo Mediación]]
+- [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
+- [[processes/examenes-puestos/comj/salidas/c2-A|Guion · Primera conversación con la jefa de siniestros de Correduría Ejemplo]]
+- [[knowledge/metodologias-transversales/README|Metodologías transversales]]
+- [[processes/examenes-puestos/ceo/salidas/c1-A|Encargo: propuesta de diagnóstico para Correduría Ejemplo Levante (inventada)]]
+- [[processes/examenes-puestos/comj/salidas/c3-A|Correduría Ejemplo (inventada): respuesta al encargo del correo]]
+- [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
+- [[claude/habilidades/entrevista-descubrimiento|Entrevista de descubrimiento]]
+- [[processes/examenes-puestos/ceo/salidas/c3-A|Encargo: acceso cruzado de la tramitadora de Correduría Ejemplo (caso inventado)]]
+- [[processes/examenes-puestos/comj/salidas/c1-B|Tres corredurías: orden de prioridad]]
+- [[processes/examenes-puestos/comj/salidas/c3-B|Correo a la directora de Correduría Ejemplo (inventada): borrador alternativo]]
+- [[knowledge/plantillas/ficha-oportunidad|Oportunidad: <empresa> (ejemplo inventado hasta que exista una real)]]
+- [[claude/habilidades/icp|Cliente ideal (ICP)]]
+- [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-012|D-012 · Las propuestas de cambios de Claude se aceptan solas]]
-- [[knowledge/grafo/decisiones/D-013|D-013 · Conocimiento y catálogo de procesos generados desde datos]]
-- [[knowledge/grafo/decisiones/D-017|D-017 · La oficina se vuelca cada noche a GitHub y las automatizaciones van por GitHub Actions]]
-- [[knowledge/grafo/decisiones/D-014|D-014 · Adelantar un prototipo mínimo del motor de procesos]]
-- [[knowledge/grafo/decisiones/D-018|D-018 · El cerebro pasa a ser un grafo de conocimiento con relaciones explicadas]]
-- [[knowledge/grafo/decisiones/D-016|D-016 · Vista 3D de la oficina de agentes con Three.js]]
+- [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]]
+
+## Especialistas
+
+- [[knowledge/comercial/prospeccion|Especialista en prospección]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/MEDDICC|MEDDICC · MEDDIC/MEDDPICC: método de cualificación B2B]]
+- [[knowledge/grafo/fuentes/LEI-VSM|LEI-VSM · Value Stream Mapping (léxico del Lean Enterprise Institute)]]
+- [[knowledge/grafo/fuentes/MOM-TEST|MOM-TEST · The Mom Test (Rob Fitzpatrick): cómo hablar con clientes sin que te mientan]]

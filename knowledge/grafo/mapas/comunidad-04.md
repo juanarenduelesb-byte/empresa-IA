@@ -1,83 +1,89 @@
 ---
 tipo: "mapa"
 comunidad: 4
-miembros: 72
-cohesion: 0.1
+miembros: 76
+cohesion: 0.08
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 4 · knowledge/agentes · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Director financiero
+# Comunidad 4 · claude/habilidades · CEO digital y Habilidades de los agentes
 
-72 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
+76 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
-- [[knowledge/agentes/cfo|Director financiero]]
-- [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
+- [[knowledge/direccion/ceo-digital|CEO digital]]
+- [[claude/habilidades/README|Habilidades de los agentes]]
+- [[knowledge/agentes/pmo|Plan y seguimiento]]
+- [[knowledge/agentes/ceo|CEO digital]]
 - [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
-- [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
 - [[knowledge/agentes/seg|Coordinación sectorial · Seguros]]
 - [[knowledge/agentes/admj|Administración]]
 - [[knowledge/agentes/ase|Experto en asesorías y despachos]]
 - [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
-- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
+- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
+- [[knowledge/agentes/prov|Proveedores]]
 - [[knowledge/agentes/README|Agentes de la oficina]]
 - [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
-- [[docs/27-finanzas|Finanzas: forma jurídica, facturación, precio y caja (D2)]]
 - [[knowledge/agentes/conta|Contabilidad y facturación]]
-- [[docs/33-fase1-tareas|Fase 1 del mandato de agentes · Lista de trabajo]]
+- [[knowledge/agentes/cont|Contenido]]
+- [[knowledge/agentes/val|Validación]]
 - [[claude/habilidades/hecho-hipotesis-propuesta|Separar hecho, hipótesis y propuesta]]
-- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
 - [[knowledge/agentes/dec|Registro de decisiones]]
-- [[negocio/_texto/knowledge/administracion-finanzas/hojas/precio-y-caja.xlsx|precio-y-caja.xlsx]]
 - [[knowledge/agentes/fin|Costes]]
 - [[knowledge/agentes/sal|Experto en sanidad privada]]
-- [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
 - [[knowledge/agentes/fnz|Experto en servicios financieros]]
-- [[knowledge/agentes/logi|Experto en logística]]
 - [[knowledge/agentes/ind|Experto en industria]]
-- [[knowledge/administracion-finanzas/README|Administración y finanzas]]
+- [[knowledge/agentes/logi|Experto en logística]]
+- [[processes/examenes-puestos/pmo/salidas/c1-A|Seguimiento del plan · Semana 7]]
+- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
+- [[processes/examenes-puestos/pmo/salidas/c1-B|Seguimiento de la semana 7 · nota del lunes 07/12/2026]]
+- [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
 - [[claude/habilidades/mapa-obligaciones|Mapa de obligaciones]]
-- [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
 - [[claude/habilidades/claves-sector|Claves del sector para un encargo]]
-- [[negocio/finanzas/README|Finanzas]]
+- [[claude/habilidades/decision-registro|Entrada de DECISIONS.md]]
+- [[processes/examenes-puestos/pmo/salidas/c3-B|Seguimiento semana 6 y decisión de alojamiento: borrador para Álvaro]]
+- [[claude/habilidades/marca-varios|Voz y formato de Varios]]
+- [[processes/examenes-puestos/pmo/salidas/c3-A|Nota para Álvaro · semana 6 y alojamiento]]
 - [[claude/habilidades/glosario-sector|Glosario del sector]]
+- [[claude/habilidades/plan-con-criterio|Plan con responsables y criterio]]
 - [[claude/habilidades/preguntas-profesional|Preguntas para un profesional externo]]
+- [[claude/habilidades/analisis-opciones|Análisis de opciones para decidir]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
 - [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
+- [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
 - [[claude/habilidades/coste-unitario|Coste unitario]]
-- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
-- [[processes/runbooks/coste-anomalo|Coste anómalo]]
-- [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
+- [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
+- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
 - [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
-- [[negocio/finanzas/precios/README|Precios]]
-
-## Decisiones
-
-- [[knowledge/grafo/decisiones/D-026|D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]]
-- [[knowledge/grafo/decisiones/D-047|D-047 · Umbrales iniciales para todas las métricas de los puestos]]
-- [[knowledge/grafo/decisiones/D-006|D-006 · Primer proceso piloto]]
-- [[knowledge/grafo/decisiones/D-045|D-045 · Mandato de agentes en cinco fases]]
-- [[knowledge/grafo/decisiones/D-046|D-046 · El Director financiero es el jefe de Administración]]
-- [[knowledge/grafo/decisiones/D-048|D-048 · Mejoras de la fase 1 y examen a ciegas de los puestos]]
-- [[knowledge/grafo/decisiones/D-002|D-002 · Modelo matricial]]
-
-## Procesos
-
-- [[processes/catalog/P29-gestion-de-costes-y-capacidad|P29 · Gestión de costes y capacidad]]
+- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
+- [[knowledge/plantillas/entrada-decision|Entrada-decision]]
+- [[claude/habilidades/raid|Registro RAID]]
+- [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
+- [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
+- [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
+- [[claude/habilidades/adr|Decisión de arquitectura]]
+- [[claude/habilidades/financiacion-publica|Financiación pública y ventajas fiscales]]
 
 ## Especialistas
 
 - [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
 - [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
 - [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
-- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
-- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
 
 ## Habilidades
 
-- [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
-- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
+- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
+- [[claude/habilidades/raid|Registro RAID]]
+- [[claude/habilidades/adr|Decisión de arquitectura]]
+- [[claude/habilidades/financiacion-publica|Financiación pública y ventajas fiscales]]
 
 ## Fuentes
 
@@ -85,18 +91,10 @@ tags:
 - [[knowledge/grafo/fuentes/AEAT-FACTURA-CAL|AEAT-FACTURA-CAL · Factura electrónica obligatoria: calendario de implantación]]
 - [[knowledge/grafo/fuentes/VERIFACTU-RDL15|VERIFACTU-RDL15 · Real Decreto-ley 15/2025, de 2 de diciembre (modifica el RD 1007/2023: plazos de Verifactu)]]
 - [[knowledge/grafo/fuentes/FACTURA-B2B|FACTURA-B2B · Real Decreto 238/2026, factura electrónica obligatoria entre empresas]]
-- [[knowledge/grafo/fuentes/PGC-PYMES|PGC-PYMES · Real Decreto 1515/2007, Plan General de Contabilidad de Pymes]]
 - [[knowledge/grafo/fuentes/VERIFACTU-2028|VERIFACTU-2028 · Hacienda anuncia el aplazamiento de Verifactu a octubre de 2028]]
 - [[knowledge/grafo/fuentes/ORDEN-HAC-1028-2026|ORDEN-HAC-1028-2026 · Orden HAC/1028/2026, de 2 de octubre, por la que se regula la solución pública de facturación electrónica]]
-- [[knowledge/grafo/fuentes/LIS-27-2014|LIS-27-2014 · Ley 27/2014, del Impuesto sobre Sociedades]]
 - [[knowledge/grafo/fuentes/LEY-MOROSIDAD-3-2004|LEY-MOROSIDAD-3-2004 · Ley 3/2004, medidas de lucha contra la morosidad en operaciones comerciales]]
 - [[knowledge/grafo/fuentes/RD-1619-2012|RD-1619-2012 · Real Decreto 1619/2012, Reglamento por el que se regulan las obligaciones de facturación]]
 - [[knowledge/grafo/fuentes/HOLDED-ASESORIAS-2026|HOLDED-ASESORIAS-2026 · Impacto normativo 2026-2027 en asesorías y despachos]]
-- [[knowledge/grafo/fuentes/LEY-STARTUPS-28-2022|LEY-STARTUPS-28-2022 · Ley 28/2022, de fomento del ecosistema de las empresas emergentes]]
 - [[knowledge/grafo/fuentes/AEAT-FE-OBLIGADOS|AEAT-FE-OBLIGADOS · Factura electrónica: quiénes están obligados y qué operaciones incluye]]
-- [[knowledge/grafo/fuentes/CDTI-NEOTEC-2026|CDTI-NEOTEC-2026 · Programa NEOTEC 2026 (CDTI)]]
-- [[knowledge/grafo/fuentes/ENISA-2026|ENISA-2026 · ENISA: préstamos participativos (líneas 2026)]]
 - [[knowledge/grafo/fuentes/LIVA-37-1992|LIVA-37-1992 · Ley 37/1992, del Impuesto sobre el Valor Añadido]]
-- [[knowledge/grafo/fuentes/AEAT-IS-TIPOS|AEAT-IS-TIPOS · Impuesto sobre Sociedades: tipo impositivo (microempresas, reducida dimensión y general)]]
-- [[knowledge/grafo/fuentes/LSC-ART4|LSC-ART4 · Ley de Sociedades de Capital (RDLeg 1/2010), art. 4: capital mínimo]]
-- [[knowledge/grafo/fuentes/SEGSOC-RETA-2026|SEGSOC-RETA-2026 · Cotización de trabajadores autónomos 2026 y encuadramiento de socios con control efectivo]]

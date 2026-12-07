@@ -1,23 +1,24 @@
 ---
 tipo: "mapa"
 comunidad: 3
-miembros: 72
-cohesion: 0.17
+miembros: 78
+cohesion: 0.15
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 3 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y Catálogo de procesos P01–P38
+# Comunidad 3 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y Índice del conocimiento de Varios
 
-72 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
+78 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
 
 ## Documentos
 
 - [[docs/28-auditoria-agentes|Auditoría de agentes y habilidades frente a los procesos (M-040)]]
-- [[processes/catalog/README|Catálogo de procesos P01–P38]]
+- [[knowledge/INDEX|Índice del conocimiento de Varios]]
 - [[processes/diagrams/dependencias|Dependencias entre procesos]]
 - [[docs/29-autonomia|Mapa de autonomía por proceso, A0–A4 (M-045)]]
 - [[docs/13-procesos-y-estados|Procesos y estados]]
+- [[docs/17-cerebro-y-procesos|17 · Cerebro, conocimiento y procesos: auditoría e informe]]
 - [[docs/fuentes/Atlas_Evolucion_v1.1_Modelo_Operativo_Procesos_y_Despliegue|Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue]]
 - [[knowledge/ingenieria/README|Ingeniería y tecnología]]
 - [[knowledge/seguridad-legal/README|Seguridad, privacidad, legal y cumplimiento]]
@@ -27,12 +28,20 @@ tags:
 - [[knowledge/procesos/README|Procesos y operaciones]]
 - [[processes/README|Procesos]]
 - [[processes/tests/README|Plan de pruebas de procesos]]
+- [[integrations/README|Integraciones]]
 - [[knowledge/comercial/README|Comercial y clientes]]
 - [[processes/definitions/README|Definiciones ejecutables]]
+- [[integrations/contracts/README|Contratos de datos]]
+- [[integrations/connectors/README|Conectores]]
 - [[precedents/plantilla-incidente|Incidente: <título>]]
+- [[integrations/tests/README|Pruebas de integración]]
 - [[processes/runbooks/caida-proveedor-ia|Caída del proveedor de IA]]
 - [[precedents/incidents/2026-11-pr1-fusionado-antes-del-ultimo-push|Incidente: PR #1 fusionado antes del último push]]
 - [[knowledge/plantillas/ficha-investigacion|Investigación: <pregunta>]]
+
+## Decisiones
+
+- [[knowledge/grafo/decisiones/D-018|D-018 · El cerebro pasa a ser un grafo de conocimiento con relaciones explicadas]]
 
 ## Procesos
 

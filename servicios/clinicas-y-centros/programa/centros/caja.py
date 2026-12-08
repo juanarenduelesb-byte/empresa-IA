@@ -335,8 +335,18 @@ def resumen_dia(conn: sqlite3.Connection, dia: str) -> dict:
         "SELECT COUNT(*) AS n, COALESCE(SUM(total_cent), 0) AS total FROM ticket"
         " WHERE substr(fecha, 1, 10) = ? AND anulado = 1", (dia,)
     ).fetchone()
+    # Fit (F3, FT4): recibos devueltos cobrados en recepción ese día. No son tickets (la factura del mes ya
+    # existe), pero el dinero entra en la caja: suma en su forma de pago y, el efectivo, en el arqueo.
+    deudas = {"recibos": 0, "importe_cent": 0}
+    for fila in conn.execute(
+        "SELECT deuda_forma AS forma, COUNT(*) AS n, SUM(importe_cent) AS s FROM recibo"
+        " WHERE deuda_cobrada_en IS NOT NULL AND substr(deuda_cobrada_en, 1, 10) = ? GROUP BY deuda_forma", (dia,)
+    ):
+        por_forma[fila["forma"]] = por_forma.get(fila["forma"], 0) + fila["s"]
+        deudas["recibos"] += fila["n"]
+        deudas["importe_cent"] += fila["s"]
     return {"tickets": t["n"], "total_cent": t["total"], "por_forma": por_forma, "anulados": a["n"],
-            "anulado_cent": a["total"]}
+            "anulado_cent": a["total"], "recibos_devueltos_cobrados": deudas}
 
 
 def ultimo_dia_con_cobros(conn: sqlite3.Connection, antes_de: str) -> dict | None:

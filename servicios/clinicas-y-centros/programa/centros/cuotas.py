@@ -284,7 +284,9 @@ def revocar_mandato(conn: sqlite3.Connection, cliente_id: int, persona_id: int, 
 
 
 def alta_cuota(conn: sqlite3.Connection, cliente_id: int, tarifa_id: int, desde: str, persona_id: int,
-               hoy: date) -> int:
+               hoy: date, importe_cent: int | None = None, motivo_especial: str | None = None) -> int:
+    """Da de alta la cuota con el importe de la tarifa o, con `importe_cent`, a un precio especial (F3, FT4:
+    familiar, estudiante, pactado), que lleva siempre el motivo. Quién puede ponerlo lo decide la API (dirección)."""
     _cliente(conn, cliente_id)
     _persona(conn, persona_id)
     d = _dia(desde, "Desde")
@@ -299,10 +301,18 @@ def alta_cuota(conn: sqlite3.Connection, cliente_id: int, tarifa_id: int, desde:
         if conn.execute("SELECT 1 FROM cuota WHERE cliente_id = ? AND hasta IS NULL", (cliente_id,)).fetchone():
             raise DatoNoValido("Este socio ya tiene una cuota. Para cambiarle de tarifa, dale de baja la actual a fin"
                                " de mes y da de alta la nueva desde el día 1.")
-        return conn.execute("INSERT INTO cuota (cliente_id, tarifa_id, importe_cent, desde, creado, creado_por)"
-                            " VALUES (?, ?, ?, ?, ?, ?)",
-                            (cliente_id, tarifa_id, t["importe_cent"], d.isoformat(),
-                             datetime.now().isoformat(timespec="seconds"), persona_id)).lastrowid
+        importe, motivo = t["importe_cent"], None
+        if importe_cent is not None and importe_cent != t["importe_cent"]:
+            if not 1 <= importe_cent <= 100000:
+                raise DatoNoValido("El precio especial va de 0,01 € a 1.000 € al mes.")
+            motivo = " ".join((motivo_especial or "").split())
+            if not 5 <= len(motivo) <= 120:
+                raise DatoNoValido("Di por qué tiene un precio especial (entre 5 y 120 letras): familiar, estudiante…")
+            importe = importe_cent
+        return conn.execute("INSERT INTO cuota (cliente_id, tarifa_id, importe_cent, desde, creado, creado_por,"
+                            " motivo_especial) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                            (cliente_id, tarifa_id, importe, d.isoformat(),
+                             datetime.now().isoformat(timespec="seconds"), persona_id, motivo)).lastrowid
 
 
 def baja_cuota(conn: sqlite3.Connection, cliente_id: int, ultimo_mes: str, hoy: date) -> dict:
@@ -327,20 +337,25 @@ def baja_cuota(conn: sqlite3.Connection, cliente_id: int, ultimo_mes: str, hoy: 
 def de_cliente(conn: sqlite3.Connection, cliente_id: int) -> dict:
     """Cuota, mandato y últimos recibos de un socio, para su ficha. El IBAN sale tapado."""
     _cliente(conn, cliente_id)
-    c = conn.execute("SELECT c.*, t.nombre AS tarifa FROM cuota c JOIN tarifa t ON t.id = c.tarifa_id"
+    c = conn.execute("SELECT c.*, t.nombre AS tarifa, t.importe_cent AS importe_tarifa FROM cuota c"
+                     " JOIN tarifa t ON t.id = c.tarifa_id"
                      " WHERE c.cliente_id = ? ORDER BY c.hasta IS NULL DESC, c.desde DESC LIMIT 1",
                      (cliente_id,)).fetchone()
     m = _mandato_vigente(conn, cliente_id)
     recibos = [dict(r) for r in conn.execute(
         "SELECT r.id, r.periodo, r.importe_cent, r.estado, f.codigo AS factura, f.id AS factura_id,"
-        " rm.fecha_cobro FROM recibo r JOIN factura f ON f.id = r.factura_id LEFT JOIN remesa rm ON rm.id ="
+        " rm.fecha_cobro, r.devuelto_en, r.motivo_devolucion, r.deuda_cobrada_en, r.deuda_forma"
+        " FROM recibo r JOIN factura f ON f.id = r.factura_id LEFT JOIN remesa rm ON rm.id ="
         " r.remesa_id WHERE r.cliente_id = ? ORDER BY r.periodo DESC LIMIT 12", (cliente_id,))]
     return {
-        "cuota": None if not c else {"id": c["id"], "tarifa": c["tarifa"], "importe_cent": c["importe_cent"],
-                                     "desde": c["desde"], "hasta": c["hasta"]},
+        "cuota": None if not c else {
+            "id": c["id"], "tarifa": c["tarifa"], "importe_cent": c["importe_cent"], "desde": c["desde"],
+            "hasta": c["hasta"], "importe_tarifa_cent": c["importe_tarifa"], "motivo_especial": c["motivo_especial"]},
         "mandato": None if not m else {"referencia": m["referencia"], "fecha_firma": m["fecha_firma"],
                                        "titular": m["titular"], "iban": iban_oculto(m["iban"])},
-        "recibos": recibos,
+        "recibos": [{**r, "motivo_texto": MOTIVOS_DEVOLUCION.get(r["motivo_devolucion"])} for r in recibos],
+        "debe_cent": sum(r["importe_cent"] for r in recibos
+                         if r["estado"] == "devuelto" and not r["deuda_cobrada_en"]),
     }
 
 
@@ -403,7 +418,8 @@ def resumen_mes(conn: sqlite3.Connection, periodo: str, hoy: date) -> dict:
     for r in conn.execute(
             "SELECT r.id, r.cliente_id, r.importe_cent, r.estado, r.secuencia, f.codigo AS factura, f.id AS"
             " factura_id, t.nombre AS tarifa, cl.nombre || ' ' || COALESCE(cl.apellidos, '') AS cliente,"
-            " rm.fecha_cobro, rm.id AS remesa_id, m.revocado_en FROM recibo r JOIN factura f ON f.id = r.factura_id"
+            " rm.fecha_cobro, rm.id AS remesa_id, m.revocado_en, r.motivo_devolucion, r.deuda_cobrada_en,"
+            " c.motivo_especial FROM recibo r JOIN factura f ON f.id = r.factura_id"
             " JOIN cuota c ON c.id = r.cuota_id JOIN tarifa t ON t.id = c.tarifa_id JOIN cliente cl ON cl.id ="
             " r.cliente_id JOIN mandato m ON m.id = r.mandato_id LEFT JOIN remesa rm ON rm.id = r.remesa_id"
             " WHERE r.periodo = ? ORDER BY cl.nombre, cl.apellidos", (periodo,)):
@@ -429,7 +445,8 @@ def resumen_mes(conn: sqlite3.Connection, periodo: str, hoy: date) -> dict:
         "sin_mandato": sin_mandato,
         "totales": {"recibos": len(recibos), "importe_cent": sum(r["importe_cent"] for r in recibos),
                     "pendientes": sum(1 for r in recibos if r["estado"] == "pendiente"),
-                    "en_remesa": sum(1 for r in recibos if r["estado"] == "remesado")},
+                    "en_remesa": sum(1 for r in recibos if r["estado"] == "remesado"),
+                    "devueltos": sum(1 for r in recibos if r["estado"] == "devuelto")},
         "remesables": {"recibos": len(remesables), "importe_cent": sum(r["importe_cent"] for r in remesables)},
         "socios_con_cuota": conn.execute("SELECT COUNT(*) FROM cuota WHERE hasta IS NULL OR hasta >= ?",
                                          (hoy.isoformat(),)).fetchone()[0],
@@ -602,3 +619,133 @@ def anular_remesa(conn: sqlite3.Connection, remesa_id: int, motivo: str, persona
         n = conn.execute("UPDATE recibo SET estado = 'pendiente', remesa_id = NULL, secuencia = NULL WHERE"
                          " remesa_id = ?", (remesa_id,)).rowcount
     return {"recibos": n}
+
+
+# --- Recibos devueltos (F3, FT4) ----------------------------------------------------------------------------------
+# El banco del socio puede devolver un adeudo ya cargado: sin saldo, cuenta cerrada, o porque el socio lo pide a su
+# banco (en el esquema básico, hasta ocho semanas después del cargo). El centro se entera por su banco y lo apunta
+# aquí, recibo a recibo, con el motivo. El recibo queda «devuelto», la deuda sale en la ficha del socio, en el pase
+# de lista y en «Hoy» (con el WhatsApp escrito para avisarle; nada se envía solo), y se cobra en recepción. Cobrarla
+# no hace otro ticket ni otra factura (la del mes ya existe): entra en la caja de ese día por su forma de pago.
+#
+# Motivos: los códigos de devolución SEPA más habituales (lista ISO 20022 de motivos que usa la guía de la EPC para
+# las devoluciones de adeudos directos). Lista escrita de memoria, sin leer la guía esta noche: se comprueba con la
+# versión vigente antes de usarla con un banco de verdad (ver servicios/clinicas-y-centros/fit/GUIA.md).
+
+MOTIVOS_DEVOLUCION = {
+    "AM04": "Sin saldo suficiente",
+    "MD06": "El socio pidió la devolución a su banco",
+    "MS02": "El socio lo rechazó sin dar motivo",
+    "MS03": "El banco no da el motivo",
+    "AC04": "Cuenta cancelada",
+    "AC01": "IBAN incorrecto",
+    "AC06": "Cuenta bloqueada",
+    "AG01": "La cuenta no admite adeudos",
+    "MD01": "Sin mandato o mandato no válido",
+}
+# Con estos motivos el próximo recibo volverá a fallar: hay que pedir otra cuenta o un mandato nuevo.
+REVISAR_MANDATO = {"AC01", "AC04", "AC06", "AG01", "MD01"}
+FORMAS_DEUDA = ("efectivo", "tarjeta", "bizum", "transferencia")
+
+
+def _recibo(conn, recibo_id: int) -> sqlite3.Row:
+    r = conn.execute("SELECT r.*, rm.fecha_cobro, rm.anulada_en AS remesa_anulada FROM recibo r"
+                     " LEFT JOIN remesa rm ON rm.id = r.remesa_id WHERE r.id = ?", (recibo_id,)).fetchone()
+    if not r:
+        raise NoEncontrado("No existe ese recibo.")
+    return r
+
+
+def _debe(conn, cliente_id: int) -> int:
+    return conn.execute("SELECT COALESCE(SUM(importe_cent), 0) FROM recibo WHERE cliente_id = ? AND estado ="
+                        " 'devuelto' AND deuda_cobrada_en IS NULL", (cliente_id,)).fetchone()[0]
+
+
+def marcar_devuelto(conn: sqlite3.Connection, recibo_id: int, motivo: str, persona_id: int, momento: datetime,
+                    nota: str | None = None) -> dict:
+    """Apunta que el banco devolvió el recibo. Solo un recibo remesado, de una remesa no anulada y con la fecha de
+    cargo ya pasada. Devuelve lo que debe ahora el socio y si hay que revisar su mandato."""
+    if motivo not in MOTIVOS_DEVOLUCION:
+        raise DatoNoValido("Elige el motivo de la devolución que da el banco.")
+    nota = " ".join((nota or "").split()) or None
+    if nota and len(nota) > 200:
+        raise DatoNoValido("La nota va hasta 200 letras.")
+    _persona(conn, persona_id)
+    with transaccion(conn):
+        r = _recibo(conn, recibo_id)
+        if r["estado"] == "devuelto":
+            raise DatoNoValido("Ese recibo ya está apuntado como devuelto.")
+        if r["estado"] != "remesado" or r["remesa_anulada"]:
+            raise DatoNoValido("Solo se devuelve un recibo que ha ido al banco en una remesa.")
+        if r["fecha_cobro"] > momento.date().isoformat():
+            raise DatoNoValido(f"La remesa se carga el {r['fecha_cobro'][8:10]}/{r['fecha_cobro'][5:7]}: hasta"
+                               " entonces el banco no puede devolver el recibo. Si hay que quitarlo, anula la remesa.")
+        conn.execute("UPDATE recibo SET estado = 'devuelto', devuelto_en = ?, devuelto_por = ?, motivo_devolucion = ?,"
+                     " nota_devolucion = ? WHERE id = ?",
+                     (momento.isoformat(timespec="seconds"), persona_id, motivo, nota, recibo_id))
+        return {"debe_cent": _debe(conn, r["cliente_id"]), "revisar_mandato": motivo in REVISAR_MANDATO}
+
+
+def deshacer_devolucion(conn: sqlite3.Connection, recibo_id: int, persona_id: int) -> None:
+    """Por si se apuntó por error: el recibo vuelve a «cargado». No si la deuda ya se cobró en recepción."""
+    _persona(conn, persona_id)
+    with transaccion(conn):
+        r = _recibo(conn, recibo_id)
+        if r["estado"] != "devuelto":
+            raise DatoNoValido("Ese recibo no está devuelto.")
+        if r["deuda_cobrada_en"]:
+            raise DatoNoValido("La deuda de ese recibo ya se cobró en recepción: no se puede deshacer.")
+        conn.execute("UPDATE recibo SET estado = 'remesado', devuelto_en = NULL, devuelto_por = NULL,"
+                     " motivo_devolucion = NULL, nota_devolucion = NULL WHERE id = ?", (recibo_id,))
+
+
+def cobrar_deuda(conn: sqlite3.Connection, recibo_id: int, forma: str, persona_id: int, momento: datetime) -> dict:
+    """Cobra en recepción un recibo devuelto. Entra en la caja de ese día (si no está cerrada)."""
+    from . import caja
+    from .errores import CajaCerrada
+
+    if forma not in FORMAS_DEUDA:
+        raise DatoNoValido("Elige cómo paga: efectivo, tarjeta, bizum o transferencia.")
+    _persona(conn, persona_id)
+    with transaccion(conn):
+        r = _recibo(conn, recibo_id)
+        if r["estado"] != "devuelto":
+            raise DatoNoValido("Solo se cobra en recepción un recibo devuelto.")
+        if r["deuda_cobrada_en"]:
+            raise DatoNoValido("Ese recibo ya está cobrado.")
+        if caja.caja_cerrada(conn, momento.date().isoformat()):
+            raise CajaCerrada("La caja de hoy ya está cerrada: cóbralo mañana.")
+        conn.execute("UPDATE recibo SET deuda_cobrada_en = ?, deuda_cobrada_por = ?, deuda_forma = ? WHERE id = ?",
+                     (momento.isoformat(timespec="seconds"), persona_id, forma, recibo_id))
+        return {"debe_cent": _debe(conn, r["cliente_id"])}
+
+
+def texto_deuda(nombre: str, periodos: list[str], importe_cent: int, centro: str) -> str:
+    """WhatsApp para avisar al socio (lo manda la persona de recepción; nada se envía solo)."""
+    meses = " y ".join(nombre_mes(p) for p in periodos)
+    euros = f"{importe_cent // 100},{importe_cent % 100:02d}"
+    recibo = "el recibo" if len(periodos) == 1 else "los recibos"
+    return (f"Hola, {nombre}: el banco nos ha devuelto {recibo} de la cuota de {meses} ({euros}"
+            f" €). Puedes pagarlo en recepción la próxima vez que vengas. Si ha cambiado tu cuenta, tráenos la nueva"
+            f" y lo arreglamos. Gracias. {centro}")
+
+
+def deudas(conn: sqlite3.Connection, centro: str) -> list[dict]:
+    """Socios con recibos devueltos sin cobrar, con lo que deben y el WhatsApp escrito (para «Hoy» y «Cuotas»)."""
+    por_socio: dict[int, dict] = {}
+    for r in conn.execute(
+            "SELECT r.id, r.cliente_id, r.periodo, r.importe_cent, r.motivo_devolucion, r.devuelto_en, cl.nombre,"
+            " cl.apellidos, cl.telefono FROM recibo r JOIN cliente cl ON cl.id = r.cliente_id"
+            " WHERE r.estado = 'devuelto' AND r.deuda_cobrada_en IS NULL ORDER BY r.devuelto_en, r.periodo"):
+        d = por_socio.setdefault(r["cliente_id"], {
+            "cliente_id": r["cliente_id"], "cliente": f"{r['nombre']} {r['apellidos'] or ''}".strip(),
+            "telefono": r["telefono"], "recibos": [], "debe_cent": 0, "revisar_mandato": False})
+        d["recibos"].append({"id": r["id"], "periodo": r["periodo"], "importe_cent": r["importe_cent"],
+                             "motivo": r["motivo_devolucion"], "motivo_texto": MOTIVOS_DEVOLUCION.get(
+                                 r["motivo_devolucion"], r["motivo_devolucion"]), "devuelto_en": r["devuelto_en"]})
+        d["debe_cent"] += r["importe_cent"]
+        d["revisar_mandato"] |= r["motivo_devolucion"] in REVISAR_MANDATO
+    for d in por_socio.values():
+        d["whatsapp"] = texto_deuda(d["cliente"].split(" ")[0], [x["periodo"] for x in d["recibos"]], d["debe_cent"],
+                                    centro)
+    return sorted(por_socio.values(), key=lambda d: d["recibos"][0]["devuelto_en"])

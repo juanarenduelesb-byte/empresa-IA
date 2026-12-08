@@ -146,6 +146,69 @@ def _choque_horario(conn: sqlite3.Connection, dia: int, hora: str, duracion: int
                 raise DatoNoValido(f"{o['monitor']} ya da {franja}.")
 
 
+def citas_que_pisa(conn: sqlite3.Connection, horario_id: int, hoy: date) -> list[dict]:
+    """F3 (FT4): citas de hoy en adelante (entrenamientos personales) que caen a la hora de una línea del horario, en
+    la agenda de su monitor o en su sala. No impiden poner la clase (el horario es semanal y la cita, de un día):
+    salen como aviso al guardarla para mover la cita. A partir de ahí la agenda ya no deja dar citas encima."""
+    h = conn.execute("SELECT * FROM clase_horario WHERE id = ?", (horario_id,)).fetchone()
+    if not h:
+        raise NoEncontrado("No existe esa clase del horario.")
+    fin = _hhmm(_min(h["hora"]) + h["duracion_min"])
+    return [{**dict(c), "texto": f"{c['persona']} tiene «{c['servicio']}» con {c['cliente']} el "
+                                 f"{_fecha_corta(c['inicio'])}"} for c in conn.execute(
+        "SELECT ci.id, ci.inicio, ci.fin, p.nombre AS persona, s.nombre AS servicio,"
+        " cl.nombre || COALESCE(' ' || cl.apellidos, '') AS cliente"
+        " FROM cita ci JOIN persona p ON p.id = ci.persona_id JOIN servicio s ON s.id = ci.servicio_id"
+        " JOIN cliente cl ON cl.id = ci.cliente_id"
+        " WHERE ci.estado = 'pendiente'"
+        " AND substr(ci.inicio, 1, 10) >= max(?, ?) AND (? IS NULL OR substr(ci.inicio, 1, 10) <= ?)"
+        " AND CAST(strftime('%w', substr(ci.inicio, 1, 10)) AS INTEGER) = ?"
+        " AND substr(ci.inicio, 12, 5) < ? AND substr(ci.fin, 12, 5) > ? AND (ci.persona_id = ? OR ci.sala_id = ?)"
+        " ORDER BY ci.inicio LIMIT 20",
+        (hoy.isoformat(), h["desde"], h["hasta"], h["hasta"], (h["dia_semana"] + 1) % 7, fin, h["hora"],
+         h["persona_id"], h["sala_id"]))]
+
+
+def ocupa(conn: sqlite3.Connection, inicio: str, fin: str, persona_id: int | None = None,
+          sala_id: int | None = None) -> dict | None:
+    """F3 (FT4): la primera clase que ocupa a ese monitor o esa sala en algún momento de [inicio, fin), del mismo
+    día: las clases ya creadas que no están anuladas y las que saldrán del horario ese día. La agenda la usa para
+    que un entrenamiento personal no caiga a la hora de una clase del entrenador ni en la sala de una clase."""
+    if persona_id is None and sala_id is None:
+        return None
+    dia = inicio[:10]
+    f = conn.execute(
+        "SELECT t.nombre AS tipo, c.inicio, c.fin FROM clase c JOIN clase_tipo t ON t.id = c.tipo_id"
+        " WHERE c.anulada IS NULL AND c.inicio < ? AND ? < c.fin AND (c.persona_id = ? OR c.sala_id = ?)"
+        " ORDER BY c.inicio LIMIT 1", (fin, inicio, persona_id, sala_id)).fetchone()
+    if f:
+        return dict(f)
+    for h in conn.execute(
+            "SELECT h.id, h.hora, h.duracion_min, t.nombre AS tipo FROM clase_horario h JOIN clase_tipo t"
+            " ON t.id = h.tipo_id WHERE h.dia_semana = ? AND h.desde <= ? AND (h.hasta IS NULL OR h.hasta >= ?)"
+            " AND (h.persona_id = ? OR h.sala_id = ?) ORDER BY h.hora",
+            (date.fromisoformat(dia).weekday(), dia, dia, persona_id, sala_id)):
+        k_ini = f"{dia}T{h['hora']}"
+        k_fin = f"{dia}T{_hhmm(_min(h['hora']) + h['duracion_min'])}"
+        if k_ini < fin and inicio < k_fin and not conn.execute(
+                "SELECT 1 FROM clase WHERE horario_id = ? AND inicio = ?", (h["id"], k_ini)).fetchone():
+            return {"tipo": h["tipo"], "inicio": k_ini, "fin": k_fin}
+    return None
+
+
+def del_rango(conn: sqlite3.Connection, desde: date, hasta: date, hoy: date,
+              persona_id: int | None = None) -> list[dict]:
+    """Clases no anuladas entre dos días (ambos incluidos), para pintarlas en la agenda del monitor."""
+    with transaccion(conn):
+        asegurar(conn, desde, hasta, hoy)
+    return [dict(f) for f in conn.execute(
+        "SELECT c.id, t.nombre AS tipo, c.inicio, c.fin, c.persona_id, c.sala_id, s.nombre AS sala, c.plazas,"
+        " (SELECT COUNT(*) FROM reserva_clase r WHERE r.clase_id = c.id AND r.estado = 'reservada') AS reservadas"
+        " FROM clase c JOIN clase_tipo t ON t.id = c.tipo_id JOIN sala s ON s.id = c.sala_id"
+        " WHERE c.anulada IS NULL AND substr(c.inicio, 1, 10) BETWEEN ? AND ? AND (? IS NULL OR c.persona_id = ?)"
+        " ORDER BY c.inicio", (desde.isoformat(), hasta.isoformat(), persona_id, persona_id))]
+
+
 def _valida_monitor_y_sala(conn: sqlite3.Connection, persona_id: int, sala_id: int) -> None:
     if not conn.execute("SELECT 1 FROM persona WHERE id = ? AND activa = 1", (persona_id,)).fetchone():
         raise DatoNoValido("Elige un monitor del equipo.")
@@ -333,6 +396,10 @@ def detalle(conn: sqlite3.Connection, clase_id: int, ahora: datetime) -> dict:
         " ORDER BY r.creada, r.id", (clase_id,))]
     d["reservas"] = [r for r in reservas if r["estado"] == "reservada"]
     d["reservas"].sort(key=lambda r: r["cliente"].casefold())
+    for r in d["reservas"]:  # F3: con cuota, con bono (cuántas le quedan) o a cobrar suelta; y si debe recibos
+        r.update(pago_de(conn, r["cliente_id"], d["inicio"][:10]))
+        r["gasto_bono"] = conn.execute("SELECT bono_uso_id IS NOT NULL FROM reserva_clase WHERE id = ?",
+                                       (r["id"],)).fetchone()[0] == 1
     d["lista_espera"] = [r for r in reservas if r["estado"] == "espera"]
     for i, r in enumerate(d["lista_espera"], start=1):
         r["posicion"] = i
@@ -477,9 +544,71 @@ def marcar_asistencia(conn: sqlite3.Connection, reserva_id: int, asistencia: str
     inicio = datetime.fromisoformat(c["inicio"])
     if ahora < inicio - ANTES_ASISTENCIA or ahora.date() != inicio.date():
         raise DatoNoValido("La lista se pasa el día de la clase, desde 15 minutos antes.")
-    conn.execute("UPDATE reserva_clase SET asistencia = ?, asistencia_por = ?, asistencia_en = ? WHERE id = ?",
-                 (asistencia, persona_id if asistencia else None,
-                  ahora.isoformat(timespec="seconds") if asistencia else None, reserva_id))
+    with transaccion(conn):
+        conn.execute("UPDATE reserva_clase SET asistencia = ?, asistencia_por = ?, asistencia_en = ? WHERE id = ?",
+                     (asistencia, persona_id if asistencia else None,
+                      ahora.isoformat(timespec="seconds") if asistencia else None, reserva_id))
+        if asistencia == "vino":
+            gastar_bono(conn, reserva_id)
+        else:
+            devolver_bono(conn, reserva_id)
+
+
+# --- Cómo paga el socio la clase (F3, FT4) -----------------------------------------------------------------------
+# Con su cuota del mes, o con una sesión de un bono de clases (un bono del servicio «Clase suelta», que se vende en
+# la caja como cualquier bono). La sesión se gasta al pasar lista («Vino») y vuelve al bono si se quita la marca o se
+# cambia a «No vino». Quien no tiene ni cuota ni bono puede reservar igual: sale marcado para cobrarle la clase
+# suelta en recepción. Quien tiene recibos devueltos sin pagar sale con lo que debe.
+
+
+def _bono_de_clases(conn: sqlite3.Connection, cliente_id: int, dia: str) -> sqlite3.Row | None:
+    return conn.execute(
+        "SELECT b.id, b.servicio_id, b.sesiones_total - b.sesiones_usadas AS quedan FROM bono b"
+        " JOIN servicio s ON s.id = b.servicio_id WHERE s.solo_caja = 1 AND b.cliente_id = ? AND b.anulado = 0"
+        " AND b.sesiones_usadas < b.sesiones_total AND (b.caduca IS NULL OR b.caduca >= ?)"
+        " AND substr(b.vendido, 1, 10) <= ?"  # una clase de antes de comprar el bono no lo gasta
+        " ORDER BY b.caduca IS NULL, b.caduca, b.id LIMIT 1", (cliente_id, dia, dia)).fetchone()
+
+
+def pago_de(conn: sqlite3.Connection, cliente_id: int, dia: str) -> dict:
+    """«cuota», «bono» (con las clases que le quedan) o «sin», y lo que debe de recibos devueltos."""
+    debe = conn.execute("SELECT COALESCE(SUM(importe_cent), 0) FROM recibo WHERE cliente_id = ? AND estado ="
+                        " 'devuelto' AND deuda_cobrada_en IS NULL", (cliente_id,)).fetchone()[0]
+    if conn.execute("SELECT 1 FROM cuota WHERE cliente_id = ? AND desde <= ? AND (hasta IS NULL OR hasta >= ?)",
+                    (cliente_id, dia, dia)).fetchone():
+        return {"pago": "cuota", "quedan": None, "debe_cent": debe}
+    b = _bono_de_clases(conn, cliente_id, dia)
+    return {"pago": "bono" if b else "sin", "quedan": b["quedan"] if b else None, "debe_cent": debe}
+
+
+def gastar_bono(conn: sqlite3.Connection, reserva_id: int) -> int | None:
+    """Al marcar «Vino»: si el socio no tiene cuota ese día, gasta una sesión de su bono de clases (si tiene).
+    Devuelve las que le quedan, o None si no se gastó nada. Una reserva gasta como mucho una sesión."""
+    from . import bonos
+
+    r = conn.execute("SELECT r.cliente_id, r.bono_uso_id, c.inicio FROM reserva_clase r JOIN clase c"
+                     " ON c.id = r.clase_id WHERE r.id = ?", (reserva_id,)).fetchone()
+    if r["bono_uso_id"] is not None or pago_de(conn, r["cliente_id"], r["inicio"][:10])["pago"] != "bono":
+        return None
+    b = _bono_de_clases(conn, r["cliente_id"], r["inicio"][:10])
+    quedan = bonos.descontar_sesion(conn, b["id"], cliente_id=r["cliente_id"], servicio_id=b["servicio_id"],
+                                    fecha=r["inicio"])
+    uso = conn.execute("SELECT id FROM bono_uso WHERE bono_id = ? ORDER BY id DESC LIMIT 1", (b["id"],)).fetchone()
+    conn.execute("UPDATE reserva_clase SET bono_uso_id = ? WHERE id = ?", (uso["id"], reserva_id))
+    return quedan
+
+
+def devolver_bono(conn: sqlite3.Connection, reserva_id: int) -> bool:
+    """La sesión que gastó la reserva vuelve a su bono (al quitar «Vino» o cambiarlo a «No vino»)."""
+    r = conn.execute("SELECT bono_uso_id FROM reserva_clase WHERE id = ?", (reserva_id,)).fetchone()
+    if not r or r["bono_uso_id"] is None:
+        return False
+    uso = conn.execute("SELECT bono_id FROM bono_uso WHERE id = ?", (r["bono_uso_id"],)).fetchone()
+    conn.execute("UPDATE reserva_clase SET bono_uso_id = NULL WHERE id = ?", (reserva_id,))
+    if uso:
+        conn.execute("UPDATE bono SET sesiones_usadas = sesiones_usadas - 1 WHERE id = ?", (uso["bono_id"],))
+        conn.execute("DELETE FROM bono_uso WHERE id = ?", (r["bono_uso_id"],))
+    return True
 
 
 def marcar_avisado(conn: sqlite3.Connection, reserva_id: int, persona_id: int, ahora: datetime) -> None:

@@ -251,6 +251,17 @@ class MandatoNuevo(_Entrada):
 class CuotaAlta(_Entrada):
     tarifa_id: int
     desde: str = Field(max_length=10)
+    importe_cent: int | None = None  # precio especial (F3): solo dirección, con motivo
+    motivo_especial: str | None = Field(default=None, max_length=120)
+
+
+class ReciboDevuelto(_Entrada):
+    motivo: str = Field(max_length=4)
+    nota: str | None = Field(default=None, max_length=200)
+
+
+class CobroDeuda(_Entrada):
+    forma: str = Field(max_length=20)
 
 
 class CuotaBaja(_Entrada):
@@ -1156,7 +1167,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             "salas": _filas(conn.execute("SELECT id, nombre, quirofano FROM sala WHERE activa = 1 ORDER BY id")),
             "servicios": _filas(conn.execute(
                 "SELECT id, nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo, exento_iva,"
-                " consentimiento, online, bono_servicio_id, quirofano FROM servicio WHERE activo = 1 ORDER BY nombre")),
+                " consentimiento, online, bono_servicio_id, quirofano, solo_caja FROM servicio WHERE activo = 1"
+                " ORDER BY nombre")),
             "productos": _filas(conn.execute(
                 "SELECT id, nombre, precio_cent, stock, stock_minimo FROM producto WHERE activo = 1 ORDER BY nombre")),
             "formas_pago": list(caja.FORMAS),
@@ -1241,7 +1253,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                     col["tramos"] = _tramos(d, col["id"])
                     festivo = dias[0]["festivo"]
                     col["ausencia"] = None if festivo else agenda.cierre_del_dia(conn, d, col["id"])
+        clases_rango = (clases.del_rango(conn, desde, hasta, _momento().date(), persona_id)  # fit (F3): las clases
+                        if "clases" in perfil.modulos else [])  # del monitor, como bloques en su agenda
         return {"dia": d.isoformat(), "vista": vista, "desde": desde.isoformat(), "hasta": hasta.isoformat(),
+                "clases": clases_rango,
                 "dias": dias, "tramos": dias[0]["tramos"] if vista == "dia" else [],
                 "columnas_por": columnas_por, "columnas": columnas,
                 "puede_por_sala": perfil.agenda_por != "profesional", "citas": visibles, "recuento": recuento,
@@ -1400,6 +1415,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             if s.rol in ROLES_GESTION:
                 subidas = clases.subidas_sin_avisar(conn, momento, conn.execute("SELECT nombre FROM centro")
                                                     .fetchone()["nombre"])
+        deudas = None  # fit (F3): socios con recibos devueltos sin cobrar, con su WhatsApp escrito
+        if perfil and "cuotas" in perfil.modulos and s.rol in ROLES_GESTION:
+            deudas = cuotas.deudas(conn, conn.execute("SELECT nombre FROM centro").fetchone()["nombre"])
         anteriores = [{k: v[k] for k in ("cita_id", "cliente_id", "cliente", "dia", "inicio", "servicio_id",
                                          "servicio", "precio_cent", "persona")}
                       for v in ({**x, "cliente_id": x["id"]} for x in avisos.visitas_sin_cobrar(conn, d))]
@@ -1434,6 +1452,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             "vacunas_mes": vacunas_mes,
             "clases": clases_hoy,
             "subidas_sin_avisar": subidas,
+            "recibos_devueltos": deudas,
         }
 
     @app.get("/api/hueco")
@@ -2973,6 +2992,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         d["avisar_anulada"] = clases.anuladas_por_avisar(conn, clase_id, _centro_nombre(conn)) if d["anulada"] else []
         centro = _centro_nombre(conn)
         for r in d["reservas"]:
+            if s.rol not in ROLES_GESTION:  # el monitor ve si paga con cuota, bono o suelta, no lo que debe (F3)
+                r.pop("debe_cent", None)
             if r["subio"] and not r["avisado"]:
                 r["whatsapp"] = clases.texto_subio(r["cliente"].split(" ")[0], d["tipo"], d["inicio"], centro)
         return d
@@ -3024,13 +3045,14 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         hid = clases.crear_horario(conn, datos.tipo_id, datos.dia_semana, datos.hora, datos.sala_id,
                                    datos.persona_id, ahora.date(), plazas=datos.plazas,
                                    duracion_min=datos.duracion_min, momento=ahora)
-        return {"id": hid}
+        return {"id": hid, "citas_que_pisa": clases.citas_que_pisa(conn, hid, ahora.date())}
 
     @app.patch("/api/clases-horario/{horario_id}")
     def cambiar_horario(horario_id: int, datos: HorarioCambio, s: Ses, conn: Conn):
         modulo("clases")
         _solo_direccion(s)
-        return clases.cambiar_horario(conn, horario_id, datos.model_dump(exclude_none=True), _momento())
+        r = clases.cambiar_horario(conn, horario_id, datos.model_dump(exclude_none=True), _momento())
+        return {**r, "citas_que_pisa": clases.citas_que_pisa(conn, horario_id, _momento().date())}
 
     @app.post("/api/clases-horario/{horario_id}/quitar")
     def quitar_horario(horario_id: int, s: Ses, conn: Conn):
@@ -3091,6 +3113,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         r["tarifas"] = cuotas.tarifas(conn, todas=True)
         r["acreedor"] = cuotas.acreedor(conn)
         r["remesas"] = cuotas.remesas(conn)
+        r["deudas"] = cuotas.deudas(conn, _centro_nombre(conn))
+        r["motivos_devolucion"] = cuotas.MOTIVOS_DEVOLUCION
         return r
 
     @app.post("/api/cuotas/generar")
@@ -3123,7 +3147,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def cuota_del_cliente(cliente_id: int, s: Ses, conn: Conn):
         modulo("cuotas")
         gestion(s)
-        return {**cuotas.de_cliente(conn, cliente_id), "tarifas": cuotas.tarifas(conn)}
+        return {**cuotas.de_cliente(conn, cliente_id), "tarifas": cuotas.tarifas(conn),
+                "motivos_devolucion": cuotas.MOTIVOS_DEVOLUCION, "puede_precio_especial": s.rol == "admin"}
 
     @app.post("/api/clientes/{cliente_id}/mandato", status_code=201)
     def nuevo_mandato(cliente_id: int, datos: MandatoNuevo, s: Ses, conn: Conn):
@@ -3142,8 +3167,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def alta_cuota(cliente_id: int, datos: CuotaAlta, s: Ses, conn: Conn):
         modulo("cuotas")
         gestion(s)
+        if datos.importe_cent is not None:
+            _solo_direccion_cuotas(s)  # el precio especial lo pone dirección (F3)
         return {"id": cuotas.alta_cuota(conn, cliente_id, datos.tarifa_id, datos.desde, s.persona_id,
-                                        _momento().date())}
+                                        _momento().date(), importe_cent=datos.importe_cent,
+                                        motivo_especial=datos.motivo_especial)}
 
     @app.post("/api/clientes/{cliente_id}/cuota/baja")
     def baja_cuota(cliente_id: int, datos: CuotaBaja, s: Ses, conn: Conn):
@@ -3164,6 +3192,26 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         xml, nombre = cuotas.xml_de(conn, remesa_id)
         return Response(xml, media_type="application/xml; charset=utf-8", headers={
             "Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store"})
+
+    # F3 (FT4): recibos devueltos por el banco del socio y su cobro en recepción.
+    @app.post("/api/recibos/{recibo_id}/devuelto")
+    def recibo_devuelto(recibo_id: int, datos: ReciboDevuelto, s: Ses, conn: Conn):
+        modulo("cuotas")
+        gestion(s)
+        return cuotas.marcar_devuelto(conn, recibo_id, datos.motivo, s.persona_id, _momento(), nota=datos.nota)
+
+    @app.post("/api/recibos/{recibo_id}/deshacer-devolucion")
+    def deshacer_devolucion(recibo_id: int, s: Ses, conn: Conn):
+        modulo("cuotas")
+        gestion(s)
+        cuotas.deshacer_devolucion(conn, recibo_id, s.persona_id)
+        return {"ok": True}
+
+    @app.post("/api/recibos/{recibo_id}/cobrar")
+    def cobrar_recibo_devuelto(recibo_id: int, datos: CobroDeuda, s: Ses, conn: Conn):
+        modulo("cuotas")
+        gestion(s)
+        return cuotas.cobrar_deuda(conn, recibo_id, datos.forma, s.persona_id, _momento())
 
     @app.post("/api/remesas/{remesa_id}/anular")
     def anular_remesa(remesa_id: int, datos: AnularRemesa, s: Ses, conn: Conn):

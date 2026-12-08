@@ -52,6 +52,7 @@ class ServicioEjemplo(_Estricto):
     consentimiento: str | None = None  # consentimiento que pide (la cita avisa si el cliente no lo tiene firmado)
     gasta_bono_de: str | None = None  # gasta sesiones del bono de otro servicio del perfil (D4: online → «Revisión»)
     quirofano: bool = False  # se hace en el quirófano (veterinaria, VE3): ocupa una sala marcada como quirófano
+    solo_caja: bool = False  # se vende en la caja (suelto o en bono) y no se da como cita (fit: «Clase suelta»)
 
     _marcado = field_validator("precio_ejemplo")(classmethod(lambda cls, v: _solo_ejemplo(v)))
 
@@ -254,9 +255,9 @@ def iniciar_centro(
             for s in perfil.servicios:
                 conn.execute(
                     "INSERT INTO servicio (nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo,"
-                    " exento_iva, consentimiento, online, quirofano) VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?)",
+                    " exento_iva, consentimiento, online, quirofano, solo_caja) VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?)",
                     (s.nombre, s.duracion_min, s.precio_cent, int(s.necesita_sala), int(s.exento_iva),
-                     s.consentimiento, int(s.online), int(s.quirofano)),
+                     s.consentimiento, int(s.online), int(s.quirofano), int(s.solo_caja)),
                 )
             for s in perfil.servicios:
                 if s.gasta_bono_de:

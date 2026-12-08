@@ -450,7 +450,22 @@ function tarjetaCita(c, modo, ini) {
   return caja;
 }
 
-function columnaAgenda(dia, tramos, ini, fin, citas, datosNueva) {
+// Fit (F3): las clases del monitor, como bloques en su agenda (no se dan citas encima). Tocarla abre la clase.
+function bloqueClaseAgenda(k, ini, compacta) {
+  const caja = h("div", { class: `clase-agenda${compacta ? " compacta" : ""}`, tabindex: "0", role: "button",
+    title: `${k.inicio.slice(11, 16)}–${k.fin.slice(11, 16)} · Clase de ${k.tipo} · ${k.sala} · ${k.reservadas} de ${k.plazas} plazas`,
+    "aria-label": `Clase de ${k.tipo} de ${k.inicio.slice(11, 16)} a ${k.fin.slice(11, 16)} en ${k.sala}, ${k.reservadas} de ${k.plazas} plazas` },
+  h("strong", {}, `${compacta ? "" : k.inicio.slice(11, 16) + " "}${k.tipo}`),
+  compacta ? null : h("span", { class: "servicio-cita" }, `Clase · ${k.sala} · ${k.reservadas}/${k.plazas}`));
+  caja.style.top = `${((minutos(k.inicio.slice(11, 16)) - ini) / 5) * PX_5MIN + 1}px`;
+  caja.style.height = `${Math.max(((minutos(k.fin.slice(11, 16)) - minutos(k.inicio.slice(11, 16))) / 5) * PX_5MIN - 2, 22)}px`;
+  const abre = (ev) => { ev.stopPropagation(); dialogoClase(k.id).catch((e) => avisa(e.message, true)); };
+  caja.addEventListener("click", abre);
+  caja.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); abre(ev); } });
+  return caja;
+}
+
+function columnaAgenda(dia, tramos, ini, fin, citas, datosNueva, clasesCol = []) {
   const cuerpo = h("div", { class: "cuerpo-col" });
   const abierto = (m) => tramos.some((t) => minutos(t.abre) <= m && m < minutos(t.cierra));
   for (let m = ini; m < fin; m += PASO) {
@@ -472,6 +487,7 @@ function columnaAgenda(dia, tramos, ini, fin, citas, datosNueva) {
     cuerpo.append(franja);
   }
   const semanaEquipo = estado.vistaAgenda === "semana" && !estado.filtro.persona_id;
+  for (const k of clasesCol) cuerpo.append(bloqueClaseAgenda(k, ini, estado.vistaAgenda === "semana"));
   for (const c of semanaEquipo ? porProfesional(citas) : carriles(citas)) cuerpo.append(tarjetaCita(c, estado.vistaAgenda === "semana" ? (semanaEquipo ? "mini" : "semana") : "dia", ini));
   if (dia === hoyISO()) {
     const linea = h("div", { class: "ahora", "aria-hidden": "true" });
@@ -563,7 +579,7 @@ async function pintaAgenda() {
         h("span", { class: "dia-num" }, String(fechaD.getDate())),
         cerradoPor && d.tramos.length ? h("span", { class: "motivo-cierre", title: cerradoPor }, cerradoPor) : null,
         d.tramos.length && !cerradoPor ? h("span", { class: "cuenta-dia", title: citas.length === 1 ? "1 cita" : `${citas.length} citas` }, String(citas.length)) : null);
-      rejilla.append(h("div", { class: `col${d.tramos.length ? "" : " cerrada"}`, title: d.festivo && !d.tramos.length ? d.festivo : null }, cab, columnaAgenda(d.dia, tramosCol, ini, fin, citas, persona ? { persona_id: persona } : {})));
+      rejilla.append(h("div", { class: `col${d.tramos.length ? "" : " cerrada"}`, title: d.festivo && !d.tramos.length ? d.festivo : null }, cab, columnaAgenda(d.dia, tramosCol, ini, fin, citas, persona ? { persona_id: persona } : {}, persona ? (ag.clases || []).filter((k) => k.inicio.slice(0, 10) === d.dia) : [])));
       columnas++;
     }
   } else {
@@ -574,8 +590,9 @@ async function pintaAgenda() {
       if (persona && clave === "sala_id") datos.persona_id = persona;
       const cab = h("div", { class: "cab-col", title: col.ausencia ? `${col.nombre} · ${col.ausencia}` : col.nombre }, ag.columnas_por === "persona" ? h("span", { class: "punto-persona", style: colorPersona(col.id), "aria-hidden": "true" }) : null, col.nombre,
         col.quirofano && !/quir[oó]fano/i.test(col.nombre) ? h("span", { class: "pastilla aviso" }, "Quirófano") : null,
-        col.ausencia ? h("span", { class: "motivo-cierre" }, col.ausencia) : h("span", { class: "cuenta-dia" }, citas.length === 1 ? "1 cita" : `${citas.length} citas`));
-      rejilla.append(h("div", { class: `col${col.ausencia ? " ausente" : ""}` }, cab, columnaAgenda(ag.dia, col.tramos || ag.dias[0].tramos, ini, fin, citas, datos)));
+        col.ausencia ? h("span", { class: "motivo-cierre" }, col.ausencia) : h("span", { class: "cuenta-dia" }, citas.length === 1 ? "1 cita" : `${citas.length} citas`,
+          (() => { const n = (ag.clases || []).filter((k) => k[clave] === col.id).length; return n ? ` · ${n === 1 ? "1 clase" : `${n} clases`}` : ""; })()));
+      rejilla.append(h("div", { class: `col${col.ausencia ? " ausente" : ""}` }, cab, columnaAgenda(ag.dia, col.tramos || ag.dias[0].tramos, ini, fin, citas, datos, (ag.clases || []).filter((k) => k[clave] === col.id))));
       columnas++;
     }
   }
@@ -596,7 +613,7 @@ function dialogoHueco(pre) {
   const form = h("form", {},
     h("h2", {}, "Buscar hueco"),
     h("p", { class: "tenue" }, "Elige el servicio y te enseño las primeras horas libres. Toca una para dar la cita."),
-    h("label", {}, "Servicio", h("select", { name: "servicio_id", required: true }, opciones(cat.servicios.map((s) => ({ id: s.id, nombre: `${s.nombre} · ${s.duracion_min} min · ${euros(s.precio_cent)}` })), pre.servicio_id || null, "Elige un servicio"))),
+    h("label", {}, "Servicio", h("select", { name: "servicio_id", required: true }, opciones(cat.servicios.filter((s) => !s.solo_caja).map((s) => ({ id: s.id, nombre: `${s.nombre} · ${s.duracion_min} min · ${euros(s.precio_cent)}` })), pre.servicio_id || null, "Elige un servicio"))),
     h("div", { class: "fila" },
       h("label", {}, "Profesional", h("select", { name: "persona_id" }, opciones(profesionales, pre.persona_id || null, "Cualquiera"))),
       h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "A partir del"), campoFecha("desde", desdeDia, { etiqueta: "A partir del" }))),
@@ -657,7 +674,7 @@ function dialogoCita(pre) {
     h("h2", {}, "Nueva cita"),
     selectorCliente(pre.cliente || null, conAnimal ? cargaAnimales : null),
     conAnimal ? h("label", {}, "Animal", selAnimal) : null,
-    h("label", {}, "Servicio", h("select", { name: "servicio_id", required: true }, opciones(cat.servicios.map((s) => ({ id: s.id, nombre: `${s.nombre} · ${s.duracion_min} min · ${euros(s.precio_cent)}` })), pre.servicio_id || null, "Elige un servicio"))),
+    h("label", {}, "Servicio", h("select", { name: "servicio_id", required: true }, opciones(cat.servicios.filter((s) => !s.solo_caja).map((s) => ({ id: s.id, nombre: `${s.nombre} · ${s.duracion_min} min · ${euros(s.precio_cent)}` })), pre.servicio_id || null, "Elige un servicio"))),
     h("div", { class: "fila" },
       h("label", {}, "Profesional", h("select", { name: "persona_id", required: true }, opciones(profesionales, pre.persona_id || null, "Elige"))),
       cat.salas.length ? h("label", {}, mayus(cat.perfil.sala.singular), h("select", { name: "sala_id" }, opciones(salasDelServicio(pre.servicio_id), pre.sala_id || null, "Sin " + cat.perfil.sala.singular.toLowerCase()))) : null),
@@ -860,7 +877,7 @@ function dialogoApuntarEspera(pre) {
     h("h2", {}, "Apuntar en la lista de espera"),
     selectorCliente(pre.cliente || null, conAnimal ? cargaAnimales : null),
     conAnimal ? h("label", {}, "Animal", selAnimal) : null,
-    h("label", {}, "Servicio", h("select", { name: "servicio_id", required: true }, opciones(cat.servicios.map((x) => ({ id: x.id, nombre: `${x.nombre} · ${x.duracion_min} min` })), pre.servicio_id || null, "Elige un servicio"))),
+    h("label", {}, "Servicio", h("select", { name: "servicio_id", required: true }, opciones(cat.servicios.filter((x) => !x.solo_caja).map((x) => ({ id: x.id, nombre: `${x.nombre} · ${x.duracion_min} min` })), pre.servicio_id || null, "Elige un servicio"))),
     h("div", { class: "fila" },
       h("label", {}, "Con quién", h("select", { name: "persona_id" }, opciones(cat.personas.filter((p) => p.tiene_agenda), pre.persona_id || null, "Le vale cualquiera"))),
       h("label", {}, "Cuándo le viene bien", h("select", { name: "franja" }, [["cualquiera", "A cualquier hora"], ["manana", "Por la mañana"], ["tarde", "Por la tarde"]].map(([v, t]) => h("option", { value: v }, t))))),
@@ -5055,6 +5072,13 @@ async function pintaHoy() {
     h("strong", {}, `Tiene plaza: ${x.nombre} ${x.apellidos || ""}`.trim()), h("span", { class: "tenue" }, `Subió de la lista de espera de ${x.tipo} · ${fecha(x.inicio)}`),
     x.telefono ? h("a", { href: enlaceWhatsApp(x.telefono, x.whatsapp), target: "_blank", rel: "noopener", onclick: () => { api("POST", `/api/reservas-clase/${x.id}/avisado`).then(pintaHoy).catch((e) => avisa(e.message, true)); } }, "Avisar por WhatsApp")
       : h("button", { type: "button", class: "enlace", onclick: intenta(async () => { await api("POST", `/api/reservas-clase/${x.id}/avisado`); pintaHoy(); }) }, "Ya está avisada"))));
+  for (const x of r.recibos_devueltos || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {},
+    h("strong", {}, `Recibo devuelto: ${x.cliente} debe ${euros(x.debe_cent)}`),
+    h("span", { class: "tenue" }, x.recibos.map((y) => `${nombreMes(y.periodo)} · ${y.motivo_texto}`).join(" · ") + (x.revisar_mandato ? " · pídele otra cuenta" : "")),
+    h("span", { class: "acciones-fila" },
+      x.telefono ? h("a", { href: enlaceWhatsApp(x.telefono, x.whatsapp), target: "_blank", rel: "noopener" }, "Avisar por WhatsApp") : null,
+      h("button", { type: "button", class: "enlace", onclick: () => dialogoCobrarDeuda(x, pintaHoy) }, "Cobrar en recepción"),
+      h("button", { type: "button", class: "enlace", onclick: () => abreFicha(x.cliente_id) }, "Ver ficha")))));
   for (const p of r.stock_bajo) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto ambar" }), h("div", {}, h("strong", {}, `Stock bajo: ${p.nombre}`), h("span", { class: "tenue" }, `Quedan ${p.stock} (mínimo ${p.stock_minimo})`))));
   for (const c of r.sin_cobrar) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar: ${c.cliente}`), h("button", { type: "button", class: "enlace", onclick: () => cobrarCita(c) }, `Cobrar ${euros(c.precio_cent)}`))));
   for (const c of r.sin_cobrar_anteriores || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar del ${fecha(c.dia).slice(0, 5)}: ${c.cliente}`),
@@ -5166,7 +5190,8 @@ async function dialogoClase(id) {
   const fila = (rv) => h("li", {},
     h("div", { class: "quien" }, h("button", { type: "button", class: "enlace", onclick: () => { cierraDialogo(); abreFicha(rv.cliente_id); } }, rv.cliente),
       rv.limitaciones ? h("span", { class: "aviso-mini" }, `⚠ ${rv.limitaciones}`) : null,
-      h("span", { class: "tenue pequeno" }, rv.origen === "socio" ? "Reservó desde su móvil" : "Apuntada en el centro"), avisarSubida(rv)),
+      h("span", { class: "tenue pequeno" }, rv.origen === "socio" ? "Reservó desde su móvil" : "Apuntada en el centro"), avisarSubida(rv),
+      pagoClase(rv)),
     c.puede_pasar_lista ? h("div", { class: "botones-asistencia" },
       h("button", { type: "button", class: "secundario vino", "aria-pressed": String(rv.asistencia === "vino"), onclick: marca(rv, "vino") }, "✓ Vino"),
       h("button", { type: "button", class: "secundario no-vino", "aria-pressed": String(rv.asistencia === "no_vino"), onclick: marca(rv, "no_vino") }, "No vino"))
@@ -5195,6 +5220,16 @@ async function dialogoClase(id) {
     h("div", { class: "acciones" },
       esGestion() && !c.empezada && !c.anulada ? h("button", { type: "button", class: "peligro", onclick: () => dialogoAnularClase(c, recarga) }, "Anular la clase") : null,
       h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar")));
+}
+
+// Fit (F3): con cuota, con bono (cuántas clases le quedan) o a cobrar la clase suelta; y si debe recibos devueltos.
+function pagoClase(rv) {
+  const debe = rv.debe_cent ? h("span", { class: "pastilla mal" }, `Debe ${euros(rv.debe_cent)} de cuotas`) : null;
+  const pago = rv.pago === "cuota" ? null
+    : rv.gasto_bono ? h("span", { class: "pastilla ok" }, "Pagada con su bono de clases")
+      : rv.pago === "bono" ? h("span", { class: "pastilla conf" }, `Bono de clases · quedan ${rv.quedan}`)
+        : h("span", { class: "pastilla aviso" }, "Sin cuota ni bono: cobrar la clase suelta");
+  return pago || debe ? h("span", { class: "pago-clase" }, pago, debe) : null;
 }
 
 function dialogoAnularClase(c, alTerminar) {
@@ -5232,9 +5267,9 @@ async function dialogoHorario() {
     h("button", { type: "submit" }, "Añadir"));
   form.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
-    await api("POST", "/api/clases-horario", { tipo_id: Number(tipo.value), dia_semana: Number(valor(form, "dia")), hora: valor(form, "hora"),
+    const r = await api("POST", "/api/clases-horario", { tipo_id: Number(tipo.value), dia_semana: Number(valor(form, "dia")), hora: valor(form, "hora"),
       sala_id: Number(valor(form, "sala")), persona_id: Number(valor(form, "monitor")), plazas: Number(plazas.value) });
-    avisa("Clase añadida al horario: se repite cada semana.");
+    avisa(r.citas_que_pisa.length ? `Clase añadida. Ojo: ${r.citas_que_pisa[0].texto}${r.citas_que_pisa.length > 1 ? ` (y ${r.citas_que_pisa.length - 1} más)` : ""} a esa hora: mueve la cita desde la agenda.` : "Clase añadida al horario: se repite cada semana.", r.citas_que_pisa.length ? "atencion" : false);
     await repinta();
   }));
   const quitar = (x) => intenta(async () => {
@@ -5280,7 +5315,8 @@ function dialogoCambioHorario(x, monitores) {
   form.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
     const r = await api("PATCH", `/api/clases-horario/${x.id}`, { plazas: Number(valor(form, "plazas")), sala_id: Number(valor(form, "sala")), persona_id: Number(valor(form, "monitor")) });
-    avisa(r.subidos.length ? `Guardado. Suben de la lista de espera: ${r.subidos.map((s) => s.nombre).join(", ")}. Avísales desde «Hoy».` : "Guardado.", r.subidos.length ? "atencion" : false);
+    const pisa = r.citas_que_pisa.length ? ` Ojo: ${r.citas_que_pisa[0].texto} a esa hora: mueve la cita desde la agenda.` : "";
+    avisa((r.subidos.length ? `Guardado. Suben de la lista de espera: ${r.subidos.map((s) => s.nombre).join(", ")}. Avísales desde «Hoy».` : "Guardado.") + pisa, r.subidos.length || pisa ? "atencion" : false);
     await dialogoHorario(); if (estado.vista === "clases") pintaClases();
   }));
   abreDialogo(h("h2", {}, "Cambiar la clase del horario"), form);
@@ -5735,7 +5771,8 @@ async function descargaArchivo(ruta, nombre) {
 }
 
 function pastillaRecibo(r) {
-  if (r.estado === "devuelto") return h("span", { class: "pastilla mal" }, "Devuelto");
+  if (r.estado === "devuelto") return r.deuda_cobrada_en ? h("span", { class: "pastilla conf", title: r.motivo_texto || "" }, "Devuelto · pagado en recepción")
+    : h("span", { class: "pastilla mal", title: r.motivo_texto || "" }, `Devuelto${r.motivo_texto ? ` · ${r.motivo_texto.toLowerCase()}` : ""}`);
   if (r.estado === "remesado") return r.cargado ? h("span", { class: "pastilla ok" }, `Cargado el ${fecha(r.fecha_cobro)}`) : h("span", { class: "pastilla conf" }, `En remesa · cargo el ${fecha(r.fecha_cobro)}`);
   return r.mandato_revocado ? h("span", { class: "pastilla mal" }, "Sin mandato") : h("span", { class: "pastilla aviso" }, "Por remesar");
 }
@@ -5766,14 +5803,62 @@ async function vistaCuotas() {
       h("td", {}, x.tarifa),
       h("td", {}, h("span", { class: "codigo" }, x.factura)),
       h("td", { class: "num importe" }, euros(x.importe_cent)),
-      h("td", {}, pastillaRecibo(x))))))
+      h("td", {}, pastillaRecibo({ ...x, motivo_texto: r.motivos_devolucion[x.motivo_devolucion] }),
+        x.cargado ? h("button", { type: "button", class: "enlace pequeno accion-al-pasar", onclick: (ev) => { ev.stopPropagation(); dialogoDevolucion(x, r.motivos_devolucion, recarga); } }, "El banco lo devolvió") : null)))))
     : h("div", { class: "vacio-grande" }, h("strong", {}, `Aún no hay recibos de ${r.nombre_mes}`),
       h("span", { class: "tenue" }, r.por_generar ? "Genera las cuotas del mes: cada socio con su recibo y su factura." : "Da de alta la cuota de un socio desde su ficha (con su mandato SEPA firmado) y aparecerá aquí."));
+  const deudas = r.deudas.length ? h("div", { class: "alerta" },
+    h("strong", {}, `${plural(r.deudas.length, "socio debe", "socios deben")} recibos devueltos: ${euros(r.deudas.reduce((t, x) => t + x.debe_cent, 0))}`),
+    h("ul", { class: "lista-deudas" }, r.deudas.map((x) => h("li", {},
+      h("button", { type: "button", class: "enlace", onclick: () => abreFicha(x.cliente_id) }, x.cliente),
+      ` · ${x.recibos.map((y) => `${nombreMes(y.periodo)} (${y.motivo_texto.toLowerCase()})`).join(", ")} · ${euros(x.debe_cent)} `,
+      x.telefono ? h("a", { href: enlaceWhatsApp(x.telefono, x.whatsapp), target: "_blank", rel: "noopener" }, "WhatsApp") : null, " ",
+      h("button", { type: "button", class: "enlace", onclick: () => dialogoCobrarDeuda(x, recarga) }, "Cobrar"))))) : null;
   return h("div", {},
     h("div", { class: "filtros-agenda filtros-facturas" }, chips, generar),
-    cifras, sinMandato,
+    cifras, deudas, sinMandato,
     h("div", { class: "caja-dia" }, h("section", { class: "tarjeta" }, h("h2", {}, `Recibos de ${r.nombre_mes}`), tabla),
       h("div", { class: "columna-cuotas" }, panelRemesa(r, recarga), panelTarifas(r, recarga), panelAcreedor(r, recarga))));
+}
+
+// Fit (F3, FT4): el banco devolvió un recibo. Se apunta con el motivo que da el banco; la deuda sale en la ficha,
+// en el pase de lista y en «Hoy», y se cobra en recepción.
+function dialogoDevolucion(x, motivos, alTerminar) {
+  const form = h("form", {},
+    h("p", {}, `${x.cliente} · ${x.factura || ""} · ${euros(x.importe_cent)}`),
+    h("label", {}, "Motivo que da el banco", h("select", { name: "motivo", required: true }, Object.entries(motivos).map(([k, v]) => h("option", { value: k }, `${v} (${k})`)))),
+    h("label", {}, "Nota (opcional)", h("input", { name: "nota", maxlength: 200, placeholder: "Ha cambiado de banco, llamará…" })),
+    h("ul", { class: "efectos" }, h("li", {}, "El recibo queda devuelto y el socio, con esa deuda en su ficha."), h("li", {}, "Sale en «Hoy» con un WhatsApp escrito para avisarle (lo mandas tú)."), h("li", {}, "La factura del mes no cambia: el socio la paga en recepción.")),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Volver"), h("button", { type: "submit", class: "peligro" }, "Apuntar devolución")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const r = await api("POST", `/api/recibos/${x.id}/devuelto`, { motivo: valor(form, "motivo"), nota: valor(form, "nota") || null });
+    cierraDialogo();
+    avisa(`Recibo devuelto apuntado: debe ${euros(r.debe_cent)}.${r.revisar_mandato ? " Con ese motivo el próximo también fallará: pídele otra cuenta y apunta un mandato nuevo." : ""}`, "atencion");
+    await alTerminar();
+  }));
+  abreDialogo(h("h2", {}, "El banco devolvió el recibo"), form);
+}
+
+function dialogoCobrarDeuda(x, alTerminar) {
+  const pendientes = x.recibos;
+  const form = h("form", {},
+    h("p", {}, `${x.cliente} debe ${euros(x.debe_cent)}.`),
+    h("fieldset", { class: "lista-check" }, h("legend", {}, "Qué paga"), pendientes.map((y) => h("label", { class: "check" }, h("input", { type: "checkbox", name: "recibo", value: String(y.id), checked: true }), ` ${nombreMes(y.periodo)} · ${euros(y.importe_cent)}`))),
+    h("label", {}, "Cómo paga", h("select", { name: "forma" }, ["efectivo", "tarjeta", "bizum", "transferencia"].map((f) => h("option", { value: f }, NOMBRE_FORMA[f])))),
+    h("p", { class: "tenue pequeno" }, "Entra en la caja de hoy por su forma de pago. No se hace otro ticket: la factura de ese mes ya existe."),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Volver"), h("button", { type: "submit" }, "Cobrar")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const ids = [...form.querySelectorAll("input[name=recibo]:checked")].map((i) => Number(i.value));
+    if (!ids.length) throw new Error("Marca al menos un recibo.");
+    let r = null;
+    for (const id of ids) r = await api("POST", `/api/recibos/${id}/cobrar`, { forma: valor(form, "forma") });
+    cierraDialogo();
+    avisa(r.debe_cent ? `Cobrado. Aún debe ${euros(r.debe_cent)}.` : "Cobrado: ya no debe nada.");
+    await alTerminar();
+  }));
+  abreDialogo(h("h2", {}, "Cobrar recibos devueltos"), form);
 }
 
 function panelRemesa(r, recarga) {
@@ -5879,6 +5964,10 @@ function bloqueCuotaSocio(c) {
   const carga = intenta(async () => {
     const r = await api("GET", `/api/clientes/${c.id}/cuota`);
     const partes = [];
+    const pendientes = r.recibos.filter((x) => x.estado === "devuelto" && !x.deuda_cobrada_en);
+    if (r.debe_cent) partes.push(h("div", { class: "alerta deuda" }, h("strong", {}, `Debe ${euros(r.debe_cent)} de recibos devueltos`),
+      h("span", {}, pendientes.map((x) => `${nombreMes(x.periodo)} (${(x.motivo_texto || "").toLowerCase()})`).join(", ")),
+      h("button", { type: "button", class: "enlace", onclick: () => dialogoCobrarDeuda({ cliente: `${c.nombre} ${c.apellidos || ""}`.trim(), debe_cent: r.debe_cent, recibos: pendientes }, carga) }, "Cobrar en recepción")));
     if (r.mandato) {
       partes.push(h("dl", { class: "cuenta-efectivo" },
         h("div", {}, h("dt", {}, "Mandato"), h("dd", {}, h("span", { class: "codigo" }, r.mandato.referencia), ` · firmado el ${fecha(r.mandato.fecha_firma)}`)),
@@ -5905,6 +5994,7 @@ function bloqueCuotaSocio(c) {
     const cu = r.cuota;
     if (cu && (!cu.hasta || cu.hasta >= hoyISO())) {
       partes.push(h("div", { class: "cuota-actual" }, h("div", { class: "quien" }, h("strong", {}, `${cu.tarifa} · ${euros(cu.importe_cent)}/mes`),
+        cu.motivo_especial ? h("span", { class: "tenue pequeno" }, `Precio especial (la tarifa es ${euros(cu.importe_tarifa_cent)}): ${cu.motivo_especial}`) : null,
         h("span", { class: "tenue pequeno" }, cu.hasta ? `Desde el ${fecha(cu.desde)} · de baja después del ${fecha(cu.hasta)}` : `Desde el ${fecha(cu.desde)}`)),
         cu.hasta ? h("span", { class: "pastilla aviso" }, "Baja pedida") : h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => {
           const ultimo = mesISO(0);
@@ -5915,16 +6005,27 @@ function bloqueCuotaSocio(c) {
       const f = h("form", { class: "fila" },
         h("label", {}, "Tarifa", h("select", { name: "tarifa" }, r.tarifas.map((t) => h("option", { value: t.id }, `${t.nombre} · ${euros(t.importe_cent)}/mes`)))),
         campoFecha("desde", hoyISO().slice(0, 8) + "01", { etiqueta: "Desde" }),
+        r.puede_precio_especial ? h("details", { class: "bloque-plegable" }, h("summary", {}, "Precio especial"),
+          h("label", {}, "Importe al mes (€)", h("input", { name: "especial", inputmode: "decimal", placeholder: "39,00" })),
+          h("label", {}, "Motivo", h("input", { name: "motivo", maxlength: 120, placeholder: "Familiar de otro socio, estudiante…" }))) : null,
         h("button", { type: "submit" }, "Dar de alta la cuota"));
       f.addEventListener("submit", intenta(async (ev) => {
         ev.preventDefault();
-        await api("POST", `/api/clientes/${c.id}/cuota`, { tarifa_id: Number(valor(f, "tarifa")), desde: valor(f, "desde") }); avisa("Cuota dada de alta."); carga();
+        const especial = r.puede_precio_especial ? valor(f, "especial") : "";
+        const importe = especial ? Math.round(Number(especial.includes(",") ? especial.replace(/\./g, "").replace(",", ".") : especial) * 100) : null;
+        if (especial && !(importe > 0)) throw new Error("El precio especial no es un importe válido.");
+        await api("POST", `/api/clientes/${c.id}/cuota`, { tarifa_id: Number(valor(f, "tarifa")), desde: valor(f, "desde"), importe_cent: importe, motivo_especial: importe ? valor(f, "motivo") : null }); avisa("Cuota dada de alta."); carga();
       }));
       partes.push(f);
     } else if (!r.tarifas.length) partes.push(h("p", { class: "tenue" }, "No hay tarifas: las pone dirección en Caja › Cuotas."));
     partes.push(h("h3", {}, "Recibos"), r.recibos.length ? h("ul", { class: "lista-reservas" }, r.recibos.map((x) => h("li", {},
       h("div", { class: "quien" }, h("strong", {}, nombreMes(x.periodo)), h("span", { class: "tenue pequeno" }, `${x.factura} · ${euros(x.importe_cent)}`)),
-      pastillaRecibo({ ...x, cargado: x.estado === "remesado" && x.fecha_cobro <= hoyISO() }))))
+      pastillaRecibo({ ...x, cargado: x.estado === "remesado" && x.fecha_cobro <= hoyISO() }),
+      x.estado === "remesado" && x.fecha_cobro <= hoyISO() ? h("button", { type: "button", class: "enlace pequeno", onclick: () => dialogoDevolucion({ ...x, cliente: c.nombre }, r.motivos_devolucion, carga) }, "El banco lo devolvió") : null,
+      x.estado === "devuelto" && !x.deuda_cobrada_en ? h("button", { type: "button", class: "enlace pequeno", onclick: intenta(async () => {
+        if (!await confirma("¿Deshacer la devolución?", ["Solo si se apuntó por error: el recibo vuelve a estar cargado y la deuda desaparece."], "Deshacer")) return;
+        await api("POST", `/api/recibos/${x.id}/deshacer-devolucion`); avisa("Devolución deshecha."); carga();
+      }) }, "Deshacer") : null)))
       : h("p", { class: "tenue" }, "Todavía no tiene recibos."));
     caja.replaceChildren(...partes);
   });

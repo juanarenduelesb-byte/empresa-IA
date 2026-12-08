@@ -338,7 +338,7 @@ Migración `0027_fit.sql`, módulo `centros/clases.py`, página de los socios `w
 - **Reservas y lista de espera:** con plaza o en lista de espera por orden de llegada; al liberarse una plaza sube el primero solo y queda «por avisar» (en la clase y en «Hoy», con el WhatsApp escrito). Disparadores en la base: nunca más reservas con plaza que plazas, nada en una clase anulada, asistencia solo con plaza.
 - **Pase de lista:** el monitor, en sus clases, desde 15 minutos antes y durante el día; recepción apunta en la puerta si queda sitio.
 - **Socios (FT2):** `/socios` con código de socio y PIN (con hash), sesión aparte que solo ve y toca lo suyo; 14 días por delante; reserva, lista de espera y anular hasta que empieza la clase.
-- **Demo** (`--sector fit`): estudio con dos salas y tres monitores, diez líneas de horario, tres semanas de clases con asistencia, la de hoy en marcha, clases llenas con lista de espera, una subida sin avisar y una clase anulada; 18 socios con acceso y uno de prueba (código 100001, PIN 246810, se imprime al arrancar). La guía es de F3.
+- **Demo** (`--sector fit`): estudio con dos salas y tres monitores, diez líneas de horario, tres semanas de clases con asistencia, la de hoy en marcha, clases llenas con lista de espera, una subida sin avisar y una clase anulada; 18 socios con acceso y uno de prueba (código 100001, PIN 246810, se imprime al arrancar). Guía: [fit/GUIA.md](../fit/GUIA.md).
 
 ## Fit II (F2, 08/12)
 Migración `0028_cuotas.sql`, módulo `centros/cuotas.py`; pruebas en `tests/centros/test_centros_cuotas.py`; [capturas](../../../docs/informes/capturas/2026-12-07/) `f2-*`. Módulo `cuotas` en `perfiles/fit.json`.
@@ -347,3 +347,12 @@ Migración `0028_cuotas.sql`, módulo `centros/cuotas.py`; pruebas en `tests/cen
 - **Facturas:** simplificadas de la serie C, que se crea al generar las primeras cuotas; la caja no la elige nunca por defecto (se arregló `facturacion._serie`, que elegía la primera serie por orden alfabético).
 - **Remesa:** XML pain.008.001.02 (esquema básico CORE, un bloque FRST y otro RCUR, texto en el juego de caracteres de SEPA) guardado tal cual y descargable. **No validado aún contra el XSD oficial**: no subirlo a un banco de verdad.
 - **Demo:** tres tarifas, 32 socios con mandato y cuota, el mes pasado remesado y cargado, este mes generado y por remesar (seis altas nuevas que irán como primer adeudo) y un socio que retiró la domiciliación. IBAN de una entidad inventada (9999).
+
+## Fit III (F3, 08/12)
+Migración `0029_fit_iii.sql`; cambios en `centros/cuotas.py`, `clases.py`, `agenda.py` y `caja.py`; pruebas en `tests/centros/test_centros_fit_iii.py`; [capturas](../../../docs/informes/capturas/2026-12-07/) `f3-*`; guía [fit/GUIA.md](../fit/GUIA.md); opción 8 en «Probar programa de centros.command».
+- **Recibos devueltos (FT4):** `cuotas.marcar_devuelto` (motivo de una lista de códigos de devolución SEPA, solo recibos remesados con la fecha de cargo pasada), `deshacer_devolucion`, `cobrar_deuda` (efectivo, tarjeta, bizum o transferencia; sin ticket nuevo, suma en `caja.resumen_dia` y en el arqueo) y `deudas` (por socio, con el WhatsApp escrito). Disparadores: nada devuelto sin motivo ni cobrado en recepción sin estar devuelto. En «Hoy», «Caja › Cuotas», la ficha y el pase de lista (recepción y dirección; el monitor no ve lo que se debe).
+- **Tarifas especiales:** `alta_cuota(importe_cent=…, motivo_especial=…)`, solo dirección por la API.
+- **Bonos de clases:** columna `servicio.solo_caja` («Clase suelta» en `perfiles/fit.json`): se vende en la caja, no se da como cita. `clases.pago_de`, `gastar_bono` y `devolver_bono`: la sesión se gasta al marcar «Vino» sin cuota ese día y vuelve al quitar la marca (`reserva_clase.bono_uso_id`).
+- **Entrenamientos personales:** `clases.ocupa` (clases creadas y las que saldrán del horario ese día) en `agenda._validar_hueco` y en el buscador de huecos; `clases.citas_que_pisa` avisa al poner una clase encima de una cita; `/api/agenda` devuelve las clases y la agenda las pinta como bloques en la columna del monitor.
+- **Demo:** el horario se crea antes que las citas (los entrenamientos caen fuera de las clases), tres socios sin cuota con bono de 10 clases, uno sin cuota ni bono, dos recibos devueltos sin cobrar (uno de cuenta cancelada) y uno cobrado, y una tarifa especial.
+

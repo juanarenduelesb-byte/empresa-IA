@@ -9,7 +9,8 @@
     {"nombre": "Entrenamiento personal", "duracion_min": 60, "precio_cent": 4000, "precio_ejemplo": true, "necesita_sala": false},
     {"nombre": "Entrenamiento personal en pareja", "duracion_min": 60, "precio_cent": 5500, "precio_ejemplo": true, "necesita_sala": false},
     {"nombre": "Valoración inicial", "duracion_min": 45, "precio_cent": 2500, "precio_ejemplo": true, "necesita_sala": false},
-    {"nombre": "Pilates máquina privado", "duracion_min": 55, "precio_cent": 4500, "precio_ejemplo": true, "necesita_sala": true}
+    {"nombre": "Pilates máquina privado", "duracion_min": 55, "precio_cent": 4500, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Clase suelta", "duracion_min": 60, "precio_cent": 1000, "precio_ejemplo": true, "necesita_sala": false, "solo_caja": true}
   ],
   "productos": [
     {"nombre": "Botella de agua 50 cl", "precio_cent": 100, "precio_ejemplo": true, "stock_minimo": 12},

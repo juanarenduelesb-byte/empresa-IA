@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 6178 nodos: seccion 5328, documento 460, fuente 153, habilidad 65, decision 47, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 9652 relaciones: 61 % EXTRACTADAS (escritas en la fuente), 37 % INFERIDAS (temas compartidos, con puntuación) y 233 AMBIGUAS (para revisar).
+- 6187 nodos: seccion 5336, documento 461, fuente 153, habilidad 65, decision 47, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 9667 relaciones: 60 % EXTRACTADAS (escritas en la fuente), 37 % INFERIDAS (temas compartidos, con puntuación) y 233 AMBIGUAS (para revisar).
 - 14 comunidades de temas.
 
 ## Nodos centrales
@@ -14,7 +14,7 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 Lo que más cosas conecta. Si cambia, cambia mucho.
 
 1. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 263 conexiones
-2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 196 conexiones
+2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 197 conexiones
 3. **Registro de decisiones** (`DECISIONS.md`) · 185 conexiones
 4. **Índice del conocimiento de Varios** (`knowledge/INDEX.md`) · 125 conexiones
 5. **Fase 1 del mandato de agentes · Informe de cierre** (`docs/34-fase1-informe.md`) · 96 conexiones
@@ -30,15 +30,15 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
-- **Registro de fuentes** · intermediación 0.134 · une la comunidad 0 con 1, 2, 3, 4, 5, 6
-- **Trabajo nocturno de Claude** · intermediación 0.068 · une la comunidad 2 con 0, 3, 4, 5, 6, 7
-- **Registro de decisiones** · intermediación 0.056 · une la comunidad 2 con 0, 1, 3, 4, 5, 6
-- **Habilidades de los agentes** · intermediación 0.041 · une la comunidad 5 con 0, 1, 2, 3, 4, 6
-- **L2 (puerta técnica)** · intermediación 0.017 · une la comunidad 13 con 0, 1, 2, 3, 4, 5
+- **Registro de fuentes** · intermediación 0.131 · une la comunidad 0 con 1, 2, 3, 4, 5, 6
+- **Trabajo nocturno de Claude** · intermediación 0.067 · une la comunidad 2 con 0, 3, 4, 5, 6, 7
+- **Registro de decisiones** · intermediación 0.058 · une la comunidad 2 con 0, 1, 3, 4, 5, 6
+- **Habilidades de los agentes** · intermediación 0.042 · une la comunidad 5 con 0, 1, 2, 3, 4, 6
+- **L2 (puerta técnica)** · intermediación 0.016 · une la comunidad 13 con 0, 1, 2, 3, 4, 5
 - **Índice del conocimiento de Varios** · intermediación 0.016 · une la comunidad 10 con 0, 1, 2, 3, 4, 5
-- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.014 · une la comunidad 11 con 0, 2, 3, 4, 5, 6
-- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.014 · une la comunidad 12 con 0, 2, 3, 4, 5, 8
+- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.015 · une la comunidad 11 con 0, 2, 3, 4, 5, 6
 - **Estudios** · intermediación 0.014 · une la comunidad 6 con 0, 2, 3, 4, 5, 7
+- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.014 · une la comunidad 12 con 0, 2, 3, 4, 5, 8
 - **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.012 · une la comunidad 7 con 0, 2, 3, 5, 6, 8
 
 ## Conexiones sorprendentes
@@ -84,7 +84,7 @@ Cohesión 0.09 · 63 nodos: Varios · empresa-ia; Habilidades de los agentes; Je
 
 ### 6 · servicios/clinicas-y-centros · Programa de Clínicas y centros y Informe de la mañana · 05/12/2026
 
-Cohesión 0.16 · 62 nodos: Programa de Clínicas y centros; Informe de la mañana · 05/12/2026; Lista de terminado: Clínicas y centros; Informe de la mañana · 04/12/2026; Informe de la mañana · 07/12/2026; Informe de la mañana · 03/12/2026; Estudios; Plan de noches: los 17 programas del catálogo, familia a familia (y 54 más)
+Cohesión 0.16 · 63 nodos: Programa de Clínicas y centros; Informe de la mañana · 05/12/2026; Lista de terminado: Clínicas y centros; Informe de la mañana · 04/12/2026; Informe de la mañana · 07/12/2026; Informe de la mañana · 03/12/2026; Estudios; Plan de noches: los 17 programas del catálogo, familia a familia (y 55 más)
 
 ### 7 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros
 
@@ -138,11 +138,11 @@ Cohesión 0.29 · 19 nodos: Acta de protección de la IA y examen de 50 casos; L
 _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 
 - **¿Por qué «Registro de fuentes» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?**
-  _Intermediación alta (0.134): es un puente entre temas._
+  _Intermediación alta (0.131): es un puente entre temas._
 - **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 2 con las comunidades 0, 3, 4, 5?**
-  _Intermediación alta (0.068): es un puente entre temas._
+  _Intermediación alta (0.067): es un puente entre temas._
 - **¿Por qué «Registro de decisiones» conecta la comunidad 2 con las comunidades 0, 1, 3, 4?**
-  _Intermediación alta (0.056): es un puente entre temas._
+  _Intermediación alta (0.058): es un puente entre temas._
 - **¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._
 - **¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 26 secciones.**

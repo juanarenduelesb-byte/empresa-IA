@@ -11,6 +11,7 @@ import sqlite3
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
+from . import clases
 from .db import transaccion
 from .errores import DatoNoValido, FueraDeHorario, NoEncontrado, Solape
 
@@ -173,8 +174,22 @@ def _tramo(conn, citas: list[int]) -> str:
     return f"de {f['inicio'][11:16]} a {f['fin'][11:16]}" if f else "a esa hora"
 
 
+def _clase_que_choca(conn, inicio: str, fin: str, persona_id=None, sala_id=None) -> str | None:
+    """Fit (F3, FT4): un entrenamiento personal no cae a la hora de una clase del entrenador ni en la sala de una
+    clase. Devuelve «Ciclo indoor de 18:00 a 18:45» o None."""
+    k = clases.ocupa(conn, inicio, fin, persona_id=persona_id, sala_id=sala_id)
+    return f"{k['tipo']} de {k['inicio'][11:16]} a {k['fin'][11:16]}" if k else None
+
+
+def _no_es_cita(servicio) -> None:
+    if servicio["solo_caja"]:
+        raise DatoNoValido(f"«{servicio['nombre']}» se cobra en la caja (suelta o en bono) y se gasta al pasar lista"
+                           " en la clase: no se da como cita.")
+
+
 def _validar_hueco(conn, persona_id, sala_id, servicio, inicio_dt, excluir_cita=None, forzar_horario=False):
     fin_dt = inicio_dt + timedelta(minutes=servicio["duracion_min"])
+    _no_es_cita(servicio)
     _comprobar_persona(conn, persona_id)
     if servicio["necesita_sala"] and sala_id is None:
         raise DatoNoValido(f"El servicio «{servicio['nombre']}» necesita sala.")
@@ -188,10 +203,16 @@ def _validar_hueco(conn, persona_id, sala_id, servicio, inicio_dt, excluir_cita=
     de_persona = solapes(conn, inicio, fin, persona_id=persona_id, excluir_cita=excluir_cita)
     if de_persona:
         raise Solape(f"{_quien(conn, 'persona', persona_id)} ya tiene una cita {_tramo(conn, de_persona)}.", de_persona)
+    clase = _clase_que_choca(conn, inicio, fin, persona_id=persona_id)
+    if clase:
+        raise Solape(f"{_quien(conn, 'persona', persona_id)} da la clase de {clase}.", [])
     if sala_id is not None:
         de_sala = solapes(conn, inicio, fin, sala_id=sala_id, excluir_cita=excluir_cita)
         if de_sala:
             raise Solape(f"{_quien(conn, 'sala', sala_id)} ya tiene una cita {_tramo(conn, de_sala)}.", de_sala)
+        clase = _clase_que_choca(conn, inicio, fin, sala_id=sala_id)
+        if clase:
+            raise Solape(f"{_quien(conn, 'sala', sala_id)} tiene la clase de {clase}.", [])
     return inicio, fin
 
 
@@ -305,6 +326,7 @@ def huecos(
     if paso_min <= 0 or dias <= 0 or limite <= 0:
         raise DatoNoValido("El paso, los días y el número de huecos tienen que ser positivos.")
     servicio = _servicio(conn, servicio_id)
+    _no_es_cita(servicio)
     duracion = timedelta(minutes=servicio["duracion_min"])
     if persona_id is not None:
         _comprobar_persona(conn, persona_id)
@@ -350,10 +372,10 @@ def huecos(
 
 def _libre(conn, ini: str, fin: str, personas: list[int], salas: list[int | None]) -> tuple | None:
     for p in personas:
-        if solapes(conn, ini, fin, persona_id=p):
+        if solapes(conn, ini, fin, persona_id=p) or clases.ocupa(conn, ini, fin, persona_id=p):
             continue
         for s in salas:
-            if s is None or not solapes(conn, ini, fin, sala_id=s):
+            if s is None or not (solapes(conn, ini, fin, sala_id=s) or clases.ocupa(conn, ini, fin, sala_id=s)):
                 return p, s
     return None
 

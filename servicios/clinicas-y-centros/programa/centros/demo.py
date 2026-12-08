@@ -200,12 +200,14 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
         ))
     profesionales = [f["id"] for f in conn.execute("SELECT id FROM persona WHERE tiene_agenda = 1 ORDER BY id")]
     servicios = [dict(f) for f in conn.execute(
-        "SELECT id, nombre, duracion_min, precio_cent, consentimiento FROM servicio ORDER BY id")]
+        "SELECT id, nombre, duracion_min, precio_cent, consentimiento FROM servicio WHERE solo_caja = 0 ORDER BY id")]
     productos = [f["id"] for f in conn.execute("SELECT id FROM producto WHERE stock > 1 ORDER BY id")]
     recepcion = conn.execute("SELECT id FROM persona WHERE rol = 'recepcion'").fetchone()["id"]
     cortos = [s for s in servicios if s["duracion_min"] <= 60] or servicios
 
     un_dia = bool({"historia_clinica", "odontograma", "animales"} & set(perfil.modulos))
+    if "clases" in perfil.modulos:  # fit: el horario de clases va antes, para que los entrenamientos no lo pisen
+        _demo_fit_horario(conn, ahora)
 
     def llenar_dia(dia: date, por_persona: int) -> list[int]:
         hechas = []
@@ -1523,11 +1525,10 @@ HORARIO_FIT = [
 SOCIO_DEMO_PIN = "246810"  # inventado; la demo lo enseña al arrancar para probar la página de los socios
 
 
-def _demo_fit(conn: sqlite3.Connection, rnd, ahora: datetime, clientes: list[int]) -> dict:
-    """Tres semanas de clases con asistencia, la de hoy en marcha y la que viene con clases llenas y lista de
-    espera (una con alguien que acaba de subir y está sin avisar). Devuelve el socio con acceso de la demo."""
+def _demo_fit_horario(conn: sqlite3.Connection, ahora: datetime) -> None:
+    """El horario de clases y sus clases desde hace tres semanas hasta dentro de dos (antes que las citas: así los
+    entrenamientos personales de la agenda caen fuera de las clases de cada monitor, F3)."""
     from . import clases
-    from .seguridad import hash_pin
 
     hoy = ahora.date()
     desde = hoy - timedelta(days=21 + hoy.weekday())
@@ -1540,6 +1541,28 @@ def _demo_fit(conn: sqlite3.Connection, rnd, ahora: datetime, clientes: list[int
             clases.crear_horario(conn, tipos[tipo], d, hora, salas[sala], monitores[monitor], desde, plazas=plazas,
                                  momento=momento)
     clases.asegurar(conn, desde, hoy + timedelta(days=13), desde)
+
+
+BONO_CLASES_DEMO = (10, 8000)  # bono de 10 clases por 80 € (inventado)
+
+
+def _demo_fit(conn: sqlite3.Connection, rnd, ahora: datetime, clientes: list[int]) -> dict:
+    """Tres semanas de clases con asistencia, la de hoy en marcha y la que viene con clases llenas y lista de
+    espera (una con alguien que acaba de subir y está sin avisar). Tres socios sin cuota van con bono de clases, que
+    se gasta al pasar lista, y uno sin cuota ni bono paga la clase suelta (F3). Devuelve el socio con acceso."""
+    from . import caja, clases
+    from .seguridad import hash_pin
+
+    hoy = ahora.date()
+    monitores = [f["id"] for f in conn.execute("SELECT id FROM persona WHERE rol = 'profesional' ORDER BY id")]
+    recepcion = conn.execute("SELECT id FROM persona WHERE rol = 'recepcion'").fetchone()["id"]
+    suelta = conn.execute("SELECT id FROM servicio WHERE solo_caja = 1 ORDER BY id").fetchone()["id"]
+    sesiones, precio = BONO_CLASES_DEMO
+    for k, cl in enumerate(clientes[32:35]):  # bono de clases comprado hace unos días, en la caja
+        vendido = (ahora - timedelta(days=4 - k)).strftime("%Y-%m-%dT07:00")
+        caja.cobrar(conn, vendido, recepcion, [caja.Linea("bono", suelta, sesiones=sesiones, precio_unit_cent=precio,
+                                                          caduca=(hoy + timedelta(days=60)).isoformat())],
+                    [caja.Pago("tarjeta", precio)], cliente_id=cl)
     habituales = clientes[:36]
     llenas = set()
     for c in conn.execute("SELECT id, inicio, fin, plazas FROM clase ORDER BY inicio").fetchall():
@@ -1553,6 +1576,9 @@ def _demo_fit(conn: sqlite3.Connection, rnd, ahora: datetime, clientes: list[int
             quiere = quiere // 2  # la semana que viene aún se está llenando
         for cl in rnd.sample(habituales, min(quiere, len(habituales))):
             reservada = inicio - timedelta(days=rnd.randint(1, 5), hours=rnd.randint(0, 8))
+            if conn.execute("SELECT 1 FROM cita WHERE cliente_id = ? AND estado != 'anulada' AND inicio < ?"
+                            " AND fin > ?", (cl, c["fin"], c["inicio"])).fetchone():
+                continue  # tiene un entrenamiento personal a esa hora
             try:
                 clases.reservar(conn, c["id"], cl, reservada, origen=rnd.choice(("socio", "socio", "centro")))
             except Exception:  # noqa: BLE001 (ya tiene otra clase a esa hora: se salta)
@@ -1568,6 +1594,9 @@ def _demo_fit(conn: sqlite3.Connection, rnd, ahora: datetime, clientes: list[int
                              ("vino" if rnd.random() < .88 else "no_vino", c["inicio"], r["id"]))
             conn.execute("UPDATE reserva_clase SET estado = 'anulada', anulada_por = 'socio', anulada_en = ?"
                          " WHERE clase_id = ? AND estado = 'espera'", (c["inicio"], c["id"]))
+            for r in conn.execute("SELECT id FROM reserva_clase WHERE clase_id = ? AND asistencia = 'vino'",
+                                  (c["id"],)).fetchall():
+                clases.gastar_bono(conn, r["id"])  # los del bono de clases gastan una sesión
     # Alguien anula en una clase llena de esta semana: sube el primero de la lista y queda por avisar.
     if llenas:
         primera = min(llenas)
@@ -1612,8 +1641,9 @@ def _demo_cuotas(conn: sqlite3.Connection, rnd, ahora: datetime, clientes: list[
         firma = pasado - timedelta(days=rnd.randint(20, 400))
         cuotas.crear_mandato(conn, cl, nombres[cl], cuotas.iban_con_control("ES", f"99990002{cl:012d}"),
                              firma.isoformat(), admin, pasado)
+        especial = (3900, "Familiar de otro socio (inventado)") if k == 6 else (None, None)  # tarifa especial (F3)
         cuotas.alta_cuota(conn, cl, tarifas[k % 3], (pasado - timedelta(days=60)).isoformat(), admin,
-                          pasado - timedelta(days=60))
+                          pasado - timedelta(days=60), importe_cent=especial[0], motivo_especial=especial[1])
     cuotas.generar_mes(conn, pasado.strftime("%Y-%m"), admin, pasado)
     cuotas.crear_remesa(conn, (pasado + timedelta(days=4)).isoformat(), admin,
                         datetime.combine(pasado, datetime.min.time()) + timedelta(hours=10))
@@ -1622,5 +1652,16 @@ def _demo_cuotas(conn: sqlite3.Connection, rnd, ahora: datetime, clientes: list[
                              (este + timedelta(days=min(k, max(hoy.day - 1, 0)))).isoformat()
                              if hoy.day > 1 else este.isoformat(), admin, hoy)
         cuotas.alta_cuota(conn, cl, tarifas[k % 2], este.isoformat(), admin, hoy)
+    # Recibos devueltos del mes pasado (F3, FT4): uno sin saldo y otro de una cuenta cancelada, sin cobrar todavía;
+    # y uno que el socio pidió devolver a su banco y ya pagó en recepción.
+    recibo_de = {f["cliente_id"]: f["id"] for f in conn.execute("SELECT id, cliente_id FROM recibo WHERE periodo = ?",
+                                                                 (pasado.strftime("%Y-%m"),))}
+    devuelto = datetime.combine(pasado + timedelta(days=9), datetime.min.time()) + timedelta(hours=10)
+    cuotas.marcar_devuelto(conn, recibo_de[antiguos[3]], "AM04", admin, devuelto)
+    cuotas.marcar_devuelto(conn, recibo_de[antiguos[11]], "AC04", admin, devuelto, nota="Ha cambiado de banco")
+    cuotas.marcar_devuelto(conn, recibo_de[antiguos[7]], "MD06", admin, devuelto + timedelta(days=3))
+    cobro = max(devuelto + timedelta(days=6), ahora - timedelta(days=3))
+    if cobro < ahora:
+        cuotas.cobrar_deuda(conn, recibo_de[antiguos[7]], "efectivo", admin, cobro)
     cuotas.revocar_mandato(conn, antiguos[-1], admin, ahora - timedelta(days=2))
     cuotas.generar_mes(conn, este.strftime("%Y-%m"), admin, hoy)

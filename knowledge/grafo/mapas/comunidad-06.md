@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 62
+miembros: 63
 cohesion: 0.16
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 6 · servicios/clinicas-y-centros · Programa de Clínicas y centros y Informe de la mañana · 05/12/2026
 
-62 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
+63 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
 
 ## Documentos
 
@@ -24,52 +24,53 @@ tags:
 - [[servicios/01-por-donde-empezar|Por dónde empezar]]
 - [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
 - [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
-- [[servicios/clinicas-y-centros/fisio/README|Fisio]]
-- [[negocio/README|Negocio: finanzas y comercial]]
 - [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
-- [[servicios/clinicas-y-centros/estetica/README|Estética]]
-- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
-- [[servicios/clinicas-y-centros/veterinaria/README|Veterinaria]]
-- [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
+- [[negocio/README|Negocio: finanzas y comercial]]
 - [[servicios/clinicas-y-centros/dental/README|Dental]]
-- [[servicios/clinicas-y-centros/README|Clínicas y centros]]
 - [[servicios/README|Servicios: programas por sector]]
-- [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
+- [[servicios/clinicas-y-centros/fisio/README|Fisio]]
+- [[servicios/clinicas-y-centros/veterinaria/README|Veterinaria]]
+- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
 - [[servicios/oficios/TERMINADO|Lista de terminado: Oficios]]
-- [[docs/informes/README|Informes de la mañana]]
+- [[servicios/clinicas-y-centros/README|Clínicas y centros]]
+- [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
 - [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
+- [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
+- [[servicios/clinicas-y-centros/estetica/README|Estética]]
 - [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
+- [[servicios/clinicas-y-centros/nutricion/README|Nutrición]]
 - [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
 - [[servicios/clinicas-y-centros/peluqueria/README|Peluquería]]
-- [[servicios/clinicas-y-centros/nutricion/README|Nutrición]]
-- [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
-- [[servicios/clinicas-y-centros/fit/README|Fit]]
-- [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
 - [[servicios/complementos-ia/TERMINADO|Lista de terminado: Complementos con IA]]
+- [[integrations/README|Integraciones]]
+- [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
+- [[servicios/clinicas-y-centros/fit/README|Fit]]
+- [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
+- [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
+- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
 - [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
 - [[servicios/oficios/taller/README|Taller]]
-- [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
+- [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
 - [[servicios/oficios/README|Oficios]]
 - [[servicios/oficios/alojamientos/README|Alojamientos]]
 - [[servicios/oficios/concesionario/README|Concesionario]]
 - [[servicios/oficios/reformas/README|Reformas]]
-- [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
-- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[servicios/empresas-y-autonomos/README|Empresas y autónomos]]
 - [[servicios/complementos-ia/README|Complementos con IA]]
-- [[negocio/comercial/README|Comercial]]
-- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
 - [[servicios/clinicas-y-centros/ESTILO|Guía de estilo del programa de centros]]
+- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
+- [[negocio/comercial/README|Comercial]]
+- [[integrations/contracts/README|Contratos de datos]]
+- [[knowledge/README|Conocimiento]]
 - [[negocio/comercial/mercado/README|Mercado]]
+- [[integrations/tests/README|Pruebas de integración]]
+- [[integrations/connectors/README|Conectores]]
 - [[negocio/_texto/README|Texto generado]]
 - [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
-- [[negocio/plantillas/ficha|Nombre del modelo o documento]]
-- [[negocio/finanzas/modelos/README|Modelos financieros]]
 - [[docs/fuentes/aeat/README|Documentos oficiales de la AEAT para VERI*FACTU]]
-- [[negocio/comercial/pipeline/README|Pipeline]]
 - [[negocio/comercial/propuestas/README|Propuestas]]
-- [[negocio/plantillas/README|Plantillas de negocio]]
+- [[negocio/comercial/pipeline/README|Pipeline]]
 
 ## Decisiones
 

@@ -39,6 +39,7 @@ from . import (
     consentimientos,
     copias,
     correo,
+    cuotas,
     db,
     ejercicios,
     espera,
@@ -218,6 +219,54 @@ class AnularClase(_Entrada):
 class EntrarSocio(_Entrada):
     codigo: str = Field(max_length=12)
     pin: str = Field(max_length=8)
+
+
+# --- Fit (F2, FT3): cuotas mensuales, mandatos SEPA y remesas ---
+
+
+class TarifaNueva(_Entrada):
+    nombre: str = Field(max_length=60)
+    importe_cent: int
+
+
+class TarifaCambio(_Entrada):
+    importe_cent: int | None = None
+    activa: bool | None = None
+
+
+class Acreedor(_Entrada):
+    identificador: str = Field(max_length=40)
+    iban: str = Field(max_length=42)
+    bic: str | None = Field(default=None, max_length=11)
+
+
+class MandatoNuevo(_Entrada):
+    titular: str = Field(max_length=70)
+    iban: str = Field(max_length=42)
+    fecha_firma: str = Field(max_length=10)
+    referencia: str | None = Field(default=None, max_length=35)
+    bic: str | None = Field(default=None, max_length=11)
+
+
+class CuotaAlta(_Entrada):
+    tarifa_id: int
+    desde: str = Field(max_length=10)
+
+
+class CuotaBaja(_Entrada):
+    ultimo_mes: str = Field(max_length=7)
+
+
+class Periodo(_Entrada):
+    periodo: str = Field(max_length=7)
+
+
+class RemesaNueva(_Entrada):
+    fecha_cobro: str = Field(max_length=10)
+
+
+class AnularRemesa(_Entrada):
+    motivo: str = Field(max_length=200)
 
 
 class CitaNueva(_Entrada):
@@ -3024,6 +3073,103 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             if ss.cliente_id == cliente_id:
                 estado.socios.pop(token, None)
         return {"ok": True}
+
+    # --- Fit (F2, FT3): cuotas mensuales con factura, mandatos SEPA y remesa de adeudos (fichero para el banco) ---
+    # Recepción y dirección; las tarifas y los datos de cobro del centro, solo dirección. El monitor no ve cuentas.
+    # El IBAN de los socios sale siempre tapado: completo solo va dentro del fichero de la remesa.
+
+    def _solo_direccion_cuotas(s: Sesion) -> None:
+        if s.rol != "admin":
+            raise Prohibido("Las tarifas y los datos de cobro del centro los cambia quien dirige el centro.")
+
+    @app.get("/api/cuotas")
+    def ver_cuotas(s: Ses, conn: Conn, periodo: str | None = None):
+        modulo("cuotas")
+        gestion(s)
+        hoy = _momento().date()
+        r = cuotas.resumen_mes(conn, periodo or hoy.strftime("%Y-%m"), hoy)
+        r["tarifas"] = cuotas.tarifas(conn, todas=True)
+        r["acreedor"] = cuotas.acreedor(conn)
+        r["remesas"] = cuotas.remesas(conn)
+        return r
+
+    @app.post("/api/cuotas/generar")
+    def generar_cuotas(datos: Periodo, s: Ses, conn: Conn):
+        modulo("cuotas")
+        gestion(s)
+        return cuotas.generar_mes(conn, datos.periodo, s.persona_id, _momento().date())
+
+    @app.post("/api/tarifas", status_code=201)
+    def nueva_tarifa(datos: TarifaNueva, s: Ses, conn: Conn):
+        modulo("cuotas")
+        _solo_direccion_cuotas(s)
+        return {"id": cuotas.crear_tarifa(conn, datos.nombre, datos.importe_cent)}
+
+    @app.patch("/api/tarifas/{tarifa_id}")
+    def cambiar_tarifa(tarifa_id: int, datos: TarifaCambio, s: Ses, conn: Conn):
+        modulo("cuotas")
+        _solo_direccion_cuotas(s)
+        cuotas.cambiar_tarifa(conn, tarifa_id, datos.importe_cent, datos.activa)
+        return {"ok": True}
+
+    @app.put("/api/sepa/acreedor")
+    def guardar_acreedor(datos: Acreedor, s: Ses, conn: Conn):
+        modulo("cuotas")
+        _solo_direccion_cuotas(s)
+        cuotas.guardar_acreedor(conn, datos.identificador, datos.iban, datos.bic)
+        return cuotas.acreedor(conn)
+
+    @app.get("/api/clientes/{cliente_id}/cuota")
+    def cuota_del_cliente(cliente_id: int, s: Ses, conn: Conn):
+        modulo("cuotas")
+        gestion(s)
+        return {**cuotas.de_cliente(conn, cliente_id), "tarifas": cuotas.tarifas(conn)}
+
+    @app.post("/api/clientes/{cliente_id}/mandato", status_code=201)
+    def nuevo_mandato(cliente_id: int, datos: MandatoNuevo, s: Ses, conn: Conn):
+        modulo("cuotas")
+        gestion(s)
+        return cuotas.crear_mandato(conn, cliente_id, datos.titular, datos.iban, datos.fecha_firma, s.persona_id,
+                                    _momento().date(), referencia=datos.referencia, bic=datos.bic)
+
+    @app.post("/api/clientes/{cliente_id}/mandato/revocar")
+    def revocar_mandato(cliente_id: int, s: Ses, conn: Conn):
+        modulo("cuotas")
+        gestion(s)
+        return cuotas.revocar_mandato(conn, cliente_id, s.persona_id, _momento())
+
+    @app.post("/api/clientes/{cliente_id}/cuota", status_code=201)
+    def alta_cuota(cliente_id: int, datos: CuotaAlta, s: Ses, conn: Conn):
+        modulo("cuotas")
+        gestion(s)
+        return {"id": cuotas.alta_cuota(conn, cliente_id, datos.tarifa_id, datos.desde, s.persona_id,
+                                        _momento().date())}
+
+    @app.post("/api/clientes/{cliente_id}/cuota/baja")
+    def baja_cuota(cliente_id: int, datos: CuotaBaja, s: Ses, conn: Conn):
+        modulo("cuotas")
+        gestion(s)
+        return cuotas.baja_cuota(conn, cliente_id, datos.ultimo_mes, _momento().date())
+
+    @app.post("/api/remesas", status_code=201)
+    def nueva_remesa(datos: RemesaNueva, s: Ses, conn: Conn):
+        modulo("cuotas")
+        gestion(s)
+        return cuotas.crear_remesa(conn, datos.fecha_cobro, s.persona_id, _momento())
+
+    @app.get("/api/remesas/{remesa_id}.xml")
+    def descargar_remesa(remesa_id: int, s: Ses, conn: Conn):
+        modulo("cuotas")
+        gestion(s)
+        xml, nombre = cuotas.xml_de(conn, remesa_id)
+        return Response(xml, media_type="application/xml; charset=utf-8", headers={
+            "Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store"})
+
+    @app.post("/api/remesas/{remesa_id}/anular")
+    def anular_remesa(remesa_id: int, datos: AnularRemesa, s: Ses, conn: Conn):
+        modulo("cuotas")
+        gestion(s)
+        return cuotas.anular_remesa(conn, remesa_id, datos.motivo, s.persona_id, _momento())
 
     # --- Fit (FT2): página de reservas de los socios (en la wifi del centro) ---
     # Sesión aparte de la del equipo: un token de socio no abre ninguna ruta del equipo y el cliente sale siempre

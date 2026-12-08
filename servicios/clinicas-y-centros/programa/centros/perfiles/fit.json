@@ -22,7 +22,7 @@
     {"clave": "limitaciones", "etiqueta": "Lesiones o limitaciones que debe saber el monitor", "tipo": "texto", "sensible": true, "alerta_cita": true},
     {"clave": "como_nos_conocio", "etiqueta": "Cómo nos conoció", "tipo": "opcion", "opciones": ["Recomendación", "Paso por delante", "Internet", "Otro"]}
   ],
-  "modulos": ["agenda", "clientes", "bonos", "caja", "stock", "consentimientos", "avisos", "clases", "reserva_socios"],
+  "modulos": ["agenda", "clientes", "bonos", "caja", "stock", "consentimientos", "avisos", "clases", "reserva_socios", "cuotas"],
   "consentimientos": ["Comunicaciones comerciales"],
   "nota_clases": "Tipos de clase de ejemplo para la demo: cada centro pone los suyos, con su duración y sus plazas.",
   "clases": [

@@ -360,6 +360,8 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
     if "odontograma" in perfil.modulos:
         _demo_dental(conn, rnd, ahora, profesionales, carpeta_archivos)
     socio_demo = _demo_fit(conn, rnd, ahora, clientes) if "clases" in perfil.modulos else None
+    if "cuotas" in perfil.modulos:
+        _demo_cuotas(conn, rnd, ahora, clientes)
     _demo_gastos(conn, ahora, carpeta_archivos)
     if "avisos" in perfil.modulos:  # avisos encendidos, con enlace de reseña y correo del centro inventados
         from . import avisos, correo
@@ -1585,3 +1587,40 @@ def _demo_fit(conn: sqlite3.Connection, rnd, ahora: datetime, clientes: list[int
                  (hash_pin(SOCIO_DEMO_PIN), socio))
     nombre = conn.execute("SELECT nombre || ' ' || apellidos FROM cliente WHERE id = ?", (socio,)).fetchone()[0]
     return {"nombre": nombre, "codigo": "100001", "pin": SOCIO_DEMO_PIN}
+
+
+TARIFAS_DEMO = [("Ilimitada", 4900), ("2 días por semana", 3500), ("Mañanas", 2950)]  # precios inventados
+
+
+def _demo_cuotas(conn: sqlite3.Connection, rnd, ahora: datetime, clientes: list[int]) -> None:
+    """Cuotas de la demo (F2, FT3): tres tarifas, socios con mandato y cuota, el mes pasado remesado y ya cargado,
+    este mes generado y pendiente de remesar (con socios nuevos que irán como primer adeudo) y un socio que retiró la
+    domiciliación. IBAN de una entidad inventada (9999) e identificador de acreedor calculado del NIF inventado."""
+    from . import cuotas
+
+    admin = conn.execute("SELECT id FROM persona WHERE rol = 'admin' ORDER BY id").fetchone()["id"]
+    hoy = ahora.date()
+    este = hoy.replace(day=1)
+    pasado = (este - timedelta(days=1)).replace(day=1)
+    cuotas.guardar_acreedor(conn, cuotas.identificador_acreedor(EMISOR_DEMO[0]),
+                            cuotas.iban_con_control("ES", "99990001000000000001"))
+    tarifas = [cuotas.crear_tarifa(conn, n, c) for n, c in TARIFAS_DEMO]
+    nombres = {f["id"]: f"{f['nombre']} {f['apellidos'] or ''}".strip()
+               for f in conn.execute("SELECT id, nombre, apellidos FROM cliente")}
+    antiguos, nuevos = clientes[:26], clientes[26:32]
+    for k, cl in enumerate(antiguos):
+        firma = pasado - timedelta(days=rnd.randint(20, 400))
+        cuotas.crear_mandato(conn, cl, nombres[cl], cuotas.iban_con_control("ES", f"99990002{cl:012d}"),
+                             firma.isoformat(), admin, pasado)
+        cuotas.alta_cuota(conn, cl, tarifas[k % 3], (pasado - timedelta(days=60)).isoformat(), admin,
+                          pasado - timedelta(days=60))
+    cuotas.generar_mes(conn, pasado.strftime("%Y-%m"), admin, pasado)
+    cuotas.crear_remesa(conn, (pasado + timedelta(days=4)).isoformat(), admin,
+                        datetime.combine(pasado, datetime.min.time()) + timedelta(hours=10))
+    for k, cl in enumerate(nuevos):
+        cuotas.crear_mandato(conn, cl, nombres[cl], cuotas.iban_con_control("ES", f"99990003{cl:012d}"),
+                             (este + timedelta(days=min(k, max(hoy.day - 1, 0)))).isoformat()
+                             if hoy.day > 1 else este.isoformat(), admin, hoy)
+        cuotas.alta_cuota(conn, cl, tarifas[k % 2], este.isoformat(), admin, hoy)
+    cuotas.revocar_mandato(conn, antiguos[-1], admin, ahora - timedelta(days=2))
+    cuotas.generar_mes(conn, este.strftime("%Y-%m"), admin, hoy)

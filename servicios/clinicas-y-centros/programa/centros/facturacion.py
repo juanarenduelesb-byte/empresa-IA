@@ -61,7 +61,9 @@ def base_y_cuota(total_cent: int, tipo_iva_bp: int) -> tuple[int, int]:
 
 def _serie(conn, codigo: str | None, tipo: str) -> str:
     if codigo is None:
-        fila = conn.execute("SELECT codigo FROM serie WHERE tipo = ? AND activa = 1 ORDER BY codigo LIMIT 1",
+        # La serie de las cuotas de los socios (fit, FT3) la numera `cuotas.py`: nunca es la de la caja por defecto.
+        fila = conn.execute("SELECT codigo FROM serie WHERE tipo = ? AND activa = 1 AND codigo NOT IN (SELECT f.serie"
+                            " FROM recibo r JOIN factura f ON f.id = r.factura_id) ORDER BY codigo LIMIT 1",
                             (tipo,)).fetchone()
         if not fila:
             raise DatoNoValido(f"No hay ninguna serie activa de facturas de tipo {tipo}.")

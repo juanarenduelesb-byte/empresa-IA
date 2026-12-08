@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 15
-miembros: 26
-cohesion: 0.18
+miembros: 22
+cohesion: 0.21
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 15 · processes/examenes-puestos · Integraciones y Especialista en automatización
 
-26 nodos agrupados por el algoritmo de Louvain. Cohesión 0.18.
+22 nodos agrupados por el algoritmo de Louvain. Cohesión 0.21.
 
 ## Documentos
 
@@ -23,12 +23,8 @@ tags:
 - [[processes/examenes-puestos/int/salidas/c2-B|Propuesta: rellenar el parte en el portal de la aseguradora (sin API)]]
 - [[processes/examenes-puestos/int/salidas/c3-B|Conector del portal de la aseguradora: respuesta al encargo]]
 - [[processes/examenes-puestos/int/salidas/c1-B|Ficha de integración: lectura del buzón de siniestros (Microsoft 365)]]
-- [[integrations/README|Integraciones]]
 - [[integrations/catalog/README|Catálogo de integraciones]]
-- [[integrations/contracts/README|Contratos de datos]]
 - [[claude/habilidades/ficha-integracion|Ficha de integración]]
-- [[integrations/tests/README|Pruebas de integración]]
-- [[integrations/connectors/README|Conectores]]
 
 ## Especialistas
 

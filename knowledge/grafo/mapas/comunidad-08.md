@@ -1,22 +1,21 @@
 ---
 tipo: "mapa"
 comunidad: 8
-miembros: 56
-cohesion: 0.1
+miembros: 58
+cohesion: 0.09
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 8 · knowledge/plantillas · Arquitecto de procesos y Arquitecto de procesos
 
-56 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
+58 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
 - [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
 - [[knowledge/agentes/proj|Arquitecto de procesos]]
-- [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
-- [[knowledge/agentes/bib|Bibliotecario]]
+- [[knowledge/agentes/calj|Calidad y riesgo]]
 - [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
 - [[governance/legal/borradores/05-matriz-aprobaciones|Matriz de aprobaciones · BORRADOR]]
 - [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
@@ -33,16 +32,17 @@ tags:
 - [[processes/templates/proceso-cliente|<sector> · <proceso>]]
 - [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
 - [[knowledge/glosario/README|Glosario]]
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
 - [[knowledge/metodologias-transversales/README|Metodologías transversales]]
+- [[docs/18-flujo-de-calidad-y-aprendizaje|18 · Flujo de calidad y aprendizaje continuo en la oficina]]
 - [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
 - [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
 - [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
 - [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
 - [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
-- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
 - [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
 - [[knowledge/plantillas/entrada-decision|Entrada-decision]]
-- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
 - [[precedents/plantilla-precedente|<título>]]
 - [[knowledge/plantillas/ficha-oportunidad|Oportunidad: <empresa> (ejemplo inventado hasta que exista una real)]]
 - [[knowledge/plantillas/ficha-conocimiento|Título]]
@@ -51,19 +51,21 @@ tags:
 ## Decisiones
 
 - [[knowledge/grafo/decisiones/D-009|D-009 · Unificación de puertas y estados]]
+- [[knowledge/grafo/decisiones/D-015|D-015 · Entregables en archivos reales, memoria y Google Drive en la oficina de agentes]]
 
 ## Habilidades
 
-- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
 - [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
-- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
+- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
 
 ## Fuentes
 
 - [[knowledge/grafo/fuentes/INT-ATLAS|INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue]]
-- [[knowledge/grafo/fuentes/APQC-PCF|APQC-PCF · APQC Process Classification Framework, versión intersectorial]]
 - [[knowledge/grafo/fuentes/BPMN-OMG|BPMN-OMG · BPMN 2.0.2 (ISO/IEC 19510)]]
 - [[knowledge/grafo/fuentes/PM-MANIFESTO|PM-MANIFESTO · Process Mining Manifesto]]
+- [[knowledge/grafo/fuentes/ZAPIER-HITL|ZAPIER-HITL · Zapier: Human in the Loop (pedir aprobación para seguir)]]
 - [[knowledge/grafo/fuentes/LEI-VSM|LEI-VSM · Value Stream Mapping (léxico del Lean Enterprise Institute)]]
 - [[knowledge/grafo/fuentes/MOM-TEST|MOM-TEST · The Mom Test (Rob Fitzpatrick): cómo hablar con clientes sin que te mientan]]
 - [[knowledge/grafo/fuentes/CMU-RUBRICAS|CMU-RUBRICAS · Creating and Using Rubrics]]

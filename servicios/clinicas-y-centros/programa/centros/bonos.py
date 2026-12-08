@@ -1,6 +1,8 @@
 """Bonos de N sesiones de un servicio: venta y descuento de una sesión por cita o desde la caja.
 
-Reglas: el bono es del cliente (el de la cita, o el del ticket si se gasta sin cita) y del mismo servicio; no
+Reglas: el bono es del cliente (el de la cita, o el del ticket si se gasta sin cita) y del mismo servicio (o de
+uno que gasta sus sesiones, `servicio.bono_servicio_id`: la consulta online de nutrición gasta el bono de
+«Revisión»); no
 está caducado ese día ni anulado; le quedan sesiones; y una cita solo descuenta una vez (`bono_uso.cita_id` es
 único). Una cita anulada no descuenta. Si el ticket que gastó la sesión se anula, la sesión vuelve al bono.
 """
@@ -41,6 +43,12 @@ def crear_bono(
     return cur.lastrowid
 
 
+def vale_para(conn: sqlite3.Connection, servicio_del_bono: int, servicio_id: int) -> bool:
+    """El servicio gasta sesiones del bono de otro (D4: la consulta online, del bono de «Revisión»)."""
+    f = conn.execute("SELECT bono_servicio_id FROM servicio WHERE id = ?", (servicio_id,)).fetchone()
+    return bool(f) and f["bono_servicio_id"] == servicio_del_bono
+
+
 def restantes(conn: sqlite3.Connection, bono_id: int) -> int:
     fila = conn.execute("SELECT sesiones_total - sesiones_usadas AS r FROM bono WHERE id = ?", (bono_id,)).fetchone()
     if not fila:
@@ -77,7 +85,7 @@ def descontar_sesion(
         raise DatoNoValido("Para gastar una sesión sin cita hacen falta el cliente, el servicio y la fecha.")
     if bono["cliente_id"] != cliente_id:
         raise BonoNoValido("El bono es de otro cliente.")
-    if bono["servicio_id"] != servicio_id:
+    if bono["servicio_id"] != servicio_id and not vale_para(conn, bono["servicio_id"], servicio_id):
         raise BonoNoValido("El bono es de otro servicio.")
     if bono["caduca"] is not None and fecha[:10] > bono["caduca"]:
         raise BonoNoValido(f"El bono caducó el {bono['caduca'][8:10]}/{bono['caduca'][5:7]}/{bono['caduca'][:4]}.")

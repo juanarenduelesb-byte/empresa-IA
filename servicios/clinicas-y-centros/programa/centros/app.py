@@ -26,11 +26,16 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from . import (
     agenda,
+    animales,
     archivos,
     avisos,
     caja,
+    certificados,
+    cifrado,
+    clases,
     clientes,
     comisiones,
+    confidencial,
     consentimientos,
     copias,
     correo,
@@ -44,13 +49,17 @@ from . import (
     historia,
     importar,
     informes,
+    nutricion,
     odontograma,
     perfiles,
     planes,
     qr,
+    revisiones,
     sesiones,
     stock,
+    tareas,
     verifactu,
+    videollamada,
 )
 from . import gestion as gestion_mod
 from .errores import CajaCerrada, DatoNoValido, ErrorCentro, NoEncontrado, Solape
@@ -60,6 +69,7 @@ CARPETA_WEB = Path(__file__).parent / "web"
 MAX_INTENTOS = 5
 BLOQUEO_S = 5 * 60
 INACTIVIDAD_S = 30 * 60
+INACTIVIDAD_SOCIO_S = 15 * 60  # página de reservas de los socios (FT2)
 ROLES_CIERRE = ("admin", "recepcion")
 ROLES_GESTION = ("admin", "recepcion")  # stock, avisos y retirar consentimientos
 ROLES_CLINICOS = ("admin", "profesional")  # odontograma, líneas del plan y marcar tratamientos hechos
@@ -94,10 +104,18 @@ class Sesion:
 
 
 @dataclass
+class SesionSocio:
+    """Sesión de un socio en la página de reservas (FT2): solo su cliente, nunca el del equipo."""
+    cliente_id: int
+    ultimo_uso: float
+
+
+@dataclass
 class Estado:
     conn: sqlite3.Connection
     candado: threading.Lock = field(default_factory=threading.Lock)
     sesiones: dict[str, Sesion] = field(default_factory=dict)
+    socios: dict[str, "SesionSocio"] = field(default_factory=dict)  # fit (FT2): sesiones de la página de reservas
     fallos: dict[str, list[float]] = field(default_factory=dict)
     reloj: Callable[[], float] = time.monotonic
     _perfil: perfiles.Perfil | None = None
@@ -125,12 +143,14 @@ class EsperaNueva(_Entrada):
     hasta: str | None = Field(default=None, max_length=10)
     franja: Literal["cualquiera", "manana", "tarde"] = "cualquiera"
     nota: str | None = Field(default=None, max_length=300)
+    animal_id: int | None = None  # veterinaria: de qué animal es (con uno solo de alta, ese)
 
 
 class EsperaCita(_Entrada):
     inicio: str = Field(max_length=16)
     persona_id: int
     sala_id: int | None = None
+    animal_id: int | None = None  # veterinaria: si el apunte no lo dice (apuntes de antes del 07/12)
 
 
 class Arranque(_Entrada):
@@ -147,6 +167,59 @@ class Entrar(_Entrada):
     pin: str = Field(max_length=8)
 
 
+# --- Fit (F1): clases, reservas y página de los socios ---
+
+
+class ClaseTipoNuevo(_Entrada):
+    nombre: str = Field(max_length=60)
+    duracion_min: int
+    plazas: int
+
+
+class ClaseTipoCambio(_Entrada):
+    nombre: str | None = Field(default=None, max_length=60)
+    duracion_min: int | None = None
+    plazas: int | None = None
+    activa: bool | None = None
+
+
+class HorarioNuevo(_Entrada):
+    tipo_id: int
+    dia_semana: int
+    hora: str = Field(max_length=5)
+    sala_id: int
+    persona_id: int
+    plazas: int | None = None
+    duracion_min: int | None = None
+
+
+class HorarioCambio(_Entrada):
+    plazas: int | None = None
+    sala_id: int | None = None
+    persona_id: int | None = None
+
+
+class ReservaCentro(_Entrada):
+    cliente_id: int
+
+
+class ReservaSocio(_Entrada):
+    clase_id: int
+
+
+class Asistencia(_Entrada):
+    asistencia: Literal["vino", "no_vino"] | None
+
+
+class AnularClase(_Entrada):
+    motivo: str = Field(max_length=200)
+
+
+class EntrarSocio(_Entrada):
+    codigo: str = Field(max_length=12)
+    pin: str = Field(max_length=8)
+
+
 class CitaNueva(_Entrada):
     cliente_id: int
     persona_id: int
@@ -154,6 +227,7 @@ class CitaNueva(_Entrada):
     inicio: str
     sala_id: int | None = None
     notas: str | None = Field(default=None, max_length=500)
+    animal_id: int | None = None  # veterinaria: de qué animal es la cita (obligatorio en ese sector)
 
 
 class CitaMover(_Entrada):
@@ -280,10 +354,125 @@ class ArchivoNuevo(_Entrada):
     nota: str | None = Field(default=None, max_length=300)
 
 
+class Firmante(_Entrada):
+    nombre: str = Field(min_length=1, max_length=120)
+    relacion: str = Field(min_length=1, max_length=40)
+    firma_png_base64: str = Field(min_length=1, max_length=420_000)
+
+
 class Firma(_Entrada):
     plantilla: str = Field(min_length=1, max_length=80)
-    firma_png_base64: str = Field(min_length=1, max_length=420_000)
+    firma_png_base64: str | None = Field(default=None, min_length=1, max_length=420_000)
     explicacion: str | None = Field(default=None, max_length=3000)
+    # Consentimientos de menores (PS4): firman los progenitores; con uno solo, el motivo.
+    firmantes: list[Firmante] | None = Field(default=None, max_length=2)
+    motivo_un_firmante: str | None = Field(default=None, max_length=300)
+    cita_id: int | None = None  # autorizaciones de una intervención (VE3): la cita que se autoriza
+
+
+class Videollamada(_Entrada):
+    enlace: str | None = Field(default=None, max_length=300)  # vacío lo quita
+
+
+class TareaPlantillaDatos(_Entrada):
+    titulo: str | None = Field(default=None, max_length=80)
+    instrucciones: str | None = Field(default=None, max_length=2000)
+    activa: bool | None = None
+
+
+class TareaNueva(_Entrada):
+    plantilla_id: int | None = None
+    titulo: str | None = Field(default=None, max_length=80)
+    instrucciones: str | None = Field(default=None, max_length=2000)
+    para_cuando: str | None = Field(default=None, max_length=60)
+
+
+class RevisionNueva(_Entrada):
+    para_dia: str | None = Field(default=None, max_length=10)  # vacía: quita la revisión prevista
+    semanas: int | None = Field(default=None, ge=1, le=104)  # o «dentro de N semanas» desde hoy
+    con_persona_id: int | None = None
+    nota: str | None = Field(default=None, max_length=200)
+
+
+class MedicionNueva(_Entrada):
+    fecha: str | None = Field(default=None, max_length=10)  # vacía: hoy; sirve para pasar mediciones en papel
+    cita_id: int | None = None
+    corrige_id: int | None = None
+    nota: str | None = Field(default=None, max_length=300)
+    talla_cm: float | None = None
+    peso_kg: float | None = None
+    grasa_pct: float | None = None
+    musculo_kg: float | None = None
+    cintura_cm: float | None = None
+    cadera_cm: float | None = None
+    brazo_cm: float | None = None
+    muslo_cm: float | None = None
+
+
+class AnimalDatos(_Entrada):
+    nombre: str | None = Field(default=None, max_length=60)
+    especie: str | None = Field(default=None, max_length=20)
+    raza: str | None = Field(default=None, max_length=60)
+    sexo: str | None = Field(default=None, max_length=10)
+    esterilizado: bool | None = None
+    fecha_nacimiento: str | None = Field(default=None, max_length=10)
+    nacimiento_aprox: bool | None = None
+    chip: str | None = Field(default=None, max_length=30)
+    color: str | None = Field(default=None, max_length=60)
+    alergias: str | None = Field(default=None, max_length=300)
+    notas: str | None = Field(default=None, max_length=1000)
+    peso_kg: float | None = None  # solo al dar de alta: primera pesada
+    baja: str | None = Field(default=None, max_length=20)  # solo al cambiar: motivo, o vacío para volver
+
+
+class PesoNuevo(_Entrada):
+    peso_kg: float
+    fecha: str | None = Field(default=None, max_length=10)
+    nota: str | None = Field(default=None, max_length=300)
+    cita_id: int | None = None
+    corrige_id: int | None = None
+
+
+class DosisNueva(_Entrada):
+    pauta_id: int
+    fecha: str | None = Field(default=None, max_length=10)
+    producto: str | None = Field(default=None, max_length=80)
+    lote: str | None = Field(default=None, max_length=40)
+    proxima: str | None = Field(default=None, max_length=10)  # vacía: la que diga la pauta
+    sin_proxima: bool = False
+    nota: str | None = Field(default=None, max_length=300)
+    cita_id: int | None = None
+    corrige_id: int | None = None
+
+
+class PautaDatos(_Entrada):
+    nombre: str | None = Field(default=None, max_length=80)
+    tipo: str | None = Field(default=None, max_length=30)
+    especies: list[str] | None = Field(default=None, max_length=8)
+    intervalo_dias: int | None = None
+    activa: bool | None = None
+
+
+class ObjetivoNutricion(_Entrada):
+    peso_kg: float | None = None
+    grasa_pct: float | None = None
+    cintura_cm: float | None = None
+    para_fecha: str | None = Field(default=None, max_length=10)
+    texto: str | None = Field(default=None, max_length=300)
+
+
+class DietaPlantillaDatos(_Entrada):
+    titulo: str | None = Field(default=None, max_length=80)
+    indicaciones: str | None = Field(default=None, max_length=1500)
+    menu: dict[str, dict[str, str]] | None = None
+    activa: bool | None = None
+
+
+class DietaNueva(_Entrada):
+    plantilla_id: int | None = None
+    titulo: str = Field(min_length=1, max_length=80)
+    indicaciones: str | None = Field(default=None, max_length=1500)
+    menu: dict[str, dict[str, str]]
 
 
 class Revocacion(_Entrada):
@@ -430,11 +619,13 @@ class FestivoQuitar(_Entrada):
 
 class SalaNueva(_Entrada):
     nombre: str = Field(min_length=1, max_length=60)
+    quirofano: bool = False  # veterinaria (VE3)
 
 
 class SalaCambio(_Entrada):
     nombre: str | None = Field(default=None, min_length=1, max_length=60)
     activa: bool | None = None
+    quirofano: bool | None = None
 
 
 class ServicioNuevo(_Entrada):
@@ -444,6 +635,8 @@ class ServicioNuevo(_Entrada):
     necesita_sala: bool = True
     exento_iva: bool = False
     consentimiento: str | None = Field(default=None, max_length=120)
+    online: bool = False
+    quirofano: bool = False  # veterinaria (VE3): se hace en el quirófano
 
 
 class NotaNueva(_Entrada):
@@ -452,6 +645,12 @@ class NotaNueva(_Entrada):
     cita_id: int | None = None
     zona: str | None = Field(default=None, max_length=60)
     ajustes: str | None = Field(default=None, max_length=300)
+    corrige_id: int | None = None
+
+
+class NotaConfidencialNueva(_Entrada):
+    texto: str = Field(min_length=1, max_length=confidencial.MAX_TEXTO)
+    cita_id: int | None = None
     corrige_id: int | None = None
 
 
@@ -472,6 +671,10 @@ class EjercicioDatos(_Entrada):
     series: int | None = Field(default=None, ge=1, le=20)
     repeticiones: str | None = Field(default=None, max_length=40)
     activo: bool | None = None
+
+
+class ImagenEjercicio(_Entrada):
+    contenido_base64: str = Field(min_length=1, max_length=4_200_000)  # 3 MB en base64
 
 
 class LineaPlanEjercicios(_Entrada):
@@ -496,6 +699,8 @@ class ServicioCambio(_Entrada):
     exento_iva: bool | None = None
     activo: bool | None = None
     consentimiento: str | None = Field(default=None, max_length=120)  # "" para que no pida ninguno
+    online: bool | None = None
+    quirofano: bool | None = None
 
 
 class ProductoNuevo(_Entrada):
@@ -535,6 +740,7 @@ class CopiasConfig(_Entrada):
 class Restaurar(_Entrada):
     nombre: str = Field(min_length=1, max_length=120)
     confirmo: Literal[True]
+    clave: str | None = Field(default=None, max_length=120)  # la clave impresa (copias cifradas, D0)
 
 
 class ArchivoImportar(_Entrada):
@@ -544,7 +750,7 @@ class ArchivoImportar(_Entrada):
 
 
 class Importacion(ArchivoImportar):
-    tipo: Literal["clientes", "servicios", "productos", "bonos"]
+    tipo: Literal["clientes", "servicios", "productos", "bonos", "citas", "ventas"]
     columnas: dict[Annotated[str, Field(max_length=60)], Annotated[int, Field(ge=0, le=500)]] = Field(max_length=40)
     con_titulos: bool = True
 
@@ -569,8 +775,10 @@ def _dia(texto: str | None) -> date:
 # firmado y sin retirar. Sale en la agenda, en «Hoy» y en la ficha.
 SQL_FALTA_CONSENTIMIENTO = (
     "CASE WHEN se.consentimiento IS NOT NULL AND NOT EXISTS (SELECT 1 FROM consentimiento co"
-    " WHERE co.cliente_id = ci.cliente_id AND co.plantilla = se.consentimiento AND NOT EXISTS"
-    " (SELECT 1 FROM consentimiento_revocado r WHERE r.consentimiento_id = co.id)) THEN se.consentimiento END"
+    " WHERE co.cliente_id = ci.cliente_id AND co.plantilla IN (se.consentimiento, se.consentimiento || '"
+    + consentimientos.SUFIJO_MENORES + "') AND NOT EXISTS"
+    " (SELECT 1 FROM consentimiento_revocado r WHERE r.consentimiento_id = co.id)"
+    " AND (co.cita_id IS NULL OR co.cita_id = ci.id)) THEN se.consentimiento END"  # VE3: la de esa intervención
     " AS falta_consentimiento")
 
 
@@ -657,7 +865,7 @@ def copia_si_toca(app: FastAPI, ahora: datetime | None = None) -> dict | None:
         if carpeta is None or not copias.toca_copia_nocturna(conn, ahora):
             return None
         return copias.hacer(conn, carpeta, "noche", ahora, app.state.carpeta_archivos,
-                            dias=copias.config(conn)["dias"])
+                            dias=copias.config(conn)["dias"], clave=cifrado.clave_de(conn))
 
 
 def programar_copias(app: FastAPI, cada_segundos: int = 1800) -> threading.Thread:
@@ -715,7 +923,7 @@ def explica_validacion(errores: list[dict]) -> str:
 
 
 def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: Path | None = None,
-              direccion_red: str | None = None) -> FastAPI:
+              direccion_red: str | None = None, autoridad: Path | None = None) -> FastAPI:
     """Crea la app sobre una conexión ya abierta y migrada (`db.abrir(ruta, hilos=True)`).
 
     `carpeta_archivos`: dónde se guardan fotos y documentos de las fichas (sin ella, no se pueden subir).
@@ -724,7 +932,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     app = FastAPI(title="Programa de centros", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.centros = estado
     app.state.carpeta_archivos = carpeta_archivos
-    app.state.direccion_red = direccion_red  # «http://IP:puerto/» si se arrancó con --red (tablets por la wifi)
+    app.state.direccion_red = direccion_red  # «https://IP:puerto/» si se arrancó con --red (tablets por la wifi)
+    app.state.autoridad = autoridad  # certificado de la autoridad del centro (HTTPS en la wifi, D0)
+    with estado.candado:
+        cifrado.clave_de(conn)  # la clave del centro se crea al instalar (primer arranque), no en la primera copia
+        correo.cifrar_contrasena_guardada(conn)  # contraseñas del correo de antes de D0: se cifran
 
     @app.exception_handler(RequestValidationError)
     async def _datos_no_validos(request: Request, exc: RequestValidationError):
@@ -784,6 +996,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         if nombre not in p.modulos:
             raise Prohibido(f"El módulo «{nombre}» no está activo en este sector.")
         return p
+
+    def sin_quirofano(pide: bool | None) -> None:
+        """Marcar salas o servicios de quirófano solo en los sectores que lo tienen (veterinaria, VE3)."""
+        if pide and "quirofano" not in con_perfil().modulos:
+            raise DatoNoValido("Este sector no tiene quirófano.")
 
     def consentimientos_del_centro() -> list[str]:
         """Nombres de los consentimientos que el centro puede pedir en un servicio (ninguno sin el módulo)."""
@@ -866,7 +1083,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         perfil = con_perfil()
         return {
             "centro": dict(conn.execute("SELECT nombre, sector, nif, direccion, telefono FROM centro").fetchone()),
-            "yo": {"id": s.persona_id, "nombre": s.nombre, "rol": s.rol},
+            "yo": {"id": s.persona_id, "nombre": s.nombre, "rol": s.rol,
+                   "notas_confidenciales": "notas_confidenciales" in perfil.modulos
+                   and confidencial.puede_escribir(conn, s.persona_id)},
             "inactividad_s": INACTIVIDAD_S,
             "perfil": {
                 "nombre": perfil.nombre,
@@ -875,6 +1094,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                 "campos_ficha": [c.model_dump() for c in perfil.campos_ficha],
                 "modulos": perfil.modulos,
                 "consentimientos": perfil.consentimientos,
+                # Autorizaciones que se firman para una cita concreta (cirugía y anestesia, VE3).
+                "consentimientos_por_cita": [n for n, p in consentimientos.plantillas().items()
+                                             if p.get("por_cita") and n in perfil.consentimientos],
                 "nota_precios": perfil.nota_precios,
                 "nota_iva": perfil.nota_iva,
                 "zonas_fotos": perfil.zonas_fotos,
@@ -882,10 +1104,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             },
             "personas": _filas(conn.execute(
                 "SELECT id, nombre, rol, tiene_agenda FROM persona WHERE activa = 1 ORDER BY id")),
-            "salas": _filas(conn.execute("SELECT id, nombre FROM sala WHERE activa = 1 ORDER BY id")),
+            "salas": _filas(conn.execute("SELECT id, nombre, quirofano FROM sala WHERE activa = 1 ORDER BY id")),
             "servicios": _filas(conn.execute(
                 "SELECT id, nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo, exento_iva,"
-                " consentimiento FROM servicio WHERE activo = 1 ORDER BY nombre")),
+                " consentimiento, online, bono_servicio_id, quirofano FROM servicio WHERE activo = 1 ORDER BY nombre")),
             "productos": _filas(conn.execute(
                 "SELECT id, nombre, precio_cent, stock, stock_minimo FROM producto WHERE activo = 1 ORDER BY nombre")),
             "formas_pago": list(caja.FORMAS),
@@ -919,12 +1141,15 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         citas = _filas(conn.execute(
             "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.sala_id, ci.servicio_id, ci.inicio, ci.fin, ci.estado,"
             " ci.llego_en, ci.confirmada_en, ci.notas, TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente,"
+            " ci.animal_id, an.nombre AS animal, an.especie AS especie,"
             " cl.telefono AS telefono, cl.avisos AS avisos, cl.ficha AS ficha,"
             " se.nombre AS servicio, se.precio_cent AS precio_cent, pe.nombre AS persona, sa.nombre AS sala,"
+            " se.online AS online, CASE WHEN se.online = 1 THEN pe.enlace_video END AS enlace_video,"
             " EXISTS (SELECT 1 FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
             "         WHERE l.cita_id = ci.id AND t.anulado = 0) AS cobrada, " + SQL_FALTA_CONSENTIMIENTO +
             " FROM cita ci JOIN cliente cl ON cl.id = ci.cliente_id JOIN servicio se ON se.id = ci.servicio_id"
             " JOIN persona pe ON pe.id = ci.persona_id LEFT JOIN sala sa ON sa.id = ci.sala_id"
+            " LEFT JOIN animal an ON an.id = ci.animal_id"
             " WHERE substr(ci.inicio, 1, 10) BETWEEN ? AND ? AND (? IS NULL OR ci.persona_id = ?)"
             " ORDER BY ci.inicio, ci.id",
             (desde.isoformat(), hasta.isoformat(), persona_id, persona_id)))
@@ -932,9 +1157,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         visibles = []
         de_historia = (historia.alertas(conn, sorted({c["cliente_id"] for c in citas}))
                        if "historia_clinica" in perfil.modulos else {})
+        de_animal = (animales.alertas(conn, sorted({c["animal_id"] for c in citas if c["animal_id"]}))
+                     if "animales" in perfil.modulos else {})
         for cita in citas:  # alergias, anticoagulantes…: lo que el perfil marca como aviso en la cita
             cita["alertas"] = (clientes.alertas(cita.pop("ficha"), perfil.campos_ficha)
-                               + de_historia.get(cita["cliente_id"], []))
+                               + de_historia.get(cita["cliente_id"], []) + de_animal.get(cita["animal_id"], []))
             cita["estado_visible"] = agenda.estado_visible(cita["estado"], cita["llego_en"], cita["confirmada_en"])
             recuento[cita["estado_visible"]] += 1
             if cita["estado_visible"] == estado or (estado is None and cita["estado"] != "anulada"):
@@ -953,7 +1180,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             dias.append(dia_info)
         columnas_por = por or ("sala" if perfil.agenda_por == "sala" else "persona")
         if columnas_por == "sala":
-            columnas = _filas(conn.execute("SELECT id, nombre FROM sala WHERE activa = 1 ORDER BY id"))
+            columnas = _filas(conn.execute("SELECT id, nombre, quirofano FROM sala WHERE activa = 1 ORDER BY id"))
             if vista == "dia" and any(c["sala_id"] is None for c in visibles):  # servicios que no usan cabina
                 columnas.append({"id": None, "nombre": f"Sin {perfil.sala.singular}"})
         else:
@@ -974,14 +1201,21 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.post("/api/citas", status_code=201)
     def nueva_cita(datos: CitaNueva, s: Ses, conn: Conn):
+        perfil = con_perfil()
+        if "animales" in perfil.modulos:  # veterinaria: cada cita es de un animal del cliente, que esté de alta
+            if datos.animal_id is None:
+                raise DatoNoValido("Elige el animal de la cita (o dalo de alta en la ficha del cliente).")
+            animales.para_cita(conn, datos.cliente_id, datos.animal_id)
+        elif datos.animal_id is not None:
+            raise DatoNoValido("En este centro las citas no llevan animal.")
         cita_id = agenda.crear_cita(conn, datos.cliente_id, datos.persona_id, datos.servicio_id, datos.inicio,
-                                    sala_id=datos.sala_id, notas=datos.notas)
-        return {"id": cita_id}
+                                    sala_id=datos.sala_id, notas=datos.notas, animal_id=datos.animal_id)
+        return {"id": cita_id, "aviso": agenda.coincide_cliente(conn, cita_id)}
 
     @app.patch("/api/citas/{cita_id}")
     def mover(cita_id: int, datos: CitaMover, s: Ses, conn: Conn):
         agenda.mover_cita(conn, cita_id, datos.inicio, persona_id=datos.persona_id, sala_id=datos.sala_id)
-        return {"ok": True}
+        return {"ok": True, "aviso": agenda.coincide_cliente(conn, cita_id)}
 
     @app.post("/api/citas/{cita_id}/anular")
     def anular(cita_id: int, s: Ses, conn: Conn):
@@ -997,10 +1231,20 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def ver_espera(s: Ses, conn: Conn):
         return {"espera": espera.lista(conn, datetime.now().date().isoformat())}
 
+    def _animal_espera(conn: sqlite3.Connection, cliente_id: int, animal_id: int | None) -> int | None:
+        """Veterinaria: la cita que sale de la lista de espera también es de un animal del cliente, de alta
+        (repaso del 07/12: antes salía sin animal, sin sus alergias ni su autorización de cirugía)."""
+        if "animales" in con_perfil().modulos:
+            return animales.para_cita(conn, cliente_id, animal_id)
+        if animal_id is not None:
+            raise DatoNoValido("En este centro las citas no llevan animal.")
+        return None
+
     @app.post("/api/espera", status_code=201)
     def apuntar_espera(datos: EsperaNueva, s: Ses, conn: Conn):
+        animal_id = _animal_espera(conn, datos.cliente_id, datos.animal_id)
         eid = espera.apuntar(conn, datos.cliente_id, datos.servicio_id, s.persona_id, datos.desde, datos.hasta,
-                             datos.persona_id, datos.franja, datos.nota)
+                             datos.persona_id, datos.franja, datos.nota, animal_id=animal_id)
         return {"id": eid}
 
     @app.get("/api/espera/candidatos")
@@ -1015,7 +1259,14 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.post("/api/espera/{espera_id}/citar", status_code=201)
     def espera_citar(espera_id: int, datos: EsperaCita, s: Ses, conn: Conn):
-        return {"id": espera.citar(conn, espera_id, datos.inicio, datos.persona_id, datos.sala_id)}
+        apunte = conn.execute("SELECT cliente_id, animal_id FROM espera WHERE id = ?", (espera_id,)).fetchone()
+        animal_id = None
+        if apunte is not None:
+            if datos.animal_id is not None and apunte["animal_id"] not in (None, datos.animal_id):
+                raise DatoNoValido("El apunte de la lista de espera es de otro animal.")
+            animal_id = _animal_espera(conn, apunte["cliente_id"], apunte["animal_id"] or datos.animal_id)
+        cita_id = espera.citar(conn, espera_id, datos.inicio, datos.persona_id, datos.sala_id, animal_id=animal_id)
+        return {"id": cita_id, "aviso": agenda.coincide_cliente(conn, cita_id)}
 
     @app.post("/api/espera/{espera_id}/quitar")
     def espera_quitar(espera_id: int, s: Ses, conn: Conn):
@@ -1028,7 +1279,19 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def ver_red(s: Ses):
         """Dirección para entrar desde otra pantalla de la wifi y su QR (solo si se arrancó con --red)."""
         url = app.state.direccion_red
-        return {"activa": url is not None, "url": url, "qr_svg": qr.svg(url) if url else None}
+        autoridad = url + "autoridad.crt" if url and app.state.autoridad else None
+        return {"activa": url is not None, "url": url, "qr_svg": qr.svg(url) if url else None,
+                "autoridad_url": autoridad, "autoridad_qr_svg": qr.svg(autoridad) if autoridad else None,
+                "autoridad_huella": certificados.huella(app.state.autoridad) if autoridad else None}
+
+    @app.get("/autoridad.crt")
+    def certificado_autoridad():
+        """Certificado (público) de la autoridad del centro, para instalarlo en las tablets. Sin sesión: la tablet
+        aún no confía en el programa. La clave privada nunca sale."""
+        if not app.state.autoridad:
+            raise NoEncontrado("Este programa no se ha arrancado con HTTPS en la wifi.")
+        return Response(Path(app.state.autoridad).read_bytes(), media_type="application/x-x509-ca-cert",
+                        headers={"Content-Disposition": 'attachment; filename="autoridad-del-centro.crt"'})
 
     @app.post("/api/citas/{cita_id}/llegada")
     def llegada(cita_id: int, s: Ses, conn: Conn):
@@ -1053,11 +1316,13 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         citas = _filas(conn.execute(
             "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.servicio_id, ci.inicio, ci.fin, ci.estado, ci.llego_en,"
             " ci.confirmada_en, TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente, cl.telefono, cl.avisos,"
-            " se.nombre AS servicio, se.precio_cent, pe.nombre AS persona,"
+            " ci.animal_id, an.nombre AS animal, an.especie AS especie,"
+            " se.nombre AS servicio, se.precio_cent, pe.nombre AS persona, se.online,"
+            " CASE WHEN se.online = 1 THEN pe.enlace_video END AS enlace_video,"
             " EXISTS (SELECT 1 FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
             "         WHERE l.cita_id = ci.id AND t.anulado = 0) AS cobrada, " + SQL_FALTA_CONSENTIMIENTO +
             " FROM cita ci JOIN cliente cl ON cl.id = ci.cliente_id JOIN servicio se ON se.id = ci.servicio_id"
-            " JOIN persona pe ON pe.id = ci.persona_id"
+            " JOIN persona pe ON pe.id = ci.persona_id LEFT JOIN animal an ON an.id = ci.animal_id"
             " WHERE substr(ci.inicio, 1, 10) = ? AND ci.estado != 'anulada' ORDER BY ci.inicio", (di,)))
         for c in citas:
             c["estado_visible"] = agenda.estado_visible(c["estado"], c["llego_en"], c["confirmada_en"])
@@ -1075,9 +1340,21 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             if d == datetime.now().date():
                 preparar_avisos(conn, perfil, d)
             por_mandar = [a for a in avisos.del_dia(conn, di) if a["estado"] == "preparado"]
+        vacunas_mes = None  # veterinaria: lo que toca de la cartilla este mes (y lo vencido), con su WhatsApp
+        if perfil and "cartilla" in perfil.modulos:
+            centro_nombre = conn.execute("SELECT nombre FROM centro").fetchone()["nombre"]
+            vacunas_mes = animales.por_animal(animales.del_mes(conn, d), centro_nombre, d)
+        clases_hoy = subidas = None  # fit: las clases del día y quién subió de la lista de espera sin avisar
+        if perfil and "clases" in perfil.modulos:
+            momento = datetime.fromisoformat(_ahora())
+            clases_hoy = clases.del_dia(conn, d, momento)
+            if s.rol in ROLES_GESTION:
+                subidas = clases.subidas_sin_avisar(conn, momento, conn.execute("SELECT nombre FROM centro")
+                                                    .fetchone()["nombre"])
         anteriores = [{k: v[k] for k in ("cita_id", "cliente_id", "cliente", "dia", "inicio", "servicio_id",
                                          "servicio", "precio_cent", "persona")}
                       for v in ({**x, "cliente_id": x["id"]} for x in avisos.visitas_sin_cobrar(conn, d))]
+        resumen_caja = caja.resumen_dia(conn, di)
         semana = conn.execute(
             "SELECT COUNT(*) AS n FROM cita WHERE estado != 'anulada' AND substr(inicio, 1, 10) > ?"
             " AND substr(inicio, 1, 10) <= date(?, '+7 days')", (di, di)).fetchone()["n"]
@@ -1089,7 +1366,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             "no_vinieron": sum(1 for c in citas if c["estado"] == "no_vino"),
             "en_centro": [c for c in citas if c["llego_en"] and c["estado"] == "pendiente"],
             "sin_cobrar": sin_cobrar,
-            "caja": caja.resumen_dia(conn, di),
+            "caja": resumen_caja,
+            # Sin cobros todavía (de madrugada, antes de abrir o un día cerrado): lo del último día con caja.
+            "caja_anterior": None if resumen_caja["tickets"] else caja.ultimo_dia_con_cobros(conn, di),
             "caja_cerrada": caja.caja_cerrada(conn, di),
             "stock_bajo": _filas(conn.execute(
                 "SELECT id, nombre, stock, stock_minimo FROM producto WHERE activo = 1 AND stock <= stock_minimo"
@@ -1103,6 +1382,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             "sin_cobrar_anteriores": anteriores,
             # Recepción y dirección ven si la última copia es vieja; solo dirección puede arreglarlo.
             "copias": copias.resumen(conn) if s.rol in ROLES_GESTION else None,
+            "vacunas_mes": vacunas_mes,
+            "clases": clases_hoy,
+            "subidas_sin_avisar": subidas,
         }
 
     @app.get("/api/hueco")
@@ -1157,6 +1439,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         citas = _filas(conn.execute(
             "SELECT ci.id, ci.inicio, ci.fin, ci.estado, ci.llego_en, ci.confirmada_en, ci.persona_id, ci.servicio_id,"
             " ci.notas, se.nombre AS servicio, se.precio_cent, pe.nombre AS persona, sa.nombre AS sala,"
+            " se.online, CASE WHEN se.online = 1 THEN pe.enlace_video END AS enlace_video,"
+            " ci.animal_id, (SELECT an.nombre FROM animal an WHERE an.id = ci.animal_id) AS animal,"
             " (SELECT t.numero FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
             "  WHERE l.cita_id = ci.id AND t.anulado = 0) AS ticket_numero, " + SQL_FALTA_CONSENTIMIENTO +
             " FROM cita ci JOIN servicio se ON se.id = ci.servicio_id JOIN persona pe ON pe.id = ci.persona_id"
@@ -1196,6 +1480,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                 " FROM bono b JOIN servicio se ON se.id = b.servicio_id WHERE b.cliente_id = ? AND b.anulado = 0"
                 " ORDER BY b.id DESC",
                 (cliente_id,))),
+            # Historial del programa anterior (importado, D5): solo consulta, no son tickets de esta caja.
+            "ventas_importadas": _filas(conn.execute(
+                "SELECT fecha, concepto, importe_cent, profesional, forma_pago, documento FROM venta_importada"
+                " WHERE cliente_id = ? ORDER BY fecha DESC, id DESC LIMIT 500", (cliente_id,))),
             "tickets": _filas(conn.execute(
                 "SELECT t.id, t.numero, t.fecha, t.total_cent, (SELECT GROUP_CONCAT(l.descripcion, ' · ')"
                 " FROM linea_ticket l WHERE l.ticket_id = t.id) AS concepto,"
@@ -1498,6 +1786,48 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return {"id": nota_id, "notas": sesiones.de_cliente(conn, cliente_id)}
 
+    # --- Notas confidenciales (psicología, PS1): solo las lee quien las escribe ---
+
+    def confidencial_propio(s: Sesion, conn: sqlite3.Connection) -> None:
+        modulo("notas_confidenciales")
+        if not confidencial.puede_escribir(conn, s.persona_id):
+            raise Prohibido("Las notas confidenciales solo las ve el profesional que las escribe: ni dirección ni"
+                            " recepción.")
+
+    @app.get("/api/clientes/{cliente_id}/confidenciales")
+    def ver_confidenciales(cliente_id: int, s: Ses, conn: Conn):
+        confidencial_propio(s, conn)
+        _cliente_existe(conn, cliente_id)
+        with db.transaccion(conn):
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+            datos = confidencial.mias(conn, cliente_id, s.persona_id)
+        return {**datos, "citas": sesiones.citas_para_nota(conn, cliente_id, _ahora()[:10] + "T23:59")}
+
+    @app.get("/api/confidenciales/{nota_id}")
+    def ver_confidencial(nota_id: int, s: Ses, conn: Conn):
+        confidencial_propio(s, conn)
+        autora = confidencial.autora(conn, nota_id)
+        if autora is None:
+            raise NoEncontrado("No existe esa nota.")
+        if autora != s.persona_id:
+            raise Prohibido("Esta nota confidencial es de otro profesional: solo la lee quien la escribe.")
+        nota = confidencial.una(conn, nota_id, s.persona_id)
+        clientes.registrar_acceso(conn, s.persona_id, nota["cliente_id"], "ver")
+        return nota
+
+    @app.post("/api/clientes/{cliente_id}/confidenciales", status_code=201)
+    def nueva_confidencial(cliente_id: int, datos: NotaConfidencialNueva, s: Ses, conn: Conn):
+        confidencial_propio(s, conn)
+        if datos.cita_id is not None:
+            inicio = conn.execute("SELECT inicio FROM cita WHERE id = ?", (datos.cita_id,)).fetchone()
+            if inicio and inicio["inicio"][:10] > _ahora()[:10]:
+                raise DatoNoValido("Esa cita todavía no ha llegado: la nota se escribe el día de la sesión.")
+        with db.transaccion(conn):
+            nota_id = confidencial.escribir(conn, cliente_id, s.persona_id, datos.texto, cita_id=datos.cita_id,
+                                            corrige_id=datos.corrige_id, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": nota_id, **confidencial.mias(conn, cliente_id, s.persona_id)}
+
     # --- Historia clínica común (fisio; después psicología y nutrición) ---
 
     @app.get("/api/clientes/{cliente_id}/historia")
@@ -1546,6 +1876,37 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             ejercicios.cambiar(conn, ejercicio_id, **datos.model_dump(exclude_unset=True))
         return {"ok": True}
 
+    @app.put("/api/ejercicios/{ejercicio_id}/imagen")
+    def poner_imagen_ejercicio(ejercicio_id: int, datos: ImagenEjercicio, s: Ses, conn: Conn):
+        modulo("ejercicios")
+        clinico(s)
+        with db.transaccion(conn):
+            ejercicios.poner_imagen(conn, carpeta(), ejercicio_id, datos.contenido_base64)
+        return {"ok": True}
+
+    @app.delete("/api/ejercicios/{ejercicio_id}/imagen")
+    def quitar_imagen_ejercicio(ejercicio_id: int, s: Ses, conn: Conn):
+        modulo("ejercicios")
+        clinico(s)
+        with db.transaccion(conn):
+            ejercicios.poner_imagen(conn, carpeta_archivos, ejercicio_id, None)
+        return {"ok": True}
+
+    @app.get("/api/ejercicios/{ejercicio_id}/imagen")
+    def ver_imagen_ejercicio(ejercicio_id: int, s: Ses, conn: Conn):
+        modulo("ejercicios")
+        clinico(s)
+        mime, contenido = ejercicios.imagen(conn, carpeta_archivos, ejercicio_id)
+        return Response(contenido, media_type=mime, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/planes-ejercicios/{plan_id}/imagenes/{orden}")
+    def ver_imagen_plan(plan_id: int, orden: int, s: Ses, conn: Conn):
+        """La imagen de un ejercicio tal como se entregó en el plan (para la hoja impresa)."""
+        modulo("ejercicios")
+        clinico(s)
+        mime, contenido = ejercicios.imagen_de_plan(conn, carpeta_archivos, plan_id, orden)
+        return Response(contenido, media_type=mime, headers={"Cache-Control": "no-store"})
+
     @app.get("/api/clientes/{cliente_id}/ejercicios")
     def ver_planes_ejercicios(cliente_id: int, s: Ses, conn: Conn):
         modulo("ejercicios")
@@ -1577,6 +1938,337 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         centro = dict(conn.execute("SELECT nombre, direccion, telefono FROM centro").fetchone())
         return {**datos, "centro": centro, "whatsapp": ejercicios.texto_whatsapp(datos, centro["nombre"])}
 
+    # --- Tareas para el paciente (psicología, PS3): plantillas del centro y tareas entregadas ---
+
+    @app.get("/api/tareas/plantillas")
+    def ver_plantillas_tareas(s: Ses, conn: Conn, todas: bool = False):
+        modulo("tareas")
+        clinico(s)
+        return {"plantillas": tareas.plantillas(conn, todas=todas)}
+
+    @app.post("/api/tareas/plantillas", status_code=201)
+    def crear_plantilla_tarea(datos: TareaPlantillaDatos, s: Ses, conn: Conn):
+        modulo("tareas")
+        clinico(s)
+        with db.transaccion(conn):
+            pid = tareas.crear_plantilla(conn, datos.titulo or "", datos.instrucciones or "", s.persona_id,
+                                         momento=datetime.fromisoformat(_ahora()))
+        return {"id": pid}
+
+    @app.patch("/api/tareas/plantillas/{plantilla_id}")
+    def cambiar_plantilla_tarea(plantilla_id: int, datos: TareaPlantillaDatos, s: Ses, conn: Conn):
+        modulo("tareas")
+        clinico(s)
+        with db.transaccion(conn):
+            tareas.cambiar_plantilla(conn, plantilla_id, **datos.model_dump(exclude_none=True))
+        return {"plantillas": tareas.plantillas(conn, todas=True)}
+
+    @app.get("/api/clientes/{cliente_id}/tareas")
+    def ver_tareas(cliente_id: int, s: Ses, conn: Conn):
+        modulo("tareas")
+        clinico(s)
+        _cliente_existe(conn, cliente_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        centro = conn.execute("SELECT nombre FROM centro").fetchone()["nombre"]
+        return {"tareas": [{**t, "whatsapp": tareas.texto_whatsapp(t, centro)}
+                           for t in tareas.de_cliente(conn, cliente_id)]}
+
+    @app.post("/api/clientes/{cliente_id}/tareas", status_code=201)
+    def entregar_tarea(cliente_id: int, datos: TareaNueva, s: Ses, conn: Conn):
+        modulo("tareas")
+        clinico(s)
+        with db.transaccion(conn):
+            tid = tareas.entregar(conn, cliente_id, s.persona_id, titulo=datos.titulo,
+                                  instrucciones=datos.instrucciones, plantilla_id=datos.plantilla_id,
+                                  para_cuando=datos.para_cuando, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": tid}
+
+    @app.get("/api/tareas/{tarea_id}/documento")
+    def documento_tarea(tarea_id: int, s: Ses, conn: Conn):
+        """La tarea para imprimir y el texto para WhatsApp (lo abre la persona: nada se envía solo)."""
+        modulo("tareas")
+        clinico(s)
+        datos = tareas.una(conn, tarea_id)
+        clientes.registrar_acceso(conn, s.persona_id, datos["cliente_id"], "ver")
+        centro = dict(conn.execute("SELECT nombre, direccion, telefono FROM centro").fetchone())
+        return {**datos, "centro": centro, "whatsapp": tareas.texto_whatsapp(datos, centro["nombre"])}
+
+    # --- Próxima revisión (NU4): la ven y la apuntan todos (recepción da la cita); no lleva datos de salud ---
+
+    @app.get("/api/clientes/{cliente_id}/revision")
+    def ver_revision(cliente_id: int, s: Ses, conn: Conn):
+        modulo("revisiones")
+        _cliente_existe(conn, cliente_id)
+        return {"revision": revisiones.actual(conn, cliente_id), "semanas": list(revisiones.SEMANAS)}
+
+    @app.post("/api/clientes/{cliente_id}/revision", status_code=201)
+    def apuntar_revision(cliente_id: int, datos: RevisionNueva, s: Ses, conn: Conn):
+        modulo("revisiones")
+        _cliente_existe(conn, cliente_id)
+        ahora = datetime.fromisoformat(_ahora())
+        para_dia = datos.para_dia
+        if datos.semanas is not None:
+            if para_dia:
+                raise DatoNoValido("Di la fecha o las semanas, no las dos.")
+            para_dia = (ahora.date() + timedelta(weeks=datos.semanas)).isoformat()
+        with db.transaccion(conn):
+            rid = revisiones.apuntar(conn, cliente_id, s.persona_id, para_dia, con_persona_id=datos.con_persona_id,
+                                     nota=datos.nota, momento=ahora)
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": rid, "revision": revisiones.actual(conn, cliente_id), "semanas": list(revisiones.SEMANAS)}
+
+    # --- Veterinaria (V1, VE1 y VE2): animales de cada cliente, peso, historia y cartilla ---
+    # Los datos del animal y su cartilla los ve todo el equipo (recepción da de alta y avisa al dueño); el peso,
+    # las dosis y la historia los apuntan profesionales y dirección. Todo deja rastro en los accesos del dueño.
+
+    def _animal_de(conn: sqlite3.Connection, animal_id: int) -> int:
+        f = conn.execute("SELECT cliente_id FROM animal WHERE id = ?", (animal_id,)).fetchone()
+        if not f:
+            raise NoEncontrado(f"No existe el animal {animal_id}.")
+        return f["cliente_id"]
+
+    def _hoy() -> date:
+        return datetime.fromisoformat(_ahora()).date()
+
+    def _animal_completo(conn: sqlite3.Connection, animal_id: int) -> dict:
+        hoy = _hoy()
+        citas = _filas(conn.execute(
+            "SELECT ci.id, ci.inicio, ci.estado, se.nombre AS servicio, pe.nombre AS persona FROM cita ci"
+            " JOIN servicio se ON se.id = ci.servicio_id JOIN persona pe ON pe.id = ci.persona_id"
+            " WHERE ci.animal_id = ? AND ci.estado != 'anulada' ORDER BY ci.inicio DESC LIMIT 100", (animal_id,)))
+        return {"animal": animales.ficha(conn, animal_id, hoy), "pesos": animales.pesos(conn, animal_id),
+                "cartilla": animales.cartilla(conn, animal_id, hoy), "citas": citas,
+                "alertas": animales.alertas(conn, [animal_id]).get(animal_id, []),
+                "especies": animales.ESPECIES, "bajas": animales.BAJAS}
+
+    @app.get("/api/clientes/{cliente_id}/animales")
+    def ver_animales(cliente_id: int, s: Ses, conn: Conn):
+        modulo("animales")
+        _cliente_existe(conn, cliente_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return {"animales": animales.de_cliente(conn, cliente_id, _hoy()), "especies": animales.ESPECIES,
+                "bajas": animales.BAJAS}
+
+    @app.post("/api/clientes/{cliente_id}/animales", status_code=201)
+    def nuevo_animal(cliente_id: int, datos: AnimalDatos, s: Ses, conn: Conn):
+        modulo("animales")
+        if datos.peso_kg is not None:
+            clinico(s)  # el peso lo apunta quien pesa; recepción da de alta sin peso
+        with db.transaccion(conn):
+            aid = animales.crear(conn, cliente_id, datos.model_dump(exclude_unset=True, exclude={"baja"}),
+                                 persona_id=s.persona_id, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": aid, "animales": animales.de_cliente(conn, cliente_id, _hoy())}
+
+    @app.get("/api/animales/{animal_id}")
+    def ver_animal(animal_id: int, s: Ses, conn: Conn):
+        modulo("animales")
+        cliente_id = _animal_de(conn, animal_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return _animal_completo(conn, animal_id)
+
+    @app.patch("/api/animales/{animal_id}")
+    def cambiar_animal(animal_id: int, datos: AnimalDatos, s: Ses, conn: Conn):
+        modulo("animales")
+        cliente_id = _animal_de(conn, animal_id)
+        cambios = datos.model_dump(exclude_unset=True)
+        if "peso_kg" in cambios:
+            raise DatoNoValido("El peso se apunta con «Apuntar peso»: así queda su evolución.")
+        with db.transaccion(conn):
+            animales.cambiar(conn, animal_id, cambios, hoy=_hoy())
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        r = _animal_completo(conn, animal_id)
+        # De baja con citas por venir: no se anulan solas (puede ser un error), pero se dice cuáles quedan (D6).
+        r["citas_pendientes"] = [dict(f) for f in conn.execute(
+            "SELECT id, inicio FROM cita WHERE animal_id = ? AND estado = 'pendiente' AND inicio >= ? ORDER BY inicio",
+            (animal_id, _ahora()))] if cambios.get("baja") else []
+        return r
+
+    @app.post("/api/animales/{animal_id}/pesos", status_code=201)
+    def nuevo_peso(animal_id: int, datos: PesoNuevo, s: Ses, conn: Conn):
+        modulo("animales")
+        clinico(s)
+        cliente_id = _animal_de(conn, animal_id)
+        with db.transaccion(conn):
+            pid = animales.pesar(conn, animal_id, s.persona_id, datos.peso_kg, fecha=datos.fecha, nota=datos.nota,
+                                 cita_id=datos.cita_id, corrige_id=datos.corrige_id,
+                                 momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": pid, **_animal_completo(conn, animal_id)}
+
+    @app.post("/api/animales/{animal_id}/dosis", status_code=201)
+    def nueva_dosis(animal_id: int, datos: DosisNueva, s: Ses, conn: Conn):
+        modulo("cartilla")
+        clinico(s)
+        cliente_id = _animal_de(conn, animal_id)
+        with db.transaccion(conn):
+            did = animales.aplicar(conn, animal_id, datos.pauta_id, s.persona_id,
+                                   momento=datetime.fromisoformat(_ahora()),
+                                   **datos.model_dump(exclude={"pauta_id"}))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": did, **_animal_completo(conn, animal_id)}
+
+    @app.post("/api/dosis/{dosis_id}/avisado")
+    def dosis_avisada(dosis_id: int, s: Ses, conn: Conn):
+        """Apunta que se ha abierto el WhatsApp al dueño para la próxima dosis (lo manda la persona)."""
+        modulo("cartilla")
+        with db.transaccion(conn):
+            animales.marcar_avisado(conn, dosis_id, s.persona_id, momento=datetime.fromisoformat(_ahora()))
+        return {"ok": True}
+
+    @app.get("/api/pautas")
+    def ver_pautas(s: Ses, conn: Conn, todas: bool = False):
+        perfil = modulo("cartilla")
+        return {"pautas": animales.pautas(conn, todas=todas), "tipos": animales.TIPOS_DOSIS,
+                "especies": animales.ESPECIES, "nota": perfil.nota_pautas}
+
+    @app.post("/api/pautas", status_code=201)
+    def nueva_pauta(datos: PautaDatos, s: Ses, conn: Conn):
+        modulo("cartilla")
+        if s.rol != "admin":
+            raise Prohibido("Las pautas de la cartilla las cambia quien dirige la clínica.")
+        if None in (datos.nombre, datos.tipo, datos.especies, datos.intervalo_dias):
+            raise DatoNoValido("Pon el nombre, el tipo, las especies y cada cuántos días.")
+        with db.transaccion(conn):
+            pid = animales.crear_pauta(conn, datos.nombre, datos.tipo, datos.especies, datos.intervalo_dias)
+        return {"id": pid, "pautas": animales.pautas(conn, todas=True)}
+
+    @app.patch("/api/pautas/{pauta_id}")
+    def cambiar_pauta(pauta_id: int, datos: PautaDatos, s: Ses, conn: Conn):
+        modulo("cartilla")
+        if s.rol != "admin":
+            raise Prohibido("Las pautas de la cartilla las cambia quien dirige la clínica.")
+        with db.transaccion(conn):
+            animales.cambiar_pauta(conn, pauta_id, **datos.model_dump(exclude_unset=True))
+        return {"pautas": animales.pautas(conn, todas=True)}
+
+    @app.get("/api/animales/{animal_id}/historia")
+    def ver_historia_animal(animal_id: int, s: Ses, conn: Conn):
+        modulo("animales")
+        clinico(s)  # historia clínica: profesionales y dirección; recepción ve los avisos en la cita
+        cliente_id = _animal_de(conn, animal_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return {"actual": historia.actual(conn, animal_id, animal=True),
+                "versiones": historia.versiones(conn, animal_id, animal=True),
+                "campos": [{"clave": c, "etiqueta": e, "maximo": m} for c, e, m in historia.CAMPOS], "dolor": None}
+
+    @app.post("/api/animales/{animal_id}/historia", status_code=201)
+    def guardar_historia_animal(animal_id: int, datos: HistoriaNueva, s: Ses, conn: Conn):
+        modulo("animales")
+        clinico(s)
+        cliente_id = _animal_de(conn, animal_id)
+        with db.transaccion(conn):
+            hid = historia.guardar(conn, animal_id, s.persona_id, datos.model_dump(),
+                                   momento=datetime.fromisoformat(_ahora()), animal=True)
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": hid, "actual": historia.actual(conn, animal_id, animal=True)}
+
+    # --- Nutrición (NU1 y NU2): mediciones con IMC y objetivo, y planes de dieta con menú semanal ---
+
+    @app.get("/api/clientes/{cliente_id}/mediciones")
+    def ver_mediciones(cliente_id: int, s: Ses, conn: Conn):
+        modulo("mediciones")
+        clinico(s)  # datos de salud: profesionales y dirección
+        _cliente_existe(conn, cliente_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return nutricion.evolucion(conn, cliente_id)
+
+    @app.post("/api/clientes/{cliente_id}/mediciones", status_code=201)
+    def nueva_medicion(cliente_id: int, datos: MedicionNueva, s: Ses, conn: Conn):
+        modulo("mediciones")
+        clinico(s)
+        medidas = datos.model_dump(exclude={"fecha", "cita_id", "corrige_id", "nota"})
+        with db.transaccion(conn):
+            mid = nutricion.medir(conn, cliente_id, s.persona_id, medidas, fecha=datos.fecha,
+                                  cita_id=datos.cita_id, nota=datos.nota, corrige_id=datos.corrige_id,
+                                  momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": mid, **nutricion.evolucion(conn, cliente_id)}
+
+    @app.post("/api/clientes/{cliente_id}/objetivo", status_code=201)
+    def nuevo_objetivo(cliente_id: int, datos: ObjetivoNutricion, s: Ses, conn: Conn):
+        modulo("mediciones")
+        clinico(s)
+        with db.transaccion(conn):
+            oid = nutricion.poner_objetivo(conn, cliente_id, s.persona_id, momento=datetime.fromisoformat(_ahora()),
+                                           **datos.model_dump())
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": oid, **nutricion.evolucion(conn, cliente_id)}
+
+    @app.get("/api/dietas/plantillas")
+    def ver_plantillas_dieta(s: Ses, conn: Conn, todas: bool = False):
+        modulo("dietas")
+        clinico(s)
+        return {"plantillas": nutricion.plantillas(conn, todas=todas), "dias": nutricion.DIAS,
+                "comidas": nutricion.COMIDAS}
+
+    @app.post("/api/dietas/plantillas", status_code=201)
+    def crear_plantilla_dieta(datos: DietaPlantillaDatos, s: Ses, conn: Conn):
+        modulo("dietas")
+        clinico(s)
+        with db.transaccion(conn):
+            pid = nutricion.crear_plantilla(conn, datos.titulo or "", datos.menu or {}, datos.indicaciones,
+                                            s.persona_id, momento=datetime.fromisoformat(_ahora()))
+        return {"id": pid}
+
+    @app.patch("/api/dietas/plantillas/{plantilla_id}")
+    def cambiar_plantilla_dieta(plantilla_id: int, datos: DietaPlantillaDatos, s: Ses, conn: Conn):
+        modulo("dietas")
+        clinico(s)
+        with db.transaccion(conn):
+            nutricion.cambiar_plantilla(conn, plantilla_id, **datos.model_dump(exclude_unset=True))
+        return {"plantillas": nutricion.plantillas(conn, todas=True)}
+
+    @app.get("/api/clientes/{cliente_id}/dietas")
+    def ver_dietas(cliente_id: int, s: Ses, conn: Conn):
+        modulo("dietas")
+        clinico(s)
+        _cliente_existe(conn, cliente_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        centro = conn.execute("SELECT nombre FROM centro").fetchone()["nombre"]
+        return {"planes": [{**p, "whatsapp": nutricion.texto_whatsapp(p, centro)}
+                           for p in nutricion.de_cliente(conn, cliente_id)],
+                "dias": nutricion.DIAS, "comidas": nutricion.COMIDAS}
+
+    @app.post("/api/clientes/{cliente_id}/dietas", status_code=201)
+    def entregar_dieta(cliente_id: int, datos: DietaNueva, s: Ses, conn: Conn):
+        modulo("dietas")
+        clinico(s)
+        with db.transaccion(conn):
+            pid = nutricion.entregar(conn, cliente_id, s.persona_id, datos.titulo, datos.menu,
+                                     indicaciones=datos.indicaciones, plantilla_id=datos.plantilla_id,
+                                     momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": pid}
+
+    @app.get("/api/dietas/{plan_id}/documento")
+    def documento_dieta(plan_id: int, s: Ses, conn: Conn):
+        """El menú para imprimir y el texto para WhatsApp (lo abre la persona: nada se envía solo)."""
+        modulo("dietas")
+        clinico(s)
+        datos = nutricion.plan(conn, plan_id)
+        clientes.registrar_acceso(conn, s.persona_id, datos["cliente_id"], "ver")
+        centro = dict(conn.execute("SELECT nombre, direccion, telefono FROM centro").fetchone())
+        return {**datos, "centro": centro, "whatsapp": nutricion.texto_whatsapp(datos, centro["nombre"]),
+                "dias": nutricion.DIAS, "comidas": nutricion.COMIDAS}
+
+    # --- Videollamada (psicología, PS2): el enlace de la sala de cada profesional ---
+
+    @app.get("/api/yo/videollamada")
+    def ver_mi_videollamada(s: Ses, conn: Conn):
+        modulo("videollamada")
+        return {"enlace": videollamada.de_persona(conn, s.persona_id)}
+
+    @app.put("/api/yo/videollamada")
+    def cambiar_mi_videollamada(datos: Videollamada, s: Ses, conn: Conn):
+        modulo("videollamada")
+        if s.rol != "profesional":
+            raise Prohibido("Cada profesional pone su enlace; dirección lo cambia en Gestión › Equipo.")
+        with db.transaccion(conn):
+            enlace = videollamada.cambiar(conn, s.persona_id, datos.enlace)
+        return {"enlace": enlace}
+
     # --- Consentimientos ---
 
     @app.get("/api/consentimientos/plantillas")
@@ -1598,9 +2290,13 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def firmar(cliente_id: int, datos: Firma, s: Ses, conn: Conn):
         perfil = modulo("consentimientos")
         with db.transaccion(conn):
-            cid = consentimientos.firmar(conn, cliente_id, datos.plantilla, datos.firma_png_base64, s.persona_id,
-                                         perfil.consentimientos, explicacion=datos.explicacion,
-                                         disponibles_centro=gestion_mod.plantillas(conn, perfil))
+            cid = consentimientos.firmar(
+                conn, cliente_id, datos.plantilla, datos.firma_png_base64 or "", s.persona_id,
+                perfil.consentimientos, explicacion=datos.explicacion,
+                disponibles_centro=gestion_mod.plantillas(conn, perfil),
+                firmantes=[f.model_dump() for f in datos.firmantes] if datos.firmantes else None,
+                motivo_un_firmante=datos.motivo_un_firmante, momento=datetime.fromisoformat(_ahora()),
+                cita_id=datos.cita_id)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return consentimientos.ver(conn, cid)
 
@@ -1925,6 +2621,14 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             cerrar_sesiones(persona_id)
         return {"equipo": gestion_mod.equipo(conn)}
 
+    @app.put("/api/gestion/personas/{persona_id}/videollamada")
+    def cambia_videollamada(persona_id: int, datos: Videollamada, s: Ses, conn: Conn):
+        modulo("videollamada")
+        direccion(s)
+        with db.transaccion(conn):
+            videollamada.cambiar(conn, persona_id, datos.enlace)
+        return {"equipo": gestion_mod.equipo(conn)}
+
     @app.post("/api/gestion/personas/{persona_id}/pin")
     def cambia_pin(persona_id: int, datos: PinNuevo, s: Ses, conn: Conn):
         direccion(s)
@@ -1960,23 +2664,27 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.post("/api/gestion/salas", status_code=201)
     def nueva_sala(datos: SalaNueva, s: Ses, conn: Conn):
         direccion(s)
-        return {"id": gestion_mod.alta_sala(conn, datos.nombre)}
+        sin_quirofano(datos.quirofano)
+        return {"id": gestion_mod.alta_sala(conn, datos.nombre, quirofano=datos.quirofano)}
 
     @app.patch("/api/gestion/salas/{sala_id}")
     def cambia_sala(sala_id: int, datos: SalaCambio, s: Ses, conn: Conn):
         direccion(s)
-        gestion_mod.cambiar_sala(conn, sala_id, nombre=datos.nombre, activa=datos.activa)
+        sin_quirofano(datos.quirofano)
+        gestion_mod.cambiar_sala(conn, sala_id, nombre=datos.nombre, activa=datos.activa, quirofano=datos.quirofano)
         return {"salas": gestion_mod.salas(conn)}
 
     @app.post("/api/gestion/servicios", status_code=201)
     def nuevo_servicio(datos: ServicioNuevo, s: Ses, conn: Conn):
         direccion(s)
+        sin_quirofano(datos.quirofano)
         return {"id": gestion_mod.alta_servicio(conn, **datos.model_dump(),
                                                 consentimientos_validos=consentimientos_del_centro())}
 
     @app.patch("/api/gestion/servicios/{servicio_id}")
     def cambia_servicio(servicio_id: int, datos: ServicioCambio, s: Ses, conn: Conn):
         direccion(s)
+        sin_quirofano(datos.quirofano)
         gestion_mod.cambiar_servicio(conn, servicio_id, **datos.model_dump(exclude_none=True),
                                      consentimientos_validos=consentimientos_del_centro())
         return {"servicios": gestion_mod.servicios(conn)}
@@ -2046,12 +2754,26 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         if carpeta is None:
             raise DatoNoValido("Elige primero la carpeta donde guardar las copias.")
         return copias.hacer(conn, carpeta, "manual", carpeta_archivos=carpeta_archivos, quien=s.nombre,
-                            dias=copias.config(conn)["dias"])
+                            dias=copias.config(conn)["dias"], clave=cifrado.clave_de(conn))
+
+    @app.get("/api/copias/clave")
+    def clave_copias(s: Ses, conn: Conn):
+        """La clave de las copias, para imprimirla. Solo dirección; queda apuntado en el registro de copias."""
+        direccion(s)
+        carpeta = copias.carpeta_de(conn)
+        if carpeta and carpeta.is_dir():
+            copias.apuntar(carpeta, f"Clave de las copias vista para imprimir · {s.nombre}")
+        return {"clave": cifrado.texto_de(cifrado.clave_de(conn)),
+                "aviso": "Imprímela y guárdala fuera del ordenador. Sin ella no se puede restaurar una copia cifrada."}
 
     @app.post("/api/copias/restaurar", status_code=201)
     def restaurar_copia(datos: Restaurar, s: Ses, conn: Conn):
         direccion(s)
-        r = copias.restaurar(conn, datos.nombre, carpeta_archivos, quien=s.nombre)
+        clave = cifrado.leer_texto(datos.clave) if datos.clave else None
+        clave_centro = cifrado.clave_de(conn)
+        r = copias.restaurar(conn, datos.nombre, carpeta_archivos, quien=s.nombre, clave=clave,
+                             clave_centro=clave_centro)
+        r["correo"] = correo.cifrar_contrasena_guardada(conn, clave)
         # La base es otra: el sector puede cambiar y las personas o sus PIN también. Todos vuelven a entrar.
         estado._perfil = None
         estado.sesiones.clear()
@@ -2071,7 +2793,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def vista_importacion(datos: Importacion, s: Ses, conn: Conn):
         direccion(s)
         leido = importar.leer(datos.contenido_base64, datos.nombre, datos.hoja)
-        v = importar.vista(conn, datos.tipo, leido["filas"], datos.columnas, datos.con_titulos, _perfil_o_nada())
+        v = importar.vista(conn, datos.tipo, leido["filas"], datos.columnas, datos.con_titulos, _perfil_o_nada(),
+                           _ahora())
         return importar.resumen_vista(v)
 
     @app.post("/api/importar", status_code=201)
@@ -2079,7 +2802,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         direccion(s)
         leido = importar.leer(datos.contenido_base64, datos.nombre, datos.hoja)
         return importar.importar(conn, datos.tipo, leido["filas"], datos.columnas, datos.nombre, s.persona_id,
-                                 leido["hoja"], datos.con_titulos, _perfil_o_nada())
+                                 leido["hoja"], datos.con_titulos, _perfil_o_nada(), _ahora())
 
     @app.get("/api/importaciones")
     def ver_importaciones(s: Ses, conn: Conn):
@@ -2097,7 +2820,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         perfil = _perfil_o_nada()
         etiquetas = {c.clave: c.etiqueta for c in perfil.campos_ficha} if perfil else {}
         sensibles = bool(perfil and any(c.sensible for c in perfil.campos_ficha))
-        nombre, contenido = exportar.exportar(conn, s.persona_id, carpeta_archivos, etiquetas, sensibles)
+        nombre, contenido = exportar.exportar(conn, s.persona_id, carpeta_archivos, etiquetas, sensibles,
+                                              con_animales=bool(perfil and "animales" in perfil.modulos))
         return Response(contenido, media_type="application/zip", headers={
             "Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store"})
 
@@ -2169,6 +2893,207 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def impuestos_csv(anio: int, trimestre: int, s: Ses, conn: Conn):
         _solo_direccion_gastos(s)
         return _csv(gastos.resumen_csv(conn, anio, trimestre), f"resumen-{anio}-{trimestre}T.csv")
+
+    # --- Fit (F1, FT1): horario de clases, reservas, lista de espera y asistencia ---
+    # Todo el equipo ve las clases; un monitor pasa lista en las suyas. El horario y los tipos de clase los cambia
+    # dirección; recepción y dirección apuntan, anulan reservas y anulan clases.
+
+    def _momento() -> datetime:
+        return datetime.fromisoformat(_ahora())
+
+    def _solo_direccion(s: Sesion) -> None:
+        if s.rol != "admin":
+            raise Prohibido("El horario de clases lo cambia quien dirige el centro.")
+
+    def _centro_nombre(conn: sqlite3.Connection) -> str:
+        return conn.execute("SELECT nombre FROM centro").fetchone()["nombre"]
+
+    @app.get("/api/clases")
+    def ver_clases(s: Ses, conn: Conn, desde: str | None = None, mias: bool = False):
+        modulo("clases")
+        ahora = _momento()
+        d = _dia(desde) if desde else ahora.date()
+        lunes = d - timedelta(days=d.weekday())
+        return clases.semana(conn, lunes, ahora, persona_id=s.persona_id if mias else None)
+
+    @app.get("/api/clases/{clase_id}")
+    def ver_clase(clase_id: int, s: Ses, conn: Conn):
+        modulo("clases")
+        d = clases.detalle(conn, clase_id, _momento())
+        d["puede_pasar_lista"] = d["pasa_lista"] and (s.rol in ROLES_GESTION or d["persona_id"] == s.persona_id)
+        d["avisar_anulada"] = clases.anuladas_por_avisar(conn, clase_id, _centro_nombre(conn)) if d["anulada"] else []
+        centro = _centro_nombre(conn)
+        for r in d["reservas"]:
+            if r["subio"] and not r["avisado"]:
+                r["whatsapp"] = clases.texto_subio(r["cliente"].split(" ")[0], d["tipo"], d["inicio"], centro)
+        return d
+
+    @app.post("/api/clases/{clase_id}/reservas", status_code=201)
+    def reservar_clase(clase_id: int, datos: ReservaCentro, s: Ses, conn: Conn):
+        modulo("clases")
+        return clases.reservar(conn, clase_id, datos.cliente_id, _momento(), origen="centro",
+                               persona_id=s.persona_id)
+
+    @app.post("/api/clases/{clase_id}/anular")
+    def anular_clase(clase_id: int, datos: AnularClase, s: Ses, conn: Conn):
+        modulo("clases")
+        gestion(s)
+        return clases.anular_clase(conn, clase_id, datos.motivo, s.persona_id, _momento())
+
+    @app.post("/api/reservas-clase/{reserva_id}/anular")
+    def anular_reserva_clase(reserva_id: int, s: Ses, conn: Conn):
+        modulo("clases")
+        gestion(s)
+        return clases.anular_reserva(conn, reserva_id, _momento(), por="centro")
+
+    @app.post("/api/reservas-clase/{reserva_id}/asistencia")
+    def pasar_lista(reserva_id: int, datos: Asistencia, s: Ses, conn: Conn):
+        modulo("clases")
+        try:
+            clases.marcar_asistencia(conn, reserva_id, datos.asistencia, s.persona_id, s.rol, _momento())
+        except PermissionError as e:
+            raise Prohibido(str(e)) from None
+        return {"ok": True}
+
+    @app.post("/api/reservas-clase/{reserva_id}/avisado")
+    def avisado_clase(reserva_id: int, s: Ses, conn: Conn):
+        modulo("clases")
+        clases.marcar_avisado(conn, reserva_id, s.persona_id, _momento())
+        return {"ok": True}
+
+    @app.get("/api/clases-horario")
+    def ver_horario_clases(s: Ses, conn: Conn):
+        perfil = modulo("clases")
+        return {"horario": clases.horario(conn), "tipos": clases.tipos(conn, todas=True), "dias": clases.DIAS,
+                "nota": perfil.nota_clases}
+
+    @app.post("/api/clases-horario", status_code=201)
+    def nuevo_horario(datos: HorarioNuevo, s: Ses, conn: Conn):
+        modulo("clases")
+        _solo_direccion(s)
+        ahora = _momento()
+        hid = clases.crear_horario(conn, datos.tipo_id, datos.dia_semana, datos.hora, datos.sala_id,
+                                   datos.persona_id, ahora.date(), plazas=datos.plazas,
+                                   duracion_min=datos.duracion_min, momento=ahora)
+        return {"id": hid}
+
+    @app.patch("/api/clases-horario/{horario_id}")
+    def cambiar_horario(horario_id: int, datos: HorarioCambio, s: Ses, conn: Conn):
+        modulo("clases")
+        _solo_direccion(s)
+        return clases.cambiar_horario(conn, horario_id, datos.model_dump(exclude_none=True), _momento())
+
+    @app.post("/api/clases-horario/{horario_id}/quitar")
+    def quitar_horario(horario_id: int, s: Ses, conn: Conn):
+        modulo("clases")
+        _solo_direccion(s)
+        return clases.quitar_horario(conn, horario_id, s.persona_id, _momento())
+
+    @app.post("/api/clases-tipos", status_code=201)
+    def nuevo_tipo_clase(datos: ClaseTipoNuevo, s: Ses, conn: Conn):
+        modulo("clases")
+        _solo_direccion(s)
+        return {"id": clases.crear_tipo(conn, datos.nombre, datos.duracion_min, datos.plazas)}
+
+    @app.patch("/api/clases-tipos/{tipo_id}")
+    def cambiar_tipo_clase(tipo_id: int, datos: ClaseTipoCambio, s: Ses, conn: Conn):
+        modulo("clases")
+        _solo_direccion(s)
+        clases.cambiar_tipo(conn, tipo_id, datos.model_dump(exclude_none=True))
+        return {"ok": True}
+
+    @app.get("/api/clientes/{cliente_id}/clases")
+    def clases_del_cliente(cliente_id: int, s: Ses, conn: Conn):
+        perfil = modulo("clases")
+        d = clases.de_cliente(conn, cliente_id, _momento())
+        d["reserva_socios"] = "reserva_socios" in perfil.modulos
+        return d
+
+    @app.post("/api/clientes/{cliente_id}/acceso-socio")
+    def dar_acceso_socio(cliente_id: int, s: Ses, conn: Conn):
+        modulo("reserva_socios")
+        gestion(s)
+        return {**clases.dar_acceso(conn, cliente_id), "direccion": app.state.direccion_red}
+
+    @app.post("/api/clientes/{cliente_id}/acceso-socio/quitar")
+    def quitar_acceso_socio(cliente_id: int, s: Ses, conn: Conn):
+        modulo("reserva_socios")
+        gestion(s)
+        clases.quitar_acceso(conn, cliente_id)
+        for token, ss in list(estado.socios.items()):
+            if ss.cliente_id == cliente_id:
+                estado.socios.pop(token, None)
+        return {"ok": True}
+
+    # --- Fit (FT2): página de reservas de los socios (en la wifi del centro) ---
+    # Sesión aparte de la del equipo: un token de socio no abre ninguna ruta del equipo y el cliente sale siempre
+    # de la sesión, nunca de lo que manda el móvil. Intentos limitados por código y por dispositivo.
+
+    def socio(authorization: str | None = Header(default=None)) -> SesionSocio:
+        token = (authorization or "").removeprefix("Bearer ").strip()
+        ss = estado.socios.get(token) if token else None
+        ahora = estado.reloj()
+        if ss is None or ahora - ss.ultimo_uso > INACTIVIDAD_SOCIO_S:
+            estado.socios.pop(token, None)
+            raise NoAutorizado("Entra con tu código de socio y tu PIN.")
+        ss.ultimo_uso = ahora
+        return ss
+
+    def socio_activo(ss: SesionSocio, conn: sqlite3.Connection) -> int:
+        """El cliente de la sesión, si el centro no le ha quitado el acceso entretanto (se mira con la base)."""
+        modulo("reserva_socios")
+        if not conn.execute("SELECT 1 FROM cliente WHERE id = ? AND socio_pin_hash IS NOT NULL",
+                            (ss.cliente_id,)).fetchone():
+            estado.socios = {t: x for t, x in estado.socios.items() if x is not ss}
+            raise NoAutorizado("Tu acceso ya no está activo: pregunta en recepción.")
+        return ss.cliente_id
+
+    Soc = Annotated[SesionSocio, Depends(socio)]
+
+    @app.post("/api/socio/sesion")
+    def entrar_socio(datos: EntrarSocio, request: Request, conn: Conn):
+        modulo("reserva_socios")
+        ahora = estado.reloj()
+        codigo = "".join(datos.codigo.split())
+        claves = (f"socio:{codigo}", f"socio-equipo:{request.client.host if request.client else '?'}")
+        if any(_bloqueada(c, ahora) for c in claves):
+            raise Bloqueado("Demasiados intentos. Espera unos minutos y vuelve a probar.")
+        cl = conn.execute("SELECT id, nombre, socio_pin_hash FROM cliente WHERE socio_codigo = ?",
+                          (codigo,)).fetchone()
+        if not cl or not cl["socio_pin_hash"] or not comprobar_pin(datos.pin, cl["socio_pin_hash"]):
+            for c in claves:
+                _contar_fallo(c, ahora)
+            raise NoAutorizado("Código o PIN incorrectos.")
+        for c in claves:
+            estado.fallos.pop(c, None)
+        token = secrets.token_urlsafe(32)
+        estado.socios[token] = SesionSocio(cl["id"], ahora)
+        return {"token": token, "nombre": cl["nombre"],
+                "centro": conn.execute("SELECT nombre FROM centro").fetchone()["nombre"]}
+
+    @app.delete("/api/socio/sesion")
+    def salir_socio(authorization: str | None = Header(default=None)):
+        estado.socios.pop((authorization or "").removeprefix("Bearer ").strip(), None)
+        return {"ok": True}
+
+    @app.get("/api/socio/clases")
+    def clases_socio(ss: Soc, conn: Conn):
+        d = clases.clases_para_socio(conn, socio_activo(ss, conn), _momento())
+        d["centro"] = _centro_nombre(conn)
+        return d
+
+    @app.post("/api/socio/reservas", status_code=201)
+    def reservar_socio(datos: ReservaSocio, ss: Soc, conn: Conn):
+        return clases.reservar(conn, datos.clase_id, socio_activo(ss, conn), _momento(), origen="socio")
+
+    @app.post("/api/socio/reservas/{reserva_id}/anular")
+    def anular_socio(reserva_id: int, ss: Soc, conn: Conn):
+        r = clases.anular_reserva(conn, reserva_id, _momento(), por="socio", cliente_id=socio_activo(ss, conn))
+        return {"ok": True, "subieron": len(r["subidos"])}  # sin nombres de otros socios
+
+    @app.get("/socios", include_in_schema=False)
+    def pagina_socios():
+        return FileResponse(CARPETA_WEB / "socios.html")
 
     # --- Interfaz ---
 

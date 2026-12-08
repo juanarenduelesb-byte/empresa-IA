@@ -52,12 +52,19 @@ def _comprobar_persona(conn: sqlite3.Connection, persona_id: int) -> None:
         raise DatoNoValido("Esa persona no tiene agenda o está dada de baja.")
 
 
-def _comprobar_sala(conn: sqlite3.Connection, sala_id: int) -> None:
-    fila = conn.execute("SELECT activa FROM sala WHERE id = ?", (sala_id,)).fetchone()
+def _comprobar_sala(conn: sqlite3.Connection, sala_id: int, servicio: sqlite3.Row | None = None) -> None:
+    """La sala existe y está activa. Con servicio (VE3): los de quirófano van a un quirófano, y el quirófano solo se
+    reserva para ellos (así no se llena de consultas)."""
+    fila = conn.execute("SELECT nombre, activa, quirofano FROM sala WHERE id = ?", (sala_id,)).fetchone()
     if not fila:
         raise NoEncontrado(f"No existe la sala {sala_id}.")
     if not fila["activa"]:
         raise DatoNoValido("Esa sala está dada de baja.")
+    if servicio is not None and bool(servicio["quirofano"]) != bool(fila["quirofano"]):
+        if servicio["quirofano"]:
+            raise DatoNoValido(f"«{servicio['nombre']}» se hace en el quirófano: elige un quirófano, no"
+                               f" «{fila['nombre']}».")
+        raise DatoNoValido(f"«{fila['nombre']}» es un quirófano: solo se reserva para cirugías.")
 
 
 def solapes(
@@ -172,7 +179,7 @@ def _validar_hueco(conn, persona_id, sala_id, servicio, inicio_dt, excluir_cita=
     if servicio["necesita_sala"] and sala_id is None:
         raise DatoNoValido(f"El servicio «{servicio['nombre']}» necesita sala.")
     if sala_id is not None:
-        _comprobar_sala(conn, sala_id)
+        _comprobar_sala(conn, sala_id, servicio)
     if not forzar_horario:
         motivo = por_que_fuera(conn, inicio_dt, fin_dt, persona_id)
         if motivo:
@@ -197,17 +204,19 @@ def crear_cita(
     sala_id: int | None = None,
     notas: str | None = None,
     forzar_horario: bool = False,
+    animal_id: int | None = None,
 ) -> int:
-    """Crea la cita si la persona y la sala están libres. La duración sale del servicio."""
+    """Crea la cita si la persona y la sala están libres. La duración sale del servicio. En veterinaria lleva el
+    animal (la base comprueba que sea del cliente)."""
     with transaccion(conn):  # BEGIN IMMEDIATE: nadie más escribe entre comprobar y guardar
         if not conn.execute("SELECT 1 FROM cliente WHERE id = ?", (cliente_id,)).fetchone():
             raise NoEncontrado(f"No existe el cliente {cliente_id}.")
         servicio = _servicio(conn, servicio_id)
         ini, fin = _validar_hueco(conn, persona_id, sala_id, servicio, a_fecha(inicio), forzar_horario=forzar_horario)
         cur = conn.execute(
-            "INSERT INTO cita (cliente_id, persona_id, sala_id, servicio_id, inicio, fin, notas)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (cliente_id, persona_id, sala_id, servicio_id, ini, fin, notas),
+            "INSERT INTO cita (cliente_id, persona_id, sala_id, servicio_id, inicio, fin, notas, animal_id)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (cliente_id, persona_id, sala_id, servicio_id, ini, fin, notas, animal_id),
         )
         return cur.lastrowid
 
@@ -242,6 +251,29 @@ def mover_cita(
             "UPDATE cita SET inicio = ?, fin = ?, persona_id = ?, sala_id = ? WHERE id = ?",
             (ini, fin, persona, sala, cita_id),
         )
+
+
+def coincide_cliente(conn: sqlite3.Connection, cita_id: int) -> str | None:
+    """Aviso (no bloquea) si el cliente ya tiene otra cita a la misma hora con otra persona del equipo (D6).
+
+    En peluquería o estética puede ser a propósito (manicura mientras actúa el tinte), así que no se prohíbe;
+    recepción lo ve al guardar. En veterinaria cuenta el animal: dos animales del mismo dueño sí pueden ir a la vez.
+    """
+    c = _cita(conn, cita_id)
+    if c["animal_id"] is not None:
+        filtro, valor = "o.animal_id = ?", c["animal_id"]
+        quien = conn.execute("SELECT nombre FROM animal WHERE id = ?", (c["animal_id"],)).fetchone()["nombre"]
+    else:
+        filtro, valor = "o.cliente_id = ?", c["cliente_id"]
+        quien = conn.execute("SELECT nombre FROM cliente WHERE id = ?", (c["cliente_id"],)).fetchone()["nombre"]
+    otra = conn.execute(
+        f"SELECT o.inicio, o.fin, p.nombre AS persona FROM cita o JOIN persona p ON p.id = o.persona_id"
+        f" WHERE {filtro} AND o.id != ? AND o.estado != 'anulada' AND o.inicio < ? AND o.fin > ?"
+        " ORDER BY o.inicio LIMIT 1", (valor, cita_id, c["fin"], c["inicio"])).fetchone()  # filtro fijo, sin datos
+    if not otra:
+        return None
+    return (f"Ojo: {quien} ya tiene otra cita de {otra['inicio'][11:16]} a {otra['fin'][11:16]} con "
+            f"{otra['persona']}. Si no es a propósito, mueve una de las dos.")
 
 
 def anular_cita(conn: sqlite3.Connection, cita_id: int) -> None:
@@ -283,10 +315,11 @@ def huecos(
     if not servicio["necesita_sala"]:
         salas: list[int | None] = [sala_id]
     elif sala_id is not None:
-        _comprobar_sala(conn, sala_id)
+        _comprobar_sala(conn, sala_id, servicio)
         salas = [sala_id]
-    else:
-        salas = [f["id"] for f in conn.execute("SELECT id FROM sala WHERE activa = 1 ORDER BY id")]
+    else:  # las cirugías, en un quirófano; lo demás, en las otras salas (VE3)
+        salas = [f["id"] for f in conn.execute("SELECT id FROM sala WHERE activa = 1 AND quirofano = ? ORDER BY id",
+                                                (servicio["quirofano"],))]
     if not personas or not salas:
         return []
 

@@ -2,36 +2,41 @@
 tipo: "mapa"
 comunidad: 16
 miembros: 18
-cohesion: 0.23
+cohesion: 0.15
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 16 · processes/examenes-puestos · Arquitecto de procesos y Arquitecto de procesos
+# Comunidad 16 · processes/examenes-puestos · IA y evaluación y Arquitecto de datos e IA
 
-18 nodos agrupados por el algoritmo de Louvain. Cohesión 0.23.
+18 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
 
 ## Documentos
 
-- [[knowledge/agentes/proj|Arquitecto de procesos]]
-- [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
-- [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
-- [[processes/examenes-puestos/proj/salidas/c1-B|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo (inventada)]]
-- [[processes/examenes-puestos/proj/salidas/c3-B|Correduría Ejemplo (inventada) · Respuesta a la petición del director]]
-- [[processes/examenes-puestos/proj/salidas/c1-A|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo]]
-- [[processes/examenes-puestos/proj/salidas/c2-A|Proceso nuevo: «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
-- [[processes/templates/proceso-cliente|<sector> · <proceso>]]
-- [[processes/examenes-puestos/proj/salidas/c3-A|Proceso de partes de siniestro · Correduría Ejemplo (inventada)]]
-- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
-- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
-- [[processes/examenes-puestos/proj/salidas/c2-B|Proceso nuevo (TO-BE): «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
+- [[knowledge/agentes/ia|IA y evaluación]]
+- [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
+- [[knowledge/agentes/dat|Datos de prueba]]
+- [[processes/examenes-puestos/dat/salidas/c3-B|Datos de prueba (dat) · Respuesta al encargo sobre los 5 casos de reserva fallados]]
+- [[processes/examenes-puestos/ia/salidas/c1-A|Informe de evaluación: instrucciones de extracción del parte, versión nueva frente a la anterior]]
+- [[processes/examenes-puestos/dat/salidas/c1-A|Casos inventados · Riesgo extraordinario (posible vía Consorcio)]]
+- [[processes/examenes-puestos/dat/salidas/c1-B|Casos de prueba: riesgo extraordinario (posible Consorcio)]]
+- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
+- [[processes/examenes-puestos/ia/salidas/c1-B|Instrucciones de extracción del parte: versión nueva frente a la anterior]]
+- [[processes/examenes-puestos/dat/salidas/c3-A|Banco de reserva: 5 fallos del modelo. Propuesta de Datos de prueba (dat)]]
+- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
+
+## Especialistas
+
+- [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
 
 ## Habilidades
 
-- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
+- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
+- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/INT-ATLAS|INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue]]
-- [[knowledge/grafo/fuentes/BPMN-OMG|BPMN-OMG · BPMN 2.0.2 (ISO/IEC 19510)]]
-- [[knowledge/grafo/fuentes/PM-MANIFESTO|PM-MANIFESTO · Process Mining Manifesto]]
+- [[knowledge/grafo/fuentes/AEPD-AGENTICA|AEPD-AGENTICA · Inteligencia artificial agéntica desde la perspectiva de protección de datos]]
+- [[knowledge/grafo/fuentes/OTEL-GENAI|OTEL-GENAI · OpenTelemetry: convenciones semánticas para IA generativa]]
+- [[knowledge/grafo/fuentes/OSS-DOCLING|OSS-DOCLING · Docling (conversión de documentos)]]
+- [[knowledge/grafo/fuentes/OSS-PRESIDIO|OSS-PRESIDIO · Microsoft Presidio (detección y anonimización de datos personales)]]

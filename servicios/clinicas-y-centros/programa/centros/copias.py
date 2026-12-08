@@ -22,6 +22,12 @@ una copia rota, así que no se hace nunca.
 - Cada copia y cada restauración se apuntan en `registro-copias.txt` en la propia carpeta (no en la base: al
   restaurar, la base vuelve atrás y el registro no debe).
 
+- **Cifradas** (D0, D-042): con la clave del centro (`cifrado.py`), cada copia sale ya cifrada a la carpeta
+  de la nube como `centro-…-motivo.cifrada` (la base se copia y se comprueba antes en una carpeta temporal de
+  este ordenador, nunca en la de la nube), y las fotos y documentos como `…/huella.cifrado`. Restaurar una
+  copia cifrada pide la clave impresa; con una clave equivocada no se toca nada. Las copias antiguas
+  `.sqlite`, sin cifrar, se siguen pudiendo restaurar, con aviso.
+
 La lista de copias no se guarda en la base: la verdad es la carpeta.
 """
 
@@ -31,10 +37,11 @@ import os
 import re
 import shutil
 import sqlite3
+import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import db
+from . import cifrado, db
 from .errores import DatoNoValido, NoEncontrado
 
 MOTIVOS = {
@@ -43,7 +50,10 @@ MOTIVOS = {
     "manual": "Hecha a mano",
     "antes-de-restaurar": "Estado justo antes de restaurar",
 }
-PATRON = re.compile(r"^centro-(\d{8})-(\d{6})-(noche|actualizacion|manual|antes-de-restaurar)(?:-(\d+))?\.sqlite$")
+PATRON = re.compile(
+    r"^centro-(\d{8})-(\d{6})-(noche|actualizacion|manual|antes-de-restaurar)(?:-(\d+))?\.(sqlite|cifrada)$")
+AVISO_SIN_CIFRAR = ("Esta copia es de antes del cifrado: no estaba cifrada en la nube. Las nuevas ya salen "
+                    "cifradas con la clave del centro.")
 SIEMPRE_SE_GUARDAN = 5
 AVISO_DIAS = 2
 REGISTRO = "registro-copias.txt"
@@ -141,8 +151,15 @@ def sugerencias(casa: Path | None = None) -> list[dict]:
 # --- Hacer, comprobar y listar ------------------------------------------------------------------------------
 
 
-def comprobar(ruta: Path) -> dict:
-    """Abre la copia solo para leer y comprueba que está entera y es una base del centro."""
+def comprobar(ruta: Path, clave: bytes | None = None) -> dict:
+    """Abre la copia solo para leer y comprueba que está entera y es una base del centro. Una copia cifrada se
+    descifra antes en una carpeta temporal de este ordenador (hace falta la clave)."""
+    ruta = Path(ruta)
+    with open(ruta, "rb") as f:
+        cabecera = f.read(len(cifrado.MAGIA))
+    if cifrado.es_cifrado(cabecera):
+        with _descifrada(ruta, clave) as plana:
+            return comprobar(plana)
     try:
         c = sqlite3.connect(f"file:{ruta}?mode=ro", uri=True)
     except sqlite3.Error:
@@ -170,45 +187,110 @@ def comprobar(ruta: Path) -> dict:
         c.close()
 
 
+class _descifrada:
+    """`with _descifrada(ruta, clave) as plana:` la copia descifrada en un archivo temporal que se borra al salir."""
+
+    def __init__(self, ruta: Path, clave: bytes | None):
+        if clave is None:
+            raise DatoNoValido("Esta copia está cifrada: escribe la clave de las copias para abrirla.")
+        self.datos = cifrado.descifrar(Path(ruta).read_bytes(), clave)
+
+    def __enter__(self) -> Path:
+        self.dir = tempfile.TemporaryDirectory(prefix="centro-restaurar-")
+        plana = Path(self.dir.name) / "copia.sqlite"
+        descriptor = os.open(plana, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(descriptor, "wb") as f:
+            f.write(self.datos)
+        return plana
+
+    def __exit__(self, *_):
+        self.dir.cleanup()
+
+
+def apuntar(carpeta: Path, texto: str, ahora: datetime | None = None) -> None:
+    """Apunta un hecho en el registro de la carpeta de copias."""
+    _apunta(Path(carpeta), texto, ahora or datetime.now())
+
+
 def _apunta(carpeta: Path, texto: str, ahora: datetime) -> None:
     with open(carpeta / REGISTRO, "a", encoding="utf-8") as f:
         f.write(f"{ahora.strftime('%d/%m/%Y %H:%M:%S')} · {texto}\n")
 
 
-def _copia_archivos(origen: Path | None, destino: Path) -> int:
-    """Copia los archivos de las fichas que falten en `destino` (van por huella: nunca se pisan)."""
+def _devuelve_archivos(origen: Path, destino: Path, clave: bytes | None) -> int:
+    """Al restaurar: trae de la carpeta de copias los archivos de fichas que falten (descifrando los cifrados)."""
+    if not Path(origen).is_dir():
+        return 0
+    traidos = 0
+    for f in Path(origen).glob("*/*"):
+        if not f.is_file() or f.name.startswith((".", "tmp")):
+            continue
+        cifrado_ = f.suffix == ".cifrado"
+        d = Path(destino) / f.parent.name / (f.stem if cifrado_ else f.name)
+        if d.exists():
+            continue
+        try:
+            datos = cifrado.descifrar(f.read_bytes(), clave) if cifrado_ and clave else None
+        except DatoNoValido:
+            continue  # de otra clave: no se trae
+        if cifrado_ and datos is None:
+            continue
+        d.parent.mkdir(parents=True, exist_ok=True)
+        temporal = d.with_name(f".{d.name}.tmp")
+        if datos is not None:
+            temporal.write_bytes(datos)
+        else:
+            shutil.copyfile(f, temporal)
+        os.replace(temporal, d)
+        traidos += 1
+    return traidos
+
+
+def _copia_archivos(origen: Path | None, destino: Path, clave: bytes | None = None) -> int:
+    """Copia los archivos de las fichas que falten en `destino` (van por huella: nunca se pisan). Con `clave`,
+    cada uno va cifrado como `huella.cifrado`."""
     if not origen or not Path(origen).is_dir():
         return 0
     nuevos = 0
     for f in Path(origen).glob("*/*"):
         if not f.is_file() or f.name.startswith("tmp"):
             continue
-        d = destino / f.parent.name / f.name
+        d = destino / f.parent.name / (f"{f.name}.cifrado" if clave else f.name)
         if not d.exists():
             d.parent.mkdir(parents=True, exist_ok=True)
             temporal = d.with_name(f".{d.name}.tmp")
-            shutil.copyfile(f, temporal)
+            if clave:
+                temporal.write_bytes(cifrado.cifrar(f.read_bytes(), clave))
+            else:
+                shutil.copyfile(f, temporal)
             os.replace(temporal, d)
             nuevos += 1
     return nuevos
 
 
 def hacer(conn: sqlite3.Connection, carpeta: Path, motivo: str, ahora: datetime | None = None,
-          carpeta_archivos: Path | None = None, quien: str | None = None, dias: int | None = None) -> dict:
-    """Hace una copia comprobada en `carpeta` y borra las que pasen de `dias`. Devuelve sus datos."""
+          carpeta_archivos: Path | None = None, quien: str | None = None, dias: int | None = None,
+          clave: bytes | None = None) -> dict:
+    """Hace una copia comprobada en `carpeta` y borra las que pasen de `dias`. Devuelve sus datos.
+
+    Con `clave` (lo normal en el programa: la del centro) la copia sale cifrada (`.cifrada`); la base se copia
+    y se comprueba antes en una carpeta temporal de este ordenador, así que a la nube nunca llega en claro."""
     if motivo not in MOTIVOS:
         raise DatoNoValido(f"Motivo de copia desconocido: «{motivo}».")
     ahora = ahora or datetime.now()
     carpeta = Path(carpeta)
     carpeta.mkdir(parents=True, exist_ok=True)
-    nombre = f"centro-{ahora.strftime('%Y%m%d-%H%M%S')}-{motivo}.sqlite"
+    extension = "cifrada" if clave else "sqlite"
+    nombre = f"centro-{ahora.strftime('%Y%m%d-%H%M%S')}-{motivo}.{extension}"
     n = 2
     while (carpeta / nombre).exists():
-        nombre = f"centro-{ahora.strftime('%Y%m%d-%H%M%S')}-{motivo}-{n}.sqlite"
+        nombre = f"centro-{ahora.strftime('%Y%m%d-%H%M%S')}-{motivo}-{n}.{extension}"
         n += 1
     temporal = carpeta / f".{nombre}.tmp"
+    local = tempfile.TemporaryDirectory(prefix="centro-copia-") if clave else None
+    plana = Path(local.name) / "copia.sqlite" if local else temporal
     try:
-        destino = sqlite3.connect(temporal)
+        destino = sqlite3.connect(plana)
         try:
             conn.backup(destino)
             # La copia hereda el modo WAL de la base; en modo normal es un solo archivo, sin «-wal» ni «-shm»
@@ -216,19 +298,26 @@ def hacer(conn: sqlite3.Connection, carpeta: Path, motivo: str, ahora: datetime 
             destino.execute("PRAGMA journal_mode = DELETE")
         finally:
             destino.close()
-        datos = comprobar(temporal)
+        datos = comprobar(plana)
+        if clave:
+            temporal.write_bytes(cifrado.cifrar(plana.read_bytes(), clave))
+            if comprobar(temporal, clave) != datos:  # lo que llega a la nube se descifra y abre igual
+                raise DatoNoValido("La copia cifrada no coincide con la base: no se guarda.")
         os.replace(temporal, carpeta / nombre)
     finally:
         temporal.unlink(missing_ok=True)
-    fotos = _copia_archivos(carpeta_archivos, carpeta / "archivos")
+        if local:
+            local.cleanup()
+    fotos = _copia_archivos(carpeta_archivos, carpeta / "archivos", clave)
     tamano = (carpeta / nombre).stat().st_size
-    _apunta(carpeta, f"{MOTIVOS[motivo]}: {nombre} ({_kb(tamano)}, comprobada; {datos['clientes']} clientes y"
+    cifrada = "cifrada y " if clave else ""
+    _apunta(carpeta, f"{MOTIVOS[motivo]}: {nombre} ({_kb(tamano)}, {cifrada}comprobada; {datos['clientes']} clientes y"
                      f" {datos['citas']} citas){f'; {fotos} archivos de fichas nuevos' if fotos else ''}"
                      f"{f' · {quien}' if quien else ''}", ahora)
     if dias:
         podar(carpeta, dias, ahora)
     return {"nombre": nombre, "momento": ahora.isoformat(timespec="seconds"), "motivo": motivo,
-            "tamano": tamano, "archivos_nuevos": fotos, **datos}
+            "tamano": tamano, "archivos_nuevos": fotos, "cifrada": bool(clave), **datos}
 
 
 def _kb(n: int) -> str:
@@ -245,7 +334,8 @@ def listar(carpeta: Path | None) -> list[dict]:
         if m and f.is_file():
             momento = datetime.strptime(m.group(1) + m.group(2), "%Y%m%d%H%M%S")
             copias.append({"nombre": f.name, "momento": momento.isoformat(timespec="seconds"),
-                           "motivo": m.group(3), "motivo_texto": MOTIVOS[m.group(3)], "tamano": f.stat().st_size})
+                           "motivo": m.group(3), "motivo_texto": MOTIVOS[m.group(3)], "tamano": f.stat().st_size,
+                           "cifrada": m.group(5) == "cifrada"})
     copias.sort(key=lambda x: (x["momento"], x["nombre"]), reverse=True)
     return copias
 
@@ -305,7 +395,8 @@ def antes_de_actualizar(base: Path, ahora: datetime | None = None) -> dict | Non
         except sqlite3.Error:  # versión anterior a las copias
             fila = None
         carpeta = Path(fila[0]) if fila and fila[0] else carpeta_por_defecto(base)
-        return hacer(conn, carpeta, "actualizacion", ahora, dias=fila[1] if fila else 30)
+        return hacer(conn, carpeta, "actualizacion", ahora, dias=fila[1] if fila else 30,
+                     clave=cifrado.clave_de_base(base))
     finally:
         conn.close()
 
@@ -314,23 +405,35 @@ def antes_de_actualizar(base: Path, ahora: datetime | None = None) -> dict | Non
 
 
 def restaurar(conn: sqlite3.Connection, nombre: str, carpeta_archivos: Path | None = None,
-              ahora: datetime | None = None, quien: str | None = None) -> dict:
-    """Vuelve la base al estado de la copia `nombre`, guardando antes el estado actual. Devuelve las dos."""
+              ahora: datetime | None = None, quien: str | None = None, clave: bytes | None = None,
+              clave_centro: bytes | None = None) -> dict:
+    """Vuelve la base al estado de la copia `nombre`, guardando antes el estado actual. Devuelve las dos.
+
+    `clave` es la que escribe quien restaura (hace falta si la copia está cifrada); `clave_centro`, la de este
+    ordenador, con la que se cifra la copia de «antes de restaurar». Si la clave no abre la copia, no se toca
+    nada."""
     carpeta = carpeta_de(conn)
     if not PATRON.match(nombre or "") or carpeta is None:
         raise DatoNoValido("Esa copia no es válida.")
     ruta = carpeta / nombre
     if not ruta.is_file():
         raise NoEncontrado("No está esa copia en la carpeta de copias.")
-    datos = comprobar(ruta)
-    ahora = ahora or datetime.now()
-    ajustes = config(conn)  # dónde y cuánto se guarda es de este ordenador, no de los datos: no vuelve atrás
-    previa = hacer(conn, carpeta, "antes-de-restaurar", ahora, carpeta_archivos, quien)
-    origen = sqlite3.connect(f"file:{ruta}?mode=ro", uri=True)
+    cifrada = ruta.suffix == ".cifrada"
+    abierta = _descifrada(ruta, clave) if cifrada else None  # clave equivocada: falla aquí, sin tocar nada
     try:
-        origen.backup(conn)
+        plana = abierta.__enter__() if abierta else ruta
+        datos = comprobar(plana)
+        ahora = ahora or datetime.now()
+        ajustes = config(conn)  # dónde y cuánto se guarda es de este ordenador, no de los datos: no vuelve atrás
+        previa = hacer(conn, carpeta, "antes-de-restaurar", ahora, carpeta_archivos, quien, clave=clave_centro)
+        origen = sqlite3.connect(f"file:{plana}?mode=ro", uri=True)
+        try:
+            origen.backup(conn)
+        finally:
+            origen.close()
     finally:
-        origen.close()
+        if abierta:
+            abierta.__exit__()
     conn.execute("PRAGMA foreign_keys = ON")
     if ruta_de(conn):
         conn.execute("PRAGMA journal_mode = WAL")  # como la abre `db.abrir`
@@ -339,7 +442,8 @@ def restaurar(conn: sqlite3.Connection, nombre: str, carpeta_archivos: Path | No
                  (ajustes["carpeta"], ajustes["dias"], ajustes["hora"]))
     # Fotos y documentos que la base restaurada nombra y no estén en la carpeta de fichas (disco nuevo).
     if carpeta_archivos:
-        _copia_archivos(carpeta / "archivos", Path(carpeta_archivos))
+        _devuelve_archivos(carpeta / "archivos", Path(carpeta_archivos), clave or clave_centro)
     _apunta(carpeta, f"Restaurada {nombre}; antes se guardó {previa['nombre']}{f' · {quien}' if quien else ''}",
             ahora)
-    return {"restaurada": nombre, "previa": previa["nombre"], **datos}
+    return {"restaurada": nombre, "previa": previa["nombre"], "cifrada": cifrada,
+            "aviso": None if cifrada else AVISO_SIN_CIFRAR, **datos}

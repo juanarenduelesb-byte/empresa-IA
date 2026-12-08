@@ -1,8 +1,16 @@
-"""Importar clientes, servicios, productos y bonos pendientes desde el CSV o el Excel de otro programa (C1, N22).
+"""Importar clientes, servicios, productos, bonos pendientes, citas futuras e historial de ventas desde el CSV o el
+Excel de otro programa (C1, N22; citas y ventas en D5).
 
 Tres pasos, sin guardar nada hasta el último: `analizar` lee el archivo y sugiere qué columna va a cada campo
 (por el título, sin tildes ni mayúsculas), `vista` dice fila a fila qué entra, qué ya existe y qué tiene un error,
 e `importar` da de alta solo las filas buenas en una sola operación y apunta lo creado para poder deshacerlo.
+
+Las **citas** se comprueban con las mismas reglas que dar cita en la agenda (horario, ausencias, solapes de la
+persona y de la sala): la vista previa las da de alta de prueba y lo deshace, así que avisa también de dos filas
+del archivo que se pisan entre sí. Solo entran las que aún no han pasado.
+
+Las **ventas** antiguas son solo historial: no son tickets de esta caja, no se facturan ni cuentan en el cierre
+ni en los informes (ya se declararon con el programa anterior). Se ven en la ficha de cada cliente.
 
 El lector de Excel es el de `tools/negocio_texto.py` (sin librerías: el `.xlsx` es un ZIP con XML), adaptado para
 devolver filas en lugar de una tabla de texto y para convertir las fechas que Excel guarda como número de serie.
@@ -21,15 +29,15 @@ import zipfile
 from datetime import date, datetime, timedelta
 from xml.etree import ElementTree as ET
 
-from . import gestion, stock
+from . import agenda, gestion, stock
 from .clientes import crear_cliente, validar_ficha
 from .db import transaccion
-from .errores import DatoNoValido, NoEncontrado
+from .errores import DatoNoValido, ErrorCentro, NoEncontrado
 
 MAX_BYTES = 5 * 1024 * 1024
 MAX_FILAS = 20_000
 MAX_VISTA = 300  # filas que se devuelven en la vista previa (los errores, todos hasta este tope)
-TIPOS = ("clientes", "servicios", "productos", "bonos")
+TIPOS = ("clientes", "servicios", "productos", "bonos", "citas", "ventas")
 
 NS = {
     "m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
@@ -82,8 +90,40 @@ CAMPOS: dict[str, list[tuple[str, str, bool, tuple[str, ...]]]] = {
         ("caduca", "Caduca", False, ("caduca", "caducidad", "vence", "vencimiento", "fecha caducidad")),
         ("anulado", "Anulado", False, ("anulado", "anulada", "cancelado")),
     ],
+    "citas": [
+        ("cliente", "Cliente (nombre y apellidos)", True, ("cliente", "nombre cliente", "paciente",
+                                                           "nombre y apellidos", "nombre", "titular")),
+        ("telefono", "Teléfono del cliente", False, ("telefono", "movil", "telefono cliente", "tel")),
+        ("servicio", "Servicio", True, ("servicio", "tratamiento", "motivo", "tipo de cita", "concepto")),
+        ("fecha", "Día", True, ("dia y hora", "fecha y hora", "fecha", "dia", "fecha cita", "inicio",
+                                                "fecha inicio", "start")),
+        ("hora", "Hora", False, ("hora", "hora inicio", "hora cita", "hora de inicio")),
+        ("profesional", "Profesional", False, ("profesional", "empleado", "empleada", "trabajador", "atiende",
+                                               "especialista", "fisioterapeuta", "estilista", "doctor", "doctora",
+                                               "terapeuta", "dietista", "psicologo", "psicologa")),
+        ("sala", "Sala, cabina o box", False, ("sala", "cabina", "box", "gabinete", "consulta")),
+        ("estado", "Estado", False, ("estado", "situacion")),
+        ("notas", "Notas", False, ("notas", "observaciones", "comentarios", "nota")),
+    ],
+    "ventas": [
+        ("fecha", "Fecha", True, ("fecha", "dia", "fecha venta", "fecha ticket", "fecha de venta", "fecha factura")),
+        ("cliente", "Cliente (nombre y apellidos)", True, ("cliente", "nombre cliente", "paciente",
+                                                           "nombre y apellidos", "nombre", "titular")),
+        ("telefono", "Teléfono del cliente", False, ("telefono", "movil", "telefono cliente", "tel")),
+        ("concepto", "Concepto (servicio o producto)", True, ("concepto", "servicio", "producto", "descripcion",
+                                                               "articulo", "tratamiento", "detalle")),
+        ("importe", "Importe con IVA", True, ("total", "importe", "importe total", "total con iva", "pvp", "precio")),
+        ("profesional", "Profesional", False, ("profesional", "empleado", "empleada", "vendedor", "vendedora",
+                                               "atendido por", "trabajador")),
+        ("forma_pago", "Forma de pago", False, ("forma de pago", "forma pago", "pago", "metodo de pago", "cobro")),
+        ("documento", "Número de ticket o factura", False, ("ticket", "n ticket", "numero ticket", "numero", "factura",
+                                                            "n factura", "numero factura", "documento",
+                                                            "no ticket", "no factura", "num ticket", "num factura")),
+        ("anulado", "Anulado", False, ("anulado", "anulada", "cancelado", "devuelto")),
+    ],
 }
-TABLA = {"clientes": "cliente", "servicios": "servicio", "productos": "producto", "bonos": "bono"}
+TABLA = {"clientes": "cliente", "servicios": "servicio", "productos": "producto", "bonos": "bono", "citas": "cita",
+         "ventas": "venta_importada"}
 
 
 def _ahora() -> str:
@@ -263,6 +303,10 @@ def sugerir(tipo: str, titulos: list[str]) -> dict[str, int]:
                     break
     if tipo == "clientes" and "nombre_completo" in sugerido and "nombre" in sugerido:
         sugerido.pop("nombre_completo")  # con «Nombre» y «Apellidos» separados, «Cliente» suele ser otra cosa
+    if tipo == "ventas":  # con «Precio» (de una unidad) y «Total», el importe es el total
+        total = next((i for i, t in enumerate(norm) if t == "total" or t.startswith("total ")), None)
+        if total is not None and sugerido.get("importe") != total and total not in sugerido.values():
+            sugerido["importe"] = total
     return sugerido
 
 
@@ -271,7 +315,31 @@ def campos(tipo: str, perfil=None) -> list[dict]:
     if tipo == "clientes" and perfil is not None:
         lista += [{"clave": "ficha." + c.clave, "etiqueta": c.etiqueta, "obligatorio": False}
                   for c in perfil.campos_ficha]
+    if tipo == "citas" and _con_animales(perfil):
+        lista.append({"clave": "animal", "etiqueta": "Animal (nombre)", "obligatorio": False})
     return lista
+
+
+# Veterinaria: cada cita es de un animal del cliente (repaso del 07/12: la importación las daba sin animal).
+TITULOS_ANIMAL = ("animal", "mascota", "nombre animal", "nombre mascota", "nombre del animal", "paciente animal")
+
+
+def _con_animales(perfil) -> bool:
+    return perfil is not None and "animales" in perfil.modulos
+
+
+def _animal_importado(conn: sqlite3.Connection, cliente_id: int, nombre: str) -> int:
+    """El animal de la cita importada: por su nombre entre los de alta del cliente, o el único que tenga."""
+    from . import animales
+
+    if not nombre:
+        return animales.para_cita(conn, cliente_id, None)
+    iguales = [f["id"] for f in conn.execute("SELECT id, nombre FROM animal WHERE cliente_id = ? AND baja IS NULL",
+                                             (cliente_id,)) if normaliza(f["nombre"]) == normaliza(nombre)]
+    if len(iguales) != 1:
+        raise DatoNoValido(f"El cliente no tiene {'un solo' if iguales else 'ningún'} animal de alta que se llame"
+                           f" «{nombre}»: dalo de alta en su ficha (o corrige el nombre).")
+    return iguales[0]
 
 
 def analizar(contenido_base64: str, nombre: str, hoja: str | None = None, perfil=None) -> dict:
@@ -285,6 +353,11 @@ def analizar(contenido_base64: str, nombre: str, hoja: str | None = None, perfil
             if normaliza(t) in (normaliza(c.etiqueta), c.clave.replace("_", " ")) \
                     and i not in sugerencias["clientes"].values():
                 sugerencias["clientes"]["ficha." + c.clave] = i
+    if _con_animales(perfil):
+        for i, t in enumerate(titulos):
+            if normaliza(t) in TITULOS_ANIMAL and i not in sugerencias["citas"].values():
+                sugerencias["citas"]["animal"] = i
+                break
     # El tipo más probable: el que reconoce más columnas (en empate, el primero: clientes).
     probable = max(TIPOS, key=lambda t: (len(sugerencias[t]), -TIPOS.index(t)))
     return {
@@ -544,6 +617,111 @@ def _bono(c: dict[str, str], buscador: _Buscador) -> dict:
             "precio_cent": centimos(c.get("precio", ""), "Precio") or 0, "vendido": vendido, "caduca": caduca}
 
 
+def fecha_hora(texto_fecha: str, texto_hora: str, campo: str = "Día") -> str:
+    """«15/01/2027» y «10:30», o «15/01/2027 10:30» en una sola celda, a «2027-01-15T10:30»."""
+    t = (texto_fecha or "").strip()
+    hora = (texto_hora or "").strip()
+    if not hora:
+        m = re.search(r"[ T](\d{1,2})[:.h](\d{2})", t)
+        if m:
+            hora = f"{m.group(1)}:{m.group(2)}"
+    dia = fecha(t, campo)
+    if dia is None:
+        raise DatoNoValido(f"Falta el {campo.lower()}.")
+    if not hora:
+        raise DatoNoValido("Falta la hora (en su columna o junto al día, como 15/01/2027 10:30).")
+    if re.fullmatch(r"0?\.\d+", hora):  # Excel guarda la hora como fracción del día
+        minutos_dia = round(float(hora) * 1440)
+        hora = f"{minutos_dia // 60}:{minutos_dia % 60:02d}"
+    m = re.fullmatch(r"(\d{1,2})[:.h](\d{2})(?::\d{2})?\s*(?:h|horas)?", hora.lower())
+    if not m or int(m.group(1)) > 23 or int(m.group(2)) > 59:
+        raise DatoNoValido(f"Hora: «{texto_hora or hora}» no es una hora (usa 10:30).")
+    return f"{dia}T{int(m.group(1)):02d}:{m.group(2)}"
+
+
+class _Equipo:
+    """Profesionales con agenda y salas del centro, para enlazar las citas por nombre."""
+
+    def __init__(self, conn: sqlite3.Connection):
+        self.personas = [dict(f) for f in conn.execute(
+            "SELECT id, nombre FROM persona WHERE activa = 1 AND tiene_agenda = 1 ORDER BY id")]
+        self.salas = [dict(f) for f in conn.execute("SELECT id, nombre FROM sala ORDER BY id")]
+
+    def persona(self, nombre: str) -> int:
+        if not nombre:
+            if len(self.personas) == 1:
+                return self.personas[0]["id"]
+            raise DatoNoValido("Falta el profesional (hay varios con agenda): añade su columna.")
+        n = normaliza(nombre)
+        exacto = [p["id"] for p in self.personas if normaliza(p["nombre"]) == n]
+        if len(exacto) == 1:
+            return exacto[0]
+        por_nombre = [p["id"] for p in self.personas if normaliza(p["nombre"]).split(" ")[0] == n.split(" ")[0]]
+        if len(por_nombre) == 1:
+            return por_nombre[0]
+        if len(por_nombre) > 1:
+            raise DatoNoValido(f"Hay varios profesionales que se llaman «{nombre}»: pon el nombre y el apellido.")
+        raise DatoNoValido(f"No hay ningún profesional con agenda que se llame «{nombre}». Dalo de alta en"
+                           " Gestión › Equipo o cambia el nombre en el archivo.")
+
+    def sala(self, nombre: str) -> int | None:
+        if not nombre:
+            return None
+        ids = [x["id"] for x in self.salas if normaliza(x["nombre"]) == normaliza(nombre)]
+        if len(ids) != 1:
+            raise DatoNoValido(f"No hay ninguna sala, cabina o box que se llame «{nombre}».")
+        return ids[0]
+
+
+ANULADAS = {"anulada", "anulado", "cancelada", "cancelado", "borrada", "eliminada", "no vino", "no asistio"}
+
+
+def _cita(c: dict[str, str], buscador: _Buscador, equipo: _Equipo, ahora: str) -> dict:
+    if not c.get("cliente"):
+        raise DatoNoValido("Falta el cliente.")
+    if not c.get("servicio"):
+        raise DatoNoValido("Falta el servicio.")
+    if normaliza(c.get("estado", "")) in ANULADAS:
+        raise DatoNoValido(f"Está «{c['estado']}»: no se pasa.")
+    inicio = fecha_hora(c.get("fecha", ""), c.get("hora", ""))
+    if inicio < ahora[:16]:
+        raise DatoNoValido("Ya ha pasado: solo se pasan las citas que faltan (lo anterior, con el historial de"
+                           " ventas).")
+    if len(c.get("notas", "")) > 500:
+        raise DatoNoValido("Notas: pasan de 500 caracteres.")
+    return {"cliente_id": buscador.cliente(c["cliente"], c.get("telefono", "")),
+            "servicio_id": buscador.servicio(c["servicio"]), "persona_id": equipo.persona(c.get("profesional", "")),
+            "sala_id": equipo.sala(c.get("sala", "")), "inicio": inicio, "notas": c.get("notas") or None}
+
+
+def _venta(c: dict[str, str], buscador: _Buscador, hoy: str) -> dict:
+    if not c.get("cliente"):
+        raise DatoNoValido("Falta el cliente: el historial va a la ficha de cada cliente.")
+    if not c.get("concepto"):
+        raise DatoNoValido("Falta el concepto.")
+    if c.get("anulado") and si_no(c["anulado"], "Anulado"):
+        raise DatoNoValido("Está anulada: no se pasa.")
+    dia = fecha(c.get("fecha", ""), "Fecha")
+    if dia is None:
+        raise DatoNoValido("Falta la fecha.")
+    if dia > hoy:
+        raise DatoNoValido("La fecha es posterior a hoy.")
+    importe = centimos(c.get("importe", ""), "Importe")
+    if importe is None:
+        raise DatoNoValido("Falta el importe.")
+    for campo, etiqueta, maximo in (("concepto", "Concepto", 120), ("profesional", "Profesional", 120),
+                                    ("forma_pago", "Forma de pago", 40), ("documento", "Número", 40)):
+        if len(c.get(campo, "")) > maximo:
+            raise DatoNoValido(f"{etiqueta}: pasa de {maximo} caracteres.")
+    return {"cliente_id": buscador.cliente(c["cliente"], c.get("telefono", "")), "fecha": dia,
+            "concepto": c["concepto"], "importe_cent": importe, "profesional": c.get("profesional") or None,
+            "forma_pago": c.get("forma_pago") or None, "documento": c.get("documento") or None}
+
+
+def _clave_venta(d: dict) -> tuple:
+    return ("venta", d["cliente_id"], d["fecha"], normaliza(d["concepto"]), d["importe_cent"], d["documento"] or "")
+
+
 def _repetida(conn: sqlite3.Connection, tipo: str, datos: dict, vistos: dict) -> str | None:
     """Motivo si la fila ya existe en el centro o más arriba en el mismo archivo; None si es nueva."""
     if tipo == "clientes":
@@ -574,17 +752,72 @@ def _repetida(conn: sqlite3.Connection, tipo: str, datos: dict, vistos: dict) ->
         if any(normaliza(f["nombre"]) == clave[1] for f in conn.execute(f"SELECT nombre FROM {tabla}")):  # noqa: S608
             return f"Ya existe un {tabla} con ese nombre."
         return [clave]
+    if tipo == "citas":
+        clave = ("cita", datos["cliente_id"], datos["inicio"])
+        if clave in vistos:
+            return f"Repetida en el archivo (fila {vistos[clave]})."
+        if conn.execute("SELECT 1 FROM cita WHERE cliente_id = ? AND substr(inicio, 1, 16) = ? AND estado != 'anulada'",
+                        (datos["cliente_id"], datos["inicio"])).fetchone():
+            return "Ya tiene una cita a esa hora."
+        return [clave]
+    if tipo == "ventas":
+        clave = _clave_venta(datos)
+        if clave in vistos:
+            return f"Repetida en el archivo (fila {vistos[clave]})."
+        if "_ventas" not in vistos:
+            vistos["_ventas"] = {_clave_venta(dict(f)) for f in conn.execute(
+                "SELECT cliente_id, fecha, concepto, importe_cent, documento FROM venta_importada")}
+        if clave in vistos["_ventas"]:
+            return "Ya estaba importada."
+        return [clave]
     clave = ("bono", datos["cliente_id"], datos["servicio_id"], datos["sesiones"], datos["usadas"], datos["vendido"])
     if clave in vistos:
         return f"Repetido en el archivo (fila {vistos[clave]})."
     return [clave]
 
 
+class _Ensayo(Exception):
+    """Para deshacer las citas dadas de alta de prueba en la vista previa."""
+
+
+def _dar_cita(conn: sqlite3.Connection, d: dict) -> int:
+    """Da de alta la cita importada con las reglas de la agenda. Si el servicio necesita sala y el archivo no la
+    dice, la primera que esté libre."""
+    if d["sala_id"] is None and conn.execute("SELECT necesita_sala FROM servicio WHERE id = ?",
+                                             (d["servicio_id"],)).fetchone()["necesita_sala"]:
+        salas = [f["id"] for f in conn.execute("SELECT id FROM sala WHERE activa = 1 ORDER BY id")]
+        ultimo: ErrorCentro | None = None
+        for sala in salas:
+            try:
+                return agenda.crear_cita(conn, d["cliente_id"], d["persona_id"], d["servicio_id"], d["inicio"],
+                                         sala_id=sala, notas=d["notas"], animal_id=d.get("animal_id"))
+            except ErrorCentro as e:
+                ultimo = e
+        raise ultimo or DatoNoValido("El servicio necesita sala y el centro no tiene ninguna.")
+    return agenda.crear_cita(conn, d["cliente_id"], d["persona_id"], d["servicio_id"], d["inicio"],
+                             sala_id=d["sala_id"], notas=d["notas"], animal_id=d.get("animal_id"))
+
+
 def vista(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas: dict[str, int],
-          con_titulos: bool = True, perfil=None) -> dict:
+          con_titulos: bool = True, perfil=None, ahora: str | None = None) -> dict:
     """Qué pasa con cada fila: «nueva», «repetida» (se salta) o «error» con el motivo. No guarda nada."""
     if tipo not in TIPOS:
-        raise DatoNoValido("Elige qué vas a importar: clientes, servicios, productos o bonos.")
+        raise DatoNoValido("Elige qué vas a importar: clientes, servicios, productos, bonos, citas o ventas.")
+    if tipo == "citas":  # las citas se dan de alta de prueba (para ver solapes y horario) y se deshace
+        salida: dict = {}
+        try:
+            with transaccion(conn):
+                salida = _vista(conn, tipo, filas, columnas, con_titulos, perfil, ahora, ensayo=True)
+                raise _Ensayo
+        except _Ensayo:
+            pass
+        return salida
+    return _vista(conn, tipo, filas, columnas, con_titulos, perfil, ahora)
+
+
+def _vista(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas: dict[str, int],
+           con_titulos: bool, perfil, ahora: str | None, ensayo: bool = False) -> dict:
+    ahora = ahora or _ahora()
     validos = {c["clave"] for c in campos(tipo, perfil)}
     for campo, i in columnas.items():
         if campo not in validos:
@@ -598,11 +831,15 @@ def vista(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas:
         obligatorios.append("Nombre (o «Nombre y apellidos juntos»)")
     if tipo == "bonos" and not ({"sesiones", "restantes"} & columnas.keys()):
         obligatorios.append("Sesiones del bono o Sesiones que quedan")
+    if tipo == "citas" and "profesional" not in columnas and conn.execute(
+            "SELECT COUNT(*) FROM persona WHERE activa = 1 AND tiene_agenda = 1").fetchone()[0] > 1:
+        obligatorios.append("Profesional (hay varios con agenda)")
     if obligatorios:
         raise DatoNoValido("Falta decir qué columna es: " + ", ".join(obligatorios) + ".")
     datos_filas = filas[1:] if con_titulos else filas
     primera = 2 if con_titulos else 1
-    buscador = _Buscador(conn) if tipo == "bonos" else None
+    buscador = _Buscador(conn) if tipo in ("bonos", "citas", "ventas") else None
+    equipo = _Equipo(conn) if tipo == "citas" else None
     vistos: dict = {}
     salida = []
     for n, fila in enumerate(datos_filas, start=primera):
@@ -614,6 +851,12 @@ def vista(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas:
                 datos = _servicio(celdas)
             elif tipo == "productos":
                 datos = _producto(celdas)
+            elif tipo == "citas":
+                datos = _cita(celdas, buscador, equipo, ahora)
+                if _con_animales(perfil):
+                    datos["animal_id"] = _animal_importado(conn, datos["cliente_id"], celdas.get("animal", ""))
+            elif tipo == "ventas":
+                datos = _venta(celdas, buscador, ahora[:10])
             else:
                 datos = _bono(celdas, buscador)
         except DatoNoValido as e:
@@ -623,6 +866,13 @@ def vista(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas:
         if isinstance(rep, str):
             salida.append({"fila": n, "estado": "repetida", "motivo": rep, "celdas": celdas})
             continue
+        if ensayo:  # la cita, de prueba: si no cabe (horario, ausencia, solape), el motivo de la agenda
+            try:
+                with transaccion(conn):
+                    _dar_cita(conn, datos)
+            except ErrorCentro as e:
+                salida.append({"fila": n, "estado": "error", "motivo": str(e), "celdas": celdas})
+                continue
         for k in rep:
             vistos[k] = n
         salida.append({"fila": n, "estado": "nueva", "datos": datos, "celdas": celdas})
@@ -649,10 +899,10 @@ def resumen_vista(v: dict) -> dict:
 
 def importar(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas: dict[str, int],
              archivo: str, persona_id: int, hoja: str | None = None, con_titulos: bool = True,
-             perfil=None) -> dict:
+             perfil=None, ahora: str | None = None) -> dict:
     """Da de alta las filas nuevas en una sola operación y apunta cada alta para poder deshacerla."""
     with transaccion(conn):
-        v = vista(conn, tipo, filas, columnas, con_titulos, perfil)
+        v = vista(conn, tipo, filas, columnas, con_titulos, perfil, ahora)
         if not v["nuevas"]:
             raise DatoNoValido("No hay ninguna fila nueva que importar.")
         imp = conn.execute(
@@ -673,6 +923,14 @@ def importar(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], column
                 ref = gestion.alta_producto(conn, d["nombre"], d["precio_cent"], d["stock_minimo"], persona_id)
                 if d["stock"]:
                     stock.entrada(conn, ref, d["stock"], persona_id, f"Importado de «{archivo[:60]}»")
+            elif tipo == "citas":
+                ref = _dar_cita(conn, d)  # la vista ya ha comprobado que cabe, en este mismo orden
+            elif tipo == "ventas":
+                ref = conn.execute(
+                    "INSERT INTO venta_importada (importacion_id, cliente_id, fecha, concepto, importe_cent,"
+                    " profesional, forma_pago, documento) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    (imp, d["cliente_id"], d["fecha"], d["concepto"], d["importe_cent"], d["profesional"],
+                     d["forma_pago"], d["documento"])).lastrowid
             else:
                 from .bonos import crear_bono
 
@@ -695,6 +953,12 @@ def historial(conn: sqlite3.Connection) -> list[dict]:
 def _nombre_de(conn: sqlite3.Connection, tabla: str, ref: int) -> str:
     if tabla == "cliente":
         f = conn.execute("SELECT nombre || coalesce(' ' || apellidos, '') AS n FROM cliente WHERE id = ?", (ref,))
+    elif tabla == "cita":
+        f = conn.execute("SELECT c.nombre || coalesce(' ' || c.apellidos, '') || ' · ' || strftime('%d/%m/%Y %H:%M',"
+                         " ci.inicio) AS n FROM cita ci JOIN cliente c ON c.id = ci.cliente_id WHERE ci.id = ?", (ref,))
+    elif tabla == "venta_importada":
+        f = conn.execute("SELECT c.nombre || coalesce(' ' || c.apellidos, '') || ' · ' || v.concepto AS n"
+                         " FROM venta_importada v JOIN cliente c ON c.id = v.cliente_id WHERE v.id = ?", (ref,))
     elif tabla == "bono":
         f = conn.execute("SELECT c.nombre || coalesce(' ' || c.apellidos, '') || ' · ' || s.nombre AS n FROM bono b"
                          " JOIN cliente c ON c.id = b.cliente_id JOIN servicio s ON s.id = b.servicio_id"
@@ -730,6 +994,12 @@ def deshacer(conn: sqlite3.Connection, importacion_id: int, persona_id: int) -> 
                 with transaccion(conn):
                     if tabla == "cliente":  # los avisos solo preparados no cuentan como uso
                         conn.execute("DELETE FROM aviso WHERE cliente_id = ? AND estado = 'preparado'", (ref,))
+                    elif tabla == "cita":  # una cita importada que ya se ha atendido, movido o anulado, se queda
+                        cita = conn.execute("SELECT estado, llego_en, confirmada_en FROM cita WHERE id = ?",
+                                            (ref,)).fetchone()
+                        if cita["estado"] != "pendiente" or cita["llego_en"]:
+                            raise sqlite3.IntegrityError("cita usada")
+                        conn.execute("DELETE FROM aviso WHERE cita_id = ? AND estado = 'preparado'", (ref,))
                     conn.execute(f"DELETE FROM {tabla} WHERE id = ?", (ref,))  # noqa: S608
                 quitadas += 1
                 continue

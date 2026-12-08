@@ -32,13 +32,25 @@ CLIENTES_DEMO = [
 
 # Cuánto sale cada servicio en la agenda de la demo (1 si no se dice), para que se parezca a un centro de verdad:
 # en fisio casi todo son sesiones; suelo pélvico y punción seca, menos.
-PESOS_DEMO = {"fisio": {"Sesión de fisioterapia": 8, "Revisión": 3, "Fisioterapia deportiva": 2, "Punción seca": 2}}
+PESOS_DEMO = {"fisio": {"Sesión de fisioterapia": 8, "Revisión": 3, "Fisioterapia deportiva": 2, "Punción seca": 2},
+              "psicologia": {"Sesión de seguimiento": 8, "Sesión online": 3, "Primera consulta": 2,
+                             "Terapia de pareja": 2},
+              "nutricion": {"Revisión": 8, "Revisión con plan nuevo": 3, "Primera consulta": 2,
+                            "Medición de composición corporal": 2, "Consulta online": 2},
+              # Veterinaria: sobre todo consultas y vacunas; alguna cirugía en el quirófano (VE3).
+              "veterinaria": {"Consulta": 8, "Vacunación": 5, "Revisión": 4, "Desparasitación": 2,
+                              "Implantación de chip": 1, "Consulta de urgencia": 1, "Esterilización": .6,
+                              "Cirugía menor": .6, "Limpieza dental con anestesia": .5}}
 
 NOMBRES_DEMO = {
     "peluqueria": "Peluquería Demo (inventada)",
     "estetica": "Centro de Estética Demo (inventado)",
     "dental": "Clínica Dental Demo (inventada)",
     "fisio": "Clínica de Fisioterapia Demo (inventada)",
+    "psicologia": "Centro de Psicología Demo (inventado)",
+    "nutricion": "Consulta de Nutrición Demo (inventada)",
+    "veterinaria": "Clínica Veterinaria Demo (inventada)",
+    "fit": "Estudio Fit Demo (inventado)",
 }
 
 
@@ -106,6 +118,15 @@ FICHA_EJEMPLO = {
                {"alergias": "Penicilina", "anticoagulantes": False},
                {"anticoagulantes": True, "medicacion": "Anticoagulante oral (dato inventado)"},
                {"alergias": "Látex", "anticoagulantes": False}, {"anticoagulantes": False, "medicacion": "Ninguna"}],
+    "psicologia": [{"ocupacion": "Enfermera", "contacto_preferido": "WhatsApp"},
+                   {"ocupacion": "Estudiante", "derivado_por": "Su médico de cabecera"},
+                   {"ocupacion": "Autónomo", "contacto_preferido": "Correo"},
+                   {"contacto_preferido": "Solo en consulta"}, {"ocupacion": "Opositora", "derivado_por": "Una amiga"}],
+    "nutricion": [{"tipo_alimentacion": "Sin restricciones", "actividad_fisica": "Camina 30 minutos al día"},
+                  {"tipo_alimentacion": "Vegetariana", "actividad_fisica": "Yoga dos días"},
+                  {"tipo_alimentacion": "Sin restricciones", "derivado_por": "Su médico de cabecera"},
+                  {"actividad_fisica": "Gimnasio tres días", "tipo_alimentacion": "Sin restricciones"},
+                  {"tipo_alimentacion": "Sin gluten", "derivado_por": "Una amiga"}],
     "fisio": [{"profesion": "Administrativa", "lateralidad": "Diestro"},
               {"profesion": "Repartidor", "deporte": "Pádel"},
               {"profesion": "Profesora", "deporte": "Correr", "lateralidad": "Zurdo"},
@@ -184,6 +205,8 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
     recepcion = conn.execute("SELECT id FROM persona WHERE rol = 'recepcion'").fetchone()["id"]
     cortos = [s for s in servicios if s["duracion_min"] <= 60] or servicios
 
+    un_dia = bool({"historia_clinica", "odontograma", "animales"} & set(perfil.modulos))
+
     def llenar_dia(dia: date, por_persona: int) -> list[int]:
         hechas = []
         for prof in profesionales:
@@ -195,8 +218,18 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
                 hueco = agenda.primer_hueco(conn, s["id"], desde, persona_id=prof, dias=1)
                 if not hueco or hueco.inicio[:10] != dia.isoformat():
                     break
-                cita = agenda.crear_cita(conn, rnd.choice(clientes), prof, s["id"], hueco.inicio,
-                                         sala_id=hueco.sala_id)
+                # Nadie está en dos sitios a la vez (D6): el cliente se elige entre los que no tienen otra cita
+                # a esa hora con otra persona del equipo; en clínicas, ni otra ese mismo día (un paciente no va a
+                # tres sesiones de psicología en una mañana). Se pasa al siguiente de la lista sin tirar otra vez
+                # los dados, para que el resto de la demo salga igual.
+                desde_c, hasta_c = (dia.isoformat(), f"{dia.isoformat()}T24") if un_dia else (hueco.inicio, hueco.fin)
+                elegido = clientes.index(rnd.choice(clientes))
+                for k in range(len(clientes)):
+                    cliente = clientes[(elegido + k) % len(clientes)]
+                    if not conn.execute("SELECT 1 FROM cita WHERE cliente_id = ? AND estado != 'anulada'"
+                                        " AND inicio < ? AND fin > ?", (cliente, hasta_c, desde_c)).fetchone():
+                        break
+                cita = agenda.crear_cita(conn, cliente, prof, s["id"], hueco.inicio, sala_id=hueco.sala_id)
                 hechas.append(cita)
                 salto = rnd.choice([0, 0, 15, 30])
                 fin = datetime.fromisoformat(hueco.fin) + timedelta(minutes=salto)
@@ -296,7 +329,7 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
     # En estética, el bono típico es el de fotodepilación (seis sesiones al precio de cinco); si no, el primero.
     # En fisio, el de sesiones de fisioterapia.
     servicio_bono = next((x for x in servicios if x["consentimiento"] == "Fotodepilación"
-                          or x["nombre"] == "Sesión de fisioterapia"),
+                          or x["nombre"] in ("Sesión de fisioterapia", "Sesión de seguimiento", "Revisión")),
                          next(x for x in servicios if x["precio_cent"] > 0))
     for cl in clientes[:4]:
         caja.cobrar(conn, (ahora - timedelta(days=10)).strftime("%Y-%m-%dT10:00"), recepcion,
@@ -314,24 +347,33 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
                 formulas.registrar(conn, cl, profesionales[i % len(profesionales)], m, t,
                                    fecha=(hoy - timedelta(days=60 - 20 * k)).isoformat(), zona=z, oxidante=o,
                                    proporcion=pr, tiempo_min=mi, resultado=r)
-    if "historia_clinica" in perfil.modulos:
-        _demo_fisio(conn, rnd, ahora, profesionales, perfil.sector)
+    if "notas_confidenciales" in perfil.modulos:
+        _demo_psicologia(conn, rnd, ahora, perfil.sector)
+    elif "mediciones" in perfil.modulos:
+        _demo_nutricion(conn, rnd, ahora, perfil.sector)
+    elif "historia_clinica" in perfil.modulos:
+        _demo_fisio(conn, rnd, ahora, profesionales, perfil.sector, carpeta_archivos)
     elif "notas_sesion" in perfil.modulos:
         _demo_estetica(conn, rnd, ahora, profesionales, carpeta_archivos)
+    if "animales" in perfil.modulos:
+        _demo_veterinaria(conn, rnd, ahora)
     if "odontograma" in perfil.modulos:
         _demo_dental(conn, rnd, ahora, profesionales, carpeta_archivos)
+    socio_demo = _demo_fit(conn, rnd, ahora, clientes) if "clases" in perfil.modulos else None
     _demo_gastos(conn, ahora, carpeta_archivos)
     if "avisos" in perfil.modulos:  # avisos encendidos, con enlace de reseña y correo del centro inventados
         from . import avisos, correo
 
         for tipo in ("recordatorio", "cumpleanos", "sin_venir", "sin_cobrar"):
             avisos.cambiar_config(conn, tipo, activo=True)
+        if "revisiones" in perfil.modulos:
+            avisos.cambiar_config(conn, "revision", activo=True)
         avisos.cambiar_config(conn, "resena", activo=True, enlace=ENLACE_RESENA_DEMO)
         avisos.cambiar_config(conn, "recordatorio", por_correo=True)
         correo.cambiar_remitente(conn, CORREO_DEMO)
     conn.commit()
     return {"sector": perfil.sector, "dia": dia_hoy.isoformat(), "citas": citas_total, "clientes": len(clientes),
-            "equipo": [(p["nombre"], p["rol"], p["pin"]) for p in EQUIPO_COMPLETO]}
+            "equipo": [(p["nombre"], p["rol"], p["pin"]) for p in EQUIPO_COMPLETO], "socio_demo": socio_demo}
 
 
 ENLACE_RESENA_DEMO = "https://resenas.ejemplo.invalid/centro-demo"  # inventado: no lleva a ningún sitio
@@ -528,6 +570,13 @@ EXPLICACIONES_DEMO = {
               " Texto de la demo.",
     "fisio": "Explicado en el box: en qué consiste, zonas, molestias que puede notar después y alternativas."
              " Texto de la demo.",
+    "psicologia": "Explicado en la primera sesión: cómo trabajamos, número orientativo de sesiones, límites de la"
+                  " confidencialidad y alternativas. Texto de la demo.",
+    "nutricion": "Explicado en la primera consulta: qué medimos, cada cuánto son las revisiones, cómo es el plan y"
+                 " alternativas. Texto de la demo.",
+    "veterinaria": "Explicado en consulta: en qué consiste la intervención, anestesia general con intubación,"
+                   " riesgo anestésico según edad y analítica previa, ayuno de 8 horas y cuidados en casa después."
+                   " Texto de la demo.",
 }
 
 NOTAS_DEMO = {  # por servicio: (zona, ajustes, nota); inventado y sin valores clínicos
@@ -554,12 +603,17 @@ NOTAS_DEMO = {  # por servicio: (zona, ajustes, nota); inventado y sin valores c
 }
 
 
-def _demo_consentimientos(conn: sqlite3.Connection, rnd, ahora: datetime, sector: str) -> list[str]:
+def _demo_consentimientos(conn: sqlite3.Connection, rnd, ahora: datetime, sector: str,
+                          menores: dict[int, tuple[list[dict], str | None]] | None = None) -> list[str]:
     """Consentimientos firmados antes de cada tratamiento que los pide, menos el de un cliente que viene hoy por
-    primera vez (para que se vea el aviso «Falta firmar»). Devuelve los nombres de consentimiento del perfil."""
+    primera vez (para que se vea el aviso «Falta firmar»). Devuelve los nombres de consentimiento del perfil.
+
+    `menores` (psicología): cliente -> (progenitores, motivo); firman la versión de menores en su nombre."""
     from . import consentimientos
 
+    menores = menores or {}
     perfil_nombres = [n for n in perfiles.cargar(sector).consentimientos]
+    textos = consentimientos.plantillas()
     ahora_txt = agenda.a_texto(ahora)
     citas = [dict(f) for f in conn.execute(
         "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.inicio, ci.fin, ci.estado, se.nombre AS servicio,"
@@ -579,9 +633,17 @@ def _demo_consentimientos(conn: sqlite3.Connection, rnd, ahora: datetime, sector
         if c["inicio"] > ahora_txt and rnd.random() < .3:
             continue  # lo firmará el día de la sesión
         cuando = min(datetime.fromisoformat(c["inicio"]), ahora) - timedelta(minutes=rnd.randint(8, 20))
-        consentimientos.firmar(conn, c["cliente_id"], c["consentimiento"], _b64(firma_demo(semilla)),
-                               c["persona_id"], perfil_nombres, momento=cuando,
-                               explicacion=EXPLICACIONES_DEMO.get(sector, EXPLICACIONES_DEMO["estetica"]))
+        plantilla, firmantes, motivo = c["consentimiento"], None, None
+        menor_de = plantilla + consentimientos.SUFIJO_MENORES
+        if c["cliente_id"] in menores and menor_de in perfil_nombres:
+            plantilla = menor_de
+            padres, motivo = menores[c["cliente_id"]]
+            firmantes = [{**p, "firma_png_base64": _b64(firma_demo(semilla + 50 * k))} for k, p in enumerate(padres)]
+        consentimientos.firmar(conn, c["cliente_id"], plantilla, _b64(firma_demo(semilla)),
+                               c["persona_id"], perfil_nombres, momento=cuando, firmantes=firmantes,
+                               motivo_un_firmante=motivo,
+                               explicacion=EXPLICACIONES_DEMO.get(sector, EXPLICACIONES_DEMO["estetica"])
+                               if textos[plantilla]["pide_explicacion"] else None)
         firmados.add(clave)
         semilla += 1
     return perfil_nombres
@@ -855,11 +917,72 @@ EJERCICIOS_DEMO = [  # (nombre, zona, cómo se hace, series, repeticiones); desc
     ("Respiración diafragmática", None, "Tumbado con una mano en el pecho y otra en la tripa, toma aire por la nariz"
      " llevándolo a la tripa y suéltalo despacio por la boca.", None, "5 minutos"),
 ]
+# Dibujos esquemáticos de la demo (D5): una figura de palitos por postura, hecha aquí sin librerías. Cada postura es
+# (cabeza, segmentos del cuerpo, segmentos del mueble) en un lienzo de 240 × 160 con el suelo en y = 142.
+POSTURAS_DEMO = {
+    "puente": ((38, 124), [(52, 130, 112, 100), (112, 100, 158, 96), (158, 96, 176, 140), (52, 130, 92, 138)], []),
+    "cuatro_patas": ((58, 66), [(76, 78, 160, 80), (80, 80, 82, 140), (160, 80, 160, 140), (160, 140, 204, 140)], []),
+    "rodilla_pecho": ((36, 126), [(50, 132, 130, 134), (130, 134, 204, 136), (130, 134, 104, 98), (104, 98, 134, 110),
+                                  (62, 132, 102, 102)], []),
+    "pendulo": ((92, 52), [(104, 62, 164, 76), (164, 76, 176, 140), (164, 76, 150, 140), (112, 66, 112, 116),
+                           (110, 66, 196, 80)], [(186, 82, 226, 82), (222, 82, 222, 140)]),
+    "banda": ((120, 30), [(120, 44, 120, 96), (120, 96, 106, 140), (120, 96, 134, 140), (120, 54, 104, 82),
+                          (104, 82, 76, 76), (120, 54, 112, 84), (112, 84, 140, 86)], [(76, 76, 40, 70)]),
+    "sentado": ((112, 34), [(112, 48, 116, 98), (116, 98, 156, 98), (156, 98, 156, 140), (114, 58, 132, 86)],
+                [(96, 100, 150, 100), (100, 100, 100, 140), (146, 100, 146, 140), (96, 100, 92, 50)]),
+    "trapecio": ((124, 32), [(112, 48, 116, 98), (116, 98, 156, 98), (156, 98, 156, 140), (114, 58, 132, 86)],
+                 [(96, 100, 150, 100), (100, 100, 100, 140), (146, 100, 146, 140), (96, 100, 92, 50)]),
+    "extension": ((112, 34), [(112, 48, 116, 98), (116, 98, 156, 98), (156, 98, 198, 92), (114, 58, 132, 86)],
+                  [(96, 100, 150, 100), (100, 100, 100, 140), (146, 100, 146, 140), (96, 100, 92, 50)]),
+    "sentadilla": ((114, 48), [(118, 60, 128, 104), (128, 104, 162, 108), (162, 108, 152, 140), (120, 68, 168, 70)],
+                   [(84, 108, 124, 108), (88, 108, 88, 140), (120, 108, 120, 140), (84, 108, 80, 60)]),
+    "un_pie": ((120, 30), [(120, 44, 120, 96), (120, 96, 112, 140), (120, 96, 142, 114), (142, 114, 130, 126),
+                           (120, 54, 96, 84), (120, 54, 146, 84)], []),
+    "puntillas": ((120, 26), [(120, 40, 120, 92), (120, 92, 112, 132), (120, 92, 130, 132), (112, 132, 104, 140),
+                              (130, 132, 138, 140), (120, 52, 160, 52)], [(170, 20, 170, 142)]),
+    "tumbado": ((36, 126), [(50, 132, 130, 134), (130, 134, 204, 136), (70, 132, 96, 118), (96, 118, 112, 124)], []),
+}
+POSTURA_EJERCICIO = {"Puente de glúteo": "puente", "Gato y camello": "cuatro_patas",
+                     "Rodillas al pecho": "rodilla_pecho",
+                     "Péndulo de hombro": "pendulo", "Rotación externa con banda": "banda",
+                     "Retracción de barbilla": "sentado", "Estiramiento del trapecio": "trapecio",
+                     "Sentadilla a la silla": "sentadilla", "Extensión de rodilla sentado": "extension",
+                     "Equilibrio sobre un pie": "un_pie", "Elevación de talones": "puntillas"}
+
+
+def dibujo_ejercicio_demo(postura: str) -> bytes:
+    """PNG de 240 × 160 con la figura de la postura en el color de acento, el mueble en gris y el suelo."""
+    ancho, alto = 240, 160
+    pix = bytearray(b"\xff" * ancho * alto * 3)
+
+    def punto(x: float, y: float, r: float, color: tuple[int, int, int]) -> None:
+        for yy in range(int(y - r), int(y + r) + 1):
+            for xx in range(int(x - r), int(x + r) + 1):
+                if 0 <= xx < ancho and 0 <= yy < alto and (xx - x) ** 2 + (yy - y) ** 2 <= r * r:
+                    i = (yy * ancho + xx) * 3
+                    pix[i:i + 3] = bytes(color)
+
+    def linea(x0, y0, x1, y1, r, color) -> None:
+        pasos = max(abs(x1 - x0), abs(y1 - y0), 1)
+        for k in range(pasos + 1):
+            punto(x0 + (x1 - x0) * k / pasos, y0 + (y1 - y0) * k / pasos, r, color)
+
+    cabeza, cuerpo, mueble = POSTURAS_DEMO[postura]
+    linea(10, 142, 230, 142, 1.2, (200, 200, 196))
+    for seg in mueble:
+        linea(*seg, 2.2, (150, 152, 160))
+    for seg in cuerpo:
+        linea(*seg, 3.6, (70, 70, 240))
+    punto(*cabeza, 10, (70, 70, 240))
+    return _png(ancho, alto, [bytes(pix[f * ancho * 3:(f + 1) * ancho * 3]) for f in range(alto)])
+
+
 ZONA_EJERCICIOS = {"Zona lumbar": "Zona lumbar", "Hombro derecho": "Hombro", "Rodilla izquierda": "Rodilla",
                    "Cervical": "Cervical", "Tobillo derecho": "Tobillo"}
 
 
-def _demo_fisio(conn: sqlite3.Connection, rnd, ahora: datetime, profesionales: list[int], sector: str) -> None:
+def _demo_fisio(conn: sqlite3.Connection, rnd, ahora: datetime, profesionales: list[int], sector: str,
+                carpeta_archivos: Path | None = None) -> None:
     """Lo que hace creíble una clínica de fisio: consentimientos firmados (menos uno de hoy, para ver el aviso),
     historia clínica con valoración, evolución de cada sesión con la escala de dolor bajando poco a poco,
     biblioteca de ejercicios y planes entregados."""
@@ -871,6 +994,10 @@ def _demo_fisio(conn: sqlite3.Connection, rnd, ahora: datetime, profesionales: l
         ejercicios.crear(conn, nombre, desc, profesionales[0], zona=zona, series=series, repeticiones=reps,
                          momento=ahora - timedelta(days=60))
     biblio = {e["nombre"]: e for e in ejercicios.biblioteca(conn)}
+    if carpeta_archivos is not None:  # dibujos de ejemplo (D5); la respiración se queda sin, para ver cómo sale
+        for nombre, postura in POSTURA_EJERCICIO.items():
+            ejercicios.poner_imagen(conn, carpeta_archivos, biblio[nombre]["id"],
+                                    _b64(dibujo_ejercicio_demo(postura)))
     citas = [dict(f) for f in conn.execute(
         "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.inicio, ci.fin, ci.estado FROM cita ci"
         " WHERE ci.estado != 'anulada' ORDER BY ci.inicio, ci.id")]
@@ -904,3 +1031,557 @@ def _demo_fisio(conn: sqlite3.Connection, rnd, ahora: datetime, profesionales: l
                                 + [{"ejercicio_id": extra["id"], "frecuencia": "Antes de dormir"}],
                                 indicaciones="Hazlos sin dolor: una molestia suave es normal, un dolor que sube no.",
                                 momento=datetime.fromisoformat(hechas[0]["fin"]) + timedelta(minutes=10))
+
+
+# Psicología (D1): casos inventados, sin ningún dato de una persona real. (motivo, antecedentes, hábitos, objetivos)
+CASOS_PSICOLOGIA = [
+    ("Ansiedad en el trabajo desde hace unos meses", "Sin tratamiento psicológico previo (inventado).",
+     "Duerme mal entre semana; hace deporte dos días.", "Reconocer las señales y tener herramientas propias."),
+    ("Duelo por una pérdida reciente", "Nada relevante (inventado).", "Ha dejado de quedar con sus amigos.",
+     "Volver a su rutina a su ritmo."),
+    ("Dificultades de pareja y comunicación", "Terapia individual hace años (inventado).",
+     "Trabajan los dos a turnos.", "Hablar de los conflictos sin escalar."),
+    ("Bajo estado de ánimo y poca energía", "Sin antecedentes (inventado).", "Pasa mucho tiempo solo en casa.",
+     "Recuperar actividades que le gustaban."),
+    ("Estrés por oposiciones", "Nada relevante (inventado).", "Estudia muchas horas seguidas.",
+     "Organizar el estudio y el descanso."),
+]
+# Notas por tipo de sesión, para que casen con la cita (D2). Todo inventado.
+NOTAS_PSICOLOGIA = {
+    "Primera consulta": [
+        "Primera sesión: encuadre, confidencialidad y motivo de consulta. Buena disposición. Texto inventado.",
+    ],
+    "Sesión de seguimiento": [
+        "Revisamos el registro de la semana. Identifica dos situaciones disparadoras. Texto inventado.",
+        "Trabajamos respiración y reestructuración de un pensamiento automático. Tarea para casa. Texto inventado.",
+        "Refiere mejoría en el sueño. Repasamos la tarea; cuesta mantenerla los fines de semana. Texto inventado.",
+        "Sesión centrada en planificar actividades agradables. Se va con un plan sencillo. Texto inventado.",
+    ],
+    "Terapia de pareja": [
+        "Sesión conjunta: cada uno cuenta qué espera de la terapia. Acordamos normas para hablar. Texto inventado.",
+        "Practicamos turnos de palabra en un conflicto reciente. Mejor escucha que la semana pasada. Texto inventado.",
+    ],
+    "Sesión online": [
+        "Sesión por videollamada sin incidencias. Repasamos la tarea y ajustamos la siguiente. Texto inventado.",
+        "Videollamada: buena conexión, habla desde un sitio tranquilo. Seguimos con el plan acordado. Texto inventado.",
+    ],
+}
+# Menores (PS4): motivo de consulta propio y quién firma por ellos. Nombres inventados.
+CASOS_MENORES = [
+    ("Ansiedad ante los exámenes y dolores de tripa antes del colegio", "Nada relevante (inventado).",
+     "Duerme bien; deja de comer en época de exámenes.", "Que vaya al colegio más tranquilo."),
+    ("Rabietas y peleas en casa desde la separación de los padres", "Sin tratamiento previo (inventado).",
+     "Pasa semanas alternas con cada progenitor.", "Que pueda poner nombre a lo que siente."),
+]
+FIRMANTES_MENORES = [
+    ([{"nombre": "Progenitora Inventada Uno", "relacion": "Madre"},
+      {"nombre": "Progenitor Inventado Uno", "relacion": "Padre"}], None),
+    ([{"nombre": "Progenitora Inventada Dos", "relacion": "Madre"}],
+     "Tiene la patria potestad en exclusiva por resolución judicial (dato inventado para la demo)."),
+]
+TAREAS_DEMO = [
+    ("Registro de pensamientos", "Cuando notes que te agobias, apunta en una hoja: qué pasaba, qué pensaste, qué"
+     " sentiste (del 0 al 10) y qué hiciste. Una línea por situación; no hace falta escribir mucho."),
+    ("Actividades agradables", "Elige tres cosas pequeñas que antes te gustaban (pasear, llamar a alguien, cocinar"
+     " algo). Ponles día y hora en la semana y apunta después cómo te has sentido del 0 al 10."),
+    ("Respiración diafragmática", "Dos veces al día, cinco minutos: una mano en el pecho y otra en la tripa. Coge"
+     " aire por la nariz en 4 tiempos notando que sube la tripa, y suéltalo por la boca en 6."),
+    ("Diario de sueño", "Cada mañana apunta a qué hora te acostaste, cuánto tardaste en dormirte, si te despertaste"
+     " y cómo has descansado del 0 al 10. Tráelo a la próxima sesión."),
+    ("Turnos de palabra (pareja)", "Una vez esta semana, 20 minutos: uno habla de algo que le preocupa y el otro solo"
+     " escucha y resume lo que ha entendido. Luego cambiáis. Sin resolver nada todavía."),
+]
+ENLACE_VIDEO_DEMO = "https://videollamada.ejemplo.invalid/sala-{}"  # inventado: no lleva a ningún sitio
+
+
+def _demo_psicologia(conn: sqlite3.Connection, rnd, ahora: datetime, sector: str) -> None:
+    """Centro de psicología creíble: consentimientos firmados (dos menores, por sus progenitores), historia
+    común, notas confidenciales de cada sesión cifradas con la clave de quien atiende y acordes con el tipo de
+    sesión, enlaces de videollamada, plantillas de tareas y tareas entregadas."""
+    from . import confidencial, historia, tareas, videollamada
+
+    ahora_txt = agenda.a_texto(ahora)
+    profesionales = [f["id"] for f in conn.execute("SELECT id FROM persona WHERE tiene_agenda = 1 ORDER BY id")]
+    for k, pid in enumerate(profesionales[:-1]):  # la última aún no lo ha puesto: se ve el aviso en la cita
+        videollamada.cambiar(conn, pid, ENLACE_VIDEO_DEMO.format(k + 1))
+    por_cliente: dict[int, list[dict]] = {}
+    for f in conn.execute("SELECT ci.id, ci.cliente_id, ci.persona_id, ci.inicio, ci.fin, ci.estado,"
+                          " se.nombre AS servicio FROM cita ci JOIN servicio se ON se.id = ci.servicio_id"
+                          " WHERE ci.estado != 'anulada' ORDER BY ci.inicio, ci.id"):
+        por_cliente.setdefault(f["cliente_id"], []).append(dict(f))
+    # Dos menores (13 y 15 años): clientes sin terapia de pareja ni online, con alguna sesión ya hecha.
+    candidatos = [cl for cl, cs in sorted(por_cliente.items())
+                  if not any(c["servicio"] in ("Terapia de pareja", "Sesión online") for c in cs)
+                  and any(c["estado"] == "hecha" for c in cs)][:2]
+    menores = {}
+    for k, cl in enumerate(candidatos):
+        nac = date(ahora.year - (13 + 2 * k), 3 + k, 14)
+        conn.execute("UPDATE cliente SET fecha_nacimiento = ? WHERE id = ?", (nac.isoformat(), cl))
+        menores[cl] = FIRMANTES_MENORES[k]
+    _demo_consentimientos(conn, rnd, ahora, sector, menores=menores)
+
+    for nombre, texto in TAREAS_DEMO:
+        tareas.crear_plantilla(conn, nombre, texto, profesionales[0], momento=ahora - timedelta(days=60))
+    plantillas = {p["titulo"]: p["id"] for p in tareas.plantillas(conn)}
+    para_tipo = {"Terapia de pareja": "Turnos de palabra (pareja)"}
+
+    for k, (cl, cs) in enumerate(sorted(por_cliente.items())):
+        if cl in menores:
+            motivo, antecedentes, habitos, objetivos = CASOS_MENORES[candidatos.index(cl)]
+        elif any(c["servicio"] == "Terapia de pareja" for c in cs):
+            motivo, antecedentes, habitos, objetivos = CASOS_PSICOLOGIA[2]
+        else:
+            motivo, antecedentes, habitos, objetivos = [x for i, x in enumerate(CASOS_PSICOLOGIA) if i != 2][k % 4]
+        primera = cs[0]
+        historia.guardar(conn, cl, primera["persona_id"], {
+            "motivo": motivo, "antecedentes": antecedentes, "habitos": habitos, "objetivos": objetivos},
+            momento=min(datetime.fromisoformat(primera["inicio"]), ahora) - timedelta(minutes=5))
+        hechas = [c for c in cs if c["estado"] == "hecha" and c["inicio"] < ahora_txt]
+        vistas: dict[str, int] = {}
+        for i, c in enumerate(hechas):
+            if i and rnd.random() < .2:
+                continue
+            textos = NOTAS_PSICOLOGIA[c["servicio"]]
+            n = vistas.get(c["servicio"], 0)
+            vistas[c["servicio"]] = n + 1
+            confidencial.escribir(conn, cl, c["persona_id"], textos[min(n, len(textos) - 1)], cita_id=c["id"],
+                                  momento=datetime.fromisoformat(c["fin"]) + timedelta(minutes=5))
+        # Tarea para casa al acabar una de las sesiones (no todos los pacientes tienen).
+        if hechas and k % 3 != 2:
+            c = hechas[-1]
+            titulo = para_tipo.get(c["servicio"]) or list(plantillas)[(k + 1) % 4]
+            tareas.entregar(conn, cl, c["persona_id"], plantilla_id=plantillas[titulo],
+                            para_cuando="La próxima sesión" if k % 2 else "Esta semana, todos los días",
+                            momento=datetime.fromisoformat(c["fin"]) + timedelta(minutes=2))
+
+
+# Nutrición (D3): casos inventados, sin ningún dato de una persona real. (motivo, hábitos, objetivo, peso, talla,
+# grasa, cambio por revisión en kg). Las cifras son de ejemplo: no son de nadie ni una pauta.
+CASOS_NUTRICION = [
+    ("Quiere perder peso tras dejar de fumar", "Pica entre horas por la tarde; cena tarde.",
+     "Bajar unos kilos sin pasar hambre.", 84.0, 172, 31.0, -0.8),
+    ("Cansancio y comidas muy desordenadas por el trabajo a turnos", "Come fuera tres días; poca fruta.",
+     "Organizar las comidas de la semana.", 63.5, 165, 27.0, -0.2),
+    ("Preparación de una carrera de 10 km", "Entrena cuatro días; desayuna poco.",
+     "Comer mejor para entrenar y recuperar.", 71.0, 178, 18.5, 0.1),
+    ("Recomendación de su médico de cabecera para cuidar la alimentación", "Mucho embutido y pan; poca verdura.",
+     "Aprender a comer variado.", 92.5, 168, 36.0, -0.9),
+    ("Dieta vegetariana desde hace poco y quiere hacerlo bien", "Mucha pasta; pocas legumbres.",
+     "Un menú vegetariano completo.", 58.0, 160, 25.0, 0.0),
+]
+NOTAS_MEDICION = ["Medido en ayunas, con la báscula de la consulta (dato inventado).",
+                  "Medido por la tarde, después de comer: tenerlo en cuenta (dato inventado).", None, None]
+
+
+def _menu_demo(desayunos, medias, comidas, meriendas, cenas) -> dict:
+    """Menú de siete días con lo que se pasa, rotando cada lista. Todo inventado y sin cantidades."""
+    from .nutricion import COMIDAS, DIAS
+
+    listas = (desayunos, medias, comidas, meriendas, cenas)
+    return {d: {c: lista[i % len(lista)] for c, lista in zip(COMIDAS, listas, strict=True)}
+            for i, d in enumerate(DIAS)}
+
+
+DIETAS_DEMO = [
+    ("Mediterránea equilibrada", "Agua como bebida habitual. Aceite de oliva para cocinar y aliñar. Fruta de"
+     " temporada. Texto de la demo: no es una pauta para nadie.", _menu_demo(
+        ["Tostada integral con tomate y aceite, y café con leche", "Yogur natural con avena y fruta",
+         "Tostada integral con queso fresco y una pieza de fruta"],
+        ["Una pieza de fruta", "Un puñado de frutos secos sin sal", "Yogur natural"],
+        ["Lentejas con verduras y ensalada", "Pollo al horno con patata y pimiento", "Arroz con verduras y sepia",
+         "Garbanzos con espinacas", "Merluza a la plancha con ensalada y pan integral", "Pasta integral con atún y"
+         " tomate", "Paella de verduras y ensalada"],
+        ["Fruta y un vaso de leche", "Bocadillo pequeño de pan integral con pavo", "Yogur con nueces"],
+        ["Tortilla francesa con ensalada", "Crema de calabacín y pescado blanco", "Verduras salteadas con huevo",
+         "Sopa de verduras y queso fresco", "Sardinas al horno con tomate", "Revuelto de setas y pan integral",
+         "Ensalada completa con legumbre"])),
+    ("Vegetariana completa", "Legumbre al menos cuatro días. Huevos y lácteos según tolere. Texto de la demo: no"
+     " es una pauta para nadie.", _menu_demo(
+        ["Porridge de avena con fruta", "Tostada integral con hummus", "Yogur con semillas y fruta"],
+        ["Una pieza de fruta", "Frutos secos sin sal"],
+        ["Lentejas estofadas con arroz", "Garbanzos al curry con verduras", "Tofu salteado con quinoa",
+         "Alubias con verduras", "Pasta integral con lentejas y tomate", "Paella de verduras y garbanzos",
+         "Ensalada de quinoa y huevo"],
+        ["Fruta y yogur", "Pan integral con queso fresco"],
+        ["Tortilla de patata y ensalada", "Crema de verduras y huevo duro", "Hamburguesa de legumbre casera",
+         "Verduras al horno con queso fresco"])),
+    ("Semana de tuppers", "Para quien come fuera de casa: se cocina el domingo y el miércoles. Texto de la demo:"
+     " no es una pauta para nadie.", _menu_demo(
+        ["Café con leche y tostada integral con aceite"],
+        ["Fruta"],
+        ["Ensalada de pasta con pollo", "Arroz con lentejas y verduras", "Ensalada de garbanzos con atún"],
+        ["Yogur natural"],
+        ["Pescado a la plancha y verduras", "Tortilla y ensalada", "Crema de verduras y queso fresco"])),
+]
+
+
+def _demo_nutricion(conn: sqlite3.Connection, rnd, ahora: datetime, sector: str) -> None:
+    """Consulta de nutrición creíble: consentimientos firmados, historia común, una medición en cada consulta
+    hecha (el peso cambia poco a poco y no siempre a mejor), objetivos, plantillas de dieta y planes entregados;
+    consultas online con el enlace de cada dietista (la última aún no lo ha puesto) y la próxima revisión de cada
+    paciente, unas con cita y otras todavía sin ella (D4)."""
+    from . import historia, nutricion, revisiones, videollamada
+
+    _demo_consentimientos(conn, rnd, ahora, sector)
+    ahora_txt = agenda.a_texto(ahora)
+    profesionales = [f["id"] for f in conn.execute("SELECT id FROM persona WHERE tiene_agenda = 1 ORDER BY id")]
+    for k, pid in enumerate(profesionales[:-1]):  # la última aún no lo ha puesto: se ve el aviso en la cita
+        videollamada.cambiar(conn, pid, ENLACE_VIDEO_DEMO.format(k + 1))
+    for titulo, indicaciones, menu in DIETAS_DEMO:
+        nutricion.crear_plantilla(conn, titulo, menu, indicaciones, profesionales[0],
+                                  momento=ahora - timedelta(days=60))
+    plantillas = {p["titulo"]: p for p in nutricion.plantillas(conn)}
+    por_cliente: dict[int, list[dict]] = {}
+    for f in conn.execute("SELECT ci.id, ci.cliente_id, ci.persona_id, ci.inicio, ci.fin, ci.estado,"
+                          " se.nombre AS servicio FROM cita ci JOIN servicio se ON se.id = ci.servicio_id"
+                          " WHERE ci.estado != 'anulada' ORDER BY ci.inicio, ci.id"):
+        por_cliente.setdefault(f["cliente_id"], []).append(dict(f))
+    for k, (cl, cs) in enumerate(sorted(por_cliente.items())):
+        motivo, habitos, objetivos, peso, talla, grasa, paso = CASOS_NUTRICION[k % len(CASOS_NUTRICION)]
+        peso += (k % 7) - 3  # que no pesen todos igual
+        primera = cs[0]
+        historia.guardar(conn, cl, primera["persona_id"], {
+            "motivo": motivo, "habitos": habitos, "objetivos": objetivos,
+            "alergias": "Intolerancia a la lactosa (dato inventado)" if k % 8 == 5 else (
+                "Ninguna conocida" if k % 2 else None),
+            "antecedentes": "Nada relevante (inventado)." if k % 3 else None},
+            momento=min(datetime.fromisoformat(primera["inicio"]), ahora) - timedelta(minutes=5))
+        hechas = [c for c in cs if c["estado"] == "hecha" and c["inicio"] < ahora_txt]
+        # Algunos traen mediciones de antes, apuntadas en papel, para que la gráfica tenga recorrido.
+        previas = 3 if k % 4 == 0 else 0
+        for i in range(previas):
+            dia = (datetime.fromisoformat(primera["inicio"]) - timedelta(days=14 * (previas - i))).date()
+            nutricion.medir(conn, cl, primera["persona_id"], {
+                "peso_kg": peso + 0.3 * (previas - i), "talla_cm": talla if i == 0 else None},
+                fecha=dia.isoformat(), nota="Pasada de su hoja en papel (dato inventado).",
+                momento=min(datetime.fromisoformat(primera["inicio"]), ahora) - timedelta(minutes=20 - i))
+        for i, c in enumerate(hechas):
+            if c["servicio"] == "Consulta online" and i:  # por videollamada no se mide: el peso de su báscula
+                nutricion.medir(conn, cl, c["persona_id"], {"peso_kg": peso}, fecha=c["inicio"][:10], cita_id=c["id"],
+                                nota="Se ha pesado en casa por la mañana; lo dice el paciente (dato inventado).",
+                                momento=datetime.fromisoformat(c["fin"]) - timedelta(minutes=10))
+            elif i == 0 or c["servicio"] != "Revisión" or rnd.random() < .85:  # casi siempre se mide
+                medidas = {"peso_kg": peso, "grasa_pct": grasa, "cintura_cm": round(peso * 1.05, 1)}
+                if i == 0:
+                    medidas.update(talla_cm=talla, cadera_cm=round(peso * 1.2, 1))
+                if c["servicio"] == "Medición de composición corporal" or i == 0:
+                    medidas["musculo_kg"] = round(peso * 0.42, 1)
+                nutricion.medir(conn, cl, c["persona_id"], medidas, fecha=c["inicio"][:10], cita_id=c["id"],
+                                nota=NOTAS_MEDICION[(k + i) % len(NOTAS_MEDICION)],
+                                momento=datetime.fromisoformat(c["fin"]) - timedelta(minutes=10))
+            peso = round(peso + paso + rnd.choice([-0.3, 0, 0, 0.2, 0.4]), 1)
+            grasa = round(max(8.0, grasa + (paso * 0.4) + rnd.choice([-0.2, 0, 0.1])), 1)
+        if hechas and k % 5 != 4:
+            primera_hecha = hechas[0]
+            meta = round(peso + paso * 8, 0) if paso < 0 else None
+            nutricion.poner_objetivo(
+                conn, cl, primera_hecha["persona_id"], peso_kg=meta,
+                texto=None if meta else objetivos,
+                momento=datetime.fromisoformat(primera_hecha["fin"]) - timedelta(minutes=3))
+        if hechas and k % 3 != 2:
+            p = plantillas["Vegetariana completa" if "vegetariana" in motivo.lower() else (
+                "Mediterránea equilibrada" if k % 4 else "Semana de tuppers")]
+            ultima = hechas[-1]
+            nutricion.entregar(conn, cl, ultima["persona_id"], f"{p['titulo']} · semana {1 + k % 3}", p["menu"],
+                               p["indicaciones"], plantilla_id=p["id"],
+                               momento=datetime.fromisoformat(ultima["fin"]) - timedelta(minutes=2))
+        # Próxima revisión, apuntada al terminar la última consulta: 2 a 4 semanas después (D4, NU4).
+        if hechas and k % 6 != 5:
+            ultima = hechas[-1]
+            fin = datetime.fromisoformat(ultima["fin"])
+            revisiones.apuntar(conn, cl, ultima["persona_id"], (fin.date() + timedelta(weeks=2 + k % 3)).isoformat(),
+                               con_persona_id=ultima["persona_id"], momento=fin - timedelta(minutes=1))
+    # Dos pacientes llamaron para adelantarla y aún no tienen hora: salen hoy en los avisos de revisión.
+    recepcion = conn.execute("SELECT id FROM persona WHERE rol = 'recepcion'").fetchone()["id"]
+    sin_cita = [cl for cl in sorted(por_cliente) if (r := revisiones.actual(conn, cl)) and not r["cita"]]
+    for k, cl in enumerate(sin_cita[:2]):
+        revisiones.apuntar(conn, cl, recepcion, (ahora.date() + timedelta(days=1 + k)).isoformat(),
+                           con_persona_id=revisiones.actual(conn, cl)["con_persona_id"],
+                           nota="Llamó para adelantarla (dato inventado).", momento=ahora - timedelta(hours=2))
+
+
+# --- Veterinaria (V1): animales, pesos, cartilla e historia, todo inventado -------------------------------------
+
+ANIMALES_DEMO = {  # especie: (nombres, razas, peso adulto en kg (mínimo, máximo))
+    "perro": (["Toby", "Luna", "Coco", "Rocky", "Kira", "Bimba", "Max", "Nala", "Thor", "Lola", "Brownie", "Canela"],
+              ["Mestizo", "Labrador retriever", "Yorkshire terrier", "Beagle", "Bodeguero andaluz", "Galgo español",
+               "Border collie", "Golden retriever"], (5.0, 32.0)),
+    "gato": (["Misi", "Simba", "Nube", "Michi", "Olivia", "Tigre", "Mora", "Pipa"],
+             ["Común europeo", "Siamés", "Persa", "Común europeo"], (3.2, 6.0)),
+    "conejo": (["Copito", "Pelusa"], ["Belier enano"], (1.4, 2.2)),
+    "huron": (["Chispa"], [None], (0.8, 1.6)),
+    "ave": (["Kiwi"], ["Agapornis"], (0.04, 0.06)),
+}
+VACUNAS_DEMO = {"perro": ["Rabia", "Polivalente del perro (con leptospirosis)"], "gato": ["Trivalente felina"],
+                "conejo": ["Mixomatosis y enfermedad hemorrágica"], "huron": ["Rabia"], "ave": []}
+# El sexo casa con el nombre cuando el nombre lo dice (una «Thor» esterilizada como hembra no es creíble); si no,
+# al azar. `rnd.choice` se llama igual en los dos casos para que el resto de la demo no cambie.
+SEXO_DEMO = {**dict.fromkeys(("Toby", "Rocky", "Max", "Thor", "Simba", "Tigre", "Copito"), "macho"),
+             **dict.fromkeys(("Luna", "Kira", "Bimba", "Nala", "Lola", "Canela", "Nube", "Olivia", "Mora", "Pipa",
+                              "Pelusa", "Chispa"), "hembra")}
+PRIMOVACUNA_DEMO = {"perro": "Polivalente del perro (con leptospirosis)", "gato": "Trivalente felina"}
+HISTORIA_CACHORRO_DEMO = {
+    "motivo": "Primera visita: revisión general y plan de vacunas", "antecedentes": "Llegó a casa hace dos semanas.",
+    "alergias": "Ninguna conocida", "habitos": "Pienso de cachorro en cuatro tomas.",
+    "exploracion": "Buen estado general. Sin parásitos visibles.", "objetivos": "Completar la primovacunación."}
+HISTORIAS_VET_DEMO = [
+    {"motivo": "Revisión anual y vacunas", "antecedentes": "Sin enfermedades conocidas. Adoptado de una protectora.",
+     "alergias": "Ninguna conocida", "habitos": "Pienso seco dos veces al día, tres paseos.",
+     "exploracion": "Buen estado general. Sarro leve en premolares.", "objetivos": "Limpieza de boca en primavera."},
+    {"motivo": "Cojea de la pata trasera derecha desde hace una semana", "alergias": "Amoxicilina (vómitos)",
+     "medicacion": "Antiinflamatorio cinco días (dato inventado)", "exploracion": "Dolor a la flexión de rodilla.",
+     "objetivos": "Reposo y revisión en diez días."},
+    {"motivo": "Picor y se rasca las orejas", "antecedentes": "Otitis el invierno pasado.",
+     "alergias": "Ninguna conocida", "exploracion": "Cerumen oscuro en el oído izquierdo.",
+     "objetivos": "Limpieza y gotas; revisión en dos semanas."},
+]
+
+
+def _demo_veterinaria(conn: sqlite3.Connection, rnd, ahora: datetime) -> None:
+    """Clínica veterinaria creíble: cada cliente con uno o dos animales (sobre todo perros y gatos), su peso a lo
+    largo del año, la cartilla con vacunas y desparasitaciones (unas al día, otras que tocan este mes y alguna
+    vencida, una ya avisada), alergias, historia de unos cuantos y un animal de baja. Cada cita es de uno de los
+    animales de su dueño. Los chips empiezan por 999, el código que la norma ISO reserva para pruebas."""
+    from . import animales, historia
+
+    hoy = ahora.date()
+    profesionales = [f["id"] for f in conn.execute("SELECT id FROM persona WHERE tiene_agenda = 1 ORDER BY id")]
+    recepcion = conn.execute("SELECT id FROM persona WHERE rol = 'recepcion' ORDER BY id").fetchone()["id"]
+    pautas = {p["nombre"]: p for p in animales.pautas(conn)}
+    clientes = [f["id"] for f in conn.execute("SELECT id FROM cliente ORDER BY id")]
+    usados: set[str] = set()
+    por_cliente: dict[int, list[int]] = {}
+    n_animal = 0
+    for i, cl in enumerate(clientes):
+        for _ in range(2 if i % 4 == 1 else 1):
+            n_animal += 1
+            especie = ("perro" if n_animal % 20 in (1, 2, 4, 6, 7, 9, 11, 12, 14, 16, 17)
+                       else "gato" if n_animal % 20 not in (3, 13, 19) else ("conejo", "huron", "ave")[n_animal % 3])
+            nombres, razas, (pmin, pmax) = ANIMALES_DEMO[especie]
+            nombre = next((x for x in rnd.sample(nombres, len(nombres)) if x not in usados), rnd.choice(nombres))
+            usados.add(nombre)
+            if len(usados) >= sum(len(v[0]) for v in ANIMALES_DEMO.values()):
+                usados.clear()
+            joven = n_animal % 9 == 5  # algún cachorro o gatito que todavía crece
+            nacio = hoy - timedelta(days=rnd.randint(70, 150) if joven else rnd.randint(400, 4800))
+            aid = animales.crear(conn, cl, {
+                "nombre": nombre, "especie": especie, "raza": rnd.choice(razas),
+                "sexo": SEXO_DEMO.get(nombre, rnd.choice(("macho", "hembra"))),  # el nombre manda si lo dice
+                "esterilizado": not joven and rnd.random() < .6, "fecha_nacimiento": nacio.isoformat(),
+                "nacimiento_aprox": n_animal % 7 == 3,
+                "chip": f"999{n_animal:012d}" if especie in ("perro", "gato", "huron") else None,
+                "color": rnd.choice(("Negro", "Canela", "Blanco y negro", "Atigrado", "Gris", "Tricolor")),
+                "alergias": "Amoxicilina" if n_animal in (2, 15) else "Pollo (picor)" if n_animal == 8 else None,
+            }, momento=ahora)
+            por_cliente.setdefault(cl, []).append(aid)
+            # Peso: cuatro o cinco pesadas en el último año; el joven crece, el adulto varía poco.
+            adulto = round(rnd.uniform(pmin, pmax), 2)
+            for j, dias in enumerate(sorted(rnd.sample(range(5, 360), rnd.randint(3, 5)), reverse=True)):
+                dia = hoy - timedelta(days=dias)
+                if dia < nacio + timedelta(days=50):
+                    continue
+                if joven:
+                    peso = adulto * min(1, (dia - nacio).days / 300) * .9 + adulto * .05
+                else:
+                    peso = adulto * (1 + rnd.uniform(-.06, .06) + (.03 if j > 2 and n_animal % 5 == 0 else 0))
+                animales.pesar(conn, aid, profesionales[(n_animal + j) % len(profesionales)],
+                               round(max(peso, .02), 2 if peso < 10 else 1), fecha=dia.isoformat(),
+                               momento=ahora - timedelta(days=dias))
+            # Cartilla: la última dosis de cada vacuna y desparasitación. Unas tocan este mes y alguna está vencida.
+            vet = profesionales[n_animal % len(profesionales)]
+            if joven and especie in PRIMOVACUNA_DEMO:
+                # Cachorro o gatito a mitad de la primovacunación: primera dosis hace tres semanas y la segunda a
+                # las cuatro, que sale en «Vacunas de este mes». Sin `rnd`, para no cambiar el resto de la demo.
+                puesta = max(hoy - timedelta(days=17 + n_animal % 4 * 2), nacio + timedelta(days=56))
+                animales.aplicar(conn, aid, pautas[PRIMOVACUNA_DEMO[especie]]["id"], vet, fecha=puesta.isoformat(),
+                                 lote=f"DEMO-{1000 + n_animal}", proxima=(puesta + timedelta(days=28)).isoformat(),
+                                 nota="Primovacunación: 1.ª dosis", momento=ahora)
+            for v, nombre_pauta in enumerate(VACUNAS_DEMO[especie]):
+                if joven:
+                    continue
+                desfase = (n_animal * 7 + v * 11) % 40 - 12  # entre 12 días vencida y 27 por venir
+                dia = hoy - timedelta(days=365 - desfase) if (n_animal + v) % 3 == 0 else \
+                    hoy - timedelta(days=rnd.randint(60, 300))
+                animales.aplicar(conn, aid, pautas[nombre_pauta]["id"], vet, fecha=dia.isoformat(),
+                                 lote=f"DEMO-{rnd.randint(1000, 9999)}", momento=ahora)
+            if especie != "ave":
+                # Nunca antes de que nazca: a un cachorro se le desparasita desde las dos o tres semanas.
+                dia = max(hoy - timedelta(days=(n_animal * 13) % 100 + 1), nacio + timedelta(days=21))
+                animales.aplicar(conn, aid, pautas["Desparasitación interna"]["id"], vet, fecha=dia.isoformat(),
+                                 momento=ahora)
+            if especie == "perro" and n_animal % 3 == 1:
+                dia = max(hoy - timedelta(days=(n_animal * 5) % 40 + 1), nacio + timedelta(days=56))
+                animales.aplicar(conn, aid, pautas["Desparasitación externa mensual"]["id"], vet,
+                                 fecha=dia.isoformat(), producto="Pipeta (marca inventada)", momento=ahora)
+            if n_animal % 6 == 2:
+                # Un cachorro no tiene «otitis el invierno pasado»: su historia es la de la primera visita.
+                datos_h = dict(HISTORIA_CACHORRO_DEMO if joven else
+                               HISTORIAS_VET_DEMO[n_animal % len(HISTORIAS_VET_DEMO)])
+                alergia = conn.execute("SELECT alergias FROM animal WHERE id = ?", (aid,)).fetchone()[0]
+                datos_h["alergias"] = alergia or datos_h.get("alergias")  # la historia dice lo mismo que la ficha
+                historia.guardar(conn, aid, vet, datos_h, momento=ahora - timedelta(days=30), animal=True)
+    # Una dosis de este mes ya avisada por recepción, y un animal de baja (su historia se queda).
+    lista = animales.del_mes(conn, hoy)
+    if lista:
+        animales.marcar_avisado(conn, lista[0]["dosis_id"], recepcion, momento=ahora - timedelta(days=2))
+    # De un dueño con dos animales (D6): así sus citas son del otro y el de baja no tiene citas ni cirugías
+    # después de su baja (antes era el único animal del último cliente y se quedaba con todas sus citas).
+    ultimo = next(v for v in reversed(por_cliente.values()) if len(v) > 1)[-1]
+    animales.cambiar(conn, ultimo, {"baja": "fallecido"}, hoy - timedelta(days=40))
+    # Cada cita es de un animal de su dueño (con dos animales, se alternan).
+    for f in conn.execute("SELECT id, cliente_id FROM cita ORDER BY id").fetchall():
+        suyos = [a for a in por_cliente.get(f["cliente_id"], []) if a != ultimo] or por_cliente.get(f["cliente_id"])
+        if suyos:
+            conn.execute("UPDATE cita SET animal_id = ? WHERE id = ?", (suyos[f["id"] % len(suyos)], f["id"]))
+    # Y cada apunte de la lista de espera (repaso del 07/12: así «Dar la cita» la da al animal apuntado).
+    for f in conn.execute("SELECT id, cliente_id FROM espera ORDER BY id").fetchall():
+        suyos = [a for a in por_cliente.get(f["cliente_id"], []) if a != ultimo]
+        if suyos:
+            conn.execute("UPDATE espera SET animal_id = ? WHERE id = ?", (suyos[0], f["id"]))
+    _cirugia_de_hoy(conn, ahora, profesionales, recepcion, ultimo)
+    # Autorización de cirugía y anestesia (VE3) firmada antes de cada intervención, menos la próxima cirugía (para
+    # que se vea el aviso «Falta firmar» en la agenda y en «Hoy»).
+    from . import consentimientos
+
+    ahora_txt = agenda.a_texto(ahora)
+    cirugias = conn.execute(
+        "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.inicio, se.consentimiento FROM cita ci"
+        " JOIN servicio se ON se.id = ci.servicio_id WHERE se.quirofano = 1 AND se.consentimiento IS NOT NULL"
+        " AND ci.estado IN ('pendiente', 'hecha') ORDER BY ci.inicio").fetchall()
+    proxima = next((c["id"] for c in cirugias if c["inicio"] > ahora_txt), None)
+    nombres = perfiles.cargar("veterinaria").consentimientos
+    for k, c in enumerate(cirugias):
+        if c["id"] == proxima or (c["inicio"] > ahora_txt and k % 3 == 2):
+            continue  # la próxima, y alguna más adelante, todavía sin firmar
+        cuando = min(datetime.fromisoformat(c["inicio"]) - timedelta(minutes=20), ahora - timedelta(minutes=5))
+        consentimientos.firmar(conn, c["cliente_id"], c["consentimiento"], _b64(firma_demo(200 + k)),
+                               c["persona_id"], nombres, explicacion=EXPLICACIONES_DEMO["veterinaria"],
+                               momento=cuando, cita_id=c["id"])
+
+
+def _cirugia_de_hoy(conn: sqlite3.Connection, ahora: datetime, profesionales: list[int], recepcion: int,
+                    de_baja: int) -> int | None:
+    """Una esterilización en el quirófano el día de la demo (V3), si el azar no ha puesto ya una cirugía ese día:
+    así la agenda «Consultas y quirófano» y «Hoy» la enseñan siempre. Va en el primer hueco que quede desde ahora
+    (pendiente, con la autorización sin firmar si es la próxima); si el día ya ha pasado, por la mañana, atendida
+    y cobrada. La paciente es una perra o gata sin esterilizar de la demo."""
+    from . import caja
+
+    dia = siguiente_dia_abierto(conn, ahora.date())
+    if conn.execute("SELECT 1 FROM cita ci JOIN servicio se ON se.id = ci.servicio_id WHERE se.quirofano = 1"
+                    " AND ci.estado != 'anulada' AND substr(ci.inicio, 1, 10) = ?", (dia.isoformat(),)).fetchone():
+        return None
+    srv = conn.execute("SELECT id, precio_cent FROM servicio WHERE nombre = 'Esterilización' AND activo = 1"
+                       ).fetchone()
+    paciente = conn.execute(
+        "SELECT id, cliente_id FROM animal WHERE especie IN ('perro', 'gato') AND sexo = 'hembra'"
+        " AND esterilizado = 0 AND baja IS NULL AND id != ? AND fecha_nacimiento <= ? ORDER BY id",
+        (de_baja, (dia - timedelta(days=365)).isoformat())).fetchone()
+    if not srv or not paciente:
+        return None
+    siguiente = ahora + timedelta(minutes=-ahora.minute % 15)
+    desde_ahora = max(f"{dia.isoformat()}T09:00", agenda.a_texto(siguiente))
+
+    def primero(desde: str):
+        huecos = [h for p in profesionales
+                  if (h := agenda.primer_hueco(conn, srv["id"], desde, persona_id=p, dias=1))
+                  and h.inicio[:10] == dia.isoformat()]
+        return min(huecos, key=lambda h: h.inicio) if huecos else None
+
+    hueco = primero(desde_ahora) or primero(f"{dia.isoformat()}T09:00")
+    if not hueco:
+        return None
+    cid = agenda.crear_cita(conn, paciente["cliente_id"], hueco.persona_id, srv["id"], hueco.inicio,
+                            sala_id=hueco.sala_id, animal_id=paciente["id"],
+                            notas="En ayunas desde las 22:00 de ayer (demo)")
+    ini, fin = datetime.fromisoformat(hueco.inicio), datetime.fromisoformat(hueco.fin)
+    if ini <= ahora:
+        agenda.marcar_llegada(conn, cid, hueco.inicio)
+    if fin <= ahora:
+        caja.cobrar(conn, hueco.fin, recepcion,
+                    [caja.Linea("servicio", srv["id"], persona_id=hueco.persona_id, cita_id=cid)],
+                    [caja.Pago("tarjeta", srv["precio_cent"])], cliente_id=paciente["cliente_id"])
+    return cid
+
+
+# --- Fit (F1): horario de clases de un estudio de pilates, yoga y entrenamiento ---
+# (tipo, días de la semana, hora, sala 0/1, monitor 0/1/2, plazas o None para las del tipo). Inventado.
+HORARIO_FIT = [
+    ("Ciclo indoor", (0, 1, 2, 3, 4), "07:30", 1, 1, None),
+    ("Pilates suelo", (0, 2, 4), "09:00", 0, 0, None),
+    ("Pilates máquina", (1, 3), "10:00", 0, 0, None),
+    ("Entrenamiento funcional", (1, 3), "10:00", 1, 2, None),
+    ("Pilates máquina", (0, 1, 2, 3), "18:00", 0, 0, None),
+    ("Entrenamiento funcional", (0, 2), "18:00", 1, 1, None),
+    ("Yoga", (0, 1, 2, 3), "19:15", 0, 2, None),
+    ("Ciclo indoor", (1, 3), "19:15", 1, 1, None),
+    ("Estiramientos", (4,), "18:30", 0, 2, None),
+    ("Yoga", (5,), "10:00", 0, 2, None),
+]
+SOCIO_DEMO_PIN = "246810"  # inventado; la demo lo enseña al arrancar para probar la página de los socios
+
+
+def _demo_fit(conn: sqlite3.Connection, rnd, ahora: datetime, clientes: list[int]) -> dict:
+    """Tres semanas de clases con asistencia, la de hoy en marcha y la que viene con clases llenas y lista de
+    espera (una con alguien que acaba de subir y está sin avisar). Devuelve el socio con acceso de la demo."""
+    from . import clases
+    from .seguridad import hash_pin
+
+    hoy = ahora.date()
+    desde = hoy - timedelta(days=21 + hoy.weekday())
+    monitores = [f["id"] for f in conn.execute("SELECT id FROM persona WHERE rol = 'profesional' ORDER BY id")]
+    salas = [f["id"] for f in conn.execute("SELECT id FROM sala ORDER BY id")]
+    tipos = {t["nombre"]: t["id"] for t in clases.tipos(conn)}
+    momento = datetime.combine(desde, datetime.min.time())
+    for tipo, dias, hora, sala, monitor, plazas in HORARIO_FIT:
+        for d in dias:
+            clases.crear_horario(conn, tipos[tipo], d, hora, salas[sala], monitores[monitor], desde, plazas=plazas,
+                                 momento=momento)
+    clases.asegurar(conn, desde, hoy + timedelta(days=13), desde)
+    habituales = clientes[:36]
+    llenas = set()
+    for c in conn.execute("SELECT id, inicio, fin, plazas FROM clase ORDER BY inicio").fetchall():
+        inicio = datetime.fromisoformat(c["inicio"])
+        futura = inicio > ahora
+        semana_que_viene = (inicio.date() - hoy).days >= 7
+        # Las de la tarde de martes y jueves (pilates máquina, yoga) se llenan; el resto, entre medias y casi llenas.
+        llena = inicio.weekday() in (1, 3) and c["inicio"][11:16] in ("18:00", "19:15") and not semana_que_viene
+        quiere = c["plazas"] + rnd.randint(1, 3) if llena else rnd.randint(c["plazas"] // 3, c["plazas"])
+        if semana_que_viene and not llena:
+            quiere = quiere // 2  # la semana que viene aún se está llenando
+        for cl in rnd.sample(habituales, min(quiere, len(habituales))):
+            reservada = inicio - timedelta(days=rnd.randint(1, 5), hours=rnd.randint(0, 8))
+            try:
+                clases.reservar(conn, c["id"], cl, reservada, origen=rnd.choice(("socio", "socio", "centro")))
+            except Exception:  # noqa: BLE001 (ya tiene otra clase a esa hora: se salta)
+                continue
+        if llena and futura:
+            llenas.add(c["id"])
+        if not futura:  # asistencia de las clases que ya han empezado
+            for r in conn.execute("SELECT id FROM reserva_clase WHERE clase_id = ? AND estado = 'reservada'",
+                                  (c["id"],)).fetchall():
+                if inicio.date() == hoy and datetime.fromisoformat(c["fin"]) > ahora and rnd.random() < .5:
+                    continue  # la de ahora mismo: el monitor está pasando lista
+                conn.execute("UPDATE reserva_clase SET asistencia = ?, asistencia_en = ? WHERE id = ?",
+                             ("vino" if rnd.random() < .88 else "no_vino", c["inicio"], r["id"]))
+            conn.execute("UPDATE reserva_clase SET estado = 'anulada', anulada_por = 'socio', anulada_en = ?"
+                         " WHERE clase_id = ? AND estado = 'espera'", (c["inicio"], c["id"]))
+    # Alguien anula en una clase llena de esta semana: sube el primero de la lista y queda por avisar.
+    if llenas:
+        primera = min(llenas)
+        r = conn.execute("SELECT id FROM reserva_clase WHERE clase_id = ? AND estado = 'reservada' ORDER BY id"
+                         " LIMIT 1", (primera,)).fetchone()
+        clases.anular_reserva(conn, r["id"], ahora - timedelta(minutes=40), por="socio")
+    # Una clase de la semana que viene anulada (monitora de formación), con sus socios por avisar.
+    otra = conn.execute("SELECT id FROM clase WHERE substr(inicio, 1, 10) >= ? AND substr(inicio, 12, 5) = '09:00'"
+                        " ORDER BY inicio LIMIT 1", ((hoy + timedelta(days=7)).isoformat(),)).fetchone()
+    if otra:
+        clases.anular_clase(conn, otra["id"], "La monitora está de formación", monitores[0], ahora - timedelta(hours=2))
+    # Acceso a la página de reservas: la mitad de los socios, y uno con un PIN conocido para probarla.
+    for cl in habituales[1:18]:
+        clases.dar_acceso(conn, cl)
+    socio = habituales[0]
+    conn.execute("UPDATE cliente SET socio_codigo = '100001', socio_pin_hash = ? WHERE id = ?",
+                 (hash_pin(SOCIO_DEMO_PIN), socio))
+    nombre = conn.execute("SELECT nombre || ' ' || apellidos FROM cliente WHERE id = ?", (socio,)).fetchone()[0]
+    return {"nombre": nombre, "codigo": "100001", "pin": SOCIO_DEMO_PIN}

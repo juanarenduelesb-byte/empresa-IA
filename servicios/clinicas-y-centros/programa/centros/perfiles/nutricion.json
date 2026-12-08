@@ -1,0 +1,23 @@
+{
+  "sector": "nutricion",
+  "nombre": "Consulta de nutrición",
+  "sala": {"singular": "consulta", "plural": "consultas", "por_defecto": 2},
+  "agenda_por": "profesional_y_sala",
+  "nota_precios": "Precios inventados para la demo. Cada centro pone los suyos.",
+  "nota_iva": "Propuesta sin revisar: la asistencia sanitaria que presta un dietista-nutricionista titulado puede ir exenta de IVA; la venta de productos y los servicios sin finalidad sanitaria (por ejemplo, solo estética o rendimiento) pueden no estarlo. Cada centro lo confirma con su asesor fiscal.",
+  "servicios": [
+    {"nombre": "Primera consulta", "duracion_min": 60, "precio_cent": 6000, "precio_ejemplo": true, "necesita_sala": true, "exento_iva": true, "consentimiento": "Tratamiento nutricional"},
+    {"nombre": "Revisión", "duracion_min": 30, "precio_cent": 3500, "precio_ejemplo": true, "necesita_sala": true, "exento_iva": true, "consentimiento": "Tratamiento nutricional"},
+    {"nombre": "Revisión con plan nuevo", "duracion_min": 45, "precio_cent": 4500, "precio_ejemplo": true, "necesita_sala": true, "exento_iva": true, "consentimiento": "Tratamiento nutricional"},
+    {"nombre": "Consulta online", "duracion_min": 30, "precio_cent": 3500, "precio_ejemplo": true, "necesita_sala": false, "online": true, "exento_iva": true, "consentimiento": "Consulta nutricional online", "gasta_bono_de": "Revisión"},
+    {"nombre": "Medición de composición corporal", "duracion_min": 20, "precio_cent": 2000, "precio_ejemplo": true, "necesita_sala": true, "exento_iva": true}
+  ],
+  "productos": [],
+  "campos_ficha": [
+    {"clave": "tipo_alimentacion", "etiqueta": "Tipo de alimentación", "tipo": "opcion", "opciones": ["Sin restricciones", "Vegetariana", "Vegana", "Sin gluten", "Otra"]},
+    {"clave": "actividad_fisica", "etiqueta": "Actividad física", "tipo": "texto"},
+    {"clave": "derivado_por", "etiqueta": "Viene de parte de", "tipo": "texto"}
+  ],
+  "modulos": ["agenda", "clientes", "bonos", "caja", "consentimientos", "avisos", "historia_clinica", "mediciones", "dietas", "videollamada", "revisiones"],
+  "consentimientos": ["Tratamiento nutricional", "Consulta nutricional online", "Comunicaciones comerciales"]
+}

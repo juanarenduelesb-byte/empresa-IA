@@ -2,7 +2,7 @@
 
 Programa para dietistas-nutricionistas. Familia: [Clínicas y centros](../README.md).
 
-- **Estado:** idea analizada. No hay código todavía.
+- **Estado (06/12/2026):** completo salvo VERI*FACTU (común) y las revisiones de abogado, dietista-nutricionista y asesor fiscal. D3: perfil sobre la historia clínica común, mediciones con IMC, objetivo y gráfica (NU1) y planes de dieta con menú semanal imprimibles y por WhatsApp (NU2). D4: consulta online con el enlace de videollamada de cada dietista, bonos de revisiones que también gasta la consulta online (NU3), próxima revisión con aviso a quien no tiene cita (NU4), demo completa y [guía](GUIA.md). Estado detallado en [TERMINADO.md](../TERMINADO.md#nutrición-dietistas-nutricionistas).
 - **Referencia del mercado:** el competidor analizado lo vende a 890 € + IVA, pago único (03/12/2026). **Nuestro precio lo fija Álvaro** en `negocio/finanzas/precios/`; esta cifra es solo orientación.
 - **Orden de construcción:** 5 de 8 en la familia.
 - **Datos sensibles:** Alta: datos de salud.

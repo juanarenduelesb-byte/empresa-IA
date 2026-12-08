@@ -2,6 +2,8 @@
 
 - La **biblioteca** la hace cada centro con sus palabras: nombre, zona, cómo se hace, series y repeticiones de
   partida. Se cambia y se retira, pero no se borra.
+- Cada ejercicio puede llevar una **imagen** (D5): una foto o un dibujo de la postura, en JPEG, PNG o WebP,
+  guardada por su huella en la carpeta de archivos del centro. Sale en la hoja impresa del plan.
 - Un **plan** se entrega al paciente impreso (A4) o por WhatsApp. Guarda una copia exacta de cada ejercicio
   tal como se le dio: cambiar luego la biblioteca no cambia lo entregado. Un plan no se modifica ni se borra;
   si cambia, se hace otro y el último es el vigente.
@@ -9,12 +11,17 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 import sqlite3
 from datetime import datetime
+from pathlib import Path
 
+from . import archivos
 from .errores import DatoNoValido, NoEncontrado
 
 MAX_LINEAS = 15
+MAX_IMAGEN = 3 * 1024 * 1024  # una imagen por ejercicio, para la hoja impresa: no hace falta más
 
 
 def _texto(valor: str | None, nombre: str, maximo: int, obligatorio: bool = False) -> str | None:
@@ -76,10 +83,56 @@ def cambiar(conn: sqlite3.Connection, ejercicio_id: int, **datos) -> None:
                      (*cambios.values(), ejercicio_id))
 
 
+def poner_imagen(conn: sqlite3.Connection, carpeta: Path | None, ejercicio_id: int,
+                 contenido_base64: str | None) -> None:
+    """Pone (o, con None, quita) la imagen del ejercicio. Los planes ya entregados conservan la suya."""
+    if not conn.execute("SELECT 1 FROM ejercicio WHERE id = ?", (ejercicio_id,)).fetchone():
+        raise NoEncontrado(f"No existe el ejercicio {ejercicio_id}.")
+    if contenido_base64 is None:
+        conn.execute("UPDATE ejercicio SET imagen_sha256 = NULL, imagen_mime = NULL WHERE id = ?", (ejercicio_id,))
+        return
+    if carpeta is None:
+        raise DatoNoValido("Este programa no tiene carpeta de archivos: no se pueden guardar imágenes.")
+    try:
+        datos = base64.b64decode(contenido_base64, validate=True)
+    except (binascii.Error, ValueError):
+        raise DatoNoValido("La imagen no llega bien (base64 no válido).") from None
+    if not datos:
+        raise DatoNoValido("La imagen está vacía.")
+    if len(datos) > MAX_IMAGEN:
+        raise DatoNoValido(f"La imagen pasa de {MAX_IMAGEN // (1024 * 1024)} MB: hazla más pequeña.")
+    mime = archivos.tipo_mime(datos)
+    if mime is None or not mime.startswith("image/"):
+        raise DatoNoValido("La imagen tiene que ser JPEG, PNG o WebP.")
+    sha = archivos.escribir(carpeta, datos)
+    conn.execute("UPDATE ejercicio SET imagen_sha256 = ?, imagen_mime = ? WHERE id = ?", (sha, mime, ejercicio_id))
+
+
+def imagen(conn: sqlite3.Connection, carpeta: Path | None, ejercicio_id: int) -> tuple[str, bytes]:
+    f = conn.execute("SELECT imagen_sha256, imagen_mime FROM ejercicio WHERE id = ?", (ejercicio_id,)).fetchone()
+    if f is None:
+        raise NoEncontrado(f"No existe el ejercicio {ejercicio_id}.")
+    if not f["imagen_sha256"] or carpeta is None:
+        raise NoEncontrado("Ese ejercicio no tiene imagen.")
+    return f["imagen_mime"], archivos.leer_huella(carpeta, f["imagen_sha256"])
+
+
+def imagen_de_plan(conn: sqlite3.Connection, carpeta: Path | None, plan_id: int, orden: int) -> tuple[str, bytes]:
+    """La imagen tal como se entregó en el plan (aunque luego se cambiara en la biblioteca)."""
+    f = conn.execute("SELECT imagen_sha256, imagen_mime FROM plan_ejercicios_linea WHERE plan_id = ? AND orden = ?",
+                     (plan_id, orden)).fetchone()
+    if f is None:
+        raise NoEncontrado("No existe ese ejercicio en el plan.")
+    if not f["imagen_sha256"] or carpeta is None:
+        raise NoEncontrado("Ese ejercicio no tiene imagen.")
+    return f["imagen_mime"], archivos.leer_huella(carpeta, f["imagen_sha256"])
+
+
 def biblioteca(conn: sqlite3.Connection, todos: bool = False) -> list[dict]:
     """Ejercicios por zona y nombre, con cuántas veces se han dado en un plan."""
     return [dict(f) for f in conn.execute(
         "SELECT e.id, e.nombre, e.zona, e.descripcion, e.series, e.repeticiones, e.activo,"
+        " e.imagen_sha256 IS NOT NULL AS tiene_imagen,"
         " (SELECT COUNT(*) FROM plan_ejercicios_linea l WHERE l.ejercicio_id = e.id) AS usos"
         " FROM ejercicio e WHERE ? OR e.activo = 1 ORDER BY e.activo DESC, IFNULL(e.zona, 'zzz'), e.nombre",
         (int(todos),))]
@@ -110,14 +163,15 @@ def entregar(conn: sqlite3.Connection, cliente_id: int, persona_id: int, titulo:
         filas.append((orden, ej["id"], ej["nombre"], ej["descripcion"], series,
                       _texto(linea.get("repeticiones"), "las repeticiones", 40) or ej["repeticiones"],
                       _texto(linea.get("frecuencia"), "la frecuencia", 60),
-                      _texto(linea.get("nota"), "la nota", 300)))
+                      _texto(linea.get("nota"), "la nota", 300), ej["imagen_sha256"], ej["imagen_mime"]))
     plan_id = conn.execute(
         "INSERT INTO plan_ejercicios (cliente_id, persona_id, momento, titulo, indicaciones) VALUES (?, ?, ?, ?, ?)",
         (cliente_id, persona_id, (momento or datetime.now()).isoformat(timespec="seconds"),
          _texto(titulo, "el título", 80, obligatorio=True), _texto(indicaciones, "las indicaciones", 1000))).lastrowid
     conn.executemany(
         "INSERT INTO plan_ejercicios_linea (plan_id, orden, ejercicio_id, nombre, descripcion, series, repeticiones,"
-        " frecuencia, nota) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", [(plan_id, *f) for f in filas])
+        " frecuencia, nota, imagen_sha256, imagen_mime) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [(plan_id, *f) for f in filas])
     return plan_id
 
 
@@ -130,7 +184,8 @@ def plan(conn: sqlite3.Connection, plan_id: int) -> dict:
         raise NoEncontrado(f"No existe el plan de ejercicios {plan_id}.")
     datos = dict(f)
     datos["lineas"] = [dict(x) for x in conn.execute(
-        "SELECT orden, ejercicio_id, nombre, descripcion, series, repeticiones, frecuencia, nota"
+        "SELECT orden, ejercicio_id, nombre, descripcion, series, repeticiones, frecuencia, nota,"
+        " imagen_sha256 IS NOT NULL AS tiene_imagen"
         " FROM plan_ejercicios_linea WHERE plan_id = ? ORDER BY orden", (plan_id,))]
     return datos
 

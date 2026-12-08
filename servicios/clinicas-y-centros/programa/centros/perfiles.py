@@ -36,6 +36,9 @@ class Sala(_Estricto):
     singular: str
     plural: str
     por_defecto: int = Field(ge=1, le=20)
+    # Veterinaria (VE3): salas que son quirófano. Se crean además de las de `por_defecto`; solo se reservan para
+    # los servicios de quirófano y nunca dos veces a la vez.
+    quirofanos: list[str] = []
 
 
 class ServicioEjemplo(_Estricto):
@@ -44,8 +47,11 @@ class ServicioEjemplo(_Estricto):
     precio_cent: int = Field(ge=0)
     precio_ejemplo: bool
     necesita_sala: bool = True
+    online: bool = False  # por videollamada, con el enlace de quien atiende (PS2)
     exento_iva: bool = False  # propuesta del perfil; el centro la confirma con su asesor fiscal
     consentimiento: str | None = None  # consentimiento que pide (la cita avisa si el cliente no lo tiene firmado)
+    gasta_bono_de: str | None = None  # gasta sesiones del bono de otro servicio del perfil (D4: online → «Revisión»)
+    quirofano: bool = False  # se hace en el quirófano (veterinaria, VE3): ocupa una sala marcada como quirófano
 
     _marcado = field_validator("precio_ejemplo")(classmethod(lambda cls, v: _solo_ejemplo(v)))
 
@@ -74,6 +80,37 @@ class HallazgoTratamiento(_Estricto):
     con_cara: bool = False  # el tratamiento va en la cara del hallazgo (empaste); si no, en la pieza (corona)
 
 
+class PautaEjemplo(_Estricto):
+    """Vacuna o desparasitación de la cartilla (veterinaria) con un intervalo de ejemplo: lo pone cada clínica."""
+    nombre: str
+    tipo: Literal["vacuna", "desparasitacion_interna", "desparasitacion_externa"]
+    especies: list[Literal["perro", "gato", "conejo", "huron", "ave", "roedor", "reptil", "otra"]] = []
+    intervalo_dias: int = Field(ge=7, le=1825)
+    intervalo_ejemplo: bool
+
+    @field_validator("intervalo_ejemplo")
+    @classmethod
+    def _solo_ejemplo(cls, v: bool) -> bool:
+        if not v:
+            raise ValueError("Un perfil solo trae intervalos de ejemplo: intervalo_ejemplo tiene que ser true")
+        return v
+
+
+class ClaseEjemplo(_Estricto):
+    """Tipo de clase de un gimnasio o estudio (fit, FT1) con duración y plazas de ejemplo: las pone cada centro."""
+    nombre: str = Field(min_length=1, max_length=60)
+    duracion_min: int = Field(ge=15, le=240)
+    plazas: int = Field(ge=1, le=200)
+    ejemplo: bool
+
+    @field_validator("ejemplo")
+    @classmethod
+    def _solo_ejemplo(cls, v: bool) -> bool:
+        if not v:
+            raise ValueError("Un perfil solo trae clases de ejemplo: ejemplo tiene que ser true")
+        return v
+
+
 class Perfil(_Estricto):
     sector: str = Field(pattern=r"^[a-z]+$")
     nombre: str
@@ -89,6 +126,10 @@ class Perfil(_Estricto):
     # Dental: qué tratamiento propone cada hallazgo del odontograma al pasarlo al plan (caries → Empaste).
     hallazgo_tratamiento: dict[str, HallazgoTratamiento] = {}
     zonas_fotos: list[str] = []  # zonas que se proponen al subir una foto (dental: sonrisa, arcadas…)
+    pautas: list[PautaEjemplo] = []  # veterinaria: vacunas y desparasitaciones de la cartilla (V1)
+    nota_pautas: str | None = None
+    clases: list[ClaseEjemplo] = []  # fit: tipos de clase de ejemplo (F1)
+    nota_clases: str | None = None
 
     @model_validator(mode="after")
     def _consentimientos_conocidos(self):
@@ -96,6 +137,13 @@ class Perfil(_Estricto):
             if s.consentimiento is not None and s.consentimiento not in self.consentimientos:
                 raise ValueError(f"El servicio «{s.nombre}» pide un consentimiento que el perfil no tiene.")
         nombres = {s.nombre for s in self.servicios}
+        for s in self.servicios:
+            if s.quirofano and (not self.sala.quirofanos or not s.necesita_sala or s.online):
+                raise ValueError(f"El servicio «{s.nombre}» es de quirófano, pero el perfil no tiene quirófano o el"
+                                 " servicio no usa sala.")
+            if s.gasta_bono_de is not None and (s.gasta_bono_de not in nombres or s.gasta_bono_de == s.nombre):
+                raise ValueError(f"El servicio «{s.nombre}» gasta el bono de «{s.gasta_bono_de}», que no es otro"
+                                 " servicio del perfil.")
         for hallazgo, propuesta in self.hallazgo_tratamiento.items():
             if propuesta.servicio not in nombres:
                 raise ValueError(f"El hallazgo «{hallazgo}» propone «{propuesta.servicio}», que no es un servicio"
@@ -190,6 +238,9 @@ def iniciar_centro(
         )
         for nombre_sala in salas:
             conn.execute("INSERT INTO sala (nombre) VALUES (?)", (nombre_sala,))
+        for nombre_q in perfil.sala.quirofanos:  # VE3: el quirófano se añade a las salas (o se marca si ya está)
+            conn.execute("INSERT INTO sala (nombre, quirofano) VALUES (?, 1)"
+                         " ON CONFLICT (nombre) DO UPDATE SET quirofano = 1", (nombre_q,))
         for t in horario:
             conn.execute("INSERT INTO horario (dia_semana, abre, cierra) VALUES (?, ?, ?)",
                          (t.dia_semana, t.abre, t.cierra))
@@ -203,13 +254,25 @@ def iniciar_centro(
             for s in perfil.servicios:
                 conn.execute(
                     "INSERT INTO servicio (nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo,"
-                    " exento_iva, consentimiento) VALUES (?, ?, ?, ?, 1, ?, ?)",
+                    " exento_iva, consentimiento, online, quirofano) VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?)",
                     (s.nombre, s.duracion_min, s.precio_cent, int(s.necesita_sala), int(s.exento_iva),
-                     s.consentimiento),
+                     s.consentimiento, int(s.online), int(s.quirofano)),
                 )
+            for s in perfil.servicios:
+                if s.gasta_bono_de:
+                    conn.execute("UPDATE servicio SET bono_servicio_id = (SELECT id FROM servicio WHERE nombre = ?)"
+                                 " WHERE nombre = ?", (s.gasta_bono_de, s.nombre))
             for pr in perfil.productos:
                 conn.execute(
                     "INSERT INTO producto (nombre, precio_cent, stock_minimo) VALUES (?, ?, ?)",
                     (pr.nombre, pr.precio_cent, pr.stock_minimo),
                 )
+        if "cartilla" in perfil.modulos:  # las pautas hacen falta para apuntar dosis, con ejemplos o sin ellos
+            from .animales import sembrar_pautas
+
+            sembrar_pautas(conn, perfil.pautas)
+        if "clases" in perfil.modulos:  # fit: tipos de clase de ejemplo, que el centro cambia en «Clases»
+            for c in perfil.clases:
+                conn.execute("INSERT INTO clase_tipo (nombre, duracion_min, plazas) VALUES (?, ?, ?)",
+                             (c.nombre, c.duracion_min, c.plazas))
     return perfil

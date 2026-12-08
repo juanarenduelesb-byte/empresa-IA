@@ -1,8 +1,9 @@
 """Arranque del programa: `python -m centros [--demo] [--red] [--puerto N] [--base archivo]`.
 
 Por defecto escucha solo en este ordenador (127.0.0.1). Con `--red` escucha en la red local para que las
-tablets y móviles del centro entren por la wifi; entonces el tráfico va sin cifrar (HTTP), así que solo debe
-usarse en una wifi privada del centro (ver README).
+tablets y móviles del centro entren por la wifi; entonces sirve HTTPS con el certificado de la autoridad propia
+del centro (D0, D-042; ver `certificados.py`), que cada tablet instala desde el QR de Gestión › Tablets y móviles.
+`--sin-https` lo apaga (solo para probar: el tráfico iría sin cifrar).
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import copias, db, demo, perfiles
+from . import certificados, cifrado, copias, db, demo, perfiles
 from .app import crear_app, programar_avisos, programar_copias
 
 PUERTO = 8765
@@ -42,7 +43,8 @@ def argumentos(args: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(prog="python -m centros", description="Programa de gestión de centros (pruebas).")
     p.add_argument("--demo", action="store_true", help="arranca con un centro inventado en una base temporal")
     p.add_argument("--sector", default="peluqueria", choices=perfiles.sectores(), help="sector de la demo")
-    p.add_argument("--red", action="store_true", help="escuchar en la red local (tablets por la wifi)")
+    p.add_argument("--red", action="store_true", help="escuchar en la red local (tablets por la wifi), con HTTPS")
+    p.add_argument("--sin-https", action="store_true", help="con --red, sin HTTPS (solo para probar)")
     p.add_argument("--puerto", type=int, default=PUERTO)
     p.add_argument("--base", type=Path, default=Path("centro.sqlite"), help="archivo de la base (sin --demo)")
     return p.parse_args(args)
@@ -59,29 +61,52 @@ def main(args: list[str] | None = None) -> int:
         print(f"{r['clientes']} clientes y {r['citas']} citas inventadas; hoy es el {r['dia']}. Personas y PIN:")
         for nombre, rol, pin in r["equipo"]:
             print(f"  {nombre:<18} {rol:<12} PIN {pin}")
+        if r.get("socio_demo"):  # fit: página de reservas de los socios
+            s = r["socio_demo"]
+            print(f"Página de los socios: /socios · {s['nombre']}: código {s['codigo']}, PIN {s['pin']}")
     else:
         previa = copias.antes_de_actualizar(a.base)  # antes de migrar, por si la actualización sale mal
         if previa:
             print(f"Copia antes de actualizar: {previa['nombre']}")
+        nueva = not cifrado.archivo_de_clave(a.base).is_file()
         conn = db.abrir(a.base, hilos=True)
         archivos = carpeta_archivos(a.base)
+        clave = cifrado.clave_de_base(a.base)  # se crea al instalar (primer arranque)
+        if nueva:
+            print("Clave de las copias del centro (imprímela y guárdala fuera del ordenador; también en Gestión ›"
+                  " Copias):")
+            print(f"  {cifrado.texto_de(clave)}")
         print(f"Base del centro: {a.base.resolve()}")
         print(f"Fotos y documentos de las fichas: {archivos.resolve()}")
     host = host_para(a.red)
-    print(f"Abre http://127.0.0.1:{a.puerto}/ en este ordenador.")
+    https = a.red and not a.sin_https
+    tls = {}
+    if https:
+        ip = ip_local()
+        centro = conn.execute("SELECT nombre FROM centro").fetchone()
+        base = ruta if a.demo else a.base
+        tls = certificados.preparar(base, centro[0] if centro else "el centro", ip)
+    esquema = "https" if https else "http"
+    print(f"Abre {esquema}://127.0.0.1:{a.puerto}/ en este ordenador.")
     direccion = None
     if a.red:
         ip = ip_local()
-        direccion = f"http://{ip}:{a.puerto}/" if ip else None
-        print(f"En tablets y móviles de la misma wifi: http://{ip or 'IP-DE-ESTE-ORDENADOR'}:{a.puerto}/")
+        direccion = f"{esquema}://{ip}:{a.puerto}/" if ip else None
+        print(f"En tablets y móviles de la misma wifi: {esquema}://{ip or 'IP-DE-ESTE-ORDENADOR'}:{a.puerto}/")
         print("O en Gestión › Tablets y móviles, apunta con la cámara de la tablet al código QR.")
-        print("Aviso: en la red local el tráfico va sin cifrar. Úsalo solo en la wifi privada del centro.")
+        if https:
+            print(f"HTTPS con la autoridad del centro ({tls['autoridad']}): instálala en cada tablet desde el primer"
+                  " QR de Gestión › Tablets y móviles, y en este ordenador si el navegador avisa.")
+        else:
+            print("Aviso: sin HTTPS el tráfico va sin cifrar. Úsalo solo para probar.")
     import uvicorn
 
-    app = crear_app(conn, carpeta_archivos=archivos, direccion_red=direccion)
+    app = crear_app(conn, carpeta_archivos=archivos, direccion_red=direccion,
+                    autoridad=tls.get("autoridad"))
     programar_avisos(app)  # los avisos del día se preparan solos (y los de correo salen en modo de prueba)
     programar_copias(app)  # copia de cada noche a la carpeta elegida en Gestión › Copias (la demo, junto a su base)
-    uvicorn.run(app, host=host, port=a.puerto, log_level="warning")
+    ssl = {"ssl_certfile": str(tls["certificado"]), "ssl_keyfile": str(tls["clave"])} if tls else {}
+    uvicorn.run(app, host=host, port=a.puerto, log_level="warning", **ssl)
     return 0
 
 

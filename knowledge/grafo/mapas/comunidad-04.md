@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 4
-miembros: 74
-cohesion: 0.17
+miembros: 75
+cohesion: 0.16
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 4 · processes/runbooks · Auditoría de agentes y habilidades frente a los procesos (M-040) y Catálogo de procesos P01–P38
 
-74 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
+75 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
 
 ## Documentos
 
@@ -31,9 +31,10 @@ tags:
 - [[knowledge/comercial/README|Comercial y clientes]]
 - [[processes/definitions/README|Definiciones ejecutables]]
 - [[precedents/plantilla-incidente|Incidente: <título>]]
-- [[processes/runbooks/caida-proveedor-ia|Caída del proveedor de IA]]
-- [[processes/runbooks/workflow-fallido|Workflow bloqueado o fallido]]
 - [[processes/runbooks/credencial-comprometida|Credencial comprometida]]
+- [[processes/runbooks/caida-proveedor-ia|Caída del proveedor de IA]]
+- [[processes/runbooks/restauracion|Restauración de copias]]
+- [[processes/runbooks/workflow-fallido|Workflow bloqueado o fallido]]
 - [[precedents/incidents/2026-11-pr1-fusionado-antes-del-ultimo-push|Incidente: PR #1 fusionado antes del último push]]
 - [[knowledge/plantillas/ficha-investigacion|Investigación: <pregunta>]]
 

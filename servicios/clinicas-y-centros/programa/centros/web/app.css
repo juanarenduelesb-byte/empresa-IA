@@ -116,6 +116,7 @@ header nav button::before {
   -webkit-mask: var(--icono) center / contain no-repeat; mask: var(--icono) center / contain no-repeat;
 }
 header nav button[data-vista="hoy"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>'); }
+header nav button[data-vista="clases"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14.5 14.2c.8-.3 1.6-.5 2.5-.5 2.8 0 5 2.2 5 5"/></svg>'); }
 header nav button[data-vista="agenda"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>'); }
 header nav button[data-vista="clientes"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7M16 4.5a4 4 0 0 1 0 7M22 21c0-3-1.8-5.6-4.5-6.6"/></svg>'); }
 header nav button[data-vista="caja"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M2 11h20M6 15h4"/></svg>'); }
@@ -405,6 +406,7 @@ dialog[open] { animation: aparecer .16s ease-out; }
 .acciones { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
 #aviso { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--tinta); color: var(--fondo); padding: 12px 20px; border-radius: 12px; z-index: 10; max-width: 90vw; box-shadow: var(--sombra); font-size: .92rem; }
 #aviso.error { background: var(--peligro); color: #fff; }
+#aviso.atencion { background: var(--aviso-claro); color: var(--aviso); border: 1px solid var(--aviso); }
 
 /* Piezas comunes de la versión pulida */
 .tenue { color: var(--tenue); }
@@ -548,9 +550,19 @@ dl.datos-cita dd { margin: 0; font-variant-numeric: tabular-nums; }
 .mover-cita h3 { font-size: .9rem; color: var(--suave); font-weight: 600; }
 .botones-mover { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
 .botones-mover button { min-height: 36px; padding: 4px 12px; font-size: .86rem; }
-.mover-cita .fila label { flex: 1; min-width: 140px; margin-bottom: 0; }
-.mover-cita .fila label:first-child { flex: 1.6; min-width: 210px; }
+/* Rejilla: el día y la hora en una línea; debajo Profesional, sala y «Mover», con los campos alineados abajo. */
+.mover-cita .fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+.mover-cita .fila > .campo { grid-column: 1 / -1; min-width: 0; margin-bottom: 0; }
+.mover-cita .campo-fecha-hora { flex-wrap: nowrap; }
+.mover-cita .campo-fecha-hora .campo-fecha { flex: 1 1 auto; }
+.mover-cita .fila label { min-width: 0; margin-bottom: 0; }
+.mover-cita .fila label:only-of-type { grid-column: span 2; }
 .mover-cita .fila button { margin-bottom: 0; }
+@media (max-width: 560px) {
+  .mover-cita .fila { grid-template-columns: minmax(0, 1fr); }
+  .mover-cita .fila label:only-of-type { grid-column: auto; }
+  .mover-cita .campo-fecha-hora { flex-wrap: wrap; }
+}
 dialog:has(.lista-huecos), dialog:has(.mover-cita) { width: min(640px, 94vw); }
 .lista-huecos { margin-top: 16px; }
 .dia-huecos { margin-bottom: 14px; }
@@ -918,6 +930,11 @@ dialog:has(.dialogo-firma) { width: min(720px, 96vw); }
 .documento-consentimiento .datos-documento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; background: var(--fondo); border-radius: 10px; padding: 12px 14px; margin: 0 0 16px; }
 .documento-consentimiento .datos-documento dt { font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
 .documento-consentimiento .datos-documento dd { margin: 2px 0 0; font-weight: 500; }
+/* Autorización de una intervención (VE3): el animal y la cita que se autorizan, encima del texto. */
+.dialogo-firma dl.intervencion { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; background: var(--acento-claro); border-radius: 10px; padding: 12px 14px; margin: 4px 0 12px; }
+.dialogo-firma dl.intervencion dt { font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
+.dialogo-firma dl.intervencion dd { margin: 2px 0 0; font-weight: 500; }
+@media (max-width: 900px) { .dialogo-firma dl.intervencion { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .titulo-texto-firmado { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin: 0 0 6px; }
 .texto-firmado { white-space: pre-wrap; font-size: .92rem; line-height: 1.6; border: 1px solid var(--linea); border-radius: 10px; padding: 14px 16px; }
 .bloque-firma { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 18px 0 10px; }
@@ -1169,6 +1186,7 @@ button.pequeno-boton { min-height: 32px; padding: 4px 12px; font-size: .84rem; }
 #aviso .accion-aviso { background: none; border: 0; color: #A9A9FF; font-weight: 600; min-height: 32px; padding: 4px 6px; border-radius: 8px; }
 #aviso .accion-aviso:hover { background: rgba(255, 255, 255, .1); text-decoration: underline; }
 #aviso.error .accion-aviso { color: #fff; }
+#aviso.atencion .accion-aviso { color: var(--aviso); }
 button.ocupado { position: relative; color: transparent !important; cursor: progress; }
 button.ocupado::after { content: ""; position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-color: var(--tenue); border-right-color: transparent; animation: girar .7s linear infinite; }
 button:not(.secundario):not(.enlace):not(.icono).ocupado::after { border-color: #fff; border-right-color: transparent; }
@@ -1263,6 +1281,32 @@ dialog:has(.form-plan-ejercicios) { width: min(760px, 96vw); }
 .cabeza-ejercicio .cuanto { font-weight: 600; color: var(--acento-tinta); font-variant-numeric: tabular-nums; }
 .ejercicios-doc p { margin: 4px 0 0; line-height: 1.5; }
 .nota-ejercicio { color: var(--aviso); font-weight: 500; }
+/* Imagen de cada ejercicio (D5): en la hoja, a la derecha del texto; en la biblioteca, en tarjetas con miniatura. */
+.ejercicios-doc > li.con-imagen { grid-template-columns: 32px minmax(0, 1fr) 150px; }
+.imagen-ejercicio-doc { width: 150px; height: 112px; object-fit: contain; border-radius: 10px; border: 1px solid var(--linea); background: #fff; }
+.miniatura-ejercicio { width: 64px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid var(--linea); background: #fff; flex: 0 0 auto; }
+.sin-imagen { display: grid; place-items: center; font-size: .72rem; color: var(--tenue); background: var(--fondo); border-style: dashed; text-align: center; }
+.ejercicio.con-imagen label.casilla > span { flex: 1 1 auto; }
+.ejercicio label.casilla .miniatura-ejercicio { margin-left: auto; }
+.zona-biblio + .zona-biblio { margin-top: 16px; }
+.zona-biblio h3 { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); font-weight: 600; margin: 0 0 8px; }
+.rejilla-ejercicios { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.ejercicio-biblio { display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px; min-height: 0; border: 1px solid var(--linea); border-radius: 12px; background: var(--papel); color: var(--tinta); font-weight: 400; }
+.ejercicio-biblio:hover { border-color: var(--acento); background: var(--papel); }
+.ejercicio-biblio .texto-ejercicio { display: flex; flex-direction: column; gap: 2px; min-width: 0; align-items: flex-start; }
+.ejercicio-biblio .texto-ejercicio strong { overflow-wrap: anywhere; }
+.ejercicio-biblio.retirado { opacity: .7; }
+.ejercicio-biblio.retirado .miniatura-ejercicio { filter: grayscale(1); }
+dialog:has(.form-ejercicio) { width: min(760px, 96vw); }
+.ejercicio-con-imagen { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; align-items: start; }
+.columna-imagen { display: grid; gap: 8px; }
+.columna-imagen .acciones-fila { display: flex; gap: 6px; flex-wrap: wrap; }
+.imagen-ejercicio-grande { width: 220px; height: 165px; object-fit: contain; border-radius: 12px; border: 1px solid var(--linea); background: #fff; }
+@media (max-width: 640px) {
+  .ejercicio-con-imagen { grid-template-columns: minmax(0, 1fr); }
+  .ejercicios-doc > li.con-imagen { grid-template-columns: 32px minmax(0, 1fr); }
+  .ejercicios-doc > li.con-imagen .imagen-ejercicio-doc { grid-column: 2; }
+}
 .indicaciones-doc { background: var(--fondo); border-radius: 10px; padding: 12px 14px; }
 @media print {
   .num-ejercicio { background: none; color: #000; border: 1.5px solid #000; }
@@ -1272,3 +1316,184 @@ dialog:has(.form-plan-ejercicios) { width: min(760px, 96vw); }
 .cabeza-plan { display: flex; flex-direction: column; gap: 2px; }
 .grafica-dolor svg { max-height: 240px; }
 .bloque-ejercicios .acciones-fila a.boton, .documento-ejercicios ~ .acciones a.boton { min-height: 40px; display: inline-flex; align-items: center; padding: 0 16px; font-size: .95rem; }
+
+/* D0: clave de las copias, para leerla e imprimirla sin confundir letras */
+.clave-copias .clave { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 1.15rem; letter-spacing: .06em; word-break: break-word; padding: .75rem 1rem; border: 1px dashed var(--linea); border-radius: 8px; }
+@media print { .clave-copias .clave { font-size: 14pt; border-color: #000; } }
+
+/* Psicología: notas confidenciales (D1, PS1) */
+.bloque-confidencial .candado { margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; background: var(--acento-claro); color: var(--acento-tinta); }
+.bloque-confidencial.bloqueado p { margin: 0 0 8px; }
+
+/* Psicología II (D2): videollamada, tareas para casa y consentimientos de menores */
+.videollamada { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; background: var(--acento-claro); border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; }
+.videollamada > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.videollamada strong { color: var(--acento-tinta); }
+.videollamada .enlace-video { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.videollamada a.boton { min-height: 36px; display: inline-flex; align-items: center; padding: 0 14px; text-decoration: none; }
+.videollamada.sin-enlace { background: var(--aviso-claro); }
+.videollamada.sin-enlace strong, .videollamada.sin-enlace .icono-video { color: var(--aviso); }
+.icono-video { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--papel); color: var(--acento-tinta); font-size: .9rem; }
+@media (max-width: 640px) { .videollamada { grid-template-columns: 34px minmax(0, 1fr); } .videollamada > :last-child:not(div) { grid-column: 1 / -1; } }
+.texto-tarea { white-space: pre-line; line-height: 1.5; margin: 6px 0 10px; }
+.bloque-tareas .acciones-fila a.boton, .documento-tarea ~ .acciones a.boton { min-height: 40px; display: inline-flex; align-items: center; padding: 0 16px; font-size: .95rem; }
+.texto-tarea-doc { white-space: pre-line; line-height: 1.6; font-size: 1.02rem; margin: 0 0 16px; }
+.hueco-escribir { min-height: 180px; border: 1px dashed var(--linea); border-radius: 10px; padding: 8px 12px; margin: 0 0 16px; }
+@media print { .hueco-escribir { border-color: #999; min-height: 320px; } }
+.bloque-menores .firmante { border-top: 1px solid var(--linea-suave); padding-top: 12px; margin-top: 12px; }
+.bloque-menores .alerta.suave { margin-top: 0; }
+
+/* Nutrición I (D3): mediciones con IMC y objetivo, y planes de dieta con menú semanal */
+.cifras-medidas { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 8px 0 12px; }
+.cifra-medida { border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; min-width: 0; background: var(--papel); }
+.cifra-medida strong { font-size: 1.45rem; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.cifra-medida strong small { font-size: .85rem; font-weight: 500; color: var(--tenue); }
+.cifra-medida.elegida { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
+.cifra-medida .pastilla { align-self: flex-start; white-space: normal; }
+.objetivo-nutricion { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--fondo); border-radius: 12px; padding: 10px 12px; margin: 0 0 12px; }
+.objetivo-nutricion > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.objetivo-nutricion > button { flex: 0 0 auto; }
+.grafica-medida .objetivo { stroke: var(--suave); stroke-width: 2; stroke-dasharray: 8 6; }
+.grafica-medida .objetivo-texto { fill: var(--suave); font-weight: 600; }
+.grafica-medida .cifra-dolor { color: var(--tinta); }
+.tabla-medidas td, .tabla-medidas th { white-space: nowrap; }
+.tabla-medidas .nota-medida { display: block; white-space: normal; max-width: 240px; }
+.form-medicion .grupo-medidas { border: 1px solid var(--linea); border-radius: 12px; padding: 8px 12px 4px; margin: 0 0 12px; min-width: 0; }
+.form-medicion .grupo-medidas legend { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); font-weight: 600; padding: 0 6px; }
+.rejilla-medidas { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0 12px; }
+.rejilla-medidas input { font-variant-numeric: tabular-nums; }
+.menu-hoy { border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px; margin: 8px 0 10px; }
+.menu-hoy > span { text-transform: uppercase; letter-spacing: .05em; font-weight: 600; font-size: .74rem; }
+.menu-hoy dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 6px 0 0; }
+.menu-hoy dt { color: var(--suave); font-size: .88rem; }
+.menu-hoy dd { margin: 0; }
+.bloque-dietas .acciones-fila a.boton, .documento-dieta ~ .acciones a.boton { min-height: 40px; display: inline-flex; align-items: center; padding: 0 16px; font-size: .95rem; }
+dialog:has(.form-dieta), dialog:has(.documento-dieta) { width: min(860px, 96vw); }
+.form-dieta .fila label { flex: 1 1 220px; }
+.dias-menu { margin: 0 0 10px; }
+.dias-menu .chip.con-menu::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--acento); margin-left: 6px; display: inline-block; vertical-align: middle; }
+.dias-menu .chip.activa.con-menu::after { background: var(--papel); }
+.editor-dia { border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px 2px; margin: 0 0 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 12px; }
+.editor-dia > .acciones-fila { grid-column: 1 / -1; }
+.editor-dia textarea { min-height: 60px; }
+.plantilla-acciones:empty { display: none; }
+.plantilla-acciones details { flex-basis: 100%; }
+.plantilla-acciones ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+.menu-doc { font-size: .88rem; margin: 0 0 16px; table-layout: fixed; min-width: 640px; }
+.menu-doc th, .menu-doc td { border: 1px solid var(--linea); padding: 8px; vertical-align: top; text-align: left; line-height: 1.4; }
+.menu-doc thead th { background: var(--fondo); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); }
+.menu-doc tbody th { width: 92px; background: var(--fondo); }
+@media (max-width: 640px) { .objetivo-nutricion { flex-direction: column; align-items: stretch; } }
+@media print {
+  .menu-doc { min-width: 0; font-size: 9pt; }
+  .menu-doc th, .menu-doc td { border-color: #999; padding: 5px; }
+  .menu-doc thead th, .menu-doc tbody th { background: none; color: #000; }
+  .documento-dieta .tabla-desliza { overflow: visible; }
+}
+.confirma-en-linea { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* Próxima revisión (D4, NU4) */
+.bloque-revision .cifra-revision { margin: 2px 0 6px; font-size: 1.05rem; }
+.bloque-revision .cifra-revision strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.estado-revision { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 6px; padding: 8px 12px; border-radius: 10px; background: var(--linea-suave); color: var(--suave); }
+.estado-revision.ok { background: var(--ok-claro); color: var(--ok); }
+.estado-revision.atencion { background: var(--aviso-claro); color: var(--aviso); }
+.estado-revision .enlace { margin-left: auto; min-height: 40px; }
+.elegir-revision { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.semanas-revision .chip { min-height: 40px; }
+.elegir-revision .otra-fecha { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.elegir-revision .campo-fecha { width: auto; flex: 0 1 360px; }
+.elegir-revision .campo-fecha .f-mes { min-width: 130px; }
+.elegir-revision .campo-fecha .f-dia { flex-basis: 92px; width: 92px; }
+
+/* D5: historial del programa anterior en la ficha */
+.lista-anterior { list-style: none; margin: 8px 0 0; padding: 0; max-height: 320px; overflow-y: auto; }
+.lista-anterior li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--linea-suave); }
+.lista-anterior li > span:first-child { display: flex; flex-direction: column; min-width: 0; }
+.lista-anterior .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- veterinaria (V1): animales del cliente, peso, cartilla y «Vacunas de este mes» ---------- */
+.bloque-animales { display: flex; flex-direction: column; gap: 16px; }
+.bloque-animales > .tarjeta { margin-bottom: 0; }
+.lista-animales { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.tarjeta-animal { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; text-align: left; padding: 12px 14px; border: 1px solid var(--linea); border-radius: 12px; background: var(--papel); color: var(--tinta); cursor: pointer; min-height: 64px; }
+.tarjeta-animal:hover { border-color: var(--acento); }
+.tarjeta-animal.elegido { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); background: var(--acento-claro); }
+.tarjeta-animal.de-baja { opacity: .7; }
+.tarjeta-animal > .pastilla, .tarjeta-animal > .aviso-mini { grid-column: 2; justify-self: start; white-space: normal; }
+.datos-animal { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.datos-animal strong { font-size: 1.02rem; }
+.icono-especie { font-size: 1.6rem; line-height: 1; grid-row: span 3; align-self: start; }
+.icono-especie.grande { font-size: 2.4rem; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; background: var(--acento-claro); }
+.cabecera-animal { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: start; margin-bottom: 0; }
+.cabecera-animal h2 { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 2px; font-size: 1.3rem; }
+.cabecera-animal .alerta { margin: 6px 0 0; }
+.datos-animal-lista { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 10px 0 0; font-size: .9rem; }
+.datos-animal-lista dt { color: var(--tenue); }
+.datos-animal-lista dd { margin: 0; }
+.cifra-chip { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.detalle-animal { display: flex; flex-direction: column; gap: 16px; }
+.lista-proximas { list-style: none; margin: 0; padding: 0; }
+.lista-proximas li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--linea-suave); }
+.lista-proximas li:last-child { border-bottom: 0; }
+.lista-proximas li > div:first-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cuando-dosis { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; text-align: right; }
+.cuando-dosis .boton { margin-top: 2px; }
+.lista-visitas { list-style: none; margin: 0; padding: 0; font-size: .92rem; }
+.lista-visitas li { padding: 6px 0; border-bottom: 1px solid var(--linea-suave); }
+.lista-visitas li:last-child { border-bottom: 0; }
+.columna-hoy { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.columna-hoy > .tarjeta { margin-bottom: 0; }
+.vacunas-mes .titulo-bloque { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.form-dosis .casilla, .form-animal .casilla { align-self: end; min-height: 44px; }
+@media (max-width: 760px) {
+  .cabecera-animal { grid-template-columns: auto minmax(0, 1fr); }
+  .cabecera-animal .acciones-cabecera { grid-column: 1 / -1; }
+  .lista-proximas li { grid-template-columns: 1fr; }
+  .cuando-dosis { align-items: flex-start; text-align: left; }
+}
+.acciones-fila input.corto { width: 90px; }
+tr.retirado { opacity: .6; }
+
+/* --- Fit (F1): clases, reservas y página de los socios --- */
+.semana-clases { display: grid; grid-template-columns: repeat(var(--dias, 7), minmax(0, 1fr)); gap: 10px; }
+.dia-clases h3 { font-size: .85rem; color: var(--suave); font-weight: 600; margin: 0 0 8px; text-transform: capitalize; }
+.dia-clases.es-hoy h3 { color: var(--acento-tinta); }
+.clase-tarjeta { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100%; text-align: left; margin-bottom: 8px;
+  background: var(--papel); color: var(--tinta); border: 1px solid var(--linea); border-left: 4px solid var(--acento); border-radius: 10px; padding: 10px 12px; min-height: 0; font-weight: 400; }
+.clase-tarjeta:hover { background: var(--fondo); border-color: var(--tenue); border-left-color: var(--acento); }
+.clase-tarjeta.llena { border-left-color: var(--aviso); }
+.clase-tarjeta.anulada { border-left-color: var(--linea); opacity: .6; }
+.clase-tarjeta.anulada strong { text-decoration: line-through; }
+.clase-tarjeta.terminada { border-left-color: var(--linea); }
+.clase-tarjeta .hora { font-variant-numeric: tabular-nums; font-size: .82rem; color: var(--suave); }
+.ocupacion { height: 6px; border-radius: 99px; background: var(--linea-suave); overflow: hidden; }
+.ocupacion > span { display: block; height: 100%; background: var(--acento); border-radius: 99px; }
+.clase-tarjeta.llena .ocupacion > span { background: var(--aviso); }
+.fila-clase-pie { display: flex; justify-content: space-between; gap: 6px; align-items: center; font-size: .8rem; color: var(--suave); font-variant-numeric: tabular-nums; }
+.lista-reservas { list-style: none; padding: 0; margin: 0 0 16px; }
+.lista-reservas li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--linea-suave); flex-wrap: wrap; }
+.lista-reservas li > .quien { flex: 1; min-width: 160px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.lista-reservas .quien button.enlace { text-align: left; font-weight: 600; }
+.lista-reservas .subio { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+.botones-asistencia { display: flex; gap: 6px; }
+.botones-asistencia button { min-height: 44px; min-width: 88px; }
+.botones-asistencia button[aria-pressed="true"].vino { background: var(--ok); border-color: var(--ok); color: #fff; }
+.botones-asistencia button[aria-pressed="true"].no-vino { background: var(--peligro); border-color: var(--peligro); color: #fff; }
+.tabla-horario td, .tabla-horario th { white-space: nowrap; }
+@media (max-width: 1100px) { .semana-clases { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } }
+body.socios main { max-width: 640px; padding: 16px; }
+.cab-socio { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.cab-socio > div { display: flex; flex-direction: column; }
+.entrar-socio { display: flex; flex-direction: column; gap: 12px; }
+.entrar-socio label { display: flex; flex-direction: column; gap: 6px; font-weight: 500; }
+.entrar-socio input { min-height: 48px; padding: 8px 12px; border: 1px solid var(--linea); border-radius: 10px; background: var(--papel); font-size: 1.1rem; letter-spacing: .08em; }
+.dias-socio { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+.dias-socio button { flex: none; min-height: 40px; text-transform: capitalize; }
+.lista-socio { list-style: none; margin: 0; padding: 0; }
+.clase-socio { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--linea-suave); }
+.clase-socio:last-child { border-bottom: 0; }
+.clase-socio .hora-socio { display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
+.clase-socio .datos-socio { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; min-width: 0; }
+.clase-socio.anulada strong { text-decoration: line-through; color: var(--tenue); }
+.clase-socio button { min-height: 44px; }

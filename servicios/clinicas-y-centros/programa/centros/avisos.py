@@ -7,6 +7,8 @@
 Reglas:
 - Recordatorio: citas pendientes de mañana. Es parte del servicio y no pide aceptar comunicaciones
   comerciales (hipótesis: que lo confirme el abogado antes de vender).
+- Recordatorio de una sesión online (PS2): lleva el enlace de videollamada de quien atiende, con el hueco
+  {videollamada} o, si el texto del centro no lo pone, al final.
 - Cumpleaños, sin venir y reseña son comerciales: solo a quien tiene `acepta_comunicaciones`.
 - Cumpleaños: el día del cumpleaños; quien nació un 29 de febrero, el 28 en los años no bisiestos.
 - Sin venir: la última cita hecha fue hace `dias` o más (60 por defecto) y no tiene ninguna cita pendiente
@@ -19,6 +21,9 @@ Reglas:
   día que se abra (uno por tanda de `dias`).
 - Reseña con enlace (B3): el texto lleva `{enlace}`, el de la ficha del centro en Google; sin enlace no se
   enciende.
+- Revisión (D4, NU4): `dias` antes (3 por defecto) de la próxima revisión apuntada en la ficha, a quien no tiene
+  ninguna cita después de apuntarla (`revisiones.py`). Parte del servicio, como el recordatorio. Uno por
+  revisión apuntada.
 - Por correo (B3): cada tipo puede mandarse también por correo a quien tiene correo. Hoy solo existe el modo
   de prueba (`correo.py`): el correo se compone entero y se guarda en la bandeja del programa, sin salir.
 - Generar dos veces el mismo día no duplica nada (cada aviso tiene una clave única).
@@ -31,10 +36,11 @@ import re
 import sqlite3
 from datetime import date, datetime, timedelta
 
+from . import revisiones
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 
-TIPOS = ("recordatorio", "cumpleanos", "sin_venir", "resena", "sin_cobrar")
+TIPOS = ("recordatorio", "cumpleanos", "sin_venir", "resena", "sin_cobrar", "revision")
 ESTADOS = ("preparado", "hecho_a_mano", "descartado", "enviado")
 DIAS_SIN_COBRAR = 90  # más atrás no se reclama desde aquí
 
@@ -48,21 +54,31 @@ TEXTOS = {
               "{enlace}",
     "sin_cobrar": "Hola, {nombre}. En {centro} nos consta pendiente de pago tu visita del {dia} "
                   "({servicio}, {importe}). Puedes pagarlo en tu próxima visita o escribirnos y te decimos cómo.",
+    "revision": "Hola, {nombre}. Hacia el {dia} te toca la revisión en {centro}. Escríbenos o llámanos y te "
+                "damos hora.",
 }
 HUECOS = {
-    "recordatorio": ("nombre", "centro", "servicio", "hora", "dia"),
+    "recordatorio": ("nombre", "centro", "servicio", "hora", "dia", "videollamada"),
     "cumpleanos": ("nombre", "centro"),
     "sin_venir": ("nombre", "centro"),
     "resena": ("nombre", "centro", "enlace"),
     "sin_cobrar": ("nombre", "centro", "dia", "servicio", "importe"),
+    "revision": ("nombre", "centro", "dia", "profesional"),
 }
-CON_DIAS = ("sin_venir", "resena", "sin_cobrar")
+CON_DIAS = ("sin_venir", "resena", "sin_cobrar", "revision")
 _HUECO = re.compile(r"\{([^{}]*)\}")
 
 
 def componer(plantilla: str, valores: dict[str, str]) -> str:
     """Rellena los huecos {nombre}, {centro}… Solo sustituye los conocidos (nada de `format`)."""
     return _HUECO.sub(lambda m: valores.get(m.group(1), m.group(0)), plantilla)
+
+
+def con_videollamada(texto: str, plantilla: str | None, enlace: str | None) -> str:
+    """Sesión online (PS2): si el texto del centro no pone el enlace con {videollamada}, se añade al final."""
+    if not enlace or "{videollamada}" in (plantilla or TEXTOS["recordatorio"]):
+        return texto
+    return f"{texto} Es por videollamada: entra desde aquí unos minutos antes, {enlace}"
 
 
 def validar_texto(tipo: str, texto: str) -> str:
@@ -135,7 +151,7 @@ def cambiar_config(conn: sqlite3.Connection, tipo: str, activo: bool | None = No
             conn.execute("UPDATE aviso_config SET por_correo = ? WHERE tipo = ?", (int(bool(por_correo)), tipo))
         if dias is not None:
             if tipo not in CON_DIAS:
-                raise DatoNoValido("Solo «sin venir», «reseña» y «sin cobrar» tienen días.")
+                raise DatoNoValido("Solo «sin venir», «reseña», «sin cobrar» y «revisión» tienen días.")
             if isinstance(dias, bool) or not 1 <= dias <= 730:
                 raise DatoNoValido("Los días van de 1 a 730.")
             conn.execute("UPDATE aviso_config SET dias = ? WHERE tipo = ?", (dias, tipo))
@@ -191,13 +207,17 @@ def generar(conn: sqlite3.Connection, hoy: date) -> list[int]:
         if "recordatorio" in activos:
             manana = (hoy + timedelta(days=1)).isoformat()
             for c in conn.execute(
-                "SELECT ci.id AS cita_id, ci.inicio, se.nombre AS servicio, cl.* FROM cita ci"
+                "SELECT ci.id AS cita_id, ci.inicio, se.nombre AS servicio,"
+                " CASE WHEN se.online = 1 THEN pe.enlace_video END AS videollamada, cl.* FROM cita ci"
                 " JOIN cliente cl ON cl.id = ci.cliente_id JOIN servicio se ON se.id = ci.servicio_id"
+                " JOIN persona pe ON pe.id = ci.persona_id"
                 " WHERE ci.estado = 'pendiente' AND substr(ci.inicio, 1, 10) = ? ORDER BY ci.inicio", (manana,)
             ).fetchall():
                 texto = _texto(activos, "recordatorio", {
                     "nombre": c["nombre"], "centro": nombre_centro, "servicio": c["servicio"],
-                    "hora": c["inicio"][11:16], "dia": f"{manana[8:10]}/{manana[5:7]}/{manana[:4]}"})
+                    "hora": c["inicio"][11:16], "dia": f"{manana[8:10]}/{manana[5:7]}/{manana[:4]}",
+                    "videollamada": c["videollamada"] or ""})
+                texto = con_videollamada(texto, activos["recordatorio"]["texto"], c["videollamada"])
                 nuevos.append(_preparar(conn, "recordatorio", f"recordatorio:{c['cita_id']}:{c['inicio']}", c, dia,
                                         texto, c["cita_id"]))
 
@@ -246,6 +266,14 @@ def generar(conn: sqlite3.Connection, hoy: date) -> list[int]:
                     "dia": f"{c['dia'][8:10]}/{c['dia'][5:7]}/{c['dia'][:4]}", "importe": euros(c["precio_cent"])})
                 nuevos.append(_preparar(conn, "sin_cobrar", f"sin_cobrar:{c['cita_id']}:{tanda}", c, dia, texto,
                                         c["cita_id"]))
+
+        if "revision" in activos:
+            for c in revisiones.por_avisar(conn, hoy, activos["revision"]["dias"] or 3):
+                d = c["para_dia"]
+                texto = _texto(activos, "revision", {
+                    "nombre": c["nombre"], "centro": nombre_centro, "dia": f"{d[8:10]}/{d[5:7]}/{d[:4]}",
+                    "profesional": c["con_persona"] or ""})
+                nuevos.append(_preparar(conn, "revision", f"revision:{c['revision_id']}", c, dia, texto))
     return [n for n in nuevos if n is not None]
 
 

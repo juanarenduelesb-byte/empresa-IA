@@ -1,0 +1,22 @@
+{
+  "sector": "psicologia",
+  "nombre": "Centro de psicología",
+  "sala": {"singular": "sala", "plural": "salas", "por_defecto": 2},
+  "agenda_por": "profesional_y_sala",
+  "nota_precios": "Precios inventados para la demo. Cada centro pone los suyos.",
+  "nota_iva": "Propuesta sin revisar: la asistencia sanitaria que presta un psicólogo con habilitación sanitaria (psicólogo general sanitario o especialista en psicología clínica) va exenta de IVA; otros servicios, como la orientación o el coaching, pueden no estarlo. Cada centro lo confirma con su asesor fiscal.",
+  "servicios": [
+    {"nombre": "Primera consulta", "duracion_min": 50, "precio_cent": 6000, "precio_ejemplo": true, "necesita_sala": true, "exento_iva": true, "consentimiento": "Tratamiento psicológico"},
+    {"nombre": "Sesión de seguimiento", "duracion_min": 50, "precio_cent": 5500, "precio_ejemplo": true, "necesita_sala": true, "exento_iva": true, "consentimiento": "Tratamiento psicológico"},
+    {"nombre": "Terapia de pareja", "duracion_min": 50, "precio_cent": 7000, "precio_ejemplo": true, "necesita_sala": true, "exento_iva": true, "consentimiento": "Tratamiento psicológico"},
+    {"nombre": "Sesión online", "duracion_min": 50, "precio_cent": 5500, "precio_ejemplo": true, "necesita_sala": false, "online": true, "exento_iva": true, "consentimiento": "Terapia online"}
+  ],
+  "productos": [],
+  "campos_ficha": [
+    {"clave": "ocupacion", "etiqueta": "Ocupación", "tipo": "texto"},
+    {"clave": "derivado_por", "etiqueta": "Viene de parte de", "tipo": "texto"},
+    {"clave": "contacto_preferido", "etiqueta": "Cómo prefiere que le contactemos", "tipo": "opcion", "opciones": ["Teléfono", "WhatsApp", "Correo", "Solo en consulta"]}
+  ],
+  "modulos": ["agenda", "clientes", "bonos", "caja", "consentimientos", "avisos", "historia_clinica", "notas_confidenciales", "videollamada", "tareas"],
+  "consentimientos": ["Tratamiento psicológico", "Tratamiento psicológico de menores", "Terapia online", "Comunicaciones comerciales"]
+}

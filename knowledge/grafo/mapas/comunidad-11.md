@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 11
-miembros: 32
-cohesion: 0.37
+miembros: 33
+cohesion: 0.35
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 11 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Flujo ceo
 
-32 nodos agrupados por el algoritmo de Louvain. Cohesión 0.37.
+33 nodos agrupados por el algoritmo de Louvain. Cohesión 0.35.
 
 ## Documentos
 
@@ -44,4 +44,5 @@ tags:
 - [[docs/04-motor-de-conocimiento|Motor de conocimiento]]
 - [[docs/atlas/13-ciclo-dato|13 · Ciclo de vida de un dato]]
 - [[docs/atlas/06-fallos|06 · Fallos, reintentos y recuperación]]
+- [[knowledge/README|Conocimiento]]
 - [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]

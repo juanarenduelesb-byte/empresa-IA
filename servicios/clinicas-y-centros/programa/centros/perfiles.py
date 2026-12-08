@@ -96,6 +96,21 @@ class PautaEjemplo(_Estricto):
         return v
 
 
+class ClaseEjemplo(_Estricto):
+    """Tipo de clase de un gimnasio o estudio (fit, FT1) con duración y plazas de ejemplo: las pone cada centro."""
+    nombre: str = Field(min_length=1, max_length=60)
+    duracion_min: int = Field(ge=15, le=240)
+    plazas: int = Field(ge=1, le=200)
+    ejemplo: bool
+
+    @field_validator("ejemplo")
+    @classmethod
+    def _solo_ejemplo(cls, v: bool) -> bool:
+        if not v:
+            raise ValueError("Un perfil solo trae clases de ejemplo: ejemplo tiene que ser true")
+        return v
+
+
 class Perfil(_Estricto):
     sector: str = Field(pattern=r"^[a-z]+$")
     nombre: str
@@ -113,6 +128,8 @@ class Perfil(_Estricto):
     zonas_fotos: list[str] = []  # zonas que se proponen al subir una foto (dental: sonrisa, arcadas…)
     pautas: list[PautaEjemplo] = []  # veterinaria: vacunas y desparasitaciones de la cartilla (V1)
     nota_pautas: str | None = None
+    clases: list[ClaseEjemplo] = []  # fit: tipos de clase de ejemplo (F1)
+    nota_clases: str | None = None
 
     @model_validator(mode="after")
     def _consentimientos_conocidos(self):
@@ -254,4 +271,8 @@ def iniciar_centro(
             from .animales import sembrar_pautas
 
             sembrar_pautas(conn, perfil.pautas)
+        if "clases" in perfil.modulos:  # fit: tipos de clase de ejemplo, que el centro cambia en «Clases»
+            for c in perfil.clases:
+                conn.execute("INSERT INTO clase_tipo (nombre, duracion_min, plazas) VALUES (?, ?, ?)",
+                             (c.nombre, c.duracion_min, c.plazas))
     return perfil

@@ -5,7 +5,7 @@ const PX_5MIN = 14; // igual que --fila en app.css
 const PASO = 15; // minutos por franja de la agenda
 
 const NOMBRE_FORMA = { efectivo: "Efectivo", tarjeta: "Tarjeta", bizum: "Bizum", transferencia: "Transferencia" };
-const NOMBRE_PESTANA_SECTOR = { nutricion: "Nutrición", peluqueria: "Color y documentos", estetica: "Tratamientos y fotos", dental: "Odontograma y tratamientos", fisio: "Historia clínica", psicologia: "Historia y notas", veterinaria: "Animales" };
+const NOMBRE_PESTANA_SECTOR = { nutricion: "Nutrición", peluqueria: "Color y documentos", estetica: "Tratamientos y fotos", dental: "Odontograma y tratamientos", fisio: "Historia clínica", psicologia: "Historia y notas", veterinaria: "Animales", fit: "Clases" };
 const COLORES = ["#4646F0", "#0F9D8A", "#D9480F", "#B5179E", "#2B8A3E", "#1971C2", "#E67700"];
 const estado = { token: null, yo: null, cat: null, vista: "hoy", dia: hoyISO(), caja: [], relojes: [], relojesId: [] };
 
@@ -293,6 +293,7 @@ async function cargaCatalogo() {
   botonGestion.textContent = suyo && suyo.length === 1 ? suyo[0] : "Gestión";
   // Informes, gastos e impuestos: solo dirección (la API también lo exige).
   document.querySelector('#pestanas button[data-vista="informes"]').hidden = !esDireccion();
+  document.querySelector('#pestanas button[data-vista="clases"]').hidden = !tieneModulo("clases");  // fit (F1)
   preparaBuscador();
   vigilaInactividad();
 }
@@ -330,7 +331,7 @@ function muestra(vista) {
   estado.relojesId = [];
   estado.vista = vista;
   for (const b of document.querySelectorAll("#pestanas button")) b.classList.toggle("activa", b.dataset.vista === vista);
-  const f = { hoy: pintaHoy, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, gestion: pintaGestion }[vista];
+  const f = { hoy: pintaHoy, clases: pintaClases, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, gestion: pintaGestion }[vista];
   const espera = setTimeout(() => { if (estado.vista === vista) pinta(pantallaCargando()); }, 250);
   Promise.resolve().then(f).catch((e) => {
     if (estado.token && estado.vista === vista) pinta(pantallaError(e, () => muestra(vista)));
@@ -1695,6 +1696,11 @@ function esGestion() { return ["admin", "recepcion"].includes(estado.yo.rol); }
 
 function modulosFicha(c, d) {
   const bloques = [];
+  if (tieneModulo("clases")) {  // fit: sus clases, su asistencia y su acceso a la página de reservas
+    bloques.push(bloqueClasesSocio(c));
+    if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
+    return h("div", { class: "columnas modulos-ficha" }, bloques);
+  }
   if (tieneModulo("animales")) {  // veterinaria: los animales del cliente, cada uno con su peso, cartilla e historia
     bloques.push(bloqueAnimales(c));
     if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
@@ -5042,6 +5048,10 @@ async function pintaHoy() {
   for (const c of r.consentimientos_que_faltan || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto ambar" }), h("div", {}, h("strong", {}, `Falta firmar «${c.falta_consentimiento}»: ${c.cliente}`),
     h("span", { class: "tenue" }, `Cita a las ${c.inicio.slice(11, 16)} · ${c.servicio}`),
     h("button", { type: "button", class: "enlace", onclick: intenta(() => firmarConsentimiento({ id: c.cliente_id, nombre: c.cliente }, c.falta_consentimiento, pintaHoy, c)) }, "Firmar ahora en la tablet"))));
+  for (const x of r.subidas_sin_avisar || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto azul" }), h("div", {},
+    h("strong", {}, `Tiene plaza: ${x.nombre} ${x.apellidos || ""}`.trim()), h("span", { class: "tenue" }, `Subió de la lista de espera de ${x.tipo} · ${fecha(x.inicio)}`),
+    x.telefono ? h("a", { href: enlaceWhatsApp(x.telefono, x.whatsapp), target: "_blank", rel: "noopener", onclick: () => { api("POST", `/api/reservas-clase/${x.id}/avisado`).then(pintaHoy).catch((e) => avisa(e.message, true)); } }, "Avisar por WhatsApp")
+      : h("button", { type: "button", class: "enlace", onclick: intenta(async () => { await api("POST", `/api/reservas-clase/${x.id}/avisado`); pintaHoy(); }) }, "Ya está avisada"))));
   for (const p of r.stock_bajo) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto ambar" }), h("div", {}, h("strong", {}, `Stock bajo: ${p.nombre}`), h("span", { class: "tenue" }, `Quedan ${p.stock} (mínimo ${p.stock_minimo})`))));
   for (const c of r.sin_cobrar) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar: ${c.cliente}`), h("button", { type: "button", class: "enlace", onclick: () => cobrarCita(c) }, `Cobrar ${euros(c.precio_cent)}`))));
   for (const c of r.sin_cobrar_anteriores || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar del ${fecha(c.dia).slice(0, 5)}: ${c.cliente}`),
@@ -5075,13 +5085,253 @@ async function pintaHoy() {
       kpi("Por cobrar", String(porCobrar.length), porCobrar.length ? `${euros(porCobrar.reduce((s, c) => s + c.precio_cent, 0))}${atrasadas ? ` · ${plural(atrasadas, "de otro día", "de otros días")}` : ""}` : "Todo al día"),
       kpi("Próximos 7 días", String(r.citas_proximos_7_dias), r.citas_proximos_7_dias === 1 ? "cita reservada" : "citas reservadas", () => { estado.dia = sumarDias(r.dia, 1); muestra("agenda"); })),
     h("div", { class: "hoy" },
-      h("div", { class: "columna-hoy" }, h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Agenda de hoy"), h("button", { type: "button", class: "enlace", onclick: () => { estado.dia = r.dia; muestra("agenda"); } }, "Ver agenda completa")),
+      h("div", { class: "columna-hoy" }, tarjetaClasesHoy(r), h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Agenda de hoy"), h("button", { type: "button", class: "enlace", onclick: () => { estado.dia = r.dia; muestra("agenda"); } }, "Ver agenda completa")),
         filas.length ? h("div", { class: "lista-hoy" }, filas) : h("div", { class: "vacio-grande" }, h("strong", {}, "Hoy no hay citas"), h("span", {}, "Cuando des la primera, aparecerá aquí."), h("button", { type: "button", onclick: () => dialogoCita({ inicio: `${hoyISO()}T10:00` }) }, "Dar una cita"))),
         tarjetaVacunasMes(r.vacunas_mes, pintaHoy)),
       h("aside", {},
         h("section", { class: "tarjeta" }, h("h2", {}, "Ahora en el centro"),
           r.en_centro.length ? r.en_centro.map((c) => h("div", { class: "en-centro", style: colorPersona(c.persona_id) }, h("strong", {}, c.cliente), h("span", { class: "tenue" }, `${c.servicio} · ${c.persona} · llegó a las ${c.llego_en.slice(11, 16)}`))) : h("p", { class: "tenue" }, "Nadie esperando ahora mismo.")),
         h("section", { class: "tarjeta" }, h("h2", {}, "Avisos"), avisos.length ? avisos : h("p", { class: "tenue" }, "Todo en orden. No hay nada pendiente.")))));
+}
+
+// ---------- clases (fit, F1: FT1 y FT2) ----------
+// Semana de clases con sus plazas y su lista de espera; la clase se abre en una ventana con las reservas, la lista
+// de espera y el pase de asistencia (botones grandes, para la tablet del monitor). El horario lo cambia dirección.
+const MESES_CORTOS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+function diaCorto(iso) { const d = new Date(iso.slice(0, 10) + "T12:00"); return `${d.toLocaleDateString("es-ES", { weekday: "long" })} ${d.getDate()}`; }
+function cuandoClase(c) { return `${fechaLarga(c.inicio.slice(0, 10))} · ${c.inicio.slice(11, 16)}–${c.fin.slice(11, 16)}`; }
+function pastillaClase(c) {
+  if (c.estado === "anulada") return h("span", { class: "pastilla mal" }, "Anulada");
+  if (c.estado === "terminada") return h("span", { class: "pastilla gris" }, c.vinieron ? `Vinieron ${c.vinieron}` : "Terminada");
+  if (c.espera) return h("span", { class: "pastilla aviso" }, `+${c.espera} en espera`);
+  if (c.estado === "llena") return h("span", { class: "pastilla aviso" }, "Llena");
+  return h("span", { class: "pastilla conf" }, c.libres === 1 ? "1 libre" : `${c.libres} libres`);
+}
+
+async function pintaClases() {
+  if (!estado.semanaClases) estado.semanaClases = hoyISO();
+  const monitor = estado.yo.rol === "profesional";
+  const mias = monitor && estado.clasesMias !== false;
+  const r = await api("GET", `/api/clases?desde=${estado.semanaClases}${mias ? "&mias=true" : ""}`);
+  const dias = Array.from({ length: 7 }, (_, i) => sumarDias(r.desde, i)).filter((d, i) => i < 6 || r.clases.some((c) => c.inicio.startsWith(d)));
+  const hoy = hoyISO();
+  const tarjeta = (c) => h("button", { type: "button", class: `clase-tarjeta ${c.estado}`, onclick: () => dialogoClase(c.id), "aria-label": `${c.tipo} a las ${c.inicio.slice(11, 16)}, ${c.reservadas} de ${c.plazas} plazas` },
+    h("span", { class: "hora" }, `${c.inicio.slice(11, 16)}–${c.fin.slice(11, 16)}`),
+    h("strong", {}, c.tipo),
+    h("span", { class: "tenue pequeno" }, `${c.sala} · ${c.monitor}`),
+    h("span", { class: "ocupacion", "aria-hidden": "true" }, h("span", { style: `width:${Math.round(100 * Math.min(1, c.reservadas / c.plazas))}%` })),
+    h("span", { class: "fila-clase-pie" }, h("span", {}, `${c.reservadas}/${c.plazas}`), pastillaClase(c)),
+    c.sin_avisar ? h("span", { class: "aviso-mini" }, `● ${plural(c.sin_avisar, "subió de la lista: avisar", "subieron de la lista: avisar")}`) : null);
+  const columnas = dias.map((d) => {
+    const del = r.clases.filter((c) => c.inicio.startsWith(d));
+    return h("div", { class: `dia-clases${d === hoy ? " es-hoy" : ""}` }, h("h3", {}, d === hoy ? `Hoy · ${diaCorto(d)}` : diaCorto(d)),
+      del.length ? del.map(tarjeta) : h("p", { class: "tenue pequeno" }, "Sin clases"));
+  });
+  const a = new Date(r.desde + "T12:00"); const b = new Date(r.hasta + "T12:00");
+  const titulo = `Semana del ${a.getDate()} ${MESES_CORTOS[a.getMonth()]} al ${b.getDate()} ${MESES_CORTOS[b.getMonth()]}`;
+  const mover = (n) => { estado.semanaClases = sumarDias(r.desde, n); pintaClases(); };
+  pinta(h("div", { class: "cabecera-vista" },
+    h("div", {}, h("h1", {}, "Clases"), h("p", { class: "tenue" }, `${titulo} · ${plural(r.clases.filter((c) => c.estado !== "anulada").length, "clase", "clases")}, ${r.clases.reduce((s, c) => s + (c.estado === "anulada" ? 0 : c.reservadas), 0)} reservas`)),
+    h("div", { class: "acciones-cabecera" },
+      h("button", { type: "button", class: "secundario", "aria-label": "Semana anterior", onclick: () => mover(-7) }, "‹"),
+      h("button", { type: "button", class: "secundario", onclick: () => { estado.semanaClases = hoyISO(); pintaClases(); } }, "Esta semana"),
+      h("button", { type: "button", class: "secundario", "aria-label": "Semana siguiente", onclick: () => mover(7) }, "›"),
+      monitor ? h("button", { type: "button", class: "secundario", onclick: () => { estado.clasesMias = !mias; pintaClases(); } }, mias ? "Ver todas las clases" : "Solo mis clases") : null,
+      esDireccion() ? h("button", { type: "button", onclick: () => dialogoHorario() }, "Horario semanal") : null)),
+    r.clases.length ? h("div", { class: "tarjeta" }, h("div", { class: "semana-clases", style: `--dias:${dias.length}` }, columnas))
+      : h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, mias ? "Esta semana no das ninguna clase" : "No hay clases esta semana"),
+        h("span", {}, esDireccion() ? "Pon el horario semanal: cada clase con su sala, su monitor y sus plazas, y se repite sola cada semana." : "Cuando dirección ponga el horario, las clases saldrán aquí."),
+        esDireccion() ? h("button", { type: "button", onclick: () => dialogoHorario() }, "Poner el horario") : null));
+}
+
+async function dialogoClase(id) {
+  const c = await api("GET", `/api/clases/${id}`);
+  const recarga = async () => { if (document.getElementById("dialogo").open) await dialogoClase(id); if (estado.vista === "clases") pintaClases(); else if (estado.vista === "hoy") pintaHoy(); };
+  const avisarSubida = (rv) => rv.subio && !rv.avisado ? h("span", { class: "subio" }, h("span", { class: "pastilla aviso" }, "Subió de la lista"),
+    rv.telefono ? h("a", { class: "boton whatsapp pequeno", href: enlaceWhatsApp(rv.telefono, rv.whatsapp), target: "_blank", rel: "noopener", onclick: () => { api("POST", `/api/reservas-clase/${rv.id}/avisado`).then(recarga).catch((e) => avisa(e.message, true)); } }, "Avisar por WhatsApp") : h("span", { class: "tenue pequeno" }, "Sin teléfono: avisa por otra vía")) : null;
+  const marca = (rv, valor) => intenta(async () => {
+    await api("POST", `/api/reservas-clase/${rv.id}/asistencia`, { asistencia: rv.asistencia === valor ? null : valor });
+    await recarga();
+  });
+  const quitar = (rv, espera) => intenta(async () => {
+    if (!await confirma(espera ? `¿Sacar a ${rv.cliente} de la lista de espera?` : `¿Quitar la reserva de ${rv.cliente}?`,
+      espera ? ["Deja de estar en la lista de espera de esta clase."] : ["Su plaza queda libre.", c.espera ? "La primera persona de la lista de espera sube sola y te saldrá para avisarla." : "Si alguien la reserva después, la tendrá."], espera ? "Sacar de la lista" : "Quitar la reserva", true)) return dialogoClase(id);
+    const r = await api("POST", `/api/reservas-clase/${rv.id}/anular`);
+    avisa(r.subidos.length ? `Reserva quitada. ${r.subidos.map((x) => x.nombre).join(", ")} sube de la lista de espera: avísala.` : "Reserva quitada.", r.subidos.length ? "atencion" : false);
+    await dialogoClase(id); if (estado.vista === "clases") pintaClases();
+  });
+  const fila = (rv) => h("li", {},
+    h("div", { class: "quien" }, h("button", { type: "button", class: "enlace", onclick: () => { cierraDialogo(); abreFicha(rv.cliente_id); } }, rv.cliente),
+      rv.limitaciones ? h("span", { class: "aviso-mini" }, `⚠ ${rv.limitaciones}`) : null,
+      h("span", { class: "tenue pequeno" }, rv.origen === "socio" ? "Reservó desde su móvil" : "Apuntada en el centro"), avisarSubida(rv)),
+    c.puede_pasar_lista ? h("div", { class: "botones-asistencia" },
+      h("button", { type: "button", class: "secundario vino", "aria-pressed": String(rv.asistencia === "vino"), onclick: marca(rv, "vino") }, "✓ Vino"),
+      h("button", { type: "button", class: "secundario no-vino", "aria-pressed": String(rv.asistencia === "no_vino"), onclick: marca(rv, "no_vino") }, "No vino"))
+      : rv.asistencia ? h("span", { class: `pastilla ${rv.asistencia === "vino" ? "ok" : "mal"}` }, rv.asistencia === "vino" ? "Vino" : "No vino") : null,
+    esGestion() && !c.empezada && !c.anulada ? h("button", { type: "button", class: "icono", title: "Quitar la reserva", "aria-label": `Quitar la reserva de ${rv.cliente}`, onclick: quitar(rv, false) }, "×") : null);
+  const apuntar = !c.anulada && !c.terminada && (!c.empezada || c.libres) ? h("div", { class: "apuntar-clase" }, h("h3", {}, c.empezada ? "Apuntar en la puerta (sin reserva)" : c.libres ? "Apuntar a alguien" : "Apuntar a la lista de espera"),
+    selectorCliente(null, intenta(async (clienteId) => {
+      const r = await api("POST", `/api/clases/${id}/reservas`, { cliente_id: clienteId });
+      avisa(r.estado === "reservada" ? "Apuntada en la clase." : `Clase llena: queda en la lista de espera (n.º ${r.posicion}).`, r.estado === "reservada" ? false : "atencion");
+      await recarga();
+    }))) : null;
+  abreDialogo(
+    h("div", { class: "cabecera-bloque" }, h("div", {}, h("h2", {}, c.tipo), h("p", { class: "tenue" }, `${cuandoClase(c)} · ${c.sala} · ${c.monitor}`)), pastillaClase(c)),
+    c.anulada ? h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Anulada: ${c.anulada}`),
+      c.avisar_anulada.length ? h("span", { class: "tenue" }, "Avisa a quien tenía plaza o estaba en la lista:") : null,
+      c.avisar_anulada.map((x) => h("span", {}, `${x.nombre} ${x.apellidos || ""} `, x.telefono ? h("a", { href: enlaceWhatsApp(x.telefono, x.whatsapp), target: "_blank", rel: "noopener" }, "WhatsApp") : h("span", { class: "tenue pequeno" }, "sin teléfono"))))) : null,
+    c.anulada ? null : h("h3", {}, `Con plaza · ${c.reservadas} de ${c.plazas}${c.puede_pasar_lista ? ` · vinieron ${c.vinieron}` : ""}`),
+    c.anulada ? null : c.reservas.length ? h("ul", { class: "lista-reservas" }, c.reservas.map(fila)) : h("p", { class: "tenue" }, "Nadie ha reservado todavía."),
+    c.pasa_lista && !c.puede_pasar_lista ? h("p", { class: "tenue pequeno" }, `La lista la pasa ${c.monitor} (o dirección y recepción).`) : null,
+    !c.anulada && c.espera ? h("h3", {}, `Lista de espera · ${c.espera}`) : null,
+    !c.anulada && c.espera ? h("ol", { class: "lista-reservas" }, c.lista_espera.map((rv) => h("li", {},
+      h("div", { class: "quien" }, h("strong", {}, `${rv.posicion}. ${rv.cliente}`), h("span", { class: "tenue pequeno" }, `Desde el ${fecha(rv.creada.slice(0, 16).replace(" ", "T"))}`)),
+      esGestion() && !c.empezada ? h("button", { type: "button", class: "icono", title: "Sacar de la lista", "aria-label": `Sacar a ${rv.cliente} de la lista de espera`, onclick: quitar(rv, true) }, "×") : null))) : null,
+    !c.anulada && c.espera ? h("p", { class: "tenue pequeno" }, "Si se libera una plaza, la primera persona de la lista sube sola y sale aquí y en «Hoy» para avisarla.") : null,
+    apuntar,
+    h("div", { class: "acciones" },
+      esGestion() && !c.empezada && !c.anulada ? h("button", { type: "button", class: "peligro", onclick: () => dialogoAnularClase(c, recarga) }, "Anular la clase") : null,
+      h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar")));
+}
+
+function dialogoAnularClase(c, alTerminar) {
+  const n = c.reservadas + c.espera;
+  const form = h("form", {},
+    h("p", {}, `${c.tipo}, ${cuandoClase(c)}.`),
+    h("ul", { class: "efectos" }, h("li", {}, n ? `Se anulan sus ${plural(n, "reserva", "reservas")} (con plaza y en la lista de espera).` : "No tiene reservas."), n ? h("li", {}, "Te saldrá un WhatsApp ya escrito para avisar a cada socio.") : null, h("li", {}, "El resto del horario no cambia.")),
+    h("label", {}, "Motivo (lo verán los socios)", h("input", { name: "motivo", required: true, maxlength: 200, placeholder: "Monitora de baja, avería en la sala…" })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoClase(c.id) }, "Volver"), h("button", { type: "submit", class: "peligro" }, "Anular la clase")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    await api("POST", `/api/clases/${c.id}/anular`, { motivo: valor(form, "motivo") });
+    avisa("Clase anulada. Avisa a los socios desde la clase.", "atencion");
+    await alTerminar();
+  }));
+  abreDialogo(h("h2", {}, "Anular la clase"), form);
+}
+
+function horas15() { const l = []; for (let m = 6 * 60; m <= 22 * 60; m += 15) l.push(hhmm(m)); return l; }
+
+async function dialogoHorario() {
+  const r = await api("GET", "/api/clases-horario");
+  const tipos = r.tipos.filter((t) => t.activa);
+  const monitores = estado.cat.personas.filter((p) => p.rol !== "recepcion" && p.tiene_agenda);
+  const repinta = async () => { await dialogoHorario(); if (estado.vista === "clases") pintaClases(); };
+  const plazas = h("input", { name: "plazas", type: "number", min: 1, max: 200, required: true, value: tipos[0] ? tipos[0].plazas : 10 });
+  const tipo = h("select", { name: "tipo_id", onchange: () => { const t = tipos.find((x) => x.id === Number(tipo.value)); if (t) plazas.value = t.plazas; } }, opciones(tipos, null));
+  const form = h("form", { class: "fila form-horario" },
+    h("label", {}, "Clase", tipo),
+    h("label", {}, "Día", h("select", { name: "dia" }, r.dias.map((d, i) => h("option", { value: String(i) }, mayus(d))))),
+    h("label", {}, "Hora", h("select", { name: "hora" }, horas15().map((x) => h("option", { value: x, selected: x === "10:00" }, x)))),
+    h("label", {}, mayus(estado.cat.perfil.sala.singular), h("select", { name: "sala" }, opciones(estado.cat.salas, null))),
+    h("label", {}, "Monitor", h("select", { name: "monitor" }, opciones(monitores, null))),
+    h("label", {}, "Plazas", plazas),
+    h("button", { type: "submit" }, "Añadir"));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    await api("POST", "/api/clases-horario", { tipo_id: Number(tipo.value), dia_semana: Number(valor(form, "dia")), hora: valor(form, "hora"),
+      sala_id: Number(valor(form, "sala")), persona_id: Number(valor(form, "monitor")), plazas: Number(plazas.value) });
+    avisa("Clase añadida al horario: se repite cada semana.");
+    await repinta();
+  }));
+  const quitar = (x) => intenta(async () => {
+    if (!await confirma(`¿Quitar ${x.tipo} de ${x.dia === "sábado" || x.dia === "domingo" ? "los " + x.dia + "s" : "los " + x.dia} a las ${x.hora}?`,
+      ["Deja de salir en el horario desde hoy.", "Sus clases que aún no han empezado se anulan, también con sus reservas.", "Las clases que ya pasaron se quedan con su asistencia."], "Quitar del horario", true)) return dialogoHorario();
+    const res = await api("POST", `/api/clases-horario/${x.id}/quitar`);
+    avisa(res.reservas_anuladas ? `Quitada. Se han anulado ${plural(res.reservas_anuladas, "reserva", "reservas")}: avisa desde cada clase anulada.` : "Quitada del horario.", res.reservas_anuladas ? "atencion" : false);
+    await repinta();
+  });
+  const tabla = r.horario.length ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-horario" },
+    h("thead", {}, h("tr", {}, h("th", {}, "Día"), h("th", {}, "Hora"), h("th", {}, "Clase"), h("th", {}, mayus(estado.cat.perfil.sala.singular)), h("th", {}, "Monitor"), h("th", { class: "num" }, "Plazas"), h("th", {}, ""))),
+    h("tbody", {}, r.horario.map((x) => h("tr", {}, h("td", {}, mayus(x.dia)), h("td", {}, `${x.hora}–${x.fin}`), h("td", {}, x.tipo), h("td", {}, x.sala), h("td", {}, x.monitor), h("td", { class: "num" }, String(x.plazas)),
+      h("td", {}, h("button", { type: "button", class: "secundario pequeno", onclick: () => dialogoCambioHorario(x, monitores) }, "Cambiar"), " ",
+        h("button", { type: "button", class: "peligro pequeno", onclick: quitar(x) }, "Quitar"))))))) : h("p", { class: "tenue" }, "Todavía no hay clases en el horario. Añade la primera abajo.");
+  const nuevoTipo = h("form", { class: "fila" },
+    h("label", {}, "Nombre", h("input", { name: "nombre", required: true, maxlength: 60, placeholder: "Pilates embarazadas" })),
+    h("label", {}, "Minutos", h("input", { name: "duracion", type: "number", min: 15, max: 240, value: 50, required: true })),
+    h("label", {}, "Plazas", h("input", { name: "plazas", type: "number", min: 1, max: 200, value: 10, required: true })),
+    h("button", { type: "submit", class: "secundario" }, "Nuevo tipo de clase"));
+  nuevoTipo.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    await api("POST", "/api/clases-tipos", { nombre: valor(nuevoTipo, "nombre"), duracion_min: Number(valor(nuevoTipo, "duracion")), plazas: Number(valor(nuevoTipo, "plazas")) });
+    avisa("Tipo de clase creado."); await repinta();
+  }));
+  abreDialogo(h("div", { class: "dialogo-ancho" },
+    h("h2", {}, "Horario semanal de clases"),
+    h("p", { class: "tenue" }, "Cada línea se repite todas las semanas. Una sala o un monitor no pueden tener dos clases a la vez."),
+    tabla, h("h3", {}, "Añadir una clase al horario"), form,
+    h("h3", {}, "Tipos de clase"),
+    h("p", { class: "tenue pequeno" }, r.tipos.map((t) => `${t.nombre} (${t.duracion_min} min, ${t.plazas} plazas)${t.activa ? "" : " · de baja"}`).join(" · ")),
+    r.nota ? h("p", { class: "tenue pequeno" }, r.nota) : null, nuevoTipo,
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar"))));
+}
+
+function dialogoCambioHorario(x, monitores) {
+  const form = h("form", {},
+    h("p", { class: "tenue" }, `${x.tipo}, ${x.dia} a las ${x.hora}. El cambio vale para las clases que aún no han empezado; las pasadas no cambian.`),
+    h("div", { class: "fila" },
+      h("label", {}, "Plazas", h("input", { name: "plazas", type: "number", min: 1, max: 200, value: x.plazas, required: true })),
+      h("label", {}, mayus(estado.cat.perfil.sala.singular), h("select", { name: "sala" }, opciones(estado.cat.salas, x.sala_id))),
+      h("label", {}, "Monitor", h("select", { name: "monitor" }, opciones(monitores, x.persona_id)))),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoHorario() }, "Volver"), h("button", { type: "submit" }, "Guardar")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const r = await api("PATCH", `/api/clases-horario/${x.id}`, { plazas: Number(valor(form, "plazas")), sala_id: Number(valor(form, "sala")), persona_id: Number(valor(form, "monitor")) });
+    avisa(r.subidos.length ? `Guardado. Suben de la lista de espera: ${r.subidos.map((s) => s.nombre).join(", ")}. Avísales desde «Hoy».` : "Guardado.", r.subidos.length ? "atencion" : false);
+    await dialogoHorario(); if (estado.vista === "clases") pintaClases();
+  }));
+  abreDialogo(h("h2", {}, "Cambiar la clase del horario"), form);
+}
+
+// Ficha del socio (fit): acceso a la página de reservas, próximas clases y asistencia.
+function bloqueClasesSocio(c) {
+  const caja = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  const carga = intenta(async () => {
+    const r = await api("GET", `/api/clientes/${c.id}/clases`);
+    const acceso = r.reserva_socios ? h("div", { class: "acceso-socio" },
+      h("p", {}, r.acceso.codigo && r.acceso.con_pin ? ["Reserva desde su móvil con el código de socio ", h("strong", {}, r.acceso.codigo), "."] : "Todavía no reserva desde su móvil."),
+      esGestion() ? h("div", { class: "acciones-fila" },
+        h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => { mostrarAcceso(c, await api("POST", `/api/clientes/${c.id}/acceso-socio`)); carga(); }) }, r.acceso.con_pin ? "Darle un PIN nuevo" : "Darle acceso"),
+        r.acceso.con_pin ? h("button", { type: "button", class: "peligro pequeno", onclick: intenta(async () => {
+          if (!await confirma(`¿Quitar el acceso de ${c.nombre}?`, ["Su PIN deja de valer y se cierra su sesión si la tiene abierta.", "Sus reservas se quedan como están."], "Quitar el acceso", true)) return;
+          await api("POST", `/api/clientes/${c.id}/acceso-socio/quitar`); avisa("Acceso quitado."); carga();
+        }) }, "Quitar el acceso") : null) : null) : null;
+    const fila = (x) => h("li", {}, h("div", { class: "quien" }, h("strong", {}, x.tipo), h("span", { class: "tenue pequeno" }, `${fecha(x.inicio)} · ${x.sala} · ${x.monitor}`)),
+      x.anulada ? h("span", { class: "pastilla mal" }, "Clase anulada") : x.estado === "espera" ? h("span", { class: "pastilla aviso" }, `En espera · n.º ${x.posicion}`)
+        : x.asistencia ? h("span", { class: `pastilla ${x.asistencia === "vino" ? "ok" : "mal"}` }, x.asistencia === "vino" ? "Vino" : "No vino") : h("span", { class: "pastilla conf" }, "Con plaza"));
+    caja.replaceChildren(acceso,
+      h("h3", {}, "Próximas clases"),
+      r.proximas.length ? h("ul", { class: "lista-reservas" }, r.proximas.map(fila)) : h("p", { class: "tenue" }, "No tiene clases reservadas."),
+      h("h3", {}, "Últimos 90 días"),
+      r.pasadas.length ? [h("p", { class: "tenue pequeno" }, `Vino a ${plural(r.vino, "clase", "clases")}${r.no_vino ? ` · no vino a ${r.no_vino}` : ""}.`), h("ul", { class: "lista-reservas" }, r.pasadas.slice(0, 10).map(fila))]
+        : h("p", { class: "tenue" }, "Sin clases en los últimos 90 días."));
+  });
+  carga();
+  return h("section", { class: "tarjeta" }, h("h2", {}, "Clases"), caja);
+}
+
+function mostrarAcceso(c, r) {
+  const pagina = r.direccion ? `${r.direccion.replace(/\/$/, "")}/socios` : "la página «/socios» del programa (en la wifi del centro)";
+  const texto = `Hola, ${c.nombre}: para reservar tus clases entra en ${pagina} con tu código de socio ${r.codigo} y tu PIN ${r.pin}. ${estado.cat.centro.nombre}`;
+  abreDialogo(h("h2", {}, `Acceso de ${c.nombre}`),
+    h("div", { class: "kpis" }, h("div", { class: "kpi" }, h("span", { class: "tenue" }, "Código de socio"), h("strong", {}, r.codigo)), h("div", { class: "kpi" }, h("span", { class: "tenue" }, "PIN"), h("strong", {}, r.pin))),
+    h("p", {}, `Entra en ${pagina} con el móvil conectado a la wifi del centro.`),
+    h("p", { class: "aviso-mini" }, "Dáselo ahora: el PIN no se vuelve a ver. Si lo olvida, dale uno nuevo."),
+    h("div", { class: "acciones" },
+      c.telefono ? h("a", { class: "boton whatsapp", href: enlaceWhatsApp(c.telefono, texto), target: "_blank", rel: "noopener" }, "Mandar por WhatsApp") : null,
+      h("button", { type: "button", onclick: cierraDialogo }, "Hecho")));
+}
+
+// «Hoy» de un gimnasio: las clases del día con su ocupación, para abrirlas y pasar lista.
+function tarjetaClasesHoy(r) {
+  if (!r.clases) return null;
+  return h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Clases de hoy"), h("button", { type: "button", class: "enlace", onclick: () => { estado.semanaClases = hoyISO(); muestra("clases"); } }, "Ver la semana")),
+    r.clases.length ? h("div", { class: "lista-hoy" }, r.clases.map((c) => h("div", { class: `fila-hoy${c.terminada || c.anulada ? " pasada" : ""}` },
+      h("span", { class: "hora" }, c.inicio.slice(11, 16)),
+      h("button", { type: "button", class: "quien", onclick: () => dialogoClase(c.id) }, h("strong", {}, c.tipo), h("span", { class: "tenue" }, `${c.sala} · ${c.monitor} · ${c.reservadas}/${c.plazas}`)),
+      pastillaClase(c),
+      h("div", { class: "acciones-fila" }, h("button", { type: "button", class: "secundario pequeno", onclick: () => dialogoClase(c.id) }, c.empezada && !c.terminada && !c.anulada ? "Pasar lista" : "Abrir")))))
+      : h("p", { class: "tenue" }, "Hoy no hay clases."));
 }
 
 // ---------- buscador global y atajos ----------

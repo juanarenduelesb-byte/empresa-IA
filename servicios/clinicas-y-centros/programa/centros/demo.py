@@ -50,6 +50,7 @@ NOMBRES_DEMO = {
     "psicologia": "Centro de Psicología Demo (inventado)",
     "nutricion": "Consulta de Nutrición Demo (inventada)",
     "veterinaria": "Clínica Veterinaria Demo (inventada)",
+    "fit": "Estudio Fit Demo (inventado)",
 }
 
 
@@ -358,6 +359,7 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
         _demo_veterinaria(conn, rnd, ahora)
     if "odontograma" in perfil.modulos:
         _demo_dental(conn, rnd, ahora, profesionales, carpeta_archivos)
+    socio_demo = _demo_fit(conn, rnd, ahora, clientes) if "clases" in perfil.modulos else None
     _demo_gastos(conn, ahora, carpeta_archivos)
     if "avisos" in perfil.modulos:  # avisos encendidos, con enlace de reseña y correo del centro inventados
         from . import avisos, correo
@@ -371,7 +373,7 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
         correo.cambiar_remitente(conn, CORREO_DEMO)
     conn.commit()
     return {"sector": perfil.sector, "dia": dia_hoy.isoformat(), "citas": citas_total, "clientes": len(clientes),
-            "equipo": [(p["nombre"], p["rol"], p["pin"]) for p in EQUIPO_COMPLETO]}
+            "equipo": [(p["nombre"], p["rol"], p["pin"]) for p in EQUIPO_COMPLETO], "socio_demo": socio_demo}
 
 
 ENLACE_RESENA_DEMO = "https://resenas.ejemplo.invalid/centro-demo"  # inventado: no lleva a ningún sitio
@@ -1500,3 +1502,86 @@ def _cirugia_de_hoy(conn: sqlite3.Connection, ahora: datetime, profesionales: li
                     [caja.Linea("servicio", srv["id"], persona_id=hueco.persona_id, cita_id=cid)],
                     [caja.Pago("tarjeta", srv["precio_cent"])], cliente_id=paciente["cliente_id"])
     return cid
+
+
+# --- Fit (F1): horario de clases de un estudio de pilates, yoga y entrenamiento ---
+# (tipo, días de la semana, hora, sala 0/1, monitor 0/1/2, plazas o None para las del tipo). Inventado.
+HORARIO_FIT = [
+    ("Ciclo indoor", (0, 1, 2, 3, 4), "07:30", 1, 1, None),
+    ("Pilates suelo", (0, 2, 4), "09:00", 0, 0, None),
+    ("Pilates máquina", (1, 3), "10:00", 0, 0, None),
+    ("Entrenamiento funcional", (1, 3), "10:00", 1, 2, None),
+    ("Pilates máquina", (0, 1, 2, 3), "18:00", 0, 0, None),
+    ("Entrenamiento funcional", (0, 2), "18:00", 1, 1, None),
+    ("Yoga", (0, 1, 2, 3), "19:15", 0, 2, None),
+    ("Ciclo indoor", (1, 3), "19:15", 1, 1, None),
+    ("Estiramientos", (4,), "18:30", 0, 2, None),
+    ("Yoga", (5,), "10:00", 0, 2, None),
+]
+SOCIO_DEMO_PIN = "246810"  # inventado; la demo lo enseña al arrancar para probar la página de los socios
+
+
+def _demo_fit(conn: sqlite3.Connection, rnd, ahora: datetime, clientes: list[int]) -> dict:
+    """Tres semanas de clases con asistencia, la de hoy en marcha y la que viene con clases llenas y lista de
+    espera (una con alguien que acaba de subir y está sin avisar). Devuelve el socio con acceso de la demo."""
+    from . import clases
+    from .seguridad import hash_pin
+
+    hoy = ahora.date()
+    desde = hoy - timedelta(days=21 + hoy.weekday())
+    monitores = [f["id"] for f in conn.execute("SELECT id FROM persona WHERE rol = 'profesional' ORDER BY id")]
+    salas = [f["id"] for f in conn.execute("SELECT id FROM sala ORDER BY id")]
+    tipos = {t["nombre"]: t["id"] for t in clases.tipos(conn)}
+    momento = datetime.combine(desde, datetime.min.time())
+    for tipo, dias, hora, sala, monitor, plazas in HORARIO_FIT:
+        for d in dias:
+            clases.crear_horario(conn, tipos[tipo], d, hora, salas[sala], monitores[monitor], desde, plazas=plazas,
+                                 momento=momento)
+    clases.asegurar(conn, desde, hoy + timedelta(days=13), desde)
+    habituales = clientes[:36]
+    llenas = set()
+    for c in conn.execute("SELECT id, inicio, fin, plazas FROM clase ORDER BY inicio").fetchall():
+        inicio = datetime.fromisoformat(c["inicio"])
+        futura = inicio > ahora
+        semana_que_viene = (inicio.date() - hoy).days >= 7
+        # Las de la tarde de martes y jueves (pilates máquina, yoga) se llenan; el resto, entre medias y casi llenas.
+        llena = inicio.weekday() in (1, 3) and c["inicio"][11:16] in ("18:00", "19:15") and not semana_que_viene
+        quiere = c["plazas"] + rnd.randint(1, 3) if llena else rnd.randint(c["plazas"] // 3, c["plazas"])
+        if semana_que_viene and not llena:
+            quiere = quiere // 2  # la semana que viene aún se está llenando
+        for cl in rnd.sample(habituales, min(quiere, len(habituales))):
+            reservada = inicio - timedelta(days=rnd.randint(1, 5), hours=rnd.randint(0, 8))
+            try:
+                clases.reservar(conn, c["id"], cl, reservada, origen=rnd.choice(("socio", "socio", "centro")))
+            except Exception:  # noqa: BLE001 (ya tiene otra clase a esa hora: se salta)
+                continue
+        if llena and futura:
+            llenas.add(c["id"])
+        if not futura:  # asistencia de las clases que ya han empezado
+            for r in conn.execute("SELECT id FROM reserva_clase WHERE clase_id = ? AND estado = 'reservada'",
+                                  (c["id"],)).fetchall():
+                if inicio.date() == hoy and datetime.fromisoformat(c["fin"]) > ahora and rnd.random() < .5:
+                    continue  # la de ahora mismo: el monitor está pasando lista
+                conn.execute("UPDATE reserva_clase SET asistencia = ?, asistencia_en = ? WHERE id = ?",
+                             ("vino" if rnd.random() < .88 else "no_vino", c["inicio"], r["id"]))
+            conn.execute("UPDATE reserva_clase SET estado = 'anulada', anulada_por = 'socio', anulada_en = ?"
+                         " WHERE clase_id = ? AND estado = 'espera'", (c["inicio"], c["id"]))
+    # Alguien anula en una clase llena de esta semana: sube el primero de la lista y queda por avisar.
+    if llenas:
+        primera = min(llenas)
+        r = conn.execute("SELECT id FROM reserva_clase WHERE clase_id = ? AND estado = 'reservada' ORDER BY id"
+                         " LIMIT 1", (primera,)).fetchone()
+        clases.anular_reserva(conn, r["id"], ahora - timedelta(minutes=40), por="socio")
+    # Una clase de la semana que viene anulada (monitora de formación), con sus socios por avisar.
+    otra = conn.execute("SELECT id FROM clase WHERE substr(inicio, 1, 10) >= ? AND substr(inicio, 12, 5) = '09:00'"
+                        " ORDER BY inicio LIMIT 1", ((hoy + timedelta(days=7)).isoformat(),)).fetchone()
+    if otra:
+        clases.anular_clase(conn, otra["id"], "La monitora está de formación", monitores[0], ahora - timedelta(hours=2))
+    # Acceso a la página de reservas: la mitad de los socios, y uno con un PIN conocido para probarla.
+    for cl in habituales[1:18]:
+        clases.dar_acceso(conn, cl)
+    socio = habituales[0]
+    conn.execute("UPDATE cliente SET socio_codigo = '100001', socio_pin_hash = ? WHERE id = ?",
+                 (hash_pin(SOCIO_DEMO_PIN), socio))
+    nombre = conn.execute("SELECT nombre || ' ' || apellidos FROM cliente WHERE id = ?", (socio,)).fetchone()[0]
+    return {"nombre": nombre, "codigo": "100001", "pin": SOCIO_DEMO_PIN}

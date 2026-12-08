@@ -331,3 +331,11 @@ La consola dice la dirección (`http://IP-del-ordenador:8765/`) y Gestión › T
 - Instalar la autoridad del centro en el ordenador de recepción desde el instalador (hoy el navegador de ese ordenador avisa la primera vez con `--red`).
 - Devoluciones parciales (hoy se anula el ticket entero) y anular tickets de un día con la caja ya cerrada.
 - **VERI*FACTU** con la especificación oficial de la AEAT (ver Facturación).
+
+## Fit I (F1, 08/12)
+Migración `0027_fit.sql`, módulo `centros/clases.py`, página de los socios `web/socios.html` y `web/socios.js`; pruebas en `tests/centros/test_centros_fit.py`; [capturas](../../../docs/informes/capturas/2026-12-07/) `f1-*`. Perfil `perfiles/fit.json` (módulos `clases` y `reserva_socios`; tipos de clase de ejemplo con `ejemplo: true`; IVA general como propuesta para el asesor).
+- **Horario y clases (FT1):** pestaña «Clases» con la semana; dirección pone el horario semanal (tipo, día, hora, sala, monitor y plazas) y los tipos de clase. Las clases de cada día salen del horario desde hoy y copian sus datos; cambiar el horario cambia solo las que no han empezado (sin bajar las plazas por debajo de las reservas) y quitar una línea anula sus clases futuras.
+- **Reservas y lista de espera:** con plaza o en lista de espera por orden de llegada; al liberarse una plaza sube el primero solo y queda «por avisar» (en la clase y en «Hoy», con el WhatsApp escrito). Disparadores en la base: nunca más reservas con plaza que plazas, nada en una clase anulada, asistencia solo con plaza.
+- **Pase de lista:** el monitor, en sus clases, desde 15 minutos antes y durante el día; recepción apunta en la puerta si queda sitio.
+- **Socios (FT2):** `/socios` con código de socio y PIN (con hash), sesión aparte que solo ve y toca lo suyo; 14 días por delante; reserva, lista de espera y anular hasta que empieza la clase.
+- **Demo** (`--sector fit`): estudio con dos salas y tres monitores, diez líneas de horario, tres semanas de clases con asistencia, la de hoy en marcha, clases llenas con lista de espera, una subida sin avisar y una clase anulada; 18 socios con acceso y uno de prueba (código 100001, PIN 246810, se imprime al arrancar). Lo de las cuotas y la guía es de F2 y F3.

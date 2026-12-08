@@ -2,7 +2,7 @@
 
 Programa para gimnasios y estudios de pilates y yoga. Familia: [Clínicas y centros](../README.md).
 
-- **Estado:** idea analizada. No hay código todavía.
+- **Estado:** en construcción. Fit I (08/12): horario de clases, reservas, lista de espera, pase de lista y página de reservas de los socios ([TERMINADO.md](../TERMINADO.md), FT1 y FT2). Faltan las cuotas con remesa SEPA (FT3) y los recibos devueltos, tarifas y entrenamientos personales (FT4).
 - **Referencia del mercado:** el competidor analizado lo vende a 1.190 € + IVA, pago único (03/12/2026). **Nuestro precio lo fija Álvaro** en `negocio/finanzas/precios/`; esta cifra es solo orientación.
 - **Orden de construcción:** 7 de 8 en la familia.
 - **Datos sensibles:** Baja o media.

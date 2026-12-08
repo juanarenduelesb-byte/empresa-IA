@@ -116,6 +116,7 @@ header nav button::before {
   -webkit-mask: var(--icono) center / contain no-repeat; mask: var(--icono) center / contain no-repeat;
 }
 header nav button[data-vista="hoy"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>'); }
+header nav button[data-vista="clases"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14.5 14.2c.8-.3 1.6-.5 2.5-.5 2.8 0 5 2.2 5 5"/></svg>'); }
 header nav button[data-vista="agenda"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>'); }
 header nav button[data-vista="clientes"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7M16 4.5a4 4 0 0 1 0 7M22 21c0-3-1.8-5.6-4.5-6.6"/></svg>'); }
 header nav button[data-vista="caja"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M2 11h20M6 15h4"/></svg>'); }
@@ -1453,3 +1454,46 @@ dialog:has(.form-dieta), dialog:has(.documento-dieta) { width: min(860px, 96vw);
 }
 .acciones-fila input.corto { width: 90px; }
 tr.retirado { opacity: .6; }
+
+/* --- Fit (F1): clases, reservas y página de los socios --- */
+.semana-clases { display: grid; grid-template-columns: repeat(var(--dias, 7), minmax(0, 1fr)); gap: 10px; }
+.dia-clases h3 { font-size: .85rem; color: var(--suave); font-weight: 600; margin: 0 0 8px; text-transform: capitalize; }
+.dia-clases.es-hoy h3 { color: var(--acento-tinta); }
+.clase-tarjeta { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100%; text-align: left; margin-bottom: 8px;
+  background: var(--papel); color: var(--tinta); border: 1px solid var(--linea); border-left: 4px solid var(--acento); border-radius: 10px; padding: 10px 12px; min-height: 0; font-weight: 400; }
+.clase-tarjeta:hover { background: var(--fondo); border-color: var(--tenue); border-left-color: var(--acento); }
+.clase-tarjeta.llena { border-left-color: var(--aviso); }
+.clase-tarjeta.anulada { border-left-color: var(--linea); opacity: .6; }
+.clase-tarjeta.anulada strong { text-decoration: line-through; }
+.clase-tarjeta.terminada { border-left-color: var(--linea); }
+.clase-tarjeta .hora { font-variant-numeric: tabular-nums; font-size: .82rem; color: var(--suave); }
+.ocupacion { height: 6px; border-radius: 99px; background: var(--linea-suave); overflow: hidden; }
+.ocupacion > span { display: block; height: 100%; background: var(--acento); border-radius: 99px; }
+.clase-tarjeta.llena .ocupacion > span { background: var(--aviso); }
+.fila-clase-pie { display: flex; justify-content: space-between; gap: 6px; align-items: center; font-size: .8rem; color: var(--suave); font-variant-numeric: tabular-nums; }
+.lista-reservas { list-style: none; padding: 0; margin: 0 0 16px; }
+.lista-reservas li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--linea-suave); flex-wrap: wrap; }
+.lista-reservas li > .quien { flex: 1; min-width: 160px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.lista-reservas .quien button.enlace { text-align: left; font-weight: 600; }
+.lista-reservas .subio { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+.botones-asistencia { display: flex; gap: 6px; }
+.botones-asistencia button { min-height: 44px; min-width: 88px; }
+.botones-asistencia button[aria-pressed="true"].vino { background: var(--ok); border-color: var(--ok); color: #fff; }
+.botones-asistencia button[aria-pressed="true"].no-vino { background: var(--peligro); border-color: var(--peligro); color: #fff; }
+.tabla-horario td, .tabla-horario th { white-space: nowrap; }
+@media (max-width: 1100px) { .semana-clases { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } }
+body.socios main { max-width: 640px; padding: 16px; }
+.cab-socio { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.cab-socio > div { display: flex; flex-direction: column; }
+.entrar-socio { display: flex; flex-direction: column; gap: 12px; }
+.entrar-socio label { display: flex; flex-direction: column; gap: 6px; font-weight: 500; }
+.entrar-socio input { min-height: 48px; padding: 8px 12px; border: 1px solid var(--linea); border-radius: 10px; background: var(--papel); font-size: 1.1rem; letter-spacing: .08em; }
+.dias-socio { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+.dias-socio button { flex: none; min-height: 40px; text-transform: capitalize; }
+.lista-socio { list-style: none; margin: 0; padding: 0; }
+.clase-socio { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--linea-suave); }
+.clase-socio:last-child { border-bottom: 0; }
+.clase-socio .hora-socio { display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
+.clase-socio .datos-socio { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; min-width: 0; }
+.clase-socio.anulada strong { text-decoration: line-through; color: var(--tenue); }
+.clase-socio button { min-height: 44px; }

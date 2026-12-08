@@ -32,6 +32,7 @@ from . import (
     caja,
     certificados,
     cifrado,
+    clases,
     clientes,
     comisiones,
     confidencial,
@@ -68,6 +69,7 @@ CARPETA_WEB = Path(__file__).parent / "web"
 MAX_INTENTOS = 5
 BLOQUEO_S = 5 * 60
 INACTIVIDAD_S = 30 * 60
+INACTIVIDAD_SOCIO_S = 15 * 60  # página de reservas de los socios (FT2)
 ROLES_CIERRE = ("admin", "recepcion")
 ROLES_GESTION = ("admin", "recepcion")  # stock, avisos y retirar consentimientos
 ROLES_CLINICOS = ("admin", "profesional")  # odontograma, líneas del plan y marcar tratamientos hechos
@@ -102,10 +104,18 @@ class Sesion:
 
 
 @dataclass
+class SesionSocio:
+    """Sesión de un socio en la página de reservas (FT2): solo su cliente, nunca el del equipo."""
+    cliente_id: int
+    ultimo_uso: float
+
+
+@dataclass
 class Estado:
     conn: sqlite3.Connection
     candado: threading.Lock = field(default_factory=threading.Lock)
     sesiones: dict[str, Sesion] = field(default_factory=dict)
+    socios: dict[str, "SesionSocio"] = field(default_factory=dict)  # fit (FT2): sesiones de la página de reservas
     fallos: dict[str, list[float]] = field(default_factory=dict)
     reloj: Callable[[], float] = time.monotonic
     _perfil: perfiles.Perfil | None = None
@@ -154,6 +164,59 @@ class Arranque(_Entrada):
 
 class Entrar(_Entrada):
     persona_id: int
+    pin: str = Field(max_length=8)
+
+
+# --- Fit (F1): clases, reservas y página de los socios ---
+
+
+class ClaseTipoNuevo(_Entrada):
+    nombre: str = Field(max_length=60)
+    duracion_min: int
+    plazas: int
+
+
+class ClaseTipoCambio(_Entrada):
+    nombre: str | None = Field(default=None, max_length=60)
+    duracion_min: int | None = None
+    plazas: int | None = None
+    activa: bool | None = None
+
+
+class HorarioNuevo(_Entrada):
+    tipo_id: int
+    dia_semana: int
+    hora: str = Field(max_length=5)
+    sala_id: int
+    persona_id: int
+    plazas: int | None = None
+    duracion_min: int | None = None
+
+
+class HorarioCambio(_Entrada):
+    plazas: int | None = None
+    sala_id: int | None = None
+    persona_id: int | None = None
+
+
+class ReservaCentro(_Entrada):
+    cliente_id: int
+
+
+class ReservaSocio(_Entrada):
+    clase_id: int
+
+
+class Asistencia(_Entrada):
+    asistencia: Literal["vino", "no_vino"] | None
+
+
+class AnularClase(_Entrada):
+    motivo: str = Field(max_length=200)
+
+
+class EntrarSocio(_Entrada):
+    codigo: str = Field(max_length=12)
     pin: str = Field(max_length=8)
 
 
@@ -1281,6 +1344,13 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         if perfil and "cartilla" in perfil.modulos:
             centro_nombre = conn.execute("SELECT nombre FROM centro").fetchone()["nombre"]
             vacunas_mes = animales.por_animal(animales.del_mes(conn, d), centro_nombre, d)
+        clases_hoy = subidas = None  # fit: las clases del día y quién subió de la lista de espera sin avisar
+        if perfil and "clases" in perfil.modulos:
+            momento = datetime.fromisoformat(_ahora())
+            clases_hoy = clases.del_dia(conn, d, momento)
+            if s.rol in ROLES_GESTION:
+                subidas = clases.subidas_sin_avisar(conn, momento, conn.execute("SELECT nombre FROM centro")
+                                                    .fetchone()["nombre"])
         anteriores = [{k: v[k] for k in ("cita_id", "cliente_id", "cliente", "dia", "inicio", "servicio_id",
                                          "servicio", "precio_cent", "persona")}
                       for v in ({**x, "cliente_id": x["id"]} for x in avisos.visitas_sin_cobrar(conn, d))]
@@ -1313,6 +1383,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             # Recepción y dirección ven si la última copia es vieja; solo dirección puede arreglarlo.
             "copias": copias.resumen(conn) if s.rol in ROLES_GESTION else None,
             "vacunas_mes": vacunas_mes,
+            "clases": clases_hoy,
+            "subidas_sin_avisar": subidas,
         }
 
     @app.get("/api/hueco")
@@ -2821,6 +2893,207 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def impuestos_csv(anio: int, trimestre: int, s: Ses, conn: Conn):
         _solo_direccion_gastos(s)
         return _csv(gastos.resumen_csv(conn, anio, trimestre), f"resumen-{anio}-{trimestre}T.csv")
+
+    # --- Fit (F1, FT1): horario de clases, reservas, lista de espera y asistencia ---
+    # Todo el equipo ve las clases; un monitor pasa lista en las suyas. El horario y los tipos de clase los cambia
+    # dirección; recepción y dirección apuntan, anulan reservas y anulan clases.
+
+    def _momento() -> datetime:
+        return datetime.fromisoformat(_ahora())
+
+    def _solo_direccion(s: Sesion) -> None:
+        if s.rol != "admin":
+            raise Prohibido("El horario de clases lo cambia quien dirige el centro.")
+
+    def _centro_nombre(conn: sqlite3.Connection) -> str:
+        return conn.execute("SELECT nombre FROM centro").fetchone()["nombre"]
+
+    @app.get("/api/clases")
+    def ver_clases(s: Ses, conn: Conn, desde: str | None = None, mias: bool = False):
+        modulo("clases")
+        ahora = _momento()
+        d = _dia(desde) if desde else ahora.date()
+        lunes = d - timedelta(days=d.weekday())
+        return clases.semana(conn, lunes, ahora, persona_id=s.persona_id if mias else None)
+
+    @app.get("/api/clases/{clase_id}")
+    def ver_clase(clase_id: int, s: Ses, conn: Conn):
+        modulo("clases")
+        d = clases.detalle(conn, clase_id, _momento())
+        d["puede_pasar_lista"] = d["pasa_lista"] and (s.rol in ROLES_GESTION or d["persona_id"] == s.persona_id)
+        d["avisar_anulada"] = clases.anuladas_por_avisar(conn, clase_id, _centro_nombre(conn)) if d["anulada"] else []
+        centro = _centro_nombre(conn)
+        for r in d["reservas"]:
+            if r["subio"] and not r["avisado"]:
+                r["whatsapp"] = clases.texto_subio(r["cliente"].split(" ")[0], d["tipo"], d["inicio"], centro)
+        return d
+
+    @app.post("/api/clases/{clase_id}/reservas", status_code=201)
+    def reservar_clase(clase_id: int, datos: ReservaCentro, s: Ses, conn: Conn):
+        modulo("clases")
+        return clases.reservar(conn, clase_id, datos.cliente_id, _momento(), origen="centro",
+                               persona_id=s.persona_id)
+
+    @app.post("/api/clases/{clase_id}/anular")
+    def anular_clase(clase_id: int, datos: AnularClase, s: Ses, conn: Conn):
+        modulo("clases")
+        gestion(s)
+        return clases.anular_clase(conn, clase_id, datos.motivo, s.persona_id, _momento())
+
+    @app.post("/api/reservas-clase/{reserva_id}/anular")
+    def anular_reserva_clase(reserva_id: int, s: Ses, conn: Conn):
+        modulo("clases")
+        gestion(s)
+        return clases.anular_reserva(conn, reserva_id, _momento(), por="centro")
+
+    @app.post("/api/reservas-clase/{reserva_id}/asistencia")
+    def pasar_lista(reserva_id: int, datos: Asistencia, s: Ses, conn: Conn):
+        modulo("clases")
+        try:
+            clases.marcar_asistencia(conn, reserva_id, datos.asistencia, s.persona_id, s.rol, _momento())
+        except PermissionError as e:
+            raise Prohibido(str(e)) from None
+        return {"ok": True}
+
+    @app.post("/api/reservas-clase/{reserva_id}/avisado")
+    def avisado_clase(reserva_id: int, s: Ses, conn: Conn):
+        modulo("clases")
+        clases.marcar_avisado(conn, reserva_id, s.persona_id, _momento())
+        return {"ok": True}
+
+    @app.get("/api/clases-horario")
+    def ver_horario_clases(s: Ses, conn: Conn):
+        perfil = modulo("clases")
+        return {"horario": clases.horario(conn), "tipos": clases.tipos(conn, todas=True), "dias": clases.DIAS,
+                "nota": perfil.nota_clases}
+
+    @app.post("/api/clases-horario", status_code=201)
+    def nuevo_horario(datos: HorarioNuevo, s: Ses, conn: Conn):
+        modulo("clases")
+        _solo_direccion(s)
+        ahora = _momento()
+        hid = clases.crear_horario(conn, datos.tipo_id, datos.dia_semana, datos.hora, datos.sala_id,
+                                   datos.persona_id, ahora.date(), plazas=datos.plazas,
+                                   duracion_min=datos.duracion_min, momento=ahora)
+        return {"id": hid}
+
+    @app.patch("/api/clases-horario/{horario_id}")
+    def cambiar_horario(horario_id: int, datos: HorarioCambio, s: Ses, conn: Conn):
+        modulo("clases")
+        _solo_direccion(s)
+        return clases.cambiar_horario(conn, horario_id, datos.model_dump(exclude_none=True), _momento())
+
+    @app.post("/api/clases-horario/{horario_id}/quitar")
+    def quitar_horario(horario_id: int, s: Ses, conn: Conn):
+        modulo("clases")
+        _solo_direccion(s)
+        return clases.quitar_horario(conn, horario_id, s.persona_id, _momento())
+
+    @app.post("/api/clases-tipos", status_code=201)
+    def nuevo_tipo_clase(datos: ClaseTipoNuevo, s: Ses, conn: Conn):
+        modulo("clases")
+        _solo_direccion(s)
+        return {"id": clases.crear_tipo(conn, datos.nombre, datos.duracion_min, datos.plazas)}
+
+    @app.patch("/api/clases-tipos/{tipo_id}")
+    def cambiar_tipo_clase(tipo_id: int, datos: ClaseTipoCambio, s: Ses, conn: Conn):
+        modulo("clases")
+        _solo_direccion(s)
+        clases.cambiar_tipo(conn, tipo_id, datos.model_dump(exclude_none=True))
+        return {"ok": True}
+
+    @app.get("/api/clientes/{cliente_id}/clases")
+    def clases_del_cliente(cliente_id: int, s: Ses, conn: Conn):
+        perfil = modulo("clases")
+        d = clases.de_cliente(conn, cliente_id, _momento())
+        d["reserva_socios"] = "reserva_socios" in perfil.modulos
+        return d
+
+    @app.post("/api/clientes/{cliente_id}/acceso-socio")
+    def dar_acceso_socio(cliente_id: int, s: Ses, conn: Conn):
+        modulo("reserva_socios")
+        gestion(s)
+        return {**clases.dar_acceso(conn, cliente_id), "direccion": app.state.direccion_red}
+
+    @app.post("/api/clientes/{cliente_id}/acceso-socio/quitar")
+    def quitar_acceso_socio(cliente_id: int, s: Ses, conn: Conn):
+        modulo("reserva_socios")
+        gestion(s)
+        clases.quitar_acceso(conn, cliente_id)
+        for token, ss in list(estado.socios.items()):
+            if ss.cliente_id == cliente_id:
+                estado.socios.pop(token, None)
+        return {"ok": True}
+
+    # --- Fit (FT2): página de reservas de los socios (en la wifi del centro) ---
+    # Sesión aparte de la del equipo: un token de socio no abre ninguna ruta del equipo y el cliente sale siempre
+    # de la sesión, nunca de lo que manda el móvil. Intentos limitados por código y por dispositivo.
+
+    def socio(authorization: str | None = Header(default=None)) -> SesionSocio:
+        token = (authorization or "").removeprefix("Bearer ").strip()
+        ss = estado.socios.get(token) if token else None
+        ahora = estado.reloj()
+        if ss is None or ahora - ss.ultimo_uso > INACTIVIDAD_SOCIO_S:
+            estado.socios.pop(token, None)
+            raise NoAutorizado("Entra con tu código de socio y tu PIN.")
+        ss.ultimo_uso = ahora
+        return ss
+
+    def socio_activo(ss: SesionSocio, conn: sqlite3.Connection) -> int:
+        """El cliente de la sesión, si el centro no le ha quitado el acceso entretanto (se mira con la base)."""
+        modulo("reserva_socios")
+        if not conn.execute("SELECT 1 FROM cliente WHERE id = ? AND socio_pin_hash IS NOT NULL",
+                            (ss.cliente_id,)).fetchone():
+            estado.socios = {t: x for t, x in estado.socios.items() if x is not ss}
+            raise NoAutorizado("Tu acceso ya no está activo: pregunta en recepción.")
+        return ss.cliente_id
+
+    Soc = Annotated[SesionSocio, Depends(socio)]
+
+    @app.post("/api/socio/sesion")
+    def entrar_socio(datos: EntrarSocio, request: Request, conn: Conn):
+        modulo("reserva_socios")
+        ahora = estado.reloj()
+        codigo = "".join(datos.codigo.split())
+        claves = (f"socio:{codigo}", f"socio-equipo:{request.client.host if request.client else '?'}")
+        if any(_bloqueada(c, ahora) for c in claves):
+            raise Bloqueado("Demasiados intentos. Espera unos minutos y vuelve a probar.")
+        cl = conn.execute("SELECT id, nombre, socio_pin_hash FROM cliente WHERE socio_codigo = ?",
+                          (codigo,)).fetchone()
+        if not cl or not cl["socio_pin_hash"] or not comprobar_pin(datos.pin, cl["socio_pin_hash"]):
+            for c in claves:
+                _contar_fallo(c, ahora)
+            raise NoAutorizado("Código o PIN incorrectos.")
+        for c in claves:
+            estado.fallos.pop(c, None)
+        token = secrets.token_urlsafe(32)
+        estado.socios[token] = SesionSocio(cl["id"], ahora)
+        return {"token": token, "nombre": cl["nombre"],
+                "centro": conn.execute("SELECT nombre FROM centro").fetchone()["nombre"]}
+
+    @app.delete("/api/socio/sesion")
+    def salir_socio(authorization: str | None = Header(default=None)):
+        estado.socios.pop((authorization or "").removeprefix("Bearer ").strip(), None)
+        return {"ok": True}
+
+    @app.get("/api/socio/clases")
+    def clases_socio(ss: Soc, conn: Conn):
+        d = clases.clases_para_socio(conn, socio_activo(ss, conn), _momento())
+        d["centro"] = _centro_nombre(conn)
+        return d
+
+    @app.post("/api/socio/reservas", status_code=201)
+    def reservar_socio(datos: ReservaSocio, ss: Soc, conn: Conn):
+        return clases.reservar(conn, datos.clase_id, socio_activo(ss, conn), _momento(), origen="socio")
+
+    @app.post("/api/socio/reservas/{reserva_id}/anular")
+    def anular_socio(reserva_id: int, ss: Soc, conn: Conn):
+        r = clases.anular_reserva(conn, reserva_id, _momento(), por="socio", cliente_id=socio_activo(ss, conn))
+        return {"ok": True, "subieron": len(r["subidos"])}  # sin nombres de otros socios
+
+    @app.get("/socios", include_in_schema=False)
+    def pagina_socios():
+        return FileResponse(CARPETA_WEB / "socios.html")
 
     # --- Interfaz ---
 

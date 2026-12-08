@@ -61,6 +61,9 @@ def main(args: list[str] | None = None) -> int:
         print(f"{r['clientes']} clientes y {r['citas']} citas inventadas; hoy es el {r['dia']}. Personas y PIN:")
         for nombre, rol, pin in r["equipo"]:
             print(f"  {nombre:<18} {rol:<12} PIN {pin}")
+        if r.get("socio_demo"):  # fit: página de reservas de los socios
+            s = r["socio_demo"]
+            print(f"Página de los socios: /socios · {s['nombre']}: código {s['codigo']}, PIN {s['pin']}")
     else:
         previa = copias.antes_de_actualizar(a.base)  # antes de migrar, por si la actualización sale mal
         if previa:

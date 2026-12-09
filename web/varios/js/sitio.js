@@ -1,4 +1,4 @@
-// Varios · comportamiento de la web (W2). Sin librerías.
+// Varios · comportamiento de la web (W2 y W3). Sin librerías.
 // El nombre de la empresa es provisional (M-002): se cambia aquí y en el HTML (ver README).
 const MARCA = "Varios";
 
@@ -85,7 +85,13 @@ const MARCA = "Varios";
       if (i < filas.length) { filas[i].classList.add("hecha"); i += 1; setTimeout(paso, 400); }
       else exp.classList.add("lista");
     };
-    setTimeout(paso, 500);
+    // En la portada empieza al cargar; en las páginas interiores, al llegar a él
+    if (exp.dataset.animar !== "al-ver") return void setTimeout(paso, 500);
+    if (!("IntersectionObserver" in window)) return terminar();
+    const obs = new IntersectionObserver((entradas) => {
+      if (entradas.some((en) => en.isIntersecting)) { obs.disconnect(); setTimeout(paso, 150); }
+    }, { rootMargin: "0px 0px -20% 0px", threshold: 0.2 });
+    obs.observe(exp);
   });
 
   // Aprobar: el sello aparece en el sitio del botón. No vuelve a empezar solo.
@@ -102,6 +108,31 @@ const MARCA = "Varios";
       sello.focus({ preventScroll: true });
     });
   });
+
+  // Formulario de contacto: comprueba los campos y no envía nada (todavía no hay a dónde)
+  const form = document.querySelector("[data-formulario]");
+  if (form) {
+    const boton = form.querySelector('button[type="submit"]');
+    const resultado = document.getElementById("resultado");
+    if (boton) boton.disabled = false;
+    // Desde «Programas por sector»: llega con el motivo ya puesto
+    const interes = new URLSearchParams(location.search).get("interes");
+    if (interes === "programas") {
+      const sector = form.querySelector("#sector");
+      const texto = form.querySelector("#proceso");
+      if (sector) sector.value = "otro";
+      if (texto && !texto.value) texto.value = "Quiero que me aviséis cuando los programas por sector estén a la venta.";
+    }
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      if (resultado) {
+        resultado.hidden = false;
+        resultado.setAttribute("tabindex", "-1");
+        resultado.focus({ preventScroll: false });
+      }
+    });
+  }
 
   // Pestañas de sectores (con flechas del teclado)
   document.querySelectorAll("[data-pestanas]").forEach((grupo) => {

@@ -5,8 +5,9 @@ Web nueva de la empresa: HTML, CSS y JavaScript estáticos, sin librerías. Se h
 - [MARCA.md](MARCA.md): referencias, dirección, tipografía, colores con su contraste, retícula, movimiento y reglas de texto (W1).
 - [MAPA.md](MAPA.md): páginas, menú, pie y el texto de cada sección, con su fuente (W1).
 - `muestra-marca.html`: la marca en claro y oscuro en una sola página, para verla antes de construir. Se abre directamente en el navegador.
-- `index.html` y `metodo.html`: portada completa y «Cómo trabajamos» (W2). Las demás páginas del menú y del pie llegan en W3; hasta entonces esos enlaces no llevan a ningún sitio.
-- `css/sitio.css`: el sistema de diseño (colores claro y oscuro, escala, retícula, componentes y movimiento). `js/sitio.js`: nombre de la marca, selector de modo, menú en móvil, entradas al hacer scroll, el expediente y las pestañas. `img/favicon.svg`: las tres marcas.
+- `index.html` y `metodo.html`: portada completa y «Cómo trabajamos» (W2).
+- `servicios.html`, `sectores.html`, `seguridad.html`, `nosotros.html`, `contacto.html`, `programas.html`, `aviso-legal.html`, `privacidad.html`, `cookies.html` y `404.html`: el resto del mapa (W3). El formulario de contacto comprueba los campos y no envía nada: sin JavaScript el botón está desactivado y con JavaScript solo dice que esta versión no envía. Las tres páginas legales llevan la franja de borrador y «Pendiente» en cada dato que depende de la forma jurídica.
+- `css/sitio.css`: el sistema de diseño (colores claro y oscuro, escala, retícula, componentes y movimiento). `js/sitio.js`: nombre de la marca, selector de modo, menú en móvil, entradas al hacer scroll, el expediente (en la portada al cargar; en Sectores, al llegar a cada uno), las pestañas y el formulario. `img/favicon.svg`: las tres marcas.
 - `comprobar_contraste.py`: comprueba que los colores de la paleta pasan el nivel AA (`python3 web/varios/comprobar_contraste.py`).
 
 ## Fuentes

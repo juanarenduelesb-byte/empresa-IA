@@ -4,7 +4,8 @@ Implementa la norma ISO/IEC 18004 en lo que hace falta aquí: modo byte (UTF-8),
 (recupera hasta un 15 % del código dañado), versiones 1 a 10 (hasta 213 bytes), las ocho máscaras y la elección
 de la de menor penalización. Sigue paso a paso el algoritmo de referencia publicado por Project Nayuki
 («QR Code generator library», https://www.nayuki.io/page/qr-code-generator-library, licencia MIT), reescrito
-y reducido a este caso. No se usa para VERI*FACTU hasta tener la especificación de la AEAT (ver verifactu.py).
+y reducido a este caso. Sirve también para el QR tributario de VERI*FACTU (nivel M, Orden HAC/1177/2024 art. 21; la
+URL la arma `verifactu.url_qr`).
 """
 
 from __future__ import annotations

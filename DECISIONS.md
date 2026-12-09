@@ -415,6 +415,14 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: Taller reutiliza más de lo hecho en centros (clientes, agenda, firma en la tablet, caja, avisos) y no depende de formatos oficiales salvo VERI*FACTU; además sus peritaciones tocan seguros, el sector del proceso de referencia. Reformas necesita IA para el presupuesto (complementos); Alojamientos depende de SES.Hospedajes (formato de Interior) y de Airbnb y Booking; Concesionario, de los correos de subastas y del REBU.
 - Estado: propuesta (la aprueba un socio).
 
+## D-052 — El programa de centros funcionará como VERI*FACTU (remitiendo a la AEAT)
+- Fecha: 2026-12-09 (Claude, tanda nocturna G3)
+- Decisión: cuando se encienda VERI*FACTU, el programa remitirá cada registro a la AEAT (sistema «VERI*FACTU», RRSIF art. 16) en vez de funcionar como «NO VERI*FACTU». Hasta entonces la cola de envío existe y está apagada.
+- Motivo (hecho, del BOE): un sistema que remite se presume que cumple por diseño el art. 8 del Reglamento, no tiene que firmar los registros (RRSIF art. 16.3) y no le aplican el registro de eventos ni varias comprobaciones (Orden HAC/1177/2024, art. 3). Sin remitir hay que firmar cada registro con XAdES y un certificado cualificado (Orden art. 14) y llevar los eventos (art. 9). Hipótesis: para un centro pequeño es más sencillo dar el certificado una vez que mantener firma y eventos.
+- Riesgo: hace falta el certificado electrónico del centro (o representación, Orden art. 5) y conexión; si falla, el programa reintenta cada hora y avisa de cuántos faltan (art. 16.4). Una vez se remite, se sigue hasta el 31/12 de ese año (Orden art. 17).
+- Preparado (09/12/2026, G3): los dos modos comparten registros, cadena y huella; el registro de eventos está hecho por si se elige no remitir. Ver `docs/fuentes/aeat/README.md`.
+- Estado: propuesta (la aprueba un socio).
+
 ## Decisiones pendientes (con fecha límite)
 | Decisión | Quién | Antes de |
 |---|---|---|

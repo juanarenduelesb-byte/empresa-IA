@@ -179,10 +179,11 @@ def test_verifactu_desactivado_y_sin_formato_inventado(fiscal, ids):
     assert e["aviso"] == "No apto para clientes hasta la declaración responsable."
     with pytest.raises(verifactu.VerifactuNoDisponible):
         verifactu.activar(conn)
-    with pytest.raises(verifactu.VerifactuNoDisponible):
-        verifactu.huella({}, None)
-    with pytest.raises(verifactu.VerifactuNoDisponible):
-        verifactu.datos_qr({})
+    # G3: huella y QR ya siguen los documentos de la AEAT (ver test_centros_verifactu.py); lo que falta sigue sin
+    # formato inventado.
+    for hueco in (verifactu.xml_registro, verifactu.firmar, verifactu.remitir):
+        with pytest.raises(verifactu.VerifactuNoDisponible):
+            hueco({})
     with pytest.raises(sqlite3.IntegrityError):  # la base tampoco deja activarlo a mano
         conn.execute("UPDATE facturacion_config SET verifactu_activo = 1")
     facturacion.emitir(conn, _producto(conn, ids), ids["admin"])

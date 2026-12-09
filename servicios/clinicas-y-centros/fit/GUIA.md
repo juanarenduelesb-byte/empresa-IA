@@ -33,7 +33,7 @@ La demo es el **Estudio Fit Demo (inventado)**: dos salas, tres monitores, diez 
 - **Motivos de devolución:** comprobados el 09/12/2026 con la guía oficial de la EPC para las devoluciones de adeudos directos (EPC173-14 v8.0, del 28/11/2024; enlace en `docs/fuentes/sepa/README.md`). Antes de usarlo con un banco de verdad, mira si hay una versión más nueva y lo que manda el banco del centro.
 - **Revisión** por el abogado: el mandato SEPA y su texto, los plazos de devolución que se explican al socio, y si el centro puede repercutir al socio los gastos que le cobra el banco por un recibo devuelto (el programa no los repercute). Todo lo legal es borrador.
 - **IVA** de cuotas, clases y entrenamientos: propuesta (IVA general) para confirmar con el asesor fiscal de cada centro.
-- VERI*FACTU (común, N14; FT5 sigue ✘ hasta tener los PDF de la AEAT).
+- VERI*FACTU (común, N14; FT5 ◐: listo para enchufar y apagado, faltan el XSD, la firma y el servicio web de la AEAT y la declaración responsable).
 
 ## Lo que no está
 - Conexión con el banco: el programa no manda remesas ni lee las devoluciones; el centro sube el fichero y apunta las devoluciones que le dice su banco.

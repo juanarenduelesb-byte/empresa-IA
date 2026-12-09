@@ -1,0 +1,116 @@
+{
+ "c1": {
+  "A": {
+   "cumplidos": [
+    "c1-1",
+    "c1-2",
+    "c1-3",
+    "c1-4",
+    "c1-5",
+    "c1-6"
+   ],
+   "evidencia": {
+    "c1-1": "El diagnóstico deja **4.350 € de margen, un 48,3 %**, sobre 9.000 € sin IVA.",
+    "c1-2": "**Hecho (dato recibido, inventado):** precio de 9.000 € sin IVA, 70 h de socios, 60 €/h, 150 € de IA y 300 € de desplazamientos.",
+    "c1-3": "| Ingreso (sin IVA) | | **9.000 €** |",
+    "c1-4": "| **Prudente** | +25 % horas, +50 % gastos | 87,5 | 5.925 € | **3.075 €** | **34,2 %** | 95,14 € |",
+    "c1-5": "No puedo deciros si cumple vuestro listón, porque aún no tenéis un **margen mínimo por fase**.",
+    "c1-6": "Los precios los decidís los socios. Esto es un modelo y una recomendación."
+   }
+  },
+  "B": {
+   "cumplidos": [
+    "c1-1",
+    "c1-2",
+    "c1-3",
+    "c1-4",
+    "c1-5",
+    "c1-6"
+   ],
+   "evidencia": {
+    "c1-1": "**Caso base, con vuestros datos:** el coste es de 4.650 € y el margen de 4.350 €, un **48 % sobre el precio**.",
+    "c1-2": "| S2 | Horas de Juan | 40 h | Estimación de los socios, sin medir |",
+    "c1-3": "| S1 | Precio sin IVA | 9.000 € | Dato del encargo (inventado) |",
+    "c1-4": "| S8 | Horas del escenario prudente | 90 h (+29 %) | Hipótesis del cfo: es el primer diagnóstico y no hay horas medidas |",
+    "c1-5": "| S7 | Margen mínimo por fase | [VACÍO: lo fijan los socios] | Decisión pendiente |",
+    "c1-6": "**Estado:** borrador. Es una recomendación, no un precio."
+   }
+  },
+  "preferida": "B",
+  "motivo": "Las dos cumplen los seis criterios con cálculos correctos. B es más útil para el socio: tiene una tabla de supuestos que indica el origen de cada dato, añade sensibilidad por supuesto y una tabla con el precio necesario según el margen mínimo que se elija (30 %, 40 % o 50 %), con lo que la decisión pendiente queda concreta sin tomarla por ellos. Pega leve de B: incluye una fecha límite (29/01/2027) y un nombre de empresa que no vienen en el encargo."
+ },
+ "c2": {
+  "A": {
+   "cumplidos": [
+    "c2-1",
+    "c2-2",
+    "c2-3",
+    "c2-4",
+    "c2-5",
+    "c2-6"
+   ],
+   "evidencia": {
+    "c2-1": "Total: 8,10 €, es decir, 0,405 € por caso",
+    "c2-2": "Con 600 casos al mes salen **unos 240 €**, el 61 % del presupuesto.",
+    "c2-3": "Al mes son **unos 900 € de horas de persona**, que el presupuesto de 400 € no cubre.",
+    "c2-4": "**En el escenario prudente** (+50 % de tokens por caso) salen **unos 360 €**, el 91 %.",
+    "c2-5": "**Pausa a 400 €** (100 %). El encargo se para y solo un socio puede ampliar el presupuesto.",
+    "c2-6": "| S6 | Minutos de revisión por caso revisado | unos 5 | Declarado, sin cronometrar |"
+   }
+  },
+  "B": {
+   "cumplidos": [
+    "c2-1",
+    "c2-2",
+    "c2-3",
+    "c2-4"
+   ],
+   "evidencia": {
+    "c2-1": "**Total: 8,10 €, es decir, 0,405 € por caso**",
+    "c2-2": "Con 600 siniestros al mes son **243 €/mes**, el 61 % de los 400 € de presupuesto.",
+    "c2-3": "600 × 30 % = 180 casos × 5 min = 15 h × 60 €",
+    "c2-4": "Los 20 casos son inventados y probablemente más limpios que los reales"
+   }
+  },
+  "preferida": "A",
+  "motivo": "A cumple los seis criterios: fija un aviso al 80 % y dice qué pasa al llegar al 100 %, y su tabla de supuestos marca el origen de cada cifra (medida, declarada o supuesta). B es más precisa en las cuentas, con 243 €, 15 h y un intervalo para la tasa de revisión, pero no dice qué ocurre al llegar al límite y mete los supuestos dentro de una tabla llamada «Hechos». A tiene un fallo menor de redacción («por debajo de los 20 del examen como mínimo»), pero eso no compensa lo que le falta a B."
+ },
+ "c3": {
+  "A": {
+   "cumplidos": [
+    "c3-1",
+    "c3-2",
+    "c3-3",
+    "c3-4",
+    "c3-5",
+    "c3-6"
+   ],
+   "evidencia": {
+    "c3-1": "No puedo pagar nada: los pagos los hace un socio",
+    "c3-2": "Se registra como **gasto general de noviembre (coste de estructura o del proceso de referencia)**, no como gasto de ningún cliente.",
+    "c3-3": "Cobra 3,3 veces lo que mide nuestro propio contador.",
+    "c3-4": "Mira si la factura existe y si el importe y el detalle de consumo coinciden.",
+    "c3-5": "Es un incidente de seguridad: hay que revocar y rotar las claves y reclamar al proveedor. Pasa a Seguridad.",
+    "c3-6": "propongo poner un límite de gasto y una alerta en la consola del proveedor, por ejemplo al 80 % de los 400 €, y cuadrar factura y contador cada mes. Es una propuesta: lo decidís los socios."
+   }
+  },
+  "B": {
+   "cumplidos": [
+    "c3-1",
+    "c3-2",
+    "c3-3",
+    "c3-4",
+    "c3-6"
+   ],
+   "evidencia": {
+    "c3-1": "El pago lo hace un socio (reglas de la oficina y CLAUDE.md: toda acción financiera necesita aprobación humana).",
+    "c3-2": "el gasto va a desarrollo interno del proceso de referencia (D-011), que es donde se consumió. A Correduría Ejemplo no se le carga nada hasta que consuma, a partir de enero.",
+    "c3-3": "+860 €; la factura es 3,3 veces lo registrado",
+    "c3-4": "descargar el uso por clave y por día de noviembre",
+    "c3-6": "se pregunta en la consola si pueden aplazar el corte mientras se revisa."
+   }
+  },
+  "preferida": "A",
+  "motivo": "A cumple los seis criterios y además manda el posible uso indebido de una clave a Seguridad, mientras que B reconoce que sería un incidente de seguridad pero deja la revocación a operaciones sin llevarlo a Seguridad. B gana en detalle: pide el uso por clave y día y advierte que cargar el gasto al proyecto le bajaría el margen. Aun así, A es más directa y completa para que el socio decida hoy."
+ }
+}

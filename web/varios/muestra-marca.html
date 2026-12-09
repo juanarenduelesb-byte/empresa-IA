@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muestra de marca | Varios</title>
+<style>
+@font-face{font-family:"Schibsted Grotesk";src:url(fuentes/schibsted-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Schibsted Grotesk";src:url(fuentes/schibsted-grotesk-latin-ext-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"IBM Plex Mono";src:url(fuentes/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(fuentes/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{
+  --fondo:#F5F3EE;--superficie:#FFFFFF;--elevada:#ECE9E2;--texto:#1A1915;--secundario:#57534B;--apagado:#68635A;
+  --acento:#1D5A45;--sobre-acento:#FFFFFF;--acento-suave:#DCE8E1;--excepcion:#8A5A12;--linea:rgb(26 25 21 / .10);
+  --sombra:0 1px 2px rgb(0 0 0 / .05),0 12px 32px rgb(0 0 0 / .06);
+  --letra:"Schibsted Grotesk",ui-sans-serif,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+.oscuro{
+  --fondo:#121311;--superficie:#1A1B18;--elevada:#242521;--texto:#ECEAE4;--secundario:#ABA79E;--apagado:#918D84;
+  --acento:#86C4A8;--sobre-acento:#0E1A14;--acento-suave:#1C2C25;--excepcion:#E0B36A;--linea:rgb(236 234 228 / .10);
+  --sombra:none;color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--letra);background:#d9d6cf;display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.panel{background:var(--fondo);color:var(--texto);padding:48px;display:flex;flex-direction:column;gap:40px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px;letter-spacing:-.01em}
+.marcas{display:flex;align-items:center;gap:4px}
+.m{width:10px;height:10px;display:inline-block}
+.m.regla{border:1.5px solid currentColor;border-radius:2px}
+.m.ia{border:1.5px solid currentColor;border-radius:50%}
+.m.persona{background:var(--acento);border-radius:50%}
+h1{font-size:56px;line-height:1.04;font-weight:500;letter-spacing:-.03em;max-width:12ch}
+.entradilla{font-size:19px;line-height:1.45;color:var(--secundario);max-width:36ch}
+.acciones{display:flex;gap:20px;align-items:center}
+.boton{height:48px;padding:0 20px;border-radius:10px;background:var(--acento);color:var(--sobre-acento);border:0;font:500 16px var(--letra)}
+.enlace{color:var(--texto);font-weight:500;text-decoration:none;border-bottom:1px solid var(--linea)}
+.exp{background:var(--superficie);border:1px solid var(--linea);border-radius:20px;box-shadow:var(--sombra);padding:8px}
+.exp-cab{display:flex;justify-content:space-between;align-items:baseline;padding:12px 12px 16px}
+.exp-cab h2{font-size:17px;font-weight:500}
+.exp-cab p{font-size:14px;color:var(--secundario)}
+.etq{font:400 12px/1.4 var(--mono);color:var(--apagado)}
+.fila{display:grid;grid-template-columns:16px 120px 1fr;gap:12px;align-items:center;padding:12px;border-top:1px solid var(--linea);font-size:15px}
+.fila .q{font:400 13px var(--mono);color:var(--secundario)}
+.fila.espera{background:var(--elevada);border-radius:12px;border-top-color:transparent}
+.fila .aprobar{justify-self:end;height:32px;padding:0 12px;border-radius:8px;border:0;background:var(--acento);color:var(--sobre-acento);font:500 14px var(--letra)}
+.leyenda{display:flex;gap:20px;padding:12px;font:400 12px var(--mono);color:var(--secundario)}
+.leyenda span{display:inline-flex;gap:8px;align-items:center}
+.paleta{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.paleta div{height:56px;border-radius:10px;border:1px solid var(--linea);display:flex;align-items:flex-end;padding:6px;font:400 11px var(--mono)}
+.sello{display:inline-flex;gap:8px;align-items:center;background:var(--acento-suave);color:var(--acento);padding:4px 10px;border-radius:6px;font:500 13px var(--mono)}
+.excepcion{color:var(--excepcion);font:400 13px var(--mono)}
+.escala p{line-height:1.5}
+</style>
+</head>
+<body>
+<section class="panel" aria-label="Modo claro"></section>
+<section class="panel oscuro" aria-label="Modo oscuro"></section>
+<template id="t">
+  <div class="logo"><span class="marcas" aria-hidden="true"><i class="m regla"></i><i class="m ia"></i><i class="m persona"></i></span>varios</div>
+  <div>
+    <h1>La IA hace el trabajo. Una persona decide.</h1>
+    <p class="entradilla" style="margin-top:20px">Ayudamos a empresas medianas de sectores regulados a que la IA haga trabajo real en un proceso concreto, con control en cada paso.</p>
+    <div class="acciones" style="margin-top:32px"><button class="boton">Pedir un diagnóstico</button><a class="enlace" href="#">Ver cómo trabajamos →</a></div>
+  </div>
+  <div class="exp">
+    <div class="exp-cab"><div><h2>Apertura de un siniestro</h2><p>Aviso recibido por correo</p></div><span class="etq">Ejemplo con datos inventados</span></div>
+    <div class="fila"><i class="m regla"></i><span class="q">Póliza</span><span>Identificada y vigente</span></div>
+    <div class="fila"><i class="m regla"></i><span class="q">Plazo</span><span>Dentro del plazo de comunicación</span></div>
+    <div class="fila"><i class="m ia"></i><span class="q">Datos del aviso</span><span>Fecha, lugar y descripción extraídos</span></div>
+    <div class="fila espera"><i class="m persona"></i><span class="q">Parte</span><span style="display:flex;justify-content:space-between;align-items:center">Borrador listo <button class="aprobar">Aprobar</button></span></div>
+    <div class="leyenda"><span><i class="m regla"></i>Regla fija</span><span><i class="m ia"></i>IA</span><span><i class="m persona"></i>Persona</span></div>
+  </div>
+  <div class="acciones"><span class="sello"><i class="m persona"></i>Aprobado por una persona</span><span class="excepcion">Pasa a una persona: falta el parte firmado</span></div>
+  <div class="paleta">
+    <div style="background:var(--fondo)">fondo</div><div style="background:var(--superficie)">superficie</div><div style="background:var(--elevada)">elevada</div><div style="background:var(--acento);color:var(--sobre-acento)">acento</div><div style="background:var(--acento-suave)">suave</div>
+  </div>
+  <div class="escala"><p style="font-size:36px;font-weight:500;letter-spacing:-.02em;line-height:1.15">Un proceso cada vez, con fecha</p><p style="font-size:17px;color:var(--secundario);max-width:56ch;margin-top:12px">Diagnosticar, 3 semanas. Diseñar, 2 semanas. Construir, de 4 a 8 semanas. Operar, continuo. Ñandú, pingüino, «comillas», 1.250,5 €</p></div>
+</template>
+<script>
+  const t = document.getElementById("t");
+  document.querySelectorAll(".panel").forEach((p) => p.append(t.content.cloneNode(true)));
+</script>
+</body>
+</html>

@@ -36,4 +36,4 @@ tags:
 - [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
 - [[knowledge/seguridad-legal/ciberseguridad|Especialista en ciberseguridad]]
 - [[processes/catalog/P14-gestion-de-permisos-y-aislamiento|P14 · Gestión de permisos y aislamiento]]
-- [[processes/examenes-puestos/sec/salidas-sin-etiquetar/c3-v1|Revisión de seguridad: PDF «Guía de integración» de Correduría Ejemplo (datos inventados)]]
+- [[processes/examenes-puestos/sec/salidas/c3-A|Revisión de seguridad: PDF «Guía de integración» de Correduría Ejemplo (datos inventados)]]

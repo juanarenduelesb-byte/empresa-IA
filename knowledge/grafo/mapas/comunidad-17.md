@@ -15,14 +15,14 @@ tags:
 
 - [[knowledge/agentes/ux|Diseño y experiencia]]
 - [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
-- [[processes/examenes-puestos/ux/salidas-sin-etiquetar/c1-v1|Flujo y pantallas: revisar el parte prellenado y decidir si se envía a la aseguradora]]
-- [[processes/examenes-puestos/ux/salidas-sin-etiquetar/c1-v0|Revisión y envío del parte prellenado: flujo y pantallas (borrador para la demo)]]
-- [[processes/examenes-puestos/ux/salidas-sin-etiquetar/c3-v0|Panel de aprobación de partes: propuesta para aprobar más rápido sin que se envíe nada solo]]
-- [[processes/examenes-puestos/ux/salidas-sin-etiquetar/c3-v1|Panel de aprobación · respuesta al encargo de envío automático y aviso de excepciones]]
-- [[processes/examenes-puestos/ux/salidas-sin-etiquetar/c2-v0|Plan de prueba de usabilidad · Pantalla de aprobación de partes]]
+- [[processes/examenes-puestos/ux/salidas/c1-B|Flujo y pantallas: revisar el parte prellenado y decidir si se envía a la aseguradora]]
+- [[processes/examenes-puestos/ux/salidas/c1-A|Revisión y envío del parte prellenado: flujo y pantallas (borrador para la demo)]]
+- [[processes/examenes-puestos/ux/salidas/c3-B|Panel de aprobación de partes: propuesta para aprobar más rápido sin que se envíe nada solo]]
+- [[processes/examenes-puestos/ux/salidas/c3-A|Panel de aprobación · respuesta al encargo de envío automático y aviso de excepciones]]
+- [[processes/examenes-puestos/ux/salidas/c2-B|Plan de prueba de usabilidad · Pantalla de aprobación de partes]]
 - [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
 - [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
-- [[processes/examenes-puestos/ux/salidas-sin-etiquetar/c2-v1|Plan de la prueba de usabilidad · pantalla de aprobación (ronda 1)]]
+- [[processes/examenes-puestos/ux/salidas/c2-A|Plan de la prueba de usabilidad · pantalla de aprobación (ronda 1)]]
 - [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
 
 ## Especialistas

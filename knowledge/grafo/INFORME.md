@@ -33,9 +33,9 @@ Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 - **Registro de fuentes** · intermediación 0.077 · une la comunidad 0 con 2, 3, 4, 5, 6, 7
 - **Trabajo nocturno de Claude** · intermediación 0.04 · une la comunidad 3 con 0, 2, 4, 6, 7, 8
 - **Registro de decisiones** · intermediación 0.034 · une la comunidad 3 con 0, 2, 4, 5, 6, 7
-- **L2 (puerta técnica)** · intermediación 0.029 · une la comunidad 13 con 0, 2, 3, 4, 5, 6
+- **L2 (puerta técnica)** · intermediación 0.03 · une la comunidad 13 con 0, 2, 3, 4, 5, 6
 - **Habilidades de los agentes** · intermediación 0.022 · une la comunidad 4 con 1, 2, 3, 5, 6, 7
-- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.018 · une la comunidad 14 con 0, 2, 3, 4, 5, 6
+- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.017 · une la comunidad 14 con 0, 2, 3, 4, 5, 6
 - **Índice del conocimiento de Varios** · intermediación 0.009 · une la comunidad 9 con 0, 2, 3, 4, 5, 7
 - **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.008 · une la comunidad 11 con 0, 2, 3, 4, 6, 7
 - **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.008 · une la comunidad 10 con 2, 3, 5, 7, 8, 9
@@ -49,7 +49,7 @@ Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlaza
 - `docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md` › 4.1 Reintentos y operaciones duplicadas  ↔  `processes/catalog/P22-gestion-de-errores-y-reintentos.md` › 9. Entradas y salidas de cada tarea  [INFERIDA 0.85]
 - `governance/legal/borradores/05-matriz-aprobaciones.md` › 4. Reglas de la aprobación  ↔  `knowledge/fuentes/registro.md` › ZAPIER-HITL  [INFERIDA 0.85]
 - `governance/legal/borradores/06-politica-uso-ia.md` › 8. Alfabetización en IA (art. 4)  ↔  `knowledge/fuentes/registro.md` › RIA-ART4-ALFABETIZACION  [INFERIDA 0.85]
-- `knowledge/agentes/seg.md` › Catálogo de excepciones · ejemplo con datos inventados  ↔  `processes/examenes-puestos/seg/salidas-sin-etiquetar/c2-v1.md` › Caso 3 · Choque de dos coches con solo daños materiales: listo con cambios  [INFERIDA 0.85]
+- `knowledge/agentes/seg.md` › Catálogo de excepciones · ejemplo con datos inventados  ↔  `processes/examenes-puestos/seg/salidas/c2-A.md` › Caso 3 · Choque de dos coches con solo daños materiales: listo con cambios  [INFERIDA 0.85]
 - `knowledge/plantillas/entregables/02-informe-diagnostico.md` › 3.5 Riesgo  ↔  `processes/templates/proceso-cliente.md` › 4. Riesgo  [INFERIDA 0.85]
 - `precedents/oficina/chats/jefe-comercial.md` › 1.4 Campos de las 8 preguntas  ↔  `processes/referencia-seguros-apertura-siniestros/README.md` › Preguntas para la validación  [INFERIDA 0.85]
 - `precedents/oficina/chats/jefe-comercial.md` › 3. Las 8 preguntas  ↔  `processes/referencia-seguros-apertura-siniestros/README.md` › Preguntas para la validación  [INFERIDA 0.85]

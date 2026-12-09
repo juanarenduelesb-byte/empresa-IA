@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 98
+miembros: 103
 cohesion: 0.06
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · claude/habilidades · Legal y privacidad y Diseño y experiencia
 
-98 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
+103 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
 
 ## Documentos
 
@@ -19,9 +19,9 @@ tags:
 - [[claude/habilidades/observabilidad|Observabilidad y alertas]]
 - [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
 - [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
-- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
 - [[claude/habilidades/integracion-continua|Integración continua]]
-- [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
 
 ## Agentes
 
@@ -91,11 +91,13 @@ tags:
 - [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
 - [[claude/habilidades/adr|Decisión de arquitectura]]
 - [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
-- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
 - [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
 - [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
 - [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
 - [[claude/habilidades/ficha-integracion|Ficha de integración]]
+- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
 - [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
 - [[claude/habilidades/icp|Cliente ideal (ICP)]]
 - [[claude/habilidades/integracion-continua|Integración continua]]
@@ -105,10 +107,13 @@ tags:
 - [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
 - [[claude/habilidades/modelo-datos|Modelo de datos]]
 - [[claude/habilidades/observabilidad|Observabilidad y alertas]]
-- [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
+- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
+- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
 - [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
+- [[claude/habilidades/raid|Registro RAID]]
 - [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
 - [[claude/habilidades/revision-riesgo-ia|Revisión de riesgo de IA y datos]]
+- [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
 - [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
 
 ## Fuentes

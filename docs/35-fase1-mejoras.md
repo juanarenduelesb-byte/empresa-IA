@@ -43,7 +43,7 @@ Las tareas M van en orden; cada una es una tanda. Las X empiezan cuando M8 está
 - [x] X1 · Generar salidas (depende de X0 y X0b): `back`, `bib`, `calj`, `ceo`, `cfo`, `comj`. Ver §4.2.
 - [x] X2 · Generar salidas: `dat`, `exito`, `ia`, `ingj`, `int`, `kpi`. Ver §4.2.
 - [x] X3 · Generar salidas: `leg`, `ops`, `pmo`, `proj`, `prop`. Ver §4.2.
-- [ ] X4 · Generar salidas de `sec`, `seg` y `ux` (`pros` y `prov` ya están) **sin la clave**, como dice §4.2 bis: se guardan en `salidas-sin-etiquetar/`. Lanza subagentes.
+- [~] (en curso, 09/12 21:33) X4 · Generar salidas de `sec`, `seg` y `ux` (`pros` y `prov` ya están) **sin la clave**, como dice §4.2 bis: se guardan en `salidas-sin-etiquetar/`. Lanza subagentes.
 - [ ] X4b · Etiquetar (depende de X4): pasa las salidas de `sec`, `seg` y `ux` a `salidas/<caso>-<A|B>.md` con la clave y escribe `generacion.json`. **No lanza subagentes.** Ver §4.2 bis.
 - [ ] X5 · Corregir a ciegas (depende de X1 y X2, que ya están): los once primeros por orden alfabético (`back` a `int`). Ver §4.3.
 - [ ] X6 · Corregir a ciegas (depende de X3 y X4b): los once restantes (`kpi` a `ux`). Ver §4.3.

@@ -1,48 +1,52 @@
 ---
 tipo: "mapa"
 comunidad: 12
-miembros: 24
-cohesion: 0.18
+miembros: 31
+cohesion: 0.17
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 12 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo
+# Comunidad 12 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre
 
-24 nodos agrupados por el algoritmo de Louvain. Cohesión 0.18.
+31 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
 
 ## Documentos
 
-- [[knowledge/agentes/leg|Legal y privacidad]]
-- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
-- [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
-- [[knowledge/agentes/prop|Propuestas]]
-- [[knowledge/agentes/cump|Cumplimiento normativo]]
-- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
-- [[processes/templates/proceso-cliente|<sector> · <proceso>]]
-- [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
-- [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
-- [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
-- [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
-- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
-- [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
+- [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
+- [[knowledge/direccion/ceo-digital|CEO digital]]
+- [[knowledge/agentes/ceo|CEO digital]]
+- [[README|Varios — repositorio maestro]]
+- [[docs/09-inventario-documental|Inventario documental]]
+- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
+- [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
+- [[docs/33-fase1-tareas|Fase 1 del mandato de agentes · Lista de trabajo]]
+- [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
+- [[docs/05-agentes-procesos-e-integraciones|Agentes, procesos e integraciones]]
+- [[knowledge/glosario/README|Glosario]]
+- [[docs/01-vision-y-modelo-operativo|Visión y modelo operativo]]
+- [[docs/07-calidad-infraestructura-y-operacion|Calidad, infraestructura y operación]]
+- [[governance/README|Gobierno, seguridad y legal]]
+- [[docs/06-seguridad-y-gobierno|Seguridad, privacidad y gobierno]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[docs/02-arquitectura-general|Arquitectura general]]
+- [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
+- [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
 
-## Especialistas
+## Decisiones
 
-- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
-- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
+- [[knowledge/grafo/decisiones/D-026|D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]]
+- [[knowledge/grafo/decisiones/D-047|D-047 · Umbrales iniciales para todas las métricas de los puestos]]
+- [[knowledge/grafo/decisiones/D-006|D-006 · Primer proceso piloto]]
+- [[knowledge/grafo/decisiones/D-045|D-045 · Mandato de agentes en cinco fases]]
+- [[knowledge/grafo/decisiones/D-046|D-046 · El Director financiero es el jefe de Administración]]
+- [[knowledge/grafo/decisiones/D-048|D-048 · Mejoras de la fase 1 y examen a ciegas de los puestos]]
+- [[knowledge/grafo/decisiones/D-002|D-002 · Modelo matricial]]
 
 ## Habilidades
 
-- [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/UE-RIA-OMNIBUS|UE-RIA-OMNIBUS · Reglamento (UE) 2026/1744 (ómnibus digital sobre IA), que modifica el Reglamento (UE) 2024/1689]]
-- [[knowledge/grafo/fuentes/DORA-CNMV|DORA-CNMV · Preguntas frecuentes sobre el Reglamento (UE) 2022/2554 (DORA)]]
-- [[knowledge/grafo/fuentes/ENS-RD311|ENS-RD311 · Real Decreto 311/2022, Esquema Nacional de Seguridad]]
-- [[knowledge/grafo/fuentes/DORA-2022-2554|DORA-2022-2554 · Reglamento (UE) 2022/2554 (DORA), resiliencia operativa digital del sector financiero]]
-- [[knowledge/grafo/fuentes/NIS2-ES|NIS2-ES · Estado de la transposición de NIS2 en España]]
-- [[knowledge/grafo/fuentes/RIA-ART4-ALFABETIZACION|RIA-ART4-ALFABETIZACION · Reglamento de IA, artículo 4: alfabetización en IA]]
-- [[knowledge/grafo/fuentes/AEPD-RIA-ART5|AEPD-RIA-ART5 · La AEPD recuerda que ya puede actuar ante sistemas de IA]]
-- [[knowledge/grafo/fuentes/ISO-42001|ISO-42001 · ISO/IEC 42001:2023 Sistema de gestión de IA]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]

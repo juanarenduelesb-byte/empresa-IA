@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 1
-miembros: 92
-cohesion: 0.08
+miembros: 95
+cohesion: 0.07
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 1 · docs · Trabajo nocturno de Claude y Registro de decisiones
 
-92 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+95 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 
@@ -32,9 +32,12 @@ tags:
 - [[docs/19-obsidian|Obsidian: el cerebro abierto en tu equipo]]
 - [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
 - [[processes/versiones-instrucciones/README|Versiones de las instrucciones de los agentes (S4b)]]
+- [[negocio/README|Negocio: finanzas y comercial]]
 - [[processes/ceo-control-a/README|Banco del Control A: 25 encargos para el CEO limitado (C2)]]
 - [[governance/legal/borradores/04-anexo-uso-ia|Anexo de uso de inteligencia artificial · BORRADOR PARA ABOGADO]]
 - [[Inicio|Inicio · cerebro de Varios]]
+- [[negocio/_texto/README|Texto generado]]
+- [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
 - [[docs/fuentes/aeat/README|Documentos oficiales de la AEAT para VERI*FACTU]]
 - [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
 
@@ -69,9 +72,9 @@ tags:
 - [[knowledge/grafo/decisiones/D-051|D-051 · Orden de los programas de Oficios]]
 - [[knowledge/grafo/decisiones/D-008|D-008 · Repositorio como memoria oficial y web visual]]
 
-## Procesos
+## Habilidades
 
-- [[processes/catalog/P19-politica-de-uso-y-limites|P19 · Política de uso y límites]]
+- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
 
 ## Fuentes
 

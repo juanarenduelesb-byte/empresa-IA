@@ -5,9 +5,9 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 6256 nodos: seccion 5397, documento 466, fuente 153, habilidad 65, decision 50, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 9804 relaciones: 60 % EXTRACTADAS (escritas en la fuente), 37 % INFERIDAS (temas compartidos, con puntuación) y 239 AMBIGUAS (para revisar).
-- 16 comunidades de temas.
+- 6260 nodos: seccion 5401, documento 466, fuente 153, habilidad 65, decision 50, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 9814 relaciones: 60 % EXTRACTADAS (escritas en la fuente), 37 % INFERIDAS (temas compartidos, con puntuación) y 239 AMBIGUAS (para revisar).
+- 15 comunidades de temas.
 
 ## Nodos centrales
 
@@ -33,13 +33,13 @@ Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 - **Registro de fuentes** · intermediación 0.13 · une la comunidad 2 con 0, 1, 3, 4, 5, 6
 - **Trabajo nocturno de Claude** · intermediación 0.069 · une la comunidad 1 con 2, 3, 4, 5, 6, 7
 - **Registro de decisiones** · intermediación 0.06 · une la comunidad 1 con 0, 2, 3, 4, 5, 6
-- **Habilidades de los agentes** · intermediación 0.039 · une la comunidad 4 con 0, 1, 3, 5, 6, 7
-- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.015 · une la comunidad 10 con 1, 2, 3, 4, 5, 8
+- **Habilidades de los agentes** · intermediación 0.039 · une la comunidad 3 con 0, 1, 4, 5, 6, 7
+- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.015 · une la comunidad 11 con 1, 2, 3, 4, 5, 8
 - **L2 (puerta técnica)** · intermediación 0.015 · une la comunidad 13 con 0, 1, 2, 3, 4, 5
-- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.014 · une la comunidad 11 con 1, 2, 3, 4, 5, 6
+- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.014 · une la comunidad 12 con 1, 2, 3, 4, 5, 6
 - **Índice del conocimiento de Varios** · intermediación 0.014 · une la comunidad 9 con 0, 1, 2, 3, 4, 5
 - **Estudios** · intermediación 0.013 · une la comunidad 6 con 1, 2, 3, 4, 5, 7
-- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.011 · une la comunidad 7 con 1, 2, 3, 4, 6, 9
+- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.011 · une la comunidad 7 con 1, 2, 3, 5, 6, 9
 
 ## Conexiones sorprendentes
 
@@ -60,31 +60,31 @@ Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlaza
 
 ### 0 · claude/habilidades · Legal y privacidad y Diseño y experiencia
 
-Cohesión 0.06 · 104 nodos: Legal y privacidad; Diseño y experiencia; Diseñador de producto y experiencia (UX); Arquitecto de procesos; Jefe comercial; Director financiero; IA y evaluación; Seguridad (y 96 más)
+Cohesión 0.06 · 98 nodos: Legal y privacidad; Diseño y experiencia; Diseñador de producto y experiencia (UX); Arquitecto de procesos; Jefe comercial; Director financiero; IA y evaluación; Seguridad (y 90 más)
 
 ### 1 · docs · Trabajo nocturno de Claude y Registro de decisiones
 
-Cohesión 0.08 · 92 nodos: Trabajo nocturno de Claude; Registro de decisiones; Base de datos (D-023, propuesta); Informe de la mañana · 29/11/2026; Informe de la mañana · 28/11/2026; Informe de la mañana · 27/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a); Plan maestro: la empresa completa, sin que se escape nada (y 84 más)
+Cohesión 0.07 · 95 nodos: Trabajo nocturno de Claude; Registro de decisiones; Base de datos (D-023, propuesta); Informe de la mañana · 29/11/2026; Informe de la mañana · 28/11/2026; Informe de la mañana · 27/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a); Plan maestro: la empresa completa, sin que se escape nada (y 87 más)
 
 ### 2 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
 
-Cohesión 0.07 · 89 nodos: Registro de fuentes; Coordinación sectorial y seguros; Experto en sanidad privada; Experto en servicios financieros no bancarios; Catálogo de excepciones al abrir un siniestro; Experto en logística y transporte; Normas para abrir un siniestro en una correduría; Experto en industria manufacturera (y 81 más)
+Cohesión 0.07 · 90 nodos: Registro de fuentes; Coordinación sectorial y seguros; Experto en sanidad privada; Experto en servicios financieros no bancarios; Catálogo de excepciones al abrir un siniestro; Experto en logística y transporte; Normas para abrir un siniestro en una correduría; Experto en industria manufacturera (y 82 más)
 
-### 3 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y Dependencias entre procesos
+### 3 · claude/habilidades · Varios · empresa-ia y Habilidades de los agentes
 
-Cohesión 0.15 · 74 nodos: Auditoría de agentes y habilidades frente a los procesos (M-040); Dependencias entre procesos; Mapa de autonomía por proceso, A0–A4 (M-045); P32 · Descubrimiento de procesos; Procesos y estados; P02 · Clasificación y triaje; P31 · Calificación de oportunidad; P38 · Gestión de despliegue por cliente (y 66 más)
+Cohesión 0.07 · 76 nodos: Varios · empresa-ia; Habilidades de los agentes; Jefe comercial; Arquitecto de procesos; Éxito de cliente; Plan y seguimiento; Director comercial; Bibliotecario / responsable de conocimiento (y 68 más)
 
-### 4 · claude/habilidades · Habilidades de los agentes y Jefe comercial
+### 4 · knowledge/agentes · Director financiero y Experto en asesorías, gestorías y despachos
 
-Cohesión 0.07 · 73 nodos: Habilidades de los agentes; Jefe comercial; Arquitecto de procesos; Éxito de cliente; Plan y seguimiento; Director comercial; Bibliotecario / responsable de conocimiento; INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue (y 65 más)
+Cohesión 0.08 · 73 nodos: Director financiero; Experto en asesorías, gestorías y despachos; Experto en asesorías y despachos; Administración; P29 · Gestión de costes y capacidad; Especialista en contabilidad y facturación; Coordinación sectorial · Seguros; Director financiero (CFO) (y 65 más)
 
-### 5 · knowledge/agentes · Director financiero y Experto en asesorías, gestorías y despachos
+### 5 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y Catálogo de procesos P01–P38
 
-Cohesión 0.09 · 71 nodos: Director financiero; Experto en asesorías, gestorías y despachos; Experto en asesorías y despachos; Administración; P29 · Gestión de costes y capacidad; Especialista en contabilidad y facturación; Coordinación sectorial · Seguros; Director financiero (CFO) (y 63 más)
+Cohesión 0.18 · 71 nodos: Auditoría de agentes y habilidades frente a los procesos (M-040); Catálogo de procesos P01–P38; Dependencias entre procesos; Mapa de autonomía por proceso, A0–A4 (M-045); P32 · Descubrimiento de procesos; Procesos y estados; P02 · Clasificación y triaje; P31 · Calificación de oportunidad (y 63 más)
 
 ### 6 · servicios/clinicas-y-centros · Programa de Clínicas y centros y Lista de terminado: Clínicas y centros
 
-Cohesión 0.17 · 62 nodos: Programa de Clínicas y centros; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Informe de la mañana · 04/12/2026; Informe de la mañana · 07/12/2026; Informe de la mañana · 03/12/2026; Estudios; Plan de noches: los 17 programas del catálogo, familia a familia (y 54 más)
+Cohesión 0.17 · 63 nodos: Programa de Clínicas y centros; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Informe de la mañana · 04/12/2026; Informe de la mañana · 07/12/2026; Informe de la mañana · 03/12/2026; Estudios; Plan de noches: los 17 programas del catálogo, familia a familia (y 55 más)
 
 ### 7 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros
 
@@ -92,35 +92,31 @@ Cohesión 0.16 · 58 nodos: Propuesta de proceso de referencia: siniestros en co
 
 ### 8 · claude/habilidades · Backend y Especialista en ciberseguridad
 
-Cohesión 0.11 · 49 nodos: Backend; Especialista en ciberseguridad; Arquitecto técnico; Plataforma y operaciones; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones; Arquitecto de datos e IA (y 41 más)
+Cohesión 0.11 · 51 nodos: Backend; Especialista en ciberseguridad; Arquitecto técnico; Plataforma y operaciones; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones; Arquitecto de datos e IA (y 43 más)
 
 ### 9 · processes/catalog · Índice del conocimiento de Varios y P22 · Gestión de errores y reintentos
 
-Cohesión 0.4 · 46 nodos: Índice del conocimiento de Varios; P22 · Gestión de errores y reintentos; Catálogo de procesos P01–P38; P28 · Gestión de incidentes; P22 · Gestión de errores y reintentos; P33 · Diseño y validación TO-BE; P32 · Descubrimiento de procesos; P12 · Gestión de cambios (y 38 más)
+Cohesión 0.37 · 45 nodos: Índice del conocimiento de Varios; P22 · Gestión de errores y reintentos; P28 · Gestión de incidentes; P22 · Gestión de errores y reintentos; P33 · Diseño y validación TO-BE; P32 · Descubrimiento de procesos; P12 · Gestión de cambios; P27 · Gestión de proveedores y dependencias (y 37 más)
 
-### 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Flujo ceo
+### 10 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo
 
-Cohesión 0.35 · 33 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Flujo ceo; Ejecucion agentes; Motor conocimiento obsidian; 12 · Ciclo de vida de un proyecto con cliente; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16; Calidad gobierno; Comunicaciones estados (y 25 más)
+Cohesión 0.12 · 34 nodos: Legal y privacidad; Responsable de cumplimiento normativo; Especialista legal y privacidad; Propuestas; Proveedores; Cumplimiento normativo; Especialista en propuestas y licitaciones; Plantillas (y 26 más)
 
-### 11 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre
+### 11 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Flujo ceo
+
+Cohesión 0.37 · 32 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Flujo ceo; Ejecucion agentes; Motor conocimiento obsidian; 12 · Ciclo de vida de un proyecto con cliente; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16; Calidad gobierno; Comunicaciones estados (y 24 más)
+
+### 12 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre
 
 Cohesión 0.17 · 31 nodos: D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Fase 1 del mandato de agentes · Informe de cierre; CEO digital; CEO digital; Varios — repositorio maestro; Inventario documental; Responsable de decisiones y seguimiento; Fase 1 · Mejoras y examen a ciegas de los puestos (y 23 más)
 
-### 12 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo
-
-Cohesión 0.18 · 24 nodos: Legal y privacidad; Responsable de cumplimiento normativo; Especialista legal y privacidad; Propuestas; Cumplimiento normativo; Especialista en propuestas y licitaciones; Responsable de cumplimiento normativo; UE-RIA-OMNIBUS · Reglamento (UE) 2026/1744 (ómnibus digital sobre IA), que modifica el Reglamento (UE) 2024/1689 (y 16 más)
-
 ### 13 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
-Cohesión 0.29 · 19 nodos: Acta de protección de la IA y examen de 50 casos; L2 (puerta técnica); Conversaciones con IA y evaluación; Reunión: IA y evaluación y Seguridad; Conversaciones con CEO digital; Conversaciones con Registro de decisiones; Conversaciones con Plan y seguimiento; Plan de construcción · 18/11/2026 → 12/02/2027 (y 11 más)
+Cohesión 0.26 · 21 nodos: Acta de protección de la IA y examen de 50 casos; L2 (puerta técnica); Conversaciones con IA y evaluación; Reunión: IA y evaluación y Seguridad; Conversaciones con CEO digital; Conversaciones con Registro de decisiones; Conversaciones con Plan y seguimiento; Plan de construcción · 18/11/2026 → 12/02/2027 (y 13 más)
 
 ### 14 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)
 
 Cohesión 0.3 · 19 nodos: Calidad y riesgo; L0 (puerta técnica); Plantillas de entregables al cliente (E1); Rúbrica de calidad de entregables y listas de comprobación (C3); Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA); Propuesta de diagnóstico · [Cliente]; Informe de diagnóstico · [Cliente] · [Proceso]; Plan de piloto · [Cliente] · [Proceso] (y 11 más)
-
-### 15 · docs · Varios · empresa-ia y Manifiesto
-
-Cohesión 0.29 · 13 nodos: Varios · empresa-ia; Manifiesto; Negocio; Mapa de la web de Varios (W1); Web para clientes: estudio de referencias, estructura y textos (F2); Inventario de la web interna (site/) frente a la web para clientes (N5); Web de Varios (en construcción); Marca de la web de Varios (W1) (y 5 más)
 
 ## Huecos
 

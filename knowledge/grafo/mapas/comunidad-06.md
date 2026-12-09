@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 62
+miembros: 63
 cohesion: 0.17
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 6 · servicios/clinicas-y-centros · Programa de Clínicas y centros y Lista de terminado: Clínicas y centros
 
-62 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
+63 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
 
 ## Documentos
 
@@ -25,7 +25,6 @@ tags:
 - [[servicios/01-por-donde-empezar|Por dónde empezar]]
 - [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
 - [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
-- [[negocio/README|Negocio: finanzas y comercial]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
 - [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
@@ -42,6 +41,7 @@ tags:
 - [[docs/informes/README|Informes de la mañana]]
 - [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
 - [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
+- [[integrations/README|Integraciones]]
 - [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
 - [[servicios/clinicas-y-centros/fit/README|Fit]]
 - [[servicios/clinicas-y-centros/peluqueria/README|Peluquería]]
@@ -63,10 +63,11 @@ tags:
 - [[servicios/complementos-ia/README|Complementos con IA]]
 - [[negocio/comercial/README|Comercial]]
 - [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
+- [[integrations/contracts/README|Contratos de datos]]
 - [[servicios/clinicas-y-centros/ESTILO|Guía de estilo del programa de centros]]
-- [[negocio/_texto/README|Texto generado]]
+- [[integrations/connectors/README|Conectores]]
+- [[integrations/tests/README|Pruebas de integración]]
 - [[negocio/comercial/mercado/README|Mercado]]
-- [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
 - [[negocio/comercial/pipeline/README|Pipeline]]
 - [[negocio/comercial/propuestas/README|Propuestas]]
 

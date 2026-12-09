@@ -1,20 +1,19 @@
 ---
 tipo: "mapa"
 comunidad: 9
-miembros: 46
-cohesion: 0.4
+miembros: 45
+cohesion: 0.37
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 9 · processes/catalog · Índice del conocimiento de Varios y P22 · Gestión de errores y reintentos
 
-46 nodos agrupados por el algoritmo de Louvain. Cohesión 0.4.
+45 nodos agrupados por el algoritmo de Louvain. Cohesión 0.37.
 
 ## Documentos
 
 - [[knowledge/INDEX|Índice del conocimiento de Varios]]
-- [[processes/catalog/README|Catálogo de procesos P01–P38]]
 - [[processes/catalog/P22-gestion-de-errores-y-reintentos|P22 · Gestión de errores y reintentos]]
 - [[processes/catalog/P33-diseno-y-validacion-to-be|P33 · Diseño y validación TO-BE]]
 - [[processes/catalog/P32-descubrimiento-de-procesos|P32 · Descubrimiento de procesos]]

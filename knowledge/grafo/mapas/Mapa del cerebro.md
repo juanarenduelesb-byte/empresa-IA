@@ -10,22 +10,21 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 ## Comunidades
 
-- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · claude/habilidades · Legal y privacidad y Diseño y experiencia]] (104 nodos)
-- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · docs · Trabajo nocturno de Claude y Registro de decisiones]] (92 nodos)
-- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (89 nodos)
-- [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y Dependencias entre procesos]] (74 nodos)
-- [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · claude/habilidades · Habilidades de los agentes y Jefe comercial]] (73 nodos)
-- [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · knowledge/agentes · Director financiero y Experto en asesorías, gestorías y despachos]] (71 nodos)
-- [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · servicios/clinicas-y-centros · Programa de Clínicas y centros y Lista de terminado: Clínicas y centros]] (62 nodos)
+- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · claude/habilidades · Legal y privacidad y Diseño y experiencia]] (98 nodos)
+- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · docs · Trabajo nocturno de Claude y Registro de decisiones]] (95 nodos)
+- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (90 nodos)
+- [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · claude/habilidades · Varios · empresa-ia y Habilidades de los agentes]] (76 nodos)
+- [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · knowledge/agentes · Director financiero y Experto en asesorías, gestorías y despachos]] (73 nodos)
+- [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y Catálogo de procesos P01–P38]] (71 nodos)
+- [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · servicios/clinicas-y-centros · Programa de Clínicas y centros y Lista de terminado: Clínicas y centros]] (63 nodos)
 - [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros]] (58 nodos)
-- [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · claude/habilidades · Backend y Especialista en ciberseguridad]] (49 nodos)
-- [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · processes/catalog · Índice del conocimiento de Varios y P22 · Gestión de errores y reintentos]] (46 nodos)
-- [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Flujo ceo]] (33 nodos)
-- [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre]] (31 nodos)
-- [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo]] (24 nodos)
-- [[knowledge/grafo/mapas/comunidad-13|Comunidad 13 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación]] (19 nodos)
+- [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · claude/habilidades · Backend y Especialista en ciberseguridad]] (51 nodos)
+- [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · processes/catalog · Índice del conocimiento de Varios y P22 · Gestión de errores y reintentos]] (45 nodos)
+- [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo]] (34 nodos)
+- [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Flujo ceo]] (32 nodos)
+- [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre]] (31 nodos)
+- [[knowledge/grafo/mapas/comunidad-13|Comunidad 13 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación]] (21 nodos)
 - [[knowledge/grafo/mapas/comunidad-14|Comunidad 14 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)]] (19 nodos)
-- [[knowledge/grafo/mapas/comunidad-15|Comunidad 15 · docs · Varios · empresa-ia y Manifiesto]] (13 nodos)
 
 ## Nodos centrales
 
@@ -50,13 +49,13 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/fuentes/registro|Registro de fuentes]] · conecta las comunidades 0, 1, 3, 4, 5, 6
 - [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · conecta las comunidades 2, 3, 4, 5, 6, 7
 - [[DECISIONS|Registro de decisiones]] · conecta las comunidades 0, 2, 3, 4, 5, 6
-- [[claude/habilidades/README|Habilidades de los agentes]] · conecta las comunidades 0, 1, 3, 5, 6, 7
+- [[claude/habilidades/README|Habilidades de los agentes]] · conecta las comunidades 0, 1, 4, 5, 6, 7
 - [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · conecta las comunidades 1, 2, 3, 4, 5, 8
 - L2 (puerta técnica) · conecta las comunidades 0, 1, 2, 3, 4, 5
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · conecta las comunidades 1, 2, 3, 4, 5, 6
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · conecta las comunidades 0, 1, 2, 3, 4, 5
 - [[knowledge/estudios/README|Estudios]] · conecta las comunidades 1, 2, 3, 4, 5, 7
-- [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · conecta las comunidades 1, 2, 3, 4, 6, 9
+- [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · conecta las comunidades 1, 2, 3, 5, 6, 9
 
 ## Preguntas abiertas
 

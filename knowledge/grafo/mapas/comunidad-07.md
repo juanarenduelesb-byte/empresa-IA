@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 7
-miembros: 58
-cohesion: 0.16
+miembros: 56
+cohesion: 0.17
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 7 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros
 
-58 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
+56 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
 
 ## Documentos
 
@@ -28,7 +28,6 @@ tags:
 - [[precedents/oficina/chats/validacion|Conversaciones con Validación]]
 - [[precedents/oficina/chats/metricas|Conversaciones con Métricas]]
 - [[precedents/oficina/chats/datos-de-prueba|Conversaciones con Datos de prueba]]
-- [[processes/referencia-seguros-apertura-siniestros/README|Seguros · Apertura de siniestros en corredurías (proceso de referencia)]]
 - [[precedents/oficina/README|Registro de la oficina de agentes]]
 - [[precedents/oficina/encargos/2026-11/2026-11-17-guion-y-8-preguntas-de-validacion-semanal-aq2vk|Guion y 8 preguntas de validación semanal]]
 - [[precedents/oficina/chats/legal-y-privacidad|Conversaciones con Legal y privacidad]]
@@ -44,7 +43,6 @@ tags:
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-datos-de-prueba-a-coordinacion-sectorial-seguros-j4rxd|Datos de prueba → Coordinación sectorial · Seguros]]
 - [[precedents/oficina/encargos/2026-11/2026-11-25-prepara-el-guion-y-las-8-preguntas-clave-para-la-c-lgxmr|Prepara el guion y las 8 preguntas clave para la conversación de valid]]
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-validacion-a-coordinacion-sectorial-seguros-3yt5x|Validación → Coordinación sectorial · Seguros]]
-- [[processes/referencia-seguros-apertura-siniestros/casos/README|Casos de prueba: 20 siniestros inventados (C1)]]
 - [[claude/habilidades/revision-riesgo-ia|Revisión de riesgo de IA y datos]]
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-metricas-a-calidad-y-riesgo-7jvup|Métricas → Calidad y riesgo]]
 - [[precedents/oficina/conversaciones/2026-11/2026-11-17-arquitecto-de-procesos-a-coordinacion-sectorial-seguros-hh6fv|Arquitecto de procesos → Coordinación sectorial · Seguros]]

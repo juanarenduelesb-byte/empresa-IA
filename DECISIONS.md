@@ -395,6 +395,25 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Límites: el generador y el corrector son el mismo modelo (Claude); los criterios los escribe una tanda que conoce el proyecto; tres casos por puesto son pocos para afirmar nada fuera de esos casos. El informe lo dirá. Activar una versión sigue siendo de un socio (D-036).
 - Estado: aprobada por Juan el 05/12/2026.
 
+## D-049 — Validador de XML para la remesa SEPA
+- Fecha: 2026-12-09 (Claude, a petición de Juan: «déjalo perfecto para cuando lo tengamos»)
+- Decisión: validar la remesa pain.008.001.02 contra el XSD oficial con la librería `xmlschema` (Python puro, licencia MIT), declarada como dependencia opcional del programa de centros. Mientras el XSD no esté en `docs/fuentes/sepa/`, la validación se salta y lo dice.
+- Motivo: sin validar, el banco puede rechazar la remesa; la librería estándar de Python no valida contra un XSD. Frente a `lxml`, `xmlschema` no tiene partes compiladas, lo que simplifica el instalador.
+- Riesgo: una dependencia más que mantener.
+- Estado: propuesta (la aprueba un socio).
+
+## D-050 — Clínicas y centros se da por terminado; se pasa a Oficios
+- Fecha: 2026-12-09 (Juan: «vamos a dar por acabado … clínicas y centros, y vamos ya con lo segundo»)
+- Decisión: la fase A de `servicios/PLAN-NOCHES.md` se cierra cuando acaben las tareas de la noche del 9 al 10/12 (Fit auditado, SEPA y VERI*FACTU listos para enchufar). Lo que depende de fuera queda apuntado y no bloquea pasar a Oficios: el XSD de SEPA, los PDF de VERI*FACTU de la AEAT, la declaración responsable, la revisión legal y fiscal y la revisión humana P5. Esto sustituye la «puerta para pasar a Oficios» del 04/12.
+- Riesgo: P5 (que una persona mire los programas como cliente exigente) no está hecha; se vende sin esa mirada hasta que Juan la haga.
+- Estado: aprobada por Juan el 09/12/2026.
+
+## D-051 — Orden de los programas de Oficios
+- Fecha: 2026-12-09 (Claude, a petición de Juan: «dime qué tocaría»)
+- Decisión: Taller → Reformas → Alojamientos → Concesionario.
+- Motivo: Taller reutiliza más de lo hecho en centros (clientes, agenda, firma en la tablet, caja, avisos) y no depende de formatos oficiales salvo VERI*FACTU; además sus peritaciones tocan seguros, el sector del proceso de referencia. Reformas necesita IA para el presupuesto (complementos); Alojamientos depende de SES.Hospedajes (formato de Interior) y de Airbnb y Booking; Concesionario, de los correos de subastas y del REBU.
+- Estado: propuesta (la aprueba un socio).
+
 ## Decisiones pendientes (con fecha límite)
 | Decisión | Quién | Antes de |
 |---|---|---|

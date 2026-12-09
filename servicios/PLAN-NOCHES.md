@@ -34,9 +34,9 @@ Cuando Juan dice «lanza la noche», Claude:
 | A | 4 | Psicología y Nutrición terminados, y cifrado (D-042) | Hecha (7 de 7, D0 a D6, recuperada el 06/12 tras una noche sin créditos; cifrado de D-042 hecho salvo la base, que va con el instalador; Psicología y Nutrición en ✔ salvo VERI*FACTU; [informe](../docs/informes/2026-12-07.md)) |
 | A | 5 | Veterinaria terminada | Hecha (3 de 3, V1 a V3; Veterinaria en ✔ salvo VERI*FACTU; 7 de 8 sectores completos; queda P5 por revisión humana; [informe](../docs/informes/2026-12-07.md)) |
 | A | 6 | Fit terminado (clases, reservas online, cuotas y remesas SEPA) | Hecha a medias (3 de 3, F1 a F3; FT1, FT2 y FT4 en ✔; **FT3 ◐**: remesa pain.008 sin validar contra el XSD oficial, que no se pudo leer; FT5 ✘ VERI*FACTU; sin recorrido de auditoría de Fit; siguen 7 de 8 sectores completos salvo VERI*FACTU; [informe](../docs/informes/2026-12-08.md)) |
-| A | 7 | VERI*FACTU (con los PDF de la AEAT), instalador y lo común que quede | Sin lanzar |
-| A | 8 y siguientes | Auditoría completa de los ocho contra TERMINADO.md y arreglos, hasta que todo esté en ✔ | Sin lanzar |
-| B · Oficios | — | Reformas, Concesionario, Alojamientos y Taller ([lista](oficios/TERMINADO.md)) | Cuando A esté en ✔ |
+| A | 7 | Cierre: Fit auditado, SEPA y VERI*FACTU listos para enchufar (G1 a G4) | Lanzada el 09/12; la fase A se cierra con ella (D-050) |
+| A | — | Cuando lleguen el XSD de SEPA y los PDF de la AEAT: subirlos y ejecutar el comando de su README | Pendiente de Juan |
+| B · Oficios | — | Taller, Reformas, Alojamientos y Concesionario, en ese orden (D-051, propuesta; [lista](oficios/TERMINADO.md)) | Se planifica el 09/12 (G5); arranca cuando Juan diga «lanza la noche» |
 | C · Empresas y autónomos | — | Gestión, Facturas y Presupuestos ([lista](empresas-y-autonomos/TERMINADO.md)) | Cuando B esté en ✔ |
 | D · Complementos con IA | — | Recepcionista y Lectura IA ([lista](complementos-ia/TERMINADO.md)) | Cuando C esté en ✔ |
 | E · Conexiones | — | Reservas desde la web del negocio, ver la agenda desde casa o el móvil, WhatsApp automático y teléfono | Para decidir (D-044) |

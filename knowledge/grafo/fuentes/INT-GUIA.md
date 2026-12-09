@@ -8,7 +8,7 @@ version: "v1.4"
 autoridad: "alta"
 vigencia: "vigente"
 estado: "validated"
-citada: 14
+citada: 15
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -36,3 +36,4 @@ tags:
 - [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
 - [[knowledge/seguridad-legal/ciberseguridad|Especialista en ciberseguridad]]
 - [[processes/catalog/P14-gestion-de-permisos-y-aislamiento|P14 · Gestión de permisos y aislamiento]]
+- [[processes/examenes-puestos/sec/salidas-sin-etiquetar/c3-v1|Revisión de seguridad: PDF «Guía de integración» de Correduría Ejemplo (datos inventados)]]

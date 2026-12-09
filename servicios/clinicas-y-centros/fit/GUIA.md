@@ -19,13 +19,14 @@ La demo es el **Estudio Fit Demo (inventado)**: dos salas, tres monitores, diez 
 2. **Clases:** la semana con plazas, reservas y lista de espera. Abre una clase:
    - **Pase de lista** con botones grandes «Vino» / «No vino» (el monitor, en sus clases, desde 15 minutos antes).
    - **Cómo paga cada socio:** sin marca si va con cuota; «Bono de clases · quedan N»; «Pagada con su bono de clases» cuando el pase de lista ya gastó la sesión (vuelve al bono si se quita la marca o se cambia a «No vino»); o «Sin cuota ni bono: cobrar la clase suelta». Recepción y dirección ven además «Debe … de cuotas»; el monitor, no.
+   - **Última hora:** a partir de una hora antes de la clase la lista ya no sube sola (nadie se enteraría a tiempo). Si alguien anula, la plaza queda libre, sale en «Hoy» («Plaza libre a última hora») y en la clase, y recepción la da con «Darle la plaza»; el socio de la lista también la puede coger desde su móvil. Quien anula con plaza a menos de una hora queda como «anuló a última hora» en la clase y en su ficha, sin coste: si el centro quiere cobrarlo o gastar la sesión del bono, lo pone en sus normas con su abogado.
    - **Horario** (dirección): líneas semanales que no chocan de sala ni de monitor. Si una clase nueva cae encima de un entrenamiento personal ya dado, se guarda y avisa para mover la cita.
 3. **Agenda › Día:** los **entrenamientos personales** y valoraciones de cada monitor, y sus **clases como bloques rayados** en su columna (tocarlos abre la clase). La agenda no deja dar una cita a la hora de una clase del monitor ni en la sala de una clase, tampoco al mover una cita o al buscar hueco. «Clase suelta» no sale para dar cita: se cobra en la caja.
 4. **Caja:**
    - **Cobrar:** la clase suelta (10 €) o el **bono de 10 clases** (80 €) del servicio «Clase suelta», como cualquier bono. Tres socios sin cuota lo compraron hace unos días.
    - **Cuotas:** elige «Mes pasado». Los recibos con su factura de la serie C y su estado; arriba, los socios que deben recibos devueltos (con su WhatsApp y «Cobrar»). En un recibo cargado, «El banco lo devolvió» pide el motivo que da el banco. Cobrar la deuda entra en la caja del día por su forma de pago (el efectivo, en el arqueo) sin hacer otro ticket: la factura del mes ya existe. «Este mes»: generar las cuotas y preparar la remesa (fichero pain.008 que se descarga; **de prueba** hasta validarlo con el esquema oficial).
 5. **Ficha del socio › Clases y cuota:** próximas clases y asistencia de 90 días, acceso a la página de reservas, mandato SEPA (IBAN tapado), cuota, recibos y, si debe, el aviso con «Cobrar en recepción». Un recibo devuelto por error se puede deshacer mientras no se haya cobrado. Claudia Blanco Pardo tiene un **precio especial** (39 € en la tarifa Ilimitada de 49 €, «Familiar de otro socio»): lo pone solo dirección, al dar de alta la cuota, y siempre con su motivo.
-6. **Página de los socios** (`/socios`): el socio ve sus clases de los próximos 14 días con plazas libres (nunca quién más va), reserva, entra en lista de espera o anula.
+6. **Página de los socios** (`/socios`): el socio ve sus clases de los próximos 14 días con plazas libres (nunca quién más va), reserva, entra en lista de espera o anula (a menos de una hora, con aviso de anulación de última hora); en la lista, si queda una plaza a última hora, «Coger la plaza».
 
 ## Antes de vender
 - **Remesa SEPA:** validar el XML contra el esquema XSD oficial de ISO 20022 (pain.008.001.02) y probar un fichero con el banco del centro en su entorno de pruebas. Hasta entonces, FT3 queda ◐ y el fichero no se sube a un banco de verdad.
@@ -37,5 +38,6 @@ La demo es el **Estudio Fit Demo (inventado)**: dos salas, tres monitores, diez 
 ## Lo que no está
 - Conexión con el banco: el programa no manda remesas ni lee las devoluciones; el centro sube el fichero y apunta las devoluciones que le dice su banco.
 - Recargo por devolución, reintento automático del cobro o baja automática por impago.
+- Multas por anular a última hora o por no venir, y avisos automáticos a la lista de espera: el programa no manda nada solo (los programas de fuera mandan SMS; aquí recepción llama o escribe).
 - Control de acceso (tornos, pulseras) y cobro con tarjeta guardada.
 - Pagos online desde la página de los socios: reservan, no pagan.

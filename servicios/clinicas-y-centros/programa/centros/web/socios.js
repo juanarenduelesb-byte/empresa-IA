@@ -87,11 +87,20 @@ function estadoClase(c) {
 
 function botonClase(c) {
   if (c.anulada) return null;
+  if (c.mia && c.mia.estado === "espera" && c.libres > 0) {
+    // G1: plaza libre a última hora (la lista ya no sube sola): quien está en la lista la puede coger.
+    return h("div", { class: "botones-socio" },
+      h("button", { type: "button", onclick: ocupado(async () => {
+        await api("POST", "/api/socio/reservas", { clase_id: c.id });
+        avisa(`Tienes plaza: ${c.tipo}, ${diaLargo(c.inicio)} a las ${c.inicio.slice(11, 16)}.`); await carga();
+      }) }, "Coger la plaza"),
+      h("button", { type: "button", class: "secundario", onclick: () => confirmaAnular(c) }, "Salir de la lista"));
+  }
   if (c.mia) return h("button", { type: "button", class: "secundario", onclick: () => confirmaAnular(c) }, c.mia.estado === "reservada" ? "Anular" : "Salir de la lista");
   const lleno = c.libres === 0;
   return h("button", { type: "button", class: lleno ? "secundario" : null, onclick: ocupado(async () => {
     const r = await api("POST", "/api/socio/reservas", { clase_id: c.id });
-    avisa(r.estado === "reservada" ? `Reservado: ${c.tipo}, ${diaLargo(c.inicio)} a las ${c.inicio.slice(11, 16)}.` : `Estás en la lista de espera (n.º ${r.posicion}). Si se libera una plaza, pasa a ser tuya sola.`);
+    avisa(r.estado === "reservada" ? `Reservado: ${c.tipo}, ${diaLargo(c.inicio)} a las ${c.inicio.slice(11, 16)}.` : `Estás en la lista de espera (n.º ${r.posicion}). Si se libera una plaza, pasa a ser tuya sola hasta una hora antes de la clase; después, la coge quien llegue primero.`);
     await carga();
   }) }, lleno ? "Lista de espera" : "Reservar");
 }
@@ -102,7 +111,8 @@ function confirmaAnular(c) {
   document.getElementById("dialogo-cuerpo").replaceChildren(
     h("h2", {}, reservada ? "¿Anular la reserva?" : "¿Salir de la lista de espera?"),
     h("p", {}, `${c.tipo}, ${diaLargo(c.inicio)} a las ${c.inicio.slice(11, 16)}.`),
-    reservada ? h("p", { class: "tenue" }, "Tu plaza pasa al primero de la lista de espera.") : null,
+    reservada ? h("p", { class: "tenue" }, c.lista_sube_sola ? "Tu plaza pasa al primero de la lista de espera." : "Tu plaza queda libre para otro socio.") : null,
+    reservada && c.anular_es_tarde ? h("p", { class: "aviso-tarde" }, "Falta menos de una hora: el centro verá que has anulado a última hora.") : null,
     h("div", { class: "acciones" },
       h("button", { type: "button", class: "secundario", onclick: () => d.close() }, "Volver"),
       h("button", { type: "button", class: "peligro", onclick: ocupado(async () => {
@@ -136,7 +146,7 @@ function pintaClases() {
     h("section", { class: "tarjeta" }, h("h2", {}, "Mis reservas"),
       mias.length ? h("ul", { class: "lista-socio" }, mias.map((c) => filaClase(c, true)))
         : h("p", { class: "tenue" }, "No tienes clases reservadas. Elige una abajo.")),
-    h("section", { class: "tarjeta" }, h("h2", {}, "Clases"), h("p", { class: "tenue pequeno" }, `Puedes reservar con ${d.dias} días de antelación y anular hasta que empiece la clase.`),
+    h("section", { class: "tarjeta" }, h("h2", {}, "Clases"), h("p", { class: "tenue pequeno" }, `Puedes reservar con ${d.dias} días de antelación y anular hasta que empiece la clase (a menos de una hora, el centro lo ve como anulación de última hora).`),
       dias.length ? barra : null,
       delDia.length ? h("ul", { class: "lista-socio" }, delDia.map((c) => filaClase(c)))
         : h("p", { class: "tenue" }, "No hay clases en los próximos días.")));

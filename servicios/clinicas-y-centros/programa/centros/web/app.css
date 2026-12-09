@@ -1497,6 +1497,11 @@ body.socios main { max-width: 640px; padding: 16px; }
 .clase-socio .datos-socio { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; min-width: 0; }
 .clase-socio.anulada strong { text-decoration: line-through; color: var(--tenue); }
 .clase-socio button { min-height: 44px; }
+/* G1: con «Coger la plaza» y «Salir de la lista», los botones van debajo, a lo ancho, sin apretar el texto. */
+.clase-socio:has(.botones-socio) { grid-template-columns: 56px 1fr; }
+.clase-socio .botones-socio { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.clase-socio .botones-socio button { flex: 1 1 140px; }
+.aviso-tarde { color: var(--aviso); font-weight: 500; }
 
 /* Cuotas (fit, F2): columna de la derecha con remesa, tarifas y datos de cobro; remesas y cuota en la ficha. */
 .columna-cuotas { display: grid; gap: 20px; }

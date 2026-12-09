@@ -33,7 +33,7 @@ function sumarDias(iso, n) { const d = new Date(iso + "T12:00"); d.setDate(d.get
 function euros(c) {
   const a = Math.abs(Math.round(Number(c) || 0));
   const entero = String(Math.floor(a / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  return `${c < 0 ? "-" : ""}${entero},${String(a % 100).padStart(2, "0")} €`;
+  return `${c < 0 ? "-" : ""}${entero},${String(a % 100).padStart(2, "0")}\u00a0€`;  // espacio duro: el € no se queda solo en otra línea (G1)
 }
 // Lee «12,50», «1.234,50», «12.5» o «12 €» como céntimos; NaN si no es un número.
 function aCent(texto) {
@@ -5068,6 +5068,10 @@ async function pintaHoy() {
   for (const c of r.consentimientos_que_faltan || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto ambar" }), h("div", {}, h("strong", {}, `Falta firmar «${c.falta_consentimiento}»: ${c.cliente}`),
     h("span", { class: "tenue" }, `Cita a las ${c.inicio.slice(11, 16)} · ${c.servicio}`),
     h("button", { type: "button", class: "enlace", onclick: intenta(() => firmarConsentimiento({ id: c.cliente_id, nombre: c.cliente }, c.falta_consentimiento, pintaHoy, c)) }, "Firmar ahora en la tablet"))));
+  for (const x of r.libres_con_espera || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto ambar" }), h("div", {},
+    h("strong", {}, `Plaza libre a última hora: ${x.tipo} a las ${x.inicio.slice(11, 16)}`),
+    h("span", { class: "tenue" }, `${plural(x.libres, "plaza libre", "plazas libres")} y ${plural(x.espera, "persona", "personas")} en la lista de espera, que ya no sube sola. Llama a alguien de la lista.`),
+    h("button", { type: "button", class: "enlace", onclick: () => dialogoClase(x.clase_id).catch((e) => avisa(e.message, true)) }, "Abrir la clase"))));
   for (const x of r.subidas_sin_avisar || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto azul" }), h("div", {},
     h("strong", {}, `Tiene plaza: ${x.nombre} ${x.apellidos || ""}`.trim()), h("span", { class: "tenue" }, `Subió de la lista de espera de ${x.tipo} · ${fecha(x.inicio)}`),
     x.telefono ? h("a", { href: enlaceWhatsApp(x.telefono, x.whatsapp), target: "_blank", rel: "noopener", onclick: () => { api("POST", `/api/reservas-clase/${x.id}/avisado`).then(pintaHoy).catch((e) => avisa(e.message, true)); } }, "Avisar por WhatsApp")
@@ -5182,7 +5186,7 @@ async function dialogoClase(id) {
   });
   const quitar = (rv, espera) => intenta(async () => {
     if (!await confirma(espera ? `¿Sacar a ${rv.cliente} de la lista de espera?` : `¿Quitar la reserva de ${rv.cliente}?`,
-      espera ? ["Deja de estar en la lista de espera de esta clase."] : ["Su plaza queda libre.", c.espera ? "La primera persona de la lista de espera sube sola y te saldrá para avisarla." : "Si alguien la reserva después, la tendrá."], espera ? "Sacar de la lista" : "Quitar la reserva", true)) return dialogoClase(id);
+      espera ? ["Deja de estar en la lista de espera de esta clase."] : ["Su plaza queda libre.", c.espera && c.lista_sube_sola ? "La primera persona de la lista de espera sube sola y te saldrá para avisarla." : c.espera ? "Falta menos de una hora: la lista ya no sube sola. La plaza queda libre para quien la coja." : "Si alguien la reserva después, la tendrá."], espera ? "Sacar de la lista" : "Quitar la reserva", true)) return dialogoClase(id);
     const r = await api("POST", `/api/reservas-clase/${rv.id}/anular`);
     avisa(r.subidos.length ? `Reserva quitada. ${r.subidos.map((x) => x.nombre).join(", ")} sube de la lista de espera: avísala.` : "Reserva quitada.", r.subidos.length ? "atencion" : false);
     await dialogoClase(id); if (estado.vista === "clases") pintaClases();
@@ -5214,8 +5218,13 @@ async function dialogoClase(id) {
     !c.anulada && c.espera ? h("h3", {}, `Lista de espera · ${c.espera}`) : null,
     !c.anulada && c.espera ? h("ol", { class: "lista-reservas" }, c.lista_espera.map((rv) => h("li", {},
       h("div", { class: "quien" }, h("strong", {}, `${rv.posicion}. ${rv.cliente}`), h("span", { class: "tenue pequeno" }, `Desde el ${fecha(rv.creada.slice(0, 16).replace(" ", "T"))}`)),
+      // G1: con plaza libre a última hora (la lista ya no sube sola), recepción se la da a quien localice.
+      esGestion() && !c.empezada && c.libres > 0 ? h("button", { type: "button", class: "pequeno", onclick: intenta(async () => { await api("POST", `/api/clases/${c.id}/reservas`, { cliente_id: rv.cliente_id }); avisa(`${rv.cliente} tiene plaza.`); recarga(); }) }, "Darle la plaza") : null,
       esGestion() && !c.empezada ? h("button", { type: "button", class: "icono", title: "Sacar de la lista", "aria-label": `Sacar a ${rv.cliente} de la lista de espera`, onclick: quitar(rv, true) }, "×") : null))) : null,
-    !c.anulada && c.espera ? h("p", { class: "tenue pequeno" }, "Si se libera una plaza, la primera persona de la lista sube sola y sale aquí y en «Hoy» para avisarla.") : null,
+    !c.anulada && c.espera ? h("p", { class: "tenue pequeno" }, c.lista_sube_sola
+      ? "Si se libera una plaza, la primera persona de la lista sube sola y sale aquí y en «Hoy» para avisarla. A partir de una hora antes de la clase ya no sube nadie solo."
+      : "Falta menos de una hora: la lista ya no sube sola, porque nadie se enteraría a tiempo. Si queda una plaza, llama a alguien de la lista y dale la plaza; desde su móvil también la puede coger.") : null,
+    !c.anulada && c.anuladas.some((rv) => rv.tarde) ? h("p", { class: "tenue pequeno" }, `Anularon a última hora (menos de una hora antes): ${c.anuladas.filter((rv) => rv.tarde).map((rv) => rv.cliente).join(", ")}.`) : null,
     apuntar,
     h("div", { class: "acciones" },
       esGestion() && !c.empezada && !c.anulada ? h("button", { type: "button", class: "peligro", onclick: () => dialogoAnularClase(c, recarga) }, "Anular la clase") : null,
@@ -5342,7 +5351,7 @@ function bloqueClasesSocio(c) {
       h("h3", {}, "Próximas clases"),
       r.proximas.length ? h("ul", { class: "lista-reservas" }, r.proximas.map(fila)) : h("p", { class: "tenue" }, "No tiene clases reservadas."),
       h("h3", {}, "Últimos 90 días"),
-      r.pasadas.length ? [h("p", { class: "tenue pequeno" }, `Vino a ${plural(r.vino, "clase", "clases")}${r.no_vino ? ` · no vino a ${r.no_vino}` : ""}.`), h("ul", { class: "lista-reservas" }, r.pasadas.slice(0, 10).map(fila))]
+      r.pasadas.length ? [h("p", { class: "tenue pequeno" }, `Vino a ${plural(r.vino, "clase", "clases")}${r.no_vino ? ` · no vino a ${r.no_vino}` : ""}${r.anuladas_tarde ? ` · anuló a última hora ${plural(r.anuladas_tarde, "vez", "veces")}` : ""}.`), h("ul", { class: "lista-reservas" }, r.pasadas.slice(0, 10).map(fila))]
         : h("p", { class: "tenue" }, "Sin clases en los últimos 90 días.")]));
   });
   carga();
@@ -5456,7 +5465,7 @@ function maximoRedondo(v) {
   for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p;
   return 10 * p;
 }
-function eurosRedondos(c) { return euros(c).replace(/,00 €$/, " €"); }
+function eurosRedondos(c) { return euros(c).replace(/,00\u00a0€$/, "\u00a0€"); }
 function variacion(pct, texto) {
   if (pct === null || pct === undefined) return h("span", { class: "detalle" }, "Sin datos del periodo anterior");
   const sube = pct >= 0;

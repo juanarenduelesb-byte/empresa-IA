@@ -1408,11 +1408,13 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         if perfil and "cartilla" in perfil.modulos:
             centro_nombre = conn.execute("SELECT nombre FROM centro").fetchone()["nombre"]
             vacunas_mes = animales.por_animal(animales.del_mes(conn, d), centro_nombre, d)
-        clases_hoy = subidas = None  # fit: las clases del día y quién subió de la lista de espera sin avisar
+        clases_hoy = subidas = libres_espera = None  # fit: clases del día, quién subió sin avisar y plazas libres
+        # con lista de espera a última hora (G1)
         if perfil and "clases" in perfil.modulos:
             momento = datetime.fromisoformat(_ahora())
             clases_hoy = clases.del_dia(conn, d, momento)
             if s.rol in ROLES_GESTION:
+                libres_espera = clases.libres_con_espera(conn, momento) if d == momento.date() else []
                 subidas = clases.subidas_sin_avisar(conn, momento, conn.execute("SELECT nombre FROM centro")
                                                     .fetchone()["nombre"])
         deudas = None  # fit (F3): socios con recibos devueltos sin cobrar, con su WhatsApp escrito
@@ -1431,7 +1433,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             "total_citas": len(citas),
             "atendidas": sum(1 for c in citas if c["estado"] == "hecha"),
             "no_vinieron": sum(1 for c in citas if c["estado"] == "no_vino"),
-            "en_centro": [c for c in citas if c["llego_en"] and c["estado"] == "pendiente"],
+            # Ahora en el centro: llegó y su cita aún no ha terminado. Una visita ya terminada sin cobrar no sigue
+            # «en el centro» horas después (G1): sale en «Sin cobrar».
+            "en_centro": [c for c in citas if c["llego_en"] and c["estado"] == "pendiente" and c["fin"] > _ahora()],
             "sin_cobrar": sin_cobrar,
             "caja": resumen_caja,
             # Sin cobros todavía (de madrugada, antes de abrir o un día cerrado): lo del último día con caja.
@@ -1452,6 +1456,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             "vacunas_mes": vacunas_mes,
             "clases": clases_hoy,
             "subidas_sin_avisar": subidas,
+            "libres_con_espera": libres_espera,
             "recibos_devueltos": deudas,
         }
 

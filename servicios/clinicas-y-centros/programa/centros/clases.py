@@ -11,6 +11,21 @@ la lista de espera por orden de llegada. Cuando se libera una plaza (alguien anu
 el primero de la lista **sube solo** y queda marcado para que recepción le avise por WhatsApp (nada se envía
 solo). La base de datos no deja que haya más reservas con plaza que plazas.
 
+**Última hora (G1, 09/12).** Como Momence, bsport o WodBoard, la lista deja de subir sola `CORTE_ESPERA` antes
+de la clase (60 minutos): a quien sube a última hora nadie le avisa a tiempo y acaba como «No vino». La plaza
+que se libera después queda libre a la vista: la coge quien la reserve primero, también alguien de la lista
+(desde su móvil o recepción con «Darle la plaza»), y «Hoy» avisa a recepción de las clases con plaza libre y
+lista de espera. Anular sigue valiendo hasta que empieza la clase, pero dentro de `ANULACION_TARDE` (60 minutos)
+queda como **anulada a última hora** (en la clase y en la ficha, junto a las faltas). El programa no cobra ni
+castiga nada por ello: eso lo decide cada centro en sus normas, con su abogado.
+Fuentes leídas el 09/12/2026: Momence (corte de la lista, «nadie es avisado después»),
+https://help.momence.com/en/articles/12028307-waitlist-faq-s-classes; bsport («Stop automatic booking before the
+session»), https://intercom.help/bsport-helpcenter/en/articles/16096632-waitlist-management; WodBoard (otro modo
+de lista a partir de X horas antes), https://help.wodboard.com/article/99-waitlist; Glofox (ventana de anulación
+tardía; quien anula dentro no recupera el crédito), https://support.glofox.com/hc/en-us/articles/46477528454676;
+Mindbody («waitlist lock window» y política de anulación), https://www.mindbodyonline.com/business/education/product-waitlist-improvements.
+Ninguna da un valor por defecto: los 60 minutos salen de los ejemplos de Momence y Glofox (una hora).
+
 **Asistencia.** El monitor pasa lista en su tablet desde 15 minutos antes de la clase hasta que acaba el día:
 «Vino» o «No vino» por cada reserva con plaza; quien llega sin reserva se apunta en la puerta si queda sitio. Un
 monitor solo pasa lista en sus clases; dirección y recepción, en todas.
@@ -36,6 +51,18 @@ DIAS_PLURAL = ("los lunes", "los martes", "los miércoles", "los jueves", "los v
                "los domingos")
 DIAS_SOCIO = 14  # cuántos días por delante ve y reserva el socio
 ANTES_ASISTENCIA = timedelta(minutes=15)
+CORTE_ESPERA = timedelta(minutes=60)  # G1: la lista de espera deja de subir sola tanto antes de la clase
+ANULACION_TARDE = timedelta(minutes=60)  # G1: anular dentro de este margen cuenta como «a última hora»
+
+
+def _sube_sola(inicio: str, ahora: datetime) -> bool:
+    """La lista de espera sube sola hasta `CORTE_ESPERA` antes de empezar la clase."""
+    return ahora < datetime.fromisoformat(inicio) - CORTE_ESPERA
+
+
+def es_tarde(inicio: str, ahora: datetime) -> bool:
+    """Anular una plaza ahora sería «a última hora»: dentro de `ANULACION_TARDE` antes de la clase."""
+    return ahora >= datetime.fromisoformat(inicio) - ANULACION_TARDE
 
 
 def _min(hhmm: str) -> int:
@@ -390,7 +417,7 @@ def detalle(conn: sqlite3.Connection, clase_id: int, ahora: datetime) -> dict:
     d = _con_estado(fila, conn, ahora)
     reservas = [dict(r) for r in conn.execute(
         "SELECT r.id, r.cliente_id, cl.nombre || COALESCE(' ' || cl.apellidos, '') AS cliente, cl.telefono,"
-        " r.estado, r.origen, r.creada, r.subio, r.avisado, r.asistencia, r.anulada_en, r.anulada_por,"
+        " r.estado, r.origen, r.creada, r.subio, r.avisado, r.asistencia, r.anulada_en, r.anulada_por, r.tarde,"
         " json_extract(cl.ficha, '$.limitaciones') AS limitaciones"
         " FROM reserva_clase r JOIN cliente cl ON cl.id = r.cliente_id WHERE r.clase_id = ?"
         " ORDER BY r.creada, r.id", (clase_id,))]
@@ -404,6 +431,7 @@ def detalle(conn: sqlite3.Connection, clase_id: int, ahora: datetime) -> dict:
     for i, r in enumerate(d["lista_espera"], start=1):
         r["posicion"] = i
     d["anuladas"] = [r for r in reservas if r["estado"] == "anulada"]
+    d["lista_sube_sola"] = _sube_sola(d["inicio"], ahora)
     d["pasa_lista"] = not d["anulada"] and ahora >= datetime.fromisoformat(d["inicio"]) - ANTES_ASISTENCIA \
         and ahora.date() == datetime.fromisoformat(d["inicio"]).date()
     return d
@@ -415,9 +443,12 @@ def _plazas_ocupadas(conn: sqlite3.Connection, clase_id: int) -> int:
 
 
 def promover(conn: sqlite3.Connection, clase_id: int, ahora: datetime) -> list[dict]:
-    """Sube de la lista de espera, por orden de llegada, a tantos como plazas libres haya. Devuelve quiénes."""
+    """Sube de la lista de espera, por orden de llegada, a tantos como plazas libres haya. Devuelve quiénes.
+
+    A menos de `CORTE_ESPERA` del inicio ya no sube nadie solo: la plaza queda libre para quien la coja.
+    """
     c = _clase(conn, clase_id)
-    if c["anulada"] or c["inicio"] <= ahora.isoformat(timespec="minutes"):
+    if c["anulada"] or not _sube_sola(c["inicio"], ahora):
         return []
     subidos = []
     with transaccion(conn):
@@ -451,9 +482,12 @@ def reservar(conn: sqlite3.Connection, clase_id: int, cliente_id: int, ahora: da
     cl = conn.execute("SELECT id, nombre FROM cliente WHERE id = ?", (cliente_id,)).fetchone()
     if not cl:
         raise NoEncontrado("No existe ese socio.")
-    ya = conn.execute("SELECT estado FROM reserva_clase WHERE clase_id = ? AND cliente_id = ? AND estado != 'anulada'",
-                      (clase_id, cliente_id)).fetchone()
-    if ya:
+    ya = conn.execute("SELECT id, estado FROM reserva_clase WHERE clase_id = ? AND cliente_id = ?"
+                      " AND estado != 'anulada'", (clase_id, cliente_id)).fetchone()
+    # G1: alguien de la lista coge una plaza libre (la que queda a última hora, cuando la lista ya no sube sola).
+    coge_plaza = bool(ya) and ya["estado"] == "espera" and c["inicio"] > momento \
+        and _plazas_ocupadas(conn, clase_id) < c["plazas"]
+    if ya and not coge_plaza:
         que = "plaza" if ya["estado"] == "reservada" else "sitio en la lista de espera"
         raise DatoNoValido(f"{cl['nombre']} ya tiene {que} en esta clase.")
     otra = conn.execute(
@@ -464,6 +498,11 @@ def reservar(conn: sqlite3.Connection, clase_id: int, cliente_id: int, ahora: da
     if otra:
         raise DatoNoValido(f"{cl['nombre']} ya tiene plaza en {otra['nombre']} a las {otra['inicio'][11:16]}, "
                            "que coincide con esta.")
+    if coge_plaza:
+        with transaccion(conn):  # se ha avisado sola: no sale en «Hoy» para avisarla
+            conn.execute("UPDATE reserva_clase SET estado = 'reservada', subio = ?, avisado = ? WHERE id = ?",
+                         (ahora.isoformat(timespec="seconds"), ahora.isoformat(timespec="seconds"), ya["id"]))
+        return {"id": ya["id"], "estado": "reservada", "posicion": None}
     with transaccion(conn):
         con_plaza = _plazas_ocupadas(conn, clase_id) < c["plazas"]
         if not con_plaza and c["inicio"] <= momento:
@@ -496,8 +535,9 @@ def anular_reserva(conn: sqlite3.Connection, reserva_id: int, ahora: datetime, p
     if c["inicio"] <= ahora.isoformat(timespec="minutes"):
         raise DatoNoValido("La clase ya ha empezado: la reserva ya no se anula (en la lista se marca «No vino»).")
     with transaccion(conn):
-        conn.execute("UPDATE reserva_clase SET estado = 'anulada', anulada_en = ?, anulada_por = ? WHERE id = ?",
-                     (ahora.isoformat(timespec="seconds"), por, reserva_id))
+        tarde = 1 if r["estado"] == "reservada" and es_tarde(c["inicio"], ahora) else None
+        conn.execute("UPDATE reserva_clase SET estado = 'anulada', anulada_en = ?, anulada_por = ?, tarde = ?"
+                     " WHERE id = ?", (ahora.isoformat(timespec="seconds"), por, tarde, reserva_id))
         subidos = promover(conn, r["clase_id"], ahora) if r["estado"] == "reservada" else []
     return {"subidos": subidos}
 
@@ -629,6 +669,19 @@ def texto_anulada(nombre: str, tipo: str, inicio: str, motivo: str, centro: str)
             f"anulado ({motivo}). Puedes reservar otra en la página de reservas. {centro}")
 
 
+def libres_con_espera(conn: sqlite3.Connection, ahora: datetime) -> list[dict]:
+    """Clases de hoy que aún no han empezado con plaza libre y gente en la lista de espera: pasa cuando se libera
+    una plaza a última hora y la lista ya no sube sola (G1). Recepción decide a quién llamar."""
+    salida = []
+    for f in conn.execute(_SELECT_CLASE + " WHERE c.anulada IS NULL AND c.inicio > ? AND substr(c.inicio, 1, 10) = ?"
+                          " ORDER BY c.inicio", (ahora.isoformat(timespec="minutes"), ahora.date().isoformat())):
+        d = _con_estado(f, conn, ahora)
+        if d["libres"] > 0 and d["espera"] > 0:
+            salida.append({"clase_id": d["id"], "tipo": d["tipo"], "inicio": d["inicio"], "libres": d["libres"],
+                           "espera": d["espera"]})
+    return salida
+
+
 def subidas_sin_avisar(conn: sqlite3.Connection, ahora: datetime, centro: str) -> list[dict]:
     """Quienes subieron de la lista de espera a una clase que aún no ha empezado y no han sido avisados."""
     filas = conn.execute(
@@ -672,9 +725,14 @@ def de_cliente(conn: sqlite3.Connection, cliente_id: int, ahora: datetime) -> di
                       (cliente_id,)).fetchone()
     if not cl:
         raise NoEncontrado("No existe ese cliente.")
+    tarde = conn.execute(
+        "SELECT COUNT(*) FROM reserva_clase r JOIN clase c ON c.id = r.clase_id WHERE r.cliente_id = ?"
+        " AND r.estado = 'anulada' AND r.tarde = 1 AND c.inicio <= ? AND c.inicio >= ?",
+        (cliente_id, momento, desde)).fetchone()[0]
     return {"proximas": proximas, "pasadas": pasadas,
             "vino": sum(1 for r in pasadas if r["asistencia"] == "vino"),
             "no_vino": sum(1 for r in pasadas if r["asistencia"] == "no_vino"),
+            "anuladas_tarde": tarde,
             "acceso": {"codigo": cl["socio_codigo"], "con_pin": bool(cl["con_pin"])}}
 
 
@@ -736,6 +794,8 @@ def clases_para_socio(conn: sqlite3.Connection, cliente_id: int, ahora: datetime
             "id": d["id"], "tipo": d["tipo"], "inicio": d["inicio"], "fin": d["fin"], "sala": d["sala"],
             "monitor": d["monitor"], "plazas": d["plazas"], "libres": d["libres"], "anulada": d["anulada"],
             "hay_espera": d["espera"] > 0,
+            "anular_es_tarde": es_tarde(d["inicio"], ahora),
+            "lista_sube_sola": _sube_sola(d["inicio"], ahora),
             "mia": None if r is None else {"reserva_id": r["id"], "estado": r["estado"],
                                            "posicion": _posicion(conn, r["id"]) if r["estado"] == "espera" else None},
         })

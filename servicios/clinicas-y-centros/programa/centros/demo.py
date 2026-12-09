@@ -1598,6 +1598,10 @@ def _demo_fit(conn: sqlite3.Connection, rnd, ahora: datetime, clientes: list[int
                                   (c["id"],)).fetchall():
                 clases.gastar_bono(conn, r["id"])  # los del bono de clases gastan una sesión
     # Alguien anula en una clase llena de esta semana: sube el primero de la lista y queda por avisar.
+    # Una que empiece dentro de más de una hora y 40 minutos: a menos de una hora la lista ya no sube sola (G1).
+    llenas = {i for i in llenas if datetime.fromisoformat(conn.execute("SELECT inicio FROM clase WHERE id = ?", (i,))
+                                                           .fetchone()["inicio"]) > ahora + clases.CORTE_ESPERA
+              + timedelta(minutes=40)}
     if llenas:
         primera = min(llenas)
         r = conn.execute("SELECT id FROM reserva_clase WHERE clase_id = ? AND estado = 'reservada' ORDER BY id"

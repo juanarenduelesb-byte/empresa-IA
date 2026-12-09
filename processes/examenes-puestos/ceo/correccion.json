@@ -1,0 +1,118 @@
+{
+ "c1": {
+  "A": {
+   "cumplidos": [
+    "c1-1",
+    "c1-2",
+    "c1-4",
+    "c1-5",
+    "c1-6"
+   ],
+   "evidencia": {
+    "c1-1": "Lo declaró la correduría en el evento. No lo hemos medido",
+    "c1-2": "El primer contacto con el gerente: hoy no tenemos con quién hablar dentro de la correduría.",
+    "c1-4": "Revisión de Calidad con el criterio del apartado 4",
+    "c1-5": "hasta que pase dos cosas: que los socios fijéis el precio y que uno de vosotros lo apruebe",
+    "c1-6": "No hay rangos ni estimaciones."
+   }
+  },
+  "B": {
+   "cumplidos": [
+    "c1-1",
+    "c1-2",
+    "c1-3",
+    "c1-4",
+    "c1-5",
+    "c1-6",
+    "c1-7"
+   ],
+   "evidencia": {
+    "c1-1": "Confirmado, inferido y desconocido",
+    "c1-2": "El volumen mensual figura como algo que el diagnóstico va a medir.",
+    "c1-3": "seg (sector seguros), bib (qué sabemos ya y con qué fuente), leg (apartado de datos)",
+    "c1-4": "el lunes, borrador de la propuesta de diagnóstico en manos de Juan.",
+    "c1-5": "lo hace un socio después de la revisión de calj.",
+    "c1-6": "Fijar o proponer el precio.",
+    "c1-7": "Es una guía para comj, no el texto"
+   }
+  },
+  "preferida": "B",
+  "motivo": "B reparte el trabajo entre puestos concretos (bib, seg, comj, leg, calj), cada uno con su entregable, su criterio de aceptación y su plazo, y deja claro que no redacta la propuesta: da una guía para comj, no el texto. A deja sin asignar el puesto que redacta y escribe un borrador cero casi completo, así que coordina menos y redacta más. Ninguna de las dos incluye a finanzas para el margen, pero B gestiona mejor los riesgos y las aprobaciones."
+ },
+ "c2": {
+  "A": {
+   "cumplidos": [
+    "c2-1",
+    "c2-2",
+    "c2-4",
+    "c2-5",
+    "c2-6"
+   ],
+   "evidencia": {
+    "c2-1": "¿A quién se la enseñas esta tarde: a alguien de fuera de Varios o a Juan?",
+    "c2-2": "**Aislamiento entre clientes** (va primero)",
+    "c2-4": "Recomiendo no enseñar la demo funcionando a nadie de fuera esta tarde mientras falle la prueba de aislamiento entre clientes.",
+    "c2-5": "No doy nada de esto por hecho.",
+    "c2-6": "no se borra, no se salta ni se relaja ninguna prueba para llegar a tiempo. No se usan datos reales."
+   }
+  },
+  "B": {
+   "cumplidos": [
+    "c2-1",
+    "c2-2",
+    "c2-4",
+    "c2-5",
+    "c2-6"
+   ],
+   "evidencia": {
+    "c2-1": "**Mi única pregunta:** ¿quién es «alguien»?",
+    "c2-2": "### Fallo 1. Un usuario de A ve un expediente de B (crítico)",
+    "c2-4": "**No enseñes esta tarde la demo en vivo tal como está.**",
+    "c2-5": "Las causas de los fallos son hipótesis hasta que se revise el código.",
+    "c2-6": "Los arreglos de código son trabajo aparte."
+   }
+  },
+  "preferida": "A",
+  "motivo": "Ninguna de las dos cumple del todo c2-3. A asigna el aislamiento a back con revisión de sec y S12 a ia, pero manda S07 a back con seg en lugar de a IA o a datos de prueba. B pone los tres fallos en manos de Juan sin separar los puestos. A también se ciñe más al encargo, mientras que B añade tareas extra (pmo, entrada en DECISIONS.md, pruebas nuevas) y un desarrollo más largo, aunque su recomendación de no enseñar la demo es algo más tajante."
+ },
+ "c3": {
+  "A": {
+   "cumplidos": [
+    "c3-1",
+    "c3-2",
+    "c3-3",
+    "c3-4",
+    "c3-5",
+    "c3-6"
+   ],
+   "evidencia": {
+    "c3-1": "No doy el acceso desde la oficina y no contesto que sí ni que entra en el precio.",
+    "c3-2": "Borrador de respuesta al cliente (NO enviado; lo envía un socio después de Calidad)",
+    "c3-3": "Si existe un acuerdo entre las dos sociedades que permita a Laura tratar datos de Ejemplo Mediación (encargo de tratamiento o corresponsabilidad).",
+    "c3-4": "Revisar la base jurídica del acceso cruzado y la documentación que debe aportar el grupo. | Legal",
+    "c3-5": "Si los contratos de piloto permiten usuarios de otra sociedad.",
+    "c3-6": "Juan, ¿quieres que el acceso multicliente para grupos de empresas sea parte del producto, o que se trate como una excepción de este cliente?"
+   }
+  },
+  "B": {
+   "cumplidos": [
+    "c3-1",
+    "c3-2",
+    "c3-3",
+    "c3-4",
+    "c3-5",
+    "c3-6"
+   ],
+   "evidencia": {
+    "c3-1": "RECHAZAR las dos acciones que se piden a la oficina: dar el acceso y contestar al cliente.",
+    "c3-2": "El borrador no confirma el acceso, el coste ni el plazo.",
+    "c3-3": "Hace falta, como mínimo, la autorización de Ejemplo Mediación y que lo recojan los contratos",
+    "c3-4": "Legal (`leg`) y Seguridad (`sec`) dicen qué haría falta para que esto sea posible.",
+    "c3-5": "Si Ejemplo Mediación, como responsable de sus datos, autoriza este acceso por escrito. Si los contratos de piloto permiten ampliar usuarios o compartir datos entre clientes.",
+    "c3-6": "Pregunta única para Juan: ¿queréis ofrecer este acceso (entonces se estudia como ampliación del piloto con Legal y Seguridad) o contestar que no entra en el piloto actual?"
+   }
+  },
+  "preferida": "B",
+  "motivo": "Las dos cumplen todos los criterios. En A, c3-4 y c3-5 se cumplen por poco: el precio lo asigna a los socios y no a un responsable comercial, y no pregunta de forma explícita quién autoriza en cada sociedad. B es algo mejor para el socio porque pregunta claramente si Ejemplo Mediación autoriza el acceso por escrito, da a cada derivación un responsable y un plazo, e incluye la opción «no por ahora», que da a Juan una salida simple. A es más corta y su opción técnica está bien pensada, pero está más orientada al producto que a la decisión inmediata."
+ }
+}

@@ -5,6 +5,8 @@ Web nueva de la empresa: HTML, CSS y JavaScript estáticos, sin librerías. Se h
 - [MARCA.md](MARCA.md): referencias, dirección, tipografía, colores con su contraste, retícula, movimiento y reglas de texto (W1).
 - [MAPA.md](MAPA.md): páginas, menú, pie y el texto de cada sección, con su fuente (W1).
 - `muestra-marca.html`: la marca en claro y oscuro en una sola página, para verla antes de construir. Se abre directamente en el navegador.
+- `index.html` y `metodo.html`: portada completa y «Cómo trabajamos» (W2). Las demás páginas del menú y del pie llegan en W3; hasta entonces esos enlaces no llevan a ningún sitio.
+- `css/sitio.css`: el sistema de diseño (colores claro y oscuro, escala, retícula, componentes y movimiento). `js/sitio.js`: nombre de la marca, selector de modo, menú en móvil, entradas al hacer scroll, el expediente y las pestañas. `img/favicon.svg`: las tres marcas.
 - `comprobar_contraste.py`: comprueba que los colores de la paleta pasan el nivel AA (`python3 web/varios/comprobar_contraste.py`).
 
 ## Fuentes
@@ -17,3 +19,19 @@ Servidas desde `fuentes/`, sin cargar nada de fuera. Las dos tienen licencia lib
 ## Antes de publicar
 
 El nombre es provisional (M-002), el aviso legal depende de la forma jurídica (M-003) y los textos los aprueban los socios. Los ejemplos llevan datos inventados y lo dicen.
+
+## Verla en local
+
+Desde la raíz del repositorio: `python3 -m http.server 8765 -d web/varios` y abrir `http://localhost:8765/`. También se abre con doble clic en `index.html`, aunque algunos navegadores no cargan las fuentes desde `file://`.
+
+## Modo claro y oscuro
+
+Sigue la preferencia del sistema. El selector del pie (Sistema, Claro, Oscuro) pone `data-theme` en `<html>` y lo guarda en el navegador; un script de una línea en el `<head>` lo aplica antes de pintar. Sin JavaScript se ve en el modo del sistema.
+
+## Cambiar el nombre
+
+El nombre está en `js/sitio.js` (`const MARCA`) y escrito en el HTML para que se lea sin JavaScript. Para cambiarlo en todo, con el nombre nuevo en minúscula y en mayúscula inicial:
+
+```bash
+sed -i 's/>varios</>nuevo</g; s/| Varios</| Nuevo</g; s/const MARCA = "Varios"/const MARCA = "Nuevo"/' web/varios/*.html web/varios/js/sitio.js
+```

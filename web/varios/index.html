@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IA en procesos concretos, con una persona que decide | Varios</title>
+<meta name="description" content="Ayudamos a empresas medianas de sectores regulados a que la IA haga trabajo real en un proceso concreto, con control en cada paso y un resultado medido antes de escalar.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F5F3EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121311" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fuentes/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("tema");if(t==="claro")document.documentElement.dataset.theme="light";else if(t==="oscuro")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link rel="stylesheet" href="css/sitio.css">
+<script src="js/sitio.js" defer></script>
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<!-- CABECERA -->
+<header class="cabecera">
+  <div class="marco">
+    <a class="logo" href="index.html"><span class="marcas" aria-hidden="true"><i class="m m-regla"></i><i class="m m-ia"></i><i class="m m-persona"></i></span><span data-marca="minuscula">varios</span><span class="solo-lector">, inicio</span></a>
+    <button class="boton-menu" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
+    <nav class="nav" id="menu" aria-label="Principal">
+      <ul>
+        <li><a href="metodo.html">Cómo trabajamos</a></li>
+        <li><a href="servicios.html">Servicios</a></li>
+        <li><a href="sectores.html">Sectores</a></li>
+        <li><a href="seguridad.html">Seguridad</a></li>
+        <li><a href="nosotros.html">Nosotros</a></li>
+      </ul>
+      <a class="boton boton-peq" href="contacto.html">Pedir un diagnóstico</a>
+    </nav>
+  </div>
+</header>
+<!-- /CABECERA -->
+
+<main id="contenido">
+
+  <!-- 1. Héroe -->
+  <section class="heroe" aria-labelledby="titulo">
+    <div class="marco reticula">
+      <div class="heroe-texto">
+        <h1 id="titulo" class="t-heroe">La IA hace el trabajo. Una persona decide.</h1>
+        <p class="entradilla">Ayudamos a empresas medianas de sectores regulados a que la IA haga trabajo real en un proceso concreto, con control en cada paso y un resultado medido antes de escalar.</p>
+        <div class="acciones">
+          <a class="boton" href="contacto.html">Pedir un diagnóstico</a>
+          <a class="enlace" href="metodo.html">Ver cómo trabajamos <span class="flecha" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+      <div class="heroe-pieza">
+        <article class="exp" data-animar aria-labelledby="exp-titulo">
+          <header class="exp-cab">
+            <div>
+              <h2 id="exp-titulo">Apertura de un siniestro</h2>
+              <p>Aviso recibido por correo</p>
+            </div>
+            <span class="etq-ejemplo">Ejemplo con datos inventados</span>
+          </header>
+          <ol class="exp-filas">
+            <li class="fila"><i class="m m-regla" aria-hidden="true"></i><span class="fila-campo">Póliza y cliente</span><span class="fila-valor">Identificados y póliza vigente</span><span class="fila-quien">Regla fija</span></li>
+            <li class="fila"><i class="m m-regla" aria-hidden="true"></i><span class="fila-campo">Plazo</span><span class="fila-valor">Dentro del plazo de comunicación</span><span class="fila-quien">Regla fija</span></li>
+            <li class="fila"><i class="m m-ia" aria-hidden="true"></i><span class="fila-campo">Datos del aviso</span><span class="fila-valor">Fecha, lugar y descripción extraídos</span><span class="fila-quien">IA</span></li>
+            <li class="fila"><i class="m m-ia" aria-hidden="true"></i><span class="fila-campo">Lo que falta</span><span class="fila-valor">Petición de documentación redactada</span><span class="fila-quien">IA</span></li>
+            <li class="fila fila-espera"><i class="m m-persona" aria-hidden="true"></i><span class="fila-campo">Parte</span><span class="fila-valor">Borrador para el portal de la aseguradora</span><span class="fila-quien">Persona</span></li>
+          </ol>
+          <div class="exp-decision">
+            <p data-estado aria-live="polite">Esperando a una persona</p>
+            <button class="aprobar" type="button" data-aprobar>Aprobar</button>
+            <span class="sello" hidden><i class="m m-persona" aria-hidden="true"></i>Aprobado por una persona</span>
+          </div>
+        </article>
+        <p class="exp-leyenda" aria-label="Leyenda"><span><i class="m m-regla" aria-hidden="true"></i>Regla fija</span><span><i class="m m-ia" aria-hidden="true"></i>IA</span><span><i class="m m-persona" aria-hidden="true"></i>Persona</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. El problema -->
+  <section class="seccion" aria-labelledby="t-problema">
+    <div class="marco">
+      <div class="cabeza-seccion"><h2 id="t-problema" class="t-seccion">Lo que hoy se come las horas</h2></div>
+      <div class="tres" data-entra>
+        <div><h3>Trabajo repetitivo con documentos</h3><p>Leer correos, revisar papeles, copiar datos entre sistemas y clasificar casos.</p></div>
+        <div><h3>Sin equipo de IA</h3><p>Las grandes consultoras tardan meses y facturan por horas. Un equipo propio pide perfiles que escasean.</p></div>
+        <div><h3>Miedo a equivocarse</h3><p>Datos de clientes, normas del sector y el Reglamento Europeo de IA.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Cómo se reparte el trabajo -->
+  <section class="seccion" aria-labelledby="t-reparto">
+    <div class="marco">
+      <div class="cabeza-seccion">
+        <h2 id="t-reparto" class="t-seccion">Proceso antes que agente</h2>
+        <p class="entradilla">Primero entendemos el proceso. Luego decidimos, paso a paso, qué hace cada uno.</p>
+      </div>
+      <ul class="reparto" data-entra>
+        <li><i class="m m-regla" aria-hidden="true"></i><span class="quien">Regla fija</span><p class="que"><strong>Plazos, vigencias e importes.</strong> Los calcula el código, siempre igual.</p></li>
+        <li><i class="m m-ia" aria-hidden="true"></i><span class="quien">IA</span><p class="que"><strong>Leer, extraer y redactar.</strong> Donde hay lenguaje y ambigüedad.</p></li>
+        <li><i class="m m-persona" aria-hidden="true"></i><span class="quien">Persona</span><p class="que"><strong>Lo externo, lo financiero, lo legal y lo contractual.</strong> Nada sale sin su aprobación.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. Cuatro fases a escala -->
+  <section class="seccion" aria-labelledby="t-fases">
+    <div class="marco">
+      <div class="cabeza-seccion">
+        <h2 id="t-fases" class="t-seccion">Un proceso cada vez, con fecha</h2>
+        <p class="entradilla">Precio cerrado por fase. Al final de cada una, decidís vosotros si seguimos.</p>
+      </div>
+      <div class="fases" style="--semanas:15">
+        <div class="fases-eje" aria-hidden="true"><span class="dato">Semanas</span><ol><li>0</li><li></li><li></li><li>3</li><li></li><li>5</li><li></li><li></li><li></li><li>9</li><li></li><li></li><li></li><li>13</li><li></li></ol></div>
+        <div class="fase">
+          <div class="fase-texto">
+            <div class="fase-nombre"><h3>Diagnosticar</h3><span class="dato">3 semanas</span></div>
+            <p>Casos de uso puntuados, clasificación de riesgo y hoja de ruta a 12 meses.</p>
+            <p class="decide"><i class="m m-persona" aria-hidden="true"></i>Decidís qué pasa a diseño</p>
+          </div>
+          <div class="fase-barra" style="--inicio:0;--dura:3" aria-hidden="true"><i></i><i class="persona"></i></div>
+        </div>
+        <div class="fase">
+          <div class="fase-texto">
+            <div class="fase-nombre"><h3>Diseñar</h3><span class="dato">2 semanas</span></div>
+            <p>Proceso nuevo, arquitectura, controles y métrica de éxito firmada.</p>
+            <p class="decide"><i class="m m-persona" aria-hidden="true"></i>Aprobáis el diseño y la métrica</p>
+          </div>
+          <div class="fase-barra" style="--inicio:3;--dura:2" aria-hidden="true"><i></i><i class="persona"></i></div>
+        </div>
+        <div class="fase">
+          <div class="fase-texto">
+            <div class="fase-nombre"><h3>Construir</h3><span class="dato">De 4 a 8 semanas</span></div>
+            <p>Piloto en producción limitada.</p>
+            <p class="decide"><i class="m m-persona" aria-hidden="true"></i>Decidís escalar, ajustar o parar</p>
+          </div>
+          <div class="fase-barra" style="--inicio:5;--dura:4;--extra:4" aria-hidden="true"><i></i><i class="posible"></i><i class="persona"></i></div>
+        </div>
+        <div class="fase">
+          <div class="fase-texto">
+            <div class="fase-nombre"><h3>Operar</h3><span class="dato">Continuo</span></div>
+            <p>Monitorización, actualizaciones y soporte.</p>
+            <p class="decide"><i class="m m-persona" aria-hidden="true"></i>Revisión trimestral</p>
+          </div>
+          <div class="fase-barra" style="--inicio:13;--dura:2" aria-hidden="true"><i class="continuo"></i></div>
+        </div>
+      </div>
+      <p class="dato fases-nota"><i aria-hidden="true"></i>Semanas que dependen del piloto</p>
+      <p style="margin-top:2rem"><a class="enlace" href="metodo.html">Ver el método completo <span class="flecha" aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <!-- 5. El pago del piloto -->
+  <section class="seccion" aria-labelledby="t-pago">
+    <div class="marco pago">
+      <div class="pago-texto">
+        <h2 id="t-pago" class="t-seccion">La segunda mitad, solo si se cumple la métrica</h2>
+        <p>El piloto se paga mitad y mitad. Antes de construir firmamos juntos la métrica y medimos cómo está hoy. Si al final del piloto no se cumple, la segunda mitad no se paga.</p>
+      </div>
+      <div class="pago-dibujo" data-entra>
+        <div class="mitad mitad-1"><span class="dato">Primera mitad</span><div><strong>50 %</strong><br><span>Con el piloto</span></div></div>
+        <div class="mitad mitad-2"><span class="dato">Segunda mitad</span><div><strong>50 %</strong><br><span>Solo si se cumple la métrica firmada</span></div></div>
+        <p class="pago-pie">La métrica y la línea base se firman antes de construir</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Sectores -->
+  <section class="seccion" aria-labelledby="t-sectores">
+    <div class="marco">
+      <div class="cabeza-seccion">
+        <h2 id="t-sectores" class="t-seccion">Empezamos por el proceso que más os cuesta</h2>
+        <p class="entradilla">Seis sectores y un proceso típico de cada uno. Empezamos por uno solo.</p>
+      </div>
+      <div class="sectores" data-pestanas>
+        <div class="pestanas" role="tablist" aria-label="Sectores" aria-orientation="vertical">
+          <button class="pestana" type="button" role="tab" id="p-seguros" aria-controls="s-seguros" aria-selected="true">Seguros y mediación</button>
+          <button class="pestana" type="button" role="tab" id="p-asesorias" aria-controls="s-asesorias" aria-selected="false" tabindex="-1">Asesorías, gestorías y despachos</button>
+          <button class="pestana" type="button" role="tab" id="p-industria" aria-controls="s-industria" aria-selected="false" tabindex="-1">Industria</button>
+          <button class="pestana" type="button" role="tab" id="p-logistica" aria-controls="s-logistica" aria-selected="false" tabindex="-1">Logística y transporte</button>
+          <button class="pestana" type="button" role="tab" id="p-financieros" aria-controls="s-financieros" aria-selected="false" tabindex="-1">Servicios financieros</button>
+          <button class="pestana" type="button" role="tab" id="p-sanidad" aria-controls="s-sanidad" aria-selected="false" tabindex="-1">Sanidad privada</button>
+        </div>
+        <div class="sectores-paneles">
+          <article class="exp panel-sector" role="tabpanel" id="s-seguros" aria-labelledby="p-seguros" tabindex="0">
+            <header class="exp-cab"><div><h3>Apertura de un siniestro</h3><p>Seguros y mediación</p></div><span class="etq-ejemplo">Ejemplo con datos inventados</span></header>
+            <ol class="exp-filas">
+              <li class="fila"><i class="m m-regla" aria-hidden="true"></i><span class="fila-campo">Póliza y cliente</span><span class="fila-valor">Identificados</span><span class="fila-quien">Regla fija</span></li>
+              <li class="fila"><i class="m m-regla" aria-hidden="true"></i><span class="fila-campo">Plazo</span><span class="fila-valor">Plazo de comunicación comprobado</span><span class="fila-quien">Regla fija</span></li>
+              <li class="fila"><i class="m m-ia" aria-hidden="true"></i><span class="fila-campo">Datos del aviso</span><span class="fila-valor">Extraídos del correo</span><span class="fila-quien">IA</span></li>
+              <li class="fila"><i class="m m-ia" aria-hidden="true"></i><span class="fila-campo">Lo que falta</span><span class="fila-valor">Petición redactada</span><span class="fila-quien">IA</span></li>
+              <li class="fila fila-espera"><i class="m m-persona" aria-hidden="true"></i><span class="fila-campo">Parte</span><span class="fila-valor">Para el portal de la aseguradora</span><span class="fila-quien">Persona</span></li>
+            </ol>
+          </article>
+          <article class="exp panel-sector" role="tabpanel" id="s-asesorias" aria-labelledby="p-asesorias" tabindex="0" hidden>
+            <header class="exp-cab"><div><h3>Recepción de facturas y justificantes</h3><p>Asesorías, gestorías y despachos</p></div><span class="etq-ejemplo">Ejemplo con datos inventados</span></header>
+            <ol class="exp-filas">
+              <li class="fila"><i class="m m-ia" aria-hidden="true"></i><span class="fila-campo">Factura</span><span class="fila-valor">Emisor, fecha, base e impuestos extraídos</span><span class="fila-quien">IA</span></li>
+              <li class="fila"><i class="m m-regla" aria-hidden="true"></i><span class="fila-campo">Comprobación</span><span class="fila-valor">NIF válido y periodo correcto</span><span class="fila-quien">Regla fija</span></li>
+              <li class="fila"><i class="m m-regla" aria-hidden="true"></i><span class="fila-campo">Plazo</span><span class="fila-valor">Fecha límite del modelo calculada</span><span class="fila-quien">Regla fija</span></li>
+              <li class="fila"><i class="m m-ia" aria-hidden="true"></i><span class="fila-campo">Lo que falta</span><span class="fila-valor">Petición del justificante redactada</span><span class="fila-quien">IA</span></li>
+              <li class="fila fila-espera"><i class="m m-persona" aria-hidden="true"></i><span class="fila-campo">Asiento</span><span class="fila-valor">Propuesto para revisión</span><span class="fila-quien">Persona</span></li>
+            </ol>
+          </article>
+          <article class="exp panel-sector" role="tabpanel" id="s-industria" aria-labelledby="p-industria" tabindex="0" hidden>
+            <header class="exp-cab"><div><h3>No conformidad de un proveedor</h3><p>Industria</p></div><span class="etq-ejemplo">Ejemplo con datos inventados</span></header>
+            <ol class="exp-filas">
+              <li class="fila"><i class="m m-ia" aria-hidden="true"></i><span class="fila-campo">Informe</span><span class="fila-valor">Pedido, lote y defecto extraídos</span><span class="fila-quien">IA</span></li>
+              <li class="fila"><i class="m m-regla" aria-hidden="true"></i><span class="fila-campo">Proveedor</span><span class="fila-valor">Homologado, con el histórico adjunto</span><span class="fila-quien">Regla fija</span></li>
+              <li class="fila"><i class="m m-regla" aria-hidden="true"></i><span class="fila-campo">Plazo</span><span class="fila-valor">Fecha de respuesta según el acuerdo de calidad</span><span class="fila-quien">Regla fija</span></li>
+              <li class="fila"><i class="m m-ia" aria-hidden="true"></i><span class="fila-campo">Reclamación</span><span class="fila-valor">Redactada</span><span class="fila-quien">IA</span></li>
+              <li class="fila fila-espera"><i class="m m-persona" aria-hidden="true"></i><span class="fila-campo">Envío</span><span class="fila-valor">Lo decide la persona de calidad</span><span class="fila-quien">Persona</span></li>
+            </ol>
+          </article>
+          <article class="exp panel-sector" role="tabpanel" id="s-logistica" aria-labelledby="p-logistica" tabindex="0" hidden>
+            <header class="exp-cab"><div><h3>Incidencia de entrega</h3><p>Logística y transporte</p></div><span class="etq-ejemplo">Ejemplo con datos inventados</span></header>
+            <ol class="exp-filas">
+              <li class="fila"><i class="m m-ia" aria-hidden="true"></i><span class="fila-campo">Incidencia</span><span class="fila-valor">Albarán, fecha y motivo extraídos</span><span class="fila-quien">IA</span></li>
+              <li class="fila"><i class="m m-regla" aria-hidden="true"></i><span class="fila-campo">Envío</span><span class="fila-valor">Conciliada con el envío y la tarifa</span><span class="fila-quien">Regla fija</span></li>
+              <li class="fila"><i class="m m-regla" aria-hidden="true"></i><span class="fila-campo">Plazo</span><span class="fila-valor">Dentro del plazo de reclamación</span><span class="fila-quien">Regla fija</span></li>
+              <li class="fila"><i class="m m-ia" aria-hidden="true"></i><span class="fila-campo">Respuesta</span><span class="fila-valor">Redactada para el cliente</span><span class="fila-quien">IA</span></li>
+              <li class="fila fila-espera"><i class="m m-persona" aria-hidden="true"></i><span class="fila-campo">Abono</span><span class="fila-valor">Lo decide una persona</span><span class="fila-quien">Persona</span></li>
+            </ol>
+          </article>
+          <article class="exp panel-sector" role="tabpanel" id="s-financieros" aria-labelledby="p-financieros" tabindex="0" hidden>
+            <header class="exp-cab"><div><h3>Alta de un cliente</h3><p>Servicios financieros</p></div><span class="etq-ejemplo">Ejemplo con datos inventados</span></header>
+            <ol class="exp-filas">
+              <li class="fila"><i class="m m-ia" aria-hidden="true"></i><span class="fila-campo">Documentación</span><span class="fila-valor">Datos extraídos</span><span class="fila-quien">IA</span></li>
+              <li class="fila"><i class="m m-regla" aria-hidden="true"></i><span class="fila-campo">Documentos</span><span class="fila-valor">Los exigidos, comprobados uno a uno</span><span class="fila-quien">Regla fija</span></li>
+              <li class="fila"><i class="m m-ia" aria-hidden="true"></i><span class="fila-campo">Lo que falta</span><span class="fila-valor">Petición al cliente redactada</span><span class="fila-quien">IA</span></li>
+              <li class="fila"><i class="m m-persona" aria-hidden="true"></i><span class="fila-campo">Riesgo</span><span class="fila-valor">Nunca lo valora la IA</span><span class="fila-quien">Persona</span></li>
+              <li class="fila fila-espera"><i class="m m-persona" aria-hidden="true"></i><span class="fila-campo">Alta</span><span class="fila-valor">La aprueba una persona</span><span class="fila-quien">Persona</span></li>
+            </ol>
+          </article>
+          <article class="exp panel-sector" role="tabpanel" id="s-sanidad" aria-labelledby="p-sanidad" tabindex="0" hidden>
+            <header class="exp-cab"><div><h3>Autorización de una aseguradora</h3><p>Sanidad privada, solo procesos administrativos</p></div><span class="etq-ejemplo">Ejemplo con datos inventados</span></header>
+            <ol class="exp-filas">
+              <li class="fila"><i class="m m-ia" aria-hidden="true"></i><span class="fila-campo">Solicitud</span><span class="fila-valor">Datos administrativos extraídos</span><span class="fila-quien">IA</span></li>
+              <li class="fila"><i class="m m-regla" aria-hidden="true"></i><span class="fila-campo">Documentos</span><span class="fila-valor">Los que pide la aseguradora, comprobados</span><span class="fila-quien">Regla fija</span></li>
+              <li class="fila"><i class="m m-ia" aria-hidden="true"></i><span class="fila-campo">Lo que falta</span><span class="fila-valor">Petición al paciente redactada</span><span class="fila-quien">IA</span></li>
+              <li class="fila"><i class="m m-regla" aria-hidden="true"></i><span class="fila-campo">Datos de salud</span><span class="fila-valor">Con revisión legal previa</span><span class="fila-quien">Regla fija</span></li>
+              <li class="fila fila-espera"><i class="m m-persona" aria-hidden="true"></i><span class="fila-campo">Envío</span><span class="fila-valor">Lo hace una persona</span><span class="fila-quien">Persona</span></li>
+            </ol>
+          </article>
+          <p class="sectores-nota">El proceso con el que nos preparamos es el de seguros. <a class="enlace" href="sectores.html">Ver todos los sectores <span class="flecha" aria-hidden="true">→</span></a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Control -->
+  <section class="seccion" aria-labelledby="t-control">
+    <div class="marco">
+      <div class="cabeza-seccion"><h2 id="t-control" class="t-seccion">Lo que la IA nunca decide</h2></div>
+      <ul class="control" data-entra>
+        <li><strong>Nada sale fuera sin una persona</strong><span>Ni un correo, ni un envío a un portal, ni una respuesta a un cliente.</span></li>
+        <li><strong>Nada se paga sin una persona</strong><span>Importes, abonos y pagos.</span></li>
+        <li><strong>Nada se firma sin una persona</strong><span>Contratos, compromisos y decisiones legales.</span></li>
+        <li><strong>Nadie aprueba su propio trabajo</strong><span>Ni una persona ni la IA.</span></li>
+      </ul>
+      <p style="margin-top:2rem"><a class="enlace" href="seguridad.html">Ver seguridad y control <span class="flecha" aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <!-- 8. Cierre -->
+  <section class="seccion cierre" aria-labelledby="t-cierre">
+    <div class="marco">
+      <h2 id="t-cierre" class="t-pagina">¿Qué proceso os quita más tiempo?</h2>
+      <p class="entradilla">Contádnoslo y os proponemos por dónde empezar.</p>
+      <div class="acciones"><a class="boton" href="contacto.html">Pedir un diagnóstico</a></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- PIE -->
+<footer class="pie">
+  <div class="marco">
+    <div class="pie-arriba">
+      <div class="pie-marca">
+        <a class="logo" href="index.html"><span class="marcas" aria-hidden="true"><i class="m m-regla"></i><i class="m m-ia"></i><i class="m m-persona"></i></span><span data-marca="minuscula">varios</span><span class="solo-lector">, inicio</span></a>
+        <p>La IA hace el trabajo en un proceso concreto. Una persona decide lo sensible.</p>
+      </div>
+      <nav class="pie-col" aria-labelledby="pie-empresa">
+        <h2 id="pie-empresa">Empresa</h2>
+        <ul>
+          <li><a href="metodo.html">Cómo trabajamos</a></li>
+          <li><a href="servicios.html">Servicios</a></li>
+          <li><a href="programas.html">Programas</a></li>
+          <li><a href="sectores.html">Sectores</a></li>
+          <li><a href="nosotros.html">Nosotros</a></li>
+        </ul>
+      </nav>
+      <nav class="pie-col" aria-labelledby="pie-confianza">
+        <h2 id="pie-confianza">Confianza</h2>
+        <ul>
+          <li><a href="seguridad.html">Seguridad y control</a></li>
+          <li><a href="aviso-legal.html">Aviso legal</a></li>
+          <li><a href="privacidad.html">Privacidad</a></li>
+          <li><a href="cookies.html">Cookies</a></li>
+        </ul>
+      </nav>
+      <nav class="pie-col" aria-labelledby="pie-contacto">
+        <h2 id="pie-contacto">Contacto</h2>
+        <ul>
+          <li><a href="contacto.html">Pedir un diagnóstico</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="pie-abajo">
+      <p>Nombre provisional. Los ejemplos llevan datos inventados. © 2026</p>
+      <fieldset class="tema">
+        <legend>Modo de color</legend>
+        <label><input type="radio" name="tema" value="sistema" checked><span>Sistema</span></label>
+        <label><input type="radio" name="tema" value="claro"><span>Claro</span></label>
+        <label><input type="radio" name="tema" value="oscuro"><span>Oscuro</span></label>
+      </fieldset>
+    </div>
+  </div>
+</footer>
+<!-- /PIE -->
+</body>
+</html>

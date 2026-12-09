@@ -43,10 +43,11 @@ Las tareas M van en orden; cada una es una tanda. Las X empiezan cuando M8 está
 - [x] X1 · Generar salidas (depende de X0 y X0b): `back`, `bib`, `calj`, `ceo`, `cfo`, `comj`. Ver §4.2.
 - [x] X2 · Generar salidas: `dat`, `exito`, `ia`, `ingj`, `int`, `kpi`. Ver §4.2.
 - [x] X3 · Generar salidas: `leg`, `ops`, `pmo`, `proj`, `prop`. Ver §4.2.
-- [~] (en curso, 07/12 23:13) X4 · Generar salidas: `pros`, `prov`, `sec`, `seg`, `ux`. Ver §4.2.
-- [ ] X5 · Corregir a ciegas (depende de X1 a X4): los once primeros por orden alfabético. Ver §4.3.
-- [ ] X6 · Corregir a ciegas: los once restantes. Ver §4.3.
-- [ ] X7 · Revelar e informe (depende de X5 y X6). Ver §4.4.
+- [ ] X4 · Generar salidas de `sec`, `seg` y `ux` (`pros` y `prov` ya están) **sin la clave**, como dice §4.2 bis: se guardan en `salidas-sin-etiquetar/`. Lanza subagentes.
+- [ ] X4b · Etiquetar (depende de X4): pasa las salidas de `sec`, `seg` y `ux` a `salidas/<caso>-<A|B>.md` con la clave y escribe `generacion.json`. **No lanza subagentes.** Ver §4.2 bis.
+- [ ] X5 · Corregir a ciegas (depende de X1 y X2, que ya están): los once primeros por orden alfabético (`back` a `int`). Ver §4.3.
+- [ ] X6 · Corregir a ciegas (depende de X3 y X4b): los once restantes (`kpi` a `ux`). Ver §4.3.
+- [ ] X7 · Revelar e informe (depende de X5 y X6). **Lo hace Claude con Juan delante, en una conversación, no una tanda programada.** Ver §4.4.
 
 ## 4. Examen a ciegas
 
@@ -70,6 +71,15 @@ Para cada puesto de la tarea y cada caso:
 3. Guarda cada respuesta tal cual en `processes/examenes-puestos/<id>/salidas/<caso>-<etiqueta>.md` (sin añadir nada que delate la versión).
 4. Escribe `processes/examenes-puestos/<id>/generacion.json` con `{"huella_v1": <python3 tools/examen_puestos.py huella <id>>, "fecha": …, "modelo": …}`.
 5. Sube las seis salidas de un puesto en un mismo commit, con un mensaje que no diga cuál es cuál.
+
+### 4.2 bis Cambio del 09/12: la clave fuera de las tandas que lanzan subagentes
+
+El 07/12 una tanda vio que el entorno da a cada subagente una copia del mensaje programado de la tanda, y ese mensaje llevaba la clave (Registro, 07/12 23:40). Juan decidió el 09/12: **ninguna tanda que lance subagentes lleva la clave.** Desde ahora:
+- **X4 (generar sin clave):** igual que §4.2, pero sin el paso 1: guarda cada respuesta en `processes/examenes-puestos/<id>/salidas-sin-etiquetar/<caso>-v0.md` o `-v1.md`. El mensaje de cada subagente es el de §4.2 y nada más.
+- **X4b (etiquetar):** una tanda que **no lanza subagentes** y lleva en su mensaje solo la parte de la clave de `sec`, `seg` y `ux`. Mueve cada archivo a `salidas/<caso>-<A|B>.md` (la etiqueta de v1 la da la clave; la otra es v0), borra `salidas-sin-etiquetar/`, escribe `generacion.json` y sube todo en un commit cuyo mensaje no diga cuál es cuál.
+- **X5 y X6 (corregir):** no necesitan la clave. Los subagentes correctores solo ven «Salida A» y «Salida B».
+- **X7 (revelar):** la hace Claude con Juan delante, que le da la clave en la conversación.
+- **Límites que se dicen en docs/36:** (a) las salidas de X1 a X3 y las de `pros` y `prov` se generaron con la clave en el mensaje de la tanda, que los subagentes generadores también recibieron; su texto no la contiene y escribir una respuesta no depende de saber si es A o B, pero no se puede descartar del todo. (b) Los nombres `-v0` y `-v1` de `sec`, `seg` y `ux` quedan en el historial de git; los correctores no leen el repositorio, así que no les afecta.
 
 ### 4.3 Corregir (X5 y X6)
 

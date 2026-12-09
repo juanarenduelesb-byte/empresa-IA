@@ -1,67 +1,52 @@
 ---
 tipo: "mapa"
 comunidad: 11
-miembros: 40
-cohesion: 0.11
+miembros: 31
+cohesion: 0.17
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 11 · claude/habilidades · Director financiero y P29 · Gestión de costes y capacidad
+# Comunidad 11 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre
 
-40 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
+31 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
 
 ## Documentos
 
-- [[knowledge/agentes/cfo|Director financiero]]
-- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
-- [[knowledge/agentes/kpi|Métricas]]
-- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
-- [[docs/27-finanzas|Finanzas: forma jurídica, facturación, precio y caja (D2)]]
-- [[knowledge/procesos/metricas|Especialista en métricas]]
-- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
-- [[negocio/_texto/knowledge/administracion-finanzas/hojas/precio-y-caja.xlsx|precio-y-caja.xlsx]]
-- [[knowledge/agentes/fin|Costes]]
-- [[claude/habilidades/business-case|Caso de negocio]]
-- [[knowledge/administracion-finanzas/README|Administración y finanzas]]
-- [[negocio/finanzas/README|Finanzas]]
-- [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
-- [[claude/habilidades/coste-unitario|Coste unitario]]
-- [[claude/habilidades/ficha-metrica|Ficha de métrica]]
-- [[knowledge/plantillas/ficha-kpi|KPI: <nombre>]]
-- [[negocio/finanzas/precios/README|Precios]]
-- [[negocio/plantillas/ficha|Nombre del modelo o documento]]
-- [[negocio/finanzas/modelos/README|Modelos financieros]]
-- [[claude/habilidades/linea-base|Línea base]]
-- [[processes/runbooks/coste-anomalo|Coste anómalo]]
-- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
-- [[negocio/plantillas/README|Plantillas de negocio]]
+- [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
+- [[knowledge/direccion/ceo-digital|CEO digital]]
+- [[knowledge/agentes/ceo|CEO digital]]
+- [[README|Varios — repositorio maestro]]
+- [[docs/09-inventario-documental|Inventario documental]]
+- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
+- [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
+- [[docs/33-fase1-tareas|Fase 1 del mandato de agentes · Lista de trabajo]]
+- [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
+- [[docs/05-agentes-procesos-e-integraciones|Agentes, procesos e integraciones]]
+- [[knowledge/glosario/README|Glosario]]
+- [[docs/01-vision-y-modelo-operativo|Visión y modelo operativo]]
+- [[docs/07-calidad-infraestructura-y-operacion|Calidad, infraestructura y operación]]
+- [[governance/README|Gobierno, seguridad y legal]]
+- [[docs/06-seguridad-y-gobierno|Seguridad, privacidad y gobierno]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[docs/02-arquitectura-general|Arquitectura general]]
+- [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
+- [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
 
-## Procesos
+## Decisiones
 
-- [[processes/catalog/P29-gestion-de-costes-y-capacidad|P29 · Gestión de costes y capacidad]]
-
-## Especialistas
-
-- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
-- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
-- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
+- [[knowledge/grafo/decisiones/D-026|D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]]
+- [[knowledge/grafo/decisiones/D-047|D-047 · Umbrales iniciales para todas las métricas de los puestos]]
+- [[knowledge/grafo/decisiones/D-006|D-006 · Primer proceso piloto]]
+- [[knowledge/grafo/decisiones/D-045|D-045 · Mandato de agentes en cinco fases]]
+- [[knowledge/grafo/decisiones/D-046|D-046 · El Director financiero es el jefe de Administración]]
+- [[knowledge/grafo/decisiones/D-048|D-048 · Mejoras de la fase 1 y examen a ciegas de los puestos]]
+- [[knowledge/grafo/decisiones/D-002|D-002 · Modelo matricial]]
 
 ## Habilidades
 
-- [[claude/habilidades/linea-base|Línea base]]
-- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/PGC-PYMES|PGC-PYMES · Real Decreto 1515/2007, Plan General de Contabilidad de Pymes]]
-- [[knowledge/grafo/fuentes/OSS-N8N|OSS-N8N · n8n: Sustainable Use License]]
-- [[knowledge/grafo/fuentes/LIS-27-2014|LIS-27-2014 · Ley 27/2014, del Impuesto sobre Sociedades]]
-- [[knowledge/grafo/fuentes/OSS-CAMUNDA|OSS-CAMUNDA · Camunda 8: licencia para Self-Managed]]
-- [[knowledge/grafo/fuentes/LEY-STARTUPS-28-2022|LEY-STARTUPS-28-2022 · Ley 28/2022, de fomento del ecosistema de las empresas emergentes]]
-- [[knowledge/grafo/fuentes/OSS-LANGFUSE|OSS-LANGFUSE · Langfuse (observabilidad de LLM)]]
-- [[knowledge/grafo/fuentes/CDTI-NEOTEC-2026|CDTI-NEOTEC-2026 · Programa NEOTEC 2026 (CDTI)]]
-- [[knowledge/grafo/fuentes/ENISA-2026|ENISA-2026 · ENISA: préstamos participativos (líneas 2026)]]
-- [[knowledge/grafo/fuentes/AEAT-IS-TIPOS|AEAT-IS-TIPOS · Impuesto sobre Sociedades: tipo impositivo (microempresas, reducida dimensión y general)]]
-- [[knowledge/grafo/fuentes/LSC-ART4|LSC-ART4 · Ley de Sociedades de Capital (RDLeg 1/2010), art. 4: capital mínimo]]
-- [[knowledge/grafo/fuentes/SEGSOC-RETA-2026|SEGSOC-RETA-2026 · Cotización de trabajadores autónomos 2026 y encuadramiento de socios con control efectivo]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]

@@ -21,6 +21,9 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.8"]
+# D-049 (propuesta): validar la remesa SEPA contra el XSD oficial. Opcional, fuera del núcleo; se activa con
+# pip install -e ".[sepa]" (ver docs/fuentes/sepa/README.md).
+sepa = ["xmlschema>=4"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

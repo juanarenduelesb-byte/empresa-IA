@@ -56,6 +56,7 @@ from . import (
     planes,
     qr,
     revisiones,
+    sepa_esquema,
     sesiones,
     stock,
     tareas,
@@ -3120,6 +3121,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         r["remesas"] = cuotas.remesas(conn)
         r["deudas"] = cuotas.deudas(conn, _centro_nombre(conn))
         r["motivos_devolucion"] = cuotas.MOTIVOS_DEVOLUCION
+        r["validacion_sepa"] = {k: v for k, v in sepa_esquema.estado().items() if k != "xsd"}
         return r
 
     @app.post("/api/cuotas/generar")
@@ -3194,9 +3196,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def descargar_remesa(remesa_id: int, s: Ses, conn: Conn):
         modulo("cuotas")
         gestion(s)
-        xml, nombre = cuotas.xml_de(conn, remesa_id)
+        xml, nombre, v = cuotas.xml_para_descargar(conn, remesa_id)  # G2: validada con el esquema oficial si está
         return Response(xml, media_type="application/xml; charset=utf-8", headers={
-            "Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store"})
+            "Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store",
+            "X-Validacion-Sepa": v.estado.replace("_", "-")})
 
     # F3 (FT4): recibos devueltos por el banco del socio y su cobro en recepción.
     @app.post("/api/recibos/{recibo_id}/devuelto")

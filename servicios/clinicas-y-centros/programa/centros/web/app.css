@@ -453,6 +453,8 @@ a.boton:hover { background: var(--fondo); border-color: var(--tenue); }
 .fila-hoy .quien:hover strong { color: var(--acento); }
 .fila-hoy .quien span { font-size: .85rem; }
 .aviso-mini { color: var(--aviso); font-size: .78rem; }
+.aviso-mini.ok { color: var(--ok, var(--suave)); }
+.alerta .bloque { display: block; margin-top: 4px; }
 .acciones-fila { display: flex; gap: 6px; align-items: center; justify-content: flex-end; min-width: 150px; }
 .pastilla { font-size: .75rem; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--fondo); color: var(--suave); white-space: nowrap; }
 .pastilla.ok { background: var(--ok-claro); color: var(--ok); }

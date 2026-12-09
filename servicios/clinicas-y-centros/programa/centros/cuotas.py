@@ -20,9 +20,9 @@ siguientes (RCUR). El centro lo **descarga** y lo sube él mismo a la banca de s
 con ningún banco. Una remesa con la fecha de cargo aún por llegar se puede anular (si no se ha subido al banco) y sus
 recibos vuelven a quedar pendientes.
 
-Límite conocido (F2): la estructura del XML sigue el mensaje pain.008.001.02, pero todavía no se ha validado contra
-el esquema XSD oficial de ISO 20022, que no se pudo descargar de la fuente oficial (ver docs/21, «Pendiente de tu
-aprobación»). Hasta entonces el fichero no se debe subir a un banco de verdad.
+Validación (G2): con el esquema XSD oficial en `docs/fuentes/sepa/` y el validador de D-049 instalado, cada remesa
+se valida contra el esquema al prepararla y antes de descargarla (`sepa_esquema.py`). Sin ellos la pantalla dice
+«Remesa sin validar con el esquema oficial» y el fichero no se debe subir a un banco de verdad.
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ import unicodedata
 import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta
 
-from . import facturacion
+from . import facturacion, sepa_esquema
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 
@@ -569,12 +569,16 @@ def crear_remesa(conn: sqlite3.Connection, fecha_cobro: str, persona_id: int, mo
             (momento.isoformat(timespec="seconds"), persona_id, cobro.isoformat(), len(recibos), total)).lastrowid
         mensaje_id = f"REM{remesa_id:05d}-{momento:%Y%m%d%H%M%S}"
         xml = xml_remesa(mensaje_id, momento, cobro, centro, acr, lineas)
+        validacion = sepa_esquema.validar(xml)
+        if validacion.estado == "no_valida":  # con el esquema oficial puesto, una remesa mala no se crea
+            raise DatoNoValido(f"{validacion.motivo} No se ha preparado. " + " · ".join(validacion.errores))
         conn.execute("UPDATE remesa SET mensaje_id = ?, xml = ? WHERE id = ?", (mensaje_id, xml, remesa_id))
         for sec, r in lineas:
             conn.execute("UPDATE recibo SET estado = 'remesado', remesa_id = ?, secuencia = ? WHERE id = ?",
                          (remesa_id, sec, r["id"]))
     return {"id": remesa_id, "mensaje_id": mensaje_id, "recibos": len(recibos), "total_cent": total,
-            "fecha_cobro": cobro.isoformat(), "nombre": nombre_fichero(remesa_id, cobro.isoformat())}
+            "fecha_cobro": cobro.isoformat(), "nombre": nombre_fichero(remesa_id, cobro.isoformat()),
+            "validacion": validacion.estado, "validacion_texto": validacion.motivo}
 
 
 def nombre_fichero(remesa_id: int, fecha_cobro: str) -> str:
@@ -595,6 +599,16 @@ def xml_de(conn: sqlite3.Connection, remesa_id: int) -> tuple[str, str]:
     if r["anulada_en"]:
         raise DatoNoValido("Esa remesa está anulada: no la subas al banco.")
     return r["xml"], nombre_fichero(remesa_id, r["fecha_cobro"])
+
+
+def xml_para_descargar(conn: sqlite3.Connection, remesa_id: int) -> tuple[str, str, sepa_esquema.Resultado]:
+    """El fichero de la remesa, validado otra vez justo antes de salir del programa (el esquema puede haberse puesto
+    después de prepararla). Si no cumple el esquema oficial, no se descarga."""
+    xml, nombre = xml_de(conn, remesa_id)
+    v = sepa_esquema.validar(xml)
+    if v.estado == "no_valida":
+        raise DatoNoValido(f"{v.motivo} No se descarga: anúlala y prepárala otra vez. " + " · ".join(v.errores))
+    return xml, nombre, v
 
 
 def anular_remesa(conn: sqlite3.Connection, remesa_id: int, motivo: str, persona_id: int, momento: datetime) -> dict:
@@ -628,9 +642,11 @@ def anular_remesa(conn: sqlite3.Connection, remesa_id: int, motivo: str, persona
 # de lista y en «Hoy» (con el WhatsApp escrito para avisarle; nada se envía solo), y se cobra en recepción. Cobrarla
 # no hace otro ticket ni otra factura (la del mes ya existe): entra en la caja de ese día por su forma de pago.
 #
-# Motivos: los códigos de devolución SEPA más habituales (lista ISO 20022 de motivos que usa la guía de la EPC para
-# las devoluciones de adeudos directos). Lista escrita de memoria, sin leer la guía esta noche: se comprueba con la
-# versión vigente antes de usarla con un banco de verdad (ver servicios/clinicas-y-centros/fit/GUIA.md).
+# Motivos: los códigos de devolución (return) y reembolso (refund) de la guía oficial de la EPC «Guidance on reason
+# codes for SDD R-transactions», EPC173-14 versión 8.0 (28/11/2024), §3, leída el 09/12/2026 (G2; enlace en
+# docs/fuentes/sepa/README.md). Solo los que pueden llegar después del cargo; los de rechazo antes del cargo
+# («Reject» solo: FF01, MD02, CNOR, DNOR, ED05) no, porque el recibo no llega a cargarse. Según la guía, en algunos
+# países el banco no puede usar AM04 ni AC04 y manda MS03 en su lugar. El texto es nuestro, en palabras del centro.
 
 MOTIVOS_DEVOLUCION = {
     "AM04": "Sin saldo suficiente",
@@ -642,9 +658,12 @@ MOTIVOS_DEVOLUCION = {
     "AC06": "Cuenta bloqueada",
     "AG01": "La cuenta no admite adeudos",
     "MD01": "Sin mandato o mandato no válido",
+    "MD07": "El titular de la cuenta ha fallecido",
+    "AM05": "Recibo duplicado",
+    "RR04": "Motivo legal del banco",
 }
 # Con estos motivos el próximo recibo volverá a fallar: hay que pedir otra cuenta o un mandato nuevo.
-REVISAR_MANDATO = {"AC01", "AC04", "AC06", "AG01", "MD01"}
+REVISAR_MANDATO = {"AC01", "AC04", "AC06", "AG01", "MD01", "MD07"}
 FORMAS_DEUDA = ("efectivo", "tarjeta", "bizum", "transferencia")
 
 

@@ -5870,6 +5870,15 @@ function dialogoCobrarDeuda(x, alTerminar) {
   abreDialogo(h("h2", {}, "Cobrar recibos devueltos"), form);
 }
 
+// G2: con el esquema oficial y el validador (D-049) cada remesa se comprueba antes de prepararse y de descargarse;
+// sin ellos, el aviso lo dice y no se rompe nada.
+function avisoValidacionSepa(v) {
+  if (v && v.estado === "listo") return h("p", { class: "aviso-mini ok" }, v.texto);
+  return h("p", { class: "alerta" }, h("strong", {}, "Remesa sin validar con el esquema oficial. "),
+    "El fichero sigue la estructura de pain.008.001.02, pero no se ha comprobado con el esquema oficial de ISO 20022: no lo subas a un banco de verdad.",
+    v && v.texto ? h("span", { class: "tenue pequeno bloque" }, v.texto.replace(/^Remesa sin validar con el esquema oficial: /, "Motivo: ")) : null);
+}
+
 function panelRemesa(r, recarga) {
   const listo = r.acreedor.configurado;
   let form = null;
@@ -5885,7 +5894,7 @@ function panelRemesa(r, recarga) {
       if (!await confirma("¿Preparar la remesa?", [`${plural(r.remesables.recibos, "recibo", "recibos")} por ${euros(r.remesables.importe_cent)}, con cargo el ${fecha(f)}.`, "Se descarga el fichero en este ordenador: súbelo tú a la banca de empresa. El programa no se conecta con ningún banco."], "Preparar y descargar")) return;
       const rem = await api("POST", "/api/remesas", { fecha_cobro: f });
       await descargaArchivo(`/api/remesas/${rem.id}.xml`, rem.nombre);
-      avisa(`Remesa descargada: ${rem.nombre}.`); recarga();
+      avisa(rem.validacion === "valida" ? `Remesa descargada: ${rem.nombre}. Cumple el esquema oficial.` : `Remesa descargada: ${rem.nombre}. Remesa sin validar con el esquema oficial: no la subas a un banco de verdad.`); recarga();
     }));
   }
   const lista = r.remesas.length ? h("ul", { class: "lista-remesas" }, r.remesas.map((x) => h("li", {},
@@ -5903,7 +5912,7 @@ function panelRemesa(r, recarga) {
   return h("section", { class: "tarjeta" }, h("h2", {}, "Remesa al banco"),
     !listo ? h("p", { class: "alerta" }, "Faltan el identificador de acreedor y el IBAN del centro (abajo). Sin ellos no se prepara la remesa.") : null,
     form || (listo ? h("p", { class: "tenue" }, "No hay recibos por remesar.") : null),
-    h("p", { class: "aviso-mini" }, "Fichero de prueba: aún no se ha comprobado con el esquema oficial del banco (ISO 20022). No lo subas a un banco de verdad."),
+    avisoValidacionSepa(r.validacion_sepa),
     h("h3", {}, "Últimas remesas"), lista);
 }
 

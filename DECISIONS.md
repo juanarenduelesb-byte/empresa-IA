@@ -400,6 +400,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Decisión: validar la remesa pain.008.001.02 contra el XSD oficial con la librería `xmlschema` (Python puro, licencia MIT), declarada como dependencia opcional del programa de centros. Mientras el XSD no esté en `docs/fuentes/sepa/`, la validación se salta y lo dice.
 - Motivo: sin validar, el banco puede rechazar la remesa; la librería estándar de Python no valida contra un XSD. Frente a `lxml`, `xmlschema` no tiene partes compiladas, lo que simplifica el instalador.
 - Riesgo: una dependencia más que mantener.
+- Preparado (09/12/2026, G2): declarada como opcional (`[project.optional-dependencies] sepa = ["xmlschema>=4"]`), sin instalar en el núcleo; `centros/sepa_esquema.py` la usa solo si está, y `docs/fuentes/sepa/README.md` dice cómo activarla.
 - Estado: propuesta (la aprueba un socio).
 
 ## D-050 — Clínicas y centros se da por terminado; se pasa a Oficios

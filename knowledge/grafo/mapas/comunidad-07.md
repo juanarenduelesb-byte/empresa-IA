@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 7
-miembros: 62
-cohesion: 0.1
+miembros: 60
+cohesion: 0.11
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 7 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre
 
-62 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
+60 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
 
 ## Documentos
 
@@ -26,7 +26,6 @@ tags:
 - [[negocio/README|Negocio: finanzas y comercial]]
 - [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
 - [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
-- [[web/varios/README|Web de Varios (en construcción)]]
 - [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
 - [[integrations/README|Integraciones]]
 - [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
@@ -43,7 +42,6 @@ tags:
 - [[servicios/oficios/README|Oficios]]
 - [[servicios/complementos-ia/README|Complementos con IA]]
 - [[docs/07-calidad-infraestructura-y-operacion|Calidad, infraestructura y operación]]
-- [[web/varios/MARCA|Marca de la web de Varios (W1)]]
 - [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
 - [[docs/11-cerebro-en-claude|Cerebro en Claude]]
 - [[governance/README|Gobierno, seguridad y legal]]

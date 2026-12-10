@@ -80,6 +80,7 @@ p{text-wrap:pretty}
 
 /* Tipos */
 .t-heroe{font-size:var(--t-heroe);line-height:1.04;letter-spacing:-.03em}
+@media (min-width:700px){.t-heroe > span{display:block}.t-heroe .junto{white-space:nowrap}}
 .t-pagina{font-size:var(--t-pagina);line-height:1.08;letter-spacing:-.025em}
 .t-seccion{font-size:var(--t-seccion);line-height:1.15;letter-spacing:-.02em}
 .entradilla{font-size:var(--t-entradilla);line-height:1.45;color:var(--secundario);max-width:38ch}

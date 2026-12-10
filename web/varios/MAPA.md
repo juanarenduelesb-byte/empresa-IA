@@ -30,7 +30,7 @@
 ## Inicio (`index.html`)
 
 1. **Héroe.** A la izquierda, el texto; a la derecha, el expediente (MARCA §2), que ocupa al menos la mitad del ancho. En móvil, el expediente va después de los botones.
-   - Titular: **La IA hace el trabajo. Una persona decide.**
+   - Titular: **La IA hace el trabajo y una persona decide** (W5: antes eran dos frases con punto, el patrón de titular que más delata una web hecha por IA; el texto dice lo mismo)
    - Entradilla: Ayudamos a empresas medianas de sectores regulados a que la IA haga trabajo real en un proceso concreto, con control en cada paso y un resultado medido antes de escalar.
    - Botones: **Pedir un diagnóstico** (principal) y **Ver cómo trabajamos** (enlace).
    - Expediente, con la etiqueta «Ejemplo con datos inventados» en su cabecera: «Apertura de un siniestro», «Aviso recibido por correo». Filas: Póliza y cliente, identificados y póliza vigente (Regla); Plazo, dentro del plazo de comunicación (Regla); Datos del aviso, fecha, lugar y descripción extraídos (IA); Lo que falta, petición de documentación redactada (IA); Parte, borrador para el portal de la aseguradora (Persona, con el botón «Aprobar»). Al aprobar: sello «Aprobado por una persona».

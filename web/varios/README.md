@@ -18,6 +18,13 @@ Web nueva de la empresa: HTML, CSS y JavaScript estáticos, sin librerías. Se h
 - Peso de cada página entre 90 y 125 KB con las fuentes; la principal se precarga en todas. Con red lenta simulada y la CPU a un cuarto, el contenido principal aparece antes de 1 s y nada se mueve al cargar (CLS 0).
 - Con «reducir movimiento» no hay desplazamientos: el expediente aparece completo y el menú solo se funde.
 
+## Pulido y publicación (W5)
+
+- Repaso contra la lista de señales de una web hecha por IA (la de la habilidad `unslop`) y contra lo que pide Juan en las 12 páginas: sin guiones largos, puntos medios ni puntos suspensivos, sin texto justificado, sin exclamaciones, sin mayúsculas espaciadas ni cursiva, sin degradados de color ni sombras de color, sin emojis, una sola curva de movimiento y nada que se repita en bucle. Los únicos `gradient` del CSS dibujan líneas (retícula de las fases, trazo discontinuo y la flecha del desplegable), no colores.
+- Cambiado: el titular de la portada era «La IA hace el trabajo. Una persona decide.», dos frases cortas con punto, que es el titular que más delata una web hecha por IA. Ahora es «La IA hace el trabajo y una persona decide», sin punto, y desde 700 px corta por el sentido («La IA hace el trabajo» / «y una persona decide»); en móvil fluye en tres líneas. Mismo cambio en `muestra-marca.html` y en MAPA.
+- Capturas finales en claro y oscuro a 390, 820 y 1.440 (primera pantalla de las ocho páginas principales y la portada entera): `w5-*` en [docs/informes/capturas/2026-12-09/web/](../../docs/informes/capturas/2026-12-09/web/). Sin desplazamiento horizontal ni errores de consola en ninguna.
+- Publicada como artifact privado (solo la ve su dueño hasta que la comparta): https://claude.ai/artifact/P9xeBAVjkn3G6CiidxNe9S. Es una copia de esta carpeta sin los `.md`, el script de contraste ni la muestra de marca; para volver a publicarla tras un cambio hay que subir la carpeta otra vez a esa misma dirección.
+
 ## Fuentes
 
 Servidas desde `fuentes/`, sin cargar nada de fuera. Las dos tienen licencia libre SIL Open Font License 1.1, cuyo texto va junto a los archivos:

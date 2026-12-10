@@ -1,6 +1,6 @@
 # Lista de terminado: Clínicas y centros
 
-Un sector está **terminado** cuando cada línea de su lista está en ✔ con su prueba, se ve según [ESTILO.md](ESTILO.md) y ha pasado el recorrido de un día entero como recepcionista y como profesional. Hasta que los ocho estén en ✔ no se empieza Oficios (D-040).
+Un sector está **terminado** cuando cada línea de su lista está en ✔ con su prueba, se ve según [ESTILO.md](ESTILO.md) y ha pasado el recorrido de un día entero como recepcionista y como profesional. Antes, hasta que los ocho estuvieran en ✔ no se empezaba Oficios (D-040); desde D-050 la familia se da por **cerrada** con lo que queda en ◐ esperando a documentos, decisiones o personas: **60 de 71 líneas en ✔, 11 en ◐ y ninguna en ✘** a 10/12/2026 (G4). Qué falta y de quién depende, en [CIERRE.md](CIERRE.md).
 
 Estados: ✘ no hecho · ◐ hecho por detrás pero sin pantalla o a medias · ✔ hecho, con pantalla y prueba. Estado inicial a 03/12/2026, tras la noche 1.
 

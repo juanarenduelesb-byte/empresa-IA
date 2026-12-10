@@ -13,4 +13,6 @@ Un solo programa (el núcleo de [02-arquitectura-centros.md](../02-arquitectura-
 | [Fit](fit/README.md) | Gimnasios y estudios de pilates y yoga | 1.190 € + IVA | 7 | Baja o media |
 | [Veterinaria](veterinaria/README.md) | Clínicas veterinarias | 1.490 € + IVA | 8 | Media: datos del dueño; los del animal no son datos personales |
 
+**Cerrada el 10/12/2026 (D-050):** los ocho con guía y demo; lo que falta espera a documentos, decisiones o personas. Qué hay, qué falta, cómo probarlo en 10 minutos y cómo se instala hoy: [CIERRE.md](CIERRE.md).
+
 Orden de construcción: 1 = primero. Las cifras de referencia son los precios publicados por el competidor el 03/12/2026, no los nuestros.

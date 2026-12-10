@@ -129,7 +129,7 @@
 
 - Título: **Nosotros**
 - Entradilla: Somos dos socios. Quien vende es quien ejecuta.
-- **Quiénes somos:** uno construye el producto y otro lleva la relación con los clientes. Nombres, fotos y biografías, cuando los socios lo decidan: hueco marcado «[Pendiente de los socios]», sin fotos de archivo.
+- **Quiénes somos:** uno construye el producto y otro lleva la relación con los clientes. Nombres, fotos y biografías, cuando los socios lo decidan: sin fotos de archivo. Mientras tanto, los dos papeles en dos líneas y una nota discreta «Nombres y biografías, cuando los socios lo decidan» (antes era un hueco con borde discontinuo, que parecía una web a medio hacer).
 - **Lo que valoramos:** las cinco líneas del manifiesto (un proceso que funciona, un resultado medido, reglas en código, una persona que aprueba, decir lo que no sabemos).
 - **Lo que no prometemos:** cero errores; cumplimiento certificado; un «CEO digital»; ahorros, plazos o cifras que no hayamos medido.
 - **Lo que no somos:** una plataforma que haya que adaptar; una empresa de todos los sectores a la vez.

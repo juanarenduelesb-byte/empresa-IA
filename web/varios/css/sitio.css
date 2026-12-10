@@ -37,7 +37,7 @@
 :root{
   --letra:"Schibsted Grotesk",ui-sans-serif,system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
-  --t-heroe:clamp(2.5rem,1.6rem + 3.6vw,4.5rem);
+  --t-heroe:clamp(2.5rem,1.2rem + 4.2vw,5.25rem);
   --t-pagina:clamp(2.125rem,1.5rem + 2.4vw,3.25rem);
   --t-seccion:clamp(1.75rem,1.45rem + 1.1vw,2.25rem);
   --t-entradilla:clamp(1.1875rem,1.12rem + .3vw,1.3125rem);
@@ -185,9 +185,14 @@ html:not(.js) .tema{display:none}
 .heroe-pieza{grid-column:1 / -1}
 @media (min-width:1024px){
   .heroe{min-height:calc(100svh - 64px);display:grid;align-content:center;padding-block:2rem 5rem}
-  .heroe-texto{grid-column:1 / span 5}
-  .heroe-pieza{grid-column:7 / -1}
-  .heroe .t-heroe{max-width:9.5ch}
+  /* El titular ocupa todo el ancho en dos líneas que cortan por el sentido; debajo, texto a la izquierda y el expediente a la derecha */
+  .heroe .reticula{row-gap:1.5rem;align-items:start}
+  .heroe-texto{display:contents}
+  .heroe .t-heroe{grid-column:1 / -1;grid-row:1;max-width:none;margin-bottom:2.5rem}
+  .heroe .t-heroe > span{white-space:nowrap}
+  .heroe .entradilla{grid-column:1 / span 5;grid-row:2;align-self:end}
+  .heroe-texto .acciones{grid-column:1 / span 5;grid-row:3;margin-top:.5rem}
+  .heroe-pieza{grid-column:7 / -1;grid-row:2 / span 3}
 }
 
 /* ---------- Expediente (pieza central) ---------- */
@@ -393,11 +398,6 @@ html:not(.js) .sectores-paneles{display:grid;gap:1rem}
 .valores span{color:var(--secundario)}
 
 /* Huecos marcados para lo que deciden los socios */
-.huecos{display:grid;gap:8px}
-@media (min-width:640px){.huecos{grid-template-columns:1fr 1fr}}
-.hueco{border:1.5px dashed var(--secundario);border-radius:var(--r-tarjeta);padding:20px;min-height:12rem;display:flex;flex-direction:column;justify-content:space-between;gap:1.5rem}
-.hueco strong{font-size:1.25rem;font-weight:500;letter-spacing:-.01em}
-.hueco .dato{color:var(--excepcion)}
 
 /* Programas por familia */
 .estado{display:inline-flex;align-items:center;gap:10px;font:500 var(--t-dato)/1.4 var(--mono);color:var(--excepcion)}
@@ -477,3 +477,5 @@ html:not(.js) .sectores-paneles{display:grid;gap:1rem}
 }
 
 @media print{.cabecera,.pie .tema{display:none}body{background:#fff}}
+.roles{margin:0}
+.nota-roles{margin-top:1rem;font:400 .75rem/1.4 var(--mono);color:var(--apagado)}

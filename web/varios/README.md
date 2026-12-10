@@ -25,6 +25,13 @@ Web nueva de la empresa: HTML, CSS y JavaScript estáticos, sin librerías. Se h
 - Capturas finales en claro y oscuro a 390, 820 y 1.440 (primera pantalla de las ocho páginas principales y la portada entera): `w5-*` en [docs/informes/capturas/2026-12-09/web/](../../docs/informes/capturas/2026-12-09/web/). Sin desplazamiento horizontal ni errores de consola en ninguna.
 - Publicada como artifact privado (solo la ve su dueño hasta que la comparta): https://claude.ai/artifact/P9xeBAVjkn3G6CiidxNe9S. Es una copia de esta carpeta sin los `.md`, el script de contraste ni la muestra de marca; para volver a publicarla tras un cambio hay que subir la carpeta otra vez a esa misma dirección.
 
+## Repaso de la última tanda web (10/12, 04:20)
+
+- Portada a partir de 1.024 px: el titular ocupaba solo cinco de doce columnas y salía en cuatro líneas con «decide» suelto. Ahora va a todo el ancho en dos líneas que cortan por el sentido («La IA hace el trabajo» / «y una persona decide»), un poco más grande, y debajo quedan el texto y los botones a la izquierda y el expediente a la derecha. En móvil y tableta no cambia.
+- Nosotros: los dos huecos con borde discontinuo y «Pendiente de los socios» parecían una web a medio hacer. Ahora son los dos papeles en dos líneas (producto y construcción; clientes y relación) y una nota discreta «Nombres y biografías, cuando los socios lo decidan». Sin nombres ni fotos, que siguen siendo cosa de los socios.
+- Comprobadas otra vez las 12 páginas en 390, 820 y 1.440, claro y oscuro: sin desplazamiento horizontal ni errores de consola. Capturas `repaso-*` en [docs/informes/capturas/2026-12-09/web/](../../docs/informes/capturas/2026-12-09/web/).
+- Vuelta a publicar en la misma dirección (versión 2): https://claude.ai/artifact/P9xeBAVjkn3G6CiidxNe9S.
+
 ## Fuentes
 
 Servidas desde `fuentes/`, sin cargar nada de fuera. Las dos tienen licencia libre SIL Open Font License 1.1, cuyo texto va junto a los archivos:

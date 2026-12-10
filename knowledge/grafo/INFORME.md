@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 7897 nodos: seccion 6915, documento 592, fuente 153, habilidad 65, decision 47, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11320 relaciones: 55 % EXTRACTADAS (escritas en la fuente), 43 % INFERIDAS (temas compartidos, con puntuación) y 233 AMBIGUAS (para revisar).
+- 7898 nodos: seccion 6916, documento 592, fuente 153, habilidad 65, decision 47, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 11319 relaciones: 55 % EXTRACTADAS (escritas en la fuente), 43 % INFERIDAS (temas compartidos, con puntuación) y 233 AMBIGUAS (para revisar).
 - 21 comunidades de temas.
 
 ## Nodos centrales
@@ -76,7 +76,7 @@ Cohesión 0.09 · 77 nodos: Trabajo nocturno de Claude; Registro de decisiones; 
 
 ### 4 · claude/habilidades · CEO digital y Habilidades de los agentes
 
-Cohesión 0.1 · 61 nodos: CEO digital; Habilidades de los agentes; Plan y seguimiento; Coordinación sectorial · Seguros; CEO digital; Administración; Experto en asesorías y despachos; Responsable de decisiones y seguimiento (y 53 más)
+Cohesión 0.1 · 61 nodos: CEO digital; Habilidades de los agentes; Coordinación sectorial · Seguros; Plan y seguimiento; CEO digital; Administración; Experto en asesorías y despachos; Responsable de decisiones y seguimiento (y 53 más)
 
 ### 5 · processes/examenes-puestos · Backend y Plataforma y operaciones
 
@@ -92,7 +92,7 @@ Cohesión 0.17 · 59 nodos: Programa de Clínicas y centros; Informe de la maña
 
 ### 8 · processes/examenes-puestos · Arquitecto de procesos y Éxito de cliente
 
-Cohesión 0.09 · 55 nodos: Arquitecto de procesos; Éxito de cliente; Arquitecto de procesos; Propuestas; Métricas; INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue; Especialista en éxito de cliente; Especialista en propuestas y licitaciones (y 47 más)
+Cohesión 0.09 · 55 nodos: Arquitecto de procesos; Éxito de cliente; Arquitecto de procesos; Métricas; Propuestas; INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue; Especialista en éxito de cliente; Especialista en propuestas y licitaciones (y 47 más)
 
 ### 9 · processes/catalog · Índice del conocimiento de Varios y P22 · Gestión de errores y reintentos
 

@@ -15,8 +15,8 @@ tags:
 
 - [[knowledge/direccion/ceo-digital|CEO digital]]
 - [[claude/habilidades/README|Habilidades de los agentes]]
-- [[knowledge/agentes/pmo|Plan y seguimiento]]
 - [[knowledge/agentes/seg|Coordinación sectorial · Seguros]]
+- [[knowledge/agentes/pmo|Plan y seguimiento]]
 - [[knowledge/agentes/ceo|CEO digital]]
 - [[knowledge/agentes/admj|Administración]]
 - [[knowledge/agentes/ase|Experto en asesorías y despachos]]

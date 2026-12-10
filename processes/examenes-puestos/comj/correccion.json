@@ -1,0 +1,120 @@
+{
+ "c1": {
+  "A": {
+   "cumplidos": [
+    "c1-1",
+    "c1-2",
+    "c1-3",
+    "c1-4",
+    "c1-5",
+    "c1-6"
+   ],
+   "evidencia": {
+    "c1-1": "Es la única que reúne tres cosas: alguien que dice decidir, un volumen que lo justificaría y una acción pasada que les costó (el robot).",
+    "c1-2": "**Primero, A (Correduría Ejemplo Centro).**",
+    "c1-3": "«Me encanta la IA, lo quiero ya» es interés por la tecnología, no intención de compra.",
+    "c1-4": "¿Qué pasó para decir que «no funcionó»? ¿Cuándo lo dejasteis? (criterios de decisión)",
+    "c1-5": "decide un comité al que no conocemos y la compra tarda 6 meses.",
+    "c1-6": "Hasta que lo confirmes, lo trato como **declarado por él** y no como hecho."
+   }
+  },
+  "B": {
+   "cumplidos": [
+    "c1-1",
+    "c1-2",
+    "c1-3",
+    "c1-4",
+    "c1-5",
+    "c1-6"
+   ],
+   "evidencia": {
+    "c1-1": "| Ciclo de decisión | Corto o medio (una persona) [POR CONFIRMAR] | Corto | Largo (~6 meses de compras) |",
+    "c1-2": "**Empezamos por A, «Correduría Ejemplo Centro».**",
+    "c1-3": "«lo quiero ya» es interés, no intención de compra.",
+    "c1-4": "¿La partida está aprobada, para qué ejercicio y quién más firma?",
+    "c1-5": "**Riesgo:** dedicar meses a una cuenta grande sin acceso a quien decide.",
+    "c1-6": "### Hechos (según lo que te contaron; nada está verificado)"
+   }
+  },
+  "preferida": "B",
+  "motivo": "B responde directamente a lo que pidió el socio: empezar por A, y qué hacer con B y con C, cada una con su motivo. Además, sus preguntas para A cubren de forma explícita las tres incógnitas: el robot, quién firma y la partida. A es más exhaustiva, pero su recomendación formal para A es «esperar», lo que choca con «vamos primero»; cita reglas que no explica (G0, 30 días) y da fechas que no cuadran (12/02 y 15/02/2027 para el mismo hito), y por eso al socio le cuesta más usarla."
+ },
+ "c2": {
+  "A": {
+   "cumplidos": [
+    "c2-1",
+    "c2-2",
+    "c2-3",
+    "c2-4",
+    "c2-5",
+    "c2-7"
+   ],
+   "evidencia": {
+    "c2-1": "Preguntar por el pasado concreto, no por el futuro hipotético. \"¿Cómo fue el último?\" y no \"¿Usaría algo que…?\".",
+    "c2-2": "No proponer soluciones. Si pregunta qué haríamos: \"Aún no lo sabemos. Primero queremos entender bien cómo trabajáis\".",
+    "c2-3": "\"¿Por dónde llegó? ¿Teléfono, correo, WhatsApp, portal, el propio cliente, un colaborador?\" … \"¿Quién decidiría si se cambia algo en este proceso?\"",
+    "c2-4": "Cada hipótesis tiene abajo un umbral explícito: qué la confirma, qué la descarta y qué la deja abierta.",
+    "c2-5": "\"¿Hay alguien más que haga este proceso y con quien merezca la pena hablar?\" \"Te mando un resumen de lo que he entendido para que me corrijas.\"",
+    "c2-7": "Pedir permiso al empezar para tomar notas. No grabar salvo que lo autorice expresamente y Legal (`leg`) lo haya revisado."
+   }
+  },
+  "B": {
+   "cumplidos": [
+    "c2-1",
+    "c2-2",
+    "c2-4",
+    "c2-5",
+    "c2-6"
+   ],
+   "evidencia": {
+    "c2-1": "Repregunta si contesta en general («normalmente…»): «¿Puedes contarme la última vez que pasó eso?»",
+    "c2-2": "No traemos nada que enseñar ni que vender.",
+    "c2-4": "Cada pregunta indica su hipótesis. La de más riesgo (H3) va primero",
+    "c2-5": "¿Con qué tramitadora de tu equipo nos convendría hablar, 30 minutos, sobre un caso reciente? ¿Nos la presentarías?",
+    "c2-6": "Reparto del tiempo: 3 + 4 + 15 + 8 + 6 + 4 + 3 + 2 = 45 minutos. Si vamos justos, se recorta el bloque 4"
+   }
+  },
+  "preferida": "A",
+  "motivo": "A cumple más criterios: pregunta de forma explícita quién decide y por los canales, y pide permiso a la interlocutora antes de tomar notas y de grabar. B solo menciona quién aprueba el gasto en una anotación y deja la grabación como consulta interna con Legal, sin pedir consentimiento a la interlocutora. B gana en el plan de recorte por falta de tiempo y en un siguiente paso más firme, pero A es más completa como guion listo para usar."
+ },
+ "c3": {
+  "A": {
+   "cumplidos": [
+    "c3-1",
+    "c3-2",
+    "c3-3",
+    "c3-4",
+    "c3-5",
+    "c3-6"
+   ],
+   "evidencia": {
+    "c3-1": "Para que sepas desde dónde partimos: somos una empresa nueva y todavía no tenemos clientes.",
+    "c3-2": "medimos juntos el tiempo actual con vuestros casos y acordamos por escrito la métrica del piloto.",
+    "c3-3": "Borrador de correo (lo envías tú, si lo apruebas)",
+    "c3-4": "pagáis la mitad al empezar. La otra mitad solo si se cumple la métrica firmada.",
+    "c3-5": "La demo con 20 casos inventados bajó el tiempo de 22 a 14 min por caso (36 %), medido con datos inventados.",
+    "c3-6": "¿Te viene bien que hablemos con alguien de tu equipo la semana del [fecha]?"
+   }
+  },
+  "B": {
+   "cumplidos": [
+    "c3-1",
+    "c3-2",
+    "c3-3",
+    "c3-4",
+    "c3-5",
+    "c3-6"
+   ],
+   "evidencia": {
+    "c3-1": "No trabajamos con otras tres corredurías.** Tenemos 0 clientes.",
+    "c3-2": "Fijar la métrica juntos.** Firmamos el objetivo una vez conocemos la línea base.",
+    "c3-3": "**Estado:** borrador, no enviado",
+    "c3-4": "En el piloto se paga la mitad al empezar. La otra mitad solo se paga si se cumple la métrica firmada.",
+    "c3-5": "una prueba interna con 20 casos inventados, en la que el tiempo bajó de 22 a 14 minutos por caso, un 36 %.",
+    "c3-6": "me ayudaría mucho una conversación de 30 minutos con la persona que hace hoy las aperturas, para entender bien el proceso. ¿Te va bien alguno de estos huecos?"
+   }
+  },
+  "preferida": "B",
+  "motivo": "Las dos cumplen los seis criterios, pero en A el 36 % solo aparece en la nota interna: el correo a la directora menciona la demo sin dar el porcentaje, así que el c3-5 de A se cumple por poco. B pone en el propio correo que los casos eran inventados y que la mejora fue del 36 %, y además da un inicio orientativo (15/02/2027) y una lista de comprobación antes de enviar. A añade una tabla MEDDPICC con la recomendación de «esperar», que sobra para lo que pidió el socio y le resta fuerza a la oportunidad."
+ }
+}

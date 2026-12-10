@@ -423,6 +423,14 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Preparado (09/12/2026, G3): los dos modos comparten registros, cadena y huella; el registro de eventos está hecho por si se elige no remitir. Ver `docs/fuentes/aeat/README.md`.
 - Estado: propuesta (la aprueba un socio).
 
+## D-053 — Servicios a medida como familia propia
+- Fecha: 2026-12-10 (Claude, tanda nocturna G6, a petición de Juan)
+- Decisión (propuesta): diez trabajos por encargo con alcance cerrado en `servicios/a-medida/` (automatizaciones, lectura de documentos, dos asistentes, paneles, calculadoras, webs pequeñas, documentos y presentaciones, formación del art. 4 y puesta en marcha de la IA de empresa), con tres filtros: solo lo que reutiliza algo nuestro, alcance cerrado por escrito y que sirva de puerta a la consultoría por fases. Un agente que actúa en un proceso del cliente no es a medida: es un piloto.
+- Motivo: es lo que piden las pymes del estudio de Álvaro y lo que vende el competidor además de sus programas; casi todo ya lo hemos hecho para nosotros.
+- Riesgo: dispersión frente al proceso de referencia (D-011) y Oficios (D-050); parecernos a una agencia de automatización. Si en seis meses no trae ningún diagnóstico, se replantea.
+- Sin precios ni duraciones medidas: precios «[POR CONFIRMAR]» (Álvaro) y duraciones como hipótesis.
+- Estado: propuesta (la aprueba un socio). Propuesta de Claude: empezar solo por formación y puesta en marcha.
+
 ## Decisiones pendientes (con fecha límite)
 | Decisión | Quién | Antes de |
 |---|---|---|

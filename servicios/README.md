@@ -13,6 +13,8 @@ Catálogo de programas de gestión que queremos vender a negocios pequeños y me
 | [Empresas y autónomos](empresas-y-autonomos/README.md) | 3 | Programas generales |
 | [Complementos con IA](complementos-ia/README.md) | 2 | Se venden encima de otro programa |
 
+**Además de los programas:** [Servicios a medida](a-medida/README.md) (D-053, propuesta): diez trabajos por encargo con alcance cerrado (automatizaciones, asistentes, paneles, calculadoras, webs pequeñas, documentos, formación y puesta en marcha de la IA de empresa), sin precios todavía.
+
 ## Documentos
 1. [Análisis del competidor](00-analisis-competidor.md): qué vende, cómo lo monta, sus puntos débiles y qué podemos copiar.
 2. [Por dónde empezar](01-por-donde-empezar.md): comparación de familias, recomendación y lo que falta para vender.

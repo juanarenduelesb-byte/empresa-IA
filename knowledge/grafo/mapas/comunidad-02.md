@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 82
+miembros: 84
 cohesion: 0.07
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · claude/habilidades · Varios · empresa-ia y CEO digital
 
-82 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
+84 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 
@@ -26,14 +26,16 @@ tags:
 - [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
 - [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
 - [[knowledge/agentes/bib|Bibliotecario]]
-- [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
 - [[knowledge/agentes/kpi|Métricas]]
 - [[knowledge/agentes/pros|Prospección]]
 - [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
 - [[docs/00-negocio|Negocio]]
+- [[servicios/a-medida/LISTA|Lista de servicios a medida]]
 - [[processes/catalog/P31-calificacion-de-oportunidad|P31 · Calificación de oportunidad]]
 - [[knowledge/procesos/metricas|Especialista en métricas]]
+- [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
 - [[knowledge/agentes/val|Validación]]
+- [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]
 - [[knowledge/identidad/manifiesto|Manifiesto]]
 - [[knowledge/agentes/cont|Contenido]]
 - [[knowledge/identidad/README|Identidad de la empresa]]

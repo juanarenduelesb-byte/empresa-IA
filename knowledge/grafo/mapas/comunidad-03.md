@@ -2,19 +2,18 @@
 tipo: "mapa"
 comunidad: 3
 miembros: 75
-cohesion: 0.18
+cohesion: 0.17
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 3 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y Índice del conocimiento de Varios
+# Comunidad 3 · processes/runbooks · Auditoría de agentes y habilidades frente a los procesos (M-040) y Catálogo de procesos P01–P38
 
-75 nodos agrupados por el algoritmo de Louvain. Cohesión 0.18.
+75 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
 
 ## Documentos
 
 - [[docs/28-auditoria-agentes|Auditoría de agentes y habilidades frente a los procesos (M-040)]]
-- [[knowledge/INDEX|Índice del conocimiento de Varios]]
 - [[processes/catalog/README|Catálogo de procesos P01–P38]]
 - [[processes/diagrams/dependencias|Dependencias entre procesos]]
 - [[docs/29-autonomia|Mapa de autonomía por proceso, A0–A4 (M-045)]]
@@ -30,10 +29,10 @@ tags:
 - [[processes/tests/README|Plan de pruebas de procesos]]
 - [[processes/runbooks/README|Runbooks]]
 - [[knowledge/comercial/README|Comercial y clientes]]
-- [[knowledge/administracion-finanzas/README|Administración y finanzas]]
 - [[processes/definitions/README|Definiciones ejecutables]]
 - [[processes/runbooks/caida-proveedor-ia|Caída del proveedor de IA]]
 - [[processes/runbooks/coste-anomalo|Coste anómalo]]
+- [[processes/runbooks/workflow-fallido|Workflow bloqueado o fallido]]
 - [[processes/runbooks/credencial-comprometida|Credencial comprometida]]
 
 ## Decisiones
@@ -97,3 +96,7 @@ tags:
 - [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
 - [[knowledge/comercial/director-comercial|Director comercial]]
 - [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/NIST-AI-600-1|NIST-AI-600-1 · AI RMF: Generative Artificial Intelligence Profile (NIST AI 600-1)]]

@@ -45,7 +45,7 @@ Las tareas M van en orden; cada una es una tanda. Las X empiezan cuando M8 está
 - [x] X3 · Generar salidas: `leg`, `ops`, `pmo`, `proj`, `prop`. Ver §4.2.
 - [x] X4 · Generar salidas de `sec`, `seg` y `ux` (`pros` y `prov` ya están) **sin la clave**, como dice §4.2 bis: se guardan en `salidas-sin-etiquetar/`. Lanza subagentes.
 - [x] X4b · Etiquetar (depende de X4): pasa las salidas de `sec`, `seg` y `ux` a `salidas/<caso>-<A|B>.md` con la clave y escribe `generacion.json`. **No lanza subagentes.** Ver §4.2 bis.
-- [~] (en curso, 10/12 04:03) X5 · Corregir a ciegas (depende de X1 y X2, que ya están): los once primeros por orden alfabético (`back` a `int`). Ver §4.3.
+- [~] (en curso, 10/12 08:07) X5 · Corregir a ciegas (depende de X1 y X2, que ya están): los once primeros por orden alfabético (`back` a `int`). Ver §4.3.
 - [~] (en curso, 10/12 02:35) X6 · Corregir a ciegas (depende de X3 y X4b): los once restantes (`kpi` a `ux`). Ver §4.3.
 - [ ] X7 · Revelar e informe (depende de X5 y X6). **Lo hace Claude con Juan delante, en una conversación, no una tanda programada.** Ver §4.4.
 

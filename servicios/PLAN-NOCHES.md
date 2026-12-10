@@ -36,7 +36,11 @@ Cuando Juan dice «lanza la noche», Claude:
 | A | 6 | Fit terminado (clases, reservas online, cuotas y remesas SEPA) | Hecha a medias (3 de 3, F1 a F3; FT1, FT2 y FT4 en ✔; **FT3 ◐**: remesa pain.008 sin validar contra el XSD oficial, que no se pudo leer; FT5 ✘ VERI*FACTU; sin recorrido de auditoría de Fit; siguen 7 de 8 sectores completos salvo VERI*FACTU; [informe](../docs/informes/2026-12-08.md)) |
 | A | 7 | Cierre: Fit auditado, SEPA y VERI*FACTU listos para enchufar (G1 a G4) | Hecha (G1 a G4; FT3 y VERI*FACTU listos para enchufar a la espera de documentos; [cierre](clinicas-y-centros/CIERRE.md)). **Fase A cerrada el 10/12/2026 (D-050):** 60 de 71 líneas en ✔, 11 en ◐ que dependen de fuera, ninguna en ✘ |
 | A | — | Cuando lleguen el XSD de SEPA y los PDF de la AEAT: subirlos y ejecutar el comando de su README | Pendiente de Juan |
-| B · Oficios | — | Taller, Reformas, Alojamientos y Concesionario, en ese orden (D-051, propuesta; [lista](oficios/TERMINADO.md)) | Se planifica el 09/12 (G5); arranca cuando Juan diga «lanza la noche» |
+| B · Oficios | 8 | Taller I: base del taller (vehículos, recepción, presupuesto y orden) | Planificada el 10/12 (G5); **no se lanza hasta que Juan lo diga** |
+| B | 9 | Taller II: tablero, mecánico, recambios, averías ocultas y garantía | Planificada |
+| B | 10 | Taller III: siniestros, factura desglosada, avisos, informes y demo | Planificada |
+| B | 11 | Auditoría del Taller hasta el ✔ | Planificada |
+| B | 12 en adelante | Reformas, Alojamientos y Concesionario, en ese orden (D-051, propuesta; [lista](oficios/TERMINADO.md)) | A grandes rasgos; se detallan al cerrar el Taller |
 | C · Empresas y autónomos | — | Gestión, Facturas y Presupuestos ([lista](empresas-y-autonomos/TERMINADO.md)) | Cuando B esté en ✔ |
 | D · Complementos con IA | — | Recepcionista y Lectura IA ([lista](complementos-ia/TERMINADO.md)) | Cuando C esté en ✔ |
 | E · Conexiones | — | Reservas desde la web del negocio, ver la agenda desde casa o el móvil, WhatsApp automático y teléfono | Para decidir (D-044) |
@@ -65,7 +69,50 @@ Esta sección decía «Psicología y Veterinaria» y la tabla «Nutrición y Psi
 ## Noche 8 y siguientes · Auditoría hasta el ✔
 - Recorrido completo de los ocho sectores como recepcionista y como profesional, con capturas. Cada ✘ o ◐ que quede se arregla esa misma noche o pasa a la siguiente. Se repite hasta que TERMINADO.md esté entero en ✔ (salvo lo que dependa de vosotros).
 
-## Fases B, C y D
+## Fase B · Oficios (planificada el 10/12/2026, G5)
+
+Orden de D-051 (en propuesta): Taller → Reformas → Alojamientos → Concesionario. Lista de cada programa en [oficios/TERMINADO.md](oficios/TERMINADO.md); qué se reutiliza de centros, en [oficios/taller/README.md](oficios/taller/README.md). **Ninguna noche de Oficios se lanza hasta que Juan lo diga.**
+
+Antes de la noche 8 (lo deciden los socios, no una tanda):
+- **Aprobar D-051** (orden de Oficios). Si cambia el orden, se cambia esta sección.
+- **Taller como perfil del programa de centros o programa aparte.** La propuesta es perfil (reutiliza casi todo el núcleo; ver la tabla del README del Taller). Si es aparte, la noche 8 crece una tanda.
+- **Cómo se factura un siniestro** (a la aseguradora, al cliente o a los dos): lo dice el asesor fiscal. Sin respuesta, TA3 se construye con las dos formas apagadas y queda en ◐.
+
+Reglas de estas noches, además de las comunes: cada línea del RD 1457/1986 se construye citando su artículo en el código y en la prueba; lo que no se ha leído (normativa autonómica, ITV, plataformas de peritación, datos por matrícula) no se inventa. El taller de la demo es inventado («Talleres Ejemplo»), con matrículas que no existen.
+
+### Noche 8 · Taller I: base (unas 5 tandas)
+- Perfil `taller` (datos, roles con nombres del taller, servicios de ejemplo con horas de mano de obra) y migración de vehículos y órdenes.
+- **TA10** ficha del vehículo y búsqueda por matrícula; importar vehículos.
+- **TA2 y TA11** recepción en la tablet: inspección con plantilla, fotos, kilómetros y combustible, firma.
+- **TA6 y TA7** presupuesto con el contenido del art. 14.2, validez de 12 días hábiles, firma o renuncia, y resguardo de depósito (reutiliza `planes.py` y `consentimientos.py`).
+- **TA8** aceptación por partes y **TA1** primera versión de la orden con sus estados.
+- Pruebas de cada artículo citado y capturas en 1440 y 820.
+
+### Noche 9 · Taller II: el trabajo dentro del taller (unas 5 tandas)
+- **TA1** tablero de estados completo (esperando aceptación, en el taller, esperando piezas, listo, entregado) con fotos.
+- **TA15** tablero del mecánico: empezar y parar trabajos, horas previstas y reales.
+- **TA14** recambios: proveedor, pedido desde la orden, «esperando piezas», entrada con factura y precio.
+- **TA9** averías ocultas con la cuenta atrás de 48 horas y la conformidad apuntada.
+- **TA13** garantía de cada reparación y aviso cuando el coche vuelve dentro de ella.
+- **TA16** días de estancia propuestos, nunca cobrados solos.
+
+### Noche 10 · Taller III: cobrar y avisar (unas 5 tandas)
+- **TA12** factura desglosada (piezas, horas, otros cargos), piezas sustituidas entregadas o no, piezas usadas con conformidad.
+- **TA3** siniestros: datos de la aseguradora y del perito, valoración a mano, factura a la aseguradora y franquicia al cliente, según lo que diga el asesor (si no ha contestado, ◐).
+- **TA4** avisos: ITV y revisión por vehículo, coche listo al cambiar de estado, facturas sin cobrar (reutiliza `avisos.py`).
+- **TA5** VERI*FACTU: se enchufa igual que en centros; sigue ◐ por lo mismo (CIERRE.md).
+- **TP1** pantalla «Hoy» del taller, **TP3** demo rica y guía `oficios/taller/GUIA.md`.
+
+### Noche 11 · Auditoría del Taller
+- **TP2** recepción en menos de 5 minutos, medida; **TP4** recorrido de un día como recepción, jefe de taller y mecánico, con capturas.
+- Cada ✘ o ◐ que quede se arregla o pasa a otra noche, como en la fase A. **TP5** (revisión por una persona, mejor un dueño de taller) queda para los socios.
+
+### Después del Taller (a grandes rasgos; se detallan cuando el Taller esté en ✔)
+- **Reformas (unas 3 noches más auditoría).** Presupuesto por capítulos y partidas con precios propios, certificaciones a origen que generan factura, partes con fotos y firma, coste real frente a presupuesto. Reutiliza del Taller el presupuesto con aceptación, las fotos con firma y los pedidos a proveedor. RE1 (presupuesto con IA) y RE6 (lectura de facturas con IA) dependen de la fase D o de una decisión sobre usar IA en el programa; el IVA reducido en vivienda se construye solo con el texto de la Ley del IVA leído en el BOE y lo confirma el asesor.
+- **Alojamientos (unas 3 noches más auditoría).** Depende de fuera: el formato de SES.Hospedajes solo de la documentación oficial de Interior (si no se puede leer, se deja preparado y marcado, como SEPA y VERI*FACTU), y Airbnb, Booking y Vrbo solo por los calendarios que ellos exportan, si su documentación lo permite. Datos sensibles altos (documentos de identidad de los huéspedes): cifrado de D-042 desde el primer día.
+- **Concesionario (unas 3 noches más auditoría).** Mesa de compra con margen neto, stock y gastos por coche, factura en REBU (régimen de bienes usados) leído en la Ley del IVA y confirmado por el asesor. CO2 (lotes desde los correos de subastas) y CO3 (Telegram o WhatsApp) dependen de leer cada formato y de la fase E; CO6 (aprender de las ventas) es lo último.
+
+## Fases C y D
 Se planifican con el mismo método (lista de terminado por familia a partir de lo que promete el competidor, estilo común, auditoría) cuando la fase anterior esté cerrada. El detalle anterior de esas familias sigue en el historial de Git de este archivo.
 
 ## Conexiones con el exterior (fase E, para decidir)

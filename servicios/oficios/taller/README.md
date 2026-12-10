@@ -2,9 +2,9 @@
 
 Programa para talleres mecánicos. Familia: [Oficios](../README.md).
 
-- **Estado:** idea analizada. No hay código todavía.
+- **Estado:** planificado el 10/12/2026 (G5): lista de terminado ampliada a TA1–TA16 y TP1–TP5 en [TERMINADO.md](../TERMINADO.md#taller-talleres-mecánicos) y noches en [PLAN-NOCHES.md](../../PLAN-NOCHES.md#fase-b--oficios-planificada-el-10122026-g5). No hay código todavía.
 - **Referencia del mercado:** el competidor analizado lo vende a 1.490 € + IVA, pago único (03/12/2026). **Nuestro precio lo fija Álvaro** en `negocio/finanzas/precios/`; esta cifra es solo orientación.
-- **Prioridad:** 3 (1 = primero).
+- **Prioridad:** primero de Oficios (D-051, en propuesta: Taller → Reformas → Alojamientos → Concesionario).
 - **Datos sensibles:** Baja.
 
 ## Qué lleva
@@ -21,3 +21,29 @@ Interesante por cercanía al sector asegurador.
 
 ## Antes de venderlo
 Ver los requisitos de [01-por-donde-empezar.md](../../01-por-donde-empezar.md#lo-que-no-se-puede-hacer-en-una-noche-vender).
+
+## Qué se reutiliza del programa de centros
+
+Revisado el 10/12/2026 leyendo los módulos de `servicios/clinicas-y-centros/programa/centros/`. Propuesta, sin decidir: que el Taller sea **otro perfil del mismo programa** (como los ocho de centros, D-041) y no un programa aparte, porque se lleva casi todo el núcleo. El coste: la orden de reparación dura días y no encaja en la «cita» de la agenda; va en tablas propias y la agenda solo da la hora de entrada.
+
+| Pieza de centros | Para qué sirve en el Taller | Qué le falta |
+|---|---|---|
+| Primer arranque, PIN, roles, sesiones, cierre por inactividad (`seguridad.py`, `sesiones.py`) | Entrar en recepción y en la tablet del foso | Roles con nombres del taller: dirección, recepción (asesor de servicio) y mecánico |
+| Clientes y búsqueda global (`clientes.py`) | Dueños de los coches, búsqueda por nombre | Buscar también por matrícula |
+| Clientes con sus animales (`animales.py`) | El **patrón** de «varios a nombre de un cliente, se dan de baja sin borrar, cambian de dueño con su historia» sirve para los vehículos | Tabla de vehículos propia (matrícula, bastidor, kilómetros por entrada) |
+| Plan que pasa a presupuesto con aceptación por líneas (`planes.py`, dental) | Presupuesto con número, validez, líneas que no cambian una vez presentado y aceptación total o parcial (TA6, TA8) | Contenido legal del art. 14.2, validez en días hábiles, ampliación por avería oculta (TA9) |
+| Firma en la tablet con huella SHA-256 que no se puede cambiar (`consentimientos.py`) | Firma del presupuesto, de la renuncia, del resguardo y de la recepción (TA2, TA6, TA7) | Plantillas de taller |
+| Fotos y documentos por huella (`archivos.py`) | Fotos de la recepción, de la inspección y de los daños (TA1, TA11) | Fotos por orden y por vehículo, no por cliente |
+| Caja y facturación con series, rectificativa y libro (`caja.py`, `facturacion.py`) | Cobro y factura | Líneas con horas de mano de obra (TA12), factura a un tercero (aseguradora) y la franquicia al cliente (TA3), reparación en garantía a 0 € (TA13) |
+| VERI*FACTU listo para enchufar (`verifactu.py`) | TA5 tal cual | Lo mismo que en centros (CIERRE.md) |
+| Stock con mínimo y movimientos que no se borran (`stock.py`) y gastos con su documento (`gastos.py`) | Almacén de recambios y facturas de proveedor (TA14) | Proveedor, pedido y recambio asignado a una orden |
+| Avisos con interruptor, correo y WhatsApp con un toque (`avisos.py`, `correo.py`) y próxima revisión (`revisiones.py`) | ITV, revisión, coche listo y facturas sin cobrar (TA4) | Aviso «coche listo» al cambiar de estado; fechas por vehículo, no por cliente |
+| Comisiones e informes (`comisiones.py`, `informes.py`) | Productividad del mecánico (TA15) | Horas trabajadas frente a facturadas |
+| Copias cifradas, importar y exportar, tablets con QR, cifrado (`copias.py`, `importar.py`, `exportar.py`, `qr.py`, `cifrado.py`) | Tal cual | Importar vehículos |
+| Estilo, estados de espera y error, pantalla «Hoy» (ESTILO.md, P1 a P4) | Tal cual | La «Hoy» del taller (TP1) |
+
+**No se reutiliza:** odontograma, historia clínica, notas confidenciales, mediciones, clases y cuotas, remesas SEPA, videollamada, cartilla de vacunas, quirófano.
+
+## Preguntas abiertas antes de construir TA3 (siniestros)
+- **A quién va la factura** cuando paga la aseguradora: si se hace una factura a la aseguradora y otra al cliente por la franquicia, o una al cliente con el pago de la aseguradora, y cómo va el IVA. Sin confirmar: lo dice el asesor fiscal. El programa se construirá con las dos formas apagadas detrás de un ajuste hasta que conteste.
+- Si los talleres de la zona de los socios trabajan con plataformas de peritación concretas, para saber si merece la pena leer su documentación (hoy no se promete conexión).

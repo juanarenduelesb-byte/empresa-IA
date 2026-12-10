@@ -22,8 +22,8 @@ tags:
 - [[processes/templates/proceso-cliente|<sector> · <proceso>]]
 - [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
 - [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
-- [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
 - [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
+- [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
 - [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
 - [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
 

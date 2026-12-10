@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 9
-miembros: 58
-cohesion: 0.11
+miembros: 51
+cohesion: 0.13
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 9 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre
 
-58 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
+51 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
 
 ## Documentos
 
@@ -19,42 +19,37 @@ tags:
 - [[docs/09-inventario-documental|Inventario documental]]
 - [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
 - [[docs/33-fase1-tareas|Fase 1 del mandato de agentes · Lista de trabajo]]
-- [[docs/26-web-clientes|Web para clientes: estudio de referencias, estructura y textos (F2)]]
-- [[docs/30-inventario-web|Inventario de la web interna (site/) frente a la web para clientes (N5)]]
 - [[docs/19-obsidian|Obsidian: el cerebro abierto en tu equipo]]
 - [[processes/versiones-instrucciones/README|Versiones de las instrucciones de los agentes (S4b)]]
 - [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
 - [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
-- [[servicios/oficios/TERMINADO|Lista de terminado: Oficios]]
 - [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
+- [[integrations/README|Integraciones]]
 - [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
-- [[web/varios/README|Web de Varios (en construcción)]]
+- [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
 - [[docs/05-agentes-procesos-e-integraciones|Agentes, procesos e integraciones]]
 - [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
-- [[knowledge/glosario/README|Glosario]]
-- [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
-- [[servicios/oficios/README|Oficios]]
-- [[Inicio|Inicio · cerebro de Varios]]
-- [[servicios/oficios/taller/README|Taller]]
-- [[servicios/complementos-ia/README|Complementos con IA]]
-- [[servicios/oficios/alojamientos/README|Alojamientos]]
-- [[servicios/oficios/concesionario/README|Concesionario]]
 - [[servicios/oficios/reformas/README|Reformas]]
+- [[knowledge/glosario/README|Glosario]]
+- [[Inicio|Inicio · cerebro de Varios]]
+- [[servicios/oficios/concesionario/README|Concesionario]]
+- [[servicios/oficios/alojamientos/README|Alojamientos]]
 - [[docs/01-vision-y-modelo-operativo|Visión y modelo operativo]]
 - [[servicios/empresas-y-autonomos/README|Empresas y autónomos]]
+- [[servicios/oficios/README|Oficios]]
+- [[servicios/complementos-ia/README|Complementos con IA]]
 - [[docs/07-calidad-infraestructura-y-operacion|Calidad, infraestructura y operación]]
-- [[web/varios/MARCA|Marca de la web de Varios (W1)]]
 - [[governance/README|Gobierno, seguridad y legal]]
 - [[negocio/comercial/README|Comercial]]
 - [[docs/06-seguridad-y-gobierno|Seguridad, privacidad y gobierno]]
 - [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
-- [[docs/11-cerebro-en-claude|Cerebro en Claude]]
+- [[integrations/contracts/README|Contratos de datos]]
 - [[docs/02-arquitectura-general|Arquitectura general]]
-- [[web/README|Web para clientes (borrador)]]
+- [[integrations/connectors/README|Conectores]]
 - [[negocio/_texto/README|Texto generado]]
 - [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
+- [[integrations/tests/README|Pruebas de integración]]
 - [[negocio/comercial/mercado/README|Mercado]]
-- [[claude/instrucciones-proyecto|Instrucciones del proyecto "Varios · Cerebro" en Claude]]
 - [[negocio/plantillas/ficha|Nombre del modelo o documento]]
 - [[negocio/finanzas/modelos/README|Modelos financieros]]
 - [[negocio/comercial/pipeline/README|Pipeline]]
@@ -72,8 +67,3 @@ tags:
 - [[knowledge/grafo/decisiones/D-048|D-048 · Mejoras de la fase 1 y examen a ciegas de los puestos]]
 - [[knowledge/grafo/decisiones/D-003|D-003 · Obsidian como interfaz humana]]
 - [[knowledge/grafo/decisiones/D-002|D-002 · Modelo matricial]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/AEPD-GUIA-COOKIES|AEPD-GUIA-COOKIES · Guía sobre el uso de las cookies]]
-- [[knowledge/grafo/fuentes/LSSI-34-2002|LSSI-34-2002 · Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE)]]

@@ -47,3 +47,41 @@ Estados: ✘ no hecho · ◐ a medias · ✔ hecho, con pantalla y prueba.
 | TA3 | Siniestros y peritaciones: factura a la aseguradora y franquicia al cliente | ✘ |
 | TA4 | Avisos solos por correo: ITV, revisión, coche listo y facturas sin cobrar | ✘ |
 | TA5 | Facturación con VERI*FACTU | ✘ |
+
+**Añadido el 10/12/2026 (G5, sin construir nada).** Lo de arriba es lo que promete el competidor; esto es lo que falta para el listón de 10.000 €: lo que obliga la ley a cualquier taller (si el programa no lo hace, el taller lo hace en papel) y lo que traen los programas de taller conocidos. Cada línea dice de dónde sale; las fuentes, al final.
+
+| # | Qué tiene que hacer | De dónde sale | Estado |
+|---|---|---|---|
+| TA6 | **Presupuesto previo escrito** con todo lo que pide la ley (NIF y domicilio del taller, cliente, marca, modelo, matrícula y kilómetros, reparaciones con precio desglosado, fecha prevista de entrega, validez, firma del taller y hueco para la aceptación del cliente), validez de al menos 12 días hábiles, aceptado con la firma en la tablet; o **renuncia** al presupuesto, también firmada | RD 1457/1986, art. 14.1, 14.2 y 14.5 | ✘ |
+| TA7 | **Resguardo de depósito** al dejar el coche (para presupuesto o para reparación), con su contenido legal; si hay presupuesto firmado por los dos, hace de resguardo. Sin resguardo no se entrega el coche: la pantalla de entrega lo pide | RD 1457/1986, art. 14.7 | ✘ |
+| TA8 | **Aceptación por partes**: cada trabajo del presupuesto se acepta o se rechaza; con uno aceptado, la orden pasa a «en el taller». Lo rechazado se guarda y se ofrece en la siguiente visita de ese coche | Tekmetric (tablero y DVI) | ✘ |
+| TA9 | **Averías ocultas**: ampliación con su importe, aviso al cliente con la cuenta atrás de 48 horas a la vista, y no se repara sin su conformidad expresa apuntada (quién, cómo y cuándo). Si no la acepta, consta en la factura | RD 1457/1986, art. 14.6 y 16.6 | ✘ |
+| TA10 | **Ficha del vehículo** por matrícula o bastidor: dueño (puede cambiar sin perder el historial), kilómetros de cada entrada, todas sus órdenes, fotos e inspecciones, y fechas de próxima ITV y revisión apuntadas a mano (el programa no las calcula: no se ha leído la norma de la ITV). Búsqueda global por matrícula desde cualquier pantalla | Vroomly y Tekmetric (historial por vehículo); P2 del listón de centros | ✘ |
+| TA11 | **Inspección en la recepción** con plantilla propia del taller (lista de puntos con «bien», «vigilar» o «cambiar»), fotos de los daños que ya trae, nivel de combustible y kilómetros; lo que sale en «cambiar» pasa al presupuesto con un toque | Tekmetric (inspección digital); completa TA2 | ✘ |
+| TA12 | **Factura desglosada** como pide la ley: piezas, mano de obra con las horas y cualquier otro cargo, cada uno con su importe; piezas usadas o reacondicionadas solo con conformidad escrita del cliente, y casilla de «piezas sustituidas entregadas» o «el cliente no las quiere» | RD 1457/1986, art. 15.1, 9.1 y 9.5 | ✘ |
+| TA13 | **Garantía de cada reparación**: 3 meses o 2.000 km como mínimo (15 días o 2.000 km en industriales; si la pieza tiene más, manda esa), aviso en la recepción si el coche vuelve dentro de garantía, y la reparación en garantía sale a 0 € con su motivo | RD 1457/1986, art. 16.2 a 16.4 | ✘ |
+| TA14 | **Recambios**: pedir al proveedor desde la orden, estado «esperando piezas», entrada en el almacén con proveedor, factura y precio (el taller tiene que poder justificar el origen y precio de cada recambio) | RD 1457/1986, art. 9.6; Tekmetric («Waiting on Parts»); Vroomly (pedir piezas desde la cita) | ✘ |
+| TA15 | **Tablero del mecánico** en la tablet: sus trabajos, empezar y parar cada uno, horas previstas frente a reales; en informes, horas facturadas frente a horas trabajadas por mecánico | Tekmetric (Tech Board y tiempos en la tarjeta) | ✘ |
+| TA16 | **Estancia**: si el cliente no decide o no recoge en 3 días hábiles desde que se le avisa, el programa cuenta los días que pasan de ese plazo y propone el cargo; nunca lo cobra solo | RD 1457/1986, art. 15.2 | ✘ |
+
+### Listón de producto del Taller (como P1 a P5 de centros)
+| # | Qué tiene que hacer | Estado |
+|---|---|---|
+| TP1 | Pantalla «Hoy» del taller: coches dentro por estado (esperando aceptación, en el taller, esperando piezas, listos), entregas de hoy, averías ocultas con la cuenta atrás, pendiente de cobrar y caja | ✘ |
+| TP2 | Recepción de un coche (cliente nuevo, inspección, fotos, presupuesto y firma) en menos de 5 minutos en la tablet, medido en la prueba de extremo a extremo | ✘ |
+| TP3 | Demo rica e inventada: unos 60 coches, órdenes de varias semanas en todos los estados, dos siniestros con su aseguradora, recambios pedidos y un coche en garantía | ✘ |
+| TP4 | Recorrido de un día entero como recepción, jefe de taller y mecánico, con capturas en 1440 y 820 | ✘ |
+| TP5 | Revisión «¿parece un producto de 10.000 €?» por una persona, mejor un dueño de taller | ✘ |
+
+### Lo que este programa no promete (y por qué)
+- **Datos del coche por la matrícula** (marca, modelo, bastidor): necesitan un servicio de pago de terceros; no se ha leído ninguno. Se escriben a mano o se importan.
+- **Conexión con las plataformas de peritación** que usan las aseguradoras: son cerradas; no se ha leído su documentación. TA3 guarda la valoración del perito a mano.
+- **Normativa de talleres de cada comunidad autónoma**: varias tienen la suya además del RD 1457/1986; no se ha leído ninguna. Pendiente de revisión legal antes de vender.
+- **Aceptación a distancia** (el cliente aprueba desde su móvil): necesita el puente de la fase E. Mientras, se acepta en la tablet o por teléfono, y una aceptación por teléfono se apunta con quién, cuándo y cómo; si vale como «conformidad expresa» del art. 14.6 lo dice el abogado.
+
+### Fuentes del Taller (leídas el 10/12/2026)
+- Real Decreto 1457/1986, texto consolidado del BOE (última modificación que figura: 20/06/2020): https://boe.es/buscar/pdf/1986/BOE-A-1986-18896-consolidado.pdf. Leídos literalmente los artículos 1 a 17; el final del 17 al 20 y el anexo III no se leyeron completos.
+- Tekmetric, inspección digital: https://tekmetric.com/digital-vehicle-inspection
+- Tekmetric, tablero de trabajos (artículo de 06/09/2023; puede no reflejar la versión actual): https://www.tekmetric.com/post/repairs-management-software-job-board
+- Vroomly, programa para taller mecánico: https://www.vroomly.com/es/professionals/fonctionnalites/programa-taller-mecanico
+- No se pudo leer el módulo de taller de Odoo (`es_taller_ordenes`): la página dio error.

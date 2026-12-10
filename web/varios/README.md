@@ -10,6 +10,14 @@ Web nueva de la empresa: HTML, CSS y JavaScript estáticos, sin librerías. Se h
 - `css/sitio.css`: el sistema de diseño (colores claro y oscuro, escala, retícula, componentes y movimiento). `js/sitio.js`: nombre de la marca, selector de modo, menú en móvil, entradas al hacer scroll, el expediente (en la portada al cargar; en Sectores, al llegar a cada uno), las pestañas y el formulario. `img/favicon.svg`: las tres marcas.
 - `comprobar_contraste.py`: comprueba que los colores de la paleta pasan el nivel AA (`python3 web/varios/comprobar_contraste.py`).
 
+## Móvil, accesibilidad y rendimiento (W4)
+
+- Medidas comprobadas: 390, 820 y 1.440 px, en claro y oscuro, sin desplazamiento horizontal. Por debajo de 1.024 px el menú es el de pantalla completa (a 820 no cabía en una línea).
+- Teclado: todo se alcanza con el tabulador y tiene foco visible; «Saltar al contenido» al principio; con el menú abierto el resto de la página queda inerte y Escape lo cierra y devuelve el foco; pestañas con flechas, Inicio y Fin; «Aprobar» con Intro.
+- Sin errores de axe-core (WCAG 2.1 A y AA y buenas prácticas) en las 12 páginas. Bordes de los campos con 3:1 de contraste (WCAG 1.4.11) en los dos modos. Objetivos táctiles de 24 px o más en móvil. No hay imágenes de contenido: las marcas y los dibujos son decorativos y van con `aria-hidden`.
+- Peso de cada página entre 90 y 125 KB con las fuentes; la principal se precarga en todas. Con red lenta simulada y la CPU a un cuarto, el contenido principal aparece antes de 1 s y nada se mueve al cargar (CLS 0).
+- Con «reducir movimiento» no hay desplazamientos: el expediente aparece completo y el menú solo se funde.
+
 ## Fuentes
 
 Servidas desde `fuentes/`, sin cargar nada de fuera. Las dos tienen licencia libre SIL Open Font License 1.1, cuyo texto va junto a los archivos:

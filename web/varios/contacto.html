@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#F5F3EE" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121311" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fuentes/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("tema");if(t==="claro")document.documentElement.dataset.theme="light";else if(t==="oscuro")document.documentElement.dataset.theme="dark"}catch(e){}</script>
 <link rel="stylesheet" href="css/sitio.css">
 <script src="js/sitio.js" defer></script>
@@ -65,7 +66,7 @@
         <p class="resultado" id="resultado" role="status" hidden><i class="m m-persona" aria-hidden="true"></i><span>Esta versión de la web no envía nada todavía. Ningún dato ha salido de vuestro navegador.</span></p>
       </form>
 
-      <aside class="capa" aria-labelledby="t-capa">
+      <section class="capa" aria-labelledby="t-capa">
         <h2 id="t-capa">Vuestros datos en este formulario</h2>
         <dl>
           <div><dt>Responsable</dt><dd><span class="pendiente-dato">Pendiente de la forma jurídica</span></dd></div>
@@ -74,7 +75,7 @@
           <div><dt>Derechos</dt><dd>Acceso, rectificación, supresión, oposición, limitación y portabilidad, y reclamar ante la Agencia Española de Protección de Datos.</dd></div>
         </dl>
         <a class="enlace" href="privacidad.html">Más sobre privacidad <span class="flecha" aria-hidden="true">→</span></a>
-      </aside>
+      </section>
     </div>
   </section>
 </main>

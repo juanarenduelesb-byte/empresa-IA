@@ -38,7 +38,10 @@ const MARCA = "Varios";
   const botonMenu = document.querySelector(".boton-menu");
   const nav = document.getElementById("menu");
   if (botonMenu && nav) {
+    // Con el menú abierto, el resto de la página no recibe foco ni clics
+    const fondo = () => document.querySelectorAll("main, .pie, .saltar, .cabecera .logo");
     const cerrar = (devolverFoco) => {
+      fondo().forEach((el) => { el.inert = false; });
       nav.classList.remove("abierta");
       botonMenu.setAttribute("aria-expanded", "false");
       botonMenu.textContent = "Menú";
@@ -49,6 +52,7 @@ const MARCA = "Varios";
       const abrir = botonMenu.getAttribute("aria-expanded") !== "true";
       if (!abrir) return cerrar(false);
       nav.classList.add("abierta");
+      fondo().forEach((el) => { el.inert = true; });
       botonMenu.setAttribute("aria-expanded", "true");
       botonMenu.textContent = "Cerrar";
       document.body.classList.add("menu-abierto");
@@ -59,7 +63,7 @@ const MARCA = "Varios";
       if (e.key === "Escape" && nav.classList.contains("abierta")) cerrar(true);
     });
     nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => cerrar(false)));
-    window.matchMedia("(min-width: 820px)").addEventListener("change", (e) => { if (e.matches) cerrar(false); });
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", (e) => { if (e.matches) cerrar(false); });
   }
 
   // Entradas al llegar a cada sección (una sola vez)

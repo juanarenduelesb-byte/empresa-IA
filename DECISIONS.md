@@ -401,7 +401,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: sin validar, el banco puede rechazar la remesa; la librería estándar de Python no valida contra un XSD. Frente a `lxml`, `xmlschema` no tiene partes compiladas, lo que simplifica el instalador.
 - Riesgo: una dependencia más que mantener.
 - Preparado (09/12/2026, G2): declarada como opcional (`[project.optional-dependencies] sepa = ["xmlschema>=4"]`), sin instalar en el núcleo; `centros/sepa_esquema.py` la usa solo si está, y `docs/fuentes/sepa/README.md` dice cómo activarla.
-- Estado: propuesta (la aprueba un socio).
+- Estado: aprobada por Juan el 11/12/2026.
 
 ## D-050 — Clínicas y centros se da por terminado; se pasa a Oficios
 - Fecha: 2026-12-09 (Juan: «vamos a dar por acabado … clínicas y centros, y vamos ya con lo segundo»)
@@ -413,7 +413,8 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Fecha: 2026-12-09 (Claude, a petición de Juan: «dime qué tocaría»)
 - Decisión: Taller → Reformas → Alojamientos → Concesionario.
 - Motivo: Taller reutiliza más de lo hecho en centros (clientes, agenda, firma en la tablet, caja, avisos) y no depende de formatos oficiales salvo VERI*FACTU; además sus peritaciones tocan seguros, el sector del proceso de referencia. Reformas necesita IA para el presupuesto (complementos); Alojamientos depende de SES.Hospedajes (formato de Interior) y de Airbnb y Booking; Concesionario, de los correos de subastas y del REBU.
-- Estado: propuesta (la aprueba un socio).
+- Añadido el 11/12: el Taller es un **perfil del programa de centros** (mismo núcleo e instalador), no un programa aparte.
+- Estado: aprobada por Juan el 11/12/2026.
 
 ## D-052 — El programa de centros funcionará como VERI*FACTU (remitiendo a la AEAT)
 - Fecha: 2026-12-09 (Claude, tanda nocturna G3)

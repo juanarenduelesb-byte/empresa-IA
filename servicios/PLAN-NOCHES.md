@@ -40,7 +40,7 @@ Cuando Juan dice «lanza la noche», Claude:
 | B | 9 | Taller II: tablero, mecánico, recambios, averías ocultas y garantía | Planificada |
 | B | 10 | Taller III: siniestros, factura desglosada, avisos, informes y demo | Planificada |
 | B | 11 | Auditoría del Taller hasta el ✔ | Planificada |
-| B | 12 en adelante | Reformas, Alojamientos y Concesionario, en ese orden (D-051, propuesta; [lista](oficios/TERMINADO.md)) | A grandes rasgos; se detallan al cerrar el Taller |
+| B | 12 en adelante | Reformas, Alojamientos y Concesionario, en ese orden (D-051, aprobada; [lista](oficios/TERMINADO.md)) | A grandes rasgos; se detallan al cerrar el Taller |
 | C · Empresas y autónomos | — | Gestión, Facturas y Presupuestos ([lista](empresas-y-autonomos/TERMINADO.md)) | Cuando B esté en ✔ |
 | D · Complementos con IA | — | Recepcionista y Lectura IA ([lista](complementos-ia/TERMINADO.md)) | Cuando C esté en ✔ |
 | E · Conexiones | — | Reservas desde la web del negocio, ver la agenda desde casa o el móvil, WhatsApp automático y teléfono | Para decidir (D-044) |
@@ -71,11 +71,11 @@ Esta sección decía «Psicología y Veterinaria» y la tabla «Nutrición y Psi
 
 ## Fase B · Oficios (planificada el 10/12/2026, G5)
 
-Orden de D-051 (en propuesta): Taller → Reformas → Alojamientos → Concesionario. Lista de cada programa en [oficios/TERMINADO.md](oficios/TERMINADO.md); qué se reutiliza de centros, en [oficios/taller/README.md](oficios/taller/README.md). **Ninguna noche de Oficios se lanza hasta que Juan lo diga.**
+Orden de D-051 (aprobada por Juan el 11/12; el Taller es un perfil del programa de centros): Taller → Reformas → Alojamientos → Concesionario. Lista de cada programa en [oficios/TERMINADO.md](oficios/TERMINADO.md); qué se reutiliza de centros, en [oficios/taller/README.md](oficios/taller/README.md). **Ninguna noche de Oficios se lanza hasta que Juan lo diga.**
 
 Antes de la noche 8 (lo deciden los socios, no una tanda):
-- **Aprobar D-051** (orden de Oficios). Si cambia el orden, se cambia esta sección.
-- **Taller como perfil del programa de centros o programa aparte.** La propuesta es perfil (reutiliza casi todo el núcleo; ver la tabla del README del Taller). Si es aparte, la noche 8 crece una tanda.
+- ~~Aprobar D-051~~: aprobada por Juan el 11/12.
+- ~~Taller como perfil o programa aparte~~: **perfil**, decidido por Juan el 11/12. La propuesta era perfil (reutiliza casi todo el núcleo; ver la tabla del README del Taller). Si es aparte, la noche 8 crece una tanda.
 - **Cómo se factura un siniestro** (a la aseguradora, al cliente o a los dos): lo dice el asesor fiscal. Sin respuesta, TA3 se construye con las dos formas apagadas y queda en ◐.
 
 Reglas de estas noches, además de las comunes: cada línea del RD 1457/1986 se construye citando su artículo en el código y en la prueba; lo que no se ha leído (normativa autonómica, ITV, plataformas de peritación, datos por matrícula) no se inventa. El taller de la demo es inventado («Talleres Ejemplo»), con matrículas que no existen.

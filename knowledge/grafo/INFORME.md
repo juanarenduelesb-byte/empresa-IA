@@ -6,7 +6,7 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 ## Resumen
 
 - 6329 nodos: seccion 5464, documento 470, fuente 153, habilidad 65, decision 52, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 10043 relaciones: 61 % EXTRACTADAS (escritas en la fuente), 37 % INFERIDAS (temas compartidos, con puntuación) y 242 AMBIGUAS (para revisar).
+- 10047 relaciones: 61 % EXTRACTADAS (escritas en la fuente), 37 % INFERIDAS (temas compartidos, con puntuación) y 242 AMBIGUAS (para revisar).
 - 15 comunidades de temas.
 
 ## Nodos centrales
@@ -47,6 +47,7 @@ Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlaza
 
 - `DECISIONS.md` › D-005 — Aislamiento multi-cliente  ↔  `docs/06-seguridad-y-gobierno.md` › Multi-tenancy  [INFERIDA 0.85]
 - `claude/habilidades/business-case.md` › Pasos  ↔  `knowledge/agentes/prop.md` › Caso de negocio resumido  [INFERIDA 0.85]
+- `knowledge/identidad/manifiesto.md` › Quiénes somos  ↔  `web/varios/MAPA.md` › Nosotros (`nosotros.html`)  [INFERIDA 0.85]
 - `knowledge/plantillas/entregables/02-informe-diagnostico.md` › 3.5 Riesgo  ↔  `processes/templates/proceso-cliente.md` › 4. Riesgo  [INFERIDA 0.85]
 - `docs/26-web-clientes.md` › 4. Requisitos legales de la web  ↔  `knowledge/fuentes/registro.md` › LSSI-34-2002  [INFERIDA 0.85]
 - `docs/28-auditoria-agentes.md` › Criterio  ↔  `knowledge/fuentes/registro.md` › ANTHROPIC-AGENTES  [INFERIDA 0.85]
@@ -54,13 +55,12 @@ Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlaza
 - `claude/habilidades/business-case.md` › Pasos  ↔  `knowledge/agentes/kpi.md` › Hoja de caso de negocio  [INFERIDA 0.75]
 - `docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md` › 5. Motor de conocimiento: RAW · WIKI · SCHEMA  ↔  `knowledge/direccion/bibliotecario.md` › Fundamentos y terminología  [INFERIDA 0.75]
 - `docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md` › ANEXO · PROCESOS QUE DEBEN EXISTIR  ↔  `processes/diagrams/dependencias.md` › Dependencias entre procesos  [INFERIDA 0.75]
-- `claude/habilidades/casos-sinteticos.md` › Pasos  ↔  `precedents/oficina/encargos/2026-11/2026-11-17-examen-de-25-casos-ficticios-para-atalaya-qq164.md` › Contrato de tarea del CEO  [INFERIDA 0.75]
 
 ## Comunidades
 
 ### 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones
 
-Cohesión 0.08 · 127 nodos: Trabajo nocturno de Claude; Registro de decisiones; Programa de Clínicas y centros; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Base de datos (D-023, propuesta); Plan de noches: los 17 programas del catálogo, familia a familia; Informe de la mañana · 29/11/2026 (y 119 más)
+Cohesión 0.08 · 131 nodos: Trabajo nocturno de Claude; Registro de decisiones; Programa de Clínicas y centros; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Base de datos (D-023, propuesta); Plan de noches: los 17 programas del catálogo, familia a familia; Informe de la mañana · 29/11/2026 (y 123 más)
 
 ### 1 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
@@ -68,7 +68,7 @@ Cohesión 0.08 · 88 nodos: Legal y privacidad; Arquitecto de procesos; Jefe com
 
 ### 2 · claude/habilidades · Varios · empresa-ia y CEO digital
 
-Cohesión 0.07 · 84 nodos: Varios · empresa-ia; CEO digital; Habilidades de los agentes; Jefe comercial; Arquitecto de procesos; Éxito de cliente; Plan y seguimiento; CEO digital (y 76 más)
+Cohesión 0.07 · 81 nodos: Varios · empresa-ia; CEO digital; Habilidades de los agentes; Jefe comercial; Arquitecto de procesos; Éxito de cliente; Plan y seguimiento; CEO digital (y 73 más)
 
 ### 3 · processes/runbooks · Auditoría de agentes y habilidades frente a los procesos (M-040) y Catálogo de procesos P01–P38
 
@@ -84,7 +84,7 @@ Cohesión 0.22 · 66 nodos: Índice del conocimiento de Varios; P22 · Gestión 
 
 ### 6 · claude/habilidades · Backend y Arquitecto técnico
 
-Cohesión 0.08 · 64 nodos: Backend; Arquitecto técnico; Plataforma y operaciones; Arquitecto de procesos; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones; Arquitecto de datos e IA (y 56 más)
+Cohesión 0.08 · 63 nodos: Backend; Arquitecto técnico; Plataforma y operaciones; Arquitecto de procesos; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones; Arquitecto de datos e IA (y 55 más)
 
 ### 7 · knowledge/agentes · Director financiero y Experto en asesorías, gestorías y despachos
 

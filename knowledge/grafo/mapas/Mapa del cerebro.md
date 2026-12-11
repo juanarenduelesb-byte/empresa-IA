@@ -10,13 +10,13 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 ## Comunidades
 
-- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones]] (127 nodos)
+- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones]] (131 nodos)
 - [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (88 nodos)
-- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · claude/habilidades · Varios · empresa-ia y CEO digital]] (84 nodos)
+- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · claude/habilidades · Varios · empresa-ia y CEO digital]] (81 nodos)
 - [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · processes/runbooks · Auditoría de agentes y habilidades frente a los procesos (M-040) y Catálogo de procesos P01–P38]] (75 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (71 nodos)
 - [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · processes/catalog · Índice del conocimiento de Varios y P22 · Gestión de errores y reintentos]] (66 nodos)
-- [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · claude/habilidades · Backend y Arquitecto técnico]] (64 nodos)
+- [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · claude/habilidades · Backend y Arquitecto técnico]] (63 nodos)
 - [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · knowledge/agentes · Director financiero y Experto en asesorías, gestorías y despachos]] (59 nodos)
 - [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y D-011 · Construir primero, clientes desde el 15/02/2027]] (58 nodos)
 - [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre]] (56 nodos)

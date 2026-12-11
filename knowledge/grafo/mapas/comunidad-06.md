@@ -1,89 +1,80 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 63
-cohesion: 0.08
+miembros: 62
+cohesion: 0.19
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 6 · claude/habilidades · Backend y Arquitecto técnico
+# Comunidad 6 · servicios/clinicas-y-centros · Programa de Clínicas y centros y Lista de terminado: Clínicas y centros
 
-63 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+62 nodos agrupados por el algoritmo de Louvain. Cohesión 0.19.
 
 ## Documentos
 
-- [[knowledge/agentes/back|Backend]]
-- [[knowledge/agentes/ingj|Arquitecto técnico]]
-- [[knowledge/agentes/ops|Plataforma y operaciones]]
-- [[knowledge/agentes/proj|Arquitecto de procesos]]
-- [[knowledge/agentes/ia|IA y evaluación]]
-- [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
-- [[knowledge/agentes/int|Integraciones]]
-- [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
-- [[knowledge/agentes/sec|Seguridad]]
-- [[precedents/README|Biblioteca de precedentes]]
-- [[knowledge/procesos/automatizacion|Especialista en automatización]]
-- [[knowledge/agentes/prov|Proveedores]]
-- [[knowledge/ingenieria/backend|Especialista backend]]
-- [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
-- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
-- [[knowledge/agentes/dat|Datos de prueba]]
-- [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
-- [[integrations/README|Integraciones]]
-- [[integrations/catalog/README|Catálogo de integraciones]]
-- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
-- [[claude/habilidades/pruebas|Pruebas antes que código]]
-- [[claude/habilidades/spec-tecnica|Especificación para Claude Code]]
-- [[claude/habilidades/modelo-amenazas|Modelo de amenazas]]
-- [[integrations/contracts/README|Contratos de datos]]
-- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
-- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
-- [[integrations/connectors/README|Conectores]]
-- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
-- [[integrations/tests/README|Pruebas de integración]]
-- [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
-- [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
-- [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
-- [[claude/habilidades/ficha-integracion|Ficha de integración]]
-- [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
-- [[processes/runbooks/restauracion|Restauración de copias]]
-- [[claude/habilidades/modelo-datos|Modelo de datos]]
-- [[claude/habilidades/adr|Decisión de arquitectura]]
-- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
-- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
+- [[servicios/clinicas-y-centros/programa/README|Programa de Clínicas y centros]]
+- [[servicios/clinicas-y-centros/TERMINADO|Lista de terminado: Clínicas y centros]]
+- [[docs/informes/2026-12-05|Informe de la mañana · 05/12/2026]]
+- [[servicios/PLAN-NOCHES|Plan de noches: los 17 programas del catálogo, familia a familia]]
+- [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
+- [[docs/informes/2026-12-07|Informe de la mañana · 07/12/2026]]
+- [[knowledge/estudios/README|Estudios]]
+- [[docs/informes/2026-12-03|Informe de la mañana · 03/12/2026]]
+- [[docs/informes/2026-12-08|Informe de la mañana · 08/12/2026]]
+- [[servicios/clinicas-y-centros/CIERRE|Cierre de Clínicas y centros]]
+- [[servicios/01-por-donde-empezar|Por dónde empezar]]
+- [[servicios/oficios/TERMINADO|Lista de terminado: Oficios]]
+- [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
+- [[servicios/README|Servicios: programas por sector]]
+- [[servicios/oficios/taller/README|Taller]]
+- [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
+- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
+- [[docs/fuentes/aeat/README|VERI*FACTU: documentos oficiales y qué falta]]
+- [[servicios/clinicas-y-centros/README|Clínicas y centros]]
+- [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
+- [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
+- [[servicios/clinicas-y-centros/fisio/README|Fisio]]
+- [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
+- [[servicios/clinicas-y-centros/estetica/README|Estética]]
+- [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
+- [[servicios/clinicas-y-centros/dental/README|Dental]]
+- [[servicios/clinicas-y-centros/veterinaria/README|Veterinaria]]
+- [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
+- [[docs/informes/README|Informes de la mañana]]
+- [[servicios/clinicas-y-centros/fit/README|Fit]]
+- [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
+- [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
+- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
+- [[servicios/clinicas-y-centros/nutricion/README|Nutrición]]
+- [[servicios/clinicas-y-centros/peluqueria/README|Peluquería]]
+- [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
+- [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
+- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
+- [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
+- [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
+- [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
+- [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
+- [[servicios/complementos-ia/TERMINADO|Lista de terminado: Complementos con IA]]
+- [[servicios/oficios/reformas/README|Reformas]]
+- [[servicios/empresas-y-autonomos/README|Empresas y autónomos]]
+- [[servicios/oficios/concesionario/README|Concesionario]]
+- [[servicios/oficios/alojamientos/README|Alojamientos]]
+- [[servicios/oficios/README|Oficios]]
+- [[servicios/complementos-ia/README|Complementos con IA]]
+- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
+- [[servicios/clinicas-y-centros/ESTILO|Guía de estilo del programa de centros]]
+- [[negocio/comercial/README|Comercial]]
+- [[negocio/comercial/mercado/README|Mercado]]
+- [[negocio/comercial/pipeline/README|Pipeline]]
+- [[negocio/comercial/propuestas/README|Propuestas]]
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-004|D-004 · PostgreSQL como fuente operativa]]
-- [[knowledge/grafo/decisiones/D-005|D-005 · Aislamiento multi-cliente]]
-
-## Especialistas
-
-- [[knowledge/procesos/automatizacion|Especialista en automatización]]
-- [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
-- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
-
-## Habilidades
-
-- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
-- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
-- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/ISO-27001|ISO-27001 · ISO/IEC 27001:2022 (transición desde 2013 terminada el 31/10/2025)]]
-- [[knowledge/grafo/fuentes/OSS-N8N|OSS-N8N · n8n: Sustainable Use License]]
-- [[knowledge/grafo/fuentes/AEPD-AGENTICA|AEPD-AGENTICA · Inteligencia artificial agéntica desde la perspectiva de protección de datos]]
-- [[knowledge/grafo/fuentes/OSS-CAMUNDA|OSS-CAMUNDA · Camunda 8: licencia para Self-Managed]]
-- [[knowledge/grafo/fuentes/OTEL-GENAI|OTEL-GENAI · OpenTelemetry: convenciones semánticas para IA generativa]]
-- [[knowledge/grafo/fuentes/IETF-IDEMPOTENCY|IETF-IDEMPOTENCY · The Idempotency-Key HTTP Header Field (borrador 07)]]
-- [[knowledge/grafo/fuentes/PG-RLS|PG-RLS · Recomendaciones de seguridad a nivel de fila para SaaS multicliente]]
-- [[knowledge/grafo/fuentes/DORA-DEVOPS|DORA-DEVOPS · Métricas DORA de entrega de software (DevOps Research and Assessment)]]
-- [[knowledge/grafo/fuentes/GOOGLE-SRE|GOOGLE-SRE · Site Reliability Engineering (libros de Google SRE)]]
-- [[knowledge/grafo/fuentes/OSS-LANGFUSE|OSS-LANGFUSE · Langfuse (observabilidad de LLM)]]
-- [[knowledge/grafo/fuentes/OSS-TEMPORAL|OSS-TEMPORAL · Temporal (motor de ejecución duradera)]]
-- [[knowledge/grafo/fuentes/TWELVE-FACTOR|TWELVE-FACTOR · The Twelve-Factor App]]
-- [[knowledge/grafo/fuentes/OSS-DOCLING|OSS-DOCLING · Docling (conversión de documentos)]]
-- [[knowledge/grafo/fuentes/OSS-PRESIDIO|OSS-PRESIDIO · Microsoft Presidio (detección y anonimización de datos personales)]]
-- [[knowledge/grafo/fuentes/OSS-SPIFF|OSS-SPIFF · SpiffWorkflow (motor BPMN/DMN en Python)]]
+- [[knowledge/grafo/decisiones/D-042|D-042 · Cifrar la base y las copias del programa de centros, y HTTPS en la wifi del centro]]
+- [[knowledge/grafo/decisiones/D-041|D-041 · El programa de centros es un servidor local con FastAPI, SQLite e interfaz web]]
+- [[knowledge/grafo/decisiones/D-040|D-040 · Catálogo de programas de gestión por sector, de pago único e instalados en el ordenador del cliente]]
+- [[knowledge/grafo/decisiones/D-043|D-043 · Envío real de los avisos por correo con el servidor del propio centro]]
+- [[knowledge/grafo/decisiones/D-050|D-050 · Clínicas y centros se da por terminado; se pasa a Oficios]]
+- [[knowledge/grafo/decisiones/D-049|D-049 · Validador de XML para la remesa SEPA]]
+- [[knowledge/grafo/decisiones/D-039|D-039 · Carpeta negocio/ para los modelos financieros y el trabajo comercial, convertidos a texto para el cerebro]]

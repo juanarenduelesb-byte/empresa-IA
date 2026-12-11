@@ -80,7 +80,7 @@ Antes de la noche 8 (lo deciden los socios, no una tanda):
 
 Reglas de estas noches, además de las comunes: cada línea del RD 1457/1986 se construye citando su artículo en el código y en la prueba; lo que no se ha leído (normativa autonómica, ITV, plataformas de peritación, datos por matrícula) no se inventa. El taller de la demo es inventado («Talleres Ejemplo»), con matrículas que no existen.
 
-### Noche 8 · Taller I: base (unas 5 tandas)
+### Noche 8 · Taller I: base (unas 5 tandas) · lanzada el 11/12
 - Perfil `taller` (datos, roles con nombres del taller, servicios de ejemplo con horas de mano de obra) y migración de vehículos y órdenes.
 - **TA10** ficha del vehículo y búsqueda por matrícula; importar vehículos.
 - **TA2 y TA11** recepción en la tablet: inspección con plantilla, fotos, kilómetros y combustible, firma.

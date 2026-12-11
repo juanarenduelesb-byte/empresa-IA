@@ -1,80 +1,81 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 63
-cohesion: 0.19
+miembros: 57
+cohesion: 0.11
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 6 · servicios/clinicas-y-centros · Programa de Clínicas y centros y Lista de terminado: Clínicas y centros
+# Comunidad 6 · knowledge/agentes · Director financiero y Experto en asesorías, gestorías y despachos
 
-63 nodos agrupados por el algoritmo de Louvain. Cohesión 0.19.
+57 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
 
 ## Documentos
 
-- [[servicios/clinicas-y-centros/programa/README|Programa de Clínicas y centros]]
-- [[servicios/clinicas-y-centros/TERMINADO|Lista de terminado: Clínicas y centros]]
-- [[docs/informes/2026-12-05|Informe de la mañana · 05/12/2026]]
-- [[servicios/PLAN-NOCHES|Plan de noches: los 17 programas del catálogo, familia a familia]]
-- [[docs/informes/2026-12-07|Informe de la mañana · 07/12/2026]]
-- [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
-- [[knowledge/estudios/README|Estudios]]
-- [[docs/informes/2026-12-03|Informe de la mañana · 03/12/2026]]
-- [[docs/informes/2026-12-08|Informe de la mañana · 08/12/2026]]
-- [[servicios/clinicas-y-centros/CIERRE|Cierre de Clínicas y centros]]
-- [[servicios/01-por-donde-empezar|Por dónde empezar]]
-- [[servicios/oficios/TERMINADO|Lista de terminado: Oficios]]
-- [[servicios/oficios/taller/README|Taller]]
-- [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
-- [[servicios/README|Servicios: programas por sector]]
-- [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
-- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
-- [[docs/fuentes/aeat/README|VERI*FACTU: documentos oficiales y qué falta]]
-- [[servicios/clinicas-y-centros/README|Clínicas y centros]]
-- [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
-- [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
-- [[servicios/clinicas-y-centros/fisio/README|Fisio]]
-- [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
-- [[servicios/clinicas-y-centros/estetica/README|Estética]]
-- [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
-- [[servicios/clinicas-y-centros/dental/README|Dental]]
-- [[servicios/clinicas-y-centros/veterinaria/README|Veterinaria]]
-- [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
-- [[docs/informes/README|Informes de la mañana]]
-- [[servicios/clinicas-y-centros/fit/README|Fit]]
-- [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
-- [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
-- [[servicios/clinicas-y-centros/nutricion/README|Nutrición]]
-- [[servicios/clinicas-y-centros/peluqueria/README|Peluquería]]
-- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
-- [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
-- [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
-- [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
-- [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
-- [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
-- [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
-- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
-- [[servicios/oficios/reformas/README|Reformas]]
-- [[servicios/complementos-ia/TERMINADO|Lista de terminado: Complementos con IA]]
-- [[servicios/empresas-y-autonomos/README|Empresas y autónomos]]
-- [[servicios/oficios/concesionario/README|Concesionario]]
-- [[servicios/oficios/alojamientos/README|Alojamientos]]
-- [[servicios/oficios/README|Oficios]]
-- [[servicios/complementos-ia/README|Complementos con IA]]
-- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
-- [[negocio/comercial/README|Comercial]]
-- [[servicios/clinicas-y-centros/ESTILO|Guía de estilo del programa de centros]]
-- [[negocio/comercial/mercado/README|Mercado]]
-- [[negocio/comercial/pipeline/README|Pipeline]]
-- [[negocio/comercial/propuestas/README|Propuestas]]
+- [[knowledge/agentes/cfo|Director financiero]]
+- [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
+- [[knowledge/agentes/admj|Administración]]
+- [[knowledge/agentes/ase|Experto en asesorías y despachos]]
+- [[knowledge/agentes/seg|Coordinación sectorial · Seguros]]
+- [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
+- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
+- [[knowledge/agentes/README|Agentes de la oficina]]
+- [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
+- [[knowledge/agentes/conta|Contabilidad y facturación]]
+- [[docs/27-finanzas|Finanzas: forma jurídica, facturación, precio y caja (D2)]]
+- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
+- [[knowledge/agentes/dec|Registro de decisiones]]
+- [[knowledge/agentes/sal|Experto en sanidad privada]]
+- [[knowledge/agentes/fin|Costes]]
+- [[knowledge/agentes/logi|Experto en logística]]
+- [[knowledge/agentes/fnz|Experto en servicios financieros]]
+- [[negocio/_texto/knowledge/administracion-finanzas/hojas/precio-y-caja.xlsx|precio-y-caja.xlsx]]
+- [[knowledge/agentes/ind|Experto en industria]]
+- [[claude/habilidades/business-case|Caso de negocio]]
+- [[claude/habilidades/mapa-obligaciones|Mapa de obligaciones]]
+- [[claude/habilidades/claves-sector|Claves del sector para un encargo]]
+- [[negocio/finanzas/README|Finanzas]]
+- [[claude/habilidades/glosario-sector|Glosario del sector]]
+- [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
+- [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
+- [[claude/habilidades/coste-unitario|Coste unitario]]
+- [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
+- [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
+- [[negocio/finanzas/precios/README|Precios]]
+- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
 
-## Decisiones
+## Especialistas
 
-- [[knowledge/grafo/decisiones/D-042|D-042 · Cifrar la base y las copias del programa de centros, y HTTPS en la wifi del centro]]
-- [[knowledge/grafo/decisiones/D-041|D-041 · El programa de centros es un servidor local con FastAPI, SQLite e interfaz web]]
-- [[knowledge/grafo/decisiones/D-040|D-040 · Catálogo de programas de gestión por sector, de pago único e instalados en el ordenador del cliente]]
-- [[knowledge/grafo/decisiones/D-043|D-043 · Envío real de los avisos por correo con el servidor del propio centro]]
-- [[knowledge/grafo/decisiones/D-050|D-050 · Clínicas y centros se da por terminado; se pasa a Oficios]]
-- [[knowledge/grafo/decisiones/D-049|D-049 · Validador de XML para la remesa SEPA]]
-- [[knowledge/grafo/decisiones/D-039|D-039 · Carpeta negocio/ para los modelos financieros y el trabajo comercial, convertidos a texto para el cerebro]]
+- [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
+- [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
+- [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
+- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
+- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
+
+## Habilidades
+
+- [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
+- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/VERIFACTU-RDL43|VERIFACTU-RDL43 · Real Decreto-ley 43/2026: aplazamiento de la adaptación de los sistemas informáticos de facturación (Verifactu)]]
+- [[knowledge/grafo/fuentes/AEAT-FACTURA-CAL|AEAT-FACTURA-CAL · Factura electrónica obligatoria: calendario de implantación]]
+- [[knowledge/grafo/fuentes/VERIFACTU-RDL15|VERIFACTU-RDL15 · Real Decreto-ley 15/2025, de 2 de diciembre (modifica el RD 1007/2023: plazos de Verifactu)]]
+- [[knowledge/grafo/fuentes/FACTURA-B2B|FACTURA-B2B · Real Decreto 238/2026, factura electrónica obligatoria entre empresas]]
+- [[knowledge/grafo/fuentes/PGC-PYMES|PGC-PYMES · Real Decreto 1515/2007, Plan General de Contabilidad de Pymes]]
+- [[knowledge/grafo/fuentes/VERIFACTU-2028|VERIFACTU-2028 · Hacienda anuncia el aplazamiento de Verifactu a octubre de 2028]]
+- [[knowledge/grafo/fuentes/ORDEN-HAC-1028-2026|ORDEN-HAC-1028-2026 · Orden HAC/1028/2026, de 2 de octubre, por la que se regula la solución pública de facturación electrónica]]
+- [[knowledge/grafo/fuentes/LIS-27-2014|LIS-27-2014 · Ley 27/2014, del Impuesto sobre Sociedades]]
+- [[knowledge/grafo/fuentes/LEY-MOROSIDAD-3-2004|LEY-MOROSIDAD-3-2004 · Ley 3/2004, medidas de lucha contra la morosidad en operaciones comerciales]]
+- [[knowledge/grafo/fuentes/RD-1619-2012|RD-1619-2012 · Real Decreto 1619/2012, Reglamento por el que se regulan las obligaciones de facturación]]
+- [[knowledge/grafo/fuentes/HOLDED-ASESORIAS-2026|HOLDED-ASESORIAS-2026 · Impacto normativo 2026-2027 en asesorías y despachos]]
+- [[knowledge/grafo/fuentes/LEY-STARTUPS-28-2022|LEY-STARTUPS-28-2022 · Ley 28/2022, de fomento del ecosistema de las empresas emergentes]]
+- [[knowledge/grafo/fuentes/AEAT-FE-OBLIGADOS|AEAT-FE-OBLIGADOS · Factura electrónica: quiénes están obligados y qué operaciones incluye]]
+- [[knowledge/grafo/fuentes/CDTI-NEOTEC-2026|CDTI-NEOTEC-2026 · Programa NEOTEC 2026 (CDTI)]]
+- [[knowledge/grafo/fuentes/ENISA-2026|ENISA-2026 · ENISA: préstamos participativos (líneas 2026)]]
+- [[knowledge/grafo/fuentes/LIVA-37-1992|LIVA-37-1992 · Ley 37/1992, del Impuesto sobre el Valor Añadido]]
+- [[knowledge/grafo/fuentes/AEAT-IS-TIPOS|AEAT-IS-TIPOS · Impuesto sobre Sociedades: tipo impositivo (microempresas, reducida dimensión y general)]]
+- [[knowledge/grafo/fuentes/LSC-ART4|LSC-ART4 · Ley de Sociedades de Capital (RDLeg 1/2010), art. 4: capital mínimo]]
+- [[knowledge/grafo/fuentes/SEGSOC-RETA-2026|SEGSOC-RETA-2026 · Cotización de trabajadores autónomos 2026 y encuadramiento de socios con control efectivo]]

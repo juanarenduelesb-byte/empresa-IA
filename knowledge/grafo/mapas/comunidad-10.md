@@ -1,67 +1,56 @@
 ---
 tipo: "mapa"
 comunidad: 10
-miembros: 51
-cohesion: 0.11
+miembros: 38
+cohesion: 0.15
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 10 · knowledge/plantillas · Arquitecto de procesos y Arquitecto de procesos
+# Comunidad 10 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre
 
-51 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
+38 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
 
 ## Documentos
 
-- [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
-- [[knowledge/agentes/proj|Arquitecto de procesos]]
-- [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
-- [[governance/legal/borradores/05-matriz-aprobaciones|Matriz de aprobaciones · BORRADOR]]
-- [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
-- [[knowledge/plantillas/README|Plantillas]]
-- [[knowledge/plantillas/entregables/rubrica|Rúbrica de calidad de entregables y listas de comprobación (C3)]]
-- [[knowledge/plantillas/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · (Cliente)]]
-- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA)]]
-- [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
-- [[knowledge/plantillas/entregables/02-informe-diagnostico|Informe de diagnóstico · (Cliente) · (Proceso)]]
-- [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]
-- [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
-- [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
-- [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
-- [[processes/templates/proceso-cliente|<sector> · <proceso>]]
-- [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
+- [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
+- [[knowledge/estudios/README|Estudios]]
+- [[README|Varios — repositorio maestro]]
+- [[docs/09-inventario-documental|Inventario documental]]
+- [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
+- [[docs/33-fase1-tareas|Fase 1 del mandato de agentes · Lista de trabajo]]
+- [[negocio/README|Negocio: finanzas y comercial]]
+- [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
+- [[integrations/README|Integraciones]]
+- [[docs/05-agentes-procesos-e-integraciones|Agentes, procesos e integraciones]]
 - [[knowledge/glosario/README|Glosario]]
-- [[knowledge/metodologias-transversales/README|Metodologías transversales]]
-- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
-- [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
-- [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
-- [[precedents/plantilla-incidente|Incidente: <título>]]
-- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
-- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
-- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
-- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
-- [[knowledge/plantillas/entrada-decision|Entrada-decision]]
-- [[precedents/plantilla-precedente|<título>]]
-- [[knowledge/plantillas/ficha-oportunidad|Oportunidad: <empresa> (ejemplo inventado hasta que exista una real)]]
-- [[knowledge/plantillas/ficha-conocimiento|Título]]
-- [[precedents/incidents/2026-11-pr1-fusionado-antes-del-ultimo-push|Incidente: PR #1 fusionado antes del último push]]
-- [[knowledge/plantillas/ficha-investigacion|Investigación: <pregunta>]]
+- [[docs/01-vision-y-modelo-operativo|Visión y modelo operativo]]
+- [[docs/07-calidad-infraestructura-y-operacion|Calidad, infraestructura y operación]]
+- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
+- [[docs/11-cerebro-en-claude|Cerebro en Claude]]
+- [[governance/README|Gobierno, seguridad y legal]]
+- [[negocio/comercial/README|Comercial]]
+- [[docs/06-seguridad-y-gobierno|Seguridad, privacidad y gobierno]]
+- [[integrations/contracts/README|Contratos de datos]]
+- [[docs/02-arquitectura-general|Arquitectura general]]
+- [[integrations/connectors/README|Conectores]]
+- [[negocio/_texto/README|Texto generado]]
+- [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
+- [[integrations/tests/README|Pruebas de integración]]
+- [[negocio/comercial/mercado/README|Mercado]]
+- [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
+- [[negocio/plantillas/ficha|Nombre del modelo o documento]]
+- [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
+- [[negocio/finanzas/modelos/README|Modelos financieros]]
+- [[negocio/comercial/pipeline/README|Pipeline]]
+- [[negocio/comercial/propuestas/README|Propuestas]]
+- [[negocio/plantillas/README|Plantillas de negocio]]
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-009|D-009 · Unificación de puertas y estados]]
-
-## Habilidades
-
-- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
-- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/INT-ATLAS|INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue]]
-- [[knowledge/grafo/fuentes/BPMN-OMG|BPMN-OMG · BPMN 2.0.2 (ISO/IEC 19510)]]
-- [[knowledge/grafo/fuentes/PM-MANIFESTO|PM-MANIFESTO · Process Mining Manifesto]]
-- [[knowledge/grafo/fuentes/LEI-VSM|LEI-VSM · Value Stream Mapping (léxico del Lean Enterprise Institute)]]
-- [[knowledge/grafo/fuentes/MOM-TEST|MOM-TEST · The Mom Test (Rob Fitzpatrick): cómo hablar con clientes sin que te mientan]]
-- [[knowledge/grafo/fuentes/CMU-RUBRICAS|CMU-RUBRICAS · Creating and Using Rubrics]]
-- [[knowledge/grafo/fuentes/MINTO-PIRAMIDE|MINTO-PIRAMIDE · The Pyramid Principle (Barbara Minto): la respuesta primero y la estructura situación, complicación, pregunta y respuesta]]
+- [[knowledge/grafo/decisiones/D-026|D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]]
+- [[knowledge/grafo/decisiones/D-047|D-047 · Umbrales iniciales para todas las métricas de los puestos]]
+- [[knowledge/grafo/decisiones/D-045|D-045 · Mandato de agentes en cinco fases]]
+- [[knowledge/grafo/decisiones/D-046|D-046 · El Director financiero es el jefe de Administración]]
+- [[knowledge/grafo/decisiones/D-048|D-048 · Mejoras de la fase 1 y examen a ciegas de los puestos]]
+- [[knowledge/grafo/decisiones/D-002|D-002 · Modelo matricial]]

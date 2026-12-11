@@ -8,7 +8,7 @@ version: "libro de 2013; resumen consultado 26/11/2026"
 autoridad: "media"
 vigencia: "vigente"
 estado: "draft"
-citada: 2
+citada: 6
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -22,5 +22,9 @@ tags:
 
 ## Citada en
 
+- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]]
+- [[knowledge/comercial/primera-conversacion/README|Kit para la primera conversación con clientes]]
+- [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
+- [[knowledge/comercial/primera-conversacion/guion-30-minutos|Guion de 30 minutos: conversación de validación]]
 - [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
 - [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]

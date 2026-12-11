@@ -5,7 +5,7 @@ estado: "draft"
 ---
 # Guion de la conversación semanal de validación
 
-**Estado:** draft. Una conversación a la semana con alguien que hace el proceso de referencia (D-011; objetivo semanal del [director comercial](../comercial/director-comercial.md)). Sirve para que lo que construimos de noche no se aleje de lo que pasa en una correduría.
+**Estado:** draft. Una conversación a la semana con alguien que hace el proceso de referencia (D-011; objetivo semanal del [director comercial](../comercial/director-comercial.md)). Sirve para que lo que construimos de noche no se aleje de lo que pasa en una correduría. Para la **primera** reunión con un negocio nuevo (taller, centro o correduría) está el [kit de primera conversación](../comercial/primera-conversacion/README.md).
 
 ## Antes (15 min, quien la dirige)
 1. Elegir **una sola pregunta** que más cambiaría el plan si la respuesta fuera distinta de lo que suponemos. Suele salir de las preguntas abiertas de la [ficha de cliente](../plantillas/ficha-cliente.md) o de una hipótesis del [catálogo de excepciones](../sectores/seguros/excepciones.md).

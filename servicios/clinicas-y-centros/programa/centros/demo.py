@@ -40,7 +40,12 @@ PESOS_DEMO = {"fisio": {"Sesión de fisioterapia": 8, "Revisión": 3, "Fisiotera
               # Veterinaria: sobre todo consultas y vacunas; alguna cirugía en el quirófano (VE3).
               "veterinaria": {"Consulta": 8, "Vacunación": 5, "Revisión": 4, "Desparasitación": 2,
                               "Implantación de chip": 1, "Consulta de urgencia": 1, "Esterilización": .6,
-                              "Cirugía menor": .6, "Limpieza dental con anestesia": .5}}
+                              "Cirugía menor": .6, "Limpieza dental con anestesia": .5},
+              # Taller (T1): sobre todo aceite, revisiones y frenos; distribución y embrague, pocos.
+              "taller": {"Cambio de aceite y filtro": 6, "Revisión de mantenimiento": 4,
+                         "Cambio de pastillas de freno (un eje)": 3, "Diagnosis con máquina": 3,
+                         "Cambio de cuatro neumáticos con equilibrado": 2, "Revisión antes de la ITV": 2,
+                         "Cambio de kit de distribución": .5, "Cambio de embrague": .4}}
 
 NOMBRES_DEMO = {
     "peluqueria": "Peluquería Demo (inventada)",
@@ -51,6 +56,7 @@ NOMBRES_DEMO = {
     "nutricion": "Consulta de Nutrición Demo (inventada)",
     "veterinaria": "Clínica Veterinaria Demo (inventada)",
     "fit": "Estudio Fit Demo (inventado)",
+    "taller": "Talleres Ejemplo (inventado)",
 }
 
 
@@ -132,6 +138,10 @@ FICHA_EJEMPLO = {
               {"profesion": "Profesora", "deporte": "Correr", "lateralidad": "Zurdo"},
               {"profesion": "Programador", "derivado_por": "Su médico de cabecera"},
               {"deporte": "Fútbol", "lateralidad": "Diestro"}, {"profesion": "Jubilada", "derivado_por": "Una amiga"}],
+    "taller": [{"contacto_preferido": "WhatsApp", "como_nos_conocio": "Recomendación"},
+               {"contacto_preferido": "Llamada"}, {"contacto_preferido": "Correo", "como_nos_conocio": "Internet"},
+               {"contacto_preferido": "Llamada", "empresa_flota": "Reparto Inventado SL"},
+               {"como_nos_conocio": "Aseguradora"}],
 }
 FORMULAS_EJEMPLO = [("Marca A (inventada)", "6.1", "20 vol", "1:1,5", 35, "raíz", "Cobertura total de canas"),
                     ("Marca A (inventada)", "7.3", "10 vol", "1:2", 30, "medios y puntas", "Reflejo dorado suave"),
@@ -205,7 +215,7 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
     recepcion = conn.execute("SELECT id FROM persona WHERE rol = 'recepcion'").fetchone()["id"]
     cortos = [s for s in servicios if s["duracion_min"] <= 60] or servicios
 
-    un_dia = bool({"historia_clinica", "odontograma", "animales"} & set(perfil.modulos))
+    un_dia = bool({"historia_clinica", "odontograma", "animales", "vehiculos"} & set(perfil.modulos))
     if "clases" in perfil.modulos:  # fit: el horario de clases va antes, para que los entrenamientos no lo pisen
         _demo_fit_horario(conn, ahora)
 
@@ -333,7 +343,7 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
     servicio_bono = next((x for x in servicios if x["consentimiento"] == "Fotodepilación"
                           or x["nombre"] in ("Sesión de fisioterapia", "Sesión de seguimiento", "Revisión")),
                          next(x for x in servicios if x["precio_cent"] > 0))
-    for cl in clientes[:4]:
+    for cl in clientes[:4] if "ordenes" not in perfil.modulos else []:  # un taller no vende bonos
         caja.cobrar(conn, (ahora - timedelta(days=10)).strftime("%Y-%m-%dT10:00"), recepcion,
                     [caja.Linea("bono", servicio_bono["id"], sesiones=5,
                                 precio_unit_cent=servicio_bono["precio_cent"] * 4)],

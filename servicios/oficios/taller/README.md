@@ -2,9 +2,9 @@
 
 Programa para talleres mecánicos. Familia: [Oficios](../README.md).
 
-- **Estado:** planificado el 10/12/2026 (G5): lista de terminado ampliada a TA1–TA16 y TP1–TP5 en [TERMINADO.md](../TERMINADO.md#taller-talleres-mecánicos) y noches en [PLAN-NOCHES.md](../../PLAN-NOCHES.md#fase-b--oficios-planificada-el-10122026-g5). No hay código todavía.
+- **Estado:** en construcción desde el 11/12/2026 como **perfil `taller` del programa de centros** (D-051). Hecho en T1: perfil con roles del taller (jefe de taller, recepción, mecánico), servicios con horas de mano de obra y base de vehículos y órdenes; detalle en el [README del programa](../../clinicas-y-centros/programa/README.md#taller-i--base-t1-1112). Lista de terminado: TA1–TA16 y TP1–TP5 en [TERMINADO.md](../TERMINADO.md#taller-talleres-mecánicos); noches en [PLAN-NOCHES.md](../../PLAN-NOCHES.md#fase-b--oficios-planificada-el-10122026-g5).
 - **Referencia del mercado:** el competidor analizado lo vende a 1.490 € + IVA, pago único (03/12/2026). **Nuestro precio lo fija Álvaro** en `negocio/finanzas/precios/`; esta cifra es solo orientación.
-- **Prioridad:** primero de Oficios (D-051, en propuesta: Taller → Reformas → Alojamientos → Concesionario).
+- **Prioridad:** primero de Oficios (D-051, aprobada por Juan el 11/12: Taller → Reformas → Alojamientos → Concesionario).
 - **Datos sensibles:** Baja.
 
 ## Qué lleva
@@ -24,7 +24,7 @@ Ver los requisitos de [01-por-donde-empezar.md](../../01-por-donde-empezar.md#lo
 
 ## Qué se reutiliza del programa de centros
 
-Revisado el 10/12/2026 leyendo los módulos de `servicios/clinicas-y-centros/programa/centros/`. Propuesta, sin decidir: que el Taller sea **otro perfil del mismo programa** (como los ocho de centros, D-041) y no un programa aparte, porque se lleva casi todo el núcleo. El coste: la orden de reparación dura días y no encaja en la «cita» de la agenda; va en tablas propias y la agenda solo da la hora de entrada.
+Revisado el 10/12/2026 leyendo los módulos de `servicios/clinicas-y-centros/programa/centros/`. Decidido por Juan el 11/12 (D-051): el Taller es **otro perfil del mismo programa** (como los ocho de centros, D-041) y no un programa aparte, porque se lleva casi todo el núcleo. El coste: la orden de reparación dura días y no encaja en la «cita» de la agenda; va en tablas propias. Desde T1, la cita de la agenda reserva al mecánico y el elevador el tiempo del trabajo (en el perfil de ejemplo, el de sus horas de mano de obra; cada taller lo cambia), y la orden lleva la entrada y la entrega del coche.
 
 | Pieza de centros | Para qué sirve en el Taller | Qué le falta |
 |---|---|---|

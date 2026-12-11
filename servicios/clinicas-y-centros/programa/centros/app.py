@@ -698,6 +698,7 @@ class ServicioNuevo(_Entrada):
     consentimiento: str | None = Field(default=None, max_length=120)
     online: bool = False
     quirofano: bool = False  # veterinaria (VE3): se hace en el quirófano
+    mano_obra_decimas: int | None = Field(default=None, ge=1, le=400)  # taller (T1): 5 = media hora
 
 
 class NotaNueva(_Entrada):
@@ -762,6 +763,7 @@ class ServicioCambio(_Entrada):
     consentimiento: str | None = Field(default=None, max_length=120)  # "" para que no pida ninguno
     online: bool | None = None
     quirofano: bool | None = None
+    mano_obra_decimas: int | None = Field(default=None, ge=1, le=400)  # taller (T1)
 
 
 class ProductoNuevo(_Entrada):
@@ -1087,8 +1089,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         sectores = []
         for s in perfiles.sectores():
             p = perfiles.cargar(s)
-            sectores.append({"sector": s, "nombre": p.nombre, "sala": p.sala.singular,
-                             "salas": p.sala.plural, "salas_por_defecto": p.sala.por_defecto})
+            sectores.append({"sector": s, "nombre": p.nombre, "familia": p.familia, "roles": p.roles.model_dump(),
+                             "sala": p.sala.singular, "salas": p.sala.plural, "salas_por_defecto": p.sala.por_defecto})
         return {
             "iniciado": centro is not None,
             "centro": dict(centro) if centro else None,
@@ -1143,13 +1145,16 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def catalogo(s: Ses, conn: Conn):
         perfil = con_perfil()
         return {
-            "centro": dict(conn.execute("SELECT nombre, sector, nif, direccion, telefono FROM centro").fetchone()),
+            "centro": dict(conn.execute(
+                "SELECT nombre, sector, nif, direccion, telefono, precio_hora_cent FROM centro").fetchone()),
             "yo": {"id": s.persona_id, "nombre": s.nombre, "rol": s.rol,
                    "notas_confidenciales": "notas_confidenciales" in perfil.modulos
                    and confidencial.puede_escribir(conn, s.persona_id)},
             "inactividad_s": INACTIVIDAD_S,
             "perfil": {
                 "nombre": perfil.nombre,
+                "familia": perfil.familia,
+                "roles": perfil.roles.model_dump(),
                 "sala": perfil.sala.model_dump(),
                 "agenda_por": perfil.agenda_por,
                 "campos_ficha": [c.model_dump() for c in perfil.campos_ficha],
@@ -1168,8 +1173,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             "salas": _filas(conn.execute("SELECT id, nombre, quirofano FROM sala WHERE activa = 1 ORDER BY id")),
             "servicios": _filas(conn.execute(
                 "SELECT id, nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo, exento_iva,"
-                " consentimiento, online, bono_servicio_id, quirofano, solo_caja FROM servicio WHERE activo = 1"
-                " ORDER BY nombre")),
+                " consentimiento, online, bono_servicio_id, quirofano, solo_caja, mano_obra_decimas FROM servicio"
+                " WHERE activo = 1 ORDER BY nombre")),
             "productos": _filas(conn.execute(
                 "SELECT id, nombre, precio_cent, stock, stock_minimo FROM producto WHERE activo = 1 ORDER BY nombre")),
             "formas_pago": list(caja.FORMAS),
@@ -2753,14 +2758,16 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         direccion(s)
         sin_quirofano(datos.quirofano)
         return {"id": gestion_mod.alta_servicio(conn, **datos.model_dump(),
-                                                consentimientos_validos=consentimientos_del_centro())}
+                                                consentimientos_validos=consentimientos_del_centro(),
+                                                con_ordenes="ordenes" in con_perfil().modulos)}
 
     @app.patch("/api/gestion/servicios/{servicio_id}")
     def cambia_servicio(servicio_id: int, datos: ServicioCambio, s: Ses, conn: Conn):
         direccion(s)
         sin_quirofano(datos.quirofano)
         gestion_mod.cambiar_servicio(conn, servicio_id, **datos.model_dump(exclude_none=True),
-                                     consentimientos_validos=consentimientos_del_centro())
+                                     consentimientos_validos=consentimientos_del_centro(),
+                                     con_ordenes="ordenes" in con_perfil().modulos)
         return {"servicios": gestion_mod.servicios(conn)}
 
     @app.post("/api/gestion/productos", status_code=201)

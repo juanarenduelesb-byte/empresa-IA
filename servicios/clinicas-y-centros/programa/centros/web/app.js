@@ -167,12 +167,12 @@ async function inicio() {
   pintaEntrar(est);
 }
 
-function filaPersona(i) {
+function filaPersona(i, roles = NOMBRE_ROL) {
   const fila = h("div", { class: "fila persona-alta" },
-    h("label", {}, "Nombre", h("input", { name: `nombre${i}`, required: i === 0, maxlength: 120, autocomplete: "off", placeholder: i === 0 ? "Quien dirige el centro" : "" })),
+    h("label", {}, "Nombre", h("input", { name: `nombre${i}`, required: i === 0, maxlength: 120, autocomplete: "off", placeholder: i === 0 ? "Quien dirige" : "" })),
     h("label", {}, "Rol", h("select", { name: `rol${i}` },
-      h("option", { value: "admin", selected: i === 0 }, "Dirección"), h("option", { value: "profesional", selected: i > 0 }, "Profesional"),
-      h("option", { value: "recepcion" }, "Recepción"))),
+      h("option", { value: "admin", selected: i === 0 }, roles.admin), h("option", { value: "profesional", selected: i > 0 }, roles.profesional),
+      h("option", { value: "recepcion" }, roles.recepcion))),
     h("label", {}, "PIN (4 a 8 cifras)", h("input", { name: `pin${i}`, inputmode: "numeric", pattern: "[0-9]{4,8}", maxlength: 8, autocomplete: "off" })),
     h("label", { class: "casilla" }, h("input", { type: "checkbox", name: `agenda${i}`, checked: i > 0 }), "Tiene agenda"),
     i > 0 ? h("button", { type: "button", class: "icono", "aria-label": "Quitar esta persona", title: "Quitar", onclick: () => fila.remove() }, "×") : h("span", { class: "hueco-icono" }));
@@ -183,11 +183,21 @@ function filaPersona(i) {
 function pintaArranque(est) {
   let n = 2;
   const sectores = Object.fromEntries(est.sectores.map((x) => [x.sector, x]));
-  const equipo = h("div", {}, filaPersona(0), filaPersona(1));
+  const rolesDe = () => sectores[sector.value].roles || NOMBRE_ROL;
   const horario = editorHorario([0, 1, 2, 3, 4].flatMap((d) => [{ dia_semana: d, abre: "09:30", cierra: "14:00" }, { dia_semana: d, abre: "16:00", cierra: "20:00" }]).concat([{ dia_semana: 5, abre: "09:30", cierra: "14:00" }]));
   const listaSalas = h("ul", { class: "lista-salas" });
   const tituloSalas = h("h2", {});
-  const sector = h("select", { name: "sector" }, est.sectores.map((x) => h("option", { value: x.sector }, x.nombre)));
+  // Centros y oficios por separado (D-051: el taller es un perfil más del mismo programa).
+  const familias = [["centros", "Centros"], ["oficios", "Oficios"]];
+  const sector = h("select", { name: "sector" }, familias.map(([f, nombre]) => {
+    const suyos = est.sectores.filter((x) => (x.familia || "centros") === f);
+    return suyos.length ? h("optgroup", { label: nombre }, suyos.map((x) => h("option", { value: x.sector }, x.nombre))) : null;
+  }));
+  const equipo = h("div", {}, filaPersona(0, rolesDe()), filaPersona(1, rolesDe()));
+  const notaEquipo = h("p", { class: "tenue pequeno" });
+  const tituloArranque = h("h1", {}, "Pon en marcha tu centro");
+  const pasoUno = h("h2", {}, "1. Tu centro");
+  const etiquetaNombre = h("label", {}, "Nombre del centro", h("input", { name: "nombre", required: true, maxlength: 120 }));
   let salasTocadas = false;
   const filaSala = (nombre) => {
     const li = h("li", {}, h("input", { value: nombre, maxlength: 60, "aria-label": "Nombre", oninput: () => { salasTocadas = true; } }),
@@ -198,16 +208,23 @@ function pintaArranque(est) {
     const x = sectores[sector.value];
     tituloSalas.textContent = `4. ${mayus(x.salas)}`;
     if (!salasTocadas) listaSalas.replaceChildren(...Array.from({ length: x.salas_por_defecto }, (_, i) => filaSala(`${mayus(x.sala)} ${i + 1}`)));
+    const roles = rolesDe();
+    const negocio = x.familia === "oficios" ? "negocio" : "centro";  // un taller no es un «centro»
+    tituloArranque.textContent = `Pon en marcha tu ${negocio}`;
+    pasoUno.textContent = `1. Tu ${negocio}`;
+    etiquetaNombre.firstChild.textContent = `Nombre del ${negocio}`;
+    for (const op of equipo.querySelectorAll("select option")) op.textContent = roles[op.value];
+    notaEquipo.textContent = `Cada persona entra con su nombre y su PIN. Hace falta al menos una con el rol «${roles.admin}».`;
   };
   sector.addEventListener("change", ponSalas);
   const form = h("form", { class: "tarjeta arranque" },
-    h("h1", {}, "Pon en marcha tu centro"),
+    tituloArranque,
     h("p", { class: "tenue" }, "Cuatro pasos y listo. Todo se puede cambiar después en Gestión."),
-    h("h2", {}, "1. Tu centro"),
-    h("div", { class: "fila" }, h("label", {}, "Sector", sector), h("label", {}, "Nombre del centro", h("input", { name: "nombre", required: true, maxlength: 120 }))),
+    pasoUno,
+    h("div", { class: "fila" }, h("label", {}, "Sector", sector), etiquetaNombre),
     h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "ejemplos", checked: true }), "Cargar servicios y productos de ejemplo (precios inventados que luego cambias)"),
-    h("h2", {}, "2. Equipo"), h("p", { class: "tenue pequeno" }, "Cada persona entra con su nombre y su PIN. Hace falta al menos una de dirección."), equipo,
-    h("button", { type: "button", class: "secundario pequeno", onclick: () => equipo.append(filaPersona(n++)) }, "+ Añadir persona"),
+    h("h2", {}, "2. Equipo"), notaEquipo, equipo,
+    h("button", { type: "button", class: "secundario pequeno", onclick: () => equipo.append(filaPersona(n++, rolesDe())) }, "+ Añadir persona"),
     h("h2", {}, "3. Horario"), h("p", { class: "tenue pequeno" }, "Solo se dan citas dentro del horario. Los festivos se marcan después."), horario.nodo,
     tituloSalas, h("p", { class: "tenue pequeno" }, "Dos citas no comparten el mismo sitio a la misma hora."), listaSalas,
     h("button", { type: "button", class: "secundario pequeno", onclick: () => { salasTocadas = true; listaSalas.append(filaSala(`${mayus(sectores[sector.value].sala)} ${listaSalas.children.length + 1}`)); } }, "+ Añadir"),
@@ -224,7 +241,7 @@ function pintaArranque(est) {
       if (!/^[0-9]{4,8}$/.test(pin)) throw new Error(`Falta el PIN de ${nombre} (de 4 a 8 cifras).`);
       personas.push({ nombre, rol: valor(form, `rol${i}`), pin, tiene_agenda: form.elements[`agenda${i}`].checked });
     }
-    if (!personas.some((p) => p.rol === "admin")) throw new Error("Hace falta al menos una persona de dirección.");
+    if (!personas.some((p) => p.rol === "admin")) throw new Error(`Hace falta al menos una persona con el rol «${rolesDe().admin}».`);
     const tramos = horario.leer();
     if (!tramos.length) throw new Error("Marca al menos un día abierto.");
     const salas = [...listaSalas.querySelectorAll("input")].map((x) => x.value.trim()).filter(Boolean);
@@ -283,7 +300,7 @@ async function cargaCatalogo() {
   estado.cat = await api("GET", "/api/catalogo");
   estado.yo = estado.cat.yo;
   document.getElementById("nombre-centro").textContent = estado.cat.centro.nombre;
-  document.getElementById("quien").textContent = `${estado.yo.nombre} · ${NOMBRE_ROL[estado.yo.rol] || estado.yo.rol}`;
+  document.getElementById("quien").textContent = `${estado.yo.nombre} · ${nombreRol(estado.yo.rol)}`;
   document.getElementById("cabecera").hidden = false;
   // Gestión: dirección y recepción la ven; la profesional, si tiene comisiones o biblioteca de ejercicios (y el
   // botón se llama como lo único que ve: «Mis comisiones» o «Ejercicios»; con las dos cosas, «Gestión»).
@@ -511,8 +528,8 @@ function barraFiltros(ag) {
     onclick: () => { estado.filtro.estado = clave; recarga(); } },
   clave ? h("span", { class: `punto-estado e-${clave}`, "aria-hidden": "true" }) : null, texto, h("span", { class: "cuenta" }, String(n)));
   return h("div", { class: "filtros-agenda" },
-    h("label", { class: "filtro-persona" }, h("span", { class: "solo-lector" }, "Profesional"),
-      h("select", { "aria-label": "Profesional", onchange: (ev) => { estado.filtro.persona_id = ev.target.value ? Number(ev.target.value) : null; recarga(); } },
+    h("label", { class: "filtro-persona" }, h("span", { class: "solo-lector" }, nombreRol("profesional")),
+      h("select", { "aria-label": nombreRol("profesional"), onchange: (ev) => { estado.filtro.persona_id = ev.target.value ? Number(ev.target.value) : null; recarga(); } },
         opciones(profesionales, estado.filtro.persona_id, "Todo el equipo"))),
     h("div", { class: "chips", role: "group", "aria-label": "Filtrar por estado" },
       chip(null, "Todas", total),
@@ -615,7 +632,7 @@ function dialogoHueco(pre) {
     h("p", { class: "tenue" }, "Elige el servicio y te enseño las primeras horas libres. Toca una para dar la cita."),
     h("label", {}, "Servicio", h("select", { name: "servicio_id", required: true }, opciones(cat.servicios.filter((s) => !s.solo_caja).map((s) => ({ id: s.id, nombre: `${s.nombre} · ${s.duracion_min} min · ${euros(s.precio_cent)}` })), pre.servicio_id || null, "Elige un servicio"))),
     h("div", { class: "fila" },
-      h("label", {}, "Profesional", h("select", { name: "persona_id" }, opciones(profesionales, pre.persona_id || null, "Cualquiera"))),
+      h("label", {}, nombreRol("profesional"), h("select", { name: "persona_id" }, opciones(profesionales, pre.persona_id || null, "Cualquiera"))),
       h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "A partir del"), campoFecha("desde", desdeDia, { etiqueta: "A partir del" }))),
     h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar"),
       h("button", { type: "button", class: "secundario", title: "Si ninguna hora le viene bien, te avisamos cuando se libere una", onclick: () => dialogoApuntarEspera({ servicio_id: Number(valor(form, "servicio_id")) || null, persona_id: Number(valor(form, "persona_id")) || null, desde: valor(form, "desde"), cliente: pre.cliente }) }, "Apuntar en la lista de espera"),
@@ -676,7 +693,7 @@ function dialogoCita(pre) {
     conAnimal ? h("label", {}, "Animal", selAnimal) : null,
     h("label", {}, "Servicio", h("select", { name: "servicio_id", required: true }, opciones(cat.servicios.filter((s) => !s.solo_caja).map((s) => ({ id: s.id, nombre: `${s.nombre} · ${s.duracion_min} min · ${euros(s.precio_cent)}` })), pre.servicio_id || null, "Elige un servicio"))),
     h("div", { class: "fila" },
-      h("label", {}, "Profesional", h("select", { name: "persona_id", required: true }, opciones(profesionales, pre.persona_id || null, "Elige"))),
+      h("label", {}, nombreRol("profesional"), h("select", { name: "persona_id", required: true }, opciones(profesionales, pre.persona_id || null, "Elige"))),
       cat.salas.length ? h("label", {}, mayus(cat.perfil.sala.singular), h("select", { name: "sala_id" }, opciones(salasDelServicio(pre.servicio_id), pre.sala_id || null, "Sin " + cat.perfil.sala.singular.toLowerCase()))) : null),
     h("div", { class: "fila" },
       h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Día y hora"), cuando),
@@ -730,7 +747,7 @@ function dialogoDetalleCita(c) {
     h("div", { class: "botones-mover" }, mueve(-PASO, "15 min antes"), mueve(PASO, "15 min después"), mueve(1440, "Al día siguiente"), mueve(7 * 1440, "Una semana después")),
     h("div", { class: "fila" },
       h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Otro día y hora"), campoFechaHora("inicio", c.inicio.slice(0, 16), { etiqueta: "Otro día y hora" })),
-      h("label", {}, "Profesional", h("select", { name: "persona_id" }, opciones(cat.personas.filter((p) => p.tiene_agenda), c.persona_id))),
+      h("label", {}, nombreRol("profesional"), h("select", { name: "persona_id" }, opciones(cat.personas.filter((p) => p.tiene_agenda), c.persona_id))),
       cat.salas.length ? h("label", {}, mayus(cat.perfil.sala.singular), h("select", { name: "sala_id" }, opciones(salasDelServicio(c.servicio_id), c.sala_id, "Sin " + cat.perfil.sala.singular.toLowerCase()))) : null,
       h("button", { type: "submit", class: "secundario" }, "Mover")));
   form.addEventListener("submit", intenta(async (ev) => {
@@ -3763,6 +3780,9 @@ async function dialogoMiVideollamada(alCambiar) {
 
 // ---------- gestión del centro (B2): equipo, servicios, productos, horario, salas, consentimientos y avisos ----------
 const NOMBRE_ROL = { admin: "Dirección", recepcion: "Recepción", profesional: "Profesional" };
+// Cada sector llama a los roles a su manera (taller: jefe de taller, recepción y mecánico, T1); los permisos no cambian.
+function horasTexto(decimas) { return `${String(decimas / 10).replace(".", ",")} h`; }
+function nombreRol(r) { const roles = estado.cat && estado.cat.perfil.roles; return (roles && roles[r]) || NOMBRE_ROL[r] || r; }
 const DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
 const DIAS_CORTOS = ["L", "M", "X", "J", "V", "S", "D"];
 function esDireccion() { return estado.yo && estado.yo.rol === "admin"; }
@@ -3975,7 +3995,7 @@ function vistaEquipo(g, recarga) {
     h("tbody", {}, g.equipo.map((p) => filaClicable({ class: p.activa ? null : "de-baja" }, () => dialogoPersona(p, g, recarga),
       h("td", {}, h("div", { class: "persona-celda" }, h("span", { class: "avatar mini", style: colorPersona(p.id) }, iniciales(p.nombre)),
         h("div", {}, h("strong", {}, p.nombre), p.id === estado.yo.id ? h("span", { class: "tenue pequeno" }, "Tú") : null))),
-      h("td", {}, h("span", { class: `pastilla ${p.rol === "admin" ? "conf" : "gris"}` }, NOMBRE_ROL[p.rol])),
+      h("td", {}, h("span", { class: `pastilla ${p.rol === "admin" ? "conf" : "gris"}` }, nombreRol(p.rol))),
       h("td", { class: "tenue" }, p.tiene_agenda ? (p.horario.length ? resumenHorario(p.horario) : "Horario del centro") : "Sin agenda"),
       conCom ? [h("td", { class: "num" }, porcentaje(p.comision_servicios_bp)), h("td", { class: "num" }, porcentaje(p.comision_productos_bp))] : null,
       h("td", {}, p.activa ? (p.citas_pendientes ? h("span", { class: "tenue pequeno sin-corte", title: "Citas pendientes de hoy en adelante" }, plural(p.citas_pendientes, "cita", "citas")) : null)
@@ -3993,7 +4013,7 @@ function camposPersona(p) {
   return [
     h("label", {}, "Nombre", h("input", { name: "nombre", required: true, maxlength: 120, value: p ? p.nombre : "", autocomplete: "off" })),
     h("div", { class: "fila" },
-      h("label", {}, "Rol", h("select", { name: "rol" }, ["profesional", "recepcion", "admin"].map((r) => h("option", { value: r, selected: p ? p.rol === r : r === "profesional" }, NOMBRE_ROL[r])))),
+      h("label", {}, "Rol", h("select", { name: "rol" }, ["profesional", "recepcion", "admin"].map((r) => h("option", { value: r, selected: p ? p.rol === r : r === "profesional" }, nombreRol(r))))),
       p ? null : h("label", {}, "PIN (4 a 8 cifras)", h("input", { name: "pin", inputmode: "numeric", pattern: "[0-9]{4,8}", required: true, autocomplete: "off", maxlength: 8 }))),
     // Sin el módulo de comisiones no se enseñan, pero se conservan los porcentajes que ya tuviera.
     conCom ? h("div", { class: "fila" },
@@ -4090,10 +4110,11 @@ function dialogoPersona(p, g, recarga) {
 function vistaServicios(g, recarga) {
   const ejemplo = g.servicios.some((s) => s.precio_ejemplo && s.activo);
   const tabla = g.servicios.length ? h("table", { class: "tabla-tickets tabla-gestion" },
-    h("thead", {}, h("tr", {}, h("th", {}, "Servicio"), h("th", { class: "num" }, "Duración"), h("th", { class: "num" }, "Precio"), h("th", {}, "IVA"), h("th", {}, mayus(g.sala.singular)), tieneModulo("consentimientos") ? h("th", {}, "Consentimiento") : null, h("th", {}, ""))),
+    h("thead", {}, h("tr", {}, h("th", {}, "Servicio"), h("th", { class: "num" }, "Duración"), g.modulos.includes("ordenes") ? h("th", { class: "num" }, "Mano de obra") : null, h("th", { class: "num" }, "Precio"), h("th", {}, "IVA"), h("th", {}, mayus(g.sala.singular)), tieneModulo("consentimientos") ? h("th", {}, "Consentimiento") : null, h("th", {}, ""))),
     h("tbody", {}, g.servicios.map((s) => filaClicable({ class: s.activo ? null : "de-baja" }, () => dialogoServicio(s, g, recarga),
       h("td", {}, h("strong", {}, s.nombre)),
       h("td", { class: "num" }, duracionTexto(s.duracion_min)),
+      g.modulos.includes("ordenes") ? h("td", { class: "num" }, s.mano_obra_decimas ? horasTexto(s.mano_obra_decimas) : "—") : null,
       h("td", { class: "num importe" }, euros(s.precio_cent)),
       h("td", {}, h("span", { class: `pastilla ${s.exento_iva ? "conf" : "gris"}` }, s.exento_iva ? "Exento" : "Con IVA")),
       h("td", { class: "tenue" }, s.online ? "Videollamada" : s.quirofano ? "Quirófano" : s.necesita_sala ? "Sí" : "No"),
@@ -4113,8 +4134,11 @@ function dialogoServicio(s, g, recarga) {
     h("div", { class: "fila" },
       h("label", {}, "Duración (minutos)", h("input", { name: "duracion", type: "number", min: 5, max: 600, step: 5, required: true, value: s ? s.duracion_min : 30 })),
       h("label", {}, "Precio (€, IVA incluido)", h("input", { name: "precio", inputmode: "decimal", required: true, value: s ? euros(s.precio_cent).replace(" €", "") : "" }))),
+    // Taller (T1): horas de mano de obra del trabajo, con un decimal; el precio es solo la mano de obra.
+    g.modulos.includes("ordenes") ? h("label", {}, "Horas de mano de obra", h("input", { name: "horas", inputmode: "decimal", placeholder: "Por ejemplo 1,5", value: s && s.mano_obra_decimas ? String(s.mano_obra_decimas / 10).replace(".", ",") : "" }),
+      h("span", { class: "tenue pequeno ayuda" }, "Las del trabajo, con un decimal (0,5 es media hora). El precio de arriba es solo la mano de obra: las piezas van aparte.")) : null,
     interruptor(`Necesita ${g.sala.singular} (no se dan dos citas a la vez en la misma)`, s ? s.necesita_sala : true, null, { name: "sala" }),
-    interruptor("Exento de IVA (servicio sanitario)", s ? s.exento_iva : false, null, { name: "exento" }),
+    g.modulos.includes("ordenes") ? null : interruptor("Exento de IVA (servicio sanitario)", s ? s.exento_iva : false, null, { name: "exento" }),
     g.modulos.includes("videollamada") ? interruptor("Por videollamada (la cita lleva el enlace de quien atiende)", s ? s.online : false, null, { name: "online" }) : null,
     g.modulos.includes("quirofano") ? interruptor("Se hace en el quirófano (cirugía: reserva el quirófano además del veterinario)", s ? s.quirofano : false, null, { name: "quirofano" }) : null,
     (g.consentimientos || []).length ? h("label", {}, "Pide consentimiento firmado", h("select", { name: "consentimiento" },
@@ -4136,10 +4160,16 @@ function dialogoServicio(s, g, recarga) {
     const precio = aCent(valor(form, "precio")); const dur = Number(valor(form, "duracion"));
     if (!(precio >= 0)) throw new Error("Escribe el precio en euros, por ejemplo 25 o 32,50.");
     if (!(dur >= 5 && dur <= 600 && dur % 5 === 0)) throw new Error("La duración va de 5 a 600 minutos, de 5 en 5.");
-    const datos = { nombre: valor(form, "nombre"), duracion_min: dur, precio_cent: precio, necesita_sala: form.elements.sala.checked, exento_iva: form.elements.exento.checked };
+    const datos = { nombre: valor(form, "nombre"), duracion_min: dur, precio_cent: precio, necesita_sala: form.elements.sala.checked };
+    if (form.elements.exento) datos.exento_iva = form.elements.exento.checked;
     if (form.elements.online) datos.online = form.elements.online.checked;
     if (form.elements.quirofano) datos.quirofano = form.elements.quirofano.checked;
     if (form.elements.consentimiento) datos.consentimiento = valor(form, "consentimiento");
+    if (form.elements.horas && valor(form, "horas")) {
+      const decimas = Math.round(Number(valor(form, "horas").replace(",", ".")) * 10);
+      if (!(decimas >= 1 && decimas <= 400) || Math.abs(Number(valor(form, "horas").replace(",", ".")) * 10 - decimas) > 1e-9) throw new Error("Las horas de mano de obra van de 0,1 a 40, con un decimal (por ejemplo 1,5).");
+      datos.mano_obra_decimas = decimas;
+    }
     if (s) {
       const cambios = Object.fromEntries(Object.entries(datos).filter(([k, v]) => (k === "consentimiento" ? (s[k] || "") !== v : s[k] !== v)));
       if (!Object.keys(cambios).length) { cierraDialogo(); return; }

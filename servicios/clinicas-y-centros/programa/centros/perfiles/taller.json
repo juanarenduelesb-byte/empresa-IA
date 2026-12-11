@@ -1,0 +1,41 @@
+{
+  "sector": "taller",
+  "nombre": "Taller mecánico",
+  "familia": "oficios",
+  "roles": {"admin": "Jefe de taller", "recepcion": "Recepción", "profesional": "Mecánico"},
+  "sala": {"singular": "elevador", "plural": "elevadores", "por_defecto": 3},
+  "agenda_por": "profesional_y_sala",
+  "nota_precios": "Precio por hora y horas de cada trabajo inventados para la demo. Cada taller pone los suyos. El precio de cada servicio es solo la mano de obra: las piezas van aparte.",
+  "nota_iva": "El IVA de la mano de obra y de los recambios lo confirma cada taller con su asesor fiscal.",
+  "precio_hora_cent": 4800,
+  "precio_hora_ejemplo": true,
+  "servicios": [
+    {"nombre": "Cambio de aceite y filtro", "duracion_min": 30, "horas_mano_obra": 0.5, "precio_cent": 2400, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Revisión de mantenimiento", "duracion_min": 90, "horas_mano_obra": 1.5, "precio_cent": 7200, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Cambio de pastillas de freno (un eje)", "duracion_min": 60, "horas_mano_obra": 1.0, "precio_cent": 4800, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Cambio de discos y pastillas (un eje)", "duracion_min": 90, "horas_mano_obra": 1.5, "precio_cent": 7200, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Cambio de cuatro neumáticos con equilibrado", "duracion_min": 60, "horas_mano_obra": 1.0, "precio_cent": 4800, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Diagnosis con máquina", "duracion_min": 30, "horas_mano_obra": 0.5, "precio_cent": 2400, "precio_ejemplo": true, "necesita_sala": false},
+    {"nombre": "Cambio de batería", "duracion_min": 20, "horas_mano_obra": 0.3, "precio_cent": 1440, "precio_ejemplo": true, "necesita_sala": false},
+    {"nombre": "Carga de aire acondicionado", "duracion_min": 45, "horas_mano_obra": 0.7, "precio_cent": 3360, "precio_ejemplo": true, "necesita_sala": false},
+    {"nombre": "Revisión antes de la ITV", "duracion_min": 45, "horas_mano_obra": 0.7, "precio_cent": 3360, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Cambio de kit de distribución", "duracion_min": 240, "horas_mano_obra": 4.0, "precio_cent": 19200, "precio_ejemplo": true, "necesita_sala": true},
+    {"nombre": "Cambio de embrague", "duracion_min": 300, "horas_mano_obra": 5.0, "precio_cent": 24000, "precio_ejemplo": true, "necesita_sala": true}
+  ],
+  "productos": [
+    {"nombre": "Aceite de motor 5W-30 (5 l)", "precio_cent": 4290, "precio_ejemplo": true, "stock_minimo": 6},
+    {"nombre": "Filtro de aceite", "precio_cent": 990, "precio_ejemplo": true, "stock_minimo": 8},
+    {"nombre": "Filtro de aire", "precio_cent": 1590, "precio_ejemplo": true, "stock_minimo": 4},
+    {"nombre": "Pastillas de freno delanteras (juego)", "precio_cent": 3890, "precio_ejemplo": true, "stock_minimo": 4},
+    {"nombre": "Líquido de frenos (1 l)", "precio_cent": 1190, "precio_ejemplo": true, "stock_minimo": 3},
+    {"nombre": "Escobillas limpiaparabrisas (par)", "precio_cent": 2490, "precio_ejemplo": true, "stock_minimo": 4},
+    {"nombre": "Batería 60 Ah", "precio_cent": 9900, "precio_ejemplo": true, "stock_minimo": 2}
+  ],
+  "campos_ficha": [
+    {"clave": "contacto_preferido", "etiqueta": "Cómo prefiere que le avisemos", "tipo": "opcion", "opciones": ["Llamada", "WhatsApp", "Correo"]},
+    {"clave": "como_nos_conocio", "etiqueta": "Cómo nos conoció", "tipo": "opcion", "opciones": ["Recomendación", "Paso por delante", "Internet", "Aseguradora", "Otro"]},
+    {"clave": "empresa_flota", "etiqueta": "Empresa o flota (si trae coches de empresa)", "tipo": "texto"}
+  ],
+  "modulos": ["agenda", "clientes", "caja", "stock", "consentimientos", "avisos", "vehiculos", "ordenes"],
+  "consentimientos": ["Comunicaciones comerciales"]
+}

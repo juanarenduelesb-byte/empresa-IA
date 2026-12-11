@@ -1,32 +1,32 @@
 ---
 tipo: "mapa"
 comunidad: 11
-miembros: 30
-cohesion: 0.18
+miembros: 33
+cohesion: 0.15
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 11 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre
 
-30 nodos agrupados por el algoritmo de Louvain. Cohesión 0.18.
+33 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
 
 ## Documentos
 
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
 - [[README|Varios — repositorio maestro]]
 - [[docs/09-inventario-documental|Inventario documental]]
+- [[knowledge/agentes/calj|Calidad y riesgo]]
 - [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
 - [[docs/33-fase1-tareas|Fase 1 del mandato de agentes · Lista de trabajo]]
 - [[docs/26-web-clientes|Web para clientes: estudio de referencias, estructura y textos (F2)]]
 - [[docs/30-inventario-web|Inventario de la web interna (site/) frente a la web para clientes (N5)]]
-- [[web/varios/README|Web de Varios (en construcción)]]
 - [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
 - [[docs/05-agentes-procesos-e-integraciones|Agentes, procesos e integraciones]]
-- [[knowledge/glosario/README|Glosario]]
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
 - [[docs/01-vision-y-modelo-operativo|Visión y modelo operativo]]
 - [[docs/07-calidad-infraestructura-y-operacion|Calidad, infraestructura y operación]]
-- [[web/varios/MARCA|Marca de la web de Varios (W1)]]
+- [[docs/18-flujo-de-calidad-y-aprendizaje|18 · Flujo de calidad y aprendizaje continuo en la oficina]]
 - [[docs/11-cerebro-en-claude|Cerebro en Claude]]
 - [[governance/README|Gobierno, seguridad y legal]]
 - [[docs/06-seguridad-y-gobierno|Seguridad, privacidad y gobierno]]
@@ -35,6 +35,7 @@ tags:
 - [[web/README|Web para clientes (borrador)]]
 - [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
 - [[claude/instrucciones-proyecto|Instrucciones del proyecto "Varios · Cerebro" en Claude]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
 
 ## Decisiones
 
@@ -44,6 +45,11 @@ tags:
 - [[knowledge/grafo/decisiones/D-046|D-046 · El Director financiero es el jefe de Administración]]
 - [[knowledge/grafo/decisiones/D-048|D-048 · Mejoras de la fase 1 y examen a ciegas de los puestos]]
 - [[knowledge/grafo/decisiones/D-002|D-002 · Modelo matricial]]
+
+## Habilidades
+
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
 
 ## Fuentes
 

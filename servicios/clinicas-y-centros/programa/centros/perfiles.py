@@ -53,6 +53,20 @@ class ServicioEjemplo(_Estricto):
     gasta_bono_de: str | None = None  # gasta sesiones del bono de otro servicio del perfil (D4: online → «Revisión»)
     quirofano: bool = False  # se hace en el quirófano (veterinaria, VE3): ocupa una sala marcada como quirófano
     solo_caja: bool = False  # se vende en la caja (suelto o en bono) y no se da como cita (fit: «Clase suelta»)
+    # Taller (T1): horas de mano de obra de ejemplo del trabajo, en horas con un decimal (0,5 = media hora). Las pone
+    # cada taller; el precio del servicio es solo la mano de obra (horas × precio por hora): las piezas van aparte.
+    horas_mano_obra: float | None = Field(default=None, gt=0, le=40)
+
+    @field_validator("horas_mano_obra")
+    @classmethod
+    def _decimas(cls, v: float | None) -> float | None:
+        if v is not None and abs(v * 10 - round(v * 10)) > 1e-9:
+            raise ValueError("Las horas de mano de obra van con un decimal como mucho (0,5 o 1,2)")
+        return v
+
+    @property
+    def mano_obra_decimas(self) -> int | None:
+        return None if self.horas_mano_obra is None else round(self.horas_mano_obra * 10)
 
     _marcado = field_validator("precio_ejemplo")(classmethod(lambda cls, v: _solo_ejemplo(v)))
 
@@ -112,9 +126,21 @@ class ClaseEjemplo(_Estricto):
         return v
 
 
+class Roles(_Estricto):
+    """Cómo se llama cada rol en el sector (T1: en el taller, «Jefe de taller», «Recepción» y «Mecánico»).
+
+    Los permisos no cambian: siguen siendo los de admin, recepcion y profesional; solo cambia el nombre que se ve.
+    """
+    admin: str = Field(default="Dirección", min_length=1, max_length=30)
+    recepcion: str = Field(default="Recepción", min_length=1, max_length=30)
+    profesional: str = Field(default="Profesional", min_length=1, max_length=30)
+
+
 class Perfil(_Estricto):
     sector: str = Field(pattern=r"^[a-z]+$")
     nombre: str
+    familia: Literal["centros", "oficios"] = "centros"  # para agrupar el selector del primer arranque (D-051)
+    roles: Roles = Roles()
     sala: Sala
     agenda_por: Literal["profesional", "sala", "profesional_y_sala"]
     nota_precios: str
@@ -131,6 +157,9 @@ class Perfil(_Estricto):
     nota_pautas: str | None = None
     clases: list[ClaseEjemplo] = []  # fit: tipos de clase de ejemplo (F1)
     nota_clases: str | None = None
+    # Taller (T1): precio por hora de la mano de obra de ejemplo; el precio de cada servicio sale de sus horas.
+    precio_hora_cent: int | None = Field(default=None, gt=0, le=100_000)
+    precio_hora_ejemplo: bool | None = None
 
     @model_validator(mode="after")
     def _consentimientos_conocidos(self):
@@ -145,6 +174,20 @@ class Perfil(_Estricto):
             if s.gasta_bono_de is not None and (s.gasta_bono_de not in nombres or s.gasta_bono_de == s.nombre):
                 raise ValueError(f"El servicio «{s.nombre}» gasta el bono de «{s.gasta_bono_de}», que no es otro"
                                  " servicio del perfil.")
+        con_horas = "ordenes" in self.modulos
+        if con_horas and (self.precio_hora_cent is None or self.precio_hora_ejemplo is not True):
+            raise ValueError("Un perfil con órdenes de reparación trae un precio por hora de ejemplo"
+                             " (precio_hora_cent y precio_hora_ejemplo: true).")
+        if not con_horas and self.precio_hora_cent is not None:
+            raise ValueError("Solo un perfil con órdenes de reparación lleva precio por hora.")
+        for s in self.servicios:
+            if con_horas and s.horas_mano_obra is None:
+                raise ValueError(f"El servicio «{s.nombre}» no dice sus horas de mano de obra.")
+            if not con_horas and s.horas_mano_obra is not None:
+                raise ValueError(f"El servicio «{s.nombre}» lleva horas de mano de obra, pero el perfil no tiene"
+                                 " órdenes de reparación.")
+            if con_horas and s.precio_cent != round(s.mano_obra_decimas * self.precio_hora_cent / 10):
+                raise ValueError(f"El precio de «{s.nombre}» no es sus horas por el precio por hora del perfil.")
         for hallazgo, propuesta in self.hallazgo_tratamiento.items():
             if propuesta.servicio not in nombres:
                 raise ValueError(f"El hallazgo «{hallazgo}» propone «{propuesta.servicio}», que no es un servicio"
@@ -234,8 +277,8 @@ def iniciar_centro(
     hashes = [hash_pin(p.pin) for p in equipo]  # valida todos los PIN antes de escribir nada
     with transaccion(conn):
         conn.execute(
-            "INSERT INTO centro (id, nombre, sector, creado) VALUES (1, ?, ?, ?)",
-            (nombre, sector, datetime.now().isoformat(timespec="seconds")),
+            "INSERT INTO centro (id, nombre, sector, creado, precio_hora_cent) VALUES (1, ?, ?, ?, ?)",
+            (nombre, sector, datetime.now().isoformat(timespec="seconds"), perfil.precio_hora_cent),
         )
         for nombre_sala in salas:
             conn.execute("INSERT INTO sala (nombre) VALUES (?)", (nombre_sala,))
@@ -255,9 +298,10 @@ def iniciar_centro(
             for s in perfil.servicios:
                 conn.execute(
                     "INSERT INTO servicio (nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo,"
-                    " exento_iva, consentimiento, online, quirofano, solo_caja) VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?)",
+                    " exento_iva, consentimiento, online, quirofano, solo_caja, mano_obra_decimas)"
+                    " VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?)",
                     (s.nombre, s.duracion_min, s.precio_cent, int(s.necesita_sala), int(s.exento_iva),
-                     s.consentimiento, int(s.online), int(s.quirofano), int(s.solo_caja)),
+                     s.consentimiento, int(s.online), int(s.quirofano), int(s.solo_caja), s.mano_obra_decimas),
                 )
             for s in perfil.servicios:
                 if s.gasta_bono_de:

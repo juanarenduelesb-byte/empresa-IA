@@ -36,7 +36,7 @@ Cuando Juan dice «lanza la noche», Claude:
 | A | 6 | Fit terminado (clases, reservas online, cuotas y remesas SEPA) | Hecha a medias (3 de 3, F1 a F3; FT1, FT2 y FT4 en ✔; **FT3 ◐**: remesa pain.008 sin validar contra el XSD oficial, que no se pudo leer; FT5 ✘ VERI*FACTU; sin recorrido de auditoría de Fit; siguen 7 de 8 sectores completos salvo VERI*FACTU; [informe](../docs/informes/2026-12-08.md)) |
 | A | 7 | Cierre: Fit auditado, SEPA y VERI*FACTU listos para enchufar (G1 a G4) | Hecha (G1 a G4; FT3 y VERI*FACTU listos para enchufar a la espera de documentos; [cierre](clinicas-y-centros/CIERRE.md)). **Fase A cerrada el 10/12/2026 (D-050):** 60 de 71 líneas en ✔, 11 en ◐ que dependen de fuera, ninguna en ✘ |
 | A | — | Cuando lleguen el XSD de SEPA y los PDF de la AEAT: subirlos y ejecutar el comando de su README | Pendiente de Juan |
-| B · Oficios | 8 | Taller I: base del taller (vehículos, recepción, presupuesto y orden) | Planificada el 10/12 (G5); **no se lanza hasta que Juan lo diga** |
+| B · Oficios | 8 | Taller I: base del taller (vehículos, recepción, presupuesto y orden) | Hecha a medias (lanzada el 11/12; 4 de 5: T1 a T4 hechas, **T5 sin empezar**: TA1 y TA8 en ✘; TA6 y TA11 en ✔, TA2, TA7 y TA10 en ◐; el kit V1 también; [informe](../docs/informes/2026-12-12.md)) |
 | B | 9 | Taller II: tablero, mecánico, recambios, averías ocultas y garantía | Planificada |
 | B | 10 | Taller III: siniestros, factura desglosada, avisos, informes y demo | Planificada |
 | B | 11 | Auditoría del Taller hasta el ✔ | Planificada |
@@ -80,7 +80,7 @@ Antes de la noche 8 (lo deciden los socios, no una tanda):
 
 Reglas de estas noches, además de las comunes: cada línea del RD 1457/1986 se construye citando su artículo en el código y en la prueba; lo que no se ha leído (normativa autonómica, ITV, plataformas de peritación, datos por matrícula) no se inventa. El taller de la demo es inventado («Talleres Ejemplo»), con matrículas que no existen.
 
-### Noche 8 · Taller I: base (unas 5 tandas) · lanzada el 11/12
+### Noche 8 · Taller I: base (unas 5 tandas) · lanzada el 11/12 · hecha a medias el 12/12 (T5 sin empezar)
 - Perfil `taller` (datos, roles con nombres del taller, servicios de ejemplo con horas de mano de obra) y migración de vehículos y órdenes.
 - **TA10** ficha del vehículo y búsqueda por matrícula; importar vehículos.
 - **TA2 y TA11** recepción en la tablet: inspección con plantilla, fotos, kilómetros y combustible, firma.

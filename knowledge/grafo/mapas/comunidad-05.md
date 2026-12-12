@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 5
-miembros: 62
+miembros: 63
 cohesion: 0.1
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 5 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre
 
-62 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
+63 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
 
 ## Documentos
 
@@ -33,10 +33,10 @@ tags:
 - [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
 - [[docs/05-agentes-procesos-e-integraciones|Agentes, procesos e integraciones]]
 - [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
-- [[servicios/oficios/reformas/README|Reformas]]
 - [[servicios/complementos-ia/TERMINADO|Lista de terminado: Complementos con IA]]
 - [[Inicio|Inicio · cerebro de Varios]]
 - [[servicios/empresas-y-autonomos/README|Empresas y autónomos]]
+- [[servicios/oficios/reformas/README|Reformas]]
 - [[servicios/oficios/alojamientos/README|Alojamientos]]
 - [[docs/01-vision-y-modelo-operativo|Visión y modelo operativo]]
 - [[servicios/oficios/concesionario/README|Concesionario]]
@@ -48,6 +48,7 @@ tags:
 - [[governance/README|Gobierno, seguridad y legal]]
 - [[negocio/comercial/README|Comercial]]
 - [[docs/06-seguridad-y-gobierno|Seguridad, privacidad y gobierno]]
+- [[servicios/clinicas-y-centros/ESTILO|Guía de estilo del programa de centros]]
 - [[integrations/contracts/README|Contratos de datos]]
 - [[docs/02-arquitectura-general|Arquitectura general]]
 - [[integrations/connectors/README|Conectores]]

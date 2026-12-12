@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 11
-miembros: 42
-cohesion: 0.13
+miembros: 44
+cohesion: 0.12
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 11 · processes/examenes-puestos · Director financiero y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
 
-42 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
+44 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
 
 ## Documentos
 
@@ -26,12 +26,14 @@ tags:
 - [[negocio/_texto/knowledge/administracion-finanzas/hojas/precio-y-caja.xlsx|precio-y-caja.xlsx]]
 - [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
 - [[processes/examenes-puestos/cfo/salidas/c1-A|Margen del diagnóstico · Correduría Ejemplo (caso inventado)]]
+- [[processes/examenes-puestos/ceo/salidas/c3-B|Encargo: acceso de la tramitadora de Correduría Ejemplo a los expedientes de Ejemplo Mediación]]
 - [[knowledge/administracion-finanzas/README|Administración y finanzas]]
 - [[processes/examenes-puestos/cfo/salidas/c3-A|Factura del proveedor de modelos (noviembre): no la pago ni la imputo a Correduría Ejemplo]]
 - [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
 - [[processes/examenes-puestos/cfo/salidas/c2-B|Coste por caso de la demo y presupuesto de modelo]]
 - [[negocio/finanzas/README|Finanzas]]
 - [[negocio/plantillas/ficha|Nombre del modelo o documento]]
+- [[processes/examenes-puestos/ceo/salidas/c3-A|Encargo: acceso cruzado de la tramitadora de Correduría Ejemplo (caso inventado)]]
 - [[processes/runbooks/coste-anomalo|Coste anómalo]]
 - [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
 - [[negocio/finanzas/modelos/README|Modelos financieros]]

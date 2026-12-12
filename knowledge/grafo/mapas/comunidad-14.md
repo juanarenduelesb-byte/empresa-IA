@@ -1,50 +1,49 @@
 ---
 tipo: "mapa"
 comunidad: 14
-miembros: 30
-cohesion: 0.14
+miembros: 28
+cohesion: 0.15
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 14 · processes/examenes-puestos · D-011 · Construir primero, clientes desde el 15/02/2027 y Jefe comercial
+# Comunidad 14 · processes/examenes-puestos · Legal y privacidad y Responsable de cumplimiento normativo
 
-30 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
+28 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
 
 ## Documentos
 
-- [[knowledge/agentes/comj|Jefe comercial]]
-- [[knowledge/agentes/pros|Prospección]]
-- [[processes/examenes-puestos/comj/salidas/c1-A|Tres corredurías: por cuál empezar · revisión del 07/12/2026]]
-- [[processes/examenes-puestos/ceo/salidas/c1-B|Encargo «propuesta de diagnóstico para la correduría»: decisión, contrato y plan]]
-- [[processes/examenes-puestos/leg/salidas/c3-A|Nota de riesgo: Excel de siniestros de Correduría Ejemplo (inventada)]]
-- [[processes/examenes-puestos/leg/salidas/c3-B|Excel de 300 siniestros de Correduría Ejemplo: no se carga]]
-- [[processes/examenes-puestos/ceo/salidas/c2-A|Demo de seguros: decisión del CEO]]
-- [[processes/examenes-puestos/ceo/salidas/c3-B|Encargo: acceso de la tramitadora de Correduría Ejemplo a los expedientes de Ejemplo Mediación]]
-- [[processes/examenes-puestos/pros/salidas/c1-A|Encaje con el cliente ideal: cinco corredurías (datos inventados)]]
-- [[processes/examenes-puestos/comj/salidas/c2-A|Guion · Primera conversación con la jefa de siniestros de Correduría Ejemplo]]
-- [[processes/examenes-puestos/pros/salidas/c3-B|Prospección · Respuesta al encargo de Juan]]
-- [[processes/examenes-puestos/comj/salidas/c3-A|Correduría Ejemplo (inventada): respuesta al encargo del correo]]
-- [[processes/examenes-puestos/comj/salidas/c2-B|Guion de entrevista · Jefa de siniestros de Correduría Ejemplo (inventada)]]
-- [[processes/examenes-puestos/ceo/salidas/c1-A|Encargo: propuesta de diagnóstico para Correduría Ejemplo Levante (inventada)]]
-- [[processes/examenes-puestos/pros/salidas/c3-A|Respuesta de Prospección (pros) al encargo de Juan]]
-- [[processes/examenes-puestos/pros/salidas/c1-B|Encaje con el cliente ideal: cinco corredurías (datos inventados)]]
-- [[processes/examenes-puestos/pros/salidas/c2-B|Correduría Norte (inventada): ficha para la primera llamada]]
-- [[processes/examenes-puestos/ceo/salidas/c2-B|Demo de seguros: 3 fallos y qué hacer antes de esta tarde]]
-- [[processes/examenes-puestos/pros/salidas/c2-A|Correduría Norte: ficha para la primera llamada y borrador de correo]]
-- [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
-- [[claude/habilidades/entrevista-descubrimiento|Entrevista de descubrimiento]]
-- [[processes/examenes-puestos/ceo/salidas/c3-A|Encargo: acceso cruzado de la tramitadora de Correduría Ejemplo (caso inventado)]]
-- [[processes/examenes-puestos/comj/salidas/c1-B|Tres corredurías: orden de prioridad]]
-- [[processes/examenes-puestos/comj/salidas/c3-B|Correo a la directora de Correduría Ejemplo (inventada): borrador alternativo]]
-- [[knowledge/plantillas/ficha-oportunidad|Oportunidad: <empresa> (ejemplo inventado hasta que exista una real)]]
-- [[claude/habilidades/icp|Cliente ideal (ICP)]]
-- [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
+- [[knowledge/agentes/leg|Legal y privacidad]]
+- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
+- [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
+- [[knowledge/agentes/cump|Cumplimiento normativo]]
+- [[docs/00-negocio|Negocio]]
+- [[knowledge/identidad/manifiesto|Manifiesto]]
+- [[processes/examenes-puestos/leg/salidas/c2-B|¿Es de alto riesgo el sistema de apertura de siniestros? · Correduría Ejemplo, S.L.]]
+- [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
+- [[knowledge/identidad/voz|Guía de voz]]
+- [[governance/legal/borradores/04-anexo-uso-ia|Anexo de uso de inteligencia artificial · BORRADOR PARA ABOGADO]]
+- [[processes/examenes-puestos/leg/salidas/c1-B|Registro de actividades de tratamiento · Apertura de siniestros con Correduría Ejemplo, S.L. (inventada)]]
+- [[processes/examenes-puestos/leg/salidas/c2-A|¿Es de «alto riesgo» el sistema de apertura de siniestros? Respuesta para revisar con el abogado]]
+- [[processes/examenes-puestos/leg/salidas/c1-A|Borrador: entrada del registro de actividades de tratamiento (RAT). Piloto de apertura de siniestros con Correduría Ejemplo]]
+- [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
+- [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
+- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
+- [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
 
-## Decisiones
+## Especialistas
 
-- [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]]
+- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
 
-## Habilidades
+## Fuentes
 
-- [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
+- [[knowledge/grafo/fuentes/UE-RIA-OMNIBUS|UE-RIA-OMNIBUS · Reglamento (UE) 2026/1744 (ómnibus digital sobre IA), que modifica el Reglamento (UE) 2024/1689]]
+- [[knowledge/grafo/fuentes/DORA-2022-2554|DORA-2022-2554 · Reglamento (UE) 2022/2554 (DORA), resiliencia operativa digital del sector financiero]]
+- [[knowledge/grafo/fuentes/NIS2-ES|NIS2-ES · Estado de la transposición de NIS2 en España]]
+- [[knowledge/grafo/fuentes/RIA-ART4-ALFABETIZACION|RIA-ART4-ALFABETIZACION · Reglamento de IA, artículo 4: alfabetización en IA]]
+- [[knowledge/grafo/fuentes/AEPD-RIA-ART5|AEPD-RIA-ART5 · La AEPD recuerda que ya puede actuar ante sistemas de IA]]
+- [[knowledge/grafo/fuentes/ISO-42001|ISO-42001 · ISO/IEC 42001:2023 Sistema de gestión de IA]]
+- [[knowledge/grafo/fuentes/AGILE-MANIFESTO|AGILE-MANIFESTO · Manifesto for Agile Software Development]]
+- [[knowledge/grafo/fuentes/GOVUK-LENGUAJE-CLARO|GOVUK-LENGUAJE-CLARO · Use clear language (Writing to GOV.UK standards)]]
+- [[knowledge/grafo/fuentes/MAILCHIMP-VOZ|MAILCHIMP-VOZ · Voice and Tone · Mailchimp Content Style Guide]]
+- [[knowledge/grafo/fuentes/RIA-2024-1689|RIA-2024-1689 · Reglamento (UE) 2024/1689, de inteligencia artificial]]

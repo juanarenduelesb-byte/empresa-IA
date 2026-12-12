@@ -5,7 +5,7 @@ const PX_5MIN = 14; // igual que --fila en app.css
 const PASO = 15; // minutos por franja de la agenda
 
 const NOMBRE_FORMA = { efectivo: "Efectivo", tarjeta: "Tarjeta", bizum: "Bizum", transferencia: "Transferencia" };
-const NOMBRE_PESTANA_SECTOR = { nutricion: "Nutrición", peluqueria: "Color y documentos", estetica: "Tratamientos y fotos", dental: "Odontograma y tratamientos", fisio: "Historia clínica", psicologia: "Historia y notas", veterinaria: "Animales", fit: "Clases" };
+const NOMBRE_PESTANA_SECTOR = { nutricion: "Nutrición", peluqueria: "Color y documentos", estetica: "Tratamientos y fotos", dental: "Odontograma y tratamientos", fisio: "Historia clínica", psicologia: "Historia y notas", veterinaria: "Animales", fit: "Clases", taller: "Vehículos" };
 const COLORES = ["#4646F0", "#0F9D8A", "#D9480F", "#B5179E", "#2B8A3E", "#1971C2", "#E67700"];
 const estado = { token: null, yo: null, cat: null, vista: "hoy", dia: hoyISO(), caja: [], relojes: [], relojesId: [] };
 
@@ -1068,7 +1068,7 @@ function pintaFicha(d) {
       h("button", { type: "button", class: "secundario", onclick: () => dialogoHueco({ cliente: { id: c.id, nombre } }) }, "Buscar hueco"),
       h("button", { type: "button", onclick: () => dialogoCita({ inicio: `${hoyISO()}T10:00`, cliente: { id: c.id, nombre } }) }, "Nueva cita")));
   pinta(cabecera, barra, contenido);
-  elige(pestanas.some((x) => x[0] === estado.pestanaFicha) ? estado.pestanaFicha : tieneModulo("animales") ? "sector" : "datos");
+  elige(pestanas.some((x) => x[0] === estado.pestanaFicha) ? estado.pestanaFicha : tieneModulo("animales") || tieneModulo("vehiculos") ? "sector" : "datos");
 }
 
 // Pestaña «Citas y cobros»: línea de tiempo (próximas arriba, luego lo pasado por meses) y, al lado, resumen,
@@ -1737,6 +1737,11 @@ function modulosFicha(c, d) {
     if (tieneModulo("cuotas") && esGestion()) bloques.push(bloqueCuotaSocio(c));
     if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
     return h("div", { class: "columnas modulos-ficha" }, bloques);
+  }
+  if (tieneModulo("vehiculos")) {  // taller: los vehículos del cliente, cada uno con su ficha (T2)
+    bloques.push(bloqueVehiculos(c));
+    if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
+    return h("div", { class: "modulos-ficha" }, bloques);
   }
   if (tieneModulo("animales")) {  // veterinaria: los animales del cliente, cada uno con su peso, cartilla e historia
     bloques.push(bloqueAnimales(c));
@@ -3361,6 +3366,173 @@ function dialogoAnimal(c, r, alGuardar) {
   form.elements.nombre.focus();
 }
 
+// ---------- taller (T2, TA10): vehículos del cliente, ficha del vehículo, dueños y kilómetros ----------
+// La ITV y la revisión se apuntan a mano: el programa no las calcula (no se ha leído la norma de la ITV).
+function km(n) { return n === null || n === undefined ? "—" : `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} km`; }
+function placa(v) { return v.matricula ? h("span", { class: "placa" }, v.matricula) : h("span", { class: "placa sin" }, "Sin matrícula"); }
+const AVISO_FECHA = { pasada: ["Pasada", "mal"], pronto: ["Pronto", "aviso"], al_dia: ["", "gris"] };
+// En la ficha: la fecha y, si ya ha pasado o cae en los próximos 30 días, una pastilla que lo dice.
+function avisoFecha(iso, aviso) {
+  if (!iso) return h("span", { class: "tenue" }, "Sin apuntar");
+  const [t, clase] = AVISO_FECHA[aviso] || ["", "gris"];
+  return [fecha(iso), t ? h("span", { class: `pastilla ${clase}` }, ` ${t}`) : null];
+}
+function resumenVehiculo(v) { return [v.version, v.combustible_texto, v.anio, v.color].filter(Boolean).join(" · "); }
+
+function bloqueVehiculos(c) {
+  const lista = h("div", { class: "lista-animales lista-vehiculos" }, h("p", { class: "cargando" }, "Cargando…"));
+  const detalle = h("div", { class: "detalle-animal" });
+  const nuevo = h("button", { type: "button", class: "pequeno", onclick: () => dialogoVehiculo(c, null, (r) => { estado.vehiculoElegido = r.id; carga(); }) }, "Nuevo vehículo");
+  const carga = intenta(async () => {
+    const r = await api("GET", `/api/clientes/${c.id}/vehiculos`);
+    estado.combustibles = r.combustibles; estado.bajasVehiculo = r.bajas;
+    if (!r.vehiculos.length) {
+      lista.replaceChildren(h("div", { class: "vacio-grande" }, h("strong", {}, "Sin vehículos"),
+        h("span", {}, "Da de alta su coche con la matrícula o el bastidor: tendrá su ficha con sus kilómetros, sus dueños y todas sus órdenes."),
+        h("button", { type: "button", onclick: nuevo.onclick }, "Dar de alta el primero")));
+      detalle.replaceChildren();
+      return;
+    }
+    if (!r.vehiculos.some((v) => v.id === estado.vehiculoElegido)) estado.vehiculoElegido = (r.vehiculos.find((v) => !v.baja) || r.vehiculos[0]).id;
+    lista.replaceChildren(...r.vehiculos.map((v) => {
+      const urgente = v.itv_aviso === "pasada" ? ["ITV pasada", "mal"] : v.revision_aviso === "pasada" ? ["Revisión pasada", "mal"]
+        : v.itv_aviso === "pronto" ? [`ITV el ${fecha(v.proxima_itv).slice(0, 5)}`, "aviso"] : v.revision_aviso === "pronto" ? [`Revisión el ${fecha(v.proxima_revision).slice(0, 5)}`, "aviso"] : null;
+      return h("button", { type: "button", class: `tarjeta-animal tarjeta-vehiculo${v.id === estado.vehiculoElegido ? " elegido" : ""}${v.baja ? " de-baja" : ""}`, "aria-pressed": String(v.id === estado.vehiculoElegido),
+        onclick: () => { estado.vehiculoElegido = v.id; carga(); } },
+        placa(v),
+        h("span", { class: "datos-animal" }, h("strong", {}, `${v.marca} ${v.modelo}`), h("span", { class: "tenue pequeno" }, resumenVehiculo(v) || (v.bastidor ? `Bastidor ${v.bastidor}` : "")),
+          v.km ? h("span", { class: "tenue pequeno" }, `${km(v.km.km)} el ${fecha(v.km.fecha)}`) : null),
+        v.baja ? h("span", { class: "pastilla gris" }, v.baja_texto) : urgente ? h("span", { class: `pastilla ${urgente[1]}` }, urgente[0]) : null);
+    }));
+    vistaVehiculo(c, estado.vehiculoElegido, detalle, carga);
+  });
+  carga();
+  return h("div", { class: "bloque-animales" },
+    h("div", { class: "tarjeta" }, h("div", { class: "cabecera-bloque" }, h("h2", {}, "Vehículos"), nuevo), lista), detalle);
+}
+
+async function vistaVehiculo(c, vehiculoId, caja, recargaLista) {
+  const r = await api("GET", `/api/vehiculos/${vehiculoId}`);
+  const v = r.vehiculo;
+  const cabecera = h("div", { class: "tarjeta cabecera-animal cabecera-vehiculo" },
+    placa(v),
+    h("div", { class: "datos-cabecera" },
+      h("h2", {}, `${v.marca} ${v.modelo}`, v.baja ? h("span", { class: "pastilla gris" }, ` ${v.baja_texto} desde el ${fecha(v.baja_fecha)}`) : null),
+      h("p", { class: "tenue" }, resumenVehiculo(v) || "Sin versión, combustible ni año apuntados"),
+      h("dl", { class: "datos-animal-lista" },
+        [h("dt", {}, "Bastidor"), h("dd", { class: v.bastidor ? "cifra-chip" : "tenue" }, v.bastidor || "Sin apuntar")],
+        [h("dt", {}, "Kilómetros"), h("dd", {}, v.km ? `${km(v.km.km)} (${fecha(v.km.fecha)})` : h("span", { class: "tenue" }, "Sin lectura"))],
+        [h("dt", {}, "Próxima ITV"), h("dd", {}, avisoFecha(v.proxima_itv, v.itv_aviso))],
+        [h("dt", {}, "Próxima revisión"), h("dd", {}, avisoFecha(v.proxima_revision, v.revision_aviso))],
+        v.notas ? [h("dt", {}, "Notas"), h("dd", {}, v.notas)] : null),
+      h("p", { class: "tenue pequeno" }, "La ITV y la revisión se apuntan a mano: el programa no las calcula.")),
+    h("div", { class: "acciones-cabecera" },
+      h("button", { type: "button", class: "secundario", onclick: () => dialogoVehiculo(c, r, recargaLista) }, "Cambiar datos"),
+      !v.baja ? h("button", { type: "button", class: "secundario", onclick: () => dialogoKm(v, null, recargaLista) }, "Apuntar kilómetros") : null,
+      esGestion() && !v.baja ? h("button", { type: "button", class: "secundario", onclick: () => dialogoDueno(v, () => abreFicha(c.id)) }, "Cambiar de dueño") : null));
+  const ordenes = h("div", { class: "tarjeta" }, h("h2", {}, "Órdenes de reparación"),
+    r.ordenes.length ? h("ul", { class: "lista-visitas" }, r.ordenes.map((o) => h("li", {}, h("strong", {}, `${o.numero} · ${fecha(o.entrada.slice(0, 10))}`),
+      h("span", { class: "tenue pequeno" }, ` ${o.estado_texto}${o.km_entrada !== null ? ` · ${km(o.km_entrada)}` : ""}${o.motivo ? ` · ${o.motivo}` : ""}${o.de_otro_dueno ? ` · de ${o.cliente}` : ""}`))))
+      : h("p", { class: "tenue" }, "Todavía no tiene órdenes. Las órdenes de reparación llegan en la próxima versión del taller."));
+  const kms = h("div", { class: "tarjeta" }, h("div", { class: "cabecera-bloque" }, h("h2", {}, "Kilómetros"),
+      !v.baja ? h("button", { type: "button", class: "pequeno", onclick: () => dialogoKm(v, null, recargaLista) }, "Apuntar") : null),
+    r.kms.length ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Fecha"), h("th", { class: "num" }, "Kilómetros"), h("th", {}, "De dónde"), h("th", { class: "no-imprimir" }, h("span", { class: "solo-lector" }, "Acción")))),
+      h("tbody", {}, [...r.kms].reverse().map((k) => h("tr", {},
+        h("td", {}, fecha(k.fecha), k.corrige_id ? h("span", { class: "tenue pequeno" }, " (corregida)") : null, k.nota ? h("span", { class: "tenue pequeno nota-medida" }, k.nota) : null),
+        h("td", { class: "num" }, km(k.km)),
+        h("td", { class: "tenue pequeno" }, `${k.orden ? `Orden ${k.orden}` : r.origenes_km[k.origen]} · ${k.persona}`),
+        h("td", { class: "no-imprimir" }, h("button", { type: "button", class: "secundario pequeno", onclick: () => dialogoKm(v, k, recargaLista) }, "Corregir")))))))
+      : h("p", { class: "tenue" }, "Sin lecturas. Apunta los kilómetros cada vez que entre en el taller."));
+  const duenos = h("div", { class: "tarjeta" }, h("h2", {}, "Dueños"),
+    h("ol", { class: "lista-visitas" }, [...r.duenos].reverse().map((d) => h("li", {}, h("strong", {}, d.nombre),
+      h("span", { class: "tenue pequeno" }, ` desde el ${fecha(d.desde)}${d.hasta ? ` hasta el ${fecha(d.hasta)}` : " · actual"}`)))),
+    h("p", { class: "tenue pequeno" }, "Al cambiar de dueño, el coche se lleva su historia: kilómetros y órdenes."));
+  caja.replaceChildren(cabecera, h("div", { class: "columnas modulos-ficha" }, ordenes, kms, duenos));
+}
+
+function dialogoVehiculo(c, r, alGuardar) {
+  const v = r ? r.vehiculo : {};
+  const combustibles = estado.combustibles || (r ? r.combustibles : {});
+  const anioHoy = Number(hoyISO().slice(0, 4));
+  const form = h("form", { class: "form-animal" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, r ? "Datos del vehículo" : `Nuevo vehículo de ${c.nombre}`), h("h2", {}, r ? `${v.marca} ${v.modelo}` : "Alta de vehículo"))),
+    h("div", { class: "fila" },
+      h("label", {}, "Matrícula", h("input", { name: "matricula", maxlength: 20, value: v.matricula || "", autocomplete: "off", autocapitalize: "characters", placeholder: "Por ejemplo: 0000 AEI" })),
+      h("label", {}, "Bastidor", h("input", { name: "bastidor", maxlength: 30, value: v.bastidor || "", autocomplete: "off", autocapitalize: "characters", placeholder: "Opcional si hay matrícula" }))),
+    h("p", { class: "tenue pequeno" }, "Con una de las dos basta. Se guardan en mayúsculas y sin espacios ni guiones; el programa no comprueba su formato."),
+    h("div", { class: "fila" },
+      h("label", {}, "Marca", h("input", { name: "marca", required: true, maxlength: 40, value: v.marca || "" })),
+      h("label", {}, "Modelo", h("input", { name: "modelo", required: true, maxlength: 60, value: v.modelo || "" })),
+      h("label", {}, "Versión o motor", h("input", { name: "version", maxlength: 60, value: v.version || "", placeholder: "Opcional" }))),
+    h("div", { class: "fila" },
+      h("label", {}, "Combustible", h("select", { name: "combustible" }, h("option", { value: "" }, "Sin decir"), Object.entries(combustibles).map(([k, t]) => h("option", { value: k, selected: k === v.combustible }, t)))),
+      h("label", {}, "Año", h("input", { name: "anio", type: "number", min: 1900, max: anioHoy + 1, inputmode: "numeric", value: v.anio || "" })),
+      h("label", {}, "Color", h("input", { name: "color", maxlength: 40, value: v.color || "" })),
+      !r ? h("label", {}, "Kilómetros hoy", h("input", { name: "km", inputmode: "numeric", autocomplete: "off", placeholder: "Opcional" })) : null),
+    h("div", { class: "fila" },
+      h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Próxima ITV"), campoFecha("proxima_itv", v.proxima_itv || "", { etiqueta: "Próxima ITV", vacia: true, desde: anioHoy - 2, hasta: `${anioHoy + 4}-12-31` })),
+      h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Próxima revisión"), campoFecha("proxima_revision", v.proxima_revision || "", { etiqueta: "Próxima revisión", vacia: true, desde: anioHoy - 2, hasta: `${anioHoy + 4}-12-31` }))),
+    h("p", { class: "tenue pequeno" }, "Las fechas de la ITV y la revisión se apuntan a mano (las de la tarjeta de ITV o el libro de mantenimiento): el programa no las calcula."),
+    h("label", {}, "Notas", h("textarea", { name: "notas", rows: 2, maxlength: 1000 }, v.notas || "")),
+    r ? h("label", {}, "Baja", h("select", { name: "baja" }, h("option", { value: "" }, "De alta"), Object.entries(estado.bajasVehiculo || r.bajas).map(([k, t]) => h("option", { value: k, selected: k === v.baja }, t)))) : null,
+    r ? h("p", { class: "tenue pequeno" }, "Un vehículo no se borra: si se vende, va al desguace o deja de venir, se da de baja y su historia se queda.") : null,
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, r ? "Guardar" : "Dar de alta")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const datos = { marca: valor(form, "marca"), modelo: valor(form, "modelo"), combustible: valor(form, "combustible") || null };
+    for (const k of ["matricula", "bastidor", "version", "color", "notas", "proxima_itv", "proxima_revision"]) datos[k] = valor(form, k) || null;
+    if (!datos.matricula && !datos.bastidor) throw new Error("Escribe la matrícula o el bastidor.");
+    datos.anio = valor(form, "anio") ? Number(valor(form, "anio")) : null;
+    if (r) datos.baja = valor(form, "baja") || null;
+    else if (valor(form, "km")) { const n = Number(valor(form, "km").replace(/[.\s]/g, "")); if (!Number.isInteger(n)) throw new Error("Kilómetros: escribe un número entero."); datos.km = n; }
+    const res = r ? await api("PATCH", `/api/vehiculos/${v.id}`, datos) : await api("POST", `/api/clientes/${c.id}/vehiculos`, datos);
+    cierraDialogo();
+    avisa(r ? "Datos guardados." : `${datos.marca} ${datos.modelo} dado de alta.`);
+    alGuardar(res);
+  }));
+  abreDialogo(form);
+  form.elements.matricula.focus();
+}
+
+function dialogoKm(v, corrige, alGuardar) {
+  const form = h("form", { class: "form-medicion" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, corrige ? `Corregir la lectura del ${fecha(corrige.fecha)}` : "Apuntar kilómetros"), h("h2", {}, v.descripcion))),
+    corrige ? h("p", { class: "tenue pequeno" }, "La lectura anterior no se borra: queda guardada y la ficha usa esta.") : null,
+    h("div", { class: "fila" },
+      h("label", {}, "Kilómetros", h("input", { name: "km", inputmode: "numeric", autocomplete: "off", required: true, value: corrige ? String(corrige.km) : "", placeholder: "Los del cuadro" })),
+      h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Día"), campoFecha("fecha", corrige ? corrige.fecha : hoyISO(), { etiqueta: "Día de la lectura", hasta: hoyISO() }))),
+    h("label", {}, "Nota", h("input", { name: "nota", maxlength: 300, placeholder: "Opcional (obligatoria si son menos que la anterior)" })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, "Guardar")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const n = Number(valor(form, "km").replace(/[.\s]/g, ""));
+    if (!Number.isInteger(n)) throw new Error("Kilómetros: escribe un número entero (por ejemplo, 125400).");
+    await api("POST", `/api/vehiculos/${v.id}/km`, { km: n, fecha: valor(form, "fecha") || null, nota: valor(form, "nota") || null, corrige_id: corrige ? corrige.id : null });
+    cierraDialogo(); avisa(corrige ? "Lectura corregida." : "Kilómetros apuntados."); alGuardar();
+  }));
+  abreDialogo(form);
+  form.elements.km.focus();
+}
+
+function dialogoDueno(v, alGuardar) {
+  const form = h("form", {},
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, "Cambiar de dueño"), h("h2", {}, v.descripcion))),
+    h("p", { class: "tenue pequeno" }, `Ahora es de ${v.dueno.nombre}. El coche se lleva su historia (kilómetros y órdenes); el dueño anterior queda apuntado.`),
+    selectorCliente(null),
+    h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Es suyo desde"), campoFecha("desde", hoyISO(), { etiqueta: "Desde", hasta: hoyISO() })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, "Cambiar de dueño")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const cid = Number(valor(form, "cliente_id"));
+    if (!cid) throw new Error("Elige el nuevo dueño.");
+    const r = await api("POST", `/api/vehiculos/${v.id}/dueno`, { cliente_id: cid, desde: valor(form, "desde") || null });
+    cierraDialogo(); avisa(`Ahora es de ${r.vehiculo.dueno.nombre}.`);
+    estado.vehiculoElegido = v.id; estado.pestanaFicha = "sector"; abreFicha(cid);
+  }));
+  abreDialogo(form);
+}
+
 // Gestión › Vacunas y desparasitaciones (solo dirección): las pautas de la cartilla con su intervalo. Las del perfil
 // son ejemplos y lo dicen; al cambiar el intervalo pasa a ser el de la clínica.
 async function vistaPautas() {
@@ -4483,8 +4655,8 @@ function dialogoRestaurar(c, repinta) {
 // --- Importar y exportar (C1) ---
 // Tres pasos, como los importadores de los programas de gestión conocidos: elegir el archivo, decir qué es cada
 // columna (con ejemplos de lo que trae) y ver fila a fila qué va a pasar antes de guardar nada.
-const TIPOS_IMPORTAR = [["clientes", "Clientes"], ["servicios", "Servicios"], ["productos", "Productos"], ["bonos", "Bonos pendientes"], ["citas", "Citas futuras"], ["ventas", "Historial de ventas"]];
-const NOMBRE_TIPO = { clientes: ["cliente", "clientes"], servicios: ["servicio", "servicios"], productos: ["producto", "productos"], bonos: ["bono", "bonos"], citas: ["cita", "citas"], ventas: ["venta", "ventas"] };
+const TIPOS_IMPORTAR = [["clientes", "Clientes"], ["servicios", "Servicios"], ["productos", "Productos"], ["bonos", "Bonos pendientes"], ["citas", "Citas futuras"], ["ventas", "Historial de ventas"], ["vehiculos", "Vehículos"]];
+const NOMBRE_TIPO = { clientes: ["cliente", "clientes"], servicios: ["servicio", "servicios"], productos: ["producto", "productos"], bonos: ["bono", "bonos"], citas: ["cita", "citas"], ventas: ["venta", "ventas"], vehiculos: ["vehículo", "vehículos"] };
 const ESTADO_FILA = { nueva: ["Entra", "ok"], repetida: ["Ya estaba", "gris"], error: ["No entra", "mal"] };
 const TIPO_FEMENINO = new Set(["citas", "ventas"]);  // «ninguna cita», «importadas»
 const imp = { archivo: null, analisis: null, tipo: null, columnas: {}, conTitulos: true, vista: null };
@@ -4504,7 +4676,7 @@ async function vistaImportar() {
   const exportarTarjeta = h("section", { class: "tarjeta" },
     h("div", { class: "titulo-bloque" }, h("h2", {}, "Exportar todo el centro"),
       h0.exportaciones.length ? h("span", { class: "tenue pequeno" }, `Última: ${fechaHora(h0.exportaciones[0].momento)} (${h0.exportaciones[0].persona})`) : null),
-    h("p", { class: "tenue" }, "Un archivo ZIP con todo: clientes, citas, ventas, bonos, servicios, productos, fichas, firmas, fotos y documentos, en hojas para Excel (CSV) y en JSON para otro programa. Los datos son vuestros y os los lleváis cuando queráis. Los PIN del equipo no salen."),
+    h("p", { class: "tenue" }, `Un archivo ZIP con todo: clientes, ${tieneModulo("vehiculos") ? "vehículos, " : ""}citas, ventas, bonos, servicios, productos, fichas, firmas, fotos y documentos, en hojas para Excel (CSV) y en JSON para otro programa. Los datos son vuestros y os los lleváis cuando queráis. Los PIN del equipo no salen.`),
     h("div", { class: "acciones-fila" },
       h("button", { type: "button", class: "secundario", onclick: intenta(async (ev) => {
         const b = ev.currentTarget; b.disabled = true; b.textContent = "Preparando el archivo…";
@@ -4588,7 +4760,7 @@ function paso1(caja, siguiente) {
 function paso2(siguiente) {
   const a = imp.analisis;
   const campos = a.campos[imp.tipo];
-  const tipos = h("div", { class: "segmentado", role: "radiogroup", "aria-label": "Qué vas a importar" }, TIPOS_IMPORTAR.map(([t, e]) =>
+  const tipos = h("div", { class: "segmentado", role: "radiogroup", "aria-label": "Qué vas a importar" }, TIPOS_IMPORTAR.filter(([t]) => t in a.campos).map(([t, e]) =>
     h("button", { type: "button", role: "radio", "aria-checked": String(imp.tipo === t), class: imp.tipo === t ? "activa" : null, onclick: () => {
       imp.tipo = t; imp.columnas = { ...a.sugerencias[t] }; siguiente();
     } }, e)));
@@ -4611,6 +4783,7 @@ function paso2(siguiente) {
   const faltan = campos.filter((c) => c.obligatorio && !(c.clave in imp.columnas)).map((c) => c.etiqueta);
   if (imp.tipo === "clientes" && !("nombre" in imp.columnas) && !("nombre_completo" in imp.columnas)) faltan.push("Nombre");
   if (imp.tipo === "bonos" && !("sesiones" in imp.columnas) && !("restantes" in imp.columnas)) faltan.push("Sesiones del bono o las que quedan");
+  if (imp.tipo === "vehiculos" && !("matricula" in imp.columnas) && !("bastidor" in imp.columnas)) faltan.push("Matrícula o Bastidor");
   const hoja = a.hojas.length > 1 ? h("label", {}, "Hoja del Excel", h("select", { onchange: intenta(async (ev) => {
     const r = await api("POST", "/api/importar/analizar", { nombre: imp.archivo.nombre, contenido_base64: imp.archivo.b64, hoja: ev.target.value });
     Object.assign(imp, { analisis: r, tipo: r.tipo_probable, columnas: { ...r.sugerencias[r.tipo_probable] } }); siguiente();
@@ -5417,15 +5590,21 @@ function preparaBuscador() {
   if (document.getElementById("buscador")) return;
   const caja = h("div", { class: "buscador" });
   const resultados = h("div", { class: "resultados-globales", hidden: true });
-  const campo = h("input", { id: "buscador", type: "search", placeholder: "Buscar cliente", "aria-label": "Buscar cliente (atajo /)", autocomplete: "off" });
+  const conCoches = tieneModulo("vehiculos");  // taller: también por matrícula o bastidor (T2)
+  const campo = h("input", { id: "buscador", type: "search", placeholder: conCoches ? "Cliente o matrícula" : "Buscar cliente", "aria-label": conCoches ? "Buscar cliente o matrícula (atajo /)" : "Buscar cliente (atajo /)", autocomplete: "off" });
   let elegido = 0; let lista = [];
   const pintaLista = () => {
     resultados.hidden = !lista.length && !campo.value.trim();
     resultados.replaceChildren(...(lista.length ? lista.map((c, i) => h("button", { type: "button", class: i === elegido ? "elegido" : "", onmousedown: (ev) => { ev.preventDefault(); abre(c); } },
+      c.vehiculos ? c.vehiculos.slice(0, 2).map((v) => h("span", { class: "coche-encontrado" }, placa(v), h("span", {}, `${v.marca} ${v.modelo}${v.baja_texto ? ` · ${v.baja_texto.toLowerCase()}` : ""}`))) : null,
       h("strong", {}, `${c.nombre} ${c.apellidos || ""}`), c.telefono ? h("span", { class: "tenue" }, tel(c.telefono)) : null))
       : [h("div", { class: "tenue sin" }, "Sin resultados"), h("button", { type: "button", onmousedown: (ev) => { ev.preventDefault(); campo.blur(); pintaFicha(null); } }, h("strong", {}, "+ Crear cliente nuevo"))]));
   };
-  const abre = (c) => { campo.value = ""; lista = []; resultados.hidden = true; campo.blur(); abreFicha(c.id); };
+  const abre = (c) => {
+    campo.value = ""; lista = []; resultados.hidden = true; campo.blur();
+    if (c.vehiculos && c.vehiculos.length) { estado.vehiculoElegido = c.vehiculos[0].id; estado.pestanaFicha = "sector"; }  // directo a la ficha del coche
+    abreFicha(c.id);
+  };
   campo.addEventListener("input", intenta(async () => {
     const q = campo.value.trim();
     if (!q) { lista = []; resultados.hidden = true; return; }

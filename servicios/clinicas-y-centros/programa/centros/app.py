@@ -60,6 +60,7 @@ from . import (
     sesiones,
     stock,
     tareas,
+    vehiculos,
     verifactu,
     videollamada,
 )
@@ -486,6 +487,34 @@ class AnimalDatos(_Entrada):
     baja: str | None = Field(default=None, max_length=20)  # solo al cambiar: motivo, o vacío para volver
 
 
+class VehiculoDatos(_Entrada):
+    matricula: str | None = Field(default=None, max_length=20)
+    bastidor: str | None = Field(default=None, max_length=30)
+    marca: str | None = Field(default=None, max_length=40)
+    modelo: str | None = Field(default=None, max_length=60)
+    version: str | None = Field(default=None, max_length=60)
+    combustible: str | None = Field(default=None, max_length=20)
+    anio: int | None = None
+    color: str | None = Field(default=None, max_length=40)
+    proxima_itv: str | None = Field(default=None, max_length=10)
+    proxima_revision: str | None = Field(default=None, max_length=10)
+    notas: str | None = Field(default=None, max_length=1000)
+    km: int | None = None  # solo al dar de alta: primera lectura
+    baja: str | None = Field(default=None, max_length=20)  # solo al cambiar: motivo, o vacío para volver
+
+
+class KmNuevo(_Entrada):
+    km: int
+    fecha: str | None = Field(default=None, max_length=10)
+    nota: str | None = Field(default=None, max_length=300)
+    corrige_id: int | None = None
+
+
+class DuenoNuevo(_Entrada):
+    cliente_id: int
+    desde: str | None = Field(default=None, max_length=10)
+
+
 class PesoNuevo(_Entrada):
     peso_kg: float
     fecha: str | None = Field(default=None, max_length=10)
@@ -813,7 +842,7 @@ class ArchivoImportar(_Entrada):
 
 
 class Importacion(ArchivoImportar):
-    tipo: Literal["clientes", "servicios", "productos", "bonos", "citas", "ventas"]
+    tipo: Literal["clientes", "servicios", "productos", "bonos", "citas", "ventas", "vehiculos"]
     columnas: dict[Annotated[str, Field(max_length=60)], Annotated[int, Field(ge=0, le=500)]] = Field(max_length=40)
     con_titulos: bool = True
 
@@ -1488,6 +1517,21 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.get("/api/clientes")
     def lista_clientes(s: Ses, conn: Conn, q: str = ""):
         lista = clientes.buscar(conn, q[:60])
+        p = estado.perfil()
+        if p is not None and "vehiculos" in p.modulos:  # taller: también por matrícula o bastidor (T2, TA10)
+            por_coche = vehiculos.buscar(conn, q[:30])
+            vistos = {v["cliente_id"] for v in por_coche}
+            arriba = []
+            for v in por_coche:
+                c = next((x for x in arriba if x["id"] == v["cliente_id"]), None)
+                if c is None:
+                    f = conn.execute("SELECT id, nombre, apellidos, telefono FROM cliente WHERE id = ?",
+                                     (v["cliente_id"],)).fetchone()
+                    c = {**dict(f), "vehiculos": []}
+                    arriba.append(c)
+                c["vehiculos"].append({k: v[k] for k in ("id", "matricula", "bastidor", "marca", "modelo",
+                                                         "descripcion", "baja_texto")})
+            lista = (arriba + [c for c in lista if c["id"] not in vistos])[:30]
         ahora_txt = datetime.now().strftime("%Y-%m-%dT%H:%M")
         for c in lista:  # última visita y próxima cita, para la lista de Clientes (B6)
             fila = conn.execute(
@@ -2860,6 +2904,83 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         estado.sesiones.clear()
         return r
 
+    # --- Taller (T2, TA10): ficha del vehículo, dueños y kilómetros ---
+    # Todo el equipo ve los vehículos, los da de alta, cambia sus datos y apunta kilómetros (el mecánico los lee
+    # en el foso); el cambio de dueño lo hacen recepción y el jefe de taller. Todo deja rastro en los accesos de la
+    # ficha del dueño (de los dos, al cambiar de dueño).
+
+    def _vehiculo_de(conn: sqlite3.Connection, vehiculo_id: int) -> int:
+        f = conn.execute("SELECT cliente_id FROM vehiculo WHERE id = ?", (vehiculo_id,)).fetchone()
+        if not f:
+            raise NoEncontrado(f"No existe el vehículo {vehiculo_id}.")
+        return f["cliente_id"]
+
+    def _vehiculo_completo(conn: sqlite3.Connection, vehiculo_id: int) -> dict:
+        return {**vehiculos.ficha(conn, vehiculo_id, _hoy()), "combustibles": vehiculos.COMBUSTIBLES,
+                "bajas": vehiculos.BAJAS, "origenes_km": vehiculos.ORIGEN_KM}
+
+    @app.get("/api/clientes/{cliente_id}/vehiculos")
+    def ver_vehiculos(cliente_id: int, s: Ses, conn: Conn):
+        modulo("vehiculos")
+        _cliente_existe(conn, cliente_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return {"vehiculos": vehiculos.de_cliente(conn, cliente_id, _hoy()), "combustibles": vehiculos.COMBUSTIBLES,
+                "bajas": vehiculos.BAJAS}
+
+    @app.post("/api/clientes/{cliente_id}/vehiculos", status_code=201)
+    def nuevo_vehiculo(cliente_id: int, datos: VehiculoDatos, s: Ses, conn: Conn):
+        modulo("vehiculos")
+        with db.transaccion(conn):
+            vid = vehiculos.crear(conn, cliente_id, datos.model_dump(exclude_unset=True, exclude={"baja"}),
+                                  s.persona_id, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": vid, "vehiculos": vehiculos.de_cliente(conn, cliente_id, _hoy())}
+
+    @app.get("/api/vehiculos")
+    def buscar_vehiculos(s: Ses, conn: Conn, q: str = ""):
+        """Búsqueda por matrícula o bastidor (la del buscador de arriba). No apunta acceso: solo da la matrícula,
+        el coche y el nombre del dueño; abrir la ficha sí lo apunta."""
+        modulo("vehiculos")
+        return {"vehiculos": vehiculos.buscar(conn, q[:30])}
+
+    @app.get("/api/vehiculos/{vehiculo_id}")
+    def ver_vehiculo(vehiculo_id: int, s: Ses, conn: Conn):
+        modulo("vehiculos")
+        cliente_id = _vehiculo_de(conn, vehiculo_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return _vehiculo_completo(conn, vehiculo_id)
+
+    @app.patch("/api/vehiculos/{vehiculo_id}")
+    def cambiar_vehiculo(vehiculo_id: int, datos: VehiculoDatos, s: Ses, conn: Conn):
+        modulo("vehiculos")
+        cliente_id = _vehiculo_de(conn, vehiculo_id)
+        with db.transaccion(conn):
+            vehiculos.cambiar(conn, vehiculo_id, datos.model_dump(exclude_unset=True), hoy=_hoy())
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vehiculo_completo(conn, vehiculo_id)
+
+    @app.post("/api/vehiculos/{vehiculo_id}/km", status_code=201)
+    def nuevo_km(vehiculo_id: int, datos: KmNuevo, s: Ses, conn: Conn):
+        modulo("vehiculos")
+        cliente_id = _vehiculo_de(conn, vehiculo_id)
+        with db.transaccion(conn):
+            kid = vehiculos.apuntar_km(conn, vehiculo_id, s.persona_id, datos.km, fecha=datos.fecha, nota=datos.nota,
+                                       corrige_id=datos.corrige_id, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": kid, **_vehiculo_completo(conn, vehiculo_id)}
+
+    @app.post("/api/vehiculos/{vehiculo_id}/dueno", status_code=201)
+    def nuevo_dueno(vehiculo_id: int, datos: DuenoNuevo, s: Ses, conn: Conn):
+        modulo("vehiculos")
+        gestion(s)
+        anterior = _vehiculo_de(conn, vehiculo_id)
+        with db.transaccion(conn):
+            vehiculos.cambiar_dueno(conn, vehiculo_id, datos.cliente_id, s.persona_id, desde=datos.desde,
+                                    momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, anterior, "cambiar")
+            clientes.registrar_acceso(conn, s.persona_id, datos.cliente_id, "cambiar")
+        return _vehiculo_completo(conn, vehiculo_id)
+
     # --- Importar y exportar (C1): solo dirección ---
 
     def _perfil_o_nada():
@@ -2902,7 +3023,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         etiquetas = {c.clave: c.etiqueta for c in perfil.campos_ficha} if perfil else {}
         sensibles = bool(perfil and any(c.sensible for c in perfil.campos_ficha))
         nombre, contenido = exportar.exportar(conn, s.persona_id, carpeta_archivos, etiquetas, sensibles,
-                                              con_animales=bool(perfil and "animales" in perfil.modulos))
+                                              con_animales=bool(perfil and "animales" in perfil.modulos),
+                                              con_vehiculos=bool(perfil and "vehiculos" in perfil.modulos))
         return Response(contenido, media_type="application/zip", headers={
             "Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store"})
 

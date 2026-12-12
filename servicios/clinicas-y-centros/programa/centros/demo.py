@@ -369,6 +369,8 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
         _demo_estetica(conn, rnd, ahora, profesionales, carpeta_archivos)
     if "animales" in perfil.modulos:
         _demo_veterinaria(conn, rnd, ahora)
+    if "vehiculos" in perfil.modulos:
+        _demo_taller(conn, rnd, ahora)
     if "odontograma" in perfil.modulos:
         _demo_dental(conn, rnd, ahora, profesionales, carpeta_archivos)
     socio_demo = _demo_fit(conn, rnd, ahora, clientes) if "clases" in perfil.modulos else None
@@ -1349,6 +1351,64 @@ HISTORIAS_VET_DEMO = [
      "alergias": "Ninguna conocida", "exploracion": "Cerumen oscuro en el oído izquierdo.",
      "objetivos": "Limpieza y gotas; revisión en dos semanas."},
 ]
+
+
+# Taller (T2): coches de la demo. Marcas y modelos corrientes; matrículas y bastidores inventados (las matrículas
+# llevan vocales y los bastidores empiezan por «DEMO»), sin consultar nada fuera del programa.
+COCHES_DEMO = [("Seat", "Ibiza", "gasolina"), ("Seat", "León", "diesel"), ("Renault", "Clio", "gasolina"),
+               ("Peugeot", "208", "gasolina"), ("Volkswagen", "Golf", "diesel"), ("Toyota", "Corolla", "hibrido"),
+               ("Dacia", "Sandero", "glp"), ("Citroën", "C4", "diesel"), ("Kia", "Sportage", "hibrido"),
+               ("Ford", "Focus", "gasolina"), ("Hyundai", "Tucson", "diesel"), ("Opel", "Corsa", "gasolina"),
+               ("Nissan", "Qashqai", "gasolina"), ("Tesla", "Model 3", "electrico"), ("Fiat", "Panda", "gasolina")]
+COLORES_DEMO = ("Blanco", "Gris plata", "Negro", "Rojo", "Azul marino", "Gris oscuro")
+
+
+def matricula_demo(n: int) -> str:
+    """Matrícula inventada número `n`: cuatro cifras y tres vocales («0137AEI»)."""
+    vocales = "AEIOU"
+    return f"{(n * 137) % 10000:04d}" + vocales[n % 5] + vocales[(n // 5) % 5] + vocales[(n // 25) % 5]
+
+
+def _demo_taller(conn: sqlite3.Connection, rnd, ahora: datetime) -> None:
+    """Taller creíble: cada cliente con su coche (uno de cada cinco con dos), sus kilómetros de los dos últimos
+    años, la ITV y la revisión apuntadas a mano (alguna ya pasada y alguna que cae pronto), un coche que cambió de
+    dueño y otro dado de baja. Las órdenes llegan con T3 a T5."""
+    from . import vehiculos
+
+    hoy = ahora.date()
+    recepcion = conn.execute("SELECT id FROM persona WHERE rol = 'recepcion' ORDER BY id").fetchone()["id"]
+    clientes = [f["id"] for f in conn.execute("SELECT id FROM cliente ORDER BY id")]
+    n = 0
+    coches: list[int] = []
+    for i, cl in enumerate(clientes):
+        for _ in range(2 if i % 5 == 2 else 1):
+            n += 1
+            marca, modelo, combustible = COCHES_DEMO[(n * 7) % len(COCHES_DEMO)]
+            anio = hoy.year - rnd.randint(1, 16)
+            alta = ahora - timedelta(days=rnd.randint(400, 900))
+            vid = vehiculos.crear(conn, cl, {
+                "matricula": matricula_demo(n) if n % 13 else None,
+                "bastidor": f"DEMO{n:013d}" if n % 3 or not n % 13 else None,
+                "marca": marca, "modelo": modelo, "combustible": combustible, "anio": anio,
+                "color": rnd.choice(COLORES_DEMO),
+                "proxima_itv": (hoy + timedelta(days=rnd.choice((-12, 9, 21, 75, 160, 300)))).isoformat()
+                if n % 4 else None,
+                "proxima_revision": (hoy + timedelta(days=rnd.choice((-30, 14, 120, 240)))).isoformat()
+                if n % 3 else None,
+            }, recepcion, momento=alta)
+            km = (hoy.year - anio) * rnd.randint(9000, 18000) + rnd.randint(0, 5000)
+            for dias in sorted(rnd.sample(range(20, 700), rnd.randint(1, 3)), reverse=True):
+                dia = hoy - timedelta(days=dias)
+                if dia < alta.date():
+                    continue
+                km += rnd.randint(3000, 9000)
+                vehiculos.apuntar_km(conn, vid, recepcion, km, fecha=dia.isoformat(), momento=ahora)
+            coches.append(vid)
+    if len(coches) > 6:
+        # Uno lo compró otro cliente hace unos meses; otro se fue al desguace.
+        vehiculos.cambiar_dueno(conn, coches[3], clientes[-1], recepcion,
+                                desde=(hoy - timedelta(days=95)).isoformat(), momento=ahora)
+        vehiculos.cambiar(conn, coches[5], {"baja": "desguace"}, hoy=hoy - timedelta(days=40))
 
 
 def _demo_veterinaria(conn: sqlite3.Connection, rnd, ahora: datetime) -> None:

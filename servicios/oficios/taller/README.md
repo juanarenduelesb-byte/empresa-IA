@@ -2,7 +2,7 @@
 
 Programa para talleres mecánicos. Familia: [Oficios](../README.md).
 
-- **Estado:** en construcción desde el 11/12/2026 como **perfil `taller` del programa de centros** (D-051). Hecho en T1: perfil con roles del taller (jefe de taller, recepción, mecánico), servicios con horas de mano de obra y base de vehículos y órdenes; detalle en el [README del programa](../../clinicas-y-centros/programa/README.md#taller-i--base-t1-1112). Lista de terminado: TA1–TA16 y TP1–TP5 en [TERMINADO.md](../TERMINADO.md#taller-talleres-mecánicos); noches en [PLAN-NOCHES.md](../../PLAN-NOCHES.md#fase-b--oficios-planificada-el-10122026-g5).
+- **Estado:** en construcción desde el 11/12/2026 como **perfil `taller` del programa de centros** (D-051). Hecho en T1: perfil con roles del taller (jefe de taller, recepción, mecánico), servicios con horas de mano de obra y base de vehículos y órdenes; detalle en el [README del programa](../../clinicas-y-centros/programa/README.md#taller-i--base-t1-1112). Hecho en T2 (12/12): ficha del vehículo con dueños y kilómetros, búsqueda por matrícula e importar vehículos ([detalle](../../clinicas-y-centros/programa/README.md#taller-ii--vehículos-t2-1212)). Lista de terminado: TA1–TA16 y TP1–TP5 en [TERMINADO.md](../TERMINADO.md#taller-talleres-mecánicos); noches en [PLAN-NOCHES.md](../../PLAN-NOCHES.md#fase-b--oficios-planificada-el-10122026-g5).
 - **Referencia del mercado:** el competidor analizado lo vende a 1.490 € + IVA, pago único (03/12/2026). **Nuestro precio lo fija Álvaro** en `negocio/finanzas/precios/`; esta cifra es solo orientación.
 - **Prioridad:** primero de Oficios (D-051, aprobada por Juan el 11/12: Taller → Reformas → Alojamientos → Concesionario).
 - **Datos sensibles:** Baja.
@@ -29,7 +29,7 @@ Revisado el 10/12/2026 leyendo los módulos de `servicios/clinicas-y-centros/pro
 | Pieza de centros | Para qué sirve en el Taller | Qué le falta |
 |---|---|---|
 | Primer arranque, PIN, roles, sesiones, cierre por inactividad (`seguridad.py`, `sesiones.py`) | Entrar en recepción y en la tablet del foso | Roles con nombres del taller: dirección, recepción (asesor de servicio) y mecánico |
-| Clientes y búsqueda global (`clientes.py`) | Dueños de los coches, búsqueda por nombre | Buscar también por matrícula |
+| Clientes y búsqueda global (`clientes.py`) | Dueños de los coches, búsqueda por nombre | Buscar también por matrícula (hecho en T2) |
 | Clientes con sus animales (`animales.py`) | El **patrón** de «varios a nombre de un cliente, se dan de baja sin borrar, cambian de dueño con su historia» sirve para los vehículos | Tabla de vehículos propia (matrícula, bastidor, kilómetros por entrada) |
 | Plan que pasa a presupuesto con aceptación por líneas (`planes.py`, dental) | Presupuesto con número, validez, líneas que no cambian una vez presentado y aceptación total o parcial (TA6, TA8) | Contenido legal del art. 14.2, validez en días hábiles, ampliación por avería oculta (TA9) |
 | Firma en la tablet con huella SHA-256 que no se puede cambiar (`consentimientos.py`) | Firma del presupuesto, de la renuncia, del resguardo y de la recepción (TA2, TA6, TA7) | Plantillas de taller |
@@ -39,7 +39,7 @@ Revisado el 10/12/2026 leyendo los módulos de `servicios/clinicas-y-centros/pro
 | Stock con mínimo y movimientos que no se borran (`stock.py`) y gastos con su documento (`gastos.py`) | Almacén de recambios y facturas de proveedor (TA14) | Proveedor, pedido y recambio asignado a una orden |
 | Avisos con interruptor, correo y WhatsApp con un toque (`avisos.py`, `correo.py`) y próxima revisión (`revisiones.py`) | ITV, revisión, coche listo y facturas sin cobrar (TA4) | Aviso «coche listo» al cambiar de estado; fechas por vehículo, no por cliente |
 | Comisiones e informes (`comisiones.py`, `informes.py`) | Productividad del mecánico (TA15) | Horas trabajadas frente a facturadas |
-| Copias cifradas, importar y exportar, tablets con QR, cifrado (`copias.py`, `importar.py`, `exportar.py`, `qr.py`, `cifrado.py`) | Tal cual | Importar vehículos |
+| Copias cifradas, importar y exportar, tablets con QR, cifrado (`copias.py`, `importar.py`, `exportar.py`, `qr.py`, `cifrado.py`) | Tal cual | Importar vehículos (hecho en T2) |
 | Estilo, estados de espera y error, pantalla «Hoy» (ESTILO.md, P1 a P4) | Tal cual | La «Hoy» del taller (TP1) |
 
 **No se reutiliza:** odontograma, historia clínica, notas confidenciales, mediciones, clases y cuotas, remesas SEPA, videollamada, cartilla de vacunas, quirófano.

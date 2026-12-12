@@ -36,7 +36,7 @@ Noche 8 de [servicios/PLAN-NOCHES.md](../servicios/PLAN-NOCHES.md): **Taller I, 
 ### Línea taller (las tandas «taller» cogen de aquí)
 - [x] T1 · Perfil `taller` (1 tanda): datos del perfil, roles con los nombres del taller (jefe de taller, recepción, mecánico), servicios de ejemplo con horas de mano de obra, migración de vehículos y órdenes, y el selector de sector con el Taller.
 - [x] T2 · Vehículos (1 tanda): **TA10** ficha del vehículo (matrícula, bastidor, marca, modelo, kilómetros, propietario) y búsqueda por matrícula; importar vehículos desde CSV.
-- [ ] T3 · Recepción en la tablet (1 tanda): **TA2 y TA11** inspección con plantilla, fotos, kilómetros y combustible, y firma del cliente.
+- [~] (en curso, tanda taller, 02:20) T3 · Recepción en la tablet (1 tanda): **TA2 y TA11** inspección con plantilla, fotos, kilómetros y combustible, y firma del cliente.
 - [ ] T4 · Presupuesto legal (1 tanda): **TA6 y TA7** presupuesto con el contenido del art. 14.2 del RD 1457/1986, validez de 12 días hábiles, firma o renuncia expresa, y resguardo de depósito (reutiliza `planes.py` y `consentimientos.py`).
 - [ ] T5 · Orden de reparación (1 tanda): **TA8** aceptación por partes y **TA1** primera versión de la orden con sus estados; demo `--sector taller` y estado real de TA1 a TA16 en TERMINADO.md.
 

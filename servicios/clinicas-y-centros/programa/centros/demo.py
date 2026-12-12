@@ -1483,6 +1483,43 @@ def _demo_recepciones(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, ca
                                      mano_obra_decimas=None if servicio else 10, momento=momento)
             recepcion.firmar(conn, oid, recepcionista, base64.b64encode(firma_demo(vid)).decode(),
                              momento=momento + timedelta(minutes=6))
+        _demo_presupuesto(conn, oid, recepcionista, n, momento, ahora)
+
+
+DOMICILIOS_DEMO = ("Calle Ficticia 1, 3.º A · 28000 Ciudad Demo", "Avenida Inventada 45 · 28000 Ciudad Demo")
+
+
+def _demo_presupuesto(conn: sqlite3.Connection, oid: int, recepcionista: int, n: int, momento: datetime,
+                      ahora: datetime) -> None:
+    """T4: la primera recepción sale con su presupuesto (mano de obra y pastillas del almacén) presentado y aceptado
+    con la firma del cliente; la segunda, con el resguardo de depósito para hacer el presupuesto (RD 1457/1986,
+    art. 14). Firmas y domicilios inventados."""
+    import base64
+
+    from . import presupuesto_taller
+
+    if not conn.execute("SELECT v.matricula FROM orden o JOIN vehiculo v ON v.id = o.vehiculo_id WHERE o.id = ?",
+                        (oid,)).fetchone()[0]:
+        return  # el RD 1457/1986 (art. 14.2.c) pide la matrícula
+    firma_taller = base64.b64encode(firma_demo(900 + oid)).decode()
+    cuando = min(momento + timedelta(minutes=20), ahora)
+    if n == 0:
+        pieza = conn.execute("SELECT id FROM producto WHERE nombre LIKE 'Pastillas de freno%' AND activo = 1"
+                             ).fetchone()
+        if pieza:
+            presupuesto_taller.anadir_trabajo(conn, oid, recepcionista, tipo="pieza", producto_id=pieza["id"],
+                                              momento=cuando)
+        pid = presupuesto_taller.presentar(conn, oid, recepcionista, firma_taller, entrega_dias_habiles=1,
+                                           cliente_domicilio=DOMICILIOS_DEMO[0], momento=cuando)
+        nombre = conn.execute("SELECT c.nombre || ' ' || IFNULL(c.apellidos, '') FROM orden o JOIN cliente c"
+                              " ON c.id = o.cliente_id WHERE o.id = ?", (oid,)).fetchone()[0].strip()
+        presupuesto_taller.aceptar(conn, pid, recepcionista, base64.b64encode(firma_demo(950 + oid)).decode(),
+                                   nombre, momento=min(cuando + timedelta(minutes=5), ahora))
+    else:
+        presupuesto_taller.emitir_resguardo(conn, oid, recepcionista, "presupuesto",
+                                            presupuesto_taller.sumar_habiles(conn, ahora.date(), 1).isoformat(),
+                                            firma_taller,
+                                            DOMICILIOS_DEMO[1], momento=cuando)
 
 
 def _demo_veterinaria(conn: sqlite3.Connection, rnd, ahora: datetime) -> None:

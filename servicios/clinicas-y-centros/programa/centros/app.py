@@ -54,6 +54,7 @@ from . import (
     odontograma,
     perfiles,
     planes,
+    presupuesto_taller,
     qr,
     recepcion,
     revisiones,
@@ -552,6 +553,47 @@ class PuntoAlPresupuesto(_Entrada):
     descripcion: str | None = Field(default=None, max_length=300)
     mano_obra_decimas: int | None = Field(default=None, ge=1, le=400)
     precio_cent: int | None = Field(default=None, ge=0, le=100_000_000)
+
+
+class TrabajoNuevo(_Entrada):
+    tipo: Literal["mano_obra", "pieza"] = "mano_obra"
+    servicio_id: int | None = None
+    producto_id: int | None = None
+    descripcion: str | None = Field(default=None, max_length=300)
+    mano_obra_decimas: int | None = Field(default=None, ge=1, le=400)
+    cantidad: int = Field(default=1, ge=1, le=999)
+    precio_unit_cent: int | None = Field(default=None, ge=0, le=100_000_000)
+
+
+class PresupuestoNuevo(_Entrada):
+    firma_taller_png_base64: str = Field(max_length=500_000)
+    entrega_dias_habiles: int = Field(ge=0, le=120)
+    validez_dias_habiles: int = Field(default=12, ge=1, le=120)
+    cliente_domicilio: str | None = Field(default=None, max_length=300)
+
+
+class AceptarPresupuesto(_Entrada):
+    firma_png_base64: str = Field(max_length=500_000)
+    firmante_nombre: str = Field(max_length=120)
+    autorizado: bool = False
+
+
+class RechazarPresupuesto(_Entrada):
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class RenunciaPresupuesto(_Entrada):
+    encargo: str = Field(max_length=1000)
+    firmante_nombre: str = Field(max_length=120)
+    autorizado: bool = False
+    firma_png_base64: str = Field(max_length=500_000)
+
+
+class ResguardoNuevo(_Entrada):
+    finalidad: Literal["presupuesto", "reparacion"]
+    entrega_prevista: str = Field(max_length=16)
+    firma_taller_png_base64: str = Field(max_length=500_000)
+    cliente_domicilio: str | None = Field(default=None, max_length=300)
 
 
 class PuntoPlantilla(_Entrada):
@@ -3186,6 +3228,121 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             recepcion.anular(conn, orden_id, s.persona_id, datos.nota, momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return _recepcion_vista(conn, orden_id)
+
+    # --- Taller (T4, TA6 y TA7): presupuesto, renuncia y resguardo de depósito (RD 1457/1986, art. 14) ---
+    # Lo prepara y lo presenta recepción o el jefe de taller (firman por el taller); el cliente firma en la tablet.
+    # El mecánico lo ve pero no presenta ni recoge firmas. Todo deja rastro en los accesos de la ficha del dueño.
+
+    def _presupuesto_vista(conn: sqlite3.Connection, orden_id: int) -> dict:
+        return {**presupuesto_taller.ver(conn, orden_id, _hoy()),
+                "servicios": [dict(f) for f in conn.execute(
+                    "SELECT id, nombre, mano_obra_decimas, precio_cent FROM servicio WHERE activo = 1"
+                    " ORDER BY nombre")],
+                "productos": [dict(f) for f in conn.execute(
+                    "SELECT id, nombre, precio_cent FROM producto WHERE activo = 1 ORDER BY nombre")]}
+
+    def _presupuesto_de(conn: sqlite3.Connection, presupuesto_id: int) -> int:
+        f = conn.execute("SELECT orden_id FROM orden_presupuesto WHERE id = ?", (presupuesto_id,)).fetchone()
+        if not f:
+            raise NoEncontrado(f"No existe el presupuesto {presupuesto_id}.")
+        return f["orden_id"]
+
+    @app.get("/api/ordenes/{orden_id}/presupuesto")
+    def ver_presupuesto_orden(orden_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
+        return _presupuesto_vista(conn, orden_id)
+
+    @app.post("/api/ordenes/{orden_id}/trabajos", status_code=201)
+    def nuevo_trabajo_orden(orden_id: int, datos: TrabajoNuevo, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            tid = presupuesto_taller.anadir_trabajo(conn, orden_id, s.persona_id, momento=datetime.fromisoformat(
+                _ahora()), **datos.model_dump())
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": tid, **_presupuesto_vista(conn, orden_id)}
+
+    @app.delete("/api/ordenes/{orden_id}/trabajos/{trabajo_id}")
+    def quitar_trabajo_orden(orden_id: int, trabajo_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            presupuesto_taller.retirar_trabajo(conn, orden_id, trabajo_id)
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _presupuesto_vista(conn, orden_id)
+
+    @app.post("/api/ordenes/{orden_id}/presupuestos", status_code=201)
+    def presentar_presupuesto(orden_id: int, datos: PresupuestoNuevo, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            pid = presupuesto_taller.presentar(conn, orden_id, s.persona_id, datos.firma_taller_png_base64,
+                                               datos.entrega_dias_habiles, datos.validez_dias_habiles,
+                                               datos.cliente_domicilio, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": pid, "documento": presupuesto_taller.documento(conn, orden_id, "presupuesto", pid),
+                **_presupuesto_vista(conn, orden_id)}
+
+    @app.post("/api/presupuestos-taller/{presupuesto_id}/aceptar")
+    def aceptar_presupuesto_taller(presupuesto_id: int, datos: AceptarPresupuesto, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        orden_id = _presupuesto_de(conn, presupuesto_id)
+        with db.transaccion(conn):
+            presupuesto_taller.aceptar(conn, presupuesto_id, s.persona_id, datos.firma_png_base64,
+                                       datos.firmante_nombre, datos.autorizado,
+                                       momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "cambiar")
+        return {"documento": presupuesto_taller.documento(conn, orden_id, "presupuesto", presupuesto_id),
+                **_presupuesto_vista(conn, orden_id)}
+
+    @app.post("/api/presupuestos-taller/{presupuesto_id}/rechazar")
+    def rechazar_presupuesto_taller(presupuesto_id: int, datos: RechazarPresupuesto, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        orden_id = _presupuesto_de(conn, presupuesto_id)
+        with db.transaccion(conn):
+            presupuesto_taller.rechazar(conn, presupuesto_id, s.persona_id, datos.nota,
+                                        momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "cambiar")
+        return _presupuesto_vista(conn, orden_id)
+
+    @app.post("/api/ordenes/{orden_id}/renuncia", status_code=201)
+    def renuncia_presupuesto(orden_id: int, datos: RenunciaPresupuesto, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            presupuesto_taller.renunciar(conn, orden_id, s.persona_id, datos.encargo, datos.firmante_nombre,
+                                         datos.firma_png_base64, datos.autorizado,
+                                         momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"documento": presupuesto_taller.documento(conn, orden_id, "renuncia"),
+                **_presupuesto_vista(conn, orden_id)}
+
+    @app.post("/api/ordenes/{orden_id}/resguardos", status_code=201)
+    def nuevo_resguardo(orden_id: int, datos: ResguardoNuevo, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            rid = presupuesto_taller.emitir_resguardo(conn, orden_id, s.persona_id, datos.finalidad,
+                                                      datos.entrega_prevista, datos.firma_taller_png_base64,
+                                                      datos.cliente_domicilio, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": rid, "documento": presupuesto_taller.documento(conn, orden_id, "resguardo", rid),
+                **_presupuesto_vista(conn, orden_id)}
+
+    @app.get("/api/ordenes/{orden_id}/documentos/{tipo}")
+    def documento_taller(orden_id: int, tipo: Literal["presupuesto", "renuncia", "resguardo"], s: Ses, conn: Conn,
+                         id: int | None = None):
+        modulo("ordenes")
+        clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
+        return presupuesto_taller.documento(conn, orden_id, tipo, id)
 
     # --- Importar y exportar (C1): solo dirección ---
 

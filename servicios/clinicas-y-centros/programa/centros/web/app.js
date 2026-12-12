@@ -3673,7 +3673,10 @@ async function pantallaRecepcion(ordenId, alCambiar, ya) {
     const trabajos = r.trabajos.length ? h("div", { class: "tarjeta bloque-recepcion" }, h("h3", {}, "Para el presupuesto"),
       h("ul", { class: "lista-visitas" }, r.trabajos.map((t) => h("li", { class: t.estado === "rechazado" ? "retirado" : null }, h("strong", {}, t.descripcion),
         h("span", { class: "tenue pequeno" }, ` ${t.mano_obra_decimas ? `${String(t.mano_obra_decimas / 10).replace(".", ",")} h · ` : ""}${euros(t.precio_cent)} · ${t.estado}`)))),
-      h("p", { class: "tenue pequeno" }, "Son propuestas: el presupuesto que firma el cliente se hace aparte.")) : null;
+      h("p", { class: "tenue pequeno" }, "Son propuestas: el presupuesto que firma el cliente se hace en «Presupuesto y depósito».")) : null;
+    const presupuesto = anulada ? null : h("div", { class: "tarjeta bloque-recepcion" }, h("h3", {}, "5. Presupuesto y depósito"),
+      h("p", { class: "tenue pequeno" }, "Presupuesto escrito (o renuncia firmada) y resguardo de depósito del coche, como pide el RD 1457/1986, art. 14."),
+      h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: intenta(() => pantallaPresupuesto(ordenId, { vehiculo: r.vehiculo, cliente: r.cliente }, () => pantallaRecepcion(ordenId, alCambiar), alCambiar)) }, "Presupuesto y depósito")));
     // 4. Firma
     const noFirma = h("input", { type: "checkbox" });
     const motivo = h("input", { maxlength: 300, placeholder: "Por ejemplo: lo trae la grúa; el cliente firma al recogerlo" });
@@ -3705,7 +3708,7 @@ async function pantallaRecepcion(ordenId, alCambiar, ya) {
           }) }, "Firmar la recepción")));
     caja.replaceChildren(...limpia([cab,
       anulada ? h("p", { class: "alerta" }, "Esta orden está anulada.") : null,
-      datos, inspeccion, fotos, trabajos, firma,
+      datos, inspeccion, fotos, trabajos, firma, presupuesto,
       h("div", { class: "acciones no-imprimir" },
         esGestion() && o.estado === "recepcion" ? h("button", { type: "button", class: "secundario peligro-suave", onclick: () => dialogoAnularOrden(o, () => pantallaRecepcion(ordenId, alCambiar)) }, "Anular la orden") : null,
         h("span", { class: "hueco-acciones" }),
@@ -3748,6 +3751,213 @@ function dialogoAnularOrden(o, volver) {
   }));
   abreDialogo(form);
   form.elements.nota.focus();
+}
+
+
+// --- Taller (T4, TA6 y TA7): presupuesto escrito, renuncia y resguardo de depósito (RD 1457/1986, art. 14) ---
+async function pantallaPresupuesto(ordenId, ctx, volver, alCambiar) {
+  let r = await api("GET", `/api/ordenes/${ordenId}/presupuesto`);
+  const caja = h("div", { class: "pantalla-recepcion pantalla-presupuesto" });
+  const recarga = async (nuevo) => { r = nuevo || await api("GET", `/api/ordenes/${ordenId}/presupuesto`); pinta(); if (alCambiar) alCambiar(); };
+  const nombreCliente = `${ctx.cliente.nombre} ${ctx.cliente.apellidos || ""}`.trim();
+  const horasTexto = (d) => `${String(d / 10).replace(".", ",")} h`;
+  const lineaTexto = (t) => t.tipo === "pieza" ? `${t.cantidad} × ${euros(t.precio_unit_cent)}` : (t.mano_obra_decimas ? horasTexto(t.mano_obra_decimas) : "Mano de obra");
+  const firmante = (texto) => {
+    const nombre = h("input", { maxlength: 120, value: nombreCliente, autocomplete: "off", "aria-label": "Quién firma" });
+    const autorizado = h("input", { type: "checkbox" });
+    const zona = lienzoFirma();
+    const caja2 = h("div", { class: "firmante" }, h("p", { class: "tenue pequeno" }, texto),
+      h("div", { class: "fila" }, h("label", {}, "Quién firma", nombre), h("label", { class: "casilla" }, autorizado, "Firma otra persona en nombre del cliente")),
+      zona, h("button", { type: "button", class: "enlace", onclick: () => zona.lienzo.borrar() }, "Borrar y repetir"));
+    return { caja: caja2, leer: () => {
+      if (nombre.value.trim().length < 2) { nombre.focus(); throw new Error("Escribe quién firma."); }
+      if (zona.lienzo.trazos < 5) throw new Error("Falta la firma.");
+      return { firmante_nombre: nombre.value.trim(), autorizado: autorizado.checked, firma_png_base64: zona.lienzo.toDataURL("image/png") };
+    } };
+  };
+  const firmaTaller = () => {
+    const zona = lienzoFirma();
+    return { caja: h("div", { class: "firmante" }, h("p", { class: "tenue pequeno" }, `Firma ${estado.yo.nombre} por el taller.`), zona,
+      h("button", { type: "button", class: "enlace", onclick: () => zona.lienzo.borrar() }, "Borrar y repetir")),
+    leer: () => { if (zona.lienzo.trazos < 5) throw new Error("Falta la firma del taller."); return zona.lienzo.toDataURL("image/png"); } };
+  };
+  const verDoc = (tipo, id) => intenta(async () => verDocumentoTaller(await api("GET", `/api/ordenes/${ordenId}/documentos/${tipo}${id ? `?id=${id}` : ""}`), () => pantallaPresupuesto(ordenId, ctx, volver, alCambiar)));
+  const pinta = () => {
+    const o = r.orden, aceptado = r.presupuestos.find((p) => p.estado === "aceptado");
+    const presentado = r.presupuestos.find((p) => p.estado === "presentado" && !p.caducado);
+    const puedeCambiar = esGestion() && !["entregado", "anulada"].includes(o.estado);
+    const cab = h("div", { class: "cabecera-dialogo cabecera-recepcion" }, placa(ctx.vehiculo),
+      h("div", {}, h("span", { class: "tenue pequeno" }, `Orden ${o.numero} · ${o.estado_texto}`), h("h2", {}, "Presupuesto y depósito"),
+        h("span", { class: "tenue" }, `${ctx.vehiculo.marca} ${ctx.vehiculo.modelo} · ${nombreCliente}`)));
+    const semaforo = h("div", { class: "tarjeta bloque-recepcion" },
+      h("p", {}, h("span", { class: `pastilla ${r.puede_trabajar ? "conf" : "aviso"}` }, r.puede_trabajar ? "Se puede trabajar" : "Todavía no se trabaja"), " ", r.motivo_trabajar),
+      h("p", {}, h("span", { class: `pastilla ${r.puede_entregar ? "conf" : "aviso"}` }, r.puede_entregar ? "Depósito acreditado" : "Sin resguardo"), " ", r.motivo_entregar));
+    const faltan = r.faltan.length ? h("div", { class: "alerta" }, h("strong", {}, "Antes de presentar falta:"), h("ul", {}, r.faltan.map((x) => h("li", {}, x)))) : null;
+    // 1. Trabajos
+    const tipo = h("select", { "aria-label": "Tipo" }, h("option", { value: "mano_obra" }, "Mano de obra"), h("option", { value: "pieza" }, "Pieza"));
+    const servicio = h("select", { "aria-label": "Servicio" }, h("option", { value: "" }, "Sin servicio: escribo qué y las horas"), r.servicios.map((sv) => h("option", { value: sv.id }, `${sv.nombre} · ${euros(sv.precio_cent)}`)));
+    const producto = h("select", { "aria-label": "Pieza del almacén", hidden: true }, h("option", { value: "" }, "Pieza que no está en el almacén"), r.productos.map((pr) => h("option", { value: pr.id }, `${pr.nombre} · ${euros(pr.precio_cent)}`)));
+    const descripcion = h("input", { maxlength: 300, placeholder: "Qué se hace o qué pieza", "aria-label": "Descripción" });
+    const horas = h("input", { class: "corto", inputmode: "decimal", placeholder: "Horas", "aria-label": "Horas de mano de obra" });
+    const cantidad = h("input", { class: "corto", inputmode: "numeric", value: "1", hidden: true, "aria-label": "Cantidad" });
+    const precio = h("input", { class: "corto", inputmode: "decimal", placeholder: "Precio €", hidden: true, "aria-label": "Precio por unidad" });
+    const ajusta = () => {
+      const pieza = tipo.value === "pieza";
+      servicio.hidden = pieza; producto.hidden = !pieza; cantidad.hidden = !pieza;
+      horas.hidden = pieza || !!servicio.value; descripcion.hidden = pieza ? !!producto.value : !!servicio.value;
+      precio.hidden = !pieza || !!producto.value;
+    };
+    [tipo, servicio, producto].forEach((x) => x.addEventListener("change", ajusta)); ajusta();
+    const anadir = intenta(async () => {
+      const cuerpo = { tipo: tipo.value };
+      const eur = (x) => Math.round(Number(x.replace(/\./g, "").replace(",", ".")) * 100);
+      if (tipo.value === "mano_obra") {
+        if (servicio.value) cuerpo.servicio_id = Number(servicio.value);
+        else {
+          cuerpo.descripcion = descripcion.value.trim();
+          const hh = Number(horas.value.replace(",", "."));
+          if (!(hh > 0)) { horas.focus(); throw new Error("Escribe las horas (por ejemplo, 1,5)."); }
+          cuerpo.mano_obra_decimas = Math.round(hh * 10);
+        }
+      } else {
+        cuerpo.cantidad = Number(cantidad.value) || 1;
+        if (producto.value) cuerpo.producto_id = Number(producto.value);
+        else {
+          cuerpo.descripcion = descripcion.value.trim();
+          const c = eur(precio.value);
+          if (!Number.isInteger(c) || c < 0) { precio.focus(); throw new Error("Escribe el precio por unidad."); }
+          cuerpo.precio_unit_cent = c;
+        }
+      }
+      await recarga(await api("POST", `/api/ordenes/${ordenId}/trabajos`, cuerpo));
+      descripcion.value = ""; horas.value = ""; precio.value = ""; cantidad.value = "1"; avisa("Añadido.");
+    });
+    const ESTADO_TRABAJO = { propuesto: "Propuesto", aceptado: "Aceptado", rechazado: "Quitado o rechazado" };
+    const trabajos = h("div", { class: "tarjeta bloque-recepcion" }, h("h3", {}, "1. Trabajos y piezas"),
+      r.trabajos.length ? h("ul", { class: "lista-visitas" }, r.trabajos.map((t) => h("li", { class: t.estado === "rechazado" ? "retirado" : null },
+        h("strong", {}, `${t.tipo === "pieza" ? "Pieza: " : ""}${t.descripcion}`),
+        h("span", { class: "tenue pequeno" }, ` ${lineaTexto(t)} · ${euros(t.precio_cent)} · ${ESTADO_TRABAJO[t.estado]} `),
+        t.estado === "propuesto" && puedeCambiar && !aceptado ? h("button", { type: "button", class: "enlace pequeno", onclick: intenta(async () => {
+          if (!(await confirma(`¿Quitar «${t.descripcion}»?`, ["Queda como quitado: no sale en el próximo presupuesto.", "Un presupuesto ya presentado no cambia."], "Quitar", true))) return;
+          await recarga(await api("DELETE", `/api/ordenes/${ordenId}/trabajos/${t.id}`));
+        }) }, "Quitar") : null)))
+        : h("p", { class: "tenue" }, "Sin trabajos. Añade la mano de obra y las piezas, o pásalos desde la inspección («Al presupuesto»)."),
+      aceptado ? h("p", {}, h("strong", {}, `Aceptado: ${euros(aceptado.total_cent)}`), h("span", { class: "tenue pequeno" }, " IVA incluido"))
+        : h("p", {}, h("strong", {}, `Propuesto: ${euros(r.total_propuesto_cent)}`), h("span", { class: "tenue pequeno" }, " IVA incluido")),
+      puedeCambiar && !aceptado ? h("div", { class: "fila-compacta" }, tipo, servicio, producto, descripcion, horas, cantidad, precio, h("button", { type: "button", class: "secundario", onclick: anadir }, "Añadir")) : null);
+    // 2. Presentar el presupuesto
+    let presentar = null;
+    if (puedeCambiar && !aceptado && !r.renuncia) {
+      const domicilio = h("input", { maxlength: 300, value: r.domicilio_sugerido || "", placeholder: "Calle, número, código postal y población", "aria-label": "Domicilio del cliente" });
+      const entrega = h("input", { class: "corto", inputmode: "numeric", value: "1", "aria-label": "Días hábiles hasta la entrega" });
+      const validez = h("input", { class: "corto", inputmode: "numeric", value: String(r.validez_minima), "aria-label": "Validez en días hábiles" });
+      const ft = firmaTaller();
+      presentar = h("div", { class: "tarjeta bloque-recepcion" }, h("h3", {}, presentado ? "2. Presentar otro presupuesto (sustituye al actual)" : "2. Presentar el presupuesto"),
+        h("p", { class: "tenue pequeno" }, `Lleva los trabajos propuestos, el NIF y el domicilio del taller, los datos del cliente y del coche, la entrega prevista y la validez. Vale como mínimo ${r.validez_minima} días hábiles (art. 14.1): de lunes a viernes, sin los festivos del taller.`),
+        h("label", {}, "Domicilio del cliente", domicilio),
+        h("div", { class: "fila" }, h("label", {}, "Entrega: días hábiles desde que acepta", entrega), h("label", {}, "Validez (días hábiles)", validez)),
+        ft.caja,
+        h("div", { class: "acciones" }, h("button", { type: "button", onclick: intenta(async () => {
+          const cuerpo = { cliente_domicilio: domicilio.value.trim() || null, entrega_dias_habiles: Number(entrega.value), validez_dias_habiles: Number(validez.value), firma_taller_png_base64: ft.leer() };
+          if (!Number.isInteger(cuerpo.validez_dias_habiles) || cuerpo.validez_dias_habiles < r.validez_minima) { validez.focus(); throw new Error(`La validez es de ${r.validez_minima} días hábiles como mínimo (RD 1457/1986, art. 14.1).`); }
+          const res = await api("POST", `/api/ordenes/${ordenId}/presupuestos`, cuerpo);
+          avisa(`Presupuesto ${res.documento.numero} presentado.`); r = res; pinta(); if (alCambiar) alCambiar();
+          verDocumentoTaller(res.documento, () => pantallaPresupuesto(ordenId, ctx, volver, alCambiar));
+        }) }, "Firmar por el taller y presentar")));
+    }
+    // 3. Presupuestos presentados y la firma del cliente
+    const lista = r.presupuestos.length ? h("div", { class: "tarjeta bloque-recepcion" }, h("h3", {}, "3. Presupuestos"),
+      h("ul", { class: "lista-visitas" }, r.presupuestos.map((p) => h("li", { class: ["rechazado", "sustituido"].includes(p.estado) || p.caducado ? "retirado" : null },
+        h("button", { type: "button", class: "enlace", onclick: verDoc("presupuesto", p.id) }, h("strong", {}, p.numero)),
+        h("span", { class: "tenue pequeno" }, ` · ${euros(p.total_cent)} · ${p.estado_texto}${p.estado === "presentado" ? ` · vale hasta el ${fecha(p.valido_hasta)}` : ""}${p.estado === "aceptado" ? ` · acepta ${p.firmante_nombre} · entrega prevista ${fecha(p.entrega_prevista)}` : ""}${p.nota_decision ? ` · ${p.nota_decision}` : ""}`)))),
+      presentado && esGestion() ? (() => {
+        const f = firmante(`El cliente acepta el presupuesto ${presentado.numero} (${euros(presentado.total_cent)}) con su firma. Con ella se puede empezar la reparación (art. 14.5).`);
+        const nota = h("input", { maxlength: 300, placeholder: "Opcional: por qué no lo acepta", "aria-label": "Nota del rechazo" });
+        return h("div", { class: "bloque-recepcion" }, h("h4", {}, "Firma del cliente"), f.caja,
+          h("div", { class: "acciones" },
+            h("div", { class: "fila-compacta" }, nota, h("button", { type: "button", class: "secundario peligro-suave", onclick: intenta(async () => {
+              if (!(await confirma(`¿El cliente no acepta ${presentado.numero}?`, ["Sus trabajos quedan rechazados.", "El coche se le devuelve como entró (art. 14.4)."], "No lo acepta", true))) return;
+              await recarga(await api("POST", `/api/presupuestos-taller/${presentado.id}/rechazar`, { nota: nota.value.trim() || null }));
+            }) }, "No lo acepta")),
+            h("span", { class: "hueco-acciones" }),
+            h("button", { type: "button", onclick: intenta(async () => {
+              const res = await api("POST", `/api/presupuestos-taller/${presentado.id}/aceptar`, f.leer());
+              avisa(`Presupuesto ${presentado.numero} aceptado.`); r = res; pinta(); if (alCambiar) alCambiar();
+              verDocumentoTaller(res.documento, () => pantallaPresupuesto(ordenId, ctx, volver, alCambiar));
+            }) }, "Acepta y firma")));
+      })() : null) : null;
+    // 4. Renuncia
+    let renuncia = null;
+    if (r.renuncia) {
+      renuncia = h("div", { class: "tarjeta bloque-recepcion firmada" }, h("h3", {}, "Renuncia al presupuesto"),
+        h("p", {}, `✍ Firmada por ${r.renuncia.firmante_nombre} el ${fechaHora(r.renuncia.firmado_en)}. Encarga: ${r.renuncia.encargo}`),
+        h("button", { type: "button", class: "secundario", onclick: verDoc("renuncia") }, "Ver la renuncia firmada"));
+    } else if (puedeCambiar && !aceptado && !presentado && !r.presupuestos.some((p) => p.estado === "presentado")) {
+      const encargo = h("textarea", { rows: 2, maxlength: 1000, placeholder: "Lo que encarga el cliente, por ejemplo: cambiar las pastillas delanteras" });
+      const f = firmante("El cliente tiene derecho a un presupuesto escrito. Si no lo quiere, firma aquí que renuncia (art. 14.5).");
+      renuncia = h("details", { class: "tarjeta bloque-recepcion" }, h("summary", {}, "El cliente no quiere presupuesto"),
+        h("label", {}, "Lo que encarga (sale en la renuncia)", encargo), f.caja,
+        h("div", { class: "acciones" }, h("button", { type: "button", onclick: intenta(async () => {
+          if (encargo.value.trim().length < 5) { encargo.focus(); throw new Error("Escribe lo que encarga el cliente."); }
+          const res = await api("POST", `/api/ordenes/${ordenId}/renuncia`, { encargo: encargo.value.trim(), ...f.leer() });
+          avisa("Renuncia firmada."); r = res; pinta(); if (alCambiar) alCambiar();
+          verDocumentoTaller(res.documento, () => pantallaPresupuesto(ordenId, ctx, volver, alCambiar));
+        }) }, "Firmar la renuncia")));
+    }
+    // 5. Resguardo de depósito
+    const listaResguardos = r.resguardos.length ? h("ul", { class: "lista-visitas" }, r.resguardos.map((x) => h("li", {},
+      h("button", { type: "button", class: "enlace", onclick: verDoc("resguardo", x.id) }, h("strong", {}, x.numero)),
+      h("span", { class: "tenue pequeno" }, ` · ${r.finalidades[x.finalidad]} · emitido el ${fechaHora(x.emitido_en)} · entrega prevista ${fecha(x.entrega_prevista.slice(0, 10))}`)))) : null;
+    let resguardo;
+    if (aceptado) {
+      resguardo = h("div", { class: "tarjeta bloque-recepcion firmada" }, h("h3", {}, "4. Resguardo de depósito"),
+        h("p", {}, `El presupuesto ${aceptado.numero}, firmado por el taller y el cliente, hace de resguardo de depósito (art. 14.7).`), listaResguardos);
+    } else {
+      const finalidad = h("select", { "aria-label": "Para qué se queda el coche" }, h("option", { value: "presupuesto" }, "Para hacer el presupuesto"),
+        r.renuncia ? h("option", { value: "reparacion", selected: true }, "Para la reparación") : null);
+      const cuando = h("input", { type: "date", value: new Date(Date.now() + 86400000).toISOString().slice(0, 10), "aria-label": "Fecha prevista" });
+      const domicilio = h("input", { maxlength: 300, value: r.domicilio_sugerido || "", placeholder: "Domicilio del cliente", "aria-label": "Domicilio del cliente" });
+      const ft = firmaTaller();
+      resguardo = h("div", { class: "tarjeta bloque-recepcion" }, h("h3", {}, "4. Resguardo de depósito"),
+        h("p", { class: "tenue pequeno" }, "Si el coche se queda en el taller, el cliente se lleva el resguardo: lo enseña para recoger el presupuesto y el coche (art. 14.7). El presupuesto aceptado ya hace de resguardo."),
+        listaResguardos,
+        puedeCambiar ? [h("div", { class: "fila" }, h("label", {}, "El coche se queda", finalidad), h("label", {}, "Fecha prevista (del presupuesto o del coche)", cuando)),
+          h("label", {}, "Domicilio del cliente", domicilio), ft.caja,
+          h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
+            if (!cuando.value) { cuando.focus(); throw new Error("Escribe la fecha prevista."); }
+            const res = await api("POST", `/api/ordenes/${ordenId}/resguardos`, { finalidad: finalidad.value, entrega_prevista: cuando.value, cliente_domicilio: domicilio.value.trim() || null, firma_taller_png_base64: ft.leer() });
+            avisa(`Resguardo ${res.documento.numero} emitido.`); r = res; pinta(); if (alCambiar) alCambiar();
+            verDocumentoTaller(res.documento, () => pantallaPresupuesto(ordenId, ctx, volver, alCambiar));
+          }) }, "Firmar por el taller y emitir el resguardo"))] : null);
+    }
+    caja.replaceChildren(...limpia([cab, faltan, semaforo, trabajos, presentar, lista, renuncia, resguardo,
+      h("p", { class: "tenue pequeno" }, "Borrador sin revisión legal. Hecho siguiendo el RD 1457/1986, art. 14 (BOE). El coste del presupuesto (14.3) y las averías ocultas (14.6) todavía no están."),
+      h("div", { class: "acciones no-imprimir" }, volver ? h("button", { type: "button", class: "secundario", onclick: volver }, "Volver a la recepción") : null,
+        h("span", { class: "hueco-acciones" }), h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar"))]));
+  };
+  pinta();
+  abreDialogo(caja);
+}
+
+function verDocumentoTaller(x, volver) {
+  const TITULO = { presupuesto: "Presupuesto", renuncia: "Renuncia al presupuesto", resguardo: "Resguardo de depósito" };
+  const cuando = x.presentado_en || x.firmado_en || x.emitido_en;
+  const firma = (src, pie) => h("div", { class: "bloque-firma" }, h("img", { class: "firma", src, alt: pie }), h("div", { class: "pie-firma" }, h("span", {}, pie)));
+  abreDialogo(h("article", { class: "documento-factura documento-consentimiento documento-recepcion" },
+    h("div", { class: "cabecera-doc" },
+      h("div", { class: "titulo-factura" }, h("span", { class: "tenue" }, TITULO[x.tipo]), h("strong", {}, x.tipo === "renuncia" ? `Orden ${x.orden}` : x.numero), h("span", {}, fechaHora(cuando)))),
+    h("div", { class: "texto-firmado" }, x.documento),
+    x.firma_taller ? firma(x.firma_taller, "Firma del taller") : null,
+    x.tipo === "renuncia" ? firma(x.firma_cliente, `Firma del cliente, ${fechaHora(x.firmado_en)}`) : null,
+    x.tipo === "presupuesto" && x.aceptacion ? [h("div", { class: "texto-firmado" }, x.aceptacion), firma(x.firma_cliente, `Firma de aceptación, ${fechaHora(x.aceptado_en)}`)] : null,
+    h("p", { class: `huella ${x.integro ? "integra" : "rota"}` },
+      x.integro ? "✓ Comprobado: el texto y las firmas son los mismos que cuando se firmaron." : "⚠ Las huellas no cuadran: el documento o alguna firma han cambiado después de firmar.",
+      h("span", { class: "codigo" }, ` Huella SHA-256 del texto: ${x.documento_sha256}`))),
+  h("div", { class: "acciones no-imprimir" },
+    volver ? h("button", { type: "button", class: "secundario", onclick: volver }, "Volver") : null,
+    h("span", { class: "hueco-acciones" }),
+    h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF"),
+    h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
 }
 
 // Gestión › Inspección (jefe de taller): los puntos de la plantilla. Cambiarla no cambia las recepciones hechas.

@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 78
+miembros: 79
 cohesion: 0.09
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · docs · Trabajo nocturno de Claude y Registro de decisiones
 
-78 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+79 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
@@ -61,6 +61,10 @@ tags:
 - [[knowledge/grafo/decisiones/D-020|D-020 · Seis puestos nuevos en la oficina: CFO, contabilidad, éxito de cliente, plataforma, diseño y cumplimiento]]
 - [[knowledge/grafo/decisiones/D-034|D-034 · La vista 3D de la oficina pasa a ser un edificio, con modelos CC0 en assets/]]
 - [[knowledge/grafo/decisiones/D-008|D-008 · Repositorio como memoria oficial y web visual]]
+
+## Procesos
+
+- [[processes/catalog/P19-politica-de-uso-y-limites|P19 · Política de uso y límites]]
 
 ## Fuentes
 

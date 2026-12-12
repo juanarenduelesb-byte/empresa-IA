@@ -1,20 +1,19 @@
 ---
 tipo: "mapa"
 comunidad: 3
-miembros: 73
-cohesion: 0.19
+miembros: 71
+cohesion: 0.18
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 3 · processes/runbooks · Auditoría de agentes y habilidades frente a los procesos (M-040) y Índice del conocimiento de Varios
+# Comunidad 3 · processes/runbooks · Auditoría de agentes y habilidades frente a los procesos (M-040) y Catálogo de procesos P01–P38
 
-73 nodos agrupados por el algoritmo de Louvain. Cohesión 0.19.
+71 nodos agrupados por el algoritmo de Louvain. Cohesión 0.18.
 
 ## Documentos
 
 - [[docs/28-auditoria-agentes|Auditoría de agentes y habilidades frente a los procesos (M-040)]]
-- [[knowledge/INDEX|Índice del conocimiento de Varios]]
 - [[processes/catalog/README|Catálogo de procesos P01–P38]]
 - [[processes/diagrams/dependencias|Dependencias entre procesos]]
 - [[docs/29-autonomia|Mapa de autonomía por proceso, A0–A4 (M-045)]]
@@ -29,7 +28,6 @@ tags:
 - [[processes/tests/README|Plan de pruebas de procesos]]
 - [[processes/runbooks/README|Runbooks]]
 - [[knowledge/comercial/README|Comercial y clientes]]
-- [[knowledge/administracion-finanzas/README|Administración y finanzas]]
 - [[processes/definitions/README|Definiciones ejecutables]]
 - [[processes/runbooks/caida-proveedor-ia|Caída del proveedor de IA]]
 - [[processes/runbooks/coste-anomalo|Coste anómalo]]
@@ -42,7 +40,6 @@ tags:
 - [[processes/catalog/P31-calificacion-de-oportunidad|P31 · Calificación de oportunidad]]
 - [[processes/catalog/P38-gestion-de-despliegue-por-cliente|P38 · Gestión de despliegue por cliente]]
 - [[processes/catalog/P10-aprobacion-humana|P10 · Aprobación humana]]
-- [[processes/catalog/P19-politica-de-uso-y-limites|P19 · Política de uso y límites]]
 - [[processes/catalog/P29-gestion-de-costes-y-capacidad|P29 · Gestión de costes y capacidad]]
 - [[processes/catalog/P33-diseno-y-validacion-to-be|P33 · Diseño y validación TO-BE]]
 - [[processes/catalog/P37-medicion-de-rendimiento-y-valor|P37 · Medición de rendimiento y valor]]
@@ -92,3 +89,7 @@ tags:
 - [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
 - [[knowledge/comercial/director-comercial|Director comercial]]
 - [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/NIST-AI-600-1|NIST-AI-600-1 · AI RMF: Generative Artificial Intelligence Profile (NIST AI 600-1)]]

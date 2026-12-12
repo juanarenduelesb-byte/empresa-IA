@@ -1,89 +1,89 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 63
-cohesion: 0.08
+miembros: 65
+cohesion: 0.09
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 6 · claude/habilidades · Backend y Especialista en ciberseguridad
+# Comunidad 6 · claude/habilidades · Varios · empresa-ia y Habilidades de los agentes
 
-63 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+65 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
-- [[knowledge/agentes/back|Backend]]
-- [[knowledge/seguridad-legal/ciberseguridad|Especialista en ciberseguridad]]
-- [[knowledge/agentes/ingj|Arquitecto técnico]]
-- [[knowledge/agentes/ops|Plataforma y operaciones]]
-- [[knowledge/agentes/ia|IA y evaluación]]
-- [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
-- [[knowledge/agentes/int|Integraciones]]
-- [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
-- [[knowledge/agentes/sec|Seguridad]]
-- [[precedents/README|Biblioteca de precedentes]]
-- [[knowledge/procesos/automatizacion|Especialista en automatización]]
-- [[knowledge/agentes/prov|Proveedores]]
-- [[knowledge/ingenieria/backend|Especialista backend]]
-- [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
-- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
-- [[knowledge/ingenieria/evaluacion-ia|Especialista en evaluación de IA]]
-- [[knowledge/agentes/dat|Datos de prueba]]
-- [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
-- [[integrations/README|Integraciones]]
-- [[integrations/catalog/README|Catálogo de integraciones]]
-- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
-- [[claude/habilidades/pruebas|Pruebas antes que código]]
-- [[claude/habilidades/spec-tecnica|Especificación para Claude Code]]
-- [[claude/habilidades/modelo-amenazas|Modelo de amenazas]]
-- [[integrations/contracts/README|Contratos de datos]]
-- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
-- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
-- [[integrations/connectors/README|Conectores]]
-- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
-- [[integrations/tests/README|Pruebas de integración]]
-- [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
-- [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
-- [[claude/habilidades/ficha-integracion|Ficha de integración]]
-- [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
-- [[processes/runbooks/restauracion|Restauración de copias]]
-- [[claude/habilidades/modelo-datos|Modelo de datos]]
-- [[claude/habilidades/adr|Decisión de arquitectura]]
-
-## Decisiones
-
-- [[knowledge/grafo/decisiones/D-004|D-004 · PostgreSQL como fuente operativa]]
-- [[knowledge/grafo/decisiones/D-005|D-005 · Aislamiento multi-cliente]]
+- [[CLAUDE|Varios · empresa-ia]]
+- [[claude/habilidades/README|Habilidades de los agentes]]
+- [[knowledge/agentes/comj|Jefe comercial]]
+- [[knowledge/agentes/exito|Éxito de cliente]]
+- [[knowledge/agentes/pmo|Plan y seguimiento]]
+- [[knowledge/comercial/director-comercial|Director comercial]]
+- [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
+- [[knowledge/agentes/kpi|Métricas]]
+- [[servicios/a-medida/README|Servicios a medida]]
+- [[knowledge/agentes/pros|Prospección]]
+- [[docs/00-negocio|Negocio]]
+- [[servicios/a-medida/LISTA|Lista de servicios a medida]]
+- [[knowledge/procesos/metricas|Especialista en métricas]]
+- [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]
+- [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
+- [[knowledge/agentes/val|Validación]]
+- [[knowledge/identidad/manifiesto|Manifiesto]]
+- [[knowledge/agentes/cont|Contenido]]
+- [[docs/26-web-clientes|Web para clientes: estudio de referencias, estructura y textos (F2)]]
+- [[knowledge/identidad/README|Identidad de la empresa]]
+- [[knowledge/identidad/voz|Guía de voz]]
+- [[claude/habilidades/hecho-hipotesis-propuesta|Separar hecho, hipótesis y propuesta]]
+- [[knowledge/comercial/prospeccion|Especialista en prospección]]
+- [[docs/30-inventario-web|Inventario de la web interna (site/) frente a la web para clientes (N5)]]
+- [[web/varios/README|Web de Varios (en construcción)]]
+- [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
+- [[claude/habilidades/acta-reunion|Acta de reunión]]
+- [[web/varios/MARCA|Marca de la web de Varios (W1)]]
+- [[precedents/oficina/encargos/2026-11/2026-11-27-revision-semanal-del-plan-de-12-semanas-le3xy|Revisión semanal del plan de 12 semanas]]
+- [[claude/habilidades/decision-registro|Entrada de DECISIONS.md]]
+- [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
+- [[claude/habilidades/marca-varios|Voz y formato de Varios]]
+- [[knowledge/plantillas/ficha-kpi|KPI: <nombre>]]
+- [[claude/habilidades/plan-con-criterio|Plan con responsables y criterio]]
+- [[claude/habilidades/analisis-opciones|Análisis de opciones para decidir]]
+- [[claude/habilidades/ficha-metrica|Ficha de métrica]]
+- [[claude/habilidades/entrevista-descubrimiento|Entrevista de descubrimiento]]
+- [[web/README|Web para clientes (borrador)]]
+- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
+- [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
+- [[claude/instrucciones-proyecto|Instrucciones del proyecto "Varios · Cerebro" en Claude]]
+- [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
+- [[claude/habilidades/raid|Registro RAID]]
+- [[claude/habilidades/icp|Cliente ideal (ICP)]]
+- [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
+- [[claude/habilidades/linea-base|Línea base]]
+- [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
+- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
+- [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-27-ceo-digital-a-plan-y-seguimiento-mmdo1|CEO digital → Plan y seguimiento]]
+- [[claude/habilidades/financiacion-publica|Financiación pública y ventajas fiscales]]
 
 ## Especialistas
 
-- [[knowledge/procesos/automatizacion|Especialista en automatización]]
-- [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
-- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
+- [[knowledge/comercial/prospeccion|Especialista en prospección]]
 
 ## Habilidades
 
-- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
-- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
+- [[claude/habilidades/linea-base|Línea base]]
+- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
+- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
+- [[claude/habilidades/raid|Registro RAID]]
+- [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
+- [[claude/habilidades/financiacion-publica|Financiación pública y ventajas fiscales]]
+- [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/ISO-27001|ISO-27001 · ISO/IEC 27001:2022 (transición desde 2013 terminada el 31/10/2025)]]
-- [[knowledge/grafo/fuentes/OSS-N8N|OSS-N8N · n8n: Sustainable Use License]]
-- [[knowledge/grafo/fuentes/OWASP-LLM-2025|OWASP-LLM-2025 · OWASP Top 10 for LLM Applications 2025]]
-- [[knowledge/grafo/fuentes/AEPD-AGENTICA|AEPD-AGENTICA · Inteligencia artificial agéntica desde la perspectiva de protección de datos]]
-- [[knowledge/grafo/fuentes/OSS-CAMUNDA|OSS-CAMUNDA · Camunda 8: licencia para Self-Managed]]
-- [[knowledge/grafo/fuentes/OTEL-GENAI|OTEL-GENAI · OpenTelemetry: convenciones semánticas para IA generativa]]
-- [[knowledge/grafo/fuentes/IETF-IDEMPOTENCY|IETF-IDEMPOTENCY · The Idempotency-Key HTTP Header Field (borrador 07)]]
-- [[knowledge/grafo/fuentes/PG-RLS|PG-RLS · Recomendaciones de seguridad a nivel de fila para SaaS multicliente]]
-- [[knowledge/grafo/fuentes/DORA-DEVOPS|DORA-DEVOPS · Métricas DORA de entrega de software (DevOps Research and Assessment)]]
-- [[knowledge/grafo/fuentes/GOOGLE-SRE|GOOGLE-SRE · Site Reliability Engineering (libros de Google SRE)]]
-- [[knowledge/grafo/fuentes/NIST-AI-600-1|NIST-AI-600-1 · AI RMF: Generative Artificial Intelligence Profile (NIST AI 600-1)]]
-- [[knowledge/grafo/fuentes/OSS-LANGFUSE|OSS-LANGFUSE · Langfuse (observabilidad de LLM)]]
-- [[knowledge/grafo/fuentes/OSS-TEMPORAL|OSS-TEMPORAL · Temporal (motor de ejecución duradera)]]
-- [[knowledge/grafo/fuentes/TWELVE-FACTOR|TWELVE-FACTOR · The Twelve-Factor App]]
-- [[knowledge/grafo/fuentes/OSS-DOCLING|OSS-DOCLING · Docling (conversión de documentos)]]
-- [[knowledge/grafo/fuentes/OSS-PRESIDIO|OSS-PRESIDIO · Microsoft Presidio (detección y anonimización de datos personales)]]
-- [[knowledge/grafo/fuentes/OSS-PROMPTFOO|OSS-PROMPTFOO · promptfoo (evaluación y pruebas adversariales de LLM)]]
-- [[knowledge/grafo/fuentes/OSS-SPIFF|OSS-SPIFF · SpiffWorkflow (motor BPMN/DMN en Python)]]
+- [[knowledge/grafo/fuentes/MEDDICC|MEDDICC · MEDDIC/MEDDPICC: método de cualificación B2B]]
+- [[knowledge/grafo/fuentes/AGILE-MANIFESTO|AGILE-MANIFESTO · Manifesto for Agile Software Development]]
+- [[knowledge/grafo/fuentes/GOVUK-LENGUAJE-CLARO|GOVUK-LENGUAJE-CLARO · Use clear language (Writing to GOV.UK standards)]]
+- [[knowledge/grafo/fuentes/MAILCHIMP-VOZ|MAILCHIMP-VOZ · Voice and Tone · Mailchimp Content Style Guide]]
+- [[knowledge/grafo/fuentes/AEPD-GUIA-COOKIES|AEPD-GUIA-COOKIES · Guía sobre el uso de las cookies]]
+- [[knowledge/grafo/fuentes/LSSI-34-2002|LSSI-34-2002 · Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE)]]

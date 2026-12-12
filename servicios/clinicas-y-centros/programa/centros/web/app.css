@@ -1545,3 +1545,47 @@ body.socios main { max-width: 640px; padding: 16px; }
   .tabla-tickets tr .accion-al-pasar { visibility: hidden; }
   .tabla-tickets tr:hover .accion-al-pasar, .tabla-tickets tr:focus-within .accion-al-pasar { visibility: visible; }
 }
+
+/* Taller (T3): recepción del coche en la tablet. Botones grandes para el dedo; el color acompaña a la palabra. */
+dialog:has(.pantalla-recepcion) { width: min(980px, 98vw); }
+.pantalla-recepcion { display: grid; gap: 14px; }
+.cabecera-recepcion { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; }
+.cuenta-inspeccion { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.pastilla.bien { background: var(--ok-claro); color: var(--ok); }
+.pastilla.vigilar { background: var(--aviso-claro); color: var(--aviso); }
+.pastilla.cambiar { background: var(--peligro-claro); color: var(--peligro); }
+.bloque-recepcion { display: grid; gap: 10px; }
+.bloque-recepcion h3 { margin: 0; }
+.nivel-combustible { display: inline-grid; grid-template-columns: repeat(5, minmax(54px, 1fr)); gap: 4px; }
+.nivel-combustible .nivel { min-height: 48px; padding: 4px; border: 1px solid var(--linea); background: var(--papel); color: var(--tinta); font-weight: 500; font-size: .85rem; }
+.nivel-combustible .nivel.lleno { background: var(--acento-claro); border-color: var(--acento); color: var(--acento-tinta); }
+.nivel-combustible .nivel.elegido { background: var(--acento); color: #fff; }
+.nivel-combustible .nivel:disabled { opacity: 1; cursor: default; }
+.grupo-inspeccion h4 { margin: 8px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
+.lista-puntos { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.punto-inspeccion { display: grid; grid-template-columns: minmax(150px, 1.2fr) auto minmax(120px, 1fr) auto; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 10px; border-left: 4px solid transparent; }
+.punto-inspeccion:nth-child(odd) { background: var(--fondo); }
+.punto-inspeccion.bien { border-left-color: var(--ok); }
+.punto-inspeccion.vigilar { border-left-color: var(--aviso); }
+.punto-inspeccion.cambiar { border-left-color: var(--peligro); }
+.botones-punto { display: inline-flex; gap: 4px; }
+.botones-punto button { min-height: 44px; min-width: 76px; padding: 4px 10px; background: var(--papel); color: var(--tinta); border: 1px solid var(--linea); font-weight: 500; }
+.botones-punto button[aria-pressed="true"].bien { background: var(--ok); border-color: var(--ok); color: #fff; }
+.botones-punto button[aria-pressed="true"].vigilar { background: var(--aviso); border-color: var(--aviso); color: #fff; }
+.botones-punto button[aria-pressed="true"].cambiar { background: var(--peligro); border-color: var(--peligro); color: #fff; }
+.botones-punto button:disabled { cursor: default; opacity: .85; }
+.nota-punto { min-height: 40px; }
+.al-presupuesto summary { cursor: pointer; color: var(--acento-tinta); font-weight: 500; white-space: nowrap; }
+.fila-compacta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.fotos-recepcion { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.fotos-recepcion figure { margin: 0; display: grid; gap: 4px; }
+.foto-recepcion { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: var(--fondo); }
+.subir-foto input { flex: 1 1 220px; width: auto; }
+.subir-foto input[type=file] { flex: 0 1 260px; }
+.lista-ordenes li { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+@media (max-width: 860px) {
+  .cabecera-recepcion { grid-template-columns: auto minmax(0, 1fr); }
+  .cuenta-inspeccion { grid-column: 1 / -1; justify-content: flex-start; }
+  .punto-inspeccion { grid-template-columns: minmax(0, 1fr) auto; }
+  .punto-inspeccion .nota-punto, .punto-inspeccion .al-presupuesto, .punto-inspeccion > .pastilla { grid-column: 1 / -1; }
+}

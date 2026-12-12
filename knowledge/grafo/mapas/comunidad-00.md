@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 87
+miembros: 84
 cohesion: 0.08
 tags:
   - "mapa"
@@ -9,12 +9,11 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
-87 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+84 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
-- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
-- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
+- [[claude/habilidades/observabilidad|Observabilidad y alertas]]
 - [[claude/habilidades/integracion-continua|Integración continua]]
 - [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
 
@@ -87,18 +86,16 @@ tags:
 - [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
 - [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
 - [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
-- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
-- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
 - [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
 - [[claude/habilidades/ficha-integracion|Ficha de integración]]
 - [[claude/habilidades/icp|Cliente ideal (ICP)]]
-- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
 - [[claude/habilidades/integracion-continua|Integración continua]]
 - [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
 - [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
 - [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
 - [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
 - [[claude/habilidades/modelo-datos|Modelo de datos]]
+- [[claude/habilidades/observabilidad|Observabilidad y alertas]]
 - [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
 - [[claude/habilidades/revision-riesgo-ia|Revisión de riesgo de IA y datos]]
 - [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]

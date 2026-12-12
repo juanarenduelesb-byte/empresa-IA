@@ -3414,6 +3414,7 @@ function bloqueVehiculos(c) {
 async function vistaVehiculo(c, vehiculoId, caja, recargaLista) {
   const r = await api("GET", `/api/vehiculos/${vehiculoId}`);
   const v = r.vehiculo;
+  const abierta = r.ordenes.find((o) => o.con_recepcion && !["entregado", "anulada"].includes(o.estado));
   const cabecera = h("div", { class: "tarjeta cabecera-animal cabecera-vehiculo" },
     placa(v),
     h("div", { class: "datos-cabecera" },
@@ -3428,12 +3429,16 @@ async function vistaVehiculo(c, vehiculoId, caja, recargaLista) {
       h("p", { class: "tenue pequeno" }, "La ITV y la revisión se apuntan a mano: el programa no las calcula.")),
     h("div", { class: "acciones-cabecera" },
       h("button", { type: "button", class: "secundario", onclick: () => dialogoVehiculo(c, r, recargaLista) }, "Cambiar datos"),
+      tieneModulo("ordenes") && !v.baja && !abierta ? h("button", { type: "button", onclick: () => dialogoRecepcionNueva(v, recargaLista) }, "Recibir el coche") : null,
+      abierta ? h("button", { type: "button", onclick: intenta(() => pantallaRecepcion(abierta.id, recargaLista)) }, `Seguir con ${abierta.numero}`) : null,
       !v.baja ? h("button", { type: "button", class: "secundario", onclick: () => dialogoKm(v, null, recargaLista) }, "Apuntar kilómetros") : null,
       esGestion() && !v.baja ? h("button", { type: "button", class: "secundario", onclick: () => dialogoDueno(v, () => abreFicha(c.id)) }, "Cambiar de dueño") : null));
   const ordenes = h("div", { class: "tarjeta" }, h("h2", {}, "Órdenes de reparación"),
-    r.ordenes.length ? h("ul", { class: "lista-visitas" }, r.ordenes.map((o) => h("li", {}, h("strong", {}, `${o.numero} · ${fecha(o.entrada.slice(0, 10))}`),
-      h("span", { class: "tenue pequeno" }, ` ${o.estado_texto}${o.km_entrada !== null ? ` · ${km(o.km_entrada)}` : ""}${o.motivo ? ` · ${o.motivo}` : ""}${o.de_otro_dueno ? ` · de ${o.cliente}` : ""}`))))
-      : h("p", { class: "tenue" }, "Todavía no tiene órdenes. Las órdenes de reparación llegan en la próxima versión del taller."));
+    r.ordenes.length ? h("ul", { class: "lista-visitas lista-ordenes" }, r.ordenes.map((o) => h("li", {},
+      o.con_recepcion ? h("button", { type: "button", class: "enlace", onclick: intenta(() => pantallaRecepcion(o.id, recargaLista)) }, h("strong", {}, `${o.numero} · ${fecha(o.entrada.slice(0, 10))}`)) : h("strong", {}, `${o.numero} · ${fecha(o.entrada.slice(0, 10))}`),
+      h("span", { class: "tenue pequeno" }, ` ${o.estado_texto}${o.km_entrada !== null ? ` · ${km(o.km_entrada)}` : ""}${o.motivo ? ` · ${o.motivo}` : ""}${o.de_otro_dueno ? ` · de ${o.cliente}` : ""}`),
+      o.con_recepcion && !o.recepcion_firmada && o.estado !== "anulada" ? h("span", { class: "pastilla aviso" }, " Falta la firma") : null)))
+      : h("p", { class: "tenue" }, tieneModulo("ordenes") && !v.baja ? "Todavía no ha entrado al taller. Con «Recibir el coche» se abre su primera orden." : "Todavía no tiene órdenes."));
   const kms = h("div", { class: "tarjeta" }, h("div", { class: "cabecera-bloque" }, h("h2", {}, "Kilómetros"),
       !v.baja ? h("button", { type: "button", class: "pequeno", onclick: () => dialogoKm(v, null, recargaLista) }, "Apuntar") : null),
     r.kms.length ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets" },
@@ -3531,6 +3536,253 @@ function dialogoDueno(v, alGuardar) {
     estado.vehiculoElegido = v.id; estado.pestanaFicha = "sector"; abreFicha(cid);
   }));
   abreDialogo(form);
+}
+
+// ---------- taller: recepción del coche en la tablet (T3, TA2 y TA11) ----------
+// Abrir la recepción abre la orden: kilómetros, combustible y a qué viene. Después, la inspección con la plantilla
+// del taller, las fotos de lo que ya trae y la firma del cliente con el dedo. Firmada, ya no cambia.
+const RESULTADO_CLASE = { bien: "bien", vigilar: "vigilar", cambiar: "cambiar" };
+function nivelCombustible(valor, alElegir, soloVer = false) {
+  const nombres = ["En reserva", "1/4", "1/2", "3/4", "Lleno"];
+  const caja = h("div", { class: "nivel-combustible", role: "group", "aria-label": "Combustible o batería" });
+  const pinta = (v) => caja.replaceChildren(...nombres.map((t, i) => h("button", { type: "button", class: `nivel${v !== null && v !== undefined && i <= v ? " lleno" : ""}${i === v ? " elegido" : ""}`, "aria-pressed": String(i === v), disabled: soloVer, title: t,
+    onclick: () => { caja.valor = i; pinta(i); if (alElegir) alElegir(i); } }, h("span", {}, t))));
+  caja.valor = valor; pinta(valor);
+  return caja;
+}
+
+function dialogoRecepcionNueva(v, alAbrir) {
+  const nivel = nivelCombustible(null);
+  const ultimo = v.km ? `Última lectura: ${km(v.km.km)} el ${fecha(v.km.fecha)}` : "Sin lecturas anteriores";
+  const form = h("form", { class: "form-recepcion" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, "Recibir el coche"), h("h2", {}, v.descripcion))),
+    h("div", { class: "fila" },
+      h("label", {}, "Kilómetros del cuadro", h("input", { name: "km", inputmode: "numeric", autocomplete: "off", required: true, placeholder: v.km ? String(v.km.km) : "" }), h("span", { class: "tenue pequeno" }, ultimo)),
+      h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Entrega prevista"), campoFecha("entrega", "", { etiqueta: "Entrega prevista", vacia: true, desde: Number(hoyISO().slice(0, 4)), hasta: `${Number(hoyISO().slice(0, 4)) + 1}-12-31` }))),
+    h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Combustible o batería"), nivel),
+    h("label", {}, "A qué viene (lo que cuenta el cliente)", h("textarea", { name: "motivo", rows: 2, maxlength: 1000, required: true, placeholder: "Por ejemplo: ruido al frenar y revisión de los 120.000" })),
+    h("label", {}, "Nota de los kilómetros", h("input", { name: "nota_km", maxlength: 300, placeholder: "Solo si son menos que la última lectura (cuadro cambiado…)" })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, "Abrir la orden y seguir")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const n = Number(valor(form, "km").replace(/[.\s]/g, ""));
+    if (!Number.isInteger(n)) throw new Error("Kilómetros: escribe un número entero (por ejemplo, 125400).");
+    if (!valor(form, "motivo")) { form.elements.motivo.focus(); throw new Error("Escribe a qué viene el coche."); }
+    const r = await api("POST", `/api/vehiculos/${v.id}/recepcion`, { km: n, combustible: nivel.valor ?? null, motivo: valor(form, "motivo"), entrega_prevista: valor(form, "entrega") || null, nota_km: valor(form, "nota_km") || null });
+    avisa(`Orden ${r.orden.numero} abierta. Ahora, la inspección.`);
+    if (alAbrir) alAbrir();
+    pantallaRecepcion(r.id, alAbrir, r);
+  }));
+  abreDialogo(form);
+  form.elements.km.focus();
+}
+
+async function pantallaRecepcion(ordenId, alCambiar, ya) {
+  let r = ya || await api("GET", `/api/ordenes/${ordenId}/recepcion`);
+  const recarga = async (nuevo) => { r = nuevo || await api("GET", `/api/ordenes/${ordenId}/recepcion`); pinta(); if (alCambiar) alCambiar(); };
+  const caja = h("div", { class: "pantalla-recepcion" });
+  const zona = lienzoFirma();
+  const pinta = () => {
+    const o = r.orden, rec = r.recepcion, firmada = rec.firmada, anulada = o.estado === "anulada", cerrada = firmada || anulada;
+    const cab = h("div", { class: "cabecera-dialogo cabecera-recepcion" },
+      placa(r.vehiculo),
+      h("div", {}, h("span", { class: "tenue pequeno" }, `Orden ${o.numero} · ${o.estado_texto}${firmada ? ` · recepción firmada el ${fecha(rec.firmado_en.slice(0, 10))}` : ""}`),
+        h("h2", {}, `${r.vehiculo.marca} ${r.vehiculo.modelo}`), h("span", { class: "tenue" }, `${r.cliente.nombre} ${r.cliente.apellidos || ""}`.trim())),
+      h("div", { class: "cuenta-inspeccion", "aria-label": "Resumen de la inspección" },
+        ["bien", "vigilar", "cambiar"].map((k) => h("span", { class: `pastilla ${RESULTADO_CLASE[k]}` }, `${r.cuenta[k]} ${r.resultados[k].toLowerCase()}`)),
+        r.cuenta.sin_revisar ? h("span", { class: "pastilla gris" }, `${r.cuenta.sin_revisar} sin revisar`) : null));
+    // 1. Datos de la entrada
+    const nivel = nivelCombustible(o.combustible_cuartos, null, cerrada);
+    const datos = h("form", { class: "tarjeta bloque-recepcion" },
+      h("h3", {}, "1. Entrada"),
+      h("div", { class: "fila" },
+        h("label", {}, "Kilómetros", h("input", { name: "km", inputmode: "numeric", value: String(o.km_entrada), disabled: cerrada })),
+        h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Combustible o batería"), nivel)),
+      h("label", {}, "A qué viene", h("textarea", { name: "motivo", rows: 2, maxlength: 1000, disabled: cerrada }, o.motivo || "")),
+      h("div", { class: "fila" },
+        h("label", {}, "Lo que deja en el coche", h("input", { name: "objetos", maxlength: 500, value: rec.objetos || "", disabled: cerrada, placeholder: "Silla infantil, gafas de sol, llave de la rueda…" })),
+        h("label", {}, "Observaciones", h("input", { name: "observaciones", maxlength: 2000, value: rec.observaciones || "", disabled: cerrada, placeholder: "Opcional" }))),
+      !cerrada ? h("div", { class: "acciones" }, h("button", { type: "submit", class: "secundario" }, "Guardar la entrada")) : null);
+    datos.addEventListener("submit", intenta(async (ev) => {
+      ev.preventDefault();
+      const cambio = { combustible: nivel.valor ?? null, motivo: valor(datos, "motivo"), objetos: valor(datos, "objetos") || null, observaciones: valor(datos, "observaciones") || null };
+      const n = Number(valor(datos, "km").replace(/[.\s]/g, ""));
+      if (!Number.isInteger(n)) throw new Error("Kilómetros: escribe un número entero.");
+      if (n !== o.km_entrada) cambio.km = n;
+      await recarga(await api("PATCH", `/api/ordenes/${ordenId}/recepcion`, cambio)); avisa("Entrada guardada.");
+    }));
+    // 2. Inspección con la plantilla del taller
+    const grupos = [];
+    for (const p of r.puntos) { if (!grupos.length || grupos[grupos.length - 1][0] !== p.grupo) grupos.push([p.grupo, []]); grupos[grupos.length - 1][1].push(p); }
+    const filaPunto = (p) => {
+      const nota = h("input", { class: "nota-punto", maxlength: 300, value: p.nota || "", placeholder: "Nota", "aria-label": `Nota de ${p.nombre}`, disabled: cerrada });
+      const marca = intenta(async (resultado) => recarga(await api("PUT", `/api/ordenes/${ordenId}/recepcion/puntos/${p.id}`, { resultado, nota: nota.value.trim() || null })));
+      nota.addEventListener("change", () => marca(p.resultado));
+      const botones = h("div", { class: "botones-punto", role: "group", "aria-label": p.nombre }, ["bien", "vigilar", "cambiar"].map((k) =>
+        h("button", { type: "button", class: `${RESULTADO_CLASE[k]}`, "aria-pressed": String(p.resultado === k), disabled: cerrada,
+          onclick: () => marca(p.resultado === k ? null : k) }, r.resultados[k])));
+      const alPresupuesto = p.resultado === "cambiar" && !anulada
+        ? (p.en_presupuesto ? h("span", { class: "pastilla conf" }, "En el presupuesto") : botonPresupuesto(p))
+        : null;
+      return h("li", { class: `punto-inspeccion${p.resultado ? " " + RESULTADO_CLASE[p.resultado] : ""}` },
+        h("span", { class: "nombre-punto" }, p.nombre), botones, nota, alPresupuesto);
+    };
+    const botonPresupuesto = (p) => {
+      const sel = h("select", { "aria-label": `Servicio para ${p.nombre}` }, h("option", { value: "" }, "Sin servicio: por horas"),
+        r.servicios.map((sv) => h("option", { value: sv.id }, `${sv.nombre} · ${euros(sv.precio_cent)}`)));
+      const horas = h("input", { class: "corto", inputmode: "decimal", placeholder: "Horas", "aria-label": "Horas de mano de obra" });
+      sel.addEventListener("change", () => { horas.hidden = !!sel.value; });
+      const d = h("details", { class: "al-presupuesto" }, h("summary", {}, "Al presupuesto"),
+        h("div", { class: "fila-compacta" }, sel, horas, h("button", { type: "button", class: "pequeno", onclick: intenta(async () => {
+          const cuerpo = {};
+          if (sel.value) cuerpo.servicio_id = Number(sel.value);
+          else {
+            const hh = Number(horas.value.replace(",", "."));
+            if (!(hh > 0)) { horas.focus(); throw new Error("Elige un servicio o escribe las horas (por ejemplo, 1,5)."); }
+            cuerpo.mano_obra_decimas = Math.round(hh * 10);
+          }
+          await recarga((await api("POST", `/api/ordenes/${ordenId}/recepcion/puntos/${p.id}/presupuesto`, cuerpo)));
+          avisa(`«${p.nombre}» pasa al presupuesto.`);
+        }) }, "Pasar")));
+      return d;
+    };
+    const inspeccion = h("div", { class: "tarjeta bloque-recepcion" }, h("h3", {}, "2. Inspección"),
+      h("p", { class: "tenue pequeno" }, "Toca «bien», «vigilar» o «cambiar» en cada punto. Lo que quede sin tocar sale como «sin revisar». Lo que está en «cambiar» pasa al presupuesto con un toque."),
+      grupos.map(([g, lista]) => h("section", { class: "grupo-inspeccion" }, h("h4", {}, g), h("ul", { class: "lista-puntos" }, lista.map(filaPunto)))));
+    // 3. Fotos de lo que ya trae
+    const entrada = h("input", { type: "file", accept: "image/jpeg,image/png,image/webp", capture: "environment", "aria-label": "Hacer o elegir una foto" });
+    const zonaFoto = h("input", { maxlength: 60, placeholder: "Dónde: puerta trasera izquierda, paragolpes…", "aria-label": "Zona de la foto" });
+    const subir = intenta(async () => {
+      const archivo = entrada.files[0];
+      if (!archivo) throw new Error("Haz o elige una foto.");
+      const contenido = await reducirImagen(archivo);
+      await recarga(await api("POST", `/api/ordenes/${ordenId}/fotos`, { contenido_base64: contenido, zona: zonaFoto.value.trim() || null }));
+      entrada.value = ""; zonaFoto.value = ""; avisa("Foto guardada.");
+    });
+    const fotos = h("div", { class: "tarjeta bloque-recepcion" }, h("h3", {}, "3. Fotos de cómo llega"),
+      r.fotos.length ? h("div", { class: "fotos-recepcion" }, r.fotos.map((f, i) => h("figure", {},
+        imagenProtegida(`/api/ordenes/${ordenId}/fotos/${f.id}`, `Foto ${i + 1}${f.zona ? ": " + f.zona : ""}`, "foto-recepcion"),
+        h("figcaption", { class: "pequeno" }, `${i + 1}. ${f.zona || "Sin zona"}`),
+        !cerrada ? h("button", { type: "button", class: "enlace pequeno", onclick: intenta(async () => {
+          if (!(await confirma(`¿Quitar la foto ${i + 1}?`, [f.zona ? `${f.zona}.` : "Sin zona.", "Todavía no está firmada: no sale en el documento."], "Quitar la foto", true))) return;
+          await recarga(await api("DELETE", `/api/ordenes/${ordenId}/fotos/${f.id}`));
+        }) }, "Quitar") : null)))
+        : h("p", { class: "tenue" }, cerrada ? "Entró sin fotos." : "Sin fotos. Haz una de cada golpe o arañazo que ya traiga: así nadie discute después."),
+      !cerrada ? h("div", { class: "fila-compacta subir-foto" }, entrada, zonaFoto, h("button", { type: "button", class: "secundario", onclick: subir }, "Guardar la foto")) : null);
+    // Para el presupuesto (T4 lo convierte en el presupuesto con su contenido legal)
+    const trabajos = r.trabajos.length ? h("div", { class: "tarjeta bloque-recepcion" }, h("h3", {}, "Para el presupuesto"),
+      h("ul", { class: "lista-visitas" }, r.trabajos.map((t) => h("li", { class: t.estado === "rechazado" ? "retirado" : null }, h("strong", {}, t.descripcion),
+        h("span", { class: "tenue pequeno" }, ` ${t.mano_obra_decimas ? `${String(t.mano_obra_decimas / 10).replace(".", ",")} h · ` : ""}${euros(t.precio_cent)} · ${t.estado}`)))),
+      h("p", { class: "tenue pequeno" }, "Son propuestas: el presupuesto que firma el cliente se hace aparte.")) : null;
+    // 4. Firma
+    const noFirma = h("input", { type: "checkbox" });
+    const motivo = h("input", { maxlength: 300, placeholder: "Por ejemplo: lo trae la grúa; el cliente firma al recogerlo" });
+    const etiquetaMotivo = h("label", { hidden: true }, "Por qué no firma (sale en el documento)", motivo);
+    noFirma.addEventListener("change", () => { etiquetaMotivo.hidden = !noFirma.checked; zona.hidden = noFirma.checked; });
+    const firma = firmada
+      ? h("div", { class: "tarjeta bloque-recepcion firmada" }, h("h3", {}, "4. Firma"),
+        h("p", {}, rec.con_firma ? `✍ Firmada por el cliente el ${fecha(rec.firmado_en.slice(0, 10))} a las ${rec.firmado_en.slice(11, 16)}.` : `Sin firma del cliente: ${rec.sin_firma_motivo}.`),
+        h("button", { type: "button", onclick: intenta(async () => verDocumentoRecepcion(await api("GET", `/api/ordenes/${ordenId}/recepcion/documento`), () => pantallaRecepcion(ordenId, alCambiar))) }, "Ver el documento firmado"))
+      : anulada ? null
+        : h("div", { class: "tarjeta bloque-recepcion" }, h("h3", {}, "4. Firma del cliente"),
+          h("p", { class: "tenue pequeno" }, `El cliente firma que el coche entra como dice esta pantalla. Se guardan la fecha, la hora, quién lo recibe (${estado.yo.nombre}) y la huella de cada foto. Después ya no se cambia.`),
+          zona, h("div", { class: "fila-compacta" }, h("button", { type: "button", class: "enlace", onclick: () => zona.lienzo.borrar() }, "Borrar y repetir"),
+            h("label", { class: "casilla" }, noFirma, "El cliente no está para firmar")), etiquetaMotivo,
+          h("div", { class: "acciones" }, h("button", { type: "button", onclick: intenta(async () => {
+            const cuerpo = {};
+            if (noFirma.checked) {
+              if (motivo.value.trim().length < 5) { motivo.focus(); throw new Error("Escribe por qué no firma el cliente."); }
+              cuerpo.sin_firma_motivo = motivo.value.trim();
+            } else {
+              if (zona.lienzo.trazos < 5) throw new Error("Falta la firma del cliente.");
+              cuerpo.firma_png_base64 = zona.lienzo.toDataURL("image/png");
+            }
+            if (r.cuenta.sin_revisar && !(await confirma(`¿Firmar con ${plural(r.cuenta.sin_revisar, "punto", "puntos")} sin revisar?`, ["Salen en el documento como «sin revisar».", "Después ya no se pueden marcar."], "Firmar igualmente"))) return;
+            const doc = await api("POST", `/api/ordenes/${ordenId}/recepcion/firma`, cuerpo);
+            avisa("Recepción firmada y guardada.");
+            if (alCambiar) alCambiar();
+            verDocumentoRecepcion(doc, () => pantallaRecepcion(ordenId, alCambiar));
+          }) }, "Firmar la recepción")));
+    caja.replaceChildren(...limpia([cab,
+      anulada ? h("p", { class: "alerta" }, "Esta orden está anulada.") : null,
+      datos, inspeccion, fotos, trabajos, firma,
+      h("div", { class: "acciones no-imprimir" },
+        esGestion() && o.estado === "recepcion" ? h("button", { type: "button", class: "secundario peligro-suave", onclick: () => dialogoAnularOrden(o, () => pantallaRecepcion(ordenId, alCambiar)) }, "Anular la orden") : null,
+        h("span", { class: "hueco-acciones" }),
+        h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, cerrada ? "Cerrar" : "Seguir después"))]));
+  };
+  pinta();
+  abreDialogo(caja);
+}
+
+function verDocumentoRecepcion(x, volver) {
+  const centro = estado.cat.centro;
+  abreDialogo(h("article", { class: "documento-factura documento-consentimiento documento-recepcion" },
+    h("div", { class: "cabecera-doc" },
+      h("div", { class: "emisor" }, h("strong", {}, centro.nombre), centro.nif ? h("span", {}, "NIF " + centro.nif) : null, centro.direccion ? h("span", {}, centro.direccion) : null),
+      h("div", { class: "titulo-factura" }, h("span", { class: "tenue" }, "Recepción del vehículo"), h("strong", {}, `Orden ${x.numero}`), h("span", {}, fechaHora(x.firmado_en)))),
+    h("div", { class: "texto-firmado" }, x.documento),
+    x.firma ? h("div", { class: "bloque-firma" }, h("img", { class: "firma", src: x.firma, alt: "Firma del cliente" }),
+      h("div", { class: "pie-firma" }, h("span", {}, `Firmado con el dedo en la tablet el ${fecha(x.firmado_en.slice(0, 10))} a las ${x.firmado_en.slice(11, 19)}`)))
+      : h("p", { class: "alerta" }, `Sin firma del cliente: ${x.sin_firma_motivo}.`),
+    h("p", { class: `huella ${x.integro ? "integra" : "rota"}` },
+      x.integro ? "✓ Comprobado: el texto, la firma y las fotos son los mismos que el día de la recepción." : "⚠ Las huellas no cuadran: el documento, la firma o alguna foto han cambiado después de firmar.",
+      h("span", { class: "codigo" }, ` Huella SHA-256 del texto: ${x.documento_sha256}`))),
+  h("div", { class: "acciones no-imprimir" },
+    volver ? h("button", { type: "button", class: "secundario", onclick: volver }, "Volver a la orden") : null,
+    h("span", { class: "hueco-acciones" }),
+    h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF"),
+    h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
+}
+
+function dialogoAnularOrden(o, volver) {
+  const form = h("form", {},
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, "Anular la orden"), h("h2", {}, o.numero))),
+    h("p", { class: "tenue pequeno" }, "La orden no se borra: queda anulada con el motivo y quién lo hizo. Los kilómetros apuntados se quedan en la ficha del coche."),
+    h("label", {}, "Por qué se anula", h("input", { name: "nota", required: true, minlength: 5, maxlength: 300, placeholder: "Por ejemplo: abierta en el coche equivocado" })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: volver }, "Volver"), h("button", { type: "submit", class: "peligro" }, "Anular")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    await api("POST", `/api/ordenes/${o.id}/anular`, { nota: valor(form, "nota") });
+    avisa(`Orden ${o.numero} anulada.`); volver();
+  }));
+  abreDialogo(form);
+  form.elements.nota.focus();
+}
+
+// Gestión › Inspección (jefe de taller): los puntos de la plantilla. Cambiarla no cambia las recepciones hechas.
+async function vistaInspeccion() {
+  const r = await api("GET", "/api/recepcion/plantilla?todos=true");
+  const caja = h("div", { class: "tarjeta" });
+  const pinta2 = (lista) => {
+    const grupos = [...new Set(lista.map((p) => p.grupo))];
+    const nueva = h("form", { class: "fila" },
+      h("label", {}, "Grupo", h("input", { name: "grupo", required: true, maxlength: 40, list: "grupos-inspeccion", placeholder: "Frenos, Luces…" }), h("datalist", { id: "grupos-inspeccion" }, grupos.map((g) => h("option", { value: g })))),
+      h("label", {}, "Punto", h("input", { name: "nombre", required: true, maxlength: 80 })),
+      h("div", { class: "acciones" }, h("button", { type: "submit" }, "Añadir")));
+    nueva.addEventListener("submit", intenta(async (ev) => {
+      ev.preventDefault();
+      const res = await api("POST", "/api/recepcion/plantilla", { grupo: valor(nueva, "grupo"), nombre: valor(nueva, "nombre") });
+      avisa("Punto añadido."); pinta2(res.puntos);
+    }));
+    caja.replaceChildren(...limpia([h("h2", {}, "Inspección de la recepción"),
+      h("p", { class: "tenue" }, "Los puntos que se revisan al recibir cada coche. Cambiarlos no cambia las recepciones ya hechas."),
+      r.nota ? h("p", { class: "tenue pequeno" }, r.nota) : null,
+      grupos.map((g) => h("section", { class: "grupo-inspeccion" }, h("h3", {}, g),
+        h("table", { class: "tabla-tickets tabla-gestion" }, h("tbody", {}, lista.filter((p) => p.grupo === g).map((p) => {
+          const nombre = h("input", { value: p.nombre, maxlength: 80, "aria-label": `Nombre del punto ${p.nombre}` });
+          return h("tr", { class: p.activo ? null : "retirado" },
+            h("td", {}, h("div", { class: "acciones-fila" }, nombre, h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => {
+              const res = await api("PATCH", `/api/recepcion/plantilla/${p.id}`, { nombre: nombre.value }); avisa("Guardado."); pinta2(res.puntos);
+            }) }, "Guardar"), p.ejemplo ? h("span", { class: "pastilla aviso" }, "Ejemplo") : null)),
+            h("td", {}, h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => {
+              const res = await api("PATCH", `/api/recepcion/plantilla/${p.id}`, { activo: !p.activo }); pinta2(res.puntos);
+            }) }, p.activo ? "Retirar" : "Volver a usar")));
+        }))))),
+      h("h3", {}, "Añadir un punto"), nueva]));
+  };
+  pinta2(r.puntos);
+  return caja;
 }
 
 // Gestión › Vacunas y desparasitaciones (solo dirección): las pautas de la cartilla con su intervalo. Las del perfil
@@ -4128,6 +4380,7 @@ async function pintaGestion() {
   if (dir) pestanas.push(["horario", "Horario y festivos"], ["salas", mayus(sala.plural) + (tieneModulo("quirofano") ? " y quirófano" : "")]);
   if (dir && tieneModulo("consentimientos")) pestanas.push(["consentimientos", "Consentimientos"]);
   if (dir && tieneModulo("cartilla")) pestanas.push(["cartilla", "Vacunas y desparasitaciones"]);
+  if (dir && tieneModulo("ordenes")) pestanas.push(["inspeccion", "Inspección"]);
   if (tieneModulo("avisos") && esGestion()) pestanas.push(["avisos", "Avisos"]);
   if (tieneModulo("comisiones")) pestanas.push(["comisiones", dir ? "Comisiones" : "Mis comisiones"]);
   if (tieneModulo("ejercicios") && esClinico()) pestanas.push(["ejercicios", "Ejercicios"]);
@@ -4146,7 +4399,7 @@ async function pintaGestion() {
     horario: () => vistaHorario(g, recarga), salas: () => vistaSalas(g, recarga), consentimientos: () => vistaPlantillas(recarga),
     avisos: () => vistaAvisos(recarga), comisiones: () => bloqueComisiones(), copias: () => vistaCopias(),
     importar: () => vistaImportar(), tablets: () => vistaTablets(), ejercicios: () => vistaEjercicios(),
-    cartilla: () => vistaPautas(),
+    cartilla: () => vistaPautas(), inspeccion: () => vistaInspeccion(),
   };
   pinta(cabecera, barra, await vistas[estado.pestanaGestion]());
   // En la tablet la barra se desliza: que la pestaña abierta se vea siempre.

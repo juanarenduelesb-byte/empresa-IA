@@ -334,7 +334,9 @@ def ficha(conn: sqlite3.Connection, vehiculo_id: int, hoy: date) -> dict:
         d["hasta"] = duenos[i + 1]["desde"] if i + 1 < len(duenos) else None
     ordenes = [dict(f) for f in conn.execute(
         "SELECT o.id, o.numero, o.estado, o.entrada, o.km_entrada, o.motivo, o.cliente_id,"
-        " TRIM(c.nombre || ' ' || IFNULL(c.apellidos, '')) AS cliente FROM orden o"
+        " TRIM(c.nombre || ' ' || IFNULL(c.apellidos, '')) AS cliente,"
+        " EXISTS (SELECT 1 FROM recepcion r WHERE r.orden_id = o.id) AS con_recepcion,"
+        " (SELECT r.firmado_en FROM recepcion r WHERE r.orden_id = o.id) AS recepcion_firmada FROM orden o"
         " JOIN cliente c ON c.id = o.cliente_id WHERE o.vehiculo_id = ? ORDER BY o.entrada DESC, o.id DESC",
         (vehiculo_id,))]
     for o in ordenes:

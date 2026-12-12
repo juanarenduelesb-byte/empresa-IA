@@ -55,6 +55,7 @@ from . import (
     perfiles,
     planes,
     qr,
+    recepcion,
     revisiones,
     sepa_esquema,
     sesiones,
@@ -508,6 +509,63 @@ class KmNuevo(_Entrada):
     fecha: str | None = Field(default=None, max_length=10)
     nota: str | None = Field(default=None, max_length=300)
     corrige_id: int | None = None
+
+
+class RecepcionNueva(_Entrada):
+    km: int
+    combustible: int | None = Field(default=None, ge=0, le=4)
+    motivo: str = Field(max_length=1000)
+    entrega_prevista: str | None = Field(default=None, max_length=16)
+    nota_km: str | None = Field(default=None, max_length=300)
+    cita_id: int | None = None
+
+
+class RecepcionCambio(_Entrada):
+    km: int | None = None
+    nota_km: str | None = Field(default=None, max_length=300)
+    combustible: int | None = Field(default=None, ge=0, le=4)
+    motivo: str | None = Field(default=None, max_length=1000)
+    entrega_prevista: str | None = Field(default=None, max_length=16)
+    objetos: str | None = Field(default=None, max_length=500)
+    observaciones: str | None = Field(default=None, max_length=2000)
+
+
+class PuntoMarca(_Entrada):
+    resultado: Literal["bien", "vigilar", "cambiar"] | None = None
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class FotoOrden(_Entrada):
+    contenido_base64: str = Field(max_length=12 * 1024 * 1024)
+    zona: str | None = Field(default=None, max_length=60)
+    nota: str | None = Field(default=None, max_length=300)
+    recepcion_punto_id: int | None = None
+
+
+class FirmaRecepcion(_Entrada):
+    firma_png_base64: str | None = Field(default=None, max_length=500_000)
+    sin_firma_motivo: str | None = Field(default=None, max_length=300)
+
+
+class PuntoAlPresupuesto(_Entrada):
+    servicio_id: int | None = None
+    descripcion: str | None = Field(default=None, max_length=300)
+    mano_obra_decimas: int | None = Field(default=None, ge=1, le=400)
+    precio_cent: int | None = Field(default=None, ge=0, le=100_000_000)
+
+
+class PuntoPlantilla(_Entrada):
+    grupo: str = Field(max_length=40)
+    nombre: str = Field(max_length=80)
+
+
+class PuntoPlantillaCambio(_Entrada):
+    nombre: str | None = Field(default=None, max_length=80)
+    activo: bool | None = None
+
+
+class AnularOrden(_Entrada):
+    nota: str = Field(max_length=300)
 
 
 class DuenoNuevo(_Entrada):
@@ -2980,6 +3038,154 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             clientes.registrar_acceso(conn, s.persona_id, anterior, "cambiar")
             clientes.registrar_acceso(conn, s.persona_id, datos.cliente_id, "cambiar")
         return _vehiculo_completo(conn, vehiculo_id)
+
+    # --- Taller (T3, TA2 y TA11): recepción del coche en la tablet ---
+    # Todo el equipo recibe coches (recepción, jefe de taller y el mecánico que sale a por él): abre la orden, hace la
+    # inspección, las fotos y recoge la firma. La plantilla de inspección la cambia el jefe de taller (dirección).
+    # Todo deja rastro en los accesos de la ficha del dueño.
+
+    def _orden_de(conn: sqlite3.Connection, orden_id: int) -> int:
+        f = conn.execute("SELECT cliente_id FROM orden WHERE id = ?", (orden_id,)).fetchone()
+        if not f:
+            raise NoEncontrado(f"No existe la orden {orden_id}.")
+        return f["cliente_id"]
+
+    def _recepcion_vista(conn: sqlite3.Connection, orden_id: int) -> dict:
+        return {**recepcion.ver(conn, orden_id), "servicios": [dict(f) for f in conn.execute(
+            "SELECT id, nombre, mano_obra_decimas, precio_cent FROM servicio WHERE activo = 1 ORDER BY nombre")]}
+
+    @app.get("/api/recepcion/plantilla")
+    def ver_plantilla_inspeccion(s: Ses, conn: Conn, todos: bool = False):
+        perfil = modulo("ordenes")
+        with db.transaccion(conn):
+            recepcion.asegurar_plantilla(conn, perfil, datetime.fromisoformat(_ahora()))
+        return {"puntos": recepcion.puntos(conn, todos=todos and s.rol == "admin"),
+                "nota": perfil.nota_inspeccion}
+
+    @app.post("/api/recepcion/plantilla", status_code=201)
+    def nuevo_punto_inspeccion(datos: PuntoPlantilla, s: Ses, conn: Conn):
+        perfil = modulo("ordenes")
+        direccion(s)
+        with db.transaccion(conn):
+            recepcion.asegurar_plantilla(conn, perfil, datetime.fromisoformat(_ahora()))
+            pid = recepcion.nuevo_punto(conn, datos.grupo, datos.nombre, datetime.fromisoformat(_ahora()))
+        return {"id": pid, "puntos": recepcion.puntos(conn, todos=True)}
+
+    @app.patch("/api/recepcion/plantilla/{punto_id}")
+    def cambiar_punto_inspeccion(punto_id: int, datos: PuntoPlantillaCambio, s: Ses, conn: Conn):
+        modulo("ordenes")
+        direccion(s)
+        with db.transaccion(conn):
+            recepcion.cambiar_punto(conn, punto_id, nombre=datos.nombre, activo=datos.activo)
+        return {"puntos": recepcion.puntos(conn, todos=True)}
+
+    @app.get("/api/recepciones")
+    def ver_recepciones(s: Ses, conn: Conn):
+        """Coches que siguen en recepción (para retomarlos desde la tablet). Solo matrícula, coche y dueño."""
+        modulo("ordenes")
+        return {"recepciones": recepcion.en_recepcion(conn)}
+
+    @app.post("/api/vehiculos/{vehiculo_id}/recepcion", status_code=201)
+    def nueva_recepcion(vehiculo_id: int, datos: RecepcionNueva, s: Ses, conn: Conn):
+        perfil = modulo("ordenes")
+        cliente_id = _vehiculo_de(conn, vehiculo_id)
+        with db.transaccion(conn):
+            oid = recepcion.abrir(conn, vehiculo_id, s.persona_id, perfil, datos.km, datos.combustible, datos.motivo,
+                                  datos.entrega_prevista, datos.nota_km, datos.cita_id,
+                                  momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": oid, **_recepcion_vista(conn, oid)}
+
+    @app.get("/api/ordenes/{orden_id}/recepcion")
+    def ver_recepcion(orden_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
+        return _recepcion_vista(conn, orden_id)
+
+    @app.patch("/api/ordenes/{orden_id}/recepcion")
+    def cambiar_recepcion(orden_id: int, datos: RecepcionCambio, s: Ses, conn: Conn):
+        modulo("ordenes")
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            recepcion.cambiar(conn, orden_id, s.persona_id, datos.model_dump(exclude_unset=True),
+                              momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _recepcion_vista(conn, orden_id)
+
+    @app.put("/api/ordenes/{orden_id}/recepcion/puntos/{punto_id}")
+    def marcar_punto(orden_id: int, punto_id: int, datos: PuntoMarca, s: Ses, conn: Conn):
+        modulo("ordenes")
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            recepcion.marcar(conn, orden_id, punto_id, datos.resultado, s.persona_id, datos.nota,
+                             momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _recepcion_vista(conn, orden_id)
+
+    @app.post("/api/ordenes/{orden_id}/recepcion/puntos/{punto_id}/presupuesto", status_code=201)
+    def punto_al_presupuesto(orden_id: int, punto_id: int, datos: PuntoAlPresupuesto, s: Ses, conn: Conn):
+        modulo("ordenes")
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            tid = recepcion.al_presupuesto(conn, orden_id, punto_id, s.persona_id, datos.servicio_id,
+                                           datos.descripcion, datos.mano_obra_decimas, datos.precio_cent,
+                                           momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": tid, **_recepcion_vista(conn, orden_id)}
+
+    @app.post("/api/ordenes/{orden_id}/fotos", status_code=201)
+    def subir_foto_orden(orden_id: int, datos: FotoOrden, s: Ses, conn: Conn):
+        modulo("ordenes")
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            fid = recepcion.foto(conn, carpeta(), orden_id, datos.contenido_base64, s.persona_id, datos.zona,
+                                 datos.nota, datos.recepcion_punto_id, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": fid, **_recepcion_vista(conn, orden_id)}
+
+    @app.get("/api/ordenes/{orden_id}/fotos/{foto_id}")
+    def bajar_foto_orden(orden_id: int, foto_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        cliente_id = _orden_de(conn, orden_id)
+        fila, contenido = recepcion.leer_foto(conn, carpeta(), orden_id, foto_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return Response(contenido, media_type=fila["mime"],
+                        headers={"Content-Disposition": f'inline; filename="orden-{orden_id}-foto-{foto_id}"'})
+
+    @app.delete("/api/ordenes/{orden_id}/fotos/{foto_id}")
+    def quitar_foto_orden(orden_id: int, foto_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            recepcion.quitar_foto(conn, orden_id, foto_id)
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _recepcion_vista(conn, orden_id)
+
+    @app.post("/api/ordenes/{orden_id}/recepcion/firma", status_code=201)
+    def firmar_recepcion(orden_id: int, datos: FirmaRecepcion, s: Ses, conn: Conn):
+        modulo("ordenes")
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            recepcion.firmar(conn, orden_id, s.persona_id, datos.firma_png_base64, datos.sin_firma_motivo,
+                             momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return recepcion.documento(conn, orden_id, carpeta_archivos and Path(carpeta_archivos))
+
+    @app.get("/api/ordenes/{orden_id}/recepcion/documento")
+    def documento_recepcion(orden_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
+        return recepcion.documento(conn, orden_id, carpeta_archivos and Path(carpeta_archivos))
+
+    @app.post("/api/ordenes/{orden_id}/anular")
+    def anular_orden(orden_id: int, datos: AnularOrden, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            recepcion.anular(conn, orden_id, s.persona_id, datos.nota, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _recepcion_vista(conn, orden_id)
 
     # --- Importar y exportar (C1): solo dirección ---
 

@@ -126,6 +126,20 @@ class ClaseEjemplo(_Estricto):
         return v
 
 
+class PuntoInspeccion(_Estricto):
+    """Punto de la inspección de la recepción del taller (T3, TA11): un ejemplo que cada taller cambia."""
+    grupo: str = Field(min_length=1, max_length=40)
+    nombre: str = Field(min_length=1, max_length=80)
+    ejemplo: bool
+
+    @field_validator("ejemplo")
+    @classmethod
+    def _solo_ejemplo(cls, v: bool) -> bool:
+        if not v:
+            raise ValueError("Un perfil solo trae puntos de inspección de ejemplo: ejemplo tiene que ser true")
+        return v
+
+
 class Roles(_Estricto):
     """Cómo se llama cada rol en el sector (T1: en el taller, «Jefe de taller», «Recepción» y «Mecánico»).
 
@@ -160,6 +174,9 @@ class Perfil(_Estricto):
     # Taller (T1): precio por hora de la mano de obra de ejemplo; el precio de cada servicio sale de sus horas.
     precio_hora_cent: int | None = Field(default=None, gt=0, le=100_000)
     precio_hora_ejemplo: bool | None = None
+    # Taller (T3, TA11): plantilla de ejemplo de la inspección en la recepción; cada taller la cambia en Gestión.
+    inspeccion: list[PuntoInspeccion] = []
+    nota_inspeccion: str | None = None
 
     @model_validator(mode="after")
     def _consentimientos_conocidos(self):
@@ -180,6 +197,12 @@ class Perfil(_Estricto):
                              " (precio_hora_cent y precio_hora_ejemplo: true).")
         if not con_horas and self.precio_hora_cent is not None:
             raise ValueError("Solo un perfil con órdenes de reparación lleva precio por hora.")
+        if con_horas and not self.inspeccion:
+            raise ValueError("Un perfil con órdenes de reparación trae una plantilla de inspección de ejemplo.")
+        if not con_horas and self.inspeccion:
+            raise ValueError("Solo un perfil con órdenes de reparación lleva plantilla de inspección.")
+        if len({(p.grupo, p.nombre) for p in self.inspeccion}) != len(self.inspeccion):
+            raise ValueError("La plantilla de inspección repite un punto.")
         for s in self.servicios:
             if con_horas and s.horas_mano_obra is None:
                 raise ValueError(f"El servicio «{s.nombre}» no dice sus horas de mano de obra.")

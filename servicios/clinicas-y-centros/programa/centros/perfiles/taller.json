@@ -37,5 +37,31 @@
     {"clave": "empresa_flota", "etiqueta": "Empresa o flota (si trae coches de empresa)", "tipo": "texto"}
   ],
   "modulos": ["agenda", "clientes", "caja", "stock", "consentimientos", "avisos", "vehiculos", "ordenes"],
-  "consentimientos": ["Comunicaciones comerciales"]
+  "consentimientos": ["Comunicaciones comerciales"],
+  "nota_inspeccion": "Puntos de inspección de ejemplo. Cada taller pone los suyos en Gestión › Inspección.",
+  "inspeccion": [
+    {"grupo": "Exterior", "nombre": "Carrocería (golpes y arañazos)", "ejemplo": true},
+    {"grupo": "Exterior", "nombre": "Lunas y retrovisores", "ejemplo": true},
+    {"grupo": "Exterior", "nombre": "Escobillas", "ejemplo": true},
+    {"grupo": "Luces", "nombre": "Luces delanteras", "ejemplo": true},
+    {"grupo": "Luces", "nombre": "Luces traseras y de freno", "ejemplo": true},
+    {"grupo": "Luces", "nombre": "Intermitentes", "ejemplo": true},
+    {"grupo": "Neumáticos", "nombre": "Neumáticos delanteros", "ejemplo": true},
+    {"grupo": "Neumáticos", "nombre": "Neumáticos traseros", "ejemplo": true},
+    {"grupo": "Neumáticos", "nombre": "Rueda de repuesto o kit", "ejemplo": true},
+    {"grupo": "Frenos", "nombre": "Pastillas y discos delanteros", "ejemplo": true},
+    {"grupo": "Frenos", "nombre": "Pastillas y discos traseros", "ejemplo": true},
+    {"grupo": "Frenos", "nombre": "Líquido de frenos", "ejemplo": true},
+    {"grupo": "Motor y niveles", "nombre": "Aceite de motor", "ejemplo": true},
+    {"grupo": "Motor y niveles", "nombre": "Refrigerante", "ejemplo": true},
+    {"grupo": "Motor y niveles", "nombre": "Líquido limpiaparabrisas", "ejemplo": true},
+    {"grupo": "Motor y niveles", "nombre": "Batería", "ejemplo": true},
+    {"grupo": "Motor y niveles", "nombre": "Correas visibles", "ejemplo": true},
+    {"grupo": "Bajos y suspensión", "nombre": "Amortiguadores", "ejemplo": true},
+    {"grupo": "Bajos y suspensión", "nombre": "Fugas visibles", "ejemplo": true},
+    {"grupo": "Bajos y suspensión", "nombre": "Tubo de escape", "ejemplo": true},
+    {"grupo": "Interior", "nombre": "Testigos del cuadro", "ejemplo": true},
+    {"grupo": "Interior", "nombre": "Cinturones", "ejemplo": true},
+    {"grupo": "Interior", "nombre": "Climatización", "ejemplo": true}
+  ]
 }

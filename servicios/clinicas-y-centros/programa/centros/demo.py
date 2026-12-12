@@ -370,7 +370,7 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
     if "animales" in perfil.modulos:
         _demo_veterinaria(conn, rnd, ahora)
     if "vehiculos" in perfil.modulos:
-        _demo_taller(conn, rnd, ahora)
+        _demo_taller(conn, rnd, ahora, perfil, carpeta_archivos)
     if "odontograma" in perfil.modulos:
         _demo_dental(conn, rnd, ahora, profesionales, carpeta_archivos)
     socio_demo = _demo_fit(conn, rnd, ahora, clientes) if "clases" in perfil.modulos else None
@@ -1369,10 +1369,12 @@ def matricula_demo(n: int) -> str:
     return f"{(n * 137) % 10000:04d}" + vocales[n % 5] + vocales[(n // 5) % 5] + vocales[(n // 25) % 5]
 
 
-def _demo_taller(conn: sqlite3.Connection, rnd, ahora: datetime) -> None:
+def _demo_taller(conn: sqlite3.Connection, rnd, ahora: datetime, perfil=None, carpeta_archivos: Path | None = None
+                 ) -> None:
     """Taller creíble: cada cliente con su coche (uno de cada cinco con dos), sus kilómetros de los dos últimos
     años, la ITV y la revisión apuntadas a mano (alguna ya pasada y alguna que cae pronto), un coche que cambió de
-    dueño y otro dado de baja. Las órdenes llegan con T3 a T5."""
+    dueño y otro dado de baja. Con T3, dos coches recibidos hoy: uno con la recepción firmada (inspección, fotos si
+    hay carpeta y un punto ya en el presupuesto) y otro a medias. El tablero y los demás estados llegan con T5."""
     from . import vehiculos
 
     hoy = ahora.date()
@@ -1409,6 +1411,78 @@ def _demo_taller(conn: sqlite3.Connection, rnd, ahora: datetime) -> None:
         vehiculos.cambiar_dueno(conn, coches[3], clientes[-1], recepcion,
                                 desde=(hoy - timedelta(days=95)).isoformat(), momento=ahora)
         vehiculos.cambiar(conn, coches[5], {"baja": "desguace"}, hoy=hoy - timedelta(days=40))
+    if perfil is not None and len(coches) > 10:
+        from . import recepcion
+
+        _demo_recepciones(conn, rnd, ahora, perfil, carpeta_archivos, recepcion, [coches[1], coches[8]])
+
+
+def foto_coche_demo(semilla: int, golpe: bool) -> bytes:
+    """Foto de ejemplo de una chapa (sin matrícula ni personas): gris metalizado con un arañazo o un bollo."""
+    import random
+
+    rnd = random.Random(semilla)
+    ancho, alto = 480, 360
+    base = rnd.choice(((150, 156, 166), (178, 40, 36), (36, 58, 110), (210, 210, 206)))
+    cx, cy = rnd.randint(140, 340), rnd.randint(120, 240)
+    filas = []
+    for y in range(alto):
+        luz = .78 + .34 * (1 - abs(y - alto * .38) / alto)
+        fila = bytearray(bytes(min(255, int(c * luz)) for c in base) * ancho)
+        for x in range(ancho):
+            dentro = (golpe and (x - cx) ** 2 + (y - cy) ** 2 < 46 ** 2) or (
+                not golpe and abs((y - cy) - (x - cx) * .35) < 2 and abs(x - cx) < 120)
+            if dentro:
+                i = x * 3
+                k = .62 if golpe else 1.45
+                fila[i:i + 3] = bytes(min(255, int(v * k)) for v in fila[i:i + 3])
+        filas.append(bytes(fila))
+    return _png(ancho, alto, filas)
+
+
+def _demo_recepciones(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, carpeta: Path | None, recepcion,
+                      coches: list[int]) -> None:
+    """Dos recepciones de hoy (T3): una firmada a primera hora y otra en marcha. Todo inventado."""
+    import base64
+
+    from . import vehiculos
+
+    recepcionista = conn.execute("SELECT id FROM persona WHERE rol = 'recepcion' ORDER BY id").fetchone()["id"]
+    motivos = ("Ruido al frenar y testigo de pastillas encendido", "Revisión de mantenimiento y le cuesta arrancar")
+    for n, (vid, motivo) in enumerate(zip(coches, motivos, strict=True)):
+        momento = ahora.replace(hour=9, minute=10) if n == 0 else ahora - timedelta(minutes=12)
+        momento = min(momento, ahora)
+        ultimo = vehiculos.kms(conn, vid)
+        km = (ultimo[-1]["km"] if ultimo else 60000) + rnd.randint(1200, 6000)
+        oid = recepcion.abrir(conn, vid, recepcionista, perfil, km, combustible=1 + n, motivo=motivo,
+                              entrega_prevista=(ahora.date() + timedelta(days=1 + n)).isoformat(), momento=momento)
+        puntos = recepcion.ver(conn, oid)["puntos"]
+        for p in puntos if n == 0 else puntos[:9]:
+            resultado, nota = "bien", None
+            if "delanteros" in p["nombre"] and p["grupo"] == "Frenos":
+                resultado, nota = "cambiar", "Pastillas al 10 %"
+            elif p["nombre"] in ("Escobillas", "Neumáticos traseros"):
+                resultado, nota = "vigilar", "Al límite" if p["nombre"] == "Escobillas" else "Unos 3 mm"
+            elif p["nombre"] == "Batería" and n == 1:
+                resultado, nota = "cambiar", "Arranca justa"
+            recepcion.marcar(conn, oid, p["id"], resultado, recepcionista, nota, momento=momento)
+        recepcion.cambiar(conn, oid, recepcionista, {"objetos": "Silla infantil y gafas de sol" if n == 0 else None,
+                                                     "observaciones": "Arañazo en la puerta trasera izquierda"
+                                                     if n == 0 else None}, momento=momento)
+        if carpeta is not None:
+            for j, (zona, golpe) in enumerate((("Puerta trasera izquierda", False), ("Paragolpes delantero", True))):
+                if n == 1 and j:
+                    break
+                recepcion.foto(conn, carpeta, oid, base64.b64encode(foto_coche_demo(vid * 10 + j, golpe)).decode(),
+                               recepcionista, zona=zona, momento=momento)
+        if n == 0:
+            cambiar = next(p for p in recepcion.ver(conn, oid)["puntos"] if p["resultado"] == "cambiar")
+            servicio = conn.execute("SELECT id FROM servicio WHERE nombre LIKE 'Cambio de pastillas%'").fetchone()
+            recepcion.al_presupuesto(conn, oid, cambiar["id"], recepcionista,
+                                     servicio_id=servicio["id"] if servicio else None,
+                                     mano_obra_decimas=None if servicio else 10, momento=momento)
+            recepcion.firmar(conn, oid, recepcionista, base64.b64encode(firma_demo(vid)).decode(),
+                             momento=momento + timedelta(minutes=6))
 
 
 def _demo_veterinaria(conn: sqlite3.Connection, rnd, ahora: datetime) -> None:

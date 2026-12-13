@@ -88,7 +88,7 @@ Reglas de estas noches, además de las comunes: cada línea del RD 1457/1986 se 
 - **TA8** aceptación por partes y **TA1** primera versión de la orden con sus estados.
 - Pruebas de cada artículo citado y capturas en 1440 y 820.
 
-### Noche 9 · Taller II: el trabajo dentro del taller (unas 5 tandas)
+### Noche 9 · Taller II: el trabajo dentro del taller (unas 5 tandas) · lanzada el 13/12 con T5
 - **TA1** tablero de estados completo (esperando aceptación, en el taller, esperando piezas, listo, entregado) con fotos.
 - **TA15** tablero del mecánico: empezar y parar trabajos, horas previstas y reales.
 - **TA14** recambios: proveedor, pedido desde la orden, «esperando piezas», entrada con factura y precio.

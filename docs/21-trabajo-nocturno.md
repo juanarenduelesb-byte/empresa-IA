@@ -43,7 +43,7 @@ Noches 10 y 11 del Taller (perfil del programa de centros, D-051). Lee antes `se
 - [ ] T16 · Auditoría II (1 tanda, noche 11): arregla lo que salió en T15 y deja TERMINADO.md con el estado real de TA1 a TA16 y TP1 a TP5. TP5 (que lo mire un dueño de taller) queda para los socios.
 
 ### Línea hostelería (la tanda «hostelería» coge de aquí; sin construir programa)
-- [ ] L1 · Lecturas que faltan (1 tanda): copia literal en `servicios/hosteleria/normativa.md` el anexo II del Reglamento (UE) 1169/2011 (los 14 alérgenos) y su art. 44, y el anexo II del Reglamento (CE) 852/2004, del texto consolidado de EUR-Lex o del BOE (DOUE); mira en el BOE si ha salido el real decreto del registro de jornada digital y, si ha salido, resúmelo con artículos. Corrige las maquetas si los nombres de alérgenos de ejemplo no coinciden. Si EUR-Lex y el BOE no responden, dilo y deja la tarea abierta.
+- [~] (en curso, tanda hostelería 23:52, 13/12 23:55) L1 · Lecturas que faltan (1 tanda): copia literal en `servicios/hosteleria/normativa.md` el anexo II del Reglamento (UE) 1169/2011 (los 14 alérgenos) y su art. 44, y el anexo II del Reglamento (CE) 852/2004, del texto consolidado de EUR-Lex o del BOE (DOUE); mira en el BOE si ha salido el real decreto del registro de jornada digital y, si ha salido, resúmelo con artículos. Corrige las maquetas si los nombres de alérgenos de ejemplo no coinciden. Si EUR-Lex y el BOE no responden, dilo y deja la tarea abierta.
 
 - [ ] I · Informe de la mañana (tanda de las 07:31). `docs/informes/2026-12-14.md`, **muy corto**: T10 a T16, L1, estado de TA1 a TA16 y TP1 a TP5, cómo probar el Taller y lo que tiene que hacer Juan. Marca en PLAN-NOCHES lo hecho de verdad. Súbelo antes de las 07:50.
 

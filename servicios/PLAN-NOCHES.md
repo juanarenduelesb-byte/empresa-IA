@@ -41,6 +41,7 @@ Cuando Juan dice «lanza la noche», Claude:
 | B | 10 | Taller III: siniestros, factura desglosada, avisos, informes y demo | Planificada |
 | B | 11 | Auditoría del Taller hasta el ✔ | Planificada |
 | B | 12 en adelante | Reformas, Alojamientos y Concesionario, en ese orden (D-051, aprobada; [lista](oficios/TERMINADO.md)) | A grandes rasgos; se detallan al cerrar el Taller |
+| Hostelería | I a V (sin número) | Carta con alérgenos, APPCC, escandallo y compras, personal y sala, «Hoy» y auditoría ([plan](#fase-hostelería-planificada-el-13122026-h3-sin-lanzar); [lista](hosteleria/TERMINADO.md)) | Planificada; sin lanzar hasta que Juan lo diga y se apruebe D-054 |
 | C · Empresas y autónomos | — | Gestión, Facturas y Presupuestos ([lista](empresas-y-autonomos/TERMINADO.md)) | Cuando B esté en ✔ |
 | D · Complementos con IA | — | Recepcionista y Lectura IA ([lista](complementos-ia/TERMINADO.md)) | Cuando C esté en ✔ |
 | E · Conexiones | — | Reservas desde la web del negocio, ver la agenda desde casa o el móvil, WhatsApp automático y teléfono | Para decidir (D-044) |
@@ -111,6 +112,67 @@ Reglas de estas noches, además de las comunes: cada línea del RD 1457/1986 se 
 - **Reformas (unas 3 noches más auditoría).** Presupuesto por capítulos y partidas con precios propios, certificaciones a origen que generan factura, partes con fotos y firma, coste real frente a presupuesto. Reutiliza del Taller el presupuesto con aceptación, las fotos con firma y los pedidos a proveedor. RE1 (presupuesto con IA) y RE6 (lectura de facturas con IA) dependen de la fase D o de una decisión sobre usar IA en el programa; el IVA reducido en vivienda se construye solo con el texto de la Ley del IVA leído en el BOE y lo confirma el asesor.
 - **Alojamientos (unas 3 noches más auditoría).** Depende de fuera: el formato de SES.Hospedajes solo de la documentación oficial de Interior (si no se puede leer, se deja preparado y marcado, como SEPA y VERI*FACTU), y Airbnb, Booking y Vrbo solo por los calendarios que ellos exportan, si su documentación lo permite. Datos sensibles altos (documentos de identidad de los huéspedes): cifrado de D-042 desde el primer día.
 - **Concesionario (unas 3 noches más auditoría).** Mesa de compra con margen neto, stock y gastos por coche, factura en REBU (régimen de bienes usados) leído en la Ley del IVA y confirmado por el asesor. CO2 (lotes desde los correos de subastas) y CO3 (Telegram o WhatsApp) dependen de leer cada formato y de la fase E; CO6 (aprender de las ventas) es lo último.
+
+## Fase Hostelería (planificada el 13/12/2026, H3; sin lanzar)
+
+Plan para construir la lista de [hosteleria/TERMINADO.md](hosteleria/TERMINADO.md) (HO1 a HO23, HP1 a HP5) como otro perfil del programa de centros, al lado del TPV y sin sustituirlo ([README](hosteleria/README.md)). **Ninguna noche de hostelería se lanza hasta que Juan lo diga**, y antes tienen que estar decididos los puntos de abajo. Las noches no llevan número todavía: lo reciben cuando se apruebe D-054 y se sepa dónde van (propuesta: después de la noche 11, auditoría del Taller, y antes de Reformas; alternativa: al final de Oficios). Si va tras el Taller, Reformas, Alojamientos y Concesionario se corren cinco noches.
+
+**Por qué este orden.** Primero lo que ningún programa leído hace y la ley obliga a tener por escrito (alérgenos y APPCC); después lo que ya hacen otros (escandallo y compras, como Gstock; turnos, como Factorial). Así, al acabar la noche Hostelería II hay algo que enseñar a un dueño que no tiene nadie más, y ahí hay una **parada obligatoria**: no se lanza la III sin haber enseñado lo hecho a dos o tres dueños o encargados y apuntado qué dicen (pregunta 18.d). Si no lo valoran, se para la fase y se ahorran tres noches.
+
+### Lo que tenéis que decidir antes de la primera noche (no lo hace ninguna tanda)
+
+| # | Qué | Quién | Si no se decide |
+|---|---|---|---|
+| 1 | Aprobar D-054 y su sitio en el orden (tras el Taller o al final de Oficios). Cambia un orden aprobado (D-051) y resta tiempo al proceso de referencia (D-011) | Los dos | No se lanza ninguna noche |
+| 2 | Perfil del programa de centros (propuesta) o programa aparte. Si es aparte, la noche I crece una tanda | Juan | Se construye como perfil |
+| 3 | La caja de centros: apagada siempre en este perfil o encendida para el bar sin TPV | Juan y Álvaro | Apagada; el programa no factura ventas del bar |
+| 4 | **Varios locales del mismo dueño** («grupos pequeños»): una instalación por local o una con varios. No aparece en TERMINADO ni en la [arquitectura de centros](02-arquitectura-centros.md) que el núcleo lleve varios locales; si es una con varios, hace falta una tanda más de núcleo y una decisión en DECISIONS.md | Juan | Una instalación por local; la demo (HP3) enseña dos locales como dos instalaciones |
+| 5 | **Registro de jornada como pieza común** (también para centros y Taller con empleados, ET art. 34.9) o solo en este perfil. Antes de construirlo, el asesor laboral dice cómo tiene que ser (quién corrige, qué se exporta, cómo se usa con el equipo; lo mismo que quedó abierto en T7) | Juan, con el asesor laboral | Solo en el perfil de hostelería, sin exportar a la Inspección hasta que conteste el asesor (HO19 queda en ◐) |
+| 6 | Dos o tres dueños o encargados a los que enseñar las [maquetas](hosteleria/maquetas/index.html) **antes** de la noche I, con el kit de [primera conversación](../knowledge/comercial/primera-conversacion/). Sin eso, toda la lista es hipótesis | Álvaro | Se puede lanzar la I y la II, pero no la III (parada de arriba) |
+| 7 | Que un técnico de seguridad alimentaria mire los límites del APPCC de ejemplo (HO12 a HO14) y diga si una plantilla así le sirve a un local | Juan | Los límites van con su artículo y como ejemplo; el programa nunca dice que «cumple» |
+| 8 | Precio | Álvaro | [POR CONFIRMAR]; no frena la construcción |
+
+### Lo que tiene que estar leído antes (lo puede hacer una tanda de día con permiso)
+- **Anexo II del Reglamento (UE) 1169/2011**, copiado literal en [hosteleria/normativa.md](hosteleria/normativa.md) del texto consolidado de EUR-Lex. En H1 y H2 EUR-Lex no respondió. Sin esa copia, HO1 no puede pasar a ✔ y la noche I no se lanza: el programa no lleva la lista de alérgenos de memoria.
+- **Art. 44 del 1169/2011** y el **anexo II del Reglamento 852/2004** (limpieza), hoy leídos en resumen.
+- Comprobar en el BOE si ha salido el real decreto del registro de jornada digital (a 25/11/2026 no estaba, según TERMINADO). Si ha salido, se lee antes de la noche IV y HO19 se ajusta.
+- El IVA de la hostelería no se usa en ningún cálculo: el escandallo trabaja sin IVA o con el tipo que ponga el dueño (en H2 el 10 % era un ejemplo sin norma leída).
+
+### Reglas de estas noches, además de las comunes
+- Cada límite numérico (temperaturas, tiempos, horas entre jornadas) va en código con su artículo, como en el Taller, y su prueba lo cita. Lo autonómico y municipal (hojas de reclamaciones, licencias, aforo, horarios) no se construye.
+- Nada sale solo: pedidos, confirmaciones de reserva y avisos se preparan y los envía una persona (WhatsApp o correo con un toque).
+- La demo es inventada (un restaurante y un bar del mismo dueño ficticio), con platos, personas y proveedores que no existen. Las maquetas de H2 son la referencia visual; si una pantalla real se aparta, se dice por qué.
+- Ningún TPV por su nombre en la pantalla de importar: no se ha leído el formato de ninguno. Se importa un CSV o Excel con columnas que el dueño asigna.
+
+### Hostelería I · Base y carta con alérgenos (unas 5 tandas)
+- Perfil `hosteleria`: datos del local, roles (dueño, encargado, cocina, sala) con nombres del sector, como el Taller en T1. Caja apagada salvo lo que diga el punto 3.
+- **HO6** proveedores y productos con unidad de compra y de receta (solo la ficha y el historial de precios; el pedido va en la III).
+- **HO1** ingredientes con sus alérgenos contra el anexo II copiado; un ingrediente nuevo sale «sin revisar», nunca «sin alérgenos».
+- **HO2** recetas y subrecetas con cantidades: los alérgenos se heredan y se recalculan; «puede contener» con motivo y nota al quitar uno heredado. La receta queda lista para el coste (HO7 en la III).
+- **HO3** carta con versiones, en pantalla y en papel imprimible, con quién y cuándo de cada cambio; **HO4** cartel y frases obligatorias; **HO5** consulta rápida para una mesa en la tablet de sala.
+- Pruebas con su artículo (RD 126/2015, arts. 4, 6 y 10; Ley 1/2025, art. 8) y capturas en 1440 y 820.
+
+### Hostelería II · APPCC del día (unas 5 tandas)
+- **HO12** plan del local con puntos de control, límite, responsable y frecuencia (plantilla propia copiada en cada uso, como la inspección del Taller).
+- **HO13** registro del día en la tablet de cocina, que no se cambia (se corrige con otra lectura y nota), con medida correctora fuera de límite; **HP2** medido: la ronda de la mañana en menos de 2 minutos con objetivos de 48 px.
+- **HO14** enfriado y recalentado con cuenta atrás; **HO15** limpieza por zonas con firma; **HO16** comidas testigo solo cuando tocan.
+- **HO17** carpeta para la inspección (temperaturas, limpieza, recepción y carta de un periodo) en página imprimible con su huella.
+- **Parada:** enseñar la I y la II a dos o tres dueños antes de lanzar la III (punto 6). El informe de la mañana lo recuerda.
+
+### Hostelería III · Escandallo, compras y almacén (unas 5 tandas)
+- **HO7** escandallo con merma, último precio del albarán, margen y aviso de margen bajo.
+- **HO8** pedido a proveedor sugerido, enviado por una persona. Reutiliza los recambios del Taller (**TA14**, T8): si T8 no está en ✔ cuando se lance, esta tanda lo hace primero como pieza común.
+- **HO9** recepción de mercancía con temperatura de llegada, lote y caducidad (enlaza con el APPCC de la II).
+- **HO10** importar el cierre del día del TPV (CSV o Excel con columnas asignadas) para el coste real de la semana; **HO11** inventario y mermas con motivo.
+
+### Hostelería IV · Personal y sala (unas 5 tandas)
+- **HO18** cuadrante con avisos de 12 horas entre jornadas, 9 horas al día y menores (ET art. 34.3 y 34.4); los límites del convenio los pone el dueño.
+- **HO19** registro de jornada con PIN, corrección con rastro y cuatro años; dónde vive y qué se exporta, según los puntos 5 y la lectura del BOE de arriba. **HO20** previsto frente a hecho, sin nóminas.
+- **HO21** reservas por teléfono por servicio y zona con alergias avisadas y confirmación con un toque; **HO22** plano de mesas que se juntan; **HO23** grupos y eventos con menú cerrado, señal y aviso de comida testigo si pasan de 40.
+
+### Hostelería V · «Hoy», demo y auditoría (unas 4 tandas)
+- **HP1** «Hoy» del encargado con lo de las cuatro noches; **HP3** demo rica (dos locales, unos 40 platos, un mes de APPCC con algún fuera de rango corregido, cuadrantes, jornada y reservas) y guía `hosteleria/GUIA.md`.
+- **HP4** recorrido de un día como dueño, encargado, cocina y sala, con capturas; cada ✘ o ◐ que quede se arregla o pasa a otra noche, como en la fase A. **HP5** (revisión por un dueño o encargado) queda para los socios.
 
 ## Fases C y D
 Se planifican con el mismo método (lista de terminado por familia a partir de lo que promete el competidor, estilo común, auditoría) cuando la fase anterior esté cerrada. El detalle anterior de esas familias sigue en el historial de Git de este archivo.

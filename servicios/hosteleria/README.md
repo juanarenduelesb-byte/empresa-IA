@@ -2,7 +2,7 @@
 
 Programa para bares, cafeterías, restaurantes y grupos pequeños (varios locales del mismo dueño).
 
-**Estado (13/12/2026):** análisis y lista, **sin construir nada** (H1, tanda hostelería de las 02:08), y maquetas estáticas de seis pantallas (H2, tanda de las 02:37). Propuesta de decisión D-054 en [DECISIONS.md](../../DECISIONS.md). Ninguna noche de hostelería se lanza hasta que Juan lo diga. Lista de terminado en [TERMINADO.md](TERMINADO.md); normas leídas, con citas, en [normativa.md](normativa.md).
+**Estado (13/12/2026):** análisis y lista, **sin construir nada** (H1, tanda hostelería de las 02:08), y maquetas estáticas de seis pantallas (H2, tanda de las 02:37). Plan de noches (cinco, sin número ni lanzar) y lo que tenéis que decidir antes, en [PLAN-NOCHES.md](../PLAN-NOCHES.md#fase-hostelería-planificada-el-13122026-h3-sin-lanzar) (H3, tanda de las 04:07). Propuesta de decisión D-054 en [DECISIONS.md](../../DECISIONS.md). Ninguna noche de hostelería se lanza hasta que Juan lo diga. Lista de terminado en [TERMINADO.md](TERMINADO.md); normas leídas, con citas, en [normativa.md](normativa.md).
 
 ## Cómo quedaría (maquetas, H2)
 

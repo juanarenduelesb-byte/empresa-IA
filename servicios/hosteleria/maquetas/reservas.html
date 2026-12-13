@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reservas y mesas · Maqueta de Hostelería</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .plano { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .mesa { border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px; min-height: 84px; background: var(--papel);
+    display: flex; flex-direction: column; justify-content: space-between; }
+  .mesa .n { font-weight: 600; }
+  .mesa .s { font-size: .8rem; color: var(--suave); }
+  .mesa.ocupada { background: var(--acento-claro); border-color: var(--acento); }
+  .mesa.ocupada .s { color: var(--acento-tinta); }
+  .mesa.junta { grid-column: span 2; }
+  .zona { font-size: .82rem; color: var(--suave); font-weight: 500; margin: 16px 0 8px; }
+  .zona:first-of-type { margin-top: 0; }
+  .servicios { display: inline-flex; border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; }
+  .servicios span { padding: 8px 16px; min-height: 40px; display: inline-flex; align-items: center; background: var(--papel); }
+  .servicios span.activo { background: var(--acento-claro); color: var(--acento-tinta); font-weight: 500; }
+</style>
+</head>
+<body>
+<nav class="lateral" aria-label="Secciones">
+  <div class="marca">Varios</div>
+  <div class="local">Taberna La Prueba · sala</div>
+  <a href="hoy.html">Hoy</a>
+  <a href="reservas.html" aria-current="page">Reservas y mesas</a>
+  <a href="carta.html">Carta y alérgenos</a>
+  <a href="escandallo.html">Escandallos y pedidos</a>
+  <a href="appcc.html">APPCC</a>
+  <a href="turnos.html">Turnos y jornada</a>
+  <div class="pie">Reservas por teléfono y en el local</div>
+</nav>
+<main>
+  <div class="maqueta"><strong>Maqueta (H2, 13/12/2026).</strong> No funciona; nombres y mesas inventados. Pantallas HO21 a HO23. <strong>Sin reservas online</strong> (web, Google o TheFork): necesitan la fase E (D-044, sin decidir).</div>
+
+  <div class="cabecera">
+    <div>
+      <h1>Reservas del sábado 19/12</h1>
+      <p>Comida: 30 de 60 plazas · 1 en lista de espera</p>
+    </div>
+    <div class="acciones">
+      <div class="servicios" role="group" aria-label="Servicio"><span class="activo">Comida</span><span>Cena</span></div>
+      <a class="boton" href="#">Nueva reserva</a>
+    </div>
+  </div>
+
+  <div class="dos">
+    <section class="tarjeta">
+      <h2>Lista del servicio <small>por hora</small></h2>
+      <div class="tabla-scroll"><table>
+        <thead><tr><th>Hora</th><th>Nombre</th><th class="num">Pers.</th><th>Mesa</th><th>Nota</th><th>Estado</th></tr></thead>
+        <tbody>
+          <tr><td class="num">13:30</td><td>Pérez</td><td class="num">4</td><td>T2</td><td>Terraza si no llueve</td><td><span class="pildora ok">Confirmada</span></td></tr>
+          <tr><td class="num">14:00</td><td>Grupo cumpleaños</td><td class="num">12</td><td>Salón</td><td>Menú cerrado · señal recibida</td><td><span class="pildora acento">Grupo</span></td></tr>
+          <tr><td class="num">14:00</td><td>López</td><td class="num">2</td><td>S1</td><td>—</td><td><span class="pildora ok">Confirmada</span></td></tr>
+          <tr><td class="num">14:30</td><td>Sanz</td><td class="num">6</td><td>S4+S5</td><td>Frutos de cáscara (1 persona)</td><td><span class="pildora aviso">Alergia</span></td></tr>
+          <tr><td class="num">14:30</td><td>Ruiz</td><td class="num">4</td><td>S3</td><td>Trona</td><td><span class="pildora ok">Confirmada</span></td></tr>
+          <tr><td class="num">14:45</td><td>Ortega</td><td class="num">2</td><td>S2</td><td>—</td><td><span class="pildora">Sin confirmar</span></td></tr>
+          <tr><td class="num">15:00</td><td>Gil</td><td class="num">4</td><td>—</td><td>Llamó a las 11:40</td><td><span class="pildora">Lista de espera</span></td></tr>
+        </tbody>
+      </table></div>
+      <p class="nota-pie">La víspera, «Confirmar por WhatsApp» abre el mensaje ya escrito para cada reserva; lo envía una persona, no sale solo.</p>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Plano <small>14:30</small></h2>
+      <div class="zona">Sala</div>
+      <div class="plano">
+        <div class="mesa ocupada"><span class="n">S1</span><span class="s">López · 2</span></div>
+        <div class="mesa"><span class="n">S2</span><span class="s">Reservada · Ortega 14:45</span></div>
+        <div class="mesa ocupada"><span class="n">S3</span><span class="s">Ruiz · 4</span></div>
+        <div class="mesa"><span class="n">S6</span><span class="s">Libre</span></div>
+        <div class="mesa ocupada junta"><span class="n">S4 + S5</span><span class="s">Sanz · 6 · alergia</span></div>
+        <div class="mesa"><span class="n">S7</span><span class="s">Libre</span></div>
+        <div class="mesa"><span class="n">S8</span><span class="s">Libre</span></div>
+      </div>
+      <div class="zona">Terraza</div>
+      <div class="plano">
+        <div class="mesa"><span class="n">T1</span><span class="s">Libre</span></div>
+        <div class="mesa ocupada"><span class="n">T2</span><span class="s">Pérez · 4</span></div>
+        <div class="mesa"><span class="n">T3</span><span class="s">Libre</span></div>
+        <div class="mesa"><span class="n">T4</span><span class="s">Libre</span></div>
+      </div>
+      <p class="nota-pie">Ocupada en color y con el nombre escrito: el estado no depende solo del color. Juntar mesas con botones, sin arrastrar.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

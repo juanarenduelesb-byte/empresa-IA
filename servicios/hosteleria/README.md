@@ -2,7 +2,22 @@
 
 Programa para bares, cafeterías, restaurantes y grupos pequeños (varios locales del mismo dueño).
 
-**Estado (13/12/2026):** análisis y lista, **sin construir nada** (H1, tanda hostelería de las 02:08). Propuesta de decisión D-054 en [DECISIONS.md](../../DECISIONS.md). Ninguna noche de hostelería se lanza hasta que Juan lo diga. Lista de terminado en [TERMINADO.md](TERMINADO.md); normas leídas, con citas, en [normativa.md](normativa.md).
+**Estado (13/12/2026):** análisis y lista, **sin construir nada** (H1, tanda hostelería de las 02:08), y maquetas estáticas de seis pantallas (H2, tanda de las 02:37). Propuesta de decisión D-054 en [DECISIONS.md](../../DECISIONS.md). Ninguna noche de hostelería se lanza hasta que Juan lo diga. Lista de terminado en [TERMINADO.md](TERMINADO.md); normas leídas, con citas, en [normativa.md](normativa.md).
+
+## Cómo quedaría (maquetas, H2)
+
+Seis pantallas en HTML estático, sin programa detrás y con datos inventados, en [maquetas/](maquetas/index.html), con el estilo de [ESTILO.md](../clinicas-y-centros/ESTILO.md). Sirven para enseñarlas a dueños de bar o restaurante y preguntar antes de construir. Capturas en 1440 y 820 (tablet):
+
+| Pantalla | Qué enseña | Capturas |
+|---|---|---|
+| [«Hoy» del encargado](maquetas/hoy.html) | APPCC pendiente y fuera de rango, quién falta, reservas, pedidos y platos con margen bajo (HP1) | [1440](../../docs/informes/capturas/2026-12-13/hosteleria/hoy-1440.png) · [820](../../docs/informes/capturas/2026-12-13/hosteleria/hoy-820.png) |
+| [APPCC del día](maquetas/appcc.html) | Tablet de cocina con objetivos de 48 px, límite y artículo en cada punto, medida correctora, enfriado con cuenta atrás, limpieza (HO12 a HO15, HP2) | [1440](../../docs/informes/capturas/2026-12-13/hosteleria/appcc-1440.png) · [820](../../docs/informes/capturas/2026-12-13/hosteleria/appcc-820.png) |
+| [Carta con alérgenos](maquetas/carta.html) | Versión vigente con lo que hereda cada receta, «sin revisar» y «puede contener», consulta para una mesa (HO3, HO5) | [1440](../../docs/informes/capturas/2026-12-13/hosteleria/carta-1440.png) · [820](../../docs/informes/capturas/2026-12-13/hosteleria/carta-820.png) |
+| [Escandallo y pedido](maquetas/escandallo.html) | Coste por ración con merma y último albarán, margen frente al objetivo, pedido sugerido que envía una persona (HO6 a HO8) | [1440](../../docs/informes/capturas/2026-12-13/hosteleria/escandallo-1440.png) · [820](../../docs/informes/capturas/2026-12-13/hosteleria/escandallo-820.png) |
+| [Turnos y jornada](maquetas/turnos.html) | Cuadrante con aviso de menos de 12 horas entre jornadas, fichaje con PIN y corrección con rastro, previsto frente a hecho (HO18 a HO20) | [1440](../../docs/informes/capturas/2026-12-13/hosteleria/turnos-1440.png) · [820](../../docs/informes/capturas/2026-12-13/hosteleria/turnos-820.png) |
+| [Reservas y mesas](maquetas/reservas.html) | Reservas por teléfono por servicio, plano por zona con mesas juntas, grupos y lista de espera; sin reservas online (HO21 a HO23) | [1440](../../docs/informes/capturas/2026-12-13/hosteleria/reservas-1440.png) · [820](../../docs/informes/capturas/2026-12-13/hosteleria/reservas-820.png) |
+
+Límites de las maquetas: los nombres de alérgenos son de ejemplo hasta copiar literal el anexo II del Reglamento 1169/2011 (en esta tanda EUR-Lex tampoco se pudo leer); el IVA del 10 % del escandallo es un ejemplo, no una norma leída; los límites de temperatura citan el art. 4.1 del RD 1021/2022 y el art. 30 del RD 1086/2020 tal como están en [normativa.md](normativa.md).
 
 ## La mirada honesta: por qué esto puede salir mal
 

@@ -15,6 +15,8 @@ estado: "draft"
 | [Cómo encontrar a los primeros diez](encontrar-los-primeros-diez.md) | Dónde buscar (conocidos, asociaciones, Google Maps) sin guardar datos personales | Antes de empezar |
 | [Objeciones](objeciones.md) | Las 15 objeciones más probables de un dueño de taller o de centro: qué hay detrás, qué preguntar y qué responder con lo que de verdad hace el programa (método LAER) | Durante la conversación y antes de cada visita |
 | [Hojas de una página](../hojas/README.md) | Dejar en mano tras la visita: qué resuelve, qué hace en tres pantallas, qué no, cómo se instala, precio **[POR CONFIRMAR]** y siguiente paso (centros y Taller) | Al final de la visita, si hubo conversación |
+| [Diagnóstico rápido](../../plantillas/diagnostico-rapido.md) | Una hora en el negocio: qué se mira, cómo se cuentan las horas que se pierden (minutos por vez × veces por semana, con su base) y la hoja de una página que se entrega después | Cuando el compromiso fue «ver una mañana» |
+| [Propuesta de una página](../../plantillas/propuesta-una-pagina.md) | Proponer el programa con las fugas del diagnóstico, qué incluye (solo ✔), qué no, precio **[POR CONFIRMAR]** y una decisión. **No se entrega** hasta cumplir los requisitos para vender | Después del diagnóstico rápido |
 
 ## Las cinco reglas
 1. **Hablamos de su trabajo, no de nuestro programa** ([MOM-TEST](../../fuentes/registro.md#mom-test)).

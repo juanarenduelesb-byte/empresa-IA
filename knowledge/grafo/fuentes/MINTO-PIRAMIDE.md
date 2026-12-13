@@ -8,7 +8,7 @@ version: "libro de 1987; resumen consultado 26/11/2026"
 autoridad: "media"
 vigencia: "vigente"
 estado: "draft"
-citada: 1
+citada: 4
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -22,4 +22,7 @@ tags:
 
 ## Citada en
 
+- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]]
+- [[knowledge/plantillas/diagnostico-rapido|Diagnóstico rápido: una hora en el negocio]]
 - [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
+- [[knowledge/plantillas/propuesta-una-pagina|Propuesta de una página (taller o centro)]]

@@ -8,7 +8,7 @@ version: "sin fecha visible; Open Government Licence v3.0"
 autoridad: "media"
 vigencia: "vigente"
 estado: "draft"
-citada: 3
+citada: 5
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -25,3 +25,5 @@ tags:
 - [[knowledge/comercial/hojas/README|Hojas de una página]]
 - [[knowledge/identidad/README|Identidad de la empresa]]
 - [[knowledge/identidad/voz|Guía de voz]]
+- [[knowledge/plantillas/diagnostico-rapido|Diagnóstico rápido: una hora en el negocio]]
+- [[knowledge/plantillas/propuesta-una-pagina|Propuesta de una página (taller o centro)]]

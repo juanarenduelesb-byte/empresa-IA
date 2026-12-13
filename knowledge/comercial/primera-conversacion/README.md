@@ -13,6 +13,7 @@ estado: "draft"
 | [Guion de demo de 10 minutos](guion-demo-10-minutos.md) | Enseñar la demo de centros (dental o fisio) y la del Taller cuando exista: qué se enseña y qué no | Solo en una **segunda** reunión, o al final de la primera si lo pide él |
 | [Plantilla de cada conversación y tabla para comparar](plantilla-y-comparativa.md) | Apuntar cada conversación el mismo día y comparar varias | Después de cada conversación |
 | [Cómo encontrar a los primeros diez](encontrar-los-primeros-diez.md) | Dónde buscar (conocidos, asociaciones, Google Maps) sin guardar datos personales | Antes de empezar |
+| [Objeciones](objeciones.md) | Las 15 objeciones más probables de un dueño de taller o de centro: qué hay detrás, qué preguntar y qué responder con lo que de verdad hace el programa (método LAER) | Durante la conversación y antes de cada visita |
 | [Hojas de una página](../hojas/README.md) | Dejar en mano tras la visita: qué resuelve, qué hace en tres pantallas, qué no, cómo se instala, precio **[POR CONFIRMAR]** y siguiente paso (centros y Taller) | Al final de la visita, si hubo conversación |
 
 ## Las cinco reglas

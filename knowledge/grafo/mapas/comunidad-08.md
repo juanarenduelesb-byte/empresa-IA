@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 8
-miembros: 52
-cohesion: 0.13
+miembros: 53
+cohesion: 0.12
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 8 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre
 
-52 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
+53 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
 
 ## Documentos
 
@@ -27,15 +27,16 @@ tags:
 - [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
 - [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
 - [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
-- [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
 - [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
+- [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
 - [[docs/05-agentes-procesos-e-integraciones|Agentes, procesos e integraciones]]
 - [[servicios/complementos-ia/TERMINADO|Lista de terminado: Complementos con IA]]
-- [[Inicio|Inicio · cerebro de Varios]]
+- [[knowledge/glosario/README|Glosario]]
+- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
 - [[servicios/empresas-y-autonomos/README|Empresas y autónomos]]
 - [[servicios/complementos-ia/README|Complementos con IA]]
 - [[servicios/oficios/reformas/README|Reformas]]
-- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
+- [[Inicio|Inicio · cerebro de Varios]]
 - [[servicios/oficios/alojamientos/README|Alojamientos]]
 - [[docs/01-vision-y-modelo-operativo|Visión y modelo operativo]]
 - [[servicios/oficios/concesionario/README|Concesionario]]

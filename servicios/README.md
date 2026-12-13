@@ -12,6 +12,7 @@ Catálogo de programas de gestión que queremos vender a negocios pequeños y me
 | [Oficios](oficios/README.md) | 4 | Cada programa es distinto y depende de servicios de terceros |
 | [Empresas y autónomos](empresas-y-autonomos/README.md) | 3 | Programas generales |
 | [Complementos con IA](complementos-ia/README.md) | 2 | Se venden encima de otro programa |
+| [Hostelería](hosteleria/README.md) | 1 (propuesta) | Al lado del TPV: alérgenos, escandallo, APPCC, turnos y jornada (D-054, propuesta; sin construir) |
 
 **Además de los programas:** [Servicios a medida](a-medida/README.md) (D-053, propuesta): diez trabajos por encargo con alcance cerrado (automatizaciones, asistentes, paneles, calculadoras, webs pequeñas, documentos, formación y puesta en marcha de la IA de empresa), sin precios todavía.
 

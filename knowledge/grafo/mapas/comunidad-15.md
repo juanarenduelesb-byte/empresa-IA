@@ -1,38 +1,39 @@
 ---
 tipo: "mapa"
 comunidad: 15
-miembros: 18
-cohesion: 0.32
+miembros: 21
+cohesion: 0.27
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 15 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)
+# Comunidad 15 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre
 
-18 nodos agrupados por el algoritmo de Louvain. Cohesión 0.32.
+21 nodos agrupados por el algoritmo de Louvain. Cohesión 0.27.
 
 ## Documentos
 
-- [[knowledge/agentes/calj|Calidad y riesgo]]
-- [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
-- [[knowledge/plantillas/entregables/rubrica|Rúbrica de calidad de entregables y listas de comprobación (C3)]]
-- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA)]]
-- [[knowledge/plantillas/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · (Cliente)]]
-- [[knowledge/plantillas/entregables/02-informe-diagnostico|Informe de diagnóstico · (Cliente) · (Proceso)]]
-- [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
-- [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
-- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
-- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
-- [[docs/18-flujo-de-calidad-y-aprendizaje|18 · Flujo de calidad y aprendizaje continuo en la oficina]]
-- [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
-- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
+- [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
+- [[README|Varios — repositorio maestro]]
+- [[docs/09-inventario-documental|Inventario documental]]
+- [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
+- [[docs/33-fase1-tareas|Fase 1 del mandato de agentes · Lista de trabajo]]
+- [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
+- [[docs/05-agentes-procesos-e-integraciones|Agentes, procesos e integraciones]]
+- [[docs/01-vision-y-modelo-operativo|Visión y modelo operativo]]
+- [[docs/07-calidad-infraestructura-y-operacion|Calidad, infraestructura y operación]]
+- [[docs/11-cerebro-en-claude|Cerebro en Claude]]
+- [[governance/README|Gobierno, seguridad y legal]]
+- [[docs/06-seguridad-y-gobierno|Seguridad, privacidad y gobierno]]
+- [[docs/02-arquitectura-general|Arquitectura general]]
+- [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
+- [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
 
-## Habilidades
+## Decisiones
 
-- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
-- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/CMU-RUBRICAS|CMU-RUBRICAS · Creating and Using Rubrics]]
-- [[knowledge/grafo/fuentes/MINTO-PIRAMIDE|MINTO-PIRAMIDE · The Pyramid Principle (Barbara Minto): la respuesta primero y la estructura situación, complicación, pregunta y respuesta]]
+- [[knowledge/grafo/decisiones/D-026|D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]]
+- [[knowledge/grafo/decisiones/D-047|D-047 · Umbrales iniciales para todas las métricas de los puestos]]
+- [[knowledge/grafo/decisiones/D-045|D-045 · Mandato de agentes en cinco fases]]
+- [[knowledge/grafo/decisiones/D-046|D-046 · El Director financiero es el jefe de Administración]]
+- [[knowledge/grafo/decisiones/D-048|D-048 · Mejoras de la fase 1 y examen a ciegas de los puestos]]
+- [[knowledge/grafo/decisiones/D-002|D-002 · Modelo matricial]]

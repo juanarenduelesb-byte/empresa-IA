@@ -1,39 +1,48 @@
 ---
 tipo: "mapa"
 comunidad: 13
-miembros: 21
-cohesion: 0.17
+miembros: 24
+cohesion: 0.18
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 13 · knowledge/plantillas · Kit para la primera conversación con clientes y Plantillas
+# Comunidad 13 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo
 
-21 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
+24 nodos agrupados por el algoritmo de Louvain. Cohesión 0.18.
 
 ## Documentos
 
-- [[knowledge/comercial/primera-conversacion/README|Kit para la primera conversación con clientes]]
-- [[knowledge/plantillas/README|Plantillas]]
-- [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]
-- [[knowledge/comercial/primera-conversacion/guion-30-minutos|Guion de 30 minutos: conversación de validación]]
-- [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
-- [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
-- [[knowledge/metodologias-transversales/README|Metodologías transversales]]
-- [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
-- [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
-- [[precedents/plantilla-incidente|Incidente: <título>]]
-- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
-- [[knowledge/plantillas/entrada-decision|Entrada-decision]]
-- [[knowledge/comercial/primera-conversacion/plantilla-y-comparativa|Plantilla de cada conversación y tabla para comparar]]
-- [[precedents/plantilla-precedente|<título>]]
-- [[knowledge/plantillas/ficha-oportunidad|Oportunidad: <empresa> (ejemplo inventado hasta que exista una real)]]
-- [[knowledge/plantillas/ficha-conocimiento|Título]]
-- [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]
-- [[precedents/incidents/2026-11-pr1-fusionado-antes-del-ultimo-push|Incidente: PR #1 fusionado antes del último push]]
-- [[knowledge/plantillas/ficha-investigacion|Investigación: <pregunta>]]
+- [[knowledge/agentes/leg|Legal y privacidad]]
+- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
+- [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
+- [[knowledge/agentes/prop|Propuestas]]
+- [[knowledge/agentes/cump|Cumplimiento normativo]]
+- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
+- [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
+- [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
+- [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
+- [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
+- [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
+- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
+
+## Especialistas
+
+- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
+- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
+
+## Habilidades
+
+- [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/MOM-TEST|MOM-TEST · The Mom Test (Rob Fitzpatrick): cómo hablar con clientes sin que te mientan]]
-- [[knowledge/grafo/fuentes/LEI-VSM|LEI-VSM · Value Stream Mapping (léxico del Lean Enterprise Institute)]]
+- [[knowledge/grafo/fuentes/UE-RIA-OMNIBUS|UE-RIA-OMNIBUS · Reglamento (UE) 2026/1744 (ómnibus digital sobre IA), que modifica el Reglamento (UE) 2024/1689]]
+- [[knowledge/grafo/fuentes/DORA-CNMV|DORA-CNMV · Preguntas frecuentes sobre el Reglamento (UE) 2022/2554 (DORA)]]
+- [[knowledge/grafo/fuentes/ENS-RD311|ENS-RD311 · Real Decreto 311/2022, Esquema Nacional de Seguridad]]
+- [[knowledge/grafo/fuentes/RGPD-2016-679|RGPD-2016-679 · Reglamento (UE) 2016/679, General de Protección de Datos]]
+- [[knowledge/grafo/fuentes/DORA-2022-2554|DORA-2022-2554 · Reglamento (UE) 2022/2554 (DORA), resiliencia operativa digital del sector financiero]]
+- [[knowledge/grafo/fuentes/NIS2-ES|NIS2-ES · Estado de la transposición de NIS2 en España]]
+- [[knowledge/grafo/fuentes/RIA-ART4-ALFABETIZACION|RIA-ART4-ALFABETIZACION · Reglamento de IA, artículo 4: alfabetización en IA]]
+- [[knowledge/grafo/fuentes/AEPD-RIA-ART5|AEPD-RIA-ART5 · La AEPD recuerda que ya puede actuar ante sistemas de IA]]
+- [[knowledge/grafo/fuentes/ISO-42001|ISO-42001 · ISO/IEC 42001:2023 Sistema de gestión de IA]]

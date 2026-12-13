@@ -432,6 +432,15 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Sin precios ni duraciones medidas: precios «[POR CONFIRMAR]» (Álvaro) y duraciones como hipótesis.
 - Estado: propuesta (la aprueba un socio). Propuesta de Claude: empezar solo por formación y puesta en marcha.
 
+## D-054 — Hostelería como familia nueva y su lugar en el orden
+- Fecha: 2026-12-13 (Claude, tanda nocturna H1, a petición de Juan: «hostelería es muy importante»)
+- Decisión (propuesta): familia nueva `servicios/hosteleria/` para bares, cafeterías, restaurantes y grupos pequeños, como **otro perfil del programa de centros** (D-041 y D-051), que va **al lado del TPV** y no lo sustituye: carta con alérgenos, escandallo y pedido a proveedor, APPCC del día, turnos y registro de jornada, reservas por teléfono. Sin TPV, sin delivery y sin reservas online (fase E, D-044). Lista en `servicios/hosteleria/TERMINADO.md` (HO1 a HO23, HP1 a HP5).
+- Lugar en el orden (propuesta de Claude): **después de cerrar el Taller (noche 11) y antes de Reformas**, porque reutiliza más que Reformas (que necesita IA para el presupuesto) y sus reglas son fijas y leídas (RD 126/2015, RD 1021/2022, RD 1086/2020, ET art. 34). Alternativa: al final de Oficios, sin cambiar D-051. El registro de jornada se construiría como pieza común del núcleo, porque obliga a cualquier negocio con empleados (ET art. 34.9).
+- Motivo: lo que la ley obliga a tener por escrito (alérgenos, APPCC, jornada) no lo hace ningún TPV de los leídos y hoy suele ir en papel; ahí no competimos con nadie de frente.
+- Riesgo: márgenes estrechos y rotación del sector; el TPV ya instalado manda; los grupos del estudio de Álvaro piden sobre todo reservas online y reseñas, que no podemos dar sin la fase E; no hay competidor que copiar; cambia un orden aprobado (D-051) y resta tiempo al proceso de referencia (D-011). Todo es hipótesis hasta hablar con dos o tres dueños.
+- Sin precios: [POR CONFIRMAR] (Álvaro).
+- Estado: propuesta (la aprueba un socio). Pregunta 18 de docs/21.
+
 ## Decisiones pendientes (con fecha límite)
 | Decisión | Quién | Antes de |
 |---|---|---|

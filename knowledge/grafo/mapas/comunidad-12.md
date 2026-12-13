@@ -1,38 +1,49 @@
 ---
 tipo: "mapa"
 comunidad: 12
-miembros: 23
-cohesion: 0.26
+miembros: 25
+cohesion: 0.12
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 12 · servicios/empresas-y-autonomos · Estudios y Lectura IA
+# Comunidad 12 · claude/habilidades · CEO digital y CEO digital
 
-23 nodos agrupados por el algoritmo de Louvain. Cohesión 0.26.
+25 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
 
 ## Documentos
 
-- [[knowledge/estudios/README|Estudios]]
-- [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
-- [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
-- [[integrations/README|Integraciones]]
-- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
-- [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
-- [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
-- [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
-- [[servicios/complementos-ia/TERMINADO|Lista de terminado: Complementos con IA]]
-- [[servicios/empresas-y-autonomos/README|Empresas y autónomos]]
-- [[servicios/oficios/reformas/README|Reformas]]
-- [[servicios/oficios/alojamientos/README|Alojamientos]]
-- [[servicios/oficios/concesionario/README|Concesionario]]
-- [[servicios/oficios/README|Oficios]]
-- [[servicios/complementos-ia/README|Complementos con IA]]
-- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
-- [[negocio/comercial/README|Comercial]]
-- [[integrations/contracts/README|Contratos de datos]]
-- [[integrations/connectors/README|Conectores]]
-- [[integrations/tests/README|Pruebas de integración]]
-- [[negocio/comercial/mercado/README|Mercado]]
-- [[negocio/comercial/pipeline/README|Pipeline]]
-- [[negocio/comercial/propuestas/README|Propuestas]]
+- [[knowledge/direccion/ceo-digital|CEO digital]]
+- [[knowledge/agentes/ceo|CEO digital]]
+- [[knowledge/agentes/calj|Calidad y riesgo]]
+- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
+- [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
+- [[knowledge/agentes/bib|Bibliotecario]]
+- [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
+- [[docs/18-flujo-de-calidad-y-aprendizaje|18 · Flujo de calidad y aprendizaje continuo en la oficina]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
+
+## Decisiones
+
+- [[knowledge/grafo/decisiones/D-006|D-006 · Primer proceso piloto]]
+
+## Habilidades
+
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
+- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/INT-GUIA|INT-GUIA · Guía de Arranque v1.4 (diseño cerrado)]]
+- [[knowledge/grafo/fuentes/APQC-PCF|APQC-PCF · APQC Process Classification Framework, versión intersectorial]]

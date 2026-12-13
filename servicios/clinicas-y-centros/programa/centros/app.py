@@ -46,12 +46,14 @@ from . import (
     exportar,
     facturacion,
     formulas,
+    garantia_taller,
     gastos,
     historia,
     importar,
     informes,
     mecanico_taller,
     nutricion,
+    ocultas_taller,
     odontograma,
     orden_taller,
     perfiles,
@@ -616,6 +618,49 @@ class NuevoProveedor(_Entrada):
     telefono: str | None = Field(default=None, max_length=30)
     email: str | None = Field(default=None, max_length=200)
     nota: str | None = Field(default=None, max_length=300)
+
+
+class NuevaOculta(_Entrada):
+    descripcion: str = Field(max_length=300)
+    importe_cent: int = Field(ge=0, le=100_000_000)
+    tipo: Literal["mano_obra", "pieza"] = "mano_obra"
+    mano_obra_decimas: int | None = Field(default=None, ge=1, le=400)
+    cantidad: int = Field(default=1, ge=1, le=999)
+
+
+class AvisoOculta(_Entrada):
+    medio: Literal["en_persona", "telefono", "correo", "mensaje"]
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class RespuestaOculta(_Entrada):
+    acepta: bool
+    quien: str = Field(max_length=120)
+    medio: Literal["en_persona", "telefono", "correo", "mensaje"]
+    nota: str | None = Field(default=None, max_length=300)
+    firma_base64: str | None = Field(default=None, max_length=2_000_000)
+
+
+class TrabajoGarantia(_Entrada):
+    de_orden_id: int
+    descripcion: str = Field(max_length=280)
+    motivo: str = Field(max_length=300)
+    tipo: Literal["mano_obra", "pieza"] = "mano_obra"
+    mano_obra_decimas: int | None = Field(default=None, ge=1, le=400)
+    cantidad: int = Field(default=1, ge=1, le=999)
+
+
+class AvisoCliente(_Entrada):
+    motivo: Literal["decidir", "recoger"]
+    medio: Literal["en_persona", "telefono", "correo", "mensaje"]
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class AjustesTaller(_Entrada):
+    garantia_meses: int | None = Field(default=None, ge=1, le=120)
+    garantia_km: int | None = Field(default=None, ge=1, le=1_000_000)
+    estancia_dias_habiles: int | None = Field(default=None, ge=1, le=60)
+    estancia_precio_dia_cent: int | None = Field(default=None, ge=0, le=10_000_000)
 
 
 class ProveedorActivo(_Entrada):
@@ -3429,7 +3474,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     def _vista_orden(conn: sqlite3.Connection, orden_id: int, s: Sesion) -> dict:
         """La orden para la tablet; los costes y márgenes de los recambios, solo al jefe de taller (T8)."""
-        return orden_taller.ver(conn, orden_id, _hoy(), con_costes=s.rol == "admin")
+        return orden_taller.ver(conn, orden_id, datetime.fromisoformat(_ahora()), con_costes=s.rol == "admin")
 
     @app.get("/api/ordenes/{orden_id}")
     def ver_orden_taller(orden_id: int, s: Ses, conn: Conn):
@@ -3684,6 +3729,84 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         modulo("ordenes")
         clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
         return orden_taller.documento_entrega(conn, orden_id)
+
+    # --- Taller (T9): averías ocultas (RD 1457/1986, art. 14.6), garantía y estancia. Quien encuentra la avería la
+    # apunta (también el mecánico); avisar al cliente y apuntar su respuesta lo hacen recepción o el jefe de taller.
+    # Los plazos de garantía y estancia los escribe dirección (arts. 15 y 16 sin leer: el programa no trae ninguno).
+
+    def _oculta_de(conn: sqlite3.Connection, oculta_id: int) -> tuple[int, int]:
+        f = conn.execute("SELECT a.orden_id, o.cliente_id FROM averia_oculta a JOIN orden o ON o.id = a.orden_id"
+                         " WHERE a.id = ?", (oculta_id,)).fetchone()
+        if not f:
+            raise NoEncontrado(f"No existe la avería oculta {oculta_id}.")
+        return f["orden_id"], f["cliente_id"]
+
+    @app.post("/api/ordenes/{orden_id}/ocultas", status_code=201)
+    def nueva_oculta(orden_id: int, datos: NuevaOculta, s: Ses, conn: Conn):
+        modulo("ordenes")
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            ocultas_taller.detectar(conn, orden_id, s.persona_id, datos.descripcion, datos.importe_cent, datos.tipo,
+                                    datos.mano_obra_decimas, datos.cantidad, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.post("/api/taller/ocultas/{oculta_id}/aviso")
+    def avisar_oculta(oculta_id: int, datos: AvisoOculta, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        orden_id, cliente_id = _oculta_de(conn, oculta_id)
+        with db.transaccion(conn):
+            ocultas_taller.avisar(conn, oculta_id, s.persona_id, datos.medio, datos.nota,
+                                  momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.post("/api/taller/ocultas/{oculta_id}/respuesta")
+    def responder_oculta(oculta_id: int, datos: RespuestaOculta, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        orden_id, cliente_id = _oculta_de(conn, oculta_id)
+        with db.transaccion(conn):
+            ocultas_taller.responder(conn, oculta_id, s.persona_id, datos.acepta, datos.quien, datos.medio,
+                                     datos.nota, datos.firma_base64, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.post("/api/ordenes/{orden_id}/garantia", status_code=201)
+    def trabajo_en_garantia(orden_id: int, datos: TrabajoGarantia, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            garantia_taller.anadir_en_garantia(conn, orden_id, datos.de_orden_id, s.persona_id, datos.descripcion,
+                                               datos.motivo, datos.tipo, datos.mano_obra_decimas, datos.cantidad,
+                                               momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.post("/api/ordenes/{orden_id}/avisos", status_code=201)
+    def avisar_cliente_orden(orden_id: int, datos: AvisoCliente, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            garantia_taller.avisar(conn, orden_id, datos.motivo, s.persona_id, datos.medio, datos.nota,
+                                   momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.get("/api/taller/ajustes")
+    def ver_ajustes_taller(s: Ses, conn: Conn):
+        modulo("ordenes")
+        return garantia_taller.ajustes(conn)
+
+    @app.put("/api/taller/ajustes")
+    def guardar_ajustes_taller(datos: AjustesTaller, s: Ses, conn: Conn):
+        modulo("ordenes")
+        direccion(s)
+        return garantia_taller.guardar_ajustes(conn, datos.garantia_meses, datos.garantia_km,
+                                               datos.estancia_dias_habiles, datos.estancia_precio_dia_cent)
 
     @app.get("/api/ordenes/{orden_id}/documentos/{tipo}")
     def documento_taller(orden_id: int, tipo: Literal["presupuesto", "renuncia", "resguardo"], s: Ses, conn: Conn,

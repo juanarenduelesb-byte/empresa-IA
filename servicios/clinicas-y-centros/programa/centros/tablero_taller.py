@@ -164,6 +164,18 @@ def _tarjeta(conn: sqlite3.Connection, o: sqlite3.Row, ahora: datetime, pantalla
     if o["estado"] in SIN_TERMINAR + ("listo",) and pt.deposito(conn, o["id"]) is None:
         avisos.append({"clase": "aviso", "texto": "Sin resguardo",
                        "detalle": "El coche se queda en el taller sin resguardo de depósito (art. 14.7)."})
+    # T9: averías ocultas sin avisar al cliente, con la cuenta atrás de las 48 horas (art. 14.6).
+    from . import ocultas_taller
+    for a in conn.execute("SELECT * FROM averia_oculta WHERE orden_id = ? AND estado = 'detectada' ORDER BY id",
+                          (o["id"],)):
+        p = ocultas_taller.plazo(a, ahora)
+        m = p["minutos_quedan"]
+        avisos.append({"clase": "mal" if m < 8 * 60 else "aviso",
+                       "texto": "Oculta: 48 h pasadas" if m < 0 else f"Oculta: avisar en {m // 60} h",
+                       "detalle": "Se avisa al cliente con su importe en 48 horas como mucho (art. 14.6)."})
+    if conn.execute("SELECT 1 FROM averia_oculta WHERE orden_id = ? AND estado = 'avisada'", (o["id"],)).fetchone():
+        avisos.append({"clase": "aviso", "texto": "Oculta: sin respuesta",
+                       "detalle": "Solo se repara con la conformidad expresa del cliente (art. 14.6)."})
     espera = ultimo["nota"] if ultimo and o["estado"] == "esperando_piezas" else None
     t = {
         "id": o["id"], "numero": o["numero"], "estado": o["estado"], "matricula": o["matricula"],

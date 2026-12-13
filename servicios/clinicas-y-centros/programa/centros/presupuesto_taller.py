@@ -144,8 +144,8 @@ def anadir_trabajo(conn: sqlite3.Connection, orden_id: int, persona_id: int, tip
     _abierta(conn, orden_id)
     if _aceptado(conn, orden_id):
         raise DatoNoValido("El presupuesto ya está aceptado. Lo que aparezca ahora es una avería oculta: se avisa al "
-                           "cliente con su importe y solo se hace si da su conformidad (RD 1457/1986, art. 14.6; "
-                           "llega con TA9).")
+                           "cliente con su importe y solo se hace si da su conformidad (RD 1457/1986, art. 14.6): "
+                           "apúntala en «Averías ocultas» de la orden.")
     if tipo not in TIPOS:
         raise DatoNoValido("El trabajo es mano de obra o una pieza.")
     descripcion = _texto(descripcion, "la descripción", 300)
@@ -226,7 +226,7 @@ def recuperar(conn: sqlite3.Connection, orden_id: int, trabajo_id: int, persona_
     _abierta(conn, orden_id)
     if _aceptado(conn, orden_id):
         raise DatoNoValido("El presupuesto de esta orden ya está aceptado: lo nuevo es una avería oculta "
-                           "(RD 1457/1986, art. 14.6; llega con TA9).")
+                           "(RD 1457/1986, art. 14.6): apúntala en «Averías ocultas» de la orden.")
     t = next((x for x in rechazados_antes(conn, orden_id) if x["id"] == trabajo_id), None)
     if not t:
         raise NoEncontrado("Ese trabajo no está entre lo rechazado en otras visitas de este coche.")

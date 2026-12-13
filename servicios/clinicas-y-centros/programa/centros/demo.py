@@ -1541,11 +1541,20 @@ def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches
 
     T8: dos proveedores inventados; el coche que espera piezas tiene el kit pedido (un primer pedido anulado porque el
     proveedor no lo tenía) con el día de llegada ya pasado, y el anticongelante recibido con su factura; el que está en
-    el taller tiene una pieza recibida ayer (con su margen) y otra aceptada que todavía hay que pedir."""
+    el taller tiene una pieza recibida ayer (con su margen) y otra aceptada que todavía hay que pedir.
+
+    T9: el taller de ejemplo tiene apuntada una garantía de 6 meses o 10.000 km y 3 días hábiles antes de contar
+    estancia a 10 € el día (cifras de ejemplo del taller inventado, no de la norma: los arts. 15 y 16 del RD 1457/1986
+    no se han leído). El coche que vuelve ayer trae un trabajo en garantía a 0 € de su reparación anterior; el que
+    espera piezas tiene una avería oculta aceptada por teléfono; el que está en el taller, una que el cliente no
+    acepta y otra recién encontrada, sin avisar, con la cuenta atrás de 48 horas corriendo (art. 14.6). Avisos al
+    cliente para decidir y para recoger; el que no aceptó tarda una semana en recogerlo y se propone su estancia."""
     import base64
 
     from . import (
+        garantia_taller,
         mecanico_taller,
+        ocultas_taller,
         orden_taller,
         presupuesto_taller,
         recambios_taller,
@@ -1608,6 +1617,9 @@ def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches
     sur = recambios_taller.crear_proveedor(conn, "Distribuciones Ficticias Sur", jefe, nif="B00000022",
                                            nota="Proveedor de ejemplo (inventado)", momento=momento(30, 9))
 
+    garantia_taller.guardar_ajustes(conn, garantia_meses=6, garantia_km=10000, estancia_dias_habiles=3,
+                                    estancia_precio_dia_cent=1000)  # ejemplo del taller inventado (T9)
+
     def presupuesta(oid: int, cuando: datetime, dom: int, entrega: int = 1) -> int:
         return presupuesto_taller.presentar(conn, oid, recep, firma(900 + oid), entrega_dias_habiles=entrega,
                                             cliente_domicilio=DOMICILIOS_DEMO[dom % 2], momento=cuando)
@@ -1629,14 +1641,19 @@ def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches
     mecanico_taller.terminar(conn, pastillas, mecanico, momento=cuando + timedelta(hours=1, minutes=55))
     orden_taller.cambiar_estado(conn, oid, "listo", mecanico, momento=cuando + timedelta(hours=5))
     orden_taller.entregar(conn, oid, recep, nombre(oid), firma(970 + oid), momento=cuando + timedelta(hours=8))
+    primera = oid
     cuando = momento(1, 16, 40)
     oid = abre(c1, cuando, "Revisión de mantenimiento", 2)
     trabajo(oid, cuando, "Revisión de mantenimiento")
     trabajo(oid, cuando, pieza_nombre="Filtro de aire")
+    garantia_taller.anadir_en_garantia(conn, oid, primera, recep, "Revisar las pastillas cambiadas",
+                                       "Vuelve a pitar el freno delantero", mano_obra_decimas=5, momento=cuando)
     presupuesto_taller.emitir_resguardo(conn, oid, recep, "presupuesto",
                                         presupuesto_taller.sumar_habiles(conn, cuando.date(), 1).isoformat(),
                                         firma(900 + oid), DOMICILIOS_DEMO[0], momento=cuando + timedelta(minutes=10))
     presupuesta(oid, cuando + timedelta(minutes=50), 0)
+    garantia_taller.avisar(conn, oid, "decidir", recep, "telefono", "Le explico el presupuesto y lo piensa",
+                           momento=min(cuando + timedelta(hours=1), ahora))
 
     # 2. Aceptado y esperando piezas desde hace días: la entrega prevista ya ha pasado (retraso en el tablero, T6).
     c2, cuando = coches[1], momento(6, 8, 45)
@@ -1651,6 +1668,11 @@ def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches
     mecanico_taller.terminar(conn, diagnosis, otro, momento=cuando + timedelta(hours=2, minutes=40))
     mecanico_taller.empezar(conn, distribucion, otro, momento=cuando + timedelta(hours=2, minutes=50))
     foto(oid, 1, "Fuga en la bomba de agua, junto a la correa", otro, cuando + timedelta(hours=3))
+    oculta = ocultas_taller.detectar(conn, oid, otro, "Manguito inferior del radiador agrietado", 3480, tipo="pieza",
+                                     momento=cuando + timedelta(hours=3, minutes=5))
+    ocultas_taller.avisar(conn, oculta, recep, "telefono", momento=cuando + timedelta(hours=3, minutes=15))
+    ocultas_taller.responder(conn, oculta, recep, True, nombre(oid), "telefono", "Dice que sí, que lo cambiemos",
+                             momento=cuando + timedelta(hours=3, minutes=25))
     primero = recambios_taller.pedir(conn, kit, sur, recep, "KD-0000-EJ",
                                      momento=cuando + timedelta(hours=3, minutes=20))
     recambios_taller.anular(conn, primero, recep, "El proveedor no lo tiene hasta la semana que viene",
@@ -1682,6 +1704,13 @@ def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches
     mecanico_taller.empezar(conn, itv, mecanico, momento=cuando + timedelta(hours=1))
     mecanico_taller.parar(conn, mecanico, mecanico, momento=cuando + timedelta(hours=1, minutes=30))
     foto(oid, 2, "Batería vieja: bornes con sulfato", mecanico, cuando + timedelta(hours=2))
+    oculta = ocultas_taller.detectar(conn, oid, mecanico, "Rótula de dirección con holgura", 8900,
+                                     mano_obra_decimas=8, momento=cuando + timedelta(hours=2, minutes=10))
+    ocultas_taller.avisar(conn, oculta, recep, "en_persona", momento=cuando + timedelta(hours=3))
+    ocultas_taller.responder(conn, oculta, recep, False, nombre(oid), "en_persona", "Lo hará después de la ITV",
+                             firma(990 + oid), momento=cuando + timedelta(hours=3, minutes=5))
+    ocultas_taller.detectar(conn, oid, mecanico, "Fuga de aceite por la tapa de balancines", 12400,
+                            mano_obra_decimas=12, momento=max(ahora - timedelta(hours=3), cuando + timedelta(hours=4)))
     mecanico_taller.empezar(conn, itv, mecanico, momento=max(ahora - timedelta(minutes=35),
                                                               cuando + timedelta(hours=2, minutes=5)))
 
@@ -1697,6 +1726,8 @@ def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches
     mecanico_taller.terminar(conn, aceite, otro, momento=cuando + timedelta(hours=1, minutes=10))
     foto(oid, 3, "Filtro nuevo puesto y nivel de aceite bien", otro, min(cuando + timedelta(hours=25), ahora))
     orden_taller.cambiar_estado(conn, oid, "listo", mecanico, momento=min(cuando + timedelta(hours=26), ahora))
+    garantia_taller.avisar(conn, oid, "recoger", recep, "mensaje", "Le digo que ya lo puede recoger",
+                           momento=min(cuando + timedelta(hours=26, minutes=5), ahora))
 
     # 5. No acepta el presupuesto: se devuelve sin reparar a quien ha perdido el resguardo (art. 14.4 y 14.7.3).
     c5, cuando = coches[4], momento(9, 10, 0)
@@ -1707,9 +1738,12 @@ def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches
                                         firma(900 + oid), DOMICILIOS_DEMO[1], momento=cuando + timedelta(minutes=5))
     pid = presupuesta(oid, cuando + timedelta(hours=20), 1, entrega=3)
     presupuesto_taller.rechazar(conn, pid, recep, "Lo hará más adelante", momento=cuando + timedelta(days=1, hours=2))
+    # T9: se le avisa para que se lo lleve y tarda: la estancia que pasa del plazo del taller se propone, no se cobra.
+    garantia_taller.avisar(conn, oid, "recoger", recep, "telefono", "Le digo que puede pasar a por él",
+                           momento=cuando + timedelta(days=1, hours=2, minutes=30))
     orden_taller.entregar(conn, oid, recep, nombre(oid), firma(970 + oid), acredita="identificacion",
                           identificacion="Ha perdido el resguardo; enseña su documento y coincide con la ficha",
-                          momento=cuando + timedelta(days=1, hours=3))
+                          momento=cuando + timedelta(days=8, hours=3))
 
     # 6. Renuncia al presupuesto con su resguardo para la reparación; ya entregado.
     c6, cuando = coches[5], momento(6, 11, 0)

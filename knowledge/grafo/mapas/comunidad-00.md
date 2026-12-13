@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 130
+miembros: 141
 cohesion: 0.08
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones
 
-130 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+141 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
@@ -21,9 +21,9 @@ tags:
 - [[docs/informes/2026-12-05|Informe de la mañana · 05/12/2026]]
 - [[docs/24-base-de-datos|Base de datos (D-023, propuesta)]]
 - [[docs/informes/2026-12-07|Informe de la mañana · 07/12/2026]]
-- [[docs/informes/2026-11-29|Informe de la mañana · 29/11/2026]]
 - [[docs/informes/2026-11-28|Informe de la mañana · 28/11/2026]]
 - [[docs/informes/2026-11-27|Informe de la mañana · 27/11/2026]]
+- [[docs/informes/2026-11-29|Informe de la mañana · 29/11/2026]]
 - [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
 - [[docs/31-identidad|Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a)]]
 - [[servicios/oficios/TERMINADO|Lista de terminado: Oficios]]
@@ -34,17 +34,24 @@ tags:
 - [[docs/informes/2026-12-08|Informe de la mañana · 08/12/2026]]
 - [[servicios/clinicas-y-centros/CIERRE|Cierre de Clínicas y centros]]
 - [[docs/informes/2026-12-10|Informe de la mañana · 10/12/2026]]
+- [[servicios/a-medida/README|Servicios a medida]]
 - [[docs/22-plan-hasta-febrero|Plan de trabajo diario · 26/11/2026 → 28/02/2027]]
+- [[servicios/01-por-donde-empezar|Por dónde empezar]]
 - [[servicios/hosteleria/README|Hostelería]]
+- [[servicios/a-medida/LISTA|Lista de servicios a medida]]
+- [[governance/legal/borradores/05-matriz-aprobaciones|Matriz de aprobaciones · BORRADOR]]
+- [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]
+- [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
 - [[servicios/oficios/taller/README|Taller]]
 - [[docs/25-portal-interno|Portal interno: auditoría de la oficina y distribución propuesta (F1)]]
 - [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
-- [[servicios/README|Servicios: programas por sector]]
 - [[servicios/hosteleria/TERMINADO|Lista de terminado: Hostelería]]
+- [[servicios/README|Servicios: programas por sector]]
 - [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
 - [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
-- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
 - [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
+- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
+- [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
 - [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
 - [[docs/fuentes/aeat/README|VERI*FACTU: documentos oficiales y qué falta]]
@@ -54,26 +61,19 @@ tags:
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[servicios/clinicas-y-centros/estetica/README|Estética]]
-- [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
 - [[governance/legal/borradores/04-anexo-uso-ia|Anexo de uso de inteligencia artificial · BORRADOR PARA ABOGADO]]
+- [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
 - [[processes/ceo-control-a/README|Banco del Control A: 25 encargos para el CEO limitado (C2)]]
 - [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
+- [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículo 14]]
 - [[servicios/clinicas-y-centros/dental/README|Dental]]
 - [[docs/informes/README|Informes de la mañana]]
 - [[servicios/clinicas-y-centros/fit/README|Fit]]
-- [[knowledge/comercial/hojas/taller|(MARCA) · Programa para talleres mecánicos]]
 - [[servicios/clinicas-y-centros/veterinaria/README|Veterinaria]]
 - [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
+- [[knowledge/comercial/hojas/taller|(MARCA) · Programa para talleres mecánicos]]
 - [[servicios/clinicas-y-centros/nutricion/README|Nutrición]]
-- [[servicios/clinicas-y-centros/peluqueria/README|Peluquería]]
-- [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
-- [[servicios/hosteleria/normativa|Normativa de Hostelería: lo leído y lo que falta]]
-- [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
-- [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
-- [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículo 14]]
-- [[knowledge/comercial/hojas/clinicas-y-centros|(MARCA) · Programa para clínicas y centros]]
-- [[web/varios/MARCA|Marca de la web de Varios (W1)]]
-- … y 3 más
+- … y 10 más
 
 ## Decisiones
 

@@ -128,6 +128,12 @@ def cambiar_estado(conn: sqlite3.Connection, orden_id: int, hasta: str, persona_
             raise DatoNoValido(f"Escribe {NOTA_DE[hasta]}.")
         if hasta == "listo" and not _con_algo_aceptado(conn, orden_id):
             raise DatoNoValido("No hay ningún trabajo aceptado: no hay nada que dar por terminado.")
+        if hasta == "listo":  # T9: una avería oculta sin respuesta del cliente deja la reparación sin decidir
+            from . import ocultas_taller
+            if ocultas_taller.sin_responder(conn, orden_id):
+                raise DatoNoValido("Hay una avería oculta sin la respuesta del cliente: avísale con su importe y "
+                                   "apunta si da su conformidad (RD 1457/1986, art. 14.6) antes de darlo por "
+                                   "terminado.")
         _apunta(conn, orden_id, desde, hasta, persona_id, _cuando(momento).isoformat(timespec="seconds"), nota)
         if desde == "en_taller":  # T7: fuera del taller no corre ningún reloj de esa orden
             from . import mecanico_taller
@@ -234,6 +240,9 @@ def entregar(conn: sqlite3.Connection, orden_id: int, persona_id: int, recoge_no
              int(bool(autorizado)), doc, huella(doc.encode("utf-8")), firma, huella(firma), cuando, persona_id))
         _apunta(conn, orden_id, o["estado"], "entregado", persona_id, cuando,
                 "Entregado sin reparar" if sin else f"Recoge {recoge}")
+        if not sin:  # T9 (TA13): la garantía de la reparación, con el plazo que tenga apuntado el taller
+            from . import garantia_taller
+            garantia_taller.fijar(conn, orden_id, cuando)
 
 
 def verificar_entrega(conn: sqlite3.Connection, orden_id: int) -> bool:
@@ -257,8 +266,10 @@ def documento_entrega(conn: sqlite3.Connection, orden_id: int) -> dict:
 def ver(conn: sqlite3.Connection, orden_id: int, dia=None, con_costes: bool = False) -> dict:
     """La orden: coche, cliente, estado con su historia, trabajos por estado, documentos, pasos y la entrega. Con
     `con_costes` (el jefe de taller), los recambios llevan su factura, su coste y su margen (T8)."""
-    from . import recambios_taller
-    dia = dia or datetime.now().date()
+    from . import garantia_taller, ocultas_taller, recambios_taller
+    ahora = dia if isinstance(dia, datetime) else None
+    dia = dia.date() if isinstance(dia, datetime) else (dia or datetime.now().date())
+    ahora = ahora or (datetime.now() if dia == datetime.now().date() else datetime.combine(dia, datetime.min.time()))
     o = dict(_orden(conn, orden_id))
     o["estado_texto"] = vehiculos.ESTADOS_ORDEN[o["estado"]]
     v = dict(conn.execute("SELECT id, matricula, bastidor, marca, modelo, combustible FROM vehiculo WHERE id = ?",
@@ -298,6 +309,12 @@ def ver(conn: sqlite3.Connection, orden_id: int, dia=None, con_costes: bool = Fa
         "fotos_trabajo_ahora": o["estado"] in tablero_taller.CON_FOTOS_TRABAJO,
         # T8: cada pieza con su pedido, de dónde sale y (para el jefe de taller) su margen
         "recambios": recambios_taller.de_orden(conn, orden_id, con_costes, dia),
+        # T9: averías ocultas (art. 14.6), garantía de esta reparación y de las anteriores, y días de estancia
+        "ocultas": ocultas_taller.de_orden(conn, orden_id, ahora),
+        "garantia": garantia_taller.garantia(conn, orden_id),
+        "en_garantia": garantia_taller.de_orden(conn, orden_id),
+        "trabajos_garantia": {str(k): v for k, v in garantia_taller.trabajos_en_garantia(conn, orden_id).items()},
+        "estancia": garantia_taller.estancia(conn, orden_id, dia),
     }
 
 

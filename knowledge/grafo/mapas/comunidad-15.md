@@ -1,35 +1,37 @@
 ---
 tipo: "mapa"
 comunidad: 15
-miembros: 20
+miembros: 17
 cohesion: 0.35
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 15 · servicios/empresas-y-autonomos · Estudios y Por dónde empezar
+# Comunidad 15 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)
 
-20 nodos agrupados por el algoritmo de Louvain. Cohesión 0.35.
+17 nodos agrupados por el algoritmo de Louvain. Cohesión 0.35.
 
 ## Documentos
 
-- [[knowledge/estudios/README|Estudios]]
-- [[servicios/01-por-donde-empezar|Por dónde empezar]]
-- [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
-- [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
-- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
-- [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
-- [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
-- [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
-- [[servicios/complementos-ia/TERMINADO|Lista de terminado: Complementos con IA]]
-- [[servicios/empresas-y-autonomos/README|Empresas y autónomos]]
-- [[servicios/complementos-ia/README|Complementos con IA]]
-- [[servicios/oficios/reformas/README|Reformas]]
-- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
-- [[servicios/oficios/alojamientos/README|Alojamientos]]
-- [[servicios/oficios/concesionario/README|Concesionario]]
-- [[servicios/oficios/README|Oficios]]
-- [[negocio/comercial/README|Comercial]]
-- [[negocio/comercial/mercado/README|Mercado]]
-- [[negocio/comercial/pipeline/README|Pipeline]]
-- [[negocio/comercial/propuestas/README|Propuestas]]
+- [[knowledge/agentes/calj|Calidad y riesgo]]
+- [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
+- [[knowledge/plantillas/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · (Cliente)]]
+- [[knowledge/plantillas/entregables/rubrica|Rúbrica de calidad de entregables y listas de comprobación (C3)]]
+- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA)]]
+- [[knowledge/plantillas/entregables/02-informe-diagnostico|Informe de diagnóstico · (Cliente) · (Proceso)]]
+- [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
+- [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
+- [[docs/18-flujo-de-calidad-y-aprendizaje|18 · Flujo de calidad y aprendizaje continuo en la oficina]]
+- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
+- [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
+
+## Habilidades
+
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/CMU-RUBRICAS|CMU-RUBRICAS · Creating and Using Rubrics]]

@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 1
-miembros: 98
+miembros: 101
 cohesion: 0.06
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 1 · claude/habilidades · Varios · empresa-ia y CEO digital
 
-98 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
+101 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
 
 ## Documentos
 
@@ -22,6 +22,7 @@ tags:
 - [[knowledge/agentes/proj|Arquitecto de procesos]]
 - [[knowledge/agentes/pmo|Plan y seguimiento]]
 - [[knowledge/agentes/ceo|CEO digital]]
+- [[knowledge/agentes/calj|Calidad y riesgo]]
 - [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
 - [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
 - [[knowledge/agentes/bib|Bibliotecario]]
@@ -44,10 +45,11 @@ tags:
 - [[knowledge/comercial/prospeccion|Especialista en prospección]]
 - [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
 - [[claude/habilidades/acta-reunion|Acta de reunión]]
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
+- [[docs/18-flujo-de-calidad-y-aprendizaje|18 · Flujo de calidad y aprendizaje continuo en la oficina]]
 - [[claude/habilidades/decision-registro|Entrada de DECISIONS.md]]
 - [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
 - [[claude/habilidades/marca-varios|Voz y formato de Varios]]
-- [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
 - [[knowledge/plantillas/ficha-kpi|KPI: <nombre>]]
 - [[claude/habilidades/plan-con-criterio|Plan con responsables y criterio]]
 - [[claude/habilidades/analisis-opciones|Análisis de opciones para decidir]]
@@ -71,15 +73,12 @@ tags:
 - [[claude/habilidades/linea-base|Línea base]]
 - [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
 - [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
-- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
-- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
-- … y 3 más
+- … y 5 más
 
 ## Decisiones
 
 - [[knowledge/grafo/decisiones/D-006|D-006 · Primer proceso piloto]]
-- [[knowledge/grafo/decisiones/D-009|D-009 · Unificación de puertas y estados]]
-- [[knowledge/grafo/decisiones/D-007|D-007 · Nombre provisional: Varios]]
+- [[knowledge/grafo/decisiones/D-001|D-001 · Arquitectura orientada a procesos]]
 
 ## Especialistas
 
@@ -88,10 +87,12 @@ tags:
 
 ## Habilidades
 
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
 - [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
 - [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
 - [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
 - [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
 - [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
 - [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
 - [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]

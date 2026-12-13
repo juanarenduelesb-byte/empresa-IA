@@ -4,6 +4,10 @@ Uno por noche de trabajo, con el formato de [22-plan-hasta-febrero.md](../22-pla
 
 | Fecha | Informe |
 |---|---|
+| 13/12/2026 | [Noche 9: Taller II 5 de 5 (TA1 a TA16: 6 ✔, 6 ◐, 4 ✘), ventas V2 a V4 y Hostelería H1 a H3 sin construir](2026-12-13.md) |
+| 12/12/2026 | [Noche 8: Taller I 4 de 5 (T5 sin empezar) y kit de primera conversación](2026-12-12.md) |
+| 10/12/2026 | [Noche del 9 al 10/12: cierre de Clínicas y centros (G1 a G6) y web nueva (W1 a W5)](2026-12-10.md) |
+| 08/12/2026 | [Noche 6: Fit, el octavo sector de Clínicas y centros](2026-12-08.md) |
 | 07/12/2026 | [Noches 4 y 5 (5 al 7/12): 10 de 10 tareas; cifrado de D-042; Psicología, Nutrición y Veterinaria completos salvo VERI*FACTU (7 de 8 sectores)](2026-12-07.md) |
 | 05/12/2026 | [Noche del 4 al 5/12: 7 de 7 tareas; lo común de centros y Fisio completos salvo VERI*FACTU (4 de 8 sectores)](2026-12-05.md) |
 | 04/12/2026 | [Noche del 3 al 4/12: 7 de 7 tareas; Peluquería, Estética y Dental en ✔ salvo VERI*FACTU](2026-12-04.md) |

@@ -36,8 +36,8 @@ Cuando Juan dice «lanza la noche», Claude:
 | A | 6 | Fit terminado (clases, reservas online, cuotas y remesas SEPA) | Hecha a medias (3 de 3, F1 a F3; FT1, FT2 y FT4 en ✔; **FT3 ◐**: remesa pain.008 sin validar contra el XSD oficial, que no se pudo leer; FT5 ✘ VERI*FACTU; sin recorrido de auditoría de Fit; siguen 7 de 8 sectores completos salvo VERI*FACTU; [informe](../docs/informes/2026-12-08.md)) |
 | A | 7 | Cierre: Fit auditado, SEPA y VERI*FACTU listos para enchufar (G1 a G4) | Hecha (G1 a G4; FT3 y VERI*FACTU listos para enchufar a la espera de documentos; [cierre](clinicas-y-centros/CIERRE.md)). **Fase A cerrada el 10/12/2026 (D-050):** 60 de 71 líneas en ✔, 11 en ◐ que dependen de fuera, ninguna en ✘ |
 | A | — | Cuando lleguen el XSD de SEPA y los PDF de la AEAT: subirlos y ejecutar el comando de su README | Pendiente de Juan |
-| B · Oficios | 8 | Taller I: base del taller (vehículos, recepción, presupuesto y orden) | Hecha a medias (lanzada el 11/12; 4 de 5: T1 a T4 hechas, **T5 sin empezar**: TA1 y TA8 en ✘; TA6 y TA11 en ✔, TA2, TA7 y TA10 en ◐; el kit V1 también; [informe](../docs/informes/2026-12-12.md)) |
-| B | 9 | Taller II: tablero, mecánico, recambios, averías ocultas y garantía | Planificada |
+| B · Oficios | 8 | Taller I: base del taller (vehículos, recepción, presupuesto y orden) | Hecha a medias (lanzada el 11/12; 4 de 5: T1 a T4 hechas, **T5 sin empezar**: TA1 y TA8 en ✘; TA6 y TA11 en ✔, TA2, TA7 y TA10 en ◐; el kit V1 también; [informe](../docs/informes/2026-12-12.md)). T5 se hizo en la noche 9 |
+| B | 9 | Taller II: tablero, mecánico, recambios, averías ocultas y garantía | Hecha a medias (lanzada el 13/12 con T5; 5 de 5, T5 a T9, y V2 a V4 y H1 a H3; TA1, TA7, TA8 y TA15 en ✔; **TA9, TA13, TA14 y TA16 ◐** hasta leer en el BOE los arts. 9, 15 y 16 del RD 1457/1986; TA1 a TA16: 6 ✔, 6 ◐, 4 ✘; [informe](../docs/informes/2026-12-13.md)) |
 | B | 10 | Taller III: siniestros, factura desglosada, avisos, informes y demo | Planificada |
 | B | 11 | Auditoría del Taller hasta el ✔ | Planificada |
 | B | 12 en adelante | Reformas, Alojamientos y Concesionario, en ese orden (D-051, aprobada; [lista](oficios/TERMINADO.md)) | A grandes rasgos; se detallan al cerrar el Taller |
@@ -89,7 +89,7 @@ Reglas de estas noches, además de las comunes: cada línea del RD 1457/1986 se 
 - **TA8** aceptación por partes y **TA1** primera versión de la orden con sus estados.
 - Pruebas de cada artículo citado y capturas en 1440 y 820.
 
-### Noche 9 · Taller II: el trabajo dentro del taller (unas 5 tandas) · lanzada el 13/12 con T5
+### Noche 9 · Taller II: el trabajo dentro del taller (unas 5 tandas) · lanzada el 13/12 con T5 · hecha el 13/12 (5 de 5; TA9, TA13, TA14 y TA16 en ◐ a la espera del BOE)
 - **TA1** tablero de estados completo (esperando aceptación, en el taller, esperando piezas, listo, entregado) con fotos.
 - **TA15** tablero del mecánico: empezar y parar trabajos, horas previstas y reales.
 - **TA14** recambios: proveedor, pedido desde la orden, «esperando piezas», entrada con factura y precio.

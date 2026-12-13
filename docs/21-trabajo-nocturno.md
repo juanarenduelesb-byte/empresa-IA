@@ -35,7 +35,7 @@ Sigue el Taller (D-051: perfil del programa de centros). Lee antes `servicios/of
 
 ### Línea taller (las tandas «taller» cogen de aquí)
 - [x] T5 · Orden de reparación (1 tanda): **TA8** aceptación por partes y **TA1** primera versión de la orden con sus estados; pantalla de entrega con el resguardo de depósito; demo `--sector taller` con coches en varios estados.
-- [ ] T6 · Tablero del taller (1 tanda): **TA1** completo: esperando aceptación, en el taller, esperando piezas, listo y entregado, con fotos, filtros y quién lo lleva; en la tablet y en la pantalla grande.
+- [~] (en curso, tanda taller 01:42, 01:50) T6 · Tablero del taller (1 tanda): **TA1** completo: esperando aceptación, en el taller, esperando piezas, listo y entregado, con fotos, filtros y quién lo lleva; en la tablet y en la pantalla grande.
 - [ ] T7 · Tablero del mecánico (1 tanda): **TA15** empezar y parar trabajos, horas previstas y reales por trabajo y por mecánico, y lo que se pierde (diferencia) a la vista del jefe de taller.
 - [ ] T8 · Recambios (1 tanda): **TA14** proveedores, pedido desde la orden, «esperando piezas», entrada con factura y precio, y margen por pieza.
 - [ ] T9 · Averías ocultas, garantía y estancia (1 tanda): **TA9** avería oculta con la cuenta atrás de 48 horas y la conformidad apuntada (con su artículo); **TA13** garantía de cada reparación y aviso cuando el coche vuelve dentro de ella; **TA16** días de estancia propuestos, nunca cobrados solos. Al final, estado real de TA1 a TA16 en TERMINADO.md.

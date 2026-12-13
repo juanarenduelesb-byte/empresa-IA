@@ -126,6 +126,9 @@ def cambiar_estado(conn: sqlite3.Connection, orden_id: int, hasta: str, persona_
         if hasta == "listo" and not _con_algo_aceptado(conn, orden_id):
             raise DatoNoValido("No hay ningún trabajo aceptado: no hay nada que dar por terminado.")
         _apunta(conn, orden_id, desde, hasta, persona_id, _cuando(momento).isoformat(timespec="seconds"), nota)
+        if desde == "en_taller":  # T7: fuera del taller no corre ningún reloj de esa orden
+            from . import mecanico_taller
+            mecanico_taller.parar_orden(conn, orden_id, persona_id, hasta, momento=_cuando(momento))
 
 
 # --- Entrega del coche (art. 14.7.2 y 14.7.3) ---------------------------------------------------------------------

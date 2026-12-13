@@ -50,6 +50,7 @@ from . import (
     historia,
     importar,
     informes,
+    mecanico_taller,
     nutricion,
     odontograma,
     orden_taller,
@@ -606,6 +607,12 @@ class ResguardoNuevo(_Entrada):
 
 class ResponsableOrden(_Entrada):
     persona_id: int | None = None
+
+
+class PararReloj(_Entrada):
+    persona_id: int | None = None  # None: el mío
+    nota: str | None = Field(default=None, max_length=300)
+    fin: str | None = Field(default=None, max_length=25)  # hora corregida (jefe de taller)
 
 
 class FotoTrabajo(_Entrada):
@@ -3482,6 +3489,84 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         modulo("ordenes")
         return {"centro": conn.execute("SELECT nombre FROM centro").fetchone()[0],
                 **tablero_taller.tablero(conn, datetime.fromisoformat(_ahora()), pantalla=True, dias_entregados=1)}
+
+    # --- Taller (T7, TA15): el tablero del mecánico y las horas a la vista del jefe de taller ---
+    # Cada mecánico ve y mueve su reloj (empezar, parar, terminar); recepción y el jefe de taller paran el de otro (con
+    # nota) y corrigen la hora si alguien se olvidó. Las horas por mecánico y lo que se pierde, solo el jefe de taller
+    # (quien administra el centro). El tablero del mecánico no enseña nombres de clientes ni importes.
+
+    def _trabajo_de(conn: sqlite3.Connection, trabajo_id: int) -> tuple[int, int]:
+        f = conn.execute("SELECT t.orden_id, o.cliente_id FROM orden_trabajo t JOIN orden o ON o.id = t.orden_id"
+                         " WHERE t.id = ?", (trabajo_id,)).fetchone()
+        if not f:
+            raise NoEncontrado(f"No existe el trabajo {trabajo_id}.")
+        return f["orden_id"], f["cliente_id"]
+
+    @app.get("/api/taller/mecanico")
+    def ver_mecanico(s: Ses, conn: Conn, persona_id: int | None = None):
+        modulo("ordenes")
+        if persona_id is not None and persona_id != s.persona_id and s.rol not in ROLES_GESTION:
+            raise Prohibido("Cada mecánico ve su tablero; el de otro lo ve recepción o el jefe de taller.")
+        return mecanico_taller.tablero_mecanico(conn, persona_id or s.persona_id, datetime.fromisoformat(_ahora()))
+
+    @app.post("/api/taller/trabajos/{trabajo_id}/empezar", status_code=201)
+    def empezar_trabajo(trabajo_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        orden_id, cliente_id = _trabajo_de(conn, trabajo_id)
+        with db.transaccion(conn):
+            mecanico_taller.empezar(conn, trabajo_id, s.persona_id, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return mecanico_taller.tablero_mecanico(conn, s.persona_id, datetime.fromisoformat(_ahora()))
+
+    @app.post("/api/taller/trabajos/{trabajo_id}/terminar")
+    def terminar_trabajo(trabajo_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        orden_id, cliente_id = _trabajo_de(conn, trabajo_id)
+        if s.rol not in ROLES_GESTION:
+            r = conn.execute("SELECT responsable_id FROM orden WHERE id = ?", (orden_id,)).fetchone()[0]
+            suyo = conn.execute("SELECT 1 FROM trabajo_tiempo WHERE trabajo_id = ? AND persona_id = ?",
+                                (trabajo_id, s.persona_id)).fetchone()
+            if r != s.persona_id and not suyo:
+                raise Prohibido("Termina el trabajo quien lleva el coche o lo ha hecho; si no, el jefe de taller.")
+        with db.transaccion(conn):
+            mecanico_taller.terminar(conn, trabajo_id, s.persona_id, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return mecanico_taller.tablero_mecanico(conn, s.persona_id, datetime.fromisoformat(_ahora()))
+
+    @app.post("/api/taller/parar")
+    def parar_reloj(datos: PararReloj, s: Ses, conn: Conn):
+        modulo("ordenes")
+        quien = datos.persona_id or s.persona_id
+        if (quien != s.persona_id or datos.fin) and s.rol not in ROLES_GESTION:
+            raise Prohibido("Cada uno para su reloj; el de otro, o corregir la hora, lo hace el jefe de taller.")
+        fin = None
+        if datos.fin:
+            try:
+                fin = datetime.fromisoformat(datos.fin)
+            except ValueError:
+                raise DatoNoValido("La hora de parar no es válida.") from None
+        mecanico_taller.parar(conn, quien, s.persona_id, "corregido" if fin else "pausa", datos.nota, fin,
+                              momento=datetime.fromisoformat(_ahora()))
+        return mecanico_taller.tablero_mecanico(conn, s.persona_id, datetime.fromisoformat(_ahora()))
+
+    @app.get("/api/ordenes/{orden_id}/tiempos")
+    def tiempos_orden(orden_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        _orden_de(conn, orden_id)
+        return mecanico_taller.trabajos_de_orden(conn, orden_id, datetime.fromisoformat(_ahora()))
+
+    @app.get("/api/taller/horas")
+    def horas_taller(s: Ses, conn: Conn, desde: str | None = None, hasta: str | None = None):
+        modulo("ordenes")
+        if s.rol != "admin":
+            raise Prohibido("Las horas por mecánico las ve el jefe de taller.")
+        hoy = _hoy()
+        try:
+            d = date.fromisoformat(desde) if desde else hoy - timedelta(days=hoy.weekday())
+            h = date.fromisoformat(hasta) if hasta else hoy
+        except ValueError:
+            raise DatoNoValido("Las fechas van como AAAA-MM-DD.") from None
+        return mecanico_taller.horas(conn, d, h, datetime.fromisoformat(_ahora()))
 
     @app.get("/api/ordenes/{orden_id}/entrega/documento")
     def documento_entrega_orden(orden_id: int, s: Ses, conn: Conn):

@@ -1665,3 +1665,42 @@ body.modo-pantalla main { max-width: none; padding: 16px 20px; }
 .tablero-taller.grande .placa { justify-self: start; }
 .tablero-taller.grande .datos-coche strong { font-size: 1.3rem; }
 .elige-responsable { max-width: 320px; margin: 0; }
+
+/* Taller (T7): el tablero del mecánico y las horas del jefe de taller. */
+.pestanas-taller { margin: 0 0 16px; }
+.tablero-mecanico { display: grid; gap: 12px; }
+.tablero-mecanico > h2 { font-size: 1rem; margin: 12px 0 0; display: flex; gap: 8px; align-items: center; }
+.tablero-mecanico > h2 .cuenta, .horas-taller h2 .cuenta { font-variant-numeric: tabular-nums; background: var(--linea-suave); border-radius: 99px; padding: 1px 9px; font-size: .8rem; color: var(--suave); }
+.reloj-mecanico { display: grid; gap: 8px; border-left: 4px solid var(--acento); }
+.reloj-mecanico.parado { border-left-color: var(--linea); }
+.reloj-mecanico .cifras-reloj { margin: 0; }
+.reloj-mecanico .cifra { font-size: 2rem; font-variant-numeric: tabular-nums; }
+.reloj-mecanico .acciones button { min-height: 48px; min-width: 120px; }
+.cabecera-coche { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.cabecera-coche .quien { display: grid; gap: 2px; flex: 1 1 200px; min-width: 0; }
+.lista-coches-mecanico, .trabajos-mecanico, .lista-marcha, .lista-terminados { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.coche-mecanico { display: grid; gap: 10px; }
+.trabajo-mecanico { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--linea); border-radius: 12px; background: var(--papel); }
+.trabajo-mecanico.en-marcha { border-color: var(--acento); background: var(--acento-claro); }
+.trabajo-mecanico .quien { display: grid; gap: 2px; min-width: 0; }
+.estado-trabajo, .botones-trabajo { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.botones-trabajo button { min-height: 44px; }
+.horas-taller { display: grid; gap: 14px; }
+.horas-taller h2 { font-size: 1rem; margin: 0 0 10px; display: flex; gap: 8px; align-items: center; }
+.cifras-horas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.cifra-horas { display: grid; gap: 4px; }
+.cifra-horas .cifra { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.cifra-horas.mal .cifra { color: var(--peligro); }
+.cifra-horas.ok .cifra { color: var(--ok); }
+.lista-marcha li, .lista-terminados li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid var(--linea-suave); }
+.lista-marcha li:first-child, .lista-terminados li:first-child { border-top: 0; }
+.lista-marcha .quien, .lista-terminados .quien { display: grid; gap: 2px; flex: 1 1 220px; min-width: 0; }
+.tabla-horas { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tabla-horas th, .tabla-horas td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--linea-suave); white-space: nowrap; }
+.tabla-horas th { font-size: .8rem; color: var(--suave); font-weight: 600; }
+.tabla-scroll { overflow-x: auto; }
+@media (max-width: 860px) {
+  .cifras-horas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trabajo-mecanico { grid-template-columns: minmax(0, 1fr); }
+  .estado-trabajo, .botones-trabajo { justify-content: flex-start; }
+}

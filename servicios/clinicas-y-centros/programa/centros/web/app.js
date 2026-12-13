@@ -4154,13 +4154,18 @@ function tiempoEnEstado(horas) {
 }
 
 async function pintaTaller() {
+  // T7: el mecánico entra en «Mi trabajo»; el jefe de taller tiene además «Horas».
+  estado.subTaller ||= estado.yo.rol === "profesional" ? "mecanico" : "tablero";
+  if ((estado.subTaller === "horas" && !esDireccion()) || (estado.subTaller === "mecanico" && estado.yo.rol === "recepcion")) estado.subTaller = "tablero";
+  if (estado.subTaller === "mecanico") return pintaMecanico();
+  if (estado.subTaller === "horas") return pintaHoras();
   const f = estado.filtroTaller || (estado.filtroTaller = { responsable: "", texto: "", retraso: false });
   const consulta = () => `/api/taller/tablero?responsable=${encodeURIComponent(f.responsable)}&texto=${encodeURIComponent(f.texto)}&retraso=${f.retraso}`;
   let r = await api("GET", consulta());
   const tablero = h("div", { class: "tablero-taller" });
   const resumen = h("p", { class: "tenue" });
   const chips = h("div", { class: "chips", role: "group", "aria-label": "Quién lo lleva" });
-  const recarga = async () => { if (estado.vista !== "taller") return; r = await api("GET", consulta()); dibuja(); };
+  const recarga = async () => { if (estado.vista !== "taller" || estado.subTaller !== "tablero") return; r = await api("GET", consulta()); dibuja(); };
   const abre = (t) => intenta(() => (t.estado === "recepcion" ? pantallaRecepcion : pantallaOrden)(t.id, recarga));
   const tarjeta = (t) => h("li", {}, h("button", { type: "button", class: `coche-tablero${t.retraso_dias ? " con-retraso" : ""}`, onclick: abre(t), "aria-label": `${t.matricula || "Sin matrícula"}, ${t.coche}, ${t.responsable || "sin nadie"}` },
     t.foto ? imagenProtegida(`/api/ordenes/${t.id}/fotos/${t.foto.id}`, `Foto ${t.foto.fase === "taller" ? "del trabajo" : "de la recepción"} de ${t.matricula || t.coche}`, "miniatura-coche") : null,
@@ -4200,10 +4205,176 @@ async function pintaTaller() {
   dibuja();
   pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Taller"), resumen),
     h("div", { class: "acciones" }, pantalla)),
+  barraTaller(),
   h("div", { class: "filtros-agenda filtros-taller" }, chips, buscar, h("label", { class: "casilla" }, retraso, "Solo con retraso")),
   tablero,
   h("p", { class: "tenue pequeno" }, "Retraso: la fecha prevista de entrega del presupuesto aceptado (RD 1457/1986, art. 14.2.f) o del resguardo (art. 14.7.1.e) ya ha pasado. Borrador sin revisión legal."));
   estado.relojesId.push(setInterval(() => { if (!document.getElementById("dialogo").open) recarga().catch(() => {}); }, 60000));
+}
+
+// --- Taller (T7, TA15): el tablero del mecánico y las horas a la vista del jefe de taller ---
+// Cada uno empieza, para y termina sus trabajos de mano de obra (un reloj por persona: empezar otro para el que tenía).
+// Se empieza con el coche en el taller y el trabajo aceptado (RD 1457/1986, art. 14.5). Sin nombres de clientes ni
+// importes: no hacen falta para trabajar. «Horas» (jefe de taller): trabajadas, previstas (lo que se cobra) y reales
+// por mecánico, lo que se pierde en cada trabajo terminado y quién está con qué ahora mismo.
+function minutosTexto(m) {
+  if (m === null || m === undefined) return "—";
+  const signo = m < 0 ? "−" : "", n = Math.abs(m), horas = Math.floor(n / 60), min = n % 60;
+  return horas ? `${signo}${horas} h${min ? ` ${String(min).padStart(2, "0")} min` : ""}` : `${signo}${min} min`;
+}
+function pastillaDiferencia(d) {
+  if (d === null || d === undefined) return h("span", { class: "pastilla gris", title: "Este trabajo no tiene horas previstas: se cobra a precio cerrado" }, "Sin horas previstas");
+  if (d > 0) return h("span", { class: "pastilla mal" }, `Se pierden ${minutosTexto(d)}`);
+  if (d < 0) return h("span", { class: "pastilla ok" }, `${minutosTexto(-d)} por debajo`);
+  return h("span", { class: "pastilla ok" }, "Lo previsto");
+}
+function barraTaller() {
+  const opciones = [["tablero", "Tablero"]];
+  if (estado.yo.rol !== "recepcion") opciones.push(["mecanico", "Mi trabajo"]);
+  if (esDireccion()) opciones.push(["horas", "Horas"]);
+  return h("div", { class: "pestanas pestanas-taller", role: "tablist", "aria-label": "Vista del taller" }, opciones.map(([clave, texto]) =>
+    h("button", { type: "button", role: "tab", class: estado.subTaller === clave ? "activa" : "", "aria-selected": String(estado.subTaller === clave), onclick: () => {
+      for (const t of estado.relojesId) clearInterval(t);
+      estado.relojesId = [];
+      estado.subTaller = clave;
+      pintaTaller().catch((e) => avisa(e.message, true));
+    } }, texto)));
+}
+function refrescoTaller(sub, fn, cada = 30000) {
+  estado.relojesId.push(setInterval(() => { if (estado.vista === "taller" && estado.subTaller === sub && !document.getElementById("dialogo").open) fn().catch(() => {}); }, cada));
+}
+
+async function pintaMecanico() {
+  let r = await api("GET", "/api/taller/mecanico");
+  const cuerpo = h("div", { class: "tablero-mecanico" });
+  const recarga = async (nuevo) => { r = nuevo || await api("GET", "/api/taller/mecanico"); dibuja(); };
+  const empieza = (t) => intenta(async () => { await recarga(await api("POST", `/api/taller/trabajos/${t.id}/empezar`)); avisa(`En marcha: ${t.descripcion}.`); });
+  const para = intenta(async () => { await recarga(await api("POST", "/api/taller/parar", {})); avisa("Reloj parado."); });
+  const termina = (t) => intenta(async () => {
+    if (!(await confirma(`¿Terminar «${t.descripcion}»?`, ["Se para el reloj y el trabajo ya no se vuelve a empezar.", `Previsto ${minutosTexto(t.previstas_min)}; real ${minutosTexto(t.reales_min)}.`], "Terminar"))) return;
+    await recarga(await api("POST", `/api/taller/trabajos/${t.id}/terminar`));
+    avisa(`Terminado: ${t.descripcion}.`);
+  });
+  const filaTrabajo = (t) => {
+    const mio = t.en_marcha.some((x) => x.persona_id === estado.yo.id);
+    const otros = t.en_marcha.filter((x) => x.persona_id !== estado.yo.id);
+    return h("li", { class: `trabajo-mecanico${mio ? " en-marcha" : ""}` },
+      h("div", { class: "quien" }, h("strong", {}, t.descripcion),
+        h("span", { class: "tenue pequeno" }, `Previsto ${minutosTexto(t.previstas_min)} · real ${minutosTexto(t.reales_min)}${t.quienes.length ? ` · ${t.quienes.join(", ")}` : ""}`)),
+      h("span", { class: "estado-trabajo" },
+        t.terminado_en ? h("span", { class: "pastilla ok" }, "Terminado") : null,
+        otros.map((x) => h("span", { class: "pastilla conf" }, `${x.persona} con él`)),
+        t.reales_min || t.terminado_en ? pastillaDiferencia(t.diferencia_min) : null),
+      h("span", { class: "botones-trabajo" },
+        t.terminado_en ? null
+          : mio ? [h("button", { type: "button", class: "secundario", onclick: para }, "Parar"), h("button", { type: "button", onclick: termina(t) }, "Terminar")]
+          : t.puede_empezar ? [h("button", { type: "button", onclick: empieza(t) }, "Empezar"), t.reales_min ? h("button", { type: "button", class: "secundario", onclick: termina(t) }, "Terminar") : null]
+          : h("span", { class: "tenue pequeno" }, "Se empieza con el coche en el taller")));
+  };
+  const tarjetaCoche = (o) => h("li", { class: "tarjeta coche-mecanico" },
+    h("div", { class: "cabecera-coche" }, placa({ matricula: o.matricula }),
+      h("div", { class: "quien" }, h("strong", {}, o.coche), h("span", { class: "tenue pequeno" }, `${o.numero}${o.motivo ? ` · ${o.motivo}` : ""}`)),
+      h("span", { class: `pastilla ${CLASE_ESTADO_ORDEN[o.estado]}` }, (CAMINO_ORDEN.find((x) => x[0] === o.estado) || [o.estado, o.estado])[1]),
+      h("button", { type: "button", class: "enlace pequeno", onclick: intenta(() => pantallaOrden(o.id, () => recarga())) }, "Ver la orden")),
+    h("ul", { class: "trabajos-mecanico" }, o.trabajos.map(filaTrabajo)));
+  const dibuja = () => {
+    const m = r.en_marcha;
+    const ahora = m ? h("section", { class: "tarjeta reloj-mecanico", "aria-live": "polite" },
+      h("span", { class: "tenue pequeno" }, "En marcha"),
+      h("div", { class: "cabecera-coche" }, placa({ matricula: m.matricula }), h("div", { class: "quien" }, h("strong", {}, m.descripcion), h("span", { class: "tenue pequeno" }, `${m.coche} · ${m.numero}`))),
+      h("p", { class: "cifras-reloj" }, h("strong", { class: "cifra" }, minutosTexto(m.minutos)), h("span", { class: "tenue" }, ` desde las ${m.desde.slice(11, 16)} · en total ${minutosTexto(m.reales_min)} de ${minutosTexto(m.previstas_min)} previstos`)),
+      m.diferencia_min > 0 ? h("p", { class: "alerta" }, `Ya pasa ${minutosTexto(m.diferencia_min)} de lo previsto. Si hay algo más que hacer, díselo al jefe de taller: puede ser una avería oculta (art. 14.6).`) : null,
+      h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: para }, "Parar"), h("button", { type: "button", onclick: termina({ id: m.trabajo_id, descripcion: m.descripcion, previstas_min: m.previstas_min, reales_min: m.reales_min }) }, "Terminar")))
+      : h("section", { class: "tarjeta reloj-mecanico parado" }, h("strong", {}, "Nada en marcha"), h("span", { class: "tenue pequeno" }, "Pulsa «Empezar» en el trabajo que vas a hacer. Si empiezas otro, el anterior se para solo."));
+    cuerpo.replaceChildren(...limpia([ahora,
+      h("h2", {}, "Mis coches", h("span", { class: "cuenta" }, String(r.mios.length))),
+      r.mios.length ? h("ul", { class: "lista-coches-mecanico" }, r.mios.map(tarjetaCoche)) : h("p", { class: "tenue" }, "No llevas ningún coche. Quédate uno de los que no lleva nadie."),
+      h("h2", {}, "Sin nadie", h("span", { class: "cuenta" }, String(r.sin_nadie.length))),
+      r.sin_nadie.length ? [h("p", { class: "tenue pequeno" }, "Al empezar un trabajo de uno de estos, te quedas el coche (queda apuntado)."), h("ul", { class: "lista-coches-mecanico" }, r.sin_nadie.map(tarjetaCoche))] : h("p", { class: "tenue" }, "Todos los coches del taller tienen a alguien.")]));
+  };
+  dibuja();
+  pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Taller"), h("p", { class: "tenue" }, `${r.persona.nombre} · hoy ${minutosTexto(r.hoy_min)} en coches`))),
+    barraTaller(), cuerpo,
+    h("p", { class: "tenue pequeno" }, "El tiempo de cada trabajo va de «Empezar» a «Parar». No es el registro de jornada. Borrador sin revisión legal ni laboral."));
+  refrescoTaller("mecanico", () => recarga());
+}
+
+function dialogoParar(m, alParar) {
+  const nota = h("input", { maxlength: 300, required: true, minlength: 3, placeholder: "Por ejemplo: se olvidó de parar al irse a comer" });
+  const hora = h("input", { type: "time", value: m.desde.slice(11, 16) });
+  const corregir = h("input", { type: "checkbox" });
+  const etiquetaHora = h("label", { hidden: true }, "Hora a la que paró de verdad", hora);
+  corregir.addEventListener("change", () => { etiquetaHora.hidden = !corregir.checked; });
+  const form = h("form", {}, h("h2", {}, `Parar el reloj de ${m.persona}`),
+    h("p", {}, `${m.descripcion} · ${m.matricula || "sin matrícula"} · desde las ${m.desde.slice(11, 16)} (${minutosTexto(m.minutos)}).`),
+    h("label", {}, "Por qué (queda apuntado con tu nombre)", nota),
+    h("label", { class: "casilla" }, corregir, "Se olvidó de pararlo: poner la hora buena"), etiquetaHora,
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, "Parar")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const datos = { persona_id: m.persona_id, nota: nota.value.trim() };
+    if (corregir.checked) datos.fin = `${m.desde.slice(0, 10)}T${hora.value}:00`;
+    await api("POST", "/api/taller/parar", datos);
+    cierraDialogo();
+    avisa(`Parado el reloj de ${m.persona}.`);
+    alParar();
+  }));
+  abreDialogo(form);
+}
+
+async function pintaHoras() {
+  const hoy = hoyISO(), d = new Date(`${hoy}T12:00`);
+  const lunes = new Date(d); lunes.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  const iso = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+  const periodos = { hoy: ["Hoy", hoy], semana: ["Esta semana", iso(lunes)], mes: ["Este mes", `${hoy.slice(0, 8)}01`] };
+  estado.periodoHoras ||= "semana";
+  let r = await api("GET", `/api/taller/horas?desde=${periodos[estado.periodoHoras][1]}&hasta=${hoy}`);
+  const cuerpo = h("div", { class: "horas-taller" });
+  const recarga = async () => { r = await api("GET", `/api/taller/horas?desde=${periodos[estado.periodoHoras][1]}&hasta=${hoy}`); dibuja(); };
+  const chips = h("div", { class: "chips", role: "group", "aria-label": "Periodo" });
+  const titulo = h("p", { class: "tenue" });
+  const dibuja = () => {
+    titulo.textContent = `Horas ${rangoFechas(r.desde, r.hasta)}`;
+    chips.replaceChildren(...Object.entries(periodos).map(([k, [texto]]) => h("button", { type: "button", class: `chip${estado.periodoHoras === k ? " activa" : ""}`, "aria-pressed": String(estado.periodoHoras === k), onclick: () => { estado.periodoHoras = k; recarga().catch((e) => avisa(e.message, true)); } }, texto)));
+    const t = r.total, perdido = t.reales_min - t.previstas_min;
+    const cifra = (titulo, valor, detalle, clase = "") => h("div", { class: `tarjeta cifra-horas ${clase}` }, h("span", { class: "tenue pequeno" }, titulo), h("strong", { class: "cifra" }, valor), h("span", { class: "tenue pequeno" }, detalle));
+    cuerpo.replaceChildren(
+      h("div", { class: "cifras-horas" },
+        cifra("Horas en coches", minutosTexto(t.trabajadas_min), "De empezar a parar, todo el equipo"),
+        cifra("Previstas de lo terminado", minutosTexto(t.previstas_min), "Lo que se cobra por esos trabajos"),
+        cifra("Reales de lo terminado", minutosTexto(t.reales_min), "Lo que de verdad costaron"),
+        cifra(perdido > 0 ? "Se pierde" : "Se gana", minutosTexto(Math.abs(perdido)), "Reales menos previstas", perdido > 0 ? "mal" : "ok")),
+      h("section", { class: "tarjeta" }, h("h2", {}, "Ahora mismo", h("span", { class: "cuenta" }, String(r.en_marcha.length))),
+        r.en_marcha.length ? h("ul", { class: "lista-marcha" }, r.en_marcha.map((m) => h("li", {},
+          placa({ matricula: m.matricula }),
+          h("div", { class: "quien" }, h("strong", {}, m.persona), h("span", { class: "tenue pequeno" }, `${m.descripcion} · ${m.numero} · desde las ${m.desde.slice(11, 16)} (${minutosTexto(m.minutos)})`)),
+          h("span", { class: "tenue pequeno" }, `${minutosTexto(m.reales_min)} de ${minutosTexto(m.previstas_min)}`),
+          m.pasado ? h("span", { class: "pastilla mal" }, "Ya pasa de lo previsto") : h("span", { class: "pastilla conf" }, "En marcha"),
+          h("button", { type: "button", class: "enlace pequeno", onclick: () => dialogoParar(m, () => recarga()) }, "Parar o corregir"))))
+          : h("p", { class: "tenue" }, "Nadie tiene un trabajo en marcha.")),
+      h("section", { class: "tarjeta" }, h("h2", {}, "Por mecánico"),
+        h("div", { class: "tabla-scroll" }, h("table", { class: "tabla-horas" },
+          h("thead", {}, h("tr", {}, h("th", {}, "Quién"), h("th", {}, "En coches"), h("th", {}, "Trabajos terminados"), h("th", {}, "Previstas"), h("th", {}, "Reales"), h("th", {}, "Diferencia"))),
+          h("tbody", {}, r.personas.map((p) => h("tr", {},
+            h("td", {}, h("strong", {}, p.nombre), h("span", { class: "tenue pequeno" }, ` ${nombreRol(p.rol)}`)),
+            h("td", {}, minutosTexto(p.trabajadas_min)), h("td", {}, String(p.trabajos)),
+            h("td", {}, minutosTexto(p.previstas_min)), h("td", {}, minutosTexto(p.reales_min)),
+            h("td", {}, p.trabajos ? pastillaDiferencia(p.diferencia_min) : h("span", { class: "tenue" }, "—"))))))),
+        h("p", { class: "tenue pequeno" }, "Si varios hacen un trabajo, sus horas previstas se reparten según el tiempo de cada uno. «En coches» cuenta todo lo que hizo en el periodo, terminado o no.")),
+      h("section", { class: "tarjeta" }, h("h2", {}, "Trabajos terminados", h("span", { class: "cuenta" }, String(r.terminados.length))),
+        r.terminados.length ? h("ul", { class: "lista-terminados" }, r.terminados.map((x) => h("li", {},
+          placa({ matricula: x.matricula }),
+          h("div", { class: "quien" }, h("strong", {}, x.descripcion), h("span", { class: "tenue pequeno" }, `${x.numero} · ${x.quienes.join(", ") || "sin tiempo apuntado"} · terminado el ${fecha(x.terminado_en.slice(0, 10))}`)),
+          h("span", { class: "tenue pequeno" }, `${minutosTexto(x.reales_min)} de ${minutosTexto(x.previstas_min)}`),
+          x.sin_tiempo ? h("span", { class: "pastilla aviso", title: "Se terminó sin empezar el reloj" }, "Sin tiempo apuntado") : pastillaDiferencia(x.diferencia_min),
+          h("button", { type: "button", class: "enlace pequeno", onclick: intenta(() => pantallaOrden(x.orden_id, () => recarga())) }, "Ver la orden"))))
+          : h("p", { class: "tenue" }, "Ningún trabajo terminado en este periodo.")));
+  };
+  dibuja();
+  pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Taller"), titulo), chips),
+    barraTaller(), cuerpo,
+    h("p", { class: "tenue pequeno" }, "Previstas: las horas de cada trabajo en el presupuesto aceptado, que es lo que se cobra. Reales: de «Empezar» a «Parar». No es el registro de jornada. Cómo se usan estos datos con el equipo lo dice el asesor laboral. Borrador sin revisión legal."));
+  refrescoTaller("horas", recarga, 60000);
 }
 
 // La pantalla grande del taller: solo el tablero, en letra grande, sin nombres, importes ni fotos. Se refresca cada

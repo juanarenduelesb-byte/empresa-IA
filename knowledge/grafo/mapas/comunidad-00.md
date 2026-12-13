@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 127
+miembros: 125
 cohesion: 0.08
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones
 
-127 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+125 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
@@ -48,7 +48,6 @@ tags:
 - [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
 - [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
-- [[negocio/README|Negocio: finanzas y comercial]]
 - [[web/varios/README|Web de Varios (en construcción)]]
 - [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
@@ -73,7 +72,6 @@ tags:
 - [[knowledge/comercial/hojas/clinicas-y-centros|(MARCA) · Programa para clínicas y centros]]
 - [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículo 14]]
 - [[web/varios/MARCA|Marca de la web de Varios (W1)]]
-- … y 1 más
 
 ## Decisiones
 

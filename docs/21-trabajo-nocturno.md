@@ -2,7 +2,7 @@
 
 Lista de la noche: las tareas que Juan ha elegido para esta noche, que Claude hace solo, en tandas, mientras los socios no están. El plan general, el ritual diario y el formato del informe de la mañana están en [22-plan-hasta-febrero.md](22-plan-hasta-febrero.md). Las tareas que no se terminan pasan a la noche siguiente si Juan lo decide.
 
-**Lunes 14/12 y noche del 14 al 15/12/2026 (noches 10 y 11 de PLAN-NOCHES: Taller III y auditoría del Taller, y lecturas para Hostelería; lanzada por Juan el 14/12 a las 00:18):** dos líneas en `main`: **taller** (T10 a T16, las tandas «taller») y **hostelería** (L1, la tanda «hostelería»). La tanda de las 07:31 escribe el informe en `docs/informes/2026-12-15.md`. D-054 aprobada: Hostelería va después de la auditoría del Taller.
+**Lunes 14/12 y madrugada del 14/12/2026 (noches 10 y 11 de PLAN-NOCHES: Taller III y auditoría del Taller, y lecturas para Hostelería; lanzada por Juan el 14/12 a las 00:18):** dos líneas en `main`: **taller** (T10 a T16, las tandas «taller») y **hostelería** (L1, la tanda «hostelería»). La tanda de las 07:31 escribe el informe en `docs/informes/2026-12-14.md`. D-054 aprobada: Hostelería va después de la auditoría del Taller.
 
 La noche del 13/12 terminó 11 de 11 (T5 a T9, V2 a V4 y H1 a H3): ver [informes/2026-12-13.md](informes/2026-12-13.md).
 
@@ -45,7 +45,7 @@ Noches 10 y 11 del Taller (perfil del programa de centros, D-051). Lee antes `se
 ### Línea hostelería (la tanda «hostelería» coge de aquí; sin construir programa)
 - [ ] L1 · Lecturas que faltan (1 tanda): copia literal en `servicios/hosteleria/normativa.md` el anexo II del Reglamento (UE) 1169/2011 (los 14 alérgenos) y su art. 44, y el anexo II del Reglamento (CE) 852/2004, del texto consolidado de EUR-Lex o del BOE (DOUE); mira en el BOE si ha salido el real decreto del registro de jornada digital y, si ha salido, resúmelo con artículos. Corrige las maquetas si los nombres de alérgenos de ejemplo no coinciden. Si EUR-Lex y el BOE no responden, dilo y deja la tarea abierta.
 
-- [ ] I · Informe de la mañana (tanda de las 07:31). `docs/informes/2026-12-15.md`, **muy corto**: T10 a T16, L1, estado de TA1 a TA16 y TP1 a TP5, cómo probar el Taller y lo que tiene que hacer Juan. Marca en PLAN-NOCHES lo hecho de verdad. Súbelo antes de las 07:50.
+- [ ] I · Informe de la mañana (tanda de las 07:31). `docs/informes/2026-12-14.md`, **muy corto**: T10 a T16, L1, estado de TA1 a TA16 y TP1 a TP5, cómo probar el Taller y lo que tiene que hacer Juan. Marca en PLAN-NOCHES lo hecho de verdad. Súbelo antes de las 07:50.
 
 ### Cuando la lista esté hecha
 - [ ] R · Repaso crítico (cada tanda que no tenga tarea). Revisa con ojo crítico lo hecho esta noche y lo de noches anteriores que nadie haya repasado: busca fallos de seguridad (aislamiento entre clientes, aprobaciones, auditoría), pruebas que no prueban lo que dicen, documentos que se contradicen y datos sin fuente. Arregla lo que esté mal, un commit por arreglo («Repaso …»), y apúntalo en el Registro. Esta tarea no se marca como hecha: la hace cada tanda que se quede sin trabajo.

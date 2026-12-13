@@ -21,7 +21,7 @@ el estado sin apuntarlo, migración 0032):
 
 No hecho y dicho: el desistimiento con el coche ya en el taller (14.9: pagar lo hecho hasta retirarlo), los gastos de
 estancia (art. 15.2, TA16), la factura (art. 15.1, TA12) y el cobro: la entrega no comprueba que esté pagado. El
-tablero con todos los coches por estado es T6. Borrador sin revisión legal.
+tablero con todos los coches por estado está en `tablero_taller.py` (T6). Borrador sin revisión legal.
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ import sqlite3
 from datetime import datetime
 
 from . import presupuesto_taller as pt
-from . import vehiculos
+from . import tablero_taller, vehiculos
 from .consentimientos import AVISO_BORRADOR, huella, leer_firma
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
@@ -282,4 +282,16 @@ def ver(conn: sqlite3.Connection, orden_id: int, dia=None) -> dict:
         "pasos": [] if o["estado"] in vehiculos.ORDEN_CERRADA else pasos(conn, orden_id),
         "entrega": dict(e) if e else None, "acredita": ACREDITA,
         "rechazados_antes": len(pt.rechazados_antes(conn, orden_id)),
+        # T6: quién lo lleva, con quién puede llevarlo y su historia, y las fotos (las del trabajo se añaden aquí)
+        "responsable": _responsable(conn, o["responsable_id"]),
+        "pueden_llevarlo": tablero_taller.quien_puede_llevar(conn),
+        "historia_responsable": tablero_taller.historia_responsable(conn, orden_id),
+        "fotos": tablero_taller.fotos(conn, orden_id),
+        "fotos_trabajo_ahora": o["estado"] in tablero_taller.CON_FOTOS_TRABAJO,
     }
+
+
+def _responsable(conn: sqlite3.Connection, persona_id: int | None) -> dict | None:
+    if persona_id is None:
+        return None
+    return dict(conn.execute("SELECT id, nombre FROM persona WHERE id = ?", (persona_id,)).fetchone())

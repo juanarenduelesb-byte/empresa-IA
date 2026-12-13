@@ -62,6 +62,7 @@ from . import (
     sepa_esquema,
     sesiones,
     stock,
+    tablero_taller,
     tareas,
     vehiculos,
     verifactu,
@@ -107,6 +108,11 @@ class Sesion:
     nombre: str
     rol: str
     ultimo_uso: float
+    pantalla: bool = False  # T6: la pantalla grande del taller, que solo lee el tablero (sin nombres ni importes)
+
+
+# Lo único que puede pedir la sesión de la pantalla grande del taller (T6).
+RUTAS_PANTALLA = {("GET", "/api/taller/pantalla")}
 
 
 @dataclass
@@ -596,6 +602,15 @@ class ResguardoNuevo(_Entrada):
     entrega_prevista: str = Field(max_length=16)
     firma_taller_png_base64: str = Field(max_length=500_000)
     cliente_domicilio: str | None = Field(default=None, max_length=300)
+
+
+class ResponsableOrden(_Entrada):
+    persona_id: int | None = None
+
+
+class FotoTrabajo(_Entrada):
+    contenido_base64: str = Field(max_length=12 * 1024 * 1024)
+    nota: str | None = Field(default=None, max_length=300)
 
 
 class EstadoOrden(_Entrada):
@@ -1184,13 +1199,15 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         with estado.candado:
             yield estado.conn
 
-    def sesion(authorization: str | None = Header(default=None)) -> Sesion:
+    def sesion(request: Request, authorization: str | None = Header(default=None)) -> Sesion:
         token = (authorization or "").removeprefix("Bearer ").strip()
         s = estado.sesiones.get(token) if token else None
         ahora = estado.reloj()
         if s is None or ahora - s.ultimo_uso > INACTIVIDAD_S:
             estado.sesiones.pop(token, None)
             raise NoAutorizado("Hay que entrar con el PIN.")
+        if s.pantalla and (request.method, request.url.path) not in RUTAS_PANTALLA:
+            raise Prohibido("Esta es la pantalla del taller: solo enseña el tablero. Para lo demás, entra con tu PIN.")
         s.ultimo_uso = ahora
         return s
 
@@ -3402,6 +3419,69 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                                   momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return {"documento": orden_taller.documento_entrega(conn, orden_id), **orden_taller.ver(conn, orden_id, _hoy())}
+
+    # --- Taller (T6, TA1 completo): el tablero, quién lleva cada coche, las fotos del trabajo y la pantalla grande ---
+    # Todo el equipo ve el tablero y fotografía el trabajo. Recepción y el jefe de taller dicen quién lleva cada coche;
+    # un mecánico solo se queda uno que no lleva nadie o suelta uno suyo. La pantalla grande la abre recepción o el
+    # jefe de taller: su sesión solo lee el tablero sin nombres, importes ni fotos (`RUTAS_PANTALLA`).
+
+    @app.get("/api/taller/tablero")
+    def ver_tablero(s: Ses, conn: Conn, responsable: str | None = None, texto: str | None = None,
+                    retraso: bool = False, dias: int = tablero_taller.DIAS_ENTREGADOS):
+        modulo("ordenes")
+        quien: int | str | None = None
+        if responsable == "yo":
+            quien = s.persona_id
+        elif responsable == "sin":
+            quien = "sin"
+        elif responsable:
+            if not responsable.isdigit():
+                raise DatoNoValido("Elige a quién filtrar: una persona, «sin nadie» o todos.")
+            quien = int(responsable)
+        return tablero_taller.tablero(conn, datetime.fromisoformat(_ahora()), quien, texto, retraso, dias)
+
+    @app.post("/api/ordenes/{orden_id}/responsable")
+    def asignar_orden(orden_id: int, datos: ResponsableOrden, s: Ses, conn: Conn):
+        modulo("ordenes")
+        cliente_id = _orden_de(conn, orden_id)
+        if s.rol not in ROLES_GESTION:
+            actual = conn.execute("SELECT responsable_id FROM orden WHERE id = ?", (orden_id,)).fetchone()[0]
+            if not ((actual is None and datos.persona_id == s.persona_id)
+                    or (actual == s.persona_id and datos.persona_id is None)):
+                raise Prohibido("Un mecánico se queda un coche que no lleva nadie o suelta uno suyo; lo demás lo "
+                                "decide recepción o el jefe de taller.")
+        with db.transaccion(conn):
+            tablero_taller.asignar(conn, orden_id, datos.persona_id, s.persona_id,
+                                   momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return orden_taller.ver(conn, orden_id, _hoy())
+
+    @app.post("/api/ordenes/{orden_id}/fotos-trabajo", status_code=201)
+    def subir_foto_trabajo(orden_id: int, datos: FotoTrabajo, s: Ses, conn: Conn):
+        modulo("ordenes")
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            fid = tablero_taller.foto_trabajo(conn, carpeta(), orden_id, datos.contenido_base64, s.persona_id,
+                                              datos.nota, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": fid, **orden_taller.ver(conn, orden_id, _hoy())}
+
+    @app.post("/api/taller/pantalla", status_code=201)
+    def abrir_pantalla(s: Ses, conn: Conn, authorization: str | None = Header(default=None)):
+        """Convierte este aparato en la pantalla grande del taller: se cierra la sesión de quien la abre y queda una
+        que solo lee el tablero. Para salir, se vuelve a entrar con el PIN."""
+        modulo("ordenes")
+        gestion(s)
+        estado.sesiones.pop((authorization or "").removeprefix("Bearer ").strip(), None)
+        token = secrets.token_urlsafe(32)
+        estado.sesiones[token] = Sesion(s.persona_id, s.nombre, s.rol, estado.reloj(), pantalla=True)
+        return {"token": token}
+
+    @app.get("/api/taller/pantalla")
+    def ver_pantalla(s: Ses, conn: Conn):
+        modulo("ordenes")
+        return {"centro": conn.execute("SELECT nombre FROM centro").fetchone()[0],
+                **tablero_taller.tablero(conn, datetime.fromisoformat(_ahora()), pantalla=True, dias_entregados=1)}
 
     @app.get("/api/ordenes/{orden_id}/entrega/documento")
     def documento_entrega_orden(orden_id: int, s: Ses, conn: Conn):

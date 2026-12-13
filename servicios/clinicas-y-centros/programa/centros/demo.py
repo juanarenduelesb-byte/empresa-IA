@@ -1375,7 +1375,7 @@ def _demo_taller(conn: sqlite3.Connection, rnd, ahora: datetime, perfil=None, ca
     años, la ITV y la revisión apuntadas a mano (alguna ya pasada y alguna que cae pronto), un coche que cambió de
     dueño y otro dado de baja. Con T3, dos coches recibidos hoy: uno con la recepción firmada (inspección, fotos si
     hay carpeta y un punto ya en el presupuesto) y otro a medias. Con T5, órdenes de las últimas semanas en cada
-    estado (`_demo_ordenes`). El tablero llega con T6."""
+    estado (`_demo_ordenes`); con T6, quién lleva cada uno, fotos del trabajo y uno con retraso para el tablero."""
     from . import vehiculos
 
     hoy = ahora.date()
@@ -1417,7 +1417,7 @@ def _demo_taller(conn: sqlite3.Connection, rnd, ahora: datetime, perfil=None, ca
 
         libres = [c for c in coches if c not in (coches[1], coches[3], coches[5], coches[8]) and conn.execute(
             "SELECT matricula IS NOT NULL FROM vehiculo WHERE id = ?", (c,)).fetchone()[0]]
-        _demo_ordenes(conn, rnd, ahora, perfil, libres[:6])
+        _demo_ordenes(conn, rnd, ahora, perfil, libres[:6], carpeta_archivos)
         _demo_recepciones(conn, rnd, ahora, perfil, carpeta_archivos, recepcion, [coches[1], coches[8]])
 
 
@@ -1526,20 +1526,34 @@ def _demo_presupuesto(conn: sqlite3.Connection, oid: int, recepcionista: int, n:
                                             DOMICILIOS_DEMO[1], momento=cuando)
 
 
-def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches: list[int]) -> None:
+def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches: list[int],
+                  carpeta: Path | None = None) -> None:
     """T5: coches en cada estado de la orden, de las últimas semanas (todo inventado). Uno entregado hace unas semanas
     con una parte del presupuesto rechazada y que vuelve ayer (se le ofrece lo que rechazó); uno esperando piezas,
     uno aceptado en parte y en el taller, uno listo para entregar, uno devuelto sin reparar a quien perdió el resguardo
-    (RD 1457/1986, art. 14.4 y 14.7.3) y uno con renuncia al presupuesto y su resguardo, ya entregado."""
+    (RD 1457/1986, art. 14.4 y 14.7.3) y uno con renuncia al presupuesto y su resguardo, ya entregado.
+
+    T6: cada coche con quién lo lleva (uno sin nadie), fotos del trabajo si hay carpeta y el que espera piezas con la
+    entrega prevista ya pasada, para que el tablero enseñe un retraso."""
     import base64
 
-    from . import orden_taller, presupuesto_taller, recepcion, vehiculos
+    from . import orden_taller, presupuesto_taller, recepcion, tablero_taller, vehiculos
 
     if len(coches) < 6:
         return
     recep = conn.execute("SELECT id FROM persona WHERE rol = 'recepcion' ORDER BY id").fetchone()["id"]
     jefe = conn.execute("SELECT id FROM persona WHERE rol = 'admin' ORDER BY id").fetchone()["id"]
-    mecanico = conn.execute("SELECT id FROM persona WHERE rol = 'profesional' ORDER BY id").fetchone()["id"]
+    mecanicos = [f["id"] for f in conn.execute("SELECT id FROM persona WHERE rol = 'profesional' ORDER BY id")]
+    mecanico = mecanicos[0]
+    otro = mecanicos[1] if len(mecanicos) > 1 else mecanico
+
+    def lleva(oid: int, quien: int, cuando: datetime) -> None:
+        tablero_taller.asignar(conn, oid, quien, jefe, momento=cuando)
+
+    def foto(oid: int, n: int, nota: str, quien: int, cuando: datetime) -> None:
+        if carpeta is not None:
+            tablero_taller.foto_trabajo(conn, carpeta, oid, base64.b64encode(foto_coche_demo(500 + n, n % 2 == 0))
+                                        .decode(), quien, nota, momento=cuando)
     servicio = {f["nombre"]: f["id"] for f in conn.execute("SELECT id, nombre FROM servicio")}
     pieza = {f["nombre"]: f["id"] for f in conn.execute("SELECT id, nombre FROM producto WHERE activo = 1")}
 
@@ -1586,6 +1600,7 @@ def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches
     trabajo(oid, cuando, pieza_nombre="Escobillas limpiaparabrisas (par)")
     acepta(presupuesta(oid, cuando + timedelta(minutes=20), 0), oid, cuando + timedelta(minutes=30),
            [pastillas, juego])
+    lleva(oid, mecanico, cuando + timedelta(minutes=35))
     orden_taller.cambiar_estado(conn, oid, "listo", mecanico, momento=cuando + timedelta(hours=5))
     orden_taller.entregar(conn, oid, recep, nombre(oid), firma(970 + oid), momento=cuando + timedelta(hours=8))
     cuando = momento(1, 16, 40)
@@ -1597,12 +1612,14 @@ def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches
                                         firma(900 + oid), DOMICILIOS_DEMO[0], momento=cuando + timedelta(minutes=10))
     presupuesta(oid, cuando + timedelta(minutes=50), 0)
 
-    # 2. Aceptado y esperando piezas.
-    c2, cuando = coches[1], momento(3, 8, 45)
+    # 2. Aceptado y esperando piezas desde hace días: la entrega prevista ya ha pasado (retraso en el tablero, T6).
+    c2, cuando = coches[1], momento(6, 8, 45)
     oid = abre(c2, cuando, "Se calienta y pierde agua", 2)
     trabajo(oid, cuando, "Diagnosis con máquina")
     trabajo(oid, cuando, "Cambio de kit de distribución")
-    acepta(presupuesta(oid, cuando + timedelta(minutes=40), 1, entrega=4), oid, cuando + timedelta(hours=2))
+    acepta(presupuesta(oid, cuando + timedelta(minutes=40), 1, entrega=1), oid, cuando + timedelta(hours=2))
+    lleva(oid, otro, cuando + timedelta(hours=2, minutes=10))
+    foto(oid, 1, "Fuga en la bomba de agua, junto a la correa", otro, cuando + timedelta(hours=3))
     orden_taller.cambiar_estado(conn, oid, "esperando_piezas", jefe, "Kit de distribución pedido al proveedor",
                                 momento=cuando + timedelta(hours=4))
 
@@ -1614,6 +1631,8 @@ def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches
     bat = trabajo(oid, cuando, pieza_nombre="Batería 60 Ah")
     acepta(presupuesta(oid, cuando + timedelta(minutes=25), 0, entrega=2), oid, cuando + timedelta(minutes=45),
            [itv, bat])
+    lleva(oid, mecanico, cuando + timedelta(minutes=50))
+    foto(oid, 2, "Batería vieja: bornes con sulfato", mecanico, cuando + timedelta(hours=2))
 
     # 4. Listo para entregar.
     c4, cuando = coches[3], momento(1, 9, 0)
@@ -1622,6 +1641,8 @@ def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches
     trabajo(oid, cuando, pieza_nombre="Aceite de motor 5W-30 (5 l)")
     trabajo(oid, cuando, pieza_nombre="Filtro de aceite")
     acepta(presupuesta(oid, cuando + timedelta(minutes=15), 1), oid, cuando + timedelta(minutes=20))
+    lleva(oid, otro, cuando + timedelta(minutes=25))
+    foto(oid, 3, "Filtro nuevo puesto y nivel de aceite bien", otro, min(cuando + timedelta(hours=25), ahora))
     orden_taller.cambiar_estado(conn, oid, "listo", mecanico, momento=min(cuando + timedelta(hours=26), ahora))
 
     # 5. No acepta el presupuesto: se devuelve sin reparar a quien ha perdido el resguardo (art. 14.4 y 14.7.3).
@@ -1644,6 +1665,7 @@ def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches
                                  momento=cuando + timedelta(minutes=5))
     presupuesto_taller.emitir_resguardo(conn, oid, recep, "reparacion", cuando.date().isoformat(), firma(900 + oid),
                                         DOMICILIOS_DEMO[0], momento=cuando + timedelta(minutes=6))
+    lleva(oid, jefe, cuando + timedelta(minutes=8))
     orden_taller.cambiar_estado(conn, oid, "listo", mecanico, momento=cuando + timedelta(hours=2))
     orden_taller.entregar(conn, oid, recep, nombre(oid), firma(970 + oid), momento=cuando + timedelta(hours=6))
 

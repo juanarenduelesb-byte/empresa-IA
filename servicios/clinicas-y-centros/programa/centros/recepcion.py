@@ -294,6 +294,14 @@ def foto(conn: sqlite3.Connection, carpeta: Path, orden_id: int, contenido_base6
          momento: datetime | None = None) -> int:
     """Foto de la recepción (un daño que ya trae o un punto de la inspección): solo JPEG, PNG o WebP."""
     _abierta(conn, orden_id)
+    return guardar_foto(conn, carpeta, orden_id, contenido_base64, persona_id, "recepcion", zona, nota,
+                        recepcion_punto_id, momento)
+
+
+def guardar_foto(conn: sqlite3.Connection, carpeta: Path, orden_id: int, contenido_base64: str, persona_id: int,
+                 fase: str, zona: str | None = None, nota: str | None = None, recepcion_punto_id: int | None = None,
+                 momento: datetime | None = None) -> int:
+    """Guarda una foto de la orden por su huella (la de la recepción o, desde T6, la del trabajo en el taller)."""
     zona = _texto(zona, "la zona", 60)
     nota = _texto(nota, "la nota", 300)
     if recepcion_punto_id is not None:
@@ -316,17 +324,19 @@ def foto(conn: sqlite3.Connection, carpeta: Path, orden_id: int, contenido_base6
     sha = archivos.escribir(carpeta, datos)
     return conn.execute(
         "INSERT INTO orden_foto (orden_id, fase, recepcion_punto_id, zona, nota, sha256, mime, tamano, persona_id,"
-        " momento) VALUES (?, 'recepcion', ?, ?, ?, ?, ?, ?, ?, ?)",
-        (orden_id, recepcion_punto_id, zona, nota, sha, mime, len(datos), persona_id,
+        " momento) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (orden_id, fase, recepcion_punto_id, zona, nota, sha, mime, len(datos), persona_id,
          _cuando(momento).isoformat(timespec="seconds"))).lastrowid
 
 
 def quitar_foto(conn: sqlite3.Connection, orden_id: int, foto_id: int) -> None:
     """Quita una foto de la recepción antes de firmar (el archivo se queda en la carpeta por si otra lo usa)."""
     _abierta(conn, orden_id)
-    f = conn.execute("SELECT orden_id FROM orden_foto WHERE id = ?", (foto_id,)).fetchone()
+    f = conn.execute("SELECT orden_id, fase FROM orden_foto WHERE id = ?", (foto_id,)).fetchone()
     if not f or f["orden_id"] != orden_id:
         raise NoEncontrado("Esa foto no es de esta orden.")
+    if f["fase"] != "recepcion":
+        raise DatoNoValido("Las fotos del trabajo en el taller no se quitan: se quedan en la orden.")
     conn.execute("DELETE FROM orden_foto WHERE id = ?", (foto_id,))
 
 
@@ -416,7 +426,7 @@ def _datos(conn: sqlite3.Connection, orden_id: int) -> dict:
     fotos = [dict(f) for f in conn.execute(
         "SELECT f.id, f.fase, f.recepcion_punto_id, f.zona, f.nota, f.sha256, f.mime, f.tamano, f.momento,"
         " p.nombre AS persona FROM orden_foto f JOIN persona p ON p.id = f.persona_id WHERE f.orden_id = ?"
-        " ORDER BY f.id", (orden_id,))]
+        " AND f.fase = 'recepcion' ORDER BY f.id", (orden_id,))]  # las del trabajo (T6) no son de la recepción
     return {"orden": o, "recepcion": r, "vehiculo": v, "cliente": c, "centro": centro, "puntos": lista,
             "fotos": fotos}
 

@@ -22,7 +22,7 @@ estado: "draft"
 3. **Ficha del vehículo**, que se busca por matrícula desde cualquier pantalla: dueños (cambian sin perder el historial), kilómetros de cada entrada, sus órdenes y las fechas de ITV y revisión que apuntes.
 
 ## Qué no hace (todavía o nunca)
-- **Todavía no:** tablero de órdenes por estados, siniestros con la aseguradora, avisos de ITV y de coche listo, factura desglosada y garantía. [Antes de entregar, quitar de aquí lo que esté en ✔.]
+- **Todavía no:** siniestros con la aseguradora, avisos de ITV y de coche listo, factura desglosada y garantía. [Antes de entregar, quitar de aquí lo que esté en ✔.]
 - **No saca los datos del coche por la matrícula** ni se conecta con las plataformas de peritación: se escriben a mano.
 - **No usa inteligencia artificial** y no envía nada solo.
 - **VERI*FACTU** todavía no está. Los textos legales son borradores hasta que los revise un abogado.

@@ -117,6 +117,7 @@ header nav button::before {
 }
 header nav button[data-vista="hoy"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>'); }
 header nav button[data-vista="clases"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14.5 14.2c.8-.3 1.6-.5 2.5-.5 2.8 0 5 2.2 5 5"/></svg>'); }
+header nav button[data-vista="taller"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>'); }
 header nav button[data-vista="agenda"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>'); }
 header nav button[data-vista="clientes"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7M16 4.5a4 4 0 0 1 0 7M22 21c0-3-1.8-5.6-4.5-6.6"/></svg>'); }
 header nav button[data-vista="caja"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M2 11h20M6 15h4"/></svg>'); }
@@ -1621,3 +1622,46 @@ dialog:has(.pantalla-recepcion) { width: min(980px, 98vw); }
   .punto-inspeccion { grid-template-columns: minmax(0, 1fr) auto; }
   .punto-inspeccion .nota-punto, .punto-inspeccion .al-presupuesto, .punto-inspeccion > .pastilla { grid-column: 1 / -1; }
 }
+
+/* Taller (T6): el tablero con todos los coches por estado, en la tablet y en la pantalla grande. */
+.filtros-taller input[type="search"] { min-width: 240px; max-width: 320px; min-height: 36px; margin: 0; }
+.tablero-taller { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(176px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; }
+.columna-tablero { --c: var(--tenue); background: var(--linea-suave); border-radius: var(--radio); padding: 10px; min-height: 160px; scroll-snap-align: start; border-top: 4px solid var(--c); }
+.columna-tablero.aviso, .columna-tablero.en { --c: var(--aviso); }
+.columna-tablero.conf { --c: var(--acento); }
+.columna-tablero.ok { --c: var(--ok); }
+.columna-tablero h2 { font-size: .95rem; margin: 2px 4px 10px; display: flex; justify-content: space-between; align-items: center; }
+.columna-tablero h2 .cuenta { font-variant-numeric: tabular-nums; background: var(--papel); border-radius: 99px; padding: 1px 9px; font-size: .8rem; color: var(--suave); }
+.columna-tablero ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.coche-tablero { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: start; text-align: left; padding: 10px; background: var(--papel); color: var(--tinta); border: 1px solid var(--linea); border-radius: 12px; box-shadow: var(--sombra); font-weight: 400; min-height: 0; }
+.coche-tablero:hover { border-color: var(--tenue); background: var(--papel); }
+.coche-tablero.con-retraso { border-left: 4px solid var(--peligro); }
+.miniatura-coche { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; border-radius: 8px; background: var(--fondo); }
+.miniatura-coche.sin-imagen { display: none; }
+.datos-coche { display: grid; gap: 3px; min-width: 0; }
+.datos-coche strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fila-placa { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.coche-tablero .placa { font-size: .8rem; min-width: 0; padding: 1px 6px; }
+.pie-coche, .avisos-coche { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.vacio-columna { margin: 8px 4px; }
+@media (max-width: 860px) {
+  .tablero-taller { grid-auto-columns: minmax(230px, 42%); }
+  .filtros-taller input[type="search"] { min-width: 0; max-width: none; flex: 1 1 100%; }
+}
+/* La pantalla grande: letra para leer desde el foso, sin cabecera ni pie. */
+body.modo-pantalla .pie { display: none; }
+body.modo-pantalla main { max-width: none; padding: 16px 20px; }
+.pantalla-taller { display: grid; gap: 14px; }
+.cabecera-pantalla { display: flex; gap: 20px; align-items: baseline; flex-wrap: wrap; }
+.cabecera-pantalla h1 { margin: 0; font-size: 1.6rem; }
+.cabecera-pantalla span { color: var(--suave); font-size: 1.15rem; }
+.cabecera-pantalla .reloj { margin-left: auto; font-size: 2rem; font-variant-numeric: tabular-nums; }
+.tablero-taller.grande { grid-auto-columns: minmax(200px, 1fr); }
+.tablero-taller.grande .columna-tablero h2 { font-size: 1.2rem; }
+.tablero-taller.grande .coche-tablero { grid-template-columns: minmax(0, 1fr); font-size: 1.1rem; padding: 12px; }
+.tablero-taller.grande .placa { font-size: 1.15rem; padding: 3px 10px; }
+.tablero-taller.grande .pastilla { font-size: .9rem; }
+.salir-pantalla { justify-self: start; }
+.tablero-taller.grande .placa { justify-self: start; }
+.tablero-taller.grande .datos-coche strong { font-size: 1.3rem; }
+.elige-responsable { max-width: 320px; margin: 0; }

@@ -161,6 +161,9 @@ async function inicio() {
   const est = await api("GET", "/api/estado");
   if (!est.iniciado) return pintaArranque(est);
   document.title = est.centro.nombre;
+  let pantalla = false;
+  try { pantalla = sessionStorage.getItem("centros_pantalla") === "1"; } catch { pantalla = false; }
+  if (estado.token && pantalla) return pintaPantalla();  // la pantalla grande del taller (T6)
   if (estado.token) {
     try { await cargaCatalogo(); return muestra(estado.vista); } catch { estado.token = null; }
   }
@@ -311,6 +314,7 @@ async function cargaCatalogo() {
   // Informes, gastos e impuestos: solo dirección (la API también lo exige).
   document.querySelector('#pestanas button[data-vista="informes"]').hidden = !esDireccion();
   document.querySelector('#pestanas button[data-vista="clases"]').hidden = !tieneModulo("clases");  // fit (F1)
+  document.querySelector('#pestanas button[data-vista="taller"]').hidden = !tieneModulo("ordenes");  // taller (T6)
   preparaBuscador();
   vigilaInactividad();
 }
@@ -323,7 +327,7 @@ function vigilaInactividad() {
     clearTimeout(vigilaInactividad.t);
     if (!estado.token) return;
     vigilaInactividad.t = setTimeout(() => {
-      if (!estado.token) return;
+      if (!estado.token || estado.pantalla) return;  // la pantalla grande del taller no tiene nada que cerrar
       if (document.getElementById("dialogo").open) cierraDialogo();
       salirSesion(true);
       avisa("Sesión cerrada por inactividad. Vuelve a entrar con tu PIN.");
@@ -338,8 +342,11 @@ function vigilaInactividad() {
 
 function salirSesion(llamar = true) {
   if (llamar && estado.token) api("DELETE", "/api/sesion").catch(() => {});
-  estado.token = null; estado.cat = null; estado.caja = [];
-  try { sessionStorage.removeItem("centros_token"); } catch { /* nada */ }
+  estado.token = null; estado.cat = null; estado.caja = []; estado.pantalla = false;
+  for (const t of estado.relojesId) clearInterval(t);
+  estado.relojesId = [];
+  document.body.classList.remove("modo-pantalla");
+  try { sessionStorage.removeItem("centros_token"); sessionStorage.removeItem("centros_pantalla"); } catch { /* nada */ }
   inicio();
 }
 
@@ -348,7 +355,7 @@ function muestra(vista) {
   estado.relojesId = [];
   estado.vista = vista;
   for (const b of document.querySelectorAll("#pestanas button")) b.classList.toggle("activa", b.dataset.vista === vista);
-  const f = { hoy: pintaHoy, clases: pintaClases, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, gestion: pintaGestion }[vista];
+  const f = { hoy: pintaHoy, clases: pintaClases, taller: pintaTaller, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, gestion: pintaGestion }[vista];
   const espera = setTimeout(() => { if (estado.vista === vista) pinta(pantallaCargando()); }, 250);
   Promise.resolve().then(f).catch((e) => {
     if (estado.token && estado.vista === vista) pinta(pantallaError(e, () => muestra(vista)));
@@ -4032,6 +4039,40 @@ async function pantallaOrden(ordenId, alCambiar, ya) {
       h("p", {}, h("span", { class: `pastilla ${r.puede_trabajar ? "conf" : "aviso"}` }, r.puede_trabajar ? "Se puede trabajar" : "Todavía no se trabaja"), " ", r.motivo_trabajar),
       h("p", {}, h("span", { class: `pastilla ${r.deposito ? "conf" : "aviso"}` }, r.deposito ? "Depósito acreditado" : "Sin resguardo"), " ",
         r.deposito ? `${r.deposito.tipo === "presupuesto" ? "Presupuesto firmado" : "Resguardo"} ${r.deposito.numero} (art. 14.7).` : "Falta el resguardo de depósito (art. 14.7)."));
+    // Quién lo lleva (T6): recepción y el jefe de taller eligen; un mecánico se lo queda si no lo lleva nadie o lo suelta.
+    const yo = estado.yo.id, suyo = r.responsable && r.responsable.id === yo;
+    const asigna = (persona_id, texto) => intenta(async () => { await recarga(await api("POST", `/api/ordenes/${ordenId}/responsable`, { persona_id })); avisa(texto); });
+    let mando = null;
+    if (!cerrada && esGestion()) {
+      const sel = h("select", { class: "elige-responsable", "aria-label": "Quién lo lleva" }, h("option", { value: "" }, "Sin nadie"),
+        r.pueden_llevarlo.map((p) => h("option", { value: p.id, selected: !!(r.responsable && r.responsable.id === p.id) }, p.nombre)));
+      sel.addEventListener("change", () => asigna(sel.value ? Number(sel.value) : null, sel.value ? `${o.numero}: lo lleva ${sel.selectedOptions[0].textContent}.` : `${o.numero}: ya no lo lleva nadie.`)());
+      mando = sel;
+    } else if (!cerrada && !r.responsable && r.pueden_llevarlo.some((p) => p.id === yo)) {
+      mando = h("button", { type: "button", onclick: asigna(yo, `${o.numero}: te lo quedas tú.`) }, "Me lo quedo");
+    } else if (!cerrada && suyo) {
+      mando = h("button", { type: "button", class: "secundario", onclick: asigna(null, `${o.numero}: lo has soltado.`) }, "Lo suelto");
+    }
+    const lleva = o.estado === "anulada" ? null : h("div", { class: "tarjeta bloque-recepcion" }, h("h3", {}, "Quién lo lleva"),
+      h("div", { class: "fila-compacta" }, h("span", { class: `pastilla grande ${r.responsable ? "conf" : "aviso"}` }, r.responsable ? r.responsable.nombre : "Sin nadie"), mando),
+      r.historia_responsable.length ? h("p", { class: "tenue pequeno" }, r.historia_responsable.map((x) => `${fechaHora(x.momento)}: ${x.persona || "sin nadie"} (lo cambió ${x.por})`).join(" · ")) : null);
+    // Fotos (T6): las del trabajo se hacen con el coche en el taller, esperando piezas o listo, y no se quitan.
+    const fotosDe = (fase) => r.fotos.filter((f) => f.fase === fase);
+    const entradaFoto = h("input", { type: "file", accept: "image/jpeg,image/png,image/webp", capture: "environment", "aria-label": "Hacer o elegir una foto del trabajo" });
+    const notaFoto = h("input", { maxlength: 300, placeholder: "Qué se ve: la fuga, la pieza gastada, la nueva puesta…", "aria-label": "Qué se ve en la foto" });
+    const galeria = (lista, titulo) => lista.length ? h("div", {}, h("h4", {}, titulo), h("div", { class: "fotos-recepcion" }, lista.map((f) => h("figure", {},
+      imagenProtegida(`/api/ordenes/${ordenId}/fotos/${f.id}`, f.nota || f.zona || "Foto de la orden", "foto-recepcion"),
+      h("figcaption", { class: "pequeno" }, `${f.nota || f.zona || "Sin nota"} · ${f.persona}, ${fechaHora(f.momento)}`))))) : null;
+    const fotosBloque = h("div", { class: "tarjeta bloque-recepcion" }, h("h3", {}, "Fotos"),
+      galeria(fotosDe("taller"), "Del trabajo"), galeria(fotosDe("recepcion"), "De cómo llegó (recepción)"),
+      !r.fotos.length ? h("p", { class: "tenue" }, "Sin fotos todavía.") : null,
+      r.fotos_trabajo_ahora ? h("div", { class: "fila-compacta subir-foto" }, entradaFoto, notaFoto, h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
+        const archivo = entradaFoto.files[0];
+        if (!archivo) throw new Error("Haz o elige una foto.");
+        await recarga(await api("POST", `/api/ordenes/${ordenId}/fotos-trabajo`, { contenido_base64: await reducirImagen(archivo), nota: notaFoto.value.trim() || null }));
+        avisa("Foto del trabajo guardada.");
+      }) }, "Guardar la foto")) : null,
+      r.fotos_trabajo_ahora ? h("p", { class: "tenue pequeno" }, "Las fotos del trabajo se quedan en la orden: no se quitan.") : null);
     // Entrega
     let entrega;
     if (r.entrega) {
@@ -4050,7 +4091,7 @@ async function pantallaOrden(ordenId, alCambiar, ya) {
         r.historia.map((x) => h("li", {}, h("span", { class: "cuando" }, fechaHora(x.momento)),
           h("span", {}, h("strong", {}, x.hasta_texto), ` · ${x.quien}`, x.nota ? h("span", { class: "tenue" }, ` · ${x.nota}`) : null)))));
     const ctx = { vehiculo: r.vehiculo, cliente: r.cliente };
-    caja.replaceChildren(...limpia([cab, camino, motivo, semaforo, pasos, trabajos, entrega, historia,
+    caja.replaceChildren(...limpia([cab, camino, motivo, semaforo, lleva, pasos, trabajos, fotosBloque, entrega, historia,
       h("p", { class: "tenue pequeno" }, "Borrador sin revisión legal. Hecho siguiendo el RD 1457/1986, art. 14 (BOE). El desistimiento (14.9), la factura y la estancia todavía no están."),
       h("div", { class: "acciones no-imprimir" },
         r.con_recepcion ? h("button", { type: "button", class: "secundario", onclick: intenta(() => pantallaRecepcion(ordenId, alCambiar)) }, r.recepcion_firmada ? "Recepción firmada" : "Seguir la recepción") : null,
@@ -4097,6 +4138,102 @@ function dialogoEntrega(r, alEntregar, volver) {
         verDocumentoTaller(res.documento, () => alEntregar(res));
       }) }, r.sin_reparar ? "Devolver y firmar" : "Entregar y firmar")));
   abreDialogo(caja);
+}
+
+// --- Taller (T6, TA1 completo): el tablero con todos los coches por estado ---
+// Columnas de la orden; en cada coche, quién lo lleva, cuánto lleva en ese estado, la última foto y sus avisos
+// (retraso frente a la entrega prevista, art. 14.2.f y 14.7.1.e; presupuesto que vence, 14.1; sin resguardo, 14.7).
+// Se refresca solo cada minuto. «Pantalla grande» convierte el aparato en la tele del taller (sin nombres, importes
+// ni fotos) y para salir hay que volver a entrar con el PIN.
+const ICONO_COLUMNA = { recepcion: "gris", esperando_aceptacion: "aviso", en_taller: "conf", esperando_piezas: "en", listo: "ok", entregado: "gris" };
+function tiempoEnEstado(horas) {
+  if (horas < 1) return "ahora mismo";
+  if (horas < 24) return `hace ${plural(horas, "hora", "horas")}`;
+  const dias = Math.floor(horas / 24);
+  return `hace ${plural(dias, "día", "días")}`;
+}
+
+async function pintaTaller() {
+  const f = estado.filtroTaller || (estado.filtroTaller = { responsable: "", texto: "", retraso: false });
+  const consulta = () => `/api/taller/tablero?responsable=${encodeURIComponent(f.responsable)}&texto=${encodeURIComponent(f.texto)}&retraso=${f.retraso}`;
+  let r = await api("GET", consulta());
+  const tablero = h("div", { class: "tablero-taller" });
+  const resumen = h("p", { class: "tenue" });
+  const chips = h("div", { class: "chips", role: "group", "aria-label": "Quién lo lleva" });
+  const recarga = async () => { if (estado.vista !== "taller") return; r = await api("GET", consulta()); dibuja(); };
+  const abre = (t) => intenta(() => (t.estado === "recepcion" ? pantallaRecepcion : pantallaOrden)(t.id, recarga));
+  const tarjeta = (t) => h("li", {}, h("button", { type: "button", class: `coche-tablero${t.retraso_dias ? " con-retraso" : ""}`, onclick: abre(t), "aria-label": `${t.matricula || "Sin matrícula"}, ${t.coche}, ${t.responsable || "sin nadie"}` },
+    t.foto ? imagenProtegida(`/api/ordenes/${t.id}/fotos/${t.foto.id}`, `Foto ${t.foto.fase === "taller" ? "del trabajo" : "de la recepción"} de ${t.matricula || t.coche}`, "miniatura-coche") : null,
+    h("span", { class: "datos-coche" },
+      h("span", { class: "fila-placa" }, placa({ matricula: t.matricula }), h("span", { class: "tenue pequeno" }, t.numero)),
+      h("strong", {}, t.coche),
+      h("span", { class: "tenue pequeno" }, t.cliente),
+      t.espera ? h("span", { class: "pequeno" }, `Espera: ${t.espera}`) : null,
+      h("span", { class: "pie-coche" },
+        h("span", { class: `pastilla ${t.responsable ? "conf" : "gris"}` }, t.responsable || "Sin nadie"),
+        h("span", { class: "tenue pequeno" }, tiempoEnEstado(t.horas_en_estado)),
+        t.fotos ? h("span", { class: "tenue pequeno", title: "Fotos de la orden" }, `📷 ${t.fotos}`) : null),
+      t.avisos.length ? h("span", { class: "avisos-coche" }, t.avisos.map((a) => h("span", { class: `pastilla ${a.clase}`, title: a.detalle }, a.texto))) : null)));
+  const dibuja = () => {
+    const mios = r.responsables.find((p) => p.id === estado.yo.id);
+    const chip = (valor, texto, cuenta) => h("button", { type: "button", class: `chip${f.responsable === valor ? " activa" : ""}`, "aria-pressed": String(f.responsable === valor), onclick: () => { f.responsable = valor; recarga(); } }, texto, cuenta !== undefined ? h("span", { class: "cuenta" }, String(cuenta)) : null);
+    chips.replaceChildren(...limpia([chip("", "Todos"), mios ? chip("yo", "Los míos", mios.coches) : null,
+      r.responsables.filter((p) => p.id !== estado.yo.id).map((p) => chip(String(p.id), p.nombre, p.coches)),
+      chip("sin", "Sin nadie", r.sin_responsable)]));
+    resumen.textContent = `${plural(r.total, "coche en el taller", "coches en el taller")}${r.con_retraso ? ` · ${r.con_retraso} con retraso` : ""} · entregados de los últimos ${r.dias_entregados} días`;
+    tablero.replaceChildren(...r.columnas.map((c) => h("section", { class: `columna-tablero ${ICONO_COLUMNA[c.estado]}`, "aria-label": c.texto },
+      h("h2", {}, c.texto, h("span", { class: "cuenta" }, String(c.coches.length))),
+      c.coches.length ? h("ul", {}, c.coches.map(tarjeta)) : h("p", { class: "tenue pequeno vacio-columna" }, f.responsable || f.texto || f.retraso ? "Nada con este filtro." : "Ninguno."))));
+  };
+  const buscar = h("input", { type: "search", value: f.texto, maxlength: 60, placeholder: "Matrícula, orden, coche o cliente", "aria-label": "Buscar en el tablero" });
+  let espera;
+  buscar.addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(() => { f.texto = buscar.value.trim(); recarga().catch((e) => avisa(e.message, true)); }, 250); });
+  const retraso = h("input", { type: "checkbox", checked: f.retraso });
+  retraso.addEventListener("change", () => { f.retraso = retraso.checked; recarga().catch((e) => avisa(e.message, true)); });
+  const pantalla = esGestion() ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
+    if (!(await confirma("¿Usar este aparato como pantalla grande del taller?", ["Se cierra tu sesión. La pantalla enseña matrícula, coche, estado, quién lo lleva y los avisos: sin nombres de clientes, sin importes y sin fotos.", "La matrícula sale: ponla donde no la vean los clientes que esperan.", "Para salir, hay que volver a entrar con un PIN."], "Usar como pantalla grande"))) return;
+    const res = await api("POST", "/api/taller/pantalla");
+    estado.token = res.token; estado.pantalla = true;
+    try { sessionStorage.setItem("centros_token", res.token); sessionStorage.setItem("centros_pantalla", "1"); } catch { /* nada */ }
+    pintaPantalla();
+  }) }, "Pantalla grande") : null;
+  dibuja();
+  pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Taller"), resumen),
+    h("div", { class: "acciones" }, pantalla)),
+  h("div", { class: "filtros-agenda filtros-taller" }, chips, buscar, h("label", { class: "casilla" }, retraso, "Solo con retraso")),
+  tablero,
+  h("p", { class: "tenue pequeno" }, "Retraso: la fecha prevista de entrega del presupuesto aceptado (RD 1457/1986, art. 14.2.f) o del resguardo (art. 14.7.1.e) ya ha pasado. Borrador sin revisión legal."));
+  estado.relojesId.push(setInterval(() => { if (!document.getElementById("dialogo").open) recarga().catch(() => {}); }, 60000));
+}
+
+// La pantalla grande del taller: solo el tablero, en letra grande, sin nombres, importes ni fotos. Se refresca cada
+// 30 segundos. La sesión solo puede leer esto (lo comprueba el servidor).
+async function pintaPantalla() {
+  estado.pantalla = true;
+  for (const t of estado.relojesId) clearInterval(t);
+  estado.relojesId = [];
+  document.getElementById("cabecera").hidden = true;
+  document.body.classList.add("modo-pantalla");
+  const caja = h("div", { class: "pantalla-taller" });
+  const dibuja = (r) => {
+    const reloj = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+    caja.replaceChildren(
+      h("header", { class: "cabecera-pantalla" }, h("h1", {}, r.centro), h("span", {}, `${plural(r.total, "coche", "coches")} en el taller${r.con_retraso ? ` · ${r.con_retraso} con retraso` : ""}`), h("strong", { class: "reloj" }, reloj)),
+      h("div", { class: "tablero-taller grande" }, r.columnas.map((c) => h("section", { class: `columna-tablero ${ICONO_COLUMNA[c.estado]}` },
+        h("h2", {}, c.texto, h("span", { class: "cuenta" }, String(c.coches.length))),
+        h("ul", {}, c.coches.map((t) => h("li", { class: `coche-tablero${t.retraso_dias ? " con-retraso" : ""}` },
+          h("span", { class: "datos-coche" }, placa({ matricula: t.matricula }), h("strong", {}, t.coche),
+            h("span", { class: "pie-coche" }, h("span", { class: `pastilla ${t.responsable ? "conf" : "gris"}` }, t.responsable || "Sin nadie"), h("span", { class: "tenue" }, tiempoEnEstado(t.horas_en_estado))),
+            t.espera ? h("span", {}, `Espera: ${t.espera}`) : null,
+            t.avisos.length ? h("span", { class: "avisos-coche" }, t.avisos.map((a) => h("span", { class: `pastilla ${a.clase}` }, a.texto))) : null))))))),
+      h("button", { type: "button", class: "enlace salir-pantalla", onclick: () => { document.body.classList.remove("modo-pantalla"); estado.pantalla = false; salirSesion(true); } }, "Salir de la pantalla grande (pide un PIN)"));
+  };
+  const carga = async () => {
+    try { dibuja(await api("GET", "/api/taller/pantalla")); } catch (e) { if (estado.token) avisa(e.message, true); }
+  };
+  pinta(caja);
+  await carga();
+  estado.relojesId.push(setInterval(carga, 30000));
 }
 
 // Gestión › Inspección (jefe de taller): los puntos de la plantilla. Cambiarla no cambia las recepciones hechas.

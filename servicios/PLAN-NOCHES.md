@@ -41,7 +41,7 @@ Cuando Juan dice «lanza la noche», Claude:
 | B | 10 | Taller III: siniestros, factura desglosada, avisos, informes y demo | Planificada |
 | B | 11 | Auditoría del Taller hasta el ✔ | Planificada |
 | B | 12 en adelante | Reformas, Alojamientos y Concesionario, en ese orden (D-051, aprobada; [lista](oficios/TERMINADO.md)) | A grandes rasgos; se detallan al cerrar el Taller |
-| Hostelería | I a V (sin número) | Carta con alérgenos, APPCC, escandallo y compras, personal y sala, «Hoy» y auditoría ([plan](#fase-hostelería-planificada-el-13122026-h3-sin-lanzar); [lista](hosteleria/TERMINADO.md)) | Planificada; sin lanzar hasta que Juan lo diga y se apruebe D-054 |
+| Hostelería | I a V (sin número) | Carta con alérgenos, APPCC, escandallo y compras, personal y sala, «Hoy» y auditoría ([plan](#fase-hostelería-planificada-el-13122026-h3-sin-lanzar); [lista](hosteleria/TERMINADO.md)) | D-054 aprobada el 14/12 (después del Taller); sin lanzar hasta que Juan lo diga |
 | C · Empresas y autónomos | — | Gestión, Facturas y Presupuestos ([lista](empresas-y-autonomos/TERMINADO.md)) | Cuando B esté en ✔ |
 | D · Complementos con IA | — | Recepcionista y Lectura IA ([lista](complementos-ia/TERMINADO.md)) | Cuando C esté en ✔ |
 | E · Conexiones | — | Reservas desde la web del negocio, ver la agenda desde casa o el móvil, WhatsApp automático y teléfono | Para decidir (D-044) |
@@ -97,14 +97,14 @@ Reglas de estas noches, además de las comunes: cada línea del RD 1457/1986 se 
 - **TA13** garantía de cada reparación y aviso cuando el coche vuelve dentro de ella.
 - **TA16** días de estancia propuestos, nunca cobrados solos.
 
-### Noche 10 · Taller III: cobrar y avisar (unas 5 tandas)
+### Noche 10 · Taller III: cobrar y avisar (unas 5 tandas) · lanzada el 14/12
 - **TA12** factura desglosada (piezas, horas, otros cargos), piezas sustituidas entregadas o no, piezas usadas con conformidad.
 - **TA3** siniestros: datos de la aseguradora y del perito, valoración a mano, factura a la aseguradora y franquicia al cliente, según lo que diga el asesor (si no ha contestado, ◐).
 - **TA4** avisos: ITV y revisión por vehículo, coche listo al cambiar de estado, facturas sin cobrar (reutiliza `avisos.py`).
 - **TA5** VERI*FACTU: se enchufa igual que en centros; sigue ◐ por lo mismo (CIERRE.md).
 - **TP1** pantalla «Hoy» del taller, **TP3** demo rica y guía `oficios/taller/GUIA.md`.
 
-### Noche 11 · Auditoría del Taller
+### Noche 11 · Auditoría del Taller · lanzada el 14/12, detrás de la 10
 - **TP2** recepción en menos de 5 minutos, medida; **TP4** recorrido de un día como recepción, jefe de taller y mecánico, con capturas.
 - Cada ✘ o ◐ que quede se arregla o pasa a otra noche, como en la fase A. **TP5** (revisión por una persona, mejor un dueño de taller) queda para los socios.
 

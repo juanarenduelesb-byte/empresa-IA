@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 59
-cohesion: 0.09
+miembros: 63
+cohesion: 0.08
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 6 · claude/habilidades · Backend y Especialista en ciberseguridad
 
-59 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+63 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
@@ -31,14 +31,18 @@ tags:
 - [[knowledge/agentes/dat|Datos de prueba]]
 - [[knowledge/ingenieria/evaluacion-ia|Especialista en evaluación de IA]]
 - [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
+- [[integrations/README|Integraciones]]
 - [[integrations/catalog/README|Catálogo de integraciones]]
 - [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
 - [[claude/habilidades/pruebas|Pruebas antes que código]]
 - [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
 - [[claude/habilidades/spec-tecnica|Especificación para Claude Code]]
 - [[claude/habilidades/modelo-amenazas|Modelo de amenazas]]
+- [[integrations/contracts/README|Contratos de datos]]
 - [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
+- [[integrations/connectors/README|Conectores]]
 - [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
+- [[integrations/tests/README|Pruebas de integración]]
 - [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
 - [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
 - [[claude/habilidades/ficha-integracion|Ficha de integración]]

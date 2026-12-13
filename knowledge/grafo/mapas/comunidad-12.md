@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 12
-miembros: 25
-cohesion: 0.17
+miembros: 24
+cohesion: 0.18
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 12 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo
 
-25 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
+24 nodos agrupados por el algoritmo de Louvain. Cohesión 0.18.
 
 ## Documentos
 
@@ -19,7 +19,6 @@ tags:
 - [[knowledge/agentes/prop|Propuestas]]
 - [[knowledge/agentes/cump|Cumplimiento normativo]]
 - [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
-- [[processes/templates/proceso-cliente|<sector> · <proceso>]]
 - [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
 - [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
 - [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]

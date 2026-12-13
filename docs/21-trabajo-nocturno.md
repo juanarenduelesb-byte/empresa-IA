@@ -34,7 +34,7 @@ Reglas que no cambian: **no reinventar la rueda** (antes de construir, mira cóm
 Sigue el Taller (D-051: perfil del programa de centros). Lee antes `servicios/oficios/TERMINADO.md` (TA1 a TA16), `servicios/oficios/taller/README.md`, las «Reglas de estas noches» de la fase B en PLAN-NOCHES, [ESTILO.md](../servicios/clinicas-y-centros/ESTILO.md) y el [informe del 12/12](informes/2026-12-12.md). Mismo listón (1.490 € que se sienten como 10.000), artículo del RD 1457/1986 citado en código y prueba, nada no leído se inventa, taller y matrículas inventados, capturas en 1440 y 820 en `docs/informes/capturas/2026-12-13/`, y ningún sector de centros se rompe.
 
 ### Línea taller (las tandas «taller» cogen de aquí)
-- [ ] T5 · Orden de reparación (1 tanda): **TA8** aceptación por partes y **TA1** primera versión de la orden con sus estados; pantalla de entrega con el resguardo de depósito; demo `--sector taller` con coches en varios estados.
+- [~] (en curso, tanda taller, 01:28) T5 · Orden de reparación (1 tanda): **TA8** aceptación por partes y **TA1** primera versión de la orden con sus estados; pantalla de entrega con el resguardo de depósito; demo `--sector taller` con coches en varios estados.
 - [ ] T6 · Tablero del taller (1 tanda): **TA1** completo: esperando aceptación, en el taller, esperando piezas, listo y entregado, con fotos, filtros y quién lo lleva; en la tablet y en la pantalla grande.
 - [ ] T7 · Tablero del mecánico (1 tanda): **TA15** empezar y parar trabajos, horas previstas y reales por trabajo y por mecánico, y lo que se pierde (diferencia) a la vista del jefe de taller.
 - [ ] T8 · Recambios (1 tanda): **TA14** proveedores, pedido desde la orden, «esperando piezas», entrada con factura y precio, y margen por pieza.

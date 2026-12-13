@@ -14,6 +14,10 @@ Cada regla cita su apartado aquí y en `tests/centros/test_taller_t4.py`. Borrad
 - **Aceptación** (14.2.h y 14.5): el cliente, o quien venga en su nombre (14.1, «quien actúe en su nombre»), firma
   con el dedo dentro de la validez. Solo entonces se puede trabajar (`puede_trabajar`). Si no lo acepta, se apunta
   el rechazo: el coche se devuelve como entró (14.4; lo dice la recepción firmada, T3).
+- **Aceptación por partes** (T5, TA8; no lo pide el RD: es como lo hacen los programas de taller conocidos, Tekmetric).
+  El cliente elige qué trabajos acepta; el documento de aceptación que firma dice qué acepta, qué no y el importe
+  aceptado. Lo que no acepta queda rechazado por el cliente y se le ofrece en la siguiente visita de ese coche
+  (`rechazados_antes` y `recuperar`). Solo se trabaja en lo aceptado (14.5).
 - **Renuncia** (14.5): «haya renunciado de forma fehaciente a la elaboración del mismo». Se firma un documento con
   lo que encarga; con ella también se puede trabajar.
 - **Resguardo de depósito** (14.7 y 14.7.1) cuando el coche se queda, para el presupuesto o para la reparación ya
@@ -198,7 +202,42 @@ def retirar_trabajo(conn: sqlite3.Connection, orden_id: int, trabajo_id: int) ->
         raise NoEncontrado("Ese trabajo no es de esta orden.")
     if t["estado"] != "propuesto":
         raise DatoNoValido("Solo se quita un trabajo propuesto.")
-    conn.execute("UPDATE orden_trabajo SET estado = 'rechazado' WHERE id = ?", (trabajo_id,))
+    conn.execute("UPDATE orden_trabajo SET estado = 'rechazado', rechazo = 'taller' WHERE id = ?", (trabajo_id,))
+
+
+# --- Lo rechazado en otra visita se ofrece en la siguiente (TA8) ---------------------------------------------------
+
+def rechazados_antes(conn: sqlite3.Connection, orden_id: int) -> list[dict]:
+    """Lo que el cliente no aceptó en otras órdenes de este coche y todavía no se le ha vuelto a ofrecer."""
+    o = _orden(conn, orden_id)
+    return [dict(f) for f in conn.execute(
+        "SELECT t.id, t.tipo, t.descripcion, t.cantidad, t.mano_obra_decimas, t.precio_unit_cent, t.precio_cent,"
+        " o.numero AS orden_numero, o.entrada AS orden_entrada FROM orden_trabajo t JOIN orden o ON o.id = t.orden_id"
+        " WHERE o.vehiculo_id = ? AND o.id != ? AND t.estado = 'rechazado' AND t.rechazo = 'cliente'"
+        " AND NOT EXISTS (SELECT 1 FROM orden_trabajo c WHERE c.viene_de_trabajo_id = t.id)"
+        " ORDER BY o.entrada DESC, t.id", (o["vehiculo_id"], orden_id))]
+
+
+def recuperar(conn: sqlite3.Connection, orden_id: int, trabajo_id: int, persona_id: int,
+              momento: datetime | None = None) -> int:
+    """Vuelve a proponer, en esta orden, un trabajo que el cliente rechazó en una visita anterior del mismo coche.
+    Va con la descripción, las horas, la cantidad y el precio de entonces; si el precio ha cambiado, se quita y se
+    apunta otro. Cada trabajo rechazado se ofrece una sola vez: quitar la copia es «ya no se le ofrece»."""
+    _abierta(conn, orden_id)
+    if _aceptado(conn, orden_id):
+        raise DatoNoValido("El presupuesto de esta orden ya está aceptado: lo nuevo es una avería oculta "
+                           "(RD 1457/1986, art. 14.6; llega con TA9).")
+    t = next((x for x in rechazados_antes(conn, orden_id) if x["id"] == trabajo_id), None)
+    if not t:
+        raise NoEncontrado("Ese trabajo no está entre lo rechazado en otras visitas de este coche.")
+    original = conn.execute("SELECT servicio_id, producto_id FROM orden_trabajo WHERE id = ?", (trabajo_id,)).fetchone()
+    return conn.execute(
+        "INSERT INTO orden_trabajo (orden_id, servicio_id, descripcion, mano_obra_decimas, precio_cent, estado, creado,"
+        " tipo, cantidad, precio_unit_cent, producto_id, viene_de_trabajo_id) VALUES (?, ?, ?, ?, ?, 'propuesto', ?, ?,"
+        " ?, ?, ?, ?)",
+        (orden_id, original["servicio_id"], t["descripcion"], t["mano_obra_decimas"], t["precio_cent"],
+         _cuando(momento).isoformat(timespec="seconds"), t["tipo"], t["cantidad"], t["precio_unit_cent"],
+         original["producto_id"], trabajo_id)).lastrowid
 
 
 # --- Datos que piden el presupuesto y el resguardo ----------------------------------------------------------------
@@ -390,29 +429,48 @@ def caducado(p: sqlite3.Row | dict, dia: date) -> bool:
     return p["estado"] == "presentado" and dia.isoformat() > p["valido_hasta"]
 
 
-def componer_aceptacion(p: dict, firmante: str, autorizado: bool, aceptado_en: str, entrega_prevista: str) -> str:
-    """Art. 14.2.h: fecha y firma de aceptación por el usuario. Lleva la huella del presupuesto que acepta."""
+def componer_aceptacion(p: dict, firmante: str, autorizado: bool, aceptado_en: str, entrega_prevista: str,
+                        lineas: list[dict] | None = None, aceptados: set[int] | None = None) -> str:
+    """Art. 14.2.h: fecha y firma de aceptación por el usuario. Lleva la huella del presupuesto que acepta y, línea a
+    línea, qué acepta y qué no (aceptación por partes, TA8). Sin `aceptados`, lo acepta todo."""
     quien = (f"{firmante}, en nombre de {p['cliente_nombre']} (persona autorizada)" if autorizado
              else firmante)
-    return "\n".join([
+    lineas = lineas or []
+    si = [ln for ln in lineas if aceptados is None or ln["trabajo_id"] in aceptados]
+    no = [ln for ln in lineas if aceptados is not None and ln["trabajo_id"] not in aceptados]
+    importe = sum(ln["precio_cent"] for ln in si) if lineas else p["total_cent"]
+    texto = [
         f"{p['taller_nombre']} · NIF {p['taller_nif']}",
         f"ACEPTACIÓN DEL PRESUPUESTO {p['numero']}",
         AVISO_BORRADOR,
         "",
         f"Vehículo: {p['marca']} {p['modelo']} · Matrícula {p['matricula']}",
-        f"Importe aceptado: {_eur(p['total_cent'])} (IVA incluido), el del presupuesto.",
+    ]
+    if si:
+        texto += ["", "Acepta:", *[_linea_texto(ln) for ln in si]]
+    if no:
+        texto += ["", "No acepta (no se hace):", *[_linea_texto(ln) for ln in no]]
+    texto += [
+        "",
+        f"Importe aceptado: {_eur(importe)} (IVA incluido)"
+        + (", el del presupuesto." if not no else f" de los {_eur(p['total_cent'])} del presupuesto."),
         f"Huella SHA-256 del presupuesto aceptado: {p['documento_sha256']}",
         f"Fecha prevista de entrega del vehículo reparado: {_dia(entrega_prevista)}.",
         "",
         f"Acepta: {quien}, el {_dia(aceptado_en)} a las {aceptado_en[11:19]}.",
-        "Con esta firma da su conformidad para empezar la reparación (RD 1457/1986, art. 14.5).",
-    ])
+        "Con esta firma da su conformidad para empezar la reparación de lo que acepta (RD 1457/1986, art. 14.5).",
+    ]
+    return "\n".join(texto)
 
 
 def aceptar(conn: sqlite3.Connection, presupuesto_id: int, persona_id: int, firma_base64: str,
-            firmante_nombre: str, autorizado: bool = False, momento: datetime | None = None) -> None:
+            firmante_nombre: str, autorizado: bool = False, momento: datetime | None = None,
+            trabajos: list[int] | None = None) -> None:
     """El cliente (o quien actúe en su nombre, art. 14.1 y 14.5) acepta y firma dentro de la validez. La orden pasa a
-    «en el taller»: con la conformidad firmada ya se puede trabajar (art. 14.5)."""
+    «en el taller»: con la conformidad firmada ya se puede trabajar (art. 14.5).
+
+    Aceptación por partes (TA8): `trabajos` son los que acepta (al menos uno; sin lista, todos). Los demás quedan
+    rechazados por el cliente y se le ofrecen en la siguiente visita del coche. Si no acepta ninguno, es `rechazar`."""
     momento = _cuando(momento)
     with transaccion(conn):
         p = _presupuesto(conn, presupuesto_id)
@@ -424,18 +482,40 @@ def aceptar(conn: sqlite3.Connection, presupuesto_id: int, persona_id: int, firm
         firmante = _texto(firmante_nombre, "el nombre de quien firma", 120, minimo=2)
         if not firmante:
             raise DatoNoValido("Escribe el nombre de quien firma la aceptación.")
+        lineas = _lineas(conn, presupuesto_id)
+        ids = [ln["trabajo_id"] for ln in lineas]
+        if trabajos is None:
+            aceptados = set(ids)
+        else:
+            if not isinstance(trabajos, list) or any(isinstance(t, bool) or not isinstance(t, int) for t in trabajos):
+                raise DatoNoValido("Los trabajos aceptados van en una lista de números.")
+            aceptados = set(trabajos)
+            if not aceptados:
+                raise DatoNoValido("Si no acepta ningún trabajo, apunta que no acepta el presupuesto.")
+            if aceptados - set(ids):
+                raise DatoNoValido(f"Solo se aceptan trabajos del presupuesto {p['numero']}.")
+        estados = {f["id"]: f["estado"] for f in conn.execute(
+            f"SELECT id, estado FROM orden_trabajo WHERE id IN ({','.join('?' * len(ids))})", ids)}
+        quitados = [ln["descripcion"] for ln in lineas if ln["trabajo_id"] in aceptados
+                    and estados[ln["trabajo_id"]] != "propuesto"]
+        if quitados:
+            raise DatoNoValido(f"«{quitados[0]}» se quitó después de presentar el presupuesto: no se puede aceptar. "
+                               "Presenta otro presupuesto o deja ese trabajo sin aceptar.")
         firma = leer_firma(firma_base64 or "")
         cuando = momento.isoformat(timespec="seconds")
         entrega = sumar_habiles(conn, momento.date(), p["entrega_dias_habiles"]).isoformat()  # art. 14.2.f
-        doc = componer_aceptacion(dict(p), firmante, bool(autorizado), cuando, entrega)
+        doc = componer_aceptacion(dict(p), firmante, bool(autorizado), cuando, entrega, lineas, aceptados)
+        importe = sum(ln["precio_cent"] for ln in lineas if ln["trabajo_id"] in aceptados)
         conn.execute(
             "UPDATE orden_presupuesto SET estado = 'aceptado', decidido_en = ?, decidido_por = ?, firmante_nombre = ?,"
             " firmante_autorizado = ?, entrega_prevista = ?, aceptacion_documento = ?, aceptacion_sha256 = ?,"
-            " firma_cliente_png = ?, firma_cliente_sha256 = ? WHERE id = ?",
+            " firma_cliente_png = ?, firma_cliente_sha256 = ?, aceptado_cent = ? WHERE id = ?",
             (cuando, persona_id, firmante, int(bool(autorizado)), entrega, doc, huella(doc.encode("utf-8")), firma,
-             huella(firma), presupuesto_id))
-        ids = [ln["trabajo_id"] for ln in _lineas(conn, presupuesto_id)]
-        conn.executemany("UPDATE orden_trabajo SET estado = 'aceptado' WHERE id = ?", [(i,) for i in ids])
+             huella(firma), importe, presupuesto_id))
+        conn.executemany("UPDATE orden_trabajo SET estado = 'aceptado' WHERE id = ?",
+                         [(i,) for i in ids if i in aceptados])
+        conn.executemany("UPDATE orden_trabajo SET estado = 'rechazado', rechazo = 'cliente' WHERE id = ?",
+                         [(i,) for i in ids if i not in aceptados and estados[i] == "propuesto"])
         conn.execute("UPDATE orden SET entrega_prevista = ? WHERE id = ?", (entrega, p["orden_id"]))
         _cambia_estado(conn, p["orden_id"], "en_taller", persona_id, cuando, f"Presupuesto {p['numero']} aceptado")
 
@@ -452,8 +532,8 @@ def rechazar(conn: sqlite3.Connection, presupuesto_id: int, persona_id: int, not
                      " nota_decision = ? WHERE id = ?",
                      (_cuando(momento).isoformat(timespec="seconds"), persona_id, nota, presupuesto_id))
         ids = [ln["trabajo_id"] for ln in _lineas(conn, presupuesto_id)]
-        conn.executemany("UPDATE orden_trabajo SET estado = 'rechazado' WHERE id = ? AND estado = 'propuesto'",
-                         [(i,) for i in ids])
+        conn.executemany("UPDATE orden_trabajo SET estado = 'rechazado', rechazo = 'cliente' WHERE id = ?"
+                         " AND estado = 'propuesto'", [(i,) for i in ids])
 
 
 def verificar_presupuesto(conn: sqlite3.Connection, presupuesto_id: int) -> bool:
@@ -469,6 +549,15 @@ def verificar_presupuesto(conn: sqlite3.Connection, presupuesto_id: int) -> bool
     if huella(p["firma_taller_png"]) != p["firma_taller_sha256"]:
         return False
     if p["estado"] == "aceptado":
+        lineas = _lineas(conn, presupuesto_id)
+        aceptados = {f[0] for f in conn.execute(
+            "SELECT id FROM orden_trabajo WHERE estado = 'aceptado' AND id IN (SELECT trabajo_id FROM"
+            " orden_presupuesto_linea WHERE presupuesto_id = ?)", (presupuesto_id,))}
+        if componer_aceptacion(p, p["firmante_nombre"], bool(p["firmante_autorizado"]), p["decidido_en"],
+                               p["entrega_prevista"], lineas, aceptados) != p["aceptacion_documento"]:
+            return False
+        if sum(ln["precio_cent"] for ln in lineas if ln["trabajo_id"] in aceptados) != p["aceptado_cent"]:
+            return False
         if huella(p["aceptacion_documento"].encode("utf-8")) != p["aceptacion_sha256"]:
             return False
         if huella(p["firma_cliente_png"]) != p["firma_cliente_sha256"]:
@@ -666,13 +755,15 @@ def ver(conn: sqlite3.Connection, orden_id: int, dia: date | None = None) -> dic
     o = dict(_orden(conn, orden_id))
     o["estado_texto"] = vehiculos.ESTADOS_ORDEN[o["estado"]]
     trabajos = [dict(f) for f in conn.execute(
-        "SELECT id, tipo, descripcion, cantidad, mano_obra_decimas, precio_unit_cent, precio_cent, estado,"
-        " recepcion_punto_id FROM orden_trabajo WHERE orden_id = ? ORDER BY id", (orden_id,))]
+        "SELECT t.id, t.tipo, t.descripcion, t.cantidad, t.mano_obra_decimas, t.precio_unit_cent, t.precio_cent,"
+        " t.estado, t.rechazo, t.recepcion_punto_id, t.viene_de_trabajo_id, o.numero AS viene_de_orden"
+        " FROM orden_trabajo t LEFT JOIN orden_trabajo v ON v.id = t.viene_de_trabajo_id"
+        " LEFT JOIN orden o ON o.id = v.orden_id WHERE t.orden_id = ? ORDER BY t.id", (orden_id,))]
     presupuestos = []
     for f in conn.execute("SELECT * FROM orden_presupuesto WHERE orden_id = ? ORDER BY id DESC", (orden_id,)):
         p = {k: f[k] for k in ("id", "numero", "estado", "total_cent", "presentado_en", "valido_hasta",
                                "validez_dias_habiles", "entrega_dias_habiles", "decidido_en", "nota_decision",
-                               "firmante_nombre", "entrega_prevista", "cliente_domicilio")}
+                               "firmante_nombre", "entrega_prevista", "cliente_domicilio", "aceptado_cent")}
         p["estado_texto"] = "Caducado" if caducado(f, dia) else ESTADOS[f["estado"]]
         p["caducado"] = caducado(f, dia)
         p["lineas"] = _lineas(conn, f["id"])
@@ -702,6 +793,8 @@ def ver(conn: sqlite3.Connection, orden_id: int, dia: date | None = None) -> dic
         "faltan": faltan, "domicilio_sugerido": ultimo_dom or (cl["fiscal_direccion"] if cl else None),
         "validez_minima": VALIDEZ_MINIMA, "tipos": TIPOS, "finalidades": FINALIDADES,
         "total_propuesto_cent": sum(t["precio_cent"] for t in trabajos if t["estado"] == "propuesto"),
+        "total_aceptado_cent": sum(t["precio_cent"] for t in trabajos if t["estado"] == "aceptado"),
+        "rechazados_antes": rechazados_antes(conn, orden_id),
         "precio_hora_cent": conn.execute("SELECT precio_hora_cent FROM centro").fetchone()[0],
     }
 
@@ -722,7 +815,8 @@ def documento(conn: sqlite3.Connection, orden_id: int, tipo: str, doc_id: int | 
                 "presentado_en": p["presentado_en"], "estado": p["estado"],
                 "aceptacion": p["aceptacion_documento"], "aceptacion_sha256": p["aceptacion_sha256"],
                 "firma_cliente": _png(p["firma_cliente_png"]), "aceptado_en": p["decidido_en"]
-                if p["estado"] == "aceptado" else None, "integro": verificar_presupuesto(conn, p["id"])}
+                if p["estado"] == "aceptado" else None, "aceptado_cent": p["aceptado_cent"],
+                "integro": verificar_presupuesto(conn, p["id"])}
     if tipo == "renuncia":
         r = _renuncia(conn, orden_id)
         if not r:

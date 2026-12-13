@@ -413,7 +413,9 @@ def test_api_fuera_del_taller_no_hay_presupuesto_de_taller(monkeypatch, tmp_path
 def test_la_demo_trae_un_presupuesto_aceptado_y_un_resguardo(tmp_path):
     conn = db.abrir(":memory:")
     demo.crear_demo_completa(conn, "taller", ahora=datetime(2026, 12, 11, 10, 0), carpeta_archivos=tmp_path)
-    primera, segunda = (f[0] for f in conn.execute("SELECT id FROM orden ORDER BY id"))
+    # Las dos recepciones de hoy (desde T5 la demo trae también órdenes de días anteriores en otros estados).
+    primera, segunda = (f[0] for f in conn.execute("SELECT id FROM orden WHERE entrada LIKE '2026-12-11%'"
+                                                   " ORDER BY id"))
     p = conn.execute("SELECT id, estado FROM orden_presupuesto WHERE orden_id = ?", (primera,)).fetchone()
     assert p["estado"] == "aceptado" and presupuesto_taller.verificar_presupuesto(conn, p["id"])
     assert presupuesto_taller.puede_trabajar(conn, primera)[0] and presupuesto_taller.puede_entregar(conn, primera)[0]

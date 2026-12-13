@@ -1583,8 +1583,40 @@ dialog:has(.pantalla-recepcion) { width: min(980px, 98vw); }
 .subir-foto input { flex: 1 1 220px; width: auto; }
 .subir-foto input[type=file] { flex: 0 1 260px; }
 .lista-ordenes li { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+
+/* Taller (T5): la orden con sus estados, la aceptación por partes y la entrega del coche. */
+.pastilla.grande { font-size: .9rem; padding: 6px 14px; }
+.camino-orden { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; counter-reset: paso; }
+.camino-orden li { counter-increment: paso; position: relative; padding: 8px 6px 8px 30px; border-radius: 10px; background: var(--fondo); color: var(--tenue); font-size: .82rem; font-weight: 500; line-height: 1.2; min-height: 44px; display: flex; align-items: center; }
+.camino-orden li::before { content: counter(paso); position: absolute; left: 8px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; border-radius: 50%; background: var(--linea); color: var(--suave); font-size: .7rem; display: grid; place-items: center; }
+.camino-orden li.hecho { color: var(--suave); }
+.camino-orden li.hecho::before { content: "✓"; background: var(--ok-claro); color: var(--ok); }
+.camino-orden li.actual { background: var(--acento); color: #fff; }
+.camino-orden li.actual::before { background: #fff; color: var(--acento-tinta); }
+.historia-orden { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--linea); display: grid; gap: 8px; font-size: .9rem; }
+.historia-orden li { display: grid; grid-template-columns: 12.5em minmax(0, 1fr); gap: 10px; position: relative; }
+.historia-orden li::before { content: ""; position: absolute; left: -20px; top: .45em; width: 10px; height: 10px; border-radius: 50%; background: var(--papel); border: 2px solid var(--acento); }
+.historia-orden .cuando { color: var(--tenue); font-variant-numeric: tabular-nums; }
+.lista-acepta { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.acepta-linea { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; min-height: 48px; padding: 6px 10px; border: 1px solid var(--linea); border-radius: 10px; cursor: pointer; font-weight: 500; }
+.acepta-linea input { width: 22px; height: 22px; margin: 0; accent-color: var(--acento); }
+.acepta-linea:has(input:checked) { border-color: var(--acento); background: var(--acento-claro); }
+.acepta-linea:has(input:not(:checked)) > span:not(.importe) { color: var(--tenue); text-decoration: line-through; }
+.acepta-linea .importe { font-variant-numeric: tabular-nums; }
+.rechazados-antes { border-left: 4px solid var(--aviso); }
+.opciones-entrega { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.opcion-entrega { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; padding: 12px; min-height: 56px; border: 1px solid var(--linea); border-radius: 12px; cursor: pointer; }
+.opcion-entrega > span { display: grid; gap: 2px; }
+.opcion-entrega input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--acento); }
+.opcion-entrega:has(input:checked) { border-color: var(--acento); background: var(--acento-claro); }
 @media (max-width: 860px) {
+  .camino-orden { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .opciones-entrega { grid-template-columns: minmax(0, 1fr); }
+  .historia-orden li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .acepta-linea { grid-template-columns: 28px minmax(0, 1fr) auto; }
+  .acepta-linea > .tenue { display: none; }
   .cabecera-recepcion { grid-template-columns: auto minmax(0, 1fr); }
+  .cabecera-recepcion > .pastilla.grande { grid-column: 1 / -1; justify-self: start; }
   .cuenta-inspeccion { grid-column: 1 / -1; justify-content: flex-start; }
   .punto-inspeccion { grid-template-columns: minmax(0, 1fr) auto; }
   .punto-inspeccion .nota-punto, .punto-inspeccion .al-presupuesto, .punto-inspeccion > .pastilla { grid-column: 1 / -1; }

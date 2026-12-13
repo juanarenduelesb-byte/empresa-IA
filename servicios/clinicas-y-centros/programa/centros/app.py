@@ -52,6 +52,7 @@ from . import (
     informes,
     nutricion,
     odontograma,
+    orden_taller,
     perfiles,
     planes,
     presupuesto_taller,
@@ -576,6 +577,7 @@ class AceptarPresupuesto(_Entrada):
     firma_png_base64: str = Field(max_length=500_000)
     firmante_nombre: str = Field(max_length=120)
     autorizado: bool = False
+    trabajos: list[int] | None = Field(default=None, max_length=200)  # aceptación por partes (TA8); sin lista, todo
 
 
 class RechazarPresupuesto(_Entrada):
@@ -594,6 +596,24 @@ class ResguardoNuevo(_Entrada):
     entrega_prevista: str = Field(max_length=16)
     firma_taller_png_base64: str = Field(max_length=500_000)
     cliente_domicilio: str | None = Field(default=None, max_length=300)
+
+
+class EstadoOrden(_Entrada):
+    hasta: Literal["esperando_piezas", "en_taller", "listo", "anulada", "entregado", "esperando_aceptacion",
+                   "recepcion"]
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class EntregaOrden(_Entrada):
+    recoge_nombre: str = Field(max_length=120)
+    firma_png_base64: str = Field(max_length=500_000)
+    acredita: Literal["documento", "identificacion"] = "documento"
+    identificacion: str | None = Field(default=None, max_length=300)
+    autorizado: bool = False
+
+
+class RecuperarTrabajo(_Entrada):
+    trabajo_id: int
 
 
 class PuntoPlantilla(_Entrada):
@@ -3295,7 +3315,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         with db.transaccion(conn):
             presupuesto_taller.aceptar(conn, presupuesto_id, s.persona_id, datos.firma_png_base64,
                                        datos.firmante_nombre, datos.autorizado,
-                                       momento=datetime.fromisoformat(_ahora()))
+                                       momento=datetime.fromisoformat(_ahora()), trabajos=datos.trabajos)
             clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "cambiar")
         return {"documento": presupuesto_taller.documento(conn, orden_id, "presupuesto", presupuesto_id),
                 **_presupuesto_vista(conn, orden_id)}
@@ -3336,6 +3356,58 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return {"id": rid, "documento": presupuesto_taller.documento(conn, orden_id, "resguardo", rid),
                 **_presupuesto_vista(conn, orden_id)}
+
+    @app.post("/api/ordenes/{orden_id}/trabajos/recuperar", status_code=201)
+    def recuperar_trabajo_orden(orden_id: int, datos: RecuperarTrabajo, s: Ses, conn: Conn):
+        """TA8: vuelve a proponer lo que el cliente rechazó en otra visita de este coche."""
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            tid = presupuesto_taller.recuperar(conn, orden_id, datos.trabajo_id, s.persona_id,
+                                               momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": tid, **_presupuesto_vista(conn, orden_id)}
+
+    # --- Taller (T5, TA1 primera versión): la orden con sus estados y la entrega (RD 1457/1986, art. 14.7) ---
+    # Todo el equipo ve la orden y mueve el trabajo (en el taller, esperando piezas, listo): el mecánico también.
+    # Anular y entregar el coche lo hacen recepción o el jefe de taller. Todo deja rastro en los accesos del dueño.
+
+    @app.get("/api/ordenes/{orden_id}")
+    def ver_orden_taller(orden_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
+        return orden_taller.ver(conn, orden_id, _hoy())
+
+    @app.post("/api/ordenes/{orden_id}/estado")
+    def cambiar_estado_orden(orden_id: int, datos: EstadoOrden, s: Ses, conn: Conn):
+        modulo("ordenes")
+        if datos.hasta == "anulada":
+            gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            orden_taller.cambiar_estado(conn, orden_id, datos.hasta, s.persona_id, datos.nota,
+                                        momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return orden_taller.ver(conn, orden_id, _hoy())
+
+    @app.post("/api/ordenes/{orden_id}/entrega", status_code=201)
+    def entregar_orden(orden_id: int, datos: EntregaOrden, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            orden_taller.entregar(conn, orden_id, s.persona_id, datos.recoge_nombre, datos.firma_png_base64,
+                                  datos.acredita, datos.identificacion, datos.autorizado,
+                                  momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"documento": orden_taller.documento_entrega(conn, orden_id), **orden_taller.ver(conn, orden_id, _hoy())}
+
+    @app.get("/api/ordenes/{orden_id}/entrega/documento")
+    def documento_entrega_orden(orden_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
+        return orden_taller.documento_entrega(conn, orden_id)
 
     @app.get("/api/ordenes/{orden_id}/documentos/{tipo}")
     def documento_taller(orden_id: int, tipo: Literal["presupuesto", "renuncia", "resguardo"], s: Ses, conn: Conn,

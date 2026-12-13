@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 3
-miembros: 83
+miembros: 84
 cohesion: 0.07
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 3 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
 
-83 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
+84 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 

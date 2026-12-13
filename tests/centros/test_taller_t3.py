@@ -437,7 +437,8 @@ def test_la_recepcion_es_solo_del_taller(monkeypatch, tmp_path):
 def test_la_demo_del_taller_trae_una_recepcion_firmada_y_otra_a_medias(tmp_path):
     conn = db.abrir(":memory:")
     demo.crear_demo_completa(conn, "taller", ahora=datetime(2026, 12, 11, 10, 0), carpeta_archivos=tmp_path)
-    ordenes = [f[0] for f in conn.execute("SELECT id FROM orden ORDER BY id")]
+    # Las dos recepciones de hoy (desde T5 la demo trae también órdenes de días anteriores en otros estados).
+    ordenes = [f[0] for f in conn.execute("SELECT id FROM orden WHERE entrada LIKE '2026-12-11%' ORDER BY id")]
     assert len(ordenes) == 2
     firmada, a_medias = (recepcion.ver(conn, x) for x in ordenes)
     assert firmada["recepcion"]["firmada"] and recepcion.verificar(conn, ordenes[0], tmp_path)

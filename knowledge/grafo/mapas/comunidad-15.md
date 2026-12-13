@@ -1,36 +1,35 @@
 ---
 tipo: "mapa"
 comunidad: 15
-miembros: 12
-cohesion: 0.26
+miembros: 20
+cohesion: 0.35
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 15 · claude/habilidades · Diseño y experiencia y Diseñador de producto y experiencia (UX)
+# Comunidad 15 · servicios/empresas-y-autonomos · Estudios y Por dónde empezar
 
-12 nodos agrupados por el algoritmo de Louvain. Cohesión 0.26.
+20 nodos agrupados por el algoritmo de Louvain. Cohesión 0.35.
 
 ## Documentos
 
-- [[knowledge/agentes/ux|Diseño y experiencia]]
-- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
-- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
-- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
-- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
-
-## Especialistas
-
-- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
-
-## Habilidades
-
-- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
-- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
-- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/LEY-ACCESIBILIDAD-11-2023|LEY-ACCESIBILIDAD-11-2023 · Ley 11/2023 (accesibilidad de productos y servicios, transpone la Directiva (UE) 2019/882)]]
-- [[knowledge/grafo/fuentes/NNG-HEURISTICAS|NNG-HEURISTICAS · 10 heurísticas de usabilidad (Jakob Nielsen)]]
-- [[knowledge/grafo/fuentes/W3C-WCAG22|W3C-WCAG22 · Web Content Accessibility Guidelines (WCAG) 2.2]]
+- [[knowledge/estudios/README|Estudios]]
+- [[servicios/01-por-donde-empezar|Por dónde empezar]]
+- [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
+- [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
+- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
+- [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
+- [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
+- [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
+- [[servicios/complementos-ia/TERMINADO|Lista de terminado: Complementos con IA]]
+- [[servicios/empresas-y-autonomos/README|Empresas y autónomos]]
+- [[servicios/complementos-ia/README|Complementos con IA]]
+- [[servicios/oficios/reformas/README|Reformas]]
+- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
+- [[servicios/oficios/alojamientos/README|Alojamientos]]
+- [[servicios/oficios/concesionario/README|Concesionario]]
+- [[servicios/oficios/README|Oficios]]
+- [[negocio/comercial/README|Comercial]]
+- [[negocio/comercial/mercado/README|Mercado]]
+- [[negocio/comercial/pipeline/README|Pipeline]]
+- [[negocio/comercial/propuestas/README|Propuestas]]

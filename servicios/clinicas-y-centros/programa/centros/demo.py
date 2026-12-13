@@ -1537,10 +1537,22 @@ def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches
     entrega prevista ya pasada, para que el tablero enseñe un retraso.
 
     T7: tiempos de los trabajos de mano de obra: unos terminados (uno pasado de lo previsto y otro por debajo), uno
-    parado al esperar piezas y uno en marcha ahora que ya pasa de lo previsto."""
+    parado al esperar piezas y uno en marcha ahora que ya pasa de lo previsto.
+
+    T8: dos proveedores inventados; el coche que espera piezas tiene el kit pedido (un primer pedido anulado porque el
+    proveedor no lo tenía) con el día de llegada ya pasado, y el anticongelante recibido con su factura; el que está en
+    el taller tiene una pieza recibida ayer (con su margen) y otra aceptada que todavía hay que pedir."""
     import base64
 
-    from . import mecanico_taller, orden_taller, presupuesto_taller, recepcion, tablero_taller, vehiculos
+    from . import (
+        mecanico_taller,
+        orden_taller,
+        presupuesto_taller,
+        recambios_taller,
+        recepcion,
+        tablero_taller,
+        vehiculos,
+    )
 
     if len(coches) < 6:
         return
@@ -1587,6 +1599,15 @@ def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches
         return presupuesto_taller.anadir_trabajo(conn, oid, recep, tipo="pieza", producto_id=pieza[pieza_nombre],
                                                  cantidad=cantidad, momento=cuando)
 
+    def escrita(oid: int, cuando: datetime, descripcion: str, precio_unit_cent: int, cantidad: int = 1) -> int:
+        return presupuesto_taller.anadir_trabajo(conn, oid, recep, tipo="pieza", descripcion=descripcion,
+                                                 precio_unit_cent=precio_unit_cent, cantidad=cantidad, momento=cuando)
+
+    norte = recambios_taller.crear_proveedor(conn, "Recambios Inventados del Norte", jefe, nif="B00000011",
+                                             nota="Proveedor de ejemplo (inventado)", momento=momento(30, 9))
+    sur = recambios_taller.crear_proveedor(conn, "Distribuciones Ficticias Sur", jefe, nif="B00000022",
+                                           nota="Proveedor de ejemplo (inventado)", momento=momento(30, 9))
+
     def presupuesta(oid: int, cuando: datetime, dom: int, entrega: int = 1) -> int:
         return presupuesto_taller.presentar(conn, oid, recep, firma(900 + oid), entrega_dias_habiles=entrega,
                                             cliente_domicilio=DOMICILIOS_DEMO[dom % 2], momento=cuando)
@@ -1622,14 +1643,24 @@ def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches
     oid = abre(c2, cuando, "Se calienta y pierde agua", 2)
     diagnosis = trabajo(oid, cuando, "Diagnosis con máquina")
     distribucion = trabajo(oid, cuando, "Cambio de kit de distribución")
+    kit = escrita(oid, cuando, "Kit de distribución con bomba de agua", 24900)
+    liquido = escrita(oid, cuando, "Anticongelante orgánico (5 l)", 2490, 2)
     acepta(presupuesta(oid, cuando + timedelta(minutes=40), 1, entrega=1), oid, cuando + timedelta(hours=2))
     lleva(oid, otro, cuando + timedelta(hours=2, minutes=10))
     mecanico_taller.empezar(conn, diagnosis, otro, momento=cuando + timedelta(hours=2, minutes=15))
     mecanico_taller.terminar(conn, diagnosis, otro, momento=cuando + timedelta(hours=2, minutes=40))
     mecanico_taller.empezar(conn, distribucion, otro, momento=cuando + timedelta(hours=2, minutes=50))
     foto(oid, 1, "Fuga en la bomba de agua, junto a la correa", otro, cuando + timedelta(hours=3))
-    orden_taller.cambiar_estado(conn, oid, "esperando_piezas", jefe, "Kit de distribución pedido al proveedor",
-                                momento=cuando + timedelta(hours=4))
+    primero = recambios_taller.pedir(conn, kit, sur, recep, "KD-0000-EJ",
+                                     momento=cuando + timedelta(hours=3, minutes=20))
+    recambios_taller.anular(conn, primero, recep, "El proveedor no lo tiene hasta la semana que viene",
+                            momento=cuando + timedelta(hours=3, minutes=40))
+    recambios_taller.pedir(conn, liquido, sur, recep, "AC-5L-EJ", momento=cuando + timedelta(hours=3, minutes=45))
+    recambios_taller.pedir(conn, kit, norte, jefe, "KD-0000-EJ", (cuando + timedelta(days=2)).date().isoformat(),
+                           esperar=True, momento=cuando + timedelta(hours=4))
+    recambios_taller.recibir(conn, recambios_taller.vivo(conn, liquido)["id"], recep, "FS-EJ-0001",
+                             (cuando + timedelta(days=1)).date().isoformat(), 1150,
+                             momento=cuando + timedelta(days=1, hours=1))
 
     # 3. Aceptado en parte (no quiere los neumáticos), en el taller.
     c3, cuando = coches[2], momento(2, 9, 30)
@@ -1637,8 +1668,16 @@ def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches
     itv = trabajo(oid, cuando, "Revisión antes de la ITV")
     trabajo(oid, cuando, "Cambio de cuatro neumáticos con equilibrado")
     bat = trabajo(oid, cuando, pieza_nombre="Batería 60 Ah")
+    bombillas = escrita(oid, cuando, "Bombilla H7 (par)", 1890)
+    tapon = escrita(oid, cuando, "Tapón del depósito del líquido de frenos", 950)
     acepta(presupuesta(oid, cuando + timedelta(minutes=25), 0, entrega=2), oid, cuando + timedelta(minutes=45),
-           [itv, bat])
+           [itv, bat, bombillas, tapon])
+    pedido = recambios_taller.pedir(conn, bombillas, norte, recep, "H7-EJ",
+                                    (cuando + timedelta(days=1)).date().isoformat(),
+                                    momento=cuando + timedelta(hours=1))
+    recambios_taller.recibir(conn, pedido, recep, "FN-EJ-0002",
+                             min(cuando + timedelta(days=1), ahora).date().isoformat(), 720,
+                             momento=min(cuando + timedelta(days=1, hours=1), ahora))
     lleva(oid, mecanico, cuando + timedelta(minutes=50))
     mecanico_taller.empezar(conn, itv, mecanico, momento=cuando + timedelta(hours=1))
     mecanico_taller.parar(conn, mecanico, mecanico, momento=cuando + timedelta(hours=1, minutes=30))

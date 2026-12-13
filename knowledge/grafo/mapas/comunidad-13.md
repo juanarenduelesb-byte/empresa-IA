@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 13
-miembros: 26
-cohesion: 0.11
+miembros: 25
+cohesion: 0.12
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 13 · claude/habilidades · CEO digital y CEO digital
 
-26 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
+25 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
 
 ## Documentos
 
@@ -32,7 +32,6 @@ tags:
 ## Decisiones
 
 - [[knowledge/grafo/decisiones/D-006|D-006 · Primer proceso piloto]]
-- [[knowledge/grafo/decisiones/D-001|D-001 · Arquitectura orientada a procesos]]
 
 ## Habilidades
 

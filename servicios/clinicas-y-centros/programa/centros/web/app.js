@@ -4039,6 +4039,14 @@ async function pantallaOrden(ordenId, alCambiar, ya) {
       h("p", {}, h("span", { class: `pastilla ${r.puede_trabajar ? "conf" : "aviso"}` }, r.puede_trabajar ? "Se puede trabajar" : "Todavía no se trabaja"), " ", r.motivo_trabajar),
       h("p", {}, h("span", { class: `pastilla ${r.deposito ? "conf" : "aviso"}` }, r.deposito ? "Depósito acreditado" : "Sin resguardo"), " ",
         r.deposito ? `${r.deposito.tipo === "presupuesto" ? "Presupuesto firmado" : "Resguardo"} ${r.deposito.numero} (art. 14.7).` : "Falta el resguardo de depósito (art. 14.7)."));
+    // Recambios (T8): cada pieza con su pedido; pedir y recibir lo hacen recepción y el jefe de taller.
+    const rc = r.recambios || { piezas: [] };
+    const tras = (v) => { pantallaOrden(ordenId, alCambiar, v); if (alCambiar) alCambiar(); };
+    const recambios = rc.piezas.length ? h("div", { class: "tarjeta bloque-recepcion bloque-recambios" }, h("h3", {}, "Recambios",
+        rc.faltan ? h("span", { class: "cuenta" }, `${rc.faltan} por llegar`) : null),
+      h("ul", { class: "lista-recambios" }, rc.piezas.map((x) => filaRecambio(x, r, vuelve, tras))),
+      rc.con_costes && rc.margen_cent !== null ? h("p", {}, h("strong", {}, `Margen de las piezas recibidas: ${euros(rc.margen_cent)}`), h("span", { class: "tenue pequeno" }, ` sin IVA · coste ${euros(rc.coste_cent)}`)) : null,
+      h("p", { class: "tenue pequeno" }, "Se piden las piezas aceptadas (art. 14.5), con el coche en el taller. Cada pieza recibida guarda el proveedor y su factura.")) : null;
     // Quién lo lleva (T6): recepción y el jefe de taller eligen; un mecánico se lo queda si no lo lleva nadie o lo suelta.
     const yo = estado.yo.id, suyo = r.responsable && r.responsable.id === yo;
     const asigna = (persona_id, texto) => intenta(async () => { await recarga(await api("POST", `/api/ordenes/${ordenId}/responsable`, { persona_id })); avisa(texto); });
@@ -4091,7 +4099,7 @@ async function pantallaOrden(ordenId, alCambiar, ya) {
         r.historia.map((x) => h("li", {}, h("span", { class: "cuando" }, fechaHora(x.momento)),
           h("span", {}, h("strong", {}, x.hasta_texto), ` · ${x.quien}`, x.nota ? h("span", { class: "tenue" }, ` · ${x.nota}`) : null)))));
     const ctx = { vehiculo: r.vehiculo, cliente: r.cliente };
-    caja.replaceChildren(...limpia([cab, camino, motivo, semaforo, lleva, pasos, trabajos, fotosBloque, entrega, historia,
+    caja.replaceChildren(...limpia([cab, camino, motivo, semaforo, lleva, pasos, trabajos, recambios, fotosBloque, entrega, historia,
       h("p", { class: "tenue pequeno" }, "Borrador sin revisión legal. Hecho siguiendo el RD 1457/1986, art. 14 (BOE). El desistimiento (14.9), la factura y la estancia todavía no están."),
       h("div", { class: "acciones no-imprimir" },
         r.con_recepcion ? h("button", { type: "button", class: "secundario", onclick: intenta(() => pantallaRecepcion(ordenId, alCambiar)) }, r.recepcion_firmada ? "Recepción firmada" : "Seguir la recepción") : null,
@@ -4101,6 +4109,168 @@ async function pantallaOrden(ordenId, alCambiar, ya) {
   };
   pinta();
   abreDialogo(caja);
+}
+
+// --- Taller (T8, TA14): recambios. Pedir la pieza desde la orden, la entrada con la factura y el margen ---
+// Se pide una pieza aceptada (o con la renuncia firmada, art. 14.5) con el coche en el taller o esperando piezas. Al
+// pedir se puede dejar el coche «esperando piezas»; al llegar la última, vuelve solo al taller. El coste va sin IVA
+// (la base de la factura del proveedor). Costes y márgenes, solo el jefe de taller.
+function textoOrigen(x) {
+  const p = x.pedido;
+  if (x.origen === "proveedor") return `Recibida el ${fecha(p.recibido_en.slice(0, 10))} de ${p.proveedor}${p.factura_numero ? ` · factura ${p.factura_numero} del ${fecha(p.factura_fecha)}` : ""}`;
+  if (x.origen === "pedida") return `Pedida a ${p.proveedor} el ${fecha(p.pedido_en.slice(0, 10))}${p.referencia ? ` · ref. ${p.referencia}` : ""}${p.llegada_prevista ? ` · llega el ${fecha(p.llegada_prevista)}` : ""}`;
+  if (x.origen === "almacen") return "Del almacén";
+  return x.puede_pedir ? "Sin pedir" : x.motivo_pedir;
+}
+function filaRecambio(x, r, vuelve, recarga) {
+  const p = x.pedido;
+  const clase = { proveedor: "ok", pedida: x.con_retraso ? "mal" : "conf", almacen: "gris", sin_pedir: "aviso" }[x.origen];
+  const etiqueta = { proveedor: "Recibida", pedida: x.con_retraso ? "Con retraso" : "Pedida", almacen: "Almacén", sin_pedir: "Sin pedir" }[x.origen];
+  const m = x.margen;
+  return h("li", { class: "fila-recambio" },
+    h("div", { class: "quien" }, h("strong", {}, `${x.cantidad} × ${x.descripcion}`), h("span", { class: "tenue pequeno" }, textoOrigen(x)),
+      x.anulados.length ? h("span", { class: "tenue pequeno" }, x.anulados.map((a) => `Anulado el pedido a ${a.proveedor}: ${a.nota_anulacion}`).join(" · ")) : null),
+    h("span", { class: `pastilla ${clase}` }, etiqueta),
+    m ? h("span", { class: "margen-pieza", title: `Venta sin IVA ${euros(m.venta_base_cent)} · coste ${euros(m.coste_cent)}` }, h("strong", {}, euros(m.margen_cent)), h("span", { class: "tenue pequeno" }, m.margen_bp !== null ? ` margen ${porcentaje(m.margen_bp)}` : " margen")) : null,
+    esGestion() ? h("span", { class: "botones-trabajo" },
+      x.puede_pedir ? h("button", { type: "button", onclick: intenta(() => dialogoPedir(x, r, vuelve, recarga)) }, "Pedir") : null,
+      p && p.estado === "pedido" ? [h("button", { type: "button", onclick: () => dialogoRecibir(x, vuelve, recarga) }, "Ha llegado"),
+        h("button", { type: "button", class: "enlace pequeno", onclick: () => dialogoAnularPedido(x, vuelve, recarga) }, "Anular el pedido")] : null) : null);
+}
+async function dialogoPedir(x, r, vuelve, recarga) {
+  const lista = (await api("GET", "/api/taller/proveedores")).filter((p) => p.activo);
+  const proveedor = h("select", {}, h("option", { value: "" }, lista.length ? "Elige el proveedor" : "No hay proveedores: escribe uno nuevo"),
+    lista.map((p) => h("option", { value: p.id }, p.nombre)));
+  const nuevo = h("input", { maxlength: 120, placeholder: "O escribe uno nuevo (se da de alta)" });
+  const referencia = h("input", { maxlength: 60, placeholder: "La referencia del proveedor (opcional)" });
+  const llega = h("input", { type: "date", min: hoyISO(), value: sumarDias(hoyISO(), 1) });
+  const espera = h("input", { type: "checkbox", checked: r.orden.estado === "en_taller" });
+  const form = h("form", {}, h("h2", {}, `Pedir: ${x.cantidad} × ${x.descripcion}`),
+    h("p", { class: "tenue" }, `Orden ${r.orden.numero} · ${r.vehiculo.matricula || r.vehiculo.marca}`),
+    h("label", {}, "Proveedor", proveedor), h("label", {}, "Proveedor nuevo", nuevo),
+    h("label", {}, "Referencia", referencia), h("label", {}, "Llega el", llega),
+    r.orden.estado === "en_taller" ? h("label", { class: "casilla" }, espera, "El coche espera esta pieza: pasa a «esperando piezas» (y se paran sus relojes)") : null,
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: vuelve }, "Volver"), h("button", { type: "submit" }, "Pedir")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    let id = Number(proveedor.value);
+    if (nuevo.value.trim()) id = (await api("POST", "/api/taller/proveedores", { nombre: nuevo.value.trim() })).id;
+    if (!id) throw new Error("Elige el proveedor o escribe uno nuevo.");
+    const v = await api("POST", `/api/taller/piezas/${x.trabajo_id}/pedir`, { proveedor_id: id, referencia: referencia.value.trim() || null, llegada_prevista: llega.value || null, esperar: espera.checked && r.orden.estado === "en_taller" });
+    avisa(`Pedida: ${x.descripcion}.`);
+    recarga(v);
+  }));
+  abreDialogo(form);
+}
+function dialogoRecibir(x, vuelve, recarga) {
+  const p = x.pedido;
+  const numero = h("input", { maxlength: 60, required: true, placeholder: "Número de la factura o del albarán" });
+  const dia = h("input", { type: "date", required: true, value: hoyISO(), max: hoyISO(), min: p.pedido_en.slice(0, 10) });
+  const coste = h("input", { inputmode: "decimal", required: true, placeholder: "Por ejemplo: 12,40" });
+  const form = h("form", {}, h("h2", {}, `Ha llegado: ${x.cantidad} × ${x.descripcion}`),
+    h("p", { class: "tenue" }, `Pedida a ${p.proveedor} el ${fecha(p.pedido_en.slice(0, 10))}${p.referencia ? ` · ref. ${p.referencia}` : ""}`),
+    h("label", {}, "Factura del proveedor", numero), h("label", {}, "Fecha de la factura", dia),
+    h("label", {}, "Coste por unidad, sin IVA (la base de la factura)", coste),
+    h("p", { class: "tenue pequeno" }, "Queda apuntado con tu nombre y no se cambia: es lo que justifica de dónde salió la pieza y a qué precio."),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: vuelve }, "Volver"), h("button", { type: "submit" }, "Dar entrada")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const c = aCent(coste.value);
+    if (!Number.isFinite(c) || c < 0) { coste.focus(); throw new Error("Escribe el coste por unidad sin IVA (por ejemplo, 12,40)."); }
+    const v = await api("POST", `/api/taller/pedidos/${p.id}/recibir`, { factura_numero: numero.value.trim(), factura_fecha: dia.value, coste_unit_cent: c });
+    avisa(`Entrada de ${x.descripcion}.`);
+    recarga(v);
+  }));
+  abreDialogo(form);
+}
+function dialogoAnularPedido(x, vuelve, recarga) {
+  const nota = h("input", { maxlength: 300, required: true, minlength: 3, placeholder: "Por ejemplo: el proveedor no la tiene" });
+  const form = h("form", {}, h("h2", {}, `Anular el pedido de ${x.descripcion}`),
+    h("p", {}, `A ${x.pedido.proveedor}, el ${fecha(x.pedido.pedido_en.slice(0, 10))}. No se borra: queda anulado con el motivo y se puede pedir a otro.`),
+    h("label", {}, "Por qué", nota),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: vuelve }, "Volver"), h("button", { type: "submit", class: "peligro" }, "Anular el pedido")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const v = await api("POST", `/api/taller/pedidos/${x.pedido.id}/anular`, { nota: nota.value.trim() });
+    avisa("Pedido anulado.");
+    recarga(v);
+  }));
+  abreDialogo(form);
+}
+
+async function pintaRecambios() {
+  const hoy = hoyISO();
+  const periodos = { mes: ["Este mes", `${hoy.slice(0, 8)}01`], treinta: ["Últimos 30 días", sumarDias(hoy, -30)] };
+  estado.periodoRecambios ||= "mes";
+  const consulta = () => `/api/taller/recambios?desde=${periodos[estado.periodoRecambios][1]}&hasta=${hoy}`;
+  let r = await api("GET", consulta());
+  const cuerpo = h("div", { class: "recambios-taller" });
+  const recarga = async () => { if (estado.vista !== "taller" || estado.subTaller !== "recambios") return; r = await api("GET", consulta()); dibuja(); };
+  const chips = h("div", { class: "chips", role: "group", "aria-label": "Periodo" });
+  const abre = (oid) => intenta(() => pantallaOrden(oid, () => recarga()));
+  const coche = (x) => [placa({ matricula: x.matricula }), h("div", { class: "quien" }, h("strong", {}, `${x.cantidad} × ${x.descripcion}`),
+    h("span", { class: "tenue pequeno" }, `${x.coche} · ${x.numero} · ${x.estado_orden_texto}`))];
+  const dibuja = () => {
+    chips.replaceChildren(...(r.con_costes ? Object.entries(periodos).map(([k, [texto]]) => h("button", { type: "button", class: `chip${estado.periodoRecambios === k ? " activa" : ""}`, "aria-pressed": String(estado.periodoRecambios === k), onclick: () => { estado.periodoRecambios = k; recarga().catch((e) => avisa(e.message, true)); } }, texto)) : []));
+    const t = r.total;
+    const cifra = (titulo, valor, detalle, clase = "") => h("div", { class: `tarjeta cifra-horas ${clase}` }, h("span", { class: "tenue pequeno" }, titulo), h("strong", { class: "cifra" }, valor), h("span", { class: "tenue pequeno" }, detalle));
+    cuerpo.replaceChildren(...limpia([
+      h("div", { class: "cifras-horas" },
+        cifra("Por llegar", String(r.pendientes.length), r.con_retraso ? `${r.con_retraso} con el día pasado` : "Ninguna con retraso", r.con_retraso ? "mal" : ""),
+        cifra("Por pedir", String(r.por_pedir.length), "Aceptadas, con el coche en el taller"),
+        r.con_costes ? cifra("Margen de lo recibido", euros(t.margen_cent), `${plural(t.piezas, "pieza", "piezas")} · ${t.margen_bp !== null ? porcentaje(t.margen_bp) : "—"} sobre la venta sin IVA`, "ok") : null,
+        r.con_costes ? cifra("Coste de lo recibido", euros(t.coste_cent), `Venta sin IVA ${euros(t.venta_base_cent)}`) : null),
+      h("section", { class: "tarjeta" }, h("h2", {}, "Por llegar", h("span", { class: "cuenta" }, String(r.pendientes.length))),
+        r.pendientes.length ? h("ul", { class: "lista-marcha" }, r.pendientes.map((x) => h("li", {}, coche(x),
+          h("span", { class: "tenue pequeno" }, `${x.proveedor}${x.referencia ? ` · ref. ${x.referencia}` : ""} · pedida hace ${plural(x.dias_esperando, "día", "días")}`),
+          h("span", { class: `pastilla ${x.con_retraso ? "mal" : "conf"}` }, x.llegada_prevista ? `${x.con_retraso ? "Tenía que llegar" : "Llega"} el ${fecha(x.llegada_prevista)}` : "Sin día"),
+          h("button", { type: "button", class: "enlace pequeno", onclick: abre(x.orden_id) }, "Ver la orden"))))
+          : h("p", { class: "tenue" }, "No falta por llegar ninguna pieza.")),
+      h("section", { class: "tarjeta" }, h("h2", {}, "Por pedir", h("span", { class: "cuenta" }, String(r.por_pedir.length))),
+        r.por_pedir.length ? h("ul", { class: "lista-marcha" }, r.por_pedir.map((x) => h("li", {}, coche(x),
+          h("button", { type: "button", class: "enlace pequeno", onclick: abre(x.orden_id) }, "Pedir desde la orden"))))
+          : h("p", { class: "tenue" }, "No hay piezas aceptadas sin pedir.")),
+      r.con_costes ? h("section", { class: "tarjeta" }, h("h2", {}, "Recibido y margen por pieza", h("span", { class: "cuenta" }, String(r.recibidas.length))),
+        r.recibidas.length ? h("div", { class: "tabla-scroll" }, h("table", { class: "tabla-horas" },
+          h("thead", {}, h("tr", {}, h("th", {}, "Pieza"), h("th", {}, "Proveedor y factura"), h("th", {}, "Coste sin IVA"), h("th", {}, "Venta sin IVA"), h("th", {}, "Margen"))),
+          h("tbody", {}, r.recibidas.map((x) => h("tr", {},
+            h("td", {}, h("strong", {}, `${x.cantidad} × ${x.descripcion}`), h("span", { class: "tenue pequeno" }, ` ${x.numero} · ${x.matricula || ""}`)),
+            h("td", {}, `${x.proveedor} · ${x.factura_numero} del ${fecha(x.factura_fecha)}`),
+            h("td", {}, euros(x.margen.coste_cent)), h("td", {}, euros(x.margen.venta_base_cent)),
+            h("td", {}, h("span", { class: `pastilla ${x.margen.margen_cent < 0 ? "mal" : "ok"}` }, `${euros(x.margen.margen_cent)}${x.margen.margen_bp !== null ? ` · ${porcentaje(x.margen.margen_bp)}` : ""}`)))))))
+          : h("p", { class: "tenue" }, "Ninguna pieza recibida en este periodo.")) : null,
+      r.con_costes && r.por_proveedor.length ? h("section", { class: "tarjeta" }, h("h2", {}, "Por proveedor"),
+        h("div", { class: "tabla-scroll" }, h("table", { class: "tabla-horas" },
+          h("thead", {}, h("tr", {}, h("th", {}, "Proveedor"), h("th", {}, "Piezas"), h("th", {}, "Coste"), h("th", {}, "Margen"), h("th", {}, "Días de entrega"))),
+          h("tbody", {}, r.por_proveedor.map((p) => h("tr", {}, h("td", {}, h("strong", {}, p.proveedor)), h("td", {}, String(p.piezas)),
+            h("td", {}, euros(p.coste_cent)), h("td", {}, `${euros(p.margen_cent)}${p.margen_bp !== null ? ` · ${porcentaje(p.margen_bp)}` : ""}`),
+            h("td", {}, String(p.dias_medios).replace(".", ",")))))))) : null,
+      h("section", { class: "tarjeta" }, h("h2", {}, "Proveedores", h("span", { class: "cuenta" }, String(r.proveedores.filter((p) => p.activo).length))),
+        h("ul", { class: "lista-marcha" }, r.proveedores.map((p) => h("li", { class: p.activo ? null : "retirado" },
+          h("div", { class: "quien" }, h("strong", {}, p.nombre), h("span", { class: "tenue pequeno" }, [p.nif, p.telefono, p.email].filter(Boolean).join(" · ") || "Sin datos de contacto")),
+          p.pendientes ? h("span", { class: "pastilla conf" }, `${p.pendientes} por llegar`) : null,
+          !p.activo ? h("span", { class: "pastilla gris" }, "De baja") : null,
+          esDireccion() ? h("button", { type: "button", class: "enlace pequeno", onclick: intenta(async () => { r.proveedores = await api("POST", `/api/taller/proveedores/${p.id}/activo`, { activo: !p.activo }); dibuja(); }) }, p.activo ? "Dar de baja" : "Dar de alta") : null))),
+        formularioProveedor(async (lista) => { r.proveedores = lista; dibuja(); }))]));
+  };
+  dibuja();
+  pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Taller"), h("p", { class: "tenue" }, r.con_costes ? `Recambios ${rangoFechas(r.desde, r.hasta)}` : "Recambios")), chips),
+    barraTaller(), cuerpo,
+    h("p", { class: "tenue pequeno" }, "Margen: venta sin IVA (el precio del presupuesto con el IVA desglosado) menos el coste sin IVA de la factura del proveedor. Las piezas del almacén salen del stock. Borrador sin revisión legal ni fiscal."));
+  refrescoTaller("recambios", recarga, 60000);
+}
+function formularioProveedor(alCrear) {
+  const nombre = h("input", { maxlength: 120, required: true, minlength: 2, placeholder: "Nombre del proveedor", "aria-label": "Nombre del proveedor" });
+  const nif = h("input", { maxlength: 20, placeholder: "NIF (opcional)", "aria-label": "NIF del proveedor" });
+  const tel = h("input", { maxlength: 30, placeholder: "Teléfono (opcional)", inputmode: "tel", "aria-label": "Teléfono del proveedor" });
+  const form = h("form", { class: "fila-compacta alta-proveedor" }, nombre, nif, tel, h("button", { type: "submit", class: "secundario" }, "Añadir proveedor"));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const r = await api("POST", "/api/taller/proveedores", { nombre: nombre.value.trim(), nif: nif.value.trim() || null, telefono: tel.value.trim() || null });
+    avisa(`Proveedor añadido: ${nombre.value.trim()}.`);
+    await alCrear(r.proveedores);
+  }));
+  return form;
 }
 
 function dialogoEntrega(r, alEntregar, volver) {
@@ -4156,8 +4326,9 @@ function tiempoEnEstado(horas) {
 async function pintaTaller() {
   // T7: el mecánico entra en «Mi trabajo»; el jefe de taller tiene además «Horas».
   estado.subTaller ||= estado.yo.rol === "profesional" ? "mecanico" : "tablero";
-  if ((estado.subTaller === "horas" && !esDireccion()) || (estado.subTaller === "mecanico" && estado.yo.rol === "recepcion")) estado.subTaller = "tablero";
+  if ((estado.subTaller === "horas" && !esDireccion()) || (estado.subTaller === "mecanico" && estado.yo.rol === "recepcion") || (estado.subTaller === "recambios" && !esGestion())) estado.subTaller = "tablero";
   if (estado.subTaller === "mecanico") return pintaMecanico();
+  if (estado.subTaller === "recambios") return pintaRecambios();
   if (estado.subTaller === "horas") return pintaHoras();
   const f = estado.filtroTaller || (estado.filtroTaller = { responsable: "", texto: "", retraso: false });
   const consulta = () => `/api/taller/tablero?responsable=${encodeURIComponent(f.responsable)}&texto=${encodeURIComponent(f.texto)}&retraso=${f.retraso}`;
@@ -4231,6 +4402,7 @@ function pastillaDiferencia(d) {
 function barraTaller() {
   const opciones = [["tablero", "Tablero"]];
   if (estado.yo.rol !== "recepcion") opciones.push(["mecanico", "Mi trabajo"]);
+  if (esGestion()) opciones.push(["recambios", "Recambios"]);
   if (esDireccion()) opciones.push(["horas", "Horas"]);
   return h("div", { class: "pestanas pestanas-taller", role: "tablist", "aria-label": "Vista del taller" }, opciones.map(([clave, texto]) =>
     h("button", { type: "button", role: "tab", class: estado.subTaller === clave ? "activa" : "", "aria-selected": String(estado.subTaller === clave), onclick: () => {

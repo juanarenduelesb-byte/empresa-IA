@@ -19,6 +19,9 @@ el estado sin apuntarlo, migración 0032):
 - **Sin reparar** (14.4): si el cliente no acepta el presupuesto, el coche se le devuelve como entró; la entrega lo
   dice y remite a la recepción firmada.
 
+Desde T8, la orden pasa sola de «esperando piezas» a «en el taller» cuando llega la última pieza pedida
+(`recambios_taller.py`).
+
 No hecho y dicho: el desistimiento con el coche ya en el taller (14.9: pagar lo hecho hasta retirarlo), los gastos de
 estancia (art. 15.2, TA16), la factura (art. 15.1, TA12) y el cobro: la entrega no comprueba que esté pagado. El
 tablero con todos los coches por estado está en `tablero_taller.py` (T6). Borrador sin revisión legal.
@@ -251,8 +254,10 @@ def documento_entrega(conn: sqlite3.Connection, orden_id: int) -> dict:
 
 # --- La orden entera para la tablet ---------------------------------------------------------------------------------
 
-def ver(conn: sqlite3.Connection, orden_id: int, dia=None) -> dict:
-    """La orden: coche, cliente, estado con su historia, trabajos por estado, documentos, pasos y la entrega."""
+def ver(conn: sqlite3.Connection, orden_id: int, dia=None, con_costes: bool = False) -> dict:
+    """La orden: coche, cliente, estado con su historia, trabajos por estado, documentos, pasos y la entrega. Con
+    `con_costes` (el jefe de taller), los recambios llevan su factura, su coste y su margen (T8)."""
+    from . import recambios_taller
     dia = dia or datetime.now().date()
     o = dict(_orden(conn, orden_id))
     o["estado_texto"] = vehiculos.ESTADOS_ORDEN[o["estado"]]
@@ -291,6 +296,8 @@ def ver(conn: sqlite3.Connection, orden_id: int, dia=None) -> dict:
         "historia_responsable": tablero_taller.historia_responsable(conn, orden_id),
         "fotos": tablero_taller.fotos(conn, orden_id),
         "fotos_trabajo_ahora": o["estado"] in tablero_taller.CON_FOTOS_TRABAJO,
+        # T8: cada pieza con su pedido, de dónde sale y (para el jefe de taller) su margen
+        "recambios": recambios_taller.de_orden(conn, orden_id, con_costes, dia),
     }
 
 

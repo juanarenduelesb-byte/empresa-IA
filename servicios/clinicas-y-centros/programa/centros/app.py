@@ -58,6 +58,7 @@ from . import (
     planes,
     presupuesto_taller,
     qr,
+    recambios_taller,
     recepcion,
     revisiones,
     sepa_esquema,
@@ -607,6 +608,35 @@ class ResguardoNuevo(_Entrada):
 
 class ResponsableOrden(_Entrada):
     persona_id: int | None = None
+
+
+class NuevoProveedor(_Entrada):
+    nombre: str = Field(max_length=120)
+    nif: str | None = Field(default=None, max_length=20)
+    telefono: str | None = Field(default=None, max_length=30)
+    email: str | None = Field(default=None, max_length=200)
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class ProveedorActivo(_Entrada):
+    activo: bool
+
+
+class PedirPieza(_Entrada):
+    proveedor_id: int
+    referencia: str | None = Field(default=None, max_length=60)
+    llegada_prevista: str | None = Field(default=None, max_length=10)
+    esperar: bool = False
+
+
+class RecibirPieza(_Entrada):
+    factura_numero: str = Field(max_length=60)
+    factura_fecha: str = Field(max_length=10)
+    coste_unit_cent: int
+
+
+class AnularPedido(_Entrada):
+    nota: str = Field(max_length=300)
 
 
 class PararReloj(_Entrada):
@@ -3397,11 +3427,15 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     # Todo el equipo ve la orden y mueve el trabajo (en el taller, esperando piezas, listo): el mecánico también.
     # Anular y entregar el coche lo hacen recepción o el jefe de taller. Todo deja rastro en los accesos del dueño.
 
+    def _vista_orden(conn: sqlite3.Connection, orden_id: int, s: Sesion) -> dict:
+        """La orden para la tablet; los costes y márgenes de los recambios, solo al jefe de taller (T8)."""
+        return orden_taller.ver(conn, orden_id, _hoy(), con_costes=s.rol == "admin")
+
     @app.get("/api/ordenes/{orden_id}")
     def ver_orden_taller(orden_id: int, s: Ses, conn: Conn):
         modulo("ordenes")
         clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
-        return orden_taller.ver(conn, orden_id, _hoy())
+        return _vista_orden(conn, orden_id, s)
 
     @app.post("/api/ordenes/{orden_id}/estado")
     def cambiar_estado_orden(orden_id: int, datos: EstadoOrden, s: Ses, conn: Conn):
@@ -3413,7 +3447,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             orden_taller.cambiar_estado(conn, orden_id, datos.hasta, s.persona_id, datos.nota,
                                         momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
-        return orden_taller.ver(conn, orden_id, _hoy())
+        return _vista_orden(conn, orden_id, s)
 
     @app.post("/api/ordenes/{orden_id}/entrega", status_code=201)
     def entregar_orden(orden_id: int, datos: EntregaOrden, s: Ses, conn: Conn):
@@ -3425,7 +3459,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                                   datos.acredita, datos.identificacion, datos.autorizado,
                                   momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
-        return {"documento": orden_taller.documento_entrega(conn, orden_id), **orden_taller.ver(conn, orden_id, _hoy())}
+        return {"documento": orden_taller.documento_entrega(conn, orden_id), **_vista_orden(conn, orden_id, s)}
 
     # --- Taller (T6, TA1 completo): el tablero, quién lleva cada coche, las fotos del trabajo y la pantalla grande ---
     # Todo el equipo ve el tablero y fotografía el trabajo. Recepción y el jefe de taller dicen quién lleva cada coche;
@@ -3461,7 +3495,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             tablero_taller.asignar(conn, orden_id, datos.persona_id, s.persona_id,
                                    momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
-        return orden_taller.ver(conn, orden_id, _hoy())
+        return _vista_orden(conn, orden_id, s)
 
     @app.post("/api/ordenes/{orden_id}/fotos-trabajo", status_code=201)
     def subir_foto_trabajo(orden_id: int, datos: FotoTrabajo, s: Ses, conn: Conn):
@@ -3471,7 +3505,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             fid = tablero_taller.foto_trabajo(conn, carpeta(), orden_id, datos.contenido_base64, s.persona_id,
                                               datos.nota, momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
-        return {"id": fid, **orden_taller.ver(conn, orden_id, _hoy())}
+        return {"id": fid, **_vista_orden(conn, orden_id, s)}
 
     @app.post("/api/taller/pantalla", status_code=201)
     def abrir_pantalla(s: Ses, conn: Conn, authorization: str | None = Header(default=None)):
@@ -3567,6 +3601,83 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         except ValueError:
             raise DatoNoValido("Las fechas van como AAAA-MM-DD.") from None
         return mecanico_taller.horas(conn, d, h, datetime.fromisoformat(_ahora()))
+
+    # --- Taller (T8, TA14): recambios. Proveedores, pedir la pieza desde la orden, la entrada con su factura y el
+    # margen. Piden y reciben recepción y el jefe de taller; el mecánico ve en la orden si la pieza está pedida y
+    # cuándo llega. Los costes y los márgenes, solo el jefe de taller (quien administra el centro).
+
+    def _pedido_de(conn: sqlite3.Connection, pedido_id: int) -> tuple[int, int]:
+        f = conn.execute("SELECT x.orden_id, o.cliente_id FROM pedido_pieza x JOIN orden o ON o.id = x.orden_id"
+                         " WHERE x.id = ?", (pedido_id,)).fetchone()
+        if not f:
+            raise NoEncontrado(f"No existe el pedido {pedido_id}.")
+        return f["orden_id"], f["cliente_id"]
+
+    def _gestion_recambios(s: Sesion) -> None:
+        modulo("ordenes")
+        if s.rol not in ROLES_GESTION:
+            raise Prohibido("Las piezas las piden y las reciben recepción o el jefe de taller.")
+
+    @app.get("/api/taller/proveedores")
+    def ver_proveedores(s: Ses, conn: Conn):
+        _gestion_recambios(s)
+        return recambios_taller.proveedores(conn)
+
+    @app.post("/api/taller/proveedores", status_code=201)
+    def nuevo_proveedor(datos: NuevoProveedor, s: Ses, conn: Conn):
+        _gestion_recambios(s)
+        pid = recambios_taller.crear_proveedor(conn, datos.nombre, s.persona_id, datos.nif, datos.telefono,
+                                               datos.email, datos.nota, momento=datetime.fromisoformat(_ahora()))
+        return {"id": pid, "proveedores": recambios_taller.proveedores(conn)}
+
+    @app.post("/api/taller/proveedores/{proveedor_id}/activo")
+    def activar_proveedor(proveedor_id: int, datos: ProveedorActivo, s: Ses, conn: Conn):
+        modulo("ordenes")
+        if s.rol != "admin":
+            raise Prohibido("Dar de baja o de alta un proveedor lo hace el jefe de taller.")
+        recambios_taller.cambiar_proveedor(conn, proveedor_id, datos.activo)
+        return recambios_taller.proveedores(conn)
+
+    @app.post("/api/taller/piezas/{trabajo_id}/pedir", status_code=201)
+    def pedir_pieza(trabajo_id: int, datos: PedirPieza, s: Ses, conn: Conn):
+        _gestion_recambios(s)
+        orden_id, cliente_id = _trabajo_de(conn, trabajo_id)
+        with db.transaccion(conn):
+            recambios_taller.pedir(conn, trabajo_id, datos.proveedor_id, s.persona_id, datos.referencia,
+                                   datos.llegada_prevista, datos.esperar, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.post("/api/taller/pedidos/{pedido_id}/recibir")
+    def recibir_pieza(pedido_id: int, datos: RecibirPieza, s: Ses, conn: Conn):
+        _gestion_recambios(s)
+        orden_id, cliente_id = _pedido_de(conn, pedido_id)
+        with db.transaccion(conn):
+            recambios_taller.recibir(conn, pedido_id, s.persona_id, datos.factura_numero, datos.factura_fecha,
+                                     datos.coste_unit_cent, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.post("/api/taller/pedidos/{pedido_id}/anular")
+    def anular_pedido_pieza(pedido_id: int, datos: AnularPedido, s: Ses, conn: Conn):
+        _gestion_recambios(s)
+        orden_id, cliente_id = _pedido_de(conn, pedido_id)
+        with db.transaccion(conn):
+            recambios_taller.anular(conn, pedido_id, s.persona_id, datos.nota, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.get("/api/taller/recambios")
+    def ver_recambios(s: Ses, conn: Conn, desde: str | None = None, hasta: str | None = None):
+        _gestion_recambios(s)
+        hoy = _hoy()
+        try:
+            d = date.fromisoformat(desde) if desde else hoy.replace(day=1)
+            h = date.fromisoformat(hasta) if hasta else hoy
+        except ValueError:
+            raise DatoNoValido("Las fechas van como AAAA-MM-DD.") from None
+        informe = recambios_taller.recambios(conn, d, h, hoy)
+        return {**informe, "con_costes": True} if s.rol == "admin" else recambios_taller.sin_costes(informe)
 
     @app.get("/api/ordenes/{orden_id}/entrega/documento")
     def documento_entrega_orden(orden_id: int, s: Ses, conn: Conn):

@@ -1,0 +1,23 @@
+{
+  "sector": "reformas",
+  "nombre": "Empresa de reformas",
+  "familia": "oficios",
+  "roles": {"admin": "Dueño", "recepcion": "Oficina", "profesional": "Jefe de obra"},
+  "sala": {"singular": "furgoneta", "plural": "furgonetas", "por_defecto": 1},
+  "agenda_por": "profesional",
+  "nota_precios": "Las visitas de la agenda van sin precio: lo que se cobra son las obras, con su presupuesto y sus certificaciones. Las partidas del banco de precios de la demo son inventadas: cada empresa pone las suyas (Obras › Banco de precios).",
+  "nota_iva": "El IVA de cada obra (10 % o 21 %) depende del tipo de obra, de la vivienda, de los materiales y de cómo se cobra (Ley 37/1992, art. 91.Uno.2.10.º). Lo confirma cada empresa con su asesor fiscal.",
+  "servicios": [
+    {"nombre": "Visita para medir y presupuestar", "duracion_min": 60, "precio_cent": 0, "precio_ejemplo": true, "necesita_sala": false},
+    {"nombre": "Visita de seguimiento de obra", "duracion_min": 45, "precio_cent": 0, "precio_ejemplo": true, "necesita_sala": false},
+    {"nombre": "Repaso final y entrega", "duracion_min": 60, "precio_cent": 0, "precio_ejemplo": true, "necesita_sala": false}
+  ],
+  "productos": [],
+  "campos_ficha": [
+    {"clave": "contacto_preferido", "etiqueta": "Cómo prefiere que le avisemos", "tipo": "opcion", "opciones": ["Llamada", "WhatsApp", "Correo"]},
+    {"clave": "como_nos_conocio", "etiqueta": "Cómo nos conoció", "tipo": "opcion", "opciones": ["Recomendación", "Obra cercana", "Internet", "Administrador de fincas", "Otro"]},
+    {"clave": "administrador_fincas", "etiqueta": "Administrador de fincas (si es una comunidad)", "tipo": "texto"}
+  ],
+  "modulos": ["agenda", "clientes", "caja", "consentimientos", "avisos", "obras"],
+  "consentimientos": ["Comunicaciones comerciales"]
+}

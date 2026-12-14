@@ -30,6 +30,6 @@ Ficha del paciente, pestaña «Odontograma y tratamientos» ([odontograma](../..
 - Son historia clínica: **solo las ven y suben los doctores y dirección**; recepción no ([vista de recepción](../../../docs/informes/capturas/2026-12-04/dental-ficha-recepcion-1440.png)).
 
 ## Lo que todavía no hace
-- **VERI*FACTU**: preparado y desactivado hasta tener la especificación oficial de la AEAT.
+- **VERI*FACTU**: listo para enchufar y apagado (común, N14): faltan el XSD, la firma y el servicio web de la AEAT y la declaración responsable.
 - **Financiación en cuotas**, visor de radiografías (DICOM) y la revisión legal y clínica de los consentimientos y del presupuesto.
 - Enlazar lo hecho con su cobro: hoy se cobra en la caja aparte.

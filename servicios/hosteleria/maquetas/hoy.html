@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoy · Maqueta de Hostelería</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<nav class="lateral" aria-label="Secciones">
+  <div class="marca">Varios</div>
+  <div class="local">Taberna La Prueba · encargada</div>
+  <a href="hoy.html" aria-current="page">Hoy</a>
+  <a href="reservas.html">Reservas y mesas</a>
+  <a href="carta.html">Carta y alérgenos</a>
+  <a href="escandallo.html">Escandallos y pedidos</a>
+  <a href="appcc.html">APPCC</a>
+  <a href="turnos.html">Turnos y jornada</a>
+  <div class="pie">Al lado de vuestro TPV: aquí no se cobra.</div>
+</nav>
+<main>
+  <div class="maqueta"><strong>Maqueta (H2, 13/12/2026).</strong> No funciona y todos los nombres, cifras y precios son inventados. Pantalla HP1 de <a href="../TERMINADO.md">TERMINADO.md</a>.</div>
+
+  <div class="cabecera">
+    <div>
+      <h1>Buenos días, Marta</h1>
+      <p>Sábado 19/12/2026, 09:20 · Taberna La Prueba · comida y cena</p>
+    </div>
+    <div class="acciones">
+      <a class="boton secundario" href="reservas.html">Nueva reserva</a>
+      <a class="boton" href="appcc.html">Apuntar temperaturas</a>
+    </div>
+  </div>
+
+  <div class="cifras">
+    <div class="cifra-caja"><div class="etq">APPCC de la mañana</div><div class="valor">2 de 4</div><div class="nota">faltan 2 cámaras · 1 fuera de rango</div></div>
+    <div class="cifra-caja"><div class="etq">Comensales reservados</div><div class="valor">30 · 58</div><div class="nota">comida · cena</div></div>
+    <div class="cifra-caja"><div class="etq">Equipo hoy</div><div class="valor">2 de 3</div><div class="nota">ahora · falta Diego (barra, 08:00)</div></div>
+    <div class="cifra-caja"><div class="etq">Pedidos que llegan</div><div class="valor">2</div><div class="nota">pescado 09:30 · bebida 11:00</div></div>
+  </div>
+
+  <div class="rejilla">
+    <section class="tarjeta">
+      <h2>Lo que necesita tu atención <small>3</small></h2>
+      <ul class="lista">
+        <li><div><strong>Cámara de pescado a 6,1 °C</strong><div class="sub">Límite 0–4 °C · apuntado por Luis a las 08:12 · falta la medida correctora</div></div><span class="pildora peligro">Fuera de rango</span></li>
+        <li><div><strong>Diego no ha fichado</strong><div class="sub">Turno de barra 08:00–16:00 · son las 09:20</div></div><span class="pildora aviso">Falta</span></li>
+        <li><div><strong>Mesa de 6 a las 14:30 con alergia a frutos de cáscara</strong><div class="sub">Reserva de la familia Sanz · revisar el menú con cocina</div></div><span class="pildora aviso">Alergia</span></li>
+      </ul>
+    </section>
+
+    <section class="tarjeta">
+      <h2>APPCC pendiente <small>de la mañana</small></h2>
+      <ul class="lista">
+        <li><div>Cámara de carne<div class="sub">antes de las 10:00</div></div><span class="pildora">Pendiente</span></li>
+        <li><div>Congelador 2<div class="sub">antes de las 10:00</div></div><span class="pildora">Pendiente</span></li>
+        <li><div>Limpieza de la plancha<div class="sub">después del servicio de comida</div></div><span class="pildora">Pendiente</span></li>
+        <li><div>Cámara de verduras<div class="sub">3,2 °C · Luis · 08:10</div></div><span class="pildora ok">Hecho</span></li>
+      </ul>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Reservas de comida <small>30 comensales</small></h2>
+      <ul class="lista">
+        <li><div><span class="num">13:30</span> · Pérez · 4<div class="sub">Terraza · confirmada por WhatsApp</div></div><span class="pildora ok">Confirmada</span></li>
+        <li><div><span class="num">14:00</span> · Grupo cumpleaños · 12<div class="sub">Salón · menú cerrado · señal recibida</div></div><span class="pildora acento">Grupo</span></li>
+        <li><div><span class="num">14:30</span> · Sanz · 6<div class="sub">Sala · frutos de cáscara</div></div><span class="pildora aviso">Alergia</span></li>
+        <li><div><span class="num">14:45</span> · Ortega · 2<div class="sub">Sin confirmar · el aviso de la víspera no se envió</div></div><span class="pildora">Sin confirmar</span></li>
+      </ul>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Platos con margen bajo <small>semana pasada</small></h2>
+      <ul class="lista">
+        <li><div>Pulpo a la brasa<div class="sub">el pulpo subió en el último albarán</div></div><span class="pildora aviso num">58 % · objetivo 65 %</span></li>
+        <li><div>Croquetas de jamón<div class="sub">sin cambios</div></div><span class="pildora ok num">74 %</span></li>
+      </ul>
+      <p class="nota-pie">Calculado con las ventas importadas del cierre del TPV (CSV) y el último precio de cada albarán.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

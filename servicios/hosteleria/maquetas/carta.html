@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carta y alérgenos · Maqueta de Hostelería</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .marcas { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .marca-alergia { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--linea); background: var(--papel);
+    display: inline-flex; align-items: center; font-size: .9rem; }
+  .marca-alergia.si { border-color: var(--acento); background: var(--acento-claro); color: var(--acento-tinta); font-weight: 500; }
+  .plato-motivo { color: var(--suave); font-size: .85rem; }
+  td .pildora + .pildora { margin-left: 4px; }
+</style>
+</head>
+<body>
+<nav class="lateral" aria-label="Secciones">
+  <div class="marca">Varios</div>
+  <div class="local">Taberna La Prueba · sala</div>
+  <a href="hoy.html">Hoy</a>
+  <a href="reservas.html">Reservas y mesas</a>
+  <a href="carta.html" aria-current="page">Carta y alérgenos</a>
+  <a href="escandallo.html">Escandallos y pedidos</a>
+  <a href="appcc.html">APPCC</a>
+  <a href="turnos.html">Turnos y jornada</a>
+  <div class="pie">Carta vigente: versión 14 · 16/12/2026</div>
+</nav>
+<main>
+  <div class="maqueta"><strong>Maqueta (H2, 13/12/2026; alérgenos corregidos en L1).</strong> No funciona; platos y precios inventados. Pantallas HO3 y HO5. Los nombres de alérgenos son los del anexo II del Reglamento 1169/2011 (copiado literal en <a href="../normativa.md">normativa.md</a> el 13/12/2026), y en cereales y frutos de cáscara se dice cuál, porque el anexo los nombra uno a uno.</div>
+
+  <div class="cabecera">
+    <div>
+      <h1>Carta con alérgenos</h1>
+      <p>Versión 14, vigente desde el 16/12/2026 · cambió la salsa de las croquetas (Ana, cocina)</p>
+    </div>
+    <div class="acciones">
+      <a class="boton secundario" href="#">Historial de versiones</a>
+      <a class="boton secundario" href="#">Imprimir carta y cartel</a>
+      <a class="boton" href="#">Consultar para una mesa</a>
+    </div>
+  </div>
+
+  <div class="dos">
+    <section class="tarjeta">
+      <h2>Platos <small>la carta entera, con lo que hereda de cada receta</small></h2>
+      <div class="tabla-scroll"><table>
+        <thead><tr><th>Plato</th><th>Alérgenos (de sus ingredientes)</th><th class="num">Precio</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Croquetas de jamón</strong> <span class="plato-motivo">· 6 uds.</span></td><td><span class="pildora">Cereales con gluten (trigo)</span><span class="pildora">Leche</span><span class="pildora">Huevos</span></td><td class="num">9,50 €</td></tr>
+          <tr><td><strong>Pulpo a la brasa</strong></td><td><span class="pildora">Moluscos</span></td><td class="num">19,00 €</td></tr>
+          <tr><td><strong>Ensalada de la huerta</strong></td><td><span class="pildora">Mostaza</span> <span class="plato-motivo">(vinagreta)</span></td><td class="num">11,00 €</td></tr>
+          <tr><td><strong>Merluza en salsa verde</strong></td><td><span class="pildora">Pescado</span><span class="pildora">Cereales con gluten (trigo)</span></td><td class="num">18,50 €</td></tr>
+          <tr><td><strong>Tarta de queso</strong></td><td><span class="pildora">Leche</span><span class="pildora">Huevos</span><span class="pildora">Cereales con gluten (trigo)</span> <span class="pildora aviso">Puede contener: frutos de cáscara (nueces)</span></td><td class="num">6,50 €</td></tr>
+          <tr><td><strong>Patatas bravas</strong></td><td><span class="pildora aviso">Sin revisar</span> <span class="plato-motivo">salsa nueva del proveedor</span></td><td class="num">6,00 €</td></tr>
+        </tbody>
+      </table></div>
+      <p class="nota-pie">Un ingrediente nuevo sale «sin revisar», nunca «sin alérgenos». El nombre va siempre escrito; un icono, solo además (Reglamento 1169/2011, art. 9.2). «Puede contener» no es uno de los 14: es aviso voluntario, va aparte y lo añade cocina con su motivo; lo heredado no se quita sin dejar nota. Cada cambio queda con quién, cuándo y qué (RD 126/2015, art. 6.5.a.2.º: registro escrito o electrónico).</p>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Mesas S4 + S5 · Sanz <small>6 comensales</small></h2>
+      <p class="campo">Alergias que ha dicho la mesa</p>
+      <div class="marcas">
+        <span class="marca-alergia si">Frutos de cáscara</span>
+        <span class="marca-alergia">Cereales con gluten</span>
+        <span class="marca-alergia">Leche</span>
+        <span class="marca-alergia">Huevos</span>
+        <span class="marca-alergia">Pescado</span>
+        <span class="marca-alergia">Los 14…</span>
+      </div>
+      <ul class="lista" style="margin-top:14px">
+        <li><div>Croquetas de jamón</div><span class="pildora ok">Puede tomarlo</span></li>
+        <li><div>Pulpo a la brasa</div><span class="pildora ok">Puede tomarlo</span></li>
+        <li><div>Ensalada de la huerta</div><span class="pildora ok">Puede tomarlo</span></li>
+        <li><div>Tarta de queso<div class="sub">Puede contener frutos de cáscara: se hace en la misma mesa que la tarta de nueces</div></div><span class="pildora peligro">No</span></li>
+        <li><div>Patatas bravas<div class="sub">Salsa sin revisar: preguntar a cocina</div></div><span class="pildora aviso">Preguntar</span></li>
+      </ul>
+      <p class="nota-pie">Lo que se dice en sala sale de la misma carta vigente; el programa no decide por el cocinero.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turnos y jornada · Maqueta de Hostelería</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .cuadrante td, .cuadrante th { text-align: center; white-space: nowrap; padding: 8px 5px; }
+  .cuadrante td:first-child, .cuadrante th:first-child { text-align: left; }
+  .turno { display: inline-block; padding: 4px 8px; border-radius: 8px; background: var(--acento-claro); color: var(--acento-tinta);
+    font-size: .8rem; font-variant-numeric: tabular-nums; line-height: 1.35; }
+  .turno.alerta { background: var(--peligro-claro); color: var(--peligro); }
+  .libre { color: var(--tenue); font-size: .8rem; }
+  .puesto { color: var(--suave); font-size: .8rem; }
+</style>
+</head>
+<body>
+<nav class="lateral" aria-label="Secciones">
+  <div class="marca">Varios</div>
+  <div class="local">Taberna La Prueba · encargada</div>
+  <a href="hoy.html">Hoy</a>
+  <a href="reservas.html">Reservas y mesas</a>
+  <a href="carta.html">Carta y alérgenos</a>
+  <a href="escandallo.html">Escandallos y pedidos</a>
+  <a href="appcc.html">APPCC</a>
+  <a href="turnos.html" aria-current="page">Turnos y jornada</a>
+  <div class="pie">No calcula nóminas</div>
+</nav>
+<main>
+  <div class="maqueta"><strong>Maqueta (H2, 13/12/2026).</strong> No funciona; personas y horarios inventados. Pantallas HO18 a HO20. Avisos con los límites del ET, art. 34.3 (12 horas entre jornadas, 9 horas diarias); los del convenio los pone el dueño. El registro de jornada se guarda cuatro años (ET, art. 34.9).</div>
+
+  <div class="cabecera">
+    <div>
+      <h1>Cuadrante de la semana</h1>
+      <p>Del lunes 14 al domingo 20/12/2026 · 6 personas · 1 aviso</p>
+    </div>
+    <div class="acciones">
+      <a class="boton secundario" href="#">Copiar semana anterior</a>
+      <a class="boton secundario" href="#">Exportar registro de jornada</a>
+      <a class="boton" href="#">Publicar cuadrante</a>
+    </div>
+  </div>
+
+  <section class="tarjeta">
+    <div class="tabla-scroll"><table class="cuadrante">
+      <thead><tr><th>Persona</th><th>Lun 14</th><th>Mar 15</th><th>Mié 16</th><th>Jue 17</th><th>Vie 18</th><th>Sáb 19</th><th>Dom 20</th><th class="num">Horas</th></tr></thead>
+      <tbody>
+        <tr><td>Luis<div class="puesto">Cocina</div></td><td><span class="turno">07:00–15:00</span></td><td><span class="turno">07:00–15:00</span></td><td class="libre">Libre</td><td><span class="turno">07:00–15:00</span></td><td><span class="turno">07:00–15:00</span></td><td><span class="turno">07:00–15:00</span></td><td class="libre">Libre</td><td class="num">40 h</td></tr>
+        <tr><td>Iván<div class="puesto">Cocina</div></td><td class="libre">Libre</td><td><span class="turno">12:00–16:00<br>20:00–24:00</span></td><td><span class="turno">12:00–16:00<br>20:00–24:00</span></td><td><span class="turno alerta">12:00–16:00<br>20:00–24:00</span></td><td><span class="turno alerta">08:00–16:00</span></td><td><span class="turno">12:00–16:00<br>20:00–24:00</span></td><td class="libre">Libre</td><td class="num">40 h</td></tr>
+        <tr><td>Ana<div class="puesto">Cocina</div></td><td><span class="turno">12:00–20:00</span></td><td><span class="turno">12:00–20:00</span></td><td><span class="turno">12:00–20:00</span></td><td class="libre">Libre</td><td class="libre">Libre</td><td><span class="turno">12:00–20:00</span></td><td><span class="turno">12:00–20:00</span></td><td class="num">40 h</td></tr>
+        <tr><td>Marta<div class="puesto">Encargada</div></td><td><span class="turno">10:00–18:00</span></td><td><span class="turno">10:00–18:00</span></td><td class="libre">Libre</td><td class="libre">Libre</td><td><span class="turno">12:00–20:00</span></td><td><span class="turno">09:00–17:00</span></td><td><span class="turno">12:00–20:00</span></td><td class="num">40 h</td></tr>
+        <tr><td>Sara<div class="puesto">Sala</div></td><td><span class="turno">12:30–16:30<br>20:00–24:00</span></td><td><span class="turno">12:30–16:30<br>20:00–24:00</span></td><td class="libre">Libre</td><td class="libre">Libre</td><td><span class="turno">12:30–16:30<br>20:00–24:00</span></td><td><span class="turno">12:30–16:30<br>20:00–24:00</span></td><td><span class="turno">12:30–16:30<br>20:00–24:00</span></td><td class="num">40 h</td></tr>
+        <tr><td>Diego<div class="puesto">Barra</div></td><td><span class="turno">08:00–16:00</span></td><td><span class="turno">08:00–16:00</span></td><td><span class="turno">08:00–16:00</span></td><td><span class="turno">08:00–16:00</span></td><td class="libre">Libre</td><td><span class="turno">08:00–16:00</span></td><td class="libre">Libre</td><td class="num">40 h</td></tr>
+      </tbody>
+    </table></div>
+    <p class="nota-pie" style="color:var(--peligro)"><strong>Aviso:</strong> Iván sale el jueves a las 24:00 y entra el viernes a las 08:00: son 8 horas de descanso y el ET, art. 34.3, pide al menos 12. Cambia uno de los dos turnos o deja nota de por qué.</p>
+  </section>
+
+  <div class="dos">
+    <section class="tarjeta">
+      <h2>Registro de jornada · sábado, 09:20 <small>con el PIN de cada uno en la tablet</small></h2>
+      <div class="tabla-scroll"><table>
+        <thead><tr><th>Persona</th><th>Entrada</th><th>Pausa</th><th>Salida</th><th>Estado</th></tr></thead>
+        <tbody>
+          <tr><td>Luis</td><td>06:58 <span class="pildora">Corregido</span></td><td>—</td><td>—</td><td><span class="pildora ok">Trabajando</span></td></tr>
+          <tr><td>Marta</td><td>08:55</td><td>—</td><td>—</td><td><span class="pildora ok">Trabajando</span></td></tr>
+          <tr><td>Diego</td><td>—</td><td>—</td><td>—</td><td><span class="pildora aviso">No ha fichado (08:00)</span></td></tr>
+          <tr><td>Ana, Iván y Sara</td><td>—</td><td>—</td><td>—</td><td><span class="pildora">Entran a mediodía</span></td></tr>
+        </tbody>
+      </table></div>
+      <p class="nota-pie">«Corregido»: Luis fichó a las 07:20 y Marta lo corrigió a las 06:58 con la nota «se olvidó al entrar». Se ven las dos horas; nada se borra.</p>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Previsto frente a hecho <small>semana pasada</small></h2>
+      <ul class="lista">
+        <li><div>Luis</div><span class="num">40 h · 41 h 10 min</span></li>
+        <li><div>Iván</div><span class="num">40 h · 43 h 30 min <span class="pildora aviso">+3 h 30</span></span></li>
+        <li><div>Sara</div><span class="num">40 h · 39 h 45 min</span></li>
+      </ul>
+      <p class="nota-pie">Solo horas. Las horas extra y la nómina las lleva vuestro asesor.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

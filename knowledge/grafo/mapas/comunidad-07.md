@@ -1,77 +1,81 @@
 ---
 tipo: "mapa"
 comunidad: 7
-miembros: 59
-cohesion: 0.17
+miembros: 57
+cohesion: 0.06
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 7 · servicios/clinicas-y-centros · Programa de Clínicas y centros y Informe de la mañana · 05/12/2026
+# Comunidad 7 · processes/examenes-puestos · CEO digital y Éxito de cliente
 
-59 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
+57 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
 
 ## Documentos
 
-- [[servicios/clinicas-y-centros/programa/README|Programa de Clínicas y centros]]
-- [[docs/informes/2026-12-05|Informe de la mañana · 05/12/2026]]
-- [[servicios/clinicas-y-centros/TERMINADO|Lista de terminado: Clínicas y centros]]
-- [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
-- [[docs/informes/2026-12-07|Informe de la mañana · 07/12/2026]]
-- [[docs/informes/2026-12-03|Informe de la mañana · 03/12/2026]]
-- [[knowledge/estudios/README|Estudios]]
-- [[servicios/PLAN-NOCHES|Plan de noches: los 17 programas del catálogo, familia a familia]]
-- [[servicios/01-por-donde-empezar|Por dónde empezar]]
-- [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
-- [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
-- [[servicios/clinicas-y-centros/fisio/README|Fisio]]
-- [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
-- [[negocio/README|Negocio: finanzas y comercial]]
-- [[servicios/clinicas-y-centros/dental/README|Dental]]
-- [[servicios/README|Servicios: programas por sector]]
-- [[servicios/clinicas-y-centros/veterinaria/README|Veterinaria]]
-- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
-- [[servicios/oficios/TERMINADO|Lista de terminado: Oficios]]
-- [[servicios/clinicas-y-centros/estetica/README|Estética]]
-- [[servicios/clinicas-y-centros/README|Clínicas y centros]]
-- [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
-- [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
-- [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
-- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
-- [[servicios/clinicas-y-centros/nutricion/README|Nutrición]]
-- [[servicios/clinicas-y-centros/peluqueria/README|Peluquería]]
-- [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
-- [[servicios/complementos-ia/TERMINADO|Lista de terminado: Complementos con IA]]
-- [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
-- [[servicios/clinicas-y-centros/fit/README|Fit]]
-- [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
-- [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
-- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
-- [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
-- [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
-- [[servicios/oficios/taller/README|Taller]]
-- [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
-- [[servicios/oficios/README|Oficios]]
-- [[servicios/oficios/alojamientos/README|Alojamientos]]
-- [[servicios/oficios/concesionario/README|Concesionario]]
-- [[servicios/oficios/reformas/README|Reformas]]
-- [[servicios/empresas-y-autonomos/README|Empresas y autónomos]]
-- [[servicios/complementos-ia/README|Complementos con IA]]
-- [[servicios/clinicas-y-centros/ESTILO|Guía de estilo del programa de centros]]
-- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
-- [[negocio/comercial/README|Comercial]]
-- [[knowledge/README|Conocimiento]]
-- [[negocio/comercial/mercado/README|Mercado]]
-- [[negocio/_texto/README|Texto generado]]
-- [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
-- [[docs/fuentes/aeat/README|Documentos oficiales de la AEAT para VERI*FACTU]]
-- [[negocio/comercial/propuestas/README|Propuestas]]
-- [[negocio/comercial/pipeline/README|Pipeline]]
+- [[knowledge/direccion/ceo-digital|CEO digital]]
+- [[knowledge/agentes/exito|Éxito de cliente]]
+- [[knowledge/agentes/pmo|Plan y seguimiento]]
+- [[knowledge/agentes/ceo|CEO digital]]
+- [[knowledge/agentes/bib|Bibliotecario]]
+- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
+- [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
+- [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
+- [[knowledge/agentes/dec|Registro de decisiones]]
+- [[processes/examenes-puestos/exito/salidas/c1-B|Plan de éxito · Correduría Ejemplo (inventada) · piloto de 6 semanas]]
+- [[processes/examenes-puestos/ceo/salidas/c2-A|Demo de seguros: decisión del CEO]]
+- [[processes/examenes-puestos/exito/salidas/c1-A|Plan de éxito · Correduría Ejemplo · Piloto de 6 semanas]]
+- [[processes/examenes-puestos/pmo/salidas/c1-B|Seguimiento de la semana 7 · nota del lunes 07/12/2026]]
+- [[processes/examenes-puestos/pmo/salidas/c1-A|Seguimiento del plan · Semana 7]]
+- [[knowledge/glosario/README|Glosario]]
+- [[processes/examenes-puestos/exito/salidas/c3-A|Cierre del piloto de práctica · Correduría Ejemplo (inventada)]]
+- [[precedents/oficina/encargos/2026-11/2026-11-27-revision-semanal-del-plan-de-12-semanas-le3xy|Revisión semanal del plan de 12 semanas]]
+- [[claude/habilidades/decision-registro|Entrada de DECISIONS.md]]
+- [[processes/examenes-puestos/exito/salidas/c2-A|Revisión de valor de Correduría Ejemplo (inventada): borrador para Juan]]
+- [[processes/examenes-puestos/ceo/salidas/c2-B|Demo de seguros: 3 fallos y qué hacer antes de esta tarde]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[processes/examenes-puestos/pmo/salidas/c3-A|Nota para Álvaro · semana 6 y alojamiento]]
+- [[processes/examenes-puestos/pmo/salidas/c3-B|Seguimiento semana 6 y decisión de alojamiento: borrador para Álvaro]]
+- [[precedents/oficina/encargos/2026-11/2026-11-23-lee-el-plan-de-construccion-y-prepara-la-lista-de-uqvwy|Lee el plan de construcción y prepara la lista de tareas de]]
+- [[claude/habilidades/analisis-opciones|Análisis de opciones para decidir]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
+- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
+- [[processes/examenes-puestos/exito/salidas/c2-B|Revisión trimestral de valor · Correduría Ejemplo (caso inventado)]]
+- [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
+- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
+- [[knowledge/plantillas/entrada-decision|Entrada-decision]]
+- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
+- [[claude/habilidades/raid|Registro RAID]]
+- [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-27-ceo-digital-a-plan-y-seguimiento-mmdo1|CEO digital → Plan y seguimiento]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[processes/examenes-puestos/exito/salidas/c3-B|Piloto Correduría Ejemplo: no cambio la métrica y no envío el informe]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-23-ceo-digital-a-plan-y-seguimiento-bywjc|CEO digital → Plan y seguimiento]]
+- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
+- [[knowledge/plantillas/ficha-conocimiento|Título]]
+- [[precedents/plantilla-precedente|<título>]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-27-ceo-digital-a-registro-de-decisiones-u15y5|CEO digital → Registro de decisiones]]
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-042|D-042 · Cifrar la base y las copias del programa de centros, y HTTPS en la wifi del centro]]
-- [[knowledge/grafo/decisiones/D-041|D-041 · El programa de centros es un servidor local con FastAPI, SQLite e interfaz web]]
-- [[knowledge/grafo/decisiones/D-040|D-040 · Catálogo de programas de gestión por sector, de pago único e instalados en el ordenador del cliente]]
-- [[knowledge/grafo/decisiones/D-043|D-043 · Envío real de los avisos por correo con el servidor del propio centro]]
-- [[knowledge/grafo/decisiones/D-039|D-039 · Carpeta negocio/ para los modelos financieros y el trabajo comercial, convertidos a texto para el cerebro]]
+- [[knowledge/grafo/decisiones/D-006|D-006 · Primer proceso piloto]]
+- [[knowledge/grafo/decisiones/D-009|D-009 · Unificación de puertas y estados]]
+
+## Habilidades
+
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
+- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
+- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
+- [[claude/habilidades/raid|Registro RAID]]
+- [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
+- [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/INT-GUIA|INT-GUIA · Guía de Arranque v1.4 (diseño cerrado)]]
+- [[knowledge/grafo/fuentes/APQC-PCF|APQC-PCF · APQC Process Classification Framework, versión intersectorial]]

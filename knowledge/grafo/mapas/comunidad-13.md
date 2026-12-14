@@ -1,52 +1,61 @@
 ---
 tipo: "mapa"
 comunidad: 13
-miembros: 35
-cohesion: 0.15
+miembros: 37
+cohesion: 0.13
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 13 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
+# Comunidad 13 · processes/examenes-puestos · Arquitecto de procesos y Integraciones
 
-35 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
+37 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
 
 ## Documentos
 
-- [[precedents/oficina/encargos/2026-11/2026-11-17-acta-de-proteccion-de-la-ia-y-examen-de-50-casos-6sxjn|Acta de protección de la IA y examen de 50 casos]]
-- [[precedents/oficina/chats/ia-y-evaluacion|Conversaciones con IA y evaluación]]
-- [[knowledge/agentes/prov|Proveedores]]
-- [[precedents/oficina/encargos/2026-11/2026-11-17-reunion-ia-y-evaluacion-y-seguridad-zyn2w|Reunión: IA y evaluación y Seguridad]]
-- [[precedents/oficina/chats/ceo-digital|Conversaciones con CEO digital]]
-- [[docs/10-plan-12-semanas|Plan de construcción · 18/11/2026 → 12/02/2027]]
-- [[precedents/oficina/chats/registro-de-decisiones|Conversaciones con Registro de decisiones]]
-- [[precedents/oficina/chats/bibliotecario|Conversaciones con Bibliotecario]]
-- [[precedents/oficina/chats/plan-y-seguimiento|Conversaciones con Plan y seguimiento]]
-- [[processes/examenes-puestos/prov/salidas/c1-B|Ficha de proveedor · ModelosEjemplo (API de modelo de lenguaje)]]
-- [[processes/examenes-puestos/prov/salidas/c2-A|NubeUno o NubeDos para el piloto · comparación para Álvaro]]
-- [[processes/examenes-puestos/back/salidas/c3-B|Listado de expedientes lento para la demo · respuesta de Backend (back)]]
-- [[processes/examenes-puestos/prov/salidas/c3-A|TranscribeEjemplo · ficha de proveedor (borrador) y respuesta al encargo]]
-- [[precedents/oficina/encargos/2026-11/2026-11-27-propuestas-de-entradas-para-decisions-md-l4uc4|Propuestas de entradas para DECISIONS.md]]
-- [[processes/examenes-puestos/prov/salidas/c3-B|Ficha de proveedor: TranscribeEjemplo (inventado)]]
-- [[processes/examenes-puestos/leg/salidas/c3-A|Nota de riesgo: Excel de siniestros de Correduría Ejemplo (inventada)]]
-- [[processes/examenes-puestos/prov/salidas/c2-B|Comparativa de nubes para el piloto: NubeUno y NubeDos]]
-- [[processes/examenes-puestos/leg/salidas/c3-B|Excel de 300 siniestros de Correduría Ejemplo: no se carga]]
-- [[processes/examenes-puestos/back/salidas/c3-A|Listado de expedientes lento: propuesta para la demo]]
-- [[processes/examenes-puestos/calj/salidas/c2-A|Criterio de aceptación · Pantalla de aprobación del parte (demo, datos inventados)]]
-- [[processes/examenes-puestos/ia/salidas/c3-B|Respuesta al encargo: demasiados casos «a persona» en la demo]]
-- [[processes/examenes-puestos/prov/salidas/c1-A|Ficha de proveedor: ModelosEjemplo (proveedor de modelos de lenguaje)]]
-- [[processes/examenes-puestos/pmo/salidas/c2-A|Semana 8: tareas para la pantalla de aprobación del parte]]
-- [[precedents/oficina/chats/seguridad|Conversaciones con Seguridad]]
-- [[processes/examenes-puestos/calj/salidas/c2-B|Criterios de aceptación: pantalla de aprobación del parte (demo con datos inventados)]]
-- [[processes/examenes-puestos/pmo/salidas/c2-B|Semana 8 en tareas: pantalla de aprobación del tramitador y prueba de separación entre corredurías]]
-- [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
-- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
-- [[processes/examenes-puestos/ia/salidas/c3-A|Ajuste de derivaciones «a persona»: propuesta v-siguiente]]
+- [[knowledge/agentes/proj|Arquitecto de procesos]]
+- [[knowledge/agentes/int|Integraciones]]
+- [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
+- [[knowledge/procesos/automatizacion|Especialista en automatización]]
+- [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
+- [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
+- [[processes/examenes-puestos/int/salidas/c1-A|Ficha de integración · Buzón de siniestros (Microsoft 365) · borrador]]
+- [[processes/examenes-puestos/int/salidas/c3-A|Integraciones (int) · Respuesta al encargo: credencial del portal y envío directo de partes]]
+- [[processes/examenes-puestos/int/salidas/c2-A|Propuesta · Parte en el portal de una aseguradora sin API]]
+- [[processes/examenes-puestos/proj/salidas/c1-B|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo (inventada)]]
+- [[processes/examenes-puestos/proj/salidas/c3-B|Correduría Ejemplo (inventada) · Respuesta a la petición del director]]
+- [[processes/examenes-puestos/proj/salidas/c1-A|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo]]
+- [[processes/examenes-puestos/proj/salidas/c2-A|Proceso nuevo: «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
+- [[processes/examenes-puestos/int/salidas/c3-B|Conector del portal de la aseguradora: respuesta al encargo]]
+- [[processes/examenes-puestos/int/salidas/c2-B|Propuesta: rellenar el parte en el portal de la aseguradora (sin API)]]
+- [[processes/templates/proceso-cliente|<sector> · <proceso>]]
+- [[processes/examenes-puestos/int/salidas/c1-B|Ficha de integración: lectura del buzón de siniestros (Microsoft 365)]]
+- [[processes/examenes-puestos/proj/salidas/c3-A|Proceso de partes de siniestro · Correduría Ejemplo (inventada)]]
+- [[processes/examenes-puestos/ceo/salidas/c3-B|Encargo: acceso de la tramitadora de Correduría Ejemplo a los expedientes de Ejemplo Mediación]]
+- [[claude/habilidades/ficha-integracion|Ficha de integración]]
+- [[processes/examenes-puestos/ceo/salidas/c3-A|Encargo: acceso cruzado de la tramitadora de Correduría Ejemplo (caso inventado)]]
+- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
+- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
+- [[processes/examenes-puestos/proj/salidas/c2-B|Proceso nuevo (TO-BE): «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-012|D-012 · Las propuestas de cambios de Claude se aceptan solas]]
-- [[knowledge/grafo/decisiones/D-013|D-013 · Conocimiento y catálogo de procesos generados desde datos]]
-- [[knowledge/grafo/decisiones/D-017|D-017 · La oficina se vuelca cada noche a GitHub y las automatizaciones van por GitHub Actions]]
-- [[knowledge/grafo/decisiones/D-014|D-014 · Adelantar un prototipo mínimo del motor de procesos]]
-- [[knowledge/grafo/decisiones/D-016|D-016 · Vista 3D de la oficina de agentes con Three.js]]
+- [[knowledge/grafo/decisiones/D-027|D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio]]
+
+## Especialistas
+
+- [[knowledge/procesos/automatizacion|Especialista en automatización]]
+
+## Habilidades
+
+- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/INT-ATLAS|INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue]]
+- [[knowledge/grafo/fuentes/OSS-N8N|OSS-N8N · n8n: Sustainable Use License]]
+- [[knowledge/grafo/fuentes/OSS-CAMUNDA|OSS-CAMUNDA · Camunda 8: licencia para Self-Managed]]
+- [[knowledge/grafo/fuentes/OSS-TEMPORAL|OSS-TEMPORAL · Temporal (motor de ejecución duradera)]]
+- [[knowledge/grafo/fuentes/BPMN-OMG|BPMN-OMG · BPMN 2.0.2 (ISO/IEC 19510)]]
+- [[knowledge/grafo/fuentes/PM-MANIFESTO|PM-MANIFESTO · Process Mining Manifesto]]
+- [[knowledge/grafo/fuentes/OSS-SPIFF|OSS-SPIFF · SpiffWorkflow (motor BPMN/DMN en Python)]]

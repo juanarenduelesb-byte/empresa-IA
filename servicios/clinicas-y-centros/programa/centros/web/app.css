@@ -117,6 +117,7 @@ header nav button::before {
 }
 header nav button[data-vista="hoy"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>'); }
 header nav button[data-vista="clases"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14.5 14.2c.8-.3 1.6-.5 2.5-.5 2.8 0 5 2.2 5 5"/></svg>'); }
+header nav button[data-vista="taller"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>'); }
 header nav button[data-vista="agenda"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>'); }
 header nav button[data-vista="clientes"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7M16 4.5a4 4 0 0 1 0 7M22 21c0-3-1.8-5.6-4.5-6.6"/></svg>'); }
 header nav button[data-vista="caja"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M2 11h20M6 15h4"/></svg>'); }
@@ -453,6 +454,8 @@ a.boton:hover { background: var(--fondo); border-color: var(--tenue); }
 .fila-hoy .quien:hover strong { color: var(--acento); }
 .fila-hoy .quien span { font-size: .85rem; }
 .aviso-mini { color: var(--aviso); font-size: .78rem; }
+.aviso-mini.ok { color: var(--ok, var(--suave)); }
+.alerta .bloque { display: block; margin-top: 4px; }
 .acciones-fila { display: flex; gap: 6px; align-items: center; justify-content: flex-end; min-width: 150px; }
 .pastilla { font-size: .75rem; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--fondo); color: var(--suave); white-space: nowrap; }
 .pastilla.ok { background: var(--ok-claro); color: var(--ok); }
@@ -1412,9 +1415,21 @@ dialog:has(.form-dieta), dialog:has(.documento-dieta) { width: min(860px, 96vw);
 .lista-anterior li > span:first-child { display: flex; flex-direction: column; min-width: 0; }
 .lista-anterior .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
+/* ---------- taller (T2): vehículos del cliente y búsqueda por matrícula ---------- */
+/* La matrícula como una placa: blanca con borde oscuro en los dos temas (es un objeto, no un color de la app). */
+.placa { display: inline-flex; align-items: center; justify-content: center; min-width: 6.5em; padding: 3px 8px; border: 2px solid #1d2430; border-radius: 6px; background: #fff; color: #1d2430; font: 600 .95rem/1.2 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .08em; white-space: nowrap; }
+.placa.sin { border-style: dashed; color: #5b6472; font-family: inherit; font-weight: 500; letter-spacing: 0; font-size: .8rem; }
+.cabecera-vehiculo .placa { font-size: 1.15rem; padding: 6px 12px; }
+.tarjeta-vehiculo { grid-template-columns: auto minmax(0, 1fr); }
+.coche-encontrado { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; font-size: .85rem; }
+.coche-encontrado .placa { font-size: .8rem; min-width: 0; padding: 1px 6px; }
+@media (max-width: 1100px) { .cabecera-vehiculo { grid-template-columns: auto minmax(0, 1fr); } .cabecera-vehiculo .acciones-cabecera { grid-column: 1 / -1; justify-content: flex-start; flex-wrap: wrap; } }
+@media (max-width: 600px) { .cabecera-vehiculo { grid-template-columns: minmax(0, 1fr); } .cabecera-vehiculo .placa { justify-self: start; } }
+
 /* ---------- veterinaria (V1): animales del cliente, peso, cartilla y «Vacunas de este mes» ---------- */
 .bloque-animales { display: flex; flex-direction: column; gap: 16px; }
 .bloque-animales > .tarjeta { margin-bottom: 0; }
+.modulos-ficha > .bloque-animales + .tarjeta { margin-top: 16px; }  /* consentimientos debajo de animales o vehículos */
 .lista-animales { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
 .tarjeta-animal { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; text-align: left; padding: 12px 14px; border: 1px solid var(--linea); border-radius: 12px; background: var(--papel); color: var(--tinta); cursor: pointer; min-height: 64px; }
 .tarjeta-animal:hover { border-color: var(--acento); }
@@ -1497,6 +1512,11 @@ body.socios main { max-width: 640px; padding: 16px; }
 .clase-socio .datos-socio { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; min-width: 0; }
 .clase-socio.anulada strong { text-decoration: line-through; color: var(--tenue); }
 .clase-socio button { min-height: 44px; }
+/* G1: con «Coger la plaza» y «Salir de la lista», los botones van debajo, a lo ancho, sin apretar el texto. */
+.clase-socio:has(.botones-socio) { grid-template-columns: 56px 1fr; }
+.clase-socio .botones-socio { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.clase-socio .botones-socio button { flex: 1 1 140px; }
+.aviso-tarde { color: var(--aviso); font-weight: 500; }
 
 /* Cuotas (fit, F2): columna de la derecha con remesa, tarifas y datos de cobro; remesas y cuota en la ficha. */
 .columna-cuotas { display: grid; gap: 20px; }
@@ -1506,3 +1526,257 @@ body.socios main { max-width: 640px; padding: 16px; }
 .cuota-actual { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--linea-suave); margin-top: 12px; flex-wrap: wrap; }
 .cuota-actual > .quien { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .form-mandato { display: grid; gap: 10px; }
+
+/* Fit III (F3): clases del monitor en su agenda, cómo paga el socio la clase y recibos devueltos. */
+.clase-agenda {
+  position: absolute; left: 4px; right: 4px; z-index: 1; border-radius: 10px; padding: 6px 10px; font-size: .8rem; line-height: 1.35;
+  overflow: hidden; cursor: pointer; color: var(--tinta);
+  background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--tinta) 7%, var(--papel)) 0 8px, color-mix(in srgb, var(--tinta) 3%, var(--papel)) 8px 16px);
+  border: 1px dashed color-mix(in srgb, var(--tinta) 35%, transparent); border-left: 3px solid color-mix(in srgb, var(--tinta) 60%, transparent);
+}
+.clase-agenda.compacta { padding: 3px 6px; font-size: .72rem; }
+.clase-agenda .servicio-cita { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clase-agenda:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; z-index: 5; }
+.pago-clase { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.lista-deudas { margin: 6px 0 0; padding-left: 18px; }
+.lista-deudas li { margin: 2px 0; }
+.alerta.deuda { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+/* «El banco lo devolvió» en la tabla de cuotas: con ratón, solo al pasar por la fila; en tablet, siempre. */
+@media (hover: hover) {
+  .tabla-tickets tr .accion-al-pasar { visibility: hidden; }
+  .tabla-tickets tr:hover .accion-al-pasar, .tabla-tickets tr:focus-within .accion-al-pasar { visibility: visible; }
+}
+
+/* Taller (T3): recepción del coche en la tablet. Botones grandes para el dedo; el color acompaña a la palabra. */
+dialog:has(.pantalla-recepcion) { width: min(980px, 98vw); }
+.pantalla-recepcion { display: grid; gap: 14px; }
+.cabecera-recepcion { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; }
+.cuenta-inspeccion { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.pastilla.bien { background: var(--ok-claro); color: var(--ok); }
+.pastilla.vigilar { background: var(--aviso-claro); color: var(--aviso); }
+.pastilla.cambiar { background: var(--peligro-claro); color: var(--peligro); }
+.bloque-recepcion { display: grid; gap: 10px; }
+.bloque-recepcion h3 { margin: 0; }
+.nivel-combustible { display: inline-grid; grid-template-columns: repeat(5, minmax(54px, 1fr)); gap: 4px; }
+.nivel-combustible .nivel { min-height: 48px; padding: 4px; border: 1px solid var(--linea); background: var(--papel); color: var(--tinta); font-weight: 500; font-size: .85rem; }
+.nivel-combustible .nivel.lleno { background: var(--acento-claro); border-color: var(--acento); color: var(--acento-tinta); }
+.nivel-combustible .nivel.elegido { background: var(--acento); color: #fff; }
+.nivel-combustible .nivel:disabled { opacity: 1; cursor: default; }
+.grupo-inspeccion h4 { margin: 8px 0 4px; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
+.lista-puntos { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.punto-inspeccion { display: grid; grid-template-columns: minmax(150px, 1.2fr) auto minmax(120px, 1fr) auto; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 10px; border-left: 4px solid transparent; }
+.punto-inspeccion:nth-child(odd) { background: var(--fondo); }
+.punto-inspeccion.bien { border-left-color: var(--ok); }
+.punto-inspeccion.vigilar { border-left-color: var(--aviso); }
+.punto-inspeccion.cambiar { border-left-color: var(--peligro); }
+.botones-punto { display: inline-flex; gap: 4px; }
+.botones-punto button { min-height: 44px; min-width: 76px; padding: 4px 10px; background: var(--papel); color: var(--tinta); border: 1px solid var(--linea); font-weight: 500; }
+.botones-punto button[aria-pressed="true"].bien { background: var(--ok); border-color: var(--ok); color: #fff; }
+.botones-punto button[aria-pressed="true"].vigilar { background: var(--aviso); border-color: var(--aviso); color: #fff; }
+.botones-punto button[aria-pressed="true"].cambiar { background: var(--peligro); border-color: var(--peligro); color: #fff; }
+.botones-punto button:disabled { cursor: default; opacity: .85; }
+.nota-punto { min-height: 40px; }
+.al-presupuesto summary { cursor: pointer; color: var(--acento-tinta); font-weight: 500; white-space: nowrap; }
+.fila-compacta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.fotos-recepcion { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.fotos-recepcion figure { margin: 0; display: grid; gap: 4px; }
+.foto-recepcion { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: var(--fondo); }
+.subir-foto input { flex: 1 1 220px; width: auto; }
+.subir-foto input[type=file] { flex: 0 1 260px; }
+.lista-ordenes li { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+
+/* Taller (T5): la orden con sus estados, la aceptación por partes y la entrega del coche. */
+.pastilla.grande { font-size: .9rem; padding: 6px 14px; }
+.camino-orden { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; counter-reset: paso; }
+.camino-orden li { counter-increment: paso; position: relative; padding: 8px 6px 8px 30px; border-radius: 10px; background: var(--fondo); color: var(--tenue); font-size: .82rem; font-weight: 500; line-height: 1.2; min-height: 44px; display: flex; align-items: center; }
+.camino-orden li::before { content: counter(paso); position: absolute; left: 8px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; border-radius: 50%; background: var(--linea); color: var(--suave); font-size: .7rem; display: grid; place-items: center; }
+.camino-orden li.hecho { color: var(--suave); }
+.camino-orden li.hecho::before { content: "✓"; background: var(--ok-claro); color: var(--ok); }
+.camino-orden li.actual { background: var(--acento); color: #fff; }
+.camino-orden li.actual::before { background: #fff; color: var(--acento-tinta); }
+.historia-orden { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--linea); display: grid; gap: 8px; font-size: .9rem; }
+.historia-orden li { display: grid; grid-template-columns: 12.5em minmax(0, 1fr); gap: 10px; position: relative; }
+.historia-orden li::before { content: ""; position: absolute; left: -20px; top: .45em; width: 10px; height: 10px; border-radius: 50%; background: var(--papel); border: 2px solid var(--acento); }
+.historia-orden .cuando { color: var(--tenue); font-variant-numeric: tabular-nums; }
+.lista-acepta { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.acepta-linea { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; min-height: 48px; padding: 6px 10px; border: 1px solid var(--linea); border-radius: 10px; cursor: pointer; font-weight: 500; }
+.acepta-linea input { width: 22px; height: 22px; margin: 0; accent-color: var(--acento); }
+.acepta-linea:has(input:checked) { border-color: var(--acento); background: var(--acento-claro); }
+.acepta-linea:has(input:not(:checked)) > span:not(.importe) { color: var(--tenue); text-decoration: line-through; }
+.acepta-linea .importe { font-variant-numeric: tabular-nums; }
+.rechazados-antes { border-left: 4px solid var(--aviso); }
+.opciones-entrega { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.opcion-entrega { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; padding: 12px; min-height: 56px; border: 1px solid var(--linea); border-radius: 12px; cursor: pointer; }
+.opcion-entrega > span { display: grid; gap: 2px; }
+.opcion-entrega input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--acento); }
+.opcion-entrega:has(input:checked) { border-color: var(--acento); background: var(--acento-claro); }
+@media (max-width: 860px) {
+  .camino-orden { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .opciones-entrega { grid-template-columns: minmax(0, 1fr); }
+  .historia-orden li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .acepta-linea { grid-template-columns: 28px minmax(0, 1fr) auto; }
+  .acepta-linea > .tenue { display: none; }
+  .cabecera-recepcion { grid-template-columns: auto minmax(0, 1fr); }
+  .cabecera-recepcion > .pastilla.grande { grid-column: 1 / -1; justify-self: start; }
+  .cuenta-inspeccion { grid-column: 1 / -1; justify-content: flex-start; }
+  .punto-inspeccion { grid-template-columns: minmax(0, 1fr) auto; }
+  .punto-inspeccion .nota-punto, .punto-inspeccion .al-presupuesto, .punto-inspeccion > .pastilla { grid-column: 1 / -1; }
+}
+
+/* Taller (T6): el tablero con todos los coches por estado, en la tablet y en la pantalla grande. */
+.filtros-taller input[type="search"] { min-width: 240px; max-width: 320px; min-height: 36px; margin: 0; }
+.tablero-taller { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(176px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; }
+.columna-tablero { --c: var(--tenue); background: var(--linea-suave); border-radius: var(--radio); padding: 10px; min-height: 160px; scroll-snap-align: start; border-top: 4px solid var(--c); }
+.columna-tablero.aviso, .columna-tablero.en { --c: var(--aviso); }
+.columna-tablero.conf { --c: var(--acento); }
+.columna-tablero.ok { --c: var(--ok); }
+.columna-tablero h2 { font-size: .95rem; margin: 2px 4px 10px; display: flex; justify-content: space-between; align-items: center; }
+.columna-tablero h2 .cuenta { font-variant-numeric: tabular-nums; background: var(--papel); border-radius: 99px; padding: 1px 9px; font-size: .8rem; color: var(--suave); }
+.columna-tablero ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.coche-tablero { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: start; text-align: left; padding: 10px; background: var(--papel); color: var(--tinta); border: 1px solid var(--linea); border-radius: 12px; box-shadow: var(--sombra); font-weight: 400; min-height: 0; }
+.coche-tablero:hover { border-color: var(--tenue); background: var(--papel); }
+.coche-tablero.con-retraso { border-left: 4px solid var(--peligro); }
+.miniatura-coche { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; border-radius: 8px; background: var(--fondo); }
+.miniatura-coche.sin-imagen { display: none; }
+.datos-coche { display: grid; gap: 3px; min-width: 0; }
+.datos-coche strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fila-placa { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.coche-tablero .placa { font-size: .8rem; min-width: 0; padding: 1px 6px; }
+.pie-coche, .avisos-coche { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.vacio-columna { margin: 8px 4px; }
+@media (max-width: 860px) {
+  .tablero-taller { grid-auto-columns: minmax(230px, 42%); }
+  .filtros-taller input[type="search"] { min-width: 0; max-width: none; flex: 1 1 100%; }
+}
+/* La pantalla grande: letra para leer desde el foso, sin cabecera ni pie. */
+body.modo-pantalla .pie { display: none; }
+body.modo-pantalla main { max-width: none; padding: 16px 20px; }
+.pantalla-taller { display: grid; gap: 14px; }
+.cabecera-pantalla { display: flex; gap: 20px; align-items: baseline; flex-wrap: wrap; }
+.cabecera-pantalla h1 { margin: 0; font-size: 1.6rem; }
+.cabecera-pantalla span { color: var(--suave); font-size: 1.15rem; }
+.cabecera-pantalla .reloj { margin-left: auto; font-size: 2rem; font-variant-numeric: tabular-nums; }
+.tablero-taller.grande { grid-auto-columns: minmax(200px, 1fr); }
+.tablero-taller.grande .columna-tablero h2 { font-size: 1.2rem; }
+.tablero-taller.grande .coche-tablero { grid-template-columns: minmax(0, 1fr); font-size: 1.1rem; padding: 12px; }
+.tablero-taller.grande .placa { font-size: 1.15rem; padding: 3px 10px; }
+.tablero-taller.grande .pastilla { font-size: .9rem; }
+.salir-pantalla { justify-self: start; }
+.tablero-taller.grande .placa { justify-self: start; }
+.tablero-taller.grande .datos-coche strong { font-size: 1.3rem; }
+.elige-responsable { max-width: 320px; margin: 0; }
+
+/* Taller (T7): el tablero del mecánico y las horas del jefe de taller. */
+.pestanas-taller { margin: 0 0 16px; }
+.tablero-mecanico { display: grid; gap: 12px; }
+.tablero-mecanico > h2 { font-size: 1rem; margin: 12px 0 0; display: flex; gap: 8px; align-items: center; }
+.tablero-mecanico > h2 .cuenta, .horas-taller h2 .cuenta { font-variant-numeric: tabular-nums; background: var(--linea-suave); border-radius: 99px; padding: 1px 9px; font-size: .8rem; color: var(--suave); }
+.reloj-mecanico { display: grid; gap: 8px; border-left: 4px solid var(--acento); }
+.reloj-mecanico.parado { border-left-color: var(--linea); }
+.reloj-mecanico .cifras-reloj { margin: 0; }
+.reloj-mecanico .cifra { font-size: 2rem; font-variant-numeric: tabular-nums; }
+.reloj-mecanico .acciones button { min-height: 48px; min-width: 120px; }
+.cabecera-coche { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.cabecera-coche .quien { display: grid; gap: 2px; flex: 1 1 200px; min-width: 0; }
+.lista-coches-mecanico, .trabajos-mecanico, .lista-marcha, .lista-terminados { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.coche-mecanico { display: grid; gap: 10px; }
+.trabajo-mecanico { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--linea); border-radius: 12px; background: var(--papel); }
+.trabajo-mecanico.en-marcha { border-color: var(--acento); background: var(--acento-claro); }
+.trabajo-mecanico .quien { display: grid; gap: 2px; min-width: 0; }
+.estado-trabajo, .botones-trabajo { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.botones-trabajo button { min-height: 44px; }
+.horas-taller { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.horas-taller > *, .horas-taller .tarjeta { min-width: 0; }
+.horas-taller h2 { font-size: 1rem; margin: 0 0 10px; display: flex; gap: 8px; align-items: center; }
+.cifras-horas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.cifra-horas { display: grid; gap: 4px; }
+.cifra-horas .cifra { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.cifra-horas.mal .cifra { color: var(--peligro); }
+.cifra-horas.ok .cifra { color: var(--ok); }
+.lista-marcha li, .lista-terminados li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid var(--linea-suave); }
+.lista-marcha li:first-child, .lista-terminados li:first-child { border-top: 0; }
+.lista-marcha .quien, .lista-terminados .quien { display: grid; gap: 2px; flex: 1 1 220px; min-width: 0; }
+.tabla-horas { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tabla-horas th, .tabla-horas td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--linea-suave); white-space: nowrap; }
+.tabla-horas th { font-size: .8rem; color: var(--suave); font-weight: 600; }
+.tabla-scroll { overflow-x: auto; }
+@media (max-width: 860px) {
+  .cifras-horas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trabajo-mecanico { grid-template-columns: minmax(0, 1fr); }
+  .estado-trabajo, .botones-trabajo { justify-content: flex-start; }
+}
+
+/* Taller (T8, TA14): recambios en la orden y la vista «Recambios» */
+.lista-recambios { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.fila-recambio { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid var(--linea-suave); }
+.fila-recambio:first-child { border-top: 0; }
+.fila-recambio .quien { display: grid; gap: 2px; flex: 1 1 240px; min-width: 0; }
+.fila-recambio .botones-trabajo { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.margen-pieza { white-space: nowrap; }
+.lista-marcha li.retirado .quien strong { color: var(--tenue); text-decoration: line-through; }
+.alta-proveedor { margin-top: 12px; }
+.alta-proveedor input { flex: 1 1 160px; min-width: 0; }
+.recambios-taller { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.recambios-taller > *, .recambios-taller .tarjeta { min-width: 0; }
+.recambios-taller h2 { font-size: 1rem; margin: 0 0 10px; display: flex; gap: 8px; align-items: center; }
+.cifra-horas.aviso .cifra { color: var(--aviso, inherit); }
+
+/* Taller (T11, TA12): factura de la orden con subtotales, notas del RD 1457/1986 y firma y sello del taller. */
+.orden-factura { font-size: .9rem; margin: 8px 0; }
+.subtotales-factura { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 2px; font-size: .9rem; }
+.taller-factura { margin-top: 10px; }
+.nota-fuerte { color: var(--tinta); }
+.firmas-factura { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; }
+.hueco-sello { width: 160px; height: 90px; border: 1px dashed var(--suave); border-radius: 8px; }
+.bloque-factura .lineas-factura { width: 100%; }
+.cargos-factura { display: grid; gap: 6px; }
+
+/* T12: reparto del siniestro entre la aseguradora y el cliente */
+dl.reparto-siniestro { display: grid; grid-template-columns: 1fr auto; gap: 4px 20px; margin: 8px 0; max-width: 520px; font-variant-numeric: tabular-nums; }
+dl.reparto-siniestro dt { color: var(--suave); } dl.reparto-siniestro dd { margin: 0; text-align: right; }
+
+/* Taller (T13): cobro de la factura del taller, debajo de cada factura vigente. */
+.factura-vigente + .factura-vigente { border-top: 1px solid var(--linea); padding-top: 8px; margin-top: 8px; }
+.cobro-factura { margin: 4px 0 8px; }
+.cobro-factura ul { margin: 4px 0; padding-left: 18px; }
+.cobro-factura .fila-compacta input { width: 9em; }
+
+/* Hoy del taller (T14, TP1) */
+.grupo-hoy-taller + .grupo-hoy-taller { margin-top: 14px; }
+.grupo-hoy-taller h3 { display: flex; align-items: center; gap: 8px; margin: 4px 0 6px; font-size: .95rem; }
+.lista-coches-hoy { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.fila-coche-hoy { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 10px 6px; background: none; border: 0; border-bottom: 1px solid var(--linea-suave); border-radius: 0; color: inherit; font: inherit; cursor: pointer; }
+.fila-coche-hoy:hover { background: var(--fondo); }
+.fila-coche-hoy.con-retraso { box-shadow: inset 3px 0 0 var(--peligro); }
+.fila-coche-hoy .datos-coche { display: flex; flex-direction: column; min-width: 0; }
+.fila-coche-hoy .datos-coche strong, .fila-coche-hoy .datos-coche span { overflow: hidden; text-overflow: ellipsis; }
+.fila-coche-hoy .avisos-coche { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; max-width: 260px; }
+.caja-hoy-taller { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; margin: 0; }
+.caja-hoy-taller dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .fila-coche-hoy { grid-template-columns: auto minmax(0, 1fr); } .fila-coche-hoy .avisos-coche { grid-column: 1 / -1; justify-content: flex-start; max-width: none; } }
+/* En la columna estrecha (entregas y cobros), los avisos van debajo: si no, el nombre se queda sin sitio. */
+.hoy aside .fila-coche-hoy { grid-template-columns: auto minmax(0, 1fr); }
+.hoy aside .fila-coche-hoy .datos-coche:first-child { grid-column: 1 / -1; }
+.hoy aside .fila-coche-hoy .avisos-coche { grid-column: 1 / -1; justify-content: flex-start; max-width: none; }
+
+/* T16 (F16 de la auditoría del Taller): el campo de foto va dentro de un botón del programa. */
+.boton-archivo { position: relative; cursor: pointer; }
+.boton-archivo .oculto-archivo { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.aviso-entrega ul { margin: 0.4rem 0; padding-left: 1.2rem; }
+
+/* Reformas (R1): obras y banco de precios */
+.filtros-obras { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 14px 0 16px; }
+.filtros-obras input[type="search"] { flex: 1 1 260px; max-width: 420px; }
+.tabla-obras td:first-child { min-width: 220px; }
+.tabla-banco td:nth-child(2) { min-width: 260px; }
+.tabla-banco tr.fila-capitulo th { text-align: left; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--tenue); background: var(--fondo); padding-top: 14px; cursor: default; }
+.tabla-banco tr.de-baja td { color: var(--tenue); }
+.tabla-banco .pastilla { margin-left: 6px; }
+.ficha-obra { max-width: 680px; }
+.caja-iva { border: 1px solid var(--linea); border-radius: var(--radio); padding: 10px 14px; margin: 14px 0; }
+.caja-iva h3 { margin: 0 0 6px; font-size: .95rem; }
+.caja-iva p { margin: 6px 0; }
+.lista-obras li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+@media (max-width: 760px) { .filtros-obras input[type="search"] { max-width: none; } }
+.tabla-banco td.cifra-chip { white-space: nowrap; }
+.ficha-obra > h3 { margin: 16px 0 6px; }

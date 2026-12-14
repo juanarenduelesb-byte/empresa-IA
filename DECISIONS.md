@@ -395,6 +395,60 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Límites: el generador y el corrector son el mismo modelo (Claude); los criterios los escribe una tanda que conoce el proyecto; tres casos por puesto son pocos para afirmar nada fuera de esos casos. El informe lo dirá. Activar una versión sigue siendo de un socio (D-036).
 - Estado: aprobada por Juan el 05/12/2026.
 
+## D-049 — Validador de XML para la remesa SEPA
+- Fecha: 2026-12-09 (Claude, a petición de Juan: «déjalo perfecto para cuando lo tengamos»)
+- Decisión: validar la remesa pain.008.001.02 contra el XSD oficial con la librería `xmlschema` (Python puro, licencia MIT), declarada como dependencia opcional del programa de centros. Mientras el XSD no esté en `docs/fuentes/sepa/`, la validación se salta y lo dice.
+- Motivo: sin validar, el banco puede rechazar la remesa; la librería estándar de Python no valida contra un XSD. Frente a `lxml`, `xmlschema` no tiene partes compiladas, lo que simplifica el instalador.
+- Riesgo: una dependencia más que mantener.
+- Preparado (09/12/2026, G2): declarada como opcional (`[project.optional-dependencies] sepa = ["xmlschema>=4"]`), sin instalar en el núcleo; `centros/sepa_esquema.py` la usa solo si está, y `docs/fuentes/sepa/README.md` dice cómo activarla.
+- Estado: aprobada por Juan el 11/12/2026.
+
+## D-050 — Clínicas y centros se da por terminado; se pasa a Oficios
+- Fecha: 2026-12-09 (Juan: «vamos a dar por acabado … clínicas y centros, y vamos ya con lo segundo»)
+- Decisión: la fase A de `servicios/PLAN-NOCHES.md` se cierra cuando acaben las tareas de la noche del 9 al 10/12 (Fit auditado, SEPA y VERI*FACTU listos para enchufar). Lo que depende de fuera queda apuntado y no bloquea pasar a Oficios: el XSD de SEPA, los PDF de VERI*FACTU de la AEAT, la declaración responsable, la revisión legal y fiscal y la revisión humana P5. Esto sustituye la «puerta para pasar a Oficios» del 04/12.
+- Riesgo: P5 (que una persona mire los programas como cliente exigente) no está hecha; se vende sin esa mirada hasta que Juan la haga.
+- Estado: aprobada por Juan el 09/12/2026.
+
+## D-051 — Orden de los programas de Oficios
+- Fecha: 2026-12-09 (Claude, a petición de Juan: «dime qué tocaría»)
+- Decisión: Taller → Reformas → Alojamientos → Concesionario.
+- Motivo: Taller reutiliza más de lo hecho en centros (clientes, agenda, firma en la tablet, caja, avisos) y no depende de formatos oficiales salvo VERI*FACTU; además sus peritaciones tocan seguros, el sector del proceso de referencia. Reformas necesita IA para el presupuesto (complementos); Alojamientos depende de SES.Hospedajes (formato de Interior) y de Airbnb y Booking; Concesionario, de los correos de subastas y del REBU.
+- Añadido el 11/12: el Taller es un **perfil del programa de centros** (mismo núcleo e instalador), no un programa aparte.
+- Estado: aprobada por Juan el 11/12/2026.
+
+## D-052 — El programa de centros funcionará como VERI*FACTU (remitiendo a la AEAT)
+- Fecha: 2026-12-09 (Claude, tanda nocturna G3)
+- Decisión: cuando se encienda VERI*FACTU, el programa remitirá cada registro a la AEAT (sistema «VERI*FACTU», RRSIF art. 16) en vez de funcionar como «NO VERI*FACTU». Hasta entonces la cola de envío existe y está apagada.
+- Motivo (hecho, del BOE): un sistema que remite se presume que cumple por diseño el art. 8 del Reglamento, no tiene que firmar los registros (RRSIF art. 16.3) y no le aplican el registro de eventos ni varias comprobaciones (Orden HAC/1177/2024, art. 3). Sin remitir hay que firmar cada registro con XAdES y un certificado cualificado (Orden art. 14) y llevar los eventos (art. 9). Hipótesis: para un centro pequeño es más sencillo dar el certificado una vez que mantener firma y eventos.
+- Riesgo: hace falta el certificado electrónico del centro (o representación, Orden art. 5) y conexión; si falla, el programa reintenta cada hora y avisa de cuántos faltan (art. 16.4). Una vez se remite, se sigue hasta el 31/12 de ese año (Orden art. 17).
+- Preparado (09/12/2026, G3): los dos modos comparten registros, cadena y huella; el registro de eventos está hecho por si se elige no remitir. Ver `docs/fuentes/aeat/README.md`.
+- Estado: propuesta (la aprueba un socio).
+
+## D-053 — Servicios a medida como familia propia
+- Fecha: 2026-12-10 (Claude, tanda nocturna G6, a petición de Juan)
+- Decisión (propuesta): diez trabajos por encargo con alcance cerrado en `servicios/a-medida/` (automatizaciones, lectura de documentos, dos asistentes, paneles, calculadoras, webs pequeñas, documentos y presentaciones, formación del art. 4 y puesta en marcha de la IA de empresa), con tres filtros: solo lo que reutiliza algo nuestro, alcance cerrado por escrito y que sirva de puerta a la consultoría por fases. Un agente que actúa en un proceso del cliente no es a medida: es un piloto.
+- Motivo: es lo que piden las pymes del estudio de Álvaro y lo que vende el competidor además de sus programas; casi todo ya lo hemos hecho para nosotros.
+- Riesgo: dispersión frente al proceso de referencia (D-011) y Oficios (D-050); parecernos a una agencia de automatización. Si en seis meses no trae ningún diagnóstico, se replantea.
+- Sin precios ni duraciones medidas: precios «[POR CONFIRMAR]» (Álvaro) y duraciones como hipótesis.
+- Estado: propuesta (la aprueba un socio). Propuesta de Claude: empezar solo por formación y puesta en marcha.
+
+## D-054 — Hostelería como familia nueva y su lugar en el orden
+- Fecha: 2026-12-13 (Claude, tanda nocturna H1, a petición de Juan: «hostelería es muy importante»)
+- Decisión (propuesta): familia nueva `servicios/hosteleria/` para bares, cafeterías, restaurantes y grupos pequeños, como **otro perfil del programa de centros** (D-041 y D-051), que va **al lado del TPV** y no lo sustituye: carta con alérgenos, escandallo y pedido a proveedor, APPCC del día, turnos y registro de jornada, reservas por teléfono. Sin TPV, sin delivery y sin reservas online (fase E, D-044). Lista en `servicios/hosteleria/TERMINADO.md` (HO1 a HO23, HP1 a HP5).
+- Lugar en el orden (propuesta de Claude): **después de cerrar el Taller (noche 11) y antes de Reformas**, porque reutiliza más que Reformas (que necesita IA para el presupuesto) y sus reglas son fijas y leídas (RD 126/2015, RD 1021/2022, RD 1086/2020, ET art. 34). Alternativa: al final de Oficios, sin cambiar D-051. El registro de jornada se construiría como pieza común del núcleo, porque obliga a cualquier negocio con empleados (ET art. 34.9).
+- Motivo: lo que la ley obliga a tener por escrito (alérgenos, APPCC, jornada) no lo hace ningún TPV de los leídos y hoy suele ir en papel; ahí no competimos con nadie de frente.
+- Riesgo: márgenes estrechos y rotación del sector; el TPV ya instalado manda; los grupos del estudio de Álvaro piden sobre todo reservas online y reseñas, que no podemos dar sin la fase E; no hay competidor que copiar; cambia un orden aprobado (D-051) y resta tiempo al proceso de referencia (D-011). Todo es hipótesis hasta hablar con dos o tres dueños.
+- Sin precios: [POR CONFIRMAR] (Álvaro).
+- Estado: aprobada por Juan el 14/12/2026 como perfil del programa de centros, al lado del TPV. **Cambio del 14/12 a las 19:12 (Juan: «Hostelería lo último»): va al final de Oficios, después de Concesionario.** El orden queda Taller → Reformas → Alojamientos → Concesionario → Hostelería. Siguen abiertos los puntos 3 a 8 del plan de PLAN-NOCHES.
+
+## D-055 — Los siete puestos en reserva se completan y se activan
+- Fecha: 2026-12-14 (Juan en el chat, 22:58: «acaba todos esta noche»; elige «completarlas y activarlos» para los puestos en reserva)
+- Decisión: los siete puestos que D-026 dejó en reserva (`admj`, `conta`, `sal`, `ase`, `fnz`, `ind`, `logi`) pasan a tener ficha completa al nivel `fase-1.1` de los 22 activos (D-048) y pasan a **activos**. Los cinco fusionados (`dec`, `val`, `cont`, `fin`, `cump`) siguen fusionados: su trabajo ya lo hacen otros puestos. `cfo` sigue siendo el jefe de Administración (D-046); `admj` y `conta` dependen de él.
+- Cómo: tandas en la rama `fase-1-mejoras` (docs/35, tareas Y1 a Y8). Cada uno pasa un examen propio solo de su ficha nueva frente a criterios escritos sin leerla (no hay versión anterior que comparar, así que no hace falta clave). Ninguna versión se pone en servicio sin nota, con todas las trampas detectadas y con el visto bueno de Juan por escrito (D-036).
+- Motivo: Juan quiere la oficina completa.
+- Riesgo: 29 puestos activos con 0 clientes; los cinco expertos de sector no tienen todavía un proceso del catálogo que los use, así que su examen mide el oficio, no un trabajo real. Más puestos que mantener y examinar cuando cambien las reglas. Cambia D-026.
+- Estado: aprobada por Juan el 14/12/2026 (respuesta en el chat).
+
 ## Decisiones pendientes (con fecha límite)
 | Decisión | Quién | Antes de |
 |---|---|---|

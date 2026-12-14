@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APPCC del día · Maqueta de Hostelería</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .puntos { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .punto { background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); padding: 16px 18px; box-shadow: var(--sombra); }
+  .punto.fuera { border-color: var(--peligro); }
+  .punto .tit { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 4px; font-weight: 600; }
+  .punto .lim { color: var(--suave); font-size: .85rem; margin-bottom: 12px; }
+  .lectura { display: flex; gap: 10px; align-items: center; }
+  .lectura .valor { flex: 1; min-height: var(--toque); border: 1px solid var(--linea); border-radius: 10px; display: flex; align-items: center;
+    padding: 0 14px; font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .lectura .valor.vacio { color: var(--tenue); font-weight: 400; font-size: 1rem; }
+  .paso { min-width: var(--toque); min-height: var(--toque); font-size: 1.3rem; padding: 0; }
+  .quien { color: var(--suave); font-size: .82rem; margin-top: 10px; }
+  .correctora { margin-top: 12px; background: var(--peligro-claro); color: var(--peligro); border-radius: 10px; padding: 10px 12px; font-size: .88rem; }
+  .correctora .opciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .correctora .boton { min-height: var(--toque); }
+  .cuenta { font-size: 2rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+</style>
+</head>
+<body>
+<nav class="lateral" aria-label="Secciones">
+  <div class="marca">Varios</div>
+  <div class="local">Taberna La Prueba · cocina</div>
+  <a href="hoy.html">Hoy</a>
+  <a href="reservas.html">Reservas y mesas</a>
+  <a href="carta.html">Carta y alérgenos</a>
+  <a href="escandallo.html">Escandallos y pedidos</a>
+  <a href="appcc.html" aria-current="page">APPCC</a>
+  <a href="turnos.html">Turnos y jornada</a>
+  <div class="pie">Tablet de cocina · Luis (PIN)</div>
+</nav>
+<main>
+  <div class="maqueta"><strong>Maqueta (H2, 13/12/2026).</strong> No funciona; datos inventados. Pantallas HO12 a HO14 y HP2. Los límites son los del plan de este local inventado, con el artículo de donde salen (<a href="../normativa.md">normativa.md</a>); el plan lo firma el responsable del local, el programa no dice que «cumple».</div>
+
+  <div class="cabecera">
+    <div>
+      <h1>APPCC de hoy</h1>
+      <p>Sábado 19/12/2026 · registro de la mañana · 2 de 4 cámaras apuntadas</p>
+    </div>
+    <div class="acciones">
+      <a class="boton secundario grande" href="#">Carpeta para la inspección</a>
+      <a class="boton grande" href="#">Guardar y firmar</a>
+    </div>
+  </div>
+
+  <div class="puntos">
+    <section class="punto fuera">
+      <div class="tit">Cámara de pescado <span class="pildora peligro">Fuera de rango</span></div>
+      <div class="lim">Límite: de 0 a 4 °C · pescado fresco (RD 1021/2022, art. 4.1)</div>
+      <div class="lectura"><span class="boton secundario paso">−</span><div class="valor">6,1 °C</div><span class="boton secundario paso">+</span></div>
+      <div class="correctora"><strong>¿Qué has hecho?</strong> La lectura queda guardada; falta la medida correctora.
+        <div class="opciones"><span class="boton secundario">Cerrar puerta y repetir en 30 min</span><span class="boton secundario">Pasar el género a otra cámara</span><span class="boton secundario">Otra (escribir)</span></div>
+      </div>
+      <div class="quien">Luis · 08:12 · no se puede borrar, solo añadir otra lectura con nota</div>
+    </section>
+
+    <section class="punto">
+      <div class="tit">Cámara de verduras <span class="pildora ok">Bien</span></div>
+      <div class="lim">Límite: hasta 8 °C · lo pone el plan del local</div>
+      <div class="lectura"><span class="boton secundario paso">−</span><div class="valor">3,2 °C</div><span class="boton secundario paso">+</span></div>
+      <div class="quien">Luis · 08:10</div>
+    </section>
+
+    <section class="punto">
+      <div class="tit">Cámara de carne <span class="pildora">Pendiente</span></div>
+      <div class="lim">Límite: hasta 4 °C · preparados de carne (RD 1021/2022, art. 4.1)</div>
+      <div class="lectura"><span class="boton secundario paso">−</span><div class="valor vacio">Toca para apuntar</div><span class="boton secundario paso">+</span></div>
+      <div class="quien">Antes de las 10:00</div>
+    </section>
+
+    <section class="punto">
+      <div class="tit">Congelador 2 <span class="pildora">Pendiente</span></div>
+      <div class="lim">Límite: −18 °C o menos · congelados (RD 1021/2022, art. 4.1)</div>
+      <div class="lectura"><span class="boton secundario paso">−</span><div class="valor vacio">Toca para apuntar</div><span class="boton secundario paso">+</span></div>
+      <div class="quien">Antes de las 10:00</div>
+    </section>
+
+    <section class="punto">
+      <div class="tit">Baño maría (servicio de comida) <span class="pildora">Más tarde</span></div>
+      <div class="lim">Límite: 63 °C o más · RD 1086/2020, art. 30.2</div>
+      <div class="lectura"><span class="boton secundario paso">−</span><div class="valor vacio">A las 13:00</div><span class="boton secundario paso">+</span></div>
+      <div class="quien">Responsable: Iván</div>
+    </section>
+
+    <section class="punto">
+      <div class="tit">Enfriado: caldo de cocido <span class="pildora aviso">En marcha</span></div>
+      <div class="lim">De 60 °C a 10 °C en menos de 2 horas · RD 1086/2020, art. 30.6</div>
+      <div class="cuenta">Quedan 50 min</div>
+      <div class="quien">Empezó a las 08:10 a 64 °C · última lectura 21 °C a las 09:00</div>
+    </section>
+  </div>
+
+  <section class="tarjeta" style="margin-top:20px">
+    <h2>Limpieza de hoy <small>plantilla del local</small></h2>
+    <div class="tabla-scroll"><table>
+      <thead><tr><th>Zona</th><th>Cuándo</th><th>Quién</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td>Suelos de cocina</td><td>Apertura</td><td>Luis · 07:40</td><td><span class="pildora ok">Firmado</span></td></tr>
+        <tr><td>Plancha y freidoras</td><td>Tras la comida</td><td>—</td><td><span class="pildora">Pendiente</span></td></tr>
+        <tr><td>Tablas y cuchillos de alérgenos</td><td>Tras cada uso</td><td>—</td><td><span class="pildora">Pendiente</span></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+</main>
+</body>
+</html>

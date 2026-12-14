@@ -383,7 +383,8 @@ def servicios(conn: sqlite3.Connection) -> list[dict]:
                                                     "online", "quirofano")}}
             for f in conn.execute(
                 "SELECT id, nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo, exento_iva, activo,"
-                " consentimiento, online, quirofano FROM servicio ORDER BY activo DESC, nombre COLLATE NOCASE")]
+                " consentimiento, online, quirofano, mano_obra_decimas FROM servicio"
+                " ORDER BY activo DESC, nombre COLLATE NOCASE")]
 
 
 def _duracion(v: int) -> int:
@@ -395,6 +396,17 @@ def _duracion(v: int) -> int:
 def _precio(v: int) -> int:
     if isinstance(v, bool) or not isinstance(v, int) or not 0 <= v <= 10_000_000:
         raise DatoNoValido("El precio va de 0 a 100.000 €.")
+    return v
+
+
+def _mano_obra(v: int | None, con_ordenes: bool) -> int | None:
+    """Horas de mano de obra del servicio en décimas de hora (5 = media hora), solo en el taller (T1)."""
+    if v is None:
+        return None
+    if not con_ordenes:
+        raise DatoNoValido("Las horas de mano de obra son del taller: este sector no las lleva.")
+    if isinstance(v, bool) or not isinstance(v, int) or not 1 <= v <= 400:
+        raise DatoNoValido("Las horas de mano de obra van de 0,1 a 40, con un decimal.")
     return v
 
 
@@ -421,19 +433,20 @@ def _quirofano(conn: sqlite3.Connection, quirofano: bool, necesita_sala: bool, o
 def alta_servicio(conn: sqlite3.Connection, nombre: str, duracion_min: int, precio_cent: int,
                   necesita_sala: bool = True, exento_iva: bool = False, consentimiento: str | None = None,
                   consentimientos_validos: list[str] | None = None, online: bool = False,
-                  quirofano: bool = False) -> int:
+                  quirofano: bool = False, mano_obra_decimas: int | None = None, con_ordenes: bool = False) -> int:
     nombre = _texto(nombre, "el nombre", 80)
     _duracion(duracion_min)
     _precio(precio_cent)
+    mano_obra_decimas = _mano_obra(mano_obra_decimas, con_ordenes)
     consentimiento = _consentimiento(consentimiento, consentimientos_validos)
     with transaccion(conn):
         _nombre_libre(conn, "servicio", nombre)
         _quirofano(conn, quirofano, necesita_sala, online)
         return conn.execute(
             "INSERT INTO servicio (nombre, duracion_min, precio_cent, necesita_sala, exento_iva, consentimiento,"
-            " online, quirofano) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            " online, quirofano, mano_obra_decimas) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (nombre, duracion_min, precio_cent, int(bool(necesita_sala)), int(bool(exento_iva)),
-             consentimiento, int(bool(online)), int(bool(quirofano)))).lastrowid
+             consentimiento, int(bool(online)), int(bool(quirofano)), mano_obra_decimas)).lastrowid
 
 
 def cambiar_servicio(conn: sqlite3.Connection, servicio_id: int, nombre: str | None = None,
@@ -441,7 +454,8 @@ def cambiar_servicio(conn: sqlite3.Connection, servicio_id: int, nombre: str | N
                      necesita_sala: bool | None = None, exento_iva: bool | None = None,
                      activo: bool | None = None, consentimiento: str | None = None,
                      consentimientos_validos: list[str] | None = None, online: bool | None = None,
-                     quirofano: bool | None = None) -> None:
+                     quirofano: bool | None = None, mano_obra_decimas: int | None = None,
+                     con_ordenes: bool = False) -> None:
     """Las citas ya dadas guardan su hora de fin y lo cobrado guarda su precio y su IVA: cambiar el servicio solo
     vale para lo nuevo. Si es de quirófano o no (VE3) solo cambia sin citas pendientes."""
     with transaccion(conn):
@@ -465,6 +479,8 @@ def cambiar_servicio(conn: sqlite3.Connection, servicio_id: int, nombre: str | N
             cambios["activo"] = int(bool(activo))
         if online is not None:
             cambios["online"] = int(bool(online))
+        if mano_obra_decimas is not None:  # las órdenes ya abiertas guardan sus horas: solo vale para lo nuevo
+            cambios["mano_obra_decimas"] = _mano_obra(mano_obra_decimas, con_ordenes)
         if consentimiento is not None:  # "" lo quita
             cambios["consentimiento"] = _consentimiento(consentimiento, consentimientos_validos)
         if quirofano is not None and bool(quirofano) != bool(actual["quirofano"]):

@@ -1,84 +1,100 @@
 ---
 tipo: "mapa"
 comunidad: 4
-miembros: 71
-cohesion: 0.08
+miembros: 77
+cohesion: 0.09
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 4 · claude/habilidades · Jefe comercial y Habilidades de los agentes
+# Comunidad 4 · processes/examenes-puestos · D-011 · Construir primero, clientes desde el 15/02/2027 y Jefe comercial
 
-71 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+77 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
 - [[knowledge/agentes/comj|Jefe comercial]]
+- [[CLAUDE|Varios · empresa-ia]]
 - [[claude/habilidades/README|Habilidades de los agentes]]
-- [[knowledge/agentes/pmo|Plan y seguimiento]]
-- [[knowledge/agentes/seg|Coordinación sectorial · Seguros]]
-- [[knowledge/agentes/admj|Administración]]
-- [[knowledge/agentes/ase|Experto en asesorías y despachos]]
+- [[knowledge/comercial/director-comercial|Director comercial]]
 - [[knowledge/agentes/pros|Prospección]]
-- [[knowledge/agentes/README|Agentes de la oficina]]
-- [[knowledge/agentes/conta|Contabilidad y facturación]]
+- [[docs/00-negocio|Negocio]]
+- [[servicios/a-medida/LISTA|Lista de servicios a medida]]
+- [[knowledge/comercial/primera-conversacion/objeciones|Objeciones: qué hay detrás y cómo responder sin presionar]]
+- [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]
+- [[knowledge/comercial/primera-conversacion/README|Kit para la primera conversación con clientes]]
+- [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
 - [[knowledge/agentes/cont|Contenido]]
+- [[knowledge/identidad/voz|Guía de voz]]
 - [[knowledge/agentes/val|Validación]]
+- [[knowledge/identidad/manifiesto|Manifiesto]]
 - [[processes/examenes-puestos/comj/salidas/c1-A|Tres corredurías: por cuál empezar · revisión del 07/12/2026]]
-- [[knowledge/agentes/dec|Registro de decisiones]]
+- [[knowledge/plantillas/diagnostico-rapido|Diagnóstico rápido: una hora en el negocio]]
+- [[docs/26-web-clientes|Web para clientes: estudio de referencias, estructura y textos (F2)]]
+- [[knowledge/identidad/README|Identidad de la empresa]]
 - [[claude/habilidades/hecho-hipotesis-propuesta|Separar hecho, hipótesis y propuesta]]
-- [[knowledge/agentes/fin|Costes]]
-- [[processes/examenes-puestos/seg/salidas/c1-B|Claves del sector · Apertura de siniestros de hogar · Correduría Ejemplo (inventada)]]
-- [[knowledge/agentes/sal|Experto en sanidad privada]]
-- [[knowledge/agentes/fnz|Experto en servicios financieros]]
-- [[knowledge/agentes/logi|Experto en logística]]
+- [[docs/30-inventario-web|Inventario de la web interna (site/) frente a la web para clientes (N5)]]
+- [[knowledge/plantillas/propuesta-una-pagina|Propuesta de una página (taller o centro)]]
+- [[knowledge/comercial/prospeccion|Especialista en prospección]]
+- [[knowledge/comercial/primera-conversacion/guion-30-minutos|Guion de 30 minutos: conversación de validación]]
+- [[knowledge/comercial/hojas/README|Hojas de una página]]
+- [[processes/examenes-puestos/ceo/salidas/c1-B|Encargo «propuesta de diagnóstico para la correduría»: decisión, contrato y plan]]
+- [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]
+- [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
+- [[web/varios/README|Web de Varios (en construcción)]]
+- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
+- [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
+- [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
+- [[knowledge/comercial/hojas/taller|(MARCA) · Programa para talleres mecánicos]]
 - [[claude/habilidades/acta-reunion|Acta de reunión]]
-- [[knowledge/agentes/ind|Experto en industria]]
+- [[processes/examenes-puestos/comj/salidas/c2-B|Guion de entrevista · Jefa de siniestros de Correduría Ejemplo (inventada)]]
 - [[processes/examenes-puestos/pros/salidas/c1-A|Encaje con el cliente ideal: cinco corredurías (datos inventados)]]
+- [[knowledge/metodologias-transversales/README|Metodologías transversales]]
+- [[knowledge/comercial/hojas/clinicas-y-centros|(MARCA) · Programa para clínicas y centros]]
 - [[processes/examenes-puestos/pros/salidas/c3-B|Prospección · Respuesta al encargo de Juan]]
-- [[processes/examenes-puestos/pmo/salidas/c1-B|Seguimiento de la semana 7 · nota del lunes 07/12/2026]]
-- [[processes/examenes-puestos/pmo/salidas/c1-A|Seguimiento del plan · Semana 7]]
-- [[processes/examenes-puestos/pros/salidas/c3-A|Respuesta de Prospección (pros) al encargo de Juan]]
+- [[processes/examenes-puestos/ceo/salidas/c1-A|Encargo: propuesta de diagnóstico para Correduría Ejemplo Levante (inventada)]]
+- [[processes/examenes-puestos/comj/salidas/c2-A|Guion · Primera conversación con la jefa de siniestros de Correduría Ejemplo]]
 - [[processes/examenes-puestos/comj/salidas/c3-A|Correduría Ejemplo (inventada): respuesta al encargo del correo]]
-- [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
 - [[processes/examenes-puestos/pros/salidas/c1-B|Encaje con el cliente ideal: cinco corredurías (datos inventados)]]
-- [[claude/habilidades/mapa-obligaciones|Mapa de obligaciones]]
-- [[claude/habilidades/marca-varios|Voz y formato de Varios]]
+- [[web/varios/MARCA|Marca de la web de Varios (W1)]]
+- [[processes/examenes-puestos/pros/salidas/c3-A|Respuesta de Prospección (pros) al encargo de Juan]]
 - [[processes/examenes-puestos/pros/salidas/c2-B|Correduría Norte (inventada): ficha para la primera llamada]]
-- [[claude/habilidades/decision-registro|Entrada de DECISIONS.md]]
 - [[processes/examenes-puestos/pros/salidas/c2-A|Correduría Norte: ficha para la primera llamada y borrador de correo]]
-- [[claude/habilidades/claves-sector|Claves del sector para un encargo]]
-- [[processes/examenes-puestos/pmo/salidas/c3-B|Seguimiento semana 6 y decisión de alojamiento: borrador para Álvaro]]
 - [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
-- [[processes/examenes-puestos/pmo/salidas/c3-A|Nota para Álvaro · semana 6 y alojamiento]]
+- [[claude/habilidades/marca-varios|Voz y formato de Varios]]
+- [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
 - [[claude/habilidades/plan-con-criterio|Plan con responsables y criterio]]
-- [[processes/examenes-puestos/seg/salidas/c3-B|Respuesta al director de Correduría Ejemplo (inventada) · ¿cobertura en el momento?]]
-- [[processes/examenes-puestos/seg/salidas/c3-A|Respuesta al director de Correduría Ejemplo (inventada) · borrador para Álvaro]]
-- [[claude/habilidades/glosario-sector|Glosario del sector]]
-- [[claude/habilidades/preguntas-profesional|Preguntas para un profesional externo]]
-- [[claude/habilidades/analisis-opciones|Análisis de opciones para decidir]]
+- [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
 - [[claude/habilidades/entrevista-descubrimiento|Entrevista de descubrimiento]]
-- [[processes/examenes-puestos/seg/salidas/c1-A|Claves del sector · Apertura de siniestros de hogar · Correduría Ejemplo]]
+- [[web/README|Web para clientes (borrador)]]
 - [[processes/examenes-puestos/comj/salidas/c1-B|Tres corredurías: orden de prioridad]]
-- [[processes/examenes-puestos/comj/salidas/c3-B|Correo a la directora de Correduría Ejemplo (inventada): borrador alternativo]]
-- [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
-- [[knowledge/plantillas/entrada-decision|Entrada-decision]]
-- [[knowledge/plantillas/ficha-oportunidad|Oportunidad: <empresa> (ejemplo inventado hasta que exista una real)]]
-- [[claude/habilidades/coste-unitario|Coste unitario]]
-- [[processes/examenes-puestos/prop/salidas/c3-B|Propuesta Correduría Ejemplo · cambios pedidos por Álvaro]]
 - [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
-- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
-- [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
-- [[claude/habilidades/raid|Registro RAID]]
-- [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
+- [[knowledge/comercial/primera-conversacion/plantilla-y-comparativa|Plantilla de cada conversación y tabla para comparar]]
+- [[knowledge/plantillas/ficha-oportunidad|Oportunidad: <empresa> (ejemplo inventado hasta que exista una real)]]
+- [[processes/examenes-puestos/comj/salidas/c3-B|Correo a la directora de Correduría Ejemplo (inventada): borrador alternativo]]
 - [[claude/habilidades/icp|Cliente ideal (ICP)]]
-- [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
-- … y 5 más
+- … y 4 más
+
+## Decisiones
+
+- [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]]
+
+## Especialistas
+
+- [[knowledge/comercial/prospeccion|Especialista en prospección]]
 
 ## Habilidades
 
-- [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
-- [[claude/habilidades/icp|Cliente ideal (ICP)]]
-- [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
-- [[claude/habilidades/adr|Decisión de arquitectura]]
 - [[claude/habilidades/financiacion-publica|Financiación pública y ventajas fiscales]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/MOM-TEST|MOM-TEST · The Mom Test (Rob Fitzpatrick): cómo hablar con clientes sin que te mientan]]
+- [[knowledge/grafo/fuentes/MEDDICC|MEDDICC · MEDDIC/MEDDPICC: método de cualificación B2B]]
+- [[knowledge/grafo/fuentes/GOVUK-LENGUAJE-CLARO|GOVUK-LENGUAJE-CLARO · Use clear language (Writing to GOV.UK standards)]]
+- [[knowledge/grafo/fuentes/LEI-VSM|LEI-VSM · Value Stream Mapping (léxico del Lean Enterprise Institute)]]
+- [[knowledge/grafo/fuentes/MINTO-PIRAMIDE|MINTO-PIRAMIDE · The Pyramid Principle (Barbara Minto): la respuesta primero y la estructura situación, complicación, pregunta y respuesta]]
+- [[knowledge/grafo/fuentes/AGILE-MANIFESTO|AGILE-MANIFESTO · Manifesto for Agile Software Development]]
+- [[knowledge/grafo/fuentes/MAILCHIMP-VOZ|MAILCHIMP-VOZ · Voice and Tone · Mailchimp Content Style Guide]]
+- [[knowledge/grafo/fuentes/AEPD-GUIA-COOKIES|AEPD-GUIA-COOKIES · Guía sobre el uso de las cookies]]
+- [[knowledge/grafo/fuentes/LSSI-34-2002|LSSI-34-2002 · Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE)]]

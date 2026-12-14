@@ -8,7 +8,7 @@ version: "consultado 17/11/2026"
 autoridad: "alta"
 vigencia: "vigente"
 estado: "validated"
-citada: 3
+citada: 5
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -25,3 +25,5 @@ tags:
 - [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
 - [[knowledge/agentes/prov|Proveedores]]
 - [[knowledge/procesos/automatizacion|Especialista en automatización]]
+- [[servicios/a-medida/LISTA|Lista de servicios a medida]]
+- [[servicios/a-medida/README|Servicios a medida]]

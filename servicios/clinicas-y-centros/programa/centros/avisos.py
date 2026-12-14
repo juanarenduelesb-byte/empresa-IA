@@ -27,6 +27,23 @@ Reglas:
 - Por correo (B3): cada tipo puede mandarse también por correo a quien tiene correo. Hoy solo existe el modo
   de prueba (`correo.py`): el correo se compone entero y se guarda en la bandeja del programa, sin salir.
 - Generar dos veces el mismo día no duplica nada (cada aviso tiene una clave única).
+
+Taller (T13, TA4). Cuatro tipos más, solo con datos del taller (en los demás centros no hay coches ni órdenes y no
+sale nada). **Nada sale solo**: se preparan igual y recepción los manda con un toque; no pueden ir «también por
+correo» automático (lo impide la base, migración 0044). Van al dueño actual del coche (el cliente de la ficha) o al
+cliente de la orden o de la factura.
+- ITV (`itv`) y revisión (`revision_coche`): desde `dias` antes (30, el mismo plazo con el que avisa la ficha,
+  `vehiculos.AVISO_DIAS`) hasta el mismo día de la fecha apuntada a mano en la ficha del coche. Uno por fecha: si se
+  apunta otra, otro aviso. Ni a coches de baja ni a los que están ahora en el taller (orden abierta). Son
+  comerciales: solo a quien tiene `acepta_comunicaciones` (hipótesis para el abogado; la ITV no la hace el taller).
+- Coche listo (`coche_listo`): al pasar la orden a «listo» (`orden_taller.cambiar_estado`) y, si se enciende con
+  coches ya listos, el primer día que se generen. Uno por cada vez que pasa a «listo». Pide que traiga el resguardo
+  de depósito, que hace falta para retirar el coche (RD 1457/1986, art. 14.7.2). Parte del servicio. Avisar al
+  cliente de que está reparado es lo que hace correr los tres días hábiles de la estancia (art. 15.2): eso se apunta
+  en la orden («Avisos al cliente», `garantia_taller.avisar`), no aquí, porque solo recepción sabe si se lo dijo.
+- Factura sin cobrar (`factura_sin_cobrar`): la factura del taller vigente al cliente con algo pendiente
+  (`factura_taller.pendiente`), a los `dias` (7) de su fecha y otra vez cada `dias`. La de la aseguradora en un
+  siniestro con dos facturas no se le reclama al cliente. Parte del servicio.
 """
 
 from __future__ import annotations
@@ -40,7 +57,9 @@ from . import revisiones
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 
-TIPOS = ("recordatorio", "cumpleanos", "sin_venir", "resena", "sin_cobrar", "revision")
+TIPOS = ("recordatorio", "cumpleanos", "sin_venir", "resena", "sin_cobrar", "revision",
+         "itv", "revision_coche", "coche_listo", "factura_sin_cobrar")
+TIPOS_TALLER = ("itv", "revision_coche", "coche_listo", "factura_sin_cobrar")  # T13: solo a mano, nunca solos
 ESTADOS = ("preparado", "hecho_a_mano", "descartado", "enviado")
 DIAS_SIN_COBRAR = 90  # más atrás no se reclama desde aquí
 
@@ -56,6 +75,15 @@ TEXTOS = {
                   "({servicio}, {importe}). Puedes pagarlo en tu próxima visita o escribirnos y te decimos cómo.",
     "revision": "Hola, {nombre}. Hacia el {dia} te toca la revisión en {centro}. Escríbenos o llámanos y te "
                 "damos hora.",
+    "itv": "Hola, {nombre}. La ITV de tu {coche} ({matricula}) caduca el {dia}. Si quieres, en {centro} lo "
+           "revisamos antes: escríbenos o llámanos y te damos hora.",
+    "revision_coche": "Hola, {nombre}. Hacia el {dia} le toca la revisión a tu {coche} ({matricula}). Escríbenos o "
+                      "llámanos y te damos hora en {centro}.",
+    "coche_listo": "Hola, {nombre}. Tu {coche} ({matricula}) ya está listo en {centro}. Cuando vengas a recogerlo, "
+                   "trae el resguardo de depósito, por favor.",
+    "factura_sin_cobrar": "Hola, {nombre}. En {centro} nos consta pendiente de pago {importe} de la factura "
+                          "{factura} del {dia} ({coche}, {matricula}). Puedes pagarla en el taller o escribirnos y "
+                          "te decimos cómo.",
 }
 HUECOS = {
     "recordatorio": ("nombre", "centro", "servicio", "hora", "dia", "videollamada"),
@@ -64,8 +92,12 @@ HUECOS = {
     "resena": ("nombre", "centro", "enlace"),
     "sin_cobrar": ("nombre", "centro", "dia", "servicio", "importe"),
     "revision": ("nombre", "centro", "dia", "profesional"),
+    "itv": ("nombre", "centro", "dia", "coche", "matricula"),
+    "revision_coche": ("nombre", "centro", "dia", "coche", "matricula"),
+    "coche_listo": ("nombre", "centro", "coche", "matricula", "orden"),
+    "factura_sin_cobrar": ("nombre", "centro", "dia", "coche", "matricula", "factura", "importe"),
 }
-CON_DIAS = ("sin_venir", "resena", "sin_cobrar", "revision")
+CON_DIAS = ("sin_venir", "resena", "sin_cobrar", "revision", "itv", "revision_coche", "factura_sin_cobrar")
 _HUECO = re.compile(r"\{([^{}]*)\}")
 
 
@@ -96,11 +128,13 @@ def validar_texto(tipo: str, texto: str) -> str:
     return texto
 
 
-def config(conn: sqlite3.Connection) -> list[dict]:
+def config(conn: sqlite3.Connection, taller: bool | None = None) -> list[dict]:
+    """Los tipos de aviso con su estado. `taller=False` quita los del taller y `True` los deja (None: todos)."""
     return [{**dict(f), "activo": bool(f["activo"]), "por_correo": bool(f["por_correo"]),
-             "texto_programa": TEXTOS[f["tipo"]],
+             "texto_programa": TEXTOS[f["tipo"]], "solo_a_mano": f["tipo"] in TIPOS_TALLER,
              "texto_actual": f["texto"] or TEXTOS[f["tipo"]], "huecos": list(HUECOS[f["tipo"]])}
-            for f in conn.execute("SELECT * FROM aviso_config ORDER BY tipo")]
+            for f in conn.execute("SELECT * FROM aviso_config ORDER BY tipo")
+            if taller is not False or f["tipo"] not in TIPOS_TALLER]
 
 
 def cambiar_texto(conn: sqlite3.Connection, tipo: str, texto: str | None) -> None:
@@ -147,11 +181,15 @@ def cambiar_config(conn: sqlite3.Connection, tipo: str, activo: bool | None = No
             if tipo != "resena":
                 raise DatoNoValido("Solo la petición de reseña lleva enlace.")
             conn.execute("UPDATE aviso_config SET enlace = ? WHERE tipo = 'resena'", (validar_enlace(enlace),))
+        if por_correo and tipo in TIPOS_TALLER:
+            raise DatoNoValido("Los avisos del taller no salen solos: se preparan y recepción los manda con un toque "
+                               "(por WhatsApp o, uno a uno, por correo).")
         if por_correo is not None:
             conn.execute("UPDATE aviso_config SET por_correo = ? WHERE tipo = ?", (int(bool(por_correo)), tipo))
         if dias is not None:
             if tipo not in CON_DIAS:
-                raise DatoNoValido("Solo «sin venir», «reseña», «sin cobrar» y «revisión» tienen días.")
+                raise DatoNoValido("Solo «sin venir», «reseña», «sin cobrar», las revisiones, la ITV y las "
+                                   "facturas sin cobrar tienen días.")
             if isinstance(dias, bool) or not 1 <= dias <= 730:
                 raise DatoNoValido("Los días van de 1 a 730.")
             conn.execute("UPDATE aviso_config SET dias = ? WHERE tipo = ?", (dias, tipo))
@@ -181,15 +219,16 @@ def _cumple_hoy(nacimiento: str | None, hoy: date) -> bool:
     return (n.month, n.day) == (2, 29) and not calendar.isleap(hoy.year) and (hoy.month, hoy.day) == (2, 28)
 
 
-def _preparar(conn, tipo, clave, cliente, para_dia, texto, cita_id=None) -> int | None:
+def _preparar(conn, tipo, clave, cliente, para_dia, texto, cita_id=None, orden_id=None, vehiculo_id=None,
+              factura_id=None) -> int | None:
     contacto = _contacto(cliente)
     if contacto is None:
         return None
     cur = conn.execute(
-        "INSERT OR IGNORE INTO aviso (tipo, clave, cliente_id, cita_id, para_dia, canal, destino, texto, generado_en)"
-        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT OR IGNORE INTO aviso (tipo, clave, cliente_id, cita_id, para_dia, canal, destino, texto, generado_en,"
+        " orden_id, vehiculo_id, factura_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (tipo, clave, cliente["id"], cita_id, para_dia, contacto[0], contacto[1], texto,
-         datetime.now().isoformat(timespec="seconds")),
+         datetime.now().isoformat(timespec="seconds"), orden_id, vehiculo_id, factura_id),
     )
     return cur.lastrowid if cur.rowcount == 1 else None
 
@@ -274,7 +313,90 @@ def generar(conn: sqlite3.Connection, hoy: date) -> list[int]:
                     "nombre": c["nombre"], "centro": nombre_centro, "dia": f"{d[8:10]}/{d[5:7]}/{d[:4]}",
                     "profesional": c["con_persona"] or ""})
                 nuevos.append(_preparar(conn, "revision", f"revision:{c['revision_id']}", c, dia, texto))
+
+        nuevos += _generar_taller(conn, activos, nombre_centro, hoy)
     return [n for n in nuevos if n is not None]
+
+
+# --- Taller (T13, TA4) ---------------------------------------------------------------------------------------------
+
+def _es(iso: str) -> str:
+    return f"{iso[8:10]}/{iso[5:7]}/{iso[:4]}"
+
+
+def _coche(v) -> dict[str, str]:
+    return {"coche": " ".join(x for x in (v["marca"], v["modelo"]) if x) or "coche",
+            "matricula": v["matricula"] or v["bastidor"] or "sin matrícula"}
+
+
+def _generar_taller(conn: sqlite3.Connection, activos: dict, nombre_centro: str, hoy: date) -> list[int | None]:
+    """ITV y revisión por coche, coche listo y facturas del taller sin cobrar (dentro de la transacción de
+    `generar`)."""
+    dia = hoy.isoformat()
+    nuevos: list[int | None] = []
+    for tipo, campo in (("itv", "proxima_itv"), ("revision_coche", "proxima_revision")):
+        if tipo not in activos:
+            continue
+        hasta = (hoy + timedelta(days=activos[tipo]["dias"] or 30)).isoformat()
+        for c in conn.execute(
+            f"SELECT v.id AS vehiculo_id, v.{campo} AS fecha, v.marca, v.modelo, v.matricula, v.bastidor, cl.*"
+            " FROM vehiculo v JOIN cliente cl ON cl.id = v.cliente_id"
+            f" WHERE v.baja IS NULL AND v.{campo} IS NOT NULL AND v.{campo} >= ? AND v.{campo} <= ?"
+            " AND cl.acepta_comunicaciones = 1"
+            " AND NOT EXISTS (SELECT 1 FROM orden o WHERE o.vehiculo_id = v.id"
+            "                 AND o.estado NOT IN ('entregado', 'anulada'))"
+            " ORDER BY v.id", (dia, hasta)
+        ).fetchall():
+            texto = _texto(activos, tipo, {"nombre": c["nombre"], "centro": nombre_centro, "dia": _es(c["fecha"]),
+                                           **_coche(c)})
+            nuevos.append(_preparar(conn, tipo, f"{tipo}:{c['vehiculo_id']}:{c['fecha']}", c, dia, texto,
+                                    vehiculo_id=c["vehiculo_id"]))
+    if "coche_listo" in activos:
+        for o in conn.execute("SELECT id FROM orden WHERE estado = 'listo' ORDER BY id").fetchall():
+            nuevos.append(_coche_listo(conn, activos, nombre_centro, o["id"], dia))
+    if "factura_sin_cobrar" in activos:
+        from . import factura_taller  # factura_taller → facturacion → …; aquí, para no hacer un ciclo
+        cada = activos["factura_sin_cobrar"]["dias"] or 7
+        for f in factura_taller.sin_cobrar(conn):
+            if f["para"] == "aseguradora":
+                continue
+            pasados = (hoy - date.fromisoformat(f["fecha"])).days
+            if pasados < cada:
+                continue
+            tanda = pasados // cada  # a los `cada` días, y otra vez cada `cada` (o el primer día que se abra)
+            c = conn.execute("SELECT * FROM cliente WHERE id = ?", (f["cliente_id"],)).fetchone()
+            texto = _texto(activos, "factura_sin_cobrar", {
+                "nombre": c["nombre"], "centro": nombre_centro, "dia": _es(f["fecha"]), "factura": f["codigo"],
+                "importe": euros(f["pendiente_cent"]), "coche": f["coche"], "matricula": f["matricula"]})
+            nuevos.append(_preparar(conn, "factura_sin_cobrar", f"factura_sin_cobrar:{f['factura_id']}:{tanda}", c, dia,
+                                    texto, orden_id=f["orden_id"], vehiculo_id=f["vehiculo_id"],
+                                    factura_id=f["factura_id"]))
+    return nuevos
+
+
+def _coche_listo(conn: sqlite3.Connection, activos: dict, nombre_centro: str, orden_id: int, dia: str) -> int | None:
+    o = conn.execute(
+        "SELECT o.id AS orden_id, o.numero, o.vehiculo_id, v.marca, v.modelo, v.matricula, v.bastidor,"
+        " (SELECT MAX(e.id) FROM orden_estado e WHERE e.orden_id = o.id AND e.hasta = 'listo') AS paso, cl.*"
+        " FROM orden o JOIN vehiculo v ON v.id = o.vehiculo_id JOIN cliente cl ON cl.id = o.cliente_id"
+        " WHERE o.id = ? AND o.estado = 'listo'", (orden_id,)).fetchone()
+    if o is None or o["paso"] is None:
+        return None
+    texto = _texto(activos, "coche_listo", {"nombre": o["nombre"], "centro": nombre_centro, "orden": o["numero"],
+                                            **_coche(o)})
+    return _preparar(conn, "coche_listo", f"coche_listo:{o['orden_id']}:{o['paso']}", o, dia, texto,
+                     orden_id=o["orden_id"], vehiculo_id=o["vehiculo_id"])
+
+
+def coche_listo(conn: sqlite3.Connection, orden_id: int, hoy: date) -> int | None:
+    """T13: la orden acaba de pasar a «listo». Si el aviso está encendido, lo prepara ya (no espera a la tanda del
+    reloj). Lo llama `orden_taller.cambiar_estado` dentro de su transacción. Devuelve el id del aviso o None."""
+    activos = {f["tipo"]: f for f in conn.execute(
+        "SELECT * FROM aviso_config WHERE activo = 1 AND tipo = 'coche_listo'")}
+    if not activos:
+        return None
+    centro = conn.execute("SELECT nombre FROM centro").fetchone()
+    return _coche_listo(conn, activos, centro["nombre"], orden_id, hoy.isoformat())
 
 
 def euros(cent: int) -> str:
@@ -307,7 +429,8 @@ def del_dia(conn: sqlite3.Connection, dia: str, estado: str | None = None) -> li
         filtro, args = " AND a.estado = ?", [dia, estado]
     return [dict(f) for f in conn.execute(
         "SELECT a.id, a.tipo, a.cliente_id, TRIM(c.nombre || ' ' || IFNULL(c.apellidos, '')) AS cliente, a.cita_id,"
-        " a.canal, a.destino, a.texto, a.estado, a.resuelto_en, c.telefono, c.email FROM aviso a"
+        " a.canal, a.destino, a.texto, a.estado, a.resuelto_en, c.telefono, c.email, a.orden_id, a.vehiculo_id,"
+        " a.factura_id FROM aviso a"
         " JOIN cliente c ON c.id = a.cliente_id"
         " WHERE a.para_dia = ?" + filtro + " ORDER BY a.tipo, a.id", args)]
 

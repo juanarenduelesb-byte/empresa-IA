@@ -84,7 +84,21 @@ def _valor_json(v):
     return v
 
 
-def _hojas(conn: sqlite3.Connection, ficha_etiquetas: dict[str, str], con_animales: bool = False) -> dict[str, bytes]:
+def hoja_partidas(conn: sqlite3.Connection) -> bytes:
+    """Reformas (R1, RE8): el banco de precios con los títulos que entiende la importación de partidas, para
+    llevárselo a Excel o a otro programa y volver a cargarlo. Importes sin IVA."""
+    return _csv(
+        ["Código", "Capítulo", "Descripción", "Unidad", "Precio sin IVA", "Mano de obra", "Material", "Maquinaria",
+         "Subcontrata", "De baja"],
+        ([f["codigo"], f["capitulo"], f["descripcion"], f["unidad"], _euros(f["precio_cent"])]
+         + [None if f[k] is None else _euros(f[k]) for k in ("mano_obra_cent", "material_cent", "maquinaria_cent",
+                                                              "subcontrata_cent")]
+         + ["no" if f["activa"] else "sí"]
+         for f in conn.execute("SELECT * FROM partida ORDER BY capitulo IS NULL, capitulo, codigo")))
+
+
+def _hojas(conn: sqlite3.Connection, ficha_etiquetas: dict[str, str], con_animales: bool = False,
+           con_vehiculos: bool = False, con_obras: bool = False) -> dict[str, bytes]:
     hojas = {}
     claves_ficha = list(ficha_etiquetas)
     filas = []
@@ -138,6 +152,35 @@ def _hojas(conn: sqlite3.Connection, ficha_etiquetas: dict[str, str], con_animal
              "SELECT t.numero, t.fecha, t.anulado, c.nombre AS cn, c.apellidos AS ca, l.*, p.nombre AS pn"
              " FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id LEFT JOIN cliente c ON c.id = t.cliente_id"
              " LEFT JOIN persona p ON p.id = l.persona_id ORDER BY t.fecha, t.id, l.id")))
+    if con_vehiculos:  # taller (T2): con los títulos que entiende la importación de vehículos
+        from .vehiculos import BAJAS, COMBUSTIBLES
+
+        hojas["vehiculos.csv"] = _csv(
+            ["Propietario", "Teléfono", "Matrícula", "Bastidor", "Marca", "Modelo", "Versión", "Combustible", "Año",
+             "Color", "Kilómetros", "Próxima ITV", "Próxima revisión", "Notas", "Baja"],
+            ([f"{v['cn']} {v['ca'] or ''}".strip(), v["telefono"], v["matricula"], v["bastidor"], v["marca"],
+              v["modelo"], v["version"], COMBUSTIBLES.get(v["combustible"], ""), v["anio"], v["color"], v["km"],
+              _fecha(v["proxima_itv"]), _fecha(v["proxima_revision"]), v["notas"], BAJAS.get(v["baja"], "")]
+             for v in conn.execute(
+                 "SELECT v.*, c.nombre AS cn, c.apellidos AS ca, c.telefono,"
+                 " (SELECT k.km FROM vehiculo_km k WHERE k.vehiculo_id = v.id AND NOT EXISTS"
+                 "  (SELECT 1 FROM vehiculo_km x WHERE x.corrige_id = k.id) ORDER BY k.fecha DESC, k.id DESC LIMIT 1)"
+                 " AS km FROM vehiculo v JOIN cliente c ON c.id = v.cliente_id ORDER BY v.id")))
+    if con_obras:  # reformas (R1): banco de precios (se vuelve a cargar) y obras
+        from .obras import ESTADOS, TIPOS
+
+        hojas["partidas.csv"] = hoja_partidas(conn)
+        hojas["obras.csv"] = _csv(
+            ["Número", "Cliente", "Teléfono", "Obra", "Dirección", "Código postal", "Municipio", "Tipo",
+             "Vivienda terminada", "Estado", "Inicio", "Fin previsto", "Fin real", "Jefe de obra", "Notas"],
+            ([o["numero"], f"{o['cn']} {o['ca'] or ''}".strip(), o["telefono"], o["nombre"], o["direccion"],
+              o["codigo_postal"], o["municipio"], TIPOS[o["tipo"]],
+              _fecha(o["vivienda_terminada"]) if o["vivienda_terminada"] and len(o["vivienda_terminada"]) > 4
+              else o["vivienda_terminada"], ESTADOS[o["estado"]], _fecha(o["inicio"]), _fecha(o["fin_previsto"]),
+              _fecha(o["fin_real"]), o["jefe"], o["notas"]]
+             for o in conn.execute(
+                 "SELECT o.*, c.nombre AS cn, c.apellidos AS ca, c.telefono, j.nombre AS jefe FROM obra o"
+                 " JOIN cliente c ON c.id = o.cliente_id LEFT JOIN persona j ON j.id = o.jefe_id ORDER BY o.id")))
     return hojas
 
 
@@ -149,7 +192,7 @@ Hojas para abrir con Excel, Numbers o LibreOffice (separadas por punto y coma):
   productos.csv  Productos, precio y stock.
   bonos.csv      Bonos con las sesiones usadas y las que quedan.
   citas.csv      Todas las citas{animal}.
-  ventas.csv     Lo cobrado, línea a línea (las facturas, en Caja › Facturas › Libro de facturas).
+  ventas.csv     Lo cobrado, línea a línea (las facturas, en Caja › Facturas › Libro de facturas).{vehiculos}{obras}
 Las de clientes, servicios, productos y bonos se pueden volver a cargar en Gestión › Importar y exportar;
 las citas que aún no han pasado, como «Citas futuras», y las ventas, como «Historial de ventas».
 
@@ -167,7 +210,8 @@ seguro y bórralo cuando ya no haga falta.
 
 def exportar(conn: sqlite3.Connection, persona_id: int, carpeta_archivos: Path | None = None,
              ficha_etiquetas: dict[str, str] | None = None, sensibles: bool = False,
-             ahora: datetime | None = None, con_animales: bool = False) -> tuple[str, bytes]:
+             ahora: datetime | None = None, con_animales: bool = False,
+             con_vehiculos: bool = False, con_obras: bool = False) -> tuple[str, bytes]:
     """Devuelve (nombre del archivo, bytes del ZIP) y apunta la exportación."""
     ahora = ahora or _ahora()
     centro = conn.execute("SELECT * FROM centro WHERE id = 1").fetchone()
@@ -176,7 +220,7 @@ def exportar(conn: sqlite3.Connection, persona_id: int, carpeta_archivos: Path |
     datos = {"formato": FORMATO, "version_base": version(conn), "exportado": ahora.isoformat(), "tablas": {}}
     zbuf = io.BytesIO()
     with zipfile.ZipFile(zbuf, "w", zipfile.ZIP_DEFLATED) as z:
-        for nombre, contenido in _hojas(conn, ficha_etiquetas or {}, con_animales).items():
+        for nombre, contenido in _hojas(conn, ficha_etiquetas or {}, con_animales, con_vehiculos, con_obras).items():
             z.writestr(nombre, contenido)
         for t in tablas(conn):
             cols = _columnas(conn, t)
@@ -198,7 +242,12 @@ def exportar(conn: sqlite3.Connection, persona_id: int, carpeta_archivos: Path |
             cuando=ahora.strftime("%d/%m/%Y a las %H:%M"), quien=quien["nombre"] if quien else "",
             clientes=n_clientes, formato=FORMATO, version=version(conn),
             salud=" y de salud" if sensibles else "",
-            animal=", con el animal de cada una" if con_animales else "").replace("\n", "\r\n"))
+            animal=", con el animal de cada una" if con_animales else "",
+            vehiculos=("\n  vehiculos.csv  Vehículos con su dueño y sus últimos kilómetros (se vuelven a cargar"
+                       " como «Vehículos»)." if con_vehiculos else ""),
+            obras=("\n  partidas.csv   Banco de precios con su descompuesto, sin IVA (se vuelve a cargar como «Partidas"
+                   " del banco de precios»).\n  obras.csv      Obras con su cliente, dirección, tipo, estado y fechas."
+                   if con_obras else "")).replace("\n", "\r\n"))
     contenido = zbuf.getvalue()
     conn.execute("INSERT INTO exportacion (persona_id, momento, tamano, clientes) VALUES (?, ?, ?, ?)",
                  (persona_id, ahora.isoformat(), len(contenido), n_clientes))

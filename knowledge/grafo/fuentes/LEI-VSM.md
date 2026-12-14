@@ -8,7 +8,7 @@ version: "consultado 26/11/2026"
 autoridad: "alta"
 vigencia: "vigente"
 estado: "draft"
-citada: 2
+citada: 4
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -22,5 +22,7 @@ tags:
 
 ## Citada en
 
+- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]]
 - [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
+- [[knowledge/plantillas/diagnostico-rapido|Diagnóstico rápido: una hora en el negocio]]
 - [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]

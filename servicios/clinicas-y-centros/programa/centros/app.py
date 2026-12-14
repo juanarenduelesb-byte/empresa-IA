@@ -18,7 +18,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, Header, Request
+from fastapi import Depends, FastAPI, Header, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -29,6 +29,7 @@ from . import (
     animales,
     archivos,
     avisos,
+    banco_precios,
     caja,
     certificados,
     cifrado,
@@ -44,21 +45,35 @@ from . import (
     ejercicios,
     espera,
     exportar,
+    factura_taller,
     facturacion,
     formulas,
+    garantia_taller,
     gastos,
     historia,
+    hoy_taller,
     importar,
     informes,
+    mecanico_taller,
     nutricion,
+    obras,
+    ocultas_taller,
     odontograma,
+    orden_taller,
     perfiles,
     planes,
+    presupuesto_taller,
     qr,
+    recambios_taller,
+    recepcion,
     revisiones,
+    sepa_esquema,
     sesiones,
+    siniestro_taller,
     stock,
+    tablero_taller,
     tareas,
+    vehiculos,
     verifactu,
     videollamada,
 )
@@ -102,6 +117,11 @@ class Sesion:
     nombre: str
     rol: str
     ultimo_uso: float
+    pantalla: bool = False  # T6: la pantalla grande del taller, que solo lee el tablero (sin nombres ni importes)
+
+
+# Lo único que puede pedir la sesión de la pantalla grande del taller (T6).
+RUTAS_PANTALLA = {("GET", "/api/taller/pantalla")}
 
 
 @dataclass
@@ -251,6 +271,17 @@ class MandatoNuevo(_Entrada):
 class CuotaAlta(_Entrada):
     tarifa_id: int
     desde: str = Field(max_length=10)
+    importe_cent: int | None = None  # precio especial (F3): solo dirección, con motivo
+    motivo_especial: str | None = Field(default=None, max_length=120)
+
+
+class ReciboDevuelto(_Entrada):
+    motivo: str = Field(max_length=4)
+    nota: str | None = Field(default=None, max_length=200)
+
+
+class CobroDeuda(_Entrada):
+    forma: str = Field(max_length=20)
 
 
 class CuotaBaja(_Entrada):
@@ -474,6 +505,358 @@ class AnimalDatos(_Entrada):
     baja: str | None = Field(default=None, max_length=20)  # solo al cambiar: motivo, o vacío para volver
 
 
+class VehiculoDatos(_Entrada):
+    matricula: str | None = Field(default=None, max_length=20)
+    bastidor: str | None = Field(default=None, max_length=30)
+    marca: str | None = Field(default=None, max_length=40)
+    modelo: str | None = Field(default=None, max_length=60)
+    version: str | None = Field(default=None, max_length=60)
+    combustible: str | None = Field(default=None, max_length=20)
+    anio: int | None = None
+    color: str | None = Field(default=None, max_length=40)
+    proxima_itv: str | None = Field(default=None, max_length=10)
+    proxima_revision: str | None = Field(default=None, max_length=10)
+    notas: str | None = Field(default=None, max_length=1000)
+    industrial: bool | None = None  # T10: art. 16.2 del RD 1457/1986 (garantía de los industriales)
+    km: int | None = None  # solo al dar de alta: primera lectura
+    baja: str | None = Field(default=None, max_length=20)  # solo al cambiar: motivo, o vacío para volver
+
+
+class ObraDatos(_Entrada):
+    """Reformas (R1, RE10): datos de una obra. Al cambiar, solo lo que venga."""
+    nombre: str | None = Field(default=None, max_length=200)
+    direccion: str | None = Field(default=None, max_length=300)
+    codigo_postal: str | None = Field(default=None, max_length=10)
+    municipio: str | None = Field(default=None, max_length=120)
+    tipo: str | None = Field(default=None, max_length=30)
+    vivienda_terminada: str | None = Field(default=None, max_length=12)
+    inicio: str | None = Field(default=None, max_length=10)
+    fin_previsto: str | None = Field(default=None, max_length=10)
+    fin_real: str | None = Field(default=None, max_length=10)
+    jefe_id: int | None = None
+    notas: str | None = Field(default=None, max_length=1000)
+
+
+class EstadoObra(_Entrada):
+    estado: str = Field(max_length=20)
+    nota: str | None = Field(default=None, max_length=300)
+    fecha: str | None = Field(default=None, max_length=10)
+
+
+class PartidaDatos(_Entrada):
+    """Reformas (R1, RE8): una partida del banco de precios, en céntimos y sin IVA. Al cambiar, solo lo que venga."""
+    codigo: str | None = Field(default=None, max_length=40)
+    capitulo: str | None = Field(default=None, max_length=120)
+    descripcion: str | None = Field(default=None, max_length=600)
+    unidad: str | None = Field(default=None, max_length=20)
+    precio_cent: int | None = None
+    mano_obra_cent: int | None = None
+    material_cent: int | None = None
+    maquinaria_cent: int | None = None
+    subcontrata_cent: int | None = None
+    activa: bool | None = None
+
+
+class KmNuevo(_Entrada):
+    km: int
+    fecha: str | None = Field(default=None, max_length=10)
+    nota: str | None = Field(default=None, max_length=300)
+    corrige_id: int | None = None
+
+
+class RecepcionNueva(_Entrada):
+    km: int
+    combustible: int | None = Field(default=None, ge=0, le=4)
+    motivo: str = Field(max_length=1000)
+    entrega_prevista: str | None = Field(default=None, max_length=16)
+    nota_km: str | None = Field(default=None, max_length=300)
+    cita_id: int | None = None
+
+
+class RecepcionCambio(_Entrada):
+    km: int | None = None
+    nota_km: str | None = Field(default=None, max_length=300)
+    combustible: int | None = Field(default=None, ge=0, le=4)
+    motivo: str | None = Field(default=None, max_length=1000)
+    entrega_prevista: str | None = Field(default=None, max_length=16)
+    objetos: str | None = Field(default=None, max_length=500)
+    observaciones: str | None = Field(default=None, max_length=2000)
+
+
+class PuntoMarca(_Entrada):
+    resultado: Literal["bien", "vigilar", "cambiar"] | None = None
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class FotoOrden(_Entrada):
+    contenido_base64: str = Field(max_length=12 * 1024 * 1024)
+    zona: str | None = Field(default=None, max_length=60)
+    nota: str | None = Field(default=None, max_length=300)
+    recepcion_punto_id: int | None = None
+
+
+class FirmaRecepcion(_Entrada):
+    firma_png_base64: str | None = Field(default=None, max_length=500_000)
+    sin_firma_motivo: str | None = Field(default=None, max_length=300)
+
+
+class PuntoAlPresupuesto(_Entrada):
+    servicio_id: int | None = None
+    descripcion: str | None = Field(default=None, max_length=300)
+    mano_obra_decimas: int | None = Field(default=None, ge=1, le=400)
+    precio_cent: int | None = Field(default=None, ge=0, le=100_000_000)
+
+
+class TrabajoNuevo(_Entrada):
+    tipo: Literal["mano_obra", "pieza"] = "mano_obra"
+    servicio_id: int | None = None
+    producto_id: int | None = None
+    descripcion: str | None = Field(default=None, max_length=300)
+    mano_obra_decimas: int | None = Field(default=None, ge=1, le=400)
+    cantidad: int = Field(default=1, ge=1, le=999)
+    precio_unit_cent: int | None = Field(default=None, ge=0, le=100_000_000)
+
+
+class PresupuestoNuevo(_Entrada):
+    firma_taller_png_base64: str = Field(max_length=500_000)
+    entrega_dias_habiles: int = Field(ge=0, le=120)
+    validez_dias_habiles: int = Field(default=12, ge=1, le=120)
+    cliente_domicilio: str | None = Field(default=None, max_length=300)
+
+
+class AceptarPresupuesto(_Entrada):
+    firma_png_base64: str = Field(max_length=500_000)
+    firmante_nombre: str = Field(max_length=120)
+    autorizado: bool = False
+    trabajos: list[int] | None = Field(default=None, max_length=200)  # aceptación por partes (TA8); sin lista, todo
+
+
+class RechazarPresupuesto(_Entrada):
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class RenunciaPresupuesto(_Entrada):
+    encargo: str = Field(max_length=1000)
+    firmante_nombre: str = Field(max_length=120)
+    autorizado: bool = False
+    firma_png_base64: str = Field(max_length=500_000)
+
+
+class ResguardoNuevo(_Entrada):
+    finalidad: Literal["presupuesto", "reparacion"]
+    entrega_prevista: str = Field(max_length=16)
+    firma_taller_png_base64: str = Field(max_length=500_000)
+    cliente_domicilio: str | None = Field(default=None, max_length=300)
+
+
+class ResponsableOrden(_Entrada):
+    persona_id: int | None = None
+
+
+class NuevoProveedor(_Entrada):
+    nombre: str = Field(max_length=120)
+    nif: str | None = Field(default=None, max_length=20)
+    telefono: str | None = Field(default=None, max_length=30)
+    email: str | None = Field(default=None, max_length=200)
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class NuevaOculta(_Entrada):
+    descripcion: str = Field(max_length=300)
+    importe_cent: int = Field(ge=0, le=100_000_000)
+    tipo: Literal["mano_obra", "pieza"] = "mano_obra"
+    mano_obra_decimas: int | None = Field(default=None, ge=1, le=400)
+    cantidad: int = Field(default=1, ge=1, le=999)
+
+
+class AvisoOculta(_Entrada):
+    medio: Literal["en_persona", "telefono", "correo", "mensaje"]
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class RespuestaOculta(_Entrada):
+    acepta: bool
+    quien: str = Field(max_length=120)
+    medio: Literal["en_persona", "telefono", "correo", "mensaje"]
+    nota: str | None = Field(default=None, max_length=300)
+    firma_base64: str | None = Field(default=None, max_length=2_000_000)
+
+
+class TrabajoGarantia(_Entrada):
+    de_orden_id: int
+    descripcion: str = Field(max_length=280)
+    motivo: str = Field(max_length=300)
+    tipo: Literal["mano_obra", "pieza"] = "mano_obra"
+    mano_obra_decimas: int | None = Field(default=None, ge=1, le=400)
+    cantidad: int = Field(default=1, ge=1, le=999)
+
+
+class AvisoCliente(_Entrada):
+    motivo: Literal["decidir", "recoger"]
+    medio: Literal["en_persona", "telefono", "correo", "mensaje"]
+    nota: str | None = Field(default=None, max_length=300)
+    bajo_custodia: bool = True  # T10: art. 15.2, la estancia solo con el coche bajo custodia del taller
+
+
+class GarantiaPieza(_Entrada):
+    meses: int | None = Field(default=None, ge=1, le=240)
+    km: int | None = Field(default=None, ge=1, le=2_000_000)
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class CargoFactura(_Entrada):
+    tipo: Literal["estancia", "otro"] = "otro"
+    descripcion: str | None = Field(default=None, max_length=200)
+    importe_cent: int | None = Field(default=None, ge=1, le=100_000_000)
+
+
+class FacturaTaller(_Entrada):
+    """T11 (TA12): la factura de la orden. RD 1457/1986, art. 15.1 (firmada y desglosada) y 9.5 (piezas sustituidas)."""
+    firma_taller_png_base64: str = Field(max_length=500_000)
+    piezas_sustituidas: Literal["entregadas", "no_las_quiere", "no_hay"]
+    piezas_quien: str | None = Field(default=None, max_length=120)
+    tipo: Literal["simplificada", "completa"] = "simplificada"
+    destinatario: "DestinatarioEntrada | None" = None  # definida más abajo, con la factura de la caja
+    cargos: list[CargoFactura] = Field(default_factory=list, max_length=10)
+
+
+class CobroFacturaTaller(_Entrada):
+    """T13: el cobro de una factura del taller, en una o varias formas de pago (nunca más de lo que falta)."""
+    pagos: list[PagoEntrada] = Field(min_length=1, max_length=5)
+    nota: str | None = Field(default=None, max_length=200)
+
+
+class ProcedenciaPieza(_Entrada):
+    """T11: conformidad escrita del cliente para una pieza que no es nueva (RD 1457/1986, art. 9.1)."""
+    procedencia: Literal["reacondicionada", "reconstruida", "usada", "no_especifica"]
+    motivo: Literal["urgencia", "descatalogada", "otra"] | None = None
+    afecta_seguridad: bool = False
+    origen: str = Field(max_length=300)
+    garantia: str | None = Field(default=None, max_length=300)
+    registro_especial: str | None = Field(default=None, max_length=60)
+    firmante_nombre: str = Field(max_length=120)
+    firma_png_base64: str = Field(max_length=500_000)
+
+
+class AjustesTaller(_Entrada):
+    garantia_meses: int | None = Field(default=None, ge=1, le=120)
+    garantia_km: int | None = Field(default=None, ge=1, le=1_000_000)
+    estancia_dias_habiles: int | None = Field(default=None, ge=1, le=60)
+    estancia_precio_dia_cent: int | None = Field(default=None, ge=0, le=10_000_000)
+
+
+class ProveedorActivo(_Entrada):
+    activo: bool
+
+
+class NuevaAseguradora(_Entrada):
+    """T12 (TA3): a quién se le factura su parte del siniestro."""
+    nombre: str = Field(max_length=120)
+    nif: str | None = Field(default=None, max_length=20)
+    direccion: str | None = Field(default=None, max_length=200)
+    telefono: str | None = Field(default=None, max_length=30)
+    email: str | None = Field(default=None, max_length=200)
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class AseguradoraActiva(_Entrada):
+    activa: bool
+
+
+class NuevoSiniestro(_Entrada):
+    """T12: la orden es un siniestro. Datos de la aseguradora y del perito, apuntados a mano."""
+    aseguradora_id: int
+    numero: str = Field(max_length=40)
+    poliza: str | None = Field(default=None, max_length=40)
+    fecha_siniestro: str | None = Field(default=None, max_length=10)
+    perito_nombre: str | None = Field(default=None, max_length=120)
+    perito_empresa: str | None = Field(default=None, max_length=120)
+    perito_telefono: str | None = Field(default=None, max_length=30)
+    perito_email: str | None = Field(default=None, max_length=200)
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class ValoracionPerito(_Entrada):
+    """T12: la valoración del perito (IVA incluido) y la franquicia del cliente, a mano."""
+    importe_cent: int = Field(ge=1, le=100_000_000)
+    franquicia_cent: int = Field(ge=0, le=100_000_000)
+    perito_nombre: str | None = Field(default=None, max_length=120)
+    fecha: str | None = Field(default=None, max_length=10)
+    referencia: str | None = Field(default=None, max_length=60)
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class AjusteSiniestros(_Entrada):
+    """T12: cómo se factura un siniestro, según el asesor fiscal."""
+    forma: Literal["sin_decidir", "dos_facturas", "una_al_cliente"]
+    quien_lo_dijo: str = Field(max_length=200)
+
+
+class PedirPieza(_Entrada):
+    proveedor_id: int
+    referencia: str | None = Field(default=None, max_length=60)
+    llegada_prevista: str | None = Field(default=None, max_length=10)
+    esperar: bool = False
+
+
+class RecibirPieza(_Entrada):
+    factura_numero: str = Field(max_length=60)
+    factura_fecha: str = Field(max_length=10)
+    coste_unit_cent: int
+
+
+class AnularPedido(_Entrada):
+    nota: str = Field(max_length=300)
+
+
+class PararReloj(_Entrada):
+    persona_id: int | None = None  # None: el mío
+    nota: str | None = Field(default=None, max_length=300)
+    fin: str | None = Field(default=None, max_length=25)  # hora corregida (jefe de taller)
+
+
+class FotoTrabajo(_Entrada):
+    contenido_base64: str = Field(max_length=12 * 1024 * 1024)
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class EstadoOrden(_Entrada):
+    hasta: Literal["esperando_piezas", "en_taller", "listo", "anulada", "entregado", "esperando_aceptacion",
+                   "recepcion"]
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class EntregaOrden(_Entrada):
+    recoge_nombre: str = Field(max_length=120)
+    firma_png_base64: str = Field(max_length=500_000)
+    acredita: Literal["documento", "identificacion"] = "documento"
+    identificacion: str | None = Field(default=None, max_length=300)
+    autorizado: bool = False
+
+
+class RecuperarTrabajo(_Entrada):
+    trabajo_id: int
+
+
+class PuntoPlantilla(_Entrada):
+    grupo: str = Field(max_length=40)
+    nombre: str = Field(max_length=80)
+
+
+class PuntoPlantillaCambio(_Entrada):
+    nombre: str | None = Field(default=None, max_length=80)
+    activo: bool | None = None
+
+
+class AnularOrden(_Entrada):
+    nota: str = Field(max_length=300)
+
+
+class DuenoNuevo(_Entrada):
+    cliente_id: int
+    desde: str | None = Field(default=None, max_length=10)
+
+
 class PesoNuevo(_Entrada):
     peso_kg: float
     fecha: str | None = Field(default=None, max_length=10)
@@ -608,6 +991,7 @@ class DestinatarioEntrada(_Entrada):
 
 
 FacturaDelCobro.model_rebuild()
+FacturaTaller.model_rebuild()
 
 
 class FacturaNueva(_Entrada):
@@ -686,6 +1070,7 @@ class ServicioNuevo(_Entrada):
     consentimiento: str | None = Field(default=None, max_length=120)
     online: bool = False
     quirofano: bool = False  # veterinaria (VE3): se hace en el quirófano
+    mano_obra_decimas: int | None = Field(default=None, ge=1, le=400)  # taller (T1): 5 = media hora
 
 
 class NotaNueva(_Entrada):
@@ -750,6 +1135,7 @@ class ServicioCambio(_Entrada):
     consentimiento: str | None = Field(default=None, max_length=120)  # "" para que no pida ninguno
     online: bool | None = None
     quirofano: bool | None = None
+    mano_obra_decimas: int | None = Field(default=None, ge=1, le=400)  # taller (T1)
 
 
 class ProductoNuevo(_Entrada):
@@ -799,7 +1185,7 @@ class ArchivoImportar(_Entrada):
 
 
 class Importacion(ArchivoImportar):
-    tipo: Literal["clientes", "servicios", "productos", "bonos", "citas", "ventas"]
+    tipo: Literal["clientes", "servicios", "productos", "bonos", "citas", "ventas", "vehiculos", "partidas"]
     columnas: dict[Annotated[str, Field(max_length=60)], Annotated[int, Field(ge=0, le=500)]] = Field(max_length=40)
     con_titulos: bool = True
 
@@ -959,6 +1345,32 @@ _MOTIVOS_VALIDACION = {
 }
 
 
+def _sin_cent(x):
+    """Copia de `x` sin ninguna clave de importe (las que acaban en `_cent`), a cualquier profundidad."""
+    if isinstance(x, dict):
+        return {k: _sin_cent(v) for k, v in x.items() if not k.endswith("_cent")}
+    if isinstance(x, list):
+        return [_sin_cent(v) for v in x]
+    return x
+
+
+def _orden_sin_importes(r: dict) -> dict:
+    """La orden del taller para el mecánico (T16, F2 de la auditoría del Taller): sin cliente ni importes.
+
+    TA15 y TP1 dicen que el mecánico trabaja sin clientes ni importes, como en «Mi trabajo» (T7) y «Hoy» (T14); la
+    orden entera se los daba (nombre, teléfono, precios, total aceptado y borrador de la factura). Se quitan aquí, en
+    la API, y no solo en la pantalla."""
+    r = _sin_cent(r)
+    r["cliente"] = {"id": r["cliente"]["id"]} if r.get("cliente") else None
+    r["factura"] = None
+    for o in r.get("ocultas") or []:  # el texto del aviso al cliente lleva su nombre y el importe
+        o["aviso_texto"] = o["respuesta_quien"] = None
+    if r.get("entrega"):
+        r["entrega"] = {k: v for k, v in r["entrega"].items() if k not in ("recoge_nombre", "identificacion")}
+    r["sin_importes"] = True
+    return r
+
+
 def explica_validacion(errores: list[dict]) -> str:
     """«Revisa los datos: nombre falta; precio_cent tiene que ser un número entero.» Sin repetir el mismo campo."""
     partes: list[str] = []
@@ -1021,13 +1433,15 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         with estado.candado:
             yield estado.conn
 
-    def sesion(authorization: str | None = Header(default=None)) -> Sesion:
+    def sesion(request: Request, authorization: str | None = Header(default=None)) -> Sesion:
         token = (authorization or "").removeprefix("Bearer ").strip()
         s = estado.sesiones.get(token) if token else None
         ahora = estado.reloj()
         if s is None or ahora - s.ultimo_uso > INACTIVIDAD_S:
             estado.sesiones.pop(token, None)
             raise NoAutorizado("Hay que entrar con el PIN.")
+        if s.pantalla and (request.method, request.url.path) not in RUTAS_PANTALLA:
+            raise Prohibido("Esta es la pantalla del taller: solo enseña el tablero. Para lo demás, entra con tu PIN.")
         s.ultimo_uso = ahora
         return s
 
@@ -1062,6 +1476,23 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         if s.rol not in ROLES_GESTION:
             raise Prohibido("Esto lo hace recepción o quien administra el centro.")
 
+    def es_mecanico_taller(s: Sesion) -> bool:
+        """T16 (F2 de la auditoría): en el taller, el mecánico no ve clientes ni importes (TA15, TP1)."""
+        p = estado.perfil()
+        return p is not None and "ordenes" in p.modulos and s.rol not in ROLES_GESTION
+
+    def es_jefe_obra(s: Sesion) -> bool:
+        """Reformas (R1): el jefe de obra no ve facturas ni cobros, como el mecánico del taller tras T16. Ve sus obras
+        con el cliente, el teléfono y la dirección (los necesita para ir), pero no la lista de clientes ni la caja."""
+        p = estado.perfil()
+        return p is not None and "obras" in p.modulos and s.rol not in ROLES_GESTION
+
+    def sin_mecanico(s: Sesion) -> None:
+        if es_mecanico_taller(s):
+            raise Prohibido("En el taller, los clientes y la caja los llevan recepción y el jefe de taller.")
+        if es_jefe_obra(s):
+            raise Prohibido("En la empresa de reformas, los clientes y la caja los llevan la oficina y el dueño.")
+
     def carpeta() -> Path:
         if carpeta_archivos is None:
             raise DatoNoValido("Este programa no tiene carpeta de archivos configurada.")
@@ -1075,8 +1506,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         sectores = []
         for s in perfiles.sectores():
             p = perfiles.cargar(s)
-            sectores.append({"sector": s, "nombre": p.nombre, "sala": p.sala.singular,
-                             "salas": p.sala.plural, "salas_por_defecto": p.sala.por_defecto})
+            sectores.append({"sector": s, "nombre": p.nombre, "familia": p.familia, "roles": p.roles.model_dump(),
+                             "sala": p.sala.singular, "salas": p.sala.plural, "salas_por_defecto": p.sala.por_defecto})
         return {
             "iniciado": centro is not None,
             "centro": dict(centro) if centro else None,
@@ -1131,13 +1562,16 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def catalogo(s: Ses, conn: Conn):
         perfil = con_perfil()
         return {
-            "centro": dict(conn.execute("SELECT nombre, sector, nif, direccion, telefono FROM centro").fetchone()),
+            "centro": dict(conn.execute(
+                "SELECT nombre, sector, nif, direccion, telefono, precio_hora_cent FROM centro").fetchone()),
             "yo": {"id": s.persona_id, "nombre": s.nombre, "rol": s.rol,
                    "notas_confidenciales": "notas_confidenciales" in perfil.modulos
                    and confidencial.puede_escribir(conn, s.persona_id)},
             "inactividad_s": INACTIVIDAD_S,
             "perfil": {
                 "nombre": perfil.nombre,
+                "familia": perfil.familia,
+                "roles": perfil.roles.model_dump(),
                 "sala": perfil.sala.model_dump(),
                 "agenda_por": perfil.agenda_por,
                 "campos_ficha": [c.model_dump() for c in perfil.campos_ficha],
@@ -1156,7 +1590,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             "salas": _filas(conn.execute("SELECT id, nombre, quirofano FROM sala WHERE activa = 1 ORDER BY id")),
             "servicios": _filas(conn.execute(
                 "SELECT id, nombre, duracion_min, precio_cent, necesita_sala, precio_ejemplo, exento_iva,"
-                " consentimiento, online, bono_servicio_id, quirofano FROM servicio WHERE activo = 1 ORDER BY nombre")),
+                " consentimiento, online, bono_servicio_id, quirofano, solo_caja, mano_obra_decimas FROM servicio"
+                " WHERE activo = 1 ORDER BY nombre")),
             "productos": _filas(conn.execute(
                 "SELECT id, nombre, precio_cent, stock, stock_minimo FROM producto WHERE activo = 1 ORDER BY nombre")),
             "formas_pago": list(caja.FORMAS),
@@ -1241,7 +1676,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                     col["tramos"] = _tramos(d, col["id"])
                     festivo = dias[0]["festivo"]
                     col["ausencia"] = None if festivo else agenda.cierre_del_dia(conn, d, col["id"])
+        clases_rango = (clases.del_rango(conn, desde, hasta, _momento().date(), persona_id)  # fit (F3): las clases
+                        if "clases" in perfil.modulos else [])  # del monitor, como bloques en su agenda
         return {"dia": d.isoformat(), "vista": vista, "desde": desde.isoformat(), "hasta": hasta.isoformat(),
+                "clases": clases_rango,
                 "dias": dias, "tramos": dias[0]["tramos"] if vista == "dia" else [],
                 "columnas_por": columnas_por, "columnas": columnas,
                 "puede_por_sala": perfil.agenda_por != "profesional", "citas": visibles, "recuento": recuento,
@@ -1393,13 +1831,18 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         if perfil and "cartilla" in perfil.modulos:
             centro_nombre = conn.execute("SELECT nombre FROM centro").fetchone()["nombre"]
             vacunas_mes = animales.por_animal(animales.del_mes(conn, d), centro_nombre, d)
-        clases_hoy = subidas = None  # fit: las clases del día y quién subió de la lista de espera sin avisar
+        clases_hoy = subidas = libres_espera = None  # fit: clases del día, quién subió sin avisar y plazas libres
+        # con lista de espera a última hora (G1)
         if perfil and "clases" in perfil.modulos:
             momento = datetime.fromisoformat(_ahora())
             clases_hoy = clases.del_dia(conn, d, momento)
             if s.rol in ROLES_GESTION:
+                libres_espera = clases.libres_con_espera(conn, momento) if d == momento.date() else []
                 subidas = clases.subidas_sin_avisar(conn, momento, conn.execute("SELECT nombre FROM centro")
                                                     .fetchone()["nombre"])
+        deudas = None  # fit (F3): socios con recibos devueltos sin cobrar, con su WhatsApp escrito
+        if perfil and "cuotas" in perfil.modulos and s.rol in ROLES_GESTION:
+            deudas = cuotas.deudas(conn, conn.execute("SELECT nombre FROM centro").fetchone()["nombre"])
         anteriores = [{k: v[k] for k in ("cita_id", "cliente_id", "cliente", "dia", "inicio", "servicio_id",
                                          "servicio", "precio_cent", "persona")}
                       for v in ({**x, "cliente_id": x["id"]} for x in avisos.visitas_sin_cobrar(conn, d))]
@@ -1407,13 +1850,20 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         semana = conn.execute(
             "SELECT COUNT(*) AS n FROM cita WHERE estado != 'anulada' AND substr(inicio, 1, 10) > ?"
             " AND substr(inicio, 1, 10) <= date(?, '+7 days')", (di, di)).fetchone()["n"]
-        return {
+        # Taller (T14, TP1): coches dentro por estado, entregas de hoy, averías ocultas con su cuenta atrás, pendiente
+        # de cobrar y caja. Es lo de ahora: solo para el día de hoy. El mecánico, sin clientes ni importes (T7).
+        taller = None
+        if perfil and "ordenes" in perfil.modulos and (dia is None or d == datetime.fromisoformat(_ahora()).date()):
+            taller = hoy_taller.resumen(conn, datetime.fromisoformat(_ahora()), con_importes=s.rol in ROLES_GESTION)
+        salida = {
             "dia": di,
             "citas": citas,
             "total_citas": len(citas),
             "atendidas": sum(1 for c in citas if c["estado"] == "hecha"),
             "no_vinieron": sum(1 for c in citas if c["estado"] == "no_vino"),
-            "en_centro": [c for c in citas if c["llego_en"] and c["estado"] == "pendiente"],
+            # Ahora en el centro: llegó y su cita aún no ha terminado. Una visita ya terminada sin cobrar no sigue
+            # «en el centro» horas después (G1): sale en «Sin cobrar».
+            "en_centro": [c for c in citas if c["llego_en"] and c["estado"] == "pendiente" and c["fin"] > _ahora()],
             "sin_cobrar": sin_cobrar,
             "caja": resumen_caja,
             # Sin cobros todavía (de madrugada, antes de abrir o un día cerrado): lo del último día con caja.
@@ -1434,7 +1884,28 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             "vacunas_mes": vacunas_mes,
             "clases": clases_hoy,
             "subidas_sin_avisar": subidas,
+            "libres_con_espera": libres_espera,
+            "recibos_devueltos": deudas,
+            "taller": taller,
         }
+        if perfil and "obras" in perfil.modulos and s.rol not in ROLES_GESTION:
+            # Reformas (R1): el jefe de obra no ve cobros ni caja (sí a quién visita: va a su casa).
+            for clave in ("caja", "caja_anterior", "sin_cobrar", "sin_cobrar_anteriores"):
+                salida[clave] = None
+            for c in salida["citas"]:
+                c.pop("precio_cent", None)
+        if perfil and "ordenes" in perfil.modulos and s.rol not in ROLES_GESTION:
+            # El mecánico no ve importes ni cobros (T7): fuera la caja y lo que queda por cobrar.
+            for clave in ("caja", "caja_anterior", "sin_cobrar", "sin_cobrar_anteriores"):
+                salida[clave] = None
+            # Ni clientes (T16, F2 de la auditoría): las citas sin nombre ni teléfono y sin cumpleaños; la agenda
+            # del taller le sirve para saber qué entra y a qué hora, no a quién llamar.
+            for c in salida["citas"]:
+                for clave in ("precio_cent", "telefono", "avisos"):
+                    c.pop(clave, None)
+                c["cliente"] = "Cita"
+            salida["cumpleanos"] = []
+        return salida
 
     @app.get("/api/hueco")
     def hueco(servicio_id: int, s: Ses, conn: Conn, desde: str | None = None, persona_id: int | None = None,
@@ -1457,7 +1928,23 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.get("/api/clientes")
     def lista_clientes(s: Ses, conn: Conn, q: str = ""):
+        sin_mecanico(s)
         lista = clientes.buscar(conn, q[:60])
+        p = estado.perfil()
+        if p is not None and "vehiculos" in p.modulos:  # taller: también por matrícula o bastidor (T2, TA10)
+            por_coche = vehiculos.buscar(conn, q[:30])
+            vistos = {v["cliente_id"] for v in por_coche}
+            arriba = []
+            for v in por_coche:
+                c = next((x for x in arriba if x["id"] == v["cliente_id"]), None)
+                if c is None:
+                    f = conn.execute("SELECT id, nombre, apellidos, telefono FROM cliente WHERE id = ?",
+                                     (v["cliente_id"],)).fetchone()
+                    c = {**dict(f), "vehiculos": []}
+                    arriba.append(c)
+                c["vehiculos"].append({k: v[k] for k in ("id", "matricula", "bastidor", "marca", "modelo",
+                                                         "descripcion", "baja_texto")})
+            lista = (arriba + [c for c in lista if c["id"] not in vistos])[:30]
         ahora_txt = datetime.now().strftime("%Y-%m-%dT%H:%M")
         for c in lista:  # última visita y próxima cita, para la lista de Clientes (B6)
             fila = conn.execute(
@@ -1478,6 +1965,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.get("/api/clientes/{cliente_id}")
     def ficha(cliente_id: int, s: Ses, conn: Conn):
+        sin_mecanico(s)
         fila = conn.execute("SELECT * FROM cliente WHERE id = ?", (cliente_id,)).fetchone()
         if not fila:
             raise NoEncontrado(f"No existe el cliente {cliente_id}.")
@@ -1565,6 +2053,14 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.post("/api/cobros", status_code=201)
     def cobrar(datos: Cobro, s: Ses, conn: Conn):
         """Cobra y, si se pide, emite la factura del ticket en la misma operación: o las dos cosas o ninguna."""
+        sin_mecanico(s)
+        p = estado.perfil()
+        if p is not None and "ordenes" in p.modulos and any(ln.tipo != "producto" for ln in datos.lineas):
+            # T16 (F5 de la auditoría): en el taller la mano de obra no se cobra con un ticket de caja, sin
+            # presupuesto, resguardo ni factura desglosada (RD 1457/1986, arts. 14 y 15.1): va en la factura de la
+            # orden. En la caja solo se venden productos (venta de mostrador) y no hay bonos.
+            raise DatoNoValido("En el taller, los trabajos se cobran en la factura de su orden (art. 15.1). "
+                               "En la caja solo se venden productos.")
         lineas = [caja.Linea(**ln.model_dump()) for ln in datos.lineas]
         pagos = [caja.Pago(**p.model_dump()) for p in datos.pagos]
         f = datos.factura
@@ -2373,7 +2869,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def ver_config_avisos(s: Ses, conn: Conn):
         modulo("avisos")
         conf = correo.config(conn)
-        return {"tipos": avisos.config(conn), "correo": conf,
+        return {"tipos": avisos.config(conn, taller="ordenes" in con_perfil().modulos), "correo": conf,
                 "aviso": ("El programa prepara los avisos; los de correo salen con el servidor del centro."
                           if conf["modo"] == "real" else "El programa prepara los avisos; no envía nada.")}
 
@@ -2387,9 +2883,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                 avisos.cambiar_texto(conn, tipo, None)
             elif datos.texto is not None:
                 avisos.cambiar_texto(conn, tipo, datos.texto)
+            if tipo in avisos.TIPOS_TALLER and "ordenes" not in con_perfil().modulos:
+                raise NoEncontrado(f"No hay avisos de tipo «{tipo}».")
             avisos.cambiar_config(conn, tipo, activo=datos.activo, dias=datos.dias, enlace=datos.enlace,
                                   por_correo=datos.por_correo)
-        return {"tipos": avisos.config(conn)}
+        return {"tipos": avisos.config(conn, taller="ordenes" in con_perfil().modulos)}
 
     @app.post("/api/avisos/generar", status_code=201)
     def generar_avisos(s: Ses, conn: Conn, dia: str | None = None):
@@ -2728,14 +3226,16 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         direccion(s)
         sin_quirofano(datos.quirofano)
         return {"id": gestion_mod.alta_servicio(conn, **datos.model_dump(),
-                                                consentimientos_validos=consentimientos_del_centro())}
+                                                consentimientos_validos=consentimientos_del_centro(),
+                                                con_ordenes="ordenes" in con_perfil().modulos)}
 
     @app.patch("/api/gestion/servicios/{servicio_id}")
     def cambia_servicio(servicio_id: int, datos: ServicioCambio, s: Ses, conn: Conn):
         direccion(s)
         sin_quirofano(datos.quirofano)
         gestion_mod.cambiar_servicio(conn, servicio_id, **datos.model_dump(exclude_none=True),
-                                     consentimientos_validos=consentimientos_del_centro())
+                                     consentimientos_validos=consentimientos_del_centro(),
+                                     con_ordenes="ordenes" in con_perfil().modulos)
         return {"servicios": gestion_mod.servicios(conn)}
 
     @app.post("/api/gestion/productos", status_code=201)
@@ -2828,6 +3328,970 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         estado.sesiones.clear()
         return r
 
+    # --- Reformas (R1, RE10 y RE8): obras y banco de precios ---
+    # Obras: el dueño y la oficina las dan de alta y las cambian; el jefe de obra ve todas (con cliente, teléfono y
+    # dirección, que necesita para ir) y las mueve en el día a día (empezar, parar, seguir, terminar: `obras.PASOS`).
+    # Ver una obra deja rastro en los accesos de la ficha del cliente. Banco de precios: solo el dueño y la oficina
+    # (son importes; el jefe de obra no ve importes). Importarlo, solo el dueño (como toda importación, C1).
+
+    def _obra_cliente(conn: sqlite3.Connection, obra_id: int) -> int:
+        return obras.cliente_de(conn, obra_id)
+
+    def _obra_completa(conn: sqlite3.Connection, obra_id: int, s: Sesion) -> dict:
+        return {**obras.ficha(conn, obra_id, s.rol, _hoy()), "tipos": obras.TIPOS, "estados": obras.ESTADOS}
+
+    @app.get("/api/obras")
+    def ver_obras(s: Ses, conn: Conn, estado_obra: str = Query(default="abiertas", alias="estado"), q: str = ""):
+        modulo("obras")
+        return {"obras": obras.lista(conn, estado_obra or None, q[:60], _hoy()), "tipos": obras.TIPOS,
+                "estados": obras.ESTADOS,
+                "jefes": _filas(conn.execute("SELECT id, nombre FROM persona WHERE activa = 1 AND rol = 'profesional'"
+                                             " ORDER BY nombre"))}
+
+    @app.get("/api/clientes/{cliente_id}/obras")
+    def ver_obras_cliente(cliente_id: int, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        _cliente_existe(conn, cliente_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return {"obras": obras.de_cliente(conn, cliente_id, _hoy()), "tipos": obras.TIPOS, "estados": obras.ESTADOS}
+
+    @app.post("/api/clientes/{cliente_id}/obras", status_code=201)
+    def nueva_obra(cliente_id: int, datos: ObraDatos, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        with db.transaccion(conn):
+            oid = obras.crear(conn, cliente_id, datos.model_dump(exclude_unset=True), s.persona_id, hoy=_hoy(),
+                              momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": oid, **_obra_completa(conn, oid, s)}
+
+    @app.get("/api/obras/{obra_id}")
+    def ver_obra(obra_id: int, s: Ses, conn: Conn):
+        modulo("obras")
+        cliente_id = _obra_cliente(conn, obra_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return _obra_completa(conn, obra_id, s)
+
+    @app.patch("/api/obras/{obra_id}")
+    def cambiar_obra(obra_id: int, datos: ObraDatos, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        cliente_id = _obra_cliente(conn, obra_id)
+        with db.transaccion(conn):
+            obras.cambiar(conn, obra_id, datos.model_dump(exclude_unset=True), hoy=_hoy())
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _obra_completa(conn, obra_id, s)
+
+    @app.post("/api/obras/{obra_id}/estado", status_code=201)
+    def estado_de_obra(obra_id: int, datos: EstadoObra, s: Ses, conn: Conn):
+        modulo("obras")
+        cliente_id = _obra_cliente(conn, obra_id)
+        actual = conn.execute("SELECT estado FROM obra WHERE id = ?", (obra_id,)).fetchone()["estado"]
+        if datos.estado in obras.PASOS.get(actual, {}) and datos.estado not in obras.pasos(actual, s.rol):
+            raise Prohibido("Ese cambio de la obra lo hacen el dueño o la oficina.")
+        with db.transaccion(conn):
+            obras.cambiar_estado(conn, obra_id, datos.estado, s.persona_id, nota=datos.nota, fecha=datos.fecha,
+                                 hoy=_hoy(), momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _obra_completa(conn, obra_id, s)
+
+    @app.get("/api/partidas")
+    def ver_partidas(s: Ses, conn: Conn, q: str = "", capitulo: str | None = None, bajas: bool = False):
+        modulo("obras")
+        gestion(s)
+        return {"partidas": banco_precios.lista(conn, q[:60], capitulo, con_bajas=bajas),
+                "capitulos": banco_precios.capitulos(conn), "resumen": banco_precios.resumen(conn),
+                "unidades": banco_precios.UNIDADES}
+
+    @app.post("/api/partidas", status_code=201)
+    def nueva_partida(datos: PartidaDatos, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        with db.transaccion(conn):
+            pid = banco_precios.crear(conn, datos.model_dump(exclude={"activa"}),
+                                      momento=datetime.fromisoformat(_ahora()))
+        return banco_precios.ver(conn, pid)
+
+    @app.patch("/api/partidas/{partida_id}")
+    def cambiar_partida(partida_id: int, datos: PartidaDatos, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        with db.transaccion(conn):
+            banco_precios.cambiar(conn, partida_id, datos.model_dump(exclude_unset=True),
+                                  momento=datetime.fromisoformat(_ahora()))
+        return banco_precios.ver(conn, partida_id)
+
+    @app.get("/api/partidas.csv")
+    def partidas_csv(s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        return _csv(exportar.hoja_partidas(conn).decode("utf-8").lstrip("\ufeff"), "banco-de-precios.csv")
+
+    # --- Taller (T2, TA10): ficha del vehículo, dueños y kilómetros ---
+    # Todo el equipo ve los vehículos, los da de alta, cambia sus datos y apunta kilómetros (el mecánico los lee
+    # en el foso); el cambio de dueño lo hacen recepción y el jefe de taller. Todo deja rastro en los accesos de la
+    # ficha del dueño (de los dos, al cambiar de dueño).
+
+    def _vehiculo_de(conn: sqlite3.Connection, vehiculo_id: int) -> int:
+        f = conn.execute("SELECT cliente_id FROM vehiculo WHERE id = ?", (vehiculo_id,)).fetchone()
+        if not f:
+            raise NoEncontrado(f"No existe el vehículo {vehiculo_id}.")
+        return f["cliente_id"]
+
+    def _vehiculo_completo(conn: sqlite3.Connection, vehiculo_id: int) -> dict:
+        return {**vehiculos.ficha(conn, vehiculo_id, _hoy()), "combustibles": vehiculos.COMBUSTIBLES,
+                "bajas": vehiculos.BAJAS, "origenes_km": vehiculos.ORIGEN_KM}
+
+    @app.get("/api/clientes/{cliente_id}/vehiculos")
+    def ver_vehiculos(cliente_id: int, s: Ses, conn: Conn):
+        modulo("vehiculos")
+        _cliente_existe(conn, cliente_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return {"vehiculos": vehiculos.de_cliente(conn, cliente_id, _hoy()), "combustibles": vehiculos.COMBUSTIBLES,
+                "bajas": vehiculos.BAJAS}
+
+    @app.post("/api/clientes/{cliente_id}/vehiculos", status_code=201)
+    def nuevo_vehiculo(cliente_id: int, datos: VehiculoDatos, s: Ses, conn: Conn):
+        modulo("vehiculos")
+        with db.transaccion(conn):
+            vid = vehiculos.crear(conn, cliente_id, datos.model_dump(exclude_unset=True, exclude={"baja"}),
+                                  s.persona_id, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": vid, "vehiculos": vehiculos.de_cliente(conn, cliente_id, _hoy())}
+
+    @app.get("/api/vehiculos")
+    def buscar_vehiculos(s: Ses, conn: Conn, q: str = ""):
+        """Búsqueda por matrícula o bastidor (la del buscador de arriba). No apunta acceso: solo da la matrícula,
+        el coche y el nombre del dueño; abrir la ficha sí lo apunta."""
+        modulo("vehiculos")
+        return {"vehiculos": vehiculos.buscar(conn, q[:30])}
+
+    @app.get("/api/vehiculos/{vehiculo_id}")
+    def ver_vehiculo(vehiculo_id: int, s: Ses, conn: Conn):
+        modulo("vehiculos")
+        cliente_id = _vehiculo_de(conn, vehiculo_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return _vehiculo_completo(conn, vehiculo_id)
+
+    @app.patch("/api/vehiculos/{vehiculo_id}")
+    def cambiar_vehiculo(vehiculo_id: int, datos: VehiculoDatos, s: Ses, conn: Conn):
+        modulo("vehiculos")
+        cliente_id = _vehiculo_de(conn, vehiculo_id)
+        with db.transaccion(conn):
+            vehiculos.cambiar(conn, vehiculo_id, datos.model_dump(exclude_unset=True), hoy=_hoy())
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vehiculo_completo(conn, vehiculo_id)
+
+    @app.post("/api/vehiculos/{vehiculo_id}/km", status_code=201)
+    def nuevo_km(vehiculo_id: int, datos: KmNuevo, s: Ses, conn: Conn):
+        modulo("vehiculos")
+        cliente_id = _vehiculo_de(conn, vehiculo_id)
+        with db.transaccion(conn):
+            kid = vehiculos.apuntar_km(conn, vehiculo_id, s.persona_id, datos.km, fecha=datos.fecha, nota=datos.nota,
+                                       corrige_id=datos.corrige_id, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": kid, **_vehiculo_completo(conn, vehiculo_id)}
+
+    @app.post("/api/vehiculos/{vehiculo_id}/dueno", status_code=201)
+    def nuevo_dueno(vehiculo_id: int, datos: DuenoNuevo, s: Ses, conn: Conn):
+        modulo("vehiculos")
+        gestion(s)
+        anterior = _vehiculo_de(conn, vehiculo_id)
+        with db.transaccion(conn):
+            vehiculos.cambiar_dueno(conn, vehiculo_id, datos.cliente_id, s.persona_id, desde=datos.desde,
+                                    momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, anterior, "cambiar")
+            clientes.registrar_acceso(conn, s.persona_id, datos.cliente_id, "cambiar")
+        return _vehiculo_completo(conn, vehiculo_id)
+
+    # --- Taller (T3, TA2 y TA11): recepción del coche en la tablet ---
+    # Todo el equipo recibe coches (recepción, jefe de taller y el mecánico que sale a por él): abre la orden, hace la
+    # inspección, las fotos y recoge la firma. La plantilla de inspección la cambia el jefe de taller (dirección).
+    # Todo deja rastro en los accesos de la ficha del dueño.
+
+    def _orden_de(conn: sqlite3.Connection, orden_id: int) -> int:
+        f = conn.execute("SELECT cliente_id FROM orden WHERE id = ?", (orden_id,)).fetchone()
+        if not f:
+            raise NoEncontrado(f"No existe la orden {orden_id}.")
+        return f["cliente_id"]
+
+    def _recepcion_vista(conn: sqlite3.Connection, orden_id: int) -> dict:
+        return {**recepcion.ver(conn, orden_id), "servicios": [dict(f) for f in conn.execute(
+            "SELECT id, nombre, mano_obra_decimas, precio_cent FROM servicio WHERE activo = 1 ORDER BY nombre")]}
+
+    @app.get("/api/recepcion/plantilla")
+    def ver_plantilla_inspeccion(s: Ses, conn: Conn, todos: bool = False):
+        perfil = modulo("ordenes")
+        with db.transaccion(conn):
+            recepcion.asegurar_plantilla(conn, perfil, datetime.fromisoformat(_ahora()))
+        return {"puntos": recepcion.puntos(conn, todos=todos and s.rol == "admin"),
+                "nota": perfil.nota_inspeccion}
+
+    @app.post("/api/recepcion/plantilla", status_code=201)
+    def nuevo_punto_inspeccion(datos: PuntoPlantilla, s: Ses, conn: Conn):
+        perfil = modulo("ordenes")
+        direccion(s)
+        with db.transaccion(conn):
+            recepcion.asegurar_plantilla(conn, perfil, datetime.fromisoformat(_ahora()))
+            pid = recepcion.nuevo_punto(conn, datos.grupo, datos.nombre, datetime.fromisoformat(_ahora()))
+        return {"id": pid, "puntos": recepcion.puntos(conn, todos=True)}
+
+    @app.patch("/api/recepcion/plantilla/{punto_id}")
+    def cambiar_punto_inspeccion(punto_id: int, datos: PuntoPlantillaCambio, s: Ses, conn: Conn):
+        modulo("ordenes")
+        direccion(s)
+        with db.transaccion(conn):
+            recepcion.cambiar_punto(conn, punto_id, nombre=datos.nombre, activo=datos.activo)
+        return {"puntos": recepcion.puntos(conn, todos=True)}
+
+    @app.get("/api/recepciones")
+    def ver_recepciones(s: Ses, conn: Conn):
+        """Coches que siguen en recepción (para retomarlos desde la tablet). Solo matrícula, coche y dueño."""
+        modulo("ordenes")
+        return {"recepciones": recepcion.en_recepcion(conn)}
+
+    @app.post("/api/vehiculos/{vehiculo_id}/recepcion", status_code=201)
+    def nueva_recepcion(vehiculo_id: int, datos: RecepcionNueva, s: Ses, conn: Conn):
+        perfil = modulo("ordenes")
+        cliente_id = _vehiculo_de(conn, vehiculo_id)
+        with db.transaccion(conn):
+            oid = recepcion.abrir(conn, vehiculo_id, s.persona_id, perfil, datos.km, datos.combustible, datos.motivo,
+                                  datos.entrega_prevista, datos.nota_km, datos.cita_id,
+                                  momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": oid, **_recepcion_vista(conn, oid)}
+
+    @app.get("/api/ordenes/{orden_id}/recepcion")
+    def ver_recepcion(orden_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
+        return _recepcion_vista(conn, orden_id)
+
+    @app.patch("/api/ordenes/{orden_id}/recepcion")
+    def cambiar_recepcion(orden_id: int, datos: RecepcionCambio, s: Ses, conn: Conn):
+        modulo("ordenes")
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            recepcion.cambiar(conn, orden_id, s.persona_id, datos.model_dump(exclude_unset=True),
+                              momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _recepcion_vista(conn, orden_id)
+
+    @app.put("/api/ordenes/{orden_id}/recepcion/puntos/{punto_id}")
+    def marcar_punto(orden_id: int, punto_id: int, datos: PuntoMarca, s: Ses, conn: Conn):
+        modulo("ordenes")
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            recepcion.marcar(conn, orden_id, punto_id, datos.resultado, s.persona_id, datos.nota,
+                             momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _recepcion_vista(conn, orden_id)
+
+    @app.post("/api/ordenes/{orden_id}/recepcion/puntos/{punto_id}/presupuesto", status_code=201)
+    def punto_al_presupuesto(orden_id: int, punto_id: int, datos: PuntoAlPresupuesto, s: Ses, conn: Conn):
+        modulo("ordenes")
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            tid = recepcion.al_presupuesto(conn, orden_id, punto_id, s.persona_id, datos.servicio_id,
+                                           datos.descripcion, datos.mano_obra_decimas, datos.precio_cent,
+                                           momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": tid, **_recepcion_vista(conn, orden_id)}
+
+    @app.post("/api/ordenes/{orden_id}/fotos", status_code=201)
+    def subir_foto_orden(orden_id: int, datos: FotoOrden, s: Ses, conn: Conn):
+        modulo("ordenes")
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            fid = recepcion.foto(conn, carpeta(), orden_id, datos.contenido_base64, s.persona_id, datos.zona,
+                                 datos.nota, datos.recepcion_punto_id, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": fid, **_recepcion_vista(conn, orden_id)}
+
+    @app.get("/api/ordenes/{orden_id}/fotos/{foto_id}")
+    def bajar_foto_orden(orden_id: int, foto_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        cliente_id = _orden_de(conn, orden_id)
+        fila, contenido = recepcion.leer_foto(conn, carpeta(), orden_id, foto_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return Response(contenido, media_type=fila["mime"],
+                        headers={"Content-Disposition": f'inline; filename="orden-{orden_id}-foto-{foto_id}"'})
+
+    @app.delete("/api/ordenes/{orden_id}/fotos/{foto_id}")
+    def quitar_foto_orden(orden_id: int, foto_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            recepcion.quitar_foto(conn, orden_id, foto_id)
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _recepcion_vista(conn, orden_id)
+
+    @app.post("/api/ordenes/{orden_id}/recepcion/firma", status_code=201)
+    def firmar_recepcion(orden_id: int, datos: FirmaRecepcion, s: Ses, conn: Conn):
+        modulo("ordenes")
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            recepcion.firmar(conn, orden_id, s.persona_id, datos.firma_png_base64, datos.sin_firma_motivo,
+                             momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return recepcion.documento(conn, orden_id, carpeta_archivos and Path(carpeta_archivos))
+
+    @app.get("/api/ordenes/{orden_id}/recepcion/documento")
+    def documento_recepcion(orden_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
+        return recepcion.documento(conn, orden_id, carpeta_archivos and Path(carpeta_archivos))
+
+    @app.post("/api/ordenes/{orden_id}/anular")
+    def anular_orden(orden_id: int, datos: AnularOrden, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            recepcion.anular(conn, orden_id, s.persona_id, datos.nota, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _recepcion_vista(conn, orden_id)
+
+    # --- Taller (T4, TA6 y TA7): presupuesto, renuncia y resguardo de depósito (RD 1457/1986, art. 14) ---
+    # Lo prepara y lo presenta recepción o el jefe de taller (firman por el taller); el cliente firma en la tablet.
+    # El mecánico lo ve pero no presenta ni recoge firmas. Todo deja rastro en los accesos de la ficha del dueño.
+
+    def _presupuesto_vista(conn: sqlite3.Connection, orden_id: int) -> dict:
+        return {**presupuesto_taller.ver(conn, orden_id, _hoy()),
+                "servicios": [dict(f) for f in conn.execute(
+                    "SELECT id, nombre, mano_obra_decimas, precio_cent FROM servicio WHERE activo = 1"
+                    " ORDER BY nombre")],
+                "productos": [dict(f) for f in conn.execute(
+                    "SELECT id, nombre, precio_cent FROM producto WHERE activo = 1 ORDER BY nombre")]}
+
+    def _presupuesto_de(conn: sqlite3.Connection, presupuesto_id: int) -> int:
+        f = conn.execute("SELECT orden_id FROM orden_presupuesto WHERE id = ?", (presupuesto_id,)).fetchone()
+        if not f:
+            raise NoEncontrado(f"No existe el presupuesto {presupuesto_id}.")
+        return f["orden_id"]
+
+    @app.get("/api/ordenes/{orden_id}/presupuesto")
+    def ver_presupuesto_orden(orden_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
+        return _presupuesto_vista(conn, orden_id)
+
+    @app.post("/api/ordenes/{orden_id}/trabajos", status_code=201)
+    def nuevo_trabajo_orden(orden_id: int, datos: TrabajoNuevo, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            tid = presupuesto_taller.anadir_trabajo(conn, orden_id, s.persona_id, momento=datetime.fromisoformat(
+                _ahora()), **datos.model_dump())
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": tid, **_presupuesto_vista(conn, orden_id)}
+
+    @app.delete("/api/ordenes/{orden_id}/trabajos/{trabajo_id}")
+    def quitar_trabajo_orden(orden_id: int, trabajo_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            presupuesto_taller.retirar_trabajo(conn, orden_id, trabajo_id)
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _presupuesto_vista(conn, orden_id)
+
+    @app.post("/api/ordenes/{orden_id}/presupuestos", status_code=201)
+    def presentar_presupuesto(orden_id: int, datos: PresupuestoNuevo, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            pid = presupuesto_taller.presentar(conn, orden_id, s.persona_id, datos.firma_taller_png_base64,
+                                               datos.entrega_dias_habiles, datos.validez_dias_habiles,
+                                               datos.cliente_domicilio, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": pid, "documento": presupuesto_taller.documento(conn, orden_id, "presupuesto", pid),
+                **_presupuesto_vista(conn, orden_id)}
+
+    @app.post("/api/presupuestos-taller/{presupuesto_id}/aceptar")
+    def aceptar_presupuesto_taller(presupuesto_id: int, datos: AceptarPresupuesto, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        orden_id = _presupuesto_de(conn, presupuesto_id)
+        with db.transaccion(conn):
+            presupuesto_taller.aceptar(conn, presupuesto_id, s.persona_id, datos.firma_png_base64,
+                                       datos.firmante_nombre, datos.autorizado,
+                                       momento=datetime.fromisoformat(_ahora()), trabajos=datos.trabajos)
+            clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "cambiar")
+        return {"documento": presupuesto_taller.documento(conn, orden_id, "presupuesto", presupuesto_id),
+                **_presupuesto_vista(conn, orden_id)}
+
+    @app.post("/api/presupuestos-taller/{presupuesto_id}/rechazar")
+    def rechazar_presupuesto_taller(presupuesto_id: int, datos: RechazarPresupuesto, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        orden_id = _presupuesto_de(conn, presupuesto_id)
+        with db.transaccion(conn):
+            presupuesto_taller.rechazar(conn, presupuesto_id, s.persona_id, datos.nota,
+                                        momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "cambiar")
+        return _presupuesto_vista(conn, orden_id)
+
+    @app.post("/api/ordenes/{orden_id}/renuncia", status_code=201)
+    def renuncia_presupuesto(orden_id: int, datos: RenunciaPresupuesto, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            presupuesto_taller.renunciar(conn, orden_id, s.persona_id, datos.encargo, datos.firmante_nombre,
+                                         datos.firma_png_base64, datos.autorizado,
+                                         momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"documento": presupuesto_taller.documento(conn, orden_id, "renuncia"),
+                **_presupuesto_vista(conn, orden_id)}
+
+    @app.post("/api/ordenes/{orden_id}/resguardos", status_code=201)
+    def nuevo_resguardo(orden_id: int, datos: ResguardoNuevo, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            rid = presupuesto_taller.emitir_resguardo(conn, orden_id, s.persona_id, datos.finalidad,
+                                                      datos.entrega_prevista, datos.firma_taller_png_base64,
+                                                      datos.cliente_domicilio, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": rid, "documento": presupuesto_taller.documento(conn, orden_id, "resguardo", rid),
+                **_presupuesto_vista(conn, orden_id)}
+
+    @app.post("/api/ordenes/{orden_id}/trabajos/recuperar", status_code=201)
+    def recuperar_trabajo_orden(orden_id: int, datos: RecuperarTrabajo, s: Ses, conn: Conn):
+        """TA8: vuelve a proponer lo que el cliente rechazó en otra visita de este coche."""
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            tid = presupuesto_taller.recuperar(conn, orden_id, datos.trabajo_id, s.persona_id,
+                                               momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": tid, **_presupuesto_vista(conn, orden_id)}
+
+    # --- Taller (T5, TA1 primera versión): la orden con sus estados y la entrega (RD 1457/1986, art. 14.7) ---
+    # Todo el equipo ve la orden y mueve el trabajo (en el taller, esperando piezas, listo): el mecánico también.
+    # Anular y entregar el coche lo hacen recepción o el jefe de taller. Todo deja rastro en los accesos del dueño.
+
+    def _vista_orden(conn: sqlite3.Connection, orden_id: int, s: Sesion) -> dict:
+        """La orden para la tablet; los costes y márgenes de los recambios, solo al jefe de taller (T8)."""
+        r = orden_taller.ver(conn, orden_id, datetime.fromisoformat(_ahora()), con_costes=s.rol == "admin")
+        if r.get("siniestro") and s.rol not in ROLES_GESTION:
+            # T12: el mecánico ve que es un siniestro y quién es el perito, no la valoración ni la franquicia.
+            x = r["siniestro"]["siniestro"]
+            r["siniestro"] = {"solo_datos": True, "siniestro": {k: x[k] for k in (
+                "numero", "aseguradora", "perito_nombre", "perito_empresa", "perito_telefono")}}
+            if (r.get("factura") or {}).get("borrador"):
+                r["factura"]["borrador"]["siniestro"] = None
+        if es_mecanico_taller(s):
+            r = _orden_sin_importes(r)
+        return r
+
+    @app.get("/api/ordenes/{orden_id}")
+    def ver_orden_taller(orden_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.post("/api/ordenes/{orden_id}/estado")
+    def cambiar_estado_orden(orden_id: int, datos: EstadoOrden, s: Ses, conn: Conn):
+        modulo("ordenes")
+        if datos.hasta == "anulada":
+            gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            orden_taller.cambiar_estado(conn, orden_id, datos.hasta, s.persona_id, datos.nota,
+                                        momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.post("/api/ordenes/{orden_id}/entrega", status_code=201)
+    def entregar_orden(orden_id: int, datos: EntregaOrden, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            orden_taller.entregar(conn, orden_id, s.persona_id, datos.recoge_nombre, datos.firma_png_base64,
+                                  datos.acredita, datos.identificacion, datos.autorizado,
+                                  momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"documento": orden_taller.documento_entrega(conn, orden_id), **_vista_orden(conn, orden_id, s)}
+
+    # --- Taller (T6, TA1 completo): el tablero, quién lleva cada coche, las fotos del trabajo y la pantalla grande ---
+    # Todo el equipo ve el tablero y fotografía el trabajo. Recepción y el jefe de taller dicen quién lleva cada coche;
+    # un mecánico solo se queda uno que no lleva nadie o suelta uno suyo. La pantalla grande la abre recepción o el
+    # jefe de taller: su sesión solo lee el tablero sin nombres, importes ni fotos (`RUTAS_PANTALLA`).
+
+    @app.get("/api/taller/tablero")
+    def ver_tablero(s: Ses, conn: Conn, responsable: str | None = None, texto: str | None = None,
+                    retraso: bool = False, dias: int = tablero_taller.DIAS_ENTREGADOS):
+        modulo("ordenes")
+        quien: int | str | None = None
+        if responsable == "yo":
+            quien = s.persona_id
+        elif responsable == "sin":
+            quien = "sin"
+        elif responsable:
+            if not responsable.isdigit():
+                raise DatoNoValido("Elige a quién filtrar: una persona, «sin nadie» o todos.")
+            quien = int(responsable)
+        return tablero_taller.tablero(conn, datetime.fromisoformat(_ahora()), quien, texto, retraso, dias)
+
+    @app.post("/api/ordenes/{orden_id}/responsable")
+    def asignar_orden(orden_id: int, datos: ResponsableOrden, s: Ses, conn: Conn):
+        modulo("ordenes")
+        cliente_id = _orden_de(conn, orden_id)
+        if s.rol not in ROLES_GESTION:
+            actual = conn.execute("SELECT responsable_id FROM orden WHERE id = ?", (orden_id,)).fetchone()[0]
+            if not ((actual is None and datos.persona_id == s.persona_id)
+                    or (actual == s.persona_id and datos.persona_id is None)):
+                raise Prohibido("Un mecánico se queda un coche que no lleva nadie o suelta uno suyo; lo demás lo "
+                                "decide recepción o el jefe de taller.")
+        with db.transaccion(conn):
+            tablero_taller.asignar(conn, orden_id, datos.persona_id, s.persona_id,
+                                   momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.post("/api/ordenes/{orden_id}/fotos-trabajo", status_code=201)
+    def subir_foto_trabajo(orden_id: int, datos: FotoTrabajo, s: Ses, conn: Conn):
+        modulo("ordenes")
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            fid = tablero_taller.foto_trabajo(conn, carpeta(), orden_id, datos.contenido_base64, s.persona_id,
+                                              datos.nota, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": fid, **_vista_orden(conn, orden_id, s)}
+
+    @app.post("/api/taller/pantalla", status_code=201)
+    def abrir_pantalla(s: Ses, conn: Conn, authorization: str | None = Header(default=None)):
+        """Convierte este aparato en la pantalla grande del taller: se cierra la sesión de quien la abre y queda una
+        que solo lee el tablero. Para salir, se vuelve a entrar con el PIN."""
+        modulo("ordenes")
+        gestion(s)
+        estado.sesiones.pop((authorization or "").removeprefix("Bearer ").strip(), None)
+        token = secrets.token_urlsafe(32)
+        estado.sesiones[token] = Sesion(s.persona_id, s.nombre, s.rol, estado.reloj(), pantalla=True)
+        return {"token": token}
+
+    @app.get("/api/taller/pantalla")
+    def ver_pantalla(s: Ses, conn: Conn):
+        modulo("ordenes")
+        return {"centro": conn.execute("SELECT nombre FROM centro").fetchone()[0],
+                **tablero_taller.tablero(conn, datetime.fromisoformat(_ahora()), pantalla=True, dias_entregados=1)}
+
+    # --- Taller (T7, TA15): el tablero del mecánico y las horas a la vista del jefe de taller ---
+    # Cada mecánico ve y mueve su reloj (empezar, parar, terminar); recepción y el jefe de taller paran el de otro (con
+    # nota) y corrigen la hora si alguien se olvidó. Las horas por mecánico y lo que se pierde, solo el jefe de taller
+    # (quien administra el centro). El tablero del mecánico no enseña nombres de clientes ni importes.
+
+    def _trabajo_de(conn: sqlite3.Connection, trabajo_id: int) -> tuple[int, int]:
+        f = conn.execute("SELECT t.orden_id, o.cliente_id FROM orden_trabajo t JOIN orden o ON o.id = t.orden_id"
+                         " WHERE t.id = ?", (trabajo_id,)).fetchone()
+        if not f:
+            raise NoEncontrado(f"No existe el trabajo {trabajo_id}.")
+        return f["orden_id"], f["cliente_id"]
+
+    @app.get("/api/taller/mecanico")
+    def ver_mecanico(s: Ses, conn: Conn, persona_id: int | None = None):
+        modulo("ordenes")
+        if persona_id is not None and persona_id != s.persona_id and s.rol not in ROLES_GESTION:
+            raise Prohibido("Cada mecánico ve su tablero; el de otro lo ve recepción o el jefe de taller.")
+        return mecanico_taller.tablero_mecanico(conn, persona_id or s.persona_id, datetime.fromisoformat(_ahora()))
+
+    @app.post("/api/taller/trabajos/{trabajo_id}/empezar", status_code=201)
+    def empezar_trabajo(trabajo_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        orden_id, cliente_id = _trabajo_de(conn, trabajo_id)
+        with db.transaccion(conn):
+            mecanico_taller.empezar(conn, trabajo_id, s.persona_id, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return mecanico_taller.tablero_mecanico(conn, s.persona_id, datetime.fromisoformat(_ahora()))
+
+    @app.post("/api/taller/trabajos/{trabajo_id}/terminar")
+    def terminar_trabajo(trabajo_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        orden_id, cliente_id = _trabajo_de(conn, trabajo_id)
+        if s.rol not in ROLES_GESTION:
+            r = conn.execute("SELECT responsable_id FROM orden WHERE id = ?", (orden_id,)).fetchone()[0]
+            suyo = conn.execute("SELECT 1 FROM trabajo_tiempo WHERE trabajo_id = ? AND persona_id = ?",
+                                (trabajo_id, s.persona_id)).fetchone()
+            if r != s.persona_id and not suyo:
+                raise Prohibido("Termina el trabajo quien lleva el coche o lo ha hecho; si no, el jefe de taller.")
+        with db.transaccion(conn):
+            mecanico_taller.terminar(conn, trabajo_id, s.persona_id, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return mecanico_taller.tablero_mecanico(conn, s.persona_id, datetime.fromisoformat(_ahora()))
+
+    @app.post("/api/taller/parar")
+    def parar_reloj(datos: PararReloj, s: Ses, conn: Conn):
+        modulo("ordenes")
+        quien = datos.persona_id or s.persona_id
+        if (quien != s.persona_id or datos.fin) and s.rol not in ROLES_GESTION:
+            raise Prohibido("Cada uno para su reloj; el de otro, o corregir la hora, lo hace el jefe de taller.")
+        fin = None
+        if datos.fin:
+            try:
+                fin = datetime.fromisoformat(datos.fin)
+            except ValueError:
+                raise DatoNoValido("La hora de parar no es válida.") from None
+        mecanico_taller.parar(conn, quien, s.persona_id, "corregido" if fin else "pausa", datos.nota, fin,
+                              momento=datetime.fromisoformat(_ahora()))
+        return mecanico_taller.tablero_mecanico(conn, s.persona_id, datetime.fromisoformat(_ahora()))
+
+    @app.get("/api/ordenes/{orden_id}/tiempos")
+    def tiempos_orden(orden_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        _orden_de(conn, orden_id)
+        return mecanico_taller.trabajos_de_orden(conn, orden_id, datetime.fromisoformat(_ahora()))
+
+    @app.get("/api/taller/horas")
+    def horas_taller(s: Ses, conn: Conn, desde: str | None = None, hasta: str | None = None):
+        modulo("ordenes")
+        if s.rol != "admin":
+            raise Prohibido("Las horas por mecánico las ve el jefe de taller.")
+        hoy = _hoy()
+        try:
+            d = date.fromisoformat(desde) if desde else hoy - timedelta(days=hoy.weekday())
+            h = date.fromisoformat(hasta) if hasta else hoy
+        except ValueError:
+            raise DatoNoValido("Las fechas van como AAAA-MM-DD.") from None
+        return mecanico_taller.horas(conn, d, h, datetime.fromisoformat(_ahora()))
+
+    # --- Taller (T8, TA14): recambios. Proveedores, pedir la pieza desde la orden, la entrada con su factura y el
+    # margen. Piden y reciben recepción y el jefe de taller; el mecánico ve en la orden si la pieza está pedida y
+    # cuándo llega. Los costes y los márgenes, solo el jefe de taller (quien administra el centro).
+
+    def _pedido_de(conn: sqlite3.Connection, pedido_id: int) -> tuple[int, int]:
+        f = conn.execute("SELECT x.orden_id, o.cliente_id FROM pedido_pieza x JOIN orden o ON o.id = x.orden_id"
+                         " WHERE x.id = ?", (pedido_id,)).fetchone()
+        if not f:
+            raise NoEncontrado(f"No existe el pedido {pedido_id}.")
+        return f["orden_id"], f["cliente_id"]
+
+    def _gestion_recambios(s: Sesion) -> None:
+        modulo("ordenes")
+        if s.rol not in ROLES_GESTION:
+            raise Prohibido("Las piezas las piden y las reciben recepción o el jefe de taller.")
+
+    @app.get("/api/taller/proveedores")
+    def ver_proveedores(s: Ses, conn: Conn):
+        _gestion_recambios(s)
+        return recambios_taller.proveedores(conn)
+
+    @app.post("/api/taller/proveedores", status_code=201)
+    def nuevo_proveedor(datos: NuevoProveedor, s: Ses, conn: Conn):
+        _gestion_recambios(s)
+        pid = recambios_taller.crear_proveedor(conn, datos.nombre, s.persona_id, datos.nif, datos.telefono,
+                                               datos.email, datos.nota, momento=datetime.fromisoformat(_ahora()))
+        return {"id": pid, "proveedores": recambios_taller.proveedores(conn)}
+
+    @app.post("/api/taller/proveedores/{proveedor_id}/activo")
+    def activar_proveedor(proveedor_id: int, datos: ProveedorActivo, s: Ses, conn: Conn):
+        modulo("ordenes")
+        if s.rol != "admin":
+            raise Prohibido("Dar de baja o de alta un proveedor lo hace el jefe de taller.")
+        recambios_taller.cambiar_proveedor(conn, proveedor_id, datos.activo)
+        return recambios_taller.proveedores(conn)
+
+    @app.post("/api/taller/piezas/{trabajo_id}/pedir", status_code=201)
+    def pedir_pieza(trabajo_id: int, datos: PedirPieza, s: Ses, conn: Conn):
+        _gestion_recambios(s)
+        orden_id, cliente_id = _trabajo_de(conn, trabajo_id)
+        with db.transaccion(conn):
+            recambios_taller.pedir(conn, trabajo_id, datos.proveedor_id, s.persona_id, datos.referencia,
+                                   datos.llegada_prevista, datos.esperar, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.post("/api/taller/pedidos/{pedido_id}/recibir")
+    def recibir_pieza(pedido_id: int, datos: RecibirPieza, s: Ses, conn: Conn):
+        _gestion_recambios(s)
+        orden_id, cliente_id = _pedido_de(conn, pedido_id)
+        with db.transaccion(conn):
+            recambios_taller.recibir(conn, pedido_id, s.persona_id, datos.factura_numero, datos.factura_fecha,
+                                     datos.coste_unit_cent, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.post("/api/taller/pedidos/{pedido_id}/anular")
+    def anular_pedido_pieza(pedido_id: int, datos: AnularPedido, s: Ses, conn: Conn):
+        _gestion_recambios(s)
+        orden_id, cliente_id = _pedido_de(conn, pedido_id)
+        with db.transaccion(conn):
+            recambios_taller.anular(conn, pedido_id, s.persona_id, datos.nota, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.get("/api/taller/recambios")
+    def ver_recambios(s: Ses, conn: Conn, desde: str | None = None, hasta: str | None = None):
+        _gestion_recambios(s)
+        hoy = _hoy()
+        try:
+            d = date.fromisoformat(desde) if desde else hoy.replace(day=1)
+            h = date.fromisoformat(hasta) if hasta else hoy
+        except ValueError:
+            raise DatoNoValido("Las fechas van como AAAA-MM-DD.") from None
+        informe = recambios_taller.recambios(conn, d, h, hoy)
+        return {**informe, "con_costes": True} if s.rol == "admin" else recambios_taller.sin_costes(informe)
+
+    @app.get("/api/ordenes/{orden_id}/entrega/documento")
+    def documento_entrega_orden(orden_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
+        return orden_taller.documento_entrega(conn, orden_id)
+
+    # --- Taller (T9): averías ocultas (RD 1457/1986, art. 14.6), garantía y estancia. Quien encuentra la avería la
+    # apunta (también el mecánico); avisar al cliente y apuntar su respuesta lo hacen recepción o el jefe de taller.
+    # Los plazos de garantía y estancia los escribe dirección; desde T10 no bajan de la ley (arts. 15.2 y 16.2).
+
+    def _oculta_de(conn: sqlite3.Connection, oculta_id: int) -> tuple[int, int]:
+        f = conn.execute("SELECT a.orden_id, o.cliente_id FROM averia_oculta a JOIN orden o ON o.id = a.orden_id"
+                         " WHERE a.id = ?", (oculta_id,)).fetchone()
+        if not f:
+            raise NoEncontrado(f"No existe la avería oculta {oculta_id}.")
+        return f["orden_id"], f["cliente_id"]
+
+    @app.post("/api/ordenes/{orden_id}/ocultas", status_code=201)
+    def nueva_oculta(orden_id: int, datos: NuevaOculta, s: Ses, conn: Conn):
+        modulo("ordenes")
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            ocultas_taller.detectar(conn, orden_id, s.persona_id, datos.descripcion, datos.importe_cent, datos.tipo,
+                                    datos.mano_obra_decimas, datos.cantidad, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.post("/api/taller/ocultas/{oculta_id}/aviso")
+    def avisar_oculta(oculta_id: int, datos: AvisoOculta, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        orden_id, cliente_id = _oculta_de(conn, oculta_id)
+        with db.transaccion(conn):
+            ocultas_taller.avisar(conn, oculta_id, s.persona_id, datos.medio, datos.nota,
+                                  momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.post("/api/taller/ocultas/{oculta_id}/respuesta")
+    def responder_oculta(oculta_id: int, datos: RespuestaOculta, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        orden_id, cliente_id = _oculta_de(conn, oculta_id)
+        with db.transaccion(conn):
+            ocultas_taller.responder(conn, oculta_id, s.persona_id, datos.acepta, datos.quien, datos.medio,
+                                     datos.nota, datos.firma_base64, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.post("/api/ordenes/{orden_id}/garantia", status_code=201)
+    def trabajo_en_garantia(orden_id: int, datos: TrabajoGarantia, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            garantia_taller.anadir_en_garantia(conn, orden_id, datos.de_orden_id, s.persona_id, datos.descripcion,
+                                               datos.motivo, datos.tipo, datos.mano_obra_decimas, datos.cantidad,
+                                               momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.post("/api/ordenes/{orden_id}/avisos", status_code=201)
+    def avisar_cliente_orden(orden_id: int, datos: AvisoCliente, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            garantia_taller.avisar(conn, orden_id, datos.motivo, s.persona_id, datos.medio, datos.nota,
+                                   momento=datetime.fromisoformat(_ahora()), bajo_custodia=datos.bajo_custodia)
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.post("/api/ordenes/{orden_id}/trabajos/{trabajo_id}/garantia-pieza", status_code=201)
+    def garantia_de_pieza(orden_id: int, trabajo_id: int, datos: GarantiaPieza, s: Ses, conn: Conn):
+        """T10: el plazo de garantía de una pieza que tiene más que la reparación (RD 1457/1986, art. 16.2)."""
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        if not conn.execute("SELECT 1 FROM orden_trabajo WHERE id = ? AND orden_id = ?",
+                            (trabajo_id, orden_id)).fetchone():
+            raise NoEncontrado("Esa pieza no es de esta orden.")
+        with db.transaccion(conn):
+            garantia_taller.apuntar_pieza(conn, trabajo_id, s.persona_id, datos.meses, datos.km, datos.nota,
+                                          momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.get("/api/ordenes/{orden_id}/recambios/justificacion")
+    def justificacion_recambios(orden_id: int, s: Ses, conn: Conn):
+        """T10: el origen y la factura de cada repuesto de la orden (RD 1457/1986, art. 9.6). El coste, solo al jefe
+        de taller, como en el resto de recambios (T8)."""
+        modulo("ordenes")
+        clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
+        return recambios_taller.justificacion(conn, orden_id, con_costes=s.rol == "admin")
+
+    # --- Taller (T11, TA12): la factura de la orden y las piezas que no son nuevas ---
+    # La emiten recepción o el jefe de taller, como el resto de facturas (N13). La conformidad de una pieza que no es
+    # nueva la recogen ellos también (el cliente firma en la tablet). Todo deja rastro en los accesos del dueño.
+
+    @app.get("/api/ordenes/{orden_id}/factura")
+    def factura_de_orden(orden_id: int, s: Ses, conn: Conn):
+        """La factura vigente de la orden, las rectificadas y el borrador de lo que llevará (RD 1457/1986, 15.1)."""
+        modulo("ordenes")
+        clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
+        r = factura_taller.de_orden(conn, orden_id, datetime.fromisoformat(_ahora()))
+        if r["borrador"] and s.rol not in ROLES_GESTION:
+            r["borrador"]["siniestro"] = None  # T12: la valoración y la franquicia, solo recepción y jefe de taller
+        return r
+
+    @app.post("/api/ordenes/{orden_id}/factura", status_code=201)
+    def emitir_factura_taller(orden_id: int, datos: FacturaTaller, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        dest = facturacion.Destinatario(**datos.destinatario.model_dump()) if datos.destinatario else None
+        with db.transaccion(conn):
+            fid = factura_taller.emitir(conn, orden_id, s.persona_id, datos.firma_taller_png_base64,
+                                        datos.piezas_sustituidas, datos.piezas_quien, datos.tipo, dest,
+                                        [c.model_dump() for c in datos.cargos],
+                                        momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        # T12: en un siniestro con dos facturas, también la de la aseguradora
+        otras = [x[0] for x in conn.execute("SELECT x.factura_id FROM siniestro_factura x JOIN siniestro_factura y"
+                                            " ON y.orden_id = x.orden_id WHERE y.factura_id = ? AND x.factura_id != ?"
+                                            " AND NOT EXISTS (SELECT 1 FROM factura r WHERE r.rectifica_id ="
+                                            " x.factura_id)", (fid, fid))]
+        return {**facturacion.factura_completa(conn, fid),
+                "otras": [facturacion.factura_completa(conn, x)["codigo"] for x in otras]}
+
+    @app.post("/api/ordenes/{orden_id}/facturas/{factura_id}/cobro", status_code=201)
+    def cobrar_factura_taller(orden_id: int, factura_id: int, datos: CobroFacturaTaller, s: Ses, conn: Conn):
+        """T13: cobrar una factura del taller (entra en la caja del día). Recepción o el jefe de taller."""
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        if not conn.execute("SELECT 1 FROM orden_factura WHERE factura_id = ? AND orden_id = ?",
+                            (factura_id, orden_id)).fetchone():
+            raise NoEncontrado("Esa factura no es de esta orden.")
+        with db.transaccion(conn):
+            factura_taller.cobrar(conn, factura_id, s.persona_id, [caja.Pago(**p.model_dump()) for p in datos.pagos],
+                                  datos.nota, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.post("/api/ordenes/{orden_id}/trabajos/{trabajo_id}/procedencia", status_code=201)
+    def procedencia_de_pieza(orden_id: int, trabajo_id: int, datos: ProcedenciaPieza, s: Ses, conn: Conn):
+        """T11: conformidad escrita del cliente para montar una pieza que no es nueva (RD 1457/1986, art. 9.1)."""
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        if not conn.execute("SELECT 1 FROM orden_trabajo WHERE id = ? AND orden_id = ?",
+                            (trabajo_id, orden_id)).fetchone():
+            raise NoEncontrado("Esa pieza no es de esta orden.")
+        with db.transaccion(conn):
+            factura_taller.apuntar_procedencia(conn, trabajo_id, s.persona_id, datos.procedencia, datos.origen,
+                                               datos.firmante_nombre, datos.firma_png_base64, datos.motivo,
+                                               datos.afecta_seguridad, datos.garantia, datos.registro_especial,
+                                               momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.get("/api/ordenes/{orden_id}/trabajos/{trabajo_id}/procedencia/documento")
+    def documento_procedencia(orden_id: int, trabajo_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
+        if not conn.execute("SELECT 1 FROM orden_trabajo WHERE id = ? AND orden_id = ?",
+                            (trabajo_id, orden_id)).fetchone():
+            raise NoEncontrado("Esa pieza no es de esta orden.")
+        return factura_taller.documento_procedencia(conn, trabajo_id)
+
+    # --- Taller (T12, TA3): siniestros. Aseguradoras, el siniestro de la orden, la valoración y el reparto ---
+    # Los apuntan recepción o el jefe de taller; cómo se factura (lo dice el asesor fiscal) solo lo cambia dirección.
+    # El mecánico ve en la orden que es un siniestro y su perito, sin la valoración ni la franquicia (`_vista_orden`).
+
+    @app.get("/api/taller/aseguradoras")
+    def ver_aseguradoras(s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        return siniestro_taller.aseguradoras(conn)
+
+    @app.post("/api/taller/aseguradoras", status_code=201)
+    def nueva_aseguradora(datos: NuevaAseguradora, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        aid = siniestro_taller.crear_aseguradora(conn, datos.nombre, s.persona_id, datos.nif, datos.direccion,
+                                                 datos.telefono, datos.email, datos.nota,
+                                                 momento=datetime.fromisoformat(_ahora()))
+        return {"id": aid, "aseguradoras": siniestro_taller.aseguradoras(conn)}
+
+    @app.post("/api/taller/aseguradoras/{aseguradora_id}/activa")
+    def activar_aseguradora(aseguradora_id: int, datos: AseguradoraActiva, s: Ses, conn: Conn):
+        modulo("ordenes")
+        direccion(s)
+        siniestro_taller.cambiar_aseguradora(conn, aseguradora_id, datos.activa)
+        return siniestro_taller.aseguradoras(conn)
+
+    @app.post("/api/ordenes/{orden_id}/siniestro", status_code=201)
+    def abrir_siniestro(orden_id: int, datos: NuevoSiniestro, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            siniestro_taller.abrir(conn, orden_id, s.persona_id, datos.aseguradora_id, datos.numero, datos.poliza,
+                                   datos.fecha_siniestro, datos.perito_nombre, datos.perito_empresa,
+                                   datos.perito_telefono, datos.perito_email, datos.nota,
+                                   momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.post("/api/ordenes/{orden_id}/siniestro/valoracion", status_code=201)
+    def valorar_siniestro(orden_id: int, datos: ValoracionPerito, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            siniestro_taller.valorar(conn, orden_id, s.persona_id, datos.importe_cent, datos.franquicia_cent,
+                                     datos.perito_nombre, datos.fecha, datos.referencia, datos.nota,
+                                     momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.get("/api/taller/siniestros/ajuste")
+    def ver_ajuste_siniestros(s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        return siniestro_taller.ajuste(conn)
+
+    @app.put("/api/taller/siniestros/ajuste")
+    def guardar_ajuste_siniestros(datos: AjusteSiniestros, s: Ses, conn: Conn):
+        modulo("ordenes")
+        direccion(s)
+        return siniestro_taller.guardar_forma(conn, datos.forma, datos.quien_lo_dijo, s.persona_id,
+                                              momento=datetime.fromisoformat(_ahora()))
+
+    @app.get("/api/taller/ajustes")
+    def ver_ajustes_taller(s: Ses, conn: Conn):
+        modulo("ordenes")
+        return garantia_taller.ajustes(conn)
+
+    @app.put("/api/taller/ajustes")
+    def guardar_ajustes_taller(datos: AjustesTaller, s: Ses, conn: Conn):
+        modulo("ordenes")
+        direccion(s)
+        return garantia_taller.guardar_ajustes(conn, datos.garantia_meses, datos.garantia_km,
+                                               datos.estancia_dias_habiles, datos.estancia_precio_dia_cent)
+
+    @app.get("/api/ordenes/{orden_id}/documentos/{tipo}")
+    def documento_taller(orden_id: int, tipo: Literal["presupuesto", "renuncia", "resguardo"], s: Ses, conn: Conn,
+                         id: int | None = None):
+        modulo("ordenes")
+        clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
+        return presupuesto_taller.documento(conn, orden_id, tipo, id)
+
     # --- Importar y exportar (C1): solo dirección ---
 
     def _perfil_o_nada():
@@ -2870,7 +4334,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         etiquetas = {c.clave: c.etiqueta for c in perfil.campos_ficha} if perfil else {}
         sensibles = bool(perfil and any(c.sensible for c in perfil.campos_ficha))
         nombre, contenido = exportar.exportar(conn, s.persona_id, carpeta_archivos, etiquetas, sensibles,
-                                              con_animales=bool(perfil and "animales" in perfil.modulos))
+                                              con_animales=bool(perfil and "animales" in perfil.modulos),
+                                              con_vehiculos=bool(perfil and "vehiculos" in perfil.modulos),
+                                              con_obras=bool(perfil and "obras" in perfil.modulos))
         return Response(contenido, media_type="application/zip", headers={
             "Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store"})
 
@@ -2973,6 +4439,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         d["avisar_anulada"] = clases.anuladas_por_avisar(conn, clase_id, _centro_nombre(conn)) if d["anulada"] else []
         centro = _centro_nombre(conn)
         for r in d["reservas"]:
+            if s.rol not in ROLES_GESTION:  # el monitor ve si paga con cuota, bono o suelta, no lo que debe (F3)
+                r.pop("debe_cent", None)
             if r["subio"] and not r["avisado"]:
                 r["whatsapp"] = clases.texto_subio(r["cliente"].split(" ")[0], d["tipo"], d["inicio"], centro)
         return d
@@ -3024,13 +4492,14 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         hid = clases.crear_horario(conn, datos.tipo_id, datos.dia_semana, datos.hora, datos.sala_id,
                                    datos.persona_id, ahora.date(), plazas=datos.plazas,
                                    duracion_min=datos.duracion_min, momento=ahora)
-        return {"id": hid}
+        return {"id": hid, "citas_que_pisa": clases.citas_que_pisa(conn, hid, ahora.date())}
 
     @app.patch("/api/clases-horario/{horario_id}")
     def cambiar_horario(horario_id: int, datos: HorarioCambio, s: Ses, conn: Conn):
         modulo("clases")
         _solo_direccion(s)
-        return clases.cambiar_horario(conn, horario_id, datos.model_dump(exclude_none=True), _momento())
+        r = clases.cambiar_horario(conn, horario_id, datos.model_dump(exclude_none=True), _momento())
+        return {**r, "citas_que_pisa": clases.citas_que_pisa(conn, horario_id, _momento().date())}
 
     @app.post("/api/clases-horario/{horario_id}/quitar")
     def quitar_horario(horario_id: int, s: Ses, conn: Conn):
@@ -3091,6 +4560,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         r["tarifas"] = cuotas.tarifas(conn, todas=True)
         r["acreedor"] = cuotas.acreedor(conn)
         r["remesas"] = cuotas.remesas(conn)
+        r["deudas"] = cuotas.deudas(conn, _centro_nombre(conn))
+        r["motivos_devolucion"] = cuotas.MOTIVOS_DEVOLUCION
+        r["validacion_sepa"] = {k: v for k, v in sepa_esquema.estado().items() if k != "xsd"}
         return r
 
     @app.post("/api/cuotas/generar")
@@ -3123,7 +4595,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def cuota_del_cliente(cliente_id: int, s: Ses, conn: Conn):
         modulo("cuotas")
         gestion(s)
-        return {**cuotas.de_cliente(conn, cliente_id), "tarifas": cuotas.tarifas(conn)}
+        return {**cuotas.de_cliente(conn, cliente_id), "tarifas": cuotas.tarifas(conn),
+                "motivos_devolucion": cuotas.MOTIVOS_DEVOLUCION, "puede_precio_especial": s.rol == "admin"}
 
     @app.post("/api/clientes/{cliente_id}/mandato", status_code=201)
     def nuevo_mandato(cliente_id: int, datos: MandatoNuevo, s: Ses, conn: Conn):
@@ -3142,8 +4615,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def alta_cuota(cliente_id: int, datos: CuotaAlta, s: Ses, conn: Conn):
         modulo("cuotas")
         gestion(s)
+        if datos.importe_cent is not None:
+            _solo_direccion_cuotas(s)  # el precio especial lo pone dirección (F3)
         return {"id": cuotas.alta_cuota(conn, cliente_id, datos.tarifa_id, datos.desde, s.persona_id,
-                                        _momento().date())}
+                                        _momento().date(), importe_cent=datos.importe_cent,
+                                        motivo_especial=datos.motivo_especial)}
 
     @app.post("/api/clientes/{cliente_id}/cuota/baja")
     def baja_cuota(cliente_id: int, datos: CuotaBaja, s: Ses, conn: Conn):
@@ -3161,9 +4637,30 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def descargar_remesa(remesa_id: int, s: Ses, conn: Conn):
         modulo("cuotas")
         gestion(s)
-        xml, nombre = cuotas.xml_de(conn, remesa_id)
+        xml, nombre, v = cuotas.xml_para_descargar(conn, remesa_id)  # G2: validada con el esquema oficial si está
         return Response(xml, media_type="application/xml; charset=utf-8", headers={
-            "Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store"})
+            "Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store",
+            "X-Validacion-Sepa": v.estado.replace("_", "-")})
+
+    # F3 (FT4): recibos devueltos por el banco del socio y su cobro en recepción.
+    @app.post("/api/recibos/{recibo_id}/devuelto")
+    def recibo_devuelto(recibo_id: int, datos: ReciboDevuelto, s: Ses, conn: Conn):
+        modulo("cuotas")
+        gestion(s)
+        return cuotas.marcar_devuelto(conn, recibo_id, datos.motivo, s.persona_id, _momento(), nota=datos.nota)
+
+    @app.post("/api/recibos/{recibo_id}/deshacer-devolucion")
+    def deshacer_devolucion(recibo_id: int, s: Ses, conn: Conn):
+        modulo("cuotas")
+        gestion(s)
+        cuotas.deshacer_devolucion(conn, recibo_id, s.persona_id)
+        return {"ok": True}
+
+    @app.post("/api/recibos/{recibo_id}/cobrar")
+    def cobrar_recibo_devuelto(recibo_id: int, datos: CobroDeuda, s: Ses, conn: Conn):
+        modulo("cuotas")
+        gestion(s)
+        return cuotas.cobrar_deuda(conn, recibo_id, datos.forma, s.persona_id, _momento())
 
     @app.post("/api/remesas/{remesa_id}/anular")
     def anular_remesa(remesa_id: int, datos: AnularRemesa, s: Ses, conn: Conn):

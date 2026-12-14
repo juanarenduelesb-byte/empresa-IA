@@ -33,6 +33,6 @@ Cómo se usa el programa en una peluquería o barbería, de la mañana al cierre
 Caja, «Tickets y cierre»: cuenta el efectivo, el programa dice si cuadra, sobra o falta, y confirma el cierre. El cierre se puede imprimir.
 
 ## Lo que todavía no hace
-- **VERI*FACTU**: preparado y desactivado hasta tener la especificación oficial de la AEAT y la declaración responsable.
+- **VERI*FACTU**: listo para enchufar y apagado (común, N14): faltan el XSD, la firma y el servicio web de la AEAT y la declaración responsable.
 - **Correo de verdad**: hoy solo modo de prueba; falta conectar la cuenta de correo del centro.
 - Las plantillas de consentimiento son **borradores** para revisar con un abogado.

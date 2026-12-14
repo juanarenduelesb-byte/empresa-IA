@@ -27,7 +27,7 @@ Cómo se usa el programa en un centro de estética, uñas o medicina estética, 
 - Cabinas, horario, equipo, avisos y comisiones, como en Peluquería.
 
 ## Lo que todavía no hace
-- **VERI*FACTU**: preparado y desactivado hasta tener la especificación oficial de la AEAT y la declaración responsable.
+- **VERI*FACTU**: listo para enchufar y apagado (común, N14): faltan el XSD, la firma y el servicio web de la AEAT y la declaración responsable.
 - Las plantillas de consentimiento son **borradores** para revisar con un abogado y con el profesional sanitario que corresponda; no describen riesgos clínicos.
 - Borrar fotos de una ficha (derecho de supresión) y cifrar las fotos y la base: pendiente en el núcleo.
 - El aviso «Falta firmar» avisa, no impide empezar el tratamiento.

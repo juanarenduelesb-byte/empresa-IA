@@ -59,8 +59,9 @@ def main(args: list[str] | None = None) -> int:
         r = demo.crear_demo_completa(conn, a.sector, carpeta_archivos=archivos)
         print(f"Demo de {r['sector']} con datos inventados en {ruta}")
         print(f"{r['clientes']} clientes y {r['citas']} citas inventadas; hoy es el {r['dia']}. Personas y PIN:")
+        roles = perfiles.cargar(r["sector"]).roles.model_dump()  # con el nombre del sector (taller: Mecánico)
         for nombre, rol, pin in r["equipo"]:
-            print(f"  {nombre:<18} {rol:<12} PIN {pin}")
+            print(f"  {nombre:<18} {roles[rol]:<16} PIN {pin}")
         if r.get("socio_demo"):  # fit: página de reservas de los socios
             s = r["socio_demo"]
             print(f"Página de los socios: /socios · {s['nombre']}: código {s['codigo']}, PIN {s['pin']}")

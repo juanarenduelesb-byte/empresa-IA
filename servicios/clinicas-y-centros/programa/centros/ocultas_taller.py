@@ -25,7 +25,7 @@ el fallo mecánico se derive de la no aceptación por parte del usuario de la re
 ocultas, previamente comunicadas conforme a lo previsto en el punto 6 del artículo 14, siempre y cuando la referida
 falta de aceptación se haya hecho constar en la factura, así como la necesidad de su reparación.» `para_factura` da
 el texto de cada avería rechazada que tiene que ir en la factura (que no se acepta y que necesita reparación); la
-factura del taller es TA12 (T11) y la lleva de ahí. Hasta entonces la orden lo enseña.
+factura del taller (`factura_taller.py`, T11) la lleva de ahí, y la orden lo enseña antes de facturar.
 
 Cómo contar las 48 horas (de reloj, como aquí, o de otra forma) lo dirá el abogado. Borrador sin revisión legal.
 """

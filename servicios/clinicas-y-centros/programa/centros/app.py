@@ -44,6 +44,7 @@ from . import (
     ejercicios,
     espera,
     exportar,
+    factura_taller,
     facturacion,
     formulas,
     garantia_taller,
@@ -664,6 +665,34 @@ class GarantiaPieza(_Entrada):
     nota: str | None = Field(default=None, max_length=300)
 
 
+class CargoFactura(_Entrada):
+    tipo: Literal["estancia", "otro"] = "otro"
+    descripcion: str | None = Field(default=None, max_length=200)
+    importe_cent: int | None = Field(default=None, ge=1, le=100_000_000)
+
+
+class FacturaTaller(_Entrada):
+    """T11 (TA12): la factura de la orden. RD 1457/1986, art. 15.1 (firmada y desglosada) y 9.5 (piezas sustituidas)."""
+    firma_taller_png_base64: str = Field(max_length=500_000)
+    piezas_sustituidas: Literal["entregadas", "no_las_quiere", "no_hay"]
+    piezas_quien: str | None = Field(default=None, max_length=120)
+    tipo: Literal["simplificada", "completa"] = "simplificada"
+    destinatario: "DestinatarioEntrada | None" = None  # definida más abajo, con la factura de la caja
+    cargos: list[CargoFactura] = Field(default_factory=list, max_length=10)
+
+
+class ProcedenciaPieza(_Entrada):
+    """T11: conformidad escrita del cliente para una pieza que no es nueva (RD 1457/1986, art. 9.1)."""
+    procedencia: Literal["reacondicionada", "reconstruida", "usada", "no_especifica"]
+    motivo: Literal["urgencia", "descatalogada", "otra"] | None = None
+    afecta_seguridad: bool = False
+    origen: str = Field(max_length=300)
+    garantia: str | None = Field(default=None, max_length=300)
+    registro_especial: str | None = Field(default=None, max_length=60)
+    firmante_nombre: str = Field(max_length=120)
+    firma_png_base64: str = Field(max_length=500_000)
+
+
 class AjustesTaller(_Entrada):
     garantia_meses: int | None = Field(default=None, ge=1, le=120)
     garantia_km: int | None = Field(default=None, ge=1, le=1_000_000)
@@ -874,6 +903,7 @@ class DestinatarioEntrada(_Entrada):
 
 
 FacturaDelCobro.model_rebuild()
+FacturaTaller.model_rebuild()
 
 
 class FacturaNueva(_Entrada):
@@ -3826,6 +3856,57 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         modulo("ordenes")
         clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
         return recambios_taller.justificacion(conn, orden_id, con_costes=s.rol == "admin")
+
+    # --- Taller (T11, TA12): la factura de la orden y las piezas que no son nuevas ---
+    # La emiten recepción o el jefe de taller, como el resto de facturas (N13). La conformidad de una pieza que no es
+    # nueva la recogen ellos también (el cliente firma en la tablet). Todo deja rastro en los accesos del dueño.
+
+    @app.get("/api/ordenes/{orden_id}/factura")
+    def factura_de_orden(orden_id: int, s: Ses, conn: Conn):
+        """La factura vigente de la orden, las rectificadas y el borrador de lo que llevará (RD 1457/1986, 15.1)."""
+        modulo("ordenes")
+        clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
+        return factura_taller.de_orden(conn, orden_id, datetime.fromisoformat(_ahora()))
+
+    @app.post("/api/ordenes/{orden_id}/factura", status_code=201)
+    def emitir_factura_taller(orden_id: int, datos: FacturaTaller, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        dest = facturacion.Destinatario(**datos.destinatario.model_dump()) if datos.destinatario else None
+        with db.transaccion(conn):
+            fid = factura_taller.emitir(conn, orden_id, s.persona_id, datos.firma_taller_png_base64,
+                                        datos.piezas_sustituidas, datos.piezas_quien, datos.tipo, dest,
+                                        [c.model_dump() for c in datos.cargos],
+                                        momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return facturacion.factura_completa(conn, fid)
+
+    @app.post("/api/ordenes/{orden_id}/trabajos/{trabajo_id}/procedencia", status_code=201)
+    def procedencia_de_pieza(orden_id: int, trabajo_id: int, datos: ProcedenciaPieza, s: Ses, conn: Conn):
+        """T11: conformidad escrita del cliente para montar una pieza que no es nueva (RD 1457/1986, art. 9.1)."""
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        if not conn.execute("SELECT 1 FROM orden_trabajo WHERE id = ? AND orden_id = ?",
+                            (trabajo_id, orden_id)).fetchone():
+            raise NoEncontrado("Esa pieza no es de esta orden.")
+        with db.transaccion(conn):
+            factura_taller.apuntar_procedencia(conn, trabajo_id, s.persona_id, datos.procedencia, datos.origen,
+                                               datos.firmante_nombre, datos.firma_png_base64, datos.motivo,
+                                               datos.afecta_seguridad, datos.garantia, datos.registro_especial,
+                                               momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.get("/api/ordenes/{orden_id}/trabajos/{trabajo_id}/procedencia/documento")
+    def documento_procedencia(orden_id: int, trabajo_id: int, s: Ses, conn: Conn):
+        modulo("ordenes")
+        clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
+        if not conn.execute("SELECT 1 FROM orden_trabajo WHERE id = ? AND orden_id = ?",
+                            (trabajo_id, orden_id)).fetchone():
+            raise NoEncontrado("Esa pieza no es de esta orden.")
+        return factura_taller.documento_procedencia(conn, trabajo_id)
 
     @app.get("/api/taller/ajustes")
     def ver_ajustes_taller(s: Ses, conn: Conn):

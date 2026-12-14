@@ -22,8 +22,9 @@ el estado sin apuntarlo, migración 0032):
 Desde T8, la orden pasa sola de «esperando piezas» a «en el taller» cuando llega la última pieza pedida
 (`recambios_taller.py`).
 
-No hecho y dicho: el desistimiento con el coche ya en el taller (14.9: pagar lo hecho hasta retirarlo), los gastos de
-estancia (art. 15.2, TA16), la factura (art. 15.1, TA12) y el cobro: la entrega no comprueba que esté pagado. El
+No hecho y dicho: el desistimiento con el coche ya en el taller (14.9: pagar lo hecho hasta retirarlo) y el cobro: la
+entrega no comprueba que esté pagado. La estancia (art. 15.2) está en `garantia_taller.py` (T9 y T10) y la factura
+(art. 15.1) en `factura_taller.py` (T11). El
 tablero con todos los coches por estado está en `tablero_taller.py` (T6). Borrador sin revisión legal.
 """
 
@@ -266,7 +267,7 @@ def documento_entrega(conn: sqlite3.Connection, orden_id: int) -> dict:
 def ver(conn: sqlite3.Connection, orden_id: int, dia=None, con_costes: bool = False) -> dict:
     """La orden: coche, cliente, estado con su historia, trabajos por estado, documentos, pasos y la entrega. Con
     `con_costes` (el jefe de taller), los recambios llevan su factura, su coste y su margen (T8)."""
-    from . import garantia_taller, ocultas_taller, recambios_taller
+    from . import factura_taller, garantia_taller, ocultas_taller, recambios_taller
     ahora = dia if isinstance(dia, datetime) else None
     dia = dia.date() if isinstance(dia, datetime) else (dia or datetime.now().date())
     ahora = ahora or (datetime.now() if dia == datetime.now().date() else datetime.combine(dia, datetime.min.time()))
@@ -323,6 +324,9 @@ def ver(conn: sqlite3.Connection, orden_id: int, dia=None, con_costes: bool = Fa
             conn, bool(conn.execute("SELECT industrial FROM vehiculo WHERE id = ?",
                                     (o["vehiculo_id"],)).fetchone()[0])), strict=True)),
         "justificacion_recambios": recambios_taller.justificacion(conn, orden_id, con_costes),
+        # T11: la factura del taller (art. 15.1) y las piezas que no son nuevas con su conformidad (9.1)
+        "factura": factura_taller.de_orden(conn, orden_id, ahora),
+        "procedencias": {str(k): v for k, v in factura_taller.procedencias(conn, orden_id).items()},
     }
 
 

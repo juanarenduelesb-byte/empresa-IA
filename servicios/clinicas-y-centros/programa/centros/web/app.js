@@ -1171,6 +1171,7 @@ const TIPO_FACTURA_CORTO = { simplificada: "Simplificada", completa: "Completa",
 
 // Factura como documento para el cliente: página imprimible («Imprimir o guardar como PDF»).
 function muestraFactura(f, alCambiar) {
+  const t = f.taller;  // T11: factura de una orden del taller (RD 1457/1986, arts. 9.1, 9.5, 15.1 y 16.6)
   const lineas = h("table", { class: "lineas-factura" },
     h("thead", {}, h("tr", {}, h("th", {}, "Concepto"), h("th", { class: "num" }, "Cant."), h("th", { class: "num" }, "Precio"), h("th", { class: "num" }, "Importe"))),
     h("tbody", {}, f.lineas.map((l) => h("tr", {},
@@ -1193,11 +1194,28 @@ function muestraFactura(f, alCambiar) {
     f.destinatario_nombre ? h("section", { class: "destinatario" }, h("span", { class: "tenue" }, "Cliente"), h("strong", {}, f.destinatario_nombre),
       f.destinatario_nif ? h("span", {}, "NIF " + f.destinatario_nif) : null, f.destinatario_direccion ? h("span", {}, f.destinatario_direccion) : null) : null,
     f.motivo ? h("p", { class: "motivo-factura" }, f.motivo) : null,
+    t ? h("p", { class: "orden-factura" }, `Orden de reparación ${t.orden} · ${t.vehiculo} · matrícula ${t.matricula || "sin matrícula"}${t.km_entrada !== null ? ` · ${km(t.km_entrada)} a la entrada` : ""}`) : null,
     lineas, totales,
+    t && !t.es_rectificativa ? facturaTaller(t) : null,
     f.texto_exencion ? h("p", { class: "nota-factura" }, f.texto_exencion) : null,
     f.rectificada_por ? h("p", { class: "alerta no-imprimir" }, `Rectificada por la factura ${f.rectificada_por}.`) : null,
     f.base_cent || f.cuota_cent ? h("p", { class: "nota-factura" }, "Precios con IVA incluido.") : null),
   h("div", { class: "acciones no-imprimir" }, acciones));
+}
+
+// Lo que el RD 1457/1986 pide además en la factura del taller: subtotales (15.1), piezas sustituidas (9.5), piezas que no
+// son nuevas (9.1), averías ocultas no aceptadas (16.6) y la firma y el sello del taller (15.1).
+function facturaTaller(t) {
+  return h("section", { class: "taller-factura" },
+    h("ul", { class: "subtotales-factura" }, t.subtotales.map((g) => h("li", {}, h("strong", {}, g.titulo), g.horas_decimas ? ` (${String(g.horas_decimas / 10).replace(".", ",")} h)` : "", `: ${euros(g.total_cent)}`))),
+    t.conformidad ? h("p", { class: "nota-factura" }, t.conformidad) : null,
+    h("p", { class: "nota-factura" }, t.piezas_sustituidas),
+    t.procedencias.map((x) => h("p", { class: "nota-factura" }, `Pieza que no es nueva: ${x}`)),
+    t.ocultas_no_aceptadas.map((x) => h("p", { class: "nota-factura nota-fuerte" }, x)),
+    h("div", { class: "firmas-factura" },
+      h("div", { class: "bloque-firma" }, h("img", { class: "firma", src: t.firma_taller, alt: "Firma del taller" }), h("div", { class: "pie-firma" }, h("span", {}, `Firma del taller: ${t.firmada_por}`))),
+      h("div", { class: "bloque-firma sello" }, h("div", { class: "hueco-sello" }), h("div", { class: "pie-firma" }, h("span", {}, "Sello del taller")))),
+    h("p", { class: `huella no-imprimir ${t.integra ? "integra" : "rota"}` }, t.integra ? "✓ Comprobado: el texto y la firma de la factura son los mismos que al emitirla." : "⚠ Las huellas no cuadran: el documento o la firma han cambiado después de emitirla."));
 }
 
 function dialogoRectificar(f, alCambiar) {
@@ -3973,16 +3991,17 @@ async function pantallaPresupuesto(ordenId, ctx, volver, alCambiar) {
 }
 
 function verDocumentoTaller(x, volver) {
-  const TITULO = { presupuesto: "Presupuesto", renuncia: "Renuncia al presupuesto", resguardo: "Resguardo de depósito", entrega: "Entrega del vehículo" };
+  const TITULO = { presupuesto: "Presupuesto", renuncia: "Renuncia al presupuesto", resguardo: "Resguardo de depósito", entrega: "Entrega del vehículo", procedencia: "Conformidad para una pieza que no es nueva" };
   const cuando = x.presentado_en || x.firmado_en || x.emitido_en;
   const firma = (src, pie) => h("div", { class: "bloque-firma" }, h("img", { class: "firma", src, alt: pie }), h("div", { class: "pie-firma" }, h("span", {}, pie)));
   abreDialogo(h("article", { class: "documento-factura documento-consentimiento documento-recepcion" },
     h("div", { class: "cabecera-doc" },
-      h("div", { class: "titulo-factura" }, h("span", { class: "tenue" }, TITULO[x.tipo]), h("strong", {}, ["renuncia", "entrega"].includes(x.tipo) ? `Orden ${x.orden}` : x.numero), h("span", {}, fechaHora(cuando)))),
+      h("div", { class: "titulo-factura" }, h("span", { class: "tenue" }, TITULO[x.tipo]), h("strong", {}, ["renuncia", "entrega", "procedencia"].includes(x.tipo) ? `Orden ${x.orden}` : x.numero), h("span", {}, fechaHora(cuando)))),
     h("div", { class: "texto-firmado" }, x.documento),
     x.firma_taller ? firma(x.firma_taller, "Firma del taller") : null,
     x.tipo === "renuncia" ? firma(x.firma_cliente, `Firma del cliente, ${fechaHora(x.firmado_en)}`) : null,
     x.tipo === "entrega" ? firma(x.firma_cliente, `Firma de quien lo recoge, ${fechaHora(x.firmado_en)}`) : null,
+    x.tipo === "procedencia" ? firma(x.firma_cliente, `Conformidad del cliente, ${fechaHora(x.firmado_en)}`) : null,
     x.tipo === "presupuesto" && x.aceptacion ? [h("div", { class: "texto-firmado" }, x.aceptacion), firma(x.firma_cliente, `Firma de aceptación, ${fechaHora(x.aceptado_en)}`)] : null,
     h("p", { class: `huella ${x.integro ? "integra" : "rota"}` },
       x.integro ? "✓ Comprobado: el texto y las firmas son los mismos que cuando se firmaron." : "⚠ Las huellas no cuadran: el documento o alguna firma han cambiado después de firmar.",
@@ -4106,8 +4125,10 @@ async function pantallaOrden(ordenId, alCambiar, ya) {
     const ctx = { vehiculo: r.vehiculo, cliente: r.cliente };
     // T9: averías ocultas (art. 14.6), garantía y estancia
     const ocultas = bloqueOcultas(r, ordenId, recarga), garantiaB = bloqueGarantia(r, ordenId, recarga), estanciaB = bloqueEstancia(r, ordenId, recarga);
-    caja.replaceChildren(...limpia([cab, camino, motivo, semaforo, garantiaB, lleva, pasos, trabajos, ocultas, recambios, fotosBloque, estanciaB, entrega, historia,
-      h("p", { class: "tenue pequeno" }, "Borrador sin revisión legal. Hecho siguiendo el RD 1457/1986, arts. 9, 14, 15 y 16 (BOE). El desistimiento (14.9) y la factura todavía no están. La garantía y la estancia no bajan de la ley (arts. 15.2 y 16.2); el taller puede dar más."),
+    // T11: piezas que no son nuevas (art. 9.1) y la factura (art. 15.1)
+    const procedenciasB = bloqueProcedencias(r, ordenId, recarga), facturaB = bloqueFactura(r, ordenId, recarga);
+    caja.replaceChildren(...limpia([cab, camino, motivo, semaforo, garantiaB, lleva, pasos, trabajos, ocultas, recambios, procedenciasB, fotosBloque, estanciaB, facturaB, entrega, historia,
+      h("p", { class: "tenue pequeno" }, "Borrador sin revisión legal. Hecho siguiendo el RD 1457/1986, arts. 9, 14, 15 y 16 (BOE). El desistimiento (14.9) y el cobro de la factura todavía no están. La garantía y la estancia no bajan de la ley (arts. 15.2 y 16.2); el taller puede dar más."),
       h("div", { class: "acciones no-imprimir" },
         r.con_recepcion ? h("button", { type: "button", class: "secundario", onclick: intenta(() => pantallaRecepcion(ordenId, alCambiar)) }, r.recepcion_firmada ? "Recepción firmada" : "Seguir la recepción") : null,
         o.estado !== "anulada" ? h("button", { type: "button", class: "secundario", onclick: intenta(() => pantallaPresupuesto(ordenId, ctx, vuelve, alCambiar)) }, "Presupuesto y depósito") : null,
@@ -4249,6 +4270,133 @@ function bloqueEstancia(r, ordenId, recarga) {
       !t.bajo_custodia ? `El coche no queda bajo custodia del taller: no hay estancia (art. 15.2).` : `Sin estancia hasta el ${fecha(t.libre_hasta)} (${plural(e.dias_habiles, "día hábil", "días hábiles")}, art. 15.2); ${t.terminado_en ? "terminó" : "van"} ${plural(t.dias, "día", "días")} de estancia${t.propuesta_cent !== null ? `: se propone ${euros(t.propuesta_cent)}` : e.con_precio ? "" : " (sin precio por día apuntado: Gestión › Garantía y estancia)"}.`))) : null,
     f, e.propuesta_cent ? h("p", {}, h("span", { class: "pastilla aviso" }, `Propuesta: ${euros(e.propuesta_cent)}`), " La estancia nunca se cobra sola: decide quien cobra.") : null,
     h("p", { class: "tenue pequeno" }, "El programa no envía nada: apunta cuándo y cómo se avisó. La estancia solo corre pasados tres días hábiles desde el aviso (o los que espere el taller, si son más) y con el coche bajo custodia del taller (RD 1457/1986, art. 15.2). El precio por día lo pone el taller; la estancia nunca se cobra sola."));
+}
+
+// --- Taller (T11, TA12): la factura de la orden. RD 1457/1986, art. 15.1: «factura escrita, firmada y sellada,
+// debidamente desglosada», con «cualquier tipo de cargos devengados, las operaciones realizadas, piezas o elementos
+// utilizados y horas de trabajo empleadas, señalando para cada concepto su importe»; art. 9.5: las piezas sustituidas se
+// entregan «salvo manifestación expresa» del cliente; art. 16.6: lo no aceptado de las averías ocultas consta en ella.
+const PIEZAS_SUSTITUIDAS = [["entregadas", "Se le entregan", "Se le presentan y se las lleva (art. 9.5)."], ["no_las_quiere", "No las quiere", "Se le presentan y dice expresamente que no las quiere (art. 9.5)."]];
+function bloqueFactura(r, ordenId, recarga) {
+  const fx = r.factura, o = r.orden;
+  if (!fx || o.estado === "anulada" || (r.entrega && r.entrega.sin_reparar)) return null;
+  const hechas = fx.facturas.filter((f) => f.rectificada_por).map((f) => h("li", { class: "tenue pequeno" }, `${f.codigo} del ${fecha(f.fecha)} · ${euros(f.total_cent)} · rectificada por ${f.rectificada_por}`));
+  const ver = (id) => intenta(async () => muestraFactura(await api("GET", `/api/facturas/${id}`), () => recarga()));
+  if (fx.vigente) {
+    const v = fx.vigente;
+    return h("div", { class: "tarjeta bloque-recepcion bloque-factura firmada" }, h("h3", {}, "Factura"),
+      h("p", {}, h("span", { class: "pastilla conf" }, `${TIPO_FACTURA_CORTO[v.tipo]} ${v.codigo}`), ` del ${fecha(v.fecha)} · ${euros(v.total_cent)} IVA incluido. `,
+        h("button", { type: "button", class: "secundario", onclick: ver(v.id) }, "Ver la factura")),
+      hechas.length ? h("ul", {}, hechas) : null,
+      h("p", { class: "tenue pequeno" }, "Para cambiarla se rectifica (Ver la factura › Rectificar) y se emite otra. El cobro todavía se apunta aparte."));
+  }
+  const b = fx.borrador;
+  const filas = b.lineas.map((x) => h("tr", {}, h("td", {}, x.texto), h("td", { class: "num" }, x.grupo === "pieza" ? `${x.cantidad} × ${euros(x.precio_unit_cent)}` : ""), h("td", { class: "num" }, euros(x.total_cent))));
+  const subtotales = h("ul", { class: "subtotales-factura" }, b.subtotales.map((g) => h("li", {}, h("strong", {}, g.titulo), g.horas_decimas ? ` (${String(g.horas_decimas / 10).replace(".", ",")} h)` : "", `: ${euros(g.total_cent)}`)));
+  const tabla = b.lineas.length ? h("table", { class: "lineas-factura" }, h("thead", {}, h("tr", {}, h("th", {}, "Concepto"), h("th", { class: "num" }, "Cant."), h("th", { class: "num" }, "Importe"))), h("tbody", {}, filas)) : null;
+  const avisos = [
+    ...b.ocultas_no_aceptadas.map((x) => h("li", {}, x.texto)),
+    ...b.procedencias.map((x) => h("li", {}, `Pieza que no es nueva: ${x.texto}`)),
+  ];
+  const cabecera = [h("h3", {}, "Factura"),
+    h("p", {}, h("span", { class: `pastilla ${b.puede ? "ok" : "gris"}` }, b.puede ? "Se puede facturar" : "Todavía no"), " ", b.motivo),
+    b.faltan.length > 1 ? h("ul", { class: "tenue pequeno" }, b.faltan.slice(1).map((x) => h("li", {}, x))) : null,
+    tabla, b.lineas.length ? subtotales : null,
+    avisos.length ? h("div", { class: "alerta" }, h("p", {}, h("strong", {}, "Irá también en la factura")), h("ul", {}, avisos)) : null,
+    hechas.length ? h("ul", {}, hechas) : null];
+  if (!b.puede || !esGestion()) return h("div", { class: "tarjeta bloque-recepcion bloque-factura" }, ...cabecera,
+    h("p", { class: "tenue pequeno" }, "Solo lo aceptado (arts. 14.5 y 14.6), cada concepto con su importe y las horas de cada operación (RD 1457/1986, art. 15.1). La emiten recepción o el jefe de taller."));
+  // El formulario: piezas sustituidas (9.5), otros cargos, tipo de factura y la firma del taller (15.1).
+  const opciones = h("div", { class: "opciones-entrega", role: "radiogroup", "aria-label": "Piezas sustituidas" },
+    (b.hay_piezas ? PIEZAS_SUSTITUIDAS : [["no_hay", "No se ha sustituido ninguna pieza", "La factura no lleva piezas."]]).map(([v, t, d], i) =>
+      h("label", { class: "opcion-entrega" }, h("input", { type: "radio", name: "piezas", value: v, checked: i === 0 }), h("span", {}, h("strong", {}, t), h("span", { class: "tenue pequeno" }, d)))));
+  const quien = h("input", { maxlength: 120, value: `${r.cliente.nombre} ${r.cliente.apellidos || ""}`.trim(), "aria-label": "Quién dice que no las quiere" });
+  const etiquetaQuien = h("label", { hidden: true }, "Quién dice que no las quiere", quien);
+  opciones.addEventListener("change", () => { etiquetaQuien.hidden = opciones.querySelector("input:checked").value !== "no_las_quiere"; });
+  const estancia = b.estancia_propuesta_cent ? h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "estancia" }), `Cobrar la estancia: ${plural(b.estancia_dias, "día", "días")} pasado el plazo, ${euros(b.estancia_propuesta_cent)} (art. 15.2; nunca va sola)`) : null;
+  const cargos = h("div", { class: "cargos-factura" });
+  const otroCargo = () => cargos.append(h("div", { class: "fila-compacta cargo" },
+    h("input", { name: "concepto", maxlength: 200, placeholder: "Concepto (por ejemplo, gestión de residuos)", "aria-label": "Concepto del cargo" }),
+    h("input", { name: "importe", inputmode: "decimal", placeholder: "Importe con IVA", "aria-label": "Importe del cargo con IVA" })));
+  const tipo = h("select", { "aria-label": "Tipo de factura" }, h("option", { value: "simplificada" }, "Simplificada"), h("option", { value: "completa" }, "Completa, con los datos del cliente"));
+  const d = b.destinatario;
+  const dn = h("input", { maxlength: 120, value: d.nombre, "aria-label": "Nombre o razón social" }), dnif = h("input", { maxlength: 20, value: d.nif, "aria-label": "NIF" }), ddir = h("input", { maxlength: 200, value: d.direccion, "aria-label": "Dirección" });
+  const datos = h("div", { class: "fila", hidden: true }, h("label", {}, "Nombre o razón social", dn), h("label", {}, "NIF", dnif), h("label", {}, "Dirección", ddir));
+  tipo.addEventListener("change", () => { datos.hidden = tipo.value !== "completa"; });
+  const zona = lienzoFirma();
+  const emitir = intenta(async () => {
+    const piezas = opciones.querySelector("input:checked").value;
+    if (piezas === "no_las_quiere" && quien.value.trim().length < 2) { quien.focus(); throw new Error("Apunta quién dice que no quiere las piezas (art. 9.5)."); }
+    const lista = [];
+    if (estancia && estancia.querySelector("input").checked) lista.push({ tipo: "estancia" });
+    for (const fila of cargos.querySelectorAll(".cargo")) {
+      const concepto = fila.querySelector("[name=concepto]").value.trim(), texto = fila.querySelector("[name=importe]").value.trim();
+      if (!concepto && !texto) continue;
+      const importe = aCent(texto);
+      if (concepto.length < 3 || Number.isNaN(importe) || importe <= 0) throw new Error("Cada cargo lleva su concepto y su importe (art. 15.1).");
+      lista.push({ tipo: "otro", descripcion: concepto, importe_cent: importe });
+    }
+    if (zona.lienzo.trazos < 5) throw new Error("Falta la firma del taller: la factura va firmada (art. 15.1).");
+    const cuerpo = { firma_taller_png_base64: zona.lienzo.toDataURL("image/png"), piezas_sustituidas: piezas, piezas_quien: piezas === "no_las_quiere" ? quien.value.trim() : null, tipo: tipo.value, cargos: lista };
+    if (tipo.value === "completa") cuerpo.destinatario = { nombre: dn.value.trim(), nif: dnif.value.trim(), direccion: ddir.value.trim() };
+    const f = await api("POST", `/api/ordenes/${ordenId}/factura`, cuerpo);
+    avisa(`Factura ${f.codigo} emitida.`);
+    await recarga();
+    muestraFactura(f, () => recarga());
+  });
+  return h("div", { class: "tarjeta bloque-recepcion bloque-factura" }, ...cabecera,
+    h("h4", {}, "Piezas sustituidas"), opciones, etiquetaQuien,
+    h("h4", {}, "Otros cargos"), estancia, cargos, h("button", { type: "button", class: "enlace", onclick: otroCargo }, "Añadir otro cargo"),
+    h("h4", {}, "Factura"), h("div", { class: "fila-compacta" }, tipo), datos,
+    h("p", { class: "tenue pequeno" }, `Firma por el taller (${estado.yo.nombre}). El sello se pone en el papel.`), zona, h("button", { type: "button", class: "enlace", onclick: () => zona.lienzo.borrar() }, "Borrar y repetir"),
+    h("div", { class: "acciones" }, h("button", { type: "button", onclick: emitir }, `Emitir la factura · ${euros(b.total_cent)} + cargos`)),
+    h("p", { class: "tenue pequeno" }, "Misma serie y numeración que el resto de facturas. Solo lo aceptado (arts. 14.5 y 14.6), cada concepto con su importe y las horas de cada operación (RD 1457/1986, art. 15.1). Emitida, no cambia: se rectifica."));
+}
+
+// --- Taller (T11): piezas que no son nuevas. RD 1457/1986, art. 9.1: reacondicionadas (a), usadas reconstruidas por
+// talleres especialistas (b) y usadas o no específicas (c), solo «previa conformidad escrita del cliente».
+const PROCEDENCIAS_PIEZA = [["reacondicionada", "Reacondicionada (art. 9.1.a)"], ["reconstruida", "Usada, reconstruida por taller especialista (art. 9.1.b)"], ["usada", "Usada (art. 9.1.c)"], ["no_especifica", "No específica del modelo (art. 9.1.c)"]];
+const MOTIVOS_PIEZA = [["urgencia", "Urgencia justificada"], ["descatalogada", "Modelo que ya no se fabrica"], ["otra", "Otra razón que acepta el cliente"]];
+function bloqueProcedencias(r, ordenId, recarga) {
+  const pr = r.procedencias || {};
+  const abiertas = !r.entrega && !(r.factura && r.factura.vigente) && !["entregado", "anulada"].includes(r.orden.estado);
+  const piezas = r.trabajos.filter((t) => t.tipo === "pieza" && t.estado !== "rechazado");
+  const sin = abiertas && esGestion() ? piezas.filter((t) => !pr[String(t.id)]) : [];
+  const hechas = Object.values(pr);
+  if (!hechas.length && !sin.length) return null;
+  const partes = hechas.map((p) => h("p", {}, h("span", { class: "pastilla aviso" }, "No es nueva"), ` ${p.texto} `,
+    h("button", { type: "button", class: "enlace", onclick: intenta(async () => verDocumentoTaller(await api("GET", `/api/ordenes/${ordenId}/trabajos/${p.trabajo_id}/procedencia/documento`), () => pantallaOrden(ordenId))) }, "Ver la conformidad firmada")));
+  if (sin.length) {
+    const zona = lienzoFirma();
+    const f = h("form", { class: "formulario" },
+      h("div", { class: "fila" }, h("label", {}, "Pieza", h("select", { name: "trabajo" }, sin.map((t) => h("option", { value: t.id }, t.descripcion)))),
+        h("label", {}, "Qué es", h("select", { name: "procedencia" }, PROCEDENCIAS_PIEZA.map(([v, t]) => h("option", { value: v }, t)))),
+        h("label", { class: "solo-c" }, "Por qué (art. 9.1.c)", h("select", { name: "motivo" }, MOTIVOS_PIEZA.map(([v, t]) => h("option", { value: v }, t))))),
+      h("div", { class: "fila" }, h("label", {}, "De dónde viene", h("input", { name: "origen", required: true, maxlength: 300, placeholder: "Fabricante, servicio autorizado, desguace…" })),
+        h("label", {}, "Su garantía", h("input", { name: "garantia", maxlength: 300, placeholder: "Obligatoria si es reacondicionada (9.1.a)" })),
+        h("label", {}, "N.º de Registro Especial (si lo tiene)", h("input", { name: "registro", maxlength: 60 }))),
+      h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "seguridad" }), "Es de frenado, suspensión o dirección"),
+      h("label", {}, "Quién da la conformidad", h("input", { name: "firmante", required: true, maxlength: 120, value: `${r.cliente.nombre} ${r.cliente.apellidos || ""}`.trim() })),
+      h("p", { class: "tenue pequeno" }, "El cliente firma con el dedo. En las usadas y no específicas, el taller se responsabiliza por escrito de que están en buen estado o se adaptan con garantía (art. 9.1.b y 9.1.c)."),
+      zona, h("button", { type: "button", class: "enlace", onclick: () => zona.lienzo.borrar() }, "Borrar y repetir"),
+      h("div", { class: "acciones" }, h("button", { type: "submit" }, "Guardar la conformidad firmada")));
+    const solo = f.querySelector(".solo-c");
+    const cambia = () => { solo.hidden = !["usada", "no_especifica"].includes(f.elements.procedencia.value); };
+    f.elements.procedencia.addEventListener("change", cambia); cambia();
+    f.addEventListener("submit", intenta(async (ev) => {
+      ev.preventDefault();
+      if (zona.lienzo.trazos < 5) throw new Error("Falta la firma del cliente: la conformidad es por escrito (art. 9.1).");
+      const proc = f.elements.procedencia.value;
+      await recarga(await api("POST", `/api/ordenes/${ordenId}/trabajos/${f.elements.trabajo.value}/procedencia`, {
+        procedencia: proc, motivo: ["usada", "no_especifica"].includes(proc) ? f.elements.motivo.value : null, afecta_seguridad: f.elements.seguridad.checked,
+        origen: f.elements.origen.value.trim(), garantia: f.elements.garantia.value.trim() || null, registro_especial: f.elements.registro.value.trim() || null,
+        firmante_nombre: f.elements.firmante.value.trim(), firma_png_base64: zona.lienzo.toDataURL("image/png") }));
+      avisa("Conformidad guardada: la pieza irá así en la factura.");
+    }));
+    partes.push(h("details", {}, h("summary", {}, "¿Se monta una pieza que no es nueva?"), f));
+  }
+  return h("div", { class: "tarjeta bloque-recepcion bloque-procedencia" }, h("h3", {}, "Piezas que no son nuevas"), partes,
+    h("p", { class: "tenue pequeno" }, "Las piezas tienen que ser nuevas y adecuadas al modelo; las reacondicionadas, usadas o no específicas, solo con la conformidad escrita del cliente (RD 1457/1986, art. 9.1). Una usada por «otra razón» nunca en frenado, suspensión ni dirección."));
 }
 
 async function vistaAjustesTaller() {
@@ -4454,7 +4602,7 @@ function dialogoEntrega(r, alEntregar, volver) {
     h("div", { class: "cabecera-dialogo cabecera-recepcion" }, placa(r.vehiculo),
       h("div", {}, h("span", { class: "tenue pequeno" }, `Orden ${o.numero}`), h("h2", {}, r.sin_reparar ? "Devolver el coche sin reparar" : "Entregar el coche"), h("span", { class: "tenue" }, `${r.vehiculo.marca} ${r.vehiculo.modelo} · ${nombreCliente}`))),
     r.sin_reparar ? h("p", { class: "alerta" }, "No aceptó el presupuesto: el coche se devuelve como entró, según la recepción firmada (art. 14.4).")
-      : h("p", {}, h("strong", {}, `Trabajos aceptados: ${euros(r.aceptado_cent)}`), h("span", { class: "tenue pequeno" }, " IVA incluido. El cobro y la factura se hacen en Caja.")),
+      : h("p", {}, h("strong", {}, `Trabajos aceptados: ${euros(r.aceptado_cent)}`), h("span", { class: "tenue pequeno" }, " IVA incluido. La factura se emite en la orden (art. 15.1).")),
     h("div", { class: "tarjeta bloque-recepcion" }, h("h3", {}, "1. Resguardo"), opciones, etiquetaId),
     h("div", { class: "tarjeta bloque-recepcion" }, h("h3", {}, "2. Quién lo recoge"),
       h("div", { class: "fila" }, h("label", {}, "Nombre", nombre), h("label", { class: "casilla" }, autorizado, "Lo recoge otra persona en nombre del cliente")),

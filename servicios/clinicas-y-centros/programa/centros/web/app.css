@@ -1720,3 +1720,13 @@ body.modo-pantalla main { max-width: none; padding: 16px 20px; }
 .recambios-taller > *, .recambios-taller .tarjeta { min-width: 0; }
 .recambios-taller h2 { font-size: 1rem; margin: 0 0 10px; display: flex; gap: 8px; align-items: center; }
 .cifra-horas.aviso .cifra { color: var(--aviso, inherit); }
+
+/* Taller (T11, TA12): factura de la orden con subtotales, notas del RD 1457/1986 y firma y sello del taller. */
+.orden-factura { font-size: .9rem; margin: 8px 0; }
+.subtotales-factura { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 2px; font-size: .9rem; }
+.taller-factura { margin-top: 10px; }
+.nota-fuerte { color: var(--tinta); }
+.firmas-factura { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; }
+.hueco-sello { width: 160px; height: 90px; border: 1px dashed var(--suave); border-radius: 8px; }
+.bloque-factura .lineas-factura { width: 100%; }
+.cargos-factura { display: grid; gap: 6px; }

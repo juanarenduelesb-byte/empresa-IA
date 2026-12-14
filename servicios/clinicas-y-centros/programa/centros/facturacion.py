@@ -250,7 +250,14 @@ def factura_completa(conn: sqlite3.Connection, factura_id: int) -> dict:
         "texto_exencion": config["texto_exencion"] if f["exento_cent"] else None,
         "rectificada_por": rectificada["codigo"] if rectificada else None,
         "verifactu": verifactu.estado(conn),
+        "taller": _de_taller(conn, factura_id),
     }
+
+
+def _de_taller(conn: sqlite3.Connection, factura_id: int) -> dict | None:
+    """T11: lo del taller (orden, coche, firma, piezas sustituidas, art. 16.6 y 9.1) si la factura es de una orden."""
+    from . import factura_taller  # factura_taller usa este módulo: se importa aquí para no hacer un ciclo
+    return factura_taller.de_factura(conn, factura_id)
 
 
 def _euros(cent: int) -> str:

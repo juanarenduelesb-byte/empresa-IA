@@ -6830,8 +6830,8 @@ async function pintaHoy() {
       h("button", { type: "button", class: "enlace", onclick: () => dialogoCobrarDeuda(x, pintaHoy) }, "Cobrar en recepción"),
       h("button", { type: "button", class: "enlace", onclick: () => abreFicha(x.cliente_id) }, "Ver ficha")))));
   for (const p of r.stock_bajo) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto ambar" }), h("div", {}, h("strong", {}, `Stock bajo: ${p.nombre}`), h("span", { class: "tenue" }, `Quedan ${p.stock} (mínimo ${p.stock_minimo})`))));
-  for (const c of r.sin_cobrar) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar: ${c.cliente}`), h("button", { type: "button", class: "enlace", onclick: () => cobrarCita(c) }, `Cobrar ${euros(c.precio_cent)}`))));
-  for (const c of r.sin_cobrar_anteriores || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar del ${fecha(c.dia).slice(0, 5)}: ${c.cliente}`),
+  for (const c of r.taller ? [] : r.sin_cobrar || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar: ${c.cliente}`), h("button", { type: "button", class: "enlace", onclick: () => cobrarCita(c) }, `Cobrar ${euros(c.precio_cent)}`))));
+  for (const c of r.taller ? [] : r.sin_cobrar_anteriores || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar del ${fecha(c.dia).slice(0, 5)}: ${c.cliente}`),
     h("span", { class: "tenue" }, `${c.servicio} · ${euros(c.precio_cent)}`), h("button", { type: "button", class: "enlace", onclick: () => cobrarCita({ id: c.cita_id, cliente_id: c.cliente_id, cliente: c.cliente, servicio_id: c.servicio_id, servicio: c.servicio, precio_cent: c.precio_cent, inicio: c.inicio }) }, "Cobrar"))));
   if (r.copias && r.copias.aviso) avisos.unshift(h("div", { class: "aviso-hoy" }, h("span", { class: "punto ambar" }), h("div", {},
     h("strong", {}, r.copias.ultima ? `La última copia de seguridad es de ${haceCuanto(r.copias.dias)}` : "Todavía no hay ninguna copia de seguridad"),
@@ -6843,6 +6843,7 @@ async function pintaHoy() {
     avisos.unshift(h("div", { class: "aviso-hoy" }, h("span", { class: "punto azul" }), h("div", {}, h("strong", {}, `${plural(n, "aviso para mandar", "avisos para mandar")}`), h("span", { class: "tenue" }, mayus(tipos)),
       h("button", { type: "button", class: "enlace", onclick: () => { estado.pestanaGestion = "avisos"; muestra("gestion"); } }, "Mandar por WhatsApp o correo"))));
   }
+  if (r.taller) return pintaHoyTaller(r, filas, avisos, kpi);
   const pendientes = r.citas.filter((c) => c.estado === "pendiente" && !c.llego_en && c.inicio >= ya).length;
   const atrasadas = (r.sin_cobrar_anteriores || []).length;
   const porCobrar = [...r.sin_cobrar, ...(r.sin_cobrar_anteriores || [])];
@@ -6868,6 +6869,77 @@ async function pintaHoy() {
       h("aside", {},
         h("section", { class: "tarjeta" }, h("h2", {}, "Ahora en el centro"),
           r.en_centro.length ? r.en_centro.map((c) => h("div", { class: "en-centro", style: colorPersona(c.persona_id) }, h("strong", {}, c.cliente), h("span", { class: "tenue" }, `${c.servicio} · ${c.persona} · llegó a las ${c.llego_en.slice(11, 16)}`))) : h("p", { class: "tenue" }, "Nadie esperando ahora mismo.")),
+        h("section", { class: "tarjeta" }, h("h2", {}, "Avisos"), avisos.length ? avisos : h("p", { class: "tenue" }, "Todo en orden. No hay nada pendiente.")))));
+}
+
+// ---------- Hoy del taller (T14, TP1) ----------
+// Coches dentro por estado, entregas de hoy, averías ocultas con la cuenta atrás de 48 horas (RD 1457/1986, art. 14.6),
+// pendiente de cobrar (facturas del taller, T13) y caja (tickets y cobros de facturas). El mecánico, sin importes.
+function abreOrdenHoy(t) { return intenta(() => (t.estado === "recepcion" ? pantallaRecepcion : pantallaOrden)(t.id || t.orden_id, pintaHoy)); }
+function cuentaAtrasOculta(a) {
+  if (a.estado !== "detectada") return h("span", { class: "pastilla aviso" }, "Esperando respuesta");
+  const m = a.minutos_quedan;
+  if (m < 0) return h("span", { class: "pastilla mal" }, `48 h pasadas hace ${minutosTexto(-m)}`);
+  return h("span", { class: `pastilla ${m < 8 * 60 ? "mal" : "aviso"}` }, `Avisar en ${minutosTexto(m)}`);
+}
+function pintaHoyTaller(r, filas, avisos, kpi) {
+  const t = r.taller, dinero = t.con_importes;
+  const fila = (x, extra) => h("li", {}, h("button", { type: "button", class: `fila-coche-hoy${x.retraso_dias ? " con-retraso" : ""}`, onclick: abreOrdenHoy(x), "aria-label": `${x.matricula || "Sin matrícula"}, ${x.coche}, ${x.numero}` },
+    placa({ matricula: x.matricula }),
+    h("span", { class: "datos-coche" }, h("strong", {}, x.coche), h("span", { class: "tenue pequeno" }, [x.numero, x.cliente, x.responsable || "sin nadie"].filter(Boolean).join(" · ")),
+      x.espera ? h("span", { class: "pequeno" }, `Espera: ${x.espera}`) : null),
+    h("span", { class: "avisos-coche" }, extra || null, (x.avisos || []).map((a) => h("span", { class: `pastilla ${a.clase}`, title: a.detalle }, a.texto)))));
+  const porEstado = h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Coches dentro"),
+    h("button", { type: "button", class: "enlace", onclick: () => { estado.subTaller = "tablero"; muestra("taller"); } }, "Ver el tablero")),
+    t.total_dentro ? t.dentro.filter((c) => c.coches.length).map((c) => h("div", { class: "grupo-hoy-taller" },
+      h("h3", {}, h("span", { class: `pastilla ${CLASE_ESTADO_ORDEN[c.estado]}` }, c.texto), h("span", { class: "cuenta" }, String(c.coches.length))),
+      h("ul", { class: "lista-coches-hoy" }, c.coches.map((x) => fila(x)))))
+      : h("div", { class: "vacio-grande" }, h("strong", {}, "No hay ningún coche en el taller"), h("span", {}, "Cuando recibas uno, saldrá aquí con su estado.")));
+  const entregas = h("section", { class: "tarjeta" }, h("h2", {}, "Entregas de hoy"),
+    t.entregas_hoy.length || t.entregados_hoy.length ? h("ul", { class: "lista-coches-hoy" },
+      t.entregas_hoy.map((x) => fila(x, h("span", { class: `pastilla ${x.estado === "listo" ? "ok" : "aviso"}` }, x.estado === "listo" ? "Listo para entregar" : "Todavía no está listo"))),
+      t.entregados_hoy.map((x) => fila(x, h("span", { class: "pastilla gris" }, "Ya entregado"))))
+      : h("p", { class: "tenue" }, "Hoy no hay ninguna entrega prevista."),
+    h("p", { class: "tenue pequeno" }, "La fecha prevista sale del presupuesto aceptado (RD 1457/1986, art. 14.2.f) o del resguardo (art. 14.7.1.e)."));
+  const ocultas = h("section", { class: "tarjeta" }, h("h2", {}, "Averías ocultas"),
+    t.ocultas.length ? h("ul", { class: "lista-coches-hoy" }, t.ocultas.map((a) => h("li", {}, h("button", { type: "button", class: `fila-coche-hoy${a.estado === "detectada" && a.minutos_quedan < 8 * 60 ? " con-retraso" : ""}`, onclick: abreOrdenHoy(a) },
+      placa({ matricula: a.matricula }),
+      h("span", { class: "datos-coche" }, h("strong", {}, a.descripcion), h("span", { class: "tenue pequeno" }, `${a.coche} · ${a.numero}${dinero && a.importe_cent ? ` · ${euros(a.importe_cent)}` : ""}`)),
+      h("span", { class: "avisos-coche" }, cuentaAtrasOculta(a))))))
+      : h("p", { class: "tenue" }, "Ninguna por avisar ni esperando respuesta."),
+    h("p", { class: "tenue pequeno" }, "Se avisa al cliente con su importe en 48 horas como mucho y solo se repara con su conformidad expresa (RD 1457/1986, art. 14.6)."));
+  const cobrar = dinero ? h("section", { class: "tarjeta" }, h("h2", {}, "Pendiente de cobrar"),
+    t.sin_cobrar.length ? h("ul", { class: "lista-coches-hoy" }, t.sin_cobrar.map((f) => h("li", {}, h("button", { type: "button", class: "fila-coche-hoy", onclick: abreOrdenHoy({ orden_id: f.orden_id, estado: "otro" }), "aria-label": `Factura ${f.codigo} de ${f.a_nombre_de}: faltan ${euros(f.pendiente_cent)}` },
+      h("span", { class: "datos-coche" }, h("strong", {}, `${euros(f.pendiente_cent)} · ${f.a_nombre_de}`), h("span", { class: "tenue pequeno" }, `${f.codigo} del ${fecha(f.fecha).slice(0, 5)} · ${f.matricula} · ${f.orden}`)),
+      h("span", { class: "avisos-coche" }, h("span", { class: `pastilla ${f.para === "aseguradora" ? "en" : f.pendiente_cent < f.total_cent ? "aviso" : "gris"}` }, f.para === "aseguradora" ? "Aseguradora" : f.pendiente_cent < f.total_cent ? "Cobrada en parte" : "Sin cobrar"))))))
+      : h("p", { class: "tenue" }, "Todas las facturas del taller están cobradas."),
+    t.sin_cobrar.length ? h("p", { class: "tenue pequeno" }, `Clientes: ${euros(t.sin_cobrar_cliente_cent)}${t.sin_cobrar_aseguradora_cent ? ` · aseguradoras: ${euros(t.sin_cobrar_aseguradora_cent)}` : ""}. Se cobra en la orden, en «Factura».`) : null) : null;
+  const caja = dinero ? h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Caja de hoy"), h("button", { type: "button", class: "enlace", onclick: () => muestra("caja") }, "Ir a la caja")),
+    h("dl", { class: "caja-hoy-taller" },
+      h("dt", {}, "Facturas del taller"), h("dd", {}, `${euros(t.caja.facturas_cent)} · ${plural(t.caja.facturas_cobros, "cobro", "cobros")}`),
+      h("dt", {}, "Ventas de mostrador"), h("dd", {}, `${euros(t.caja.tickets_cent)} · ${plural(t.caja.tickets, "ticket", "tickets")}`),
+      FORMAS_COBRO.filter(([k]) => t.caja.por_forma[k]).map(([k, txt]) => [h("dt", { class: "tenue" }, txt), h("dd", { class: "tenue" }, euros(t.caja.por_forma[k]))])),
+    t.caja.cerrada ? h("p", { class: "tenue pequeno" }, "La caja de hoy ya está cerrada.") : null) : null;
+  const listos = (t.dentro.find((c) => c.estado === "listo") || { coches: [] }).coches.length;
+  const kpis = [
+    kpi("Coches dentro", String(t.total_dentro), t.con_retraso ? `${t.con_retraso} con retraso` : "Ninguno con retraso", () => { estado.subTaller = "tablero"; muestra("taller"); }),
+    kpi("Entregas de hoy", String(t.entregas_hoy.length + t.entregados_hoy.length), `${plural(t.entregados_hoy.length, "entregado", "entregados")} · ${plural(listos, "listo", "listos")} para recoger`, () => { estado.subTaller = "tablero"; muestra("taller"); }),
+    kpi("Averías ocultas", String(t.ocultas.length), t.ocultas.some((a) => a.estado === "detectada") ? "Hay que avisar al cliente (48 h)" : t.ocultas.length ? "Esperando respuesta" : "Nada pendiente", () => { estado.subTaller = "tablero"; muestra("taller"); }),
+    dinero ? kpi("Cobrado hoy", euros(t.caja.total_cent), `${plural(t.caja.facturas_cobros, "factura", "facturas")} y ${plural(t.caja.tickets, "ticket", "tickets")}`, () => muestra("caja"))
+      : kpi("Citas de hoy", String(r.total_citas), `${plural(r.atendidas, "hecha", "hechas")}`, () => { estado.dia = r.dia; muestra("agenda"); }),
+  ];
+  pinta(
+    h("div", { class: "cabecera-vista" },
+      h("div", {}, h("h1", {}, `${saludo()}, ${estado.yo.nombre.split(" ")[0]}`), h("p", { class: "tenue" }, fechaLarga(r.dia))),
+      h("div", { class: "acciones-cabecera" },
+        esGestion() ? h("button", { type: "button", class: "secundario", onclick: () => { estado.caja = []; estado.clienteCaja = null; estado.pestanaCaja = "cobrar"; muestra("caja"); } }, "Venta de mostrador") : null,
+        h("button", { type: "button", onclick: () => { estado.subTaller = "tablero"; muestra("taller"); } }, "Ir al taller"))),
+    h("div", { class: "kpis" }, kpis),
+    h("div", { class: "hoy" },
+      h("div", { class: "columna-hoy" }, porEstado, ocultas,
+        h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Agenda de hoy"), h("button", { type: "button", class: "enlace", onclick: () => { estado.dia = r.dia; muestra("agenda"); } }, "Ver agenda completa")),
+          filas.length ? h("div", { class: "lista-hoy" }, filas) : h("p", { class: "tenue" }, "Hoy no hay nada reservado en la agenda."))),
+      h("aside", {}, entregas, cobrar, caja,
         h("section", { class: "tarjeta" }, h("h2", {}, "Avisos"), avisos.length ? avisos : h("p", { class: "tenue" }, "Todo en orden. No hay nada pendiente.")))));
 }
 

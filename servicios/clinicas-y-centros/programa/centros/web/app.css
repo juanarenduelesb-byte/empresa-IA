@@ -1740,3 +1740,21 @@ dl.reparto-siniestro dt { color: var(--suave); } dl.reparto-siniestro dd { margi
 .cobro-factura { margin: 4px 0 8px; }
 .cobro-factura ul { margin: 4px 0; padding-left: 18px; }
 .cobro-factura .fila-compacta input { width: 9em; }
+
+/* Hoy del taller (T14, TP1) */
+.grupo-hoy-taller + .grupo-hoy-taller { margin-top: 14px; }
+.grupo-hoy-taller h3 { display: flex; align-items: center; gap: 8px; margin: 4px 0 6px; font-size: .95rem; }
+.lista-coches-hoy { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.fila-coche-hoy { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 10px 6px; background: none; border: 0; border-bottom: 1px solid var(--linea-suave); border-radius: 0; color: inherit; font: inherit; cursor: pointer; }
+.fila-coche-hoy:hover { background: var(--fondo); }
+.fila-coche-hoy.con-retraso { box-shadow: inset 3px 0 0 var(--peligro); }
+.fila-coche-hoy .datos-coche { display: flex; flex-direction: column; min-width: 0; }
+.fila-coche-hoy .datos-coche strong, .fila-coche-hoy .datos-coche span { overflow: hidden; text-overflow: ellipsis; }
+.fila-coche-hoy .avisos-coche { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; max-width: 260px; }
+.caja-hoy-taller { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; margin: 0; }
+.caja-hoy-taller dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .fila-coche-hoy { grid-template-columns: auto minmax(0, 1fr); } .fila-coche-hoy .avisos-coche { grid-column: 1 / -1; justify-content: flex-start; max-width: none; } }
+/* En la columna estrecha (entregas y cobros), los avisos van debajo: si no, el nombre se queda sin sitio. */
+.hoy aside .fila-coche-hoy { grid-template-columns: auto minmax(0, 1fr); }
+.hoy aside .fila-coche-hoy .datos-coche:first-child { grid-column: 1 / -1; }
+.hoy aside .fila-coche-hoy .avisos-coche { grid-column: 1 / -1; justify-content: flex-start; max-width: none; }

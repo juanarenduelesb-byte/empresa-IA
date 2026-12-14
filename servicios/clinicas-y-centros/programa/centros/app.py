@@ -50,6 +50,7 @@ from . import (
     garantia_taller,
     gastos,
     historia,
+    hoy_taller,
     importar,
     informes,
     mecanico_taller,
@@ -1769,7 +1770,12 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         semana = conn.execute(
             "SELECT COUNT(*) AS n FROM cita WHERE estado != 'anulada' AND substr(inicio, 1, 10) > ?"
             " AND substr(inicio, 1, 10) <= date(?, '+7 days')", (di, di)).fetchone()["n"]
-        return {
+        # Taller (T14, TP1): coches dentro por estado, entregas de hoy, averías ocultas con su cuenta atrás, pendiente
+        # de cobrar y caja. Es lo de ahora: solo para el día de hoy. El mecánico, sin clientes ni importes (T7).
+        taller = None
+        if perfil and "ordenes" in perfil.modulos and (dia is None or d == datetime.fromisoformat(_ahora()).date()):
+            taller = hoy_taller.resumen(conn, datetime.fromisoformat(_ahora()), con_importes=s.rol in ROLES_GESTION)
+        salida = {
             "dia": di,
             "citas": citas,
             "total_citas": len(citas),
@@ -1800,7 +1806,15 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             "subidas_sin_avisar": subidas,
             "libres_con_espera": libres_espera,
             "recibos_devueltos": deudas,
+            "taller": taller,
         }
+        if perfil and "ordenes" in perfil.modulos and s.rol not in ROLES_GESTION:
+            # El mecánico no ve importes ni cobros (T7): fuera la caja y lo que queda por cobrar.
+            for clave in ("caja", "caja_anterior", "sin_cobrar", "sin_cobrar_anteriores"):
+                salida[clave] = None
+            for c in salida["citas"]:
+                c.pop("precio_cent", None)
+        return salida
 
     @app.get("/api/hueco")
     def hueco(servicio_id: int, s: Ses, conn: Conn, desde: str | None = None, persona_id: int | None = None,

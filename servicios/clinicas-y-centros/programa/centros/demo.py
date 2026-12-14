@@ -348,7 +348,8 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
                     [caja.Linea("bono", servicio_bono["id"], sesiones=5,
                                 precio_unit_cent=servicio_bono["precio_cent"] * 4)],
                     [caja.Pago("tarjeta", servicio_bono["precio_cent"] * 4)], cliente_id=cl)
-    _demo_caja(conn, rnd, ahora, clientes, recepcion, servicio_bono["id"], productos)
+    _demo_caja(conn, rnd, ahora, clientes, recepcion, servicio_bono["id"], productos,
+               facturas_de_tickets="ordenes" not in perfil.modulos)
     if "formula_color" in perfil.modulos:
         for i, cl in enumerate(clientes[:16]):
             for k in range(1 + i % 3):
@@ -400,9 +401,13 @@ FISCALES_DEMO = [("Estudio Creativo Inventado SL", "B11111111", "Avenida Fictici
 
 
 def _demo_caja(conn, rnd, ahora: datetime, clientes: list[int], recepcion: int, servicio_bono: int,
-               productos: list[int]) -> None:
+               productos: list[int], facturas_de_tickets: bool = True) -> None:
     """Caja de la demo: datos fiscales, facturas emitidas (simplificadas, completas y una rectificativa), una
-    venta anulada y sesiones de bono gastadas. Todo inventado."""
+    venta anulada y sesiones de bono gastadas. Todo inventado.
+
+    En el taller (T14, TP3) los tickets no se facturan aquí: el taller factura desde la orden (T11) con la misma serie
+    y numeración, y una serie no admite facturas con fecha anterior a la última (N13). Las facturas de las órdenes de
+    las últimas semanas las hace `_demo_historial_taller`, en orden de fecha."""
     from . import caja, facturacion
 
     facturacion.datos_emisor(conn, *EMISOR_DEMO)
@@ -439,8 +444,9 @@ def _demo_caja(conn, rnd, ahora: datetime, clientes: list[int], recepcion: int, 
 
     # Facturas de lo cobrado: completas para quien tiene datos fiscales, simplificadas para algunos más.
     hasta = agenda.a_texto(ahora)
-    for t in conn.execute("SELECT id, cliente_id, fecha FROM ticket WHERE anulado = 0 AND fecha <= ? AND total_cent > 0"
-                          " ORDER BY fecha, id", (hasta,)).fetchall():
+    tickets = conn.execute("SELECT id, cliente_id, fecha FROM ticket WHERE anulado = 0 AND fecha <= ?"
+                           " AND total_cent > 0 ORDER BY fecha, id", (hasta,)).fetchall() if facturas_de_tickets else []
+    for t in tickets:
         if t["cliente_id"] in con_datos:
             c = conn.execute("SELECT * FROM cliente WHERE id = ?", (t["cliente_id"],)).fetchone()
             facturacion.emitir(conn, t["id"], recepcion, "completa", facturacion.Destinatario(
@@ -1389,6 +1395,9 @@ def _demo_taller(conn: sqlite3.Connection, rnd, ahora: datetime, perfil=None, ca
             marca, modelo, combustible = COCHES_DEMO[(n * 7) % len(COCHES_DEMO)]
             anio = hoy.year - rnd.randint(1, 16)
             alta = ahora - timedelta(days=rnd.randint(400, 900))
+            # El coche no puede ser de un año posterior al siguiente de su alta (vehiculos.py): en enero la demo
+            # fallaba con los de un año (repaso T14).
+            anio = min(anio, alta.year + 1)
             vid = vehiculos.crear(conn, cl, {
                 "matricula": matricula_demo(n) if n % 13 else None,
                 "bastidor": f"DEMO{n:013d}" if n % 3 or not n % 13 else None,
@@ -1417,8 +1426,191 @@ def _demo_taller(conn: sqlite3.Connection, rnd, ahora: datetime, perfil=None, ca
 
         libres = [c for c in coches if c not in (coches[1], coches[3], coches[5], coches[8]) and conn.execute(
             "SELECT matricula IS NOT NULL FROM vehiculo WHERE id = ?", (c,)).fetchone()[0]]
+        # Primero el historial (T14): sus relojes terminan antes de que `_demo_ordenes` deje uno en marcha ahora
+        # (un reloj por persona, T7: empezar otro pararía el que tiene).
+        _demo_historial_taller(conn, ahora, perfil, libres[7:])
         _demo_ordenes(conn, rnd, ahora, perfil, libres[:7], carpeta_archivos)
         _demo_recepciones(conn, rnd, ahora, perfil, carpeta_archivos, recepcion, [coches[1], coches[8]])
+
+
+# T14 (TP3): semanas de trabajo del taller inventado. (días atrás, motivo, servicio, piezas, cómo se cobra). Cómo se
+# cobra: «tarjeta», «efectivo», «parte» (paga la mitad y el resto a la recogida que no llega) o «debe» (empresa que
+# paga a 30 días: sin cobrar). Todo inventado.
+HISTORIAL_TALLER = [
+    (27, "Revisión de los 60.000 km", "Revisión de mantenimiento", ["Aceite de motor 5W-30 (5 l)", "Filtro de aceite",
+                                                                    "Filtro de aire"], "tarjeta"),
+    (25, "Cambio de aceite", "Cambio de aceite y filtro", ["Aceite de motor 5W-30 (5 l)", "Filtro de aceite"],
+     "efectivo"),
+    (24, "No arranca por las mañanas", "Cambio de batería", ["Batería 60 Ah"], "tarjeta"),
+    (22, "Pasar la ITV", "Revisión antes de la ITV", ["Escobillas limpiaparabrisas (par)"], "tarjeta"),
+    (20, "Chirrían los frenos", "Cambio de pastillas de freno (un eje)", ["Pastillas de freno delanteras (juego)",
+                                                                         "Líquido de frenos (1 l)"], "tarjeta"),
+    (18, "No enfría el aire", "Carga de aire acondicionado", [], "efectivo"),
+    (17, "Cambio de aceite", "Cambio de aceite y filtro", ["Aceite de motor 5W-30 (5 l)", "Filtro de aceite"],
+     "debe"),
+    (15, "Testigo del motor encendido", "Diagnosis con máquina", [], "tarjeta"),
+    (13, "Revisión anual", "Revisión de mantenimiento", ["Aceite de motor 5W-30 (5 l)", "Filtro de aceite"],
+     "tarjeta"),
+    (11, "Vibra al frenar", "Cambio de discos y pastillas (un eje)", ["Pastillas de freno delanteras (juego)"],
+     "tarjeta"),
+    (10, "Neumáticos gastados", "Cambio de cuatro neumáticos con equilibrado", [], "parte"),
+    (8, "Cambio de aceite", "Cambio de aceite y filtro", ["Aceite de motor 5W-30 (5 l)", "Filtro de aceite"],
+     "efectivo"),
+    (6, "Toca la distribución", "Cambio de kit de distribución", [], "tarjeta"),
+    (4, "Revisión antes de un viaje", "Revisión de mantenimiento", ["Filtro de aire", "Líquido de frenos (1 l)"],
+     "debe"),
+    (3, "Pasar la ITV", "Revisión antes de la ITV", [], "tarjeta"),
+]
+
+
+def _demo_historial_taller(conn: sqlite3.Connection, ahora: datetime, perfil, coches: list[int]) -> None:
+    """T14 (TP3): el taller con semanas de trabajo detrás y el día de hoy lleno, para que «Hoy» y el tablero se vean
+    como en un taller de verdad. Todo inventado.
+
+    - **Historial** (`HISTORIAL_TALLER`): unas quince órdenes de las últimas cuatro semanas, cada una con su
+      presupuesto aceptado, el mecánico que la hizo con su reloj, la factura del taller (T11) y la entrega. Casi
+      todas cobradas; dos de una empresa que paga a 30 días y una cobrada en parte, que salen en «Pendiente de
+      cobrar» y en el aviso de facturas sin cobrar (T13).
+    - **Hoy** (todos entraron el último día abierto; ninguno hoy, que las recepciones de hoy son las de T3): un
+      presupuesto presentado esta mañana esperando que el cliente diga sí; un coche en el taller que se entrega hoy
+      (presupuesto aceptado con un día hábil, art. 14.2.f) con una avería oculta avisada esta mañana que espera la
+      respuesta (art. 14.6); otro listo, facturado y sin cobrar que también se entrega hoy; y uno entregado y cobrado
+      esta mañana (entra en la caja del día).
+    Las facturas se emiten en orden de fecha: la serie no admite una anterior a la última (N13)."""
+    import base64
+
+    from . import (
+        factura_taller,
+        mecanico_taller,
+        ocultas_taller,
+        orden_taller,
+        presupuesto_taller,
+        recepcion,
+        tablero_taller,
+        vehiculos,
+    )
+    from .caja import Pago
+
+    # Un eléctrico no cambia aceite ni filtros ni embrague: el historial va con coches de motor de combustión.
+    coches = [c for c in coches if conn.execute("SELECT combustible FROM vehiculo WHERE id = ?", (c,)).fetchone()[0]
+              != "electrico"]
+    if len(coches) < len(HISTORIAL_TALLER) + 4:
+        return
+    recep = conn.execute("SELECT id FROM persona WHERE rol = 'recepcion' ORDER BY id").fetchone()["id"]
+    jefe = conn.execute("SELECT id FROM persona WHERE rol = 'admin' ORDER BY id").fetchone()["id"]
+    mecanicos = [f["id"] for f in conn.execute("SELECT id FROM persona WHERE rol = 'profesional' ORDER BY id")]
+    servicio = {f["nombre"]: dict(f) for f in conn.execute("SELECT id, nombre, duracion_min FROM servicio")}
+    pieza = {f["nombre"]: f["id"] for f in conn.execute("SELECT id, nombre FROM producto WHERE activo = 1")}
+    hoy = ahora.date()
+
+    def firma(n: int) -> str:
+        return base64.b64encode(firma_demo(n)).decode()
+
+    def nombre(oid: int) -> str:
+        return conn.execute("SELECT c.nombre || ' ' || IFNULL(c.apellidos, '') FROM orden o JOIN cliente c"
+                            " ON c.id = o.cliente_id WHERE o.id = ?", (oid,)).fetchone()[0].strip()
+
+    def laborable(dias: int) -> date:
+        dia = hoy - timedelta(days=dias)
+        while dia.weekday() >= 5:  # el taller de la demo no abre el fin de semana
+            dia -= timedelta(days=1)
+        return dia
+
+    def tope(m: datetime) -> datetime:
+        return min(m, ahora)
+
+    def abre(vid: int, cuando: datetime, motivo: str, servicio_nombre: str, piezas: list[str]) -> tuple[int, int]:
+        ultimo = vehiculos.kms(conn, vid)
+        km = (ultimo[-1]["km"] if ultimo else 60000) + 1500 + vid * 37 % 2500
+        oid = recepcion.abrir(conn, vid, recep, perfil, km, combustible=1 + vid % 4, motivo=motivo, momento=cuando)
+        for p in recepcion.ver(conn, oid)["puntos"]:
+            recepcion.marcar(conn, oid, p["id"], "bien", recep, None, momento=cuando)
+        recepcion.firmar(conn, oid, recep, firma(vid), momento=cuando + timedelta(minutes=4))
+        mano = presupuesto_taller.anadir_trabajo(conn, oid, recep, servicio_id=servicio[servicio_nombre]["id"],
+                                                 momento=cuando + timedelta(minutes=6))
+        for x in piezas:
+            presupuesto_taller.anadir_trabajo(conn, oid, recep, tipo="pieza", producto_id=pieza[x],
+                                              momento=cuando + timedelta(minutes=6))
+        return oid, mano
+
+    def presenta_y_acepta(oid: int, cuando: datetime, entrega: int, acepta: bool = True) -> None:
+        pid = presupuesto_taller.presentar(conn, oid, recep, firma(900 + oid), entrega_dias_habiles=entrega,
+                                           cliente_domicilio=DOMICILIOS_DEMO[oid % 2], momento=cuando)
+        if acepta:
+            presupuesto_taller.aceptar(conn, pid, recep, firma(950 + oid), nombre(oid),
+                                       momento=cuando + timedelta(minutes=8))
+
+    def trabaja(oid: int, mano: int, quien: int, cuando: datetime, minutos: int, listo: bool = True) -> datetime:
+        tablero_taller.asignar(conn, oid, quien, jefe, momento=cuando)
+        mecanico_taller.empezar(conn, mano, quien, momento=cuando + timedelta(minutes=5))
+        fin = cuando + timedelta(minutes=5 + minutos)
+        mecanico_taller.terminar(conn, mano, quien, momento=fin)
+        if listo:
+            orden_taller.cambiar_estado(conn, oid, "listo", quien, momento=fin + timedelta(minutes=10))
+        return fin + timedelta(minutes=10)
+
+    def factura(oid: int, cuando: datetime, piezas: bool) -> int:
+        return factura_taller.emitir(conn, oid, recep, firma(1100 + oid), "entregadas" if piezas else "no_hay",
+                                     momento=cuando)
+
+    def cobra(fid: int, forma: str, cuando: datetime, importe: int | None = None) -> None:
+        falta = factura_taller.pendiente(conn, fid)
+        factura_taller.cobrar(conn, fid, recep, [Pago(forma, importe or falta)], momento=cuando)
+
+    # Historial de las últimas semanas: cada orden entera antes de la siguiente, así las facturas van en orden.
+    for k, (dias, motivo, srv, piezas, como) in enumerate(HISTORIAL_TALLER):
+        dia = laborable(dias)
+        cuando = datetime.combine(dia, datetime.min.time()).replace(hour=8 + k % 3, minute=15 * (k % 4))
+        oid, mano = abre(coches[k], cuando, motivo, srv, piezas)
+        presenta_y_acepta(oid, cuando + timedelta(minutes=12), 1)
+        duracion = servicio[srv]["duracion_min"]
+        listo = trabaja(oid, mano, mecanicos[k % len(mecanicos)], cuando + timedelta(minutes=40),
+                        duracion + (k % 5 - 2) * 10)
+        fid = factura(oid, listo + timedelta(minutes=5), bool(piezas))
+        recoge = listo + timedelta(hours=3 + k % 4)
+        if como in ("tarjeta", "efectivo"):
+            cobra(fid, como, recoge)
+        elif como == "parte":  # paga la mitad al recogerlo; el resto queda pendiente
+            cobra(fid, "tarjeta", recoge, factura_taller.pendiente(conn, fid) // 2)
+        orden_taller.entregar(conn, oid, recep, nombre(oid), firma(970 + oid), momento=recoge + timedelta(minutes=2))
+
+    # Hoy (si la demo se abre de madrugada, todo queda a la hora de abrir la demo como mucho).
+    resto = coches[len(HISTORIAL_TALLER):]
+    ayer = laborable(1)
+    temprano = datetime.combine(hoy, datetime.min.time()).replace(hour=8, minute=30)
+    # 1. Entregado y cobrado esta mañana: entró ayer.
+    c1 = datetime.combine(ayer, datetime.min.time()).replace(hour=9, minute=0)
+    oid, mano = abre(resto[0], c1, "Cambio de aceite", "Cambio de aceite y filtro",
+                     ["Aceite de motor 5W-30 (5 l)", "Filtro de aceite"])
+    presenta_y_acepta(oid, c1 + timedelta(minutes=10), 1)
+    listo = trabaja(oid, mano, mecanicos[0], c1 + timedelta(hours=1), 35)
+    recoge = tope(temprano + timedelta(minutes=10))
+    fid = factura(oid, recoge, True)
+    cobra(fid, "tarjeta", recoge)
+    orden_taller.entregar(conn, oid, recep, nombre(oid), firma(970 + oid), momento=recoge)
+    # 2. Listo y facturado, sin cobrar todavía: lo recogen hoy (entrega prevista hoy, art. 14.2.f).
+    c2 = datetime.combine(ayer, datetime.min.time()).replace(hour=10, minute=30)
+    oid, mano = abre(resto[1], c2, "Ruido al frenar", "Cambio de pastillas de freno (un eje)",
+                     ["Pastillas de freno delanteras (juego)"])
+    presenta_y_acepta(oid, c2 + timedelta(minutes=10), 1)
+    trabaja(oid, mano, mecanicos[-1], c2 + timedelta(hours=2), 55)
+    factura(oid, tope(temprano + timedelta(minutes=20)), True)
+    # 3. En el taller desde ayer, se entrega hoy: el mecánico está con ello.
+    c3 = datetime.combine(ayer, datetime.min.time()).replace(hour=16, minute=0)
+    oid, mano = abre(resto[2], c3, "Revisión antes de las vacaciones", "Revisión de mantenimiento",
+                     ["Aceite de motor 5W-30 (5 l)", "Filtro de aceite", "Filtro de aire"])
+    presenta_y_acepta(oid, c3 + timedelta(minutes=10), 1)
+    tablero_taller.asignar(conn, oid, mecanicos[0], jefe, momento=c3 + timedelta(minutes=30))
+    # Al revisarlo aparece una avería oculta: se avisa esta mañana con su importe y espera la respuesta (art. 14.6).
+    oculta = ocultas_taller.detectar(conn, oid, mecanicos[0], "Amortiguador trasero izquierdo con fuga", 9850,
+                                     tipo="pieza", momento=c3 + timedelta(hours=1, minutes=20))
+    ocultas_taller.avisar(conn, oculta, recep, "telefono", "Le explico lo del amortiguador; lo consulta en casa",
+                          momento=tope(temprano + timedelta(minutes=5)))
+    # 4. Entró ayer a última hora; el presupuesto se presenta esta mañana y espera a que el cliente diga sí o no (vale
+    # doce días hábiles, 14.1).
+    c4 = datetime.combine(ayer, datetime.min.time()).replace(hour=18, minute=15)
+    oid, _ = abre(resto[3], c4, "Hace ruido el embrague", "Cambio de embrague", [])
+    presenta_y_acepta(oid, tope(temprano + timedelta(minutes=15)), 3, acepta=False)
 
 
 def foto_coche_demo(semilla: int, golpe: bool) -> bytes:

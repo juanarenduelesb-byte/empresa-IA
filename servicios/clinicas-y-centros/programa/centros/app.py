@@ -62,6 +62,7 @@ from . import (
     orden_taller,
     perfiles,
     planes,
+    presupuesto_obra,
     presupuesto_taller,
     qr,
     recambios_taller,
@@ -605,6 +606,48 @@ class PuntoAlPresupuesto(_Entrada):
     descripcion: str | None = Field(default=None, max_length=300)
     mano_obra_decimas: int | None = Field(default=None, ge=1, le=400)
     precio_cent: int | None = Field(default=None, ge=0, le=100_000_000)
+
+
+class CapituloObra(_Entrada):
+    """Reformas (R2, RE9): un capítulo del presupuesto de la obra."""
+    nombre: str | None = Field(default=None, max_length=120)
+    mover: Literal["arriba", "abajo"] | None = None
+
+
+class LineaObra(_Entrada):
+    """Reformas (R2, RE9): una partida del presupuesto (del banco o escrita), en céntimos sin IVA y milésimas."""
+    partida_id: int | None = None
+    capitulo_id: int | None = None
+    codigo: str | None = Field(default=None, max_length=40)
+    descripcion: str | None = Field(default=None, max_length=600)
+    unidad: str | None = Field(default=None, max_length=20)
+    precio_cent: int | None = None
+    mano_obra_cent: int | None = None
+    material_cent: int | None = None
+    maquinaria_cent: int | None = None
+    subcontrata_cent: int | None = None
+    cantidad_mil: int | None = None
+
+
+class MedicionObra(_Entrada):
+    comentario: str | None = Field(default=None, max_length=200)
+    uds_mil: int | None = None
+    largo_mil: int | None = None
+    ancho_mil: int | None = None
+    alto_mil: int | None = None
+
+
+class PresupuestoObraNuevo(_Entrada):
+    tipo_iva_bp: int
+    validez_dias: int = Field(default=30, ge=1, le=365)
+    motivo_iva: str | None = Field(default=None, max_length=300)
+
+
+class AceptarPresupuestoObra(_Entrada):
+    firma_png_base64: str = Field(max_length=500_000)
+    firmante_nombre: str = Field(max_length=120)
+    autorizado: bool = False
+    capitulos: list[int] | None = Field(default=None, max_length=99)  # aceptación por capítulos; sin lista, todo
 
 
 class TrabajoNuevo(_Entrada):
@@ -3427,6 +3470,130 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         modulo("obras")
         gestion(s)
         return _csv(exportar.hoja_partidas(conn).decode("utf-8").lstrip("\ufeff"), "banco-de-precios.csv")
+
+    # --- Reformas (R2, RE9): presupuesto de obra por capítulos, partidas y mediciones ---
+    # Lo montan, lo presentan y recogen la firma el dueño y la oficina. El jefe de obra ve qué se hace (partidas y
+    # mediciones del presupuesto aceptado) sin ningún importe. Todo deja rastro en los accesos de la ficha del cliente.
+
+    def _vista_presupuesto_obra(conn: sqlite3.Connection, obra_id: int) -> dict:
+        return presupuesto_obra.ver(conn, obra_id, _hoy())
+
+    def _cambia_presupuesto_obra(conn: sqlite3.Connection, obra_id: int, s: Sesion, hacer) -> dict:
+        with db.transaccion(conn):
+            r = hacer()
+            clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
+        return {"id": r, **_vista_presupuesto_obra(conn, obra_id)} if isinstance(r, int) else \
+            _vista_presupuesto_obra(conn, obra_id)
+
+    @app.get("/api/obras/{obra_id}/presupuesto")
+    def ver_presupuesto_obra(obra_id: int, s: Ses, conn: Conn):
+        modulo("obras")
+        clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "ver")
+        if s.rol not in ROLES_GESTION:
+            return presupuesto_obra.para_jefe(conn, obra_id)
+        return _vista_presupuesto_obra(conn, obra_id)
+
+    @app.post("/api/obras/{obra_id}/capitulos", status_code=201)
+    def nuevo_capitulo_obra(obra_id: int, datos: CapituloObra, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        return _cambia_presupuesto_obra(conn, obra_id, s,
+                                        lambda: presupuesto_obra.nuevo_capitulo(conn, obra_id, datos.nombre))
+
+    @app.patch("/api/capitulos-obra/{capitulo_id}")
+    def cambiar_capitulo_obra(capitulo_id: int, datos: CapituloObra, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        obra_id = presupuesto_obra.obra_de_capitulo(conn, capitulo_id)
+        return _cambia_presupuesto_obra(conn, obra_id, s, lambda: presupuesto_obra.cambiar_capitulo(
+            conn, capitulo_id, datos.nombre, datos.mover))
+
+    @app.delete("/api/capitulos-obra/{capitulo_id}")
+    def quitar_capitulo_obra(capitulo_id: int, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        obra_id = presupuesto_obra.obra_de_capitulo(conn, capitulo_id)
+        return _cambia_presupuesto_obra(conn, obra_id, s,
+                                        lambda: presupuesto_obra.quitar_capitulo(conn, capitulo_id))
+
+    @app.post("/api/obras/{obra_id}/lineas", status_code=201)
+    def nueva_linea_obra(obra_id: int, datos: LineaObra, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        return _cambia_presupuesto_obra(conn, obra_id, s, lambda: presupuesto_obra.anadir_linea(
+            conn, obra_id, momento=datetime.fromisoformat(_ahora()), **datos.model_dump(exclude_unset=True)))
+
+    @app.patch("/api/lineas-obra/{linea_id}")
+    def cambiar_linea_obra(linea_id: int, datos: LineaObra, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        obra_id = presupuesto_obra.obra_de_linea(conn, linea_id)
+        cambios = datos.model_dump(exclude_unset=True, exclude={"partida_id", "codigo"})
+        return _cambia_presupuesto_obra(conn, obra_id, s,
+                                        lambda: presupuesto_obra.cambiar_linea(conn, linea_id, cambios))
+
+    @app.delete("/api/lineas-obra/{linea_id}")
+    def quitar_linea_obra(linea_id: int, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        obra_id = presupuesto_obra.obra_de_linea(conn, linea_id)
+        return _cambia_presupuesto_obra(conn, obra_id, s, lambda: presupuesto_obra.quitar_linea(conn, linea_id))
+
+    @app.post("/api/lineas-obra/{linea_id}/mediciones", status_code=201)
+    def nueva_medicion_obra(linea_id: int, datos: MedicionObra, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        obra_id = presupuesto_obra.obra_de_linea(conn, linea_id)
+        return _cambia_presupuesto_obra(conn, obra_id, s, lambda: presupuesto_obra.anadir_medicion(
+            conn, linea_id, **datos.model_dump()))
+
+    @app.delete("/api/mediciones-obra/{medicion_id}")
+    def quitar_medicion_obra(medicion_id: int, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        obra_id = presupuesto_obra.obra_de_medicion(conn, medicion_id)
+        return _cambia_presupuesto_obra(conn, obra_id, s,
+                                        lambda: presupuesto_obra.quitar_medicion(conn, medicion_id))
+
+    @app.post("/api/obras/{obra_id}/presupuestos", status_code=201)
+    def presentar_presupuesto_obra(obra_id: int, datos: PresupuestoObraNuevo, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        cliente_id = _obra_cliente(conn, obra_id)
+        pid = presupuesto_obra.presentar(conn, obra_id, s.persona_id, datos.tipo_iva_bp, datos.validez_dias,
+                                         datos.motivo_iva, momento=datetime.fromisoformat(_ahora()))
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": pid, "documento": presupuesto_obra.documento(conn, pid, _hoy()),
+                **_vista_presupuesto_obra(conn, obra_id)}
+
+    @app.post("/api/presupuestos-obra/{presupuesto_id}/aceptar")
+    def aceptar_presupuesto_obra(presupuesto_id: int, datos: AceptarPresupuestoObra, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        obra_id = presupuesto_obra.obra_de_presupuesto(conn, presupuesto_id)
+        presupuesto_obra.aceptar(conn, presupuesto_id, s.persona_id, datos.firma_png_base64, datos.firmante_nombre,
+                                 datos.autorizado, datos.capitulos, momento=datetime.fromisoformat(_ahora()))
+        clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
+        return {"documento": presupuesto_obra.documento(conn, presupuesto_id, _hoy()),
+                **_vista_presupuesto_obra(conn, obra_id)}
+
+    @app.post("/api/presupuestos-obra/{presupuesto_id}/rechazar")
+    def rechazar_presupuesto_obra(presupuesto_id: int, datos: RechazarPresupuesto, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        obra_id = presupuesto_obra.obra_de_presupuesto(conn, presupuesto_id)
+        presupuesto_obra.rechazar(conn, presupuesto_id, s.persona_id, datos.nota,
+                                  momento=datetime.fromisoformat(_ahora()))
+        clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
+        return _vista_presupuesto_obra(conn, obra_id)
+
+    @app.get("/api/presupuestos-obra/{presupuesto_id}/documento")
+    def documento_presupuesto_obra(presupuesto_id: int, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        obra_id = presupuesto_obra.obra_de_presupuesto(conn, presupuesto_id)
+        clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "ver")
+        return presupuesto_obra.documento(conn, presupuesto_id, _hoy())
 
     # --- Taller (T2, TA10): ficha del vehículo, dueños y kilómetros ---
     # Todo el equipo ve los vehículos, los da de alta, cambia sus datos y apunta kilómetros (el mecánico los lee

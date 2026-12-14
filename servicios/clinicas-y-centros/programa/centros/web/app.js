@@ -8061,6 +8061,7 @@ async function dialogoFichaObra(obraId, alCambiar) {
       h("span", { class: "tenue pequeno" }, ` ${fechaHora(x.momento)} · ${x.persona}${x.nota ? ` · ${x.nota}` : ""}`))))
       : h("p", { class: "tenue" }, "Dada de alta en presupuesto. Todavía no ha cambiado de estado."),
     h("div", { class: "acciones" },
+      h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoPresupuestoObra(obraId, alCambiar)) }, esGestion() ? "Presupuesto" : "Qué se hace"),  // R2
       r.pasos.map((p) => h("button", { type: "button", class: ["anulada", "presupuesto"].includes(p.estado) || (r.estado === "terminada" && p.estado === "en_obra") ? "secundario" : null, onclick: mueve(p) },
         { aceptada: "Aceptada por el cliente", en_obra: r.estado === "parada" ? "Seguir la obra" : r.estado === "terminada" ? "Volver a obra (repasos)" : "Empezar la obra", parada: "Parar la obra", terminada: "Terminar la obra", cerrada: "Cerrar la obra", anulada: "Anular", presupuesto: "Volver a presupuesto" }[p.estado] || p.texto)),
       esGestion() && !["cerrada", "anulada"].includes(r.estado) ? h("button", { type: "button", class: "secundario", onclick: () => dialogoObra({ id: r.cliente_id, nombre: r.cliente }, r, () => { if (alCambiar) alCambiar(); dialogoFichaObra(obraId, alCambiar); }) }, "Cambiar datos") : null,
@@ -8229,4 +8230,315 @@ function dialogoPartida(p, r, alGuardar) {
   abreDialogo(form);
   suma();
   form.elements.codigo.focus();
+}
+
+// ---------- Reformas (R2, RE9): presupuesto de obra por capítulos, partidas y mediciones ----------
+// Cantidades en milésimas: «2,5» son 2500. Mismo formato que el documento: 2 decimales como poco, 3 si hacen falta.
+function aMil(texto) {
+  let t = String(texto).replace(/\s/g, "");
+  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+  const n = Number(t);
+  return t !== "" && Number.isFinite(n) ? Math.round(n * 1000) : NaN;
+}
+function numMil(mil) {
+  if (mil === null || mil === undefined) return "";
+  const a = Math.abs(mil), entero = String(Math.floor(a / 1000)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  let dec = String(a % 1000).padStart(3, "0"); if (dec.endsWith("0")) dec = dec.slice(0, 2);
+  return `${mil < 0 ? "-" : ""}${entero},${dec}`;
+}
+function textoMedicion(m) {
+  const partes = [["uds_mil", "uds"], ["largo_mil", "largo"], ["ancho_mil", "ancho"], ["alto_mil", "alto"]].filter(([k]) => m[k] !== null && m[k] !== undefined);
+  return `${partes.map(([k]) => numMil(m[k])).join(" × ")} (${partes.map(([, n]) => n).join(" × ")})`;
+}
+const ESTADO_REQUISITO = { cumple: ["ok", "Cumple"], no_cumple: ["mal", "No cumple"], falta: ["aviso", "Falta un dato"], pendiente: ["gris", "Al cobrar"] };
+
+async function dialogoPresupuestoObra(obraId, alCambiar) {
+  const v = await api("GET", `/api/obras/${obraId}/presupuesto`);
+  if (v.sin_importes) return dialogoQueSeHace(obraId, v, alCambiar);
+  pintaPresupuestoObra(obraId, v, alCambiar);
+}
+
+// El jefe de obra: partidas y mediciones de lo aceptado, sin importes.
+function dialogoQueSeHace(obraId, v, alCambiar) {
+  abreDialogo(h("article", { class: "dialogo-ancho presupuesto-obra" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, v.numero ? `Presupuesto ${v.numero}, aceptado` : "Sin presupuesto aceptado"), h("h2", {}, "Qué se hace"))),
+    v.capitulos.length ? v.capitulos.map((c) => h("section", { class: "capitulo-obra" }, h("h3", {}, `${String(c.numero).padStart(2, "0")} ${c.nombre}`),
+      h("ul", { class: "lista-visitas" }, c.lineas.map((l) => h("li", {}, h("strong", {}, l.descripcion), h("span", { class: "tenue pequeno" }, ` ${numMil(l.cantidad_mil)} ${l.unidad}`),
+        l.mediciones.length ? h("ul", { class: "mediciones-obra" }, l.mediciones.map((m) => h("li", { class: "tenue pequeno" }, `${m.comentario ? m.comentario + ": " : ""}${textoMedicion(m)} = ${numMil(m.parcial_mil)}`))) : null)))))
+      : h("p", { class: "tenue" }, "Cuando el cliente acepte y firme el presupuesto, aquí salen las partidas con sus mediciones."),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoFichaObra(obraId, alCambiar) }, "Volver a la obra"))));
+}
+
+function pintaPresupuestoObra(obraId, v, alCambiar) {
+  const vuelve = (r) => { if (alCambiar) alCambiar(); pintaPresupuestoObra(obraId, r, alCambiar); };
+  const llama = (metodo, ruta, cuerpo, aviso) => intenta(async () => { const r = await api(metodo, ruta, cuerpo); if (aviso) avisa(aviso); vuelve(r); });
+  const ed = v.editable;
+  const capitulos = v.capitulos.map((c, i) => {
+    const filas = [];
+    for (const l of c.lineas) {
+      filas.push(h("tr", {},
+        h("td", { class: "cifra-chip" }, l.numero),
+        h("td", {}, l.codigo ? h("span", { class: "tenue pequeno bloque" }, l.codigo) : null, l.descripcion, l.falta ? h("span", { class: "pastilla aviso" }, ` ${l.falta}`) : null, !l.con_descompuesto ? h("span", { class: "pastilla gris", title: "Sin descompuesto no se sabe cuánto es material (40 % del 10 %)" }, " Sin descompuesto") : null),
+        h("td", { class: "num" }, l.cantidad_calculada_mil ? `${numMil(l.cantidad_calculada_mil)} ${l.unidad}` : "—"),
+        h("td", { class: "num" }, euros(l.precio_cent)),
+        h("td", { class: "num" }, h("strong", {}, euros(l.importe_cent))),
+        h("td", { class: "acciones-fila" }, ed ? [
+          h("button", { type: "button", class: "pequeno secundario", onclick: () => dialogoLineaObra(obraId, v, l, alCambiar) }, "Medir o cambiar"),
+          h("button", { type: "button", class: "pequeno secundario", "aria-label": `Quitar ${l.descripcion}`, onclick: intenta(async () => {
+            if (!await confirma(`¿Quitar ${l.numero} ${l.descripcion}?`, [l.mediciones.length ? `Se quitan también sus ${l.mediciones.length} mediciones.` : "Sale del presupuesto que estás montando.", "Lo ya presentado no cambia."], "Quitar", true)) return vuelve(v);
+            const r = await api("DELETE", `/api/lineas-obra/${l.id}`); avisa("Partida quitada."); vuelve(r);
+          }) }, "Quitar")] : null)));
+      for (const m of l.mediciones) filas.push(h("tr", { class: "fila-medicion" }, h("td", {}), h("td", { colspan: 2, class: "tenue pequeno" }, `${m.comentario ? m.comentario + ": " : ""}${textoMedicion(m)}`), h("td", { class: "num tenue pequeno" }, "= " + numMil(m.parcial_mil)), h("td", {}), h("td", {})));
+    }
+    return h("section", { class: "capitulo-obra" },
+      h("div", { class: "cabecera-bloque" }, h("h3", {}, `${String(c.numero).padStart(2, "0")} ${c.nombre}`),
+        h("span", {}, h("strong", {}, euros(c.base_cent)),
+          ed ? [h("button", { type: "button", class: "pequeno secundario", "aria-label": "Subir el capítulo", disabled: i === 0, onclick: llama("PATCH", `/api/capitulos-obra/${c.id}`, { mover: "arriba" }) }, "↑"),
+            h("button", { type: "button", class: "pequeno secundario", "aria-label": "Bajar el capítulo", disabled: i === v.capitulos.length - 1, onclick: llama("PATCH", `/api/capitulos-obra/${c.id}`, { mover: "abajo" }) }, "↓"),
+            h("button", { type: "button", class: "pequeno secundario", onclick: () => dialogoTexto("Nombre del capítulo", c.nombre, 80, (t) => api("PATCH", `/api/capitulos-obra/${c.id}`, { nombre: t }).then(vuelve), () => pintaPresupuestoObra(obraId, v, alCambiar)) }, "Renombrar"),
+            !c.lineas.length ? h("button", { type: "button", class: "pequeno secundario", onclick: intenta(async () => {
+              if (!await confirma(`¿Quitar el capítulo «${c.nombre}»?`, ["Está vacío: no se pierde ninguna partida."], "Quitar", true)) return vuelve(v);
+              vuelve(await api("DELETE", `/api/capitulos-obra/${c.id}`));
+            }) }, "Quitar") : null] : null)),
+      c.lineas.length ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-presupuesto-obra" },
+        h("thead", {}, h("tr", {}, h("th", {}, "Nº"), h("th", {}, "Partida"), h("th", { class: "num" }, "Cantidad"), h("th", { class: "num" }, "Precio sin IVA"), h("th", { class: "num" }, "Importe"), h("th", {}))),
+        h("tbody", {}, filas))) : h("p", { class: "tenue pequeno" }, "Capítulo sin partidas."));
+  });
+  const iva = v.iva;
+  const tipo = h("select", { name: "tipo_iva_bp", "aria-label": "Tipo de IVA" }, Object.entries(v.tipos_iva).map(([k, t]) => h("option", { value: k, selected: Number(k) === iva.propuesto_bp }, `${t}${Number(k) === iva.propuesto_bp ? " (propuesto)" : ""}`)));
+  const motivo = h("label", { hidden: true }, "Por qué otro tipo que el propuesto (sale en el presupuesto)", h("input", { name: "motivo_iva", maxlength: 300, placeholder: "Por ejemplo: contrato con el promotor (art. 91.Uno.3)" }));
+  const validez = h("input", { name: "validez", inputmode: "numeric", value: String(v.validez_dias), class: "corto", "aria-label": "Validez en días" });
+  const totales = h("p", { class: "total-presupuesto-obra" });
+  const ponTotal = () => {
+    const bp = Number(tipo.value), cuota = Math.round(v.base_cent * bp / 10000);
+    motivo.hidden = bp === iva.propuesto_bp;
+    totales.replaceChildren("Base ", h("strong", {}, euros(v.base_cent)), ` · IVA del ${v.tipos_iva[tipo.value]} ${euros(cuota)} · Total `, h("strong", {}, euros(v.base_cent + cuota)));
+  };
+  tipo.addEventListener("change", ponTotal); ponTotal();
+  const presentar = intenta(async () => {
+    const d = Number(validez.value);
+    if (!Number.isInteger(d) || d < 1 || d > 365) throw new Error("La validez va de 1 a 365 días.");
+    const bp = Number(tipo.value);
+    const m = motivo.querySelector("input").value.trim();
+    if (bp !== iva.propuesto_bp && m.length < 5) throw new Error(`La propuesta es el ${v.tipos_iva[iva.propuesto_bp]}: escribe por qué eliges el ${v.tipos_iva[bp]}.`);
+    const previo = v.presupuestos.find((p) => p.estado === "presentado");
+    if (!await confirma("¿Presentar el presupuesto?", [`Recibe número y vale ${d} días. Total con IVA: ${euros(v.base_cent + Math.round(v.base_cent * bp / 10000))}.`, "Lo presentado ya no cambia: si hay que cambiar algo, se presenta otro.", previo ? `Sustituye al ${previo.numero}, que queda sin efecto.` : "Después lo imprimes o lo firma el cliente en la tablet."], "Presentar")) return pintaPresupuestoObra(obraId, v, alCambiar);
+    const r = await api("POST", `/api/obras/${obraId}/presupuestos`, { tipo_iva_bp: bp, validez_dias: d, motivo_iva: bp === iva.propuesto_bp ? null : m });
+    if (alCambiar) alCambiar();
+    avisa(`Presupuesto ${r.documento.numero} presentado.`);
+    verPresupuestoObra(r.documento, alCambiar);
+  });
+  const lista = v.presupuestos.length ? h("ul", { class: "lista-visitas" }, v.presupuestos.map((p) => h("li", {},
+    h("button", { type: "button", class: "enlace", onclick: intenta(async () => verPresupuestoObra(await api("GET", `/api/presupuestos-obra/${p.id}/documento`), alCambiar)) }, h("strong", {}, p.numero)),
+    h("span", { class: "tenue pequeno" }, ` ${fecha(p.presentado_en.slice(0, 10))} · ${euros(p.total_cent)} con IVA del ${v.tipos_iva[p.tipo_iva_bp]}${p.estado === "aceptado" && p.aceptado_total_cent !== p.total_cent ? ` · aceptado ${euros(p.aceptado_total_cent)}` : ""} `),
+    h("span", { class: `pastilla ${{ aceptado: "ok", presentado: p.caducado ? "mal" : "conf", rechazado: "gris", sustituido: "gris" }[p.estado]}` }, p.estado_texto)))) : h("p", { class: "tenue" }, "Todavía no se ha presentado ninguno.");
+  abreDialogo(h("article", { class: "dialogo-ancho presupuesto-obra" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, `${v.obra.numero} · ${v.obra.estado_texto}`), h("h2", {}, `Presupuesto de ${v.obra.nombre}`))),
+    v.faltan.length ? h("p", { class: "alerta" }, "Para presentarlo falta: ", v.faltan.join(" ")) : null,
+    !ed ? h("p", { class: "tenue" }, v.motivo_no_editable) : h("p", { class: "tenue pequeno" }, "Precios por unidad sin IVA, copiados del banco de precios: cambiar el banco no cambia este presupuesto. La cantidad de cada partida es la suma de sus mediciones."),
+    capitulos.length ? capitulos : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin partidas"), h("span", {}, "Añade partidas del banco de precios: cada una va a su capítulo.")),
+    ed ? h("div", { class: "acciones" },
+      h("button", { type: "button", onclick: () => dialogoElegirPartida(obraId, v, alCambiar) }, "Añadir partida del banco"),
+      h("button", { type: "button", class: "secundario", onclick: () => dialogoLineaObra(obraId, v, null, alCambiar) }, "Partida escrita"),
+      h("button", { type: "button", class: "secundario", onclick: () => dialogoTexto("Nuevo capítulo", "", 80, (t) => api("POST", `/api/obras/${obraId}/capitulos`, { nombre: t }).then(vuelve), () => pintaPresupuestoObra(obraId, v, alCambiar)) }, "Nuevo capítulo")) : null,
+    v.capitulos.length ? h("section", { class: "caja-iva" }, h("h3", {}, "IVA propuesto"),
+      h("ul", { class: "requisitos-iva" }, iva.requisitos.map((q) => h("li", {}, h("span", { class: `pastilla ${ESTADO_REQUISITO[q.estado][0]}` }, ESTADO_REQUISITO[q.estado][1]), " ", q.texto))),
+      h("p", { class: "tenue pequeno" }, `Propuesta: ${v.tipos_iva[iva.propuesto_bp]}. El IVA de cada factura se vuelve a comprobar al certificar; lo confirma tu asesor fiscal (Ley 37/1992, art. 91.Uno.2.10.º y 90.Uno).`)) : null,
+    ed && v.capitulos.length ? h("section", { class: "seccion-dialogo" }, h("h3", {}, "Presentar"),
+      h("div", { class: "fila" }, h("label", {}, "IVA", tipo), h("label", {}, "Validez (días)", validez)), motivo, totales,
+      h("p", { class: "tenue pequeno" }, "Ninguna norma leída fija la validez de un presupuesto de obra: la decides tú."),
+      h("div", { class: "acciones" }, h("button", { type: "button", disabled: !!v.faltan.length, onclick: presentar }, "Presentar presupuesto"))) : null,
+    h("section", { class: "seccion-dialogo" }, h("h3", {}, "Presentados"), lista),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoFichaObra(obraId, alCambiar) }, "Volver a la obra"))));
+}
+
+function dialogoTexto(titulo, inicial, maximo, alGuardar, alVolver) {
+  const form = h("form", {}, h("h2", {}, titulo), h("label", {}, "Nombre", h("input", { name: "t", required: true, maxlength: maximo, value: inicial })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: alVolver }, "Cancelar"), h("button", { type: "submit" }, "Guardar")));
+  form.addEventListener("submit", intenta(async (ev) => { ev.preventDefault(); await alGuardar(valor(form, "t")); }));
+  abreDialogo(form);
+  form.elements.t.focus();
+}
+
+async function dialogoElegirPartida(obraId, v, alCambiar) {
+  const lista = h("div", { class: "lista-partidas" });
+  const busca = async (q) => {
+    const r = await api("GET", `/api/partidas?q=${encodeURIComponent(q)}`);
+    lista.replaceChildren(r.partidas.length ? h("ul", { class: "lista-visitas" }, r.partidas.map((p) => h("li", {},
+      h("button", { type: "button", class: "enlace", onclick: intenta(async () => {
+        const res = await api("POST", `/api/obras/${obraId}/lineas`, { partida_id: p.id });
+        avisa(`${p.codigo} añadida a «${p.capitulo || "Varios"}». Ahora mídela.`);
+        if (alCambiar) alCambiar();
+        const l = res.capitulos.flatMap((c) => c.lineas).find((x) => x.id === res.id);
+        dialogoLineaObra(obraId, res, l, alCambiar);
+      }) }, h("strong", {}, `${p.codigo} · ${p.descripcion}`)),
+      h("span", { class: "tenue pequeno" }, ` ${p.capitulo || "Sin capítulo"} · ${euros(p.precio_cent)}/${p.unidad}`)))) : h("p", { class: "tenue" }, "Ninguna partida con ese texto."));
+  };
+  let espera = null;
+  const buscador = h("input", { type: "search", placeholder: "Buscar por código o descripción", "aria-label": "Buscar partidas", oninput: (ev) => { clearTimeout(espera); espera = setTimeout(() => busca(ev.target.value).catch((e) => avisa(e.message, true)), 250); } });
+  abreDialogo(h("div", { class: "dialogo-ancho" }, h("h2", {}, "Añadir partida del banco"), buscador, lista,
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => pintaPresupuestoObra(obraId, v, alCambiar) }, "Volver"))));
+  await busca("");
+  buscador.focus();
+}
+
+// Una línea: sus mediciones (añadir y quitar) y sus datos. Sin línea, una partida escrita a mano.
+function dialogoLineaObra(obraId, v, l, alCambiar) {
+  const volver = (r) => pintaPresupuestoObra(obraId, r || v, alCambiar);
+  const enEuros = (c) => (c === null || c === undefined ? "" : (c / 100).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }));
+  const leeMil = (t, nombre) => { if (!t) return null; const n = aMil(t); if (!Number.isInteger(n)) throw new Error(`${nombre}: escribe un número (por ejemplo, 2,35).`); return n; };
+  const caps = v.capitulos;
+  const form = h("form", { class: "form-animal" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, l ? `${l.numero}${l.codigo ? " · " + l.codigo : ""}` : "Partida escrita"), h("h2", {}, l ? l.descripcion : "Nueva partida"))),
+    h("label", {}, "Capítulo", h("select", { name: "capitulo_id", required: true }, caps.length ? caps.map((c) => h("option", { value: c.id, selected: l ? c.id === l.capitulo_id : false }, c.nombre)) : h("option", { value: "" }, "Crea antes un capítulo"))),
+    h("label", {}, "Descripción", h("textarea", { name: "descripcion", required: true, rows: 2, maxlength: 500 }, l ? l.descripcion : "")),
+    h("div", { class: "fila" },
+      h("label", {}, "Unidad", h("input", { name: "unidad", required: true, maxlength: 10, value: l ? l.unidad : "", placeholder: "ud, m, m²…" })),
+      h("label", {}, "Precio por unidad sin IVA", h("input", { name: "precio", inputmode: "decimal", value: l ? enEuros(l.precio_cent) : "" })),
+      h("label", {}, "Cantidad (sin mediciones)", h("input", { name: "cantidad", inputmode: "decimal", value: l && !l.mediciones.length && l.cantidad_mil ? numMil(l.cantidad_mil) : "", disabled: !!(l && l.mediciones.length) }))),
+    l && l.con_descompuesto ? h("p", { class: "tenue pequeno" }, "Si cambias el precio, la partida pierde su descompuesto (ya no sumaría) y no se puede comprobar el 40 % de materiales del 10 %.") : null,
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => volver() }, "Volver"), h("button", { type: "submit" }, l ? "Guardar" : "Añadir")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const capitulo = Number(valor(form, "capitulo_id"));
+    if (!capitulo) throw new Error("Crea antes un capítulo.");
+    const datos = { capitulo_id: capitulo, descripcion: valor(form, "descripcion"), unidad: valor(form, "unidad") };
+    const precio = valor(form, "precio") ? aCent(valor(form, "precio")) : null;
+    if (precio !== null && (!Number.isInteger(precio) || precio < 0)) throw new Error("Precio: escribe un importe (por ejemplo, 12,50).");
+    if (!l || precio !== l.precio_cent) datos.precio_cent = precio;
+    if (!l || !l.mediciones.length) datos.cantidad_mil = leeMil(valor(form, "cantidad"), "Cantidad");
+    const r = l ? await api("PATCH", `/api/lineas-obra/${l.id}`, datos) : await api("POST", `/api/obras/${obraId}/lineas`, datos);
+    avisa(l ? "Partida guardada." : "Partida añadida.");
+    if (alCambiar) alCambiar();
+    volver(r);
+  }));
+  let medir = null;
+  if (l) {
+    const medForm = h("form", { class: "fila form-medicion" },
+      h("label", { class: "ancho-2" }, "Comentario", h("input", { name: "comentario", maxlength: 120, placeholder: "Pared norte" })),
+      ...[["uds", "Uds"], ["largo", "Largo"], ["ancho", "Ancho"], ["alto", "Alto"]].map(([k, t]) => h("label", {}, t, h("input", { name: k, inputmode: "decimal", class: "corto", autocomplete: "off" }))),
+      h("button", { type: "submit" }, "Añadir medición"));
+    medForm.addEventListener("submit", intenta(async (ev) => {
+      ev.preventDefault();
+      const cuerpo = { comentario: valor(medForm, "comentario") || null };
+      for (const k of ["uds", "largo", "ancho", "alto"]) cuerpo[`${k}_mil`] = leeMil(valor(medForm, k), k[0].toUpperCase() + k.slice(1));
+      if (["uds_mil", "largo_mil", "ancho_mil", "alto_mil"].every((k) => cuerpo[k] === null)) throw new Error("Escribe al menos las unidades, el largo, el ancho o el alto.");
+      const r = await api("POST", `/api/lineas-obra/${l.id}/mediciones`, cuerpo);
+      if (alCambiar) alCambiar();
+      dialogoLineaObra(obraId, r, r.capitulos.flatMap((c) => c.lineas).find((x) => x.id === l.id), alCambiar);
+    }));
+    medir = h("section", { class: "seccion-dialogo" }, h("h3", {}, "Mediciones"),
+      l.mediciones.length ? h("table", { class: "tabla-tickets tabla-mediciones" },
+        h("thead", {}, h("tr", {}, h("th", {}, "Comentario"), h("th", { class: "num" }, "Uds"), h("th", { class: "num" }, "Largo"), h("th", { class: "num" }, "Ancho"), h("th", { class: "num" }, "Alto"), h("th", { class: "num" }, "Parcial"), h("th", {}))),
+        h("tbody", {}, l.mediciones.map((m) => h("tr", {}, h("td", {}, m.comentario || ""), ...["uds_mil", "largo_mil", "ancho_mil", "alto_mil"].map((k) => h("td", { class: "num" }, numMil(m[k]))), h("td", { class: "num" }, h("strong", {}, numMil(m.parcial_mil))),
+          h("td", {}, h("button", { type: "button", class: "pequeno secundario", onclick: intenta(async () => { if (!await confirma("¿Quitar esta medición?", [`${m.comentario ? m.comentario + ": " : ""}${textoMedicion(m)} = ${numMil(m.parcial_mil)}`], "Quitar", true)) return dialogoLineaObra(obraId, v, l, alCambiar); const r = await api("DELETE", `/api/mediciones-obra/${m.id}`); if (alCambiar) alCambiar(); dialogoLineaObra(obraId, r, r.capitulos.flatMap((c) => c.lineas).find((x) => x.id === l.id), alCambiar); }) }, "Quitar"))))),
+        h("tfoot", {}, h("tr", {}, h("th", { colspan: 5 }, "Total"), h("th", { class: "num" }, `${numMil(l.cantidad_calculada_mil)} ${l.unidad}`), h("th", {}))))
+        : h("p", { class: "tenue pequeno" }, "Sin mediciones: la cantidad es la que escribas arriba. Con mediciones, la cantidad es su suma (unas unidades negativas restan, como un hueco)."),
+      medForm,
+      h("p", { class: "tenue pequeno" }, `Importe: ${l.cantidad_calculada_mil ? numMil(l.cantidad_calculada_mil) : "0,00"} ${l.unidad} × ${euros(l.precio_cent)} = ${euros(l.importe_cent)}`));
+  }
+  abreDialogo(h("div", { class: "dialogo-ancho" }, form, medir));
+  form.elements.descripcion.focus();
+}
+
+// Presupuesto para el cliente: hoja A4 imprimible con capítulos, partidas y mediciones, y la firma si la hay.
+function verPresupuestoObra(doc, alCambiar) {
+  const filas = [];
+  for (const c of doc.capitulos) {
+    const n = String(c.numero).padStart(2, "0");
+    filas.push(h("tr", { class: "fila-fase" }, h("th", { colspan: 4 }, `${n} ${c.nombre}`, doc.estado === "aceptado" && !c.aceptado ? h("span", { class: "pastilla gris" }, " No aceptado") : null)));
+    for (const l of c.lineas) {
+      filas.push(h("tr", {}, h("td", {}, h("span", { class: "tenue pequeno" }, `${n}.${String(l.numero).padStart(2, "0")}${l.codigo ? " · " + l.codigo : ""} `), l.descripcion,
+        l.mediciones.length ? h("ul", { class: "mediciones-obra" }, l.mediciones.map((m) => h("li", {}, `${m.comentario ? m.comentario + ": " : ""}${textoMedicion(m)} = ${numMil(m.parcial_mil)}`))) : null),
+        h("td", { class: "num" }, `${numMil(l.cantidad_mil)} ${l.unidad}`), h("td", { class: "num" }, euros(l.precio_cent)), h("td", { class: "num" }, euros(l.importe_cent))));
+    }
+    filas.push(h("tr", { class: "fila-subtotal" }, h("td", { colspan: 3 }, `Total del capítulo ${n}`), h("td", { class: "num" }, h("strong", {}, euros(c.base_cent)))));
+  }
+  const tipo = { 1000: "10 %", 2100: "21 %" }[doc.tipo_iva_bp];
+  const totales = h("dl", { class: "totales-factura" },
+    doc.capitulos.map((c) => [h("dt", {}, `${String(c.numero).padStart(2, "0")} ${c.nombre}`), h("dd", {}, euros(c.base_cent))]),
+    h("dt", {}, "Base imponible (sin IVA)"), h("dd", {}, euros(doc.base_cent)),
+    h("dt", {}, `IVA del ${tipo}`), h("dd", {}, euros(doc.cuota_cent)),
+    h("dt", { class: "total" }, "Total con IVA"), h("dd", { class: "total" }, euros(doc.total_cent)),
+    doc.estado === "aceptado" && doc.aceptado_total_cent !== doc.total_cent ? [h("dt", {}, "Aceptado por el cliente"), h("dd", {}, euros(doc.aceptado_total_cent))] : null);
+  const firma = doc.estado === "aceptado"
+    ? h("section", { class: "firma-doc" },
+      h("div", {}, h("span", { class: "tenue" }, "Firma de quien acepta"), h("img", { src: doc.firma_cliente, alt: "Firma de quien acepta" })),
+      h("p", {}, `Aceptado y firmado por ${doc.firmante_nombre}${doc.firmante_autorizado ? ` en nombre de ${doc.cliente_nombre}` : ""} el ${fechaHora(doc.decidido_en)}.`),
+      h("p", { class: doc.integro ? "aviso-ok" : "alerta" }, doc.integro ? "✓ Comprobado: el presupuesto, la aceptación y la firma no han cambiado desde que se firmaron." : "⚠ El documento o la firma no coinciden con lo que se firmó. Avisa al dueño."))
+    : doc.estado === "presentado" ? h("section", { class: "firma-papel" },
+      h("div", {}, h("span", { class: "tenue" }, "Firma del cliente (acepta el presupuesto)"), h("div", { class: "hueco-firma" })),
+      h("div", {}, h("span", { class: "tenue" }, "Fecha"), h("div", { class: "hueco-firma corto" })))
+      : h("p", { class: "nota-factura" }, doc.estado === "rechazado" ? `El cliente no aceptó este presupuesto (${fecha(doc.decidido_en.slice(0, 10))}${doc.nota_decision ? ": " + doc.nota_decision : ""}).` : `${doc.nota_decision || "Sustituido"}: sin efecto.`);
+  const acciones = [h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF"),
+    h("button", { type: "button", class: "secundario", onclick: () => dialogoPresupuestoObra(doc.obra_id, alCambiar) }, "Volver al presupuesto")];
+  if (doc.estado === "presentado" && !doc.caducado) acciones.push(
+    h("button", { type: "button", class: "secundario", onclick: () => dialogoRechazoObra(doc, alCambiar) }, "No lo acepta"),
+    h("button", { type: "button", onclick: () => dialogoAceptarObra(doc, alCambiar) }, "Aceptar y firmar en la tablet"));
+  abreDialogo(h("article", { class: "documento-factura documento-presupuesto documento-obra" },
+    h("div", { class: "cabecera-doc" },
+      h("div", { class: "emisor" }, h("strong", {}, doc.empresa_nombre), h("span", {}, "NIF " + doc.empresa_nif), h("span", {}, doc.empresa_domicilio)),
+      h("div", { class: "titulo-factura" }, h("span", { class: "tenue" }, "Presupuesto"), h("strong", {}, doc.numero), h("span", {}, "Fecha " + fecha(doc.presentado_en.slice(0, 10))), h("span", {}, `Válido hasta el ${fecha(doc.valido_hasta)}`), doc.caducado ? h("span", { class: "pastilla mal" }, "Caducado") : null)),
+    h("section", { class: "destinatario" }, h("span", { class: "tenue" }, "Cliente"), h("strong", {}, doc.cliente_nombre), doc.cliente_nif ? h("span", {}, "NIF " + doc.cliente_nif) : null,
+      h("span", {}, `Obra ${doc.obra_numero}: ${doc.obra_nombre}`), h("span", {}, doc.obra_lugar)),
+    h("table", { class: "lineas-factura" }, h("thead", {}, h("tr", {}, h("th", {}, "Partida y medición"), h("th", { class: "num" }, "Cantidad"), h("th", { class: "num" }, "Precio sin IVA"), h("th", { class: "num" }, "Importe"))), h("tbody", {}, filas)),
+    totales,
+    doc.iva_motivo ? h("p", { class: "nota-factura" }, `Tipo de IVA elegido por la empresa: ${doc.iva_motivo}`) : null,
+    doc.tipo_iva_bp === 1000 ? h("p", { class: "nota-factura" }, "IVA del 10 % (Ley 37/1992, art. 91.Uno.2.10.º): exige pagar con tarjeta, transferencia, cheque nominativo o ingreso en cuenta.") : null,
+    h("p", { class: "nota-factura" }, "Las mediciones son las previstas. Se factura lo que se ejecuta de cada partida, al precio de este presupuesto, en certificaciones con su factura. El IVA de cada factura es el que corresponda según la ley el día que se emite."),
+    h("p", { class: "nota-factura" }, `Presentado por ${doc.presentado_por}. Huella del documento: ${doc.documento_sha256.slice(0, 16)}…`),
+    firma),
+  h("div", { class: "acciones no-imprimir" }, acciones));
+}
+
+function dialogoAceptarObra(doc, alCambiar) {
+  const marcados = new Set(doc.capitulos.map((c) => c.numero));
+  const total = h("strong", {});
+  const ponTotal = () => {
+    const base = doc.capitulos.filter((c) => marcados.has(c.numero)).reduce((t, c) => t + c.base_cent, 0);
+    total.textContent = euros(base + Math.round(base * doc.tipo_iva_bp / 10000));
+  };
+  ponTotal();
+  const zona = lienzoFirma();
+  const nombre = h("input", { name: "firmante", required: true, maxlength: 120, value: doc.cliente_nombre, autocomplete: "off" });
+  const autorizado = h("input", { type: "checkbox" });
+  abreDialogo(h("div", { class: "dialogo-plan" },
+    h("h2", {}, `Aceptar el presupuesto ${doc.numero}`),
+    h("p", { class: "tenue" }, "El cliente marca los capítulos que acepta. Lo que no marque no se hace."),
+    h("div", { class: "lista-aceptar" }, doc.capitulos.map((c) => h("label", { class: "casilla linea-aceptar" },
+      h("input", { type: "checkbox", checked: true, onchange: (ev) => { if (ev.target.checked) marcados.add(c.numero); else marcados.delete(c.numero); ponTotal(); } }),
+      h("span", {}, h("strong", {}, `${String(c.numero).padStart(2, "0")} ${c.nombre}`)), h("span", { class: "num" }, euros(c.base_cent))))),
+    h("p", { class: "total-aceptar" }, "Acepta ", total, ` con IVA, de ${euros(doc.total_cent)} presupuestados`),
+    h("label", {}, "Quién firma", nombre),
+    h("label", { class: "casilla" }, autorizado, "Firma en nombre del cliente (persona autorizada)"),
+    zona,
+    h("p", { class: "tenue pequeno" }, `Al guardar se apuntan la fecha, la hora y quién lo recoge (${estado.yo.nombre}). La obra pasa a «aceptada».`),
+    h("div", { class: "acciones" },
+      h("button", { type: "button", class: "secundario", onclick: () => zona.lienzo.borrar() }, "Borrar firma"),
+      h("button", { type: "button", class: "secundario", onclick: () => verPresupuestoObra(doc, alCambiar) }, "Volver"),
+      h("button", { type: "button", onclick: intenta(async () => {
+        if (!marcados.size) throw new Error("Marca al menos un capítulo. Si no acepta ninguno, vuelve y pulsa «No lo acepta».");
+        if (!nombre.value.trim()) throw new Error("Escribe quién firma.");
+        if (zona.lienzo.trazos < 5) throw new Error("Falta la firma.");
+        const todos = marcados.size === doc.capitulos.length;
+        const r = await api("POST", `/api/presupuestos-obra/${doc.id}/aceptar`, { firma_png_base64: zona.lienzo.toDataURL("image/png"), firmante_nombre: nombre.value.trim(), autorizado: autorizado.checked, capitulos: todos ? null : [...marcados] });
+        if (alCambiar) alCambiar();
+        avisa("Presupuesto aceptado y firmado. La obra está aceptada.");
+        verPresupuestoObra(r.documento, alCambiar);
+      }) }, "Guardar firmado"))));
+}
+
+function dialogoRechazoObra(doc, alCambiar) {
+  const form = h("form", {}, h("h2", {}, `${doc.numero}: no lo acepta`),
+    h("label", {}, "¿Por qué? (opcional)", h("input", { name: "nota", maxlength: 300, placeholder: "Por ejemplo: le parece caro" })),
+    h("p", { class: "tenue pequeno" }, "La obra sigue en presupuesto: puedes cambiarlo y presentar otro, o anular la obra."),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => verPresupuestoObra(doc, alCambiar) }, "Volver"), h("button", { type: "submit" }, "Apuntar que no lo acepta")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const r = await api("POST", `/api/presupuestos-obra/${doc.id}/rechazar`, { nota: valor(form, "nota") || null });
+    if (alCambiar) alCambiar();
+    avisa(`${doc.numero}: no aceptado.`);
+    pintaPresupuestoObra(doc.obra_id, r, alCambiar);
+  }));
+  abreDialogo(form);
 }

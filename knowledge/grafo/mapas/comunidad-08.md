@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 8
-miembros: 51
+miembros: 57
 cohesion: 0.11
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 8 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre
 
-51 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
+57 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
 
 ## Documentos
 
@@ -25,23 +25,29 @@ tags:
 - [[docs/19-obsidian|Obsidian: el cerebro abierto en tu equipo]]
 - [[negocio/README|Negocio: finanzas y comercial]]
 - [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
-- [[integrations/README|Integraciones]]
+- [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
+- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
+- [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
+- [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
 - [[docs/05-agentes-procesos-e-integraciones|Agentes, procesos e integraciones]]
+- [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
+- [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
+- [[servicios/complementos-ia/TERMINADO|Lista de terminado: Complementos con IA]]
+- [[servicios/complementos-ia/README|Complementos con IA]]
 - [[knowledge/glosario/README|Glosario]]
-- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
 - [[Inicio|Inicio · cerebro de Varios]]
+- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
+- [[servicios/empresas-y-autonomos/README|Empresas y autónomos]]
+- [[servicios/oficios/concesionario/README|Concesionario]]
 - [[docs/01-vision-y-modelo-operativo|Visión y modelo operativo]]
 - [[docs/07-calidad-infraestructura-y-operacion|Calidad, infraestructura y operación]]
 - [[docs/11-cerebro-en-claude|Cerebro en Claude]]
 - [[governance/README|Gobierno, seguridad y legal]]
 - [[negocio/comercial/README|Comercial]]
 - [[docs/06-seguridad-y-gobierno|Seguridad, privacidad y gobierno]]
-- [[integrations/contracts/README|Contratos de datos]]
 - [[docs/02-arquitectura-general|Arquitectura general]]
 - [[web/README|Web para clientes (borrador)]]
-- [[integrations/connectors/README|Conectores]]
 - [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
-- [[integrations/tests/README|Pruebas de integración]]
 - [[negocio/comercial/mercado/README|Mercado]]
 - [[negocio/_texto/README|Texto generado]]
 - [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]

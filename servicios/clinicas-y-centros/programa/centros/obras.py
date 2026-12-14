@@ -261,6 +261,9 @@ def cambiar_estado(conn: sqlite3.Connection, obra_id: int, hasta: str, persona_i
     if hasta not in PASOS[o["estado"]]:
         raise DatoNoValido(f"Una obra «{ESTADOS[o['estado']].lower()}» no puede pasar a «{ESTADOS[hasta].lower()}».")
     nota = _texto(nota, "la nota", 300)
+    if hasta == "presupuesto" and conn.execute("SELECT 1 FROM obra_presupuesto WHERE obra_id = ? AND estado ="
+                                               " 'aceptado'", (obra_id,)).fetchone():
+        raise DatoNoValido("La obra tiene su presupuesto aceptado y firmado: no vuelve a presupuesto (R2).")
     if hasta in ("parada", "anulada") and not nota:
         raise DatoNoValido("Escribe por qué (se queda en la historia de la obra).")
     dia = _fecha(fecha, "del cambio") or hoy.isoformat()

@@ -1780,3 +1780,27 @@ dl.reparto-siniestro dt { color: var(--suave); } dl.reparto-siniestro dd { margi
 @media (max-width: 760px) { .filtros-obras input[type="search"] { max-width: none; } }
 .tabla-banco td.cifra-chip { white-space: nowrap; }
 .ficha-obra > h3 { margin: 16px 0 6px; }
+
+/* Reformas (R2): presupuesto de obra por capítulos, partidas y mediciones */
+dialog:has(.presupuesto-obra) { width: min(980px, 96vw); }
+.capitulo-obra { border: 1px solid var(--linea); border-radius: var(--radio); padding: 10px 14px; margin: 12px 0; }
+.capitulo-obra .cabecera-bloque { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.capitulo-obra .cabecera-bloque h3 { margin: 0; }
+.capitulo-obra .cabecera-bloque > span { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tabla-presupuesto-obra td:nth-child(2) { min-width: 240px; }
+.tabla-presupuesto-obra .acciones-fila { white-space: nowrap; text-align: right; }
+.tabla-presupuesto-obra .acciones-fila button + button { margin-left: 6px; }
+.tabla-presupuesto-obra tr.fila-medicion td { padding-top: 0; border-top: 0; }
+.tabla-presupuesto-obra .pastilla, .tabla-mediciones .pastilla { margin-left: 6px; }
+ul.requisitos-iva { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 6px; font-size: .9rem; }
+.total-presupuesto-obra { font-variant-numeric: tabular-nums; }
+.form-medicion { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px 10px; margin-top: 10px; }
+.form-medicion > label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 80px; margin: 0; }
+.form-medicion > label.ancho-2 { flex: 3 1 200px; }
+.form-medicion > label input.corto { max-width: none; width: 100%; }
+.form-medicion > button { flex: none; margin-bottom: 0; }
+.tabla-mediciones td.num, .tabla-mediciones th.num { font-variant-numeric: tabular-nums; }
+ul.mediciones-obra { list-style: none; margin: 4px 0 0; padding: 0 0 0 12px; font-size: .82rem; color: var(--suave); }
+.documento-obra .fila-subtotal td { border-top: 1px solid var(--linea); font-size: .88rem; }
+.documento-obra .lineas-factura td { vertical-align: top; }
+@media print { .documento-obra .fila-subtotal td { border-top-color: #000; } .documento-obra tr { break-inside: avoid; } }

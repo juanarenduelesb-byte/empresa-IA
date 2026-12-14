@@ -10,8 +10,8 @@ Estados: ✘ no hecho · ◐ a medias · ✔ hecho, con pantalla y prueba.
 
 | # | Qué tiene que hacer | De dónde sale | Estado |
 |---|---|---|---|
-| HO1 | **Ingredientes con sus alérgenos** marcados a mano contra la lista del anexo II del Reglamento 1169/2011 (copiada literal en normativa.md antes de construir; hoy no está leída). Un ingrediente nuevo sin revisar sale «sin revisar», nunca «sin alérgenos» | Reglamento 1169/2011, art. 9.1.c y anexo II; RD 126/2015, art. 4.1.b | ✘ |
-| HO2 | **Platos con su receta** (escandallo, HO7): los alérgenos del plato se heredan de sus ingredientes y subrecetas; quitar o cambiar un ingrediente los recalcula. El cocinero puede añadir «puede contener» con su motivo, nunca quitar uno heredado sin dejar nota | RD 126/2015, art. 4.1.b; Reglamento 852/2004, anexo I, parte A, 5 bis (contaminación cruzada) | ✘ |
+| HO1 | **Ingredientes con sus alérgenos** marcados a mano contra los 14 puntos del anexo II del Reglamento 1169/2011, con su nombre del anexo y sus excepciones como nota (copiado literal en [normativa.md](normativa.md) el 13/12/2026, L1). El nombre se escribe siempre; un icono va solo además (art. 9.2). Un ingrediente nuevo sin revisar sale «sin revisar», nunca «sin alérgenos» | Reglamento 1169/2011, art. 9.1.c, 9.2, 44 y anexo II; RD 126/2015, art. 4.1.b | ✘ |
+| HO2 | **Platos con su receta** (escandallo, HO7): los alérgenos del plato se heredan de sus ingredientes y subrecetas; quitar o cambiar un ingrediente los recalcula. El cocinero puede añadir «puede contener» con su motivo, nunca quitar uno heredado sin dejar nota | RD 126/2015, art. 4.1.b; Reglamento 852/2004, anexo II, cap. IX, punto 9 (equipo usado con alérgenos) | ✘ |
 | HO3 | **Carta con alérgenos** para sala: en pantalla (tablet del camarero) y en papel, en castellano como mínimo, con fecha de versión; cada cambio queda (quién, cuándo, qué). La versión vigente es el «registro escrito o electrónico» del art. 6.5.a.2.º, a dos toques para el inspector | RD 126/2015, arts. 6.2, 6.5.a y 10 | ✘ |
 | HO4 | **Cartel y frases obligatorias** listos para imprimir: dónde se consulta la información de alérgenos o que se pregunte al personal (en cada zona de venta), y que el cliente puede llevarse lo que no ha consumido (salvo bufé libre) | RD 126/2015, art. 6.5.b; Ley 1/2025, art. 8 | ✘ |
 | HO5 | **Consulta rápida en sala**: el camarero marca las alergias de la mesa y ve qué platos puede tomar y cuáles no, con el motivo | RD 126/2015, art. 6.5.a.1.º (información «cuando sea solicitada, antes de finalizar el acto de compra») | ✘ |
@@ -34,7 +34,7 @@ Estados: ✘ no hecho · ◐ a medias · ✔ hecho, con pantalla y prueba.
 | HO12 | **Plan del local**: puntos de control propios (cámaras, abatidor, baño maría, freidoras…) con su límite, la persona responsable y la frecuencia. Límites de ejemplo con su artículo: tabla del art. 4.1 del RD 1021/2022, ≥ 63 °C en caliente, 4 °C u 8 °C en frío según vida útil, –18 °C congelado (RD 1086/2020, art. 30.2 a 30.4). El plan lo firma el responsable; el programa no dice que «cumple» | Reglamento 852/2004, art. 5.1 y 5.2; RD 1021/2022, art. 20 | ✘ |
 | HO13 | **Registro del día** en la tablet de cocina: cada punto con su lectura, quién y cuándo; fuera de límite pide la medida correctora; lo apuntado no se cambia (se corrige con otra lectura con nota) | Reglamento 852/2004, art. 5.2.e y 5.2.g y 5.4 | ✘ |
 | HO14 | **Enfriado y recalentado**: de 60 °C a 10 °C en menos de dos horas y 74 °C durante 15 segundos en menos de una hora desde la cámara, con cuenta atrás y aviso | RD 1086/2020, art. 30.6 y 30.7 | ✘ |
-| HO15 | **Limpieza y desinfección** por zonas con su plantilla y firma de quien la hace | Reglamento 852/2004, art. 5 y anexo II (leído en resumen) | ✘ |
+| HO15 | **Limpieza y desinfección** por zonas con su plantilla y firma de quien la hace | Reglamento 852/2004, art. 5 y anexo II, cap. I y V (copiado literal) | ✘ |
 | HO16 | **Comidas testigo** solo cuando tocan (eventos de más de 40 personas por encargo, colectividades, comedores con menú común): etiqueta con fecha, 100 g, siete días, y aviso al tirarla | RD 1086/2020, art. 30.8 a 30.10 | ✘ |
 | HO17 | **Carpeta para la inspección**: registros de temperaturas, limpieza, recepción y carta con alérgenos de un periodo, en PDF con su huella, a dos toques | Reglamento 852/2004, art. 5.4.a («pruebas … cuando la autoridad lo pida») | ✘ |
 
@@ -71,12 +71,12 @@ Estados: ✘ no hecho · ◐ a medias · ✔ hecho, con pantalla y prueba.
 - **Conexión en directo con el TPV**: no se ha leído la documentación de ninguna API. Se importa el cierre del día.
 - **Que el APPCC «cumple»**: el programa lleva los registros; el plan y su validez son del responsable del local y de la autoridad (RD 1021/2022, art. 20).
 - **Propinas, hojas de reclamaciones, licencias, aforo, horarios y precios a la vista**: convenio, asesor y normas autonómicas o municipales no leídas ([normativa.md](normativa.md#lo-que-no-se-ha-leído-y-no-se-promete)).
-- **Registro de jornada «digital» de un real decreto nuevo**: no está en el BOE a 25/11/2026; si se publica, se lee y se ajusta HO19.
+- **Registro de jornada «digital» de un real decreto nuevo**: no está en el BOE a 12/12/2026 (sumarios del 01/01 al 12/12/2026 revisados en L1); si se publica, se lee y se ajusta HO19.
 - **Nóminas**: ni las calcula ni las sustituye.
 
 ## Fuentes (leídas el 13/12/2026)
 
-Normas: ver [normativa.md](normativa.md) (BOE: RD 126/2015, RD 1021/2022, RD 1086/2020, ET art. 34, Ley 1/2025; EUR-Lex: Reglamento 1169/2011 y 852/2004, leídos en parte).
+Normas: ver [normativa.md](normativa.md) (BOE: RD 126/2015, RD 1021/2022, RD 1086/2020, ET art. 34, Ley 1/2025; EUR-Lex: Reglamento 1169/2011, art. 9, 12 y 44 y anexo II, y Reglamento 852/2004, art. 5 y anexo II entero, literales).
 
 Programas del sector:
 - CoverManager, restaurantes: https://www.covermanager.com/en/customers/restaurants/

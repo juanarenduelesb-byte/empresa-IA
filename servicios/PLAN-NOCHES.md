@@ -133,9 +133,9 @@ Plan para construir la lista de [hosteleria/TERMINADO.md](hosteleria/TERMINADO.m
 | 8 | Precio | Álvaro | [POR CONFIRMAR]; no frena la construcción |
 
 ### Lo que tiene que estar leído antes (lo puede hacer una tanda de día con permiso)
-- **Anexo II del Reglamento (UE) 1169/2011**, copiado literal en [hosteleria/normativa.md](hosteleria/normativa.md) del texto consolidado de EUR-Lex. En H1 y H2 EUR-Lex no respondió. Sin esa copia, HO1 no puede pasar a ✔ y la noche I no se lanza: el programa no lleva la lista de alérgenos de memoria.
-- **Art. 44 del 1169/2011** y el **anexo II del Reglamento 852/2004** (limpieza), hoy leídos en resumen.
-- Comprobar en el BOE si ha salido el real decreto del registro de jornada digital (a 25/11/2026 no estaba, según TERMINADO). Si ha salido, se lee antes de la noche IV y HO19 se ajusta.
+- ~~**Anexo II del Reglamento (UE) 1169/2011**, copiado literal en [hosteleria/normativa.md](hosteleria/normativa.md) del texto consolidado de EUR-Lex.~~ Hecho en L1 (13/12/2026): consolidado a 01/04/2025, el último que lista EUR-Lex. La noche I usa esa copia; el programa no lleva la lista de memoria.
+- ~~**Art. 44 del 1169/2011** y el **anexo II del Reglamento 852/2004**~~: copiados literales en L1 (13/12/2026).
+- Comprobar en el BOE si ha salido el real decreto del registro de jornada digital. En L1 (13/12/2026) no había salido: sumarios del 01/01 al 12/12/2026 revisados. Se vuelve a mirar antes de la noche IV; si ha salido, se lee y HO19 se ajusta.
 - El IVA de la hostelería no se usa en ningún cálculo: el escandallo trabaja sin IVA o con el tipo que ponga el dueño (en H2 el 10 % era un ejemplo sin norma leída).
 
 ### Reglas de estas noches, además de las comunes

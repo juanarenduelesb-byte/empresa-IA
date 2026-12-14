@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 7
-miembros: 61
-cohesion: 0.1
+miembros: 58
+cohesion: 0.11
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 7 · knowledge/agentes · Director financiero y Experto en asesorías, gestorías y despachos
 
-61 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
+58 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
 
 ## Documentos
 
@@ -41,13 +41,10 @@ tags:
 - [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
 - [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
 - [[claude/habilidades/coste-unitario|Coste unitario]]
-- [[negocio/plantillas/ficha|Nombre del modelo o documento]]
-- [[negocio/finanzas/modelos/README|Modelos financieros]]
 - [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
 - [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
 - [[negocio/finanzas/precios/README|Precios]]
 - [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
-- [[negocio/plantillas/README|Plantillas de negocio]]
 
 ## Especialistas
 

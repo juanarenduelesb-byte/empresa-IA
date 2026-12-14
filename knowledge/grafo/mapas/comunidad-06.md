@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 63
+miembros: 66
 cohesion: 0.08
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 6 · claude/habilidades · Backend y Especialista en ciberseguridad
 
-63 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+66 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
@@ -20,6 +20,7 @@ tags:
 - [[knowledge/agentes/ia|IA y evaluación]]
 - [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
 - [[knowledge/agentes/int|Integraciones]]
+- [[knowledge/agentes/prop|Propuestas]]
 - [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
 - [[knowledge/agentes/sec|Seguridad]]
 - [[precedents/README|Biblioteca de precedentes]]
@@ -29,22 +30,20 @@ tags:
 - [[knowledge/ingenieria/backend|Especialista backend]]
 - [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
 - [[knowledge/agentes/dat|Datos de prueba]]
+- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
 - [[knowledge/ingenieria/evaluacion-ia|Especialista en evaluación de IA]]
 - [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
-- [[integrations/README|Integraciones]]
 - [[integrations/catalog/README|Catálogo de integraciones]]
 - [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
 - [[claude/habilidades/pruebas|Pruebas antes que código]]
 - [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
 - [[claude/habilidades/spec-tecnica|Especificación para Claude Code]]
 - [[claude/habilidades/modelo-amenazas|Modelo de amenazas]]
-- [[integrations/contracts/README|Contratos de datos]]
 - [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
-- [[integrations/connectors/README|Conectores]]
 - [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
-- [[integrations/tests/README|Pruebas de integración]]
 - [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
 - [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
+- [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
 - [[claude/habilidades/ficha-integracion|Ficha de integración]]
 - [[processes/runbooks/restauracion|Restauración de copias]]
 - [[claude/habilidades/modelo-datos|Modelo de datos]]
@@ -61,14 +60,18 @@ tags:
 - [[knowledge/procesos/automatizacion|Especialista en automatización]]
 - [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
 - [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
+- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
 
 ## Habilidades
 
 - [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
 - [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
+- [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
 
 ## Fuentes
 
+- [[knowledge/grafo/fuentes/DORA-CNMV|DORA-CNMV · Preguntas frecuentes sobre el Reglamento (UE) 2022/2554 (DORA)]]
+- [[knowledge/grafo/fuentes/ENS-RD311|ENS-RD311 · Real Decreto 311/2022, Esquema Nacional de Seguridad]]
 - [[knowledge/grafo/fuentes/ISO-27001|ISO-27001 · ISO/IEC 27001:2022 (transición desde 2013 terminada el 31/10/2025)]]
 - [[knowledge/grafo/fuentes/OSS-N8N|OSS-N8N · n8n: Sustainable Use License]]
 - [[knowledge/grafo/fuentes/OWASP-LLM-2025|OWASP-LLM-2025 · OWASP Top 10 for LLM Applications 2025]]

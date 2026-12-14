@@ -17,7 +17,7 @@ Seis pantallas en HTML estático, sin programa detrás y con datos inventados, e
 | [Turnos y jornada](maquetas/turnos.html) | Cuadrante con aviso de menos de 12 horas entre jornadas, fichaje con PIN y corrección con rastro, previsto frente a hecho (HO18 a HO20) | [1440](../../docs/informes/capturas/2026-12-13/hosteleria/turnos-1440.png) · [820](../../docs/informes/capturas/2026-12-13/hosteleria/turnos-820.png) |
 | [Reservas y mesas](maquetas/reservas.html) | Reservas por teléfono por servicio, plano por zona con mesas juntas, grupos y lista de espera; sin reservas online (HO21 a HO23) | [1440](../../docs/informes/capturas/2026-12-13/hosteleria/reservas-1440.png) · [820](../../docs/informes/capturas/2026-12-13/hosteleria/reservas-820.png) |
 
-Límites de las maquetas: los nombres de alérgenos son de ejemplo hasta copiar literal el anexo II del Reglamento 1169/2011 (en esta tanda EUR-Lex tampoco se pudo leer); el IVA del 10 % del escandallo es un ejemplo, no una norma leída; los límites de temperatura citan el art. 4.1 del RD 1021/2022 y el art. 30 del RD 1086/2020 tal como están en [normativa.md](normativa.md).
+Límites de las maquetas: los nombres de alérgenos de la carta siguen el anexo II del Reglamento 1169/2011, copiado literal en [normativa.md](normativa.md) el 13/12/2026 (L1, que también rehízo las capturas de la carta); el IVA del 10 % del escandallo es un ejemplo, no una norma leída; los límites de temperatura citan el art. 4.1 del RD 1021/2022 y el art. 30 del RD 1086/2020 tal como están en [normativa.md](normativa.md).
 
 ## La mirada honesta: por qué esto puede salir mal
 

@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 8
-miembros: 52
-cohesion: 0.13
+miembros: 51
+cohesion: 0.12
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 8 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre
 
-52 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
+51 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
 
 ## Documentos
 
@@ -18,19 +18,18 @@ tags:
 - [[README|Varios — repositorio maestro]]
 - [[docs/09-inventario-documental|Inventario documental]]
 - [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
-- [[servicios/01-por-donde-empezar|Por dónde empezar]]
 - [[docs/33-fase1-tareas|Fase 1 del mandato de agentes · Lista de trabajo]]
 - [[processes/versiones-instrucciones/README|Versiones de las instrucciones de los agentes (S4b)]]
 - [[docs/19-obsidian|Obsidian: el cerebro abierto en tu equipo]]
+- [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
 - [[negocio/README|Negocio: finanzas y comercial]]
 - [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
 - [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
 - [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
-- [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
 - [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
+- [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
 - [[docs/05-agentes-procesos-e-integraciones|Agentes, procesos e integraciones]]
 - [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
-- [[servicios/oficios/reformas/README|Reformas]]
 - [[knowledge/glosario/README|Glosario]]
 - [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
 - [[servicios/oficios/concesionario/README|Concesionario]]

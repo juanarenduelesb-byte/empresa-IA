@@ -9,12 +9,51 @@ Estados: ✘ no hecho · ◐ a medias · ✔ hecho, con pantalla y prueba.
 | # | Qué tiene que hacer | Estado |
 |---|---|---|
 | RE1 | Presupuesto con IA: describes la obra y monta capítulos, partidas y mediciones con tus precios | ✘ |
-| RE2 | Certificaciones a origen que generan su factura, con IVA del 10 % en vivienda cuando corresponde | ✘ |
+| RE2 | Certificaciones a origen que generan su factura, con IVA del 10 % en vivienda cuando corresponde (cuándo corresponde: RE11) | ✘ |
 | RE3 | Partes de trabajo con fotos y firma del cliente, y pedidos a proveedores | ✘ |
 | RE4 | Coste real de cada obra frente a lo presupuestado | ✘ |
 | RE5 | Avisos de cobro automáticos | ✘ |
 | RE6 | Lectura con IA de las facturas de proveedores | ✘ |
 | RE7 | Facturación con VERI*FACTU | ✘ |
+
+**Añadido en R0 (14/12/2026)**, para el listón de 10.000 €: lo que tienen los programas de presupuesto y obra conocidos en España (fuentes abajo) o lo que pide la norma leída en el BOE ([reformas/normativa.md](reformas/normativa.md)). Se puede añadir; quitar, no.
+
+| # | Qué tiene que hacer | De dónde sale | Estado |
+|---|---|---|---|
+| RE8 | **Banco de precios propio**: partidas con código, unidad, precio sin IVA y su **descompuesto** (mano de obra, material, maquinaria y subcontrata), importable desde CSV y exportable | Presto («recursos unitarios»), Menfis (descomposiciones por unitarios y con subcontratas). El descompuesto lo pide además el 91.Uno.2.10.º c) (materiales hasta el 40 % de la base) | ✘ |
+| RE9 | **Presupuesto a mano por capítulos, partidas y mediciones** (largo, ancho, alto y unidades por línea de medición) desde el banco, con totales por capítulo, aceptación del cliente con firma en la tablet y versión imprimible. Es RE1 sin IA | Midex, Tree construcción, Menfis («mediciones desglosadas»), Presto («líneas de medición») | ✘ |
+| RE10 | **Obras** con cliente, dirección, tipo (vivienda particular, comunidad, vivienda alquilada como habitual, local, obra para otra constructora), estado y fechas (inicio, fin previsto, fin real) | Base de todos; los tipos los pide el 91.Uno.2.10.º a) | ✘ |
+| RE11 | **IVA de cada obra comprobado con la ley**: el 10 % del 91.Uno.2.10.º solo si se cumplen a la vez a) destinatario, b) vivienda terminada hace al menos dos años y c) materiales hasta el 40 % de la base, calculado con el descompuesto; y **desde el 1/12/2026, cobro por tarjeta, transferencia, cheque nominativo o ingreso en cuenta**: la caja no deja cobrar en efectivo una factura al 10 % sin avisar. Si falla algo, 21 % (art. 90). El 10 % del 91.Uno.3 (contrato con el promotor) lo marca el dueño con su motivo. Cada requisito citado en código y prueba | Ley 37/1992, arts. 90.Uno y 91.Uno.2.10.º (redacción del RDL 29/2026) y 91.Uno.3, leídos en el BOE | ✘ |
+| RE12 | **Factura de obra con lo que pide el Reglamento**: precio unitario sin IVA por partida (6.1.f), tipo y cuota aparte (6.1.g y h), periodo certificado como fecha de la operación (6.1.i), base por tipo si hay dos (6.2.c); siempre completa, nunca ticket (4.1) | RD 1619/2012, arts. 4.1, 6.1 y 6.2, leídos en el BOE | ✘ |
+| RE13 | **Inversión del sujeto pasivo** cuando la empresa trabaja como subcontratista de otra en una construcción o rehabilitación: factura sin cuota, con NIF del destinatario y la mención «inversión del sujeto pasivo» | Ley 37/1992, art. 84.Uno.2.º f); RD 1619/2012, art. 6.1.d) 2.º y m) | ✘ |
+| RE14 | **Subcontratas por obra**: quién hace qué partida, su presupuesto y sus facturas, que cuentan en el coste real (RE4) | Menfis (descomposiciones con subcontratas); Midex («Gestión de subcontratas», etiqueta del comparador sin descripción) | ✘ |
+| RE15 | **Importar y exportar BC3 (FIEBDC-3)**, el formato con el que se pasan presupuestos y bancos de precios entre programas | Midex, Menfis y Tree construcción importan BC3. **No se construye hasta leer el formato en su fuente** (no leído en R0) | ✘ |
+
+**Listón de producto de Reformas** (como TP1 a TP5 del Taller):
+
+| # | Qué tiene que pasar | Estado |
+|---|---|---|
+| RP1 | Pantalla «Hoy» de la empresa de reformas: obras en curso por estado, partes de hoy y los que faltan, certificaciones por emitir este mes, obras con desvío (RE4), pendiente de cobrar y caja. El jefe de obra, sin importes de facturas ni de cobros | ✘ |
+| RP2 | Presupuesto de una reforma de baño (unas 20 partidas en 5 capítulos) desde el banco de precios, aceptado y firmado, **medido** en la prueba de extremo a extremo en la tablet y en el ordenador (objetivo de partida, hipótesis: menos de 15 minutos) | ✘ |
+| RP3 | Demo rica e inventada: una empresa de reformas, unas 12 obras en todos los estados, banco de unas 150 partidas, certificaciones de varios meses, partes con fotos, pedidos, una obra con desvío, una al 10 %, una que no llega al 10 % (materiales de más) y una de subcontratista con inversión del sujeto pasivo | ✘ |
+| RP4 | Recorrido de un día entero como dueño, jefe de obra y oficina, con capturas en 1440 y 820 | ✘ |
+| RP5 | Revisión «¿parece un producto de 10.000 €?» por una persona, mejor un dueño de una empresa de reformas | ✘ |
+
+### Lo que Reformas no promete (y por qué)
+- **Presupuesto y lectura de facturas con IA (RE1 y RE6)**: van en la fase de complementos (D, PLAN-NOCHES). Hasta entonces el presupuesto se hace a mano (RE9) y las facturas de proveedor se apuntan a mano.
+- **Bases de precios de terceros** (las de colegios profesionales o comerciales): tienen licencia propia; no se ha leído ninguna. Cada empresa trae las suyas (CSV o, cuando se lea el formato, BC3).
+- **Mediciones desde planos o BIM** (Presto, Menfis): fuera de alcance de una empresa de reformas pequeña; no se construye.
+- **Planificación de obra con diagrama de tareas** (Menfis Profesional, Tree): no está en la lista; se añade si lo piden los dueños.
+- **Retenciones de garantía en las certificaciones**: ninguna de las cuatro páginas leídas la describe; no se construye sin fuente. Se pregunta a los dueños (RP5).
+- **Normativa de edificación** (Ley 38/1999, Código Técnico, licencias municipales): no leída; el programa no la comprueba.
+
+### Fuentes de Reformas (leídas el 14/12/2026, R0)
+- Presto (GRAITEC): https://graitec.com/es/products/presto/ — presupuesto con recursos unitarios y líneas de medición, BIM; remite a otro producto (Gest) para las certificaciones; no menciona BC3.
+- Cegid Menfis: https://www.cegid.com/ib/es/productos/programa-software-presupuestos-obra/ — mediciones, presupuestos y certificaciones, base de precios con descomposiciones (con subcontratas), generación e importación BC3; precios en la página: 440 € y 504 € + IVA al año.
+- Midex (descripción de un comparador, SoftDoit, no del fabricante): https://www.softwaredoit.es/midex/midex.html — presupuesto por capítulos y partidas, certificaciones a origen («descontando las certificaciones anteriores»), importación BC3 (FIEBDC-3).
+- Tree construcción (Wolters Kluwer, a3ERP): https://www.wolterskluwer.com/es-es/solutions/a3erp/tree-construccion — capítulos y mediciones, BC3 o Excel, certificaciones por porcentaje o cantidad y facturación a origen, pedidos a proveedores, partes de trabajo, desviaciones, firma con PIN.
+- Ninguna de las cuatro describe app móvil, cobros ni retenciones. No se copian textos ni diseño.
+- Normativa: ver [reformas/normativa.md](reformas/normativa.md) (Ley 37/1992 arts. 84, 90 y 91; RDL 29/2026 art. 7; RD 1619/2012 arts. 4 y 6).
 
 ## Concesionario (compraventas que compran en subastas)
 

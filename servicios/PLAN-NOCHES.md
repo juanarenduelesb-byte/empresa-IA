@@ -40,7 +40,9 @@ Cuando Juan dice «lanza la noche», Claude:
 | B | 9 | Taller II: tablero, mecánico, recambios, averías ocultas y garantía | Hecha a medias (lanzada el 13/12 con T5; 5 de 5, T5 a T9, y V2 a V4 y H1 a H3; TA1, TA7, TA8 y TA15 en ✔; **TA9, TA13, TA14 y TA16 ◐** hasta leer en el BOE los arts. 9, 15 y 16 del RD 1457/1986; TA1 a TA16: 6 ✔, 6 ◐, 4 ✘; [informe](../docs/informes/2026-12-13.md)) |
 | B | 10 | Taller III: siniestros, factura desglosada, avisos, informes y demo | Hecha (lanzada el 14/12; 5 de 5, T10 a T14, y L1 de Hostelería; TA9, TA12, TA13, TA14, TA16, TA4, TP1 y TP3 en ✔; **TA3 ◐** hasta que conteste el asesor y **TA5 ◐** como centros; [informe](../docs/informes/2026-12-14.md)) |
 | B | 11 | Auditoría del Taller hasta el ✔ | Hecha a medias (lanzada el 14/12; 2 de 2, T15 y T16; 16 fallos, los altos arreglados salvo F4 a medias; TA1 a TA16: 12 ✔, 4 ◐ (TA2, TA3, TA5, TA10), 0 ✘; TP2 y TP4 ◐, TP5 ✘ para los socios; [informe](../docs/informes/2026-12-14.md)) |
-| B | 12 en adelante | Reformas, Alojamientos y Concesionario, en ese orden (D-051, aprobada; [lista](oficios/TERMINADO.md)) | A grandes rasgos; se detallan al cerrar el Taller |
+| B | 12 | Reformas I: perfil, obras, banco de precios, presupuesto, certificaciones, partes y coste real (R1 a R5; [plan](#reformas-detallado-en-r0-el-14122026)) | Lanzada el 14/12; planificada en R0 (RE8 a RE15 y RP1 a RP5 añadidos) |
+| B | 13 y 14 | Reformas II (IVA, subcontratas, BC3 si se lee, «Hoy» y demo) y auditoría de Reformas | Planificadas en R0; sin lanzar |
+| B | 12 en adelante | Alojamientos (lanzado el 14/12 con A0 a A4) y Concesionario, en ese orden (D-051, aprobada; [lista](oficios/TERMINADO.md)) | A grandes rasgos; Alojamientos se detalla en A0 |
 | Hostelería | I a V (sin número) | Carta con alérgenos, APPCC, escandallo y compras, personal y sala, «Hoy» y auditoría ([plan](#fase-hostelería-planificada-el-13122026-h3-sin-lanzar); [lista](hosteleria/TERMINADO.md)) | D-054 aprobada; va la última de Oficios, después de Concesionario (Juan, 14/12); sin lanzar hasta que Juan lo diga |
 | C · Empresas y autónomos | — | Gestión, Facturas y Presupuestos ([lista](empresas-y-autonomos/TERMINADO.md)) | Cuando B esté en ✔ |
 | D · Complementos con IA | — | Recepcionista y Lectura IA ([lista](complementos-ia/TERMINADO.md)) | Cuando C esté en ✔ |
@@ -110,8 +112,33 @@ Reglas de estas noches, además de las comunes: cada línea del RD 1457/1986 se 
 
 ### Después del Taller (a grandes rasgos; Reformas y Alojamientos lanzados el 14/12: se detallan esa noche en R0 y A0)
 - **Reformas (unas 3 noches más auditoría).** Presupuesto por capítulos y partidas con precios propios, certificaciones a origen que generan factura, partes con fotos y firma, coste real frente a presupuesto. Reutiliza del Taller el presupuesto con aceptación, las fotos con firma y los pedidos a proveedor. RE1 (presupuesto con IA) y RE6 (lectura de facturas con IA) dependen de la fase D o de una decisión sobre usar IA en el programa; el IVA reducido en vivienda se construye solo con el texto de la Ley del IVA leído en el BOE y lo confirma el asesor.
+- **Reformas, detallado:** ver [Reformas, detallado en R0](#reformas-detallado-en-r0-el-14122026).
 - **Alojamientos (unas 3 noches más auditoría).** Depende de fuera: el formato de SES.Hospedajes solo de la documentación oficial de Interior (si no se puede leer, se deja preparado y marcado, como SEPA y VERI*FACTU), y Airbnb, Booking y Vrbo solo por los calendarios que ellos exportan, si su documentación lo permite. Datos sensibles altos (documentos de identidad de los huéspedes): cifrado de D-042 desde el primer día.
 - **Concesionario (unas 3 noches más auditoría).** Mesa de compra con margen neto, stock y gastos por coche, factura en REBU (régimen de bienes usados) leído en la Ley del IVA y confirmado por el asesor. CO2 (lotes desde los correos de subastas) y CO3 (Telegram o WhatsApp) dependen de leer cada formato y de la fase E; CO6 (aprender de las ventas) es lo último.
+
+### Reformas, detallado en R0 (el 14/12/2026)
+Lista: RE1 a RE15 y RP1 a RP5 en [oficios/TERMINADO.md](oficios/TERMINADO.md#reformas-empresas-de-reformas-y-pequeñas-constructoras); norma leída en el BOE en [oficios/reformas/normativa.md](oficios/reformas/normativa.md); qué se reutiliza, en [oficios/reformas/README.md](oficios/reformas/README.md). Perfil del programa de centros, como el Taller. RE1 y RE6 (con IA) quedan para la fase D: aquí el presupuesto se hace a mano (RE9).
+
+Reglas de estas noches, además de las comunes: cada requisito de la Ley 37/1992 (arts. 84, 90 y 91) y del RD 1619/2012 (arts. 4 y 6) se construye citando su artículo en el código y en la prueba; lo no leído (Reglamento del IVA, consultas de la DGT, FIEBDC-3, normativa de edificación) no se inventa. Empresa, obras, casas y personas inventadas («Reformas Ejemplo»). **La facturación de centros se amplía sin romper centros ni el Taller**: precio sin IVA y tipo por factura son opcionales del perfil, y las pruebas de centros y Taller siguen en verde.
+
+#### Noche 12 · Reformas I · lanzada el 14/12 (R1 a R5 de `docs/21`)
+- **R1** perfil `reformas` (dueño, jefe de obra, oficina), clientes y obras (**RE10**) y banco de precios (**RE8**) **con el descompuesto** (mano de obra, material, maquinaria, subcontrata) e importación CSV. Sin el descompuesto, R3 no puede comprobar el 40 % del 91.Uno.2.10.º c).
+- **R2** presupuesto por capítulos, partidas y mediciones (**RE9**), aceptación con firma y versión imprimible.
+- **R3** certificaciones a origen (**RE2**) con su factura: tipo según **RE11** (los cuatro requisitos del 10 %, incluido el medio de pago desde el 1/12/2026) y contenido de **RE12**. Si no da tiempo a RE11 entero, el tipo lo pone el dueño con aviso de lo que falta y se marca ◐.
+- **R4** partes con horas, fotos y firma, y pedidos a proveedores (**RE3**).
+- **R5** coste real frente a presupuesto (**RE4**), avisos de cobro preparados (**RE5**), demo `--sector reformas` y estado real.
+
+#### Noche 13 · Reformas II: IVA, subcontratas y profundidad (unas 5 tandas; sin lanzar)
+- Lo que la noche 12 deje en ◐ de RE2, RE11 y RE12.
+- **RE13** inversión del sujeto pasivo (subcontratista en construcción o rehabilitación): factura sin cuota, NIF del destinatario y la mención.
+- **RE14** subcontratas por obra, con su presupuesto y sus facturas en el coste real.
+- **RE15** BC3 (FIEBDC-3) **solo si antes se ha leído el formato en su fuente**; si no, queda ✘ y dicho.
+- **RE7** VERI*FACTU: se enchufa como en centros y sigue ◐ por lo mismo.
+- **RP1** «Hoy» de reformas y **RP3** demo rica con su `GUIA.md`.
+
+#### Noche 14 · Auditoría de Reformas (unas 2 tandas; sin lanzar)
+- **RP2** presupuesto de un baño medido y **RP4** recorrido de un día como dueño, jefe de obra y oficina, con capturas en 1440 y 820 y `AUDITORIA.md`, como el Taller (T15 y T16).
+- **RP5** (un dueño de reformas lo mira) queda para los socios. Antes de la auditoría conviene la respuesta del asesor a la pregunta 19 de `docs/21`.
 
 ## Fase Hostelería (planificada el 13/12/2026, H3; sin lanzar)
 

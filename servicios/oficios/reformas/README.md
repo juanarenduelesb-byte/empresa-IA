@@ -2,7 +2,7 @@
 
 Programa para empresas de reformas y pequeñas constructoras. Familia: [Oficios](../README.md).
 
-- **Estado:** idea analizada. No hay código todavía.
+- **Estado:** planificado (R0, 14/12/2026). No hay código todavía.
 - **Referencia del mercado:** el competidor analizado lo vende a 990 € + IVA, pago único (03/12/2026). **Nuestro precio lo fija Álvaro** en `negocio/finanzas/precios/`; esta cifra es solo orientación.
 - **Prioridad:** 3 (1 = primero).
 - **Datos sensibles:** Baja.
@@ -18,6 +18,30 @@ Programa para empresas de reformas y pequeñas constructoras. Familia: [Oficios]
 
 ## Nota
 Se apoya en Presupuestos.
+
+## Plan de R0 (14/12/2026)
+Reformas es un **perfil del programa de centros**, como el Taller (D-051). Lista completa (RE1 a RE15 y RP1 a RP5) en [TERMINADO.md](../TERMINADO.md#reformas-empresas-de-reformas-y-pequeñas-constructoras); norma leída en el BOE en [normativa.md](normativa.md); noches en [PLAN-NOCHES.md](../../PLAN-NOCHES.md#reformas-detallado-en-r0-el-14122026).
+
+**Tres cosas que cambian el diseño (salen de leer la ley, no de los competidores):**
+1. **El 10 % depende del descompuesto.** El 91.Uno.2.10.º c) pide que los materiales que aporta la empresa no pasen del 40 % de la base. Sin saber cuánto de cada partida es material, el programa no puede comprobarlo: el banco de precios (R1) lleva el descompuesto desde el primer día.
+2. **El 10 % depende de cómo se cobra** (desde el 1/12/2026, RDL 29/2026): tarjeta, transferencia, cheque nominativo o ingreso en cuenta. La factura sale antes del cobro, así que el programa avisa al emitirla y la caja avisa si se intenta cobrar en efectivo. Qué pasa si aun así se cobra en efectivo lo dice el asesor (pregunta 19.a de docs/21).
+3. **La facturación de centros no basta.** Trabaja con precios con IVA incluido y un solo tipo por centro; una factura de obra lleva precio unitario sin IVA, tipo por factura (10 % o 21 %), a veces inversión del sujeto pasivo, y la fecha del periodo certificado (RD 1619/2012, art. 6). Hay que ampliarla sin romper centros ni el Taller.
+
+## Qué se reutiliza del Taller y de centros
+| Pieza | Para qué sirve en Reformas | Qué le falta |
+|---|---|---|
+| Perfiles, primer arranque, PIN, roles y sesiones (`perfiles.py`, `seguridad.py`, `sesiones.py`) | Perfil `reformas` con roles dueño, jefe de obra y oficina | Los roles y su permiso de ver importes (el jefe de obra no ve facturas ni cobros, como el mecánico del Taller tras T16) |
+| Clientes y búsqueda (`clientes.py`); vehículos del Taller como patrón (varios a nombre de un cliente, baja sin borrar) | Clientes con sus obras | Tabla de obras con dirección, tipo, estado, fechas y año de fin de construcción de la vivienda (RE10, RE11 b) |
+| Presupuesto con aceptación por partes y firma (`presupuesto_taller.py`, `planes.py`, `consentimientos.py`) | Presupuesto por capítulos, aceptación y firma (RE9) | Capítulos y líneas de medición; las líneas no cambian una vez presentado (ya lo hace el del Taller); el contenido del art. 14 del RD 1457/1986 **no** aplica a obras |
+| Orden con estados e historia (`orden_taller.py`, `tablero_taller.py`) | Estados de la obra y tablero | Estados propios (presupuestada, aceptada, en obra, parada, terminada, cerrada) |
+| Fotos y firma con huella (`archivos.py`, `consentimientos.py`) | Partes diarios con fotos y firma del cliente (RE3) | Fotos por parte y por obra |
+| Tablero del mecánico con horas (`mecanico_taller.py`) | Horas de cada operario en el parte (RE3, RE4) | Horas por obra y partida, no por trabajo de taller |
+| Recambios, proveedor y pedido (`recambios_taller.py`, `stock.py`, `gastos.py`) | Pedidos a proveedores desde la obra y facturas de proveedor (RE3, RE4) | Pedido por obra (no por orden) y material que va directo a la obra sin pasar por almacén |
+| Factura desglosada en la serie de la caja (`factura_taller.py`, `facturacion.py`, `caja.py`) | Factura de cada certificación (RE2, RE12) | Precio sin IVA, tipo por factura, inversión del sujeto pasivo y periodo (ver arriba) |
+| VERI*FACTU listo para enchufar (`verifactu.py`) | RE7 tal cual | Lo mismo que centros (CIERRE.md) |
+| Avisos sin envío solo (`avisos.py`) y facturas sin cobrar del Taller (T13) | Avisos de cobro (RE5) | Vencimiento por certificación |
+| Importar CSV (`importar.py`), informes (`informes.py`), «Hoy» del Taller (`hoy_taller.py`) | Banco de precios desde CSV (RE8), coste real (RE4), «Hoy» (RP1) | Columnas del banco de precios; informe presupuesto frente a real por capítulo |
+| Siniestros, garantía de 3 meses, averías ocultas y estancia del Taller | **No se reutilizan**: son del RD 1457/1986 | — |
 
 ## Antes de venderlo
 Ver los requisitos de [01-por-donde-empezar.md](../../01-por-donde-empezar.md#lo-que-no-se-puede-hacer-en-una-noche-vender).

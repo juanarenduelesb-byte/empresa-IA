@@ -446,12 +446,39 @@ OBRAS_DEMO = [
     ("Cambio de ventanas", "vivienda_particular", None, "anulada", None, None, "El cliente no sigue adelante"),
 ]
 CAMINO_OBRA = ["presupuesto", "aceptada", "en_obra", "terminada", "cerrada"]
+# Presupuesto de cada obra (R2): código del banco y cantidad, o sus líneas de medición
+# (comentario, unidades, largo, ancho, alto; None si no va). Medidas inventadas.
+PRESUPUESTOS_DEMO = {
+    "Reforma de baño": [
+        ("DEM-001", [("Paredes del baño", None, 7.6, None, 2.5), ("Hueco de la puerta", -1, 0.8, None, 2.1)]),
+        ("DEM-002", [("Suelo", None, 2.4, 1.6, None)]), ("DEM-003", 3), ("DEM-004", 1), ("FON-001", 1),
+        ("FON-002", 1), ("FON-003", 1),
+        ("ALI-001", [("Paredes del baño", None, 7.6, None, 2.5), ("Hueco de la puerta", -1, 0.8, None, 2.1)]),
+        ("ALI-002", [("Suelo", None, 2.4, 1.6, None)]), ("ELE-001", 2), ("ELE-002", 2), ("PIN-002", 3.84)],
+    "Reforma de cocina": [
+        ("DEM-001", [("Paredes", None, 9.2, None, 2.6)]), ("DEM-004", 1), ("ALB-003", 1), ("ELE-001", 4),
+        ("ELE-002", 6), ("ALI-001", [("Frente de la encimera", None, 4.2, None, 0.7)]),
+        ("ALI-002", [("Suelo", None, 3.5, 2.8, None)]), ("ALI-003", 12.6),
+        ("PIN-001", [("Paredes", None, 12.6, None, 2.6), ("Ventana", -1, 1.2, None, 1.1)]),
+        ("PIN-002", [("Techo", None, 3.5, 2.8, None)])],
+    "Rehabilitación de la fachada": [
+        ("ALB-003", 1), ("PIN-001", [("Fachada principal", None, 18.5, None, 12), ("Huecos", -24, 1.2, None, 1.4)])],
+    "Pintura del piso alquilado": [
+        ("PIN-001", [("Salón", None, 18.4, None, 2.6), ("Dormitorios", 2, 12.8, None, 2.6)]),
+        ("PIN-002", [("Salón", None, 5.2, 4, None), ("Dormitorios", 2, 3.2, 3.2, None)])],
+    "Reforma de local comercial": [
+        ("ALB-001", [("Tabique del almacén", None, 6, None, 3)]), ("ELE-001", 8), ("ELE-002", 10), ("ELE-003", 1),
+        ("CAR-001", 2)],
+    "Alicatado de baños de una promoción": [("ALI-001", [("Baños", 12, 7.2, None, 2.4)])],
+    "Cambio de ventanas": [("CAR-002", 5)],
+}
 
 
 def _demo_reformas(conn: sqlite3.Connection, ahora: datetime, clientes: list[int]) -> None:
     """Reformas (R1): banco de precios y obras inventados, en todos los estados y tipos. Direcciones inventadas."""
-    from . import banco_precios, obras
+    from . import banco_precios, facturacion, obras
 
+    facturacion.datos_emisor(conn, *EMISOR_DEMO)  # van en el presupuesto (R2) y en las facturas (R3)
     for cap, cod, desc, ud, mo, mat, maq, sub in BANCO_DEMO:
         partes = {} if mo is None else {"mano_obra_cent": round(mo * 100), "material_cent": round(mat * 100),
                                         "maquinaria_cent": round(maq * 100), "subcontrata_cent": round(sub * 100)}
@@ -472,7 +499,10 @@ def _demo_reformas(conn: sqlite3.Connection, ahora: datetime, clientes: list[int
         }, oficina, hoy=alta.date(), momento=alta)
         hasta = CAMINO_OBRA[:CAMINO_OBRA.index(estado) + 1] if estado in CAMINO_OBRA else (
             ["presupuesto", "aceptada", "en_obra", "parada"] if estado == "parada" else ["presupuesto", "anulada"])
+        _demo_presupuesto_obra(conn, oid, nombre, oficina, alta, "aceptada" in hasta, estado == "anulada")
         for paso_n, paso in enumerate(hasta[1:], start=1):
+            if paso == "aceptada":
+                continue  # la acepta el cliente firmando su presupuesto
             dia = (inicio or alta.date()) if paso != "aceptada" else alta.date() + timedelta(days=5)
             if paso == "terminada":
                 dia = hoy + timedelta(days=dias_fin)
@@ -485,6 +515,38 @@ def _demo_reformas(conn: sqlite3.Connection, ahora: datetime, clientes: list[int
             momento = datetime.combine(dia, datetime.min.time()).replace(hour=9 + paso_n)
             obras.cambiar_estado(conn, oid, paso, oficina, nota=nota if paso in ("parada", "anulada") else None,
                                  fecha=dia.isoformat(), hoy=dia, momento=momento)
+
+
+def _demo_presupuesto_obra(conn: sqlite3.Connection, oid: int, nombre: str, oficina: int, alta: datetime,
+                           aceptar: bool, rechazar: bool) -> None:
+    """R2: el presupuesto de la obra desde el banco, presentado al día siguiente del alta con el IVA propuesto y,
+    según la obra, aceptado con la firma del cliente a los cinco días (la cocina, sin la pintura) o rechazado."""
+    from . import presupuesto_obra as po
+
+    def mil(x):
+        return None if x is None else round(x * 1000)
+
+    for codigo, cantidad in PRESUPUESTOS_DEMO[nombre]:
+        partida = conn.execute("SELECT id FROM partida WHERE codigo = ?", (codigo,)).fetchone()["id"]
+        if isinstance(cantidad, list):
+            lid = po.anadir_linea(conn, oid, partida_id=partida, momento=alta)
+            for comentario, uds, largo, ancho, alto in cantidad:
+                po.anadir_medicion(conn, lid, comentario, mil(uds), mil(largo), mil(ancho), mil(alto))
+        else:
+            po.anadir_linea(conn, oid, partida_id=partida, cantidad_mil=mil(cantidad), momento=alta)
+    presentado = alta + timedelta(days=1)
+    propuesto = po.ver(conn, oid, presentado.date())["iva"]["propuesto_bp"]
+    pid = po.presentar(conn, oid, oficina, propuesto, momento=presentado)
+    cliente = conn.execute("SELECT c.nombre || ' ' || IFNULL(c.apellidos, '') FROM obra o JOIN cliente c"
+                           " ON c.id = o.cliente_id WHERE o.id = ?", (oid,)).fetchone()[0].strip()
+    decide = datetime.combine(alta.date() + timedelta(days=5), datetime.min.time()).replace(hour=10)
+    if aceptar:
+        caps = None
+        if nombre == "Reforma de cocina":  # acepta todo menos la pintura
+            caps = [c["numero"] for c in po.capitulos_de(conn, pid) if c["nombre"] != "Pintura"]
+        po.aceptar(conn, pid, oficina, _b64(firma_demo(oid)), cliente, capitulos=caps, momento=decide)
+    elif rechazar:
+        po.rechazar(conn, pid, oficina, "Le parece caro", momento=decide)
 
 
 ENLACE_RESENA_DEMO = "https://resenas.ejemplo.invalid/centro-demo"  # inventado: no lleva a ningún sitio

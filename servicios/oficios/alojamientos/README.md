@@ -42,6 +42,9 @@ Alojamientos es un **perfil del programa de centros**, como el Taller y Reformas
 | Tablero del mecánico del Taller (`mecanico_taller.py`) | Patrón de la lista de limpieza en el móvil (AL15) | Checklist y fotos por limpieza |
 | Facturación, caja y VERI*FACTU (`facturacion.py`, `caja.py`, `verifactu.py`) | Factura de la estancia (AL6) con el tipo de AL16 | El 10 % de los alquileres de 30 noches o menos (leído, AL16); tasa turística: no leída |
 
+## Parte de viajeros (A2, 14/12/2026)
+En `centros/alojamientos_parte.py` (migración 0048, 18 pruebas en `tests/centros/test_alojamientos_a2.py`), sin pantalla hasta que se active el perfil: parte de cada viajero con el anexo I A.3 o B.3 y lo que falta con su inciso, documento y soporte cifrados, menores con su adulto y parentesco, «documento visto», pago sin número de tarjeta, los dos plazos de 24 horas del art. 6.3 con cuándo se comunicó, aviso de lo que falta antes de la entrada y el **resumen para copiar** en SES.Hospedajes (no es el formato oficial; `enviar` está apagado). Falta la firma en la tablet (AL11), que pide pantalla.
+
 ## Antes de venderlo
 Ver los requisitos de [01-por-donde-empezar.md](../../01-por-donde-empezar.md#lo-que-no-se-puede-hacer-en-una-noche-vender).
 

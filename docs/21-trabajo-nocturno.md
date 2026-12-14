@@ -45,7 +45,7 @@ Noches 10 y 11 del Taller (perfil del programa de centros, D-051). Lee antes `se
 ### Línea hostelería (la tanda «hostelería» coge de aquí; sin construir programa)
 - [x] L1 · Lecturas que faltan (1 tanda): copia literal en `servicios/hosteleria/normativa.md` el anexo II del Reglamento (UE) 1169/2011 (los 14 alérgenos) y su art. 44, y el anexo II del Reglamento (CE) 852/2004, del texto consolidado de EUR-Lex o del BOE (DOUE); mira en el BOE si ha salido el real decreto del registro de jornada digital y, si ha salido, resúmelo con artículos. Corrige las maquetas si los nombres de alérgenos de ejemplo no coinciden. Si EUR-Lex y el BOE no responden, dilo y deja la tarea abierta.
 
-- [ ] I · Informe de la mañana (tanda de las 07:31). `docs/informes/2026-12-14.md`, **muy corto**: T10 a T16, L1, estado de TA1 a TA16 y TP1 a TP5, cómo probar el Taller y lo que tiene que hacer Juan. Marca en PLAN-NOCHES lo hecho de verdad. Súbelo antes de las 07:50.
+- [~] (en curso, tanda informe 06:31) I · Informe de la mañana (tanda de las 07:31). `docs/informes/2026-12-14.md`, **muy corto**: T10 a T16, L1, estado de TA1 a TA16 y TP1 a TP5, cómo probar el Taller y lo que tiene que hacer Juan. Marca en PLAN-NOCHES lo hecho de verdad. Súbelo antes de las 07:50.
 
 ### Cuando la lista esté hecha
 - [ ] R · Repaso crítico (cada tanda que no tenga tarea). Revisa con ojo crítico lo hecho esta noche y lo de noches anteriores que nadie haya repasado: busca fallos de seguridad (aislamiento entre clientes, aprobaciones, auditoría), pruebas que no prueban lo que dicen, documentos que se contradicen y datos sin fuente. Arregla lo que esté mal, un commit por arreglo («Repaso …»), y apúntalo en el Registro. Esta tarea no se marca como hecha: la hace cada tanda que se quede sin trabajo.

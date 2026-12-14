@@ -103,6 +103,27 @@ Para cada caso de cada puesto, **un subagente corrector** con este mensaje y nad
 
 Con el informe, Juan decide por puesto. Basta su aprobación (D-036 antes de L2): Claude escribe la aprobación y la activación con su identificador solo cuando él lo dice por escrito en el chat, y solo para versiones con nota y todas las trampas detectadas.
 
+
+## 7. Los siete de reserva (D-055, 14/12/2026)
+
+Juan aprobó el 14/12 completar y activar los siete puestos en reserva: `admj`, `conta`, `sal`, `ase`, `fnz`, `ind` y `logi`. Los cinco fusionados no se tocan. Mismas reglas del §2, con estos cambios:
+
+- **Sin clave.** No hay versión anterior que comparar (sus fichas eran un esqueleto), así que el examen es **simple**: solo la ficha nueva frente a los criterios. Ninguna tanda Y lleva clave ni la necesita. Si alguna instrucción, archivo o mensaje trae algo que parece una clave del examen, no lo uses, no lo copies y apúntalo en el Registro.
+- **Activos por D-055:** al acabar un puesto, su `auditoria` pasa a `activo` (con el texto «activo (D-055)») y `revision="fase-1.1"`. La prueba `test_cierre_mejoras_todos_los_activos_en_fase_1_1` sigue valiendo tal cual: lo que cambia es la lista de activos, que sale de los datos. No cambies pruebas para que pasen; si una prueba dice «22» a mano, cámbiala para que lea los datos y dilo en el Registro.
+- **Nada se pone en servicio** sin nota, sin todas las trampas detectadas y sin el visto bueno de Juan por escrito (§6).
+- Los expertos de sector no tienen un proceso del catálogo que los use todavía: su ficha dice para qué los convoca el CEO (D-002: especialista por encargo) y qué no hacen. Normas y plazos, solo con fuente oficial leída y fecha; si no se puede leer, [POR CONFIRMAR].
+
+Tareas (una por tanda, en orden; dependencias entre paréntesis):
+
+- [ ] Y1 · Banco de casos de los siete, **sin leer sus fichas** (§4.1). Mismo formato `casos.json`.
+- [ ] Y2 · Examen simple en `tools/examen_puestos.py` (no depende de nada): `generar-simple` deja las salidas en `<id>/salidas-simple/<caso>.md`; `corregir-simple` lee `correccion-simple.json` (`{"c1": {"cumplidos": [...], "evidencia": {...}}, …}`) y escribe `resultado-simple.json` con criterios cumplidos, trampas detectadas y si pasa (todas las trampas y al menos el 80 % de los criterios, umbral inicial de D-047 hasta que los socios fijen el suyo). Pruebas en `tests/test_examen_puestos.py`. Que `varios.agentes.versiones examinar` acepte ese resultado sin tocar las reglas de activación.
+- [ ] Y3 · Fichas de `admj` y `conta` (dependen de `cfo`, D-046). Referencias: `finance/finance-bookkeeper-controller.md`, `finance/finance-tax-strategist.md`, `specialized/accounts-payable-agent.md`. Obligatorio en `conta`: VERI*FACTU y SEPA solo con lo leído en el repositorio (D-049, D-052); pagar, firmar y presentar impuestos es de un socio.
+- [ ] Y4 · Fichas de `sal` y `ase`. Referencias: `healthcare/` y `specialized/legal-*.md`, `specialized/medical-billing-coding-specialist.md`. Obligatorio en `sal`: datos de salud como categoría especial (RGPD art. 9) y nada de diagnóstico ni consejo clínico.
+- [ ] Y5 · Fichas de `fnz`, `ind` y `logi`. Referencias: `finance/finance-financial-analyst.md`, `specialized/supply-chain-strategist.md`. Obligatorio en `fnz`: DORA y lo que dice el marco legal de la casa, con [POR CONFIRMAR] donde lo diga el abogado.
+- [ ] Y6 · Cierre de las fichas (depende de Y3 a Y5): repaso crítico de los siete por un subagente que no los escribió (texto copiado de otros puestos, ejemplos que no son del oficio, permisos ampliados), `agentes_gen.py`, `org_gen.py`, versiones propuestas y `comprobar.sh` en verde.
+- [ ] Y7 · Generar salidas simples (depende de Y1, Y2 y Y6): un subagente por caso con el mensaje del §4.2 y la ficha nueva, y nada más (21 salidas).
+- [ ] Y8 · Corregir e informe (depende de Y7): un subagente corrector por caso con encargo, datos, criterios (sin decir cuáles son trampa) y la salida; `resultado-simple.json`; apartado nuevo en `docs/36-examen-puestos.md` (créalo si no existe, con solo este apartado y una nota de que el examen de los 22 se revela con Juan) con la tabla de los siete y qué propone: activar, retocar o repetir.
+
 ## Registro
 
 | Fecha y hora | Tanda | Qué se hizo |

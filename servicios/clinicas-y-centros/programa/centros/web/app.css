@@ -1734,3 +1734,9 @@ body.modo-pantalla main { max-width: none; padding: 16px 20px; }
 /* T12: reparto del siniestro entre la aseguradora y el cliente */
 dl.reparto-siniestro { display: grid; grid-template-columns: 1fr auto; gap: 4px 20px; margin: 8px 0; max-width: 520px; font-variant-numeric: tabular-nums; }
 dl.reparto-siniestro dt { color: var(--suave); } dl.reparto-siniestro dd { margin: 0; text-align: right; }
+
+/* Taller (T13): cobro de la factura del taller, debajo de cada factura vigente. */
+.factura-vigente + .factura-vigente { border-top: 1px solid var(--linea); padding-top: 8px; margin-top: 8px; }
+.cobro-factura { margin: 4px 0 8px; }
+.cobro-factura ul { margin: 4px 0; padding-left: 18px; }
+.cobro-factura .fila-compacta input { width: 9em; }

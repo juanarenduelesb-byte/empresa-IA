@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 4
-miembros: 74
-cohesion: 0.18
+miembros: 73
+cohesion: 0.19
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 4 · processes/runbooks · Auditoría de agentes y habilidades frente a los procesos (M-040) y Índice del conocimiento de Varios
 
-74 nodos agrupados por el algoritmo de Louvain. Cohesión 0.18.
+73 nodos agrupados por el algoritmo de Louvain. Cohesión 0.19.
 
 ## Documentos
 
@@ -81,7 +81,6 @@ tags:
 - [[knowledge/ingenieria/backend|Especialista backend]]
 - [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
 - [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
-- [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
 - [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
 - [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
 - [[knowledge/ingenieria/evaluacion-ia|Especialista en evaluación de IA]]

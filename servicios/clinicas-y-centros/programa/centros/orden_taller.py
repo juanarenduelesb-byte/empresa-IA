@@ -24,7 +24,8 @@ Desde T8, la orden pasa sola de «esperando piezas» a «en el taller» cuando l
 
 No hecho y dicho: el desistimiento con el coche ya en el taller (14.9: pagar lo hecho hasta retirarlo) y el cobro: la
 entrega no comprueba que esté pagado. La estancia (art. 15.2) está en `garantia_taller.py` (T9 y T10) y la factura
-(art. 15.1) en `factura_taller.py` (T11). El
+(art. 15.1) en `factura_taller.py` (T11). Al pasar a «listo», el aviso «coche listo» se prepara si está encendido
+(T13, `avisos.py`). El
 tablero con todos los coches por estado está en `tablero_taller.py` (T6). Borrador sin revisión legal.
 """
 
@@ -139,6 +140,9 @@ def cambiar_estado(conn: sqlite3.Connection, orden_id: int, hasta: str, persona_
         if desde == "en_taller":  # T7: fuera del taller no corre ningún reloj de esa orden
             from . import mecanico_taller
             mecanico_taller.parar_orden(conn, orden_id, persona_id, hasta, momento=_cuando(momento))
+        if hasta == "listo":  # T13 (TA4): el aviso «coche listo», si está encendido, queda preparado (no sale solo)
+            from . import avisos
+            avisos.coche_listo(conn, orden_id, _cuando(momento).date())
 
 
 # --- Entrega del coche (art. 14.7.2 y 14.7.3) ---------------------------------------------------------------------

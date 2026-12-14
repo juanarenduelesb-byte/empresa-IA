@@ -35,9 +35,9 @@ Revisado el 10/12/2026 leyendo los módulos de `servicios/clinicas-y-centros/pro
 | Firma en la tablet con huella SHA-256 que no se puede cambiar (`consentimientos.py`) | Firma del presupuesto, de la renuncia, del resguardo y de la recepción (TA2, TA6, TA7) | Hecho en T3 y T4 con `leer_firma` y `huella` |
 | Fotos y documentos por huella (`archivos.py`) | Fotos de la recepción, de la inspección y de los daños (TA1, TA11) | Fotos por orden (hecho en T3, `orden_foto`); por vehículo, todas juntas, falta |
 | Caja y facturación con series, rectificativa y libro (`caja.py`, `facturacion.py`) | Cobro y factura | Líneas con horas de mano de obra (hecho en T11, `factura_taller.py`), factura a un tercero (aseguradora) y la franquicia al cliente (TA3), reparación en garantía a 0 € (TA13) |
-| VERI*FACTU listo para enchufar (`verifactu.py`) | TA5 tal cual | Lo mismo que en centros (CIERRE.md) |
+| VERI*FACTU listo para enchufar (`verifactu.py`) | TA5 tal cual | Lo mismo que en centros (CIERRE.md); las facturas del taller ya entran en la cadena (T13) |
 | Stock con mínimo y movimientos que no se borran (`stock.py`) y gastos con su documento (`gastos.py`) | Almacén de recambios y facturas de proveedor (TA14) | Proveedor, pedido y recambio asignado a una orden |
-| Avisos con interruptor, correo y WhatsApp con un toque (`avisos.py`, `correo.py`) y próxima revisión (`revisiones.py`) | ITV, revisión, coche listo y facturas sin cobrar (TA4) | Aviso «coche listo» al cambiar de estado; fechas por vehículo, no por cliente |
+| Avisos con interruptor, correo y WhatsApp con un toque (`avisos.py`, `correo.py`) y próxima revisión (`revisiones.py`) | ITV, revisión, coche listo y facturas sin cobrar (TA4) | Hecho en T13: aviso «coche listo» al cambiar de estado, ITV y revisión por vehículo, facturas sin cobrar con el cobro de la factura; ninguno sale solo |
 | Comisiones e informes (`comisiones.py`, `informes.py`) | Productividad del mecánico (TA15) | Horas trabajadas frente a facturadas |
 | Copias cifradas, importar y exportar, tablets con QR, cifrado (`copias.py`, `importar.py`, `exportar.py`, `qr.py`, `cifrado.py`) | Tal cual | Importar vehículos (hecho en T2) |
 | Estilo, estados de espera y error, pantalla «Hoy» (ESTILO.md, P1 a P4) | Tal cual | La «Hoy» del taller (TP1) |

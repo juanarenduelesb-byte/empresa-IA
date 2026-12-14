@@ -682,6 +682,12 @@ class FacturaTaller(_Entrada):
     cargos: list[CargoFactura] = Field(default_factory=list, max_length=10)
 
 
+class CobroFacturaTaller(_Entrada):
+    """T13: el cobro de una factura del taller, en una o varias formas de pago (nunca más de lo que falta)."""
+    pagos: list[PagoEntrada] = Field(min_length=1, max_length=5)
+    nota: str | None = Field(default=None, max_length=200)
+
+
 class ProcedenciaPieza(_Entrada):
     """T11: conformidad escrita del cliente para una pieza que no es nueva (RD 1457/1986, art. 9.1)."""
     procedencia: Literal["reacondicionada", "reconstruida", "usada", "no_especifica"]
@@ -2748,7 +2754,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def ver_config_avisos(s: Ses, conn: Conn):
         modulo("avisos")
         conf = correo.config(conn)
-        return {"tipos": avisos.config(conn), "correo": conf,
+        return {"tipos": avisos.config(conn, taller="ordenes" in con_perfil().modulos), "correo": conf,
                 "aviso": ("El programa prepara los avisos; los de correo salen con el servidor del centro."
                           if conf["modo"] == "real" else "El programa prepara los avisos; no envía nada.")}
 
@@ -2762,9 +2768,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                 avisos.cambiar_texto(conn, tipo, None)
             elif datos.texto is not None:
                 avisos.cambiar_texto(conn, tipo, datos.texto)
+            if tipo in avisos.TIPOS_TALLER and "ordenes" not in con_perfil().modulos:
+                raise NoEncontrado(f"No hay avisos de tipo «{tipo}».")
             avisos.cambiar_config(conn, tipo, activo=datos.activo, dias=datos.dias, enlace=datos.enlace,
                                   por_correo=datos.por_correo)
-        return {"tipos": avisos.config(conn)}
+        return {"tipos": avisos.config(conn, taller="ordenes" in con_perfil().modulos)}
 
     @app.post("/api/avisos/generar", status_code=201)
     def generar_avisos(s: Ses, conn: Conn, dia: str | None = None):
@@ -3942,6 +3950,21 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                                             " x.factura_id)", (fid, fid))]
         return {**facturacion.factura_completa(conn, fid),
                 "otras": [facturacion.factura_completa(conn, x)["codigo"] for x in otras]}
+
+    @app.post("/api/ordenes/{orden_id}/facturas/{factura_id}/cobro", status_code=201)
+    def cobrar_factura_taller(orden_id: int, factura_id: int, datos: CobroFacturaTaller, s: Ses, conn: Conn):
+        """T13: cobrar una factura del taller (entra en la caja del día). Recepción o el jefe de taller."""
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        if not conn.execute("SELECT 1 FROM orden_factura WHERE factura_id = ? AND orden_id = ?",
+                            (factura_id, orden_id)).fetchone():
+            raise NoEncontrado("Esa factura no es de esta orden.")
+        with db.transaccion(conn):
+            factura_taller.cobrar(conn, factura_id, s.persona_id, [caja.Pago(**p.model_dump()) for p in datos.pagos],
+                                  datos.nota, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
 
     @app.post("/api/ordenes/{orden_id}/trabajos/{trabajo_id}/procedencia", status_code=201)
     def procedencia_de_pieza(orden_id: int, trabajo_id: int, datos: ProcedenciaPieza, s: Ses, conn: Conn):

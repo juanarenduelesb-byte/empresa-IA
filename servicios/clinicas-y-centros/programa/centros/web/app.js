@@ -4290,11 +4290,11 @@ function bloqueFactura(r, ordenId, recarga) {
     const vs = fx.vigentes && fx.vigentes.length ? fx.vigentes : [fx.vigente];
     const PARA = { aseguradora: "A la aseguradora", cliente: "Al cliente" };
     return h("div", { class: "tarjeta bloque-recepcion bloque-factura firmada" }, h("h3", {}, vs.length > 1 ? "Facturas" : "Factura"),
-      vs.map((v) => h("p", {}, v.para && vs.length > 1 ? h("strong", {}, `${PARA[v.para]}: `) : null, h("span", { class: "pastilla conf" }, `${TIPO_FACTURA_CORTO[v.tipo]} ${v.codigo}`), ` del ${fecha(v.fecha)} · ${euros(v.total_cent)} IVA incluido. `,
-        h("button", { type: "button", class: "secundario", onclick: ver(v.id) }, "Ver la factura"))),
+      vs.map((v) => h("div", { class: "factura-vigente" }, h("p", {}, v.para && vs.length > 1 ? h("strong", {}, `${PARA[v.para]}: `) : null, h("span", { class: "pastilla conf" }, `${TIPO_FACTURA_CORTO[v.tipo]} ${v.codigo}`), ` del ${fecha(v.fecha)} · ${euros(v.total_cent)} IVA incluido. `,
+        h("button", { type: "button", class: "secundario", onclick: ver(v.id) }, "Ver la factura")), cobroFacturaTaller(v, ordenId, recarga))),
       vs.length > 1 ? h("p", { class: "tenue pequeno" }, "Siniestro con dos facturas: para volver a facturar se rectifican las dos.") : null,
       hechas.length ? h("ul", {}, hechas) : null,
-      h("p", { class: "tenue pequeno" }, "Para cambiarla se rectifica (Ver la factura › Rectificar) y se emite otra. El cobro todavía se apunta aparte."));
+      h("p", { class: "tenue pequeno" }, "Para cambiarla se rectifica (Ver la factura › Rectificar) y se emite otra. Lo cobrado entra en la caja del día."));
   }
   const b = fx.borrador;
   const filas = b.lineas.map((x) => h("tr", {}, h("td", {}, x.texto), h("td", { class: "num" }, x.grupo === "pieza" ? `${x.cantidad} × ${euros(x.precio_unit_cent)}` : ""), h("td", { class: "num" }, euros(x.total_cent))));
@@ -4361,6 +4361,28 @@ function bloqueFactura(r, ordenId, recarga) {
       : `Siniestro: una factura al cliente por todo, con lo que paga ${b.siniestro.siniestro.aseguradora} apuntado (${euros(b.siniestro.reparto.aseguradora_cent)}).`) : null,
     h("div", { class: "acciones" }, h("button", { type: "button", onclick: emitir }, b.siniestro && b.siniestro.forma === "dos_facturas" && b.siniestro.reparto.aseguradora_cent ? "Emitir las facturas del siniestro" : `Emitir la factura · ${euros(b.total_cent)} + cargos`)),
     h("p", { class: "tenue pequeno" }, "Misma serie y numeración que el resto de facturas. Solo lo aceptado (arts. 14.5 y 14.6), cada concepto con su importe y las horas de cada operación (RD 1457/1986, art. 15.1). Emitida, no cambia: se rectifica."));
+}
+
+// --- Taller (T13): cobro de la factura del taller. Entra en la caja del día; nunca más de lo que falta.
+const FORMAS_COBRO = [["efectivo", "Efectivo"], ["tarjeta", "Tarjeta"], ["bizum", "Bizum"], ["transferencia", "Transferencia"]];
+function cobroFacturaTaller(v, ordenId, recarga) {
+  const cobrado = (v.cobros || []).map((c) => h("li", { class: "tenue pequeno" }, `${fecha(c.momento.slice(0, 10))} ${c.momento.slice(11, 16)} · ${euros(c.importe_cent)} ${FORMAS_COBRO.find((f) => f[0] === c.forma)[1].toLowerCase()} · ${c.persona}`));
+  const estadoCobro = v.pendiente_cent > 0
+    ? h("span", { class: `pastilla ${v.cobrado_cent ? "aviso" : "gris"}` }, v.cobrado_cent ? `Faltan ${euros(v.pendiente_cent)}` : "Sin cobrar")
+    : h("span", { class: "pastilla ok" }, h("span", { "aria-hidden": "true" }, "✓ "), "Cobrada");
+  if (v.pendiente_cent <= 0 || !esGestion()) return h("div", { class: "cobro-factura" }, h("p", {}, estadoCobro), cobrado.length ? h("ul", {}, cobrado) : null);
+  const importe = h("input", { inputmode: "decimal", value: (v.pendiente_cent / 100).toFixed(2).replace(".", ","), "aria-label": `Importe que se cobra de ${v.codigo}` });
+  const forma = h("select", { "aria-label": `Forma de pago de ${v.codigo}` }, FORMAS_COBRO.map(([k, t]) => h("option", { value: k }, t)));
+  const cobrar = intenta(async () => {
+    const cent = aCent(importe.value.trim());
+    if (Number.isNaN(cent) || cent <= 0) { importe.focus(); throw new Error("Escribe cuánto se cobra."); }
+    if (cent > v.pendiente_cent) { importe.focus(); throw new Error(`De esta factura faltan ${euros(v.pendiente_cent)}: no se cobra más.`); }
+    await api("POST", `/api/ordenes/${ordenId}/facturas/${v.id}/cobro`, { pagos: [{ forma: forma.value, importe_cent: cent }] });
+    avisa(cent === v.pendiente_cent ? `Factura ${v.codigo} cobrada.` : `Cobrados ${euros(cent)} de ${v.codigo}: faltan ${euros(v.pendiente_cent - cent)}.`);
+    await recarga();
+  });
+  return h("div", { class: "cobro-factura" }, h("p", {}, estadoCobro), cobrado.length ? h("ul", {}, cobrado) : null,
+    h("div", { class: "fila-compacta" }, importe, forma, h("button", { type: "button", onclick: cobrar }, "Cobrar")));
 }
 
 // --- Taller (T11): piezas que no son nuevas. RD 1457/1986, art. 9.1: reacondicionadas (a), usadas reconstruidas por
@@ -6417,7 +6439,7 @@ function dialogoPlantilla(p, recarga) {
 }
 
 // --- Avisos: interruptores, días y textos ---
-const NOMBRES_AVISO = { recordatorio: "Recordatorio la víspera", cumpleanos: "Cumpleaños", sin_venir: "Clientes sin venir", resena: "Petición de reseña", sin_cobrar: "Visitas sin cobrar", revision: "Revisión sin cita" };
+const NOMBRES_AVISO = { recordatorio: "Recordatorio la víspera", cumpleanos: "Cumpleaños", sin_venir: "Clientes sin venir", resena: "Petición de reseña", sin_cobrar: "Visitas sin cobrar", revision: "Revisión sin cita", itv: "ITV del coche", revision_coche: "Revisión del coche", coche_listo: "Coche listo", factura_sin_cobrar: "Facturas sin cobrar" };
 const EXPLICA_AVISO = {
   recordatorio: "El día antes de cada cita. Es parte del servicio: no pide permiso comercial.",
   cumpleanos: "El día del cumpleaños, solo a quien acepta comunicaciones.",
@@ -6425,10 +6447,14 @@ const EXPLICA_AVISO = {
   resena: "El día después de una cita, con el enlace de tu ficha de Google. Como mucho una vez en los días que digas.",
   sin_cobrar: "A quien vino y se quedó sin cobrar: el día después y otra vez cada los días que digas, hasta que pague.",
   revision: "Unos días antes de la próxima revisión apuntada en la ficha, a quien todavía no ha pedido hora. Es parte del servicio: no pide permiso comercial.",
+  itv: "Los días que digas antes de la próxima ITV apuntada en la ficha del coche, al dueño, solo si acepta comunicaciones. Ni a coches de baja ni a los que están en el taller.",
+  revision_coche: "Los días que digas antes de la próxima revisión apuntada en la ficha del coche, al dueño, solo si acepta comunicaciones. Ni a coches de baja ni a los que están en el taller.",
+  coche_listo: "Al pasar la orden a «Listo», al cliente de la orden. Le pide el resguardo de depósito (art. 14.7.2). Cuando se lo digas, apúntalo en la orden («Avisos al cliente»): así cuenta la estancia (art. 15.2).",
+  factura_sin_cobrar: "Facturas del taller con algo pendiente, a los días que digas de su fecha y otra vez cada tantos días, hasta que se cobren. La de la aseguradora no se le reclama al cliente.",
 };
-const DIAS_AVISO = { sin_venir: "Sin venir desde hace (días)", resena: "Una vez cada (días)", sin_cobrar: "Repetir cada (días)", revision: "Avisar antes (días)" };
-const EJEMPLO_AVISO = { nombre: "Lucía", servicio: "Corte de pelo", hora: "10:30", dia: "", importe: "28,00 €", enlace: "", profesional: "Elena" };
-const ORDEN_AVISOS = ["recordatorio", "revision", "resena", "cumpleanos", "sin_venir", "sin_cobrar"];
+const DIAS_AVISO = { sin_venir: "Sin venir desde hace (días)", resena: "Una vez cada (días)", sin_cobrar: "Repetir cada (días)", revision: "Avisar antes (días)", itv: "Avisar antes (días)", revision_coche: "Avisar antes (días)", factura_sin_cobrar: "A los y cada (días)" };
+const EJEMPLO_AVISO = { nombre: "Lucía", servicio: "Corte de pelo", hora: "10:30", dia: "", importe: "28,00 €", enlace: "", profesional: "Elena", coche: "Marca Ejemplo Modelo", matricula: "0000XYZ", factura: "T2027-00012", orden: "OR-2027-0001" };
+const ORDEN_AVISOS = ["coche_listo", "factura_sin_cobrar", "itv", "revision_coche", "recordatorio", "revision", "resena", "cumpleanos", "sin_venir", "sin_cobrar"];
 const ESTADO_AVISO = { hecho_a_mano: ["Hecho", "ok"], enviado: ["Enviado por correo", "ok"], descartado: ["Descartado", "gris"] };
 
 async function vistaAvisos(recarga) {
@@ -6468,7 +6494,7 @@ async function vistaAvisos(recarga) {
         h("label", {}, "Enlace de tu ficha de Google para dejar la reseña", h("div", { class: "fila-enlace" }, campo, guardarEnlace)),
         h("p", { class: "tenue pequeno" }, t.enlace ? "Sale en el mensaje en lugar de {enlace}." : "En Google, en tu ficha de empresa, «Pedir reseñas» te da el enlace. Sin él, este aviso no se puede encender."));
     }
-    const porCorreo = interruptor("También por correo", t.por_correo, cambia(t.tipo, { por_correo: !t.por_correo }, t.por_correo ? "Ya no se manda por correo." : "Se mandará también por correo a quien tenga correo."),
+    const porCorreo = t.solo_a_mano ? h("p", { class: "tenue pequeno" }, "No sale solo: lo mandas tú con un toque, por WhatsApp o por correo.") : interruptor("También por correo", t.por_correo, cambia(t.tipo, { por_correo: !t.por_correo }, t.por_correo ? "Ya no se manda por correo." : "Se mandará también por correo a quien tenga correo."),
       { disabled: !dir, "aria-label": `${NOMBRES_AVISO[t.tipo]}: también por correo` });
     return h("section", { class: `tarjeta tarjeta-aviso${t.activo ? " encendido" : ""}`, "data-tipo": t.tipo },
       h("div", { class: "titulo-bloque" }, h("h3", {}, NOMBRES_AVISO[t.tipo]),
@@ -6568,7 +6594,7 @@ function bloqueCorreoCentro(c, dir, recarga) {
 }
 
 function iconoCanal(tipo) {
-  return h("span", { class: `icono-aviso ${tipo}`, "aria-hidden": "true" }, { recordatorio: "◷", cumpleanos: "✦", sin_venir: "↺", resena: "★", sin_cobrar: "€", revision: "⟳" }[tipo] || "•");
+  return h("span", { class: `icono-aviso ${tipo}`, "aria-hidden": "true" }, { recordatorio: "◷", cumpleanos: "✦", sin_venir: "↺", resena: "★", sin_cobrar: "€", revision: "⟳", itv: "⚑", revision_coche: "⟳", coche_listo: "✓", factura_sin_cobrar: "€" }[tipo] || "•");
 }
 
 async function bloqueAvisosHoy(modoCorreo = "prueba", recargaTodo = null) {

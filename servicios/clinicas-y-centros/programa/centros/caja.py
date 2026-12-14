@@ -345,8 +345,18 @@ def resumen_dia(conn: sqlite3.Connection, dia: str) -> dict:
         por_forma[fila["forma"]] = por_forma.get(fila["forma"], 0) + fila["s"]
         deudas["recibos"] += fila["n"]
         deudas["importe_cent"] += fila["s"]
+    # Taller (T13): cobros de facturas del taller ese día. Tampoco son tickets (la factura sale de la orden), pero el
+    # dinero entra en la caja como los recibos devueltos: suma en su forma de pago y, el efectivo, en el arqueo.
+    taller = {"cobros": 0, "importe_cent": 0}
+    for fila in conn.execute(
+        "SELECT forma, COUNT(*) AS n, SUM(importe_cent) AS s FROM factura_cobro"
+        " WHERE substr(momento, 1, 10) = ? GROUP BY forma", (dia,)
+    ):
+        por_forma[fila["forma"]] = por_forma.get(fila["forma"], 0) + fila["s"]
+        taller["cobros"] += fila["n"]
+        taller["importe_cent"] += fila["s"]
     return {"tickets": t["n"], "total_cent": t["total"], "por_forma": por_forma, "anulados": a["n"],
-            "anulado_cent": a["total"], "recibos_devueltos_cobrados": deudas}
+            "anulado_cent": a["total"], "recibos_devueltos_cobrados": deudas, "facturas_taller_cobradas": taller}
 
 
 def ultimo_dia_con_cobros(conn: sqlite3.Connection, antes_de: str) -> dict | None:

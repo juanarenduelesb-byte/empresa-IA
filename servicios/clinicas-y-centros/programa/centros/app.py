@@ -18,7 +18,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, Header, Request
+from fastapi import Depends, FastAPI, Header, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -29,6 +29,7 @@ from . import (
     animales,
     archivos,
     avisos,
+    banco_precios,
     caja,
     certificados,
     cifrado,
@@ -55,6 +56,7 @@ from . import (
     informes,
     mecanico_taller,
     nutricion,
+    obras,
     ocultas_taller,
     odontograma,
     orden_taller,
@@ -518,6 +520,41 @@ class VehiculoDatos(_Entrada):
     industrial: bool | None = None  # T10: art. 16.2 del RD 1457/1986 (garantía de los industriales)
     km: int | None = None  # solo al dar de alta: primera lectura
     baja: str | None = Field(default=None, max_length=20)  # solo al cambiar: motivo, o vacío para volver
+
+
+class ObraDatos(_Entrada):
+    """Reformas (R1, RE10): datos de una obra. Al cambiar, solo lo que venga."""
+    nombre: str | None = Field(default=None, max_length=200)
+    direccion: str | None = Field(default=None, max_length=300)
+    codigo_postal: str | None = Field(default=None, max_length=10)
+    municipio: str | None = Field(default=None, max_length=120)
+    tipo: str | None = Field(default=None, max_length=30)
+    vivienda_terminada: str | None = Field(default=None, max_length=12)
+    inicio: str | None = Field(default=None, max_length=10)
+    fin_previsto: str | None = Field(default=None, max_length=10)
+    fin_real: str | None = Field(default=None, max_length=10)
+    jefe_id: int | None = None
+    notas: str | None = Field(default=None, max_length=1000)
+
+
+class EstadoObra(_Entrada):
+    estado: str = Field(max_length=20)
+    nota: str | None = Field(default=None, max_length=300)
+    fecha: str | None = Field(default=None, max_length=10)
+
+
+class PartidaDatos(_Entrada):
+    """Reformas (R1, RE8): una partida del banco de precios, en céntimos y sin IVA. Al cambiar, solo lo que venga."""
+    codigo: str | None = Field(default=None, max_length=40)
+    capitulo: str | None = Field(default=None, max_length=120)
+    descripcion: str | None = Field(default=None, max_length=600)
+    unidad: str | None = Field(default=None, max_length=20)
+    precio_cent: int | None = None
+    mano_obra_cent: int | None = None
+    material_cent: int | None = None
+    maquinaria_cent: int | None = None
+    subcontrata_cent: int | None = None
+    activa: bool | None = None
 
 
 class KmNuevo(_Entrada):
@@ -1148,7 +1185,7 @@ class ArchivoImportar(_Entrada):
 
 
 class Importacion(ArchivoImportar):
-    tipo: Literal["clientes", "servicios", "productos", "bonos", "citas", "ventas", "vehiculos"]
+    tipo: Literal["clientes", "servicios", "productos", "bonos", "citas", "ventas", "vehiculos", "partidas"]
     columnas: dict[Annotated[str, Field(max_length=60)], Annotated[int, Field(ge=0, le=500)]] = Field(max_length=40)
     con_titulos: bool = True
 
@@ -1444,9 +1481,17 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         p = estado.perfil()
         return p is not None and "ordenes" in p.modulos and s.rol not in ROLES_GESTION
 
+    def es_jefe_obra(s: Sesion) -> bool:
+        """Reformas (R1): el jefe de obra no ve facturas ni cobros, como el mecánico del taller tras T16. Ve sus obras
+        con el cliente, el teléfono y la dirección (los necesita para ir), pero no la lista de clientes ni la caja."""
+        p = estado.perfil()
+        return p is not None and "obras" in p.modulos and s.rol not in ROLES_GESTION
+
     def sin_mecanico(s: Sesion) -> None:
         if es_mecanico_taller(s):
             raise Prohibido("En el taller, los clientes y la caja los llevan recepción y el jefe de taller.")
+        if es_jefe_obra(s):
+            raise Prohibido("En la empresa de reformas, los clientes y la caja los llevan la oficina y el dueño.")
 
     def carpeta() -> Path:
         if carpeta_archivos is None:
@@ -1843,6 +1888,12 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             "recibos_devueltos": deudas,
             "taller": taller,
         }
+        if perfil and "obras" in perfil.modulos and s.rol not in ROLES_GESTION:
+            # Reformas (R1): el jefe de obra no ve cobros ni caja (sí a quién visita: va a su casa).
+            for clave in ("caja", "caja_anterior", "sin_cobrar", "sin_cobrar_anteriores"):
+                salida[clave] = None
+            for c in salida["citas"]:
+                c.pop("precio_cent", None)
         if perfil and "ordenes" in perfil.modulos and s.rol not in ROLES_GESTION:
             # El mecánico no ve importes ni cobros (T7): fuera la caja y lo que queda por cobrar.
             for clave in ("caja", "caja_anterior", "sin_cobrar", "sin_cobrar_anteriores"):
@@ -3277,6 +3328,106 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         estado.sesiones.clear()
         return r
 
+    # --- Reformas (R1, RE10 y RE8): obras y banco de precios ---
+    # Obras: el dueño y la oficina las dan de alta y las cambian; el jefe de obra ve todas (con cliente, teléfono y
+    # dirección, que necesita para ir) y las mueve en el día a día (empezar, parar, seguir, terminar: `obras.PASOS`).
+    # Ver una obra deja rastro en los accesos de la ficha del cliente. Banco de precios: solo el dueño y la oficina
+    # (son importes; el jefe de obra no ve importes). Importarlo, solo el dueño (como toda importación, C1).
+
+    def _obra_cliente(conn: sqlite3.Connection, obra_id: int) -> int:
+        return obras.cliente_de(conn, obra_id)
+
+    def _obra_completa(conn: sqlite3.Connection, obra_id: int, s: Sesion) -> dict:
+        return {**obras.ficha(conn, obra_id, s.rol, _hoy()), "tipos": obras.TIPOS, "estados": obras.ESTADOS}
+
+    @app.get("/api/obras")
+    def ver_obras(s: Ses, conn: Conn, estado_obra: str = Query(default="abiertas", alias="estado"), q: str = ""):
+        modulo("obras")
+        return {"obras": obras.lista(conn, estado_obra or None, q[:60], _hoy()), "tipos": obras.TIPOS,
+                "estados": obras.ESTADOS,
+                "jefes": _filas(conn.execute("SELECT id, nombre FROM persona WHERE activa = 1 AND rol = 'profesional'"
+                                             " ORDER BY nombre"))}
+
+    @app.get("/api/clientes/{cliente_id}/obras")
+    def ver_obras_cliente(cliente_id: int, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        _cliente_existe(conn, cliente_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return {"obras": obras.de_cliente(conn, cliente_id, _hoy()), "tipos": obras.TIPOS, "estados": obras.ESTADOS}
+
+    @app.post("/api/clientes/{cliente_id}/obras", status_code=201)
+    def nueva_obra(cliente_id: int, datos: ObraDatos, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        with db.transaccion(conn):
+            oid = obras.crear(conn, cliente_id, datos.model_dump(exclude_unset=True), s.persona_id, hoy=_hoy(),
+                              momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": oid, **_obra_completa(conn, oid, s)}
+
+    @app.get("/api/obras/{obra_id}")
+    def ver_obra(obra_id: int, s: Ses, conn: Conn):
+        modulo("obras")
+        cliente_id = _obra_cliente(conn, obra_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return _obra_completa(conn, obra_id, s)
+
+    @app.patch("/api/obras/{obra_id}")
+    def cambiar_obra(obra_id: int, datos: ObraDatos, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        cliente_id = _obra_cliente(conn, obra_id)
+        with db.transaccion(conn):
+            obras.cambiar(conn, obra_id, datos.model_dump(exclude_unset=True), hoy=_hoy())
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _obra_completa(conn, obra_id, s)
+
+    @app.post("/api/obras/{obra_id}/estado", status_code=201)
+    def estado_de_obra(obra_id: int, datos: EstadoObra, s: Ses, conn: Conn):
+        modulo("obras")
+        cliente_id = _obra_cliente(conn, obra_id)
+        actual = conn.execute("SELECT estado FROM obra WHERE id = ?", (obra_id,)).fetchone()["estado"]
+        if datos.estado in obras.PASOS.get(actual, {}) and datos.estado not in obras.pasos(actual, s.rol):
+            raise Prohibido("Ese cambio de la obra lo hacen el dueño o la oficina.")
+        with db.transaccion(conn):
+            obras.cambiar_estado(conn, obra_id, datos.estado, s.persona_id, nota=datos.nota, fecha=datos.fecha,
+                                 hoy=_hoy(), momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _obra_completa(conn, obra_id, s)
+
+    @app.get("/api/partidas")
+    def ver_partidas(s: Ses, conn: Conn, q: str = "", capitulo: str | None = None, bajas: bool = False):
+        modulo("obras")
+        gestion(s)
+        return {"partidas": banco_precios.lista(conn, q[:60], capitulo, con_bajas=bajas),
+                "capitulos": banco_precios.capitulos(conn), "resumen": banco_precios.resumen(conn),
+                "unidades": banco_precios.UNIDADES}
+
+    @app.post("/api/partidas", status_code=201)
+    def nueva_partida(datos: PartidaDatos, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        with db.transaccion(conn):
+            pid = banco_precios.crear(conn, datos.model_dump(exclude={"activa"}),
+                                      momento=datetime.fromisoformat(_ahora()))
+        return banco_precios.ver(conn, pid)
+
+    @app.patch("/api/partidas/{partida_id}")
+    def cambiar_partida(partida_id: int, datos: PartidaDatos, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        with db.transaccion(conn):
+            banco_precios.cambiar(conn, partida_id, datos.model_dump(exclude_unset=True),
+                                  momento=datetime.fromisoformat(_ahora()))
+        return banco_precios.ver(conn, partida_id)
+
+    @app.get("/api/partidas.csv")
+    def partidas_csv(s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        return _csv(exportar.hoja_partidas(conn).decode("utf-8").lstrip("\ufeff"), "banco-de-precios.csv")
+
     # --- Taller (T2, TA10): ficha del vehículo, dueños y kilómetros ---
     # Todo el equipo ve los vehículos, los da de alta, cambia sus datos y apunta kilómetros (el mecánico los lee
     # en el foso); el cambio de dueño lo hacen recepción y el jefe de taller. Todo deja rastro en los accesos de la
@@ -4184,7 +4335,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         sensibles = bool(perfil and any(c.sensible for c in perfil.campos_ficha))
         nombre, contenido = exportar.exportar(conn, s.persona_id, carpeta_archivos, etiquetas, sensibles,
                                               con_animales=bool(perfil and "animales" in perfil.modulos),
-                                              con_vehiculos=bool(perfil and "vehiculos" in perfil.modulos))
+                                              con_vehiculos=bool(perfil and "vehiculos" in perfil.modulos),
+                                              con_obras=bool(perfil and "obras" in perfil.modulos))
         return Response(contenido, media_type="application/zip", headers={
             "Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store"})
 

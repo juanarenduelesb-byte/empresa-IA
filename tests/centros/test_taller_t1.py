@@ -19,6 +19,7 @@ from pydantic import ValidationError
 DIA = "2027-01-11"  # lunes
 PINES = {p["nombre"]: p["pin"] for p in demo.EQUIPO_DEMO}
 MOMENTO = "2027-01-11T09:00:00"
+OFICIOS = {"taller", "reformas"}  # perfiles de la familia de oficios hasta hoy (D-051); el resto, centros
 
 
 # --- Perfil -----------------------------------------------------------------------------------------------------
@@ -35,7 +36,7 @@ def test_perfil_taller_es_de_oficios_con_los_roles_del_taller():
 
 def test_los_demas_sectores_siguen_siendo_centros_con_sus_roles_de_siempre():
     for s in perfiles.sectores():
-        if s == "taller":
+        if s in OFICIOS:  # los oficios tienen sus propios roles (Reformas, R1: test_reformas_r1.py)
             continue
         p = perfiles.cargar(s)
         assert p.familia == "centros"
@@ -250,7 +251,8 @@ def test_el_primer_arranque_ofrece_el_taller_en_oficios_con_sus_roles():
     taller = next(x for x in est["sectores"] if x["sector"] == "taller")
     assert taller["familia"] == "oficios" and taller["nombre"] == "Taller mecánico"
     assert taller["roles"]["profesional"] == "Mecánico" and taller["salas"] == "elevadores"
-    assert all(x["familia"] == "centros" for x in est["sectores"] if x["sector"] != "taller")
+    assert all(x["familia"] == "centros" for x in est["sectores"] if x["sector"] not in OFICIOS)
+    assert {x["sector"] for x in est["sectores"] if x["familia"] == "oficios"} == OFICIOS
     r = http.post("/api/arranque", json={
         "sector": "taller", "nombre": "Talleres Ejemplo", "con_ejemplos": True,
         "equipo": [{"nombre": "Jefa Inventada", "rol": "admin", "pin": "2580"},

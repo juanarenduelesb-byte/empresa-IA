@@ -2,7 +2,7 @@
 
 Programa para empresas de reformas y pequeñas constructoras. Familia: [Oficios](../README.md).
 
-- **Estado:** planificado (R0, 14/12/2026). No hay código todavía.
+- **Estado:** en construcción. R1 (14/12/2026): perfil `reformas` (Dueño, Oficina, Jefe de obra), obras (RE10) y banco de precios con descompuesto (RE8). Falta el presupuesto (R2), las certificaciones con su IVA (R3), partes y pedidos (R4) y coste real y cobros (R5).
 - **Referencia del mercado:** el competidor analizado lo vende a 990 € + IVA, pago único (03/12/2026). **Nuestro precio lo fija Álvaro** en `negocio/finanzas/precios/`; esta cifra es solo orientación.
 - **Prioridad:** 3 (1 = primero).
 - **Datos sensibles:** Baja.

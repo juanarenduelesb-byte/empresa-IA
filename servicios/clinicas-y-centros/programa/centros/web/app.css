@@ -1763,3 +1763,20 @@ dl.reparto-siniestro dt { color: var(--suave); } dl.reparto-siniestro dd { margi
 .boton-archivo { position: relative; cursor: pointer; }
 .boton-archivo .oculto-archivo { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
 .aviso-entrega ul { margin: 0.4rem 0; padding-left: 1.2rem; }
+
+/* Reformas (R1): obras y banco de precios */
+.filtros-obras { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 14px 0 16px; }
+.filtros-obras input[type="search"] { flex: 1 1 260px; max-width: 420px; }
+.tabla-obras td:first-child { min-width: 220px; }
+.tabla-banco td:nth-child(2) { min-width: 260px; }
+.tabla-banco tr.fila-capitulo th { text-align: left; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--tenue); background: var(--fondo); padding-top: 14px; cursor: default; }
+.tabla-banco tr.de-baja td { color: var(--tenue); }
+.tabla-banco .pastilla { margin-left: 6px; }
+.ficha-obra { max-width: 680px; }
+.caja-iva { border: 1px solid var(--linea); border-radius: var(--radio); padding: 10px 14px; margin: 14px 0; }
+.caja-iva h3 { margin: 0 0 6px; font-size: .95rem; }
+.caja-iva p { margin: 6px 0; }
+.lista-obras li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+@media (max-width: 760px) { .filtros-obras input[type="search"] { max-width: none; } }
+.tabla-banco td.cifra-chip { white-space: nowrap; }
+.ficha-obra > h3 { margin: 16px 0 6px; }

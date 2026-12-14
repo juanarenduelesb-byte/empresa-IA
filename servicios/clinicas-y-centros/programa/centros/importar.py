@@ -14,6 +14,11 @@ después de los clientes. Una exportación del programa anterior con el cliente 
 para las dos cosas: primero como clientes y luego como vehículos. La matrícula y el bastidor no se repiten; su
 formato no se comprueba (no se ha leído la norma de matriculación).
 
+Las **partidas** del banco de precios (reformas, R1) entran con su código, capítulo, descripción, unidad, precio sin
+IVA y, si el archivo lo trae, su descompuesto (mano de obra, material, maquinaria y subcontrata), que tiene que sumar
+el precio. El código no se repite (sin distinguir mayúsculas). El formato BC3 (FIEBDC-3) no se lee: no se ha leído su
+norma (RE15).
+
 Las **ventas** antiguas son solo historial: no son tickets de esta caja, no se facturan ni cuentan en el cierre
 ni en los informes (ya se declararon con el programa anterior). Se ven en la ficha de cada cliente.
 
@@ -42,8 +47,9 @@ from .errores import DatoNoValido, ErrorCentro, NoEncontrado
 MAX_BYTES = 5 * 1024 * 1024
 MAX_FILAS = 20_000
 MAX_VISTA = 300  # filas que se devuelven en la vista previa (los errores, todos hasta este tope)
-TIPOS = ("clientes", "servicios", "productos", "bonos", "citas", "ventas", "vehiculos")
-SOLO_CON_MODULO = {"vehiculos": "vehiculos"}  # tipos que solo salen en los sectores que tienen ese módulo
+TIPOS = ("clientes", "servicios", "productos", "bonos", "citas", "ventas", "vehiculos", "partidas")
+# Tipos que solo salen en los sectores que tienen ese módulo.
+SOLO_CON_MODULO = {"vehiculos": "vehiculos", "partidas": "obras"}
 
 NS = {
     "m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
@@ -148,9 +154,22 @@ CAMPOS: dict[str, list[tuple[str, str, bool, tuple[str, ...]]]] = {
         ("proxima_revision", "Próxima revisión", False, ("proxima revision", "revision", "fecha revision")),
         ("notas", "Notas", False, ("notas", "observaciones", "comentarios", "nota")),
     ],
+    "partidas": [
+        ("codigo", "Código", True, ("codigo", "cod", "codigo partida", "referencia", "ref", "clave")),
+        ("capitulo", "Capítulo", False, ("capitulo", "capitulo partida", "grupo", "familia", "oficio")),
+        ("descripcion", "Descripción", True, ("descripcion", "resumen", "texto", "concepto", "partida",
+                                              "descripcion partida", "nombre")),
+        ("unidad", "Unidad", True, ("unidad", "ud", "uds", "unidad de medida", "um", "u m")),
+        ("precio", "Precio sin IVA", False, ("precio", "precio unitario", "pu", "precio sin iva", "importe",
+                                             "precio ud", "precio por unidad")),
+        ("mano_obra", "Mano de obra", False, ("mano de obra", "mo", "m o", "mano obra")),
+        ("material", "Material", False, ("material", "materiales", "mat")),
+        ("maquinaria", "Maquinaria", False, ("maquinaria", "maq", "medios auxiliares")),
+        ("subcontrata", "Subcontrata", False, ("subcontrata", "subcontratas", "subcontratacion")),
+    ],
 }
 TABLA = {"clientes": "cliente", "servicios": "servicio", "productos": "producto", "bonos": "bono", "citas": "cita",
-         "ventas": "venta_importada", "vehiculos": "vehiculo"}
+         "ventas": "venta_importada", "vehiculos": "vehiculo", "partidas": "partida"}
 
 
 def tipos(perfil=None) -> tuple[str, ...]:
@@ -799,6 +818,20 @@ def _vehiculo(conn: sqlite3.Connection, c: dict[str, str], buscador: _Buscador, 
     return datos
 
 
+def _partida(c: dict[str, str]) -> dict:
+    """Una partida del banco de precios (R1, RE8). Las partes del descompuesto que falten cuentan como 0 si hay
+    alguna; sin ninguna, la partida entra sin descompuesto (R3 avisará de que no puede comprobar el 40 %)."""
+    from . import banco_precios
+
+    datos = {"codigo": c.get("codigo"), "capitulo": c.get("capitulo") or None,
+             "descripcion": c.get("descripcion"), "unidad": c.get("unidad"),
+             "precio_cent": centimos(c.get("precio", ""), "Precio")}
+    for campo, parte in (("mano_obra", "mano_obra_cent"), ("material", "material_cent"),
+                         ("maquinaria", "maquinaria_cent"), ("subcontrata", "subcontrata_cent")):
+        datos[parte] = centimos(c.get(campo, ""), banco_precios.NOMBRE_PARTE[parte])
+    return banco_precios.limpiar(datos)
+
+
 def _clave_venta(d: dict) -> tuple:
     return ("venta", d["cliente_id"], d["fecha"], normaliza(d["concepto"]), d["importe_cent"], d["documento"] or "")
 
@@ -850,6 +883,13 @@ def _repetida(conn: sqlite3.Connection, tipo: str, datos: dict, vistos: dict) ->
             if conn.execute(f"SELECT 1 FROM vehiculo WHERE {k} = ?", (v,)).fetchone():  # noqa: S608
                 return f"Ya hay un vehículo con {'esa matrícula' if k == 'matricula' else 'ese bastidor'}."
         return claves
+    if tipo == "partidas":
+        clave = ("codigo", datos["codigo"])
+        if clave in vistos:
+            return f"Repetida en el archivo (fila {vistos[clave]})."
+        if conn.execute("SELECT 1 FROM partida WHERE upper(codigo) = ?", (datos["codigo"],)).fetchone():
+            return "Ya hay una partida con ese código."
+        return [clave]
     if tipo == "ventas":
         clave = _clave_venta(datos)
         if clave in vistos:
@@ -893,7 +933,9 @@ def vista(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas:
     """Qué pasa con cada fila: «nueva», «repetida» (se salta) o «error» con el motivo. No guarda nada."""
     if tipo not in tipos(perfil):
         raise DatoNoValido("Elige qué vas a importar: clientes, servicios, productos, bonos, citas o ventas"
-                           + (" o vehículos." if "vehiculos" in tipos(perfil) else "."))
+                           + (" o vehículos." if "vehiculos" in tipos(perfil) else "")
+                           + (" o partidas del banco de precios." if "partidas" in tipos(perfil) else "")
+                           + ("" if {"vehiculos", "partidas"} & set(tipos(perfil)) else "."))
     if tipo == "citas":  # las citas se dan de alta de prueba (para ver solapes y horario) y se deshace
         salida: dict = {}
         try:
@@ -922,6 +964,9 @@ def _vista(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas
         obligatorios.append("Nombre (o «Nombre y apellidos juntos»)")
     if tipo == "vehiculos" and not ({"matricula", "bastidor"} & columnas.keys()):
         obligatorios.append("Matrícula o Bastidor")
+    if tipo == "partidas" and not ({"precio", "mano_obra", "material", "maquinaria", "subcontrata"}
+                                   & columnas.keys()):
+        obligatorios.append("Precio sin IVA (o las columnas de su descompuesto)")
     if tipo == "bonos" and not ({"sesiones", "restantes"} & columnas.keys()):
         obligatorios.append("Sesiones del bono o Sesiones que quedan")
     if tipo == "citas" and "profesional" not in columnas and conn.execute(
@@ -952,6 +997,8 @@ def _vista(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas
                 datos = _venta(celdas, buscador, ahora[:10])
             elif tipo == "vehiculos":
                 datos = _vehiculo(conn, celdas, buscador, ahora[:10])
+            elif tipo == "partidas":
+                datos = _partida(celdas)
             else:
                 datos = _bono(celdas, buscador)
         except DatoNoValido as e:
@@ -1026,6 +1073,10 @@ def importar(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], column
                 ref = vehiculos.crear(conn, d["cliente_id"], {k: v for k, v in d.items() if k != "cliente_id"},
                                       persona_id, momento=datetime.fromisoformat(ahora or _ahora()),
                                       origen_km="importado")
+            elif tipo == "partidas":
+                from . import banco_precios
+
+                ref = banco_precios.crear(conn, d, momento=datetime.fromisoformat(ahora or _ahora()))
             elif tipo == "ventas":
                 ref = conn.execute(
                     "INSERT INTO venta_importada (importacion_id, cliente_id, fecha, concepto, importe_cent,"
@@ -1063,6 +1114,8 @@ def _nombre_de(conn: sqlite3.Connection, tabla: str, ref: int) -> str:
     elif tabla == "vehiculo":
         f = conn.execute("SELECT IFNULL(matricula, bastidor) || ' · ' || marca || ' ' || modelo AS n FROM vehiculo"
                          " WHERE id = ?", (ref,))
+    elif tabla == "partida":
+        f = conn.execute("SELECT codigo || ' · ' || descripcion AS n FROM partida WHERE id = ?", (ref,))
     elif tabla == "bono":
         f = conn.execute("SELECT c.nombre || coalesce(' ' || c.apellidos, '') || ' · ' || s.nombre AS n FROM bono b"
                          " JOIN cliente c ON c.id = b.cliente_id JOIN servicio s ON s.id = b.servicio_id"
@@ -1107,6 +1160,10 @@ def deshacer(conn: sqlite3.Connection, importacion_id: int, persona_id: int) -> 
                             raise sqlite3.IntegrityError("vehículo usado")
                         conn.execute("DELETE FROM vehiculo_km WHERE vehiculo_id = ?", (ref,))
                         conn.execute("DELETE FROM vehiculo_dueno WHERE vehiculo_id = ?", (ref,))
+                    elif tabla == "partida":  # una partida cambiada o dada de baja en el programa, se queda
+                        if conn.execute("SELECT cambiado IS NOT NULL OR activa = 0 FROM partida WHERE id = ?",
+                                        (ref,)).fetchone()[0]:
+                            raise sqlite3.IntegrityError("partida usada")
                     elif tabla == "cita":  # una cita importada que ya se ha atendido, movido o anulado, se queda
                         cita = conn.execute("SELECT estado, llego_en, confirmada_en FROM cita WHERE id = ?",
                                             (ref,)).fetchone()

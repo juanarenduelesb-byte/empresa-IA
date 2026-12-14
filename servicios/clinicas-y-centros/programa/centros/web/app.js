@@ -5,7 +5,7 @@ const PX_5MIN = 14; // igual que --fila en app.css
 const PASO = 15; // minutos por franja de la agenda
 
 const NOMBRE_FORMA = { efectivo: "Efectivo", tarjeta: "Tarjeta", bizum: "Bizum", transferencia: "Transferencia" };
-const NOMBRE_PESTANA_SECTOR = { nutricion: "Nutrición", peluqueria: "Color y documentos", estetica: "Tratamientos y fotos", dental: "Odontograma y tratamientos", fisio: "Historia clínica", psicologia: "Historia y notas", veterinaria: "Animales", fit: "Clases", taller: "Vehículos" };
+const NOMBRE_PESTANA_SECTOR = { nutricion: "Nutrición", peluqueria: "Color y documentos", estetica: "Tratamientos y fotos", dental: "Odontograma y tratamientos", fisio: "Historia clínica", psicologia: "Historia y notas", veterinaria: "Animales", fit: "Clases", taller: "Vehículos", reformas: "Obras" };
 const COLORES = ["#4646F0", "#0F9D8A", "#D9480F", "#B5179E", "#2B8A3E", "#1971C2", "#E67700"];
 const estado = { token: null, yo: null, cat: null, vista: "hoy", dia: hoyISO(), caja: [], relojes: [], relojesId: [] };
 
@@ -315,11 +315,13 @@ async function cargaCatalogo() {
   document.querySelector('#pestanas button[data-vista="informes"]').hidden = !esDireccion();
   document.querySelector('#pestanas button[data-vista="clases"]').hidden = !tieneModulo("clases");  // fit (F1)
   document.querySelector('#pestanas button[data-vista="taller"]').hidden = !tieneModulo("ordenes");  // taller (T6)
-  // Taller (T16, F2): el mecánico, sin Clientes, Caja ni buscador de clientes (la API tampoco se los da).
-  for (const v of ["clientes", "caja"]) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = esMecanicoTaller();
+  document.querySelector('#pestanas button[data-vista="obras"]').hidden = !tieneModulo("obras");  // reformas (R1)
+  // Taller (T16, F2): el mecánico, sin Clientes, Caja ni buscador de clientes (la API tampoco se los da). Reformas
+  // (R1): el jefe de obra, igual (no ve facturas ni cobros); sus obras, con cliente y dirección, en «Obras».
+  for (const v of ["clientes", "caja"]) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = sinClientesNiCaja();
   preparaBuscador();
   const buscador = document.querySelector(".buscador");
-  if (buscador) buscador.hidden = esMecanicoTaller();
+  if (buscador) buscador.hidden = sinClientesNiCaja();
   vigilaInactividad();
 }
 
@@ -358,9 +360,10 @@ function muestra(vista) {
   for (const t of estado.relojesId) clearInterval(t);
   estado.relojesId = [];
   if (["clientes", "caja"].includes(vista) && esMecanicoTaller()) vista = "taller";  // T16 (F2)
+  if (["clientes", "caja"].includes(vista) && esJefeObra()) vista = "obras";  // reformas (R1)
   estado.vista = vista;
   for (const b of document.querySelectorAll("#pestanas button")) b.classList.toggle("activa", b.dataset.vista === vista);
-  const f = { hoy: pintaHoy, clases: pintaClases, taller: pintaTaller, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, gestion: pintaGestion }[vista];
+  const f = { hoy: pintaHoy, clases: pintaClases, taller: pintaTaller, obras: pintaObras, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, gestion: pintaGestion }[vista];
   const espera = setTimeout(() => { if (estado.vista === vista) pinta(pantallaCargando()); }, 250);
   Promise.resolve().then(f).catch((e) => {
     if (estado.token && estado.vista === vista) pinta(pantallaError(e, () => muestra(vista)));
@@ -789,7 +792,7 @@ function dialogoDetalleCita(c) {
       pendiente && !c.llego_en && !c.confirmada_en ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await api("POST", `/api/citas/${c.id}/confirmar`); tras(`Cita de ${c.cliente} confirmada.`); }) }, "✓ Confirmada") : null,
       pendiente && !c.llego_en ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await api("POST", `/api/citas/${c.id}/llegada`); tras(`${c.cliente} ya está en el centro.`); }) }, "Ha llegado") : null,
       pendiente && !c.llego_en ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => { if (!(await confirma(`¿${c.cliente} no ha venido?`, ["La cita queda como «no vino» y cuenta en su ficha.", "El hueco no se libera: la hora ya ha pasado o está pasando."], "No vino", true))) return; await api("POST", `/api/citas/${c.id}/no_vino`); tras("Marcada como «no vino»."); }) }, "No vino") : null,
-      esMecanicoTaller() ? null : h("button", { type: "button", class: "secundario", onclick: () => { cierraDialogo(); abreFicha(c.cliente_id); } }, "Ver ficha"),
+      sinClientesNiCaja() ? null : h("button", { type: "button", class: "secundario", onclick: () => { cierraDialogo(); abreFicha(c.cliente_id); } }, "Ver ficha"),
       tieneModulo("notas_sesion") && esClinico() && !["anulada", "no_vino"].includes(c.estado) && c.inicio.slice(0, 10) <= hoyISO()
         ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoNota(c)) }, "Nota de la sesión") : null,
       tieneModulo("notas_confidenciales") && estado.yo.notas_confidenciales && c.persona_id === estado.yo.id && !["anulada", "no_vino"].includes(c.estado) && c.inicio.slice(0, 10) <= hoyISO()
@@ -1082,7 +1085,7 @@ function pintaFicha(d) {
       h("button", { type: "button", class: "secundario", onclick: () => dialogoHueco({ cliente: { id: c.id, nombre } }) }, "Buscar hueco"),
       h("button", { type: "button", onclick: () => dialogoCita({ inicio: `${hoyISO()}T10:00`, cliente: { id: c.id, nombre } }) }, "Nueva cita")));
   pinta(cabecera, barra, contenido);
-  elige(pestanas.some((x) => x[0] === estado.pestanaFicha) ? estado.pestanaFicha : tieneModulo("animales") || tieneModulo("vehiculos") ? "sector" : "datos");
+  elige(pestanas.some((x) => x[0] === estado.pestanaFicha) ? estado.pestanaFicha : tieneModulo("animales") || tieneModulo("vehiculos") || tieneModulo("obras") ? "sector" : "datos");
 }
 
 // Pestaña «Citas y cobros»: línea de tiempo (próximas arriba, luego lo pasado por meses) y, al lado, resumen,
@@ -1778,6 +1781,8 @@ function bonoSirve(b, servicioId) {
 function tieneModulo(m) { return estado.cat.perfil.modulos.includes(m); }
 // Taller (T16, F2 de la auditoría): el mecánico no ve clientes ni importes; la API ya no se los da.
 function esMecanicoTaller() { return !!estado.cat && tieneModulo("ordenes") && !esGestion(); }
+function esJefeObra() { return !!estado.cat && tieneModulo("obras") && !esGestion(); }  // reformas (R1)
+function sinClientesNiCaja() { return esMecanicoTaller() || esJefeObra(); }
 function palabraCentro() { return tieneModulo("ordenes") ? "taller" : "centro"; }  // T16 (F9)
 function nombreDeCliente(c) { return c && c.nombre ? `${c.nombre} ${c.apellidos || ""}`.trim() : ""; }
 function esGestion() { return ["admin", "recepcion"].includes(estado.yo.rol); }
@@ -1789,6 +1794,11 @@ function modulosFicha(c, d) {
     if (tieneModulo("cuotas") && esGestion()) bloques.push(bloqueCuotaSocio(c));
     if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
     return h("div", { class: "columnas modulos-ficha" }, bloques);
+  }
+  if (tieneModulo("obras")) {  // reformas: las obras del cliente (R1)
+    bloques.push(bloqueObrasCliente(c));
+    if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
+    return h("div", { class: "modulos-ficha" }, bloques);
   }
   if (tieneModulo("vehiculos")) {  // taller: los vehículos del cliente, cada uno con su ficha (T2)
     bloques.push(bloqueVehiculos(c));
@@ -6260,8 +6270,8 @@ function dialogoRestaurar(c, repinta) {
 // --- Importar y exportar (C1) ---
 // Tres pasos, como los importadores de los programas de gestión conocidos: elegir el archivo, decir qué es cada
 // columna (con ejemplos de lo que trae) y ver fila a fila qué va a pasar antes de guardar nada.
-const TIPOS_IMPORTAR = [["clientes", "Clientes"], ["servicios", "Servicios"], ["productos", "Productos"], ["bonos", "Bonos pendientes"], ["citas", "Citas futuras"], ["ventas", "Historial de ventas"], ["vehiculos", "Vehículos"]];
-const NOMBRE_TIPO = { clientes: ["cliente", "clientes"], servicios: ["servicio", "servicios"], productos: ["producto", "productos"], bonos: ["bono", "bonos"], citas: ["cita", "citas"], ventas: ["venta", "ventas"], vehiculos: ["vehículo", "vehículos"] };
+const TIPOS_IMPORTAR = [["clientes", "Clientes"], ["servicios", "Servicios"], ["productos", "Productos"], ["bonos", "Bonos pendientes"], ["citas", "Citas futuras"], ["ventas", "Historial de ventas"], ["vehiculos", "Vehículos"], ["partidas", "Partidas del banco de precios"]];
+const NOMBRE_TIPO = { clientes: ["cliente", "clientes"], servicios: ["servicio", "servicios"], productos: ["producto", "productos"], bonos: ["bono", "bonos"], citas: ["cita", "citas"], ventas: ["venta", "ventas"], vehiculos: ["vehículo", "vehículos"], partidas: ["partida", "partidas"] };
 const ESTADO_FILA = { nueva: ["Entra", "ok"], repetida: ["Ya estaba", "gris"], error: ["No entra", "mal"] };
 const TIPO_FEMENINO = new Set(["citas", "ventas"]);  // «ninguna cita», «importadas»
 const imp = { archivo: null, analisis: null, tipo: null, columnas: {}, conTitulos: true, vista: null };
@@ -6281,7 +6291,7 @@ async function vistaImportar() {
   const exportarTarjeta = h("section", { class: "tarjeta" },
     h("div", { class: "titulo-bloque" }, h("h2", {}, "Exportar todo el centro"),
       h0.exportaciones.length ? h("span", { class: "tenue pequeno" }, `Última: ${fechaHora(h0.exportaciones[0].momento)} (${h0.exportaciones[0].persona})`) : null),
-    h("p", { class: "tenue" }, `Un archivo ZIP con todo: clientes, ${tieneModulo("vehiculos") ? "vehículos, " : ""}citas, ventas, bonos, servicios, productos, fichas, firmas, fotos y documentos, en hojas para Excel (CSV) y en JSON para otro programa. Los datos son vuestros y os los lleváis cuando queráis. Los PIN del equipo no salen.`),
+    h("p", { class: "tenue" }, `Un archivo ZIP con todo: clientes, ${tieneModulo("vehiculos") ? "vehículos, " : ""}${tieneModulo("obras") ? "obras, banco de precios, " : ""}citas, ventas, bonos, servicios, productos, fichas, firmas, fotos y documentos, en hojas para Excel (CSV) y en JSON para otro programa. Los datos son vuestros y os los lleváis cuando queráis. Los PIN del equipo no salen.`),
     h("div", { class: "acciones-fila" },
       h("button", { type: "button", class: "secundario", onclick: intenta(async (ev) => {
         const b = ev.currentTarget; b.disabled = true; b.textContent = "Preparando el archivo…";
@@ -6389,6 +6399,7 @@ function paso2(siguiente) {
   if (imp.tipo === "clientes" && !("nombre" in imp.columnas) && !("nombre_completo" in imp.columnas)) faltan.push("Nombre");
   if (imp.tipo === "bonos" && !("sesiones" in imp.columnas) && !("restantes" in imp.columnas)) faltan.push("Sesiones del bono o las que quedan");
   if (imp.tipo === "vehiculos" && !("matricula" in imp.columnas) && !("bastidor" in imp.columnas)) faltan.push("Matrícula o Bastidor");
+  if (imp.tipo === "partidas" && !["precio", "mano_obra", "material", "maquinaria", "subcontrata"].some((k) => k in imp.columnas)) faltan.push("Precio sin IVA (o su descompuesto)");
   const hoja = a.hojas.length > 1 ? h("label", {}, "Hoja del Excel", h("select", { onchange: intenta(async (ev) => {
     const r = await api("POST", "/api/importar/analizar", { nombre: imp.archivo.nombre, contenido_base64: imp.archivo.b64, hoja: ev.target.value });
     Object.assign(imp, { analisis: r, tipo: r.tipo_probable, columnas: { ...r.sugerencias[r.tipo_probable] } }); siguiente();
@@ -7939,4 +7950,283 @@ function bloqueCuotaSocio(c) {
   });
   carga();
   return h("section", { class: "tarjeta" }, h("h2", {}, "Cuota y domiciliación"), caja);
+}
+
+// ---------- reformas (R1): obras y banco de precios ----------
+// Obras (RE10): cada una con su cliente, dirección, tipo, estado y fechas. El dueño y la oficina las dan de alta y las
+// cambian; el jefe de obra las ve todas y las mueve en el día a día (empezar, parar, seguir, terminar). Banco de
+// precios (RE8): solo el dueño y la oficina (son importes), con el descompuesto de cada partida. El IVA de la obra lo
+// comprueba la certificación (R3); la ficha solo dice lo que ya se sabe del art. 91.Uno.2.10.º de la Ley del IVA.
+function clasePastillaObra(e) { return { presupuesto: "", aceptada: "conf", en_obra: "en", parada: "mal", terminada: "ok", cerrada: "gris", anulada: "gris" }[e] || ""; }
+function pastillaObra(o) {
+  return [h("span", { class: `pastilla ${clasePastillaObra(o.estado)}` }, o.estado_texto),
+    o.retrasada ? h("span", { class: "pastilla mal", title: `Fin previsto el ${fecha(o.fin_previsto)}` }, " Retrasada") : null];
+}
+function lugarObra(o) { return [o.direccion, [o.codigo_postal, o.municipio].filter(Boolean).join(" ")].filter(Boolean).join(" · "); }
+function fechasObra(o) {
+  if (o.fin_real) return `${fecha(o.inicio)} → terminada el ${fecha(o.fin_real)}`;
+  if (o.inicio) return `Desde el ${fecha(o.inicio)}${o.fin_previsto ? ` · fin previsto ${fecha(o.fin_previsto)}` : ""}`;
+  return o.fin_previsto ? `Fin previsto ${fecha(o.fin_previsto)}` : "Sin fechas";
+}
+
+async function pintaObras() {
+  if (!esGestion()) estado.subObras = "obras";
+  estado.subObras ||= "obras";
+  const opciones = esGestion() ? [["obras", "Obras"], ["banco", "Banco de precios"]] : [];
+  const barra = opciones.length ? h("div", { class: "pestanas", role: "tablist", "aria-label": "Obras o banco de precios" }, opciones.map(([clave, texto]) =>
+    h("button", { type: "button", role: "tab", class: estado.subObras === clave ? "activa" : "", "aria-selected": String(estado.subObras === clave), onclick: () => { estado.subObras = clave; pintaObras().catch((e) => avisa(e.message, true)); } }, texto))) : null;
+  return estado.subObras === "banco" ? pintaBanco(barra) : pintaListaObras(barra);
+}
+
+async function pintaListaObras(barra) {
+  const f = estado.filtroObras || (estado.filtroObras = { estado: "abiertas", q: "" });
+  let r = await api("GET", `/api/obras?estado=${encodeURIComponent(f.estado)}&q=${encodeURIComponent(f.q)}`);
+  estado.jefesObra = r.jefes; estado.tiposObra = r.tipos;
+  const cuerpo = h("div", {});
+  const recarga = async () => { if (estado.vista !== "obras") return; r = await api("GET", `/api/obras?estado=${encodeURIComponent(f.estado)}&q=${encodeURIComponent(f.q)}`); dibuja(); };
+  const filtros = [["abiertas", "Abiertas"], ...Object.entries(r.estados), ["", "Todas"]];
+  const chips = h("div", { class: "chips", role: "group", "aria-label": "Filtrar por estado" }, filtros.map(([k, t]) =>
+    h("button", { type: "button", class: `chip${f.estado === k ? " activa" : ""}`, "aria-pressed": String(f.estado === k), onclick: intenta(async () => { f.estado = k; await pintaObras(); }) }, t)));
+  let espera = null;
+  const buscador = h("input", { type: "search", value: f.q, placeholder: "Buscar por número, obra, cliente o dirección", "aria-label": "Buscar obras", oninput: (ev) => { clearTimeout(espera); espera = setTimeout(() => { f.q = ev.target.value; recarga().catch((e) => avisa(e.message, true)); }, 250); } });
+  const dibuja = () => {
+    if (!r.obras.length) {
+      cuerpo.replaceChildren(h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, f.q || f.estado ? "Ninguna obra con ese filtro" : "Todavía no hay obras"),
+        h("span", {}, esGestion() ? "Da de alta la obra desde aquí o desde la ficha del cliente: con su dirección, su tipo y sus fechas." : "Cuando la oficina dé de alta una obra, sale aquí."),
+        esGestion() ? h("button", { type: "button", onclick: () => dialogoObra(null, null, abreObraNueva) }, "Nueva obra") : null));
+      return;
+    }
+    cuerpo.replaceChildren(h("div", { class: "tarjeta" }, h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-obras" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Obra"), h("th", {}, "Cliente"), h("th", {}, "Tipo"), h("th", {}, "Estado"), h("th", {}, "Fechas"), h("th", {}, "Jefe de obra"))),
+      h("tbody", {}, r.obras.map((o) => h("tr", { tabindex: 0, onclick: () => dialogoFichaObra(o.id, recarga), onkeydown: (ev) => { if (ev.key === "Enter") dialogoFichaObra(o.id, recarga); } },
+        h("td", {}, h("strong", {}, o.nombre), h("span", { class: "tenue pequeno bloque" }, `${o.numero} · ${lugarObra(o)}`)),
+        h("td", {}, o.cliente, o.telefono ? h("span", { class: "tenue pequeno bloque" }, o.telefono) : null),
+        h("td", { class: "tenue pequeno" }, o.tipo_texto),
+        h("td", {}, pastillaObra(o)),
+        h("td", { class: "pequeno" }, fechasObra(o)),
+        h("td", { class: "pequeno" }, o.jefe || h("span", { class: "tenue" }, "Sin asignar")))))))));
+  };
+  const abreObraNueva = (res) => { recarga(); dialogoFichaObra(res.id, recarga); };
+  dibuja();
+  pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Obras"), h("p", { class: "tenue" }, esGestion() ? "Todas las obras de la empresa, por estado." : "Las obras de la empresa: dónde son y en qué punto están.")),
+    esGestion() ? h("button", { type: "button", onclick: () => dialogoObra(null, null, abreObraNueva) }, "Nueva obra") : null),
+  barra, h("div", { class: "filtros-obras" }, chips, buscador), cuerpo);
+}
+
+function bloqueObrasCliente(c) {
+  const lista = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  const carga = intenta(async () => {
+    const r = await api("GET", `/api/clientes/${c.id}/obras`);
+    estado.tiposObra = r.tipos;
+    if (!estado.jefesObra) estado.jefesObra = (await api("GET", "/api/obras?estado=abiertas")).jefes;
+    lista.replaceChildren(r.obras.length ? h("ul", { class: "lista-visitas lista-obras" }, r.obras.map((o) => h("li", {},
+      h("button", { type: "button", class: "enlace", onclick: () => dialogoFichaObra(o.id, carga) }, h("strong", {}, `${o.numero} · ${o.nombre}`)),
+      h("span", { class: "tenue pequeno" }, ` ${lugarObra(o)} · ${fechasObra(o)} `), pastillaObra(o))))
+      : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin obras"), h("span", {}, "Da de alta su obra con la dirección y el tipo: el tipo y el año de la vivienda hacen falta para el IVA."),
+        h("button", { type: "button", onclick: () => dialogoObra(c, null, (res) => { carga(); dialogoFichaObra(res.id, carga); }) }, "Dar de alta la primera")));
+  });
+  carga();
+  return h("section", { class: "tarjeta" }, h("div", { class: "cabecera-bloque" }, h("h2", {}, "Obras"),
+    h("button", { type: "button", class: "pequeno", onclick: () => dialogoObra(c, null, (res) => { carga(); dialogoFichaObra(res.id, carga); }) }, "Nueva obra")), lista);
+}
+
+async function dialogoFichaObra(obraId, alCambiar) {
+  const r = await api("GET", `/api/obras/${obraId}`);
+  const mueve = (paso) => intenta(async () => {
+    const pideNota = ["parada", "anulada"].includes(paso.estado);
+    if (!pideNota && !await confirma(`¿Pasar la obra a «${paso.texto.toLowerCase()}»?`, [paso.estado === "en_obra" && !r.inicio ? "El inicio de la obra será hoy." : paso.estado === "terminada" ? "El fin real será hoy." : "Queda en la historia de la obra con tu nombre."], paso.texto)) return;
+    if (pideNota) return dialogoNotaObra(r, paso, alCambiar);
+    await api("POST", `/api/obras/${obraId}/estado`, { estado: paso.estado });
+    avisa(`${r.nombre}: ${paso.texto.toLowerCase()}.`);
+    if (alCambiar) alCambiar();
+    dialogoFichaObra(obraId, alCambiar);
+  });
+  const dos = r.dos_anios;
+  const claseDos = { cumple: "ok", no_cumple: "mal", falta: "aviso", no_aplica: "gris" }[dos.estado];
+  const ficha = h("article", { class: "ficha-obra" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, `${r.numero} · ${r.cliente}`), h("h2", {}, r.nombre, " ", pastillaObra(r)))),
+    h("dl", { class: "datos-animal-lista" },
+      [h("dt", {}, "Dirección"), h("dd", {}, lugarObra(r))],
+      [h("dt", {}, "Cliente"), h("dd", {}, r.cliente, r.telefono ? ` · ${r.telefono}` : "")],
+      [h("dt", {}, "Tipo"), h("dd", {}, r.tipo_texto)],
+      r.es_vivienda ? [h("dt", {}, "Vivienda terminada"), h("dd", {}, r.vivienda_terminada ? (r.vivienda_terminada.length === 4 ? `En ${r.vivienda_terminada}` : `El ${fecha(r.vivienda_terminada)}`) : h("span", { class: "tenue" }, "Sin apuntar"))] : null,
+      [h("dt", {}, "Fechas"), h("dd", {}, fechasObra(r))],
+      [h("dt", {}, "Jefe de obra"), h("dd", {}, r.jefe || h("span", { class: "tenue" }, "Sin asignar"))],
+      r.notas ? [h("dt", {}, "Notas"), h("dd", {}, r.notas)] : null),
+    esGestion() ? h("section", { class: "caja-iva" }, h("h3", {}, "Para el IVA"),
+      h("p", {}, h("span", { class: `pastilla ${claseDos}` }, { cumple: "Cumple", no_cumple: "No cumple", falta: "Falta un dato", no_aplica: "No aplica" }[dos.estado]), " ", dos.texto),
+      h("p", { class: "tenue pequeno" }, "El 10 % de las obras en vivienda pide además el destinatario y el uso (a), que los materiales no pasen del 40 % de la base (c) y, desde el 1/12/2026, cobrar con tarjeta, transferencia, cheque nominativo o ingreso en cuenta (Ley 37/1992, art. 91.Uno.2.10.º). Lo comprueba cada certificación; lo confirma tu asesor fiscal.")) : null,
+    h("h3", {}, "Historia"),
+    r.historia.length ? h("ol", { class: "lista-visitas" }, r.historia.map((x) => h("li", {}, h("strong", {}, `${x.desde_texto} → ${x.hasta_texto}`),
+      h("span", { class: "tenue pequeno" }, ` ${fechaHora(x.momento)} · ${x.persona}${x.nota ? ` · ${x.nota}` : ""}`))))
+      : h("p", { class: "tenue" }, "Dada de alta en presupuesto. Todavía no ha cambiado de estado."),
+    h("div", { class: "acciones" },
+      r.pasos.map((p) => h("button", { type: "button", class: ["anulada", "presupuesto"].includes(p.estado) || (r.estado === "terminada" && p.estado === "en_obra") ? "secundario" : null, onclick: mueve(p) },
+        { aceptada: "Aceptada por el cliente", en_obra: r.estado === "parada" ? "Seguir la obra" : r.estado === "terminada" ? "Volver a obra (repasos)" : "Empezar la obra", parada: "Parar la obra", terminada: "Terminar la obra", cerrada: "Cerrar la obra", anulada: "Anular", presupuesto: "Volver a presupuesto" }[p.estado] || p.texto)),
+      esGestion() && !["cerrada", "anulada"].includes(r.estado) ? h("button", { type: "button", class: "secundario", onclick: () => dialogoObra({ id: r.cliente_id, nombre: r.cliente }, r, () => { if (alCambiar) alCambiar(); dialogoFichaObra(obraId, alCambiar); }) }, "Cambiar datos") : null,
+      h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar")));
+  abreDialogo(ficha);
+}
+
+function dialogoNotaObra(r, paso, alCambiar) {
+  const form = h("form", {},
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, `${r.numero} · ${r.nombre}`), h("h2", {}, paso.estado === "parada" ? "Parar la obra" : "Anular la obra"))),
+    h("label", {}, "¿Por qué? (se queda en la historia de la obra)", h("input", { name: "nota", required: true, maxlength: 300, placeholder: paso.estado === "parada" ? "Por ejemplo: esperando material" : "Por ejemplo: el cliente no sigue adelante" })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoFichaObra(r.id, alCambiar) }, "Volver"), h("button", { type: "submit", class: paso.estado === "anulada" ? "peligro" : null }, paso.estado === "parada" ? "Parar" : "Anular")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    await api("POST", `/api/obras/${r.id}/estado`, { estado: paso.estado, nota: valor(form, "nota") });
+    avisa(`${r.nombre}: ${paso.texto.toLowerCase()}.`);
+    if (alCambiar) alCambiar();
+    dialogoFichaObra(r.id, alCambiar);
+  }));
+  abreDialogo(form);
+  form.elements.nota.focus();
+}
+
+function dialogoObra(c, r, alGuardar) {
+  const o = r || {};
+  const tipos = estado.tiposObra || {};
+  const anioHoy = Number(hoyISO().slice(0, 4));
+  const esVivienda = (t) => ["vivienda_particular", "comunidad", "vivienda_alquilada"].includes(t);
+  const campoVivienda = h("label", { hidden: !esVivienda(o.tipo || "vivienda_particular") }, "Cuándo terminó la construcción o la última rehabilitación de la vivienda",
+    h("input", { name: "vivienda_terminada", maxlength: 12, value: o.vivienda_terminada && o.vivienda_terminada.length > 4 ? fecha(o.vivienda_terminada) : o.vivienda_terminada || "", placeholder: "El año (2004) o la fecha (30/06/2004)", inputmode: "numeric" }),
+    h("span", { class: "tenue pequeno" }, "Para el 10 % tiene que haber terminado al menos dos años antes de empezar la obra (art. 91.Uno.2.10.º b). Si no se sabe, déjalo en blanco."));
+  const tipo = h("select", { name: "tipo", required: true, onchange: () => { campoVivienda.hidden = !esVivienda(tipo.value); } },
+    Object.entries(tipos).map(([k, t]) => h("option", { value: k, selected: k === (o.tipo || "vivienda_particular") }, t)));
+  const form = h("form", { class: "form-animal" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, r ? `${o.numero} · ${o.cliente}` : c ? `Obra nueva de ${c.nombre}` : "Obra nueva"), h("h2", {}, r ? o.nombre : "Alta de obra"))),
+    !c && !r ? selectorCliente(null) : null,
+    h("label", {}, "Obra", h("input", { name: "nombre", required: true, maxlength: 120, value: o.nombre || "", placeholder: "Por ejemplo: Reforma de baño" })),
+    h("label", {}, "Dirección de la obra", h("input", { name: "direccion", maxlength: 200, value: o.direccion || "", placeholder: r ? "" : "Si se deja en blanco, la de los datos fiscales del cliente" })),
+    h("div", { class: "fila" },
+      h("label", {}, "Código postal", h("input", { name: "codigo_postal", maxlength: 5, inputmode: "numeric", value: o.codigo_postal || "" })),
+      h("label", {}, "Municipio", h("input", { name: "municipio", maxlength: 80, value: o.municipio || "" }))),
+    h("label", {}, "Tipo de obra", tipo),
+    h("p", { class: "tenue pequeno" }, "El tipo sale de la Ley del IVA (art. 91.Uno.2.10.º a): el 10 % solo vale para la vivienda de un particular para su uso, una comunidad de propietarios o una vivienda alquilada como vivienda habitual."),
+    campoVivienda,
+    h("div", { class: "fila" },
+      h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Inicio"), campoFecha("inicio", o.inicio || "", { etiqueta: "Inicio", vacia: true, desde: anioHoy - 3, hasta: `${anioHoy + 3}-12-31` })),
+      h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Fin previsto"), campoFecha("fin_previsto", o.fin_previsto || "", { etiqueta: "Fin previsto", vacia: true, desde: anioHoy - 3, hasta: `${anioHoy + 3}-12-31` }))),
+    h("label", {}, "Jefe de obra", h("select", { name: "jefe_id" }, opciones(estado.jefesObra || [], o.jefe_id, "Sin asignar"))),
+    h("label", {}, "Notas", h("textarea", { name: "notas", rows: 2, maxlength: 1000 }, o.notas || "")),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, r ? "Guardar" : "Dar de alta")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const datos = { nombre: valor(form, "nombre"), tipo: tipo.value, jefe_id: valor(form, "jefe_id") ? Number(valor(form, "jefe_id")) : null };
+    for (const k of ["direccion", "codigo_postal", "municipio", "inicio", "fin_previsto", "notas"]) datos[k] = valor(form, k) || null;
+    datos.vivienda_terminada = esVivienda(tipo.value) ? valor(form, "vivienda_terminada") || null : null;
+    if (r && !datos.direccion) throw new Error("Escribe la dirección de la obra.");
+    if (!r && !datos.direccion) delete datos.direccion;
+    const clienteId = c ? c.id : Number(valor(form, "cliente_id"));
+    if (!clienteId) throw new Error("Elige el cliente de la obra.");
+    const res = r ? await api("PATCH", `/api/obras/${o.id}`, datos) : await api("POST", `/api/clientes/${clienteId}/obras`, datos);
+    cierraDialogo();
+    avisa(r ? "Datos de la obra guardados." : `Obra ${res.numero} dada de alta.`);
+    alGuardar(res);
+  }));
+  abreDialogo(form);
+  form.elements.nombre.focus();
+}
+
+async function pintaBanco(barra) {
+  const f = estado.filtroBanco || (estado.filtroBanco = { q: "", capitulo: "", bajas: false });
+  const consulta = () => `/api/partidas?q=${encodeURIComponent(f.q)}&capitulo=${encodeURIComponent(f.capitulo)}&bajas=${f.bajas}`;
+  let r = await api("GET", consulta());
+  const cuerpo = h("div", {});
+  const recarga = async () => { if (estado.vista !== "obras" || estado.subObras !== "banco") return; r = await api("GET", consulta()); dibuja(); };
+  const pct = (bp) => (bp === null ? "—" : `${(bp / 100).toLocaleString("es-ES", { maximumFractionDigits: 1 })} %`);
+  const parte = (c) => (c === null ? h("span", { class: "tenue" }, "—") : euros(c));
+  const dibuja = () => {
+    const res = r.resumen;
+    const grupos = [];
+    for (const p of r.partidas) { const g = grupos.find((x) => x.cap === p.capitulo); if (g) g.lista.push(p); else grupos.push({ cap: p.capitulo, lista: [p] }); }
+    cuerpo.replaceChildren(
+      h("p", { class: "tenue" }, `${plural(res.total, "partida de alta", "partidas de alta")}`, res.sin_descompuesto ? ` · ${plural(res.sin_descompuesto, "sin descompuesto", "sin descompuesto")} (sin él no se puede comprobar el 40 % de materiales del 10 %)` : "", res.de_ejemplo ? ` · ${plural(res.de_ejemplo, "con precio de ejemplo", "con precio de ejemplo")}: pon los tuyos` : ""),
+      r.partidas.length ? h("div", { class: "tarjeta" }, h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-banco" },
+        h("thead", {}, h("tr", {}, h("th", {}, "Código"), h("th", {}, "Partida"), h("th", {}, "Ud"), h("th", { class: "num" }, "Precio sin IVA"), h("th", { class: "num" }, "Mano de obra"), h("th", { class: "num" }, "Material"), h("th", { class: "num" }, "Maquinaria"), h("th", { class: "num" }, "Subcontrata"), h("th", { class: "num", title: "Material sobre el precio" }, "% material"))),
+        grupos.map((g) => h("tbody", {}, h("tr", { class: "fila-capitulo" }, h("th", { colspan: 9, scope: "colgroup" }, g.cap || "Sin capítulo")),
+          g.lista.map((p) => h("tr", { tabindex: 0, class: p.activa ? null : "de-baja", onclick: () => dialogoPartida(p, r, recarga), onkeydown: (ev) => { if (ev.key === "Enter") dialogoPartida(p, r, recarga); } },
+            h("td", { class: "cifra-chip" }, p.codigo),
+            h("td", {}, p.descripcion, !p.activa ? h("span", { class: "pastilla gris" }, " De baja") : null, p.precio_ejemplo ? h("span", { class: "pastilla gris", title: "Precio inventado de la demo o del perfil: pon el tuyo" }, " Ejemplo") : null, !p.con_descompuesto ? h("span", { class: "pastilla aviso" }, " Sin descompuesto") : null),
+            h("td", {}, p.unidad), h("td", { class: "num" }, h("strong", {}, euros(p.precio_cent))),
+            h("td", { class: "num" }, parte(p.mano_obra_cent)), h("td", { class: "num" }, parte(p.material_cent)), h("td", { class: "num" }, parte(p.maquinaria_cent)), h("td", { class: "num" }, parte(p.subcontrata_cent)),
+            h("td", { class: "num" }, pct(p.material_bp)))))))))
+        : h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, f.q || f.capitulo ? "Ninguna partida con ese filtro" : "El banco de precios está vacío"),
+          h("span", {}, "Da de alta tus partidas con su precio sin IVA y su descompuesto, o impórtalas de un Excel o CSV de tu programa anterior."),
+          h("button", { type: "button", onclick: () => dialogoPartida(null, r, recarga) }, "Nueva partida")));
+  };
+  dibuja();
+  let espera = null;
+  const buscador = h("input", { type: "search", value: f.q, placeholder: "Buscar por código o descripción", "aria-label": "Buscar partidas", oninput: (ev) => { clearTimeout(espera); espera = setTimeout(() => { f.q = ev.target.value; recarga().catch((e) => avisa(e.message, true)); }, 250); } });
+  const capitulo = h("select", { "aria-label": "Capítulo", onchange: intenta(async (ev) => { f.capitulo = ev.target.value; await recarga(); }) },
+    h("option", { value: "" }, "Todos los capítulos"), r.capitulos.map((x) => h("option", { value: x.capitulo, selected: x.capitulo === f.capitulo }, `${x.capitulo} (${x.partidas})`)));
+  const bajas = interruptor("Ver las de baja", f.bajas, intenta(async (ev) => { f.bajas = ev.target.checked; await recarga(); }));
+  const descarga = h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
+    const resp = await fetch("/api/partidas.csv", { headers: { Authorization: "Bearer " + estado.token } });
+    if (!resp.ok) throw new Error("No se ha podido descargar el banco de precios.");
+    const url = URL.createObjectURL(await resp.blob());
+    const a = h("a", { href: url, download: "banco-de-precios.csv" }); document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }) }, "Descargar (CSV)");
+  const importa = esDireccion() ? h("button", { type: "button", class: "secundario", onclick: () => { estado.pestanaGestion = "importar"; muestra("gestion"); } }, "Importar") : null;
+  pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Banco de precios"), h("p", { class: "tenue" }, "Tus partidas con su precio por unidad sin IVA y su descompuesto. El presupuesto copia el precio: cambiarlo aquí no cambia presupuestos hechos.")),
+    h("div", { class: "acciones-cabecera" }, importa, descarga, h("button", { type: "button", onclick: () => dialogoPartida(null, r, recarga) }, "Nueva partida"))),
+  barra, h("div", { class: "filtros-obras" }, buscador, capitulo, bajas), cuerpo);
+}
+
+function dialogoPartida(p, r, alGuardar) {
+  const x = p || {};
+  const enEuros = (c) => (c === null || c === undefined ? "" : (c / 100).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }));
+  const partes = [["mano_obra_cent", "Mano de obra"], ["material_cent", "Material"], ["maquinaria_cent", "Maquinaria"], ["subcontrata_cent", "Subcontrata"]];
+  const total = h("strong", {});
+  const sinDesc = h("input", { type: "checkbox", name: "sin_descompuesto", checked: !!p && !x.con_descompuesto });
+  const precio = h("input", { name: "precio", inputmode: "decimal", value: enEuros(x.precio_cent), autocomplete: "off" });
+  const cajaPartes = h("div", { class: "fila" }, partes.map(([k, t]) => h("label", {}, t, h("input", { name: k, inputmode: "decimal", value: enEuros(x[k]), autocomplete: "off", placeholder: "0,00", oninput: () => suma() }))));
+  const form = h("form", { class: "form-animal" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, p ? "Partida del banco de precios" : "Banco de precios"), h("h2", {}, p ? x.codigo : "Nueva partida"))),
+    h("div", { class: "fila" },
+      h("label", {}, "Código", h("input", { name: "codigo", required: true, maxlength: 20, value: x.codigo || "", autocapitalize: "characters", autocomplete: "off", placeholder: "Por ejemplo: ALB-012" })),
+      h("label", {}, "Capítulo", h("input", { name: "capitulo", maxlength: 60, value: x.capitulo || "", list: "capitulos-banco", placeholder: "Por ejemplo: Albañilería" })),
+      h("label", {}, "Unidad", h("input", { name: "unidad", required: true, maxlength: 10, value: x.unidad || "", list: "unidades-banco", placeholder: "ud, m, m²…" }))),
+    h("datalist", { id: "capitulos-banco" }, (r.capitulos || []).map((cp) => h("option", { value: cp.capitulo }))),
+    h("datalist", { id: "unidades-banco" }, (r.unidades || []).map((u) => h("option", { value: u }))),
+    h("label", {}, "Descripción", h("textarea", { name: "descripcion", required: true, rows: 2, maxlength: 500 }, x.descripcion || "")),
+    h("h3", {}, "Descompuesto (por unidad, sin IVA)"),
+    cajaPartes,
+    h("p", {}, "Precio por unidad sin IVA: ", total),
+    h("label", { class: "casilla" }, sinDesc, "No sé el descompuesto: solo el precio"),
+    h("label", { hidden: true }, "Precio por unidad sin IVA", precio),
+    h("p", { class: "tenue pequeno" }, "El descompuesto dice cuánto del precio es material. Hace falta para el 10 % de las obras en vivienda: los materiales que pone la empresa no pueden pasar del 40 % de la base (Ley 37/1992, art. 91.Uno.2.10.º c)."),
+    h("div", { class: "acciones" },
+      p ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await api("PATCH", `/api/partidas/${x.id}`, { activa: !x.activa }); cierraDialogo(); avisa(x.activa ? `${x.codigo} dada de baja: ya no sale al presupuestar.` : `${x.codigo} de alta otra vez.`); alGuardar(); }) }, x.activa ? "Dar de baja" : "Dar de alta") : null,
+      h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, p ? "Guardar" : "Dar de alta")));
+  const leer = (nombre) => { const t = valor(form, nombre); if (!t) return null; const c = aCent(t); if (!Number.isInteger(c) || c < 0) throw new Error(`${nombre === "precio" ? "Precio" : partes.find((q) => q[0] === nombre)[1]}: escribe un importe (por ejemplo, 12,50).`); return c; };
+  const suma = () => {
+    const desc = !sinDesc.checked;
+    cajaPartes.hidden = !desc; precio.parentElement.hidden = desc;
+    if (!desc) { total.textContent = "el que escribas abajo"; return; }
+    let s = 0; for (const [k] of partes) { const c = aCent(valor(form, k) || "0"); if (Number.isFinite(c)) s += c; }
+    total.textContent = euros(s);
+  };
+  sinDesc.addEventListener("change", suma);
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const datos = { codigo: valor(form, "codigo"), capitulo: valor(form, "capitulo") || null, descripcion: valor(form, "descripcion"), unidad: valor(form, "unidad") };
+    if (sinDesc.checked) {
+      datos.precio_cent = leer("precio");
+      if (datos.precio_cent === null) throw new Error("Escribe el precio por unidad sin IVA.");
+      for (const [k] of partes) datos[k] = null;
+    } else {
+      for (const [k] of partes) datos[k] = leer(k) || 0;
+      datos.precio_cent = partes.reduce((s, [k]) => s + datos[k], 0);
+    }
+    const res = p ? await api("PATCH", `/api/partidas/${x.id}`, datos) : await api("POST", "/api/partidas", datos);
+    cierraDialogo();
+    avisa(p ? `${res.codigo} guardada.` : `${res.codigo} dada de alta en el banco de precios.`);
+    alGuardar();
+  }));
+  abreDialogo(form);
+  suma();
+  form.elements.codigo.focus();
 }

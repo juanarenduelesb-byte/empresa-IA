@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 89
+miembros: 88
 cohesion: 0.07
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · claude/habilidades · Varios · empresa-ia y CEO digital
 
-89 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
+88 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 
@@ -28,7 +28,6 @@ tags:
 - [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
 - [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
 - [[knowledge/agentes/kpi|Métricas]]
-- [[servicios/a-medida/README|Servicios a medida]]
 - [[knowledge/agentes/pros|Prospección]]
 - [[docs/00-negocio|Negocio]]
 - [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
@@ -73,7 +72,7 @@ tags:
 - [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
 - [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
 - [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
-- … y 1 más
+- [[claude/habilidades/financiacion-publica|Financiación pública y ventajas fiscales]]
 
 ## Decisiones
 

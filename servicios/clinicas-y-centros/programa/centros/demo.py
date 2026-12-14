@@ -57,6 +57,7 @@ NOMBRES_DEMO = {
     "veterinaria": "Clínica Veterinaria Demo (inventada)",
     "fit": "Estudio Fit Demo (inventado)",
     "taller": "Talleres Ejemplo (inventado)",
+    "reformas": "Reformas Ejemplo (inventada)",
 }
 
 
@@ -142,6 +143,10 @@ FICHA_EJEMPLO = {
                {"contacto_preferido": "Llamada"}, {"contacto_preferido": "Correo", "como_nos_conocio": "Internet"},
                {"contacto_preferido": "Llamada", "empresa_flota": "Reparto Inventado SL"},
                {"como_nos_conocio": "Aseguradora"}],
+    "reformas": [{"contacto_preferido": "WhatsApp", "como_nos_conocio": "Recomendación"},
+                 {"contacto_preferido": "Llamada", "como_nos_conocio": "Obra cercana"},
+                 {"contacto_preferido": "Correo", "como_nos_conocio": "Internet"},
+                 {"como_nos_conocio": "Administrador de fincas", "administrador_fincas": "Fincas Inventadas SL"}],
 }
 FORMULAS_EJEMPLO = [("Marca A (inventada)", "6.1", "20 vol", "1:1,5", 35, "raíz", "Cobertura total de canas"),
                     ("Marca A (inventada)", "7.3", "10 vol", "1:2", 30, "medios y puntas", "Reflejo dorado suave"),
@@ -319,7 +324,7 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
     con_cita = {f["cliente_id"] for f in conn.execute("SELECT DISTINCT cliente_id FROM cita WHERE inicio >= ?",
                                                       (agenda.a_texto(ahora),))}
     libres = [cl for cl in clientes if cl not in con_cita][:3]
-    activos = [x for x in servicios if x["precio_cent"] > 0]
+    activos = [x for x in servicios if x["precio_cent"] > 0] or servicios  # reformas: las visitas no se cobran
     deseos = [(profesionales[0], "manana", "Prefiere a primera hora"), (None, "cualquiera", None),
               (None, "tarde", "Sale de trabajar a las 17:00")]
     for k, (cl, (persona, franja, nota)) in enumerate(zip(libres, deseos, strict=False)):
@@ -342,14 +347,16 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
     # En fisio, el de sesiones de fisioterapia.
     servicio_bono = next((x for x in servicios if x["consentimiento"] == "Fotodepilación"
                           or x["nombre"] in ("Sesión de fisioterapia", "Sesión de seguimiento", "Revisión")),
-                         next(x for x in servicios if x["precio_cent"] > 0))
-    for cl in clientes[:4] if "ordenes" not in perfil.modulos else []:  # un taller no vende bonos
+                         next((x for x in servicios if x["precio_cent"] > 0), servicios[0]))
+    # Un taller no vende bonos, ni una empresa de reformas (sus visitas no se cobran).
+    for cl in clientes[:4] if not {"ordenes", "obras"} & set(perfil.modulos) else []:
         caja.cobrar(conn, (ahora - timedelta(days=10)).strftime("%Y-%m-%dT10:00"), recepcion,
                     [caja.Linea("bono", servicio_bono["id"], sesiones=5,
                                 precio_unit_cent=servicio_bono["precio_cent"] * 4)],
                     [caja.Pago("tarjeta", servicio_bono["precio_cent"] * 4)], cliente_id=cl)
-    _demo_caja(conn, rnd, ahora, clientes, recepcion, servicio_bono["id"], productos,
-               facturas_de_tickets="ordenes" not in perfil.modulos)
+    if "obras" not in perfil.modulos:  # reformas: sus facturas son las de las certificaciones (R3), no tickets
+        _demo_caja(conn, rnd, ahora, clientes, recepcion, servicio_bono["id"], productos,
+                   facturas_de_tickets="ordenes" not in perfil.modulos)
     if "formula_color" in perfil.modulos:
         for i, cl in enumerate(clientes[:16]):
             for k in range(1 + i % 3):
@@ -372,6 +379,8 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
         _demo_veterinaria(conn, rnd, ahora)
     if "vehiculos" in perfil.modulos:
         _demo_taller(conn, rnd, ahora, perfil, carpeta_archivos)
+    if "obras" in perfil.modulos:
+        _demo_reformas(conn, ahora, clientes)
     if "odontograma" in perfil.modulos:
         _demo_dental(conn, rnd, ahora, profesionales, carpeta_archivos)
     socio_demo = _demo_fit(conn, rnd, ahora, clientes) if "clases" in perfil.modulos else None
@@ -391,6 +400,90 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
     conn.commit()
     return {"sector": perfil.sector, "dia": dia_hoy.isoformat(), "citas": citas_total, "clientes": len(clientes),
             "equipo": [(p["nombre"], p["rol"], p["pin"]) for p in EQUIPO_COMPLETO], "socio_demo": socio_demo}
+
+
+# Reformas (R1, RE8): banco de precios inventado. (capítulo, código, descripción, unidad, mano de obra, material,
+# maquinaria, subcontrata) en euros sin IVA; None = sin descompuesto (solo el precio, en la columna de material
+# no: en `PRECIO_SIN_DESCOMPUESTO`). Precios de ejemplo: cada empresa pone los suyos. La demo rica (RP3, unas 150
+# partidas) llega con R5 y la noche 13.
+BANCO_DEMO = [
+    ("Demoliciones", "DEM-001", "Demolición de alicatado de paredes, con retirada a pie de carga", "m²", 9, 0, 1.2, 0),
+    ("Demoliciones", "DEM-002", "Demolición de solado y rodapié, con retirada a pie de carga", "m²", 8.5, 0, 1.5, 0),
+    ("Demoliciones", "DEM-003", "Desmontaje de aparato sanitario", "ud", 25, 0, 0, 0),
+    ("Demoliciones", "DEM-004", "Contenedor de escombros, cambio y transporte a vertedero autorizado", "ud", 0, 0, 0,
+     180),
+    ("Albañilería", "ALB-001", "Tabique de ladrillo hueco doble, recibido con mortero", "m²", 18, 9.5, 0.5, 0),
+    ("Albañilería", "ALB-002", "Recrecido de suelo con mortero, 4 cm", "m²", 7, 4.5, 0.5, 0),
+    ("Albañilería", "ALB-003", "Ayudas de albañilería a las instalaciones", "pa", 150, 20, 0, 0),
+    ("Fontanería", "FON-001", "Instalación de agua fría, caliente y desagües de un baño completo", "ud", 380, 260, 0,
+     0),
+    ("Fontanería", "FON-002", "Plato de ducha de resina de 80 × 120 cm, colocado", "ud", 60, 240, 0, 0),
+    ("Fontanería", "FON-003", "Inodoro de porcelana con cisterna, colocado", "ud", 45, 190, 0, 0),
+    ("Fontanería", "FON-004", "Mueble de lavabo con lavabo y grifo, colocado", "ud", 50, 310, 0, 0),
+    ("Fontanería", "FON-005", "Mampara de ducha de vidrio templado, colocada", "ud", None, None, None, None),
+    ("Electricidad", "ELE-001", "Punto de luz sencillo, con mecanismo", "ud", 28, 12, 0, 0),
+    ("Electricidad", "ELE-002", "Toma de corriente de 16 A, con mecanismo", "ud", 26, 11, 0, 0),
+    ("Electricidad", "ELE-003", "Revisión y adecuación del cuadro eléctrico de la vivienda", "ud", 0, 0, 0, 220),
+    ("Alicatados y solados", "ALI-001", "Alicatado con azulejo cerámico, recibido con cemento cola", "m²", 22, 18,
+     0, 0),
+    ("Alicatados y solados", "ALI-002", "Solado con gres porcelánico, recibido con cemento cola", "m²", 24, 26, 0, 0),
+    ("Alicatados y solados", "ALI-003", "Rodapié cerámico, recibido con cemento cola", "m", 6, 4, 0, 0),
+    ("Pintura", "PIN-001", "Pintura plástica lisa en paredes, dos manos", "m²", 5.5, 1.5, 0, 0),
+    ("Pintura", "PIN-002", "Pintura plástica lisa en techos, dos manos", "m²", 6, 1.5, 0, 0),
+    ("Carpintería", "CAR-001", "Puerta de paso lisa, colocada con su herraje", "ud", 70, 210, 0, 0),
+    ("Carpintería", "CAR-002", "Ventana de aluminio con rotura de puente térmico, colocada", "ud", 0, 0, 0, 520),
+]
+PRECIO_SIN_DESCOMPUESTO = {"FON-005": 420}
+# (nombre, tipo, vivienda terminada, estado, días desde el inicio, días hasta el fin previsto, nota del último paso)
+OBRAS_DEMO = [
+    ("Reforma de baño", "vivienda_particular", "1998", "en_obra", 10, 12, None),
+    ("Reforma de cocina", "vivienda_particular", "2025", "aceptada", None, 40, None),
+    ("Rehabilitación de la fachada", "comunidad", "1975", "presupuesto", None, None, None),
+    ("Pintura del piso alquilado", "vivienda_alquilada", "2010-05-14", "terminada", 40, -22, None),
+    ("Reforma de local comercial", "local", None, "parada", 25, 10, "Esperando la licencia del ayuntamiento"),
+    ("Alicatado de baños de una promoción", "otra_constructora", None, "cerrada", 70, -40, None),
+    ("Cambio de ventanas", "vivienda_particular", None, "anulada", None, None, "El cliente no sigue adelante"),
+]
+CAMINO_OBRA = ["presupuesto", "aceptada", "en_obra", "terminada", "cerrada"]
+
+
+def _demo_reformas(conn: sqlite3.Connection, ahora: datetime, clientes: list[int]) -> None:
+    """Reformas (R1): banco de precios y obras inventados, en todos los estados y tipos. Direcciones inventadas."""
+    from . import banco_precios, obras
+
+    for cap, cod, desc, ud, mo, mat, maq, sub in BANCO_DEMO:
+        partes = {} if mo is None else {"mano_obra_cent": round(mo * 100), "material_cent": round(mat * 100),
+                                        "maquinaria_cent": round(maq * 100), "subcontrata_cent": round(sub * 100)}
+        banco_precios.crear(conn, {"codigo": cod, "capitulo": cap, "descripcion": desc, "unidad": ud,
+                                   "precio_cent": round(PRECIO_SIN_DESCOMPUESTO[cod] * 100) if mo is None else None,
+                                   **partes}, momento=ahora - timedelta(days=90), ejemplo=True)
+    oficina = conn.execute("SELECT id FROM persona WHERE rol = 'recepcion' ORDER BY id").fetchone()["id"]
+    jefes = [f["id"] for f in conn.execute("SELECT id FROM persona WHERE rol = 'profesional' ORDER BY id")]
+    hoy = ahora.date()
+    for i, (nombre, tipo, terminada, estado, dias_inicio, dias_fin, nota) in enumerate(OBRAS_DEMO):
+        alta = ahora - timedelta(days=(dias_inicio or 0) + 20)
+        inicio = hoy - timedelta(days=dias_inicio) if dias_inicio is not None else None
+        oid = obras.crear(conn, clientes[5 + i], {
+            "nombre": nombre, "tipo": tipo, "vivienda_terminada": terminada,
+            "direccion": f"Calle Inventada {3 + 7 * i}, {1 + i % 4}.º {'ABCD'[i % 4]}", "codigo_postal": "28000",
+            "municipio": "Ciudad Demo", "jefe_id": jefes[i % len(jefes)],
+            "fin_previsto": (hoy + timedelta(days=dias_fin)).isoformat() if dias_fin is not None else None,
+        }, oficina, hoy=alta.date(), momento=alta)
+        hasta = CAMINO_OBRA[:CAMINO_OBRA.index(estado) + 1] if estado in CAMINO_OBRA else (
+            ["presupuesto", "aceptada", "en_obra", "parada"] if estado == "parada" else ["presupuesto", "anulada"])
+        for paso_n, paso in enumerate(hasta[1:], start=1):
+            dia = (inicio or alta.date()) if paso != "aceptada" else alta.date() + timedelta(days=5)
+            if paso == "terminada":
+                dia = hoy + timedelta(days=dias_fin)
+            elif paso == "cerrada":
+                dia = hoy + timedelta(days=dias_fin + 10)
+            elif paso == "parada":
+                dia = hoy - timedelta(days=4)
+            elif paso == "anulada":
+                dia = alta.date() + timedelta(days=7)
+            momento = datetime.combine(dia, datetime.min.time()).replace(hour=9 + paso_n)
+            obras.cambiar_estado(conn, oid, paso, oficina, nota=nota if paso in ("parada", "anulada") else None,
+                                 fecha=dia.isoformat(), hoy=dia, momento=momento)
 
 
 ENLACE_RESENA_DEMO = "https://resenas.ejemplo.invalid/centro-demo"  # inventado: no lleva a ningún sitio

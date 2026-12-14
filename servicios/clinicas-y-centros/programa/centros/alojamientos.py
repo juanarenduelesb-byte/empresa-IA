@@ -27,9 +27,10 @@ la llegada o antes. Lo comprueba el código con un mensaje claro y, por si acaso
 **Nada se borra.** Las reservas se anulan con su motivo y cada alta, cambio y anulación queda en su historia (quién,
 cuándo, qué había antes y qué hay después). Las unidades se dan de baja; no se puede con reservas por llegar.
 
-Lo que **no** hace todavía: viajeros y parte (AL9, A2), los dos plazos de 24 horas del art. 6.3 (AL10), el pago
-(AL13), el IVA de cada reserva (AL16) y los calendarios de las plataformas (AL14, A3). El precio es el total de la
-estancia que apunta el dueño; el programa no calcula impuestos ni tasa turística.
+Viajeros y parte (AL9), los dos plazos de 24 horas del art. 6.3 (AL10) y el pago (AL13) están en
+`alojamientos_parte.py` (A2). Lo que **no** hace todavía: el IVA de cada reserva (AL16) y los calendarios de las
+plataformas (AL14, A3). El precio es el total de la estancia que apunta el dueño; el programa no calcula impuestos ni
+tasa turística.
 """
 
 from __future__ import annotations

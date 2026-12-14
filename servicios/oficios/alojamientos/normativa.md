@@ -54,6 +54,8 @@ Mismos datos del viajero **sin el número de soporte** (B.3 va de a) Nombre a n)
 
 Lo que el RD no dice y no se inventa: si el segundo apellido o el teléfono son obligatorios cuando el viajero no los tiene, ni los códigos de cada campo (los fija Interior, ver 2). Las preguntas frecuentes de Interior (ver 2) dicen: del sexo, «Sí, cuando este dato conste en el documento de identificación presentado o sea conocido»; del contacto, «Basta con proporcionar el número de teléfono móvil» si no hay correo.
 
+**Construido en A2 (14/12/2026; releído en el BOE ese día):** `centros/alojamientos_parte.py` y la migración 0048. Lo que se ha decidido sin norma y queda para el abogado: comunicar también los **cambios** de la reserva (el art. 6.3 a) nombra la reserva y la anulación: propuesta); el plazo de la llegada sin apuntar cuenta desde la hora prevista; lo que el viajero no tiene (segundo apellido, sexo, teléfonos, correo) se marca «no consta», pero el número de documento siempre falta si no está, también en los menores (el RD no los exime; pregunta 20.f de docs/21). Del pago con tarjeta se admiten como mucho cuatro cifras seguidas.
+
 ## 1 bis. IVA del alquiler turístico (Ley 37/1992, con el RDL 29/2026) — leído en el BOE
 
 - Fuentes: Ley 37/1992, texto consolidado, https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740, y Real Decreto-ley 29/2026, de 6 de octubre, https://www.boe.es/buscar/act.php?id=BOE-A-2026-20823, art. 7.Uno y 7.Dos (leídos el 14/12/2026 con `curl`; aviso de la línea reformas en R0). La nota del consolidado: «Se modifica, con efectos de 1 de diciembre de 2026, el apartado 1.23º.e') por el art. 7.1 del Real Decreto-ley 29/2026». Si está convalidado no se ha comprobado (pregunta 19.c de docs/21, la misma).

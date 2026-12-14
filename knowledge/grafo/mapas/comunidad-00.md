@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 139
-cohesion: 0.08
+miembros: 134
+cohesion: 0.09
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones
 
-139 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+134 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
@@ -26,7 +26,6 @@ tags:
 - [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
 - [[docs/informes/2026-12-07|Informe de la mañana · 07/12/2026]]
 - [[docs/informes/2026-11-27|Informe de la mañana · 27/11/2026]]
-- [[docs/31-identidad|Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a)]]
 - [[docs/23-plan-maestro|Plan maestro: la empresa completa, sin que se escape nada]]
 - [[docs/informes/2026-12-03|Informe de la mañana · 03/12/2026]]
 - [[docs/informes/2026-12-08|Informe de la mañana · 08/12/2026]]
@@ -67,13 +66,14 @@ tags:
 - [[processes/versiones-instrucciones/README|Versiones de las instrucciones de los agentes (S4b)]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[docs/informes/2026-12-13|Informe de la mañana · 13/12/2026]]
+- [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
 - [[servicios/clinicas-y-centros/dental/README|Dental]]
 - [[processes/ceo-control-a/README|Banco del Control A: 25 encargos para el CEO limitado (C2)]]
 - [[servicios/clinicas-y-centros/estetica/README|Estética]]
 - [[servicios/clinicas-y-centros/fit/README|Fit]]
 - [[servicios/clinicas-y-centros/veterinaria/README|Veterinaria]]
 - [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
-- … y 11 más
+- … y 19 más
 
 ## Decisiones
 
@@ -114,32 +114,18 @@ tags:
 - [[knowledge/grafo/fuentes/PG-RLS-DOC|PG-RLS-DOC · PostgreSQL 16: Row Security Policies (5.8)]]
 - [[knowledge/grafo/fuentes/PG-PRIV-DOC|PG-PRIV-DOC · PostgreSQL 16: Privileges (5.7)]]
 - [[knowledge/grafo/fuentes/LANGFUSE-VERSIONES|LANGFUSE-VERSIONES · Langfuse: Prompt Version Control]]
-- [[knowledge/grafo/fuentes/RFC-7636-PKCE|RFC-7636-PKCE · RFC 7636: Proof Key for Code Exchange by OAuth Public Clients]]
-- [[knowledge/grafo/fuentes/RFC-9700-OAUTH-BCP|RFC-9700-OAUTH-BCP · RFC 9700 (BCP 240): Best Current Practice for OAuth 2.0 Security]]
 - [[knowledge/grafo/fuentes/ANTHROPIC-AGENTES|ANTHROPIC-AGENTES · Building effective agents]]
 - [[knowledge/grafo/fuentes/AEPD-POLITICA-IAG|AEPD-POLITICA-IAG · Política general para el uso de IA generativa en procesos administrativos de la AEPD]]
-- [[knowledge/grafo/fuentes/AUTHLIB|AUTHLIB · Authlib: Python Authentication (documentación y licencias)]]
 - [[knowledge/grafo/fuentes/CE-ALFABETIZACION-QA|CE-ALFABETIZACION-QA · AI Literacy - Questions & Answers]]
-- [[knowledge/grafo/fuentes/CNCF-KEYCLOAK|CNCF-KEYCLOAK · Keycloak · CNCF]]
 - [[knowledge/grafo/fuentes/IETF-IDEMPOTENCY-KEY|IETF-IDEMPOTENCY-KEY · The Idempotency-Key HTTP Header Field (draft-ietf-httpapi-idempotency-key-header-07)]]
-- [[knowledge/grafo/fuentes/KEYCLOAK-ADMIN|KEYCLOAK-ADMIN · Keycloak: Server Administration Guide]]
-- [[knowledge/grafo/fuentes/KEYCLOAK-REPO|KEYCLOAK-REPO · Repositorio keycloak/keycloak]]
-- [[knowledge/grafo/fuentes/KEYCLOAK-SIZING|KEYCLOAK-SIZING · Keycloak: Concepts for sizing CPU and memory resources]]
 - [[knowledge/grafo/fuentes/LANGFUSE-CLOUD|LANGFUSE-CLOUD · Langfuse Cloud: planes y precios]]
 - [[knowledge/grafo/fuentes/OWASP-BD|OWASP-BD · Database Security Cheat Sheet]]
-- [[knowledge/grafo/fuentes/OWASP-FASTAPI|OWASP-FASTAPI · FastAPI Security Cheat Sheet]]
 - [[knowledge/grafo/fuentes/REDIS-EXPIRE|REDIS-EXPIRE · Redis: comando EXPIRE (cómo caducan las claves)]]
 - [[knowledge/grafo/fuentes/ZAPIER-HITL|ZAPIER-HITL · Zapier: Human in the Loop (pedir aprobación para seguir)]]
-- [[knowledge/grafo/fuentes/AUTHENTIK-REPO|AUTHENTIK-REPO · Repositorio goauthentik/authentik]]
 - [[knowledge/grafo/fuentes/BASECAMP-5|BASECAMP-5 · Basecamp 5: inicio orientado a la acción]]
 - [[knowledge/grafo/fuentes/DOCKER-PUERTOS|DOCKER-PUERTOS · Docker: Port publishing and mapping]]
-- [[knowledge/grafo/fuentes/ENTRA-EXTERNAL-ID-PRECIOS|ENTRA-EXTERNAL-ID-PRECIOS · Microsoft Entra External ID pricing]]
 - [[knowledge/grafo/fuentes/GEPA-2026|GEPA-2026 · GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning (Agrawal et al., ICLR 2026, ponencia oral)]]
-- [[knowledge/grafo/fuentes/KEYCLOAK-DB|KEYCLOAK-DB · Keycloak: Configuring the database]]
-- [[knowledge/grafo/fuentes/KEYCLOAK-DOCKER|KEYCLOAK-DOCKER · Keycloak: Getting started with Docker]]
 - [[knowledge/grafo/fuentes/KNIGHT-NIVELES-AUTONOMIA|KNIGHT-NIVELES-AUTONOMIA · Levels of Autonomy for AI Agents]]
 - [[knowledge/grafo/fuentes/LINEAR-TRIAGE|LINEAR-TRIAGE · Linear: Triage e Inbox]]
 - [[knowledge/grafo/fuentes/NEAT-2002|NEAT-2002 · Neuroevolution of augmenting topologies (NEAT)]]
 - [[knowledge/grafo/fuentes/OWASP-INYECCION|OWASP-INYECCION · LLM Prompt Injection Prevention Cheat Sheet]]
-- [[knowledge/grafo/fuentes/ZITADEL-AGPL|ZITADEL-AGPL · Strengthening Our Open Source Foundation: Moving to AGPL 3.0]]
-- [[knowledge/grafo/fuentes/ZITADEL-MFA|ZITADEL-MFA · ZITADEL Default Settings (segundos factores)]]

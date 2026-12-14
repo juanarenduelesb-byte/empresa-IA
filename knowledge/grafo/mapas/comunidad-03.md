@@ -14,7 +14,7 @@ tags:
 ## Documentos
 
 - [[claude/habilidades/observabilidad|Observabilidad y alertas]]
-- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
+- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
 - [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
 
 ## Agentes
@@ -83,9 +83,9 @@ tags:
 - [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
 - [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
 - [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
+- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
 - [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
 - [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
-- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
 - [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
 - [[claude/habilidades/ficha-integracion|Ficha de integración]]
 - [[claude/habilidades/icp|Cliente ideal (ICP)]]

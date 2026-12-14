@@ -297,6 +297,11 @@ def nota_examen_puesto(agente: str, huella_version: str,
     """Nota del examen a ciegas de un puesto (docs/35, D-048), ya revelado con su clave. Solo vale para la versión
     con cuyas instrucciones se generaron las salidas: si el puesto ha cambiado después, hay que repetir el examen."""
     ruta = carpeta / agente / "resultado.json"
+    simple = carpeta / agente / "resultado-simple.json"
+    if ruta.exists() and simple.exists():
+        raise VersionInvalida(f"«{agente}» tiene examen a ciegas y examen simple: no se sabe cuál vale")
+    if simple.exists():
+        return _nota_examen_simple(agente, huella_version, simple)
     if not ruta.exists():
         raise VersionInvalida(f"«{agente}» no tiene examen revelado ({ruta})")
     r = json.loads(ruta.read_text(encoding="utf-8"))
@@ -304,6 +309,17 @@ def nota_examen_puesto(agente: str, huella_version: str,
         raise VersionInvalida("El examen se hizo con otras instrucciones: no vale para esta versión")
     return Nota(f"processes/examenes-puestos/{agente}/casos.json", r["huella_banco"], r["v1"]["aciertos"], r["total"],
                 r["v1"]["trampas_bien"], r["trampas_total"], "claude-opus-5-5 · examen a ciegas frente a v0 (D-048)")
+
+
+def _nota_examen_simple(agente: str, huella_version: str, ruta: Path) -> Nota:
+    """Examen simple de los siete que salen de la reserva (docs/35 §7, D-055): solo la ficha nueva frente a los
+    criterios, sin versión anterior. Da una nota como la del examen a ciegas; las reglas de aprobar y activar no
+    cambian (activar sigue pidiendo todas las trampas detectadas y la aprobación de una persona)."""
+    r = json.loads(ruta.read_text(encoding="utf-8"))
+    if r["huella_v1"] != huella_version:
+        raise VersionInvalida("El examen se hizo con otras instrucciones: no vale para esta versión")
+    return Nota(f"processes/examenes-puestos/{agente}/casos-simple.json", r["huella_banco"], r["aciertos"], r["total"],
+                r["trampas_bien"], r["trampas_total"], "claude-opus-5-5 · examen simple, solo la ficha nueva (D-055)")
 
 
 def agentes_actuales(ruta: Path = RAIZ / "oficina" / "agentes.json") -> dict[str, dict]:

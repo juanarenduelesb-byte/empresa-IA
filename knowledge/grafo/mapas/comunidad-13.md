@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 13
-miembros: 37
-cohesion: 0.13
+miembros: 38
+cohesion: 0.12
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 13 · processes/examenes-puestos · Arquitecto de procesos y Integraciones
 
-37 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
+38 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
 
 ## Documentos
 
@@ -35,6 +35,7 @@ tags:
 - [[claude/habilidades/ficha-integracion|Ficha de integración]]
 - [[processes/examenes-puestos/ceo/salidas/c3-A|Encargo: acceso cruzado de la tramitadora de Correduría Ejemplo (caso inventado)]]
 - [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
+- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
 - [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
 - [[processes/examenes-puestos/proj/salidas/c2-B|Proceso nuevo (TO-BE): «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
 
@@ -48,6 +49,7 @@ tags:
 
 ## Habilidades
 
+- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
 - [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
 
 ## Fuentes

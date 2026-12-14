@@ -267,7 +267,7 @@ def documento_entrega(conn: sqlite3.Connection, orden_id: int) -> dict:
 def ver(conn: sqlite3.Connection, orden_id: int, dia=None, con_costes: bool = False) -> dict:
     """La orden: coche, cliente, estado con su historia, trabajos por estado, documentos, pasos y la entrega. Con
     `con_costes` (el jefe de taller), los recambios llevan su factura, su coste y su margen (T8)."""
-    from . import factura_taller, garantia_taller, ocultas_taller, recambios_taller
+    from . import factura_taller, garantia_taller, ocultas_taller, recambios_taller, siniestro_taller
     ahora = dia if isinstance(dia, datetime) else None
     dia = dia.date() if isinstance(dia, datetime) else (dia or datetime.now().date())
     ahora = ahora or (datetime.now() if dia == datetime.now().date() else datetime.combine(dia, datetime.min.time()))
@@ -327,6 +327,8 @@ def ver(conn: sqlite3.Connection, orden_id: int, dia=None, con_costes: bool = Fa
         # T11: la factura del taller (art. 15.1) y las piezas que no son nuevas con su conformidad (9.1)
         "factura": factura_taller.de_orden(conn, orden_id, ahora),
         "procedencias": {str(k): v for k, v in factura_taller.procedencias(conn, orden_id).items()},
+        # T12: el siniestro (aseguradora, perito, valoración y reparto con la franquicia), si lo es
+        "siniestro": siniestro_taller.de_orden(conn, orden_id, ahora),
     }
 
 

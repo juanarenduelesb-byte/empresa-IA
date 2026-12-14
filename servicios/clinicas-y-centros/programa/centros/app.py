@@ -66,6 +66,7 @@ from . import (
     revisiones,
     sepa_esquema,
     sesiones,
+    siniestro_taller,
     stock,
     tablero_taller,
     tareas,
@@ -702,6 +703,49 @@ class AjustesTaller(_Entrada):
 
 class ProveedorActivo(_Entrada):
     activo: bool
+
+
+class NuevaAseguradora(_Entrada):
+    """T12 (TA3): a quién se le factura su parte del siniestro."""
+    nombre: str = Field(max_length=120)
+    nif: str | None = Field(default=None, max_length=20)
+    direccion: str | None = Field(default=None, max_length=200)
+    telefono: str | None = Field(default=None, max_length=30)
+    email: str | None = Field(default=None, max_length=200)
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class AseguradoraActiva(_Entrada):
+    activa: bool
+
+
+class NuevoSiniestro(_Entrada):
+    """T12: la orden es un siniestro. Datos de la aseguradora y del perito, apuntados a mano."""
+    aseguradora_id: int
+    numero: str = Field(max_length=40)
+    poliza: str | None = Field(default=None, max_length=40)
+    fecha_siniestro: str | None = Field(default=None, max_length=10)
+    perito_nombre: str | None = Field(default=None, max_length=120)
+    perito_empresa: str | None = Field(default=None, max_length=120)
+    perito_telefono: str | None = Field(default=None, max_length=30)
+    perito_email: str | None = Field(default=None, max_length=200)
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class ValoracionPerito(_Entrada):
+    """T12: la valoración del perito (IVA incluido) y la franquicia del cliente, a mano."""
+    importe_cent: int = Field(ge=1, le=100_000_000)
+    franquicia_cent: int = Field(ge=0, le=100_000_000)
+    perito_nombre: str | None = Field(default=None, max_length=120)
+    fecha: str | None = Field(default=None, max_length=10)
+    referencia: str | None = Field(default=None, max_length=60)
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class AjusteSiniestros(_Entrada):
+    """T12: cómo se factura un siniestro, según el asesor fiscal."""
+    forma: Literal["sin_decidir", "dos_facturas", "una_al_cliente"]
+    quien_lo_dijo: str = Field(max_length=200)
 
 
 class PedirPieza(_Entrada):
@@ -3512,7 +3556,15 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     def _vista_orden(conn: sqlite3.Connection, orden_id: int, s: Sesion) -> dict:
         """La orden para la tablet; los costes y márgenes de los recambios, solo al jefe de taller (T8)."""
-        return orden_taller.ver(conn, orden_id, datetime.fromisoformat(_ahora()), con_costes=s.rol == "admin")
+        r = orden_taller.ver(conn, orden_id, datetime.fromisoformat(_ahora()), con_costes=s.rol == "admin")
+        if r.get("siniestro") and s.rol not in ROLES_GESTION:
+            # T12: el mecánico ve que es un siniestro y quién es el perito, no la valoración ni la franquicia.
+            x = r["siniestro"]["siniestro"]
+            r["siniestro"] = {"solo_datos": True, "siniestro": {k: x[k] for k in (
+                "numero", "aseguradora", "perito_nombre", "perito_empresa", "perito_telefono")}}
+            if (r.get("factura") or {}).get("borrador"):
+                r["factura"]["borrador"]["siniestro"] = None
+        return r
 
     @app.get("/api/ordenes/{orden_id}")
     def ver_orden_taller(orden_id: int, s: Ses, conn: Conn):
@@ -3866,7 +3918,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         """La factura vigente de la orden, las rectificadas y el borrador de lo que llevará (RD 1457/1986, 15.1)."""
         modulo("ordenes")
         clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
-        return factura_taller.de_orden(conn, orden_id, datetime.fromisoformat(_ahora()))
+        r = factura_taller.de_orden(conn, orden_id, datetime.fromisoformat(_ahora()))
+        if r["borrador"] and s.rol not in ROLES_GESTION:
+            r["borrador"]["siniestro"] = None  # T12: la valoración y la franquicia, solo recepción y jefe de taller
+        return r
 
     @app.post("/api/ordenes/{orden_id}/factura", status_code=201)
     def emitir_factura_taller(orden_id: int, datos: FacturaTaller, s: Ses, conn: Conn):
@@ -3880,7 +3935,13 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                                         [c.model_dump() for c in datos.cargos],
                                         momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
-        return facturacion.factura_completa(conn, fid)
+        # T12: en un siniestro con dos facturas, también la de la aseguradora
+        otras = [x[0] for x in conn.execute("SELECT x.factura_id FROM siniestro_factura x JOIN siniestro_factura y"
+                                            " ON y.orden_id = x.orden_id WHERE y.factura_id = ? AND x.factura_id != ?"
+                                            " AND NOT EXISTS (SELECT 1 FROM factura r WHERE r.rectifica_id ="
+                                            " x.factura_id)", (fid, fid))]
+        return {**facturacion.factura_completa(conn, fid),
+                "otras": [facturacion.factura_completa(conn, x)["codigo"] for x in otras]}
 
     @app.post("/api/ordenes/{orden_id}/trabajos/{trabajo_id}/procedencia", status_code=201)
     def procedencia_de_pieza(orden_id: int, trabajo_id: int, datos: ProcedenciaPieza, s: Ses, conn: Conn):
@@ -3907,6 +3968,70 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                             (trabajo_id, orden_id)).fetchone():
             raise NoEncontrado("Esa pieza no es de esta orden.")
         return factura_taller.documento_procedencia(conn, trabajo_id)
+
+    # --- Taller (T12, TA3): siniestros. Aseguradoras, el siniestro de la orden, la valoración y el reparto ---
+    # Los apuntan recepción o el jefe de taller; cómo se factura (lo dice el asesor fiscal) solo lo cambia dirección.
+    # El mecánico ve en la orden que es un siniestro y su perito, sin la valoración ni la franquicia (`_vista_orden`).
+
+    @app.get("/api/taller/aseguradoras")
+    def ver_aseguradoras(s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        return siniestro_taller.aseguradoras(conn)
+
+    @app.post("/api/taller/aseguradoras", status_code=201)
+    def nueva_aseguradora(datos: NuevaAseguradora, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        aid = siniestro_taller.crear_aseguradora(conn, datos.nombre, s.persona_id, datos.nif, datos.direccion,
+                                                 datos.telefono, datos.email, datos.nota,
+                                                 momento=datetime.fromisoformat(_ahora()))
+        return {"id": aid, "aseguradoras": siniestro_taller.aseguradoras(conn)}
+
+    @app.post("/api/taller/aseguradoras/{aseguradora_id}/activa")
+    def activar_aseguradora(aseguradora_id: int, datos: AseguradoraActiva, s: Ses, conn: Conn):
+        modulo("ordenes")
+        direccion(s)
+        siniestro_taller.cambiar_aseguradora(conn, aseguradora_id, datos.activa)
+        return siniestro_taller.aseguradoras(conn)
+
+    @app.post("/api/ordenes/{orden_id}/siniestro", status_code=201)
+    def abrir_siniestro(orden_id: int, datos: NuevoSiniestro, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            siniestro_taller.abrir(conn, orden_id, s.persona_id, datos.aseguradora_id, datos.numero, datos.poliza,
+                                   datos.fecha_siniestro, datos.perito_nombre, datos.perito_empresa,
+                                   datos.perito_telefono, datos.perito_email, datos.nota,
+                                   momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.post("/api/ordenes/{orden_id}/siniestro/valoracion", status_code=201)
+    def valorar_siniestro(orden_id: int, datos: ValoracionPerito, s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        with db.transaccion(conn):
+            siniestro_taller.valorar(conn, orden_id, s.persona_id, datos.importe_cent, datos.franquicia_cent,
+                                     datos.perito_nombre, datos.fecha, datos.referencia, datos.nota,
+                                     momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.get("/api/taller/siniestros/ajuste")
+    def ver_ajuste_siniestros(s: Ses, conn: Conn):
+        modulo("ordenes")
+        gestion(s)
+        return siniestro_taller.ajuste(conn)
+
+    @app.put("/api/taller/siniestros/ajuste")
+    def guardar_ajuste_siniestros(datos: AjusteSiniestros, s: Ses, conn: Conn):
+        modulo("ordenes")
+        direccion(s)
+        return siniestro_taller.guardar_forma(conn, datos.forma, datos.quien_lo_dijo, s.persona_id,
+                                              momento=datetime.fromisoformat(_ahora()))
 
     @app.get("/api/taller/ajustes")
     def ver_ajustes_taller(s: Ses, conn: Conn):

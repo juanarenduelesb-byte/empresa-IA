@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 6560 nodos: seccion 5677, documento 487, fuente 153, habilidad 65, decision 53, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 10437 relaciones: 60 % EXTRACTADAS (escritas en la fuente), 37 % INFERIDAS (temas compartidos, con puntuación) y 258 AMBIGUAS (para revisar).
+- 6564 nodos: seccion 5681, documento 487, fuente 153, habilidad 65, decision 53, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 10440 relaciones: 60 % EXTRACTADAS (escritas en la fuente), 37 % INFERIDAS (temas compartidos, con puntuación) y 258 AMBIGUAS (para revisar).
 - 16 comunidades de temas.
 
 ## Nodos centrales
@@ -33,7 +33,7 @@ Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 - **Registro de fuentes** · intermediación 0.13 · une la comunidad 2 con 0, 3, 4, 5, 6, 7
 - **Trabajo nocturno de Claude** · intermediación 0.079 · une la comunidad 0 con 2, 3, 4, 5, 6, 7
 - **Registro de decisiones** · intermediación 0.059 · une la comunidad 0 con 2, 3, 4, 5, 6, 7
-- **Habilidades de los agentes** · intermediación 0.04 · une la comunidad 3 con 0, 1, 4, 5, 6, 7
+- **Habilidades de los agentes** · intermediación 0.041 · une la comunidad 3 con 0, 1, 4, 5, 6, 7
 - **L2 (puerta técnica)** · intermediación 0.016 · une la comunidad 13 con 0, 2, 3, 4, 5, 6
 - **Índice del conocimiento de Varios** · intermediación 0.014 · une la comunidad 4 con 0, 2, 3, 5, 6, 7
 - **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.013 · une la comunidad 8 con 0, 2, 3, 4, 5, 6
@@ -88,7 +88,7 @@ Cohesión 0.11 · 58 nodos: Director financiero; Experto en asesorías, gestorí
 
 ### 7 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y D-011 · Construir primero, clientes desde el 15/02/2027
 
-Cohesión 0.16 · 58 nodos: Propuesta de proceso de referencia: siniestros en corredurías; D-011 · Construir primero, clientes desde el 15/02/2027; Conversaciones con Coordinación sectorial · Seguros; Guion de validación semanal: apertura de siniestros; Conversaciones con Arquitecto de procesos; Memoria de la oficina; Línea base y fichas de métricas · Atalaya; CCS · Consorcio de Compensación de Seguros: riesgos extraordinarios (y 50 más)
+Cohesión 0.16 · 58 nodos: Propuesta de proceso de referencia: siniestros en corredurías; D-011 · Construir primero, clientes desde el 15/02/2027; Conversaciones con Coordinación sectorial · Seguros; Conversaciones con Arquitecto de procesos; Guion de validación semanal: apertura de siniestros; Memoria de la oficina; Línea base y fichas de métricas · Atalaya; CCS · Consorcio de Compensación de Seguros: riesgos extraordinarios (y 50 más)
 
 ### 8 · docs · D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22 y Fase 1 del mandato de agentes · Informe de cierre
 

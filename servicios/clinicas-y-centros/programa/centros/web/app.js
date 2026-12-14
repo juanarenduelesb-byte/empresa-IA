@@ -1207,7 +1207,9 @@ function muestraFactura(f, alCambiar) {
 // son nuevas (9.1), averías ocultas no aceptadas (16.6) y la firma y el sello del taller (15.1).
 function facturaTaller(t) {
   return h("section", { class: "taller-factura" },
+    t.siniestro && t.siniestro.length ? h("p", { class: "nota-factura" }, h("strong", {}, "Detalle de la reparación (RD 1457/1986, art. 15.1):")) : null,
     h("ul", { class: "subtotales-factura" }, t.subtotales.map((g) => h("li", {}, h("strong", {}, g.titulo), g.horas_decimas ? ` (${String(g.horas_decimas / 10).replace(".", ",")} h)` : "", `: ${euros(g.total_cent)}`))),
+    (t.siniestro || []).map((x) => h("p", { class: "nota-factura" }, x)),
     t.conformidad ? h("p", { class: "nota-factura" }, t.conformidad) : null,
     h("p", { class: "nota-factura" }, t.piezas_sustituidas),
     t.procedencias.map((x) => h("p", { class: "nota-factura" }, `Pieza que no es nueva: ${x}`)),
@@ -4127,7 +4129,9 @@ async function pantallaOrden(ordenId, alCambiar, ya) {
     const ocultas = bloqueOcultas(r, ordenId, recarga), garantiaB = bloqueGarantia(r, ordenId, recarga), estanciaB = bloqueEstancia(r, ordenId, recarga);
     // T11: piezas que no son nuevas (art. 9.1) y la factura (art. 15.1)
     const procedenciasB = bloqueProcedencias(r, ordenId, recarga), facturaB = bloqueFactura(r, ordenId, recarga);
-    caja.replaceChildren(...limpia([cab, camino, motivo, semaforo, garantiaB, lleva, pasos, trabajos, ocultas, recambios, procedenciasB, fotosBloque, estanciaB, facturaB, entrega, historia,
+    // T12: siniestro (aseguradora, perito, valoración y franquicia)
+    const siniestroB = bloqueSiniestro(r, ordenId, recarga);
+    caja.replaceChildren(...limpia([cab, camino, motivo, semaforo, garantiaB, lleva, pasos, trabajos, ocultas, recambios, procedenciasB, fotosBloque, estanciaB, siniestroB, facturaB, entrega, historia,
       h("p", { class: "tenue pequeno" }, "Borrador sin revisión legal. Hecho siguiendo el RD 1457/1986, arts. 9, 14, 15 y 16 (BOE). El desistimiento (14.9) y el cobro de la factura todavía no están. La garantía y la estancia no bajan de la ley (arts. 15.2 y 16.2); el taller puede dar más."),
       h("div", { class: "acciones no-imprimir" },
         r.con_recepcion ? h("button", { type: "button", class: "secundario", onclick: intenta(() => pantallaRecepcion(ordenId, alCambiar)) }, r.recepcion_firmada ? "Recepción firmada" : "Seguir la recepción") : null,
@@ -4283,10 +4287,12 @@ function bloqueFactura(r, ordenId, recarga) {
   const hechas = fx.facturas.filter((f) => f.rectificada_por).map((f) => h("li", { class: "tenue pequeno" }, `${f.codigo} del ${fecha(f.fecha)} · ${euros(f.total_cent)} · rectificada por ${f.rectificada_por}`));
   const ver = (id) => intenta(async () => muestraFactura(await api("GET", `/api/facturas/${id}`), () => recarga()));
   if (fx.vigente) {
-    const v = fx.vigente;
-    return h("div", { class: "tarjeta bloque-recepcion bloque-factura firmada" }, h("h3", {}, "Factura"),
-      h("p", {}, h("span", { class: "pastilla conf" }, `${TIPO_FACTURA_CORTO[v.tipo]} ${v.codigo}`), ` del ${fecha(v.fecha)} · ${euros(v.total_cent)} IVA incluido. `,
-        h("button", { type: "button", class: "secundario", onclick: ver(v.id) }, "Ver la factura")),
+    const vs = fx.vigentes && fx.vigentes.length ? fx.vigentes : [fx.vigente];
+    const PARA = { aseguradora: "A la aseguradora", cliente: "Al cliente" };
+    return h("div", { class: "tarjeta bloque-recepcion bloque-factura firmada" }, h("h3", {}, vs.length > 1 ? "Facturas" : "Factura"),
+      vs.map((v) => h("p", {}, v.para && vs.length > 1 ? h("strong", {}, `${PARA[v.para]}: `) : null, h("span", { class: "pastilla conf" }, `${TIPO_FACTURA_CORTO[v.tipo]} ${v.codigo}`), ` del ${fecha(v.fecha)} · ${euros(v.total_cent)} IVA incluido. `,
+        h("button", { type: "button", class: "secundario", onclick: ver(v.id) }, "Ver la factura"))),
+      vs.length > 1 ? h("p", { class: "tenue pequeno" }, "Siniestro con dos facturas: para volver a facturar se rectifican las dos.") : null,
       hechas.length ? h("ul", {}, hechas) : null,
       h("p", { class: "tenue pequeno" }, "Para cambiarla se rectifica (Ver la factura › Rectificar) y se emite otra. El cobro todavía se apunta aparte."));
   }
@@ -4295,6 +4301,7 @@ function bloqueFactura(r, ordenId, recarga) {
   const subtotales = h("ul", { class: "subtotales-factura" }, b.subtotales.map((g) => h("li", {}, h("strong", {}, g.titulo), g.horas_decimas ? ` (${String(g.horas_decimas / 10).replace(".", ",")} h)` : "", `: ${euros(g.total_cent)}`)));
   const tabla = b.lineas.length ? h("table", { class: "lineas-factura" }, h("thead", {}, h("tr", {}, h("th", {}, "Concepto"), h("th", { class: "num" }, "Cant."), h("th", { class: "num" }, "Importe"))), h("tbody", {}, filas)) : null;
   const avisos = [
+    ...(b.siniestro ? b.siniestro.textos.map((x) => h("li", {}, x)) : []),
     ...b.ocultas_no_aceptadas.map((x) => h("li", {}, x.texto)),
     ...b.procedencias.map((x) => h("li", {}, `Pieza que no es nueva: ${x.texto}`)),
   ];
@@ -4340,7 +4347,7 @@ function bloqueFactura(r, ordenId, recarga) {
     const cuerpo = { firma_taller_png_base64: zona.lienzo.toDataURL("image/png"), piezas_sustituidas: piezas, piezas_quien: piezas === "no_las_quiere" ? quien.value.trim() : null, tipo: tipo.value, cargos: lista };
     if (tipo.value === "completa") cuerpo.destinatario = { nombre: dn.value.trim(), nif: dnif.value.trim(), direccion: ddir.value.trim() };
     const f = await api("POST", `/api/ordenes/${ordenId}/factura`, cuerpo);
-    avisa(`Factura ${f.codigo} emitida.`);
+    avisa(f.otras && f.otras.length ? `Facturas ${[f.codigo, ...f.otras].join(" y ")} emitidas.` : `Factura ${f.codigo} emitida.`);
     await recarga();
     muestraFactura(f, () => recarga());
   });
@@ -4349,7 +4356,10 @@ function bloqueFactura(r, ordenId, recarga) {
     h("h4", {}, "Otros cargos"), estancia, cargos, h("button", { type: "button", class: "enlace", onclick: otroCargo }, "Añadir otro cargo"),
     h("h4", {}, "Factura"), h("div", { class: "fila-compacta" }, tipo), datos,
     h("p", { class: "tenue pequeno" }, `Firma por el taller (${estado.yo.nombre}). El sello se pone en el papel.`), zona, h("button", { type: "button", class: "enlace", onclick: () => zona.lienzo.borrar() }, "Borrar y repetir"),
-    h("div", { class: "acciones" }, h("button", { type: "button", onclick: emitir }, `Emitir la factura · ${euros(b.total_cent)} + cargos`)),
+    b.siniestro ? h("p", { class: "alerta" }, b.siniestro.forma === "dos_facturas" && b.siniestro.reparto.aseguradora_cent
+      ? `Siniestro: se emiten dos facturas, una completa a ${b.siniestro.siniestro.aseguradora} por ${euros(b.siniestro.reparto.aseguradora_cent)} y otra al cliente por ${euros(b.siniestro.reparto.cliente_cent)} más los otros cargos. Entre las dos, lo aceptado (art. 16.7).`
+      : `Siniestro: una factura al cliente por todo, con lo que paga ${b.siniestro.siniestro.aseguradora} apuntado (${euros(b.siniestro.reparto.aseguradora_cent)}).`) : null,
+    h("div", { class: "acciones" }, h("button", { type: "button", onclick: emitir }, b.siniestro && b.siniestro.forma === "dos_facturas" && b.siniestro.reparto.aseguradora_cent ? "Emitir las facturas del siniestro" : `Emitir la factura · ${euros(b.total_cent)} + cargos`)),
     h("p", { class: "tenue pequeno" }, "Misma serie y numeración que el resto de facturas. Solo lo aceptado (arts. 14.5 y 14.6), cada concepto con su importe y las horas de cada operación (RD 1457/1986, art. 15.1). Emitida, no cambia: se rectifica."));
 }
 
@@ -4420,6 +4430,118 @@ async function vistaAjustesTaller() {
     avisa("Plazos del taller guardados. Las garantías ya dadas no cambian.");
   }));
   return h("div", { class: "tarjeta" }, h("h2", {}, "Garantía y estancia"), f);
+}
+
+// --- Taller (T12, TA3): siniestros. El RD 1457/1986 no habla de aseguradoras ni de peritos: el taller apunta a mano
+// la aseguradora, el número, el perito y su valoración con la franquicia. El reparto es código fijo y, entre la
+// aseguradora y el cliente, nunca pasa de lo aceptado (art. 16.7). Cómo se factura lo dice el asesor fiscal (Gestión).
+function bloqueSiniestro(r, ordenId, recarga) {
+  const o = r.orden, x = r.siniestro;
+  if (x && x.solo_datos) {  // el mecánico: que es un siniestro y quién es el perito, sin importes
+    const d = x.siniestro;
+    return h("div", { class: "tarjeta bloque-recepcion bloque-siniestro" }, h("h3", {}, "Siniestro"),
+      h("p", {}, `${d.aseguradora} · nº ${d.numero}`, d.perito_nombre ? ` · perito ${d.perito_nombre}${d.perito_empresa ? ` (${d.perito_empresa})` : ""}${d.perito_telefono ? ` · ${d.perito_telefono}` : ""}` : ""));
+  }
+  const abierta = !["entregado", "anulada"].includes(o.estado);
+  if (!x) {
+    if (!abierta || !esGestion() || (r.factura && r.factura.vigente)) return null;
+    const f = h("form", { class: "formulario" });
+    const cargar = intenta(async () => {
+      const lista = (await api("GET", "/api/taller/aseguradoras")).filter((a) => a.activa);
+      if (!lista.length) { f.replaceChildren(h("p", { class: "tenue" }, "Da de alta la aseguradora en Gestión › Siniestros.")); return; }
+      f.replaceChildren(
+        h("div", { class: "fila" }, h("label", {}, "Aseguradora", h("select", { name: "aseguradora" }, lista.map((a) => h("option", { value: a.id }, a.nombre)))),
+          h("label", {}, "Nº de siniestro", h("input", { name: "numero", required: true, maxlength: 40 })),
+          h("label", {}, "Póliza", h("input", { name: "poliza", maxlength: 40 })),
+          h("label", {}, "Día del siniestro", h("input", { name: "dia", type: "date" }))),
+        h("div", { class: "fila" }, h("label", {}, "Perito", h("input", { name: "perito", maxlength: 120 })),
+          h("label", {}, "Empresa del perito", h("input", { name: "empresa", maxlength: 120 })),
+          h("label", {}, "Teléfono del perito", h("input", { name: "telefono", maxlength: 30, inputmode: "tel" })),
+          h("label", {}, "Correo del perito", h("input", { name: "correo", maxlength: 200, type: "email" }))),
+        h("p", { class: "tenue pequeno" }, "Los datos se apuntan a mano; no cambian. El programa no se conecta con la aseguradora ni con el perito."),
+        h("div", { class: "acciones" }, h("button", { type: "submit" }, "Apuntar el siniestro")));
+    });
+    f.addEventListener("submit", intenta(async (ev) => {
+      ev.preventDefault();
+      const e = f.elements, v = (n) => e[n].value.trim() || null;
+      await recarga(await api("POST", `/api/ordenes/${ordenId}/siniestro`, { aseguradora_id: Number(e.aseguradora.value), numero: e.numero.value.trim(), poliza: v("poliza"), fecha_siniestro: v("dia"), perito_nombre: v("perito"), perito_empresa: v("empresa"), perito_telefono: v("telefono"), perito_email: v("correo") }));
+      avisa("Siniestro apuntado.");
+    }));
+    const det = h("details", {}, h("summary", {}, "¿Lo paga un seguro? Apuntar el siniestro"), f);
+    det.addEventListener("toggle", () => { if (det.open && !f.childElementCount) cargar(); });
+    return h("div", { class: "tarjeta bloque-recepcion bloque-siniestro" }, h("h3", {}, "Siniestro"), det);
+  }
+  const s = x.siniestro, rep = x.reparto;
+  const partes = [h("h3", {}, "Siniestro"),
+    h("p", {}, h("strong", {}, s.aseguradora), ` · nº ${s.numero}${s.poliza ? ` · póliza ${s.poliza}` : ""}${s.fecha_siniestro ? ` · del ${fecha(s.fecha_siniestro)}` : ""}`),
+    s.perito_nombre ? h("p", { class: "tenue" }, `Perito: ${s.perito_nombre}${s.perito_empresa ? ` (${s.perito_empresa})` : ""}${s.perito_telefono ? ` · ${s.perito_telefono}` : ""}${s.perito_email ? ` · ${s.perito_email}` : ""}`) : null];
+  if (rep) {
+    partes.push(h("dl", { class: "reparto-siniestro" },
+      h("dt", {}, "Reparación aceptada"), h("dd", {}, euros(rep.reparacion_cent)),
+      h("dt", {}, `Valoración del perito (${x.valoracion.perito_nombre}, ${fecha(x.valoracion.fecha)})`), h("dd", {}, euros(rep.valoracion_cent)),
+      h("dt", {}, "Paga la aseguradora"), h("dd", {}, h("strong", {}, euros(rep.aseguradora_cent))),
+      h("dt", {}, "Franquicia del cliente"), h("dd", {}, euros(rep.franquicia_cent)),
+      rep.no_cubierto_cent ? h("dt", {}, "No lo cubre la valoración (lo aceptó el cliente)") : null, rep.no_cubierto_cent ? h("dd", {}, euros(rep.no_cubierto_cent)) : null,
+      h("dt", {}, "A cargo del cliente"), h("dd", {}, h("strong", {}, euros(rep.cliente_cent)))),
+    rep.sobra_valoracion_cent ? h("p", { class: "alerta" }, `La valoración pasa de lo aceptado en ${euros(rep.sobra_valoracion_cent)}: no se factura (art. 16.7).`) : null);
+  } else partes.push(h("p", {}, h("span", { class: "pastilla aviso" }, "Falta la valoración"), " Apunta lo que da el perito y la franquicia."));
+  if (x.valoraciones.length > 1) partes.push(h("details", {}, h("summary", {}, `Valoraciones anteriores (${x.valoraciones.length - 1})`),
+    h("ul", {}, x.valoraciones.slice(1).map((v) => h("li", { class: "tenue pequeno" }, `${euros(v.importe_cent)}, franquicia ${euros(v.franquicia_cent)} · ${v.perito_nombre}, ${fecha(v.fecha)}${v.referencia ? ` · ref. ${v.referencia}` : ""} · apuntó ${v.quien}${v.nota ? ` · ${v.nota}` : ""}`)))));
+  if (x.se_puede_valorar && esGestion()) {
+    const f = h("form", { class: "fila-compacta" },
+      h("input", { name: "importe", required: true, inputmode: "decimal", placeholder: "Valoración con IVA", "aria-label": "Valoración del perito con IVA" }),
+      h("input", { name: "franquicia", required: true, inputmode: "decimal", placeholder: "Franquicia", "aria-label": "Franquicia del cliente" }),
+      h("input", { name: "perito", maxlength: 120, value: s.perito_nombre || "", placeholder: "Perito", "aria-label": "Perito" }),
+      h("input", { name: "ref", maxlength: 60, placeholder: "Referencia del informe", "aria-label": "Referencia del informe" }),
+      h("button", { type: "submit", class: "secundario" }, rep ? "Apuntar otra valoración" : "Apuntar la valoración"));
+    f.addEventListener("submit", intenta(async (ev) => {
+      ev.preventDefault();
+      const importe = aCent(f.elements.importe.value), franquicia = aCent(f.elements.franquicia.value || "0");
+      if (Number.isNaN(importe) || importe <= 0 || Number.isNaN(franquicia) || franquicia < 0) throw new Error("La valoración y la franquicia son importes en euros.");
+      await recarga(await api("POST", `/api/ordenes/${ordenId}/siniestro/valoracion`, { importe_cent: importe, franquicia_cent: franquicia, perito_nombre: f.elements.perito.value.trim() || null, referencia: f.elements.ref.value.trim() || null }));
+      avisa("Valoración apuntada.");
+    }));
+    partes.push(f, h("p", { class: "tenue pequeno" }, "Si el perito amplía o corrige, se apunta otra y manda la última. Las anteriores no se borran."));
+  }
+  partes.push(h("p", { class: `pequeno ${x.forma === "sin_decidir" ? "alerta" : "tenue"}` }, `Cómo se factura: ${x.forma_texto}.`));
+  return h("div", { class: "tarjeta bloque-recepcion bloque-siniestro" }, partes);
+}
+
+async function vistaSiniestros(recarga) {
+  const [a, lista] = await Promise.all([api("GET", "/api/taller/siniestros/ajuste"), api("GET", "/api/taller/aseguradoras")]);
+  const dir = esDireccion();
+  const forma = h("form", { class: "formulario" },
+    h("h3", {}, "Cómo se factura un siniestro"),
+    h("p", { class: a.forma === "sin_decidir" ? "alerta" : "tenue" }, `Ahora: ${a.forma_texto}.`, a.quien_lo_dijo ? ` Lo dijo ${a.quien_lo_dijo} (apuntado el ${fechaHora(a.cambiado)}).` : ""),
+    h("p", { class: "tenue pequeno" }, a.aviso),
+    dir ? h("div", { class: "opciones-entrega", role: "radiogroup", "aria-label": "Forma" }, Object.entries(a.formas).map(([v, t]) =>
+      h("label", { class: "opcion-entrega" }, h("input", { type: "radio", name: "forma", value: v, checked: v === a.forma }), h("span", {}, t)))) : null,
+    dir ? h("label", {}, "Quién lo ha dicho", h("input", { name: "quien", maxlength: 200, placeholder: "Por ejemplo: asesor fiscal, por correo del 20/01" })) : null,
+    dir ? h("div", { class: "acciones" }, h("button", { type: "submit" }, "Guardar")) : h("p", { class: "tenue pequeno" }, "Lo cambia dirección."),
+    a.historia.length ? h("details", {}, h("summary", {}, "Cambios anteriores"), h("ul", {}, a.historia.map((x) => h("li", { class: "tenue pequeno" }, `${fechaHora(x.momento)} · ${a.formas[x.hasta]} · lo dijo ${x.quien_lo_dijo} · apuntó ${x.quien}`)))) : null);
+  forma.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const elegida = forma.querySelector("input[name=forma]:checked").value;
+    await api("PUT", "/api/taller/siniestros/ajuste", { forma: elegida, quien_lo_dijo: forma.elements.quien.value.trim() });
+    avisa("Guardado. Las facturas ya emitidas no cambian.");
+    await recarga();
+  }));
+  const alta = h("form", { class: "formulario" }, h("h3", {}, "Nueva aseguradora"),
+    h("div", { class: "fila" }, h("label", {}, "Nombre", h("input", { name: "nombre", required: true, maxlength: 120 })), h("label", {}, "NIF", h("input", { name: "nif", maxlength: 20 })), h("label", {}, "Dirección", h("input", { name: "direccion", maxlength: 200 }))),
+    h("div", { class: "fila" }, h("label", {}, "Teléfono", h("input", { name: "telefono", maxlength: 30, inputmode: "tel" })), h("label", {}, "Correo", h("input", { name: "email", maxlength: 200, type: "email" }))),
+    h("p", { class: "tenue pequeno" }, "El NIF y la dirección hacen falta si se le factura su parte (dos facturas)."),
+    h("div", { class: "acciones" }, h("button", { type: "submit", class: "secundario" }, "Dar de alta")));
+  alta.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const v = (n) => alta.elements[n].value.trim() || null;
+    await api("POST", "/api/taller/aseguradoras", { nombre: alta.elements.nombre.value.trim(), nif: v("nif"), direccion: v("direccion"), telefono: v("telefono"), email: v("email") });
+    avisa("Aseguradora dada de alta.");
+    await recarga();
+  }));
+  const tabla = lista.length ? h("table", { class: "tabla-tickets" }, h("thead", {}, h("tr", {}, h("th", {}, "Aseguradora"), h("th", {}, "NIF"), h("th", {}, "Contacto"), h("th", { class: "num" }, "Siniestros"), h("th", {}, ""))),
+    h("tbody", {}, lista.map((x) => h("tr", { class: x.activa ? null : "retirado" }, h("td", {}, x.nombre), h("td", {}, x.nif || h("span", { class: "tenue" }, "sin NIF")), h("td", {}, [x.telefono, x.email].filter(Boolean).join(" · ")), h("td", { class: "num" }, String(x.siniestros)),
+      h("td", {}, dir ? h("button", { type: "button", class: "enlace", onclick: intenta(async () => { await api("POST", `/api/taller/aseguradoras/${x.id}/activa`, { activa: !x.activa }); await recarga(); }) }, x.activa ? "Dar de baja" : "Volver a dar de alta") : null))))) : h("p", { class: "tenue" }, "Todavía no hay aseguradoras.");
+  return h("div", {}, h("div", { class: "tarjeta" }, h("h2", {}, "Siniestros"), forma), h("div", { class: "tarjeta" }, h("h2", {}, "Aseguradoras"), h("div", { class: "tabla-desliza" }, tabla), alta));
 }
 
 // --- Taller (T8, TA14): recambios. Pedir la pieza desde la orden, la entrada con la factura y el margen ---
@@ -5521,6 +5643,7 @@ async function pintaGestion() {
   if (dir && tieneModulo("consentimientos")) pestanas.push(["consentimientos", "Consentimientos"]);
   if (dir && tieneModulo("cartilla")) pestanas.push(["cartilla", "Vacunas y desparasitaciones"]);
   if (dir && tieneModulo("ordenes")) pestanas.push(["inspeccion", "Inspección"], ["ajustes-taller", "Garantía y estancia"]);
+  if (tieneModulo("ordenes") && esGestion()) pestanas.push(["siniestros", "Siniestros"]);
   if (tieneModulo("avisos") && esGestion()) pestanas.push(["avisos", "Avisos"]);
   if (tieneModulo("comisiones")) pestanas.push(["comisiones", dir ? "Comisiones" : "Mis comisiones"]);
   if (tieneModulo("ejercicios") && esClinico()) pestanas.push(["ejercicios", "Ejercicios"]);
@@ -5540,6 +5663,7 @@ async function pintaGestion() {
     avisos: () => vistaAvisos(recarga), comisiones: () => bloqueComisiones(), copias: () => vistaCopias(),
     importar: () => vistaImportar(), tablets: () => vistaTablets(), ejercicios: () => vistaEjercicios(),
     cartilla: () => vistaPautas(), inspeccion: () => vistaInspeccion(), "ajustes-taller": () => vistaAjustesTaller(),
+    siniestros: () => vistaSiniestros(() => pintaGestion()),
   };
   pinta(cabecera, barra, await vistas[estado.pestanaGestion]());
   // En la tablet la barra se desliza: que la pestaña abierta se vea siempre.

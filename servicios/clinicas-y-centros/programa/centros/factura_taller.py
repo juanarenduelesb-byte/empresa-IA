@@ -32,6 +32,12 @@ montar piezas que no son nuevas.
 - Los textos del 16.6 y del 9.1 van en la factura y en el documento con su huella; nada de eso cambia ni se borra (la
   base, migración 0042).
 
+**Siniestros (T12, TA3):** si la orden tiene siniestro (`siniestro_taller.py`), no se factura sin la valoración del
+perito ni mientras el ajuste esté «sin decidir»; con «una al cliente», la factura es la de siempre y su documento dice
+lo que paga la aseguradora; con «dos facturas», una completa a la aseguradora (el desglose con la franquicia y lo no
+cubierto restados) y otra al cliente (franquicia, lo no cubierto y los otros cargos), con el desglose entero en su
+documento (15.1). Entre las dos, lo aceptado (16.7).
+
 Borrador sin revisión legal: si la simplificada vale para un taller y cómo va el IVA lo dice el asesor fiscal; el art.
 12 del RD, al que remite el 15.1, no se ha leído.
 """
@@ -43,7 +49,7 @@ import json
 import sqlite3
 from datetime import datetime
 
-from . import facturacion, garantia_taller, mecanico_taller, ocultas_taller
+from . import facturacion, garantia_taller, mecanico_taller, ocultas_taller, siniestro_taller
 from . import presupuesto_taller as pt
 from .consentimientos import AVISO_BORRADOR, huella, leer_firma
 from .db import transaccion
@@ -383,6 +389,10 @@ def puede_facturar(conn: sqlite3.Connection, orden_id: int, ahora: datetime | No
         return False, "No hay trabajos aceptados que facturar."
     if faltan:
         return False, faltan[0]
+    # T12 (TA3): con siniestro, hace falta la valoración del perito y que el asesor fiscal haya dicho cómo se factura.
+    sin = siniestro_taller.para_factura(conn, orden_id, sum(x["total_cent"] for x in ls))
+    if sin and not sin["puede"]:
+        return False, sin["motivo"]
     return True, "Lista para facturar."
 
 
@@ -404,12 +414,16 @@ def borrador(conn: sqlite3.Connection, orden_id: int, ahora: datetime | None = N
         "estancia_propuesta_cent": e["propuesta_cent"] or None, "estancia_dias": e["dias"],
         "destinatario": {"nombre": c["fiscal_nombre"] or _nombre(c), "nif": c["fiscal_nif"] or "",
                          "direccion": c["fiscal_direccion"] or ""},
+        "siniestro": siniestro_taller.para_factura(conn, orden_id, sum(x["total_cent"] for x in ls)),
         "norma": NORMA,
     }
 
 
 def componer(taller: dict, f: dict, o: dict, coche: dict, cliente: str, ls: list[dict], ocultas: list[dict],
-             procs: list[dict], piezas: str, piezas_quien: str | None, quien: str, conformidad: str) -> str:
+             procs: list[dict], piezas: str, piezas_quien: str | None, quien: str, conformidad: str,
+             siniestro: list[str] | None = None, esta_factura: list[tuple[str, int]] | None = None) -> str:
+    """El documento de la factura. Con siniestro (T12), `siniestro` son los textos del reparto y, si la factura no
+    lleva la reparación entera (dos facturas), `esta_factura` son sus líneas: el desglose entero va igual (15.1)."""
     texto = [
         f"{taller['nombre']} · NIF {taller['nif']} · {taller['direccion']}",
         f"FACTURA {f['codigo']} · {_dia(f['fecha'])} · Orden de reparación {o['numero']}",
@@ -420,6 +434,8 @@ def componer(taller: dict, f: dict, o: dict, coche: dict, cliente: str, ls: list
         + (f" · {coche['km']:,} km a la entrada".replace(",", ".") if coche.get("km") is not None else ""),
         "",
     ]
+    if esta_factura is not None:
+        texto.append("Detalle de la reparación (RD 1457/1986, art. 15.1):")
     for s in _subtotales(ls):
         texto.append(f"{s['titulo']}:")
         for x in (y for y in ls if y["grupo"] == s["grupo"]):
@@ -427,6 +443,10 @@ def componer(taller: dict, f: dict, o: dict, coche: dict, cliente: str, ls: list
             texto.append(f"- {x['texto']} · {cuenta}{pt._eur(x['total_cent'])}")
         horas = f" ({_horas(s['horas_decimas'])})" if s["horas_decimas"] else ""
         texto.append(f"  Subtotal{horas}: {pt._eur(s['total_cent'])}")
+    if siniestro:
+        texto += [""] + siniestro
+    if esta_factura is not None:
+        texto += ["", "Esta factura:"] + [f"- {d} · {pt._eur(c)}" for d, c in esta_factura]
     texto += ["", f"Total: {pt._eur(f['total_cent'])} (IVA incluido; base {pt._eur(f['base_cent'])}, IVA "
                   f"{pt._eur(f['cuota_cent'])})", ""]
     texto.append(f"Conformidad del cliente: {conformidad} (RD 1457/1986, art. 14.5).")
@@ -472,6 +492,7 @@ def emitir(conn: sqlite3.Connection, orden_id: int, persona_id: int, firma_talle
                 raise DatoNoValido("Apunta quién dice que no quiere las piezas: tiene que decirlo expresamente "
                                    "(RD 1457/1986, art. 9.5).")
         firma = leer_firma(firma_taller_base64 or "")  # art. 15.1: «firmada»
+        ls_rep = ls  # la reparación aceptada, sin otros cargos (para el reparto de un siniestro, T12)
         ls = ls + _cargos(conn, orden_id, cargos, momento.date())
         dest = {"destinatario_nombre": None, "destinatario_nif": None, "destinatario_direccion": None}
         if tipo == "completa":
@@ -483,38 +504,96 @@ def emitir(conn: sqlite3.Connection, orden_id: int, persona_id: int, firma_talle
             if not (d.nombre and d.nif and d.direccion):
                 raise DatoNoValido("La factura completa lleva nombre, NIF y dirección del cliente.")
             dest = {"destinatario_nombre": d.nombre, "destinatario_nif": d.nif, "destinatario_direccion": d.direccion}
-        emisor = facturacion._emisor(conn)
-        fecha = momento.date().isoformat()
-        codigo_serie = facturacion._serie(conn, serie, tipo)
-        anio, numero, codigo = facturacion._numerar(conn, codigo_serie, fecha)
-        factura_id = facturacion._insertar(conn, {
-            "serie": codigo_serie, "anio": anio, "numero": numero, "codigo": codigo, "tipo": tipo, "fecha": fecha,
-            "ticket_id": None, "rectifica_id": None, "motivo": None, "emisor_nombre": emisor["nombre"],
-            "emisor_nif": emisor["nif"], "emisor_direccion": emisor["direccion"], "cliente_id": o["cliente_id"],
-            **dest, "emitida_por": persona_id,
-        }, [(f"{PREFIJO[x['grupo']]}: {x['texto']}", x["cantidad"], x["precio_unit_cent"], x["total_cent"], 0)
-            for x in ls])
-        f = dict(conn.execute("SELECT * FROM factura WHERE id = ?", (factura_id,)).fetchone())
-        c = _cliente(conn, o["cliente_id"])
-        coche = dict(conn.execute("SELECT marca, modelo, matricula FROM vehiculo WHERE id = ?",
-                                  (o["vehiculo_id"],)).fetchone())
-        coche["km"] = o["km_entrada"]
-        ocultas = ocultas_taller.para_factura(conn, orden_id)
-        procs = list(procedencias(conn, orden_id).values())
-        conformidad = pt.puede_trabajar(conn, orden_id)[1].rstrip(".")
-        doc = componer(emisor, f, dict(o), coche, dest["destinatario_nombre"] or _nombre(c), ls, ocultas, procs,
-                       piezas_sustituidas, quien_piezas, pt._persona(conn, persona_id), conformidad)
-        notas = {"ocultas_no_aceptadas": [a["texto"] for a in ocultas], "procedencias": [p["texto"] for p in procs],
-                 "piezas_sustituidas": PIEZAS_SUSTITUIDAS[piezas_sustituidas].format(quien=quien_piezas),
-                 "conformidad": f"Conformidad del cliente: {conformidad} (RD 1457/1986, art. 14.5).",
-                 "subtotales": _subtotales(ls)}
-        conn.execute(
-            "INSERT INTO orden_factura (factura_id, orden_id, piezas_sustituidas, piezas_quien, notas, documento,"
-            " documento_sha256, firma_taller_png, firma_taller_sha256, persona_id, creado)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (factura_id, orden_id, piezas_sustituidas, quien_piezas, json.dumps(notas, ensure_ascii=False), doc,
-             huella(doc.encode("utf-8")), firma, huella(firma), persona_id, momento.isoformat(timespec="seconds")))
-        return factura_id
+        comun = {"o": o, "persona_id": persona_id, "firma": firma, "piezas": piezas_sustituidas,
+                 "quien_piezas": quien_piezas, "momento": momento}
+        en_lineas = [(f"{PREFIJO[x['grupo']]}: {x['texto']}", x["cantidad"], x["precio_unit_cent"], x["total_cent"], 0)
+                     for x in ls]
+        sin = siniestro_taller.para_factura(conn, orden_id, sum(x["total_cent"] for x in ls_rep))
+        if not sin:
+            return _una(conn, comun, tipo, dest, serie, en_lineas, ls)
+        # T12 (TA3): siniestro, con la forma que ha dicho el asesor fiscal (puede_facturar ya ha comprobado que la hay).
+        r, s = sin["reparto"], sin["siniestro"]
+        v = sin["valoracion"]
+        if sin["forma"] == "una_al_cliente" or not r["aseguradora_cent"]:
+            fid = _una(conn, comun, tipo, dest, serie, en_lineas, ls, siniestro=sin["textos"])
+            _de_siniestro(conn, fid, orden_id, "cliente", sin["forma"], v["id"], r)
+            return fid
+        # Dos facturas: a la aseguradora su parte (con el desglose de la reparación y lo que no le toca restado) y al
+        # cliente la franquicia, lo que no cubre la valoración y los otros cargos. Entre las dos, lo aceptado (16.7).
+        de_siniestro = f"siniestro {s['numero']}"
+        menos = [(f"Menos: franquicia a cargo del asegurado ({de_siniestro})", r["franquicia_cent"]),
+                 (f"Menos: parte que no cubre la valoración del perito ({de_siniestro})", r["no_cubierto_cent"])]
+        a_lineas = [x for x in en_lineas if not x[0].startswith(PREFIJO["cargo"])] + [
+            (d, 1, -c, -c, 0) for d, c in menos if c]
+        a_dest = {"destinatario_nombre": s["aseguradora"], "destinatario_nif": s["aseguradora_nif"],
+                  "destinatario_direccion": s["aseguradora_direccion"]}
+        a_esta = [("Reparación aceptada", r["reparacion_cent"])] + [(d, -c) for d, c in menos if c]
+        fa = _una(conn, comun, "completa", a_dest, None, a_lineas, ls_rep, siniestro=sin["textos"], esta=a_esta)
+        _de_siniestro(conn, fa, orden_id, "aseguradora", "dos_facturas", v["id"], r)
+        c_esta = [(d, c) for d, c in (
+            (f"Franquicia del {de_siniestro} de {s['aseguradora']}"
+             + (f", póliza {s['poliza']}" if s["poliza"] else ""), r["franquicia_cent"]),
+            (f"Parte de la reparación que no cubre la valoración del perito ({de_siniestro})", r["no_cubierto_cent"]))
+            if c] + [(f"{PREFIJO['cargo']}: {x['texto']}", x["total_cent"]) for x in ls if x["grupo"] == "cargo"]
+        if not c_esta:  # sin franquicia, todo cubierto y sin otros cargos: el cliente no paga nada
+            return fa
+        c_lineas = [(d, 1, c, c, 0) for d, c in c_esta]
+        fc = _una(conn, comun, tipo, dest, serie, c_lineas, ls, siniestro=sin["textos"]
+                  + [f"La parte de la aseguradora va en su factura {_codigo(conn, fa)}."], esta=c_esta)
+        _de_siniestro(conn, fc, orden_id, "cliente", "dos_facturas", v["id"], r)
+        return fc
+
+
+def _codigo(conn: sqlite3.Connection, factura_id: int) -> str:
+    return conn.execute("SELECT codigo FROM factura WHERE id = ?", (factura_id,)).fetchone()["codigo"]
+
+
+def _de_siniestro(conn: sqlite3.Connection, factura_id: int, orden_id: int, para: str, forma: str, valoracion_id: int,
+                  r: dict) -> None:
+    conn.execute("INSERT INTO siniestro_factura (factura_id, orden_id, para, forma, valoracion_id, reparacion_cent,"
+                 " aseguradora_cent, cliente_cent) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                 (factura_id, orden_id, para, forma, valoracion_id, r["reparacion_cent"], r["aseguradora_cent"],
+                  r["cliente_cent"]))
+
+
+def _una(conn: sqlite3.Connection, comun: dict, tipo: str, dest: dict, serie: str | None, en_lineas: list[tuple],
+         detalle: list[dict], siniestro: list[str] | None = None, esta: list[tuple[str, int]] | None = None) -> int:
+    """Emite una factura del taller (numeración de N13) con su documento firmado. `detalle` es el desglose del 15.1 que
+    va en el documento; `en_lineas`, las líneas de la factura (las mismas salvo en un siniestro con dos facturas)."""
+    o, persona_id, momento = comun["o"], comun["persona_id"], comun["momento"]
+    emisor = facturacion._emisor(conn)
+    fecha = momento.date().isoformat()
+    codigo_serie = facturacion._serie(conn, serie, tipo)
+    anio, numero, codigo = facturacion._numerar(conn, codigo_serie, fecha)
+    factura_id = facturacion._insertar(conn, {
+        "serie": codigo_serie, "anio": anio, "numero": numero, "codigo": codigo, "tipo": tipo, "fecha": fecha,
+        "ticket_id": None, "rectifica_id": None, "motivo": None, "emisor_nombre": emisor["nombre"],
+        "emisor_nif": emisor["nif"], "emisor_direccion": emisor["direccion"], "cliente_id": o["cliente_id"],
+        **dest, "emitida_por": persona_id,
+    }, en_lineas)
+    f = dict(conn.execute("SELECT * FROM factura WHERE id = ?", (factura_id,)).fetchone())
+    c = _cliente(conn, o["cliente_id"])
+    coche = dict(conn.execute("SELECT marca, modelo, matricula FROM vehiculo WHERE id = ?",
+                              (o["vehiculo_id"],)).fetchone())
+    coche["km"] = o["km_entrada"]
+    ocultas = ocultas_taller.para_factura(conn, o["id"])
+    procs = list(procedencias(conn, o["id"]).values())
+    conformidad = pt.puede_trabajar(conn, o["id"])[1].rstrip(".")
+    piezas, quien_piezas = comun["piezas"], comun["quien_piezas"]
+    doc = componer(emisor, f, dict(o), coche, dest["destinatario_nombre"] or _nombre(c), detalle, ocultas, procs,
+                   piezas, quien_piezas, pt._persona(conn, persona_id), conformidad, siniestro, esta)
+    notas = {"ocultas_no_aceptadas": [a["texto"] for a in ocultas], "procedencias": [p["texto"] for p in procs],
+             "piezas_sustituidas": PIEZAS_SUSTITUIDAS[piezas].format(quien=quien_piezas),
+             "conformidad": f"Conformidad del cliente: {conformidad} (RD 1457/1986, art. 14.5).",
+             "subtotales": _subtotales(detalle), "siniestro": siniestro or []}
+    conn.execute(
+        "INSERT INTO orden_factura (factura_id, orden_id, piezas_sustituidas, piezas_quien, notas, documento,"
+        " documento_sha256, firma_taller_png, firma_taller_sha256, persona_id, creado)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (factura_id, o["id"], piezas, quien_piezas, json.dumps(notas, ensure_ascii=False), doc,
+         huella(doc.encode("utf-8")), comun["firma"], huella(comun["firma"]), persona_id,
+         momento.isoformat(timespec="seconds")))
+    return factura_id
 
 
 def verificar(conn: sqlite3.Connection, factura_id: int) -> bool:
@@ -539,7 +618,10 @@ def de_factura(conn: sqlite3.Connection, factura_id: int) -> dict | None:
     if f["rectifica_id"]:
         return {**base, "es_rectificativa": True}
     notas = json.loads(x["notas"])
+    sx = conn.execute("SELECT para, forma FROM siniestro_factura WHERE factura_id = ?", (factura_id,)).fetchone()
+    notas.setdefault("siniestro", [])
     return {**base, "es_rectificativa": False, **notas, "piezas": x["piezas_sustituidas"],
+            "siniestro_para": sx["para"] if sx else None,
             "firmada_por": pt._persona(conn, x["persona_id"]), "firmada_en": x["creado"],
             "firma_taller": "data:image/png;base64," + base64.b64encode(x["firma_taller_png"]).decode(),
             "documento": x["documento"], "documento_sha256": x["documento_sha256"],
@@ -554,5 +636,9 @@ def de_orden(conn: sqlite3.Connection, orden_id: int, ahora: datetime | None = N
         " (SELECT r.codigo FROM factura r WHERE r.rectifica_id = f.id) AS rectificada_por"
         " FROM orden_factura x JOIN factura f ON f.id = x.factura_id WHERE x.orden_id = ? ORDER BY f.id",
         (orden_id,))]
+    for f in todas:  # T12: en un siniestro con dos facturas, para quién es cada una
+        x = conn.execute("SELECT para FROM siniestro_factura WHERE factura_id = ?", (f["id"],)).fetchone()
+        f["para"] = x["para"] if x else None
     return {"vigente": next((f for f in todas if v and f["id"] == v["id"]), None), "facturas": todas,
+            "vigentes": [f for f in todas if not f["rectificada_por"]],
             "borrador": None if v else borrador(conn, orden_id, ahora)}

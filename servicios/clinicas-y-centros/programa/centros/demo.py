@@ -1417,7 +1417,7 @@ def _demo_taller(conn: sqlite3.Connection, rnd, ahora: datetime, perfil=None, ca
 
         libres = [c for c in coches if c not in (coches[1], coches[3], coches[5], coches[8]) and conn.execute(
             "SELECT matricula IS NOT NULL FROM vehiculo WHERE id = ?", (c,)).fetchone()[0]]
-        _demo_ordenes(conn, rnd, ahora, perfil, libres[:6], carpeta_archivos)
+        _demo_ordenes(conn, rnd, ahora, perfil, libres[:7], carpeta_archivos)
         _demo_recepciones(conn, rnd, ahora, perfil, carpeta_archivos, recepcion, [coches[1], coches[8]])
 
 
@@ -1550,7 +1550,10 @@ def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches
     El coche que vuelve ayer trae un trabajo en garantía a 0 € de su reparación anterior; el que
     espera piezas tiene una avería oculta aceptada por teléfono; el que está en el taller, una que el cliente no
     acepta y otra recién encontrada, sin avisar, con la cuenta atrás de 48 horas corriendo (art. 14.6). Avisos al
-    cliente para decidir y para recoger; el que no aceptó tarda una semana en recogerlo y se propone su estancia."""
+    cliente para decidir y para recoger; el que no aceptó tarda una semana en recogerlo y se propone su estancia.
+
+    T12: dos aseguradoras inventadas y dos siniestros: el coche en el taller, a la espera del perito, y un golpe de
+    chapa listo con la valoración (285 €) y la franquicia (150 €); no cubre toda la reparación aceptada."""
     import base64
 
     from . import (
@@ -1760,6 +1763,46 @@ def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches
     lleva(oid, jefe, cuando + timedelta(minutes=8))
     orden_taller.cambiar_estado(conn, oid, "listo", mecanico, momento=cuando + timedelta(hours=2))
     orden_taller.entregar(conn, oid, recep, nombre(oid), firma(970 + oid), momento=cuando + timedelta(hours=6))
+
+    # T12: dos siniestros con su aseguradora (inventadas). El 3 (en el taller) espera todavía la valoración;
+    # el 7 es un golpe de chapa listo con la valoración del perito y la franquicia. Cómo se factura queda «sin decidir»
+    # (lo dice el asesor fiscal): el reparto se ve y la factura espera.
+    from . import siniestro_taller
+
+    uno = siniestro_taller.crear_aseguradora(conn, "Seguros Inventados Uno", jefe, nif="A00000033",
+                                             direccion="Calle Ficticia 30, 28000 Ciudad Demo", telefono="600000301",
+                                             email="siniestros@seguros-uno.invalid",
+                                             nota="Aseguradora de ejemplo (inventada)", momento=momento(30, 9))
+    dos = siniestro_taller.crear_aseguradora(conn, "Aseguradora Ficticia Dos", jefe, nif="A00000044",
+                                             direccion="Avenida Inventada 4, 28000 Ciudad Demo",
+                                             nota="Aseguradora de ejemplo (inventada)", momento=momento(30, 9))
+    tercera = conn.execute("SELECT o.id, o.entrada FROM orden o WHERE o.vehiculo_id = ? ORDER BY o.id DESC",
+                           (coches[2],)).fetchone()
+    siniestro_taller.abrir(conn, tercera["id"], recep, dos, "AFD-2026-00417", poliza="POL-INV-2210",
+                           perito_nombre="Perito Ejemplo Dos", perito_empresa="Peritaciones Inventadas",
+                           nota="El perito pasa a verlo", momento=datetime.fromisoformat(tercera["entrada"])
+                           + timedelta(minutes=40))
+    if len(coches) > 6:
+        c7, cuando = coches[6], momento(3, 9, 30)
+        oid = abre(c7, cuando, "Golpe en la puerta trasera al aparcar", 2)
+        siniestro_taller.abrir(conn, oid, recep, uno, "SIU-26-118204", poliza="POL-INV-0091",
+                               fecha_siniestro=(cuando.date() - timedelta(days=2)).isoformat(),
+                               perito_nombre="Perito Ejemplo Uno", perito_empresa="Peritaciones Inventadas",
+                               perito_telefono="600000302", perito_email="perito-uno@peritaciones.invalid",
+                               momento=cuando + timedelta(minutes=10))
+        chapa = presupuesto_taller.anadir_trabajo(conn, oid, recep, descripcion="Desmontar, reparar y pintar la puerta"
+                                                  " trasera", mano_obra_decimas=60, precio_unit_cent=27000,
+                                                  momento=cuando + timedelta(minutes=15))
+        moldura = escrita(oid, cuando + timedelta(minutes=15), "Moldura de la puerta trasera", 4890)
+        acepta(presupuesta(oid, cuando + timedelta(minutes=20), 2, entrega=3), oid, cuando + timedelta(minutes=30),
+               [chapa, moldura])
+        siniestro_taller.valorar(conn, oid, recep, 28500, 15000, fecha=(cuando + timedelta(days=1)).date().isoformat(),
+                                 referencia="INF-PI-5521", nota="Valoración por fotos; la moldura no la cubre entera",
+                                 momento=cuando + timedelta(days=1, hours=1))
+        lleva(oid, otro, cuando + timedelta(days=1, hours=2))
+        mecanico_taller.empezar(conn, chapa, otro, momento=cuando + timedelta(days=1, hours=2, minutes=10))
+        mecanico_taller.terminar(conn, chapa, otro, momento=cuando + timedelta(days=1, hours=8))
+        orden_taller.cambiar_estado(conn, oid, "listo", mecanico, momento=min(cuando + timedelta(days=2), ahora))
 
 
 def _demo_veterinaria(conn: sqlite3.Connection, rnd, ahora: datetime) -> None:

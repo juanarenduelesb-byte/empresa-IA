@@ -1308,6 +1308,32 @@ _MOTIVOS_VALIDACION = {
 }
 
 
+def _sin_cent(x):
+    """Copia de `x` sin ninguna clave de importe (las que acaban en `_cent`), a cualquier profundidad."""
+    if isinstance(x, dict):
+        return {k: _sin_cent(v) for k, v in x.items() if not k.endswith("_cent")}
+    if isinstance(x, list):
+        return [_sin_cent(v) for v in x]
+    return x
+
+
+def _orden_sin_importes(r: dict) -> dict:
+    """La orden del taller para el mecánico (T16, F2 de la auditoría del Taller): sin cliente ni importes.
+
+    TA15 y TP1 dicen que el mecánico trabaja sin clientes ni importes, como en «Mi trabajo» (T7) y «Hoy» (T14); la
+    orden entera se los daba (nombre, teléfono, precios, total aceptado y borrador de la factura). Se quitan aquí, en
+    la API, y no solo en la pantalla."""
+    r = _sin_cent(r)
+    r["cliente"] = {"id": r["cliente"]["id"]} if r.get("cliente") else None
+    r["factura"] = None
+    for o in r.get("ocultas") or []:  # el texto del aviso al cliente lleva su nombre y el importe
+        o["aviso_texto"] = o["respuesta_quien"] = None
+    if r.get("entrega"):
+        r["entrega"] = {k: v for k, v in r["entrega"].items() if k not in ("recoge_nombre", "identificacion")}
+    r["sin_importes"] = True
+    return r
+
+
 def explica_validacion(errores: list[dict]) -> str:
     """«Revisa los datos: nombre falta; precio_cent tiene que ser un número entero.» Sin repetir el mismo campo."""
     partes: list[str] = []
@@ -1412,6 +1438,15 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def gestion(s: Sesion) -> None:
         if s.rol not in ROLES_GESTION:
             raise Prohibido("Esto lo hace recepción o quien administra el centro.")
+
+    def es_mecanico_taller(s: Sesion) -> bool:
+        """T16 (F2 de la auditoría): en el taller, el mecánico no ve clientes ni importes (TA15, TP1)."""
+        p = estado.perfil()
+        return p is not None and "ordenes" in p.modulos and s.rol not in ROLES_GESTION
+
+    def sin_mecanico(s: Sesion) -> None:
+        if es_mecanico_taller(s):
+            raise Prohibido("En el taller, los clientes y la caja los llevan recepción y el jefe de taller.")
 
     def carpeta() -> Path:
         if carpeta_archivos is None:
@@ -1812,8 +1847,13 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             # El mecánico no ve importes ni cobros (T7): fuera la caja y lo que queda por cobrar.
             for clave in ("caja", "caja_anterior", "sin_cobrar", "sin_cobrar_anteriores"):
                 salida[clave] = None
+            # Ni clientes (T16, F2 de la auditoría): las citas sin nombre ni teléfono y sin cumpleaños; la agenda
+            # del taller le sirve para saber qué entra y a qué hora, no a quién llamar.
             for c in salida["citas"]:
-                c.pop("precio_cent", None)
+                for clave in ("precio_cent", "telefono", "avisos"):
+                    c.pop(clave, None)
+                c["cliente"] = "Cita"
+            salida["cumpleanos"] = []
         return salida
 
     @app.get("/api/hueco")
@@ -1837,6 +1877,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.get("/api/clientes")
     def lista_clientes(s: Ses, conn: Conn, q: str = ""):
+        sin_mecanico(s)
         lista = clientes.buscar(conn, q[:60])
         p = estado.perfil()
         if p is not None and "vehiculos" in p.modulos:  # taller: también por matrícula o bastidor (T2, TA10)
@@ -1873,6 +1914,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.get("/api/clientes/{cliente_id}")
     def ficha(cliente_id: int, s: Ses, conn: Conn):
+        sin_mecanico(s)
         fila = conn.execute("SELECT * FROM cliente WHERE id = ?", (cliente_id,)).fetchone()
         if not fila:
             raise NoEncontrado(f"No existe el cliente {cliente_id}.")
@@ -1960,6 +2002,14 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.post("/api/cobros", status_code=201)
     def cobrar(datos: Cobro, s: Ses, conn: Conn):
         """Cobra y, si se pide, emite la factura del ticket en la misma operación: o las dos cosas o ninguna."""
+        sin_mecanico(s)
+        p = estado.perfil()
+        if p is not None and "ordenes" in p.modulos and any(ln.tipo != "producto" for ln in datos.lineas):
+            # T16 (F5 de la auditoría): en el taller la mano de obra no se cobra con un ticket de caja, sin
+            # presupuesto, resguardo ni factura desglosada (RD 1457/1986, arts. 14 y 15.1): va en la factura de la
+            # orden. En la caja solo se venden productos (venta de mostrador) y no hay bonos.
+            raise DatoNoValido("En el taller, los trabajos se cobran en la factura de su orden (art. 15.1). "
+                               "En la caja solo se venden productos.")
         lineas = [caja.Linea(**ln.model_dump()) for ln in datos.lineas]
         pagos = [caja.Pago(**p.model_dump()) for p in datos.pagos]
         f = datos.factura
@@ -3586,6 +3636,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                 "numero", "aseguradora", "perito_nombre", "perito_empresa", "perito_telefono")}}
             if (r.get("factura") or {}).get("borrador"):
                 r["factura"]["borrador"]["siniestro"] = None
+        if es_mecanico_taller(s):
+            r = _orden_sin_importes(r)
         return r
 
     @app.get("/api/ordenes/{orden_id}")

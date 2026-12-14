@@ -355,8 +355,12 @@ def resumen_dia(conn: sqlite3.Connection, dia: str) -> dict:
         por_forma[fila["forma"]] = por_forma.get(fila["forma"], 0) + fila["s"]
         taller["cobros"] += fila["n"]
         taller["importe_cent"] += fila["s"]
+    # T16 (F1 de la auditoría del Taller): `total_cent` es solo lo de los tickets; lo que entró de verdad en la caja ese
+    # día (tickets, recibos devueltos y facturas del taller) es `cobrado_cent`, la suma de las formas de pago. Es lo
+    # que enseñan la cabecera de Caja, el cierre y su impresión.
     return {"tickets": t["n"], "total_cent": t["total"], "por_forma": por_forma, "anulados": a["n"],
-            "anulado_cent": a["total"], "recibos_devueltos_cobrados": deudas, "facturas_taller_cobradas": taller}
+            "anulado_cent": a["total"], "recibos_devueltos_cobrados": deudas, "facturas_taller_cobradas": taller,
+            "cobrado_cent": sum(por_forma.values())}
 
 
 def ultimo_dia_con_cobros(conn: sqlite3.Connection, antes_de: str) -> dict | None:
@@ -408,7 +412,7 @@ def cerrar_caja(
             "INSERT INTO cierre_caja (fecha, tickets, total_cent, por_forma, fondo_inicial_cent,"
             " efectivo_esperado_cent, efectivo_contado_cent, diferencia_cent, cerrado_por, cerrado_en)"
             " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (dia, r["tickets"], r["total_cent"], json.dumps(r["por_forma"]), fondo_inicial_cent, esperado,
+            (dia, r["tickets"], r["cobrado_cent"], json.dumps(r["por_forma"]), fondo_inicial_cent, esperado,
              efectivo_contado_cent, cierre["diferencia_cent"], cerrado_por,
              datetime.now().isoformat(timespec="seconds")),
         )

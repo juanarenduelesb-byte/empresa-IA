@@ -1398,6 +1398,8 @@ def _demo_taller(conn: sqlite3.Connection, rnd, ahora: datetime, perfil=None, ca
             # El coche no puede ser de un año posterior al siguiente de su alta (vehiculos.py): en enero la demo
             # fallaba con los de un año (repaso T14).
             anio = min(anio, alta.year + 1)
+            if modelo == "Model 3":  # T16 (F12 de la auditoría): en Europa se entrega desde 2019; no hay de 2015
+                anio = max(anio, min(2019, alta.year + 1))
             vid = vehiculos.crear(conn, cl, {
                 "matricula": matricula_demo(n) if n % 13 else None,
                 "bastidor": f"DEMO{n:013d}" if n % 3 or not n % 13 else None,

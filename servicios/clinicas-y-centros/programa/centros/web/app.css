@@ -1758,3 +1758,8 @@ dl.reparto-siniestro dt { color: var(--suave); } dl.reparto-siniestro dd { margi
 .hoy aside .fila-coche-hoy { grid-template-columns: auto minmax(0, 1fr); }
 .hoy aside .fila-coche-hoy .datos-coche:first-child { grid-column: 1 / -1; }
 .hoy aside .fila-coche-hoy .avisos-coche { grid-column: 1 / -1; justify-content: flex-start; max-width: none; }
+
+/* T16 (F16 de la auditoría del Taller): el campo de foto va dentro de un botón del programa. */
+.boton-archivo { position: relative; cursor: pointer; }
+.boton-archivo .oculto-archivo { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.aviso-entrega ul { margin: 0.4rem 0; padding-left: 1.2rem; }

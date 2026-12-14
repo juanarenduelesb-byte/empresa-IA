@@ -398,7 +398,11 @@ def test_api_acepta_por_partes_mueve_el_trabajo_y_entrega(monkeypatch, tmp_path)
     assert http.post(f"/api/ordenes/{oid}/estado", headers=cab["profesional"],
                      json={"hasta": "anulada", "nota": "Lo que sea"}).status_code == 403
     v = http.get(f"/api/ordenes/{oid}", headers=cab["profesional"]).json()
-    assert v["puede_entregarse"] and v["deposito"]["tipo"] == "presupuesto" and v["aceptado_cent"] == 12580
+    assert v["puede_entregarse"] and v["deposito"]["tipo"] == "presupuesto"
+    # T16 (F2 de la auditoría): el importe aceptado lo ve recepción; el mecánico, sin importes (TA15).
+    assert "aceptado_cent" not in v
+    v = http.get(f"/api/ordenes/{oid}", headers=cab["recepcion"]).json()
+    assert v["puede_entregarse"] and v["aceptado_cent"] == 12580
     r = http.post(f"/api/ordenes/{oid}/entrega", headers=cab["recepcion"],
                   json={"recoge_nombre": "Cliente Inventado", "firma_png_base64": FIRMA_CLIENTE})
     assert r.status_code == 201, r.text

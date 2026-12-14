@@ -289,8 +289,8 @@ def ver(conn: sqlite3.Connection, orden_id: int, dia=None, con_costes: bool = Fa
         x["desde_texto"] = vehiculos.ESTADOS_ORDEN.get(x["desde"], x["desde"])
         x["hasta_texto"] = vehiculos.ESTADOS_ORDEN[x["hasta"]]
     trabajos = [dict(f) for f in conn.execute(
-        "SELECT id, tipo, descripcion, cantidad, mano_obra_decimas, precio_unit_cent, precio_cent, estado, rechazo"
-        " FROM orden_trabajo WHERE orden_id = ? ORDER BY id", (orden_id,))]
+        "SELECT id, tipo, descripcion, cantidad, mano_obra_decimas, precio_unit_cent, precio_cent, estado, rechazo,"
+        " terminado_en FROM orden_trabajo WHERE orden_id = ? ORDER BY id", (orden_id,))]
     entregable, motivo_entrega, sin_reparar = puede_entregarse(conn, orden_id, dia)
     trabajar, motivo_trabajar = pt.puede_trabajar(conn, orden_id)
     e = conn.execute("SELECT sin_reparar, acredita, deposito_numero, identificacion, recoge_nombre, recoge_autorizado,"
@@ -299,6 +299,10 @@ def ver(conn: sqlite3.Connection, orden_id: int, dia=None, con_costes: bool = Fa
     return {
         "orden": o, "vehiculo": v, "cliente": cl, "historia": historia, "trabajos": trabajos,
         "aceptado_cent": sum(t["precio_cent"] for t in trabajos if t["estado"] == "aceptado"),
+        # T16 (F6 de la auditoría): la mano de obra aceptada que nadie ha dado por terminada. «Está listo» la avisa y
+        # pide confirmación (no bloquea: el jefe de taller puede haberla hecho sin el reloj).
+        "sin_terminar": [t["descripcion"] for t in trabajos if t["estado"] == "aceptado" and t["tipo"] == "mano_obra"
+                         and not t["terminado_en"]],
         "recepcion_firmada": bool(r and r["firmado_en"]), "con_recepcion": bool(r),
         "puede_trabajar": trabajar, "motivo_trabajar": motivo_trabajar,
         "deposito": pt.deposito(conn, orden_id),

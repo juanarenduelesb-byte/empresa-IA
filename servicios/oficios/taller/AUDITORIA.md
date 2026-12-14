@@ -1,6 +1,6 @@
 # Auditoría del Taller (T15, 14/12/2026)
 
-Recorrido de un día con la demo del Taller (todo inventado) como jefe de taller, mecánico y recepción, y la recepción de un coche de un cliente nuevo medida (TP2 y TP4 de [TERMINADO.md](../TERMINADO.md#taller-talleres-mecánicos)). **Aquí solo se apunta; los arreglos son de T16.** Lista de terminado y guía: [TERMINADO.md](../TERMINADO.md), [GUIA.md](GUIA.md).
+Recorrido de un día con la demo del Taller (todo inventado) como jefe de taller, mecánico y recepción, y la recepción de un coche de un cliente nuevo medida (TP2 y TP4 de [TERMINADO.md](../TERMINADO.md#taller-talleres-mecánicos)). Los fallos se apuntaron en T15; lo que arregló T16 está en [Arreglos de T16](#arreglos-de-t16-14122026). Lista de terminado y guía: [TERMINADO.md](../TERMINADO.md), [GUIA.md](GUIA.md).
 
 ## Cómo se hizo
 - Demo recién arrancada (`python3 -m centros --demo --sector taller`), una vez en 1440×900 y otra en 820×1180 (tablet), con el mismo guion: [auditoria/recorrido.py](auditoria/recorrido.py) (Playwright y Chrome, la herramienta de capturas de [ESTILO.md](../../clinicas-y-centros/ESTILO.md); no es una prueba de CI ni una dependencia del programa).
@@ -56,6 +56,29 @@ Importancia: **alta** (dinero, datos o ley), **media** (el taller lo notaría el
 | F14 | Baja | El documento de la aceptación solo enseña una huella («Huella del texto», que es la del presupuesto); la de la aceptación no se ve | `t15-tp2-9-aceptado` | Enseñar las dos |
 | F15 | Baja | Recambios: «pedida hace 0 días» | `t15-j-recambios` | «Pedida hoy» |
 | F16 | Baja | Campo de foto del navegador sin estilo («Choose File», en el idioma del navegador) y fechas del navegador en el resguardo y el pedido, distintas del selector del resto | `t15-tp2-5-fotos-y-firma`, `t15-j-pedir` | Botón «Hacer foto» con el estilo de ESTILO.md y el selector de fecha común |
+
+## Arreglos de T16 (14/12/2026)
+
+Pruebas en `tests/centros/test_taller_t16.py` (con la API) y capturas `t16-*` en 1440 y 820 en [docs/informes/capturas/2026-12-14/](../../../docs/informes/capturas/2026-12-14/) sobre la demo recién arrancada, sin errores en la consola ni páginas más anchas que la pantalla. ✔ arreglado, ◐ en parte, ✘ sin tocar.
+
+| # | Estado | Qué se ha hecho | Qué queda |
+|---|---|---|---|
+| F1 | ✔ | `caja.resumen_dia` trae `cobrado_cent` (la suma de las formas de pago: tickets, recibos devueltos y cobros de facturas del taller). Lo usan la cabecera de Caja, el cierre (y lo que guarda), su impresión y «Cobrado hoy» de «Hoy», con «Incluye N cobros de facturas del taller» (`t16-r-caja-cierre`: 76,80 € con 0 tickets). Arregla también los recibos devueltos de Fit | — |
+| F2 | ✔ | La API da la orden al mecánico sin cliente (solo su número de ficha) ni ningún importe (ninguna clave `_cent`), sin factura ni texto del aviso al cliente; `/api/clientes`, la ficha y `/api/cobros` le dan 403 en el taller; su «Hoy» trae las citas sin nombre ni teléfono y sin cumpleaños. En la web, sin Clientes, Caja ni buscador (`t16-m-hoy`, `t16-m-orden`). En los demás sectores, igual que antes (prueba) | La pestaña Agenda sigue enseñando los nombres al mecánico |
+| F3 | ✔ | «Entregar el coche» sin factura o con algo por cobrar pide confirmación («¿Entregar … así?», con lo que falta) y lo repite en la entrega; no bloquea (`t16-r-entrega-sin-factura-aviso`, `t16-r-entrega-sin-factura`). Lo que debe la aseguradora se dice aparte | — |
+| F4 | ◐ | En el taller la cita ya no tiene «Cobrar» (ni en la agenda ni en «Hoy»); en su lugar, «Recibir el coche» abre la ficha del cliente con sus coches. La ficha del cliente no tiene «Cobrar» | Cita con su coche; «Recibir un coche» en «Hoy» y «Taller» |
+| F5 | ✔ | En el taller la caja solo vende productos: la API rechaza servicios y bonos (arts. 14 y 15.1, citado en código y prueba) y la web solo enseña productos, con la explicación | La demo sigue teniendo tickets de citas en el historial (de antes de T16) |
+| F6 | ✔ | La orden trae `sin_terminar` (mano de obra aceptada sin terminar en «Mi trabajo») y «Está listo» pide confirmación si hay alguna | — |
+| F7 | ◐ | Los kilómetros apuntados hoy al dar de alta el coche vienen puestos al recibirlo | El domicilio del cliente se sigue pidiendo en el presupuesto y en el resguardo |
+| F8 | ✔ | «El resto, bien (N)» marca de una vez los puntos sin tocar; cada uno se cambia después con su botón. en TP2, la inspección pasa de 27 a unos 7 toques y el total de 58 a unos 38 (contados, no medidos) | — |
+| F9 | ◐ | Taller sin «Fecha de nacimiento» ni «alergias» en el cliente nuevo; consentimientos, Informes («Cómo va el taller») y Gestión («textos del taller») con palabras de taller; Caja sin bonos | «Hoy» del mecánico con «Citas de hoy · N hechas» y «Ha llegado» |
+| F10 | ✔ | Quitado «el cobro de la factura todavía no está» del pie de la orden | — |
+| F11 | ✘ | — | Anclar las horas de la demo al horario del taller |
+| F12 | ◐ | El Tesla Model 3 de la demo ya no es anterior a 2019 (si el alta del cliente lo permite) | Siniestro en una revisión de ITV; existencias del almacén |
+| F13 | ✔ | El teléfono de la cabecera de la orden, con espacios como en el resto | — |
+| F14 | ✘ | — | Enseñar la huella de la aceptación |
+| F15 | ✔ | «Pedida hoy» y «pedida ayer» en vez de «hace 0 días» | — |
+| F16 | ◐ | La foto, con un botón «Hacer o elegir foto» del programa y el nombre de la foto elegida | Las fechas del navegador del resguardo y del pedido |
 
 ## Lo que queda fuera
 - Que lo mire un dueño de taller (TP5): socios.

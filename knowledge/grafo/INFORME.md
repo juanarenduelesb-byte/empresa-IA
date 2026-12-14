@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 6591 nodos: seccion 5706, documento 489, fuente 153, habilidad 65, decision 53, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 10486 relaciones: 60 % EXTRACTADAS (escritas en la fuente), 37 % INFERIDAS (temas compartidos, con puntuación) y 258 AMBIGUAS (para revisar).
+- 6599 nodos: seccion 5713, documento 490, fuente 153, habilidad 65, decision 53, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 10512 relaciones: 60 % EXTRACTADAS (escritas en la fuente), 37 % INFERIDAS (temas compartidos, con puntuación) y 258 AMBIGUAS (para revisar).
 - 16 comunidades de temas.
 
 ## Nodos centrales
@@ -14,7 +14,7 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 Lo que más cosas conecta. Si cambia, cambia mucho.
 
 1. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 276 conexiones
-2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 233 conexiones
+2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 234 conexiones
 3. **Registro de decisiones** (`DECISIONS.md`) · 199 conexiones
 4. **Índice del conocimiento de Varios** (`knowledge/INDEX.md`) · 125 conexiones
 5. **Fase 1 del mandato de agentes · Informe de cierre** (`docs/34-fase1-informe.md`) · 102 conexiones
@@ -30,16 +30,16 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
-- **Registro de fuentes** · intermediación 0.129 · une la comunidad 1 con 0, 3, 4, 5, 6, 7
-- **Trabajo nocturno de Claude** · intermediación 0.081 · une la comunidad 0 con 1, 3, 4, 5, 6, 7
-- **Registro de decisiones** · intermediación 0.058 · une la comunidad 0 con 1, 3, 4, 5, 6, 7
-- **Habilidades de los agentes** · intermediación 0.041 · une la comunidad 3 con 0, 1, 2, 4, 5, 6
+- **Registro de fuentes** · intermediación 0.133 · une la comunidad 1 con 0, 3, 4, 5, 6, 7
+- **Trabajo nocturno de Claude** · intermediación 0.078 · une la comunidad 0 con 1, 3, 4, 5, 6, 7
+- **Registro de decisiones** · intermediación 0.056 · une la comunidad 0 con 1, 3, 4, 5, 6, 7
+- **Habilidades de los agentes** · intermediación 0.039 · une la comunidad 3 con 0, 1, 2, 4, 5, 6
 - **L2 (puerta técnica)** · intermediación 0.016 · une la comunidad 12 con 0, 1, 3, 4, 5, 6
+- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.014 · une la comunidad 8 con 0, 1, 3, 4, 5, 6
 - **Índice del conocimiento de Varios** · intermediación 0.014 · une la comunidad 4 con 0, 1, 3, 5, 6, 7
-- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.013 · une la comunidad 8 con 0, 1, 3, 4, 5, 6
+- **Estudios** · intermediación 0.013 · une la comunidad 8 con 0, 1, 3, 4, 5, 6
 - **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.013 · une la comunidad 10 con 0, 1, 3, 4, 5, 8
 - **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.013 · une la comunidad 7 con 0, 1, 3, 4, 5, 8
-- **Estudios** · intermediación 0.012 · une la comunidad 8 con 0, 1, 3, 4, 5, 6
 
 ## Conexiones sorprendentes
 
@@ -50,21 +50,21 @@ Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlaza
 - `docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md` › 4.1 Reintentos y operaciones duplicadas  ↔  `processes/catalog/P22-gestion-de-errores-y-reintentos.md` › 9. Entradas y salidas de cada tarea  [INFERIDA 0.85]
 - `docs/informes/2026-12-03.md` › 5. Qué falta para poder vender el programa  ↔  `servicios/01-por-donde-empezar.md` › Lo que no se puede hacer en una noche: vender  [INFERIDA 0.85]
 - `docs/informes/2026-12-04.md` › 6. Qué falta para poder vender el programa  ↔  `servicios/01-por-donde-empezar.md` › Lo que no se puede hacer en una noche: vender  [INFERIDA 0.85]
-- `governance/legal/borradores/06-politica-uso-ia.md` › 8. Alfabetización en IA (art. 4)  ↔  `knowledge/fuentes/registro.md` › RIA-ART4-ALFABETIZACION  [INFERIDA 0.85]
 - `knowledge/plantillas/entregables/02-informe-diagnostico.md` › 3.5 Riesgo  ↔  `processes/templates/proceso-cliente.md` › 4. Riesgo  [INFERIDA 0.85]
 - `docs/21-trabajo-nocturno.md` › Registro  ↔  `web/varios/README.md` › Repaso de la última tanda web (10/12, 04:20)  [INFERIDA 0.85]
 - `docs/26-web-clientes.md` › 4. Requisitos legales de la web  ↔  `knowledge/fuentes/registro.md` › LSSI-34-2002  [INFERIDA 0.85]
 - `docs/28-auditoria-agentes.md` › Criterio  ↔  `knowledge/fuentes/registro.md` › ANTHROPIC-AGENTES  [INFERIDA 0.85]
+- `docs/29-autonomia.md` › Niveles  ↔  `knowledge/fuentes/registro.md` › KNIGHT-NIVELES-AUTONOMIA  [INFERIDA 0.85]
 
 ## Comunidades
 
 ### 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones
 
-Cohesión 0.08 · 134 nodos: Trabajo nocturno de Claude; Registro de decisiones; Programa de Clínicas y centros; Plan de noches: los 17 programas del catálogo, familia a familia; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Base de datos (D-023, propuesta); Lista de terminado: Oficios (y 126 más)
+Cohesión 0.09 · 132 nodos: Trabajo nocturno de Claude; Registro de decisiones; Programa de Clínicas y centros; Plan de noches: los 17 programas del catálogo, familia a familia; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Lista de terminado: Oficios; Base de datos (D-023, propuesta) (y 124 más)
 
 ### 1 · knowledge/sectores · Registro de fuentes y Legal y privacidad
 
-Cohesión 0.06 · 104 nodos: Registro de fuentes; Legal y privacidad; Coordinación sectorial y seguros; Responsable de cumplimiento normativo; Experto en sanidad privada; Especialista legal y privacidad; Experto en servicios financieros no bancarios; Catálogo de excepciones al abrir un siniestro (y 96 más)
+Cohesión 0.06 · 107 nodos: Registro de fuentes; Legal y privacidad; Coordinación sectorial y seguros; Responsable de cumplimiento normativo; Experto en sanidad privada; Especialista legal y privacidad; Experto en servicios financieros no bancarios; Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO (y 99 más)
 
 ### 2 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
@@ -80,7 +80,7 @@ Cohesión 0.19 · 73 nodos: Auditoría de agentes y habilidades frente a los pro
 
 ### 5 · claude/habilidades · Backend y Especialista en ciberseguridad
 
-Cohesión 0.08 · 62 nodos: Backend; Especialista en ciberseguridad; Arquitecto técnico; Plataforma y operaciones; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones; Arquitecto de datos e IA (y 54 más)
+Cohesión 0.08 · 63 nodos: Backend; Especialista en ciberseguridad; Arquitecto técnico; Plataforma y operaciones; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones; Arquitecto de datos e IA (y 55 más)
 
 ### 6 · knowledge/agentes · Director financiero y Experto en asesorías, gestorías y despachos
 
@@ -108,7 +108,7 @@ Cohesión 0.2 · 25 nodos: Objeciones: qué hay detrás y cómo responder sin pr
 
 ### 12 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
-Cohesión 0.22 · 24 nodos: Acta de protección de la IA y examen de 50 casos; L2 (puerta técnica); Conversaciones con IA y evaluación; Reunión: IA y evaluación y Seguridad; 17 · Cerebro, conocimiento y procesos: auditoría e informe; Conversaciones con CEO digital; Conversaciones con Registro de decisiones; Conversaciones con Plan y seguimiento (y 16 más)
+Cohesión 0.23 · 23 nodos: Acta de protección de la IA y examen de 50 casos; L2 (puerta técnica); Conversaciones con IA y evaluación; Reunión: IA y evaluación y Seguridad; 17 · Cerebro, conocimiento y procesos: auditoría e informe; Conversaciones con CEO digital; Conversaciones con Registro de decisiones; Conversaciones con Plan y seguimiento (y 15 más)
 
 ### 13 · claude/habilidades · CEO digital y CEO digital
 
@@ -146,11 +146,11 @@ Cohesión 0.23 · 13 nodos: Diseño y experiencia; Diseñador de producto y expe
 _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 
 - **¿Por qué «Registro de fuentes» conecta la comunidad 1 con las comunidades 0, 3, 4, 5?**
-  _Intermediación alta (0.129): es un puente entre temas._
+  _Intermediación alta (0.133): es un puente entre temas._
 - **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 0 con las comunidades 1, 3, 4, 5?**
-  _Intermediación alta (0.081): es un puente entre temas._
+  _Intermediación alta (0.078): es un puente entre temas._
 - **¿Por qué «Registro de decisiones» conecta la comunidad 0 con las comunidades 1, 3, 4, 5?**
-  _Intermediación alta (0.058): es un puente entre temas._
+  _Intermediación alta (0.056): es un puente entre temas._
 - **¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._
 - **¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 26 secciones.**

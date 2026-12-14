@@ -38,8 +38,8 @@ Cuando Juan dice «lanza la noche», Claude:
 | A | — | Cuando lleguen el XSD de SEPA y los PDF de la AEAT: subirlos y ejecutar el comando de su README | Pendiente de Juan |
 | B · Oficios | 8 | Taller I: base del taller (vehículos, recepción, presupuesto y orden) | Hecha a medias (lanzada el 11/12; 4 de 5: T1 a T4 hechas, **T5 sin empezar**: TA1 y TA8 en ✘; TA6 y TA11 en ✔, TA2, TA7 y TA10 en ◐; el kit V1 también; [informe](../docs/informes/2026-12-12.md)). T5 se hizo en la noche 9 |
 | B | 9 | Taller II: tablero, mecánico, recambios, averías ocultas y garantía | Hecha a medias (lanzada el 13/12 con T5; 5 de 5, T5 a T9, y V2 a V4 y H1 a H3; TA1, TA7, TA8 y TA15 en ✔; **TA9, TA13, TA14 y TA16 ◐** hasta leer en el BOE los arts. 9, 15 y 16 del RD 1457/1986; TA1 a TA16: 6 ✔, 6 ◐, 4 ✘; [informe](../docs/informes/2026-12-13.md)) |
-| B | 10 | Taller III: siniestros, factura desglosada, avisos, informes y demo | Planificada |
-| B | 11 | Auditoría del Taller hasta el ✔ | Planificada |
+| B | 10 | Taller III: siniestros, factura desglosada, avisos, informes y demo | Hecha (lanzada el 14/12; 5 de 5, T10 a T14, y L1 de Hostelería; TA9, TA12, TA13, TA14, TA16, TA4, TP1 y TP3 en ✔; **TA3 ◐** hasta que conteste el asesor y **TA5 ◐** como centros; [informe](../docs/informes/2026-12-14.md)) |
+| B | 11 | Auditoría del Taller hasta el ✔ | Hecha a medias (lanzada el 14/12; 2 de 2, T15 y T16; 16 fallos, los altos arreglados salvo F4 a medias; TA1 a TA16: 12 ✔, 4 ◐ (TA2, TA3, TA5, TA10), 0 ✘; TP2 y TP4 ◐, TP5 ✘ para los socios; [informe](../docs/informes/2026-12-14.md)) |
 | B | 12 en adelante | Reformas, Alojamientos y Concesionario, en ese orden (D-051, aprobada; [lista](oficios/TERMINADO.md)) | A grandes rasgos; se detallan al cerrar el Taller |
 | Hostelería | I a V (sin número) | Carta con alérgenos, APPCC, escandallo y compras, personal y sala, «Hoy» y auditoría ([plan](#fase-hostelería-planificada-el-13122026-h3-sin-lanzar); [lista](hosteleria/TERMINADO.md)) | D-054 aprobada el 14/12 (después del Taller); sin lanzar hasta que Juan lo diga |
 | C · Empresas y autónomos | — | Gestión, Facturas y Presupuestos ([lista](empresas-y-autonomos/TERMINADO.md)) | Cuando B esté en ✔ |
@@ -97,14 +97,14 @@ Reglas de estas noches, además de las comunes: cada línea del RD 1457/1986 se 
 - **TA13** garantía de cada reparación y aviso cuando el coche vuelve dentro de ella.
 - **TA16** días de estancia propuestos, nunca cobrados solos.
 
-### Noche 10 · Taller III: cobrar y avisar (unas 5 tandas) · lanzada el 14/12
+### Noche 10 · Taller III: cobrar y avisar (unas 5 tandas) · lanzada el 14/12 · hecha el 14/12 (TA3 y TA5 en ◐)
 - **TA12** factura desglosada (piezas, horas, otros cargos), piezas sustituidas entregadas o no, piezas usadas con conformidad.
 - **TA3** siniestros: datos de la aseguradora y del perito, valoración a mano, factura a la aseguradora y franquicia al cliente, según lo que diga el asesor (si no ha contestado, ◐).
 - **TA4** avisos: ITV y revisión por vehículo, coche listo al cambiar de estado, facturas sin cobrar (reutiliza `avisos.py`).
 - **TA5** VERI*FACTU: se enchufa igual que en centros; sigue ◐ por lo mismo (CIERRE.md).
 - **TP1** pantalla «Hoy» del taller, **TP3** demo rica y guía `oficios/taller/GUIA.md`.
 
-### Noche 11 · Auditoría del Taller · lanzada el 14/12, detrás de la 10
+### Noche 11 · Auditoría del Taller · lanzada el 14/12, detrás de la 10 · hecha a medias el 14/12 (TP2, TP4 ◐; TP5 para los socios)
 - **TP2** recepción en menos de 5 minutos, medida; **TP4** recorrido de un día como recepción, jefe de taller y mecánico, con capturas.
 - Cada ✘ o ◐ que quede se arregla o pasa a otra noche, como en la fase A. **TP5** (revisión por una persona, mejor un dueño de taller) queda para los socios.
 

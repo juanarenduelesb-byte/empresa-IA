@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 3
-miembros: 75
-cohesion: 0.08
+miembros: 81
+cohesion: 0.07
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 3 · claude/habilidades · Varios · empresa-ia y Habilidades de los agentes
 
-75 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+81 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 
@@ -36,8 +36,10 @@ tags:
 - [[knowledge/agentes/val|Validación]]
 - [[knowledge/identidad/manifiesto|Manifiesto]]
 - [[knowledge/agentes/cont|Contenido]]
+- [[docs/26-web-clientes|Web para clientes: estudio de referencias, estructura y textos (F2)]]
 - [[knowledge/identidad/README|Identidad de la empresa]]
 - [[claude/habilidades/hecho-hipotesis-propuesta|Separar hecho, hipótesis y propuesta]]
+- [[docs/30-inventario-web|Inventario de la web interna (site/) frente a la web para clientes (N5)]]
 - [[knowledge/comercial/prospeccion|Especialista en prospección]]
 - [[web/varios/README|Web de Varios (en construcción)]]
 - [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
@@ -49,10 +51,12 @@ tags:
 - [[knowledge/plantillas/ficha-kpi|KPI: <nombre>]]
 - [[claude/habilidades/plan-con-criterio|Plan con responsables y criterio]]
 - [[claude/habilidades/analisis-opciones|Análisis de opciones para decidir]]
+- [[web/README|Web para clientes (borrador)]]
 - [[claude/habilidades/ficha-metrica|Ficha de métrica]]
 - [[claude/habilidades/entrevista-descubrimiento|Entrevista de descubrimiento]]
 - [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
 - [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
+- [[claude/instrucciones-proyecto|Instrucciones del proyecto "Varios · Cerebro" en Claude]]
 - [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
 - [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
 - [[claude/habilidades/raid|Registro RAID]]
@@ -100,3 +104,5 @@ tags:
 - [[knowledge/grafo/fuentes/PM-MANIFESTO|PM-MANIFESTO · Process Mining Manifesto]]
 - [[knowledge/grafo/fuentes/AGILE-MANIFESTO|AGILE-MANIFESTO · Manifesto for Agile Software Development]]
 - [[knowledge/grafo/fuentes/MAILCHIMP-VOZ|MAILCHIMP-VOZ · Voice and Tone · Mailchimp Content Style Guide]]
+- [[knowledge/grafo/fuentes/AEPD-GUIA-COOKIES|AEPD-GUIA-COOKIES · Guía sobre el uso de las cookies]]
+- [[knowledge/grafo/fuentes/LSSI-34-2002|LSSI-34-2002 · Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE)]]

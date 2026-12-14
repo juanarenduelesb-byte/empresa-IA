@@ -34,4 +34,5 @@ La demo es **Talleres Ejemplo (inventado)**: 48 clientes con 58 coches (uno de c
 ## Lo que no está
 - Conexión con plataformas de peritación, catálogos de recambios o la DGT: la ITV es la fecha que se apunta a mano.
 - Rectificar una factura ya cobrada no pasa el cobro a la nueva ni apunta la devolución.
-- En la demo, las citas de la agenda se cobran con tickets como en un centro; en un taller de verdad lo que se cobra son las facturas de las órdenes (lo revisa la auditoría, T15).
+- En la demo, las citas de la agenda se cobran con tickets como en un centro; en un taller de verdad lo que se cobra son las facturas de las órdenes (apuntado en la [auditoría](AUDITORIA.md), F4 y F5).
+- La auditoría del 14/12 (T15) dejó 16 fallos para T16 en [AUDITORIA.md](AUDITORIA.md); los de importancia alta: cierre de caja (F1), lo que ve el mecánico (F2), entrega sin factura (F3), citas (F4) y caja (F5).

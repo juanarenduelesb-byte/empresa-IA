@@ -42,7 +42,7 @@ Cuando Juan dice «lanza la noche», Claude:
 | B | 11 | Auditoría del Taller hasta el ✔ | Hecha a medias (lanzada el 14/12; 2 de 2, T15 y T16; 16 fallos, los altos arreglados salvo F4 a medias; TA1 a TA16: 12 ✔, 4 ◐ (TA2, TA3, TA5, TA10), 0 ✘; TP2 y TP4 ◐, TP5 ✘ para los socios; [informe](../docs/informes/2026-12-14.md)) |
 | B | 12 | Reformas I: perfil, obras, banco de precios, presupuesto, certificaciones, partes y coste real (R1 a R5; [plan](#reformas-detallado-en-r0-el-14122026)) | Lanzada el 14/12; planificada en R0 (RE8 a RE15 y RP1 a RP5 añadidos) |
 | B | 13 y 14 | Reformas II (IVA, subcontratas, BC3 si se lee, «Hoy» y demo) y auditoría de Reformas | Planificadas en R0; sin lanzar |
-| B | 12 en adelante | Alojamientos (lanzado el 14/12 con A0 a A4) y Concesionario, en ese orden (D-051, aprobada; [lista](oficios/TERMINADO.md)) | A grandes rasgos; Alojamientos se detalla en A0 |
+| B | 12 en adelante | Alojamientos (lanzado el 14/12 con A0 a A4) y Concesionario, en ese orden (D-051, aprobada; [lista](oficios/TERMINADO.md)) | Alojamientos detallado en A0 (noches 12, 15 y 16); Concesionario a grandes rasgos |
 | Hostelería | I a V (sin número) | Carta con alérgenos, APPCC, escandallo y compras, personal y sala, «Hoy» y auditoría ([plan](#fase-hostelería-planificada-el-13122026-h3-sin-lanzar); [lista](hosteleria/TERMINADO.md)) | D-054 aprobada; va la última de Oficios, después de Concesionario (Juan, 14/12); sin lanzar hasta que Juan lo diga |
 | C · Empresas y autónomos | — | Gestión, Facturas y Presupuestos ([lista](empresas-y-autonomos/TERMINADO.md)) | Cuando B esté en ✔ |
 | D · Complementos con IA | — | Recepcionista y Lectura IA ([lista](complementos-ia/TERMINADO.md)) | Cuando C esté en ✔ |
@@ -113,7 +113,8 @@ Reglas de estas noches, además de las comunes: cada línea del RD 1457/1986 se 
 ### Después del Taller (a grandes rasgos; Reformas y Alojamientos lanzados el 14/12: se detallan esa noche en R0 y A0)
 - **Reformas (unas 3 noches más auditoría).** Presupuesto por capítulos y partidas con precios propios, certificaciones a origen que generan factura, partes con fotos y firma, coste real frente a presupuesto. Reutiliza del Taller el presupuesto con aceptación, las fotos con firma y los pedidos a proveedor. RE1 (presupuesto con IA) y RE6 (lectura de facturas con IA) dependen de la fase D o de una decisión sobre usar IA en el programa; el IVA reducido en vivienda se construye solo con el texto de la Ley del IVA leído en el BOE y lo confirma el asesor.
 - **Reformas, detallado:** ver [Reformas, detallado en R0](#reformas-detallado-en-r0-el-14122026).
-- **Alojamientos (unas 3 noches más auditoría).** Depende de fuera: el formato de SES.Hospedajes solo de la documentación oficial de Interior (si no se puede leer, se deja preparado y marcado, como SEPA y VERI*FACTU), y Airbnb, Booking y Vrbo solo por los calendarios que ellos exportan, si su documentación lo permite. Datos sensibles altos (documentos de identidad de los huéspedes): cifrado de D-042 desde el primer día.
+- **Alojamientos, detallado:** ver [Alojamientos, detallado en A0](#alojamientos-detallado-en-a0-el-14122026).
+- **Alojamientos (unas 3 noches más auditoría; lo de antes de A0).** Depende de fuera: el formato de SES.Hospedajes solo de la documentación oficial de Interior (si no se puede leer, se deja preparado y marcado, como SEPA y VERI*FACTU), y Airbnb, Booking y Vrbo solo por los calendarios que ellos exportan, si su documentación lo permite. Datos sensibles altos (documentos de identidad de los huéspedes): cifrado de D-042 desde el primer día.
 - **Concesionario (unas 3 noches más auditoría).** Mesa de compra con margen neto, stock y gastos por coche, factura en REBU (régimen de bienes usados) leído en la Ley del IVA y confirmado por el asesor. CO2 (lotes desde los correos de subastas) y CO3 (Telegram o WhatsApp) dependen de leer cada formato y de la fase E; CO6 (aprender de las ventas) es lo último.
 
 ### Reformas, detallado en R0 (el 14/12/2026)
@@ -139,6 +140,28 @@ Reglas de estas noches, además de las comunes: cada requisito de la Ley 37/1992
 #### Noche 14 · Auditoría de Reformas (unas 2 tandas; sin lanzar)
 - **RP2** presupuesto de un baño medido y **RP4** recorrido de un día como dueño, jefe de obra y oficina, con capturas en 1440 y 820 y `AUDITORIA.md`, como el Taller (T15 y T16).
 - **RP5** (un dueño de reformas lo mira) queda para los socios. Antes de la auditoría conviene la respuesta del asesor a la pregunta 19 de `docs/21`.
+
+### Alojamientos, detallado en A0 (el 14/12/2026)
+Lista: AL1 a AL16 y AP1 a AP5 en [oficios/TERMINADO.md](oficios/TERMINADO.md#alojamientos-apartamentos-turísticos-casas-rurales-hostales-y-pensiones); norma y formatos leídos en [oficios/alojamientos/normativa.md](oficios/alojamientos/normativa.md); qué se reutiliza, en [oficios/alojamientos/README.md](oficios/alojamientos/README.md). Perfil del programa de centros, como el Taller. Con lo leído caben en **dos noches y una auditoría** (no tres): sin formato de SES.Hospedajes no hay envío que construir, y la lectura con foto y las reseñas que salen solas son de otras fases.
+
+Reglas de estas noches, además de las comunes: cada requisito del RD 933/2021 (arts. 4, 5, 6 y anexo I), de la Ley 37/1992 (arts. 20.Uno.23.º e') y 91.Uno.2.2.º) y de la RFC 5545 se construye citando su artículo o apartado en el código y en la prueba; **ningún código ni formato de SES.Hospedajes se inventa** (sin la documentación del servicio web, el parte es un resumen para copiar y queda ◐); el programa no se conecta solo a internet (el enlace .ics, preparado y apagado mientras D-044 no exista); los campos del documento de identidad, **cifrados** desde la primera migración; nunca se guarda un número de tarjeta completo. Alojamiento, unidades y viajeros inventados («Apartamentos Ejemplo»), con documentos que no existen. Ni centros, ni el Taller ni Reformas se rompen.
+
+#### Noche 12 (línea alojamientos) · Alojamientos I · lanzada el 14/12 (A1 a A4 de `docs/21`)
+- **A1** perfil `alojamientos` (dueño, recepción, limpieza), alojamiento profesional o no con los incisos 1 y 2 del anexo I y unidades (**AL7**), y reservas a mano sin solapes con salida no inclusiva (**AL8**).
+- **A2** ficha de cada viajero con el anexo I (**AL9**), firma de los mayores de 14 (**AL11**), los dos plazos de 24 horas (**AL10**) y el parte como resumen para copiar (**AL1 ◐**). Si no cabe todo, AL10 y AL11 pasan a la noche 15.
+- **A3** importar .ics desde archivo con aviso de solape y sin duplicar, y exportar el calendario de cada unidad (**AL14**, **AL3** con lo que de verdad hace).
+- **A4** limpiezas por salida en el móvil (**AL15**, **AL4**), reseña pedida preparada (**AL5**), demo `--sector alojamientos` y estado real.
+
+#### Noche 15 · Alojamientos II: plazos, conservación y profundidad (unas 4 tandas; sin lanzar)
+- Lo que la noche 12 deje en ◐ de AL9 a AL11 y AL14.
+- **AL12** conservación de tres años con propuesta de borrado, y **AL13** datos del pago sin tarjeta completa, según lo que diga el abogado (pregunta 20 de `docs/21`).
+- **AL6** factura de la estancia con VERI*FACTU enchufado como en centros (◐ por lo mismo) y **AL16** el 10 % de los alquileres de 30 noches o menos (RDL 29/2026), propuesto y confirmado por el dueño.
+- **AL1** con el formato oficial **solo si alguien con acceso ha descargado la documentación del servicio web** (Pendiente de tu aprobación); si no, sigue ◐.
+- **AP1** «Hoy» de alojamientos y **AP3** demo rica con su `GUIA.md`.
+
+#### Noche 16 · Auditoría de Alojamientos (unas 2 tandas; sin lanzar)
+- **AP2** llegada de una familia de cuatro medida y **AP4** recorrido de un día como dueño, recepción y limpieza, con capturas en 1440 y 820 y `AUDITORIA.md`, como el Taller (T15 y T16).
+- **AP5** (un dueño de apartamentos lo mira) queda para los socios. Antes conviene leer el RD 1312/2024 (Registro Único de Arrendamientos) y la norma turística de la comunidad del primer cliente.
 
 ## Fase Hostelería (planificada el 13/12/2026, H3; sin lanzar)
 

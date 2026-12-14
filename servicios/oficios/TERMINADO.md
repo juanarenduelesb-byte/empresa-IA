@@ -77,6 +77,47 @@ Estados: ✘ no hecho · ◐ a medias · ✔ hecho, con pantalla y prueba.
 | AL5 | Reseña pedida sola | ✘ |
 | AL6 | Factura con VERI*FACTU | ✘ |
 
+**Lo que se puede y no se puede prometer de AL1 a AL3 (A0, 14/12/2026)**, de lo leído en [alojamientos/normativa.md](alojamientos/normativa.md): **AL1** «se envía solo» no puede ser: el formato de SES.Hospedajes solo se descarga desde dentro de la plataforma (no leído) y nada sale solo sin que lo encienda el dueño (como VERI*FACTU); sin formato, el parte se prepara para copiar a mano y queda ◐. **AL2** la lectura con foto es IA (fase de complementos); el aviso de lo que falta, no. **AL3** las plataformas exportan **fechas bloqueadas** por un enlace .ics, sin decir que traigan el nombre del huésped, y no al instante (Airbnb cada 3 horas, Vrbo cada 30 minutos en la app): entran las fechas, los viajeros los completa el dueño. Ninguna línea se quita; se marcan con lo que de verdad hacen.
+
+**Añadido en A0 (14/12/2026)**, para el listón de 10.000 €: lo que tienen los programas de gestión de alojamientos leídos (fuentes abajo) o lo que pide la norma leída.
+
+| # | Qué tiene que hacer | De dónde sale | Estado |
+|---|---|---|---|
+| AL7 | **Alojamiento y unidades**: el alojamiento dice si es profesional o no (anexo I A o B del RD 933/2021) y lleva los datos de los incisos 1 y 2 (titular y establecimiento, con la URL del anuncio); cada unidad (apartamento, habitación, casa) con dirección, número de habitaciones y conexión a Internet (A.4.c) | RD 933/2021, art. 5.4, 6.1 y anexo I | ✘ |
+| AL8 | **Reservas a mano sin solapes**: unidad, titular, llegada y salida con hora, número de viajeros, precio, origen (directa, Airbnb, Booking, Vrbo, otra) y número de referencia; la salida no solapa con la llegada del mismo día (RFC 5545, DTEND no inclusivo); anular deja rastro | Calendario centralizado de Lodgify y Net2rent; RD 933/2021, anexo I A.4.a y b | ✘ |
+| AL9 | **Ficha de cada viajero con el anexo I** (A.3 o B.3 según el alojamiento) y «falta para el parte» calculado del anexo, con el inciso citado; menores de 14 sin firma y con el adulto que los acompaña; parentesco si hay un menor (A.3.o); «documento visto» (art. 4.3); campos del documento **cifrados** con la clave del centro | RD 933/2021, art. 4.2, 4.3 y anexo I | ✘ |
+| AL10 | **Los dos plazos de 24 horas del art. 6.3**: al reservar, cambiar o anular, y a la llegada. Cuenta atrás por reserva, aviso en «Hoy» de lo que vence y registro de cuándo se comunicó (a mano, con el justificante que dé la plataforma) | RD 933/2021, art. 6.3 a) y b) | ✘ |
+| AL11 | **Firma del parte en la tablet** por cada viajero de 14 años o más (reutiliza la firma de los consentimientos) | RD 933/2021, art. 4.2 | ✘ |
+| AL12 | **Conservación de tres años** desde la salida y propuesta de borrado pasado el plazo (lo confirma el dueño); el no profesional, según el abogado | RD 933/2021, art. 5.3 y 5.4 | ✘ |
+| AL13 | **Datos del pago del anexo I A.4.d** (tipo, titular, fecha) **sin guardar el número completo de la tarjeta** hasta que lo diga el abogado | RD 933/2021, anexo I A.4.d; ningún programa nuestro guarda tarjetas | ✘ |
+| AL14 | **Exportar el calendario propio en .ics** por unidad (para pegarlo en Airbnb, Booking o Vrbo) e **importar** el suyo desde archivo, con aviso de solape y sin duplicar al reimportar (por UID); el enlace, preparado y apagado hasta decidir D-044 | RFC 5545 (§3.1, §3.6.1); ayudas de Airbnb, Vrbo y Booking | ✘ |
+| AL15 | **Limpieza por salida con checklist y fotos**, asignada a una persona de limpieza que la ve en el móvil sin datos de los viajeros ni importes, y estado de la unidad (sucia, limpiando, lista) | Lodgify («asignación de limpieza» al hacer check-out), Net2rent («Extranet para limpieza»), GuestReady («gestión de tareas») | ✘ |
+| AL16 | **IVA de cada reserva con la ley**: desde el 1/12/2026, apartamento o vivienda amueblados de 30 noches o menos, o con servicios hoteleros, al 10 % (91.Uno.2.2.º, que remite al 20.Uno.23.º e'), salvo la vivienda habitual del dueño; el programa lo propone con su motivo y lo confirma el dueño; cada requisito citado en código y prueba | Ley 37/1992, arts. 20.Uno.23.º e') y 91.Uno.2.2.º (redacción del RDL 29/2026, art. 7.Uno y Dos), leídos en el BOE | ✘ |
+
+**Listón de producto de Alojamientos** (como TP1 a TP5 del Taller):
+
+| # | Qué tiene que pasar | Estado |
+|---|---|---|
+| AP1 | Pantalla «Hoy»: llegadas y salidas de hoy por unidad, partes que vencen (24 horas) y los que faltan datos, limpiezas por hacer y unidades listas, solapes del calendario importado. Limpieza, sin datos de viajeros ni importes | ✘ |
+| AP2 | Llegada de una familia de cuatro (dos menores, uno de menos de 14) con los cuatro partes completos y firmados, **medida** en la tablet (objetivo de partida, hipótesis: menos de 5 minutos) | ✘ |
+| AP3 | Demo rica e inventada: un dueño con 6 unidades (apartamentos y una casa rural), unos dos meses de reservas de todos los orígenes, un .ics importado con un solape, partes en todos los estados (completo, falta un dato, vencido), limpiezas hechas y pendientes, una reserva anulada | ✘ |
+| AP4 | Recorrido de un día como dueño, recepción y limpieza, con capturas en 1440 y 820 | ✘ |
+| AP5 | Revisión «¿parece un producto de 10.000 €?» por una persona, mejor un dueño de apartamentos turísticos | ✘ |
+
+### Lo que Alojamientos no promete (y por qué)
+- **Envío solo a SES.Hospedajes (AL1)**: sin el formato oficial no se envía nada; con él, el envío viene apagado y lo enciende el dueño.
+- **Channel manager** (precios y disponibilidad en dos sentidos, como Lodgify o Net2rent): necesita las conexiones de socio de cada plataforma (contrato, no leídas) y la fase E. Solo calendarios .ics.
+- **Check-in online por el huésped, lectura del documento con foto, mensajes automáticos y reseñas que salen solas**: piden internet (fase E) o IA (fase de complementos). AL5 se prepara, no sale solo.
+- **Precios dinámicos, pagos online y cerraduras inteligentes** (Lodgify, GuestReady): fuera de alcance; no están en la lista.
+- **Tasa turística y registros autonómicos** de viviendas turísticas: no leídos; no se comprueban.
+
+### Fuentes de Alojamientos (leídas el 14/12/2026, A0)
+- Lodgify: https://www.lodgify.com/es/software-apartamentos-turisticos/ — calendario centralizado, channel manager con Airbnb, Booking.com y Vrbo, «Registro de viajeros automático», check-in online, asignación de limpieza al hacer check-out con app, «Solicitud automática de reseñas», mensajería automatizada, pagos, precios dinámicos, cerraduras; sin precio en la página.
+- Net2rent: https://net2rent.com/software-gestion-apartamentos-turisticos/ — calendario, channel manager, «La conexión con plataformas como SES.HOSPEDAJES te permite generar los partes de forma automática», check-in online, «Extranet para limpieza», facturas masivas, propietarios; el estimador de la página da 4,72 € al mes por unidad para 35 unidades (ejemplo del widget, no precio general).
+- GuestReady (RentalReady): https://www.guestready.com/es/software-alquiler-vacacional/ — calendarios con Airbnb y Booking.com, gestión de tareas, mensajería automatizada, análisis de reseñas, pagos, propietarios; no menciona registro de viajeros.
+- Ninguna de las tres dice cómo envía el parte ni con qué formato. No se copian textos ni diseño.
+- Norma, SES.Hospedajes, RFC 5545 y ayudas de Airbnb, Booking y Vrbo: ver [alojamientos/normativa.md](alojamientos/normativa.md).
+
 ## Taller (talleres mecánicos)
 
 | # | Qué tiene que hacer | Estado |

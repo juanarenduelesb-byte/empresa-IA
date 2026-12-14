@@ -40,7 +40,7 @@ Noches 10 y 11 del Taller (perfil del programa de centros, D-051). Lee antes `se
 - [x] T13 · Avisos (1 tanda): **TA4** ITV y revisión por vehículo, coche listo al cambiar de estado y facturas sin cobrar, reutilizando `avisos.py`; nada sale solo. **TA5** VERI*FACTU enchufado como en centros (sigue ◐ por lo mismo).
 - [x] T14 · «Hoy» del taller, demo y guía (1 tanda): **TP1** pantalla «Hoy» del taller, **TP3** demo rica y guía `servicios/oficios/taller/GUIA.md`.
 - [x] T15 · Auditoría I (1 tanda, noche 11): **TP2** recepción medida (menos de 5 minutos) y **TP4** recorrido de un día como recepción, jefe de taller y mecánico con Playwright, con capturas; apunta cada fallo.
-- [ ] T16 · Auditoría II (1 tanda, noche 11): arregla lo que salió en T15 y deja TERMINADO.md con el estado real de TA1 a TA16 y TP1 a TP5. TP5 (que lo mire un dueño de taller) queda para los socios.
+- [~] (en curso, tanda taller, 05:08) T16 · Auditoría II (1 tanda, noche 11): arregla lo que salió en T15 y deja TERMINADO.md con el estado real de TA1 a TA16 y TP1 a TP5. TP5 (que lo mire un dueño de taller) queda para los socios.
 
 ### Línea hostelería (la tanda «hostelería» coge de aquí; sin construir programa)
 - [x] L1 · Lecturas que faltan (1 tanda): copia literal en `servicios/hosteleria/normativa.md` el anexo II del Reglamento (UE) 1169/2011 (los 14 alérgenos) y su art. 44, y el anexo II del Reglamento (CE) 852/2004, del texto consolidado de EUR-Lex o del BOE (DOUE); mira en el BOE si ha salido el real decreto del registro de jornada digital y, si ha salido, resúmelo con artículos. Corrige las maquetas si los nombres de alérgenos de ejemplo no coinciden. Si EUR-Lex y el BOE no responden, dilo y deja la tarea abierta.

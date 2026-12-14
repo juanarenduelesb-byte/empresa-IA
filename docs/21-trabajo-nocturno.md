@@ -36,7 +36,7 @@ Noches 10 y 11 del Taller (perfil del programa de centros, D-051). Lee antes `se
 ### Línea taller (las tandas «taller» cogen de aquí)
 - [x] T10 · Artículos pendientes (1 tanda): lee en el BOE los arts. 9, 15 y 16 del RD 1457/1986 y cierra con ellos lo que estaba a medias por no tenerlos: TA14 (art. 9.6), TA9, TA13 y TA16 (arts. 15 y 16), con cita y prueba. Si el BOE no se puede leer, dilo y pasa a T11.
 - [x] T11 · Factura del taller (1 tanda): **TA12** factura desglosada (piezas, horas, otros cargos) con la serie de N13, piezas sustituidas entregadas o no, piezas usadas con conformidad.
-- [ ] T12 · Siniestros (1 tanda): **TA3** datos de la aseguradora y del perito, valoración a mano, y la parte de la aseguradora y la franquicia del cliente. Cómo se factura depende del asesor: si no ha contestado, se deja preparado y ◐.
+- [~] (en curso, tanda taller 01:27, 01:30) T12 · Siniestros (1 tanda): **TA3** datos de la aseguradora y del perito, valoración a mano, y la parte de la aseguradora y la franquicia del cliente. Cómo se factura depende del asesor: si no ha contestado, se deja preparado y ◐.
 - [ ] T13 · Avisos (1 tanda): **TA4** ITV y revisión por vehículo, coche listo al cambiar de estado y facturas sin cobrar, reutilizando `avisos.py`; nada sale solo. **TA5** VERI*FACTU enchufado como en centros (sigue ◐ por lo mismo).
 - [ ] T14 · «Hoy» del taller, demo y guía (1 tanda): **TP1** pantalla «Hoy» del taller, **TP3** demo rica y guía `servicios/oficios/taller/GUIA.md`.
 - [ ] T15 · Auditoría I (1 tanda, noche 11): **TP2** recepción medida (menos de 5 minutos) y **TP4** recorrido de un día como recepción, jefe de taller y mecánico con Playwright, con capturas; apunta cada fallo.

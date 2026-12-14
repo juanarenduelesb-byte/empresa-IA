@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 6599 nodos: seccion 5713, documento 490, fuente 153, habilidad 65, decision 53, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 10512 relaciones: 60 % EXTRACTADAS (escritas en la fuente), 37 % INFERIDAS (temas compartidos, con puntuación) y 258 AMBIGUAS (para revisar).
+- 6600 nodos: seccion 5714, documento 490, fuente 153, habilidad 65, decision 53, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 10508 relaciones: 60 % EXTRACTADAS (escritas en la fuente), 37 % INFERIDAS (temas compartidos, con puntuación) y 258 AMBIGUAS (para revisar).
 - 16 comunidades de temas.
 
 ## Nodos centrales
@@ -128,7 +128,7 @@ Cohesión 0.23 · 13 nodos: Diseño y experiencia; Diseñador de producto y expe
 - **Decisiones que no cita ninguna sección** (1): D-008
 - **Procesos sin especialista responsable** (0): ninguno
 - **Fuentes registradas que nadie cita** (0): ninguna
-- **Referencias rotas** (se citan pero no existen): D-044 ×6
+- **Referencias rotas** (se citan pero no existen): D-044 ×7
 - **Enlaces ambiguos** (un nombre de archivo con varios destinos): 20
   - `docs/34-fase1-informe.md` → `README.md`
   - `docs/34-fase1-informe.md` → `claude/habilidades/README.md`
@@ -163,7 +163,7 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
   _Tratan lo mismo (relación INFERIDA 0.85) pero no se citan._
 - **¿Siguen vigentes D-008? Ningún documento las cita.**
   _Decisiones que nadie menciona._
-- **¿Qué es D-044? Se menciona 6 veces pero no existe en el registro.**
+- **¿Qué es D-044? Se menciona 7 veces pero no existe en el registro.**
   _Referencia rota._
 
 ## Cómo usarlo

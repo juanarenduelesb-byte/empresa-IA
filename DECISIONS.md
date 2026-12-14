@@ -439,7 +439,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: lo que la ley obliga a tener por escrito (alérgenos, APPCC, jornada) no lo hace ningún TPV de los leídos y hoy suele ir en papel; ahí no competimos con nadie de frente.
 - Riesgo: márgenes estrechos y rotación del sector; el TPV ya instalado manda; los grupos del estudio de Álvaro piden sobre todo reservas online y reseñas, que no podemos dar sin la fase E; no hay competidor que copiar; cambia un orden aprobado (D-051) y resta tiempo al proceso de referencia (D-011). Todo es hipótesis hasta hablar con dos o tres dueños.
 - Sin precios: [POR CONFIRMAR] (Álvaro).
-- Estado: aprobada por Juan el 14/12/2026: perfil del programa de centros, al lado del TPV, **después de la auditoría del Taller (noche 11) y antes de Reformas**. Siguen abiertos los puntos 3 a 8 del plan de PLAN-NOCHES.
+- Estado: aprobada por Juan el 14/12/2026 como perfil del programa de centros, al lado del TPV. **Cambio del 14/12 a las 19:12 (Juan: «Hostelería lo último»): va al final de Oficios, después de Concesionario.** El orden queda Taller → Reformas → Alojamientos → Concesionario → Hostelería. Siguen abiertos los puntos 3 a 8 del plan de PLAN-NOCHES.
 
 ## Decisiones pendientes (con fecha límite)
 | Decisión | Quién | Antes de |

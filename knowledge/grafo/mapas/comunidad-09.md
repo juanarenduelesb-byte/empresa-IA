@@ -1,26 +1,25 @@
 ---
 tipo: "mapa"
 comunidad: 9
-miembros: 47
+miembros: 45
 cohesion: 0.36
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 9 · processes/catalog · Índice del conocimiento de Varios y P22 · Gestión de errores y reintentos
+# Comunidad 9 · processes/catalog · P22 · Gestión de errores y reintentos y P28 · Gestión de incidentes
 
-47 nodos agrupados por el algoritmo de Louvain. Cohesión 0.36.
+45 nodos agrupados por el algoritmo de Louvain. Cohesión 0.36.
 
 ## Documentos
 
-- [[knowledge/INDEX|Índice del conocimiento de Varios]]
 - [[knowledge/seguridad-legal/ciberseguridad|Especialista en ciberseguridad]]
 - [[processes/catalog/P22-gestion-de-errores-y-reintentos|P22 · Gestión de errores y reintentos]]
 - [[processes/catalog/P33-diseno-y-validacion-to-be|P33 · Diseño y validación TO-BE]]
 - [[processes/catalog/P32-descubrimiento-de-procesos|P32 · Descubrimiento de procesos]]
 - [[processes/catalog/P11-entrega-y-cierre|P11 · Entrega y cierre]]
-- [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
 - [[processes/catalog/P12-gestion-de-cambios|P12 · Gestión de cambios]]
+- [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
 - [[processes/catalog/P38-gestion-de-despliegue-por-cliente|P38 · Gestión de despliegue por cliente]]
 - [[processes/catalog/P27-gestion-de-proveedores-y-dependencias|P27 · Gestión de proveedores y dependencias]]
 - [[processes/catalog/P02-clasificacion-y-triaje|P02 · Clasificación y triaje]]
@@ -29,7 +28,6 @@ tags:
 - [[processes/catalog/P05-diseno-del-plan|P05 · Diseño del plan]]
 - [[processes/catalog/P09-control-de-calidad|P09 · Control de calidad]]
 - [[processes/catalog/P19-politica-de-uso-y-limites|P19 · Política de uso y límites]]
-- [[knowledge/ingenieria/evaluacion-ia|Especialista en evaluación de IA]]
 - [[processes/catalog/P25-gestion-de-cambios-y-versiones|P25 · Gestión de cambios y versiones]]
 - [[processes/catalog/P16-gobierno-de-modelos-e-instrucciones|P16 · Gobierno de modelos e instrucciones]]
 - [[processes/catalog/P21-ejecucion-segura-de-herramientas|P21 · Ejecución segura de herramientas]]
@@ -56,12 +54,9 @@ tags:
 - [[processes/catalog/P07-ingesta-documental|P07 · Ingesta documental]]
 - [[processes/catalog/P03-gestion-de-aclaraciones|P03 · Gestión de aclaraciones]]
 - [[processes/runbooks/fuga-sospechada|Fuga de datos sospechada]]
+- [[processes/runbooks/workflow-fallido|Workflow bloqueado o fallido]]
 
 ## Procesos
 
 - [[processes/catalog/P22-gestion-de-errores-y-reintentos|P22 · Gestión de errores y reintentos]]
 - [[processes/catalog/P28-gestion-de-incidentes|P28 · Gestión de incidentes]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/OWASP-LLM-2025|OWASP-LLM-2025 · OWASP Top 10 for LLM Applications 2025]]

@@ -58,6 +58,7 @@ NOMBRES_DEMO = {
     "fit": "Estudio Fit Demo (inventado)",
     "taller": "Talleres Ejemplo (inventado)",
     "reformas": "Reformas Ejemplo (inventada)",
+    "alojamientos": "Apartamentos Ejemplo (inventados)",
 }
 
 

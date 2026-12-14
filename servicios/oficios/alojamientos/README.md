@@ -2,7 +2,7 @@
 
 Programa para apartamentos turísticos, casas rurales y hostales. Familia: [Oficios](../README.md).
 
-- **Estado:** planificado (A0, 14/12/2026). No hay código todavía.
+- **Estado:** en construcción. A1 (14/12/2026) a medias: datos del alojamiento, unidades y reservas sin solapes hechos en el módulo `alojamientos.py` y la migración `0046_alojamientos.sql` del programa de centros, con pruebas; el perfil, la API y la pantalla esperan a Juan ([abajo](#perfil-preparado-sin-activar-a1)).
 - **Referencia del mercado:** el competidor analizado lo vende a 790 € + IVA, pago único (03/12/2026). **Nuestro precio lo fija Álvaro** en `negocio/finanzas/precios/`; esta cifra es solo orientación.
 - **Prioridad:** 4 (1 = primero).
 - **Datos sensibles:** Alta: documentos de identidad de huéspedes.
@@ -44,3 +44,32 @@ Alojamientos es un **perfil del programa de centros**, como el Taller y Reformas
 
 ## Antes de venderlo
 Ver los requisitos de [01-por-donde-empezar.md](../../01-por-donde-empezar.md#lo-que-no-se-puede-hacer-en-una-noche-vender).
+
+## Perfil preparado, sin activar (A1)
+Este es el `perfiles/alojamientos.json` del programa de centros. **No está en la carpeta de perfiles** porque, al ponerlo, falla `test_los_demas_sectores_siguen_siendo_centros_con_sus_roles_de_siempre` (`tests/centros/test_taller_t1.py`), que solo deja al taller tener roles propios; cambiar esa prueba lo aprueba Juan (Pendiente de tu aprobación en docs/21). Con el perfil, `tests/centros/test_centros_auditoria_d6.py` ya pasaba con la demo genérica. Los roles cambian solo el nombre que se ve: Dueño (admin), Recepción y Limpieza (profesional).
+
+```json
+{
+  "sector": "alojamientos",
+  "nombre": "Apartamentos turísticos y casas rurales",
+  "familia": "oficios",
+  "roles": {"admin": "Dueño", "recepcion": "Recepción", "profesional": "Limpieza"},
+  "sala": {"singular": "recepción", "plural": "recepciones", "por_defecto": 1},
+  "agenda_por": "profesional",
+  "nota_precios": "Precios de los servicios inventados para la demo. Cada alojamiento pone los suyos. El precio de cada estancia se apunta en la reserva.",
+  "nota_iva": "El IVA de las estancias y de los servicios lo confirma cada alojamiento con su asesor fiscal. Desde el 1/12/2026, el alquiler de un apartamento o vivienda amueblados de 30 noches o menos (o con servicios hoteleros) va al 10 % (Ley 37/1992, arts. 20.Uno.23.º e') y 91.Uno.2.2.º): el programa todavía no lo propone por reserva (AL16).",
+  "servicios": [
+    {"nombre": "Entrega de llaves y bienvenida", "duracion_min": 15, "precio_cent": 0, "precio_ejemplo": true, "necesita_sala": false},
+    {"nombre": "Limpieza a mitad de estancia", "duracion_min": 90, "precio_cent": 4000, "precio_ejemplo": true, "necesita_sala": false},
+    {"nombre": "Cambio de ropa de cama y toallas", "duracion_min": 30, "precio_cent": 1500, "precio_ejemplo": true, "necesita_sala": false}
+  ],
+  "productos": [],
+  "campos_ficha": [
+    {"clave": "idioma", "etiqueta": "Idioma para hablarle", "tipo": "opcion", "opciones": ["Español", "Inglés", "Francés", "Alemán", "Otro"]},
+    {"clave": "contacto_preferido", "etiqueta": "Cómo prefiere que le avisemos", "tipo": "opcion", "opciones": ["Llamada", "WhatsApp", "Correo"]},
+    {"clave": "como_nos_conocio", "etiqueta": "Cómo nos conoció", "tipo": "opcion", "opciones": ["Repite", "Recomendación", "Airbnb", "Booking.com", "Vrbo", "Nuestra web", "Otro"]}
+  ],
+  "modulos": ["agenda", "clientes", "caja", "consentimientos", "unidades", "reservas"],
+  "consentimientos": ["Comunicaciones comerciales"]
+}
+```

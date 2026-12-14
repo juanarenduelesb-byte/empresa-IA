@@ -211,6 +211,9 @@ class Perfil(_Estricto):
                                  " órdenes de reparación.")
             if con_horas and s.precio_cent != round(s.mano_obra_decimas * self.precio_hora_cent / 10):
                 raise ValueError(f"El precio de «{s.nombre}» no es sus horas por el precio por hora del perfil.")
+        # Alojamientos (A1): las reservas son de una unidad (apartamento, habitación o casa).
+        if "reservas" in self.modulos and "unidades" not in self.modulos:
+            raise ValueError("Un perfil con reservas necesita el módulo de unidades.")
         for hallazgo, propuesta in self.hallazgo_tratamiento.items():
             if propuesta.servicio not in nombres:
                 raise ValueError(f"El hallazgo «{hallazgo}» propone «{propuesta.servicio}», que no es un servicio"

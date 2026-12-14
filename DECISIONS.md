@@ -441,6 +441,14 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Sin precios: [POR CONFIRMAR] (Álvaro).
 - Estado: aprobada por Juan el 14/12/2026 como perfil del programa de centros, al lado del TPV. **Cambio del 14/12 a las 19:12 (Juan: «Hostelería lo último»): va al final de Oficios, después de Concesionario.** El orden queda Taller → Reformas → Alojamientos → Concesionario → Hostelería. Siguen abiertos los puntos 3 a 8 del plan de PLAN-NOCHES.
 
+## D-055 — Los siete puestos en reserva se completan y se activan
+- Fecha: 2026-12-14 (Juan en el chat, 22:58: «acaba todos esta noche»; elige «completarlas y activarlos» para los puestos en reserva)
+- Decisión: los siete puestos que D-026 dejó en reserva (`admj`, `conta`, `sal`, `ase`, `fnz`, `ind`, `logi`) pasan a tener ficha completa al nivel `fase-1.1` de los 22 activos (D-048) y pasan a **activos**. Los cinco fusionados (`dec`, `val`, `cont`, `fin`, `cump`) siguen fusionados: su trabajo ya lo hacen otros puestos. `cfo` sigue siendo el jefe de Administración (D-046); `admj` y `conta` dependen de él.
+- Cómo: tandas en la rama `fase-1-mejoras` (docs/35, tareas Y1 a Y8). Cada uno pasa un examen propio solo de su ficha nueva frente a criterios escritos sin leerla (no hay versión anterior que comparar, así que no hace falta clave). Ninguna versión se pone en servicio sin nota, con todas las trampas detectadas y con el visto bueno de Juan por escrito (D-036).
+- Motivo: Juan quiere la oficina completa.
+- Riesgo: 29 puestos activos con 0 clientes; los cinco expertos de sector no tienen todavía un proceso del catálogo que los use, así que su examen mide el oficio, no un trabajo real. Más puestos que mantener y examinar cuando cambien las reglas. Cambia D-026.
+- Estado: aprobada por Juan el 14/12/2026 (respuesta en el chat).
+
 ## Decisiones pendientes (con fecha límite)
 | Decisión | Quién | Antes de |
 |---|---|---|

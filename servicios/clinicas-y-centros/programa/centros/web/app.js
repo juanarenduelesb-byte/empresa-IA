@@ -3432,6 +3432,7 @@ async function vistaVehiculo(c, vehiculoId, caja, recargaLista) {
         [h("dt", {}, "Kilómetros"), h("dd", {}, v.km ? `${km(v.km.km)} (${fecha(v.km.fecha)})` : h("span", { class: "tenue" }, "Sin lectura"))],
         [h("dt", {}, "Próxima ITV"), h("dd", {}, avisoFecha(v.proxima_itv, v.itv_aviso))],
         [h("dt", {}, "Próxima revisión"), h("dd", {}, avisoFecha(v.proxima_revision, v.revision_aviso))],
+        v.industrial ? [h("dt", {}, "Tipo"), h("dd", {}, "Vehículo industrial (garantía mínima de 15 días o 2.000 km, art. 16.2)")] : null,
         v.notas ? [h("dt", {}, "Notas"), h("dd", {}, v.notas)] : null),
       h("p", { class: "tenue pequeno" }, "La ITV y la revisión se apuntan a mano: el programa no las calcula.")),
     h("div", { class: "acciones-cabecera" },
@@ -3487,6 +3488,8 @@ function dialogoVehiculo(c, r, alGuardar) {
       h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Próxima revisión"), campoFecha("proxima_revision", v.proxima_revision || "", { etiqueta: "Próxima revisión", vacia: true, desde: anioHoy - 2, hasta: `${anioHoy + 4}-12-31` }))),
     h("p", { class: "tenue pequeno" }, "Las fechas de la ITV y la revisión se apuntan a mano (las de la tarjeta de ITV o el libro de mantenimiento): el programa no las calcula."),
     h("label", {}, "Notas", h("textarea", { name: "notas", rows: 2, maxlength: 1000 }, v.notas || "")),
+    h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "industrial", checked: !!v.industrial }), "Vehículo industrial"),
+    h("p", { class: "tenue pequeno" }, "La garantía mínima de la ley es de 15 días o 2.000 km en industriales y de 3 meses o 2.000 km en los demás (RD 1457/1986, art. 16.2). El RD no dice qué es un industrial: lo decides tú."),
     r ? h("label", {}, "Baja", h("select", { name: "baja" }, h("option", { value: "" }, "De alta"), Object.entries(estado.bajasVehiculo || r.bajas).map(([k, t]) => h("option", { value: k, selected: k === v.baja }, t)))) : null,
     r ? h("p", { class: "tenue pequeno" }, "Un vehículo no se borra: si se vende, va al desguace o deja de venir, se da de baja y su historia se queda.") : null,
     h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, r ? "Guardar" : "Dar de alta")));
@@ -3496,6 +3499,7 @@ function dialogoVehiculo(c, r, alGuardar) {
     for (const k of ["matricula", "bastidor", "version", "color", "notas", "proxima_itv", "proxima_revision"]) datos[k] = valor(form, k) || null;
     if (!datos.matricula && !datos.bastidor) throw new Error("Escribe la matrícula o el bastidor.");
     datos.anio = valor(form, "anio") ? Number(valor(form, "anio")) : null;
+    datos.industrial = form.elements.industrial.checked;
     if (r) datos.baja = valor(form, "baja") || null;
     else if (valor(form, "km")) { const n = Number(valor(form, "km").replace(/[.\s]/g, "")); if (!Number.isInteger(n)) throw new Error("Kilómetros: escribe un número entero."); datos.km = n; }
     const res = r ? await api("PATCH", `/api/vehiculos/${v.id}`, datos) : await api("POST", `/api/clientes/${c.id}/vehiculos`, datos);
@@ -4046,6 +4050,7 @@ async function pantallaOrden(ordenId, alCambiar, ya) {
         rc.faltan ? h("span", { class: "cuenta" }, `${rc.faltan} por llegar`) : null),
       h("ul", { class: "lista-recambios" }, rc.piezas.map((x) => filaRecambio(x, r, vuelve, tras))),
       rc.con_costes && rc.margen_cent !== null ? h("p", {}, h("strong", {}, `Margen de las piezas recibidas: ${euros(rc.margen_cent)}`), h("span", { class: "tenue pequeno" }, ` sin IVA · coste ${euros(rc.coste_cent)}`)) : null,
+      bloqueJustificacion(r.justificacion_recambios),
       h("p", { class: "tenue pequeno" }, "Se piden las piezas aceptadas (art. 14.5), con el coche en el taller. Cada pieza recibida guarda el proveedor y su factura.")) : null;
     // Quién lo lleva (T6): recepción y el jefe de taller eligen; un mecánico se lo queda si no lo lleva nadie o lo suelta.
     const yo = estado.yo.id, suyo = r.responsable && r.responsable.id === yo;
@@ -4102,7 +4107,7 @@ async function pantallaOrden(ordenId, alCambiar, ya) {
     // T9: averías ocultas (art. 14.6), garantía y estancia
     const ocultas = bloqueOcultas(r, ordenId, recarga), garantiaB = bloqueGarantia(r, ordenId, recarga), estanciaB = bloqueEstancia(r, ordenId, recarga);
     caja.replaceChildren(...limpia([cab, camino, motivo, semaforo, garantiaB, lleva, pasos, trabajos, ocultas, recambios, fotosBloque, estanciaB, entrega, historia,
-      h("p", { class: "tenue pequeno" }, "Borrador sin revisión legal. Hecho siguiendo el RD 1457/1986, art. 14 (BOE). El desistimiento (14.9) y la factura todavía no están. La garantía y la estancia usan los plazos que escribe el taller: los arts. 15 y 16 no se han leído."),
+      h("p", { class: "tenue pequeno" }, "Borrador sin revisión legal. Hecho siguiendo el RD 1457/1986, arts. 9, 14, 15 y 16 (BOE). El desistimiento (14.9) y la factura todavía no están. La garantía y la estancia no bajan de la ley (arts. 15.2 y 16.2); el taller puede dar más."),
       h("div", { class: "acciones no-imprimir" },
         r.con_recepcion ? h("button", { type: "button", class: "secundario", onclick: intenta(() => pantallaRecepcion(ordenId, alCambiar)) }, r.recepcion_firmada ? "Recepción firmada" : "Seguir la recepción") : null,
         o.estado !== "anulada" ? h("button", { type: "button", class: "secundario", onclick: intenta(() => pantallaPresupuesto(ordenId, ctx, vuelve, alCambiar)) }, "Presupuesto y depósito") : null,
@@ -4111,6 +4116,16 @@ async function pantallaOrden(ordenId, alCambiar, ya) {
   };
   pinta();
   abreDialogo(caja);
+}
+
+// --- Taller (T10, TA14): RD 1457/1986, art. 9.6, «justificación documental que acredite el origen y precio de los
+// repuestos utilizados». Para enseñarla al cliente que la pida: proveedor y factura de cada pieza (el coste, solo al jefe).
+function bloqueJustificacion(j) {
+  if (!j || (!j.justificadas.length && !j.sin_justificar.length)) return null;
+  return h("details", { class: "justificacion-recambios" }, h("summary", {}, `Justificación de los repuestos (art. 9.6)${j.sin_justificar.length ? ` · ${plural(j.sin_justificar.length, "sin justificar", "sin justificar")}` : ""}`),
+    h("ul", {}, j.justificadas.map((x) => h("li", {}, `${x.cantidad} × ${x.descripcion}: ${x.proveedor}${x.proveedor_nif ? ` (${x.proveedor_nif})` : ""}${x.referencia ? `, ref. ${x.referencia}` : ""}, ${x.factura_numero ? `factura ${x.factura_numero} del ${fecha(x.factura_fecha)} · coste ${euros(x.coste_unit_cent)} sin IVA` : "con su factura apuntada (la enseña el jefe de taller)"}.`)),
+      j.sin_justificar.map((x) => h("li", { class: "tenue" }, `${x.cantidad} × ${x.descripcion}: ${x.porque}`))),
+    h("p", { class: "tenue pequeno" }, "Todos los talleres tienen que tener a disposición del público la justificación del origen y precio de los repuestos (RD 1457/1986, art. 9.6). Qué se enseña exactamente lo dirá el abogado."));
 }
 
 // --- Taller (T9, TA9): averías ocultas. RD 1457/1986, art. 14.6: se avisan al cliente «en el plazo máximo de cuarenta y
@@ -4176,22 +4191,39 @@ function bloqueOcultas(r, ordenId, recarga) {
   return h("div", { class: "tarjeta bloque-recepcion bloque-ocultas" }, h("h3", {}, "Averías ocultas",
       lista.filter((x) => x.estado === "detectada").length ? h("span", { class: "cuenta" }, `${lista.filter((x) => x.estado === "detectada").length} sin avisar`) : null),
     lista.length ? h("ul", { class: "lista-visitas" }, lista.map(fila)) : null, nueva,
+    (r.ocultas_para_factura || []).length ? h("div", { class: "alerta" }, h("p", {}, h("strong", {}, "Irá en la factura (art. 16.6)"), ": lo que el cliente no acepta y que necesita reparación; si no consta, el taller responde de lo que falle por no repararlo."),
+      h("ul", {}, r.ocultas_para_factura.map((x) => h("li", {}, x.texto)))) : null,
     h("p", { class: "tenue pequeno" }, "Lo que aparece durante la reparación se avisa al cliente en 48 horas como mucho, con su importe, y solo se repara con su conformidad expresa (RD 1457/1986, art. 14.6). El programa no envía nada: apunta quién avisó, cómo y cuándo."));
 }
 
-// --- Taller (T9, TA13 y TA16): garantía y estancia. Los arts. 15 y 16 del RD 1457/1986 no se han leído: los plazos
-// los escribe el taller en Gestión › Garantía y estancia; la estancia se propone y nunca se cobra sola.
+// --- Taller (T9 y T10, TA13 y TA16): garantía y estancia. RD 1457/1986, art. 16.2: al menos tres meses o 2.000 km
+// (quince días o 2.000 km en industriales), y la pieza con más garantía manda para ella; art. 15.2: estancia pasados
+// tres días hábiles desde el aviso, con el coche bajo custodia del taller. El taller puede dar más; nunca se cobra sola.
 function bloqueGarantia(r, ordenId, recarga) {
   const previas = r.en_garantia || [], g = r.garantia;
   const partes = [];
-  if (g) partes.push(h("p", {}, h("span", { class: "pastilla conf" }, "Con garantía"), ` Desde la entrega del ${fecha(g.desde)}: ${[g.hasta_dia ? `hasta el ${fecha(g.hasta_dia)}` : null, g.hasta_km !== null ? `hasta ${km(g.hasta_km)}` : null].filter(Boolean).join(" o ")} (lo primero que llegue; plazo del taller).`));
+  if (g) partes.push(h("p", {}, h("span", { class: "pastilla conf" }, "Con garantía"), ` Desde la entrega del ${fecha(g.desde)}: ${[g.hasta_dia ? `hasta el ${fecha(g.hasta_dia)}` : null, g.hasta_km !== null ? `hasta ${km(g.hasta_km)}` : null].filter(Boolean).join(" o ")} (lo primero que llegue; ${g.base === "ley" ? "la de la ley, art. 16.2" : g.base === "taller" ? "la del taller" : "plazo del taller"}). Vale si nadie más lo toca o lo repara (art. 16.2).`));
+  const pg = r.piezas_garantia || {};
+  for (const p of Object.values(pg)) partes.push(h("p", { class: "tenue pequeno" }, `Pieza con más garantía (art. 16.2): ${p.descripcion}, ${[p.meses ? plural(p.meses, "mes", "meses") : null, p.km ? km(p.km) : null].filter(Boolean).join(" o ")}${p.nota ? ` · ${p.nota}` : ""}.`));
+  const piezasSin = !r.entrega && esGestion() ? r.trabajos.filter((t) => t.tipo === "pieza" && t.estado === "aceptado" && !pg[String(t.id)]) : [];
+  if (piezasSin.length) {
+    const pl = r.plazo_garantia || {};
+    const f = h("form", { class: "fila-compacta" }, h("select", { name: "trabajo", "aria-label": "Pieza" }, piezasSin.map((t) => h("option", { value: t.id }, t.descripcion))),
+      h("input", { name: "meses", inputmode: "numeric", placeholder: "Meses", "aria-label": "Meses de garantía de la pieza" }),
+      h("input", { name: "km", inputmode: "numeric", placeholder: "Kilómetros", "aria-label": "Kilómetros de garantía de la pieza" }),
+      h("input", { name: "nota", maxlength: 300, placeholder: "De dónde sale (fabricante, proveedor)", "aria-label": "Nota" }),
+      h("button", { type: "submit", class: "secundario" }, "Apuntar la garantía de la pieza"));
+    const n = (v) => v.trim() === "" ? null : Number(v.trim().replace(/[.\s]/g, ""));
+    f.addEventListener("submit", intenta(async (ev) => { ev.preventDefault(); await recarga(await api("POST", `/api/ordenes/${ordenId}/trabajos/${f.elements.trabajo.value}/garantia-pieza`, { meses: n(f.elements.meses.value), km: n(f.elements.km.value), nota: f.elements.nota.value.trim() || null })); avisa("Garantía de la pieza apuntada."); }));
+    partes.push(h("details", {}, h("summary", {}, "¿Una pieza tiene más garantía que la reparación?"), h("p", { class: "tenue pequeno" }, `Esta reparación tendrá ${[pl.meses ? plural(pl.meses, "mes", "meses") : pl.dias ? plural(pl.dias, "día", "días") : null, pl.km ? km(pl.km) : null].filter(Boolean).join(" o ")} (${pl.de === "ley" ? "la de la ley" : "la del taller"}). Si la pieza tiene más, para ella vale la suya (art. 16.2). Se apunta antes de entregar y no cambia.`), f));
+  }
   for (const x of previas) {
     const quedan = [x.dias_quedan !== null ? plural(x.dias_quedan, "día", "días") : null, x.km_quedan !== null ? km(x.km_quedan) : null].filter(Boolean).join(" o ");
     const f = h("form", { class: "fila-compacta" }, h("input", { name: "descripcion", required: true, maxlength: 280, placeholder: "Qué se hace en garantía", "aria-label": "Qué se hace en garantía" }),
       h("input", { name: "motivo", required: true, maxlength: 300, placeholder: "Motivo: qué falló de lo reparado", "aria-label": "Motivo de la garantía" }),
       h("button", { type: "submit", class: "secundario" }, "Añadir a 0 € en garantía"));
     f.addEventListener("submit", intenta(async (ev) => { ev.preventDefault(); await recarga(await api("POST", `/api/ordenes/${ordenId}/garantia`, { de_orden_id: x.orden_id, descripcion: f.elements.descripcion.value.trim(), motivo: f.elements.motivo.value.trim() })); avisa("Trabajo en garantía añadido a 0 €."); }));
-    partes.push(h("div", { class: "alerta" }, h("p", {}, h("strong", {}, `Vuelve en garantía de ${x.numero}`), ` (entregado el ${fecha(x.desde)}; quedan ${quedan}): ${x.trabajos.join(", ")}.`),
+    partes.push(h("div", { class: "alerta" }, h("p", {}, h("strong", {}, `Vuelve en garantía de ${x.numero}`), ` (entregado el ${fecha(x.desde)}; quedan ${quedan}${x.solo_piezas ? "; solo piezas con más garantía" : ""}): ${x.trabajos.join(", ")}. Si otro taller lo ha tocado o reparado, no vale (art. 16.2).`),
       esGestion() && ["recepcion", "esperando_aceptacion"].includes(r.orden.estado) && !r.trabajos.some((t) => t.estado === "aceptado") ? f : null));
   }
   const tg = r.trabajos_garantia || {};
@@ -4207,27 +4239,29 @@ function bloqueEstancia(r, ordenId, recarga) {
   if (motivo && esGestion()) {
     f = h("form", { class: "fila-compacta" }, h("select", { name: "medio", "aria-label": "Cómo se le avisó" }, MEDIOS_AVISO.map(([v, t]) => h("option", { value: v }, t))),
       h("input", { name: "nota", maxlength: 300, placeholder: "Nota (opcional)", "aria-label": "Nota del aviso" }),
+      h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "custodia", checked: true }), "El coche se queda en el taller, bajo su custodia"),
       h("button", { type: "submit", class: "secundario" }, motivo === "decidir" ? "Apuntar: avisado para que decida" : "Apuntar: avisado para que lo recoja"));
-    f.addEventListener("submit", intenta(async (ev) => { ev.preventDefault(); await recarga(await api("POST", `/api/ordenes/${ordenId}/avisos`, { motivo, medio: f.elements.medio.value, nota: f.elements.nota.value.trim() || null })); avisa("Aviso apuntado."); }));
+    f.addEventListener("submit", intenta(async (ev) => { ev.preventDefault(); await recarga(await api("POST", `/api/ordenes/${ordenId}/avisos`, { motivo, medio: f.elements.medio.value, nota: f.elements.nota.value.trim() || null, bajo_custodia: f.elements.custodia.checked })); avisa("Aviso apuntado."); }));
   }
   if (!e.tramos.length && !f) return null;
   return h("div", { class: "tarjeta bloque-recepcion bloque-estancia" }, h("h3", {}, "Avisos y estancia"),
     e.tramos.length ? h("ul", { class: "lista-visitas" }, e.tramos.map((t) => h("li", {}, h("strong", {}, `Avisado para ${t.motivo_texto}`), ` ${t.medio_texto} por ${t.quien} el ${fechaHora(t.avisado_en)}. `,
-      t.libre_hasta ? `Sin estancia hasta el ${fecha(t.libre_hasta)}; ${t.terminado_en ? "terminó" : "van"} ${plural(t.dias, "día", "días")} de estancia${t.propuesta_cent !== null ? `: se propone ${euros(t.propuesta_cent)}` : ""}.` : "El taller no tiene plazo de estancia apuntado (Gestión › Garantía y estancia)."))) : null,
+      !t.bajo_custodia ? `El coche no queda bajo custodia del taller: no hay estancia (art. 15.2).` : `Sin estancia hasta el ${fecha(t.libre_hasta)} (${plural(e.dias_habiles, "día hábil", "días hábiles")}, art. 15.2); ${t.terminado_en ? "terminó" : "van"} ${plural(t.dias, "día", "días")} de estancia${t.propuesta_cent !== null ? `: se propone ${euros(t.propuesta_cent)}` : e.con_precio ? "" : " (sin precio por día apuntado: Gestión › Garantía y estancia)"}.`))) : null,
     f, e.propuesta_cent ? h("p", {}, h("span", { class: "pastilla aviso" }, `Propuesta: ${euros(e.propuesta_cent)}`), " La estancia nunca se cobra sola: decide quien cobra.") : null,
-    h("p", { class: "tenue pequeno" }, "El programa no envía nada: apunta cuándo y cómo se avisó. Plazo y precio por día los escribe el taller; la estancia nunca se cobra sola."));
+    h("p", { class: "tenue pequeno" }, "El programa no envía nada: apunta cuándo y cómo se avisó. La estancia solo corre pasados tres días hábiles desde el aviso (o los que espere el taller, si son más) y con el coche bajo custodia del taller (RD 1457/1986, art. 15.2). El precio por día lo pone el taller; la estancia nunca se cobra sola."));
 }
 
 async function vistaAjustesTaller() {
   const a = await api("GET", "/api/taller/ajustes");
-  const n = (nombre, etiqueta, valorIni, ayuda) => h("label", {}, etiqueta, h("input", { name: nombre, inputmode: "numeric", value: valorIni ?? "", placeholder: "Sin apuntar" }), h("span", { class: "tenue pequeno" }, ayuda));
+  const n = (nombre, etiqueta, valorIni, ayuda, ley) => h("label", {}, etiqueta, h("input", { name: nombre, inputmode: "numeric", value: valorIni ?? "", placeholder: `Vacío: la ley (${ley})` }), h("span", { class: "tenue pequeno" }, ayuda));
   const f = h("form", { class: "formulario" },
     h("h3", {}, "Garantía de las reparaciones"),
-    n("garantia_meses", "Meses", a.garantia_meses, "Desde el día de la entrega."), n("garantia_km", "Kilómetros", a.garantia_km, "Desde los kilómetros con que entró. Vence con lo primero que llegue."),
+    h("p", { class: "tenue pequeno" }, a.garantia_de === "ley" ? `Hoy das la de la ley: ${a.ley.meses} meses o ${km(a.ley.km)} (${a.ley.dias_industrial} días o ${km(a.ley.km)} en industriales).` : "Hoy das la tuya; a los industriales también."),
+    n("garantia_meses", "Meses", a.garantia_meses, "Desde el día de la entrega. Al menos 3.", `${a.ley.meses}`), n("garantia_km", "Kilómetros", a.garantia_km, "Desde los kilómetros con que entró. Al menos 2.000. Vence con lo primero que llegue.", km(a.ley.km)),
     h("h3", {}, "Estancia"),
-    n("estancia_dias_habiles", "Días hábiles sin contar estancia", a.estancia_dias_habiles, "Desde que se avisa al cliente para que decida o recoja."),
+    n("estancia_dias_habiles", "Días hábiles sin contar estancia", a.estancia_dias_habiles, "Desde que se avisa al cliente para que decida o recoja. Al menos 3.", `${a.ley.estancia_dias_habiles}`),
     h("label", {}, "Precio por día de estancia", h("input", { name: "precio", inputmode: "decimal", value: a.estancia_precio_dia_cent === null ? "" : String(a.estancia_precio_dia_cent / 100).replace(".", ","), placeholder: "Sin apuntar" }), h("span", { class: "tenue pequeno" }, "Solo se propone; nunca se cobra sola.")),
-    h("p", { class: "alerta" }, a.aviso_norma),
+    h("p", { class: "alerta" }, a.norma),
     h("div", { class: "acciones" }, h("button", { type: "submit" }, "Guardar")));
   const num = (v) => v.trim() === "" ? null : Number(v.trim());
   f.addEventListener("submit", intenta(async (ev) => {

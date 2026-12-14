@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 3
-miembros: 78
+miembros: 77
 cohesion: 0.07
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 3 · claude/habilidades · Varios · empresa-ia y CEO digital
 
-78 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
+77 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 
@@ -18,15 +18,14 @@ tags:
 - [[claude/habilidades/README|Habilidades de los agentes]]
 - [[knowledge/agentes/comj|Jefe comercial]]
 - [[knowledge/agentes/exito|Éxito de cliente]]
-- [[knowledge/agentes/pmo|Plan y seguimiento]]
 - [[knowledge/agentes/ceo|CEO digital]]
-- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
+- [[knowledge/agentes/pmo|Plan y seguimiento]]
 - [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
 - [[knowledge/agentes/bib|Bibliotecario]]
 - [[knowledge/comercial/director-comercial|Director comercial]]
+- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
 - [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
 - [[knowledge/agentes/ux|Diseño y experiencia]]
-- [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
 - [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
 - [[knowledge/agentes/pros|Prospección]]
 - [[docs/00-negocio|Negocio]]
@@ -52,10 +51,10 @@ tags:
 - [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
 - [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
 - [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
-- [[claude/habilidades/raid|Registro RAID]]
 - [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
 - [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
 - [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
+- [[claude/habilidades/raid|Registro RAID]]
 - [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
 - [[claude/habilidades/icp|Cliente ideal (ICP)]]
 - [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]

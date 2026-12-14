@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 94
+miembros: 93
 cohesion: 0.08
 tags:
   - "mapa"
@@ -9,15 +9,15 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · docs · Trabajo nocturno de Claude y Registro de decisiones
 
-94 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+93 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
 - [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]]
 - [[DECISIONS|Registro de decisiones]]
 - [[docs/24-base-de-datos|Base de datos (D-023, propuesta)]]
-- [[docs/informes/2026-11-28|Informe de la mañana · 28/11/2026]]
 - [[docs/informes/2026-11-27|Informe de la mañana · 27/11/2026]]
+- [[docs/informes/2026-11-28|Informe de la mañana · 28/11/2026]]
 - [[docs/informes/2026-11-29|Informe de la mañana · 29/11/2026]]
 - [[docs/31-identidad|Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a)]]
 - [[docs/23-plan-maestro|Plan maestro: la empresa completa, sin que se escape nada]]
@@ -27,19 +27,18 @@ tags:
 - [[servicios/a-medida/README|Servicios a medida]]
 - [[docs/22-plan-hasta-febrero|Plan de trabajo diario · 26/11/2026 → 28/02/2027]]
 - [[servicios/a-medida/LISTA|Lista de servicios a medida]]
-- [[governance/legal/borradores/05-matriz-aprobaciones|Matriz de aprobaciones · BORRADOR]]
 - [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]
+- [[governance/legal/borradores/05-matriz-aprobaciones|Matriz de aprobaciones · BORRADOR]]
 - [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
 - [[docs/25-portal-interno|Portal interno: auditoría de la oficina y distribución propuesta (F1)]]
-- [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
 - [[docs/19-obsidian|Obsidian: el cerebro abierto en tu equipo]]
-- [[docs/fuentes/aeat/README|VERI*FACTU: documentos oficiales y qué falta]]
+- [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
 - [[web/varios/README|Web de Varios (en construcción)]]
 - [[negocio/README|Negocio: finanzas y comercial]]
 - [[governance/legal/borradores/04-anexo-uso-ia|Anexo de uso de inteligencia artificial · BORRADOR PARA ABOGADO]]
 - [[processes/ceo-control-a/README|Banco del Control A: 25 encargos para el CEO limitado (C2)]]
-- [[web/varios/MARCA|Marca de la web de Varios (W1)]]
 - [[Inicio|Inicio · cerebro de Varios]]
+- [[web/varios/MARCA|Marca de la web de Varios (W1)]]
 - [[negocio/_texto/README|Texto generado]]
 - [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
 
@@ -52,10 +51,10 @@ tags:
 - [[knowledge/grafo/decisiones/D-025|D-025 · La oficina se organiza en siete secciones y se abre en Inicio]]
 - [[knowledge/grafo/decisiones/D-023|D-023 · Base de datos real: PostgreSQL con RLS, auditoría inmutable y conocimiento con citas]]
 - [[knowledge/grafo/decisiones/D-038|D-038 · Las referencias entre tablas de cliente exigen el mismo cliente en la propia base]]
+- [[knowledge/grafo/decisiones/D-051|D-051 · Orden de los programas de Oficios]]
 - [[knowledge/grafo/decisiones/D-024|D-024 · Paquete de dominio de seguros con un archivo máquina como fuente de las reglas]]
 - [[knowledge/grafo/decisiones/D-028|D-028 · La oficina guarda en la API: identidad por token firmado y PyJWT]]
 - [[knowledge/grafo/decisiones/D-037|D-037 · Adaptador de modelos propio, con la biblioteca estándar y sin el SDK de Anthropic por ahora]]
-- [[knowledge/grafo/decisiones/D-050|D-050 · Clínicas y centros se da por terminado; se pasa a Oficios]]
 - [[knowledge/grafo/decisiones/D-031|D-031 · Posponer, caducar y tareas se guardan en la API; una aprobación caducada vuelve como pregunta]]
 - [[knowledge/grafo/decisiones/D-029|D-029 · El trabajo nocturno de Claude sube directo a `main`, sin propuesta de cambios]]
 - [[knowledge/grafo/decisiones/D-035|D-035 · Proveedor de identidad simulado en la API para entrar en local, y espacio interno «Varios» en la semilla]]

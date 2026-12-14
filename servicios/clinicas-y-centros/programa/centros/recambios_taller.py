@@ -20,10 +20,15 @@ estado «Waiting on Parts» de Tekmetric.
 
 **Entrada.** Al llegar se apunta el número y la fecha de la factura del proveedor y el coste por unidad **sin IVA**
 (la base de la factura). Con eso, cada pieza de la orden dice de dónde salió (proveedor, su NIF si se apuntó, la
-referencia y la factura) y a qué precio. TA14 apoya esto en el art. 9.6 del RD 1457/1986, que **no se ha leído en el
-BOE** (la lectura pedía un permiso que nadie podía dar de noche, apuntado en «Pendiente de tu aprobación»): por eso
-este módulo no cita ni resume ese artículo. Las piezas del almacén (con `producto_id` y sin pedido) salen del stock;
-su origen no se apunta aquí. La entrada de una pieza pedida para un coche no pasa por el stock: va a ese coche.
+referencia y la factura) y a qué precio. Es lo que pide el RD 1457/1986, **art. 9.6** (leído del BOE el 13/12/2026,
+T10; copia literal en `servicios/oficios/taller/normativa.md`): «Todos los talleres están obligados a tener a
+disposición del público justificación documental que acredite el origen y precio de los repuestos utilizados en las
+reparaciones.» `justificacion` lo da por orden: cada pieza usada con su proveedor y la factura que la justifica, y
+las que no tienen justificación apuntada aquí (las del almacén, con `producto_id` y sin pedido, salen del stock y su
+factura no se liga a la pieza; las que no se han pedido). La factura y el coste los sigue viendo solo el jefe de
+taller (como en T8): él es quien la enseña a quien la pida. Que la justificación sea la factura del proveedor, y si
+se enseña también su precio de compra o basta con tenerla, lo dirá el abogado. La entrada de una pieza pedida para
+un coche no pasa por el stock: va a ese coche.
 
 **Margen** de cada pieza recibida: venta sin IVA (el precio por unidad del presupuesto, que lleva el IVA incluido,
 desglosado con el tipo del presupuesto aceptado) menos el coste sin IVA de la factura, por la cantidad. Los costes y
@@ -389,3 +394,31 @@ def sin_costes(informe: dict) -> dict:
     return {"desde": informe["desde"], "hasta": informe["hasta"], "con_retraso": informe["con_retraso"],
             "pendientes": [{k: v for k, v in p.items() if k not in quita} for p in informe["pendientes"]],
             "por_pedir": informe["por_pedir"], "proveedores": informe["proveedores"], "con_costes": False}
+
+
+def justificacion(conn: sqlite3.Connection, orden_id: int, con_costes: bool = False) -> dict:
+    """Art. 9.6: «justificación documental que acredite el origen y precio de los repuestos utilizados en las
+    reparaciones». Las piezas aceptadas de la orden con el proveedor que las justifica y, con `con_costes` (el jefe
+    de taller, que es quien la enseña), la factura (número y fecha) y el coste sin IVA; y las que no tienen
+    justificación en el programa, con el porqué."""
+    pt._orden(conn, orden_id)
+    justificadas, sin = [], []
+    for (tid,) in conn.execute("SELECT id FROM orden_trabajo WHERE orden_id = ? AND tipo = 'pieza'"
+                               " AND estado = 'aceptado' ORDER BY id", (orden_id,)):
+        t = _pieza(conn, tid)
+        f = conn.execute(_SQL_PEDIDO + " WHERE x.trabajo_id = ? AND x.estado = 'recibido'", (tid,)).fetchone()
+        linea = {"trabajo_id": tid, "descripcion": t["descripcion"], "cantidad": t["cantidad"],
+                 "precio_unit_cent": t["precio_unit_cent"]}
+        if f:
+            linea.update(proveedor=f["proveedor"], referencia=f["referencia"], con_factura=True)
+            if con_costes:  # la factura y el coste, solo el jefe de taller (como en T8)
+                linea.update(proveedor_nif=f["proveedor_nif"], factura_numero=f["factura_numero"],
+                             factura_fecha=f["factura_fecha"], coste_unit_cent=f["coste_unit_cent"])
+            justificadas.append(linea)
+        else:
+            linea["porque"] = ("Sale del almacén: su factura está en las compras del stock, no ligada a esta pieza."
+                               if t["producto_id"] is not None else
+                               "No consta su entrada: pídela al proveedor y apunta su factura al recibirla.")
+            sin.append(linea)
+    return {"norma": "RD 1457/1986, art. 9.6: justificación documental del origen y precio de los repuestos.",
+            "justificadas": justificadas, "sin_justificar": sin, "con_costes": con_costes}

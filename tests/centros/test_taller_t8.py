@@ -6,8 +6,9 @@ Del Real Decreto 1457/1986 (texto consolidado del BOE, BOE-A-1986-18896, última
 procederse a la prestación del servicio una vez el usuario, o persona autorizada, haya concedido su conformidad
 mediante la firma del presupuesto o haya renunciado de forma fehaciente a la elaboración del mismo». Por eso solo se
 pide una pieza aceptada (o con la renuncia firmada). El art. 9.6, en el que TA14 apoya la justificación del origen y
-el precio de cada recambio, no se pudo leer en el BOE esta noche: no se cita ni se prueba aquí. Lo demás (pedido por
-pieza, «Waiting on Parts», margen) es como lo hace Tekmetric. Taller, proveedores, clientes y matrículas inventados.
+el precio de cada recambio, no se pudo leer en el BOE en T8; se leyó en T10 y se prueba en `test_taller_t10.py`. Lo
+demás (pedido por pieza, «Waiting on Parts», margen) es como lo hace Tekmetric. Taller, proveedores, clientes y
+matrículas inventados.
 """
 
 import base64

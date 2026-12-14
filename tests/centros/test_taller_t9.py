@@ -8,9 +8,11 @@ Del Real Decreto 1457/1986 (texto consolidado del BOE, BOE-A-1986-18896, última
 - art. 14.5: solo se trabaja con la conformidad firmada o la renuncia (para que una avería oculta aparezca hace falta
   que la reparación haya empezado).
 
-Los arts. 15 (estancia) y 16 (garantía) **no se han podido leer en el BOE** esta noche: no se citan ni se prueban
-contra ellos. Lo que se prueba es que el programa no trae ningún plazo propio, usa el que escribe el taller, copia la
-garantía al entregar y propone la estancia sin cobrarla nunca. Taller, clientes y matrículas inventados.
+Los arts. 15 (estancia) y 16 (garantía) no se pudieron leer en el BOE en T9; se leyeron en T10 (13/12/2026) y desde
+entonces la garantía y la estancia no bajan de la ley. Dos pruebas de aquí decían que «el programa no trae ningún
+plazo»: ahora dicen lo contrario (sin plazo del taller vale el de la ley) y las pruebas con artículo están en
+`test_taller_t10.py`. Lo demás se prueba igual: usa el plazo que escribe el taller, copia la garantía al entregar y
+propone la estancia sin cobrarla nunca. Taller, clientes y matrículas inventados.
 """
 
 import base64
@@ -197,14 +199,15 @@ def test_art_14_6_lo_avisado_y_la_respuesta_no_cambian_ni_se_borran(taller):
                        " detectada_en) VALUES (?, 'Otra cosa', 1, 'avisada', 1, ?)", (oid, _h(0).isoformat()))
 
 
-# --- TA13: garantía (art. 16 sin leer: el plazo lo escribe el taller) ------------------------------------------------
+# --- TA13: garantía (desde T10, la del taller no baja de la ley, art. 16.2) ------------------------------------------
 
-def test_ta13_el_programa_no_trae_plazo_de_garantia(taller):
+def test_ta13_sin_plazo_del_taller_vale_el_de_la_ley(taller):
     a = garantia_taller.ajustes(taller)
-    assert a["garantia_meses"] is None and a["garantia_km"] is None and "no se ha leído" in a["aviso_norma"]
+    assert a["garantia_meses"] is None and a["garantia_km"] is None and a["garantia_de"] == "ley"
     oid, _, _ = _orden(taller, _vehiculo(taller))
     _entregar(taller, oid, _h(4))
-    assert garantia_taller.garantia(taller, oid) is None  # sin plazo del taller, no hay garantía que contar
+    g = garantia_taller.garantia(taller, oid)  # art. 16.1: «quedarán garantizadas, al menos»
+    assert g["base"] == "ley" and (g["meses"], g["km"], g["hasta_dia"]) == (3, 2000, "2027-04-11")
 
 
 def test_ta13_garantia_copiada_al_entregar_y_aviso_al_volver(taller):
@@ -215,7 +218,7 @@ def test_ta13_garantia_copiada_al_entregar_y_aviso_al_volver(taller):
     g = garantia_taller.garantia(taller, oid)
     assert (g["desde"], g["hasta_dia"], g["km_desde"], g["hasta_km"]) == (DIA, "2027-04-11", 99000, 101000)
     # Cambiar el plazo después no cambia la garantía ya dada (ni la base deja tocarla).
-    garantia_taller.guardar_ajustes(taller, garantia_meses=1)
+    garantia_taller.guardar_ajustes(taller, garantia_meses=6)
     assert garantia_taller.garantia(taller, oid)["hasta_dia"] == "2027-04-11"
     with pytest.raises(sqlite3.IntegrityError):
         taller.execute("UPDATE orden_garantia SET hasta_dia = '2030-01-01' WHERE orden_id = ?", (oid,))
@@ -256,14 +259,16 @@ def test_ta13_el_trabajo_en_garantia_va_a_cero_con_su_motivo(taller):
                        " VALUES (?, ?, 'Por probar', 1, '2027-02-01T10:00:00')", (cobrado, oid))
 
 
-# --- TA16: estancia (art. 15 sin leer: plazo y precio del taller; se propone, nunca se cobra solo) -------------------
+# --- TA16: estancia (desde T10, tres días hábiles de la ley, art. 15.2; se propone, nunca se cobra sola) -------------
 
-def test_ta16_sin_plazo_del_taller_no_se_cuenta_estancia(taller):
+def test_ta16_sin_plazo_del_taller_vale_el_de_la_ley_y_sin_precio_no_se_propone_importe(taller):
     oid, _, _ = _orden(taller, _vehiculo(taller))
     orden_taller.cambiar_estado(taller, oid, "listo", _persona(taller), momento=_h(1))
-    garantia_taller.avisar(taller, oid, "recoger", _persona(taller), "telefono", momento=_h(2))
+    garantia_taller.avisar(taller, oid, "recoger", _persona(taller), "telefono", momento=_h(2))  # lunes 11
     e = garantia_taller.estancia(taller, oid, HOY + timedelta(days=30))
-    assert not e["con_plazo"] and e["tramos"][0]["dias"] is None and e["propuesta_cent"] is None
+    # Tres días hábiles (art. 15.2): libre hasta el jueves 14; del 14 al 10/02 van 27 días. Sin precio, sin importe.
+    assert e["dias_habiles"] == 3 and e["tramos"][0]["libre_hasta"] == "2027-01-14"
+    assert e["dias"] == 27 and e["propuesta_cent"] is None and not e["con_precio"]
 
 
 def test_ta16_cuenta_los_dias_que_pasan_del_plazo_y_solo_propone(taller):

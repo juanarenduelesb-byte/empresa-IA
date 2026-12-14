@@ -19,10 +19,15 @@ con expresión de su importe, y solamente previa conformidad expresa del mismo p
   apuntado y la orden lo enseña. Lo apuntado no cambia ni se borra (la base, migración 0040).
 - Con una avería oculta sin responder, la orden no pasa a «listo»: falta saber si se repara.
 
-**Lo que no hace.** TA9 dice también que lo rechazado «consta en la factura» y lo apoya en el art. 16.6, que **no se
-ha leído en el BOE** (la lectura pidió un permiso que nadie podía dar de noche): no se cita ni se resume aquí, y la
-factura del taller (TA12) no existe todavía. Cómo contar las 48 horas (de reloj, como aquí, o de otra forma) lo dirá
-el abogado. Borrador sin revisión legal.
+**Lo que no se acepta, a la factura.** RD 1457/1986, **art. 16.6** (leído del BOE el 13/12/2026, T10): «El taller
+no se responsabilizará de la avería sobrevenida en relación con la o las reparaciones anteriores efectuadas, cuando
+el fallo mecánico se derive de la no aceptación por parte del usuario de la reparación de anomalías o de averías
+ocultas, previamente comunicadas conforme a lo previsto en el punto 6 del artículo 14, siempre y cuando la referida
+falta de aceptación se haya hecho constar en la factura, así como la necesidad de su reparación.» `para_factura` da
+el texto de cada avería rechazada que tiene que ir en la factura (que no se acepta y que necesita reparación); la
+factura del taller es TA12 (T11) y la lleva de ahí. Hasta entonces la orden lo enseña.
+
+Cómo contar las 48 horas (de reloj, como aquí, o de otra forma) lo dirá el abogado. Borrador sin revisión legal.
 """
 
 from __future__ import annotations
@@ -212,3 +217,17 @@ def pendientes(conn: sqlite3.Connection, ahora: datetime | None = None) -> list[
         " ORDER BY a.detectada_en")
     return [{"orden_id": f["orden_id"], "numero": f["numero"], "descripcion": f["descripcion"], **plazo(f, ahora)}
             for f in filas]
+
+
+def para_factura(conn: sqlite3.Connection, orden_id: int) -> list[dict]:
+    """Las averías ocultas que el cliente no aceptó, con el texto que tiene que constar en la factura. Art. 16.6:
+    «siempre y cuando la referida falta de aceptación se haya hecho constar en la factura, así como la necesidad de su
+    reparación». Sin eso, el taller no se libra de responder de lo que falle por no repararlas."""
+    filas = conn.execute("SELECT * FROM averia_oculta WHERE orden_id = ? AND estado = 'rechazada' ORDER BY id",
+                         (orden_id,))
+    return [{"oculta_id": a["id"], "descripcion": a["descripcion"], "importe_cent": a["importe_cent"],
+             "texto": (f"No aceptada por el cliente ({a['respuesta_quien']}, {MEDIOS[a['respuesta_medio']]}, el "
+                       f"{a['respuesta_en'][8:10]}/{a['respuesta_en'][5:7]}/{a['respuesta_en'][:4]}): "
+                       f"{a['descripcion']}. Avisada el {a['avisado_en'][8:10]}/{a['avisado_en'][5:7]}/"
+                       f"{a['avisado_en'][:4]} con su importe (RD 1457/1986, art. 14.6). El taller indica que "
+                       "necesita reparación (art. 16.6).")} for a in filas]

@@ -315,6 +315,14 @@ def ver(conn: sqlite3.Connection, orden_id: int, dia=None, con_costes: bool = Fa
         "en_garantia": garantia_taller.de_orden(conn, orden_id),
         "trabajos_garantia": {str(k): v for k, v in garantia_taller.trabajos_en_garantia(conn, orden_id).items()},
         "estancia": garantia_taller.estancia(conn, orden_id, dia),
+        # T10: lo que tiene que constar en la factura (art. 16.6), piezas con más garantía (16.2) y el origen de cada
+        # repuesto (9.6)
+        "ocultas_para_factura": ocultas_taller.para_factura(conn, orden_id),
+        "piezas_garantia": {str(k): v for k, v in garantia_taller.piezas_con_plazo(conn, orden_id).items()},
+        "plazo_garantia": dict(zip(("de", "meses", "dias", "km"), garantia_taller.plazo_que_aplica(
+            conn, bool(conn.execute("SELECT industrial FROM vehiculo WHERE id = ?",
+                                    (o["vehiculo_id"],)).fetchone()[0])), strict=True)),
+        "justificacion_recambios": recambios_taller.justificacion(conn, orden_id, con_costes),
     }
 
 

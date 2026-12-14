@@ -512,6 +512,7 @@ class VehiculoDatos(_Entrada):
     proxima_itv: str | None = Field(default=None, max_length=10)
     proxima_revision: str | None = Field(default=None, max_length=10)
     notas: str | None = Field(default=None, max_length=1000)
+    industrial: bool | None = None  # T10: art. 16.2 del RD 1457/1986 (garantía de los industriales)
     km: int | None = None  # solo al dar de alta: primera lectura
     baja: str | None = Field(default=None, max_length=20)  # solo al cambiar: motivo, o vacío para volver
 
@@ -653,6 +654,13 @@ class TrabajoGarantia(_Entrada):
 class AvisoCliente(_Entrada):
     motivo: Literal["decidir", "recoger"]
     medio: Literal["en_persona", "telefono", "correo", "mensaje"]
+    nota: str | None = Field(default=None, max_length=300)
+    bajo_custodia: bool = True  # T10: art. 15.2, la estancia solo con el coche bajo custodia del taller
+
+
+class GarantiaPieza(_Entrada):
+    meses: int | None = Field(default=None, ge=1, le=240)
+    km: int | None = Field(default=None, ge=1, le=2_000_000)
     nota: str | None = Field(default=None, max_length=300)
 
 
@@ -3732,7 +3740,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     # --- Taller (T9): averías ocultas (RD 1457/1986, art. 14.6), garantía y estancia. Quien encuentra la avería la
     # apunta (también el mecánico); avisar al cliente y apuntar su respuesta lo hacen recepción o el jefe de taller.
-    # Los plazos de garantía y estancia los escribe dirección (arts. 15 y 16 sin leer: el programa no trae ninguno).
+    # Los plazos de garantía y estancia los escribe dirección; desde T10 no bajan de la ley (arts. 15.2 y 16.2).
 
     def _oculta_de(conn: sqlite3.Connection, oculta_id: int) -> tuple[int, int]:
         f = conn.execute("SELECT a.orden_id, o.cliente_id FROM averia_oculta a JOIN orden o ON o.id = a.orden_id"
@@ -3792,9 +3800,32 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         cliente_id = _orden_de(conn, orden_id)
         with db.transaccion(conn):
             garantia_taller.avisar(conn, orden_id, datos.motivo, s.persona_id, datos.medio, datos.nota,
-                                   momento=datetime.fromisoformat(_ahora()))
+                                   momento=datetime.fromisoformat(_ahora()), bajo_custodia=datos.bajo_custodia)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return _vista_orden(conn, orden_id, s)
+
+    @app.post("/api/ordenes/{orden_id}/trabajos/{trabajo_id}/garantia-pieza", status_code=201)
+    def garantia_de_pieza(orden_id: int, trabajo_id: int, datos: GarantiaPieza, s: Ses, conn: Conn):
+        """T10: el plazo de garantía de una pieza que tiene más que la reparación (RD 1457/1986, art. 16.2)."""
+        modulo("ordenes")
+        gestion(s)
+        cliente_id = _orden_de(conn, orden_id)
+        if not conn.execute("SELECT 1 FROM orden_trabajo WHERE id = ? AND orden_id = ?",
+                            (trabajo_id, orden_id)).fetchone():
+            raise NoEncontrado("Esa pieza no es de esta orden.")
+        with db.transaccion(conn):
+            garantia_taller.apuntar_pieza(conn, trabajo_id, s.persona_id, datos.meses, datos.km, datos.nota,
+                                          momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
+    @app.get("/api/ordenes/{orden_id}/recambios/justificacion")
+    def justificacion_recambios(orden_id: int, s: Ses, conn: Conn):
+        """T10: el origen y la factura de cada repuesto de la orden (RD 1457/1986, art. 9.6). El coste, solo al jefe
+        de taller, como en el resto de recambios (T8)."""
+        modulo("ordenes")
+        clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
+        return recambios_taller.justificacion(conn, orden_id, con_costes=s.rol == "admin")
 
     @app.get("/api/taller/ajustes")
     def ver_ajustes_taller(s: Ses, conn: Conn):

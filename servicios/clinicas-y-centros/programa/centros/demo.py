@@ -1544,8 +1544,10 @@ def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches
     el taller tiene una pieza recibida ayer (con su margen) y otra aceptada que todavía hay que pedir.
 
     T9: el taller de ejemplo tiene apuntada una garantía de 6 meses o 10.000 km y 3 días hábiles antes de contar
-    estancia a 10 € el día (cifras de ejemplo del taller inventado, no de la norma: los arts. 15 y 16 del RD 1457/1986
-    no se han leído). El coche que vuelve ayer trae un trabajo en garantía a 0 € de su reparación anterior; el que
+    estancia a 10 € el día (cifras de ejemplo del taller inventado; desde T10 no pueden bajar de la ley: 3 meses o
+    2.000 km y 3 días hábiles, RD 1457/1986, arts. 16.2 y 15.2). T10: la batería del coche que está en el taller tiene
+    24 meses de garantía del fabricante (art. 16.2).
+    El coche que vuelve ayer trae un trabajo en garantía a 0 € de su reparación anterior; el que
     espera piezas tiene una avería oculta aceptada por teléfono; el que está en el taller, una que el cliente no
     acepta y otra recién encontrada, sin avisar, con la cuenta atrás de 48 horas corriendo (art. 14.6). Avisos al
     cliente para decidir y para recoger; el que no aceptó tarda una semana en recogerlo y se propone su estancia."""
@@ -1618,7 +1620,7 @@ def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches
                                            nota="Proveedor de ejemplo (inventado)", momento=momento(30, 9))
 
     garantia_taller.guardar_ajustes(conn, garantia_meses=6, garantia_km=10000, estancia_dias_habiles=3,
-                                    estancia_precio_dia_cent=1000)  # ejemplo del taller inventado (T9)
+                                    estancia_precio_dia_cent=1000)  # ejemplo inventado (T9), no baja de la ley
 
     def presupuesta(oid: int, cuando: datetime, dom: int, entrega: int = 1) -> int:
         return presupuesto_taller.presentar(conn, oid, recep, firma(900 + oid), entrega_dias_habiles=entrega,
@@ -1694,6 +1696,9 @@ def _demo_ordenes(conn: sqlite3.Connection, rnd, ahora: datetime, perfil, coches
     tapon = escrita(oid, cuando, "Tapón del depósito del líquido de frenos", 950)
     acepta(presupuesta(oid, cuando + timedelta(minutes=25), 0, entrega=2), oid, cuando + timedelta(minutes=45),
            [itv, bat, bombillas, tapon])
+    # T10: la batería trae más garantía que la reparación; para ella vale la suya (RD 1457/1986, art. 16.2).
+    garantia_taller.apuntar_pieza(conn, bat, recep, meses=24, nota="Garantía del fabricante (ejemplo inventado)",
+                                  momento=cuando + timedelta(minutes=50))
     pedido = recambios_taller.pedir(conn, bombillas, norte, recep, "H7-EJ",
                                     (cuando + timedelta(days=1)).date().isoformat(),
                                     momento=cuando + timedelta(hours=1))

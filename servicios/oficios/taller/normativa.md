@@ -1,14 +1,17 @@
-# Normativa del Taller: RD 1457/1986, artículo 14
+# Normativa del Taller: RD 1457/1986, artículos 9, 14, 15 y 16
 
-Copia literal del **artículo 14** del Real Decreto 1457/1986, de 10 de enero, por el que se regulan la actividad industrial y la prestación de servicios en los talleres de reparación de vehículos automóviles, de sus equipos y componentes.
+Copia literal de los **artículos 9, 14, 15 y 16** del Real Decreto 1457/1986, de 10 de enero, por el que se regulan la actividad industrial y la prestación de servicios en los talleres de reparación de vehículos automóviles, de sus equipos y componentes.
 
 - **Fuente:** texto consolidado del BOE, [BOE-A-1986-18896](https://www.boe.es/buscar/act.php?id=BOE-A-1986-18896) ([PDF consolidado](https://www.boe.es/buscar/pdf/1986/BOE-A-1986-18896-consolidado.pdf)). «Última modificación: 20 de junio de 2020».
-- **Leído:** 12/12/2026, tanda taller de las 03:47 (T4), del PDF consolidado.
+- **Leído:** el art. 14, el 12/12/2026, tanda taller de las 03:47 (T4); los arts. 9, 15 y 16, el 13/12/2026, tanda taller de las 23:37 (T10). Los dos, del PDF consolidado con la misma «última modificación».
 - **Para qué:** el presupuesto, la renuncia y el resguardo de depósito del programa (`servicios/clinicas-y-centros/programa/centros/presupuesto_taller.py`, pruebas en `tests/centros/test_taller_t4.py`) citan cada apartado; desde T5, la orden y la entrega (`orden_taller.py`, pruebas en `tests/centros/test_taller_t5.py`) citan el 14.4, el 14.5, el 14.7.2 y el 14.7.3; desde T6, los avisos del tablero (`tablero_taller.py`, pruebas en `tests/centros/test_taller_t6.py`) citan el 14.1, el 14.2.f, el 14.7 y el 14.7.1.e. Desde T7, el reloj del mecánico (`mecanico_taller.py`, pruebas en `tests/centros/test_taller_t7.py`) cita el 14.5: solo se empieza un trabajo aceptado o con la renuncia firmada. Lo que está aquí es lo único leído de esta norma para T4; los artículos 15 (factura y gastos de estancia) y 16 (garantía) se leerán con su tarea. Desde T8, los recambios (`recambios_taller.py`, pruebas en `tests/centros/test_taller_t8.py`) citan el 14.5 para pedir una pieza. Desde T9, las averías ocultas (`ocultas_taller.py`, pruebas en `tests/centros/test_taller_t9.py`) citan el **14.6** (48 horas, importe y conformidad expresa) y el tablero lo repite en su aviso.
-- **No leído:** normativa autonómica de talleres y de consumo, normas de desarrollo del 14.3 (coste del presupuesto) y del 14.8 (plazo de entrega). Nada de eso está en el programa. Tampoco el **art. 9.6** (justificación del origen y precio de los recambios, que cita TA14): esta copia es solo del art. 14 y la lectura del 13/12 pidió un permiso que nadie podía dar de noche. Tampoco los **arts. 15** (factura y estancia) **y 16** (garantía): T9 volvió a pedirlos el 13/12 a las 05:30 y el BOE pidió el mismo permiso. Por eso la garantía y la estancia de T9 (`garantia_taller.py`) usan solo los plazos que escribe el taller y no citan esos artículos; el resumen de G5 (10/12) en `TERMINADO.md` no es una copia literal y no se usa como norma.
+- **Desde T10** (13/12, arts. 9, 15 y 16): los recambios (`recambios_taller.py`, pruebas en `tests/centros/test_taller_t10.py`) citan el **9.6** (justificación del origen y precio de cada repuesto); la garantía (`garantia_taller.py`) cita el **16.1 y 16.2** (al menos tres meses o 2.000 km, quince días o 2.000 km en industriales, y la pieza con más garantía manda para ella) y la estancia el **15.2** (tres días hábiles desde el aviso, solo con el coche bajo custodia del taller y por los días que pasen); las averías ocultas (`ocultas_taller.py`) citan el **16.6** (lo no aceptado tiene que constar en la factura con la necesidad de repararlo; la factura es T11). El **15.1** (factura desglosada), el **9.1** (piezas reacondicionadas, usadas o no específicas con conformidad escrita) y el **9.5** (piezas sustituidas) son de la factura del taller (TA12, T11).
+- **No leído:** normativa autonómica de talleres y de consumo, normas de desarrollo del 14.3 (coste del presupuesto) y del 14.8 (plazo de entrega), los arts. 12 (al que remite el 15.1) y 17, y el capítulo VIII de la Ley 26/1984 que cita el 16.10. Nada de eso está en el programa. El RD no dice qué es un «vehículo industrial» (16.2): lo marca el taller en la ficha del coche. El resumen de G5 (10/12) en `TERMINADO.md` no es una copia literal y no se usa como norma.
 - **Borrador sin revisión legal.** Cómo contar los «días hábiles» lo decide el abogado (el RD no lo define; el programa salta sábados, domingos y festivos del taller).
 
-El texto va tal cual sale en el BOE, con sus erratas («reguardo» en el título y las comillas de cierre del apartado 6).
+Los textos van tal cual salen en el BOE, con sus erratas (en el art. 14, «reguardo» en el título y las comillas de cierre del apartado 6; en el 16.8, «servidos» por «servicios»). Solo se han quitado las cabeceras y los números de página del PDF.
+
+## Artículo 14
 
 ```text
 Artículo 14. Presupuesto y reguardo de depósito.
@@ -64,4 +67,119 @@ deberá guardar, de acuerdo con lo que reglamentariamente se determine, la adecu
 relación con la entidad de la avería y/o las operaciones a realizar.
 9. El usuario podrá desistir del encargo realizado en cualquier momento, abonando al
 taller el importe por los trabajos efectuados hasta la retirada del vehículo.
+```
+
+## Artículo 9
+
+```text
+Artículo 9. Piezas de repuesto.
+1. Todos los elementos, piezas o conjuntos que los talleres utilicen en sus reparaciones
+deberán ser nuevos y adecuados al modelo de vehículo objeto de reparación con las
+excepciones que se enuncian:
+a) Previa conformidad escrita del cliente, los talleres podrán instalar elementos, equipos
+o conjuntos reacondicionados o reconstruidos por los fabricantes de los mismos, por los
+servicios autorizados por éstos, o por industrias especializadas autorizadas expresamente
+por el Ministerio de Industria y Energía.
+El taller facilitará al cliente información de la procedencia de los elementos, equipos o
+conjuntos y de la garantía de los mismos. En el caso de industrias especializadas
+autorizadas por el Ministerio de Industria y Energía deberá constar además,
+fehacientemente, dicha circunstancia y el número de Registro Especial de Fabricantes de
+Partes, Piezas y Equipos para Vehículos Automóviles que les correspondan.
+b) Podrán ser instalados determinados elementos o conjuntos usados, reconstruidos por
+talleres especialistas, expresamente autorizados por el Ministerio de Industria y Energía,
+para la utilización exclusiva de éstos en las reparaciones que ellos efectúen en vehículos,
+cuyos modelos incorporen el conjunto reconstruido, previa conformidad escrita del cliente y
+siempre que el taller se responsabilice también por escrito de que tales conjuntos se hallan
+en buen estado y ofrecen suficiente garantía.
+c) Previa conformidad escrita del cliente, podrán utilizarse piezas usadas o no
+específicas del modelo de vehículo a reparar, siempre que el taller se responsabilice por
+escrito de que las piezas usadas se encuentran en buen estado o de que las piezas no
+específicas permiten una adaptación con garantía suficiente en el modelo de vehículo que se
+repara, en los casos siguientes:
+– Por razón de urgencia justificada.
+– Por tratarse de elementos de modelos que se han dejado de fabricar y de figurar en las
+existencias normales de los almacenes de repuestos.
+– Por cualquier otra razón aceptada por el usuario; siempre y cuando no afecte a
+elementos activos o conjuntos de los sistemas de frenado, suspensión y dirección del
+vehículo.
+2. Queda prohibido a todos los talleres, sea cual fuere su clasificación, instalar en los
+vehículos automóviles, piezas, elementos o conjuntos cuya utilización no esté permitida por
+lo dispuesto en el Código de la Circulación.
+3. Las piezas, elementos o conjuntos que los talleres utilicen en sus reparaciones
+deberán llevar fijada de manera legible e indeleble la marca del fabricante, si este requisito
+es exigido por la legislación específica. Asimismo deberán llevar además la contraseña de
+homologación en el caso que por disposición del Ministerio de Industria y Energía sea
+obligatoria.
+4. El pequeño material (arandelas, pasadores, etc.), que por su configuración o tamaño
+no permita fijar sobre él la marca del fabricante, deberá poder identificarse por la marca del
+mismo fijada en etiquetas, marchamos o en el estuche o paquete que lo contenga.
+5. El taller que efectúe la reparación está obligado a presentar al cliente, y a entregarle al
+término de la misma, salvo manifestación expresa de éste, las piezas, elementos o conjuntos
+que hayan sido sustituidos.
+6. Todos los talleres están obligados a tener a disposición del público justificación
+documental que acredite el origen y precio de los repuestos utilizados en las reparaciones.
+7. Queda prohibida toda sustitución innecesaria de piezas, cuando ello suponga un
+incremento de costo para el usuario o una posible degradación del vehículo.
+```
+
+## Artículo 15
+
+```text
+Artículo 15. Factura y gastos de estancia.
+1. Todos los talleres están obligados a entregar al cliente factura escrita, firmada y
+sellada, debidamente desglosada y en la que se especifiquen cualquier tipo de cargos
+devengados, las operaciones realizadas, piezas o elementos utilizados y horas de trabajo
+empleadas, señalando para cada concepto su importe, de acuerdo con lo que se indica en
+los artículos 12 y 14 del presente Real Decreto.
+2. Únicamente podrán devengarse gastos de estancia cuando, confeccionado el
+presupuesto o reparado el vehículo, y puesto en conocimiento del usuario este hecho, no
+proceda dicho usuario al pronunciamiento sobre la aceptación o no del presupuesto o a la
+retirada del vehículo en el plazo de tres días hábiles. En todo caso, dichos gastos de
+estancia sólo procederán cuando el vehículo se encuentre en locales bajo custodia del taller
+y por los días que excedan del citado plazo.
+```
+
+## Artículo 16
+
+```text
+Artículo 16. Garantía de las reparaciones.
+1. Todas las reparaciones o instalaciones efectuadas en cualquier taller quedarán
+garantizadas, al menos, en las condiciones que establece este artículo.
+2. La garantía que otorgue el taller al respecto caducará a los tres meses o 2.000
+kilómetros recorridos. La garantía relativa a la reparación de vehículos industriales caducará
+a los quince días o 2.000 kilómetros recorridos. Todo ello salvo que las piezas incluidas en la
+reparación tengan un plazo de garantía superior, en cuyo caso y para éstas regirá el de
+mayor duración. El período de garantía se entenderá desde la fecha de entrega del vehículo
+y tendrá validez siempre que el vehículo no sea manipulado o reparado por terceros.
+3. La garantía se entiende total, incluyendo materiales aportados y mano de obra, y
+afectará a todos los gastos que se puedan ocasionar, tales como los del transporte que la
+reparación exija, el desplazamiento de los operarios que hubieran de efectuarla cuando el
+vehículo averiado no pueda desplazarse, el valor de la mano de obra y material de cualquier
+clase, así como la imposición fiscal que grave esa nueva operación.
+4. Producida una avería durante el período de garantía en la parte o partes reparadas, el
+taller garante, previa comunicación del usuario, deberá reparar gratuitamente dicha avería. A
+tal objeto indicará al usuario si la nueva reparación será efectuada por el propio taller garante
+o por otro taller que actúe en su nombre.
+5. La eventual aportación de piezas por el usuario, para la reparación de su vehículo, no
+afectará en ningún supuesto a la seguridad vial, y, en todo caso, el taller que las montó no
+garantizará las mismas.
+6. El taller no se responsabilizará de la avería sobrevenida en relación con la o las
+reparaciones anteriores efectuadas, cuando el fallo mecánico se derive de la no aceptación
+por parte del usuario de la reparación de anomalías o de averías ocultas, previamente
+comunicadas conforme a lo previsto en el punto 6 del artículo 14, siempre y cuando la
+referida falta de aceptación se haya hecho constar en la factura, así como la necesidad de
+su reparación.
+7. El taller quedará obligado a devolver al cliente de forma inmediata las cantidades
+percibidas en exceso sobre los precios reglamentarios, sobre los anunciados o sobre los
+presupuestos aceptados.
+8. Cuando de la tramitación de un expediente se desprenda la existencia de negligencia
+o fraude en la calidad de los servidos efectuados o en la aceptación de garantías, en la
+resolución del mismo se acordará la expedición a favor del usuario de testimonio bastante
+sobre los extremos que resulten oportunos, para que el usuario, si lo desea, deduzca las
+acciones que le correspondan ante la jurisdicción competente.
+9. El taller no podrá, bajo ningún concepto, utilizar para usos propios o de terceros
+ningún vehículo que haya sido dejado en reparación, sin permiso expreso del propietario.
+10. Todo lo anterior se entiende sin perjuicio de lo dispuesto en el capítulo VIII, de la Ley
+26/1984, de 19 de julio, General para la Defensa de los Consumidores y Usuarios por el que
+se regula el régimen de garantías y responsabilidades.
 ```

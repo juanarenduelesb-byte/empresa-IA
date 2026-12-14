@@ -149,6 +149,10 @@ def _limpiar(conn: sqlite3.Connection, datos: dict, hoy: date, vehiculo_id: int 
             if not 1900 <= a <= hoy.year + 1:
                 raise DatoNoValido(f"El año va de 1900 a {hoy.year + 1}.")
             salida["anio"] = a
+    if "industrial" in datos:  # T10: RD 1457/1986, art. 16.2 (garantía de quince días o 2.000 km en industriales)
+        if datos["industrial"] not in (None, True, False, 0, 1):
+            raise DatoNoValido("Di si es un vehículo industrial (sí o no).")
+        salida["industrial"] = int(bool(datos["industrial"]))
     for clave, nombre in (("proxima_itv", "de la próxima ITV"), ("proxima_revision", "de la próxima revisión")):
         if clave in datos:
             d = _fecha(datos[clave], nombre)

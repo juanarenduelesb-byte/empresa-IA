@@ -15,8 +15,8 @@ tags:
 
 - [[knowledge/agentes/back|Backend]]
 - [[knowledge/seguridad-legal/ciberseguridad|Especialista en ciberseguridad]]
-- [[knowledge/agentes/ops|Plataforma y operaciones]]
 - [[knowledge/agentes/ingj|Arquitecto técnico]]
+- [[knowledge/agentes/ops|Plataforma y operaciones]]
 - [[knowledge/agentes/ia|IA y evaluación]]
 - [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
 - [[knowledge/agentes/int|Integraciones]]
@@ -46,10 +46,10 @@ tags:
 - [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
 - [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
 - [[claude/habilidades/ficha-integracion|Ficha de integración]]
-- [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
 - [[processes/runbooks/restauracion|Restauración de copias]]
 - [[claude/habilidades/modelo-datos|Modelo de datos]]
 - [[claude/habilidades/adr|Decisión de arquitectura]]
+- [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
 
 ## Decisiones
 

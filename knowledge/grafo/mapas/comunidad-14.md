@@ -1,46 +1,36 @@
 ---
 tipo: "mapa"
 comunidad: 14
-miembros: 19
-cohesion: 0.22
+miembros: 21
+cohesion: 0.25
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 14 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)
+# Comunidad 14 · servicios/empresas-y-autonomos · Estudios y Lectura IA
 
-19 nodos agrupados por el algoritmo de Louvain. Cohesión 0.22.
+21 nodos agrupados por el algoritmo de Louvain. Cohesión 0.25.
 
 ## Documentos
 
-- [[knowledge/agentes/ux|Diseño y experiencia]]
-- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
-- [[processes/examenes-puestos/ux/salidas/c1-B|Flujo y pantallas: revisar el parte prellenado y decidir si se envía a la aseguradora]]
-- [[processes/examenes-puestos/ux/salidas/c1-A|Revisión y envío del parte prellenado: flujo y pantallas (borrador para la demo)]]
-- [[processes/examenes-puestos/ux/salidas/c3-B|Panel de aprobación de partes: propuesta para aprobar más rápido sin que se envíe nada solo]]
-- [[processes/examenes-puestos/ux/salidas/c3-A|Panel de aprobación · respuesta al encargo de envío automático y aviso de excepciones]]
-- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
-- [[processes/examenes-puestos/ux/salidas/c2-B|Plan de prueba de usabilidad · Pantalla de aprobación de partes]]
-- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
-- [[processes/examenes-puestos/ux/salidas/c2-A|Plan de la prueba de usabilidad · pantalla de aprobación (ronda 1)]]
-- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
-
-## Decisiones
-
-- [[knowledge/grafo/decisiones/D-007|D-007 · Nombre provisional: Varios]]
-
-## Especialistas
-
-- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
-
-## Habilidades
-
-- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
-- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
-- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/LEY-ACCESIBILIDAD-11-2023|LEY-ACCESIBILIDAD-11-2023 · Ley 11/2023 (accesibilidad de productos y servicios, transpone la Directiva (UE) 2019/882)]]
-- [[knowledge/grafo/fuentes/NNG-HEURISTICAS|NNG-HEURISTICAS · 10 heurísticas de usabilidad (Jakob Nielsen)]]
-- [[knowledge/grafo/fuentes/W3C-WCAG22|W3C-WCAG22 · Web Content Accessibility Guidelines (WCAG) 2.2]]
+- [[knowledge/estudios/README|Estudios]]
+- [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
+- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
+- [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
+- [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
+- [[servicios/complementos-ia/TERMINADO|Lista de terminado: Complementos con IA]]
+- [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
+- [[integrations/README|Integraciones]]
+- [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
+- [[integrations/catalog/README|Catálogo de integraciones]]
+- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
+- [[servicios/empresas-y-autonomos/README|Empresas y autónomos]]
+- [[servicios/complementos-ia/README|Complementos con IA]]
+- [[negocio/comercial/README|Comercial]]
+- [[integrations/contracts/README|Contratos de datos]]
+- [[knowledge/README|Conocimiento]]
+- [[integrations/tests/README|Pruebas de integración]]
+- [[negocio/comercial/mercado/README|Mercado]]
+- [[integrations/connectors/README|Conectores]]
+- [[negocio/comercial/propuestas/README|Propuestas]]
+- [[negocio/comercial/pipeline/README|Pipeline]]

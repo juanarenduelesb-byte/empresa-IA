@@ -14,8 +14,8 @@ tags:
 ## Documentos
 
 - [[knowledge/agentes/cfo|Director financiero]]
-- [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
 - [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
+- [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
 - [[knowledge/agentes/ia|IA y evaluación]]
 - [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
 - [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]

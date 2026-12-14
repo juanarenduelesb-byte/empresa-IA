@@ -10,7 +10,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 ## Comunidades
 
-- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones]] (148 nodos)
+- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones]] (139 nodos)
 - [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y Índice del conocimiento de Varios]] (120 nodos)
 - [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · processes/examenes-puestos · Registro de fuentes y Legal y privacidad]] (107 nodos)
 - [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (83 nodos)
@@ -24,8 +24,8 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación]] (43 nodos)
 - [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · processes/examenes-puestos · Propuestas y Métricas]] (42 nodos)
 - [[knowledge/grafo/mapas/comunidad-13|Comunidad 13 · processes/examenes-puestos · Arquitecto de procesos y Integraciones]] (37 nodos)
-- [[knowledge/grafo/mapas/comunidad-14|Comunidad 14 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)]] (19 nodos)
-- [[knowledge/grafo/mapas/comunidad-15|Comunidad 15 · negocio/comercial · Estudios y Integraciones]] (12 nodos)
+- [[knowledge/grafo/mapas/comunidad-14|Comunidad 14 · servicios/empresas-y-autonomos · Estudios y Lectura IA]] (21 nodos)
+- [[knowledge/grafo/mapas/comunidad-15|Comunidad 15 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)]] (19 nodos)
 
 ## Nodos centrales
 

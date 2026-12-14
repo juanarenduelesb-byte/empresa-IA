@@ -95,6 +95,17 @@ def test_los_bancos_del_repositorio_estan_bien_formados():
             assert (X.CARPETA / "CLAVE.sha256").exists(), "Hay salidas sin la huella de la clave fijada antes"
 
 
+def test_los_bancos_simples_de_los_siete_estan_bien_formados():
+    """Y1 (docs/35 §7, D-055): el banco del examen simple va en casos-simple.json, no en casos.json, para que
+    `revelar` (X7) siga recorriendo solo los 22 del examen a ciegas."""
+    siete = {"admj", "conta", "sal", "ase", "fnz", "ind", "logi"}
+    simples = {p.parent.name for p in X.CARPETA.glob("*/casos-simple.json")}
+    assert siete <= simples, f"Faltan bancos simples: {sorted(siete - simples)}"
+    for p in sorted(simples):
+        X.comprobar_casos(json.load(open(X.CARPETA / p / "casos-simple.json", encoding="utf-8")), p)
+        assert not (X.CARPETA / p / "casos.json").exists(), f"{p}: un puesto del examen simple no entra en el de los 22"
+
+
 def test_las_instrucciones_v0_salen_de_antes_de_la_fase_1():
     try:
         v0 = X.instrucciones("sec", "v0")

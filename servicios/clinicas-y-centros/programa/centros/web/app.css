@@ -1822,3 +1822,28 @@ ul.mediciones-obra { list-style: none; margin: 4px 0 0; padding: 0 0 0 12px; fon
 .barras-avance progress { width: 100%; height: .8rem; }
 .barras-avance progress.desvio { accent-color: var(--peligro); }
 .barras-avance p { margin: .5rem 0 .2rem; }
+
+/* Alojamientos (A1): calendario de reservas por unidad, ficha de la reserva y datos del anexo I. */
+.calendario-reservas { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 760px; table-layout: fixed; }
+.calendario-reservas th, .calendario-reservas td { border-bottom: 1px solid var(--linea-suave); padding: 4px 2px; text-align: center; }
+.calendario-reservas thead th { font-weight: 600; font-variant-numeric: tabular-nums; }
+.calendario-reservas th[scope="row"] { text-align: left; width: 150px; padding: 8px 8px 8px 0; text-transform: none; letter-spacing: 0; font-size: .95rem; color: var(--tinta); }
+.calendario-reservas thead th:first-child { width: 150px; text-align: left; }
+.calendario-reservas .finde { background: var(--linea-suave); }
+.calendario-reservas th.es-hoy { box-shadow: inset 0 -3px 0 var(--acento); color: var(--acento-tinta); }
+.calendario-reservas td.celda-libre.es-hoy { box-shadow: inset 2px 0 0 var(--acento); }
+.calendario-reservas .libre { width: 100%; min-height: 40px; background: transparent; border: 1px dashed transparent; color: var(--tenue); padding: 0; box-shadow: none; }
+.calendario-reservas .libre:hover, .calendario-reservas .libre:focus-visible { border-color: var(--linea); color: var(--acento); }
+.reserva-barra { width: 100%; min-height: 40px; display: block; text-align: left; padding: 6px 10px; border-radius: 10px; border: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: var(--acento-claro); color: var(--acento-tinta); box-shadow: none; }
+.reserva-barra.mal { background: var(--peligro-claro); color: var(--peligro); }
+.reserva-barra.en { background: var(--aviso-claro); color: var(--aviso); }
+.reserva-barra.ok { background: var(--ok-claro); color: var(--ok); }
+.reserva-barra.gris { background: var(--fondo); color: var(--suave); }
+.datos-reserva { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 20px; margin: 12px 0 16px; }
+.datos-reserva dt { font-size: .78rem; color: var(--tenue); }
+.datos-reserva dd { margin: 2px 0 0; }
+.ficha-reserva h3 { font-size: 1rem; margin: 16px 0 6px; }
+.form-alojamiento .eleccion { border: 0; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
+.form-alojamiento .eleccion legend { font-weight: 600; margin-bottom: 6px; }
+.grupo-anexo h3 { font-size: 1rem; margin: 14px 0 8px; }
+.rejilla-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 16px; }

@@ -10,7 +10,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 ## Comunidades
 
-- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones]] (153 nodos)
+- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones]] (143 nodos)
 - [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y Índice del conocimiento de Varios]] (116 nodos)
 - [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · claude/habilidades · CEO digital y Habilidades de los agentes]] (84 nodos)
 - [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · processes/examenes-puestos · Experto en asesorías y despachos y Administración]] (81 nodos)
@@ -25,8 +25,8 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · processes/examenes-puestos · Arquitecto de procesos y Integraciones]] (30 nodos)
 - [[knowledge/grafo/mapas/comunidad-13|Comunidad 13 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)]] (27 nodos)
 - [[knowledge/grafo/mapas/comunidad-14|Comunidad 14 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo]] (25 nodos)
-- [[knowledge/grafo/mapas/comunidad-15|Comunidad 15 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)]] (18 nodos)
-- [[knowledge/grafo/mapas/comunidad-16|Comunidad 16 · negocio/comercial · Estudios y Integraciones]] (11 nodos)
+- [[knowledge/grafo/mapas/comunidad-15|Comunidad 15 · servicios/empresas-y-autonomos · Estudios y Lista de servicios a medida]] (21 nodos)
+- [[knowledge/grafo/mapas/comunidad-16|Comunidad 16 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)]] (18 nodos)
 - [[knowledge/grafo/mapas/comunidad-17|Comunidad 17 · processes/examenes-puestos · Expedientes de siniestro abiertos: tabla, migración, endpoint y pruebas y Expedientes de siniestro abiertos: tabla, migración, endpoint y pruebas]] (6 nodos)
 - [[knowledge/grafo/mapas/comunidad-18|Comunidad 18 · processes/examenes-puestos · Entrega del Bibliotecario · Condiciones generales «Hogar Plus» (inventadas) y Ficha y entrada en la wiki: Condiciones generales «Hogar Plus» (Aseguradora Ficticia del Norte)]] (5 nodos)
 
@@ -68,7 +68,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - ¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?  
   Intermediación alta (0.044): es un puente entre temas.
 - ¿Por qué «Registro de decisiones» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?  
-  Intermediación alta (0.035): es un puente entre temas.
+  Intermediación alta (0.036): es un puente entre temas.
 - ¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 38 secciones.  
   Una decisión en propuesta que ya sostiene mucho contenido.
 - ¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.  
@@ -81,5 +81,5 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
   Tratan lo mismo (relación INFERIDA 0.85) pero no se citan.
 - ¿Siguen vigentes D-008? Ningún documento las cita.  
   Decisiones que nadie menciona.
-- ¿Qué es D-044? Se menciona 18 veces pero no existe en el registro.  
+- ¿Qué es D-044? Se menciona 17 veces pero no existe en el registro.  
   Referencia rota.

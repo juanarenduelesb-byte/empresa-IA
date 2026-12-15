@@ -1,0 +1,23 @@
+{
+  "sector": "alojamientos",
+  "nombre": "Apartamentos turísticos y casas rurales",
+  "familia": "oficios",
+  "roles": {"admin": "Dueño", "recepcion": "Recepción", "profesional": "Limpieza"},
+  "sala": {"singular": "recepción", "plural": "recepciones", "por_defecto": 1},
+  "agenda_por": "profesional",
+  "nota_precios": "Precios de los servicios inventados para la demo. Cada alojamiento pone los suyos. El precio de cada estancia se apunta en la reserva.",
+  "nota_iva": "El IVA de las estancias y de los servicios lo confirma cada alojamiento con su asesor fiscal. Desde el 1/12/2026, el alquiler de un apartamento o vivienda amueblados de 30 noches o menos (o con servicios hoteleros) va al 10 % (Ley 37/1992, arts. 20.Uno.23.º e') y 91.Uno.2.2.º): el programa todavía no lo propone por reserva (AL16).",
+  "servicios": [
+    {"nombre": "Entrega de llaves y bienvenida", "duracion_min": 15, "precio_cent": 0, "precio_ejemplo": true, "necesita_sala": false},
+    {"nombre": "Limpieza a mitad de estancia", "duracion_min": 90, "precio_cent": 4000, "precio_ejemplo": true, "necesita_sala": false},
+    {"nombre": "Cambio de ropa de cama y toallas", "duracion_min": 30, "precio_cent": 1500, "precio_ejemplo": true, "necesita_sala": false}
+  ],
+  "productos": [],
+  "campos_ficha": [
+    {"clave": "idioma", "etiqueta": "Idioma para hablarle", "tipo": "opcion", "opciones": ["Español", "Inglés", "Francés", "Alemán", "Otro"]},
+    {"clave": "contacto_preferido", "etiqueta": "Cómo prefiere que le avisemos", "tipo": "opcion", "opciones": ["Llamada", "WhatsApp", "Correo"]},
+    {"clave": "como_nos_conocio", "etiqueta": "Cómo nos conoció", "tipo": "opcion", "opciones": ["Repite", "Recomendación", "Airbnb", "Booking.com", "Vrbo", "Nuestra web", "Otro"]}
+  ],
+  "modulos": ["agenda", "clientes", "caja", "consentimientos", "unidades", "reservas"],
+  "consentimientos": ["Comunicaciones comerciales"]
+}

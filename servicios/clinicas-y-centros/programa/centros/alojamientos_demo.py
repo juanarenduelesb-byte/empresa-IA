@@ -8,8 +8,8 @@ vencido sin comunicar); las limpiezas de días pasados hechas, una de hoy a medi
 asignadas; y la
 petición de reseña encendida con las de las salidas de ayer preparadas (no sale nada).
 
-La llama `demo.crear_demo_completa` cuando el perfil tiene el módulo «reservas» (el perfil `alojamientos`, que espera
-a Juan: ver docs/21, «Pendiente de tu aprobación»). Hasta entonces, la prueba `test_alojamientos_a4.py` la llama
+La llama `demo.crear_demo_completa` cuando el perfil tiene el módulo «reservas» (el perfil `alojamientos`, activo
+desde A1 el 16/12: `python3 -m centros --demo --sector alojamientos`). La prueba `test_alojamientos_a4.py` la llama
 directamente.
 """
 

@@ -415,8 +415,9 @@ def iva_propuesto(o: sqlite3.Row | dict, lineas: list[dict], hoy: date) -> dict:
         req.append({"letra": "a", "estado": "cumple", "texto": f"Tipo de obra: {obras.TIPOS[o['tipo']].lower()}"
                     " (art. 91.Uno.2.10.º a). Que el cliente y el uso sean esos lo confirma la empresa."})
     else:
-        extra = (" Si la empresa trabaja como subcontratista en una construcción o rehabilitación puede tocar la"
-                 " inversión del sujeto pasivo (art. 84.Uno.2.º f): todavía no la hace el programa (RE13)."
+        extra = (" Si la empresa trabaja para un promotor o como subcontratista en una urbanización, construcción o"
+                 " rehabilitación, puede ir con inversión del sujeto pasivo (art. 84.Uno.2.º f): la factura va sin"
+                 " cuota. Se apunta en la obra, en Certificaciones, con lo que comunique el destinatario."
                  if o["tipo"] == "otra_constructora" else "")
         req.append({"letra": "a", "estado": "no_cumple", "texto": f"Tipo de obra: {obras.TIPOS[o['tipo']].lower()}."
                     f" El 10 % del art. 91.Uno.2.10.º es para viviendas.{extra}"})

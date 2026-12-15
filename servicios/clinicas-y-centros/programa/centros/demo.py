@@ -382,7 +382,7 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
         _demo_taller(conn, rnd, ahora, perfil, carpeta_archivos)
     if "obras" in perfil.modulos:
         _demo_reformas(conn, ahora, clientes, carpeta_archivos)
-    if "reservas" in perfil.modulos:  # alojamientos (A4, AP3): cuando se active su perfil
+    if "reservas" in perfil.modulos:  # alojamientos (A4, AP3; perfil activo desde A1, 16/12)
         from . import alojamientos_demo
 
         alojamientos_demo.crear(conn, ahora, clientes)
@@ -658,7 +658,8 @@ def _demo_partes_pedidos(conn: sqlite3.Connection, ahora: datetime, oficina: int
 
 # R3: certificaciones de la demo, por orden de fecha (la serie de la caja no va hacia atrás): nombre de la obra, días
 # antes de hoy, parte de lo presupuestado ejecutada a origen (por capítulo; el resto, como estaba) y cobro (forma y
-# días antes de hoy, o None: por cobrar). La obra para otra constructora no se certifica (sin RE13).
+# días antes de hoy, o None: por cobrar). La obra para otra constructora no se certifica aquí: la de inversión del
+# sujeto pasivo (R6) la trae RP3 (R9).
 CERTIFICACIONES_DEMO = [
     ("Pintura del piso alquilado", 30, {None: 0.5}, ("transferencia", 25)),
     ("Pintura del piso alquilado", 21, {None: 1}, None),

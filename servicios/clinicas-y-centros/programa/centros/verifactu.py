@@ -341,6 +341,13 @@ def _desglose(f: sqlite3.Row) -> list[dict]:
     """«Desglose» (anexo, bloque 3): lo sujeto al tipo del centro y lo exento por el art. 20 de la Ley del IVA (E1),
     que es el texto de exención del programa. Claves que el asesor fiscal del centro tiene que confirmar."""
     lineas = []
+    if f["inversion_sp"]:
+        # R6 (15/12/2026): factura de obra con inversión del sujeto pasivo (Ley 37/1992, art. 84.Uno.2.º f). La Orden,
+        # anexo, lista L9 (leída en el BOE el 15/12/2026): «S2 Operación Sujeta y No exenta - Con Inversión del sujeto
+        # pasivo». Si con S2 van o no «TipoImpositivo» y «CuotaRepercutida» lo dicen las validaciones de la AEAT, que
+        # no se han leído (hueco `envio`): no se ponen.
+        return [{"Impuesto": "01", "ClaveRegimen": "01", "CalificacionOperacion": "S2",
+                 "BaseImponibleOimporteNoSujeto": _importe(f["base_cent"])}]
     if f["base_cent"] or f["cuota_cent"] or not f["exento_cent"]:
         lineas.append({"Impuesto": "01", "ClaveRegimen": "01", "CalificacionOperacion": "S1",
                        "TipoImpositivo": _importe(f["tipo_iva_bp"]), "BaseImponibleOimporteNoSujeto":

@@ -316,6 +316,8 @@ async function cargaCatalogo() {
   document.querySelector('#pestanas button[data-vista="clases"]').hidden = !tieneModulo("clases");  // fit (F1)
   document.querySelector('#pestanas button[data-vista="taller"]').hidden = !tieneModulo("ordenes");  // taller (T6)
   document.querySelector('#pestanas button[data-vista="obras"]').hidden = !tieneModulo("obras");  // reformas (R1)
+  // Alojamientos (A1): Reservas para recepción y el dueño; Limpieza no ve huéspedes, titulares ni importes.
+  document.querySelector('#pestanas button[data-vista="reservas"]').hidden = !tieneModulo("reservas") || !esGestion();
   // Taller (T16, F2): el mecánico, sin Clientes, Caja ni buscador de clientes (la API tampoco se los da). Reformas
   // (R1): el jefe de obra, igual (no ve facturas ni cobros); sus obras, con cliente y dirección, en «Obras».
   for (const v of ["clientes", "caja"]) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = sinClientesNiCaja();
@@ -361,9 +363,10 @@ function muestra(vista) {
   estado.relojesId = [];
   if (["clientes", "caja"].includes(vista) && esMecanicoTaller()) vista = "taller";  // T16 (F2)
   if (["clientes", "caja"].includes(vista) && esJefeObra()) vista = "obras";  // reformas (R1)
+  if (["clientes", "caja", "reservas"].includes(vista) && esLimpieza()) vista = "hoy";  // alojamientos (A1)
   estado.vista = vista;
   for (const b of document.querySelectorAll("#pestanas button")) b.classList.toggle("activa", b.dataset.vista === vista);
-  const f = { hoy: pintaHoy, clases: pintaClases, taller: pintaTaller, obras: pintaObras, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, gestion: pintaGestion }[vista];
+  const f = { hoy: pintaHoy, clases: pintaClases, taller: pintaTaller, obras: pintaObras, reservas: pintaReservas, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, gestion: pintaGestion }[vista];
   const espera = setTimeout(() => { if (estado.vista === vista) pinta(pantallaCargando()); }, 250);
   Promise.resolve().then(f).catch((e) => {
     if (estado.token && estado.vista === vista) pinta(pantallaError(e, () => muestra(vista)));
@@ -1212,6 +1215,7 @@ function muestraFactura(f, alCambiar) {
     lineas, totales,
     t && !t.es_rectificativa ? facturaTaller(t) : null,
     f.texto_exencion ? h("p", { class: "nota-factura" }, f.texto_exencion) : null,
+    f.inversion_sp ? h("p", { class: "nota-factura" }, h("strong", {}, "Operación con inversión del sujeto pasivo."), " Sin cuota de IVA: la declara el destinatario (Ley 37/1992, art. 84.Uno.2.º f; RD 1619/2012, art. 6.1.m).") : null,
     f.rectificada_por ? h("p", { class: "alerta no-imprimir" }, `Rectificada por la factura ${f.rectificada_por}.`) : null,
     o ? h("p", { class: "nota-factura" }, "Importes de las partidas sin IVA. El detalle con el precio por unidad está en la certificación.")
       : f.base_cent || f.cuota_cent ? h("p", { class: "nota-factura" }, "Precios con IVA incluido.") : null),
@@ -1787,7 +1791,7 @@ function tieneModulo(m) { return estado.cat.perfil.modulos.includes(m); }
 // Taller (T16, F2 de la auditoría): el mecánico no ve clientes ni importes; la API ya no se los da.
 function esMecanicoTaller() { return !!estado.cat && tieneModulo("ordenes") && !esGestion(); }
 function esJefeObra() { return !!estado.cat && tieneModulo("obras") && !esGestion(); }  // reformas (R1)
-function sinClientesNiCaja() { return esMecanicoTaller() || esJefeObra(); }
+function sinClientesNiCaja() { return esMecanicoTaller() || esJefeObra() || esLimpieza(); }
 function palabraCentro() { return tieneModulo("ordenes") ? "taller" : "centro"; }  // T16 (F9)
 function nombreDeCliente(c) { return c && c.nombre ? `${c.nombre} ${c.apellidos || ""}`.trim() : ""; }
 function esGestion() { return ["admin", "recepcion"].includes(estado.yo.rol); }
@@ -1799,6 +1803,11 @@ function modulosFicha(c, d) {
     if (tieneModulo("cuotas") && esGestion()) bloques.push(bloqueCuotaSocio(c));
     if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
     return h("div", { class: "columnas modulos-ficha" }, bloques);
+  }
+  if (tieneModulo("reservas")) {  // alojamientos: las reservas del titular (A1)
+    bloques.push(bloqueReservasCliente(c));
+    if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
+    return h("div", { class: "modulos-ficha" }, bloques);
   }
   if (tieneModulo("obras")) {  // reformas: las obras del cliente (R1)
     bloques.push(bloqueObrasCliente(c));
@@ -8568,7 +8577,7 @@ function pintaCertificaciones(obraId, v, alCambiar) {
       h("td", {}, h("button", { type: "button", class: "enlace", onclick: intenta(async () => verCertificacion(await api("GET", `/api/certificaciones-obra/${c.id}`), alCambiar)) }, h("strong", {}, c.factura))),
       h("td", { class: "pequeno" }, `${fecha(c.periodo_desde)} – ${fecha(c.periodo_hasta)}`),
       h("td", { class: "num" }, euros(c.base_cent)),
-      h("td", { class: "num" }, euros(c.total_cent), h("span", { class: "tenue pequeno bloque" }, `IVA ${v.tipos_iva[c.tipo_iva_bp]}`)),
+      h("td", { class: "num" }, euros(c.total_cent), h("span", { class: "tenue pequeno bloque" }, c.inversion_sp ? "Inversión del sujeto pasivo" : `IVA ${v.nombres_iva[c.tipo_iva_bp]}`)),
       h("td", {}, estadoCertificacion(c), c.fuera_de_condicion ? h("span", { class: "pastilla mal", title: "Al 10 % y cobrada de una forma que no nombra el art. 91.Uno.2.10.º a)" }, " Cobro fuera de la condición del 10 %") : null))))))
     : h("p", { class: "tenue" }, "Todavía no se ha certificado nada de esta obra.");
   const cuerpo = [];
@@ -8579,8 +8588,52 @@ function pintaCertificaciones(obraId, v, alCambiar) {
     h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, `${v.obra.numero} · ${v.obra.estado_texto}`), h("h2", {}, `Certificaciones de ${v.obra.nombre}`))),
     h("p", { class: "total-presupuesto-obra" }, "Certificado sin IVA ", h("strong", {}, euros(v.certificado_cent)), sig ? ` de ${euros(sig.presupuestado_cent)} aceptados` : "", " · Por cobrar ", h("strong", {}, euros(v.pendiente_cent))),
     h("section", { class: "seccion-dialogo" }, h("h3", {}, "Emitidas"), lista),
+    v.isp.puede || v.isp.historia.length ? seccionInversion(obraId, v, alCambiar) : null,
     cuerpo,
     h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoFichaObra(obraId, alCambiar) }, "Volver a la obra"))));
+}
+
+// R6 (RE13): inversión del sujeto pasivo (Ley 37/1992, art. 84.Uno.2.º f). La apunta el dueño o la oficina con lo que
+// comunicó el destinatario (Reglamento del IVA, art. 24 quater); vale para las certificaciones siguientes.
+function seccionInversion(obraId, v, alCambiar) {
+  const i = v.isp, ultimo = i.historia[0];
+  const estado = !ultimo ? h("p", { class: v.obra.tipo === "otra_constructora" ? "alerta" : "tenue" }, v.obra.tipo === "otra_constructora" ? "Sin apuntar: antes de certificar, di si esta obra va con inversión del sujeto pasivo." : "Sin apuntar: la obra se factura con IVA.")
+    : ultimo.aplica ? h("p", { class: "aviso-ok" }, `✓ Va con inversión del sujeto pasivo: factura sin cuota, con el NIF del cliente y la mención «inversión del sujeto pasivo». ${i.relaciones[ultimo.relacion]} · ${i.objetos[ultimo.objeto]} · comunicado el ${fecha(ultimo.comunicado_el)} (${i.formas[ultimo.forma].charAt(0).toLowerCase() + i.formas[ultimo.forma].slice(1)}${ultimo.nota ? ": " + ultimo.nota : ""}).`)
+      : h("p", { class: "tenue" }, `No va con inversión del sujeto pasivo: ${ultimo.nota}`);
+  const historia = i.historia.length > 1 ? h("details", {}, h("summary", { class: "tenue pequeno" }, "Lo apuntado antes"),
+    h("ul", { class: "lista-visitas pequeno" }, i.historia.slice(1).map((x) => h("li", {}, `${fechaHora(x.creado)} · ${x.persona} · ${x.aplica ? "Con inversión" : "Sin inversión: " + x.nota}`)))) : null;
+  return h("section", { class: "seccion-dialogo" }, h("h3", {}, "Inversión del sujeto pasivo"), estado, historia,
+    h("p", { class: "tenue pequeno" }, `Va sin IVA en la factura cuando trabajas para un promotor, el contratista principal u otro subcontratista en una urbanización, construcción o rehabilitación, y el destinatario, que es empresa, te lo ha comunicado antes o a la vez (${i.norma}). Lo confirma tu asesor fiscal.`),
+    i.puede ? h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoInversion(obraId, v, alCambiar) }, ultimo ? "Cambiar lo apuntado" : "Apuntar")) : null);
+}
+
+function dialogoInversion(obraId, v, alCambiar) {
+  const i = v.isp;
+  const opciones = (o) => Object.entries(o).map(([k, t]) => h("option", { value: k }, t));
+  const aplicaSel = h("select", { name: "aplica" }, h("option", { value: "si" }, "Sí, va con inversión del sujeto pasivo"), h("option", { value: "no" }, "No va: se factura con IVA"));
+  const relacion = h("select", { name: "relacion" }, opciones(i.relaciones)), objeto = h("select", { name: "objeto" }, opciones(i.objetos));
+  const forma = h("select", { name: "forma" }, opciones(i.formas));
+  const comunicado = h("input", { type: "date", name: "comunicado_el", max: hoyISO(), value: hoyISO() });
+  const nota = h("input", { name: "nota", maxlength: 300 });
+  const conSi = h("div", {}, h("label", {}, "Trabajas para", relacion), h("label", {}, "La obra es", objeto),
+    h("label", {}, "El destinatario te lo comunicó el día", comunicado), h("label", {}, "Cómo", forma));
+  const pon = () => { conSi.hidden = aplicaSel.value !== "si"; };
+  aplicaSel.addEventListener("change", pon);
+  const form = h("form", {}, h("h2", {}, "Inversión del sujeto pasivo"),
+    h("p", { class: "tenue pequeno" }, "Vale para las certificaciones siguientes. Lo ya emitido no cambia."),
+    h("label", {}, "¿Va con inversión del sujeto pasivo?", aplicaSel), conSi,
+    h("label", {}, "Nota (obligatoria si no va, o si la comunicación no es una declaración firmada)", nota),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoCertificaciones(obraId, alCambiar)) }, "Volver"), h("button", { type: "submit" }, "Apuntar")));
+  form.addEventListener("submit", intenta(async (e) => {
+    e.preventDefault();
+    const aplica = aplicaSel.value === "si", n = nota.value.trim() || null;
+    const r = await api("POST", `/api/obras/${obraId}/inversion-sujeto-pasivo`, aplica
+      ? { aplica, relacion: relacion.value, objeto: objeto.value, comunicado_el: comunicado.value, forma: forma.value, nota: n }
+      : { aplica, nota: n });
+    for (const a of r.avisos) avisa(a);
+    pintaCertificaciones(obraId, r, alCambiar);
+  }));
+  abreDialogo(form);
 }
 
 function formularioCertificacion(obraId, v, sig, alCambiar) {
@@ -8614,12 +8667,12 @@ function formularioCertificacion(obraId, v, sig, alCambiar) {
     const tipo = h("select", {}, Object.entries(v.tipos_iva).map(([bp, t]) => h("option", { value: bp, selected: Number(bp) === iva.propuesto_bp }, t + (Number(bp) === iva.propuesto_bp ? " (propuesto)" : ""))));
     const motivo = h("label", { hidden: true }, "Por qué eliges otro tipo (sale en la factura)", h("input", { maxlength: 300, placeholder: "Por ejemplo: lo ha dicho el asesor" }));
     const totales = h("p", { class: "total-presupuesto-obra" });
-    const pon = () => { const bp = Number(tipo.value), q = c.cuotas[tipo.value] ?? 0; motivo.hidden = bp === iva.propuesto_bp; totales.replaceChildren("Esta certificación: ", h("strong", {}, euros(c.base_cent)), ` sin IVA · IVA del ${v.tipos_iva[tipo.value]} ${euros(q)} · Total `, h("strong", {}, euros(c.base_cent + q))); };
+    const pon = () => { const bp = Number(tipo.value), q = c.cuotas[tipo.value] ?? 0; motivo.hidden = bp === iva.propuesto_bp; totales.replaceChildren("Esta certificación: ", h("strong", {}, euros(c.base_cent)), iva.inversion_sp ? " sin IVA · Sin cuota: inversión del sujeto pasivo · Total " : ` sin IVA · IVA del ${v.tipos_iva[tipo.value]} ${euros(q)} · Total `, h("strong", {}, euros(c.base_cent + q))); };
     tipo.addEventListener("change", pon); pon();
     const emitir = intenta(async () => {
       const bp = Number(tipo.value), m = motivo.querySelector("input").value.trim();
       if (bp !== iva.propuesto_bp && m.length < 5) throw new Error(`La propuesta es el ${v.tipos_iva[iva.propuesto_bp]}: escribe por qué eliges el ${v.tipos_iva[bp]}.`);
-      if (!await confirma(`¿Emitir la certificación n.º ${c.numero} y su factura?`, [`Del ${fecha(c.periodo_desde)} al ${fecha(c.periodo_hasta)}: ${euros(c.base_cent)} sin IVA, ${euros(c.base_cent + (c.cuotas[tipo.value] ?? 0))} con IVA.`, "La factura sale completa, en la serie de la caja, y no cambia: si hay un error, se anula con una rectificativa."], "Emitir")) return;
+      if (!await confirma(`¿Emitir la certificación n.º ${c.numero} y su factura?`, [iva.inversion_sp ? `Del ${fecha(c.periodo_desde)} al ${fecha(c.periodo_hasta)}: ${euros(c.base_cent)}, sin cuota de IVA (inversión del sujeto pasivo).` : `Del ${fecha(c.periodo_desde)} al ${fecha(c.periodo_hasta)}: ${euros(c.base_cent)} sin IVA, ${euros(c.base_cent + (c.cuotas[tipo.value] ?? 0))} con IVA.`, "La factura sale completa, en la serie de la caja, y no cambia: si hay un error, se anula con una rectificativa."], "Emitir")) return;
       const r = await api("POST", `/api/obras/${obraId}/certificaciones`, { ...cuerpo, tipo_iva_bp: bp, motivo_iva: bp === iva.propuesto_bp ? null : m });
       if (alCambiar) alCambiar();
       avisa(`Certificación n.º ${r.documento.numero} emitida: factura ${r.documento.factura}.`);
@@ -8627,9 +8680,9 @@ function formularioCertificacion(obraId, v, sig, alCambiar) {
     });
     resultado.replaceChildren(h("div", {},
       c.errores.length ? h("p", { class: "alerta" }, c.errores.join(" ")) : null,
-      h("section", { class: "caja-iva" }, h("h3", {}, "IVA propuesto para esta factura"),
+      h("section", { class: "caja-iva" }, h("h3", {}, iva.inversion_sp ? "Inversión del sujeto pasivo" : "IVA propuesto para esta factura"),
         h("ul", { class: "requisitos-iva" }, iva.requisitos.map((q) => h("li", {}, h("span", { class: `pastilla ${ESTADO_REQUISITO[q.estado][0]}` }, ESTADO_REQUISITO[q.estado][1]), " ", q.texto))),
-        h("p", { class: "tenue pequeno" }, `Propuesta: ${v.tipos_iva[iva.propuesto_bp]} (Ley 37/1992, arts. 91.Uno.2.10.º y 90.Uno). El presupuesto iba al ${v.tipos_iva[c.tipo_presupuesto_bp]}. Lo confirma tu asesor fiscal.`)),
+        h("p", { class: "tenue pequeno" }, iva.inversion_sp ? `Sin cuota de IVA (${v.isp.norma}). Lo confirma tu asesor fiscal.` : `Propuesta: ${v.tipos_iva[iva.propuesto_bp]} (Ley 37/1992, arts. 91.Uno.2.10.º y 90.Uno). El presupuesto iba al ${v.nombres_iva[c.tipo_presupuesto_bp]}. Lo confirma tu asesor fiscal.`)),
       c.puede ? [h("div", { class: "fila" }, h("label", {}, "IVA de la factura", tipo)), motivo, totales,
         h("div", { class: "acciones" }, h("button", { type: "button", onclick: emitir }, "Emitir certificación y factura"))] : null));
   });
@@ -8671,9 +8724,10 @@ function verCertificacion(doc, alCambiar) {
       h("dt", {}, "Ejecutado a origen"), h("dd", {}, euros(doc.origen_cent)),
       h("dt", {}, "Certificado antes"), h("dd", {}, "−" + euros(doc.anterior_cent)),
       h("dt", {}, "Base imponible (sin IVA)"), h("dd", {}, euros(doc.base_cent)),
-      h("dt", {}, `IVA del ${tipo}`), h("dd", {}, euros(doc.cuota_cent)),
+      doc.inversion_sp ? [h("dt", {}, "Cuota de IVA"), h("dd", {}, "Sin cuota")] : [h("dt", {}, `IVA del ${tipo}`), h("dd", {}, euros(doc.cuota_cent))],
       h("dt", { class: "total" }, "Total de la factura"), h("dd", { class: "total" }, euros(doc.total_cent))),
     doc.iva_motivo ? h("p", { class: "nota-factura" }, `Tipo de IVA elegido por la empresa: ${doc.iva_motivo}`) : null,
+    doc.inversion_sp ? h("p", { class: "nota-factura" }, h("strong", {}, `Operación con ${doc.mencion_isp}.`), ` El impuesto lo declara el destinatario (${doc.norma_isp}).`) : null,
     doc.tipo_iva_bp === 1000 ? h("p", { class: "nota-factura" }, "IVA del 10 % por obra de renovación y reparación de vivienda (Ley 37/1992, art. 91.Uno.2.10.º): el pago tiene que hacerse con tarjeta, transferencia, cheque nominativo o ingreso en cuenta.") : null,
     h("p", { class: "nota-factura" }, `Emitida por ${doc.emitida_por}. Huella del documento: ${doc.documento_sha256.slice(0, 16)}…`),
     h("p", { class: doc.integra ? "aviso-ok" : "alerta" }, doc.integra ? "✓ Comprobado: las cuentas cuadran y la factura no ha cambiado desde que se emitió." : "⚠ La certificación no cuadra o ha cambiado. Avisa al dueño."),
@@ -9104,4 +9158,320 @@ function bloqueCosteHora(alHecho) {
     caja.replaceChildren(lista, form, margen);
   }).catch((e) => caja.replaceChildren(h("p", { class: "alerta" }, e.message)));
   return caja;
+}
+
+// ---------- alojamientos (A1, AL7 y AL8): reservas por unidad, unidades y datos del alojamiento ----------
+// Calendario por unidad (14 días) con las reservas confirmadas; la salida no cuenta como noche (RFC 5545, §3.6.1),
+// así que el día que sale una puede llegar otra. Recepción y el dueño apuntan, cambian (con su motivo) y anulan
+// reservas; las unidades y los datos del alojamiento (RD 933/2021, art. 5.4 y anexo I) los cambia el dueño. Limpieza
+// no entra aquí: ni huéspedes ni importes (sus limpiezas, en su pantalla, A5).
+function esLimpieza() { return !!estado.cat && tieneModulo("reservas") && !esGestion(); }
+function claseOrigen(o) { return { directa: "conf", airbnb: "mal", booking: "en", vrbo: "ok", otra: "gris" }[o] || ""; }
+function textoEstancia(r) { return `del ${fecha(r.llegada)} al ${fecha(r.salida)} · ${plural(r.noches, "noche", "noches")}`; }
+const DIAS_SEMANA_RESERVAS = ["do", "lu", "ma", "mi", "ju", "vi", "sá"];  // getDay(): domingo primero
+
+async function pintaReservas() {
+  estado.subReservas ||= "calendario";
+  const opciones = [["calendario", "Reservas"], ["unidades", "Unidades"], ["alojamiento", "Datos del alojamiento"]];
+  const barra = h("div", { class: "pestanas", role: "tablist", "aria-label": "Reservas, unidades o datos del alojamiento" }, opciones.map(([clave, texto]) =>
+    h("button", { type: "button", role: "tab", class: estado.subReservas === clave ? "activa" : "", "aria-selected": String(estado.subReservas === clave), onclick: () => { estado.subReservas = clave; pintaReservas().catch((e) => avisa(e.message, true)); } }, texto)));
+  if (estado.subReservas === "unidades") return pintaUnidades(barra);
+  if (estado.subReservas === "alojamiento") return pintaDatosAlojamiento(barra);
+  return pintaCalendarioReservas(barra);
+}
+
+async function pintaCalendarioReservas(barra) {
+  estado.desdeReservas ||= sumarDias(hoyISO(), -1);
+  const dias = 14;
+  const r = await api("GET", `/api/reservas?desde=${estado.desdeReservas}&dias=${dias}`);
+  estado.unidadesAloj = r.unidades; estado.origenesAloj = r.origenes;
+  const recarga = () => { if (estado.vista === "reservas") pintaReservas().catch((e) => avisa(e.message, true)); };
+  const mueve = (n) => () => { estado.desdeReservas = n === 0 ? sumarDias(hoyISO(), -1) : sumarDias(estado.desdeReservas, n); recarga(); };
+  const lista = Array.from({ length: dias }, (_, i) => sumarDias(r.desde, i));
+  const hoy = hoyISO();
+  const cabeza = h("tr", {}, h("th", { scope: "col" }, "Unidad"), lista.map((d) => {
+    const x = new Date(d + "T12:00");
+    return h("th", { scope: "col", class: `dia-reserva${d === hoy ? " es-hoy" : ""}${[0, 6].includes(x.getDay()) ? " finde" : ""}` }, h("span", { class: "pequeno tenue bloque" }, DIAS_SEMANA_RESERVAS[x.getDay()]), String(x.getDate()));
+  }));
+  const filas = r.unidades.map((u) => {
+    const suyas = r.reservas.filter((x) => x.unidad_id === u.id);
+    const celdas = [];
+    for (let i = 0; i < dias;) {
+      const d = lista[i];
+      const res = suyas.find((x) => x.llegada <= d && d < x.salida);
+      if (res) {
+        const fin = res.salida < r.hasta ? res.salida : r.hasta;
+        const largo = lista.filter((x) => x >= d && x < fin).length;
+        const abre = () => dialogoFichaReserva(res.id, recarga);
+        celdas.push(h("td", { colspan: largo, class: "celda-reserva" }, h("button", { type: "button", class: `reserva-barra ${claseOrigen(res.origen)}`, title: `${res.numero} · ${res.titular} · ${textoEstancia(res)} · ${res.origen_texto}`, onclick: abre },
+          h("strong", {}, res.titular), h("span", { class: "pequeno" }, ` · ${res.viajeros} p. · ${res.origen_texto}`))));
+        i += largo;
+      } else {
+        celdas.push(h("td", { class: `celda-libre${d === hoy ? " es-hoy" : ""}` }, h("button", { type: "button", class: "libre", "aria-label": `Reservar ${u.nombre} desde el ${fecha(d)}`, title: "Nueva reserva desde esta noche", onclick: () => dialogoReserva(null, null, { unidad_id: u.id, llegada: d, salida: sumarDias(d, 1) }, (x) => { recarga(); dialogoFichaReserva(x.id, recarga); }) }, "+")));
+        i += 1;
+      }
+    }
+    return h("tr", {}, h("th", { scope: "row" }, h("strong", {}, u.nombre), h("span", { class: "tenue pequeno bloque" }, `${u.tipo_texto} · ${plural(u.plazas, "plaza", "plazas")}`)), celdas);
+  });
+  const ocupacion = r.noches_posibles ? Math.round((100 * r.noches_ocupadas) / r.noches_posibles) : 0;
+  const nueva = () => dialogoReserva(null, null, {}, (x) => { recarga(); dialogoFichaReserva(x.id, recarga); });
+  const cuerpo = r.unidades.length
+    ? h("div", { class: "tarjeta" }, h("div", { class: "tabla-desliza" }, h("table", { class: "calendario-reservas" }, h("thead", {}, cabeza), h("tbody", {}, filas))),
+      h("p", { class: "tenue pequeno" }, `${r.noches_ocupadas} de ${r.noches_posibles} noches ocupadas (${ocupacion} %) del ${fecha(r.desde)} al ${fecha(sumarDias(r.hasta, -1))}. La salida no cuenta como noche: el día que sale una reserva puede llegar otra.`))
+    : h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Todavía no hay unidades"),
+      h("span", {}, esDireccion() ? "Da de alta cada apartamento, habitación o casa en «Unidades» con sus plazas y su dirección." : "El dueño da de alta las unidades en «Unidades»."));
+  pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Reservas"), h("p", { class: "tenue" }, "Cada unidad con sus reservas confirmadas. Toca una reserva para verla o un hueco para apuntar una.")),
+    r.unidades.length ? h("button", { type: "button", onclick: nueva }, "Nueva reserva") : null),
+  barra,
+  h("div", { class: "filtros-obras" }, h("div", { class: "chips", role: "group", "aria-label": "Mover el calendario" },
+    h("button", { type: "button", class: "chip", onclick: mueve(-7) }, "‹ Semana anterior"), h("button", { type: "button", class: "chip", onclick: mueve(0) }, "Hoy"), h("button", { type: "button", class: "chip", onclick: mueve(7) }, "Semana siguiente ›")),
+  r.profesional === null ? h("span", { class: "pastilla en" }, "Falta decir si el alojamiento es profesional (Datos del alojamiento)") : null),
+  cuerpo);
+}
+
+function dialogoReserva(r, cliente, inicial, alGuardar) {
+  const o = r || inicial || {};
+  const unidades = estado.unidadesAloj || [];
+  const anioHoy = Number(hoyISO().slice(0, 4));
+  const unidad = h("select", { name: "unidad_id", required: true }, unidades.map((u) => h("option", { value: String(u.id), selected: u.id === o.unidad_id }, `${u.nombre} (${plural(u.plazas, "plaza", "plazas")})`)));
+  const origen = h("select", { name: "origen" }, Object.entries(estado.origenesAloj || {}).map(([k, t]) => h("option", { value: k, selected: k === (o.origen || "directa") }, t)));
+  const ref = h("label", { hidden: (o.origen || "directa") === "directa" }, "Número de reserva de la plataforma", h("input", { name: "referencia_origen", maxlength: 40, value: o.referencia_origen || "" }));
+  origen.addEventListener("change", () => { ref.hidden = origen.value === "directa"; });
+  const form = h("form", { class: "form-animal" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, r ? `${o.numero} · ${o.titular}` : cliente ? `Reserva de ${nombreDeCliente(cliente)}` : "Reserva nueva"), h("h2", {}, r ? "Cambiar la reserva" : "Nueva reserva"))),
+    !r && !cliente ? selectorCliente(null) : null,
+    h("label", {}, "Unidad", unidad),
+    h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Llegada"), campoFecha("llegada", o.llegada || hoyISO(), { etiqueta: "Llegada", desde: anioHoy - 1, hasta: `${anioHoy + 2}-12-31` })),
+    h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Salida"), campoFecha("salida", o.salida || sumarDias(hoyISO(), 1), { etiqueta: "Salida", desde: anioHoy - 1, hasta: `${anioHoy + 2}-12-31` })),
+    h("div", { class: "fila" },
+      h("label", {}, "Hora de llegada", h("input", { type: "time", name: "hora_llegada", value: o.hora_llegada || "" })),
+      h("label", {}, "Hora de salida", h("input", { type: "time", name: "hora_salida", value: o.hora_salida || "" }))),
+    h("p", { class: "tenue pequeno" }, "La noche de la salida no cuenta: una reserva del 3 al 6 son tres noches y deja libre la del 6. Sin hora, la de la unidad."),
+    h("div", { class: "fila" },
+      h("label", {}, "Viajeros", h("input", { type: "number", name: "viajeros", min: 1, max: 50, required: true, value: String(o.viajeros || 2) })),
+      h("label", {}, "Precio de la estancia (€)", h("input", { name: "precio", inputmode: "decimal", required: true, value: o.precio_cent !== undefined ? (o.precio_cent / 100).toLocaleString("es-ES", { minimumFractionDigits: 2 }) : "" }))),
+    h("div", { class: "fila" }, h("label", {}, "Origen", origen), ref),
+    h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Fecha en que se hizo la reserva"), campoFecha("fecha_contrato", o.fecha_contrato || hoyISO(), { etiqueta: "Fecha de la reserva", desde: anioHoy - 2, hasta: hoyISO() })),
+    h("p", { class: "tenue pequeno" }, "Es la fecha del contrato (anexo I A.4.a del RD 933/2021). El plazo de 24 horas para comunicar la reserva cuenta desde ese día (art. 6.3 a), aunque se apunte aquí después."),
+    h("label", {}, "Notas", h("textarea", { name: "notas", rows: 2, maxlength: 1000 }, o.notas || "")),
+    r ? h("label", {}, "Motivo del cambio (queda en la historia)", h("input", { name: "motivo", maxlength: 300, placeholder: "Por ejemplo: el cliente adelanta la llegada" })) : null,
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, r ? "Guardar el cambio" : "Apuntar la reserva")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const precio = aCent(valor(form, "precio"));
+    if (Number.isNaN(precio)) throw new Error("Escribe el precio de la estancia en euros, por ejemplo 320 o 320,50.");
+    const datos = { unidad_id: Number(unidad.value), llegada: valor(form, "llegada"), salida: valor(form, "salida"), viajeros: Number(valor(form, "viajeros")),
+      precio_cent: precio, origen: origen.value, referencia_origen: origen.value === "directa" ? null : valor(form, "referencia_origen") || null,
+      fecha_contrato: valor(form, "fecha_contrato"), notas: valor(form, "notas") || null };
+    for (const k of ["hora_llegada", "hora_salida"]) if (valor(form, k)) datos[k] = valor(form, k);
+    let res;
+    if (r) {
+      datos.motivo = valor(form, "motivo") || null;
+      res = await api("PATCH", `/api/reservas/${r.id}`, datos);
+    } else {
+      const clienteId = cliente ? cliente.id : Number(valor(form, "cliente_id"));
+      if (!clienteId) throw new Error("Elige el titular de la reserva (o escribe su nombre y pulsa «Cliente nuevo»).");
+      res = await api("POST", `/api/clientes/${clienteId}/reservas`, datos);
+    }
+    cierraDialogo();
+    avisa(r ? "Reserva cambiada." : `Reserva ${res.numero} apuntada.`);
+    alGuardar(res);
+  }));
+  abreDialogo(form);
+  unidad.focus();
+}
+
+const TEXTO_CAMBIO = { unidad_id: "unidad", llegada: "llegada", hora_llegada: "hora de llegada", salida: "salida", hora_salida: "hora de salida", viajeros: "viajeros", precio_cent: "precio", origen: "origen", referencia_origen: "número de la plataforma", fecha_contrato: "fecha de la reserva", notas: "notas", estado: "estado" };
+function clasePlazo(e) { return { "a tiempo": "ok", "fuera de plazo": "en", pendiente: "conf", vencido: "mal", "todavía no": "gris" }[e] || ""; }
+
+async function dialogoFichaReserva(reservaId, alCambiar) {
+  if (!estado.unidadesAloj || !estado.origenesAloj) { const x = await api("GET", "/api/reservas?dias=1"); estado.unidadesAloj = x.unidades; estado.origenesAloj = x.origenes; }
+  const r = await api("GET", `/api/reservas/${reservaId}`);
+  const vuelve = () => { alCambiar && alCambiar(); dialogoFichaReserva(reservaId, alCambiar); };
+  const anulada = r.estado === "anulada";
+  const dato = (t, v) => h("div", {}, h("dt", {}, t), h("dd", {}, v));
+  abreDialogo(h("div", { class: "ficha-reserva" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, `${r.numero} · ${r.unidad}`), h("h2", {}, r.titular)),
+      anulada ? h("span", { class: "pastilla gris" }, "Anulada") : h("span", { class: `pastilla ${claseOrigen(r.origen)}` }, r.origen_texto)),
+    h("dl", { class: "datos-reserva" },
+      dato("Estancia", `${textoEstancia(r)}`),
+      dato("Entrada y salida", `${fechaLarga(r.llegada)} a las ${r.hora_llegada} · ${fechaLarga(r.salida)} a las ${r.hora_salida}`),
+      dato("Viajeros", String(r.viajeros)),
+      dato("Precio de la estancia", euros(r.precio_cent)),
+      dato("Origen", r.referencia_origen ? `${r.origen_texto} · ${r.referencia_origen}` : r.origen_texto),
+      dato("Reserva hecha el", fecha(r.fecha_contrato)),
+      r.notas ? dato("Notas", r.notas) : null),
+    r.solapes && r.solapes.length ? h("section", { class: "tarjeta alerta-desvio" }, h("h3", {}, "Choca con un calendario de plataforma"), h("ul", {}, r.solapes.map((s) => h("li", {}, s.texto || s.aviso || JSON.stringify(s))))) : null,
+    r.plazos && r.plazos.length ? h("section", {}, h("h3", {}, "Comunicaciones a Interior (24 horas, RD 933/2021, art. 6.3)"),
+      h("ul", { class: "lista-visitas" }, r.plazos.map((p) => h("li", {}, h("strong", {}, p.texto), h("span", { class: "tenue pequeno" }, ` (${p.articulo}) · vence el ${fecha(p.vence)} `), h("span", { class: `pastilla ${clasePlazo(p.estado)}` }, p.estado),
+        p.aviso ? h("span", { class: "pequeno bloque" }, p.aviso) : null))),
+      h("p", { class: "tenue pequeno" }, "El parte se prepara para copiarlo a mano en SES.Hospedajes: el programa no lo envía.")) : null,
+    h("section", {}, h("h3", {}, "Historia"), h("ul", { class: "lista-visitas" }, r.historia.map((x) => h("li", {},
+      h("strong", {}, { alta: "Alta", cambio: "Cambio", anulacion: "Anulación" }[x.tipo] || x.tipo), ` · ${fecha(x.momento)} · ${x.quien}`,
+      x.cambia.length ? h("span", { class: "tenue pequeno" }, ` · cambia ${x.cambia.map((c) => TEXTO_CAMBIO[c] || c).join(", ")}`) : null,
+      x.motivo ? h("span", { class: "pequeno bloque" }, `Motivo: ${x.motivo}`) : null)))),
+    h("div", { class: "acciones" },
+      h("button", { type: "button", class: "secundario", onclick: () => { cierraDialogo(); abreFicha(r.cliente_id); } }, "Ficha del titular"),
+      anulada ? null : h("button", { type: "button", class: "secundario peligro-suave", onclick: () => dialogoAnularReserva(r, vuelve) }, "Anular"),
+      anulada ? null : h("button", { type: "button", class: "secundario", onclick: () => dialogoReserva(r, null, null, vuelve) }, "Cambiar"),
+      h("button", { type: "button", onclick: cierraDialogo }, "Cerrar"))));
+}
+
+function dialogoAnularReserva(r, alAnular) {
+  const form = h("form", {}, h("h2", {}, `Anular ${r.numero}`),
+    h("p", { class: "tenue" }, `${r.titular} · ${r.unidad} · ${textoEstancia(r)}. La reserva no se borra: queda anulada con su motivo y deja libre la unidad. Si ya se comunicó a Interior, la anulación también se comunica en 24 horas (art. 6.3 a).`),
+    h("label", {}, "Motivo", h("input", { name: "motivo", required: true, maxlength: 300, placeholder: "Por ejemplo: el cliente cancela" })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoFichaReserva(r.id, null) }, "Volver"), h("button", { type: "submit", class: "peligro" }, "Anular la reserva")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    await api("POST", `/api/reservas/${r.id}/anular`, { motivo: valor(form, "motivo") });
+    avisa(`Reserva ${r.numero} anulada.`);
+    alAnular();
+  }));
+  abreDialogo(form);
+  form.elements.motivo.focus();
+}
+
+function bloqueReservasCliente(c) {
+  const lista = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  const carga = intenta(async () => {
+    const r = await api("GET", `/api/clientes/${c.id}/reservas`);
+    if (!estado.unidadesAloj) { const x = await api("GET", "/api/reservas?dias=1"); estado.unidadesAloj = x.unidades; estado.origenesAloj = x.origenes; }
+    lista.replaceChildren(r.reservas.length ? h("ul", { class: "lista-visitas" }, r.reservas.map((x) => h("li", {},
+      h("button", { type: "button", class: "enlace", onclick: () => dialogoFichaReserva(x.id, carga) }, h("strong", {}, `${x.numero} · ${x.unidad}`)),
+      h("span", { class: "tenue pequeno" }, ` ${textoEstancia(x)} · ${x.viajeros} p. `),
+      x.estado === "anulada" ? h("span", { class: "pastilla gris" }, "Anulada") : h("span", { class: `pastilla ${claseOrigen(x.origen)}` }, x.origen_texto))))
+      : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin reservas"), h("span", {}, "Apunta su estancia con la unidad, las fechas y los viajeros.")));
+  });
+  carga();
+  return h("section", { class: "tarjeta" }, h("div", { class: "cabecera-bloque" }, h("h2", {}, "Reservas"),
+    h("button", { type: "button", class: "pequeno", onclick: () => dialogoReserva(null, c, {}, (res) => { carga(); dialogoFichaReserva(res.id, carga); }) }, "Nueva reserva")), lista);
+}
+
+async function pintaUnidades(barra) {
+  estado.bajasUnidades ||= false;
+  const r = await api("GET", `/api/unidades?bajas=${estado.bajasUnidades}`);
+  estado.tiposUnidad = r.tipos;
+  const recarga = () => { if (estado.vista === "reservas") pintaReservas().catch((e) => avisa(e.message, true)); };
+  const puede = esDireccion();
+  const fila = (u) => h("tr", puede && !u.baja_fecha ? { tabindex: 0, onclick: () => dialogoUnidad(u, recarga), onkeydown: (ev) => { if (ev.key === "Enter") dialogoUnidad(u, recarga); } } : {},
+    h("td", {}, h("strong", {}, u.nombre), h("span", { class: "tenue pequeno bloque" }, [u.direccion, [u.codigo_postal, u.localidad].filter(Boolean).join(" ")].filter(Boolean).join(" · ") || "Sin dirección")),
+    h("td", { class: "pequeno" }, u.tipo_texto),
+    h("td", { class: "num" }, String(u.plazas)),
+    h("td", { class: "num" }, u.habitaciones === null ? "—" : String(u.habitaciones)),
+    h("td", { class: "pequeno" }, `${u.hora_llegada} · ${u.hora_salida}`),
+    h("td", {}, u.baja_fecha ? h("span", { class: "pastilla gris", title: u.baja_motivo }, `De baja desde el ${fecha(u.baja_fecha)}`)
+      : u.faltan.length ? h("span", { class: "pastilla en", title: u.faltan.map((f) => `${f.texto} (${f.inciso})`).join(", ") }, `Faltan ${plural(u.faltan.length, "dato", "datos")} del anexo I`) : h("span", { class: "pastilla ok" }, "Completa")));
+  const cuerpo = r.unidades.length
+    ? h("div", { class: "tarjeta" }, h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-obras" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Unidad"), h("th", {}, "Tipo"), h("th", { class: "num" }, "Plazas"), h("th", { class: "num" }, "Habitaciones"), h("th", {}, "Entrada · salida"), h("th", {}, "Anexo I"))),
+      h("tbody", {}, r.unidades.map(fila)))))
+    : h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Todavía no hay unidades"), h("span", {}, "Cada apartamento, habitación o casa que se alquila por separado es una unidad, con sus plazas y su dirección."),
+      puede ? h("button", { type: "button", onclick: () => dialogoUnidad(null, recarga) }, "Dar de alta la primera") : null);
+  pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Unidades"), h("p", { class: "tenue" }, puede ? "Toca una unidad para cambiarla. La dirección, las habitaciones y si tiene Internet los pide el anexo I del RD 933/2021 (A.4.c o B.2)." : "Las unidades las da de alta y las cambia el dueño.")),
+    puede ? h("button", { type: "button", onclick: () => dialogoUnidad(null, recarga) }, "Nueva unidad") : null),
+  barra, h("div", { class: "filtros-obras" }, h("label", { class: "casilla" }, h("input", { type: "checkbox", checked: estado.bajasUnidades, onchange: (ev) => { estado.bajasUnidades = ev.target.checked; recarga(); } }), " Ver también las dadas de baja")), cuerpo);
+}
+
+function dialogoUnidad(u, alGuardar) {
+  const o = u || {};
+  const internet = o.internet === true ? "si" : o.internet === false ? "no" : "";
+  const form = h("form", { class: "form-animal" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, u ? o.tipo_texto : "Unidad nueva"), h("h2", {}, u ? o.nombre : "Alta de unidad"))),
+    h("div", { class: "fila" },
+      h("label", {}, "Nombre", h("input", { name: "nombre", required: true, maxlength: 60, value: o.nombre || "", placeholder: "Por ejemplo: Ático" })),
+      h("label", {}, "Tipo", h("select", { name: "tipo" }, Object.entries(estado.tiposUnidad || {}).map(([k, t]) => h("option", { value: k, selected: k === (o.tipo || "apartamento") }, t))))),
+    h("div", { class: "fila" },
+      h("label", {}, "Plazas (cuántas personas caben)", h("input", { type: "number", name: "plazas", min: 1, max: 50, required: true, value: String(o.plazas || 2) })),
+      h("label", {}, "Habitaciones", h("input", { type: "number", name: "habitaciones", min: 1, max: 50, value: o.habitaciones ? String(o.habitaciones) : "" })),
+      h("label", {}, "Conexión a Internet", h("select", { name: "internet" }, h("option", { value: "" }, "Sin decir"), h("option", { value: "si", selected: internet === "si" }, "Sí"), h("option", { value: "no", selected: internet === "no" }, "No")))),
+    h("label", {}, "Dirección completa", h("input", { name: "direccion", maxlength: 200, value: o.direccion || "" })),
+    h("div", { class: "fila" },
+      h("label", {}, "Código postal", h("input", { name: "codigo_postal", maxlength: 10, value: o.codigo_postal || "" })),
+      h("label", {}, "Localidad", h("input", { name: "localidad", maxlength: 80, value: o.localidad || "" })),
+      h("label", {}, "País", h("input", { name: "pais", maxlength: 60, value: o.pais || "España" }))),
+    h("div", { class: "fila" },
+      h("label", {}, "Hora de entrada", h("input", { type: "time", name: "hora_llegada", required: true, value: o.hora_llegada || "16:00" })),
+      h("label", {}, "Hora de salida", h("input", { type: "time", name: "hora_salida", required: true, value: o.hora_salida || "11:00" }))),
+    h("p", { class: "tenue pequeno" }, "Dirección, habitaciones e Internet son los datos del inmueble del anexo I del RD 933/2021 (A.4.c; si el alojamiento no es profesional, B.2 pide también código postal, localidad y país)."),
+    h("label", {}, "Notas", h("textarea", { name: "notas", rows: 2, maxlength: 1000 }, o.notas || "")),
+    h("div", { class: "acciones" },
+      u ? h("button", { type: "button", class: "secundario peligro-suave", onclick: () => dialogoBajaUnidad(u, alGuardar) }, "Dar de baja") : null,
+      h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, u ? "Guardar" : "Dar de alta")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const datos = { nombre: valor(form, "nombre"), tipo: valor(form, "tipo"), plazas: Number(valor(form, "plazas")), habitaciones: valor(form, "habitaciones") ? Number(valor(form, "habitaciones")) : null,
+      internet: valor(form, "internet") === "" ? null : valor(form, "internet") === "si", hora_llegada: valor(form, "hora_llegada"), hora_salida: valor(form, "hora_salida") };
+    for (const k of ["direccion", "codigo_postal", "localidad", "pais", "notas"]) datos[k] = valor(form, k) || null;
+    const res = u ? await api("PATCH", `/api/unidades/${u.id}`, datos) : await api("POST", "/api/unidades", datos);
+    cierraDialogo();
+    avisa(u ? `«${res.nombre}» guardada.` : `«${res.nombre}» dada de alta.`);
+    alGuardar(res);
+  }));
+  abreDialogo(form);
+  form.elements.nombre.focus();
+}
+
+function dialogoBajaUnidad(u, alGuardar) {
+  const form = h("form", {}, h("h2", {}, `Dar de baja «${u.nombre}»`),
+    h("p", { class: "tenue" }, "No se borra: deja de salir en el calendario y en las reservas nuevas, y sus reservas pasadas se quedan. No se puede con reservas por llegar: anúlalas o cámbialas de unidad antes."),
+    h("label", {}, "Motivo", h("input", { name: "motivo", required: true, maxlength: 300, placeholder: "Por ejemplo: se deja de alquilar" })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoUnidad(u, alGuardar) }, "Volver"), h("button", { type: "submit", class: "peligro" }, "Dar de baja")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    await api("POST", `/api/unidades/${u.id}/baja`, { motivo: valor(form, "motivo") });
+    cierraDialogo();
+    avisa(`«${u.nombre}» dada de baja.`);
+    alGuardar();
+  }));
+  abreDialogo(form);
+  form.elements.motivo.focus();
+}
+
+// Anexo I del RD 933/2021: profesional (A.1 empresa arrendadora y A.2 establecimiento) o no (B.1 titular). Los nombres
+// de los campos son los de la norma; el número de documento (B.1.e) va cifrado y solo lo ve el dueño.
+const CAMPOS_ALOJAMIENTO_A = [["titular", "Nombre o razón social", "A.1.a"], ["nif", "CIF o NIF", "A.1.b"], ["municipio", "Municipio", "A.1.c"], ["provincia", "Provincia", "A.1.d"],
+  ["telefono", "Teléfono", "A.1.e"], ["correo", "Correo electrónico", "A.1.f"], ["web", "Web de la empresa", "A.1.g"], ["url_anuncio", "URL del anuncio", "A.1.h"],
+  ["tipo_establecimiento", "Tipo de establecimiento", "A.2.a"], ["denominacion", "Denominación", "A.2.b"], ["direccion", "Dirección completa", "A.2.c"],
+  ["codigo_postal", "Código postal", "A.2.d"], ["localidad", "Localidad", "A.2.e"], ["provincia_establecimiento", "Provincia del establecimiento", "A.2.e"]];
+const CAMPOS_ALOJAMIENTO_B = [["nombre", "Nombre", "B.1.a"], ["apellido1", "Primer apellido", "B.1.b"], ["apellido2", "Segundo apellido", "B.1.c"], ["documento", "Número de documento", "B.1.e"],
+  ["nacionalidad", "Nacionalidad", "B.1.g"], ["telefono", "Teléfono", "B.1.i"], ["correo", "Correo electrónico", "B.1.j"]];
+
+async function pintaDatosAlojamiento(barra) {
+  const r = await api("GET", "/api/alojamiento");
+  const a = r.alojamiento || {};
+  const puede = esDireccion();
+  const pro = a.profesional === undefined ? null : a.profesional;
+  const eleccion = h("fieldset", { class: "eleccion" }, h("legend", {}, "¿Alojamiento profesional? (RD 933/2021, art. 5.4)"),
+    h("label", { class: "casilla" }, h("input", { type: "radio", name: "profesional", value: "si", checked: pro === true, disabled: !puede }), " Sí: empresa o actividad profesional (anexo I A)"),
+    h("label", { class: "casilla" }, h("input", { type: "radio", name: "profesional", value: "no", checked: pro === false, disabled: !puede }), " No: particular que alquila su vivienda (anexo I B; no lleva el registro del art. 5)"));
+  const campo = ([k, t, inc]) => h("label", {}, `${t} `, h("span", { class: "tenue pequeno" }, `(${inc})`),
+    h("input", { name: k, maxlength: 200, value: k === "documento" && !puede ? "Solo lo ve el dueño" : a[k] || "", disabled: !puede || (k === "documento" && !puede), autocomplete: "off" }));
+  const grupoA = h("div", { class: "grupo-anexo" }, h("h3", {}, "Empresa y establecimiento (A.1 y A.2)"), h("div", { class: "rejilla-campos" }, CAMPOS_ALOJAMIENTO_A.map(campo)));
+  const grupoB = h("div", { class: "grupo-anexo" }, h("h3", {}, "Titular del inmueble (B.1)"), h("div", { class: "rejilla-campos" }, CAMPOS_ALOJAMIENTO_B.map(campo),
+    h("label", {}, "Sexo ", h("span", { class: "tenue pequeno" }, "(B.1.d)"), h("select", { name: "sexo", disabled: !puede }, h("option", { value: "" }, "Sin decir"), Object.entries(r.sexos).map(([k, t]) => h("option", { value: k, selected: a.sexo === k }, t)))),
+    h("label", {}, "Tipo de documento ", h("span", { class: "tenue pequeno" }, "(B.1.f)"), h("select", { name: "tipo_documento", disabled: !puede }, h("option", { value: "" }, "Sin decir"), Object.entries(r.tipos_documento).map(([k, t]) => h("option", { value: k, selected: a.tipo_documento === k }, t)))),
+    h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Fecha de nacimiento (B.1.h)"), campoFecha("fecha_nacimiento", a.fecha_nacimiento || "", { etiqueta: "Fecha de nacimiento", vacia: true, desde: 1920, hasta: hoyISO() }))));
+  const muestraGrupos = (v) => { grupoA.hidden = v !== true; grupoB.hidden = v !== false; };
+  muestraGrupos(pro);
+  const form = h("form", { class: "tarjeta form-alojamiento" }, eleccion, grupoA, grupoB,
+    puede ? h("div", { class: "acciones" }, h("button", { type: "submit" }, "Guardar")) : null);
+  for (const x of form.querySelectorAll('input[name="profesional"]')) x.addEventListener("change", () => muestraGrupos(x.value === "si"));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const marcado = form.querySelector('input[name="profesional"]:checked');
+    if (!marcado) throw new Error("Di si el alojamiento es profesional o no: cambia qué datos pide el anexo I.");
+    const esPro = marcado.value === "si";
+    const datos = { profesional: esPro };
+    for (const [k] of esPro ? CAMPOS_ALOJAMIENTO_A : CAMPOS_ALOJAMIENTO_B) datos[k] = valor(form, k) || null;
+    if (!esPro) for (const k of ["sexo", "tipo_documento", "fecha_nacimiento"]) datos[k] = valor(form, k) || null;
+    await api("PUT", "/api/alojamiento", datos);
+    avisa("Datos del alojamiento guardados.");
+    pintaReservas().catch((e) => avisa(e.message, true));
+  }));
+  const faltan = r.faltan.length ? h("section", { class: "tarjeta alerta-desvio" }, h("h2", {}, `Faltan ${plural(r.faltan.length, "dato", "datos")} que pide la norma`),
+    h("ul", {}, r.faltan.map((f) => h("li", {}, `${f.texto} (${f.inciso})`))),
+    h("p", { class: "tenue pequeno" }, "Se comunican a Interior antes de empezar la actividad (RD 933/2021, art. 6.1).")) : h("p", {}, h("span", { class: "pastilla ok" }, "Están todos los datos que pide el anexo I"));
+  pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Datos del alojamiento"), h("p", { class: "tenue" }, puede ? "Lo que pide el anexo I del RD 933/2021 de quien alquila. Los cambia el dueño." : "Lo que pide el anexo I del RD 933/2021. Los cambia el dueño."))),
+    barra, faltan, form);
 }

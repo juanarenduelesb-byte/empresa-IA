@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 8852 nodos: seccion 7807, documento 647, fuente 154, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 13232 relaciones: 53 % EXTRACTADAS (escritas en la fuente), 45 % INFERIDAS (temas compartidos, con puntuación) y 305 AMBIGUAS (para revisar).
+- 8859 nodos: seccion 7814, documento 647, fuente 154, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 13245 relaciones: 53 % EXTRACTADAS (escritas en la fuente), 45 % INFERIDAS (temas compartidos, con puntuación) y 314 AMBIGUAS (para revisar).
 - 20 comunidades de temas.
 
 ## Nodos centrales
@@ -32,14 +32,14 @@ Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
 - **Registro de fuentes** · intermediación 0.075 · une la comunidad 5 con 0, 1, 2, 3, 4, 7
 - **Trabajo nocturno de Claude** · intermediación 0.044 · une la comunidad 0 con 1, 2, 3, 4, 5, 7
-- **Registro de decisiones** · intermediación 0.035 · une la comunidad 0 con 1, 2, 3, 4, 5, 7
+- **Registro de decisiones** · intermediación 0.036 · une la comunidad 0 con 1, 2, 3, 4, 5, 7
 - **L2 (puerta técnica)** · intermediación 0.026 · une la comunidad 10 con 0, 1, 2, 3, 4, 5
 - **Habilidades de los agentes** · intermediación 0.02 · une la comunidad 2 con 0, 1, 3, 4, 7, 8
 - **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.019 · une la comunidad 4 con 0, 1, 2, 3, 5, 7
 - **Índice del conocimiento de Varios** · intermediación 0.008 · une la comunidad 1 con 0, 2, 3, 4, 5, 7
 - **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.007 · une la comunidad 4 con 0, 1, 2, 3, 5, 7
 - **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.006 · une la comunidad 9 con 0, 1, 2, 3, 4, 7
-- **Estudios** · intermediación 0.006 · une la comunidad 16 con 0, 1, 2, 3, 4, 5
+- **Estudios** · intermediación 0.006 · une la comunidad 15 con 0, 1, 2, 3, 4, 5
 
 ## Conexiones sorprendentes
 
@@ -60,7 +60,7 @@ Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlaza
 
 ### 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones
 
-Cohesión 0.08 · 153 nodos: Trabajo nocturno de Claude; Registro de decisiones; Programa de Clínicas y centros; Plan de noches: los 17 programas del catálogo, familia a familia; Lista de terminado: Oficios; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Base de datos (D-023, propuesta) (y 145 más)
+Cohesión 0.08 · 143 nodos: Trabajo nocturno de Claude; Registro de decisiones; Programa de Clínicas y centros; Lista de terminado: Oficios; Plan de noches: los 17 programas del catálogo, familia a familia; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Base de datos (D-023, propuesta) (y 135 más)
 
 ### 1 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y Índice del conocimiento de Varios
 
@@ -96,7 +96,7 @@ Cohesión 0.16 · 54 nodos: Propuesta de proceso de referencia: siniestros en co
 
 ### 9 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
 
-Cohesión 0.22 · 48 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Inventario documental; Varios — repositorio maestro; Ejecucion agentes; Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue; Flujo ceo; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16; Motor conocimiento obsidian (y 40 más)
+Cohesión 0.22 · 48 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Inventario documental; Varios — repositorio maestro; Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue; Ejecucion agentes; Flujo ceo; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16; Motor conocimiento obsidian (y 40 más)
 
 ### 10 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
@@ -116,15 +116,15 @@ Cohesión 0.21 · 27 nodos: Calidad y riesgo; L0 (puerta técnica); Plantillas d
 
 ### 14 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo
 
-Cohesión 0.17 · 25 nodos: Legal y privacidad; Responsable de cumplimiento normativo; Especialista legal y privacidad; Cumplimiento normativo; ¿Es de alto riesgo el sistema de apertura de siniestros? · Correduría Ejemplo, S.L.; Especialista en marketing y contenido; UE-RIA-OMNIBUS · Reglamento (UE) 2026/1744 (ómnibus digital sobre IA), que modifica el Reglamento (UE) 2024/1689; Anexo de uso de inteligencia artificial · BORRADOR PARA ABOGADO (y 17 más)
+Cohesión 0.17 · 25 nodos: Legal y privacidad; Responsable de cumplimiento normativo; Especialista legal y privacidad; Cumplimiento normativo; ¿Es de alto riesgo el sistema de apertura de siniestros? · Correduría Ejemplo, S.L.; Especialista en marketing y contenido; Registro de actividades de tratamiento · Apertura de siniestros con Correduría Ejemplo, S.L. (inventada); UE-RIA-OMNIBUS · Reglamento (UE) 2026/1744 (ómnibus digital sobre IA), que modifica el Reglamento (UE) 2024/1689 (y 17 más)
 
-### 15 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)
+### 15 · servicios/empresas-y-autonomos · Estudios y Lista de servicios a medida
+
+Cohesión 0.25 · 21 nodos: Estudios; Lista de servicios a medida; Lectura IA; Gestión; Integraciones; Presupuestos; Lista de terminado: Empresas y autónomos; Facturas (y 13 más)
+
+### 16 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)
 
 Cohesión 0.24 · 18 nodos: Diseño y experiencia; Diseñador de producto y experiencia (UX); Flujo y pantallas: revisar el parte prellenado y decidir si se envía a la aseguradora; Revisión y envío del parte prellenado: flujo y pantallas (borrador para la demo); Panel de aprobación de partes: propuesta para aprobar más rápido sin que se envíe nada solo; Panel de aprobación · respuesta al encargo de envío automático y aviso de excepciones; LEY-ACCESIBILIDAD-11-2023 · Ley 11/2023 (accesibilidad de productos y servicios, transpone la Directiva (UE) 2019/882); Diseñador de producto y experiencia (UX) (y 10 más)
-
-### 16 · negocio/comercial · Estudios y Integraciones
-
-Cohesión 0.36 · 11 nodos: Estudios; Integraciones; Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026); Comercial; Contratos de datos; Conocimiento; Mercado; Pruebas de integración (y 3 más)
 
 ### 17 · processes/examenes-puestos · Expedientes de siniestro abiertos: tabla, migración, endpoint y pruebas y Expedientes de siniestro abiertos: tabla, migración, endpoint y pruebas
 
@@ -144,7 +144,7 @@ Cohesión 1.0 · 2 nodos: Resultados del examen de extracción: por qué no suma
 - **Decisiones que no cita ninguna sección** (1): D-008
 - **Procesos sin especialista responsable** (0): ninguno
 - **Fuentes registradas que nadie cita** (0): ninguna
-- **Referencias rotas** (se citan pero no existen): D-044 ×18
+- **Referencias rotas** (se citan pero no existen): D-044 ×17
 - **Enlaces ambiguos** (un nombre de archivo con varios destinos): 20
   - `docs/34-fase1-informe.md` → `README.md`
   - `docs/34-fase1-informe.md` → `claude/habilidades/README.md`
@@ -166,7 +166,7 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 - **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?**
   _Intermediación alta (0.044): es un puente entre temas._
 - **¿Por qué «Registro de decisiones» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?**
-  _Intermediación alta (0.035): es un puente entre temas._
+  _Intermediación alta (0.036): es un puente entre temas._
 - **¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 38 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._
 - **¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.**
@@ -179,7 +179,7 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
   _Tratan lo mismo (relación INFERIDA 0.85) pero no se citan._
 - **¿Siguen vigentes D-008? Ningún documento las cita.**
   _Decisiones que nadie menciona._
-- **¿Qué es D-044? Se menciona 18 veces pero no existe en el registro.**
+- **¿Qué es D-044? Se menciona 17 veces pero no existe en el registro.**
   _Referencia rota._
 
 ## Cómo usarlo

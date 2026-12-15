@@ -515,6 +515,46 @@ def _demo_reformas(conn: sqlite3.Connection, ahora: datetime, clientes: list[int
             momento = datetime.combine(dia, datetime.min.time()).replace(hour=9 + paso_n)
             obras.cambiar_estado(conn, oid, paso, oficina, nota=nota if paso in ("parada", "anulada") else None,
                                  fecha=dia.isoformat(), hoy=dia, momento=momento)
+    _demo_certificaciones(conn, ahora, oficina)
+
+
+# R3: certificaciones de la demo, por orden de fecha (la serie de la caja no va hacia atrás): nombre de la obra, días
+# antes de hoy, parte de lo presupuestado ejecutada a origen (por capítulo; el resto, como estaba) y cobro (forma y
+# días antes de hoy, o None: por cobrar). La obra para otra constructora no se certifica (sin RE13).
+CERTIFICACIONES_DEMO = [
+    ("Pintura del piso alquilado", 30, {None: 0.5}, ("transferencia", 25)),
+    ("Pintura del piso alquilado", 21, {None: 1}, None),
+    ("Reforma de local comercial", 10, {None: 0.4}, ("tarjeta", 8)),
+    ("Reforma de baño", 3, {"Demoliciones": 1, "Fontanería": 0.5}, None),
+]
+
+
+def _demo_certificaciones(conn: sqlite3.Connection, ahora: datetime, oficina: int) -> None:
+    """R3: certificaciones a origen con su factura al IVA propuesto, y algún cobro. NIF inventados («NIF-DEMO»)."""
+    from . import caja
+    from . import certificacion_obra as co
+
+    hoy = ahora.date()
+    for nombre, dias, partes, cobro in CERTIFICACIONES_DEMO:
+        o = conn.execute("SELECT * FROM obra WHERE nombre = ?", (nombre,)).fetchone()
+        conn.execute("UPDATE cliente SET fiscal_nif = 'NIF-DEMO-' || id, fiscal_direccion = ? WHERE id = ?"
+                     " AND fiscal_nif IS NULL", (f"{o['direccion']} · {o['codigo_postal']} {o['municipio']}",
+                                                 o["cliente_id"]))
+        dia = hoy - timedelta(days=dias)
+        momento = datetime.combine(dia, datetime.min.time()).replace(hour=18)
+        previa = co.calcular(conn, o["id"], dia, None, dia)
+        origen = {}
+        for ln in previa["lineas"]:
+            parte = partes.get(ln["capitulo"], partes.get(None))
+            if parte is not None:
+                origen[ln["linea_id"]] = max(ln["anterior_mil"], round(ln["presupuestado_mil"] * parte))
+        tipo = co.calcular(conn, o["id"], dia, origen, dia)["iva"]["propuesto_bp"]
+        cid = co.emitir(conn, o["id"], oficina, tipo, dia.isoformat(), origen, momento=momento)
+        if cobro:
+            forma, dias_cobro = cobro
+            total = co.documento(conn, cid)["total_cent"]
+            cuando = datetime.combine(hoy - timedelta(days=dias_cobro), datetime.min.time()).replace(hour=12)
+            co.cobrar(conn, cid, oficina, [caja.Pago(forma, total)], nota="Pago de la certificación", momento=cuando)
 
 
 def _demo_presupuesto_obra(conn: sqlite3.Connection, oid: int, nombre: str, oficina: int, alta: datetime,

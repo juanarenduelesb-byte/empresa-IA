@@ -31,6 +31,7 @@ from . import (
     avisos,
     banco_precios,
     caja,
+    certificacion_obra,
     certificados,
     cifrado,
     clases,
@@ -641,6 +642,26 @@ class PresupuestoObraNuevo(_Entrada):
     tipo_iva_bp: int
     validez_dias: int = Field(default=30, ge=1, le=365)
     motivo_iva: str | None = Field(default=None, max_length=300)
+
+
+class CertificacionObra(_Entrada):
+    """Reformas (R3, RE2): lo ejecutado a origen de cada partida del presupuesto aceptado (milésimas) hasta un día."""
+    hasta: str | None = Field(default=None, max_length=10)
+    origen: dict[int, int] = Field(default_factory=dict, max_length=999)
+    tipo_iva_bp: int | None = None
+    motivo_iva: str | None = Field(default=None, max_length=300)
+
+
+class PagoObra(_Entrada):
+    forma: Literal["efectivo", "tarjeta", "bizum", "transferencia", "cheque"]
+    importe_cent: int = Field(gt=0)
+
+
+class CobroCertificacion(_Entrada):
+    """R3 (RE11): cobro de la factura de una certificación. Al 10 %, efectivo o Bizum solo con el aviso aceptado."""
+    pagos: list[PagoObra] = Field(min_length=1, max_length=5)
+    aviso_aceptado: bool = False
+    nota: str | None = Field(default=None, max_length=200)
 
 
 class AceptarPresupuestoObra(_Entrada):
@@ -3594,6 +3615,73 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         obra_id = presupuesto_obra.obra_de_presupuesto(conn, presupuesto_id)
         clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "ver")
         return presupuesto_obra.documento(conn, presupuesto_id, _hoy())
+
+    # --- Reformas (R3, RE2, RE11 y RE12): certificaciones a origen con su factura y sus cobros ---
+    # Son facturas y cobros: solo el dueño y la oficina (el jefe de obra no ve importes de facturas ni cobros, R1).
+    # Todo deja rastro en los accesos de la ficha del cliente.
+
+    def _vista_certificaciones(conn: sqlite3.Connection, obra_id: int) -> dict:
+        return certificacion_obra.ver(conn, obra_id, _hoy())
+
+    @app.get("/api/obras/{obra_id}/certificaciones")
+    def ver_certificaciones_obra(obra_id: int, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "ver")
+        return _vista_certificaciones(conn, obra_id)
+
+    @app.post("/api/obras/{obra_id}/certificaciones/calcular")
+    def calcular_certificacion_obra(obra_id: int, datos: CertificacionObra, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        _obra_cliente(conn, obra_id)
+        return certificacion_obra.calcular(conn, obra_id, datos.hasta, datos.origen, _hoy())
+
+    @app.post("/api/obras/{obra_id}/certificaciones", status_code=201)
+    def emitir_certificacion_obra(obra_id: int, datos: CertificacionObra, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        cliente_id = _obra_cliente(conn, obra_id)
+        if datos.tipo_iva_bp is None:
+            raise DatoNoValido("Elige el tipo de IVA de la factura (10 % o 21 %).")
+        with db.transaccion(conn):
+            cid = certificacion_obra.emitir(conn, obra_id, s.persona_id, datos.tipo_iva_bp, datos.hasta, datos.origen,
+                                            datos.motivo_iva, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": cid, "documento": certificacion_obra.documento(conn, cid),
+                **_vista_certificaciones(conn, obra_id)}
+
+    @app.get("/api/certificaciones-obra/{certificacion_id}")
+    def documento_certificacion_obra(certificacion_id: int, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        obra_id = certificacion_obra.obra_de(conn, certificacion_id)
+        clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "ver")
+        return certificacion_obra.documento(conn, certificacion_id)
+
+    @app.post("/api/certificaciones-obra/{certificacion_id}/cobros", status_code=201)
+    def cobrar_certificacion_obra(certificacion_id: int, datos: CobroCertificacion, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        obra_id = certificacion_obra.obra_de(conn, certificacion_id)
+        with db.transaccion(conn):
+            certificacion_obra.cobrar(conn, certificacion_id, s.persona_id,
+                                      [caja.Pago(**p.model_dump()) for p in datos.pagos], datos.aviso_aceptado,
+                                      datos.nota, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
+        return certificacion_obra.documento(conn, certificacion_id)
+
+    @app.post("/api/certificaciones-obra/{certificacion_id}/rectificar", status_code=201)
+    def anular_certificacion_obra(certificacion_id: int, datos: Rectificacion, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        obra_id = certificacion_obra.obra_de(conn, certificacion_id)
+        with db.transaccion(conn):
+            certificacion_obra.rectificar(conn, certificacion_id, datos.motivo, s.persona_id, datos.fecha,
+                                          momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
+        return {"documento": certificacion_obra.documento(conn, certificacion_id),
+                **_vista_certificaciones(conn, obra_id)}
 
     # --- Taller (T2, TA10): ficha del vehículo, dueños y kilómetros ---
     # Todo el equipo ve los vehículos, los da de alta, cambia sus datos y apunta kilómetros (el mecánico los lee

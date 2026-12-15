@@ -195,6 +195,12 @@ def rectificar(
     serie: str | None = None,
 ) -> int:
     """Rectificativa total por diferencias: las mismas líneas en negativo, con el motivo. Devuelve su id."""
+    from . import certificacion_obra  # usa este módulo: se importa aquí para no hacer un ciclo
+    cert = certificacion_obra.de_factura_id(conn, factura_id)
+    if cert is not None:
+        # R3: la factura de una certificación de obra lleva base sin IVA y su propio tipo; la anula su módulo (y
+        # solo la última de la obra, para que lo certificado a origen cuadre).
+        return certificacion_obra.rectificar(conn, cert["id"], motivo, emitida_por, fecha=fecha, serie=serie)
     motivo = _limpio(motivo)
     if len(motivo) < 5:
         raise DatoNoValido("La rectificativa lleva el motivo.")
@@ -251,6 +257,7 @@ def factura_completa(conn: sqlite3.Connection, factura_id: int) -> dict:
         "rectificada_por": rectificada["codigo"] if rectificada else None,
         "verifactu": verifactu.estado(conn),
         "taller": _de_taller(conn, factura_id),
+        "obra": _de_obra(conn, factura_id),
     }
 
 
@@ -258,6 +265,12 @@ def _de_taller(conn: sqlite3.Connection, factura_id: int) -> dict | None:
     """T11: lo del taller (orden, coche, firma, piezas sustituidas, art. 16.6 y 9.1) si la factura es de una orden."""
     from . import factura_taller  # factura_taller usa este módulo: se importa aquí para no hacer un ciclo
     return factura_taller.de_factura(conn, factura_id)
+
+
+def _de_obra(conn: sqlite3.Connection, factura_id: int) -> dict | None:
+    """R3: la obra y la certificación si la factura es de una certificación de Reformas (o la rectifica)."""
+    from . import certificacion_obra
+    return certificacion_obra.de_factura(conn, factura_id)
 
 
 def _euros(cent: int) -> str:

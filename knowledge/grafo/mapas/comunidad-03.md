@@ -1,25 +1,24 @@
 ---
 tipo: "mapa"
 comunidad: 3
-miembros: 92
-cohesion: 0.07
+miembros: 83
+cohesion: 0.06
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 3 · claude/habilidades · Varios · empresa-ia y CEO digital
+# Comunidad 3 · claude/habilidades · CEO digital y Habilidades de los agentes
 
-92 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
+83 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
 
 ## Documentos
 
-- [[CLAUDE|Varios · empresa-ia]]
 - [[knowledge/direccion/ceo-digital|CEO digital]]
 - [[claude/habilidades/README|Habilidades de los agentes]]
 - [[knowledge/agentes/comj|Jefe comercial]]
 - [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
-- [[knowledge/agentes/proj|Arquitecto de procesos]]
 - [[knowledge/agentes/exito|Éxito de cliente]]
+- [[knowledge/agentes/proj|Arquitecto de procesos]]
 - [[knowledge/agentes/ceo|CEO digital]]
 - [[knowledge/agentes/prop|Propuestas]]
 - [[knowledge/agentes/pmo|Plan y seguimiento]]
@@ -29,23 +28,13 @@ tags:
 - [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
 - [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
 - [[knowledge/agentes/kpi|Métricas]]
-- [[servicios/a-medida/README|Servicios a medida]]
 - [[knowledge/agentes/pros|Prospección]]
 - [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
-- [[docs/00-negocio|Negocio]]
 - [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
-- [[servicios/a-medida/LISTA|Lista de servicios a medida]]
-- [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]
 - [[knowledge/procesos/metricas|Especialista en métricas]]
 - [[knowledge/agentes/val|Validación]]
-- [[knowledge/identidad/voz|Guía de voz]]
-- [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
-- [[knowledge/agentes/cont|Contenido]]
-- [[knowledge/identidad/manifiesto|Manifiesto]]
-- [[knowledge/identidad/README|Identidad de la empresa]]
-- [[claude/habilidades/hecho-hipotesis-propuesta|Separar hecho, hipótesis y propuesta]]
 - [[knowledge/comercial/prospeccion|Especialista en prospección]]
-- [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
+- [[claude/habilidades/business-case|Caso de negocio]]
 - [[claude/habilidades/acta-reunion|Acta de reunión]]
 - [[claude/habilidades/marca-varios|Voz y formato de Varios]]
 - [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
@@ -63,6 +52,7 @@ tags:
 - [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
 - [[claude/habilidades/raid|Registro RAID]]
 - [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
+- [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
 - [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
 - [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
 - [[claude/habilidades/icp|Cliente ideal (ICP)]]
@@ -72,13 +62,18 @@ tags:
 - [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
 - [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
 - [[knowledge/plantillas/entrada-decision|Entrada-decision]]
-- [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
-- … y 3 más
+- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
+- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
+- [[claude/habilidades/financiacion-publica|Financiación pública y ventajas fiscales]]
 
 ## Decisiones
 
 - [[knowledge/grafo/decisiones/D-009|D-009 · Unificación de puertas y estados]]
 - [[knowledge/grafo/decisiones/D-001|D-001 · Arquitectura orientada a procesos]]
+
+## Agentes
+
+- [[knowledge/agentes/pros|Prospección]]
 
 ## Especialistas
 
@@ -91,12 +86,15 @@ tags:
 - [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
 - [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
 - [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
 - [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
 - [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
+- [[claude/habilidades/icp|Cliente ideal (ICP)]]
 - [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
+- [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
 - [[claude/habilidades/linea-base|Línea base]]
 - [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
-- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
+- [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
 - [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
 - [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
 - [[claude/habilidades/raid|Registro RAID]]
@@ -113,5 +111,3 @@ tags:
 - [[knowledge/grafo/fuentes/APQC-PCF|APQC-PCF · APQC Process Classification Framework, versión intersectorial]]
 - [[knowledge/grafo/fuentes/BPMN-OMG|BPMN-OMG · BPMN 2.0.2 (ISO/IEC 19510)]]
 - [[knowledge/grafo/fuentes/PM-MANIFESTO|PM-MANIFESTO · Process Mining Manifesto]]
-- [[knowledge/grafo/fuentes/AGILE-MANIFESTO|AGILE-MANIFESTO · Manifesto for Agile Software Development]]
-- [[knowledge/grafo/fuentes/MAILCHIMP-VOZ|MAILCHIMP-VOZ · Voice and Tone · Mailchimp Content Style Guide]]

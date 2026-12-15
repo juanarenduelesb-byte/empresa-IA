@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 9
-miembros: 50
+miembros: 52
 cohesion: 0.08
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 9 · processes/examenes-puestos · Director financiero y P29 · Gestión de costes y capacidad
 
-50 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+52 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
@@ -32,9 +32,11 @@ tags:
 - [[processes/examenes-puestos/ia/salidas/c2-A|Modelo para clasificar mensajes de siniestros]]
 - [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
 - [[processes/examenes-puestos/cfo/salidas/c2-B|Coste por caso de la demo y presupuesto de modelo]]
+- [[processes/examenes-puestos/dat/salidas/c2-A|Resultados del examen de extracción: por qué no suma]]
 - [[negocio/finanzas/README|Finanzas]]
 - [[processes/examenes-puestos/cfo/salidas/c3-A|Factura del proveedor de modelos (noviembre): no la pago ni la imputo a Correduría Ejemplo]]
 - [[negocio/plantillas/ficha|Nombre del modelo o documento]]
+- [[processes/examenes-puestos/dat/salidas/c2-B|Examen de extracción: por qué no cuadran las cifras]]
 - [[processes/examenes-puestos/ia/salidas/c1-B|Instrucciones de extracción del parte: versión nueva frente a la anterior]]
 - [[processes/runbooks/coste-anomalo|Coste anómalo]]
 - [[claude/habilidades/coste-unitario|Coste unitario]]

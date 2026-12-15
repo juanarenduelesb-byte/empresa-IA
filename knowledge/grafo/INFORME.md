@@ -5,9 +5,9 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 8656 nodos: seccion 7626, documento 632, fuente 154, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 8658 nodos: seccion 7628, documento 632, fuente 154, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
 - 12977 relaciones: 54 % EXTRACTADAS (escritas en la fuente), 44 % INFERIDAS (temas compartidos, con puntuación) y 305 AMBIGUAS (para revisar).
-- 16 comunidades de temas.
+- 15 comunidades de temas.
 
 ## Nodos centrales
 
@@ -30,14 +30,14 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
-- **Registro de fuentes** · intermediación 0.075 · une la comunidad 3 con 0, 1, 2, 4, 6, 7
+- **Registro de fuentes** · intermediación 0.076 · une la comunidad 3 con 0, 1, 2, 4, 6, 7
 - **Trabajo nocturno de Claude** · intermediación 0.045 · une la comunidad 0 con 1, 2, 3, 4, 6, 7
 - **Registro de decisiones** · intermediación 0.035 · une la comunidad 0 con 1, 2, 3, 4, 6, 7
 - **L2 (puerta técnica)** · intermediación 0.023 · une la comunidad 11 con 0, 1, 2, 3, 4, 6
 - **Habilidades de los agentes** · intermediación 0.021 · une la comunidad 2 con 0, 1, 3, 4, 5, 6
 - **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.019 · une la comunidad 4 con 0, 1, 2, 3, 6, 7
 - **Índice del conocimiento de Varios** · intermediación 0.008 · une la comunidad 1 con 0, 2, 3, 4, 6, 8
-- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.007 · une la comunidad 4 con 0, 1, 2, 3, 6, 7
+- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.008 · une la comunidad 4 con 0, 1, 2, 3, 6, 7
 - **Estudios** · intermediación 0.007 · une la comunidad 14 con 0, 1, 2, 3, 4, 6
 - **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.006 · une la comunidad 10 con 0, 1, 2, 4, 8, 9
 
@@ -96,7 +96,7 @@ Cohesión 0.09 · 52 nodos: Backend; Integraciones; Plataforma y operaciones; Ar
 
 ### 9 · processes/examenes-puestos · Director financiero y P29 · Gestión de costes y capacidad
 
-Cohesión 0.08 · 50 nodos: Director financiero; P29 · Gestión de costes y capacidad; D-047 · Umbrales iniciales para todas las métricas de los puestos; Especialista en automatización; Director financiero (CFO); Especialista en costes y proveedores; Lista de servicios a medida; Finanzas: forma jurídica, facturación, precio y caja (D2) (y 42 más)
+Cohesión 0.08 · 52 nodos: Director financiero; P29 · Gestión de costes y capacidad; D-047 · Umbrales iniciales para todas las métricas de los puestos; Especialista en automatización; Director financiero (CFO); Especialista en costes y proveedores; Lista de servicios a medida; Finanzas: forma jurídica, facturación, precio y caja (D2) (y 44 más)
 
 ### 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
 
@@ -117,10 +117,6 @@ Cohesión 0.22 · 19 nodos: Diseño y experiencia; Diseñador de producto y expe
 ### 14 · negocio/comercial · Estudios y Integraciones
 
 Cohesión 0.36 · 11 nodos: Estudios; Integraciones; Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026); Comercial; Contratos de datos; Conocimiento; Mercado; Pruebas de integración (y 3 más)
-
-### 15 · processes/examenes-puestos · Resultados del examen de extracción: por qué no suma y Examen de extracción: por qué no cuadran las cifras
-
-Cohesión 1.0 · 2 nodos: Resultados del examen de extracción: por qué no suma; Examen de extracción: por qué no cuadran las cifras
 
 ## Huecos
 
@@ -146,7 +142,7 @@ Cohesión 1.0 · 2 nodos: Resultados del examen de extracción: por qué no suma
 _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 
 - **¿Por qué «Registro de fuentes» conecta la comunidad 3 con las comunidades 0, 1, 2, 4?**
-  _Intermediación alta (0.075): es un puente entre temas._
+  _Intermediación alta (0.076): es un puente entre temas._
 - **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?**
   _Intermediación alta (0.045): es un puente entre temas._
 - **¿Por qué «Registro de decisiones» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?**

@@ -64,7 +64,7 @@ Cohesión 0.05 · 129 nodos: CEO digital; Habilidades de los agentes; Jefe comer
 
 ### 1 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
 
-Cohesión 0.07 · 100 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Fase 1 del mandato de agentes · Informe de cierre; Base de datos (D-023, propuesta); Informe de la mañana · 28/11/2026; Informe de la mañana · 29/11/2026; Informe de la mañana · 27/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 92 más)
+Cohesión 0.07 · 100 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Fase 1 del mandato de agentes · Informe de cierre; Base de datos (D-023, propuesta); Informe de la mañana · 29/11/2026; Informe de la mañana · 27/11/2026; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 92 más)
 
 ### 2 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
 

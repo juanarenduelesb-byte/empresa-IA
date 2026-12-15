@@ -121,7 +121,7 @@ Tareas (una por tanda, en orden; dependencias entre paréntesis):
 - [x] Y4 · Fichas de `sal` y `ase`. Referencias: `healthcare/` y `specialized/legal-*.md`, `specialized/medical-billing-coding-specialist.md`. Obligatorio en `sal`: datos de salud como categoría especial (RGPD art. 9) y nada de diagnóstico ni consejo clínico.
 - [x] Y5 · Fichas de `fnz`, `ind` y `logi`. Referencias: `finance/finance-financial-analyst.md`, `specialized/supply-chain-strategist.md`. Obligatorio en `fnz`: DORA y lo que dice el marco legal de la casa, con [POR CONFIRMAR] donde lo diga el abogado.
 - [x] Y6 · Cierre de las fichas (depende de Y3 a Y5): repaso crítico de los siete por un subagente que no los escribió (texto copiado de otros puestos, ejemplos que no son del oficio, permisos ampliados), `agentes_gen.py`, `org_gen.py`, versiones propuestas y `comprobar.sh` en verde.
-- [ ] Y7 · Generar salidas simples (depende de Y1, Y2 y Y6): un subagente por caso con el mensaje del §4.2 y la ficha nueva, y nada más (21 salidas).
+- [~] (en curso, 15/12 04:38) Y7 · Generar salidas simples (depende de Y1, Y2 y Y6): un subagente por caso con el mensaje del §4.2 y la ficha nueva, y nada más (21 salidas).
 - [ ] Y8 · Corregir e informe (depende de Y7): un subagente corrector por caso con encargo, datos, criterios (sin decir cuáles son trampa) y la salida; `resultado-simple.json`; apartado nuevo en `docs/36-examen-puestos.md` (créalo si no existe, con solo este apartado y una nota de que el examen de los 22 se revela con Juan) con la tabla de los siete y qué propone: activar, retocar o repetir.
 
 ## Registro

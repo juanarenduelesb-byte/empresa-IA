@@ -253,6 +253,36 @@ def test_estado_de_las_unidades(conn):
     assert estudio and bajo
 
 
+def test_un_huesped_de_plataforma_sin_completar_cuenta_para_limpieza_y_hoy(conn):
+    # Repaso 15/12: un bloqueo de Airbnb sin completar es alguien que viene. Sin esto la unidad salía «lista» con el
+    # huésped dentro y a Limpieza se le decía que no llegaba nadie.
+    atico, bajo = _unidad(conn, "Ático"), _unidad(conn, "Bajo")
+    r = _reserva(conn, atico, "2027-01-08", "2027-01-11")  # sale hoy y limpia Limpia Uno
+    cal = ac.crear_calendario(conn, atico, "airbnb", DUENA, momento=MOMENTO)
+    cal_bajo = ac.crear_calendario(conn, bajo, "airbnb", DUENA, momento=MOMENTO)
+    ics = lambda uid, a, b: ("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Inventada//Prueba//ES\r\nBEGIN:VEVENT\r\n"  # noqa: E731
+                             f"UID:{uid}\r\nDTSTAMP:20270101T000000Z\r\nDTSTART;VALUE=DATE:{a}\r\n"
+                             f"DTEND;VALUE=DATE:{b}\r\nSUMMARY:Reserved\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n").encode()
+    ac.importar(conn, cal, ics("llega@a.invalid", "20270111", "20270114"), DUENA, momento=MOMENTO)
+    ac.importar(conn, cal_bajo, ics("dentro@a.invalid", "20270109", "20270113"), DUENA, momento=MOMENTO)
+    [lim] = _de(conn, r)
+    vista = sal.ficha(conn, lim["id"], DUENA)
+    assert vista["siguiente_llegada"] == {"dia": "2027-01-11", "hora": "16:00", "personas": None,
+                                          "sin_completar": True}
+    assert vista["llega_hoy"] is True
+    estado = {u["unidad"]: u for u in sal.estado_unidades(conn, datetime(2027, 1, 11, 12, 0))}
+    assert estado["Bajo"]["estado"] == "ocupada"  # alguien dentro, aunque no tenga reserva
+    assert "sin completar" in estado["Bajo"]["aviso"] and "limpieza" in estado["Bajo"]["aviso"]
+    assert estado["Ático"]["estado"] == "sucia"
+    assert estado["Ático"]["aviso"].startswith("Llega una reserva hoy a las 16:00 y está sin limpiar.")
+    assert "sin completar" in estado["Ático"]["aviso"]
+    # Marcado «no es un problema» ya no es un huésped.
+    [b] = ac.bloqueos(conn, bajo, MOMENTO.date())
+    ac.no_es_problema(conn, b["id"], "Lo cerré yo para la caldera", DUENA, MOMENTO)
+    estado = {u["unidad"]: u for u in sal.estado_unidades(conn, datetime(2027, 1, 11, 12, 0))}
+    assert (estado["Bajo"]["estado"], estado["Bajo"]["aviso"]) == ("lista", None)
+
+
 # --- AL5: la reseña se prepara, no se envía -------------------------------------------------------------------
 
 def test_resena_apagada_y_no_se_enciende_sin_enlace(conn):

@@ -5,9 +5,9 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 8658 nodos: seccion 7628, documento 632, fuente 154, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 12977 relaciones: 54 % EXTRACTADAS (escritas en la fuente), 44 % INFERIDAS (temas compartidos, con puntuación) y 305 AMBIGUAS (para revisar).
-- 15 comunidades de temas.
+- 8705 nodos: seccion 7672, documento 635, fuente 154, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 13021 relaciones: 54 % EXTRACTADAS (escritas en la fuente), 44 % INFERIDAS (temas compartidos, con puntuación) y 305 AMBIGUAS (para revisar).
+- 17 comunidades de temas.
 
 ## Nodos centrales
 
@@ -15,14 +15,14 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 1. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 286 conexiones
 2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 239 conexiones
-3. **Registro de decisiones** (`DECISIONS.md`) · 209 conexiones
-4. **L2 (puerta técnica)** · 132 conexiones
+3. **Registro de decisiones** (`DECISIONS.md`) · 208 conexiones
+4. **L2 (puerta técnica)** · 134 conexiones
 5. **Índice del conocimiento de Varios** (`knowledge/INDEX.md`) · 127 conexiones
 6. **D-011 · Construir primero, clientes desde el 15/02/2027** · 126 conexiones
 7. **Fase 1 del mandato de agentes · Informe de cierre** (`docs/34-fase1-informe.md`) · 103 conexiones
 8. **Estudios** (`knowledge/estudios/README.md`) · 88 conexiones
-9. **Catálogo de procesos P01–P38** (`processes/catalog/README.md`) · 85 conexiones
-10. **Guia de Arranque Proyecto v1.4 Diseno Cerrado** (`docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md`) · 84 conexiones
+9. **Guia de Arranque Proyecto v1.4 Diseno Cerrado** (`docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md`) · 85 conexiones
+10. **Catálogo de procesos P01–P38** (`processes/catalog/README.md`) · 85 conexiones
 11. **Varios · empresa-ia** (`CLAUDE.md`) · 77 conexiones
 12. **P22 · Gestión de errores y reintentos** · 74 conexiones
 
@@ -30,16 +30,16 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
-- **Registro de fuentes** · intermediación 0.076 · une la comunidad 3 con 0, 1, 2, 4, 6, 7
-- **Trabajo nocturno de Claude** · intermediación 0.045 · une la comunidad 0 con 1, 2, 3, 4, 6, 7
+- **Registro de fuentes** · intermediación 0.076 · une la comunidad 2 con 0, 1, 3, 4, 6, 7
+- **Trabajo nocturno de Claude** · intermediación 0.044 · une la comunidad 0 con 1, 2, 3, 4, 6, 7
 - **Registro de decisiones** · intermediación 0.035 · une la comunidad 0 con 1, 2, 3, 4, 6, 7
-- **L2 (puerta técnica)** · intermediación 0.023 · une la comunidad 11 con 0, 1, 2, 3, 4, 6
-- **Habilidades de los agentes** · intermediación 0.021 · une la comunidad 2 con 0, 1, 3, 4, 5, 6
-- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.019 · une la comunidad 4 con 0, 1, 2, 3, 6, 7
+- **L2 (puerta técnica)** · intermediación 0.023 · une la comunidad 12 con 0, 1, 2, 3, 4, 6
+- **Habilidades de los agentes** · intermediación 0.021 · une la comunidad 6 con 0, 1, 2, 3, 4, 7
+- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.02 · une la comunidad 3 con 0, 1, 2, 4, 6, 7
 - **Índice del conocimiento de Varios** · intermediación 0.008 · une la comunidad 1 con 0, 2, 3, 4, 6, 8
-- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.008 · une la comunidad 4 con 0, 1, 2, 3, 6, 7
-- **Estudios** · intermediación 0.007 · une la comunidad 14 con 0, 1, 2, 3, 4, 6
-- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.006 · une la comunidad 10 con 0, 1, 2, 4, 8, 9
+- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.007 · une la comunidad 3 con 0, 1, 2, 4, 6, 7
+- **Estudios** · intermediación 0.006 · une la comunidad 15 con 0, 1, 2, 3, 4, 6
+- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.006 · une la comunidad 9 con 0, 1, 2, 3, 4, 6
 
 ## Conexiones sorprendentes
 
@@ -64,27 +64,27 @@ Cohesión 0.08 · 154 nodos: Trabajo nocturno de Claude; Registro de decisiones;
 
 ### 1 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y Índice del conocimiento de Varios
 
-Cohesión 0.13 · 136 nodos: Auditoría de agentes y habilidades frente a los procesos (M-040); Índice del conocimiento de Varios; P22 · Gestión de errores y reintentos; Catálogo de procesos P01–P38; Dependencias entre procesos; Mapa de autonomía por proceso, A0–A4 (M-045); P28 · Gestión de incidentes; CEO digital (y 128 más)
+Cohesión 0.13 · 131 nodos: Auditoría de agentes y habilidades frente a los procesos (M-040); Índice del conocimiento de Varios; P22 · Gestión de errores y reintentos; Catálogo de procesos P01–P38; Dependencias entre procesos; Mapa de autonomía por proceso, A0–A4 (M-045); P28 · Gestión de incidentes; P02 · Clasificación y triaje (y 123 más)
 
-### 2 · processes/examenes-puestos · Arquitecto de procesos y Habilidades de los agentes
+### 2 · processes/examenes-puestos · Registro de fuentes y Legal y privacidad
 
-Cohesión 0.05 · 101 nodos: Arquitecto de procesos; Habilidades de los agentes; Éxito de cliente; Plan y seguimiento; CEO digital; Arquitecto de procesos; Propuestas; Métricas (y 93 más)
+Cohesión 0.06 · 101 nodos: Registro de fuentes; Legal y privacidad; Coordinación sectorial y seguros; Responsable de cumplimiento normativo; Catálogo de excepciones al abrir un siniestro; Especialista legal y privacidad; Normas para abrir un siniestro en una correduría; Cumplimiento normativo (y 93 más)
 
-### 3 · processes/examenes-puestos · Registro de fuentes y Legal y privacidad
+### 3 · processes/examenes-puestos · D-011 · Construir primero, clientes desde el 15/02/2027 y Fase 1 · Mejoras y examen a ciegas de los puestos
 
-Cohesión 0.06 · 100 nodos: Registro de fuentes; Legal y privacidad; Coordinación sectorial y seguros; Responsable de cumplimiento normativo; Catálogo de excepciones al abrir un siniestro; Especialista legal y privacidad; Normas para abrir un siniestro en una correduría; Cumplimiento normativo (y 92 más)
+Cohesión 0.08 · 87 nodos: D-011 · Construir primero, clientes desde el 15/02/2027; Fase 1 · Mejoras y examen a ciegas de los puestos; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Jefe comercial; Fase 1 del mandato de agentes · Informe de cierre; Varios · empresa-ia; P31 · Calificación de oportunidad; G0 (puerta de cliente) (y 79 más)
 
-### 4 · processes/examenes-puestos · D-011 · Construir primero, clientes desde el 15/02/2027 y Fase 1 · Mejoras y examen a ciegas de los puestos
+### 4 · processes/examenes-puestos · Administración y Director financiero
 
-Cohesión 0.07 · 90 nodos: D-011 · Construir primero, clientes desde el 15/02/2027; Fase 1 · Mejoras y examen a ciegas de los puestos; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Jefe comercial; Fase 1 del mandato de agentes · Informe de cierre; Varios · empresa-ia; G0 (puerta de cliente); Prospección (y 82 más)
+Cohesión 0.06 · 79 nodos: Administración; Director financiero; Contabilidad y facturación; P29 · Gestión de costes y capacidad; D-047 · Umbrales iniciales para todas las métricas de los puestos; Especialista en contabilidad y facturación; Especialista en automatización; D-046 · El Director financiero es el jefe de Administración (y 71 más)
 
-### 5 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
+### 5 · Agentes de la oficina · Legal y privacidad y Arquitecto de procesos
 
-Cohesión 0.12 · 72 nodos: Legal y privacidad; Arquitecto de procesos; Jefe comercial; Seguridad; Director financiero; Separar hecho, hipótesis y propuesta; Coordinación sectorial · Seguros; IA y evaluación (y 64 más)
+Cohesión 0.12 · 74 nodos: Legal y privacidad; Arquitecto de procesos; Jefe comercial; Seguridad; Director financiero; Separar hecho, hipótesis y propuesta; Coordinación sectorial · Seguros; IA y evaluación (y 66 más)
 
-### 6 · knowledge/agentes · Administración y Experto en asesorías y despachos
+### 6 · claude/habilidades · CEO digital y Habilidades de los agentes
 
-Cohesión 0.11 · 70 nodos: Administración; Experto en asesorías y despachos; Contabilidad y facturación; Coordinación sectorial · Seguros; Experto en sanidad privada; P32 · Descubrimiento de procesos; Experto en servicios financieros; Experto en logística (y 62 más)
+Cohesión 0.07 · 59 nodos: CEO digital; Habilidades de los agentes; Éxito de cliente; Plan y seguimiento; CEO digital; Bibliotecario; Bibliotecario / responsable de conocimiento; Especialista en éxito de cliente (y 51 más)
 
 ### 7 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros
 
@@ -94,29 +94,37 @@ Cohesión 0.16 · 54 nodos: Propuesta de proceso de referencia: siniestros en co
 
 Cohesión 0.09 · 52 nodos: Backend; Integraciones; Plataforma y operaciones; Arquitecto técnico; Ingeniero de plataforma y operaciones (DevOps/SRE); Seguridad; Expedientes de siniestro abiertos: tabla, migración, endpoint y pruebas; L3 (puerta técnica) (y 44 más)
 
-### 9 · processes/examenes-puestos · Director financiero y P29 · Gestión de costes y capacidad
-
-Cohesión 0.08 · 52 nodos: Director financiero; P29 · Gestión de costes y capacidad; D-047 · Umbrales iniciales para todas las métricas de los puestos; Especialista en automatización; Director financiero (CFO); Especialista en costes y proveedores; Lista de servicios a medida; Finanzas: forma jurídica, facturación, precio y caja (D2) (y 44 más)
-
-### 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
+### 9 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
 
 Cohesión 0.21 · 48 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Inventario documental; Varios — repositorio maestro; Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue; Ejecucion agentes; Flujo ceo; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16; Motor conocimiento obsidian (y 40 más)
 
-### 11 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
+### 10 · processes/examenes-puestos · Arquitecto de procesos y Propuestas
+
+Cohesión 0.09 · 46 nodos: Arquitecto de procesos; Propuestas; Arquitecto de procesos; Métricas; G1 (puerta de cliente); INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue; D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio; Especialista en propuestas y licitaciones (y 38 más)
+
+### 11 · knowledge/agentes · Experto en asesorías y despachos y Experto en sanidad privada
+
+Cohesión 0.19 · 45 nodos: Experto en asesorías y despachos; Experto en sanidad privada; Coordinación sectorial · Seguros; P32 · Descubrimiento de procesos; Experto en servicios financieros; Experto en logística; Experto en industria; Experto en sanidad privada (y 37 más)
+
+### 12 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
 Cohesión 0.11 · 42 nodos: L2 (puerta técnica); Acta de protección de la IA y examen de 50 casos; Conversaciones con IA y evaluación; Proveedores; Reunión: IA y evaluación y Seguridad; 17 · Cerebro, conocimiento y procesos: auditoría e informe; Conversaciones con CEO digital; Plan de construcción · 18/11/2026 → 12/02/2027 (y 34 más)
 
-### 12 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)
+### 13 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)
 
 Cohesión 0.21 · 27 nodos: Calidad y riesgo; L0 (puerta técnica); Plantillas de entregables al cliente (E1); Rúbrica de calidad de entregables y listas de comprobación (C3); Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA); Propuesta de diagnóstico · [Cliente]; L4 (puerta técnica); Informe de diagnóstico · [Cliente] · [Proceso] (y 19 más)
 
-### 13 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)
+### 14 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)
 
 Cohesión 0.22 · 19 nodos: Diseño y experiencia; Diseñador de producto y experiencia (UX); Flujo y pantallas: revisar el parte prellenado y decidir si se envía a la aseguradora; Revisión y envío del parte prellenado: flujo y pantallas (borrador para la demo); Panel de aprobación de partes: propuesta para aprobar más rápido sin que se envíe nada solo; Panel de aprobación · respuesta al encargo de envío automático y aviso de excepciones; LEY-ACCESIBILIDAD-11-2023 · Ley 11/2023 (accesibilidad de productos y servicios, transpone la Directiva (UE) 2019/882); Diseñador de producto y experiencia (UX) (y 11 más)
 
-### 14 · negocio/comercial · Estudios y Integraciones
+### 15 · negocio/comercial · Estudios y Integraciones
 
 Cohesión 0.36 · 11 nodos: Estudios; Integraciones; Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026); Comercial; Contratos de datos; Conocimiento; Mercado; Pruebas de integración (y 3 más)
+
+### 16 · processes/examenes-puestos · Resultados del examen de extracción: por qué no suma y Examen de extracción: por qué no cuadran las cifras
+
+Cohesión 1.0 · 2 nodos: Resultados del examen de extracción: por qué no suma; Examen de extracción: por qué no cuadran las cifras
 
 ## Huecos
 
@@ -141,10 +149,10 @@ Cohesión 0.36 · 11 nodos: Estudios; Integraciones; Estudio de prospectos: auto
 
 _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 
-- **¿Por qué «Registro de fuentes» conecta la comunidad 3 con las comunidades 0, 1, 2, 4?**
+- **¿Por qué «Registro de fuentes» conecta la comunidad 2 con las comunidades 0, 1, 3, 4?**
   _Intermediación alta (0.076): es un puente entre temas._
 - **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?**
-  _Intermediación alta (0.045): es un puente entre temas._
+  _Intermediación alta (0.044): es un puente entre temas._
 - **¿Por qué «Registro de decisiones» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?**
   _Intermediación alta (0.035): es un puente entre temas._
 - **¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 38 secciones.**

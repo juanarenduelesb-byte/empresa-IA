@@ -8,7 +8,7 @@ version: "DOUE 27/12/2022"
 autoridad: "alta"
 vigencia: "pendiente-transposicion-ES"
 estado: "validated"
-citada: 7
+citada: 8
 tags:
   - "fuente"
   - "vigencia/pendiente-transposicion-ES"
@@ -29,3 +29,4 @@ tags:
 - [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
 - [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
 - [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
+- [[processes/examenes-puestos/sal/salidas-simple/c1|Claves del sector para el descubrimiento de citas y recordatorios: Clínica Dental Ejemplo (inventada)]]

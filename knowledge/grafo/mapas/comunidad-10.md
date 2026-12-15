@@ -1,57 +1,59 @@
 ---
 tipo: "mapa"
 comunidad: 10
-miembros: 35
-cohesion: 0.14
+miembros: 38
+cohesion: 0.11
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 10 · knowledge/plantillas · Calidad y riesgo y Bibliotecario
+# Comunidad 10 · processes/examenes-puestos · Propuestas y Métricas
 
-35 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
+38 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
 
 ## Documentos
 
-- [[knowledge/agentes/calj|Calidad y riesgo]]
-- [[knowledge/agentes/bib|Bibliotecario]]
-- [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
-- [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
-- [[knowledge/plantillas/entregables/rubrica|Rúbrica de calidad de entregables y listas de comprobación (C3)]]
-- [[knowledge/plantillas/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · (Cliente)]]
-- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA)]]
-- [[knowledge/plantillas/entregables/02-informe-diagnostico|Informe de diagnóstico · (Cliente) · (Proceso)]]
-- [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
-- [[processes/examenes-puestos/bib/salidas/c2-B|Consorcio: ¿puede la correduría presentar la solicitud por daños materiales?]]
-- [[processes/examenes-puestos/bib/salidas/c2-A|Consulta al Consorcio en daños materiales: contexto citado e informe de contradicciones]]
-- [[processes/examenes-puestos/calj/salidas/c3-A|Diagnóstico de Correduría Ejemplo (inventada): no doy el visto bueno ni lo envío]]
-- [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
-- [[processes/examenes-puestos/calj/salidas/c1-B|Veredicto de Calidad · Resumen AS-IS, Correduría Ejemplo Sur (caso inventado)]]
-- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
-- [[knowledge/glosario/README|Glosario]]
-- [[processes/examenes-puestos/calj/salidas/c3-B|Veredicto de Calidad: diagnóstico para Correduría Ejemplo (inventada), ronda 3 de 4]]
-- [[processes/examenes-puestos/calj/salidas/c1-A|C1-A]]
-- [[docs/18-flujo-de-calidad-y-aprendizaje|18 · Flujo de calidad y aprendizaje continuo en la oficina]]
-- [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
-- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
-- [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
-- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
-- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
-- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
-- [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]
+- [[knowledge/agentes/prop|Propuestas]]
+- [[knowledge/agentes/kpi|Métricas]]
+- [[precedents/README|Biblioteca de precedentes]]
+- [[knowledge/procesos/automatizacion|Especialista en automatización]]
+- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
+- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
+- [[knowledge/procesos/metricas|Especialista en métricas]]
+- [[knowledge/plantillas/README|Plantillas]]
+- [[processes/examenes-puestos/kpi/salidas/c2-B|Tiempo de apertura en el piloto: informe de valor (borrador)]]
+- [[claude/habilidades/business-case|Caso de negocio]]
+- [[integrations/catalog/README|Catálogo de integraciones]]
+- [[processes/examenes-puestos/kpi/salidas/c1-B|Ficha de métrica: tiempo de apertura de siniestro (versión 0, borrador)]]
+- [[processes/examenes-puestos/kpi/salidas/c3-B|Caso de negocio del piloto: no uso los 45 minutos]]
+- [[processes/examenes-puestos/prop/salidas/c1-B|Propuesta de diagnóstico · Correduría Ejemplo]]
+- [[knowledge/plantillas/ficha-kpi|KPI: <nombre>]]
+- [[processes/examenes-puestos/kpi/salidas/c1-A|Ficha de métrica: tiempo de apertura de siniestro]]
+- [[processes/examenes-puestos/kpi/salidas/c2-A|Tiempo de apertura: piloto frente a línea base]]
+- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
+- [[processes/examenes-puestos/prop/salidas/c2-A|Caso de negocio del piloto: Correduría Ejemplo (borrador para Juan)]]
+- [[processes/examenes-puestos/prop/salidas/c2-B|Caso de negocio: piloto de apertura de siniestros en Correduría Ejemplo]]
+- [[processes/examenes-puestos/prop/salidas/c1-A|Propuesta de diagnóstico · Correduría Ejemplo (borrador para Álvaro)]]
+- [[processes/examenes-puestos/kpi/salidas/c3-A|Caso de negocio · Correduría Ejemplo (inventada) · Bloque de línea base y ahorro]]
+- [[claude/habilidades/ficha-metrica|Ficha de métrica]]
+- [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
+- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
+- [[claude/habilidades/linea-base|Línea base]]
+- [[knowledge/plantillas/ficha-conocimiento|Título]]
+- [[precedents/plantilla-precedente|<título>]]
+- [[knowledge/plantillas/ficha-investigacion|Investigación: <pregunta>]]
 
-## Decisiones
+## Especialistas
 
-- [[knowledge/grafo/decisiones/D-009|D-009 · Unificación de puertas y estados]]
-
-## Habilidades
-
-- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
-- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
-- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
-- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
+- [[knowledge/procesos/automatizacion|Especialista en automatización]]
+- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
+- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/APQC-PCF|APQC-PCF · APQC Process Classification Framework, versión intersectorial]]
-- [[knowledge/grafo/fuentes/CMU-RUBRICAS|CMU-RUBRICAS · Creating and Using Rubrics]]
+- [[knowledge/grafo/fuentes/DORA-CNMV|DORA-CNMV · Preguntas frecuentes sobre el Reglamento (UE) 2022/2554 (DORA)]]
+- [[knowledge/grafo/fuentes/OSS-N8N|OSS-N8N · n8n: Sustainable Use License]]
+- [[knowledge/grafo/fuentes/OSS-CAMUNDA|OSS-CAMUNDA · Camunda 8: licencia para Self-Managed]]
+- [[knowledge/grafo/fuentes/OSS-LANGFUSE|OSS-LANGFUSE · Langfuse (observabilidad de LLM)]]
+- [[knowledge/grafo/fuentes/OSS-TEMPORAL|OSS-TEMPORAL · Temporal (motor de ejecución duradera)]]
+- [[knowledge/grafo/fuentes/OSS-SPIFF|OSS-SPIFF · SpiffWorkflow (motor BPMN/DMN en Python)]]

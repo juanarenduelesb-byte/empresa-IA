@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 145
+miembros: 144
 cohesion: 0.08
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones
 
-145 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+144 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
@@ -52,27 +52,27 @@ tags:
 - [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
 - [[docs/informes/README|Informes de la mañana]]
 - [[servicios/oficios/reformas/README|Reformas]]
-- [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
 - [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
+- [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
+- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
 - [[servicios/oficios/alojamientos/normativa|Alojamientos: norma y formatos leídos (A0, 14/12/2026)]]
 - [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículos 9, 14, 15 y 16]]
 - [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
 - [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
-- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
 - [[docs/fuentes/aeat/README|VERI*FACTU: documentos oficiales y qué falta]]
-- [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
+- [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
 - [[servicios/hosteleria/normativa|Normativa de Hostelería: lo leído y lo que falta]]
+- [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[processes/versiones-instrucciones/README|Versiones de las instrucciones de los agentes (S4b)]]
 - [[docs/informes/2026-12-13|Informe de la mañana · 13/12/2026]]
-- [[servicios/clinicas-y-centros/fisio/README|Fisio]]
+- [[servicios/clinicas-y-centros/estetica/README|Estética]]
 - [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
 - [[servicios/clinicas-y-centros/dental/README|Dental]]
 - [[processes/ceo-control-a/README|Banco del Control A: 25 encargos para el CEO limitado (C2)]]
-- [[servicios/clinicas-y-centros/veterinaria/README|Veterinaria]]
 - [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
-- [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
 - [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
+- [[servicios/clinicas-y-centros/fit/README|Fit]]
 - … y 17 más
 
 ## Decisiones
@@ -102,7 +102,6 @@ tags:
 - [[knowledge/grafo/decisiones/D-022|D-022 · Trabajo nocturno de Claude con plan diario e informe de la mañana]]
 - [[knowledge/grafo/decisiones/D-039|D-039 · Carpeta negocio/ para los modelos financieros y el trabajo comercial, convertidos a texto para el cerebro]]
 - [[knowledge/grafo/decisiones/D-015|D-015 · Entregables en archivos reales, memoria y Google Drive en la oficina de agentes]]
-- [[knowledge/grafo/decisiones/D-010|D-010 · Diagramas como código]]
 - [[knowledge/grafo/decisiones/D-032|D-032 · La cartera de pólizas del cliente se guarda en su propia tabla]]
 - [[knowledge/grafo/decisiones/D-001|D-001 · Arquitectura orientada a procesos]]
 - [[knowledge/grafo/decisiones/D-020|D-020 · Seis puestos nuevos en la oficina: CFO, contabilidad, éxito de cliente, plataforma, diseño y cumplimiento]]

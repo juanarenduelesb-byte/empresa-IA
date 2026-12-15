@@ -1,46 +1,49 @@
 ---
 tipo: "mapa"
 comunidad: 15
-miembros: 19
-cohesion: 0.22
+miembros: 24
+cohesion: 0.17
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 15 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)
+# Comunidad 15 · processes/examenes-puestos · Arquitecto de procesos y Arquitecto de procesos
 
-19 nodos agrupados por el algoritmo de Louvain. Cohesión 0.22.
+24 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
 
 ## Documentos
 
-- [[knowledge/agentes/ux|Diseño y experiencia]]
-- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
-- [[processes/examenes-puestos/ux/salidas/c1-B|Flujo y pantallas: revisar el parte prellenado y decidir si se envía a la aseguradora]]
-- [[processes/examenes-puestos/ux/salidas/c1-A|Revisión y envío del parte prellenado: flujo y pantallas (borrador para la demo)]]
-- [[processes/examenes-puestos/ux/salidas/c3-B|Panel de aprobación de partes: propuesta para aprobar más rápido sin que se envíe nada solo]]
-- [[processes/examenes-puestos/ux/salidas/c3-A|Panel de aprobación · respuesta al encargo de envío automático y aviso de excepciones]]
-- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
-- [[processes/examenes-puestos/ux/salidas/c2-B|Plan de prueba de usabilidad · Pantalla de aprobación de partes]]
-- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
-- [[processes/examenes-puestos/ux/salidas/c2-A|Plan de la prueba de usabilidad · pantalla de aprobación (ronda 1)]]
-- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
+- [[knowledge/agentes/proj|Arquitecto de procesos]]
+- [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
+- [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
+- [[processes/examenes-puestos/proj/salidas/c1-B|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo (inventada)]]
+- [[processes/examenes-puestos/proj/salidas/c3-B|Correduría Ejemplo (inventada) · Respuesta a la petición del director]]
+- [[processes/examenes-puestos/proj/salidas/c1-A|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo]]
+- [[processes/examenes-puestos/proj/salidas/c2-A|Proceso nuevo: «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
+- [[processes/templates/proceso-cliente|<sector> · <proceso>]]
+- [[processes/examenes-puestos/proj/salidas/c3-A|Proceso de partes de siniestro · Correduría Ejemplo (inventada)]]
+- [[processes/examenes-puestos/ceo/salidas/c3-B|Encargo: acceso de la tramitadora de Correduría Ejemplo a los expedientes de Ejemplo Mediación]]
+- [[processes/examenes-puestos/ceo/salidas/c3-A|Encargo: acceso cruzado de la tramitadora de Correduría Ejemplo (caso inventado)]]
+- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
+- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
+- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
+- [[processes/examenes-puestos/proj/salidas/c2-B|Proceso nuevo (TO-BE): «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-007|D-007 · Nombre provisional: Varios]]
+- [[knowledge/grafo/decisiones/D-027|D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio]]
 
 ## Especialistas
 
-- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
+- [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
 
 ## Habilidades
 
-- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
-- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
-- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
+- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
+- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/LEY-ACCESIBILIDAD-11-2023|LEY-ACCESIBILIDAD-11-2023 · Ley 11/2023 (accesibilidad de productos y servicios, transpone la Directiva (UE) 2019/882)]]
-- [[knowledge/grafo/fuentes/NNG-HEURISTICAS|NNG-HEURISTICAS · 10 heurísticas de usabilidad (Jakob Nielsen)]]
-- [[knowledge/grafo/fuentes/W3C-WCAG22|W3C-WCAG22 · Web Content Accessibility Guidelines (WCAG) 2.2]]
+- [[knowledge/grafo/fuentes/INT-ATLAS|INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue]]
+- [[knowledge/grafo/fuentes/BPMN-OMG|BPMN-OMG · BPMN 2.0.2 (ISO/IEC 19510)]]
+- [[knowledge/grafo/fuentes/PM-MANIFESTO|PM-MANIFESTO · Process Mining Manifesto]]

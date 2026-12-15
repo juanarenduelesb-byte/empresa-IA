@@ -1,36 +1,32 @@
 ---
 tipo: "mapa"
 comunidad: 3
-miembros: 85
-cohesion: 0.08
+miembros: 86
+cohesion: 0.09
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 3 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
+# Comunidad 3 · Habilidades · Legal y privacidad y Arquitecto de procesos
 
-85 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
-
-## Documentos
-
-- [[claude/habilidades/preguntas-profesional|Preguntas para un profesional externo]]
+86 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Agentes
 
 - [[knowledge/agentes/leg|Legal y privacidad]]
 - [[knowledge/agentes/proj|Arquitecto de procesos]]
-- [[knowledge/agentes/comj|Jefe comercial]]
 - [[knowledge/agentes/sec|Seguridad]]
+- [[knowledge/agentes/comj|Jefe comercial]]
 - [[knowledge/agentes/cfo|Director financiero]]
+- [[knowledge/agentes/seg|Coordinación sectorial · Seguros]]
 - [[knowledge/agentes/ia|IA y evaluación]]
 - [[knowledge/agentes/pmo|Plan y seguimiento]]
-- [[knowledge/agentes/seg|Coordinación sectorial · Seguros]]
 - [[knowledge/agentes/ingj|Arquitecto técnico]]
+- [[knowledge/agentes/kpi|Métricas]]
 - [[knowledge/agentes/ops|Plataforma y operaciones]]
 - [[knowledge/agentes/calj|Calidad y riesgo]]
-- [[knowledge/agentes/exito|Éxito de cliente]]
 - [[knowledge/agentes/int|Integraciones]]
-- [[knowledge/agentes/kpi|Métricas]]
+- [[knowledge/agentes/exito|Éxito de cliente]]
 - [[knowledge/agentes/ceo|CEO digital]]
 - [[knowledge/agentes/back|Backend]]
 - [[knowledge/agentes/prop|Propuestas]]
@@ -42,19 +38,18 @@ tags:
 - [[knowledge/agentes/admj|Administración]]
 - [[knowledge/agentes/ase|Experto en asesorías y despachos]]
 - [[knowledge/agentes/cump|Cumplimiento normativo]]
+- [[knowledge/agentes/fnz|Experto en servicios financieros]]
+- [[knowledge/agentes/ind|Experto en industria]]
+- [[knowledge/agentes/logi|Experto en logística]]
 - [[knowledge/agentes/pros|Prospección]]
 - [[knowledge/agentes/sal|Experto en sanidad privada]]
 - [[knowledge/agentes/dec|Registro de decisiones]]
 - [[knowledge/agentes/fin|Costes]]
-- [[knowledge/agentes/fnz|Experto en servicios financieros]]
 - [[knowledge/agentes/val|Validación]]
 - [[knowledge/agentes/cont|Contenido]]
-- [[knowledge/agentes/ind|Experto en industria]]
-- [[knowledge/agentes/logi|Experto en logística]]
 
 ## Especialistas
 
-- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
 - [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
 
 ## Habilidades
@@ -82,6 +77,8 @@ tags:
 - [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
 - [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
 - [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
 - [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
 - [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
 - [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
@@ -94,6 +91,7 @@ tags:
 - [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
 - [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
 - [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
+- [[claude/habilidades/modelo-datos|Modelo de datos]]
 - [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
 - [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
 - [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]

@@ -8,7 +8,7 @@ version: "junio de 2026"
 autoridad: "media"
 vigencia: "vigente"
 estado: "draft"
-citada: 2
+citada: 3
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -22,5 +22,6 @@ tags:
 
 ## Citada en
 
+- [[knowledge/agentes/logi|Experto en logística]]
 - [[knowledge/sectores/priorizacion|Priorización de sectores]]
 - [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]

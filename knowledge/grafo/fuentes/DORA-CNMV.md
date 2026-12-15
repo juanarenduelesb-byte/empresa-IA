@@ -8,7 +8,7 @@ version: "10/02/2026"
 autoridad: "alta"
 vigencia: "vigente"
 estado: "validated"
-citada: 5
+citada: 6
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -23,6 +23,7 @@ tags:
 ## Citada en
 
 - [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
+- [[knowledge/agentes/fnz|Experto en servicios financieros]]
 - [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
 - [[knowledge/sectores/especialista-sectorial|Coordinación sectorial y seguros]]
 - [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]

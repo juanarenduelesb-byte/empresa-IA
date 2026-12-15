@@ -8,7 +8,7 @@ version: "DOUE 29/06/2023"
 autoridad: "alta"
 vigencia: "vigente-aplicacion-diferida"
 estado: "draft"
-citada: 1
+citada: 2
 tags:
   - "fuente"
   - "vigencia/vigente-aplicacion-diferida"
@@ -22,4 +22,5 @@ tags:
 
 ## Citada en
 
+- [[knowledge/agentes/ind|Experto en industria]]
 - [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]

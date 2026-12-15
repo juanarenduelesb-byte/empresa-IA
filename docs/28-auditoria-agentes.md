@@ -5,7 +5,7 @@
 
 ## Conclusión
 
-De 34 agentes se proponen mantener 26, fusionar 5 y retirar 3. De 65 habilidades, mantener 56, fusionar 3 y retirar 6. Lo que se retira no sirve hoy a ningún proceso del catálogo ni al proceso de referencia: los cinco expertos de sectores que no son seguros, y la administración y la contabilidad de una sociedad que aún no existe. Lo que se fusiona son pares que comparten la misma ficha de conocimiento y el mismo proceso. Cada agente y cada habilidad que se queda tiene al menos un proceso y una métrica que diría si lo hace bien.
+De 34 agentes se proponen mantener 29, fusionar 5 y retirar 0. De 65 habilidades, mantener 56, fusionar 3 y retirar 6. Lo que se retira no sirve hoy a ningún proceso del catálogo ni al proceso de referencia: los cinco expertos de sectores que no son seguros, y la administración y la contabilidad de una sociedad que aún no existe. Lo que se fusiona son pares que comparten la misma ficha de conocimiento y el mismo proceso. Cada agente y cada habilidad que se queda tiene al menos un proceso y una métrica que diría si lo hace bien.
 
 ## Criterio
 
@@ -43,9 +43,9 @@ De 34 agentes se proponen mantener 26, fusionar 5 y retirar 3. De 65 habilidades
 | Coordinación sectorial · Seguros (`seg`) | Sectores | mantener | P02, P32, P33, REF-SIN · Correcciones sectoriales de los socios por encargo (objetivo: bajan semana a semana) |
 | Experto en sanidad privada (`sal`) | Sectores | mantener | P02, P19, P32, P33 · Pasos de sanidad clasificados en administrativo o clínico que no se reclasifican al revisarlos, y usos clínicos de la IA detectados antes de construir · Activo (D-055, 14/12/2026). Antes, en reserva por D-026: el único proceso de cliente es de seguros (D-011). Especialista por encargo (D-002): lo convoca el CEO, con Coordinación sectorial, cuando un encargo toca la sanidad privada; hoy, los perfiles de salud del programa de centros (D-040) y las oportunidades de clínicas. Sin proceso propio del catálogo. |
 | Experto en asesorías y despachos (`ase`) | Sectores | mantener | P02, P32, P33 · Plazos con norma leída o [POR CONFIRMAR] y tareas de despacho con horas medidas o declaradas antes de proponer automatizar · Activo (D-055, 14/12/2026). Antes, en reserva por D-026: no había proceso ni oportunidad de despachos. Especialista por encargo (D-002): lo convoca el CEO, con Coordinación sectorial, cuando un encargo toca asesorías, gestorías o despachos; hoy, sobre todo, la elección del nicho comercial (antes del 12/02/2027) y las entrevistas de P32. Sin proceso propio del catálogo. |
-| Experto en servicios financieros (`fnz`) | Sectores | retirar | Sin proceso ni oportunidad de financiero no bancario; DORA ya lo cubre Legal para aseguradoras. **Se recupera si:** Una oportunidad del sector pasa P31. La ficha de conocimiento se conserva. |
-| Experto en industria (`ind`) | Sectores | retirar | Sin proceso ni oportunidad de industria. **Se recupera si:** Una oportunidad del sector pasa P31. La ficha de conocimiento se conserva. |
-| Experto en logística (`logi`) | Sectores | retirar | Sin proceso ni oportunidad de logística. **Se recupera si:** Una oportunidad del sector pasa P31. La ficha de conocimiento se conserva. |
+| Experto en servicios financieros (`fnz`) | Sectores | mantener | P02, P24, P27, P32, P33 · Entidades con su encaje DORA citado por artículo o [POR CONFIRMAR], requisitos del art. 30 marcados «cubierto» solo con evidencia y decisiones sobre clientes de la entidad en una persona · Activo (D-055, 14/12/2026). Antes, en reserva por D-026: sin proceso ni oportunidad de financiero no bancario; DORA lo cubría Legal para aseguradoras. Especialista por encargo (D-002): lo convoca el CEO, con Coordinación sectorial, cuando una oportunidad o un prospecto es una entidad financiera no bancaria o hay que preparar lo que DORA traslada a Varios como proveedor TIC (con Legal y Proveedores). Sin proceso propio del catálogo. |
+| Experto en industria (`ind`) | Sectores | mantener | P02, P21, P32, P33 · Procesos de oficina candidatos con volumen, tiempo y retrabajo de origen conocido y diseños sin ningún acceso a sistemas de planta · Activo (D-055, 14/12/2026). Antes, en reserva por D-026: sin proceso ni oportunidad de industria. Especialista por encargo (D-002): lo convoca el CEO, con Coordinación sectorial, cuando una oportunidad o un prospecto es una fábrica y hay que elegir un proceso de oficina sin tocar la planta. Sin proceso propio del catálogo. |
+| Experto en logística (`logi`) | Sectores | mantener | P02, P22, P32, P33 · Excepciones catalogadas con frecuencia y plazo legal con artículo, y reclamaciones, penalizaciones y cargos a terceros siempre en una persona · Activo (D-055, 14/12/2026). Antes, en reserva por D-026: sin proceso ni oportunidad de logística. Especialista por encargo (D-002): lo convoca el CEO, con Coordinación sectorial, cuando una oportunidad o un prospecto es un operador logístico o de transporte y hay que catalogar sus excepciones antes de diseñar. Sin proceso propio del catálogo. |
 | Director financiero (`cfo`) | Administración | mantener | P29, P31 · Coste por caso frente al presupuesto y margen por fase en cada propuesta · Absorbe Costes. La previsión de tesorería espera a la primera factura. |
 | Contabilidad y facturación (`conta`) | Administración | mantener | P11, P29 · Diferencias de conciliación sin explicar al cierre y facturas preparadas sin hito aceptado (objetivo: 0) · Activo (D-055, 14/12/2026). Antes, en reserva por D-026 hasta la sociedad y la primera factura; mientras no las haya, trabaja con datos inventados. Sirve a P11 (factura del hito aceptado) y a P29 (gasto real del banco frente al consumo medido). Depende de cfo (D-046). |
 | Plataforma y operaciones (`ops`) | Ingeniería | mantener | P15, P17, P26, P28 · Tiempo de recuperación ensayado con una restauración real |
@@ -58,7 +58,7 @@ De 34 agentes se proponen mantener 26, fusionar 5 y retirar 3. De 65 habilidades
 | Habilidad | La usan hoy | Veredicto | Procesos · métrica, o motivo |
 |---|---|---|---|
 | Voz y formato de Varios (`marca-varios`) | pmo, comj, prop, cont, ux, exito | mantener | P11, P31 · Criterio de claridad de la rúbrica C3 en 4 o más en los entregables |
-| Separar hecho, hipótesis y propuesta (`hecho-hipotesis-propuesta`) | ceo, pmo, dec, bib, comj, val, pros, prop, cont, proj, dat, kpi, ia, calj, admj, fin, seg, sal, ase, cfo, conta, ux, exito | mantener | P02, P09, P13 · Cifras sin fuente ni etiqueta en entregables revisados (objetivo: 0; es bloqueante en la rúbrica C3) |
+| Separar hecho, hipótesis y propuesta (`hecho-hipotesis-propuesta`) | ceo, pmo, dec, bib, comj, val, pros, prop, cont, proj, dat, kpi, ia, calj, admj, fin, seg, sal, ase, fnz, ind, logi, cfo, conta, ux, exito | mantener | P02, P09, P13 · Cifras sin fuente ni etiqueta en entregables revisados (objetivo: 0; es bloqueante en la rúbrica C3) |
 | Leer y citar el cerebro (`citar-cerebro`) | bib | mantener | P04 · Respuestas con al menos una cita a una ruta que existe · Hoy solo la tiene el Bibliotecario; la propuesta es que P04 la aplique a todos los encargos. |
 | Acta de reunión (`acta-reunion`) | pmo, dec, comj, val, exito | mantener | P12, P32 · Siguientes pasos con responsable y fecha (100 %) |
 | Entrada de DECISIONS.md (`decision-registro`) | ceo, pmo, dec, ingj, admj | mantener | P12, P25 · Entradas de DECISIONS.md con motivo, alternativas y estado · Absorbe «adr». |
@@ -130,7 +130,7 @@ Agentes que quedan en cada proceso. Ningún proceso se queda sin agente; los que
 | Proceso | Cuándo | Agentes |
 |---|---|---|
 | P01 · Alta y recepción de petición | MVP | Backend, CEO digital |
-| P02 · Clasificación y triaje | MVP | Experto en asesorías y despachos, CEO digital, IA y evaluación, Experto en sanidad privada, Coordinación sectorial · Seguros |
+| P02 · Clasificación y triaje | MVP | Experto en asesorías y despachos, CEO digital, Experto en servicios financieros, IA y evaluación, Experto en industria, Experto en logística, Experto en sanidad privada, Coordinación sectorial · Seguros |
 | P03 · Gestión de aclaraciones | MVP | CEO digital, Diseño y experiencia |
 | P04 · Recuperación de conocimiento | MVP | Bibliotecario |
 | P05 · Diseño del plan | MVP | CEO digital, Plan y seguimiento |
@@ -149,19 +149,19 @@ Agentes que quedan en cada proceso. Ningún proceso se queda sin agente; los que
 | P18 · Evaluación y mejora | Antes de escalar | Métricas |
 | P19 · Política de uso y límites | Antes de automatizar | Calidad y riesgo, Legal y privacidad, Experto en sanidad privada |
 | P20 · Seguridad de entradas e inyección de instrucciones | Antes de datos reales | Seguridad |
-| P21 · Ejecución segura de herramientas | Antes de automatizar | Integraciones |
-| P22 · Gestión de errores y reintentos | Antes de automatizar | Backend |
+| P21 · Ejecución segura de herramientas | Antes de automatizar | Experto en industria, Integraciones |
+| P22 · Gestión de errores y reintentos | Antes de automatizar | Backend, Experto en logística |
 | P23 · Evaluación de agentes y modelos | Antes de escalar | Datos de prueba, IA y evaluación |
-| P24 · Gestión del ciclo de vida del dato | Antes de datos reales | Backend, Legal y privacidad |
+| P24 · Gestión del ciclo de vida del dato | Antes de datos reales | Backend, Experto en servicios financieros, Legal y privacidad |
 | P25 · Gestión de cambios y versiones | Antes de escalar | Arquitecto técnico |
 | P26 · Continuidad y recuperación | Antes de escalar | Plataforma y operaciones, Seguridad |
-| P27 · Gestión de proveedores y dependencias | Antes de datos reales | Legal y privacidad, Proveedores |
+| P27 · Gestión de proveedores y dependencias | Antes de datos reales | Experto en servicios financieros, Legal y privacidad, Proveedores |
 | P28 · Gestión de incidentes | Antes de escalar | Legal y privacidad, Plataforma y operaciones, Seguridad |
 | P29 · Gestión de costes y capacidad | Antes de automatizar | Director financiero, Contabilidad y facturación |
 | P30 · Gestión de identidades y secretos | Antes de datos reales | Integraciones, Seguridad |
 | P31 · Calificación de oportunidad | MVP | Director financiero, Jefe comercial, Propuestas, Prospección |
-| P32 · Descubrimiento de procesos | MVP | Experto en asesorías y despachos, Jefe comercial, Métricas, Arquitecto de procesos, Experto en sanidad privada, Coordinación sectorial · Seguros |
-| P33 · Diseño y validación TO-BE | MVP | Experto en asesorías y despachos, Arquitecto de procesos, Experto en sanidad privada, Coordinación sectorial · Seguros |
+| P32 · Descubrimiento de procesos | MVP | Experto en asesorías y despachos, Jefe comercial, Experto en servicios financieros, Experto en industria, Métricas, Experto en logística, Arquitecto de procesos, Experto en sanidad privada, Coordinación sectorial · Seguros |
+| P33 · Diseño y validación TO-BE | MVP | Experto en asesorías y despachos, Experto en servicios financieros, Experto en industria, Experto en logística, Arquitecto de procesos, Experto en sanidad privada, Coordinación sectorial · Seguros |
 | P34 · Gestión de definiciones de proceso | MVP | Arquitecto técnico, Arquitecto de procesos |
 | P35 · Gestión de instancias y excepciones | MVP | Backend |
 | P36 · Gestión del catálogo de conectores | Antes de automatizar | Integraciones |
@@ -169,7 +169,7 @@ Agentes que quedan en cada proceso. Ningún proceso se queda sin agente; los que
 | P38 · Gestión de despliegue por cliente | Antes de datos reales | Éxito de cliente, Plan y seguimiento, Propuestas |
 | REF-SIN · Apertura de siniestros en corredurías (proceso de cliente de referencia, D-011) | Proceso de cliente | Datos de prueba, Arquitecto de procesos, Coordinación sectorial · Seguros |
 
-Procesos con un solo agente: P04, P06, P08, P13, P16, P18, P20, P21, P22, P25, P35, P36.
+Procesos con un solo agente: P04, P06, P08, P13, P16, P18, P20, P25, P35, P36.
 
 ## Qué cambiaría en `agentes.py` si se aprueba
 
@@ -178,7 +178,7 @@ Procesos con un solo agente: P04, P06, P08, P13, P16, P18, P20, P21, P22, P25, P
 - **Contenido** pasa a **Jefe comercial**.
 - **Cumplimiento normativo** pasa a **Legal y privacidad**.
 - **Costes** pasa a **Director financiero**.
-- Se marcan como retirados, sin borrar su ficha: Experto en servicios financieros, Experto en industria, Experto en logística.
+- Se marcan como retirados, sin borrar su ficha: .
 - Las habilidades fusionadas se unen a su destino: `adr` en `decision-registro`; `salud-cuenta` en `revision-valor`; `matriz-cumplimiento` en `mapa-obligaciones`.
 - D-020 (seis puestos nuevos) se revisa: de los seis, se quedan Director financiero, Éxito de cliente, Plataforma y operaciones y Diseño y experiencia; Contabilidad se retira y Cumplimiento se une a Legal.
 

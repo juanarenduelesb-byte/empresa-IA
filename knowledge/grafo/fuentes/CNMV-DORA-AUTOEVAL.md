@@ -8,7 +8,7 @@ version: "2024"
 autoridad: "alta"
 vigencia: "vigente"
 estado: "validated"
-citada: 2
+citada: 3
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -22,5 +22,6 @@ tags:
 
 ## Citada en
 
+- [[knowledge/agentes/fnz|Experto en servicios financieros]]
 - [[knowledge/sectores/priorizacion|Priorización de sectores]]
 - [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]

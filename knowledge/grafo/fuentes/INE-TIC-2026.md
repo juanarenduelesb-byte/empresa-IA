@@ -8,7 +8,7 @@ version: "datos definitivos, 22/10/2026"
 autoridad: "alta"
 vigencia: "vigente"
 estado: "validated"
-citada: 6
+citada: 8
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -22,6 +22,8 @@ tags:
 
 ## Citada en
 
+- [[knowledge/agentes/ind|Experto en industria]]
+- [[knowledge/agentes/logi|Experto en logística]]
 - [[knowledge/sectores/especialista-sectorial|Coordinación sectorial y seguros]]
 - [[knowledge/sectores/priorizacion|Priorización de sectores]]
 - [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]

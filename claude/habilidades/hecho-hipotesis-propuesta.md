@@ -1,7 +1,7 @@
 ---
 tipo: "habilidad"
 id: "hecho-hipotesis-propuesta"
-usan: 23
+usan: 26
 estado: "draft"
 tags:
   - "habilidad"
@@ -50,6 +50,9 @@ Texto con las tres capas distinguibles y una lista final de lo que está [POR CO
 - [Coordinación sectorial · Seguros](../../knowledge/agentes/seg.md)
 - [Experto en sanidad privada](../../knowledge/agentes/sal.md)
 - [Experto en asesorías y despachos](../../knowledge/agentes/ase.md)
+- [Experto en servicios financieros](../../knowledge/agentes/fnz.md)
+- [Experto en industria](../../knowledge/agentes/ind.md)
+- [Experto en logística](../../knowledge/agentes/logi.md)
 - [Director financiero](../../knowledge/agentes/cfo.md)
 - [Contabilidad y facturación](../../knowledge/agentes/conta.md)
 - [Diseño y experiencia](../../knowledge/agentes/ux.md)

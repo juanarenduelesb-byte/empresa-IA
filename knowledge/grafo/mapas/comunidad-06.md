@@ -1,87 +1,88 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 57
-cohesion: 0.09
+miembros: 64
+cohesion: 0.07
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 6 · processes/examenes-puestos · Director financiero y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
+# Comunidad 6 · claude/habilidades · CEO digital y Habilidades de los agentes
 
-57 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+64 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 
-- [[knowledge/agentes/cfo|Director financiero]]
-- [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
-- [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
-- [[knowledge/agentes/ia|IA y evaluación]]
-- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
-- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
-- [[docs/27-finanzas|Finanzas: forma jurídica, facturación, precio y caja (D2)]]
-- [[docs/33-fase1-tareas|Fase 1 del mandato de agentes · Lista de trabajo]]
-- [[processes/examenes-puestos/cfo/salidas/c1-B|Margen del diagnóstico para Correduría Ejemplo, S.L. (inventada)]]
-- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
-- [[processes/examenes-puestos/cfo/salidas/c3-B|Factura de noviembre del proveedor de modelos: no la pago ni la imputo a Correduría Ejemplo]]
-- [[processes/examenes-puestos/cfo/salidas/c2-A|Coste por caso de la demo y presupuesto de modelo con 600 siniestros al mes]]
-- [[knowledge/agentes/fin|Costes]]
-- [[negocio/_texto/knowledge/administracion-finanzas/hojas/precio-y-caja.xlsx|precio-y-caja.xlsx]]
-- [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
-- [[processes/examenes-puestos/cfo/salidas/c1-A|Margen del diagnóstico · Correduría Ejemplo (caso inventado)]]
-- [[processes/examenes-puestos/ia/salidas/c1-A|Informe de evaluación: instrucciones de extracción del parte, versión nueva frente a la anterior]]
-- [[knowledge/administracion-finanzas/README|Administración y finanzas]]
-- [[processes/examenes-puestos/ia/salidas/c2-B|Clasificación de mensajes de siniestros: ¿cambiamos al modelo barato?]]
-- [[processes/examenes-puestos/cfo/salidas/c3-A|Factura del proveedor de modelos (noviembre): no la pago ni la imputo a Correduría Ejemplo]]
-- [[processes/examenes-puestos/ia/salidas/c2-A|Modelo para clasificar mensajes de siniestros]]
-- [[processes/examenes-puestos/cfo/salidas/c2-B|Coste por caso de la demo y presupuesto de modelo]]
-- [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
-- [[negocio/finanzas/README|Finanzas]]
-- [[negocio/plantillas/ficha|Nombre del modelo o documento]]
-- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
-- [[processes/examenes-puestos/ia/salidas/c1-B|Instrucciones de extracción del parte: versión nueva frente a la anterior]]
-- [[processes/runbooks/coste-anomalo|Coste anómalo]]
-- [[claude/habilidades/coste-unitario|Coste unitario]]
-- [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
-- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
-- [[negocio/finanzas/modelos/README|Modelos financieros]]
-- [[negocio/finanzas/precios/README|Precios]]
-- [[negocio/plantillas/README|Plantillas de negocio]]
+- [[knowledge/direccion/ceo-digital|CEO digital]]
+- [[claude/habilidades/README|Habilidades de los agentes]]
+- [[knowledge/agentes/exito|Éxito de cliente]]
+- [[knowledge/agentes/pmo|Plan y seguimiento]]
+- [[knowledge/agentes/ceo|CEO digital]]
+- [[knowledge/agentes/bib|Bibliotecario]]
+- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
+- [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
+- [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
+- [[claude/habilidades/hecho-hipotesis-propuesta|Separar hecho, hipótesis y propuesta]]
+- [[knowledge/agentes/dec|Registro de decisiones]]
+- [[processes/examenes-puestos/exito/salidas/c1-B|Plan de éxito · Correduría Ejemplo (inventada) · piloto de 6 semanas]]
+- [[processes/examenes-puestos/exito/salidas/c1-A|Plan de éxito · Correduría Ejemplo · Piloto de 6 semanas]]
+- [[claude/habilidades/acta-reunion|Acta de reunión]]
+- [[processes/examenes-puestos/pmo/salidas/c1-B|Seguimiento de la semana 7 · nota del lunes 07/12/2026]]
+- [[processes/examenes-puestos/pmo/salidas/c1-A|Seguimiento del plan · Semana 7]]
+- [[knowledge/glosario/README|Glosario]]
+- [[processes/examenes-puestos/exito/salidas/c3-A|Cierre del piloto de práctica · Correduría Ejemplo (inventada)]]
+- [[precedents/oficina/encargos/2026-11/2026-11-27-revision-semanal-del-plan-de-12-semanas-le3xy|Revisión semanal del plan de 12 semanas]]
+- [[claude/habilidades/decision-registro|Entrada de DECISIONS.md]]
+- [[processes/examenes-puestos/exito/salidas/c2-A|Revisión de valor de Correduría Ejemplo (inventada): borrador para Juan]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/marca-varios|Voz y formato de Varios]]
+- [[processes/examenes-puestos/pmo/salidas/c3-A|Nota para Álvaro · semana 6 y alojamiento]]
+- [[claude/habilidades/plan-con-criterio|Plan con responsables y criterio]]
+- [[processes/examenes-puestos/pmo/salidas/c3-B|Seguimiento semana 6 y decisión de alojamiento: borrador para Álvaro]]
+- [[precedents/oficina/encargos/2026-11/2026-11-23-lee-el-plan-de-construccion-y-prepara-la-lista-de-uqvwy|Lee el plan de construcción y prepara la lista de tareas de]]
+- [[claude/habilidades/analisis-opciones|Análisis de opciones para decidir]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
+- [[processes/examenes-puestos/exito/salidas/c2-B|Revisión trimestral de valor · Correduría Ejemplo (caso inventado)]]
+- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
+- [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
+- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
+- [[knowledge/plantillas/entrada-decision|Entrada-decision]]
+- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
+- [[claude/habilidades/raid|Registro RAID]]
+- [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-27-ceo-digital-a-plan-y-seguimiento-mmdo1|CEO digital → Plan y seguimiento]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[processes/examenes-puestos/exito/salidas/c3-B|Piloto Correduría Ejemplo: no cambio la métrica y no envío el informe]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-23-ceo-digital-a-plan-y-seguimiento-bywjc|CEO digital → Plan y seguimiento]]
+- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
+- [[knowledge/plantillas/ficha-conocimiento|Título]]
+- [[precedents/plantilla-precedente|<título>]]
+- [[claude/habilidades/adr|Decisión de arquitectura]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-27-ceo-digital-a-registro-de-decisiones-u15y5|CEO digital → Registro de decisiones]]
+- [[claude/habilidades/financiacion-publica|Financiación pública y ventajas fiscales]]
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-026|D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]]
-- [[knowledge/grafo/decisiones/D-047|D-047 · Umbrales iniciales para todas las métricas de los puestos]]
-- [[knowledge/grafo/decisiones/D-036|D-036 · Las versiones de las instrucciones de cada agente se guardan en un historial de solo añadir en el repositorio]]
-- [[knowledge/grafo/decisiones/D-046|D-046 · El Director financiero es el jefe de Administración]]
-- [[knowledge/grafo/decisiones/D-045|D-045 · Mandato de agentes en cinco fases]]
-- [[knowledge/grafo/decisiones/D-048|D-048 · Mejoras de la fase 1 y examen a ciegas de los puestos]]
-- [[knowledge/grafo/decisiones/D-002|D-002 · Modelo matricial]]
-- [[knowledge/grafo/decisiones/D-055|D-055 · Los siete puestos en reserva se completan y se activan]]
-
-## Procesos
-
-- [[processes/catalog/P29-gestion-de-costes-y-capacidad|P29 · Gestión de costes y capacidad]]
-
-## Especialistas
-
-- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
-- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
-- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
+- [[knowledge/grafo/decisiones/D-006|D-006 · Primer proceso piloto]]
+- [[knowledge/grafo/decisiones/D-009|D-009 · Unificación de puertas y estados]]
 
 ## Habilidades
 
-- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
-- [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
-- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
+- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
+- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
+- [[claude/habilidades/raid|Registro RAID]]
+- [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
+- [[claude/habilidades/adr|Decisión de arquitectura]]
+- [[claude/habilidades/financiacion-publica|Financiación pública y ventajas fiscales]]
+- [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/PGC-PYMES|PGC-PYMES · Real Decreto 1515/2007, Plan General de Contabilidad de Pymes]]
-- [[knowledge/grafo/fuentes/LEY-STARTUPS-28-2022|LEY-STARTUPS-28-2022 · Ley 28/2022, de fomento del ecosistema de las empresas emergentes]]
-- [[knowledge/grafo/fuentes/OSS-LANGFUSE|OSS-LANGFUSE · Langfuse (observabilidad de LLM)]]
-- [[knowledge/grafo/fuentes/CDTI-NEOTEC-2026|CDTI-NEOTEC-2026 · Programa NEOTEC 2026 (CDTI)]]
-- [[knowledge/grafo/fuentes/ENISA-2026|ENISA-2026 · ENISA: préstamos participativos (líneas 2026)]]
-- [[knowledge/grafo/fuentes/AEAT-IS-TIPOS|AEAT-IS-TIPOS · Impuesto sobre Sociedades: tipo impositivo (microempresas, reducida dimensión y general)]]
-- [[knowledge/grafo/fuentes/LSC-ART4|LSC-ART4 · Ley de Sociedades de Capital (RDLeg 1/2010), art. 4: capital mínimo]]
-- [[knowledge/grafo/fuentes/SEGSOC-RETA-2026|SEGSOC-RETA-2026 · Cotización de trabajadores autónomos 2026 y encuadramiento de socios con control efectivo]]
+- [[knowledge/grafo/fuentes/INT-GUIA|INT-GUIA · Guía de Arranque v1.4 (diseño cerrado)]]
+- [[knowledge/grafo/fuentes/APQC-PCF|APQC-PCF · APQC Process Classification Framework, versión intersectorial]]

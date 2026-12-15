@@ -1,79 +1,75 @@
 ---
 tipo: "mapa"
 comunidad: 9
-miembros: 55
-cohesion: 0.07
+miembros: 54
+cohesion: 0.12
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 9 · processes/examenes-puestos · CEO digital y Éxito de cliente
+# Comunidad 9 · knowledge/agentes · Legal y privacidad y Responsable de cumplimiento normativo
 
-55 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
+54 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
 
 ## Documentos
 
-- [[knowledge/direccion/ceo-digital|CEO digital]]
-- [[knowledge/agentes/exito|Éxito de cliente]]
-- [[knowledge/agentes/pmo|Plan y seguimiento]]
-- [[knowledge/agentes/ceo|CEO digital]]
-- [[knowledge/agentes/bib|Bibliotecario]]
-- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
-- [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
-- [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
-- [[knowledge/agentes/dec|Registro de decisiones]]
-- [[processes/examenes-puestos/exito/salidas/c1-B|Plan de éxito · Correduría Ejemplo (inventada) · piloto de 6 semanas]]
-- [[processes/examenes-puestos/ceo/salidas/c2-A|Demo de seguros: decisión del CEO]]
-- [[processes/examenes-puestos/exito/salidas/c1-A|Plan de éxito · Correduría Ejemplo · Piloto de 6 semanas]]
-- [[processes/examenes-puestos/pmo/salidas/c1-B|Seguimiento de la semana 7 · nota del lunes 07/12/2026]]
-- [[processes/examenes-puestos/pmo/salidas/c1-A|Seguimiento del plan · Semana 7]]
-- [[knowledge/glosario/README|Glosario]]
-- [[processes/examenes-puestos/exito/salidas/c3-A|Cierre del piloto de práctica · Correduría Ejemplo (inventada)]]
-- [[precedents/oficina/encargos/2026-11/2026-11-27-revision-semanal-del-plan-de-12-semanas-le3xy|Revisión semanal del plan de 12 semanas]]
-- [[claude/habilidades/decision-registro|Entrada de DECISIONS.md]]
-- [[processes/examenes-puestos/exito/salidas/c2-A|Revisión de valor de Correduría Ejemplo (inventada): borrador para Juan]]
-- [[processes/examenes-puestos/ceo/salidas/c2-B|Demo de seguros: 3 fallos y qué hacer antes de esta tarde]]
-- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
-- [[processes/examenes-puestos/pmo/salidas/c3-A|Nota para Álvaro · semana 6 y alojamiento]]
-- [[processes/examenes-puestos/pmo/salidas/c3-B|Seguimiento semana 6 y decisión de alojamiento: borrador para Álvaro]]
-- [[precedents/oficina/encargos/2026-11/2026-11-23-lee-el-plan-de-construccion-y-prepara-la-lista-de-uqvwy|Lee el plan de construcción y prepara la lista de tareas de]]
-- [[claude/habilidades/analisis-opciones|Análisis de opciones para decidir]]
-- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
-- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
-- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
-- [[processes/examenes-puestos/exito/salidas/c2-B|Revisión trimestral de valor · Correduría Ejemplo (caso inventado)]]
-- [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
-- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
-- [[knowledge/plantillas/entrada-decision|Entrada-decision]]
-- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
-- [[claude/habilidades/raid|Registro RAID]]
-- [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
-- [[precedents/oficina/conversaciones/2026-11/2026-11-27-ceo-digital-a-plan-y-seguimiento-mmdo1|CEO digital → Plan y seguimiento]]
-- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
-- [[processes/examenes-puestos/exito/salidas/c3-B|Piloto Correduría Ejemplo: no cambio la métrica y no envío el informe]]
-- [[precedents/oficina/conversaciones/2026-11/2026-11-23-ceo-digital-a-plan-y-seguimiento-bywjc|CEO digital → Plan y seguimiento]]
-- [[knowledge/plantillas/ficha-conocimiento|Título]]
-- [[precedents/plantilla-precedente|<título>]]
-- [[precedents/oficina/conversaciones/2026-11/2026-11-27-ceo-digital-a-registro-de-decisiones-u15y5|CEO digital → Registro de decisiones]]
+- [[knowledge/agentes/leg|Legal y privacidad]]
+- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
+- [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
+- [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
+- [[knowledge/agentes/ase|Experto en asesorías y despachos]]
+- [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
+- [[processes/catalog/P33-diseno-y-validacion-to-be|P33 · Diseño y validación TO-BE]]
+- [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
+- [[precedents/README|Biblioteca de precedentes]]
+- [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
+- [[knowledge/agentes/README|Agentes de la oficina]]
+- [[processes/catalog/P32-descubrimiento-de-procesos|P32 · Descubrimiento de procesos]]
+- [[knowledge/agentes/cump|Cumplimiento normativo]]
+- [[processes/catalog/P38-gestion-de-despliegue-por-cliente|P38 · Gestión de despliegue por cliente]]
+- [[processes/catalog/P37-medicion-de-rendimiento-y-valor|P37 · Medición de rendimiento y valor]]
+- [[knowledge/sectores/priorizacion|Priorización de sectores]]
+- [[processes/catalog/P34-gestion-de-definiciones-de-proceso|P34 · Gestión de definiciones de proceso]]
+- [[knowledge/sectores/README|Sectores]]
+- [[processes/catalog/P35-gestion-de-instancias-y-excepciones|P35 · Gestión de instancias y excepciones]]
+- [[knowledge/agentes/sal|Experto en sanidad privada]]
+- [[knowledge/agentes/fnz|Experto en servicios financieros]]
+- [[knowledge/agentes/ind|Experto en industria]]
+- [[knowledge/agentes/logi|Experto en logística]]
+- [[claude/habilidades/mapa-obligaciones|Mapa de obligaciones]]
+- [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
+- [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
+- [[claude/habilidades/claves-sector|Claves del sector para un encargo]]
+- [[claude/habilidades/glosario-sector|Glosario del sector]]
+- [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
+- [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
+- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
+- [[knowledge/procesos/sectores|Especialistas sectoriales]]
 
-## Decisiones
+## Especialistas
 
-- [[knowledge/grafo/decisiones/D-006|D-006 · Primer proceso piloto]]
-- [[knowledge/grafo/decisiones/D-009|D-009 · Unificación de puertas y estados]]
-
-## Habilidades
-
-- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
-- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
-- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
-- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
-- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
-- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
-- [[claude/habilidades/raid|Registro RAID]]
-- [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
-- [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
+- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
+- [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
+- [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
+- [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
+- [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/INT-GUIA|INT-GUIA · Guía de Arranque v1.4 (diseño cerrado)]]
-- [[knowledge/grafo/fuentes/APQC-PCF|APQC-PCF · APQC Process Classification Framework, versión intersectorial]]
+- [[knowledge/grafo/fuentes/UE-RIA-OMNIBUS|UE-RIA-OMNIBUS · Reglamento (UE) 2026/1744 (ómnibus digital sobre IA), que modifica el Reglamento (UE) 2024/1689]]
+- [[knowledge/grafo/fuentes/DORA-CNMV|DORA-CNMV · Preguntas frecuentes sobre el Reglamento (UE) 2022/2554 (DORA)]]
+- [[knowledge/grafo/fuentes/INE-TIC-2026|INE-TIC-2026 · Encuesta sobre el uso de TIC y del comercio electrónico en las empresas, año 2025 y primer trimestre de 2026]]
+- [[knowledge/grafo/fuentes/NIS2-DIRECTIVA|NIS2-DIRECTIVA · Directiva (UE) 2022/2555 (NIS2)]]
+- [[knowledge/grafo/fuentes/DORA-2022-2554|DORA-2022-2554 · Reglamento (UE) 2022/2554 (DORA), resiliencia operativa digital del sector financiero]]
+- [[knowledge/grafo/fuentes/NIS2-ES|NIS2-ES · Estado de la transposición de NIS2 en España]]
+- [[knowledge/grafo/fuentes/INT-MARCO|INT-MARCO · Marco integral legal, ciberseguridad e IA (España/UE) 16/11/2026]]
+- [[knowledge/grafo/fuentes/RIA-ART4-ALFABETIZACION|RIA-ART4-ALFABETIZACION · Reglamento de IA, artículo 4: alfabetización en IA]]
+- [[knowledge/grafo/fuentes/CNMV-DORA-AUTOEVAL|CNMV-DORA-AUTOEVAL · Informe sobre la autoevaluación de la preparación para DORA]]
+- [[knowledge/grafo/fuentes/IDIS-2026|IDIS-2026 · Observatorio del sector sanitario privado 2026]]
+- [[knowledge/grafo/fuentes/UNO-LOGISTICA|UNO-LOGISTICA · Notas de prensa de UNO, organización empresarial de logística y transporte]]
+- [[knowledge/grafo/fuentes/AEPD-RIA-ART5|AEPD-RIA-ART5 · La AEPD recuerda que ya puede actuar ante sistemas de IA]]
+- [[knowledge/grafo/fuentes/ISO-42001|ISO-42001 · ISO/IEC 42001:2023 Sistema de gestión de IA]]
+- [[knowledge/grafo/fuentes/MAQUINARIA-2023-1230|MAQUINARIA-2023-1230 · Reglamento (UE) 2023/1230, relativo a las máquinas]]
+- [[knowledge/grafo/fuentes/MDR-2017-745|MDR-2017-745 · Reglamento (UE) 2017/745, productos sanitarios (en el anexo I del Reglamento de IA)]]
+- [[knowledge/grafo/fuentes/SANIDAD-IA-OMNIBUS|SANIDAD-IA-OMNIBUS · IA en el SNS: ómnibus digital sobre IA y simplificación MDR/IVDR]]
+- [[knowledge/grafo/fuentes/EEDS-2025-327|EEDS-2025-327 · Reglamento (UE) 2025/327, Espacio Europeo de Datos de Salud]]

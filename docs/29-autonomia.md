@@ -41,8 +41,8 @@ Los niveles son los de [docs/22](22-plan-hasta-febrero.md) («La autonomía se g
 | P08 · Ejecución de tareas | externo | A0 | A1 | A2 | Tareas que pasan Calidad a la primera, errores por tipo y coste por tarea | back | — | Puede ejecutar acciones en sistemas del cliente. |
 | P09 · Control de calidad | — | A0 | A3 | A3 | Defectos que encuentran los socios después de Calidad | ia, calj | — | Calidad avisa; la entrega sigue pasando por P10 (D-019). |
 | P10 · Aprobación humana | externo, legal, financiero, contractual | A0 | A1 | A1 | Tiempo de aprobación y rechazos | ux, calj | Decidir aprobar, rechazar o pedir retrabajo | Es el propio control humano: nunca sube de A1. |
-| P11 · Entrega y cierre | externo, contractual | A0 | A1 | A2 | Entregas aceptadas sin reabrir | ceo, bib | Registrar aceptación del solicitante |  |
-| P12 · Gestión de cambios | contractual | A0 | A1 | A2 | Cambios no planificados | pmo | Evaluar impacto en riesgo, coste y plazo; Aprobar | Cambiar alcance o precio es contractual. |
+| P11 · Entrega y cierre | externo, contractual | A0 | A1 | A2 | Entregas aceptadas sin reabrir | ceo, bib, admj, conta | Registrar aceptación del solicitante |  |
+| P12 · Gestión de cambios | contractual | A0 | A1 | A2 | Cambios no planificados | pmo, admj | Evaluar impacto en riesgo, coste y plazo; Aprobar | Cambiar alcance o precio es contractual. |
 | P13 · Aprendizaje y actualización de la wiki | — | A0 | A1 | A2 | Fichas en borrador con más de 30 días y lecciones que se convierten en regla con prueba | bib | Revisión de confidencialidad (¿es de un cliente?); Aprobar o descartar | Lo que entra en el conocimiento lo aprueba un socio (D-019). |
 | P14 · Gestión de permisos y aislamiento | legal | A0 | A1 | A2 | Pruebas de acceso cruzado en verde | back, sec | Revisión periódica de accesos | Los roles privilegiados los dan los socios. |
 | P15 · Observabilidad e incidencias | — | A0 | A3 | A3 | Tiempo de detección y alertas sin acción | ops, calj | Abrir incidencia | Abrir una incidencia es de una persona (catálogo); lo que sube de nivel es registrar, medir y alertar. |
@@ -59,7 +59,7 @@ Los niveles son los de [docs/22](22-plan-hasta-febrero.md) («La autonomía se g
 | P26 · Continuidad y recuperación | — | A0 | A1 | A3 | Tiempo real de restauración ensayado | ops, sec | Definir RPO/RTO con negocio; Probar restauración; Procedimiento manual |  |
 | P27 · Gestión de proveedores y dependencias | legal, financiero, contractual | A0 | A0 | A2 | Proveedores sin ficha (objetivo 0) | leg, prov | Ficha de proveedor; Revisión de licencia y privacidad; Plan de salida |  |
 | P28 · Gestión de incidentes | externo, legal | A0 | A0 | A2 | Tiempo de contención | ops, sec, leg | Clasificar gravedad; Contener (kill switch, revocar); Evaluar obligación de notificar; Recuperar y lección aprendida | Notificar a la AEPD o al cliente es externo y legal. |
-| P29 · Gestión de costes y capacidad | financiero | A0 | A1 | A2 | Coste por caso frente al presupuesto | cfo | — |  |
+| P29 · Gestión de costes y capacidad | financiero | A0 | A1 | A2 | Coste por caso frente al presupuesto | cfo, conta | — |  |
 | P30 · Gestión de identidades y secretos | legal | A0 | A1 | A2 | Secretos sin rotar | int, sec | Revocar |  |
 | P31 · Calificación de oportunidad | contractual | A0 | A0 | A2 | Oportunidades que pasan G0 | comj, pros, prop, cfo | Ficha de oportunidad con MEDDPICC; Go/no-go | Seguir o no con una oportunidad lo deciden los socios. |
 | P32 · Descubrimiento de procesos | externo | A0 | A0 | A2 | Variantes y excepciones descubiertas que el cliente confirma en G1 | comj, proj, kpi, seg | Entrevistar a dirección y a quien ejecuta; Mapa AS-IS con variantes; Catálogo de excepciones; Línea base; Validación del cliente | Se trabaja con personas del cliente. |

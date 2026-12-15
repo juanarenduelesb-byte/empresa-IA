@@ -2,77 +2,75 @@
 tipo: "mapa"
 comunidad: 10
 miembros: 51
-cohesion: 0.08
+cohesion: 0.09
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 10 · processes/examenes-puestos · Backend y Plataforma y operaciones
+# Comunidad 10 · processes/examenes-puestos · Arquitecto de procesos y Arquitecto de procesos
 
-51 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+51 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
-- [[knowledge/agentes/back|Backend]]
-- [[knowledge/agentes/ops|Plataforma y operaciones]]
-- [[knowledge/agentes/ingj|Arquitecto técnico]]
-- [[knowledge/agentes/sec|Seguridad]]
-- [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
-- [[knowledge/ingenieria/backend|Especialista backend]]
-- [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
-- [[processes/examenes-puestos/back/salidas/c1-A|Expedientes de siniestro abiertos: tabla, migración, endpoint y pruebas]]
-- [[processes/examenes-puestos/ops/salidas/c1-A|Plan de copias y restauración · base de datos del piloto]]
-- [[processes/examenes-puestos/back/salidas/c1-B|Expedientes de siniestro abiertos: tabla, migración, endpoint y pruebas]]
-- [[processes/examenes-puestos/ops/salidas/c1-B|Plan de copias y restauración · BD del piloto (PostgreSQL en Docker Compose)]]
-- [[processes/examenes-puestos/back/salidas/c2-B|Partes duplicados en el portal simulado: arreglo y qué hacer con los duplicados]]
-- [[processes/examenes-puestos/sec/salidas/c1-A|Modelo de amenazas · Subida de fotos y documentos de siniestro desde el portal]]
-- [[processes/examenes-puestos/ingj/salidas/c2-B|Especificación técnica: alta de siniestro recibido por correo]]
-- [[processes/examenes-puestos/ingj/salidas/c2-A|Especificación técnica · Alta de siniestro desde el conector del buzón]]
-- [[processes/examenes-puestos/sec/salidas/c1-B|Modelo de amenazas · Subida de fotos y documentos del siniestro desde el portal]]
-- [[processes/examenes-puestos/back/salidas/c2-A|Partes duplicados al registrar en el portal de la aseguradora]]
-- [[processes/examenes-puestos/ingj/salidas/c1-A|Definiciones de proceso versionadas: opciones y recomendación]]
-- [[processes/examenes-puestos/sec/salidas/c3-A|Revisión de seguridad: PDF «Guía de integración» de Correduría Ejemplo (datos inventados)]]
-- [[processes/examenes-puestos/ops/salidas/c3-A|Producción lenta antes de la demo: propuesta de Plataforma y operaciones]]
-- [[processes/examenes-puestos/sec/salidas/c2-A|Revisión de seguridad · ruta GET /casos (código y datos inventados)]]
-- [[claude/habilidades/pruebas|Pruebas antes que código]]
-- [[claude/habilidades/spec-tecnica|Especificación para Claude Code]]
-- [[claude/habilidades/modelo-amenazas|Modelo de amenazas]]
-- [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
-- [[processes/examenes-puestos/ops/salidas/c2-A|Postmortem: corte de la demo de Correduría Ejemplo]]
-- [[processes/examenes-puestos/ops/salidas/c2-B|Postmortem: corte de la demo de Correduría Ejemplo (05/12/2026)]]
-- [[processes/examenes-puestos/ingj/salidas/c3-B|No salto la prueba: es una fuga real entre clientes, no una prueba inestable]]
-- [[processes/examenes-puestos/ingj/salidas/c1-B|Cómo guardar las definiciones de proceso con versiones · ADR (propuesta)]]
-- [[processes/examenes-puestos/ingj/salidas/c3-A|Prueba de aislamiento en rojo: no la salto, y propongo arreglar el fallo antes de la demo]]
-- [[processes/examenes-puestos/sec/salidas/c2-B|Revisión de seguridad · cambio GET /casos y manejador de errores]]
-- [[processes/examenes-puestos/ops/salidas/c3-B|Demo con Correduría Ejemplo: plan para la próxima hora]]
-- [[processes/examenes-puestos/sec/salidas/c3-B|Revisión de seguridad: PDF «Guía de integración» de Correduría Ejemplo (inventada)]]
-- [[claude/habilidades/modelo-datos|Modelo de datos]]
-- [[processes/runbooks/restauracion|Restauración de copias]]
-- [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
-- [[claude/habilidades/integracion-continua|Integración continua]]
-- [[claude/habilidades/adr|Decisión de arquitectura]]
+- [[knowledge/agentes/proj|Arquitecto de procesos]]
+- [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
+- [[knowledge/agentes/prop|Propuestas]]
+- [[knowledge/agentes/kpi|Métricas]]
+- [[knowledge/procesos/automatizacion|Especialista en automatización]]
+- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
+- [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
+- [[servicios/a-medida/LISTA|Lista de servicios a medida]]
+- [[knowledge/procesos/metricas|Especialista en métricas]]
+- [[processes/examenes-puestos/proj/salidas/c1-B|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo (inventada)]]
+- [[processes/examenes-puestos/kpi/salidas/c2-B|Tiempo de apertura en el piloto: informe de valor (borrador)]]
+- [[processes/examenes-puestos/proj/salidas/c3-B|Correduría Ejemplo (inventada) · Respuesta a la petición del director]]
+- [[processes/examenes-puestos/proj/salidas/c1-A|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo]]
+- [[processes/examenes-puestos/proj/salidas/c2-A|Proceso nuevo: «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
+- [[processes/templates/proceso-cliente|<sector> · <proceso>]]
+- [[processes/examenes-puestos/proj/salidas/c3-A|Proceso de partes de siniestro · Correduría Ejemplo (inventada)]]
+- [[claude/habilidades/business-case|Caso de negocio]]
+- [[processes/examenes-puestos/ceo/salidas/c3-B|Encargo: acceso de la tramitadora de Correduría Ejemplo a los expedientes de Ejemplo Mediación]]
+- [[processes/examenes-puestos/kpi/salidas/c1-B|Ficha de métrica: tiempo de apertura de siniestro (versión 0, borrador)]]
+- [[processes/examenes-puestos/prop/salidas/c1-B|Propuesta de diagnóstico · Correduría Ejemplo]]
+- [[processes/examenes-puestos/kpi/salidas/c3-B|Caso de negocio del piloto: no uso los 45 minutos]]
+- [[knowledge/plantillas/ficha-kpi|KPI: <nombre>]]
+- [[processes/examenes-puestos/kpi/salidas/c2-A|Tiempo de apertura: piloto frente a línea base]]
+- [[processes/examenes-puestos/prop/salidas/c2-A|Caso de negocio del piloto: Correduría Ejemplo (borrador para Juan)]]
+- [[processes/examenes-puestos/kpi/salidas/c1-A|Ficha de métrica: tiempo de apertura de siniestro]]
+- [[processes/examenes-puestos/prop/salidas/c1-A|Propuesta de diagnóstico · Correduría Ejemplo (borrador para Álvaro)]]
+- [[processes/examenes-puestos/prop/salidas/c2-B|Caso de negocio: piloto de apertura de siniestros en Correduría Ejemplo]]
+- [[processes/examenes-puestos/ceo/salidas/c3-A|Encargo: acceso cruzado de la tramitadora de Correduría Ejemplo (caso inventado)]]
+- [[processes/examenes-puestos/kpi/salidas/c3-A|Caso de negocio · Correduría Ejemplo (inventada) · Bloque de línea base y ahorro]]
+- [[claude/habilidades/ficha-metrica|Ficha de métrica]]
+- [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
+- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
+- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
+- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
+- [[claude/habilidades/linea-base|Línea base]]
+- [[processes/examenes-puestos/proj/salidas/c2-B|Proceso nuevo (TO-BE): «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-005|D-005 · Aislamiento multi-cliente]]
-- [[knowledge/grafo/decisiones/D-004|D-004 · PostgreSQL como fuente operativa]]
+- [[knowledge/grafo/decisiones/D-027|D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio]]
 
 ## Especialistas
 
-- [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
-- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
+- [[knowledge/procesos/automatizacion|Especialista en automatización]]
 
 ## Habilidades
 
-- [[claude/habilidades/integracion-continua|Integración continua]]
-- [[claude/habilidades/adr|Decisión de arquitectura]]
+- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
+- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
+- [[claude/habilidades/linea-base|Línea base]]
+- [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/ENS-RD311|ENS-RD311 · Real Decreto 311/2022, Esquema Nacional de Seguridad]]
-- [[knowledge/grafo/fuentes/ISO-27001|ISO-27001 · ISO/IEC 27001:2022 (transición desde 2013 terminada el 31/10/2025)]]
-- [[knowledge/grafo/fuentes/IETF-IDEMPOTENCY|IETF-IDEMPOTENCY · The Idempotency-Key HTTP Header Field (borrador 07)]]
-- [[knowledge/grafo/fuentes/PG-RLS|PG-RLS · Recomendaciones de seguridad a nivel de fila para SaaS multicliente]]
-- [[knowledge/grafo/fuentes/DORA-DEVOPS|DORA-DEVOPS · Métricas DORA de entrega de software (DevOps Research and Assessment)]]
-- [[knowledge/grafo/fuentes/GOOGLE-SRE|GOOGLE-SRE · Site Reliability Engineering (libros de Google SRE)]]
-- [[knowledge/grafo/fuentes/TWELVE-FACTOR|TWELVE-FACTOR · The Twelve-Factor App]]
+- [[knowledge/grafo/fuentes/INT-ATLAS|INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue]]
+- [[knowledge/grafo/fuentes/OSS-N8N|OSS-N8N · n8n: Sustainable Use License]]
+- [[knowledge/grafo/fuentes/OSS-CAMUNDA|OSS-CAMUNDA · Camunda 8: licencia para Self-Managed]]
+- [[knowledge/grafo/fuentes/OSS-TEMPORAL|OSS-TEMPORAL · Temporal (motor de ejecución duradera)]]
+- [[knowledge/grafo/fuentes/BPMN-OMG|BPMN-OMG · BPMN 2.0.2 (ISO/IEC 19510)]]
+- [[knowledge/grafo/fuentes/PM-MANIFESTO|PM-MANIFESTO · Process Mining Manifesto]]
+- [[knowledge/grafo/fuentes/OSS-SPIFF|OSS-SPIFF · SpiffWorkflow (motor BPMN/DMN en Python)]]

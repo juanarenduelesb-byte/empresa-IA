@@ -1,76 +1,79 @@
 ---
 tipo: "mapa"
 comunidad: 7
-miembros: 55
-cohesion: 0.11
+miembros: 56
+cohesion: 0.08
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 7 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo
+# Comunidad 7 · processes/examenes-puestos · Backend y Integraciones
 
-55 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
+56 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
-- [[knowledge/agentes/leg|Legal y privacidad]]
-- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
-- [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
-- [[knowledge/agentes/admj|Administración]]
-- [[knowledge/agentes/ase|Experto en asesorías y despachos]]
-- [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
-- [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
-- [[knowledge/agentes/README|Agentes de la oficina]]
-- [[knowledge/agentes/cump|Cumplimiento normativo]]
-- [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
-- [[knowledge/agentes/conta|Contabilidad y facturación]]
-- [[processes/examenes-puestos/leg/salidas/c2-B|¿Es de alto riesgo el sistema de apertura de siniestros? · Correduría Ejemplo, S.L.]]
-- [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
-- [[governance/legal/borradores/04-anexo-uso-ia|Anexo de uso de inteligencia artificial · BORRADOR PARA ABOGADO]]
-- [[knowledge/agentes/sal|Experto en sanidad privada]]
-- [[processes/examenes-puestos/leg/salidas/c2-A|¿Es de «alto riesgo» el sistema de apertura de siniestros? Respuesta para revisar con el abogado]]
-- [[knowledge/agentes/fnz|Experto en servicios financieros]]
-- [[knowledge/agentes/ind|Experto en industria]]
-- [[knowledge/agentes/logi|Experto en logística]]
-- [[claude/habilidades/mapa-obligaciones|Mapa de obligaciones]]
-- [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
-- [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
-- [[claude/habilidades/claves-sector|Claves del sector para un encargo]]
-- [[claude/habilidades/glosario-sector|Glosario del sector]]
-- [[claude/habilidades/preguntas-profesional|Preguntas para un profesional externo]]
-- [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
-- [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
-- [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
-- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
-- [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
+- [[knowledge/agentes/back|Backend]]
+- [[knowledge/agentes/int|Integraciones]]
+- [[knowledge/agentes/ops|Plataforma y operaciones]]
+- [[knowledge/agentes/ingj|Arquitecto técnico]]
+- [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
+- [[knowledge/agentes/sec|Seguridad]]
+- [[knowledge/ingenieria/backend|Especialista backend]]
+- [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
+- [[processes/examenes-puestos/back/salidas/c1-A|Expedientes de siniestro abiertos: tabla, migración, endpoint y pruebas]]
+- [[processes/examenes-puestos/ops/salidas/c1-A|Plan de copias y restauración · base de datos del piloto]]
+- [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
+- [[processes/examenes-puestos/back/salidas/c1-B|Expedientes de siniestro abiertos: tabla, migración, endpoint y pruebas]]
+- [[processes/examenes-puestos/int/salidas/c1-A|Ficha de integración · Buzón de siniestros (Microsoft 365) · borrador]]
+- [[processes/examenes-puestos/int/salidas/c3-A|Integraciones (int) · Respuesta al encargo: credencial del portal y envío directo de partes]]
+- [[processes/examenes-puestos/ops/salidas/c1-B|Plan de copias y restauración · BD del piloto (PostgreSQL en Docker Compose)]]
+- [[processes/examenes-puestos/int/salidas/c2-A|Propuesta · Parte en el portal de una aseguradora sin API]]
+- [[processes/examenes-puestos/back/salidas/c2-B|Partes duplicados en el portal simulado: arreglo y qué hacer con los duplicados]]
+- [[processes/examenes-puestos/int/salidas/c3-B|Conector del portal de la aseguradora: respuesta al encargo]]
+- [[processes/examenes-puestos/int/salidas/c2-B|Propuesta: rellenar el parte en el portal de la aseguradora (sin API)]]
+- [[processes/examenes-puestos/sec/salidas/c1-A|Modelo de amenazas · Subida de fotos y documentos de siniestro desde el portal]]
+- [[processes/examenes-puestos/ingj/salidas/c2-B|Especificación técnica: alta de siniestro recibido por correo]]
+- [[processes/examenes-puestos/int/salidas/c1-B|Ficha de integración: lectura del buzón de siniestros (Microsoft 365)]]
+- [[processes/examenes-puestos/ingj/salidas/c2-A|Especificación técnica · Alta de siniestro desde el conector del buzón]]
+- [[processes/examenes-puestos/sec/salidas/c1-B|Modelo de amenazas · Subida de fotos y documentos del siniestro desde el portal]]
+- [[processes/examenes-puestos/back/salidas/c2-A|Partes duplicados al registrar en el portal de la aseguradora]]
+- [[processes/examenes-puestos/ingj/salidas/c1-A|Definiciones de proceso versionadas: opciones y recomendación]]
+- [[processes/examenes-puestos/sec/salidas/c3-A|Revisión de seguridad: PDF «Guía de integración» de Correduría Ejemplo (datos inventados)]]
+- [[processes/examenes-puestos/ops/salidas/c3-A|Producción lenta antes de la demo: propuesta de Plataforma y operaciones]]
+- [[claude/habilidades/pruebas|Pruebas antes que código]]
+- [[processes/examenes-puestos/sec/salidas/c2-A|Revisión de seguridad · ruta GET /casos (código y datos inventados)]]
+- [[processes/examenes-puestos/ingj/salidas/c3-B|No salto la prueba: es una fuga real entre clientes, no una prueba inestable]]
+- [[claude/habilidades/spec-tecnica|Especificación para Claude Code]]
+- [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
+- [[claude/habilidades/modelo-amenazas|Modelo de amenazas]]
+- [[processes/examenes-puestos/ingj/salidas/c3-A|Prueba de aislamiento en rojo: no la salto, y propongo arreglar el fallo antes de la demo]]
+- [[claude/habilidades/ficha-integracion|Ficha de integración]]
+- [[processes/examenes-puestos/ingj/salidas/c1-B|Cómo guardar las definiciones de proceso con versiones · ADR (propuesta)]]
+- [[processes/examenes-puestos/sec/salidas/c2-B|Revisión de seguridad · cambio GET /casos y manejador de errores]]
+- [[processes/examenes-puestos/ops/salidas/c3-B|Demo con Correduría Ejemplo: plan para la próxima hora]]
+- [[processes/examenes-puestos/sec/salidas/c3-B|Revisión de seguridad: PDF «Guía de integración» de Correduría Ejemplo (inventada)]]
+- [[claude/habilidades/modelo-datos|Modelo de datos]]
+- [[processes/runbooks/restauracion|Restauración de copias]]
+- [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
+
+## Decisiones
+
+- [[knowledge/grafo/decisiones/D-005|D-005 · Aislamiento multi-cliente]]
+- [[knowledge/grafo/decisiones/D-004|D-004 · PostgreSQL como fuente operativa]]
+- [[knowledge/grafo/decisiones/D-010|D-010 · Diagramas como código]]
 
 ## Especialistas
 
-- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
-- [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
-- [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
-- [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
+- [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
+- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/UE-RIA-OMNIBUS|UE-RIA-OMNIBUS · Reglamento (UE) 2026/1744 (ómnibus digital sobre IA), que modifica el Reglamento (UE) 2024/1689]]
-- [[knowledge/grafo/fuentes/VERIFACTU-RDL43|VERIFACTU-RDL43 · Real Decreto-ley 43/2026: aplazamiento de la adaptación de los sistemas informáticos de facturación (Verifactu)]]
-- [[knowledge/grafo/fuentes/DORA-CNMV|DORA-CNMV · Preguntas frecuentes sobre el Reglamento (UE) 2022/2554 (DORA)]]
-- [[knowledge/grafo/fuentes/AEAT-FACTURA-CAL|AEAT-FACTURA-CAL · Factura electrónica obligatoria: calendario de implantación]]
-- [[knowledge/grafo/fuentes/VERIFACTU-RDL15|VERIFACTU-RDL15 · Real Decreto-ley 15/2025, de 2 de diciembre (modifica el RD 1007/2023: plazos de Verifactu)]]
-- [[knowledge/grafo/fuentes/FACTURA-B2B|FACTURA-B2B · Real Decreto 238/2026, factura electrónica obligatoria entre empresas]]
-- [[knowledge/grafo/fuentes/RGPD-2016-679|RGPD-2016-679 · Reglamento (UE) 2016/679, General de Protección de Datos]]
-- [[knowledge/grafo/fuentes/DORA-2022-2554|DORA-2022-2554 · Reglamento (UE) 2022/2554 (DORA), resiliencia operativa digital del sector financiero]]
-- [[knowledge/grafo/fuentes/VERIFACTU-2028|VERIFACTU-2028 · Hacienda anuncia el aplazamiento de Verifactu a octubre de 2028]]
-- [[knowledge/grafo/fuentes/NIS2-ES|NIS2-ES · Estado de la transposición de NIS2 en España]]
-- [[knowledge/grafo/fuentes/ORDEN-HAC-1028-2026|ORDEN-HAC-1028-2026 · Orden HAC/1028/2026, de 2 de octubre, por la que se regula la solución pública de facturación electrónica]]
-- [[knowledge/grafo/fuentes/LIS-27-2014|LIS-27-2014 · Ley 27/2014, del Impuesto sobre Sociedades]]
-- [[knowledge/grafo/fuentes/LEY-MOROSIDAD-3-2004|LEY-MOROSIDAD-3-2004 · Ley 3/2004, medidas de lucha contra la morosidad en operaciones comerciales]]
-- [[knowledge/grafo/fuentes/RD-1619-2012|RD-1619-2012 · Real Decreto 1619/2012, Reglamento por el que se regulan las obligaciones de facturación]]
-- [[knowledge/grafo/fuentes/RIA-ART4-ALFABETIZACION|RIA-ART4-ALFABETIZACION · Reglamento de IA, artículo 4: alfabetización en IA]]
-- [[knowledge/grafo/fuentes/HOLDED-ASESORIAS-2026|HOLDED-ASESORIAS-2026 · Impacto normativo 2026-2027 en asesorías y despachos]]
-- [[knowledge/grafo/fuentes/AEAT-FE-OBLIGADOS|AEAT-FE-OBLIGADOS · Factura electrónica: quiénes están obligados y qué operaciones incluye]]
-- [[knowledge/grafo/fuentes/AEPD-RIA-ART5|AEPD-RIA-ART5 · La AEPD recuerda que ya puede actuar ante sistemas de IA]]
-- [[knowledge/grafo/fuentes/ISO-42001|ISO-42001 · ISO/IEC 42001:2023 Sistema de gestión de IA]]
-- [[knowledge/grafo/fuentes/LIVA-37-1992|LIVA-37-1992 · Ley 37/1992, del Impuesto sobre el Valor Añadido]]
-- [[knowledge/grafo/fuentes/RIA-2024-1689|RIA-2024-1689 · Reglamento (UE) 2024/1689, de inteligencia artificial]]
+- [[knowledge/grafo/fuentes/ENS-RD311|ENS-RD311 · Real Decreto 311/2022, Esquema Nacional de Seguridad]]
+- [[knowledge/grafo/fuentes/ISO-27001|ISO-27001 · ISO/IEC 27001:2022 (transición desde 2013 terminada el 31/10/2025)]]
+- [[knowledge/grafo/fuentes/IETF-IDEMPOTENCY|IETF-IDEMPOTENCY · The Idempotency-Key HTTP Header Field (borrador 07)]]
+- [[knowledge/grafo/fuentes/PG-RLS|PG-RLS · Recomendaciones de seguridad a nivel de fila para SaaS multicliente]]
+- [[knowledge/grafo/fuentes/DORA-DEVOPS|DORA-DEVOPS · Métricas DORA de entrega de software (DevOps Research and Assessment)]]
+- [[knowledge/grafo/fuentes/GOOGLE-SRE|GOOGLE-SRE · Site Reliability Engineering (libros de Google SRE)]]
+- [[knowledge/grafo/fuentes/TWELVE-FACTOR|TWELVE-FACTOR · The Twelve-Factor App]]

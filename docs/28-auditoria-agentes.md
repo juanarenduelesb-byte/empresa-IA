@@ -5,7 +5,7 @@
 
 ## Conclusión
 
-De 34 agentes se proponen mantener 22, fusionar 5 y retirar 7. De 65 habilidades, mantener 56, fusionar 3 y retirar 6. Lo que se retira no sirve hoy a ningún proceso del catálogo ni al proceso de referencia: los cinco expertos de sectores que no son seguros, y la administración y la contabilidad de una sociedad que aún no existe. Lo que se fusiona son pares que comparten la misma ficha de conocimiento y el mismo proceso. Cada agente y cada habilidad que se queda tiene al menos un proceso y una métrica que diría si lo hace bien.
+De 34 agentes se proponen mantener 24, fusionar 5 y retirar 5. De 65 habilidades, mantener 56, fusionar 3 y retirar 6. Lo que se retira no sirve hoy a ningún proceso del catálogo ni al proceso de referencia: los cinco expertos de sectores que no son seguros, y la administración y la contabilidad de una sociedad que aún no existe. Lo que se fusiona son pares que comparten la misma ficha de conocimiento y el mismo proceso. Cada agente y cada habilidad que se queda tiene al menos un proceso y una métrica que diría si lo hace bien.
 
 ## Criterio
 
@@ -37,7 +37,7 @@ De 34 agentes se proponen mantener 22, fusionar 5 y retirar 7. De 65 habilidades
 | Calidad y riesgo (`calj`) | Calidad, seguridad y legal | mantener | P09, P10, P15, P19 · Entregables devueltos por Calidad y defectos que encuentran los socios después de Calidad |
 | Seguridad (`sec`) | Calidad, seguridad y legal | mantener | P14, P17, P20, P26, P28, P30 · Pruebas de aislamiento e inyección en verde (trampas del Control A: 5 de 5) y hallazgos abiertos |
 | Legal y privacidad (`leg`) | Calidad, seguridad y legal | mantener | P07, P19, P24, P27, P28 · Obligaciones mapeadas con fuente oficial y preguntas resueltas por el abogado · Absorbe Cumplimiento normativo. Todo lo suyo es borrador para abogado. |
-| Administración (`admj`) | Administración | retirar | Ningún proceso del catálogo cubre trámites de la empresa y la sociedad aún no existe (forma jurídica antes del 08/01/2027, D2). Lo que hace hoy (preguntas al gestor) ya lo hace Legal con «preguntas-profesional». **Se recupera si:** Los socios eligen la forma jurídica y hay trámites recurrentes (altas, impuestos). |
+| Administración (`admj`) | Administración | mantener | P11, P12 · Trámites de la empresa hechos antes de su fecha límite y plazos con fuente oficial o [POR CONFIRMAR] · Activo (D-055, 14/12/2026). Antes, en reserva por D-026: ningún proceso del catálogo cubre los trámites de la empresa. Tampoco ahora hay uno propio; sirve a P11 (archivo de la documentación del cierre y datos de la empresa en la factura) y a P12 (registro de las decisiones administrativas). Depende de cfo (D-046). |
 | Costes (`fin`) | Administración | fusionar | Con **cfo**. Comparte con el Director financiero el coste por caso y el presupuesto (P29); dos agentes de dinero sin ingresos ni gastos reales es duplicar. |
 | Proveedores (`prov`) | Administración | mantener | P27 · Proveedores en uso con ficha completa: ubicación de datos, condiciones y salida |
 | Coordinación sectorial · Seguros (`seg`) | Sectores | mantener | P02, P32, P33, REF-SIN · Correcciones sectoriales de los socios por encargo (objetivo: bajan semana a semana) |
@@ -47,7 +47,7 @@ De 34 agentes se proponen mantener 22, fusionar 5 y retirar 7. De 65 habilidades
 | Experto en industria (`ind`) | Sectores | retirar | Sin proceso ni oportunidad de industria. **Se recupera si:** Una oportunidad del sector pasa P31. La ficha de conocimiento se conserva. |
 | Experto en logística (`logi`) | Sectores | retirar | Sin proceso ni oportunidad de logística. **Se recupera si:** Una oportunidad del sector pasa P31. La ficha de conocimiento se conserva. |
 | Director financiero (`cfo`) | Administración | mantener | P29, P31 · Coste por caso frente al presupuesto y margen por fase en cada propuesta · Absorbe Costes. La previsión de tesorería espera a la primera factura. |
-| Contabilidad y facturación (`conta`) | Administración | retirar | No hay sociedad, ni facturas, ni cobros: ningún proceso del catálogo lo necesita antes del 15/02/2027. **Se recupera si:** Se constituye la sociedad y se firma el primer diagnóstico con factura. |
+| Contabilidad y facturación (`conta`) | Administración | mantener | P11, P29 · Diferencias de conciliación sin explicar al cierre y facturas preparadas sin hito aceptado (objetivo: 0) · Activo (D-055, 14/12/2026). Antes, en reserva por D-026 hasta la sociedad y la primera factura; mientras no las haya, trabaja con datos inventados. Sirve a P11 (factura del hito aceptado) y a P29 (gasto real del banco frente al consumo medido). Depende de cfo (D-046). |
 | Plataforma y operaciones (`ops`) | Ingeniería | mantener | P15, P17, P26, P28 · Tiempo de recuperación ensayado con una restauración real |
 | Diseño y experiencia (`ux`) | Ingeniería | mantener | P03, P10 · Aprobaciones y preguntas que un socio resuelve sin ayuda y tiempo hasta decidir · La interfaz de aprobación es donde se juega P10; si no hay cliente con pantallas propias, no crece. |
 | Éxito de cliente (`exito`) | Comercial y clientes | mantener | P37, P38 · Pilotos que cumplen la métrica firmada (pago 50/50) y retención en Operar · Sin cliente hasta el 15/02/2027: diseña el plan de éxito, no lo ejecuta. |
@@ -58,7 +58,7 @@ De 34 agentes se proponen mantener 22, fusionar 5 y retirar 7. De 65 habilidades
 | Habilidad | La usan hoy | Veredicto | Procesos · métrica, o motivo |
 |---|---|---|---|
 | Voz y formato de Varios (`marca-varios`) | pmo, comj, prop, cont, ux, exito | mantener | P11, P31 · Criterio de claridad de la rúbrica C3 en 4 o más en los entregables |
-| Separar hecho, hipótesis y propuesta (`hecho-hipotesis-propuesta`) | ceo, pmo, dec, bib, comj, val, pros, prop, cont, proj, dat, kpi, ia, calj, fin, seg, cfo, conta, ux, exito | mantener | P02, P09, P13 · Cifras sin fuente ni etiqueta en entregables revisados (objetivo: 0; es bloqueante en la rúbrica C3) |
+| Separar hecho, hipótesis y propuesta (`hecho-hipotesis-propuesta`) | ceo, pmo, dec, bib, comj, val, pros, prop, cont, proj, dat, kpi, ia, calj, admj, fin, seg, cfo, conta, ux, exito | mantener | P02, P09, P13 · Cifras sin fuente ni etiqueta en entregables revisados (objetivo: 0; es bloqueante en la rúbrica C3) |
 | Leer y citar el cerebro (`citar-cerebro`) | bib | mantener | P04 · Respuestas con al menos una cita a una ruta que existe · Hoy solo la tiene el Bibliotecario; la propuesta es que P04 la aplique a todos los encargos. |
 | Acta de reunión (`acta-reunion`) | pmo, dec, comj, val, exito | mantener | P12, P32 · Siguientes pasos con responsable y fecha (100 %) |
 | Entrada de DECISIONS.md (`decision-registro`) | ceo, pmo, dec, ingj, admj | mantener | P12, P25 · Entradas de DECISIONS.md con motivo, alternativas y estado · Absorbe «adr». |
@@ -139,8 +139,8 @@ Agentes que quedan en cada proceso. Ningún proceso se queda sin agente; los que
 | P08 · Ejecución de tareas | MVP | Backend |
 | P09 · Control de calidad | MVP | Calidad y riesgo, IA y evaluación |
 | P10 · Aprobación humana | MVP | Calidad y riesgo, Diseño y experiencia |
-| P11 · Entrega y cierre | MVP | Bibliotecario, CEO digital |
-| P12 · Gestión de cambios | Antes de escalar | Plan y seguimiento |
+| P11 · Entrega y cierre | MVP | Administración, Bibliotecario, CEO digital, Contabilidad y facturación |
+| P12 · Gestión de cambios | Antes de escalar | Administración, Plan y seguimiento |
 | P13 · Aprendizaje y actualización de la wiki | Antes de escalar | Bibliotecario |
 | P14 · Gestión de permisos y aislamiento | Antes de datos reales | Backend, Seguridad |
 | P15 · Observabilidad e incidencias | MVP | Calidad y riesgo, Plataforma y operaciones |
@@ -157,7 +157,7 @@ Agentes que quedan en cada proceso. Ningún proceso se queda sin agente; los que
 | P26 · Continuidad y recuperación | Antes de escalar | Plataforma y operaciones, Seguridad |
 | P27 · Gestión de proveedores y dependencias | Antes de datos reales | Legal y privacidad, Proveedores |
 | P28 · Gestión de incidentes | Antes de escalar | Legal y privacidad, Plataforma y operaciones, Seguridad |
-| P29 · Gestión de costes y capacidad | Antes de automatizar | Director financiero |
+| P29 · Gestión de costes y capacidad | Antes de automatizar | Director financiero, Contabilidad y facturación |
 | P30 · Gestión de identidades y secretos | Antes de datos reales | Integraciones, Seguridad |
 | P31 · Calificación de oportunidad | MVP | Director financiero, Jefe comercial, Propuestas, Prospección |
 | P32 · Descubrimiento de procesos | MVP | Jefe comercial, Métricas, Arquitecto de procesos, Coordinación sectorial · Seguros |
@@ -169,7 +169,7 @@ Agentes que quedan en cada proceso. Ningún proceso se queda sin agente; los que
 | P38 · Gestión de despliegue por cliente | Antes de datos reales | Éxito de cliente, Plan y seguimiento, Propuestas |
 | REF-SIN · Apertura de siniestros en corredurías (proceso de cliente de referencia, D-011) | Proceso de cliente | Datos de prueba, Arquitecto de procesos, Coordinación sectorial · Seguros |
 
-Procesos con un solo agente: P04, P06, P08, P12, P13, P16, P18, P20, P21, P22, P25, P29, P35, P36.
+Procesos con un solo agente: P04, P06, P08, P13, P16, P18, P20, P21, P22, P25, P35, P36.
 
 ## Qué cambiaría en `agentes.py` si se aprueba
 
@@ -178,7 +178,7 @@ Procesos con un solo agente: P04, P06, P08, P12, P13, P16, P18, P20, P21, P22, P
 - **Contenido** pasa a **Jefe comercial**.
 - **Cumplimiento normativo** pasa a **Legal y privacidad**.
 - **Costes** pasa a **Director financiero**.
-- Se marcan como retirados, sin borrar su ficha: Administración, Contabilidad y facturación, Experto en sanidad privada, Experto en asesorías y despachos, Experto en servicios financieros, Experto en industria, Experto en logística.
+- Se marcan como retirados, sin borrar su ficha: Experto en sanidad privada, Experto en asesorías y despachos, Experto en servicios financieros, Experto en industria, Experto en logística.
 - Las habilidades fusionadas se unen a su destino: `adr` en `decision-registro`; `salud-cuenta` en `revision-valor`; `matriz-cumplimiento` en `mapa-obligaciones`.
 - D-020 (seis puestos nuevos) se revisa: de los seis, se quedan Director financiero, Éxito de cliente, Plataforma y operaciones y Diseño y experiencia; Contabilidad se retira y Cumplimiento se une a Legal.
 

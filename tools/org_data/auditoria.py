@@ -64,14 +64,14 @@ AGENTES = {
              "Absorbe Cumplimiento normativo. Todo lo suyo es borrador para abogado."),
     "cump": f("leg", "Comparte la ficha de conocimiento «cumplimiento» con Legal y Calidad y sus procesos (P19, P24) ya los lleva Legal. Sin abogado ni cliente regulado, dos agentes legales producen dos borradores de lo mismo. Sus habilidades pasan a Legal."),
     # --- Administración
-    "admj": r("Ningún proceso del catálogo cubre trámites de la empresa y la sociedad aún no existe (forma jurídica antes del 08/01/2027, D2). Lo que hace hoy (preguntas al gestor) ya lo hace Legal con «preguntas-profesional».",
-              "Los socios eligen la forma jurídica y hay trámites recurrentes (altas, impuestos)."),
+    "admj": m(["P11", "P12"], "Trámites de la empresa hechos antes de su fecha límite y plazos con fuente oficial o [POR CONFIRMAR]",
+              "Activo (D-055, 14/12/2026). Antes, en reserva por D-026: ningún proceso del catálogo cubre los trámites de la empresa. Tampoco ahora hay uno propio; sirve a P11 (archivo de la documentación del cierre y datos de la empresa en la factura) y a P12 (registro de las decisiones administrativas). Depende de cfo (D-046)."),
     "fin": f("cfo", "Comparte con el Director financiero el coste por caso y el presupuesto (P29); dos agentes de dinero sin ingresos ni gastos reales es duplicar."),
     "prov": m(["P27"], "Proveedores en uso con ficha completa: ubicación de datos, condiciones y salida"),
     "cfo": m(["P29", "P31"], "Coste por caso frente al presupuesto y margen por fase en cada propuesta",
              "Absorbe Costes. La previsión de tesorería espera a la primera factura."),
-    "conta": r("No hay sociedad, ni facturas, ni cobros: ningún proceso del catálogo lo necesita antes del 15/02/2027.",
-               "Se constituye la sociedad y se firma el primer diagnóstico con factura."),
+    "conta": m(["P11", "P29"], "Diferencias de conciliación sin explicar al cierre y facturas preparadas sin hito aceptado (objetivo: 0)",
+               "Activo (D-055, 14/12/2026). Antes, en reserva por D-026 hasta la sociedad y la primera factura; mientras no las haya, trabaja con datos inventados. Sirve a P11 (factura del hito aceptado) y a P29 (gasto real del banco frente al consumo medido). Depende de cfo (D-046)."),
     # --- Sectores
     "seg": m(["P02", "P32", "P33", "REF-SIN"], "Correcciones sectoriales de los socios por encargo (objetivo: bajan semana a semana)"),
     "sal": r("El único proceso de cliente es de seguros (D-011) y no hay ninguna oportunidad de sanidad en P31.",

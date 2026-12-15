@@ -1,7 +1,7 @@
 ---
 tipo: "habilidad"
 id: "hecho-hipotesis-propuesta"
-usan: 20
+usan: 21
 estado: "draft"
 tags:
   - "habilidad"
@@ -45,6 +45,7 @@ Texto con las tres capas distinguibles y una lista final de lo que está [POR CO
 - [Métricas](../../knowledge/agentes/kpi.md)
 - [IA y evaluación](../../knowledge/agentes/ia.md)
 - [Calidad y riesgo](../../knowledge/agentes/calj.md)
+- [Administración](../../knowledge/agentes/admj.md)
 - [Costes](../../knowledge/agentes/fin.md)
 - [Coordinación sectorial · Seguros](../../knowledge/agentes/seg.md)
 - [Director financiero](../../knowledge/agentes/cfo.md)

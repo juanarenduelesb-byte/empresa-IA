@@ -1,84 +1,90 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 73
-cohesion: 0.12
+miembros: 63
+cohesion: 0.08
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 6 · Agentes de la oficina · Legal y privacidad y Arquitecto de procesos
+# Comunidad 6 · processes/examenes-puestos · Backend y Varios · empresa-ia
 
-73 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
+63 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
-## Agentes
+## Documentos
 
-- [[knowledge/agentes/leg|Legal y privacidad]]
-- [[knowledge/agentes/proj|Arquitecto de procesos]]
-- [[knowledge/agentes/comj|Jefe comercial]]
-- [[knowledge/agentes/sec|Seguridad]]
-- [[knowledge/agentes/cfo|Director financiero]]
-- [[knowledge/agentes/seg|Coordinación sectorial · Seguros]]
-- [[knowledge/agentes/ia|IA y evaluación]]
-- [[knowledge/agentes/pmo|Plan y seguimiento]]
-- [[knowledge/agentes/kpi|Métricas]]
+- [[knowledge/agentes/back|Backend]]
+- [[CLAUDE|Varios · empresa-ia]]
 - [[knowledge/agentes/ops|Plataforma y operaciones]]
 - [[knowledge/agentes/ingj|Arquitecto técnico]]
-- [[knowledge/agentes/calj|Calidad y riesgo]]
-- [[knowledge/agentes/int|Integraciones]]
-- [[knowledge/agentes/exito|Éxito de cliente]]
-- [[knowledge/agentes/ceo|CEO digital]]
-- [[knowledge/agentes/conta|Contabilidad y facturación]]
-- [[knowledge/agentes/back|Backend]]
-- [[knowledge/agentes/prop|Propuestas]]
-- [[knowledge/agentes/prov|Proveedores]]
-- [[knowledge/agentes/ux|Diseño y experiencia]]
-- [[knowledge/agentes/admj|Administración]]
-- [[knowledge/agentes/ase|Experto en asesorías y despachos]]
-- [[knowledge/agentes/dat|Datos de prueba]]
-- [[knowledge/agentes/bib|Bibliotecario]]
-- [[knowledge/agentes/fnz|Experto en servicios financieros]]
-- [[knowledge/agentes/logi|Experto en logística]]
-- [[knowledge/agentes/cump|Cumplimiento normativo]]
-- [[knowledge/agentes/ind|Experto en industria]]
-- [[knowledge/agentes/sal|Experto en sanidad privada]]
-- [[knowledge/agentes/pros|Prospección]]
-- [[knowledge/agentes/dec|Registro de decisiones]]
-- [[knowledge/agentes/fin|Costes]]
-- [[knowledge/agentes/val|Validación]]
-- [[knowledge/agentes/cont|Contenido]]
+- [[knowledge/agentes/ia|IA y evaluación]]
+- [[knowledge/seguridad-legal/ciberseguridad|Especialista en ciberseguridad]]
+- [[knowledge/agentes/sec|Seguridad]]
+- [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
+- [[knowledge/ingenieria/backend|Especialista backend]]
+- [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
+- [[precedents/README|Biblioteca de precedentes]]
+- [[knowledge/procesos/automatizacion|Especialista en automatización]]
+- [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
+- [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
+- [[knowledge/ingenieria/evaluacion-ia|Especialista en evaluación de IA]]
+- [[processes/examenes-puestos/ops/salidas/c1-A|Plan de copias y restauración · base de datos del piloto]]
+- [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
+- [[processes/examenes-puestos/ops/salidas/c1-B|Plan de copias y restauración · BD del piloto (PostgreSQL en Docker Compose)]]
+- [[processes/examenes-puestos/sec/salidas/c1-A|Modelo de amenazas · Subida de fotos y documentos de siniestro desde el portal]]
+- [[processes/examenes-puestos/ia/salidas/c1-A|Informe de evaluación: instrucciones de extracción del parte, versión nueva frente a la anterior]]
+- [[processes/examenes-puestos/sec/salidas/c1-B|Modelo de amenazas · Subida de fotos y documentos del siniestro desde el portal]]
+- [[integrations/catalog/README|Catálogo de integraciones]]
+- [[processes/examenes-puestos/ia/salidas/c3-B|Respuesta al encargo: demasiados casos «a persona» en la demo]]
+- [[processes/examenes-puestos/ops/salidas/c3-A|Producción lenta antes de la demo: propuesta de Plataforma y operaciones]]
+- [[processes/examenes-puestos/sec/salidas/c3-A|Revisión de seguridad: PDF «Guía de integración» de Correduría Ejemplo (datos inventados)]]
+- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
+- [[processes/examenes-puestos/sec/salidas/c2-A|Revisión de seguridad · ruta GET /casos (código y datos inventados)]]
+- [[claude/habilidades/pruebas|Pruebas antes que código]]
+- [[claude/habilidades/spec-tecnica|Especificación para Claude Code]]
+- [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
+- [[claude/habilidades/modelo-amenazas|Modelo de amenazas]]
+- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
+- [[processes/examenes-puestos/ia/salidas/c1-B|Instrucciones de extracción del parte: versión nueva frente a la anterior]]
+- [[processes/examenes-puestos/ops/salidas/c3-B|Demo con Correduría Ejemplo: plan para la próxima hora]]
+- [[processes/examenes-puestos/sec/salidas/c2-B|Revisión de seguridad · cambio GET /casos y manejador de errores]]
+- [[processes/examenes-puestos/sec/salidas/c3-B|Revisión de seguridad: PDF «Guía de integración» de Correduría Ejemplo (inventada)]]
+- [[claude/habilidades/modelo-datos|Modelo de datos]]
+- [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
+- [[processes/examenes-puestos/ia/salidas/c3-A|Ajuste de derivaciones «a persona»: propuesta v-siguiente]]
+
+## Decisiones
+
+- [[knowledge/grafo/decisiones/D-036|D-036 · Las versiones de las instrucciones de cada agente se guardan en un historial de solo añadir en el repositorio]]
+- [[knowledge/grafo/decisiones/D-005|D-005 · Aislamiento multi-cliente]]
+- [[knowledge/grafo/decisiones/D-004|D-004 · PostgreSQL como fuente operativa]]
+
+## Especialistas
+
+- [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
+- [[knowledge/ingenieria/evaluacion-ia|Especialista en evaluación de IA]]
+- [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
 
 ## Habilidades
 
-- [[claude/habilidades/hecho-hipotesis-propuesta|Separar hecho, hipótesis y propuesta]]
-- [[claude/habilidades/mapa-obligaciones|Mapa de obligaciones]]
-- [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
-- [[claude/habilidades/claves-sector|Claves del sector para un encargo]]
-- [[claude/habilidades/marca-varios|Voz y formato de Varios]]
-- [[claude/habilidades/acta-reunion|Acta de reunión]]
-- [[claude/habilidades/business-case|Caso de negocio]]
-- [[claude/habilidades/decision-registro|Entrada de DECISIONS.md]]
-- [[claude/habilidades/glosario-sector|Glosario del sector]]
-- [[claude/habilidades/plan-con-criterio|Plan con responsables y criterio]]
-- [[claude/habilidades/preguntas-profesional|Preguntas para un profesional externo]]
-- [[claude/habilidades/pruebas|Pruebas antes que código]]
-- [[claude/habilidades/spec-tecnica|Especificación para Claude Code]]
-- [[claude/habilidades/analisis-opciones|Análisis de opciones para decidir]]
-- [[claude/habilidades/modelo-amenazas|Modelo de amenazas]]
-- [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
-- [[claude/habilidades/coste-unitario|Coste unitario]]
-- [[claude/habilidades/entrevista-descubrimiento|Entrevista de descubrimiento]]
-- [[claude/habilidades/ficha-metrica|Ficha de métrica]]
-- [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
-- [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
-- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
-- [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
-- [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
-- [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
-- [[claude/habilidades/ficha-integracion|Ficha de integración]]
-- [[claude/habilidades/icp|Cliente ideal (ICP)]]
-- [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
-- [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
-- [[claude/habilidades/modelo-datos|Modelo de datos]]
-- [[claude/habilidades/revision-riesgo-ia|Revisión de riesgo de IA y datos]]
-- [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
+- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/INT-GUIA|INT-GUIA · Guía de Arranque v1.4 (diseño cerrado)]]
+- [[knowledge/grafo/fuentes/ENS-RD311|ENS-RD311 · Real Decreto 311/2022, Esquema Nacional de Seguridad]]
+- [[knowledge/grafo/fuentes/ISO-27001|ISO-27001 · ISO/IEC 27001:2022 (transición desde 2013 terminada el 31/10/2025)]]
+- [[knowledge/grafo/fuentes/OWASP-LLM-2025|OWASP-LLM-2025 · OWASP Top 10 for LLM Applications 2025]]
+- [[knowledge/grafo/fuentes/AEPD-AGENTICA|AEPD-AGENTICA · Inteligencia artificial agéntica desde la perspectiva de protección de datos]]
+- [[knowledge/grafo/fuentes/OTEL-GENAI|OTEL-GENAI · OpenTelemetry: convenciones semánticas para IA generativa]]
+- [[knowledge/grafo/fuentes/IETF-IDEMPOTENCY|IETF-IDEMPOTENCY · The Idempotency-Key HTTP Header Field (borrador 07)]]
+- [[knowledge/grafo/fuentes/PG-RLS|PG-RLS · Recomendaciones de seguridad a nivel de fila para SaaS multicliente]]
+- [[knowledge/grafo/fuentes/DORA-DEVOPS|DORA-DEVOPS · Métricas DORA de entrega de software (DevOps Research and Assessment)]]
+- [[knowledge/grafo/fuentes/GOOGLE-SRE|GOOGLE-SRE · Site Reliability Engineering (libros de Google SRE)]]
+- [[knowledge/grafo/fuentes/NIST-AI-600-1|NIST-AI-600-1 · AI RMF: Generative Artificial Intelligence Profile (NIST AI 600-1)]]
+- [[knowledge/grafo/fuentes/OSS-TEMPORAL|OSS-TEMPORAL · Temporal (motor de ejecución duradera)]]
+- [[knowledge/grafo/fuentes/TWELVE-FACTOR|TWELVE-FACTOR · The Twelve-Factor App]]
+- [[knowledge/grafo/fuentes/OSS-DOCLING|OSS-DOCLING · Docling (conversión de documentos)]]
+- [[knowledge/grafo/fuentes/OSS-PRESIDIO|OSS-PRESIDIO · Microsoft Presidio (detección y anonimización de datos personales)]]
+- [[knowledge/grafo/fuentes/OSS-PROMPTFOO|OSS-PROMPTFOO · promptfoo (evaluación y pruebas adversariales de LLM)]]
+- [[knowledge/grafo/fuentes/OSS-SPIFF|OSS-SPIFF · SpiffWorkflow (motor BPMN/DMN en Python)]]

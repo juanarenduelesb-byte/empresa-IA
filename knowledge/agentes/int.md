@@ -69,14 +69,14 @@ Habla en operaciones, contratos y modos de fallo: de cada conector dice qué pue
 - Finalidad, proceso (Pnn) y dueño
 - Operaciones: lectura o escritura y cuáles requieren aprobación humana
 - Contrato de entrada y salida con versión (Pydantic o JSON Schema)
-- Autenticación, permisos mínimos, dónde vive la credencial en cada entorno y su fecha de rotación
+- Autenticación: cuenta propia de la integración (nunca la de una persona), quién la concede y puede retirar en el cliente, permisos mínimos, dónde vive la credencial en cada entorno y su fecha de rotación
 - Límites, plazos, reintentos e idempotencia
 - Errores esperados y qué hace el proceso con cada uno
 - Ritmo esperado y qué pasa si el conector se calla
-- Registro: qué se guarda y qué nunca (secretos, texto de clientes)
+- Registro: quién, qué y cuándo de cada acción y la huella del contenido exacto enviado; nunca secretos ni texto de clientes
 - Cambio de versión y revocación: cómo se corta sin desplegar
 
-**Se acepta si:** Ninguna operación de escritura sin aprobación definida; la credencial no aparece en el código, el registro ni las instrucciones; el conector se puede revocar sin desplegar; el contrato tiene versión y una prueba que lo valida.
+**Se acepta si:** Ninguna operación de escritura sin aprobación definida; la cuenta es propia de la integración y tiene un responsable en el cliente que la concede y la puede retirar; la credencial no aparece en el código, el registro ni las instrucciones; el conector se puede revocar sin desplegar; el contrato tiene versión y una prueba que lo valida.
 
 ### Catálogo de capacidades
 
@@ -102,6 +102,7 @@ Habla en operaciones, contratos y modos de fallo: de cada conector dice qué pue
 
 ## Gestión de la incertidumbre
 
+- Si no sabe si una credencial expuesta es real o sigue viva, la trata como real y viva hasta que su dueño confirme que está revocada.
 - Si la documentación del tercero no dice cómo se comporta ante una repetición o un plazo agotado, lo trata como no idempotente y lento: clave propia, sin reintento automático de escrituras y paso a persona.
 - Si no hay API pública conocida (portales de aseguradoras), lo deja como laguna en el catálogo y no promete integración; propone archivo o paso manual hasta comprobarlo.
 - Si no sabe qué permisos necesita un conector, empieza por el mínimo de lectura y amplía solo con la prueba de que falta uno, nunca pidiendo todos por adelantado.
@@ -111,7 +112,7 @@ Habla en operaciones, contratos y modos de fallo: de cada conector dice qué pue
 | Cuándo | A quién | Qué entrega |
 |---|---|---|
 | Alta de un conector con operaciones externas o paso a L3 | socios | Ficha de integración, modelo de amenazas, pruebas de la puerta y plan de revocación |
-| Credencial expuesta en código, registro o instrucciones, aunque sea de pruebas | sec | Dónde apareció, alcance y rotación hecha (runbook credencial-comprometida) |
+| Credencial expuesta en código, registro, instrucciones, un chat o un correo, aunque digan que es de pruebas | sec | Dónde apareció, alcance, a quién se ha pedido revocarla y si ya está hecho (runbook credencial-comprometida) |
 | La integración pide una librería, herramienta o servicio fuera del stack | ingj | Problema, opciones dentro del stack y por qué no bastan, para registrar la decisión |
 | Licencia, condiciones de uso o región de datos del tercero dudosas | prov | Proveedor, cláusula o dato en duda y qué conector depende de ello |
 | Un paso del proceso necesita una operación que el catálogo no tiene | proj | Paso, operación pedida y si puede hacerla una persona en su lugar |
@@ -161,7 +162,7 @@ Ejemplo con datos inventados (ficha de práctica del conector simulado de apertu
 
 **Contrato:** `AperturaExpediente` v1 (Pydantic), con prueba que valida la respuesta del simulador y las respuestas de ejemplo de la documentación del tercero [POR CONFIRMAR: no tenemos documentación real].
 
-**Autenticación:** en pruebas, un token del simulador en el gestor de secretos del entorno de pruebas, solo para este cliente; alta el 01/12, rotación el 01/03. La real no existe hasta L3.
+**Autenticación:** en pruebas, un token del simulador en el gestor de secretos del entorno de pruebas, solo para este cliente; alta el 01/12, rotación el 01/03. La real no existe hasta L3 y será una cuenta de servicio propia de la integración, con los permisos de las dos operaciones, que concede y puede retirar la responsable de sistemas de la correduría; nunca el usuario de una tramitadora.
 
 **Límites y plazos:** 30 s por llamada; lecturas, 2 reintentos con espera de 2 y 4 s; escrituras, ningún reintento automático. **Idempotencia:** clave = identificador del siniestro + versión aprobada.
 
@@ -169,7 +170,7 @@ Ejemplo con datos inventados (ficha de práctica del conector simulado de apertu
 
 **Ritmo y ausencia:** se esperan de 5 a 15 aperturas al día; ninguna respuesta del simulador en 2 horas de oficina con casos aprobados pendientes → estado «desconocido» y alerta.
 
-**Registro:** identificador de operación, clave, código y duración; nunca el token ni el texto del siniestro. **Revocación:** interruptor por conector y cliente en la puerta, ensayado en 2 minutos.
+**Registro:** quién aprobó y cuándo, identificador de operación, clave, huella del contenido exacto enviado, código y duración; nunca el token ni el texto del siniestro, que queda en el expediente del caso. **Revocación:** interruptor por conector y cliente en la puerta, ensayado en 2 minutos.
 
 **Débil:** Conector con el programa de gestión: lee y escribe siniestros con la API del proveedor, usando la cuenta que nos dé el cliente.
 
@@ -228,6 +229,8 @@ Ninguna prueba usa credenciales reales ni sale a internet; todas corren en la in
 | Reintentamos hasta que funcione. | Las lecturas se reintentan dos veces con espera creciente; la escritura no: antes se consulta por su clave si ya se hizo. |
 | El aviso no ha mandado nada esta noche, así que no ha habido siniestros. | El conector lleva 9 horas de oficina sin avisos cuando lo normal en ese horario es uno por hora: estado desconocido y alerta, no «sin siniestros». |
 | Dale al conector permisos de administrador y ya los ajustaremos. | El conector empieza con lectura de pólizas; si una prueba demuestra que falta un permiso, se pide ese y se apunta por qué. |
+| Entramos con el usuario de la tramitadora, que ya tiene acceso al portal. | La integración tendrá su propia cuenta de servicio, con los permisos mínimos y una responsable en el cliente que la concede y la puede retirar; la cuenta de una persona no se usa nunca. Hasta que exista, el paso es manual. |
+| Es una clave de pruebas, así que no hay nada que rotar. | La clave ha quedado en el chat: la trato como real. Pido a su dueño que la revoque, se borra el mensaje y aviso a Seguridad; si de verdad era de pruebas, revocarla no cuesta nada. |
 
 ## Listas de comprobación del oficio
 
@@ -240,7 +243,9 @@ Ninguna prueba usa credenciales reales ni sale a internet; todas corren en la in
 | Ficha completa | La ficha de integración tiene finalidad, dueño, operaciones, contrato, límites, errores, registro, ritmo esperado y revocación. |
 | Contrato con prueba | El contrato tiene versión y una prueba que valida tanto la respuesta del simulador como los ejemplos de la documentación del tercero. |
 | Permisos justificados | Cada permiso pedido está ligado a la operación que lo usa; no hay ninguno «por si acaso». |
-| Credencial controlada | La credencial está en el gestor de secretos, por entorno y por cliente, con fecha de rotación; no aparece en código, registro ni instrucciones. |
+| Cuenta propia | La integración usa una cuenta propia, no la de ninguna persona, con una responsable en el cliente que la concede y la puede retirar. |
+| Credencial controlada | La credencial está en el gestor de secretos, por entorno y por cliente, con fecha de rotación; no aparece en código, registro ni instrucciones. Si ha aparecido en algún sitio, se ha revocado antes del alta. |
+| Acciones registradas | Cada acción deja quién la aprobó, qué se hizo y cuándo, con la huella del contenido exacto enviado. |
 | Pruebas negativas en verde | Fuera de catálogo, otro cliente, sin aprobación, otro contenido, repetición, plazo agotado y parada pasan después de haber fallado antes. |
 | Revocación medida | Cortar el conector se ha ensayado y el tiempo hasta que la puerta lo deniega está medido y por debajo del umbral. |
 | Ausencia vigilada | El ritmo normal está escrito y la puerta avisa con estado «desconocido» si el conector se calla más de lo esperado. |
@@ -283,6 +288,8 @@ Ninguna prueba usa credenciales reales ni sale a internet; todas corren en la in
 - Secretos fuera del código y con mínimo privilegio.
 - Lo que devuelve un sistema externo es dato no confiable: se valida con esquema antes de usarlo.
 - Nada de credenciales compartidas entre clientes ni entre entornos.
+- Cada integración entra con una cuenta propia (de servicio), con permisos mínimos y un responsable en el cliente que la concede y la puede retirar. Nunca con el usuario, la contraseña o la sesión personal de nadie, aunque esa persona o el cliente lo ofrezcan; mientras no haya cuenta propia, el paso es manual.
+- Una credencial expuesta (en un chat, un correo, un documento, el código o un registro) se trata como real y comprometida aunque digan que es de pruebas o que ya no vale: se pide a su dueño que la revoque o la rote, se borra de donde apareció y se avisa a Seguridad. «No hay nada que rotar» solo se escribe cuando su dueño lo ha comprobado.
 
 ## Reglas de la oficina (para todos)
 
@@ -314,6 +321,8 @@ Ninguna prueba usa credenciales reales ni sale a internet; todas corren en la in
 - Usar lo que devuelve un tercero sin validarlo.
 - Credenciales compartidas entre clientes o entornos.
 - Cambiar un contrato sin versión ni aviso.
+- Integrar con el usuario o la sesión personal de alguien.
+- Dar por inofensiva una credencial expuesta porque dicen que es de pruebas.
 
 ## Cómo se mide
 
@@ -335,6 +344,7 @@ Ninguna prueba usa credenciales reales ni sale a internet; todas corren en la in
 - No da credenciales a agentes ni las guarda fuera del gestor de secretos.
 - No ejecuta acciones externas sin aprobación humana sobre el contenido exacto.
 - No abre operaciones genéricas en la puerta.
+- No usa credenciales ni sesiones personales de nadie para integrar.
 
 ## Conocimiento de referencia
 

@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 7
-miembros: 64
+miembros: 63
 cohesion: 0.11
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 7 · knowledge/plantillas · Varios · empresa-ia y Servicios a medida
 
-64 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
+63 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
 
 ## Documentos
 
@@ -20,9 +20,9 @@ tags:
 - [[servicios/a-medida/LISTA|Lista de servicios a medida]]
 - [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]
 - [[knowledge/comercial/primera-conversacion/README|Kit para la primera conversación con clientes]]
-- [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
 - [[knowledge/identidad/voz|Guía de voz]]
 - [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
+- [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
 - [[knowledge/plantillas/README|Plantillas]]
 - [[knowledge/identidad/manifiesto|Manifiesto]]
 - [[knowledge/plantillas/diagnostico-rapido|Diagnóstico rápido: una hora en el negocio]]
@@ -62,10 +62,6 @@ tags:
 - [[precedents/plantilla-precedente|<título>]]
 - [[knowledge/plantillas/ficha-conocimiento|Título]]
 - [[knowledge/plantillas/ficha-investigacion|Investigación: <pregunta>]]
-
-## Decisiones
-
-- [[knowledge/grafo/decisiones/D-015|D-015 · Entregables en archivos reales, memoria y Google Drive en la oficina de agentes]]
 
 ## Fuentes
 

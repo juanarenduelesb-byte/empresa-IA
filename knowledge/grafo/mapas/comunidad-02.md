@@ -2,14 +2,14 @@
 tipo: "mapa"
 comunidad: 2
 miembros: 86
-cohesion: 0.15
+cohesion: 0.16
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-86 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
+86 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
 
 ## Documentos
 
@@ -25,10 +25,10 @@ tags:
 - [[docs/informes/2026-12-08|Informe de la mañana · 08/12/2026]]
 - [[servicios/clinicas-y-centros/CIERRE|Cierre de Clínicas y centros]]
 - [[docs/informes/2026-12-10|Informe de la mañana · 10/12/2026]]
+- [[servicios/oficios/alojamientos/README|Alojamientos]]
 - [[servicios/hosteleria/README|Hostelería]]
 - [[servicios/01-por-donde-empezar|Por dónde empezar]]
 - [[servicios/oficios/taller/GUIA|Guía rápida: Taller]]
-- [[servicios/oficios/alojamientos/README|Alojamientos]]
 - [[servicios/oficios/taller/README|Taller]]
 - [[governance/legal/borradores/05-matriz-aprobaciones|Matriz de aprobaciones · BORRADOR]]
 - [[servicios/oficios/taller/AUDITORIA|Auditoría del Taller (T15, 14/12/2026)]]
@@ -36,43 +36,43 @@ tags:
 - [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
 - [[servicios/README|Servicios: programas por sector]]
 - [[docs/informes/2026-12-14|Informe de la mañana · 14/12/2026]]
-- [[docs/informes/README|Informes de la mañana]]
-- [[servicios/oficios/reformas/README|Reformas]]
 - [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
+- [[docs/informes/README|Informes de la mañana]]
 - [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
-- [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
-- [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículos 9, 14, 15 y 16]]
+- [[servicios/oficios/reformas/README|Reformas]]
 - [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
+- [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículos 9, 14, 15 y 16]]
+- [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
+- [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
 - [[servicios/oficios/alojamientos/normativa|Alojamientos: norma y formatos leídos (A0, 14/12/2026)]]
 - [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
-- [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
 - [[servicios/hosteleria/normativa|Normativa de Hostelería: lo leído y lo que falta]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
+- [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
 - [[web/varios/README|Web de Varios (en construcción)]]
 - [[docs/fuentes/aeat/README|VERI*FACTU: documentos oficiales y qué falta]]
 - [[docs/informes/2026-12-13|Informe de la mañana · 13/12/2026]]
 - [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
-- [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
 - [[servicios/clinicas-y-centros/estetica/README|Estética]]
 - [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
 - [[servicios/clinicas-y-centros/dental/README|Dental]]
 - [[servicios/clinicas-y-centros/veterinaria/README|Veterinaria]]
+- [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
 - [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
 - [[servicios/clinicas-y-centros/nutricion/README|Nutrición]]
 - [[servicios/clinicas-y-centros/fit/README|Fit]]
-- [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
 - [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
-- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
 - [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
+- [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
+- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
 - [[servicios/clinicas-y-centros/peluqueria/README|Peluquería]]
 - [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
-- [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
 - [[servicios/complementos-ia/recepcionista/README|Recepcionista]]
 - [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
 - [[servicios/complementos-ia/TERMINADO|Lista de terminado: Complementos con IA]]
-- [[servicios/complementos-ia/README|Complementos con IA]]
 - [[servicios/oficios/concesionario/README|Concesionario]]
+- [[servicios/complementos-ia/README|Complementos con IA]]
 - … y 5 más
 
 ## Decisiones

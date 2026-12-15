@@ -17,8 +17,8 @@ tags:
 - [[claude/habilidades/README|Habilidades de los agentes]]
 - [[knowledge/agentes/comj|Jefe comercial]]
 - [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
-- [[knowledge/agentes/exito|Éxito de cliente]]
 - [[knowledge/agentes/proj|Arquitecto de procesos]]
+- [[knowledge/agentes/exito|Éxito de cliente]]
 - [[knowledge/agentes/ceo|CEO digital]]
 - [[knowledge/agentes/pmo|Plan y seguimiento]]
 - [[knowledge/comercial/director-comercial|Director comercial]]
@@ -65,7 +65,6 @@ tags:
 ## Decisiones
 
 - [[knowledge/grafo/decisiones/D-009|D-009 · Unificación de puertas y estados]]
-- [[knowledge/grafo/decisiones/D-001|D-001 · Arquitectura orientada a procesos]]
 
 ## Agentes
 
@@ -91,6 +90,7 @@ tags:
 - [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
 - [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
 - [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
+- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
 - [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
 - [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
 - [[claude/habilidades/raid|Registro RAID]]

@@ -1,25 +1,23 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 76
-cohesion: 0.18
+miembros: 73
+cohesion: 0.17
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 6 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y Índice del conocimiento de Varios
+# Comunidad 6 · processes/runbooks · Auditoría de agentes y habilidades frente a los procesos (M-040) y Catálogo de procesos P01–P38
 
-76 nodos agrupados por el algoritmo de Louvain. Cohesión 0.18.
+73 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
 
 ## Documentos
 
 - [[docs/28-auditoria-agentes|Auditoría de agentes y habilidades frente a los procesos (M-040)]]
-- [[knowledge/INDEX|Índice del conocimiento de Varios]]
 - [[processes/catalog/README|Catálogo de procesos P01–P38]]
 - [[processes/diagrams/dependencias|Dependencias entre procesos]]
 - [[docs/29-autonomia|Mapa de autonomía por proceso, A0–A4 (M-045)]]
 - [[docs/13-procesos-y-estados|Procesos y estados]]
-- [[docs/17-cerebro-y-procesos|17 · Cerebro, conocimiento y procesos: auditoría e informe]]
 - [[docs/fuentes/Atlas_Evolucion_v1.1_Modelo_Operativo_Procesos_y_Despliegue|Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue]]
 - [[knowledge/ingenieria/README|Ingeniería y tecnología]]
 - [[knowledge/seguridad-legal/README|Seguridad, privacidad, legal y cumplimiento]]
@@ -27,18 +25,14 @@ tags:
 - [[processes/diagrams/ciclo-encargo|Ciclo completo de un encargo (P01 → P11)]]
 - [[knowledge/procesos/README|Procesos y operaciones]]
 - [[processes/README|Procesos]]
-- [[processes/tests/README|Plan de pruebas de procesos]]
 - [[processes/runbooks/README|Runbooks]]
+- [[processes/tests/README|Plan de pruebas de procesos]]
 - [[knowledge/comercial/README|Comercial y clientes]]
-- [[knowledge/administracion-finanzas/README|Administración y finanzas]]
 - [[processes/definitions/README|Definiciones ejecutables]]
 - [[processes/runbooks/caida-proveedor-ia|Caída del proveedor de IA]]
 - [[processes/runbooks/coste-anomalo|Coste anómalo]]
+- [[processes/runbooks/workflow-fallido|Workflow bloqueado o fallido]]
 - [[processes/runbooks/credencial-comprometida|Credencial comprometida]]
-
-## Decisiones
-
-- [[knowledge/grafo/decisiones/D-018|D-018 · El cerebro pasa a ser un grafo de conocimiento con relaciones explicadas]]
 
 ## Procesos
 
@@ -100,4 +94,4 @@ tags:
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/OWASP-LLM-2025|OWASP-LLM-2025 · OWASP Top 10 for LLM Applications 2025]]
+- [[knowledge/grafo/fuentes/NIST-AI-600-1|NIST-AI-600-1 · AI RMF: Generative Artificial Intelligence Profile (NIST AI 600-1)]]

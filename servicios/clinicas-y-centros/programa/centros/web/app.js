@@ -8068,6 +8068,8 @@ async function dialogoFichaObra(obraId, alCambiar) {
     h("div", { class: "acciones" },
       h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoPresupuestoObra(obraId, alCambiar)) }, esGestion() ? "Presupuesto" : "Qué se hace"),  // R2
       esGestion() && ["en_obra", "parada", "terminada", "cerrada"].includes(r.estado) ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoCertificaciones(obraId, alCambiar)) }, "Certificaciones") : null,  // R3
+      ["en_obra", "parada", "terminada", "cerrada"].includes(r.estado) ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoPartes(obraId, alCambiar)) }, "Partes de trabajo") : null,  // R4
+      ["aceptada", "en_obra", "parada", "terminada", "cerrada"].includes(r.estado) ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoPedidosObra(obraId, alCambiar)) }, "Pedidos") : null,  // R4
       r.pasos.map((p) => h("button", { type: "button", class: ["anulada", "presupuesto"].includes(p.estado) || (r.estado === "terminada" && p.estado === "en_obra") ? "secundario" : null, onclick: mueve(p) },
         { aceptada: "Aceptada por el cliente", en_obra: r.estado === "parada" ? "Seguir la obra" : r.estado === "terminada" ? "Volver a obra (repasos)" : "Empezar la obra", parada: "Parar la obra", terminada: "Terminar la obra", cerrada: "Cerrar la obra", anulada: "Anular", presupuesto: "Volver a presupuesto" }[p.estado] || p.texto)),
       esGestion() && !["cerrada", "anulada"].includes(r.estado) ? h("button", { type: "button", class: "secundario", onclick: () => dialogoObra({ id: r.cliente_id, nombre: r.cliente }, r, () => { if (alCambiar) alCambiar(); dialogoFichaObra(obraId, alCambiar); }) }, "Cambiar datos") : null,
@@ -8721,4 +8723,263 @@ function dialogoRechazoObra(doc, alCambiar) {
     pintaPresupuestoObra(doc.obra_id, r, alCambiar);
   }));
   abreDialogo(form);
+}
+
+// ---------- Reformas (R4, RE3): partes de trabajo diarios y pedidos a proveedores desde la obra ----------
+// Todo el equipo hace los partes (sin importes) y los cierra con la firma del cliente; el jefe de obra pide material
+// y lo recibe con el albarán, sin ver costes. La factura del proveedor la apuntan el dueño y la oficina.
+function cantidadTexto(mil) { const e = Math.floor(mil / 1000), r = mil % 1000; return `${e.toLocaleString("es-ES")}${r ? "," + String(r).padStart(3, "0").replace(/0+$/, "") : ""}`; }
+function aDec(texto) { const n = Number(String(texto).replace(",", ".")); return Number.isFinite(n) && n > 0 ? Math.round(n * 10) : null; }
+function pastillaParte(p) { return h("span", { class: `pastilla ${{ abierto: "aviso", cerrado: "ok", anulado: "gris" }[p.estado]}` }, p.estado === "cerrado" && !p.firmante_nombre ? "Cerrado sin firma" : p.estado_texto); }
+
+async function dialogoPartes(obraId, alCambiar) {
+  const v = await api("GET", `/api/obras/${obraId}/partes`);
+  const nuevo = h("form", { class: "seccion-dialogo" },
+    h("h3", {}, "Parte nuevo"),
+    h("div", { class: "fila" }, h("label", {}, "Día", h("input", { name: "fecha", type: "date", value: hoyISO(), max: hoyISO(), min: v.obra.inicio || null, required: true }))),
+    h("label", {}, "Qué se ha hecho", h("textarea", { name: "trabajo", rows: 3, maxlength: 2000, required: true, placeholder: "Desmontado el plato de ducha, picado del alicatado…" })),
+    h("label", {}, "Incidencias (si las hay)", h("textarea", { name: "incidencias", rows: 2, maxlength: 1000, placeholder: "Lo que se retrasa y por qué, lo que se ha encontrado…" })),
+    h("div", { class: "acciones" }, h("button", { type: "submit" }, "Abrir el parte")));
+  nuevo.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const r = await api("POST", `/api/obras/${obraId}/partes`, { fecha: valor(nuevo, "fecha"), trabajo: valor(nuevo, "trabajo"), incidencias: valor(nuevo, "incidencias") || null });
+    avisa(`Parte del ${fecha(r.fecha)} abierto: apunta las horas y las fotos.`);
+    verParte(r, v, alCambiar);
+  }));
+  const lista = v.partes.length ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets" },
+    h("thead", {}, h("tr", {}, h("th", {}, "Día"), h("th", {}, "Qué se ha hecho"), h("th", { class: "num" }, "Horas"), h("th", {}, ""))),
+    h("tbody", {}, v.partes.map((p) => h("tr", { tabindex: 0, onclick: intenta(async () => verParte(await api("GET", `/api/partes-obra/${p.id}`), v, alCambiar)) },
+      h("td", {}, h("strong", {}, fecha(p.fecha))),
+      h("td", {}, p.trabajo.length > 90 ? p.trabajo.slice(0, 90) + "…" : p.trabajo, p.incidencias ? h("span", { class: "tenue pequeno bloque" }, "⚠ " + p.incidencias) : null),
+      h("td", { class: "num" }, horasTexto(p.total_dec), h("span", { class: "tenue pequeno bloque" }, `${p.operarios} ${p.operarios === 1 ? "operario" : "operarios"}${p.fotos ? ` · ${p.fotos} foto${p.fotos === 1 ? "" : "s"}` : ""}`)),
+      h("td", {}, pastillaParte(p)))))))
+    : h("p", { class: "tenue" }, "Todavía no hay partes de esta obra.");
+  abreDialogo(h("article", { class: "dialogo-ancho presupuesto-obra" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, `${v.obra.numero} · ${v.obra.estado_texto}`), h("h2", {}, `Partes de ${v.obra.nombre}`))),
+    v.falta_hoy ? h("p", { class: "alerta" }, "Falta el parte de hoy.") : null,
+    h("p", { class: "total-presupuesto-obra" }, "Horas en la obra ", h("strong", {}, horasTexto(v.total_dec)), ` en ${v.partes.filter((p) => p.estado !== "anulado").length} partes`),
+    h("section", { class: "seccion-dialogo" }, h("h3", {}, "Partes"), lista),
+    v.puede ? nuevo : null,
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoFichaObra(obraId, alCambiar) }, "Volver a la obra"))));
+}
+
+function verParte(p, v, alCambiar) {
+  const abierto = p.estado === "abierto";
+  const vuelve = intenta(async () => verParte(await api("GET", `/api/partes-obra/${p.id}`), v, alCambiar));
+  const fotos = h("div", { class: "fotos-parte" });
+  p.fotos.forEach(async (f) => {
+    try {
+      const resp = await fetch(`/api/partes-obra/fotos/${f.id}`, { headers: { Authorization: "Bearer " + estado.token } });
+      if (!resp.ok) return;
+      const img = h("img", { src: URL.createObjectURL(await resp.blob()), alt: f.nota || `Foto del parte del ${fecha(p.fecha)}`, class: "foto-parte" });
+      fotos.append(h("figure", {}, img, abierto ? h("button", { type: "button", class: "enlace pequeno", onclick: intenta(async () => { if (!await confirma("¿Quitar esta foto del parte?", ["Mientras el parte está abierto se puede volver a añadir."], "Quitar")) return; verParte(await api("DELETE", `/api/partes-obra/fotos/${f.id}`), v, alCambiar); }) }, "Quitar") : (f.nota ? h("figcaption", { class: "tenue pequeno" }, f.nota) : null)));
+    } catch (e) { /* la foto no se pinta; el resto del parte sí */ }
+  });
+  const horas = p.horas.length ? h("table", { class: "tabla-tickets" },
+    h("tbody", {}, p.horas.map((x) => h("tr", {}, h("td", {}, h("strong", {}, x.operario), x.nota ? h("span", { class: "tenue pequeno bloque" }, x.nota) : null),
+      h("td", { class: "pequeno" }, x.partida || h("span", { class: "tenue" }, "Sin partida")), h("td", { class: "num" }, horasTexto(x.horas_dec)),
+      h("td", {}, abierto ? h("button", { type: "button", class: "enlace pequeno", onclick: intenta(async () => { if (!await confirma(`¿Quitar las horas de ${x.operario}?`, ["Mientras el parte está abierto se pueden volver a apuntar."], "Quitar")) return; verParte(await api("DELETE", `/api/partes-obra/horas/${x.id}`), v, alCambiar); }) }, "Quitar") : null)))),
+    h("tfoot", {}, h("tr", {}, h("td", { colspan: 2 }, "Total"), h("td", { class: "num" }, h("strong", {}, horasTexto(p.total_dec))), h("td", {}))))
+    : h("p", { class: "tenue" }, "Sin horas todavía.");
+  let anadir = null;
+  if (abierto) {
+    const quien = h("select", { name: "quien" }, v.equipo.map((x) => h("option", { value: x.id, selected: x.id === estado.yo.id }, x.nombre)), h("option", { value: "" }, "Otra persona (escribe su nombre)"));
+    const nombre = h("input", { name: "operario", maxlength: 120, placeholder: "Nombre del operario", hidden: true });
+    quien.addEventListener("change", () => { nombre.hidden = quien.value !== ""; });
+    const form = h("form", { class: "seccion-dialogo" }, h("h3", {}, "Añadir horas"),
+      h("div", { class: "fila" }, h("label", {}, "Quién", quien, nombre), h("label", {}, "Horas", h("input", { name: "horas", inputmode: "decimal", required: true, placeholder: "8 o 7,5", size: 5 }))),
+      h("label", {}, "En qué partida (si se sabe)", h("select", { name: "linea" }, h("option", { value: "" }, "Sin partida"), v.partidas.map((x) => h("option", { value: x.id }, `${x.numero} ${x.descripcion}`)))),
+      h("div", { class: "acciones" }, h("button", { type: "submit" }, "Añadir horas")));
+    form.addEventListener("submit", intenta(async (ev) => {
+      ev.preventDefault();
+      const dec = aDec(valor(form, "horas"));
+      if (!dec) throw new Error("Escribe las horas (8 o 7,5).");
+      const cuerpo = { horas_dec: dec, linea_id: valor(form, "linea") ? Number(valor(form, "linea")) : null };
+      if (quien.value) cuerpo.persona_id = Number(quien.value); else cuerpo.operario = nombre.value.trim();
+      verParte(await api("POST", `/api/partes-obra/${p.id}/horas`, cuerpo), v, alCambiar);
+    }));
+    const foto = h("input", { type: "file", accept: "image/jpeg,image/png,image/webp", capture: "environment" });
+    foto.addEventListener("change", intenta(async () => {
+      const archivo = foto.files[0];
+      if (!archivo) return;
+      const contenido = await new Promise((ok, mal) => { const lector = new FileReader(); lector.onload = () => ok(String(lector.result).split(",")[1]); lector.onerror = mal; lector.readAsDataURL(archivo); });
+      verParte(await api("POST", `/api/partes-obra/${p.id}/fotos`, { contenido_base64: contenido }), v, alCambiar);
+      avisa("Foto guardada.");
+    }));
+    anadir = [form, h("label", { class: "seccion-dialogo" }, "Añadir una foto", foto)];
+  }
+  const acciones = [h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoPartes(p.obra_id, alCambiar)) }, "Volver a los partes")];
+  if (abierto) acciones.push(h("button", { type: "button", onclick: () => dialogoCerrarParte(p, v, alCambiar) }, "Cerrar y firmar"));
+  if (p.estado !== "anulado" && esGestion()) acciones.push(h("button", { type: "button", class: "secundario", onclick: () => dialogoAnularObraDoc(`Anular el parte del ${fecha(p.fecha)}`, "Queda guardado, con lo firmado, y se puede hacer otro del mismo día.", `/api/partes-obra/${p.id}/anular`, (r) => verParte(r, v, alCambiar), () => verParte(p, v, alCambiar)) }, "Anular"));
+  abreDialogo(h("article", { class: "dialogo-ancho presupuesto-obra" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, `${v.obra.numero} · ${v.obra.nombre}`), h("h2", {}, `Parte del ${fecha(p.fecha)} `, pastillaParte(p)))),
+    h("section", { class: "seccion-dialogo" }, h("h3", {}, "Qué se ha hecho"), h("p", { class: "texto-largo" }, p.trabajo),
+      p.incidencias ? [h("h3", {}, "Incidencias"), h("p", { class: "texto-largo" }, p.incidencias)] : null),
+    h("section", { class: "seccion-dialogo" }, h("h3", {}, "Horas"), horas),
+    p.fotos.length ? h("section", { class: "seccion-dialogo" }, h("h3", {}, `Fotos (${p.fotos.length})`), fotos) : null,
+    anadir,
+    p.estado !== "abierto" && p.cerrado_en ? h("section", { class: "seccion-dialogo" },
+      h("p", {}, p.firmante_nombre ? `Firmado por ${p.firmante_nombre} el ${fecha(p.cerrado_en.slice(0, 10))} a las ${p.cerrado_en.slice(11, 16)}.` : `Cerrado sin firma: ${p.sin_firma_motivo}`),
+      p.firma_cliente ? h("img", { src: p.firma_cliente, alt: "Firma del cliente", class: "firma-guardada" }) : null,
+      h("p", { class: p.integro ? "aviso-ok" : "alerta" }, p.integro ? "✓ Comprobado: el parte no ha cambiado desde que se cerró." : "⚠ El parte ha cambiado desde que se cerró. Avisa al dueño.")) : null,
+    p.estado === "anulado" ? h("p", { class: "alerta" }, `Anulado por ${p.anulado_por_nombre}: ${p.nota_anulacion}`) : null,
+    h("div", { class: "acciones" }, acciones)));
+}
+
+function dialogoCerrarParte(p, v, alCambiar) {
+  const zona = lienzoFirma();
+  const nombre = h("input", { maxlength: 120, autocomplete: "off", placeholder: "Nombre de quien firma" });
+  const autorizado = h("input", { type: "checkbox" });
+  const motivo = h("input", { maxlength: 300, placeholder: "El cliente no estaba en casa" });
+  abreDialogo(h("div", { class: "dialogo-plan" },
+    h("h2", {}, `Cerrar el parte del ${fecha(p.fecha)}`),
+    h("p", { class: "tenue" }, `${p.horas.length} ${p.horas.length === 1 ? "línea" : "líneas"} de horas (${horasTexto(p.total_dec)}) y ${p.fotos.length} foto${p.fotos.length === 1 ? "" : "s"}. Cerrado, el parte ya no cambia.`),
+    h("label", {}, "Quién firma", nombre),
+    h("label", { class: "casilla" }, autorizado, "Firma en nombre del cliente (persona autorizada)"),
+    zona,
+    h("details", { class: "nueva-formula" }, h("summary", {}, "El cliente no está: cerrar sin firma"), h("label", {}, "Por qué", motivo),
+      h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
+        if (!motivo.value.trim()) throw new Error("Escribe por qué se cierra sin firma.");
+        verParte(await api("POST", `/api/partes-obra/${p.id}/cerrar`, { sin_firma_motivo: motivo.value.trim() }), v, alCambiar);
+        avisa("Parte cerrado sin firma.");
+      }) }, "Cerrar sin firma"))),
+    h("div", { class: "acciones" },
+      h("button", { type: "button", class: "secundario", onclick: () => zona.lienzo.borrar() }, "Borrar firma"),
+      h("button", { type: "button", class: "secundario", onclick: () => verParte(p, v, alCambiar) }, "Volver"),
+      h("button", { type: "button", onclick: intenta(async () => {
+        if (!nombre.value.trim()) throw new Error("Escribe quién firma.");
+        if (zona.lienzo.trazos < 5) throw new Error("Falta la firma.");
+        verParte(await api("POST", `/api/partes-obra/${p.id}/cerrar`, { firma_png_base64: zona.lienzo.toDataURL("image/png"), firmante_nombre: nombre.value.trim(), autorizado: autorizado.checked }), v, alCambiar);
+        avisa("Parte cerrado y firmado.");
+      }) }, "Guardar firmado"))));
+}
+
+function pastillaPedido(p) {
+  if (p.estado === "recibido") return h("span", { class: `pastilla ${p.incompleto ? "aviso" : "ok"}` }, p.incompleto ? "Recibido, falta algo" : "Recibido");
+  return h("span", { class: `pastilla ${p.estado === "pedido" ? "conf" : "gris"}` }, p.estado_texto);
+}
+
+async function dialogoPedidosObra(obraId, alCambiar) {
+  const v = await api("GET", `/api/obras/${obraId}/pedidos`);
+  const lista = v.pedidos.length ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets" },
+    h("thead", {}, h("tr", {}, h("th", {}, "Pedido"), h("th", {}, "Proveedor"), h("th", {}, "Material"), v.con_costes ? h("th", { class: "num" }, "Coste sin IVA") : null, h("th", {}, ""))),
+    h("tbody", {}, v.pedidos.map((p) => h("tr", { tabindex: 0, onclick: () => verPedidoObra(p, v, alCambiar) },
+      h("td", {}, h("strong", {}, p.numero), h("span", { class: "tenue pequeno bloque" }, fecha(p.pedido_en.slice(0, 10)))),
+      h("td", {}, p.proveedor),
+      h("td", { class: "pequeno" }, p.lineas.map((x) => `${cantidadTexto(x.cantidad_mil)} ${x.unidad} ${x.descripcion}`).join(" · ")),
+      v.con_costes ? h("td", { class: "num" }, p.coste_cent == null ? h("span", { class: "tenue" }, p.estado === "recibido" ? "Sin factura" : "—") : euros(p.coste_cent)) : null,
+      h("td", {}, pastillaPedido(p)))))))
+    : h("p", { class: "tenue" }, "Todavía no se ha pedido nada para esta obra.");
+  abreDialogo(h("article", { class: "dialogo-ancho presupuesto-obra" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, `${v.obra.numero} · ${v.obra.estado_texto}`), h("h2", {}, `Pedidos de ${v.obra.nombre}`))),
+    v.con_costes ? h("p", { class: "total-presupuesto-obra" }, "Material recibido sin IVA ", h("strong", {}, euros(v.coste_cent)), v.sin_factura ? ` · ${v.sin_factura} sin la factura del proveedor` : "", ` · ${v.pendientes} por llegar`)
+      : h("p", { class: "total-presupuesto-obra" }, `${v.pendientes} por llegar`),
+    h("section", { class: "seccion-dialogo" }, h("h3", {}, "Pedidos"), lista),
+    v.puede ? formularioPedidoObra(obraId, v, alCambiar) : null,
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoFichaObra(obraId, alCambiar) }, "Volver a la obra"))));
+}
+
+function formularioPedidoObra(obraId, v, alCambiar) {
+  if (!v.proveedores.length) return h("p", { class: "alerta" }, esGestion() ? "Da de alta un proveedor para poder pedir (abajo)." : "Todavía no hay proveedores: los da de alta la oficina.");
+  const filas = h("div", {});
+  const fila = () => h("div", { class: "fila linea-pedido" },
+    h("label", {}, "Qué", h("input", { name: "descripcion", maxlength: 200, placeholder: "Azulejo blanco 20×30" })),
+    h("label", {}, "Cuánto", h("input", { name: "cantidad", inputmode: "decimal", size: 5 })),
+    h("label", {}, "Unidad", h("input", { name: "unidad", maxlength: 12, size: 5, placeholder: "m², saco…" })),
+    h("label", {}, "Para", h("select", { name: "linea" }, h("option", { value: "" }, "—"), v.partidas.map((x) => h("option", { value: x.id }, `${x.numero} ${x.descripcion}`)))));
+  filas.append(fila());
+  const form = h("form", { class: "seccion-dialogo" }, h("h3", {}, "Pedido nuevo"),
+    h("div", { class: "fila" },
+      h("label", {}, "Proveedor", h("select", { name: "proveedor" }, v.proveedores.map((x) => h("option", { value: x.id }, x.nombre + (x.telefono ? ` · ${x.telefono}` : ""))))),
+      h("label", {}, "Dónde", h("select", { name: "entrega" }, Object.entries(v.entregas).map(([k, t]) => h("option", { value: k }, t)))),
+      h("label", {}, "Para el día", h("input", { name: "prevista", type: "date", min: hoyISO() }))),
+    filas,
+    h("button", { type: "button", class: "enlace", onclick: () => filas.append(fila()) }, "+ Otra línea"),
+    h("label", {}, "Nota para el proveedor", h("input", { name: "nota", maxlength: 500, placeholder: "Llamar antes de subir; tercer piso sin ascensor" })),
+    h("p", { class: "tenue pequeno" }, "El programa prepara el texto del pedido para que lo mandes tú: no escribe al proveedor."),
+    h("div", { class: "acciones" }, h("button", { type: "submit" }, "Hacer el pedido")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const lineas = [...filas.querySelectorAll(".linea-pedido")].map((f) => ({ d: f.querySelector("[name=descripcion]").value.trim(), c: (() => { const m = aMil(f.querySelector("[name=cantidad]").value); return m > 0 ? m : null; })(), u: f.querySelector("[name=unidad]").value.trim(), l: f.querySelector("[name=linea]").value }))
+      .filter((x) => x.d || x.c || x.u).map((x) => { if (!x.d || !x.c || !x.u) throw new Error("Cada línea lleva qué, cuánto y la unidad."); return { descripcion: x.d, cantidad_mil: x.c, unidad: x.u, linea_id: x.l ? Number(x.l) : null }; });
+    if (!lineas.length) throw new Error("Escribe al menos una línea.");
+    const r = await api("POST", `/api/obras/${obraId}/pedidos`, { proveedor_id: Number(valor(form, "proveedor")), entrega: valor(form, "entrega"), entrega_prevista: valor(form, "prevista") || null, nota: valor(form, "nota") || null, lineas });
+    avisa(`Pedido ${r.numero} hecho. Copia el texto y mándalo al proveedor.`);
+    verPedidoObra(r, v, alCambiar);
+  }));
+  return form;
+}
+
+function verPedidoObra(p, v, alCambiar) {
+  const volver = intenta(async () => dialogoPedidosObra(p.obra_id, alCambiar));
+  const acciones = [h("button", { type: "button", class: "secundario", onclick: volver }, "Volver a los pedidos")];
+  if (p.estado === "pedido") {
+    acciones.push(h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await navigator.clipboard.writeText(p.documento); avisa("Texto del pedido copiado."); }) }, "Copiar el texto"));
+    acciones.push(h("button", { type: "button", onclick: () => dialogoRecibirPedido(p, v, alCambiar) }, "Ha llegado"));
+    if (esGestion() || p.pedido_por === estado.yo.id) acciones.push(h("button", { type: "button", class: "secundario", onclick: () => dialogoAnularObraDoc(`Anular el pedido ${p.numero}`, "Avisa tú al proveedor: el programa no le escribe.", `/api/pedidos-obra/${p.id}/anular`, (r) => verPedidoObra(r, v, alCambiar), () => verPedidoObra(p, v, alCambiar)) }, "Anular"));
+  }
+  if (p.estado === "recibido" && v.con_costes && !p.factura_numero) acciones.push(h("button", { type: "button", onclick: () => dialogoFacturaPedido(p, v, alCambiar) }, "Apuntar la factura del proveedor"));
+  abreDialogo(h("article", { class: "dialogo-ancho presupuesto-obra" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, `${v.obra.numero} · ${v.obra.nombre}`), h("h2", {}, `Pedido ${p.numero} `, pastillaPedido(p)))),
+    h("p", {}, `${p.proveedor} · ${p.entrega_texto}${p.entrega_prevista ? ` · para el ${fecha(p.entrega_prevista)}` : ""} · pedido por ${p.pedido_por_nombre}`),
+    h("table", { class: "tabla-tickets" }, h("thead", {}, h("tr", {}, h("th", {}, "N.º"), h("th", {}, "Qué"), h("th", { class: "num" }, "Pedido"), p.estado === "recibido" ? h("th", { class: "num" }, "Llegó") : null, v.con_costes && p.factura_numero ? h("th", { class: "num" }, "Coste sin IVA") : null)),
+      h("tbody", {}, p.lineas.map((x) => h("tr", {}, h("td", {}, String(x.numero)), h("td", {}, x.descripcion, x.partida ? h("span", { class: "tenue pequeno bloque" }, x.partida) : null),
+        h("td", { class: "num" }, `${cantidadTexto(x.cantidad_mil)} ${x.unidad}`),
+        p.estado === "recibido" ? h("td", { class: "num" }, `${cantidadTexto(x.recibido_mil || 0)} ${x.unidad}`) : null,
+        v.con_costes && p.factura_numero ? h("td", { class: "num" }, x.coste_cent == null ? "—" : euros(x.coste_cent)) : null)))),
+    p.estado === "recibido" ? h("p", {}, `Llegó con el albarán ${p.albaran} el ${fecha(p.recibido_en.slice(0, 10))}${p.nota_recepcion ? ` · ${p.nota_recepcion}` : ""}.`) : null,
+    v.con_costes && p.factura_numero ? h("p", {}, `Factura del proveedor ${p.factura_numero} del ${fecha(p.factura_fecha)}: `, h("strong", {}, euros(p.coste_cent)), " sin IVA.") : null,
+    p.estado === "anulado" ? h("p", { class: "alerta" }, `Anulado: ${p.nota_anulacion}`) : null,
+    h("details", { class: "nueva-formula" }, h("summary", {}, "Texto del pedido"), h("pre", { class: "documento" }, p.documento)),
+    h("div", { class: "acciones" }, acciones)));
+}
+
+function dialogoRecibirPedido(p, v, alCambiar) {
+  const cantidades = new Map();
+  const form = h("form", { class: "dialogo-plan" }, h("h2", {}, `Llega el pedido ${p.numero}`),
+    h("label", {}, "Número del albarán", h("input", { name: "albaran", maxlength: 60, required: true })),
+    h("p", { class: "tenue pequeno" }, "Si llega menos de algo, cámbialo y di en la nota qué falta (se pide aparte)."),
+    p.lineas.map((x) => { const i = h("input", { inputmode: "decimal", size: 6, value: cantidadTexto(x.cantidad_mil) }); cantidades.set(x.numero, [i, x]); return h("label", {}, `${x.numero}. ${x.descripcion} (${x.unidad})`, i); }),
+    h("label", {}, "Nota", h("input", { name: "nota", maxlength: 300 })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => verPedidoObra(p, v, alCambiar) }, "Volver"), h("button", { type: "submit" }, "Apuntar que ha llegado")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const recibido = {};
+    for (const [n, [i, x]] of cantidades) { const m = aMil(i.value); if (!Number.isFinite(m) || m < 0) throw new Error(`Lo que llegó de la línea ${n} no es una cantidad.`); if (m !== x.cantidad_mil) recibido[n] = m; }
+    verPedidoObra(await api("POST", `/api/pedidos-obra/${p.id}/recibir`, { albaran: valor(form, "albaran"), recibido: Object.keys(recibido).length ? recibido : null, nota: valor(form, "nota") || null }), v, alCambiar);
+    avisa("Material recibido.");
+  }));
+  abreDialogo(form);
+}
+
+function dialogoFacturaPedido(p, v, alCambiar) {
+  const llegadas = p.lineas.filter((x) => x.recibido_mil);
+  const costes = new Map(llegadas.map((x) => [x.numero, h("input", { inputmode: "decimal", size: 8, placeholder: "0,00" })]));
+  const form = h("form", { class: "dialogo-plan" }, h("h2", {}, `Factura del proveedor del pedido ${p.numero}`),
+    h("div", { class: "fila" }, h("label", {}, "Número", h("input", { name: "numero", maxlength: 60, required: true })), h("label", {}, "Fecha", h("input", { name: "fecha", type: "date", max: hoyISO(), value: hoyISO(), required: true }))),
+    h("p", { class: "tenue pequeno" }, "Precio por unidad sin IVA, como viene en la factura. Lo usará el coste real de la obra."),
+    llegadas.map((x) => h("label", {}, `${x.numero}. ${x.descripcion} · llegó ${cantidadTexto(x.recibido_mil)} ${x.unidad}`, costes.get(x.numero))),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => verPedidoObra(p, v, alCambiar) }, "Volver"), h("button", { type: "submit" }, "Apuntar la factura")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const c = {};
+    for (const [n, i] of costes) { const cent = aCent(i.value); if (!Number.isFinite(cent) || cent < 0) throw new Error(`Falta el coste de la línea ${n}.`); c[n] = cent; }
+    verPedidoObra(await api("POST", `/api/pedidos-obra/${p.id}/factura`, { numero: valor(form, "numero"), fecha: valor(form, "fecha"), costes: c }), v, alCambiar);
+    avisa("Factura del proveedor apuntada.");
+  }));
+  abreDialogo(form);
+}
+
+// Anular un parte o un pedido de obra (R4): ventana propia con el motivo, que queda guardado.
+function dialogoAnularObraDoc(titulo, texto, ruta, alHecho, alVolver) {
+  const form = h("form", {}, h("h2", {}, titulo), h("p", { class: "tenue" }, texto),
+    h("label", {}, "¿Por qué?", h("input", { name: "nota", required: true, minlength: 3, maxlength: 300 })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: alVolver }, "Volver"), h("button", { type: "submit", class: "peligro" }, "Anular")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    alHecho(await api("POST", ruta, { nota: valor(form, "nota") }));
+    avisa("Anulado.");
+  }));
+  abreDialogo(form);
+  form.elements.nota.focus();
 }

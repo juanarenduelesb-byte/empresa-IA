@@ -61,6 +61,8 @@ from . import (
     ocultas_taller,
     odontograma,
     orden_taller,
+    partes_obra,
+    pedidos_obra,
     perfiles,
     planes,
     presupuesto_obra,
@@ -662,6 +664,66 @@ class CobroCertificacion(_Entrada):
     pagos: list[PagoObra] = Field(min_length=1, max_length=5)
     aviso_aceptado: bool = False
     nota: str | None = Field(default=None, max_length=200)
+
+
+class ParteObra(_Entrada):
+    """Reformas (R4, RE3): parte de trabajo del día (lo hecho y las incidencias)."""
+    fecha: str | None = Field(default=None, max_length=10)
+    trabajo: str | None = Field(default=None, max_length=2000)
+    incidencias: str | None = Field(default=None, max_length=1000)
+
+
+class HorasParte(_Entrada):
+    horas_dec: int = Field(ge=1, le=240)  # décimas de hora: 5 = media hora
+    persona_id: int | None = None
+    operario: str | None = Field(default=None, max_length=120)
+    linea_id: int | None = None
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class FotoParte(_Entrada):
+    contenido_base64: str = Field(min_length=1, max_length=11_200_000)  # 8 MB en base64
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class CerrarParte(_Entrada):
+    firma_png_base64: str | None = Field(default=None, max_length=500_000)
+    firmante_nombre: str | None = Field(default=None, max_length=120)
+    autorizado: bool = False
+    sin_firma_motivo: str | None = Field(default=None, max_length=300)
+
+
+class AnularConMotivo(_Entrada):
+    nota: str = Field(max_length=300)
+
+
+class LineaPedidoObra(_Entrada):
+    descripcion: str = Field(max_length=200)
+    unidad: str = Field(max_length=12)
+    cantidad_mil: int = Field(ge=1, le=999_999_999)
+    referencia: str | None = Field(default=None, max_length=60)
+    linea_id: int | None = None
+
+
+class PedidoObra(_Entrada):
+    """Reformas (R4, RE3): pedido a un proveedor desde la obra."""
+    proveedor_id: int
+    lineas: list[LineaPedidoObra] = Field(min_length=1, max_length=40)
+    entrega: Literal["obra", "almacen"] = "obra"
+    entrega_prevista: str | None = Field(default=None, max_length=10)
+    nota: str | None = Field(default=None, max_length=500)
+
+
+class RecibirPedidoObra(_Entrada):
+    albaran: str = Field(max_length=60)
+    recibido: dict[int, int] | None = Field(default=None, max_length=40)  # número de línea → milésimas
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class FacturaPedidoObra(_Entrada):
+    numero: str = Field(max_length=60)
+    fecha: str = Field(max_length=10)
+    costes: dict[int, int] = Field(max_length=40)  # número de línea → céntimos por unidad, sin IVA
 
 
 class AceptarPresupuestoObra(_Entrada):
@@ -3682,6 +3744,179 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
         return {"documento": certificacion_obra.documento(conn, certificacion_id),
                 **_vista_certificaciones(conn, obra_id)}
+
+    # --- Reformas (R4, RE3): partes de trabajo diarios y pedidos a proveedores desde la obra ---
+    # Partes: todo el equipo los ve, los hace y los cierra con la firma del cliente (el jefe de obra es quien suele
+    # hacerlo; en el parte no hay importes). Anularlos, el dueño y la oficina. Pedidos: el jefe de obra pide y
+    # recibe con el albarán, sin ver costes; la factura del proveedor y sus costes, el dueño y la oficina; anular, ellos
+    # o quien lo pidió. Todo deja rastro en los accesos de la ficha del cliente.
+
+    def _parte_de(conn: sqlite3.Connection, parte_id: int) -> int:
+        return partes_obra.obra_de(conn, parte_id)
+
+    def _vista_parte(conn: sqlite3.Connection, parte_id: int, s: Sesion, cambia: bool = False) -> dict:
+        clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, _parte_de(conn, parte_id)),
+                                  "cambiar" if cambia else "ver")
+        return partes_obra.ver(conn, parte_id)
+
+    @app.get("/api/obras/{obra_id}/partes")
+    def ver_partes_obra(obra_id: int, s: Ses, conn: Conn):
+        modulo("obras")
+        clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "ver")
+        return partes_obra.de_obra(conn, obra_id, _hoy())
+
+    @app.post("/api/obras/{obra_id}/partes", status_code=201)
+    def nuevo_parte_obra(obra_id: int, datos: ParteObra, s: Ses, conn: Conn):
+        modulo("obras")
+        cliente_id = _obra_cliente(conn, obra_id)
+        with db.transaccion(conn):
+            pid = partes_obra.crear(conn, obra_id, s.persona_id, datos.trabajo, datos.fecha, datos.incidencias,
+                                    hoy=_hoy(), momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": pid, **partes_obra.ver(conn, pid)}
+
+    @app.get("/api/partes-obra/{parte_id}")
+    def ver_parte_obra(parte_id: int, s: Ses, conn: Conn):
+        modulo("obras")
+        return _vista_parte(conn, parte_id, s)
+
+    @app.patch("/api/partes-obra/{parte_id}")
+    def cambiar_parte_obra(parte_id: int, datos: ParteObra, s: Ses, conn: Conn):
+        modulo("obras")
+        partes_obra.cambiar(conn, parte_id, datos.trabajo, datos.incidencias)
+        return _vista_parte(conn, parte_id, s, True)
+
+    @app.post("/api/partes-obra/{parte_id}/horas", status_code=201)
+    def horas_parte_obra(parte_id: int, datos: HorasParte, s: Ses, conn: Conn):
+        modulo("obras")
+        partes_obra.anadir_horas(conn, parte_id, datos.horas_dec, datos.persona_id, datos.operario, datos.linea_id,
+                                 datos.nota)
+        return _vista_parte(conn, parte_id, s, True)
+
+    @app.delete("/api/partes-obra/horas/{horas_id}")
+    def quitar_horas_parte_obra(horas_id: int, s: Ses, conn: Conn):
+        modulo("obras")
+        f = conn.execute("SELECT parte_id FROM obra_parte_horas WHERE id = ?", (horas_id,)).fetchone()
+        if not f:
+            raise NoEncontrado(f"No existen esas horas ({horas_id}).")
+        partes_obra.quitar_horas(conn, horas_id)
+        return _vista_parte(conn, f["parte_id"], s, True)
+
+    @app.post("/api/partes-obra/{parte_id}/fotos", status_code=201)
+    def foto_parte_obra(parte_id: int, datos: FotoParte, s: Ses, conn: Conn):
+        modulo("obras")
+        partes_obra.anadir_foto(conn, carpeta(), parte_id, datos.contenido_base64, s.persona_id, datos.nota,
+                                momento=datetime.fromisoformat(_ahora()))
+        return _vista_parte(conn, parte_id, s, True)
+
+    @app.delete("/api/partes-obra/fotos/{foto_id}")
+    def quitar_foto_parte_obra(foto_id: int, s: Ses, conn: Conn):
+        modulo("obras")
+        f = conn.execute("SELECT parte_id FROM obra_parte_foto WHERE id = ?", (foto_id,)).fetchone()
+        if not f:
+            raise NoEncontrado(f"No existe la foto {foto_id}.")
+        partes_obra.quitar_foto(conn, foto_id)
+        return _vista_parte(conn, f["parte_id"], s, True)
+
+    @app.get("/api/partes-obra/fotos/{foto_id}")
+    def bajar_foto_parte_obra(foto_id: int, s: Ses, conn: Conn):
+        modulo("obras")
+        fila, datos = partes_obra.leer_foto(conn, carpeta(), foto_id)
+        clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, fila["obra_id"]), "ver")
+        return Response(datos, media_type=fila["mime"],
+                        headers={"Content-Disposition": f'inline; filename="parte-foto-{foto_id}"'})
+
+    @app.post("/api/partes-obra/{parte_id}/cerrar")
+    def cerrar_parte_obra(parte_id: int, datos: CerrarParte, s: Ses, conn: Conn):
+        modulo("obras")
+        partes_obra.cerrar(conn, parte_id, s.persona_id, datos.firma_png_base64, datos.firmante_nombre,
+                           datos.autorizado, datos.sin_firma_motivo, momento=datetime.fromisoformat(_ahora()))
+        return _vista_parte(conn, parte_id, s, True)
+
+    @app.post("/api/partes-obra/{parte_id}/anular")
+    def anular_parte_obra(parte_id: int, datos: AnularConMotivo, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        partes_obra.anular(conn, parte_id, s.persona_id, datos.nota, momento=datetime.fromisoformat(_ahora()))
+        return _vista_parte(conn, parte_id, s, True)
+
+    @app.get("/api/reformas/proveedores")
+    def ver_proveedores_obra(s: Ses, conn: Conn):
+        modulo("obras")
+        lista = recambios_taller.proveedores(conn)
+        if es_jefe_obra(s):  # para pedir le basta el nombre y el teléfono
+            lista = [{k: p[k] for k in ("id", "nombre", "telefono", "activo")} for p in lista]
+        return {"proveedores": lista}
+
+    @app.post("/api/reformas/proveedores", status_code=201)
+    def nuevo_proveedor_obra(datos: NuevoProveedor, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        pid = recambios_taller.crear_proveedor(conn, datos.nombre, s.persona_id, datos.nif, datos.telefono,
+                                               datos.email, datos.nota, momento=datetime.fromisoformat(_ahora()))
+        return {"id": pid, "proveedores": recambios_taller.proveedores(conn)}
+
+    @app.post("/api/reformas/proveedores/{proveedor_id}/activo")
+    def activar_proveedor_obra(proveedor_id: int, datos: ProveedorActivo, s: Ses, conn: Conn):
+        modulo("obras")
+        if s.rol != "admin":
+            raise Prohibido("Dar de baja o de alta un proveedor lo hace el dueño.")
+        recambios_taller.cambiar_proveedor(conn, proveedor_id, datos.activo)
+        return {"proveedores": recambios_taller.proveedores(conn)}
+
+    @app.get("/api/obras/{obra_id}/pedidos")
+    def ver_pedidos_obra(obra_id: int, s: Ses, conn: Conn):
+        modulo("obras")
+        clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "ver")
+        return pedidos_obra.de_obra(conn, obra_id, not es_jefe_obra(s))
+
+    @app.post("/api/obras/{obra_id}/pedidos", status_code=201)
+    def nuevo_pedido_obra(obra_id: int, datos: PedidoObra, s: Ses, conn: Conn):
+        modulo("obras")
+        cliente_id = _obra_cliente(conn, obra_id)
+        with db.transaccion(conn):
+            pid = pedidos_obra.pedir(conn, obra_id, datos.proveedor_id, s.persona_id,
+                                     [x.model_dump() for x in datos.lineas], datos.entrega, datos.entrega_prevista,
+                                     datos.nota, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": pid, **pedidos_obra.ver(conn, pid, not es_jefe_obra(s))}
+
+    def _cambia_pedido(conn: sqlite3.Connection, pedido_id: int, s: Sesion, hacer) -> dict:
+        obra_id = pedidos_obra.obra_de(conn, pedido_id)
+        with db.transaccion(conn):
+            hacer()
+            clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
+        return pedidos_obra.ver(conn, pedido_id, not es_jefe_obra(s))
+
+    @app.get("/api/pedidos-obra/{pedido_id}")
+    def ver_pedido_obra(pedido_id: int, s: Ses, conn: Conn):
+        modulo("obras")
+        clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, pedidos_obra.obra_de(conn, pedido_id)), "ver")
+        return pedidos_obra.ver(conn, pedido_id, not es_jefe_obra(s))
+
+    @app.post("/api/pedidos-obra/{pedido_id}/recibir")
+    def recibir_pedido_obra(pedido_id: int, datos: RecibirPedidoObra, s: Ses, conn: Conn):
+        modulo("obras")
+        return _cambia_pedido(conn, pedido_id, s, lambda: pedidos_obra.recibir(
+            conn, pedido_id, s.persona_id, datos.albaran, datos.recibido, datos.nota,
+            momento=datetime.fromisoformat(_ahora())))
+
+    @app.post("/api/pedidos-obra/{pedido_id}/factura")
+    def factura_pedido_obra(pedido_id: int, datos: FacturaPedidoObra, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        return _cambia_pedido(conn, pedido_id, s, lambda: pedidos_obra.apuntar_factura(
+            conn, pedido_id, s.persona_id, datos.numero, datos.fecha, datos.costes,
+            momento=datetime.fromisoformat(_ahora())))
+
+    @app.post("/api/pedidos-obra/{pedido_id}/anular")
+    def anular_pedido_obra(pedido_id: int, datos: AnularConMotivo, s: Ses, conn: Conn):
+        modulo("obras")
+        f = conn.execute("SELECT pedido_por FROM obra_pedido WHERE id = ?", (pedido_id,)).fetchone()
+        if f and s.rol not in ROLES_GESTION and f["pedido_por"] != s.persona_id:
+            raise Prohibido("Un pedido lo anulan el dueño, la oficina o quien lo pidió.")
+        return _cambia_pedido(conn, pedido_id, s, lambda: pedidos_obra.anular(
+            conn, pedido_id, s.persona_id, datos.nota, momento=datetime.fromisoformat(_ahora())))
 
     # --- Taller (T2, TA10): ficha del vehículo, dueños y kilómetros ---
     # Todo el equipo ve los vehículos, los da de alta, cambia sus datos y apunta kilómetros (el mecánico los lee

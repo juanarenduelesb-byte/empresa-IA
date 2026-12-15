@@ -1,65 +1,61 @@
 ---
 tipo: "mapa"
 comunidad: 10
-miembros: 41
-cohesion: 0.1
+miembros: 43
+cohesion: 0.24
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 10 · processes/examenes-puestos · Propuestas y Métricas
+# Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
 
-41 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
+43 nodos agrupados por el algoritmo de Louvain. Cohesión 0.24.
 
 ## Documentos
 
-- [[knowledge/agentes/prop|Propuestas]]
-- [[knowledge/agentes/kpi|Métricas]]
-- [[precedents/README|Biblioteca de precedentes]]
-- [[knowledge/procesos/automatizacion|Especialista en automatización]]
-- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
-- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
-- [[knowledge/procesos/metricas|Especialista en métricas]]
-- [[knowledge/plantillas/README|Plantillas]]
-- [[processes/examenes-puestos/kpi/salidas/c2-B|Tiempo de apertura en el piloto: informe de valor (borrador)]]
-- [[claude/habilidades/business-case|Caso de negocio]]
-- [[integrations/catalog/README|Catálogo de integraciones]]
-- [[processes/examenes-puestos/kpi/salidas/c1-B|Ficha de métrica: tiempo de apertura de siniestro (versión 0, borrador)]]
-- [[knowledge/glosario/README|Glosario]]
-- [[processes/examenes-puestos/kpi/salidas/c3-B|Caso de negocio del piloto: no uso los 45 minutos]]
-- [[knowledge/plantillas/ficha-kpi|KPI: <nombre>]]
-- [[processes/examenes-puestos/prop/salidas/c1-B|Propuesta de diagnóstico · Correduría Ejemplo]]
-- [[processes/examenes-puestos/kpi/salidas/c1-A|Ficha de métrica: tiempo de apertura de siniestro]]
-- [[processes/examenes-puestos/kpi/salidas/c2-A|Tiempo de apertura: piloto frente a línea base]]
-- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
-- [[processes/examenes-puestos/prop/salidas/c2-A|Caso de negocio del piloto: Correduría Ejemplo (borrador para Juan)]]
-- [[processes/examenes-puestos/prop/salidas/c2-B|Caso de negocio: piloto de apertura de siniestros en Correduría Ejemplo]]
-- [[processes/examenes-puestos/prop/salidas/c1-A|Propuesta de diagnóstico · Correduría Ejemplo (borrador para Álvaro)]]
-- [[processes/examenes-puestos/kpi/salidas/c3-A|Caso de negocio · Correduría Ejemplo (inventada) · Bloque de línea base y ahorro]]
-- [[claude/habilidades/ficha-metrica|Ficha de métrica]]
-- [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
-- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
-- [[claude/habilidades/linea-base|Línea base]]
-- [[knowledge/plantillas/ficha-conocimiento|Título]]
-- [[precedents/plantilla-precedente|<título>]]
-- [[knowledge/plantillas/ficha-investigacion|Investigación: <pregunta>]]
-
-## Especialistas
-
-- [[knowledge/procesos/automatizacion|Especialista en automatización]]
-- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
-- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
+- [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]]
+- [[docs/09-inventario-documental|Inventario documental]]
+- [[README|Varios — repositorio maestro]]
+- [[docs/fuentes/04_04_ejecucion_agentes|Ejecucion agentes]]
+- [[docs/fuentes/02_02_flujo_ceo|Flujo ceo]]
+- [[docs/fuentes/Marco_Integral_Legal_Ciberseguridad_IA_Espana_UE_2026-11-16|Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16]]
+- [[docs/fuentes/03_03_motor_conocimiento_obsidian|Motor conocimiento obsidian]]
+- [[docs/fuentes/06_06_calidad_gobierno|Calidad gobierno]]
+- [[docs/fuentes/09_09_comunicaciones_estados|Comunicaciones estados]]
+- [[docs/atlas/08-seguridad|08 · Seguridad, identidad y aislamiento de clientes]]
+- [[docs/atlas/12-ciclo-proyecto|12 · Ciclo de vida de un proyecto con cliente]]
+- [[docs/atlas/07-conocimiento|07 · Motor de conocimiento con Obsidian]]
+- [[docs/16-correcciones|Registro de correcciones a los documentos recibidos el 17/11/2026]]
+- [[docs/fuentes/05_05_seguridad_clientes|Seguridad clientes]]
+- [[docs/atlas/README|Atlas de diagramas]]
+- [[docs/fuentes/07_07_infraestructura_portabilidad|Infraestructura portabilidad]]
+- [[docs/fuentes/08_08_ciclo_vida_proyecto|Ciclo vida proyecto]]
+- [[docs/atlas/00-arquitectura|00 · Arquitectura del cerebro digital]]
+- [[docs/atlas/09-calidad|09 · Calidad, evaluación y aprobación humana]]
+- [[docs/atlas/05-gateway|05 · Puerta de herramientas]]
+- [[docs/atlas/16-estados|16 · Estados de un encargo]]
+- [[docs/atlas/02-flujo-ceo|02 · Flujo completo del CEO digital]]
+- [[docs/atlas/04-ejecucion|04 · Ejecución: motor de procesos, agentes y herramientas]]
+- [[docs/atlas/15-componentes|15 · Conversación entre componentes]]
+- [[docs/atlas/03-decisiones-ceo|03 · Las cinco decisiones del CEO]]
+- [[docs/atlas/01-organizacion|01 · Organización: modelo matricial]]
+- [[docs/atlas/14-incidentes|14 · Operación y respuesta a incidentes]]
+- [[docs/05-agentes-procesos-e-integraciones|Agentes, procesos e integraciones]]
+- [[docs/atlas/11-infraestructura|11 · Infraestructura, desarrollo y portabilidad]]
+- [[docs/14-reglas-del-ceo|Reglas del CEO digital]]
+- [[docs/atlas/10-cambios-modelos|10 · Cambios y elección de modelos de IA]]
+- [[docs/04-motor-de-conocimiento|Motor de conocimiento]]
+- [[docs/07-calidad-infraestructura-y-operacion|Calidad, infraestructura y operación]]
+- [[docs/01-vision-y-modelo-operativo|Visión y modelo operativo]]
+- [[docs/atlas/13-ciclo-dato|13 · Ciclo de vida de un dato]]
+- [[docs/11-cerebro-en-claude|Cerebro en Claude]]
+- [[governance/README|Gobierno, seguridad y legal]]
+- [[docs/02-arquitectura-general|Arquitectura general]]
+- [[docs/06-seguridad-y-gobierno|Seguridad, privacidad y gobierno]]
+- [[docs/atlas/06-fallos|06 · Fallos, reintentos y recuperación]]
+- [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
+- [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
 
 ## Habilidades
 
-- [[claude/habilidades/linea-base|Línea base]]
-- [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/DORA-CNMV|DORA-CNMV · Preguntas frecuentes sobre el Reglamento (UE) 2022/2554 (DORA)]]
-- [[knowledge/grafo/fuentes/OSS-N8N|OSS-N8N · n8n: Sustainable Use License]]
-- [[knowledge/grafo/fuentes/OSS-CAMUNDA|OSS-CAMUNDA · Camunda 8: licencia para Self-Managed]]
-- [[knowledge/grafo/fuentes/OSS-LANGFUSE|OSS-LANGFUSE · Langfuse (observabilidad de LLM)]]
-- [[knowledge/grafo/fuentes/OSS-TEMPORAL|OSS-TEMPORAL · Temporal (motor de ejecución duradera)]]
-- [[knowledge/grafo/fuentes/OSS-SPIFF|OSS-SPIFF · SpiffWorkflow (motor BPMN/DMN en Python)]]
+- [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]

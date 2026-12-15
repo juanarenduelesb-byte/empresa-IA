@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 144
+miembros: 146
 cohesion: 0.08
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones
 
-144 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+146 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
@@ -22,10 +22,10 @@ tags:
 - [[docs/informes/2026-12-05|Informe de la mañana · 05/12/2026]]
 - [[docs/24-base-de-datos|Base de datos (D-023, propuesta)]]
 - [[docs/informes/2026-11-28|Informe de la mañana · 28/11/2026]]
-- [[docs/informes/2026-12-07|Informe de la mañana · 07/12/2026]]
 - [[docs/informes/2026-11-29|Informe de la mañana · 29/11/2026]]
-- [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
 - [[docs/informes/2026-11-27|Informe de la mañana · 27/11/2026]]
+- [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
+- [[docs/informes/2026-12-07|Informe de la mañana · 07/12/2026]]
 - [[docs/31-identidad|Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a)]]
 - [[docs/23-plan-maestro|Plan maestro: la empresa completa, sin que se escape nada]]
 - [[docs/informes/2026-12-08|Informe de la mañana · 08/12/2026]]
@@ -37,8 +37,8 @@ tags:
 - [[servicios/oficios/alojamientos/README|Alojamientos]]
 - [[servicios/a-medida/README|Servicios a medida]]
 - [[servicios/hosteleria/README|Hostelería]]
-- [[docs/22-plan-hasta-febrero|Plan de trabajo diario · 26/11/2026 → 28/02/2027]]
 - [[servicios/01-por-donde-empezar|Por dónde empezar]]
+- [[docs/22-plan-hasta-febrero|Plan de trabajo diario · 26/11/2026 → 28/02/2027]]
 - [[servicios/oficios/taller/GUIA|Guía rápida: Taller]]
 - [[servicios/oficios/taller/README|Taller]]
 - [[governance/legal/borradores/05-matriz-aprobaciones|Matriz de aprobaciones · BORRADOR]]
@@ -46,34 +46,34 @@ tags:
 - [[docs/25-portal-interno|Portal interno: auditoría de la oficina y distribución propuesta (F1)]]
 - [[servicios/hosteleria/TERMINADO|Lista de terminado: Hostelería]]
 - [[servicios/README|Servicios: programas por sector]]
-- [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
 - [[docs/informes/2026-12-14|Informe de la mañana · 14/12/2026]]
+- [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
 - [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
 - [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
 - [[servicios/oficios/reformas/README|Reformas]]
 - [[docs/informes/README|Informes de la mañana]]
+- [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
 - [[servicios/oficios/alojamientos/normativa|Alojamientos: norma y formatos leídos (A0, 14/12/2026)]]
-- [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
 - [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
 - [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículos 9, 14, 15 y 16]]
-- [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
+- [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
 - [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
-- [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
+- [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
+- [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
 - [[docs/fuentes/aeat/README|VERI*FACTU: documentos oficiales y qué falta]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
-- [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
 - [[servicios/hosteleria/normativa|Normativa de Hostelería: lo leído y lo que falta]]
-- [[processes/versiones-instrucciones/README|Versiones de las instrucciones de los agentes (S4b)]]
-- [[docs/informes/2026-12-13|Informe de la mañana · 13/12/2026]]
-- [[servicios/clinicas-y-centros/dental/README|Dental]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
+- [[processes/versiones-instrucciones/README|Versiones de las instrucciones de los agentes (S4b)]]
 - [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
+- [[docs/informes/2026-12-13|Informe de la mañana · 13/12/2026]]
+- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
+- [[servicios/clinicas-y-centros/estetica/README|Estética]]
+- [[servicios/clinicas-y-centros/dental/README|Dental]]
 - [[processes/ceo-control-a/README|Banco del Control A: 25 encargos para el CEO limitado (C2)]]
 - [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
-- [[servicios/clinicas-y-centros/veterinaria/README|Veterinaria]]
 - [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
-- [[servicios/clinicas-y-centros/estetica/README|Estética]]
-- … y 17 más
+- … y 18 más
 
 ## Decisiones
 
@@ -87,10 +87,10 @@ tags:
 - [[knowledge/grafo/decisiones/D-023|D-023 · Base de datos real: PostgreSQL con RLS, auditoría inmutable y conocimiento con citas]]
 - [[knowledge/grafo/decisiones/D-025|D-025 · La oficina se organiza en siete secciones y se abre en Inicio]]
 - [[knowledge/grafo/decisiones/D-038|D-038 · Las referencias entre tablas de cliente exigen el mismo cliente en la propia base]]
+- [[knowledge/grafo/decisiones/D-052|D-052 · El programa de centros funcionará como VERI*FACTU (remitiendo a la AEAT)]]
 - [[knowledge/grafo/decisiones/D-049|D-049 · Validador de XML para la remesa SEPA]]
 - [[knowledge/grafo/decisiones/D-024|D-024 · Paquete de dominio de seguros con un archivo máquina como fuente de las reglas]]
 - [[knowledge/grafo/decisiones/D-043|D-043 · Envío real de los avisos por correo con el servidor del propio centro]]
-- [[knowledge/grafo/decisiones/D-052|D-052 · El programa de centros funcionará como VERI*FACTU (remitiendo a la AEAT)]]
 - [[knowledge/grafo/decisiones/D-054|D-054 · Hostelería como familia nueva y su lugar en el orden]]
 - [[knowledge/grafo/decisiones/D-028|D-028 · La oficina guarda en la API: identidad por token firmado y PyJWT]]
 - [[knowledge/grafo/decisiones/D-037|D-037 · Adaptador de modelos propio, con la biblioteca estándar y sin el SDK de Anthropic por ahora]]
@@ -102,6 +102,7 @@ tags:
 - [[knowledge/grafo/decisiones/D-022|D-022 · Trabajo nocturno de Claude con plan diario e informe de la mañana]]
 - [[knowledge/grafo/decisiones/D-039|D-039 · Carpeta negocio/ para los modelos financieros y el trabajo comercial, convertidos a texto para el cerebro]]
 - [[knowledge/grafo/decisiones/D-015|D-015 · Entregables en archivos reales, memoria y Google Drive en la oficina de agentes]]
+- [[knowledge/grafo/decisiones/D-010|D-010 · Diagramas como código]]
 - [[knowledge/grafo/decisiones/D-032|D-032 · La cartera de pólizas del cliente se guarda en su propia tabla]]
 - [[knowledge/grafo/decisiones/D-001|D-001 · Arquitectura orientada a procesos]]
 - [[knowledge/grafo/decisiones/D-020|D-020 · Seis puestos nuevos en la oficina: CFO, contabilidad, éxito de cliente, plataforma, diseño y cumplimiento]]

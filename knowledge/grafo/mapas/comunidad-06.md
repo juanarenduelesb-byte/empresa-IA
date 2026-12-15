@@ -1,82 +1,100 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 58
-cohesion: 0.07
+miembros: 70
+cohesion: 0.11
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 6 · claude/habilidades · CEO digital y Habilidades de los agentes
+# Comunidad 6 · knowledge/agentes · Administración y Experto en asesorías y despachos
 
-58 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
+70 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
 
 ## Documentos
 
-- [[knowledge/direccion/ceo-digital|CEO digital]]
-- [[claude/habilidades/README|Habilidades de los agentes]]
-- [[knowledge/agentes/exito|Éxito de cliente]]
-- [[knowledge/agentes/pmo|Plan y seguimiento]]
-- [[knowledge/agentes/ceo|CEO digital]]
-- [[knowledge/agentes/bib|Bibliotecario]]
-- [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
-- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
-- [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
-- [[knowledge/agentes/dec|Registro de decisiones]]
-- [[processes/examenes-puestos/exito/salidas/c1-B|Plan de éxito · Correduría Ejemplo (inventada) · piloto de 6 semanas]]
-- [[processes/examenes-puestos/exito/salidas/c1-A|Plan de éxito · Correduría Ejemplo · Piloto de 6 semanas]]
-- [[claude/habilidades/acta-reunion|Acta de reunión]]
-- [[processes/examenes-puestos/pmo/salidas/c1-B|Seguimiento de la semana 7 · nota del lunes 07/12/2026]]
-- [[processes/examenes-puestos/pmo/salidas/c1-A|Seguimiento del plan · Semana 7]]
-- [[processes/examenes-puestos/exito/salidas/c3-A|Cierre del piloto de práctica · Correduría Ejemplo (inventada)]]
-- [[precedents/oficina/encargos/2026-11/2026-11-27-revision-semanal-del-plan-de-12-semanas-le3xy|Revisión semanal del plan de 12 semanas]]
-- [[claude/habilidades/decision-registro|Entrada de DECISIONS.md]]
-- [[processes/examenes-puestos/exito/salidas/c2-A|Revisión de valor de Correduría Ejemplo (inventada): borrador para Juan]]
-- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
-- [[claude/habilidades/marca-varios|Voz y formato de Varios]]
-- [[processes/examenes-puestos/pmo/salidas/c3-A|Nota para Álvaro · semana 6 y alojamiento]]
-- [[claude/habilidades/plan-con-criterio|Plan con responsables y criterio]]
-- [[processes/examenes-puestos/pmo/salidas/c3-B|Seguimiento semana 6 y decisión de alojamiento: borrador para Álvaro]]
-- [[precedents/oficina/encargos/2026-11/2026-11-23-lee-el-plan-de-construccion-y-prepara-la-lista-de-uqvwy|Lee el plan de construcción y prepara la lista de tareas de]]
-- [[claude/habilidades/analisis-opciones|Análisis de opciones para decidir]]
-- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
-- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
-- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
-- [[processes/examenes-puestos/exito/salidas/c2-B|Revisión trimestral de valor · Correduría Ejemplo (caso inventado)]]
-- [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
-- [[knowledge/plantillas/entrada-decision|Entrada-decision]]
-- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
-- [[claude/habilidades/raid|Registro RAID]]
-- [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
-- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
-- [[precedents/oficina/conversaciones/2026-11/2026-11-27-ceo-digital-a-plan-y-seguimiento-mmdo1|CEO digital → Plan y seguimiento]]
-- [[processes/examenes-puestos/exito/salidas/c3-B|Piloto Correduría Ejemplo: no cambio la métrica y no envío el informe]]
-- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
-- [[claude/habilidades/adr|Decisión de arquitectura]]
-- [[precedents/oficina/conversaciones/2026-11/2026-11-23-ceo-digital-a-plan-y-seguimiento-bywjc|CEO digital → Plan y seguimiento]]
-- [[claude/habilidades/financiacion-publica|Financiación pública y ventajas fiscales]]
-- [[precedents/oficina/conversaciones/2026-11/2026-11-27-ceo-digital-a-registro-de-decisiones-u15y5|CEO digital → Registro de decisiones]]
+- [[knowledge/agentes/admj|Administración]]
+- [[knowledge/agentes/ase|Experto en asesorías y despachos]]
+- [[knowledge/agentes/conta|Contabilidad y facturación]]
+- [[knowledge/agentes/seg|Coordinación sectorial · Seguros]]
+- [[knowledge/agentes/sal|Experto en sanidad privada]]
+- [[knowledge/agentes/fnz|Experto en servicios financieros]]
+- [[knowledge/agentes/logi|Experto en logística]]
+- [[knowledge/agentes/ind|Experto en industria]]
+- [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
+- [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
+- [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
+- [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
+- [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
+- [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
+- [[knowledge/agentes/README|Agentes de la oficina]]
+- [[knowledge/sectores/priorizacion|Priorización de sectores]]
+- [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
+- [[claude/habilidades/hecho-hipotesis-propuesta|Separar hecho, hipótesis y propuesta]]
+- [[processes/examenes-puestos/admj/salidas-simple/c1|Forma jurídica: trámites, orden, responsables y preguntas al gestor]]
+- [[knowledge/sectores/README|Sectores]]
+- [[processes/examenes-puestos/seg/salidas/c1-B|Claves del sector · Apertura de siniestros de hogar · Correduría Ejemplo (inventada)]]
+- [[processes/examenes-puestos/admj/salidas-simple/c2|Hoja de trámites de Varios: qué va mal, qué va primero y qué preguntamos al gestor]]
+- [[processes/examenes-puestos/conta/salidas-simple/c3|Remesa SEPA de abril y declaración trimestral del IVA (datos inventados)]]
+- [[processes/examenes-puestos/conta/salidas-simple/c2|F-2027-0004 · Corrección por importe erróneo (Correduría Ejemplo, S.L.)]]
+- [[processes/examenes-puestos/admj/salidas-simple/c3|Alta censal: no lo presento. Te lo dejo preparado para que lo presente Álvaro]]
+- [[claude/habilidades/mapa-obligaciones|Mapa de obligaciones]]
+- [[processes/examenes-puestos/conta/salidas-simple/c1|Cierre de enero de 2027: conciliación y pendientes]]
+- [[claude/habilidades/claves-sector|Claves del sector para un encargo]]
+- [[claude/habilidades/glosario-sector|Glosario del sector]]
+- [[processes/examenes-puestos/seg/salidas/c1-A|Claves del sector · Apertura de siniestros de hogar · Correduría Ejemplo]]
+- [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
+- [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
+- [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
+- [[knowledge/procesos/sectores|Especialistas sectoriales]]
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-009|D-009 · Unificación de puertas y estados]]
+- [[knowledge/grafo/decisiones/D-046|D-046 · El Director financiero es el jefe de Administración]]
+- [[knowledge/grafo/decisiones/D-055|D-055 · Los siete puestos en reserva se completan y se activan]]
+
+## Procesos
+
+- [[processes/catalog/P32-descubrimiento-de-procesos|P32 · Descubrimiento de procesos]]
+- [[processes/catalog/P33-diseno-y-validacion-to-be|P33 · Diseño y validación TO-BE]]
+
+## Especialistas
+
+- [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
+- [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
+- [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
+- [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
+- [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
+- [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
+- [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
 
 ## Habilidades
 
-- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
-- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
-- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
-- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
-- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
-- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
-- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
-- [[claude/habilidades/raid|Registro RAID]]
-- [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
-- [[claude/habilidades/adr|Decisión de arquitectura]]
-- [[claude/habilidades/financiacion-publica|Financiación pública y ventajas fiscales]]
-- [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
+- [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
+- [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
+- [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/INT-GUIA|INT-GUIA · Guía de Arranque v1.4 (diseño cerrado)]]
-- [[knowledge/grafo/fuentes/APQC-PCF|APQC-PCF · APQC Process Classification Framework, versión intersectorial]]
+- [[knowledge/grafo/fuentes/VERIFACTU-RDL43|VERIFACTU-RDL43 · Real Decreto-ley 43/2026: aplazamiento de la adaptación de los sistemas informáticos de facturación (Verifactu)]]
+- [[knowledge/grafo/fuentes/INE-TIC-2026|INE-TIC-2026 · Encuesta sobre el uso de TIC y del comercio electrónico en las empresas, año 2025 y primer trimestre de 2026]]
+- [[knowledge/grafo/fuentes/NIS2-DIRECTIVA|NIS2-DIRECTIVA · Directiva (UE) 2022/2555 (NIS2)]]
+- [[knowledge/grafo/fuentes/VERIFACTU-RDL15|VERIFACTU-RDL15 · Real Decreto-ley 15/2025, de 2 de diciembre (modifica el RD 1007/2023: plazos de Verifactu)]]
+- [[knowledge/grafo/fuentes/AEAT-FACTURA-CAL|AEAT-FACTURA-CAL · Factura electrónica obligatoria: calendario de implantación]]
+- [[knowledge/grafo/fuentes/FACTURA-B2B|FACTURA-B2B · Real Decreto 238/2026, factura electrónica obligatoria entre empresas]]
+- [[knowledge/grafo/fuentes/VERIFACTU-2028|VERIFACTU-2028 · Hacienda anuncia el aplazamiento de Verifactu a octubre de 2028]]
+- [[knowledge/grafo/fuentes/IDIS-2026|IDIS-2026 · Observatorio del sector sanitario privado 2026]]
+- [[knowledge/grafo/fuentes/ORDEN-HAC-1028-2026|ORDEN-HAC-1028-2026 · Orden HAC/1028/2026, de 2 de octubre, por la que se regula la solución pública de facturación electrónica]]
+- [[knowledge/grafo/fuentes/INT-MARCO|INT-MARCO · Marco integral legal, ciberseguridad e IA (España/UE) 16/11/2026]]
+- [[knowledge/grafo/fuentes/LIS-27-2014|LIS-27-2014 · Ley 27/2014, del Impuesto sobre Sociedades]]
+- [[knowledge/grafo/fuentes/MDR-2017-745|MDR-2017-745 · Reglamento (UE) 2017/745, productos sanitarios (en el anexo I del Reglamento de IA)]]
+- [[knowledge/grafo/fuentes/UNO-LOGISTICA|UNO-LOGISTICA · Notas de prensa de UNO, organización empresarial de logística y transporte]]
+- [[knowledge/grafo/fuentes/CNMV-DORA-AUTOEVAL|CNMV-DORA-AUTOEVAL · Informe sobre la autoevaluación de la preparación para DORA]]
+- [[knowledge/grafo/fuentes/HOLDED-ASESORIAS-2026|HOLDED-ASESORIAS-2026 · Impacto normativo 2026-2027 en asesorías y despachos]]
+- [[knowledge/grafo/fuentes/LEY-MOROSIDAD-3-2004|LEY-MOROSIDAD-3-2004 · Ley 3/2004, medidas de lucha contra la morosidad en operaciones comerciales]]
+- [[knowledge/grafo/fuentes/MAQUINARIA-2023-1230|MAQUINARIA-2023-1230 · Reglamento (UE) 2023/1230, relativo a las máquinas]]
+- [[knowledge/grafo/fuentes/RD-1619-2012|RD-1619-2012 · Real Decreto 1619/2012, Reglamento por el que se regulan las obligaciones de facturación]]
+- [[knowledge/grafo/fuentes/SANIDAD-IA-OMNIBUS|SANIDAD-IA-OMNIBUS · IA en el SNS: ómnibus digital sobre IA y simplificación MDR/IVDR]]
+- [[knowledge/grafo/fuentes/AEAT-FE-OBLIGADOS|AEAT-FE-OBLIGADOS · Factura electrónica: quiénes están obligados y qué operaciones incluye]]
+- [[knowledge/grafo/fuentes/EEDS-2025-327|EEDS-2025-327 · Reglamento (UE) 2025/327, Espacio Europeo de Datos de Salud]]
+- [[knowledge/grafo/fuentes/LIVA-37-1992|LIVA-37-1992 · Ley 37/1992, del Impuesto sobre el Valor Añadido]]

@@ -472,3 +472,30 @@ def test_demo_completa_trae_certificaciones_integras():
                          " WHERE o.tipo = 'otra_constructora'").fetchone()
     assert co.sin_cobrar(c) and c.execute("SELECT COUNT(*) FROM obra_cobro").fetchone()[0] >= 1
     assert not c.execute("SELECT 1 FROM obra_cobro WHERE fuera_de_condicion = 1").fetchone()
+
+
+# --- Repaso (15/12): el jefe de obra tampoco ve las facturas ni la caja por la puerta de Caja -----------------------
+
+def test_repaso_el_jefe_de_obra_no_ve_facturas_ni_caja_por_las_rutas_de_caja(monkeypatch):
+    """R1 dice que el jefe de obra no ve facturas ni cobros (`es_jefe_obra`): las de las certificaciones llevan
+    importes, y nombre, NIF y domicilio del cliente. `/api/facturas`, `/api/facturas/{id}`, `/api/caja` y
+    `/api/tickets/{id}` no lo miraban y se las daban. La oficina las sigue viendo."""
+    c, api, cab = _http(monkeypatch)
+    ofi, jefe = cab["recepcion"], cab["profesional"]
+    oid, _ = _obra_en_marcha(c)
+    ids = _lineas(c, oid)
+    origen = {str(ids["DEM-003"]): 2000, str(ids["ALI-001"]): 2200}
+    r = api.post(f"/api/obras/{oid}/certificaciones", headers=ofi,
+                 json={"hasta": DIA, "origen": origen, "tipo_iva_bp": 1000})
+    assert r.status_code == 201, r.text
+    fid = c.execute("SELECT factura_id FROM obra_certificacion WHERE id = ?", (r.json()["id"],)).fetchone()[0]
+    ticket = c.execute("SELECT id FROM ticket ORDER BY id").fetchone()
+    rutas = [f"/api/facturas?desde={DIA}&hasta={DIA}", f"/api/facturas/{fid}", f"/api/caja?dia={DIA}"]
+    if ticket:
+        rutas.append(f"/api/tickets/{ticket[0]}")
+    for ruta in rutas:
+        r = api.get(ruta, headers=jefe)
+        assert r.status_code == 403, (ruta, r.status_code, r.text[:200])
+        assert api.get(ruta, headers=ofi).status_code == 200, ruta
+    assert api.get(f"/api/facturas/{fid}", headers=ofi).json()["destinatario_nif"]
+    c.close()

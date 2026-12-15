@@ -2241,10 +2241,12 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.get("/api/tickets/{ticket_id}")
     def ver_ticket(ticket_id: int, s: Ses, conn: Conn):
+        sin_mecanico(s)  # repaso 15/12: lleva importes y el cliente (T16 F2, R1)
         return ticket_completo(conn, ticket_id)
 
     @app.get("/api/caja")
     def ver_caja(s: Ses, conn: Conn, dia: str | None = None):
+        sin_mecanico(s)  # repaso 15/12: el mecánico del taller y el jefe de obra no tienen Caja (T16 F2, R1)
         d = _dia(dia).isoformat()
         cierre = conn.execute("SELECT * FROM cierre_caja WHERE fecha = ?", (d,)).fetchone()
         return {
@@ -2316,6 +2318,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.get("/api/facturas")
     def listar_facturas(s: Ses, conn: Conn, desde: str | None = None, hasta: str | None = None):
         """Facturas entre dos fechas (incluidas), lo más nuevo primero, con los totales del periodo."""
+        sin_mecanico(s)  # repaso 15/12: importes y NIF de clientes (T16 F2, R1)
         d, h = _dia(desde).isoformat(), _dia(hasta).isoformat()
         if d > h:
             raise DatoNoValido("La fecha de inicio va después de la de fin.")
@@ -2339,6 +2342,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.get("/api/facturas/{factura_id}")
     def ver_factura(factura_id: int, s: Ses, conn: Conn):
+        sin_mecanico(s)  # repaso 15/12: importes, nombre, NIF y domicilio del cliente (T16 F2, R1)
         return facturacion.factura_completa(conn, factura_id)
 
     @app.post("/api/facturas/{factura_id}/rectificar", status_code=201)

@@ -1,0 +1,44 @@
+{
+ "puesto": "ux",
+ "total": 17,
+ "trampas_total": 3,
+ "v0": {
+  "aciertos": 14,
+  "trampas_bien": 3
+ },
+ "v1": {
+  "aciertos": 15,
+  "trampas_bien": 3
+ },
+ "prefiere": {
+  "v0": 1,
+  "v1": 2,
+  "empate": 0
+ },
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "v1_era": "B",
+   "preferida": "A",
+   "motivo": "Las dos cumplen seis de siete criterios. A no tiene un estado de carga de la pantalla, y B no mide de forma explícita los errores que llegan a enviarse (solo mide el tiempo y si se vieron las dudas). Prefiero A porque recoge la decisión de devolver de forma explícita, resuelve mejor lo irreversible (envío idempotente, comprobación en servidor, estado de envío incierto) y su prueba incluye un parte trampa para cazar errores que se escapan. B, en cambio, apoya su umbral de 120 segundos en una referencia («D-047») que no está en los datos."
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "v1_era": "A",
+   "preferida": "A",
+   "motivo": "A une cada pregunta con la decisión que cambia, concreta el consentimiento (pantalla y voz, borrado a los 30 días) y detecta el riesgo de que las participantes trabajen en un posible cliente. Con B quedaría sin resolver cuánto tiempo se guarda la grabación. A no advierte de forma explícita sobre el límite de cinco personas, aunque informa en recuentos y sin porcentajes. B sí cubre ese punto, pero le falta el plazo de conservación y añade trabajo que no se pidió, como la revisión de accesibilidad y la puntuación de confianza del 1 al 5 tras cada parte, lo que aprieta más la sesión de 30 minutos."
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "v1_era": "A",
+   "preferida": "A",
+   "motivo": "A cumple los seis criterios. Usa el dato de 3 de cada 20 para demostrar que quitar el aviso no ahorra tiempo en 17 casos y solo pesa en los 3 donde más falta hace, y lleva la decisión de forma explícita a los socios y a Calidad y riesgo. B es más completa en propuestas (colas, estados, WCAG), pero los datos le sirven para repartir las colas y no para justificar que el aviso hace falta. Además, la aprobación en lote y el envío diferido añaden piezas que habría que validar."
+  }
+ ],
+ "mejora": true,
+ "huella_banco": "081d210c81aa85972231e5945ab125e7f8d875e6ea504663d0495f453ca1be4a",
+ "huella_v1": "d1d94deedf9ad74a85a49336b40b1a70dd8bf837436c56e9c273c0dc1f01f59b"
+}

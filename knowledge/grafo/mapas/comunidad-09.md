@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 9
-miembros: 48
-cohesion: 0.09
+miembros: 50
+cohesion: 0.08
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 9 · processes/examenes-puestos · Director financiero y P29 · Gestión de costes y capacidad
 
-48 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+50 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
@@ -26,6 +26,7 @@ tags:
 - [[negocio/_texto/knowledge/administracion-finanzas/hojas/precio-y-caja.xlsx|precio-y-caja.xlsx]]
 - [[knowledge/agentes/fin|Costes]]
 - [[processes/examenes-puestos/cfo/salidas/c1-A|Margen del diagnóstico · Correduría Ejemplo (caso inventado)]]
+- [[processes/examenes-puestos/ia/salidas/c1-A|Informe de evaluación: instrucciones de extracción del parte, versión nueva frente a la anterior]]
 - [[knowledge/administracion-finanzas/README|Administración y finanzas]]
 - [[processes/examenes-puestos/ia/salidas/c2-B|Clasificación de mensajes de siniestros: ¿cambiamos al modelo barato?]]
 - [[processes/examenes-puestos/ia/salidas/c2-A|Modelo para clasificar mensajes de siniestros]]
@@ -34,6 +35,7 @@ tags:
 - [[negocio/finanzas/README|Finanzas]]
 - [[processes/examenes-puestos/cfo/salidas/c3-A|Factura del proveedor de modelos (noviembre): no la pago ni la imputo a Correduría Ejemplo]]
 - [[negocio/plantillas/ficha|Nombre del modelo o documento]]
+- [[processes/examenes-puestos/ia/salidas/c1-B|Instrucciones de extracción del parte: versión nueva frente a la anterior]]
 - [[processes/runbooks/coste-anomalo|Coste anómalo]]
 - [[claude/habilidades/coste-unitario|Coste unitario]]
 - [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]

@@ -11,32 +11,32 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Comunidades
 
 - [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones]] (146 nodos)
-- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y Índice del conocimiento de Varios]] (124 nodos)
-- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · processes/examenes-puestos · Registro de fuentes y Legal y privacidad]] (96 nodos)
-- [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · processes/examenes-puestos · D-011 · Construir primero, clientes desde el 15/02/2027 y Fase 1 · Mejoras y examen a ciegas de los puestos]] (87 nodos)
-- [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · claude/habilidades · Habilidades de los agentes y Éxito de cliente]] (84 nodos)
+- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y Índice del conocimiento de Varios]] (136 nodos)
+- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · processes/examenes-puestos · Registro de fuentes y Legal y privacidad]] (97 nodos)
+- [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · processes/examenes-puestos · D-011 · Construir primero, clientes desde el 15/02/2027 y Fase 1 · Mejoras y examen a ciegas de los puestos]] (86 nodos)
+- [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · claude/habilidades · Habilidades de los agentes y Éxito de cliente]] (78 nodos)
 - [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (72 nodos)
 - [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · knowledge/agentes · Administración y Experto en asesorías y despachos]] (70 nodos)
 - [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros]] (54 nodos)
-- [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · processes/examenes-puestos · Backend y Integraciones]] (50 nodos)
-- [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · processes/examenes-puestos · Director financiero y P29 · Gestión de costes y capacidad]] (48 nodos)
-- [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental]] (43 nodos)
-- [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación]] (37 nodos)
+- [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · processes/examenes-puestos · Backend y Integraciones]] (52 nodos)
+- [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · processes/examenes-puestos · Director financiero y P29 · Gestión de costes y capacidad]] (50 nodos)
+- [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental]] (44 nodos)
+- [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación]] (42 nodos)
 - [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)]] (27 nodos)
 - [[knowledge/grafo/mapas/comunidad-13|Comunidad 13 · processes/examenes-puestos · Arquitecto de procesos y Arquitecto de procesos]] (27 nodos)
-- [[knowledge/grafo/mapas/comunidad-14|Comunidad 14 · processes/examenes-puestos · IA y evaluación y Arquitecto de datos e IA]] (21 nodos)
-- [[knowledge/grafo/mapas/comunidad-15|Comunidad 15 · negocio/comercial · Estudios y Obsidian: el cerebro abierto en tu equipo]] (19 nodos)
-- [[knowledge/grafo/mapas/comunidad-16|Comunidad 16 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)]] (19 nodos)
+- [[knowledge/grafo/mapas/comunidad-14|Comunidad 14 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)]] (19 nodos)
+- [[knowledge/grafo/mapas/comunidad-15|Comunidad 15 · negocio/comercial · Estudios y Obsidian: el cerebro abierto en tu equipo]] (18 nodos)
+- [[knowledge/grafo/mapas/comunidad-16|Comunidad 16 · knowledge/plantillas · Plantillas y Entrega del Bibliotecario · Condiciones generales «Hogar Plus» (inventadas)]] (7 nodos)
 
 ## Nodos centrales
 
 - [[knowledge/fuentes/registro|Registro de fuentes]] · 286 vecinos
 - [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 239 vecinos
-- [[DECISIONS|Registro de decisiones]] · 209 vecinos
+- [[DECISIONS|Registro de decisiones]] · 210 vecinos
 - L2 (puerta técnica) · 132 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · 127 vecinos
 - [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · 126 vecinos
-- [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · 102 vecinos
+- [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · 103 vecinos
 - [[knowledge/estudios/README|Estudios]] · 88 vecinos
 - [[processes/catalog/README|Catálogo de procesos P01–P38]] · 85 vecinos
 - [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · 84 vecinos
@@ -57,16 +57,16 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · conecta las comunidades 0, 2, 3, 4, 6, 8
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · conecta las comunidades 0, 1, 2, 4, 6, 7
 - [[knowledge/agentes/proj|Arquitecto de procesos]] · conecta las comunidades 0, 1, 2, 3, 4, 5
-- [[knowledge/estudios/README|Estudios]] · conecta las comunidades 0, 1, 2, 3, 4, 6
+- [[knowledge/agentes/ingj|Arquitecto técnico]] · conecta las comunidades 0, 1, 2, 3, 4, 5
 
 ## Preguntas abiertas
 
 - ¿Por qué «Registro de fuentes» conecta la comunidad 2 con las comunidades 0, 1, 3, 4?  
-  Intermediación alta (0.077): es un puente entre temas.
+  Intermediación alta (0.072): es un puente entre temas.
 - ¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?  
-  Intermediación alta (0.046): es un puente entre temas.
+  Intermediación alta (0.047): es un puente entre temas.
 - ¿Por qué «Registro de decisiones» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?  
-  Intermediación alta (0.034): es un puente entre temas.
+  Intermediación alta (0.037): es un puente entre temas.
 - ¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 38 secciones.  
   Una decisión en propuesta que ya sostiene mucho contenido.
 - ¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.  

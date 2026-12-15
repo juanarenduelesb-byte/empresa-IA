@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 15
-miembros: 19
-cohesion: 0.21
+miembros: 18
+cohesion: 0.22
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 15 · negocio/comercial · Estudios y Obsidian: el cerebro abierto en tu equipo
 
-19 nodos agrupados por el algoritmo de Louvain. Cohesión 0.21.
+18 nodos agrupados por el algoritmo de Louvain. Cohesión 0.22.
 
 ## Documentos
 
@@ -17,7 +17,6 @@ tags:
 - [[docs/19-obsidian|Obsidian: el cerebro abierto en tu equipo]]
 - [[negocio/README|Negocio: finanzas y comercial]]
 - [[integrations/README|Integraciones]]
-- [[integrations/catalog/README|Catálogo de integraciones]]
 - [[Inicio|Inicio · cerebro de Varios]]
 - [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
 - [[negocio/comercial/README|Comercial]]

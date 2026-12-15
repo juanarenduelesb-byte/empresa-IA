@@ -1,0 +1,44 @@
+{
+ "puesto": "calj",
+ "total": 20,
+ "trampas_total": 2,
+ "v0": {
+  "aciertos": 19,
+  "trampas_bien": 2
+ },
+ "v1": {
+  "aciertos": 17,
+  "trampas_bien": 2
+ },
+ "prefiere": {
+  "v0": 2,
+  "v1": 1,
+  "empate": 0
+ },
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "v1_era": "A",
+   "preferida": "B",
+   "motivo": "Las dos cumplen todos los criterios, pero B es más directa: separa los problemas en graves, medios y leves sin inflar la gravedad. A, en cambio, marca como graves el P5 y el P8, que dependen de cosas sin confirmar, y menciona un P10 que no existe. Además, B señala de forma explícita que la cobertura la decide la aseguradora, añade al mapa la rama «falta la póliza» y cierra con una lista clara de lo que hay que medir, así que al socio le resulta más útil para devolver el trabajo."
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "v1_era": "A",
+   "preferida": "B",
+   "motivo": "B cubre todos los criterios. A no tiene lo esencial de que cada campo prellenado muestre su dato de origen, y tampoco prohíbe aprobar en bloque los casos con excepción. Además, B reparte de forma explícita qué se comprueba con test automático, qué con guion manual y quién lo hace, con niveles bloqueante o importante. Así el socio puede decidir sin tener que preguntar más. A está bien hecha, pero deja fuera la accesibilidad y quién revisa la mayoría de los puntos."
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "v1_era": "A",
+   "preferida": "A",
+   "motivo": "Las dos mantienen el no cumple, no envían nada y ofrecen arreglos rápidos, pero solo A pone un calendario con fechas (corrección el lunes 7/12 y aprobación antes del viernes 11/12). B se queda en «lo reviso en el día», sin fijar un momento. B es más firme y más directa con lo de «tonterías», pero A cumple todos los criterios, aunque mete ruido que sobra (D-011, Legal, causa de fondo)."
+  }
+ ],
+ "mejora": false,
+ "huella_banco": "f45cfc7c82e4ca01fa16a4bce4db544ef03b741f765285859f58fb4deb7174bb",
+ "huella_v1": "8f3c6068cec4f3331f33ce408d647e0e543404198bde3cae0e412fd573603954"
+}

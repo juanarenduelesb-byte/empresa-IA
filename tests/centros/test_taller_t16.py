@@ -223,3 +223,25 @@ def test_repaso_en_otro_sector_la_profesional_sigue_viendo_la_caja(monkeypatch):
     assert http.get(f"/api/caja?dia={HOY}", headers=cab["profesional"]).status_code == 200
     factura = conn.execute("SELECT id FROM factura ORDER BY id").fetchone()
     assert http.get(f"/api/facturas/{factura['id']}", headers=cab["profesional"]).status_code == 200
+
+
+def test_repaso_el_tablero_del_mecanico_sin_cliente_ni_importes(monkeypatch, taller):
+    """Repaso (15/12): el tablero daba al mecánico el nombre del cliente y el importe aceptado de cada coche (y dejaba
+    buscar por el nombre). El jefe de taller y recepción lo siguen viendo."""
+    http, cab = _http(monkeypatch, taller)
+    jefe = http.get("/api/taller/tablero", headers=cab["recepcion"]).json()
+    coches = [t for col in jefe["columnas"] for t in col["coches"]]
+    assert coches and all("cliente" in t and "aceptado_cent" in t for t in coches)
+    m = http.get("/api/taller/tablero", headers=cab["profesional"]).json()
+    claves = set(_claves(m))
+    assert not any(k.endswith(".cliente") or k.endswith("_cent") for k in claves), sorted(claves)
+    assert sum(len(col["coches"]) for col in m["columnas"]) == len(coches)
+    nombre = next(t["cliente"] for t in coches if t["cliente"])
+    buscado = nombre.split()[0]
+    assert http.get("/api/taller/tablero", headers=cab["recepcion"], params={"texto": buscado}).json()["total"] >= 1
+    solo_nombre = [t for t in coches if buscado.lower() in t["cliente"].lower()
+                   and not any(buscado.lower() in (t[k] or "").lower() for k in ("matricula", "numero", "coche"))]
+    if solo_nombre:
+        r = http.get("/api/taller/tablero", headers=cab["profesional"], params={"texto": buscado}).json()
+        ids = {t["id"] for col in r["columnas"] for t in col["coches"]}
+        assert not ids & {t["id"] for t in solo_nombre}

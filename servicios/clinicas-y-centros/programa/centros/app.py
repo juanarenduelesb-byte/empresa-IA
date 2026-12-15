@@ -4417,7 +4417,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             if not responsable.isdigit():
                 raise DatoNoValido("Elige a quién filtrar: una persona, «sin nadie» o todos.")
             quien = int(responsable)
-        return tablero_taller.tablero(conn, datetime.fromisoformat(_ahora()), quien, texto, retraso, dias)
+        return tablero_taller.tablero(conn, datetime.fromisoformat(_ahora()), quien, texto, retraso, dias,
+                                      sin_cliente=es_mecanico_taller(s))
 
     @app.post("/api/ordenes/{orden_id}/responsable")
     def asignar_orden(orden_id: int, datos: ResponsableOrden, s: Ses, conn: Conn):

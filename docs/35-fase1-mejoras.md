@@ -133,7 +133,7 @@ Juan aprobó la propuesta de [docs/36](36-examen-puestos.md): 18 puestos activad
 - La repetición es con el **examen simple** frente a los mismos casos y **no es ciega** (las fichas ya conocen el informe): se dice en docs/36. `nota_examen_puesto` hoy no admite `resultado.json` y `resultado-simple.json` a la vez: haz que la repetición se guarde aparte (por ejemplo, `resultado-repeticion.json`) y que la versión nueva tome esa nota, con su prueba, sin borrar ni cambiar el `resultado.json` del examen a ciegas.
 - Ninguna versión retocada se activa: lo decide Juan.
 
-- [ ] Z1 · Retoque de `int` y `leg` (1 tanda): ficha, `revision` sin cambiar, versión propuesta, `comprobar.sh` en verde.
+- [~] (en curso, 16/12 00:48) Z1 · Retoque de `int` y `leg` (1 tanda): ficha, `revision` sin cambiar, versión propuesta, `comprobar.sh` en verde.
 - [ ] Z2 · Retoque de `pros` y `calj` (1 tanda), igual.
 - [ ] Z3 · Repetición simple de los cuatro (depende de Z1 y Z2, y de Y2): salidas con un subagente por caso (mensaje del §4.2), corrector como Y8, nota en la versión nueva y apartado «Retoques» en docs/36 con antes y después por criterio.
 

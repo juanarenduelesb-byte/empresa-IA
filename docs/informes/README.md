@@ -4,6 +4,7 @@ Uno por noche de trabajo, con el formato de [22-plan-hasta-febrero.md](../22-pla
 
 | Fecha | Informe |
 |---|---|
+| 15/12/2026 | [Noche 12: Reformas I 6 de 6 (RE1 a RE7: 4 ✔, 3 ✘) y Alojamientos I 4 de 5, sin pantalla (AL1 a AL6: 5 ◐, 1 ✘)](2026-12-15.md) |
 | 14/12/2026 | [Noches 10 y 11: Taller III y auditoría 7 de 7 (TA1 a TA16: 12 ✔, 4 ◐, 0 ✘) y lecturas de Hostelería L1](2026-12-14.md) |
 | 13/12/2026 | [Noche 9: Taller II 5 de 5 (TA1 a TA16: 6 ✔, 6 ◐, 4 ✘), ventas V2 a V4 y Hostelería H1 a H3 sin construir](2026-12-13.md) |
 | 12/12/2026 | [Noche 8: Taller I 4 de 5 (T5 sin empezar) y kit de primera conversación](2026-12-12.md) |

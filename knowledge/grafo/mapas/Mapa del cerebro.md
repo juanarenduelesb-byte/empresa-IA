@@ -11,8 +11,8 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Comunidades
 
 - [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (101 nodos)
-- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · knowledge/sectores · Registro de fuentes y Legal y privacidad]] (101 nodos)
-- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (86 nodos)
+- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (101 nodos)
+- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (87 nodos)
 - [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · claude/habilidades · CEO digital y Habilidades de los agentes]] (82 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (79 nodos)
 - [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · knowledge/agentes · Director financiero y Experto en asesorías, gestorías y despachos]] (79 nodos)
@@ -28,7 +28,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Nodos centrales
 
 - [[knowledge/fuentes/registro|Registro de fuentes]] · 277 vecinos
-- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 237 vecinos
+- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 238 vecinos
 - [[DECISIONS|Registro de decisiones]] · 201 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · 125 vecinos
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · 102 vecinos
@@ -50,20 +50,20 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[DECISIONS|Registro de decisiones]] · conecta las comunidades 1, 2, 3, 5, 6, 7
 - [[claude/habilidades/README|Habilidades de los agentes]] · conecta las comunidades 0, 1, 2, 4, 5, 6
 - L2 (puerta técnica) · conecta las comunidades 0, 1, 2, 3, 5, 6
-- [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · conecta las comunidades 0, 1, 2, 3, 6, 7
-- [[knowledge/INDEX|Índice del conocimiento de Varios]] · conecta las comunidades 0, 1, 2, 3, 5, 6
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · conecta las comunidades 1, 2, 3, 5, 6, 7
-- [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · conecta las comunidades 0, 1, 2, 3, 6, 7
+- [[knowledge/INDEX|Índice del conocimiento de Varios]] · conecta las comunidades 0, 1, 2, 3, 5, 6
+- [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · conecta las comunidades 0, 1, 2, 3, 6, 7
 - [[knowledge/estudios/README|Estudios]] · conecta las comunidades 0, 1, 2, 3, 5, 6
+- [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · conecta las comunidades 0, 1, 2, 3, 6, 7
 
 ## Preguntas abiertas
 
 - ¿Por qué «Registro de fuentes» conecta la comunidad 1 con las comunidades 0, 2, 3, 5?  
-  Intermediación alta (0.128): es un puente entre temas.
+  Intermediación alta (0.13): es un puente entre temas.
 - ¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 2 con las comunidades 0, 1, 3, 5?  
-  Intermediación alta (0.082): es un puente entre temas.
+  Intermediación alta (0.078): es un puente entre temas.
 - ¿Por qué «Registro de decisiones» conecta la comunidad 0 con las comunidades 1, 2, 3, 5?  
-  Intermediación alta (0.06): es un puente entre temas.
+  Intermediación alta (0.058): es un puente entre temas.
 - ¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.  
   Una decisión en propuesta que ya sostiene mucho contenido.
 - ¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 26 secciones.  
@@ -76,5 +76,5 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
   Tratan lo mismo (relación INFERIDA 0.85) pero no se citan.
 - ¿Siguen vigentes D-008, D-055? Ningún documento las cita.  
   Decisiones que nadie menciona.
-- ¿Qué es D-044? Se menciona 18 veces pero no existe en el registro.  
+- ¿Qué es D-044? Se menciona 19 veces pero no existe en el registro.  
   Referencia rota.

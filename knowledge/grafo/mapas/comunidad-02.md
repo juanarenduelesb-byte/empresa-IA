@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 86
+miembros: 87
 cohesion: 0.16
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-86 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
+87 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
 
 ## Documentos
 
@@ -33,23 +33,24 @@ tags:
 - [[servicios/oficios/taller/README|Taller]]
 - [[servicios/oficios/taller/AUDITORIA|Auditoría del Taller (T15, 14/12/2026)]]
 - [[servicios/hosteleria/TERMINADO|Lista de terminado: Hostelería]]
-- [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
-- [[servicios/README|Servicios: programas por sector]]
+- [[docs/informes/2026-12-15|Informe de la mañana · 15/12/2026]]
 - [[docs/informes/2026-12-14|Informe de la mañana · 14/12/2026]]
 - [[servicios/oficios/reformas/README|Reformas]]
-- [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
 - [[docs/informes/README|Informes de la mañana]]
+- [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
+- [[servicios/README|Servicios: programas por sector]]
 - [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
+- [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
 - [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
 - [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículos 9, 14, 15 y 16]]
-- [[servicios/oficios/alojamientos/normativa|Alojamientos: norma y formatos leídos (A0, 14/12/2026)]]
 - [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
 - [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
+- [[servicios/oficios/alojamientos/normativa|Alojamientos: norma y formatos leídos (A0, 14/12/2026)]]
 - [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
+- [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
 - [[servicios/hosteleria/normativa|Normativa de Hostelería: lo leído y lo que falta]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
-- [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
 - [[web/varios/README|Web de Varios (en construcción)]]
 - [[docs/fuentes/aeat/README|VERI*FACTU: documentos oficiales y qué falta]]
 - [[docs/informes/2026-12-13|Informe de la mañana · 13/12/2026]]
@@ -72,8 +73,7 @@ tags:
 - [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
 - [[servicios/complementos-ia/TERMINADO|Lista de terminado: Complementos con IA]]
 - [[servicios/oficios/concesionario/README|Concesionario]]
-- [[servicios/complementos-ia/README|Complementos con IA]]
-- … y 5 más
+- … y 6 más
 
 ## Decisiones
 

@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 11
-miembros: 37
-cohesion: 0.14
+miembros: 46
+cohesion: 0.11
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 11 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
-37 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
+46 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
 
 ## Documentos
 
@@ -21,6 +21,7 @@ tags:
 - [[precedents/oficina/chats/ceo-digital|Conversaciones con CEO digital]]
 - [[docs/10-plan-12-semanas|Plan de construcción · 18/11/2026 → 12/02/2027]]
 - [[precedents/oficina/chats/registro-de-decisiones|Conversaciones con Registro de decisiones]]
+- [[knowledge/agentes/dat|Datos de prueba]]
 - [[precedents/oficina/chats/bibliotecario|Conversaciones con Bibliotecario]]
 - [[precedents/oficina/chats/plan-y-seguimiento|Conversaciones con Plan y seguimiento]]
 - [[processes/examenes-puestos/prov/salidas/c1-B|Ficha de proveedor · ModelosEjemplo (API de modelo de lenguaje)]]
@@ -31,8 +32,12 @@ tags:
 - [[precedents/oficina/encargos/2026-11/2026-11-27-propuestas-de-entradas-para-decisions-md-l4uc4|Propuestas de entradas para DECISIONS.md]]
 - [[processes/examenes-puestos/prov/salidas/c2-B|Comparativa de nubes para el piloto: NubeUno y NubeDos]]
 - [[processes/examenes-puestos/back/salidas/c3-A|Listado de expedientes lento: propuesta para la demo]]
+- [[processes/examenes-puestos/ingj/salidas/c2-B|Especificación técnica: alta de siniestro recibido por correo]]
+- [[processes/examenes-puestos/ingj/salidas/c2-A|Especificación técnica · Alta de siniestro desde el conector del buzón]]
+- [[processes/examenes-puestos/dat/salidas/c3-B|Datos de prueba (dat) · Respuesta al encargo sobre los 5 casos de reserva fallados]]
 - [[processes/examenes-puestos/prov/salidas/c1-A|Ficha de proveedor: ModelosEjemplo (proveedor de modelos de lenguaje)]]
 - [[processes/examenes-puestos/calj/salidas/c2-A|Criterio de aceptación · Pantalla de aprobación del parte (demo, datos inventados)]]
+- [[processes/examenes-puestos/ingj/salidas/c1-A|Definiciones de proceso versionadas: opciones y recomendación]]
 - [[processes/examenes-puestos/pmo/salidas/c2-B|Semana 8 en tareas: pantalla de aprobación del tramitador y prueba de separación entre corredurías]]
 - [[processes/examenes-puestos/pmo/salidas/c2-A|Semana 8: tareas para la pantalla de aprobación del parte]]
 - [[precedents/oficina/chats/seguridad|Conversaciones con Seguridad]]
@@ -40,7 +45,10 @@ tags:
 - [[claude/habilidades/preguntas-profesional|Preguntas para un profesional externo]]
 - [[processes/examenes-puestos/ops/salidas/c2-A|Postmortem: corte de la demo de Correduría Ejemplo]]
 - [[processes/examenes-puestos/ops/salidas/c2-B|Postmortem: corte de la demo de Correduría Ejemplo (05/12/2026)]]
+- [[processes/examenes-puestos/ingj/salidas/c1-B|Cómo guardar las definiciones de proceso con versiones · ADR (propuesta)]]
+- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
 - [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
+- [[processes/examenes-puestos/dat/salidas/c3-A|Banco de reserva: 5 fallos del modelo. Propuesta de Datos de prueba (dat)]]
 - [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
 
 ## Decisiones
@@ -54,4 +62,5 @@ tags:
 
 ## Habilidades
 
+- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
 - [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]

@@ -2241,10 +2241,12 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.get("/api/tickets/{ticket_id}")
     def ver_ticket(ticket_id: int, s: Ses, conn: Conn):
+        sin_mecanico(s)  # repaso 15/12: lleva importes y el cliente (T16 F2, R1)
         return ticket_completo(conn, ticket_id)
 
     @app.get("/api/caja")
     def ver_caja(s: Ses, conn: Conn, dia: str | None = None):
+        sin_mecanico(s)  # repaso 15/12: el mecánico del taller y el jefe de obra no tienen Caja (T16 F2, R1)
         d = _dia(dia).isoformat()
         cierre = conn.execute("SELECT * FROM cierre_caja WHERE fecha = ?", (d,)).fetchone()
         return {
@@ -2316,6 +2318,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.get("/api/facturas")
     def listar_facturas(s: Ses, conn: Conn, desde: str | None = None, hasta: str | None = None):
         """Facturas entre dos fechas (incluidas), lo más nuevo primero, con los totales del periodo."""
+        sin_mecanico(s)  # repaso 15/12: importes y NIF de clientes (T16 F2, R1)
         d, h = _dia(desde).isoformat(), _dia(hasta).isoformat()
         if d > h:
             raise DatoNoValido("La fecha de inicio va después de la de fin.")
@@ -2339,6 +2342,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.get("/api/facturas/{factura_id}")
     def ver_factura(factura_id: int, s: Ses, conn: Conn):
+        sin_mecanico(s)  # repaso 15/12: importes, nombre, NIF y domicilio del cliente (T16 F2, R1)
         return facturacion.factura_completa(conn, factura_id)
 
     @app.post("/api/facturas/{factura_id}/rectificar", status_code=201)
@@ -3760,6 +3764,18 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
         return certificacion_obra.documento(conn, certificacion_id)
 
+    @app.post("/api/cobros-obra/{cobro_id}/anular")
+    def anular_cobro_obra(cobro_id: int, datos: Anulacion, s: Ses, conn: Conn):
+        """Repaso (15/12): un cobro apuntado por error se anula con el motivo, como un ticket (dueño y oficina)."""
+        modulo("obras")
+        gestion(s)
+        with db.transaccion(conn):
+            cid = certificacion_obra.anular_cobro(conn, cobro_id, s.persona_id, datos.motivo,
+                                                  momento=datetime.fromisoformat(_ahora()))
+            obra_id = certificacion_obra.obra_de(conn, cid)
+            clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
+        return certificacion_obra.documento(conn, cid)
+
     @app.post("/api/certificaciones-obra/{certificacion_id}/rectificar", status_code=201)
     def anular_certificacion_obra(certificacion_id: int, datos: Rectificacion, s: Ses, conn: Conn):
         modulo("obras")
@@ -4413,7 +4429,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             if not responsable.isdigit():
                 raise DatoNoValido("Elige a quién filtrar: una persona, «sin nadie» o todos.")
             quien = int(responsable)
-        return tablero_taller.tablero(conn, datetime.fromisoformat(_ahora()), quien, texto, retraso, dias)
+        return tablero_taller.tablero(conn, datetime.fromisoformat(_ahora()), quien, texto, retraso, dias,
+                                      sin_cliente=es_mecanico_taller(s))
 
     @app.post("/api/ordenes/{orden_id}/responsable")
     def asignar_orden(orden_id: int, datos: ResponsableOrden, s: Ses, conn: Conn):

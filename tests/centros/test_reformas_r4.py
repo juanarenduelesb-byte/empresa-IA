@@ -448,3 +448,32 @@ def test_demo_completa_trae_partes_y_pedidos(tmp_path):
     assert estados >= {"pedido", "recibido"}
     assert c.execute("SELECT COUNT(*) FROM obra_pedido WHERE factura_numero IS NOT NULL").fetchone()[0] >= 1
     assert all(pe.verificar(c, f[0]) for f in c.execute("SELECT id FROM obra_pedido"))
+
+
+# --- Repaso (15/12): un día no tiene más de 24 horas -----------------------------------------------------------
+
+def test_repaso_una_persona_no_pasa_de_24_horas_en_un_dia_sumando_partes(conn):
+    """Cada línea iba hasta 24 h, pero la misma persona podía salir dos veces en el parte o en los partes de dos
+    obras del mismo día (48 h o más) y R5 cobraba todas esas horas como coste real. Lo anulado no cuenta; otro día,
+    sí se puede."""
+    jefe = _jefe(conn)
+    o1, o2 = _obra(conn), _obra(conn)
+    p1 = pa.crear(conn, o1, jefe, "Trabajo del día", DIA, hoy=HOY, momento=MOMENTO)
+    p2 = pa.crear(conn, o2, jefe, "Trabajo del día", DIA, hoy=HOY, momento=MOMENTO)
+    pa.anadir_horas(conn, p1, 160, persona_id=jefe)
+    pa.anadir_horas(conn, p2, 80, persona_id=jefe)  # 24 h justas: vale
+    with pytest.raises(DatoNoValido, match="24 h"):
+        pa.anadir_horas(conn, p1, 1, persona_id=jefe)
+    with pytest.raises(DatoNoValido, match="24 h"):
+        pa.anadir_horas(conn, p2, 1, persona_id=jefe)
+    # El operario de fuera, por su nombre (sin distinguir mayúsculas ni espacios de más).
+    pa.anadir_horas(conn, p1, 200, operario="Peón Inventado")
+    with pytest.raises(DatoNoValido, match="24 h"):
+        pa.anadir_horas(conn, p2, 50, operario="  peón   inventado ")
+    # Anulado el parte de la obra 2, sus horas no cuentan.
+    pa.cerrar(conn, p2, jefe, sin_firma_motivo="No estaba", momento=MOMENTO)
+    pa.anular(conn, p2, _oficina(conn), "Era de otra obra", momento=MOMENTO)
+    pa.anadir_horas(conn, p1, 80, persona_id=jefe)
+    # Otro día, otra cuenta.
+    p3 = pa.crear(conn, o1, jefe, "Trabajo del día", "2027-01-08", hoy=HOY, momento=MOMENTO)
+    pa.anadir_horas(conn, p3, 240, persona_id=jefe)

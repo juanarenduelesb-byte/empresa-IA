@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 146
+miembros: 154
 cohesion: 0.08
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones
 
-146 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+154 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
@@ -23,9 +23,9 @@ tags:
 - [[docs/24-base-de-datos|Base de datos (D-023, propuesta)]]
 - [[docs/informes/2026-11-28|Informe de la mañana · 28/11/2026]]
 - [[docs/informes/2026-11-29|Informe de la mañana · 29/11/2026]]
-- [[docs/informes/2026-11-27|Informe de la mañana · 27/11/2026]]
-- [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
 - [[docs/informes/2026-12-07|Informe de la mañana · 07/12/2026]]
+- [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
+- [[docs/informes/2026-11-27|Informe de la mañana · 27/11/2026]]
 - [[docs/31-identidad|Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a)]]
 - [[docs/23-plan-maestro|Plan maestro: la empresa completa, sin que se escape nada]]
 - [[docs/informes/2026-12-08|Informe de la mañana · 08/12/2026]]
@@ -47,33 +47,33 @@ tags:
 - [[servicios/hosteleria/TERMINADO|Lista de terminado: Hostelería]]
 - [[servicios/README|Servicios: programas por sector]]
 - [[docs/informes/2026-12-14|Informe de la mañana · 14/12/2026]]
-- [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
-- [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
-- [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
 - [[servicios/oficios/reformas/README|Reformas]]
+- [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
 - [[docs/informes/README|Informes de la mañana]]
+- [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
+- [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
+- [[docs/informes/2026-12-15|Informe de la mañana · 15/12/2026]]
 - [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
 - [[servicios/oficios/alojamientos/normativa|Alojamientos: norma y formatos leídos (A0, 14/12/2026)]]
 - [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
-- [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículos 9, 14, 15 y 16]]
+- [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
 - [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
+- [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículos 9, 14, 15 y 16]]
 - [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
 - [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
-- [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
+- [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
 - [[docs/fuentes/aeat/README|VERI*FACTU: documentos oficiales y qué falta]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
+- [[negocio/README|Negocio: finanzas y comercial]]
 - [[servicios/hosteleria/normativa|Normativa de Hostelería: lo leído y lo que falta]]
-- [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[processes/versiones-instrucciones/README|Versiones de las instrucciones de los agentes (S4b)]]
 - [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
 - [[docs/informes/2026-12-13|Informe de la mañana · 13/12/2026]]
 - [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
-- [[servicios/clinicas-y-centros/estetica/README|Estética]]
+- [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[servicios/clinicas-y-centros/dental/README|Dental]]
 - [[processes/ceo-control-a/README|Banco del Control A: 25 encargos para el CEO limitado (C2)]]
-- [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
-- [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
-- … y 18 más
+- … y 25 más
 
 ## Decisiones
 

@@ -198,8 +198,10 @@ def _tarjeta(conn: sqlite3.Connection, o: sqlite3.Row, ahora: datetime, pantalla
 
 def tablero(conn: sqlite3.Connection, ahora: datetime | None = None, responsable: int | str | None = None,
             texto: str | None = None, solo_retraso: bool = False, dias_entregados: int = DIAS_ENTREGADOS,
-            pantalla: bool = False) -> dict:
-    """Todos los coches por columna. `responsable`: id de la persona, «sin» (nadie) o None (todos)."""
+            pantalla: bool = False, sin_cliente: bool = False) -> dict:
+    """Todos los coches por columna. `responsable`: id de la persona, «sin» (nadie) o None (todos). `sin_cliente`: para
+    el mecánico (T16 F2, repaso del 15/12), cada coche sin el nombre del cliente ni el importe aceptado, y sin buscar
+    por el nombre del cliente."""
     ahora = _cuando(ahora)
     if texto is not None and len(texto) > 60:
         raise DatoNoValido("El texto a buscar tiene como mucho 60 caracteres.")
@@ -226,9 +228,12 @@ def tablero(conn: sqlite3.Connection, ahora: datetime | None = None, responsable
         if isinstance(responsable, int) and o["responsable_id"] != responsable:
             continue
         if buscado and not any(buscado in _limpio(x) for x in (o["matricula"], o["numero"], o["marca"], o["modelo"],
-                                                                  None if pantalla else o["cliente"])):
+                                                                  None if pantalla or sin_cliente else o["cliente"])):
             continue
         t = _tarjeta(conn, o, ahora, pantalla)
+        if sin_cliente:
+            t.pop("cliente", None)
+            t.pop("aceptado_cent", None)
         if solo_retraso and not t["retraso_dias"]:
             continue
         columnas[o["estado"]].append(t)

@@ -28,7 +28,9 @@ nominativo o ingreso en cuenta (91.Uno.2.10.º a, párrafo tercero). Cobrar en *
 deja sin avisar: solo con el aviso aceptado, y el cobro queda marcado. **Bizum** no lo nombra el artículo: se trata
 igual que el efectivo hasta que lo diga el asesor (pregunta 19.e). Qué hacer con una factura al 10 % cobrada en
 efectivo (¿rectificar al 21 %?) lo dice el asesor (19.a): el programa no lo decide solo. El dinero cobrado entra en la
-caja del día (`caja.resumen_dia`), como los cobros de las facturas del taller.
+caja del día (`caja.resumen_dia`), como los cobros de las facturas del taller. Un cobro apuntado por error no se
+borra: se **anula** con el motivo, como un ticket (repaso del 15/12, migración 0054), y deja de contar en la factura y
+en la caja de su día; con la caja de ese día cerrada, no.
 
 **Obras para otra constructora.** Si la empresa trabaja como subcontratista en una construcción o rehabilitación,
 la factura va con inversión del sujeto pasivo (art. 84.Uno.2.º f) y la mención del 6.1.m). Eso es RE13 y no está
@@ -404,15 +406,49 @@ def rectificar(conn: sqlite3.Connection, certificacion_id: int, motivo: str, per
 # --- Cobros (RE11) -------------------------------------------------------------------------------------------------
 
 def cobros(conn: sqlite3.Connection, factura_id: int) -> list[dict]:
-    return [dict(f) for f in conn.execute(
-        "SELECT c.id, c.forma, c.importe_cent, c.fuera_de_condicion, c.momento, c.nota, p.nombre AS persona"
-        " FROM obra_cobro c JOIN persona p ON p.id = c.persona_id WHERE c.factura_id = ? ORDER BY c.id",
-        (factura_id,))]
+    """Los cobros de la factura, también los anulados (con quién, cuándo y por qué; no cuentan en lo cobrado)."""
+    salida = []
+    for f in conn.execute(
+        "SELECT c.id, c.forma, c.importe_cent, c.fuera_de_condicion, c.momento, c.nota, p.nombre AS persona,"
+        " a.momento AS anulado_en, a.motivo AS anulado_motivo, q.nombre AS anulado_por"
+        " FROM obra_cobro c JOIN persona p ON p.id = c.persona_id LEFT JOIN obra_cobro_anulado a ON a.cobro_id = c.id"
+        " LEFT JOIN persona q ON q.id = a.persona_id WHERE c.factura_id = ? ORDER BY c.id", (factura_id,)):
+        d = dict(f)
+        d["anulado"] = d["anulado_en"] is not None
+        salida.append(d)
+    return salida
 
 
 def cobrado(conn: sqlite3.Connection, factura_id: int) -> int:
-    return conn.execute("SELECT IFNULL(SUM(importe_cent), 0) FROM obra_cobro WHERE factura_id = ?",
-                        (factura_id,)).fetchone()[0]
+    """Lo cobrado de la factura, sin los cobros anulados."""
+    return conn.execute("SELECT IFNULL(SUM(importe_cent), 0) FROM obra_cobro WHERE factura_id = ?"
+                        " AND id NOT IN (SELECT cobro_id FROM obra_cobro_anulado)", (factura_id,)).fetchone()[0]
+
+
+def anular_cobro(conn: sqlite3.Connection, cobro_id: int, persona_id: int, motivo: str,
+                 momento: datetime | None = None) -> int:
+    """Repaso (15/12): anula un cobro apuntado por error, como un ticket de la caja (`caja.anular`). No se borra:
+    queda con quién, cuándo y el motivo, y deja de contar en la factura y en la caja de su día. No con la caja de ese
+    día cerrada (el cierre ya lo contó). Devuelve el id de la certificación."""
+    momento = momento or datetime.now()
+    motivo = facturacion._limpio(motivo)
+    if len(motivo) < 5:
+        raise DatoNoValido("Escribe por qué se anula el cobro (al menos 5 letras).")
+    if len(motivo) > 300:
+        raise DatoNoValido("El motivo tiene como mucho 300 caracteres.")
+    with transaccion(conn):
+        c = conn.execute("SELECT * FROM obra_cobro WHERE id = ?", (cobro_id,)).fetchone()
+        if not c:
+            raise NoEncontrado(f"No existe el cobro {cobro_id}.")
+        if conn.execute("SELECT 1 FROM obra_cobro_anulado WHERE cobro_id = ?", (cobro_id,)).fetchone():
+            raise DatoNoValido("Ese cobro ya está anulado.")
+        dia = c["momento"][:10]
+        if caja.caja_cerrada(conn, dia):
+            raise CajaCerrada(f"La caja del {_dia(dia)} ya está cerrada: ese cobro no se puede anular.")
+        _persona(conn, persona_id)
+        conn.execute("INSERT INTO obra_cobro_anulado (cobro_id, persona_id, momento, motivo) VALUES (?, ?, ?, ?)",
+                     (cobro_id, persona_id, momento.isoformat(timespec="seconds"), motivo))
+        return conn.execute("SELECT id FROM obra_certificacion WHERE factura_id = ?", (c["factura_id"],)).fetchone()[0]
 
 
 def pendiente(conn: sqlite3.Connection, factura_id: int) -> int:
@@ -475,14 +511,14 @@ def _resumen(conn: sqlite3.Connection, c: sqlite3.Row) -> dict:
     f = conn.execute("SELECT codigo, fecha, (SELECT r.codigo FROM factura r WHERE r.rectifica_id = factura.id)"
                      " AS rectificada_por FROM factura WHERE id = ?", (c["factura_id"],)).fetchone()
     cs = cobros(conn, c["factura_id"])
-    hecho = sum(x["importe_cent"] for x in cs)
+    hecho = sum(x["importe_cent"] for x in cs if not x["anulado"])
     return {"id": c["id"], "numero": c["numero"], "factura_id": c["factura_id"], "factura": f["codigo"],
             "fecha": f["fecha"], "periodo_desde": c["periodo_desde"], "periodo_hasta": c["periodo_hasta"],
             "base_cent": c["base_cent"], "tipo_iva_bp": c["tipo_iva_bp"], "cuota_cent": c["cuota_cent"],
             "total_cent": c["total_cent"], "origen_cent": c["origen_cent"], "anulada": bool(f["rectificada_por"]),
             "rectificada_por": f["rectificada_por"], "cobros": cs, "cobrado_cent": hecho,
             "pendiente_cent": 0 if f["rectificada_por"] else c["total_cent"] - hecho,
-            "fuera_de_condicion": any(x["fuera_de_condicion"] for x in cs)}
+            "fuera_de_condicion": any(x["fuera_de_condicion"] and not x["anulado"] for x in cs)}
 
 
 def ver(conn: sqlite3.Connection, obra_id: int, hoy: date | None = None) -> dict:

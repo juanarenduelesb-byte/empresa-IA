@@ -40,9 +40,9 @@ Cuando Juan dice «lanza la noche», Claude:
 | B | 9 | Taller II: tablero, mecánico, recambios, averías ocultas y garantía | Hecha a medias (lanzada el 13/12 con T5; 5 de 5, T5 a T9, y V2 a V4 y H1 a H3; TA1, TA7, TA8 y TA15 en ✔; **TA9, TA13, TA14 y TA16 ◐** hasta leer en el BOE los arts. 9, 15 y 16 del RD 1457/1986; TA1 a TA16: 6 ✔, 6 ◐, 4 ✘; [informe](../docs/informes/2026-12-13.md)) |
 | B | 10 | Taller III: siniestros, factura desglosada, avisos, informes y demo | Hecha (lanzada el 14/12; 5 de 5, T10 a T14, y L1 de Hostelería; TA9, TA12, TA13, TA14, TA16, TA4, TP1 y TP3 en ✔; **TA3 ◐** hasta que conteste el asesor y **TA5 ◐** como centros; [informe](../docs/informes/2026-12-14.md)) |
 | B | 11 | Auditoría del Taller hasta el ✔ | Hecha a medias (lanzada el 14/12; 2 de 2, T15 y T16; 16 fallos, los altos arreglados salvo F4 a medias; TA1 a TA16: 12 ✔, 4 ◐ (TA2, TA3, TA5, TA10), 0 ✘; TP2 y TP4 ◐, TP5 ✘ para los socios; [informe](../docs/informes/2026-12-14.md)) |
-| B | 12 | Reformas I: perfil, obras, banco de precios, presupuesto, certificaciones, partes y coste real (R1 a R5; [plan](#reformas-detallado-en-r0-el-14122026)) | Lanzada el 14/12; planificada en R0 (RE8 a RE15 y RP1 a RP5 añadidos) |
-| B | 13 y 14 | Reformas II (IVA, subcontratas, BC3 si se lee, «Hoy» y demo) y auditoría de Reformas | Planificadas en R0; sin lanzar |
-| B | 12 en adelante | Alojamientos (lanzado el 14/12 con A0 a A4) y Concesionario, en ese orden (D-051, aprobada; [lista](oficios/TERMINADO.md)) | Alojamientos detallado en A0 (noches 12, 15 y 16); Concesionario a grandes rasgos |
+| B | 12 | Reformas I: perfil, obras, banco de precios, presupuesto, certificaciones, partes y coste real (R1 a R5; [plan](#reformas-detallado-en-r0-el-14122026)) | Hecha (lanzada el 14/12; 6 de 6, R0 a R5, y un repaso; RE8, RE9, RE10 y RE12 ✔, RE11 y RE14 ◐ hasta el asesor; RE1 a RE7: 4 ✔, 0 ◐, 3 ✘ (IA y VERI*FACTU, de otras fases); [informe](../docs/informes/2026-12-15.md)) |
+| B | 13 y 14 | Reformas II (IVA, subcontratas, BC3 si se lee, «Hoy» y demo) y auditoría de Reformas | Lanzadas juntas el 15/12 |
+| B | 12 en adelante | Alojamientos (lanzado el 14/12 con A0 a A4) y Concesionario, en ese orden (D-051, aprobada; [lista](oficios/TERMINADO.md)) | Alojamientos detallado en A0 (noches 12, 15 y 16). **Noche 12 de Alojamientos hecha a medias** (4 de 5: A0, A2, A3 y A4 en el módulo; **A1 a medias**, el perfil espera a Juan, sin pantalla ni demo; SES.Hospedajes sin leer; AL1 a AL6: 0 ✔, 5 ◐, 1 ✘; [informe](../docs/informes/2026-12-15.md)). Concesionario a grandes rasgos |
 | Hostelería | I a V (sin número) | Carta con alérgenos, APPCC, escandallo y compras, personal y sala, «Hoy» y auditoría ([plan](#fase-hostelería-planificada-el-13122026-h3-sin-lanzar); [lista](hosteleria/TERMINADO.md)) | D-054 aprobada; va la última de Oficios, después de Concesionario (Juan, 14/12); sin lanzar hasta que Juan lo diga |
 | C · Empresas y autónomos | — | Gestión, Facturas y Presupuestos ([lista](empresas-y-autonomos/TERMINADO.md)) | Cuando B esté en ✔ |
 | D · Complementos con IA | — | Recepcionista y Lectura IA ([lista](complementos-ia/TERMINADO.md)) | Cuando C esté en ✔ |
@@ -122,14 +122,14 @@ Lista: RE1 a RE15 y RP1 a RP5 en [oficios/TERMINADO.md](oficios/TERMINADO.md#ref
 
 Reglas de estas noches, además de las comunes: cada requisito de la Ley 37/1992 (arts. 84, 90 y 91) y del RD 1619/2012 (arts. 4 y 6) se construye citando su artículo en el código y en la prueba; lo no leído (Reglamento del IVA, consultas de la DGT, FIEBDC-3, normativa de edificación) no se inventa. Empresa, obras, casas y personas inventadas («Reformas Ejemplo»). **La facturación de centros se amplía sin romper centros ni el Taller**: precio sin IVA y tipo por factura son opcionales del perfil, y las pruebas de centros y Taller siguen en verde.
 
-#### Noche 12 · Reformas I · lanzada el 14/12 (R1 a R5 de `docs/21`)
+#### Noche 12 · Reformas I · lanzada el 14/12 (R1 a R5 de `docs/21`) · hecha el 15/12 (RE11 y RE14 ◐)
 - **R1** perfil `reformas` (dueño, jefe de obra, oficina), clientes y obras (**RE10**) y banco de precios (**RE8**) **con el descompuesto** (mano de obra, material, maquinaria, subcontrata) e importación CSV. Sin el descompuesto, R3 no puede comprobar el 40 % del 91.Uno.2.10.º c).
 - **R2** presupuesto por capítulos, partidas y mediciones (**RE9**), aceptación con firma y versión imprimible.
 - **R3** certificaciones a origen (**RE2**) con su factura: tipo según **RE11** (los cuatro requisitos del 10 %, incluido el medio de pago desde el 1/12/2026) y contenido de **RE12**. Si no da tiempo a RE11 entero, el tipo lo pone el dueño con aviso de lo que falta y se marca ◐.
 - **R4** partes con horas, fotos y firma, y pedidos a proveedores (**RE3**).
 - **R5** coste real frente a presupuesto (**RE4**), avisos de cobro preparados (**RE5**), demo `--sector reformas` y estado real.
 
-#### Noche 13 · Reformas II: IVA, subcontratas y profundidad (unas 5 tandas; sin lanzar)
+#### Noche 13 · Reformas II: IVA, subcontratas y profundidad · lanzada el 15/12 (R6 a R9 de `docs/21`)
 - Lo que la noche 12 deje en ◐ de RE2, RE11 y RE12.
 - **RE13** inversión del sujeto pasivo (subcontratista en construcción o rehabilitación): factura sin cuota, NIF del destinatario y la mención.
 - **RE14** subcontratas por obra, con su presupuesto y sus facturas en el coste real.
@@ -137,7 +137,7 @@ Reglas de estas noches, además de las comunes: cada requisito de la Ley 37/1992
 - **RE7** VERI*FACTU: se enchufa como en centros y sigue ◐ por lo mismo.
 - **RP1** «Hoy» de reformas y **RP3** demo rica con su `GUIA.md`.
 
-#### Noche 14 · Auditoría de Reformas (unas 2 tandas; sin lanzar)
+#### Noche 14 · Auditoría de Reformas · lanzada el 15/12 con la 13 (R10 y R11 de `docs/21`)
 - **RP2** presupuesto de un baño medido y **RP4** recorrido de un día como dueño, jefe de obra y oficina, con capturas en 1440 y 820 y `AUDITORIA.md`, como el Taller (T15 y T16).
 - **RP5** (un dueño de reformas lo mira) queda para los socios. Antes de la auditoría conviene la respuesta del asesor a la pregunta 19 de `docs/21`.
 
@@ -146,7 +146,7 @@ Lista: AL1 a AL16 y AP1 a AP5 en [oficios/TERMINADO.md](oficios/TERMINADO.md#alo
 
 Reglas de estas noches, además de las comunes: cada requisito del RD 933/2021 (arts. 4, 5, 6 y anexo I), de la Ley 37/1992 (arts. 20.Uno.23.º e') y 91.Uno.2.2.º) y de la RFC 5545 se construye citando su artículo o apartado en el código y en la prueba; **ningún código ni formato de SES.Hospedajes se inventa** (sin la documentación del servicio web, el parte es un resumen para copiar y queda ◐); el programa no se conecta solo a internet (el enlace .ics, preparado y apagado mientras D-044 no exista); los campos del documento de identidad, **cifrados** desde la primera migración; nunca se guarda un número de tarjeta completo. Alojamiento, unidades y viajeros inventados («Apartamentos Ejemplo»), con documentos que no existen. Ni centros, ni el Taller ni Reformas se rompen.
 
-#### Noche 12 (línea alojamientos) · Alojamientos I · lanzada el 14/12 (A1 a A4 de `docs/21`)
+#### Noche 12 (línea alojamientos) · Alojamientos I · lanzada el 14/12 (A1 a A4 de `docs/21`) · hecha a medias el 15/12 (A1 espera a Juan; todo sin pantalla)
 - **A1** perfil `alojamientos` (dueño, recepción, limpieza), alojamiento profesional o no con los incisos 1 y 2 del anexo I y unidades (**AL7**), y reservas a mano sin solapes con salida no inclusiva (**AL8**).
 - **A2** ficha de cada viajero con el anexo I (**AL9**), firma de los mayores de 14 (**AL11**), los dos plazos de 24 horas (**AL10**) y el parte como resumen para copiar (**AL1 ◐**). Si no cabe todo, AL10 y AL11 pasan a la noche 15.
 - **A3** importar .ics desde archivo con aviso de solape y sin duplicar, y exportar el calendario de cada unidad (**AL14**, **AL3** con lo que de verdad hace).

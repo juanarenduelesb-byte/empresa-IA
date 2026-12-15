@@ -182,11 +182,38 @@ def anadir_horas(conn: sqlite3.Connection, parte_id: int, horas_dec: int, person
         n = conn.execute("SELECT COUNT(*) FROM obra_parte_horas WHERE parte_id = ?", (parte_id,)).fetchone()[0]
         if n >= MAX_HORAS:
             raise DatoNoValido(f"Un parte lleva como mucho {MAX_HORAS} líneas de horas.")
+        # Repaso (15/12): un día no tiene más de 24 horas, sumando este parte y los de otras obras del mismo día (los
+        # anulados no cuentan). Sin esto, la misma persona dos veces daba 48 h y R5 las cobraba como coste real.
+        ya = _horas_del_dia(conn, p["fecha"], persona_id, nombre)
+        if ya + horas_dec > 240:
+            raise DatoNoValido(f"{nombre} ya tiene {_h(ya)} h el {_dia(p['fecha'])} (en este parte o en el de otra"
+                               f" obra): con {_h(horas_dec)} h más pasaría de 24 h en un día.")
         return conn.execute(
             "INSERT INTO obra_parte_horas (parte_id, persona_id, operario, horas_dec, linea_id, nota)"
             " VALUES (?, ?, ?, ?, ?, ?)",
             (parte_id, persona_id, nombre, horas_dec, _linea(conn, p["obra_id"], linea_id),
              _texto(nota, "la nota", 300))).lastrowid
+
+
+def _nombre_igual(texto: str | None) -> str:
+    return " ".join((texto or "").split()).casefold()
+
+
+def _h(dec: int) -> str:
+    return f"{dec / 10:g}".replace(".", ",")
+
+
+def _horas_del_dia(conn: sqlite3.Connection, fecha: str, persona_id: int | None, nombre: str) -> int:
+    """Décimas de hora de esa persona (o de ese operario de fuera, por su nombre) en los partes no anulados del día."""
+    if persona_id is not None:
+        f = conn.execute("SELECT IFNULL(SUM(h.horas_dec), 0) FROM obra_parte_horas h JOIN obra_parte p"
+                         " ON p.id = h.parte_id WHERE p.fecha = ? AND p.estado != 'anulado' AND h.persona_id = ?",
+                         (fecha, persona_id)).fetchone()
+        return f[0]
+    return sum(h["horas_dec"] for h in conn.execute(
+        "SELECT h.horas_dec, h.operario FROM obra_parte_horas h JOIN obra_parte p ON p.id = h.parte_id"
+        " WHERE p.fecha = ? AND p.estado != 'anulado' AND h.persona_id IS NULL", (fecha,))
+        if _nombre_igual(h["operario"]) == _nombre_igual(nombre))
 
 
 def quitar_horas(conn: sqlite3.Connection, horas_id: int) -> None:

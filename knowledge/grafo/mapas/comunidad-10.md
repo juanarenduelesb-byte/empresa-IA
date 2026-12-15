@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 10
-miembros: 43
-cohesion: 0.24
+miembros: 47
+cohesion: 0.21
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
 
-43 nodos agrupados por el algoritmo de Louvain. Cohesión 0.24.
+47 nodos agrupados por el algoritmo de Louvain. Cohesión 0.21.
 
 ## Documentos
 
@@ -30,6 +30,7 @@ tags:
 - [[docs/atlas/README|Atlas de diagramas]]
 - [[docs/fuentes/07_07_infraestructura_portabilidad|Infraestructura portabilidad]]
 - [[docs/fuentes/08_08_ciclo_vida_proyecto|Ciclo vida proyecto]]
+- [[docs/19-obsidian|Obsidian: el cerebro abierto en tu equipo]]
 - [[docs/atlas/00-arquitectura|00 · Arquitectura del cerebro digital]]
 - [[docs/atlas/09-calidad|09 · Calidad, evaluación y aprobación humana]]
 - [[docs/atlas/05-gateway|05 · Puerta de herramientas]]
@@ -45,6 +46,7 @@ tags:
 - [[docs/14-reglas-del-ceo|Reglas del CEO digital]]
 - [[docs/atlas/10-cambios-modelos|10 · Cambios y elección de modelos de IA]]
 - [[docs/04-motor-de-conocimiento|Motor de conocimiento]]
+- [[Inicio|Inicio · cerebro de Varios]]
 - [[docs/07-calidad-infraestructura-y-operacion|Calidad, infraestructura y operación]]
 - [[docs/01-vision-y-modelo-operativo|Visión y modelo operativo]]
 - [[docs/atlas/13-ciclo-dato|13 · Ciclo de vida de un dato]]
@@ -55,6 +57,11 @@ tags:
 - [[docs/atlas/06-fallos|06 · Fallos, reintentos y recuperación]]
 - [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
 - [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
+
+## Decisiones
+
+- [[knowledge/grafo/decisiones/D-021|D-021 · El cerebro se abre en Obsidian: el repositorio es el vault]]
+- [[knowledge/grafo/decisiones/D-003|D-003 · Obsidian como interfaz humana]]
 
 ## Habilidades
 

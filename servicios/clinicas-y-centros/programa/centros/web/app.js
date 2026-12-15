@@ -8650,11 +8650,15 @@ function verCertificacion(doc, alCambiar) {
     h("td", { class: "num" }, `${euros(l.precio_cent)}/${l.unidad}`),
     h("td", { class: "num" }, numMil(l.origen_mil)), h("td", { class: "num" }, numMil(l.anterior_mil)),
     h("td", { class: "num" }, numMil(l.esta_mil)), h("td", { class: "num" }, euros(l.importe_cent))));
-  const cobros = doc.cobros.length ? h("ul", { class: "lista-visitas" }, doc.cobros.map((x) => h("li", {}, h("strong", {}, euros(x.importe_cent)), ` ${NOMBRE_FORMA[x.forma] || x.forma} · ${fechaHora(x.momento)} · ${x.persona}`, x.fuera_de_condicion ? h("span", { class: "pastilla mal" }, " Fuera de la condición del 10 %") : null))) : null;
+  // Repaso (15/12): un cobro apuntado por error se anula con el motivo (no se borra) y deja de contar.
+  const cobros = doc.cobros.length ? h("ul", { class: "lista-visitas" }, doc.cobros.map((x) => h("li", {}, h("strong", {}, euros(x.importe_cent)), ` ${NOMBRE_FORMA[x.forma] || x.forma} · ${fechaHora(x.momento)} · ${x.persona}`,
+    x.fuera_de_condicion && !x.anulado ? h("span", { class: "pastilla mal" }, " Fuera de la condición del 10 %") : null,
+    x.anulado ? h("span", { class: "pastilla gris", title: `${x.anulado_por}, ${fechaHora(x.anulado_en)}` }, ` Anulado: ${x.anulado_motivo}`) : null,
+    !x.anulado && !doc.anulada ? h("button", { type: "button", class: "enlace", onclick: () => dialogoAnularCobroObra(doc, x, alCambiar) }, "Anular este cobro") : null))) : null;
   const acciones = [h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF"),
     h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoCertificaciones(doc.obra_id, alCambiar)) }, "Volver a las certificaciones")];
   if (!doc.anulada && doc.pendiente_cent) acciones.push(h("button", { type: "button", onclick: () => dialogoCobroCertificacion(doc, alCambiar) }, "Apuntar cobro"));
-  if (!doc.anulada && doc.es_ultima && !doc.cobros.length) acciones.push(h("button", { type: "button", class: "secundario", onclick: () => dialogoAnularCertificacion(doc, alCambiar) }, "Anular (rectificativa)"));
+  if (!doc.anulada && doc.es_ultima && !doc.cobros.some((x) => !x.anulado)) acciones.push(h("button", { type: "button", class: "secundario", onclick: () => dialogoAnularCertificacion(doc, alCambiar) }, "Anular (rectificativa)"));
   abreDialogo(h("article", { class: "documento-factura documento-obra" },
     h("div", { class: "cabecera-doc" },
       h("div", { class: "emisor" }, h("strong", {}, doc.emisor_nombre), h("span", {}, "NIF " + doc.emisor_nif), h("span", {}, doc.emisor_direccion)),
@@ -8700,6 +8704,21 @@ function dialogoCobroCertificacion(doc, alCambiar) {
     const r = await api("POST", `/api/certificaciones-obra/${doc.id}/cobros`, { pagos: [{ forma: forma.value, importe_cent: cent }], aviso_aceptado: acepto.querySelector("input").checked });
     if (alCambiar) alCambiar();
     avisa(`Cobro apuntado: ${euros(cent)}.`);
+    verCertificacion(r, alCambiar);
+  }));
+  abreDialogo(form);
+}
+
+function dialogoAnularCobroObra(doc, cobro, alCambiar) {
+  const form = h("form", {}, h("h2", {}, `Anular el cobro de ${euros(cobro.importe_cent)}`),
+    h("p", { class: "tenue" }, `De la factura ${doc.factura}, apuntado el ${fechaHora(cobro.momento)} por ${cobro.persona}. No se borra: queda anulado con el motivo y deja de contar en la factura y en la caja de ese día. Con la caja de ese día cerrada, no se puede.`),
+    h("label", {}, "Motivo", h("input", { name: "motivo", required: true, minlength: 5, maxlength: 300, placeholder: "Por ejemplo: eran 100 €, no 1.000 €" })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => verCertificacion(doc, alCambiar) }, "Volver"), h("button", { type: "submit", class: "peligro" }, "Anular el cobro")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const r = await api("POST", `/api/cobros-obra/${cobro.id}/anular`, { motivo: valor(form, "motivo") });
+    if (alCambiar) alCambiar();
+    avisa(`Cobro de ${euros(cobro.importe_cent)} anulado.`);
     verCertificacion(r, alCambiar);
   }));
   abreDialogo(form);

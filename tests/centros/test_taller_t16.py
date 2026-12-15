@@ -197,3 +197,51 @@ def test_la_web_tiene_los_arreglos():
     assert "el cobro de la factura todavía no están" not in js  # F10: el cobro está desde T13
     assert "pedida hace ${plural(x.dias_esperando" not in js  # F15: «pedida hoy», no «hace 0 días»
     assert ".boton-archivo" in (WEB / "app.css").read_text(encoding="utf-8")
+
+
+def test_repaso_el_mecanico_tampoco_ve_facturas_ni_caja(monkeypatch, taller):
+    """Repaso (15/12): F2 cerró Clientes, la ficha y `/api/cobros`, pero `/api/caja`, `/api/facturas`,
+    `/api/facturas/{id}` y `/api/tickets/{id}` seguían dando al mecánico importes y nombres y NIF de clientes."""
+    http, cab = _http(monkeypatch, taller)
+    factura = taller.execute("SELECT id, fecha FROM factura ORDER BY id").fetchone()
+    assert factura, "la demo del taller trae facturas"
+    rutas = [f"/api/facturas?desde={factura['fecha']}&hasta={HOY}", f"/api/facturas/{factura['id']}",
+             f"/api/caja?dia={HOY}"]
+    ticket = taller.execute("SELECT id FROM ticket ORDER BY id").fetchone()
+    if ticket:
+        rutas.append(f"/api/tickets/{ticket['id']}")
+    for ruta in rutas:
+        r = http.get(ruta, headers=cab["profesional"])
+        assert r.status_code == 403, (ruta, r.status_code, r.text[:200])
+        assert http.get(ruta, headers=cab["recepcion"]).status_code == 200, ruta
+
+
+def test_repaso_en_otro_sector_la_profesional_sigue_viendo_la_caja(monkeypatch):
+    conn = db.abrir(":memory:", hilos=True)
+    demo.crear_demo_completa(conn, "peluqueria", ahora=AHORA)
+    http, cab = _http(monkeypatch, conn, ("profesional",))
+    assert http.get(f"/api/caja?dia={HOY}", headers=cab["profesional"]).status_code == 200
+    factura = conn.execute("SELECT id FROM factura ORDER BY id").fetchone()
+    assert http.get(f"/api/facturas/{factura['id']}", headers=cab["profesional"]).status_code == 200
+
+
+def test_repaso_el_tablero_del_mecanico_sin_cliente_ni_importes(monkeypatch, taller):
+    """Repaso (15/12): el tablero daba al mecánico el nombre del cliente y el importe aceptado de cada coche (y dejaba
+    buscar por el nombre). El jefe de taller y recepción lo siguen viendo."""
+    http, cab = _http(monkeypatch, taller)
+    jefe = http.get("/api/taller/tablero", headers=cab["recepcion"]).json()
+    coches = [t for col in jefe["columnas"] for t in col["coches"]]
+    assert coches and all("cliente" in t and "aceptado_cent" in t for t in coches)
+    m = http.get("/api/taller/tablero", headers=cab["profesional"]).json()
+    claves = set(_claves(m))
+    assert not any(k.endswith(".cliente") or k.endswith("_cent") for k in claves), sorted(claves)
+    assert sum(len(col["coches"]) for col in m["columnas"]) == len(coches)
+    nombre = next(t["cliente"] for t in coches if t["cliente"])
+    buscado = nombre.split()[0]
+    assert http.get("/api/taller/tablero", headers=cab["recepcion"], params={"texto": buscado}).json()["total"] >= 1
+    solo_nombre = [t for t in coches if buscado.lower() in t["cliente"].lower()
+                   and not any(buscado.lower() in (t[k] or "").lower() for k in ("matricula", "numero", "coche"))]
+    if solo_nombre:
+        r = http.get("/api/taller/tablero", headers=cab["profesional"], params={"texto": buscado}).json()
+        ids = {t["id"] for col in r["columnas"] for t in col["coches"]}
+        assert not ids & {t["id"] for t in solo_nombre}

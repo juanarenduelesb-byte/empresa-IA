@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 6679 nodos: seccion 5790, documento 492, fuente 153, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 10666 relaciones: 60 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 296 AMBIGUAS (para revisar).
+- 6681 nodos: seccion 5792, documento 492, fuente 153, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 10677 relaciones: 59 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 296 AMBIGUAS (para revisar).
 - 14 comunidades de temas.
 
 ## Nodos centrales
@@ -46,13 +46,13 @@ Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlazan. Relación INFERIDA: compruébala.
 
 - `docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md` › 4.1 Reintentos y operaciones duplicadas  ↔  `processes/catalog/P22-gestion-de-errores-y-reintentos.md` › 9. Entradas y salidas de cada tarea  [INFERIDA 0.85]
-- `governance/legal/borradores/06-politica-uso-ia.md` › 8. Alfabetización en IA (art. 4)  ↔  `knowledge/fuentes/registro.md` › RIA-ART4-ALFABETIZACION  [INFERIDA 0.85]
 - `knowledge/plantillas/entregables/02-informe-diagnostico.md` › 3.5 Riesgo  ↔  `processes/templates/proceso-cliente.md` › 4. Riesgo  [INFERIDA 0.85]
 - `docs/26-web-clientes.md` › 4. Requisitos legales de la web  ↔  `knowledge/fuentes/registro.md` › LSSI-34-2002  [INFERIDA 0.85]
 - `docs/28-auditoria-agentes.md` › Criterio  ↔  `knowledge/fuentes/registro.md` › ANTHROPIC-AGENTES  [INFERIDA 0.85]
 - `docs/29-autonomia.md` › Niveles  ↔  `knowledge/fuentes/registro.md` › KNIGHT-NIVELES-AUTONOMIA  [INFERIDA 0.85]
 - `claude/habilidades/casos-sinteticos.md` › Pasos  ↔  `precedents/oficina/encargos/2026-11/2026-11-17-examen-de-25-casos-ficticios-para-atalaya-qq164.md` › Contrato de tarea del CEO  [INFERIDA 0.75]
 - `docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md` › 5. Motor de conocimiento: RAW · WIKI · SCHEMA  ↔  `knowledge/direccion/bibliotecario.md` › Fundamentos y terminología  [INFERIDA 0.75]
+- `docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md` › ANEXO · PROCESOS QUE DEBEN EXISTIR  ↔  `processes/diagrams/dependencias.md` › Dependencias entre procesos  [INFERIDA 0.75]
 - `docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md` › 4.1 Reintentos y operaciones duplicadas  ↔  `processes/catalog/P22-gestion-de-errores-y-reintentos.md` › 4. Actividades y tareas  [INFERIDA 0.75]
 - `docs/fuentes/Marco_Integral_Legal_Ciberseguridad_IA_Espana_UE_2026-11-16.md` › 2.2 Inventario y registro de tratamientos  ↔  `knowledge/agentes/leg.md` › Registro de tratamientos (borrador)  [INFERIDA 0.75]
 
@@ -60,19 +60,19 @@ Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlaza
 
 ### 0 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
 
-Cohesión 0.07 · 100 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Fase 1 del mandato de agentes · Informe de cierre; Base de datos (D-023, propuesta); Informe de la mañana · 28/11/2026; Informe de la mañana · 29/11/2026; Informe de la mañana · 27/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 92 más)
+Cohesión 0.07 · 101 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Fase 1 del mandato de agentes · Informe de cierre; Base de datos (D-023, propuesta); Informe de la mañana · 28/11/2026; Informe de la mañana · 29/11/2026; Informe de la mañana · 27/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 93 más)
 
-### 1 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
+### 1 · knowledge/sectores · Registro de fuentes y Legal y privacidad
 
-Cohesión 0.07 · 95 nodos: Registro de fuentes; Coordinación sectorial y seguros; Legal y privacidad; Responsable de cumplimiento normativo; Experto en sanidad privada; Especialista legal y privacidad; Experto en servicios financieros no bancarios; Catálogo de excepciones al abrir un siniestro (y 87 más)
+Cohesión 0.07 · 101 nodos: Registro de fuentes; Legal y privacidad; Coordinación sectorial y seguros; Responsable de cumplimiento normativo; Experto en sanidad privada; Especialista legal y privacidad; Experto en servicios financieros no bancarios; Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO (y 93 más)
 
 ### 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-Cohesión 0.14 · 92 nodos: Trabajo nocturno de Claude; Programa de Clínicas y centros; Plan de noches: los 17 programas del catálogo, familia a familia; Lista de terminado: Oficios; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Informe de la mañana · 07/12/2026; Informe de la mañana · 04/12/2026 (y 84 más)
+Cohesión 0.16 · 86 nodos: Trabajo nocturno de Claude; Programa de Clínicas y centros; Plan de noches: los 17 programas del catálogo, familia a familia; Lista de terminado: Oficios; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Informe de la mañana · 07/12/2026; Informe de la mañana · 04/12/2026 (y 78 más)
 
 ### 3 · claude/habilidades · CEO digital y Habilidades de los agentes
 
-Cohesión 0.06 · 83 nodos: CEO digital; Habilidades de los agentes; Jefe comercial; Arquitecto de procesos; Éxito de cliente; Arquitecto de procesos; CEO digital; Plan y seguimiento (y 75 más)
+Cohesión 0.06 · 82 nodos: CEO digital; Habilidades de los agentes; Jefe comercial; Arquitecto de procesos; Arquitecto de procesos; Éxito de cliente; CEO digital; Plan y seguimiento (y 74 más)
 
 ### 4 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
@@ -100,11 +100,11 @@ Cohesión 0.08 · 57 nodos: Backend; Arquitecto técnico; Plataforma y operacion
 
 ### 10 · processes/catalog · Índice del conocimiento de Varios y P22 · Gestión de errores y reintentos
 
-Cohesión 0.38 · 46 nodos: Índice del conocimiento de Varios; P22 · Gestión de errores y reintentos; P28 · Gestión de incidentes; Especialista en ciberseguridad; P22 · Gestión de errores y reintentos; P33 · Diseño y validación TO-BE; P32 · Descubrimiento de procesos; P12 · Gestión de cambios (y 38 más)
+Cohesión 0.38 · 46 nodos: Índice del conocimiento de Varios; P22 · Gestión de errores y reintentos; P28 · Gestión de incidentes; Especialista en ciberseguridad; P22 · Gestión de errores y reintentos; P33 · Diseño y validación TO-BE; P32 · Descubrimiento de procesos; P11 · Entrega y cierre (y 38 más)
 
 ### 11 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Ejecucion agentes
 
-Cohesión 0.34 · 33 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Ejecucion agentes; Flujo ceo; Motor conocimiento obsidian; Comunicaciones estados; Calidad gobierno; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16; Seguridad clientes (y 25 más)
+Cohesión 0.34 · 33 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Ejecucion agentes; Flujo ceo; Motor conocimiento obsidian; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16; Comunicaciones estados; Calidad gobierno; Seguridad clientes (y 25 más)
 
 ### 12 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
@@ -151,7 +151,7 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
   _Una decisión en propuesta que ya sostiene mucho contenido._
 - **¿Deberían enlazarse «docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md» y «processes/catalog/P22-gestion-de-errores-y-reintentos.md»?**
   _Tratan lo mismo (relación INFERIDA 0.85) pero no se citan._
-- **¿Deberían enlazarse «governance/legal/borradores/06-politica-uso-ia.md» y «knowledge/fuentes/registro.md»?**
+- **¿Deberían enlazarse «knowledge/plantillas/entregables/02-informe-diagnostico.md» y «processes/templates/proceso-cliente.md»?**
   _Tratan lo mismo (relación INFERIDA 0.85) pero no se citan._
 - **¿Siguen vigentes D-008, D-055? Ningún documento las cita.**
   _Decisiones que nadie menciona._

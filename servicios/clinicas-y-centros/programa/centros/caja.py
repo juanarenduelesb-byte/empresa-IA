@@ -360,7 +360,8 @@ def resumen_dia(conn: sqlite3.Connection, dia: str) -> dict:
     obra = {"cobros": 0, "importe_cent": 0}
     for fila in conn.execute(
         "SELECT forma, COUNT(*) AS n, SUM(importe_cent) AS s FROM obra_cobro"
-        " WHERE substr(momento, 1, 10) = ? GROUP BY forma", (dia,)
+        " WHERE substr(momento, 1, 10) = ? AND id NOT IN (SELECT cobro_id FROM obra_cobro_anulado)"  # repaso 15/12
+        " GROUP BY forma", (dia,)
     ):
         por_forma[fila["forma"]] = por_forma.get(fila["forma"], 0) + fila["s"]
         obra["cobros"] += fila["n"]

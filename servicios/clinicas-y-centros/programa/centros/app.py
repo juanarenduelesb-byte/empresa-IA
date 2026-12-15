@@ -3764,6 +3764,18 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
         return certificacion_obra.documento(conn, certificacion_id)
 
+    @app.post("/api/cobros-obra/{cobro_id}/anular")
+    def anular_cobro_obra(cobro_id: int, datos: Anulacion, s: Ses, conn: Conn):
+        """Repaso (15/12): un cobro apuntado por error se anula con el motivo, como un ticket (dueño y oficina)."""
+        modulo("obras")
+        gestion(s)
+        with db.transaccion(conn):
+            cid = certificacion_obra.anular_cobro(conn, cobro_id, s.persona_id, datos.motivo,
+                                                  momento=datetime.fromisoformat(_ahora()))
+            obra_id = certificacion_obra.obra_de(conn, cid)
+            clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
+        return certificacion_obra.documento(conn, cid)
+
     @app.post("/api/certificaciones-obra/{certificacion_id}/rectificar", status_code=201)
     def anular_certificacion_obra(certificacion_id: int, datos: Rectificacion, s: Ses, conn: Conn):
         modulo("obras")

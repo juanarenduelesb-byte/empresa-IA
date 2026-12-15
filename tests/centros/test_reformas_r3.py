@@ -499,3 +499,69 @@ def test_repaso_el_jefe_de_obra_no_ve_facturas_ni_caja_por_las_rutas_de_caja(mon
         assert api.get(ruta, headers=ofi).status_code == 200, ruta
     assert api.get(f"/api/facturas/{fid}", headers=ofi).json()["destinatario_nif"]
     c.close()
+
+
+# --- Repaso (15/12): un cobro apuntado por error se anula con el motivo ------------------------------------------
+
+def test_repaso_un_cobro_por_error_se_anula_y_deja_de_contar(conn):
+    """Antes no había forma: el cobro no cambia ni se borra (la base), así que 1.000 € apuntados por 100 € dejaban la
+    factura cobrada, la caja del día con ese dinero y la certificación sin poder rectificarse. Ahora se anula con el
+    motivo, como un ticket: no se borra, deja de contar y se puede cobrar lo bueno o anular la certificación."""
+    cid = _emitida(conn)  # 151,80 € al 10 %
+    f = co.documento(conn, cid)["factura_id"]
+    co.cobrar(conn, cid, _oficina(conn), [caja.Pago("transferencia", 15180)], momento=MOMENTO)
+    cobro = co.documento(conn, cid)["cobros"][0]["id"]
+    assert caja.resumen_dia(conn, DIA)["cobrado_cent"] == 15180
+    with pytest.raises(DatoNoValido, match="por qué se anula"):
+        co.anular_cobro(conn, cobro, _oficina(conn), "no", momento=MOMENTO)
+    assert co.anular_cobro(conn, cobro, _oficina(conn), "Era de otra obra", momento=MOMENTO) == cid
+    d = co.documento(conn, cid)
+    assert d["pendiente_cent"] == 15180 and d["cobrado_cent"] == 0
+    assert d["cobros"][0]["anulado"] and d["cobros"][0]["anulado_motivo"] == "Era de otra obra"
+    assert caja.resumen_dia(conn, DIA)["facturas_obra_cobradas"] == {"cobros": 0, "importe_cent": 0}
+    assert co.sin_cobrar(conn)[0]["factura_id"] == f
+    with pytest.raises(DatoNoValido, match="ya está anulado"):
+        co.anular_cobro(conn, cobro, _oficina(conn), "Otra vez", momento=MOMENTO)
+    # Se puede apuntar el bueno (la base ya no cuenta el anulado) y, sin cobros vigentes, rectificar.
+    co.cobrar(conn, cid, _oficina(conn), [caja.Pago("tarjeta", 15180)], momento=MOMENTO)
+    assert co.pendiente(conn, f) == 0
+    co.anular_cobro(conn, co.documento(conn, cid)["cobros"][1]["id"], _oficina(conn), "Tampoco era",
+                    momento=MOMENTO)
+    co.rectificar(conn, cid, "Mal medido el alicatado", _oficina(conn), momento=MOMENTO)
+    # La anulación no cambia ni se borra; el cobro sigue guardado.
+    with pytest.raises(sqlite3.IntegrityError, match="no cambia"):
+        conn.execute("UPDATE obra_cobro_anulado SET motivo = 'Otro motivo' WHERE cobro_id = ?", (cobro,))
+    with pytest.raises(sqlite3.IntegrityError, match="no se borra"):
+        conn.execute("DELETE FROM obra_cobro_anulado WHERE cobro_id = ?", (cobro,))
+    assert conn.execute("SELECT COUNT(*) FROM obra_cobro WHERE factura_id = ?", (f,)).fetchone()[0] == 2
+
+
+def test_repaso_no_se_anula_un_cobro_con_la_caja_de_su_dia_cerrada(conn):
+    cid = _emitida(conn)
+    co.cobrar(conn, cid, _oficina(conn), [caja.Pago("tarjeta", 1000)], momento=MOMENTO)
+    cobro = co.documento(conn, cid)["cobros"][0]["id"]
+    caja.cerrar_caja(conn, DIA, 0, _oficina(conn))
+    with pytest.raises(CajaCerrada):
+        co.anular_cobro(conn, cobro, _oficina(conn), "Era de otra obra", momento=datetime(2027, 1, 12, 9))
+    with pytest.raises(sqlite3.IntegrityError, match="cerrada"):
+        conn.execute("INSERT INTO obra_cobro_anulado (cobro_id, persona_id, momento, motivo) VALUES (?, ?, ?, ?)",
+                     (cobro, _oficina(conn), "2027-01-12T09:00:00", "Era de otra obra"))
+
+
+def test_repaso_api_anular_cobro_dueno_y_oficina_no_el_jefe(monkeypatch):
+    c, api, cab = _http(monkeypatch)
+    ofi, jefe = cab["recepcion"], cab["profesional"]
+    cid = _emitida(c)
+    r = api.post(f"/api/certificaciones-obra/{cid}/cobros", headers=ofi,
+                 json={"pagos": [{"forma": "transferencia", "importe_cent": 15180}]})
+    assert r.status_code == 201, r.text
+    cobro = r.json()["cobros"][0]["id"]
+    assert api.post(f"/api/cobros-obra/{cobro}/anular", headers=jefe, json={"motivo": "Era de otra obra"}
+                    ).status_code == 403
+    assert api.post(f"/api/cobros-obra/{cobro}/anular", headers=ofi, json={"motivo": "no"}).status_code == 422
+    r = api.post(f"/api/cobros-obra/{cobro}/anular", headers=ofi, json={"motivo": "Era de otra obra"})
+    assert r.status_code == 200, r.text
+    assert r.json()["pendiente_cent"] == 15180 and r.json()["cobros"][0]["anulado"]
+    assert api.post("/api/cobros-obra/99999/anular", headers=ofi, json={"motivo": "Era de otra obra"}
+                    ).status_code == 404
+    c.close()

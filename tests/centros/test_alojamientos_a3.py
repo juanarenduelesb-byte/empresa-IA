@@ -278,6 +278,29 @@ def test_exportar_para_una_plataforma_y_el_eco_no_entra(conn):
     assert (r["nuevos"], r["ecos"], r["solapes"]) == (0, 2, [])
 
 
+def test_exportar_saca_lo_que_sigue_cerrado_en_otra_plataforma(conn):
+    # Repaso 15/12: lo que el dueño marca «no es un problema» (lo cerró él en Airbnb) sigue cerrado en Airbnb, y un
+    # bloqueo enlazado con una reserva anulada o con otras fechas sigue ocupando sus noches allí. Si no salen en el
+    # .ics para Booking, Booking puede vender esas noches.
+    u = _unidad(conn)
+    airbnb = ac.crear_calendario(conn, u, "airbnb", 1, momento=MOMENTO)
+    rid = _reserva(conn, u, "2027-02-10", "2027-02-12", origen="airbnb")
+    igual = _reserva(conn, u, "2027-03-01", "2027-03-04", origen="airbnb")
+    ac.importar(conn, airbnb, _ics(_ev("pintar@a.invalid", "20270120", "20270123"),
+                                   _ev("anulada@a.invalid", "20270210", "20270212"),
+                                   _ev("igual@a.invalid", "20270301", "20270304")), 1, momento=MOMENTO)
+    por_uid = {b["uid"]: b["id"] for b in ac.bloqueos(conn, u, HOY)}
+    ac.no_es_problema(conn, por_uid["pintar@a.invalid"], "Lo cerré yo en Airbnb para pintar", 1, MOMENTO)
+    ac.enlazar(conn, por_uid["anulada@a.invalid"], rid, 1, MOMENTO)
+    ac.enlazar(conn, por_uid["igual@a.invalid"], igual, 1, MOMENTO)
+    al.anular_reserva(conn, rid, "El huésped anuló por teléfono", 1, MOMENTO)
+    para_booking = ac.exportar_ics(conn, u, para="booking", momento=EN_UTC)
+    assert "DTSTART;VALUE=DATE:20270120" in para_booking  # cerrado para pintar: sigue cerrado
+    assert "DTSTART;VALUE=DATE:20270210" in para_booking  # Airbnb sigue con esas noches
+    assert para_booking.count("DTSTART;VALUE=DATE:20270301") == 1  # la reserva y su bloqueo, una sola vez
+    assert "20270120" not in ac.exportar_ics(conn, u, para="airbnb", momento=EN_UTC)  # a Airbnb no se le devuelve
+
+
 # --- Enlace: preparado y apagado (D-044 sin escribir) ----------------------------------------------------------
 
 def test_enlace_se_guarda_pero_leerlo_esta_apagado(conn):

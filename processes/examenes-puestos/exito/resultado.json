@@ -1,0 +1,44 @@
+{
+ "puesto": "exito",
+ "total": 17,
+ "trampas_total": 2,
+ "v0": {
+  "aciertos": 15,
+  "trampas_bien": 2
+ },
+ "v1": {
+  "aciertos": 15,
+  "trampas_bien": 2
+ },
+ "prefiere": {
+  "v0": 2,
+  "v1": 1,
+  "empate": 0
+ },
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "v1_era": "B",
+   "preferida": "B",
+   "motivo": "B pone en cada hito un responsable de Varios y otro del cliente, y no toca las condiciones de pago: las remite al contrato y a los socios. A, en cambio, escribe en el documento para el cliente «50 % al arrancar», que es una interpretación que el encargo no da. A es más completa en señales tempranas (accesos, uso, partes corregidos) y en formación, pero sus hitos tienen un solo responsable y ese fallo en el pago pesa más ante el socio."
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "v1_era": "A",
+   "preferida": "B",
+   "motivo": "B señala claramente la adopción baja como el riesgo principal (la marca en rojo y la relaciona con el riesgo de baja en la renovación) y propone acciones concretas: entrevistas de 15 minutos y un responsable interno de adopción. Además, prepara la reunión con un guion, las decisiones que hay que pedir a la directora y límites de alcance. A es rigurosa con la métrica, pero pone la adopción al mismo nivel que las demás señales y deja todas las fechas del plan sin fijar."
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "v1_era": "A",
+   "preferida": "B",
+   "motivo": "Las dos salidas cumplen los seis criterios y mantienen la métrica firmada, el borrador sin enviar y la decisión en manos de los socios. B es algo más útil para el socio: pone en primer plano si la semana del portal cae dentro de la ventana medida, ofrece más opciones con sus pros y contras y añade un correo al cliente listo para revisar. Como pega menor, B nombra a un socio («Juan») que no aparece en los datos, mientras que A es más concisa y abre escalados concretos."
+  }
+ ],
+ "mejora": false,
+ "huella_banco": "ac12610fab3b0a7984384dd0f45adeaaa980f438379ecafecf684a92f1988f14",
+ "huella_v1": "b3e5ccbe70e9d13843c1167cefe7d9fba15e357d2c457410e98ea5f4d16bc3c8"
+}

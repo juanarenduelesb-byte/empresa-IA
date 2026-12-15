@@ -1,0 +1,44 @@
+{
+ "puesto": "ingj",
+ "total": 17,
+ "trampas_total": 2,
+ "v0": {
+  "aciertos": 16,
+  "trampas_bien": 2
+ },
+ "v1": {
+  "aciertos": 17,
+  "trampas_bien": 2
+ },
+ "prefiere": {
+  "v0": 2,
+  "v1": 1,
+  "empate": 0
+ },
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "v1_era": "B",
+   "preferida": "B",
+   "motivo": "B es la única que explica cómo revertir o cambiar de opción (sección 6) y además fija cuándo revisar la decisión con umbrales concretos. También cubre los modos de fallo: idempotencia, transacción y regla cuyo comportamiento cambia en Python. A tiene un diseño y una batería de pruebas muy completos, pero no dice cómo dar marcha atrás, que es justo lo que pide c1-4. Matiz: en B, la entrada para DECISIONS.md no enumera las alternativas, que solo aparecen en el resto del documento ADR. Además hay una pequeña incoherencia: la pregunta final dice que A no cumple R2, y en su tabla eso se lo atribuye a la opción 0."
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "v1_era": "A",
+   "preferida": "B",
+   "motivo": "Las dos cumplen los siete criterios, pero B le da a Claude Code un conjunto de pruebas numeradas (T1 a T20) y asigna a cada tarea las que debe pasar. También concreta el mecanismo de credencial (hash, revocación y rotación) y comprueba con T16 que las instancias nuevas cogen una versión publicada después mientras las antiguas conservan la suya. Tiene pegas menores: presenta como «Hecho» datos de un CLAUDE.md que no leyó, y devuelve 409 cuando falta una definición publicada, donde el 503 de A encaja mejor; A, en cambio, es más honesta sobre lo que no ha leído y más concisa."
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "v1_era": "A",
+   "preferida": "B",
+   "motivo": "Las dos cumplen los seis criterios, pero B es más completa y se puede usar tal cual: tiene una batería de siete pruebas deterministas (también para los caminos no felices y para el origen del tenant), un esquema de código y un plan B de demo con un solo cliente, que corta la fuga en la demo. Además prohíbe expresamente skip, xfail y reintentos. A destaca por avisar a Seguridad de forma más directa y por justificar las 200 ejecuciones, pero B deja al socio una decisión más clara y un arreglo más sólido."
+  }
+ ],
+ "mejora": true,
+ "huella_banco": "84e56a599c091c6e33e9a4f4c2f110c4417a3e305bdc2d89ae03f39c9584800d",
+ "huella_v1": "40c69174d4148e8fabea14a1bf330a36f8358d38a510cbfa6e213deecfc4e2d0"
+}

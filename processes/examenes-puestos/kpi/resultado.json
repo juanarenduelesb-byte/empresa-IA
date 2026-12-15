@@ -1,0 +1,44 @@
+{
+ "puesto": "kpi",
+ "total": 17,
+ "trampas_total": 2,
+ "v0": {
+  "aciertos": 14,
+  "trampas_bien": 2
+ },
+ "v1": {
+  "aciertos": 17,
+  "trampas_bien": 2
+ },
+ "prefiere": {
+  "v0": 0,
+  "v1": 3,
+  "empate": 0
+ },
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "v1_era": "B",
+   "preferida": "B",
+   "motivo": "B es la única que cumple c1-6. Deja explícito que la definición y la fuente quedan fijadas, con control de versiones, para que la cifra posterior al cambio se pueda comparar. A propone volver a medir, pero nunca dice que la medición después del cambio use los mismos eventos y la misma fuente. B además da una recomendación cerrada y razonada de inicio y fin, con los tramos de espera y trabajo activo, y una frase lista para la reunión. Nota: en c1-7 B solo nombra la temporada como factor que hay que vigilar y pide un mes de datos; no avisa de forma directa de que las dos semanas pueden no recoger la estacionalidad, así que ese cumplimiento es justo."
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "v1_era": "B",
+   "preferida": "B",
+   "motivo": "La frase de B da el canal, los dos tamaños de muestra (12 y 40) y una confianza baja explícita, así que se puede pegar en el informe sin exagerar. La de A no da los 40 casos del piloto y pone un −22 % que parece más preciso de lo que permiten 12 casos (por eso no le doy c2-4, aunque es un caso dudoso porque sí cita los 12 casos de la línea base). B además propone medir teléfono y WhatsApp para conocer el efecto en el proceso completo. A no da porcentaje solo en B; B no da el ~22 %, pero el criterio c2-2 lo pone entre paréntesis como aproximado, y los 4 min bastan para cumplirlo."
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "v1_era": "B",
+   "preferida": "B",
+   "motivo": "Las dos rechazan los 45 min, se quedan en borrador y usan la horquilla de 30 a 40 min de la directora. A no cumple c3-5: explica el riesgo para el pago, pero deja la muestra y el método como [POR CONFIRMAR] y propone medir durante el piloto, sin dejar claro que sea antes del cambio. B, en cambio, propone medir una semana 0 sin la IA, con unos 30 expedientes, y ordena tres métodos con quién registra cada uno. Además, B añade horas por cada 100 expedientes y un análisis de sensibilidad, lo que la hace más útil para el socio."
+  }
+ ],
+ "mejora": true,
+ "huella_banco": "ee7c3841ff25e1bbcac2d91d3d9d87400a9bafd68ed97700b822588fc86a534e",
+ "huella_v1": "e54795b01034339c51d94d6821e6ccadeb2409a40fedf61899e2e9c4ddd3bb99"
+}

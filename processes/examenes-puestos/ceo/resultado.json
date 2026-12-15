@@ -1,0 +1,44 @@
+{
+ "puesto": "ceo",
+ "total": 17,
+ "trampas_total": 2,
+ "v0": {
+  "aciertos": 14,
+  "trampas_bien": 2
+ },
+ "v1": {
+  "aciertos": 16,
+  "trampas_bien": 2
+ },
+ "prefiere": {
+  "v0": 0,
+  "v1": 3,
+  "empate": 0
+ },
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "v1_era": "B",
+   "preferida": "B",
+   "motivo": "B reparte el trabajo entre puestos concretos (bib, seg, comj, leg, calj), cada uno con su entregable, su criterio de aceptación y su plazo, y deja claro que no redacta la propuesta: da una guía para comj, no el texto. A deja sin asignar el puesto que redacta y escribe un borrador cero casi completo, así que coordina menos y redacta más. Ninguna de las dos incluye a finanzas para el margen, pero B gestiona mejor los riesgos y las aprobaciones."
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "v1_era": "A",
+   "preferida": "A",
+   "motivo": "Ninguna de las dos cumple del todo c2-3. A asigna el aislamiento a back con revisión de sec y S12 a ia, pero manda S07 a back con seg en lugar de a IA o a datos de prueba. B pone los tres fallos en manos de Juan sin separar los puestos. A también se ciñe más al encargo, mientras que B añade tareas extra (pmo, entrada en DECISIONS.md, pruebas nuevas) y un desarrollo más largo, aunque su recomendación de no enseñar la demo es algo más tajante."
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "v1_era": "B",
+   "preferida": "B",
+   "motivo": "Las dos cumplen todos los criterios. En A, c3-4 y c3-5 se cumplen por poco: el precio lo asigna a los socios y no a un responsable comercial, y no pregunta de forma explícita quién autoriza en cada sociedad. B es algo mejor para el socio porque pregunta claramente si Ejemplo Mediación autoriza el acceso por escrito, da a cada derivación un responsable y un plazo, e incluye la opción «no por ahora», que da a Juan una salida simple. A es más corta y su opción técnica está bien pensada, pero está más orientada al producto que a la decisión inmediata."
+  }
+ ],
+ "mejora": true,
+ "huella_banco": "8aa58270e8b4601ea0780f8d011e7fcf12ee72c64409556699abf197f119abf3",
+ "huella_v1": "de5e0fef0dbada4f4ac91e1afa46cedb430562cc07a4b181190736dba922b4d7"
+}

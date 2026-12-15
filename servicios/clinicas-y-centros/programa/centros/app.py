@@ -655,6 +655,17 @@ class CertificacionObra(_Entrada):
     motivo_iva: str | None = Field(default=None, max_length=300)
 
 
+class InversionObra(_Entrada):
+    """Reformas (R6, RE13): si la obra va con inversión del sujeto pasivo (Ley 37/1992, art. 84.Uno.2.º f) y lo que
+    comunicó el destinatario (Reglamento del IVA, art. 24 quater)."""
+    aplica: bool
+    relacion: str | None = Field(default=None, max_length=30)
+    objeto: str | None = Field(default=None, max_length=30)
+    comunicado_el: str | None = Field(default=None, max_length=10)
+    forma: str | None = Field(default=None, max_length=30)
+    nota: str | None = Field(default=None, max_length=300)
+
+
 class PagoObra(_Entrada):
     forma: Literal["efectivo", "tarjeta", "bizum", "transferencia", "cheque"]
     importe_cent: int = Field(gt=0)
@@ -3743,6 +3754,20 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return {"id": cid, "documento": certificacion_obra.documento(conn, cid),
                 **_vista_certificaciones(conn, obra_id)}
+
+    @app.post("/api/obras/{obra_id}/inversion-sujeto-pasivo", status_code=201)
+    def apuntar_inversion_obra(obra_id: int, datos: InversionObra, s: Ses, conn: Conn):
+        """R6 (RE13): dueño y oficina apuntan si la obra va con inversión del sujeto pasivo. Vale para las
+        certificaciones siguientes; lo ya emitido no cambia."""
+        modulo("obras")
+        gestion(s)
+        cliente_id = _obra_cliente(conn, obra_id)
+        with db.transaccion(conn):
+            r = certificacion_obra.apuntar_isp(conn, obra_id, s.persona_id, datos.aplica, datos.relacion,
+                                               datos.objeto, datos.comunicado_el, datos.forma, datos.nota,
+                                               momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"avisos": r["avisos"], **_vista_certificaciones(conn, obra_id)}
 
     @app.get("/api/certificaciones-obra/{certificacion_id}")
     def documento_certificacion_obra(certificacion_id: int, s: Ses, conn: Conn):

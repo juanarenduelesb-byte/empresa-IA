@@ -10,8 +10,8 @@ su última rehabilitación. Las obras no se borran: se anulan.
 para su uso particular; una comunidad de propietarios; una vivienda destinada a su arrendamiento como vivienda
 habitual, «cualquiera que sea la condición del arrendador». Además, un local (no es vivienda: el 10 % del
 91.Uno.2.10.º no le alcanza) y una obra para otra constructora (subcontrata: la inversión del sujeto pasivo del
-art. 84.Uno.2.º f) llega con RE13). **Aquí no se decide el IVA**: lo hace R3 con los cuatro requisitos; la ficha solo
-dice lo que ya se puede saber con estos datos y lo que falta.
+art. 84.Uno.2.º f) se apunta en la obra desde R6). **Aquí no se decide el IVA**: lo hace R3 con los cuatro
+requisitos; la ficha solo dice lo que ya se puede saber con estos datos y lo que falta.
 
 **Vivienda terminada.** El 91.Uno.2.10.º b) pide que la construcción o rehabilitación de la vivienda «haya concluido
 al menos dos años antes del inicio de estas últimas» (las obras). Se guarda como año («2004») si es lo que sabe el

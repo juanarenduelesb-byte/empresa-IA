@@ -32,12 +32,23 @@ caja del día (`caja.resumen_dia`), como los cobros de las facturas del taller. 
 borra: se **anula** con el motivo, como un ticket (repaso del 15/12, migración 0054), y deja de contar en la factura y
 en la caja de su día; con la caja de ese día cerrada, no.
 
-**Obras para otra constructora.** Si la empresa trabaja como subcontratista en una construcción o rehabilitación,
-la factura va con inversión del sujeto pasivo (art. 84.Uno.2.º f) y la mención del 6.1.m). Eso es RE13 y no está
-hecho: el programa no certifica esas obras hasta tenerlo.
+**Inversión del sujeto pasivo** (R6, RE13; leídos en el BOE el 15/12/2026, copia en `normativa.md`). Cuando la
+empresa trabaja para un promotor (Ley 37/1992, art. 84.Uno.2.º f, párrafo primero) o para el contratista principal u
+otro subcontratista (párrafo segundo) en una obra de **urbanización de terrenos o construcción o rehabilitación de
+edificaciones**, el sujeto pasivo es el destinatario, si es empresario o profesional: la factura va **sin cuota**, con
+el **NIF del destinatario** (RD 1619/2012, art. 6.1.d 2.º) y la mención **«inversión del sujeto pasivo»** (6.1.m). El
+programa no lo adivina: lo **apunta la empresa** en la obra (`apuntar_isp`) con lo que le **comunica el destinatario**
+«expresa y fehacientemente» (Reglamento del IVA, art. 24 quater.3 y 4), «con carácter previo o simultáneo» (24
+quater.6), por ejemplo con su **declaración escrita firmada** (24 quater.7). En una obra de otra constructora no se
+certifica hasta decir si va o no va con inversión. Con inversión, la factura no lleva tipo ni cuota: el tipo lo aplica
+el destinatario al autorrepercutirse (hipótesis: el 6.1.g pide el tipo «en su caso», y aquí no se aplica ninguno;
+pregunta 19.g de docs/21). Qué es «rehabilitación» lo define el art. 20.Uno.22.º B) (más del 50 % del proyecto en
+estructura, fachadas o cubiertas y coste por encima del 25 % del valor de la edificación): lo confirma la empresa con el
+destinatario, el programa no lo calcula.
 
-No hecho y dicho: retenciones de garantía (sin fuente), excesos de medición y precios contradictorios, inversión del
-sujeto pasivo (RE13), VERI*FACTU (RE7, desactivado como en centros). Borrador sin revisión fiscal.
+No hecho y dicho: retenciones de garantía (sin fuente), excesos de medición y precios contradictorios, una misma
+factura con partidas con y sin inversión (6.2.b: aquí una factura es de una obra y va entera con o sin ella),
+VERI*FACTU (RE7, desactivado como en centros). Borrador sin revisión fiscal.
 """
 
 from __future__ import annotations
@@ -54,6 +65,21 @@ from .errores import CajaCerrada, DatoNoValido, NoEncontrado
 
 NORMA_IVA = "Ley 37/1992, arts. 90.Uno y 91.Uno.2.10.º"
 NORMA_FACTURA = "RD 1619/2012, arts. 4.1 y 6.1"
+NORMA_ISP = "Ley 37/1992, art. 84.Uno.2.º f); RD 1624/1992, art. 24 quater; RD 1619/2012, art. 6.1.d) 2.º y m)"
+INVERSION = 0  # tipo de la factura con inversión del sujeto pasivo: sin cuota (la repercute el destinatario)
+NOMBRES_IVA = {INVERSION: "Inversión del sujeto pasivo (sin cuota)", 1000: "10 %", 2100: "21 %"}
+# RD 1619/2012, art. 6.1.m): «la mención "inversión del sujeto pasivo"», literal.
+MENCION_ISP = "inversión del sujeto pasivo"
+# Ley 37/1992, art. 84.Uno.2.º f): párrafo primero (contrato directo con el promotor) y segundo (el destinatario es el
+# contratista principal u otro subcontratista).
+RELACIONES = {"promotor": "El promotor de la obra (contrato directo con él)",
+              "contratista_principal": "El contratista principal (la empresa es subcontratista)",
+              "subcontratista": "Otro subcontratista (la empresa subcontrata con él)"}
+OBJETOS = {"urbanizacion": "Urbanización de terrenos", "construccion": "Construcción de edificaciones",
+           "rehabilitacion": "Rehabilitación de edificaciones (Ley 37/1992, art. 20.Uno.22.º B)"}
+FORMAS_ISP = {"declaracion_firmada": "Declaración escrita firmada por el destinatario (RIVA art. 24 quater.7)",
+              "otra": "Otra comunicación expresa y fehaciente (RIVA art. 24 quater.3 y 4): se dice cuál"}
+TIPOS_ISP = ("otra_constructora", "local")  # obras.TIPOS que pueden ser de un promotor o de otra constructora
 ESTADOS_CERTIFICABLES = ("en_obra", "parada", "terminada")
 FORMAS = {"transferencia": "Transferencia o ingreso en cuenta", "tarjeta": "Tarjeta", "cheque": "Cheque nominativo",
           "efectivo": "Efectivo", "bizum": "Bizum"}
@@ -131,16 +157,126 @@ def _anteriores(conn: sqlite3.Connection, obra_id: int) -> dict[int, sqlite3.Row
 
 def puede_certificar(conn: sqlite3.Connection, obra_id: int) -> tuple[bool, str | None]:
     o = po._obra(conn, obra_id)
-    if o["tipo"] == "otra_constructora":
-        return False, ("Obra para otra constructora: si es una construcción o rehabilitación, su factura va con"
-                       " inversión del sujeto pasivo (Ley 37/1992, art. 84.Uno.2.º f; RD 1619/2012, art. 6.1.m), y"
-                       " el programa todavía no la hace (RE13). Factúrala con tu asesor mientras tanto.")
+    isp = isp_vigente(conn, obra_id)
+    if o["tipo"] == "otra_constructora" and isp is None:
+        return False, ("Obra para otra constructora: antes de certificar, apunta si va con inversión del sujeto pasivo"
+                       " (Ley 37/1992, art. 84.Uno.2.º f; RD 1619/2012, art. 6.1.m). Va con ella si es una"
+                       " urbanización, construcción o rehabilitación y el destinatario, empresario, te lo ha comunicado"
+                       " (Reglamento del IVA, art. 24 quater).")
+    if isp and isp["aplica"] and o["tipo"] not in TIPOS_ISP:
+        return False, (f"La obra es ahora «{obras.TIPOS[o['tipo']].lower()}» y tiene apuntada la inversión del sujeto"
+                       " pasivo: apunta que ya no aplica o vuelve a cambiar el tipo de obra.")
     if not po.aceptado(conn, obra_id):
         return False, "La obra no tiene un presupuesto aceptado y firmado: se certifica sobre él."
     if o["estado"] not in ESTADOS_CERTIFICABLES:
         return False, (f"La obra está {obras.ESTADOS[o['estado']].lower()}: se certifica con la obra en obra, parada"
                        " o terminada.")
     return True, None
+
+
+# --- Inversión del sujeto pasivo (R6, RE13) ------------------------------------------------------------------------
+
+def isp_vigente(conn: sqlite3.Connection, obra_id: int) -> sqlite3.Row | None:
+    """Lo último que la empresa ha apuntado de la inversión del sujeto pasivo de la obra (o nada)."""
+    return conn.execute("SELECT * FROM obra_isp WHERE obra_id = ? ORDER BY id DESC LIMIT 1", (obra_id,)).fetchone()
+
+
+def _isp_aplica(conn: sqlite3.Connection, obra_id: int) -> bool:
+    v = isp_vigente(conn, obra_id)
+    return bool(v and v["aplica"])
+
+
+def isp_historia(conn: sqlite3.Connection, obra_id: int) -> list[dict]:
+    """Todo lo apuntado de la inversión del sujeto pasivo de la obra, lo último primero, con quién."""
+    return [dict(f) for f in conn.execute(
+        "SELECT i.*, p.nombre AS persona FROM obra_isp i JOIN persona p ON p.id = i.persona_id WHERE i.obra_id = ?"
+        " ORDER BY i.id DESC", (obra_id,))]
+
+
+def apuntar_isp(conn: sqlite3.Connection, obra_id: int, persona_id: int, aplica: bool, relacion: str | None = None,
+                objeto: str | None = None, comunicado_el: str | None = None, forma: str | None = None,
+                nota: str | None = None, momento: datetime | None = None) -> dict:
+    """Apunta si la obra va con inversión del sujeto pasivo (Ley 37/1992, art. 84.Uno.2.º f) y lo que comunicó el
+    destinatario (RIVA art. 24 quater.3, 4, 6 y 7). No cambia lo ya emitido: vale para las certificaciones
+    siguientes. Devuelve lo apuntado y los avisos."""
+    momento = momento or datetime.now()
+    nota = po._texto(nota, "la nota", 300, minimo=5)
+    avisos = []
+    with transaccion(conn):
+        o = po._obra(conn, obra_id)
+        _persona(conn, persona_id)
+        if not isinstance(aplica, bool):
+            raise DatoNoValido("Di si la obra va o no va con inversión del sujeto pasivo.")
+        if aplica:
+            if o["tipo"] not in TIPOS_ISP:
+                raise DatoNoValido(f"La obra es «{obras.TIPOS[o['tipo']].lower()}»: la inversión del sujeto pasivo"
+                                   " (art. 84.Uno.2.º f) es para obras de un promotor o de otra constructora. Si es"
+                                   " así, cambia antes el tipo de obra.")
+            if relacion not in RELACIONES:
+                raise DatoNoValido("Di para quién trabajas en esta obra: el promotor, el contratista principal u otro"
+                                   " subcontratista (art. 84.Uno.2.º f).")
+            if objeto not in OBJETOS:
+                raise DatoNoValido("Di qué es la obra: urbanización de terrenos, construcción o rehabilitación de"
+                                   " edificaciones (art. 84.Uno.2.º f). Una reforma que no es nada de eso no va con"
+                                   " inversión del sujeto pasivo.")
+            if forma not in FORMAS_ISP:
+                raise DatoNoValido("Di cómo te lo ha comunicado el destinatario: con su declaración escrita firmada"
+                                   " u otra comunicación expresa y fehaciente (RIVA art. 24 quater).")
+            if forma == "otra" and not nota:
+                raise DatoNoValido("Di qué comunicación es (por ejemplo, la cláusula del contrato): RIVA art. 24"
+                                   " quater pide que sea expresa y fehaciente.")
+            dia = _fecha(comunicado_el, "de la comunicación del destinatario")
+            if dia > momento.date():
+                raise DatoNoValido("La fecha de la comunicación no puede ser futura.")
+            c = conn.execute("SELECT fiscal_nombre, fiscal_nif FROM cliente WHERE id = ?",
+                             (o["cliente_id"],)).fetchone()
+            if not facturacion._limpio(c["fiscal_nif"]):
+                raise DatoNoValido("Falta el NIF del cliente (su ficha, datos fiscales): con inversión del sujeto"
+                                   " pasivo la factura lleva el NIF del destinatario (RD 1619/2012, art. 6.1.d 2.º).")
+            v = _vigentes(conn, obra_id)
+            if any(x["inversion_sp"] == 0 for x in v):
+                avisos.append("Esta obra ya tiene certificaciones emitidas con IVA. No cambian: si debían ir con"
+                              " inversión del sujeto pasivo, qué hacer (rectificarlas) lo dice tu asesor fiscal.")
+            comunicado = dia.isoformat()
+        else:
+            if not nota:
+                raise DatoNoValido("Escribe por qué la obra no va con inversión del sujeto pasivo (al menos 5 letras):"
+                                   " por ejemplo, «reforma de un local para su uso, no es construcción ni"
+                                   " rehabilitación».")
+            relacion = objeto = forma = comunicado = None
+            if any(x["inversion_sp"] for x in _vigentes(conn, obra_id)):
+                avisos.append("Esta obra ya tiene certificaciones emitidas con inversión del sujeto pasivo. No"
+                              " cambian: si debían llevar IVA, qué hacer lo dice tu asesor fiscal.")
+        iid = conn.execute(
+            "INSERT INTO obra_isp (obra_id, aplica, relacion, objeto, comunicado_el, forma, nota, persona_id, creado)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (obra_id, int(aplica), relacion, objeto, comunicado, forma, nota, persona_id,
+             momento.isoformat(timespec="seconds"))).lastrowid
+        return {"id": iid, "avisos": avisos}
+
+
+def _min(texto: str) -> str:
+    """La primera letra en minúscula (no toda la frase: «Ley», «RIVA»)."""
+    return texto[:1].lower() + texto[1:]
+
+
+def _requisitos_isp(conn: sqlite3.Connection, o: sqlite3.Row, isp: sqlite3.Row, desde: date) -> list[dict]:
+    """Lo que se sabe del art. 84.Uno.2.º f) y del RIVA art. 24 quater en esta certificación."""
+    req = [
+        {"letra": "isp", "estado": "cumple", "texto": f"Destinatario: {_min(RELACIONES[isp['relacion']])}"
+         f" (art. 84.Uno.2.º f, párrafo {'primero' if isp['relacion'] == 'promotor' else 'segundo'})."},
+        {"letra": "isp", "estado": "cumple", "texto": f"Obra: {_min(OBJETOS[isp['objeto']])} (art. 84.Uno.2.º f)."
+         " Que lo sea lo confirma la empresa con el destinatario."},
+        {"letra": "isp", "estado": "cumple", "texto": f"Comunicado por el destinatario el {_dia(isp['comunicado_el'])}:"
+         f" {_min(FORMAS_ISP[isp['forma']])}{' (' + isp['nota'] + ')' if isp['nota'] else ''}."},
+    ]
+    if isp["comunicado_el"] > desde.isoformat():
+        req.append({"letra": "isp", "estado": "falta", "texto": f"La comunicación ({_dia(isp['comunicado_el'])}) es"
+                    f" posterior al inicio del periodo ({_dia(desde.isoformat())}): el RIVA (art. 24 quater.6) la pide"
+                    " «con carácter previo o simultáneo». Lo confirma tu asesor fiscal."})
+    req.append({"letra": "isp", "estado": "cumple", "texto": "La factura va sin cuota, con el NIF del destinatario"
+                " (RD 1619/2012, art. 6.1.d 2.º) y la mención «inversión del sujeto pasivo» (6.1.m)."})
+    return req
 
 
 # --- Calcular una certificación ------------------------------------------------------------------------------------
@@ -203,10 +339,20 @@ def calcular(conn: sqlite3.Connection, obra_id: int, hasta: str | date | None = 
     # c) sobre lo ejecutado a origen (ver la cabecera del módulo).
     para_iva = [{"importe_cent": ln["origen_cent"], "cantidad_calculada_mil": ln["origen_mil"],
                  "material_cent": ln["material_cent"]} for ln in lineas if ln["origen_mil"]]
-    iva = po.iva_propuesto(o, para_iva, hoy)
-    for r in iva["requisitos"]:
-        if r["letra"] == "c":
-            r["texto"] += " Medido sobre lo ejecutado a origen."
+    isp = isp_vigente(conn, obra_id)
+    if isp and isp["aplica"]:
+        # Art. 84.Uno.2.º f): con inversión no se mira el 91.Uno.2.10.º; la cuota la declara el destinatario.
+        material = sum(po.importe(x["cantidad_calculada_mil"], x["material_cent"]) for x in para_iva
+                       if x["material_cent"] is not None)
+        iva = {"propuesto_bp": INVERSION, "inversion_sp": True, "requisitos": _requisitos_isp(conn, o, isp, desde),
+               "material_cent": material, "material_bp": None}
+    else:
+        iva = {**po.iva_propuesto(o, para_iva, hoy), "inversion_sp": False}
+        for r in iva["requisitos"]:
+            if r["letra"] == "c":
+                r["texto"] += " Medido sobre lo ejecutado a origen."
+            if r["letra"] == "a" and isp is not None and not isp["aplica"]:
+                r["texto"] += f" Apuntado que no va con inversión del sujeto pasivo: {isp['nota']}"
     puede, motivo = puede_certificar(conn, obra_id)
     return {"obra_id": obra_id, "presupuesto_id": a["id"], "presupuesto_numero": a["numero"],
             "tipo_presupuesto_bp": a["tipo_iva_bp"], "numero": (conn.execute(
@@ -214,7 +360,8 @@ def calcular(conn: sqlite3.Connection, obra_id: int, hasta: str | date | None = 
             "periodo_desde": desde.isoformat(), "periodo_hasta": hasta.isoformat(), "lineas": lineas,
             "origen_cent": origen_cent, "anterior_cent": anterior_cent, "base_cent": base,
             "presupuestado_cent": sum(ln["presupuestado_cent"] for ln in lineas), "iva": iva,
-            "cuotas": {str(bp): po.cuota(base, bp) for bp in po.TIPOS_IVA} if base > 0 else {},
+            "cuotas": ({str(INVERSION): 0} if iva["inversion_sp"] else {str(bp): po.cuota(base, bp)
+                                                                         for bp in po.TIPOS_IVA}) if base > 0 else {},
             "errores": errores if puede else [motivo, *errores], "puede": puede and not errores}
 
 
@@ -234,7 +381,7 @@ def _destinatario(conn: sqlite3.Connection, cliente_id: int) -> dict:
 
 def componer(f: dict, c: dict, lineas: list[dict], iva: dict, obra: dict, emitida_por: str) -> str:
     """El texto exacto de la factura de la certificación. Cambiar una coma cambia la huella."""
-    tipo = po.TIPOS_IVA[c["tipo_iva_bp"]]
+    isp = bool(c.get("inversion_sp"))
     texto = [
         f"{f['emisor_nombre']} · NIF {f['emisor_nif']} · {f['emisor_direccion']}",
         f"FACTURA {f['codigo']} · Fecha de expedición: {_dia(f['fecha'])}",
@@ -262,7 +409,9 @@ def componer(f: dict, c: dict, lineas: list[dict], iva: dict, obra: dict, emitid
         f"Total ejecutado a origen: {po._eur(c['origen_cent'])}",
         f"Menos lo certificado antes: {po._eur(c['anterior_cent'])}",
         f"Base imponible de esta certificación (sin IVA): {po._eur(c['base_cent'])}",
-        f"IVA del {tipo}: {po._eur(c['cuota_cent'])}",
+        *([f"Sin cuota de IVA: {MENCION_ISP}. El impuesto lo declara el destinatario (Ley 37/1992, art. 84.Uno.2.º f;"
+           " RD 1619/2012, art. 6.1.m)."] if isp else [f"IVA del {po.TIPOS_IVA[c['tipo_iva_bp']]}:"
+                                                          f" {po._eur(c['cuota_cent'])}"]),
         f"Total de la factura: {po._eur(c['total_cent'])}",
     ]
     if c["iva_motivo"]:
@@ -283,15 +432,22 @@ def emitir(conn: sqlite3.Connection, obra_id: int, persona_id: int, tipo_iva_bp:
         ok, motivo = puede_certificar(conn, obra_id)
         if not ok:
             raise DatoNoValido(motivo)
-        if tipo_iva_bp not in po.TIPOS_IVA:
-            raise DatoNoValido(f"El IVA de la factura es del 10 % o del 21 % ({NORMA_IVA}).")
+        isp = _isp_aplica(conn, obra_id)
+        if isp and tipo_iva_bp != INVERSION:
+            raise DatoNoValido("Esta obra va con inversión del sujeto pasivo (apuntado en la obra): la factura va sin"
+                               f" cuota ({NORMA_ISP}). Si no va, apúntalo antes en la obra.")
+        if not isp and tipo_iva_bp not in po.TIPOS_IVA:
+            raise DatoNoValido(f"El IVA de la factura es del 10 % o del 21 % ({NORMA_IVA}). Sin cuota solo va con"
+                               " inversión del sujeto pasivo apuntada en la obra (Ley 37/1992, art. 84.Uno.2.º f).")
         quien = _persona(conn, persona_id)
         c = calcular(conn, obra_id, hasta, origen, momento.date())
         if c["errores"]:
             raise DatoNoValido(c["errores"][0])
         propuesto = c["iva"]["propuesto_bp"]
         motivo = po._texto(motivo_iva, "el motivo del tipo de IVA", 300, minimo=5)
-        if tipo_iva_bp != propuesto and not motivo:
+        if isp:
+            motivo = None  # la inversión no se elige con un motivo: va o no va (lo apuntado en la obra)
+        elif tipo_iva_bp != propuesto and not motivo:
             raise DatoNoValido(f"La propuesta es el {po.TIPOS_IVA[propuesto]}: si eliges el"
                                f" {po.TIPOS_IVA[tipo_iva_bp]}, escribe por qué (queda en la factura).")
         if tipo_iva_bp == propuesto:
@@ -307,7 +463,7 @@ def emitir(conn: sqlite3.Connection, obra_id: int, persona_id: int, tipo_iva_bp:
         cab = {"serie": codigo_serie, "anio": anio, "numero": numero, "codigo": codigo, "tipo": "completa",
                "fecha": fecha, "ticket_id": None, "rectifica_id": None, "motivo": None,
                "emisor_nombre": emisor["nombre"], "emisor_nif": emisor["nif"], "emisor_direccion": emisor["direccion"],
-               "cliente_id": o["cliente_id"], **dest, "emitida_por": persona_id}
+               "cliente_id": o["cliente_id"], **dest, "emitida_por": persona_id, "inversion_sp": int(isp)}
         # En `linea_factura` cada partida va con su importe sin IVA (cantidad 1): el precio unitario y las
         # cantidades del art. 6.1.f van en la certificación y en su documento.
         en_lineas = [(f"{ln['numero']} {ln['descripcion']} · {po.num(ln['esta_mil'])} {ln['unidad']} ×"
@@ -318,18 +474,19 @@ def emitir(conn: sqlite3.Connection, obra_id: int, persona_id: int, tipo_iva_bp:
         cert = {"numero": c["numero"], "presupuesto_numero": c["presupuesto_numero"],
                 "periodo_desde": c["periodo_desde"], "periodo_hasta": c["periodo_hasta"],
                 "origen_cent": c["origen_cent"], "anterior_cent": c["anterior_cent"], "base_cent": base,
-                "tipo_iva_bp": tipo_iva_bp, "cuota_cent": iva, "total_cent": base + iva, "iva_motivo": motivo}
+                "tipo_iva_bp": tipo_iva_bp, "cuota_cent": iva, "total_cent": base + iva, "iva_motivo": motivo,
+                "inversion_sp": isp}
         obra = {"numero": o["numero"], "nombre": o["nombre"], "lugar": po._lugar(o)}
         doc = componer(f, cert, c["lineas"], c["iva"], obra, quien)
         cid = conn.execute(
             "INSERT INTO obra_certificacion (obra_id, presupuesto_id, numero, factura_id, periodo_desde, periodo_hasta,"
             " origen_cent, anterior_cent, base_cent, tipo_iva_bp, cuota_cent, total_cent, iva_propuesto_bp,"
-            " iva_motivo, requisitos, material_cent, documento, documento_sha256, persona_id, creado)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " iva_motivo, requisitos, material_cent, documento, documento_sha256, persona_id, creado, inversion_sp)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (obra_id, c["presupuesto_id"], c["numero"], factura_id, c["periodo_desde"], c["periodo_hasta"],
              c["origen_cent"], c["anterior_cent"], base, tipo_iva_bp, iva, base + iva, propuesto, motivo,
              json.dumps(c["iva"]["requisitos"], ensure_ascii=False), c["iva"]["material_cent"], doc,
-             huella(doc.encode("utf-8")), persona_id, momento.isoformat(timespec="seconds"))).lastrowid
+             huella(doc.encode("utf-8")), persona_id, momento.isoformat(timespec="seconds"), int(isp))).lastrowid
         conn.executemany(
             "INSERT INTO obra_certificacion_linea (certificacion_id, linea_id, numero, codigo, descripcion, unidad,"
             " precio_cent, material_cent, presupuestado_mil, origen_mil, anterior_mil, origen_cent, anterior_cent,"
@@ -400,6 +557,7 @@ def rectificar(conn: sqlite3.Connection, certificacion_id: int, motivo: str, per
             "cliente_id": original["cliente_id"], "destinatario_nombre": original["destinatario_nombre"],
             "destinatario_nif": original["destinatario_nif"],
             "destinatario_direccion": original["destinatario_direccion"], "emitida_por": persona_id,
+            "inversion_sp": original["inversion_sp"],  # la rectificativa lleva también la mención (6.1.m)
         }, en_lineas, -original["base_cent"], -original["cuota_cent"], original["tipo_iva_bp"], momento)
 
 
@@ -518,7 +676,8 @@ def _resumen(conn: sqlite3.Connection, c: sqlite3.Row) -> dict:
             "total_cent": c["total_cent"], "origen_cent": c["origen_cent"], "anulada": bool(f["rectificada_por"]),
             "rectificada_por": f["rectificada_por"], "cobros": cs, "cobrado_cent": hecho,
             "pendiente_cent": 0 if f["rectificada_por"] else c["total_cent"] - hecho,
-            "fuera_de_condicion": any(x["fuera_de_condicion"] and not x["anulado"] for x in cs)}
+            "fuera_de_condicion": any(x["fuera_de_condicion"] and not x["anulado"] for x in cs),
+            "inversion_sp": bool(c["inversion_sp"]), "iva_texto": NOMBRES_IVA[c["tipo_iva_bp"]]}
 
 
 def ver(conn: sqlite3.Connection, obra_id: int, hoy: date | None = None) -> dict:
@@ -530,13 +689,19 @@ def ver(conn: sqlite3.Connection, obra_id: int, hoy: date | None = None) -> dict
     puede, motivo = puede_certificar(conn, obra_id)
     siguiente = calcular(conn, obra_id, hoy, None, hoy) if po.aceptado(conn, obra_id) else None
     vig = [c for c in todas if not c["anulada"]]
+    isp = _isp_aplica(conn, obra_id)
     return {"obra": {"id": o["id"], "numero": o["numero"], "nombre": o["nombre"], "estado": o["estado"],
                      "estado_texto": obras.ESTADOS[o["estado"]], "tipo": o["tipo"]},
+            "isp": {"puede": o["tipo"] in TIPOS_ISP, "aplica": isp, "historia": isp_historia(conn, obra_id),
+                    "relaciones": RELACIONES, "objetos": OBJETOS, "formas": FORMAS_ISP, "norma": NORMA_ISP},
             "certificaciones": todas, "siguiente": siguiente, "puede": puede, "motivo": motivo,
             "certificado_cent": sum(c["base_cent"] for c in vig),
             "pendiente_cent": sum(c["pendiente_cent"] for c in vig),
             "ultima_id": vig[0]["id"] if vig else None, "formas": FORMAS, "formas_del_10": list(FORMAS_DEL_10),
-            "tipos_iva": {str(k): v for k, v in po.TIPOS_IVA.items()}}
+            # Los tipos que se pueden elegir en la siguiente factura: sin cuota solo con la inversión apuntada.
+            "tipos_iva": ({str(INVERSION): NOMBRES_IVA[INVERSION]} if isp
+                          else {str(k): v for k, v in po.TIPOS_IVA.items()}),
+            "nombres_iva": {str(k): v for k, v in NOMBRES_IVA.items()}}
 
 
 def verificar(conn: sqlite3.Connection, certificacion_id: int) -> bool:
@@ -553,7 +718,8 @@ def verificar(conn: sqlite3.Connection, certificacion_id: int) -> bool:
     if c["cuota_cent"] != po.cuota(c["base_cent"], c["tipo_iva_bp"]):
         return False
     f = conn.execute("SELECT * FROM factura WHERE id = ?", (c["factura_id"],)).fetchone()
-    if (f["base_cent"], f["cuota_cent"], f["tipo_iva_bp"]) != (c["base_cent"], c["cuota_cent"], c["tipo_iva_bp"]):
+    if (f["base_cent"], f["cuota_cent"], f["tipo_iva_bp"], f["inversion_sp"]) \
+            != (c["base_cent"], c["cuota_cent"], c["tipo_iva_bp"], c["inversion_sp"]):
         return False
     return huella(c["documento"].encode("utf-8")) == c["documento_sha256"]
 
@@ -579,7 +745,7 @@ def documento(conn: sqlite3.Connection, certificacion_id: int) -> dict:
             "documento": c["documento"], "documento_sha256": c["documento_sha256"],
             "integra": verificar(conn, c["id"]), "norma_iva": NORMA_IVA, "norma_factura": NORMA_FACTURA,
             "es_ultima": bool((v := _vigentes(conn, c["obra_id"])) and v[-1]["id"] == c["id"]),
-            "formas": FORMAS, "formas_del_10": list(FORMAS_DEL_10)}
+            "formas": FORMAS, "formas_del_10": list(FORMAS_DEL_10), "mencion_isp": MENCION_ISP, "norma_isp": NORMA_ISP}
 
 
 def _nombre(conn: sqlite3.Connection, persona_id: int) -> str:
@@ -598,7 +764,8 @@ def de_factura(conn: sqlite3.Connection, factura_id: int) -> dict | None:
     return {"certificacion_id": c["id"], "certificacion": c["numero"], "obra_id": c["obra_id"],
             "obra": o["numero"], "obra_nombre": o["nombre"], "es_rectificativa": bool(f["rectifica_id"]),
             "periodo_desde": c["periodo_desde"], "periodo_hasta": c["periodo_hasta"],
-            "documento": c["documento"] if not f["rectifica_id"] else None}
+            "documento": c["documento"] if not f["rectifica_id"] else None,
+            "inversion_sp": bool(c["inversion_sp"]), "mencion_isp": MENCION_ISP if c["inversion_sp"] else None}
 
 
 def sin_cobrar(conn: sqlite3.Connection) -> list[dict]:

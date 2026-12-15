@@ -658,7 +658,8 @@ def _demo_partes_pedidos(conn: sqlite3.Connection, ahora: datetime, oficina: int
 
 # R3: certificaciones de la demo, por orden de fecha (la serie de la caja no va hacia atrás): nombre de la obra, días
 # antes de hoy, parte de lo presupuestado ejecutada a origen (por capítulo; el resto, como estaba) y cobro (forma y
-# días antes de hoy, o None: por cobrar). La obra para otra constructora no se certifica (sin RE13).
+# días antes de hoy, o None: por cobrar). La obra para otra constructora no se certifica aquí: la de inversión del
+# sujeto pasivo (R6) la trae RP3 (R9).
 CERTIFICACIONES_DEMO = [
     ("Pintura del piso alquilado", 30, {None: 0.5}, ("transferencia", 25)),
     ("Pintura del piso alquilado", 21, {None: 1}, None),

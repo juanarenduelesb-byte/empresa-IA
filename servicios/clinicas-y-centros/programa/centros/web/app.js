@@ -1212,6 +1212,7 @@ function muestraFactura(f, alCambiar) {
     lineas, totales,
     t && !t.es_rectificativa ? facturaTaller(t) : null,
     f.texto_exencion ? h("p", { class: "nota-factura" }, f.texto_exencion) : null,
+    f.inversion_sp ? h("p", { class: "nota-factura" }, h("strong", {}, "Operación con inversión del sujeto pasivo."), " Sin cuota de IVA: la declara el destinatario (Ley 37/1992, art. 84.Uno.2.º f; RD 1619/2012, art. 6.1.m).") : null,
     f.rectificada_por ? h("p", { class: "alerta no-imprimir" }, `Rectificada por la factura ${f.rectificada_por}.`) : null,
     o ? h("p", { class: "nota-factura" }, "Importes de las partidas sin IVA. El detalle con el precio por unidad está en la certificación.")
       : f.base_cent || f.cuota_cent ? h("p", { class: "nota-factura" }, "Precios con IVA incluido.") : null),
@@ -8568,7 +8569,7 @@ function pintaCertificaciones(obraId, v, alCambiar) {
       h("td", {}, h("button", { type: "button", class: "enlace", onclick: intenta(async () => verCertificacion(await api("GET", `/api/certificaciones-obra/${c.id}`), alCambiar)) }, h("strong", {}, c.factura))),
       h("td", { class: "pequeno" }, `${fecha(c.periodo_desde)} – ${fecha(c.periodo_hasta)}`),
       h("td", { class: "num" }, euros(c.base_cent)),
-      h("td", { class: "num" }, euros(c.total_cent), h("span", { class: "tenue pequeno bloque" }, `IVA ${v.tipos_iva[c.tipo_iva_bp]}`)),
+      h("td", { class: "num" }, euros(c.total_cent), h("span", { class: "tenue pequeno bloque" }, c.inversion_sp ? "Inversión del sujeto pasivo" : `IVA ${v.nombres_iva[c.tipo_iva_bp]}`)),
       h("td", {}, estadoCertificacion(c), c.fuera_de_condicion ? h("span", { class: "pastilla mal", title: "Al 10 % y cobrada de una forma que no nombra el art. 91.Uno.2.10.º a)" }, " Cobro fuera de la condición del 10 %") : null))))))
     : h("p", { class: "tenue" }, "Todavía no se ha certificado nada de esta obra.");
   const cuerpo = [];
@@ -8579,8 +8580,52 @@ function pintaCertificaciones(obraId, v, alCambiar) {
     h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, `${v.obra.numero} · ${v.obra.estado_texto}`), h("h2", {}, `Certificaciones de ${v.obra.nombre}`))),
     h("p", { class: "total-presupuesto-obra" }, "Certificado sin IVA ", h("strong", {}, euros(v.certificado_cent)), sig ? ` de ${euros(sig.presupuestado_cent)} aceptados` : "", " · Por cobrar ", h("strong", {}, euros(v.pendiente_cent))),
     h("section", { class: "seccion-dialogo" }, h("h3", {}, "Emitidas"), lista),
+    v.isp.puede || v.isp.historia.length ? seccionInversion(obraId, v, alCambiar) : null,
     cuerpo,
     h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoFichaObra(obraId, alCambiar) }, "Volver a la obra"))));
+}
+
+// R6 (RE13): inversión del sujeto pasivo (Ley 37/1992, art. 84.Uno.2.º f). La apunta el dueño o la oficina con lo que
+// comunicó el destinatario (Reglamento del IVA, art. 24 quater); vale para las certificaciones siguientes.
+function seccionInversion(obraId, v, alCambiar) {
+  const i = v.isp, ultimo = i.historia[0];
+  const estado = !ultimo ? h("p", { class: v.obra.tipo === "otra_constructora" ? "alerta" : "tenue" }, v.obra.tipo === "otra_constructora" ? "Sin apuntar: antes de certificar, di si esta obra va con inversión del sujeto pasivo." : "Sin apuntar: la obra se factura con IVA.")
+    : ultimo.aplica ? h("p", { class: "aviso-ok" }, `✓ Va con inversión del sujeto pasivo: factura sin cuota, con el NIF del cliente y la mención «inversión del sujeto pasivo». ${i.relaciones[ultimo.relacion]} · ${i.objetos[ultimo.objeto]} · comunicado el ${fecha(ultimo.comunicado_el)} (${i.formas[ultimo.forma].charAt(0).toLowerCase() + i.formas[ultimo.forma].slice(1)}${ultimo.nota ? ": " + ultimo.nota : ""}).`)
+      : h("p", { class: "tenue" }, `No va con inversión del sujeto pasivo: ${ultimo.nota}`);
+  const historia = i.historia.length > 1 ? h("details", {}, h("summary", { class: "tenue pequeno" }, "Lo apuntado antes"),
+    h("ul", { class: "lista-visitas pequeno" }, i.historia.slice(1).map((x) => h("li", {}, `${fechaHora(x.creado)} · ${x.persona} · ${x.aplica ? "Con inversión" : "Sin inversión: " + x.nota}`)))) : null;
+  return h("section", { class: "seccion-dialogo" }, h("h3", {}, "Inversión del sujeto pasivo"), estado, historia,
+    h("p", { class: "tenue pequeno" }, `Va sin IVA en la factura cuando trabajas para un promotor, el contratista principal u otro subcontratista en una urbanización, construcción o rehabilitación, y el destinatario, que es empresa, te lo ha comunicado antes o a la vez (${i.norma}). Lo confirma tu asesor fiscal.`),
+    i.puede ? h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoInversion(obraId, v, alCambiar) }, ultimo ? "Cambiar lo apuntado" : "Apuntar")) : null);
+}
+
+function dialogoInversion(obraId, v, alCambiar) {
+  const i = v.isp;
+  const opciones = (o) => Object.entries(o).map(([k, t]) => h("option", { value: k }, t));
+  const aplicaSel = h("select", { name: "aplica" }, h("option", { value: "si" }, "Sí, va con inversión del sujeto pasivo"), h("option", { value: "no" }, "No va: se factura con IVA"));
+  const relacion = h("select", { name: "relacion" }, opciones(i.relaciones)), objeto = h("select", { name: "objeto" }, opciones(i.objetos));
+  const forma = h("select", { name: "forma" }, opciones(i.formas));
+  const comunicado = h("input", { type: "date", name: "comunicado_el", max: hoyISO(), value: hoyISO() });
+  const nota = h("input", { name: "nota", maxlength: 300 });
+  const conSi = h("div", {}, h("label", {}, "Trabajas para", relacion), h("label", {}, "La obra es", objeto),
+    h("label", {}, "El destinatario te lo comunicó el día", comunicado), h("label", {}, "Cómo", forma));
+  const pon = () => { conSi.hidden = aplicaSel.value !== "si"; };
+  aplicaSel.addEventListener("change", pon);
+  const form = h("form", {}, h("h2", {}, "Inversión del sujeto pasivo"),
+    h("p", { class: "tenue pequeno" }, "Vale para las certificaciones siguientes. Lo ya emitido no cambia."),
+    h("label", {}, "¿Va con inversión del sujeto pasivo?", aplicaSel), conSi,
+    h("label", {}, "Nota (obligatoria si no va, o si la comunicación no es una declaración firmada)", nota),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoCertificaciones(obraId, alCambiar)) }, "Volver"), h("button", { type: "submit" }, "Apuntar")));
+  form.addEventListener("submit", intenta(async (e) => {
+    e.preventDefault();
+    const aplica = aplicaSel.value === "si", n = nota.value.trim() || null;
+    const r = await api("POST", `/api/obras/${obraId}/inversion-sujeto-pasivo`, aplica
+      ? { aplica, relacion: relacion.value, objeto: objeto.value, comunicado_el: comunicado.value, forma: forma.value, nota: n }
+      : { aplica, nota: n });
+    for (const a of r.avisos) avisa(a);
+    pintaCertificaciones(obraId, r, alCambiar);
+  }));
+  abreDialogo(form);
 }
 
 function formularioCertificacion(obraId, v, sig, alCambiar) {
@@ -8614,12 +8659,12 @@ function formularioCertificacion(obraId, v, sig, alCambiar) {
     const tipo = h("select", {}, Object.entries(v.tipos_iva).map(([bp, t]) => h("option", { value: bp, selected: Number(bp) === iva.propuesto_bp }, t + (Number(bp) === iva.propuesto_bp ? " (propuesto)" : ""))));
     const motivo = h("label", { hidden: true }, "Por qué eliges otro tipo (sale en la factura)", h("input", { maxlength: 300, placeholder: "Por ejemplo: lo ha dicho el asesor" }));
     const totales = h("p", { class: "total-presupuesto-obra" });
-    const pon = () => { const bp = Number(tipo.value), q = c.cuotas[tipo.value] ?? 0; motivo.hidden = bp === iva.propuesto_bp; totales.replaceChildren("Esta certificación: ", h("strong", {}, euros(c.base_cent)), ` sin IVA · IVA del ${v.tipos_iva[tipo.value]} ${euros(q)} · Total `, h("strong", {}, euros(c.base_cent + q))); };
+    const pon = () => { const bp = Number(tipo.value), q = c.cuotas[tipo.value] ?? 0; motivo.hidden = bp === iva.propuesto_bp; totales.replaceChildren("Esta certificación: ", h("strong", {}, euros(c.base_cent)), iva.inversion_sp ? " sin IVA · Sin cuota: inversión del sujeto pasivo · Total " : ` sin IVA · IVA del ${v.tipos_iva[tipo.value]} ${euros(q)} · Total `, h("strong", {}, euros(c.base_cent + q))); };
     tipo.addEventListener("change", pon); pon();
     const emitir = intenta(async () => {
       const bp = Number(tipo.value), m = motivo.querySelector("input").value.trim();
       if (bp !== iva.propuesto_bp && m.length < 5) throw new Error(`La propuesta es el ${v.tipos_iva[iva.propuesto_bp]}: escribe por qué eliges el ${v.tipos_iva[bp]}.`);
-      if (!await confirma(`¿Emitir la certificación n.º ${c.numero} y su factura?`, [`Del ${fecha(c.periodo_desde)} al ${fecha(c.periodo_hasta)}: ${euros(c.base_cent)} sin IVA, ${euros(c.base_cent + (c.cuotas[tipo.value] ?? 0))} con IVA.`, "La factura sale completa, en la serie de la caja, y no cambia: si hay un error, se anula con una rectificativa."], "Emitir")) return;
+      if (!await confirma(`¿Emitir la certificación n.º ${c.numero} y su factura?`, [iva.inversion_sp ? `Del ${fecha(c.periodo_desde)} al ${fecha(c.periodo_hasta)}: ${euros(c.base_cent)}, sin cuota de IVA (inversión del sujeto pasivo).` : `Del ${fecha(c.periodo_desde)} al ${fecha(c.periodo_hasta)}: ${euros(c.base_cent)} sin IVA, ${euros(c.base_cent + (c.cuotas[tipo.value] ?? 0))} con IVA.`, "La factura sale completa, en la serie de la caja, y no cambia: si hay un error, se anula con una rectificativa."], "Emitir")) return;
       const r = await api("POST", `/api/obras/${obraId}/certificaciones`, { ...cuerpo, tipo_iva_bp: bp, motivo_iva: bp === iva.propuesto_bp ? null : m });
       if (alCambiar) alCambiar();
       avisa(`Certificación n.º ${r.documento.numero} emitida: factura ${r.documento.factura}.`);
@@ -8627,9 +8672,9 @@ function formularioCertificacion(obraId, v, sig, alCambiar) {
     });
     resultado.replaceChildren(h("div", {},
       c.errores.length ? h("p", { class: "alerta" }, c.errores.join(" ")) : null,
-      h("section", { class: "caja-iva" }, h("h3", {}, "IVA propuesto para esta factura"),
+      h("section", { class: "caja-iva" }, h("h3", {}, iva.inversion_sp ? "Inversión del sujeto pasivo" : "IVA propuesto para esta factura"),
         h("ul", { class: "requisitos-iva" }, iva.requisitos.map((q) => h("li", {}, h("span", { class: `pastilla ${ESTADO_REQUISITO[q.estado][0]}` }, ESTADO_REQUISITO[q.estado][1]), " ", q.texto))),
-        h("p", { class: "tenue pequeno" }, `Propuesta: ${v.tipos_iva[iva.propuesto_bp]} (Ley 37/1992, arts. 91.Uno.2.10.º y 90.Uno). El presupuesto iba al ${v.tipos_iva[c.tipo_presupuesto_bp]}. Lo confirma tu asesor fiscal.`)),
+        h("p", { class: "tenue pequeno" }, iva.inversion_sp ? `Sin cuota de IVA (${v.isp.norma}). Lo confirma tu asesor fiscal.` : `Propuesta: ${v.tipos_iva[iva.propuesto_bp]} (Ley 37/1992, arts. 91.Uno.2.10.º y 90.Uno). El presupuesto iba al ${v.nombres_iva[c.tipo_presupuesto_bp]}. Lo confirma tu asesor fiscal.`)),
       c.puede ? [h("div", { class: "fila" }, h("label", {}, "IVA de la factura", tipo)), motivo, totales,
         h("div", { class: "acciones" }, h("button", { type: "button", onclick: emitir }, "Emitir certificación y factura"))] : null));
   });
@@ -8671,9 +8716,10 @@ function verCertificacion(doc, alCambiar) {
       h("dt", {}, "Ejecutado a origen"), h("dd", {}, euros(doc.origen_cent)),
       h("dt", {}, "Certificado antes"), h("dd", {}, "−" + euros(doc.anterior_cent)),
       h("dt", {}, "Base imponible (sin IVA)"), h("dd", {}, euros(doc.base_cent)),
-      h("dt", {}, `IVA del ${tipo}`), h("dd", {}, euros(doc.cuota_cent)),
+      doc.inversion_sp ? [h("dt", {}, "Cuota de IVA"), h("dd", {}, "Sin cuota")] : [h("dt", {}, `IVA del ${tipo}`), h("dd", {}, euros(doc.cuota_cent))],
       h("dt", { class: "total" }, "Total de la factura"), h("dd", { class: "total" }, euros(doc.total_cent))),
     doc.iva_motivo ? h("p", { class: "nota-factura" }, `Tipo de IVA elegido por la empresa: ${doc.iva_motivo}`) : null,
+    doc.inversion_sp ? h("p", { class: "nota-factura" }, h("strong", {}, `Operación con ${doc.mencion_isp}.`), ` El impuesto lo declara el destinatario (${doc.norma_isp}).`) : null,
     doc.tipo_iva_bp === 1000 ? h("p", { class: "nota-factura" }, "IVA del 10 % por obra de renovación y reparación de vivienda (Ley 37/1992, art. 91.Uno.2.10.º): el pago tiene que hacerse con tarjeta, transferencia, cheque nominativo o ingreso en cuenta.") : null,
     h("p", { class: "nota-factura" }, `Emitida por ${doc.emitida_por}. Huella del documento: ${doc.documento_sha256.slice(0, 16)}…`),
     h("p", { class: doc.integra ? "aviso-ok" : "alerta" }, doc.integra ? "✓ Comprobado: las cuentas cuadran y la factura no ha cambiado desde que se emitió." : "⚠ La certificación no cuadra o ha cambiado. Avisa al dueño."),

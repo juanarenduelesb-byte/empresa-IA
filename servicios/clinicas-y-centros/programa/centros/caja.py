@@ -355,12 +355,22 @@ def resumen_dia(conn: sqlite3.Connection, dia: str) -> dict:
         por_forma[fila["forma"]] = por_forma.get(fila["forma"], 0) + fila["s"]
         taller["cobros"] += fila["n"]
         taller["importe_cent"] += fila["s"]
+    # Reformas (R3): cobros de facturas de certificaciones de obra ese día, igual que los del taller. El cheque
+    # nominativo (art. 91.Uno.2.10.º a de la Ley 37/1992) solo sale como forma si se ha cobrado alguno.
+    obra = {"cobros": 0, "importe_cent": 0}
+    for fila in conn.execute(
+        "SELECT forma, COUNT(*) AS n, SUM(importe_cent) AS s FROM obra_cobro"
+        " WHERE substr(momento, 1, 10) = ? GROUP BY forma", (dia,)
+    ):
+        por_forma[fila["forma"]] = por_forma.get(fila["forma"], 0) + fila["s"]
+        obra["cobros"] += fila["n"]
+        obra["importe_cent"] += fila["s"]
     # T16 (F1 de la auditoría del Taller): `total_cent` es solo lo de los tickets; lo que entró de verdad en la caja ese
     # día (tickets, recibos devueltos y facturas del taller) es `cobrado_cent`, la suma de las formas de pago. Es lo
     # que enseñan la cabecera de Caja, el cierre y su impresión.
     return {"tickets": t["n"], "total_cent": t["total"], "por_forma": por_forma, "anulados": a["n"],
             "anulado_cent": a["total"], "recibos_devueltos_cobrados": deudas, "facturas_taller_cobradas": taller,
-            "cobrado_cent": sum(por_forma.values())}
+            "facturas_obra_cobradas": obra, "cobrado_cent": sum(por_forma.values())}
 
 
 def ultimo_dia_con_cobros(conn: sqlite3.Connection, antes_de: str) -> dict | None:

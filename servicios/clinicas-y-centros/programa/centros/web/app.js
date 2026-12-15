@@ -4,7 +4,7 @@
 const PX_5MIN = 14; // igual que --fila en app.css
 const PASO = 15; // minutos por franja de la agenda
 
-const NOMBRE_FORMA = { efectivo: "Efectivo", tarjeta: "Tarjeta", bizum: "Bizum", transferencia: "Transferencia" };
+const NOMBRE_FORMA = { efectivo: "Efectivo", tarjeta: "Tarjeta", bizum: "Bizum", transferencia: "Transferencia", cheque: "Cheque nominativo" };
 const NOMBRE_PESTANA_SECTOR = { nutricion: "Nutrición", peluqueria: "Color y documentos", estetica: "Tratamientos y fotos", dental: "Odontograma y tratamientos", fisio: "Historia clínica", psicologia: "Historia y notas", veterinaria: "Animales", fit: "Clases", taller: "Vehículos", reformas: "Obras" };
 const COLORES = ["#4646F0", "#0F9D8A", "#D9480F", "#B5179E", "#2B8A3E", "#1971C2", "#E67700"];
 const estado = { token: null, yo: null, cat: null, vista: "hoy", dia: hoyISO(), caja: [], relojes: [], relojesId: [] };
@@ -1193,7 +1193,10 @@ function muestraFactura(f, alCambiar) {
     f.exento_cent ? [h("dt", {}, "Exento de IVA"), h("dd", {}, euros(f.exento_cent))] : null,
     h("dt", { class: "total" }, "Total"), h("dd", { class: "total" }, euros(f.total_cent)));
   const acciones = [h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF")];
-  if (esGestion() && f.tipo !== "rectificativa" && !f.rectificada_por) {
+  const o = f.obra;  // R3: factura de una certificación de obra (precios sin IVA; se anula desde la obra)
+  if (o) {
+    acciones.unshift(h("button", { type: "button", class: "secundario", onclick: intenta(async () => verCertificacion(await api("GET", `/api/certificaciones-obra/${o.certificacion_id}`), alCambiar)) }, "Ver la certificación"));
+  } else if (esGestion() && f.tipo !== "rectificativa" && !f.rectificada_por) {
     acciones.unshift(h("button", { type: "button", class: "secundario", onclick: () => dialogoRectificar(f, alCambiar) }, "Rectificar"));
   }
   acciones.push(h("button", { type: "button", onclick: cierraDialogo }, "Cerrar"));
@@ -1204,12 +1207,14 @@ function muestraFactura(f, alCambiar) {
     f.destinatario_nombre ? h("section", { class: "destinatario" }, h("span", { class: "tenue" }, "Cliente"), h("strong", {}, f.destinatario_nombre),
       f.destinatario_nif ? h("span", {}, "NIF " + f.destinatario_nif) : null, f.destinatario_direccion ? h("span", {}, f.destinatario_direccion) : null) : null,
     f.motivo ? h("p", { class: "motivo-factura" }, f.motivo) : null,
+    o ? h("p", { class: "orden-factura" }, `Obra ${o.obra} · ${o.obra_nombre} · certificación n.º ${o.certificacion}, del ${fecha(o.periodo_desde)} al ${fecha(o.periodo_hasta)}`) : null,
     t ? h("p", { class: "orden-factura" }, `Orden de reparación ${t.orden} · ${t.vehiculo} · matrícula ${t.matricula || "sin matrícula"}${t.km_entrada !== null ? ` · ${km(t.km_entrada)} a la entrada` : ""}`) : null,
     lineas, totales,
     t && !t.es_rectificativa ? facturaTaller(t) : null,
     f.texto_exencion ? h("p", { class: "nota-factura" }, f.texto_exencion) : null,
     f.rectificada_por ? h("p", { class: "alerta no-imprimir" }, `Rectificada por la factura ${f.rectificada_por}.`) : null,
-    f.base_cent || f.cuota_cent ? h("p", { class: "nota-factura" }, "Precios con IVA incluido.") : null),
+    o ? h("p", { class: "nota-factura" }, "Importes de las partidas sin IVA. El detalle con el precio por unidad está en la certificación.")
+      : f.base_cent || f.cuota_cent ? h("p", { class: "nota-factura" }, "Precios con IVA incluido.") : null),
   h("div", { class: "acciones no-imprimir" }, acciones));
 }
 
@@ -8062,6 +8067,7 @@ async function dialogoFichaObra(obraId, alCambiar) {
       : h("p", { class: "tenue" }, "Dada de alta en presupuesto. Todavía no ha cambiado de estado."),
     h("div", { class: "acciones" },
       h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoPresupuestoObra(obraId, alCambiar)) }, esGestion() ? "Presupuesto" : "Qué se hace"),  // R2
+      esGestion() && ["en_obra", "parada", "terminada", "cerrada"].includes(r.estado) ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoCertificaciones(obraId, alCambiar)) }, "Certificaciones") : null,  // R3
       r.pasos.map((p) => h("button", { type: "button", class: ["anulada", "presupuesto"].includes(p.estado) || (r.estado === "terminada" && p.estado === "en_obra") ? "secundario" : null, onclick: mueve(p) },
         { aceptada: "Aceptada por el cliente", en_obra: r.estado === "parada" ? "Seguir la obra" : r.estado === "terminada" ? "Volver a obra (repasos)" : "Empezar la obra", parada: "Parar la obra", terminada: "Terminar la obra", cerrada: "Cerrar la obra", anulada: "Anular", presupuesto: "Volver a presupuesto" }[p.estado] || p.texto)),
       esGestion() && !["cerrada", "anulada"].includes(r.estado) ? h("button", { type: "button", class: "secundario", onclick: () => dialogoObra({ id: r.cliente_id, nombre: r.cliente }, r, () => { if (alCambiar) alCambiar(); dialogoFichaObra(obraId, alCambiar); }) }, "Cambiar datos") : null,
@@ -8526,6 +8532,180 @@ function dialogoAceptarObra(doc, alCambiar) {
         avisa("Presupuesto aceptado y firmado. La obra está aceptada.");
         verPresupuestoObra(r.documento, alCambiar);
       }) }, "Guardar firmado"))));
+}
+
+// ---------- Reformas (R3, RE2, RE11 y RE12): certificaciones a origen con su factura y sus cobros ----------
+// Dueño y oficina. Lo de esta certificación es lo ejecutado a origen menos lo ya certificado. La factura es completa
+// (RD 1619/2012, art. 4.1) y el IVA sale con la propuesta del art. 91.Uno.2.10.º de la Ley 37/1992 a la vista.
+async function dialogoCertificaciones(obraId, alCambiar) {
+  pintaCertificaciones(obraId, await api("GET", `/api/obras/${obraId}/certificaciones`), alCambiar);
+}
+
+function estadoCertificacion(c) {
+  if (c.anulada) return h("span", { class: "pastilla gris" }, `Anulada (${c.rectificada_por})`);
+  if (!c.pendiente_cent) return h("span", { class: "pastilla ok" }, "Cobrada");
+  return h("span", { class: "pastilla aviso" }, c.cobrado_cent ? `Faltan ${euros(c.pendiente_cent)}` : "Por cobrar");
+}
+
+function pintaCertificaciones(obraId, v, alCambiar) {
+  const sig = v.siguiente;
+  const lista = v.certificaciones.length ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets" },
+    h("thead", {}, h("tr", {}, h("th", {}, "N.º"), h("th", {}, "Factura"), h("th", {}, "Periodo"), h("th", { class: "num" }, "Sin IVA"), h("th", { class: "num" }, "Total"), h("th", {}, ""))),
+    h("tbody", {}, v.certificaciones.map((c) => h("tr", {},
+      h("td", {}, String(c.numero)),
+      h("td", {}, h("button", { type: "button", class: "enlace", onclick: intenta(async () => verCertificacion(await api("GET", `/api/certificaciones-obra/${c.id}`), alCambiar)) }, h("strong", {}, c.factura))),
+      h("td", { class: "pequeno" }, `${fecha(c.periodo_desde)} – ${fecha(c.periodo_hasta)}`),
+      h("td", { class: "num" }, euros(c.base_cent)),
+      h("td", { class: "num" }, euros(c.total_cent), h("span", { class: "tenue pequeno bloque" }, `IVA ${v.tipos_iva[c.tipo_iva_bp]}`)),
+      h("td", {}, estadoCertificacion(c), c.fuera_de_condicion ? h("span", { class: "pastilla mal", title: "Al 10 % y cobrada de una forma que no nombra el art. 91.Uno.2.10.º a)" }, " Cobro fuera de la condición del 10 %") : null))))))
+    : h("p", { class: "tenue" }, "Todavía no se ha certificado nada de esta obra.");
+  const cuerpo = [];
+  if (!v.puede) cuerpo.push(h("p", { class: "alerta" }, v.motivo));
+  else if (sig && sig.lineas.every((l) => l.anterior_mil === l.presupuestado_mil)) cuerpo.push(h("p", { class: "aviso-ok" }, "✓ Todo lo aceptado está certificado."));
+  else if (sig) cuerpo.push(formularioCertificacion(obraId, v, sig, alCambiar));
+  abreDialogo(h("article", { class: "dialogo-ancho presupuesto-obra" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, `${v.obra.numero} · ${v.obra.estado_texto}`), h("h2", {}, `Certificaciones de ${v.obra.nombre}`))),
+    h("p", { class: "total-presupuesto-obra" }, "Certificado sin IVA ", h("strong", {}, euros(v.certificado_cent)), sig ? ` de ${euros(sig.presupuestado_cent)} aceptados` : "", " · Por cobrar ", h("strong", {}, euros(v.pendiente_cent))),
+    h("section", { class: "seccion-dialogo" }, h("h3", {}, "Emitidas"), lista),
+    cuerpo,
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoFichaObra(obraId, alCambiar) }, "Volver a la obra"))));
+}
+
+function formularioCertificacion(obraId, v, sig, alCambiar) {
+  const entradas = new Map();
+  const hasta = h("input", { type: "date", value: sig.periodo_hasta, min: sig.periodo_desde, max: hoyISO() });
+  const filas = sig.lineas.map((l) => {
+    const campo = h("input", { class: "corto", inputmode: "decimal", value: numMil(l.anterior_mil), "aria-label": `A origen de ${l.descripcion}` });
+    entradas.set(l.linea_id, campo);
+    return h("tr", {},
+      h("td", { class: "cifra-chip" }, l.numero),
+      h("td", {}, l.descripcion, h("span", { class: "tenue pequeno bloque" }, `${euros(l.precio_cent)}/${l.unidad} sin IVA`)),
+      h("td", { class: "num" }, `${numMil(l.presupuestado_mil)} ${l.unidad}`),
+      h("td", { class: "num" }, numMil(l.anterior_mil)),
+      h("td", { class: "num" }, campo),
+      h("td", {}, h("button", { type: "button", class: "pequeno secundario", onclick: () => { campo.value = numMil(l.presupuestado_mil); } }, "Todo")));
+  });
+  const resultado = h("div", {});
+  const origen = () => {
+    const o = {};
+    for (const l of sig.lineas) {
+      const mil = aMil(entradas.get(l.linea_id).value || "0");
+      if (!Number.isInteger(mil) || mil < 0) throw new Error(`${l.numero} ${l.descripcion}: escribe una cantidad (por ejemplo, 2,5).`);
+      if (mil !== l.anterior_mil) o[l.linea_id] = mil;
+    }
+    return o;
+  };
+  const calcular = intenta(async () => {
+    const cuerpo = { hasta: hasta.value, origen: origen() };
+    const c = await api("POST", `/api/obras/${obraId}/certificaciones/calcular`, cuerpo);
+    const iva = c.iva;
+    const tipo = h("select", {}, Object.entries(v.tipos_iva).map(([bp, t]) => h("option", { value: bp, selected: Number(bp) === iva.propuesto_bp }, t + (Number(bp) === iva.propuesto_bp ? " (propuesto)" : ""))));
+    const motivo = h("label", { hidden: true }, "Por qué eliges otro tipo (sale en la factura)", h("input", { maxlength: 300, placeholder: "Por ejemplo: lo ha dicho el asesor" }));
+    const totales = h("p", { class: "total-presupuesto-obra" });
+    const pon = () => { const bp = Number(tipo.value), q = c.cuotas[tipo.value] ?? 0; motivo.hidden = bp === iva.propuesto_bp; totales.replaceChildren("Esta certificación: ", h("strong", {}, euros(c.base_cent)), ` sin IVA · IVA del ${v.tipos_iva[tipo.value]} ${euros(q)} · Total `, h("strong", {}, euros(c.base_cent + q))); };
+    tipo.addEventListener("change", pon); pon();
+    const emitir = intenta(async () => {
+      const bp = Number(tipo.value), m = motivo.querySelector("input").value.trim();
+      if (bp !== iva.propuesto_bp && m.length < 5) throw new Error(`La propuesta es el ${v.tipos_iva[iva.propuesto_bp]}: escribe por qué eliges el ${v.tipos_iva[bp]}.`);
+      if (!await confirma(`¿Emitir la certificación n.º ${c.numero} y su factura?`, [`Del ${fecha(c.periodo_desde)} al ${fecha(c.periodo_hasta)}: ${euros(c.base_cent)} sin IVA, ${euros(c.base_cent + (c.cuotas[tipo.value] ?? 0))} con IVA.`, "La factura sale completa, en la serie de la caja, y no cambia: si hay un error, se anula con una rectificativa."], "Emitir")) return;
+      const r = await api("POST", `/api/obras/${obraId}/certificaciones`, { ...cuerpo, tipo_iva_bp: bp, motivo_iva: bp === iva.propuesto_bp ? null : m });
+      if (alCambiar) alCambiar();
+      avisa(`Certificación n.º ${r.documento.numero} emitida: factura ${r.documento.factura}.`);
+      verCertificacion(r.documento, alCambiar);
+    });
+    resultado.replaceChildren(h("div", {},
+      c.errores.length ? h("p", { class: "alerta" }, c.errores.join(" ")) : null,
+      h("section", { class: "caja-iva" }, h("h3", {}, "IVA propuesto para esta factura"),
+        h("ul", { class: "requisitos-iva" }, iva.requisitos.map((q) => h("li", {}, h("span", { class: `pastilla ${ESTADO_REQUISITO[q.estado][0]}` }, ESTADO_REQUISITO[q.estado][1]), " ", q.texto))),
+        h("p", { class: "tenue pequeno" }, `Propuesta: ${v.tipos_iva[iva.propuesto_bp]} (Ley 37/1992, arts. 91.Uno.2.10.º y 90.Uno). El presupuesto iba al ${v.tipos_iva[c.tipo_presupuesto_bp]}. Lo confirma tu asesor fiscal.`)),
+      c.puede ? [h("div", { class: "fila" }, h("label", {}, "IVA de la factura", tipo)), motivo, totales,
+        h("div", { class: "acciones" }, h("button", { type: "button", onclick: emitir }, "Emitir certificación y factura"))] : null));
+  });
+  return h("section", { class: "seccion-dialogo" }, h("h3", {}, `Nueva certificación (n.º ${sig.numero})`),
+    h("p", { class: "tenue pequeno" }, `Escribe lo ejecutado de cada partida hasta el día que elijas, a origen (desde el principio de la obra). Se factura lo de a origen menos lo ya certificado. Periodo desde el ${fecha(sig.periodo_desde)}.`),
+    h("div", { class: "fila" }, h("label", {}, "Hasta el día", hasta)),
+    h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-presupuesto-obra" },
+      h("thead", {}, h("tr", {}, h("th", {}, ""), h("th", {}, "Partida"), h("th", { class: "num" }, "Presupuestado"), h("th", { class: "num" }, "Certificado"), h("th", { class: "num" }, "A origen"), h("th", {}, ""))),
+      h("tbody", {}, filas))),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: calcular }, "Calcular")),
+    resultado);
+}
+
+function verCertificacion(doc, alCambiar) {
+  const tipo = { 1000: "10 %", 2100: "21 %" }[doc.tipo_iva_bp];
+  const filas = doc.lineas.map((l) => h("tr", {},
+    h("td", {}, h("span", { class: "tenue pequeno" }, `${l.numero}${l.codigo ? " · " + l.codigo : ""} `), l.descripcion),
+    h("td", { class: "num" }, `${euros(l.precio_cent)}/${l.unidad}`),
+    h("td", { class: "num" }, numMil(l.origen_mil)), h("td", { class: "num" }, numMil(l.anterior_mil)),
+    h("td", { class: "num" }, numMil(l.esta_mil)), h("td", { class: "num" }, euros(l.importe_cent))));
+  const cobros = doc.cobros.length ? h("ul", { class: "lista-visitas" }, doc.cobros.map((x) => h("li", {}, h("strong", {}, euros(x.importe_cent)), ` ${NOMBRE_FORMA[x.forma] || x.forma} · ${fechaHora(x.momento)} · ${x.persona}`, x.fuera_de_condicion ? h("span", { class: "pastilla mal" }, " Fuera de la condición del 10 %") : null))) : null;
+  const acciones = [h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF"),
+    h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoCertificaciones(doc.obra_id, alCambiar)) }, "Volver a las certificaciones")];
+  if (!doc.anulada && doc.pendiente_cent) acciones.push(h("button", { type: "button", onclick: () => dialogoCobroCertificacion(doc, alCambiar) }, "Apuntar cobro"));
+  if (!doc.anulada && doc.es_ultima && !doc.cobros.length) acciones.push(h("button", { type: "button", class: "secundario", onclick: () => dialogoAnularCertificacion(doc, alCambiar) }, "Anular (rectificativa)"));
+  abreDialogo(h("article", { class: "documento-factura documento-obra" },
+    h("div", { class: "cabecera-doc" },
+      h("div", { class: "emisor" }, h("strong", {}, doc.emisor_nombre), h("span", {}, "NIF " + doc.emisor_nif), h("span", {}, doc.emisor_direccion)),
+      h("div", { class: "titulo-factura" }, h("span", { class: "tenue" }, "Factura"), h("strong", {}, doc.factura), h("span", {}, "Fecha " + fecha(doc.fecha)), estadoCertificacion(doc))),
+    h("section", { class: "destinatario" }, h("span", { class: "tenue" }, "Cliente"), h("strong", {}, doc.destinatario_nombre), h("span", {}, "NIF " + doc.destinatario_nif), h("span", {}, doc.destinatario_direccion),
+      h("span", {}, `Obra ${doc.obra_numero}: ${doc.obra_nombre} · ${doc.obra_lugar}`),
+      h("span", {}, `Certificación n.º ${doc.numero} del presupuesto ${doc.presupuesto_numero}, a origen. Periodo: del ${fecha(doc.periodo_desde)} al ${fecha(doc.periodo_hasta)}.`)),
+    h("div", { class: "tabla-desliza" }, h("table", { class: "lineas-factura" }, h("thead", {}, h("tr", {}, h("th", {}, "Partida"), h("th", { class: "num" }, "Precio sin IVA"), h("th", { class: "num" }, "A origen"), h("th", { class: "num" }, "Anterior"), h("th", { class: "num" }, "Esta"), h("th", { class: "num" }, "Importe"))), h("tbody", {}, filas))),
+    h("dl", { class: "totales-factura" },
+      h("dt", {}, "Ejecutado a origen"), h("dd", {}, euros(doc.origen_cent)),
+      h("dt", {}, "Certificado antes"), h("dd", {}, "−" + euros(doc.anterior_cent)),
+      h("dt", {}, "Base imponible (sin IVA)"), h("dd", {}, euros(doc.base_cent)),
+      h("dt", {}, `IVA del ${tipo}`), h("dd", {}, euros(doc.cuota_cent)),
+      h("dt", { class: "total" }, "Total de la factura"), h("dd", { class: "total" }, euros(doc.total_cent))),
+    doc.iva_motivo ? h("p", { class: "nota-factura" }, `Tipo de IVA elegido por la empresa: ${doc.iva_motivo}`) : null,
+    doc.tipo_iva_bp === 1000 ? h("p", { class: "nota-factura" }, "IVA del 10 % por obra de renovación y reparación de vivienda (Ley 37/1992, art. 91.Uno.2.10.º): el pago tiene que hacerse con tarjeta, transferencia, cheque nominativo o ingreso en cuenta.") : null,
+    h("p", { class: "nota-factura" }, `Emitida por ${doc.emitida_por}. Huella del documento: ${doc.documento_sha256.slice(0, 16)}…`),
+    h("p", { class: doc.integra ? "aviso-ok" : "alerta" }, doc.integra ? "✓ Comprobado: las cuentas cuadran y la factura no ha cambiado desde que se emitió." : "⚠ La certificación no cuadra o ha cambiado. Avisa al dueño."),
+    cobros ? h("section", { class: "no-imprimir" }, h("h3", {}, "Cobros"), cobros) : null,
+    h("div", { class: "acciones no-imprimir" }, acciones)));
+}
+
+function dialogoCobroCertificacion(doc, alCambiar) {
+  const forma = h("select", {}, Object.entries(doc.formas).map(([k, t]) => h("option", { value: k }, t)));
+  const importe = h("input", { inputmode: "decimal", value: (doc.pendiente_cent / 100).toFixed(2).replace(".", ","), required: true });
+  const aviso = h("p", { class: "alerta", hidden: true });
+  const acepto = h("label", { class: "casilla", hidden: true }, h("input", { type: "checkbox" }), "Lo sé y lo cobro así igualmente (queda marcado)");
+  const pon = () => {
+    const fuera = doc.tipo_iva_bp === 1000 && !doc.formas_del_10.includes(forma.value);
+    aviso.hidden = acepto.hidden = !fuera;
+    aviso.textContent = fuera ? `Al 10 %, ${doc.formas[forma.value].toLowerCase()} no es de las formas de pago que pide el art. 91.Uno.2.10.º a) de la Ley 37/1992 (tarjeta, transferencia, cheque nominativo o ingreso en cuenta)${forma.value === "bizum" ? "; Bizum no lo nombra: lo confirma tu asesor" : ""}. Qué hacer con la factura lo dice tu asesor fiscal.` : "";
+  };
+  forma.addEventListener("change", pon); pon();
+  const form = h("form", {}, h("h2", {}, `Cobro de la factura ${doc.factura}`),
+    h("p", { class: "tenue" }, `Faltan ${euros(doc.pendiente_cent)}. Entra en la caja de hoy.`),
+    h("div", { class: "fila" }, h("label", {}, "Forma de pago", forma), h("label", {}, "Importe (€)", importe)),
+    aviso, acepto,
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => verCertificacion(doc, alCambiar) }, "Volver"), h("button", { type: "submit" }, "Apuntar cobro")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const cent = Math.round(Number(importe.value.replace(/\./g, "").replace(",", ".")) * 100);
+    if (!Number.isInteger(cent) || cent <= 0) throw new Error("Escribe el importe que se cobra.");
+    const r = await api("POST", `/api/certificaciones-obra/${doc.id}/cobros`, { pagos: [{ forma: forma.value, importe_cent: cent }], aviso_aceptado: acepto.querySelector("input").checked });
+    if (alCambiar) alCambiar();
+    avisa(`Cobro apuntado: ${euros(cent)}.`);
+    verCertificacion(r, alCambiar);
+  }));
+  abreDialogo(form);
+}
+
+function dialogoAnularCertificacion(doc, alCambiar) {
+  const form = h("form", {}, h("h2", {}, `Anular la certificación n.º ${doc.numero}`),
+    h("p", { class: "tenue" }, `Se emite una rectificativa de la factura ${doc.factura} por el total, en negativo. Lo que certificaba vuelve a estar por certificar.`),
+    h("label", {}, "Motivo (sale en la rectificativa)", h("input", { name: "motivo", required: true, minlength: 5, maxlength: 300, placeholder: "Por ejemplo: mal medido el alicatado" })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => verCertificacion(doc, alCambiar) }, "Volver"), h("button", { type: "submit", class: "peligro" }, "Emitir rectificativa")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const r = await api("POST", `/api/certificaciones-obra/${doc.id}/rectificar`, { motivo: valor(form, "motivo") });
+    if (alCambiar) alCambiar();
+    avisa(`Certificación n.º ${doc.numero} anulada.`);
+    pintaCertificaciones(doc.obra_id, r, alCambiar);
+  }));
+  abreDialogo(form);
 }
 
 function dialogoRechazoObra(doc, alCambiar) {

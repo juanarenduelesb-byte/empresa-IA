@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 8438 nodos: seccion 7417, documento 624, fuente 153, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 12434 relaciones: 55 % EXTRACTADAS (escritas en la fuente), 43 % INFERIDAS (temas compartidos, con puntuación) y 278 AMBIGUAS (para revisar).
+- 8444 nodos: seccion 7423, documento 624, fuente 153, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 12442 relaciones: 55 % EXTRACTADAS (escritas en la fuente), 43 % INFERIDAS (temas compartidos, con puntuación) y 278 AMBIGUAS (para revisar).
 - 18 comunidades de temas.
 
 ## Nodos centrales
@@ -33,12 +33,12 @@ Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 - **Registro de fuentes** · intermediación 0.077 · une la comunidad 2 con 0, 1, 4, 5, 6, 7
 - **Trabajo nocturno de Claude** · intermediación 0.044 · une la comunidad 0 con 1, 2, 4, 5, 6, 8
 - **Registro de decisiones** · intermediación 0.036 · une la comunidad 0 con 1, 2, 4, 5, 6, 7
-- **L2 (puerta técnica)** · intermediación 0.024 · une la comunidad 11 con 0, 1, 2, 4, 5, 6
+- **L2 (puerta técnica)** · intermediación 0.024 · une la comunidad 12 con 0, 1, 2, 4, 5, 6
 - **Habilidades de los agentes** · intermediación 0.021 · une la comunidad 6 con 0, 1, 3, 4, 5, 7
 - **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.02 · une la comunidad 5 con 0, 1, 2, 4, 6, 7
 - **Índice del conocimiento de Varios** · intermediación 0.009 · une la comunidad 1 con 0, 2, 4, 5, 6, 7
 - **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.007 · une la comunidad 4 con 0, 1, 2, 5, 6, 8
-- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.007 · une la comunidad 12 con 0, 1, 2, 4, 5, 6
+- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.007 · une la comunidad 11 con 0, 1, 2, 4, 5, 6
 - **Arquitecto de procesos** · intermediación 0.007 · une la comunidad 10 con 0, 1, 2, 3, 4, 5
 
 ## Conexiones sorprendentes
@@ -82,9 +82,9 @@ Cohesión 0.08 · 73 nodos: Director financiero; D-026 · Cada agente sirve a un
 
 Cohesión 0.1 · 71 nodos: D-011 · Construir primero, clientes desde el 15/02/2027; Jefe comercial; Varios · empresa-ia; G0 (puerta de cliente); Director comercial; Prospección; Negocio; Objeciones: qué hay detrás y cómo responder sin presionar (y 63 más)
 
-### 6 · claude/habilidades · CEO digital y Habilidades de los agentes
+### 6 · claude/habilidades · CEO digital y Éxito de cliente
 
-Cohesión 0.07 · 64 nodos: CEO digital; Habilidades de los agentes; Éxito de cliente; Plan y seguimiento; CEO digital; Bibliotecario; Responsable de decisiones y seguimiento; Bibliotecario / responsable de conocimiento (y 56 más)
+Cohesión 0.06 · 63 nodos: CEO digital; Éxito de cliente; Habilidades de los agentes; Plan y seguimiento; CEO digital; Bibliotecario; Responsable de decisiones y seguimiento; Bibliotecario / responsable de conocimiento (y 55 más)
 
 ### 7 · processes/examenes-puestos · Backend y Integraciones
 
@@ -102,13 +102,13 @@ Cohesión 0.12 · 54 nodos: Legal y privacidad; Responsable de cumplimiento norm
 
 Cohesión 0.09 · 51 nodos: Arquitecto de procesos; Arquitecto de procesos; Propuestas; Métricas; G1 (puerta de cliente); INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue; Especialista en automatización; D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio (y 43 más)
 
-### 11 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
+### 11 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
+
+Cohesión 0.24 · 44 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Inventario documental; Varios — repositorio maestro; Ejecucion agentes; Flujo ceo; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16; Motor conocimiento obsidian; Calidad gobierno (y 36 más)
+
+### 12 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
 Cohesión 0.12 · 44 nodos: L2 (puerta técnica); Acta de protección de la IA y examen de 50 casos; Conversaciones con IA y evaluación; Proveedores; Reunión: IA y evaluación y Seguridad; 17 · Cerebro, conocimiento y procesos: auditoría e informe; Plan de construcción · 18/11/2026 → 12/02/2027; Conversaciones con CEO digital (y 36 más)
-
-### 12 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
-
-Cohesión 0.25 · 43 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Inventario documental; Varios — repositorio maestro; Ejecucion agentes; Flujo ceo; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16; Motor conocimiento obsidian; Calidad gobierno (y 35 más)
 
 ### 13 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)
 
@@ -136,7 +136,7 @@ Cohesión 1.0 · 2 nodos: Resultados del examen de extracción: por qué no suma
 - **Decisiones que no cita ninguna sección** (1): D-008
 - **Procesos sin especialista responsable** (0): ninguno
 - **Fuentes registradas que nadie cita** (0): ninguna
-- **Referencias rotas** (se citan pero no existen): D-044 ×13
+- **Referencias rotas** (se citan pero no existen): D-044 ×17
 - **Enlaces ambiguos** (un nombre de archivo con varios destinos): 20
   - `docs/34-fase1-informe.md` → `README.md`
   - `docs/34-fase1-informe.md` → `claude/habilidades/README.md`
@@ -171,7 +171,7 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
   _Tratan lo mismo (relación INFERIDA 0.85) pero no se citan._
 - **¿Siguen vigentes D-008? Ningún documento las cita.**
   _Decisiones que nadie menciona._
-- **¿Qué es D-044? Se menciona 13 veces pero no existe en el registro.**
+- **¿Qué es D-044? Se menciona 17 veces pero no existe en el registro.**
   _Referencia rota._
 
 ## Cómo usarlo

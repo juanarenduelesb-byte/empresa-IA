@@ -492,7 +492,9 @@ def test_demo_completa_de_reformas():
     assert tipos == set(obras.TIPOS)
     resumen = banco_precios.resumen(conn)
     assert resumen["total"] >= 20 and resumen["sin_descompuesto"] == 1 and resumen["de_ejemplo"] == resumen["total"]
-    # Ni bonos ni tickets cobrados con importe: las visitas no se cobran y las facturas llegan con R3.
+    # Ni bonos ni tickets cobrados con importe: las visitas no se cobran. Desde R3 hay facturas, y todas son de
+    # certificaciones de obra (ninguna de un ticket).
     assert conn.execute("SELECT COUNT(*) FROM bono").fetchone()[0] == 0
     assert conn.execute("SELECT COALESCE(SUM(total_cent), 0) FROM ticket").fetchone()[0] == 0
-    assert conn.execute("SELECT COUNT(*) FROM factura").fetchone()[0] == 0
+    assert conn.execute("SELECT COUNT(*) FROM factura WHERE id NOT IN (SELECT factura_id FROM obra_certificacion)"
+                        ).fetchone()[0] == 0

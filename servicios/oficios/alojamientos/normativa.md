@@ -91,6 +91,8 @@ Leído el 14/12/2026 (todo de fuentes oficiales):
 - §3.6.1 (VEVENT): `dtstamp` y `uid` son obligatorios («REQUIRED, but MUST NOT occur more than once»); `dtstart` también si no hay `METHOD`; `dtend` y `duration` no pueden ir juntos.
 - §3.6.1: «The "DTEND" property for a "VEVENT" calendar component specifies the non-inclusive end of the event.» Con fechas sin hora (DATE), «If such a "VEVENT" has a "DTEND" property, it MUST be specified as a DATE value also», y si no hay ni DTEND ni DURATION dura un día.
 
+- Releída el 15/12/2026 (A3) para citar en código y prueba: además, §3.1.4 (UTF-8 por defecto), §3.3.6 (DURATION, dur-day y dur-week), §3.3.11 (escapes de texto), §3.7.4 (VERSION «2.0»), §3.8.1.11 (STATUS CANCELLED), §3.8.2.7 (TRANSP: TRANSPARENT es «invisible to free/busy time searches»), §3.8.4.7 (UID «MUST be a globally unique identifier», con un dominio a la derecha de la @ recomendado), §3.8.7.2 (DTSTAMP «MUST be specified in the UTC time format») y §8.1 (extensión «ics»). También §3.6: con DATE-TIME y sin DTEND, «the event ends on the same calendar date and time of day specified by the "DTSTART" property» (no ocupa ninguna noche).
+
 **Al programa:** una reserva del 3 al 6 (salida el 6) es `DTSTART;VALUE=DATE:…03` y `DTEND;VALUE=DATE:…06`: la noche del 6 queda libre. El día de salida no solapa con la entrada de otra reserva. Lector y escritor propios con la biblioteca estándar (ninguna librería nueva), con pruebas de plegado, UID repetido y fechas con y sin hora.
 
 ## 4. Calendarios de Airbnb, Booking.com y Vrbo (ayudas oficiales, leídas el 14/12/2026)

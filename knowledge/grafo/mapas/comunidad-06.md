@@ -1,28 +1,27 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 64
-cohesion: 0.07
+miembros: 63
+cohesion: 0.06
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 6 · claude/habilidades · CEO digital y Habilidades de los agentes
+# Comunidad 6 · claude/habilidades · CEO digital y Éxito de cliente
 
-64 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
+63 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
 
 ## Documentos
 
 - [[knowledge/direccion/ceo-digital|CEO digital]]
-- [[claude/habilidades/README|Habilidades de los agentes]]
 - [[knowledge/agentes/exito|Éxito de cliente]]
+- [[claude/habilidades/README|Habilidades de los agentes]]
 - [[knowledge/agentes/pmo|Plan y seguimiento]]
 - [[knowledge/agentes/ceo|CEO digital]]
 - [[knowledge/agentes/bib|Bibliotecario]]
 - [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
 - [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
 - [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
-- [[claude/habilidades/hecho-hipotesis-propuesta|Separar hecho, hipótesis y propuesta]]
 - [[knowledge/agentes/dec|Registro de decisiones]]
 - [[processes/examenes-puestos/exito/salidas/c1-B|Plan de éxito · Correduría Ejemplo (inventada) · piloto de 6 semanas]]
 - [[processes/examenes-puestos/exito/salidas/c1-A|Plan de éxito · Correduría Ejemplo · Piloto de 6 semanas]]
@@ -43,8 +42,8 @@ tags:
 - [[claude/habilidades/analisis-opciones|Análisis de opciones para decidir]]
 - [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
 - [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
-- [[processes/examenes-puestos/exito/salidas/c2-B|Revisión trimestral de valor · Correduría Ejemplo (caso inventado)]]
 - [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
+- [[processes/examenes-puestos/exito/salidas/c2-B|Revisión trimestral de valor · Correduría Ejemplo (caso inventado)]]
 - [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
 - [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
 - [[knowledge/plantillas/entrada-decision|Entrada-decision]]

@@ -16,13 +16,13 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (83 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · knowledge/administracion-finanzas · Director financiero y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (73 nodos)
 - [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · processes/examenes-puestos · D-011 · Construir primero, clientes desde el 15/02/2027 y Jefe comercial]] (71 nodos)
-- [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · claude/habilidades · CEO digital y Habilidades de los agentes]] (64 nodos)
+- [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · claude/habilidades · CEO digital y Éxito de cliente]] (63 nodos)
 - [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · processes/examenes-puestos · Backend y Integraciones]] (56 nodos)
 - [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros]] (55 nodos)
 - [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · knowledge/agentes · Legal y privacidad y Responsable de cumplimiento normativo]] (54 nodos)
 - [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · processes/examenes-puestos · Arquitecto de procesos y Arquitecto de procesos]] (51 nodos)
-- [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación]] (44 nodos)
-- [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental]] (43 nodos)
+- [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental]] (44 nodos)
+- [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación]] (44 nodos)
 - [[knowledge/grafo/mapas/comunidad-13|Comunidad 13 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)]] (21 nodos)
 - [[knowledge/grafo/mapas/comunidad-14|Comunidad 14 · processes/examenes-puestos · IA y evaluación y Arquitecto de datos e IA]] (21 nodos)
 - [[knowledge/grafo/mapas/comunidad-15|Comunidad 15 · negocio/comercial · Estudios y Obsidian: el cerebro abierto en tu equipo]] (19 nodos)
@@ -79,5 +79,5 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
   Tratan lo mismo (relación INFERIDA 0.85) pero no se citan.
 - ¿Siguen vigentes D-008? Ningún documento las cita.  
   Decisiones que nadie menciona.
-- ¿Qué es D-044? Se menciona 13 veces pero no existe en el registro.  
+- ¿Qué es D-044? Se menciona 17 veces pero no existe en el registro.  
   Referencia rota.

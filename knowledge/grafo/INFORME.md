@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 8560 nodos: seccion 7538, documento 624, fuente 154, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 12800 relaciones: 54 % EXTRACTADAS (escritas en la fuente), 43 % INFERIDAS (temas compartidos, con puntuación) y 296 AMBIGUAS (para revisar).
+- 8567 nodos: seccion 7545, documento 624, fuente 154, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 12807 relaciones: 54 % EXTRACTADAS (escritas en la fuente), 43 % INFERIDAS (temas compartidos, con puntuación) y 296 AMBIGUAS (para revisar).
 - 21 comunidades de temas.
 
 ## Nodos centrales
@@ -14,8 +14,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 Lo que más cosas conecta. Si cambia, cambia mucho.
 
 1. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 286 conexiones
-2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 239 conexiones
-3. **Registro de decisiones** (`DECISIONS.md`) · 208 conexiones
+2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 238 conexiones
+3. **Registro de decisiones** (`DECISIONS.md`) · 206 conexiones
 4. **L2 (puerta técnica)** · 132 conexiones
 5. **Índice del conocimiento de Varios** (`knowledge/INDEX.md`) · 127 conexiones
 6. **D-011 · Construir primero, clientes desde el 15/02/2027** · 123 conexiones
@@ -30,16 +30,16 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
-- **Registro de fuentes** · intermediación 0.077 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
-- **Trabajo nocturno de Claude** · intermediación 0.046 · une la comunidad 0 con 1, 2, 3, 5, 6, 7
-- **Registro de decisiones** · intermediación 0.033 · une la comunidad 0 con 1, 2, 3, 5, 6, 7
-- **L2 (puerta técnica)** · intermediación 0.024 · une la comunidad 12 con 0, 1, 2, 3, 5, 6
+- **Registro de fuentes** · intermediación 0.077 · une la comunidad 4 con 0, 1, 2, 5, 6, 7
+- **Trabajo nocturno de Claude** · intermediación 0.046 · une la comunidad 0 con 1, 2, 4, 5, 6, 7
+- **Registro de decisiones** · intermediación 0.033 · une la comunidad 0 con 1, 2, 4, 5, 6, 7
+- **L2 (puerta técnica)** · intermediación 0.024 · une la comunidad 12 con 0, 1, 2, 4, 5, 6
 - **Habilidades de los agentes** · intermediación 0.021 · une la comunidad 6 con 0, 1, 2, 5, 7, 8
-- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.02 · une la comunidad 2 con 0, 1, 3, 5, 6, 7
-- **Índice del conocimiento de Varios** · intermediación 0.009 · une la comunidad 1 con 0, 2, 3, 5, 6, 8
-- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.007 · une la comunidad 5 con 0, 1, 2, 3, 6, 7
-- **Arquitecto de procesos** · intermediación 0.007 · une la comunidad 14 con 0, 1, 2, 3, 4, 5
-- **Estudios** · intermediación 0.007 · une la comunidad 18 con 0, 1, 2, 3, 5, 6
+- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.02 · une la comunidad 2 con 0, 1, 4, 5, 6, 7
+- **Índice del conocimiento de Varios** · intermediación 0.009 · une la comunidad 1 con 0, 2, 4, 5, 6, 8
+- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.007 · une la comunidad 5 con 0, 1, 2, 4, 6, 7
+- **Estudios** · intermediación 0.007 · une la comunidad 18 con 0, 1, 2, 4, 5, 6
+- **Arquitecto de procesos** · intermediación 0.007 · une la comunidad 13 con 0, 1, 2, 3, 4, 5
 
 ## Conexiones sorprendentes
 
@@ -70,13 +70,13 @@ Cohesión 0.16 · 111 nodos: Auditoría de agentes y habilidades frente a los pr
 
 Cohesión 0.09 · 76 nodos: D-011 · Construir primero, clientes desde el 15/02/2027; Jefe comercial; Varios · empresa-ia; P31 · Calificación de oportunidad; G0 (puerta de cliente); Prospección; Director comercial; Negocio (y 68 más)
 
-### 3 · processes/examenes-puestos · Registro de fuentes y Coordinación sectorial y seguros
-
-Cohesión 0.07 · 75 nodos: Registro de fuentes; Coordinación sectorial y seguros; Catálogo de excepciones al abrir un siniestro; Normas para abrir un siniestro en una correduría; Seguros · Apertura de siniestros en corredurías (proceso de referencia); Paquete de dominio · seguros y corredurías; Borradores legales para abogado (D1); Glosario de siniestros (y 67 más)
-
-### 4 · Agentes de la oficina · Legal y privacidad y Arquitecto de procesos
+### 3 · Agentes de la oficina · Legal y privacidad y Arquitecto de procesos
 
 Cohesión 0.12 · 74 nodos: Legal y privacidad; Arquitecto de procesos; Jefe comercial; Seguridad; Director financiero; Separar hecho, hipótesis y propuesta; Coordinación sectorial · Seguros; IA y evaluación (y 66 más)
+
+### 4 · processes/examenes-puestos · Registro de fuentes y Coordinación sectorial y seguros
+
+Cohesión 0.07 · 73 nodos: Registro de fuentes; Coordinación sectorial y seguros; Catálogo de excepciones al abrir un siniestro; Normas para abrir un siniestro en una correduría; Seguros · Apertura de siniestros en corredurías (proceso de referencia); Paquete de dominio · seguros y corredurías; Borradores legales para abogado (D1); Glosario de siniestros (y 65 más)
 
 ### 5 · claude/habilidades · Fase 1 · Mejoras y examen a ciegas de los puestos y Director financiero
 
@@ -92,7 +92,7 @@ Cohesión 0.16 · 55 nodos: Propuesta de proceso de referencia: siniestros en co
 
 ### 8 · processes/examenes-puestos · Backend y Plataforma y operaciones
 
-Cohesión 0.08 · 53 nodos: Backend; Plataforma y operaciones; Arquitecto técnico; Especialista en ciberseguridad; Seguridad; Ingeniero de plataforma y operaciones (DevOps/SRE); Especialista backend; Arquitecto técnico (y 45 más)
+Cohesión 0.08 · 51 nodos: Backend; Plataforma y operaciones; Arquitecto técnico; Especialista en ciberseguridad; Seguridad; Ingeniero de plataforma y operaciones (DevOps/SRE); Especialista backend; Arquitecto técnico (y 43 más)
 
 ### 9 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
 
@@ -108,15 +108,15 @@ Cohesión 0.21 · 41 nodos: Experto en asesorías y despachos; Coordinación sec
 
 ### 12 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
-Cohesión 0.16 · 34 nodos: L2 (puerta técnica); Acta de protección de la IA y examen de 50 casos; Conversaciones con IA y evaluación; Proveedores; Reunión: IA y evaluación y Seguridad; 17 · Cerebro, conocimiento y procesos: auditoría e informe; Conversaciones con CEO digital; Plan de construcción · 18/11/2026 → 12/02/2027 (y 26 más)
+Cohesión 0.14 · 36 nodos: L2 (puerta técnica); Acta de protección de la IA y examen de 50 casos; Conversaciones con IA y evaluación; Proveedores; Reunión: IA y evaluación y Seguridad; 17 · Cerebro, conocimiento y procesos: auditoría e informe; Conversaciones con CEO digital; Plan de construcción · 18/11/2026 → 12/02/2027 (y 28 más)
 
-### 13 · processes/examenes-puestos · IA y evaluación y Arquitecto de datos e IA
+### 13 · processes/examenes-puestos · Arquitecto de procesos y Arquitecto de procesos
+
+Cohesión 0.13 · 29 nodos: Arquitecto de procesos; Arquitecto de procesos; G1 (puerta de cliente); INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue; D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio; G2 (puerta de cliente); Responsable de implantación de clientes; Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo (inventada) (y 21 más)
+
+### 14 · processes/examenes-puestos · IA y evaluación y Arquitecto de datos e IA
 
 Cohesión 0.11 · 28 nodos: IA y evaluación; Arquitecto de datos e IA; Datos de prueba; Especialista en evaluación de IA; D-036 · Las versiones de las instrucciones de cada agente se guardan en un historial de solo añadir en el repositorio; Arquitecto de datos e IA; Especialista en evaluación de IA; Casos inventados · Riesgo extraordinario (posible vía Consorcio) (y 20 más)
-
-### 14 · processes/examenes-puestos · Arquitecto de procesos y Arquitecto de procesos
-
-Cohesión 0.15 · 27 nodos: Arquitecto de procesos; Arquitecto de procesos; G1 (puerta de cliente); INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue; D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio; G2 (puerta de cliente); Responsable de implantación de clientes; Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo (inventada) (y 19 más)
 
 ### 15 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo
 
@@ -165,11 +165,11 @@ Cohesión 1.0 · 2 nodos: Resultados del examen de extracción: por qué no suma
 
 _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 
-- **¿Por qué «Registro de fuentes» conecta la comunidad 3 con las comunidades 0, 1, 2, 5?**
+- **¿Por qué «Registro de fuentes» conecta la comunidad 4 con las comunidades 0, 1, 2, 5?**
   _Intermediación alta (0.077): es un puente entre temas._
-- **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 0 con las comunidades 1, 2, 3, 5?**
+- **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 0 con las comunidades 1, 2, 4, 5?**
   _Intermediación alta (0.046): es un puente entre temas._
-- **¿Por qué «Registro de decisiones» conecta la comunidad 0 con las comunidades 1, 2, 3, 5?**
+- **¿Por qué «Registro de decisiones» conecta la comunidad 0 con las comunidades 1, 2, 4, 5?**
   _Intermediación alta (0.033): es un puente entre temas._
 - **¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 38 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._

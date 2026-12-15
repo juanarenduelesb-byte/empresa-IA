@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 12
-miembros: 34
-cohesion: 0.16
+miembros: 36
+cohesion: 0.14
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 12 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
-34 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
+36 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
 
 ## Documentos
 
@@ -37,6 +37,8 @@ tags:
 - [[precedents/oficina/chats/seguridad|Conversaciones con Seguridad]]
 - [[processes/examenes-puestos/pmo/salidas/c2-A|Semana 8: tareas para la pantalla de aprobación del parte]]
 - [[processes/examenes-puestos/calj/salidas/c2-B|Criterios de aceptación: pantalla de aprobación del parte (demo con datos inventados)]]
+- [[processes/examenes-puestos/ops/salidas/c2-A|Postmortem: corte de la demo de Correduría Ejemplo]]
+- [[processes/examenes-puestos/ops/salidas/c2-B|Postmortem: corte de la demo de Correduría Ejemplo (05/12/2026)]]
 - [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
 - [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
 

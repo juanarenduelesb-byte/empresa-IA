@@ -399,6 +399,8 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
             avisos.cambiar_config(conn, tipo, activo=True)
         if "revisiones" in perfil.modulos:
             avisos.cambiar_config(conn, "revision", activo=True)
+        if "obras" in perfil.modulos:  # R5: certificaciones sin cobrar
+            avisos.cambiar_config(conn, "obra_sin_cobrar", activo=True)
         avisos.cambiar_config(conn, "resena", activo=True, enlace=ENLACE_RESENA_DEMO)
         avisos.cambiar_config(conn, "recordatorio", por_correo=True)
         correo.cambiar_remitente(conn, CORREO_DEMO)
@@ -522,6 +524,39 @@ def _demo_reformas(conn: sqlite3.Connection, ahora: datetime, clientes: list[int
                                  fecha=dia.isoformat(), hoy=dia, momento=momento)
     _demo_certificaciones(conn, ahora, oficina)
     _demo_partes_pedidos(conn, ahora, oficina, jefes, carpeta_archivos)
+    _demo_coste_obra(conn, ahora, oficina)
+
+
+# R5: coste por hora general de la empresa (inventado) y gastos de las obras: obra, tipo, a quién, concepto, número de
+# la factura, días antes de hoy, importe sin IVA y código de la partida (o None). La de la fontanería subcontratada en
+# el baño no estaba presupuestada como subcontrata: es la obra con desvío de la demo. Empresas e importes inventados.
+COSTE_HORA_DEMO = 2400
+GASTOS_DEMO = [
+    ("Reforma de baño", "subcontrata", "Fontanería Inventada SL", "Tomas de agua y desagües nuevos", "FI-0031", 2,
+     95000, "FON-001"),
+    ("Reforma de local comercial", "material", "Ferretería Inventada SL", "Tornillería y tacos para el tabique",
+     "FE-0907", 20, 4500, "ALB-001"),
+    ("Pintura del piso alquilado", "otro", "Aparcamiento Ficticio SA", "Aparcamiento de la furgoneta, tres días",
+     "T-5521", 37, 3600, None),
+]
+
+
+def _demo_coste_obra(conn: sqlite3.Connection, ahora: datetime, oficina: int) -> None:
+    """R5: coste por hora y gastos de obra, para que el coste real y el aviso de desvío tengan algo que enseñar."""
+    from . import coste_obra
+    from .partes_obra import lineas_aceptadas
+
+    dueno = conn.execute("SELECT id FROM persona WHERE rol = 'admin' ORDER BY id").fetchone()["id"]
+    hoy = ahora.date()
+    coste_obra.apuntar_coste_hora(conn, COSTE_HORA_DEMO, (hoy - timedelta(days=120)).isoformat(), dueno,
+                                  momento=ahora - timedelta(days=120))
+    for nombre, tipo, quien, concepto, numero, dias, importe, codigo in GASTOS_DEMO:
+        o = conn.execute("SELECT id FROM obra WHERE nombre = ?", (nombre,)).fetchone()
+        linea = next((x["id"] for x in lineas_aceptadas(conn, o["id"]) if x["codigo"] == codigo), None)
+        dia = hoy - timedelta(days=dias)
+        coste_obra.apuntar_gasto(conn, o["id"], oficina, tipo, concepto, numero, dia.isoformat(), importe,
+                                 proveedor_nombre=quien, linea_id=linea,
+                                 momento=datetime.combine(dia, datetime.min.time()).replace(hour=17))
 
 
 # R4: partes de trabajo de la demo: obra, días antes de hoy, lo hecho, incidencias, horas (operario o None para el

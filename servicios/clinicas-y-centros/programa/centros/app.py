@@ -41,6 +41,7 @@ from . import (
     consentimientos,
     copias,
     correo,
+    coste_obra,
     cuotas,
     db,
     ejercicios,
@@ -724,6 +725,27 @@ class FacturaPedidoObra(_Entrada):
     numero: str = Field(max_length=60)
     fecha: str = Field(max_length=10)
     costes: dict[int, int] = Field(max_length=40)  # número de línea → céntimos por unidad, sin IVA
+
+
+class GastoObra(_Entrada):
+    tipo: str = Field(max_length=20)
+    concepto: str = Field(max_length=200)
+    factura_numero: str = Field(max_length=60)
+    factura_fecha: str = Field(max_length=10)
+    importe_cent: int
+    proveedor_id: int | None = None
+    proveedor_nombre: str | None = Field(default=None, max_length=120)
+    linea_id: int | None = None
+
+
+class CosteHoraObra(_Entrada):
+    coste_hora_cent: int
+    desde: str = Field(max_length=10)
+    persona_id: int | None = None
+
+
+class DesvioObra(_Entrada):
+    puntos: int | None = None
 
 
 class AceptarPresupuestoObra(_Entrada):
@@ -2995,7 +3017,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def ver_config_avisos(s: Ses, conn: Conn):
         modulo("avisos")
         conf = correo.config(conn)
-        return {"tipos": avisos.config(conn, taller="ordenes" in con_perfil().modulos), "correo": conf,
+        return {"tipos": avisos.config(conn, taller="ordenes" in con_perfil().modulos,
+                                        obras="obras" in con_perfil().modulos), "correo": conf,
                 "aviso": ("El programa prepara los avisos; los de correo salen con el servidor del centro."
                           if conf["modo"] == "real" else "El programa prepara los avisos; no envía nada.")}
 
@@ -3009,11 +3032,13 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                 avisos.cambiar_texto(conn, tipo, None)
             elif datos.texto is not None:
                 avisos.cambiar_texto(conn, tipo, datos.texto)
-            if tipo in avisos.TIPOS_TALLER and "ordenes" not in con_perfil().modulos:
+            if (tipo in avisos.TIPOS_TALLER and "ordenes" not in con_perfil().modulos) \
+                    or (tipo in avisos.TIPOS_OBRA and "obras" not in con_perfil().modulos):
                 raise NoEncontrado(f"No hay avisos de tipo «{tipo}».")
             avisos.cambiar_config(conn, tipo, activo=datos.activo, dias=datos.dias, enlace=datos.enlace,
                                   por_correo=datos.por_correo)
-        return {"tipos": avisos.config(conn, taller="ordenes" in con_perfil().modulos)}
+        return {"tipos": avisos.config(conn, taller="ordenes" in con_perfil().modulos,
+                                        obras="obras" in con_perfil().modulos)}
 
     @app.post("/api/avisos/generar", status_code=201)
     def generar_avisos(s: Ses, conn: Conn, dia: str | None = None):
@@ -3471,6 +3496,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         modulo("obras")
         return {"obras": obras.lista(conn, estado_obra or None, q[:60], _hoy()), "tipos": obras.TIPOS,
                 "estados": obras.ESTADOS,
+                # R5 (RE4): obras con desvío de coste, solo para el dueño y la oficina (el jefe de obra no ve costes)
+                "desvios": coste_obra.con_desvio(conn) if s.rol in ROLES_GESTION else [],
                 "jefes": _filas(conn.execute("SELECT id, nombre FROM persona WHERE activa = 1 AND rol = 'profesional'"
                                              " ORDER BY nombre"))}
 
@@ -3917,6 +3944,63 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             raise Prohibido("Un pedido lo anulan el dueño, la oficina o quien lo pidió.")
         return _cambia_pedido(conn, pedido_id, s, lambda: pedidos_obra.anular(
             conn, pedido_id, s.persona_id, datos.nota, momento=datetime.fromisoformat(_ahora())))
+
+    # --- Reformas (R5, RE4): coste real de la obra frente a lo presupuestado ---
+    # Solo el dueño y la oficina (el jefe de obra no ve costes). El coste por hora y el margen del aviso, el dueño.
+
+    @app.get("/api/obras/{obra_id}/coste")
+    def ver_coste_obra(obra_id: int, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "ver")
+        return coste_obra.ver(conn, obra_id)
+
+    @app.post("/api/obras/{obra_id}/gastos", status_code=201)
+    def nuevo_gasto_obra(obra_id: int, datos: GastoObra, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        cliente_id = _obra_cliente(conn, obra_id)
+        with db.transaccion(conn):
+            coste_obra.apuntar_gasto(conn, obra_id, s.persona_id, datos.tipo, datos.concepto, datos.factura_numero,
+                                     datos.factura_fecha, datos.importe_cent, datos.proveedor_id,
+                                     datos.proveedor_nombre, datos.linea_id, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return coste_obra.ver(conn, obra_id)
+
+    @app.post("/api/gastos-obra/{gasto_id}/anular")
+    def anular_gasto_obra(gasto_id: int, datos: AnularConMotivo, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        obra_id = coste_obra.obra_de_gasto(conn, gasto_id)
+        with db.transaccion(conn):
+            coste_obra.anular_gasto(conn, gasto_id, s.persona_id, datos.nota, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
+        return coste_obra.ver(conn, obra_id)
+
+    @app.get("/api/reformas/coste-hora")
+    def ver_coste_hora(s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        return {"costes": coste_obra.costes_hora(conn), "desvio_puntos": coste_obra.desvio_puntos(conn),
+                "equipo": _filas(conn.execute("SELECT id, nombre FROM persona WHERE activa = 1 ORDER BY nombre"))}
+
+    @app.post("/api/reformas/coste-hora", status_code=201)
+    def nuevo_coste_hora(datos: CosteHoraObra, s: Ses, conn: Conn):
+        modulo("obras")
+        if s.rol != "admin":
+            raise Prohibido("El coste por hora lo apunta el dueño.")
+        coste_obra.apuntar_coste_hora(conn, datos.coste_hora_cent, datos.desde, s.persona_id, datos.persona_id,
+                                      momento=datetime.fromisoformat(_ahora()))
+        return ver_coste_hora(s, conn)
+
+    @app.patch("/api/reformas/desvio")
+    def cambiar_desvio(datos: DesvioObra, s: Ses, conn: Conn):
+        modulo("obras")
+        if s.rol != "admin":
+            raise Prohibido("El margen del aviso de desvío lo cambia el dueño.")
+        with db.transaccion(conn):
+            coste_obra.cambiar_desvio_puntos(conn, datos.puntos)
+        return ver_coste_hora(s, conn)
 
     # --- Taller (T2, TA10): ficha del vehículo, dueños y kilómetros ---
     # Todo el equipo ve los vehículos, los da de alta, cambia sus datos y apunta kilómetros (el mecánico los lee

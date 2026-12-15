@@ -23,7 +23,9 @@ marcar no se termina sin decir por qué (queda escrito). Lo que se encuentre (al
 
 **Estado de cada unidad** (para «Hoy», AP1): «limpiando» si alguien está en ello; «sucia» si la salida ya pasó (o es
 hoy y ya es la hora de salida) y la limpieza sigue pendiente; «ocupada» si hay una estancia en curso; «lista» si no.
-Si está sucia y hoy llega alguien, lo dice.
+Si está sucia y hoy llega alguien, lo dice. Un bloqueo de Airbnb, Booking o Vrbo **sin completar** cuenta como
+alguien que viene (para «ocupada» y para la siguiente llegada que ve Limpieza, con `sin_completar`) y se avisa: sin
+reserva no hay limpieza ni parte (repaso del 15/12/2026).
 
 **Petición de reseña (AL5).** Se prepara, **no se envía**: el programa no manda nada a nadie. Quien esté en recepción
 la manda a mano (WhatsApp o correo desde su teléfono) y la marca, o la descarta. Va en su propia tabla y no en
@@ -265,11 +267,36 @@ def anular(conn: sqlite3.Connection, limpieza_id: int, motivo: str, persona_id: 
 # --- Lo que se ve ------------------------------------------------------------------------------------------------
 
 
+# Bloqueos de Airbnb, Booking o Vrbo que el dueño aún no ha completado (A3): son huéspedes que vienen aunque todavía no
+# tengan reserva. Los marcados «no es un problema» no son huéspedes (el dueño dijo que no falta ninguna reserva).
+_SIN_COMPLETAR = ("SELECT b.llegada, b.salida FROM bloqueo_externo b"
+                  " JOIN calendario_externo c ON c.id = b.calendario_id WHERE c.unidad_id = ?"
+                  " AND b.estado = 'activo' AND b.reserva_id IS NULL AND b.ignorado_motivo IS NULL")
+
+
 def _siguiente(conn: sqlite3.Connection, unidad_id: int, desde: str) -> sqlite3.Row | None:
-    """La próxima reserva confirmada que llega a la unidad el día `desde` o después."""
-    return conn.execute("SELECT llegada, hora_llegada, viajeros FROM reserva WHERE unidad_id = ? AND estado ="
-                        " 'confirmada' AND llegada >= ? ORDER BY llegada, hora_llegada LIMIT 1",
-                        (unidad_id, desde)).fetchone()
+    """La próxima llegada a la unidad el día `desde` o después: una reserva confirmada o un bloqueo de plataforma sin
+    completar (a la hora de llegada de la unidad y sin saber cuántos vienen; `sin_completar` lo dice)."""
+    return conn.execute(
+        "SELECT llegada, hora_llegada, viajeros, 0 AS sin_completar FROM reserva WHERE unidad_id = ?"
+        " AND estado = 'confirmada' AND llegada >= ?"
+        " UNION ALL SELECT x.llegada, u.hora_llegada, NULL, 1 FROM (" + _SIN_COMPLETAR + ") x"  # noqa: S608 (fijo)
+        " JOIN unidad u ON u.id = ? WHERE x.llegada >= ?"
+        " ORDER BY llegada, hora_llegada, sin_completar LIMIT 1",
+        (unidad_id, desde, unidad_id, unidad_id, desde)).fetchone()
+
+
+def _llegada(sig: sqlite3.Row | None, personas: bool) -> dict | None:
+    """La siguiente llegada para la pantalla. Si es de un bloqueo sin completar lo dice (`sin_completar`), porque la
+    hora es la de la unidad y no se sabe para cuántas personas preparar."""
+    if sig is None:
+        return None
+    d = {"dia": sig["llegada"], "hora": sig["hora_llegada"]}
+    if personas:
+        d["personas"] = sig["viajeros"]
+    if sig["sin_completar"]:
+        d["sin_completar"] = True
+    return d
 
 
 def _presenta(conn: sqlite3.Connection, f: sqlite3.Row, para_limpieza: bool) -> dict:
@@ -290,8 +317,7 @@ def _presenta(conn: sqlite3.Connection, f: sqlite3.Row, para_limpieza: bool) -> 
          "estado_texto": ESTADOS[f["estado"]], "persona_id": f["persona_id"],
          "persona": persona["nombre"] if persona else None,
          "sale_a_las": sale["hora_salida"] if sale and sale["salida"] == f["dia"] else None,
-         "siguiente_llegada": ({"dia": sig["llegada"], "hora": sig["hora_llegada"], "personas": sig["viajeros"]}
-                               if sig else None),
+         "siguiente_llegada": _llegada(sig, personas=True),
          "llega_hoy": bool(sig and sig["llegada"] == f["dia"]),
          "puntos": puntos, "hechos": sum(p["hecho"] for p in puntos), "fotos": fotos,
          "empezada": f["empezada"], "terminada": f["terminada"], "incidencia": f["incidencia"],
@@ -350,22 +376,31 @@ def estado_unidades(conn: sqlite3.Connection, ahora: datetime) -> list[dict]:
                                 " AND salida > ? LIMIT 1", (u["id"], hoy, hoy)).fetchone()
         sale_hoy = conn.execute("SELECT 1 FROM reserva WHERE unidad_id = ? AND estado = 'confirmada' AND salida = ?"
                                 " AND hora_salida > ? LIMIT 1", (u["id"], hoy, hora)).fetchone()
+        # Un huésped de plataforma sin completar: no tiene reserva, así que tampoco limpieza (la crea la reserva).
+        sin_completar = conn.execute("SELECT x.llegada, x.salida FROM (" + _SIN_COMPLETAR + ") x"  # noqa: S608
+                                     " WHERE x.llegada <= ? AND x.salida >= ? ORDER BY x.salida LIMIT 1",
+                                     (u["id"], hoy, hoy)).fetchone()
+        dentro = bool(sin_completar and (sin_completar["salida"] > hoy or u["hora_salida"] > hora))
         if limpiando:
             estado = "limpiando"
         elif sucias:
             estado = "sucia"
-        elif en_curso or sale_hoy:
+        elif en_curso or sale_hoy or dentro:
             estado = "ocupada"
         else:
             estado = "lista"
         sig = _siguiente(conn, u["id"], hoy)
-        aviso = None
+        avisos = []
         if estado in ("sucia", "limpiando") and sig and sig["llegada"] == hoy:
             como = "se está limpiando" if limpiando else "está sin limpiar"
-            aviso = f"Llega una reserva hoy a las {sig['hora_llegada']} y {como}."
+            avisos.append(f"Llega una reserva hoy a las {sig['hora_llegada']} y {como}.")
+        if sin_completar:
+            avisos.append(f"Hay un huésped de plataforma sin completar ({sin_completar['llegada']} a"
+                          f" {sin_completar['salida']}): sin reserva no hay limpieza ni parte de viajeros."
+                          " Complétalo en el calendario.")
         salida.append({"unidad_id": u["id"], "unidad": u["nombre"], "estado": estado,
-                       "estado_texto": ESTADOS_UNIDAD[estado], "aviso": aviso,
-                       "siguiente_llegada": {"dia": sig["llegada"], "hora": sig["hora_llegada"]} if sig else None})
+                       "estado_texto": ESTADOS_UNIDAD[estado], "aviso": " ".join(avisos) or None,
+                       "siguiente_llegada": _llegada(sig, personas=False)})
     return salida
 
 

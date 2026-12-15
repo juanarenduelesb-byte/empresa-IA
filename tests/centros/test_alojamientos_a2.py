@@ -184,6 +184,26 @@ def test_dos_momentos_con_24_horas_cada_uno(conn):
     assert "art. 8.2 b" in ap.plazos(conn, rid, datetime(2027, 1, 12, 10, 1))[0]["aviso"]
 
 
+def test_el_plazo_de_la_reserva_cuenta_desde_la_reserva_y_no_desde_que_se_apunta(conn):
+    # Repaso 15/12, releído en el BOE: art. 6.3 a) «Al realizar la reserva o la formalización del contrato». Una
+    # reserva de Booking del día 8 apuntada el 11 ya va con retraso; sin hora del contrato, desde las 00:00 del día 8.
+    al.guardar_alojamiento(conn, {"profesional": True}, 1, MOMENTO)
+    uid = al.crear_unidad(conn, {"nombre": "Bajo", "tipo": "apartamento", "plazas": 4}, MOMENTO)
+    cid = crear_cliente(conn, "Lucía", "García Prieto", telefono="600000101")
+    rid = al.crear_reserva(conn, cid, {"unidad_id": uid, "llegada": "2027-01-20", "salida": "2027-01-23",
+                                       "viajeros": 2, "precio_cent": 30000, "origen": "booking",
+                                       "referencia_origen": "0000000001", "fecha_contrato": "2027-01-08"}, 1, MOMENTO)
+    alta = ap.plazos(conn, rid, MOMENTO)[0]
+    assert (alta["desde"], alta["vence"], alta["estado"]) == ("2027-01-08T00:00", "2027-01-09T00:00", "vencido")
+    assert "art. 6.3 a" in alta["aviso"] and "desde el día de la reserva" in alta["aviso"]
+    assert any(p["reserva_id"] == rid and p["tipo"] == "alta" for p in ap.pendientes(conn, MOMENTO))
+    ap.apuntar_comunicado(conn, rid, 1, 1, momento=MOMENTO)
+    assert ap.plazos(conn, rid, MOMENTO)[0]["estado"] == "fuera de plazo"
+    # Apuntada el mismo día de la reserva: cuenta desde que se apunta, como antes.
+    hoy = _reserva(conn)
+    assert ap.plazos(conn, hoy, MOMENTO)[0]["desde"] == "2027-01-11T10:00"
+
+
 def test_apuntar_comunicado_a_tiempo_y_fuera_de_plazo(conn):
     rid = _reserva(conn)
     ap.apuntar_comunicado(conn, rid, 1, 1, "Justificante inventado 1", datetime(2027, 1, 11, 18, 0))

@@ -283,7 +283,8 @@ def _dominio(marca: str) -> str:
 def exportar_ics(conn: sqlite3.Connection, unidad_id: int, para: str | None = None,
                  momento: datetime | None = None) -> str:
     """El calendario de una unidad en .ics, para pegar o subir en Airbnb, Booking.com o Vrbo: las reservas
-    confirmadas y los bloqueos de otros calendarios (no los que ya son una reserva) que salen después de hoy.
+    confirmadas y los bloqueos activos de otros calendarios (también los marcados «no es un problema»; no los que
+    repiten una reserva con sus mismas noches) que salen después de hoy.
 
     Cada noche ocupada dice «Ocupado» y nada más: ningún nombre ni dato del huésped. Con `para` (airbnb, booking,
     vrbo u otra) se quita lo que vino de esa plataforma, para no devolverle sus propias reservas."""
@@ -301,10 +302,17 @@ def exportar_ics(conn: sqlite3.Connection, unidad_id: int, para: str | None = No
                           " AND estado = 'confirmada' AND salida > ? ORDER BY llegada", (unidad_id, hoy.isoformat())):
         if para is None or r["origen"] != para:
             noches.append((f"reserva-{r['id']}@{dominio}", r["llegada"], r["salida"]))
+    # Todo bloqueo activo de otra plataforma ocupa esas noches allí, así que sale «Ocupado» también aquí: los marcados
+    # «no es un problema» (el dueño las cerró en la plataforma: siguen cerradas) y los enlazados con una reserva anulada
+    # o con otras fechas (la plataforma sigue con las suyas). Solo se omite el que repite una reserva confirmada con sus
+    # mismas noches, que ya sale arriba.
     for b in conn.execute("SELECT b.id, b.llegada, b.salida, c.origen FROM bloqueo_externo b"
-                          " JOIN calendario_externo c ON c.id = b.calendario_id WHERE c.unidad_id = ?"
-                          " AND b.estado = 'activo' AND b.reserva_id IS NULL AND b.ignorado_motivo IS NULL"
-                          " AND b.salida > ? ORDER BY b.llegada", (unidad_id, hoy.isoformat())):
+                          " JOIN calendario_externo c ON c.id = b.calendario_id"
+                          " LEFT JOIN reserva r ON r.id = b.reserva_id WHERE c.unidad_id = ?"
+                          " AND b.estado = 'activo' AND b.salida > ?"
+                          " AND NOT (r.id IS NOT NULL AND r.estado = 'confirmada' AND r.unidad_id = c.unidad_id"
+                          " AND r.llegada = b.llegada AND r.salida = b.salida)"
+                          " ORDER BY b.llegada", (unidad_id, hoy.isoformat())):
         if para is None or b["origen"] != para:
             noches.append((f"bloqueo-{b['id']}@{dominio}", b["llegada"], b["salida"]))
     lineas = ["BEGIN:VCALENDAR", "VERSION:2.0", f"PRODID:{PRODID}", "CALSCALE:GREGORIAN",
@@ -622,6 +630,9 @@ def completar(conn: sqlite3.Connection, bloqueo_id: int, cliente_id: int, d: dic
     b = _fila_bloqueo(conn, bloqueo_id)
     _abierto(b)
     datos = {**d, "unidad_id": b["unidad_id"], "llegada": b["llegada"], "salida": b["salida"], "origen": b["origen"]}
+    # Sin la fecha de la reserva, la del día en que se vio el bloqueo por primera vez: la reserva ya existía entonces,
+    # y el plazo de 24 horas del RD 933/2021, art. 6.3 a), cuenta «al realizar la reserva», no al completarla.
+    datos["fecha_contrato"] = d.get("fecha_contrato") or b["visto_primero"][:10]
     rid = al.crear_reserva(conn, cliente_id, datos, persona_id, momento)
     conn.execute("UPDATE bloqueo_externo SET reserva_id = ?, ignorado_motivo = NULL, decidido_por = ?, decidido = ?"
                  " WHERE id = ?", (rid, persona_id, al._momento(momento), bloqueo_id))

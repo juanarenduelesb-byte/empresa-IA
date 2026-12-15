@@ -204,6 +204,25 @@ def test_completar_crea_la_reserva_con_las_fechas_del_bloqueo(conn):
         ac.completar(conn, b["id"], cid, {"viajeros": 1, "precio_cent": 0}, 1, MOMENTO)
 
 
+def test_completar_dias_despues_no_esconde_el_retraso_del_parte(conn):
+    # Repaso 15/12: RD 933/2021, art. 6.3 a), las 24 horas cuentan «al realizar la reserva». Si se completa el 13 un
+    # bloqueo visto el 11 y no se dice cuándo se reservó, la reserva ya existía el 11: no vale «hoy».
+    u = _unidad(conn)
+    cal = ac.crear_calendario(conn, u, "booking", 1, momento=MOMENTO)
+    ac.importar(conn, cal, _ics(_ev("1@b.invalid", "20270120", "20270123")), 1, momento=MOMENTO)
+    b = ac.bloqueos(conn, u, HOY)[0]
+    cid = crear_cliente(conn, "Marta", "Inventada Ruiz", telefono="600000103")
+    rid = ac.completar(conn, b["id"], cid, {"viajeros": 2, "precio_cent": 1000}, 1, datetime(2027, 1, 13, 9, 0))
+    assert al.reserva(conn, rid)["fecha_contrato"] == "2027-01-11"
+    # Si el dueño sabe la fecha (la de la plataforma), manda la suya.
+    ac.importar(conn, cal, _ics(_ev("1@b.invalid", "20270120", "20270123"), _ev("2@b.invalid", "20270201", "20270203")),
+                1, momento=MOMENTO)
+    otro = next(x for x in ac.bloqueos(conn, u, HOY) if x["uid"] == "2@b.invalid")
+    rid2 = ac.completar(conn, otro["id"], cid, {"viajeros": 2, "precio_cent": 1000, "fecha_contrato": "2027-01-05"}, 1,
+                        datetime(2027, 1, 13, 9, 0))
+    assert al.reserva(conn, rid2)["fecha_contrato"] == "2027-01-05"
+
+
 def test_completar_que_choca_con_otra_reserva_no_se_crea(conn):
     u = _unidad(conn)
     _reserva(conn, u, "2027-01-21", "2027-01-24")
@@ -276,6 +295,29 @@ def test_exportar_para_una_plataforma_y_el_eco_no_entra(conn):
     airbnb = ac.crear_calendario(conn, u, "airbnb", 1, momento=MOMENTO)
     r = ac.importar(conn, airbnb, para_airbnb.encode(), 1, momento=MOMENTO)
     assert (r["nuevos"], r["ecos"], r["solapes"]) == (0, 2, [])
+
+
+def test_exportar_saca_lo_que_sigue_cerrado_en_otra_plataforma(conn):
+    # Repaso 15/12: lo que el dueño marca «no es un problema» (lo cerró él en Airbnb) sigue cerrado en Airbnb, y un
+    # bloqueo enlazado con una reserva anulada o con otras fechas sigue ocupando sus noches allí. Si no salen en el
+    # .ics para Booking, Booking puede vender esas noches.
+    u = _unidad(conn)
+    airbnb = ac.crear_calendario(conn, u, "airbnb", 1, momento=MOMENTO)
+    rid = _reserva(conn, u, "2027-02-10", "2027-02-12", origen="airbnb")
+    igual = _reserva(conn, u, "2027-03-01", "2027-03-04", origen="airbnb")
+    ac.importar(conn, airbnb, _ics(_ev("pintar@a.invalid", "20270120", "20270123"),
+                                   _ev("anulada@a.invalid", "20270210", "20270212"),
+                                   _ev("igual@a.invalid", "20270301", "20270304")), 1, momento=MOMENTO)
+    por_uid = {b["uid"]: b["id"] for b in ac.bloqueos(conn, u, HOY)}
+    ac.no_es_problema(conn, por_uid["pintar@a.invalid"], "Lo cerré yo en Airbnb para pintar", 1, MOMENTO)
+    ac.enlazar(conn, por_uid["anulada@a.invalid"], rid, 1, MOMENTO)
+    ac.enlazar(conn, por_uid["igual@a.invalid"], igual, 1, MOMENTO)
+    al.anular_reserva(conn, rid, "El huésped anuló por teléfono", 1, MOMENTO)
+    para_booking = ac.exportar_ics(conn, u, para="booking", momento=EN_UTC)
+    assert "DTSTART;VALUE=DATE:20270120" in para_booking  # cerrado para pintar: sigue cerrado
+    assert "DTSTART;VALUE=DATE:20270210" in para_booking  # Airbnb sigue con esas noches
+    assert para_booking.count("DTSTART;VALUE=DATE:20270301") == 1  # la reserva y su bloqueo, una sola vez
+    assert "20270120" not in ac.exportar_ics(conn, u, para="airbnb", momento=EN_UTC)  # a Airbnb no se le devuelve
 
 
 # --- Enlace: preparado y apagado (D-044 sin escribir) ----------------------------------------------------------

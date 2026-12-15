@@ -81,6 +81,10 @@ Los motivos completos del corrector están en `resultado.json` de cada puesto.
 
 Repetir: el banco ya lo han visto las fichas a través de este informe, así que el retoque se comprueba con el examen simple (`generar-simple` y `corregir-simple`) frente a los mismos casos y se dice que no es ciego.
 
+## Decisión de Juan (15/12/2026 23:39)
+
+«Has eso que me propones, todo». Activadas las versiones examinadas de los 17 puestos de la tabla y la v5 del CEO (examinada con su banco propio, Control A: 25/25 y 5/5 trampas; ese banco mide las reglas fijas, no el texto de la ficha). `int`, `leg`, `pros` y `calj` se retocan y repiten con el examen simple (docs/35 §8).
+
 ## Límites (léelos antes de fiarte)
 
 - Generador y corrector son el mismo modelo (Claude Opus 5.5): la ceguera evita que el corrector sepa cuál es cuál, no que comparta sus sesgos.

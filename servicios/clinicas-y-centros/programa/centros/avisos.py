@@ -44,6 +44,14 @@ cliente de la orden o de la factura.
 - Factura sin cobrar (`factura_sin_cobrar`): la factura del taller vigente al cliente con algo pendiente
   (`factura_taller.pendiente`), a los `dias` (7) de su fecha y otra vez cada `dias`. La de la aseguradora en un
   siniestro con dos facturas no se le reclama al cliente. Parte del servicio.
+
+Reformas (R5, RE5). Un tipo más, solo con datos de obras, y como los del taller **nada sale solo** (lo impide la base,
+migración 0053): se prepara y la oficina lo manda a mano.
+- Certificación sin cobrar (`obra_sin_cobrar`): la factura de una certificación vigente con algo pendiente
+  (`certificacion_obra.sin_cobrar`), al cliente de la obra, a los `dias` (15) de su fecha y otra vez cada `dias`. Los
+  15 días son una hipótesis nuestra (ninguna de las páginas leídas en R0 ni en R5 describe avisos de cobro): cada
+  empresa pone los suyos. El texto pide pagar por transferencia o con tarjeta, que son formas que el 10 % del art.
+  91.Uno.2.10.º a) de la Ley 37/1992 admite. Parte del servicio.
 """
 
 from __future__ import annotations
@@ -58,8 +66,10 @@ from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 
 TIPOS = ("recordatorio", "cumpleanos", "sin_venir", "resena", "sin_cobrar", "revision",
-         "itv", "revision_coche", "coche_listo", "factura_sin_cobrar")
+         "itv", "revision_coche", "coche_listo", "factura_sin_cobrar", "obra_sin_cobrar")
 TIPOS_TALLER = ("itv", "revision_coche", "coche_listo", "factura_sin_cobrar")  # T13: solo a mano, nunca solos
+TIPOS_OBRA = ("obra_sin_cobrar",)  # R5: solo a mano, nunca solos
+SOLO_A_MANO = TIPOS_TALLER + TIPOS_OBRA
 ESTADOS = ("preparado", "hecho_a_mano", "descartado", "enviado")
 DIAS_SIN_COBRAR = 90  # más atrás no se reclama desde aquí
 
@@ -84,6 +94,9 @@ TEXTOS = {
     "factura_sin_cobrar": "Hola, {nombre}. En {centro} nos consta pendiente de pago {importe} de la factura "
                           "{factura} del {dia} ({coche}, {matricula}). Puedes pagarla en el taller o escribirnos y "
                           "te decimos cómo.",
+    "obra_sin_cobrar": "Hola, {nombre}. En {centro} nos consta pendiente de pago {importe} de la factura {factura} "
+                       "del {dia}, de la certificación {certificacion} de la obra {obra}. Puedes pagarla por "
+                       "transferencia o con tarjeta; si tienes cualquier duda, escríbenos.",
 }
 HUECOS = {
     "recordatorio": ("nombre", "centro", "servicio", "hora", "dia", "videollamada"),
@@ -96,8 +109,10 @@ HUECOS = {
     "revision_coche": ("nombre", "centro", "dia", "coche", "matricula"),
     "coche_listo": ("nombre", "centro", "coche", "matricula", "orden"),
     "factura_sin_cobrar": ("nombre", "centro", "dia", "coche", "matricula", "factura", "importe"),
+    "obra_sin_cobrar": ("nombre", "centro", "dia", "obra", "certificacion", "factura", "importe"),
 }
-CON_DIAS = ("sin_venir", "resena", "sin_cobrar", "revision", "itv", "revision_coche", "factura_sin_cobrar")
+CON_DIAS = ("sin_venir", "resena", "sin_cobrar", "revision", "itv", "revision_coche", "factura_sin_cobrar",
+            "obra_sin_cobrar")
 _HUECO = re.compile(r"\{([^{}]*)\}")
 
 
@@ -128,13 +143,15 @@ def validar_texto(tipo: str, texto: str) -> str:
     return texto
 
 
-def config(conn: sqlite3.Connection, taller: bool | None = None) -> list[dict]:
-    """Los tipos de aviso con su estado. `taller=False` quita los del taller y `True` los deja (None: todos)."""
+def config(conn: sqlite3.Connection, taller: bool | None = None, obras: bool | None = None) -> list[dict]:
+    """Los tipos de aviso con su estado. `taller=False` quita los del taller y `obras=False` los de obras (None:
+    todos)."""
     return [{**dict(f), "activo": bool(f["activo"]), "por_correo": bool(f["por_correo"]),
-             "texto_programa": TEXTOS[f["tipo"]], "solo_a_mano": f["tipo"] in TIPOS_TALLER,
+             "texto_programa": TEXTOS[f["tipo"]], "solo_a_mano": f["tipo"] in SOLO_A_MANO,
              "texto_actual": f["texto"] or TEXTOS[f["tipo"]], "huecos": list(HUECOS[f["tipo"]])}
             for f in conn.execute("SELECT * FROM aviso_config ORDER BY tipo")
-            if taller is not False or f["tipo"] not in TIPOS_TALLER]
+            if (taller is not False or f["tipo"] not in TIPOS_TALLER)
+            and (obras is not False or f["tipo"] not in TIPOS_OBRA)]
 
 
 def cambiar_texto(conn: sqlite3.Connection, tipo: str, texto: str | None) -> None:
@@ -181,7 +198,7 @@ def cambiar_config(conn: sqlite3.Connection, tipo: str, activo: bool | None = No
             if tipo != "resena":
                 raise DatoNoValido("Solo la petición de reseña lleva enlace.")
             conn.execute("UPDATE aviso_config SET enlace = ? WHERE tipo = 'resena'", (validar_enlace(enlace),))
-        if por_correo and tipo in TIPOS_TALLER:
+        if por_correo and tipo in SOLO_A_MANO:
             raise DatoNoValido("Los avisos del taller no salen solos: se preparan y recepción los manda con un toque "
                                "(por WhatsApp o, uno a uno, por correo).")
         if por_correo is not None:
@@ -315,6 +332,7 @@ def generar(conn: sqlite3.Connection, hoy: date) -> list[int]:
                 nuevos.append(_preparar(conn, "revision", f"revision:{c['revision_id']}", c, dia, texto))
 
         nuevos += _generar_taller(conn, activos, nombre_centro, hoy)
+        nuevos += _generar_obras(conn, activos, nombre_centro, hoy)
     return [n for n in nuevos if n is not None]
 
 
@@ -371,6 +389,30 @@ def _generar_taller(conn: sqlite3.Connection, activos: dict, nombre_centro: str,
             nuevos.append(_preparar(conn, "factura_sin_cobrar", f"factura_sin_cobrar:{f['factura_id']}:{tanda}", c, dia,
                                     texto, orden_id=f["orden_id"], vehiculo_id=f["vehiculo_id"],
                                     factura_id=f["factura_id"]))
+    return nuevos
+
+
+def _generar_obras(conn: sqlite3.Connection, activos: dict, nombre_centro: str, hoy: date) -> list[int | None]:
+    """R5 (RE5): facturas de certificaciones sin cobrar del todo (dentro de la transacción de `generar`)."""
+    if "obra_sin_cobrar" not in activos:
+        return []
+    from . import certificacion_obra  # certificacion_obra → caja → …; aquí, para no hacer un ciclo
+    dia = hoy.isoformat()
+    cada = activos["obra_sin_cobrar"]["dias"] or 15
+    nuevos: list[int | None] = []
+    for f in certificacion_obra.sin_cobrar(conn):
+        pasados = (hoy - date.fromisoformat(f["fecha"])).days
+        if pasados < cada:
+            continue
+        tanda = pasados // cada  # a los `cada` días, y otra vez cada `cada` (o el primer día que se abra)
+        c = conn.execute("SELECT cl.* FROM obra o JOIN cliente cl ON cl.id = o.cliente_id WHERE o.id = ?",
+                         (f["obra_id"],)).fetchone()
+        texto = _texto(activos, "obra_sin_cobrar", {
+            "nombre": c["nombre"], "centro": nombre_centro, "dia": _es(f["fecha"]), "factura": f["factura"],
+            "importe": euros(f["pendiente_cent"]), "obra": f"{f['obra']} ({f['obra_nombre']})",
+            "certificacion": f"n.º {f['numero']}"})
+        nuevos.append(_preparar(conn, "obra_sin_cobrar", f"obra_sin_cobrar:{f['factura_id']}:{tanda}", c, dia, texto,
+                                factura_id=f["factura_id"]))
     return nuevos
 
 

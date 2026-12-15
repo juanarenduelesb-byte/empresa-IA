@@ -6521,7 +6521,7 @@ function dialogoPlantilla(p, recarga) {
 }
 
 // --- Avisos: interruptores, días y textos ---
-const NOMBRES_AVISO = { recordatorio: "Recordatorio la víspera", cumpleanos: "Cumpleaños", sin_venir: "Clientes sin venir", resena: "Petición de reseña", sin_cobrar: "Visitas sin cobrar", revision: "Revisión sin cita", itv: "ITV del coche", revision_coche: "Revisión del coche", coche_listo: "Coche listo", factura_sin_cobrar: "Facturas sin cobrar" };
+const NOMBRES_AVISO = { recordatorio: "Recordatorio la víspera", cumpleanos: "Cumpleaños", sin_venir: "Clientes sin venir", resena: "Petición de reseña", sin_cobrar: "Visitas sin cobrar", revision: "Revisión sin cita", itv: "ITV del coche", revision_coche: "Revisión del coche", coche_listo: "Coche listo", factura_sin_cobrar: "Facturas sin cobrar", obra_sin_cobrar: "Certificaciones sin cobrar" };
 const EXPLICA_AVISO = {
   recordatorio: "El día antes de cada cita. Es parte del servicio: no pide permiso comercial.",
   cumpleanos: "El día del cumpleaños, solo a quien acepta comunicaciones.",
@@ -6533,10 +6533,11 @@ const EXPLICA_AVISO = {
   revision_coche: "Los días que digas antes de la próxima revisión apuntada en la ficha del coche, al dueño, solo si acepta comunicaciones. Ni a coches de baja ni a los que están en el taller.",
   coche_listo: "Al pasar la orden a «Listo», al cliente de la orden. Le pide el resguardo de depósito (art. 14.7.2). Cuando se lo digas, apúntalo en la orden («Avisos al cliente»): así cuenta la estancia (art. 15.2).",
   factura_sin_cobrar: "Facturas del taller con algo pendiente, a los días que digas de su fecha y otra vez cada tantos días, hasta que se cobren. La de la aseguradora no se le reclama al cliente.",
+  obra_sin_cobrar: "Facturas de las certificaciones de obra con algo pendiente, al cliente de la obra, a los días que digas de su fecha y otra vez cada tantos días, hasta que se cobren. Pide pagar por transferencia o con tarjeta. Lo mandas tú: no sale solo.",
 };
-const DIAS_AVISO = { sin_venir: "Sin venir desde hace (días)", resena: "Una vez cada (días)", sin_cobrar: "Repetir cada (días)", revision: "Avisar antes (días)", itv: "Avisar antes (días)", revision_coche: "Avisar antes (días)", factura_sin_cobrar: "A los y cada (días)" };
+const DIAS_AVISO = { sin_venir: "Sin venir desde hace (días)", resena: "Una vez cada (días)", sin_cobrar: "Repetir cada (días)", revision: "Avisar antes (días)", itv: "Avisar antes (días)", revision_coche: "Avisar antes (días)", factura_sin_cobrar: "A los y cada (días)", obra_sin_cobrar: "A los y cada (días)" };
 const EJEMPLO_AVISO = { nombre: "Lucía", servicio: "Corte de pelo", hora: "10:30", dia: "", importe: "28,00 €", enlace: "", profesional: "Elena", coche: "Marca Ejemplo Modelo", matricula: "0000XYZ", factura: "T2027-00012", orden: "OR-2027-0001" };
-const ORDEN_AVISOS = ["coche_listo", "factura_sin_cobrar", "itv", "revision_coche", "recordatorio", "revision", "resena", "cumpleanos", "sin_venir", "sin_cobrar"];
+const ORDEN_AVISOS = ["obra_sin_cobrar", "coche_listo", "factura_sin_cobrar", "itv", "revision_coche", "recordatorio", "revision", "resena", "cumpleanos", "sin_venir", "sin_cobrar"];
 const ESTADO_AVISO = { hecho_a_mano: ["Hecho", "ok"], enviado: ["Enviado por correo", "ok"], descartado: ["Descartado", "gris"] };
 
 async function vistaAvisos(recarga) {
@@ -6676,7 +6677,7 @@ function bloqueCorreoCentro(c, dir, recarga) {
 }
 
 function iconoCanal(tipo) {
-  return h("span", { class: `icono-aviso ${tipo}`, "aria-hidden": "true" }, { recordatorio: "◷", cumpleanos: "✦", sin_venir: "↺", resena: "★", sin_cobrar: "€", revision: "⟳", itv: "⚑", revision_coche: "⟳", coche_listo: "✓", factura_sin_cobrar: "€" }[tipo] || "•");
+  return h("span", { class: `icono-aviso ${tipo}`, "aria-hidden": "true" }, { recordatorio: "◷", cumpleanos: "✦", sin_venir: "↺", resena: "★", sin_cobrar: "€", revision: "⟳", itv: "⚑", revision_coche: "⟳", coche_listo: "✓", factura_sin_cobrar: "€", obra_sin_cobrar: "€" }[tipo] || "•");
 }
 
 async function bloqueAvisosHoy(modoCorreo = "prueba", recargaTodo = null) {
@@ -8015,7 +8016,15 @@ async function pintaListaObras(barra) {
   dibuja();
   pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Obras"), h("p", { class: "tenue" }, esGestion() ? "Todas las obras de la empresa, por estado." : "Las obras de la empresa: dónde son y en qué punto están.")),
     esGestion() ? h("button", { type: "button", onclick: () => dialogoObra(null, null, abreObraNueva) }, "Nueva obra") : null),
-  barra, h("div", { class: "filtros-obras" }, chips, buscador), cuerpo);
+  barra, avisoDesvios(r.desvios, recarga), h("div", { class: "filtros-obras" }, chips, buscador), cuerpo);
+}
+
+// R5 (RE4): obras abiertas con desvío de coste, solo para el dueño y la oficina.
+function avisoDesvios(desvios, recarga) {
+  if (!desvios || !desvios.length) return null;
+  return h("section", { class: "tarjeta alerta-desvio", "aria-label": "Obras con desvío de coste" },
+    h("h2", {}, desvios.length === 1 ? "Una obra se está desviando del presupuesto" : `${desvios.length} obras se están desviando del presupuesto`),
+    h("ul", {}, desvios.map((d) => h("li", {}, h("button", { type: "button", class: "enlace", onclick: intenta(() => dialogoCosteObra(d.obra_id, recarga)) }, h("strong", {}, d.nombre)), ` · ${d.numero}: ${d.avisos.length > 1 ? `${d.avisos[0].replace(/\.$/, "")} (y ${d.avisos.length - 1} aviso más).` : d.avisos[0]}`))));
 }
 
 function bloqueObrasCliente(c) {
@@ -8069,6 +8078,7 @@ async function dialogoFichaObra(obraId, alCambiar) {
       h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoPresupuestoObra(obraId, alCambiar)) }, esGestion() ? "Presupuesto" : "Qué se hace"),  // R2
       esGestion() && ["en_obra", "parada", "terminada", "cerrada"].includes(r.estado) ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoCertificaciones(obraId, alCambiar)) }, "Certificaciones") : null,  // R3
       ["en_obra", "parada", "terminada", "cerrada"].includes(r.estado) ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoPartes(obraId, alCambiar)) }, "Partes de trabajo") : null,  // R4
+      esGestion() && ["aceptada", "en_obra", "parada", "terminada", "cerrada"].includes(r.estado) ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoCosteObra(obraId, alCambiar)) }, "Coste real") : null,  // R5
       ["aceptada", "en_obra", "parada", "terminada", "cerrada"].includes(r.estado) ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoPedidosObra(obraId, alCambiar)) }, "Pedidos") : null,  // R4
       r.pasos.map((p) => h("button", { type: "button", class: ["anulada", "presupuesto"].includes(p.estado) || (r.estado === "terminada" && p.estado === "en_obra") ? "secundario" : null, onclick: mueve(p) },
         { aceptada: "Aceptada por el cliente", en_obra: r.estado === "parada" ? "Seguir la obra" : r.estado === "terminada" ? "Volver a obra (repasos)" : "Empezar la obra", parada: "Parar la obra", terminada: "Terminar la obra", cerrada: "Cerrar la obra", anulada: "Anular", presupuesto: "Volver a presupuesto" }[p.estado] || p.texto)),
@@ -8982,4 +8992,97 @@ function dialogoAnularObraDoc(titulo, texto, ruta, alHecho, alVolver) {
   }));
   abreDialogo(form);
   form.elements.nota.focus();
+}
+
+// ---------- Reformas (R5, RE4): coste real de la obra frente a lo presupuestado ----------
+// Dueño y oficina. Mano de obra = horas de los partes × coste por hora del día; material = pedidos con su factura y
+// compras sin pedido; subcontratas, maquinaria y otros = facturas apuntadas aquí. Todo sin IVA.
+async function dialogoCosteObra(obraId, alCambiar) {
+  const v = await api("GET", `/api/obras/${obraId}/coste`);
+  const pct = (bp) => `${Math.floor(bp / 100)} %`;
+  const filaParte = (p) => {
+    const pasa = p.presupuestado_cent != null && p.real_cent > p.presupuestado_cent;
+    return h("tr", { class: pasa ? "fila-desvio" : null }, h("td", {}, p.texto), h("td", { class: "num" }, p.presupuestado_cent == null ? h("span", { class: "tenue" }, "—") : euros(p.presupuestado_cent)), h("td", { class: "num" }, euros(p.real_cent)),
+      h("td", { class: "num" }, p.presupuestado_cent == null ? "" : h("span", { class: pasa ? "pastilla mal" : "tenue" }, euros(p.presupuestado_cent - p.real_cent))));
+  };
+  const tabla = h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets" },
+    h("thead", {}, h("tr", {}, h("th", {}, "Parte"), h("th", { class: "num" }, "Presupuestado"), h("th", { class: "num" }, "Coste real"), h("th", { class: "num" }, "Queda"))),
+    h("tbody", {}, v.partes.map(filaParte), v.otros_cent ? h("tr", {}, h("td", {}, "Otros gastos"), h("td", { class: "num" }, h("span", { class: "tenue" }, "—")), h("td", { class: "num" }, euros(v.otros_cent)), h("td", {})) : null,
+      h("tr", { class: "fila-total" }, h("td", {}, h("strong", {}, "Total sin IVA")), h("td", { class: "num" }, h("strong", {}, euros(v.presupuestado_cent))), h("td", { class: "num" }, h("strong", {}, euros(v.real_cent))),
+        h("td", { class: "num" }, v.margen_cent == null ? "" : h("strong", { class: v.margen_cent < 0 ? "pastilla mal" : null }, euros(v.margen_cent)))))));
+  const avance = h("div", { class: "barras-avance" },
+    h("p", {}, "Ejecutado (certificado a origen) ", h("strong", {}, pct(v.avance_bp))), h("progress", { max: 10000, value: v.avance_bp, "aria-label": "Ejecutado" }),
+    h("p", {}, "Gastado de lo presupuestado ", h("strong", {}, pct(v.gastado_bp))), h("progress", { class: v.gastado_bp - v.avance_bp > v.desvio_puntos * 100 ? "desvio" : null, max: 10000, value: Math.min(v.gastado_bp, 10000), "aria-label": "Gastado" }));
+  const gastos = v.gastos.length ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets" },
+    h("thead", {}, h("tr", {}, h("th", {}, "Factura"), h("th", {}, "Tipo"), h("th", {}, "Concepto"), h("th", { class: "num" }, "Sin IVA"), h("th", {}, ""))),
+    h("tbody", {}, v.gastos.map((g) => h("tr", { class: g.anulado ? "anulada" : null },
+      h("td", {}, h("strong", {}, g.factura_numero), h("span", { class: "tenue pequeno bloque" }, `${g.proveedor_nombre} · ${fecha(g.factura_fecha)}`)),
+      h("td", { class: "pequeno" }, g.tipo_texto), h("td", { class: "pequeno" }, g.concepto, g.partida ? h("span", { class: "tenue pequeno bloque" }, g.partida) : null),
+      h("td", { class: "num" }, euros(g.importe_cent)),
+      h("td", {}, g.anulado ? h("span", { class: "pastilla gris", title: g.nota_anulacion }, "Anulado") : h("button", { type: "button", class: "enlace pequeno", onclick: () => dialogoAnularObraDoc(`Anular la factura ${g.factura_numero}`, "Queda apuntada como anulada, con el motivo. Si estaba mal, apunta la buena.", `/api/gastos-obra/${g.id}/anular`, () => dialogoCosteObra(obraId, alCambiar), () => dialogoCosteObra(obraId, alCambiar)) }, "Anular")))))))
+    : h("p", { class: "tenue" }, "Todavía no hay facturas de subcontratas ni otros gastos. El material de los pedidos ya cuenta con su factura.");
+  abreDialogo(h("article", { class: "dialogo-ancho presupuesto-obra" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, `${v.obra.numero} · ${v.obra.estado_texto}${v.presupuesto ? ` · presupuesto ${v.presupuesto}` : ""}`), h("h2", {}, `Coste real de ${v.obra.nombre}`))),
+    v.avisos.length ? h("div", { class: "alerta peligro" }, h("strong", {}, "Desvío"), h("ul", {}, v.avisos.map((a) => h("li", {}, a.texto)))) : h("p", { class: "alerta ok" }, "Sin desvío: el coste va dentro de lo presupuestado y al paso de la obra."),
+    v.incompleto.length ? h("p", { class: "tenue pequeno" }, "Falta para que el coste sea completo: ", v.incompleto.join(" · "), ".") : null,
+    tabla, avance,
+    h("p", { class: "tenue pequeno" }, `Lo presupuestado es lo aceptado, repartido con el descompuesto de cada partida: incluye tu margen. Avisa si el coste pasa de lo presupuestado, si una parte pasa de lo suyo o si va más de ${v.desvio_puntos} puntos por delante de lo ejecutado.`),
+    h("section", { class: "seccion-dialogo" }, h("h3", {}, "Facturas de subcontratas y otros gastos"), gastos),
+    v.puede_apuntar ? formularioGastoObra(obraId, v, alCambiar) : null,
+    estado.yo.rol === "admin" ? h("details", { class: "nueva-formula" }, h("summary", {}, "Coste por hora y margen del aviso"), bloqueCosteHora(() => dialogoCosteObra(obraId, alCambiar))) : null,
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoFichaObra(obraId, alCambiar) }, "Volver a la obra"))));
+}
+
+function formularioGastoObra(obraId, v, alCambiar) {
+  const quien = h("input", { name: "proveedor_nombre", maxlength: 120, placeholder: "Fontanería Ejemplo SL" });
+  const prov = h("select", { name: "proveedor" }, h("option", { value: "" }, "Otro (escríbelo)"), v.proveedores.map((x) => h("option", { value: x.id }, x.nombre)));
+  prov.addEventListener("change", () => { quien.disabled = Boolean(prov.value); });
+  const form = h("form", { class: "seccion-dialogo" }, h("h3", {}, "Apuntar una factura"),
+    h("div", { class: "fila" },
+      h("label", {}, "Tipo", h("select", { name: "tipo" }, Object.entries(v.tipos_gasto).map(([k, t]) => h("option", { value: k }, t)))),
+      h("label", {}, "Proveedor", prov), h("label", {}, "A quién", quien)),
+    h("div", { class: "fila" },
+      h("label", {}, "Número", h("input", { name: "numero", maxlength: 60, required: true })),
+      h("label", {}, "Fecha", h("input", { name: "fecha", type: "date", max: hoyISO(), value: hoyISO(), required: true })),
+      h("label", {}, "Importe sin IVA", h("input", { name: "importe", inputmode: "decimal", placeholder: "0,00", required: true }))),
+    h("div", { class: "fila" },
+      h("label", {}, "Concepto", h("input", { name: "concepto", maxlength: 200, required: true, placeholder: "Instalación de fontanería del baño" })),
+      h("label", {}, "Partida", h("select", { name: "linea" }, h("option", { value: "" }, "—"), v.partidas.map((x) => h("option", { value: x.id }, `${x.numero} ${x.descripcion}`))))),
+    h("div", { class: "acciones" }, h("button", { type: "submit" }, "Apuntar")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const cent = aCent(valor(form, "importe"));
+    if (!Number.isInteger(cent) || cent <= 0) throw new Error("Escribe el importe sin IVA (por ejemplo, 950,00).");
+    await api("POST", `/api/obras/${obraId}/gastos`, { tipo: valor(form, "tipo"), concepto: valor(form, "concepto"), factura_numero: valor(form, "numero"), factura_fecha: valor(form, "fecha"), importe_cent: cent,
+      proveedor_id: prov.value ? Number(prov.value) : null, proveedor_nombre: prov.value ? null : quien.value.trim() || null, linea_id: valor(form, "linea") ? Number(valor(form, "linea")) : null });
+    avisa("Factura apuntada en el coste de la obra.");
+    dialogoCosteObra(obraId, alCambiar);
+  }));
+  return form;
+}
+
+function bloqueCosteHora(alHecho) {
+  const caja = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  api("GET", "/api/reformas/coste-hora").then((v) => {
+    const lista = v.costes.length ? h("ul", { class: "lista-visitas" }, v.costes.map((x) => h("li", {}, h("strong", {}, `${euros(x.coste_hora_cent)} la hora`), ` · ${x.persona || "general (todo el equipo y los operarios)"} · desde el ${fecha(x.desde)}`)))
+      : h("p", { class: "alerta" }, "Sin coste por hora, las horas de los partes no cuentan en el coste.");
+    const form = h("form", {}, h("p", { class: "tenue pequeno" }, "Lo que te cuesta una hora (sueldo y Seguridad Social; tu gestoría te lo da). Si cambia, apúntalo desde el día que cambia: lo ya hecho no cambia."),
+      h("div", { class: "fila" },
+        h("label", {}, "Para", h("select", { name: "persona" }, h("option", { value: "" }, "General"), v.equipo.map((p) => h("option", { value: p.id }, p.nombre)))),
+        h("label", {}, "Coste por hora", h("input", { name: "coste", inputmode: "decimal", placeholder: "24,00", required: true })),
+        h("label", {}, "Desde", h("input", { name: "desde", type: "date", value: hoyISO(), required: true }))),
+      h("div", { class: "acciones" }, h("button", { type: "submit" }, "Apuntar")));
+    form.addEventListener("submit", intenta(async (ev) => {
+      ev.preventDefault();
+      const cent = aCent(valor(form, "coste"));
+      if (!Number.isInteger(cent) || cent <= 0) throw new Error("Escribe el coste por hora (por ejemplo, 24,00).");
+      await api("POST", "/api/reformas/coste-hora", { coste_hora_cent: cent, desde: valor(form, "desde"), persona_id: valor(form, "persona") ? Number(valor(form, "persona")) : null });
+      avisa("Coste por hora apuntado."); alHecho();
+    }));
+    const puntos = h("input", { type: "number", min: 1, max: 100, value: v.desvio_puntos, size: 4 });
+    const margen = h("p", {}, "Avisar si el coste va más de ", puntos, " puntos por delante de lo ejecutado ",
+      h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await api("PATCH", "/api/reformas/desvio", { puntos: Number(puntos.value) }); avisa("Margen del aviso guardado."); alHecho(); }) }, "Guardar"));
+    caja.replaceChildren(lista, form, margen);
+  }).catch((e) => caja.replaceChildren(h("p", { class: "alerta" }, e.message)));
+  return caja;
 }

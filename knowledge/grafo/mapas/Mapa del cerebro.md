@@ -10,10 +10,10 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 ## Comunidades
 
-- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (101 nodos)
-- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (101 nodos)
-- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (86 nodos)
-- [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · claude/habilidades · CEO digital y Habilidades de los agentes]] (82 nodos)
+- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (100 nodos)
+- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (95 nodos)
+- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (92 nodos)
+- [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · claude/habilidades · CEO digital y Habilidades de los agentes]] (83 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (79 nodos)
 - [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · knowledge/agentes · Director financiero y Experto en asesorías, gestorías y despachos]] (79 nodos)
 - [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · processes/runbooks · Auditoría de agentes y habilidades frente a los procesos (M-040) y Catálogo de procesos P01–P38]] (73 nodos)
@@ -72,7 +72,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
   Una decisión en propuesta que ya sostiene mucho contenido.
 - ¿Deberían enlazarse «docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md» y «processes/catalog/P22-gestion-de-errores-y-reintentos.md»?  
   Tratan lo mismo (relación INFERIDA 0.85) pero no se citan.
-- ¿Deberían enlazarse «knowledge/plantillas/entregables/02-informe-diagnostico.md» y «processes/templates/proceso-cliente.md»?  
+- ¿Deberían enlazarse «governance/legal/borradores/06-politica-uso-ia.md» y «knowledge/fuentes/registro.md»?  
   Tratan lo mismo (relación INFERIDA 0.85) pero no se citan.
 - ¿Siguen vigentes D-008, D-055? Ningún documento las cita.  
   Decisiones que nadie menciona.

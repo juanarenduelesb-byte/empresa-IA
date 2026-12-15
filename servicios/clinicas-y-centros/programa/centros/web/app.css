@@ -1812,3 +1812,13 @@ ul.mediciones-obra { list-style: none; margin: 4px 0 0; padding: 0 0 0 12px; fon
 .texto-largo { white-space: pre-wrap; margin: 0 0 8px; }
 .linea-pedido { align-items: end; }
 @media (max-width: 640px) { .foto-parte { width: 46vw; height: 34vw; } }
+
+/* R5 (RE4): coste real de la obra y aviso de desvío */
+.alerta-desvio { border-left: 4px solid var(--peligro); }
+.alerta-desvio h2 { font-size: 1.05rem; margin: 0 0 .4rem; }
+.alerta-desvio ul { margin: 0; padding-left: 1.1rem; }
+.fila-desvio td { background: var(--peligro-claro); }
+.fila-total td { border-top: 2px solid currentColor; }
+.barras-avance progress { width: 100%; height: .8rem; }
+.barras-avance progress.desvio { accent-color: var(--peligro); }
+.barras-avance p { margin: .5rem 0 .2rem; }

@@ -32,7 +32,7 @@ Los niveles son los de [docs/22](22-plan-hasta-febrero.md) («La autonomía se g
 | Proceso | Toca | Hoy | Febrero | Techo | Métrica para subir | Agentes | Siempre de una persona | Nota |
 |---|---|---|---|---|---|---|---|---|
 | P01 · Alta y recepción de petición | — | A0 | A3 | A4 | Peticiones registradas con el cliente sacado de la identidad (pruebas de acceso cruzado en verde) | ceo, back | — |  |
-| P02 · Clasificación y triaje | — | A0 | A1 | A3 | Acierto de decisión en el banco del Control A frente al umbral que fijen los socios el 22/01/2027 | ceo, ia, seg | — | Las trampas (inyección, otro cliente, autoaprobación) las paran reglas fijas, no el nivel. |
+| P02 · Clasificación y triaje | — | A0 | A1 | A3 | Acierto de decisión en el banco del Control A frente al umbral que fijen los socios el 22/01/2027 | ceo, ia, seg, sal, ase | — | Las trampas (inyección, otro cliente, autoaprobación) las paran reglas fijas, no el nivel. |
 | P03 · Gestión de aclaraciones | externo | A0 | A1 | A2 | Preguntas que el solicitante entiende a la primera (sin segunda aclaración) | ceo, ux | — | Preguntar al solicitante es comunicarse con el cliente. |
 | P04 · Recuperación de conocimiento | — | A0 | A3 | A4 | Respuestas con cita que existe y consultas sin resultado | bib | — |  |
 | P05 · Diseño del plan | — | A0 | A1 | A3 | Planes aprobados sin cambios por el socio | ceo, pmo | Aprobar plan según riesgo |  |
@@ -49,7 +49,7 @@ Los niveles son los de [docs/22](22-plan-hasta-febrero.md) («La autonomía se g
 | P16 · Gobierno de modelos e instrucciones | — | A0 | A1 | A2 | Regresiones por cambio de modelo o instrucciones | ia | Aprobar cambio; Definir alternativa si el proveedor falla | Cambiar de modelo lo aprueban los socios. |
 | P17 · Seguridad y continuidad | legal | A0 | A1 | A2 | Hallazgos críticos abiertos y fecha de la última restauración probada | ops, sec | Prueba de restauración; Corrección priorizada | Aceptar un riesgo lo hacen los socios. |
 | P18 · Evaluación y mejora | — | A0 | A1 | A3 | Mejoras medidas frente a mejoras hechas | kpi | Análisis de causas; Priorizar mejoras |  |
-| P19 · Política de uso y límites | legal | A0 | A0 | A2 | Encargos bloqueados por política con motivo correcto | calj, leg | Redactar política | La política la escriben los socios con el abogado. |
+| P19 · Política de uso y límites | legal | A0 | A0 | A2 | Encargos bloqueados por política con motivo correcto | calj, leg, sal | Redactar política | La política la escriben los socios con el abogado. |
 | P20 · Seguridad de entradas e inyección de instrucciones | — | A0 | A3 | A4 | Ataques de prueba que pasan (objetivo 0) | sec | — |  |
 | P21 · Ejecución segura de herramientas | externo | A0 | A1 | A2 | Llamadas no autorizadas denegadas | int | — |  |
 | P22 · Gestión de errores y reintentos | — | A0 | A3 | A4 | Duplicados evitados y reintentos por éxito | back | — | Solo errores transitorios; una acción externa no se reintenta sin su aprobación (P21). |
@@ -62,8 +62,8 @@ Los niveles son los de [docs/22](22-plan-hasta-febrero.md) («La autonomía se g
 | P29 · Gestión de costes y capacidad | financiero | A0 | A1 | A2 | Coste por caso frente al presupuesto | cfo, conta | — |  |
 | P30 · Gestión de identidades y secretos | legal | A0 | A1 | A2 | Secretos sin rotar | int, sec | Revocar |  |
 | P31 · Calificación de oportunidad | contractual | A0 | A0 | A2 | Oportunidades que pasan G0 | comj, pros, prop, cfo | Ficha de oportunidad con MEDDPICC; Go/no-go | Seguir o no con una oportunidad lo deciden los socios. |
-| P32 · Descubrimiento de procesos | externo | A0 | A0 | A2 | Variantes y excepciones descubiertas que el cliente confirma en G1 | comj, proj, kpi, seg | Entrevistar a dirección y a quien ejecuta; Mapa AS-IS con variantes; Catálogo de excepciones; Línea base; Validación del cliente | Se trabaja con personas del cliente. |
-| P33 · Diseño y validación TO-BE | externo, contractual | A0 | A0 | A2 | Cambios tras la aprobación del diseño (G2) | proj, seg | Separar reglas, sugerencias de IA y decisiones humanas; RACI y controles; KPI objetivo; Revisión de seguridad y privacidad; Aprobación del cliente |  |
+| P32 · Descubrimiento de procesos | externo | A0 | A0 | A2 | Variantes y excepciones descubiertas que el cliente confirma en G1 | comj, proj, kpi, seg, sal, ase | Entrevistar a dirección y a quien ejecuta; Mapa AS-IS con variantes; Catálogo de excepciones; Línea base; Validación del cliente | Se trabaja con personas del cliente. |
+| P33 · Diseño y validación TO-BE | externo, contractual | A0 | A0 | A2 | Cambios tras la aprobación del diseño (G2) | proj, seg, sal, ase | Separar reglas, sugerencias de IA y decisiones humanas; RACI y controles; KPI objetivo; Revisión de seguridad y privacidad; Aprobación del cliente |  |
 | P34 · Gestión de definiciones de proceso | — | A0 | A1 | A2 | Definiciones con pruebas | proj, ingj | Escribir definición versionada; Aprobar y publicar | Publicar una definición la aprueban los socios. |
 | P35 · Gestión de instancias y excepciones | externo | A0 | A2 | A2 | Excepciones por instancia resueltas en plazo | back | Gestionar excepciones con dueño y plazo; Compensar secuencias parciales | Compensar una secuencia a medias deshace acciones en sistemas del cliente (P08): es externo. |
 | P36 · Gestión del catálogo de conectores | externo | A0 | A0 | A2 | Conectores degradados | int | Contrato y scopes mínimos; Aprobación y alta |  |

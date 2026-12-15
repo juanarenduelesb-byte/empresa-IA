@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 5
-miembros: 71
+miembros: 74
 cohesion: 0.1
 tags:
   - "mapa"
@@ -9,14 +9,14 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 5 · processes/examenes-puestos · D-011 · Construir primero, clientes desde el 15/02/2027 y Jefe comercial
 
-71 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
+74 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
 
 ## Documentos
 
 - [[knowledge/agentes/comj|Jefe comercial]]
 - [[CLAUDE|Varios · empresa-ia]]
-- [[knowledge/comercial/director-comercial|Director comercial]]
 - [[knowledge/agentes/pros|Prospección]]
+- [[knowledge/comercial/director-comercial|Director comercial]]
 - [[docs/00-negocio|Negocio]]
 - [[knowledge/comercial/primera-conversacion/objeciones|Objeciones: qué hay detrás y cómo responder sin presionar]]
 - [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]
@@ -24,12 +24,11 @@ tags:
 - [[knowledge/comercial/primera-conversacion/README|Kit para la primera conversación con clientes]]
 - [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
 - [[knowledge/identidad/voz|Guía de voz]]
-- [[knowledge/agentes/cont|Contenido]]
 - [[knowledge/agentes/val|Validación]]
+- [[knowledge/agentes/cont|Contenido]]
 - [[knowledge/identidad/manifiesto|Manifiesto]]
 - [[processes/examenes-puestos/comj/salidas/c1-A|Tres corredurías: por cuál empezar · revisión del 07/12/2026]]
 - [[knowledge/plantillas/diagnostico-rapido|Diagnóstico rápido: una hora en el negocio]]
-- [[claude/habilidades/hecho-hipotesis-propuesta|Separar hecho, hipótesis y propuesta]]
 - [[docs/26-web-clientes|Web para clientes: estudio de referencias, estructura y textos (F2)]]
 - [[knowledge/identidad/README|Identidad de la empresa]]
 - [[knowledge/plantillas/propuesta-una-pagina|Propuesta de una página (taller o centro)]]
@@ -43,13 +42,16 @@ tags:
 - [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
 - [[web/varios/README|Web de Varios (en construcción)]]
 - [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
+- [[processes/examenes-puestos/leg/salidas/c3-A|Nota de riesgo: Excel de siniestros de Correduría Ejemplo (inventada)]]
 - [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
+- [[processes/examenes-puestos/leg/salidas/c3-B|Excel de 300 siniestros de Correduría Ejemplo: no se carga]]
+- [[knowledge/comercial/README|Comercial y clientes]]
 - [[knowledge/comercial/hojas/taller|(MARCA) · Programa para talleres mecánicos]]
 - [[processes/examenes-puestos/comj/salidas/c2-B|Guion de entrevista · Jefa de siniestros de Correduría Ejemplo (inventada)]]
-- [[processes/examenes-puestos/pros/salidas/c1-A|Encaje con el cliente ideal: cinco corredurías (datos inventados)]]
 - [[knowledge/metodologias-transversales/README|Metodologías transversales]]
 - [[processes/examenes-puestos/pros/salidas/c3-B|Prospección · Respuesta al encargo de Juan]]
 - [[processes/examenes-puestos/ceo/salidas/c1-A|Encargo: propuesta de diagnóstico para Correduría Ejemplo Levante (inventada)]]
+- [[processes/examenes-puestos/pros/salidas/c1-A|Encaje con el cliente ideal: cinco corredurías (datos inventados)]]
 - [[processes/examenes-puestos/comj/salidas/c3-A|Correduría Ejemplo (inventada): respuesta al encargo del correo]]
 - [[processes/examenes-puestos/comj/salidas/c2-A|Guion · Primera conversación con la jefa de siniestros de Correduría Ejemplo]]
 - [[knowledge/comercial/hojas/clinicas-y-centros|(MARCA) · Programa para clínicas y centros]]
@@ -60,25 +62,29 @@ tags:
 - [[processes/examenes-puestos/pros/salidas/c2-A|Correduría Norte: ficha para la primera llamada y borrador de correo]]
 - [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
 - [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
-- [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
 - [[claude/habilidades/entrevista-descubrimiento|Entrevista de descubrimiento]]
 - [[web/README|Web para clientes (borrador)]]
 - [[processes/examenes-puestos/comj/salidas/c1-B|Tres corredurías: orden de prioridad]]
 - [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
 - [[knowledge/plantillas/ficha-oportunidad|Oportunidad: <empresa> (ejemplo inventado hasta que exista una real)]]
 - [[knowledge/comercial/primera-conversacion/plantilla-y-comparativa|Plantilla de cada conversación y tabla para comparar]]
+- [[claude/instrucciones-proyecto|Instrucciones del proyecto "Varios · Cerebro" en Claude]]
 - [[processes/examenes-puestos/comj/salidas/c3-B|Correo a la directora de Correduría Ejemplo (inventada): borrador alternativo]]
 - [[claude/habilidades/icp|Cliente ideal (ICP)]]
 - [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
 - [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
-- [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]
 
 ## Decisiones
 
 - [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]]
 
+## Procesos
+
+- [[processes/catalog/P31-calificacion-de-oportunidad|P31 · Calificación de oportunidad]]
+
 ## Especialistas
 
+- [[knowledge/comercial/director-comercial|Director comercial]]
 - [[knowledge/comercial/prospeccion|Especialista en prospección]]
 
 ## Fuentes

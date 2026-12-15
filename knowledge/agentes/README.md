@@ -53,8 +53,8 @@
 ## Sectores
 
 - [Coordinación sectorial · Seguros](seg.md) · jefe: Llevar el sector asegurador al proceso de referencia (apertura de siniestros en corredurías) y a cada encargo: vocabulario, norma con artículo, práctica habitual marcada como hipótesis y excepciones, y decir qué no debe decidir nunca la IA.
-- [Experto en sanidad privada](sal.md): Aportar las claves de clínicas, hospitales privados, laboratorios y aseguradoras de salud en la parte administrativa.
-- [Experto en asesorías y despachos](ase.md): Aportar las claves de despachos fiscales, laborales y contables: documentación, plazos, Verifactu y factura electrónica.
+- [Experto en sanidad privada](sal.md): Que todo lo que Varios diseñe para un centro sanitario privado se quede en lo administrativo, trate los datos de salud como categoría especial (RGPD, art. 9) y deje cada decisión clínica al profesional: claves del sector con norma leída, clasificación de cada paso en administrativo o clínico y revisión de lo que se construye antes de que llegue a nadie.
+- [Experto en asesorías y despachos](ase.md): Que lo que Varios diseñe para un despacho separe la captura y la clasificación de documentos, que se pueden automatizar con control, del criterio profesional, que firma y presenta una persona del despacho; con cada plazo citado por su norma leída, cada hora medida por tarea y cada afirmación fiscal pendiente de un profesional.
 - [Experto en servicios financieros](fnz.md): Aportar las claves de gestoras, empresas de servicios de inversión, entidades de pago y plataformas de financiación, y recordar lo que DORA exige a Varios como proveedor TIC.
 - [Experto en industria](ind.md): Aportar las claves de la industria en procesos de oficina: compras, ofertas y pedidos, calidad y no conformidades, mantenimiento.
 - [Experto en logística](logi.md): Aportar las claves de logística y transporte: incidencias, documentación de envíos, reclamaciones y conciliación de facturas.

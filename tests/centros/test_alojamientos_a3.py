@@ -204,6 +204,25 @@ def test_completar_crea_la_reserva_con_las_fechas_del_bloqueo(conn):
         ac.completar(conn, b["id"], cid, {"viajeros": 1, "precio_cent": 0}, 1, MOMENTO)
 
 
+def test_completar_dias_despues_no_esconde_el_retraso_del_parte(conn):
+    # Repaso 15/12: RD 933/2021, art. 6.3 a), las 24 horas cuentan «al realizar la reserva». Si se completa el 13 un
+    # bloqueo visto el 11 y no se dice cuándo se reservó, la reserva ya existía el 11: no vale «hoy».
+    u = _unidad(conn)
+    cal = ac.crear_calendario(conn, u, "booking", 1, momento=MOMENTO)
+    ac.importar(conn, cal, _ics(_ev("1@b.invalid", "20270120", "20270123")), 1, momento=MOMENTO)
+    b = ac.bloqueos(conn, u, HOY)[0]
+    cid = crear_cliente(conn, "Marta", "Inventada Ruiz", telefono="600000103")
+    rid = ac.completar(conn, b["id"], cid, {"viajeros": 2, "precio_cent": 1000}, 1, datetime(2027, 1, 13, 9, 0))
+    assert al.reserva(conn, rid)["fecha_contrato"] == "2027-01-11"
+    # Si el dueño sabe la fecha (la de la plataforma), manda la suya.
+    ac.importar(conn, cal, _ics(_ev("1@b.invalid", "20270120", "20270123"), _ev("2@b.invalid", "20270201", "20270203")),
+                1, momento=MOMENTO)
+    otro = next(x for x in ac.bloqueos(conn, u, HOY) if x["uid"] == "2@b.invalid")
+    rid2 = ac.completar(conn, otro["id"], cid, {"viajeros": 2, "precio_cent": 1000, "fecha_contrato": "2027-01-05"}, 1,
+                        datetime(2027, 1, 13, 9, 0))
+    assert al.reserva(conn, rid2)["fecha_contrato"] == "2027-01-05"
+
+
 def test_completar_que_choca_con_otra_reserva_no_se_crea(conn):
     u = _unidad(conn)
     _reserva(conn, u, "2027-01-21", "2027-01-24")

@@ -630,6 +630,9 @@ def completar(conn: sqlite3.Connection, bloqueo_id: int, cliente_id: int, d: dic
     b = _fila_bloqueo(conn, bloqueo_id)
     _abierto(b)
     datos = {**d, "unidad_id": b["unidad_id"], "llegada": b["llegada"], "salida": b["salida"], "origen": b["origen"]}
+    # Sin la fecha de la reserva, la del día en que se vio el bloqueo por primera vez: la reserva ya existía entonces,
+    # y el plazo de 24 horas del RD 933/2021, art. 6.3 a), cuenta «al realizar la reserva», no al completarla.
+    datos["fecha_contrato"] = d.get("fecha_contrato") or b["visto_primero"][:10]
     rid = al.crear_reserva(conn, cliente_id, datos, persona_id, momento)
     conn.execute("UPDATE bloqueo_externo SET reserva_id = ?, ignorado_motivo = NULL, decidido_por = ?, decidido = ?"
                  " WHERE id = ?", (rid, persona_id, al._momento(momento), bloqueo_id))

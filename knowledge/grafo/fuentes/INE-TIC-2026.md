@@ -8,7 +8,7 @@ version: "datos definitivos, 22/10/2026"
 autoridad: "alta"
 vigencia: "vigente"
 estado: "validated"
-citada: 8
+citada: 9
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -30,3 +30,4 @@ tags:
 - [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
 - [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
 - [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
+- [[processes/examenes-puestos/logi/salidas-simple/c1|Claves del sector logístico: Transportes Ejemplo, S.L. (datos inventados)]]

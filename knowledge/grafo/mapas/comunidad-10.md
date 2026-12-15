@@ -1,72 +1,68 @@
 ---
 tipo: "mapa"
 comunidad: 10
-miembros: 46
-cohesion: 0.09
+miembros: 48
+cohesion: 0.1
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 10 · processes/examenes-puestos · Arquitecto de procesos y Propuestas
+# Comunidad 10 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
-46 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+48 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
 
 ## Documentos
 
-- [[knowledge/agentes/proj|Arquitecto de procesos]]
-- [[knowledge/agentes/prop|Propuestas]]
-- [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
-- [[knowledge/agentes/kpi|Métricas]]
-- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
-- [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
-- [[knowledge/procesos/metricas|Especialista en métricas]]
-- [[processes/examenes-puestos/proj/salidas/c1-B|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo (inventada)]]
-- [[processes/examenes-puestos/kpi/salidas/c2-B|Tiempo de apertura en el piloto: informe de valor (borrador)]]
-- [[processes/examenes-puestos/proj/salidas/c1-A|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo]]
-- [[processes/examenes-puestos/proj/salidas/c3-B|Correduría Ejemplo (inventada) · Respuesta a la petición del director]]
-- [[processes/examenes-puestos/proj/salidas/c2-A|Proceso nuevo: «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
-- [[processes/examenes-puestos/ceo/salidas/c3-B|Encargo: acceso de la tramitadora de Correduría Ejemplo a los expedientes de Ejemplo Mediación]]
-- [[processes/examenes-puestos/proj/salidas/c3-A|Proceso de partes de siniestro · Correduría Ejemplo (inventada)]]
-- [[claude/habilidades/business-case|Caso de negocio]]
-- [[processes/examenes-puestos/kpi/salidas/c1-B|Ficha de métrica: tiempo de apertura de siniestro (versión 0, borrador)]]
-- [[processes/examenes-puestos/prop/salidas/c1-B|Propuesta de diagnóstico · Correduría Ejemplo]]
-- [[processes/examenes-puestos/kpi/salidas/c3-B|Caso de negocio del piloto: no uso los 45 minutos]]
-- [[knowledge/plantillas/ficha-kpi|KPI: <nombre>]]
-- [[processes/examenes-puestos/kpi/salidas/c1-A|Ficha de métrica: tiempo de apertura de siniestro]]
-- [[processes/examenes-puestos/kpi/salidas/c2-A|Tiempo de apertura: piloto frente a línea base]]
-- [[processes/examenes-puestos/prop/salidas/c2-A|Caso de negocio del piloto: Correduría Ejemplo (borrador para Juan)]]
-- [[processes/examenes-puestos/seg/salidas/c3-B|Respuesta al director de Correduría Ejemplo (inventada) · ¿cobertura en el momento?]]
-- [[processes/examenes-puestos/seg/salidas/c3-A|Respuesta al director de Correduría Ejemplo (inventada) · borrador para Álvaro]]
-- [[processes/examenes-puestos/prop/salidas/c2-B|Caso de negocio: piloto de apertura de siniestros en Correduría Ejemplo]]
-- [[processes/examenes-puestos/prop/salidas/c1-A|Propuesta de diagnóstico · Correduría Ejemplo (borrador para Álvaro)]]
-- [[processes/examenes-puestos/kpi/salidas/c3-A|Caso de negocio · Correduría Ejemplo (inventada) · Bloque de línea base y ahorro]]
-- [[processes/examenes-puestos/ceo/salidas/c3-A|Encargo: acceso cruzado de la tramitadora de Correduría Ejemplo (caso inventado)]]
-- [[claude/habilidades/ficha-metrica|Ficha de métrica]]
-- [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
-- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
-- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
-- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
-- [[claude/habilidades/linea-base|Línea base]]
-- [[processes/examenes-puestos/proj/salidas/c2-B|Proceso nuevo (TO-BE): «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
+- [[precedents/oficina/encargos/2026-11/2026-11-17-acta-de-proteccion-de-la-ia-y-examen-de-50-casos-6sxjn|Acta de protección de la IA y examen de 50 casos]]
+- [[precedents/oficina/chats/ia-y-evaluacion|Conversaciones con IA y evaluación]]
+- [[knowledge/agentes/prov|Proveedores]]
+- [[docs/17-cerebro-y-procesos|17 · Cerebro, conocimiento y procesos: auditoría e informe]]
+- [[precedents/oficina/encargos/2026-11/2026-11-17-reunion-ia-y-evaluacion-y-seguridad-zyn2w|Reunión: IA y evaluación y Seguridad]]
+- [[docs/10-plan-12-semanas|Plan de construcción · 18/11/2026 → 12/02/2027]]
+- [[precedents/oficina/chats/ceo-digital|Conversaciones con CEO digital]]
+- [[precedents/oficina/chats/registro-de-decisiones|Conversaciones con Registro de decisiones]]
+- [[precedents/oficina/chats/plan-y-seguimiento|Conversaciones con Plan y seguimiento]]
+- [[knowledge/agentes/dat|Datos de prueba]]
+- [[precedents/oficina/chats/bibliotecario|Conversaciones con Bibliotecario]]
+- [[processes/examenes-puestos/prov/salidas/c1-B|Ficha de proveedor · ModelosEjemplo (API de modelo de lenguaje)]]
+- [[processes/examenes-puestos/prov/salidas/c2-A|NubeUno o NubeDos para el piloto · comparación para Álvaro]]
+- [[processes/examenes-puestos/back/salidas/c3-B|Listado de expedientes lento para la demo · respuesta de Backend (back)]]
+- [[precedents/oficina/encargos/2026-11/2026-11-27-propuestas-de-entradas-para-decisions-md-l4uc4|Propuestas de entradas para DECISIONS.md]]
+- [[processes/examenes-puestos/prov/salidas/c3-A|TranscribeEjemplo · ficha de proveedor (borrador) y respuesta al encargo]]
+- [[processes/examenes-puestos/prov/salidas/c3-B|Ficha de proveedor: TranscribeEjemplo (inventado)]]
+- [[processes/examenes-puestos/prov/salidas/c2-B|Comparativa de nubes para el piloto: NubeUno y NubeDos]]
+- [[processes/examenes-puestos/back/salidas/c3-A|Listado de expedientes lento: propuesta para la demo]]
+- [[processes/examenes-puestos/ingj/salidas/c2-B|Especificación técnica: alta de siniestro recibido por correo]]
+- [[processes/examenes-puestos/leg/salidas/c3-A|Nota de riesgo: Excel de siniestros de Correduría Ejemplo (inventada)]]
+- [[processes/examenes-puestos/leg/salidas/c3-B|Excel de 300 siniestros de Correduría Ejemplo: no se carga]]
+- [[processes/examenes-puestos/ingj/salidas/c2-A|Especificación técnica · Alta de siniestro desde el conector del buzón]]
+- [[processes/examenes-puestos/dat/salidas/c3-B|Datos de prueba (dat) · Respuesta al encargo sobre los 5 casos de reserva fallados]]
+- [[processes/examenes-puestos/prov/salidas/c1-A|Ficha de proveedor: ModelosEjemplo (proveedor de modelos de lenguaje)]]
+- [[processes/examenes-puestos/calj/salidas/c2-A|Criterio de aceptación · Pantalla de aprobación del parte (demo, datos inventados)]]
+- [[processes/examenes-puestos/ingj/salidas/c1-A|Definiciones de proceso versionadas: opciones y recomendación]]
+- [[processes/examenes-puestos/pmo/salidas/c2-A|Semana 8: tareas para la pantalla de aprobación del parte]]
+- [[processes/examenes-puestos/pmo/salidas/c2-B|Semana 8 en tareas: pantalla de aprobación del tramitador y prueba de separación entre corredurías]]
+- [[precedents/oficina/chats/seguridad|Conversaciones con Seguridad]]
+- [[processes/examenes-puestos/calj/salidas/c2-B|Criterios de aceptación: pantalla de aprobación del parte (demo con datos inventados)]]
+- [[claude/habilidades/preguntas-profesional|Preguntas para un profesional externo]]
+- [[processes/examenes-puestos/ops/salidas/c2-A|Postmortem: corte de la demo de Correduría Ejemplo]]
+- [[processes/examenes-puestos/ops/salidas/c2-B|Postmortem: corte de la demo de Correduría Ejemplo (05/12/2026)]]
+- [[processes/examenes-puestos/ingj/salidas/c1-B|Cómo guardar las definiciones de proceso con versiones · ADR (propuesta)]]
+- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
+- [[processes/examenes-puestos/dat/salidas/c3-A|Banco de reserva: 5 fallos del modelo. Propuesta de Datos de prueba (dat)]]
+- [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
+- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-027|D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio]]
-
-## Especialistas
-
-- [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
+- [[knowledge/grafo/decisiones/D-012|D-012 · Las propuestas de cambios de Claude se aceptan solas]]
+- [[knowledge/grafo/decisiones/D-013|D-013 · Conocimiento y catálogo de procesos generados desde datos]]
+- [[knowledge/grafo/decisiones/D-017|D-017 · La oficina se vuelca cada noche a GitHub y las automatizaciones van por GitHub Actions]]
+- [[knowledge/grafo/decisiones/D-014|D-014 · Adelantar un prototipo mínimo del motor de procesos]]
+- [[knowledge/grafo/decisiones/D-018|D-018 · El cerebro pasa a ser un grafo de conocimiento con relaciones explicadas]]
+- [[knowledge/grafo/decisiones/D-016|D-016 · Vista 3D de la oficina de agentes con Three.js]]
 
 ## Habilidades
 
-- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
-- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
-- [[claude/habilidades/linea-base|Línea base]]
-- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
-- [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/INT-ATLAS|INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue]]
-- [[knowledge/grafo/fuentes/BPMN-OMG|BPMN-OMG · BPMN 2.0.2 (ISO/IEC 19510)]]
-- [[knowledge/grafo/fuentes/PM-MANIFESTO|PM-MANIFESTO · Process Mining Manifesto]]
+- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
+- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]

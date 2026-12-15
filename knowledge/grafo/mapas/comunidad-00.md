@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 154
+miembros: 153
 cohesion: 0.08
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones
 
-154 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+153 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
@@ -21,11 +21,11 @@ tags:
 - [[servicios/clinicas-y-centros/TERMINADO|Lista de terminado: Clínicas y centros]]
 - [[docs/informes/2026-12-05|Informe de la mañana · 05/12/2026]]
 - [[docs/24-base-de-datos|Base de datos (D-023, propuesta)]]
-- [[docs/informes/2026-11-28|Informe de la mañana · 28/11/2026]]
 - [[docs/informes/2026-12-07|Informe de la mañana · 07/12/2026]]
-- [[docs/informes/2026-11-29|Informe de la mañana · 29/11/2026]]
-- [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
+- [[docs/informes/2026-11-28|Informe de la mañana · 28/11/2026]]
 - [[docs/informes/2026-11-27|Informe de la mañana · 27/11/2026]]
+- [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
+- [[docs/informes/2026-11-29|Informe de la mañana · 29/11/2026]]
 - [[docs/31-identidad|Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a)]]
 - [[docs/23-plan-maestro|Plan maestro: la empresa completa, sin que se escape nada]]
 - [[docs/informes/2026-12-08|Informe de la mañana · 08/12/2026]]
@@ -37,13 +37,14 @@ tags:
 - [[servicios/oficios/alojamientos/README|Alojamientos]]
 - [[servicios/a-medida/README|Servicios a medida]]
 - [[servicios/hosteleria/README|Hostelería]]
-- [[docs/22-plan-hasta-febrero|Plan de trabajo diario · 26/11/2026 → 28/02/2027]]
 - [[servicios/01-por-donde-empezar|Por dónde empezar]]
+- [[docs/22-plan-hasta-febrero|Plan de trabajo diario · 26/11/2026 → 28/02/2027]]
 - [[servicios/oficios/taller/GUIA|Guía rápida: Taller]]
+- [[servicios/a-medida/LISTA|Lista de servicios a medida]]
 - [[servicios/oficios/taller/README|Taller]]
 - [[governance/legal/borradores/05-matriz-aprobaciones|Matriz de aprobaciones · BORRADOR]]
-- [[servicios/oficios/taller/AUDITORIA|Auditoría del Taller (T15, 14/12/2026)]]
 - [[docs/25-portal-interno|Portal interno: auditoría de la oficina y distribución propuesta (F1)]]
+- [[servicios/oficios/taller/AUDITORIA|Auditoría del Taller (T15, 14/12/2026)]]
 - [[servicios/hosteleria/TERMINADO|Lista de terminado: Hostelería]]
 - [[servicios/README|Servicios: programas por sector]]
 - [[docs/informes/2026-12-14|Informe de la mañana · 14/12/2026]]
@@ -53,21 +54,20 @@ tags:
 - [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
 - [[docs/informes/README|Informes de la mañana]]
 - [[docs/informes/2026-12-15|Informe de la mañana · 15/12/2026]]
-- [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
 - [[servicios/oficios/alojamientos/normativa|Alojamientos: norma y formatos leídos (A0, 14/12/2026)]]
-- [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
 - [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
+- [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
 - [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
 - [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículos 9, 14, 15 y 16]]
+- [[docs/fuentes/aeat/README|VERI*FACTU: documentos oficiales y qué falta]]
 - [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
 - [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
 - [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
-- [[docs/fuentes/aeat/README|VERI*FACTU: documentos oficiales y qué falta]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
+- [[negocio/README|Negocio: finanzas y comercial]]
 - [[servicios/hosteleria/normativa|Normativa de Hostelería: lo leído y lo que falta]]
 - [[processes/versiones-instrucciones/README|Versiones de las instrucciones de los agentes (S4b)]]
 - [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
-- [[negocio/README|Negocio: finanzas y comercial]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
 - [[docs/informes/2026-12-13|Informe de la mañana · 13/12/2026]]

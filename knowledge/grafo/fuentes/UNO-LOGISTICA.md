@@ -8,7 +8,7 @@ version: "junio de 2026"
 autoridad: "media"
 vigencia: "vigente"
 estado: "draft"
-citada: 3
+citada: 4
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -25,3 +25,4 @@ tags:
 - [[knowledge/agentes/logi|Experto en logística]]
 - [[knowledge/sectores/priorizacion|Priorización de sectores]]
 - [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
+- [[processes/examenes-puestos/logi/salidas-simple/c1|Claves del sector logístico: Transportes Ejemplo, S.L. (datos inventados)]]

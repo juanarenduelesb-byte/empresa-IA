@@ -41,7 +41,7 @@ Cuando Juan dice «lanza la noche», Claude:
 | B | 10 | Taller III: siniestros, factura desglosada, avisos, informes y demo | Hecha (lanzada el 14/12; 5 de 5, T10 a T14, y L1 de Hostelería; TA9, TA12, TA13, TA14, TA16, TA4, TP1 y TP3 en ✔; **TA3 ◐** hasta que conteste el asesor y **TA5 ◐** como centros; [informe](../docs/informes/2026-12-14.md)) |
 | B | 11 | Auditoría del Taller hasta el ✔ | Hecha a medias (lanzada el 14/12; 2 de 2, T15 y T16; 16 fallos, los altos arreglados salvo F4 a medias; TA1 a TA16: 12 ✔, 4 ◐ (TA2, TA3, TA5, TA10), 0 ✘; TP2 y TP4 ◐, TP5 ✘ para los socios; [informe](../docs/informes/2026-12-14.md)) |
 | B | 12 | Reformas I: perfil, obras, banco de precios, presupuesto, certificaciones, partes y coste real (R1 a R5; [plan](#reformas-detallado-en-r0-el-14122026)) | Hecha (lanzada el 14/12; 6 de 6, R0 a R5, y un repaso; RE8, RE9, RE10 y RE12 ✔, RE11 y RE14 ◐ hasta el asesor; RE1 a RE7: 4 ✔, 0 ◐, 3 ✘ (IA y VERI*FACTU, de otras fases); [informe](../docs/informes/2026-12-15.md)) |
-| B | 13 y 14 | Reformas II (IVA, subcontratas, BC3 si se lee, «Hoy» y demo) y auditoría de Reformas | Planificadas en R0; sin lanzar |
+| B | 13 y 14 | Reformas II (IVA, subcontratas, BC3 si se lee, «Hoy» y demo) y auditoría de Reformas | Lanzadas juntas el 15/12 |
 | B | 12 en adelante | Alojamientos (lanzado el 14/12 con A0 a A4) y Concesionario, en ese orden (D-051, aprobada; [lista](oficios/TERMINADO.md)) | Alojamientos detallado en A0 (noches 12, 15 y 16). **Noche 12 de Alojamientos hecha a medias** (4 de 5: A0, A2, A3 y A4 en el módulo; **A1 a medias**, el perfil espera a Juan, sin pantalla ni demo; SES.Hospedajes sin leer; AL1 a AL6: 0 ✔, 5 ◐, 1 ✘; [informe](../docs/informes/2026-12-15.md)). Concesionario a grandes rasgos |
 | Hostelería | I a V (sin número) | Carta con alérgenos, APPCC, escandallo y compras, personal y sala, «Hoy» y auditoría ([plan](#fase-hostelería-planificada-el-13122026-h3-sin-lanzar); [lista](hosteleria/TERMINADO.md)) | D-054 aprobada; va la última de Oficios, después de Concesionario (Juan, 14/12); sin lanzar hasta que Juan lo diga |
 | C · Empresas y autónomos | — | Gestión, Facturas y Presupuestos ([lista](empresas-y-autonomos/TERMINADO.md)) | Cuando B esté en ✔ |
@@ -129,7 +129,7 @@ Reglas de estas noches, además de las comunes: cada requisito de la Ley 37/1992
 - **R4** partes con horas, fotos y firma, y pedidos a proveedores (**RE3**).
 - **R5** coste real frente a presupuesto (**RE4**), avisos de cobro preparados (**RE5**), demo `--sector reformas` y estado real.
 
-#### Noche 13 · Reformas II: IVA, subcontratas y profundidad (unas 5 tandas; sin lanzar)
+#### Noche 13 · Reformas II: IVA, subcontratas y profundidad · lanzada el 15/12 (R6 a R9 de `docs/21`)
 - Lo que la noche 12 deje en ◐ de RE2, RE11 y RE12.
 - **RE13** inversión del sujeto pasivo (subcontratista en construcción o rehabilitación): factura sin cuota, NIF del destinatario y la mención.
 - **RE14** subcontratas por obra, con su presupuesto y sus facturas en el coste real.
@@ -137,7 +137,7 @@ Reglas de estas noches, además de las comunes: cada requisito de la Ley 37/1992
 - **RE7** VERI*FACTU: se enchufa como en centros y sigue ◐ por lo mismo.
 - **RP1** «Hoy» de reformas y **RP3** demo rica con su `GUIA.md`.
 
-#### Noche 14 · Auditoría de Reformas (unas 2 tandas; sin lanzar)
+#### Noche 14 · Auditoría de Reformas · lanzada el 15/12 con la 13 (R10 y R11 de `docs/21`)
 - **RP2** presupuesto de un baño medido y **RP4** recorrido de un día como dueño, jefe de obra y oficina, con capturas en 1440 y 820 y `AUDITORIA.md`, como el Taller (T15 y T16).
 - **RP5** (un dueño de reformas lo mira) queda para los socios. Antes de la auditoría conviene la respuesta del asesor a la pregunta 19 de `docs/21`.
 

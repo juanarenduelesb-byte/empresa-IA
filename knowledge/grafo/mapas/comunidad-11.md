@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 11
-miembros: 33
-cohesion: 0.34
+miembros: 32
+cohesion: 0.36
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 11 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Ejecucion agentes
 
-33 nodos agrupados por el algoritmo de Louvain. Cohesión 0.34.
+32 nodos agrupados por el algoritmo de Louvain. Cohesión 0.36.
 
 ## Documentos
 
@@ -45,4 +45,3 @@ tags:
 - [[docs/atlas/10-cambios-modelos|10 · Cambios y elección de modelos de IA]]
 - [[docs/atlas/06-fallos|06 · Fallos, reintentos y recuperación]]
 - [[knowledge/README|Conocimiento]]
-- [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]

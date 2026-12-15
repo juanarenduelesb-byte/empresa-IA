@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 13
-miembros: 24
-cohesion: 0.16
+miembros: 23
+cohesion: 0.17
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 13 · processes/examenes-puestos · Arquitecto de procesos y Arquitecto de procesos
 
-24 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
+23 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
 
 ## Documentos
 
@@ -32,7 +32,6 @@ tags:
 ## Decisiones
 
 - [[knowledge/grafo/decisiones/D-027|D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio]]
-- [[knowledge/grafo/decisiones/D-010|D-010 · Diagramas como código]]
 
 ## Habilidades
 

@@ -19,7 +19,7 @@ from pydantic import ValidationError
 DIA = "2027-01-11"  # lunes
 PINES = {p["nombre"]: p["pin"] for p in demo.EQUIPO_DEMO}
 MOMENTO = "2027-01-11T09:00:00"
-OFICIOS = {"taller", "reformas"}  # perfiles de la familia de oficios hasta hoy (D-051); el resto, centros
+OFICIOS = {"taller", "reformas", "alojamientos"}  # perfiles de oficios hasta hoy (D-051); el resto, centros
 
 
 # --- Perfil -----------------------------------------------------------------------------------------------------

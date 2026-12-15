@@ -6,7 +6,7 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 ## Resumen
 
 - 6699 nodos: seccion 5809, documento 493, fuente 153, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 10705 relaciones: 59 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 305 AMBIGUAS (para revisar).
+- 10706 relaciones: 59 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 314 AMBIGUAS (para revisar).
 - 15 comunidades de temas.
 
 ## Nodos centrales
@@ -15,10 +15,10 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 1. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 277 conexiones
 2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 239 conexiones
-3. **Registro de decisiones** (`DECISIONS.md`) · 201 conexiones
+3. **Registro de decisiones** (`DECISIONS.md`) · 202 conexiones
 4. **Índice del conocimiento de Varios** (`knowledge/INDEX.md`) · 125 conexiones
 5. **Fase 1 del mandato de agentes · Informe de cierre** (`docs/34-fase1-informe.md`) · 102 conexiones
-6. **Guia de Arranque Proyecto v1.4 Diseno Cerrado** (`docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md`) · 87 conexiones
+6. **Guia de Arranque Proyecto v1.4 Diseno Cerrado** (`docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md`) · 88 conexiones
 7. **Estudios** (`knowledge/estudios/README.md`) · 87 conexiones
 8. **Catálogo de procesos P01–P38** (`processes/catalog/README.md`) · 85 conexiones
 9. **L2 (puerta técnica)** · 80 conexiones
@@ -31,13 +31,13 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
 - **Registro de fuentes** · intermediación 0.13 · une la comunidad 2 con 0, 1, 3, 5, 6, 7
-- **Trabajo nocturno de Claude** · intermediación 0.078 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
-- **Registro de decisiones** · intermediación 0.057 · une la comunidad 1 con 0, 2, 3, 5, 6, 7
+- **Trabajo nocturno de Claude** · intermediación 0.077 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
+- **Registro de decisiones** · intermediación 0.058 · une la comunidad 1 con 0, 2, 3, 5, 6, 7
 - **Habilidades de los agentes** · intermediación 0.037 · une la comunidad 0 con 1, 2, 3, 4, 5, 6
 - **L2 (puerta técnica)** · intermediación 0.016 · une la comunidad 12 con 0, 1, 2, 3, 5, 6
-- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.015 · une la comunidad 1 con 0, 2, 3, 5, 6, 7
+- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.015 · une la comunidad 11 con 1, 2, 3, 5, 7, 8
 - **Índice del conocimiento de Varios** · intermediación 0.014 · une la comunidad 9 con 0, 1, 2, 3, 5, 6
-- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.014 · une la comunidad 11 con 1, 2, 3, 5, 7, 8
+- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.014 · une la comunidad 1 con 0, 2, 3, 5, 6, 7
 - **Estudios** · intermediación 0.013 · une la comunidad 14 con 0, 1, 2, 3, 5, 6
 - **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.012 · une la comunidad 6 con 0, 1, 2, 3, 5, 7
 
@@ -64,7 +64,7 @@ Cohesión 0.05 · 129 nodos: CEO digital; Habilidades de los agentes; Jefe comer
 
 ### 1 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
 
-Cohesión 0.07 · 100 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Fase 1 del mandato de agentes · Informe de cierre; Base de datos (D-023, propuesta); Informe de la mañana · 29/11/2026; Informe de la mañana · 27/11/2026; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 92 más)
+Cohesión 0.07 · 100 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Fase 1 del mandato de agentes · Informe de cierre; Base de datos (D-023, propuesta); Informe de la mañana · 27/11/2026; Informe de la mañana · 29/11/2026; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 92 más)
 
 ### 2 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
 
@@ -96,7 +96,7 @@ Cohesión 0.12 · 47 nodos: Varios · empresa-ia; Servicios a medida; Negocio; O
 
 ### 9 · processes/catalog · Índice del conocimiento de Varios y P22 · Gestión de errores y reintentos
 
-Cohesión 0.38 · 46 nodos: Índice del conocimiento de Varios; P22 · Gestión de errores y reintentos; P28 · Gestión de incidentes; Especialista en ciberseguridad; P22 · Gestión de errores y reintentos; P33 · Diseño y validación TO-BE; P32 · Descubrimiento de procesos; P12 · Gestión de cambios (y 38 más)
+Cohesión 0.37 · 46 nodos: Índice del conocimiento de Varios; P22 · Gestión de errores y reintentos; P28 · Gestión de incidentes; Especialista en ciberseguridad; P22 · Gestión de errores y reintentos; P33 · Diseño y validación TO-BE; P32 · Descubrimiento de procesos; P12 · Gestión de cambios (y 38 más)
 
 ### 10 · knowledge/plantillas · Arquitecto de procesos y Arquitecto de procesos
 
@@ -124,7 +124,7 @@ Cohesión 0.36 · 9 nodos: Estudios; Estudio de prospectos: automatización para
 - **Decisiones que no cita ninguna sección** (2): D-008, D-055
 - **Procesos sin especialista responsable** (0): ninguno
 - **Fuentes registradas que nadie cita** (0): ninguna
-- **Referencias rotas** (se citan pero no existen): D-044 ×18
+- **Referencias rotas** (se citan pero no existen): D-044 ×17
 - **Enlaces ambiguos** (un nombre de archivo con varios destinos): 20
   - `docs/34-fase1-informe.md` → `README.md`
   - `docs/34-fase1-informe.md` → `claude/habilidades/README.md`
@@ -144,9 +144,9 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 - **¿Por qué «Registro de fuentes» conecta la comunidad 2 con las comunidades 0, 1, 3, 5?**
   _Intermediación alta (0.13): es un puente entre temas._
 - **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 3 con las comunidades 0, 1, 2, 5?**
-  _Intermediación alta (0.078): es un puente entre temas._
+  _Intermediación alta (0.077): es un puente entre temas._
 - **¿Por qué «Registro de decisiones» conecta la comunidad 1 con las comunidades 0, 2, 3, 5?**
-  _Intermediación alta (0.057): es un puente entre temas._
+  _Intermediación alta (0.058): es un puente entre temas._
 - **¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._
 - **¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 26 secciones.**
@@ -159,7 +159,7 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
   _Tratan lo mismo (relación INFERIDA 0.85) pero no se citan._
 - **¿Siguen vigentes D-008, D-055? Ningún documento las cita.**
   _Decisiones que nadie menciona._
-- **¿Qué es D-044? Se menciona 18 veces pero no existe en el registro.**
+- **¿Qué es D-044? Se menciona 17 veces pero no existe en el registro.**
   _Referencia rota._
 
 ## Cómo usarlo

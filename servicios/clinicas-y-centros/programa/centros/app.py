@@ -26,6 +26,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from . import (
     agenda,
+    alojamientos,
+    alojamientos_calendario,
+    alojamientos_parte,
     animales,
     archivos,
     avisos,
@@ -546,6 +549,71 @@ class EstadoObra(_Entrada):
     estado: str = Field(max_length=20)
     nota: str | None = Field(default=None, max_length=300)
     fecha: str | None = Field(default=None, max_length=10)
+
+
+class AlojamientoDatos(_Entrada):
+    """Alojamientos (A1, AL7): datos del que alquila, anexo I incisos 1 y 2 del RD 933/2021. Solo lo que venga."""
+    profesional: bool | None = None
+    titular: str | None = Field(default=None, max_length=200)
+    nif: str | None = Field(default=None, max_length=30)
+    municipio: str | None = Field(default=None, max_length=120)
+    provincia: str | None = Field(default=None, max_length=120)
+    telefono: str | None = Field(default=None, max_length=40)
+    correo: str | None = Field(default=None, max_length=200)
+    web: str | None = Field(default=None, max_length=300)
+    url_anuncio: str | None = Field(default=None, max_length=400)
+    tipo_establecimiento: str | None = Field(default=None, max_length=100)
+    denominacion: str | None = Field(default=None, max_length=200)
+    direccion: str | None = Field(default=None, max_length=300)
+    codigo_postal: str | None = Field(default=None, max_length=20)
+    localidad: str | None = Field(default=None, max_length=120)
+    provincia_establecimiento: str | None = Field(default=None, max_length=120)
+    nombre: str | None = Field(default=None, max_length=100)
+    apellido1: str | None = Field(default=None, max_length=100)
+    apellido2: str | None = Field(default=None, max_length=100)
+    sexo: str | None = Field(default=None, max_length=10)
+    documento: str | None = Field(default=None, max_length=40)
+    tipo_documento: str | None = Field(default=None, max_length=12)
+    nacionalidad: str | None = Field(default=None, max_length=100)
+    fecha_nacimiento: str | None = Field(default=None, max_length=10)
+
+
+class UnidadDatos(_Entrada):
+    """Alojamientos (A1, AL7): una unidad (apartamento, habitación o casa) con A.4.c y B.2. Al cambiar, solo lo que
+    venga."""
+    nombre: str | None = Field(default=None, max_length=100)
+    tipo: str | None = Field(default=None, max_length=20)
+    plazas: int | None = None
+    habitaciones: int | None = None
+    internet: bool | None = None
+    direccion: str | None = Field(default=None, max_length=300)
+    codigo_postal: str | None = Field(default=None, max_length=20)
+    localidad: str | None = Field(default=None, max_length=120)
+    provincia: str | None = Field(default=None, max_length=120)
+    pais: str | None = Field(default=None, max_length=100)
+    hora_llegada: str | None = Field(default=None, max_length=5)
+    hora_salida: str | None = Field(default=None, max_length=5)
+    notas: str | None = Field(default=None, max_length=1200)
+
+
+class ReservaDatos(_Entrada):
+    """Alojamientos (A1, AL8): una reserva a mano (A.4.a y b). Al cambiar, solo lo que venga, con su motivo."""
+    unidad_id: int | None = None
+    llegada: str | None = Field(default=None, max_length=10)
+    hora_llegada: str | None = Field(default=None, max_length=5)
+    salida: str | None = Field(default=None, max_length=10)
+    hora_salida: str | None = Field(default=None, max_length=5)
+    viajeros: int | None = None
+    precio_cent: int | None = None
+    origen: str | None = Field(default=None, max_length=12)
+    referencia_origen: str | None = Field(default=None, max_length=60)
+    fecha_contrato: str | None = Field(default=None, max_length=10)
+    notas: str | None = Field(default=None, max_length=1200)
+    motivo: str | None = Field(default=None, max_length=400)
+
+
+class Motivo(_Entrada):
+    motivo: str = Field(max_length=400)
 
 
 class PartidaDatos(_Entrada):
@@ -1646,11 +1714,19 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         p = estado.perfil()
         return p is not None and "obras" in p.modulos and s.rol not in ROLES_GESTION
 
+    def es_limpieza(s: Sesion) -> bool:
+        """Alojamientos (A1): Limpieza no ve viajeros, titulares ni importes (como el mecánico tras T16). Sus limpiezas,
+        con la unidad y cuándo llega el siguiente, van en su propia pantalla (A5)."""
+        p = estado.perfil()
+        return p is not None and "reservas" in p.modulos and s.rol not in ROLES_GESTION
+
     def sin_mecanico(s: Sesion) -> None:
         if es_mecanico_taller(s):
             raise Prohibido("En el taller, los clientes y la caja los llevan recepción y el jefe de taller.")
         if es_jefe_obra(s):
             raise Prohibido("En la empresa de reformas, los clientes y la caja los llevan la oficina y el dueño.")
+        if es_limpieza(s):
+            raise Prohibido("En el alojamiento, los huéspedes y la caja los llevan recepción y el dueño.")
 
     def carpeta() -> Path:
         if carpeta_archivos is None:
@@ -1809,6 +1885,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             recuento[cita["estado_visible"]] += 1
             if cita["estado_visible"] == estado or (estado is None and cita["estado"] != "anulada"):
                 visibles.append(cita)
+        if es_limpieza(s):  # alojamientos (A1): Limpieza ve a qué hora y dónde, no quién es el huésped
+            for cita in visibles:
+                for clave in ("precio_cent", "telefono", "avisos", "notas", "alertas"):
+                    cita.pop(clave, None)
+                cita["cliente"] = "Cita"
         def _tramos(x: date, pid: int | None = None) -> list[dict]:
             return [{"abre": a.strftime("%H:%M"), "cierra": c.strftime("%H:%M")}
                     for a, c in agenda.tramos_del_dia(conn, x, pid)]
@@ -2053,8 +2134,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                 salida[clave] = None
             for c in salida["citas"]:
                 c.pop("precio_cent", None)
-        if perfil and "ordenes" in perfil.modulos and s.rol not in ROLES_GESTION:
-            # El mecánico no ve importes ni cobros (T7): fuera la caja y lo que queda por cobrar.
+        if perfil and ("ordenes" in perfil.modulos or "reservas" in perfil.modulos) and s.rol not in ROLES_GESTION:
+            # El mecánico no ve importes ni cobros (T7): fuera la caja y lo que queda por cobrar. Limpieza en el
+            # alojamiento (A1), igual: ni importes ni huéspedes.
             for clave in ("caja", "caja_anterior", "sin_cobrar", "sin_cobrar_anteriores"):
                 salida[clave] = None
             # Ni clientes (T16, F2 de la auditoría): las citas sin nombre ni teléfono y sin cumpleaños; la agenda
@@ -5024,6 +5106,141 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def impuestos_csv(anio: int, trimestre: int, s: Ses, conn: Conn):
         _solo_direccion_gastos(s)
         return _csv(gastos.resumen_csv(conn, anio, trimestre), f"resumen-{anio}-{trimestre}T.csv")
+
+    # --- Alojamientos (A1, AL7 y AL8): datos del alojamiento, unidades y reservas a mano ---
+    # Lo que pide el RD 933/2021 (art. 5.4 y anexo I, incisos A.1, A.2, A.4 y B.1, B.2) está en `alojamientos.py`.
+    # Recepción y el dueño ven y apuntan las reservas; los datos del alojamiento y las unidades los cambia el dueño
+    # (el número de documento del titular no profesional, B.1.e, solo lo ve él). Limpieza no ve nada de esto: ni
+    # huéspedes ni importes (`es_limpieza`); sus limpiezas van en su pantalla (A5). Ver una reserva deja rastro en los
+    # accesos de la ficha del titular, como una obra o un coche.
+
+    def _reserva_cliente(conn: sqlite3.Connection, reserva_id: int) -> int:
+        f = conn.execute("SELECT cliente_id FROM reserva WHERE id = ?", (reserva_id,)).fetchone()
+        if not f:
+            raise NoEncontrado(f"No existe la reserva {reserva_id}.")
+        return f["cliente_id"]
+
+    def _reserva_completa(conn: sqlite3.Connection, reserva_id: int) -> dict:
+        ahora = datetime.fromisoformat(_ahora())
+        return {**alojamientos.reserva(conn, reserva_id),
+                # A2 (art. 6.3): las dos comunicaciones de 24 horas, para verlas desde la ficha de la reserva.
+                "plazos": alojamientos_parte.plazos(conn, reserva_id, ahora),
+                # A3: lo que choca con un calendario de Airbnb, Booking o Vrbo importado (se avisa, no se impide).
+                "solapes": alojamientos_calendario.solapes_de_reserva(conn, reserva_id, ahora.date())}
+
+    def _alojamiento_visto(s: Sesion, conn: sqlite3.Connection) -> dict:
+        r = alojamientos.presenta(conn)
+        if r["alojamiento"] and s.rol != "admin":
+            r["alojamiento"]["documento"] = None  # B.1.e: el documento del titular, solo el dueño
+        return {**r, "tipos_documento": alojamientos.TIPOS_DOCUMENTO, "sexos": alojamientos.SEXOS}
+
+    @app.get("/api/alojamiento")
+    def ver_alojamiento(s: Ses, conn: Conn):
+        modulo("reservas")
+        gestion(s)
+        return _alojamiento_visto(s, conn)
+
+    @app.put("/api/alojamiento")
+    def guardar_alojamiento(datos: AlojamientoDatos, s: Ses, conn: Conn):
+        modulo("reservas")
+        direccion(s)
+        with db.transaccion(conn):
+            alojamientos.guardar_alojamiento(conn, datos.model_dump(exclude_unset=True), s.persona_id,
+                                             datetime.fromisoformat(_ahora()))
+        return _alojamiento_visto(s, conn)
+
+    @app.get("/api/unidades")
+    def ver_unidades(s: Ses, conn: Conn, bajas: bool = False):
+        modulo("reservas")
+        gestion(s)
+        return {"unidades": alojamientos.unidades(conn, con_bajas=bajas), "tipos": alojamientos.TIPOS_UNIDAD,
+                "profesional": alojamientos.es_profesional(conn)}
+
+    @app.post("/api/unidades", status_code=201)
+    def nueva_unidad(datos: UnidadDatos, s: Ses, conn: Conn):
+        modulo("reservas")
+        direccion(s)
+        with db.transaccion(conn):
+            uid = alojamientos.crear_unidad(conn, datos.model_dump(exclude_none=True), datetime.fromisoformat(_ahora()))
+        return alojamientos.unidad(conn, uid)
+
+    @app.patch("/api/unidades/{unidad_id}")
+    def cambiar_unidad(unidad_id: int, datos: UnidadDatos, s: Ses, conn: Conn):
+        modulo("reservas")
+        direccion(s)
+        cambios = datos.model_dump(exclude_unset=True)
+        for c in ("hora_llegada", "hora_salida", "nombre", "tipo", "plazas"):  # obligatorios: no se vacían
+            if c in cambios and cambios[c] is None:
+                cambios.pop(c)
+        with db.transaccion(conn):
+            alojamientos.cambiar_unidad(conn, unidad_id, cambios, _hoy())
+        return alojamientos.unidad(conn, unidad_id)
+
+    @app.post("/api/unidades/{unidad_id}/baja")
+    def baja_unidad(unidad_id: int, datos: Motivo, s: Ses, conn: Conn):
+        modulo("reservas")
+        direccion(s)
+        with db.transaccion(conn):
+            alojamientos.baja_unidad(conn, unidad_id, datos.motivo, _hoy())
+        return alojamientos.unidad(conn, unidad_id)
+
+    @app.get("/api/reservas")
+    def ver_reservas(s: Ses, conn: Conn, desde: str | None = None, dias: int = 14):
+        """El calendario por unidad: unidades de alta y reservas confirmadas que tocan alguna noche del tramo."""
+        modulo("reservas")
+        gestion(s)
+        r = alojamientos.calendario(conn, _dia(desde), dias)
+        return {**r, "origenes": alojamientos.ORIGENES, "tipos": alojamientos.TIPOS_UNIDAD,
+                "profesional": alojamientos.es_profesional(conn)}
+
+    @app.get("/api/clientes/{cliente_id}/reservas")
+    def ver_reservas_cliente(cliente_id: int, s: Ses, conn: Conn):
+        modulo("reservas")
+        gestion(s)
+        _cliente_existe(conn, cliente_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return {"reservas": alojamientos.de_cliente(conn, cliente_id), "origenes": alojamientos.ORIGENES}
+
+    @app.post("/api/clientes/{cliente_id}/reservas", status_code=201)
+    def nueva_reserva(cliente_id: int, datos: ReservaDatos, s: Ses, conn: Conn):
+        modulo("reservas")
+        gestion(s)
+        d = datos.model_dump(exclude_none=True)
+        d.pop("motivo", None)
+        with db.transaccion(conn):
+            rid = alojamientos.crear_reserva(conn, cliente_id, d, s.persona_id, datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"id": rid, **_reserva_completa(conn, rid)}
+
+    @app.get("/api/reservas/{reserva_id}")
+    def ver_reserva(reserva_id: int, s: Ses, conn: Conn):
+        modulo("reservas")
+        gestion(s)
+        clientes.registrar_acceso(conn, s.persona_id, _reserva_cliente(conn, reserva_id), "ver")
+        return _reserva_completa(conn, reserva_id)
+
+    @app.patch("/api/reservas/{reserva_id}")
+    def cambiar_reserva(reserva_id: int, datos: ReservaDatos, s: Ses, conn: Conn):
+        modulo("reservas")
+        gestion(s)
+        cliente_id = _reserva_cliente(conn, reserva_id)
+        cambios = datos.model_dump(exclude_unset=True)
+        motivo = cambios.pop("motivo", None)
+        with db.transaccion(conn):
+            alojamientos.cambiar_reserva(conn, reserva_id, cambios, s.persona_id, motivo,
+                                         datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _reserva_completa(conn, reserva_id)
+
+    @app.post("/api/reservas/{reserva_id}/anular")
+    def anular_reserva(reserva_id: int, datos: Motivo, s: Ses, conn: Conn):
+        modulo("reservas")
+        gestion(s)
+        cliente_id = _reserva_cliente(conn, reserva_id)
+        with db.transaccion(conn):
+            alojamientos.anular_reserva(conn, reserva_id, datos.motivo, s.persona_id, datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _reserva_completa(conn, reserva_id)
 
     # --- Fit (F1, FT1): horario de clases, reservas, lista de espera y asistencia ---
     # Todo el equipo ve las clases; un monitor pasa lista en las suyas. El horario y los tipos de clase los cambia

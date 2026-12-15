@@ -2,7 +2,7 @@
 
 Programa para apartamentos turísticos, casas rurales y hostales. Familia: [Oficios](../README.md).
 
-- **Estado:** en construcción. A1 a A4 (14 y 15/12/2026) hechos **en el módulo y la base**, con pruebas: alojamiento, unidades y reservas (`alojamientos.py`), parte de viajeros (`alojamientos_parte.py`), calendarios .ics (`alojamientos_calendario.py`), limpiezas y reseña (`alojamientos_salida.py`) y demo (`alojamientos_demo.py`). El perfil, la API y la pantalla esperan a Juan ([abajo](#perfil-preparado-sin-activar-a1)). Estado de cada línea en [TERMINADO.md](../TERMINADO.md#alojamientos-apartamentos-turísticos-casas-rurales-hostales-y-pensiones).
+- **Estado:** en construcción. A1 a A4 (14 y 15/12/2026) hechos **en el módulo y la base**, con pruebas: alojamiento, unidades y reservas (`alojamientos.py`), parte de viajeros (`alojamientos_parte.py`), calendarios .ics (`alojamientos_calendario.py`), limpiezas y reseña (`alojamientos_salida.py`) y demo (`alojamientos_demo.py`). Desde el 16/12 (A1) el **perfil está activo** con API y pantalla de unidades, reservas y datos del alojamiento ([abajo](#perfil-activo-a1)); el parte, los calendarios y las limpiezas tienen pantalla en A5. Estado de cada línea en [TERMINADO.md](../TERMINADO.md#alojamientos-apartamentos-turísticos-casas-rurales-hostales-y-pensiones).
 - **Referencia del mercado:** el competidor analizado lo vende a 790 € + IVA, pago único (03/12/2026). **Nuestro precio lo fija Álvaro** en `negocio/finanzas/precios/`; esta cifra es solo orientación.
 - **Prioridad:** 4 (1 = primero).
 - **Datos sensibles:** Alta: documentos de identidad de huéspedes.
@@ -61,31 +61,13 @@ En `centros/alojamientos_salida.py` (migración 0051, 21 pruebas en `tests/centr
 ## Antes de venderlo
 Ver los requisitos de [01-por-donde-empezar.md](../../01-por-donde-empezar.md#lo-que-no-se-puede-hacer-en-una-noche-vender).
 
-## Perfil preparado, sin activar (A1)
-Este es el `perfiles/alojamientos.json` del programa de centros. **No está en la carpeta de perfiles** porque, al ponerlo, falla `test_los_demas_sectores_siguen_siendo_centros_con_sus_roles_de_siempre` (`tests/centros/test_taller_t1.py`), que solo deja al taller tener roles propios; cambiar esa prueba lo aprueba Juan (Pendiente de tu aprobación en docs/21). Con el perfil, `tests/centros/test_centros_auditoria_d6.py` ya pasaba con la demo genérica. Los roles cambian solo el nombre que se ve: Dueño (admin), Recepción y Limpieza (profesional).
+## Perfil activo (A1)
+`perfiles/alojamientos.json` del programa de centros: Dueño (admin), Recepción y Limpieza (profesional), familia de oficios, módulos `unidades` y `reservas`. Juan aprobó el 15/12 a las 23:27 añadir `alojamientos` a `OFICIOS` en `tests/centros/test_taller_t1.py` (solo eso, como R1 con `reformas`); activado el 16/12. Pruebas de la API y los permisos en `tests/centros/test_alojamientos_a1_perfil.py`.
 
-```json
-{
-  "sector": "alojamientos",
-  "nombre": "Apartamentos turísticos y casas rurales",
-  "familia": "oficios",
-  "roles": {"admin": "Dueño", "recepcion": "Recepción", "profesional": "Limpieza"},
-  "sala": {"singular": "recepción", "plural": "recepciones", "por_defecto": 1},
-  "agenda_por": "profesional",
-  "nota_precios": "Precios de los servicios inventados para la demo. Cada alojamiento pone los suyos. El precio de cada estancia se apunta en la reserva.",
-  "nota_iva": "El IVA de las estancias y de los servicios lo confirma cada alojamiento con su asesor fiscal. Desde el 1/12/2026, el alquiler de un apartamento o vivienda amueblados de 30 noches o menos (o con servicios hoteleros) va al 10 % (Ley 37/1992, arts. 20.Uno.23.º e') y 91.Uno.2.2.º): el programa todavía no lo propone por reserva (AL16).",
-  "servicios": [
-    {"nombre": "Entrega de llaves y bienvenida", "duracion_min": 15, "precio_cent": 0, "precio_ejemplo": true, "necesita_sala": false},
-    {"nombre": "Limpieza a mitad de estancia", "duracion_min": 90, "precio_cent": 4000, "precio_ejemplo": true, "necesita_sala": false},
-    {"nombre": "Cambio de ropa de cama y toallas", "duracion_min": 30, "precio_cent": 1500, "precio_ejemplo": true, "necesita_sala": false}
-  ],
-  "productos": [],
-  "campos_ficha": [
-    {"clave": "idioma", "etiqueta": "Idioma para hablarle", "tipo": "opcion", "opciones": ["Español", "Inglés", "Francés", "Alemán", "Otro"]},
-    {"clave": "contacto_preferido", "etiqueta": "Cómo prefiere que le avisemos", "tipo": "opcion", "opciones": ["Llamada", "WhatsApp", "Correo"]},
-    {"clave": "como_nos_conocio", "etiqueta": "Cómo nos conoció", "tipo": "opcion", "opciones": ["Repite", "Recomendación", "Airbnb", "Booking.com", "Vrbo", "Nuestra web", "Otro"]}
-  ],
-  "modulos": ["agenda", "clientes", "caja", "consentimientos", "unidades", "reservas"],
-  "consentimientos": ["Comunicaciones comerciales"]
-}
-```
+**Pantalla (pestaña «Reservas», solo recepción y el dueño):**
+- **Reservas:** calendario de 14 días por unidad con las reservas confirmadas (color por origen) y las noches ocupadas; la salida no cuenta como noche (RFC 5545, §3.6.1). Un hueco abre una reserva desde esa noche; la ficha de la reserva enseña los dos plazos de 24 horas del RD 933/2021, art. 6.3, el aviso de solape con un .ics importado (A3) y la historia; cambiar pide el motivo y anular también. El parte se prepara para copiarlo a mano en SES.Hospedajes: no se envía.
+- **Unidades:** alta, cambio y baja (sin borrar) por el dueño, con lo que falta del anexo I (A.4.c o B.2).
+- **Datos del alojamiento:** profesional o no (art. 5.4) y los incisos A.1 y A.2 o B.1; los cambia el dueño y el número de documento del titular (B.1.e) va cifrado y solo lo ve él.
+- **Ficha del cliente:** sus reservas.
+
+**Limpieza** no tiene Reservas, Clientes ni Caja (la API responde 403) y en «Hoy» y la agenda ve «Cita» en vez del nombre, sin teléfono ni importe. Ve los precios del catálogo, como el mecánico y el jefe de obra (visto en el repaso del 15/12, decisión de producto).

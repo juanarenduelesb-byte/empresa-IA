@@ -382,7 +382,7 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
         _demo_taller(conn, rnd, ahora, perfil, carpeta_archivos)
     if "obras" in perfil.modulos:
         _demo_reformas(conn, ahora, clientes, carpeta_archivos)
-    if "reservas" in perfil.modulos:  # alojamientos (A4, AP3): cuando se active su perfil
+    if "reservas" in perfil.modulos:  # alojamientos (A4, AP3; perfil activo desde A1, 16/12)
         from . import alojamientos_demo
 
         alojamientos_demo.crear(conn, ahora, clientes)

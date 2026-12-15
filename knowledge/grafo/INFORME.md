@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 6673 nodos: seccion 5784, documento 492, fuente 153, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 10656 relaciones: 60 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 296 AMBIGUAS (para revisar).
+- 6674 nodos: seccion 5785, documento 492, fuente 153, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 10658 relaciones: 60 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 296 AMBIGUAS (para revisar).
 - 14 comunidades de temas.
 
 ## Nodos centrales
@@ -31,7 +31,7 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
 - **Registro de fuentes** · intermediación 0.128 · une la comunidad 1 con 0, 2, 3, 5, 6, 7
-- **Trabajo nocturno de Claude** · intermediación 0.081 · une la comunidad 2 con 0, 1, 3, 5, 6, 7
+- **Trabajo nocturno de Claude** · intermediación 0.082 · une la comunidad 2 con 0, 1, 3, 5, 6, 7
 - **Registro de decisiones** · intermediación 0.06 · une la comunidad 0 con 1, 2, 3, 5, 6, 7
 - **Habilidades de los agentes** · intermediación 0.04 · une la comunidad 3 con 0, 1, 2, 4, 5, 6
 - **L2 (puerta técnica)** · intermediación 0.015 · une la comunidad 12 con 0, 1, 2, 3, 5, 6
@@ -39,7 +39,7 @@ Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 - **Índice del conocimiento de Varios** · intermediación 0.014 · une la comunidad 10 con 0, 1, 2, 3, 5, 6
 - **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.013 · une la comunidad 0 con 1, 2, 3, 5, 6, 7
 - **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.012 · une la comunidad 8 con 0, 1, 2, 3, 6, 7
-- **Estudios** · intermediación 0.011 · une la comunidad 13 con 0, 1, 2, 3, 5, 6
+- **Estudios** · intermediación 0.012 · une la comunidad 13 con 0, 1, 2, 3, 5, 6
 
 ## Conexiones sorprendentes
 
@@ -72,7 +72,7 @@ Cohesión 0.16 · 86 nodos: Trabajo nocturno de Claude; Programa de Clínicas y 
 
 ### 3 · claude/habilidades · CEO digital y Habilidades de los agentes
 
-Cohesión 0.06 · 82 nodos: CEO digital; Habilidades de los agentes; Jefe comercial; Arquitecto de procesos; Arquitecto de procesos; Éxito de cliente; CEO digital; Plan y seguimiento (y 74 más)
+Cohesión 0.06 · 82 nodos: CEO digital; Habilidades de los agentes; Jefe comercial; Arquitecto de procesos; Éxito de cliente; Arquitecto de procesos; CEO digital; Plan y seguimiento (y 74 más)
 
 ### 4 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
@@ -140,7 +140,7 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 - **¿Por qué «Registro de fuentes» conecta la comunidad 1 con las comunidades 0, 2, 3, 5?**
   _Intermediación alta (0.128): es un puente entre temas._
 - **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 2 con las comunidades 0, 1, 3, 5?**
-  _Intermediación alta (0.081): es un puente entre temas._
+  _Intermediación alta (0.082): es un puente entre temas._
 - **¿Por qué «Registro de decisiones» conecta la comunidad 0 con las comunidades 1, 2, 3, 5?**
   _Intermediación alta (0.06): es un puente entre temas._
 - **¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.**

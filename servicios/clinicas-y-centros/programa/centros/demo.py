@@ -381,7 +381,7 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
     if "vehiculos" in perfil.modulos:
         _demo_taller(conn, rnd, ahora, perfil, carpeta_archivos)
     if "obras" in perfil.modulos:
-        _demo_reformas(conn, ahora, clientes)
+        _demo_reformas(conn, ahora, clientes, carpeta_archivos)
     if "reservas" in perfil.modulos:  # alojamientos (A4, AP3): cuando se active su perfil
         from . import alojamientos_demo
 
@@ -478,7 +478,8 @@ PRESUPUESTOS_DEMO = {
 }
 
 
-def _demo_reformas(conn: sqlite3.Connection, ahora: datetime, clientes: list[int]) -> None:
+def _demo_reformas(conn: sqlite3.Connection, ahora: datetime, clientes: list[int],
+                   carpeta_archivos: Path | None = None) -> None:
     """Reformas (R1): banco de precios y obras inventados, en todos los estados y tipos. Direcciones inventadas."""
     from . import banco_precios, facturacion, obras
 
@@ -520,6 +521,104 @@ def _demo_reformas(conn: sqlite3.Connection, ahora: datetime, clientes: list[int
             obras.cambiar_estado(conn, oid, paso, oficina, nota=nota if paso in ("parada", "anulada") else None,
                                  fecha=dia.isoformat(), hoy=dia, momento=momento)
     _demo_certificaciones(conn, ahora, oficina)
+    _demo_partes_pedidos(conn, ahora, oficina, jefes, carpeta_archivos)
+
+
+# R4: partes de trabajo de la demo: obra, días antes de hoy, lo hecho, incidencias, horas (operario o None para el
+# jefe de obra, décimas, código de la partida o None) y cómo se cierra («firma», un motivo sin firma, o None: abierto).
+# Operarios y nombres inventados.
+PARTES_DEMO = [
+    ("Pintura del piso alquilado", 39, "Protección de suelos y lijado del salón", None,
+     [(None, 80, "PIN-001"), ("Operario Inventado Uno", 80, "PIN-001")], "firma"),
+    ("Pintura del piso alquilado", 38, "Primera mano en salón y dormitorios", None,
+     [(None, 75, "PIN-001"), ("Operario Inventado Uno", 80, "PIN-001")], "firma"),
+    ("Pintura del piso alquilado", 23, "Techos y repaso final", "Una mancha de humedad en el techo del dormitorio",
+     [(None, 60, "PIN-002")], "La inquilina no estaba; firma el próximo día"),
+    ("Reforma de local comercial", 24, "Replanteo y tabique del almacén", None,
+     [(None, 80, "ALB-001"), ("Oficial Inventado Dos", 80, "ALB-001")], "firma"),
+    ("Reforma de local comercial", 5, "Rozas para la instalación eléctrica", "Se para la obra: falta la licencia",
+     [("Electricista Inventado Tres", 40, "ELE-001")], "firma"),
+    ("Reforma de baño", 10, "Desmontado de sanitarios y picado del alicatado", None,
+     [(None, 80, "DEM-001"), ("Operario Inventado Uno", 80, "DEM-003")], "firma"),
+    ("Reforma de baño", 9, "Retirada de escombros y picado del suelo", "Tubería de plomo detrás del lavabo",
+     [(None, 80, "DEM-002"), ("Operario Inventado Uno", 75, None)], "firma"),
+    ("Reforma de baño", 0, "Fontanería: tomas de agua nuevas", None,
+     [(None, 40, "FON-001")], None),
+]
+PROVEEDORES_DEMO = [("Almacén de Materiales Inventado SL", "B33333333", "600000301"),
+                    ("Cerámicas Ejemplo SL", "B44444444", "600000302"),
+                    ("Electricidad Ficticia SL", "B55555555", "600000303")]
+# R4: pedidos de la demo: obra, proveedor, días antes de hoy, líneas (qué, unidad, cantidad, código de la partida),
+# recepción (días antes de hoy, albarán, lo recibido por línea o None: todo, nota) y factura (número y coste sin IVA
+# por línea), o None. Precios inventados.
+PEDIDOS_DEMO = [
+    ("Reforma de local comercial", 0, 25, [("Placa de yeso laminado 13 mm", "ud", 14, "ALB-001"),
+                                           ("Perfil metálico 48 mm", "ud", 20, "ALB-001")],
+     (24, "ALB-2027-0102", None, None), ("FA-0451", [890, 210])),
+    ("Reforma de local comercial", 2, 26, [("Cable 2,5 mm² 100 m", "rollo", 3, "ELE-001"),
+                                           ("Caja de mecanismos", "ud", 20, "ELE-002")],
+     (24, "EF-7781", {2: 15}, "Faltan 5 cajas: llegan con el siguiente pedido"), ("EF-F-2201", [5600, 95])),
+    ("Reforma de baño", 1, 8, [("Azulejo blanco 20×30", "m²", 22, "ALI-001"), ("Cemento cola gris 25 kg", "saco", 8,
+                                                                               None)],
+     (6, "CE-3310", None, None), None),
+    ("Reforma de baño", 0, 1, [("Tubo multicapa 16 mm", "m", 25, "FON-001"), ("Llave de corte", "ud", 3, "FON-001")],
+     None, None),
+]
+
+
+def _demo_partes_pedidos(conn: sqlite3.Connection, ahora: datetime, oficina: int, jefes: list[int],
+                         carpeta_archivos: Path | None) -> None:
+    """R4: partes de trabajo con horas, alguna foto (si hay carpeta) y la firma del cliente, y pedidos a proveedores
+    en todos los estados. Todo inventado."""
+    from . import partes_obra as pa
+    from . import pedidos_obra as pe
+    from . import recambios_taller
+
+    hoy = ahora.date()
+
+    def partida(oid, codigo):
+        if not codigo:
+            return None
+        return next((x["id"] for x in pa.lineas_aceptadas(conn, oid) if x["codigo"] == codigo), None)
+
+    for k, (nombre, dias, trabajo, incidencias, horas, cierre) in enumerate(PARTES_DEMO):
+        o = conn.execute("SELECT * FROM obra WHERE nombre = ?", (nombre,)).fetchone()
+        dia = hoy - timedelta(days=dias)
+        momento = datetime.combine(dia, datetime.min.time()).replace(hour=18)
+        jefe = o["jefe_id"] or jefes[0]
+        pid = pa.crear(conn, o["id"], jefe, trabajo, dia.isoformat(), incidencias, hoy=dia, momento=momento)
+        for operario, dec, codigo in horas:
+            pa.anadir_horas(conn, pid, dec, persona_id=jefe if operario is None else None, operario=operario,
+                            linea_id=partida(o["id"], codigo))
+        if carpeta_archivos is not None and k % 2 == 0:
+            pa.anadir_foto(conn, carpeta_archivos, pid, _b64(foto_demo(300 + k, 3)), jefe, nota="Cómo queda hoy",
+                           momento=momento)
+        if cierre == "firma":
+            cliente = conn.execute("SELECT TRIM(nombre || ' ' || IFNULL(apellidos, '')) FROM cliente WHERE id = ?",
+                                   (o["cliente_id"],)).fetchone()[0]
+            pa.cerrar(conn, pid, jefe, _b64(firma_demo(400 + k)), cliente, momento=momento)
+        elif cierre:
+            pa.cerrar(conn, pid, jefe, sin_firma_motivo=cierre, momento=momento)
+    proveedores = [recambios_taller.crear_proveedor(conn, n, oficina, nif=nif, telefono=tel,
+                                                    momento=ahora - timedelta(days=60))
+                   for n, nif, tel in PROVEEDORES_DEMO]
+    for nombre, prov, dias, lineas, recepcion, factura in PEDIDOS_DEMO:
+        o = conn.execute("SELECT * FROM obra WHERE nombre = ?", (nombre,)).fetchone()
+        jefe = o["jefe_id"] or jefes[0]
+        cuando = datetime.combine(hoy - timedelta(days=dias), datetime.min.time()).replace(hour=8)
+        pid = pe.pedir(conn, o["id"], proveedores[prov], jefe,
+                       [{"descripcion": d, "unidad": u, "cantidad_mil": c * 1000, "linea_id": partida(o["id"], cod)}
+                        for d, u, c, cod in lineas], entrega="obra",
+                       entrega_prevista=(cuando.date() + timedelta(days=2)).isoformat(), momento=cuando)
+        if recepcion:
+            d_rec, albaran, recibido, nota = recepcion
+            llega = datetime.combine(hoy - timedelta(days=d_rec), datetime.min.time()).replace(hour=10)
+            pe.recibir(conn, pid, jefe, albaran, {n: v * 1000 for n, v in recibido.items()} if recibido else None,
+                       nota, momento=llega)
+            if factura:
+                numero, costes = factura
+                pe.apuntar_factura(conn, pid, oficina, numero, llega.date().isoformat(),
+                                   {i: c for i, c in enumerate(costes, start=1)}, momento=llega.replace(hour=17))
 
 
 # R3: certificaciones de la demo, por orden de fecha (la serie de la caja no va hacia atrás): nombre de la obra, días

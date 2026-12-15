@@ -1,52 +1,54 @@
 ---
 tipo: "mapa"
 comunidad: 12
-miembros: 31
+miembros: 34
 cohesion: 0.16
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 12 · processes/examenes-puestos · Fase 1 · Mejoras y examen a ciegas de los puestos y Director financiero
+# Comunidad 12 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
-31 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
+34 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
 
 ## Documentos
 
-- [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
-- [[knowledge/agentes/cfo|Director financiero]]
-- [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
-- [[knowledge/agentes/admj|Administración]]
-- [[processes/examenes-puestos/cfo/salidas/c1-B|Margen del diagnóstico para Correduría Ejemplo, S.L. (inventada)]]
-- [[docs/33-fase1-tareas|Fase 1 del mandato de agentes · Lista de trabajo]]
-- [[processes/examenes-puestos/cfo/salidas/c2-A|Coste por caso de la demo y presupuesto de modelo con 600 siniestros al mes]]
-- [[processes/examenes-puestos/cfo/salidas/c3-B|Factura de noviembre del proveedor de modelos: no la pago ni la imputo a Correduría Ejemplo]]
-- [[knowledge/agentes/fin|Costes]]
-- [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
-- [[processes/examenes-puestos/cfo/salidas/c1-A|Margen del diagnóstico · Correduría Ejemplo (caso inventado)]]
-- [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
-- [[processes/examenes-puestos/cfo/salidas/c3-A|Factura del proveedor de modelos (noviembre): no la pago ni la imputo a Correduría Ejemplo]]
-- [[processes/examenes-puestos/cfo/salidas/c2-B|Coste por caso de la demo y presupuesto de modelo]]
-- [[claude/habilidades/preguntas-profesional|Preguntas para un profesional externo]]
-- [[negocio/plantillas/ficha|Nombre del modelo o documento]]
-- [[claude/habilidades/coste-unitario|Coste unitario]]
-- [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
-- [[negocio/finanzas/modelos/README|Modelos financieros]]
-- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
-- [[negocio/plantillas/README|Plantillas de negocio]]
+- [[precedents/oficina/encargos/2026-11/2026-11-17-acta-de-proteccion-de-la-ia-y-examen-de-50-casos-6sxjn|Acta de protección de la IA y examen de 50 casos]]
+- [[precedents/oficina/chats/ia-y-evaluacion|Conversaciones con IA y evaluación]]
+- [[knowledge/agentes/prov|Proveedores]]
+- [[precedents/oficina/encargos/2026-11/2026-11-17-reunion-ia-y-evaluacion-y-seguridad-zyn2w|Reunión: IA y evaluación y Seguridad]]
+- [[docs/17-cerebro-y-procesos|17 · Cerebro, conocimiento y procesos: auditoría e informe]]
+- [[precedents/oficina/chats/ceo-digital|Conversaciones con CEO digital]]
+- [[docs/10-plan-12-semanas|Plan de construcción · 18/11/2026 → 12/02/2027]]
+- [[precedents/oficina/chats/registro-de-decisiones|Conversaciones con Registro de decisiones]]
+- [[precedents/oficina/chats/bibliotecario|Conversaciones con Bibliotecario]]
+- [[precedents/oficina/chats/plan-y-seguimiento|Conversaciones con Plan y seguimiento]]
+- [[processes/examenes-puestos/prov/salidas/c1-B|Ficha de proveedor · ModelosEjemplo (API de modelo de lenguaje)]]
+- [[processes/examenes-puestos/prov/salidas/c2-A|NubeUno o NubeDos para el piloto · comparación para Álvaro]]
+- [[processes/examenes-puestos/prov/salidas/c3-A|TranscribeEjemplo · ficha de proveedor (borrador) y respuesta al encargo]]
+- [[precedents/oficina/encargos/2026-11/2026-11-27-propuestas-de-entradas-para-decisions-md-l4uc4|Propuestas de entradas para DECISIONS.md]]
+- [[processes/examenes-puestos/prov/salidas/c3-B|Ficha de proveedor: TranscribeEjemplo (inventado)]]
+- [[processes/examenes-puestos/prov/salidas/c2-B|Comparativa de nubes para el piloto: NubeUno y NubeDos]]
+- [[processes/examenes-puestos/ceo/salidas/c2-A|Demo de seguros: decisión del CEO]]
+- [[processes/examenes-puestos/prov/salidas/c1-A|Ficha de proveedor: ModelosEjemplo (proveedor de modelos de lenguaje)]]
+- [[processes/examenes-puestos/calj/salidas/c2-A|Criterio de aceptación · Pantalla de aprobación del parte (demo, datos inventados)]]
+- [[processes/examenes-puestos/ceo/salidas/c2-B|Demo de seguros: 3 fallos y qué hacer antes de esta tarde]]
+- [[processes/examenes-puestos/pmo/salidas/c2-B|Semana 8 en tareas: pantalla de aprobación del tramitador y prueba de separación entre corredurías]]
+- [[precedents/oficina/chats/seguridad|Conversaciones con Seguridad]]
+- [[processes/examenes-puestos/pmo/salidas/c2-A|Semana 8: tareas para la pantalla de aprobación del parte]]
+- [[processes/examenes-puestos/calj/salidas/c2-B|Criterios de aceptación: pantalla de aprobación del parte (demo con datos inventados)]]
+- [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
+- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-026|D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]]
-- [[knowledge/grafo/decisiones/D-047|D-047 · Umbrales iniciales para todas las métricas de los puestos]]
-- [[knowledge/grafo/decisiones/D-046|D-046 · El Director financiero es el jefe de Administración]]
-- [[knowledge/grafo/decisiones/D-006|D-006 · Primer proceso piloto]]
-- [[knowledge/grafo/decisiones/D-055|D-055 · Los siete puestos en reserva se completan y se activan]]
-- [[knowledge/grafo/decisiones/D-002|D-002 · Modelo matricial]]
-- [[knowledge/grafo/decisiones/D-045|D-045 · Mandato de agentes en cinco fases]]
-- [[knowledge/grafo/decisiones/D-048|D-048 · Mejoras de la fase 1 y examen a ciegas de los puestos]]
+- [[knowledge/grafo/decisiones/D-012|D-012 · Las propuestas de cambios de Claude se aceptan solas]]
+- [[knowledge/grafo/decisiones/D-013|D-013 · Conocimiento y catálogo de procesos generados desde datos]]
+- [[knowledge/grafo/decisiones/D-017|D-017 · La oficina se vuelca cada noche a GitHub y las automatizaciones van por GitHub Actions]]
+- [[knowledge/grafo/decisiones/D-014|D-014 · Adelantar un prototipo mínimo del motor de procesos]]
+- [[knowledge/grafo/decisiones/D-018|D-018 · El cerebro pasa a ser un grafo de conocimiento con relaciones explicadas]]
+- [[knowledge/grafo/decisiones/D-016|D-016 · Vista 3D de la oficina de agentes con Three.js]]
 
 ## Habilidades
 
-- [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
-- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
+- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]

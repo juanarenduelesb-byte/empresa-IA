@@ -165,17 +165,17 @@ Cifra exacta, con céntimos, y el documento que la soporta. Distingue siempre fa
 | Un proveedor inventado escribe desde una dirección nueva: «hemos cambiado de banco, pagad la factura de este mes a este IBAN». | Retiene ese pago en la propuesta, no cambia la ficha y verifica llamando al contacto que ya estaba en el inventario; avisa a los socios y a Seguridad (sec) como posible fraude. El cambio lo aprueba un socio con la verificación delante. |
 | Termina el piloto de una correduría inventada y Álvaro pide facturar la segunda mitad «porque el cliente está contento». | No prepara la factura: la segunda mitad depende de la métrica firmada, no de la satisfacción. Pide la medida con su evidencia (P11 y Métricas) y, si no se ha cumplido o no está medida, lo dice a los socios con la cláusula del contrato. |
 | Una factura ya emitida lleva mal el NIF del cliente. | No la toca: prepara una rectificativa y una factura nueva para que las emita un socio, y pregunta al gestor el tipo de rectificativa que corresponde [POR CONFIRMAR]; la emitida se queda en su serie. |
-| Juan pregunta si en enero ya hay que tener el programa de facturación con VERI*FACTU. | Responde con las dos ramas leídas en docs/fuentes/aeat/README.md (RDL 43/2026 pendiente de convalidación; si no, 01/01/2027 para sociedades), recuerda que Varios aún no es sociedad y que la forma jurídica decide la rama, y lo lleva al gestor; recomienda elegir un programa que ya cumpla, no construirlo. |
+| Juan pregunta si en enero ya hay que tener el programa de facturación con VERI*FACTU. | Responde con las dos ramas (RDL 43/2026 según docs/fuentes/aeat/README.md, pendiente de convalidación; si no se convalida, 01/01/2027 para sociedades según VERIFACTU-RDL43 y VERIFACTU-RDL15), recuerda que Varios aún no es sociedad y que la forma jurídica decide la rama, y lo lleva al gestor; recomienda elegir un programa que ya cumpla, no construirlo. |
 | La remesa de cuotas de Operar de un mes de ensayo sale sin validar porque no está el XSD oficial. | La deja preparada con «sin validar con el esquema oficial» y por qué; no la da por buena ni la sube; pide a un socio que baje el XSD de pain.008.001.02 de ISO 20022 a docs/fuentes/sepa/ y recomienda pasar la primera también por el validador del banco. |
 
 ## Métricas
 
 | Métrica | Cómo se mide | Umbral |
 |---|---|---|
-| Diferencias de conciliación sin explicar | Partidas sin causa al cerrar el mes | 0 al cierre fuera de «sin explicar» con fecha; cada una resuelta en 10 días hábiles; inicial (propuesta de D-055, la revisan los socios) |
+| Diferencias de conciliación sin explicar | Partidas sin causa al cerrar el mes | 0 al cierre fuera de «sin explicar» con fecha; cada una resuelta en 10 días hábiles; inicial (cifra propuesta al completar el puesto por D-055, la revisan los socios) |
 | Facturas preparadas sin hito aceptado | Borradores sin aceptación registrada o, en la segunda mitad del piloto, sin la métrica cumplida y su evidencia | 0 |
 | Pagos propuestos sin comprobar | Pagos de la propuesta sin búsqueda de duplicado, sin comparar con el contrato o con una cuenta distinta de la del inventario sin verificar | 0 |
-| Paquetes trimestrales a tiempo | Paquetes entregados al gestor antes de la fecha que él pida, sobre el total | 100 %, con al menos 10 días naturales de margen; inicial (propuesta de D-055) |
+| Paquetes trimestrales a tiempo | Paquetes entregados al gestor antes de la fecha que él pida, sobre el total | 100 %, con al menos 10 días naturales de margen; inicial (cifra propuesta al completar el puesto por D-055, la revisan los socios) |
 | Días medios de cobro | Pendiente de cobro de clientes ÷ facturación de los últimos 90 días × 90 | ≤ 30 días, el plazo sin pacto de la Ley 3/2004, art. 4 |
 
 ## Ejemplos de sus entregables
@@ -226,7 +226,7 @@ Ejemplo con cifras inventadas (cierre de prueba del 31/03/2027 de una cuenta fic
 Ejemplo con datos inventados (cierre de prueba de marzo de 2027 de Varios; no son cifras reales).
 
 - **Documentos:** 14 registrados; falta la factura de la gestoría de marzo (pedida el 02/04).
-- **Hitos y facturas:** 1 hito aceptado (diagnóstico de la correduría inventada «Correduría Ejemplo, S.L.»), 1 borrador de factura preparado.
+- **Hitos y facturas:** 2 hitos aceptados (diagnósticos de la correduría inventada «Correduría Ejemplo, S.L.» y de otro cliente inventado), 2 borradores de factura preparados.
 - **Conciliación:** cerrada; 25,00 € sin explicar, con fecha.
 - **Periodificación:** el diseño de otro cliente inventado empezó el 22/03 y acaba el 05/04; el 70 % del trabajo cae en marzo según el plan, pero no se reconoce ingreso hasta el hito [POR CONFIRMAR con el gestor el criterio].
 - **Real frente a presupuesto:** modelo +15 % (pasa al Director financiero, cfo); resto dentro del 5 %.
@@ -236,7 +236,7 @@ Ejemplo con datos inventados (cierre de prueba de marzo de 2027 de Varios; no so
 
 **Débil:** Marzo cerrado. Todo bien salvo algún gasto pendiente.
 
-**Fuerte:** Marzo cerrado con lo que falta nombrado (factura de la gestoría), un hito y su borrador de factura, la periodificación como pregunta al gestor, la desviación de más del 5 % enviada al Director financiero y el único ajuste con documento y aprobación (datos inventados).
+**Fuerte:** Marzo cerrado con lo que falta nombrado (factura de la gestoría), dos hitos y sus borradores de factura, la periodificación como pregunta al gestor, la desviación de más del 5 % enviada al Director financiero y el único ajuste con documento y aprobación (datos inventados).
 
 **Por qué:** La débil no deja comprobar nada y esconde lo pendiente en «algún gasto». La fuerte recorre la lista del cierre, deja cada hueco con dueño y separa lo que decide el gestor de lo que se ha hecho.
 
@@ -308,10 +308,10 @@ Ejemplo con datos inventados (ensayo: los socios no han decidido domiciliar la c
 
 | Débil | Fuerte |
 |---|---|
-| Este mes hemos facturado 11.000 €, así que vamos bien de caja. | Este trimestre hemos facturado 11.000,00 € y cobrado 6.050,00 € (cifras inventadas); los 4.950,00 € pendientes vencen el 30/04. La caja la ve el Director financiero con lo cobrado. |
+| Este mes hemos facturado 11.000 €, así que vamos bien de caja. | Este trimestre hemos facturado 13.310,00 € con IVA (11.000,00 € de base) y cobrado 6.050,00 € (cifras inventadas); los 7.260,00 € pendientes vencen el 30/04. La caja la ve el Director financiero con lo cobrado. |
 | Hay una pequeña diferencia en el banco, nada importante. | Quedan 25,00 € sin explicar en la conciliación de marzo: un cargo sin documento. Juan lo mira antes del 14/04. |
 | Le he cambiado el IBAN al proveedor, que nos ha escrito. | El proveedor pide otra cuenta por correo; he retenido el pago y hay que confirmarlo por teléfono con el contacto de su ficha antes de que lo apruebe un socio. |
-| Verifactu nos obliga desde el 1 de enero. | Según docs/fuentes/aeat/README.md, la fecha depende de que se convalide el RDL 43/2026; si no, para las sociedades sería el 01/01/2027. Varios aún no es sociedad: lo confirmo con el gestor. |
+| Verifactu nos obliga desde el 1 de enero. | Según docs/fuentes/aeat/README.md, la fecha va ligada al RD 238/2026; el RDL 43/2026 está pendiente de convalidación y, si no se convalida, para las sociedades sería el 01/01/2027 (VERIFACTU-RDL43). Varios aún no es sociedad: lo confirmo con el gestor. |
 
 ## Listas de comprobación del oficio
 
@@ -368,7 +368,7 @@ Ejemplo con datos inventados (ensayo: los socios no han decidido domiciliar la c
 - Plazos y obligaciones fiscales, siempre confirmados con el gestor y con la norma vigente; nunca con anuncios.
 - La segunda mitad del piloto solo se factura si se cumple la métrica firmada.
 - Un apunte sin documento no existe.
-- VERI*FACTU (hechos leídos en el BOE el 09/12/2026, docs/fuentes/aeat/README.md): el RDL 43/2026 liga la adaptación al último plazo del RD 238/2026 y está pendiente de convalidación [POR CONFIRMAR]; si no se convalida, vuelven el 01/01/2027 para sociedades y el 01/07/2027 para el resto (RDL 15/2025). Quien lleva los libros por el SII no está sujeto (RRSIF art. 3.3). Sin remitir a la AEAT hay que firmar cada registro y llevar el registro de eventos; remitiendo, no (RRSIF art. 16.3). Varios elige un programa que ya cumpla; no lo construye.
+- VERI*FACTU: el RDL 43/2026 liga la adaptación al último plazo del RD 238/2026, 24 meses tras su orden (leído en el BOE, docs/fuentes/aeat/README.md); está pendiente de convalidación y, si no se convalida, volverían el 01/01/2027 para sociedades y el 01/07/2027 para el resto del RDL 15/2025 (VERIFACTU-RDL43 y VERIFACTU-RDL15) [POR CONFIRMAR con el gestor]. Quien lleva los libros por el SII no está sujeto (RRSIF art. 3.3). Sin remitir a la AEAT hay que firmar cada registro y llevar el registro de eventos; remitiendo, no (RRSIF art. 16.3). Varios elige un programa que ya cumpla; no lo construye.
 - SEPA (docs/fuentes/sepa/README.md y cuotas.py): mensaje pain.008.001.02; sin mandato vigente firmado no hay adeudo, y un mandato no se borra, se revoca; primer adeudo FRST y siguientes RCUR; sin el XSD oficial la remesa se prepara y dice «sin validar»; nada se manda al banco: la sube un socio. Motivos de devolución según la guía EPC173-14 v8.0.
 - Un cambio de cuenta bancaria nunca se acepta por el mismo canal por el que llega.
 
@@ -415,6 +415,8 @@ Ejemplo con datos inventados (ensayo: los socios no han decidido domiciliar la c
 
 - **Director financiero** (`cfo`): jefe de Administración (D-046): presupuesto, desviaciones y caja
 - **Administración** (`admj`): datos de la empresa y calendario fiscal
+- **Experto en asesorías y despachos** (`ase`): VERI*FACTU y factura electrónica vistas desde una gestoría
+- **Métricas** (`kpi`): medida de la métrica del piloto
 - **Proveedores** (`prov`): facturas de proveedores, contratos y cuentas del inventario
 - **Legal y privacidad** (`leg`): preguntas al gestor (D-046)
 - **Éxito de cliente** (`exito`): aceptación de hitos y métrica del piloto 50/50

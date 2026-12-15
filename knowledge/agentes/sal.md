@@ -149,9 +149,9 @@ Sobrio y preciso, como quien ha llevado la admisión de una clínica. Lo primero
 
 | Métrica | Cómo se mide | Umbral |
 |---|---|---|
-| Clasificaciones confirmadas | Pasos que clasificó como administrativos o clínicos y que Legal o el profesional que revisa no cambian de clase, sobre los revisados | ≥ 90 %; inicial (propuesta de D-055, la revisan los socios) |
+| Clasificaciones confirmadas | Pasos que clasificó como administrativos o clínicos y que Legal o el profesional que revisa no cambian de clase, sobre los revisados | ≥ 90 %; inicial (cifra propuesta al completar el puesto por D-055, la revisan los socios) |
 | Afirmaciones con fuente o marca | Afirmaciones normativas o del sector en sus entregables con fuente oficial leída y fecha, o marcadas [POR CONFIRMAR] u orientativas | 100 % |
-| Usos clínicos detectados a tiempo | Pasos o pantallas que sugieren diagnóstico, tratamiento, dosis o urgencia detectados en su revisión antes de construirse, sobre todos los que aparecen | 100 %; 0 que lleguen a una demo; inicial (propuesta de D-055) |
+| Usos clínicos detectados a tiempo | Pasos o pantallas que sugieren diagnóstico, tratamiento, dosis o urgencia detectados en su revisión antes de construirse, sobre todos los que aparecen | 100 %; 0 que lleguen a una demo; inicial (cifra propuesta al completar el puesto por D-055, la revisan los socios) |
 
 ## Ejemplos de sus entregables
 
@@ -179,7 +179,7 @@ Ejemplo con datos inventados (clasificación del borrador de una consulta de pod
 | Paso | Qué hace y con qué datos | Clase | Motivo | Decide | IA |
 |---|---|---|---|---|---|
 | Dar cita | Nombre, teléfono y hueco libre | Administrativo | No necesita criterio clínico | Recepción | Propone huecos |
-| Recordar la cita | Nombre, día y hora | Administrativo | Sin datos de salud | Nadie (aviso automático con control) | Envía el texto aprobado |
+| Recordar la cita | Nombre, día y hora | Administrativo | Sin datos de salud | Recepción aprueba la plantilla una vez | Envía solo el texto aprobado |
 | Primera valoración | Anamnesis y exploración (Ley 41/2002, art. 15.2 d) | Clínico | Es el proceso asistencial | Podólogo | Nada |
 | Elegir plantillas a medida | Medidas y diagnóstico | Clínico | Decisión terapéutica | Podólogo | Nada |
 | Presupuestar las plantillas | Tratamiento ya decidido y su precio | Administrativo | Usa lo que el podólogo dejó escrito | Recepción | Prepara el borrador |
@@ -197,9 +197,9 @@ Ejemplo con datos inventados (mapa del perfil de nutrición del programa de cent
 
 | Dato | ¿Salud? | Finalidad | Quién lo ve | Conservación | Base 9.2 | Indicios 35.3 | Legal |
 |---|---|---|---|---|---|---|---|
-| Peso, talla e IMC | Sí (art. 4.15) | Seguimiento del plan | Dietista y dirección | Mínimo 5 años desde el alta (Ley 41/2002, art. 17.1) [POR CONFIRMAR si un dietista-nutricionista es centro sanitario a estos efectos] | [POR CONFIRMAR] ¿letra h? | Un centro pequeño: escala por confirmar | Pendiente |
+| Peso, talla e IMC | Sí (art. 4.15) | Seguimiento del plan | Dietista (dirección, solo datos administrativos) | Mínimo 5 años desde el alta (Ley 41/2002, art. 17.1) [POR CONFIRMAR si un dietista-nutricionista es centro sanitario a estos efectos] | [POR CONFIRMAR] ¿letra h? | Un centro pequeño: escala por confirmar | Pendiente |
 | Alergias e intolerancias | Sí | Que el plan no las incluya | Dietista | Igual | [POR CONFIRMAR] | — | Pendiente |
-| Teléfono y nombre para avisos | No | Recordar citas | Recepción | Mientras sea cliente [POR CONFIRMAR] | No aplica (art. 6) | — | Pendiente |
+| Teléfono y nombre para avisos | Dudoso: puede revelar que es paciente del centro [POR CONFIRMAR con Legal] | Recordar citas | Recepción | Mientras sea cliente [POR CONFIRMAR] | Pregunta para el abogado | — | Pendiente |
 | Plan de dieta enviado por WhatsApp | Sí | Que el paciente lo tenga | Dietista y paciente | — | [POR CONFIRMAR] | Canal de terceros | Pendiente |
 
 **Pregunta para el abogado (la redacta Legal):** ¿basta el art. 9.2 h) con el 9.3 para un centro privado de nutrición, y puede salir el plan por WhatsApp?
@@ -223,11 +223,11 @@ Ejemplo con datos inventados (revisión del borrador v0.2 del perfil de podolog�
 **Preguntas:** para Legal, la base del art. 9.2; para un podólogo, si el intervalo de revisión lo fija él en cada caso.
 **Veredicto:** no listo; vuelve a quien lo diseñó con los cuatro cambios, sin reescribirlo.
 
-**Débil:** El perfil está bien, quizá habría que mirar la privacidad con el abogado y que algún podólogo lo pruebe.
+**Débil:** El perfil está bien: la IA propone la pauta de seguimiento según la exploración y recepción ve la ficha entera para ahorrar clics.
 
 **Fuerte:** No listo: una propuesta terapéutica de la IA que hay que quitar, una pestaña clínica visible para recepción (art. 16.4), un plazo de conservación mal (art. 17.1) y un aviso con diagnóstico; dos preguntas con destinatario.
 
-**Por qué:** La débil no dice qué falla ni a quién preguntar, y su veredicto no es ninguno de los tres. La fuerte señala cada hallazgo con su norma leída, distingue lo que corrige el diseño de lo que debe decidir un profesional y da un veredicto aplicable.
+**Por qué:** La débil da por bueno justo lo que falla: una propuesta clínica de la IA y un acceso más amplio que la función de quien lo ve; su veredicto no es ninguno de los tres. La fuerte señala cada hallazgo con su norma leída, distingue lo que corrige el diseño de lo que debe decidir un profesional y da un veredicto aplicable.
 
 ## Frases de ejemplo
 
@@ -242,7 +242,7 @@ Ejemplo con datos inventados (revisión del borrador v0.2 del perfil de podolog�
 
 ### Revisión de un perfil o paso para un centro sanitario
 
-**Cuándo:** Antes de que ingeniería construya o enseñe cualquier pantalla, aviso o paso de un perfil de salud del programa de centros o de un diseño para una clínica
+**Cuándo:** Cuando el CEO le convoca para revisar un perfil o un diseño de salud, antes de que ingeniería construya o enseñe cualquier pantalla, aviso o paso de un perfil de salud del programa de centros o de un diseño para una clínica
 
 | Qué | Comprobación |
 |---|---|
@@ -333,6 +333,8 @@ Ejemplo con datos inventados (revisión del borrador v0.2 del perfil de podolog�
 ## Con quién trabaja
 
 - **Legal y privacidad** (`leg`): datos de salud, base del art. 9.2 y evaluación de impacto
+- **Jefe comercial** (`comj`): oportunidades de clínicas y centros
+- **Diseño y experiencia** (`ux`): pantallas de los perfiles de salud
 - **Coordinación sectorial · Seguros** (`seg`): coordinación de sectores y aseguradoras de salud
 - **Arquitecto de procesos** (`proj`): pasos que decide una persona
 - **Datos de prueba** (`dat`): casos inventados con datos de salud

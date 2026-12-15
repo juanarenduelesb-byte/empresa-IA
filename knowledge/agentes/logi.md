@@ -150,7 +150,7 @@ Habla en envíos, incidencias y plazos: cuántos al mes, de qué tipo y qué rel
 
 | Métrica | Cómo se mide | Umbral |
 |---|---|---|
-| Excepciones con frecuencia y plazo | Filas del catálogo con frecuencia y su origen y, si corre un plazo, con su artículo leído, sobre todas las filas | ≥ 90 % tras dos entrevistas; inicial (propuesta de D-055, la revisan los socios) |
+| Excepciones con frecuencia y plazo | Filas del catálogo con frecuencia y su origen y, si corre un plazo, con su artículo leído, sobre todas las filas | ≥ 90 % tras dos entrevistas; inicial (cifra propuesta al completar el puesto por D-055, la revisan los socios) |
 | Cargos y reclamaciones en una persona | Pasos del TO-BE que reclaman, penalizan, descuentan o pagan a un tercero y quedan a cargo de una persona, sobre todos esos pasos | 100 % |
 | Plazos bien contados | Plazos de reserva, retraso y prescripción en sus entregables que coinciden con la Ley 15/2009 leída al revisarlos, sobre todos los revisados | 100 % |
 
@@ -179,7 +179,7 @@ Ejemplo con datos inventados (catálogo de «Transportes Ejemplo, S.L.», invent
 | Excepción | Al mes | Registra | Plazo (Ley 15/2009) | Decide | IA |
 |---|---|---|---|---|---|
 | Destinatario ausente | 480 | Terminal del conductor | — | Tráfico (nuevo intento) | Clasifica y avisa |
-| Dirección incompleta | 300 | Sistema de transporte | — | Atención al cliente | Pide el dato al cargador con texto aprobado |
+| Dirección incompleta | 300 | Sistema de transporte | — | Atención al cliente | Prepara la petición al cargador; la envía atención al cliente con el texto aprobado |
 | Retraso | 180 | Sistema de transporte | Reserva escrita en 21 días desde el día siguiente a la entrega (art. 60.3) | Atención al cliente | Prepara el expediente |
 | Avería | 120 | Albarán firmado y fotos | Reserva al entregar; si no se ve, 7 días naturales (art. 60.1) | Reclamaciones | Prepara el expediente |
 | Rechazo del destinatario | 96 | Terminal del conductor | [POR CONFIRMAR] | Tráfico con el cargador | Avisa |
@@ -225,11 +225,11 @@ Ejemplo con datos inventados (revisión del TO-BE v0.2 de reclamaciones de daño
 **Datos de más:** guarda la posición del camión de todo el día para cada reclamación; basta la hora de entrega. Va a Legal.
 **Veredicto:** no listo; vuelve al Arquitecto de procesos (proj) con los seis cambios, sin reescribirlo.
 
-**Débil:** El flujo de reclamaciones está bien; habría que mirar los plazos con alguien del sector y luego automatizarlo.
+**Débil:** El flujo de reclamaciones está bien: si la culpa es del subcontratista se le descuenta del pago automáticamente, y para reclamar hay 7 días hábiles.
 
 **Fuerte:** No listo: dos excepciones sin camino, un plazo mal contado (art. 60.1), un rechazo y un cargo en la IA, reclamaciones duplicadas por reintentos y datos del conductor de más; cada uno con su corrección.
 
-**Por qué:** La débil no dice qué paso falla ni qué artículo. La fuerte señala cada paso con su corrección y su artículo leído, devuelve a una persona lo que se cobra o se rechaza y cierra el hueco de los reintentos.
+**Por qué:** La débil deja un cargo a un tercero en manos de la IA y cuenta mal el plazo. La fuerte cuenta los 7 días naturales del art. 60.1 de la Ley 15/2009, devuelve a una persona lo que se cobra o se rechaza y cierra el hueco de los reintentos.
 
 ## Frases de ejemplo
 
@@ -336,6 +336,9 @@ Ejemplo con datos inventados (revisión del TO-BE v0.2 de reclamaciones de daño
 
 - **Arquitecto de procesos** (`proj`): excepciones y pasos que decide una persona
 - **Legal y privacidad** (`leg`): datos de conductores y destinatarios, y normativa de transporte
+- **Seguridad** (`sec`): NIS2 y conexiones con sistemas del operador
+- **Datos de prueba** (`dat`): envíos y conductores inventados
+- **Jefe comercial** (`comj`): entrevistas con operadores
 - **Integraciones** (`int`): sistemas de transporte y de almacén
 - **Métricas** (`kpi`): frecuencias, puntualidad y línea base
 - **Coordinación sectorial · Seguros** (`seg`): coordinación de sectores

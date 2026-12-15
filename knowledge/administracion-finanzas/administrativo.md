@@ -58,7 +58,7 @@ Todavía no hay precedentes de este tipo.
 ## 2. Conocimiento profesional
 
 ### Fundamentos y terminología
-- Verifactu: adaptación antes del 06/10/2028 para todos según el RDL 43/2026, publicado el 25/11/2026 y pendiente de convalidación; si no se convalida, vuelven el 01/01/2027 (Impuesto sobre Sociedades) y el 01/07/2027 (resto) del RDL 15/2025 ([VERIFACTU-RDL43](../fuentes/registro.md#verifactu-rdl43), [VERIFACTU-RDL15](../fuentes/registro.md#verifactu-rdl15)).
+- Verifactu: adaptación antes del 06/10/2028 para todos según la AEAT sobre el RDL 43/2026 (la orden de la que depende no se ha comprobado en el BOE), publicado el 25/11/2026 y pendiente de convalidación; si no se convalida, vuelven el 01/01/2027 (Impuesto sobre Sociedades) y el 01/07/2027 (resto) del RDL 15/2025 ([VERIFACTU-RDL43](../fuentes/registro.md#verifactu-rdl43), [VERIFACTU-RDL15](../fuentes/registro.md#verifactu-rdl15)).
 - Factura electrónica B2B: RD 238/2026 en vigor desde el 20/04/2026 ([FACTURA-B2B](../fuentes/registro.md#factura-b2b), resumen de un despacho; **sin confirmar** en el BOE). Los plazos corren desde el 06/10/2026, entrada en vigor de la Orden HAC/1028/2026 ([ORDEN-HAC-1028-2026](../fuentes/registro.md#orden-hac-1028-2026)): obligatoria desde el 06/10/2027 si el volumen de operaciones del año anterior pasó de 8 millones de euros y desde el 06/10/2028 para el resto ([AEAT-FACTURA-CAL](../fuentes/registro.md#aeat-factura-cal)).
 
 ### Metodologías y marcos

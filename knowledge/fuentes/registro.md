@@ -61,7 +61,8 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 | [CNMV-DORA-AUTOEVAL](#cnmv-dora-autoeval) | Informe sobre la autoevaluación de la preparación para DORA | estadistica-oficial | alta | vigente | validated |
 | [NIS2-DIRECTIVA](#nis2-directiva) | Directiva (UE) 2022/2555 (NIS2) | obligacion-legal | alta | pendiente-transposicion-ES | validated |
 | [UNO-LOGISTICA](#uno-logistica) | Notas de prensa de UNO, organización empresarial de logística y transporte | analisis-terceros | media | vigente | draft |
-| [MAQUINARIA-2023-1230](#maquinaria-2023-1230) | Reglamento (UE) 2023/1230, relativo a las máquinas | obligacion-legal | alta | vigente-aplicacion-diferida | draft |
+| [MAQUINARIA-2023-1230](#maquinaria-2023-1230) | Reglamento (UE) 2023/1230, relativo a las máquinas | obligacion-legal | alta | vigente-aplicacion-diferida | validated |
+| [LEY-15-2009-TRANSPORTE](#ley-15-2009-transporte) | Ley 15/2009, de 11 de noviembre, del contrato de transporte terrestre de mercancías | obligacion-legal | alta | vigente | validated |
 | [LIVA-37-1992](#liva-37-1992) | Ley 37/1992, del Impuesto sobre el Valor Añadido | obligacion-legal | alta | vigente | validated |
 | [RD-1619-2012](#rd-1619-2012) | Real Decreto 1619/2012, Reglamento por el que se regulan las obligaciones de facturación | obligacion-legal | alta | vigente | validated |
 | [LIS-27-2014](#lis-27-2014) | Ley 27/2014, del Impuesto sobre Sociedades | obligacion-legal | alta | vigente | validated |
@@ -704,10 +705,20 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Título:** Reglamento (UE) 2023/1230, relativo a las máquinas
 - **Autor u organismo:** Parlamento Europeo y Consejo
 - **URL:** <https://eur-lex.europa.eu/eli/reg/2023/1230/oj>
-- **Tipo:** obligacion-legal · **Jurisdicción:** UE · **Versión o fecha:** DOUE 29/06/2023
-- **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente-aplicacion-diferida · **Estado:** draft
+- **Tipo:** obligacion-legal · **Jurisdicción:** UE · **Versión o fecha:** DOUE L 165 de 29/06/2023, texto publicado (copia del DOUE en el BOE: https://www.boe.es/doue/2023/165/L00001-00102.pdf), leído el 15/12/2026
+- **Consultada:** 2026-12-15 · **Autoridad:** alta · **Vigencia:** vigente-aplicacion-diferida · **Estado:** validated
 - **Especialistas relacionados:** Experto en industria manufacturera
-- **Nota:** Sustituye a la Directiva de máquinas e incluye componentes de seguridad con IA. Fecha general de aplicación: enero de 2027 (por verificar en EUR-Lex). El ómnibus digital sobre IA lo modifica.
+- **Nota:** Sustituye a la Directiva de máquinas e incluye componentes de seguridad con IA. Art. 54: «Será aplicable a partir del 14 de enero de 2027» (con excepciones en ese mismo artículo); la Directiva 2006/42/CE queda derogada con efecto a partir de esa fecha. Leído en el texto publicado, no en una versión consolidada: el ómnibus digital sobre IA lo modifica [POR CONFIRMAR qué cambia].
+
+<a id="ley-15-2009-transporte"></a>
+### LEY-15-2009-TRANSPORTE
+- **Título:** Ley 15/2009, de 11 de noviembre, del contrato de transporte terrestre de mercancías
+- **Autor u organismo:** BOE (texto consolidado)
+- **URL:** <https://www.boe.es/eli/es/l/2009/11/11/15/con>
+- **Tipo:** obligacion-legal · **Jurisdicción:** ES · **Versión o fecha:** consolidado, última actualización publicada el 15/04/2026 (leído el 15/12/2026)
+- **Consultada:** 2026-12-15 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
+- **Especialistas relacionados:** —
+- **Nota:** Art. 60.1: reservas por escrito en la entrega; en averías y pérdidas no manifiestas, «dentro de los siguientes siete días naturales a la entrega»; sin reservas se presume, salvo prueba en contrario, que la mercancía se entregó como dice la carta de porte. Art. 54.3: pérdida a los 20 días de la fecha convenida o a los 30 desde que el porteador se hizo cargo. Lo usa la ficha de Logística (logi).
 
 <a id="liva-37-1992"></a>
 ### LIVA-37-1992

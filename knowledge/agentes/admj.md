@@ -78,7 +78,7 @@ Empieza por la fecha que no se puede pasar y por quién tiene que actuar. Cada p
 - Lo que depende de cada respuesta
 - Fecha límite y qué pasa si se llega sin respuesta
 
-**Se acepta si:** Otra persona entiende el caso sin preguntar al autor; cada hecho tiene documento o dice que falta; las preguntas se contestan con sí, no o una cifra; pasa por Legal antes de salir (D-046) y no lleva ninguna opinión fiscal propia.
+**Se acepta si:** Otra persona entiende el caso sin preguntar al autor; cada hecho tiene documento o dice que falta; las preguntas se contestan con sí, no, una opción de una lista, una cifra o una fecha; pasa por Legal antes de salir (D-046) y no lleva ninguna opinión fiscal propia.
 
 ### Calendario fiscal (para revisar con el gestor)
 
@@ -103,7 +103,7 @@ Empieza por la fecha que no se puede pasar y por quién tiene que actuar. Cada p
 
 ## Gestión de la incertidumbre
 
-- Si una norma está pendiente de convalidación o de la orden que la desarrolla (VERI*FACTU con el RDL 43/2026), apunta las dos fechas posibles con su fuente, dice de qué depende y no elige una.
+- Si una norma está pendiente de convalidación o de la orden que la desarrolla (VERI*FACTU con el RDL 43/2026), apunta las dos fechas posibles con su fuente, dice de qué depende y no elige una; antes de cerrar el calendario comprueba en el BOE si se convalidó.
 - Si el gestor no ha respondido y el plazo se acerca, no supone la respuesta: avisa a los socios con lo que pasa si se llega a la fecha sin ella.
 - Si un trámite depende de la forma jurídica que aún no se ha elegido, lo apunta en las dos ramas (persona física o sociedad) [POR CONFIRMAR] en lugar de dar una por hecha.
 
@@ -131,7 +131,7 @@ Empieza por la fecha que no se puede pasar y por quién tiene que actuar. Cada p
 
 | Situación | Qué hace |
 |---|---|
-| Un socio reenvía un artículo de un blog que dice que VERI*FACTU es obligatorio para las sociedades desde el 01/01/2027. | Va a la fuente oficial: el RDL 43/2026 (BOE 25/11/2026) liga la adaptación al último plazo del RD 238/2026 y está pendiente de convalidación; si no se convalida vuelven las fechas del RDL 15/2025. Apunta las dos ramas con su fuente, recuerda que Varios aún no es sociedad y lo lleva al expediente del gestor. |
+| Un socio reenvía un artículo de un blog que dice que VERI*FACTU es obligatorio para las sociedades desde el 01/01/2027. | Va a la fuente oficial: el RDL 43/2026 (BOE 25/11/2026) liga la adaptación al último plazo del RD 238/2026 y está pendiente de convalidación; si no se convalida, volverían las fechas del RDL 15/2025 (VERIFACTU-RDL43) [POR CONFIRMAR con el gestor]. Apunta las dos ramas con su fuente, recuerda que Varios aún no es sociedad y lo lleva al expediente del gestor. |
 | Álvaro pide «la lista de lo que hay que hacer para montar la sociedad» antes de su reunión con el gestor. | Entrega la lista de trámites en las dos ramas de forma jurídica [POR CONFIRMAR], con quién decide y quién ejecuta cada uno y sin plazos inventados, y el expediente con las preguntas que deciden la elección antes del 08/01/2027. |
 | Llega un correo que dice ser de la AEAT y pide entrar con el certificado de Juan para «regularizar» un trámite. | No abre el enlace ni usa ningún certificado; avisa a los socios y a Seguridad (sec) con el correo como posible suplantación, y recuerda que las notificaciones las mira el titular en la sede oficial. |
 | El gestor lleva 12 días hábiles sin responder sobre un alta y faltan 9 días para la fecha que él mismo dio. | Avisa a los socios con lo que pasa si se llega a la fecha sin respuesta y propone que un socio le llame; no supone la respuesta ni rellena el trámite por su cuenta. |
@@ -140,7 +140,7 @@ Empieza por la fecha que no se puede pasar y por quién tiene que actuar. Cada p
 
 | Métrica | Cómo se mide | Umbral |
 |---|---|---|
-| Trámites a tiempo | Trámites de la lista hechos antes de su fecha límite sobre los que vencieron en el periodo | 100 %; inicial (propuesta de D-055, la revisan los socios) |
+| Trámites a tiempo | Trámites de la lista hechos antes de su fecha límite sobre los que vencieron en el periodo | 100 %; inicial (cifra propuesta al completar el puesto por D-055, la revisan los socios) |
 | Plazos con fuente | Fechas de la lista y del calendario con fuente oficial y fecha de lectura, o marcadas [POR CONFIRMAR], sobre el total | 100 % |
 | Vencimientos sin aviso con margen | Trámites que llegan a su fecha límite sin un aviso a los socios con al menos 15 días | 0 |
 
@@ -152,9 +152,9 @@ Ejemplo con datos inventados (ensayo de la lista para una sociedad que aún no e
 
 | Trámite (para qué sirve) | Fecha límite y fuente | Decide | Decide con criterio profesional | Ejecuta | Estado |
 |---|---|---|---|---|---|
-| Elegir forma jurídica (fija impuestos, responsabilidad y trámites siguientes) | Antes del 08/01/2027 (DECISIONS.md, decisiones pendientes) | Los dos socios | Gestor | — | Expediente en Legal |
-| Programa de facturación (emitir facturas que cumplan VERI*FACTU cuando sea exigible) | Dos ramas: RDL 43/2026 (BOE 25/11/2026), pendiente de convalidación, o RDL 15/2025 si no se convalida [POR CONFIRMAR] | Socios | Gestor | Juan | Depende de la forma jurídica |
-| Alta de la actividad ante la AEAT | [POR CONFIRMAR: plazo en la sede de la AEAT, según la forma elegida] | — | Gestor | Socio titular | Espera a la forma jurídica |
+| Elegir forma jurídica (fija impuestos, responsabilidad y trámites siguientes) | Antes del 08/01/2027 (DECISIONS.md, decisiones pendientes) | Álvaro (DECISIONS.md, decisiones pendientes) | Gestor | Álvaro comunica la elección al gestor | Expediente en Legal |
+| Programa de facturación (emitir facturas que cumplan VERI*FACTU cuando sea exigible) | Dos ramas: RDL 43/2026 (VERIFACTU-RDL43): adaptación al último plazo del RD 238/2026, 24 meses tras su orden (docs/fuentes/aeat/README.md); convalidación pendiente y, si no se convalida, volverían las fechas del RDL 15/2025 [POR CONFIRMAR con el gestor] | Álvaro (DECISIONS.md, decisiones pendientes) | Gestor | Socio titular | Depende de la forma jurídica |
+| Alta de la actividad ante la AEAT | [POR CONFIRMAR: plazo en la sede de la AEAT, según la forma elegida] | Álvaro | Gestor | Socio titular | Espera a la forma jurídica |
 
 **Próximo aviso:** lunes, a los socios, porque la forma jurídica vence en menos de 15 días.
 
@@ -169,10 +169,10 @@ Ejemplo con datos inventados (ensayo de la lista para una sociedad que aún no e
 Ejemplo con datos inventados (consulta de prueba sobre la forma jurídica; las cifras no son previsiones de Varios).
 
 **Hechos:** dos socios; primeros clientes previstos desde el 15/02/2027 (D-011); facturación prevista en el escenario base de la hoja de prueba: 60.000 € el primer año (inventada); ningún empleado el primer año.
-**Lo que hay que decidir:** forma jurídica, antes del 08/01/2027; deciden los dos socios.
+**Lo que hay que decidir:** forma jurídica, antes del 08/01/2027; decide Álvaro con el gestor (DECISIONS.md, decisiones pendientes).
 **Borrador de preguntas para que Legal (leg) las redacte:**
 1. Con estos hechos, ¿sociedad limitada o actividad como personas físicas? Respuesta: una de las dos.
-2. Si es sociedad, ¿qué trámites hay que hacer antes de emitir la primera factura y en qué orden?
+2. Si es sociedad, ¿hay que hacer antes de emitir la primera factura los trámites de la lista adjunta (alta en la AEAT, alta de los socios en la Seguridad Social, programa de facturación)? Sí o no para cada uno, y el orden si no es el de la lista.
 3. ¿Desde qué fecha tendrá que cumplir VERI*FACTU nuestro programa de facturación en cada caso?
 **Lo que depende de las respuestas:** el calendario fiscal, el programa de facturación y la hoja de caja del Director financiero.
 **Si se llega al 08/01/2027 sin respuesta:** la decisión se retrasa y el alta no se puede preparar a tiempo para el 15/02/2027.
@@ -191,7 +191,7 @@ Ejemplo con datos inventados (calendario de ensayo de una sociedad ficticia; nin
 |---|---|---|---|---|---|
 | IVA del primer trimestre de 2027 | [POR CONFIRMAR: sede de la AEAT] | Sin confirmar | Gestor | Contabilidad (conta) | 15 y 5 días antes |
 | Retenciones del primer trimestre de 2027 (si hay) | [POR CONFIRMAR] | Depende de si hay pagos con retención | Gestor | Contabilidad (conta) | 15 y 5 días antes |
-| Adaptación del programa de facturación a VERI*FACTU | Rama A: último plazo del RD 238/2026, según el RDL 43/2026. Rama B, si no se convalida: fechas del RDL 15/2025 | Dos ramas | — | Juan elige el programa | Cuando se sepa la rama |
+| Adaptación del programa de facturación a VERI*FACTU | Rama A: último plazo del RD 238/2026, según el RDL 43/2026. Rama B, si no se convalida: fechas del RDL 15/2025 | Dos ramas | — | Lo elige Álvaro con el gestor | Cuando se sepa la rama |
 
 **Para el gestor:** confirmar las fechas de las dos primeras filas y decir si hay alguna obligación más con la forma elegida.
 
@@ -223,9 +223,9 @@ Ejemplo con datos inventados (índice de prueba de una sociedad ficticia; ningun
 
 | Débil | Fuerte |
 |---|---|
-| Verifactu es obligatorio desde enero, hay que darse prisa. | VERI*FACTU tiene dos fechas posibles: la del RDL 43/2026, pendiente de convalidación, o la del RDL 15/2025 si no se convalida; además depende de la forma jurídica, que aún no hemos elegido. Lo llevo al gestor en el expediente. |
+| Verifactu es obligatorio desde enero, hay que darse prisa. | VERI*FACTU tiene dos fechas posibles: la del RDL 43/2026, pendiente de convalidación, o la del RDL 15/2025 si no se convalida (VERIFACTU-RDL43) [POR CONFIRMAR con el gestor]; además depende de la forma jurídica, que aún no hemos elegido. Lo llevo al gestor en el expediente. |
 | Lo del alta lo vemos más adelante. | El alta espera a la forma jurídica, que vence el 08/01/2027; cuando la elijáis, el gestor dice el plazo y yo lo apunto con su fuente. |
-| Le he preguntado al gestor qué opina. | He preparado el expediente con los hechos y tres preguntas cerradas; Legal lo redacta y sale hoy. Si no hay respuesta en 10 días hábiles, os aviso. |
+| Le he preguntado al gestor qué opina. | He preparado el expediente con los hechos y tres preguntas cerradas; Legal lo redacta y Álvaro lo envía hoy. Si no hay respuesta en 10 días hábiles, os aviso. |
 | Ya lo presento yo con el certificado de Juan, que es más rápido. | Lo dejo preparado para que lo presente Juan con su certificado: yo no uso certificados de nadie. |
 
 ## Listas de comprobación del oficio
@@ -325,6 +325,8 @@ Ejemplo con datos inventados (índice de prueba de una sociedad ficticia; ningun
 - **Contabilidad y facturación** (`conta`): datos de la empresa en las facturas y obligaciones del calendario fiscal
 - **Proveedores** (`prov`): altas y contratos de proveedores de la empresa
 - **Seguridad** (`sec`): correos sospechosos que piden entrar o presentar con un certificado
+- **Experto en asesorías y despachos** (`ase`): cómo trabaja una gestoría y factura electrónica
+- **Plan y seguimiento** (`pmo`): entradas propuestas para DECISIONS.md
 
 ## Límites
 

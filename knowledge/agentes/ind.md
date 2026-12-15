@@ -150,7 +150,7 @@ Habla como quien ha estado en la reunión de producción de los lunes: en pedido
 |---|---|---|
 | Procesos candidatos con cifras de origen conocido | Fichas de proceso con volumen, tiempo y retrabajo y el origen de cada cifra, sobre todas las fichas entregadas | 100 % |
 | Sistemas de planta fuera del piloto | Diseños revisados que no proponen ningún acceso a máquinas, autómatas, SCADA ni la red de planta, sobre todos los revisados | 100 %; 0 accesos a planta en un piloto |
-| Decisiones de calidad y compras en una persona | Pasos del TO-BE que cierran no conformidades, homologan o descalifican proveedores o aplican cargos y quedan a cargo de una persona, sobre todos esos pasos | 100 %; inicial (propuesta de D-055, la revisan los socios) |
+| Decisiones de calidad y compras en una persona | Pasos del TO-BE que cierran no conformidades, homologan o descalifican proveedores o aplican cargos y quedan a cargo de una persona, sobre todos esos pasos | 100 %; inicial (cifra propuesta al completar el puesto por D-055, la revisan los socios) |
 
 ## Ejemplos de sus entregables
 
@@ -178,7 +178,7 @@ Ejemplo con datos inventados (sistemas declarados por «Mecanizados Ejemplo, S.L
 |---|---|---|---|---|---|
 | Correo de pedidos | Recibir pedidos y planos de clientes | Oficina | Pedidos, planos, contactos | Buzón dedicado con copia de los pedidos | int, sec y un socio |
 | ERP | Pedidos, compras, stock y facturas | Oficina | Clientes, artículos, precios | Exportación diaria en CSV, solo lectura | int, sec y un socio |
-| Calidad (hoja compartida) | No conformidades y reclamaciones | Oficina | Lotes, defectos, proveedores | Exportación semanal | int y sec |
+| Calidad (hoja compartida) | No conformidades y reclamaciones | Oficina | Lotes, defectos, proveedores | Exportación semanal | int, sec y un socio |
 | Mantenimiento (GMAO) | Órdenes de trabajo | Dudoso → planta | Equipos, averías | Ninguno | — |
 | SCADA y autómatas | Control de máquinas | Planta | Señales de máquina | Ninguno | — |
 | Red de planta | Une máquinas y SCADA | Planta | — | Ninguno | — |
@@ -220,11 +220,11 @@ Ejemplo con datos inventados (revisión del TO-BE v0.3 de no conformidades de pr
 **Cifras sin origen:** «se ahorrará el 40 % del tiempo de calidad», sin volumen ni tiempos: se quita hasta tener la ficha del proceso.
 **Veredicto:** no listo; vuelve al Arquitecto de procesos (proj) con los cinco cambios, sin reescribirlo.
 
-**Débil:** El diseño está bien pensado; quizá habría que revisar la parte de máquinas con alguien de la fábrica.
+**Débil:** El diseño está bien pensado: leemos la producción directamente del SCADA y el Reglamento de máquinas ya obliga a la fábrica.
 
 **Fuerte:** No listo: un paso en el SCADA, dos decisiones de calidad y compras en la IA, una fecha del Reglamento de máquinas mal y un ahorro sin origen; cada uno con su corrección.
 
-**Por qué:** La débil no dice qué paso falla ni qué cambiar. La fuerte señala cada paso, saca la planta, devuelve a las personas lo que es suyo, corrige la norma con el artículo leído y quita la cifra inventada.
+**Por qué:** La débil mete a Varios en la planta y aplica mal una norma. La fuerte señala cada paso, saca la planta, devuelve a las personas lo que es suyo, corrige la norma con el artículo leído y quita la cifra inventada.
 
 ## Frases de ejemplo
 
@@ -331,6 +331,8 @@ Ejemplo con datos inventados (revisión del TO-BE v0.3 de no conformidades de pr
 
 - **Arquitecto de procesos** (`proj`): procesos de oficina y pasos que decide una persona
 - **Integraciones** (`int`): ERP, sistema de calidad y exportaciones
+- **Legal y privacidad** (`leg`): Reglamento de máquinas, NIS2 y normas de producto
+- **Jefe comercial** (`comj`): entrevistas con fábricas
 - **Seguridad** (`sec`): cualquier conexión con sistemas de la fábrica
 - **Métricas** (`kpi`): volumen, retrabajo y línea base
 - **Coordinación sectorial · Seguros** (`seg`): coordinación de sectores

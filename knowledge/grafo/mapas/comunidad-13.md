@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 13
-miembros: 27
+miembros: 28
 cohesion: 0.11
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 13 · processes/examenes-puestos · IA y evaluación y Arquitecto de datos e IA
 
-27 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
+28 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
 
 ## Documentos
 
@@ -42,6 +42,7 @@ tags:
 ## Habilidades
 
 - [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
+- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
 
 ## Fuentes
 

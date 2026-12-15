@@ -18,7 +18,9 @@ modificaciones; copia literal en `servicios/oficios/alojamientos/normativa.md`):
   cifras en un pago con tarjeta. La identificación del medio y la caducidad van cifradas.
 - **Art. 6.3.** Comunicación «de manera inmediata, y en todo caso en un plazo no superior a 24 horas,
   respectivamente, a partir de»: a) «la reserva […] o, en su caso, su anulación» y b) «el inicio de los servicios
-  contratados». Cada momento tiene su plazo de 24 horas y se apunta cuándo se comunicó. Comunicar también los
+  contratados». Cada momento tiene su plazo de 24 horas y se apunta cuándo se comunicó. El de la reserva cuenta
+  desde el día del contrato (`fecha_contrato`, a las 00:00 porque no se sabe la hora) si es anterior al día en que se
+  apuntó: el 6.3 a) dice «al realizar la reserva», no al apuntarla (repaso del 15/12/2026). Comunicar también los
   **cambios** de la reserva es una propuesta (el artículo nombra la reserva y la anulación): lo confirma el abogado.
 - **Art. 8.3 b).** Comunicar fuera de plazo es infracción leve; no comunicar, grave (8.2 b). Se dice en el aviso, sin
   cifras de multa (dependen de la LO 4/2015, no leída).
@@ -334,13 +336,20 @@ def plazos(conn: sqlite3.Connection, reserva_id: int, ahora: datetime) -> list[d
     lista = []
     for h in conn.execute("SELECT version, tipo, momento FROM reserva_cambio WHERE reserva_id = ? ORDER BY version",
                           (reserva_id,)):
-        lista.append({"version": h["version"], "tipo": h["tipo"], "desde": datetime.fromisoformat(h["momento"]),
-                      "previsto": False})
+        desde = datetime.fromisoformat(h["momento"])
+        # Art. 6.3 a): «Al realizar la reserva o la formalización del contrato» (releído en el BOE el 15/12/2026), no
+        # cuando se apunta aquí. Una reserva de Booking de hace tres días apuntada hoy ya va con retraso. Del contrato
+        # solo se sabe el día: se cuenta desde las 00:00 de ese día, para ir sobre seguro.
+        contrato = datetime.combine(date.fromisoformat(r["fecha_contrato"]), datetime.min.time())
+        del_contrato = h["tipo"] == "alta" and contrato.date() < desde.date()
+        lista.append({"version": h["version"], "tipo": h["tipo"], "desde": contrato if del_contrato else desde,
+                      "previsto": False, "desde_contrato": del_contrato})
     if r["estado"] == "confirmada":
         lleg = conn.execute("SELECT momento FROM reserva_llegada WHERE reserva_id = ?", (reserva_id,)).fetchone()
         desde = (datetime.fromisoformat(lleg["momento"]) if lleg
                  else datetime.fromisoformat(f"{r['llegada']}T{r['hora_llegada']}"))
-        lista.append({"version": 0, "tipo": "llegada", "desde": desde, "previsto": lleg is None})
+        lista.append({"version": 0, "tipo": "llegada", "desde": desde, "previsto": lleg is None,
+                      "desde_contrato": False})
     for p in lista:
         p["texto"], p["articulo"] = _MOMENTOS[p["tipo"]]
         p["vence"] = p["desde"] + PLAZO
@@ -356,6 +365,9 @@ def plazos(conn: sqlite3.Connection, reserva_id: int, ahora: datetime) -> list[d
         p["aviso"] = {"fuera de plazo": "Comunicado fuera de plazo: infracción leve (art. 8.3 b).",
                       "vencido": "Han pasado las 24 horas: comunícalo ya. No comunicar es infracción grave"
                                  " (art. 8.2 b); hacerlo tarde, leve (art. 8.3 b)."}.get(p["estado"])
+        if p["desde_contrato"] and p["estado"] in ("pendiente", "vencido"):
+            nota = ("Las 24 horas cuentan desde el día de la reserva, no desde que se apuntó aquí (art. 6.3 a).")
+            p["aviso"] = f"{p['aviso']} {nota}" if p["aviso"] else nota
         for c in ("desde", "vence"):
             p[c] = p[c].isoformat(timespec="minutes")
     return lista

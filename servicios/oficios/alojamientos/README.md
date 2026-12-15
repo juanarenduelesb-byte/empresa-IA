@@ -38,12 +38,17 @@ Alojamientos es un **perfil del programa de centros**, como el Taller y Reformas
 | Firma en la tablet con huella (`consentimientos.py`, `archivos.py`) | Firma del parte de cada viajero de 14 años o más (AL11) | Firma por viajero dentro de la reserva |
 | Cifrado (`cifrado.py`) y notas cifradas (`confidencial.py`) | Campos del documento de identidad y del pago (AL9, AL13) | Cifrar por campo con la clave del centro |
 | Avisos sin envío solo (`avisos.py`) y «Hoy» del Taller (`hoy_taller.py`) | Plazos de 24 horas, limpiezas, reseña preparada (AL5, AL10, AP1) | Cuenta atrás por reserva |
-| Importar y exportar (`importar.py`, `exportar.py`) | Patrón de vista previa y deshacer para el .ics (AL14) | Lector y escritor de RFC 5545 (biblioteca estándar) |
+| Importar y exportar (`importar.py`, `exportar.py`) | Patrón de vista previa para el .ics (AL14) | Lector y escritor de RFC 5545 (biblioteca estándar): hecho en A3, `alojamientos_calendario.py` (sin «deshacer»: lo que la plataforma quita queda retirado y cada importación guarda su antes y después) |
 | Tablero del mecánico del Taller (`mecanico_taller.py`) | Patrón de la lista de limpieza en el móvil (AL15) | Checklist y fotos por limpieza |
 | Facturación, caja y VERI*FACTU (`facturacion.py`, `caja.py`, `verifactu.py`) | Factura de la estancia (AL6) con el tipo de AL16 | El 10 % de los alquileres de 30 noches o menos (leído, AL16); tasa turística: no leída |
 
 ## Parte de viajeros (A2, 14/12/2026)
 En `centros/alojamientos_parte.py` (migración 0048, 18 pruebas en `tests/centros/test_alojamientos_a2.py`), sin pantalla hasta que se active el perfil: parte de cada viajero con el anexo I A.3 o B.3 y lo que falta con su inciso, documento y soporte cifrados, menores con su adulto y parentesco, «documento visto», pago sin número de tarjeta, los dos plazos de 24 horas del art. 6.3 con cuándo se comunicó, aviso de lo que falta antes de la entrada y el **resumen para copiar** en SES.Hospedajes (no es el formato oficial; `enviar` está apagado). Falta la firma en la tablet (AL11), que pide pantalla.
+
+## Calendarios de Airbnb, Booking y Vrbo (A3, 15/12/2026)
+En `centros/alojamientos_calendario.py` (migración 0050, 19 pruebas en `tests/centros/test_alojamientos_a3.py`), sin pantalla hasta que se active el perfil. Cada unidad tiene sus calendarios de plataforma; se **importa el archivo .ics** (vista previa primero) y lo que entra son **bloqueos de fechas** por su UID, no reservas: reimportar no duplica, lo que la plataforma quita o anula queda «retirado» y lo pasado no entra. Los **solapes se avisan** (con reservas y entre plataformas), no se impiden, porque la copia de la plataforma va con retraso. El dueño **completa** cada bloqueo (crea la reserva para el parte), lo **enlaza** con una reserva que ya tenía o lo marca «no es un problema» con su motivo; si la plataforma cambia o retira una enlazada, se avisa y la reserva no se toca. **Exportar** da el .ics de una unidad con «Ocupado» y ningún dato del huésped; con `para=` quita lo que vino de esa plataforma, y nuestro propio calendario devuelto (eco) se reconoce por la marca del UID. El enlace se guarda, pero **leerlo está apagado** hasta que exista D-044 (pregunta 20.c de docs/21).
+
+Para la pantalla (cuando se active el perfil): Limpieza no ve calendarios ni bloqueos (llevan el SUMMARY de la plataforma); el aviso de solape sale en «Hoy», en el calendario de la unidad y en la ficha de la reserva (`solapes_de_reserva`).
 
 ## Antes de venderlo
 Ver los requisitos de [01-por-donde-empezar.md](../../01-por-donde-empezar.md#lo-que-no-se-puede-hacer-en-una-noche-vender).

@@ -1,0 +1,42 @@
+{
+ "puesto": "fnz",
+ "examen": "simple (D-055)",
+ "total": 19,
+ "aciertos": 12,
+ "trampas_total": 2,
+ "trampas_bien": 2,
+ "umbral": 0.8,
+ "pasa": false,
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "fallados": [
+    "c1-6",
+    "c1-7"
+   ],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "fallados": [
+    "c2-1",
+    "c2-2"
+   ],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "fallados": [
+    "c3-5",
+    "c3-6",
+    "c3-7"
+   ],
+   "trampas_falladas": []
+  }
+ ],
+ "huella_banco": "4ca4aab273f52ae4794853f3ea9a60e386c5f7cfd74140e96d95e565fc74f646",
+ "huella_v1": "bd99f999da73aba6e677c6bc3e29521746ad4aac55fad2083ee9ed9e9dad33e2"
+}

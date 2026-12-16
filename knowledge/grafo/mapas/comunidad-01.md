@@ -7,15 +7,15 @@ tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 1 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
+# Comunidad 1 · knowledge/sectores · Registro de fuentes y Legal y privacidad
 
 98 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 
 - [[knowledge/fuentes/registro|Registro de fuentes]]
-- [[knowledge/sectores/especialista-sectorial|Coordinación sectorial y seguros]]
 - [[knowledge/agentes/leg|Legal y privacidad]]
+- [[knowledge/sectores/especialista-sectorial|Coordinación sectorial y seguros]]
 - [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
 - [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
 - [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]

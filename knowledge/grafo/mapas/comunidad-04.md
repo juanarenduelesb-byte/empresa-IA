@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 4
-miembros: 74
+miembros: 75
 cohesion: 0.06
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 4 · claude/habilidades · CEO digital y Habilidades de los agentes
 
-74 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
+75 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
 
 ## Documentos
 
@@ -23,6 +23,7 @@ tags:
 - [[knowledge/agentes/bib|Bibliotecario]]
 - [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
 - [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
+- [[knowledge/agentes/prov|Proveedores]]
 - [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
 - [[knowledge/agentes/ux|Diseño y experiencia]]
 - [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
@@ -36,12 +37,15 @@ tags:
 - [[claude/habilidades/marca-varios|Voz y formato de Varios]]
 - [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
 - [[claude/habilidades/decision-registro|Entrada de DECISIONS.md]]
+- [[claude/habilidades/preguntas-profesional|Preguntas para un profesional externo]]
 - [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
 - [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
 - [[claude/habilidades/plan-con-criterio|Plan con responsables y criterio]]
 - [[claude/habilidades/analisis-opciones|Análisis de opciones para decidir]]
 - [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
 - [[claude/habilidades/entrevista-descubrimiento|Entrevista de descubrimiento]]
+- [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
 - [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
 - [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
 - [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
@@ -79,13 +83,10 @@ tags:
 - [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
 - [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
 - [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
+- [[claude/habilidades/icp|Cliente ideal (ICP)]]
 - [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
-- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
-- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
 - [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
-- [[claude/habilidades/raid|Registro RAID]]
 - [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
-- [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
 - [[claude/habilidades/financiacion-publica|Financiación pública y ventajas fiscales]]
 - [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
 

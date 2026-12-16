@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 92
+miembros: 93
 cohesion: 0.14
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-92 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
+93 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
 
 ## Documentos
 
@@ -28,22 +28,23 @@ tags:
 - [[docs/informes/2026-12-10|Informe de la mañana · 10/12/2026]]
 - [[servicios/oficios/alojamientos/README|Alojamientos]]
 - [[servicios/oficios/taller/GUIA|Guía rápida: Taller]]
+- [[docs/informes/2026-12-16|Informe de la mañana · 16/12/2026]]
 - [[servicios/hosteleria/README|Hostelería]]
 - [[servicios/01-por-donde-empezar|Por dónde empezar]]
-- [[servicios/oficios/reformas/GUIA|Guía rápida: Reformas]]
 - [[servicios/oficios/taller/AUDITORIA|Auditoría del Taller (T15, 14/12/2026)]]
+- [[servicios/oficios/reformas/GUIA|Guía rápida: Reformas]]
 - [[servicios/oficios/reformas/AUDITORIA|Auditoría de Reformas (R10, 16/12/2026)]]
 - [[servicios/oficios/taller/README|Taller]]
 - [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
 - [[servicios/hosteleria/TERMINADO|Lista de terminado: Hostelería]]
+- [[docs/informes/README|Informes de la mañana]]
 - [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
 - [[docs/informes/2026-12-14|Informe de la mañana · 14/12/2026]]
-- [[docs/informes/README|Informes de la mañana]]
 - [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
 - [[servicios/README|Servicios: programas por sector]]
+- [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
 - [[servicios/oficios/reformas/README|Reformas]]
 - [[docs/informes/2026-12-15|Informe de la mañana · 15/12/2026]]
-- [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
 - [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
 - [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
 - [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículos 9, 14, 15 y 16]]
@@ -52,17 +53,17 @@ tags:
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[docs/fuentes/aeat/README|VERI*FACTU: documentos oficiales y qué falta]]
+- [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
+- [[servicios/oficios/alojamientos/normativa|Alojamientos: norma y formatos leídos (A0, 14/12/2026)]]
 - [[docs/informes/2026-12-13|Informe de la mañana · 13/12/2026]]
 - [[web/varios/README|Web de Varios (en construcción)]]
 - [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
-- [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
-- [[servicios/oficios/alojamientos/normativa|Alojamientos: norma y formatos leídos (A0, 14/12/2026)]]
 - [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
+- [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
 - [[servicios/clinicas-y-centros/estetica/README|Estética]]
 - [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
 - [[servicios/clinicas-y-centros/dental/README|Dental]]
 - [[processes/ceo-control-a/README|Banco del Control A: 25 encargos para el CEO limitado (C2)]]
-- [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
 - [[servicios/clinicas-y-centros/veterinaria/README|Veterinaria]]
 - [[governance/legal/borradores/04-anexo-uso-ia|Anexo de uso de inteligencia artificial · BORRADOR PARA ABOGADO]]
 - [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
@@ -72,8 +73,7 @@ tags:
 - [[servicios/clinicas-y-centros/peluqueria/README|Peluquería]]
 - [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
 - [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
-- [[servicios/oficios/reformas/normativa|Normativa de Reformas: IVA de las obras en vivienda y contenido de la factura]]
-- … y 9 más
+- … y 10 más
 
 ## Decisiones
 

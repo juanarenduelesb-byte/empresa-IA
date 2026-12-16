@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 8
-miembros: 53
-cohesion: 0.09
+miembros: 49
+cohesion: 0.1
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 8 · claude/habilidades · Backend y Plataforma y operaciones
 
-53 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+49 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
 
 ## Documentos
 
@@ -21,7 +21,6 @@ tags:
 - [[knowledge/agentes/int|Integraciones]]
 - [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
 - [[knowledge/agentes/sec|Seguridad]]
-- [[knowledge/agentes/prov|Proveedores]]
 - [[knowledge/procesos/automatizacion|Especialista en automatización]]
 - [[knowledge/ingenieria/backend|Especialista backend]]
 - [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
@@ -33,9 +32,7 @@ tags:
 - [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
 - [[claude/habilidades/spec-tecnica|Especificación para Claude Code]]
 - [[claude/habilidades/modelo-amenazas|Modelo de amenazas]]
-- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
 - [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
-- [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
 - [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
 - [[claude/habilidades/ficha-integracion|Ficha de integración]]
 - [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
@@ -58,7 +55,6 @@ tags:
 
 - [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
 - [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
-- [[claude/habilidades/ficha-integracion|Ficha de integración]]
 
 ## Fuentes
 

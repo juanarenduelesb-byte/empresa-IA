@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 9041 nodos: seccion 7983, documento 660, fuente 154, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 13560 relaciones: 52 % EXTRACTADAS (escritas en la fuente), 45 % INFERIDAS (temas compartidos, con puntuación) y 340 AMBIGUAS (para revisar).
+- 9050 nodos: seccion 7991, documento 661, fuente 154, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 13598 relaciones: 52 % EXTRACTADAS (escritas en la fuente), 45 % INFERIDAS (temas compartidos, con puntuación) y 346 AMBIGUAS (para revisar).
 - 20 comunidades de temas.
 
 ## Nodos centrales
@@ -14,8 +14,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 Lo que más cosas conecta. Si cambia, cambia mucho.
 
 1. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 288 conexiones
-2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 240 conexiones
-3. **Registro de decisiones** (`DECISIONS.md`) · 207 conexiones
+2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 241 conexiones
+3. **Registro de decisiones** (`DECISIONS.md`) · 206 conexiones
 4. **L2 (puerta técnica)** · 144 conexiones
 5. **D-011 · Construir primero, clientes desde el 15/02/2027** · 129 conexiones
 6. **Índice del conocimiento de Varios** (`knowledge/INDEX.md`) · 127 conexiones
@@ -30,16 +30,16 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
-- **Registro de fuentes** · intermediación 0.075 · une la comunidad 4 con 0, 1, 2, 3, 6, 7
-- **Trabajo nocturno de Claude** · intermediación 0.046 · une la comunidad 0 con 1, 2, 3, 4, 6, 8
-- **Registro de decisiones** · intermediación 0.03 · une la comunidad 0 con 1, 2, 3, 4, 6, 7
-- **L2 (puerta técnica)** · intermediación 0.026 · une la comunidad 10 con 0, 1, 2, 3, 4, 6
-- **Habilidades de los agentes** · intermediación 0.021 · une la comunidad 2 con 0, 1, 3, 6, 7, 8
+- **Registro de fuentes** · intermediación 0.073 · une la comunidad 4 con 0, 1, 2, 3, 6, 7
+- **Trabajo nocturno de Claude** · intermediación 0.045 · une la comunidad 0 con 1, 2, 3, 4, 6, 8
+- **Registro de decisiones** · intermediación 0.033 · une la comunidad 0 con 1, 2, 3, 4, 6, 7
+- **L2 (puerta técnica)** · intermediación 0.027 · une la comunidad 9 con 0, 1, 2, 3, 4, 6
 - **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.021 · une la comunidad 12 con 0, 1, 2, 3, 4, 6
+- **Habilidades de los agentes** · intermediación 0.021 · une la comunidad 2 con 0, 1, 3, 6, 7, 8
 - **Índice del conocimiento de Varios** · intermediación 0.008 · une la comunidad 1 con 0, 2, 3, 4, 7, 8
 - **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.007 · une la comunidad 12 con 0, 1, 2, 3, 4, 6
-- **Arquitecto de procesos** · intermediación 0.007 · une la comunidad 15 con 0, 1, 2, 3, 4, 5
 - **Estudios** · intermediación 0.007 · une la comunidad 16 con 0, 1, 2, 3, 4, 6
+- **Arquitecto de procesos** · intermediación 0.007 · une la comunidad 15 con 0, 1, 2, 3, 4, 5
 
 ## Conexiones sorprendentes
 
@@ -68,7 +68,7 @@ Cohesión 0.12 · 147 nodos: Auditoría de agentes y habilidades frente a los pr
 
 ### 2 · processes/examenes-puestos · Jefe comercial y Varios · empresa-ia
 
-Cohesión 0.05 · 119 nodos: Jefe comercial; Varios · empresa-ia; Habilidades de los agentes; Plan y seguimiento; Éxito de cliente; CEO digital; Propuestas; Bibliotecario (y 111 más)
+Cohesión 0.05 · 119 nodos: Jefe comercial; Varios · empresa-ia; Habilidades de los agentes; Éxito de cliente; Plan y seguimiento; CEO digital; Propuestas; Bibliotecario (y 111 más)
 
 ### 3 · processes/examenes-puestos · Experto en asesorías y despachos y Administración
 
@@ -94,13 +94,13 @@ Cohesión 0.08 · 49 nodos: Backend; Plataforma y operaciones; Arquitecto técni
 
 Cohesión 0.24 · 45 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Inventario documental; Varios — repositorio maestro; Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue; Ejecucion agentes; Flujo ceo; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16; Motor conocimiento obsidian (y 37 más)
 
-### 9 · processes/examenes-puestos · Experto en servicios financieros y Experto en industria
+### 9 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
+
+Cohesión 0.11 · 45 nodos: L2 (puerta técnica); Acta de protección de la IA y examen de 50 casos; Conversaciones con IA y evaluación; Proveedores; 17 · Cerebro, conocimiento y procesos: auditoría e informe; Reunión: IA y evaluación y Seguridad; Plan de construcción · 18/11/2026 → 12/02/2027; Conversaciones con CEO digital (y 37 más)
+
+### 10 · processes/examenes-puestos · Experto en servicios financieros y Experto en industria
 
 Cohesión 0.14 · 44 nodos: Experto en servicios financieros; Experto en industria; Experto en sanidad privada; Experto en logística; Coordinación sectorial · Seguros; Experto en sanidad privada; Experto en servicios financieros no bancarios; Experto en industria manufacturera (y 36 más)
-
-### 10 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
-
-Cohesión 0.12 · 44 nodos: L2 (puerta técnica); Acta de protección de la IA y examen de 50 casos; Conversaciones con IA y evaluación; Proveedores; 17 · Cerebro, conocimiento y procesos: auditoría e informe; Reunión: IA y evaluación y Seguridad; Plan de construcción · 18/11/2026 → 12/02/2027; Conversaciones con CEO digital (y 36 más)
 
 ### 11 · processes/examenes-puestos · Calidad y riesgo y Mapa de la web de Varios (W1)
 
@@ -162,11 +162,11 @@ Cohesión 1.0 · 2 nodos: Resultados del examen de extracción: por qué no suma
 _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 
 - **¿Por qué «Registro de fuentes» conecta la comunidad 4 con las comunidades 0, 1, 2, 3?**
-  _Intermediación alta (0.075): es un puente entre temas._
+  _Intermediación alta (0.073): es un puente entre temas._
 - **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?**
-  _Intermediación alta (0.046): es un puente entre temas._
+  _Intermediación alta (0.045): es un puente entre temas._
 - **¿Por qué «Registro de decisiones» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?**
-  _Intermediación alta (0.03): es un puente entre temas._
+  _Intermediación alta (0.033): es un puente entre temas._
 - **¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 38 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._
 - **¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.**

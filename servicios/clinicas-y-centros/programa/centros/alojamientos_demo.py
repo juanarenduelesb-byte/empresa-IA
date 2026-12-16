@@ -105,22 +105,32 @@ def crear(conn: sqlite3.Connection, ahora: datetime, clientes: list[int]) -> dic
     futura = next(r for r in reservas if al.reserva(conn, r)["llegada"] > (hoy + timedelta(days=7)).isoformat())
     al.anular_reserva(conn, futura, "El huésped cambia de planes (inventado)", recepcion, ahora - timedelta(days=1))
 
-    # Partes: los de antes de hoy, comunicados; la llegada de hoy, completa sin comunicar; la de mañana, con un solo
-    # nombre (falta casi todo); y una en curso con la llegada vencida sin comunicar.
+    # Partes: los de antes de hoy, comunicados (menos uno); la llegada de hoy, completa sin comunicar; la de mañana, con
+    # un solo nombre (falta casi todo); y una en curso con la llegada vencida sin comunicar.
     def de(r: int) -> dict:
         return al.reserva(conn, r)
 
+    # A5 (16/12/2026): antes solo se comunicaban las ocho últimas y la pantalla abría con más de cien plazos vencidos
+    # de la demo; ahora todas las pasadas salvo una, y las altas de las futuras que ya se hicieron días atrás.
     pasadas = [r for r in reservas if de(r)["llegada"] < hoy.isoformat() and de(r)["estado"] == "confirmada"]
-    for i, r in enumerate(pasadas[-8:]):
+    vencida = pasadas[-8] if len(pasadas) >= 8 else pasadas[0]
+    for i, r in enumerate(pasadas):
         llegada = datetime.fromisoformat(f"{de(r)['llegada']}T{de(r)['hora_llegada']}")
         _parte(conn, r, recepcion, llegada, 10 * i, completo=True)
         ap.registrar_llegada(conn, r, recepcion, llegada)
-        if i == 0:  # esta se quedó sin comunicar: vencida
+        if r == vencida:  # esta se quedó sin comunicar: vencida
             continue
         for p in ap.plazos(conn, r, llegada + timedelta(hours=2)):
             if not p["comunicado"]:
                 ap.apuntar_comunicado(conn, r, p["version"], recepcion, justificante=f"DEMO-JUST-{r}-{p['version']}",
                                       momento=llegada + timedelta(hours=2))
+    for r in reservas:  # las altas de las reservas futuras hechas días atrás, comunicadas en su día
+        if de(r)["llegada"] >= hoy.isoformat():
+            for p in ap.plazos(conn, r, ahora):
+                if p["tipo"] == "alta" and p["estado"] == "vencido":
+                    cuando = datetime.fromisoformat(p["desde"]) + timedelta(hours=3)
+                    ap.apuntar_comunicado(conn, r, p["version"], recepcion,
+                                          justificante=f"DEMO-JUST-{r}-{p['version']}", momento=cuando)
     hoy_llega = next((r for r in reservas if de(r)["llegada"] == hoy.isoformat() and de(r)["unidad_id"] == unidades[0]),
                      None)
     if hoy_llega:

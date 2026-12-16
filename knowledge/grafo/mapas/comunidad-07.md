@@ -7,15 +7,15 @@ tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 7 · claude/habilidades · Backend y Arquitecto técnico
+# Comunidad 7 · claude/habilidades · Backend y Plataforma y operaciones
 
 57 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
 - [[knowledge/agentes/back|Backend]]
-- [[knowledge/agentes/ingj|Arquitecto técnico]]
 - [[knowledge/agentes/ops|Plataforma y operaciones]]
+- [[knowledge/agentes/ingj|Arquitecto técnico]]
 - [[knowledge/agentes/ia|IA y evaluación]]
 - [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
 - [[knowledge/agentes/int|Integraciones]]

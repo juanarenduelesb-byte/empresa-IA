@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 6717 nodos: seccion 5827, documento 493, fuente 153, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 10718 relaciones: 59 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 314 AMBIGUAS (para revisar).
+- 6719 nodos: seccion 5829, documento 493, fuente 153, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 10743 relaciones: 59 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 332 AMBIGUAS (para revisar).
 - 15 comunidades de temas.
 
 ## Nodos centrales
@@ -15,7 +15,7 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 1. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 277 conexiones
 2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 239 conexiones
-3. **Registro de decisiones** (`DECISIONS.md`) · 200 conexiones
+3. **Registro de decisiones** (`DECISIONS.md`) · 201 conexiones
 4. **Índice del conocimiento de Varios** (`knowledge/INDEX.md`) · 125 conexiones
 5. **Fase 1 del mandato de agentes · Informe de cierre** (`docs/34-fase1-informe.md`) · 102 conexiones
 6. **Guia de Arranque Proyecto v1.4 Diseno Cerrado** (`docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md`) · 87 conexiones
@@ -32,13 +32,13 @@ Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
 - **Registro de fuentes** · intermediación 0.13 · une la comunidad 2 con 0, 1, 3, 5, 6, 7
 - **Trabajo nocturno de Claude** · intermediación 0.078 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
-- **Registro de decisiones** · intermediación 0.057 · une la comunidad 1 con 0, 2, 3, 5, 6, 7
-- **Habilidades de los agentes** · intermediación 0.038 · une la comunidad 0 con 1, 2, 3, 4, 5, 6
+- **Registro de decisiones** · intermediación 0.058 · une la comunidad 1 con 0, 2, 3, 5, 6, 7
+- **Habilidades de los agentes** · intermediación 0.037 · une la comunidad 0 con 1, 2, 3, 4, 5, 6
 - **L2 (puerta técnica)** · intermediación 0.016 · une la comunidad 12 con 0, 1, 2, 3, 5, 6
-- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.015 · une la comunidad 1 con 0, 2, 3, 5, 6, 7
 - **Índice del conocimiento de Varios** · intermediación 0.014 · une la comunidad 9 con 0, 1, 2, 3, 5, 6
+- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.014 · une la comunidad 1 con 0, 2, 3, 5, 6, 7
 - **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.014 · une la comunidad 11 con 1, 2, 3, 5, 7, 8
-- **Estudios** · intermediación 0.014 · une la comunidad 14 con 0, 1, 2, 3, 5, 6
+- **Estudios** · intermediación 0.013 · une la comunidad 14 con 0, 1, 2, 3, 5, 6
 - **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.012 · une la comunidad 6 con 0, 1, 2, 3, 5, 7
 
 ## Conexiones sorprendentes
@@ -86,9 +86,9 @@ Cohesión 0.17 · 73 nodos: Auditoría de agentes y habilidades frente a los pro
 
 Cohesión 0.16 · 58 nodos: Propuesta de proceso de referencia: siniestros en corredurías; D-011 · Construir primero, clientes desde el 15/02/2027; Conversaciones con Coordinación sectorial · Seguros; Conversaciones con Arquitecto de procesos; Guion de validación semanal: apertura de siniestros; Memoria de la oficina; Línea base y fichas de métricas · Atalaya; CCS · Consorcio de Compensación de Seguros: riesgos extraordinarios (y 50 más)
 
-### 7 · claude/habilidades · Backend y Arquitecto técnico
+### 7 · claude/habilidades · Backend y Plataforma y operaciones
 
-Cohesión 0.08 · 57 nodos: Backend; Arquitecto técnico; Plataforma y operaciones; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones; Arquitecto de datos e IA; Seguridad (y 49 más)
+Cohesión 0.08 · 57 nodos: Backend; Plataforma y operaciones; Arquitecto técnico; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones; Arquitecto de datos e IA; Seguridad (y 49 más)
 
 ### 8 · knowledge/comercial · Varios · empresa-ia y Servicios a medida
 
@@ -124,7 +124,7 @@ Cohesión 0.36 · 9 nodos: Estudios; Estudio de prospectos: automatización para
 - **Decisiones que no cita ninguna sección** (2): D-008, D-055
 - **Procesos sin especialista responsable** (0): ninguno
 - **Fuentes registradas que nadie cita** (0): ninguna
-- **Referencias rotas** (se citan pero no existen): D-044 ×17
+- **Referencias rotas** (se citan pero no existen): D-044 ×19
 - **Enlaces ambiguos** (un nombre de archivo con varios destinos): 20
   - `docs/34-fase1-informe.md` → `README.md`
   - `docs/34-fase1-informe.md` → `claude/habilidades/README.md`
@@ -146,7 +146,7 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 - **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 3 con las comunidades 0, 1, 2, 5?**
   _Intermediación alta (0.078): es un puente entre temas._
 - **¿Por qué «Registro de decisiones» conecta la comunidad 1 con las comunidades 0, 2, 3, 5?**
-  _Intermediación alta (0.057): es un puente entre temas._
+  _Intermediación alta (0.058): es un puente entre temas._
 - **¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._
 - **¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 26 secciones.**
@@ -159,7 +159,7 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
   _Tratan lo mismo (relación INFERIDA 0.85) pero no se citan._
 - **¿Siguen vigentes D-008, D-055? Ningún documento las cita.**
   _Decisiones que nadie menciona._
-- **¿Qué es D-044? Se menciona 17 veces pero no existe en el registro.**
+- **¿Qué es D-044? Se menciona 19 veces pero no existe en el registro.**
   _Referencia rota._
 
 ## Cómo usarlo

@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 8884 nodos: seccion 7839, documento 647, fuente 154, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 13268 relaciones: 53 % EXTRACTADAS (escritas en la fuente), 45 % INFERIDAS (temas compartidos, con puntuación) y 332 AMBIGUAS (para revisar).
+- 8886 nodos: seccion 7841, documento 647, fuente 154, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 13274 relaciones: 53 % EXTRACTADAS (escritas en la fuente), 45 % INFERIDAS (temas compartidos, con puntuación) y 332 AMBIGUAS (para revisar).
 - 20 comunidades de temas.
 
 ## Nodos centrales
@@ -15,7 +15,7 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 1. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 287 conexiones
 2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 239 conexiones
-3. **Registro de decisiones** (`DECISIONS.md`) · 206 conexiones
+3. **Registro de decisiones** (`DECISIONS.md`) · 208 conexiones
 4. **L2 (puerta técnica)** · 139 conexiones
 5. **D-011 · Construir primero, clientes desde el 15/02/2027** · 127 conexiones
 6. **Índice del conocimiento de Varios** (`knowledge/INDEX.md`) · 127 conexiones
@@ -31,10 +31,10 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
 - **Registro de fuentes** · intermediación 0.075 · une la comunidad 3 con 0, 1, 2, 4, 6, 7
-- **Trabajo nocturno de Claude** · intermediación 0.045 · une la comunidad 0 con 1, 2, 3, 4, 6, 7
-- **Registro de decisiones** · intermediación 0.034 · une la comunidad 0 con 1, 2, 3, 4, 6, 7
+- **Trabajo nocturno de Claude** · intermediación 0.044 · une la comunidad 0 con 1, 2, 3, 4, 6, 7
+- **Registro de decisiones** · intermediación 0.035 · une la comunidad 0 con 1, 2, 3, 4, 6, 7
 - **L2 (puerta técnica)** · intermediación 0.026 · une la comunidad 11 con 0, 1, 2, 3, 4, 6
-- **Habilidades de los agentes** · intermediación 0.021 · une la comunidad 7 con 0, 1, 2, 4, 6, 8
+- **Habilidades de los agentes** · intermediación 0.02 · une la comunidad 7 con 0, 1, 2, 4, 6, 8
 - **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.019 · une la comunidad 2 con 0, 1, 3, 4, 6, 7
 - **Índice del conocimiento de Varios** · intermediación 0.008 · une la comunidad 1 con 0, 2, 3, 4, 6, 7
 - **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.007 · une la comunidad 2 con 0, 1, 3, 4, 6, 7
@@ -164,9 +164,9 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 - **¿Por qué «Registro de fuentes» conecta la comunidad 3 con las comunidades 0, 1, 2, 4?**
   _Intermediación alta (0.075): es un puente entre temas._
 - **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?**
-  _Intermediación alta (0.045): es un puente entre temas._
+  _Intermediación alta (0.044): es un puente entre temas._
 - **¿Por qué «Registro de decisiones» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?**
-  _Intermediación alta (0.034): es un puente entre temas._
+  _Intermediación alta (0.035): es un puente entre temas._
 - **¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 38 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._
 - **¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.**

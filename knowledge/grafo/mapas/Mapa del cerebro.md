@@ -34,7 +34,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 - [[knowledge/fuentes/registro|Registro de fuentes]] · 287 vecinos
 - [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 239 vecinos
-- [[DECISIONS|Registro de decisiones]] · 206 vecinos
+- [[DECISIONS|Registro de decisiones]] · 208 vecinos
 - L2 (puerta técnica) · 139 vecinos
 - [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · 127 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · 127 vecinos
@@ -46,7 +46,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[processes/catalog/P22-gestion-de-errores-y-reintentos|P22 · Gestión de errores y reintentos]] · 75 vecinos
 - [[docs/28-auditoria-agentes|Auditoría de agentes y habilidades frente a los procesos (M-040)]] · 73 vecinos
 - [[claude/habilidades/README|Habilidades de los agentes]] · 71 vecinos
-- [[docs/29-autonomia|Mapa de autonomía por proceso, A0–A4 (M-045)]] · 70 vecinos
+- [[docs/29-autonomia|Mapa de autonomía por proceso, A0–A4 (M-045)]] · 69 vecinos
 
 ## Puentes entre temas
 
@@ -66,9 +66,9 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - ¿Por qué «Registro de fuentes» conecta la comunidad 3 con las comunidades 0, 1, 2, 4?  
   Intermediación alta (0.075): es un puente entre temas.
 - ¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?  
-  Intermediación alta (0.045): es un puente entre temas.
+  Intermediación alta (0.044): es un puente entre temas.
 - ¿Por qué «Registro de decisiones» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?  
-  Intermediación alta (0.034): es un puente entre temas.
+  Intermediación alta (0.035): es un puente entre temas.
 - ¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 38 secciones.  
   Una decisión en propuesta que ya sostiene mucho contenido.
 - ¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.  

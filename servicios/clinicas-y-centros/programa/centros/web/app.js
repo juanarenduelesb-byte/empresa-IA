@@ -6927,8 +6927,8 @@ async function pintaHoy() {
       h("button", { type: "button", class: "enlace", onclick: () => dialogoCobrarDeuda(x, pintaHoy) }, "Cobrar en recepción"),
       h("button", { type: "button", class: "enlace", onclick: () => abreFicha(x.cliente_id) }, "Ver ficha")))));
   for (const p of r.stock_bajo) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto ambar" }), h("div", {}, h("strong", {}, `Stock bajo: ${p.nombre}`), h("span", { class: "tenue" }, `Quedan ${p.stock} (mínimo ${p.stock_minimo})`))));
-  for (const c of r.taller ? [] : r.sin_cobrar || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar: ${c.cliente}`), h("button", { type: "button", class: "enlace", onclick: () => cobrarCita(c) }, `Cobrar ${euros(c.precio_cent)}`))));
-  for (const c of r.taller ? [] : r.sin_cobrar_anteriores || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar del ${fecha(c.dia).slice(0, 5)}: ${c.cliente}`),
+  for (const c of r.taller || r.reformas ? [] : r.sin_cobrar || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar: ${c.cliente}`), h("button", { type: "button", class: "enlace", onclick: () => cobrarCita(c) }, `Cobrar ${euros(c.precio_cent)}`))));
+  for (const c of r.taller || r.reformas ? [] : r.sin_cobrar_anteriores || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar del ${fecha(c.dia).slice(0, 5)}: ${c.cliente}`),
     h("span", { class: "tenue" }, `${c.servicio} · ${euros(c.precio_cent)}`), h("button", { type: "button", class: "enlace", onclick: () => cobrarCita({ id: c.cita_id, cliente_id: c.cliente_id, cliente: c.cliente, servicio_id: c.servicio_id, servicio: c.servicio, precio_cent: c.precio_cent, inicio: c.inicio }) }, "Cobrar"))));
   if (r.copias && r.copias.aviso) avisos.unshift(h("div", { class: "aviso-hoy" }, h("span", { class: "punto ambar" }), h("div", {},
     h("strong", {}, r.copias.ultima ? `La última copia de seguridad es de ${haceCuanto(r.copias.dias)}` : "Todavía no hay ninguna copia de seguridad"),
@@ -6941,6 +6941,7 @@ async function pintaHoy() {
       h("button", { type: "button", class: "enlace", onclick: () => { estado.pestanaGestion = "avisos"; muestra("gestion"); } }, "Mandar por WhatsApp o correo"))));
   }
   if (r.taller) return pintaHoyTaller(r, filas, avisos, kpi);
+  if (r.reformas) return pintaHoyObras(r, filas, avisos, kpi);
   const pendientes = r.citas.filter((c) => c.estado === "pendiente" && !c.llego_en && c.inicio >= ya).length;
   const atrasadas = (r.sin_cobrar_anteriores || []).length;
   const porCobrar = [...r.sin_cobrar, ...(r.sin_cobrar_anteriores || [])];
@@ -7039,6 +7040,76 @@ function pintaHoyTaller(r, filas, avisos, kpi) {
         h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Agenda de hoy"), h("button", { type: "button", class: "enlace", onclick: () => { estado.dia = r.dia; muestra("agenda"); } }, "Ver agenda completa")),
           filas.length ? h("div", { class: "lista-hoy" }, filas) : h("p", { class: "tenue" }, "Hoy no hay nada reservado en la agenda."))),
       h("aside", {}, entregas, cobrar, caja,
+        h("section", { class: "tarjeta" }, h("h2", {}, "Avisos"), avisos.length ? avisos : h("p", { class: "tenue" }, "Todo en orden. No hay nada pendiente.")))));
+}
+
+// ---------- «Hoy» de la empresa de reformas (R9, RP1) ----------
+// Obras por estado, partes de hoy y los que faltan, certificaciones por emitir este mes, obras con desvío, pendiente de
+// cobrar y caja. El jefe de obra lo ve sin importes de facturas ni de cobros (sin esas cuatro tarjetas): sus obras,
+// primero y marcadas.
+function pintaHoyObras(r, filas, avisos, kpi) {
+  const t = r.reformas, dinero = t.con_importes;
+  const abre = (id) => () => dialogoFichaObra(id, pintaHoy).catch((e) => avisa(e.message, true));
+  const filaObra = (o, extra) => h("li", {}, h("button", { type: "button", class: `fila-coche-hoy fila-obra-hoy${o.retrasada ? " con-retraso" : ""}`, onclick: abre(o.id), "aria-label": `${o.numero}, ${o.nombre}` },
+    h("span", { class: "datos-coche" }, h("strong", {}, o.nombre), h("span", { class: "tenue pequeno" }, [o.numero, o.cliente, lugarObra(o), o.jefe || "sin jefe de obra"].filter(Boolean).join(" · "))),
+    h("span", { class: "avisos-coche" }, o.mia ? h("span", { class: "pastilla conf" }, "Tuya") : null, o.retrasada ? h("span", { class: "pastilla mal", title: `Fin previsto el ${fecha(o.fin_previsto)}` }, "Retrasada") : null, extra || null)));
+  const porEstado = h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Obras abiertas"),
+    h("button", { type: "button", class: "enlace", onclick: () => { estado.subObras = "obras"; muestra("obras"); } }, "Ver todas las obras")),
+    t.total_abiertas ? t.por_estado.filter((g) => g.obras.length).map((g) => h("div", { class: "grupo-hoy-taller" },
+      h("h3", {}, h("span", { class: `pastilla ${clasePastillaObra(g.estado)}` }, g.texto), h("span", { class: "cuenta" }, String(g.obras.length))),
+      h("ul", { class: "lista-coches-hoy" }, g.obras.map((o) => filaObra(o)))))
+      : h("div", { class: "vacio-grande" }, h("strong", {}, "No hay ninguna obra abierta"), h("span", {}, esGestion() ? "Da de alta la primera en «Obras»." : "Cuando la oficina dé de alta una obra, sale aquí.")));
+  const p = t.partes;
+  const filaParte = (x) => h("li", {}, h("button", { type: "button", class: "fila-coche-hoy fila-obra-hoy", onclick: abre(x.obra_id), "aria-label": `Parte de ${x.obra_nombre}` },
+    h("span", { class: "datos-coche" }, h("strong", {}, x.obra_nombre), h("span", { class: "tenue pequeno" }, [x.fecha !== r.dia ? `del ${fecha(x.fecha).slice(0, 5)}` : null, x.trabajo, x.horas_texto, x.fotos ? plural(x.fotos, "foto", "fotos") : null, x.hecho_por].filter(Boolean).join(" · ")),
+      x.incidencias ? h("span", { class: "aviso-mini" }, x.incidencias) : null),
+    h("span", { class: "avisos-coche" }, x.mia ? h("span", { class: "pastilla conf" }, "Tuya") : null,
+      h("span", { class: `pastilla ${x.estado === "cerrado" ? "ok" : "aviso"}` }, x.estado === "cerrado" ? (x.firmado ? "Firmado" : "Cerrado sin firma") : "Abierto"))));
+  const partes = h("section", { class: "tarjeta" }, h("h2", {}, "Partes de hoy"),
+    p.hoy.length ? h("ul", { class: "lista-coches-hoy" }, p.hoy.map(filaParte)) : h("p", { class: "tenue" }, "Todavía no hay ningún parte de hoy."),
+    p.faltan.length ? [h("h3", { class: "subtitulo-hoy" }, `Falta el parte de hoy (${p.faltan.length})`), h("ul", { class: "lista-coches-hoy" }, p.faltan.map((o) => filaObra(o, h("span", { class: "pastilla aviso" }, "Sin parte"))))] : null,
+    p.abiertos_antes.length ? [h("h3", { class: "subtitulo-hoy" }, "Abiertos de otros días"), h("ul", { class: "lista-coches-hoy" }, p.abiertos_antes.map(filaParte))] : null,
+    h("p", { class: "tenue pequeno" }, "El parte se hace en la ficha de la obra, en «Partes»: horas, fotos y la firma del cliente en la tablet."));
+  const certificar = dinero ? h("section", { class: "tarjeta" }, h("h2", {}, "Certificaciones por emitir este mes"),
+    t.por_certificar.length ? h("ul", { class: "lista-coches-hoy" }, t.por_certificar.map((c) => h("li", {}, h("button", { type: "button", class: "fila-coche-hoy fila-obra-hoy", onclick: abre(c.obra_id), "aria-label": `Certificar ${c.nombre}` },
+      h("span", { class: "datos-coche" }, h("strong", {}, c.nombre), h("span", { class: "tenue pequeno" }, `${c.numero} · certificado ${c.pct} % (${euros(c.certificado_cent)} de ${euros(c.presupuestado_cent)}) · ${c.ultima_hasta ? `la última llega al ${fecha(c.ultima_hasta)}` : "sin certificar todavía"}`)),
+      h("span", { class: "avisos-coche" }, c.inversion_sp ? h("span", { class: "pastilla en", title: "Ley 37/1992, art. 84.Uno.2.º f" }, "Sin cuota (ISP)") : null, h("span", { class: "pastilla gris" }, `Faltan ${euros(c.falta_cent)}`))))))
+      : h("p", { class: "tenue" }, "Todas las obras que se pueden certificar tienen ya su certificación de este mes."),
+    h("p", { class: "tenue pequeno" }, "Es un recordatorio: lo que se certifica lo decides con lo ejecutado, en la ficha de la obra.")) : null;
+  const desvios = dinero && t.desvios.length ? h("section", { class: "tarjeta alerta-desvio", "aria-label": "Obras con desvío de coste" }, h("h2", {}, t.desvios.length === 1 ? "Una obra se está desviando" : `${t.desvios.length} obras se están desviando`),
+    h("ul", {}, t.desvios.map((d) => h("li", {}, h("button", { type: "button", class: "enlace", onclick: intenta(() => dialogoCosteObra(d.obra_id, pintaHoy)) }, h("strong", {}, d.nombre)), ` · ${d.avisos[0]}`)))) : null;
+  const cobrar = dinero ? h("section", { class: "tarjeta" }, h("h2", {}, "Pendiente de cobrar"),
+    t.sin_cobrar.length ? h("ul", { class: "lista-coches-hoy" }, t.sin_cobrar.map((f) => h("li", {}, h("button", { type: "button", class: "fila-coche-hoy fila-obra-hoy", onclick: abre(f.obra_id), "aria-label": `Factura ${f.factura} de ${f.cliente}: faltan ${euros(f.pendiente_cent)}` },
+      h("span", { class: "datos-coche" }, h("strong", {}, `${euros(f.pendiente_cent)} · ${f.cliente}`), h("span", { class: "tenue pequeno" }, `${f.factura} del ${fecha(f.fecha).slice(0, 5)} · ${f.obra_nombre} · ${f.iva_texto}`),
+        f.nota ? h("span", { class: "pequeno tenue" }, f.nota) : null),
+      h("span", { class: "avisos-coche" }, h("span", { class: `pastilla ${f.dias > 30 ? "mal" : f.cobrado_cent ? "aviso" : "gris"}` }, f.cobrado_cent ? "Cobrada en parte" : `Hace ${plural(f.dias, "día", "días")}`))))))
+      : h("p", { class: "tenue" }, "Todas las certificaciones están cobradas."),
+    t.sin_cobrar.length ? h("p", { class: "tenue pequeno" }, `En total, ${euros(t.sin_cobrar_cent)}. Se cobra en la ficha de la obra, en «Certificaciones».`) : null) : null;
+  const caja = dinero ? h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Caja de hoy"), h("button", { type: "button", class: "enlace", onclick: () => muestra("caja") }, "Ir a la caja")),
+    h("dl", { class: "caja-hoy-taller" },
+      h("dt", {}, "Certificaciones cobradas"), h("dd", {}, `${euros(t.caja.obras_cent)} · ${plural(t.caja.cobros, "cobro", "cobros")}`),
+      Object.entries(t.caja.por_forma).filter(([, v]) => v).map(([k, v]) => [h("dt", { class: "tenue" }, (FORMAS_COBRO.find(([x]) => x === k) || [k, k === "cheque" ? "Cheque nominativo" : k])[1]), h("dd", { class: "tenue" }, euros(v))])),
+    t.caja.cerrada ? h("p", { class: "tenue pequeno" }, "La caja de hoy ya está cerrada.") : null) : null;
+  const kpis = [
+    kpi("Obras en obra", String(t.en_obra), t.retrasadas ? `${plural(t.retrasadas, "abierta retrasada", "abiertas retrasadas")}` : "Ninguna retrasada", () => { estado.subObras = "obras"; muestra("obras"); }),
+    kpi("Partes de hoy", String(p.hoy.length), p.faltan.length ? `Faltan ${p.faltan.length}` : "No falta ninguno"),
+    dinero ? kpi("Por certificar este mes", String(t.por_certificar.length), t.por_certificar.length ? euros(t.por_certificar.reduce((a, c) => a + c.falta_cent, 0)) + " sin certificar" : "Al día")
+      : kpi("Abiertos de otros días", String(p.abiertos_antes.length), p.abiertos_antes.length ? "Ciérralos con la firma" : "Ninguno"),
+    dinero ? kpi("Pendiente de cobrar", euros(t.sin_cobrar_cent), plural(t.sin_cobrar.length, "factura", "facturas"))
+      : kpi("Citas de hoy", String(r.total_citas), `${plural(r.atendidas, "hecha", "hechas")}`, () => { estado.dia = r.dia; muestra("agenda"); }),
+  ];
+  pinta(
+    h("div", { class: "cabecera-vista" },
+      h("div", {}, h("h1", {}, `${saludo()}, ${estado.yo.nombre.split(" ")[0]}`), h("p", { class: "tenue" }, fechaLarga(r.dia))),
+      h("div", { class: "acciones-cabecera" },
+        h("button", { type: "button", onclick: () => { estado.subObras = "obras"; muestra("obras"); } }, "Ir a las obras"))),
+    h("div", { class: "kpis" }, kpis),
+    desvios,
+    h("div", { class: "hoy" },
+      h("div", { class: "columna-hoy" }, porEstado, partes,
+        h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Agenda de hoy"), h("button", { type: "button", class: "enlace", onclick: () => { estado.dia = r.dia; muestra("agenda"); } }, "Ver agenda completa")),
+          filas.length ? h("div", { class: "lista-hoy" }, filas) : h("p", { class: "tenue" }, "Hoy no hay visitas en la agenda."))),
+      h("aside", {}, certificar, cobrar, caja,
         h("section", { class: "tarjeta" }, h("h2", {}, "Avisos"), avisos.length ? avisos : h("p", { class: "tenue" }, "Todo en orden. No hay nada pendiente.")))));
 }
 

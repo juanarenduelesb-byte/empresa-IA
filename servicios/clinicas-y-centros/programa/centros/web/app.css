@@ -1753,6 +1753,8 @@ dl.reparto-siniestro dt { color: var(--suave); } dl.reparto-siniestro dd { margi
 .fila-coche-hoy .datos-coche { display: flex; flex-direction: column; min-width: 0; }
 .fila-coche-hoy .datos-coche strong, .fila-coche-hoy .datos-coche span { overflow: hidden; text-overflow: ellipsis; }
 .fila-coche-hoy .avisos-coche { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; max-width: 260px; }
+.fila-coche-hoy.fila-obra-hoy { grid-template-columns: minmax(0, 1fr) auto; }  /* reformas (R9): sin placa */
+.subtitulo-hoy { margin: 14px 0 4px; font-size: .9rem; }
 .caja-hoy-taller { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; margin: 0; }
 .caja-hoy-taller dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) { .fila-coche-hoy { grid-template-columns: auto minmax(0, 1fr); } .fila-coche-hoy .avisos-coche { grid-column: 1 / -1; justify-content: flex-start; max-width: none; } }

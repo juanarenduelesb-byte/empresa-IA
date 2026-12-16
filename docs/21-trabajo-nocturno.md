@@ -40,7 +40,7 @@ Plan en [PLAN-NOCHES.md](../servicios/PLAN-NOCHES.md) (noches 13 y 14) y lista e
 - [x] R8 · BC3 y VERI*FACTU (1 tanda): **RE15** importar BC3 (FIEBDC-3) **solo si antes se lee la especificación en su fuente oficial**; si no se puede leer, queda ✘ y dicho, sin inventar el formato. **RE7** VERI*FACTU enchufado como en centros, ◐ por lo mismo.
 - [x] R9 · «Hoy» y demo (1 tanda): **RP1** pantalla «Hoy» de reformas por rol y **RP3** demo rica con su `GUIA.md`; añade reformas al menú de `Probar programa de centros.command`.
 - [x] R10 · Auditoría (1 tanda, depende de R6 a R9): **RP2** presupuesto de un baño medido y **RP4** recorrido de un día como dueño, jefe de obra y oficina, con capturas en 1440 y 820 y `AUDITORIA.md`, como el Taller.
-- [ ] R11 · Arreglos de la auditoría (1 tanda, depende de R10): lo que R10 encuentre, con su prueba.
+- [~] (en curso, tanda reformas 04:18) R11 · Arreglos de la auditoría (1 tanda, depende de R10): lo que R10 encuentre, con su prueba.
 
 ### Línea alojamientos (las tandas «alojamientos» cogen de aquí)
 - [x] A1 · Perfil y reservas (1 tanda): **aprobado por Juan el 15/12 a las 23:27** («aprueba añadir alojamientos a OFICIOS en la prueba de T1»). Añade `alojamientos` a OFICIOS en esa prueba (solo eso, como hizo R1 con `reformas`), activa el perfil con `perfiles/alojamientos.json`, deja la pantalla de unidades y reservas y arranca la demo `--sector alojamientos`.

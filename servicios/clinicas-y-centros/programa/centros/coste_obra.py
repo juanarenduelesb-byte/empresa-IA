@@ -22,7 +22,7 @@ justo.
   que se apunte como gasto. Un pedido recibido sin factura no tiene coste todavía, y se dice.
 - **Subcontratas, maquinaria y otros**: las facturas que apuntan el dueño o la oficina (`obra_gasto`), con su
   proveedor, número, fecha e importe sin IVA y, si se sabe, la partida (es la parte de RE14 que hace falta para el
-  coste; quién hace qué partida y su presupuesto propio siguen en RE14).
+  coste; quién hace qué partida y su presupuesto propio están en `subcontratas_obra`, R7).
 Todo sin IVA.
 
 **Avisos de desvío** (en la ficha de la obra y en la lista de obras, solo para el dueño y la oficina):
@@ -142,8 +142,10 @@ def cambiar_desvio_puntos(conn: sqlite3.Connection, puntos: int | None) -> None:
 def apuntar_gasto(conn: sqlite3.Connection, obra_id: int, persona_id: int, tipo: str, concepto: str,
                   factura_numero: str, factura_fecha, importe_cent: int, proveedor_id: int | None = None,
                   proveedor_nombre: str | None = None, linea_id: int | None = None,
-                  momento: datetime | None = None) -> int:
-    """La factura de una subcontrata, un alquiler o un gasto de la obra, sin IVA. No cambia: se anula."""
+                  momento: datetime | None = None, subcontrata_id: int | None = None) -> int:
+    """La factura de una subcontrata, un alquiler o un gasto de la obra, sin IVA. No cambia: se anula.
+    R7 (RE14): la de una subcontrata puede ir a la subcontrata apuntada en la obra (`subcontratas_obra`); entonces
+    se paga a ella y la partida, si se dice, es una de las suyas."""
     momento = momento or datetime.now()
     if tipo not in TIPOS_GASTO:
         raise DatoNoValido(f"Tipo de gasto desconocido: «{tipo}».")
@@ -158,7 +160,21 @@ def apuntar_gasto(conn: sqlite3.Connection, obra_id: int, persona_id: int, tipo:
         if o["estado"] not in ESTADOS_CON_COSTE:
             raise DatoNoValido(f"La obra {o['numero']} está {obras.ESTADOS[o['estado']].lower()}: sus gastos se "
                                "apuntan cuando el cliente la acepta.")
-        if proveedor_id is not None:
+        if subcontrata_id is not None:
+            if tipo != "subcontrata":
+                raise DatoNoValido("Solo la factura de una subcontrata va a una subcontrata.")
+            sub = conn.execute("SELECT * FROM obra_subcontrata WHERE id = ? AND obra_id = ?",
+                               (subcontrata_id, obra_id)).fetchone()
+            if not sub:
+                raise NoEncontrado("Esa subcontrata no es de esta obra.")
+            if sub["anulado_por"]:
+                raise DatoNoValido("Esa subcontrata está anulada.")
+            proveedor_id, nombre = sub["proveedor_id"], sub["nombre"]
+            suyas = {f[0] for f in conn.execute("SELECT linea_id FROM obra_subcontrata_partida"
+                                                " WHERE subcontrata_id = ?", (subcontrata_id,))}
+            if linea_id is not None and suyas and linea_id not in suyas:
+                raise DatoNoValido(f"Esa partida no es de las que hace {nombre} en esta obra.")
+        elif proveedor_id is not None:
             p = conn.execute("SELECT nombre FROM proveedor WHERE id = ?", (proveedor_id,)).fetchone()
             if not p:
                 raise NoEncontrado(f"No existe el proveedor {proveedor_id}.")
@@ -172,9 +188,10 @@ def apuntar_gasto(conn: sqlite3.Connection, obra_id: int, persona_id: int, tipo:
             raise DatoNoValido(f"La factura {numero} de {nombre} ya está apuntada en esta obra.")
         return conn.execute(
             "INSERT INTO obra_gasto (obra_id, tipo, proveedor_id, proveedor_nombre, concepto, factura_numero,"
-            " factura_fecha, importe_cent, linea_id, persona_id, momento) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " factura_fecha, importe_cent, linea_id, persona_id, momento, subcontrata_id)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (obra_id, tipo, proveedor_id, nombre, concepto, numero, dia, importe_cent, linea_id, persona_id,
-             momento.isoformat(timespec="seconds"))).lastrowid
+             momento.isoformat(timespec="seconds"), subcontrata_id)).lastrowid
 
 
 def obra_de_gasto(conn: sqlite3.Connection, gasto_id: int) -> int:
@@ -200,8 +217,9 @@ def anular_gasto(conn: sqlite3.Connection, gasto_id: int, persona_id: int, nota:
 def gastos(conn: sqlite3.Connection, obra_id: int) -> list[dict]:
     salida = []
     for f in conn.execute(
-        "SELECT g.*, p.nombre AS apuntado_por, l.descripcion AS partida FROM obra_gasto g"
+        "SELECT g.*, p.nombre AS apuntado_por, l.descripcion AS partida, s.nombre AS subcontrata FROM obra_gasto g"
         " JOIN persona p ON p.id = g.persona_id LEFT JOIN obra_presupuesto_linea l ON l.id = g.linea_id"
+        " LEFT JOIN obra_subcontrata s ON s.id = g.subcontrata_id"
         " WHERE g.obra_id = ? ORDER BY g.factura_fecha DESC, g.id DESC", (obra_id,)):
         d = dict(f)
         d["tipo_texto"] = TIPOS_GASTO[f["tipo"]]
@@ -340,6 +358,9 @@ def ver(conn: sqlite3.Connection, obra_id: int) -> dict:
     r["partidas"] = lineas_aceptadas(conn, obra_id)
     r["proveedores"] = [dict(f) for f in conn.execute(
         "SELECT id, nombre FROM proveedor WHERE activo = 1 ORDER BY nombre")]
+    r["subcontratas"] = [dict(f) for f in conn.execute(  # R7: a qué subcontrata va la factura
+        "SELECT id, nombre, objeto FROM obra_subcontrata WHERE obra_id = ? AND anulado_por IS NULL ORDER BY inicio, id",
+        (obra_id,))]
     return r
 
 

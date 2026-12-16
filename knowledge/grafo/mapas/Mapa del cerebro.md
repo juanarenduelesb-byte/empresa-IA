@@ -30,10 +30,10 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 - [[knowledge/fuentes/registro|Registro de fuentes]] · 277 vecinos
 - [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 239 vecinos
-- [[DECISIONS|Registro de decisiones]] · 202 vecinos
+- [[DECISIONS|Registro de decisiones]] · 201 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · 125 vecinos
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · 102 vecinos
-- [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · 88 vecinos
+- [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · 87 vecinos
 - [[knowledge/estudios/README|Estudios]] · 87 vecinos
 - [[processes/catalog/README|Catálogo de procesos P01–P38]] · 85 vecinos
 - L2 (puerta técnica) · 80 vecinos
@@ -51,9 +51,9 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[DECISIONS|Registro de decisiones]] · conecta las comunidades 0, 2, 3, 5, 6, 7
 - [[claude/habilidades/README|Habilidades de los agentes]] · conecta las comunidades 1, 2, 3, 4, 5, 6
 - L2 (puerta técnica) · conecta las comunidades 0, 1, 2, 3, 5, 6
-- [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · conecta las comunidades 1, 2, 3, 5, 7, 8
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · conecta las comunidades 0, 1, 2, 3, 5, 6
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · conecta las comunidades 0, 2, 3, 5, 6, 7
+- [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · conecta las comunidades 1, 2, 3, 5, 7, 8
 - [[knowledge/estudios/README|Estudios]] · conecta las comunidades 0, 1, 2, 3, 5, 6
 - [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · conecta las comunidades 0, 1, 2, 3, 5, 7
 
@@ -62,7 +62,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - ¿Por qué «Registro de fuentes» conecta la comunidad 2 con las comunidades 0, 1, 3, 5?  
   Intermediación alta (0.13): es un puente entre temas.
 - ¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 3 con las comunidades 0, 1, 2, 5?  
-  Intermediación alta (0.077): es un puente entre temas.
+  Intermediación alta (0.078): es un puente entre temas.
 - ¿Por qué «Registro de decisiones» conecta la comunidad 1 con las comunidades 0, 2, 3, 5?  
   Intermediación alta (0.058): es un puente entre temas.
 - ¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.  

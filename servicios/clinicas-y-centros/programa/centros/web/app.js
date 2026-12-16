@@ -8089,6 +8089,7 @@ async function dialogoFichaObra(obraId, alCambiar) {
       ["en_obra", "parada", "terminada", "cerrada"].includes(r.estado) ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoPartes(obraId, alCambiar)) }, "Partes de trabajo") : null,  // R4
       esGestion() && ["aceptada", "en_obra", "parada", "terminada", "cerrada"].includes(r.estado) ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoCosteObra(obraId, alCambiar)) }, "Coste real") : null,  // R5
       ["aceptada", "en_obra", "parada", "terminada", "cerrada"].includes(r.estado) ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoPedidosObra(obraId, alCambiar)) }, "Pedidos") : null,  // R4
+      ["aceptada", "en_obra", "parada", "terminada", "cerrada"].includes(r.estado) ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoSubcontratasObra(obraId, alCambiar)) }, "Subcontratas") : null,  // R7
       r.pasos.map((p) => h("button", { type: "button", class: ["anulada", "presupuesto"].includes(p.estado) || (r.estado === "terminada" && p.estado === "en_obra") ? "secundario" : null, onclick: mueve(p) },
         { aceptada: "Aceptada por el cliente", en_obra: r.estado === "parada" ? "Seguir la obra" : r.estado === "terminada" ? "Volver a obra (repasos)" : "Empezar la obra", parada: "Parar la obra", terminada: "Terminar la obra", cerrada: "Cerrar la obra", anulada: "Anular", presupuesto: "Volver a presupuesto" }[p.estado] || p.texto)),
       esGestion() && !["cerrada", "anulada"].includes(r.estado) ? h("button", { type: "button", class: "secundario", onclick: () => dialogoObra({ id: r.cliente_id, nombre: r.cliente }, r, () => { if (alCambiar) alCambiar(); dialogoFichaObra(obraId, alCambiar); }) }, "Cambiar datos") : null,
@@ -9110,6 +9111,9 @@ function formularioGastoObra(obraId, v, alCambiar) {
   const quien = h("input", { name: "proveedor_nombre", maxlength: 120, placeholder: "Fontanería Ejemplo SL" });
   const prov = h("select", { name: "proveedor" }, h("option", { value: "" }, "Otro (escríbelo)"), v.proveedores.map((x) => h("option", { value: x.id }, x.nombre)));
   prov.addEventListener("change", () => { quien.disabled = Boolean(prov.value); });
+  // R7: la factura de una subcontrata apuntada en la obra va a ella (se paga a ella; el tipo es «Subcontrata»).
+  const sub = h("select", { name: "subcontrata" }, h("option", { value: "" }, "Ninguna"), (v.subcontratas || []).map((x) => h("option", { value: x.id }, `${x.nombre} · ${x.objeto}`)));
+  sub.addEventListener("change", () => { prov.disabled = quien.disabled = Boolean(sub.value); if (!sub.value) quien.disabled = Boolean(prov.value); });
   const form = h("form", { class: "seccion-dialogo" }, h("h3", {}, "Apuntar una factura"),
     h("div", { class: "fila" },
       h("label", {}, "Tipo", h("select", { name: "tipo" }, Object.entries(v.tipos_gasto).map(([k, t]) => h("option", { value: k }, t)))),
@@ -9121,17 +9125,121 @@ function formularioGastoObra(obraId, v, alCambiar) {
     h("div", { class: "fila" },
       h("label", {}, "Concepto", h("input", { name: "concepto", maxlength: 200, required: true, placeholder: "Instalación de fontanería del baño" })),
       h("label", {}, "Partida", h("select", { name: "linea" }, h("option", { value: "" }, "—"), v.partidas.map((x) => h("option", { value: x.id }, `${x.numero} ${x.descripcion}`))))),
+    v.subcontratas && v.subcontratas.length ? h("div", { class: "fila" }, h("label", {}, "De la subcontrata (R7)", sub)) : null,
     h("div", { class: "acciones" }, h("button", { type: "submit" }, "Apuntar")));
   form.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
     const cent = aCent(valor(form, "importe"));
     if (!Number.isInteger(cent) || cent <= 0) throw new Error("Escribe el importe sin IVA (por ejemplo, 950,00).");
-    await api("POST", `/api/obras/${obraId}/gastos`, { tipo: valor(form, "tipo"), concepto: valor(form, "concepto"), factura_numero: valor(form, "numero"), factura_fecha: valor(form, "fecha"), importe_cent: cent,
-      proveedor_id: prov.value ? Number(prov.value) : null, proveedor_nombre: prov.value ? null : quien.value.trim() || null, linea_id: valor(form, "linea") ? Number(valor(form, "linea")) : null });
+    const subId = sub.value ? Number(sub.value) : null;
+    await api("POST", `/api/obras/${obraId}/gastos`, { tipo: subId ? "subcontrata" : valor(form, "tipo"), concepto: valor(form, "concepto"), factura_numero: valor(form, "numero"), factura_fecha: valor(form, "fecha"), importe_cent: cent,
+      proveedor_id: !subId && prov.value ? Number(prov.value) : null, proveedor_nombre: subId || prov.value ? null : quien.value.trim() || null, linea_id: valor(form, "linea") ? Number(valor(form, "linea")) : null, subcontrata_id: subId });
     avisa("Factura apuntada en el coste de la obra.");
     dialogoCosteObra(obraId, alCambiar);
   }));
   return form;
+}
+
+// ---------- Reformas (R7, RE14): subcontratas por obra ----------
+// Quién hace qué partida, su presupuesto aceptado, sus facturas (las de «Coste real») y su peso en el coste real. Con
+// los avisos de la Ley 32/2006 y el RD 1109/2007 (REA, nivel y Libro de Subcontratación), que no bloquean: el abogado
+// confirma si aplican a una reforma pequeña (pregunta 21 de docs/21). El jefe de obra lo ve sin importes.
+async function dialogoSubcontratasObra(obraId, alCambiar) {
+  const v = await api("GET", `/api/obras/${obraId}/subcontratas`);
+  const conImportes = v.aceptado_cent !== undefined;
+  const vuelve = () => dialogoSubcontratasObra(obraId, alCambiar);
+  const tarjeta = (s) => h("li", { class: s.anulado ? "anulada" : null },
+    h("p", {}, h("strong", {}, s.nombre), s.nif ? h("span", { class: "tenue pequeno" }, ` · ${s.nif}`) : null, h("span", { class: "tenue pequeno" }, ` · ${s.forma_texto} · ${s.nivel_texto}`),
+      s.anulado ? h("span", { class: "pastilla gris", title: s.nota_anulacion }, " Anulada") : null),
+    h("p", {}, s.objeto, h("span", { class: "tenue pequeno bloque" }, `Dirige su trabajo: ${s.responsable} · empieza el ${fecha(s.inicio)}`)),
+    s.partidas.length ? h("p", { class: "pequeno" }, "Partidas: ", s.partidas.map((x) => `${x.numero || ""} ${x.descripcion}`.trim()).join(" · ")) : h("p", { class: "tenue pequeno" }, "Sin partidas de lo aceptado."),
+    s.excepcional_nota ? h("p", { class: "pequeno" }, `Aprobación de la dirección facultativa del ${fecha(s.excepcional_fecha)}: ${s.excepcional_nota}`) : null,
+    h("p", { class: "pequeno" }, s.forma === "empresa" ? (s.rea_numero ? `REA ${s.rea_numero} · certificación pedida el ${fecha(s.rea_solicitada)}` : "REA: sin certificación apuntada") : "Autónomo sin trabajadores: sin REA (Ley 32/2006, art. 3.g)",
+      " · ", s.libro_el ? `${v.posicion.contratista ? "Anotada en el Libro" : "Comunicada al contratista"} el ${fecha(s.libro_el)}` : (v.posicion.contratista ? "Sin anotar en el Libro" : "Sin comunicar al contratista")),
+    conImportes ? h("p", {}, `Presupuesto ${s.presupuesto_numero} del ${fecha(s.presupuesto_fecha)}, aceptado el ${fecha(s.aceptado_el)}: `, h("strong", {}, euros(s.importe_cent)),
+      ` · facturado ${euros(s.facturado_cent)} · falta ${euros(s.pendiente_cent)}`, s.margen_cent != null ? ` · cobras ${euros(s.venta_cent)} por sus partidas (margen ${euros(s.margen_cent)})` : "",
+      ` · ${porcentaje(s.peso_bp)} del coste real`) : null,
+    s.avisos.length ? h("ul", { class: "alerta" }, s.avisos.map((a) => h("li", {}, a.texto))) : null,
+    s.anulado ? null : h("div", { class: "acciones" },
+      conImportes && s.forma === "empresa" && !s.rea_numero ? h("button", { type: "button", class: "secundario", onclick: () => dialogoReaSubcontrata(s, vuelve) }, "Apuntar el REA") : null,
+      !s.libro_el ? h("button", { type: "button", class: "secundario", onclick: () => dialogoLibroSubcontrata(s, v.posicion.contratista, vuelve) }, v.posicion.contratista ? "Anotada en el Libro" : "Comunicada al contratista") : null,
+      conImportes ? h("button", { type: "button", class: "enlace pequeno", onclick: () => dialogoAnularObraDoc(`Anular la subcontrata ${s.nombre}`, "Queda apuntada como anulada, con el motivo. Si tiene facturas, anúlalas antes en «Coste real».", `/api/subcontratas-obra/${s.id}/anular`, vuelve, vuelve) }, "Anular") : null));
+  const resumen = conImportes ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets" }, h("tbody", {},
+    h("tr", {}, h("td", {}, "Aceptado a subcontratas"), h("td", { class: "num" }, euros(v.aceptado_cent)), h("td", { class: "tenue pequeno" }, v.presupuestado_subcontrata_cent != null ? `presupuestado como subcontrata: ${euros(v.presupuestado_subcontrata_cent)}` : "")),
+    h("tr", {}, h("td", {}, "Facturado por ellas"), h("td", { class: "num" }, euros(v.facturado_cent)), h("td", { class: "tenue pequeno" }, `${porcentaje(v.peso_bp)} del coste real (${euros(v.real_cent)})`)),
+    v.sin_asignar_cent ? h("tr", {}, h("td", {}, "Facturas de subcontrata sin asignar"), h("td", { class: "num" }, euros(v.sin_asignar_cent)), h("td", { class: "tenue pequeno" }, "apuntadas en «Coste real» sin subcontrata")) : null,
+    h("tr", { class: "fila-total" }, h("td", {}, h("strong", {}, "Coste comprometido")), h("td", { class: "num" }, h("strong", {}, euros(v.comprometido_cent))), h("td", { class: "tenue pequeno" }, `lo real más lo que falta por facturar (${euros(v.pendiente_cent)}) · presupuestado ${euros(v.presupuestado_cent)}`)))))
+    : null;
+  abreDialogo(h("article", { class: "dialogo-ancho presupuesto-obra" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, v.obra.numero), h("h2", {}, `Subcontratas de ${v.obra.nombre}`))),
+    h("p", { class: "tenue pequeno" }, v.posicion.texto),
+    conImportes && v.avisos.length ? h("div", { class: "alerta peligro" }, h("ul", {}, v.avisos.map((a) => h("li", {}, a)))) : null,
+    resumen,
+    v.subcontratas.length ? h("ul", { class: "lista-visitas" }, v.subcontratas.map(tarjeta)) : h("p", { class: "tenue" }, "Esta obra no tiene subcontratas apuntadas."),
+    v.notas.map((n) => h("p", { class: "tenue pequeno" }, n)),
+    conImportes && v.puede_apuntar ? formularioSubcontrata(obraId, v, vuelve) : null,
+    h("p", { class: "tenue pequeno" }, "Ley 32/2006 (subcontratación en la construcción) y RD 1109/2007, leídos en el BOE. El Libro de Subcontratación es el habilitado por la autoridad laboral: aquí solo se apunta cuándo se anotó. Los avisos no bloquean; si aplican a una reforma pequeña lo confirma el abogado. Borrador sin revisión legal."),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoFichaObra(obraId, alCambiar) }, "Volver a la obra"))));
+}
+
+function formularioSubcontrata(obraId, v, alHecho) {
+  const quien = h("input", { name: "nombre", maxlength: 120, placeholder: "Electricidad Ejemplo SL" });
+  const prov = h("select", { name: "proveedor" }, h("option", { value: "" }, "Otra (escríbela)"), v.proveedores.map((x) => h("option", { value: x.id }, x.nombre)));
+  prov.addEventListener("change", () => { quien.disabled = Boolean(prov.value); });
+  const nivel = v.posicion.nivel ? null : h("select", { name: "nivel" }, [2, 3, 4].map((n) => h("option", { value: n }, v.niveles[n])));
+  const exc = h("div", { class: "fila", hidden: true },
+    h("label", {}, "Causa y aprobación de la dirección facultativa (art. 5.3)", h("input", { name: "exc_nota", maxlength: 300 })),
+    h("label", {}, "Aprobada el", h("input", { name: "exc_fecha", type: "date" })));
+  if (nivel) nivel.addEventListener("change", () => { exc.hidden = nivel.value !== "4"; });
+  const partidas = h("fieldset", {}, h("legend", {}, "Qué partidas hace"), v.partidas.map((x) => h("label", { class: "casilla" }, h("input", { type: "checkbox", value: x.id }), ` ${x.numero} ${x.descripcion}`)));
+  const form = h("form", { class: "seccion-dialogo" }, h("h3", {}, "Apuntar una subcontrata"),
+    h("div", { class: "fila" }, h("label", {}, "Proveedor", prov), h("label", {}, "A quién", quien), h("label", {}, "NIF", h("input", { name: "nif", maxlength: 20 }))),
+    h("div", { class: "fila" },
+      h("label", {}, "Es", h("select", { name: "forma" }, Object.entries(v.formas).map(([k, t]) => h("option", { value: k }, t)))),
+      nivel ? h("label", {}, "Nivel", nivel) : h("p", { class: "tenue pequeno" }, v.niveles[v.posicion.nivel]),
+      h("label", {}, "Quién dirige su trabajo en la obra", h("input", { name: "responsable", maxlength: 120, required: true }))),
+    exc,
+    h("label", {}, "Qué hace", h("input", { name: "objeto", maxlength: 200, required: true, placeholder: "Instalación eléctrica de la cocina" })),
+    partidas,
+    h("div", { class: "fila" },
+      h("label", {}, "Su presupuesto n.º", h("input", { name: "numero", maxlength: 60, required: true })),
+      h("label", {}, "Del", h("input", { name: "pfecha", type: "date", max: hoyISO(), required: true })),
+      h("label", {}, "Aceptado el", h("input", { name: "aceptado", type: "date", max: hoyISO(), value: hoyISO(), required: true }))),
+    h("div", { class: "fila" },
+      h("label", {}, "Importe aceptado sin IVA", h("input", { name: "importe", inputmode: "decimal", placeholder: "0,00", required: true })),
+      h("label", {}, "Empieza el", h("input", { name: "inicio", type: "date", required: true }))),
+    h("div", { class: "acciones" }, h("button", { type: "submit" }, "Apuntar")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const cent = aCent(valor(form, "importe"));
+    if (!Number.isInteger(cent) || cent <= 0) throw new Error("Escribe el importe aceptado sin IVA (por ejemplo, 1.800,00).");
+    await api("POST", `/api/obras/${obraId}/subcontratas`, { forma: valor(form, "forma"), proveedor_id: prov.value ? Number(prov.value) : null, nombre: prov.value ? null : quien.value.trim() || null,
+      nif: valor(form, "nif") || null, objeto: valor(form, "objeto"), responsable: valor(form, "responsable"), nivel: nivel ? Number(nivel.value) : null,
+      excepcional_nota: nivel && nivel.value === "4" ? valor(form, "exc_nota") || null : null, excepcional_fecha: nivel && nivel.value === "4" ? valor(form, "exc_fecha") || null : null,
+      presupuesto_numero: valor(form, "numero"), presupuesto_fecha: valor(form, "pfecha"), aceptado_el: valor(form, "aceptado"), importe_cent: cent, inicio: valor(form, "inicio"),
+      lineas: [...partidas.querySelectorAll("input:checked")].map((i) => Number(i.value)) });
+    avisa("Subcontrata apuntada.");
+    alHecho();
+  }));
+  return form;
+}
+
+function dialogoReaSubcontrata(s, alHecho) {
+  const form = h("form", {}, h("h2", {}, `REA de ${s.nombre}`),
+    h("p", { class: "tenue" }, "La certificación de su inscripción en el Registro de Empresas Acreditadas. Pedida dentro del mes anterior al inicio, te libra de la responsabilidad solidaria en esta obra (RD 1109/2007, art. 6.3 y 6.4). No cambia una vez apuntada."),
+    h("div", { class: "fila" }, h("label", {}, "N.º de inscripción", h("input", { name: "rea", maxlength: 40, required: true })), h("label", {}, "Pedida el", h("input", { name: "dia", type: "date", max: hoyISO(), required: true }))),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: alHecho }, "Volver"), h("button", { type: "submit" }, "Apuntar")));
+  form.addEventListener("submit", intenta(async (ev) => { ev.preventDefault(); await api("POST", `/api/subcontratas-obra/${s.id}/rea`, { rea_numero: valor(form, "rea"), solicitada: valor(form, "dia") }); avisa("REA apuntado."); alHecho(); }));
+  abreDialogo(form);
+}
+
+function dialogoLibroSubcontrata(s, contratista, alHecho) {
+  const form = h("form", {}, h("h2", {}, contratista ? `${s.nombre} en el Libro de Subcontratación` : `${s.nombre}: comunicada al contratista`),
+    h("p", { class: "tenue" }, contratista ? "El día en que la anotaste en el Libro habilitado, que está en la obra. Se anota antes de que empiece (RD 1109/2007, art. 15.2)." : "El día en que se lo comunicaste al contratista, a través de tu comitente, para su Libro (Ley 32/2006, art. 7.1)."),
+    h("label", {}, "El día", h("input", { name: "dia", type: "date", max: hoyISO(), value: hoyISO(), required: true })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: alHecho }, "Volver"), h("button", { type: "submit" }, "Apuntar")));
+  form.addEventListener("submit", intenta(async (ev) => { ev.preventDefault(); await api("POST", `/api/subcontratas-obra/${s.id}/libro`, { fecha: valor(form, "dia") }); avisa("Apuntado."); alHecho(); }));
+  abreDialogo(form);
 }
 
 function bloqueCosteHora(alHecho) {

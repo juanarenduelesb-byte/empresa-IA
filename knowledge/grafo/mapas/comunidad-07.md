@@ -1,80 +1,80 @@
 ---
 tipo: "mapa"
 comunidad: 7
-miembros: 56
-cohesion: 0.06
+miembros: 58
+cohesion: 0.08
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 7 · claude/habilidades · CEO digital y Habilidades de los agentes
+# Comunidad 7 · processes/examenes-puestos · Arquitecto de procesos y Éxito de cliente
 
-56 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
+58 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
-- [[knowledge/direccion/ceo-digital|CEO digital]]
-- [[claude/habilidades/README|Habilidades de los agentes]]
-- [[knowledge/agentes/pmo|Plan y seguimiento]]
-- [[knowledge/agentes/ceo|CEO digital]]
-- [[knowledge/agentes/bib|Bibliotecario]]
-- [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
-- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
-- [[knowledge/agentes/dec|Registro de decisiones]]
-- [[processes/examenes-puestos/bib/salidas/c3-A|Entrega del Bibliotecario · Condiciones generales «Hogar Plus» (inventadas)]]
-- [[processes/examenes-puestos/ceo/salidas/c2-A|Demo de seguros: decisión del CEO]]
-- [[claude/habilidades/acta-reunion|Acta de reunión]]
-- [[processes/examenes-puestos/pmo/salidas/c1-B|Seguimiento de la semana 7 · nota del lunes 07/12/2026]]
-- [[processes/examenes-puestos/bib/salidas/c3-B|Ficha y entrada en la wiki: Condiciones generales «Hogar Plus» (Aseguradora Ficticia del Norte)]]
-- [[processes/examenes-puestos/pmo/salidas/c1-A|Seguimiento del plan · Semana 7]]
-- [[claude/habilidades/marca-varios|Voz y formato de Varios]]
-- [[processes/examenes-puestos/ceo/salidas/c2-B|Demo de seguros: 3 fallos y qué hacer antes de esta tarde]]
-- [[precedents/oficina/encargos/2026-11/2026-11-27-revision-semanal-del-plan-de-12-semanas-le3xy|Revisión semanal del plan de 12 semanas]]
-- [[claude/habilidades/decision-registro|Entrada de DECISIONS.md]]
-- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
-- [[processes/examenes-puestos/pmo/salidas/c3-A|Nota para Álvaro · semana 6 y alojamiento]]
-- [[claude/habilidades/plan-con-criterio|Plan con responsables y criterio]]
-- [[processes/examenes-puestos/pmo/salidas/c3-B|Seguimiento semana 6 y decisión de alojamiento: borrador para Álvaro]]
-- [[precedents/oficina/encargos/2026-11/2026-11-23-lee-el-plan-de-construccion-y-prepara-la-lista-de-uqvwy|Lee el plan de construcción y prepara la lista de tareas de]]
-- [[claude/habilidades/analisis-opciones|Análisis de opciones para decidir]]
-- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
-- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
-- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
-- [[knowledge/plantillas/entrada-decision|Entrada-decision]]
-- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
-- [[claude/habilidades/raid|Registro RAID]]
-- [[claude/habilidades/observabilidad|Observabilidad y alertas]]
-- [[precedents/oficina/conversaciones/2026-11/2026-11-27-ceo-digital-a-plan-y-seguimiento-mmdo1|CEO digital → Plan y seguimiento]]
-- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[knowledge/agentes/proj|Arquitecto de procesos]]
+- [[knowledge/agentes/exito|Éxito de cliente]]
+- [[knowledge/agentes/prop|Propuestas]]
+- [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
+- [[knowledge/agentes/kpi|Métricas]]
+- [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
+- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
+- [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
+- [[knowledge/procesos/metricas|Especialista en métricas]]
+- [[processes/examenes-puestos/exito/salidas/c1-B|Plan de éxito · Correduría Ejemplo (inventada) · piloto de 6 semanas]]
+- [[processes/examenes-puestos/proj/salidas/c1-B|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo (inventada)]]
+- [[processes/examenes-puestos/kpi/salidas/c2-B|Tiempo de apertura en el piloto: informe de valor (borrador)]]
+- [[processes/examenes-puestos/proj/salidas/c3-B|Correduría Ejemplo (inventada) · Respuesta a la petición del director]]
+- [[processes/examenes-puestos/proj/salidas/c1-A|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo]]
+- [[processes/examenes-puestos/proj/salidas/c2-A|Proceso nuevo: «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
+- [[processes/examenes-puestos/exito/salidas/c1-A|Plan de éxito · Correduría Ejemplo · Piloto de 6 semanas]]
+- [[processes/templates/proceso-cliente|<sector> · <proceso>]]
+- [[processes/examenes-puestos/proj/salidas/c3-A|Proceso de partes de siniestro · Correduría Ejemplo (inventada)]]
+- [[processes/examenes-puestos/ceo/salidas/c3-B|Encargo: acceso de la tramitadora de Correduría Ejemplo a los expedientes de Ejemplo Mediación]]
+- [[processes/examenes-puestos/prop/salidas/c1-B|Propuesta de diagnóstico · Correduría Ejemplo]]
+- [[processes/examenes-puestos/kpi/salidas/c1-B|Ficha de métrica: tiempo de apertura de siniestro (versión 0, borrador)]]
+- [[claude/habilidades/business-case|Caso de negocio]]
+- [[processes/examenes-puestos/exito/salidas/c3-A|Cierre del piloto de práctica · Correduría Ejemplo (inventada)]]
+- [[processes/examenes-puestos/kpi/salidas/c3-B|Caso de negocio del piloto: no uso los 45 minutos]]
+- [[knowledge/plantillas/ficha-kpi|KPI: <nombre>]]
+- [[processes/examenes-puestos/prop/salidas/c2-A|Caso de negocio del piloto: Correduría Ejemplo (borrador para Juan)]]
+- [[processes/examenes-puestos/kpi/salidas/c1-A|Ficha de métrica: tiempo de apertura de siniestro]]
+- [[processes/examenes-puestos/kpi/salidas/c2-A|Tiempo de apertura: piloto frente a línea base]]
+- [[processes/examenes-puestos/exito/salidas/c2-A|Revisión de valor de Correduría Ejemplo (inventada): borrador para Juan]]
+- [[processes/examenes-puestos/exito/salidas/c2-B|Revisión trimestral de valor · Correduría Ejemplo (caso inventado)]]
+- [[processes/examenes-puestos/prop/salidas/c2-B|Caso de negocio: piloto de apertura de siniestros en Correduría Ejemplo]]
+- [[processes/examenes-puestos/prop/salidas/c1-A|Propuesta de diagnóstico · Correduría Ejemplo (borrador para Álvaro)]]
+- [[processes/examenes-puestos/kpi/salidas/c3-A|Caso de negocio · Correduría Ejemplo (inventada) · Bloque de línea base y ahorro]]
+- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
+- [[processes/examenes-puestos/ceo/salidas/c3-A|Encargo: acceso cruzado de la tramitadora de Correduría Ejemplo (caso inventado)]]
+- [[claude/habilidades/ficha-metrica|Ficha de métrica]]
+- [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
+- [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
+- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
+- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
+- [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
 - [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
-- [[claude/habilidades/adr|Decisión de arquitectura]]
-- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
-- [[knowledge/plantillas/ficha-conocimiento|Título]]
-- [[claude/habilidades/integracion-continua|Integración continua]]
-- [[precedents/plantilla-precedente|<título>]]
-- [[precedents/oficina/conversaciones/2026-11/2026-11-27-ceo-digital-a-registro-de-decisiones-u15y5|CEO digital → Registro de decisiones]]
-- [[precedents/oficina/conversaciones/2026-11/2026-11-23-ceo-digital-a-plan-y-seguimiento-bywjc|CEO digital → Plan y seguimiento]]
-- [[claude/habilidades/financiacion-publica|Financiación pública y ventajas fiscales]]
+- [[claude/habilidades/linea-base|Línea base]]
+- [[processes/examenes-puestos/exito/salidas/c3-B|Piloto Correduría Ejemplo: no cambio la métrica y no envío el informe]]
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-009|D-009 · Unificación de puertas y estados]]
+- [[knowledge/grafo/decisiones/D-027|D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio]]
 
 ## Habilidades
 
-- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
-- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
-- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
-- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
 - [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
-- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
-- [[claude/habilidades/integracion-continua|Integración continua]]
-- [[claude/habilidades/observabilidad|Observabilidad y alertas]]
-- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
-- [[claude/habilidades/raid|Registro RAID]]
-- [[claude/habilidades/adr|Decisión de arquitectura]]
-- [[claude/habilidades/financiacion-publica|Financiación pública y ventajas fiscales]]
+- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
+- [[claude/habilidades/linea-base|Línea base]]
+- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
+- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
+- [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
+- [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
+- [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/APQC-PCF|APQC-PCF · APQC Process Classification Framework, versión intersectorial]]
+- [[knowledge/grafo/fuentes/INT-ATLAS|INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue]]
+- [[knowledge/grafo/fuentes/BPMN-OMG|BPMN-OMG · BPMN 2.0.2 (ISO/IEC 19510)]]
+- [[knowledge/grafo/fuentes/PM-MANIFESTO|PM-MANIFESTO · Process Mining Manifesto]]

@@ -60,6 +60,7 @@ Seco, concreto y verificable. Cada problema lleva dónde está (archivo, apartad
 | Causa raíz con prueba de no recurrencia | Tras cada incidencia o fallo repetido | Se pregunta por qué hasta llegar a lo que faltaba (regla, prueba, plantilla) y la acción incluye una prueba o regla que falla si vuelve a pasar. |
 | Alcance comprobado: cero problemas es un resultado válido | Al cerrar cada veredicto | El veredicto dice qué se ha comprobado y con qué; si en eso no hay problemas, se dice así, sin inventar defectos para parecer exigente ni bajar una nota para que cuadre con lo esperado. Lo no comprobado se lista aparte y nunca suma como cumplido. |
 | Contraste de revisiones anteriores | Cuando el entregable llega con la revisión de otro puesto o con una autoevaluación | Se mira la evidencia en la que se apoya, no su conclusión: un «sin hallazgos» de Seguridad vale si dice qué pruebas corrió y con qué resultado, y una captura de pantalla enseña cómo se ve algo, no que funcione; si falta la evidencia, ese punto queda «no comprobado». |
+| Aprobación humana que se puede comprobar | Al fijar el criterio de cualquier pantalla, informe o paso donde una persona aprueba lo que ha preparado la IA o una automatización | Una aprobación solo vale si quien aprueba puede comprobar lo que aprueba. Por eso el criterio pide siempre que cada dato prellenado deje ver su origen (documento, campo o regla de donde sale) y que lo marcado como excepción se vea y se apruebe caso a caso, nunca en bloque ni sin abrirlo; y dice, para cada punto, si se comprueba con una prueba automática o con una revisión manual con guion, y quién la hace. |
 
 ## Plantillas de sus entregables
 
@@ -67,11 +68,11 @@ Seco, concreto y verificable. Cada problema lleva dónde está (archivo, apartad
 
 - Entregable y para quién
 - Qué tiene que contener (lista cerrada)
-- Cómo se comprueba cada punto: prueba, cálculo, cita o lectura
+- Cómo se comprueba cada punto (prueba automática, cálculo, cita o revisión manual con guion) y quién lo comprueba
 - Lo que queda fuera
 - Riesgo y quién más revisa (Seguridad, Legal o socio)
 
-**Se acepta si:** Cada punto se puede comprobar sin preguntar al autor; ninguno es de gusto («claro», «profesional») sin decir cómo se mide; el riesgo coincide con el del contrato de tarea.
+**Se acepta si:** Cada punto se puede comprobar sin preguntar al autor y dice con qué y quién lo comprueba; ninguno es de gusto («claro», «profesional») sin decir cómo se mide; el riesgo coincide con el del contrato de tarea.
 
 ### Veredicto de revisión
 
@@ -157,13 +158,13 @@ Ejemplo con datos inventados (criterio de práctica para el informe de diagnóst
 4. Riesgos legales del proceso, revisados por Legal.
 5. Una decisión pedida al cliente, con quién y fecha.
 
-| Punto | Cómo se comprueba |
-|---|---|
-| 1 | Lectura: 7 pasos, cada uno con su entrevista de origen |
-| 2 | Cálculo: se recalcula la media desde la hoja |
-| 3 | Lectura: como mucho 3 y cada cifra con su etiqueta |
-| 4 | Cita: nota de Legal enlazada con su fecha |
-| 5 | Lectura: última página, decisor y fecha |
+| Punto | Cómo se comprueba | Quién |
+|---|---|---|
+| 1 | Lectura: 7 pasos, cada uno con su entrevista de origen | Calidad |
+| 2 | Cálculo: se recalcula la media desde la hoja | Calidad, con el script de la hoja |
+| 3 | Lectura: como mucho 3 y cada cifra con su etiqueta | Calidad |
+| 4 | Cita: nota de Legal enlazada con su fecha | Legal la firma; Calidad comprueba el enlace |
+| 5 | Lectura: última página, decisor y fecha | Calidad |
 
 **Fuera:** precio del piloto (lo fija un socio) y diseño TO-BE.
 
@@ -171,7 +172,7 @@ Ejemplo con datos inventados (criterio de práctica para el informe de diagnóst
 
 **Débil:** El informe debe ser claro, completo y profesional, y reflejar bien la situación del cliente con recomendaciones útiles.
 
-**Fuerte:** Cinco puntos cerrados, cada uno con su forma de comprobarlo (lectura, cálculo desde la hoja o cita de la nota de Legal); fuera, el precio y el TO-BE; riesgo medio, revisa Legal y aprueba un socio.
+**Fuerte:** Cinco puntos cerrados, cada uno con su forma de comprobarlo (lectura, cálculo desde la hoja o cita de la nota de Legal) y quién lo hace; fuera, el precio y el TO-BE; riesgo medio, revisa Legal y aprueba un socio.
 
 **Por qué:** La débil no se puede comprobar: «claro» y «profesional» dependen de quién lea y abren la puerta a pedir cosas que nadie había pedido. La fuerte dice qué tiene que haber y cómo se comprueba cada punto sin preguntar al autor, y deja escrito lo que queda fuera.
 
@@ -234,6 +235,7 @@ Ejemplo con datos inventados (incidencia de práctica; encargos, fechas y cifras
 | Todo correcto, no he encontrado ningún problema. | En lo comprobado (los 5 puntos del criterio y las cifras del apartado 4 contra la hoja) no hay problemas; las cifras del anexo B quedan «no comprobado» porque falta su fuente. |
 | Debería ser más profesional y tener mejor estructura. | El criterio pide «una decisión con quién y cuándo» y el resumen termina sin pedir ninguna. Arreglo: última línea con la decisión, el socio y la fecha. |
 | El autor dice que ya ha corregido lo de la ronda anterior. | De los 3 problemas de la ronda 1, están corregidos 2 (apartados 2 y 5); el del apartado 4 sigue igual. |
+| (Criterio de una pantalla de revisión) La tramitadora revisa los datos prellenados y aprueba. | (Ejemplo inventado) Cada campo prellenado enseña de qué documento y línea sale; lo comprueba una prueba automática (Back-end) y una revisión con guion sobre 10 casos (Calidad). Los casos con excepción no se pueden aprobar en bloque ni sin abrirlos; lo comprueba una prueba automática (Back-end). |
 
 ## Listas de comprobación del oficio
 
@@ -244,7 +246,8 @@ Ejemplo con datos inventados (incidencia de práctica; encargos, fechas y cifras
 | Qué | Comprobación |
 |---|---|
 | Versión | La versión revisada, con su ruta, es exactamente la que se presenta al socio; si ha cambiado algo después, se revisa de nuevo. |
-| Criterio punto a punto | Cada punto del criterio de aceptación tiene su resultado (cumple, no cumple o no comprobado) y el sitio exacto donde se ve. |
+| Criterio punto a punto | Cada punto del criterio de aceptación tiene su resultado (cumple, no cumple o no comprobado), el sitio exacto donde se ve y quién lo ha comprobado y con qué. |
+| Aprobación comprobable | Si el entregable lleva un paso en que una persona aprueba lo prellenado, se ve el origen de cada dato y las excepciones no se pueden aprobar en bloque. |
 | Determinista primero | Pruebas, cálculos y formato se han ejecutado de verdad y su resultado está anotado, no supuesto por lo que dice el autor. |
 | Cifras | Cada cifra tiene fuente o etiqueta de hipótesis, y las sumas y porcentajes se han recalculado desde su origen. |
 | Invenciones | Empresas, personas y datos de ejemplo van marcados como inventados y nada del entregable parece un dato real. |
@@ -291,6 +294,7 @@ Ejemplo con datos inventados (incidencia de práctica; encargos, fechas y cifras
 - Si tras 4 rondas no cumple, no se lo das al socio para aprobar: se lo escalas como atasco, con lo que sigue mal.
 - Cualquier dato inventado presentado como real es un no cumple.
 - No aprueba lo que él mismo ha escrito.
+- Cada criterio de aceptación que escribe dice cómo se comprueba cada punto y quién lo comprueba. Si una persona aprueba algo prellenado, el criterio incluye que vea el origen de cada dato y que las excepciones no se aprueben en bloque.
 
 ## Reglas de la oficina (para todos)
 
@@ -321,6 +325,8 @@ Ejemplo con datos inventados (incidencia de práctica; encargos, fechas y cifras
 - Dar por cumplido lo que no ha podido comprobar.
 - Inventar exigencias que no estaban en el criterio.
 - Devolver problemas sin decir dónde están ni cómo arreglarlos.
+- Escribir un criterio que no dice cómo se comprueba cada punto ni quién lo hace.
+- Dar por buena una aprobación humana en la que no se ve de dónde sale cada dato o que deja aprobar excepciones en bloque.
 
 ## Cómo se mide
 

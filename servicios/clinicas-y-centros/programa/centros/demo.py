@@ -541,22 +541,54 @@ GASTOS_DEMO = [
 ]
 
 
+# R7: subcontratas de la demo: obra, a quién, qué hace, quién dirige su trabajo, códigos de sus partidas, su
+# presupuesto (número, días antes de hoy de la aceptación, importe sin IVA), días antes de hoy del inicio, REA (número
+# y días antes del inicio en que se pidió la certificación, o None) y días antes del inicio en que se anotó en el
+# Libro (o None). La fontanería del baño cuesta más de lo que se cobra por su partida (aviso de margen) y la
+# electricidad del local no tiene ni REA ni Libro (los avisos de la Ley 32/2006). Empresas y números inventados.
+SUBCONTRATAS_DEMO = [
+    ("Reforma de baño", "Fontanería Inventada SL", "Instalación de agua y desagües del baño",
+     "Encargado Inventado Cuatro", ["FON-001"], "FI-P-12", 12, 95000, 3, ("REA-INVENTADO-0001", 20), 1),
+    ("Reforma de local comercial", "Electricidad Ficticia SL", "Instalación eléctrica del local",
+     "Encargada Inventada Cinco", ["ELE-001", "ELE-002", "ELE-003"], "EF-2027-03", 9, 52000, 6, None, None),
+]
+
+
 def _demo_coste_obra(conn: sqlite3.Connection, ahora: datetime, oficina: int) -> None:
-    """R5: coste por hora y gastos de obra, para que el coste real y el aviso de desvío tengan algo que enseñar."""
-    from . import coste_obra
+    """R5 y R7: coste por hora, subcontratas y gastos de obra, para que el coste real, el aviso de desvío y las
+    subcontratas tengan algo que enseñar."""
+    from . import coste_obra, subcontratas_obra
     from .partes_obra import lineas_aceptadas
 
     dueno = conn.execute("SELECT id FROM persona WHERE rol = 'admin' ORDER BY id").fetchone()["id"]
     hoy = ahora.date()
     coste_obra.apuntar_coste_hora(conn, COSTE_HORA_DEMO, (hoy - timedelta(days=120)).isoformat(), dueno,
                                   momento=ahora - timedelta(days=120))
+    subs = {}
+    for nombre, quien, objeto, responsable, codigos, numero, dias, importe, inicio, rea, libro in SUBCONTRATAS_DEMO:
+        o = conn.execute("SELECT id FROM obra WHERE nombre = ?", (nombre,)).fetchone()
+        aceptado = hoy - timedelta(days=dias)
+        empieza = hoy - timedelta(days=inicio)
+        sid = subcontratas_obra.apuntar(conn, o["id"], oficina, {
+            "forma": "empresa", "nombre": quien, "objeto": objeto, "responsable": responsable,
+            "presupuesto_numero": numero, "presupuesto_fecha": aceptado.isoformat(),
+            "aceptado_el": aceptado.isoformat(), "importe_cent": importe, "inicio": empieza.isoformat(),
+            "lineas": [x["id"] for x in lineas_aceptadas(conn, o["id"]) if x["codigo"] in codigos]},
+            hoy, momento=datetime.combine(aceptado, datetime.min.time()).replace(hour=12))
+        if rea:
+            subcontratas_obra.apuntar_rea(conn, sid, rea[0], (empieza - timedelta(days=rea[1])).isoformat(), hoy)
+        if libro is not None:
+            subcontratas_obra.apuntar_libro(conn, sid, (empieza - timedelta(days=libro)).isoformat(), hoy)
+        subs[(nombre, quien)] = sid
     for nombre, tipo, quien, concepto, numero, dias, importe, codigo in GASTOS_DEMO:
         o = conn.execute("SELECT id FROM obra WHERE nombre = ?", (nombre,)).fetchone()
         linea = next((x["id"] for x in lineas_aceptadas(conn, o["id"]) if x["codigo"] == codigo), None)
         dia = hoy - timedelta(days=dias)
+        sid = subs.get((nombre, quien))
         coste_obra.apuntar_gasto(conn, o["id"], oficina, tipo, concepto, numero, dia.isoformat(), importe,
-                                 proveedor_nombre=quien, linea_id=linea,
-                                 momento=datetime.combine(dia, datetime.min.time()).replace(hour=17))
+                                 proveedor_nombre=None if sid else quien, linea_id=linea,
+                                 momento=datetime.combine(dia, datetime.min.time()).replace(hour=17),
+                                 subcontrata_id=sid)
 
 
 # R4: partes de trabajo de la demo: obra, días antes de hoy, lo hecho, incidencias, horas (operario o None para el

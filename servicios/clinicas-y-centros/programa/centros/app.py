@@ -79,6 +79,7 @@ from . import (
     sesiones,
     siniestro_taller,
     stock,
+    subcontratas_obra,
     tablero_taller,
     tareas,
     vehiculos,
@@ -815,6 +816,35 @@ class GastoObra(_Entrada):
     proveedor_id: int | None = None
     proveedor_nombre: str | None = Field(default=None, max_length=120)
     linea_id: int | None = None
+    subcontrata_id: int | None = None
+
+
+class SubcontrataObra(_Entrada):
+    """R7 (RE14): una subcontrata de la obra con su presupuesto aceptado (Ley 32/2006, arts. 3, 5 y 8.1)."""
+    forma: str = Field(max_length=20)
+    proveedor_id: int | None = None
+    nombre: str | None = Field(default=None, max_length=120)
+    nif: str | None = Field(default=None, max_length=20)
+    objeto: str = Field(max_length=200)
+    responsable: str = Field(max_length=120)
+    nivel: int | None = None
+    excepcional_nota: str | None = Field(default=None, max_length=300)
+    excepcional_fecha: str | None = Field(default=None, max_length=10)
+    presupuesto_numero: str = Field(max_length=60)
+    presupuesto_fecha: str = Field(max_length=10)
+    importe_cent: int
+    aceptado_el: str = Field(max_length=10)
+    inicio: str = Field(max_length=10)
+    lineas: list[int] = Field(default_factory=list, max_length=500)
+
+
+class ReaSubcontrata(_Entrada):
+    rea_numero: str = Field(max_length=40)
+    solicitada: str = Field(max_length=10)
+
+
+class LibroSubcontrata(_Entrada):
+    fecha: str = Field(max_length=10)
 
 
 class CosteHoraObra(_Entrada):
@@ -4086,7 +4116,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         with db.transaccion(conn):
             coste_obra.apuntar_gasto(conn, obra_id, s.persona_id, datos.tipo, datos.concepto, datos.factura_numero,
                                      datos.factura_fecha, datos.importe_cent, datos.proveedor_id,
-                                     datos.proveedor_nombre, datos.linea_id, momento=datetime.fromisoformat(_ahora()))
+                                     datos.proveedor_nombre, datos.linea_id, momento=datetime.fromisoformat(_ahora()),
+                                     subcontrata_id=datos.subcontrata_id)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return coste_obra.ver(conn, obra_id)
 
@@ -4099,6 +4130,55 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             coste_obra.anular_gasto(conn, gasto_id, s.persona_id, datos.nota, momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
         return coste_obra.ver(conn, obra_id)
+
+    # --- Reformas (R7, RE14): subcontratas por obra (Ley 32/2006 y RD 1109/2007) ---
+    # El dueño y la oficina apuntan y ven importes. El jefe de obra ve quién hace qué, quién lo dirige y si falta el
+    # REA o el Libro, sin importes (los necesita en la obra), y apunta el día de la anotación en el Libro, que está
+    # en la obra (Ley 32/2006, art. 8.1).
+
+    @app.get("/api/obras/{obra_id}/subcontratas")
+    def ver_subcontratas_obra(obra_id: int, s: Ses, conn: Conn):
+        modulo("obras")
+        clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "ver")
+        return subcontratas_obra.ver(conn, obra_id, _hoy(), con_importes=not es_jefe_obra(s))
+
+    @app.post("/api/obras/{obra_id}/subcontratas", status_code=201)
+    def nueva_subcontrata_obra(obra_id: int, datos: SubcontrataObra, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        cliente_id = _obra_cliente(conn, obra_id)
+        with db.transaccion(conn):
+            subcontratas_obra.apuntar(conn, obra_id, s.persona_id, datos.model_dump(), _hoy(),
+                                      momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return subcontratas_obra.ver(conn, obra_id, _hoy())
+
+    def _cambia_subcontrata(conn: sqlite3.Connection, sub_id: int, s: Sesion, hacer) -> dict:
+        obra_id = subcontratas_obra.obra_de(conn, sub_id)
+        with db.transaccion(conn):
+            hacer()
+            clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
+        return subcontratas_obra.ver(conn, obra_id, _hoy(), con_importes=not es_jefe_obra(s))
+
+    @app.post("/api/subcontratas-obra/{sub_id}/rea")
+    def rea_subcontrata_obra(sub_id: int, datos: ReaSubcontrata, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        return _cambia_subcontrata(conn, sub_id, s, lambda: subcontratas_obra.apuntar_rea(
+            conn, sub_id, datos.rea_numero, datos.solicitada, _hoy()))
+
+    @app.post("/api/subcontratas-obra/{sub_id}/libro")
+    def libro_subcontrata_obra(sub_id: int, datos: LibroSubcontrata, s: Ses, conn: Conn):
+        modulo("obras")
+        return _cambia_subcontrata(conn, sub_id, s, lambda: subcontratas_obra.apuntar_libro(
+            conn, sub_id, datos.fecha, _hoy()))
+
+    @app.post("/api/subcontratas-obra/{sub_id}/anular")
+    def anular_subcontrata_obra(sub_id: int, datos: AnularConMotivo, s: Ses, conn: Conn):
+        modulo("obras")
+        gestion(s)
+        return _cambia_subcontrata(conn, sub_id, s, lambda: subcontratas_obra.anular(
+            conn, sub_id, s.persona_id, datos.nota, momento=datetime.fromisoformat(_ahora())))
 
     @app.get("/api/reformas/coste-hora")
     def ver_coste_hora(s: Ses, conn: Conn):

@@ -14,8 +14,8 @@ tags:
 ## Documentos
 
 - [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
-- [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
 - [[knowledge/agentes/comj|Jefe comercial]]
+- [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
 - [[knowledge/agentes/pros|Prospección]]
 - [[knowledge/comercial/director-comercial|Director comercial]]
 - [[knowledge/agentes/README|Agentes de la oficina]]

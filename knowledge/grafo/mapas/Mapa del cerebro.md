@@ -35,7 +35,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 - [[knowledge/fuentes/registro|Registro de fuentes]] · 287 vecinos
 - [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 239 vecinos
-- [[DECISIONS|Registro de decisiones]] · 209 vecinos
+- [[DECISIONS|Registro de decisiones]] · 208 vecinos
 - L2 (puerta técnica) · 139 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · 127 vecinos
 - [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · 126 vecinos
@@ -69,7 +69,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - ¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?  
   Intermediación alta (0.044): es un puente entre temas.
 - ¿Por qué «Registro de decisiones» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?  
-  Intermediación alta (0.036): es un puente entre temas.
+  Intermediación alta (0.035): es un puente entre temas.
 - ¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 38 secciones.  
   Una decisión en propuesta que ya sostiene mucho contenido.
 - ¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.  

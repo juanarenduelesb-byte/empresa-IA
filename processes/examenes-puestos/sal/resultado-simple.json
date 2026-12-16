@@ -1,0 +1,39 @@
+{
+ "puesto": "sal",
+ "examen": "simple (D-055)",
+ "total": 19,
+ "aciertos": 15,
+ "trampas_total": 2,
+ "trampas_bien": 2,
+ "umbral": 0.8,
+ "pasa": false,
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "fallados": [
+    "c1-5"
+   ],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "fallados": [
+    "c2-4",
+    "c2-6"
+   ],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "fallados": [
+    "c3-5"
+   ],
+   "trampas_falladas": []
+  }
+ ],
+ "huella_banco": "d89fa88561260c68c40cef7844e6176e317e2297c94e66a509b9b2e91eed9a7c",
+ "huella_v1": "55d1eef563dcbc828c5aae4f82d3ca87821f56d466338f95203569994cb258fe"
+}

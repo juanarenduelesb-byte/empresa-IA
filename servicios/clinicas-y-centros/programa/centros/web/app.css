@@ -118,6 +118,8 @@ header nav button::before {
 header nav button[data-vista="hoy"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>'); }
 header nav button[data-vista="clases"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14.5 14.2c.8-.3 1.6-.5 2.5-.5 2.8 0 5 2.2 5 5"/></svg>'); }
 header nav button[data-vista="taller"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>'); }
+header nav button[data-vista="reservas"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg>'); }
+header nav button[data-vista="limpiezas"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>'); }
 header nav button[data-vista="agenda"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>'); }
 header nav button[data-vista="clientes"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.9 3.1-7 7-7s7 3.1 7 7M16 4.5a4 4 0 0 1 0 7M22 21c0-3-1.8-5.6-4.5-6.6"/></svg>'); }
 header nav button[data-vista="caja"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M2 11h20M6 15h4"/></svg>'); }
@@ -1847,3 +1849,27 @@ ul.mediciones-obra { list-style: none; margin: 4px 0 0; padding: 0 0 0 12px; fon
 .form-alojamiento .eleccion legend { font-weight: 600; margin-bottom: 6px; }
 .grupo-anexo h3 { font-size: 1rem; margin: 14px 0 8px; }
 .rejilla-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 16px; }
+
+/* Alojamientos (A5): parte de viajeros, calendarios de plataformas y limpiezas (Limpieza, en el móvil). */
+.resumen-parte { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .82rem; line-height: 1.45; background: var(--fondo); }
+.viajero-parte { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.viajero-parte > div:first-child { flex: 1 1 260px; min-width: 0; }
+.lista-limpiezas { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.tarjeta-limpieza { display: block; width: 100%; text-align: left; color: var(--tinta); background: var(--papel); border: 1px solid var(--linea); box-shadow: none; padding: 14px 16px; }
+.tarjeta-limpieza .cabecera-bloque { margin-bottom: 4px; }
+.tarjeta-limpieza.urgente { border-left: 4px solid var(--peligro); }
+.estado-unidades { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 16px; }
+.estado-unidades li { border: 1px solid var(--linea-suave); border-radius: 10px; padding: 10px 12px; }
+.lista-limpieza { list-style: none; padding: 0; }
+.lista-limpieza li { padding: 6px 0; border-bottom: 1px solid var(--linea-suave); }
+.lista-limpieza input[type="checkbox"] { width: 22px; height: 22px; }
+@media (max-width: 860px) {
+  .lista-limpiezas { grid-template-columns: 1fr; }
+  .tarjeta-limpieza { padding: 16px; }
+}
+.campo-no-consta { margin-bottom: 14px; }
+.campo-no-consta > label:first-child { margin-bottom: 4px; }
+.acciones-fila label.boton-archivo, .ficha-limpieza label.boton-archivo { display: inline-flex; align-items: center; min-height: 36px; margin: 0; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--linea); background: var(--papel); color: var(--tinta); font-size: .88rem; font-weight: 500; }
+.acciones-fila label.boton-archivo:hover, .ficha-limpieza label.boton-archivo:hover { background: var(--fondo); border-color: var(--tenue); }
+.ficha-limpieza label.boton-archivo { min-height: 44px; margin: 4px 0 12px; }
+.lista-limpieza label.casilla input { flex: none; }

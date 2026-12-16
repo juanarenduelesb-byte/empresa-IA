@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 77
+miembros: 78
 cohesion: 0.09
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · processes/examenes-puestos · D-011 · Construir primero, clientes desde el 15/02/2027 y Fase 1 · Mejoras y examen a ciegas de los puestos
 
-77 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+78 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
@@ -18,6 +18,7 @@ tags:
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
 - [[knowledge/agentes/pros|Prospección]]
 - [[knowledge/comercial/director-comercial|Director comercial]]
+- [[knowledge/agentes/README|Agentes de la oficina]]
 - [[knowledge/comercial/primera-conversacion/objeciones|Objeciones: qué hay detrás y cómo responder sin presionar]]
 - [[docs/00-negocio|Negocio]]
 - [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]

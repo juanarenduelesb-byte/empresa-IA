@@ -7,6 +7,8 @@ por persona y por dispositivo. La interfaz y la API solo se sirven en la red loc
 """
 
 
+import base64
+import binascii
 import json
 import secrets
 import sqlite3
@@ -29,6 +31,7 @@ from . import (
     alojamientos,
     alojamientos_calendario,
     alojamientos_parte,
+    alojamientos_salida,
     animales,
     archivos,
     avisos,
@@ -615,6 +618,101 @@ class ReservaDatos(_Entrada):
 
 class Motivo(_Entrada):
     motivo: str = Field(max_length=400)
+
+
+class ViajeroDatos(_Entrada):
+    """Alojamientos (A5, AL9): el parte de un viajero, anexo I A.3 o B.3 del RD 933/2021. Al cambiar, solo lo que venga.
+    El número de documento y el de soporte se guardan cifrados (`alojamientos_parte`)."""
+    nombre: str | None = Field(default=None, max_length=100)
+    apellido1: str | None = Field(default=None, max_length=100)
+    apellido2: str | None = Field(default=None, max_length=100)
+    sexo: str | None = Field(default=None, max_length=10)
+    documento: str | None = Field(default=None, max_length=40)
+    soporte: str | None = Field(default=None, max_length=40)
+    tipo_documento: str | None = Field(default=None, max_length=12)
+    nacionalidad: str | None = Field(default=None, max_length=100)
+    fecha_nacimiento: str | None = Field(default=None, max_length=10)
+    residencia_direccion: str | None = Field(default=None, max_length=300)
+    residencia_localidad: str | None = Field(default=None, max_length=120)
+    residencia_pais: str | None = Field(default=None, max_length=100)
+    telefono_fijo: str | None = Field(default=None, max_length=40)
+    telefono_movil: str | None = Field(default=None, max_length=40)
+    correo: str | None = Field(default=None, max_length=200)
+    parentesco: str | None = Field(default=None, max_length=60)
+    acompanante_id: int | None = None
+    no_consta: list[str] | None = Field(default=None, max_length=10)
+
+
+class PagoEstancia(_Entrada):
+    """Alojamientos (A5, AL13): anexo I A.4.d o B.4.c, sin el número de la tarjeta."""
+    tipo: str = Field(max_length=20)
+    medio: str | None = Field(default=None, max_length=120)
+    titular: str | None = Field(default=None, max_length=200)
+    caducidad: str | None = Field(default=None, max_length=10)
+    fecha: str | None = Field(default=None, max_length=10)
+
+
+class Comunicado(_Entrada):
+    """Alojamientos (A5, AL10): un momento del art. 6.3 ya comunicado a mano en SES.Hospedajes."""
+    version: int
+    justificante: str | None = Field(default=None, max_length=200)
+
+
+class CalendarioNuevo(_Entrada):
+    origen: str = Field(max_length=12)
+    nombre: str | None = Field(default=None, max_length=80)
+    enlace: str | None = Field(default=None, max_length=600)
+
+
+class ArchivoIcs(_Entrada):
+    """Un .ics descargado de la plataforma (RFC 5545), en base64. 2 MB como mucho, como `MAX_BYTES`."""
+    contenido_base64: str = Field(min_length=1, max_length=2_800_000)
+    archivo: str | None = Field(default=None, max_length=200)
+
+
+class CompletarBloqueo(_Entrada):
+    cliente_id: int
+    viajeros: int
+    precio_cent: int
+    referencia_origen: str | None = Field(default=None, max_length=60)
+    fecha_contrato: str | None = Field(default=None, max_length=10)
+    notas: str | None = Field(default=None, max_length=1200)
+
+
+class EnlazarBloqueo(_Entrada):
+    reserva_id: int
+
+
+class LimpiezaNueva(_Entrada):
+    unidad_id: int
+    dia: str = Field(max_length=10)
+    encargo: str = Field(max_length=300)
+
+
+class AsignarLimpieza(_Entrada):
+    persona_id: int | None = None
+
+
+class PuntoLimpieza(_Entrada):
+    hecho: bool
+
+
+class FotoLimpieza(_Entrada):
+    contenido_base64: str = Field(min_length=1, max_length=11_200_000)  # 8 MB en base64
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class TerminarLimpieza(_Entrada):
+    incidencia: str | None = Field(default=None, max_length=600)
+    sin_hacer_motivo: str | None = Field(default=None, max_length=400)
+
+
+class PlantillaLimpieza(_Entrada):
+    puntos: list[str] = Field(min_length=1, max_length=40)
+
+
+class ResenaEstancia(_Entrada):
+    estado: str = Field(max_length=20)
 
 
 class PartidaDatos(_Entrada):
@@ -5321,6 +5419,345 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             alojamientos.anular_reserva(conn, reserva_id, datos.motivo, s.persona_id, datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return _reserva_completa(conn, reserva_id)
+
+    # --- Alojamientos (A5): parte de viajeros, calendarios de las plataformas y limpiezas, en pantalla ---
+    # Todo lo que piden las normas ya está en los módulos, con su artículo: el parte en `alojamientos_parte.py` (RD
+    # 933/2021, arts. 4.2, 4.3, 6.3 y anexo I A.3, A.4, B.3 y B.4), los calendarios en `alojamientos_calendario.py`
+    # (RFC 5545) y las limpiezas en `alojamientos_salida.py`. Aquí solo se ponen detrás de la sesión y del rol:
+    # - El parte (con el documento descifrado) lo ven y lo rellenan recepción y el dueño; ver o cambiar un parte deja
+    #   rastro en los accesos de la ficha del titular. Limpieza nunca lo ve (`gestion`).
+    # - **Nada se envía a SES.Hospedajes**: el formato del servicio web no se ha leído (AL1 ◐). El parte sale como
+    #   resumen para copiar a mano y se apunta cuándo se comunicó (art. 6.3). Pedir el envío devuelve el porqué.
+    # - El enlace .ics de las plataformas no se lee (D-044 sin escribir): se importa el archivo descargado.
+    # - Limpieza ve sus limpiezas y las libres, con la unidad y no los viajeros (`alojamientos_salida._presenta`).
+
+    def _parte_meta(conn: sqlite3.Connection) -> dict:
+        profesional = alojamientos.es_profesional(conn)
+        return {"campos": [{"campo": c, "texto": t, "inciso": (a if profesional else b)}
+                           for c, t, a, b in alojamientos_parte.CAMPOS_VIAJERO if (a if profesional else b)],
+                "puede_no_constar": sorted(alojamientos_parte.PUEDE_NO_CONSTAR),
+                "tipos_pago": alojamientos_parte.TIPOS_PAGO, "tipos_documento": alojamientos.TIPOS_DOCUMENTO,
+                "sexos": alojamientos.SEXOS, "edad_firma": alojamientos_parte.EDAD_FIRMA}
+
+    def _parte_completo(conn: sqlite3.Connection, reserva_id: int) -> dict:
+        ahora = datetime.fromisoformat(_ahora())
+        return {**alojamientos_parte.parte(conn, reserva_id), **_parte_meta(conn),
+                "estancia": alojamientos.reserva(conn, reserva_id),
+                "plazos": alojamientos_parte.plazos(conn, reserva_id, ahora),
+                "llegada_apuntada": conn.execute("SELECT momento FROM reserva_llegada WHERE reserva_id = ?",
+                                                 (reserva_id,)).fetchone() is not None}
+
+    @app.get("/api/reservas/{reserva_id}/parte")
+    def ver_parte(reserva_id: int, s: Ses, conn: Conn):
+        modulo("reservas")
+        gestion(s)
+        clientes.registrar_acceso(conn, s.persona_id, _reserva_cliente(conn, reserva_id), "ver")
+        return _parte_completo(conn, reserva_id)
+
+    @app.post("/api/reservas/{reserva_id}/viajeros", status_code=201)
+    def nuevo_viajero(reserva_id: int, datos: ViajeroDatos, s: Ses, conn: Conn):
+        modulo("reservas")
+        gestion(s)
+        cliente_id = _reserva_cliente(conn, reserva_id)
+        with db.transaccion(conn):
+            alojamientos_parte.guardar_viajero(conn, reserva_id, datos.model_dump(exclude_none=True), s.persona_id,
+                                               momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _parte_completo(conn, reserva_id)
+
+    @app.patch("/api/reservas/{reserva_id}/viajeros/{viajero_id}")
+    def cambiar_viajero(reserva_id: int, viajero_id: int, datos: ViajeroDatos, s: Ses, conn: Conn):
+        modulo("reservas")
+        gestion(s)
+        cliente_id = _reserva_cliente(conn, reserva_id)
+        with db.transaccion(conn):
+            alojamientos_parte.guardar_viajero(conn, reserva_id, datos.model_dump(exclude_unset=True), s.persona_id,
+                                               viajero_id=viajero_id, momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _parte_completo(conn, reserva_id)
+
+    @app.post("/api/reservas/{reserva_id}/viajeros/{viajero_id}/documento-visto")
+    def viajero_documento_visto(reserva_id: int, viajero_id: int, s: Ses, conn: Conn):
+        """Art. 4.3: recepción ha visto el documento y los datos coinciden."""
+        modulo("reservas")
+        gestion(s)
+        cliente_id = _reserva_cliente(conn, reserva_id)
+        f = conn.execute("SELECT reserva_id FROM viajero WHERE id = ?", (viajero_id,)).fetchone()
+        if not f or f["reserva_id"] != reserva_id:
+            raise NoEncontrado("Ese viajero no es de esta reserva.")
+        with db.transaccion(conn):
+            alojamientos_parte.documento_visto(conn, viajero_id, s.persona_id, datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _parte_completo(conn, reserva_id)
+
+    @app.put("/api/reservas/{reserva_id}/pago")
+    def guardar_pago_estancia(reserva_id: int, datos: PagoEstancia, s: Ses, conn: Conn):
+        modulo("reservas")
+        gestion(s)
+        cliente_id = _reserva_cliente(conn, reserva_id)
+        with db.transaccion(conn):
+            alojamientos_parte.guardar_pago(conn, reserva_id, datos.model_dump(), s.persona_id,
+                                            datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _parte_completo(conn, reserva_id)
+
+    @app.post("/api/reservas/{reserva_id}/llegada")
+    def llegada_estancia(reserva_id: int, s: Ses, conn: Conn):
+        """Art. 6.3 b): han llegado; empieza el plazo de 24 horas para comunicar la llegada."""
+        modulo("reservas")
+        gestion(s)
+        _reserva_cliente(conn, reserva_id)
+        with db.transaccion(conn):
+            alojamientos_parte.registrar_llegada(conn, reserva_id, s.persona_id, datetime.fromisoformat(_ahora()))
+        return _parte_completo(conn, reserva_id)
+
+    @app.post("/api/reservas/{reserva_id}/comunicado")
+    def comunicado_estancia(reserva_id: int, datos: Comunicado, s: Ses, conn: Conn):
+        """Art. 6.3: apunta que ese momento ya se comunicó a mano en SES.Hospedajes, con su justificante."""
+        modulo("reservas")
+        gestion(s)
+        _reserva_cliente(conn, reserva_id)
+        with db.transaccion(conn):
+            alojamientos_parte.apuntar_comunicado(conn, reserva_id, datos.version, s.persona_id, datos.justificante,
+                                                  datetime.fromisoformat(_ahora()))
+        return _parte_completo(conn, reserva_id)
+
+    @app.post("/api/reservas/{reserva_id}/enviar-parte")
+    def enviar_parte(reserva_id: int, s: Ses, conn: Conn):
+        """Apagado (AL1 ◐): sin el formato oficial de SES.Hospedajes no se envía nada. Responde con el porqué."""
+        modulo("reservas")
+        gestion(s)
+        _reserva_cliente(conn, reserva_id)
+        alojamientos_parte.enviar(conn, reserva_id)
+
+    @app.get("/api/alojamiento/avisos")
+    def avisos_alojamiento(s: Ses, conn: Conn):
+        """Lo que vence (art. 6.3), las llegadas con el parte incompleto (AL2) y los solapes con las plataformas."""
+        modulo("reservas")
+        gestion(s)
+        ahora = datetime.fromisoformat(_ahora())
+        solapes = []
+        for u in alojamientos.unidades(conn):
+            solapes += [{**x, "unidad": u["nombre"], "unidad_id": u["id"]}
+                        for x in alojamientos_calendario.solapes(conn, u["id"], ahora.date())]
+        return {"comunicar": alojamientos_parte.pendientes(conn, ahora),
+                "llegadas": alojamientos_parte.avisos_llegada(conn, ahora.date()), "solapes": solapes}
+
+    # Calendarios de Airbnb, Booking.com y Vrbo (A3, AL3 y AL14)
+
+    def _ics(datos: ArchivoIcs) -> bytes:
+        try:
+            contenido = base64.b64decode(datos.contenido_base64, validate=True)
+        except (binascii.Error, ValueError):
+            raise DatoNoValido("El archivo no llega bien (base64 no válido).") from None
+        if len(contenido) > alojamientos_calendario.MAX_BYTES:
+            raise DatoNoValido("El archivo pasa de 2 MB: no parece un calendario de una sola unidad.")
+        return contenido
+
+    def _calendarios_unidad(conn: sqlite3.Connection, unidad_id: int) -> dict:
+        hoy = datetime.fromisoformat(_ahora()).date()
+        return {"unidad": alojamientos.unidad(conn, unidad_id),
+                "calendarios": alojamientos_calendario.calendarios(conn, unidad_id),
+                "bloqueos": alojamientos_calendario.bloqueos(conn, unidad_id, hoy, con_retirados=True),
+                "solapes": alojamientos_calendario.solapes(conn, unidad_id, hoy),
+                "origenes": alojamientos_calendario.ORIGENES,
+                "enlace_encendido": alojamientos_calendario.ENLACE_ENCENDIDO}
+
+    def _calendario_unidad(conn: sqlite3.Connection, calendario_id: int) -> int:
+        f = conn.execute("SELECT unidad_id FROM calendario_externo WHERE id = ?", (calendario_id,)).fetchone()
+        if not f:
+            raise NoEncontrado(f"No existe el calendario {calendario_id}.")
+        return f["unidad_id"]
+
+    def _bloqueo_unidad(conn: sqlite3.Connection, bloqueo_id: int) -> int:
+        f = conn.execute("SELECT c.unidad_id FROM bloqueo_externo b JOIN calendario_externo c"
+                         " ON c.id = b.calendario_id WHERE b.id = ?", (bloqueo_id,)).fetchone()
+        if not f:
+            raise NoEncontrado(f"No existe el bloqueo {bloqueo_id}.")
+        return f["unidad_id"]
+
+    @app.get("/api/unidades/{unidad_id}/calendarios")
+    def ver_calendarios(unidad_id: int, s: Ses, conn: Conn):
+        modulo("reservas")
+        gestion(s)
+        return _calendarios_unidad(conn, unidad_id)
+
+    @app.post("/api/unidades/{unidad_id}/calendarios", status_code=201)
+    def nuevo_calendario(unidad_id: int, datos: CalendarioNuevo, s: Ses, conn: Conn):
+        modulo("reservas")
+        direccion(s)
+        with db.transaccion(conn):
+            alojamientos_calendario.crear_calendario(conn, unidad_id, datos.origen, s.persona_id, datos.nombre,
+                                                     datos.enlace, datetime.fromisoformat(_ahora()))
+        return _calendarios_unidad(conn, unidad_id)
+
+    @app.post("/api/calendarios/{calendario_id}/vista-previa")
+    def vista_previa_calendario(calendario_id: int, datos: ArchivoIcs, s: Ses, conn: Conn):
+        """Lo que haría importar el archivo, sin tocar nada."""
+        modulo("reservas")
+        gestion(s)
+        return alojamientos_calendario.vista_previa(conn, calendario_id, _ics(datos),
+                                                    datetime.fromisoformat(_ahora()).date())
+
+    @app.post("/api/calendarios/{calendario_id}/importar")
+    def importar_calendario(calendario_id: int, datos: ArchivoIcs, s: Ses, conn: Conn):
+        modulo("reservas")
+        gestion(s)
+        unidad_id = _calendario_unidad(conn, calendario_id)
+        with db.transaccion(conn):
+            resultado = alojamientos_calendario.importar(conn, calendario_id, _ics(datos), s.persona_id,
+                                                         datos.archivo, datetime.fromisoformat(_ahora()))
+        return {"resultado": resultado, **_calendarios_unidad(conn, unidad_id)}
+
+    @app.post("/api/calendarios/{calendario_id}/actualizar")
+    def actualizar_calendario(calendario_id: int, s: Ses, conn: Conn):
+        """Leer el enlace es salir a internet: apagado hasta D-044. Responde con el porqué."""
+        modulo("reservas")
+        gestion(s)
+        return alojamientos_calendario.actualizar_desde_enlace(conn, calendario_id, s.persona_id)
+
+    @app.get("/api/unidades/{unidad_id}/calendario.ics")
+    def exportar_calendario(unidad_id: int, s: Ses, conn: Conn, para: str | None = None):
+        """RFC 5545: cada noche ocupada sale «Ocupado», sin ningún dato del huésped."""
+        modulo("reservas")
+        gestion(s)
+        momento = datetime.fromisoformat(_ahora()).astimezone()
+        cuerpo = alojamientos_calendario.exportar_ics(conn, unidad_id, para or None, momento)
+        nombre = alojamientos_calendario.nombre_archivo(conn, unidad_id)
+        return Response(cuerpo, media_type="text/calendar; charset=utf-8", headers={
+            "Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store"})
+
+    @app.post("/api/bloqueos/{bloqueo_id}/completar", status_code=201)
+    def completar_bloqueo(bloqueo_id: int, datos: CompletarBloqueo, s: Ses, conn: Conn):
+        """Crea la reserva de un bloqueo de plataforma con quién viene (para el parte)."""
+        modulo("reservas")
+        gestion(s)
+        unidad_id = _bloqueo_unidad(conn, bloqueo_id)
+        _cliente_existe(conn, datos.cliente_id)
+        d = datos.model_dump(exclude_none=True)
+        cliente_id = d.pop("cliente_id")
+        with db.transaccion(conn):
+            rid = alojamientos_calendario.completar(conn, bloqueo_id, cliente_id, d, s.persona_id,
+                                                    datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"reserva_id": rid, **_calendarios_unidad(conn, unidad_id)}
+
+    @app.post("/api/bloqueos/{bloqueo_id}/enlazar")
+    def enlazar_bloqueo(bloqueo_id: int, datos: EnlazarBloqueo, s: Ses, conn: Conn):
+        modulo("reservas")
+        gestion(s)
+        unidad_id = _bloqueo_unidad(conn, bloqueo_id)
+        with db.transaccion(conn):
+            alojamientos_calendario.enlazar(conn, bloqueo_id, datos.reserva_id, s.persona_id,
+                                            datetime.fromisoformat(_ahora()))
+        return _calendarios_unidad(conn, unidad_id)
+
+    @app.post("/api/bloqueos/{bloqueo_id}/no-es-problema")
+    def bloqueo_no_es_problema(bloqueo_id: int, datos: Motivo, s: Ses, conn: Conn):
+        modulo("reservas")
+        gestion(s)
+        unidad_id = _bloqueo_unidad(conn, bloqueo_id)
+        with db.transaccion(conn):
+            alojamientos_calendario.no_es_problema(conn, bloqueo_id, datos.motivo, s.persona_id,
+                                                   datetime.fromisoformat(_ahora()))
+        return _calendarios_unidad(conn, unidad_id)
+
+    # Limpiezas (A4, AL4 y AL15) y peticiones de reseña (AL5). Quién puede qué lo dice `alojamientos_salida`.
+
+    @app.get("/api/limpiezas")
+    def ver_limpiezas(s: Ses, conn: Conn, desde: str | None = None, dias: int = 7):
+        """Limpieza: las suyas y las libres (sin viajeros). Dueño y recepción: todas, el estado de cada unidad, quién
+        limpia, la lista de comprobación y las peticiones de reseña preparadas."""
+        modulo("reservas")
+        ahora = datetime.fromisoformat(_ahora())
+        if es_limpieza(s):
+            return {"mias": alojamientos_salida.para_mi(conn, s.persona_id, ahora.date(), max(1, min(dias, 14)))}
+        inicio = _dia(desde) if desde else ahora.date()
+        equipo = _filas(conn.execute("SELECT id, nombre FROM persona WHERE rol = ? AND activa = 1 ORDER BY nombre",
+                                     (alojamientos_salida.ROL_LIMPIEZA,)))
+        return {"limpiezas": alojamientos_salida.lista(conn, inicio, inicio + timedelta(days=max(1, dias) - 1),
+                                                       s.persona_id),
+                "desde": inicio.isoformat(), "dias": dias, "unidades": alojamientos_salida.estado_unidades(conn, ahora),
+                "equipo": equipo, "plantilla": alojamientos_salida.plantilla(conn),
+                "resenas": alojamientos_salida.resenas(conn), "config_resena": alojamientos_salida.config_resena(conn)}
+
+    @app.get("/api/limpiezas/{limpieza_id}")
+    def ver_limpieza(limpieza_id: int, s: Ses, conn: Conn):
+        modulo("reservas")
+        return alojamientos_salida.ficha(conn, limpieza_id, s.persona_id)
+
+    @app.post("/api/limpiezas", status_code=201)
+    def pedir_limpieza(datos: LimpiezaNueva, s: Ses, conn: Conn):
+        modulo("reservas")
+        with db.transaccion(conn):
+            lid = alojamientos_salida.pedir(conn, datos.unidad_id, datos.dia, datos.encargo, s.persona_id,
+                                            datetime.fromisoformat(_ahora()))
+        return alojamientos_salida.ficha(conn, lid, s.persona_id)
+
+    def _limpieza(limpieza_id: int, s: Sesion, conn: sqlite3.Connection, hacer: Callable[[], object]) -> dict:
+        modulo("reservas")
+        with db.transaccion(conn):
+            hacer()
+        return alojamientos_salida.ficha(conn, limpieza_id, s.persona_id)
+
+    @app.post("/api/limpiezas/{limpieza_id}/asignar")
+    def asignar_limpieza(limpieza_id: int, datos: AsignarLimpieza, s: Ses, conn: Conn):
+        return _limpieza(limpieza_id, s, conn, lambda: alojamientos_salida.asignar(
+            conn, limpieza_id, datos.persona_id, s.persona_id))
+
+    @app.post("/api/limpiezas/{limpieza_id}/quedarme")
+    def quedarse_limpieza(limpieza_id: int, s: Ses, conn: Conn):
+        return _limpieza(limpieza_id, s, conn, lambda: alojamientos_salida.quedarse(conn, limpieza_id, s.persona_id))
+
+    @app.post("/api/limpiezas/{limpieza_id}/empezar")
+    def empezar_limpieza(limpieza_id: int, s: Ses, conn: Conn):
+        return _limpieza(limpieza_id, s, conn, lambda: alojamientos_salida.empezar(
+            conn, limpieza_id, s.persona_id, datetime.fromisoformat(_ahora())))
+
+    @app.post("/api/limpiezas/{limpieza_id}/puntos/{punto_id}")
+    def marcar_punto_limpieza(limpieza_id: int, punto_id: int, datos: PuntoLimpieza, s: Ses, conn: Conn):
+        return _limpieza(limpieza_id, s, conn, lambda: alojamientos_salida.marcar_punto(
+            conn, limpieza_id, punto_id, datos.hecho, s.persona_id, datetime.fromisoformat(_ahora())))
+
+    @app.post("/api/limpiezas/{limpieza_id}/fotos", status_code=201)
+    def foto_limpieza(limpieza_id: int, datos: FotoLimpieza, s: Ses, conn: Conn):
+        return _limpieza(limpieza_id, s, conn, lambda: alojamientos_salida.anadir_foto(
+            conn, carpeta(), limpieza_id, datos.contenido_base64, s.persona_id, datos.nota,
+            datetime.fromisoformat(_ahora())))
+
+    @app.get("/api/limpiezas/fotos/{foto_id}")
+    def bajar_foto_limpieza(foto_id: int, s: Ses, conn: Conn):
+        modulo("reservas")
+        fila, contenido = alojamientos_salida.leer_foto(conn, carpeta(), foto_id, s.persona_id)
+        return Response(contenido, media_type=fila["mime"], headers={
+            "Content-Disposition": f'inline; filename="limpieza-foto-{foto_id}"', "Cache-Control": "no-store"})
+
+    @app.post("/api/limpiezas/{limpieza_id}/terminar")
+    def terminar_limpieza(limpieza_id: int, datos: TerminarLimpieza, s: Ses, conn: Conn):
+        return _limpieza(limpieza_id, s, conn, lambda: alojamientos_salida.terminar(
+            conn, limpieza_id, s.persona_id, datos.incidencia, datos.sin_hacer_motivo,
+            datetime.fromisoformat(_ahora())))
+
+    @app.post("/api/limpiezas/{limpieza_id}/anular")
+    def anular_limpieza(limpieza_id: int, datos: Motivo, s: Ses, conn: Conn):
+        return _limpieza(limpieza_id, s, conn, lambda: alojamientos_salida.anular(
+            conn, limpieza_id, datos.motivo, s.persona_id))
+
+    @app.put("/api/limpiezas-plantilla")
+    def cambiar_plantilla_limpieza(datos: PlantillaLimpieza, s: Ses, conn: Conn):
+        modulo("reservas")
+        with db.transaccion(conn):
+            alojamientos_salida.cambiar_plantilla(conn, datos.puntos, s.persona_id)
+        return {"plantilla": alojamientos_salida.plantilla(conn)}
+
+    @app.post("/api/resenas-estancia/{resena_id}")
+    def marcar_resena_estancia(resena_id: int, datos: ResenaEstancia, s: Ses, conn: Conn):
+        """AL5: se prepara, no sale sola. Recepción la manda a mano desde su teléfono y la marca (o la descarta)."""
+        modulo("reservas")
+        with db.transaccion(conn):
+            alojamientos_salida.marcar_resena(conn, resena_id, datos.estado, s.persona_id,
+                                              datetime.fromisoformat(_ahora()))
+        return {"resenas": alojamientos_salida.resenas(conn)}
 
     # --- Fit (F1, FT1): horario de clases, reservas, lista de espera y asistencia ---
     # Todo el equipo ve las clases; un monitor pasa lista en las suyas. El horario y los tipos de clase los cambia

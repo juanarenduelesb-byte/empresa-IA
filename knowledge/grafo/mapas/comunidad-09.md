@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 9
-miembros: 50
+miembros: 51
 cohesion: 0.12
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 9 · processes/examenes-puestos · Experto en asesorías y despachos y Experto en servicios financieros
 
-50 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
+51 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
 
 ## Documentos
 
@@ -23,6 +23,7 @@ tags:
 - [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
 - [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
 - [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
+- [[knowledge/agentes/README|Agentes de la oficina]]
 - [[knowledge/sectores/priorizacion|Priorización de sectores]]
 - [[processes/examenes-puestos/ase/salidas-simple/c1|Asesoría Ejemplo, S.L.: ¿tiene sentido quitarles el registro de facturas?]]
 - [[processes/examenes-puestos/fnz/salidas-simple/c2|Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]]
@@ -42,8 +43,8 @@ tags:
 - [[processes/examenes-puestos/seg/salidas/c3-B|Respuesta al director de Correduría Ejemplo (inventada) · ¿cobertura en el momento?]]
 - [[claude/habilidades/glosario-sector|Glosario del sector]]
 - [[processes/examenes-puestos/seg/salidas/c1-A|Claves del sector · Apertura de siniestros de hogar · Correduría Ejemplo]]
-- [[processes/examenes-puestos/ase/salidas-simple/c3|Gestoría Ejemplo (inventada): respuesta al encargo de nóminas]]
 - [[processes/examenes-puestos/logi/salidas-simple/c2|¿Le compensan al cliente los avisos por SMS? Los números]]
+- [[processes/examenes-puestos/ase/salidas-simple/c3|Gestoría Ejemplo (inventada): respuesta al encargo de nóminas]]
 - [[processes/examenes-puestos/ase/salidas-simple/c2|Revisión sectorial · Asistente web de «Despacho Ejemplo» (inventado)]]
 - [[processes/examenes-puestos/logi/salidas-simple/c3|Puntualidad de Transportes Ejemplo: no se cambian horas y no se envía el 98 %]]
 - [[knowledge/procesos/sectores|Especialistas sectoriales]]

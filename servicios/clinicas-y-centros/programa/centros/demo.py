@@ -411,8 +411,8 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
 
 # Reformas (R1, RE8): banco de precios inventado. (capítulo, código, descripción, unidad, mano de obra, material,
 # maquinaria, subcontrata) en euros sin IVA; None = sin descompuesto (solo el precio, en la columna de material
-# no: en `PRECIO_SIN_DESCOMPUESTO`). Precios de ejemplo: cada empresa pone los suyos. La demo rica (RP3, unas 150
-# partidas) llega con R5 y la noche 13.
+# no: en `PRECIO_SIN_DESCOMPUESTO`). Precios de ejemplo: cada empresa pone los suyos. El resto de la demo rica (RP3,
+# unas 150 partidas), en `BANCO_RP3` (R9).
 BANCO_DEMO = [
     ("Demoliciones", "DEM-001", "Demolición de alicatado de paredes, con retirada a pie de carga", "m²", 9, 0, 1.2, 0),
     ("Demoliciones", "DEM-002", "Demolición de solado y rodapié, con retirada a pie de carga", "m²", 8.5, 0, 1.5, 0),
@@ -441,6 +441,181 @@ BANCO_DEMO = [
     ("Carpintería", "CAR-002", "Ventana de aluminio con rotura de puente térmico, colocada", "ud", 0, 0, 0, 520),
 ]
 PRECIO_SIN_DESCOMPUESTO = {"FON-005": 420}
+# R9 (RP3): el resto del banco de precios de la demo, hasta unas 150 partidas. Mismo formato que BANCO_DEMO, todas con
+# su descompuesto (la única sin él sigue siendo FON-005). Por capítulo: (código, descripción, unidad, mano de obra,
+# material, maquinaria, subcontrata) en euros sin IVA. Precios de ejemplo inventados: cada empresa pone los suyos.
+BANCO_RP3 = {
+    "Demoliciones": [
+        ("DEM-005", "Demolición de tabique de ladrillo hueco, con retirada a pie de carga", "m²", 12, 0, 2, 0),
+        ("DEM-006", "Levantado de carpintería interior, con recuperación del marco", "ud", 18, 0, 0, 0),
+        ("DEM-007", "Levantado de ventana exterior, sin recuperación", "ud", 30, 0, 0, 0),
+        ("DEM-008", "Picado de enlucido de yeso en paredes", "m²", 7, 0, 0.8, 0),
+        ("DEM-009", "Desmontaje de mueble de cocina, altos y bajos", "m", 14, 0, 0, 0),
+        ("DEM-010", "Levantado de tarima o parqué, con retirada", "m²", 6.5, 0, 0.5, 0),
+        ("DEM-011", "Desmontaje de instalación eléctrica antigua de una vivienda", "ud", 160, 0, 0, 0),
+        ("DEM-012", "Desmontaje de instalación de fontanería antigua de un baño", "ud", 95, 0, 0, 0),
+        ("DEM-013", "Saco de escombros de 1 m³ (big bag), con recogida", "ud", 0, 0, 0, 65),
+        ("DEM-014", "Limpieza final de obra de una vivienda", "ud", 180, 20, 0, 0),
+    ],
+    "Albañilería": [
+        ("ALB-004", "Tabique de placa de yeso laminado 15+48+15 con lana mineral", "m²", 14, 16, 0, 0),
+        ("ALB-005", "Trasdosado de placa de yeso laminado sobre perfilería", "m²", 11, 12, 0, 0),
+        ("ALB-006", "Enlucido de yeso en paredes, maestreado", "m²", 9, 2.5, 0, 0),
+        ("ALB-007", "Enfoscado de mortero de cemento en paredes", "m²", 10, 3, 0, 0),
+        ("ALB-008", "Recibido de cerco de puerta", "ud", 35, 5, 0, 0),
+        ("ALB-009", "Apertura de hueco de puerta en tabique, con cargadero", "ud", 120, 40, 10, 0),
+        ("ALB-010", "Cierre de hueco con ladrillo, enlucido por las dos caras", "m²", 30, 12, 0, 0),
+        ("ALB-011", "Formación de peldaño con ladrillo", "m", 25, 8, 0, 0),
+        ("ALB-012", "Autonivelante de suelo, 5 mm", "m²", 5, 6, 1, 0),
+        ("ALB-013", "Rozas y tapado para instalaciones, por vivienda", "ud", 260, 30, 20, 0),
+        ("ALB-014", "Bancada de obra para encimera", "m", 45, 20, 0, 0),
+        ("ALB-015", "Hornacina en tabique de ducha", "ud", 70, 25, 0, 0),
+        ("ALB-016", "Sellado de juntas con silicona neutra", "m", 2.5, 1, 0, 0),
+    ],
+    "Fontanería": [
+        ("FON-006", "Instalación de agua fría, caliente y desagües de una cocina", "ud", 240, 150, 0, 0),
+        ("FON-007", "Bañera acrílica de 170 × 70 cm, colocada", "ud", 90, 280, 0, 0),
+        ("FON-008", "Grifo termostático de ducha, colocado", "ud", 35, 160, 0, 0),
+        ("FON-009", "Grifo monomando de lavabo, colocado", "ud", 20, 70, 0, 0),
+        ("FON-010", "Fregadero de acero inoxidable de un seno, colocado", "ud", 40, 110, 0, 0),
+        ("FON-011", "Termo eléctrico de 80 l, colocado", "ud", 70, 260, 0, 0),
+        ("FON-012", "Calentador estanco de gas de 11 l, colocado", "ud", 110, 450, 0, 0),
+        ("FON-013", "Llave de corte de 3/4\", colocada", "ud", 15, 18, 0, 0),
+        ("FON-014", "Bajante de PVC de 110 mm", "m", 16, 12, 0, 0),
+        ("FON-015", "Inodoro suspendido con bastidor y pulsador, colocado", "ud", 120, 420, 0, 0),
+        ("FON-016", "Toma de lavadora o lavavajillas, con desagüe", "ud", 45, 25, 0, 0),
+        ("FON-017", "Radiador de aluminio de 8 elementos, colocado", "ud", 45, 140, 0, 0),
+        ("FON-018", "Prueba de estanqueidad de la instalación, con boletín", "ud", 0, 0, 0, 90),
+    ],
+    "Electricidad": [
+        ("ELE-004", "Instalación eléctrica completa de una vivienda de 80 m², con boletín", "ud", 0, 0, 0, 3200),
+        ("ELE-005", "Punto de luz conmutado, con mecanismos", "ud", 40, 18, 0, 0),
+        ("ELE-006", "Toma de corriente de 25 A para cocina u horno", "ud", 35, 16, 0, 0),
+        ("ELE-007", "Toma de televisión y de datos", "ud", 30, 14, 0, 0),
+        ("ELE-008", "Foco empotrable LED, colocado", "ud", 12, 18, 0, 0),
+        ("ELE-009", "Tira LED bajo mueble de cocina, con transformador", "m", 10, 15, 0, 0),
+        ("ELE-010", "Extractor de baño con temporizador, colocado", "ud", 30, 45, 0, 0),
+        ("ELE-011", "Cuadro eléctrico de vivienda con diferencial y magnetotérmicos", "ud", 140, 260, 0, 0),
+        ("ELE-012", "Línea de cobre de 6 mm² bajo tubo", "m", 5, 4.5, 0, 0),
+        ("ELE-013", "Videoportero, colocado", "ud", 60, 180, 0, 0),
+        ("ELE-014", "Punto de recarga de vehículo en garaje", "ud", 0, 0, 0, 950),
+        ("ELE-015", "Detector de humo autónomo", "ud", 8, 22, 0, 0),
+        ("ELE-016", "Timbre con pulsador", "ud", 15, 20, 0, 0),
+    ],
+    "Alicatados y solados": [
+        ("ALI-004", "Alicatado con azulejo de gran formato 60 × 120", "m²", 32, 38, 0, 0),
+        ("ALI-005", "Solado con tarima laminada AC4, con base", "m²", 9, 19, 0, 0),
+        ("ALI-006", "Solado con tarima vinílica en clic", "m²", 8, 26, 0, 0),
+        ("ALI-007", "Solado de terraza con gres antideslizante", "m²", 26, 24, 0, 0),
+        ("ALI-008", "Peldaño de gres con zanquín", "m", 28, 22, 0, 0),
+        ("ALI-009", "Perfil de remate de aluminio para alicatado", "m", 3, 4, 0, 0),
+        ("ALI-010", "Impermeabilización de plato de ducha de obra con lámina", "m²", 14, 18, 0, 0),
+        ("ALI-011", "Plato de ducha de obra con sumidero lineal", "ud", 220, 260, 0, 0),
+        ("ALI-012", "Rejuntado de suelo existente", "m²", 6, 2, 0, 0),
+        ("ALI-013", "Pulido y abrillantado de terrazo", "m²", 0, 0, 0, 14),
+        ("ALI-014", "Mosaico vítreo en paredes", "m²", 30, 45, 0, 0),
+        ("ALI-015", "Encimera de cuarzo de 2 cm, colocada", "m", 40, 260, 0, 0),
+        ("ALI-016", "Frente de cocina con vidrio templado", "m²", 30, 110, 0, 0),
+    ],
+    "Pintura": [
+        ("PIN-003", "Alisado de paredes con pasta (quitar gotelé)", "m²", 9, 2, 0, 0),
+        ("PIN-004", "Pintura antihumedad en techo de baño", "m²", 7, 3, 0, 0),
+        ("PIN-005", "Esmalte sintético en puertas, por las dos caras", "ud", 45, 10, 0, 0),
+        ("PIN-006", "Pintura de radiador", "ud", 20, 5, 0, 0),
+        ("PIN-007", "Pintura pétrea en fachada", "m²", 8, 4, 0, 0),
+        ("PIN-008", "Barniz en carpintería de madera exterior", "m²", 14, 4, 0, 0),
+        ("PIN-009", "Pintura de escalera de comunidad, paredes y techos", "m²", 6.5, 1.5, 0, 0),
+        ("PIN-010", "Papel pintado, colocado", "m²", 10, 14, 0, 0),
+        ("PIN-011", "Tratamiento antimoho previo", "m²", 3, 1.5, 0, 0),
+        ("PIN-012", "Pintura de suelo de garaje con epoxi", "m²", 9, 7, 0, 0),
+    ],
+    "Carpintería": [
+        ("CAR-003", "Puerta de paso lacada en blanco, colocada", "ud", 75, 290, 0, 0),
+        ("CAR-004", "Puerta corredera en cajón, colocada", "ud", 160, 420, 0, 0),
+        ("CAR-005", "Armario empotrado de dos puertas, frente e interior", "m", 80, 380, 0, 0),
+        ("CAR-006", "Rodapié de madera lacado, colocado", "m", 4, 6, 0, 0),
+        ("CAR-007", "Puerta de entrada blindada, colocada", "ud", 0, 0, 0, 1150),
+        ("CAR-008", "Persiana de aluminio con lama térmica", "m²", 0, 0, 0, 95),
+        ("CAR-009", "Mampara de bañera abatible, colocada", "ud", 40, 260, 0, 0),
+        ("CAR-010", "Ventana de PVC oscilobatiente, colocada", "ud", 0, 0, 0, 610),
+        ("CAR-011", "Barandilla de acero inoxidable", "m", 0, 0, 0, 180),
+        ("CAR-012", "Ajuste y cambio de herrajes de puerta", "ud", 25, 15, 0, 0),
+        ("CAR-013", "Vierteaguas de piedra artificial", "m", 15, 20, 0, 0),
+        ("CAR-014", "Celosía de madera para tendedero", "m²", 0, 0, 0, 140),
+    ],
+    "Cocina": [
+        ("COC-001", "Mueble bajo de cocina laminado, montado", "m", 60, 340, 0, 0),
+        ("COC-002", "Mueble alto de cocina laminado, montado", "m", 50, 260, 0, 0),
+        ("COC-003", "Columna de horno y microondas, montada", "ud", 70, 520, 0, 0),
+        ("COC-004", "Placa de inducción de tres zonas, colocada", "ud", 30, 420, 0, 0),
+        ("COC-005", "Horno multifunción, colocado", "ud", 25, 390, 0, 0),
+        ("COC-006", "Campana extractora decorativa, con salida", "ud", 60, 280, 0, 0),
+        ("COC-007", "Lavavajillas integrable, colocado", "ud", 35, 480, 0, 0),
+        ("COC-008", "Frigorífico combi integrable, colocado", "ud", 40, 790, 0, 0),
+        ("COC-009", "Grifo de cocina extraíble, colocado", "ud", 20, 120, 0, 0),
+        ("COC-010", "Remates, zócalos y tiradores de cocina", "ud", 80, 160, 0, 0),
+    ],
+    "Climatización": [
+        ("CLI-001", "Split de aire acondicionado de 3.000 frigorías, instalado", "ud", 0, 0, 0, 1050),
+        ("CLI-002", "Preinstalación de aire acondicionado por conductos", "ud", 0, 0, 0, 1400),
+        ("CLI-003", "Rejilla de impulsión o retorno", "ud", 15, 30, 0, 0),
+        ("CLI-004", "Caldera de condensación de gas, instalada", "ud", 0, 0, 0, 2300),
+        ("CLI-005", "Termostato programable wifi", "ud", 30, 110, 0, 0),
+        ("CLI-006", "Suelo radiante eléctrico en baño", "m²", 20, 55, 0, 0),
+        ("CLI-007", "Toallero eléctrico, colocado", "ud", 30, 150, 0, 0),
+        ("CLI-008", "Recuperador de calor para vivienda", "ud", 0, 0, 0, 1900),
+    ],
+    "Aislamientos": [
+        ("AIS-001", "Aislamiento de lana mineral de 50 mm en trasdosado", "m²", 3, 5, 0, 0),
+        ("AIS-002", "Aislamiento acústico en techo con placa y lana", "m²", 16, 19, 0, 0),
+        ("AIS-003", "Lámina impermeabilizante bajo plato de ducha", "m²", 8, 12, 0, 0),
+        ("AIS-004", "Insuflado de cámara de aire con celulosa", "m²", 0, 0, 0, 22),
+        ("AIS-005", "Sistema de aislamiento térmico por el exterior (SATE)", "m²", 0, 0, 0, 68),
+        ("AIS-006", "Impermeabilización de terraza con lámina asfáltica", "m²", 14, 16, 1, 0),
+        ("AIS-007", "Tratamiento de humedad por capilaridad", "m", 0, 0, 0, 85),
+        ("AIS-008", "Burlete y sellado de ventanas", "ud", 15, 8, 0, 0),
+    ],
+    "Falsos techos": [
+        ("TEC-001", "Falso techo continuo de placa de yeso laminado", "m²", 13, 11, 0, 0),
+        ("TEC-002", "Falso techo de placa hidrófuga en baño", "m²", 15, 14, 0, 0),
+        ("TEC-003", "Falso techo registrable de 60 × 60", "m²", 9, 12, 0, 0),
+        ("TEC-004", "Foseado perimetral para luz indirecta", "m", 18, 9, 0, 0),
+        ("TEC-005", "Registro de falso techo de 40 × 40", "ud", 20, 25, 0, 0),
+        ("TEC-006", "Moldura de escayola, colocada", "m", 8, 6, 0, 0),
+        ("TEC-007", "Reparación de techo de escayola", "m²", 22, 6, 0, 0),
+        ("TEC-008", "Cajeado de bajante con placa", "m", 20, 10, 0, 0),
+    ],
+    "Fachadas y cubiertas": [
+        ("FAC-001", "Andamio tubular homologado, montaje, alquiler mensual y desmontaje", "m²", 0, 0, 0, 14),
+        ("FAC-002", "Picado y saneado de fachada", "m²", 16, 0, 2, 0),
+        ("FAC-003", "Revoco de fachada con mortero monocapa", "m²", 18, 9, 1, 0),
+        ("FAC-004", "Reparación de frente de forjado de balcón", "m", 45, 20, 5, 0),
+        ("FAC-005", "Limpieza de fachada con agua a presión", "m²", 4, 0, 1.5, 0),
+        ("FAC-006", "Sustitución de teja cerámica", "m²", 22, 18, 0, 0),
+        ("FAC-007", "Canalón de zinc, colocado", "m", 16, 22, 0, 0),
+        ("FAC-008", "Bajante pluvial de zinc, colocada", "m", 14, 20, 0, 0),
+        ("FAC-009", "Plataforma elevadora, alquiler por día", "ud", 0, 0, 180, 0),
+        ("FAC-010", "Red de protección de fachada", "m²", 2, 2, 0, 0),
+    ],
+    "Seguridad y residuos": [
+        ("SEG-001", "Estudio básico de seguridad y salud", "ud", 0, 0, 0, 350),
+        ("SEG-002", "Protecciones colectivas de la obra (barandillas, señalización)", "ud", 90, 60, 0, 0),
+        ("SEG-003", "Gestión de residuos de construcción con certificado del gestor", "m³", 0, 0, 0, 42),
+        ("SEG-004", "Protección de suelos y zonas comunes", "m²", 1.5, 1.5, 0, 0),
+        ("SEG-005", "Equipos de protección individual de la obra", "ud", 0, 120, 0, 0),
+        ("SEG-006", "Vallado provisional de obra", "m", 5, 6, 0, 0),
+    ],
+    "Estructura": [
+        ("EST-001", "Apeo provisional con puntales", "ud", 25, 0, 8, 0),
+        ("EST-002", "Viga metálica para apertura de hueco en muro de carga, colocada", "m", 90, 75, 15, 0),
+        ("EST-003", "Refuerzo de viga de madera con perfil metálico", "m", 70, 55, 0, 0),
+        ("EST-004", "Reparación de vigueta de forjado con tratamiento de armaduras", "m", 60, 25, 0, 0),
+        ("EST-005", "Estudio de cargas e informe técnico", "ud", 0, 0, 0, 450),
+        ("EST-006", "Losa de hormigón armado, 15 cm", "m²", 35, 30, 5, 0),
+        ("EST-007", "Muro de bloque de hormigón de 20 cm", "m²", 22, 16, 0, 0),
+        ("EST-008", "Zuncho de hormigón armado", "m", 30, 18, 2, 0),
+    ],
+}
 # (nombre, tipo, vivienda terminada, estado, días desde el inicio, días hasta el fin previsto, nota del último paso)
 OBRAS_DEMO = [
     ("Reforma de baño", "vivienda_particular", "1998", "en_obra", 10, 12, None),
@@ -451,6 +626,23 @@ OBRAS_DEMO = [
     ("Alicatado de baños de una promoción", "otra_constructora", None, "cerrada", 70, -40, None),
     ("Cambio de ventanas", "vivienda_particular", None, "anulada", None, None, "El cliente no sigue adelante"),
 ]
+# R9 (RP3): seis obras más, hasta trece. Una reforma integral al 10 % con certificaciones de tres meses, una cocina que
+# no llega al 10 % porque los muebles y los electrodomésticos pasan del 40 % de la base (art. 91.Uno.2.10.º c), una
+# obra de otra constructora con inversión del sujeto pasivo (art. 84.Uno.2.º f; apuntada, por certificar), una
+# oficina terminada y cobrada, un
+# portal de comunidad aceptado que empieza pronto y un baño esperando respuesta. Todo inventado.
+OBRAS_RP3 = [
+    ("Reforma integral del piso", "vivienda_particular", "1979", "en_obra", 80, 25, None),
+    ("Cocina con electrodomésticos", "vivienda_particular", "2004", "en_obra", 20, 15, None),
+    ("Albañilería de una promoción de viviendas", "otra_constructora", None, "en_obra", 45, 60, None),
+    ("Reforma de oficina", "local", None, "terminada", 60, -8, None),
+    ("Portal y escalera de la comunidad", "comunidad", "1968", "aceptada", None, 50, None),
+    ("Baño de la planta baja", "vivienda_particular", "1990", "presupuesto", None, None, None),
+]
+# R9 (RP3): la constructora para la que trabaja la empresa en la promoción (cliente de la obra con inversión del
+# sujeto pasivo). Nombre, NIF y domicilio inventados.
+CONSTRUCTORA_DEMO = ("Construcciones Inventadas del Norte SL", "B66666666",
+                     "Polígono Ficticio, nave 4 · 28000 Ciudad Demo")
 CAMINO_OBRA = ["presupuesto", "aceptada", "en_obra", "terminada", "cerrada"]
 # Presupuesto de cada obra (R2): código del banco y cantidad, o sus líneas de medición
 # (comentario, unidades, largo, ancho, alto; None si no va). Medidas inventadas.
@@ -477,6 +669,28 @@ PRESUPUESTOS_DEMO = {
         ("CAR-001", 2)],
     "Alicatado de baños de una promoción": [("ALI-001", [("Baños", 12, 7.2, None, 2.4)])],
     "Cambio de ventanas": [("CAR-002", 5)],
+    # R9 (RP3)
+    "Reforma integral del piso": [
+        ("DEM-005", [("Tabique entre cocina y salón", None, 3.6, None, 2.6)]), ("DEM-008", 96), ("DEM-011", 1),
+        ("DEM-012", 1), ("DEM-013", 4), ("ALB-004", [("Nuevo dormitorio", None, 7.4, None, 2.6)]),
+        ("ALB-006", [("Paredes de la vivienda", None, 96, None, None)]), ("ALB-013", 1), ("FON-001", 1),
+        ("FON-006", 1), ("ELE-004", 1), ("ALI-002", [("Cocina y baño", None, 14.5, None, None)]),
+        ("ALI-005", [("Salón y dormitorios", None, 58, None, None)]), ("CAR-003", 6), ("CAR-006", 62),
+        ("PIN-003", 180), ("PIN-001", 180), ("PIN-002", 72), ("DEM-014", 1)],
+    "Cocina con electrodomésticos": [
+        ("DEM-009", 4.2), ("FON-006", 1), ("ELE-006", 2), ("COC-001", 4.2), ("COC-002", 3), ("COC-003", 1),
+        ("COC-004", 1), ("COC-005", 1), ("COC-006", 1), ("COC-007", 1), ("COC-008", 1), ("ALI-015", 4.2)],
+    "Albañilería de una promoción de viviendas": [
+        ("ALB-004", [("Tabiquería de las viviendas", 12, 38, None, 2.6)]), ("ALB-005", 640), ("TEC-001", 860),
+        ("ALB-016", 420)],
+    "Reforma de oficina": [
+        ("DEM-005", 22), ("ALB-004", 48), ("TEC-003", 120), ("ELE-005", 14), ("ELE-007", 10), ("ALI-006", 120),
+        ("PIN-001", 260)],
+    "Portal y escalera de la comunidad": [
+        ("SEG-004", 60), ("PIN-009", [("Escalera", None, 24, None, 12)]), ("ELE-008", 18), ("ALI-012", 40)],
+    "Baño de la planta baja": [
+        ("DEM-001", 18), ("DEM-002", 4), ("FON-001", 1), ("ALI-011", 1), ("ALI-004", 18), ("FON-015", 1),
+        ("FON-004", 1), ("CLI-007", 1)],
 }
 
 
@@ -486,7 +700,8 @@ def _demo_reformas(conn: sqlite3.Connection, ahora: datetime, clientes: list[int
     from . import banco_precios, facturacion, obras
 
     facturacion.datos_emisor(conn, *EMISOR_DEMO)  # van en el presupuesto (R2) y en las facturas (R3)
-    for cap, cod, desc, ud, mo, mat, maq, sub in BANCO_DEMO:
+    banco = BANCO_DEMO + [(cap, *x) for cap, partidas in BANCO_RP3.items() for x in partidas]
+    for cap, cod, desc, ud, mo, mat, maq, sub in banco:
         partes = {} if mo is None else {"mano_obra_cent": round(mo * 100), "material_cent": round(mat * 100),
                                         "maquinaria_cent": round(maq * 100), "subcontrata_cent": round(sub * 100)}
         banco_precios.crear(conn, {"codigo": cod, "capitulo": cap, "descripcion": desc, "unidad": ud,
@@ -495,7 +710,7 @@ def _demo_reformas(conn: sqlite3.Connection, ahora: datetime, clientes: list[int
     oficina = conn.execute("SELECT id FROM persona WHERE rol = 'recepcion' ORDER BY id").fetchone()["id"]
     jefes = [f["id"] for f in conn.execute("SELECT id FROM persona WHERE rol = 'profesional' ORDER BY id")]
     hoy = ahora.date()
-    for i, (nombre, tipo, terminada, estado, dias_inicio, dias_fin, nota) in enumerate(OBRAS_DEMO):
+    for i, (nombre, tipo, terminada, estado, dias_inicio, dias_fin, nota) in enumerate(OBRAS_DEMO + OBRAS_RP3):
         alta = ahora - timedelta(days=(dias_inicio or 0) + 20)
         inicio = hoy - timedelta(days=dias_inicio) if dias_inicio is not None else None
         oid = obras.crear(conn, clientes[5 + i], {
@@ -522,9 +737,27 @@ def _demo_reformas(conn: sqlite3.Connection, ahora: datetime, clientes: list[int
             momento = datetime.combine(dia, datetime.min.time()).replace(hour=9 + paso_n)
             obras.cambiar_estado(conn, oid, paso, oficina, nota=nota if paso in ("parada", "anulada") else None,
                                  fecha=dia.isoformat(), hoy=dia, momento=momento)
+    _demo_isp(conn, ahora, oficina)
     _demo_certificaciones(conn, ahora, oficina)
     _demo_partes_pedidos(conn, ahora, oficina, jefes, carpeta_archivos)
     _demo_coste_obra(conn, ahora, oficina)
+
+
+def _demo_isp(conn: sqlite3.Connection, ahora: datetime, oficina: int) -> None:
+    """R9 (RP3): la obra de la promoción es de otra constructora, que es la cliente; la empresa trabaja para el
+    contratista principal en una construcción y lo ha comunicado él con su declaración escrita firmada antes de empezar
+    (Ley 37/1992, art. 84.Uno.2.º f, párrafo segundo; Reglamento del IVA, art. 24 quater.6 y 7). Su primera
+    certificación, todavía sin emitir, sale sin cuota, con su NIF y la mención (RD 1619/2012, art. 6.1.d 2.º y m).
+    Datos inventados."""
+    from . import certificacion_obra as co
+
+    o = conn.execute("SELECT * FROM obra WHERE nombre = 'Albañilería de una promoción de viviendas'").fetchone()
+    nombre, nif, domicilio = CONSTRUCTORA_DEMO
+    conn.execute("UPDATE cliente SET nombre = ?, apellidos = NULL, fiscal_nombre = ?, fiscal_nif = ?,"
+                 " fiscal_direccion = ? WHERE id = ?", (nombre, nombre, nif, domicilio, o["cliente_id"]))
+    comunicado = date.fromisoformat(o["inicio"]) - timedelta(days=3)
+    co.apuntar_isp(conn, o["id"], oficina, True, "contratista_principal", "construccion", comunicado.isoformat(),
+                   "declaracion_firmada", momento=datetime.combine(comunicado, datetime.min.time()).replace(hour=12))
 
 
 # R5: coste por hora general de la empresa (inventado) y gastos de las obras: obra, tipo, a quién, concepto, número de
@@ -538,6 +771,13 @@ GASTOS_DEMO = [
      "FE-0907", 20, 4500, "ALB-001"),
     ("Pintura del piso alquilado", "otro", "Aparcamiento Ficticio SA", "Aparcamiento de la furgoneta, tres días",
      "T-5521", 37, 3600, None),
+    # R9 (RP3)
+    ("Reforma integral del piso", "subcontrata", "Instalaciones Eléctricas Ficticias SL", "Primera parte de la"
+     " instalación eléctrica", "IEF-F-301", 35, 145000, "ELE-004"),
+    ("Reforma integral del piso", "maquinaria", "Alquileres Inventados SL", "Martillo picador, una semana",
+     "AI-2210", 70, 9500, "DEM-008"),
+    ("Reforma de oficina", "material", "Almacén de Materiales Inventado SL", "Material de agarre y tornillería",
+     "AM-1180", 40, 18000, "ALB-004"),
 ]
 
 
@@ -551,6 +791,9 @@ SUBCONTRATAS_DEMO = [
      "Encargado Inventado Cuatro", ["FON-001"], "FI-P-12", 12, 95000, 3, ("REA-INVENTADO-0001", 20), 1),
     ("Reforma de local comercial", "Electricidad Ficticia SL", "Instalación eléctrica del local",
      "Encargada Inventada Cinco", ["ELE-001", "ELE-002", "ELE-003"], "EF-2027-03", 9, 52000, 6, None, None),
+    # R9 (RP3): la instalación eléctrica de la reforma integral, con todo en regla.
+    ("Reforma integral del piso", "Instalaciones Eléctricas Ficticias SL", "Instalación eléctrica completa de la"
+     " vivienda", "Encargado Inventado Seis", ["ELE-004"], "IEF-0088", 75, 290000, 62, ("REA-INVENTADO-0002", 12), 2),
 ]
 
 
@@ -611,6 +854,48 @@ PARTES_DEMO = [
      [(None, 80, "DEM-002"), ("Operario Inventado Uno", 75, None)], "firma"),
     ("Reforma de baño", 0, "Fontanería: tomas de agua nuevas", None,
      [(None, 40, "FON-001")], None),
+    # R9 (RP3): semanas de la reforma integral, la cocina, la promoción y la oficina. Hoy: la reforma integral (cerrado
+    # y firmado) y la promoción (abierto); la cocina, en obra, todavía no tiene el de hoy.
+    ("Reforma integral del piso", 79, "Protección de zonas comunes y demolición del tabique", None,
+     [(None, 80, "DEM-005"), ("Peón Inventado Siete", 80, "DEM-005")], "firma"),
+    ("Reforma integral del piso", 72, "Picado de enlucidos de toda la vivienda", None,
+     [(None, 80, "DEM-008"), ("Peón Inventado Siete", 80, "DEM-008")], "firma"),
+    ("Reforma integral del piso", 64, "Desmontaje de las instalaciones viejas",
+     "El cuadro antiguo no tenía diferencial",
+     [(None, 60, "DEM-011"), ("Peón Inventado Siete", 70, "DEM-012")], "firma"),
+    ("Reforma integral del piso", 50, "Tabique del dormitorio nuevo y rozas", None,
+     [(None, 80, "ALB-004"), ("Oficial Inventado Dos", 80, "ALB-013")], "firma"),
+    ("Reforma integral del piso", 36, "Fontanería de cocina y baño", None,
+     [(None, 70, "FON-006"), ("Oficial Inventado Dos", 80, "FON-001")], "firma"),
+    ("Reforma integral del piso", 22, "Enlucido de paredes", None,
+     [(None, 80, "ALB-006"), ("Oficial Inventado Dos", 80, "ALB-006")], "firma"),
+    ("Reforma integral del piso", 8, "Solado de cocina y baño", "Falta una caja de gres: llega el lunes",
+     [(None, 80, "ALI-002"), ("Oficial Inventado Dos", 75, "ALI-002")], "firma"),
+    ("Reforma integral del piso", 0, "Tarima del salón y los dormitorios", None,
+     [(None, 80, "ALI-005"), ("Oficial Inventado Dos", 80, "ALI-005")], "firma"),
+    ("Cocina con electrodomésticos", 19, "Desmontaje de la cocina vieja y tomas nuevas", None,
+     [(None, 60, "DEM-009"), ("Peón Inventado Siete", 60, "FON-006")], "firma"),
+    ("Cocina con electrodomésticos", 7, "Montaje de muebles bajos y altos", None,
+     [(None, 80, "COC-001"), ("Montador Inventado Ocho", 80, "COC-002")], "firma"),
+    ("Albañilería de una promoción de viviendas", 44, "Replanteo de la tabiquería de la planta primera", None,
+     [(None, 80, "ALB-004"), ("Oficial Inventado Dos", 80, "ALB-004")], "firma"),
+    ("Albañilería de una promoción de viviendas", 30, "Tabiques de la planta segunda", None,
+     [(None, 80, "ALB-004"), ("Oficial Inventado Dos", 80, "ALB-004"), ("Peón Inventado Siete", 80, "ALB-004")],
+     "firma"),
+    ("Albañilería de una promoción de viviendas", 15, "Trasdosados de la planta tercera", None,
+     [(None, 80, "ALB-005"), ("Oficial Inventado Dos", 80, "ALB-005")], "firma"),
+    ("Albañilería de una promoción de viviendas", 2, "Falsos techos de la planta primera",
+     "El encargado de la constructora firma el lunes", [(None, 80, "TEC-001")], None),
+    ("Albañilería de una promoción de viviendas", 0, "Falsos techos de la planta segunda", None,
+     [(None, 60, "TEC-001"), ("Peón Inventado Siete", 80, "TEC-001")], None),
+    ("Reforma de oficina", 58, "Demolición de la tabiquería vieja", None,
+     [(None, 80, "DEM-005"), ("Peón Inventado Siete", 80, "DEM-005")], "firma"),
+    ("Reforma de oficina", 40, "Tabiques de placa y falso techo", None,
+     [(None, 80, "ALB-004"), ("Oficial Inventado Dos", 80, "TEC-003")], "firma"),
+    ("Reforma de oficina", 20, "Suelo vinílico y electricidad", None,
+     [(None, 80, "ALI-006"), ("Electricista Inventado Tres", 80, "ELE-005")], "firma"),
+    ("Reforma de oficina", 9, "Pintura y limpieza final", None,
+     [(None, 80, "PIN-001"), ("Oficial Inventado Dos", 60, "PIN-001")], "firma"),
 ]
 PROVEEDORES_DEMO = [("Almacén de Materiales Inventado SL", "B33333333", "600000301"),
                     ("Cerámicas Ejemplo SL", "B44444444", "600000302"),
@@ -629,6 +914,13 @@ PEDIDOS_DEMO = [
                                                                                None)],
      (6, "CE-3310", None, None), None),
     ("Reforma de baño", 0, 1, [("Tubo multicapa 16 mm", "m", 25, "FON-001"), ("Llave de corte", "ud", 3, "FON-001")],
+     None, None),
+    # R9 (RP3)
+    ("Reforma integral del piso", 1, 12, [("Gres porcelánico 60×60", "m²", 16, "ALI-002"),
+                                          ("Tarima laminada AC4", "m²", 62, "ALI-005")],
+     (9, "CE-3402", None, None), ("CE-F-1190", [41600, 117800])),
+    ("Cocina con electrodomésticos", 0, 3, [("Silicona neutra", "ud", 6, None), ("Tornillería de montaje", "caja", 2,
+                                                                                 "COC-001")],
      None, None),
 ]
 
@@ -690,13 +982,23 @@ def _demo_partes_pedidos(conn: sqlite3.Connection, ahora: datetime, oficina: int
 
 # R3: certificaciones de la demo, por orden de fecha (la serie de la caja no va hacia atrás): nombre de la obra, días
 # antes de hoy, parte de lo presupuestado ejecutada a origen (por capítulo; el resto, como estaba) y cobro (forma y
-# días antes de hoy, o None: por cobrar). La obra para otra constructora no se certifica aquí: la de inversión del
-# sujeto pasivo (R6) la trae RP3 (R9).
+# días antes de hoy, o None: por cobrar). La obra de otra constructora con inversión del sujeto pasivo (R6) llega con
+# RP3 (R9), apuntada y sin certificar: su primera factura sin cuota la emite quien pruebe la demo («Hoy» la pone en
+# «Certificaciones por emitir»). Emitirla aquí choca con una prueba de R3 que pide una demo sin facturas sin cuota
+# (pendiente de Juan, docs/21).
 CERTIFICACIONES_DEMO = [
     ("Pintura del piso alquilado", 30, {None: 0.5}, ("transferencia", 25)),
     ("Pintura del piso alquilado", 21, {None: 1}, None),
     ("Reforma de local comercial", 10, {None: 0.4}, ("tarjeta", 8)),
     ("Reforma de baño", 3, {"Demoliciones": 1, "Fontanería": 0.5}, None),
+    # R9 (RP3): de varios meses. Se emiten todas por orden de fecha con las de arriba (la serie no va hacia atrás).
+    ("Reforma integral del piso", 66, {"Demoliciones": 0.8}, ("transferencia", 60)),
+    ("Reforma integral del piso", 40, {"Demoliciones": 0.9, "Albañilería": 0.5, "Fontanería": 1},
+     ("tarjeta", 33)),
+    ("Reforma integral del piso", 18, {"Albañilería": 1, "Electricidad": 0.6}, None),
+    ("Reforma de oficina", 35, {None: 0.5}, ("transferencia", 30)),
+    ("Reforma de oficina", 7, {None: 1}, ("transferencia", 0)),  # cobrada hoy: sale en la caja de «Hoy»
+    ("Cocina con electrodomésticos", 6, {"Demoliciones": 1, "Cocina": 0.8}, None),
 ]
 
 
@@ -706,7 +1008,7 @@ def _demo_certificaciones(conn: sqlite3.Connection, ahora: datetime, oficina: in
     from . import certificacion_obra as co
 
     hoy = ahora.date()
-    for nombre, dias, partes, cobro in CERTIFICACIONES_DEMO:
+    for nombre, dias, partes, cobro in sorted(CERTIFICACIONES_DEMO, key=lambda x: -x[1]):
         o = conn.execute("SELECT * FROM obra WHERE nombre = ?", (nombre,)).fetchone()
         conn.execute("UPDATE cliente SET fiscal_nif = 'NIF-DEMO-' || id, fiscal_direccion = ? WHERE id = ?"
                      " AND fiscal_nif IS NULL", (f"{o['direccion']} · {o['codigo_postal']} {o['municipio']}",

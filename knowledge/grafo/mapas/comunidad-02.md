@@ -1,25 +1,26 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 94
+miembros: 99
 cohesion: 0.07
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 2 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
+# Comunidad 2 · knowledge/sectores · Registro de fuentes y Legal y privacidad
 
-94 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
+99 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 
 - [[knowledge/fuentes/registro|Registro de fuentes]]
-- [[knowledge/sectores/especialista-sectorial|Coordinación sectorial y seguros]]
 - [[knowledge/agentes/leg|Legal y privacidad]]
+- [[knowledge/sectores/especialista-sectorial|Coordinación sectorial y seguros]]
 - [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
 - [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
 - [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
 - [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
+- [[governance/legal/borradores/06-politica-uso-ia|Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO]]
 - [[knowledge/sectores/seguros/excepciones|Catálogo de excepciones al abrir un siniestro]]
 - [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
 - [[precedents/README|Biblioteca de precedentes]]
@@ -34,6 +35,7 @@ tags:
 - [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
 - [[governance/legal/borradores/02-encargo-tratamiento|Contrato de encargo del tratamiento (art. 28 RGPD) · BORRADOR PARA ABOGADO]]
 - [[governance/legal/borradores/01-contrato-marco-servicios|Contrato marco de prestación de servicios · BORRADOR PARA ABOGADO]]
+- [[governance/legal/borradores/04-anexo-uso-ia|Anexo de uso de inteligencia artificial · BORRADOR PARA ABOGADO]]
 - [[governance/socios/01-marca-esclusa-o-varios|M-002 · ¿Una sola marca: Esclusa o Varios?]]
 - [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
 - [[knowledge/metodologias-transversales/investigar|Protocolo: investigar fuera]]
@@ -83,7 +85,9 @@ tags:
 - [[knowledge/grafo/fuentes/LOSSEAR-ART99|LOSSEAR-ART99 · Ley 20/2015, de ordenación, supervisión y solvencia de las entidades aseguradoras y reaseguradoras, art. 99]]
 - [[knowledge/grafo/fuentes/PL-MA-CORREDURIAS|PL-MA-CORREDURIAS · Fusiones y adquisiciones de corredurías de seguros en España: tendencias y situación en 2025]]
 - [[knowledge/grafo/fuentes/UNO-LOGISTICA|UNO-LOGISTICA · Notas de prensa de UNO, organización empresarial de logística y transporte]]
+- [[knowledge/grafo/fuentes/AEPD-POLITICA-IAG|AEPD-POLITICA-IAG · Política general para el uso de IA generativa en procesos administrativos de la AEPD]]
 - [[knowledge/grafo/fuentes/AEPD-RIA-ART5|AEPD-RIA-ART5 · La AEPD recuerda que ya puede actuar ante sistemas de IA]]
+- [[knowledge/grafo/fuentes/CE-ALFABETIZACION-QA|CE-ALFABETIZACION-QA · AI Literacy - Questions & Answers]]
 - [[knowledge/grafo/fuentes/DGSFP-IMPORTES-2024|DGSFP-IMPORTES-2024 · Resolución de la DGSFP de 19/04/2024: actualización de importes de capacidad financiera y RC profesional de los mediadores]]
 - [[knowledge/grafo/fuentes/DGSFP-MEDIACION|DGSFP-MEDIACION · Informe estadístico anual de mediación de seguros 2024]]
 - [[knowledge/grafo/fuentes/ISO-42001|ISO-42001 · ISO/IEC 42001:2023 Sistema de gestión de IA]]
@@ -98,6 +102,7 @@ tags:
 - [[knowledge/grafo/fuentes/CODIGO-CIVIL|CODIGO-CIVIL · Código Civil (Real Decreto de 24 de julio de 1889)]]
 - [[knowledge/grafo/fuentes/EEDS-2025-327|EEDS-2025-327 · Reglamento (UE) 2025/327, Espacio Europeo de Datos de Salud]]
 - [[knowledge/grafo/fuentes/OSS-PROMPTFOO|OSS-PROMPTFOO · promptfoo (evaluación y pruebas adversariales de LLM)]]
+- [[knowledge/grafo/fuentes/RIA-2024-1689|RIA-2024-1689 · Reglamento (UE) 2024/1689, de inteligencia artificial]]
 - [[knowledge/grafo/fuentes/ADCF-MONCLOA-2026|ADCF-MONCLOA-2026 · Autoridad Administrativa Independiente de Defensa del Cliente Financiero: compromiso de retomar la tramitación]]
 - [[knowledge/grafo/fuentes/AEPD-DIRECTRICES-ENCARGO|AEPD-DIRECTRICES-ENCARGO · Directrices para la elaboración de contratos entre responsables y encargados del tratamiento]]
 - [[knowledge/grafo/fuentes/AEPD-INF-2026-0021|AEPD-INF-2026-0021 · AEPD, informe 2026-0021 sobre el anteproyecto de reforma de la Ley 20/2015]]

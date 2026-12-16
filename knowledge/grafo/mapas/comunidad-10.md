@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 10
-miembros: 44
+miembros: 45
 cohesion: 0.13
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 10 · knowledge/plantillas · Arquitecto de procesos y Arquitecto de procesos
 
-44 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
+45 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
 
 ## Documentos
 

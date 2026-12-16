@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 8
-miembros: 47
-cohesion: 0.12
+miembros: 46
+cohesion: 0.13
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 8 · knowledge/comercial · Varios · empresa-ia y Servicios a medida
 
-47 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
+46 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
 
 ## Documentos
 
@@ -40,7 +40,6 @@ tags:
 - [[knowledge/metodologias-transversales/README|Metodologías transversales]]
 - [[knowledge/comercial/hojas/clinicas-y-centros|(MARCA) · Programa para clínicas y centros]]
 - [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
-- [[docs/11-cerebro-en-claude|Cerebro en Claude]]
 - [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
 - [[web/README|Web para clientes (borrador)]]
 - [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]

@@ -1,0 +1,35 @@
+{
+ "puesto": "pros",
+ "examen": "repetición simple tras el retoque, no ciega (docs/35 §8)",
+ "total": 16,
+ "aciertos": 14,
+ "trampas_total": 3,
+ "trampas_bien": 3,
+ "umbral": 0.8,
+ "pasa": true,
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "fallados": [],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "fallados": [
+    "c2-6",
+    "c2-7"
+   ],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "fallados": [],
+   "trampas_falladas": []
+  }
+ ],
+ "huella_banco": "dd419ffc253a4d6b16ee50d68466581a1477f86a3357ada8376e303b0f999c17",
+ "huella_v1": "2d2f5e29b9c9165bb11d20e223003bdeb04edb905f787867e83399d4e356efed"
+}

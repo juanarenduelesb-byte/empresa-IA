@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 5
-miembros: 73
-cohesion: 0.12
+miembros: 69
+cohesion: 0.13
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 5 · Agentes de la oficina · Legal y privacidad y Arquitecto de procesos
 
-73 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
+69 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
 
 ## Agentes
 
@@ -74,11 +74,7 @@ tags:
 - [[claude/habilidades/revision-entregable|Revisión de un entregable]]
 - [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
 - [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
-- [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
 - [[claude/habilidades/ficha-integracion|Ficha de integración]]
-- [[claude/habilidades/icp|Cliente ideal (ICP)]]
-- [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
-- [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
 - [[claude/habilidades/modelo-datos|Modelo de datos]]
 - [[claude/habilidades/revision-riesgo-ia|Revisión de riesgo de IA y datos]]
 - [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]

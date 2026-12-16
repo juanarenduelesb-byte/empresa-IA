@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 15
-miembros: 25
+miembros: 24
 cohesion: 0.17
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 15 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo
 
-25 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
+24 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
 
 ## Documentos
 
@@ -23,7 +23,6 @@ tags:
 - [[governance/legal/borradores/04-anexo-uso-ia|Anexo de uso de inteligencia artificial · BORRADOR PARA ABOGADO]]
 - [[processes/examenes-puestos/leg/salidas/c2-A|¿Es de «alto riesgo» el sistema de apertura de siniestros? Respuesta para revisar con el abogado]]
 - [[processes/examenes-puestos/leg/salidas/c1-A|Borrador: entrada del registro de actividades de tratamiento (RAT). Piloto de apertura de siniestros con Correduría Ejemplo]]
-- [[claude/habilidades/mapa-obligaciones|Mapa de obligaciones]]
 - [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
 - [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
 - [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]

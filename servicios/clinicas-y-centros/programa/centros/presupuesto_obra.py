@@ -443,9 +443,20 @@ def iva_propuesto(o: sqlite3.Row | dict, lineas: list[dict], hoy: date) -> dict:
         req.append({"letra": "c", "estado": "falta", "texto": "Sin partidas no se puede comprobar el 40 % de"
                                                              " materiales (art. 91.Uno.2.10.º c)."})
     elif sin:
+        # R11 (F6 de la auditoría R10): además de lo que falta, lo que ya se sabe. El material conocido solo puede
+        # crecer al poner el descompuesto que falta, así que si ya pasa del 40 % la obra no cumple el c) en ningún
+        # caso. Si los sanitarios cuentan como «material aportado» y si el 40 % va sobre el precio es la pregunta
+        # 19.d al asesor: el programa lo mide como hasta ahora, con el descompuesto del banco sobre la base.
+        conocido = (f" Con lo que se sabe, los materiales ya son {_eur(material)}, el {_pct(material_bp)} de la base")
+        if material * 100 > MATERIAL_MAX_PCT * base:
+            conocido += f": ya pasan del {MATERIAL_MAX_PCT} %, así que con el descompuesto que falta tampoco se cumple."
+        else:
+            conocido += "."
         req.append({"letra": "c", "estado": "falta",
                     "texto": f"{len(sin)} {'partida no tiene' if len(sin) == 1 else 'partidas no tienen'} descompuesto"
-                             " y sin él no se sabe cuánto es material (art. 91.Uno.2.10.º c)."})
+                             " y sin él no se sabe cuánto es material (art. 91.Uno.2.10.º c)." + conocido,
+                    "material_conocido_bp": material_bp,
+                    "pasa_ya": material * 100 > MATERIAL_MAX_PCT * base})
     elif material * 100 <= MATERIAL_MAX_PCT * base:
         req.append({"letra": "c", "estado": "cumple", "texto": f"Materiales: {_eur(material)}, el {_pct(material_bp)}"
                     f" de la base; no pasan del {MATERIAL_MAX_PCT} % (art. 91.Uno.2.10.º c)."})

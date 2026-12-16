@@ -325,6 +325,17 @@ def calcular(conn: sqlite3.Connection, obra_id: int) -> dict:
         avisos.append({"tipo": "avance", "texto": (
             f"Llevas gastado el {gastado // 100} % de lo presupuestado y la obra va por el "
             f"{avance // 100} % (lo certificado a origen): más de {puntos} puntos por delante.")})
+    # R11 (F8 de la auditoría R10): cuánto dinero pesa el desvío, para ordenar las obras desviadas de más a menos
+    # (un desvío de 23 € no va delante de uno de 770 €). Lo mayor de: lo que pasa el total, lo que pasan las partes y
+    # lo que va el gasto por delante del avance más allá de los puntos permitidos. Un umbral para no avisar de desvíos
+    # pequeños queda para los dueños (RP5): no se inventa.
+    de_mas = 0
+    if total_pres:
+        de_mas = max(0, total_real - total_pres)
+        if desglose_completo:
+            de_mas = max(de_mas, sum(max(0, real[k] - pres["partes"][k]) for k in PARTES))
+        if gastado - avance > puntos * 100:
+            de_mas = max(de_mas, (gastado - avance - puntos * 100) * total_pres // 10000)
     faltan = []
     if horas["sin_coste_dec"]:
         faltan.append(f"{horas['sin_coste_dec'] / 10:g} h sin coste por hora apuntado (Gestión › Coste por hora)"
@@ -343,7 +354,7 @@ def calcular(conn: sqlite3.Connection, obra_id: int) -> dict:
         "otros_cent": otros, "real_cent": total_real,
         "margen_cent": total_pres - total_real if total_pres else None,
         "gastado_bp": gastado, "avance_bp": avance, "desvio_puntos": puntos,
-        "horas_dec": horas["horas_dec"], "avisos": avisos, "incompleto": faltan,
+        "horas_dec": horas["horas_dec"], "avisos": avisos, "incompleto": faltan, "de_mas_cent": de_mas,
         "desglose_completo": desglose_completo,
     }
 
@@ -365,7 +376,8 @@ def ver(conn: sqlite3.Connection, obra_id: int) -> dict:
 
 
 def con_desvio(conn: sqlite3.Connection) -> list[dict]:
-    """Obras abiertas con presupuesto aceptado y algún aviso de desvío (para la lista de obras y «Hoy»)."""
+    """Obras abiertas con presupuesto aceptado y algún aviso de desvío (para la lista de obras y «Hoy»), de la que más
+    dinero se desvía a la que menos (R11, F8)."""
     salida = []
     for o in conn.execute("SELECT id FROM obra WHERE estado IN ('aceptada', 'en_obra', 'parada', 'terminada')"
                           " ORDER BY id"):
@@ -373,5 +385,6 @@ def con_desvio(conn: sqlite3.Connection) -> list[dict]:
         if r["avisos"]:
             salida.append({"obra_id": o["id"], "numero": r["obra"]["numero"], "nombre": r["obra"]["nombre"],
                            "avisos": [a["texto"] for a in r["avisos"]], "real_cent": r["real_cent"],
-                           "presupuestado_cent": r["presupuestado_cent"]})
+                           "presupuestado_cent": r["presupuestado_cent"], "de_mas_cent": r["de_mas_cent"]})
+    salida.sort(key=lambda x: (-x["de_mas_cent"], x["obra_id"]))
     return salida

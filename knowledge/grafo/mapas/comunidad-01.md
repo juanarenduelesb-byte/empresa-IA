@@ -1,21 +1,21 @@
 ---
 tipo: "mapa"
 comunidad: 1
-miembros: 97
+miembros: 98
 cohesion: 0.07
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 1 · knowledge/sectores · Registro de fuentes y Legal y privacidad
+# Comunidad 1 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
 
-97 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
+98 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 
 - [[knowledge/fuentes/registro|Registro de fuentes]]
-- [[knowledge/agentes/leg|Legal y privacidad]]
 - [[knowledge/sectores/especialista-sectorial|Coordinación sectorial y seguros]]
+- [[knowledge/agentes/leg|Legal y privacidad]]
 - [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
 - [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
 - [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
@@ -55,6 +55,10 @@ tags:
 - [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
 - [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
 - [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
+
+## Habilidades
+
+- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
 
 ## Fuentes
 

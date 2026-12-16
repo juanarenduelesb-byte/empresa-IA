@@ -55,3 +55,24 @@ Importancia: **alta** (dinero, datos o ley), **media** (la empresa lo notaría e
 - Que lo mire un dueño de una empresa de reformas (RP5): socios. Para esa visita, este recorrido y las preguntas de F6, F8, F9 y F13.
 - El cronómetro de RP2 con una persona en la tablet.
 - Lo que ya está apuntado en TERMINADO: RE1 y RE6 (IA), RE7 (VERI*FACTU), RE15 (BC3) y las preguntas 19 (asesor) y 21 (abogado) de docs/21.
+
+## Arreglos de R11 (16/12/2026)
+
+Pruebas en `tests/centros/test_reformas_r11.py` (con la API) y capturas `r11-*` en 1440 y 820 en [docs/informes/capturas/2026-12-16/](../../../docs/informes/capturas/2026-12-16/) sobre la demo recién arrancada, sin errores en la consola ni páginas más anchas que la pantalla. ✔ arreglado, ◐ en parte, ✘ sin tocar.
+
+| # | Estado | Qué se ha hecho | Qué queda |
+|---|---|---|---|
+| F1 | ✔ | El pedido de la reforma integral lleva el coste **por unidad** (26 €/m² de gres y 19 €/m² de tarima: 416 € y 1.178 €). La obra ya no sale desviada; prueba de que ninguna parte del coste de la demo pasa del doble de lo presupuestado salvo los dos desvíos buscados (baño y pintura) (`r11-d-hoy`) | — |
+| F2 | ✔ | Informes › Resumen suma las facturas de las certificaciones (y resta sus rectificativas) por su fecha de expedición: «Facturado» y «Certificaciones facturadas» en lugar de «Ticket medio» y «Ocupación de la agenda» (`r11-d-informes`: 14.664,99 € en diciembre). Impuestos: una fila por tipo (10 % y 21 %, con la cuota de cada factura tal como salió) y las de inversión del sujeto pasivo aparte, sin cuota (Ley 37/1992, art. 84.Uno.2.º f), también en el CSV (`r11-d-impuestos`). En los demás perfiles no cambia nada (prueba) | En qué casilla del modelo 303 va cada una lo dice la gestoría (no leído). El Taller tiene el mismo hueco con sus facturas de orden: no se ha tocado (es otro perfil) |
+| F3 | ✔ | El jefe de obra: «Hoy» solo con **sus** visitas (con el cliente y el teléfono: llama antes de ir) y sin cumpleaños ni «Felicitar por WhatsApp»; en la agenda, las citas de los demás sin nombre, teléfono, avisos ni notas («Cita»); sin precio en ninguna; la lista de espera vacía por la API (403 al apuntar, avisar o quitar) y sin el botón (`r11-j-hoy`, `r11-j-agenda`) | — |
+| F4 | ✔ | En reformas la caja solo vende productos sueltos: la API rechaza visitas y bonos y la web lo explica («las obras se cobran por certificación, con su factura»). No hay norma que lo pida: es del producto, como el Taller (`r11-o-caja`) | — |
+| F5 | ◐ | «Añadir partida del banco» también arriba del presupuesto; al elegir una partida, el cursor va a la cantidad (o a la medición) y «Guardar y añadir otra» vuelve al buscador con la última búsqueda (`r11-o-anadir-otra`) | Medir otra vez RP2 con esto (con la persona del cronómetro, RP5) |
+| F6 | ✔ | El requisito c) dice, además de la partida sin descompuesto, lo que ya se sabe del material («los materiales ya son …, el …% de la base») y, si ya pasa del 40 %, que con el descompuesto que falta tampoco se cumple (el material conocido solo puede crecer) | El caso del baño con sanitarios sigue en la pregunta 19.d del asesor |
+| F7 | ◐ | «Cómo va la empresa», «textos de la empresa», «Horario de la empresa», Gestión › «Visitas», Clientes «Próxima visita», Informes sin ocupación de la agenda ni ticket medio, «Tus visitas de hoy» del jefe | «Consentimientos» se queda (son las firmas de comunicaciones); Clientes sigue con «Última visita» (de la agenda: no dice la última obra) |
+| F8 | ◐ | Las obras desviadas van de la que más dinero se desvía a la que menos (`de_mas_cent`): el baño (770 €) delante de la pintura (23,12 €) | Un umbral para no avisar de desvíos pequeños: lo dicen los dueños (RP5) |
+| F9 | ✘ | — | Pregunta para RP5: ¿un jefe de obra cubre a otro? ¿La dueña o la oficina trabajan en obra (y apuntan horas)? |
+| F10 | ✔ | Teléfonos con espacios en Obras, en la ficha de la obra y en los proveedores del pedido | — |
+| F11 | ✔ | La foto del parte, con el botón «Hacer o elegir foto» del Taller (`r11-j-parte`) | — |
+| F12 | ✔ | «Así se verá» de las certificaciones sin cobrar con todos los huecos (obra y certificación) y una factura de la serie F (`r11-o-aviso`) | — |
+| F13 | ✘ | — | Pregunta para RP5: ¿mediciones con dos decimales en el presupuesto del cliente? |
+| F14 | ✔ | Atajos de la barra por rol: el jefe de obra (y el mecánico y Limpieza) ven «H hoy · A agenda»; la tecla C no les lleva a la caja | — |

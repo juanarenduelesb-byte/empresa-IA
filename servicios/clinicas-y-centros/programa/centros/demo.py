@@ -918,7 +918,7 @@ PEDIDOS_DEMO = [
     # R9 (RP3)
     ("Reforma integral del piso", 1, 12, [("Gres porcelánico 60×60", "m²", 16, "ALI-002"),
                                           ("Tarima laminada AC4", "m²", 62, "ALI-005")],
-     (9, "CE-3402", None, None), ("CE-F-1190", [41600, 117800])),
+     (9, "CE-3402", None, None), ("CE-F-1190", [2600, 1900])),
     ("Cocina con electrodomésticos", 0, 3, [("Silicona neutra", "ud", 6, None), ("Tornillería de montaje", "caja", 2,
                                                                                  "COC-001")],
      None, None),

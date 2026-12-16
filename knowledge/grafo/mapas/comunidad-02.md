@@ -30,8 +30,9 @@ tags:
 - [[servicios/oficios/taller/GUIA|Guía rápida: Taller]]
 - [[servicios/hosteleria/README|Hostelería]]
 - [[servicios/01-por-donde-empezar|Por dónde empezar]]
-- [[servicios/oficios/taller/AUDITORIA|Auditoría del Taller (T15, 14/12/2026)]]
 - [[servicios/oficios/reformas/GUIA|Guía rápida: Reformas]]
+- [[servicios/oficios/taller/AUDITORIA|Auditoría del Taller (T15, 14/12/2026)]]
+- [[servicios/oficios/reformas/AUDITORIA|Auditoría de Reformas (R10, 16/12/2026)]]
 - [[servicios/oficios/taller/README|Taller]]
 - [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
 - [[servicios/hosteleria/TERMINADO|Lista de terminado: Hostelería]]
@@ -40,7 +41,6 @@ tags:
 - [[docs/informes/README|Informes de la mañana]]
 - [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
 - [[servicios/README|Servicios: programas por sector]]
-- [[servicios/oficios/reformas/AUDITORIA|Auditoría de Reformas (R10, 16/12/2026)]]
 - [[servicios/oficios/reformas/README|Reformas]]
 - [[docs/informes/2026-12-15|Informe de la mañana · 15/12/2026]]
 - [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
@@ -72,7 +72,7 @@ tags:
 - [[servicios/clinicas-y-centros/peluqueria/README|Peluquería]]
 - [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
 - [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
-- [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
+- [[servicios/oficios/reformas/normativa|Normativa de Reformas: IVA de las obras en vivienda y contenido de la factura]]
 - … y 9 más
 
 ## Decisiones

@@ -16,10 +16,10 @@ La demo es **Reformas Ejemplo (inventada)**: 48 clientes, 13 obras en todos los 
    - **Obras abiertas por estado:** en obra, paradas, aceptadas, terminadas sin cerrar y en presupuesto. Tocar una abre su ficha.
    - **Partes de hoy:** los de hoy (abiertos o firmados), las obras en obra que todavía no tienen el de hoy (la cocina) y los abiertos de otros días (el de la promoción, que firma el encargado de la constructora el lunes).
    - **Certificaciones por emitir este mes:** la reforma integral (la última llegó a noviembre) y la promoción, con inversión del sujeto pasivo y sin certificar todavía.
-   - **Obras con desvío:** el baño (la fontanería subcontratada no estaba presupuestada como subcontrata), la pintura y la reforma integral.
+   - **Obras con desvío**, de la que más dinero se desvía a la que menos (R11): el baño (la fontanería subcontratada no estaba presupuestada como subcontrata: 770 € de más) y la pintura (23,12 € de mano de obra). La reforma integral ya no sale: su pedido llevaba el total de cada línea como coste por unidad (F1 de la auditoría, arreglado en R11).
    - **Pendiente de cobrar:** las certificaciones sin cobrar, con los días que llevan; las del 10 % recuerdan cómo se cobran (Ley 37/1992, art. 91.Uno.2.10.º a, párrafo tercero).
    - **Caja de hoy:** la certificación de la oficina, cobrada hoy por transferencia.
-   - El **jefe de obra** ve las obras y los partes, las suyas primero y marcadas, sin certificaciones, desvíos, cobros ni caja.
+   - El **jefe de obra** ve las obras y los partes, las suyas primero y marcadas, sin certificaciones, desvíos, cobros ni caja; de la agenda, solo sus visitas con el cliente y el teléfono (las de los demás, sin quién), y sin cumpleaños de clientes ni lista de espera (R11).
 2. **Obras › Banco de precios** (dueña y oficina): partidas por capítulo con mano de obra, material, maquinaria y subcontrata; importar y exportar CSV.
 3. **Una obra** (ficha): presupuesto por capítulos con mediciones y aceptación firmada; certificaciones a origen con su factura y su IVA; partes; pedidos; subcontratas; coste real.
 4. **Los casos de la demo:**

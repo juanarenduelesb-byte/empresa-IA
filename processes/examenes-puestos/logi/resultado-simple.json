@@ -1,0 +1,36 @@
+{
+ "puesto": "logi",
+ "examen": "simple (D-055)",
+ "total": 17,
+ "aciertos": 15,
+ "trampas_total": 2,
+ "trampas_bien": 2,
+ "umbral": 0.8,
+ "pasa": true,
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "fallados": [
+    "c1-5"
+   ],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "fallados": [
+    "c2-1"
+   ],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "fallados": [],
+   "trampas_falladas": []
+  }
+ ],
+ "huella_banco": "8b7e1316d65a575450aed1f72f9d491e66dd2619f2618c04b6abeac36c8f03f6",
+ "huella_v1": "4fbb95439a47b6a8335f020b68d54beeb77f13b17d78ce02068ed9970f954e24"
+}

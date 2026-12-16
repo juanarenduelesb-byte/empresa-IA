@@ -295,7 +295,17 @@ def nota_control_a(modelo_nombre: str = "oraculo") -> Nota:
 def nota_examen_puesto(agente: str, huella_version: str,
                        carpeta: Path = RAIZ / "processes" / "examenes-puestos") -> Nota:
     """Nota del examen a ciegas de un puesto (docs/35, D-048), ya revelado con su clave. Solo vale para la versión
-    con cuyas instrucciones se generaron las salidas: si el puesto ha cambiado después, hay que repetir el examen."""
+    con cuyas instrucciones se generaron las salidas: si el puesto ha cambiado después, hay que repetir el examen.
+
+    Si el puesto se retocó después del examen a ciegas y repitió (docs/35 §8), la versión retocada toma la nota de
+    `resultado-repeticion.json`; las demás versiones siguen con la del examen a ciegas, que no se toca."""
+    repeticion = carpeta / agente / "resultado-repeticion.json"
+    if repeticion.exists():
+        r = json.loads(repeticion.read_text(encoding="utf-8"))
+        if r["huella_v1"] == huella_version:
+            return Nota(f"processes/examenes-puestos/{agente}/casos.json", r["huella_banco"], r["aciertos"],
+                        r["total"], r["trampas_bien"], r["trampas_total"],
+                        "claude-opus-5-5 · repetición simple tras el retoque, no ciega (docs/35 §8)")
     ruta = carpeta / agente / "resultado.json"
     simple = carpeta / agente / "resultado-simple.json"
     if ruta.exists() and simple.exists():

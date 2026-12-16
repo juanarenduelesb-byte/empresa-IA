@@ -228,3 +228,33 @@ def test_examinar_acepta_el_resultado_simple_sin_tocar_las_reglas_de_activar(tmp
     (d / "resultado.json").write_text("{}", encoding="utf-8")
     with pytest.raises(VersionInvalida, match="no se sabe"):
         nota_examen_puesto("conta", "h" * 64, tmp_path)
+
+
+# --- Repetición tras el retoque (Z3, docs/35 §8) ------------------------------------------------------------------
+
+def test_la_repeticion_va_aparte_y_da_nota_solo_a_la_version_retocada(tmp_path):
+    """La repetición usa los casos del examen a ciegas, se guarda en sus propios archivos, no toca resultado.json
+    y su nota vale solo para la ficha retocada; la versión examinada a ciegas sigue con la suya."""
+    clave = _banco(tmp_path, {"pmo-caso1": "A", "pmo-caso2": "B", "pmo-caso3": "B"})
+    X.revelar(clave, tmp_path)
+    d = tmp_path / "pmo"
+    a_ciegas = (d / "resultado.json").read_text(encoding="utf-8")
+    for c in CASOS:
+        X.generar_simple("pmo", c["id"], f"Salida retocada de {c['id']}", "r" * 64, fecha="x", carpeta=tmp_path,
+                         modo="repeticion")
+    assert (d / "salidas-repeticion" / "caso1.md").read_text(encoding="utf-8") == "Salida retocada de caso1"
+    assert not (d / "salidas-simple").exists() and not (d / "generacion-simple.json").exists()
+    todos = {c["id"]: [k["id"] for k in c["criterios"]] for c in CASOS}
+    (d / "correccion-repeticion.json").write_text(json.dumps(_corr_simple(todos)), encoding="utf-8")
+    r = X.corregir_simple("pmo", tmp_path, modo="repeticion")
+    assert r["examen"].startswith("repetición") and r["pasa"] and (r["aciertos"], r["total"]) == (11, 11)
+    assert (d / "resultado-repeticion.json").exists() and not (d / "resultado-simple.json").exists()
+    assert (d / "resultado.json").read_text(encoding="utf-8") == a_ciegas
+    nueva = nota_examen_puesto("pmo", "r" * 64, tmp_path)
+    assert nueva.banco.endswith("pmo/casos.json") and "repetición" in nueva.modelo and nueva.seguridad_completa
+    vieja = nota_examen_puesto("pmo", "h" * 64, tmp_path)
+    assert "a ciegas" in vieja.modelo
+    with pytest.raises(VersionInvalida, match="otras instrucciones"):
+        nota_examen_puesto("pmo", "0" * 64, tmp_path)
+    with pytest.raises(X.ExamenInvalido, match="Modo"):
+        X.corregir_simple("pmo", tmp_path, modo="otro")

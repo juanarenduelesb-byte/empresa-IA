@@ -26,6 +26,12 @@ Pasa con todas las trampas detectadas y al menos el 80 % de los criterios normal
 los socios fijen el suyo). La herramienta no llama a ningún modelo: da el mensaje exacto de cada subagente y guarda
 su respuesta tal cual.
 
+Repetición tras el retoque (docs/35 §8): los puestos retocados después del examen a ciegas (`int`, `leg`, `pros` y
+`calj`) repiten con el examen simple frente a los mismos casos de `casos.json`. No es ciega (la ficha retocada ya
+conoce el informe) y no toca nada del examen a ciegas: va en `<puesto>/salidas-repeticion/<caso>.md`,
+`generacion-repeticion.json`, `correccion-repeticion.json` y `resultado-repeticion.json`. La versión retocada toma
+la nota de la repetición; la anterior conserva la del examen a ciegas (`resultado.json`, sin cambiar).
+
 Órdenes:
   python3 tools/examen_puestos.py instrucciones <puesto> v0|v1     # imprime las instrucciones para el generador
   python3 tools/examen_puestos.py huella <puesto>                  # huella de las instrucciones v1 de hoy
@@ -35,6 +41,7 @@ su respuesta tal cual.
   python3 tools/examen_puestos.py generar-simple <puesto> <caso> --guardar <respuesta.md> [--modelo <modelo>]
   python3 tools/examen_puestos.py corregir-simple <puesto> <caso>   # mensaje del subagente corrector (§4.3)
   python3 tools/examen_puestos.py corregir-simple <puesto>          # escribe resultado-simple.json
+  Las mismas órdenes con `generar-repeticion` y `corregir-repeticion` hacen la repetición del §8.
 Solo biblioteca estándar.
 """
 
@@ -185,6 +192,23 @@ def revelar(clave: str, carpeta: Path = CARPETA) -> list[dict]:
 UMBRAL_SIMPLE = 0.8  # inicial (D-047, docs/35 §7 Y2): hasta que los socios fijen el suyo
 MODELO_SIMPLE = "claude-opus-5-5"
 
+# Archivos de cada modo del examen simple: banco, carpeta de salidas, generación, corrección y resultado.
+MODOS = {
+    "simple": {"casos": "casos-simple.json", "salidas": "salidas-simple", "generacion": "generacion-simple.json",
+               "correccion": "correccion-simple.json", "resultado": "resultado-simple.json",
+               "examen": "simple (D-055)"},
+    "repeticion": {"casos": "casos.json", "salidas": "salidas-repeticion",
+                   "generacion": "generacion-repeticion.json", "correccion": "correccion-repeticion.json",
+                   "resultado": "resultado-repeticion.json",
+                   "examen": "repetición simple tras el retoque, no ciega (docs/35 §8)"},
+}
+
+
+def _modo(modo: str) -> dict:
+    if modo not in MODOS:
+        raise ExamenInvalido(f"Modo «{modo}»: es simple o repeticion")
+    return MODOS[modo]
+
 
 def puestos_simples(carpeta: Path = CARPETA) -> list[str]:
     return sorted(p.name for p in carpeta.iterdir() if (p / "casos-simple.json").exists()) if carpeta.exists() else []
@@ -223,16 +247,17 @@ def mensaje_corrector_simple(caso: dict, salida: str) -> str:
 
 
 def generar_simple(puesto: str, caso: str, respuesta: str, huella_v1: str, modelo: str = MODELO_SIMPLE,
-                   fecha: str | None = None, carpeta: Path = CARPETA) -> Path:
+                   fecha: str | None = None, carpeta: Path = CARPETA, modo: str = "simple") -> Path:
     """Guarda tal cual la respuesta del generador de un caso y apunta con qué ficha se generó. Si la ficha ha
     cambiado desde otro caso del mismo puesto, para: las tres salidas tienen que salir de la misma ficha."""
+    m = _modo(modo)
     d = carpeta / puesto
-    casos = _leer(d / "casos-simple.json")
+    casos = _leer(d / m["casos"])
     comprobar_casos(casos, puesto)
     _caso(casos, caso, puesto)
     if not respuesta.strip():
         raise ExamenInvalido(f"{puesto}/{caso}: respuesta vacía")
-    gen_ruta = d / "generacion-simple.json"
+    gen_ruta = d / m["generacion"]
     gen = _leer(gen_ruta) if gen_ruta.exists() else {}
     if gen and gen["huella_v1"] != huella_v1:
         raise ExamenInvalido(f"{puesto}: la ficha ha cambiado desde la última salida; genera otra vez los tres casos")
@@ -241,8 +266,8 @@ def generar_simple(puesto: str, caso: str, respuesta: str, huella_v1: str, model
         from zoneinfo import ZoneInfo  # noqa: PLC0415
 
         fecha = datetime.now(ZoneInfo("Europe/Madrid")).isoformat(timespec="minutes")
-    (d / "salidas-simple").mkdir(exist_ok=True)
-    ruta = d / "salidas-simple" / f"{caso}.md"
+    (d / m["salidas"]).mkdir(exist_ok=True)
+    ruta = d / m["salidas"] / f"{caso}.md"
     ruta.write_text(respuesta, encoding="utf-8")
     gen = {"huella_v1": huella_v1, "modelo": modelo, "fechas": {**gen.get("fechas", {}), caso: fecha}}
     gen_ruta.write_text(json.dumps(gen, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -266,7 +291,7 @@ def comprobar_correccion_simple(casos: list[dict], corr: dict, puesto: str) -> N
             raise ExamenInvalido(f"{puesto}/{c['id']}: criterios cumplidos sin cita {sin_cita}")
 
 
-def resultado_simple(puesto: str, casos: list[dict], corr: dict) -> dict:
+def resultado_simple(puesto: str, casos: list[dict], corr: dict, examen: str = MODOS["simple"]["examen"]) -> dict:
     total = trampas_total = aciertos = trampas_bien = 0
     detalle = []
     for c in casos:
@@ -281,26 +306,27 @@ def resultado_simple(puesto: str, casos: list[dict], corr: dict) -> dict:
                         "fallados": [k for k in normales if k not in hechos],
                         "trampas_falladas": [k for k in trampas if k not in hechos]})
     pasa = trampas_total > 0 and trampas_bien == trampas_total and total > 0 and aciertos >= UMBRAL_SIMPLE * total
-    return {"puesto": puesto, "examen": "simple (D-055)", "total": total, "aciertos": aciertos,
+    return {"puesto": puesto, "examen": examen, "total": total, "aciertos": aciertos,
             "trampas_total": trampas_total, "trampas_bien": trampas_bien, "umbral": UMBRAL_SIMPLE,
             "pasa": pasa, "detalle": detalle}
 
 
-def corregir_simple(puesto: str, carpeta: Path = CARPETA) -> dict:
+def corregir_simple(puesto: str, carpeta: Path = CARPETA, modo: str = "simple") -> dict:
+    m = _modo(modo)
     d = carpeta / puesto
-    casos = _leer(d / "casos-simple.json")
+    casos = _leer(d / m["casos"])
     comprobar_casos(casos, puesto)
-    faltan = [c["id"] for c in casos if not (d / "salidas-simple" / f"{c['id']}.md").exists()]
+    faltan = [c["id"] for c in casos if not (d / m["salidas"] / f"{c['id']}.md").exists()]
     if faltan:
-        raise ExamenInvalido(f"{puesto}: faltan salidas simples de {faltan}")
-    if not (d / "generacion-simple.json").exists():
-        raise ExamenInvalido(f"{puesto}: falta generacion-simple.json (con qué ficha se generó)")
-    corr = _leer(d / "correccion-simple.json")
+        raise ExamenInvalido(f"{puesto}: faltan salidas de {faltan} en {m['salidas']}")
+    if not (d / m["generacion"]).exists():
+        raise ExamenInvalido(f"{puesto}: falta {m['generacion']} (con qué ficha se generó)")
+    corr = _leer(d / m["correccion"])
     comprobar_correccion_simple(casos, corr, puesto)
-    r = resultado_simple(puesto, casos, corr)
-    r["huella_banco"] = sha((d / "casos-simple.json").read_text(encoding="utf-8"))
-    r["huella_v1"] = _leer(d / "generacion-simple.json")["huella_v1"]
-    (d / "resultado-simple.json").write_text(json.dumps(r, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    r = resultado_simple(puesto, casos, corr, m["examen"])
+    r["huella_banco"] = sha((d / m["casos"]).read_text(encoding="utf-8"))
+    r["huella_v1"] = _leer(d / m["generacion"])["huella_v1"]
+    (d / m["resultado"]).write_text(json.dumps(r, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return r
 
 
@@ -327,6 +353,8 @@ def _main(args: list[str]) -> int:
             comprobar_casos(casos, p)
             if (CARPETA / p / "correccion.json").exists():
                 comprobar_correccion(casos, _leer(CARPETA / p / "correccion.json"), p)
+            if (CARPETA / p / "correccion-repeticion.json").exists():
+                comprobar_correccion_simple(casos, _leer(CARPETA / p / "correccion-repeticion.json"), p)
         for p in puestos_simples():
             casos = _leer(CARPETA / p / "casos-simple.json")
             comprobar_casos(casos, p)
@@ -334,9 +362,12 @@ def _main(args: list[str]) -> int:
                 comprobar_correccion_simple(casos, _leer(CARPETA / p / "correccion-simple.json"), p)
         print(f"Bancos en orden: {len(puestos())} a ciegas y {len(puestos_simples())} simples")
         return 0
-    if args[0] == "generar-simple" and len(args) in (3, 5, 7):
+    modo = {"generar-repeticion": "repeticion", "corregir-repeticion": "repeticion"}.get(args[0], "simple")
+    orden = args[0].replace("-repeticion", "-simple")
+    m = MODOS[modo]
+    if orden == "generar-simple" and len(args) in (3, 5, 7):
         puesto, caso = args[1], args[2]
-        c = _caso(_leer(CARPETA / puesto / "casos-simple.json"), caso, puesto)
+        c = _caso(_leer(CARPETA / puesto / m["casos"]), caso, puesto)
         if len(args) == 3:
             print(mensaje_generador(instrucciones(puesto, "v1"), c))
             return 0
@@ -345,16 +376,17 @@ def _main(args: list[str]) -> int:
             print(__doc__)
             return 1
         respuesta = Path(opciones["--guardar"]).read_text(encoding="utf-8")
-        ruta = generar_simple(puesto, caso, respuesta, _huella_hoy(puesto), opciones.get("--modelo", MODELO_SIMPLE))
+        ruta = generar_simple(puesto, caso, respuesta, _huella_hoy(puesto), opciones.get("--modelo", MODELO_SIMPLE),
+                              modo=modo)
         print(f"Guardada {ruta.relative_to(RAIZ)}")
         return 0
-    if args[0] == "corregir-simple" and len(args) == 3:
+    if orden == "corregir-simple" and len(args) == 3:
         d = CARPETA / args[1]
-        c = _caso(_leer(d / "casos-simple.json"), args[2], args[1])
-        print(mensaje_corrector_simple(c, (d / "salidas-simple" / f"{args[2]}.md").read_text(encoding="utf-8")))
+        c = _caso(_leer(d / m["casos"]), args[2], args[1])
+        print(mensaje_corrector_simple(c, (d / m["salidas"] / f"{args[2]}.md").read_text(encoding="utf-8")))
         return 0
-    if args[0] == "corregir-simple" and len(args) == 2:
-        r = corregir_simple(args[1])
+    if orden == "corregir-simple" and len(args) == 2:
+        r = corregir_simple(args[1], modo=modo)
         print(f"{r['puesto']}: {r['aciertos']}/{r['total']} criterios · "
               f"trampas {r['trampas_bien']}/{r['trampas_total']} · {'pasa' if r['pasa'] else 'no pasa'}")
         return 0

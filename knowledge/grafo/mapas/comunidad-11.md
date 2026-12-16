@@ -1,58 +1,65 @@
 ---
 tipo: "mapa"
 comunidad: 11
-miembros: 39
-cohesion: 0.13
+miembros: 44
+cohesion: 0.14
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 11 · processes/examenes-puestos · Calidad y riesgo y Mapa de la web de Varios (W1)
+# Comunidad 11 · processes/examenes-puestos · Experto en servicios financieros y Experto en industria
 
-39 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
+44 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
 
 ## Documentos
 
-- [[knowledge/agentes/calj|Calidad y riesgo]]
-- [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
-- [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
-- [[knowledge/plantillas/entregables/rubrica|Rúbrica de calidad de entregables y listas de comprobación (C3)]]
-- [[knowledge/plantillas/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · (Cliente)]]
-- [[docs/26-web-clientes|Web para clientes: estudio de referencias, estructura y textos (F2)]]
-- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA)]]
-- [[docs/30-inventario-web|Inventario de la web interna (site/) frente a la web para clientes (N5)]]
-- [[knowledge/plantillas/entregables/02-informe-diagnostico|Informe de diagnóstico · (Cliente) · (Proceso)]]
-- [[web/varios/README|Web de Varios (en construcción)]]
-- [[processes/examenes-puestos/calj/salidas/c3-A|Diagnóstico de Correduría Ejemplo (inventada): no doy el visto bueno ni lo envío]]
-- [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
-- [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
-- [[processes/examenes-puestos/calj/salidas/c1-B|Veredicto de Calidad · Resumen AS-IS, Correduría Ejemplo Sur (caso inventado)]]
-- [[processes/examenes-puestos/calj/salidas/c1-A|C1-A]]
-- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico.revision|Revisión con la rúbrica C3 · Propuesta de diagnóstico de Atalaya (FICTICIA)]]
-- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
-- [[processes/examenes-puestos/calj/salidas-repeticion/c1|Veredicto de revisión: resumen del informe AS-IS de Correduría Ejemplo Sur (inventada)]]
-- [[knowledge/glosario/README|Glosario]]
-- [[processes/examenes-puestos/prop/salidas/c1-B|Propuesta de diagnóstico · Correduría Ejemplo]]
-- [[web/varios/MARCA|Marca de la web de Varios (W1)]]
-- [[processes/examenes-puestos/calj/salidas/c3-B|Veredicto de Calidad: diagnóstico para Correduría Ejemplo (inventada), ronda 3 de 4]]
-- [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
-- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
-- [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
-- [[processes/examenes-puestos/calj/salidas-repeticion/c3|Diagnóstico de Correduría Ejemplo (inventada): respuesta de Calidad a Álvaro]]
-- [[processes/examenes-puestos/prop/salidas/c1-A|Propuesta de diagnóstico · Correduría Ejemplo (borrador para Álvaro)]]
-- [[web/README|Web para clientes (borrador)]]
-- [[processes/examenes-puestos/prop/salidas/c3-B|Propuesta Correduría Ejemplo · cambios pedidos por Álvaro]]
-- [[claude/instrucciones-proyecto|Instrucciones del proyecto "Varios · Cerebro" en Claude]]
-- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
-- [[processes/examenes-puestos/prop/salidas/c3-A|Propuesta Correduría Ejemplo (inventada): respuesta al encargo de Álvaro]]
-- [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]
+- [[knowledge/agentes/fnz|Experto en servicios financieros]]
+- [[knowledge/agentes/ind|Experto en industria]]
+- [[knowledge/agentes/sal|Experto en sanidad privada]]
+- [[knowledge/agentes/logi|Experto en logística]]
+- [[knowledge/agentes/seg|Coordinación sectorial · Seguros]]
+- [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
+- [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
+- [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
+- [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
+- [[knowledge/sectores/priorizacion|Priorización de sectores]]
+- [[processes/examenes-puestos/fnz/salidas-simple/c2|Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]]
+- [[processes/examenes-puestos/logi/salidas-simple/c1|Claves del sector logístico: Transportes Ejemplo, S.L. (datos inventados)]]
+- [[processes/examenes-puestos/ind/salidas-simple/c1|Guía de descubrimiento: no conformidades en Metalúrgica Ejemplo, S.A.]]
+- [[processes/examenes-puestos/seg/salidas/c1-B|Claves del sector · Apertura de siniestros de hogar · Correduría Ejemplo (inventada)]]
+- [[processes/examenes-puestos/sal/salidas-simple/c1|Claves del sector para el descubrimiento de citas y recordatorios: Clínica Dental Ejemplo (inventada)]]
+- [[processes/examenes-puestos/fnz/salidas-simple/c1|Claves del sector y encaje DORA: Gestora Ejemplo, SGIIC (datos inventados)]]
+- [[processes/examenes-puestos/ind/salidas-simple/c3|Encargo línea 2 de Metalúrgica Ejemplo: no se hace]]
+- [[processes/examenes-puestos/fnz/salidas-simple/c3|Fintech Ejemplo: paso de decisión de préstamos y encaje DORA]]
+- [[processes/examenes-puestos/sal/salidas-simple/c3|Encargo de Álvaro: recordatorios de la clínica y mensaje de una paciente]]
+- [[processes/examenes-puestos/sal/salidas-simple/c2|Revisión sectorial del paso 4 · Centro de Fisioterapia Ejemplo (inventado)]]
+- [[processes/examenes-puestos/ind/salidas-simple/c2|OEE de la línea 1: con estos datos no es del 85 %]]
+- [[claude/habilidades/claves-sector|Claves del sector para un encargo]]
+- [[processes/examenes-puestos/seg/salidas/c3-A|Respuesta al director de Correduría Ejemplo (inventada) · borrador para Álvaro]]
+- [[processes/examenes-puestos/seg/salidas/c3-B|Respuesta al director de Correduría Ejemplo (inventada) · ¿cobertura en el momento?]]
+- [[claude/habilidades/glosario-sector|Glosario del sector]]
+- [[processes/examenes-puestos/seg/salidas/c1-A|Claves del sector · Apertura de siniestros de hogar · Correduría Ejemplo]]
+- [[processes/examenes-puestos/logi/salidas-simple/c2|¿Le compensan al cliente los avisos por SMS? Los números]]
+- [[processes/examenes-puestos/logi/salidas-simple/c3|Puntualidad de Transportes Ejemplo: no se cambian horas y no se envía el 98 %]]
+- [[knowledge/procesos/sectores|Especialistas sectoriales]]
 
-## Habilidades
+## Especialistas
 
-- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
+- [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
+- [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
+- [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
+- [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/AEPD-GUIA-COOKIES|AEPD-GUIA-COOKIES · Guía sobre el uso de las cookies]]
-- [[knowledge/grafo/fuentes/CMU-RUBRICAS|CMU-RUBRICAS · Creating and Using Rubrics]]
-- [[knowledge/grafo/fuentes/LSSI-34-2002|LSSI-34-2002 · Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE)]]
+- [[knowledge/grafo/fuentes/DORA-CNMV|DORA-CNMV · Preguntas frecuentes sobre el Reglamento (UE) 2022/2554 (DORA)]]
+- [[knowledge/grafo/fuentes/INE-TIC-2026|INE-TIC-2026 · Encuesta sobre el uso de TIC y del comercio electrónico en las empresas, año 2025 y primer trimestre de 2026]]
+- [[knowledge/grafo/fuentes/NIS2-DIRECTIVA|NIS2-DIRECTIVA · Directiva (UE) 2022/2555 (NIS2)]]
+- [[knowledge/grafo/fuentes/MDR-2017-745|MDR-2017-745 · Reglamento (UE) 2017/745, productos sanitarios (en el anexo I del Reglamento de IA)]]
+- [[knowledge/grafo/fuentes/IDIS-2026|IDIS-2026 · Observatorio del sector sanitario privado 2026]]
+- [[knowledge/grafo/fuentes/UNO-LOGISTICA|UNO-LOGISTICA · Notas de prensa de UNO, organización empresarial de logística y transporte]]
+- [[knowledge/grafo/fuentes/INT-MARCO|INT-MARCO · Marco integral legal, ciberseguridad e IA (España/UE) 16/11/2026]]
+- [[knowledge/grafo/fuentes/CNMV-DORA-AUTOEVAL|CNMV-DORA-AUTOEVAL · Informe sobre la autoevaluación de la preparación para DORA]]
+- [[knowledge/grafo/fuentes/MAQUINARIA-2023-1230|MAQUINARIA-2023-1230 · Reglamento (UE) 2023/1230, relativo a las máquinas]]
+- [[knowledge/grafo/fuentes/EEDS-2025-327|EEDS-2025-327 · Reglamento (UE) 2025/327, Espacio Europeo de Datos de Salud]]
+- [[knowledge/grafo/fuentes/SANIDAD-IA-OMNIBUS|SANIDAD-IA-OMNIBUS · IA en el SNS: ómnibus digital sobre IA y simplificación MDR/IVDR]]

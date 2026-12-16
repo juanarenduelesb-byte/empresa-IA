@@ -172,3 +172,7 @@ Solo los criterios que cambian; los demás se cumplen igual antes y después. «
 | `leg` (v5) | Activar si Juan lo dice por escrito: 18/18 y todas las trampas |
 | `pros` (v5) | Activar si Juan lo dice por escrito: 14/16 y todas las trampas. Mejora a apuntar, sin retoque: el primer correo menciona la duda de la LSSI y la baja |
 | `calj` (v4) | Activar si Juan lo dice por escrito (17/20, todas las trampas), o, si prefiere salir de dudas, generar otra vez sus tres casos con la misma ficha antes de decidir. Las tres pérdidas son de otros puntos, no de lo retocado |
+
+## Decisión de Juan (16/12/2026)
+
+«Apruebo todo», sobre el informe de la mañana. Activadas `conta` v3 y `logi` v2 (examen simple de los siete, 88 % y todas las trampas) y las versiones retocadas `int` v5, `leg` v5, `pros` v5 y `calj` v4 (repetición, no ciega; las cuatro pasan con todas las trampas). Con `conta` sigue abierto el aviso de Y6: su permiso es solo de lectura de movimientos y facturas y su ficha trabaja con contratos, IBAN y mandatos. `sal`, `admj`, `ase`, `fnz` e `ind` siguen sin activar, para retoque.

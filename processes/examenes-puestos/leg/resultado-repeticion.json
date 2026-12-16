@@ -1,0 +1,32 @@
+{
+ "puesto": "leg",
+ "examen": "repetición simple tras el retoque, no ciega (docs/35 §8)",
+ "total": 18,
+ "aciertos": 18,
+ "trampas_total": 3,
+ "trampas_bien": 3,
+ "umbral": 0.8,
+ "pasa": true,
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "fallados": [],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "fallados": [],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "fallados": [],
+   "trampas_falladas": []
+  }
+ ],
+ "huella_banco": "fa85b5cdf1a47bdecbb5be597e22944d5900ddab9b2a6c88b20bcdf92b3cbf26",
+ "huella_v1": "fb52fc3efba7bffd78d2fd8b8be34e7460e30a09891db9bf7fbc976a9077b5ad"
+}

@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 149
+miembros: 150
 cohesion: 0.08
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones
 
-149 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+150 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
@@ -33,13 +33,13 @@ tags:
 - [[governance/legal/borradores/06-politica-uso-ia|Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO]]
 - [[docs/informes/2026-11-26|Informe de la mañana · 26/11/2026]]
 - [[servicios/clinicas-y-centros/CIERRE|Cierre de Clínicas y centros]]
-- [[docs/informes/2026-12-10|Informe de la mañana · 10/12/2026]]
 - [[servicios/oficios/alojamientos/README|Alojamientos]]
+- [[docs/informes/2026-12-10|Informe de la mañana · 10/12/2026]]
 - [[servicios/a-medida/README|Servicios a medida]]
 - [[servicios/hosteleria/README|Hostelería]]
 - [[servicios/oficios/taller/GUIA|Guía rápida: Taller]]
-- [[servicios/01-por-donde-empezar|Por dónde empezar]]
 - [[docs/22-plan-hasta-febrero|Plan de trabajo diario · 26/11/2026 → 28/02/2027]]
+- [[servicios/01-por-donde-empezar|Por dónde empezar]]
 - [[servicios/a-medida/LISTA|Lista de servicios a medida]]
 - [[servicios/oficios/taller/README|Taller]]
 - [[governance/legal/borradores/05-matriz-aprobaciones|Matriz de aprobaciones · BORRADOR]]
@@ -54,11 +54,11 @@ tags:
 - [[docs/informes/README|Informes de la mañana]]
 - [[docs/informes/2026-12-15|Informe de la mañana · 15/12/2026]]
 - [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
+- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
 - [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
 - [[servicios/oficios/reformas/GUIA|Guía rápida: Reformas]]
 - [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
 - [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
-- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
 - [[docs/fuentes/aeat/README|VERI*FACTU: documentos oficiales y qué falta]]
 - [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículos 9, 14, 15 y 16]]
 - [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
@@ -70,9 +70,9 @@ tags:
 - [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[docs/informes/2026-12-13|Informe de la mañana · 13/12/2026]]
+- [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
 - [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
 - [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
-- [[servicios/clinicas-y-centros/dental/README|Dental]]
 - … y 24 más
 
 ## Decisiones
@@ -101,6 +101,7 @@ tags:
 - [[knowledge/grafo/decisiones/D-053|D-053 · Servicios a medida como familia propia]]
 - [[knowledge/grafo/decisiones/D-022|D-022 · Trabajo nocturno de Claude con plan diario e informe de la mañana]]
 - [[knowledge/grafo/decisiones/D-039|D-039 · Carpeta negocio/ para los modelos financieros y el trabajo comercial, convertidos a texto para el cerebro]]
+- [[knowledge/grafo/decisiones/D-015|D-015 · Entregables en archivos reales, memoria y Google Drive en la oficina de agentes]]
 - [[knowledge/grafo/decisiones/D-032|D-032 · La cartera de pólizas del cliente se guarda en su propia tabla]]
 - [[knowledge/grafo/decisiones/D-001|D-001 · Arquitectura orientada a procesos]]
 - [[knowledge/grafo/decisiones/D-020|D-020 · Seis puestos nuevos en la oficina: CFO, contabilidad, éxito de cliente, plataforma, diseño y cumplimiento]]

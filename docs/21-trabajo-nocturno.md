@@ -44,7 +44,7 @@ Plan en [PLAN-NOCHES.md](../servicios/PLAN-NOCHES.md) (noches 13 y 14) y lista e
 
 ### Línea alojamientos (las tandas «alojamientos» cogen de aquí)
 - [x] A1 · Perfil y reservas (1 tanda): **aprobado por Juan el 15/12 a las 23:27** («aprueba añadir alojamientos a OFICIOS en la prueba de T1»). Añade `alojamientos` a OFICIOS en esa prueba (solo eso, como hizo R1 con `reformas`), activa el perfil con `perfiles/alojamientos.json`, deja la pantalla de unidades y reservas y arranca la demo `--sector alojamientos`.
-- [ ] A5 · Pantallas y capturas (1 tanda, depende de A1): pantallas de parte de viajeros, calendarios y limpiezas sobre lo que ya hay en el módulo (AL1 a AL5), capturas en 1440 y 820, y alojamientos en el menú de `Probar programa de centros.command`.
+- [~] (en curso, tanda alojamientos, 02:38) A5 · Pantallas y capturas (1 tanda, depende de A1): pantallas de parte de viajeros, calendarios y limpiezas sobre lo que ya hay en el módulo (AL1 a AL5), capturas en 1440 y 820, y alojamientos en el menú de `Probar programa de centros.command`.
 
 ### Línea agentes (rama `fase-1-mejoras`, nunca `main`)
 Las tandas «agentes» siguen el §7 de [docs/35](35-fase1-mejoras.md) en la rama `fase-1-mejoras`: Y7 (salidas simples de `sal`, `ase`, `fnz`, `ind` y `logi`) e Y8 (corrección e informe). Sin clave.

@@ -38,7 +38,7 @@ Plan en [PLAN-NOCHES.md](../servicios/PLAN-NOCHES.md) (noches 13 y 14) y lista e
 - [x] R6 · Inversión del sujeto pasivo (1 tanda): **RE13** factura sin cuota cuando el destinatario es empresario y se trata de ejecución de obra de urbanización, construcción o rehabilitación subcontratada, con su NIF y la mención; artículo leído en la Ley del IVA (art. 84) y citado. Repasa de paso lo ◐ de RE11 y RE14.
 - [x] R7 · Subcontratas (1 tanda): **RE14** subcontratas por obra con su presupuesto aceptado, sus facturas recibidas y su peso en el coste real.
 - [x] R8 · BC3 y VERI*FACTU (1 tanda): **RE15** importar BC3 (FIEBDC-3) **solo si antes se lee la especificación en su fuente oficial**; si no se puede leer, queda ✘ y dicho, sin inventar el formato. **RE7** VERI*FACTU enchufado como en centros, ◐ por lo mismo.
-- [ ] R9 · «Hoy» y demo (1 tanda): **RP1** pantalla «Hoy» de reformas por rol y **RP3** demo rica con su `GUIA.md`; añade reformas al menú de `Probar programa de centros.command`.
+- [~] (en curso, tanda reformas, 02:08) R9 · «Hoy» y demo (1 tanda): **RP1** pantalla «Hoy» de reformas por rol y **RP3** demo rica con su `GUIA.md`; añade reformas al menú de `Probar programa de centros.command`.
 - [ ] R10 · Auditoría (1 tanda, depende de R6 a R9): **RP2** presupuesto de un baño medido y **RP4** recorrido de un día como dueño, jefe de obra y oficina, con capturas en 1440 y 820 y `AUDITORIA.md`, como el Taller.
 - [ ] R11 · Arreglos de la auditoría (1 tanda, depende de R10): lo que R10 encuentre, con su prueba.
 

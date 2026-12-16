@@ -34,7 +34,7 @@ La demo es **Reformas Ejemplo (inventada)**: 48 clientes, 13 obras en todos los 
 - **Asesor fiscal:** las preguntas 19.a a 19.h de docs/21 (efectivo y Bizum al 10 %, el 40 % de materiales, el tipo en la factura con inversión, la fecha de operación de VERI*FACTU).
 - **Abogado:** si una reforma pequeña lleva Libro de Subcontratación y REA (pregunta 21).
 - VERI*FACTU (común, como en centros) y BC3 (RE15, cuando se lea la especificación).
-- La auditoría (RP2 y RP4) y que lo mire un dueño de una empresa de reformas (RP5).
+- La auditoría está hecha (R10, [AUDITORIA.md](AUDITORIA.md)): 14 fallos para R11, tres altos. Falta que lo mire un dueño de una empresa de reformas (RP5).
 
 ## Lo que no está
 - Presupuesto y lectura de facturas con IA (RE1 y RE6), BC3 (RE15), retenciones de garantía, excesos de medición y planificación con diagrama.

@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 91
+miembros: 92
 cohesion: 0.14
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-91 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
+92 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
 
 ## Documentos
 
@@ -30,8 +30,9 @@ tags:
 - [[servicios/oficios/taller/GUIA|Guía rápida: Taller]]
 - [[servicios/hosteleria/README|Hostelería]]
 - [[servicios/01-por-donde-empezar|Por dónde empezar]]
-- [[servicios/oficios/taller/README|Taller]]
 - [[servicios/oficios/taller/AUDITORIA|Auditoría del Taller (T15, 14/12/2026)]]
+- [[servicios/oficios/reformas/GUIA|Guía rápida: Reformas]]
+- [[servicios/oficios/taller/README|Taller]]
 - [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
 - [[servicios/hosteleria/TERMINADO|Lista de terminado: Hostelería]]
 - [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
@@ -39,14 +40,14 @@ tags:
 - [[docs/informes/README|Informes de la mañana]]
 - [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
 - [[servicios/README|Servicios: programas por sector]]
-- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
-- [[servicios/oficios/reformas/GUIA|Guía rápida: Reformas]]
+- [[servicios/oficios/reformas/AUDITORIA|Auditoría de Reformas (R10, 16/12/2026)]]
+- [[servicios/oficios/reformas/README|Reformas]]
 - [[docs/informes/2026-12-15|Informe de la mañana · 15/12/2026]]
 - [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
+- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
 - [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
 - [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículos 9, 14, 15 y 16]]
 - [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
-- [[servicios/oficios/reformas/README|Reformas]]
 - [[servicios/hosteleria/normativa|Normativa de Hostelería: lo leído y lo que falta]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
@@ -58,22 +59,21 @@ tags:
 - [[servicios/oficios/alojamientos/normativa|Alojamientos: norma y formatos leídos (A0, 14/12/2026)]]
 - [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
 - [[servicios/clinicas-y-centros/estetica/README|Estética]]
+- [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
 - [[servicios/clinicas-y-centros/dental/README|Dental]]
 - [[processes/ceo-control-a/README|Banco del Control A: 25 encargos para el CEO limitado (C2)]]
 - [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
 - [[servicios/clinicas-y-centros/veterinaria/README|Veterinaria]]
 - [[governance/legal/borradores/04-anexo-uso-ia|Anexo de uso de inteligencia artificial · BORRADOR PARA ABOGADO]]
-- [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
 - [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
 - [[servicios/clinicas-y-centros/fit/README|Fit]]
 - [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
 - [[servicios/clinicas-y-centros/nutricion/README|Nutrición]]
 - [[servicios/clinicas-y-centros/peluqueria/README|Peluquería]]
-- [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
 - [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
+- [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
 - [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
-- [[servicios/complementos-ia/TERMINADO|Lista de terminado: Complementos con IA]]
-- … y 8 más
+- … y 9 más
 
 ## Decisiones
 

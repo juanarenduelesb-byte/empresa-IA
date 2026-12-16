@@ -131,10 +131,10 @@ def test_certificaciones_por_emitir_este_mes(reformas):
         assert c["certificado_cent"] < c["presupuestado_cent"] and c["falta_cent"] > 0
         assert c["ultima_hasta"] is None or c["ultima_hasta"] < mes
     # La reforma integral: la última certificación es de diciembre. La promoción, con inversión del sujeto pasivo y
-    # sin certificar todavía.
+    # dos certificaciones de diciembre (cambiado con la aprobación de Juan del 16/12, docs/21).
     assert por["Reforma integral del piso"]["ultima_hasta"] < mes and por["Reforma integral del piso"]["pct"] > 0
     isp = por["Albañilería de una promoción de viviendas"]
-    assert isp["inversion_sp"] and isp["certificaciones"] == 0 and isp["certificado_cent"] == 0
+    assert isp["inversion_sp"] and isp["certificaciones"] == 2 and isp["certificado_cent"] > 0
     # Ni la oficina (certificada entera), ni la cocina (certificada este mes), ni las que no se pueden certificar.
     assert "Reforma de oficina" not in por and "Cocina con electrodomésticos" not in por
     assert "Portal y escalera de la comunidad" not in por  # aceptada, aún no empezada

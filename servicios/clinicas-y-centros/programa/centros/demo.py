@@ -982,10 +982,10 @@ def _demo_partes_pedidos(conn: sqlite3.Connection, ahora: datetime, oficina: int
 
 # R3: certificaciones de la demo, por orden de fecha (la serie de la caja no va hacia atrás): nombre de la obra, días
 # antes de hoy, parte de lo presupuestado ejecutada a origen (por capítulo; el resto, como estaba) y cobro (forma y
-# días antes de hoy, o None: por cobrar). La obra de otra constructora con inversión del sujeto pasivo (R6) llega con
-# RP3 (R9), apuntada y sin certificar: su primera factura sin cuota la emite quien pruebe la demo («Hoy» la pone en
-# «Certificaciones por emitir»). Emitirla aquí choca con una prueba de R3 que pide una demo sin facturas sin cuota
-# (pendiente de Juan, docs/21).
+# días antes de hoy, o None: por cobrar). La obra de otra constructora con inversión del sujeto pasivo (R6, apuntada en
+# R9) trae dos certificaciones sin cuota, con el NIF de la constructora y la mención (Ley 37/1992, art. 84.Uno.2.º f;
+# RD 1619/2012, art. 6.1.d 2.º y m); la prueba de R3 que pedía una demo sin facturas sin cuota se cambió con la
+# aprobación de Juan del 16/12 (docs/21).
 CERTIFICACIONES_DEMO = [
     ("Pintura del piso alquilado", 30, {None: 0.5}, ("transferencia", 25)),
     ("Pintura del piso alquilado", 21, {None: 1}, None),
@@ -999,6 +999,9 @@ CERTIFICACIONES_DEMO = [
     ("Reforma de oficina", 35, {None: 0.5}, ("transferencia", 30)),
     ("Reforma de oficina", 7, {None: 1}, ("transferencia", 0)),  # cobrada hoy: sale en la caja de «Hoy»
     ("Cocina con electrodomésticos", 6, {"Demoliciones": 1, "Cocina": 0.8}, None),
+    # Aprobado por Juan el 16/12: la promoción, con inversión del sujeto pasivo (sin cuota), una cobrada y otra no.
+    ("Albañilería de una promoción de viviendas", 31, {None: 0.3}, ("transferencia", 20)),
+    ("Albañilería de una promoción de viviendas", 16, {None: 0.6}, None),
 ]
 
 

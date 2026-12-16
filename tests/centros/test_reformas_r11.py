@@ -106,7 +106,11 @@ def test_f2_informes_suman_las_facturas_de_las_certificaciones(reformas):
 def test_f2_impuestos_con_cada_tipo_tal_como_salio(reformas):
     r = gastos.resumen_trimestre(reformas, 2026, 4)
     facturas = _facturas_obra(reformas, r["desde"], r["hasta"])
-    assert {f["tipo_iva_bp"] for f in facturas} == {1000, 2100}  # al 10 % y al 21 % (art. 91.Uno.2.10.º y 90.Uno)
+    # Al 10 % y al 21 % (art. 91.Uno.2.10.º y 90.Uno) y, desde la aprobación de Juan del 16/12 (docs/21), las de la
+    # promoción sin cuota (art. 84.Uno.2.º f), que van aparte.
+    assert {f["tipo_iva_bp"] for f in facturas} == {0, 1000, 2100}
+    assert r["ventas"]["inversion_sp_cent"] == sum(f["base_cent"] for f in facturas if f["tipo_iva_bp"] == 0) > 0
+    assert 0 not in {x["tipo_iva_bp"] for x in r["ventas"]["por_tipo"]}
     por_tipo = {x["tipo_iva_bp"]: x for x in r["ventas"]["por_tipo"]}
     for tipo in (1000, 2100):
         de_tipo = [f for f in facturas if f["tipo_iva_bp"] == tipo]

@@ -5,15 +5,15 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 9096 nodos: seccion 8034, documento 664, fuente 154, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 13701 relaciones: 52 % EXTRACTADAS (escritas en la fuente), 46 % INFERIDAS (temas compartidos, con puntuación) y 356 AMBIGUAS (para revisar).
+- 9100 nodos: seccion 8038, documento 664, fuente 154, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 13691 relaciones: 52 % EXTRACTADAS (escritas en la fuente), 46 % INFERIDAS (temas compartidos, con puntuación) y 356 AMBIGUAS (para revisar).
 - 19 comunidades de temas.
 
 ## Nodos centrales
 
 Lo que más cosas conecta. Si cambia, cambia mucho.
 
-1. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 288 conexiones
+1. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 289 conexiones
 2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 244 conexiones
 3. **Registro de decisiones** (`DECISIONS.md`) · 208 conexiones
 4. **L2 (puerta técnica)** · 144 conexiones

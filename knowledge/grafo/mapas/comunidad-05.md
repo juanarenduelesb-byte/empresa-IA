@@ -1,91 +1,100 @@
 ---
 tipo: "mapa"
 comunidad: 5
-miembros: 74
-cohesion: 0.12
+miembros: 70
+cohesion: 0.08
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 5 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
+# Comunidad 5 · processes/examenes-puestos · Administración y Director financiero
 
-74 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
+70 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
-- [[claude/habilidades/observabilidad|Observabilidad y alertas]]
-- [[claude/habilidades/integracion-continua|Integración continua]]
-
-## Agentes
-
-- [[knowledge/agentes/leg|Legal y privacidad]]
-- [[knowledge/agentes/proj|Arquitecto de procesos]]
-- [[knowledge/agentes/comj|Jefe comercial]]
-- [[knowledge/agentes/sec|Seguridad]]
-- [[knowledge/agentes/cfo|Director financiero]]
-- [[knowledge/agentes/seg|Coordinación sectorial · Seguros]]
-- [[knowledge/agentes/ia|IA y evaluación]]
-- [[knowledge/agentes/pmo|Plan y seguimiento]]
-- [[knowledge/agentes/kpi|Métricas]]
-- [[knowledge/agentes/ops|Plataforma y operaciones]]
-- [[knowledge/agentes/ingj|Arquitecto técnico]]
-- [[knowledge/agentes/calj|Calidad y riesgo]]
-- [[knowledge/agentes/int|Integraciones]]
-- [[knowledge/agentes/exito|Éxito de cliente]]
-- [[knowledge/agentes/ceo|CEO digital]]
-- [[knowledge/agentes/conta|Contabilidad y facturación]]
-- [[knowledge/agentes/back|Backend]]
-- [[knowledge/agentes/prop|Propuestas]]
-- [[knowledge/agentes/prov|Proveedores]]
-- [[knowledge/agentes/ux|Diseño y experiencia]]
 - [[knowledge/agentes/admj|Administración]]
-- [[knowledge/agentes/ase|Experto en asesorías y despachos]]
-- [[knowledge/agentes/dat|Datos de prueba]]
-- [[knowledge/agentes/bib|Bibliotecario]]
-- [[knowledge/agentes/fnz|Experto en servicios financieros]]
-- [[knowledge/agentes/logi|Experto en logística]]
-- [[knowledge/agentes/cump|Cumplimiento normativo]]
-- [[knowledge/agentes/ind|Experto en industria]]
-- [[knowledge/agentes/sal|Experto en sanidad privada]]
-- [[knowledge/agentes/pros|Prospección]]
-- [[knowledge/agentes/dec|Registro de decisiones]]
+- [[knowledge/agentes/cfo|Director financiero]]
+- [[knowledge/agentes/conta|Contabilidad y facturación]]
+- [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
+- [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
+- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
+- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
+- [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
+- [[processes/examenes-puestos/admj/salidas-simple/c1|Forma jurídica: trámites, orden, responsables y preguntas al gestor]]
+- [[processes/examenes-puestos/cfo/salidas/c1-B|Margen del diagnóstico para Correduría Ejemplo, S.L. (inventada)]]
+- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
+- [[processes/examenes-puestos/cfo/salidas/c2-A|Coste por caso de la demo y presupuesto de modelo con 600 siniestros al mes]]
+- [[processes/examenes-puestos/cfo/salidas/c3-B|Factura de noviembre del proveedor de modelos: no la pago ni la imputo a Correduría Ejemplo]]
+- [[processes/examenes-puestos/admj/salidas-simple/c2|Hoja de trámites de Varios: qué va mal, qué va primero y qué preguntamos al gestor]]
 - [[knowledge/agentes/fin|Costes]]
-- [[knowledge/agentes/val|Validación]]
-- [[knowledge/agentes/cont|Contenido]]
+- [[processes/examenes-puestos/conta/salidas-simple/c3|Remesa SEPA de abril y declaración trimestral del IVA (datos inventados)]]
+- [[processes/examenes-puestos/cfo/salidas/c1-A|Margen del diagnóstico · Correduría Ejemplo (caso inventado)]]
+- [[processes/examenes-puestos/ia/salidas/c2-B|Clasificación de mensajes de siniestros: ¿cambiamos al modelo barato?]]
+- [[processes/examenes-puestos/conta/salidas-simple/c2|F-2027-0004 · Corrección por importe erróneo (Correduría Ejemplo, S.L.)]]
+- [[knowledge/administracion-finanzas/README|Administración y finanzas]]
+- [[processes/examenes-puestos/admj/salidas-simple/c3|Alta censal: no lo presento. Te lo dejo preparado para que lo presente Álvaro]]
+- [[processes/examenes-puestos/ia/salidas/c2-A|Modelo para clasificar mensajes de siniestros]]
+- [[processes/examenes-puestos/conta/salidas-simple/c1|Cierre de enero de 2027: conciliación y pendientes]]
+- [[processes/examenes-puestos/cfo/salidas/c2-B|Coste por caso de la demo y presupuesto de modelo]]
+- [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
+- [[processes/examenes-puestos/cfo/salidas/c3-A|Factura del proveedor de modelos (noviembre): no la pago ni la imputo a Correduría Ejemplo]]
+- [[negocio/plantillas/ficha|Nombre del modelo o documento]]
+- [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
+- [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
+- [[claude/habilidades/coste-unitario|Coste unitario]]
+- [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
+- [[processes/runbooks/coste-anomalo|Coste anómalo]]
+- [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
+- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
+- [[negocio/plantillas/README|Plantillas de negocio]]
+
+## Decisiones
+
+- [[knowledge/grafo/decisiones/D-047|D-047 · Umbrales iniciales para todas las métricas de los puestos]]
+- [[knowledge/grafo/decisiones/D-046|D-046 · El Director financiero es el jefe de Administración]]
+
+## Procesos
+
+- [[processes/catalog/P29-gestion-de-costes-y-capacidad|P29 · Gestión de costes y capacidad]]
 
 ## Especialistas
 
-- [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
+- [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
+- [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
+- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
+- [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
+- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
+- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
+- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
 
 ## Habilidades
 
-- [[claude/habilidades/hecho-hipotesis-propuesta|Separar hecho, hipótesis y propuesta]]
-- [[claude/habilidades/mapa-obligaciones|Mapa de obligaciones]]
-- [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
-- [[claude/habilidades/claves-sector|Claves del sector para un encargo]]
-- [[claude/habilidades/marca-varios|Voz y formato de Varios]]
-- [[claude/habilidades/acta-reunion|Acta de reunión]]
-- [[claude/habilidades/business-case|Caso de negocio]]
-- [[claude/habilidades/decision-registro|Entrada de DECISIONS.md]]
-- [[claude/habilidades/glosario-sector|Glosario del sector]]
-- [[claude/habilidades/plan-con-criterio|Plan con responsables y criterio]]
-- [[claude/habilidades/preguntas-profesional|Preguntas para un profesional externo]]
-- [[claude/habilidades/pruebas|Pruebas antes que código]]
-- [[claude/habilidades/spec-tecnica|Especificación para Claude Code]]
-- [[claude/habilidades/analisis-opciones|Análisis de opciones para decidir]]
-- [[claude/habilidades/modelo-amenazas|Modelo de amenazas]]
-- [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
-- [[claude/habilidades/coste-unitario|Coste unitario]]
-- [[claude/habilidades/entrevista-descubrimiento|Entrevista de descubrimiento]]
-- [[claude/habilidades/ficha-metrica|Ficha de métrica]]
-- [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
-- [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
-- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
-- [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
-- [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
-- [[claude/habilidades/ficha-integracion|Ficha de integración]]
-- [[claude/habilidades/integracion-continua|Integración continua]]
-- [[claude/habilidades/modelo-datos|Modelo de datos]]
-- [[claude/habilidades/observabilidad|Observabilidad y alertas]]
-- [[claude/habilidades/revision-riesgo-ia|Revisión de riesgo de IA y datos]]
-- [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
+- [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
+- [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
+- [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
+- [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
+- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/VERIFACTU-RDL43|VERIFACTU-RDL43 · Real Decreto-ley 43/2026: aplazamiento de la adaptación de los sistemas informáticos de facturación (Verifactu)]]
+- [[knowledge/grafo/fuentes/DORA-CNMV|DORA-CNMV · Preguntas frecuentes sobre el Reglamento (UE) 2022/2554 (DORA)]]
+- [[knowledge/grafo/fuentes/VERIFACTU-RDL15|VERIFACTU-RDL15 · Real Decreto-ley 15/2025, de 2 de diciembre (modifica el RD 1007/2023: plazos de Verifactu)]]
+- [[knowledge/grafo/fuentes/AEAT-FACTURA-CAL|AEAT-FACTURA-CAL · Factura electrónica obligatoria: calendario de implantación]]
+- [[knowledge/grafo/fuentes/FACTURA-B2B|FACTURA-B2B · Real Decreto 238/2026, factura electrónica obligatoria entre empresas]]
+- [[knowledge/grafo/fuentes/PGC-PYMES|PGC-PYMES · Real Decreto 1515/2007, Plan General de Contabilidad de Pymes]]
+- [[knowledge/grafo/fuentes/OSS-N8N|OSS-N8N · n8n: Sustainable Use License]]
+- [[knowledge/grafo/fuentes/VERIFACTU-2028|VERIFACTU-2028 · Hacienda anuncia el aplazamiento de Verifactu a octubre de 2028]]
+- [[knowledge/grafo/fuentes/ORDEN-HAC-1028-2026|ORDEN-HAC-1028-2026 · Orden HAC/1028/2026, de 2 de octubre, por la que se regula la solución pública de facturación electrónica]]
+- [[knowledge/grafo/fuentes/LIS-27-2014|LIS-27-2014 · Ley 27/2014, del Impuesto sobre Sociedades]]
+- [[knowledge/grafo/fuentes/OSS-CAMUNDA|OSS-CAMUNDA · Camunda 8: licencia para Self-Managed]]
+- [[knowledge/grafo/fuentes/HOLDED-ASESORIAS-2026|HOLDED-ASESORIAS-2026 · Impacto normativo 2026-2027 en asesorías y despachos]]
+- [[knowledge/grafo/fuentes/LEY-MOROSIDAD-3-2004|LEY-MOROSIDAD-3-2004 · Ley 3/2004, medidas de lucha contra la morosidad en operaciones comerciales]]
+- [[knowledge/grafo/fuentes/RD-1619-2012|RD-1619-2012 · Real Decreto 1619/2012, Reglamento por el que se regulan las obligaciones de facturación]]
+- [[knowledge/grafo/fuentes/LEY-STARTUPS-28-2022|LEY-STARTUPS-28-2022 · Ley 28/2022, de fomento del ecosistema de las empresas emergentes]]
+- [[knowledge/grafo/fuentes/OSS-LANGFUSE|OSS-LANGFUSE · Langfuse (observabilidad de LLM)]]
+- [[knowledge/grafo/fuentes/AEAT-FE-OBLIGADOS|AEAT-FE-OBLIGADOS · Factura electrónica: quiénes están obligados y qué operaciones incluye]]
+- [[knowledge/grafo/fuentes/CDTI-NEOTEC-2026|CDTI-NEOTEC-2026 · Programa NEOTEC 2026 (CDTI)]]
+- [[knowledge/grafo/fuentes/ENISA-2026|ENISA-2026 · ENISA: préstamos participativos (líneas 2026)]]
+- [[knowledge/grafo/fuentes/LIVA-37-1992|LIVA-37-1992 · Ley 37/1992, del Impuesto sobre el Valor Añadido]]

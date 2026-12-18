@@ -38,7 +38,7 @@ Plan en [PLAN-NOCHES.md](../servicios/PLAN-NOCHES.md) (noches 15 y 16) y lista e
 - [x] A6 · Conservación y pago (1 tanda): **AL12** conservación de tres años del parte con propuesta de borrado (nada se borra solo; RD 933/2021, leído) y **AL13** datos del pago sin tarjeta completa. Lo que dependa del abogado (pregunta 20), ◐ y dicho.
 - [x] A7 · Factura e IVA (1 tanda): **AL6** factura de la estancia con VERI*FACTU enchufado como en centros (apagado, ◐) y **AL16** el tipo de IVA de los alquileres cortos según la norma vigente leída en el BOE (propuesto, lo confirma el dueño).
 - [x] A8 · Firma y lo ◐ (1 tanda): **AL11** firma del parte en la tableta y lo que siga ◐ de AL9 a AL14 que no dependa de fuera.
-- [ ] A9 · «Hoy» y demo (1 tanda): **AP1** «Hoy» de alojamientos por rol y **AP3** demo rica con su `GUIA.md`.
+- [ ] A9 · «Hoy» y demo (1 tanda) — en curso (tanda alojamientos 00:18): **AP1** «Hoy» de alojamientos por rol y **AP3** demo rica con su `GUIA.md`.
 - [ ] A10 · Auditoría (1 tanda, depende de A6 a A9): **AP2** llegada de una familia de cuatro medida y **AP4** un día como dueño, recepción y limpieza, con capturas en 1440 y 820 y `AUDITORIA.md`, como el Taller y Reformas.
 - [ ] A11 · Arreglos de la auditoría (1 tanda, depende de A10): lo que A10 encuentre, con su prueba.
 

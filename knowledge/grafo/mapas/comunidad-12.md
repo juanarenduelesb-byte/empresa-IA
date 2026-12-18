@@ -1,46 +1,38 @@
 ---
 tipo: "mapa"
 comunidad: 12
-miembros: 28
-cohesion: 0.21
+miembros: 21
+cohesion: 0.27
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 12 · knowledge/comercial · Objeciones: qué hay detrás y cómo responder sin presionar y Kit para la primera conversación con clientes
+# Comunidad 12 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
-28 nodos agrupados por el algoritmo de Louvain. Cohesión 0.21.
+21 nodos agrupados por el algoritmo de Louvain. Cohesión 0.27.
 
 ## Documentos
 
-- [[knowledge/comercial/primera-conversacion/objeciones|Objeciones: qué hay detrás y cómo responder sin presionar]]
-- [[knowledge/comercial/primera-conversacion/README|Kit para la primera conversación con clientes]]
-- [[knowledge/identidad/voz|Guía de voz]]
-- [[knowledge/plantillas/README|Plantillas]]
-- [[knowledge/plantillas/diagnostico-rapido|Diagnóstico rápido: una hora en el negocio]]
-- [[knowledge/comercial/primera-conversacion/guion-30-minutos|Guion de 30 minutos: conversación de validación]]
-- [[knowledge/plantillas/propuesta-una-pagina|Propuesta de una página (taller o centro)]]
-- [[knowledge/comercial/hojas/README|Hojas de una página]]
-- [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]
-- [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
-- [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
-- [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
-- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
-- [[knowledge/comercial/hojas/taller|(MARCA) · Programa para talleres mecánicos]]
-- [[knowledge/metodologias-transversales/README|Metodologías transversales]]
-- [[knowledge/comercial/hojas/clinicas-y-centros|(MARCA) · Programa para clínicas y centros]]
-- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
-- [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
-- [[knowledge/comercial/primera-conversacion/plantilla-y-comparativa|Plantilla de cada conversación y tabla para comparar]]
-- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
-- [[precedents/plantilla-precedente|<título>]]
-- [[knowledge/plantillas/ficha-conocimiento|Título]]
-- [[knowledge/plantillas/ficha-investigacion|Investigación: <pregunta>]]
+- [[precedents/oficina/encargos/2026-11/2026-11-17-acta-de-proteccion-de-la-ia-y-examen-de-50-casos-6sxjn|Acta de protección de la IA y examen de 50 casos]]
+- [[precedents/oficina/chats/ia-y-evaluacion|Conversaciones con IA y evaluación]]
+- [[precedents/oficina/encargos/2026-11/2026-11-17-reunion-ia-y-evaluacion-y-seguridad-zyn2w|Reunión: IA y evaluación y Seguridad]]
+- [[precedents/oficina/chats/ceo-digital|Conversaciones con CEO digital]]
+- [[precedents/oficina/chats/registro-de-decisiones|Conversaciones con Registro de decisiones]]
+- [[docs/10-plan-12-semanas|Plan de construcción · 18/11/2026 → 12/02/2027]]
+- [[precedents/oficina/chats/bibliotecario|Conversaciones con Bibliotecario]]
+- [[precedents/oficina/chats/plan-y-seguimiento|Conversaciones con Plan y seguimiento]]
+- [[precedents/oficina/encargos/2026-11/2026-11-27-propuestas-de-entradas-para-decisions-md-l4uc4|Propuestas de entradas para DECISIONS.md]]
+- [[precedents/oficina/chats/seguridad|Conversaciones con Seguridad]]
+- [[docs/11-cerebro-en-claude|Cerebro en Claude]]
+- [[precedents/oficina/encargos/2026-11/2026-11-23-lee-el-plan-de-construccion-y-prepara-la-lista-de-uqvwy|Lee el plan de construcción y prepara la lista de tareas de]]
+- [[precedents/oficina/encargos/2026-11/2026-11-27-revision-semanal-del-plan-de-12-semanas-le3xy|Revisión semanal del plan de 12 semanas]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-23-ceo-digital-a-plan-y-seguimiento-bywjc|CEO digital → Plan y seguimiento]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-27-ceo-digital-a-plan-y-seguimiento-mmdo1|CEO digital → Plan y seguimiento]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-27-ceo-digital-a-registro-de-decisiones-u15y5|CEO digital → Registro de decisiones]]
 
-## Fuentes
+## Decisiones
 
-- [[knowledge/grafo/fuentes/MOM-TEST|MOM-TEST · The Mom Test (Rob Fitzpatrick): cómo hablar con clientes sin que te mientan]]
-- [[knowledge/grafo/fuentes/GOVUK-LENGUAJE-CLARO|GOVUK-LENGUAJE-CLARO · Use clear language (Writing to GOV.UK standards)]]
-- [[knowledge/grafo/fuentes/LEI-VSM|LEI-VSM · Value Stream Mapping (léxico del Lean Enterprise Institute)]]
-- [[knowledge/grafo/fuentes/MINTO-PIRAMIDE|MINTO-PIRAMIDE · The Pyramid Principle (Barbara Minto): la respuesta primero y la estructura situación, complicación, pregunta y respuesta]]
-- [[knowledge/grafo/fuentes/MAILCHIMP-VOZ|MAILCHIMP-VOZ · Voice and Tone · Mailchimp Content Style Guide]]
+- [[knowledge/grafo/decisiones/D-012|D-012 · Las propuestas de cambios de Claude se aceptan solas]]
+- [[knowledge/grafo/decisiones/D-013|D-013 · Conocimiento y catálogo de procesos generados desde datos]]
+- [[knowledge/grafo/decisiones/D-017|D-017 · La oficina se vuelca cada noche a GitHub y las automatizaciones van por GitHub Actions]]
+- [[knowledge/grafo/decisiones/D-014|D-014 · Adelantar un prototipo mínimo del motor de procesos]]

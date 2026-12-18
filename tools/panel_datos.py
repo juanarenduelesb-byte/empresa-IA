@@ -1,0 +1,227 @@
+"""Datos del panel de control de Varios (sin IA, solo lectura del repositorio).
+
+Uso: python3 tools/panel_datos.py SALIDA.json [--agentes CARPETA_DE_LA_RAMA] [--calendario CALENDARIO.json]
+
+Lee el repositorio y escribe un JSON con lo que enseña el panel: agentes y sus versiones, plan de la noche,
+pendientes de Juan, decisiones, listas de terminado, informes, actividad de git y archivos recientes.
+--agentes apunta a otra copia del repositorio (por ejemplo, la rama fase-1-mejoras) de la que leer la oficina.
+--calendario añade las tareas programadas, que no viven en el repositorio (las copia quien lo ejecuta).
+No inventa nada: si un dato no está, sale vacío.
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import datetime as dt
+import json
+import re
+import subprocess
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+REPO = "https://github.com/juanarenduelesb-byte/empresa-IA/blob/main/"
+
+
+def git(*args: str, cwd: Path = RAIZ) -> str:
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=False).stdout
+
+
+def leer(p: Path) -> str:
+    return p.read_text(encoding="utf-8") if p.exists() else ""
+
+
+def limpio(t: str) -> str:
+    t = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", t)
+    return re.sub(r"[*`~]", "", t).strip()
+
+
+def agentes(raiz: Path) -> dict:
+    d = json.loads(leer(raiz / "oficina" / "agentes.json") or "{}")
+    deps = {"dir": "Dirección", "com": "Comercial y clientes", "pro": "Procesos", "ing": "Ingeniería",
+            "cal": "Calidad, seguridad y legal", "adm": "Administración", "sect": "Sectores"}
+    out = []
+    for aid, a in d.get("agentes", {}).items():
+        hist = raiz / "processes" / "versiones-instrucciones" / f"{aid}.jsonl"
+        ev = [json.loads(x) for x in leer(hist).splitlines() if x.strip()]
+        vers = [e["version"] for e in ev if e["tipo"] == "version"]
+        act = [e for e in ev if e["tipo"] == "activacion"]
+        notas = {e["version"]: e["nota"] for e in ev if e["tipo"] == "examen"}
+        ultima = max(vers) if vers else None
+        activa = act[-1]["version"] if act else None
+        nota = notas.get(activa) or notas.get(ultima)
+        aud = a.get("auditoria", {})
+        estado = aud.get("estado", "")
+        if estado == "activo":
+            situ = "en servicio" if activa else ("en retoque" if ultima else "sin examen")
+        else:
+            situ = estado or "?"
+        out.append({
+            "id": aid, "nombre": a.get("nombre", aid), "rol": a.get("rol", ""), "dep": a.get("dep", ""),
+            "dep_nombre": deps.get(a.get("dep", ""), a.get("dep", "")), "jefe": bool(a.get("lead")),
+            "estado": estado, "situacion": situ, "texto_estado": limpio(aud.get("texto", "")),
+            "destino": aud.get("destino", ""), "version_activa": activa, "ultima_version": ultima,
+            "activada": act[-1]["fecha"][:10] if act else "", "activada_por": act[-1]["por"] if act else "",
+            "nota": ({"aciertos": nota["aciertos"], "total": nota["total"], "trampas": nota["trampas_bien"],
+                      "trampas_total": nota["trampas_total"]} if nota else None),
+            "mision": limpio(a.get("mision", "")), "nivel": limpio(a.get("nivel", "")),
+            "responsabilidades": [limpio(x) for x in a.get("responsabilidades", [])][:8],
+            "entregables": [limpio(x) for x in a.get("entregables", [])][:6],
+            "no_hace": [limpio(x) for x in a.get("no_hace", [])][:6],
+            "kpis": [limpio(x if isinstance(x, str) else x.get("nombre", "")) for x in a.get("kpis", [])][:5],
+            "permisos": a.get("permisos", ""), "colabora": a.get("colabora", [])[:8],
+        })
+    reglas = [limpio(x) for x in d.get("reglas_oficina", [])]
+    return {"agentes": out, "reglas": reglas, "departamentos": deps}
+
+
+def seccion(texto: str, titulo: str) -> str:
+    m = re.search(rf"^## {re.escape(titulo)}.*?$(.*?)(?=^## |\Z)", texto, re.M | re.S)
+    return m.group(1) if m else ""
+
+
+def noche(raiz: Path) -> dict:
+    t = leer(raiz / "docs" / "21-trabajo-nocturno.md")
+    lista = seccion(t, "Lista de esta noche")
+    lineas, actual = [], None
+    for ln in lista.splitlines():
+        if ln.startswith("### "):
+            actual = {"linea": limpio(ln[4:]), "tareas": []}
+            lineas.append(actual)
+        m = re.match(r"- \[( |x|~)\] ([A-Z]+\d*) · (.*)", ln)
+        if m and actual is not None:
+            est = {" ": "pendiente", "x": "hecha", "~": "en curso"}[m.group(1)]
+            titulo, _, resto = m.group(3).partition(": ")
+            titulo = titulo if len(titulo) < 110 else titulo[:107] + "…"
+            actual["tareas"].append({"codigo": m.group(2), "estado": est, "titulo": limpio(titulo),
+                                     "detalle": limpio(resto)[:400]})
+    pend = []
+    for ln in seccion(t, "Pendiente de tu aprobación").splitlines():
+        c = [x.strip() for x in ln.split("|")]
+        if len(c) < 6 or c[1] in ("Desde", "") or set(c[1]) <= set("-"):
+            continue
+        hecho = c[2].startswith("~~") or "~~Hecho" in c[5] or c[5].lower().startswith("~~")
+        pend.append({"desde": c[1], "que": limpio(c[2])[:300], "tarea": limpio(c[3])[:120],
+                     "hacer": limpio(c[4])[:400], "estado": limpio(c[5])[:120], "hecho": hecho})
+    preguntas = []
+    for ln in seccion(t, "Preguntas para los socios").splitlines():
+        m = re.match(r"\s*(\d+)\.\s+(.*)", ln)
+        if m:
+            preguntas.append({"n": int(m.group(1)), "texto": limpio(m.group(2))[:300]})
+    return {"lineas": lineas, "pendientes": pend, "preguntas": preguntas}
+
+
+def decisiones(raiz: Path) -> list[dict]:
+    t = leer(raiz / "DECISIONS.md")
+    out = []
+    for m in re.finditer(r"^## (D-\d+)\s*[—-]\s*(.*?)$(.*?)(?=^## |\Z)", t, re.M | re.S):
+        cuerpo = m.group(3)
+        f = re.search(r"- Fecha:\s*([0-9-]{10})", cuerpo)
+        e = re.search(r"- Estado:\s*(.*)", cuerpo)
+        est = limpio(e.group(1)) if e else ""
+        tipo = ("aprobada" if re.match(r"(?i)aprobad", est) else "propuesta" if re.match(r"(?i)propuest", est)
+                else "otra")
+        out.append({"id": m.group(1), "titulo": limpio(m.group(2)), "fecha": f.group(1) if f else "",
+                    "estado": est[:160], "tipo": tipo})
+    return out
+
+
+def terminado(raiz: Path) -> list[dict]:
+    out = []
+    for p in sorted((raiz / "servicios").glob("*/TERMINADO.md")):
+        fam = p.parent.name
+        prog = None
+        for ln in leer(p).splitlines():
+            if ln.startswith("## "):
+                prog = {"familia": fam, "programa": limpio(ln[3:]).split(" (")[0], "hecho": 0, "medias": 0,
+                        "no": 0}
+                out.append(prog)
+            c = [x.strip() for x in ln.split("|")]
+            if prog and len(c) > 3 and re.match(r"^[A-Z]{1,3}\d+[a-z]?$", c[1]):
+                est = c[-2]
+                if est.startswith("✔"):
+                    prog["hecho"] += 1
+                elif est.startswith("◐"):
+                    prog["medias"] += 1
+                elif est.startswith("✘"):
+                    prog["no"] += 1
+    return [x for x in out if x["hecho"] + x["medias"] + x["no"]]
+
+
+def informes(raiz: Path) -> list[dict]:
+    out = []
+    for p in sorted((raiz / "docs" / "informes").glob("2026-*.md"), reverse=True):
+        t = leer(p)
+        tit = re.search(r"^# (.*)", t, re.M)
+        res = seccion(t, "En tres líneas") or seccion(t, "En cuatro líneas")
+        puntos = [limpio(x[2:]) for x in res.splitlines() if x.startswith("- ")][:4]
+        pruebas = re.search(r"([\d.]+) pruebas pasan", t)
+        out.append({"fecha": p.stem, "titulo": limpio(tit.group(1)) if tit else p.stem, "puntos": puntos,
+                    "pruebas": int(pruebas.group(1).replace(".", "")) if pruebas else None,
+                    "url": REPO + str(p.relative_to(raiz))})
+    return out
+
+
+def actividad(raiz: Path) -> dict:
+    log = git("log", "-400", "--date=iso-strict", "--format=@@%H|%ad|%s", "--name-status", cwd=raiz)
+    commits, archivos = [], {}
+    cur = None
+    for ln in log.splitlines():
+        if ln.startswith("@@"):
+            h, fecha, msg = ln[2:].split("|", 2)
+            cur = {"h": h[:8], "fecha": fecha[:16], "msg": msg[:140], "n": 0}
+            commits.append(cur)
+        elif ln.strip() and cur:
+            partes = ln.split("\t")
+            ruta = partes[-1]
+            cur["n"] += 1
+            nuevo = ruta not in archivos and not ruta.endswith(("brain.json", ".png"))
+            if nuevo and ("/" in ruta or ruta.endswith(".md")):
+                archivos.setdefault(ruta, {"ruta": ruta, "fecha": cur["fecha"], "msg": cur["msg"][:120],
+                                           "tipo": partes[0][0], "url": REPO + ruta})
+    por_dia = collections.Counter(c["fecha"][:10] for c in commits)
+    auto = sum(1 for c in commits if c["msg"].startswith("Regenerar"))
+    return {"commits": commits, "por_dia": sorted(por_dia.items()), "regenerados": auto,
+            "archivos_recientes": list(archivos.values())[:150]}
+
+
+def arbol(raiz: Path) -> list[dict]:
+    rutas = git("ls-files", cwd=raiz).splitlines()
+    c = collections.Counter(r.split("/")[0] if "/" in r else "(raíz)" for r in rutas)
+    sub = collections.defaultdict(collections.Counter)
+    for r in rutas:
+        p = r.split("/")
+        if len(p) > 2:
+            sub[p[0]][p[1]] += 1
+    desc = {"docs": "Documentación funcional y técnica", "servicios": "Programas por sector",
+            "processes": "Catálogo de procesos y exámenes", "oficina": "Oficina de agentes",
+            "knowledge": "Conocimiento y kit comercial", "governance": "Seguridad, calidad y legal",
+            "site": "Web visual del proyecto", "src": "Núcleo del sistema", "tests": "Pruebas",
+            "tools": "Herramientas", "archive": "Versiones antiguas y originales", "claude": "Instrucciones de Claude",
+            "web": "Web pública de Varios", "negocio": "Negocio"}
+    return [{"carpeta": k, "archivos": v, "desc": desc.get(k, ""), "url": REPO.replace("/blob/", "/tree/") + k,
+             "sub": sub[k].most_common(12)} for k, v in c.most_common()]
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("salida")
+    ap.add_argument("--agentes", type=Path, default=RAIZ)
+    ap.add_argument("--calendario", type=Path)
+    ap.add_argument("--rama", default="")
+    a = ap.parse_args()
+    datos = {
+        "generado": dt.datetime.now().astimezone().isoformat(timespec="minutes"),
+        "commit": git("rev-parse", "--short", "HEAD").strip(),
+        "oficina": agentes(a.agentes),
+        "rama_agentes": a.rama or git("rev-parse", "--abbrev-ref", "HEAD", cwd=a.agentes).strip(),
+        "noche": noche(RAIZ), "decisiones": decisiones(RAIZ), "terminado": terminado(RAIZ),
+        "informes": informes(RAIZ), "actividad": actividad(RAIZ), "arbol": arbol(RAIZ),
+        "calendario": json.loads(leer(a.calendario)) if a.calendario else [],
+        "hitos": [{"fecha": "2027-02-12", "texto": "Proceso de referencia listo con datos inventados (D-011)"},
+                  {"fecha": "2027-02-15", "texto": "Primeros clientes, según el plan (D-011)"}],
+    }
+    Path(a.salida).write_text(json.dumps(datos, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

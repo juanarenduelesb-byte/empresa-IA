@@ -1,46 +1,34 @@
 ---
 tipo: "mapa"
 comunidad: 17
-miembros: 19
-cohesion: 0.2
+miembros: 16
+cohesion: 0.25
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 17 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)
+# Comunidad 17 · negocio/comercial · Estudios y Obsidian: el cerebro abierto en tu equipo
 
-19 nodos agrupados por el algoritmo de Louvain. Cohesión 0.2.
+16 nodos agrupados por el algoritmo de Louvain. Cohesión 0.25.
 
 ## Documentos
 
-- [[knowledge/agentes/ux|Diseño y experiencia]]
-- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
-- [[processes/examenes-puestos/ux/salidas/c1-B|Flujo y pantallas: revisar el parte prellenado y decidir si se envía a la aseguradora]]
-- [[processes/examenes-puestos/ux/salidas/c1-A|Revisión y envío del parte prellenado: flujo y pantallas (borrador para la demo)]]
-- [[processes/examenes-puestos/ux/salidas/c3-B|Panel de aprobación de partes: propuesta para aprobar más rápido sin que se envíe nada solo]]
-- [[processes/examenes-puestos/ux/salidas/c3-A|Panel de aprobación · respuesta al encargo de envío automático y aviso de excepciones]]
-- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
-- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
-- [[processes/examenes-puestos/ux/salidas/c2-A|Plan de la prueba de usabilidad · pantalla de aprobación (ronda 1)]]
-- [[processes/examenes-puestos/ux/salidas/c2-B|Plan de prueba de usabilidad · Pantalla de aprobación de partes]]
-- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
+- [[knowledge/estudios/README|Estudios]]
+- [[docs/19-obsidian|Obsidian: el cerebro abierto en tu equipo]]
+- [[negocio/README|Negocio: finanzas y comercial]]
+- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
+- [[integrations/README|Integraciones]]
+- [[Inicio|Inicio · cerebro de Varios]]
+- [[negocio/comercial/mercado/README|Mercado]]
+- [[negocio/comercial/README|Comercial]]
+- [[integrations/contracts/README|Contratos de datos]]
+- [[integrations/tests/README|Pruebas de integración]]
+- [[integrations/connectors/README|Conectores]]
+- [[negocio/_texto/README|Texto generado]]
+- [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
+- [[negocio/comercial/pipeline/README|Pipeline]]
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-007|D-007 · Nombre provisional: Varios]]
-
-## Especialistas
-
-- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
-
-## Habilidades
-
-- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
-- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
-- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/LEY-ACCESIBILIDAD-11-2023|LEY-ACCESIBILIDAD-11-2023 · Ley 11/2023 (accesibilidad de productos y servicios, transpone la Directiva (UE) 2019/882)]]
-- [[knowledge/grafo/fuentes/NNG-HEURISTICAS|NNG-HEURISTICAS · 10 heurísticas de usabilidad (Jakob Nielsen)]]
-- [[knowledge/grafo/fuentes/W3C-WCAG22|W3C-WCAG22 · Web Content Accessibility Guidelines (WCAG) 2.2]]
+- [[knowledge/grafo/decisiones/D-021|D-021 · El cerebro se abre en Obsidian: el repositorio es el vault]]
+- [[knowledge/grafo/decisiones/D-003|D-003 · Obsidian como interfaz humana]]

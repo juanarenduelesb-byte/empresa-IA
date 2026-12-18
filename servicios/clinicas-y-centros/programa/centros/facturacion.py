@@ -201,6 +201,9 @@ def rectificar(
         # R3: la factura de una certificación de obra lleva base sin IVA y su propio tipo; la anula su módulo (y
         # solo la última de la obra, para que lo certificado a origen cuadre).
         return certificacion_obra.rectificar(conn, cert["id"], motivo, emitida_por, fecha=fecha, serie=serie)
+    from . import alojamientos_factura  # A7: la factura de una estancia lleva su propio tipo y la línea sin IVA
+    if alojamientos_factura.de_factura_id(conn, factura_id) is not None:
+        return alojamientos_factura.rectificar(conn, factura_id, motivo, emitida_por, fecha=fecha, serie=serie)
     motivo = _limpio(motivo)
     if len(motivo) < 5:
         raise DatoNoValido("La rectificativa lleva el motivo.")
@@ -250,15 +253,25 @@ def factura_completa(conn: sqlite3.Connection, factura_id: int) -> dict:
     lineas = [dict(x) for x in conn.execute(
         "SELECT descripcion, cantidad, precio_unit_cent, total_cent, exento_iva FROM linea_factura"
         " WHERE factura_id = ? ORDER BY id", (factura_id,))]
+    estancia = _de_estancia(conn, factura_id)
     return {
         **dict(f),
         "lineas": lineas,
-        "texto_exencion": config["texto_exencion"] if f["exento_cent"] else None,
+        # A7: la estancia exenta lleva su propio precepto (RD 1619/2012, art. 6.1.j), no el texto del centro.
+        "texto_exencion": (estancia["mencion_exenta"] if estancia else config["texto_exencion"])
+        if f["exento_cent"] else None,
         "rectificada_por": rectificada["codigo"] if rectificada else None,
         "verifactu": verifactu.estado(conn),
         "taller": _de_taller(conn, factura_id),
         "obra": _de_obra(conn, factura_id),
+        "estancia": estancia,
     }
+
+
+def _de_estancia(conn: sqlite3.Connection, factura_id: int) -> dict | None:
+    """A7: la reserva y el régimen de IVA si la factura es de una estancia de Alojamientos (o la rectifica)."""
+    from . import alojamientos_factura
+    return alojamientos_factura.de_factura(conn, factura_id)
 
 
 def _de_taller(conn: sqlite3.Connection, factura_id: int) -> dict | None:

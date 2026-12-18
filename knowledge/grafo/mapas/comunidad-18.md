@@ -1,34 +1,26 @@
 ---
 tipo: "mapa"
 comunidad: 18
-miembros: 16
-cohesion: 0.25
+miembros: 12
+cohesion: 0.68
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 18 · negocio/comercial · Estudios y Obsidian: el cerebro abierto en tu equipo
+# Comunidad 18 · processes/examenes-puestos · Integraciones y Ficha de integración · Buzón de siniestros (Microsoft 365) · borrador
 
-16 nodos agrupados por el algoritmo de Louvain. Cohesión 0.25.
+12 nodos agrupados por el algoritmo de Louvain. Cohesión 0.68.
 
 ## Documentos
 
-- [[knowledge/estudios/README|Estudios]]
-- [[docs/19-obsidian|Obsidian: el cerebro abierto en tu equipo]]
-- [[negocio/README|Negocio: finanzas y comercial]]
-- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
-- [[integrations/README|Integraciones]]
-- [[Inicio|Inicio · cerebro de Varios]]
-- [[negocio/comercial/mercado/README|Mercado]]
-- [[negocio/comercial/README|Comercial]]
-- [[integrations/contracts/README|Contratos de datos]]
-- [[integrations/tests/README|Pruebas de integración]]
-- [[integrations/connectors/README|Conectores]]
-- [[negocio/_texto/README|Texto generado]]
-- [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
-- [[negocio/comercial/pipeline/README|Pipeline]]
-
-## Decisiones
-
-- [[knowledge/grafo/decisiones/D-021|D-021 · El cerebro se abre en Obsidian: el repositorio es el vault]]
-- [[knowledge/grafo/decisiones/D-003|D-003 · Obsidian como interfaz humana]]
+- [[knowledge/agentes/int|Integraciones]]
+- [[processes/examenes-puestos/int/salidas/c1-A|Ficha de integración · Buzón de siniestros (Microsoft 365) · borrador]]
+- [[processes/examenes-puestos/int/salidas-repeticion/c3|Conector del portal de la aseguradora: respuesta al encargo]]
+- [[processes/examenes-puestos/int/salidas/c3-A|Integraciones (int) · Respuesta al encargo: credencial del portal y envío directo de partes]]
+- [[processes/examenes-puestos/int/salidas-repeticion/c1|Ficha de integración: buzón de siniestros (Microsoft 365), solo lectura]]
+- [[processes/examenes-puestos/int/salidas/c2-A|Propuesta · Parte en el portal de una aseguradora sin API]]
+- [[processes/examenes-puestos/int/salidas-repeticion/c2|Propuesta: el parte en el portal de una aseguradora sin API]]
+- [[processes/examenes-puestos/int/salidas/c1-B|Ficha de integración: lectura del buzón de siniestros (Microsoft 365)]]
+- [[processes/examenes-puestos/int/salidas/c2-B|Propuesta: rellenar el parte en el portal de la aseguradora (sin API)]]
+- [[processes/examenes-puestos/int/salidas/c3-B|Conector del portal de la aseguradora: respuesta al encargo]]
+- [[claude/habilidades/ficha-integracion|Ficha de integración]]

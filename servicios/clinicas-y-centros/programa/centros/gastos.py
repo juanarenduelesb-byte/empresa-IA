@@ -39,7 +39,7 @@ import tempfile
 from datetime import date, datetime
 from pathlib import Path
 
-from . import archivos, informes
+from . import alojamientos_factura, archivos, informes
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 
@@ -281,10 +281,22 @@ def _ventas(conn: sqlite3.Connection, d: str, h: str) -> dict:
         t = por_tipo.setdefault(x["tipo_iva_bp"], [0, 0])
         t[0] += x["base"]
         t[1] += x["cuota"]
+    # A7: las facturas de las estancias de Alojamientos (y sus rectificativas), con su tipo y su cuota tal como
+    # salieron; las exentas (Ley 37/1992, art. 20.Uno.23.º) van con las ventas exentas.
+    exento = f["exento"]
+    for x in conn.execute(
+            "SELECT f.tipo_iva_bp, SUM(f.base_cent) AS base, SUM(f.cuota_cent) AS cuota, SUM(f.exento_cent) AS exento"
+            f" FROM factura f WHERE {alojamientos_factura.FACTURAS_ESTANCIA}"  # noqa: S608
+            " AND substr(f.fecha, 1, 10) BETWEEN ? AND ? GROUP BY f.tipo_iva_bp", (d, h)):
+        exento += x["exento"]
+        if x["base"] or x["cuota"]:
+            t = por_tipo.setdefault(x["tipo_iva_bp"], [0, 0])
+            t[0] += x["base"]
+            t[1] += x["cuota"]
     base_total = sum(v[0] for v in por_tipo.values())
     cuota_total = sum(v[1] for v in por_tipo.values())
     return {"tipo_iva_bp": tipo, "con_iva_cent": base_total + cuota_total, "base_cent": base_total,
-            "cuota_cent": cuota_total, "exento_cent": f["exento"], "inversion_sp_cent": isp,
+            "cuota_cent": cuota_total, "exento_cent": exento, "inversion_sp_cent": isp,
             "por_tipo": [{"tipo_iva_bp": k, "base_cent": v[0], "cuota_cent": v[1]}
                          for k, v in sorted(por_tipo.items())]}
 
@@ -345,7 +357,7 @@ def resumen_trimestre(conn: sqlite3.Connection, anio: int, t: int) -> dict:
         "acumulado": {"desde": ini_anio, "hasta": h, "ingresos_cent": acumulado["ingresos_cent"],
                       "gastos_cent": acumulado["gastos_cent"], "diferencia_cent": acumulado["diferencia_cent"]},
         "nota": "Orientativo: revisar con la gestoría. Las ventas salen de la caja (tickets no anulados) y de las "
-                "facturas de las certificaciones de obra, si las hay, y los "
+                "facturas de las certificaciones de obra y de las estancias, si las hay, y los "
                 "gastos de los apuntados aquí. No incluye el pago fraccionado (modelo 130) ni el Impuesto sobre "
                 "Sociedades.",
     }

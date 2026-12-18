@@ -500,7 +500,7 @@ def parte(conn: sqlite3.Connection, reserva_id: int) -> dict:
         return {"reserva": r["numero"], "profesional": profesional, "viajeros": [], "pago": None, "faltan": [],
                 "resumen": f"Parte bloqueado el {cuando[:10]}: pasó su plazo de conservación (RD 933/2021, art. 5.3) y"
                            " sus datos ya no se ven (LO 3/2018, art. 32).", "formato_oficial": False,
-                "bloqueado": cuando}
+                "bloqueado": cuando, "firmas": []}
     lineas = ["RESUMEN PARA COPIAR A MANO EN SES.HOSPEDAJES",
               "No es el fichero oficial: el formato del servicio web de Interior no se ha leído. Nada se ha enviado.",
               f"RD 933/2021, anexo I {letra} ({'ejercicio profesional' if profesional else 'no profesional'}).", "",
@@ -516,7 +516,9 @@ def parte(conn: sqlite3.Connection, reserva_id: int) -> dict:
             acompana = next((x for x in lista if x["id"] == v["acompanante_id"]), None)
             con = f" de {acompana['nombre']} {acompana['apellido1'] or ''}".rstrip() if acompana else ""
             lineas.append(f"    {letra}.3.{'o' if profesional else 'n'} Parentesco: {v['parentesco']}{con}")
-    firmas = "pendiente (AL11, firma en la tablet)" if any(v["firma"] for v in lista) else "—"
+    from . import alojamientos_firma  # AL11 (A8): importa este módulo, así que va aquí dentro
+
+    firmas = alojamientos_firma.linea_resumen(conn, reserva_id)
     lineas += ["", f"{letra}.4 Datos de la transacción",
                f"  {letra}.4.a Número de referencia: {r['numero']}",
                f"  {letra}.4.a Fecha: {r['fecha_contrato']}",
@@ -541,7 +543,7 @@ def parte(conn: sqlite3.Connection, reserva_id: int) -> dict:
         lineas.append(f"  {inciso_pago} Datos del pago: FALTA")
     return {"reserva": r["numero"], "profesional": profesional, "viajeros": lista, "pago": p,
             "faltan": faltan(conn, reserva_id), "resumen": "\n".join(lineas), "formato_oficial": False,
-            "bloqueado": None}
+            "bloqueado": None, "firmas": alojamientos_firma.estados(conn, reserva_id)}
 
 
 def enviar(conn: sqlite3.Connection, reserva_id: int) -> None:

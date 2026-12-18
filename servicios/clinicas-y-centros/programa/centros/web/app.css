@@ -1854,6 +1854,7 @@ ul.mediciones-obra { list-style: none; margin: 4px 0 0; padding: 0 0 0 12px; fon
 
 /* Alojamientos (A5): parte de viajeros, calendarios de plataformas y limpiezas (Limpieza, en el móvil). */
 .resumen-parte { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .82rem; line-height: 1.45; background: var(--fondo); }
+.texto-parte { white-space: pre-wrap; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .82rem; line-height: 1.45; background: var(--fondo); border-radius: 10px; padding: 12px 14px; max-height: 42vh; overflow-y: auto; margin: 0 0 14px; }
 .viajero-parte { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
 .viajero-parte > div:first-child { flex: 1 1 260px; min-width: 0; }
 .lista-limpiezas { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }

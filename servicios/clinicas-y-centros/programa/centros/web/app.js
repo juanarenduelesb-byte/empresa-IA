@@ -9526,7 +9526,8 @@ async function dialogoFichaReserva(reservaId, alCambiar) {
       h("ul", { class: "lista-visitas" }, r.plazos.map((p) => h("li", {}, h("strong", {}, p.texto), h("span", { class: "tenue pequeno" }, ` (${p.articulo}) · vence el ${fecha(p.vence)} `), h("span", { class: `pastilla ${clasePlazo(p.estado)}` }, p.estado),
         p.aviso ? h("span", { class: "pequeno bloque" }, p.aviso) : null))),
       h("p", { class: "tenue pequeno" }, "El parte se prepara para copiarlo a mano en SES.Hospedajes: el programa no lo envía.")) : null,
-    h("div", { class: "acciones" }, h("button", { type: "button", onclick: intenta(() => dialogoParte(reservaId, alCambiar)) }, "Parte de viajeros")),
+    h("div", { class: "acciones" }, h("button", { type: "button", onclick: intenta(() => dialogoParte(reservaId, alCambiar)) }, "Parte de viajeros"),
+      h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoFacturaEstancia(reservaId, alCambiar)) }, "Factura de la estancia")),
     h("section", {}, h("h3", {}, "Historia"), h("ul", { class: "lista-visitas" }, r.historia.map((x) => h("li", {},
       h("strong", {}, { alta: "Alta", cambio: "Cambio", anulacion: "Anulación" }[x.tipo] || x.tipo), ` · ${fecha(x.momento)} · ${x.quien}`,
       x.cambia.length ? h("span", { class: "tenue pequeno" }, ` · cambia ${x.cambia.map((c) => TEXTO_CAMBIO[c] || c).join(", ")}`) : null,
@@ -9536,6 +9537,101 @@ async function dialogoFichaReserva(reservaId, alCambiar) {
       anulada ? null : h("button", { type: "button", class: "secundario peligro-suave", onclick: () => dialogoAnularReserva(r, vuelve) }, "Anular"),
       anulada ? null : h("button", { type: "button", class: "secundario", onclick: () => dialogoReserva(r, null, null, vuelve) }, "Cambiar"),
       h("button", { type: "button", onclick: cierraDialogo }, "Cerrar"))));
+}
+
+// Factura de la estancia (A7, AL6 y AL16). El programa propone el IVA de cada reserva con su artículo (Ley 37/1992,
+// art. 20.Uno.23.º e' y 91.Uno.2.2.º, desde el 1/12/2026 por el RDL 29/2026) y recepción factura con lo propuesto;
+// lo que se dice de la unidad y elegir otro IVA es del dueño, con el motivo. VERI*FACTU, apagado como en centros.
+async function dialogoFacturaEstancia(reservaId, alCambiar) {
+  const d = await api("GET", `/api/reservas/${reservaId}/factura`);
+  const vuelve = () => { alCambiar && alCambiar(); dialogoFacturaEstancia(reservaId, alCambiar); };
+  const p = d.propuesta;
+  const marca = (c) => c === true ? h("span", { class: "pastilla ok" }, "sí") : c === false ? h("span", { class: "pastilla gris" }, "no") : h("span", { class: "pastilla conf" }, "sin decir");
+  const iva = p.iva_unidad;
+  const unidadTexto = iva ? `${iva.amueblada ? "Amueblada" : "Sin amueblar"} · ${iva.servicios_hoteleros ? `con servicios hoteleros (${iva.servicios})` : "sin servicios hoteleros"} · ${iva.residencia_dueno ? "el dueño vive en ella" : "el dueño no vive en ella"} (lo dijo ${iva.quien} el ${fecha(iva.momento.slice(0, 10))})` : "Sin decir todavía.";
+  const lista = d.facturas.length ? h("ul", { class: "lista-visitas" }, d.facturas.map((x) => h("li", {},
+    h("strong", {}, x.codigo), h("span", { class: "tenue pequeno" }, ` · ${fecha(x.fecha)} · ${x.tipo} · ${x.nombre_regimen} · ${euros(x.total_cent)} · ${x.quien}`),
+    x.vigente ? null : h("span", { class: "pastilla gris" }, `Rectificada por ${x.rectificada_por}`),
+    x.motivo ? h("span", { class: "pequeno bloque" }, `IVA elegido por el dueño: ${x.motivo}`) : null,
+    h("button", { type: "button", class: "enlace pequeno", onclick: intenta(async () => verFacturaEstancia(await api("GET", `/api/facturas-estancia/${x.factura_id}`), vuelve)) }, "Ver"),
+    x.vigente ? h("button", { type: "button", class: "enlace pequeno", onclick: () => dialogoRectificarEstancia(x, vuelve) }, "Rectificar") : null)))
+    : h("p", { class: "tenue" }, "Esta estancia todavía no tiene factura.");
+  const puedeElegir = esDireccion();
+  const regimen = h("select", { name: "regimen" }, Object.entries(d.regimenes).map(([k, t]) => h("option", { value: k, selected: k === p.regimen }, k === p.regimen ? `${t} (propuesto)` : t)));
+  if (!puedeElegir) regimen.disabled = true;
+  const tipo = h("select", { name: "tipo" }, h("option", { value: "simplificada", disabled: !d.puede_simplificada }, "Simplificada (hasta 400 € con IVA)"), h("option", { value: "completa", selected: !d.puede_simplificada }, "Completa (con NIF y domicilio del cliente)"));
+  const dest = d.destinatario;
+  const form = h("form", {},
+    h("div", { class: "fila" }, h("label", {}, "IVA", regimen), h("label", {}, "Factura", tipo)),
+    h("label", {}, "Motivo, si eliges otro IVA que el propuesto (queda en la factura)", h("input", { name: "motivo", maxlength: 300, disabled: !puedeElegir })),
+    h("details", { open: !d.puede_simplificada && !(dest.destinatario_nif && dest.destinatario_direccion) }, h("summary", {}, "Cliente de la factura (completa, o si lo pide en la simplificada)"),
+      h("label", {}, "Nombre o razón social", h("input", { name: "nombre", maxlength: 200, value: dest.destinatario_nombre || "" })),
+      h("label", {}, "NIF", h("input", { name: "nif", maxlength: 20, value: dest.destinatario_nif || "" })),
+      h("label", {}, "Domicilio", h("input", { name: "direccion", maxlength: 300, value: dest.destinatario_direccion || "" }))),
+    h("div", { class: "acciones" }, h("button", { type: "submit" }, "Emitir la factura")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const elegido = regimen.value;
+    const x = await api("POST", `/api/reservas/${reservaId}/factura`, { regimen: elegido, tipo: tipo.value, motivo: valor(form, "motivo") || null,
+      destinatario: { nombre: valor(form, "nombre") || null, nif: valor(form, "nif") || null, direccion: valor(form, "direccion") || null } });
+    avisa(`Factura ${x.vigente.codigo} emitida.`);
+    verFacturaEstancia(x.documento, vuelve);
+  }));
+  const sinPropuesta = !p.regimen && !puedeElegir;
+  abreDialogo(h("div", { class: "ficha-reserva" },
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, `${p.unidad} · ${plural(p.noches, "noche", "noches")} · ${euros(d.precio_cent)} con IVA`), h("h2", {}, "Factura de la estancia"))),
+    d.avisos.length ? h("section", { class: "tarjeta alerta-desvio" }, h("ul", {}, d.avisos.map((a) => h("li", {}, a)))) : null,
+    h("section", {}, h("h3", {}, `Propuesta: ${p.nombre}`), h("p", {}, p.motivo),
+      h("ul", { class: "lista-visitas" }, p.requisitos.map((q) => h("li", {}, marca(q.cumple), " ", q.texto, h("span", { class: "tenue pequeno" }, ` (${q.articulo})`)))),
+      p.avisos.map((a) => h("p", { class: "pequeno" }, a)),
+      h("p", { class: "tenue pequeno" }, `La unidad: ${unidadTexto}`),
+      puedeElegir ? h("button", { type: "button", class: "secundario pequeno", onclick: () => dialogoIvaUnidad(d.unidad_id, iva, vuelve) }, "Decir el IVA de la unidad") : null,
+      h("p", { class: "tenue pequeno" }, "El IVA lo propone el programa y lo confirma el dueño; las dudas (limpieza de salida, reservas seguidas, plataformas) las dice el asesor. El precio de la reserva lleva el IVA incluido.")),
+    h("section", {}, h("h3", {}, "Facturas"), lista),
+    d.vigente || d.estado === "anulada" ? null : sinPropuesta ? h("p", { class: "tarjeta" }, "Sin propuesta, la factura la emite el dueño eligiendo el IVA con su motivo.") : h("section", {}, h("h3", {}, "Emitir"), form),
+    h("p", { class: "tenue pequeno" }, `${d.norma}. VERI*FACTU: ${d.verifactu.activo ? "encendido" : "apagado, como en el resto del programa"}.`),
+    h("div", { class: "acciones" }, h("button", { type: "button", onclick: cierraDialogo }, "Cerrar"))));
+}
+
+function verFacturaEstancia(x, vuelve) {
+  abreDialogo(h("h2", {}, `Factura de la estancia · ${x.nombre_regimen}`),
+    h("textarea", { class: "resumen-parte", rows: 18, readonly: true, "aria-label": "Factura" }, x.documento),
+    h("p", { class: "tenue pequeno" }, `Huella SHA-256: ${x.documento_sha256}`),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: vuelve }, "Volver"), h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
+}
+
+function dialogoRectificarEstancia(x, vuelve) {
+  const form = h("form", {}, h("h2", {}, `Rectificar ${x.codigo}`),
+    h("p", { class: "tenue" }, "Sale una rectificativa por el total en negativo, con el mismo IVA. La factura no se borra. Después puedes emitir otra."),
+    h("label", {}, "Motivo", h("input", { name: "motivo", required: true, minlength: 5, maxlength: 300, placeholder: "Por ejemplo: cambia el precio de la estancia" })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: vuelve }, "Volver"), h("button", { type: "submit", class: "peligro" }, "Rectificar")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    await api("POST", `/api/facturas-estancia/${x.factura_id}/rectificar`, { motivo: valor(form, "motivo") });
+    avisa(`Factura ${x.codigo} rectificada.`);
+    vuelve();
+  }));
+  abreDialogo(form);
+  form.elements.motivo.focus();
+}
+
+function dialogoIvaUnidad(unidadId, iva, vuelve) {
+  const si = (n, v) => h("select", { name: n }, h("option", { value: "1", selected: v === true }, "Sí"), h("option", { value: "0", selected: v !== true }, "No"));
+  const form = h("form", {}, h("h2", {}, "IVA de la unidad"),
+    h("p", { class: "tenue" }, "Lo pide la Ley 37/1992, art. 20.Uno.23.º e'). Vale para las facturas siguientes; las emitidas no cambian."),
+    h("label", {}, "¿Está amueblada?", si("amueblada", iva ? iva.amueblada : true)),
+    h("label", {}, "¿Te obligas a dar servicios hoteleros durante la estancia (restaurante, limpieza, lavado de ropa u otros análogos)?", si("servicios_hoteleros", iva && iva.servicios_hoteleros)),
+    h("label", {}, "¿Cuáles?", h("input", { name: "servicios", maxlength: 300, value: (iva && iva.servicios) || "" })),
+    h("label", {}, "¿Es la vivienda donde tienes tu residencia habitual?", si("residencia_dueno", iva && iva.residencia_dueno)),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: vuelve }, "Volver"), h("button", { type: "submit" }, "Guardar")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    await api("PUT", `/api/unidades/${unidadId}/iva`, { amueblada: valor(form, "amueblada") === "1", servicios_hoteleros: valor(form, "servicios_hoteleros") === "1",
+      servicios: valor(form, "servicios") || null, residencia_dueno: valor(form, "residencia_dueno") === "1" });
+    avisa("Guardado.");
+    vuelve();
+  }));
+  abreDialogo(form);
 }
 
 function dialogoAnularReserva(r, alAnular) {

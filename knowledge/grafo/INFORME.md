@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 6908 nodos: seccion 6011, documento 500, fuente 153, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11092 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 356 AMBIGUAS (para revisar).
+- 6912 nodos: seccion 6015, documento 500, fuente 153, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 11098 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 356 AMBIGUAS (para revisar).
 - 16 comunidades de temas.
 
 ## Nodos centrales
@@ -38,7 +38,7 @@ Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 - **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.014 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
 - **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.013 · une la comunidad 11 con 0, 1, 2, 3, 5, 7
 - **Índice del conocimiento de Varios** · intermediación 0.013 · une la comunidad 9 con 0, 1, 2, 3, 5, 6
-- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.012 · une la comunidad 6 con 0, 2, 3, 5, 7, 9
+- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.013 · une la comunidad 6 con 0, 2, 3, 5, 7, 8
 - **Estudios** · intermediación 0.009 · une la comunidad 15 con 0, 1, 2, 3, 5, 6
 
 ## Conexiones sorprendentes
@@ -64,7 +64,7 @@ Cohesión 0.06 · 106 nodos: Registro de fuentes; Coordinación sectorial y segu
 
 ### 1 · claude/habilidades · Habilidades de los agentes y Director financiero
 
-Cohesión 0.06 · 103 nodos: Habilidades de los agentes; Director financiero; Experto en asesorías, gestorías y despachos; Éxito de cliente; Administración; Experto en asesorías y despachos; P29 · Gestión de costes y capacidad; Propuestas (y 95 más)
+Cohesión 0.06 · 102 nodos: Habilidades de los agentes; Director financiero; Experto en asesorías, gestorías y despachos; Éxito de cliente; Administración; Experto en asesorías y despachos; P29 · Gestión de costes y capacidad; Propuestas (y 94 más)
 
 ### 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
@@ -76,11 +76,11 @@ Cohesión 0.08 · 90 nodos: Registro de decisiones; D-026 · Cada agente sirve a
 
 ### 4 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
-Cohesión 0.08 · 82 nodos: Legal y privacidad; Arquitecto de procesos; Jefe comercial; Director financiero; IA y evaluación; Seguridad; Arquitecto técnico; Plan y seguimiento (y 74 más)
+Cohesión 0.09 · 81 nodos: Legal y privacidad; Arquitecto de procesos; Jefe comercial; Director financiero; IA y evaluación; Seguridad; Arquitecto técnico; Plan y seguimiento (y 73 más)
 
-### 5 · negocio/finanzas · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx
+### 5 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx
 
-Cohesión 0.15 · 73 nodos: Auditoría de agentes y habilidades frente a los procesos (M-040); 2026-12-06-seleccion-mercado-y-plan.xlsx; Dependencias entre procesos; Mapa de autonomía por proceso, A0–A4 (M-045); P32 · Descubrimiento de procesos; P31 · Calificación de oportunidad; P19 · Política de uso y límites; Procesos y estados (y 65 más)
+Cohesión 0.16 · 73 nodos: Auditoría de agentes y habilidades frente a los procesos (M-040); 2026-12-06-seleccion-mercado-y-plan.xlsx; Dependencias entre procesos; Mapa de autonomía por proceso, A0–A4 (M-045); P32 · Descubrimiento de procesos; P31 · Calificación de oportunidad; P19 · Política de uso y límites; Procesos y estados (y 65 más)
 
 ### 6 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y D-011 · Construir primero, clientes desde el 15/02/2027
 
@@ -92,7 +92,7 @@ Cohesión 0.11 · 56 nodos: Varios · empresa-ia; Jefe comercial; Director comer
 
 ### 8 · claude/habilidades · Backend y Especialista en ciberseguridad
 
-Cohesión 0.11 · 50 nodos: Backend; Especialista en ciberseguridad; Plataforma y operaciones; Arquitecto técnico; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones; Arquitecto de datos e IA (y 42 más)
+Cohesión 0.1 · 51 nodos: Backend; Especialista en ciberseguridad; Plataforma y operaciones; Arquitecto técnico; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones; Arquitecto de datos e IA (y 43 más)
 
 ### 9 · processes/catalog · Índice del conocimiento de Varios y P22 · Gestión de errores y reintentos
 
@@ -120,7 +120,7 @@ Cohesión 0.23 · 13 nodos: Diseño y experiencia; Diseñador de producto y expe
 
 ### 15 · negocio/comercial · Estudios y Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)
 
-Cohesión 0.44 · 9 nodos: Estudios; Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026); Integraciones; Mercado; Comercial; Contratos de datos; Conectores; Pruebas de integración (y 1 más)
+Cohesión 0.33 · 10 nodos: Estudios; Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026); Mercado; Comercial; Finanzas; Modelos financieros; Nombre del modelo o documento; Precios (y 2 más)
 
 ## Huecos
 
@@ -128,7 +128,7 @@ Cohesión 0.44 · 9 nodos: Estudios; Estudio de prospectos: automatización para
 - **Decisiones que no cita ninguna sección** (2): D-008, D-055
 - **Procesos sin especialista responsable** (0): ninguno
 - **Fuentes registradas que nadie cita** (0): ninguna
-- **Referencias rotas** (se citan pero no existen): D-044 ×22, P41 ×1, P42 ×1, P43 ×1, P83 ×1, P84 ×1, P87 ×1, P50 ×1
+- **Referencias rotas** (se citan pero no existen): D-044 ×22, P41 ×1, P42 ×1, P43 ×1, P84 ×1, P83 ×1, P87 ×1, P50 ×1
 - **Enlaces ambiguos** (un nombre de archivo con varios destinos): 20
   - `docs/34-fase1-informe.md` → `README.md`
   - `docs/34-fase1-informe.md` → `claude/habilidades/README.md`

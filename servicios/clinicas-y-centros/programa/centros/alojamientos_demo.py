@@ -20,6 +20,7 @@ from datetime import datetime, timedelta
 
 from . import alojamientos as al
 from . import alojamientos_calendario as ac
+from . import alojamientos_factura as af
 from . import alojamientos_parte as ap
 from . import alojamientos_salida as sal
 
@@ -79,6 +80,13 @@ def crear(conn: sqlite3.Connection, ahora: datetime, clientes: list[int]) -> dic
     unidades = [al.crear_unidad(conn, {"nombre": n, "tipo": t, "plazas": p, "habitaciones": h, "direccion": d,
                                        "localidad": "Villaejemplo", "codigo_postal": "00000", "internet": True},
                                 alta) for n, t, p, h, d in UNIDADES]
+    # A7 (AL16): lo que dice la dueña de cada unidad para el IVA (Ley 37/1992, art. 20.Uno.23.º e'). Los apartamentos,
+    # amueblados y sin servicios; la casa rural, con desayuno (servicio propio de la industria hotelera).
+    for (_n, t, *_), uid in zip(UNIDADES, unidades, strict=True):
+        con_desayuno = t == "casa"
+        af.guardar_iva_unidad(conn, uid, {"amueblada": True, "servicios_hoteleros": con_desayuno,
+                                          "servicios": "Desayuno y cambio de ropa a mitad de estancia" if con_desayuno
+                                          else None, "residencia_dueno": False}, duena, alta)
 
     # Reservas: un mes atrás y otro adelante, estancias de 2 a 6 noches con algún hueco. El Ático sale y entra hoy.
     reservas: list[int] = []

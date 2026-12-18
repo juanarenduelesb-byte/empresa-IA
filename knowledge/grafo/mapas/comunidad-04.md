@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 4
-miembros: 82
-cohesion: 0.08
+miembros: 81
+cohesion: 0.09
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 4 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
-82 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+81 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
@@ -83,7 +83,6 @@ tags:
 - [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
 - [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
 - [[claude/habilidades/adr|Decisión de arquitectura]]
-- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
 - [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
 - [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
 - [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]

@@ -31,6 +31,7 @@ from . import (
     alojamientos,
     alojamientos_calendario,
     alojamientos_conservacion,
+    alojamientos_factura,
     alojamientos_parte,
     alojamientos_salida,
     animales,
@@ -620,6 +621,28 @@ class ReservaDatos(_Entrada):
 
 class Motivo(_Entrada):
     motivo: str = Field(max_length=400)
+
+
+class UnidadIva(_Entrada):
+    """Alojamientos (A7, AL16): lo que el dueño dice de la unidad para el IVA (Ley 37/1992, art. 20.Uno.23.º e')."""
+    amueblada: bool
+    servicios_hoteleros: bool
+    servicios: str | None = Field(default=None, max_length=400)
+    residencia_dueno: bool
+
+
+class DestinatarioEstancia(_Entrada):
+    nombre: str | None = Field(default=None, max_length=250)
+    nif: str | None = Field(default=None, max_length=30)
+    direccion: str | None = Field(default=None, max_length=350)
+
+
+class FacturaEstancia(_Entrada):
+    """Alojamientos (A7, AL6): la factura de la estancia. `regimen`: exenta, reducido (10 %) o general (21 %)."""
+    regimen: str = Field(max_length=10)
+    tipo: str = Field(default="simplificada", max_length=12)
+    motivo: str | None = Field(default=None, max_length=400)
+    destinatario: DestinatarioEstancia | None = None
 
 
 class ViajeroDatos(_Entrada):
@@ -5470,6 +5493,60 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             alojamientos.anular_reserva(conn, reserva_id, datos.motivo, s.persona_id, datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return _reserva_completa(conn, reserva_id)
+
+    # --- Alojamientos (A7, AL6 y AL16): la factura de la estancia con el IVA de cada reserva ---
+    # Lo que piden las normas está en `alojamientos_factura.py` con su artículo (Ley 37/1992, arts. 20.Uno.23.º e',
+    # 75.Uno.7.º y 91.Uno.2.2.º; RD 1619/2012, arts. 4.1, 6.1 y 7). Recepción y el dueño ven la propuesta y facturan
+    # con ella; lo que se dice de cada unidad y elegir otro IVA (o facturar sin propuesta) es del dueño. Limpieza, nada.
+    # Todo deja rastro en los accesos de la ficha del titular.
+
+    @app.get("/api/reservas/{reserva_id}/factura")
+    def ver_factura_estancia(reserva_id: int, s: Ses, conn: Conn):
+        modulo("reservas")
+        gestion(s)
+        clientes.registrar_acceso(conn, s.persona_id, _reserva_cliente(conn, reserva_id), "ver")
+        return alojamientos_factura.de_reserva(conn, reserva_id)
+
+    @app.post("/api/reservas/{reserva_id}/factura", status_code=201)
+    def emitir_factura_estancia(reserva_id: int, datos: FacturaEstancia, s: Ses, conn: Conn):
+        modulo("reservas")
+        gestion(s)
+        cliente_id = _reserva_cliente(conn, reserva_id)
+        with db.transaccion(conn):
+            fid = alojamientos_factura.emitir(
+                conn, reserva_id, s.persona_id, datos.regimen, datos.tipo,
+                datos.destinatario.model_dump() if datos.destinatario else None, datos.motivo,
+                puede_elegir=s.rol == "admin", momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return {"factura_id": fid, "documento": alojamientos_factura.documento(conn, fid),
+                **alojamientos_factura.de_reserva(conn, reserva_id)}
+
+    @app.get("/api/facturas-estancia/{factura_id}")
+    def documento_factura_estancia(factura_id: int, s: Ses, conn: Conn):
+        modulo("reservas")
+        gestion(s)
+        d = alojamientos_factura.documento(conn, factura_id)
+        clientes.registrar_acceso(conn, s.persona_id, _reserva_cliente(conn, d["reserva_id"]), "ver")
+        return d
+
+    @app.post("/api/facturas-estancia/{factura_id}/rectificar", status_code=201)
+    def rectificar_factura_estancia(factura_id: int, datos: Anulacion, s: Ses, conn: Conn):
+        modulo("reservas")
+        gestion(s)
+        d = alojamientos_factura.documento(conn, factura_id)
+        with db.transaccion(conn):
+            alojamientos_factura.rectificar(conn, factura_id, datos.motivo, s.persona_id,
+                                            momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, _reserva_cliente(conn, d["reserva_id"]), "cambiar")
+        return alojamientos_factura.de_reserva(conn, d["reserva_id"])
+
+    @app.put("/api/unidades/{unidad_id}/iva")
+    def guardar_iva_unidad(unidad_id: int, datos: UnidadIva, s: Ses, conn: Conn):
+        modulo("reservas")
+        direccion(s)
+        with db.transaccion(conn):
+            return alojamientos_factura.guardar_iva_unidad(conn, unidad_id, datos.model_dump(), s.persona_id,
+                                                           datetime.fromisoformat(_ahora()))
 
     # --- Alojamientos (A5): parte de viajeros, calendarios de las plataformas y limpiezas, en pantalla ---
     # Todo lo que piden las normas ya está en los módulos, con su artículo: el parte en `alojamientos_parte.py` (RD

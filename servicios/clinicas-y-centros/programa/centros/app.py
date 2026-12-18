@@ -32,6 +32,7 @@ from . import (
     alojamientos_calendario,
     alojamientos_conservacion,
     alojamientos_factura,
+    alojamientos_firma,
     alojamientos_parte,
     alojamientos_salida,
     animales,
@@ -675,6 +676,11 @@ class PagoEstancia(_Entrada):
     titular: str | None = Field(default=None, max_length=200)
     caducidad: str | None = Field(default=None, max_length=10)
     fecha: str | None = Field(default=None, max_length=10)
+
+
+class FirmaParte(_Entrada):
+    """Alojamientos (A8, AL11): la firma de un viajero de 14 años o más sobre su parte (RD 933/2021, art. 4.2)."""
+    firma_png_base64: str = Field(min_length=1, max_length=420_000)
 
 
 class Comunicado(_Entrada):
@@ -5617,6 +5623,42 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             alojamientos_parte.documento_visto(conn, viajero_id, s.persona_id, datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return _parte_completo(conn, reserva_id)
+
+    # AL11 (A8): firma del parte en la tablet (`alojamientos_firma.py`, RD 933/2021, art. 4.2). Recepción y el dueño;
+    # el texto que se firma lleva el documento y se guarda cifrado. Firmar o ver una firma deja rastro en el titular.
+    def _viajero_de(conn: sqlite3.Connection, reserva_id: int, viajero_id: int) -> None:
+        f = conn.execute("SELECT reserva_id FROM viajero WHERE id = ?", (viajero_id,)).fetchone()
+        if not f or f["reserva_id"] != reserva_id:
+            raise NoEncontrado("Ese viajero no es de esta reserva.")
+
+    @app.get("/api/reservas/{reserva_id}/viajeros/{viajero_id}/texto-firma")
+    def texto_firma_viajero(reserva_id: int, viajero_id: int, s: Ses, conn: Conn):
+        """Lo que va a firmar el viajero, para leerlo antes en la tablet."""
+        modulo("reservas")
+        gestion(s)
+        cliente_id = _reserva_cliente(conn, reserva_id)
+        _viajero_de(conn, reserva_id, viajero_id)
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return {"texto": alojamientos_firma.cuerpo(conn, reserva_id, viajero_id)}
+
+    @app.post("/api/reservas/{reserva_id}/viajeros/{viajero_id}/firma", status_code=201)
+    def firmar_parte_viajero(reserva_id: int, viajero_id: int, datos: FirmaParte, s: Ses, conn: Conn):
+        modulo("reservas")
+        gestion(s)
+        cliente_id = _reserva_cliente(conn, reserva_id)
+        _viajero_de(conn, reserva_id, viajero_id)
+        with db.transaccion(conn):
+            alojamientos_firma.firmar(conn, reserva_id, viajero_id, datos.firma_png_base64, s.persona_id,
+                                      datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return _parte_completo(conn, reserva_id)
+
+    @app.get("/api/reservas/{reserva_id}/firmas/{firma_id}")
+    def ver_firma_parte(reserva_id: int, firma_id: int, s: Ses, conn: Conn):
+        modulo("reservas")
+        gestion(s)
+        clientes.registrar_acceso(conn, s.persona_id, _reserva_cliente(conn, reserva_id), "ver")
+        return alojamientos_firma.ver(conn, reserva_id, firma_id)
 
     @app.put("/api/reservas/{reserva_id}/pago")
     def guardar_pago_estancia(reserva_id: int, datos: PagoEstancia, s: Ses, conn: Conn):

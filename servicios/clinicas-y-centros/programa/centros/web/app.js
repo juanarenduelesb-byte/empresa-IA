@@ -9835,13 +9835,19 @@ async function dialogoParte(reservaId, alCambiar) {
   const vuelve = () => { alCambiar && alCambiar(); dialogoParte(reservaId, alCambiar); };
   const nombreV = (v) => [v.nombre, v.apellido1, v.apellido2].filter(Boolean).join(" ") || `Viajero ${v.orden}`;
   const abierta = r.estado === "confirmada" && !p.bloqueado;
+  // AL11 (A8): firma del parte en la tablet (RD 933/2021, art. 4.2). Solo un parte completo; si cambia algo, se vuelve a firmar.
+  const firmaDe = Object.fromEntries((p.firmas || []).map((f) => [f.viajero_id, f]));
+  const pastillaFirma = (f) => !f || f.estado === "no firma" ? null
+    : h("span", { class: `pastilla ${f.estado === "firmado" ? "ok" : "en"}` }, f.estado === "firmado" ? `Firmado el ${fecha(f.firmado_en.slice(0, 10))}` : f.estado === "volver a firmar" ? "Cambió: volver a firmar" : "Sin firmar");
   const viajeros = p.viajeros.map((v) => h("li", { class: "viajero-parte" },
     h("div", {}, h("strong", {}, nombreV(v)), h("span", { class: "tenue pequeno" }, ` · ${v.edad === null ? "sin fecha de nacimiento" : plural(v.edad, "año", "años")}${v.firma ? " · firma el parte (art. 4.2)" : " · menor de 14: sin firma, con el adulto (art. 4.2)"}`),
       v.faltan.length ? h("span", { class: "pequeno bloque" }, `Falta: ${v.faltan.slice(0, 4).map((f) => `${f.texto} (${f.inciso})`).join(" · ")}${v.faltan.length > 4 ? ` y ${v.faltan.length - 4} más` : ""}`)
-        : h("span", { class: "pastilla ok" }, "Completo")),
-    abierta ? h("div", { class: "acciones-fila" },
-      !v.documento_visto && v.documento && v.tipo_documento ? h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => { await api("POST", `/api/reservas/${reservaId}/viajeros/${v.id}/documento-visto`); avisa("Documento visto apuntado."); vuelve(); }) }, "He visto el documento") : null,
-      h("button", { type: "button", class: "pequeno", onclick: () => dialogoViajero(p, v, vuelve) }, "Rellenar")) : null));
+        : h("span", { class: "pastilla ok" }, "Completo"), pastillaFirma(firmaDe[v.id])),
+    abierta || (firmaDe[v.id] && firmaDe[v.id].firma_id) ? h("div", { class: "acciones-fila" },
+      firmaDe[v.id] && firmaDe[v.id].firma_id ? h("button", { type: "button", class: "enlace pequeno", onclick: intenta(() => dialogoVerFirmaParte(reservaId, firmaDe[v.id].firma_id, vuelve)) }, "Ver lo firmado") : null,
+      abierta && v.firma && !v.faltan.length && firmaDe[v.id] && firmaDe[v.id].estado !== "firmado" ? h("button", { type: "button", class: "secundario pequeno", onclick: intenta(() => dialogoFirmarParte(reservaId, v, nombreV(v), vuelve)) }, "Firmar en la tablet") : null,
+      abierta && !v.documento_visto && v.documento && v.tipo_documento ? h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => { await api("POST", `/api/reservas/${reservaId}/viajeros/${v.id}/documento-visto`); avisa("Documento visto apuntado."); vuelve(); }) }, "He visto el documento") : null,
+      abierta ? h("button", { type: "button", class: "pequeno", onclick: () => dialogoViajero(p, v, vuelve) }, "Rellenar") : null) : null));
   const pago = p.pago;
   const plazos = [...p.plazos].sort((a, b) => ORDEN_PLAZO[a.estado] - ORDEN_PLAZO[b.estado]);
   const hoy = hoyISO();
@@ -9874,6 +9880,40 @@ async function dialogoParte(reservaId, alCambiar) {
     h("div", { class: "acciones" },
       h("button", { type: "button", class: "secundario", onclick: () => dialogoFichaReserva(reservaId, alCambiar) }, "Volver a la reserva"),
       h("button", { type: "button", onclick: cierraDialogo }, "Cerrar"))));
+}
+
+// AL11 (A8): el viajero lee su parte (con los menores de 14 que acompaña) y firma con el dedo. El texto y la firma se
+// guardan cifrados con sus huellas, como los consentimientos.
+async function dialogoFirmarParte(reservaId, v, nombre, alTerminar) {
+  const t = await api("GET", `/api/reservas/${reservaId}/viajeros/${v.id}/texto-firma`);
+  const zona = lienzoFirma();
+  const form = h("form", {},
+    h("h2", {}, `Firma del parte de ${nombre}`),
+    h("p", { class: "tenue pequeno" }, "RD 933/2021, art. 4.2: firma toda persona de catorce años o más; los datos de los menores de catorce los da el adulto que los acompaña y van en su parte."),
+    h("pre", { class: "texto-parte" }, t.texto),
+    h("div", { class: "titulo-bloque" }, h("h3", {}, `Firma de ${nombre}`), h("button", { type: "button", class: "enlace", onclick: () => zona.lienzo.borrar() }, "Borrar y repetir")),
+    zona,
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: alTerminar }, "Volver al parte"), h("button", { type: "submit" }, "Firmar")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    if (zona.lienzo.trazos < 5) throw new Error(`Falta la firma de ${nombre}.`);
+    await api("POST", `/api/reservas/${reservaId}/viajeros/${v.id}/firma`, { firma_png_base64: zona.lienzo.toDataURL("image/png") });
+    avisa("Parte firmado.");
+    alTerminar();
+  }));
+  abreDialogo(form);
+}
+
+async function dialogoVerFirmaParte(reservaId, firmaId, alVolver) {
+  const f = await api("GET", `/api/reservas/${reservaId}/firmas/${firmaId}`);
+  abreDialogo(h("div", {},
+    h("h2", {}, "Parte firmado"),
+    h("p", { class: "tenue pequeno" }, `Firmado el ${fecha(f.firmado_en.slice(0, 10))} a las ${f.firmado_en.slice(11, 16)} · recogido por ${f.persona}`),
+    f.vigente ? null : h("p", { class: "tarjeta alerta-desvio" }, "Después cambió algo de lo que se firmó: esta firma ya no vale y hay que volver a firmar."),
+    h("pre", { class: "texto-parte" }, f.documento),
+    h("div", { class: "bloque-firma" }, h("img", { class: "firma", src: f.firma, alt: "Firma del viajero" })),
+    h("p", { class: `pequeno ${f.integro ? "tenue" : ""}` }, f.integro ? `Comprobado: el texto y la firma no se han tocado (SHA-256 ${f.documento_sha256.slice(0, 16)}…).` : "ATENCIÓN: el texto o la firma no coinciden con su huella."),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: alVolver }, "Volver al parte"))));
 }
 
 function dialogoViajero(p, v, alGuardar) {

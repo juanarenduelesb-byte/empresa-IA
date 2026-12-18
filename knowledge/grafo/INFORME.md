@@ -6,7 +6,7 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 ## Resumen
 
 - 6912 nodos: seccion 6015, documento 500, fuente 153, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11098 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 356 AMBIGUAS (para revisar).
+- 11108 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 356 AMBIGUAS (para revisar).
 - 16 comunidades de temas.
 
 ## Nodos centrales
@@ -128,7 +128,7 @@ Cohesión 0.33 · 10 nodos: Estudios; Estudio de prospectos: automatización par
 - **Decisiones que no cita ninguna sección** (2): D-008, D-055
 - **Procesos sin especialista responsable** (0): ninguno
 - **Fuentes registradas que nadie cita** (0): ninguna
-- **Referencias rotas** (se citan pero no existen): D-044 ×22, P41 ×1, P42 ×1, P43 ×1, P83 ×1, P84 ×1, P87 ×1, P50 ×1
+- **Referencias rotas** (se citan pero no existen): D-044 ×25, P41 ×1, P42 ×1, P43 ×1, P84 ×1, P83 ×1, P87 ×1, P50 ×1
 - **Enlaces ambiguos** (un nombre de archivo con varios destinos): 20
   - `docs/34-fase1-informe.md` → `README.md`
   - `docs/34-fase1-informe.md` → `claude/habilidades/README.md`
@@ -163,7 +163,7 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
   _Tratan lo mismo (relación INFERIDA 0.85) pero no se citan._
 - **¿Siguen vigentes D-008, D-055? Ningún documento las cita.**
   _Decisiones que nadie menciona._
-- **¿Qué es D-044? Se menciona 22 veces pero no existe en el registro.**
+- **¿Qué es D-044? Se menciona 25 veces pero no existe en el registro.**
   _Referencia rota._
 - **¿Qué es P41? Se menciona 1 veces pero no existe en el registro.**
   _Referencia rota._

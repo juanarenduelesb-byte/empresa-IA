@@ -12,6 +12,8 @@ Lo que el programa tiene que cumplir, **copiado literal** de su fuente y con lo 
 
 **Al programa:** un parte por viajero; firma (en la tablet, como el consentimiento de centros) de cada viajero de 14 años o más; los menores de 14 sin firma, con el adulto que los acompaña. El «sistema y modelo» de la firma no se ha leído: el formato lo fija Interior.
 
+**Hecho en A8 (AL11, 18/12/2026; art. 4.2 y anexo I A.4.a releídos en el BOE ese día, texto consolidado con la última actualización publicada el 27/10/2021, igual que arriba):** cada viajero de 14 años o más (o sin fecha de nacimiento) firma con el dedo su parte **completo**, que lleva los datos de los menores de 14 que lo acompañan («sus datos serán proporcionados por la persona mayor de edad»); el texto y la firma se guardan cifrados con sus huellas, como los consentimientos, y si después cambia algo de lo firmado se pide otra firma. El resumen dice en A.4.a «Firmas» cuántas hay. **Decidido sin norma, para el abogado y Juan:** (1) «mayor de catorce años» se lee como «desde los 14» (se pide de más, nunca de menos); (2) la firma no frena apuntar la llegada como comunicada (art. 6.3 b) — ver «Pendiente de tu aprobación» de docs/21.
+
 ### Art. 4.3 (exactitud)
 > Los partes y hojas serán proporcionados por el establecimiento de hospedaje o de alquiler de vehículos, los cuales serán responsables de la exactitud de los datos que se hagan constar en ellos, de modo que coincidan con los documentos o sistemas que acrediten la identidad de las personas, que habrán de ser exhibidos o facilitados por los usuarios de estos servicios.
 

@@ -20,9 +20,9 @@ Normas releídas en el BOE el 18/12/2026 (copia literal en `servicios/oficios/al
   Fiscalía y autoridades, «solo por el plazo de prescripción»; después, «destrucción» (32.2). Si el sistema no permite
   bloquear, «copiado seguro» con evidencia de «la fecha del bloqueo y la no manipulación» (32.4). Así que «borrar» son
   dos pasos, los dos confirmados por el dueño:
-  1. **Bloquear**: los datos de los viajeros y del pago salen de la reserva y quedan en una copia cifrada con la clave
-     del centro, con su huella SHA-256 y la fecha. El programa no la enseña; solo se abre para una autoridad, apuntando
-     cuál y por qué.
+  1. **Bloquear**: los datos de los viajeros, sus partes firmados (AL11, A8) y los del pago salen de la reserva y
+     quedan en una copia cifrada con la clave del centro, con su huella SHA-256 y la fecha. El programa no la
+     enseña; solo se abre para una autoridad, apuntando cuál y por qué.
   2. **Destruir** la copia pasado el plazo de prescripción. Cuál es no lo dice el art. 32; **propuesta: tres años**,
      el más largo de las infracciones de la propia ley (art. 72.1, «prescribirán a los tres años»). Lo confirma el
      abogado (pregunta 20.g); hasta entonces es una propuesta y se dice.
@@ -116,8 +116,11 @@ def _copia(conn: sqlite3.Connection, reserva_id: int) -> str:
     viajeros = [dict(f) for f in conn.execute("SELECT * FROM viajero WHERE reserva_id = ? ORDER BY orden",
                                               (reserva_id,))]
     pago = conn.execute("SELECT * FROM reserva_pago WHERE reserva_id = ?", (reserva_id,)).fetchone()
-    return json.dumps({"reserva_id": reserva_id, "viajeros": viajeros, "pago": dict(pago) if pago else None},
-                      ensure_ascii=False, sort_keys=True)
+    # AL11 (A8): los partes firmados se van con sus viajeros (texto e imagen ya cifrados, con sus huellas).
+    firmas = [dict(f) for f in conn.execute("SELECT * FROM viajero_firma WHERE reserva_id = ? ORDER BY id",
+                                            (reserva_id,))]
+    return json.dumps({"reserva_id": reserva_id, "viajeros": viajeros, "pago": dict(pago) if pago else None,
+                       "firmas": firmas}, ensure_ascii=False, sort_keys=True)
 
 
 def bloquear(conn: sqlite3.Connection, reserva_id: int, persona_id: int, hoy: date,
@@ -141,6 +144,7 @@ def bloquear(conn: sqlite3.Connection, reserva_id: int, persona_id: int, hoy: da
                   cifrado.cifrar_texto(texto, cifrado.clave_de(conn)), hashlib.sha256(texto.encode()).hexdigest(),
                   al._momento(momento), persona_id, destruir.isoformat()))
     # Una sola sentencia: el adulto que acompaña a un menor se va con él (la clave ajena se mira al final).
+    conn.execute("DELETE FROM viajero_firma WHERE reserva_id = ?", (reserva_id,))
     conn.execute("DELETE FROM viajero WHERE reserva_id = ?", (reserva_id,))
     conn.execute("DELETE FROM reserva_pago WHERE reserva_id = ?", (reserva_id,))
     return bloqueo(conn, reserva_id, hoy)
@@ -210,6 +214,9 @@ def abrir_para_autoridad(conn: sqlite3.Connection, reserva_id: int, autoridad: s
             guardado = v.pop(f"{c}_cifrado", None)
             v[c] = cifrado.descifrar_texto(guardado, clave) if guardado else None
         v["no_consta"] = json.loads(v["no_consta"])
+    for f in datos.get("firmas", []):  # los bloqueados antes de A8 no llevan firmas
+        f["documento"] = cifrado.descifrar_texto(f.pop("documento_cifrado"), clave)
+        f["firma"] = "data:image/png;base64," + cifrado.descifrar_texto(f.pop("firma_cifrada"), clave)
     p = datos["pago"]
     if p:
         guardado = p.pop("medio_cifrado", None)

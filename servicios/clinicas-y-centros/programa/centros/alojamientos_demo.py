@@ -4,9 +4,9 @@ su NIF, las direcciones, los huéspedes, sus documentos y el calendario de la pl
 Lo que deja: un alojamiento profesional con seis unidades (cinco apartamentos y una casa rural); unos dos meses de
 reservas de todos los orígenes (un mes atrás y otro adelante); hoy, en el Ático, una salida y una llegada; una reserva
 anulada; un .ics de Booking.com importado con un solape; partes en todos los estados (comunicado, falta un dato,
-vencido sin comunicar); las limpiezas de días pasados hechas, una de hoy a medias y las de los próximos días
-asignadas; y la
-petición de reseña encendida con las de las salidas de ayer preparadas (no sale nada).
+vencido sin comunicar; los pasados, firmados en la tablet salvo el vencido, AL11); las limpiezas de días pasados
+hechas, una de hoy a medias y las de los próximos días asignadas; y la petición de reseña encendida con las de las
+salidas de ayer preparadas (no sale nada).
 
 La llama `demo.crear_demo_completa` cuando el perfil tiene el módulo «reservas» (el perfil `alojamientos`, activo
 desde A1 el 16/12: `python3 -m centros --demo --sector alojamientos`). La prueba `test_alojamientos_a4.py` la llama
@@ -15,14 +15,17 @@ directamente.
 
 from __future__ import annotations
 
+import base64
 import sqlite3
 from datetime import datetime, timedelta
 
 from . import alojamientos as al
 from . import alojamientos_calendario as ac
 from . import alojamientos_factura as af
+from . import alojamientos_firma as afi
 from . import alojamientos_parte as ap
 from . import alojamientos_salida as sal
+from .demo import firma_demo
 
 ENLACE_RESENA = "https://resenas.ejemplo.invalid/apartamentos-demo"  # inventado: no lleva a ningún sitio
 ALOJAMIENTO = {"profesional": True, "titular": "Apartamentos Ejemplo SL (inventada)", "nif": "B00000000",
@@ -126,8 +129,11 @@ def crear(conn: sqlite3.Connection, ahora: datetime, clientes: list[int]) -> dic
         llegada = datetime.fromisoformat(f"{de(r)['llegada']}T{de(r)['hora_llegada']}")
         _parte(conn, r, recepcion, llegada, 10 * i, completo=True)
         ap.registrar_llegada(conn, r, recepcion, llegada)
-        if r == vencida:  # esta se quedó sin comunicar: vencida
+        if r == vencida:  # esta se quedó sin comunicar (vencida) y sin firmar (AL11)
             continue
+        for k, e in enumerate(afi.pendientes(conn, r)):  # A8 (AL11): firmados al llegar (rúbrica inventada)
+            afi.firmar(conn, r, e["viajero_id"], base64.b64encode(firma_demo(r * 7 + k)).decode(), recepcion,
+                      llegada + timedelta(minutes=5 + k))
         for p in ap.plazos(conn, r, llegada + timedelta(hours=2)):
             if not p["comunicado"]:
                 ap.apuntar_comunicado(conn, r, p["version"], recepcion, justificante=f"DEMO-JUST-{r}-{p['version']}",

@@ -78,7 +78,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
   Tratan lo mismo (relación INFERIDA 0.85) pero no se citan.
 - ¿Siguen vigentes D-008, D-055? Ningún documento las cita.  
   Decisiones que nadie menciona.
-- ¿Qué es D-044? Se menciona 22 veces pero no existe en el registro.  
+- ¿Qué es D-044? Se menciona 25 veces pero no existe en el registro.  
   Referencia rota.
 - ¿Qué es P41? Se menciona 1 veces pero no existe en el registro.  
   Referencia rota.

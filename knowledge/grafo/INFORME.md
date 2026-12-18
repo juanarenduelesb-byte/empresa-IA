@@ -128,7 +128,7 @@ Cohesión 0.33 · 10 nodos: Estudios; Estudio de prospectos: automatización par
 - **Decisiones que no cita ninguna sección** (2): D-008, D-055
 - **Procesos sin especialista responsable** (0): ninguno
 - **Fuentes registradas que nadie cita** (0): ninguna
-- **Referencias rotas** (se citan pero no existen): D-044 ×26, P41 ×1, P42 ×1, P43 ×1, P83 ×1, P84 ×1, P87 ×1, P50 ×1
+- **Referencias rotas** (se citan pero no existen): D-044 ×26, P41 ×1, P42 ×1, P43 ×1, P84 ×1, P83 ×1, P87 ×1, P50 ×1
 - **Enlaces ambiguos** (un nombre de archivo con varios destinos): 20
   - `docs/34-fase1-informe.md` → `README.md`
   - `docs/34-fase1-informe.md` → `claude/habilidades/README.md`

@@ -1,73 +1,72 @@
 ---
 tipo: "mapa"
 comunidad: 8
-miembros: 52
-cohesion: 0.11
+miembros: 54
+cohesion: 0.16
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 8 · processes/examenes-puestos · Experto en asesorías y despachos y Experto en servicios financieros
+# Comunidad 8 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros
 
-52 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
+54 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
 
 ## Documentos
 
-- [[knowledge/agentes/ase|Experto en asesorías y despachos]]
-- [[knowledge/agentes/fnz|Experto en servicios financieros]]
-- [[knowledge/agentes/ind|Experto en industria]]
-- [[knowledge/agentes/sal|Experto en sanidad privada]]
-- [[knowledge/agentes/logi|Experto en logística]]
-- [[knowledge/agentes/seg|Coordinación sectorial · Seguros]]
-- [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
-- [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
-- [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
-- [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
-- [[knowledge/sectores/priorizacion|Priorización de sectores]]
-- [[processes/examenes-puestos/ase/salidas-simple/c1|Asesoría Ejemplo, S.L.: ¿tiene sentido quitarles el registro de facturas?]]
-- [[processes/examenes-puestos/fnz/salidas-simple/c2|Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]]
-- [[processes/examenes-puestos/ind/salidas-simple/c1|Guía de descubrimiento: no conformidades en Metalúrgica Ejemplo, S.A.]]
-- [[processes/examenes-puestos/logi/salidas-simple/c1|Claves del sector logístico: Transportes Ejemplo, S.L. (datos inventados)]]
-- [[processes/examenes-puestos/seg/salidas/c1-B|Claves del sector · Apertura de siniestros de hogar · Correduría Ejemplo (inventada)]]
-- [[processes/examenes-puestos/sal/salidas-simple/c1|Claves del sector para el descubrimiento de citas y recordatorios: Clínica Dental Ejemplo (inventada)]]
-- [[processes/examenes-puestos/fnz/salidas-simple/c1|Claves del sector y encaje DORA: Gestora Ejemplo, SGIIC (datos inventados)]]
-- [[processes/examenes-puestos/ind/salidas-simple/c3|Encargo línea 2 de Metalúrgica Ejemplo: no se hace]]
-- [[processes/examenes-puestos/bib/salidas/c3-A|Entrega del Bibliotecario · Condiciones generales «Hogar Plus» (inventadas)]]
-- [[processes/examenes-puestos/fnz/salidas-simple/c3|Fintech Ejemplo: paso de decisión de préstamos y encaje DORA]]
-- [[processes/examenes-puestos/sal/salidas-simple/c2|Revisión sectorial del paso 4 · Centro de Fisioterapia Ejemplo (inventado)]]
-- [[processes/examenes-puestos/bib/salidas/c3-B|Ficha y entrada en la wiki: Condiciones generales «Hogar Plus» (Aseguradora Ficticia del Norte)]]
-- [[processes/examenes-puestos/sal/salidas-simple/c3|Encargo de Álvaro: recordatorios de la clínica y mensaje de una paciente]]
-- [[claude/habilidades/mapa-obligaciones|Mapa de obligaciones]]
-- [[processes/examenes-puestos/ind/salidas-simple/c2|OEE de la línea 1: con estos datos no es del 85 %]]
-- [[claude/habilidades/claves-sector|Claves del sector para un encargo]]
-- [[processes/examenes-puestos/seg/salidas/c3-A|Respuesta al director de Correduría Ejemplo (inventada) · borrador para Álvaro]]
-- [[processes/examenes-puestos/seg/salidas/c3-B|Respuesta al director de Correduría Ejemplo (inventada) · ¿cobertura en el momento?]]
-- [[claude/habilidades/glosario-sector|Glosario del sector]]
-- [[processes/examenes-puestos/seg/salidas/c1-A|Claves del sector · Apertura de siniestros de hogar · Correduría Ejemplo]]
-- [[processes/examenes-puestos/ase/salidas-simple/c3|Gestoría Ejemplo (inventada): respuesta al encargo de nóminas]]
-- [[processes/examenes-puestos/ase/salidas-simple/c2|Revisión sectorial · Asistente web de «Despacho Ejemplo» (inventado)]]
-- [[processes/examenes-puestos/logi/salidas-simple/c2|¿Le compensan al cliente los avisos por SMS? Los números]]
-- [[processes/examenes-puestos/logi/salidas-simple/c3|Puntualidad de Transportes Ejemplo: no se cambian horas y no se envía el 98 %]]
-- [[knowledge/procesos/sectores|Especialistas sectoriales]]
-
-## Especialistas
-
-- [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
-- [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
-- [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
-- [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
-- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
+- [[precedents/oficina/encargos/2026-11/2026-11-17-propuesta-de-proceso-de-referencia-siniestros-en-c-tcpkm|Propuesta de proceso de referencia: siniestros en corredurías]]
+- [[precedents/oficina/chats/coordinacion-sectorial-seguros|Conversaciones con Coordinación sectorial · Seguros]]
+- [[precedents/oficina/chats/arquitecto-de-procesos|Conversaciones con Arquitecto de procesos]]
+- [[precedents/oficina/encargos/2026-11/2026-11-17-guion-de-validacion-semanal-apertura-de-siniestros-zmgmn|Guion de validación semanal: apertura de siniestros]]
+- [[precedents/oficina/memoria|Memoria de la oficina]]
+- [[precedents/oficina/encargos/2026-11/2026-11-17-linea-base-y-fichas-de-metricas-atalaya-23vgx|Línea base y fichas de métricas · Atalaya]]
+- [[precedents/oficina/encargos/2026-11/2026-11-17-as-is-de-apertura-de-siniestros-atalaya-nau7x|AS-IS de apertura de siniestros · Atalaya]]
+- [[precedents/oficina/encargos/2026-11/2026-11-17-claves-del-sector-seguros-para-atalaya-5h5ie|Claves del sector seguros para Atalaya]]
+- [[precedents/oficina/encargos/2026-11/2026-11-17-mapa-de-obligaciones-rgpd-ia-y-corredor-atalaya-bh693|Mapa de obligaciones RGPD, IA y corredor · Atalaya]]
+- [[precedents/oficina/chats/jefe-comercial|Conversaciones con Jefe comercial]]
+- [[precedents/oficina/encargos/2026-11/2026-11-17-guiones-de-diagnostico-de-apertura-de-siniestros-a-mwles|Guiones de diagnóstico de apertura de siniestros (Atalaya)]]
+- [[precedents/oficina/encargos/2026-11/2026-11-17-examen-de-25-casos-ficticios-para-atalaya-qq164|Examen de 25 casos ficticios para Atalaya]]
+- [[precedents/oficina/chats/validacion|Conversaciones con Validación]]
+- [[precedents/oficina/chats/metricas|Conversaciones con Métricas]]
+- [[precedents/oficina/chats/datos-de-prueba|Conversaciones con Datos de prueba]]
+- [[precedents/oficina/encargos/2026-11/2026-11-17-guion-y-8-preguntas-de-validacion-semanal-aq2vk|Guion y 8 preguntas de validación semanal]]
+- [[precedents/oficina/README|Registro de la oficina de agentes]]
+- [[precedents/oficina/chats/legal-y-privacidad|Conversaciones con Legal y privacidad]]
+- [[precedents/projects/caso-correduria-atalaya/documentos/01-ficha-del-cliente|Ficha del cliente · Atalaya Correduría de Seguros (FICTICIA)]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-legal-y-privacidad-a-coordinacion-sectorial-seguros-b188o|Legal y privacidad → Coordinación sectorial · Seguros]]
+- [[precedents/projects/caso-correduria-atalaya/documentos/04-sistemas-y-restricciones|Sistemas, datos y restricciones · Atalaya (FICTICIO)]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-metricas-a-coordinacion-sectorial-seguros-utv9x|Métricas → Coordinación sectorial · Seguros]]
+- [[precedents/projects/caso-correduria-atalaya/documentos/02-notas-del-proceso-actual|Notas de la sesión de arranque · proceso actual de apertura de siniestros (FICTICIO)]]
+- [[precedents/oficina/proyectos/diagnostico-de-apertura-de-siniestros-atalaya-fict|Diagnóstico de apertura de siniestros · Atalaya (ficticia)]]
+- [[precedents/projects/caso-correduria-atalaya/README|Caso de práctica · Atalaya Correduría de Seguros (ficticia)]]
+- [[docs/12-simulacion|Simulación del cerebro]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-validacion-a-coordinacion-sectorial-seguros-3yt5x|Validación → Coordinación sectorial · Seguros]]
+- [[precedents/oficina/encargos/2026-11/2026-11-25-prepara-el-guion-y-las-8-preguntas-clave-para-la-c-lgxmr|Prepara el guion y las 8 preguntas clave para la conversación de valid]]
+- [[claude/habilidades/revision-riesgo-ia|Revisión de riesgo de IA y datos]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-metricas-a-calidad-y-riesgo-7jvup|Métricas → Calidad y riesgo]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-datos-de-prueba-a-coordinacion-sectorial-seguros-j4rxd|Datos de prueba → Coordinación sectorial · Seguros]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-arquitecto-de-procesos-a-coordinacion-sectorial-seguros-hh6fv|Arquitecto de procesos → Coordinación sectorial · Seguros]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-validacion-a-calidad-y-riesgo-u2br2|Validación → Calidad y riesgo]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-datos-de-prueba-a-calidad-y-riesgo-dvsoz|Datos de prueba → Calidad y riesgo]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-ceo-digital-a-coordinacion-sectorial-seguros-fws4y|CEO digital → Coordinación sectorial · Seguros]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-legal-y-privacidad-a-calidad-y-riesgo-7k9sg|Legal y privacidad → Calidad y riesgo]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-ceo-digital-a-datos-de-prueba-3hi0e|CEO digital → Datos de prueba]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-arquitecto-de-procesos-a-calidad-y-riesgo-61ars|Arquitecto de procesos → Calidad y riesgo]]
+- [[negocio/comercial/guiones-y-materiales/README|Guiones y materiales]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-metricas-a-calidad-y-riesgo-4xyvo|Métricas → Calidad y riesgo]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-ceo-digital-a-legal-y-privacidad-wknhu|CEO digital → Legal y privacidad]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-ceo-digital-a-arquitecto-de-procesos-oqbwj|CEO digital → Arquitecto de procesos]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-coordinacion-sectorial-seguros-a-calidad-y-riesgo-6aum5|Coordinación sectorial · Seguros → Calidad y riesgo]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-ceo-digital-a-metricas-sj6cp|CEO digital → Métricas]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-legal-y-privacidad-a-calidad-y-riesgo-bn4hp|Legal y privacidad → Calidad y riesgo]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-validacion-a-calidad-y-riesgo-n73cv|Validación → Calidad y riesgo]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-ceo-digital-a-validacion-ccsjr|CEO digital → Validación]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-coordinacion-sectorial-seguros-a-calidad-y-riesgo-y5dli|Coordinación sectorial · Seguros → Calidad y riesgo]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-datos-de-prueba-a-calidad-y-riesgo-6agmw|Datos de prueba → Calidad y riesgo]]
+- [[precedents/oficina/conversaciones/2026-11/2026-11-17-arquitecto-de-procesos-a-calidad-y-riesgo-jsrqq|Arquitecto de procesos → Calidad y riesgo]]
+- [[precedents/oficina/decisiones|Decisiones de la oficina]]
+- [[precedents/oficina/reglas-y-habilidades|Reglas y habilidades enseñadas en la oficina]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/DORA-CNMV|DORA-CNMV · Preguntas frecuentes sobre el Reglamento (UE) 2022/2554 (DORA)]]
-- [[knowledge/grafo/fuentes/INE-TIC-2026|INE-TIC-2026 · Encuesta sobre el uso de TIC y del comercio electrónico en las empresas, año 2025 y primer trimestre de 2026]]
-- [[knowledge/grafo/fuentes/NIS2-DIRECTIVA|NIS2-DIRECTIVA · Directiva (UE) 2022/2555 (NIS2)]]
-- [[knowledge/grafo/fuentes/MDR-2017-745|MDR-2017-745 · Reglamento (UE) 2017/745, productos sanitarios (en el anexo I del Reglamento de IA)]]
-- [[knowledge/grafo/fuentes/IDIS-2026|IDIS-2026 · Observatorio del sector sanitario privado 2026]]
-- [[knowledge/grafo/fuentes/UNO-LOGISTICA|UNO-LOGISTICA · Notas de prensa de UNO, organización empresarial de logística y transporte]]
-- [[knowledge/grafo/fuentes/INT-MARCO|INT-MARCO · Marco integral legal, ciberseguridad e IA (España/UE) 16/11/2026]]
-- [[knowledge/grafo/fuentes/CNMV-DORA-AUTOEVAL|CNMV-DORA-AUTOEVAL · Informe sobre la autoevaluación de la preparación para DORA]]
-- [[knowledge/grafo/fuentes/MAQUINARIA-2023-1230|MAQUINARIA-2023-1230 · Reglamento (UE) 2023/1230, relativo a las máquinas]]
-- [[knowledge/grafo/fuentes/EEDS-2025-327|EEDS-2025-327 · Reglamento (UE) 2025/327, Espacio Europeo de Datos de Salud]]
-- [[knowledge/grafo/fuentes/SANIDAD-IA-OMNIBUS|SANIDAD-IA-OMNIBUS · IA en el SNS: ómnibus digital sobre IA y simplificación MDR/IVDR]]
+- [[knowledge/grafo/fuentes/CCS|CCS · Consorcio de Compensación de Seguros: riesgos extraordinarios]]
+- [[knowledge/grafo/fuentes/CIDE-CICOS|CIDE-CICOS · Convenios CIDE/ASCIDE y Centro Informático de Compensación de Siniestros (CICOS)]]

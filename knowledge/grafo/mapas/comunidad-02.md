@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 87
+miembros: 84
 cohesion: 0.08
 tags:
   - "mapa"
@@ -9,50 +9,48 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · processes/examenes-puestos · D-011 · Construir primero, clientes desde el 15/02/2027 y Fase 1 · Mejoras y examen a ciegas de los puestos
 
-87 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+84 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
 - [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
-- [[knowledge/agentes/comj|Jefe comercial]]
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
+- [[knowledge/agentes/comj|Jefe comercial]]
 - [[CLAUDE|Varios · empresa-ia]]
 - [[knowledge/agentes/pros|Prospección]]
 - [[knowledge/comercial/director-comercial|Director comercial]]
-- [[servicios/a-medida/README|Servicios a medida]]
 - [[docs/00-negocio|Negocio]]
-- [[servicios/a-medida/LISTA|Lista de servicios a medida]]
 - [[knowledge/comercial/primera-conversacion/objeciones|Objeciones: qué hay detrás y cómo responder sin presionar]]
 - [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]
 - [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
+- [[knowledge/agentes/cont|Contenido]]
 - [[knowledge/comercial/primera-conversacion/README|Kit para la primera conversación con clientes]]
 - [[knowledge/identidad/voz|Guía de voz]]
-- [[knowledge/agentes/cont|Contenido]]
-- [[knowledge/identidad/manifiesto|Manifiesto]]
 - [[knowledge/agentes/val|Validación]]
+- [[knowledge/identidad/manifiesto|Manifiesto]]
 - [[docs/36-examen-puestos|Examen a ciegas de los 22 puestos (X7)]]
 - [[docs/33-fase1-tareas|Fase 1 del mandato de agentes · Lista de trabajo]]
-- [[processes/examenes-puestos/comj/salidas/c1-A|Tres corredurías: por cuál empezar · revisión del 07/12/2026]]
 - [[knowledge/plantillas/diagnostico-rapido|Diagnóstico rápido: una hora en el negocio]]
+- [[processes/examenes-puestos/comj/salidas/c1-A|Tres corredurías: por cuál empezar · revisión del 07/12/2026]]
 - [[docs/26-web-clientes|Web para clientes: estudio de referencias, estructura y textos (F2)]]
 - [[knowledge/identidad/README|Identidad de la empresa]]
-- [[knowledge/comercial/prospeccion|Especialista en prospección]]
-- [[docs/30-inventario-web|Inventario de la web interna (site/) frente a la web para clientes (N5)]]
 - [[knowledge/plantillas/propuesta-una-pagina|Propuesta de una página (taller o centro)]]
-- [[knowledge/comercial/primera-conversacion/guion-30-minutos|Guion de 30 minutos: conversación de validación]]
+- [[knowledge/comercial/prospeccion|Especialista en prospección]]
 - [[knowledge/comercial/hojas/README|Hojas de una página]]
-- [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
+- [[docs/30-inventario-web|Inventario de la web interna (site/) frente a la web para clientes (N5)]]
+- [[knowledge/comercial/primera-conversacion/guion-30-minutos|Guion de 30 minutos: conversación de validación]]
 - [[processes/examenes-puestos/ceo/salidas/c1-B|Encargo «propuesta de diagnóstico para la correduría»: decisión, contrato y plan]]
 - [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]
-- [[processes/examenes-puestos/pros/salidas/c1-A|Encaje con el cliente ideal: cinco corredurías (datos inventados)]]
+- [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
 - [[web/varios/README|Web de Varios (en construcción)]]
+- [[processes/examenes-puestos/pros/salidas/c1-A|Encaje con el cliente ideal: cinco corredurías (datos inventados)]]
 - [[processes/examenes-puestos/pros/salidas-repeticion/c1|Encaje en el cliente ideal: 5 corredurías (datos inventados)]]
-- [[processes/examenes-puestos/pros/salidas/c3-A|Respuesta de Prospección (pros) al encargo de Juan]]
 - [[processes/examenes-puestos/pros/salidas-repeticion/c2|Correduría Norte (inventada): ficha para la primera llamada y borrador del primer correo]]
+- [[processes/examenes-puestos/pros/salidas/c3-A|Respuesta de Prospección (pros) al encargo de Juan]]
 - [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
 - [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
-- [[processes/examenes-puestos/pros/salidas/c1-B|Encaje con el cliente ideal: cinco corredurías (datos inventados)]]
 - [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
+- [[processes/examenes-puestos/pros/salidas/c1-B|Encaje con el cliente ideal: cinco corredurías (datos inventados)]]
 - [[processes/examenes-puestos/pros/salidas/c2-B|Correduría Norte (inventada): ficha para la primera llamada]]
 - [[processes/examenes-puestos/comj/salidas/c2-B|Guion de entrevista · Jefa de siniestros de Correduría Ejemplo (inventada)]]
 - [[processes/examenes-puestos/pros/salidas/c3-B|Prospección · Respuesta al encargo de Juan]]
@@ -65,21 +63,22 @@ tags:
 - [[processes/examenes-puestos/comj/salidas/c3-A|Correduría Ejemplo (inventada): respuesta al encargo del correo]]
 - [[processes/referencia-seguros-apertura-siniestros/casos/README|Casos de prueba: 20 siniestros inventados (C1)]]
 - [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
-- [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
 - [[claude/habilidades/entrevista-descubrimiento|Entrevista de descubrimiento]]
+- [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
 - [[web/README|Web para clientes (borrador)]]
-- [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
 - [[processes/examenes-puestos/comj/salidas/c1-B|Tres corredurías: orden de prioridad]]
 - [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
 - [[knowledge/comercial/primera-conversacion/plantilla-y-comparativa|Plantilla de cada conversación y tabla para comparar]]
 - [[knowledge/plantillas/ficha-oportunidad|Oportunidad: <empresa> (ejemplo inventado hasta que exista una real)]]
-- … y 5 más
+- [[claude/instrucciones-proyecto|Instrucciones del proyecto "Varios · Cerebro" en Claude]]
+- [[processes/examenes-puestos/comj/salidas/c3-B|Correo a la directora de Correduría Ejemplo (inventada): borrador alternativo]]
+- [[claude/habilidades/icp|Cliente ideal (ICP)]]
+- … y 2 más
 
 ## Decisiones
 
 - [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]]
 - [[knowledge/grafo/decisiones/D-026|D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]]
-- [[knowledge/grafo/decisiones/D-047|D-047 · Umbrales iniciales para todas las métricas de los puestos]]
 - [[knowledge/grafo/decisiones/D-006|D-006 · Primer proceso piloto]]
 - [[knowledge/grafo/decisiones/D-055|D-055 · Los siete puestos en reserva se completan y se activan]]
 - [[knowledge/grafo/decisiones/D-002|D-002 · Modelo matricial]]
@@ -94,6 +93,8 @@ tags:
 
 - [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
 - [[claude/habilidades/icp|Cliente ideal (ICP)]]
+- [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
+- [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
 
 ## Fuentes
 
@@ -101,7 +102,6 @@ tags:
 - [[knowledge/grafo/fuentes/MEDDICC|MEDDICC · MEDDIC/MEDDPICC: método de cualificación B2B]]
 - [[knowledge/grafo/fuentes/GOVUK-LENGUAJE-CLARO|GOVUK-LENGUAJE-CLARO · Use clear language (Writing to GOV.UK standards)]]
 - [[knowledge/grafo/fuentes/LEI-VSM|LEI-VSM · Value Stream Mapping (léxico del Lean Enterprise Institute)]]
-- [[knowledge/grafo/fuentes/ANTHROPIC-AGENTES|ANTHROPIC-AGENTES · Building effective agents]]
 - [[knowledge/grafo/fuentes/MINTO-PIRAMIDE|MINTO-PIRAMIDE · The Pyramid Principle (Barbara Minto): la respuesta primero y la estructura situación, complicación, pregunta y respuesta]]
 - [[knowledge/grafo/fuentes/AGILE-MANIFESTO|AGILE-MANIFESTO · Manifesto for Agile Software Development]]
 - [[knowledge/grafo/fuentes/MAILCHIMP-VOZ|MAILCHIMP-VOZ · Voice and Tone · Mailchimp Content Style Guide]]

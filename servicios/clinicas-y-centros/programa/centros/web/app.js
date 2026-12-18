@@ -9389,11 +9389,13 @@ const DIAS_SEMANA_RESERVAS = ["do", "lu", "ma", "mi", "ju", "vi", "sá"];  // ge
 async function pintaReservas() {
   estado.subReservas ||= "calendario";
   const opciones = [["calendario", "Reservas"], ["calendarios", "Calendarios de plataformas"], ["unidades", "Unidades"], ["alojamiento", "Datos del alojamiento"]];
+  if (esDireccion()) opciones.push(["conservacion", "Conservación de partes"]);  // A6 (AL12): solo el dueño
   const barra = h("div", { class: "pestanas", role: "tablist", "aria-label": "Reservas, unidades o datos del alojamiento" }, opciones.map(([clave, texto]) =>
     h("button", { type: "button", role: "tab", class: estado.subReservas === clave ? "activa" : "", "aria-selected": String(estado.subReservas === clave), onclick: () => { estado.subReservas = clave; pintaReservas().catch((e) => avisa(e.message, true)); } }, texto)));
   if (estado.subReservas === "unidades") return pintaUnidades(barra);
   if (estado.subReservas === "alojamiento") return pintaDatosAlojamiento(barra);
   if (estado.subReservas === "calendarios") return pintaCalendariosAloj(barra);  // A5 (AL3 y AL14)
+  if (estado.subReservas === "conservacion" && esDireccion()) return pintaConservacionPartes(barra);  // A6 (AL12)
   return pintaCalendarioReservas(barra);
 }
 
@@ -9736,7 +9738,7 @@ async function dialogoParte(reservaId, alCambiar) {
   const r = p.estancia;
   const vuelve = () => { alCambiar && alCambiar(); dialogoParte(reservaId, alCambiar); };
   const nombreV = (v) => [v.nombre, v.apellido1, v.apellido2].filter(Boolean).join(" ") || `Viajero ${v.orden}`;
-  const abierta = r.estado === "confirmada";
+  const abierta = r.estado === "confirmada" && !p.bloqueado;
   const viajeros = p.viajeros.map((v) => h("li", { class: "viajero-parte" },
     h("div", {}, h("strong", {}, nombreV(v)), h("span", { class: "tenue pequeno" }, ` · ${v.edad === null ? "sin fecha de nacimiento" : plural(v.edad, "año", "años")}${v.firma ? " · firma el parte (art. 4.2)" : " · menor de 14: sin firma, con el adulto (art. 4.2)"}`),
       v.faltan.length ? h("span", { class: "pequeno bloque" }, `Falta: ${v.faltan.slice(0, 4).map((f) => `${f.texto} (${f.inciso})`).join(" · ")}${v.faltan.length > 4 ? ` y ${v.faltan.length - 4} más` : ""}`)
@@ -9753,6 +9755,7 @@ async function dialogoParte(reservaId, alCambiar) {
     h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, `${r.numero} · ${r.unidad} · ${textoEstancia(r)}`), h("h2", {}, "Parte de viajeros")),
       p.faltan.length ? h("span", { class: "pastilla en" }, `Faltan ${p.faltan.length}`) : h("span", { class: "pastilla ok" }, "Completo")),
     h("p", { class: "tenue pequeno" }, `RD 933/2021, anexo I ${p.profesional ? "A (alojamiento profesional)" : "B (no profesional)"}. Los números de documento y de soporte se guardan cifrados.`),
+    p.bloqueado ? h("p", { class: "tarjeta alerta-desvio" }, `Parte bloqueado el ${fecha(p.bloqueado.slice(0, 10))}: pasó su plazo de conservación (RD 933/2021, art. 5.3) y sus datos ya no se ven (LO 3/2018, art. 32).`) : null,
     h("section", {}, h("div", { class: "cabecera-bloque" }, h("h3", {}, `Viajeros (${p.viajeros.length} de ${r.viajeros})`),
       abierta && p.viajeros.length < r.viajeros ? h("button", { type: "button", class: "pequeno", onclick: () => dialogoViajero(p, null, vuelve) }, "Añadir viajero") : null),
       p.viajeros.length ? h("ul", { class: "lista-visitas" }, viajeros) : h("p", { class: "tenue" }, "Todavía no hay ningún viajero. Un parte por persona, también los niños.")),
@@ -9855,6 +9858,69 @@ function dialogoComunicado(p, x, alGuardar) {
   }));
   abreDialogo(form);
   form.elements.justificante.focus();
+}
+
+// Conservación de partes (A6, AL12). RD 933/2021, art. 5.3: tres años desde la salida (de fecha a fecha, Código Civil,
+// art. 5.1); el no profesional no conserva (art. 5.4; pregunta 20.b). Pasado el plazo el programa **propone** y el
+// dueño confirma: los datos de los viajeros y del pago se **bloquean** (LO 3/2018, art. 32: no se ven y solo se abren
+// para una autoridad) y, pasado el plazo de prescripción (propuesta de tres años, art. 72.1; pregunta 20.g), la copia
+// se **destruye**. Nada se hace solo. La reserva (fechas, número, precio) se queda.
+async function pintaConservacionPartes(barra) {
+  const r = await api("GET", "/api/alojamiento/conservacion");
+  const recarga = () => { if (estado.vista === "reservas") pintaReservas().catch((e) => avisa(e.message, true)); };
+  const bloquea = (x) => intenta(async () => {
+    if (!(await confirma(`¿Bloquear el parte de ${x.numero}?`, [x.motivo,
+      `Se quitan los datos de ${plural(x.viajeros, "viajero", "viajeros")}${x.con_pago ? " y del pago" : ""}: el programa ya no los enseña.`,
+      "Se guarda una copia cifrada con su huella, solo para un juez, la Fiscalía o una autoridad que la pida (LO 3/2018, art. 32).",
+      `La copia se podrá destruir dentro de ${plural(r.anios_bloqueo, "año", "años")} (propuesta, la confirma el abogado). La reserva no se toca.`], "Bloquear el parte", true))) return;
+    await api("POST", `/api/reservas/${x.reserva_id}/bloquear-parte`);
+    avisa(`Parte de ${x.numero} bloqueado.`);
+    recarga();
+  });
+  const destruye = (x) => intenta(async () => {
+    if (!(await confirma(`¿Destruir la copia bloqueada de ${x.numero}?`, ["Pasó el plazo de prescripción propuesto (LO 3/2018, art. 32.2).", "No se puede deshacer: solo queda que existió, cuándo se bloqueó y su huella."], "Destruir la copia", true))) return;
+    await api("POST", `/api/reservas/${x.reserva_id}/destruir-parte`);
+    avisa(`Copia de ${x.numero} destruida.`);
+    recarga();
+  });
+  const propuestas = r.propuestas.length ? h("ul", { class: "lista-visitas" }, r.propuestas.map((x) => h("li", {},
+    h("strong", {}, x.numero), h("span", { class: "tenue pequeno" }, ` · salida ${fecha(x.salida)}${x.anulada ? " (anulada)" : ""} · ${plural(x.viajeros, "viajero", "viajeros")}${x.con_pago ? " y pago" : ""} · ${x.articulo}`),
+    h("span", { class: "pequeno bloque" }, x.motivo),
+    h("button", { type: "button", class: "secundario pequeno", onclick: bloquea(x) }, "Bloquear el parte"))))
+    : h("p", { class: "tenue" }, "Ningún parte ha pasado su plazo. El programa lo propondrá aquí cuando toque; no hace nada solo.");
+  const bloqueados = r.bloqueados.length ? h("ul", { class: "lista-visitas" }, r.bloqueados.map((x) => h("li", {},
+    h("strong", {}, x.numero), h("span", { class: "tenue pequeno" }, ` · bloqueado el ${fecha(x.bloqueado.slice(0, 10))} · ${plural(x.viajeros, "viajero", "viajeros")}${x.accesos ? ` · abierto ${plural(x.accesos, "vez", "veces")} para una autoridad` : ""}`),
+    x.destruido ? h("span", { class: "pastilla gris" }, `Copia destruida el ${fecha(x.destruido.slice(0, 10))}`)
+      : h("span", { class: "pequeno bloque" }, `Se puede destruir desde el ${fecha(x.destruir_desde)}.`),
+    x.puede_destruir ? h("button", { type: "button", class: "secundario pequeno", onclick: destruye(x) }, "Destruir la copia") : null,
+    !x.destruido ? h("button", { type: "button", class: "enlace pequeno", onclick: () => dialogoParteAutoridad(x) }, "Lo pide una autoridad") : null)))
+    : h("p", { class: "tenue" }, "Ningún parte bloqueado.");
+  const norma = r.profesional === false
+    ? "Alojamiento no profesional: no tiene que conservar el registro (RD 933/2021, art. 5.4). Se propone bloquear cada parte cuando ha salido y todo está comunicado (propuesta, pregunta 20.b para el abogado)."
+    : `Los partes se guardan ${plural(r.anios, "año", "años")} desde la salida (RD 933/2021, art. 5.3), de fecha a fecha (Código Civil, art. 5.1). Después, no más tiempo del necesario (RGPD, art. 5.1.e).`;
+  pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Conservación de partes"), h("p", { class: "tenue" }, norma))),
+    barra,
+    h("section", { class: "tarjeta" }, h("h2", {}, `Se propone bloquear (${r.propuestas.length})`), propuestas,
+      h("p", { class: "tenue pequeno" }, "Bloquear quita de la reserva los datos de los viajeros y del pago y los guarda cifrados, sin verse (LO 3/2018, art. 32). Lo confirma el dueño, parte a parte. Las copias de seguridad los guardan hasta que caducan (30 días).")),
+    h("section", { class: "tarjeta" }, h("h2", {}, `Bloqueados (${r.bloqueados.length})`), bloqueados));
+}
+
+function dialogoParteAutoridad(x) {
+  const form = h("form", {}, h("h2", {}, `Parte bloqueado de ${x.numero}`),
+    h("p", { class: "tenue" }, "Solo para un juez, la Fiscalía o una autoridad (de protección de datos, la policía) que lo pida (LO 3/2018, art. 32.2). Queda apuntado quién lo pidió, por qué y quién lo abrió."),
+    h("label", {}, "Autoridad que lo pide", h("input", { name: "autoridad", maxlength: 120, required: true, autocomplete: "off" })),
+    h("label", {}, "Motivo (número de diligencia, de expediente…)", h("input", { name: "motivo", maxlength: 300, required: true, autocomplete: "off" })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Volver"), h("button", { type: "submit" }, "Abrir")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const d = await api("POST", `/api/reservas/${x.reserva_id}/parte-bloqueado`, { autoridad: valor(form, "autoridad"), motivo: valor(form, "motivo") });
+    abreDialogo(h("h2", {}, `Parte de ${x.numero} para ${valor(form, "autoridad")}`),
+      h("p", { class: "tenue pequeno" }, `Huella SHA-256: ${d.huella}. Bloqueado el ${fecha(d.bloqueado.slice(0, 10))}.`),
+      h("textarea", { class: "resumen-parte", rows: 14, readonly: true, "aria-label": "Datos bloqueados" }, JSON.stringify({ viajeros: d.viajeros, pago: d.pago }, null, 2)),
+      h("div", { class: "acciones" }, h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
+  }));
+  abreDialogo(form);
+  form.elements.autoridad.focus();
 }
 
 // Calendarios de Airbnb, Booking.com y Vrbo (AL3 y AL14): importar el .ics descargado, exportar el nuestro y decidir

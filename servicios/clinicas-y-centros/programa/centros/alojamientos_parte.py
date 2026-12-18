@@ -15,7 +15,12 @@ modificaciones; copia literal en `servicios/oficios/alojamientos/normativa.md`):
   con la clave del centro (D-042).
 - **Anexo I A.4.d y B.4.c (pago).** Tipo, identificación del medio, titular, caducidad de la tarjeta y fecha. El
   programa **no guarda el número de la tarjeta** (pregunta 20.a de docs/21): rechaza cualquier serie de más de cuatro
-  cifras en un pago con tarjeta. La identificación del medio y la caducidad van cifradas.
+  cifras en un pago con tarjeta y, desde A6 (18/12/2026), un número de tarjeta entero (de 13 a 19 cifras que pasan el
+  dígito de control de Luhn, ISO/IEC 7812-1) en **cualquier** tipo de pago y en el titular: con «otro» o «plataforma»
+  también se podía escribir. El IBAN (A.4.d: «IBAN cuenta bancaria») lleva más de 19 cifras y se admite. La
+  identificación del medio y la caducidad van cifradas.
+- **Art. 5.3 (conservación, AL12).** Pasados tres años desde la salida, el programa propone bloquear los datos de los
+  viajeros y del pago y el dueño lo confirma (`alojamientos_conservacion.py`); un parte bloqueado ya no se rellena.
 - **Art. 6.3.** Comunicación «de manera inmediata, y en todo caso en un plazo no superior a 24 horas,
   respectivamente, a partir de»: a) «la reserva […] o, en su caso, su anulación» y b) «el inicio de los servicios
   contratados». Cada momento tiene su plazo de 24 horas y se apunta cuándo se comunicó. El de la reserva cuenta
@@ -85,10 +90,19 @@ def _edad(nacimiento: str, el_dia: date) -> int:
     return el_dia.year - n.year - ((el_dia.month, el_dia.day) < (n.month, n.day))
 
 
+def bloqueado(conn: sqlite3.Connection, reserva_id: int) -> str | None:
+    """Cuándo se bloqueó el parte de la reserva (AL12, LO 3/2018, art. 32), o None."""
+    f = conn.execute("SELECT bloqueado FROM parte_bloqueo WHERE reserva_id = ?", (reserva_id,)).fetchone()
+    return f[0] if f else None
+
+
 def _reserva_abierta(conn: sqlite3.Connection, reserva_id: int) -> sqlite3.Row:
     r = al._fila_reserva(conn, reserva_id)
     if r["estado"] == "anulada":
         raise DatoNoValido(f"La reserva {r['numero']} está anulada: no lleva parte.")
+    if bloqueado(conn, reserva_id):
+        raise DatoNoValido(f"El parte de {r['numero']} está bloqueado (pasó su plazo de conservación, RD 933/2021, art."
+                           " 5.3): ya no se rellena.")
     return r
 
 
@@ -247,10 +261,29 @@ def viajeros(conn: sqlite3.Connection, reserva_id: int) -> list[dict]:
 # --- Pago (anexo I A.4.d y B.4.c), sin el número de la tarjeta --------------------------------------------
 
 
+def _luhn(cifras: str) -> bool:
+    """Dígito de control de los números de tarjeta (ISO/IEC 7812-1, algoritmo de Luhn)."""
+    total = 0
+    for i, c in enumerate(reversed(cifras)):
+        n = int(c) * (2 if i % 2 else 1)
+        total += n - 9 if n > 9 else n
+    return total % 10 == 0
+
+
+def parece_tarjeta(texto: str | None) -> bool:
+    """Un número de tarjeta entero: de 13 a 19 cifras seguidas (con espacios, guiones o puntos) que pasan Luhn."""
+    for m in _CIFRAS_SEGUIDAS.findall(texto or ""):
+        cifras = re.sub(r"\D", "", m)
+        if 13 <= len(cifras) <= 19 and _luhn(cifras):
+            return True
+    return False
+
+
 def _sin_numero_de_tarjeta(texto: str | None, tipo: str) -> None:
-    if not texto or tipo != "tarjeta":
+    if not texto:
         return
-    if any(len(re.sub(r"\D", "", m)) > 4 for m in _CIFRAS_SEGUIDAS.findall(texto)):
+    largo = tipo == "tarjeta" and any(len(re.sub(r"\D", "", m)) > 4 for m in _CIFRAS_SEGUIDAS.findall(texto))
+    if largo or parece_tarjeta(texto):
         raise DatoNoValido("El número de la tarjeta no se guarda (pregunta 20.a de docs/21, para el abogado): escribe"
                            " solo el tipo de tarjeta y, si acaso, las cuatro últimas cifras.")
 
@@ -411,8 +444,10 @@ def pendientes(conn: sqlite3.Connection, ahora: datetime) -> list[dict]:
 
 def faltan(conn: sqlite3.Connection, reserva_id: int) -> list[dict]:
     """Todo lo que le falta al parte de la reserva para comunicar la llegada: viajeros que no están, los datos de
-    cada uno y los del pago. Cada línea lleva su inciso."""
+    cada uno y los del pago. Cada línea lleva su inciso. Un parte bloqueado (AL12) ya no pide nada."""
     r = al._fila_reserva(conn, reserva_id)
+    if bloqueado(conn, reserva_id):
+        return []
     profesional = bool(al.es_profesional(conn))
     lista = viajeros(conn, reserva_id)
     falta = []
@@ -460,6 +495,12 @@ def parte(conn: sqlite3.Connection, reserva_id: int) -> dict:
     lista = viajeros(conn, reserva_id)
     p = pago(conn, reserva_id)
     u = al.unidad(conn, r["unidad_id"])
+    cuando = bloqueado(conn, reserva_id)
+    if cuando:
+        return {"reserva": r["numero"], "profesional": profesional, "viajeros": [], "pago": None, "faltan": [],
+                "resumen": f"Parte bloqueado el {cuando[:10]}: pasó su plazo de conservación (RD 933/2021, art. 5.3) y"
+                           " sus datos ya no se ven (LO 3/2018, art. 32).", "formato_oficial": False,
+                "bloqueado": cuando}
     lineas = ["RESUMEN PARA COPIAR A MANO EN SES.HOSPEDAJES",
               "No es el fichero oficial: el formato del servicio web de Interior no se ha leído. Nada se ha enviado.",
               f"RD 933/2021, anexo I {letra} ({'ejercicio profesional' if profesional else 'no profesional'}).", "",
@@ -499,7 +540,8 @@ def parte(conn: sqlite3.Connection, reserva_id: int) -> dict:
     else:
         lineas.append(f"  {inciso_pago} Datos del pago: FALTA")
     return {"reserva": r["numero"], "profesional": profesional, "viajeros": lista, "pago": p,
-            "faltan": faltan(conn, reserva_id), "resumen": "\n".join(lineas), "formato_oficial": False}
+            "faltan": faltan(conn, reserva_id), "resumen": "\n".join(lineas), "formato_oficial": False,
+            "bloqueado": None}
 
 
 def enviar(conn: sqlite3.Connection, reserva_id: int) -> None:

@@ -30,6 +30,7 @@ from . import (
     agenda,
     alojamientos,
     alojamientos_calendario,
+    alojamientos_conservacion,
     alojamientos_parte,
     alojamientos_salida,
     animales,
@@ -657,6 +658,12 @@ class Comunicado(_Entrada):
     """Alojamientos (A5, AL10): un momento del art. 6.3 ya comunicado a mano en SES.Hospedajes."""
     version: int
     justificante: str | None = Field(default=None, max_length=200)
+
+
+class PeticionAutoridad(_Entrada):
+    """Alojamientos (A6, AL12): quién pide un parte bloqueado y por qué (LO 3/2018, art. 32.2)."""
+    autoridad: str = Field(max_length=200)
+    motivo: str = Field(max_length=400)
 
 
 class CalendarioNuevo(_Entrada):
@@ -5573,6 +5580,54 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         gestion(s)
         _reserva_cliente(conn, reserva_id)
         alojamientos_parte.enviar(conn, reserva_id)
+
+    # --- Alojamientos (A6, AL12): conservación del parte ---
+    # Las normas están en `alojamientos_conservacion.py` (RD 933/2021, art. 5.3 y 5.4; Código Civil, art. 5.1; RGPD,
+    # art. 5.1.e; LO 3/2018, arts. 32 y 72.1). Solo el dueño: el programa **propone** y él confirma; nada se bloquea ni
+    # se destruye solo. Un parte bloqueado ya no se ve en el programa y solo se abre para una autoridad, apuntando cuál
+    # y por qué, con rastro en los accesos del titular.
+
+    @app.get("/api/alojamiento/conservacion")
+    def conservacion_partes(s: Ses, conn: Conn):
+        modulo("reservas")
+        direccion(s)
+        hoy = _hoy()
+        return {"propuestas": alojamientos_conservacion.propuestas(conn, hoy),
+                "bloqueados": alojamientos_conservacion.bloqueados(conn, hoy),
+                "profesional": alojamientos.es_profesional(conn), "anios": alojamientos_conservacion.ANIOS_CONSERVAR,
+                "anios_bloqueo": alojamientos_conservacion.ANIOS_BLOQUEO}
+
+    @app.post("/api/reservas/{reserva_id}/bloquear-parte")
+    def bloquear_parte(reserva_id: int, s: Ses, conn: Conn):
+        modulo("reservas")
+        direccion(s)
+        cliente_id = _reserva_cliente(conn, reserva_id)
+        with db.transaccion(conn):
+            b = alojamientos_conservacion.bloquear(conn, reserva_id, s.persona_id, _hoy(),
+                                                   datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        return b
+
+    @app.post("/api/reservas/{reserva_id}/destruir-parte")
+    def destruir_parte(reserva_id: int, s: Ses, conn: Conn):
+        modulo("reservas")
+        direccion(s)
+        _reserva_cliente(conn, reserva_id)
+        with db.transaccion(conn):
+            return alojamientos_conservacion.destruir(conn, reserva_id, s.persona_id, _hoy(),
+                                                      datetime.fromisoformat(_ahora()))
+
+    @app.post("/api/reservas/{reserva_id}/parte-bloqueado")
+    def parte_bloqueado_autoridad(reserva_id: int, datos: PeticionAutoridad, s: Ses, conn: Conn):
+        """LO 3/2018, art. 32.2: solo para jueces, Fiscalía o autoridades, con cuál y por qué. Queda apuntado."""
+        modulo("reservas")
+        direccion(s)
+        cliente_id = _reserva_cliente(conn, reserva_id)
+        with db.transaccion(conn):
+            d = alojamientos_conservacion.abrir_para_autoridad(conn, reserva_id, datos.autoridad, datos.motivo,
+                                                                s.persona_id, datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return d
 
     @app.get("/api/alojamiento/avisos")
     def avisos_alojamiento(s: Ses, conn: Conn):

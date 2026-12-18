@@ -17,6 +17,11 @@ Resumen trimestral (orientativo, para llevarlo a la gestoría, no para presentar
   102 a 106), que decide la gestoría: el resumen lo dice y no la calcula.
 - Ingresos y gastos sin IVA, y su diferencia, del trimestre y acumulado del año. No calcula el pago fraccionado
   (modelo 130) ni el Impuesto sobre Sociedades: depende de cómo tribute el centro.
+- Reformas (R11, F2 de la auditoría R10): las ventas suman también las facturas de las certificaciones de obra por
+  su fecha de expedición (y restan sus rectificativas), cada una con su tipo y su cuota tal como salieron (10 % o 21 %,
+  Ley 37/1992, arts. 90.Uno y 91.Uno.2.10.º). Las de inversión del sujeto pasivo (art. 84.Uno.2.º f) van aparte: sin
+  cuota repercutida, solo su base en los ingresos. En qué casilla del modelo 303 va cada una lo dice la gestoría
+  (las instrucciones del 303 no se han leído para esto): el resumen no lo pone.
 Fuente de los plazos: instrucciones del modelo 303 de la AEAT
 (https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/iva/modelo-303-iva-autoliquidacion_/instrucciones-2026.html).
 """
@@ -34,7 +39,7 @@ import tempfile
 from datetime import date, datetime
 from pathlib import Path
 
-from . import archivos
+from . import archivos, informes
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 
@@ -263,8 +268,25 @@ def _ventas(conn: sqlite3.Connection, d: str, h: str) -> dict:
         " FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
         " WHERE t.anulado = 0 AND substr(t.fecha, 1, 10) BETWEEN ? AND ?", (d, h)).fetchone()
     base, cuota = desglosar(f["gravado"], tipo) if f["gravado"] else (0, 0)
-    return {"tipo_iva_bp": tipo, "con_iva_cent": f["gravado"], "base_cent": base, "cuota_cent": cuota,
-            "exento_cent": f["exento"]}
+    por_tipo = {tipo: [base, cuota]} if f["gravado"] else {}
+    # R11 (F2): las facturas de las certificaciones de obra (Reformas), con su tipo y su cuota tal como salieron.
+    isp = 0
+    for x in conn.execute(
+            "SELECT f.tipo_iva_bp, f.inversion_sp, SUM(f.base_cent) AS base, SUM(f.cuota_cent) AS cuota"
+            f" FROM factura f WHERE {informes.FACTURAS_OBRA} AND substr(f.fecha, 1, 10) BETWEEN ? AND ?"  # noqa: S608
+            " GROUP BY f.tipo_iva_bp, f.inversion_sp", (d, h)):
+        if x["inversion_sp"]:
+            isp += x["base"]  # art. 84.Uno.2.º f: sin cuota repercutida
+            continue
+        t = por_tipo.setdefault(x["tipo_iva_bp"], [0, 0])
+        t[0] += x["base"]
+        t[1] += x["cuota"]
+    base_total = sum(v[0] for v in por_tipo.values())
+    cuota_total = sum(v[1] for v in por_tipo.values())
+    return {"tipo_iva_bp": tipo, "con_iva_cent": base_total + cuota_total, "base_cent": base_total,
+            "cuota_cent": cuota_total, "exento_cent": f["exento"], "inversion_sp_cent": isp,
+            "por_tipo": [{"tipo_iva_bp": k, "base_cent": v[0], "cuota_cent": v[1]}
+                         for k, v in sorted(por_tipo.items())]}
 
 
 def _gastos(conn: sqlite3.Connection, d: str, h: str) -> dict:
@@ -286,7 +308,7 @@ def _cuentas(ventas: dict, gastos: dict) -> dict:
     # Sin derecho a deducir (exenta) el IVA soportado es más coste; en la mixta, la parte no deducible la decide
     # la prorrata: se cuenta todo como deducible solo en el resultado de IVA «sin prorrata», y se avisa.
     gastos_sin_iva = gastos["base_cent"] + (gastos["cuota_cent"] if situacion == "exenta" else 0)
-    ingresos = ventas["base_cent"] + ventas["exento_cent"]
+    ingresos = ventas["base_cent"] + ventas["exento_cent"] + ventas.get("inversion_sp_cent", 0)
     return {
         "situacion_iva": situacion,
         "iva_repercutido_cent": ventas["cuota_cent"],
@@ -322,7 +344,8 @@ def resumen_trimestre(conn: sqlite3.Connection, anio: int, t: int) -> dict:
         "aviso": AVISOS[cuentas["situacion_iva"]],
         "acumulado": {"desde": ini_anio, "hasta": h, "ingresos_cent": acumulado["ingresos_cent"],
                       "gastos_cent": acumulado["gastos_cent"], "diferencia_cent": acumulado["diferencia_cent"]},
-        "nota": "Orientativo: revisar con la gestoría. Las ventas salen de la caja (tickets no anulados) y los "
+        "nota": "Orientativo: revisar con la gestoría. Las ventas salen de la caja (tickets no anulados) y de las "
+                "facturas de las certificaciones de obra, si las hay, y los "
                 "gastos de los apuntados aquí. No incluye el pago fraccionado (modelo 130) ni el Impuesto sobre "
                 "Sociedades.",
     }
@@ -335,6 +358,7 @@ def resumen_csv(conn: sqlite3.Connection, anio: int, t: int) -> str:
     w.writerow([f"Resumen orientativo del {t}.º trimestre de {anio} (revisar con la gestoría)", ""])
     for etiqueta, v in (("Ventas con IVA (base)", r["ventas"]["base_cent"]),
                         ("IVA repercutido", r["iva_repercutido_cent"]),
+                        ("Con inversión del sujeto pasivo (base, sin cuota)", r["ventas"]["inversion_sp_cent"]),
                         ("Ventas exentas", r["ventas"]["exento_cent"]),
                         ("Gastos (base)", r["gastos"]["base_cent"]), ("IVA soportado", r["iva_soportado_cent"]),
                         ("IVA deducible (orientativo)", r["iva_deducible_cent"]),

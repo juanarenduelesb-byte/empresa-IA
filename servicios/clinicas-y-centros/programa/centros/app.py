@@ -2014,6 +2014,15 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             recuento[cita["estado_visible"]] += 1
             if cita["estado_visible"] == estado or (estado is None and cita["estado"] != "anulada"):
                 visibles.append(cita)
+        if es_jefe_obra(s):
+            # R11 (F3 de la auditoría R10): el jefe de obra ve sus visitas con el cliente y el teléfono (llama antes de
+            # ir) y sin precio; las de los demás, solo que hay una cita a esa hora, sin quién ni su teléfono.
+            for cita in visibles:
+                cita.pop("precio_cent", None)
+                if cita["persona_id"] != s.persona_id:
+                    for clave in ("telefono", "avisos", "notas", "alertas"):
+                        cita.pop(clave, None)
+                    cita["cliente"] = "Cita"
         if es_limpieza(s):  # alojamientos (A1): Limpieza ve a qué hora y dónde, no quién es el huésped
             for cita in visibles:
                 for clave in ("precio_cent", "telefono", "avisos", "notas", "alertas"):
@@ -2085,7 +2094,14 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.get("/api/espera")
     def ver_espera(s: Ses, conn: Conn):
+        if es_jefe_obra(s):  # R11 (F3 de la auditoría R10): la lista de espera es de la oficina, con sus teléfonos
+            return {"espera": []}
         return {"espera": espera.lista(conn, datetime.now().date().isoformat())}
+
+    def sin_jefe_obra(s: Sesion) -> None:
+        """R11 (F3): la lista de espera (clientes con su teléfono) la lleva la oficina, no el jefe de obra."""
+        if es_jefe_obra(s):
+            raise Prohibido("En la empresa de reformas, la lista de espera la llevan la oficina y el dueño.")
 
     def _animal_espera(conn: sqlite3.Connection, cliente_id: int, animal_id: int | None) -> int | None:
         """Veterinaria: la cita que sale de la lista de espera también es de un animal del cliente, de alta
@@ -2098,6 +2114,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.post("/api/espera", status_code=201)
     def apuntar_espera(datos: EsperaNueva, s: Ses, conn: Conn):
+        sin_jefe_obra(s)
         animal_id = _animal_espera(conn, datos.cliente_id, datos.animal_id)
         eid = espera.apuntar(conn, datos.cliente_id, datos.servicio_id, s.persona_id, datos.desde, datos.hasta,
                              datos.persona_id, datos.franja, datos.nota, animal_id=animal_id)
@@ -2110,11 +2127,13 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.post("/api/espera/{espera_id}/avisado")
     def espera_avisado(espera_id: int, s: Ses, conn: Conn):
+        sin_jefe_obra(s)
         espera.marcar_avisado(conn, espera_id)
         return {"ok": True}
 
     @app.post("/api/espera/{espera_id}/citar", status_code=201)
     def espera_citar(espera_id: int, datos: EsperaCita, s: Ses, conn: Conn):
+        sin_jefe_obra(s)
         apunte = conn.execute("SELECT cliente_id, animal_id FROM espera WHERE id = ?", (espera_id,)).fetchone()
         animal_id = None
         if apunte is not None:
@@ -2126,6 +2145,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.post("/api/espera/{espera_id}/quitar")
     def espera_quitar(espera_id: int, s: Ses, conn: Conn):
+        sin_jefe_obra(s)
         espera.quitar(conn, espera_id)
         return {"ok": True}
 
@@ -2268,8 +2288,18 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             # Reformas (R1): el jefe de obra no ve cobros ni caja (sí a quién visita: va a su casa).
             for clave in ("caja", "caja_anterior", "sin_cobrar", "sin_cobrar_anteriores"):
                 salida[clave] = None
+            # R11 (F3 de la auditoría R10): solo sus visitas (con el cliente y el teléfono, para llamar antes de ir) y
+            # sin los cumpleaños de los clientes; las citas del resto del equipo no son cosa suya.
+            salida["citas"] = [c for c in salida["citas"] if c["persona_id"] == s.persona_id]
             for c in salida["citas"]:
                 c.pop("precio_cent", None)
+            salida["total_citas"] = len(salida["citas"])
+            salida["atendidas"] = sum(1 for c in salida["citas"] if c["estado"] == "hecha")
+            salida["no_vinieron"] = sum(1 for c in salida["citas"] if c["estado"] == "no_vino")
+            salida["en_centro"] = [c for c in salida["en_centro"] if c["persona_id"] == s.persona_id]
+            salida["consentimientos_que_faltan"] = [c for c in salida["consentimientos_que_faltan"]
+                                                    if c["persona_id"] == s.persona_id]
+            salida["cumpleanos"] = []
         if perfil and ("ordenes" in perfil.modulos or "reservas" in perfil.modulos) and s.rol not in ROLES_GESTION:
             # El mecánico no ve importes ni cobros (T7): fuera la caja y lo que queda por cobrar. Limpieza en el
             # alojamiento (A1), igual: ni importes ni huéspedes.
@@ -2437,6 +2467,12 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             # presupuesto, resguardo ni factura desglosada (RD 1457/1986, arts. 14 y 15.1): va en la factura de la
             # orden. En la caja solo se venden productos (venta de mostrador) y no hay bonos.
             raise DatoNoValido("En el taller, los trabajos se cobran en la factura de su orden (art. 15.1). "
+                               "En la caja solo se venden productos.")
+        if p is not None and "obras" in p.modulos and any(ln.tipo != "producto" for ln in datos.lineas):
+            # R11 (F4 de la auditoría R10): en Reformas una obra se cobra por certificación, con su factura completa
+            # (`certificacion_obra.py`); la caja no vende visitas de la agenda ni bonos de sesiones. No hay norma que
+            # lo prohíba: es del producto, como el Taller (T16, F5). Si un cliente paga una visita, va con factura.
+            raise DatoNoValido("En la empresa de reformas, las obras se cobran por certificación, con su factura. "
                                "En la caja solo se venden productos.")
         lineas = [caja.Linea(**ln.model_dump()) for ln in datos.lineas]
         pagos = [caja.Pago(**p.model_dump()) for p in datos.pagos]

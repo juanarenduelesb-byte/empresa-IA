@@ -41,8 +41,8 @@ Cuando Juan dice «lanza la noche», Claude:
 | B | 10 | Taller III: siniestros, factura desglosada, avisos, informes y demo | Hecha (lanzada el 14/12; 5 de 5, T10 a T14, y L1 de Hostelería; TA9, TA12, TA13, TA14, TA16, TA4, TP1 y TP3 en ✔; **TA3 ◐** hasta que conteste el asesor y **TA5 ◐** como centros; [informe](../docs/informes/2026-12-14.md)) |
 | B | 11 | Auditoría del Taller hasta el ✔ | Hecha a medias (lanzada el 14/12; 2 de 2, T15 y T16; 16 fallos, los altos arreglados salvo F4 a medias; TA1 a TA16: 12 ✔, 4 ◐ (TA2, TA3, TA5, TA10), 0 ✘; TP2 y TP4 ◐, TP5 ✘ para los socios; [informe](../docs/informes/2026-12-14.md)) |
 | B | 12 | Reformas I: perfil, obras, banco de precios, presupuesto, certificaciones, partes y coste real (R1 a R5; [plan](#reformas-detallado-en-r0-el-14122026)) | Hecha (lanzada el 14/12; 6 de 6, R0 a R5, y un repaso; RE8, RE9, RE10 y RE12 ✔, RE11 y RE14 ◐ hasta el asesor; RE1 a RE7: 4 ✔, 0 ◐, 3 ✘ (IA y VERI*FACTU, de otras fases); [informe](../docs/informes/2026-12-15.md)) |
-| B | 13 y 14 | Reformas II (IVA, subcontratas, BC3 si se lee, «Hoy» y demo) y auditoría de Reformas | Lanzadas juntas el 15/12 |
-| B | 12 en adelante | Alojamientos (lanzado el 14/12 con A0 a A4) y Concesionario, en ese orden (D-051, aprobada; [lista](oficios/TERMINADO.md)) | Alojamientos detallado en A0 (noches 12, 15 y 16). **Noche 12 de Alojamientos hecha a medias** (4 de 5: A0, A2, A3 y A4 en el módulo; **A1 a medias**, el perfil espera a Juan, sin pantalla ni demo; SES.Hospedajes sin leer; AL1 a AL6: 0 ✔, 5 ◐, 1 ✘; [informe](../docs/informes/2026-12-15.md)). Concesionario a grandes rasgos |
+| B | 13 y 14 | Reformas II (IVA, subcontratas, BC3 si se lee, «Hoy» y demo) y auditoría de Reformas | Hechas (lanzadas juntas el 15/12; 6 de 6, R6 a R11; RE13 y RE7 ◐, RE15 ✘ sin la especificación FIEBDC-3; 14 fallos de auditoría, 9 arreglados del todo y 3 en parte; RE1 a RE15: 9 ✔, 3 ◐, 3 ✘; RP1 y RP4 ✔, RP2 y RP3 ◐, RP5 ✘; [informe](../docs/informes/2026-12-16.md)) |
+| B | 12 en adelante | Alojamientos (lanzado el 14/12 con A0 a A4) y Concesionario, en ese orden (D-051, aprobada; [lista](oficios/TERMINADO.md)) | Alojamientos detallado en A0 (noches 12, 15 y 16). **Noche 12 de Alojamientos hecha a medias** (4 de 5: A0, A2, A3 y A4 en el módulo; **A1 a medias**, el perfil espera a Juan, sin pantalla ni demo; SES.Hospedajes sin leer; AL1 a AL6: 0 ✔, 5 ◐, 1 ✘; [informe](../docs/informes/2026-12-15.md)); **terminada el 16/12** con A1 (perfil aprobado por Juan) y A5 (pantallas): AL1 a AL16: 6 ✔, 6 ◐, 4 ✘ ([informe](../docs/informes/2026-12-16.md)). Concesionario a grandes rasgos |
 | Hostelería | I a V (sin número) | Carta con alérgenos, APPCC, escandallo y compras, personal y sala, «Hoy» y auditoría ([plan](#fase-hostelería-planificada-el-13122026-h3-sin-lanzar); [lista](hosteleria/TERMINADO.md)) | D-054 aprobada; va la última de Oficios, después de Concesionario (Juan, 14/12); sin lanzar hasta que Juan lo diga |
 | C · Empresas y autónomos | — | Gestión, Facturas y Presupuestos ([lista](empresas-y-autonomos/TERMINADO.md)) | Cuando B esté en ✔ |
 | D · Complementos con IA | — | Recepcionista y Lectura IA ([lista](complementos-ia/TERMINADO.md)) | Cuando C esté en ✔ |
@@ -152,14 +152,14 @@ Reglas de estas noches, además de las comunes: cada requisito del RD 933/2021 (
 - **A3** importar .ics desde archivo con aviso de solape y sin duplicar, y exportar el calendario de cada unidad (**AL14**, **AL3** con lo que de verdad hace).
 - **A4** limpiezas por salida en el móvil (**AL15**, **AL4**), reseña pedida preparada (**AL5**), demo `--sector alojamientos` y estado real.
 
-#### Noche 15 · Alojamientos II: plazos, conservación y profundidad (unas 4 tandas; sin lanzar)
+#### Noche 15 · Alojamientos II: plazos, conservación y profundidad · lanzada el 18/12 (A6 a A9 de `docs/21`)
 - Lo que la noche 12 deje en ◐ de AL9 a AL11 y AL14.
 - **AL12** conservación de tres años con propuesta de borrado, y **AL13** datos del pago sin tarjeta completa, según lo que diga el abogado (pregunta 20 de `docs/21`).
 - **AL6** factura de la estancia con VERI*FACTU enchufado como en centros (◐ por lo mismo) y **AL16** el 10 % de los alquileres de 30 noches o menos (RDL 29/2026), propuesto y confirmado por el dueño.
 - **AL1** con el formato oficial **solo si alguien con acceso ha descargado la documentación del servicio web** (Pendiente de tu aprobación); si no, sigue ◐.
 - **AP1** «Hoy» de alojamientos y **AP3** demo rica con su `GUIA.md`.
 
-#### Noche 16 · Auditoría de Alojamientos (unas 2 tandas; sin lanzar)
+#### Noche 16 · Auditoría de Alojamientos · lanzada el 18/12 con la 15 (A10 y A11 de `docs/21`)
 - **AP2** llegada de una familia de cuatro medida y **AP4** recorrido de un día como dueño, recepción y limpieza, con capturas en 1440 y 820 y `AUDITORIA.md`, como el Taller (T15 y T16).
 - **AP5** (un dueño de apartamentos lo mira) queda para los socios. Antes conviene leer el RD 1312/2024 (Registro Único de Arrendamientos) y la norma turística de la comunidad del primer cliente.
 

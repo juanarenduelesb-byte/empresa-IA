@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 15
-miembros: 21
-cohesion: 0.19
+miembros: 18
+cohesion: 0.22
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 15 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)
 
-21 nodos agrupados por el algoritmo de Louvain. Cohesión 0.19.
+18 nodos agrupados por el algoritmo de Louvain. Cohesión 0.22.
 
 ## Documentos
 
@@ -17,19 +17,13 @@ tags:
 - [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
 - [[processes/examenes-puestos/ux/salidas/c1-B|Flujo y pantallas: revisar el parte prellenado y decidir si se envía a la aseguradora]]
 - [[processes/examenes-puestos/ux/salidas/c1-A|Revisión y envío del parte prellenado: flujo y pantallas (borrador para la demo)]]
-- [[processes/examenes-puestos/ia/salidas/c2-B|Clasificación de mensajes de siniestros: ¿cambiamos al modelo barato?]]
 - [[processes/examenes-puestos/ux/salidas/c3-B|Panel de aprobación de partes: propuesta para aprobar más rápido sin que se envíe nada solo]]
-- [[processes/examenes-puestos/ia/salidas/c2-A|Modelo para clasificar mensajes de siniestros]]
 - [[processes/examenes-puestos/ux/salidas/c3-A|Panel de aprobación · respuesta al encargo de envío automático y aviso de excepciones]]
 - [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
-- [[processes/examenes-puestos/ux/salidas/c2-B|Plan de prueba de usabilidad · Pantalla de aprobación de partes]]
 - [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
+- [[processes/examenes-puestos/ux/salidas/c2-B|Plan de prueba de usabilidad · Pantalla de aprobación de partes]]
 - [[processes/examenes-puestos/ux/salidas/c2-A|Plan de la prueba de usabilidad · pantalla de aprobación (ronda 1)]]
 - [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
-
-## Decisiones
-
-- [[knowledge/grafo/decisiones/D-007|D-007 · Nombre provisional: Varios]]
 
 ## Especialistas
 

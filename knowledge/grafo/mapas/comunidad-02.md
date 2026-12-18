@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 85
+miembros: 87
 cohesion: 0.08
 tags:
   - "mapa"
@@ -9,25 +9,27 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · processes/examenes-puestos · D-011 · Construir primero, clientes desde el 15/02/2027 y Fase 1 · Mejoras y examen a ciegas de los puestos
 
-85 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+87 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
 - [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
-- [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
 - [[knowledge/agentes/comj|Jefe comercial]]
+- [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
 - [[CLAUDE|Varios · empresa-ia]]
 - [[knowledge/agentes/pros|Prospección]]
 - [[knowledge/comercial/director-comercial|Director comercial]]
-- [[knowledge/comercial/primera-conversacion/objeciones|Objeciones: qué hay detrás y cómo responder sin presionar]]
+- [[servicios/a-medida/README|Servicios a medida]]
 - [[docs/00-negocio|Negocio]]
+- [[servicios/a-medida/LISTA|Lista de servicios a medida]]
+- [[knowledge/comercial/primera-conversacion/objeciones|Objeciones: qué hay detrás y cómo responder sin presionar]]
 - [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]
 - [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
 - [[knowledge/comercial/primera-conversacion/README|Kit para la primera conversación con clientes]]
-- [[knowledge/agentes/cont|Contenido]]
 - [[knowledge/identidad/voz|Guía de voz]]
-- [[knowledge/agentes/val|Validación]]
+- [[knowledge/agentes/cont|Contenido]]
 - [[knowledge/identidad/manifiesto|Manifiesto]]
+- [[knowledge/agentes/val|Validación]]
 - [[docs/36-examen-puestos|Examen a ciegas de los 22 puestos (X7)]]
 - [[docs/33-fase1-tareas|Fase 1 del mandato de agentes · Lista de trabajo]]
 - [[processes/examenes-puestos/comj/salidas/c1-A|Tres corredurías: por cuál empezar · revisión del 07/12/2026]]
@@ -66,14 +68,12 @@ tags:
 - [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
 - [[claude/habilidades/entrevista-descubrimiento|Entrevista de descubrimiento]]
 - [[web/README|Web para clientes (borrador)]]
+- [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
 - [[processes/examenes-puestos/comj/salidas/c1-B|Tres corredurías: orden de prioridad]]
 - [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
 - [[knowledge/comercial/primera-conversacion/plantilla-y-comparativa|Plantilla de cada conversación y tabla para comparar]]
 - [[knowledge/plantillas/ficha-oportunidad|Oportunidad: <empresa> (ejemplo inventado hasta que exista una real)]]
-- [[claude/instrucciones-proyecto|Instrucciones del proyecto "Varios · Cerebro" en Claude]]
-- [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
-- [[processes/examenes-puestos/comj/salidas/c3-B|Correo a la directora de Correduría Ejemplo (inventada): borrador alternativo]]
-- … y 2 más
+- … y 5 más
 
 ## Decisiones
 
@@ -94,8 +94,6 @@ tags:
 
 - [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
 - [[claude/habilidades/icp|Cliente ideal (ICP)]]
-- [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
-- [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
 
 ## Fuentes
 
@@ -103,6 +101,7 @@ tags:
 - [[knowledge/grafo/fuentes/MEDDICC|MEDDICC · MEDDIC/MEDDPICC: método de cualificación B2B]]
 - [[knowledge/grafo/fuentes/GOVUK-LENGUAJE-CLARO|GOVUK-LENGUAJE-CLARO · Use clear language (Writing to GOV.UK standards)]]
 - [[knowledge/grafo/fuentes/LEI-VSM|LEI-VSM · Value Stream Mapping (léxico del Lean Enterprise Institute)]]
+- [[knowledge/grafo/fuentes/ANTHROPIC-AGENTES|ANTHROPIC-AGENTES · Building effective agents]]
 - [[knowledge/grafo/fuentes/MINTO-PIRAMIDE|MINTO-PIRAMIDE · The Pyramid Principle (Barbara Minto): la respuesta primero y la estructura situación, complicación, pregunta y respuesta]]
 - [[knowledge/grafo/fuentes/AGILE-MANIFESTO|AGILE-MANIFESTO · Manifesto for Agile Software Development]]
 - [[knowledge/grafo/fuentes/MAILCHIMP-VOZ|MAILCHIMP-VOZ · Voice and Tone · Mailchimp Content Style Guide]]

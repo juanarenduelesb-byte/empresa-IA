@@ -12,6 +12,10 @@ Todo sale de lo que ya guarda el programa, sin tablas nuevas:
   vez (su primera cita hecha o su primer ticket cae dentro); recurrentes, el resto.
 - Bonos: vendidos en el periodo (sin los anulados) y sesiones gastadas.
 - Comparación con el periodo anterior de la misma duración.
+- Reformas (R11, F2 de la auditoría R10): una obra no se cobra en caja, se factura por certificación. «Facturado»
+  suma también las facturas de las certificaciones de obra por su fecha de expedición, con IVA (las de inversión del
+  sujeto pasivo, sin cuota: Ley 37/1992, art. 84.Uno.2.º f) y restando sus rectificativas. El ticket medio sigue
+  siendo solo de los tickets. En los demás perfiles no hay certificaciones y no cambia nada.
 
 Referencia (sin copiar textos ni diseño): los informes de resumen de ventas, de periodo y de clientes de Fresha
 (https://www.fresha.com/help-center/knowledge-base/reports/614-reporting-and-analytics-overview) y las
@@ -47,19 +51,39 @@ def _fechas(desde: str, hasta: str) -> tuple[date, date]:
     return d, h
 
 
+# R11 (F2): las facturas de las certificaciones de obra y sus rectificativas (Reformas).
+FACTURAS_OBRA = ("(f.id IN (SELECT factura_id FROM obra_certificacion)"
+                 " OR f.rectifica_id IN (SELECT factura_id FROM obra_certificacion))")
+
+
+def facturas_obra(conn: sqlite3.Connection, d: str, h: str) -> dict[str, tuple[int, int]]:
+    """Por día: total con IVA de las facturas de certificaciones de obra (las rectificativas restan) y cuántas
+    certificaciones se facturaron (sin contar las rectificativas)."""
+    return {f["dia"]: (f["total"], f["n"]) for f in conn.execute(
+        "SELECT substr(f.fecha, 1, 10) AS dia, SUM(f.total_cent) AS total, SUM(f.rectifica_id IS NULL) AS n"
+        f" FROM factura f WHERE {FACTURAS_OBRA} AND substr(f.fecha, 1, 10) BETWEEN ? AND ? GROUP BY dia",  # noqa: S608
+        (d, h))}
+
+
 def _totales(conn: sqlite3.Connection, d: str, h: str) -> dict:
+    obra = facturas_obra(conn, d, h)
+    obra_total, obra_n = sum(v[0] for v in obra.values()), sum(v[1] for v in obra.values())
     f = conn.execute(
         "SELECT COUNT(*) AS tickets, COALESCE(SUM(total_cent), 0) AS total,"
         " COALESCE(SUM(CASE WHEN total_cent > 0 THEN 1 END), 0) AS con_importe"
         " FROM ticket WHERE anulado = 0 AND substr(fecha, 1, 10) BETWEEN ? AND ?", (d, h)).fetchone()
-    return {"total_cent": f["total"], "tickets": f["con_importe"],
-            "ticket_medio_cent": (f["total"] + f["con_importe"] // 2) // f["con_importe"] if f["con_importe"] else 0}
+    return {"total_cent": f["total"] + obra_total, "tickets": f["con_importe"],
+            "ticket_medio_cent": (f["total"] + f["con_importe"] // 2) // f["con_importe"] if f["con_importe"] else 0,
+            "certificaciones": obra_n, "certificaciones_cent": obra_total}
 
 
 def _serie(conn: sqlite3.Connection, d: date, h: date) -> dict:
     por_dia = {f["dia"]: (f["total"], f["n"]) for f in conn.execute(
         "SELECT substr(fecha, 1, 10) AS dia, SUM(total_cent) AS total, SUM(total_cent > 0) AS n FROM ticket"
         " WHERE anulado = 0 AND substr(fecha, 1, 10) BETWEEN ? AND ? GROUP BY dia", (d.isoformat(), h.isoformat()))}
+    for dia, (total, _n) in facturas_obra(conn, d.isoformat(), h.isoformat()).items():  # R11 (F2)
+        t, n = por_dia.get(dia, (0, 0))
+        por_dia[dia] = (t + total, n)
     if (h - d).days < MAX_DIAS_POR_DIA:
         puntos = []
         dia = d
@@ -195,6 +219,8 @@ def resumen(conn: sqlite3.Connection, desde: str, hasta: str) -> dict:
     ant_d = ant_h - timedelta(days=dias - 1)
     tot = _totales(conn, di, hi)
     ant = _totales(conn, ant_d.isoformat(), ant_h.isoformat())
+    for clave in ("certificaciones", "certificaciones_cent"):  # R11: el periodo anterior, con lo de siempre
+        ant.pop(clave)
     ocupacion = _ocupacion(conn, d, h)
     abiertos = sum(o["minutos_abiertos"] for o in ocupacion)
     ocupados = sum(o["minutos_ocupados"] for o in ocupacion)

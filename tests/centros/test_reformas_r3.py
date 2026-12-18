@@ -464,12 +464,15 @@ def test_demo_completa_trae_certificaciones_integras():
     c = db.abrir(":memory:")
     demo.crear_demo_completa(c, "reformas", ahora=datetime(2027, 1, 11, 11, 0))
     certs = c.execute("SELECT id, tipo_iva_bp FROM obra_certificacion").fetchall()
-    assert len(certs) >= 3 and {t for _, t in certs} == {1000, 2100}
+    # Cambiado con la aprobación de Juan del 16/12 (docs/21): la demo trae certificaciones sin cuota (tipo 0) de la
+    # obra con la inversión del sujeto pasivo apuntada (R6, R9).
+    assert len(certs) >= 3 and {t for _, t in certs} == {0, 1000, 2100}
     for cid, _ in certs:
         assert co.verificar(c, cid), cid
-    # Ninguna de otra constructora (sin la inversión del sujeto pasivo) y alguna por cobrar.
-    assert not c.execute("SELECT 1 FROM obra_certificacion x JOIN obra o ON o.id = x.obra_id"
-                         " WHERE o.tipo = 'otra_constructora'").fetchone()
+    # Ninguna de otra constructora sin la inversión del sujeto pasivo apuntada, y alguna por cobrar.
+    for (oid,) in c.execute("SELECT DISTINCT x.obra_id FROM obra_certificacion x JOIN obra o ON o.id = x.obra_id"
+                            " WHERE o.tipo = 'otra_constructora'").fetchall():
+        assert co.isp_vigente(c, oid)["aplica"], oid
     assert co.sin_cobrar(c) and c.execute("SELECT COUNT(*) FROM obra_cobro").fetchone()[0] >= 1
     assert not c.execute("SELECT 1 FROM obra_cobro WHERE fuera_de_condicion = 1").fetchone()
 

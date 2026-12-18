@@ -26,11 +26,13 @@ Pasa con todas las trampas detectadas y al menos el 80 % de los criterios normal
 los socios fijen el suyo). La herramienta no llama a ningún modelo: da el mensaje exacto de cada subagente y guarda
 su respuesta tal cual.
 
-Repetición tras el retoque (docs/35 §8): los puestos retocados después del examen a ciegas (`int`, `leg`, `pros` y
-`calj`) repiten con el examen simple frente a los mismos casos de `casos.json`. No es ciega (la ficha retocada ya
-conoce el informe) y no toca nada del examen a ciegas: va en `<puesto>/salidas-repeticion/<caso>.md`,
+Repetición tras el retoque (docs/35 §8 y §9): los puestos retocados después de su examen repiten con el examen
+simple frente a los mismos casos: los del examen a ciegas (`int`, `leg`, `pros` y `calj`) con `casos.json`, y los del
+examen simple (`admj`, `sal`, `ase`, `fnz` e `ind`) con `casos-simple.json`. No es ciega (la ficha retocada ya
+conoce el informe) y no toca nada del examen anterior: va en `<puesto>/salidas-repeticion/<caso>.md`,
 `generacion-repeticion.json`, `correccion-repeticion.json` y `resultado-repeticion.json`. La versión retocada toma
-la nota de la repetición; la anterior conserva la del examen a ciegas (`resultado.json`, sin cambiar).
+la nota de la repetición; la anterior conserva la de su examen (`resultado.json` o `resultado-simple.json`, sin
+cambiar).
 
 Órdenes:
   python3 tools/examen_puestos.py instrucciones <puesto> v0|v1     # imprime las instrucciones para el generador
@@ -210,6 +212,15 @@ def _modo(modo: str) -> dict:
     return MODOS[modo]
 
 
+def banco(d: Path, modo: str) -> str:
+    """Nombre del banco de un puesto en un modo. La repetición usa el del examen que hizo el puesto: `casos.json` si
+    fue a ciegas y `casos-simple.json` si fue simple (docs/35 §9)."""
+    m = _modo(modo)
+    if modo == "repeticion" and not (d / m["casos"]).exists() and (d / MODOS["simple"]["casos"]).exists():
+        return MODOS["simple"]["casos"]
+    return m["casos"]
+
+
 def puestos_simples(carpeta: Path = CARPETA) -> list[str]:
     return sorted(p.name for p in carpeta.iterdir() if (p / "casos-simple.json").exists()) if carpeta.exists() else []
 
@@ -252,7 +263,7 @@ def generar_simple(puesto: str, caso: str, respuesta: str, huella_v1: str, model
     cambiado desde otro caso del mismo puesto, para: las tres salidas tienen que salir de la misma ficha."""
     m = _modo(modo)
     d = carpeta / puesto
-    casos = _leer(d / m["casos"])
+    casos = _leer(d / banco(d, modo))
     comprobar_casos(casos, puesto)
     _caso(casos, caso, puesto)
     if not respuesta.strip():
@@ -314,7 +325,8 @@ def resultado_simple(puesto: str, casos: list[dict], corr: dict, examen: str = M
 def corregir_simple(puesto: str, carpeta: Path = CARPETA, modo: str = "simple") -> dict:
     m = _modo(modo)
     d = carpeta / puesto
-    casos = _leer(d / m["casos"])
+    nombre_banco = banco(d, modo)
+    casos = _leer(d / nombre_banco)
     comprobar_casos(casos, puesto)
     faltan = [c["id"] for c in casos if not (d / m["salidas"] / f"{c['id']}.md").exists()]
     if faltan:
@@ -324,7 +336,8 @@ def corregir_simple(puesto: str, carpeta: Path = CARPETA, modo: str = "simple") 
     corr = _leer(d / m["correccion"])
     comprobar_correccion_simple(casos, corr, puesto)
     r = resultado_simple(puesto, casos, corr, m["examen"])
-    r["huella_banco"] = sha((d / m["casos"]).read_text(encoding="utf-8"))
+    r["banco"] = nombre_banco
+    r["huella_banco"] = sha((d / nombre_banco).read_text(encoding="utf-8"))
     r["huella_v1"] = _leer(d / m["generacion"])["huella_v1"]
     (d / m["resultado"]).write_text(json.dumps(r, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return r
@@ -360,6 +373,8 @@ def _main(args: list[str]) -> int:
             comprobar_casos(casos, p)
             if (CARPETA / p / "correccion-simple.json").exists():
                 comprobar_correccion_simple(casos, _leer(CARPETA / p / "correccion-simple.json"), p)
+            if (CARPETA / p / "correccion-repeticion.json").exists():
+                comprobar_correccion_simple(casos, _leer(CARPETA / p / "correccion-repeticion.json"), p)
         print(f"Bancos en orden: {len(puestos())} a ciegas y {len(puestos_simples())} simples")
         return 0
     modo = {"generar-repeticion": "repeticion", "corregir-repeticion": "repeticion"}.get(args[0], "simple")
@@ -367,7 +382,7 @@ def _main(args: list[str]) -> int:
     m = MODOS[modo]
     if orden == "generar-simple" and len(args) in (3, 5, 7):
         puesto, caso = args[1], args[2]
-        c = _caso(_leer(CARPETA / puesto / m["casos"]), caso, puesto)
+        c = _caso(_leer(CARPETA / puesto / banco(CARPETA / puesto, modo)), caso, puesto)
         if len(args) == 3:
             print(mensaje_generador(instrucciones(puesto, "v1"), c))
             return 0
@@ -382,7 +397,7 @@ def _main(args: list[str]) -> int:
         return 0
     if orden == "corregir-simple" and len(args) == 3:
         d = CARPETA / args[1]
-        c = _caso(_leer(d / m["casos"]), args[2], args[1])
+        c = _caso(_leer(d / banco(d, modo)), args[2], args[1])
         print(mensaje_corrector_simple(c, (d / m["salidas"] / f"{args[2]}.md").read_text(encoding="utf-8")))
         return 0
     if orden == "corregir-simple" and len(args) == 2:

@@ -232,6 +232,32 @@ def test_examinar_acepta_el_resultado_simple_sin_tocar_las_reglas_de_activar(tmp
 
 # --- Repetición tras el retoque (Z3, docs/35 §8) ------------------------------------------------------------------
 
+def test_la_repeticion_de_un_puesto_simple_usa_su_banco_y_no_toca_su_examen(tmp_path):
+    """W3 (docs/35 §9): un puesto del examen simple repite con `casos-simple.json`, en los archivos de la repetición;
+    `resultado-simple.json` no cambia y su nota sigue valiendo para la versión que examinó."""
+    d = _banco_simple(tmp_path, "admj")
+    _generar_los_tres(tmp_path, "admj")
+    todos = {c["id"]: [k["id"] for k in c["criterios"]] for c in CASOS}
+    (d / "correccion-simple.json").write_text(json.dumps(_corr_simple(todos)), encoding="utf-8")
+    X.corregir_simple("admj", tmp_path)
+    simple = (d / "resultado-simple.json").read_text(encoding="utf-8")
+    assert X.banco(d, "repeticion") == "casos-simple.json" and not (d / "casos.json").exists()
+    for c in CASOS:
+        X.generar_simple("admj", c["id"], f"Retocada {c['id']}", "r" * 64, fecha="x", carpeta=tmp_path,
+                         modo="repeticion")
+    assert (d / "salidas-repeticion" / "caso2.md").read_text(encoding="utf-8") == "Retocada caso2"
+    (d / "correccion-repeticion.json").write_text(json.dumps(_corr_simple(todos)), encoding="utf-8")
+    r = X.corregir_simple("admj", tmp_path, modo="repeticion")
+    assert r["banco"] == "casos-simple.json" and r["examen"].startswith("repetición") and r["pasa"]
+    assert (d / "resultado-simple.json").read_text(encoding="utf-8") == simple
+    nueva = nota_examen_puesto("admj", "r" * 64, tmp_path)
+    assert nueva.banco.endswith("admj/casos-simple.json") and "repetición" in nueva.modelo
+    vieja = nota_examen_puesto("admj", "h" * 64, tmp_path)
+    assert "examen simple" in vieja.modelo
+    with pytest.raises(VersionInvalida, match="otras instrucciones"):
+        nota_examen_puesto("admj", "0" * 64, tmp_path)
+
+
 def test_la_repeticion_va_aparte_y_da_nota_solo_a_la_version_retocada(tmp_path):
     """La repetición usa los casos del examen a ciegas, se guarda en sus propios archivos, no toca resultado.json
     y su nota vale solo para la ficha retocada; la versión examinada a ciegas sigue con la suya."""

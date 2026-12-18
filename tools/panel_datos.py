@@ -16,6 +16,7 @@ import datetime as dt
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -202,6 +203,14 @@ def arbol(raiz: Path) -> list[dict]:
              "sub": sub[k].most_common(12)} for k, v in c.most_common()]
 
 
+def modelo() -> dict:
+    """Cifras del modelo de Álvaro (tools/modelo_datos.py), sin nombres de empresas."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from modelo_datos import extraer
+
+    return extraer()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("salida")
@@ -220,6 +229,7 @@ def main() -> None:
         # Catálogo y diagnóstico enteros, para que la IA del panel los tenga como contexto.
         "catalogo": leer(RAIZ / "docs/37-catalogo-herramientas.md"),
         "diagnostico": leer(RAIZ / "docs/38-diagnostico-empresa.md"),
+        "modelo": modelo(),
         "hitos": [{"fecha": "2027-02-12", "texto": "Proceso de referencia listo con datos inventados (D-011)"},
                   {"fecha": "2027-02-15", "texto": "Primeros clientes, según el plan (D-011)"}],
     }

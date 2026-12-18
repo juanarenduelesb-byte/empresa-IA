@@ -35,7 +35,7 @@ Reformas y Alojamientos, como **perfiles del programa de centros** (igual que el
 
 ### Línea alojamientos · noches 15 (Alojamientos II) y 16 (auditoría), del 18 al 19/12 (las tandas «alojamientos» cogen de aquí)
 Plan en [PLAN-NOCHES.md](../servicios/PLAN-NOCHES.md) (noches 15 y 16) y lista en [oficios/TERMINADO.md](../servicios/oficios/TERMINADO.md). No se cambian pruebas de otros perfiles: si hace falta, se apunta en «Pendiente de tu aprobación». Cada norma con su artículo leído en el BOE y citado en código y prueba; SES.Hospedajes sigue sin documentación (AL1 ◐).
-- [ ] A6 · Conservación y pago (1 tanda): **AL12** conservación de tres años del parte con propuesta de borrado (nada se borra solo; RD 933/2021, leído) y **AL13** datos del pago sin tarjeta completa. Lo que dependa del abogado (pregunta 20), ◐ y dicho.
+- [~] (en curso, tanda alojamientos, 18/12 20:48) A6 · Conservación y pago (1 tanda): **AL12** conservación de tres años del parte con propuesta de borrado (nada se borra solo; RD 933/2021, leído) y **AL13** datos del pago sin tarjeta completa. Lo que dependa del abogado (pregunta 20), ◐ y dicho.
 - [ ] A7 · Factura e IVA (1 tanda): **AL6** factura de la estancia con VERI*FACTU enchufado como en centros (apagado, ◐) y **AL16** el tipo de IVA de los alquileres cortos según la norma vigente leída en el BOE (propuesto, lo confirma el dueño).
 - [ ] A8 · Firma y lo ◐ (1 tanda): **AL11** firma del parte en la tableta y lo que siga ◐ de AL9 a AL14 que no dependa de fuera.
 - [ ] A9 · «Hoy» y demo (1 tanda): **AP1** «Hoy» de alojamientos por rol y **AP3** demo rica con su `GUIA.md`.

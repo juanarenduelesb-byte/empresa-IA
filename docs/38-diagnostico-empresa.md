@@ -16,6 +16,7 @@ Para preparar el modelo de precios. Escrito por Claude con lo que hay en el repo
 |---|---|---|---|
 | Clientes e ingresos | 0 | Hecho | CLAUDE.md, informes |
 | Precios propios | Ninguno. La hoja de precio y caja tiene los parámetros vacíos a propósito | Hecho | `knowledge/administracion-finanzas/hojas/precio-y-caja.xlsx` |
+| Modelo de programas de Álvaro | BP a 24 meses de licencias de pago único con los precios del competidor; revisado y corregido el 18/12 (v4) | Hecho | [`negocio/finanzas/modelos/2026-12-06-seleccion-mercado-y-plan.md`](../negocio/finanzas/modelos/2026-12-06-seleccion-mercado-y-plan.md) |
 | Plazo para fijar precios | docs/00 decía «antes del 11/12/2026»: **vencido**. La hoja pone la tarifa de socio antes del 29/01/2027 | Hecho | docs/00, hoja «Parámetros» |
 | Forma jurídica | Propuesta: SL de dos socios, a hablar con el gestor antes del 08/01/2027 | Hecho | docs/27 |
 | Reparto entre socios | Pendiente de confirmar | Hecho | CLAUDE.md |

@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 6912 nodos: seccion 6015, documento 500, fuente 153, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11108 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 356 AMBIGUAS (para revisar).
+- 6922 nodos: seccion 6024, documento 501, fuente 153, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 11139 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 365 AMBIGUAS (para revisar).
 - 16 comunidades de temas.
 
 ## Nodos centrales
@@ -14,7 +14,7 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 Lo que más cosas conecta. Si cambia, cambia mucho.
 
 1. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 277 conexiones
-2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 243 conexiones
+2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 244 conexiones
 3. **Registro de decisiones** (`DECISIONS.md`) · 203 conexiones
 4. **Índice del conocimiento de Varios** (`knowledge/INDEX.md`) · 125 conexiones
 5. **Fase 1 del mandato de agentes · Informe de cierre** (`docs/34-fase1-informe.md`) · 102 conexiones
@@ -30,16 +30,16 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
-- **Registro de fuentes** · intermediación 0.128 · une la comunidad 0 con 1, 2, 3, 5, 6, 7
+- **Registro de fuentes** · intermediación 0.131 · une la comunidad 0 con 1, 2, 3, 5, 6, 7
 - **Trabajo nocturno de Claude** · intermediación 0.086 · une la comunidad 2 con 0, 1, 3, 5, 6, 7
 - **Registro de decisiones** · intermediación 0.058 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
-- **Habilidades de los agentes** · intermediación 0.04 · une la comunidad 1 con 0, 2, 3, 4, 5, 6
-- **L2 (puerta técnica)** · intermediación 0.015 · une la comunidad 13 con 0, 1, 2, 3, 5, 6
-- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.014 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
-- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.013 · une la comunidad 11 con 0, 1, 2, 3, 5, 7
+- **Habilidades de los agentes** · intermediación 0.039 · une la comunidad 1 con 0, 2, 3, 4, 5, 6
+- **L2 (puerta técnica)** · intermediación 0.016 · une la comunidad 13 con 0, 1, 2, 3, 5, 6
 - **Índice del conocimiento de Varios** · intermediación 0.013 · une la comunidad 9 con 0, 1, 2, 3, 5, 6
+- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.013 · une la comunidad 11 con 0, 1, 2, 3, 5, 7
+- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.013 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
 - **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.013 · une la comunidad 6 con 0, 2, 3, 5, 7, 8
-- **Estudios** · intermediación 0.009 · une la comunidad 15 con 0, 1, 2, 3, 5, 6
+- **Plataforma y operaciones** · intermediación 0.009 · une la comunidad 8 con 0, 1, 3, 4, 5, 9
 
 ## Conexiones sorprendentes
 
@@ -68,7 +68,7 @@ Cohesión 0.06 · 102 nodos: Habilidades de los agentes; Director financiero; Ex
 
 ### 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-Cohesión 0.15 · 95 nodos: Trabajo nocturno de Claude; Programa de Clínicas y centros; Lista de terminado: Oficios; Plan de noches: los 17 programas del catálogo, familia a familia; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Catálogo de herramientas de Varios; Informe de la mañana · 07/12/2026 (y 87 más)
+Cohesión 0.15 · 96 nodos: Trabajo nocturno de Claude; Programa de Clínicas y centros; Lista de terminado: Oficios; Plan de noches: los 17 programas del catálogo, familia a familia; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Catálogo de herramientas de Varios; Informe de la mañana · 07/12/2026 (y 88 más)
 
 ### 3 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
 
@@ -128,7 +128,7 @@ Cohesión 0.33 · 10 nodos: Estudios; Estudio de prospectos: automatización par
 - **Decisiones que no cita ninguna sección** (2): D-008, D-055
 - **Procesos sin especialista responsable** (0): ninguno
 - **Fuentes registradas que nadie cita** (0): ninguna
-- **Referencias rotas** (se citan pero no existen): D-044 ×25, P41 ×1, P42 ×1, P43 ×1, P83 ×1, P84 ×1, P87 ×1, P50 ×1
+- **Referencias rotas** (se citan pero no existen): D-044 ×26, P41 ×1, P42 ×1, P43 ×1, P83 ×1, P84 ×1, P87 ×1, P50 ×1
 - **Enlaces ambiguos** (un nombre de archivo con varios destinos): 20
   - `docs/34-fase1-informe.md` → `README.md`
   - `docs/34-fase1-informe.md` → `claude/habilidades/README.md`
@@ -146,7 +146,7 @@ Cohesión 0.33 · 10 nodos: Estudios; Estudio de prospectos: automatización par
 _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 
 - **¿Por qué «Registro de fuentes» conecta la comunidad 0 con las comunidades 1, 2, 3, 5?**
-  _Intermediación alta (0.128): es un puente entre temas._
+  _Intermediación alta (0.131): es un puente entre temas._
 - **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 2 con las comunidades 0, 1, 3, 5?**
   _Intermediación alta (0.086): es un puente entre temas._
 - **¿Por qué «Registro de decisiones» conecta la comunidad 3 con las comunidades 0, 1, 2, 5?**
@@ -163,7 +163,7 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
   _Tratan lo mismo (relación INFERIDA 0.85) pero no se citan._
 - **¿Siguen vigentes D-008, D-055? Ningún documento las cita.**
   _Decisiones que nadie menciona._
-- **¿Qué es D-044? Se menciona 25 veces pero no existe en el registro.**
+- **¿Qué es D-044? Se menciona 26 veces pero no existe en el registro.**
   _Referencia rota._
 - **¿Qué es P41? Se menciona 1 veces pero no existe en el registro.**
   _Referencia rota._

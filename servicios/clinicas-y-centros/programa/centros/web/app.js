@@ -6940,8 +6940,8 @@ async function pintaHoy() {
       h("button", { type: "button", class: "enlace", onclick: () => dialogoCobrarDeuda(x, pintaHoy) }, "Cobrar en recepción"),
       h("button", { type: "button", class: "enlace", onclick: () => abreFicha(x.cliente_id) }, "Ver ficha")))));
   for (const p of r.stock_bajo) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto ambar" }), h("div", {}, h("strong", {}, `Stock bajo: ${p.nombre}`), h("span", { class: "tenue" }, `Quedan ${p.stock} (mínimo ${p.stock_minimo})`))));
-  for (const c of r.taller || r.reformas ? [] : r.sin_cobrar || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar: ${c.cliente}`), h("button", { type: "button", class: "enlace", onclick: () => cobrarCita(c) }, `Cobrar ${euros(c.precio_cent)}`))));
-  for (const c of r.taller || r.reformas ? [] : r.sin_cobrar_anteriores || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar del ${fecha(c.dia).slice(0, 5)}: ${c.cliente}`),
+  for (const c of r.taller || r.reformas || r.alojamiento ? [] : r.sin_cobrar || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar: ${c.cliente}`), h("button", { type: "button", class: "enlace", onclick: () => cobrarCita(c) }, `Cobrar ${euros(c.precio_cent)}`))));
+  for (const c of r.taller || r.reformas || r.alojamiento ? [] : r.sin_cobrar_anteriores || []) avisos.push(h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Sin cobrar del ${fecha(c.dia).slice(0, 5)}: ${c.cliente}`),
     h("span", { class: "tenue" }, `${c.servicio} · ${euros(c.precio_cent)}`), h("button", { type: "button", class: "enlace", onclick: () => cobrarCita({ id: c.cita_id, cliente_id: c.cliente_id, cliente: c.cliente, servicio_id: c.servicio_id, servicio: c.servicio, precio_cent: c.precio_cent, inicio: c.inicio }) }, "Cobrar"))));
   if (r.copias && r.copias.aviso) avisos.unshift(h("div", { class: "aviso-hoy" }, h("span", { class: "punto ambar" }), h("div", {},
     h("strong", {}, r.copias.ultima ? `La última copia de seguridad es de ${haceCuanto(r.copias.dias)}` : "Todavía no hay ninguna copia de seguridad"),
@@ -6955,6 +6955,7 @@ async function pintaHoy() {
   }
   if (r.taller) return pintaHoyTaller(r, filas, avisos, kpi);
   if (r.reformas) return pintaHoyObras(r, filas, avisos, kpi);
+  if (r.alojamiento) return pintaHoyAlojamiento(r, filas, avisos, kpi);
   const pendientes = r.citas.filter((c) => c.estado === "pendiente" && !c.llego_en && c.inicio >= ya).length;
   const atrasadas = (r.sin_cobrar_anteriores || []).length;
   const porCobrar = [...r.sin_cobrar, ...(r.sin_cobrar_anteriores || [])];
@@ -6964,8 +6965,6 @@ async function pintaHoy() {
       h("div", { class: "acciones-cabecera" },
         h("button", { type: "button", class: "secundario", onclick: () => { estado.caja = []; estado.clienteCaja = null; estado.pestanaCaja = "cobrar"; muestra("caja"); } }, "Venta rápida"),
         h("button", { type: "button", onclick: () => dialogoCita({ inicio: `${hoyISO()}T${ya.slice(11, 13)}:00` }) }, "Nueva cita"))),
-    // Alojamientos (A5, AL10): lo que vence de las comunicaciones a Interior (art. 6.3), partes incompletos y solapes.
-    tieneModulo("reservas") && esGestion() ? bloqueAvisosAlojamiento(() => { if (estado.vista === "hoy") pintaHoy().catch((e) => avisa(e.message, true)); }) : null,
     h("div", { class: "kpis" },
       kpi("Citas de hoy", String(r.total_citas), `${plural(r.atendidas, "atendida", "atendidas")} · ${pendientes} por venir`, () => { estado.dia = r.dia; muestra("agenda"); }),
       // Sin cobros aún (de madrugada o antes de abrir), lo del último día con caja en vez de un «0 tickets» a secas.
@@ -7124,6 +7123,94 @@ function pintaHoyObras(r, filas, avisos, kpi) {
           filas.length ? h("div", { class: "lista-hoy" }, filas) : h("p", { class: "tenue" }, "Hoy no hay visitas en la agenda."))),
       h("aside", {}, certificar, cobrar, caja,
         h("section", { class: "tarjeta" }, h("h2", {}, "Avisos"), avisos.length ? avisos : h("p", { class: "tenue" }, "Todo en orden. No hay nada pendiente.")))));
+}
+
+// ---------- «Hoy» del alojamiento (A9, AP1) ----------
+// Llegadas y salidas de hoy por unidad, cómo está cada unidad, limpiezas por hacer, lo que hay que comunicar a Interior
+// (RD 933/2021, art. 6.3), partes incompletos (anexo I), firmas que faltan (art. 4.2), solapes con las plataformas,
+// ocupación y lo vendido del mes. El dueño, además, los partes que se proponen bloquear (art. 5.3). Limpieza ve la
+// unidad, no los viajeros: ni nombres, ni reservas, ni importes, ni partes (AL15). Nada se envía solo.
+function pintaHoyAlojamiento(r, filas, avisos, kpi) {
+  const t = r.alojamiento, gestion = t.con_huespedes;
+  const recarga = () => { if (estado.vista === "hoy") pintaHoy().catch((e) => avisa(e.message, true)); };
+  const irA = (sub) => () => { estado.subReservas = sub; muestra("reservas"); };
+  const horaDe = (x) => h("span", { class: "hora" }, x.hora);
+  const pastillaUnidad = (e) => e ? h("span", { class: `pastilla ${claseLimpieza(e)}` }, { lista: "Unidad lista", ocupada: "Aún ocupada", sucia: "Sin limpiar", limpiando: "Limpiando" }[e]) : null;
+  const filaLlegada = (x) => h("li", {}, h("button", { type: "button", class: "fila-coche-hoy fila-aloj-hoy", disabled: !gestion, onclick: gestion ? () => dialogoParte(x.reserva_id, recarga).catch((e) => avisa(e.message, true)) : null, "aria-label": `Llegada a ${x.unidad} a las ${x.hora}` },
+    horaDe(x),
+    h("span", { class: "datos-coche" }, h("strong", {}, x.unidad),
+      h("span", { class: "tenue pequeno" }, gestion ? [x.titular, x.numero, x.origen_texto, plural(x.personas, "persona", "personas"), plural(x.noches, "noche", "noches")].join(" · ") : `Preparar para ${plural(x.personas, "persona", "personas")}`),
+      gestion && x.faltan ? h("span", { class: "aviso-mini" }, `Al parte le faltan ${plural(x.faltan, "dato", "datos")} (el primero: ${x.primera_falta.texto}, ${x.primera_falta.inciso})`) : null),
+    h("span", { class: "avisos-coche" },
+      pastillaUnidad(x.unidad_estado),
+      gestion ? (x.faltan ? h("span", { class: "pastilla en" }, "Parte incompleto") : h("span", { class: "pastilla ok" }, "Parte completo")) : null,
+      gestion && x.firmas_pendientes ? h("span", { class: "pastilla aviso", title: "RD 933/2021, art. 4.2" }, `Faltan ${plural(x.firmas_pendientes, "firma", "firmas")}`) : null,
+      gestion && x.llegada_apuntada ? h("span", { class: "pastilla conf" }, "Han llegado") : null)));
+  const filaSalida = (x) => h("li", {}, h("button", { type: "button", class: "fila-coche-hoy fila-aloj-hoy", disabled: !(gestion || (x.limpieza && x.limpieza.id)),
+    onclick: gestion ? () => dialogoFichaReserva(x.reserva_id, recarga).catch((e) => avisa(e.message, true)) : x.limpieza && x.limpieza.id ? () => dialogoLimpieza(x.limpieza.id, recarga).catch((e) => avisa(e.message, true)) : null, "aria-label": `Salida de ${x.unidad} a las ${x.hora}` },
+    horaDe(x),
+    h("span", { class: "datos-coche" }, h("strong", {}, x.unidad),
+      h("span", { class: "tenue pequeno" }, gestion ? [x.titular, x.numero, x.origen_texto].join(" · ") : "Salida"),
+      x.limpieza && gestion ? h("span", { class: "tenue pequeno" }, `Limpieza: ${x.limpieza.persona || "sin asignar"}`) : null),
+    h("span", { class: "avisos-coche" },
+      x.limpieza ? h("span", { class: `pastilla ${claseLimpieza(x.limpieza.estado)}` }, `Limpieza ${x.limpieza.estado_texto.toLowerCase()}`) : null,
+      !gestion && x.limpieza && x.limpieza.mia ? h("span", { class: "pastilla conf" }, "Tuya") : null,
+      !gestion && x.limpieza && x.limpieza.libre ? h("span", { class: "pastilla gris" }, "Libre") : null,
+      gestion ? (x.factura ? h("span", { class: "pastilla ok" }, `Factura ${x.factura}`) : h("span", { class: "pastilla gris" }, "Sin factura")) : null)));
+  const llegadas = h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Llegadas de hoy"),
+    gestion ? h("button", { type: "button", class: "enlace", onclick: irA("calendario") }, "Ver el calendario") : null),
+    t.llegadas.length ? h("ul", { class: "lista-coches-hoy" }, t.llegadas.map(filaLlegada)) : h("p", { class: "tenue" }, "Hoy no llega nadie."),
+    gestion ? h("p", { class: "tenue pequeno" }, "Toca una llegada para abrir su parte: rellenar, firmar en la tablet (art. 4.2) y apuntar que han llegado (empieza el plazo de 24 horas del art. 6.3 b).") : null);
+  const salidas = h("section", { class: "tarjeta" }, h("h2", {}, "Salidas de hoy"),
+    t.salidas.length ? h("ul", { class: "lista-coches-hoy" }, t.salidas.map(filaSalida)) : h("p", { class: "tenue" }, "Hoy no sale nadie."));
+  const unidades = h("section", { class: "tarjeta" }, h("h2", {}, "Cómo están las unidades"),
+    h("ul", { class: "estado-unidades" }, t.unidades.map((u) => h("li", {}, h("strong", {}, u.unidad), " ", h("span", { class: `pastilla ${claseLimpieza(u.estado)}` }, u.estado_texto),
+      u.siguiente_llegada ? h("span", { class: "tenue pequeno bloque" }, `Siguiente llegada: ${u.siguiente_llegada.dia === r.dia ? "hoy" : fecha(u.siguiente_llegada.dia)} a las ${u.siguiente_llegada.hora}`) : null,
+      u.aviso ? h("span", { class: "pequeno bloque aviso-mini" }, u.aviso) : null))));
+  const limpiezas = h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, gestion ? "Limpiezas por hacer" : "Tus limpiezas de hoy"),
+    h("button", { type: "button", class: "enlace", onclick: () => muestra("limpiezas") }, gestion ? "Ver las de la semana" : "Ver la semana")),
+    t.limpiezas.length ? h("ul", { class: "lista-coches-hoy" }, t.limpiezas.map((l) => h("li", {}, h("button", { type: "button", class: `fila-coche-hoy fila-obra-hoy${l.llega_hoy ? " con-retraso" : ""}`, onclick: () => dialogoLimpieza(l.id, recarga).catch((e) => avisa(e.message, true)), "aria-label": `Limpieza de ${l.unidad}` },
+      h("span", { class: "datos-coche" }, h("strong", {}, l.unidad),
+        h("span", { class: "tenue pequeno" }, [l.dia < r.dia ? `atrasada, del ${fecha(l.dia).slice(0, 5)}` : null, l.sale_a_las ? `salen a las ${l.sale_a_las}` : null, gestion ? l.persona || "sin asignar" : l.persona_id ? null : "libre: puedes quedártela", `${l.hechos} de ${l.puntos.length} hechos`].filter(Boolean).join(" · ")),
+        l.siguiente_llegada && l.llega_hoy ? h("span", { class: "aviso-mini" }, `Llegan hoy a las ${l.siguiente_llegada.hora}${l.siguiente_llegada.personas ? ` · para ${plural(l.siguiente_llegada.personas, "persona", "personas")}` : ""}`) : null),
+      h("span", { class: "avisos-coche" }, h("span", { class: `pastilla ${claseLimpieza(l.estado)}` }, l.estado_texto))))))
+      : h("p", { class: "tenue" }, gestion ? "No queda ninguna limpieza para hoy." : "No tienes nada para hoy."));
+  const firmas = gestion && t.firmas.length ? h("section", { class: "tarjeta" }, h("h2", {}, "Firmas que faltan"),
+    h("ul", { class: "lista-visitas" }, t.firmas.map((x) => h("li", {}, h("button", { type: "button", class: "enlace", onclick: () => dialogoParte(x.reserva_id, recarga).catch((e) => avisa(e.message, true)) }, h("strong", {}, x.numero)), ` · ${plural(x.firmas, "viajero sin firmar", "viajeros sin firmar")}`))),
+    h("p", { class: "tenue pequeno" }, "Estancias de hoy con el parte completo y sin firmar: firma toda persona mayor de 14 años (RD 933/2021, art. 4.2).")) : null;
+  const sinFactura = gestion && t.sin_factura.length ? h("section", { class: "tarjeta" }, h("h2", {}, `Salidas de los últimos ${t.sin_factura_dias} días sin factura`),
+    h("ul", { class: "lista-coches-hoy" }, t.sin_factura.slice(0, 4).map((x) => h("li", {}, h("button", { type: "button", class: "fila-coche-hoy fila-obra-hoy", onclick: () => dialogoFacturaEstancia(x.reserva_id, recarga).catch((e) => avisa(e.message, true)), "aria-label": `Facturar ${x.numero}` },
+      h("span", { class: "datos-coche" }, h("strong", {}, `${euros(x.precio_cent)} · ${x.titular}`), h("span", { class: "tenue pequeno" }, `${x.numero} · ${x.unidad} · salió el ${fecha(x.salida).slice(0, 5)}`)),
+      h("span", { class: "avisos-coche" }, h("span", { class: "pastilla gris" }, "Sin factura")))))),
+    t.sin_factura.length > 4 ? h("p", { class: "pequeno" }, `Y ${plural(t.sin_factura.length - 4, "más", "más")}: ${euros(t.sin_factura.reduce((a, x) => a + x.precio_cent, 0))} en total, en ${plural(t.sin_factura.length, "estancia", "estancias")}. Se facturan en la ficha de cada reserva.`) : null,
+    h("p", { class: "tenue pequeno" }, "Es un recordatorio. Si la factura la emite otro (por ejemplo, la plataforma), lo dice tu asesor (pregunta 20.e).")) : null;
+  const otros = [];
+  if (t.conservacion) otros.push(h("li", {}, h("button", { type: "button", class: "enlace", onclick: irA("conservacion") }, h("strong", {}, `${plural(t.conservacion, "parte pasó", "partes pasaron")} su plazo de conservación`)), " · se propone bloquearlos; lo confirmas tú (RD 933/2021, art. 5.3)."));
+  if (gestion && t.resenas) otros.push(h("li", {}, h("button", { type: "button", class: "enlace", onclick: () => muestra("limpiezas") }, h("strong", {}, `${plural(t.resenas, "reseña preparada", "reseñas preparadas")}`)), " · se mandan a mano desde tu teléfono; el programa no envía nada."));
+  const m = t.mes, pct = m.noches_posibles ? Math.round(100 * m.noches_ocupadas / m.noches_posibles) : 0;
+  const nombreDelMes = MESES[Number(m.mes.slice(5, 7)) - 1];
+  const kpis = [
+    kpi("Llegadas hoy", String(t.llegadas.length), gestion ? (t.llegadas.filter((x) => x.faltan).length ? `${plural(t.llegadas.filter((x) => x.faltan).length, "con el parte incompleto", "con el parte incompleto")}` : t.llegadas.length ? "Partes completos" : "Nadie") : `${t.llegadas.reduce((a, x) => a + x.personas, 0)} personas`, gestion ? irA("calendario") : null),
+    kpi("Salidas hoy", String(t.salidas.length), `${plural(t.salidas.filter((x) => x.limpieza && x.limpieza.estado === "hecha").length, "limpia", "limpias")}`, () => muestra("limpiezas")),
+    gestion ? kpi("Partes a Interior", String(t.comunicar.vencidos + t.comunicar.pendientes), t.comunicar.vencidos ? `${plural(t.comunicar.vencidos, "vencido", "vencidos")} (art. 6.3)` : t.comunicar.pendientes ? "Dentro de las 24 horas" : "Al día", irA("calendario"))
+      : kpi("Limpiezas", String(t.limpiezas.length), t.limpiezas.some((l) => l.llega_hoy) ? "Alguna con llegada hoy" : "Para hoy", () => muestra("limpiezas")),
+    gestion ? kpi(`Ocupación de ${nombreDelMes}`, `${pct} %`, `${euros(m.vendido_cent)} vendidos · ${t.ocupadas_esta_noche} de ${t.total_unidades} esta noche`, irA("calendario"))
+      : kpi("Ocupadas esta noche", `${t.ocupadas_esta_noche} de ${t.total_unidades}`, `${t.unidades.filter((u) => u.estado === "lista").length} listas ahora`),
+  ];
+  pinta(
+    h("div", { class: "cabecera-vista" },
+      h("div", {}, h("h1", {}, `${saludo()}, ${estado.yo.nombre.split(" ")[0]}`), h("p", { class: "tenue" }, fechaLarga(r.dia))),
+      h("div", { class: "acciones-cabecera" },
+        gestion ? h("button", { type: "button", onclick: irA("calendario") }, "Ir a las reservas") : h("button", { type: "button", onclick: () => muestra("limpiezas") }, "Mis limpiezas"))),
+    // Alojamientos (A5, AL10): lo que vence de las comunicaciones a Interior (art. 6.3), partes incompletos y solapes.
+    tieneModulo("reservas") && esGestion() ? bloqueAvisosAlojamiento(recarga) : null,
+    h("div", { class: "kpis" }, kpis),
+    h("div", { class: "hoy" },
+      h("div", { class: "columna-hoy" }, llegadas, salidas, limpiezas,
+        gestion && filas.length ? h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Agenda de hoy"), h("button", { type: "button", class: "enlace", onclick: () => { estado.dia = r.dia; muestra("agenda"); } }, "Ver agenda completa")), h("div", { class: "lista-hoy" }, filas)) : null),
+      h("aside", {}, unidades, firmas, sinFactura,
+        h("section", { class: "tarjeta" }, h("h2", {}, "Avisos"), otros.length ? h("ul", { class: "lista-visitas" }, otros) : null, avisos.length ? avisos : null,
+          !otros.length && !avisos.length ? h("p", { class: "tenue" }, "Todo en orden. No hay nada pendiente.") : null))));
 }
 
 // ---------- clases (fit, F1: FT1 y FT2) ----------

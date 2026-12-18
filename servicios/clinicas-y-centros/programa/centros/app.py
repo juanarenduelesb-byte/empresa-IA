@@ -62,6 +62,7 @@ from . import (
     garantia_taller,
     gastos,
     historia,
+    hoy_alojamientos,
     hoy_obras,
     hoy_taller,
     importar,
@@ -2286,6 +2287,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         if perfil and "obras" in perfil.modulos and (dia is None or d == datetime.fromisoformat(_ahora()).date()):
             reformas = hoy_obras.resumen(conn, datetime.fromisoformat(_ahora()), con_importes=s.rol in ROLES_GESTION,
                                          persona_id=s.persona_id)
+        # Alojamientos (A9, AP1): llegadas y salidas de hoy por unidad, estado de las unidades, limpiezas, partes y
+        # firmas, ocupación y lo vendido del mes. Limpieza, sin viajeros ni importes (AL15).
+        alojamiento = None
+        if perfil and "reservas" in perfil.modulos and (dia is None or d == datetime.fromisoformat(_ahora()).date()):
+            alojamiento = hoy_alojamientos.resumen(conn, datetime.fromisoformat(_ahora()), s.rol, s.persona_id)
         salida = {
             "dia": di,
             "citas": citas,
@@ -2319,6 +2325,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             "recibos_devueltos": deudas,
             "taller": taller,
             "reformas": reformas,
+            "alojamiento": alojamiento,
         }
         if perfil and "obras" in perfil.modulos and s.rol not in ROLES_GESTION:
             # Reformas (R1): el jefe de obra no ve cobros ni caja (sí a quién visita: va a su casa).

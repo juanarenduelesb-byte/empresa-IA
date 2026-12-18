@@ -217,6 +217,9 @@ def main() -> None:
         "noche": noche(RAIZ), "decisiones": decisiones(RAIZ), "terminado": terminado(RAIZ),
         "informes": informes(RAIZ), "actividad": actividad(RAIZ), "arbol": arbol(RAIZ),
         "calendario": json.loads(leer(a.calendario)) if a.calendario else [],
+        # Catálogo y diagnóstico enteros, para que la IA del panel los tenga como contexto.
+        "catalogo": leer(RAIZ / "docs/37-catalogo-herramientas.md"),
+        "diagnostico": leer(RAIZ / "docs/38-diagnostico-empresa.md"),
         "hitos": [{"fecha": "2027-02-12", "texto": "Proceso de referencia listo con datos inventados (D-011)"},
                   {"fecha": "2027-02-15", "texto": "Primeros clientes, según el plan (D-011)"}],
     }

@@ -1,0 +1,326 @@
+# Catálogo de herramientas de Varios
+
+Qué hace cada programa y servicio que ha construido o planificado la oficina, con su estado real según las listas de terminado (`servicios/*/TERMINADO.md`) a 18/12/2026, antes de la noche del 18 al 19. Para preparar precios: el precio del competidor es **lo que él publica** (Saasophy, pago único más IVA, leído el 03/12/2026, [análisis](../servicios/00-analisis-competidor.md)); **Varios no tiene ningún precio propio todavía**.
+
+Estados: ✔ hecho con prueba · ◐ a medias (casi siempre por algo de fuera: VERI*FACTU, asesor, abogado) · ✘ sin hacer.
+
+## Resumen
+
+| Familia | Programa | Qué es, en una línea | Hecho | Precio del competidor |
+|---|---|---|---|---|
+| Clínicas y centros | Común a los ocho | Base común de los ocho centros: agenda, fichas, caja, facturas, bonos, stock, avisos, informes y copias | 22 de 23 (+1 a medias) | — |
+| Clínicas y centros | Listón de producto | Calidad común a los ocho: pantalla «Hoy», búsqueda global, estados cuidados, demo rica | 4 de 5 (+1 a medias) | — |
+| Clínicas y centros | Peluquería | Peluquerías y barberías: fórmulas de color, caja táctil, comisiones | 5 de 6 (+1 a medias) | 790 € |
+| Clínicas y centros | Estética | Estética y medicina estética: cabinas, fotos antes y después, bonos, consentimientos | 5 de 6 (+1 a medias) | 1.190 € |
+| Clínicas y centros | Dental | Clínicas dentales: odontograma, plan de tratamiento a presupuesto, facturación exenta | 6 de 7 (+1 a medias) | 1.690 € |
+| Clínicas y centros | Fisio | Fisioterapia: escala de dolor, planes de ejercicios, bonos, punción seca | 5 de 6 (+1 a medias) | 1.290 € |
+| Clínicas y centros | Psicología | Psicología: notas confidenciales, videollamada, tareas, consentimientos de menores | 4 de 5 (+1 a medias) | 990 € |
+| Clínicas y centros | Nutrición | Nutrición: mediciones con gráfica, planes de dieta, consulta online | 3 de 4 (+1 a medias) | 890 € |
+| Clínicas y centros | Veterinaria | Veterinarias: animales con su cartilla de vacunas, quirófano, pienso | 3 de 4 (+1 a medias) | 1.490 € |
+| Clínicas y centros | Fit | Gimnasios y estudios: clases con plazas, reservas de socios, cuotas con remesa SEPA | 3 de 5 (+2 a medias) | 1.190 € |
+| Oficios | Reformas | Empresas de reformas: banco de precios, presupuesto por capítulos, certificaciones, partes, coste real | 12 de 20 (+4 a medias) | 990 € |
+| Oficios | Concesionario | Compraventa de coches en subastas: puja máxima, stock, factura REBU | 0 de 6 | 1.490 € |
+| Oficios | Alojamientos | Apartamentos turísticos y casas rurales: reservas, parte de viajeros, calendarios, limpiezas | 6 de 21 (+7 a medias) | 790 € |
+| Oficios | Taller | Talleres mecánicos: órdenes, presupuesto legal, averías ocultas, garantía, recambios, mecánico | 14 de 21 (+6 a medias) | 1.490 € |
+| Empresas y autónomos | Gestión | Autónomos y pymes: facturas, gastos e impuestos (303, 130, 111) | 0 de 5 | 650 € |
+| Empresas y autónomos | Facturas | Facturas de proveedor leídas con IA | 0 de 4 | 450 € |
+| Empresas y autónomos | Presupuestos | Presupuestos con IA a partir de la descripción | 0 de 3 | 350 € |
+| Complementos con IA | Recepcionista | Contesta el teléfono 24 horas con voz y da citas | 0 de 5 | 690 € |
+| Complementos con IA | Lectura IA | Complemento de Gestión: rellena gastos desde el PDF | 0 de 4 | 190 € |
+| Hostelería | Hostelería (5 módulos) | Restaurantes y bares: carta con alérgenos, escandallo, APPCC, turnos, sala | 0 de 28 | — |
+
+Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Reformas y Alojamientos son perfiles del mismo programa (D-051). El competidor también vende un solo instalador para los ocho centros.
+
+## Qué hace cada programa, punto por punto
+
+### Clínicas y centros
+
+**Común a los ocho**
+
+- ✔ Primer arranque en menos de 3 minutos: sector, datos del centro, equipo con PIN, horario y salas
+- ✔ Entrar con PIN por persona; bloqueo tras fallos; cierre por inactividad
+- ✔ Roles: dirección, recepción, profesional, con permisos por pantalla y API
+- ✔ Agenda de día y de semana por profesional y por sala, sin dobles citas, buscar hueco, arrastrar y mover con botones
+- ✔ Estados de la cita: pendiente, confirmada, llegó, hecha, no vino, anulada; color y filtro
+- ✔ Lista de espera que propone a quién avisar cuando se libera un hueco
+- ✔ Recordatorio por correo la víspera y enlace de WhatsApp «con un toque» (el mensaje se abre listo en WhatsApp; nada se envía solo)
+- ✔ Avisos automáticos con interruptor: cumpleaños, clientes que llevan tiempo sin venir, reseña en Google, facturas sin cobrar
+- ✔ Fichas de cliente con búsqueda rápida, alergias y avisos visibles en la agenda, fotos y documentos, historial
+- ✔ Consentimientos firmados con el dedo en la tablet; PDF con firma, fecha y hora en la ficha
+- ✔ Bonos de sesiones: vender, gastar, ver lo que queda
+- ✔ Caja: cobrar servicios y productos, varias formas de pago, ticket o factura, anular, cierre del día con descuadre
+- ✔ Facturación: series, simplificada y completa, rectificativa, exención por servicio, libro para la gestoría
+- ◐ VERI*FACTU: huella encadenada, QR en el ticket y la factura, envío con el certificado del cliente
+- ✔ Gastos e impuestos del centro (gastos por categoría, IVA trimestral orientativo)
+- ✔ Productos y stock con mínimo y aviso; ventas que descuentan
+- ✔ Comisiones del equipo por servicios y producto, en pantalla
+- ✔ Gestión desde la pantalla: equipo, servicios y precios, horario y festivos, salas, plantillas
+- ✔ Informes: facturación por profesional y servicio, ocupación, clientes nuevos
+- ✔ Copias cada noche a una carpeta, 30 días, restaurar
+- ✔ Tablets y móviles por la wifi con QR para entrar
+- ✔ Importar clientes desde Excel o CSV; exportar todo
+- ✔ Estilo de ESTILO.md en todas las pantallas, en ordenador y tablet
+
+**Listón de producto**
+
+- ✔ Pantalla «Hoy» al entrar: citas del día, llegadas, pendiente de cobrar, avisos y caja
+- ✔ Búsqueda global de clientes desde cualquier pantalla y atajos de teclado en recepción
+- ✔ Confirmaciones, estados de carga, vacío y error cuidados; confirmar o deshacer antes de borrar o anular
+- ✔ Datos de demostración ricos e inventados (semanas de citas, historial, bonos, tickets, facturas)
+- ◐ Revisión «¿parece un producto de 10.000 €?» con capturas en ordenador y tablet: quien paga 2.000 € siente que se lleva una ganga
+
+**Peluquería** · competidor: 790 €
+
+- ✔ Agenda con recordatorios, felicitaciones y reseñas en Google automáticas (N7, N8)
+- ✔ Ficha técnica con la fórmula de color de cada visita, comparable con las anteriores
+- ✔ Caja rápida táctil con servicios, productos y bonos a un toque
+- ✔ Stock de producto con aviso de mínimo
+- ✔ Comisiones del equipo en pantalla
+- ◐ Facturación con VERI*FACTU e impuestos (N13 a N15)
+
+**Estética** · competidor: 1.190 €
+
+- ✔ Agenda por profesional y por cabina, con recordatorios y reseñas
+- ✔ Ficha con datos de salud (contraindicaciones), notas de cada sesión y fotos antes y después comparables lado a lado
+- ✔ Bonos de sesiones
+- ✔ Venta de productos con stock y comisiones del equipo
+- ✔ Consentimientos firmados en la tablet (láser, peeling, micropigmentación)
+- ◐ Facturación con VERI*FACTU e impuestos
+
+**Dental** · competidor: 1.690 €
+
+- ✔ Agenda por doctor y por gabinete, sin dobles citas, recordatorios por correo y WhatsApp
+- ✔ Historia clínica y odontograma visual por pieza y cara, con historial
+- ✔ Plan de tratamiento que pasa a presupuesto con un clic; lo hecho y lo pendiente en la ficha
+- ✔ Presupuesto en PDF para el paciente y firma de aceptación
+- ✔ Consentimientos firmados en la tablet y fotos clínicas
+- ◐ Caja, facturación exenta de IVA y VERI*FACTU, gastos, impuestos y correo
+- ✔ Avisos de alergias y anticoagulantes en la cita
+
+**Fisio** · competidor: 1.290 €
+
+- ✔ Agenda por fisioterapeuta y por box con recordatorios
+- ✔ Historia clínica con escala de dolor y su evolución en gráfica
+- ✔ Planes de ejercicios para enviar por WhatsApp o en PDF
+- ✔ Bonos de sesiones
+- ✔ Consentimientos, también de punción seca, en la tablet
+- ◐ Facturación exenta con VERI*FACTU
+
+**Psicología** · competidor: 990 €
+
+- ✔ Notas de sesión confidenciales: solo las ve quien las escribe, ni la dirección
+- ✔ Sesiones online por videollamada con un clic (enlace configurable)
+- ✔ Tareas para el paciente por WhatsApp o en PDF, y bonos
+- ✔ Consentimientos de menores (dos progenitores) y de terapia online
+- ◐ Facturación exenta con VERI*FACTU
+
+**Nutrición** · competidor: 890 €
+
+- ✔ Mediciones (peso, grasa, músculo, perímetros) con gráfica e IMC
+- ✔ Planes de dieta y menús por WhatsApp o en PDF
+- ✔ Consultas online por videollamada y bonos de revisiones
+- ◐ Agenda con recordatorios y facturación exenta con VERI*FACTU
+
+**Veterinaria** · competidor: 1.490 €
+
+- ✔ Clientes con sus animales: especie, raza, chip, peso e historia
+- ✔ Cartilla de vacunas con aviso por WhatsApp cuando toca
+- ✔ Agenda por veterinario y quirófano; autorizaciones de cirugía en la tablet
+- ◐ Caja con pienso y antiparasitarios, stock y VERI*FACTU (con IVA)
+
+**Fit** · competidor: 1.190 €
+
+- ✔ Horario de clases con plazas, reservas, lista de espera y asistencia
+- ✔ Reserva online de clases para los socios
+- ◐ Cuotas mensuales con factura y remesa SEPA (fichero para el banco)
+- ✔ Recibos devueltos, tarifas y entrenamientos personales
+- ◐ VERI*FACTU
+
+### Oficios
+
+**Reformas** · competidor: 990 €
+
+- ✘ Presupuesto con IA: describes la obra y monta capítulos, partidas y mediciones con tus precios
+- ✔ Certificaciones a origen que generan su factura, con IVA del 10 % en vivienda cuando corresponde (cuándo corresponde: RE11)
+- ✔ Partes de trabajo con fotos y firma del cliente, y pedidos a proveedores
+- ✔ Coste real de cada obra frente a lo presupuestado
+- ✔ Avisos de cobro automáticos
+- ✘ Lectura con IA de las facturas de proveedores
+- ◐ Facturación con VERI*FACTU
+- ✔ Banco de precios propio
+- ✔ Presupuesto a mano por capítulos, partidas y mediciones (largo, ancho, alto y unidades por línea de medición) desde el banco, con totales por capítulo, aceptaci
+- ✔ Obras con cliente, dirección, tipo (vivienda particular, comunidad, vivienda alquilada como habitual, local, obra para otra constructora), estado y fechas (inic
+- ◐ IVA de cada obra comprobado con la ley
+- ✔ Factura de obra con lo que pide el Reglamento
+- ◐ Inversión del sujeto pasivo cuando la empresa trabaja como subcontratista de otra en una construcción o rehabilitación
+- ✔ Subcontratas por obra: quién hace qué partida, su presupuesto y sus facturas, que cuentan en el coste real (RE4)
+- ✘ Importar y exportar BC3 (FIEBDC-3), el formato con el que se pasan presupuestos y bancos de precios entre programas
+- ✔ Pantalla «Hoy» de la empresa de reformas
+- ◐ Presupuesto de una reforma de baño (unas 20 partidas en 5 capítulos) desde el banco de precios, aceptado y firmado, medido en la prueba de extremo a extremo en 
+- ✔ Demo rica e inventada
+- ✔ Recorrido de un día entero como dueño, jefe de obra y oficina, con capturas en 1440 y 820
+- ✘ Revisión «¿parece un producto de 10.000 €?» por una persona, mejor un dueño de una empresa de reformas
+
+**Concesionario** · competidor: 1.490 €
+
+- ✘ Mesa de compra: puja máxima y margen neto de cada lote (transporte, puesta a punto, gestoría, garantía e impuestos)
+- ✘ Los lotes entran solos desde los correos de las subastas o con un clic desde el navegador
+- ✘ Avisos por correo, Telegram o WhatsApp de los coches que encajan con tus reglas
+- ✘ Stock y gastos por coche
+- ✘ Factura en régimen especial de bienes usados (REBU) con VERI*FACTU
+- ✘ Aprende de las ventas reales para afinar la puja
+
+**Alojamientos** · competidor: 790 €
+
+- ◐ Parte de viajeros que se envía solo al Ministerio del Interior (SES.Hospedajes) y comprueba que lo aceptan
+- ◐ DNI o pasaporte leído con una foto; aviso si falta algún dato antes del check-in
+- ◐ Las reservas de Airbnb, Booking y Vrbo entran solas en el calendario
+- ✔ Limpiezas con cada salida
+- ◐ Reseña pedida sola
+- ✘ Factura con VERI*FACTU
+- ✔ Alojamiento y unidades
+- ✔ Reservas a mano sin solapes
+- ✔ Ficha de cada viajero con el anexo I (A.3 o B.3 según el alojamiento) y «falta para el parte» calculado del anexo, con el inciso citado; menores de 14 sin firma
+- ✔ Los dos plazos de 24 horas del art
+- ✘ Firma del parte en la tablet por cada viajero de 14 años o más (reutiliza la firma de los consentimientos)
+- ✘ Conservación de tres años desde la salida y propuesta de borrado pasado el plazo (lo confirma el dueño); el no profesional, según el abogado
+- ◐ Datos del pago del anexo I A.4.d (tipo, titular, fecha) sin guardar el número completo de la tarjeta hasta que lo diga el abogado
+- ◐ Exportar el calendario propio en .ics por unidad (para pegarlo en Airbnb, Booking o Vrbo) e importar el suyo desde archivo, con aviso de solape y sin duplicar a
+- ✔ Limpieza por salida con checklist y fotos, asignada a una persona de limpieza que la ve en el móvil sin datos de los viajeros ni importes, y estado de la unidad
+- ✘ IVA de cada reserva con la ley
+- ✘ Pantalla «Hoy»
+- ✘ Llegada de una familia de cuatro (dos menores, uno de menos de 14) con los cuatro partes completos y firmados, medida en la tablet (objetivo de partida, hipótes
+- ◐ Demo rica e inventada
+- ✘ Recorrido de un día como dueño, recepción y limpieza, con capturas en 1440 y 820
+- ✘ Revisión «¿parece un producto de 10.000 €?» por una persona, mejor un dueño de apartamentos turísticos
+
+**Taller** · competidor: 1.490 €
+
+- ✔ Órdenes de reparación con tablero de estados y fotos
+- ◐ Recepción del coche en la tablet con firma del cliente
+- ◐ Siniestros y peritaciones: factura a la aseguradora y franquicia al cliente
+- ✔ Avisos solos por correo: ITV, revisión, coche listo y facturas sin cobrar
+- ◐ Facturación con VERI*FACTU
+- ✔ Presupuesto previo escrito con todo lo que pide la ley (NIF y domicilio del taller, cliente, marca, modelo, matrícula y kilómetros, reparaciones con precio desg
+- ✔ Resguardo de depósito al dejar el coche (para presupuesto o para reparación), con su contenido legal; si hay presupuesto firmado por los dos, hace de resguardo
+- ✔ Aceptación por partes
+- ✔ Averías ocultas
+- ◐ Ficha del vehículo por matrícula o bastidor
+- ✔ Inspección en la recepción con plantilla propia del taller (lista de puntos con «bien», «vigilar» o «cambiar»), fotos de los daños que ya trae, nivel de combust
+- ✔ Factura desglosada como pide la ley
+- ✔ Garantía de cada reparación
+- ✔ Recambios
+- ✔ Tablero del mecánico en la tablet
+- ✔ Estancia
+- ✔ Pantalla «Hoy» del taller
+- ◐ Recepción de un coche (cliente nuevo, inspección, fotos, presupuesto y firma) en menos de 5 minutos en la tablet, medido en la prueba de extremo a extremo
+- ✔ Demo rica e inventada
+- ◐ Recorrido de un día entero como recepción, jefe de taller y mecánico, con capturas en 1440 y 820
+- ✘ Revisión «¿parece un producto de 10.000 €?» por una persona, mejor un dueño de taller
+
+### Empresas y autónomos
+
+**Gestión** · competidor: 650 €
+
+- ✘ Facturas con varios tipos de IVA, retención de IRPF y VERI*FACTU
+- ✘ Presupuestos con seguimiento automático y facturas periódicas que se emiten solas
+- ✘ Las facturas de proveedores que llegan por correo se registran solas
+- ✘ Avisos de cobro automáticos
+- ✘ IVA (303), IRPF (130) y retenciones (111) calculados, y libros para la gestoría
+
+**Facturas** · competidor: 450 €
+
+- ✘ Arrastrar PDF o fotos y la IA saca proveedor, NIF, fecha, base, IVA, IRPF y total
+- ✘ Comprueba que los importes cuadran
+- ✘ Envío a un programa contable (el competidor lo sube a Holded con el PDF)
+- ✘ Carpeta vigilada: lo que se guarda ahí se lee solo
+
+**Presupuestos** · competidor: 350 €
+
+- ✘ Describes el trabajo y la IA prepara el presupuesto con tus tarifas
+- ✘ PDF con tu logo listo para enviar
+- ✘ Seguimiento: avisa de los que esperan respuesta y se recuerdan con un clic
+
+### Complementos con IA
+
+**Recepcionista** · competidor: 690 €
+
+- ✘ Contesta con voz natural en español a cualquier hora (y dice que es una IA)
+- ✘ Da, cambia y anula citas en la agenda, y recibe reservas online 24 horas
+- ✘ En talleres, dice a cada cliente cómo va su coche
+- ✘ Toma recados y pasa la llamada a una persona cuando hace falta
+- ✘ Complemento de cualquier programa de centros, de Taller o de Reformas
+
+**Lectura IA** · competidor: 190 €
+
+- ✘ Adjuntar el PDF o la foto de la factura del proveedor
+- ✘ Proveedor, NIF, número, fechas, IVA, retención y total, rellenos solos
+- ✘ Comprueba que los importes cuadran
+- ✘ Con la clave de IA del propio cliente (el competidor dice unos 2 céntimos por factura)
+
+### Hostelería
+
+**Carta y alérgenos**
+
+- ✘ Ingredientes con sus alérgenos marcados a mano contra los 14 puntos del anexo II del Reglamento 1169/2011, con su nombre del anexo y sus excepciones como nota (
+- ✘ Platos con su receta (escandallo, HO7)
+- ✘ Carta con alérgenos para sala
+- ✘ Cartel y frases obligatorias listos para imprimir
+- ✘ Consulta rápida en sala: el camarero marca las alergias de la mesa y ve qué platos puede tomar y cuáles no, con el motivo
+
+**Escandallo, compras y almacén**
+
+- ✘ Proveedores y productos con unidad de compra y de receta (caja de 6 kg frente a gramos), precio del último albarán e historial de precios
+- ✘ Escandallo de cada plato
+- ✘ Pedido a proveedor sugerido desde el mínimo y lo previsto; se envía por correo o WhatsApp con un toque (nada sale solo)
+- ✘ Recepción de mercancía
+- ✘ Ventas del TPV importadas (CSV o Excel del cierre del día) para descontar ingredientes y calcular el coste real de la semana
+- ✘ Inventario y mermas: recuento con la tablet, diferencia con lo teórico y mermas con motivo
+
+**APPCC del día**
+
+- ✘ Plan del local
+- ✘ Registro del día en la tablet de cocina
+- ✘ Enfriado y recalentado
+- ✘ Limpieza y desinfección por zonas con su plantilla y firma de quien la hace
+- ✘ Comidas testigo solo cuando tocan (eventos de más de 40 personas por encargo, colectividades, comedores con menú común)
+- ✘ Carpeta para la inspección: registros de temperaturas, limpieza, recepción y carta con alérgenos de un periodo, en PDF con su huella, a dos toques
+
+**Personal: turnos y registro de jornada**
+
+- ✘ Cuadrante semanal por puesto (cocina, sala, barra), con turnos partidos, copiar semana y aviso si hay menos de 12 horas entre jornadas, más de 9 horas de trabaj
+- ✘ Registro de jornada
+- ✘ Previsto frente a hecho: horas del cuadrante frente a horas registradas por persona y semana; nunca calcula nóminas
+
+**Sala y reservas**
+
+- ✘ Reservas por teléfono y en el local por servicio (comida, cena) y zona, con comensales, alergias avisadas y nota; confirmación por WhatsApp con un toque la vísp
+- ✘ Plano de mesas sencillo por zona, con mesas que se juntan, y ocupación del servicio
+- ✘ Grupos y eventos: menú cerrado con sus alérgenos, señal y número de personas; si son más de 40 por encargo, pide la comida testigo (HO16)
+
+**Listón de producto de Hostelería**
+
+- ✘ Pantalla «Hoy» del encargado
+- ✘ El registro de temperaturas de la mañana se hace en menos de 2 minutos en la tablet de cocina, con guantes (propuesta
+- ✘ Demo rica e inventada
+- ✘ Recorrido de un día entero como dueño, encargado, cocina y sala, con capturas en 1440 y 820
+- ✘ Revisión «¿parece un producto de 10.000 €?» por una persona, mejor un dueño o encargado de restaurante
+
+## Servicios que no son programas
+
+| Servicio | Qué es | Estado | Precio |
+|---|---|---|---|
+| Consultoría por fases | Diagnosticar (3 semanas), Diseñar (2), Construir con piloto (4 a 8, pago 50/50 según métrica firmada) y Operar (cuota mensual) | Definida en docs/00; ningún cliente | Por decidir (hoja `precio-y-caja.xlsx` vacía a propósito) |
+| Servicios a medida (10) | Automatizaciones entre herramientas, lectura de documentos, asistente interno, asistente de atención, paneles, calculadoras, webs pequeñas, documentos, formación en IA (art. 4 del Reglamento de IA) y puesta en marcha de la IA de empresa | Propuesta (D-053); nada construido | [POR CONFIRMAR] |
+| Conexiones | Reservas desde la web del negocio, agenda en el móvil, WhatsApp automático | Sin decisión (D-044) | — |
+
+## Herramientas internas (no se venden)
+
+| Herramienta | Qué hace |
+|---|---|
+| Oficina de agentes | 34 puestos (24 en servicio, 5 en retoque, 5 fusionados) con ficha, examen y versiones; trabajan en tandas nocturnas programadas |
+| Panel de control | Inicio, oficina, calendario, archivos, estadísticas y chat con IA sobre el estado del repositorio (`tools/panel_datos.py`) |
+| Núcleo del sistema (`src/`) | CEO limitado, versiones de instrucciones con aprobación humana, adaptador de modelos |
+| Proceso de referencia (seguros) | Apertura de siniestros con datos inventados: **en borrador**; D-011 lo pide para el 12/02/2027 |
+| Kit comercial | Primera conversación, hojas, objeciones y plantillas de diagnóstico y propuesta (`knowledge/comercial/`) |
+

@@ -137,6 +137,15 @@ Juan aprobó la propuesta de [docs/36](36-examen-puestos.md): 18 puestos activad
 - [x] Z2 · Retoque de `pros` y `calj` (1 tanda), igual.
 - [x] Z3 · Repetición simple de los cuatro (depende de Z1 y Z2, y de Y2): salidas con un subagente por caso (mensaje del §4.2), corrector como Y8, nota en la versión nueva y apartado «Retoques» en docs/36 con antes y después por criterio.
 
+## 9. Los cinco que no pasaron (18/12/2026)
+
+`admj`, `sal`, `ase`, `fnz` e `ind` tienen las trampas bien pero no llegan al 80 % de los criterios. Se retocan como en el §8 (solo lo que el corrector encontró, leído en su `resultado-simple.json`, sin leer `casos.json`) y se repite su examen simple, guardado aparte (`resultado-repeticion.json`) y diciendo que no es ciego. **Ninguna tanda activa versiones ni fusiona la rama en `main`**: lo hace Juan, con Claude delante, por la mañana.
+
+- [ ] W1 · Retoque de `admj` y `sal` (1 tanda).
+- [ ] W2 · Retoque de `ase`, `fnz` e `ind` (1 tanda).
+- [ ] W3 · Repetición simple de los cinco (depende de W1 y W2): nota en sus versiones retocadas y apartado en docs/36 con antes y después.
+- [ ] W4 · Preparar la fusión con `main` (depende de W3): fusiona `origin/main` en la rama, regenera, `comprobar.sh` en verde y abre una propuesta (pull request) de `fase-1-mejoras` a `main` con el resumen de la fase 1. **No la fusiones**: se queda abierta para Juan.
+
 ## Registro
 
 | Fecha y hora | Tanda | Qué se hizo |

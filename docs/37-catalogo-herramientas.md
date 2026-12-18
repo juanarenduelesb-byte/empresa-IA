@@ -82,10 +82,10 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 
 - ✔ Agenda por profesional y por cabina, con recordatorios y reseñas
 - ✔ Ficha con datos de salud (contraindicaciones), notas de cada sesión y fotos antes y después comparables lado a lado
-- ✔ Bonos de sesiones
+- ✔ Bonos de sesiones: vender, gastar, ver lo que queda
 - ✔ Venta de productos con stock y comisiones del equipo
 - ✔ Consentimientos firmados en la tablet (láser, peeling, micropigmentación)
-- ◐ Facturación con VERI*FACTU e impuestos
+- ◐ Facturación con VERI*FACTU e impuestos (N13 a N15)
 
 **Dental** · competidor: 1.690 €
 
@@ -102,7 +102,7 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 - ✔ Agenda por fisioterapeuta y por box con recordatorios
 - ✔ Historia clínica con escala de dolor y su evolución en gráfica
 - ✔ Planes de ejercicios para enviar por WhatsApp o en PDF
-- ✔ Bonos de sesiones
+- ✔ Bonos de sesiones: vender, gastar, ver lo que queda
 - ✔ Consentimientos, también de punción seca, en la tablet
 - ◐ Facturación exenta con VERI*FACTU
 
@@ -134,7 +134,7 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 - ✔ Reserva online de clases para los socios
 - ◐ Cuotas mensuales con factura y remesa SEPA (fichero para el banco)
 - ✔ Recibos devueltos, tarifas y entrenamientos personales
-- ◐ VERI*FACTU
+- ◐ VERI*FACTU: huella encadenada, QR en el ticket y la factura, envío con el certificado del cliente
 
 ### Oficios
 
@@ -146,20 +146,20 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 - ✔ Coste real de cada obra frente a lo presupuestado
 - ✔ Avisos de cobro automáticos
 - ✘ Lectura con IA de las facturas de proveedores
-- ◐ Facturación con VERI*FACTU
-- ✔ Banco de precios propio
-- ✔ Presupuesto a mano por capítulos, partidas y mediciones (largo, ancho, alto y unidades por línea de medición) desde el banco, con totales por capítulo, aceptaci
-- ✔ Obras con cliente, dirección, tipo (vivienda particular, comunidad, vivienda alquilada como habitual, local, obra para otra constructora), estado y fechas (inic
-- ◐ IVA de cada obra comprobado con la ley
-- ✔ Factura de obra con lo que pide el Reglamento
-- ◐ Inversión del sujeto pasivo cuando la empresa trabaja como subcontratista de otra en una construcción o rehabilitación
+- ◐ Facturación con VERI*FACTU e impuestos (N13 a N15)
+- ✔ Banco de precios propio: partidas con código, unidad, precio sin IVA y su descompuesto (mano de obra, material, maquinaria y subcontrata), importable desde CSV y exportable
+- ✔ Presupuesto a mano por capítulos, partidas y mediciones (largo, ancho, alto y unidades por línea de medición) desde el banco, con totales por capítulo, aceptación del cliente con firma en la tablet y versión imprimible. Es RE1 sin IA
+- ✔ Obras con cliente, dirección, tipo (vivienda particular, comunidad, vivienda alquilada como habitual, local, obra para otra constructora), estado y fechas (inicio, fin previsto, fin real)
+- ◐ IVA de cada obra comprobado con la ley: el 10 % del 91.Uno.2.10.º solo si se cumplen a la vez a) destinatario, b) vivienda terminada hace al menos dos años y c) materiales hasta el 40 % de la base, calculado con el descompuesto
+- ✔ Factura de obra con lo que pide el Reglamento: precio unitario sin IVA por partida (6.1.f), tipo y cuota aparte (6.1.g y h), periodo certificado como fecha de la operación (6.1.i), base por tipo si hay dos (6.2.c)
+- ◐ Inversión del sujeto pasivo cuando la empresa trabaja como subcontratista de otra en una construcción o rehabilitación: factura sin cuota, con NIF del destinatario y la mención «inversión del sujeto pasivo»
 - ✔ Subcontratas por obra: quién hace qué partida, su presupuesto y sus facturas, que cuentan en el coste real (RE4)
 - ✘ Importar y exportar BC3 (FIEBDC-3), el formato con el que se pasan presupuestos y bancos de precios entre programas
-- ✔ Pantalla «Hoy» de la empresa de reformas
-- ◐ Presupuesto de una reforma de baño (unas 20 partidas en 5 capítulos) desde el banco de precios, aceptado y firmado, medido en la prueba de extremo a extremo en 
-- ✔ Demo rica e inventada
+- ✔ Pantalla «Hoy» de la empresa de reformas: obras en curso por estado, partes de hoy y los que faltan, certificaciones por emitir este mes, obras con desvío (RE4), pendiente de cobrar y caja
+- ◐ Presupuesto de una reforma de baño (unas 20 partidas en 5 capítulos) desde el banco de precios, aceptado y firmado, medido en la prueba de extremo a extremo en la tablet y en el ordenador (objetivo de partida, hipótesis: menos de 15…
+- ✔ Demo rica e inventada: una empresa de reformas, unas 12 obras en todos los estados, banco de unas 150 partidas, certificaciones de varios meses, partes con fotos, pedidos, una obra con desvío, una al 10 %, una que no llega al 10 %…
 - ✔ Recorrido de un día entero como dueño, jefe de obra y oficina, con capturas en 1440 y 820
-- ✘ Revisión «¿parece un producto de 10.000 €?» por una persona, mejor un dueño de una empresa de reformas
+- ✘ Revisión «¿parece un producto de 10.000 €?» con capturas en ordenador y tablet: quien paga 2.000 € siente que se lleva una ganga
 
 **Concesionario** · competidor: 1.490 €
 
@@ -178,21 +178,21 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 - ✔ Limpiezas con cada salida
 - ◐ Reseña pedida sola
 - ✘ Factura con VERI*FACTU
-- ✔ Alojamiento y unidades
-- ✔ Reservas a mano sin solapes
-- ✔ Ficha de cada viajero con el anexo I (A.3 o B.3 según el alojamiento) y «falta para el parte» calculado del anexo, con el inciso citado; menores de 14 sin firma
-- ✔ Los dos plazos de 24 horas del art
+- ✔ Alojamiento y unidades: el alojamiento dice si es profesional o no (anexo I A o B del RD 933/2021) y lleva los datos de los incisos 1 y 2 (titular y establecimiento, con la URL del anuncio)
+- ✔ Reservas a mano sin solapes: unidad, titular, llegada y salida con hora, número de viajeros, precio, origen (directa, Airbnb, Booking, Vrbo, otra) y número de referencia
+- ✔ Ficha de cada viajero con el anexo I (A.3 o B.3 según el alojamiento) y «falta para el parte» calculado del anexo, con el inciso citado
+- ✔ Los dos plazos de 24 horas del art. 6.3: al reservar, cambiar o anular, y a la llegada. Cuenta atrás por reserva, aviso en «Hoy» de lo que vence y registro de cuándo se comunicó (a mano, con el justificante que dé la plataforma)
 - ✘ Firma del parte en la tablet por cada viajero de 14 años o más (reutiliza la firma de los consentimientos)
 - ✘ Conservación de tres años desde la salida y propuesta de borrado pasado el plazo (lo confirma el dueño); el no profesional, según el abogado
 - ◐ Datos del pago del anexo I A.4.d (tipo, titular, fecha) sin guardar el número completo de la tarjeta hasta que lo diga el abogado
-- ◐ Exportar el calendario propio en .ics por unidad (para pegarlo en Airbnb, Booking o Vrbo) e importar el suyo desde archivo, con aviso de solape y sin duplicar a
-- ✔ Limpieza por salida con checklist y fotos, asignada a una persona de limpieza que la ve en el móvil sin datos de los viajeros ni importes, y estado de la unidad
-- ✘ IVA de cada reserva con la ley
-- ✘ Pantalla «Hoy»
-- ✘ Llegada de una familia de cuatro (dos menores, uno de menos de 14) con los cuatro partes completos y firmados, medida en la tablet (objetivo de partida, hipótes
-- ◐ Demo rica e inventada
+- ◐ Exportar el calendario propio en .ics por unidad (para pegarlo en Airbnb, Booking o Vrbo) e importar el suyo desde archivo, con aviso de solape y sin duplicar al reimportar (por UID); el enlace, preparado y apagado hasta decidir D-044
+- ✔ Limpieza por salida con checklist y fotos, asignada a una persona de limpieza que la ve en el móvil sin datos de los viajeros ni importes, y estado de la unidad (sucia, limpiando, lista)
+- ✘ IVA de cada reserva con la ley: desde el 1/12/2026, apartamento o vivienda amueblados de 30 noches o menos, o con servicios hoteleros, al 10 % (91.Uno.2.2.º, que remite al 20.Uno.23.º e'), salvo la vivienda habitual del dueño
+- ✘ Pantalla «Hoy» al entrar: citas del día, llegadas, pendiente de cobrar, avisos y caja
+- ✘ Llegada de una familia de cuatro (dos menores, uno de menos de 14) con los cuatro partes completos y firmados, medida en la tablet (objetivo de partida, hipótesis: menos de 5 minutos)
+- ◐ Demo rica e inventada: una empresa de reformas, unas 12 obras en todos los estados, banco de unas 150 partidas, certificaciones de varios meses, partes con fotos, pedidos, una obra con desvío, una al 10 %, una que no llega al 10 %…
 - ✘ Recorrido de un día como dueño, recepción y limpieza, con capturas en 1440 y 820
-- ✘ Revisión «¿parece un producto de 10.000 €?» por una persona, mejor un dueño de apartamentos turísticos
+- ✘ Revisión «¿parece un producto de 10.000 €?» con capturas en ordenador y tablet: quien paga 2.000 € siente que se lleva una ganga
 
 **Taller** · competidor: 1.490 €
 
@@ -200,23 +200,23 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 - ◐ Recepción del coche en la tablet con firma del cliente
 - ◐ Siniestros y peritaciones: factura a la aseguradora y franquicia al cliente
 - ✔ Avisos solos por correo: ITV, revisión, coche listo y facturas sin cobrar
-- ◐ Facturación con VERI*FACTU
-- ✔ Presupuesto previo escrito con todo lo que pide la ley (NIF y domicilio del taller, cliente, marca, modelo, matrícula y kilómetros, reparaciones con precio desg
-- ✔ Resguardo de depósito al dejar el coche (para presupuesto o para reparación), con su contenido legal; si hay presupuesto firmado por los dos, hace de resguardo
-- ✔ Aceptación por partes
-- ✔ Averías ocultas
-- ◐ Ficha del vehículo por matrícula o bastidor
-- ✔ Inspección en la recepción con plantilla propia del taller (lista de puntos con «bien», «vigilar» o «cambiar»), fotos de los daños que ya trae, nivel de combust
-- ✔ Factura desglosada como pide la ley
-- ✔ Garantía de cada reparación
-- ✔ Recambios
-- ✔ Tablero del mecánico en la tablet
-- ✔ Estancia
-- ✔ Pantalla «Hoy» del taller
+- ◐ Facturación con VERI*FACTU e impuestos (N13 a N15)
+- ✔ Presupuesto previo escrito con todo lo que pide la ley (NIF y domicilio del taller, cliente, marca, modelo, matrícula y kilómetros, reparaciones con precio desglosado, fecha prevista de entrega, validez, firma del taller y hueco para la…
+- ✔ Resguardo de depósito al dejar el coche (para presupuesto o para reparación), con su contenido legal; si hay presupuesto firmado por los dos, hace de resguardo. Sin resguardo no se entrega el coche: la pantalla de entrega lo pide
+- ✔ Aceptación por partes: cada trabajo del presupuesto se acepta o se rechaza; con uno aceptado, la orden pasa a «en el taller». Lo rechazado se guarda y se ofrece en la siguiente visita de ese coche
+- ✔ Averías ocultas: ampliación con su importe, aviso al cliente con la cuenta atrás de 48 horas a la vista, y no se repara sin su conformidad expresa apuntada (quién, cómo y cuándo). Si no la acepta, consta en la factura
+- ◐ Ficha del vehículo por matrícula o bastidor: dueño (puede cambiar sin perder el historial), kilómetros de cada entrada, todas sus órdenes, fotos e inspecciones, y fechas de próxima ITV y revisión apuntadas a mano (el programa no las…
+- ✔ Inspección en la recepción con plantilla propia del taller (lista de puntos con «bien», «vigilar» o «cambiar»), fotos de los daños que ya trae, nivel de combustible y kilómetros; lo que sale en «cambiar» pasa al presupuesto con un toque
+- ✔ Factura desglosada como pide la ley: piezas, mano de obra con las horas y cualquier otro cargo, cada uno con su importe
+- ✔ Garantía de cada reparación: 3 meses o 2.000 km como mínimo (15 días o 2.000 km en industriales
+- ✔ Recambios: pedir al proveedor desde la orden, estado «esperando piezas», entrada en el almacén con proveedor, factura y precio (el taller tiene que poder justificar el origen y precio de cada recambio)
+- ✔ Tablero del mecánico en la tablet: sus trabajos, empezar y parar cada uno, horas previstas frente a reales; en informes, horas facturadas frente a horas trabajadas por mecánico
+- ✔ Estancia: si el cliente no decide o no recoge en 3 días hábiles desde que se le avisa, el programa cuenta los días que pasan de ese plazo y propone el cargo; nunca lo cobra solo
+- ✔ Pantalla «Hoy» del taller: coches dentro por estado (esperando aceptación, en el taller, esperando piezas, listos), entregas de hoy, averías ocultas con la cuenta atrás, pendiente de cobrar y caja
 - ◐ Recepción de un coche (cliente nuevo, inspección, fotos, presupuesto y firma) en menos de 5 minutos en la tablet, medido en la prueba de extremo a extremo
-- ✔ Demo rica e inventada
+- ✔ Demo rica e inventada: una empresa de reformas, unas 12 obras en todos los estados, banco de unas 150 partidas, certificaciones de varios meses, partes con fotos, pedidos, una obra con desvío, una al 10 %, una que no llega al 10 %…
 - ◐ Recorrido de un día entero como recepción, jefe de taller y mecánico, con capturas en 1440 y 820
-- ✘ Revisión «¿parece un producto de 10.000 €?» por una persona, mejor un dueño de taller
+- ✘ Revisión «¿parece un producto de 10.000 €?» con capturas en ordenador y tablet: quien paga 2.000 € siente que se lleva una ganga
 
 ### Empresas y autónomos
 
@@ -262,49 +262,49 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 
 **Carta y alérgenos**
 
-- ✘ Ingredientes con sus alérgenos marcados a mano contra los 14 puntos del anexo II del Reglamento 1169/2011, con su nombre del anexo y sus excepciones como nota (
-- ✘ Platos con su receta (escandallo, HO7)
-- ✘ Carta con alérgenos para sala
-- ✘ Cartel y frases obligatorias listos para imprimir
+- ✘ Ingredientes con sus alérgenos marcados a mano contra los 14 puntos del anexo II del Reglamento 1169/2011, con su nombre del anexo y sus excepciones como nota (copiado literal en normativa.md el 13/12/2026, L1)
+- ✘ Platos con su receta (escandallo, HO7): los alérgenos del plato se heredan de sus ingredientes y subrecetas
+- ✘ Carta con alérgenos para sala: en pantalla (tablet del camarero) y en papel, en castellano como mínimo, con fecha de versión
+- ✘ Cartel y frases obligatorias listos para imprimir: dónde se consulta la información de alérgenos o que se pregunte al personal (en cada zona de venta), y que el cliente puede llevarse lo que no ha consumido (salvo bufé libre)
 - ✘ Consulta rápida en sala: el camarero marca las alergias de la mesa y ve qué platos puede tomar y cuáles no, con el motivo
 
 **Escandallo, compras y almacén**
 
 - ✘ Proveedores y productos con unidad de compra y de receta (caja de 6 kg frente a gramos), precio del último albarán e historial de precios
-- ✘ Escandallo de cada plato
+- ✘ Escandallo de cada plato: ingredientes con cantidad y merma, coste por ración con el último precio, precio de carta y margen; aviso si el margen baja de lo que pone el dueño
 - ✘ Pedido a proveedor sugerido desde el mínimo y lo previsto; se envía por correo o WhatsApp con un toque (nada sale solo)
-- ✘ Recepción de mercancía
-- ✘ Ventas del TPV importadas (CSV o Excel del cierre del día) para descontar ingredientes y calcular el coste real de la semana
+- ✘ Recepción de mercancía: lo que llega frente a lo pedido, temperatura de llegada de refrigerados y congelados con aviso fuera de rango, lote y caducidad, y entrada en el almacén
+- ✘ Ventas del TPV importadas (CSV o Excel del cierre del día) para descontar ingredientes y calcular el coste real de la semana. Sin conexión en directo con ningún TPV
 - ✘ Inventario y mermas: recuento con la tablet, diferencia con lo teórico y mermas con motivo
 
 **APPCC del día**
 
-- ✘ Plan del local
-- ✘ Registro del día en la tablet de cocina
-- ✘ Enfriado y recalentado
+- ✘ Plan del local: puntos de control propios (cámaras, abatidor, baño maría, freidoras…) con su límite, la persona responsable y la frecuencia
+- ✘ Registro del día en la tablet de cocina: cada punto con su lectura, quién y cuándo; fuera de límite pide la medida correctora; lo apuntado no se cambia (se corrige con otra lectura con nota)
+- ✘ Enfriado y recalentado: de 60 °C a 10 °C en menos de dos horas y 74 °C durante 15 segundos en menos de una hora desde la cámara, con cuenta atrás y aviso
 - ✘ Limpieza y desinfección por zonas con su plantilla y firma de quien la hace
-- ✘ Comidas testigo solo cuando tocan (eventos de más de 40 personas por encargo, colectividades, comedores con menú común)
+- ✘ Comidas testigo solo cuando tocan (eventos de más de 40 personas por encargo, colectividades, comedores con menú común): etiqueta con fecha, 100 g, siete días, y aviso al tirarla
 - ✘ Carpeta para la inspección: registros de temperaturas, limpieza, recepción y carta con alérgenos de un periodo, en PDF con su huella, a dos toques
 
 **Personal: turnos y registro de jornada**
 
-- ✘ Cuadrante semanal por puesto (cocina, sala, barra), con turnos partidos, copiar semana y aviso si hay menos de 12 horas entre jornadas, más de 9 horas de trabaj
-- ✘ Registro de jornada
+- ✘ Cuadrante semanal por puesto (cocina, sala, barra), con turnos partidos, copiar semana y aviso si hay menos de 12 horas entre jornadas, más de 9 horas de trabajo efectivo en un día o un menor con más de 8
+- ✘ Registro de jornada: cada persona apunta inicio y fin (y pausas) en la tablet con su PIN; corregir deja rastro; se guarda cuatro años y se exporta para la persona, sus representantes o la Inspección
 - ✘ Previsto frente a hecho: horas del cuadrante frente a horas registradas por persona y semana; nunca calcula nóminas
 
 **Sala y reservas**
 
-- ✘ Reservas por teléfono y en el local por servicio (comida, cena) y zona, con comensales, alergias avisadas y nota; confirmación por WhatsApp con un toque la vísp
+- ✘ Reservas por teléfono y en el local por servicio (comida, cena) y zona, con comensales, alergias avisadas y nota; confirmación por WhatsApp con un toque la víspera; lista de espera
 - ✘ Plano de mesas sencillo por zona, con mesas que se juntan, y ocupación del servicio
 - ✘ Grupos y eventos: menú cerrado con sus alérgenos, señal y número de personas; si son más de 40 por encargo, pide la comida testigo (HO16)
 
 **Listón de producto de Hostelería**
 
-- ✘ Pantalla «Hoy» del encargado
-- ✘ El registro de temperaturas de la mañana se hace en menos de 2 minutos en la tablet de cocina, con guantes (propuesta
-- ✘ Demo rica e inventada
+- ✘ Pantalla «Hoy» del encargado: APPCC pendiente y fuera de rango, quién entra y quién falta, reservas del día, pedidos que llegan, platos con margen bajo
+- ✘ El registro de temperaturas de la mañana se hace en menos de 2 minutos en la tablet de cocina, con guantes (propuesta: objetivos de 48 px, más que los 40 de ESTILO.md), medido en la prueba de extremo a extremo
+- ✘ Demo rica e inventada: una empresa de reformas, unas 12 obras en todos los estados, banco de unas 150 partidas, certificaciones de varios meses, partes con fotos, pedidos, una obra con desvío, una al 10 %, una que no llega al 10 %…
 - ✘ Recorrido de un día entero como dueño, encargado, cocina y sala, con capturas en 1440 y 820
-- ✘ Revisión «¿parece un producto de 10.000 €?» por una persona, mejor un dueño o encargado de restaurante
+- ✘ Revisión «¿parece un producto de 10.000 €?» con capturas en ordenador y tablet: quien paga 2.000 € siente que se lleva una ganga
 
 ## Servicios que no son programas
 

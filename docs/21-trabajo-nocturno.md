@@ -33,28 +33,28 @@ Reglas que no cambian: **no reinventar la rueda** (antes de construir, mira cóm
 
 Reformas y Alojamientos, como **perfiles del programa de centros** (igual que el Taller, D-051), con el mismo listón y las mismas reglas que el Taller: cada norma con su artículo citado en código y prueba, leída del BOE o de la fuente oficial; lo no leído no se inventa (se deja preparado y marcado, como SEPA y VERI*FACTU); empresas, obras, casas y personas inventadas; nada se envía de verdad; ninguna librería nueva; ningún sector de centros ni el Taller se rompe. Capturas en 1440 y 820 en `docs/informes/capturas/2026-12-14/`. Lee antes `servicios/oficios/TERMINADO.md` (Reformas RE1 a RE7, Alojamientos AL1 a AL6), `servicios/oficios/taller/` (README, GUIA y AUDITORIA: lo que se reutiliza), las «Reglas de estas noches» de la fase B en PLAN-NOCHES y [ESTILO.md](../servicios/clinicas-y-centros/ESTILO.md). **Las dos líneas tocan el mismo programa a la vez:** antes de crear una migración o tocar un archivo común, `git pull --rebase`; si el número de migración choca, renumera la tuya; sube a menudo.
 
-### Línea reformas · noche 13 (Reformas II) y noche 14 (auditoría), del 15 al 16/12 (las tandas «reformas» cogen de aquí)
-Plan en [PLAN-NOCHES.md](../servicios/PLAN-NOCHES.md) (noches 13 y 14) y lista en [oficios/TERMINADO.md](../servicios/oficios/TERMINADO.md). Mismas reglas que R0 a R5: cada norma con su artículo leído en el BOE y citado en código y prueba; lo que dependa del asesor (pregunta 19) queda ◐ y dicho; nada sale solo; datos inventados; ni centros, ni Taller ni Alojamientos se rompen.
-- [x] R6 · Inversión del sujeto pasivo (1 tanda): **RE13** factura sin cuota cuando el destinatario es empresario y se trata de ejecución de obra de urbanización, construcción o rehabilitación subcontratada, con su NIF y la mención; artículo leído en la Ley del IVA (art. 84) y citado. Repasa de paso lo ◐ de RE11 y RE14.
-- [x] R7 · Subcontratas (1 tanda): **RE14** subcontratas por obra con su presupuesto aceptado, sus facturas recibidas y su peso en el coste real.
-- [x] R8 · BC3 y VERI*FACTU (1 tanda): **RE15** importar BC3 (FIEBDC-3) **solo si antes se lee la especificación en su fuente oficial**; si no se puede leer, queda ✘ y dicho, sin inventar el formato. **RE7** VERI*FACTU enchufado como en centros, ◐ por lo mismo.
-- [x] R9 · «Hoy» y demo (1 tanda): **RP1** pantalla «Hoy» de reformas por rol y **RP3** demo rica con su `GUIA.md`; añade reformas al menú de `Probar programa de centros.command`.
-- [x] R10 · Auditoría (1 tanda, depende de R6 a R9): **RP2** presupuesto de un baño medido y **RP4** recorrido de un día como dueño, jefe de obra y oficina, con capturas en 1440 y 820 y `AUDITORIA.md`, como el Taller.
-- [x] R11 · Arreglos de la auditoría (1 tanda, depende de R10): lo que R10 encuentre, con su prueba.
-
-### Línea alojamientos (las tandas «alojamientos» cogen de aquí)
-- [x] A1 · Perfil y reservas (1 tanda): **aprobado por Juan el 15/12 a las 23:27** («aprueba añadir alojamientos a OFICIOS en la prueba de T1»). Añade `alojamientos` a OFICIOS en esa prueba (solo eso, como hizo R1 con `reformas`), activa el perfil con `perfiles/alojamientos.json`, deja la pantalla de unidades y reservas y arranca la demo `--sector alojamientos`.
-- [x] A5 · Pantallas y capturas (1 tanda, depende de A1): pantallas de parte de viajeros, calendarios y limpiezas sobre lo que ya hay en el módulo (AL1 a AL5), capturas en 1440 y 820, y alojamientos en el menú de `Probar programa de centros.command`.
+### Línea alojamientos · noches 15 (Alojamientos II) y 16 (auditoría), del 18 al 19/12 (las tandas «alojamientos» cogen de aquí)
+Plan en [PLAN-NOCHES.md](../servicios/PLAN-NOCHES.md) (noches 15 y 16) y lista en [oficios/TERMINADO.md](../servicios/oficios/TERMINADO.md). No se cambian pruebas de otros perfiles: si hace falta, se apunta en «Pendiente de tu aprobación». Cada norma con su artículo leído en el BOE y citado en código y prueba; SES.Hospedajes sigue sin documentación (AL1 ◐).
+- [ ] A6 · Conservación y pago (1 tanda): **AL12** conservación de tres años del parte con propuesta de borrado (nada se borra solo; RD 933/2021, leído) y **AL13** datos del pago sin tarjeta completa. Lo que dependa del abogado (pregunta 20), ◐ y dicho.
+- [ ] A7 · Factura e IVA (1 tanda): **AL6** factura de la estancia con VERI*FACTU enchufado como en centros (apagado, ◐) y **AL16** el tipo de IVA de los alquileres cortos según la norma vigente leída en el BOE (propuesto, lo confirma el dueño).
+- [ ] A8 · Firma y lo ◐ (1 tanda): **AL11** firma del parte en la tableta y lo que siga ◐ de AL9 a AL14 que no dependa de fuera.
+- [ ] A9 · «Hoy» y demo (1 tanda): **AP1** «Hoy» de alojamientos por rol y **AP3** demo rica con su `GUIA.md`.
+- [ ] A10 · Auditoría (1 tanda, depende de A6 a A9): **AP2** llegada de una familia de cuatro medida y **AP4** un día como dueño, recepción y limpieza, con capturas en 1440 y 820 y `AUDITORIA.md`, como el Taller y Reformas.
+- [ ] A11 · Arreglos de la auditoría (1 tanda, depende de A10): lo que A10 encuentre, con su prueba.
 
 ### Línea agentes (rama `fase-1-mejoras`, nunca `main`)
-Las tandas «agentes» siguen el §7 de [docs/35](35-fase1-mejoras.md) en la rama `fase-1-mejoras`: Y7 (salidas simples de `sal`, `ase`, `fnz`, `ind` y `logi`) e Y8 (corrección e informe). Sin clave.
+Las tandas «agentes» siguen el §9 de [docs/35](35-fase1-mejoras.md): retoque y repetición de `admj`, `sal`, `ase`, `fnz` e `ind`, y una propuesta de fusión de la rama en `main` que se queda abierta. Activar versiones y fusionar lo hace Juan con Claude delante.
 
-- [x] I · Informe de la mañana (tanda de las 07:31). `docs/informes/2026-12-16.md`, **muy corto**: R6 a R11 con el estado de RE y RP, A1 y A5 con el estado de AL, dos o tres capturas, cómo probar Reformas y Alojamientos, el estado de Y7 e Y8 leído en la rama `fase-1-mejoras` (sin abrir salidas ni criterios del examen) y lo que tiene que hacer Juan.
+### Panel de control
+El panel (artefacto «Varios · Panel de control») se actualiza con `tools/panel_datos.py`; ninguna tanda nocturna lo toca.
+
+- [ ] I · Informe de la mañana (tanda de las 07:31). `docs/informes/2026-12-19.md`, **muy corto**: A6 a A11 con el estado de AL y AP, dos o tres capturas, cómo probar Alojamientos, el estado de la línea de agentes leído en docs/35 de la rama (o en main si ya se fusionó) y lo que tiene que hacer Juan.
 
 ### Cuando la lista esté hecha
 - [ ] R · Repaso crítico (cada tanda que no tenga tarea). Revisa con ojo crítico lo hecho esta noche y lo de noches anteriores que nadie haya repasado: busca fallos de seguridad (aislamiento entre clientes, aprobaciones, auditoría), pruebas que no prueban lo que dicen, documentos que se contradicen y datos sin fuente. Arregla lo que esté mal, un commit por arreglo («Repaso …»), y apúntalo en el Registro. Esta tarea no se marca como hecha: la hace cada tanda que se quede sin trabajo.
 
 ### Noches anteriores
+- 15 al 16/12 (noches 13 y 14): Reformas R6 a R11 (6 de 6) y Alojamientos A1 y A5; agentes Y7, Y8 y Z1 a Z3 en la rama. Ver [informes/2026-12-16.md](informes/2026-12-16.md). Las noches del 16 y 17/12 no se programó nada.
 - 14 al 15/12 (noche 12): Reformas R0 a R5 (6 de 6) y Alojamientos A0, A2, A3 y A4 (A1 espera a Juan); agentes de reserva Y1 a Y6 y Y7 a medias en la rama. Ver [informes/2026-12-15.md](informes/2026-12-15.md).
 - 5 al 7/12 (noches 4 y 5): 10 de 10 (D0 a D6 y V1 a V3; cifrado de D-042; Psicología, Nutrición y Veterinaria completos salvo VERI*FACTU; 7 de 8 sectores) e informe. Ver [informes/2026-12-07.md](informes/2026-12-07.md).
 - 4 al 5/12: 7 de 7 (C0 a C6: todo lo común en ✔ salvo VERI*FACTU; Fisio terminado; 4 de 8 sectores completos salvo VERI*FACTU) e informe. Ver [informes/2026-12-05.md](informes/2026-12-05.md).

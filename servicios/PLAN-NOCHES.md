@@ -152,14 +152,14 @@ Reglas de estas noches, además de las comunes: cada requisito del RD 933/2021 (
 - **A3** importar .ics desde archivo con aviso de solape y sin duplicar, y exportar el calendario de cada unidad (**AL14**, **AL3** con lo que de verdad hace).
 - **A4** limpiezas por salida en el móvil (**AL15**, **AL4**), reseña pedida preparada (**AL5**), demo `--sector alojamientos` y estado real.
 
-#### Noche 15 · Alojamientos II: plazos, conservación y profundidad (unas 4 tandas; sin lanzar)
+#### Noche 15 · Alojamientos II: plazos, conservación y profundidad · lanzada el 18/12 (A6 a A9 de `docs/21`)
 - Lo que la noche 12 deje en ◐ de AL9 a AL11 y AL14.
 - **AL12** conservación de tres años con propuesta de borrado, y **AL13** datos del pago sin tarjeta completa, según lo que diga el abogado (pregunta 20 de `docs/21`).
 - **AL6** factura de la estancia con VERI*FACTU enchufado como en centros (◐ por lo mismo) y **AL16** el 10 % de los alquileres de 30 noches o menos (RDL 29/2026), propuesto y confirmado por el dueño.
 - **AL1** con el formato oficial **solo si alguien con acceso ha descargado la documentación del servicio web** (Pendiente de tu aprobación); si no, sigue ◐.
 - **AP1** «Hoy» de alojamientos y **AP3** demo rica con su `GUIA.md`.
 
-#### Noche 16 · Auditoría de Alojamientos (unas 2 tandas; sin lanzar)
+#### Noche 16 · Auditoría de Alojamientos · lanzada el 18/12 con la 15 (A10 y A11 de `docs/21`)
 - **AP2** llegada de una familia de cuatro medida y **AP4** recorrido de un día como dueño, recepción y limpieza, con capturas en 1440 y 820 y `AUDITORIA.md`, como el Taller (T15 y T16).
 - **AP5** (un dueño de apartamentos lo mira) queda para los socios. Antes conviene leer el RD 1312/2024 (Registro Único de Arrendamientos) y la norma turística de la comunidad del primer cliente.
 

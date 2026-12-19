@@ -61,11 +61,28 @@ def _viajero(i: int, nombre: tuple, completo: bool = True) -> dict:
     return d
 
 
+HOMBRES = {"Javier", "Pablo", "Álvaro", "Hugo", "Daniel", "Sergio", "Iván", "Rubén", "Marcos", "Adrián"}
+
+
+def _titular(conn: sqlite3.Connection, r: dict, i: int, completo: bool) -> dict:
+    """A11 (F10 de la auditoría A10): en la demo, el titular de la reserva viaja y es el primer viajero del parte, con
+    su nombre, sus apellidos y su fecha de nacimiento de la ficha (antes era otra persona y confundía en «Hoy»)."""
+    c = conn.execute("SELECT nombre, apellidos, fecha_nacimiento FROM cliente WHERE id = ?",
+                     (r["cliente_id"],)).fetchone()
+    apellidos = (c["apellidos"] or "").split(" ", 1)
+    d = _viajero(i, (c["nombre"], apellidos[0], apellidos[1] if len(apellidos) > 1 else "Demo"), completo)
+    if completo:
+        d["sexo"] = "hombre" if c["nombre"] in HOMBRES else "mujer"
+        if c["fecha_nacimiento"]:
+            d["fecha_nacimiento"] = c["fecha_nacimiento"]
+    return d
+
+
 def _parte(conn: sqlite3.Connection, rid: int, persona: int, momento: datetime, i: int, completo: bool) -> None:
     r = al.reserva(conn, rid)
     for k in range(r["viajeros"] if completo else 1):
-        vid = ap.guardar_viajero(conn, rid, _viajero(i + k, NOMBRES[(i + k) % len(NOMBRES)], completo), persona,
-                                 momento=momento)
+        datos = _titular(conn, r, i, completo) if k == 0 else _viajero(i + k, NOMBRES[(i + k) % len(NOMBRES)], completo)
+        vid = ap.guardar_viajero(conn, rid, datos, persona, momento=momento)
         if completo:
             ap.documento_visto(conn, vid, persona, momento)
     if completo:
@@ -115,7 +132,8 @@ def crear(conn: sqlite3.Connection, ahora: datetime, clientes: list[int]) -> dic
 
     # Una anulada (de las de la semana que viene).
     futura = next(r for r in reservas if al.reserva(conn, r)["llegada"] > (hoy + timedelta(days=7)).isoformat())
-    al.anular_reserva(conn, futura, "El huésped cambia de planes (inventado)", recepcion, ahora - timedelta(days=1))
+    # A11 (F8 de la auditoría A10): hace 20 horas, no 24, para que su baja se vea pendiente y no venza al arrancar.
+    al.anular_reserva(conn, futura, "El huésped cambia de planes (inventado)", recepcion, ahora - timedelta(hours=20))
 
     # Partes: los de antes de hoy, comunicados (menos uno); la llegada de hoy, completa sin comunicar; la de mañana, con
     # un solo nombre (falta casi todo); y una en curso con la llegada vencida sin comunicar.
@@ -204,7 +222,35 @@ def crear(conn: sqlite3.Connection, ahora: datetime, clientes: list[int]) -> dic
         if regimen is not None:
             af.emitir(conn, r, recepcion, regimen, momento=ahora)
 
+    _agenda(conn, ahora, reservas)
+
     # Reseña: encendida con el enlace inventado; se preparan las de las salidas de los últimos días (no sale nada).
     sal.cambiar_resena(conn, duena, activa=True, enlace=ENLACE_RESENA)
     resenas = sal.preparar_resenas(conn, hoy)
     return {"unidades": len(unidades), "reservas": len(reservas), "resenas": len(resenas)}
+
+
+def _agenda(conn: sqlite3.Connection, ahora: datetime, reservas: list[int]) -> int:
+    """A11 (F3 de la auditoría A10): la agenda de la demo sale de las reservas, no de la demo de un centro. Una
+    «Entrega de llaves y bienvenida» a la hora de llegada de cada reserva confirmada de hoy a 10 días, con su titular
+    y con quien esté libre del equipo. Las limpiezas van en su módulo (A5), no aquí; nada se cobra en caja (la estancia
+    se factura desde la reserva). Si la agenda tiene sitio en un alojamiento lo dicen los dueños (AP5)."""
+    from . import agenda
+
+    s = conn.execute("SELECT id FROM servicio WHERE nombre = 'Entrega de llaves y bienvenida'").fetchone()
+    if s is None:
+        return 0
+    hoy, hasta = ahora.date().isoformat(), (ahora.date() + timedelta(days=10)).isoformat()
+    hechas = 0
+    for r in sorted((al.reserva(conn, x) for x in reservas), key=lambda r: (r["llegada"], r["hora_llegada"], r["id"])):
+        if r["estado"] != "confirmada" or not hoy <= r["llegada"] <= hasta:
+            continue
+        inicio = f"{r['llegada']}T{r['hora_llegada']}"
+        if inicio < agenda.a_texto(ahora):
+            continue
+        hueco = agenda.primer_hueco(conn, s["id"], inicio, dias=1)
+        if hueco is None or hueco.inicio[:10] != r["llegada"]:
+            continue
+        agenda.crear_cita(conn, r["cliente_id"], hueco.persona_id, s["id"], hueco.inicio, sala_id=hueco.sala_id)
+        hechas += 1
+    return hechas

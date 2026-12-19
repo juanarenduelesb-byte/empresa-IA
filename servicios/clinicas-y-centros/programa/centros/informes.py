@@ -16,6 +16,11 @@ Todo sale de lo que ya guarda el programa, sin tablas nuevas:
   suma también las facturas de las certificaciones de obra por su fecha de expedición, con IVA (las de inversión del
   sujeto pasivo, sin cuota: Ley 37/1992, art. 84.Uno.2.º f) y restando sus rectificativas. El ticket medio sigue
   siendo solo de los tickets. En los demás perfiles no hay certificaciones y no cambia nada.
+- Alojamientos (A11, F2 de la auditoría A10): una estancia no se cobra en caja, se factura desde su reserva
+  (`alojamientos_factura.py`, A7). «Facturado» suma también las facturas de estancia por su fecha de expedición, con
+  IVA y restando sus rectificativas, y hay una **ocupación de las unidades**: noches ocupadas por reservas confirmadas
+  sobre las noches posibles (unidades de alta hoy por días del periodo; una unidad dada de alta a mitad cuenta el
+  periodo entero). Sin estancias ni unidades no cambia nada.
 
 Referencia (sin copiar textos ni diseño): los informes de resumen de ventas, de periodo y de clientes de Fresha
 (https://www.fresha.com/help-center/knowledge-base/reports/614-reporting-and-analytics-overview) y las
@@ -65,25 +70,66 @@ def facturas_obra(conn: sqlite3.Connection, d: str, h: str) -> dict[str, tuple[i
         (d, h))}
 
 
+# A11 (F2 de la auditoría A10): las facturas de estancia y sus rectificativas (Alojamientos). La misma condición que
+# `alojamientos_factura.FACTURAS_ESTANCIA` (impuestos): se repite aquí para no importar el módulo del perfil.
+FACTURAS_ESTANCIA = ("(f.id IN (SELECT factura_id FROM reserva_factura)"
+                     " OR f.rectifica_id IN (SELECT factura_id FROM reserva_factura))")
+
+
+def facturas_estancia(conn: sqlite3.Connection, d: str, h: str) -> dict[str, tuple[int, int]]:
+    """Por día: total con IVA de las facturas de estancia (las rectificativas restan) y cuántas estancias se
+    facturaron (sin contar las rectificativas)."""
+    return {f["dia"]: (f["total"], f["n"]) for f in conn.execute(
+        "SELECT substr(f.fecha, 1, 10) AS dia, SUM(f.total_cent) AS total, SUM(f.rectifica_id IS NULL) AS n"
+        f" FROM factura f WHERE {FACTURAS_ESTANCIA} AND substr(f.fecha, 1, 10) BETWEEN ? AND ? GROUP BY dia",  # noqa: S608
+        (d, h))}
+
+
+def ocupacion_unidades(conn: sqlite3.Connection, d: date, h: date) -> dict | None:
+    """A11 (F2): noches ocupadas (reservas confirmadas) sobre noches posibles, por unidad de alta y en total. Las
+    noches son las de los días `d` a `h` (la noche del día `h` cuenta). None si no hay unidades (no es alojamiento)."""
+    unidades = conn.execute("SELECT id, nombre FROM unidad WHERE baja_fecha IS NULL ORDER BY nombre").fetchall()
+    if not unidades:
+        return None
+    fin = h + timedelta(days=1)
+    dias = (fin - d).days
+    por_unidad = []
+    for u in unidades:
+        ocupadas = sum(
+            (min(date.fromisoformat(r["salida"]), fin) - max(date.fromisoformat(r["llegada"]), d)).days
+            for r in conn.execute("SELECT llegada, salida FROM reserva WHERE unidad_id = ? AND estado = 'confirmada'"
+                                  " AND llegada < ? AND salida > ?", (u["id"], fin.isoformat(), d.isoformat())))
+        por_unidad.append({"unidad_id": u["id"], "unidad": u["nombre"], "noches_ocupadas": ocupadas,
+                           "noches_posibles": dias, "ocupacion_pct": round(100 * ocupadas / dias)})
+    ocupadas = sum(u["noches_ocupadas"] for u in por_unidad)
+    posibles = dias * len(por_unidad)
+    return {"noches_ocupadas": ocupadas, "noches_posibles": posibles, "ocupacion_pct": round(100 * ocupadas / posibles),
+            "unidades": por_unidad}
+
+
 def _totales(conn: sqlite3.Connection, d: str, h: str) -> dict:
     obra = facturas_obra(conn, d, h)
     obra_total, obra_n = sum(v[0] for v in obra.values()), sum(v[1] for v in obra.values())
+    est = facturas_estancia(conn, d, h)
+    est_total, est_n = sum(v[0] for v in est.values()), sum(v[1] for v in est.values())
     f = conn.execute(
         "SELECT COUNT(*) AS tickets, COALESCE(SUM(total_cent), 0) AS total,"
         " COALESCE(SUM(CASE WHEN total_cent > 0 THEN 1 END), 0) AS con_importe"
         " FROM ticket WHERE anulado = 0 AND substr(fecha, 1, 10) BETWEEN ? AND ?", (d, h)).fetchone()
-    return {"total_cent": f["total"] + obra_total, "tickets": f["con_importe"],
+    return {"total_cent": f["total"] + obra_total + est_total, "tickets": f["con_importe"],
             "ticket_medio_cent": (f["total"] + f["con_importe"] // 2) // f["con_importe"] if f["con_importe"] else 0,
-            "certificaciones": obra_n, "certificaciones_cent": obra_total}
+            "certificaciones": obra_n, "certificaciones_cent": obra_total,
+            "estancias": est_n, "estancias_cent": est_total}
 
 
 def _serie(conn: sqlite3.Connection, d: date, h: date) -> dict:
     por_dia = {f["dia"]: (f["total"], f["n"]) for f in conn.execute(
         "SELECT substr(fecha, 1, 10) AS dia, SUM(total_cent) AS total, SUM(total_cent > 0) AS n FROM ticket"
         " WHERE anulado = 0 AND substr(fecha, 1, 10) BETWEEN ? AND ? GROUP BY dia", (d.isoformat(), h.isoformat()))}
-    for dia, (total, _n) in facturas_obra(conn, d.isoformat(), h.isoformat()).items():  # R11 (F2)
-        t, n = por_dia.get(dia, (0, 0))
-        por_dia[dia] = (t + total, n)
+    for fuente in (facturas_obra, facturas_estancia):  # R11 y A11 (F2): certificaciones de obra y estancias
+        for dia, (total, _n) in fuente(conn, d.isoformat(), h.isoformat()).items():
+            t, n = por_dia.get(dia, (0, 0))
+            por_dia[dia] = (t + total, n)
     if (h - d).days < MAX_DIAS_POR_DIA:
         puntos = []
         dia = d
@@ -221,6 +267,7 @@ def resumen(conn: sqlite3.Connection, desde: str, hasta: str) -> dict:
     ant = _totales(conn, ant_d.isoformat(), ant_h.isoformat())
     for clave in ("certificaciones", "certificaciones_cent"):  # R11: el periodo anterior, con lo de siempre
         ant.pop(clave)
+    est_ant = ant.pop("estancias_cent"), ant.pop("estancias")
     ocupacion = _ocupacion(conn, d, h)
     abiertos = sum(o["minutos_abiertos"] for o in ocupacion)
     ocupados = sum(o["minutos_ocupados"] for o in ocupacion)
@@ -242,6 +289,9 @@ def resumen(conn: sqlite3.Connection, desde: str, hasta: str) -> dict:
         "ocupacion_pct": round(100 * ocupados / abiertos) if abiertos else None,
         "clientes": clientes,
         "bonos": _bonos(conn, di, hi),
+        # A11 (F2): en un alojamiento, la ocupación es de las unidades, no de la agenda (None si no hay unidades).
+        "ocupacion_unidades": ocupacion_unidades(conn, d, h),
+        "variacion_estancias_pct": _variacion(tot["estancias_cent"], est_ant[0]),
     }
 
 

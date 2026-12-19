@@ -1069,6 +1069,8 @@ a.boton.secundario:hover { background: var(--fondo); border-color: var(--tenue);
 .campo-fecha .f-dia { flex: 0 0 82px; width: 82px; }
 .campo-fecha .f-mes { flex: 1 1 auto; min-width: 0; width: auto; }
 .campo-fecha .f-anio { flex: 0 0 100px; width: 100px; }
+/* A11 (F11 de la auditoría A10): en la ficha del cliente el mes no se corta («r» por «nov»). */
+.campo-fecha.mes-entero .f-mes { min-width: 128px; }
 .campo-hora { display: inline-flex; gap: 4px; align-items: center; }
 .campo-hora select { width: 80px; }
 .campo-fecha.compacta { display: inline-flex; width: auto; }

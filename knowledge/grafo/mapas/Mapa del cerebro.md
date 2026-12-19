@@ -10,26 +10,27 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 ## Comunidades
 
-- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · claude/habilidades · CEO digital y Habilidades de los agentes]] (109 nodos)
+- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · claude/habilidades · CEO digital y Habilidades de los agentes]] (101 nodos)
 - [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (99 nodos)
-- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · negocio/finanzas · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx]] (82 nodos)
+- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx]] (89 nodos)
 - [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (79 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (78 nodos)
-- [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · processes/catalog · Índice del conocimiento de Varios y P22 · Gestión de errores y reintentos]] (69 nodos)
+- [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · processes/catalog · Índice del conocimiento de Varios y P22 · Gestión de errores y reintentos]] (66 nodos)
 - [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (66 nodos)
 - [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · precedents/oficina · D-011 · Construir primero, clientes desde el 15/02/2027 y Propuesta de proceso de referencia: siniestros en corredurías]] (62 nodos)
-- [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo]] (53 nodos)
-- [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · claude/habilidades · Backend y Plataforma y operaciones]] (47 nodos)
-- [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · knowledge/plantillas · Varios · empresa-ia y Servicios a medida]] (46 nodos)
-- [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental]] (45 nodos)
+- [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo]] (52 nodos)
+- [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · claude/habilidades · Backend y Plataforma y operaciones]] (45 nodos)
+- [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · knowledge/comercial · Varios · empresa-ia y Servicios a medida]] (45 nodos)
+- [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental]] (43 nodos)
 - [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · claude/habilidades · Arquitecto de procesos y Arquitecto de procesos]] (21 nodos)
-- [[knowledge/grafo/mapas/comunidad-13|Comunidad 13 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación]] (21 nodos)
-- [[knowledge/grafo/mapas/comunidad-14|Comunidad 14 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)]] (18 nodos)
-- [[knowledge/grafo/mapas/comunidad-15|Comunidad 15 · negocio/comercial · Estudios y Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]] (6 nodos)
+- [[knowledge/grafo/mapas/comunidad-13|Comunidad 13 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)]] (19 nodos)
+- [[knowledge/grafo/mapas/comunidad-14|Comunidad 14 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación]] (17 nodos)
+- [[knowledge/grafo/mapas/comunidad-15|Comunidad 15 · claude/habilidades · Diseño y experiencia y Diseñador de producto y experiencia (UX)]] (13 nodos)
+- [[knowledge/grafo/mapas/comunidad-16|Comunidad 16 · negocio/comercial · Estudios y Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]] (6 nodos)
 
 ## Nodos centrales
 
-- [[knowledge/fuentes/registro|Registro de fuentes]] · 277 vecinos
+- [[knowledge/fuentes/registro|Registro de fuentes]] · 278 vecinos
 - [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 250 vecinos
 - [[DECISIONS|Registro de decisiones]] · 204 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · 125 vecinos
@@ -65,7 +66,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - ¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 1 con las comunidades 0, 2, 3, 5?  
   Intermediación alta (0.06): es un puente entre temas.
 - ¿Por qué «Registro de decisiones» conecta la comunidad 3 con las comunidades 0, 1, 2, 5?  
-  Intermediación alta (0.038): es un puente entre temas.
+  Intermediación alta (0.039): es un puente entre temas.
 - ¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.  
   Una decisión en propuesta que ya sostiene mucho contenido.
 - ¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 26 secciones.  

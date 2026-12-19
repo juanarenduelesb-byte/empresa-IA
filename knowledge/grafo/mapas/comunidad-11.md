@@ -1,22 +1,21 @@
 ---
 tipo: "mapa"
 comunidad: 11
-miembros: 45
-cohesion: 0.24
+miembros: 43
+cohesion: 0.25
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 11 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
 
-45 nodos agrupados por el algoritmo de Louvain. Cohesión 0.24.
+43 nodos agrupados por el algoritmo de Louvain. Cohesión 0.25.
 
 ## Documentos
 
 - [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]]
 - [[docs/09-inventario-documental|Inventario documental]]
 - [[README|Varios — repositorio maestro]]
-- [[docs/fuentes/Atlas_Evolucion_v1.1_Modelo_Operativo_Procesos_y_Despliegue|Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue]]
 - [[docs/fuentes/04_04_ejecucion_agentes|Ejecucion agentes]]
 - [[docs/fuentes/02_02_flujo_ceo|Flujo ceo]]
 - [[docs/fuentes/03_03_motor_conocimiento_obsidian|Motor conocimiento obsidian]]

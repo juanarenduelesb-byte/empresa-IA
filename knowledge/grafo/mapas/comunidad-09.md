@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 9
-miembros: 47
-cohesion: 0.1
+miembros: 45
+cohesion: 0.11
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 9 · claude/habilidades · Backend y Plataforma y operaciones
 
-47 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
+45 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
 
 ## Documentos
 
@@ -38,7 +38,6 @@ tags:
 - [[integrations/tests/README|Pruebas de integración]]
 - [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
 - [[claude/habilidades/ficha-integracion|Ficha de integración]]
-- [[processes/runbooks/restauracion|Restauración de copias]]
 - [[claude/habilidades/modelo-datos|Modelo de datos]]
 - [[claude/habilidades/adr|Decisión de arquitectura]]
 - [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
@@ -60,7 +59,6 @@ tags:
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/ISO-27001|ISO-27001 · ISO/IEC 27001:2022 (transición desde 2013 terminada el 31/10/2025)]]
 - [[knowledge/grafo/fuentes/AEPD-AGENTICA|AEPD-AGENTICA · Inteligencia artificial agéntica desde la perspectiva de protección de datos]]
 - [[knowledge/grafo/fuentes/OTEL-GENAI|OTEL-GENAI · OpenTelemetry: convenciones semánticas para IA generativa]]
 - [[knowledge/grafo/fuentes/IETF-IDEMPOTENCY|IETF-IDEMPOTENCY · The Idempotency-Key HTTP Header Field (borrador 07)]]

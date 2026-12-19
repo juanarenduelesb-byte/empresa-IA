@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 8
-miembros: 53
+miembros: 52
 cohesion: 0.09
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 8 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo
 
-53 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+52 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
@@ -18,13 +18,12 @@ tags:
 - [[knowledge/agentes/cfo|Director financiero]]
 - [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
 - [[knowledge/agentes/prop|Propuestas]]
-- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
 - [[knowledge/agentes/prov|Proveedores]]
+- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
 - [[knowledge/agentes/cump|Cumplimiento normativo]]
 - [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
 - [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
 - [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
-- [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
 - [[knowledge/administracion-finanzas/README|Administración y finanzas]]
 - [[claude/habilidades/business-case|Caso de negocio]]
 - [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]

@@ -2124,14 +2124,17 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         """Anula la cita y dice a quién de la lista de espera le cabe el hueco que queda libre (N6)."""
         agenda.anular_cita(conn, cita_id)
         c = conn.execute("SELECT inicio, fin, persona_id, sala_id FROM cita WHERE id = ?", (cita_id,)).fetchone()
-        return {"ok": True, "hueco": dict(c),
-                "espera": espera.candidatos(conn, c["inicio"], c["persona_id"], c["sala_id"])}
+        # A11 (F1 de la auditoría A10): quien no lleva la lista de espera (Limpieza, el jefe de obra) no recibe sus
+        # candidatos con el teléfono al anular una cita.
+        candidatos = [] if es_limpieza(s) or es_jefe_obra(s) else espera.candidatos(
+            conn, c["inicio"], c["persona_id"], c["sala_id"])
+        return {"ok": True, "hueco": dict(c), "espera": candidatos}
 
     # --- Lista de espera (C2, N6) ---
 
     @app.get("/api/espera")
     def ver_espera(s: Ses, conn: Conn):
-        if es_jefe_obra(s):  # R11 (F3 de la auditoría R10): la lista de espera es de la oficina, con sus teléfonos
+        if es_jefe_obra(s) or es_limpieza(s):  # R11 (F3 de R10) y A11 (F1 de A10): es de la oficina o la recepción
             return {"espera": []}
         return {"espera": espera.lista(conn, datetime.now().date().isoformat())}
 
@@ -2139,6 +2142,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         """R11 (F3): la lista de espera (clientes con su teléfono) la lleva la oficina, no el jefe de obra."""
         if es_jefe_obra(s):
             raise Prohibido("En la empresa de reformas, la lista de espera la llevan la oficina y el dueño.")
+        if es_limpieza(s):  # A11 (F1 de la auditoría A10): Limpieza no ve huéspedes ni sus teléfonos (A1)
+            raise Prohibido("En el alojamiento, la lista de espera la llevan recepción y el dueño.")
 
     def _animal_espera(conn: sqlite3.Connection, cliente_id: int, animal_id: int | None) -> int | None:
         """Veterinaria: la cita que sale de la lista de espera también es de un animal del cliente, de alta
@@ -2517,6 +2522,13 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             # lo prohíba: es del producto, como el Taller (T16, F5). Si un cliente paga una visita, va con factura.
             raise DatoNoValido("En la empresa de reformas, las obras se cobran por certificación, con su factura. "
                                "En la caja solo se venden productos.")
+        if p is not None and "reservas" in p.modulos and any(ln.tipo != "producto" for ln in datos.lineas):
+            # A11 (F4 de la auditoría A10): en un alojamiento la estancia se factura desde su reserva
+            # (`alojamientos_factura.py`, A7); la caja no vende servicios de agenda ni bonos de sesiones. Los extras
+            # (leña, desayuno…) se dan de alta como productos sueltos. No hay norma que lo pida: es del producto, como
+            # el Taller (T16, F5) y Reformas (R11, F4).
+            raise DatoNoValido("En el alojamiento, las estancias se facturan desde su reserva. "
+                               "En la caja solo se venden productos (los extras, como leña o desayuno).")
         lineas = [caja.Linea(**ln.model_dump()) for ln in datos.lineas]
         pagos = [caja.Pago(**p.model_dump()) for p in datos.pagos]
         f = datos.factura

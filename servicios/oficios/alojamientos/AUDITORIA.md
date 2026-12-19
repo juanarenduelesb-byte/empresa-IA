@@ -56,3 +56,23 @@ Importancia: **alta** (dinero, datos o ley), **media** (el alojamiento lo notar�
 - El cronómetro de AP2 con una persona en la tablet.
 - Lo que ya está apuntado en TERMINADO: AL1 (formato de SES.Hospedajes, no leído), AL2 (foto, IA), AL3 y AL14 (D-044), AL5 (no sale sola), AL6 (VERI*FACTU), AL12 y AL13 (abogado) y la pregunta 20 de docs/21.
 - No se ha leído norma nueva: lo que se enseña ya estaba leído en el BOE (RD 933/2021, arts. 4.2, 4.3, 5.3 y 6.3 y anexo I; Ley 37/1992 y RD 1619/2012) y copiado en [normativa.md](normativa.md).
+
+## Arreglos de A11 (19/12/2026)
+
+Pruebas en `tests/centros/test_alojamientos_a11.py` (14, con la API) y capturas `a11-*` en 1440 y 820 en [docs/informes/capturas/2026-12-14/](../../../docs/informes/capturas/2026-12-14/) sobre la demo recién arrancada, sin errores en la consola ni páginas más anchas que la pantalla. Las pruebas de los demás perfiles, sin tocar y en verde. Sin norma nueva: lo citado ya estaba leído (RD 933/2021, art. 6.3 y anexo I A.3; RD 1619/2012, art. 15). ✔ arreglado, ◐ en parte, ✘ sin tocar.
+
+| # | Estado | Qué se ha hecho | Qué queda |
+|---|---|---|---|
+| F1 | ✔ | Limpieza recibe la lista de espera vacía (`GET /api/espera`), 403 al apuntar, avisar, citar o quitar, y sin el botón en su agenda. Además (no estaba en A10): al anular una cita, Limpieza y el jefe de obra de Reformas ya no reciben los candidatos de la lista de espera con su teléfono | — |
+| F2 | ✔ | Informes › Resumen suma las facturas de estancia (y resta sus rectificativas) por su fecha de expedición: «Facturado» y «Estancias facturadas»; en lugar de ticket medio y ocupación de la agenda, **ocupación de las unidades** (noches ocupadas de reservas confirmadas sobre las posibles) con su barra por unidad; sin «Por profesional» ni servicios (`a11-d-informes`). Impuestos ya contaba las estancias (A7); los 2.342,98 € al 21 % eran los tickets de F3. Sin unidades (los demás perfiles) no cambia nada (prueba) | «Clientes atendidos» sigue saliendo de citas y tickets (en alojamientos, 0): que cuente titulares con estancia es otra tarea. Las unidades dadas de alta a mitad de periodo cuentan el periodo entero (se dice en la pantalla) |
+| F3 | ✔ | La demo de alojamientos ya no crea citas, tickets, bonos ni lista de espera de un centro. Su agenda sale de las reservas: una «Entrega de llaves y bienvenida» a la hora de llegada de cada reserva confirmada de hoy a 10 días, con su titular, si cabe en el horario (`alojamientos_demo._agenda`) | Si la agenda tiene sitio en un alojamiento lo dicen los dueños (AP5). El horario de ejemplo cierra los sábados por la tarde: ese día no hay entregas en la agenda |
+| F4 | ✔ | La caja solo vende productos (los extras): la API rechaza servicios y bonos y la web lo explica («las estancias se facturan desde su reserva») y quita «Cobrar» de la ficha y de las citas (`a11-d-caja`). No hay norma que lo pida: es del producto, como el Taller y Reformas | — |
+| F5 | ◐ | En el parte, «El titular es el primer viajero: …» (en el primero) y «Misma residencia y nacionalidad que …» (de otro viajero ya apuntado): rellenan sin guardar (`a11-r-viajero-titular`). Con la misma estimación de A10, la familia de cuatro baja unos 190 toques de teclado (168 de residencia y nacionalidad y unos 20 del nombre del titular) | Medir otra vez AP2 con una persona y cronómetro (AP5); la foto del documento es IA (AL2) |
+| F6 | ◐ | «el alojamiento» / «del alojamiento» en Informes, Gestión y horario; la ficha del cliente abre en «Reservas» y sin «N visitas · X € en total» ni «Cobrar» (`a11-d-ficha-cliente`) | Clientes sigue con «Última visita» y «Próxima cita» (de la agenda); «Recepciones» y «Servicios» en Gestión vienen del perfil |
+| F7 | ✔ | Las citas del alojamiento no llevan «Ha llegado» ni «Cobrar», ni en «Hoy» ni en el detalle: «Han llegado» es de la reserva (art. 6.3 b) | — |
+| F8 | ✔ | La anulación de la demo se apunta 20 horas antes de arrancar: su baja se ve pendiente unas 4 horas (`a11-d-hoy`) | — |
+| F9 | ✔ | «Faltan los partes de 2 de los 2 viajeros (A.3.n) y 1 dato más» en lugar de «faltan 3 datos (el primero: Faltan 2 de 2 viajeros…)», en «Hoy» y en «Para hoy» | — |
+| F10 | ✔ | En la demo, el titular de cada reserva es su primer viajero, con su nombre, apellidos y fecha de nacimiento de la ficha | — |
+| F11 | ✔ | En la ficha del cliente el mes de la fecha de nacimiento tiene ancho mínimo y no se corta | — |
+
+Además: el recorrido de A10 (`auditoria/recorrido.py`) arranca en cuanto se importa; quien quiera usar sus ayudantes tiene que copiar las funciones, no importarlo (las capturas de A11 se hicieron así).

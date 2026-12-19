@@ -222,11 +222,17 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
     cortos = [s for s in servicios if s["duracion_min"] <= 60] or servicios
 
     un_dia = bool({"historia_clinica", "odontograma", "animales", "vehiculos"} & set(perfil.modulos))
+    # Alojamientos (A11, F3 de la auditoría A10): sin las citas, tickets, bonos ni lista de espera de un centro, que
+    # contradecían las reservas (entregas de llaves por la mañana a quien no llega hoy, limpiezas repetidas fuera de su
+    # módulo, cobros en caja). Su agenda la deja `alojamientos_demo.crear`, a partir de las llegadas de verdad.
+    aloja = "reservas" in perfil.modulos
     if "clases" in perfil.modulos:  # fit: el horario de clases va antes, para que los entrenamientos no lo pisen
         _demo_fit_horario(conn, ahora)
 
     def llenar_dia(dia: date, por_persona: int) -> list[int]:
         hechas = []
+        if aloja:
+            return hechas
         for prof in profesionales:
             desde = f"{dia.isoformat()}T09:00"
             for _ in range(por_persona):
@@ -324,7 +330,7 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
 
     con_cita = {f["cliente_id"] for f in conn.execute("SELECT DISTINCT cliente_id FROM cita WHERE inicio >= ?",
                                                       (agenda.a_texto(ahora),))}
-    libres = [cl for cl in clientes if cl not in con_cita][:3]
+    libres = [] if aloja else [cl for cl in clientes if cl not in con_cita][:3]
     activos = [x for x in servicios if x["precio_cent"] > 0] or servicios  # reformas: las visitas no se cobran
     deseos = [(profesionales[0], "manana", "Prefiere a primera hora"), (None, "cualquiera", None),
               (None, "tarde", "Sale de trabajar a las 17:00")]
@@ -350,12 +356,19 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
                           or x["nombre"] in ("Sesión de fisioterapia", "Sesión de seguimiento", "Revisión")),
                          next((x for x in servicios if x["precio_cent"] > 0), servicios[0]))
     # Un taller no vende bonos, ni una empresa de reformas (sus visitas no se cobran).
-    for cl in clientes[:4] if not {"ordenes", "obras"} & set(perfil.modulos) else []:
+    for cl in clientes[:4] if not {"ordenes", "obras", "reservas"} & set(perfil.modulos) else []:
         caja.cobrar(conn, (ahora - timedelta(days=10)).strftime("%Y-%m-%dT10:00"), recepcion,
                     [caja.Linea("bono", servicio_bono["id"], sesiones=5,
                                 precio_unit_cent=servicio_bono["precio_cent"] * 4)],
                     [caja.Pago("tarjeta", servicio_bono["precio_cent"] * 4)], cliente_id=cl)
-    if "obras" not in perfil.modulos:  # reformas: sus facturas son las de las certificaciones (R3), no tickets
+    if aloja:  # A11 (F3): solo los datos fiscales; las facturas son las de las estancias (A9), no tickets
+        from . import facturacion
+
+        facturacion.datos_emisor(conn, *EMISOR_DEMO)
+        for cl, (nombre, nif, direccion) in zip(clientes[4:6], FISCALES_DEMO, strict=True):
+            conn.execute("UPDATE cliente SET fiscal_nombre = ?, fiscal_nif = ?, fiscal_direccion = ? WHERE id = ?",
+                         (nombre, nif, direccion, cl))
+    elif "obras" not in perfil.modulos:  # reformas: sus facturas son las de las certificaciones (R3), no tickets
         _demo_caja(conn, rnd, ahora, clientes, recepcion, servicio_bono["id"], productos,
                    facturas_de_tickets="ordenes" not in perfil.modulos)
     if "formula_color" in perfil.modulos:

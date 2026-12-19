@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 127
+miembros: 126
 cohesion: 0.06
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
 
-127 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
+126 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
 
 ## Documentos
 
@@ -24,18 +24,17 @@ tags:
 - [[docs/23-plan-maestro|Plan maestro: la empresa completa, sin que se escape nada]]
 - [[knowledge/estudios/README|Estudios]]
 - [[docs/informes/2026-11-26|Informe de la mañana · 26/11/2026]]
-- [[README|Varios — repositorio maestro]]
 - [[docs/09-inventario-documental|Inventario documental]]
+- [[README|Varios — repositorio maestro]]
 - [[docs/17-cerebro-y-procesos|17 · Cerebro, conocimiento y procesos: auditoría e informe]]
 - [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
 - [[servicios/a-medida/README|Servicios a medida]]
 - [[docs/22-plan-hasta-febrero|Plan de trabajo diario · 26/11/2026 → 28/02/2027]]
 - [[docs/00-negocio|Negocio]]
 - [[servicios/a-medida/LISTA|Lista de servicios a medida]]
-- [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
 - [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]
+- [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
 - [[governance/legal/borradores/05-matriz-aprobaciones|Matriz de aprobaciones · BORRADOR]]
-- [[docs/fuentes/Marco_Integral_Legal_Ciberseguridad_IA_Espana_UE_2026-11-16|Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16]]
 - [[docs/25-portal-interno|Portal interno: auditoría de la oficina y distribución propuesta (F1)]]
 - [[knowledge/identidad/manifiesto|Manifiesto]]
 - [[docs/33-fase1-tareas|Fase 1 del mandato de agentes · Lista de trabajo]]

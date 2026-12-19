@@ -10,7 +10,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 ## Comunidades
 
-- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (127 nodos)
+- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (126 nodos)
 - [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (101 nodos)
 - [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo]] (87 nodos)
 - [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (85 nodos)
@@ -20,7 +20,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y D-011 · Construir primero, clientes desde el 15/02/2027]] (62 nodos)
 - [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · processes/catalog · Índice del conocimiento de Varios y P22 · Gestión de errores y reintentos]] (48 nodos)
 - [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · claude/habilidades · Backend y Especialista en ciberseguridad]] (47 nodos)
-- [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Ejecucion agentes]] (31 nodos)
+- [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Ejecucion agentes]] (32 nodos)
 - [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · knowledge/comercial · Objeciones: qué hay detrás y cómo responder sin presionar y Kit para la primera conversación con clientes]] (24 nodos)
 - [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · claude/habilidades · Arquitecto de procesos y Arquitecto de procesos]] (21 nodos)
 - [[knowledge/grafo/mapas/comunidad-13|Comunidad 13 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)]] (18 nodos)

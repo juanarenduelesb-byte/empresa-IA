@@ -34,9 +34,9 @@ tags:
 - [[governance/socios/03-preguntas-seguro-rc-y-ciber|M-020 · Preguntas para el corredor: responsabilidad civil profesional y ciberriesgos]]
 - [[governance/socios/02-acuerdo-de-socios-puntos|M-003 · Acuerdo de socios: lo que tenéis que decidir]]
 - [[knowledge/metodologias-transversales/investigar|Protocolo: investigar fuera]]
+- [[knowledge/plantillas/ficha-fuente|Ficha-fuente]]
 - [[governance/legal/borradores/03-acuerdo-confidencialidad|Acuerdo de confidencialidad (mutuo) · BORRADOR PARA ABOGADO]]
 - [[governance/socios/README|Decisiones de los socios (borradores)]]
-- [[knowledge/plantillas/ficha-fuente|Ficha-fuente]]
 - [[knowledge/procesos/sectores|Especialistas sectoriales]]
 
 ## Especialistas

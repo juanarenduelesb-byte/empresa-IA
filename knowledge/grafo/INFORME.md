@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 6935 nodos: seccion 6036, documento 502, fuente 153, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11167 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 368 AMBIGUAS (para revisar).
+- 6937 nodos: seccion 6038, documento 502, fuente 153, habilidad 65, decision 54, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 11172 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 368 AMBIGUAS (para revisar).
 - 15 comunidades de temas.
 
 ## Nodos centrales
@@ -34,7 +34,7 @@ Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 - **Trabajo nocturno de Claude** · intermediación 0.087 · une la comunidad 1 con 0, 2, 3, 5, 6, 7
 - **Registro de decisiones** · intermediación 0.058 · une la comunidad 0 con 1, 2, 3, 5, 6, 7
 - **Habilidades de los agentes** · intermediación 0.04 · une la comunidad 5 con 0, 1, 2, 4, 6, 7
-- **L2 (puerta técnica)** · intermediación 0.014 · une la comunidad 14 con 0, 1, 2, 3, 5, 6
+- **L2 (puerta técnica)** · intermediación 0.015 · une la comunidad 14 con 0, 1, 2, 3, 5, 6
 - **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.014 · une la comunidad 0 con 1, 2, 3, 5, 6, 7
 - **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.013 · une la comunidad 10 con 0, 1, 2, 3, 5, 6
 - **Índice del conocimiento de Varios** · intermediación 0.013 · une la comunidad 8 con 0, 1, 2, 3, 5, 6
@@ -60,7 +60,7 @@ Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlaza
 
 ### 0 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
 
-Cohesión 0.06 · 127 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Fase 1 del mandato de agentes · Informe de cierre; Varios · empresa-ia; Base de datos (D-023, propuesta); Informe de la mañana · 29/11/2026; Informe de la mañana · 28/11/2026; Informe de la mañana · 27/11/2026 (y 119 más)
+Cohesión 0.06 · 126 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Fase 1 del mandato de agentes · Informe de cierre; Varios · empresa-ia; Base de datos (D-023, propuesta); Informe de la mañana · 29/11/2026; Informe de la mañana · 28/11/2026; Informe de la mañana · 27/11/2026 (y 118 más)
 
 ### 1 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
@@ -100,7 +100,7 @@ Cohesión 0.11 · 47 nodos: Backend; Especialista en ciberseguridad; Plataforma 
 
 ### 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Ejecucion agentes
 
-Cohesión 0.37 · 31 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Ejecucion agentes; Flujo ceo; Motor conocimiento obsidian; Comunicaciones estados; Calidad gobierno; Seguridad clientes; 12 · Ciclo de vida de un proyecto con cliente (y 23 más)
+Cohesión 0.36 · 32 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Ejecucion agentes; Flujo ceo; Motor conocimiento obsidian; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16; Comunicaciones estados; Calidad gobierno; Seguridad clientes (y 24 más)
 
 ### 11 · knowledge/comercial · Objeciones: qué hay detrás y cómo responder sin presionar y Kit para la primera conversación con clientes
 

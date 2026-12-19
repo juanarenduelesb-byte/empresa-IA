@@ -37,4 +37,4 @@ La demo se monta con la fecha y la hora de cuando la arrancas: **seis unidades**
 
 ## Lo que no está
 - Lectura del DNI o pasaporte con una foto (AL2, complemento de IA), reservas que entran solas de las plataformas (solo sus fechas, desde archivo: AL3), la reseña que sale sola (AL5: se prepara, no se envía), cobros de la estancia y anticipos, tasa turística y la norma turística de cada comunidad (no leídas).
-- La **agenda** del perfil trae citas inventadas de la demo genérica («Entrega de llaves y bienvenida», «Cambio de ropa de cama y toallas») con su botón de cobrar. En «Hoy» salen al final, solo para la dueña y recepción. La auditoría (A10) lo apunta como fallo (F3 de [AUDITORIA.md](AUDITORIA.md)): contradicen las reservas y se van en A11.
+- La **agenda** de la demo sale de las reservas (A11, F3 de [AUDITORIA.md](AUDITORIA.md)): una «Entrega de llaves y bienvenida» a la hora de llegada de cada reserva de hoy a 10 días, con su titular, sin «Ha llegado» ni «Cobrar» (eso es de la reserva). No hay tickets, bonos ni lista de espera: **Informes** cuenta las facturas de estancia y la ocupación de las unidades, y la **caja** solo vende productos (los extras).

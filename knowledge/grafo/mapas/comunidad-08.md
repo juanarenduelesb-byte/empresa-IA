@@ -1,79 +1,63 @@
 ---
 tipo: "mapa"
 comunidad: 8
-miembros: 52
-cohesion: 0.09
+miembros: 46
+cohesion: 0.12
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 8 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo
+# Comunidad 8 · knowledge/plantillas · Varios · empresa-ia y Servicios a medida
 
-52 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+46 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
 
 ## Documentos
 
-- [[knowledge/agentes/leg|Legal y privacidad]]
-- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
-- [[knowledge/agentes/cfo|Director financiero]]
-- [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
-- [[knowledge/agentes/prop|Propuestas]]
-- [[knowledge/agentes/prov|Proveedores]]
-- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
-- [[knowledge/agentes/cump|Cumplimiento normativo]]
-- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
-- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
-- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
-- [[knowledge/administracion-finanzas/README|Administración y finanzas]]
-- [[claude/habilidades/business-case|Caso de negocio]]
-- [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
-- [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
-- [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
-- [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
-- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
-- [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
-- [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
-- [[claude/habilidades/coste-unitario|Coste unitario]]
-- [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
-- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
-- [[processes/runbooks/coste-anomalo|Coste anómalo]]
-- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
-
-## Procesos
-
-- [[processes/catalog/P29-gestion-de-costes-y-capacidad|P29 · Gestión de costes y capacidad]]
-- [[processes/catalog/P27-gestion-de-proveedores-y-dependencias|P27 · Gestión de proveedores y dependencias]]
-
-## Especialistas
-
-- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
-- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
-- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
-- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
-- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
-
-## Habilidades
-
-- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
-- [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
-- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
+- [[CLAUDE|Varios · empresa-ia]]
+- [[servicios/a-medida/README|Servicios a medida]]
+- [[docs/00-negocio|Negocio]]
+- [[knowledge/comercial/primera-conversacion/objeciones|Objeciones: qué hay detrás y cómo responder sin presionar]]
+- [[servicios/a-medida/LISTA|Lista de servicios a medida]]
+- [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]
+- [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
+- [[governance/legal/borradores/05-matriz-aprobaciones|Matriz de aprobaciones · BORRADOR]]
+- [[knowledge/comercial/primera-conversacion/README|Kit para la primera conversación con clientes]]
+- [[knowledge/identidad/voz|Guía de voz]]
+- [[knowledge/plantillas/README|Plantillas]]
+- [[knowledge/identidad/manifiesto|Manifiesto]]
+- [[knowledge/plantillas/diagnostico-rapido|Diagnóstico rápido: una hora en el negocio]]
+- [[docs/26-web-clientes|Web para clientes: estudio de referencias, estructura y textos (F2)]]
+- [[knowledge/identidad/README|Identidad de la empresa]]
+- [[docs/30-inventario-web|Inventario de la web interna (site/) frente a la web para clientes (N5)]]
+- [[knowledge/plantillas/propuesta-una-pagina|Propuesta de una página (taller o centro)]]
+- [[knowledge/comercial/primera-conversacion/guion-30-minutos|Guion de 30 minutos: conversación de validación]]
+- [[knowledge/comercial/hojas/README|Hojas de una página]]
+- [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]
+- [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
+- [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
+- [[knowledge/metodologias-transversales/README|Metodologías transversales]]
+- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
+- [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
+- [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
+- [[web/README|Web para clientes (borrador)]]
+- [[knowledge/comercial/primera-conversacion/plantilla-y-comparativa|Plantilla de cada conversación y tabla para comparar]]
+- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
+- [[claude/instrucciones-proyecto|Instrucciones del proyecto "Varios · Cerebro" en Claude]]
+- [[knowledge/plantillas/ficha-oportunidad|Oportunidad: <empresa> (ejemplo inventado hasta que exista una real)]]
+- [[precedents/plantilla-precedente|<título>]]
+- [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]
+- [[knowledge/plantillas/ficha-conocimiento|Título]]
+- [[knowledge/plantillas/ficha-investigacion|Investigación: <pregunta>]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/UE-RIA-OMNIBUS|UE-RIA-OMNIBUS · Reglamento (UE) 2026/1744 (ómnibus digital sobre IA), que modifica el Reglamento (UE) 2024/1689]]
-- [[knowledge/grafo/fuentes/DORA-CNMV|DORA-CNMV · Preguntas frecuentes sobre el Reglamento (UE) 2022/2554 (DORA)]]
-- [[knowledge/grafo/fuentes/ENS-RD311|ENS-RD311 · Real Decreto 311/2022, Esquema Nacional de Seguridad]]
-- [[knowledge/grafo/fuentes/RGPD-2016-679|RGPD-2016-679 · Reglamento (UE) 2016/679, General de Protección de Datos]]
-- [[knowledge/grafo/fuentes/DORA-2022-2554|DORA-2022-2554 · Reglamento (UE) 2022/2554 (DORA), resiliencia operativa digital del sector financiero]]
-- [[knowledge/grafo/fuentes/PGC-PYMES|PGC-PYMES · Real Decreto 1515/2007, Plan General de Contabilidad de Pymes]]
-- [[knowledge/grafo/fuentes/OSS-N8N|OSS-N8N · n8n: Sustainable Use License]]
-- [[knowledge/grafo/fuentes/NIS2-ES|NIS2-ES · Estado de la transposición de NIS2 en España]]
-- [[knowledge/grafo/fuentes/LIS-27-2014|LIS-27-2014 · Ley 27/2014, del Impuesto sobre Sociedades]]
-- [[knowledge/grafo/fuentes/OSS-CAMUNDA|OSS-CAMUNDA · Camunda 8: licencia para Self-Managed]]
-- [[knowledge/grafo/fuentes/RIA-ART4-ALFABETIZACION|RIA-ART4-ALFABETIZACION · Reglamento de IA, artículo 4: alfabetización en IA]]
-- [[knowledge/grafo/fuentes/LEY-STARTUPS-28-2022|LEY-STARTUPS-28-2022 · Ley 28/2022, de fomento del ecosistema de las empresas emergentes]]
-- [[knowledge/grafo/fuentes/OSS-LANGFUSE|OSS-LANGFUSE · Langfuse (observabilidad de LLM)]]
-- [[knowledge/grafo/fuentes/AEPD-RIA-ART5|AEPD-RIA-ART5 · La AEPD recuerda que ya puede actuar ante sistemas de IA]]
-- [[knowledge/grafo/fuentes/CDTI-NEOTEC-2026|CDTI-NEOTEC-2026 · Programa NEOTEC 2026 (CDTI)]]
-- [[knowledge/grafo/fuentes/ENISA-2026|ENISA-2026 · ENISA: préstamos participativos (líneas 2026)]]
-- [[knowledge/grafo/fuentes/ISO-42001|ISO-42001 · ISO/IEC 42001:2023 Sistema de gestión de IA]]
+- [[knowledge/grafo/fuentes/MOM-TEST|MOM-TEST · The Mom Test (Rob Fitzpatrick): cómo hablar con clientes sin que te mientan]]
+- [[knowledge/grafo/fuentes/GOVUK-LENGUAJE-CLARO|GOVUK-LENGUAJE-CLARO · Use clear language (Writing to GOV.UK standards)]]
+- [[knowledge/grafo/fuentes/LEI-VSM|LEI-VSM · Value Stream Mapping (léxico del Lean Enterprise Institute)]]
+- [[knowledge/grafo/fuentes/ANTHROPIC-AGENTES|ANTHROPIC-AGENTES · Building effective agents]]
+- [[knowledge/grafo/fuentes/MINTO-PIRAMIDE|MINTO-PIRAMIDE · The Pyramid Principle (Barbara Minto): la respuesta primero y la estructura situación, complicación, pregunta y respuesta]]
+- [[knowledge/grafo/fuentes/ZAPIER-HITL|ZAPIER-HITL · Zapier: Human in the Loop (pedir aprobación para seguir)]]
+- [[knowledge/grafo/fuentes/AGILE-MANIFESTO|AGILE-MANIFESTO · Manifesto for Agile Software Development]]
+- [[knowledge/grafo/fuentes/MAILCHIMP-VOZ|MAILCHIMP-VOZ · Voice and Tone · Mailchimp Content Style Guide]]
+- [[knowledge/grafo/fuentes/AEPD-GUIA-COOKIES|AEPD-GUIA-COOKIES · Guía sobre el uso de las cookies]]
+- [[knowledge/grafo/fuentes/LSSI-34-2002|LSSI-34-2002 · Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE)]]

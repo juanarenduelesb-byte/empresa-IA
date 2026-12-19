@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from varios.config import ajustes
 from varios.procesos import reglas
+from varios.procesos.capacidades import catalogo
 from varios.procesos.definiciones import cargar_definicion, predecesores
 from varios.procesos.estados import cargar, cargar_objeto
 from varios.procesos.reglas import AprobacionInvalida, ClaveReutilizada, Identidad, TransicionInvalida
@@ -61,7 +62,8 @@ class Repositorio:
         """Con `bloquear`, la fila queda reservada hasta el final de la transacción (SELECT … FOR UPDATE):
         dos cambios a la vez sobre el mismo encargo se aplican uno detrás de otro, no a la vez."""
         q = select(Solicitud).where(Solicitud.id == solicitud_id, Solicitud.cliente_id == self.cliente_id)
-        sol = self.sesion.scalar(q.with_for_update() if bloquear else q)
+        # Al bloquear se relee la fila: si no, SQLAlchemy devolvería la copia que ya tenía, quizá vieja (P5).
+        sol = self.sesion.scalar(q.with_for_update().execution_options(populate_existing=True) if bloquear else q)
         if sol is None:
             raise NoEncontrado(str(solicitud_id))
         return sol
@@ -109,6 +111,8 @@ class Repositorio:
         if self._ya_aplicada(clave, f"solicitud:{sol.id}", "mover", a):
             return sol
         reglas.exigir_motivo(motivo)
+        if not self.quien.persona:
+            self._exigir_sin_parada()  # P5: con la parada puesta, un agente no hace avanzar nada; una persona sí
         if a in SOLO_POR_OPERACION:
             raise TransicionInvalida(f"A {a} solo se llega con {SOLO_POR_OPERACION[a]} (D-019: todo pasa por un socio)")
         if sol.estado == "PENDIENTE_APROBACION":
@@ -240,6 +244,8 @@ class Repositorio:
         if self._ya_aplicada(clave, f"tarea:{t.id}", "tarea_mover", a):
             return t
         reglas.exigir_motivo(motivo)
+        if not self.quien.persona:
+            self._exigir_sin_parada()  # P5: lo mismo con las tareas
         if sol.estado not in ESTADOS_CON_TAREAS:
             raise TransicionInvalida(f"Un encargo en {sol.estado} no admite cambios en sus tareas")
         reglas.exigir_permitida(MAQUINA_TAREA, t.estado, a, "Tarea: ")
@@ -373,6 +379,9 @@ class Repositorio:
             raise TransicionInvalida(f"Al rechazar se va a RETRABAJO o a RECHAZADO, no a {si_rechaza}")
         ap = self.aprobacion(aprobacion_id)
         if ap.tarea_id is not None:
+            if not aprobada and si_rechaza == "RECHAZADO":
+                # P5: antes se ignoraba en silencio. Rechazar una capacidad cancela la tarea; el encargo no cambia.
+                raise TransicionInvalida("Rechazar una capacidad cancela su tarea; el encargo no se rechaza así")
             return self.decidir_aprobacion_capacidad(aprobacion_id, aprobada, motivo)
         sol = self.solicitud(ap.solicitud_id, bloquear=True)
         self.sesion.refresh(ap, with_for_update=True)  # nadie más la decide a la vez
@@ -436,8 +445,9 @@ class Repositorio:
              .order_by(Aprobacion.creado_en.desc(), Aprobacion.id).limit(1))
         return self.sesion.scalar(q)
 
-    def _bloquear_tarea(self, tarea_id: uuid.UUID) -> tuple[Solicitud, Tarea]:
-        """Encargo y después tarea, en el mismo orden que el resto de operaciones (sin cruces entre transacciones)."""
+    def bloquear_tarea(self, tarea_id: uuid.UUID) -> tuple[Solicitud, Tarea]:
+        """Encargo y después tarea, en el mismo orden que el resto de operaciones (sin cruces entre transacciones), y
+        releídos: lo que se compruebe después ya no lo cambia otra transacción hasta el final de esta."""
         t = self.tarea(tarea_id)
         sol = self.solicitud(t.solicitud_id, bloquear=True)
         self.sesion.refresh(t, with_for_update=True)
@@ -445,12 +455,14 @@ class Repositorio:
 
     def aprobacion_de_capacidad(self, tarea_id: uuid.UUID, capacidad: str, huella: str) -> Aprobacion | None:
         """La aprobación dada para esta tarea, esta capacidad y estos parámetros exactos, reservada hasta el final de la
-        transacción: dos usos a la vez con la misma aprobación se aplican uno detrás de otro y solo uno ejecuta."""
-        self._bloquear_tarea(tarea_id)
+        transacción: dos usos a la vez con la misma aprobación se aplican uno detrás de otro y solo uno ejecuta.
+        Solo vale la de la versión actual del encargo: si se rehízo (RETRABAJO o REABIERTO), hay que aprobar otra vez
+        (Guía v1.4 §4; repaso P5)."""
+        sol, _ = self.bloquear_tarea(tarea_id)
         q = (select(Aprobacion)
              .where(Aprobacion.cliente_id == self.cliente_id, Aprobacion.tarea_id == tarea_id,
                     Aprobacion.capacidad == capacidad, Aprobacion.huella_parametros == huella,
-                    Aprobacion.decision == "aprobada")
+                    Aprobacion.decision == "aprobada", Aprobacion.version == sol.version)
              .order_by(Aprobacion.decidida_en.desc()).limit(1)
              .with_for_update().execution_options(populate_existing=True))
         return self.sesion.scalar(q)
@@ -460,9 +472,10 @@ class Repositorio:
         """La puerta la pide: la tarea pasa a `needs_approval` (pausa) y la aprobación queda ligada a la tarea, a la
         capacidad y a la huella de los parámetros exactos (Guía v1.4 §5: «aprobación vinculada al payload exacto»).
         La pide la identidad que usa la puerta; por eso esa identidad no la puede decidir."""
-        sol, t = self._bloquear_tarea(tarea_id)
-        if t.estado != "running":
-            raise TransicionInvalida(f"Solo pide aprobación una tarea en marcha, no una en {t.estado}")
+        sol, t = self.bloquear_tarea(tarea_id)
+        if t.estado != "running" or sol.estado not in ESTADOS_CON_TAREAS:
+            raise TransicionInvalida(f"Solo pide aprobación una tarea en marcha de un encargo que trabaja, no una en "
+                                     f"{t.estado} de un encargo en {sol.estado}")
         ap = Aprobacion(cliente_id=self.cliente_id, solicitud_id=sol.id, objeto=f"capacidad:{capacidad}"[:200],
                         version=sol.version, solicitada_por=self.quien.usuario, tarea_id=t.id, capacidad=capacidad,
                         huella_parametros=huella,
@@ -485,7 +498,7 @@ class Repositorio:
         ap = self.aprobacion(aprobacion_id)
         if ap.tarea_id is None:
             raise AprobacionInvalida("Esta aprobación es del encargo, no de una capacidad")
-        sol, t = self._bloquear_tarea(ap.tarea_id)
+        sol, t = self.bloquear_tarea(ap.tarea_id)
         self.sesion.refresh(ap, with_for_update=True)
         if ap.decision == "caducada":
             raise AprobacionInvalida("Esta aprobación caducó sin decisión: el encargo ha vuelto como pregunta")
@@ -512,7 +525,8 @@ class Repositorio:
         return ap
 
     def marcar_usada(self, ap: Aprobacion) -> None:
-        """La capacidad se ha ejecutado con esta aprobación: ya no se ejecuta otra vez con ella."""
+        """Se ha intentado ejecutar la capacidad con esta aprobación (bien o con error): ya no se ejecuta otra vez con
+        ella. También con error: un corte puede llegar después de que lo externo se hiciera (repaso P5)."""
         if ap.decision != "aprobada" or ap.usada_en is not None:
             raise AprobacionInvalida("Esta aprobación no está aprobada o ya se usó")
         ap.usada_en = datetime.now(UTC)
@@ -528,6 +542,12 @@ class Repositorio:
              .order_by(Parada.capacidad.is_not(None), Parada.puesta_en).limit(1))
         return self.sesion.scalar(q)
 
+    def cerrojo_parada(self, exclusivo: bool = False) -> None:
+        """Cerrojo de la transacción para el cliente: la puerta lo toma compartido y poner una parada, exclusivo. Así
+        una parada puesta a la vez que un uso espera a que el uso acabe, o el uso la ve (repaso P5)."""
+        funcion = "pg_advisory_xact_lock" if exclusivo else "pg_advisory_xact_lock_shared"
+        self.sesion.execute(text(f"SELECT {funcion}(hashtext(:k))"), {"k": f"parada:{self.cliente_id}"})
+
     def _exigir_sin_parada(self) -> None:
         p = self.parada_activa()
         if p is not None:
@@ -542,8 +562,10 @@ class Repositorio:
         ya está puesta devuelve la que hay (no hay dos a la vez: índice único `uq_parada_puesta`)."""
         reglas.comprobar_parada(self.quien, "poner")
         reglas.exigir_motivo(motivo, "La parada necesita motivo")
-        self.sesion.execute(text("SELECT pg_advisory_xact_lock(hashtext(:k))"),
-                            {"k": f"parada:{self.cliente_id}:{capacidad or '*'}"})
+        if capacidad is not None and capacidad not in catalogo():
+            # Repaso P5: una mal escrita se guardaba y no paraba nada; quien la ponía creía haber parado.
+            raise TransicionInvalida(f"La capacidad {capacidad!r} no está en el catálogo: no hay nada que parar")
+        self.cerrojo_parada(exclusivo=True)
         previa = self.sesion.scalar(select(Parada).where(
             Parada.cliente_id == self.cliente_id, Parada.quitada_en.is_(None),
             Parada.capacidad.is_(None) if capacidad is None else Parada.capacidad == capacidad))

@@ -87,16 +87,19 @@ class Puerta:
 
     def usar(self, tarea_id: uuid.UUID, capacidad: str, parametros: object) -> Uso:
         cap = catalogo().get(capacidad)
+        tarea = None
+        try:
+            # Primero el bloqueo y después las comprobaciones (repaso P5): si no, entre mirar y ejecutar otra
+            # transacción podía parar el cliente, bloquear la tarea o pasar el encargo a QA, y se ejecutaba igual.
+            _, tarea = self.repo.bloquear_tarea(tarea_id)
+        except NoEncontrado:
+            pass
+        self.repo.cerrojo_parada()
         parada = self.repo.parada_activa(str(capacidad)[:100])
         if parada is not None:  # antes que nada: con la parada puesta no se mira ni la tarea
             alcance = "todo el cliente" if parada.capacidad is None else "esta capacidad"
             return self._anotar(None, capacidad, cap, parametros, "bloqueado",
                                 f"Parada puesta para {alcance}: {parada.motivo}"[:300])
-        tarea = None
-        try:
-            tarea = self.repo.tarea(tarea_id)
-        except NoEncontrado:
-            pass
         motivo = self._motivo_bloqueo(cap, capacidad, tarea)
         limpios = None
         if motivo is None:
@@ -122,11 +125,18 @@ class Puerta:
                                                  UsoHerramienta.aprobacion_id == aprobacion.id,
                                                  UsoHerramienta.resultado == "ok")
                     .order_by(UsoHerramienta.creado_en).limit(1))
-                salida = previo.salida if previo is not None else None
+                if previo is None:  # se intentó y falló o no se sabe cómo acabó: no se repite sin una persona
+                    return self._anotar(tarea, capacidad, cap, limpios, "bloqueado",
+                                        "Con esta aprobación ya se intentó y no consta que saliera bien: una persona "
+                                        "comprueba lo que pasó antes de repetir", aprobacion_id=aprobacion.id,
+                                        huella=huella)
+                salida = previo.salida
                 return self._anotar(tarea, capacidad, cap, limpios, "ok",
                                     "Ya se hizo con esta aprobación: no se ejecuta otra vez", salida=salida,
                                     aprobacion_id=aprobacion.id, huella=huella, repetido=True)
         impl = (self.implementaciones or IMPLEMENTACIONES).get(capacidad)
+        if aprobacion is not None:
+            self.repo.marcar_usada(aprobacion)  # antes de llamar: pase lo que pase, con ella no se llama otra vez
         try:
             if impl is None:
                 raise ErrorClasificado("permanente", "Capacidad sin implementación")
@@ -138,8 +148,6 @@ class Puerta:
             e = ErrorClasificado("permanente", "Fallo no clasificado de la capacidad")
             return self._anotar(tarea, capacidad, cap, limpios, "error", "Error permanente", error=e,
                                 aprobacion_id=aprobacion.id if aprobacion else None, huella=huella)
-        if aprobacion is not None:
-            self.repo.marcar_usada(aprobacion)  # un error no la gasta: lo externo no llegó a hacerse
         return self._anotar(tarea, capacidad, cap, limpios, "ok", "Hecho", salida=salida,
                             aprobacion_id=aprobacion.id if aprobacion else None, huella=huella)
 

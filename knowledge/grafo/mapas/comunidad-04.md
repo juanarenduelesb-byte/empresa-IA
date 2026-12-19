@@ -1,19 +1,22 @@
 ---
 tipo: "mapa"
 comunidad: 4
-miembros: 78
-cohesion: 0.09
+miembros: 84
+cohesion: 0.08
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 4 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
-78 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+84 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
 - [[claude/habilidades/observabilidad|Observabilidad y alertas]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
+- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
 - [[claude/habilidades/integracion-continua|Integración continua]]
 
 ## Agentes
@@ -83,9 +86,12 @@ tags:
 - [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
 - [[claude/habilidades/adr|Decisión de arquitectura]]
 - [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
 - [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
+- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
+- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
 - [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
-- [[claude/habilidades/ficha-integracion|Ficha de integración]]
+- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
 - [[claude/habilidades/integracion-continua|Integración continua]]
 - [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
 - [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]

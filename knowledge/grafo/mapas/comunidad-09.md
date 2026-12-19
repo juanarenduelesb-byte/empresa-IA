@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 9
-miembros: 49
-cohesion: 0.1
+miembros: 51
+cohesion: 0.09
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 9 · claude/habilidades · Backend y Plataforma y operaciones
 
-49 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
+51 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
@@ -37,6 +37,7 @@ tags:
 - [[integrations/contracts/README|Contratos de datos]]
 - [[integrations/connectors/README|Conectores]]
 - [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
+- [[precedents/plantilla-incidente|Incidente: <título>]]
 - [[integrations/tests/README|Pruebas de integración]]
 - [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
 - [[claude/habilidades/ficha-integracion|Ficha de integración]]
@@ -44,6 +45,7 @@ tags:
 - [[claude/habilidades/modelo-datos|Modelo de datos]]
 - [[claude/habilidades/adr|Decisión de arquitectura]]
 - [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
+- [[precedents/incidents/2026-11-pr1-fusionado-antes-del-ultimo-push|Incidente: PR #1 fusionado antes del último push]]
 
 ## Decisiones
 

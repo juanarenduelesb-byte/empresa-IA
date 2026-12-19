@@ -1,0 +1,51 @@
+{
+  "version": "0.1.0",
+  "nota": "Catálogo de capacidades (herramientas) que puede usar una tarea a través de la puerta (P21, P3; Guía v1.4 §5: finalidad, dueño, entradas y salidas, permisos, riesgos, límites, tiempo máximo y tratamiento de datos). Estados de objetos.json («capacidad»). La puerta solo deja usar las que están en «tested» o «approved», en la lista del paso de la definición y en la del cliente. Todas son SIMULADAS: ninguna sale a la red.",
+  "capacidades": [
+    {
+      "id": "documento.leer",
+      "finalidad": "Leer el mensaje del siniestro que ya está guardado como documento en cuarentena",
+      "dueno": "integraciones",
+      "estado": "tested",
+      "simulada": true,
+      "externa": false,
+      "riesgo": "bajo",
+      "requiere_aprobacion": false,
+      "timeout_s": 30,
+      "entradas": {"documento_id": {"tipo": "uuid"}},
+      "salidas": ["longitud"],
+      "redactar": [],
+      "datos": "Datos personales del mensaje (inventados en el piloto); el contenido es no confiable (Guía v1.4 §5.1)"
+    },
+    {
+      "id": "modelo.extraer_hechos",
+      "finalidad": "Pedir al modelo los hechos del siniestro según el esquema de apertura (seguros/apertura.py, Hechos)",
+      "dueno": "ceo-digital",
+      "estado": "tested",
+      "simulada": true,
+      "externa": false,
+      "riesgo": "medio",
+      "requiere_aprobacion": false,
+      "timeout_s": 120,
+      "entradas": {"texto": {"tipo": "texto", "max": 20000}},
+      "salidas": ["hechos"],
+      "redactar": ["texto"],
+      "datos": "Texto del mensaje con datos personales: no se guarda en el registro de uso (redactado); nunca datos de salud (D-024)"
+    },
+    {
+      "id": "aseguradora.abrir_parte",
+      "finalidad": "Abrir el parte del siniestro en el portal de la aseguradora. SIMULADA: devuelve un número inventado y no sale a la red",
+      "dueno": "integraciones",
+      "estado": "tested",
+      "simulada": true,
+      "externa": true,
+      "riesgo": "alto",
+      "requiere_aprobacion": true,
+      "timeout_s": 120,
+      "entradas": {"poliza_numero": {"tipo": "texto", "max": 60}, "fecha_siniestro": {"tipo": "fecha"}, "descripcion": {"tipo": "texto", "max": 2000}},
+      "salidas": ["numero_parte"],
+      "redactar": ["descripcion"],
+      "datos": "Póliza, fecha y descripción del siniestro (inventadas). Acción externa: aprobación ligada a los parámetros exactos (P4)"
+    }
+  ]
+}

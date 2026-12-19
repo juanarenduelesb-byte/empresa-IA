@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 83
+miembros: 81
 cohesion: 0.14
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 2 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx
+# Comunidad 2 · negocio/finanzas · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx
 
-83 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
+81 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
 
 ## Documentos
 
@@ -25,7 +25,6 @@ tags:
 - [[knowledge/ingenieria/evaluacion-ia|Especialista en evaluación de IA]]
 - [[knowledge/seguridad-legal/README|Seguridad, privacidad, legal y cumplimiento]]
 - [[knowledge/direccion/README|Dirección y gobierno]]
-- [[docs/39-proceso-referencia|Proceso de referencia: estado y plan hasta el Control B]]
 - [[processes/diagrams/ciclo-encargo|Ciclo completo de un encargo (P01 → P11)]]
 - [[negocio/finanzas/modelos/2026-12-06-seleccion-mercado-y-plan|Selección de mercado y plan de negocio de los programas (v4)]]
 - [[knowledge/procesos/README|Procesos y operaciones]]
@@ -40,10 +39,6 @@ tags:
 - [[negocio/finanzas/precios/README|Precios]]
 - [[processes/runbooks/caida-proveedor-ia|Caída del proveedor de IA]]
 - [[negocio/plantillas/README|Plantillas de negocio]]
-
-## Decisiones
-
-- [[knowledge/grafo/decisiones/D-056|D-056 · El proceso de referencia corre sobre la base de datos con una sola fuente de reglas]]
 
 ## Procesos
 

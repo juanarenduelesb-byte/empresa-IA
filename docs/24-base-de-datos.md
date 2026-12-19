@@ -15,7 +15,8 @@ PostgreSQL 16 es la fuente operativa (D-004). Código en `src/varios/db/`, migra
 | `aprobacion` | Aprobaciones humanas, con su hora de caducidad. La base de datos impide aprobar lo que pide uno mismo, y una caducada no tiene aprobador | P10 |
 | `evento_auditoria` | Todo cambio y toda acción. Nadie puede modificarlo ni borrarlo, tampoco el propietario | P15, P17 |
 | `ejecucion_modelo` | Cada llamada a un modelo de IA, con coste, tokens y resultado | P16, P29 |
-| `uso_herramienta` | Cada intento de usar una herramienta, esté autorizado o no | P21 |
+| `uso_herramienta` | Cada intento de usar una herramienta, esté autorizado o no, con los parámetros redactados. Lo escribe la puerta (`varios.db.puerta`, P3) | P21 |
+| `permiso_capacidad` | Lista cerrada de capacidades de cada cliente; lo que no está, la puerta lo deniega. La aplicación solo la lee: los permisos los da el administrador (P3, D-056 propuesta) | P21, P14 |
 | `fuente`, `ficha_conocimiento`, `ficha_fuente` | El cerebro: conocimiento con estado y fuentes, común o de un cliente | P04, P13 |
 
 ## Cómo se separan los clientes

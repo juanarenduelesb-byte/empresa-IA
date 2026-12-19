@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from .capacidades import catalogo
 from .estados import DEFINICIONES, RAIZ
 from .motor import RIESGOS
 from .reintentos import REINTENTABLES
@@ -51,6 +52,10 @@ def validar(defn: dict, procesos: set[str]) -> list[str]:
             errores.append(f"{tid}: reintentar_solo solo admite {sorted(REINTENTABLES)}, no {otros}")
         if not t.get("criterio_aceptacion"):
             errores.append(f"{tid}: falta criterio de aceptación")
+        caps = t.get("capacidades", [])
+        if not isinstance(caps, list) or set(caps) - set(catalogo()):
+            # P3: un paso solo puede pedir capacidades del catálogo (processes/capacidades.json)
+            errores.append(f"{tid}: capacidades fuera del catálogo: {caps}")
         aprob = t.get("aprobacion")
         if aprob is not None and not aprob.get("rol"):
             errores.append(f"{tid}: aprobación sin rol")

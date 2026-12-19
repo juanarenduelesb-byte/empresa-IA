@@ -261,6 +261,18 @@ class Aprobacion(Base):
     caduca_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class PermisoCapacidad(Base):
+    """Capacidad que el cliente tiene permitida (P3). Lo que no está, la puerta lo deniega. La aplicación solo lee."""
+
+    __tablename__ = "permiso_capacidad"
+    __table_args__ = (UniqueConstraint("cliente_id", "capacidad", name="uq_permiso_capacidad_cliente_capacidad"),)
+    id: Mapped[uuid.UUID] = _id()
+    cliente_id: Mapped[uuid.UUID] = _cliente()
+    capacidad: Mapped[str] = mapped_column(String(100))
+    activo: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    creado_en: Mapped[datetime] = _creado()
+
+
 class Poliza(Base):
     """Póliza de la cartera del cliente (A5), copia de su sistema para el proceso de referencia. Inventadas hasta L2."""
 

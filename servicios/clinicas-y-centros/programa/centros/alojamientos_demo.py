@@ -5,8 +5,9 @@ Lo que deja: un alojamiento profesional con seis unidades (cinco apartamentos y 
 reservas de todos los orígenes (un mes atrás y otro adelante); hoy, en el Ático, una salida y una llegada; una reserva
 anulada; un .ics de Booking.com importado con un solape; partes en todos los estados (comunicado, falta un dato,
 vencido sin comunicar; los pasados, firmados en la tablet salvo el vencido, AL11); las limpiezas de días pasados
-hechas, una de hoy a medias y las de los próximos días asignadas; y la petición de reseña encendida con las de las
-salidas de ayer preparadas (no sale nada).
+hechas, una de hoy a medias y las de los próximos días asignadas; las estancias de la última semana de hasta 400 €
+facturadas (menos la última, A9); y la petición de reseña encendida con las de las salidas de ayer preparadas (no sale
+nada).
 
 La llama `demo.crear_demo_completa` cuando el perfil tiene el módulo «reservas» (el perfil `alojamientos`, activo
 desde A1 el 16/12: `python3 -m centros --demo --sector alojamientos`). La prueba `test_alojamientos_a4.py` la llama
@@ -190,6 +191,18 @@ def crear(conn: sqlite3.Connection, ahora: datetime, clientes: list[int]) -> dic
         sal.empezar(conn, de_hoy[1]["id"], quien, ahora)
         for p in sal.ficha(conn, de_hoy[1]["id"], quien)["puntos"][:4]:
             sal.marcar_punto(conn, de_hoy[1]["id"], p["id"], True, quien, ahora)
+
+    # A9 (AP3): las estancias de la última semana que caben en factura simplificada (hasta 400 € con IVA, RD 1619/2012,
+    # art. 4.1.a), facturadas hoy por recepción con el IVA propuesto (AL16), menos la última, que se queda sin factura
+    # para que «Hoy» lo recuerde. Las de más de 400 € se quedan sin factura: la completa pide el NIF del huésped.
+    desde = (hoy - timedelta(days=7)).isoformat()
+    semana = [r for r in reservas if de(r)["estado"] == "confirmada"
+              and de(r)["precio_cent"] <= af.MAX_SIMPLIFICADA_CENT and desde < de(r)["salida"] < hoy.isoformat()]
+    semana.sort(key=lambda r: (de(r)["salida"], r))
+    for r in semana[:-1]:
+        regimen = af.propuesta(conn, r)["regimen"]
+        if regimen is not None:
+            af.emitir(conn, r, recepcion, regimen, momento=ahora)
 
     # Reseña: encendida con el enlace inventado; se preparan las de las salidas de los últimos días (no sale nada).
     sal.cambiar_resena(conn, duena, activa=True, enlace=ENLACE_RESENA)

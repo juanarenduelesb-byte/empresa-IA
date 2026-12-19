@@ -1,22 +1,26 @@
 ---
 tipo: "mapa"
 comunidad: 3
-miembros: 77
-cohesion: 0.07
+miembros: 103
+cohesion: 0.06
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 3 · processes/examenes-puestos · Registro de fuentes y Coordinación sectorial y seguros
+# Comunidad 3 · processes/examenes-puestos · Registro de fuentes y Contabilidad y facturación
 
-77 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
+103 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
 
 ## Documentos
 
 - [[knowledge/fuentes/registro|Registro de fuentes]]
+- [[knowledge/agentes/conta|Contabilidad y facturación]]
 - [[knowledge/sectores/especialista-sectorial|Coordinación sectorial y seguros]]
+- [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
 - [[knowledge/sectores/seguros/excepciones|Catálogo de excepciones al abrir un siniestro]]
+- [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
 - [[knowledge/sectores/seguros/normas|Normas para abrir un siniestro en una correduría]]
+- [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
 - [[docs/27-finanzas|Finanzas: forma jurídica, facturación, precio y caja (D2)]]
 - [[processes/referencia-seguros-apertura-siniestros/README|Seguros · Apertura de siniestros en corredurías (proceso de referencia)]]
 - [[knowledge/sectores/seguros/README|Paquete de dominio · seguros y corredurías]]
@@ -29,47 +33,72 @@ tags:
 - [[processes/examenes-puestos/bib/salidas/c2-B|Consorcio: ¿puede la correduría presentar la solicitud por daños materiales?]]
 - [[governance/legal/borradores/01-contrato-marco-servicios|Contrato marco de prestación de servicios · BORRADOR PARA ABOGADO]]
 - [[processes/examenes-puestos/bib/salidas/c2-A|Consulta al Consorcio en daños materiales: contexto citado e informe de contradicciones]]
+- [[processes/examenes-puestos/conta/salidas-simple/c3|Remesa SEPA de abril y declaración trimestral del IVA (datos inventados)]]
 - [[processes/examenes-puestos/dat/salidas/c1-A|Casos inventados · Riesgo extraordinario (posible vía Consorcio)]]
 - [[governance/socios/02-acuerdo-de-socios-puntos|M-003 · Acuerdo de socios: lo que tenéis que decidir]]
+- [[processes/examenes-puestos/conta/salidas-simple/c2|F-2027-0004 · Corrección por importe erróneo (Correduría Ejemplo, S.L.)]]
 - [[governance/socios/01-marca-esclusa-o-varios|M-002 · ¿Una sola marca: Esclusa o Varios?]]
 - [[governance/socios/03-preguntas-seguro-rc-y-ciber|M-020 · Preguntas para el corredor: responsabilidad civil profesional y ciberriesgos]]
 - [[governance/legal/borradores/03-acuerdo-confidencialidad|Acuerdo de confidencialidad (mutuo) · BORRADOR PARA ABOGADO]]
-- [[processes/examenes-puestos/seg/salidas/c2-B|Revisión sectorial: cinco resultados esperados (casos inventados)]]
 - [[knowledge/metodologias-transversales/investigar|Protocolo: investigar fuera]]
+- [[processes/examenes-puestos/seg/salidas/c2-B|Revisión sectorial: cinco resultados esperados (casos inventados)]]
 - [[governance/socios/README|Decisiones de los socios (borradores)]]
 - [[processes/examenes-puestos/dat/salidas/c1-B|Casos de prueba: riesgo extraordinario (posible Consorcio)]]
+- [[processes/examenes-puestos/conta/salidas-simple/c1|Cierre de enero de 2027: conciliación y pendientes]]
+- [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
+- [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
 - [[processes/examenes-puestos/bib/salidas/c1-B|Ficha de conocimiento: plazo para comunicar un siniestro]]
+- [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
 - [[processes/examenes-puestos/proj/salidas/c2-B|Proceso nuevo (TO-BE): «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
 
 ## Especialistas
 
 - [[knowledge/sectores/especialista-sectorial|Coordinación sectorial y seguros]]
+- [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
+- [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
+- [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
+
+## Habilidades
+
+- [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
+- [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
+- [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
 
 ## Fuentes
 
+- [[knowledge/grafo/fuentes/VERIFACTU-RDL43|VERIFACTU-RDL43 · Real Decreto-ley 43/2026: aplazamiento de la adaptación de los sistemas informáticos de facturación (Verifactu)]]
 - [[knowledge/grafo/fuentes/LCS-50-1980|LCS-50-1980 · Ley 50/1980, de Contrato de Seguro]]
+- [[knowledge/grafo/fuentes/VERIFACTU-RDL15|VERIFACTU-RDL15 · Real Decreto-ley 15/2025, de 2 de diciembre (modifica el RD 1007/2023: plazos de Verifactu)]]
+- [[knowledge/grafo/fuentes/AEAT-FACTURA-CAL|AEAT-FACTURA-CAL · Factura electrónica obligatoria: calendario de implantación]]
+- [[knowledge/grafo/fuentes/FACTURA-B2B|FACTURA-B2B · Real Decreto 238/2026, factura electrónica obligatoria entre empresas]]
 - [[knowledge/grafo/fuentes/LEY-10-2025|LEY-10-2025 · Ley 10/2025, de 26 de diciembre, por la que se regulan los servicios de atención a la clientela]]
 - [[knowledge/grafo/fuentes/RDL-3-2020|RDL-3-2020 · Real Decreto-ley 3/2020, libro II: distribución de seguros y reaseguros privados]]
 - [[knowledge/grafo/fuentes/RD-287-2021|RD-287-2021 · Real Decreto 287/2021, sobre formación y remisión de la información estadístico-contable de los distribuidores de seguros y reaseguros]]
 - [[knowledge/grafo/fuentes/UNESPA-CONVENIO-2026|UNESPA-CONVENIO-2026 · Convenio entre entidades aseguradoras de automóviles para la indemnización directa de daños materiales a vehículos (refunde CIDE, ASCIDE y CICOS)]]
+- [[knowledge/grafo/fuentes/VERIFACTU-2028|VERIFACTU-2028 · Hacienda anuncia el aplazamiento de Verifactu a octubre de 2028]]
+- [[knowledge/grafo/fuentes/ORDEN-HAC-1028-2026|ORDEN-HAC-1028-2026 · Orden HAC/1028/2026, de 2 de octubre, por la que se regula la solución pública de facturación electrónica]]
 - [[knowledge/grafo/fuentes/CCS-SOLICITUD|CCS-SOLICITUD · CCS: solicitud de indemnización por riesgos extraordinarios]]
 - [[knowledge/grafo/fuentes/RDLEG-8-2004|RDLEG-8-2004 · Real Decreto Legislativo 8/2004, texto refundido de la Ley sobre responsabilidad civil y seguro en la circulación de vehículos a motor]]
 - [[knowledge/grafo/fuentes/CCS-FAQ|CCS-FAQ · CCS: preguntas frecuentes del seguro de riesgos extraordinarios]]
+- [[knowledge/grafo/fuentes/HOLDED-ASESORIAS-2026|HOLDED-ASESORIAS-2026 · Impacto normativo 2026-2027 en asesorías y despachos]]
 - [[knowledge/grafo/fuentes/INT-DEC|INT-DEC · Registro de decisiones]]
+- [[knowledge/grafo/fuentes/LEY-MOROSIDAD-3-2004|LEY-MOROSIDAD-3-2004 · Ley 3/2004, medidas de lucha contra la morosidad en operaciones comerciales]]
+- [[knowledge/grafo/fuentes/RD-1619-2012|RD-1619-2012 · Real Decreto 1619/2012, Reglamento por el que se regulan las obligaciones de facturación]]
 - [[knowledge/grafo/fuentes/RD-300-2004|RD-300-2004 · Real Decreto 300/2004, Reglamento del seguro de riesgos extraordinarios]]
 - [[knowledge/grafo/fuentes/AEPD-CORREDOR-2018|AEPD-CORREDOR-2018 · AEPD, informe 2018-0151: el corredor de seguros es responsable del tratamiento]]
 - [[knowledge/grafo/fuentes/BAREMO-2026|BAREMO-2026 · Resolución de 3 de febrero de 2026, de la DGSFP, cuantías actualizadas del baremo de tráfico]]
 - [[knowledge/grafo/fuentes/LOSSEAR-ART99|LOSSEAR-ART99 · Ley 20/2015, de ordenación, supervisión y solvencia de las entidades aseguradoras y reaseguradoras, art. 99]]
 - [[knowledge/grafo/fuentes/PL-MA-CORREDURIAS|PL-MA-CORREDURIAS · Fusiones y adquisiciones de corredurías de seguros en España: tendencias y situación en 2025]]
+- [[knowledge/grafo/fuentes/AEAT-FE-OBLIGADOS|AEAT-FE-OBLIGADOS · Factura electrónica: quiénes están obligados y qué operaciones incluye]]
 - [[knowledge/grafo/fuentes/DGSFP-IMPORTES-2024|DGSFP-IMPORTES-2024 · Resolución de la DGSFP de 19/04/2024: actualización de importes de capacidad financiera y RC profesional de los mediadores]]
 - [[knowledge/grafo/fuentes/DGSFP-MEDIACION|DGSFP-MEDIACION · Informe estadístico anual de mediación de seguros 2024]]
+- [[knowledge/grafo/fuentes/LIVA-37-1992|LIVA-37-1992 · Ley 37/1992, del Impuesto sobre el Valor Añadido]]
 - [[knowledge/grafo/fuentes/RDLEG-7-2004-CCS|RDLEG-7-2004-CCS · Real Decreto Legislativo 7/2004, texto refundido del Estatuto Legal del Consorcio de Compensación de Seguros]]
 - [[knowledge/grafo/fuentes/TMVIEW|TMVIEW · TMview (ficha del catálogo de aplicaciones de datos.gob.es)]]
 - [[knowledge/grafo/fuentes/UNESPA-SDM|UNESPA-SDM · Reglamento articulado del Sistema Siniestros Daños Materiales (SDM)]]
 - [[knowledge/grafo/fuentes/CCT-ENCARGO-2021-915|CCT-ENCARGO-2021-915 · Decisión de Ejecución (UE) 2021/915, cláusulas contractuales tipo entre responsables y encargados del tratamiento]]
 - [[knowledge/grafo/fuentes/CNMC-CIDE-2014|CNMC-CIDE-2014 · CNMC, resolución de 25/09/2014, expediente S/0496/13 CIDE]]
 - [[knowledge/grafo/fuentes/CODIGO-CIVIL|CODIGO-CIVIL · Código Civil (Real Decreto de 24 de julio de 1889)]]
-- [[knowledge/grafo/fuentes/OSS-SPIFF|OSS-SPIFF · SpiffWorkflow (motor BPMN/DMN en Python)]]
 - [[knowledge/grafo/fuentes/ADCF-MONCLOA-2026|ADCF-MONCLOA-2026 · Autoridad Administrativa Independiente de Defensa del Cliente Financiero: compromiso de retomar la tramitación]]
 - [[knowledge/grafo/fuentes/AEAT-IS-TIPOS|AEAT-IS-TIPOS · Impuesto sobre Sociedades: tipo impositivo (microempresas, reducida dimensión y general)]]
 - [[knowledge/grafo/fuentes/AEPD-DIRECTRICES-ENCARGO|AEPD-DIRECTRICES-ENCARGO · Directrices para la elaboración de contratos entre responsables y encargados del tratamiento]]

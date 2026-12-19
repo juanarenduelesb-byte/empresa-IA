@@ -34,8 +34,8 @@ from varios.procesos.capacidades import (
 from varios.procesos.definiciones import cargar_definicion
 from varios.procesos.reintentos import ErrorClasificado
 
-from .modelos import PermisoCapacidad, Plan, UsoHerramienta
-from .repositorio import PREFIJO_PLAN, NoEncontrado, Repositorio
+from .modelos import PermisoCapacidad, Plan, Tarea, UsoHerramienta
+from .repositorio import ESTADOS_CON_TAREAS, PREFIJO_PLAN, NoEncontrado, Repositorio
 
 
 def _leer_simulado(p: dict) -> dict:
@@ -115,6 +115,17 @@ class Puerta:
             return f"La tarea está en {tarea.estado}, no en marcha"
         if not (tarea.clave_idempotencia or "").startswith(PREFIJO_PLAN) or tarea.plan_id is None:
             return "La tarea no es de un plan: no tiene capacidades"
+        # Repaso del 19/12: también el encargo tiene que estar trabajando (no en QA ni esperando una aprobación) y
+        # los pasos de los que depende, hechos.
+        sol = self.repo.solicitud(tarea.solicitud_id)
+        if sol.estado not in ESTADOS_CON_TAREAS:
+            return f"El encargo está en {sol.estado}: sus tareas no usan capacidades"
+        if tarea.depende_de:
+            hechas = set(self.repo.sesion.scalars(select(Tarea.id).where(
+                Tarea.cliente_id == self.repo.cliente_id, Tarea.estado == "succeeded",
+                Tarea.id.in_([uuid.UUID(x) for x in tarea.depende_de]))))
+            if len(hechas) < len(tarea.depende_de):
+                return "Faltan pasos anteriores del plan por terminar"
         if capacidad not in self._capacidades_del_paso(tarea):
             return "El paso de esta tarea no pide esta capacidad"
         permitida = self.repo.sesion.scalar(select(PermisoCapacidad.id).where(

@@ -10,8 +10,8 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 ## Comunidades
 
-- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (99 nodos)
-- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · claude/habilidades · CEO digital y Habilidades de los agentes]] (96 nodos)
+- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · claude/habilidades · CEO digital y Habilidades de los agentes]] (109 nodos)
+- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (99 nodos)
 - [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · negocio/finanzas · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx]] (81 nodos)
 - [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (79 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (78 nodos)
@@ -25,8 +25,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · claude/habilidades · Arquitecto de procesos y Arquitecto de procesos]] (21 nodos)
 - [[knowledge/grafo/mapas/comunidad-13|Comunidad 13 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación]] (21 nodos)
 - [[knowledge/grafo/mapas/comunidad-14|Comunidad 14 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)]] (18 nodos)
-- [[knowledge/grafo/mapas/comunidad-15|Comunidad 15 · claude/habilidades · Diseño y experiencia y Diseñador de producto y experiencia (UX)]] (13 nodos)
-- [[knowledge/grafo/mapas/comunidad-16|Comunidad 16 · negocio/comercial · Estudios y Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]] (6 nodos)
+- [[knowledge/grafo/mapas/comunidad-15|Comunidad 15 · negocio/comercial · Estudios y Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]] (6 nodos)
 
 ## Nodos centrales
 
@@ -49,9 +48,9 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Puentes entre temas
 
 - [[knowledge/fuentes/registro|Registro de fuentes]] · conecta las comunidades 0, 1, 2, 3, 5, 7
-- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · conecta las comunidades 1, 2, 3, 5, 6, 7
+- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · conecta las comunidades 0, 2, 3, 5, 6, 7
 - [[DECISIONS|Registro de decisiones]] · conecta las comunidades 0, 1, 2, 5, 6, 7
-- [[claude/habilidades/README|Habilidades de los agentes]] · conecta las comunidades 0, 2, 3, 4, 7, 8
+- [[claude/habilidades/README|Habilidades de los agentes]] · conecta las comunidades 1, 2, 3, 4, 7, 8
 - L2 (puerta técnica) · conecta las comunidades 0, 1, 2, 3, 5, 6
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · conecta las comunidades 0, 1, 2, 3, 6, 7
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · conecta las comunidades 0, 1, 2, 5, 6, 7
@@ -63,7 +62,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 - ¿Por qué «Registro de fuentes» conecta la comunidad 6 con las comunidades 0, 1, 2, 3?  
   Intermediación alta (0.084): es un puente entre temas.
-- ¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 0 con las comunidades 1, 2, 3, 5?  
+- ¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 1 con las comunidades 0, 2, 3, 5?  
   Intermediación alta (0.06): es un puente entre temas.
 - ¿Por qué «Registro de decisiones» conecta la comunidad 3 con las comunidades 0, 1, 2, 5?  
   Intermediación alta (0.038): es un puente entre temas.

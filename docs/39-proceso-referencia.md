@@ -68,6 +68,9 @@ Ajustadas al código que hay; mismo orden y mismo tamaño que en docs/21. La arq
 - **Parada** por cliente (y por capacidad): una tabla con RLS o una marca en `cliente`, que solo pone una persona con rol; mientras está puesta, la puerta bloquea todo lo de ese cliente y no se crean tareas nuevas; el otro cliente sigue. Todo queda en la auditoría.
 - Pruebas: pausa y reanuda; rechazo; parámetros cambiados; parada de Atalaya sin tocar el señuelo; un agente no quita la parada.
 
+### Repaso del 19/12 (revisión independiente de P1 a P3, antes de P4)
+Arreglado: un fallo tras desbloquear pasaba del máximo de intentos y se perdía; un fallo escalaba un encargo pendiente de aprobación; `reintentar_solo` del paso no se aplicaba; la puerta dejaba usar capacidades con el encargo en QA o con pasos anteriores sin hacer. **Queda para P5:** (1) siguen distintas en el motor en memoria y en la base de datos la entrega directa desde EN_QA, quién no puede aprobar (en la base también quien la pidió), la salida de PENDIENTE_APROBACION, la caducidad y la idempotencia: o se suben a `reglas.py` o se dice que la especificación es la base de datos; (2) se puede pasar a EN_QA con tareas en marcha; (3) un uso «pendiente» queda con `autorizado = true`; (4) la puerta y `crear_plan` leen la definición vigente, no la versión guardada en el plan; (5) `depende_de` no queda en la auditoría; (6) `registrar_fallo` sin clave de idempotencia; (7) una llamada a la puerta con un identificador que no es UUID falla sin dejar el intento escrito.
+
 ### P5 · Repaso de seguridad de P1 a P4
 Aislamiento entre clientes en cada tabla y operación nueva (también `test_ninguna_tabla_de_cliente_deja_ver_filas_de_otro`), quién aprueba qué, que todo deje auditoría, y que cada prueba falle si se quita lo que prueba. Arreglar lo que salga y actualizar este documento con lo que queda para S7 y S8.
 

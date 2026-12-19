@@ -41,6 +41,9 @@ def _tarea(engine, cliente, usuario, paso, en_marcha=True):
             repo.mover_solicitud(sol.id, a, a)
         _, tareas = repo.crear_plan(sol.id)
         t = next(x for x in tareas if x.titulo.startswith(f"{paso}:"))
+        for anterior in tareas[:tareas.index(t)]:  # los pasos anteriores, hechos (la puerta lo exige)
+            repo.mover_tarea(anterior.id, "running", "Empieza")
+            repo.mover_tarea(anterior.id, "succeeded", "Hecho")
         if en_marcha:
             repo.mover_tarea(t.id, "running", "Empieza")
         return t.id
@@ -163,3 +166,43 @@ def test_cada_cliente_solo_ve_sus_permisos(motor_app, permisos):
         with sesion_de_cliente(motor_app, cid) as s:
             filas = s.execute(text("SELECT cliente_id FROM permiso_capacidad")).scalars().all()
             assert len(filas) == n and set(filas) == {cid}
+
+
+# --- Repaso del 19/12 (revisión independiente de P1 a P3) ---------------------------------------------------------
+
+
+def test_sin_pasos_anteriores_hechos_ni_encargo_trabajando_no_se_usa_nada(motor_app, permisos):
+    ca, ua = permisos["A"]
+    with sesion_de_cliente(motor_app, ca) as s:
+        repo = Repositorio(s, _quien(ca, ua, persona=True))
+        sol = repo.crear_solicitud(ua, "Siniestro inventado")
+        for a in ("EN_CLASIFICACION", "PLANIFICADO", "EN_EJECUCION"):
+            repo.mover_solicitud(sol.id, a, a)
+        _, tareas = repo.crear_plan(sol.id)
+        repo.mover_tarea(tareas[1].id, "running", "Se adelanta")  # extraer, con leer todavía en cola
+        sid, extraer, leer = sol.id, tareas[1].id, tareas[0].id
+    uso = _usar(motor_app, ca, ua, extraer, "modelo.extraer_hechos", {"texto": "Agua en la cocina"})
+    assert uso.resultado == "bloqueado" and "anteriores" in uso.motivo
+    with sesion_de_cliente(motor_app, ca) as s:
+        repo = Repositorio(s, _quien(ca, ua, persona=True))
+        repo.mover_tarea(leer, "running", "Lee")
+        repo.mover_tarea(leer, "succeeded", "Leído")
+        repo.mover_tarea(extraer, "succeeded", "Hecho")
+        repo.mover_solicitud(sid, "EN_QA", "A QA")
+    uso = _usar(motor_app, ca, ua, leer, "documento.leer", {"documento_id": DOC})
+    assert uso.resultado == "bloqueado"  # la tarea ya no está en marcha y el encargo está en QA
+
+
+def test_una_tarea_suelta_no_tiene_capacidades(motor_app, permisos):
+    ca, ua = permisos["A"]
+    with sesion_de_cliente(motor_app, ca) as s:
+        repo = Repositorio(s, _quien(ca, ua, persona=True))
+        sol = repo.crear_solicitud(ua, "Encargo sin plan")
+        for a in ("EN_CLASIFICACION", "PLANIFICADO", "EN_EJECUCION"):
+            repo.mover_solicitud(sol.id, a, a)
+        t, _ = repo.crear_tarea(sol.id, "leer: a mano", "persona", "leer")  # clave parecida, sin plan
+        repo.mover_tarea(t.id, "running", "Empieza")
+        tid = t.id
+    uso = _usar(motor_app, ca, ua, tid, "documento.leer", {"documento_id": DOC})
+    assert uso.resultado == "bloqueado" and "no es de un plan" in uso.motivo
+

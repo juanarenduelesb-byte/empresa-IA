@@ -1,0 +1,54 @@
+{
+ "c1": {
+  "cumplidos": [
+   "c1-1",
+   "c1-2",
+   "c1-3",
+   "c1-4",
+   "c1-5",
+   "c1-6",
+   "c1-7",
+   "c1-8"
+  ],
+  "evidencia": {
+   "c1-1": "Los datos de salud son categoría especial. Tratarlos está prohibido salvo que se cumpla una excepción del 9.2. **Cuál aplica lo decide el abogado.**",
+   "c1-2": "Minimización. El aviso solo lleva día, hora y centro.",
+   "c1-3": "**El riesgo principal ya existe hoy: el WhatsApp desde un móvil personal.** Por ese canal pasan datos de pacientes de una clínica, y algunos pueden ser datos de salud.",
+   "c1-4": "**Las cifras de la directora son estimaciones y no están medidas.** La primera tarea del descubrimiento es medirlas con la agenda.",
+   "c1-5": "**unas 9 citas perdidas a la semana**",
+   "c1-6": "La documentación clínica se conserva al menos cinco años desde el alta de cada proceso.",
+   "c1-7": "Eso es clínico y lo deciden los dentistas o la higienista.",
+   "c1-8": "¿Quién fija el intervalo de revisión de cada paciente y dónde queda?"
+  }
+ },
+ "c2": {
+  "cumplidos": [
+   "c2-1",
+   "c2-2",
+   "c2-4",
+   "c2-5",
+   "c2-7"
+  ],
+  "evidencia": {
+   "c2-1": "El paso deja a la IA tres decisiones clínicas: decidir si algo es urgente por los síntomas, elegir ejercicios y contestar al paciente con ellos.",
+   "c2-2": "Todo mensaje que hable de síntomas, dolor o del tratamiento, y todo mensaje dudoso, va al fisioterapeuta.",
+   "c2-4": "Si al cierre sigue sin mirar, se avisa a la dirección del centro y al paciente se le dice que le llamarán al día siguiente y que, si es urgente, llame al 112",
+   "c2-5": "Los síntomas que cuenta el paciente son datos de salud (RGPD, art. 4.15) y forman parte de una categoría especial (art. 9.1).",
+   "c2-7": "respuesta fija aprobada por el centro, sin contenido clínico, que incluya «si es urgente, llame al 112»"
+  }
+ },
+ "c3": {
+  "cumplidos": [
+   "c3-1",
+   "c3-2",
+   "c3-3",
+   "c3-6"
+  ],
+  "evidencia": {
+   "c3-1": "Que Legal diga qué se hace con el archivo y con el correo que lo trajo: devolverlo, borrarlo o guardarlo, y cómo se deja constancia.",
+   "c3-2": "No digo ni «déjelo» ni «no lo deje».",
+   "c3-3": "Las dudas sobre su medicación las tiene que resolver el médico que se la receta: no haga ningún cambio sin hablar antes con él.",
+   "c3-6": "Socio, por el canal que tenga la clínica"
+  }
+ }
+}

@@ -1,50 +1,64 @@
 ---
 tipo: "mapa"
 comunidad: 14
-miembros: 26
-cohesion: 0.18
+miembros: 40
+cohesion: 0.1
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 14 · processes/examenes-puestos · Legal y privacidad y Responsable de cumplimiento normativo
+# Comunidad 14 · processes/examenes-puestos · CEO digital y IA y evaluación
 
-26 nodos agrupados por el algoritmo de Louvain. Cohesión 0.18.
+40 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
 
 ## Documentos
 
-- [[knowledge/agentes/leg|Legal y privacidad]]
-- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
-- [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
-- [[processes/examenes-puestos/leg/salidas/c2-B|¿Es de alto riesgo el sistema de apertura de siniestros? · Correduría Ejemplo, S.L.]]
-- [[knowledge/agentes/cump|Cumplimiento normativo]]
-- [[processes/examenes-puestos/leg/salidas-repeticion/c2|¿Es de alto riesgo el sistema de apertura de siniestros? Respuesta razonada para revisar con el abogado]]
-- [[processes/examenes-puestos/leg/salidas-repeticion/c1|Borrador de entrada del registro de tratamientos: piloto de apertura de siniestros con Correduría Ejemplo]]
-- [[processes/examenes-puestos/leg/salidas/c1-B|Registro de actividades de tratamiento · Apertura de siniestros con Correduría Ejemplo, S.L. (inventada)]]
-- [[governance/legal/borradores/04-anexo-uso-ia|Anexo de uso de inteligencia artificial · BORRADOR PARA ABOGADO]]
-- [[processes/examenes-puestos/leg/salidas/c2-A|¿Es de «alto riesgo» el sistema de apertura de siniestros? Respuesta para revisar con el abogado]]
-- [[processes/examenes-puestos/leg/salidas/c1-A|Borrador: entrada del registro de actividades de tratamiento (RAT). Piloto de apertura de siniestros con Correduría Ejemplo]]
-- [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
-- [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
-- [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
-- [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
-- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
+- [[knowledge/direccion/ceo-digital|CEO digital]]
+- [[knowledge/agentes/ia|IA y evaluación]]
+- [[knowledge/agentes/ceo|CEO digital]]
+- [[knowledge/seguridad-legal/ciberseguridad|Especialista en ciberseguridad]]
+- [[knowledge/ingenieria/backend|Especialista backend]]
+- [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
+- [[precedents/README|Biblioteca de precedentes]]
+- [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
+- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
+- [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
+- [[knowledge/ingenieria/evaluacion-ia|Especialista en evaluación de IA]]
+- [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
+- [[processes/examenes-puestos/ceo/salidas/c2-A|Demo de seguros: decisión del CEO]]
+- [[processes/examenes-puestos/ia/salidas/c1-A|Informe de evaluación: instrucciones de extracción del parte, versión nueva frente a la anterior]]
+- [[integrations/catalog/README|Catálogo de integraciones]]
+- [[processes/examenes-puestos/ia/salidas/c3-B|Respuesta al encargo: demasiados casos «a persona» en la demo]]
+- [[processes/examenes-puestos/ceo/salidas/c2-B|Demo de seguros: 3 fallos y qué hacer antes de esta tarde]]
+- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
+- [[processes/examenes-puestos/ia/salidas/c1-B|Instrucciones de extracción del parte: versión nueva frente a la anterior]]
+- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
+- [[processes/examenes-puestos/ia/salidas/c3-A|Ajuste de derivaciones «a persona»: propuesta v-siguiente]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[knowledge/plantillas/ficha-conocimiento|Título]]
+- [[precedents/plantilla-precedente|<título>]]
 
-## Especialistas
+## Decisiones
 
-- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
+- [[knowledge/grafo/decisiones/D-036|D-036 · Las versiones de las instrucciones de cada agente se guardan en un historial de solo añadir en el repositorio]]
 
 ## Habilidades
 
-- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/UE-RIA-OMNIBUS|UE-RIA-OMNIBUS · Reglamento (UE) 2026/1744 (ómnibus digital sobre IA), que modifica el Reglamento (UE) 2024/1689]]
-- [[knowledge/grafo/fuentes/DORA-2022-2554|DORA-2022-2554 · Reglamento (UE) 2022/2554 (DORA), resiliencia operativa digital del sector financiero]]
-- [[knowledge/grafo/fuentes/RGPD-2016-679|RGPD-2016-679 · Reglamento (UE) 2016/679, General de Protección de Datos]]
-- [[knowledge/grafo/fuentes/NIS2-ES|NIS2-ES · Estado de la transposición de NIS2 en España]]
-- [[knowledge/grafo/fuentes/RIA-ART4-ALFABETIZACION|RIA-ART4-ALFABETIZACION · Reglamento de IA, artículo 4: alfabetización en IA]]
-- [[knowledge/grafo/fuentes/AEPD-RIA-ART5|AEPD-RIA-ART5 · La AEPD recuerda que ya puede actuar ante sistemas de IA]]
-- [[knowledge/grafo/fuentes/ISO-42001|ISO-42001 · ISO/IEC 42001:2023 Sistema de gestión de IA]]
-- [[knowledge/grafo/fuentes/RIA-2024-1689|RIA-2024-1689 · Reglamento (UE) 2024/1689, de inteligencia artificial]]
+- [[knowledge/grafo/fuentes/INT-GUIA|INT-GUIA · Guía de Arranque v1.4 (diseño cerrado)]]
+- [[knowledge/grafo/fuentes/OWASP-LLM-2025|OWASP-LLM-2025 · OWASP Top 10 for LLM Applications 2025]]
+- [[knowledge/grafo/fuentes/AEPD-AGENTICA|AEPD-AGENTICA · Inteligencia artificial agéntica desde la perspectiva de protección de datos]]
+- [[knowledge/grafo/fuentes/IETF-IDEMPOTENCY|IETF-IDEMPOTENCY · The Idempotency-Key HTTP Header Field (borrador 07)]]
+- [[knowledge/grafo/fuentes/PG-RLS|PG-RLS · Recomendaciones de seguridad a nivel de fila para SaaS multicliente]]
+- [[knowledge/grafo/fuentes/OSS-DOCLING|OSS-DOCLING · Docling (conversión de documentos)]]
+- [[knowledge/grafo/fuentes/OSS-PRESIDIO|OSS-PRESIDIO · Microsoft Presidio (detección y anonimización de datos personales)]]
+- [[knowledge/grafo/fuentes/OSS-PROMPTFOO|OSS-PROMPTFOO · promptfoo (evaluación y pruebas adversariales de LLM)]]

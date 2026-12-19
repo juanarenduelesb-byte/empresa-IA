@@ -13,7 +13,7 @@ tags:
 
 ## Documentos
 
-- [[claude/habilidades/observabilidad|Observabilidad y alertas]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
 
 ## Agentes
 
@@ -52,10 +52,6 @@ tags:
 - [[knowledge/agentes/val|Validación]]
 - [[knowledge/agentes/cont|Contenido]]
 
-## Especialistas
-
-- [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
-
 ## Habilidades
 
 - [[claude/habilidades/hecho-hipotesis-propuesta|Separar hecho, hipótesis y propuesta]]
@@ -82,6 +78,7 @@ tags:
 - [[claude/habilidades/revision-entregable|Revisión de un entregable]]
 - [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
 - [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
 - [[claude/habilidades/ficha-integracion|Ficha de integración]]
 - [[claude/habilidades/modelo-datos|Modelo de datos]]
 - [[claude/habilidades/observabilidad|Observabilidad y alertas]]

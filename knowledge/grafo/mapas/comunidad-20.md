@@ -1,0 +1,22 @@
+---
+tipo: "mapa"
+comunidad: 20
+miembros: 7
+cohesion: 0.9
+tags:
+  - "mapa"
+---
+<!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
+# Comunidad 20 · processes/examenes-puestos · Experto en servicios financieros y Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas
+
+7 nodos agrupados por el algoritmo de Louvain. Cohesión 0.9.
+
+## Documentos
+
+- [[knowledge/agentes/fnz|Experto en servicios financieros]]
+- [[processes/examenes-puestos/fnz/salidas-simple/c2|Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]]
+- [[processes/examenes-puestos/fnz/salidas-repeticion/c3|Fintech Ejemplo: paso de decisión de préstamos y encaje DORA]]
+- [[processes/examenes-puestos/fnz/salidas-repeticion/c2|Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]]
+- [[processes/examenes-puestos/fnz/salidas-simple/c1|Claves del sector y encaje DORA: Gestora Ejemplo, SGIIC (datos inventados)]]
+- [[processes/examenes-puestos/fnz/salidas-repeticion/c1|Claves del sector: Gestora Ejemplo, SGIIC (inventada). Revisión documental de altas de partícipes]]
+- [[processes/examenes-puestos/fnz/salidas-simple/c3|Fintech Ejemplo: paso de decisión de préstamos y encaje DORA]]

@@ -8,7 +8,7 @@ version: "DOUE L 165 de 29/06/2023, texto publicado (copia del DOUE en el BOE: h
 autoridad: "alta"
 vigencia: "vigente-aplicacion-diferida"
 estado: "validated"
-citada: 3
+citada: 4
 tags:
   - "fuente"
   - "vigencia/vigente-aplicacion-diferida"
@@ -25,3 +25,4 @@ tags:
 - [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
 - [[knowledge/agentes/ind|Experto en industria]]
 - [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
+- [[processes/examenes-puestos/ind/salidas-repeticion/c1|Guía de descubrimiento: no conformidades en Metalúrgica Ejemplo, S.A.]]

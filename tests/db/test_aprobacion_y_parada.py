@@ -555,3 +555,38 @@ def test_poner_la_parada_espera_a_que_acabe_lo_que_se_esta_ejecutando(motor_app,
     fin["parada"] = time.monotonic()
     hilo.join()
     assert fin["parada"] >= fin["uso"] - 0.05, "la parada se puso con un uso todavía en marcha"
+
+
+
+def test_un_corte_de_verdad_tras_lo_externo_no_repite_la_llamada(motor_app, quien):
+    """Repaso del 20/12: el proceso cae después de que lo externo se hiciera y antes de guardar. La transacción de la
+    puerta se deshace entera (también la marca de «usada»), pero el intento quedó confirmado aparte: no se repite."""
+    tid = _tarea(motor_app, quien)
+    ap = _aprobada(motor_app, quien, tid)
+    llamadas = []
+
+    def cae(p):
+        llamadas.append(p)  # el parte se abrió en la aseguradora
+        raise SystemExit("el proceso cae antes de guardar")  # no la captura la puerta: se deshace la transacción
+    with pytest.raises(SystemExit):
+        _usar(motor_app, quien["agente"], tid, PARTE, cae)
+    with sesion_de_cliente(motor_app, quien["autor"].tenant) as s:
+        assert s.execute(text("SELECT usada_en IS NULL FROM aprobacion WHERE id = :a"), {"a": ap.id}).scalar()
+    otra = Contador()
+    uso = _usar(motor_app, quien["agente"], tid, PARTE, otra)
+    assert uso.resultado == "bloqueado" and "una persona" in uso.motivo
+    assert len(llamadas) == 1 and otra.llamadas == []
+    assert ("herramienta_intento", "en_curso") in _acciones(motor_app, quien["autor"], tid)
+
+
+def test_el_intento_del_senuelo_no_bloquea_a_atalaya(motor_app, quien):
+    """El intento se escribe con el cliente de la identidad: el señuelo no lo ve ni lo puede usar para frenar a A."""
+    tid = _tarea(motor_app, quien)
+    ap = _aprobada(motor_app, quien, tid)
+    with sesion_de_cliente(motor_app, quien["b"].tenant) as s:
+        Repositorio(s, quien["b"]).registrar("herramienta_intento", f"intento:{ap.id}", None, "en_curso", "Señuelo")
+    impl = Contador()
+    assert _usar(motor_app, quien["agente"], tid, PARTE, impl).resultado == "ok" and len(impl.llamadas) == 1
+    with sesion_de_cliente(motor_app, quien["b"].tenant) as s:
+        assert s.execute(text("SELECT count(*) FROM evento_auditoria WHERE accion = 'herramienta_intento' "
+                              "AND datos->>'tarea' = :t"), {"t": str(tid)}).scalar() == 0

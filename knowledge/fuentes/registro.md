@@ -153,6 +153,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 | [OWASP-BD](#owasp-bd) | Database Security Cheat Sheet | recomendacion-tecnica | media | vigente | draft |
 | [OWASP-INYECCION](#owasp-inyeccion) | LLM Prompt Injection Prevention Cheat Sheet | recomendacion-tecnica | media | vigente | draft |
 | [SECRETLINT-ANTHROPIC](#secretlint-anthropic) | @secretlint/secretlint-rule-anthropic (README, v13.0.3) | documentacion-producto | media | vigente | draft |
+| [BRANDUR-IDEMPOTENCIA](#brandur-idempotencia) | Implementing Stripe-like Idempotency Keys in Postgres | buena-practica | media | vigente | draft |
 | [IETF-IDEMPOTENCY-KEY](#ietf-idempotency-key) | The Idempotency-Key HTTP Header Field (draft-ietf-httpapi-idempotency-key-header-07) | recomendacion-tecnica | media | borrador | draft |
 | [OWASP-IDOR](#owasp-idor) | Insecure Direct Object Reference Prevention Cheat Sheet | recomendacion-tecnica | media | vigente | draft |
 | [OEPM-LOCALIZADOR](#oepm-localizador) | Localizador de marcas (servicio web de la OEPM) | documentacion-producto | alta | vigente | draft |
@@ -1618,6 +1619,16 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Consultada:** 2026-11-28 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
 - **Especialistas relacionados:** —
 - **Nota:** Regla que detecta claves de la API de Anthropic (ANTHROPIC_API_KEY); su ejemplo empieza por «sk-ant-api03-». No da expresión regular ni longitud. Base del patrón sk-ant- de tools/check_repo.py (repaso del 28/11).
+
+<a id="brandur-idempotencia"></a>
+### BRANDUR-IDEMPOTENCIA
+- **Título:** Implementing Stripe-like Idempotency Keys in Postgres
+- **Autor u organismo:** Brandur Leach (blog personal; trabajaba en Stripe)
+- **URL:** <https://brandur.org/idempotency-keys>
+- **Tipo:** buena-practica · **Jurisdicción:** Internacional · **Versión o fecha:** 27/10/2017
+- **Consultada:** 2026-12-20 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
+- **Especialistas relacionados:** —
+- **Nota:** «Foreign state mutations»: «once we make our first foreign state mutation, we’re committed one way or another». «Atomic phases should be safely committed *before* initiating any foreign state mutation.» Para lo externo no idempotente: «Indeterminate errors like a connection reset or timeout will have to be marked as failed.» Base de que la puerta confirme el intento en una transacción propia antes de llamar con una aprobación y no repita sin una persona (repaso del 20/12).
 
 <a id="ietf-idempotency-key"></a>
 ### IETF-IDEMPOTENCY-KEY

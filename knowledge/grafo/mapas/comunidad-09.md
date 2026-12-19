@@ -1,79 +1,71 @@
 ---
 tipo: "mapa"
 comunidad: 9
-miembros: 52
-cohesion: 0.09
+miembros: 45
+cohesion: 0.11
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 9 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo
+# Comunidad 9 · claude/habilidades · Backend y Plataforma y operaciones
 
-52 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+45 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
 
 ## Documentos
 
-- [[knowledge/agentes/leg|Legal y privacidad]]
-- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
-- [[knowledge/agentes/cfo|Director financiero]]
-- [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
-- [[knowledge/agentes/prop|Propuestas]]
-- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
-- [[knowledge/agentes/prov|Proveedores]]
-- [[knowledge/agentes/cump|Cumplimiento normativo]]
-- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
-- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
-- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
-- [[knowledge/administracion-finanzas/README|Administración y finanzas]]
-- [[claude/habilidades/business-case|Caso de negocio]]
-- [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
-- [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
-- [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
-- [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
-- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
-- [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
-- [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
-- [[claude/habilidades/coste-unitario|Coste unitario]]
-- [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
-- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
-- [[processes/runbooks/coste-anomalo|Coste anómalo]]
-- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
+- [[knowledge/agentes/back|Backend]]
+- [[knowledge/agentes/ops|Plataforma y operaciones]]
+- [[knowledge/agentes/ingj|Arquitecto técnico]]
+- [[knowledge/agentes/ia|IA y evaluación]]
+- [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
+- [[knowledge/agentes/int|Integraciones]]
+- [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
+- [[knowledge/ingenieria/backend|Especialista backend]]
+- [[knowledge/agentes/sec|Seguridad]]
+- [[knowledge/procesos/automatizacion|Especialista en automatización]]
+- [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
+- [[knowledge/agentes/dat|Datos de prueba]]
+- [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
+- [[integrations/README|Integraciones]]
+- [[integrations/catalog/README|Catálogo de integraciones]]
+- [[claude/habilidades/pruebas|Pruebas antes que código]]
+- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
+- [[claude/habilidades/spec-tecnica|Especificación para Claude Code]]
+- [[claude/habilidades/modelo-amenazas|Modelo de amenazas]]
+- [[integrations/contracts/README|Contratos de datos]]
+- [[integrations/connectors/README|Conectores]]
+- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
+- [[integrations/tests/README|Pruebas de integración]]
+- [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
+- [[claude/habilidades/ficha-integracion|Ficha de integración]]
+- [[claude/habilidades/modelo-datos|Modelo de datos]]
+- [[claude/habilidades/adr|Decisión de arquitectura]]
+- [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
 
-## Procesos
+## Decisiones
 
-- [[processes/catalog/P29-gestion-de-costes-y-capacidad|P29 · Gestión de costes y capacidad]]
-- [[processes/catalog/P27-gestion-de-proveedores-y-dependencias|P27 · Gestión de proveedores y dependencias]]
+- [[knowledge/grafo/decisiones/D-004|D-004 · PostgreSQL como fuente operativa]]
+- [[knowledge/grafo/decisiones/D-005|D-005 · Aislamiento multi-cliente]]
 
 ## Especialistas
 
-- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
-- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
-- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
-- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
-- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
+- [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
+- [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
 
 ## Habilidades
 
-- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
-- [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
-- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
+- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
+- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/UE-RIA-OMNIBUS|UE-RIA-OMNIBUS · Reglamento (UE) 2026/1744 (ómnibus digital sobre IA), que modifica el Reglamento (UE) 2024/1689]]
-- [[knowledge/grafo/fuentes/DORA-CNMV|DORA-CNMV · Preguntas frecuentes sobre el Reglamento (UE) 2022/2554 (DORA)]]
-- [[knowledge/grafo/fuentes/ENS-RD311|ENS-RD311 · Real Decreto 311/2022, Esquema Nacional de Seguridad]]
-- [[knowledge/grafo/fuentes/RGPD-2016-679|RGPD-2016-679 · Reglamento (UE) 2016/679, General de Protección de Datos]]
-- [[knowledge/grafo/fuentes/DORA-2022-2554|DORA-2022-2554 · Reglamento (UE) 2022/2554 (DORA), resiliencia operativa digital del sector financiero]]
-- [[knowledge/grafo/fuentes/PGC-PYMES|PGC-PYMES · Real Decreto 1515/2007, Plan General de Contabilidad de Pymes]]
-- [[knowledge/grafo/fuentes/OSS-N8N|OSS-N8N · n8n: Sustainable Use License]]
-- [[knowledge/grafo/fuentes/NIS2-ES|NIS2-ES · Estado de la transposición de NIS2 en España]]
-- [[knowledge/grafo/fuentes/LIS-27-2014|LIS-27-2014 · Ley 27/2014, del Impuesto sobre Sociedades]]
-- [[knowledge/grafo/fuentes/OSS-CAMUNDA|OSS-CAMUNDA · Camunda 8: licencia para Self-Managed]]
-- [[knowledge/grafo/fuentes/RIA-ART4-ALFABETIZACION|RIA-ART4-ALFABETIZACION · Reglamento de IA, artículo 4: alfabetización en IA]]
-- [[knowledge/grafo/fuentes/LEY-STARTUPS-28-2022|LEY-STARTUPS-28-2022 · Ley 28/2022, de fomento del ecosistema de las empresas emergentes]]
-- [[knowledge/grafo/fuentes/OSS-LANGFUSE|OSS-LANGFUSE · Langfuse (observabilidad de LLM)]]
-- [[knowledge/grafo/fuentes/AEPD-RIA-ART5|AEPD-RIA-ART5 · La AEPD recuerda que ya puede actuar ante sistemas de IA]]
-- [[knowledge/grafo/fuentes/CDTI-NEOTEC-2026|CDTI-NEOTEC-2026 · Programa NEOTEC 2026 (CDTI)]]
-- [[knowledge/grafo/fuentes/ENISA-2026|ENISA-2026 · ENISA: préstamos participativos (líneas 2026)]]
-- [[knowledge/grafo/fuentes/ISO-42001|ISO-42001 · ISO/IEC 42001:2023 Sistema de gestión de IA]]
+- [[knowledge/grafo/fuentes/AEPD-AGENTICA|AEPD-AGENTICA · Inteligencia artificial agéntica desde la perspectiva de protección de datos]]
+- [[knowledge/grafo/fuentes/OTEL-GENAI|OTEL-GENAI · OpenTelemetry: convenciones semánticas para IA generativa]]
+- [[knowledge/grafo/fuentes/IETF-IDEMPOTENCY|IETF-IDEMPOTENCY · The Idempotency-Key HTTP Header Field (borrador 07)]]
+- [[knowledge/grafo/fuentes/PG-RLS|PG-RLS · Recomendaciones de seguridad a nivel de fila para SaaS multicliente]]
+- [[knowledge/grafo/fuentes/DORA-DEVOPS|DORA-DEVOPS · Métricas DORA de entrega de software (DevOps Research and Assessment)]]
+- [[knowledge/grafo/fuentes/GOOGLE-SRE|GOOGLE-SRE · Site Reliability Engineering (libros de Google SRE)]]
+- [[knowledge/grafo/fuentes/TWELVE-FACTOR|TWELVE-FACTOR · The Twelve-Factor App]]
+- [[knowledge/grafo/fuentes/OSS-DOCLING|OSS-DOCLING · Docling (conversión de documentos)]]
+- [[knowledge/grafo/fuentes/OSS-PRESIDIO|OSS-PRESIDIO · Microsoft Presidio (detección y anonimización de datos personales)]]
+- [[knowledge/grafo/fuentes/OSS-SPIFF|OSS-SPIFF · SpiffWorkflow (motor BPMN/DMN en Python)]]

@@ -1,38 +1,40 @@
 ---
 tipo: "mapa"
 comunidad: 12
-miembros: 17
-cohesion: 0.17
+miembros: 21
+cohesion: 0.15
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 12 · claude/habilidades · CEO digital y CEO digital
+# Comunidad 12 · claude/habilidades · Arquitecto de procesos y Arquitecto de procesos
 
-17 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
+21 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
 
 ## Documentos
 
-- [[knowledge/direccion/ceo-digital|CEO digital]]
-- [[knowledge/agentes/ceo|CEO digital]]
-- [[knowledge/agentes/bib|Bibliotecario]]
-- [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
-- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
-- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
-- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
-- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
-- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
-- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
+- [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
+- [[knowledge/agentes/proj|Arquitecto de procesos]]
+- [[knowledge/agentes/kpi|Métricas]]
+- [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
+- [[knowledge/procesos/metricas|Especialista en métricas]]
+- [[processes/templates/proceso-cliente|<sector> · <proceso>]]
+- [[knowledge/plantillas/ficha-kpi|KPI: <nombre>]]
+- [[claude/habilidades/ficha-metrica|Ficha de métrica]]
+- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
+- [[claude/habilidades/linea-base|Línea base]]
+- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
+- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
 
 ## Habilidades
 
-- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
-- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
-- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
-- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
-- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
+- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
+- [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
+- [[claude/habilidades/linea-base|Línea base]]
+- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/INT-GUIA|INT-GUIA · Guía de Arranque v1.4 (diseño cerrado)]]
-- [[knowledge/grafo/fuentes/APQC-PCF|APQC-PCF · APQC Process Classification Framework, versión intersectorial]]
+- [[knowledge/grafo/fuentes/INT-ATLAS|INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue]]
+- [[knowledge/grafo/fuentes/BPMN-OMG|BPMN-OMG · BPMN 2.0.2 (ISO/IEC 19510)]]
+- [[knowledge/grafo/fuentes/PM-MANIFESTO|PM-MANIFESTO · Process Mining Manifesto]]

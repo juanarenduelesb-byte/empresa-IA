@@ -32,9 +32,9 @@ La demo se monta con la fecha y la hora de cuando la arrancas: **seis unidades**
 - **SES.Hospedajes** (AL1): el formato del servicio web de Interior no se ha leído. El parte se copia a mano en la plataforma con el resumen que prepara el programa; «Enviar a Interior» está apagado (pregunta 20.d y «Pendiente de tu aprobación» en docs/21).
 - **Abogado**: tarjeta del anexo I A.4.d (20.a), el no profesional (20.b), menores sin documento y comunicar los cambios (20.f), plazo del bloqueo y anuladas (20.g).
 - **Asesor fiscal**: servicios hoteleros, las 30 noches y si factura la plataforma (20.e); simplificada hasta 3.000 €, NIF de turistas y la fecha de operación de VERI*FACTU (20.h).
-- **Socios**: D-044 para leer el enlace .ics de las plataformas (20.c). Falta la auditoría (A10: AP2 y AP4) y que lo mire un dueño de apartamentos turísticos (AP5).
+- **Socios**: D-044 para leer el enlace .ics de las plataformas (20.c). Auditoría hecha en A10 ([AUDITORIA.md](AUDITORIA.md), arreglos en A11); falta que lo mire un dueño de apartamentos turísticos (AP5).
 - VERI*FACTU (común, como en centros): enchufado y apagado.
 
 ## Lo que no está
 - Lectura del DNI o pasaporte con una foto (AL2, complemento de IA), reservas que entran solas de las plataformas (solo sus fechas, desde archivo: AL3), la reseña que sale sola (AL5: se prepara, no se envía), cobros de la estancia y anticipos, tasa turística y la norma turística de cada comunidad (no leídas).
-- La **agenda** del perfil trae citas inventadas de la demo genérica («Entrega de llaves y bienvenida», «Cambio de ropa de cama y toallas») con su botón de cobrar. En «Hoy» salen al final, solo para la dueña y recepción. Si tienen sentido en un alojamiento lo dirá la auditoría (A10).
+- La **agenda** del perfil trae citas inventadas de la demo genérica («Entrega de llaves y bienvenida», «Cambio de ropa de cama y toallas») con su botón de cobrar. En «Hoy» salen al final, solo para la dueña y recepción. La auditoría (A10) lo apunta como fallo (F3 de [AUDITORIA.md](AUDITORIA.md)): contradicen las reservas y se van en A11.

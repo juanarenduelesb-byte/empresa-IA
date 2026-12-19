@@ -1,21 +1,21 @@
 ---
 tipo: "mapa"
 comunidad: 4
-miembros: 81
-cohesion: 0.09
+miembros: 82
+cohesion: 0.08
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 4 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
-81 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+82 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
 - [[claude/habilidades/observabilidad|Observabilidad y alertas]]
 - [[claude/habilidades/integracion-continua|Integración continua]]
-- [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
+- [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
 
 ## Agentes
 
@@ -90,9 +90,10 @@ tags:
 - [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
 - [[claude/habilidades/icp|Cliente ideal (ICP)]]
 - [[claude/habilidades/integracion-continua|Integración continua]]
-- [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
+- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
 - [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
 - [[claude/habilidades/modelo-datos|Modelo de datos]]
 - [[claude/habilidades/observabilidad|Observabilidad y alertas]]
+- [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
 - [[claude/habilidades/revision-riesgo-ia|Revisión de riesgo de IA y datos]]
 - [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]

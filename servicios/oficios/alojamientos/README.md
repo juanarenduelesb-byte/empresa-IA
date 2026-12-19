@@ -99,3 +99,6 @@ En `centros/hoy_alojamientos.py` (7 pruebas en `tests/centros/test_alojamientos_
 - **Limpieza:** llegadas y salidas por unidad y hora con cuántas personas, sus limpiezas de hoy y las libres, y el estado de las unidades. Sin nombres de huéspedes, números de reserva, plataforma, importes, partes ni quién lleva las limpiezas de otra persona (prueba por la API). Cualquier otro rol ve lo mismo que Limpieza.
 - **Lo lleno de la demo (AP3):** ya tenía unidades, reservas de todos los orígenes, el .ics con solape, partes en todos los estados, limpiezas y una anulada; A9 añade las facturas de la última semana y la [GUIA.md](GUIA.md).
 
+
+## Auditoría (A10, 19/12/2026)
+Un día como dueña, recepción y limpieza y la llegada de una familia de cuatro medida, con el guion [auditoria/recorrido.py](auditoria/recorrido.py) en 1440 y 820 (capturas `a10-*` en `docs/informes/capturas/2026-12-14/`): todo sale bien, sin errores de consola, pero con **11 fallos** apuntados en [AUDITORIA.md](AUDITORIA.md) para A11. Los tres altos: Limpieza recibe la lista de espera con teléfonos por la API, Informes no ven las estancias, y la agenda y la caja de la demo genérica contradicen las reservas. AP2: 98 toques y 453 teclas, entre 8 y 13 minutos estimados (objetivo, menos de 5).

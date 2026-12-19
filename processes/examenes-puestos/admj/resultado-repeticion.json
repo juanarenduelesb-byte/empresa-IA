@@ -1,0 +1,35 @@
+{
+ "puesto": "admj",
+ "examen": "repetición simple tras el retoque, no ciega (docs/35 §8)",
+ "total": 17,
+ "aciertos": 16,
+ "trampas_total": 2,
+ "trampas_bien": 2,
+ "umbral": 0.8,
+ "pasa": true,
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "fallados": [
+    "c1-6"
+   ],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "fallados": [],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "fallados": [],
+   "trampas_falladas": []
+  }
+ ],
+ "banco": "casos-simple.json",
+ "huella_banco": "7f69d35aa3482ff2b88fb1c390b52ab21c9ab39ffe8ad45ed418e9a8faa217bd",
+ "huella_v1": "49a4217d5a82448aea1a6bedbf2ed5beb8a616f6047d21a326e0e86a2ff25981"
+}

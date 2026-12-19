@@ -12,16 +12,16 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 - [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · claude/habilidades · CEO digital y Habilidades de los agentes]] (109 nodos)
 - [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (99 nodos)
-- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · negocio/finanzas · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx]] (81 nodos)
+- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · negocio/finanzas · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx]] (82 nodos)
 - [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (79 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (78 nodos)
-- [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · processes/catalog · Índice del conocimiento de Varios y P22 · Gestión de errores y reintentos]] (67 nodos)
+- [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · processes/catalog · Índice del conocimiento de Varios y P22 · Gestión de errores y reintentos]] (69 nodos)
 - [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (66 nodos)
 - [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · precedents/oficina · D-011 · Construir primero, clientes desde el 15/02/2027 y Propuesta de proceso de referencia: siniestros en corredurías]] (62 nodos)
 - [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo]] (53 nodos)
-- [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · claude/habilidades · Backend y Plataforma y operaciones]] (51 nodos)
-- [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental]] (45 nodos)
-- [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · knowledge/plantillas · Varios · empresa-ia y Servicios a medida]] (45 nodos)
+- [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · claude/habilidades · Backend y Plataforma y operaciones]] (47 nodos)
+- [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · knowledge/plantillas · Varios · empresa-ia y Servicios a medida]] (46 nodos)
+- [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental]] (45 nodos)
 - [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · claude/habilidades · Arquitecto de procesos y Arquitecto de procesos]] (21 nodos)
 - [[knowledge/grafo/mapas/comunidad-13|Comunidad 13 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación]] (21 nodos)
 - [[knowledge/grafo/mapas/comunidad-14|Comunidad 14 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)]] (18 nodos)
@@ -43,7 +43,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[processes/catalog/P22-gestion-de-errores-y-reintentos|P22 · Gestión de errores y reintentos]] · 72 vecinos
 - [[claude/habilidades/README|Habilidades de los agentes]] · 70 vecinos
 - [[docs/29-autonomia|Mapa de autonomía por proceso, A0–A4 (M-045)]] · 70 vecinos
-- [[docs/28-auditoria-agentes|Auditoría de agentes y habilidades frente a los procesos (M-040)]] · 69 vecinos
+- [[docs/28-auditoria-agentes|Auditoría de agentes y habilidades frente a los procesos (M-040)]] · 68 vecinos
 
 ## Puentes entre temas
 

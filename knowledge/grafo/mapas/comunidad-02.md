@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 81
+miembros: 82
 cohesion: 0.14
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · negocio/finanzas · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx
 
-81 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
+82 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
 
 ## Documentos
 
@@ -39,6 +39,7 @@ tags:
 - [[negocio/finanzas/precios/README|Precios]]
 - [[processes/runbooks/caida-proveedor-ia|Caída del proveedor de IA]]
 - [[negocio/plantillas/README|Plantillas de negocio]]
+- [[precedents/incidents/2026-11-pr1-fusionado-antes-del-ultimo-push|Incidente: PR #1 fusionado antes del último push]]
 
 ## Procesos
 

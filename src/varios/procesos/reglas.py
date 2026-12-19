@@ -88,6 +88,15 @@ def comprobar_salida_tarea(de: str, quien: Identidad) -> None:
         raise AprobacionInvalida("Una tarea bloqueada solo la desbloquea una persona")
 
 
+def comprobar_parada(quien: Identidad, accion: str = "poner") -> None:
+    """P4: el botón de parada lo ponen y lo quitan solo personas con rol de aprobación. Un agente nunca lo quita: si
+    pudiera, una parada no pararía a quien se quiere parar."""
+    if not quien.persona:
+        raise AprobacionInvalida(f"Solo una persona puede {accion} la parada")
+    if ROL_APROBADOR not in quien.roles:
+        raise AprobacionInvalida(f"Falta el rol de aprobación para {accion} la parada")
+
+
 def exigir_motivo_decision(motivo: str) -> None:
     # La API lo exigía y el motor (la especificación) no (repaso del 29/11).
     if not motivo.strip():

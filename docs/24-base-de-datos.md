@@ -12,11 +12,12 @@ PostgreSQL 16 es la fuente operativa (D-004). Código en `src/varios/db/`, migra
 | `plan`, `tarea` | Plan del encargo y sus tareas, con reintentos y clave de idempotencia | P05, P06, P08, P22 |
 | `documento` | Documentos recibidos, identificados por su huella y en cuarentena hasta revisarlos | P07, P20 |
 | `poliza` | Cartera del cliente que usa el proceso de referencia (número, ramo, aseguradora y vigencia). Inventada hasta L2 (A5, D-032) | Proceso de referencia |
-| `aprobacion` | Aprobaciones humanas, con su hora de caducidad. La base de datos impide aprobar lo que pide uno mismo, y una caducada no tiene aprobador | P10 |
+| `aprobacion` | Aprobaciones humanas, con su hora de caducidad. La base de datos impide aprobar lo que pide uno mismo, y una caducada no tiene aprobador. Las de una capacidad (P4) van ligadas a su tarea (del mismo cliente), a la capacidad y a la huella SHA-256 de los parámetros exactos, con una sola pendiente por tarea y `usada_en` cuando se ejecutó con ella | P10, P21 |
 | `evento_auditoria` | Todo cambio y toda acción. Nadie puede modificarlo ni borrarlo, tampoco el propietario | P15, P17 |
 | `ejecucion_modelo` | Cada llamada a un modelo de IA, con coste, tokens y resultado | P16, P29 |
-| `uso_herramienta` | Cada intento de usar una herramienta, esté autorizado o no, con los parámetros redactados. Lo escribe la puerta (`varios.db.puerta`, P3) | P21 |
+| `uso_herramienta` | Cada intento de usar una herramienta, esté autorizado o no, con los parámetros redactados. Lo escribe la puerta (`varios.db.puerta`, P3). Lo que va con aprobación guarda también la huella de los parámetros y la salida, para repetir sin ejecutar otra vez (P4) | P21 |
 | `permiso_capacidad` | Lista cerrada de capacidades de cada cliente; lo que no está, la puerta lo deniega. La aplicación solo la lee: los permisos los da el administrador (P3, D-056 propuesta) | P21, P14 |
+| `parada` | Botón de parada de un cliente o de una capacidad: mientras está puesta, la puerta lo bloquea todo y no se crean tareas. Solo la ponen y la quitan personas con rol de aprobación; la aplicación no la borra ni cambia su motivo, solo la quita con motivo, así que queda el historial (P4, D-056 propuesta) | P21, P15 |
 | `fuente`, `ficha_conocimiento`, `ficha_fuente` | El cerebro: conocimiento con estado y fuentes, común o de un cliente | P04, P13 |
 
 ## Cómo se separan los clientes

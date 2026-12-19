@@ -9,9 +9,15 @@ Toda capacidad pasa por aquí. En cada llamada, y sin guardar nada en memoria, s
 4. que el cliente la tenga permitida en `permiso_capacidad` (lista cerrada por cliente; denegar por defecto);
 5. que los parámetros cumplan las entradas declaradas.
 
+Antes de todo, el botón de parada (P4): con una parada puesta para el cliente o para la capacidad, se bloquea.
+
 Todo intento queda en `uso_herramienta` y en la auditoría, también lo bloqueado, con los parámetros redactados. La
 puerta no lanza excepciones por un bloqueo: si lo hiciera, la transacción se desharía y el intento no quedaría escrito.
-Lo que necesita aprobación no se ejecuta aquí: queda «pendiente» (la pausa y la reanudación son de P4).
+
+Lo que necesita aprobación (P4, S6b): la primera vez, la puerta pide la aprobación ligada a la tarea y a la huella de
+los parámetros exactos, pone la tarea en pausa (`needs_approval`) y devuelve «pendiente» sin ejecutar. Cuando una
+persona la aprueba, la tarea vuelve a marcha y la siguiente llamada con los mismos parámetros ejecuta, una sola vez:
+las siguientes devuelven lo que salió entonces. Con otros parámetros, la aprobación no vale y se pide otra.
 """
 
 from __future__ import annotations
@@ -52,6 +58,12 @@ def _abrir_parte_simulado(p: dict) -> dict:
     return {"numero_parte": f"SIM-{huella}", "simulada": True}
 
 
+def huella_parametros(parametros: dict) -> str:
+    """SHA-256 de los parámetros ya validados y normalizados, en JSON canónico (claves ordenadas, sin espacios)."""
+    canon = json.dumps(parametros, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(canon.encode("utf-8")).hexdigest()
+
+
 IMPLEMENTACIONES: dict[str, Callable[[dict], dict]] = {
     "documento.leer": _leer_simulado,
     "modelo.extraer_hechos": _extraer_simulado,
@@ -75,6 +87,11 @@ class Puerta:
 
     def usar(self, tarea_id: uuid.UUID, capacidad: str, parametros: object) -> Uso:
         cap = catalogo().get(capacidad)
+        parada = self.repo.parada_activa(str(capacidad)[:100])
+        if parada is not None:  # antes que nada: con la parada puesta no se mira ni la tarea
+            alcance = "todo el cliente" if parada.capacidad is None else "esta capacidad"
+            return self._anotar(None, capacidad, cap, parametros, "bloqueado",
+                                f"Parada puesta para {alcance}: {parada.motivo}"[:300])
         tarea = None
         try:
             tarea = self.repo.tarea(tarea_id)
@@ -89,20 +106,42 @@ class Puerta:
                 motivo = f"Parámetros no válidos: {e}"
         if motivo is not None:
             return self._anotar(tarea, capacidad, cap, parametros, "bloqueado", motivo)
+        aprobacion = None
+        huella = huella_parametros(limpios)
         if cap["requiere_aprobacion"]:
-            return self._anotar(tarea, capacidad, cap, limpios, "pendiente",
-                                "Necesita la aprobación de una persona con los parámetros exactos")
+            aprobacion = self.repo.aprobacion_de_capacidad(tarea.id, capacidad, huella)
+            if aprobacion is None:
+                nueva = self.repo.pedir_aprobacion_capacidad(
+                    tarea.id, capacidad, huella, "Necesita la aprobación de una persona con estos parámetros exactos")
+                return self._anotar(tarea, capacidad, cap, limpios, "pendiente",
+                                    "En pausa: necesita la aprobación de una persona con estos parámetros exactos",
+                                    aprobacion_id=nueva.id, huella=huella)
+            if aprobacion.usada_en is not None:  # idempotencia: con una aprobación se ejecuta una sola vez
+                previo = self.repo.sesion.scalar(
+                    select(UsoHerramienta).where(UsoHerramienta.cliente_id == self.repo.cliente_id,
+                                                 UsoHerramienta.aprobacion_id == aprobacion.id,
+                                                 UsoHerramienta.resultado == "ok")
+                    .order_by(UsoHerramienta.creado_en).limit(1))
+                salida = previo.salida if previo is not None else None
+                return self._anotar(tarea, capacidad, cap, limpios, "ok",
+                                    "Ya se hizo con esta aprobación: no se ejecuta otra vez", salida=salida,
+                                    aprobacion_id=aprobacion.id, huella=huella, repetido=True)
         impl = (self.implementaciones or IMPLEMENTACIONES).get(capacidad)
         try:
             if impl is None:
                 raise ErrorClasificado("permanente", "Capacidad sin implementación")
             salida = impl(limpios)
         except ErrorClasificado as e:
-            return self._anotar(tarea, capacidad, cap, limpios, "error", f"Error {e.tipo}", error=e)
+            return self._anotar(tarea, capacidad, cap, limpios, "error", f"Error {e.tipo}", error=e,
+                                aprobacion_id=aprobacion.id if aprobacion else None, huella=huella)
         except Exception:  # cualquier otro fallo es permanente y no enseña su texto
             e = ErrorClasificado("permanente", "Fallo no clasificado de la capacidad")
-            return self._anotar(tarea, capacidad, cap, limpios, "error", "Error permanente", error=e)
-        return self._anotar(tarea, capacidad, cap, limpios, "ok", "Hecho", salida=salida)
+            return self._anotar(tarea, capacidad, cap, limpios, "error", "Error permanente", error=e,
+                                aprobacion_id=aprobacion.id if aprobacion else None, huella=huella)
+        if aprobacion is not None:
+            self.repo.marcar_usada(aprobacion)  # un error no la gasta: lo externo no llegó a hacerse
+        return self._anotar(tarea, capacidad, cap, limpios, "ok", "Hecho", salida=salida,
+                            aprobacion_id=aprobacion.id if aprobacion else None, huella=huella)
 
     def _motivo_bloqueo(self, cap: dict | None, capacidad: str, tarea) -> str | None:
         if cap is None:
@@ -145,14 +184,24 @@ class Puerta:
         return next((t.get("capacidades", []) for t in defn["tareas"] if t["id"] == paso), [])
 
     def _anotar(self, tarea, capacidad: str, cap: dict | None, parametros: object, resultado: str, motivo: str,
-                salida: dict | None = None, error: ErrorClasificado | None = None) -> Uso:
+                salida: dict | None = None, error: ErrorClasificado | None = None,
+                aprobacion_id: uuid.UUID | None = None, huella: str | None = None, repetido: bool = False) -> Uso:
+        # La salida solo se guarda en lo que va con aprobación (para devolverla sin ejecutar otra vez): la de otras
+        # capacidades puede llevar datos personales del mensaje y no se copia al registro de uso.
+        capacidad = str(capacidad)[:100]
         uso = UsoHerramienta(cliente_id=self.repo.cliente_id, tarea_id=tarea.id if tarea is not None else None,
-                             herramienta=capacidad[:100], parametros=redactar(cap, parametros),
+                             herramienta=capacidad, parametros=redactar(cap, parametros),
                              autorizado=resultado in ("ok", "error", "pendiente"),
-                             requiere_aprobacion=bool(cap and cap.get("requiere_aprobacion")), resultado=resultado)
+                             requiere_aprobacion=bool(cap and cap.get("requiere_aprobacion")), resultado=resultado,
+                             aprobacion_id=aprobacion_id, huella_parametros=huella,
+                             salida=salida if aprobacion_id is not None and resultado == "ok" else None)
         self.repo.sesion.add(uso)
         self.repo.sesion.flush()
-        datos = {"herramienta": capacidad[:100], "tarea": str(tarea.id) if tarea is not None else None}
+        datos = {"herramienta": capacidad, "tarea": str(tarea.id) if tarea is not None else None}
+        if aprobacion_id is not None:
+            datos["aprobacion"] = str(aprobacion_id)
+        if repetido:
+            datos["repetido"] = True
         if tarea is not None:
             datos["solicitud"] = str(tarea.solicitud_id)
         self.repo.registrar("herramienta", f"uso:{uso.id}", None, resultado, motivo, **datos)

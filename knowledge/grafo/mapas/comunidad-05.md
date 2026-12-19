@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 5
-miembros: 67
+miembros: 69
 cohesion: 0.21
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 5 · processes/catalog · Índice del conocimiento de Varios y P22 · Gestión de errores y reintentos
 
-67 nodos agrupados por el algoritmo de Louvain. Cohesión 0.21.
+69 nodos agrupados por el algoritmo de Louvain. Cohesión 0.21.
 
 ## Documentos
 
@@ -21,6 +21,7 @@ tags:
 - [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
 - [[processes/catalog/P33-diseno-y-validacion-to-be|P33 · Diseño y validación TO-BE]]
 - [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
+- [[precedents/README|Biblioteca de precedentes]]
 - [[processes/catalog/P32-descubrimiento-de-procesos|P32 · Descubrimiento de procesos]]
 - [[processes/catalog/P11-entrega-y-cierre|P11 · Entrega y cierre]]
 - [[processes/catalog/P12-gestion-de-cambios|P12 · Gestión de cambios]]
@@ -60,6 +61,7 @@ tags:
 - [[processes/catalog/P26-continuidad-y-recuperacion|P26 · Continuidad y recuperación]]
 - [[processes/runbooks/README|Runbooks]]
 - [[processes/catalog/P03-gestion-de-aclaraciones|P03 · Gestión de aclaraciones]]
+- [[precedents/plantilla-incidente|Incidente: <título>]]
 - [[processes/runbooks/fuga-sospechada|Fuga de datos sospechada]]
 - [[processes/runbooks/workflow-fallido|Workflow bloqueado o fallido]]
 - [[processes/runbooks/credencial-comprometida|Credencial comprometida]]

@@ -37,6 +37,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
+from varios.procesos.reglas import RIESGOS  # una sola lista con el motor (P1, D-056)
+
 CONVENCION = {
     "ix": "ix_%(column_0_label)s",
     "uq": "uq_%(table_name)s_%(column_0_name)s",
@@ -52,7 +54,6 @@ ESTADOS_SOLICITUD = (
 )
 ESTADOS_TAREA = ("queued", "running", "needs_approval", "succeeded", "blocked", "failed", "cancelled")
 ESTADOS_FICHA = ("raw", "draft", "validated", "approved", "deprecated", "disputed")
-RIESGOS = ("bajo", "medio", "alto", "critico")
 CLASIFICACIONES = ("publico", "interno", "confidencial", "datos_personales", "datos_salud")
 ESTADOS_DOCUMENTO = ("cuarentena", "aceptado", "rechazado")
 DECISIONES = ("pendiente", "aprobada", "rechazada", "caducada")  # caducada: sin decidir en plazo (N3c)

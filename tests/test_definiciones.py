@@ -60,3 +60,13 @@ def test_aprobacion_con_riesgo_desconocido_y_numeros_que_no_son_numeros():
     err = validar(d, procesos_catalogo())
     assert any("planificar: aprobación con riesgos" in e for e in err)
     assert any("alta: timeout_s" in e for e in err)
+
+
+def test_apertura_siniestro_valida_y_con_los_pasos_del_control_b():
+    # P1: el proceso de referencia tiene su definición; los pasos son los del Control B (docs/10, docs/39).
+    from varios.procesos.definiciones import cargar_definicion
+
+    d = cargar_definicion("apertura-siniestro")
+    assert [t["id"] for t in d["tareas"]] == ["leer", "extraer", "reglas", "revisar", "abrir", "registrar"]
+    assert next(t for t in d["tareas"] if t["id"] == "abrir")["aprobacion"]["si_riesgo"] == ["bajo", "medio", "alto",
+                                                                                               "critico"]

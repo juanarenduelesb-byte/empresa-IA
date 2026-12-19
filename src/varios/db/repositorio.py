@@ -10,10 +10,12 @@ from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
 from varios.config import ajustes
+from varios.procesos import reglas
+from varios.procesos.definiciones import cargar_definicion, predecesores
 from varios.procesos.estados import cargar, cargar_objeto
-from varios.procesos.motor import RIESGOS, AprobacionInvalida, ClaveReutilizada, Identidad, TransicionInvalida
+from varios.procesos.reglas import AprobacionInvalida, ClaveReutilizada, Identidad, TransicionInvalida
 
-from .modelos import Aprobacion, EventoAuditoria, Solicitud, Tarea, Usuario
+from .modelos import Aprobacion, EventoAuditoria, Plan, Solicitud, Tarea, Usuario
 
 MAQUINA = cargar("encargo")
 MAQUINA_TAREA = cargar_objeto("tarea")
@@ -24,6 +26,8 @@ ESTADOS_CON_TAREAS = ("PLANIFICADO", "EN_EJECUCION", "RETRABAJO")
 ESTADOS_QUE_ESPERAN = ("PENDIENTE_APROBACION", "PENDIENTE_INFO", "ESCALADO", "BLOQUEADO")
 # Quien firma lo que hace el sistema sin que nadie lo pida (la caducidad). Nunca es un usuario: no puede aprobar.
 ACTOR_SISTEMA = "sistema:caducidad"
+# Las claves de idempotencia de las tareas de un plan empiezan así y solo las pone `crear_plan` (P1).
+PREFIJO_PLAN = "plan:"
 
 
 class NoEncontrado(LookupError):
@@ -42,8 +46,7 @@ class Repositorio:
     def crear_solicitud(self, autor_id: uuid.UUID, titulo: str, descripcion: str = "", riesgo: str = "bajo",
                         **_ignorado: object) -> Solicitud:
         """Cualquier `cliente_id` que venga en los datos se ignora: manda la identidad."""
-        if riesgo not in RIESGOS:
-            raise ValueError(f"Riesgo desconocido: {riesgo}")
+        reglas.exigir_riesgo(riesgo)
         sol = Solicitud(cliente_id=self.cliente_id, autor_id=autor_id, titulo=titulo, descripcion=descripcion,
                         riesgo=riesgo)
         self.sesion.add(sol)
@@ -84,12 +87,10 @@ class Repositorio:
 
     def _cambiar(self, sol: Solicitud, a: str, motivo: str, clave: str | None = None, actor: str | None = None,
                  **datos: object) -> None:
-        if not MAQUINA.permitida(sol.estado, a):
-            raise TransicionInvalida(f"{sol.estado} → {a} no está permitida")
+        reglas.exigir_permitida(MAQUINA, sol.estado, a)
         antes = sol.estado
         sol.estado = a
-        if a in ("RETRABAJO", "REABIERTO"):
-            # Guía v1.4 §4: reabrir es «con nueva versión»; una aprobación vieja nunca vale para lo que se rehaga.
+        if reglas.sube_version(a):
             sol.version += 1
         if sol.pospuesto_hasta is not None:
             # Posponer vale para el estado en que se pospuso; al cambiar de estado se pierde (regla de la oficina, N4).
@@ -104,21 +105,15 @@ class Repositorio:
         sol = self.solicitud(solicitud_id, bloquear=True)
         if self._ya_aplicada(clave, f"solicitud:{sol.id}", "mover", a):
             return sol
-        if not motivo.strip():
-            raise TransicionInvalida("Toda transición necesita motivo")
+        reglas.exigir_motivo(motivo)
         if a in SOLO_POR_OPERACION:
             raise TransicionInvalida(f"A {a} solo se llega con {SOLO_POR_OPERACION[a]} (D-019: todo pasa por un socio)")
         if sol.estado == "PENDIENTE_APROBACION":
             # Guía v1.4 §4: de aquí solo se sale con un aprobador autorizado y la versión exacta, es decir, decidiendo
             # la aprobación. Un cambio libre la dejaría «pendiente» para siempre y lo podría hacer cualquiera.
             raise TransicionInvalida("Un encargo pendiente de aprobación solo sale con decidir_aprobacion")
-        if sol.estado == "CERRADO" and not (self.quien.persona and "aprobador" in self.quien.roles):
-            # Guía v1.4 §4: CERRADO → REABIERTO «solo con motivo, autorización y nueva versión» (repaso del 28/11).
-            raise AprobacionInvalida("Reabrir un encargo cerrado necesita una persona con rol de aprobación")
-        if sol.estado == "ESCALADO" and not self.quien.persona:
-            # encargo.json: de ESCALADO sale «una persona identificada» que decide cómo seguir (también tras caducar
-            # una aprobación). Un agente que lo devolviera a PLANIFICADO decidiría por ella (repaso del 28/11).
-            raise AprobacionInvalida("De ESCALADO solo sale una persona que decide cómo seguir")
+        # De CERRADO y de ESCALADO (también tras caducar una aprobación) solo saca una persona (reglas.py).
+        reglas.comprobar_salida(sol.estado, self.quien)
         if a == "EN_QA" and self.sesion.scalar(
                 select(func.count()).select_from(Tarea).where(Tarea.cliente_id == self.cliente_id,
                                                               Tarea.solicitud_id == sol.id,
@@ -155,6 +150,13 @@ class Repositorio:
     def crear_tarea(self, solicitud_id: uuid.UUID, titulo: str, responsable: str, clave: str | None = None,
                     **_ignorado: object) -> tuple[Tarea, bool]:
         """Devuelve (tarea, creada). Con la misma clave de idempotencia devuelve la que ya existe."""
+        if clave and clave.startswith(PREFIJO_PLAN):
+            # Si no, una tarea suelta podría ocupar la clave de un paso del plan y el plan la adoptaría (P1).
+            raise TransicionInvalida(f"Las claves que empiezan por {PREFIJO_PLAN!r} son de los planes")
+        return self._crear_tarea(solicitud_id, titulo, responsable, clave)
+
+    def _crear_tarea(self, solicitud_id: uuid.UUID, titulo: str, responsable: str, clave: str | None = None,
+                     plan_id: uuid.UUID | None = None, max_intentos: int = 3) -> tuple[Tarea, bool]:
         sol = self.solicitud(solicitud_id)
         if clave:
             previa = self.sesion.scalar(select(Tarea).where(Tarea.cliente_id == self.cliente_id,
@@ -166,11 +168,49 @@ class Repositorio:
         if sol.estado not in ESTADOS_CON_TAREAS:
             raise TransicionInvalida(f"Un encargo en {sol.estado} no admite tareas nuevas")
         t = Tarea(cliente_id=self.cliente_id, solicitud_id=sol.id, titulo=titulo, responsable=responsable,
-                  clave_idempotencia=clave)
+                  clave_idempotencia=clave, plan_id=plan_id, max_intentos=max_intentos)
         self.sesion.add(t)
         self.sesion.flush()
         self.registrar("tarea_alta", f"tarea:{t.id}", None, t.estado, f"Tarea: {titulo}", clave, solicitud=str(sol.id))
         return t, True
+
+    # --- plan → tareas (P1, S5; D-056 propuesta) --------------------------------------
+    def crear_plan(self, solicitud_id: uuid.UUID, definicion: str = "apertura-siniestro") -> tuple[Plan, list[Tarea]]:
+        """Crea el plan del encargo y una tarea por paso de la definición, con su dependencia del flujo.
+
+        Idempotente y sin estado en memoria: cada tarea lleva la clave `plan:<encargo>:<definición>:<paso>`, única por
+        cliente en la base de datos (`uq_tarea_cliente_clave`), y el encargo se bloquea mientras tanto. Repetirlo (por
+        ejemplo, al reiniciar tras un fallo) devuelve el mismo plan y las mismas tareas, en el estado en que estén."""
+        defn = cargar_definicion(definicion)
+        sol = self.solicitud(solicitud_id, bloquear=True)
+        plan = self.sesion.scalar(select(Plan).where(Plan.cliente_id == self.cliente_id, Plan.solicitud_id == sol.id,
+                                                     Plan.contenido["definicion"].as_string() == defn["id"]))
+        if plan is None:
+            if sol.estado not in ESTADOS_CON_TAREAS:
+                raise TransicionInvalida(f"Un encargo en {sol.estado} no admite tareas nuevas")
+            pasos = [t["id"] for t in defn["tareas"]]
+            plan = Plan(cliente_id=self.cliente_id, solicitud_id=sol.id, creado_por=self.quien.usuario,
+                        contenido={"definicion": defn["id"], "version": defn["version"], "pasos": pasos})
+            self.sesion.add(plan)
+            self.sesion.flush()
+            self.registrar("plan_alta", f"plan:{plan.id}", None, defn["version"],
+                           f"Plan de {defn['id']} con {len(pasos)} pasos", solicitud=str(sol.id))
+        tareas: dict[str, Tarea] = {}
+        nuevas = set()
+        for paso in defn["tareas"]:
+            clave = f"{PREFIJO_PLAN}{sol.id}:{defn['id']}:{paso['id']}"
+            t, creada = self._crear_tarea(sol.id, f"{paso['id']}: {paso['criterio_aceptacion']}"[:300],
+                                          paso["responsable_logico"], clave, plan_id=plan.id,
+                                          max_intentos=paso["max_intentos"])
+            if t.plan_id != plan.id:
+                raise TransicionInvalida("Una tarea de otro plan ocupa la clave de este paso")
+            tareas[paso["id"]] = t
+            if creada:
+                nuevas.add(paso["id"])
+        for paso in nuevas:
+            tareas[paso].depende_de = [str(tareas[p].id) for p in predecesores(defn, paso)]
+        self.sesion.flush()
+        return plan, [tareas[p["id"]] for p in defn["tareas"]]
 
     def tareas(self, solicitud_id: uuid.UUID) -> list[Tarea]:
         sol = self.solicitud(solicitud_id)
@@ -194,12 +234,10 @@ class Repositorio:
         self.sesion.refresh(t, with_for_update=True)
         if self._ya_aplicada(clave, f"tarea:{t.id}", "tarea_mover", a):
             return t
-        if not motivo.strip():
-            raise TransicionInvalida("Toda transición necesita motivo")
+        reglas.exigir_motivo(motivo)
         if sol.estado not in ESTADOS_CON_TAREAS:
             raise TransicionInvalida(f"Un encargo en {sol.estado} no admite cambios en sus tareas")
-        if not MAQUINA_TAREA.permitida(t.estado, a):
-            raise TransicionInvalida(f"Tarea: {t.estado} → {a} no está permitida")
+        reglas.exigir_permitida(MAQUINA_TAREA, t.estado, a, "Tarea: ")
         q = (select(EventoAuditoria.actor)
              .where(EventoAuditoria.cliente_id == self.cliente_id, EventoAuditoria.objeto == f"tarea:{t.id}",
                     EventoAuditoria.despues == "needs_approval")
@@ -208,13 +246,8 @@ class Repositorio:
         if t.estado == "needs_approval":
             # Toda salida de needs_approval (aprobar, devolver a running o cancelar) es de un aprobador, como las de
             # PENDIENTE_APROBACION (Guía v1.4 §4): si no, se volvía a running y de ahí a succeeded sin aprobar.
-            if not self.quien.persona:
-                raise AprobacionInvalida("Solo una persona puede decidir una tarea que pide aprobación")
-            if "aprobador" not in self.quien.roles:
-                raise AprobacionInvalida("Falta el rol de aprobación")
-            if self.quien.usuario in (pidio, str(sol.autor_id)):
-                # Igual que en decidir_aprobacion: ni quien la pidió ni el autor del encargo.
-                raise AprobacionInvalida("Nadie decide lo que ha pedido él mismo")
+            # Igual que en decidir_aprobacion: ni quien la pidió ni el autor del encargo.
+            reglas.comprobar_aprobador(self.quien, (pidio, str(sol.autor_id)), "Nadie decide lo que ha pedido él mismo")
         elif a == "succeeded" and pidio is not None:
             raise TransicionInvalida("Esta tarea pidió aprobación: solo se da por hecha aprobándola")
         antes = t.estado
@@ -271,16 +304,10 @@ class Repositorio:
             raise AprobacionInvalida("Esta aprobación ya está decidida")
         if ap.caduca_en is not None and ap.caduca_en <= datetime.now(UTC):
             raise AprobacionInvalida("Esta aprobación ha caducado: ya no se puede decidir")
-        if not self.quien.persona:
-            raise AprobacionInvalida("Solo una persona puede aprobar")
-        if self.quien.usuario in (ap.solicitada_por, str(sol.autor_id)):
-            raise AprobacionInvalida("Nadie aprueba lo que ha pedido él mismo")
-        if "aprobador" not in self.quien.roles:
-            raise AprobacionInvalida("Falta el rol de aprobación")
+        reglas.comprobar_aprobador(self.quien, (ap.solicitada_por, str(sol.autor_id)))
         if sol.estado != "PENDIENTE_APROBACION" or ap.version != sol.version:
             raise AprobacionInvalida("La aprobación es de otra versión o el encargo ya no la espera")
-        if not motivo.strip():
-            raise AprobacionInvalida("La decisión necesita motivo")
+        reglas.exigir_motivo_decision(motivo)
         ap.decision = "aprobada" if aprobada else "rechazada"
         ap.aprobador_id = uuid.UUID(self.quien.usuario)
         ap.motivo = motivo

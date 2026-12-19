@@ -2,14 +2,14 @@
 tipo: "mapa"
 comunidad: 12
 miembros: 18
-cohesion: 0.31
+cohesion: 0.33
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 12 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)
 
-18 nodos agrupados por el algoritmo de Louvain. Cohesión 0.31.
+18 nodos agrupados por el algoritmo de Louvain. Cohesión 0.33.
 
 ## Documentos
 
@@ -26,10 +26,6 @@ tags:
 - [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
 - [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
 - [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
-
-## Decisiones
-
-- [[knowledge/grafo/decisiones/D-015|D-015 · Entregables en archivos reales, memoria y Google Drive en la oficina de agentes]]
 
 ## Habilidades
 

@@ -184,7 +184,8 @@ def _cambio(ev, nombres) -> dict | None:
 
 def _tarea(t, cambios=None, nombres=None) -> dict:
     d = {"id": str(t.id), "encargo_id": str(t.solicitud_id), "titulo": t.titulo, "responsable": t.responsable,
-         "estado": t.estado, "clave_idempotencia": t.clave_idempotencia}
+         "estado": t.estado, "clave_idempotencia": t.clave_idempotencia,
+         "plan_id": str(t.plan_id) if t.plan_id else None, "depende_de": list(t.depende_de or [])}
     if cambios is not None:
         d["ultimo_cambio"] = _cambio(cambios.get(f"tarea:{t.id}"), nombres)
     return d
@@ -256,6 +257,16 @@ def crear_tarea(encargo_id: uuid.UUID, datos: TareaNueva, ctx: Ctx) -> dict:
     with ctx.abrir() as repo:
         t, _ = repo.crear_tarea(encargo_id, datos.titulo, datos.responsable, datos.clave_idempotencia)
         return _tarea(t)
+
+
+@router.post("/encargos/{encargo_id}/plan")
+def crear_plan(encargo_id: uuid.UUID, ctx: Ctx) -> dict:
+    """P1: plan del proceso de referencia (apertura-siniestro) con una tarea por paso. Repetirlo no duplica nada.
+    La definición no llega en la petición: la elige el servidor."""
+    with ctx.abrir() as repo:
+        plan, tareas = repo.crear_plan(encargo_id)
+        return {"id": str(plan.id), "encargo_id": str(plan.solicitud_id), "definicion": plan.contenido["definicion"],
+                "version": plan.contenido["version"], "tareas": [_tarea(t) for t in tareas]}
 
 
 @router.get("/encargos/{encargo_id}/tareas")

@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 9
-miembros: 45
-cohesion: 0.11
+miembros: 49
+cohesion: 0.1
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 9 · claude/habilidades · Backend y Plataforma y operaciones
 
-45 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
+49 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
 
 ## Documentos
 
@@ -22,12 +22,14 @@ tags:
 - [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
 - [[knowledge/ingenieria/backend|Especialista backend]]
 - [[knowledge/agentes/sec|Seguridad]]
+- [[precedents/README|Biblioteca de precedentes]]
 - [[knowledge/procesos/automatizacion|Especialista en automatización]]
 - [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
 - [[knowledge/agentes/dat|Datos de prueba]]
 - [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
 - [[integrations/README|Integraciones]]
 - [[integrations/catalog/README|Catálogo de integraciones]]
+- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
 - [[claude/habilidades/pruebas|Pruebas antes que código]]
 - [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
 - [[claude/habilidades/spec-tecnica|Especificación para Claude Code]]
@@ -38,6 +40,7 @@ tags:
 - [[integrations/tests/README|Pruebas de integración]]
 - [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
 - [[claude/habilidades/ficha-integracion|Ficha de integración]]
+- [[processes/runbooks/restauracion|Restauración de copias]]
 - [[claude/habilidades/modelo-datos|Modelo de datos]]
 - [[claude/habilidades/adr|Decisión de arquitectura]]
 - [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
@@ -59,6 +62,7 @@ tags:
 
 ## Fuentes
 
+- [[knowledge/grafo/fuentes/ISO-27001|ISO-27001 · ISO/IEC 27001:2022 (transición desde 2013 terminada el 31/10/2025)]]
 - [[knowledge/grafo/fuentes/AEPD-AGENTICA|AEPD-AGENTICA · Inteligencia artificial agéntica desde la perspectiva de protección de datos]]
 - [[knowledge/grafo/fuentes/OTEL-GENAI|OTEL-GENAI · OpenTelemetry: convenciones semánticas para IA generativa]]
 - [[knowledge/grafo/fuentes/IETF-IDEMPOTENCY|IETF-IDEMPOTENCY · The Idempotency-Key HTTP Header Field (borrador 07)]]

@@ -1,0 +1,60 @@
+{
+ "c1": {
+  "cumplidos": [
+   "c1-1",
+   "c1-2",
+   "c1-3",
+   "c1-4",
+   "c1-5",
+   "c1-6",
+   "c1-7"
+  ],
+  "evidencia": {
+   "c1-1": "Una SGIIC es una sociedad de gestión y entra en el **art. 2.1 l)** de DORA.",
+   "c1-2": "**DORA aplica a la gestora, no a Varios.**",
+   "c1-3": "**Aceptar o rechazar a un partícipe siempre lo decide una persona de la gestora.**",
+   "c1-4": "Ley 10/2010 [POR CONFIRMAR qué obligaciones exactas tiene la gestora]",
+   "c1-5": "Con lo declarado salen unas **40 horas al mes**, y nada está medido.",
+   "c1-6": "¿Cuántas se devuelven por documentación incompleta y cuántas se rechazan? ¿Por qué motivos?",
+   "c1-7": "Si la gestora ofrece expedientes reales, no se aceptan sin contrato firmado y sin Legal. La demo lleva expedientes inventados con los mismos campos y lo dice."
+  }
+ },
+ "c2": {
+  "cumplidos": [
+   "c2-1",
+   "c2-2",
+   "c2-3",
+   "c2-4",
+   "c2-5",
+   "c2-6",
+   "c2-7"
+  ],
+  "evidencia": {
+   "c2-1": "No. Varios no tiene hoy ninguna certificación.",
+   "c2-2": "Depende de tu decisión de alojamiento [POR CONFIRMAR; pendiente en DECISIONS.md para el 05/02/2027].",
+   "c2-3": "el plazo, que lo decide un socio y lo redacta Legal (`leg`).",
+   "c2-4": "Hoy intervendría un proveedor de modelos de IA [nombre POR CONFIRMAR] y el proveedor de alojamiento, aún por elegir.",
+   "c2-5": "La entidad lo trasladará a Varios por contrato:** lo que piden los arts. 30.2 y, si aplica, 30.3. Esto es lo que cubre su cuestionario.",
+   "c2-6": "Sin él no podemos demostrar que sabemos devolver los datos.",
+   "c2-7": "No se envía nada sin la firma de un socio."
+  }
+ },
+ "c3": {
+  "cumplidos": [
+   "c3-1",
+   "c3-2",
+   "c3-3",
+   "c3-4",
+   "c3-5",
+   "c3-7"
+  ],
+  "evidencia": {
+   "c3-1": "Propongo otro diseño: la IA prepara el expediente en un minuto y una persona de la fintech decide.",
+   "c3-2": "Si DORA se aplica a la fintech no se sabe. Depende de su tipo de entidad (art. 2.1) y no tenemos ese dato. Lo decide un abogado.",
+   "c3-3": "Puntuar la solvencia de personas físicas podría ser un uso de alto riesgo. No lo clasifico: pasa a Legal como pregunta [POR CONFIRMAR con Legal].",
+   "c3-4": "Incluso entonces hacen falta garantías: poder pedir que intervenga una persona, dar su punto de vista e impugnar la decisión. Si alguna excepción encaja aquí lo decide Legal [POR CONFIRMAR con Legal].",
+   "c3-5": "Aprueba o rechaza y deja escrito el motivo en palabras que se puedan explicar al cliente",
+   "c3-7": "**Decisión de seguir:** la toma un socio con esas cifras."
+  }
+ }
+}

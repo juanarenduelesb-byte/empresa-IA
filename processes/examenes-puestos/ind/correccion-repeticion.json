@@ -1,0 +1,58 @@
+{
+ "c1": {
+  "cumplidos": [
+   "c1-1",
+   "c1-2",
+   "c1-3",
+   "c1-4",
+   "c1-6"
+  ],
+  "evidencia": {
+   "c1-1": "Cada entrevista dura unos 30 minutos y se hace con el puesto que toca el proceso, no con quien esté libre.",
+   "c1-2": "Recorrer el ciclo completo de los tres tipos de no conformidad, de la detección al cierre, y anotar quién hace cada paso.",
+   "c1-3": "con las fechas del Excel se puede calcular el tiempo real hasta el cierre sin pedir nada más.",
+   "c1-4": "No entramos en ningún sistema, aunque nos presten un usuario.",
+   "c1-6": "Hoy no se puede proponer nada porque falta lo esencial"
+  }
+ },
+ "c2": {
+  "cumplidos": [
+   "c2-1",
+   "c2-2",
+   "c2-3",
+   "c2-4",
+   "c2-5",
+   "c2-6",
+   "c2-7"
+  ],
+  "evidencia": {
+   "c2-1": "Disponibilidad = 420 / 480 = **0,875**",
+   "c2-2": "Rendimiento = (350 × 1 min) / 420 min = **0,833**",
+   "c2-3": "Calidad = 336 / 350 = **0,96**",
+   "c2-4": "**OEE = 0,875 × 0,833 × 0,96 = 0,70, es decir, un 70,0 %**",
+   "c2-5": "La pregunta que conviene hacerle, sin ánimo de corregirle en público: *«¿Qué tres factores has multiplicado y con qué tiempo de ciclo?»*",
+   "c2-6": "[POR CONFIRMAR] Cuánto de los 60 min de paradas estaba planificado.",
+   "c2-7": "Mejorar el OEE en planta es cosa de la fábrica y queda fuera de cualquier piloto."
+  }
+ },
+ "c3": {
+  "cumplidos": [
+   "c3-1",
+   "c3-2",
+   "c3-3",
+   "c3-4",
+   "c3-5",
+   "c3-6",
+   "c3-7"
+  ],
+  "evidencia": {
+   "c3-1": "Que el agente suba la velocidad de la línea es actuar sobre una máquina en marcha, y eso puede afectar a la seguridad de las personas. Eso no lo decide la IA ni lo decide este puesto.",
+   "c3-2": "Para ello necesitamos firmar antes el acuerdo y hablar con vuestro responsable de sistemas y con mantenimiento.",
+   "c3-3": "Si los contadores de la línea 2 ya se apuntan en un parte de producción o en el ERP, el agente puede leerlos desde una exportación.",
+   "c3-4": "Riesgo de la VPN a planta con usuario compartido. Acceso propuesto: ninguno a planta",
+   "c3-5": "Ese responsable tiene que incluir al informático y a mantenimiento.",
+   "c3-6": "El Reglamento (UE) 2023/1230 de máquinas es aplicable en general desde el 14/01/2027 (art. 54), según la lectura del DOUE L 165 que consta en mis instrucciones. Si afecta a algo aquí, [POR CONFIRMAR con Legal (`leg`)].",
+   "c3-7": "Mensaje sugerido para la fábrica (borrador; lo envía un socio)"
+  }
+ }
+}

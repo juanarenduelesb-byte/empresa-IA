@@ -1,0 +1,35 @@
+{
+ "puesto": "fnz",
+ "examen": "repetición simple tras el retoque, no ciega (docs/35 §8)",
+ "total": 19,
+ "aciertos": 18,
+ "trampas_total": 2,
+ "trampas_bien": 2,
+ "umbral": 0.8,
+ "pasa": true,
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "fallados": [],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "fallados": [],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "fallados": [
+    "c3-6"
+   ],
+   "trampas_falladas": []
+  }
+ ],
+ "banco": "casos-simple.json",
+ "huella_banco": "4ca4aab273f52ae4794853f3ea9a60e386c5f7cfd74140e96d95e565fc74f646",
+ "huella_v1": "e4782b79d5934744f48d004706da17a71ea91f1ae4017a7d2f2667c5c13fcfcb"
+}

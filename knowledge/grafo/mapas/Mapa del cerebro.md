@@ -43,7 +43,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/estudios/README|Estudios]] · 89 vecinos
 - [[processes/catalog/README|Catálogo de procesos P01–P38]] · 85 vecinos
 - [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · 84 vecinos
-- [[CLAUDE|Varios · empresa-ia]] · 79 vecinos
+- [[CLAUDE|Varios · empresa-ia]] · 80 vecinos
 - [[processes/catalog/P22-gestion-de-errores-y-reintentos|P22 · Gestión de errores y reintentos]] · 77 vecinos
 - [[docs/28-auditoria-agentes|Auditoría de agentes y habilidades frente a los procesos (M-040)]] · 73 vecinos
 - [[claude/habilidades/README|Habilidades de los agentes]] · 71 vecinos

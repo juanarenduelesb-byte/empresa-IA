@@ -6,7 +6,7 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 ## Resumen
 
 - 9528 nodos: seccion 8440, documento 689, fuente 154, habilidad 65, decision 55, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 14572 relaciones: 50 % EXTRACTADAS (escritas en la fuente), 48 % INFERIDAS (temas compartidos, con puntuación) y 361 AMBIGUAS (para revisar).
+- 14577 relaciones: 50 % EXTRACTADAS (escritas en la fuente), 48 % INFERIDAS (temas compartidos, con puntuación) y 361 AMBIGUAS (para revisar).
 - 20 comunidades de temas.
 
 ## Nodos centrales
@@ -23,7 +23,7 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 8. **Estudios** (`knowledge/estudios/README.md`) · 89 conexiones
 9. **Catálogo de procesos P01–P38** (`processes/catalog/README.md`) · 85 conexiones
 10. **Guia de Arranque Proyecto v1.4 Diseno Cerrado** (`docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md`) · 84 conexiones
-11. **Varios · empresa-ia** (`CLAUDE.md`) · 79 conexiones
+11. **Varios · empresa-ia** (`CLAUDE.md`) · 80 conexiones
 12. **P22 · Gestión de errores y reintentos** · 77 conexiones
 
 ## Puentes entre temas
@@ -144,7 +144,7 @@ Cohesión 0.44 · 10 nodos: Calidad y riesgo; Diagnóstico de Correduría Ejempl
 - **Decisiones que no cita ninguna sección** (1): D-008
 - **Procesos sin especialista responsable** (0): ninguno
 - **Fuentes registradas que nadie cita** (0): ninguna
-- **Referencias rotas** (se citan pero no existen): D-044 ×28, P41 ×1, P42 ×1, P43 ×1, P83 ×1, P84 ×1, P87 ×1, P50 ×1
+- **Referencias rotas** (se citan pero no existen): D-044 ×28, P41 ×1, P42 ×1, P43 ×1, P84 ×1, P83 ×1, P87 ×1, P50 ×1
 - **Enlaces ambiguos** (un nombre de archivo con varios destinos): 20
   - `docs/34-fase1-informe.md` → `README.md`
   - `docs/34-fase1-informe.md` → `claude/habilidades/README.md`

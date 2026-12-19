@@ -6,7 +6,7 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 ## Resumen
 
 - 6971 nodos: seccion 6068, documento 505, fuente 153, habilidad 65, decision 55, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11196 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 361 AMBIGUAS (para revisar).
+- 11195 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 361 AMBIGUAS (para revisar).
 - 17 comunidades de temas.
 
 ## Nodos centrales
@@ -132,7 +132,7 @@ Cohesión 0.6 · 6 nodos: Estudios; Estudio de prospectos: automatización para 
 - **Decisiones que no cita ninguna sección** (2): D-008, D-055
 - **Procesos sin especialista responsable** (0): ninguno
 - **Fuentes registradas que nadie cita** (0): ninguna
-- **Referencias rotas** (se citan pero no existen): D-044 ×28, P41 ×1, P42 ×1, P43 ×1, P83 ×1, P84 ×1, P87 ×1, P50 ×1
+- **Referencias rotas** (se citan pero no existen): D-044 ×28, P41 ×1, P42 ×1, P43 ×1, P84 ×1, P83 ×1, P87 ×1, P50 ×1
 - **Enlaces ambiguos** (un nombre de archivo con varios destinos): 20
   - `docs/34-fase1-informe.md` → `README.md`
   - `docs/34-fase1-informe.md` → `claude/habilidades/README.md`

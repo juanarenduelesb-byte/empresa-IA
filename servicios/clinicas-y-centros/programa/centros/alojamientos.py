@@ -29,8 +29,8 @@ cuándo, qué había antes y qué hay después). Las unidades se dan de baja; no
 
 Viajeros y parte (AL9), los dos plazos de 24 horas del art. 6.3 (AL10) y el pago (AL13) están en
 `alojamientos_parte.py` (A2); los calendarios de Airbnb, Booking y Vrbo (AL14), en `alojamientos_calendario.py`
-(A3). Lo que **no** hace todavía: el IVA de cada reserva (AL16). El precio es el total de la estancia que apunta el
-dueño; el programa no calcula impuestos ni tasa turística.
+(A3). El precio es el total de la estancia que apunta el dueño, con IVA; el IVA de cada reserva (AL16) lo propone
+`alojamientos_factura.py` (A7) y lo confirma el dueño. La tasa turística no se calcula (no leída).
 """
 
 from __future__ import annotations

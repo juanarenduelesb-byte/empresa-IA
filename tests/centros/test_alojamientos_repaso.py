@@ -86,3 +86,24 @@ def test_al_anular_una_cita_recepcion_recibe_candidatos_y_limpieza_no(monkeypatc
             assert bool(r.json()["espera"]) is recibe, quien
     finally:
         conn.close()
+
+
+def test_limpieza_no_da_de_alta_ni_cambia_huespedes(monkeypatch):
+    """A1: Limpieza no ve huéspedes (`GET /api/clientes` da 403 y la web le quita Clientes), pero podía darlos de alta
+    y cambiarles el teléfono a ciegas por la API. Recepción, sí."""
+    conn, http, cab = _abrir(monkeypatch, "alojamientos")
+    try:
+        cli = conn.execute("SELECT id, telefono FROM cliente ORDER BY id").fetchone()
+        n = conn.execute("SELECT COUNT(*) FROM cliente").fetchone()[0]
+        nuevo = {"nombre": "Huésped", "apellidos": "Inventado Prueba", "telefono": "600000001"}
+        r = http.post("/api/clientes", headers=cab["profesional"], json=nuevo)
+        assert r.status_code == 403 and "recepción" in r.text
+        r = http.patch(f"/api/clientes/{cli['id']}", headers=cab["profesional"], json={"telefono": "611111111"})
+        assert r.status_code == 403
+        assert conn.execute("SELECT COUNT(*) FROM cliente").fetchone()[0] == n
+        assert conn.execute("SELECT telefono FROM cliente WHERE id = ?", (cli["id"],)).fetchone()[0] == cli["telefono"]
+        assert http.post("/api/clientes", headers=cab["recepcion"], json=nuevo).status_code == 201
+        r = http.patch(f"/api/clientes/{cli['id']}", headers=cab["recepcion"], json={"telefono": "611111111"})
+        assert r.status_code == 200
+    finally:
+        conn.close()

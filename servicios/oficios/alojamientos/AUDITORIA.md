@@ -76,3 +76,16 @@ Pruebas en `tests/centros/test_alojamientos_a11.py` (14, con la API) y capturas 
 | F11 | ✔ | En la ficha del cliente el mes de la fecha de nacimiento tiene ancho mínimo y no se corta | — |
 
 Además: el recorrido de A10 (`auditoria/recorrido.py`) arranca en cuanto se importa; quien quiera usar sus ayudantes tiene que copiar las funciones, no importarlo (las capturas de A11 se hicieron así).
+
+## Repaso crítico (19/12/2026, tras A11)
+
+Repaso de seguridad por papeles: cada `GET` de la API con la sesión de Limpieza, **también los que piden parámetros** (A10 solo miró los que no), y las escrituras sin comprobación de rol. Pruebas en `tests/centros/test_alojamientos_repaso.py`, cada una con su control (recepción sí puede), para que un «no» no pase por no haber nada que ver.
+
+| # | Qué pasaba | Arreglo |
+|---|---|---|
+| R1 | `GET /api/espera/candidatos` (a quién le cabe un hueco) daba a Limpieza, y al jefe de obra de Reformas, el nombre, el teléfono y el precio de quien espera: F1 se cerró en `/api/espera` y al anular, no por esta puerta | Lista vacía para los dos, como `/api/espera` |
+| R2 | Limpieza no ve los huéspedes (`GET /api/clientes` da 403), pero podía **darlos de alta y cambiarles el teléfono** a ciegas (`POST` y `PATCH /api/clientes`). Lo mismo el mecánico del Taller y el jefe de obra, a los que la web también quita Clientes (`sinClientesNiCaja`) | 403 para los tres (`sin_mecanico`); las pruebas de Taller y Reformas, sin tocar y en verde |
+| R3 | La prueba de A11 «al anular una cita, Limpieza no recibe candidatos» no tenía control y dejaría de probar nada el 11/01/2027 (`espera.candidatos` descarta los huecos pasados con el reloj); la de «citar» aceptaba un 422 | Prueba nueva con hora fija y control; la de citar pide 403 |
+| R4 | Textos viejos: la nota de IVA del perfil decía que el programa «todavía no lo propone por reserva (AL16)» y el módulo `alojamientos.py`, que no hacía el IVA; AL16 está ✔ desde A7 | Al día |
+
+Queda sin tocar, para AP5: Limpieza puede crear, mover, confirmar o marcar «no vino» citas de la agenda (sin ver de quién son). Si la agenda tiene sitio en un alojamiento lo dicen los dueños (F3).

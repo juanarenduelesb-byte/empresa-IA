@@ -66,7 +66,7 @@ def test_f1_limpieza_no_ve_ni_toca_la_lista_de_espera(api):
     for ruta in ("avisado", "quitar"):
         assert http.post(f"/api/espera/{eid}/{ruta}", headers=limp).status_code == 403
     assert http.post(f"/api/espera/{eid}/citar", headers=limp,
-                     json={"persona_id": recep, "inicio": f"{DIA}T17:00"}).status_code in (403, 422)
+                     json={"persona_id": recep, "inicio": f"{DIA}T17:00"}).status_code == 403
     assert conn.execute("SELECT COUNT(*) FROM espera").fetchone()[0] == 1  # nada cambió
     # Sin el botón en su agenda.
     assert "if (!esJefeObra() && !esLimpieza()) filtros.append(" in APP_JS

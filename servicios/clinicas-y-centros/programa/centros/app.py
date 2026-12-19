@@ -2414,6 +2414,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.post("/api/clientes", status_code=201)
     def nuevo_cliente(datos: ClienteNuevo, s: Ses, conn: Conn):
+        sin_mecanico(s)  # repaso del 19/12: quien no ve los clientes (A1, R1, T16) tampoco los da de alta a ciegas
         perfil = con_perfil()
         with db.transaccion(conn):
             cliente_id = clientes.crear_cliente(conn, campos=perfil.campos_ficha, **datos.model_dump())
@@ -2488,6 +2489,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.patch("/api/clientes/{cliente_id}")
     def cambiar_cliente(cliente_id: int, datos: ClienteCambio, s: Ses, conn: Conn):
+        sin_mecanico(s)  # repaso del 19/12: ni los cambia (el teléfono de un huésped, por ejemplo)
         perfil = con_perfil()
         cambios = datos.model_dump(exclude_unset=True)
         ficha_nueva = cambios.pop("ficha", None)

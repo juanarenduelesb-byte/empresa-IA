@@ -148,3 +148,50 @@ def test_la_migracion_y_el_modelo_tienen_los_mismos_tipos():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     assert mod.TIPOS == modelos.TIPOS_ERROR
+
+
+# --- Repaso del 19/12 (revisión independiente de P1 a P3) ---------------------------------------------------------
+
+
+def test_desbloquear_da_intentos_nuevos_y_el_siguiente_fallo_queda_escrito(motor_app, dos_clientes):
+    ca, ua = dos_clientes["A"]
+    sid, tid = _tarea_en_marcha(motor_app, ca, ua)
+    agente = _quien(ca, ua, persona=False)
+    for _ in range(3):
+        with sesion_de_cliente(motor_app, ca) as s:
+            Repositorio(s, agente).registrar_fallo(tid, ErrorClasificado("transitorio"), AHORA)
+    with sesion_de_cliente(motor_app, ca) as s:
+        repo = Repositorio(s, _quien(ca, ua))
+        repo.mover_solicitud(sid, "PLANIFICADO", "Lo miro yo")
+        repo.mover_tarea(tid, "running", "Reintentar")
+    with sesion_de_cliente(motor_app, ca) as s:
+        t = Repositorio(s, agente).registrar_fallo(tid, ErrorClasificado("transitorio"), AHORA)
+        assert (t.estado, t.intentos) == ("running", 1)  # antes: CheckViolation y nada escrito
+
+
+def test_un_fallo_no_escala_un_encargo_que_espera_aprobacion(motor_app, dos_clientes):
+    ca, ua = dos_clientes["A"]
+    sid, tid = _tarea_en_marcha(motor_app, ca, ua)
+    with sesion_de_cliente(motor_app, ca) as s:
+        repo = Repositorio(s, _quien(ca, ua))
+        repo.mover_solicitud(sid, "EN_QA", "A revisar")
+        repo.pedir_aprobacion(sid, "entregable", "Pide OK")
+    with pytest.raises(TransicionInvalida, match="no admite"), sesion_de_cliente(motor_app, ca) as s:
+        Repositorio(s, _quien(ca, ua, persona=False)).registrar_fallo(tid, ErrorClasificado("seguridad"), AHORA)
+    assert _estado(motor_app, ca, sid, tid)[0] == "PENDIENTE_APROBACION"
+
+
+def test_el_paso_decide_que_se_reintenta(motor_app, dos_clientes):
+    ca, ua = dos_clientes["A"]
+    sid, tid = _tarea_en_marcha(motor_app, ca, ua)  # leer: reintentar_solo = ["transitorio"]
+    with sesion_de_cliente(motor_app, ca) as s:
+        t = Repositorio(s, _quien(ca, ua, persona=False)).registrar_fallo(
+            tid, ErrorClasificado("dependencia_externa"), AHORA)
+        assert (t.estado, t.intentos) == ("blocked", 1)
+
+
+def test_la_base_rechaza_un_error_de_mas_de_500(motor_app, motor_admin, dos_clientes):
+    ca, ua = dos_clientes["A"]
+    _, tid = _tarea_en_marcha(motor_app, ca, ua)
+    with pytest.raises(Exception, match="ultimo_error_largo"), motor_admin.begin() as c:
+        c.execute(text("UPDATE tarea SET ultimo_error = :e WHERE id = :i"), {"e": "x" * 501, "i": tid})

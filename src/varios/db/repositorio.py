@@ -256,8 +256,14 @@ class Repositorio:
             raise TransicionInvalida("Esta tarea pidió aprobación: solo se da por hecha aprobándola")
         antes = t.estado
         t.estado = a
+        datos = {}
+        if antes == "blocked" and a == "running" and t.intentos:
+            # Repaso del 19/12: la persona que desbloquea da una tanda nueva de intentos; si no, el siguiente fallo
+            # pasaba del máximo, la base lo rechazaba y no quedaba ni el fallo ni el escalado.
+            datos["intentos_antes"] = t.intentos
+            t.intentos = 0
         self.sesion.flush()
-        self.registrar("tarea_mover", f"tarea:{t.id}", antes, a, motivo, clave, solicitud=str(sol.id))
+        self.registrar("tarea_mover", f"tarea:{t.id}", antes, a, motivo, clave, solicitud=str(sol.id), **datos)
         return t
 
     # --- reintentos guardados (P2, S5b) ----------------------------------------------------
@@ -276,11 +282,20 @@ class Repositorio:
         self.sesion.refresh(t, with_for_update=True)
         if t.estado != "running":
             raise TransicionInvalida(f"Solo falla una tarea en marcha, no una en {t.estado}")
-        t.intentos += 1
+        if sol.estado not in ESTADOS_CON_TAREAS:
+            # Repaso del 19/12: como en mover_tarea. Si no, un fallo escalaba un encargo pendiente de aprobación
+            # (PENDIENTE_APROBACION → ESCALADO es solo de la caducidad) y dejaba la aprobación colgando.
+            raise TransicionInvalida(f"Un encargo en {sol.estado} no admite cambios en sus tareas")
+        paso = self.paso_de(t)
+        # Repaso del 19/12: además de P22, el paso dice qué reintenta (`reintentar_solo` de la definición).
+        no_se_reintenta = error.tipo in NO_REINTENTABLES or (paso is not None and
+                                                              error.tipo not in paso.get("reintentar_solo", []))
+        if t.intentos < t.max_intentos:  # repaso del 19/12: nunca pasa del máximo (la base lo rechazaría y se perdería)
+            t.intentos += 1
         t.ultimo_error_tipo = error.tipo
         t.ultimo_error = str(error)[:LARGO_ERROR]
-        para = error.tipo in NO_REINTENTABLES or t.intentos >= t.max_intentos
-        motivo = (f"{'No se reintenta' if error.tipo in NO_REINTENTABLES else 'Intentos agotados'} "
+        para = no_se_reintenta or t.intentos >= t.max_intentos
+        motivo = (f"{'No se reintenta' if no_se_reintenta else 'Intentos agotados'} "
                   f"({error.tipo}, {t.intentos} de {t.max_intentos}): una persona decide") if para else (
                   f"Fallo {error.tipo}, intento {t.intentos} de {t.max_intentos}: se reintenta")
         if para:
@@ -293,9 +308,20 @@ class Repositorio:
         self.registrar("tarea_fallo", f"tarea:{t.id}", "running", t.estado, motivo, solicitud=str(sol.id),
                        tipo=error.tipo, intentos=t.intentos, max_intentos=t.max_intentos,
                        proxima=t.proxima_ejecucion.isoformat() if t.proxima_ejecucion else None)
-        if para and MAQUINA.permitida(sol.estado, "ESCALADO"):
+        if para and sol.estado == "EN_EJECUCION":  # desde PLANIFICADO o RETRABAJO, la señal es la tarea bloqueada
             self._cambiar(sol, "ESCALADO", motivo, actor=ACTOR_REINTENTOS, tarea=str(t.id))
         return t
+
+    def paso_de(self, t: Tarea) -> dict | None:
+        """El paso de la definición del plan al que pertenece la tarea (None si no es de un plan)."""
+        if t.plan_id is None or not (t.clave_idempotencia or "").startswith(PREFIJO_PLAN):
+            return None
+        plan = self.sesion.scalar(select(Plan).where(Plan.id == t.plan_id, Plan.cliente_id == self.cliente_id))
+        if plan is None:
+            return None
+        defn = cargar_definicion(plan.contenido["definicion"])
+        nombre = t.clave_idempotencia.rsplit(":", 1)[-1]
+        return next((p for p in defn["tareas"] if p["id"] == nombre), None)
 
     def tareas_del_cliente(self) -> list[Tarea]:
         q = select(Tarea).where(Tarea.cliente_id == self.cliente_id).order_by(Tarea.creado_en)

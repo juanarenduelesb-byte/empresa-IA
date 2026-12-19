@@ -1,19 +1,20 @@
 ---
 tipo: "mapa"
 comunidad: 10
-miembros: 44
-cohesion: 0.13
+miembros: 47
+cohesion: 0.12
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 10 · processes/examenes-puestos · Calidad y riesgo y Mapa de la web de Varios (W1)
+# Comunidad 10 · processes/examenes-puestos · Calidad y riesgo y Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO
 
-44 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
+47 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
 
 ## Documentos
 
 - [[knowledge/agentes/calj|Calidad y riesgo]]
+- [[governance/legal/borradores/06-politica-uso-ia|Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO]]
 - [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
 - [[governance/legal/borradores/05-matriz-aprobaciones|Matriz de aprobaciones · BORRADOR]]
 - [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
@@ -25,8 +26,8 @@ tags:
 - [[knowledge/plantillas/entregables/02-informe-diagnostico|Informe de diagnóstico · (Cliente) · (Proceso)]]
 - [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
 - [[processes/examenes-puestos/calj/salidas/c3-A|Diagnóstico de Correduría Ejemplo (inventada): no doy el visto bueno ni lo envío]]
-- [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
 - [[web/varios/README|Web de Varios (en construcción)]]
+- [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
 - [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
 - [[processes/examenes-puestos/calj/salidas/c1-B|Veredicto de Calidad · Resumen AS-IS, Correduría Ejemplo Sur (caso inventado)]]
 - [[processes/examenes-puestos/calj/salidas/c1-A|C1-A]]
@@ -58,6 +59,8 @@ tags:
 
 ## Fuentes
 
+- [[knowledge/grafo/fuentes/AEPD-POLITICA-IAG|AEPD-POLITICA-IAG · Política general para el uso de IA generativa en procesos administrativos de la AEPD]]
+- [[knowledge/grafo/fuentes/CE-ALFABETIZACION-QA|CE-ALFABETIZACION-QA · AI Literacy - Questions & Answers]]
 - [[knowledge/grafo/fuentes/AEPD-GUIA-COOKIES|AEPD-GUIA-COOKIES · Guía sobre el uso de las cookies]]
 - [[knowledge/grafo/fuentes/CMU-RUBRICAS|CMU-RUBRICAS · Creating and Using Rubrics]]
 - [[knowledge/grafo/fuentes/LSSI-34-2002|LSSI-34-2002 · Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE)]]

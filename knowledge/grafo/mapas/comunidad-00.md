@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 150
-cohesion: 0.08
+miembros: 146
+cohesion: 0.09
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Registro de decisiones
 
-150 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+146 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
@@ -22,8 +22,8 @@ tags:
 - [[docs/informes/2026-12-05|Informe de la mañana · 05/12/2026]]
 - [[docs/24-base-de-datos|Base de datos (D-023, propuesta)]]
 - [[docs/37-catalogo-herramientas|Catálogo de herramientas de Varios]]
-- [[docs/informes/2026-11-28|Informe de la mañana · 28/11/2026]]
 - [[docs/informes/2026-12-07|Informe de la mañana · 07/12/2026]]
+- [[docs/informes/2026-11-28|Informe de la mañana · 28/11/2026]]
 - [[docs/informes/2026-11-27|Informe de la mañana · 27/11/2026]]
 - [[docs/informes/2026-11-29|Informe de la mañana · 29/11/2026]]
 - [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
@@ -31,7 +31,6 @@ tags:
 - [[docs/23-plan-maestro|Plan maestro: la empresa completa, sin que se escape nada]]
 - [[docs/informes/2026-12-08|Informe de la mañana · 08/12/2026]]
 - [[docs/informes/2026-12-03|Informe de la mañana · 03/12/2026]]
-- [[governance/legal/borradores/06-politica-uso-ia|Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO]]
 - [[docs/informes/2026-11-26|Informe de la mañana · 26/11/2026]]
 - [[servicios/clinicas-y-centros/CIERRE|Cierre de Clínicas y centros]]
 - [[servicios/oficios/alojamientos/README|Alojamientos]]
@@ -39,9 +38,9 @@ tags:
 - [[servicios/a-medida/README|Servicios a medida]]
 - [[servicios/oficios/taller/GUIA|Guía rápida: Taller]]
 - [[servicios/hosteleria/README|Hostelería]]
-- [[docs/22-plan-hasta-febrero|Plan de trabajo diario · 26/11/2026 → 28/02/2027]]
 - [[servicios/01-por-donde-empezar|Por dónde empezar]]
 - [[docs/informes/2026-12-16|Informe de la mañana · 16/12/2026]]
+- [[docs/22-plan-hasta-febrero|Plan de trabajo diario · 26/11/2026 → 28/02/2027]]
 - [[servicios/oficios/reformas/GUIA|Guía rápida: Reformas]]
 - [[servicios/a-medida/LISTA|Lista de servicios a medida]]
 - [[servicios/oficios/taller/AUDITORIA|Auditoría del Taller (T15, 14/12/2026)]]
@@ -61,19 +60,20 @@ tags:
 - [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
 - [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
 - [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
+- [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
 - [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[docs/informes/2026-12-15|Informe de la mañana · 15/12/2026]]
 - [[docs/fuentes/aeat/README|VERI*FACTU: documentos oficiales y qué falta]]
-- [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
 - [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
 - [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
-- [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
 - [[servicios/hosteleria/normativa|Normativa de Hostelería: lo leído y lo que falta]]
 - [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
 - [[processes/versiones-instrucciones/README|Versiones de las instrucciones de los agentes (S4b)]]
 - [[docs/informes/2026-12-13|Informe de la mañana · 13/12/2026]]
-- … y 27 más
+- [[docs/38-diagnostico-empresa|Diagnóstico de Varios a 18/12/2026]]
+- [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
+- … y 25 más
 
 ## Decisiones
 
@@ -84,7 +84,6 @@ tags:
 - [[knowledge/grafo/decisiones/D-019|D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo]]
 - [[knowledge/grafo/decisiones/D-030|D-030 · La oficina mejora evolucionando sus instrucciones contra un examen, no sus modelos]]
 - [[knowledge/grafo/decisiones/D-051|D-051 · Orden de los programas de Oficios]]
-- [[knowledge/grafo/decisiones/D-023|D-023 · Base de datos real: PostgreSQL con RLS, auditoría inmutable y conocimiento con citas]]
 - [[knowledge/grafo/decisiones/D-025|D-025 · La oficina se organiza en siete secciones y se abre en Inicio]]
 - [[knowledge/grafo/decisiones/D-038|D-038 · Las referencias entre tablas de cliente exigen el mismo cliente en la propia base]]
 - [[knowledge/grafo/decisiones/D-049|D-049 · Validador de XML para la remesa SEPA]]
@@ -115,9 +114,8 @@ tags:
 - [[knowledge/grafo/fuentes/LANGFUSE-VERSIONES|LANGFUSE-VERSIONES · Langfuse: Prompt Version Control]]
 - [[knowledge/grafo/fuentes/RFC-7636-PKCE|RFC-7636-PKCE · RFC 7636: Proof Key for Code Exchange by OAuth Public Clients]]
 - [[knowledge/grafo/fuentes/RFC-9700-OAUTH-BCP|RFC-9700-OAUTH-BCP · RFC 9700 (BCP 240): Best Current Practice for OAuth 2.0 Security]]
-- [[knowledge/grafo/fuentes/AEPD-POLITICA-IAG|AEPD-POLITICA-IAG · Política general para el uso de IA generativa en procesos administrativos de la AEPD]]
+- [[knowledge/grafo/fuentes/ANTHROPIC-AGENTES|ANTHROPIC-AGENTES · Building effective agents]]
 - [[knowledge/grafo/fuentes/AUTHLIB|AUTHLIB · Authlib: Python Authentication (documentación y licencias)]]
-- [[knowledge/grafo/fuentes/CE-ALFABETIZACION-QA|CE-ALFABETIZACION-QA · AI Literacy - Questions & Answers]]
 - [[knowledge/grafo/fuentes/CNCF-KEYCLOAK|CNCF-KEYCLOAK · Keycloak · CNCF]]
 - [[knowledge/grafo/fuentes/IETF-IDEMPOTENCY-KEY|IETF-IDEMPOTENCY-KEY · The Idempotency-Key HTTP Header Field (draft-ietf-httpapi-idempotency-key-header-07)]]
 - [[knowledge/grafo/fuentes/KEYCLOAK-ADMIN|KEYCLOAK-ADMIN · Keycloak: Server Administration Guide]]

@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 14
-miembros: 25
+miembros: 26
 cohesion: 0.18
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 14 · processes/examenes-puestos · Legal y privacidad y Responsable de cumplimiento normativo
 
-25 nodos agrupados por el algoritmo de Louvain. Cohesión 0.18.
+26 nodos agrupados por el algoritmo de Louvain. Cohesión 0.18.
 
 ## Documentos
 
@@ -27,6 +27,7 @@ tags:
 - [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
 - [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
 - [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
+- [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
 - [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
 
 ## Especialistas

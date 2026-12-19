@@ -50,6 +50,7 @@ from . import cifrado
 from .errores import DatoNoValido, NoEncontrado
 
 PLAZO = timedelta(hours=24)  # art. 6.3: «en todo caso en un plazo no superior a 24 horas»
+CAMPO_FIRMA = "firma"  # línea de «Falta» por la firma del art. 4.2 (A12): cuenta, pero no frena
 EDAD_FIRMA = 14  # art. 4.2: firman los mayores de catorce; los menores, con el adulto que los acompaña
 MAYORIA = 18  # anexo I A.3.o y B.3.n: parentesco «en el caso de que alguno sea menor de edad»
 
@@ -420,7 +421,7 @@ def apuntar_comunicado(conn: sqlite3.Connection, reserva_id: int, version: int, 
     if p["tipo"] == "llegada":
         if p["previsto"]:
             raise DatoNoValido("Apunta antes la llegada (art. 6.3 b: el plazo cuenta desde que empieza la estancia).")
-        falta = faltan(conn, reserva_id)
+        falta = [f for f in faltan(conn, reserva_id) if f["campo"] != CAMPO_FIRMA]  # la firma no frena (A12)
         if falta:
             raise DatoNoValido(f"Al parte le faltan {len(falta)} datos (el primero: {falta[0]['texto']},"
                                f" {falta[0]['inciso']}). Complétalo antes de comunicar la llegada.")
@@ -454,9 +455,16 @@ def faltan(conn: sqlite3.Connection, reserva_id: int) -> list[dict]:
     if len(lista) < r["viajeros"]:
         falta.append({"viajero": None, "campo": "viajeros", "inciso": "A.3.n" if profesional else "B.3.m",
                       "texto": f"Faltan {r['viajeros'] - len(lista)} de {r['viajeros']} viajeros"})
+    from . import alojamientos_firma  # importa este módulo, así que va aquí dentro
+    firma = {e["viajero_id"]: e["estado"] for e in alojamientos_firma.estados(conn, reserva_id)}
     for v in lista:
         quien = " ".join(x for x in (v["nombre"], v["apellido1"]) if x) or f"Viajero {v['orden']}"
         falta += [{**f, "viajero": quien} for f in v["faltan"]]
+        # A12 (aprobado por Juan el 19/12): la firma del art. 4.2 cuenta en «Falta», pero no frena apuntar la llegada
+        # como comunicada (`apuntar_comunicado`): el plazo de 24 horas del art. 6.3 b) corre igual.
+        if firma.get(v["id"]) in ("pendiente", "volver a firmar"):
+            texto = "Firma del parte" if firma[v["id"]] == "pendiente" else "Volver a firmar el parte (cambió)"
+            falta.append({"campo": CAMPO_FIRMA, "texto": texto, "inciso": "art. 4.2", "viajero": quien})
     falta += [{**f, "viajero": None} for f in faltan_pago(pago(conn, reserva_id), profesional)]
     return falta
 
@@ -467,7 +475,8 @@ def avisos_llegada(conn: sqlite3.Connection, hoy: date, dias: int = 2) -> list[d
     lista = []
     for r in conn.execute("SELECT id, numero, llegada FROM reserva WHERE estado = 'confirmada' AND llegada >= ?"
                           " AND llegada < ? ORDER BY llegada", (hoy.isoformat(), hasta.isoformat())):
-        falta = faltan(conn, r["id"])
+        # La firma se recoge en recepción al llegar: antes de la entrada no se avisa de ella (A12).
+        falta = [f for f in faltan(conn, r["id"]) if f["campo"] != CAMPO_FIRMA]
         if falta:
             lista.append({"reserva_id": r["id"], "numero": r["numero"], "llegada": r["llegada"], "faltan": falta})
     return lista

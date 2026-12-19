@@ -1811,6 +1811,8 @@ function sinClientesNiCaja() { return esMecanicoTaller() || esJefeObra() || esLi
 // Alojamientos (A11, F9 de la auditoría A10): si lo primero que falta son viajeros, no son «datos»: faltan sus partes.
 function textoFaltanParte(n, f) {
   const m = f.campo === "viajeros" ? /^Faltan (\d+) de (\d+) viajeros$/.exec(f.texto) : null;
+  // A12: la firma del art. 4.2 cuenta en «Falta» (no frena comunicar la llegada); no es un «dato».
+  if (!m && f.campo === "firma") return n > 1 ? `al parte le faltan ${n} cosas (la primera: ${f.texto}, ${f.inciso})` : `falta la firma del parte (${f.inciso})`;
   if (!m) return `al parte le faltan ${plural(n, "dato", "datos")} (el primero: ${f.texto}, ${f.inciso})`;
   return `faltan los partes de ${m[1]} de los ${m[2]} viajeros (${f.inciso})${n > 1 ? ` y ${plural(n - 1, "dato más", "datos más")}` : ""}`;
 }

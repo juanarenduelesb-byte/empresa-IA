@@ -143,7 +143,7 @@ Juan aprobó la propuesta de [docs/36](36-examen-puestos.md): 18 puestos activad
 
 - [x] W1 · Retoque de `admj` y `sal` (1 tanda).
 - [x] W2 · Retoque de `ase`, `fnz` e `ind` (1 tanda).
-- [~] (en curso, 19/12 00:48; parada, retomable: hechos `admj` y `sal`, faltan `ase`, `fnz` e `ind`) W3 · Repetición simple de los cinco (depende de W1 y W2): nota en sus versiones retocadas y apartado en docs/36 con antes y después.
+- [~] (en curso, 19/12 03:08; retomada: hechos `admj` y `sal`, faltan `ase`, `fnz` e `ind`) W3 · Repetición simple de los cinco (depende de W1 y W2): nota en sus versiones retocadas y apartado en docs/36 con antes y después.
 - [ ] W4 · Preparar la fusión con `main` (depende de W3): fusiona `origin/main` en la rama, regenera, `comprobar.sh` en verde y abre una propuesta (pull request) de `fase-1-mejoras` a `main` con el resumen de la fase 1. **No la fusiones**: se queda abierta para Juan.
 
 ## Registro

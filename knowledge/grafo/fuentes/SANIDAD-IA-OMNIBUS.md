@@ -24,4 +24,4 @@ tags:
 
 - [[knowledge/agentes/sal|Experto en sanidad privada]]
 - [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
-- [[processes/examenes-puestos/sal/salidas-repeticion/c1|Contexto del sector para el descubrimiento de citas y recordatorios: Clínica Dental Ejemplo (inventada)]]
+- [[processes/examenes-puestos/sal/repeticion-v3/salidas-repeticion/c1|Contexto del sector para el descubrimiento de citas y recordatorios: Clínica Dental Ejemplo (inventada)]]

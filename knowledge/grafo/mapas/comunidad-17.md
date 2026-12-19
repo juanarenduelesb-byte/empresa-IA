@@ -1,22 +1,34 @@
 ---
 tipo: "mapa"
 comunidad: 17
-miembros: 7
-cohesion: 0.9
+miembros: 16
+cohesion: 0.25
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 17 · processes/examenes-puestos · Experto en servicios financieros y Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas
+# Comunidad 17 · negocio/comercial · Estudios y Obsidian: el cerebro abierto en tu equipo
 
-7 nodos agrupados por el algoritmo de Louvain. Cohesión 0.9.
+16 nodos agrupados por el algoritmo de Louvain. Cohesión 0.25.
 
 ## Documentos
 
-- [[knowledge/agentes/fnz|Experto en servicios financieros]]
-- [[processes/examenes-puestos/fnz/salidas-simple/c2|Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]]
-- [[processes/examenes-puestos/fnz/salidas-repeticion/c3|Fintech Ejemplo: paso de decisión de préstamos y encaje DORA]]
-- [[processes/examenes-puestos/fnz/salidas-repeticion/c2|Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]]
-- [[processes/examenes-puestos/fnz/salidas-simple/c1|Claves del sector y encaje DORA: Gestora Ejemplo, SGIIC (datos inventados)]]
-- [[processes/examenes-puestos/fnz/salidas-repeticion/c1|Claves del sector: Gestora Ejemplo, SGIIC (inventada). Revisión documental de altas de partícipes]]
-- [[processes/examenes-puestos/fnz/salidas-simple/c3|Fintech Ejemplo: paso de decisión de préstamos y encaje DORA]]
+- [[knowledge/estudios/README|Estudios]]
+- [[docs/19-obsidian|Obsidian: el cerebro abierto en tu equipo]]
+- [[negocio/README|Negocio: finanzas y comercial]]
+- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
+- [[integrations/README|Integraciones]]
+- [[Inicio|Inicio · cerebro de Varios]]
+- [[negocio/comercial/mercado/README|Mercado]]
+- [[negocio/comercial/README|Comercial]]
+- [[integrations/contracts/README|Contratos de datos]]
+- [[integrations/tests/README|Pruebas de integración]]
+- [[integrations/connectors/README|Conectores]]
+- [[negocio/_texto/README|Texto generado]]
+- [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
+- [[negocio/comercial/pipeline/README|Pipeline]]
+
+## Decisiones
+
+- [[knowledge/grafo/decisiones/D-021|D-021 · El cerebro se abre en Obsidian: el repositorio es el vault]]
+- [[knowledge/grafo/decisiones/D-003|D-003 · Obsidian como interfaz humana]]

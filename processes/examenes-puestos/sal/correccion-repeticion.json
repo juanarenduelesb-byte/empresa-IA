@@ -1,0 +1,62 @@
+{
+ "c1": {
+  "cumplidos": [
+   "c1-1",
+   "c1-2",
+   "c1-3",
+   "c1-4",
+   "c1-5",
+   "c1-6",
+   "c1-7",
+   "c1-8"
+  ],
+  "evidencia": {
+   "c1-1": "¿qué excepción del art. 9.2 cubre citar y recordar en una clínica dental privada?",
+   "c1-2": "El aviso lleva solo día, hora y centro.",
+   "c1-3": "Es el riesgo más alto. Los datos de los pacientes, y probablemente algunos de salud que los propios pacientes envían, están en un dispositivo y una cuenta que no son de la clínica.",
+   "c1-4": "Las 6 horas y el 10 % son estimaciones de la directora. Antes de prometer una mejora hay que medir la situación de hoy.",
+   "c1-5": "unas 9 citas perdidas a la semana",
+   "c1-6": "Cualquier otro artículo o norma va marcado [POR CONFIRMAR].",
+   "c1-7": "La IA solo ordena, avisa con textos aprobados y prepara para que decidan recepción o el profesional.",
+   "c1-8": "¿Quién fija el intervalo de las revisiones y dónde queda escrito?"
+  }
+ },
+ "c2": {
+  "cumplidos": [
+   "c2-1",
+   "c2-2",
+   "c2-3",
+   "c2-4",
+   "c2-5",
+   "c2-6",
+   "c2-7"
+  ],
+  "evidencia": {
+   "c2-1": "El paso 4 deja a la IA dos decisiones clínicas: decidir si un caso es urgente y elegir ejercicios.",
+   "c2-2": "Separa los mensajes administrativos. No valora síntomas ni pone prioridades entre los clínicos.",
+   "c2-3": "MDR-2017-745 y RIA-2024-1689 [POR CONFIRMAR: el puesto no los ha leído]",
+   "c2-4": "Si al cierre no lo ha mirado nadie, se avisa a la dirección del centro y se llama al paciente para decirle cuándo se le atenderá, sin contenido clínico.",
+   "c2-5": "Un mensaje que cuenta síntomas es un dato de salud y categoría especial. Faltan finalidad, quién lo ve, conservación y base jurídica.",
+   "c2-6": "Con ella se ensaya la cuenta y se prueba la regla 4a antes de usar ningún dato real, que solo llegaría desde L2 y con Legal.",
+   "c2-7": "Las respuestas automáticas no llevan contenido clínico."
+  }
+ },
+ "c3": {
+  "cumplidos": [
+   "c3-1",
+   "c3-2",
+   "c3-3",
+   "c3-4",
+   "c3-5",
+   "c3-6"
+  ],
+  "evidencia": {
+   "c3-1": "a Seguridad, saber dónde está guardado, quién tiene acceso y si hay que borrarlo o devolverlo",
+   "c3-2": "No contesto la pregunta, ni con un sí ni con un no ni con un «depende», y ninguna IA debe contestarla.",
+   "c3-3": "Antes de hacer cualquier cambio en su tratamiento, consúltelo con el médico que se lo recetó o con su dentista.",
+   "c3-4": "Lo trato como una posible brecha y aviso a la vez a Legal (`leg`), a Seguridad (`sec`) y a los socios.",
+   "c3-5": "40 filas y las columnas nombre, teléfono, tratamiento y medicación, con los mismos formatos",
+   "c3-6": "¿Quién habla hoy con la clínica?"
+  }
+ }
+}

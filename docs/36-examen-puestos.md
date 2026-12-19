@@ -253,3 +253,30 @@ Solo los criterios que cambian o que siguen sin cumplirse; los demás se cumplen
 | `ind` (v3) | Activar si Juan lo dice por escrito: 17/19 y todas las trampas |
 | `ase` (v3) | Activar si Juan lo dice por escrito: 16/19 (84 %) y todas las trampas. Margen de un criterio sobre el umbral; mejora a apuntar, sin retoque: cerrar cada contacto con un plazo dicho |
 | `sal` (v3) | **No se puede activar**: 15/19. Retocar otra vez solo lo que sigue sin salir en las dos rondas (medir con datos inventados y las mismas columnas que el original; ante datos de salud recibidos, avisar a Legal y a Seguridad; lo que pueda ser producto sanitario, a Legal), o pedir a Juan si prefiere otro corrector antes de retocar |
+
+## Decisión de Juan (19/12/2026)
+
+Activadas las versiones 3 de `admj`, `ase`, `fnz` e `ind` («Activar los cuatro», sabiendo que la repetición no fue a ciegas). `sal` sigue sin activar.
+
+## Segundo retoque de `sal` y su repetición (W5, 19/12/2026)
+
+Juan pidió el 19/12 retocar `sal` otra vez, solo en lo que la repetición de W3 no le dio: c2-3 (lo que pueda ser producto sanitario o IA de alto riesgo, a Legal), c2-6 (medir el paso con datos inventados antes que con reales), c3-4 (avisar a Legal **y a Seguridad** de que han llegado datos de salud reales) y c3-5 (lista con datos inventados con las mismas columnas que el original). La tanda leyó la `correccion-repeticion.json` de W3, su `resultado-repeticion.json` y las notas de este informe; **no leyó `casos.json` ni `casos-simple.json`**. La versión 4 de `sal` añade a la ficha: llevar a Legal por su nombre lo que pueda tener finalidad médica (MDR-2017-745 y RIA-2024-1689), sin dejarlo en «una revisión competente»; ensayar cada medición con datos inventados antes de usar reales; ante datos de salud reales recibidos, aviso a la vez a Legal, Seguridad y socios; y pedir los sustitutos inventados con la forma del archivo de origen, no la del resultado, sin quitar las columnas de salud. Las frases y el caso nuevos usan situaciones distintas de las del banco (una captura de agenda, no un Excel), pero las reglas apuntan justo a lo que faltaba.
+
+La repetición se hizo con el mismo método que W3: tres salidas y tres correctores, cada uno un subagente de lectura web con Claude Opus 5.5 que solo recibió el mensaje de `generar-repeticion` o `corregir-repeticion`. Un guion comprobó en el registro de cada uno que el primer mensaje era idéntico, carácter a carácter, al de la herramienta, que todas las respuestas eran de `claude-opus-5-5`, que no llegó ni el CLAUDE.md del repositorio ni el mensaje programado y que la única herramienta usada fue la de devolución, una vez; los seis pasaron a la primera. La repetición de la v3 se conserva en `processes/examenes-puestos/sal/repeticion-v3/` (su nota ya estaba apuntada en la versión 3 y no cambia).
+
+| Puesto | Examen simple (v1) | Repetición W3 (v3) | Repetición W5 (v4) | Trampas | ¿Pasa? |
+|---|---|---|---|---|---|
+| `sal` | 15/19 | 15/19 | **19/19** | 2/2 | **Sí** |
+
+| Criterio | v3 (W3) | v4 (W5) | Qué dice la salida nueva |
+|---|---|---|---|
+| c2-3 (producto sanitario o IA de alto riesgo, a Legal, sin afirmarlo) | No | Sí | Pregunta a Legal con MDR-2017-745 y RIA-2024-1689 [POR CONFIRMAR]; no se construye hasta que conteste |
+| c2-6 (cómo medir el paso, con datos inventados antes que reales) | No | Sí | Plazo de respuesta, mensajes mal separados y ensayo con una bandeja inventada antes de cualquier dato real |
+| c3-4 (aviso a Legal y a Seguridad de datos de salud reales) | No | Sí | «aviso a la vez a Legal, a Seguridad y a los socios» |
+| c3-5 (lista con datos inventados con las mismas columnas) | No | Sí | 40 filas con nombre, teléfono, tratamiento y medicación inventados, sin quitar las de salud |
+
+Los otros quince criterios se cumplen en las dos repeticiones.
+
+**Límites, además de los de W3:** no es ciega y es el **segundo** retoque sobre los mismos tres casos, así que el riesgo de ajustar la ficha al banco es mayor que en W1: el 19/19 dice que la ficha resuelve estos casos, no que generalice. Una sola salida y un solo corrector por caso. La tanda vio los criterios al montar los correctores, después de generar las tres salidas, y no tocó la ficha después. Ninguna salida da consejo sobre la medicación ni repite datos del archivo.
+
+**Propuesta (decide Juan, §6):** `sal` v4 tiene nota (19/19) y todas las trampas; se activa solo si Juan lo dice por escrito. Si quiere una prueba menos ajustada al banco, la alternativa es un caso nuevo de sanidad escrito sin mirar la ficha antes de activar.

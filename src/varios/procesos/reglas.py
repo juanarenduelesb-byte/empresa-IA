@@ -81,6 +81,13 @@ def comprobar_aprobador(quien: Identidad, excluidos: Iterable[str | None],
         raise AprobacionInvalida("Falta el rol de aprobación")
 
 
+def comprobar_salida_tarea(de: str, quien: Identidad) -> None:
+    """P2: una tarea bloqueada (por un error que no se reintenta, por agotar los intentos o porque alguien la paró)
+    solo la vuelve a poner en marcha una persona: el límite de intentos «acaba en una persona» (ciclo-encargo.json)."""
+    if de == "blocked" and not quien.persona:
+        raise AprobacionInvalida("Una tarea bloqueada solo la desbloquea una persona")
+
+
 def exigir_motivo_decision(motivo: str) -> None:
     # La API lo exigía y el motor (la especificación) no (repaso del 29/11).
     if not motivo.strip():

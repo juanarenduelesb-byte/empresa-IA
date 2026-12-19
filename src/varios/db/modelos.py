@@ -38,6 +38,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from varios.procesos.reglas import RIESGOS  # una sola lista con el motor (P1, D-056)
+from varios.procesos.reintentos import NO_REINTENTABLES, REINTENTABLES
 
 CONVENCION = {
     "ix": "ix_%(column_0_label)s",
@@ -52,6 +53,7 @@ ESTADOS_SOLICITUD = (
     "PENDIENTE_APROBACION", "ENTREGADO", "CERRADO", "BLOQUEADO", "ESCALADO", "RETRABAJO", "RECHAZADO",
     "CANCELADO", "REABIERTO",
 )
+TIPOS_ERROR = tuple(sorted(REINTENTABLES | NO_REINTENTABLES))  # P2
 ESTADOS_TAREA = ("queued", "running", "needs_approval", "succeeded", "blocked", "failed", "cancelled")
 ESTADOS_FICHA = ("raw", "draft", "validated", "approved", "deprecated", "disputed")
 CLASIFICACIONES = ("publico", "interno", "confidencial", "datos_personales", "datos_salud")
@@ -170,6 +172,9 @@ class Tarea(Base):
     __table_args__ = (
         CheckConstraint(_en("estado", ESTADOS_TAREA), name="estado"),
         CheckConstraint("intentos >= 0 AND intentos <= max_intentos", name="intentos"),
+        CheckConstraint("ultimo_error_tipo IS NULL OR " + _en("ultimo_error_tipo", TIPOS_ERROR),
+                        name="ultimo_error_tipo"),
+        CheckConstraint("length(ultimo_error) <= 500", name="ultimo_error_largo"),
         UniqueConstraint("cliente_id", "clave_idempotencia", name="uq_tarea_cliente_clave"),
         _mismo_cliente_unico("tarea"),
         _mismo_cliente("tarea", "solicitud_id", "solicitud"),
@@ -186,6 +191,10 @@ class Tarea(Base):
     max_intentos: Mapped[int] = mapped_column(Integer, default=3, server_default="3")
     clave_idempotencia: Mapped[str | None] = mapped_column(String(200))
     depende_de: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
+    # P2: el último fallo y cuándo toca el siguiente intento (clasificación de procesos/reintentos.py)
+    ultimo_error_tipo: Mapped[str | None] = mapped_column(String(20))
+    ultimo_error: Mapped[str | None] = mapped_column(Text)
+    proxima_ejecucion: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     creado_en: Mapped[datetime] = _creado()
     actualizado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()

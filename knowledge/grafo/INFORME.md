@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 6970 nodos: seccion 6067, documento 505, fuente 153, habilidad 65, decision 55, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11188 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 361 AMBIGUAS (para revisar).
+- 6971 nodos: seccion 6068, documento 505, fuente 153, habilidad 65, decision 55, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 11192 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 361 AMBIGUAS (para revisar).
 - 16 comunidades de temas.
 
 ## Nodos centrales
@@ -24,7 +24,7 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 9. **D-011 · Construir primero, clientes desde el 15/02/2027** · 81 conexiones
 10. **L2 (puerta técnica)** · 80 conexiones
 11. **Varios · empresa-ia** (`CLAUDE.md`) · 77 conexiones
-12. **P22 · Gestión de errores y reintentos** · 71 conexiones
+12. **P22 · Gestión de errores y reintentos** · 72 conexiones
 
 ## Puentes entre temas
 
@@ -68,7 +68,7 @@ Cohesión 0.15 · 98 nodos: Trabajo nocturno de Claude; Programa de Clínicas y 
 
 ### 2 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx
 
-Cohesión 0.14 · 83 nodos: Auditoría de agentes y habilidades frente a los procesos (M-040); 2026-12-06-seleccion-mercado-y-plan.xlsx; Dependencias entre procesos; Mapa de autonomía por proceso, A0–A4 (M-045); P32 · Descubrimiento de procesos; Especialista en ciberseguridad; P31 · Calificación de oportunidad; P19 · Política de uso y límites (y 75 más)
+Cohesión 0.14 · 83 nodos: Auditoría de agentes y habilidades frente a los procesos (M-040); 2026-12-06-seleccion-mercado-y-plan.xlsx; Dependencias entre procesos; Mapa de autonomía por proceso, A0–A4 (M-045); P32 · Descubrimiento de procesos; Especialista en ciberseguridad; P31 · Calificación de oportunidad; Procesos y estados (y 75 más)
 
 ### 3 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 

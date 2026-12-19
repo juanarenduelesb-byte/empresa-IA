@@ -40,7 +40,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · 81 vecinos
 - L2 (puerta técnica) · 80 vecinos
 - [[CLAUDE|Varios · empresa-ia]] · 77 vecinos
-- [[processes/catalog/P22-gestion-de-errores-y-reintentos|P22 · Gestión de errores y reintentos]] · 71 vecinos
+- [[processes/catalog/P22-gestion-de-errores-y-reintentos|P22 · Gestión de errores y reintentos]] · 72 vecinos
 - [[claude/habilidades/README|Habilidades de los agentes]] · 70 vecinos
 - [[docs/29-autonomia|Mapa de autonomía por proceso, A0–A4 (M-045)]] · 70 vecinos
 - [[docs/28-auditoria-agentes|Auditoría de agentes y habilidades frente a los procesos (M-040)]] · 68 vecinos

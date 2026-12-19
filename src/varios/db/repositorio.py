@@ -14,6 +14,7 @@ from varios.procesos import reglas
 from varios.procesos.definiciones import cargar_definicion, predecesores
 from varios.procesos.estados import cargar, cargar_objeto
 from varios.procesos.reglas import AprobacionInvalida, ClaveReutilizada, Identidad, TransicionInvalida
+from varios.procesos.reintentos import NO_REINTENTABLES, ErrorClasificado, espera
 
 from .modelos import Aprobacion, EventoAuditoria, Plan, Solicitud, Tarea, Usuario
 
@@ -26,6 +27,8 @@ ESTADOS_CON_TAREAS = ("PLANIFICADO", "EN_EJECUCION", "RETRABAJO")
 ESTADOS_QUE_ESPERAN = ("PENDIENTE_APROBACION", "PENDIENTE_INFO", "ESCALADO", "BLOQUEADO")
 # Quien firma lo que hace el sistema sin que nadie lo pida (la caducidad). Nunca es un usuario: no puede aprobar.
 ACTOR_SISTEMA = "sistema:caducidad"
+ACTOR_REINTENTOS = "sistema:reintentos"  # quien escala al agotar intentos; nunca es un usuario (P2)
+LARGO_ERROR = 500
 # Las claves de idempotencia de las tareas de un plan empiezan así y solo las pone `crear_plan` (P1).
 PREFIJO_PLAN = "plan:"
 
@@ -238,6 +241,7 @@ class Repositorio:
         if sol.estado not in ESTADOS_CON_TAREAS:
             raise TransicionInvalida(f"Un encargo en {sol.estado} no admite cambios en sus tareas")
         reglas.exigir_permitida(MAQUINA_TAREA, t.estado, a, "Tarea: ")
+        reglas.comprobar_salida_tarea(t.estado, self.quien)
         q = (select(EventoAuditoria.actor)
              .where(EventoAuditoria.cliente_id == self.cliente_id, EventoAuditoria.objeto == f"tarea:{t.id}",
                     EventoAuditoria.despues == "needs_approval")
@@ -254,6 +258,43 @@ class Repositorio:
         t.estado = a
         self.sesion.flush()
         self.registrar("tarea_mover", f"tarea:{t.id}", antes, a, motivo, clave, solicitud=str(sol.id))
+        return t
+
+    # --- reintentos guardados (P2, S5b) ----------------------------------------------------
+    def registrar_fallo(self, tarea_id: uuid.UUID, error: ErrorClasificado, ahora: datetime | None = None,
+                        azar=None) -> Tarea:
+        """Un intento de la tarea ha fallado. Se guarda en la tarea, no en memoria: tras un reinicio se sabe cuántos
+        intentos lleva, qué falló y cuándo toca el siguiente.
+
+        - Transitorio o de dependencia externa con intentos por delante: la tarea sigue en `running` con
+          `proxima_ejecucion` (espera exponencial con azar de `reintentos.espera`).
+        - Autorización, seguridad, política o permanente (P22: nunca se reintentan), o el último intento: la tarea pasa
+          a `blocked`, de donde solo la saca una persona, y el encargo a ESCALADO si su estado lo permite."""
+        ahora = ahora or datetime.now(UTC)
+        t = self.tarea(tarea_id)
+        sol = self.solicitud(t.solicitud_id, bloquear=True)
+        self.sesion.refresh(t, with_for_update=True)
+        if t.estado != "running":
+            raise TransicionInvalida(f"Solo falla una tarea en marcha, no una en {t.estado}")
+        t.intentos += 1
+        t.ultimo_error_tipo = error.tipo
+        t.ultimo_error = str(error)[:LARGO_ERROR]
+        para = error.tipo in NO_REINTENTABLES or t.intentos >= t.max_intentos
+        motivo = (f"{'No se reintenta' if error.tipo in NO_REINTENTABLES else 'Intentos agotados'} "
+                  f"({error.tipo}, {t.intentos} de {t.max_intentos}): una persona decide") if para else (
+                  f"Fallo {error.tipo}, intento {t.intentos} de {t.max_intentos}: se reintenta")
+        if para:
+            t.proxima_ejecucion = None
+            reglas.exigir_permitida(MAQUINA_TAREA, t.estado, "blocked", "Tarea: ")
+            t.estado = "blocked"
+        else:
+            t.proxima_ejecucion = ahora + timedelta(seconds=espera(t.intentos, azar=azar))
+        self.sesion.flush()
+        self.registrar("tarea_fallo", f"tarea:{t.id}", "running", t.estado, motivo, solicitud=str(sol.id),
+                       tipo=error.tipo, intentos=t.intentos, max_intentos=t.max_intentos,
+                       proxima=t.proxima_ejecucion.isoformat() if t.proxima_ejecucion else None)
+        if para and MAQUINA.permitida(sol.estado, "ESCALADO"):
+            self._cambiar(sol, "ESCALADO", motivo, actor=ACTOR_REINTENTOS, tarea=str(t.id))
         return t
 
     def tareas_del_cliente(self) -> list[Tarea]:

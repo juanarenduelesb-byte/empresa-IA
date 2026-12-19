@@ -185,7 +185,9 @@ def _cambio(ev, nombres) -> dict | None:
 def _tarea(t, cambios=None, nombres=None) -> dict:
     d = {"id": str(t.id), "encargo_id": str(t.solicitud_id), "titulo": t.titulo, "responsable": t.responsable,
          "estado": t.estado, "clave_idempotencia": t.clave_idempotencia,
-         "plan_id": str(t.plan_id) if t.plan_id else None, "depende_de": list(t.depende_de or [])}
+         "plan_id": str(t.plan_id) if t.plan_id else None, "depende_de": list(t.depende_de or []),
+         "intentos": t.intentos, "max_intentos": t.max_intentos, "ultimo_error_tipo": t.ultimo_error_tipo,
+         "proxima_ejecucion": _iso(t.proxima_ejecucion)}
     if cambios is not None:
         d["ultimo_cambio"] = _cambio(cambios.get(f"tarea:{t.id}"), nombres)
     return d

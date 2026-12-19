@@ -2165,6 +2165,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.get("/api/espera/candidatos")
     def candidatos_espera(inicio: str, persona_id: int, s: Ses, conn: Conn, sala_id: int | None = None):
         """A quién avisar para un hueco libre concreto (por ejemplo, uno que se ve libre en la agenda)."""
+        if es_jefe_obra(s) or es_limpieza(s):  # Repaso del 19/12: el mismo hueco que F1 de A10, por esta otra puerta
+            return {"espera": []}
         return {"espera": espera.candidatos(conn, inicio[:16], persona_id, sala_id)}
 
     @app.post("/api/espera/{espera_id}/avisado")

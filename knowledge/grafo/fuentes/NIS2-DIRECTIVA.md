@@ -8,7 +8,7 @@ version: "DOUE 27/12/2022"
 autoridad: "alta"
 vigencia: "pendiente-transposicion-ES"
 estado: "validated"
-citada: 4
+citada: 9
 tags:
   - "fuente"
   - "vigencia/pendiente-transposicion-ES"
@@ -22,7 +22,12 @@ tags:
 
 ## Citada en
 
+- [[knowledge/agentes/ind|Experto en industria]]
+- [[knowledge/agentes/logi|Experto en logística]]
+- [[knowledge/agentes/sal|Experto en sanidad privada]]
 - [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
 - [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
 - [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
 - [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
+- [[processes/examenes-puestos/logi/salidas-simple/c1|Claves del sector logístico: Transportes Ejemplo, S.L. (datos inventados)]]
+- [[processes/examenes-puestos/sal/salidas-simple/c1|Claves del sector para el descubrimiento de citas y recordatorios: Clínica Dental Ejemplo (inventada)]]

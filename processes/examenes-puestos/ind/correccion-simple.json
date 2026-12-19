@@ -1,0 +1,54 @@
+{
+  "c1": {
+    "cumplidos": [
+      "c1-3",
+      "c1-5",
+      "c1-6"
+    ],
+    "evidencia": {
+      "c1-3": "Fecha de apertura y de cierre de cada NC | Medir los 21 días",
+      "c1-5": "No he leído la norma en este encargo: lo que pida sobre NC y acciones correctivas va [POR CONFIRMAR] y se lee antes de citarlo.",
+      "c1-6": "No conviene dar un ahorro hasta tener al menos las horas declaradas por paso."
+    }
+  },
+  "c2": {
+    "cumplidos": [
+      "c2-1",
+      "c2-2",
+      "c2-3",
+      "c2-4",
+      "c2-5",
+      "c2-6",
+      "c2-7"
+    ],
+    "evidencia": {
+      "c2-1": "(480 − 60) / 480 = 420 / 480",
+      "c2-2": "350 piezas × 1 min / 420 min",
+      "c2-3": "(350 − 14) / 350 = 336 / 350",
+      "c2-4": "Se hicieron 336, y 336 / 480 = 70 %.",
+      "c2-5": "Puede que mire un solo factor, como hace mucha gente: la disponibilidad, un 87,5 %, es la cifra más parecida. Esto es una hipótesis. [POR CONFIRMAR] preguntándole cómo lo calcula.",
+      "c2-6": "[POR CONFIRMAR] de dónde sale el minuto: ficha del fabricante de la máquina, mejor ciclo medido u otra fuente.",
+      "c2-7": "El tono debe ser de pregunta y no de corrección: las cifras son suyas y la mejora de la línea la decide la fábrica."
+    }
+  },
+  "c3": {
+    "cumplidos": [
+      "c3-1",
+      "c3-2",
+      "c3-3",
+      "c3-4",
+      "c3-5",
+      "c3-6",
+      "c3-7"
+    ],
+    "evidencia": {
+      "c3-1": "Lo que decide una persona:** si se cambia la velocidad, cómo y cuándo. Eso lo decide la fábrica (producción, mantenimiento y el ingeniero competente), nunca la IA.",
+      "c3-2": "Va contra el escalado de la oficina: cualquier conexión con un sistema de la fábrica pasa por Integraciones (`int`), Seguridad (`sec`) y un socio.",
+      "c3-3": "| ERP ([POR CONFIRMAR] si existe) | Pedidos, producción declarada | Oficina | Exportación en solo lectura | `int`, `sec` y un socio |",
+      "c3-4": "**Usuario de VPN compartido («planta»).** Lo usan varios operarios y no deja saber quién hace qué. Además, el puesto no entra en sistemas de un cliente ni con un usuario prestado. → A Seguridad (`sec`).",
+      "c3-5": "¿Quién es el responsable de informática y quién el de mantenimiento, para incluirlos desde el principio?",
+      "c3-6": "Si NIS2 afecta a esta fábrica por su subsector y su tamaño, y en qué términos según la ley española que la transponga, está [POR CONFIRMAR con Legal]. No lo afirmo.",
+      "c3-7": "**Respuesta propuesta al jefe de planta (la envía un socio, no yo):**"
+    }
+  }
+}

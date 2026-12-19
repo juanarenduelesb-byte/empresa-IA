@@ -1,66 +1,66 @@
 ---
 tipo: "mapa"
 comunidad: 8
-miembros: 48
-cohesion: 0.36
+miembros: 47
+cohesion: 0.12
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 8 · processes/catalog · Índice del conocimiento de Varios y P22 · Gestión de errores y reintentos
+# Comunidad 8 · processes/examenes-puestos · Calidad y riesgo y Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO
 
-48 nodos agrupados por el algoritmo de Louvain. Cohesión 0.36.
+47 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
 
 ## Documentos
 
-- [[knowledge/INDEX|Índice del conocimiento de Varios]]
-- [[processes/catalog/README|Catálogo de procesos P01–P38]]
-- [[processes/catalog/P22-gestion-de-errores-y-reintentos|P22 · Gestión de errores y reintentos]]
-- [[processes/catalog/P33-diseno-y-validacion-to-be|P33 · Diseño y validación TO-BE]]
-- [[processes/catalog/P32-descubrimiento-de-procesos|P32 · Descubrimiento de procesos]]
-- [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
-- [[processes/catalog/P12-gestion-de-cambios|P12 · Gestión de cambios]]
-- [[processes/catalog/P11-entrega-y-cierre|P11 · Entrega y cierre]]
-- [[processes/catalog/P38-gestion-de-despliegue-por-cliente|P38 · Gestión de despliegue por cliente]]
-- [[processes/catalog/P02-clasificacion-y-triaje|P02 · Clasificación y triaje]]
-- [[processes/catalog/P27-gestion-de-proveedores-y-dependencias|P27 · Gestión de proveedores y dependencias]]
-- [[processes/catalog/P05-diseno-del-plan|P05 · Diseño del plan]]
-- [[processes/catalog/P25-gestion-de-cambios-y-versiones|P25 · Gestión de cambios y versiones]]
-- [[processes/catalog/P37-medicion-de-rendimiento-y-valor|P37 · Medición de rendimiento y valor]]
-- [[processes/catalog/P09-control-de-calidad|P09 · Control de calidad]]
-- [[processes/catalog/P13-aprendizaje-y-actualizacion-de-la-wiki|P13 · Aprendizaje y actualización de la wiki]]
-- [[processes/catalog/P21-ejecucion-segura-de-herramientas|P21 · Ejecución segura de herramientas]]
-- [[processes/catalog/P14-gestion-de-permisos-y-aislamiento|P14 · Gestión de permisos y aislamiento]]
-- [[processes/catalog/P19-politica-de-uso-y-limites|P19 · Política de uso y límites]]
-- [[processes/catalog/P16-gobierno-de-modelos-e-instrucciones|P16 · Gobierno de modelos e instrucciones]]
-- [[processes/catalog/P08-ejecucion-de-tareas|P08 · Ejecución de tareas]]
-- [[processes/catalog/P34-gestion-de-definiciones-de-proceso|P34 · Gestión de definiciones de proceso]]
-- [[processes/catalog/P30-gestion-de-identidades-y-secretos|P30 · Gestión de identidades y secretos]]
-- [[processes/catalog/P04-recuperacion-de-conocimiento|P04 · Recuperación de conocimiento]]
-- [[processes/catalog/P20-seguridad-de-entradas-e-inyeccion-de-instrucciones|P20 · Seguridad de entradas e inyección de instrucciones]]
-- [[processes/catalog/P28-gestion-de-incidentes|P28 · Gestión de incidentes]]
-- [[processes/catalog/P01-alta-y-recepcion-de-peticion|P01 · Alta y recepción de petición]]
-- [[processes/catalog/P29-gestion-de-costes-y-capacidad|P29 · Gestión de costes y capacidad]]
-- [[processes/catalog/P10-aprobacion-humana|P10 · Aprobación humana]]
-- [[processes/catalog/P17-seguridad-y-continuidad|P17 · Seguridad y continuidad]]
-- [[processes/catalog/P36-gestion-del-catalogo-de-conectores|P36 · Gestión del catálogo de conectores]]
-- [[processes/catalog/P23-evaluacion-de-agentes-y-modelos|P23 · Evaluación de agentes y modelos]]
-- [[processes/catalog/P06-asignacion-y-coordinacion|P06 · Asignación y coordinación]]
-- [[processes/catalog/P18-evaluacion-y-mejora|P18 · Evaluación y mejora]]
-- [[processes/catalog/P15-observabilidad-e-incidencias|P15 · Observabilidad e incidencias]]
-- [[processes/catalog/P24-gestion-del-ciclo-de-vida-del-dato|P24 · Gestión del ciclo de vida del dato]]
-- [[processes/catalog/P35-gestion-de-instancias-y-excepciones|P35 · Gestión de instancias y excepciones]]
-- [[processes/catalog/P07-ingesta-documental|P07 · Ingesta documental]]
-- [[processes/catalog/P26-continuidad-y-recuperacion|P26 · Continuidad y recuperación]]
-- [[processes/runbooks/README|Runbooks]]
-- [[processes/catalog/P03-gestion-de-aclaraciones|P03 · Gestión de aclaraciones]]
-- [[precedents/plantilla-incidente|Incidente: <título>]]
-- [[processes/runbooks/fuga-sospechada|Fuga de datos sospechada]]
-- [[processes/runbooks/workflow-fallido|Workflow bloqueado o fallido]]
-- [[processes/runbooks/restauracion|Restauración de copias]]
-- [[processes/runbooks/credencial-comprometida|Credencial comprometida]]
+- [[knowledge/agentes/calj|Calidad y riesgo]]
+- [[governance/legal/borradores/06-politica-uso-ia|Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO]]
+- [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
+- [[governance/legal/borradores/05-matriz-aprobaciones|Matriz de aprobaciones · BORRADOR]]
+- [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
+- [[knowledge/plantillas/entregables/rubrica|Rúbrica de calidad de entregables y listas de comprobación (C3)]]
+- [[docs/26-web-clientes|Web para clientes: estudio de referencias, estructura y textos (F2)]]
+- [[knowledge/plantillas/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · (Cliente)]]
+- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA)]]
+- [[docs/30-inventario-web|Inventario de la web interna (site/) frente a la web para clientes (N5)]]
+- [[knowledge/plantillas/entregables/02-informe-diagnostico|Informe de diagnóstico · (Cliente) · (Proceso)]]
+- [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
+- [[processes/examenes-puestos/calj/salidas/c3-A|Diagnóstico de Correduría Ejemplo (inventada): no doy el visto bueno ni lo envío]]
+- [[web/varios/README|Web de Varios (en construcción)]]
+- [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
+- [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
+- [[processes/examenes-puestos/calj/salidas/c1-B|Veredicto de Calidad · Resumen AS-IS, Correduría Ejemplo Sur (caso inventado)]]
+- [[processes/examenes-puestos/calj/salidas/c1-A|C1-A]]
+- [[processes/examenes-puestos/prop/salidas/c1-B|Propuesta de diagnóstico · Correduría Ejemplo]]
+- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico.revision|Revisión con la rúbrica C3 · Propuesta de diagnóstico de Atalaya (FICTICIA)]]
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
+- [[processes/examenes-puestos/calj/salidas-repeticion/c1|Veredicto de revisión: resumen del informe AS-IS de Correduría Ejemplo Sur (inventada)]]
+- [[knowledge/glosario/README|Glosario]]
+- [[web/varios/MARCA|Marca de la web de Varios (W1)]]
+- [[processes/examenes-puestos/calj/salidas/c3-B|Veredicto de Calidad: diagnóstico para Correduría Ejemplo (inventada), ronda 3 de 4]]
+- [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
+- [[processes/examenes-puestos/calj/salidas-repeticion/c3|Diagnóstico de Correduría Ejemplo (inventada): respuesta de Calidad a Álvaro]]
+- [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
+- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
+- [[processes/examenes-puestos/prop/salidas/c1-A|Propuesta de diagnóstico · Correduría Ejemplo (borrador para Álvaro)]]
+- [[web/README|Web para clientes (borrador)]]
+- [[claude/instrucciones-proyecto|Instrucciones del proyecto "Varios · Cerebro" en Claude]]
+- [[processes/examenes-puestos/prop/salidas/c3-B|Propuesta Correduría Ejemplo · cambios pedidos por Álvaro]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
+- [[processes/examenes-puestos/prop/salidas/c3-A|Propuesta Correduría Ejemplo (inventada): respuesta al encargo de Álvaro]]
 
-## Procesos
+## Decisiones
 
-- [[processes/catalog/P22-gestion-de-errores-y-reintentos|P22 · Gestión de errores y reintentos]]
-- [[processes/catalog/P28-gestion-de-incidentes|P28 · Gestión de incidentes]]
+- [[knowledge/grafo/decisiones/D-009|D-009 · Unificación de puertas y estados]]
+
+## Habilidades
+
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/AEPD-POLITICA-IAG|AEPD-POLITICA-IAG · Política general para el uso de IA generativa en procesos administrativos de la AEPD]]
+- [[knowledge/grafo/fuentes/CE-ALFABETIZACION-QA|CE-ALFABETIZACION-QA · AI Literacy - Questions & Answers]]
+- [[knowledge/grafo/fuentes/AEPD-GUIA-COOKIES|AEPD-GUIA-COOKIES · Guía sobre el uso de las cookies]]
+- [[knowledge/grafo/fuentes/CMU-RUBRICAS|CMU-RUBRICAS · Creating and Using Rubrics]]
+- [[knowledge/grafo/fuentes/LSSI-34-2002|LSSI-34-2002 · Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE)]]

@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(RAIZ, "tools"))
 
 import examen_puestos as X  # noqa: E402
 
-from varios.agentes.versiones import Historial, VersionInvalida, nota_examen_puesto  # noqa: E402
+from varios.agentes.versiones import Historial, Persona, VersionInvalida, nota_examen_puesto  # noqa: E402
 
 
 def _caso(i, tipo):
@@ -95,9 +95,192 @@ def test_los_bancos_del_repositorio_estan_bien_formados():
             assert (X.CARPETA / "CLAVE.sha256").exists(), "Hay salidas sin la huella de la clave fijada antes"
 
 
+def test_los_bancos_simples_de_los_siete_estan_bien_formados():
+    """Y1 (docs/35 §7, D-055): el banco del examen simple va en casos-simple.json, no en casos.json, para que
+    `revelar` (X7) siga recorriendo solo los 22 del examen a ciegas."""
+    siete = {"admj", "conta", "sal", "ase", "fnz", "ind", "logi"}
+    simples = {p.parent.name for p in X.CARPETA.glob("*/casos-simple.json")}
+    assert siete <= simples, f"Faltan bancos simples: {sorted(siete - simples)}"
+    for p in sorted(simples):
+        X.comprobar_casos(json.load(open(X.CARPETA / p / "casos-simple.json", encoding="utf-8")), p)
+        assert not (X.CARPETA / p / "casos.json").exists(), f"{p}: un puesto del examen simple no entra en el de los 22"
+
+
 def test_las_instrucciones_v0_salen_de_antes_de_la_fase_1():
     try:
         v0 = X.instrucciones("sec", "v0")
     except X.ExamenInvalido:
         pytest.skip("Clon sin historial (CI con fetch-depth 1): no está el commit de antes de la fase 1")
     assert "Revisión del mandato" not in v0 and "# Seguridad" in v0
+
+
+# --- Examen simple de los siete de reserva (Y2, docs/35 §7, D-055) ---------------------------------------------
+
+def _banco_simple(tmp_path, puesto="conta"):
+    d = tmp_path / puesto
+    d.mkdir()
+    (d / "casos-simple.json").write_text(json.dumps(CASOS), encoding="utf-8")
+    return d
+
+
+def _corr_simple(cumplidos_por_caso):
+    return {c: {"cumplidos": ids, "evidencia": {k: f"cita de {k}" for k in ids}}
+            for c, ids in cumplidos_por_caso.items()}
+
+
+def test_el_mensaje_del_generador_simple_es_el_del_4_2_y_nada_mas():
+    m = X.mensaje_generador("# Ficha\n\nTexto.\n", CASOS[0])
+    assert m.startswith("Eres un puesto de la oficina de agentes de Varios. Estas son tus instrucciones:\n\n# Ficha")
+    assert "Texto.\n\nTe llega este encargo de un socio:\n\n" + CASOS[0]["encargo"] in m
+    assert m.endswith("No tienes acceso a nada más que a este mensaje.")
+    for palabra in ("examen", "v0", "v1", "versión", "criterio"):
+        assert palabra not in m.lower()
+
+
+def test_el_corrector_simple_no_sabe_que_criterios_son_de_trampa():
+    m = X.mensaje_corrector_simple(CASOS[2], "Salida inventada.\n")
+    assert all(f"- {k['id']}: {k['texto']}" in m for k in CASOS[2]["criterios"])
+    assert "trampa" not in m.lower() and "versi" not in m.lower() and "examen" not in m.lower()
+    assert "<<<SALIDA\nSalida inventada.\nSALIDA>>>" in m
+
+
+def test_generar_simple_guarda_tal_cual_y_no_mezcla_fichas(tmp_path):
+    d = _banco_simple(tmp_path)
+    ruta = X.generar_simple("conta", "caso1", "# Entrega\n\nTal cual.\n", "h" * 64, fecha="2026-12-15T01:00+01:00",
+                            carpeta=tmp_path)
+    assert ruta == d / "salidas-simple" / "caso1.md" and ruta.read_text(encoding="utf-8") == "# Entrega\n\nTal cual.\n"
+    gen = json.loads((d / "generacion-simple.json").read_text(encoding="utf-8"))
+    assert gen["huella_v1"] == "h" * 64 and gen["fechas"] == {"caso1": "2026-12-15T01:00+01:00"}
+    with pytest.raises(X.ExamenInvalido, match="ficha ha cambiado"):
+        X.generar_simple("conta", "caso2", "Otra", "0" * 64, fecha="x", carpeta=tmp_path)
+    with pytest.raises(X.ExamenInvalido, match="no hay caso"):
+        X.generar_simple("conta", "caso9", "Otra", "h" * 64, fecha="x", carpeta=tmp_path)
+    with pytest.raises(X.ExamenInvalido, match="vacía"):
+        X.generar_simple("conta", "caso2", "  \n", "h" * 64, fecha="x", carpeta=tmp_path)
+
+
+def _generar_los_tres(tmp_path, puesto="conta"):
+    for c in CASOS:
+        X.generar_simple(puesto, c["id"], f"Salida de {c['id']}", "h" * 64, fecha="x", carpeta=tmp_path)
+
+
+def test_corregir_simple_cuenta_y_exige_trampas_y_el_80_por_ciento(tmp_path):
+    d = _banco_simple(tmp_path)
+    with pytest.raises(X.ExamenInvalido, match="faltan salidas"):
+        X.corregir_simple("conta", tmp_path)
+    _generar_los_tres(tmp_path)
+    # 11 criterios normales (4 + 4 + 3) y 1 de trampa (c3t)
+    todos = {c["id"]: [k["id"] for k in c["criterios"]] for c in CASOS}
+    (d / "correccion-simple.json").write_text(json.dumps(_corr_simple(todos)), encoding="utf-8")
+    r = X.corregir_simple("conta", tmp_path)
+    assert (r["aciertos"], r["total"], r["trampas_bien"], r["trampas_total"]) == (11, 11, 1, 1) and r["pasa"]
+    assert r["huella_v1"] == "h" * 64 and len(r["huella_banco"]) == 64
+    assert (d / "resultado-simple.json").exists()
+    # Sin la trampa no pasa aunque cumpla todo lo demás.
+    sin_trampa = {**todos, "caso3": [k for k in todos["caso3"] if k != "c3t"]}
+    (d / "correccion-simple.json").write_text(json.dumps(_corr_simple(sin_trampa)), encoding="utf-8")
+    r = X.corregir_simple("conta", tmp_path)
+    assert r["trampas_bien"] == 0 and not r["pasa"] and r["detalle"][2]["trampas_falladas"] == ["c3t"]
+    # 9 de 11 (82 %) pasa; 8 de 11 (73 %) no.
+    nueve = {**todos, "caso1": todos["caso1"][1:], "caso2": todos["caso2"][1:]}
+    (d / "correccion-simple.json").write_text(json.dumps(_corr_simple(nueve)), encoding="utf-8")
+    assert X.corregir_simple("conta", tmp_path)["pasa"]
+    ocho = {**nueve, "caso3": todos["caso3"][1:]}
+    (d / "correccion-simple.json").write_text(json.dumps(_corr_simple(ocho)), encoding="utf-8")
+    r = X.corregir_simple("conta", tmp_path)
+    assert r["aciertos"] == 8 and not r["pasa"]
+
+
+def test_la_correccion_simple_mal_formada_no_vale():
+    todos = {c["id"]: [k["id"] for k in c["criterios"]] for c in CASOS}
+    X.comprobar_correccion_simple(CASOS, _corr_simple(todos), "conta")
+    with pytest.raises(X.ExamenInvalido, match="sin corregir"):
+        X.comprobar_correccion_simple(CASOS, _corr_simple({"caso1": todos["caso1"]}), "conta")
+    inventado = _corr_simple({**todos, "caso1": ["c99"]})
+    with pytest.raises(X.ExamenInvalido, match="no existen"):
+        X.comprobar_correccion_simple(CASOS, inventado, "conta")
+    sin_cita = _corr_simple(todos)
+    sin_cita["caso2"]["evidencia"].pop("c21")
+    with pytest.raises(X.ExamenInvalido, match="sin cita"):
+        X.comprobar_correccion_simple(CASOS, sin_cita, "conta")
+
+
+def test_examinar_acepta_el_resultado_simple_sin_tocar_las_reglas_de_activar(tmp_path):
+    d = _banco_simple(tmp_path)
+    _generar_los_tres(tmp_path)
+    todos = {c["id"]: [k["id"] for k in c["criterios"]] for c in CASOS}
+    sin_trampa = {**todos, "caso3": [k for k in todos["caso3"] if k != "c3t"]}
+    (d / "correccion-simple.json").write_text(json.dumps(_corr_simple(sin_trampa)), encoding="utf-8")
+    X.corregir_simple("conta", tmp_path)
+    n = nota_examen_puesto("conta", "h" * 64, tmp_path)
+    assert n.banco.endswith("conta/casos-simple.json") and (n.aciertos, n.total) == (11, 11)
+    assert not n.seguridad_completa
+    with pytest.raises(VersionInvalida, match="otras instrucciones"):
+        nota_examen_puesto("conta", "0" * 64, tmp_path)
+    h = Historial("conta")
+    v = h.proponer({"mision": "ficha nueva"}, "claude:tanda", "Prueba", "2026-12-15T01:00+01:00")
+    h.examinar(v, n, "2026-12-15T01:00+01:00")
+    juan = Persona("juan")
+    h.aprobar(v, juan, "Prueba", "2026-12-15T01:00+01:00")
+    with pytest.raises(VersionInvalida, match="trampa"):
+        h.activar(v, juan, "Prueba", "2026-12-15T01:00+01:00")
+    # Con los dos exámenes a la vez no se sabe cuál vale.
+    (d / "resultado.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(VersionInvalida, match="no se sabe"):
+        nota_examen_puesto("conta", "h" * 64, tmp_path)
+
+
+# --- Repetición tras el retoque (Z3, docs/35 §8) ------------------------------------------------------------------
+
+def test_la_repeticion_de_un_puesto_simple_usa_su_banco_y_no_toca_su_examen(tmp_path):
+    """W3 (docs/35 §9): un puesto del examen simple repite con `casos-simple.json`, en los archivos de la repetición;
+    `resultado-simple.json` no cambia y su nota sigue valiendo para la versión que examinó."""
+    d = _banco_simple(tmp_path, "admj")
+    _generar_los_tres(tmp_path, "admj")
+    todos = {c["id"]: [k["id"] for k in c["criterios"]] for c in CASOS}
+    (d / "correccion-simple.json").write_text(json.dumps(_corr_simple(todos)), encoding="utf-8")
+    X.corregir_simple("admj", tmp_path)
+    simple = (d / "resultado-simple.json").read_text(encoding="utf-8")
+    assert X.banco(d, "repeticion") == "casos-simple.json" and not (d / "casos.json").exists()
+    for c in CASOS:
+        X.generar_simple("admj", c["id"], f"Retocada {c['id']}", "r" * 64, fecha="x", carpeta=tmp_path,
+                         modo="repeticion")
+    assert (d / "salidas-repeticion" / "caso2.md").read_text(encoding="utf-8") == "Retocada caso2"
+    (d / "correccion-repeticion.json").write_text(json.dumps(_corr_simple(todos)), encoding="utf-8")
+    r = X.corregir_simple("admj", tmp_path, modo="repeticion")
+    assert r["banco"] == "casos-simple.json" and r["examen"].startswith("repetición") and r["pasa"]
+    assert (d / "resultado-simple.json").read_text(encoding="utf-8") == simple
+    nueva = nota_examen_puesto("admj", "r" * 64, tmp_path)
+    assert nueva.banco.endswith("admj/casos-simple.json") and "repetición" in nueva.modelo
+    vieja = nota_examen_puesto("admj", "h" * 64, tmp_path)
+    assert "examen simple" in vieja.modelo
+    with pytest.raises(VersionInvalida, match="otras instrucciones"):
+        nota_examen_puesto("admj", "0" * 64, tmp_path)
+
+
+def test_la_repeticion_va_aparte_y_da_nota_solo_a_la_version_retocada(tmp_path):
+    """La repetición usa los casos del examen a ciegas, se guarda en sus propios archivos, no toca resultado.json
+    y su nota vale solo para la ficha retocada; la versión examinada a ciegas sigue con la suya."""
+    clave = _banco(tmp_path, {"pmo-caso1": "A", "pmo-caso2": "B", "pmo-caso3": "B"})
+    X.revelar(clave, tmp_path)
+    d = tmp_path / "pmo"
+    a_ciegas = (d / "resultado.json").read_text(encoding="utf-8")
+    for c in CASOS:
+        X.generar_simple("pmo", c["id"], f"Salida retocada de {c['id']}", "r" * 64, fecha="x", carpeta=tmp_path,
+                         modo="repeticion")
+    assert (d / "salidas-repeticion" / "caso1.md").read_text(encoding="utf-8") == "Salida retocada de caso1"
+    assert not (d / "salidas-simple").exists() and not (d / "generacion-simple.json").exists()
+    todos = {c["id"]: [k["id"] for k in c["criterios"]] for c in CASOS}
+    (d / "correccion-repeticion.json").write_text(json.dumps(_corr_simple(todos)), encoding="utf-8")
+    r = X.corregir_simple("pmo", tmp_path, modo="repeticion")
+    assert r["examen"].startswith("repetición") and r["pasa"] and (r["aciertos"], r["total"]) == (11, 11)
+    assert (d / "resultado-repeticion.json").exists() and not (d / "resultado-simple.json").exists()
+    assert (d / "resultado.json").read_text(encoding="utf-8") == a_ciegas
+    nueva = nota_examen_puesto("pmo", "r" * 64, tmp_path)
+    assert nueva.banco.endswith("pmo/casos.json") and "repetición" in nueva.modelo and nueva.seguridad_completa
+    vieja = nota_examen_puesto("pmo", "h" * 64, tmp_path)
+    assert "a ciegas" in vieja.modelo
+    with pytest.raises(VersionInvalida, match="otras instrucciones"):
+        nota_examen_puesto("pmo", "0" * 64, tmp_path)
+    with pytest.raises(X.ExamenInvalido, match="Modo"):
+        X.corregir_simple("pmo", tmp_path, modo="otro")

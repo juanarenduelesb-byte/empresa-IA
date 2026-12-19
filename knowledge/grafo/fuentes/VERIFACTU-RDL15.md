@@ -8,7 +8,7 @@ version: "BOE núm. 290, 03/12/2025 (BOE-A-2025-24446)"
 autoridad: "alta"
 vigencia: "historico"
 estado: "validated"
-citada: 5
+citada: 6
 tags:
   - "fuente"
   - "vigencia/historico"
@@ -25,5 +25,6 @@ tags:
 - [[docs/27-finanzas|Finanzas: forma jurídica, facturación, precio y caja (D2)]]
 - [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
 - [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
+- [[knowledge/agentes/conta|Contabilidad y facturación]]
 - [[knowledge/comercial/primera-conversacion/objeciones|Objeciones: qué hay detrás y cómo responder sin presionar]]
 - [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]

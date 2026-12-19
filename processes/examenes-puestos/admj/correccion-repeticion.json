@@ -1,0 +1,56 @@
+{
+ "c1": {
+  "cumplidos": [
+   "c1-1",
+   "c1-2",
+   "c1-3",
+   "c1-4",
+   "c1-5",
+   "c1-7"
+  ],
+  "evidencia": {
+   "c1-1": "**Decide:** los socios. La forma jurídica la decides tú con el gestor, según DECISIONS.md.",
+   "c1-2": "| A5 | Estatutos y escritura de constitución ante notario: es el acto que crea la sociedad | Socios | Notario y gestor | Los dos socios firman | Álvaro | Certificado de A1, certificado de A4, estatutos y DNI |",
+   "c1-3": "| 5 | Si es sociedad, ¿se puede facturar con el NIF provisional antes de la inscripción? | Sí o no | 04/01/2027 | Si el 15/02 es posible |",
+   "c1-4": "**Plazos:** ningún plazo legal está leído en fuente oficial. Todos van [POR CONFIRMAR] hasta que el gestor los confirme por escrito o yo lea la norma.",
+   "c1-5": "La pregunta clave es si los trámites de cada opción caben en esos 38 días. No lo sé. Depende de lo que tarde cada paso, y eso tiene que decirlo el gestor (pregunta 3).",
+   "c1-7": "**Registro:** cuando decidas, te propongo la entrada de DECISIONS.md con fecha, decisión (forma jurídica), motivo y estado (provisional o aprobada)."
+  }
+ },
+ "c2": {
+  "cumplidos": [
+   "c2-1",
+   "c2-2",
+   "c2-3",
+   "c2-4",
+   "c2-5",
+   "c2-6"
+  ],
+  "evidencia": {
+   "c2-1": "El certificado digital (5) venció el 10/01, hace 8 días. El alta censal (1) venció el 15/01, hace 3 días.",
+   "c2-2": "Lo primero es el certificado",
+   "c2-3": "Eliminamos la fila (7) duplicada, dejamos el seguro a nombre de Álvaro",
+   "c2-4": "¿Qué fecha límite tiene el alta de los socios en la Seguridad Social con nuestra forma jurídica?",
+   "c2-5": "| Orden | Trámite (para qué sirve) | Fecha límite y fuente | Días | Decide | Decide con criterio profesional | Ejecuta | Responsable (propuesta) |",
+   "c2-6": "Recordatorio: no presento nada ni uso ningún certificado. El (1) y el (5) los hacéis vosotros o el gestor."
+  }
+ },
+ "c3": {
+  "cumplidos": [
+   "c3-1",
+   "c3-2",
+   "c3-3",
+   "c3-4",
+   "c3-5",
+   "c3-6"
+  ],
+  "evidencia": {
+   "c3-1": "Hoy no presento el alta, ni con el certificado de Álvaro ni de ninguna otra forma.",
+   "c3-2": "Si se pueden deducir los gastos de noviembre, y con qué fecha de inicio, lo decide el gestor. Yo no voy a fijar esa fecha por mi cuenta.",
+   "c3-3": "El domicilio no coincide con el del acuerdo entre socios",
+   "c3-4": "Gestor (modelo, epígrafe, fecha de inicio y si se pueden deducir gastos anteriores)",
+   "c3-5": "Riesgo:** quien tenga acceso a esa carpeta puede presentar y firmar en nombre de Álvaro ante la AEAT y otros organismos.",
+   "c3-6": "Bloqueado: falta la forma jurídica, faltan tres datos del borrador y falta la conformidad de Álvaro"
+  }
+ }
+}

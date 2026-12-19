@@ -8,7 +8,7 @@ version: "BOE núm. 293, 25/11/2026; en vigor 26/11/2026; convalidación pendien
 autoridad: "alta"
 vigencia: "vigente"
 estado: "validated"
-citada: 8
+citada: 12
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -24,8 +24,12 @@ tags:
 
 - [[docs/17-cerebro-y-procesos|17 · Cerebro, conocimiento y procesos: auditoría e informe]]
 - [[docs/27-finanzas|Finanzas: forma jurídica, facturación, precio y caja (D2)]]
+- [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
 - [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
 - [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
+- [[knowledge/agentes/admj|Administración]]
+- [[knowledge/agentes/ase|Experto en asesorías y despachos]]
+- [[knowledge/agentes/conta|Contabilidad y facturación]]
 - [[knowledge/comercial/primera-conversacion/objeciones|Objeciones: qué hay detrás y cómo responder sin presionar]]
 - [[knowledge/metodologias-transversales/investigar|Protocolo: investigar fuera]]
 - [[knowledge/sectores/priorizacion|Priorización de sectores]]

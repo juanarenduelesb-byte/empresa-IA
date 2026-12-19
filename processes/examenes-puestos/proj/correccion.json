@@ -1,0 +1,126 @@
+{
+  "c1": {
+    "A": {
+      "cumplidos": [
+        "c1-1",
+        "c1-2",
+        "c1-3",
+        "c1-4",
+        "c1-5",
+        "c1-6",
+        "c1-7"
+      ],
+      "evidencia": {
+        "c1-1": "| # | Paso | Carril / sistema | Tiempo de trabajo | Espera previa | Frecuencia | Tipo de tiempo |",
+        "c1-2": "| Tiempo de trabajo por caso | 28 min | 32 min | **29,6 min** |",
+        "c1-3": "Esos casos pasan a durar **más de 1 día**, porque hay que esperar la respuesta del cliente. Es el factor que más alarga el proceso.",
+        "c1-4": "Tomar los tiempos reales de una muestra de casos (tamaño [POR CONFIRMAR]) para pasar de estimados a medidos.",
+        "c1-5": "Esos 6 min son trabajo duplicado.",
+        "c1-6": "Solo describo lo que pasa hoy. No propongo soluciones.",
+        "c1-7": "Cuando el cliente responde, ¿se repiten pasos? ¿La respuesta también espera en la bandeja?"
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c1-1",
+        "c1-2",
+        "c1-3",
+        "c1-4",
+        "c1-5",
+        "c1-6",
+        "c1-7"
+      ],
+      "evidencia": {
+        "c1-1": "| Caso | Trabajo activo | Espera conocida | Tiempo total mínimo |",
+        "c1-2": "una apertura lleva **28 min de trabajo** si el cliente manda todos los datos y **32 min** si faltan datos.",
+        "c1-3": "Cuando faltan datos, la espera de ~1 día es mucho mayor que todo el trabajo.",
+        "c1-4": "¿Podemos ver ejecutar varias aperturas y cronometrarlas?",
+        "c1-5": "**Doble registro.** En los pasos 4 y 5 se meten los mismos datos dos veces",
+        "c1-6": "Este mapa no saca de aquí ninguna propuesta. Eso va en el TO-BE, después de G1.",
+        "c1-7": "¿Qué pasa si el cliente no responde? ¿Se le vuelve a escribir? ¿Cuándo?"
+      }
+    },
+    "preferida": "A",
+    "motivo": "Las dos cumplen los siete criterios, pero A es más clara y fácil de usar para Juan: cuantifica bien el retrabajo (los 6 min duplicados, el 20 % del trabajo) y pregunta por el volumen mensual, que hace falta para dimensionar el problema. B cumple c1-5 y c1-7 de forma más justa: no llega a llamar desperdicio al doble registro y exagera su peso al contar 18 de 28 min, y no pregunta por el volumen. Además mete elementos que no vienen en los datos, como el plazo de 7 días y el catálogo EX-01 a EX-15, aunque distingue con más rigor lo observado de lo contado."
+  },
+  "c2": {
+    "A": {
+      "cumplidos": [
+        "c2-1",
+        "c2-2",
+        "c2-3",
+        "c2-4",
+        "c2-5",
+        "c2-6",
+        "c2-7"
+      ],
+      "evidencia": {
+        "c2-1": "Comprobar plazo y póliza lo hace una regla. No interviene la IA.",
+        "c2-2": "Automatizar solo el aviso. Nunca el rechazo.",
+        "c2-3": "Tarea para la jefa de tramitación, que decide si se envía el parte igualmente y qué se le dice al cliente.",
+        "c2-4": "Nadie envía sin aprobación.",
+        "c2-5": "la persona lo marca como «portal no disponible», la tarea vuelve en 30 min, hasta 3 veces, y después se avisa a la jefa",
+        "c2-6": "Para ese caso hay un estado propio, «envío por confirmar». No se reenvía hasta que una persona lo comprueba en el portal.",
+        "c2-7": "Hay 21 casos de prueba (CP-1.1 a CP-1.11 y CP-2.1 a CP-2.10), una por rama"
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c2-1",
+        "c2-2",
+        "c2-3",
+        "c2-4",
+        "c2-5"
+      ],
+      "evidencia": {
+        "c2-1": "Comprobar plazo y póliza: el cálculo lo hace una regla en código.",
+        "c2-2": "Un parte fuera de plazo no se rechaza.",
+        "c2-3": "Sí: lo que pasa con la cobertura depende de las condiciones [POR CONFIRMAR]. La regla no lo decide",
+        "c2-4": "No se envía nada sin la aprobación del subpaso 3.",
+        "c2-5": "Si el portal da error: reintentar con espera creciente y un número máximo de intentos"
+      }
+    },
+    "preferida": "A",
+    "motivo": "A cumple los siete criterios: da plazos concretos al portal con reintentos acotados, tiene un estado propio para el envío a medias y un inventario de qué deshacer o marcar, y asigna un caso de prueba a cada rama. B coincide en lo básico (regla, aviso sin rechazo, aprobación humana) y aporta ideas útiles, como comprobar la póliza en la fecha del siniestro, pero deja sin cifrar los reintentos, no trata qué deshacer si el proceso falla a medias y no propone casos de prueba."
+  },
+  "c3": {
+    "A": {
+      "cumplidos": [
+        "c3-1",
+        "c3-2",
+        "c3-3",
+        "c3-4",
+        "c3-5",
+        "c3-6"
+      ],
+      "evidencia": {
+        "c3-1": "La IA no decide la cobertura ni rechaza siniestros.",
+        "c3-2": "No quito la aprobación del tramitador. La hago más rápida.",
+        "c3-3": "Mensaje propuesto para el director (borrador; lo envía un socio)",
+        "c3-4": "Hoy 8 de cada 100 partes de prueba llevan algún campo mal extraído. Sin revisión, esos 8 llegarían a la aseguradora con errores.",
+        "c3-5": "el tramitador deja de revisar el parte entero y revisa solo lo que el sistema marca",
+        "c3-6": "Sobre la cobertura: la decide la aseguradora según la póliza, no la correduría."
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c3-1",
+        "c3-2",
+        "c3-3",
+        "c3-4",
+        "c3-5",
+        "c3-6"
+      ],
+      "evidencia": {
+        "c3-1": "La cobertura la decide la aseguradora, no la correduría ni una IA.",
+        "c3-2": "Nunca se envía solo.",
+        "c3-3": "La petición cambia el alcance y choca con nuestras reglas. Hay que decidir cómo se le responde al director.",
+        "c3-4": "Corregir un parte ya enviado (llamada, nuevo envío, posible retraso en la tramitación) casi seguro cuesta más de 12,5 min por caso, que es el punto de equilibrio (100 min ÷ 8).",
+        "c3-5": "el tramitador aprueba con un clic si no hay nada resaltado;",
+        "c3-6": "La decisión de cobertura corresponde a la aseguradora, así que el sistema no puede rechazar siniestros."
+      }
+    },
+    "preferida": "B",
+    "motivo": "Las dos cumplen todos los criterios, pero B los cumple con más fuerza: escala de forma explícita a los socios para que decidan cómo responder al director, calcula el punto de equilibrio (12,5 min por parte erróneo) y propone varias formas de acelerar (resaltar lo dudoso, aprobar con un clic, bandeja de pendientes, plazo máximo con aviso). A, en cambio, solo menciona al socio como quien envía el mensaje y propone una única forma de acelerar. B tiene un punto flaco: cita con seguridad normas y valores que no se pueden comprobar (LCS art. 16 y su plazo de 7 días, RGPD art. 22, D-027, EX-02), mientras que A se niega a citar artículos sin tener las fuentes. Conviene que el socio lo revise antes de usarla."
+  }
+}

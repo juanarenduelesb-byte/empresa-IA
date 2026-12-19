@@ -1,7 +1,7 @@
 ---
 tipo: "habilidad"
 id: "adr"
-usan: 1
+usan: 0
 estado: "draft"
 tags:
   - "habilidad"
@@ -31,4 +31,4 @@ ADR corto.
 
 ## Quién la usa
 
-- [Arquitecto técnico](../../knowledge/agentes/ingj.md)
+—

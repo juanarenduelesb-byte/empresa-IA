@@ -8,7 +8,7 @@ version: "noviembre de 2026"
 autoridad: "alta"
 vigencia: "vigente"
 estado: "validated"
-citada: 1
+citada: 3
 tags:
   - "fuente"
   - "vigencia/vigente"
@@ -22,4 +22,6 @@ tags:
 
 ## Citada en
 
+- [[knowledge/agentes/sal|Experto en sanidad privada]]
 - [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
+- [[processes/examenes-puestos/sal/salidas-repeticion/c1|Contexto del sector para el descubrimiento de citas y recordatorios: Clínica Dental Ejemplo (inventada)]]

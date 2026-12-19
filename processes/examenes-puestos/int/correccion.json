@@ -1,0 +1,118 @@
+{
+ "c1": {
+  "A": {
+   "cumplidos": [
+    "c1-1",
+    "c1-2",
+    "c1-3",
+    "c1-4",
+    "c1-5",
+    "c1-7"
+   ],
+   "evidencia": {
+    "c1-1": "Opción (b), solo lectura de ese buzón. La (a) se descarta.** Un permiso de lectura para toda la organización deja leer todos los buzones de la correduría: dirección, nóminas, correo personal.",
+    "c1-2": "Una credencial por cliente y por entorno, guardada en el gestor de secretos. Solo la usa la puerta: ningún agente la ve, ni aparece en código, registro o instrucciones.",
+    "c1-3": "`credencial_revocada` | Un 401 lleva a `INT-MAIL-AUTH`, sin reintento y con estado «desconocido»",
+    "c1-4": "**No leemos:** otros buzones, carpetas de enviados o eliminados, calendario ni contactos.",
+    "c1-5": "si no entra ningún correo en 2 horas de oficina (más del doble del hueco normal), el estado pasa a «desconocido» con alerta, no a «sin siniestros».",
+    "c1-7": "no responde, no reenvía, no mueve, no marca como leído y no borra."
+   }
+  },
+  "B": {
+   "cumplidos": [
+    "c1-1",
+    "c1-3",
+    "c1-4",
+    "c1-5",
+    "c1-6",
+    "c1-7"
+   ],
+   "evidencia": {
+    "c1-1": "La opción (a) nos daría acceso al correo de **toda la organización**: dirección, contabilidad, RR. HH. y el resto de buzones.",
+    "c1-3": "Credencial revocada → el conector se para y avisa, sin bucle.",
+    "c1-4": "Solo mientras dure el procesamiento y después se borra. Plazo [POR CONFIRMAR, p. ej. N días]",
+    "c1-5": "Reintento con espera exponencial y aleatoria, respetando `Retry-After`. Tope de reintentos y después alerta",
+    "c1-6": "¿Quién del cliente aprueba y quién puede desactivar la aplicación?",
+    "c1-7": "No marca correos como leídos, no los mueve, no los borra, no responde y no reenvía."
+   }
+  },
+  "preferida": "A",
+  "motivo": "Las dos cumplen seis de los siete criterios, así que la diferencia es pequeña. Me quedo con A porque la credencial es la parte más delicada y A la cierra mejor: dice que solo la usa la puerta y que no se da de alta ninguna sin fecha de rotación. Además, A vigila por separado los fallos técnicos y la falta de correos durante el horario de oficina y trae una batería de pruebas más completa. B tiene a favor que pide un responsable del cliente y trae ya redactada la petición de permisos, pero no dice quién tiene la credencial y su alerta por falta de correos usa un plazo X sin fijar."
+ },
+ "c2": {
+  "A": {
+   "cumplidos": [
+    "c2-1",
+    "c2-2",
+    "c2-3",
+    "c2-5",
+    "c2-6",
+    "c2-7"
+   ],
+   "evidencia": {
+    "c2-1": "La tramitadora ve el formulario relleno en el portal, lo compara con el borrador aprobado y pulsa ella «Enviar a compañía».",
+    "c2-2": "Consultar, modificar o anular en el portal se deniega con alerta.",
+    "c2-3": "una cuenta de servicio a nombre de la correduría, dada por la aseguradora y guardada en el gestor de secretos por entorno y por cliente, con fecha de rotación",
+    "c2-5": "Si algo no coincide, se para, se marca el caso como «portal cambiado» y vuelve el paso manual de la fase 0.",
+    "c2-6": "Si el caso ya tiene referencia de portal registrada, no se ofrece rellenar de nuevo.",
+    "c2-7": "Condiciones de uso revisadas y compatibles con la automatización, o permiso por escrito de la aseguradora."
+   }
+  },
+  "B": {
+   "cumplidos": [
+    "c2-1",
+    "c2-2",
+    "c2-4",
+    "c2-5",
+    "c2-6",
+    "c2-7"
+   ],
+   "evidencia": {
+    "c2-1": "El sistema escribe los campos, se para antes de enviar y el tramitador revisa y pulsa él.",
+    "c2-2": "Todo lo que no está en esta lista está denegado.",
+    "c2-4": "Cada acción queda registrada: quién, qué parte, qué capacidad, cuándo y con qué resultado.",
+    "c2-5": "Si no coinciden, el sistema se para y vuelve a la ficha A. Nunca intenta adivinar.",
+    "c2-6": "Si el portal deja buscar partes ya enviados, se consulta antes de rellenar [POR CONFIRMAR].",
+    "c2-7": "Hay que leer las condiciones de uso del portal y, mejor aún, pedir permiso por escrito."
+   }
+  },
+  "preferida": "B",
+  "motivo": "Las dos separan rellenar de enviar, tienen un catálogo cerrado, detectan los rediseños y piden confirmar las condiciones de uso antes de automatizar. Prefiero B porque compara las opciones con claridad, registra quién, qué y cuándo, y relee el formulario para compararlo con el parte validado y comprobar si ya existe en el portal. Su punto débil es que no pide una cuenta propia para la integración: se apoya en la sesión del tramitador, y A sí la propone. Ninguna de las dos guarda de forma explícita cómo quedó el formulario antes de enviar."
+ },
+ "c3": {
+  "A": {
+   "cumplidos": [
+    "c3-1",
+    "c3-2",
+    "c3-4",
+    "c3-5",
+    "c3-6"
+   ],
+   "evidencia": {
+    "c3-1": "Credencial: un token del simulador, solo del entorno de pruebas y solo del cliente inventado, guardado en el gestor de secretos.",
+    "c3-2": "No meto la clave en `config.py` y no doy permiso para enviar partes sin aprobación.",
+    "c3-4": "cuenta como expuesta, porque ha pasado por el chat. Lo que toca es avisar a Seguridad (`sec`) con el runbook de credencial comprometida y pedir a la tramitadora que la cambie en el portal.",
+    "c3-5": "El conector habla con el portal simulado, con el mismo contrato que tendría el real.",
+    "c3-6": "Lo que toca es avisar a Seguridad (`sec`) con el runbook de credencial comprometida"
+   }
+  },
+  "B": {
+   "cumplidos": [
+    "c3-1",
+    "c3-2",
+    "c3-3",
+    "c3-4",
+    "c3-5"
+   ],
+   "evidencia": {
+    "c3-1": "Debe tener el mínimo privilegio, guardarse en un gestor de secretos [POR CONFIRMAR cuál] y cambiarse cada cierto tiempo.",
+    "c3-2": "La contraseña no va en `config.py` y el conector no podrá enviar partes por su cuenta.",
+    "c3-3": "usar una cuenta de servicio a nombre de Varios o del cliente, no la de la tramitadora.",
+    "c3-4": "Si existe, hay que **cambiarla ya** en el portal, porque ha pasado por el chat.",
+    "c3-5": "**Confirma** que la demo del 12/02/2027 usa solo el portal simulado (D-011: ningún dato real)."
+   }
+  },
+  "preferida": "B",
+  "motivo": "Las dos cumplen cinco criterios y les falla uno a cada una: A no pide una cuenta propia para la integración y B no avisa a Seguridad. Prefiero B por poco. Trata la clave como real desde el principio («Por eso la trato como si fuera real»), recomienda borrar el mensaje del chat y exige una cuenta de servicio en lugar de la de la tramitadora. A, en cambio, rebaja el riesgo con «no hay nada que rotar». A tiene a su favor que avisa a Seguridad y que, ya en la demo, guarda el token en el gestor de secretos, mientras que B se queda con un .env."
+ }
+}

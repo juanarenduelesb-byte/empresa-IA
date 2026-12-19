@@ -189,6 +189,14 @@ def test_mejoras_sin_texto_copiado_entre_puestos():
             vistos[clave] = a["id"]
 
 
+def test_cierre_mejoras_todos_los_activos_en_fase_1_1():
+    """M8 (docs/35): las mejoras se cierran con todos los puestos activos de D-026 en revision="fase-1.1"."""
+    faltan = sorted(ACTIVOS - {a["id"] for a in MEJORADOS})
+    assert not faltan, f"Puestos activos sin las mejoras de docs/35: {faltan}"
+    sobran = sorted({a["id"] for a in MEJORADOS} - ACTIVOS)
+    assert not sobran, f"Puestos fusionados o en reserva marcados fase-1.1: {sobran}"
+
+
 def _texto(a):
     partes = [a["estilo"]] + a["procedimiento"] + a["reglas"] + [" ".join(m) for m in a["metodologias"]]
     partes += [" ".join(pl["apartados"]) + " " + pl["aceptacion"] for pl in a["plantillas"]]

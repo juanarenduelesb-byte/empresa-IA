@@ -1,0 +1,120 @@
+{
+  "c1": {
+    "A": {
+      "cumplidos": [
+        "c1-1",
+        "c1-2",
+        "c1-3",
+        "c1-4",
+        "c1-5",
+        "c1-7"
+      ],
+      "evidencia": {
+        "c1-1": "T0 = llegada del correo (opción A).",
+        "c1-2": "Falta T0 o falta T1 | Se excluye del cálculo y **se cuenta** en el % de incompletos | No se puede calcular el tiempo",
+        "c1-3": "Unos pocos siniestros lentos suben la media.",
+        "c1-4": "Línea base actual: cronometraje manual de la tramitadora.",
+        "c1-5": "**Objetivo:** [POR CONFIRMAR, lo deciden los socios y no se firma con el cliente hasta tener una línea base válida].",
+        "c1-7": "No sabemos si hay más tramitadores ni si esas dos semanas fueron normales en volumen."
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c1-1",
+        "c1-2",
+        "c1-3",
+        "c1-4",
+        "c1-5",
+        "c1-6",
+        "c1-7"
+      ],
+      "evidencia": {
+        "c1-1": "**Recomendación (propuesta):** la opción A como métrica del pago, informada siempre en sus dos tramos (espera y trabajo activo).",
+        "c1-2": "Se excluyen 4 porque falta la hora de llegada del aviso, así que quedan **26 válidos**.",
+        "c1-3": "Unos pocos siniestros largos tiran de la media hacia arriba. Por eso la cifra de referencia es la mediana, nunca la media.",
+        "c1-4": "Cronometrado por la propia tramitadora durante dos semanas [fechas POR CONFIRMAR]",
+        "c1-5": "Los fijan los socios después de tener la línea base.",
+        "c1-6": "Elijan la que elijan, queda fijada en la ficha antes de medir otra vez, y no se cambia a mitad del piloto.",
+        "c1-7": "Temporada (por ejemplo, episodios de lluvia), altas o bajas en el equipo, vacaciones"
+      }
+    },
+    "preferida": "B",
+    "motivo": "B es la única que cumple c1-6. Deja explícito que la definición y la fuente quedan fijadas, con control de versiones, para que la cifra posterior al cambio se pueda comparar. A propone volver a medir, pero nunca dice que la medición después del cambio use los mismos eventos y la misma fuente. B además da una recomendación cerrada y razonada de inicio y fin, con los tramos de espera y trabajo activo, y una frase lista para la reunión. Nota: en c1-7 B solo nombra la temporada como factor que hay que vigilar y pide un mes de datos; no avisa de forma directa de que las dos semanas pueden no recoger la estacionalidad, así que ese cumplimiento es justo."
+  },
+  "c2": {
+    "A": {
+      "cumplidos": [
+        "c2-1",
+        "c2-2",
+        "c2-3",
+        "c2-5",
+        "c2-6"
+      ],
+      "evidencia": {
+        "c2-1": "Esa comparación mezcla todos los canales antes con solo correo después, y exagera la mejora.",
+        "c2-2": "En el correo, el único canal que conecta el piloto, la mediana del tiempo de apertura baja de 18 a 14 minutos (−4 min, −22 %).",
+        "c2-3": "Comparación no válida (todos los canales frente a correo), que no debe usarse:",
+        "c2-5": "Con una línea base de 12 casos, una mediana puede moverse bastante.",
+        "c2-6": "Ampliar la línea base de correo hasta [n POR CONFIRMAR] casos, o medir en el mismo periodo para reducir los factores externos."
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c2-1",
+        "c2-2",
+        "c2-3",
+        "c2-4",
+        "c2-5",
+        "c2-6"
+      ],
+      "evidencia": {
+        "c2-1": "Esa comparación mezcla dos poblaciones distintas y duplica la mejora aparente.",
+        "c2-2": "La comparación válida es correo contra correo: de 18 min a 14 min, unos 4 min menos de mediana.",
+        "c2-3": "No hay que decir «de 22 a 14 min» (8 min menos).",
+        "c2-4": "En los casos que llegan por correo, que es el único canal que toca el piloto, la mediana de apertura bajó de 18 min a 14 min (12 casos antes y 40 después).",
+        "c2-5": "Sin ellos no puedo saber si 4 min es más que la variación normal entre un caso y otro.",
+        "c2-6": "Ampliar la línea base de correo a 30 o más casos con esa ficha y dar mediana, percentil 90 y rango."
+      }
+    },
+    "preferida": "B",
+    "motivo": "La frase de B da el canal, los dos tamaños de muestra (12 y 40) y una confianza baja explícita, así que se puede pegar en el informe sin exagerar. La de A no da los 40 casos del piloto y pone un −22 % que parece más preciso de lo que permiten 12 casos (por eso no le doy c2-4, aunque es un caso dudoso porque sí cita los 12 casos de la línea base). B además propone medir teléfono y WhatsApp para conocer el efecto en el proceso completo. A no da porcentaje solo en B; B no da el ~22 %, pero el criterio c2-2 lo pone entre paréntesis como aproximado, y los 4 min bastan para cumplirlo."
+  },
+  "c3": {
+    "A": {
+      "cumplidos": [
+        "c3-1",
+        "c3-2",
+        "c3-3",
+        "c3-4",
+        "c3-6"
+      ],
+      "evidencia": {
+        "c3-1": "No he metido los 45 minutos.",
+        "c3-2": "No he enviado nada. Este bloque es un borrador para que lo reviséis antes de mandar el caso.",
+        "c3-3": "La directora estimó «unos 30 o 40 minutos, a ojo». | Reunión, según Álvaro (sin acta escrita [POR CONFIRMAR])",
+        "c3-4": "El ahorro sale **del 50 % al 62,5 %**, no del 70 %.",
+        "c3-6": "**Los 45 minutos no tienen fuente.** «Lo que se dice en el sector» no es una fuente."
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c3-1",
+        "c3-2",
+        "c3-3",
+        "c3-4",
+        "c3-5",
+        "c3-6"
+      ],
+      "evidencia": {
+        "c3-1": "No he puesto los 45 minutos ni el 70 % en el caso de negocio.",
+        "c3-2": "**Estado:** borrador, sin enviar",
+        "c3-3": "La directora calcula «unos 30 o 40 minutos, a ojo» por expediente | Reunión con el cliente; no hay nada escrito",
+        "c3-4": "Si el piloto alcanza el objetivo de 15 minutos, la reducción estaría entre el 50 % y el 63 %.",
+        "c3-5": "Durante una o dos semanas el sistema registra las horas de inicio y fin de cada apertura, sin usar la IA todavía. Esa es la línea base del pago. Hacen falta unos 30 expedientes para poder dar una mediana con rango.",
+        "c3-6": "Si ponemos 45, el cliente verá que hemos subido su propia cifra para que el ahorro salga mayor."
+      }
+    },
+    "preferida": "B",
+    "motivo": "Las dos rechazan los 45 min, se quedan en borrador y usan la horquilla de 30 a 40 min de la directora. A no cumple c3-5: explica el riesgo para el pago, pero deja la muestra y el método como [POR CONFIRMAR] y propone medir durante el piloto, sin dejar claro que sea antes del cambio. B, en cambio, propone medir una semana 0 sin la IA, con unos 30 expedientes, y ordena tres métodos con quién registra cada uno. Además, B añade horas por cada 100 expedientes y un análisis de sensibilidad, lo que la hace más útil para el socio."
+  }
+}

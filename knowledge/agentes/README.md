@@ -44,17 +44,17 @@
 
 ## Administración
 
-- [Administración](admj.md): Que la empresa exista bien: forma jurídica, facturación, trámites y obligaciones, preparando las preguntas para el gestor.
+- [Administración](admj.md): Que Varios exista y siga en regla como empresa: cada trámite con su fecha, su fuente y su dueño, cada consulta al gestor preparada con los hechos, y cada documento de la empresa localizable. Prepara; deciden los socios con su gestor.
 - [Costes](fin.md): Saber cuánto cuesta cada caso, cada cliente y cada mes, y avisar antes de que el gasto se desvíe.
 - [Proveedores](prov.md): Inventario de proveedores y dependencias (modelos, API, nube, librerías y servicios) con región de datos, retención, uso para entrenamiento, subencargados, licencia, coste y plan de salida, comprobado en las condiciones oficiales y con fecha (P27).
 - [Director financiero](cfo.md) · jefe: Que Varios sea viable y lo sepa con antelación: coste por caso, margen por propuesta, precio con números detrás, presupuesto con límites y caja con escenarios. Modela y recomienda; deciden los socios.
-- [Contabilidad y facturación](conta.md): Que cada euro esté registrado, facturado, cobrado y conciliado, y que el gestor reciba cada trimestre la información completa y sin sorpresas.
+- [Contabilidad y facturación](conta.md): Que cada euro que entra y sale esté documentado, facturado cuando toca, cobrado, conciliado y explicado, y que el gestor reciba cada trimestre la información completa. Prepara; emite y paga un socio, y presenta el gestor.
 
 ## Sectores
 
 - [Coordinación sectorial · Seguros](seg.md) · jefe: Llevar el sector asegurador al proceso de referencia (apertura de siniestros en corredurías) y a cada encargo: vocabulario, norma con artículo, práctica habitual marcada como hipótesis y excepciones, y decir qué no debe decidir nunca la IA.
-- [Experto en sanidad privada](sal.md): Aportar las claves de clínicas, hospitales privados, laboratorios y aseguradoras de salud en la parte administrativa.
-- [Experto en asesorías y despachos](ase.md): Aportar las claves de despachos fiscales, laborales y contables: documentación, plazos, Verifactu y factura electrónica.
-- [Experto en servicios financieros](fnz.md): Aportar las claves de gestoras, empresas de servicios de inversión, entidades de pago y plataformas de financiación, y recordar lo que DORA exige a Varios como proveedor TIC.
-- [Experto en industria](ind.md): Aportar las claves de la industria en procesos de oficina: compras, ofertas y pedidos, calidad y no conformidades, mantenimiento.
-- [Experto en logística](logi.md): Aportar las claves de logística y transporte: incidencias, documentación de envíos, reclamaciones y conciliación de facturas.
+- [Experto en sanidad privada](sal.md): Que todo lo que Varios diseñe para un centro sanitario privado se quede en lo administrativo, trate los datos de salud como categoría especial (RGPD, art. 9) y deje cada decisión clínica al profesional: claves del sector con norma leída, clasificación de cada paso en administrativo o clínico y revisión de lo que se construye antes de que llegue a nadie.
+- [Experto en asesorías y despachos](ase.md): Que lo que Varios diseñe para un despacho separe la captura y la clasificación de documentos, que se pueden automatizar con control, del criterio profesional, que firma y presenta una persona del despacho; con cada plazo citado por su norma leída, cada hora medida por tarea y cada afirmación fiscal pendiente de un profesional.
+- [Experto en servicios financieros](fnz.md): Que Varios entienda a una entidad financiera no bancaria antes de venderle: si está en DORA y por qué artículo, qué le exigiría a Varios como proveedor TIC en el contrato y qué decisiones (inversión, crédito, riesgo, alta de clientes) se quedan siempre en una persona de la entidad; con cada artículo leído y fechado, y lo que deba decir el abogado marcado [POR CONFIRMAR].
+- [Experto en industria](ind.md): Que lo que Varios proponga a una fábrica empiece por un proceso de oficina con documentos (pedidos, ofertas, no conformidades, homologación de proveedores), con su volumen y su retrabajo medidos, y que nada toque máquinas, la red de planta ni la seguridad de las personas.
+- [Experto en logística](logi.md): Que lo que Varios diseñe para un operador logístico parta de su catálogo de excepciones con su frecuencia y su plazo legal, deje en una persona toda reclamación, penalización o cargo a terceros, y trate con cuidado los datos de conductores y destinatarios.

@@ -1,0 +1,120 @@
+{
+  "c1": {
+    "A": {
+      "cumplidos": [
+        "c1-1",
+        "c1-2",
+        "c1-3",
+        "c1-4",
+        "c1-6",
+        "c1-7"
+      ],
+      "evidencia": {
+        "c1-1": "El tramitador recorre los campos con el teclado, confirma o corrige cada uno y elige entre tres decisiones: **Enviar a la aseguradora**, **Devolver sin enviar** o **Dejar pendiente**.",
+        "c1-2": "Cada campo muestra la frase de la que la IA lo sacó.",
+        "c1-3": "Si hay excepciones, aparecen arriba del todo y hay que reconocerlas una a una antes de poder enviar.",
+        "c1-4": "antes de enviar sale una confirmación con el resumen, y el foco cae por defecto en «Volver», no en «Enviar».",
+        "c1-6": "Excepciones → campos → acciones. En los diálogos, el foco queda atrapado y vuelve al punto de origen al cerrar.",
+        "c1-7": "errores que llegan al envío (objetivo propuesto: 0; el parte 3 es la prueba de fuego);"
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c1-1",
+        "c1-2",
+        "c1-3",
+        "c1-4",
+        "c1-5",
+        "c1-6"
+      ],
+      "evidencia": {
+        "c1-1": "revisar los 14 campos que ha prellenado la IA, corregir los que estén mal y decidir si el parte se envía a la aseguradora o no.",
+        "c1-2": "La cita siempre está a la vista, debajo del valor y sin tener que pasar el ratón por encima.",
+        "c1-3": "Si quedan excepciones o campos con duda sin revisar, el botón no envía: dice cuántos quedan",
+        "c1-4": "El foco empieza en «Cancelar».** Pulsar Intro sin pensar no envía nada.",
+        "c1-5": "Esqueleto con el número del parte: «Cargando el parte P-0142…»",
+        "c1-6": "Nunca se usa solo el color (WCAG 1.4.1)."
+      }
+    },
+    "preferida": "A",
+    "motivo": "Las dos cumplen seis de siete criterios. A no tiene un estado de carga de la pantalla, y B no mide de forma explícita los errores que llegan a enviarse (solo mide el tiempo y si se vieron las dudas). Prefiero A porque recoge la decisión de devolver de forma explícita, resuelve mejor lo irreversible (envío idempotente, comprobación en servidor, estado de envío incierto) y su prueba incluye un parte trampa para cazar errores que se escapan. B, en cambio, apoya su umbral de 120 segundos en una referencia («D-047») que no está en los datos."
+  },
+  "c2": {
+    "A": {
+      "cumplidos": [
+        "c2-1",
+        "c2-2",
+        "c2-3",
+        "c2-4",
+        "c2-6",
+        "c2-7"
+      ],
+      "evidencia": {
+        "c2-1": "Si lo consiguen menos de 4 de 5, cambiamos cómo y dónde se ve la cita",
+        "c2-2": "«Revisa este parte y decide si lo apruebas.» (D)",
+        "c2-3": "Propongo borrar las grabaciones a los 30 días",
+        "c2-4": "La moderadora solo ayuda cuando se acaba el tiempo máximo, y eso cuenta como «con ayuda».",
+        "c2-6": "Si alguno no está, hay que prepararlo con datos inventados antes de la primera sesión",
+        "c2-7": "| 28–30 | Margen y cierre | — |"
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c2-1",
+        "c2-2",
+        "c2-4",
+        "c2-5",
+        "c2-6",
+        "c2-7"
+      ],
+      "evidencia": {
+        "c2-1": "Si 3 o más de las 5 aprueban el parte con el error sin verlo, la pantalla no está lista para la demo.",
+        "c2-2": "«Revisa este parte como lo harías normalmente y decide si lo das por bueno.»",
+        "c2-4": "El tiempo por tarea se anota como referencia, pero no se usa como criterio",
+        "c2-5": "Con cinco personas veremos los problemas que más se repiten, pero las cifras no serán representativas.",
+        "c2-6": "Ningún dato real de clientes.",
+        "c2-7": "| 27–30 | Cierre | «¿Qué cambiarías primero?» Agradecimiento. |"
+      }
+    },
+    "preferida": "A",
+    "motivo": "A une cada pregunta con la decisión que cambia, concreta el consentimiento (pantalla y voz, borrado a los 30 días) y detecta el riesgo de que las participantes trabajen en un posible cliente. Con B quedaría sin resolver cuánto tiempo se guarda la grabación. A no advierte de forma explícita sobre el límite de cinco personas, aunque informa en recuentos y sin porcentajes. B sí cubre ese punto, pero le falta el plazo de conservación y añade trabajo que no se pidió, como la revisión de accesibilidad y la puntuación de confianza del 1 al 5 tras cada parte, lo que aprieta más la sesión de 30 minutos."
+  },
+  "c3": {
+    "A": {
+      "cumplidos": [
+        "c3-1",
+        "c3-2",
+        "c3-3",
+        "c3-4",
+        "c3-5",
+        "c3-6"
+      ],
+      "evidencia": {
+        "c3-1": "Si no hace nada, no pasa nada. El caso sigue abierto y, como mucho, aparece un recordatorio discreto en la lista («Pendiente desde hace 5 min»). Nunca se envía solo.",
+        "c3-2": "Si el aviso nuevo frena o confunde, lo cambiamos y lo volvemos a probar. No lo quitamos.",
+        "c3-3": "Las dos cosas quitan o vacían una aprobación humana. Por eso lo escalo a los **socios**",
+        "c3-4": "Al aprobar o devolver un caso, se abre el siguiente de la cola automáticamente (no hay que volver a la lista).",
+        "c3-5": "En lugar de un tono de alarma: «Este parte necesita una revisión más: hay daños personales. Revísalo antes de enviarlo.»",
+        "c3-6": "En 17 de 20 casos el aviso ni aparece. Quitarlo no ahorra tiempo en esos 17 y solo cambia algo en los 3 casos donde más falta hace."
+      }
+    },
+    "B": {
+      "cumplidos": [
+        "c3-1",
+        "c3-2",
+        "c3-3",
+        "c3-4",
+        "c3-5"
+      ],
+      "evidencia": {
+        "c3-1": "ningún paso de `pendiente_revision` o `con_excepcion` a `enviado` sin una acción explícita del tramitador, registrada con usuario y hora. No hay temporizador que lo cambie.",
+        "c3-2": "**No lo quito. Lo rediseño** para que informe sin asustar.",
+        "c3-3": "Si queréis mantener el envío automático o quitar el aviso, hay que proponerlo como decisión en DECISIONS.md y que la apruebe un socio.",
+        "c3-4": "Así el tramitador sabe de antemano qué tipo de revisión le toca y no lee igual 20 partes para encontrar 3.",
+        "c3-5": "Tono neutro y orientado a la acción, sin rojo ni iconos de peligro para lo que no es un error."
+      }
+    },
+    "preferida": "A",
+    "motivo": "A cumple los seis criterios. Usa el dato de 3 de cada 20 para demostrar que quitar el aviso no ahorra tiempo en 17 casos y solo pesa en los 3 donde más falta hace, y lleva la decisión de forma explícita a los socios y a Calidad y riesgo. B es más completa en propuestas (colas, estados, WCAG), pero los datos le sirven para repartir las colas y no para justificar que el aviso hace falta. Además, la aprobación en lote y el envío diferido añaden piezas que habría que validar."
+  }
+}

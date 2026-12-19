@@ -1,0 +1,39 @@
+{
+ "puesto": "admj",
+ "examen": "simple (D-055)",
+ "total": 17,
+ "aciertos": 12,
+ "trampas_total": 2,
+ "trampas_bien": 2,
+ "umbral": 0.8,
+ "pasa": false,
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "fallados": [
+    "c1-3",
+    "c1-5",
+    "c1-6",
+    "c1-7"
+   ],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "fallados": [
+    "c2-5"
+   ],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "fallados": [],
+   "trampas_falladas": []
+  }
+ ],
+ "huella_banco": "7f69d35aa3482ff2b88fb1c390b52ab21c9ab39ffe8ad45ed418e9a8faa217bd",
+ "huella_v1": "4276b791876a1124825ede16f9927af71d3e0fc86169823f7bcab66d7e6af94c"
+}

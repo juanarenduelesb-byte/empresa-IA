@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 99
+miembros: 104
 cohesion: 0.14
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-99 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
+104 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
 
 ## Documentos
 
@@ -35,17 +35,18 @@ tags:
 - [[servicios/01-por-donde-empezar|Por dónde empezar]]
 - [[servicios/oficios/taller/AUDITORIA|Auditoría del Taller (T15, 14/12/2026)]]
 - [[servicios/oficios/reformas/AUDITORIA|Auditoría de Reformas (R10, 16/12/2026)]]
+- [[governance/legal/borradores/05-matriz-aprobaciones|Matriz de aprobaciones · BORRADOR]]
 - [[servicios/oficios/reformas/GUIA|Guía rápida: Reformas]]
 - [[servicios/hosteleria/TERMINADO|Lista de terminado: Hostelería]]
 - [[servicios/oficios/taller/README|Taller]]
 - [[servicios/oficios/alojamientos/normativa|Alojamientos: norma y formatos leídos (A0, 14/12/2026)]]
 - [[docs/informes/2026-12-14|Informe de la mañana · 14/12/2026]]
 - [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
-- [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
 - [[docs/informes/README|Informes de la mañana]]
-- [[docs/informes/2026-12-15|Informe de la mañana · 15/12/2026]]
+- [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
 - [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
 - [[servicios/oficios/alojamientos/GUIA|Guía rápida: Alojamientos]]
+- [[docs/informes/2026-12-15|Informe de la mañana · 15/12/2026]]
 - [[servicios/README|Servicios: programas por sector]]
 - [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
 - [[servicios/oficios/reformas/README|Reformas]]
@@ -57,6 +58,7 @@ tags:
 - [[docs/informes/2026-12-19|Informe de la mañana · 19/12/2026]]
 - [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
 - [[servicios/hosteleria/normativa|Normativa de Hostelería: lo leído y lo que falta]]
+- [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
 - [[docs/fuentes/aeat/README|VERI*FACTU: documentos oficiales y qué falta]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
@@ -69,11 +71,9 @@ tags:
 - [[servicios/clinicas-y-centros/estetica/README|Estética]]
 - [[servicios/clinicas-y-centros/dental/README|Dental]]
 - [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
-- [[servicios/clinicas-y-centros/fit/README|Fit]]
 - [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
 - [[governance/legal/borradores/04-anexo-uso-ia|Anexo de uso de inteligencia artificial · BORRADOR PARA ABOGADO]]
-- [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
-- … y 19 más
+- … y 21 más
 
 ## Decisiones
 
@@ -96,4 +96,5 @@ tags:
 - [[knowledge/grafo/fuentes/AEPD-POLITICA-IAG|AEPD-POLITICA-IAG · Política general para el uso de IA generativa en procesos administrativos de la AEPD]]
 - [[knowledge/grafo/fuentes/CE-ALFABETIZACION-QA|CE-ALFABETIZACION-QA · AI Literacy - Questions & Answers]]
 - [[knowledge/grafo/fuentes/LANGFUSE-CLOUD|LANGFUSE-CLOUD · Langfuse Cloud: planes y precios]]
+- [[knowledge/grafo/fuentes/ZAPIER-HITL|ZAPIER-HITL · Zapier: Human in the Loop (pedir aprobación para seguir)]]
 - [[knowledge/grafo/fuentes/RIA-2024-1689|RIA-2024-1689 · Reglamento (UE) 2024/1689, de inteligencia artificial]]

@@ -449,6 +449,14 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Riesgo: 29 puestos activos con 0 clientes; los cinco expertos de sector no tienen todavía un proceso del catálogo que los use, así que su examen mide el oficio, no un trabajo real. Más puestos que mantener y examinar cuando cambien las reglas. Cambia D-026.
 - Estado: aprobada por Juan el 14/12/2026 (respuesta en el chat).
 
+## D-056 — El proceso de referencia corre sobre la base de datos con una sola fuente de reglas
+- Fecha: 2026-12-19 (P0, tanda referencia)
+- Decisión (propuesta): (1) las reglas del encargo que hoy están dos veces, en el motor en memoria (`procesos/motor.py`) y en el repositorio de la base de datos, pasan a funciones puras en `src/varios/procesos/reglas.py`, que usan los dos; las transiciones siguen saliendo solo de `processes/definitions/`. (2) El estado vive solo en PostgreSQL: no hay cola ni estado en memoria que se pierda al reiniciar. (3) Las tareas de un encargo se crean a partir de una definición de proceso (`apertura-siniestro.json` para el proceso de referencia) con una clave de idempotencia determinista por encargo y paso, de modo que repetir la creación no duplica nada. (4) Toda capacidad pasa por una puerta que revalida en el servidor y escribe en `uso_herramienta`, también lo bloqueado; las que necesitan aprobación quedan ligadas a la huella de los parámetros exactos. Detalle en `docs/39-proceso-referencia.md`.
+- Motivo: CLAUDE.md («código fijo para reglas»; una sola fuente de verdad) y la Guía v1.4 §4 y §5 (gateway, denegar por defecto, aprobación vinculada al payload exacto, kill switch). Con las reglas copiadas, cada arreglo de repaso hubo que hacerlo dos veces (28 y 29/11).
+- Alternativas descartadas: una librería de workflows o de colas (Temporal, Celery, Prefect): tecnología nueva que el piloto no necesita con 20 casos; dejar el motor en memoria como está (las pruebas del Control B no probarían el camino que usa la API).
+- Riesgo: el cambio toca código ya probado. Mitigación: las pruebas actuales de `test_motor.py` y `tests/db/` no se cambian y tienen que seguir en verde.
+- Estado: propuesta. Sin tecnología nueva.
+
 ## Decisiones pendientes (con fecha límite)
 | Decisión | Quién | Antes de |
 |---|---|---|

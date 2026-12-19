@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 1
-miembros: 95
+miembros: 93
 cohesion: 0.05
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 1 · claude/habilidades · CEO digital y Habilidades de los agentes
 
-95 nodos agrupados por el algoritmo de Louvain. Cohesión 0.05.
+93 nodos agrupados por el algoritmo de Louvain. Cohesión 0.05.
 
 ## Documentos
 
@@ -17,8 +17,8 @@ tags:
 - [[claude/habilidades/README|Habilidades de los agentes]]
 - [[knowledge/agentes/comj|Jefe comercial]]
 - [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
-- [[knowledge/agentes/exito|Éxito de cliente]]
 - [[knowledge/agentes/proj|Arquitecto de procesos]]
+- [[knowledge/agentes/exito|Éxito de cliente]]
 - [[knowledge/agentes/ceo|CEO digital]]
 - [[knowledge/agentes/pmo|Plan y seguimiento]]
 - [[knowledge/comercial/director-comercial|Director comercial]]
@@ -36,11 +36,11 @@ tags:
 - [[knowledge/plantillas/README|Plantillas]]
 - [[knowledge/comercial/prospeccion|Especialista en prospección]]
 - [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
-- [[processes/templates/proceso-cliente|<sector> · <proceso>]]
 - [[knowledge/glosario/README|Glosario]]
 - [[claude/habilidades/acta-reunion|Acta de reunión]]
 - [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
 - [[claude/habilidades/marca-varios|Voz y formato de Varios]]
+- [[processes/definitions/README|Definiciones ejecutables]]
 - [[claude/habilidades/decision-registro|Entrada de DECISIONS.md]]
 - [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
 - [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]

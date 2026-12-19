@@ -19,8 +19,8 @@ tags:
 - [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
 - [[knowledge/agentes/admj|Administración]]
 - [[knowledge/agentes/ase|Experto en asesorías y despachos]]
-- [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
 - [[knowledge/agentes/prop|Propuestas]]
+- [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
 - [[knowledge/agentes/seg|Coordinación sectorial · Seguros]]
 - [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
 - [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
@@ -40,6 +40,7 @@ tags:
 - [[knowledge/agentes/logi|Experto en logística]]
 - [[knowledge/agentes/ind|Experto en industria]]
 - [[knowledge/agentes/fnz|Experto en servicios financieros]]
+- [[processes/templates/proceso-cliente|<sector> · <proceso>]]
 - [[knowledge/administracion-finanzas/README|Administración y finanzas]]
 - [[claude/habilidades/business-case|Caso de negocio]]
 - [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
@@ -81,7 +82,6 @@ tags:
 
 - [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
 - [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
-- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
 - [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
 - [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
 

@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 12
-miembros: 19
-cohesion: 0.3
+miembros: 18
+cohesion: 0.31
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 12 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)
 
-19 nodos agrupados por el algoritmo de Louvain. Cohesión 0.3.
+18 nodos agrupados por el algoritmo de Louvain. Cohesión 0.31.
 
 ## Documentos
 

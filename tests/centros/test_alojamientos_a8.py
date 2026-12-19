@@ -152,13 +152,16 @@ def test_la_firma_tiene_que_ser_un_png(conn):
 
 
 def test_sin_firma_la_llegada_se_puede_comunicar_igual(conn):
-    # Decisión de A8 (pendiente de aprobación en docs/21): la falta de firma no frena el plazo del art. 6.3 b).
+    # Decisión de A8, aprobado por Juan, 19/12 (A12): la falta de firma cuenta en «Falta» pero no frena el plazo
+    # del art. 6.3 b).
     rid = _reserva(conn, viajeros=1)
     _viajero(conn, rid, ADULTA)
     ap.guardar_pago(conn, rid, {"tipo": "efectivo", "medio": "Efectivo", "titular": "Lucía García",
                                 "fecha": "2027-01-20"}, 1, MOMENTO)
     ap.registrar_llegada(conn, rid, 1, datetime(2027, 1, 20, 16, 0))
-    assert ap.faltan(conn, rid) == [] and len(af.pendientes(conn, rid)) == 1
+    assert len(af.pendientes(conn, rid)) == 1
+    assert [(f["campo"], f["inciso"]) for f in ap.faltan(conn, rid)] == [("firma", "art. 4.2")]
+    assert ap.avisos_llegada(conn, date(2027, 1, 20)) == []  # antes de la entrada no se avisa de la firma (A12)
     ap.apuntar_comunicado(conn, rid, 0, 1, momento=datetime(2027, 1, 20, 18, 0))
     assert af.hoy_pendientes(conn, date(2027, 1, 21)) == [{"reserva_id": rid, "numero": "RS-2027-1", "firmas": 1}]
 

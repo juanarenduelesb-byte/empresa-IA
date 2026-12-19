@@ -15,30 +15,13 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from itertools import count
 
+from . import reglas
 from .estados import MaquinaEstados, cargar
+from .reglas import RIESGOS, AprobacionInvalida, ClaveReutilizada, Identidad, TransicionInvalida
 
-RIESGOS = ("bajo", "medio", "alto", "critico")
-
-
-class TransicionInvalida(Exception):
-    pass
-
-
-class AprobacionInvalida(Exception):
-    pass
-
-
-class ClaveReutilizada(Exception):
-    """La clave de idempotencia ya se usó para otro cambio del mismo encargo (borrador IETF del Idempotency-Key, §2.7:
-    reusar la clave con otra petición es un error, `IETF-IDEMPOTENCY-KEY`; la API responde 422)."""
-
-
-@dataclass(frozen=True)
-class Identidad:
-    usuario: str
-    tenant: str
-    roles: frozenset[str] = frozenset()
-    persona: bool = True  # False para agentes y procesos
+# Las reglas viven en `reglas.py` (P1, D-056): este motor y el repositorio de la base de datos usan las mismas.
+__all__ = ["RIESGOS", "AprobacionInvalida", "ClaveReutilizada", "Encargo", "Evento", "Identidad", "Motor",
+           "TransicionInvalida"]
 
 
 @dataclass(frozen=True)
@@ -81,8 +64,7 @@ class Motor:
     # --- alta -------------------------------------------------------------
     def alta(self, quien: Identidad, titulo: str, riesgo: str = "bajo", **_ignorado: object) -> Encargo:
         """Crea un encargo. Cualquier 'tenant' en los datos se ignora a propósito."""
-        if riesgo not in RIESGOS:
-            raise ValueError(f"Riesgo desconocido: {riesgo}")
+        reglas.exigir_riesgo(riesgo)
         enc = Encargo(
             id=f"E-{len(self._encargos) + 1:04d}",
             tenant=quien.tenant,
@@ -118,29 +100,21 @@ class Motor:
             if previo != a:  # otra petición con la misma clave: no se pierde en silencio (repaso del 28/11)
                 raise ClaveReutilizada(f"La clave de idempotencia ya se usó para pasar a {previo}, no a {a}")
             return enc
-        if not motivo.strip():
-            raise TransicionInvalida("Toda transición necesita motivo")
-        if not self.maquina.permitida(enc.estado, a):
-            raise TransicionInvalida(f"{enc.estado} → {a} no está permitida")
+        reglas.exigir_motivo(motivo)
+        reglas.exigir_permitida(self.maquina, enc.estado, a)
         if enc.estado == "EN_QA" and a == "ENTREGADO" and not (enc.riesgo == "bajo" and enc.qa_conforme):
             raise TransicionInvalida("Entrega directa desde QA solo con riesgo bajo y QA conforme")
         if enc.estado == "PENDIENTE_APROBACION" and a == "ENTREGADO":
             raise AprobacionInvalida("Usa aprobar(): la entrega tras aprobación exige una persona")
         if enc.estado == "PENDIENTE_APROBACION" and a == "ESCALADO":
             raise TransicionInvalida("PENDIENTE_APROBACION → ESCALADO solo ocurre al caducar la aprobación (N3c)")
-        if enc.estado == "CERRADO" and not (quien.persona and "aprobador" in quien.roles):
-            # Guía v1.4 §4: CERRADO → REABIERTO «solo con motivo, autorización y nueva versión» (repaso del 28/11).
-            raise AprobacionInvalida("Reabrir un encargo cerrado necesita una persona con rol de aprobación")
-        if enc.estado == "ESCALADO" and not quien.persona:
-            # encargo.json: de ESCALADO sale «una persona identificada» que decide cómo seguir (repaso del 28/11).
-            raise AprobacionInvalida("De ESCALADO solo sale una persona que decide cómo seguir")
+        reglas.comprobar_salida(enc.estado, quien)
         if enc.estado == "PENDIENTE_APROBACION":
             # Guía v1.4 §4: también devolver a retrabajo o rechazar exige un aprobador autorizado.
             self._comprobar_aprobador(quien, enc)
         if a == "EN_QA":
             enc.qa_conforme = False
-        if a in ("RETRABAJO", "REABIERTO"):
-            # Guía v1.4 §4: reabrir es «con nueva versión»; una aprobación vieja nunca vale para lo que se rehaga.
+        if reglas.sube_version(a):
             enc.version_entregable += 1
         antes = enc.estado
         enc.estado = a
@@ -164,21 +138,14 @@ class Motor:
         self._comprobar_aprobador(quien, enc)
         if version != enc.version_entregable:
             raise AprobacionInvalida("La aprobación es de otra versión del entregable")
-        if not motivo.strip():
-            # La API lo exigía y el motor (la especificación) no (repaso del 29/11).
-            raise AprobacionInvalida("La decisión necesita motivo")
+        reglas.exigir_motivo_decision(motivo)
         enc.estado = "ENTREGADO"
         self._registrar(enc, quien, "aprobar", "PENDIENTE_APROBACION", "ENTREGADO", motivo)
         return enc
 
     @staticmethod
     def _comprobar_aprobador(quien: Identidad, enc: Encargo) -> None:
-        if not quien.persona:
-            raise AprobacionInvalida("Solo una persona puede aprobar")
-        if quien.usuario == enc.autor:
-            raise AprobacionInvalida("Nadie aprueba su propio trabajo")
-        if "aprobador" not in quien.roles:
-            raise AprobacionInvalida("Falta el rol de aprobación")
+        reglas.comprobar_aprobador(quien, (enc.autor,), "Nadie aprueba su propio trabajo")
 
     # --- auditoría --------------------------------------------------------
     def _registrar(self, enc, quien, accion, antes, despues, motivo, clave=None) -> Evento:

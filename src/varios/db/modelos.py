@@ -37,6 +37,9 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
+from varios.procesos.reglas import RIESGOS  # una sola lista con el motor (P1, D-056)
+from varios.procesos.reintentos import NO_REINTENTABLES, REINTENTABLES
+
 CONVENCION = {
     "ix": "ix_%(column_0_label)s",
     "uq": "uq_%(table_name)s_%(column_0_name)s",
@@ -50,9 +53,9 @@ ESTADOS_SOLICITUD = (
     "PENDIENTE_APROBACION", "ENTREGADO", "CERRADO", "BLOQUEADO", "ESCALADO", "RETRABAJO", "RECHAZADO",
     "CANCELADO", "REABIERTO",
 )
+TIPOS_ERROR = tuple(sorted(REINTENTABLES | NO_REINTENTABLES))  # P2
 ESTADOS_TAREA = ("queued", "running", "needs_approval", "succeeded", "blocked", "failed", "cancelled")
 ESTADOS_FICHA = ("raw", "draft", "validated", "approved", "deprecated", "disputed")
-RIESGOS = ("bajo", "medio", "alto", "critico")
 CLASIFICACIONES = ("publico", "interno", "confidencial", "datos_personales", "datos_salud")
 ESTADOS_DOCUMENTO = ("cuarentena", "aceptado", "rechazado")
 DECISIONES = ("pendiente", "aprobada", "rechazada", "caducada")  # caducada: sin decidir en plazo (N3c)
@@ -169,6 +172,9 @@ class Tarea(Base):
     __table_args__ = (
         CheckConstraint(_en("estado", ESTADOS_TAREA), name="estado"),
         CheckConstraint("intentos >= 0 AND intentos <= max_intentos", name="intentos"),
+        CheckConstraint("ultimo_error_tipo IS NULL OR " + _en("ultimo_error_tipo", TIPOS_ERROR),
+                        name="ultimo_error_tipo"),
+        CheckConstraint("length(ultimo_error) <= 500", name="ultimo_error_largo"),
         UniqueConstraint("cliente_id", "clave_idempotencia", name="uq_tarea_cliente_clave"),
         _mismo_cliente_unico("tarea"),
         _mismo_cliente("tarea", "solicitud_id", "solicitud"),
@@ -185,6 +191,10 @@ class Tarea(Base):
     max_intentos: Mapped[int] = mapped_column(Integer, default=3, server_default="3")
     clave_idempotencia: Mapped[str | None] = mapped_column(String(200))
     depende_de: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
+    # P2: el último fallo y cuándo toca el siguiente intento (clasificación de procesos/reintentos.py)
+    ultimo_error_tipo: Mapped[str | None] = mapped_column(String(20))
+    ultimo_error: Mapped[str | None] = mapped_column(Text)
+    proxima_ejecucion: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     creado_en: Mapped[datetime] = _creado()
     actualizado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
@@ -233,9 +243,18 @@ class Aprobacion(Base):
         Index("ix_aprobacion_pendiente_caduca", "cliente_id", "caduca_en",
               postgresql_where=text("decision = 'pendiente'")),
         CheckConstraint("aprobador_id IS NULL OR solicitada_por <> aprobador_id::text", name="no_autoaprobacion"),
+        # P4: la de una capacidad va ligada a su tarea y a la huella de los parámetros exactos (Guía v1.4 §5).
+        CheckConstraint("(tarea_id IS NULL AND capacidad IS NULL AND huella_parametros IS NULL AND usada_en IS NULL) "
+                        "OR (tarea_id IS NOT NULL AND capacidad IS NOT NULL AND length(huella_parametros) = 64)",
+                        name="de_capacidad"),
+        CheckConstraint("usada_en IS NULL OR decision = 'aprobada'", name="usada_si_aprobada"),
+        # Una tarea espera, como mucho, una aprobación a la vez.
+        Index("uq_aprobacion_tarea_pendiente", "cliente_id", "tarea_id", unique=True,
+              postgresql_where=text("decision = 'pendiente' AND tarea_id IS NOT NULL")),
         _mismo_cliente_unico("aprobacion"),
         _mismo_cliente("aprobacion", "solicitud_id", "solicitud"),
         _mismo_cliente("aprobacion", "aprobador_id", "usuario"),
+        _mismo_cliente("aprobacion", "tarea_id", "tarea"),
     )
     id: Mapped[uuid.UUID] = _id()
     cliente_id: Mapped[uuid.UUID] = _cliente()
@@ -249,6 +268,23 @@ class Aprobacion(Base):
     creado_en: Mapped[datetime] = _creado()
     decidida_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     caduca_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # P4: solo en las aprobaciones de una capacidad. `usada_en`: cuándo se ejecutó con ella (una sola vez).
+    tarea_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("tarea.id", ondelete="CASCADE"))
+    capacidad: Mapped[str | None] = mapped_column(String(100))
+    huella_parametros: Mapped[str | None] = mapped_column(String(64))
+    usada_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class PermisoCapacidad(Base):
+    """Capacidad que el cliente tiene permitida (P3). Lo que no está, la puerta lo deniega. La aplicación solo lee."""
+
+    __tablename__ = "permiso_capacidad"
+    __table_args__ = (UniqueConstraint("cliente_id", "capacidad", name="uq_permiso_capacidad_cliente_capacidad"),)
+    id: Mapped[uuid.UUID] = _id()
+    cliente_id: Mapped[uuid.UUID] = _cliente()
+    capacidad: Mapped[str] = mapped_column(String(100))
+    activo: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    creado_en: Mapped[datetime] = _creado()
 
 
 class Poliza(Base):
@@ -330,7 +366,36 @@ class UsoHerramienta(Base):
     requiere_aprobacion: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     aprobacion_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("aprobacion.id", ondelete="SET NULL"))
     resultado: Mapped[str] = mapped_column(String(12))
+    # P4: lo que devolvió (para repetir sin volver a ejecutar) y la huella de los parámetros sin redactar.
+    salida: Mapped[dict | None] = mapped_column(JSON)
+    huella_parametros: Mapped[str | None] = mapped_column(String(64))
     creado_en: Mapped[datetime] = _creado()
+
+
+class Parada(Base):
+    """Botón de parada (P4, S6b): mientras está puesta, la puerta bloquea todo lo del cliente (o solo una capacidad) y
+    no se crean tareas nuevas. Solo la pone y la quita una persona con rol de aprobación. No se borra: queda el
+    historial; la aplicación solo puede escribir las columnas de quitarla (migración 0010)."""
+
+    __tablename__ = "parada"
+    __table_args__ = (
+        CheckConstraint("length(btrim(motivo)) > 0", name="motivo"),
+        CheckConstraint("(quitada_en IS NULL AND quitada_por IS NULL) "
+                        "OR (quitada_en IS NOT NULL AND quitada_por IS NOT NULL AND length(btrim(motivo_quitar)) > 0)",
+                        name="quitada"),
+        # Una sola parada puesta por cliente y capacidad (la de todo el cliente tiene la capacidad a NULL).
+        Index("uq_parada_puesta", "cliente_id", "capacidad", unique=True, postgresql_nulls_not_distinct=True,
+              postgresql_where=text("quitada_en IS NULL")),
+    )
+    id: Mapped[uuid.UUID] = _id()
+    cliente_id: Mapped[uuid.UUID] = _cliente()
+    capacidad: Mapped[str | None] = mapped_column(String(100))  # NULL: todo el cliente
+    motivo: Mapped[str] = mapped_column(Text)
+    puesta_por: Mapped[str] = mapped_column(String(200))
+    puesta_en: Mapped[datetime] = _creado()
+    quitada_por: Mapped[str | None] = mapped_column(String(200))
+    quitada_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    motivo_quitar: Mapped[str | None] = mapped_column(Text)
 
 
 # ----------------------------- Conocimiento (cerebro) -----------------------------
@@ -392,6 +457,6 @@ class FichaFuente(Base):
 
 TABLAS_DE_CLIENTE = (
     "usuario", "solicitud", "plan", "tarea", "documento", "aprobacion", "evento_auditoria",
-    "ejecucion_modelo", "uso_herramienta",
+    "ejecucion_modelo", "uso_herramienta", "permiso_capacidad", "parada",
 )
 TABLAS_DE_CONOCIMIENTO = ("fuente", "ficha_conocimiento", "ficha_fuente")

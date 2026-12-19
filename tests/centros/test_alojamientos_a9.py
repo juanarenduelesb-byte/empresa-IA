@@ -51,10 +51,12 @@ def test_el_dueno_ve_llegadas_salidas_partes_firmas_e_importes(api):
     assert t["rol"] == "dueno" and t["con_huespedes"] and t["con_importes"]
     # La demo: en el Ático sale una y llega otra hoy; la de hoy trae el parte completo sin firmar (art. 4.2).
     atico = next(x for x in t["llegadas"] if x["unidad"] == "Ático")
-    assert atico["faltan"] == 0 and atico["firmas_pendientes"] == 1 and atico["titular"] and atico["numero"]
+    # Aprobado por Juan, 19/12 (A12): la firma que falta cuenta en «Falta» (antes, faltan == 0).
+    assert atico["faltan"] == 1 and atico["primera_falta"]["inciso"] == "art. 4.2"
+    assert atico["firmas_pendientes"] == 1 and atico["titular"] and atico["numero"]
     assert atico["llegada_apuntada"] is False and atico["unidad_estado"] == "ocupada"  # el de antes sale a las 11:00
     # Una llegada con el parte incompleto dice cuántos datos faltan y el primero con su inciso del anexo I.
-    incompleta = next(x for x in t["llegadas"] if x["faltan"])
+    incompleta = next(x for x in t["llegadas"] if x["faltan"] and x["unidad"] != "Ático")
     assert incompleta["primera_falta"]["inciso"].startswith(("A.", "B."))
     assert {x["unidad"] for x in t["salidas"]} >= {"Ático"}
     assert all(x["limpieza"] and "persona" in x["limpieza"] and "factura" in x for x in t["salidas"])

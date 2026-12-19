@@ -1,0 +1,134 @@
+{
+  "id": "apertura-siniestro",
+  "version": "0.1.0",
+  "estado": "draft",
+  "dueno": "ceo-digital",
+  "proposito": "Proceso de referencia (D-011): apertura de un siniestro en la correduría inventada Atalaya, con datos inventados. Pasos del Control B de docs/10; el trabajo de cada paso llega en S7 y S8 (docs/39)",
+  "disparador": "Mensaje del cliente con un siniestro, recibido como documento en cuarentena (P07)",
+  "objeto_estado": "encargo",
+  "tareas": [
+    {
+      "id": "leer",
+      "proceso": "P07",
+      "tipo": "sistema",
+      "responsable_logico": "ceo-digital",
+      "timeout_s": 60,
+      "max_intentos": 3,
+      "reintentar_solo": [
+        "transitorio"
+      ],
+      "criterio_aceptacion": "Mensaje guardado como documento con huella, en cuarentena y marcado como contenido no confiable (Guía v1.4 §5.1)",
+      "capacidades": [
+        "documento.leer"
+      ]
+    },
+    {
+      "id": "extraer",
+      "proceso": "P08",
+      "tipo": "ia",
+      "responsable_logico": "ceo-digital",
+      "timeout_s": 120,
+      "max_intentos": 2,
+      "reintentar_solo": [
+        "transitorio",
+        "dependencia_externa"
+      ],
+      "criterio_aceptacion": "Hechos validados contra el esquema de apertura (seguros/apertura.py, Hechos); lo que no consta queda como desconocido, nunca inventado",
+      "capacidades": [
+        "modelo.extraer_hechos"
+      ]
+    },
+    {
+      "id": "reglas",
+      "proceso": "P08",
+      "tipo": "regla",
+      "responsable_logico": "ceo-digital",
+      "timeout_s": 30,
+      "max_intentos": 1,
+      "reintentar_solo": [],
+      "criterio_aceptacion": "Excepciones y acción calculadas con código fijo y dominio.json; daños personales desviados a una persona sin guardar datos de salud (D-024)",
+      "capacidades": []
+    },
+    {
+      "id": "revisar",
+      "proceso": "P10",
+      "tipo": "humano",
+      "responsable_logico": "tramitador",
+      "timeout_s": 86400,
+      "max_intentos": 1,
+      "reintentar_solo": [],
+      "criterio_aceptacion": "Una persona del cliente revisa los hechos y la acción propuesta y la acepta, la corrige o la devuelve",
+      "capacidades": []
+    },
+    {
+      "id": "abrir",
+      "proceso": "P21",
+      "tipo": "sistema",
+      "responsable_logico": "ceo-digital",
+      "timeout_s": 120,
+      "max_intentos": 3,
+      "reintentar_solo": [
+        "transitorio",
+        "dependencia_externa"
+      ],
+      "criterio_aceptacion": "Parte abierto en la aseguradora SIMULADA a través de la puerta de herramientas, con aprobación ligada a los parámetros exactos y una sola vez (idempotencia)",
+      "aprobacion": {
+        "si_riesgo": [
+          "bajo",
+          "medio",
+          "alto",
+          "critico"
+        ],
+        "rol": "aprobador"
+      },
+      "capacidades": [
+        "aseguradora.abrir_parte"
+      ]
+    },
+    {
+      "id": "registrar",
+      "proceso": "P11",
+      "tipo": "sistema",
+      "responsable_logico": "ceo-digital",
+      "timeout_s": 60,
+      "max_intentos": 3,
+      "reintentar_solo": [
+        "transitorio"
+      ],
+      "criterio_aceptacion": "Siniestro anotado en el registro de la correduría (RD 287/2021, art. 14) con el número simulado y auditoría completa",
+      "capacidades": []
+    }
+  ],
+  "flujo": [
+    [
+      "leer",
+      "extraer"
+    ],
+    [
+      "extraer",
+      "reglas"
+    ],
+    [
+      "reglas",
+      "revisar"
+    ],
+    [
+      "revisar",
+      "abrir"
+    ],
+    [
+      "abrir",
+      "registrar"
+    ]
+  ],
+  "errores": {
+    "no_reintentar": [
+      "autorizacion",
+      "seguridad",
+      "politica",
+      "permanente"
+    ],
+    "agotados": "La tarea queda bloqueada y el encargo pasa a ESCALADO, del que solo sale una persona"
+  },
+  "compensacion": "La apertura es simulada: no hay acción externa que deshacer. Cuando sea real, abrir un parte es irreversible y por eso pide aprobación siempre"
+}

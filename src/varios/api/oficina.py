@@ -139,6 +139,15 @@ class PeticionAprobacion(Entrada):
     motivo: str = ""
 
 
+class NuevaParada(Entrada):
+    motivo: str = Field(min_length=1, max_length=500)
+    capacidad: str | None = Field(default=None, max_length=100)  # sin capacidad: todo el cliente
+
+
+class QuitarParada(Entrada):
+    motivo: str = Field(min_length=1, max_length=500)
+
+
 class Posposicion(Entrada):
     hasta: AwareDatetime
     motivo: str = Field(default="", max_length=500)
@@ -184,7 +193,10 @@ def _cambio(ev, nombres) -> dict | None:
 
 def _tarea(t, cambios=None, nombres=None) -> dict:
     d = {"id": str(t.id), "encargo_id": str(t.solicitud_id), "titulo": t.titulo, "responsable": t.responsable,
-         "estado": t.estado, "clave_idempotencia": t.clave_idempotencia}
+         "estado": t.estado, "clave_idempotencia": t.clave_idempotencia,
+         "plan_id": str(t.plan_id) if t.plan_id else None, "depende_de": list(t.depende_de or []),
+         "intentos": t.intentos, "max_intentos": t.max_intentos, "ultimo_error_tipo": t.ultimo_error_tipo,
+         "proxima_ejecucion": _iso(t.proxima_ejecucion)}
     if cambios is not None:
         d["ultimo_cambio"] = _cambio(cambios.get(f"tarea:{t.id}"), nombres)
     return d
@@ -194,7 +206,16 @@ def _aprobacion(a) -> dict:
     return {"id": str(a.id), "encargo_id": str(a.solicitud_id), "objeto": a.objeto, "version": a.version,
             "solicitada_por": a.solicitada_por, "aprobador_id": str(a.aprobador_id) if a.aprobador_id else None,
             "decision": a.decision, "motivo": a.motivo, "creado_en": _iso(a.creado_en),
-            "caduca_en": _iso(a.caduca_en), "decidida_en": _iso(a.decidida_en)}
+            "caduca_en": _iso(a.caduca_en), "decidida_en": _iso(a.decidida_en),
+            # P4: las de una capacidad van ligadas a su tarea y a la huella de los parámetros exactos
+            "tarea_id": str(a.tarea_id) if a.tarea_id else None, "capacidad": a.capacidad,
+            "huella_parametros": a.huella_parametros, "usada_en": _iso(a.usada_en)}
+
+
+def _parada(p) -> dict:
+    return {"id": str(p.id), "capacidad": p.capacidad, "motivo": p.motivo, "puesta_por": p.puesta_por,
+            "puesta_en": _iso(p.puesta_en), "quitada_por": p.quitada_por, "quitada_en": _iso(p.quitada_en),
+            "motivo_quitar": p.motivo_quitar}
 
 
 @router.get("/definiciones/encargo")
@@ -258,6 +279,16 @@ def crear_tarea(encargo_id: uuid.UUID, datos: TareaNueva, ctx: Ctx) -> dict:
         return _tarea(t)
 
 
+@router.post("/encargos/{encargo_id}/plan")
+def crear_plan(encargo_id: uuid.UUID, ctx: Ctx) -> dict:
+    """P1: plan del proceso de referencia (apertura-siniestro) con una tarea por paso. Repetirlo no duplica nada.
+    La definición no llega en la petición: la elige el servidor."""
+    with ctx.abrir() as repo:
+        plan, tareas = repo.crear_plan(encargo_id)
+        return {"id": str(plan.id), "encargo_id": str(plan.solicitud_id), "definicion": plan.contenido["definicion"],
+                "version": plan.contenido["version"], "tareas": [_tarea(t) for t in tareas]}
+
+
 @router.get("/encargos/{encargo_id}/tareas")
 def listar_tareas(encargo_id: uuid.UUID, ctx: Ctx) -> list[dict]:
     with ctx.abrir() as repo:
@@ -281,6 +312,26 @@ def decidir(aprobacion_id: uuid.UUID, datos: Decision, ctx: Ctx) -> dict:
     with ctx.abrir() as repo:
         return _aprobacion(repo.decidir_aprobacion(aprobacion_id, datos.decision == "aprobada", datos.motivo,
                                                      datos.si_rechaza))
+
+
+@router.get("/paradas")
+def listar_paradas(ctx: Ctx) -> list[dict]:
+    """Las paradas del cliente de la identidad, puestas y quitadas (P4)."""
+    with ctx.abrir() as repo:
+        return [_parada(p) for p in repo.paradas()]
+
+
+@router.post("/paradas", status_code=201)
+def poner_parada(datos: NuevaParada, ctx: Ctx) -> dict:
+    """Botón de parada (P4): solo una persona con rol de aprobación; para lo de su cliente y nada más."""
+    with ctx.abrir() as repo:
+        return _parada(repo.poner_parada(datos.motivo, datos.capacidad))
+
+
+@router.post("/paradas/{parada_id}/quitar")
+def quitar_parada(parada_id: uuid.UUID, datos: QuitarParada, ctx: Ctx) -> dict:
+    with ctx.abrir() as repo:
+        return _parada(repo.quitar_parada(parada_id, datos.motivo))
 
 
 @router.get("/encargos/{encargo_id}/auditoria")

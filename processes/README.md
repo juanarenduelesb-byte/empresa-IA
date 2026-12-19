@@ -10,6 +10,7 @@ Hay dos tipos de proceso. No hay que confundirlos.
 ## Carpetas
 - [`catalog/`](catalog/README.md): fichas P01–P38 con 20 apartados y diagrama. Generadas por `tools/org_gen.py`.
 - [`definitions/`](definitions/README.md): definiciones ejecutables (JSON) que valida el motor.
+- [`capacidades.json`](capacidades.json): catálogo de capacidades (herramientas) que pasan por la puerta, todas simuladas en el piloto (P3, [docs/39](../docs/39-proceso-referencia.md)).
 - [`diagrams/`](diagrams/ciclo-encargo.md): ciclo completo de un encargo y dependencias.
 - [`templates/`](templates/proceso-cliente.md): plantilla de proceso de cliente.
 - [`tests/`](tests/README.md): plan de pruebas por proceso.

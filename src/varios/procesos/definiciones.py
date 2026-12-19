@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from .capacidades import catalogo
 from .estados import DEFINICIONES, RAIZ
 from .motor import RIESGOS
 from .reintentos import REINTENTABLES
@@ -51,6 +52,10 @@ def validar(defn: dict, procesos: set[str]) -> list[str]:
             errores.append(f"{tid}: reintentar_solo solo admite {sorted(REINTENTABLES)}, no {otros}")
         if not t.get("criterio_aceptacion"):
             errores.append(f"{tid}: falta criterio de aceptación")
+        caps = t.get("capacidades", [])
+        if not isinstance(caps, list) or set(caps) - set(catalogo()):
+            # P3: un paso solo puede pedir capacidades del catálogo (processes/capacidades.json)
+            errores.append(f"{tid}: capacidades fuera del catálogo: {caps}")
         aprob = t.get("aprobacion")
         if aprob is not None and not aprob.get("rol"):
             errores.append(f"{tid}: aprobación sin rol")
@@ -80,3 +85,26 @@ def validar(defn: dict, procesos: set[str]) -> list[str]:
 def validar_archivo(nombre: str = "ciclo-encargo", carpeta: Path = DEFINICIONES) -> list[str]:
     defn = json.loads((carpeta / f"{nombre}.json").read_text(encoding="utf-8"))
     return validar(defn, procesos_catalogo())
+
+
+class DefinicionNoValida(ValueError):
+    pass
+
+
+# Definiciones de las que se puede crear un plan (P1). Lista cerrada: el nombre nunca llega de fuera hasta un archivo.
+PLANIFICABLES = frozenset({"apertura-siniestro"})
+
+
+def cargar_definicion(nombre: str, carpeta: Path = DEFINICIONES) -> dict:
+    """Carga una definición planificable y la valida; si no es válida, no se usa (P34)."""
+    if nombre not in PLANIFICABLES:
+        raise DefinicionNoValida(f"No hay plan para la definición {nombre!r}")
+    defn = json.loads((carpeta / f"{nombre}.json").read_text(encoding="utf-8"))
+    errores = validar(defn, procesos_catalogo())
+    if errores:
+        raise DefinicionNoValida(f"{nombre}: {'; '.join(errores)}")
+    return defn
+
+
+def predecesores(defn: dict, paso: str) -> list[str]:
+    return [de for de, a in defn.get("flujo", []) if a == paso]

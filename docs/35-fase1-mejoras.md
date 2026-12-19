@@ -144,7 +144,7 @@ Juan aprobó la propuesta de [docs/36](36-examen-puestos.md): 18 puestos activad
 - [x] W1 · Retoque de `admj` y `sal` (1 tanda).
 - [x] W2 · Retoque de `ase`, `fnz` e `ind` (1 tanda).
 - [x] W3 · Repetición simple de los cinco (depende de W1 y W2): nota en sus versiones retocadas y apartado en docs/36 con antes y después.
-- [ ] W5 · Segundo retoque de `sal` (pedido por Juan el 19/12; 1 tanda): solo lo que la repetición de W3 encontró en su `correccion-repeticion.json` (c2-3 producto sanitario a Legal, c3-4 aviso a Seguridad, c3-5 estructura del Excel, c2-6), sin leer `casos.json` ni `casos-simple.json`; versión 4 propuesta y repetición simple de `sal` (generar, corregir y nota en la versión 4), diciendo que no es ciega. Sin activar.
+- [~] (en curso, 19/12 20:16) W5 · Segundo retoque de `sal` (pedido por Juan el 19/12; 1 tanda): solo lo que la repetición de W3 encontró en su `correccion-repeticion.json` (c2-3 producto sanitario a Legal, c3-4 aviso a Seguridad, c3-5 estructura del Excel, c2-6), sin leer `casos.json` ni `casos-simple.json`; versión 4 propuesta y repetición simple de `sal` (generar, corregir y nota en la versión 4), diciendo que no es ciega. Sin activar.
 - [ ] W4 · Preparar la fusión con `main` (depende de W3 y W5): fusiona `origin/main` en la rama, regenera, `comprobar.sh` en verde y abre una propuesta (pull request) de `fase-1-mejoras` a `main` con el resumen de la fase 1. **No la fusiones**: se queda abierta para Juan.
 
 ## Registro

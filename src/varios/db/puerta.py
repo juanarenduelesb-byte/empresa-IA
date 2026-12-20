@@ -229,7 +229,9 @@ class Puerta:
         capacidad = str(capacidad)[:100]
         uso = UsoHerramienta(cliente_id=self.repo.cliente_id, tarea_id=tarea.id if tarea is not None else None,
                              herramienta=capacidad, parametros=redactar(cap, parametros),
-                             autorizado=resultado in ("ok", "error", "pendiente"),
+                             # Repaso del 20/12: «pendiente» no está autorizado (espera a una persona); antes
+                             # contaba como autorizado y quien sumara los usos autorizados contaba de más.
+                             autorizado=resultado in ("ok", "error"),
                              requiere_aprobacion=bool(cap and cap.get("requiere_aprobacion")), resultado=resultado,
                              aprobacion_id=aprobacion_id, huella_parametros=huella,
                              salida=salida if aprobacion_id is not None and resultado == "ok" else None)

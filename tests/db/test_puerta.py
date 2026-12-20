@@ -225,3 +225,20 @@ def test_lo_pendiente_de_aprobacion_no_cuenta_como_autorizado(motor_app, permiso
     assert _usar(motor_app, ca, ua, tid, "aseguradora.abrir_parte", PARTE).resultado == "pendiente"
     [u] = _usos(motor_app, ca)
     assert (u["resultado"], u["autorizado"]) == ("pendiente", False)
+
+
+def test_si_la_definicion_cambio_despues_del_plan_no_se_usa_ninguna_capacidad(motor_app, permisos, monkeypatch):
+    """La puerta leía la definición vigente: un paso que pasara a pedir otra capacidad la habría dejado usar en un plan
+    creado con la versión anterior."""
+    import varios.db.puerta as puerta
+
+    ca, ua = permisos["A"]
+    tid = _tarea(motor_app, ca, ua, "leer")
+    original = puerta.cargar_definicion
+    monkeypatch.setattr(puerta, "cargar_definicion", lambda n: {**original(n), "version": "9.9.9-inventada"})
+    llamadas = []
+    uso = _usar(motor_app, ca, ua, tid, "documento.leer", {"documento_id": DOC},
+                implementaciones={"documento.leer": lambda p: llamadas.append(p) or {}})
+    assert uso.resultado == "bloqueado" and "definición del proceso cambió" in uso.motivo and llamadas == []
+    [u] = _usos(motor_app, ca)
+    assert (u["autorizado"], u["resultado"]) == (False, "bloqueado")

@@ -96,9 +96,16 @@ class Puerta:
         cap = catalogo().get(capacidad)
         tarea = None
         try:
+            # Repaso del 20/12: un identificador que no es UUID hacía fallar la consulta y se deshacía la transacción
+            # sin dejar el intento escrito. Ahora es «Tarea no encontrada», como la de otro cliente.
+            tarea_id = uuid.UUID(str(tarea_id))
+        except ValueError:
+            tarea_id = None
+        try:
             # Primero el bloqueo y después las comprobaciones (repaso P5): si no, entre mirar y ejecutar otra
             # transacción podía parar el cliente, bloquear la tarea o pasar el encargo a QA, y se ejecutaba igual.
-            _, tarea = self.repo.bloquear_tarea(tarea_id)
+            if tarea_id is not None:
+                _, tarea = self.repo.bloquear_tarea(tarea_id)
         except NoEncontrado:
             pass
         self.repo.cerrojo_parada()

@@ -206,3 +206,22 @@ def test_una_tarea_suelta_no_tiene_capacidades(motor_app, permisos):
     uso = _usar(motor_app, ca, ua, tid, "documento.leer", {"documento_id": DOC})
     assert uso.resultado == "bloqueado" and "no es de un plan" in uso.motivo
 
+
+
+# --- Repaso del 20/12: puntos que el repaso de las 21:45 dejó «para P5» y P5 no recogió -------------------------------
+
+def test_un_identificador_que_no_es_uuid_se_bloquea_y_queda_escrito(motor_app, permisos):
+    """Antes la consulta fallaba, la transacción se deshacía y el intento no quedaba en ningún sitio."""
+    ca, ua = permisos["A"]
+    uso = _usar(motor_app, ca, ua, "no-es-un-uuid", "documento.leer", {"documento_id": DOC})
+    assert uso.resultado == "bloqueado" and uso.motivo == "Tarea no encontrada"
+    [u] = _usos(motor_app, ca)
+    assert (u["tarea_id"], u["autorizado"], u["resultado"]) == (None, False, "bloqueado")
+
+
+def test_lo_pendiente_de_aprobacion_no_cuenta_como_autorizado(motor_app, permisos):
+    ca, ua = permisos["A"]
+    tid = _tarea(motor_app, ca, ua, "abrir")
+    assert _usar(motor_app, ca, ua, tid, "aseguradora.abrir_parte", PARTE).resultado == "pendiente"
+    [u] = _usos(motor_app, ca)
+    assert (u["resultado"], u["autorizado"]) == ("pendiente", False)

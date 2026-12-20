@@ -26,8 +26,8 @@ tags:
 - [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
 - [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
 - [[claude/habilidades/coste-unitario|Coste unitario]]
-- [[processes/runbooks/coste-anomalo|Coste anómalo]]
 - [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
+- [[processes/runbooks/coste-anomalo|Coste anómalo]]
 
 ## Procesos
 

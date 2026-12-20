@@ -12,7 +12,13 @@ from sqlalchemy.orm import Session
 from varios.config import ajustes
 from varios.procesos import reglas
 from varios.procesos.capacidades import catalogo
-from varios.procesos.definiciones import cambio_desde_el_plan, cargar_definicion, huella_definicion, predecesores
+from varios.procesos.definiciones import (
+    DefinicionNoValida,
+    cambio_desde_el_plan,
+    cargar_definicion,
+    huella_definicion,
+    predecesores,
+)
 from varios.procesos.estados import cargar, cargar_objeto
 from varios.procesos.reglas import AprobacionInvalida, ClaveReutilizada, Identidad, TransicionInvalida
 from varios.procesos.reintentos import NO_REINTENTABLES, ErrorClasificado, espera
@@ -308,16 +314,22 @@ class Repositorio:
             # Repaso del 19/12: como en mover_tarea. Si no, un fallo escalaba un encargo pendiente de aprobación
             # (PENDIENTE_APROBACION → ESCALADO es solo de la caducidad) y dejaba la aprobación colgando.
             raise TransicionInvalida(f"Un encargo en {sol.estado} no admite cambios en sus tareas")
-        paso = self.paso_de(t)
+        try:
+            paso, aviso = self.paso_de(t), None
+        except (DefinicionNoValida, OSError, KeyError) as e:
+            # Repaso del 20/12 (03:25): como en la puerta. Con la definición vigente y no la del plan, un cambio
+            # posterior cambiaba qué se reintenta; y si no cargaba, la excepción salía y el fallo no quedaba guardado.
+            paso, aviso = None, str(e)[:200]
         # Repaso del 19/12: además de P22, el paso dice qué reintenta (`reintentar_solo` de la definición).
-        no_se_reintenta = error.tipo in NO_REINTENTABLES or (paso is not None and
-                                                              error.tipo not in paso.get("reintentar_solo", []))
+        no_se_reintenta = aviso is not None or error.tipo in NO_REINTENTABLES or (
+            paso is not None and error.tipo not in paso.get("reintentar_solo", []))
         if t.intentos < t.max_intentos:  # repaso del 19/12: nunca pasa del máximo (la base lo rechazaría y se perdería)
             t.intentos += 1
         t.ultimo_error_tipo = error.tipo
         t.ultimo_error = str(error)[:LARGO_ERROR]
         para = no_se_reintenta or t.intentos >= t.max_intentos
-        motivo = (f"{'No se reintenta' if no_se_reintenta else 'Intentos agotados'} "
+        causa = f"No se reintenta: {aviso}" if aviso else "No se reintenta" if no_se_reintenta else "Intentos agotados"
+        motivo = (f"{causa} "
                   f"({error.tipo}, {t.intentos} de {t.max_intentos}): una persona decide") if para else (
                   f"Fallo {error.tipo}, intento {t.intentos} de {t.max_intentos}: se reintenta")
         if para:
@@ -335,13 +347,18 @@ class Repositorio:
         return t
 
     def paso_de(self, t: Tarea) -> dict | None:
-        """El paso de la definición del plan al que pertenece la tarea (None si no es de un plan)."""
+        """El paso de la definición del plan al que pertenece la tarea (None si no es de un plan).
+
+        Lanza DefinicionNoValida si la definición del plan ya no carga o cambió después de crearlo (repaso del 20/12):
+        las reglas de un plan son las de su definición, no las de una posterior."""
         if t.plan_id is None or not (t.clave_idempotencia or "").startswith(PREFIJO_PLAN):
             return None
         plan = self.sesion.scalar(select(Plan).where(Plan.id == t.plan_id, Plan.cliente_id == self.cliente_id))
         if plan is None:
             return None
         defn = cargar_definicion(plan.contenido["definicion"])
+        if cambio_desde_el_plan(plan.contenido, defn):
+            raise DefinicionNoValida("La definición del proceso cambió después de crear el plan: una persona lo revisa")
         nombre = t.clave_idempotencia.rsplit(":", 1)[-1]
         return next((p for p in defn["tareas"] if p["id"] == nombre), None)
 

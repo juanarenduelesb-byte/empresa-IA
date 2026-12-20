@@ -144,3 +144,34 @@ def test_motor_y_base_de_datos_usan_las_mismas_reglas(monkeypatch, motor_app, do
     _encargo_planificado(motor_app, ca, ua)
     en_base = set(llamadas)
     assert {"exigir_motivo", "exigir_permitida", "comprobar_salida"} <= en_memoria & en_base
+
+
+def test_repetir_el_plan_con_la_definicion_cambiada_no_toca_el_plan(monkeypatch, motor_app, dos_clientes):
+    """Repaso del 20/12 (02:15): al repetir `crear_plan` (por ejemplo, al reiniciar) con un paso nuevo en la definición,
+    se añadía su tarea al plan antiguo. Ahora se niega, con la versión nueva o con la misma, y no crea nada."""
+    import varios.db.repositorio as repositorio
+
+    ca, ua = dos_clientes["A"]
+    sid = _encargo_planificado(motor_app, ca, ua)
+    with sesion_de_cliente(motor_app, ca) as s:
+        Repositorio(s, _quien(ca, ua)).crear_plan(sid)
+    original = repositorio.cargar_definicion
+    extra = {"id": "extra", "criterio_aceptacion": "Paso inventado", "responsable_logico": "ceo-digital",
+             "max_intentos": 1}
+    for version in (None, "9.9.9-inventada"):  # misma versión con otro contenido, y versión nueva
+        def cambiada(nombre, v=version):
+            d = original(nombre)
+            return {**d, "version": v or d["version"], "tareas": [*d["tareas"], extra],
+                    "flujo": [*d.get("flujo", []), ["registrar", "extra"]]}
+
+        monkeypatch.setattr(repositorio, "cargar_definicion", cambiada)
+        with pytest.raises(TransicionInvalida, match="definición del proceso cambió"):
+            with sesion_de_cliente(motor_app, ca) as s:
+                Repositorio(s, _quien(ca, ua)).crear_plan(sid)
+        with sesion_de_cliente(motor_app, ca) as s:
+            # mismas seis tareas y ninguna más (se crean a la vez: `tareas()` no garantiza el orden)
+            assert sorted(t.titulo.split(":")[0] for t in Repositorio(s, _quien(ca, ua)).tareas(sid)) == sorted(PASOS)
+    monkeypatch.setattr(repositorio, "cargar_definicion", original)
+    with sesion_de_cliente(motor_app, ca) as s:  # con la definición de siempre, sigue siendo idempotente
+        _, tareas = Repositorio(s, _quien(ca, ua)).crear_plan(sid)
+        assert [t.titulo.split(":")[0] for t in tareas] == PASOS

@@ -43,7 +43,7 @@ from varios.procesos.capacidades import (
     redactar,
     validar_parametros,
 )
-from varios.procesos.definiciones import cargar_definicion
+from varios.procesos.definiciones import DefinicionNoValida, cambio_desde_el_plan, cargar_definicion
 from varios.procesos.reintentos import ErrorClasificado
 
 from .modelos import EventoAuditoria, PermisoCapacidad, Plan, Tarea, UsoHerramienta
@@ -204,11 +204,17 @@ class Puerta:
             if len(hechas) < len(tarea.depende_de):
                 return "Faltan pasos anteriores del plan por terminar"
         plan = self._plan(tarea)
-        if plan is not None and cargar_definicion(plan.contenido["definicion"])["version"] != plan.contenido.get(
-                "version"):
-            # Repaso del 20/12: la puerta leía la definición vigente y no la del plan. Si cambió después de crear el
-            # plan, sus pasos pueden pedir otras capacidades: no se usa ninguna hasta que una persona decida.
-            return "La definición del proceso cambió después de crear el plan: una persona lo revisa"
+        if plan is not None:
+            try:
+                defn = cargar_definicion(plan.contenido["definicion"])
+            except (DefinicionNoValida, OSError, KeyError):
+                # Repaso del 20/12 (02:15): antes la excepción salía de la puerta y el intento no quedaba escrito.
+                return "La definición del proceso del plan no se puede cargar: una persona lo revisa"
+            if cambio_desde_el_plan(plan.contenido, defn):
+                # Repaso del 20/12: la puerta leía la definición vigente y no la del plan. Si cambió después de crear
+                # el plan (con o sin versión nueva), sus pasos pueden pedir otras capacidades: no se usa ninguna hasta
+                # que una persona decida.
+                return "La definición del proceso cambió después de crear el plan: una persona lo revisa"
         if capacidad not in self._capacidades_del_paso(tarea):
             return "El paso de esta tarea no pide esta capacidad"
         permitida = self.repo.sesion.scalar(select(PermisoCapacidad.id).where(

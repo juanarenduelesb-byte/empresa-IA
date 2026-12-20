@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 6983 nodos: seccion 6079, documento 505, fuente 154, habilidad 65, decision 55, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11214 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 361 AMBIGUAS (para revisar).
+- 6984 nodos: seccion 6080, documento 505, fuente 154, habilidad 65, decision 55, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 11217 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 361 AMBIGUAS (para revisar).
 - 14 comunidades de temas.
 
 ## Nodos centrales
@@ -120,7 +120,7 @@ Cohesión 0.23 · 13 nodos: Diseño y experiencia; Diseñador de producto y expe
 - **Decisiones que no cita ninguna sección** (2): D-008, D-055
 - **Procesos sin especialista responsable** (0): ninguno
 - **Fuentes registradas que nadie cita** (0): ninguna
-- **Referencias rotas** (se citan pero no existen): D-044 ×28, P41 ×1, P42 ×1, P43 ×1, P83 ×1, P84 ×1, P87 ×1, P50 ×1
+- **Referencias rotas** (se citan pero no existen): D-044 ×28, P83 ×2, P84 ×2, P41 ×1, P42 ×1, P43 ×1, P87 ×1, P50 ×1
 - **Enlaces ambiguos** (un nombre de archivo con varios destinos): 20
   - `docs/34-fase1-informe.md` → `README.md`
   - `docs/34-fase1-informe.md` → `claude/habilidades/README.md`
@@ -157,7 +157,7 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
   _Decisiones que nadie menciona._
 - **¿Qué es D-044? Se menciona 28 veces pero no existe en el registro.**
   _Referencia rota._
-- **¿Qué es P41? Se menciona 1 veces pero no existe en el registro.**
+- **¿Qué es P83? Se menciona 2 veces pero no existe en el registro.**
   _Referencia rota._
 
 ## Cómo usarlo

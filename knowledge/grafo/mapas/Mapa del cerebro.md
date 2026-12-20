@@ -78,5 +78,5 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
   Decisiones que nadie menciona.
 - ¿Qué es D-044? Se menciona 28 veces pero no existe en el registro.  
   Referencia rota.
-- ¿Qué es P41? Se menciona 1 veces pero no existe en el registro.  
+- ¿Qué es P83? Se menciona 2 veces pero no existe en el registro.  
   Referencia rota.

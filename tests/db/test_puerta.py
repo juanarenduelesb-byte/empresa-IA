@@ -255,3 +255,47 @@ def test_el_orden_de_los_pasos_queda_en_la_auditoria_y_el_senuelo_no_lo_ve(motor
     with sesion_de_cliente(motor_app, cb) as s:
         assert s.execute(text("SELECT count(*) FROM evento_auditoria WHERE accion = 'plan_alta' "
                               "AND datos->>'solicitud' = :s"), {"s": str(sol)}).scalar() == 0
+
+
+# --- Repaso del 20/12 (02:15): el arreglo de la versión del plan, repasado ------------------------------------------
+
+def test_si_la_definicion_cambio_sin_subir_la_version_tampoco_se_usa(motor_app, permisos, monkeypatch):
+    """La comprobación de las 01:40 solo miraba `version`: un paso que pasara a pedir otra capacidad sin subir la
+    versión la habría dejado usar en un plan creado antes. Ahora el plan guarda la huella de la definición."""
+    import varios.db.puerta as puerta
+
+    ca, ua = permisos["A"]
+    tid = _tarea(motor_app, ca, ua, "leer")
+    original = puerta.cargar_definicion
+
+    def cambiada(nombre):
+        d = original(nombre)
+        return {**d, "tareas": [{**t, "capacidades": [*t.get("capacidades", []), "aseguradora.abrir_parte"]}
+                                if t["id"] == "leer" else t for t in d["tareas"]]}
+
+    monkeypatch.setattr(puerta, "cargar_definicion", cambiada)
+    llamadas = []
+    uso = _usar(motor_app, ca, ua, tid, "aseguradora.abrir_parte", PARTE,
+                implementaciones={"aseguradora.abrir_parte": lambda p: llamadas.append(p) or {}})
+    assert uso.resultado == "bloqueado" and "definición del proceso cambió" in uso.motivo and llamadas == []
+    with sesion_de_cliente(motor_app, ca) as s:  # tampoco queda pedida una aprobación
+        assert s.execute(text("SELECT count(*) FROM aprobacion WHERE tarea_id = :t"), {"t": tid}).scalar() == 0
+
+
+def test_si_la_definicion_del_plan_ya_no_carga_se_bloquea_y_queda_escrito(motor_app, permisos, monkeypatch):
+    """Antes la excepción de `cargar_definicion` salía de la puerta, se deshacía la transacción y el intento no quedaba
+    en `uso_herramienta` (el mismo hueco que el del identificador que no es UUID)."""
+    import varios.db.puerta as puerta
+    from varios.procesos.definiciones import DefinicionNoValida
+
+    ca, ua = permisos["A"]
+    tid = _tarea(motor_app, ca, ua, "leer")
+
+    def rota(nombre):
+        raise DefinicionNoValida(f"{nombre}: inventada para la prueba")
+
+    monkeypatch.setattr(puerta, "cargar_definicion", rota)
+    uso = _usar(motor_app, ca, ua, tid, "documento.leer", {"documento_id": DOC})
+    assert uso.resultado == "bloqueado" and "no se puede cargar" in uso.motivo
+    [u] = _usos(motor_app, ca)
+    assert (u["tarea_id"], u["autorizado"], u["resultado"]) == (tid, False, "bloqueado")

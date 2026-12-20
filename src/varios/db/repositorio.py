@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from varios.config import ajustes
 from varios.procesos import reglas
 from varios.procesos.capacidades import catalogo
-from varios.procesos.definiciones import cargar_definicion, predecesores
+from varios.procesos.definiciones import cambio_desde_el_plan, cargar_definicion, huella_definicion, predecesores
 from varios.procesos.estados import cargar, cargar_objeto
 from varios.procesos.reglas import AprobacionInvalida, ClaveReutilizada, Identidad, TransicionInvalida
 from varios.procesos.reintentos import NO_REINTENTABLES, ErrorClasificado, espera
@@ -199,13 +199,18 @@ class Repositorio:
             self._exigir_sin_parada()
             pasos = [t["id"] for t in defn["tareas"]]
             plan = Plan(cliente_id=self.cliente_id, solicitud_id=sol.id, creado_por=self.quien.usuario,
-                        contenido={"definicion": defn["id"], "version": defn["version"], "pasos": pasos})
+                        contenido={"definicion": defn["id"], "version": defn["version"], "pasos": pasos,
+                                  "huella": huella_definicion(defn)})
             self.sesion.add(plan)
             self.sesion.flush()
             # Repaso del 20/12: el orden de los pasos (`depende_de`) también queda en la auditoría.
             self.registrar("plan_alta", f"plan:{plan.id}", None, defn["version"],
                            f"Plan de {defn['id']} con {len(pasos)} pasos", solicitud=str(sol.id),
                            depende_de={p: predecesores(defn, p) for p in pasos})
+        elif cambio_desde_el_plan(plan.contenido, defn):
+            # Repaso del 20/12 (02:15): al repetirlo con la definición cambiada se añadían al plan antiguo las tareas
+            # de los pasos nuevos. El plan no se toca: una persona decide qué hacer con él.
+            raise TransicionInvalida("La definición del proceso cambió después de crear el plan: una persona lo revisa")
         tareas: dict[str, Tarea] = {}
         nuevas = set()
         for paso in defn["tareas"]:

@@ -23,7 +23,7 @@ from varios.procesos.estados import cargar, cargar_objeto
 from varios.procesos.reglas import AprobacionInvalida, ClaveReutilizada, Identidad, TransicionInvalida
 from varios.procesos.reintentos import NO_REINTENTABLES, ErrorClasificado, espera
 
-from .modelos import Aprobacion, EventoAuditoria, Parada, Plan, Solicitud, Tarea, Usuario
+from .modelos import Aprobacion, EventoAuditoria, Parada, Plan, Solicitud, Tarea, UsoHerramienta, Usuario
 
 MAQUINA = cargar("encargo")
 MAQUINA_TAREA = cargar_objeto("tarea")
@@ -282,6 +282,8 @@ class Repositorio:
                 ultima is not None and ultima.decision == "aprobada" and ultima.usada_en is not None):
             # Salvo que lo que esperaba fuera una capacidad que una persona aprobó y ya se ejecutó con ella (P4).
             raise TransicionInvalida("Esta tarea pidió aprobación: solo se da por hecha aprobándola")
+        if a == "succeeded":
+            self._exigir_paso_cumplido(t, ultima)
         antes = t.estado
         t.estado = a
         datos = {}
@@ -293,6 +295,37 @@ class Repositorio:
         self.sesion.flush()
         self.registrar("tarea_mover", f"tarea:{t.id}", antes, a, motivo, clave, solicitud=str(sol.id), **datos)
         return t
+
+    def _exigir_paso_cumplido(self, t: Tarea, ultima: Aprobacion | None) -> None:
+        """Repaso del 20/12 (04:35): dar por hecha una tarea de un plan cumple lo que dice su paso en la definición.
+
+        Antes solo lo miraba la puerta, y a mano se podía dar por hecho `revisar` (tipo «humano») siendo un agente,
+        `abrir` sin pasar por la puerta ni por su aprobación (también con la aprobación caducada) o un paso con los
+        anteriores sin hacer. Empezar un paso fuera de orden sí se puede: la puerta no le deja usar capacidades."""
+        try:
+            paso = self.paso_de(t)
+        except (DefinicionNoValida, OSError, KeyError) as e:
+            raise TransicionInvalida(f"No se da por hecha: {str(e)[:200]}") from e
+        if paso is None:
+            return
+        if t.depende_de:
+            hechas = self.sesion.scalar(select(func.count()).select_from(Tarea).where(
+                Tarea.cliente_id == self.cliente_id, Tarea.estado == "succeeded",
+                Tarea.id.in_([uuid.UUID(x) for x in t.depende_de])))
+            if hechas < len(t.depende_de):
+                raise TransicionInvalida("Faltan pasos anteriores del plan por terminar")
+        if paso.get("tipo") == "humano" and not self.quien.persona:
+            raise AprobacionInvalida(f"El paso {paso['id']} es de una persona: solo lo da por hecho una persona")
+        caps = catalogo()
+        pide = paso.get("aprobacion") or any(caps.get(c, {}).get("requiere_aprobacion")
+                                              for c in paso.get("capacidades", []))
+        hecho = ultima is not None and ultima.decision == "aprobada" and self.sesion.scalar(
+            select(UsoHerramienta.id).where(UsoHerramienta.cliente_id == self.cliente_id,
+                                            UsoHerramienta.tarea_id == t.id, UsoHerramienta.aprobacion_id == ultima.id,
+                                            UsoHerramienta.resultado == "ok").limit(1)) is not None
+        if pide and not hecho:  # «usada» no basta: se marca antes de llamar, también si la llamada falló (P5)
+            raise TransicionInvalida(f"El paso {paso['id']} pide aprobación: solo se da por hecho ejecutándolo por "
+                                     "la puerta con su aprobación")
 
     # --- reintentos guardados (P2, S5b) ----------------------------------------------------
     def registrar_fallo(self, tarea_id: uuid.UUID, error: ErrorClasificado, ahora: datetime | None = None,

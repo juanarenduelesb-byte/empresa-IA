@@ -203,6 +203,12 @@ class Puerta:
                 Tarea.id.in_([uuid.UUID(x) for x in tarea.depende_de]))))
             if len(hechas) < len(tarea.depende_de):
                 return "Faltan pasos anteriores del plan por terminar"
+        plan = self._plan(tarea)
+        if plan is not None and cargar_definicion(plan.contenido["definicion"])["version"] != plan.contenido.get(
+                "version"):
+            # Repaso del 20/12: la puerta leía la definición vigente y no la del plan. Si cambió después de crear el
+            # plan, sus pasos pueden pedir otras capacidades: no se usa ninguna hasta que una persona decida.
+            return "La definición del proceso cambió después de crear el plan: una persona lo revisa"
         if capacidad not in self._capacidades_del_paso(tarea):
             return "El paso de esta tarea no pide esta capacidad"
         permitida = self.repo.sesion.scalar(select(PermisoCapacidad.id).where(
@@ -212,9 +218,12 @@ class Puerta:
             return "El cliente no tiene permitida esta capacidad"
         return None
 
-    def _capacidades_del_paso(self, tarea) -> list[str]:
-        plan = self.repo.sesion.scalar(select(Plan).where(Plan.id == tarea.plan_id,
+    def _plan(self, tarea) -> Plan | None:
+        return self.repo.sesion.scalar(select(Plan).where(Plan.id == tarea.plan_id,
                                                           Plan.cliente_id == self.repo.cliente_id))
+
+    def _capacidades_del_paso(self, tarea) -> list[str]:
+        plan = self._plan(tarea)
         if plan is None:
             return []
         defn = cargar_definicion(plan.contenido["definicion"])

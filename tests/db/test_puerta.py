@@ -242,3 +242,16 @@ def test_si_la_definicion_cambio_despues_del_plan_no_se_usa_ninguna_capacidad(mo
     assert uso.resultado == "bloqueado" and "definición del proceso cambió" in uso.motivo and llamadas == []
     [u] = _usos(motor_app, ca)
     assert (u["autorizado"], u["resultado"]) == (False, "bloqueado")
+
+
+def test_el_orden_de_los_pasos_queda_en_la_auditoria_y_el_senuelo_no_lo_ve(motor_app, permisos):
+    (ca, ua), (cb, _) = permisos["A"], permisos["B"]
+    tid = _tarea(motor_app, ca, ua, "leer", en_marcha=False)
+    with sesion_de_cliente(motor_app, ca) as s:
+        sol = s.execute(text("SELECT solicitud_id FROM tarea WHERE id = :t"), {"t": tid}).scalar()
+        dep = s.execute(text("SELECT datos->'depende_de' FROM evento_auditoria WHERE accion = 'plan_alta' "
+                             "AND datos->>'solicitud' = :s"), {"s": str(sol)}).scalar()
+    assert dep["leer"] == [] and dep["abrir"] == ["revisar"] and dep["registrar"] == ["abrir"]
+    with sesion_de_cliente(motor_app, cb) as s:
+        assert s.execute(text("SELECT count(*) FROM evento_auditoria WHERE accion = 'plan_alta' "
+                              "AND datos->>'solicitud' = :s"), {"s": str(sol)}).scalar() == 0

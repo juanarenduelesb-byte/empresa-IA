@@ -202,8 +202,10 @@ class Repositorio:
                         contenido={"definicion": defn["id"], "version": defn["version"], "pasos": pasos})
             self.sesion.add(plan)
             self.sesion.flush()
+            # Repaso del 20/12: el orden de los pasos (`depende_de`) también queda en la auditoría.
             self.registrar("plan_alta", f"plan:{plan.id}", None, defn["version"],
-                           f"Plan de {defn['id']} con {len(pasos)} pasos", solicitud=str(sol.id))
+                           f"Plan de {defn['id']} con {len(pasos)} pasos", solicitud=str(sol.id),
+                           depende_de={p: predecesores(defn, p) for p in pasos})
         tareas: dict[str, Tarea] = {}
         nuevas = set()
         for paso in defn["tareas"]:

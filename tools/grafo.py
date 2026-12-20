@@ -182,19 +182,19 @@ def construir(docs, chunks, links, decisiones):
     rotas = Counter()
     for i, c in enumerate(chunks):
         t, s = c["t"], f"c{i}"
-        for did in set(re.findall(r"\bD-\d{3}\b", t)):
+        for did in sorted(set(re.findall(r"\bD-\d{3}\b", t))):
             if did in dec_ids:
                 G.edge(s, did, "menciona")
             else:
                 rotas[did] += 1
-        for pid in set(re.findall(r"\bP\d{2}\b", t)):
+        for pid in sorted(set(re.findall(r"\bP\d{2}\b", t))):
             if pid in G.idx:
                 G.edge(s, pid, "menciona")
             elif int(pid[1:]) > 0:
                 rotas[pid] += 1
-        for fid in set(rx_fuente.findall(t)):
+        for fid in sorted(set(rx_fuente.findall(t))):
             G.edge(s, "fue:" + fid, "cita")
-        for g in set(re.findall(r"\b([GL][0-6])\b", t)):
+        for g in sorted(set(re.findall(r"\b([GL][0-6])\b", t))):
             if g in G.idx and re.search(r"puerta|gate|L0|G0|L[1-4]\b|G[1-6]\b", t):
                 G.edge(s, g, "menciona")
     for d in decisiones:

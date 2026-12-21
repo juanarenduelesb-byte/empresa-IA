@@ -1,50 +1,50 @@
 ---
 tipo: "mapa"
 comunidad: 13
-miembros: 26
-cohesion: 0.18
+miembros: 25
+cohesion: 0.16
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 13 · processes/examenes-puestos · Legal y privacidad y Responsable de cumplimiento normativo
+# Comunidad 13 · processes/examenes-puestos · Arquitecto de procesos y Arquitecto de procesos
 
-26 nodos agrupados por el algoritmo de Louvain. Cohesión 0.18.
+25 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
 
 ## Documentos
 
-- [[knowledge/agentes/leg|Legal y privacidad]]
-- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
-- [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
-- [[precedents/README|Biblioteca de precedentes]]
-- [[processes/examenes-puestos/leg/salidas/c2-B|¿Es de alto riesgo el sistema de apertura de siniestros? · Correduría Ejemplo, S.L.]]
-- [[knowledge/agentes/cump|Cumplimiento normativo]]
-- [[processes/examenes-puestos/leg/salidas-repeticion/c2|¿Es de alto riesgo el sistema de apertura de siniestros? Respuesta razonada para revisar con el abogado]]
-- [[processes/examenes-puestos/leg/salidas-repeticion/c1|Borrador de entrada del registro de tratamientos: piloto de apertura de siniestros con Correduría Ejemplo]]
-- [[processes/examenes-puestos/leg/salidas/c1-B|Registro de actividades de tratamiento · Apertura de siniestros con Correduría Ejemplo, S.L. (inventada)]]
-- [[governance/legal/borradores/04-anexo-uso-ia|Anexo de uso de inteligencia artificial · BORRADOR PARA ABOGADO]]
-- [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
-- [[processes/examenes-puestos/leg/salidas/c2-A|¿Es de «alto riesgo» el sistema de apertura de siniestros? Respuesta para revisar con el abogado]]
-- [[processes/examenes-puestos/leg/salidas/c1-A|Borrador: entrada del registro de actividades de tratamiento (RAT). Piloto de apertura de siniestros con Correduría Ejemplo]]
-- [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
-- [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
-- [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
-- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
+- [[knowledge/agentes/proj|Arquitecto de procesos]]
+- [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
+- [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
+- [[processes/examenes-puestos/proj/salidas/c1-B|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo (inventada)]]
+- [[processes/examenes-puestos/proj/salidas/c1-A|Mapa AS-IS · Apertura de siniestros · Correduría Ejemplo]]
+- [[processes/examenes-puestos/proj/salidas/c3-B|Correduría Ejemplo (inventada) · Respuesta a la petición del director]]
+- [[processes/examenes-puestos/proj/salidas/c2-A|Proceso nuevo: «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
+- [[processes/templates/proceso-cliente|<sector> · <proceso>]]
+- [[processes/examenes-puestos/proj/salidas/c3-A|Proceso de partes de siniestro · Correduría Ejemplo (inventada)]]
+- [[processes/examenes-puestos/seg/salidas/c3-A|Respuesta al director de Correduría Ejemplo (inventada) · borrador para Álvaro]]
+- [[processes/examenes-puestos/seg/salidas/c3-B|Respuesta al director de Correduría Ejemplo (inventada) · ¿cobertura en el momento?]]
+- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
+- [[processes/examenes-puestos/prop/salidas/c3-B|Propuesta Correduría Ejemplo · cambios pedidos por Álvaro]]
+- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
+- [[processes/examenes-puestos/prop/salidas/c3-A|Propuesta Correduría Ejemplo (inventada): respuesta al encargo de Álvaro]]
+
+## Decisiones
+
+- [[knowledge/grafo/decisiones/D-027|D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio]]
+- [[knowledge/grafo/decisiones/D-010|D-010 · Diagramas como código]]
 
 ## Especialistas
 
-- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
-- [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
+- [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
 
 ## Habilidades
 
-- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
+- [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
+- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/UE-RIA-OMNIBUS|UE-RIA-OMNIBUS · Reglamento (UE) 2026/1744 (ómnibus digital sobre IA), que modifica el Reglamento (UE) 2024/1689]]
-- [[knowledge/grafo/fuentes/DORA-2022-2554|DORA-2022-2554 · Reglamento (UE) 2022/2554 (DORA), resiliencia operativa digital del sector financiero]]
-- [[knowledge/grafo/fuentes/NIS2-ES|NIS2-ES · Estado de la transposición de NIS2 en España]]
-- [[knowledge/grafo/fuentes/RIA-ART4-ALFABETIZACION|RIA-ART4-ALFABETIZACION · Reglamento de IA, artículo 4: alfabetización en IA]]
-- [[knowledge/grafo/fuentes/AEPD-RIA-ART5|AEPD-RIA-ART5 · La AEPD recuerda que ya puede actuar ante sistemas de IA]]
-- [[knowledge/grafo/fuentes/ISO-42001|ISO-42001 · ISO/IEC 42001:2023 Sistema de gestión de IA]]
+- [[knowledge/grafo/fuentes/INT-ATLAS|INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue]]
+- [[knowledge/grafo/fuentes/BPMN-OMG|BPMN-OMG · BPMN 2.0.2 (ISO/IEC 19510)]]
+- [[knowledge/grafo/fuentes/PM-MANIFESTO|PM-MANIFESTO · Process Mining Manifesto]]

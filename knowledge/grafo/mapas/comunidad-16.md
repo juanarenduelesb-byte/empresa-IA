@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 16
-miembros: 18
-cohesion: 0.23
+miembros: 19
+cohesion: 0.21
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 16 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)
 
-18 nodos agrupados por el algoritmo de Louvain. Cohesión 0.23.
+19 nodos agrupados por el algoritmo de Louvain. Cohesión 0.21.
 
 ## Documentos
 
@@ -24,6 +24,10 @@ tags:
 - [[processes/examenes-puestos/ux/salidas/c2-B|Plan de prueba de usabilidad · Pantalla de aprobación de partes]]
 - [[processes/examenes-puestos/ux/salidas/c2-A|Plan de la prueba de usabilidad · pantalla de aprobación (ronda 1)]]
 - [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
+
+## Decisiones
+
+- [[knowledge/grafo/decisiones/D-007|D-007 · Nombre provisional: Varios]]
 
 ## Especialistas
 

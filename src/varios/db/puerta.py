@@ -18,6 +18,12 @@ Lo que necesita aprobación (P4, S6b): la primera vez, la puerta pide la aprobac
 los parámetros exactos, pone la tarea en pausa (`needs_approval`) y devuelve «pendiente» sin ejecutar. Cuando una
 persona la aprueba, la tarea vuelve a marcha y la siguiente llamada con los mismos parámetros ejecuta, una sola vez:
 las siguientes devuelven lo que salió entonces. Con otros parámetros, la aprobación no vale y se pide otra.
+
+Antes de llamar con una aprobación, el intento se escribe en la auditoría en una transacción propia, ya confirmada
+(repaso del 20/12). La marca de «usada» va en la transacción de la puerta y un corte de verdad (el proceso cae, o falla
+el guardado después de que lo externo se hiciera) la deshace con todo lo demás; el intento confirmado no se deshace, y
+con él la siguiente llamada no repite: una persona comprueba qué pasó (patrón de claves de idempotencia en dos fases,
+`BRANDUR-IDEMPOTENCIA`).
 """
 
 from __future__ import annotations
@@ -37,11 +43,12 @@ from varios.procesos.capacidades import (
     redactar,
     validar_parametros,
 )
-from varios.procesos.definiciones import cargar_definicion
+from varios.procesos.definiciones import DefinicionNoValida, cambio_desde_el_plan, cargar_definicion
 from varios.procesos.reintentos import ErrorClasificado
 
-from .modelos import PermisoCapacidad, Plan, Tarea, UsoHerramienta
+from .modelos import EventoAuditoria, PermisoCapacidad, Plan, Tarea, UsoHerramienta
 from .repositorio import ESTADOS_CON_TAREAS, PREFIJO_PLAN, NoEncontrado, Repositorio
+from .sesion import sesion_de_cliente
 
 
 def _leer_simulado(p: dict) -> dict:
@@ -87,16 +94,26 @@ class Puerta:
 
     def usar(self, tarea_id: uuid.UUID, capacidad: str, parametros: object) -> Uso:
         cap = catalogo().get(capacidad)
+        tarea = None
+        try:
+            # Repaso del 20/12: un identificador que no es UUID hacía fallar la consulta y se deshacía la transacción
+            # sin dejar el intento escrito. Ahora es «Tarea no encontrada», como la de otro cliente.
+            tarea_id = uuid.UUID(str(tarea_id))
+        except ValueError:
+            tarea_id = None
+        try:
+            # Primero el bloqueo y después las comprobaciones (repaso P5): si no, entre mirar y ejecutar otra
+            # transacción podía parar el cliente, bloquear la tarea o pasar el encargo a QA, y se ejecutaba igual.
+            if tarea_id is not None:
+                _, tarea = self.repo.bloquear_tarea(tarea_id)
+        except NoEncontrado:
+            pass
+        self.repo.cerrojo_parada()
         parada = self.repo.parada_activa(str(capacidad)[:100])
         if parada is not None:  # antes que nada: con la parada puesta no se mira ni la tarea
             alcance = "todo el cliente" if parada.capacidad is None else "esta capacidad"
             return self._anotar(None, capacidad, cap, parametros, "bloqueado",
                                 f"Parada puesta para {alcance}: {parada.motivo}"[:300])
-        tarea = None
-        try:
-            tarea = self.repo.tarea(tarea_id)
-        except NoEncontrado:
-            pass
         motivo = self._motivo_bloqueo(cap, capacidad, tarea)
         limpios = None
         if motivo is None:
@@ -116,17 +133,25 @@ class Puerta:
                 return self._anotar(tarea, capacidad, cap, limpios, "pendiente",
                                     "En pausa: necesita la aprobación de una persona con estos parámetros exactos",
                                     aprobacion_id=nueva.id, huella=huella)
-            if aprobacion.usada_en is not None:  # idempotencia: con una aprobación se ejecuta una sola vez
+            if aprobacion.usada_en is not None or self._hubo_intento(aprobacion.id):  # una sola vez por aprobación
                 previo = self.repo.sesion.scalar(
                     select(UsoHerramienta).where(UsoHerramienta.cliente_id == self.repo.cliente_id,
                                                  UsoHerramienta.aprobacion_id == aprobacion.id,
                                                  UsoHerramienta.resultado == "ok")
                     .order_by(UsoHerramienta.creado_en).limit(1))
-                salida = previo.salida if previo is not None else None
+                if previo is None:  # se intentó y falló o no se sabe cómo acabó: no se repite sin una persona
+                    return self._anotar(tarea, capacidad, cap, limpios, "bloqueado",
+                                        "Con esta aprobación ya se intentó y no consta que saliera bien: una persona "
+                                        "comprueba lo que pasó antes de repetir", aprobacion_id=aprobacion.id,
+                                        huella=huella)
+                salida = previo.salida
                 return self._anotar(tarea, capacidad, cap, limpios, "ok",
                                     "Ya se hizo con esta aprobación: no se ejecuta otra vez", salida=salida,
                                     aprobacion_id=aprobacion.id, huella=huella, repetido=True)
         impl = (self.implementaciones or IMPLEMENTACIONES).get(capacidad)
+        if aprobacion is not None:
+            self.repo.marcar_usada(aprobacion)  # antes de llamar: pase lo que pase, con ella no se llama otra vez
+            self._anotar_intento(aprobacion.id, tarea, capacidad)  # y queda escrito aunque esta transacción se deshaga
         try:
             if impl is None:
                 raise ErrorClasificado("permanente", "Capacidad sin implementación")
@@ -138,10 +163,23 @@ class Puerta:
             e = ErrorClasificado("permanente", "Fallo no clasificado de la capacidad")
             return self._anotar(tarea, capacidad, cap, limpios, "error", "Error permanente", error=e,
                                 aprobacion_id=aprobacion.id if aprobacion else None, huella=huella)
-        if aprobacion is not None:
-            self.repo.marcar_usada(aprobacion)  # un error no la gasta: lo externo no llegó a hacerse
         return self._anotar(tarea, capacidad, cap, limpios, "ok", "Hecho", salida=salida,
                             aprobacion_id=aprobacion.id if aprobacion else None, huella=huella)
+
+    def _hubo_intento(self, aprobacion_id: uuid.UUID) -> bool:
+        return self.repo.sesion.scalar(select(EventoAuditoria.id).where(
+            EventoAuditoria.cliente_id == self.repo.cliente_id, EventoAuditoria.accion == "herramienta_intento",
+            EventoAuditoria.objeto == f"intento:{aprobacion_id}").limit(1)) is not None
+
+    def _anotar_intento(self, aprobacion_id: uuid.UUID, tarea, capacidad: str) -> None:
+        """Escribe y confirma, en otra transacción del mismo cliente, que se va a llamar con esta aprobación. Solo toca
+        `evento_auditoria`, que no lleva cerrojos de la puerta: no espera a la transacción que la llama."""
+        with sesion_de_cliente(self.repo.sesion.get_bind(), self.repo.cliente_id) as s:
+            Repositorio(s, self.repo.quien).registrar(
+                "herramienta_intento", f"intento:{aprobacion_id}", None, "en_curso",
+                "Se llama con esta aprobación: si no consta el resultado, no se repite sin una persona",
+                herramienta=str(capacidad)[:100], tarea=str(tarea.id), solicitud=str(tarea.solicitud_id),
+                aprobacion=str(aprobacion_id))
 
     def _motivo_bloqueo(self, cap: dict | None, capacidad: str, tarea) -> str | None:
         if cap is None:
@@ -165,6 +203,18 @@ class Puerta:
                 Tarea.id.in_([uuid.UUID(x) for x in tarea.depende_de]))))
             if len(hechas) < len(tarea.depende_de):
                 return "Faltan pasos anteriores del plan por terminar"
+        plan = self._plan(tarea)
+        if plan is not None:
+            try:
+                defn = cargar_definicion(plan.contenido["definicion"])
+            except (DefinicionNoValida, OSError, KeyError):
+                # Repaso del 20/12 (02:15): antes la excepción salía de la puerta y el intento no quedaba escrito.
+                return "La definición del proceso del plan no se puede cargar: una persona lo revisa"
+            if cambio_desde_el_plan(plan.contenido, defn):
+                # Repaso del 20/12: la puerta leía la definición vigente y no la del plan. Si cambió después de crear
+                # el plan (con o sin versión nueva), sus pasos pueden pedir otras capacidades: no se usa ninguna hasta
+                # que una persona decida.
+                return "La definición del proceso cambió después de crear el plan: una persona lo revisa"
         if capacidad not in self._capacidades_del_paso(tarea):
             return "El paso de esta tarea no pide esta capacidad"
         permitida = self.repo.sesion.scalar(select(PermisoCapacidad.id).where(
@@ -174,9 +224,12 @@ class Puerta:
             return "El cliente no tiene permitida esta capacidad"
         return None
 
-    def _capacidades_del_paso(self, tarea) -> list[str]:
-        plan = self.repo.sesion.scalar(select(Plan).where(Plan.id == tarea.plan_id,
+    def _plan(self, tarea) -> Plan | None:
+        return self.repo.sesion.scalar(select(Plan).where(Plan.id == tarea.plan_id,
                                                           Plan.cliente_id == self.repo.cliente_id))
+
+    def _capacidades_del_paso(self, tarea) -> list[str]:
+        plan = self._plan(tarea)
         if plan is None:
             return []
         defn = cargar_definicion(plan.contenido["definicion"])
@@ -191,7 +244,9 @@ class Puerta:
         capacidad = str(capacidad)[:100]
         uso = UsoHerramienta(cliente_id=self.repo.cliente_id, tarea_id=tarea.id if tarea is not None else None,
                              herramienta=capacidad, parametros=redactar(cap, parametros),
-                             autorizado=resultado in ("ok", "error", "pendiente"),
+                             # Repaso del 20/12: «pendiente» no está autorizado (espera a una persona); antes
+                             # contaba como autorizado y quien sumara los usos autorizados contaba de más.
+                             autorizado=resultado in ("ok", "error"),
                              requiere_aprobacion=bool(cap and cap.get("requiere_aprobacion")), resultado=resultado,
                              aprobacion_id=aprobacion_id, huella_parametros=huella,
                              salida=salida if aprobacion_id is not None and resultado == "ok" else None)

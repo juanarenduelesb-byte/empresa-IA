@@ -10,6 +10,7 @@ Una definición es válida si:
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -104,6 +105,19 @@ def cargar_definicion(nombre: str, carpeta: Path = DEFINICIONES) -> dict:
     if errores:
         raise DefinicionNoValida(f"{nombre}: {'; '.join(errores)}")
     return defn
+
+
+def huella_definicion(defn: dict) -> str:
+    """SHA-256 del contenido de la definición (claves ordenadas). El plan la guarda al crearse para que la puerta note
+    un cambio aunque nadie haya subido la versión (repaso del 20/12)."""
+    return hashlib.sha256(json.dumps(defn, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def cambio_desde_el_plan(contenido: dict, defn: dict) -> bool:
+    """¿La definición vigente ya no es la del plan? Versión distinta, o la misma versión con otro contenido. Los planes
+    anteriores al 20/12 no guardan la huella y solo se compara la versión."""
+    huella = contenido.get("huella")
+    return defn["version"] != contenido.get("version") or (huella is not None and huella != huella_definicion(defn))
 
 
 def predecesores(defn: dict, paso: str) -> list[str]:

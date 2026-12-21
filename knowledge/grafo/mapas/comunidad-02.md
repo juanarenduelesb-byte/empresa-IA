@@ -1,19 +1,20 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 117
+miembros: 122
 cohesion: 0.05
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 2 · processes/examenes-puestos · Jefe comercial y Éxito de cliente
+# Comunidad 2 · processes/examenes-puestos · Jefe comercial y Varios · empresa-ia
 
-117 nodos agrupados por el algoritmo de Louvain. Cohesión 0.05.
+122 nodos agrupados por el algoritmo de Louvain. Cohesión 0.05.
 
 ## Documentos
 
 - [[knowledge/agentes/comj|Jefe comercial]]
+- [[CLAUDE|Varios · empresa-ia]]
 - [[knowledge/agentes/exito|Éxito de cliente]]
 - [[claude/habilidades/README|Habilidades de los agentes]]
 - [[knowledge/agentes/pmo|Plan y seguimiento]]
@@ -23,19 +24,27 @@ tags:
 - [[knowledge/agentes/bib|Bibliotecario]]
 - [[knowledge/agentes/pros|Prospección]]
 - [[knowledge/comercial/director-comercial|Director comercial]]
+- [[precedents/README|Biblioteca de precedentes]]
 - [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
 - [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
 - [[knowledge/agentes/README|Agentes de la oficina]]
 - [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
+- [[docs/00-negocio|Negocio]]
+- [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]
 - [[knowledge/procesos/metricas|Especialista en métricas]]
-- [[knowledge/agentes/cont|Contenido]]
+- [[processes/catalog/P31-calificacion-de-oportunidad|P31 · Calificación de oportunidad]]
 - [[claude/habilidades/hecho-hipotesis-propuesta|Separar hecho, hipótesis y propuesta]]
+- [[knowledge/agentes/cont|Contenido]]
+- [[knowledge/identidad/voz|Guía de voz]]
+- [[knowledge/identidad/manifiesto|Manifiesto]]
 - [[knowledge/agentes/val|Validación]]
 - [[knowledge/plantillas/README|Plantillas]]
 - [[processes/examenes-puestos/comj/salidas/c1-A|Tres corredurías: por cuál empezar · revisión del 07/12/2026]]
 - [[knowledge/agentes/dec|Registro de decisiones]]
+- [[knowledge/identidad/README|Identidad de la empresa]]
 - [[knowledge/comercial/prospeccion|Especialista en prospección]]
 - [[processes/examenes-puestos/exito/salidas/c1-B|Plan de éxito · Correduría Ejemplo (inventada) · piloto de 6 semanas]]
+- [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
 - [[processes/examenes-puestos/kpi/salidas/c2-B|Tiempo de apertura en el piloto: informe de valor (borrador)]]
 - [[processes/examenes-puestos/pros/salidas/c1-A|Encaje con el cliente ideal: cinco corredurías (datos inventados)]]
 - [[processes/examenes-puestos/pros/salidas-repeticion/c1|Encaje en el cliente ideal: 5 corredurías (datos inventados)]]
@@ -63,17 +72,8 @@ tags:
 - [[processes/examenes-puestos/prop/salidas/c2-A|Caso de negocio del piloto: Correduría Ejemplo (borrador para Juan)]]
 - [[claude/habilidades/marca-varios|Voz y formato de Varios]]
 - [[processes/examenes-puestos/kpi/salidas/c2-A|Tiempo de apertura: piloto frente a línea base]]
-- [[precedents/oficina/encargos/2026-11/2026-11-27-revision-semanal-del-plan-de-12-semanas-le3xy|Revisión semanal del plan de 12 semanas]]
 - [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
-- [[claude/habilidades/decision-registro|Entrada de DECISIONS.md]]
-- [[processes/examenes-puestos/exito/salidas/c2-A|Revisión de valor de Correduría Ejemplo (inventada): borrador para Juan]]
-- [[processes/examenes-puestos/pmo/salidas/c3-B|Seguimiento semana 6 y decisión de alojamiento: borrador para Álvaro]]
-- [[claude/habilidades/entrevista-descubrimiento|Entrevista de descubrimiento]]
-- [[processes/examenes-puestos/pmo/salidas/c3-A|Nota para Álvaro · semana 6 y alojamiento]]
-- [[claude/habilidades/plan-con-criterio|Plan con responsables y criterio]]
-- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
-- [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
-- … y 33 más
+- … y 39 más
 
 ## Procesos
 
@@ -90,13 +90,10 @@ tags:
 - [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
 - [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
 - [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
-- [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
 - [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
-- [[claude/habilidades/icp|Cliente ideal (ICP)]]
 - [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
 - [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
 - [[claude/habilidades/linea-base|Línea base]]
-- [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
 - [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
 - [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
 - [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
@@ -109,3 +106,5 @@ tags:
 
 - [[knowledge/grafo/fuentes/MEDDICC|MEDDICC · MEDDIC/MEDDPICC: método de cualificación B2B]]
 - [[knowledge/grafo/fuentes/APQC-PCF|APQC-PCF · APQC Process Classification Framework, versión intersectorial]]
+- [[knowledge/grafo/fuentes/AGILE-MANIFESTO|AGILE-MANIFESTO · Manifesto for Agile Software Development]]
+- [[knowledge/grafo/fuentes/MAILCHIMP-VOZ|MAILCHIMP-VOZ · Voice and Tone · Mailchimp Content Style Guide]]

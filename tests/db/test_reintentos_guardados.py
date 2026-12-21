@@ -195,3 +195,55 @@ def test_la_base_rechaza_un_error_de_mas_de_500(motor_app, motor_admin, dos_clie
     _, tid = _tarea_en_marcha(motor_app, ca, ua)
     with pytest.raises(Exception, match="ultimo_error_largo"), motor_admin.begin() as c:
         c.execute(text("UPDATE tarea SET ultimo_error = :e WHERE id = :i"), {"e": "x" * 501, "i": tid})
+
+
+# --- Repaso del 20/12 (03:25): los reintentos leían la definición vigente y no la del plan ---------------------------
+
+def test_si_la_definicion_cambio_despues_del_plan_el_fallo_no_se_reintenta(motor_app, dos_clientes, monkeypatch):
+    """`registrar_fallo` decidía qué se reintenta con la definición vigente (`reintentar_solo`), no con la del plan: un
+    cambio posterior (aquí, que `leer` reintente también los de dependencia externa) cambiaba la regla de un plan ya
+    creado. Como en la puerta, si la definición cambió no se reintenta: una persona decide."""
+    import varios.db.repositorio as repositorio
+
+    ca, ua = dos_clientes["A"]
+    sid, tid = _tarea_en_marcha(motor_app, ca, ua)  # leer: reintentar_solo = ["transitorio"]
+    original = repositorio.cargar_definicion
+
+    def cambiada(nombre):
+        d = original(nombre)
+        return {**d, "tareas": [{**t, "reintentar_solo": ["transitorio", "dependencia_externa"]}
+                                if t["id"] == "leer" else t for t in d["tareas"]]}
+
+    monkeypatch.setattr(repositorio, "cargar_definicion", cambiada)
+    with sesion_de_cliente(motor_app, ca) as s:
+        t = Repositorio(s, _quien(ca, ua, persona=False)).registrar_fallo(
+            tid, ErrorClasificado("dependencia_externa"), AHORA)
+        assert (t.estado, t.intentos, t.proxima_ejecucion) == ("blocked", 1, None)
+    with sesion_de_cliente(motor_app, ca) as s:
+        motivo = s.execute(text("SELECT motivo FROM evento_auditoria WHERE accion = 'tarea_fallo' "
+                                "AND objeto = :o"), {"o": f"tarea:{tid}"}).scalar()
+    assert "definición del proceso cambió" in motivo
+    assert _estado(motor_app, ca, sid, tid)[0] == "ESCALADO"
+
+
+def test_si_la_definicion_del_plan_ya_no_carga_el_fallo_queda_escrito(motor_app, dos_clientes, monkeypatch):
+    """Antes la excepción de `cargar_definicion` salía de `registrar_fallo` y el fallo no quedaba guardado (el mismo
+    hueco que se arregló en la puerta). Ahora queda escrito y la tarea pasa a una persona. El señuelo no lo ve."""
+    import varios.db.repositorio as repositorio
+    from varios.procesos.definiciones import DefinicionNoValida
+
+    (ca, ua), (cb, _) = dos_clientes["A"], dos_clientes["B"]
+    sid, tid = _tarea_en_marcha(motor_app, ca, ua)
+
+    def rota(nombre):
+        raise DefinicionNoValida(f"{nombre}: inventada para la prueba")
+
+    monkeypatch.setattr(repositorio, "cargar_definicion", rota)
+    with sesion_de_cliente(motor_app, ca) as s:
+        Repositorio(s, _quien(ca, ua, persona=False)).registrar_fallo(tid, ErrorClasificado("transitorio"), AHORA)
+    sol, (estado, intentos, tipo, proxima) = _estado(motor_app, ca, sid, tid)
+    assert (sol, estado, intentos, tipo, proxima) == ("ESCALADO", "blocked", 1, "transitorio", None)
+    with sesion_de_cliente(motor_app, cb) as s:
+        assert s.execute(text("SELECT count(*) FROM tarea WHERE id = :i"), {"i": tid}).scalar() == 0
+        assert s.execute(text("SELECT count(*) FROM evento_auditoria WHERE objeto = :o"),
+                         {"o": f"tarea:{tid}"}).scalar() == 0

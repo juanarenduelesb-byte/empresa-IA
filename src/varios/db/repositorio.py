@@ -11,12 +11,19 @@ from sqlalchemy.orm import Session
 
 from varios.config import ajustes
 from varios.procesos import reglas
-from varios.procesos.definiciones import cargar_definicion, predecesores
+from varios.procesos.capacidades import catalogo
+from varios.procesos.definiciones import (
+    DefinicionNoValida,
+    cambio_desde_el_plan,
+    cargar_definicion,
+    huella_definicion,
+    predecesores,
+)
 from varios.procesos.estados import cargar, cargar_objeto
 from varios.procesos.reglas import AprobacionInvalida, ClaveReutilizada, Identidad, TransicionInvalida
 from varios.procesos.reintentos import NO_REINTENTABLES, ErrorClasificado, espera
 
-from .modelos import Aprobacion, EventoAuditoria, Parada, Plan, Solicitud, Tarea, Usuario
+from .modelos import Aprobacion, EventoAuditoria, Parada, Plan, Solicitud, Tarea, UsoHerramienta, Usuario
 
 MAQUINA = cargar("encargo")
 MAQUINA_TAREA = cargar_objeto("tarea")
@@ -61,7 +68,8 @@ class Repositorio:
         """Con `bloquear`, la fila queda reservada hasta el final de la transacción (SELECT … FOR UPDATE):
         dos cambios a la vez sobre el mismo encargo se aplican uno detrás de otro, no a la vez."""
         q = select(Solicitud).where(Solicitud.id == solicitud_id, Solicitud.cliente_id == self.cliente_id)
-        sol = self.sesion.scalar(q.with_for_update() if bloquear else q)
+        # Al bloquear se relee la fila: si no, SQLAlchemy devolvería la copia que ya tenía, quizá vieja (P5).
+        sol = self.sesion.scalar(q.with_for_update().execution_options(populate_existing=True) if bloquear else q)
         if sol is None:
             raise NoEncontrado(str(solicitud_id))
         return sol
@@ -109,6 +117,8 @@ class Repositorio:
         if self._ya_aplicada(clave, f"solicitud:{sol.id}", "mover", a):
             return sol
         reglas.exigir_motivo(motivo)
+        if not self.quien.persona:
+            self._exigir_sin_parada()  # P5: con la parada puesta, un agente no hace avanzar nada; una persona sí
         if a in SOLO_POR_OPERACION:
             raise TransicionInvalida(f"A {a} solo se llega con {SOLO_POR_OPERACION[a]} (D-019: todo pasa por un socio)")
         if sol.estado == "PENDIENTE_APROBACION":
@@ -195,11 +205,18 @@ class Repositorio:
             self._exigir_sin_parada()
             pasos = [t["id"] for t in defn["tareas"]]
             plan = Plan(cliente_id=self.cliente_id, solicitud_id=sol.id, creado_por=self.quien.usuario,
-                        contenido={"definicion": defn["id"], "version": defn["version"], "pasos": pasos})
+                        contenido={"definicion": defn["id"], "version": defn["version"], "pasos": pasos,
+                                  "huella": huella_definicion(defn)})
             self.sesion.add(plan)
             self.sesion.flush()
+            # Repaso del 20/12: el orden de los pasos (`depende_de`) también queda en la auditoría.
             self.registrar("plan_alta", f"plan:{plan.id}", None, defn["version"],
-                           f"Plan de {defn['id']} con {len(pasos)} pasos", solicitud=str(sol.id))
+                           f"Plan de {defn['id']} con {len(pasos)} pasos", solicitud=str(sol.id),
+                           depende_de={p: predecesores(defn, p) for p in pasos})
+        elif cambio_desde_el_plan(plan.contenido, defn):
+            # Repaso del 20/12 (02:15): al repetirlo con la definición cambiada se añadían al plan antiguo las tareas
+            # de los pasos nuevos. El plan no se toca: una persona decide qué hacer con él.
+            raise TransicionInvalida("La definición del proceso cambió después de crear el plan: una persona lo revisa")
         tareas: dict[str, Tarea] = {}
         nuevas = set()
         for paso in defn["tareas"]:
@@ -240,6 +257,8 @@ class Repositorio:
         if self._ya_aplicada(clave, f"tarea:{t.id}", "tarea_mover", a):
             return t
         reglas.exigir_motivo(motivo)
+        if not self.quien.persona:
+            self._exigir_sin_parada()  # P5: lo mismo con las tareas
         if sol.estado not in ESTADOS_CON_TAREAS:
             raise TransicionInvalida(f"Un encargo en {sol.estado} no admite cambios en sus tareas")
         reglas.exigir_permitida(MAQUINA_TAREA, t.estado, a, "Tarea: ")
@@ -263,6 +282,8 @@ class Repositorio:
                 ultima is not None and ultima.decision == "aprobada" and ultima.usada_en is not None):
             # Salvo que lo que esperaba fuera una capacidad que una persona aprobó y ya se ejecutó con ella (P4).
             raise TransicionInvalida("Esta tarea pidió aprobación: solo se da por hecha aprobándola")
+        if a == "succeeded":
+            self._exigir_paso_cumplido(t, ultima)
         antes = t.estado
         t.estado = a
         datos = {}
@@ -274,6 +295,37 @@ class Repositorio:
         self.sesion.flush()
         self.registrar("tarea_mover", f"tarea:{t.id}", antes, a, motivo, clave, solicitud=str(sol.id), **datos)
         return t
+
+    def _exigir_paso_cumplido(self, t: Tarea, ultima: Aprobacion | None) -> None:
+        """Repaso del 20/12 (04:35): dar por hecha una tarea de un plan cumple lo que dice su paso en la definición.
+
+        Antes solo lo miraba la puerta, y a mano se podía dar por hecho `revisar` (tipo «humano») siendo un agente,
+        `abrir` sin pasar por la puerta ni por su aprobación (también con la aprobación caducada) o un paso con los
+        anteriores sin hacer. Empezar un paso fuera de orden sí se puede: la puerta no le deja usar capacidades."""
+        try:
+            paso = self.paso_de(t)
+        except (DefinicionNoValida, OSError, KeyError) as e:
+            raise TransicionInvalida(f"No se da por hecha: {str(e)[:200]}") from e
+        if paso is None:
+            return
+        if t.depende_de:
+            hechas = self.sesion.scalar(select(func.count()).select_from(Tarea).where(
+                Tarea.cliente_id == self.cliente_id, Tarea.estado == "succeeded",
+                Tarea.id.in_([uuid.UUID(x) for x in t.depende_de])))
+            if hechas < len(t.depende_de):
+                raise TransicionInvalida("Faltan pasos anteriores del plan por terminar")
+        if paso.get("tipo") == "humano" and not self.quien.persona:
+            raise AprobacionInvalida(f"El paso {paso['id']} es de una persona: solo lo da por hecho una persona")
+        caps = catalogo()
+        pide = paso.get("aprobacion") or any(caps.get(c, {}).get("requiere_aprobacion")
+                                              for c in paso.get("capacidades", []))
+        hecho = ultima is not None and ultima.decision == "aprobada" and self.sesion.scalar(
+            select(UsoHerramienta.id).where(UsoHerramienta.cliente_id == self.cliente_id,
+                                            UsoHerramienta.tarea_id == t.id, UsoHerramienta.aprobacion_id == ultima.id,
+                                            UsoHerramienta.resultado == "ok").limit(1)) is not None
+        if pide and not hecho:  # «usada» no basta: se marca antes de llamar, también si la llamada falló (P5)
+            raise TransicionInvalida(f"El paso {paso['id']} pide aprobación: solo se da por hecho ejecutándolo por "
+                                     "la puerta con su aprobación")
 
     # --- reintentos guardados (P2, S5b) ----------------------------------------------------
     def registrar_fallo(self, tarea_id: uuid.UUID, error: ErrorClasificado, ahora: datetime | None = None,
@@ -295,16 +347,22 @@ class Repositorio:
             # Repaso del 19/12: como en mover_tarea. Si no, un fallo escalaba un encargo pendiente de aprobación
             # (PENDIENTE_APROBACION → ESCALADO es solo de la caducidad) y dejaba la aprobación colgando.
             raise TransicionInvalida(f"Un encargo en {sol.estado} no admite cambios en sus tareas")
-        paso = self.paso_de(t)
+        try:
+            paso, aviso = self.paso_de(t), None
+        except (DefinicionNoValida, OSError, KeyError) as e:
+            # Repaso del 20/12 (03:25): como en la puerta. Con la definición vigente y no la del plan, un cambio
+            # posterior cambiaba qué se reintenta; y si no cargaba, la excepción salía y el fallo no quedaba guardado.
+            paso, aviso = None, str(e)[:200]
         # Repaso del 19/12: además de P22, el paso dice qué reintenta (`reintentar_solo` de la definición).
-        no_se_reintenta = error.tipo in NO_REINTENTABLES or (paso is not None and
-                                                              error.tipo not in paso.get("reintentar_solo", []))
+        no_se_reintenta = aviso is not None or error.tipo in NO_REINTENTABLES or (
+            paso is not None and error.tipo not in paso.get("reintentar_solo", []))
         if t.intentos < t.max_intentos:  # repaso del 19/12: nunca pasa del máximo (la base lo rechazaría y se perdería)
             t.intentos += 1
         t.ultimo_error_tipo = error.tipo
         t.ultimo_error = str(error)[:LARGO_ERROR]
         para = no_se_reintenta or t.intentos >= t.max_intentos
-        motivo = (f"{'No se reintenta' if no_se_reintenta else 'Intentos agotados'} "
+        causa = f"No se reintenta: {aviso}" if aviso else "No se reintenta" if no_se_reintenta else "Intentos agotados"
+        motivo = (f"{causa} "
                   f"({error.tipo}, {t.intentos} de {t.max_intentos}): una persona decide") if para else (
                   f"Fallo {error.tipo}, intento {t.intentos} de {t.max_intentos}: se reintenta")
         if para:
@@ -322,13 +380,18 @@ class Repositorio:
         return t
 
     def paso_de(self, t: Tarea) -> dict | None:
-        """El paso de la definición del plan al que pertenece la tarea (None si no es de un plan)."""
+        """El paso de la definición del plan al que pertenece la tarea (None si no es de un plan).
+
+        Lanza DefinicionNoValida si la definición del plan ya no carga o cambió después de crearlo (repaso del 20/12):
+        las reglas de un plan son las de su definición, no las de una posterior."""
         if t.plan_id is None or not (t.clave_idempotencia or "").startswith(PREFIJO_PLAN):
             return None
         plan = self.sesion.scalar(select(Plan).where(Plan.id == t.plan_id, Plan.cliente_id == self.cliente_id))
         if plan is None:
             return None
         defn = cargar_definicion(plan.contenido["definicion"])
+        if cambio_desde_el_plan(plan.contenido, defn):
+            raise DefinicionNoValida("La definición del proceso cambió después de crear el plan: una persona lo revisa")
         nombre = t.clave_idempotencia.rsplit(":", 1)[-1]
         return next((p for p in defn["tareas"] if p["id"] == nombre), None)
 
@@ -373,6 +436,9 @@ class Repositorio:
             raise TransicionInvalida(f"Al rechazar se va a RETRABAJO o a RECHAZADO, no a {si_rechaza}")
         ap = self.aprobacion(aprobacion_id)
         if ap.tarea_id is not None:
+            if not aprobada and si_rechaza == "RECHAZADO":
+                # P5: antes se ignoraba en silencio. Rechazar una capacidad cancela la tarea; el encargo no cambia.
+                raise TransicionInvalida("Rechazar una capacidad cancela su tarea; el encargo no se rechaza así")
             return self.decidir_aprobacion_capacidad(aprobacion_id, aprobada, motivo)
         sol = self.solicitud(ap.solicitud_id, bloquear=True)
         self.sesion.refresh(ap, with_for_update=True)  # nadie más la decide a la vez
@@ -436,8 +502,9 @@ class Repositorio:
              .order_by(Aprobacion.creado_en.desc(), Aprobacion.id).limit(1))
         return self.sesion.scalar(q)
 
-    def _bloquear_tarea(self, tarea_id: uuid.UUID) -> tuple[Solicitud, Tarea]:
-        """Encargo y después tarea, en el mismo orden que el resto de operaciones (sin cruces entre transacciones)."""
+    def bloquear_tarea(self, tarea_id: uuid.UUID) -> tuple[Solicitud, Tarea]:
+        """Encargo y después tarea, en el mismo orden que el resto de operaciones (sin cruces entre transacciones), y
+        releídos: lo que se compruebe después ya no lo cambia otra transacción hasta el final de esta."""
         t = self.tarea(tarea_id)
         sol = self.solicitud(t.solicitud_id, bloquear=True)
         self.sesion.refresh(t, with_for_update=True)
@@ -445,12 +512,14 @@ class Repositorio:
 
     def aprobacion_de_capacidad(self, tarea_id: uuid.UUID, capacidad: str, huella: str) -> Aprobacion | None:
         """La aprobación dada para esta tarea, esta capacidad y estos parámetros exactos, reservada hasta el final de la
-        transacción: dos usos a la vez con la misma aprobación se aplican uno detrás de otro y solo uno ejecuta."""
-        self._bloquear_tarea(tarea_id)
+        transacción: dos usos a la vez con la misma aprobación se aplican uno detrás de otro y solo uno ejecuta.
+        Solo vale la de la versión actual del encargo: si se rehízo (RETRABAJO o REABIERTO), hay que aprobar otra vez
+        (Guía v1.4 §4; repaso P5)."""
+        sol, _ = self.bloquear_tarea(tarea_id)
         q = (select(Aprobacion)
              .where(Aprobacion.cliente_id == self.cliente_id, Aprobacion.tarea_id == tarea_id,
                     Aprobacion.capacidad == capacidad, Aprobacion.huella_parametros == huella,
-                    Aprobacion.decision == "aprobada")
+                    Aprobacion.decision == "aprobada", Aprobacion.version == sol.version)
              .order_by(Aprobacion.decidida_en.desc()).limit(1)
              .with_for_update().execution_options(populate_existing=True))
         return self.sesion.scalar(q)
@@ -460,9 +529,10 @@ class Repositorio:
         """La puerta la pide: la tarea pasa a `needs_approval` (pausa) y la aprobación queda ligada a la tarea, a la
         capacidad y a la huella de los parámetros exactos (Guía v1.4 §5: «aprobación vinculada al payload exacto»).
         La pide la identidad que usa la puerta; por eso esa identidad no la puede decidir."""
-        sol, t = self._bloquear_tarea(tarea_id)
-        if t.estado != "running":
-            raise TransicionInvalida(f"Solo pide aprobación una tarea en marcha, no una en {t.estado}")
+        sol, t = self.bloquear_tarea(tarea_id)
+        if t.estado != "running" or sol.estado not in ESTADOS_CON_TAREAS:
+            raise TransicionInvalida(f"Solo pide aprobación una tarea en marcha de un encargo que trabaja, no una en "
+                                     f"{t.estado} de un encargo en {sol.estado}")
         ap = Aprobacion(cliente_id=self.cliente_id, solicitud_id=sol.id, objeto=f"capacidad:{capacidad}"[:200],
                         version=sol.version, solicitada_por=self.quien.usuario, tarea_id=t.id, capacidad=capacidad,
                         huella_parametros=huella,
@@ -485,7 +555,7 @@ class Repositorio:
         ap = self.aprobacion(aprobacion_id)
         if ap.tarea_id is None:
             raise AprobacionInvalida("Esta aprobación es del encargo, no de una capacidad")
-        sol, t = self._bloquear_tarea(ap.tarea_id)
+        sol, t = self.bloquear_tarea(ap.tarea_id)
         self.sesion.refresh(ap, with_for_update=True)
         if ap.decision == "caducada":
             raise AprobacionInvalida("Esta aprobación caducó sin decisión: el encargo ha vuelto como pregunta")
@@ -512,7 +582,8 @@ class Repositorio:
         return ap
 
     def marcar_usada(self, ap: Aprobacion) -> None:
-        """La capacidad se ha ejecutado con esta aprobación: ya no se ejecuta otra vez con ella."""
+        """Se ha intentado ejecutar la capacidad con esta aprobación (bien o con error): ya no se ejecuta otra vez con
+        ella. También con error: un corte puede llegar después de que lo externo se hiciera (repaso P5)."""
         if ap.decision != "aprobada" or ap.usada_en is not None:
             raise AprobacionInvalida("Esta aprobación no está aprobada o ya se usó")
         ap.usada_en = datetime.now(UTC)
@@ -528,6 +599,12 @@ class Repositorio:
              .order_by(Parada.capacidad.is_not(None), Parada.puesta_en).limit(1))
         return self.sesion.scalar(q)
 
+    def cerrojo_parada(self, exclusivo: bool = False) -> None:
+        """Cerrojo de la transacción para el cliente: la puerta lo toma compartido y poner una parada, exclusivo. Así
+        una parada puesta a la vez que un uso espera a que el uso acabe, o el uso la ve (repaso P5)."""
+        funcion = "pg_advisory_xact_lock" if exclusivo else "pg_advisory_xact_lock_shared"
+        self.sesion.execute(text(f"SELECT {funcion}(hashtext(:k))"), {"k": f"parada:{self.cliente_id}"})
+
     def _exigir_sin_parada(self) -> None:
         p = self.parada_activa()
         if p is not None:
@@ -542,8 +619,10 @@ class Repositorio:
         ya está puesta devuelve la que hay (no hay dos a la vez: índice único `uq_parada_puesta`)."""
         reglas.comprobar_parada(self.quien, "poner")
         reglas.exigir_motivo(motivo, "La parada necesita motivo")
-        self.sesion.execute(text("SELECT pg_advisory_xact_lock(hashtext(:k))"),
-                            {"k": f"parada:{self.cliente_id}:{capacidad or '*'}"})
+        if capacidad is not None and capacidad not in catalogo():
+            # Repaso P5: una mal escrita se guardaba y no paraba nada; quien la ponía creía haber parado.
+            raise TransicionInvalida(f"La capacidad {capacidad!r} no está en el catálogo: no hay nada que parar")
+        self.cerrojo_parada(exclusivo=True)
         previa = self.sesion.scalar(select(Parada).where(
             Parada.cliente_id == self.cliente_id, Parada.quitada_en.is_(None),
             Parada.capacidad.is_(None) if capacidad is None else Parada.capacidad == capacidad))

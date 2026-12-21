@@ -154,22 +154,34 @@ def test_con_otros_parametros_la_aprobacion_no_vale(motor_app, quien):
 
 
 @pytest.mark.parametrize(("decide", "motivo"), [
-    ("agente", "persona"),          # quien la pidió, y además no es persona
-    ("autor", "pedido"),            # la autora del encargo
-    ("sin_rol", "rol"),             # una persona sin rol de aprobación
-    ("agente_otro", "persona"),     # otro agente con rol
+    ("agente", "persona"),            # quien la pidió, que además no es persona
+    ("autor_con_rol", "pedido"),      # la autora del encargo, aunque tenga rol de aprobación
+    ("sin_rol", "rol"),               # una persona sin rol de aprobación
+    ("agente_otro", "persona"),       # otro agente con rol
 ])
 def test_solo_decide_una_persona_con_rol_que_no_la_pidio(motor_app, quien, decide, motivo):
     tid = _tarea(motor_app, quien)
     _usar(motor_app, quien["agente"], tid, PARTE, Contador())
     ap = _ap_pendiente(motor_app, quien["autor"], tid)
-    ident = {"agente": quien["agente"], "autor": quien["autor"],
-             "sin_rol": Identidad(quien["aprobador2"].usuario, quien["aprobador2"].tenant, frozenset(), True),
-             "agente_otro": Identidad(quien["aprobador2"].usuario, quien["aprobador2"].tenant,
-                                      frozenset({"aprobador"}), False)}[decide]
-    with pytest.raises(AprobacionInvalida):
+    a2 = quien["aprobador2"]
+    ident = {"agente": quien["agente"],
+             "autor_con_rol": Identidad(quien["autor"].usuario, quien["autor"].tenant, frozenset({"aprobador"}), True),
+             "sin_rol": Identidad(a2.usuario, a2.tenant, frozenset(), True),
+             "agente_otro": Identidad(a2.usuario, a2.tenant, frozenset({"aprobador"}), False)}[decide]
+    mensaje = {"persona": "Solo una persona", "pedido": "pedido él mismo", "rol": "rol de aprobación"}[motivo]
+    with pytest.raises(AprobacionInvalida, match=mensaje):
         _en(motor_app, ident, lambda r: r.decidir_aprobacion(ap.id, True, "Me lo apruebo"))
     assert _estado(motor_app, quien["autor"], tid) == "needs_approval"
+
+
+def test_la_persona_que_usa_la_puerta_no_decide_lo_que_pidio(motor_app, quien):
+    """Repaso P5: con un agente, la exclusión de quien la pidió quedaba tapada por «no es persona»."""
+    tid = _tarea(motor_app, quien)
+    assert _usar(motor_app, quien["aprobador"], tid, PARTE, Contador()).resultado == "pendiente"
+    ap = _ap_pendiente(motor_app, quien["autor"], tid)
+    with pytest.raises(AprobacionInvalida, match="pedido él mismo"):
+        _en(motor_app, quien["aprobador"], lambda r: r.decidir_aprobacion(ap.id, True, "Yo mismo"))
+    _en(motor_app, quien["aprobador2"], lambda r: r.decidir_aprobacion(ap.id, True, "Otra persona"))
 
 
 def test_la_pausa_no_se_quita_a_mano_moviendo_la_tarea(motor_app, quien):
@@ -355,3 +367,226 @@ def test_api_parada_solo_de_personas_con_rol_y_de_su_cliente(api, gente):  # noq
     assert api.post(f"/paradas/{p['id']}/quitar", json={"motivo": "x"}, headers=h(gente["agente"])).status_code == 403
     r = api.post(f"/paradas/{p['id']}/quitar", json={"motivo": "Revisado"}, headers=h(gente["aprobador2"]))
     assert r.status_code == 200 and r.json()["quitada_por"] == str(gente["aprobador2"][0])
+
+
+# --- repaso P5: lo que el revisor independiente encontró sin prueba -------------------------------
+
+
+def _aprobada(engine, quien, tid):
+    _usar(engine, quien["agente"], tid, PARTE, Contador())
+    ap = _ap_pendiente(engine, quien["autor"], tid)
+    _en(engine, quien["aprobador"], lambda r: r.decidir_aprobacion(ap.id, True, "Revisado"))
+    return ap
+
+
+def test_una_aprobacion_de_otra_version_del_encargo_no_vale(motor_app, quien):
+    tid = _tarea(motor_app, quien)
+    _aprobada(motor_app, quien, tid)
+
+    def a_qa(r):
+        sid = r.tarea(tid).solicitud_id
+        r.mover_solicitud(sid, "EN_QA", "Revisión")
+        return sid, r.pedir_aprobacion(sid, "entregable", "Pide la entrega").id
+    sid, ap_enc = _en(motor_app, quien["autor"], a_qa)
+    _en(motor_app, quien["aprobador"], lambda r: r.decidir_aprobacion(ap_enc, False, "Rehacer", "RETRABAJO"))
+    impl = Contador()
+    uso = _usar(motor_app, quien["agente"], tid, PARTE, impl)
+    assert uso.resultado == "pendiente" and impl.llamadas == []  # versión nueva: se aprueba otra vez
+
+
+def _carrera(monkeypatch, antes):
+    """Ejecuta `antes` (otra transacción que confirma) justo antes de que la puerta tome el bloqueo."""
+    orig = Repositorio.bloquear_tarea
+    hecho = []
+
+    def con_carrera(self, *a, **k):
+        if not hecho:
+            hecho.append(1)
+            antes()
+        return orig(self, *a, **k)
+    monkeypatch.setattr(Repositorio, "bloquear_tarea", con_carrera)
+
+
+def test_lo_que_cambia_otra_transaccion_antes_del_bloqueo_se_ve(motor_app, quien, monkeypatch):
+    tid = _tarea(motor_app, quien)
+    _aprobada(motor_app, quien, tid)
+
+    def parar():
+        _en(motor_app, quien["aprobador2"], lambda r: r.poner_parada("Parar ya"))
+        _en(motor_app, quien["aprobador2"], lambda r: r.mover_tarea(tid, "blocked", "Parada"))
+    _carrera(monkeypatch, parar)
+    impl = Contador()
+    assert _usar(motor_app, quien["agente"], tid, PARTE, impl).resultado == "bloqueado"
+    assert impl.llamadas == []
+
+
+def test_un_encargo_que_pasa_a_qa_a_la_vez_no_deja_la_tarea_en_pausa(motor_app, quien, monkeypatch):
+    tid = _tarea(motor_app, quien)
+    _carrera(monkeypatch, lambda: _en(motor_app, quien["aprobador"],
+                                      lambda r: r.mover_solicitud(r.tarea(tid).solicitud_id, "EN_QA", "QA")))
+    uso = _usar(motor_app, quien["agente"], tid, PARTE, Contador())
+    assert uso.resultado == "bloqueado" and _estado(motor_app, quien["autor"], tid) == "running"
+
+
+def test_dos_usos_a_la_vez_con_la_misma_aprobacion_ejecutan_una_vez(motor_app, quien):
+    import threading
+    import time
+
+    tid = _tarea(motor_app, quien)
+    _aprobada(motor_app, quien, tid)
+    impl, barrera, resultados = Contador(), threading.Barrier(2), []
+
+    def lento(p):
+        time.sleep(0.3)  # el segundo llega mientras el primero ejecuta
+        return impl(p)
+
+    def uno():
+        barrera.wait()
+        resultados.append(_usar(motor_app, quien["agente"], tid, PARTE, lento).resultado)
+    hilos = [threading.Thread(target=uno) for _ in range(2)]
+    for h_ in hilos:
+        h_.start()
+    for h_ in hilos:
+        h_.join()
+    assert len(impl.llamadas) == 1 and sorted(resultados) == ["ok", "ok"]
+
+
+def test_un_corte_gasta_la_aprobacion_y_no_se_repite_sin_una_persona(motor_app, quien):
+    from varios.procesos.reintentos import ErrorClasificado
+
+    tid = _tarea(motor_app, quien)
+    _aprobada(motor_app, quien, tid)
+    llamadas = []
+
+    def corte(p):
+        llamadas.append(p)  # el portal pudo abrir el parte y la respuesta perderse
+        raise ErrorClasificado("transitorio", "Sin respuesta")
+    assert _usar(motor_app, quien["agente"], tid, PARTE, corte).resultado == "error"
+    uso = _usar(motor_app, quien["agente"], tid, PARTE, corte)
+    assert uso.resultado == "bloqueado" and "una persona" in uso.motivo and len(llamadas) == 1
+
+
+def test_una_aprobacion_se_marca_usada_una_sola_vez(motor_app, quien):
+    tid = _tarea(motor_app, quien)
+    ap = _aprobada(motor_app, quien, tid)
+
+    def dos_veces(r):
+        a = r.aprobacion(ap.id)
+        r.marcar_usada(a)
+        r.marcar_usada(a)
+    with pytest.raises(AprobacionInvalida, match="ya se usó"):
+        _en(motor_app, quien["agente"], dos_veces)
+
+
+def test_aprobada_pero_sin_ejecutar_no_se_da_por_hecha(motor_app, quien):
+    tid = _tarea(motor_app, quien)
+    _aprobada(motor_app, quien, tid)
+    with pytest.raises(TransicionInvalida, match="solo se da por hecha"):
+        _en(motor_app, quien["agente"], lambda r: r.mover_tarea(tid, "succeeded", "Como si se hubiera hecho"))
+
+
+def test_con_la_parada_un_agente_no_avanza_y_una_persona_si(motor_app, quien):
+    tid = _tarea(motor_app, quien, "leer")
+    _en(motor_app, quien["aprobador"], lambda r: r.poner_parada("Todo parado"))
+    with pytest.raises(TransicionInvalida, match="Parada"):
+        _en(motor_app, quien["agente"], lambda r: r.mover_tarea(tid, "succeeded", "Sigo"))
+    with pytest.raises(TransicionInvalida, match="Parada"):
+        _en(motor_app, quien["agente"], lambda r: r.mover_solicitud(r.tarea(tid).solicitud_id, "EN_QA", "Sigo"))
+    _en(motor_app, quien["aprobador"], lambda r: r.mover_tarea(tid, "succeeded", "Lo cierro yo"))
+
+
+def test_no_se_para_una_capacidad_que_no_existe(motor_app, quien):
+    with pytest.raises(TransicionInvalida, match="catálogo"):
+        _en(motor_app, quien["aprobador"], lambda r: r.poner_parada("Mal escrita", "Aseguradora.abrir_parte"))
+
+
+def test_rechazar_una_capacidad_no_rechaza_el_encargo(motor_app, quien):
+    tid = _tarea(motor_app, quien)
+    _usar(motor_app, quien["agente"], tid, PARTE, Contador())
+    ap = _ap_pendiente(motor_app, quien["autor"], tid)
+    with pytest.raises(TransicionInvalida, match="cancela su tarea"):
+        _en(motor_app, quien["aprobador"], lambda r: r.decidir_aprobacion(ap.id, False, "No", "RECHAZADO"))
+
+
+def test_no_se_decide_una_aprobacion_de_otra_version(motor_app, motor_admin, quien):
+    """Defensa en la base por si la versión cambia sin pasar por QA (hoy la aplicación no lo deja con una tarea en
+    pausa): la aprobación es de la versión en que se pidió."""
+    tid = _tarea(motor_app, quien)
+    _usar(motor_app, quien["agente"], tid, PARTE, Contador())
+    ap = _ap_pendiente(motor_app, quien["autor"], tid)
+    with motor_admin.begin() as c:
+        c.execute(text("UPDATE solicitud SET version = version + 1 WHERE id = (SELECT solicitud_id FROM tarea "
+                       "WHERE id = :t)"), {"t": tid})
+    with pytest.raises(AprobacionInvalida, match="otra versión"):
+        _en(motor_app, quien["aprobador"], lambda r: r.decidir_aprobacion(ap.id, True, "Revisado"))
+
+
+def test_no_se_pide_aprobacion_con_el_encargo_fuera_de_trabajo(motor_app, quien):
+    """Defensa del repositorio aunque la puerta ya lo mire: con el encargo en QA no se pone una tarea en pausa."""
+    tid = _tarea(motor_app, quien)
+    _en(motor_app, quien["aprobador"], lambda r: r.mover_solicitud(r.tarea(tid).solicitud_id, "EN_QA", "QA"))
+    with pytest.raises(TransicionInvalida, match="encargo en EN_QA"):
+        _en(motor_app, quien["agente"], lambda r: r.pedir_aprobacion_capacidad(tid, ABRIR, "0" * 64, "Pide"))
+
+
+def test_poner_la_parada_espera_a_que_acabe_lo_que_se_esta_ejecutando(motor_app, quien):
+    """Cuando poner la parada vuelve, no hay nada del cliente ejecutándose (cerrojo compartido en la puerta)."""
+    import threading
+    import time
+
+    tid = _tarea(motor_app, quien, "leer")
+    empezo, fin = threading.Event(), {}
+
+    def lento(p):
+        empezo.set()
+        time.sleep(0.5)
+        return {"longitud": 0, "simulada": True}
+
+    def usar():
+        with sesion_de_cliente(motor_app, quien["agente"].tenant) as s:
+            Puerta(Repositorio(s, quien["agente"]), implementaciones={"documento.leer": lento}).usar(
+                tid, "documento.leer", {"documento_id": DOC})
+        fin["uso"] = time.monotonic()
+
+    hilo = threading.Thread(target=usar)
+    hilo.start()
+    assert empezo.wait(5)
+    _en(motor_app, quien["aprobador"], lambda r: r.poner_parada("Parar a mitad"))
+    fin["parada"] = time.monotonic()
+    hilo.join()
+    assert fin["parada"] >= fin["uso"] - 0.05, "la parada se puso con un uso todavía en marcha"
+
+
+
+def test_un_corte_de_verdad_tras_lo_externo_no_repite_la_llamada(motor_app, quien):
+    """Repaso del 20/12: el proceso cae después de que lo externo se hiciera y antes de guardar. La transacción de la
+    puerta se deshace entera (también la marca de «usada»), pero el intento quedó confirmado aparte: no se repite."""
+    tid = _tarea(motor_app, quien)
+    ap = _aprobada(motor_app, quien, tid)
+    llamadas = []
+
+    def cae(p):
+        llamadas.append(p)  # el parte se abrió en la aseguradora
+        raise SystemExit("el proceso cae antes de guardar")  # no la captura la puerta: se deshace la transacción
+    with pytest.raises(SystemExit):
+        _usar(motor_app, quien["agente"], tid, PARTE, cae)
+    with sesion_de_cliente(motor_app, quien["autor"].tenant) as s:
+        assert s.execute(text("SELECT usada_en IS NULL FROM aprobacion WHERE id = :a"), {"a": ap.id}).scalar()
+    otra = Contador()
+    uso = _usar(motor_app, quien["agente"], tid, PARTE, otra)
+    assert uso.resultado == "bloqueado" and "una persona" in uso.motivo
+    assert len(llamadas) == 1 and otra.llamadas == []
+    assert ("herramienta_intento", "en_curso") in _acciones(motor_app, quien["autor"], tid)
+
+
+def test_el_intento_del_senuelo_no_bloquea_a_atalaya(motor_app, quien):
+    """El intento se escribe con el cliente de la identidad: el señuelo no lo ve ni lo puede usar para frenar a A."""
+    tid = _tarea(motor_app, quien)
+    ap = _aprobada(motor_app, quien, tid)
+    with sesion_de_cliente(motor_app, quien["b"].tenant) as s:
+        Repositorio(s, quien["b"]).registrar("herramienta_intento", f"intento:{ap.id}", None, "en_curso", "Señuelo")
+    impl = Contador()
+    assert _usar(motor_app, quien["agente"], tid, PARTE, impl).resultado == "ok" and len(impl.llamadas) == 1
+    with sesion_de_cliente(motor_app, quien["b"].tenant) as s:
+        assert s.execute(text("SELECT count(*) FROM evento_auditoria WHERE accion = 'herramienta_intento' "
+                              "AND datos->>'tarea' = :t"), {"t": str(tid)}).scalar() == 0

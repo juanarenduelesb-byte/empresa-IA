@@ -206,3 +206,96 @@ def test_una_tarea_suelta_no_tiene_capacidades(motor_app, permisos):
     uso = _usar(motor_app, ca, ua, tid, "documento.leer", {"documento_id": DOC})
     assert uso.resultado == "bloqueado" and "no es de un plan" in uso.motivo
 
+
+
+# --- Repaso del 20/12: puntos que el repaso de las 21:45 dejó «para P5» y P5 no recogió -------------------------------
+
+def test_un_identificador_que_no_es_uuid_se_bloquea_y_queda_escrito(motor_app, permisos):
+    """Antes la consulta fallaba, la transacción se deshacía y el intento no quedaba en ningún sitio."""
+    ca, ua = permisos["A"]
+    uso = _usar(motor_app, ca, ua, "no-es-un-uuid", "documento.leer", {"documento_id": DOC})
+    assert uso.resultado == "bloqueado" and uso.motivo == "Tarea no encontrada"
+    [u] = _usos(motor_app, ca)
+    assert (u["tarea_id"], u["autorizado"], u["resultado"]) == (None, False, "bloqueado")
+
+
+def test_lo_pendiente_de_aprobacion_no_cuenta_como_autorizado(motor_app, permisos):
+    ca, ua = permisos["A"]
+    tid = _tarea(motor_app, ca, ua, "abrir")
+    assert _usar(motor_app, ca, ua, tid, "aseguradora.abrir_parte", PARTE).resultado == "pendiente"
+    [u] = _usos(motor_app, ca)
+    assert (u["resultado"], u["autorizado"]) == ("pendiente", False)
+
+
+def test_si_la_definicion_cambio_despues_del_plan_no_se_usa_ninguna_capacidad(motor_app, permisos, monkeypatch):
+    """La puerta leía la definición vigente: un paso que pasara a pedir otra capacidad la habría dejado usar en un plan
+    creado con la versión anterior."""
+    import varios.db.puerta as puerta
+
+    ca, ua = permisos["A"]
+    tid = _tarea(motor_app, ca, ua, "leer")
+    original = puerta.cargar_definicion
+    monkeypatch.setattr(puerta, "cargar_definicion", lambda n: {**original(n), "version": "9.9.9-inventada"})
+    llamadas = []
+    uso = _usar(motor_app, ca, ua, tid, "documento.leer", {"documento_id": DOC},
+                implementaciones={"documento.leer": lambda p: llamadas.append(p) or {}})
+    assert uso.resultado == "bloqueado" and "definición del proceso cambió" in uso.motivo and llamadas == []
+    [u] = _usos(motor_app, ca)
+    assert (u["autorizado"], u["resultado"]) == (False, "bloqueado")
+
+
+def test_el_orden_de_los_pasos_queda_en_la_auditoria_y_el_senuelo_no_lo_ve(motor_app, permisos):
+    (ca, ua), (cb, _) = permisos["A"], permisos["B"]
+    tid = _tarea(motor_app, ca, ua, "leer", en_marcha=False)
+    with sesion_de_cliente(motor_app, ca) as s:
+        sol = s.execute(text("SELECT solicitud_id FROM tarea WHERE id = :t"), {"t": tid}).scalar()
+        dep = s.execute(text("SELECT datos->'depende_de' FROM evento_auditoria WHERE accion = 'plan_alta' "
+                             "AND datos->>'solicitud' = :s"), {"s": str(sol)}).scalar()
+    assert dep["leer"] == [] and dep["abrir"] == ["revisar"] and dep["registrar"] == ["abrir"]
+    with sesion_de_cliente(motor_app, cb) as s:
+        assert s.execute(text("SELECT count(*) FROM evento_auditoria WHERE accion = 'plan_alta' "
+                              "AND datos->>'solicitud' = :s"), {"s": str(sol)}).scalar() == 0
+
+
+# --- Repaso del 20/12 (02:15): el arreglo de la versión del plan, repasado ------------------------------------------
+
+def test_si_la_definicion_cambio_sin_subir_la_version_tampoco_se_usa(motor_app, permisos, monkeypatch):
+    """La comprobación de las 01:40 solo miraba `version`: un paso que pasara a pedir otra capacidad sin subir la
+    versión la habría dejado usar en un plan creado antes. Ahora el plan guarda la huella de la definición."""
+    import varios.db.puerta as puerta
+
+    ca, ua = permisos["A"]
+    tid = _tarea(motor_app, ca, ua, "leer")
+    original = puerta.cargar_definicion
+
+    def cambiada(nombre):
+        d = original(nombre)
+        return {**d, "tareas": [{**t, "capacidades": [*t.get("capacidades", []), "aseguradora.abrir_parte"]}
+                                if t["id"] == "leer" else t for t in d["tareas"]]}
+
+    monkeypatch.setattr(puerta, "cargar_definicion", cambiada)
+    llamadas = []
+    uso = _usar(motor_app, ca, ua, tid, "aseguradora.abrir_parte", PARTE,
+                implementaciones={"aseguradora.abrir_parte": lambda p: llamadas.append(p) or {}})
+    assert uso.resultado == "bloqueado" and "definición del proceso cambió" in uso.motivo and llamadas == []
+    with sesion_de_cliente(motor_app, ca) as s:  # tampoco queda pedida una aprobación
+        assert s.execute(text("SELECT count(*) FROM aprobacion WHERE tarea_id = :t"), {"t": tid}).scalar() == 0
+
+
+def test_si_la_definicion_del_plan_ya_no_carga_se_bloquea_y_queda_escrito(motor_app, permisos, monkeypatch):
+    """Antes la excepción de `cargar_definicion` salía de la puerta, se deshacía la transacción y el intento no quedaba
+    en `uso_herramienta` (el mismo hueco que el del identificador que no es UUID)."""
+    import varios.db.puerta as puerta
+    from varios.procesos.definiciones import DefinicionNoValida
+
+    ca, ua = permisos["A"]
+    tid = _tarea(motor_app, ca, ua, "leer")
+
+    def rota(nombre):
+        raise DefinicionNoValida(f"{nombre}: inventada para la prueba")
+
+    monkeypatch.setattr(puerta, "cargar_definicion", rota)
+    uso = _usar(motor_app, ca, ua, tid, "documento.leer", {"documento_id": DOC})
+    assert uso.resultado == "bloqueado" and "no se puede cargar" in uso.motivo
+    [u] = _usos(motor_app, ca)
+    assert (u["tarea_id"], u["autorizado"], u["resultado"]) == (tid, False, "bloqueado")

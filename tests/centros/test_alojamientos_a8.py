@@ -166,6 +166,23 @@ def test_sin_firma_la_llegada_se_puede_comunicar_igual(conn):
     assert af.hoy_pendientes(conn, date(2027, 1, 21)) == [{"reserva_id": rid, "numero": "RS-2027-1", "firmas": 1}]
 
 
+def test_la_linea_de_firma_de_falta_sigue_al_estado_de_la_firma(conn):
+    # Repaso de A12 (19/12): la línea de «Falta» cambia con el estado de la firma y desaparece al firmar.
+    rid = _reserva(conn, viajeros=1)
+    vid = _viajero(conn, rid, ADULTA)
+    ap.guardar_pago(conn, rid, {"tipo": "efectivo", "medio": "Efectivo", "titular": "Lucía García",
+                                "fecha": "2027-01-20"}, 1, MOMENTO)
+    assert [f["texto"] for f in ap.faltan(conn, rid)] == ["Firma del parte"]
+    af.firmar(conn, rid, vid, FIRMA, 1, MOMENTO)
+    assert ap.faltan(conn, rid) == []
+    ap.guardar_viajero(conn, rid, {"correo": "otra@ejemplo.invalid"}, 1, viajero_id=vid, momento=MOMENTO)
+    ap.documento_visto(conn, vid, 1, MOMENTO)
+    assert [(f["campo"], f["texto"], f["inciso"]) for f in ap.faltan(conn, rid)] == \
+        [("firma", "Volver a firmar el parte (cambió)", "art. 4.2")]
+    af.firmar(conn, rid, vid, FIRMA, 1, datetime(2027, 1, 20, 17, 0))
+    assert ap.faltan(conn, rid) == []
+
+
 def test_al_bloquear_el_parte_las_firmas_se_van_a_la_copia_cifrada(conn):
     # AL12: LO 3/2018, art. 32: los partes firmados también son datos del viajero.
     rid = _reserva(conn, viajeros=1)

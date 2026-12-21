@@ -1,76 +1,98 @@
 ---
 tipo: "mapa"
 comunidad: 7
-miembros: 56
-cohesion: 0.11
+miembros: 69
+cohesion: 0.08
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 7 · knowledge/comercial · Varios · empresa-ia y Jefe comercial
+# Comunidad 7 · claude/habilidades · Backend y CEO digital
 
-56 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
+69 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
-- [[CLAUDE|Varios · empresa-ia]]
-- [[knowledge/agentes/comj|Jefe comercial]]
-- [[knowledge/comercial/director-comercial|Director comercial]]
-- [[servicios/a-medida/README|Servicios a medida]]
-- [[docs/00-negocio|Negocio]]
-- [[knowledge/agentes/pros|Prospección]]
-- [[servicios/a-medida/LISTA|Lista de servicios a medida]]
-- [[knowledge/comercial/primera-conversacion/objeciones|Objeciones: qué hay detrás y cómo responder sin presionar]]
-- [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]
-- [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
-- [[knowledge/comercial/primera-conversacion/README|Kit para la primera conversación con clientes]]
-- [[processes/catalog/P31-calificacion-de-oportunidad|P31 · Calificación de oportunidad]]
-- [[knowledge/agentes/val|Validación]]
-- [[knowledge/identidad/voz|Guía de voz]]
-- [[knowledge/plantillas/README|Plantillas]]
-- [[knowledge/identidad/manifiesto|Manifiesto]]
-- [[knowledge/plantillas/diagnostico-rapido|Diagnóstico rápido: una hora en el negocio]]
-- [[docs/26-web-clientes|Web para clientes: estudio de referencias, estructura y textos (F2)]]
-- [[knowledge/identidad/README|Identidad de la empresa]]
-- [[docs/30-inventario-web|Inventario de la web interna (site/) frente a la web para clientes (N5)]]
-- [[knowledge/plantillas/propuesta-una-pagina|Propuesta de una página (taller o centro)]]
-- [[knowledge/comercial/primera-conversacion/guion-30-minutos|Guion de 30 minutos: conversación de validación]]
-- [[knowledge/comercial/hojas/README|Hojas de una página]]
-- [[knowledge/comercial/prospeccion|Especialista en prospección]]
-- [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
-- [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]
-- [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
-- [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
-- [[knowledge/metodologias-transversales/README|Metodologías transversales]]
-- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
-- [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
-- [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
-- [[web/README|Web para clientes (borrador)]]
-- [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
-- [[claude/habilidades/entrevista-descubrimiento|Entrevista de descubrimiento]]
-- [[knowledge/comercial/primera-conversacion/plantilla-y-comparativa|Plantilla de cada conversación y tabla para comparar]]
-- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
-- [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
-- [[claude/instrucciones-proyecto|Instrucciones del proyecto "Varios · Cerebro" en Claude]]
-- [[claude/habilidades/icp|Cliente ideal (ICP)]]
-- [[knowledge/plantillas/ficha-oportunidad|Oportunidad: <empresa> (ejemplo inventado hasta que exista una real)]]
-- [[precedents/plantilla-precedente|<título>]]
-- [[knowledge/plantillas/ficha-conocimiento|Título]]
-- [[knowledge/plantillas/ficha-investigacion|Investigación: <pregunta>]]
+- [[knowledge/agentes/back|Backend]]
+- [[knowledge/direccion/ceo-digital|CEO digital]]
+- [[knowledge/seguridad-legal/ciberseguridad|Especialista en ciberseguridad]]
+- [[knowledge/agentes/ops|Plataforma y operaciones]]
+- [[knowledge/agentes/ingj|Arquitecto técnico]]
+- [[knowledge/agentes/ia|IA y evaluación]]
+- [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
+- [[knowledge/agentes/int|Integraciones]]
+- [[knowledge/agentes/ceo|CEO digital]]
+- [[knowledge/agentes/calj|Calidad y riesgo]]
+- [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
+- [[knowledge/ingenieria/backend|Especialista backend]]
+- [[knowledge/agentes/sec|Seguridad]]
+- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
+- [[precedents/README|Biblioteca de precedentes]]
+- [[knowledge/procesos/automatizacion|Especialista en automatización]]
+- [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
+- [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
+- [[knowledge/agentes/dat|Datos de prueba]]
+- [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
+- [[knowledge/ingenieria/evaluacion-ia|Especialista en evaluación de IA]]
+- [[integrations/README|Integraciones]]
+- [[integrations/catalog/README|Catálogo de integraciones]]
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
+- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
+- [[claude/habilidades/pruebas|Pruebas antes que código]]
+- [[docs/18-flujo-de-calidad-y-aprendizaje|18 · Flujo de calidad y aprendizaje continuo en la oficina]]
+- [[claude/habilidades/spec-tecnica|Especificación para Claude Code]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/modelo-amenazas|Modelo de amenazas]]
+- [[integrations/contracts/README|Contratos de datos]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[integrations/connectors/README|Conectores]]
+- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
+- [[integrations/tests/README|Pruebas de integración]]
+- [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
+- [[claude/habilidades/ficha-integracion|Ficha de integración]]
+- [[processes/runbooks/restauracion|Restauración de copias]]
+- [[claude/habilidades/modelo-datos|Modelo de datos]]
+- [[claude/habilidades/adr|Decisión de arquitectura]]
+- [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]
+
+## Decisiones
+
+- [[knowledge/grafo/decisiones/D-004|D-004 · PostgreSQL como fuente operativa]]
+- [[knowledge/grafo/decisiones/D-005|D-005 · Aislamiento multi-cliente]]
+
+## Procesos
+
+- [[processes/catalog/P26-continuidad-y-recuperacion|P26 · Continuidad y recuperación]]
 
 ## Especialistas
 
-- [[knowledge/comercial/prospeccion|Especialista en prospección]]
+- [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
+- [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
+- [[knowledge/ingenieria/evaluacion-ia|Especialista en evaluación de IA]]
+
+## Habilidades
+
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
+- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[claude/habilidades/ficha-integracion|Ficha de integración]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/MOM-TEST|MOM-TEST · The Mom Test (Rob Fitzpatrick): cómo hablar con clientes sin que te mientan]]
-- [[knowledge/grafo/fuentes/MEDDICC|MEDDICC · MEDDIC/MEDDPICC: método de cualificación B2B]]
-- [[knowledge/grafo/fuentes/GOVUK-LENGUAJE-CLARO|GOVUK-LENGUAJE-CLARO · Use clear language (Writing to GOV.UK standards)]]
-- [[knowledge/grafo/fuentes/LEI-VSM|LEI-VSM · Value Stream Mapping (léxico del Lean Enterprise Institute)]]
-- [[knowledge/grafo/fuentes/ANTHROPIC-AGENTES|ANTHROPIC-AGENTES · Building effective agents]]
-- [[knowledge/grafo/fuentes/MINTO-PIRAMIDE|MINTO-PIRAMIDE · The Pyramid Principle (Barbara Minto): la respuesta primero y la estructura situación, complicación, pregunta y respuesta]]
-- [[knowledge/grafo/fuentes/AGILE-MANIFESTO|AGILE-MANIFESTO · Manifesto for Agile Software Development]]
-- [[knowledge/grafo/fuentes/MAILCHIMP-VOZ|MAILCHIMP-VOZ · Voice and Tone · Mailchimp Content Style Guide]]
-- [[knowledge/grafo/fuentes/AEPD-GUIA-COOKIES|AEPD-GUIA-COOKIES · Guía sobre el uso de las cookies]]
-- [[knowledge/grafo/fuentes/LSSI-34-2002|LSSI-34-2002 · Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE)]]
+- [[knowledge/grafo/fuentes/INT-GUIA|INT-GUIA · Guía de Arranque v1.4 (diseño cerrado)]]
+- [[knowledge/grafo/fuentes/ENS-RD311|ENS-RD311 · Real Decreto 311/2022, Esquema Nacional de Seguridad]]
+- [[knowledge/grafo/fuentes/ISO-27001|ISO-27001 · ISO/IEC 27001:2022 (transición desde 2013 terminada el 31/10/2025)]]
+- [[knowledge/grafo/fuentes/OWASP-LLM-2025|OWASP-LLM-2025 · OWASP Top 10 for LLM Applications 2025]]
+- [[knowledge/grafo/fuentes/AEPD-AGENTICA|AEPD-AGENTICA · Inteligencia artificial agéntica desde la perspectiva de protección de datos]]
+- [[knowledge/grafo/fuentes/OTEL-GENAI|OTEL-GENAI · OpenTelemetry: convenciones semánticas para IA generativa]]
+- [[knowledge/grafo/fuentes/IETF-IDEMPOTENCY|IETF-IDEMPOTENCY · The Idempotency-Key HTTP Header Field (borrador 07)]]
+- [[knowledge/grafo/fuentes/PG-RLS|PG-RLS · Recomendaciones de seguridad a nivel de fila para SaaS multicliente]]
+- [[knowledge/grafo/fuentes/DORA-DEVOPS|DORA-DEVOPS · Métricas DORA de entrega de software (DevOps Research and Assessment)]]
+- [[knowledge/grafo/fuentes/GOOGLE-SRE|GOOGLE-SRE · Site Reliability Engineering (libros de Google SRE)]]
+- [[knowledge/grafo/fuentes/NIST-AI-600-1|NIST-AI-600-1 · AI RMF: Generative Artificial Intelligence Profile (NIST AI 600-1)]]
+- [[knowledge/grafo/fuentes/TWELVE-FACTOR|TWELVE-FACTOR · The Twelve-Factor App]]
+- [[knowledge/grafo/fuentes/OSS-DOCLING|OSS-DOCLING · Docling (conversión de documentos)]]
+- [[knowledge/grafo/fuentes/OSS-PRESIDIO|OSS-PRESIDIO · Microsoft Presidio (detección y anonimización de datos personales)]]
+- [[knowledge/grafo/fuentes/OSS-PROMPTFOO|OSS-PROMPTFOO · promptfoo (evaluación y pruebas adversariales de LLM)]]
+- [[knowledge/grafo/fuentes/OSS-SPIFF|OSS-SPIFF · SpiffWorkflow (motor BPMN/DMN en Python)]]

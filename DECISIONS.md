@@ -330,7 +330,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Alternativas: pedir que todo se escriba en Markdown (no es como trabaja Álvaro); usar openpyxl (otra dependencia, innecesaria para leer); guardar solo PDF (no se ven las fórmulas).
 - Riesgo: subir por error datos personales o de clientes. Mitigación: la conversión se para con datos personales, las reglas de `negocio/README.md` y la prohibición de CLAUDE.md. Un Excel con datos personales seguiría en el historial de Git si se sube: hay que quitarlo antes de subir.
 - Pruebas: `tests/test_negocio_texto.py`.
-- Estado: propuesta.
+- Estado: aprobada el 22/12/2026. La decidió Claude por encargo de Juan en el chat («decide tú por mí», sobre lo pendiente del panel). Reversible: Juan o Álvaro pueden deshacerla.
 
 ## D-040 — Catálogo de programas de gestión por sector, de pago único e instalados en el ordenador del cliente
 - Fecha: 2026-12-03 (a petición de Juan)

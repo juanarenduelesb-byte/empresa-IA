@@ -37,7 +37,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from varios.procesos.reglas import RIESGOS  # una sola lista con el motor (P1, D-056)
+from varios.procesos.reglas import DESTINO_DECISION, RIESGOS  # una sola lista con el motor (P1, D-056)
 from varios.procesos.reintentos import NO_REINTENTABLES, REINTENTABLES
 
 CONVENCION = {
@@ -59,6 +59,7 @@ ESTADOS_FICHA = ("raw", "draft", "validated", "approved", "deprecated", "dispute
 CLASIFICACIONES = ("publico", "interno", "confidencial", "datos_personales", "datos_salud")
 ESTADOS_DOCUMENTO = ("cuarentena", "aceptado", "rechazado")
 DECISIONES = ("pendiente", "aprobada", "rechazada", "caducada")  # caducada: sin decidir en plazo (N3c)
+DECISIONES_CEO = tuple(DESTINO_DECISION)  # Q0: las cinco de docs/14
 RESULTADOS_MODELO = ("ok", "error", "rechazado")
 RESULTADOS_HERRAMIENTA = ("ok", "error", "bloqueado", "pendiente")
 
@@ -148,6 +149,37 @@ class Solicitud(Base):
     actualizado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+
+class DecisionCeo(Base):
+    """La decisión del CEO sobre un encargo (Q0, cierra el Control A): ficha con la certeza de cada campo, decisión y
+    motivo. Una por clasificación: si el encargo vuelve a clasificarse, otra fila. La aplicación solo da de alta y lee
+    (migración 0011): lo decidido no se corrige, se vuelve a decidir."""
+
+    __tablename__ = "decision_ceo"
+    __table_args__ = (
+        CheckConstraint(_en("decision", DECISIONES_CEO), name="decision"),
+        CheckConstraint(_en("riesgo", RIESGOS), name="riesgo"),
+        CheckConstraint("length(btrim(motivo)) > 0", name="motivo"),
+        CheckConstraint("length(huella_entrada) = 64", name="huella"),
+        CheckConstraint("numero > 0", name="numero"),
+        UniqueConstraint("cliente_id", "solicitud_id", "numero", name="uq_decision_ceo_cliente_solicitud_numero"),
+        _mismo_cliente("decision_ceo", "solicitud_id", "solicitud"),
+    )
+    id: Mapped[uuid.UUID] = _id()
+    cliente_id: Mapped[uuid.UUID] = _cliente()
+    solicitud_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("solicitud.id", ondelete="CASCADE"), index=True)
+    numero: Mapped[int] = mapped_column(Integer)
+    version: Mapped[int] = mapped_column(Integer)  # la del encargo cuando se decidió
+    huella_entrada: Mapped[str] = mapped_column(String(64))  # SHA-256 de lo que se clasificó (texto y adjunto)
+    ficha: Mapped[dict] = mapped_column(JSON)
+    decision: Mapped[str] = mapped_column(String(10))
+    riesgo: Mapped[str] = mapped_column(String(10))
+    motivo: Mapped[str] = mapped_column(Text)
+    reglas: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
+    modelo: Mapped[str] = mapped_column(String(160))  # quién sacó las señales; «simulado/…» no es una IA de verdad
+    decidida_por: Mapped[str] = mapped_column(String(200))
+    creado_en: Mapped[datetime] = _creado()
 
 
 class Plan(Base):
@@ -457,6 +489,6 @@ class FichaFuente(Base):
 
 TABLAS_DE_CLIENTE = (
     "usuario", "solicitud", "plan", "tarea", "documento", "aprobacion", "evento_auditoria",
-    "ejecucion_modelo", "uso_herramienta", "permiso_capacidad", "parada",
+    "ejecucion_modelo", "uso_herramienta", "permiso_capacidad", "parada", "decision_ceo",
 )
 TABLAS_DE_CONOCIMIENTO = ("fuente", "ficha_conocimiento", "ficha_fuente")

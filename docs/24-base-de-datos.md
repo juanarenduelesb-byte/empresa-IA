@@ -9,6 +9,7 @@ PostgreSQL 16 es la fuente operativa (D-004). Código en `src/varios/db/`, migra
 | `cliente` | El tenant. Varios también es un cliente para su trabajo interno | P14 |
 | `usuario` | Personas y agentes de cada cliente, con sus roles | P14, P30 |
 | `solicitud` | El encargo, con su estado (`encargo.json`), su riesgo y hasta cuándo está pospuesto | P01, P02 |
+| `decision_ceo` | La decisión del CEO sobre un encargo: ficha con la certeza de cada campo, decisión, riesgo, motivo, reglas y modelo que sacó las señales. Una fila por clasificación; la aplicación no la cambia ni la borra (Q0) | P02 |
 | `plan`, `tarea` | Plan del encargo y sus tareas, con reintentos y clave de idempotencia | P05, P06, P08, P22 |
 | `documento` | Documentos recibidos, identificados por su huella y en cuarentena hasta revisarlos | P07, P20 |
 | `poliza` | Cartera del cliente que usa el proceso de referencia (número, ramo, aseguradora y vigencia). Inventada hasta L2 (A5, D-032) | Proceso de referencia |
@@ -82,6 +83,7 @@ Rutas en `src/varios/api/oficina.py`; pruebas en `tests/db/test_api_oficina.py` 
 | `POST /aprobaciones/{id}/decision` | Aprobar (→ ENTREGADO) o rechazar: devolver para rehacer (→ RETRABAJO, versión + 1, por defecto) o rechazar del todo con `"si_rechaza": "RECHAZADO"` (→ RECHAZADO) | Solo una persona con rol `aprobador`, que no la ha pedido ni es autora del encargo, y sobre la misma versión |
 | `POST /encargos/{id}/posponer` | Apartar hasta una hora (`hasta`, con zona horaria) un encargo que espera a una persona (N3c) | Solo una persona; solo en PENDIENTE_APROBACION, PENDIENTE_INFO, ESCALADO o BLOQUEADO; como mucho 7 días; no decide nada, no para la caducidad y se pierde al cambiar de estado |
 | `POST /tareas/{id}/estado` | Cambio de estado de una tarea según `objetos.json` (N3c) | Solo mientras el encargo trabaja (PLANIFICADO, EN_EJECUCION o RETRABAJO). De `needs_approval` (a `succeeded`, `running` o `cancelled`), solo una persona con rol `aprobador` que no la puso a esperar ni es autora del encargo; una tarea que pidió aprobación alguna vez solo llega a `succeeded` aprobándola (409 si se intenta desde `running`). La clave de idempotencia de un cambio de estado vale para ese encargo o esa tarea: repetida en otra tarea del mismo encargo, o tomada de un cambio del encargo o del alta, el cambio se aplica (arreglado el 28/11). Repetida en el mismo encargo o tarea con otro estado de destino responde 422 y no cambia nada; antes devolvía 200 sin moverlo (borrador IETF del Idempotency-Key, §2.7, `IETF-IDEMPOTENCY-KEY`; arreglado el 28/11) |
+| `GET /encargos/{id}/decisiones` | Las decisiones del CEO sobre el encargo, en orden (Q0) | Solo lectura; otro cliente recibe 404. De EN_CLASIFICACION un agente solo sale con la decisión guardada |
 | `GET /definiciones/tarea` | Transiciones de la tarea, para que la oficina no copie la tabla | — |
 | `GET /encargos/{id}/auditoria` | Eventos del encargo, sus tareas y sus aprobaciones | Cada cambio deja uno; la tabla no se puede modificar |
 

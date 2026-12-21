@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 7029 nodos: seccion 6123, documento 507, fuente 154, habilidad 65, decision 55, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11337 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 410 AMBIGUAS (para revisar).
+- 7032 nodos: seccion 6126, documento 507, fuente 154, habilidad 65, decision 55, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 11350 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 410 AMBIGUAS (para revisar).
 - 14 comunidades de temas.
 
 ## Nodos centrales
@@ -18,8 +18,8 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 3. **Registro de decisiones** (`DECISIONS.md`) · 204 conexiones
 4. **Índice del conocimiento de Varios** (`knowledge/INDEX.md`) · 125 conexiones
 5. **Fase 1 del mandato de agentes · Informe de cierre** (`docs/34-fase1-informe.md`) · 103 conexiones
-6. **Guia de Arranque Proyecto v1.4 Diseno Cerrado** (`docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md`) · 87 conexiones
-7. **Estudios** (`knowledge/estudios/README.md`) · 87 conexiones
+6. **Estudios** (`knowledge/estudios/README.md`) · 88 conexiones
+7. **Guia de Arranque Proyecto v1.4 Diseno Cerrado** (`docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md`) · 87 conexiones
 8. **Catálogo de procesos P01–P38** (`processes/catalog/README.md`) · 85 conexiones
 9. **D-011 · Construir primero, clientes desde el 15/02/2027** · 81 conexiones
 10. **L2 (puerta técnica)** · 81 conexiones
@@ -37,8 +37,8 @@ Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 - **L2 (puerta técnica)** · intermediación 0.009 · une la comunidad 11 con 0, 1, 2, 4, 5, 6
 - **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.008 · une la comunidad 8 con 0, 1, 2, 4, 5, 7
 - **Índice del conocimiento de Varios** · intermediación 0.008 · une la comunidad 1 con 0, 2, 4, 5, 6, 7
-- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.007 · une la comunidad 9 con 0, 1, 2, 4, 5, 6
 - **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.007 · une la comunidad 4 con 0, 1, 2, 5, 6, 7
+- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.007 · une la comunidad 9 con 0, 1, 2, 4, 5, 6
 - **Plataforma y operaciones** · intermediación 0.006 · une la comunidad 6 con 0, 1, 3, 4, 7, 10
 
 ## Conexiones sorprendentes

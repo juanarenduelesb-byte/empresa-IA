@@ -334,6 +334,16 @@ def quitar_parada(parada_id: uuid.UUID, datos: QuitarParada, ctx: Ctx) -> dict:
         return _parada(repo.quitar_parada(parada_id, datos.motivo))
 
 
+@router.get("/encargos/{encargo_id}/decisiones")
+def listar_decisiones(encargo_id: uuid.UUID, ctx: Ctx) -> list[dict]:
+    """Las decisiones del CEO sobre el encargo, en orden (Q0). Solo lectura: decide `varios.ceo.servicio.clasificar`."""
+    with ctx.abrir() as repo:
+        return [{"id": str(d.id), "encargo_id": str(d.solicitud_id), "numero": d.numero, "version": d.version,
+                 "decision": d.decision, "riesgo": d.riesgo, "motivo": d.motivo, "reglas": d.reglas, "ficha": d.ficha,
+                 "modelo": d.modelo, "decidida_por": d.decidida_por, "creado_en": _iso(d.creado_en)}
+                for d in repo.decisiones(encargo_id)]
+
+
 @router.get("/encargos/{encargo_id}/auditoria")
 def auditoria(encargo_id: uuid.UUID, ctx: Ctx) -> list[dict]:
     with ctx.abrir() as repo:

@@ -32,8 +32,8 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[DECISIONS|Registro de decisiones]] · 204 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · 125 vecinos
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · 103 vecinos
+- [[knowledge/estudios/README|Estudios]] · 88 vecinos
 - [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · 87 vecinos
-- [[knowledge/estudios/README|Estudios]] · 87 vecinos
 - [[processes/catalog/README|Catálogo de procesos P01–P38]] · 85 vecinos
 - [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · 81 vecinos
 - L2 (puerta técnica) · 81 vecinos
@@ -52,8 +52,8 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - L2 (puerta técnica) · conecta las comunidades 0, 1, 2, 4, 5, 6
 - [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · conecta las comunidades 0, 1, 2, 4, 5, 7
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · conecta las comunidades 0, 2, 4, 5, 6, 7
-- [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · conecta las comunidades 0, 1, 2, 4, 5, 6
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · conecta las comunidades 0, 1, 2, 5, 6, 7
+- [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · conecta las comunidades 0, 1, 2, 4, 5, 6
 - [[knowledge/agentes/ops|Plataforma y operaciones]] · conecta las comunidades 0, 1, 3, 4, 7, 10
 
 ## Preguntas abiertas

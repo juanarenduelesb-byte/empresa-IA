@@ -19,6 +19,12 @@ ESTADOS_NUEVA_VERSION = frozenset({"RETRABAJO", "REABIERTO"})
 ROL_APROBADOR = "aprobador"
 
 
+# Q0: a qué estado lleva cada decisión del CEO desde EN_CLASIFICACION (encargo.json, «Decisión del CEO con razones»;
+# docs/14, «Siguiente paso»). DERIVAR también espera a una persona: ella pasa el contexto al profesional.
+DESTINO_DECISION = {"CONTINUAR": "PLANIFICADO", "PREGUNTAR": "PENDIENTE_INFO", "ESCALAR": "ESCALADO",
+                    "RECHAZAR": "RECHAZADO", "DERIVAR": "ESCALADO"}
+
+
 class TransicionInvalida(Exception):
     pass
 
@@ -43,6 +49,13 @@ class Identidad:
 def exigir_riesgo(riesgo: str) -> None:
     if riesgo not in RIESGOS:
         raise ValueError(f"Riesgo desconocido: {riesgo}")
+
+
+def mayor_riesgo(a: str, b: str) -> str:
+    """Q0: la decisión del CEO puede subir el riesgo que puso quien dio de alta el encargo, nunca bajarlo."""
+    exigir_riesgo(a)
+    exigir_riesgo(b)
+    return max(a, b, key=RIESGOS.index)
 
 
 def exigir_motivo(motivo: str, mensaje: str = "Toda transición necesita motivo") -> None:

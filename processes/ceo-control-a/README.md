@@ -45,6 +45,10 @@ El CEO limitado habla con el modelo por una sola interfaz, `varios.modelos.adapt
 2. Fijar el precio por modelo con su fuente para que el registro dé el coste de cada ejecución.
 3. Añadir al banco cada error que encuentren los socios. Así crece hasta los 50 casos del examen (S9).
 
+## La decisión, guardada (Q0, 22/12/2026)
+
+`varios.ceo.servicio.clasificar` clasifica un encargo de la base y guarda la ficha, la decisión y el motivo en `decision_ceo`, con auditoría, y mueve el encargo a donde lleva la decisión. Los 25 casos pasan por ahí en `tests/db/test_decision_ceo.py`, con el modelo simulado. Detalle: [docs/39, sección 4](../../docs/39-proceso-referencia.md).
+
 ## En la base de datos (A5)
 
 La semilla (`python -m varios.db.semilla`) carga estos casos inventados en PostgreSQL, repartidos entre los dos clientes de ejemplo, y `--vaciar` los quita. Reparto, riesgo y pruebas: [docs/24, «Datos de ejemplo»](../../docs/24-base-de-datos.md#datos-de-ejemplo-a5). Si cambias los casos, la prueba `tests/db/test_semilla.py` comprueba que la base sigue coincidiendo.

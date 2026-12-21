@@ -23,7 +23,7 @@ from varios.procesos.estados import cargar, cargar_objeto
 from varios.procesos.reglas import AprobacionInvalida, ClaveReutilizada, Identidad, TransicionInvalida
 from varios.procesos.reintentos import NO_REINTENTABLES, ErrorClasificado, espera
 
-from .modelos import Aprobacion, EventoAuditoria, Parada, Plan, Solicitud, Tarea, UsoHerramienta, Usuario
+from .modelos import Aprobacion, DecisionCeo, EventoAuditoria, Parada, Plan, Solicitud, Tarea, UsoHerramienta, Usuario
 
 MAQUINA = cargar("encargo")
 MAQUINA_TAREA = cargar_objeto("tarea")
@@ -125,6 +125,9 @@ class Repositorio:
             # Guía v1.4 §4: de aquí solo se sale con un aprobador autorizado y la versión exacta, es decir, decidiendo
             # la aprobación. Un cambio libre la dejaría «pendiente» para siempre y lo podría hacer cualquiera.
             raise TransicionInvalida("Un encargo pendiente de aprobación solo sale con decidir_aprobacion")
+        if sol.estado == "EN_CLASIFICACION" and not self.quien.persona:
+            # Q0: encargo.json, «Decisión del CEO con razones». Sin esto, un agente pasaba a PLANIFICADO sin decisión.
+            raise TransicionInvalida("De EN_CLASIFICACION un agente solo sale con la decisión del CEO guardada")
         # De CERRADO y de ESCALADO (también tras caducar una aprobación) solo saca una persona (reglas.py).
         reglas.comprobar_salida(sol.estado, self.quien)
         if a == "EN_QA" and self.sesion.scalar(
@@ -158,6 +161,44 @@ class Repositorio:
         self.registrar("pospuesto", f"solicitud:{sol.id}", antes, hasta.isoformat(), motivo or "Pospuesto",
                        solicitud=str(sol.id), estado=sol.estado)
         return sol
+
+    # --- decisión del CEO (Q0, cierra el Control A) -------------------------------------
+    def decisiones(self, solicitud_id: uuid.UUID) -> list[DecisionCeo]:
+        sol = self.solicitud(solicitud_id)
+        q = select(DecisionCeo).where(DecisionCeo.cliente_id == self.cliente_id, DecisionCeo.solicitud_id == sol.id)
+        return list(self.sesion.scalars(q.order_by(DecisionCeo.numero)))
+
+    def registrar_decision(self, solicitud_id: uuid.UUID, *, numero: int, version: int, huella_entrada: str,
+                           ficha: dict, decision: str, riesgo: str, motivo: str, reglas_ceo: list[str],
+                           modelo: str) -> DecisionCeo:
+        """Guarda la decisión y mueve el encargo a donde lleva, en la misma transacción: no hay decisión sin su cambio
+        de estado ni al revés. `numero` y `version` son los que había al empezar a clasificar; si han cambiado, otro
+        clasificó mientras tanto o el encargo se rehízo, y esta decisión ya no vale."""
+        sol = self.solicitud(solicitud_id, bloquear=True)
+        if not self.quien.persona:
+            self._exigir_sin_parada()
+        if decision not in reglas.DESTINO_DECISION:
+            raise TransicionInvalida(f"Decisión desconocida: {decision}")
+        reglas.exigir_motivo(motivo, "La decisión del CEO necesita motivo")
+        if sol.estado != "EN_CLASIFICACION":
+            raise TransicionInvalida(f"Solo se decide un encargo en EN_CLASIFICACION, no en {sol.estado}")
+        hay = self.sesion.scalar(select(func.count()).select_from(DecisionCeo).where(
+            DecisionCeo.cliente_id == self.cliente_id, DecisionCeo.solicitud_id == sol.id))
+        if numero != hay + 1 or version != sol.version:
+            raise TransicionInvalida("El encargo se clasificó otra vez mientras tanto: esta decisión ya no vale")
+        antes = sol.riesgo
+        d = DecisionCeo(cliente_id=self.cliente_id, solicitud_id=sol.id, numero=numero, version=version,
+                        huella_entrada=huella_entrada, ficha=ficha, decision=decision, riesgo=riesgo,
+                        motivo=motivo[:LARGO_ERROR], reglas=reglas_ceo, modelo=modelo[:160],
+                        decidida_por=self.quien.usuario)
+        self.sesion.add(d)
+        sol.riesgo = reglas.mayor_riesgo(antes, riesgo)
+        self.sesion.flush()
+        self.registrar("decision_ceo", f"decision:{d.id}", None, decision, d.motivo, solicitud=str(sol.id),
+                       numero=numero, version=version, reglas=reglas_ceo, modelo=d.modelo, huella=huella_entrada,
+                       riesgo_antes=antes, riesgo=sol.riesgo)
+        self._cambiar(sol, reglas.DESTINO_DECISION[decision], f"{decision}: {d.motivo}", decision=str(d.id))
+        return d
 
     # --- tareas ------------------------------------------------------------------------
     def crear_tarea(self, solicitud_id: uuid.UUID, titulo: str, responsable: str, clave: str | None = None,

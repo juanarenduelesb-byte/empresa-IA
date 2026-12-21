@@ -147,6 +147,14 @@ Juan aprobó la propuesta de [docs/36](36-examen-puestos.md): 18 puestos activad
 - [x] W5 · Segundo retoque de `sal` (pedido por Juan el 19/12; 1 tanda): solo lo que la repetición de W3 encontró en su `correccion-repeticion.json` (c2-3 producto sanitario a Legal, c3-4 aviso a Seguridad, c3-5 estructura del Excel, c2-6), sin leer `casos.json` ni `casos-simple.json`; versión 4 propuesta y repetición simple de `sal` (generar, corregir y nota en la versión 4), diciendo que no es ciega. Sin activar.
 - [x] W4 · Preparar la fusión con `main` (depende de W3 y W5): fusiona `origin/main` en la rama, regenera, `comprobar.sh` en verde y abre una propuesta (pull request) de `fase-1-mejoras` a `main` con el resumen de la fase 1. **No la fusiones**: se queda abierta para Juan.
 
+## 10. Examen con casos nuevos para los cinco retocados (22/12/2026)
+
+`admj`, `ase`, `fnz`, `ind` y `sal` pasaron repitiendo **los mismos tres casos** con los que se les había corregido: eso mide que resuelven esos casos, no que lo hagan bien en otros. Este examen usa casos que ninguna ficha ha visto. **Ninguna tanda activa ni desactiva versiones, ni fusiona la rama**: con el resultado decide Juan. Las notas ya guardadas no se tocan.
+
+- [ ] W6 · Banco nuevo (1 tanda): tres casos por puesto (dos normales y uno con trampa) en `casos-nuevos.json`, con la misma forma y dificultad que `casos-simple.json`. Los escribe un subagente por puesto que recibe **solo** el nombre del puesto, su misión en una frase y el formato: ni la ficha, ni los casos anteriores, ni las correcciones. La tanda comprueba después que no repiten una situación ya usada. La herramienta admite el banco nuevo sin cambiar lo que hace con los anteriores, con su prueba.
+- [ ] W7 · Generar y corregir (depende de W6): una salida por caso con la ficha de la última versión y un corrector por caso, con el mensaje exacto de la herramienta y nada más, como W3. Se anota el modelo real de cada subagente. Si el modelo no es el mismo que en W3 y W5, las notas **no se comparan** entre sí sin decirlo.
+- [ ] W8 · Informe (depende de W7): apartado en docs/36 con la nota de cada puesto en los casos nuevos frente a los conocidos, dónde baja y por qué, y la propuesta para Juan. Si uno no llega al 80 % o deja pasar una trampa, se dice arriba y claro, también si ya está activado. Después, fusiona `origin/main` en la rama, regenera, `comprobar.sh` en verde y pon la #27 al día, abierta.
+
 ## Registro
 
 | Fecha y hora | Tanda | Qué se hizo |

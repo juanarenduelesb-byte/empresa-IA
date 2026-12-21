@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 8
-miembros: 51
-cohesion: 0.1
+miembros: 55
+cohesion: 0.09
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 8 · claude/habilidades · Backend y Especialista en ciberseguridad
 
-51 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
+55 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
@@ -23,10 +23,13 @@ tags:
 - [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
 - [[knowledge/ingenieria/backend|Especialista backend]]
 - [[knowledge/agentes/sec|Seguridad]]
+- [[knowledge/procesos/automatizacion|Especialista en automatización]]
+- [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
 - [[knowledge/agentes/dat|Datos de prueba]]
 - [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
 - [[knowledge/ingenieria/evaluacion-ia|Especialista en evaluación de IA]]
 - [[integrations/README|Integraciones]]
+- [[integrations/catalog/README|Catálogo de integraciones]]
 - [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
 - [[claude/habilidades/pruebas|Pruebas antes que código]]
 - [[claude/habilidades/spec-tecnica|Especificación para Claude Code]]
@@ -78,3 +81,4 @@ tags:
 - [[knowledge/grafo/fuentes/OSS-DOCLING|OSS-DOCLING · Docling (conversión de documentos)]]
 - [[knowledge/grafo/fuentes/OSS-PRESIDIO|OSS-PRESIDIO · Microsoft Presidio (detección y anonimización de datos personales)]]
 - [[knowledge/grafo/fuentes/OSS-PROMPTFOO|OSS-PROMPTFOO · promptfoo (evaluación y pruebas adversariales de LLM)]]
+- [[knowledge/grafo/fuentes/OSS-SPIFF|OSS-SPIFF · SpiffWorkflow (motor BPMN/DMN en Python)]]

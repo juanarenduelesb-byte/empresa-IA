@@ -115,7 +115,7 @@ Reglas de estas noches, además de las comunes: cada línea del RD 1457/1986 se 
 - **Reformas, detallado:** ver [Reformas, detallado en R0](#reformas-detallado-en-r0-el-14122026).
 - **Alojamientos, detallado:** ver [Alojamientos, detallado en A0](#alojamientos-detallado-en-a0-el-14122026).
 - **Alojamientos (unas 3 noches más auditoría; lo de antes de A0).** Depende de fuera: el formato de SES.Hospedajes solo de la documentación oficial de Interior (si no se puede leer, se deja preparado y marcado, como SEPA y VERI*FACTU), y Airbnb, Booking y Vrbo solo por los calendarios que ellos exportan, si su documentación lo permite. Datos sensibles altos (documentos de identidad de los huéspedes): cifrado de D-042 desde el primer día.
-- **Concesionario (unas 3 noches más auditoría).** Mesa de compra con margen neto, stock y gastos por coche, factura en REBU (régimen de bienes usados) leído en la Ley del IVA y confirmado por el asesor. CO2 (lotes desde los correos de subastas) y CO3 (Telegram o WhatsApp) dependen de leer cada formato y de la fase E; CO6 (aprender de las ventas) es lo último.
+- **Concesionario (unas 3 noches más auditoría; lanzado el 22/12, K0 a K7 de `docs/21`).** Mesa de compra con margen neto, stock y gastos por coche, factura en REBU (régimen de bienes usados) leído en la Ley del IVA y confirmado por el asesor. CO2 (lotes desde los correos de subastas) y CO3 (Telegram o WhatsApp) dependen de leer cada formato y de la fase E; CO6 (aprender de las ventas) es lo último.
 
 ### Reformas, detallado en R0 (el 14/12/2026)
 Lista: RE1 a RE15 y RP1 a RP5 en [oficios/TERMINADO.md](oficios/TERMINADO.md#reformas-empresas-de-reformas-y-pequeñas-constructoras); norma leída en el BOE en [oficios/reformas/normativa.md](oficios/reformas/normativa.md); qué se reutiliza, en [oficios/reformas/README.md](oficios/reformas/README.md). Perfil del programa de centros, como el Taller. RE1 y RE6 (con IA) quedan para la fase D: aquí el presupuesto se hace a mano (RE9).
@@ -225,6 +225,8 @@ Plan para construir la lista de [hosteleria/TERMINADO.md](hosteleria/TERMINADO.m
 - **HP4** recorrido de un día como dueño, encargado, cocina y sala, con capturas; cada ✘ o ◐ que quede se arregla o pasa a otra noche, como en la fase A. **HP5** (revisión por un dueño o encargado) queda para los socios.
 
 ## Fases C y D
+**Fase C abierta el 22/12/2026 por Presupuestos** (B0 a B5 de `docs/21`): prioridad 1 de su familia y no emite facturas. Gestión y Facturas esperan a VERI*FACTU, al asesor y a la decisión de usar IA en el programa.
+
 Se planifican con el mismo método (lista de terminado por familia a partir de lo que promete el competidor, estilo común, auditoría) cuando la fase anterior esté cerrada. El detalle anterior de esas familias sigue en el historial de Git de este archivo.
 
 ## Conexiones con el exterior (fase E, para decidir)

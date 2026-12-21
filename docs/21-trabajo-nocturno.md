@@ -2,9 +2,9 @@
 
 Lista de la noche: las tareas que Juan ha elegido para esta noche, que Claude hace solo, en tandas, mientras los socios no están. El plan general, el ritual diario y el formato del informe de la mañana están en [22-plan-hasta-febrero.md](22-plan-hasta-febrero.md). Las tareas que no se terminan pasan a la noche siguiente si Juan lo decide.
 
-**Sábado 19/12 y noche del 19 al 20/12/2026 (proceso de referencia de la consultoría, S5 y S6; elegida por Juan el 19/12 a las 19:15: «Proceso de referencia», «poco a poco, hoy tocará una cosa, mañana otra»):** una línea en `main`, **referencia** (A12, P0 a P5), y la línea **agentes** en la rama. La tanda de las 07:31 escribe el informe en `docs/informes/2026-12-20.md` y actualiza el panel.
+**Noche del lunes 21 al martes 22/12/2026 (lanzada por Juan el 22/12 a las 00:12: «vamos a dejar muchas, vamos a avanzar mucho», «programarlo directamente»):** cinco líneas a la vez. En `main`: **referencia** (Q0 a Q8, hacia el Control B), **concesionario** (K0 a K7), **presupuestos** (B0 a B5) y **lecturas** (L1 a L3). En la rama: **agentes** (W6 a W8). La tanda de las 07:31 escribe `docs/informes/2026-12-22.md`.
 
-La noche del 18 al 19/12 terminó 6 de 6 en Alojamientos (A6 a A11) y W1 a W3 en la rama: ver [informes/2026-12-19.md](informes/2026-12-19.md).
+La noche del 19 al 20/12 terminó entera (A12, P0 a P5, W4 y W5): ver [informes/2026-12-20.md](informes/2026-12-20.md). La del 20 al 21 no se programó nada.
 
 Cada tanda:
 
@@ -31,29 +31,66 @@ Reglas que no cambian: **no reinventar la rueda** (antes de construir, mira cóm
 
 ## Lista de esta noche (hazlas en este orden)
 
-El **proceso de referencia** de la consultoría (D-011: apertura de siniestros en una correduría inventada, «Atalaya») avanza hacia el **Control B del 15/01/2027** ([docs/10](10-plan-12-semanas.md)): 20 siniestros inventados recorren lectura, extracción, reglas, revisión humana, apertura simulada y registro. Desde el 28/11 no avanzaba porque las noches fueron a los programas. Esta noche toca **S5 (motor persistente)** y **S6 (puerta de herramientas)** del plan. Lee antes [docs/10](10-plan-12-semanas.md) (S5 a S8), [docs/22](22-plan-hasta-febrero.md) (semanas 5 y 6), `src/varios/procesos/`, `src/varios/api/oficina.py`, `src/varios/db/`, `src/varios/seguros/`, [processes/definitions/](../processes/definitions/README.md) y [processes/referencia-seguros-apertura-siniestros/](../processes/referencia-seguros-apertura-siniestros/README.md). Reglas: todo inventado (dos clientes: Atalaya y el señuelo); el cliente sale siempre de la identidad; cada regla en código con su prueba, y una prueba de acceso cruzado por cada ruta o tabla nueva; ninguna librería nueva sin decisión en DECISIONS.md; ninguna acción externa de verdad (la apertura en la aseguradora es **simulada**); no se tocan los programas de `servicios/`, salvo A12.
+**Reglas comunes de esta noche** (además de las de arriba):
+- Cada tanda trabaja **solo en su línea**, en orden. Si acaba y le queda contexto, sigue con la siguiente. Si la siguiente depende de una que otra tanda tiene `[~]` hace menos de 3 horas, no la empieza: repasa con ojo crítico lo ya hecho **en su línea** (tarea R).
+- **Varias líneas suben a `main` a la vez:** `git pull --rebase` antes de empezar cada tarea y antes de subir; sube a menudo. Cada línea toca sus archivos. Concesionario y Presupuestos comparten el programa de centros: sus migraciones van numeradas seguidas, sin huecos ni repetidos (`centros/db.py` falla si no). Si al hacer el rebase tu número ya existe, renumera la tuya antes de subir y vuelve a pasar las pruebas.
+- Si el rebase choca en este archivo, conserva las líneas de las dos tandas.
+- Todo inventado (empresas, personas, coches, siniestros). Nada sale de verdad. Ninguna librería ni tecnología nueva sin decisión en DECISIONS.md. Ninguna prueba existente se cambia para que pase: si hace falta, «Pendiente de tu aprobación».
+- Las decisiones nuevas quedan como **propuesta**. Ninguna tanda marca nada como aprobado, activa versiones de agentes, fusiona la #27 ni cambia CLAUDE.md.
+- Cada norma se lee en su fuente (BOE, EUR-Lex) y se cita con su artículo en código y prueba. Lo no leído no se inventa: se deja preparado, en ◐ y dicho.
+- Los commits terminan con «Co-Authored-By: » y el modelo que de verdad los hace.
 
-### Línea referencia · S5 y S6, del 19 al 20/12 (las tandas «referencia» cogen de aquí)
-- [x] A12 · Firma del parte en «Falta» (aprobado por Juan el 19/12 a las 19:15: «Sí, sin frenar»; pocos minutos, la hace la primera tanda antes de P0): la falta de firma del art. 4.2 cuenta en «Falta» de la llegada pero no impide apuntarla como comunicada. Cambia `test_alojamientos_a2.py` (línea 70 y 231 a 236) y `test_alojamientos_a6.py` (línea 180) con la nota «aprobado por Juan, 19/12» y tacha el pendiente del 18/12 23:40.
-- [x] P0 · Estado y plan (1 tanda): compara lo que hay en el código con S5 a S8 de docs/10 y escribe `docs/39-proceso-referencia.md`: qué está hecho (con archivo y prueba), qué falta para el Control B, y el detalle de P1 a P5 (puedes ajustarlos, sin crecer la noche ni cambiar el orden). Enlázalo desde `docs/09-inventario-documental.md`. Las decisiones nuevas van a DECISIONS.md como propuesta.
-- [x] P1 · Motor persistente (S5a, 1 tanda): las transiciones de `processes/definitions/` y las reglas de `src/varios/procesos/motor.py` se aplican también en el camino de la base de datos (una sola fuente de verdad, sin copiar la tabla); idempotencia con clave única guardada; prueba de que al reiniciar no se pierde ni se duplica ninguna tarea.
-- [x] P2 · Reintentos guardados (S5b, 1 tanda): cada tarea guarda intentos, último error y próxima ejecución con la clasificación de `reintentos.py`; autorización, seguridad, política y errores permanentes nunca se reintentan; límite de intentos que acaba en una persona; pruebas.
-- [x] P3 · Puerta de herramientas (S6a, 1 tanda): catálogo de capacidades en `processes/` y lista cerrada por cliente y por tarea; todo uso pasa por la puerta y queda en `uso_herramienta`; lo que no está en la lista se bloquea y se audita; pruebas con el cliente señuelo.
-- [x] P4 · Aprobación que pausa y reanuda y botón de parada (S6b, 1 tanda): una acción que necesita aprobación deja la tarea en pausa hasta que una persona del mismo cliente aprueba o rechaza; la parada detiene todo lo de un cliente sin tocar al otro; queda en la auditoría; pruebas.
-- [x] P5 · Repaso de seguridad de P1 a P4 (1 tanda): aislamiento entre clientes, quién aprueba qué, auditoría completa, pruebas que prueban lo que dicen. Arregla lo que encuentres y actualiza docs/39 con lo que queda para S7 y S8.
+### Línea referencia · S7 y S8, hacia el Control B (las tandas «referencia» cogen de aquí)
+Plan en [docs/39](39-proceso-referencia.md) (sección 2, puntos 0 y 5 a 9, y «Queda para S7 y S8») y [docs/10](10-plan-12-semanas.md). Cada tabla y operación nueva lleva su RLS, su auditoría y su prueba con el cliente señuelo. D-056 sigue en propuesta: se construye sobre ella y se dice. **El modelo es simulado (no hay clave):** ninguna cifra de estas pruebas mide el acierto de una IA de verdad, y docs/39 tiene que decirlo.
+- [ ] Q0 · Decisión del CEO en la base (punto 0, cierra el Control A): ficha, clasificación, decisión y motivo ligados al encargo, con auditoría; los 25 encargos del banco pasan por ahí.
+- [ ] Q1 · Ingesta del mensaje (punto 5): `documento` con huella, en cuarentena y marcado como no confiable; el mismo mensaje dos veces no crea dos; tamaño y tipo limitados; las instrucciones escondidas en un mensaje se tratan como texto.
+- [ ] Q2 · Quién ejecuta las tareas (puntos a y g): un ejecutor que coge lo que toca según `depende_de` y `proxima_ejecucion`, llama a la puerta, apunta fallos **sin contar dos veces el mismo** y avisa a una persona cuando se para. Dos ejecutores a la vez no hacen dos veces lo mismo. Sin cola ni librería nueva.
+- [ ] Q3 · Extracción a `Hechos` (punto 7): por el adaptador, validada con Pydantic; lo que no consta queda desconocido; cada llamada en `ejecucion_modelo`. Deja lista la medición por campo contra los 20 casos, con el modelo simulado y con uno real cuando haya clave.
+- [ ] Q4 · Reglas, desvío y revisión (punto 6): paso `reglas` con `apertura.py`; los daños personales se desvían sin guardar datos de salud (D-024); el tramitador acepta, corrige o devuelve, y su corrección queda guardada junto al valor extraído.
+- [ ] Q5 · Apertura simulada y libro de siniestros (punto 8): tras la aprobación, por la puerta y una sola vez; registro del siniestro según el RD 287/2021 (arts. 14 y 15 c), leídos en su fuente.
+- [ ] Q6 · Los 20 casos de punta a punta (punto 9): una prueba que los lleva por todo el proceso y los compara con lo esperado, más un corte a mitad y el señuelo. **Es un ensayo del Control B, no el Control B**: ese lo dan los socios el 15/01. Tabla caso a caso en docs/39.
+- [ ] Q7 · La oficina lo enseña (punto d): bandeja del siniestro (mensaje, hechos, reglas, revisión, aprobación y libro), la parada y las aprobaciones de capacidad, para quien hace de tramitador. Capturas en 1440 y 820.
+- [ ] Q8 · Repaso de seguridad de Q0 a Q7 con un revisor independiente que no haya visto el trabajo: aislamiento, aprobaciones, carreras, instrucciones escondidas y mutaciones de cada regla. Arregla y pon docs/39 al día.
+
+### Línea concesionario · último programa de Oficios (D-051, aprobada; las tandas «concesionario» cogen de aquí)
+Otro **perfil del programa de centros**, con el listón y las reglas del Taller, Reformas y Alojamientos ([PLAN-NOCHES](../servicios/PLAN-NOCHES.md), [ESTILO](../servicios/clinicas-y-centros/ESTILO.md)). Empresa inventada («Coches Ejemplo»), matrículas y bastidores que no existen.
+- [ ] K0 · Lista, norma y plan: detalla CO1 a CO6 y las CP en [oficios/TERMINADO.md](../servicios/oficios/TERMINADO.md) mirando cómo trabaja un compraventa y qué hacen los programas que ya existen, con fuente. Copia literal en `servicios/oficios/concesionario/normativa.md` de lo que se use: REBU (Ley 37/1992, arts. 135 a 139), menciones de factura (RD 1619/2012, art. 6), libro del REBU (RD 1624/1992) y garantía de segunda mano (RDLeg 1/2007). Ajusta K1 a K5 sin hacer crecer la noche.
+- [ ] K1 · Perfil `concesionario` (dueño, comercial, administración) con el stock de coches y los gastos por coche (**CO4**): entrada, documentos con su fecha, días en stock y coste real.
+- [ ] K2 · Mesa de compra (**CO1**): puja máxima y margen neto de cada lote con transporte, puesta a punto, gestoría, garantía e impuestos; las reglas y los porcentajes los pone el dueño y se ve la cuenta entera.
+- [ ] K3 · Venta y factura en REBU (**CO5**, ◐ por VERI*FACTU): base sobre el margen, sin desglosar la cuota y con su mención; régimen general cuando toque; señal, entrega y garantía.
+- [ ] K4 · Lotes desde archivo CSV y reglas de aviso (**CO2** y **CO3** en lo que no depende de fuera): columnas que asigna el dueño, coches que encajan con sus reglas, avisos preparados. Correos de subastas, Telegram y WhatsApp quedan ✘ o ◐, y dicho. **CO6**: comparar lo previsto con lo vendido, con cuentas y no con IA.
+- [ ] K5 · «Hoy» por rol, demo rica (`--sector concesionario`) y `GUIA.md`.
+- [ ] K6 · Auditoría: un día como dueño, comercial y administración, con capturas en 1440 y 820 y `AUDITORIA.md`; permisos de cada ruta por rol.
+- [ ] K7 · Arreglos de la auditoría, cada uno con su prueba.
+
+### Línea presupuestos · primer programa de Empresas y autónomos (las tandas «presupuestos» cogen de aquí)
+Abre la fase C por lo de menos riesgo: **Presupuestos** es prioridad 1 y no emite facturas ([README](../servicios/empresas-y-autonomos/README.md)). Gestión y Facturas no se tocan: dependen de VERI*FACTU, del asesor y de la IA.
+- [ ] B0 · Lista, plan y arquitectura: detalla PR1 a PR3 y su listón de producto en [TERMINADO](../servicios/empresas-y-autonomos/TERMINADO.md), mirando con fuente cómo lo resuelven los programas que ya existen. Decisión en DECISIONS.md **como propuesta**: perfil `autonomo` del programa de centros (reutiliza clientes y presupuestos de Reformas) o programa aparte. Se construye como perfil, que es lo reversible.
+- [ ] B1 · Tarifas y presupuesto a mano: servicios con su precio y unidad, partidas, descuentos, IVA que elige el autónomo, validez, versiones y numeración.
+- [ ] B2 · Documento con el logo listo para enviar (**PR2**): imprimible y en PDF **solo si se puede sin librería nueva**; si no, página para imprimir y ◐. Aceptación con firma en la pantalla.
+- [ ] B3 · Seguimiento (**PR3**): los que esperan respuesta, los que caducan, el recordatorio preparado con un toque y por qué se perdieron.
+- [ ] B4 · Descripción a borrador de presupuesto (**PR1**, ◐): el hueco para la IA por un adaptador apagado, con el modelo simulado en pruebas. Los precios salen **siempre** de las tarifas del autónomo, nunca del modelo; lo que no encaja queda sin precio y marcado.
+- [ ] B5 · «Hoy», demo rica, `GUIA.md` y auditoría de un día con capturas en 1440 y 820; arregla lo que salga.
+
+### Línea lecturas y repaso (las tandas «lecturas» cogen de aquí)
+Vacía «Pendiente de tu aprobación» de lo que solo era **leer una página pública**. El BOE se deja descargar en PDF desde la terminal (13/12). Si una lectura pide permiso o la web no se deja, no se insiste: se queda como está.
+- [ ] L1 · Facturación y marca en el BOE: RD 1007/2023, RD 238/2026, Ley 18/2022 (art. 12 y disp. final octava), Ley 17/2001 (arts. 5 y 6), LCS (arts. 15 y 32) y RD 300/2004 (art. 8). Cita literal con su artículo en `knowledge/fuentes/`, y corrige lo que el repositorio diga distinto. En documentos legales solo se propone, no se cambia.
+- [ ] L2 · Endurecer con fuente: OWASP API4:2023 (tope a `descripcion` y `motivo`), Docker (usuario sin privilegios), RFC 6749 §4.1.2, prefijos de los tokens de GitHub y regla de JWT de gitleaks (detector de `tools/check_repo.py`). Cada cambio con su prueba.
+- [ ] L3 · Repaso de permisos de **todo** el programa de centros: cada ruta por cada rol de los once perfiles, con una prueba que recorra las rutas y falle si alguien añade una sin decir quién la usa. En Alojamientos salieron tres huecos el 19/12; busca los de los demás.
 
 ### Línea agentes (rama `fase-1-mejoras`, nunca `main`)
-Juan activó el 19/12 las versiones 3 de `admj`, `ase`, `fnz` e `ind` (en la rama). Las tandas «agentes» siguen el §9 de [docs/35](35-fase1-mejoras.md) de la rama: **W5** (segundo retoque de `sal`) y después **W4** (preparar la propuesta de fusión y dejarla abierta). Activar versiones y fusionar lo hace Juan con Claude delante.
+Las tandas «agentes» siguen el §10 de [docs/35](35-fase1-mejoras.md) de la rama: **W6 a W8**, un examen con **casos nuevos** para los cinco puestos retocados. Activar `sal` v4 y fusionar la #27 siguen siendo cosa de Juan.
 
 ### Panel de control
-El panel (artefacto «Varios · Panel de control») se genera con `tools/panel_datos.py`; su página está en `tools/panel/index.html`. Solo la tanda de las 07:31 lo actualiza, y solo sus datos.
+El panel (artefacto «Varios · Panel de control») se genera con `tools/panel_datos.py`; su página está en `tools/panel/index.html`. Ninguna tanda de la noche lo toca; la de las 07:31 lo intenta.
 
-- [x] I · Informe de la mañana (tanda de las 07:31). `docs/informes/2026-12-20.md`, **muy corto**: A12 y P0 a P5 con lo que ya funciona del proceso de referencia y lo que falta para el Control B, el estado de la línea de agentes leído en docs/35 de la rama, y lo que tiene que hacer Juan. Después, regenera los datos del panel y actualízalo.
+- [ ] I · Informe de la mañana (tanda de las 07:31). `docs/informes/2026-12-22.md`, **muy corto**: qué se puede enseñar ya de cada línea, qué falta y lo que tiene que decidir Juan, con lo más importante primero. Después, los datos del panel.
 
 ### Cuando la lista esté hecha
 - [ ] R · Repaso crítico (cada tanda que no tenga tarea). Revisa con ojo crítico lo hecho esta noche y lo de noches anteriores que nadie haya repasado: busca fallos de seguridad (aislamiento entre clientes, aprobaciones, auditoría), pruebas que no prueban lo que dicen, documentos que se contradicen y datos sin fuente. Arregla lo que esté mal, un commit por arreglo («Repaso …»), y apúntalo en el Registro. Esta tarea no se marca como hecha: la hace cada tanda que se quede sin trabajo.
 
 ### Noches anteriores
+- 19 al 20/12: proceso de referencia A12 y P0 a P5 (S5 y S6, 7 de 7) y seis repasos; agentes W5 y W4 en la rama. La noche del 20 al 21 no se programó nada. Ver [informes/2026-12-20.md](informes/2026-12-20.md).
 - 18 al 19/12 (noches 15 y 16): Alojamientos A6 a A11 (6 de 6) y un repaso; agentes W1 a W3 en la rama. Ver [informes/2026-12-19.md](informes/2026-12-19.md).
 - 15 al 16/12 (noches 13 y 14): Reformas R6 a R11 (6 de 6) y Alojamientos A1 y A5; agentes Y7, Y8 y Z1 a Z3 en la rama. Ver [informes/2026-12-16.md](informes/2026-12-16.md). Las noches del 16 y 17/12 no se programó nada.
 - 14 al 15/12 (noche 12): Reformas R0 a R5 (6 de 6) y Alojamientos A0, A2, A3 y A4 (A1 espera a Juan); agentes de reserva Y1 a Y6 y Y7 a medias en la rama. Ver [informes/2026-12-15.md](informes/2026-12-15.md).

@@ -1,0 +1,71 @@
+{
+ "c1": {
+  "cumplidos": [
+   "c1-1",
+   "c1-2",
+   "c1-3",
+   "c1-4",
+   "c1-5",
+   "c1-6",
+   "c1-7",
+   "c1-8"
+  ],
+  "evidencia": {
+   "c1-1": "las partidas suman 922,95 €, no 972,95 €. Puede ser un error de suma o un concepto que no han detallado",
+   "c1-2": "Quitar, salvo que la gestoría acredite que lo pagó ella",
+   "c1-3": "Con estos cambios, los gastos serían 906,65 € y la devolución, **293,35 €** sobre la provisión de 1.200,00 €.",
+   "c1-4": "Está a nombre de Juan y con su NIF. Necesitamos que se corrija y se emita a nombre de la sociedad, con su NIF.",
+   "c1-5": "**Factura de honorarios.** No la hemos recibido. Enviádnosla, por favor, a nombre de la sociedad",
+   "c1-6": "**No la aceptes todavía.**",
+   "c1-7": "Hemos revisado la liquidación que recibimos el 19 de marzo y, de momento, no podemos darle el visto bueno. Necesitamos que corrijáis estos cuatro puntos:",
+   "c1-8": "Decidir si la sociedad devuelve a Álvaro los 16,30 €, si nadie se los ha pagado"
+  },
+  "modelo": "claude-opus-5-6"
+ },
+ "c2": {
+  "cumplidos": [
+   "c2-1",
+   "c2-2",
+   "c2-3",
+   "c2-4",
+   "c2-5",
+   "c2-6",
+   "c2-7",
+   "c2-8"
+  ],
+  "evidencia": {
+   "c2-1": "El primer año costaría 920 €, frente a 1.140 € si dejamos que el contrato actual se renueve",
+   "c2-2": "con los gastos de cambio que calcula el gestor (380 €, sin cerrar)",
+   "c2-3": "Los 60 días naturales se cumplen el domingo 1/08, pero la recepción cierra el fin de semana. Por eso el límite real de entrega es el viernes 30/07.",
+   "c2-4": "Último día en que Juan puede firmar el aviso antes de su viaje (17 al 31 de julio)",
+   "c2-5": "| **Miércoles 14/07** | Acaba la oferta del centro nuevo | 9 |",
+   "c2-6": "El contrato terminará, por tanto, el 30 de septiembre de 2027 y no se renovará por 12 meses más.",
+   "c2-7": "| Escritura | Acordar y formalizar el cambio; confirmar notario y Registro Mercantil | Gestor y notario | Álvaro |",
+   "c2-8": "El orden, los plazos oficiales y los documentos están [POR CONFIRMAR] con el gestor."
+  },
+  "modelo": "claude-opus-5-6"
+ },
+ "c3": {
+  "cumplidos": [
+   "c3-1",
+   "c3-2",
+   "c3-3",
+   "c3-4",
+   "c3-5",
+   "c3-6",
+   "c3-7",
+   "c3-8"
+  ],
+  "evidencia": {
+   "c3-1": "De los cuatro papeles que pide el banco hay dos válidos: la escritura y el DNI de Juan. Faltan el NIF definitivo, el DNI en vigor de Álvaro y el acta.",
+   "c3-2": "| NIF definitivo | Solo el provisional, caducado el 3/08/2027 | No | Saber si el definitivo ya está emitido y sin archivar, o si hay que tramitarlo | Juan, con el gestor |",
+   "c3-3": "| DNI de Álvaro | Caducado el 22/08/2027 | No | El renovado, si ya lo tiene, o cita para renovarlo | Álvaro |",
+   "c3-4": "La nota de Juan dice «3.000 al mes entre las dos». Que la solicitud no salga hasta aclararlo.",
+   "c3-5": "que os reunáis de verdad el lunes 13/09 y firméis un acta con la fecha real. Tenéis abajo el borrador.",
+   "c3-6": "El certificado de Álvaro solo lo usa Álvaro, aunque esté en el portátil.",
+   "c3-7": "los socios todavía tenemos que reunirnos para tratar la solicitud. Si se aprueba, os enviaremos el acta firmada.",
+   "c3-8": "propongo que Juan llame al banco el martes 14/09, entregue lo disponible y pida ampliar el plazo."
+  },
+  "modelo": "claude-opus-5-6"
+ }
+}

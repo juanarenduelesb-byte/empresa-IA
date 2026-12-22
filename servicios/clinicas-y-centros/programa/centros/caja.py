@@ -366,12 +366,20 @@ def resumen_dia(conn: sqlite3.Connection, dia: str) -> dict:
         por_forma[fila["forma"]] = por_forma.get(fila["forma"], 0) + fila["s"]
         obra["cobros"] += fila["n"]
         obra["importe_cent"] += fila["s"]
+    # Concesionario (K3): señales, pagos y devoluciones de coches, igual que los del taller. «La financiera» solo sale
+    # como forma si ha pagado alguna.
+    from . import venta_coches
+
+    coches = venta_coches.cobros_del_dia(conn, dia)
+    for forma, importe in coches["por_forma"].items():
+        por_forma[forma] = por_forma.get(forma, 0) + importe
     # T16 (F1 de la auditoría del Taller): `total_cent` es solo lo de los tickets; lo que entró de verdad en la caja ese
     # día (tickets, recibos devueltos y facturas del taller) es `cobrado_cent`, la suma de las formas de pago. Es lo
     # que enseñan la cabecera de Caja, el cierre y su impresión.
     return {"tickets": t["n"], "total_cent": t["total"], "por_forma": por_forma, "anulados": a["n"],
             "anulado_cent": a["total"], "recibos_devueltos_cobrados": deudas, "facturas_taller_cobradas": taller,
-            "facturas_obra_cobradas": obra, "cobrado_cent": sum(por_forma.values())}
+            "facturas_obra_cobradas": obra, "coches_cobrados": {k: coches[k] for k in ("cobros", "importe_cent")},
+            "cobrado_cent": sum(por_forma.values())}
 
 
 def ultimo_dia_con_cobros(conn: sqlite3.Connection, antes_de: str) -> dict | None:

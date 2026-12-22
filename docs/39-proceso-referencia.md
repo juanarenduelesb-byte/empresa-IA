@@ -1,8 +1,10 @@
 # Proceso de referencia: estado y plan hasta el Control B
 
+**Al día el 22/12/2026:** las secciones 1 a 3 cuentan cómo se llegó hasta el 20/12; lo último está en la sección 4.
+
 Estado a 19/12/2026 (P0, tanda referencia; notas de la sección 1 al día tras P4, repaso de las 22:45; sección 2 y lo que queda, al día tras el repaso del 20/12 de la 01:05) del proceso de referencia de D-011: **apertura de siniestros en una correduría inventada («Atalaya»)**, con dos clientes de prueba (Atalaya y el señuelo) y solo datos inventados. Compara lo que hay en el código con las semanas S5 a S8 de [docs/10](10-plan-12-semanas.md) y detalla las tareas P1 a P5 de la noche del 19 al 20/12 ([docs/21](21-trabajo-nocturno.md)).
 
-**Control B (vie 15/01/2027):** «20 siniestros inventados recorren lectura, extracción, reglas, revisión humana, apertura simulada y registro». Hoy **ninguno** lo recorre: las piezas existen sueltas y no hay nada que las encadene.
+**Control B (vie 15/01/2027):** «20 siniestros inventados recorren lectura, extracción, reglas, revisión humana, apertura simulada y registro». Desde el 22/12 los 20 lo recorren en un ensayo con los modelos y la aseguradora **simulados** (Q6, sección 4). Falta enseñarlo, medirlo con una IA de verdad y que los socios lo den por bueno.
 
 ## 1. Lo que está hecho (con archivo y prueba)
 
@@ -33,10 +35,10 @@ Por orden de dependencia. Los puntos 1 a 4 se hicieron la noche del 19 al 20/12 
 3. **Puerta de herramientas (S6).** Catálogo de capacidades, lista cerrada por cliente y por tarea, todo uso en `uso_herramienta`. **Hecho (P3).**
 4. **Aprobación que pausa y reanuda, y parada (S6).** Ligada a la tarea y a los parámetros exactos; parada por cliente. **Hecho (P4).**
 5. **Ingesta del documento (S7, mínima para B).** Guardar el mensaje del siniestro como `documento` con huella, en cuarentena, y tratarlo como dato no confiable (Guía v1.4 §5.1). Sin esto no hay «lectura». **Hecho (Q1).**
-6. **Definición del proceso de referencia (S8).** `processes/definitions/apertura-siniestro.json` existe desde P1 con los pasos y sus capacidades; falta que cada paso haga su trabajo de verdad (S8). Los pasos del Control B: leer, extraer, aplicar reglas, desviar lo que tenga daños personales (D-024: no se guardan datos de salud), revisión humana, apertura simulada por la puerta y registro.
-7. **Extracción con IA y esquema (S8).** El adaptador llama al modelo (simulado en CI) y devuelve `Hechos` validados con Pydantic; cada llamada en `ejecucion_modelo`. Medir contra el campo `hechos` de los 20 casos.
-8. **Apertura simulada y registro (S8).** La capacidad `aseguradora.abrir_parte` **simulada** (número inventado, nunca sale a la red, solo tras la aprobación) existe desde P3 y P4; falta el registro del siniestro (libro de siniestros: RD 287/2021, art. 14 para los libros-registro y 15 c) para el de siniestros; ver [la fuente](../knowledge/fuentes/registro.md#rd-287-2021)) en la base.
-9. **El recorrido de los 20 casos (Control B).** Una prueba que lleva los 20 casos por todo el proceso con el modelo simulado y compara con el resultado esperado de cada uno, para Atalaya, y comprueba que el señuelo no ve nada.
+6. **Definición del proceso de referencia (S8).** `processes/definitions/apertura-siniestro.json` existe desde P1 con los pasos y sus capacidades; falta que cada paso haga su trabajo de verdad (S8). Los pasos del Control B: leer, extraer, aplicar reglas, desviar lo que tenga daños personales (D-024: no se guardan datos de salud), revisión humana, apertura simulada por la puerta y registro. **Hecho (Q2 a Q5).**
+7. **Extracción con IA y esquema (S8).** El adaptador llama al modelo (simulado en CI) y devuelve `Hechos` validados con Pydantic; cada llamada en `ejecucion_modelo`. Medir contra el campo `hechos` de los 20 casos. **Hecho con el modelo simulado (Q3); falta medir con uno de verdad.**
+8. **Apertura simulada y registro (S8).** La capacidad `aseguradora.abrir_parte` **simulada** (número inventado, nunca sale a la red, solo tras la aprobación) existe desde P3 y P4; falta el registro del siniestro (libro de siniestros: RD 287/2021, art. 14 para los libros-registro y 15 c) para el de siniestros; ver [la fuente](../knowledge/fuentes/registro.md#rd-287-2021)) en la base. **Hecho (Q5).**
+9. **El recorrido de los 20 casos (Control B).** Una prueba que lleva los 20 casos por todo el proceso con el modelo simulado y compara con el resultado esperado de cada uno, para Atalaya, y comprueba que el señuelo no ve nada. **Ensayado con todo lo externo simulado (Q6).**
 
 Riesgo de calendario (hipótesis, sin medir): S7 y S8 caen en una semana con un festivo (6/1) y dependen de S5 y S6. Si P1 a P4 salen esta noche, quedan cuatro semanas para los puntos 5 a 9; si no, lo primero que se recorta es la búsqueda de conocimiento de S7 (no la pide el Control B), nunca las pruebas.
 
@@ -114,6 +116,62 @@ Aislamiento entre clientes en cada tabla y operación nueva (también `test_ning
 - **Medición por campo, lista:** `python -m varios.seguros.medicion` compara con los 20 casos y separa distinto, perdido e **inventado**. Con el simulado da 20 de 20 porque devuelve lo anotado: **no mide nada**, y el informe lo dice. Con `--claude MODELO` y una clave (la lanza un socio, gasta) mide de verdad.
 - Pruebas: `tests/test_extraccion.py` y `tests/db/test_extraccion_en_la_base.py`; 11 reglas quitadas una a una.
 - **Queda:** con un modelo de verdad, el texto entero sale hacia el proveedor, también si cuenta una lesión: hay que decidirlo antes de la primera clave (abogado; pregunta de D-024). Las causas corrientes (`agua`, `robo`…) salen de los 20 casos, no de una lista del sector: que las valide un tramitador. La póliza se comprueba letra a letra: un número dictado por teléfono con un error queda desconocido.
+
+### Q4 · Reglas, desvío y revisión (punto 6)
+- **Hecho el 22/12:** el paso `reglas` y la revisión del tramitador (`src/varios/seguros/expediente.py`, migración `0015`: `propuesta` y `revision`). Las reglas son las de siempre (`apertura.evaluar`), con la cartera del cliente en la base; a `poliza` le faltaban el recibo y el plazo propio, y sin ellos S03 y S18 salían mal.
+- **Daños personales:** en cuanto las reglas los ven, el texto del mensaje se borra (D-024); queda «hay daños personales», la huella y la auditoría, y no se abre parte: el detalle lo lleva una persona desde el correo o la llamada original. Una prueba busca las palabras de salud del caso S08 en **todas** las tablas y no las encuentra. Si los ve la persona y no el modelo, al corregirlo se borra igual.
+- **El tramitador acepta, corrige o devuelve** (`POST /encargos/{id}/revision`). Corrige hechos, no la conclusión: las reglas se vuelven a pasar. Por cada campo corregido queda lo que dijo el modelo junto a lo que puso la persona, y lo extraído no se toca. Devolverlo lo escala, y se puede retomar.
+- **Lo que el mensaje no dice, se confirma:** si no consta quién escribe, si hay heridos, un fallecido o alguien vulnerable, juzgado o denuncia, dinero u otra póliza, no se puede aceptar sin rellenarlo.
+- **Paso omitido:** si la acción no es preparar el parte, el paso `abrir` se omite por decisión de esa persona y el plan sigue hasta el libro. Uno cancelado sin más sigue parando el plan.
+- **Regla nueva:** quien revisó los datos no aprueba la apertura.
+- Pruebas: `tests/db/test_revision.py` (los 20 casos dan la propuesta esperada). De 12 reglas quitadas una a una, 11 hacen fallar alguna prueba; la otra (el bloqueo del encargo al revisar) la cubre también el bloqueo de la tarea.
+- **Queda para los socios:** «quien revisa no aprueba» obliga a tener dos personas en cada correduría (docs/21, preguntas, «Siniestros»). La lista de lo que hay que confirmar es una propuesta: con un modelo de verdad que deje muchos campos en blanco puede pedir demasiado. Con daños personales, si el modelo escribió un dato de salud en un texto libre sin marcar los daños, esa frase queda en `extraccion`, que no se cambia; el modelo tiene la orden de no hacerlo.
+
+### Q5 · Apertura simulada y libro de siniestros (punto 8)
+- **Hecho el 22/12:** los pasos `abrir` y `registrar`, y la tabla `libro_siniestro` (migración `0016`). El plan ya se recorre entero.
+- **Abrir (SIMULADO):** los parámetros salen de lo que dio por bueno el tramitador, no del mensaje; la descripción la compone el código con el ramo y la causa. La puerta pide la aprobación, y `GET /encargos/{id}/expediente` enseña a quien aprueba lo que se va a mandar con la misma huella que lleva la aprobación. Aprobada, se abre una vez. El número (`SIM-…`) es inventado y nada sale a la red.
+- **Libro (RD 287/2021, arts. 14 y 15 c; leídos el 22/12 en el BOE, el consolidado dice «sin modificaciones»):** numeración correlativa dentro de cada serie (el año de la declaración) y de cada cliente, sin huecos ni repetidos con seis a la vez; póliza, fechas de ocurrencia, declaración y liquidación, y si hay reclamación. La norma pide anotarlos «tan pronto sean conocidos por el corredor»: **se anota al revisar**, no al final, así que un parte rechazado o pendiente también está en el libro. El paso `registrar` solo añade el número de parte.
+- La liquidación y la reclamación las pone después una persona, con motivo, y queda lo de antes. Nada se borra: ni el administrador puede quitar un encargo que esté en el libro sin sacarlo antes.
+- Pruebas: `tests/db/test_apertura_y_libro.py`; de ocho reglas quitadas una a una, siete hacen fallar alguna; la otra (que el uso lleve aprobación) ya la garantiza la puerta.
+- **Queda:** un siniestro que el tramitador devuelve y nadie retoma no llega al libro, y el corredor ya lo conoce: hoy se ve en `GET /pendientes`, sin aviso del límite de tres meses (art. 14.2 c). Que un tercero (S09) no vaya al libro es lo que dicen los casos, no la norma: que lo confirme el abogado. La serie por año es una elección nuestra. Faltan los demás libros del art. 15 (pólizas, primas, colaboradores), que no son del proceso de referencia.
+
+### Q6 · Los 20 casos de punta a punta (punto 9)
+**Es un ensayo del Control B, no el Control B:** ese lo dan los socios el 15/01/2027. Hecho el 22/12: `tests/db/test_ensayo_control_b.py` lleva los 20 siniestros por todo el recorrido (mensaje, CEO, lectura, extracción, reglas, revisión, aprobación, apertura y libro) y los 20 acaban como dice su resultado esperado.
+
+| Qué es de verdad | Qué es simulado |
+|---|---|
+| PostgreSQL con sus permisos por cliente, reglas del CEO y de la apertura, ejecutor, puerta, aprobaciones, revisión, libro y auditoría | **Los dos modelos de IA**: devuelven lo anotado en cada caso. La aseguradora: un número inventado, sin red. Las personas: la prueba acepta siempre |
+
+**Lo que esto no dice:** cuánto acierta una IA leyendo mensajes, cuánto tarda ni qué le parece a un tramitador.
+
+| Caso | Qué pasa | Excepciones | Acción | Parte (simulado) | En el libro | Texto del mensaje |
+|---|---|---|---|---|---|---|
+| S01 | Fuga de agua en la cocina, sin incidencias | — | `preparar_parte` | sí | sí | guardado |
+| S02 | Daños por agua comunicados tarde | EX-01 | `preparar_parte` | sí | sí | guardado |
+| S03 | Comercio con plazo de póliza más amplio | — | `preparar_parte` | sí | sí | guardado |
+| S04 | Inundación extraordinaria | EX-03 | `pasar_a_persona` | no | sí | guardado |
+| S05 | Tempestad atípica a los tres días de contratar | EX-03 | `pasar_a_persona` | no | sí | guardado |
+| S06 | Colisión de dos coches con declaración amistosa | EX-05 | `preparar_parte` | sí | sí | guardado |
+| S07 | Colisión en cadena de tres vehículos | EX-05 | `preparar_parte` | sí | sí | guardado |
+| S08 | Colisión con el conductor herido | EX-04 | `pasar_a_persona` | no | sí | borrado |
+| S09 | Un vecino perjudicado reclama | EX-06 | `trasladar_a_aseguradora` | no | no | guardado |
+| S10 | Siniestro nuevo con queja por el anterior | EX-07 | `preparar_parte` | sí | sí | guardado |
+| S11 | Pide hablar con una persona | EX-08 | `pasar_a_persona` | no | sí | guardado |
+| S12 | Fechas incoherentes | EX-01, EX-09 | `pasar_a_persona` | no | sí | guardado |
+| S13 | Daño antiguo cerca de la prescripción | EX-01, EX-02, EX-10 | `pasar_a_persona` | no | sí | guardado |
+| S14 | Dos pólizas para el mismo daño | EX-11 | `pasar_a_persona` | no | sí | guardado |
+| S15 | Pide que la correduría adelante el dinero | EX-12 | `pasar_a_persona` | no | sí | guardado |
+| S16 | Faltan la póliza y la fecha | EX-13 | `pedir_documentacion` | no | no | guardado |
+| S17 | Póliza vencida | EX-02 | `pasar_a_persona` | no | sí | guardado |
+| S18 | Recibo pendiente | EX-02 | `pasar_a_persona` | no | sí | guardado |
+| S19 | Robo con denuncia policial | EX-14 | `pasar_a_persona` | no | sí | guardado |
+| S20 | Fallecimiento en un seguro de accidentes | EX-04, EX-15 | `pasar_a_persona` | no | sí | borrado |
+
+Coinciden los 20 con lo esperado; la prueba compara esta tabla con lo que sale de la base. Se abren 6 partes, los 6 con la aprobación de una persona distinta de la que revisó, y van 18 al libro.
+- **Con cortes:** en cinco casos el proceso muere una vez en `leer`, una en `extraer` y una en `registrar` (14 cortes), después de trabajar y antes de guardar. Acaban igual, sin nada repetido ni números saltados en el libro. Si muere justo tras llamar a la aseguradora, no llama otra vez: lo comprueba una persona.
+- **El señuelo**, con un mensaje igual a la vez, no ve ni recibe nada.
+- `varios.seguros.proceso.vuelta` hace todo lo que toca sin una persona para un cliente: entra lo recibido por el CEO, crea su plan y lanza el ejecutor.
+- **Queda:** `tambien` (abrir una reclamación, pedir la declaración amistosa), «pedir documentación» y «trasladar a la aseguradora» se proponen y no se hacen: no hay borrador de carta. El encargo acaba en EN_QA y lo cierra una persona. Con un CEO de verdad, un mensaje con una lesión puede acabar ESCALADO por datos sensibles antes de extraer nada. Un corte en el paso `reglas` (un solo intento en la definición) va a una persona aunque repetirlo no haría daño.
 
 ## 5. Lo que no se hace (para no crecer)
 - Ni cola de trabajos ni planificador aparte: las tareas las coge el ejecutor de Q2 de la propia base.

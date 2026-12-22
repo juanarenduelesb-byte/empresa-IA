@@ -4,7 +4,7 @@
 const PX_5MIN = 14; // igual que --fila en app.css
 const PASO = 15; // minutos por franja de la agenda
 
-const NOMBRE_FORMA = { efectivo: "Efectivo", tarjeta: "Tarjeta", bizum: "Bizum", transferencia: "Transferencia", cheque: "Cheque nominativo" };
+const NOMBRE_FORMA = { efectivo: "Efectivo", tarjeta: "Tarjeta", bizum: "Bizum", transferencia: "Transferencia", cheque: "Cheque nominativo", financiera: "La financiera" };
 const NOMBRE_PESTANA_SECTOR = { nutricion: "Nutrición", peluqueria: "Color y documentos", estetica: "Tratamientos y fotos", dental: "Odontograma y tratamientos", fisio: "Historia clínica", psicologia: "Historia y notas", veterinaria: "Animales", fit: "Clases", taller: "Vehículos", reformas: "Obras", alojamientos: "Reservas" };  // A11 (F6)
 const COLORES = ["#4646F0", "#0F9D8A", "#D9480F", "#B5179E", "#2B8A3E", "#1971C2", "#E67700"];
 const estado = { token: null, yo: null, cat: null, vista: "hoy", dia: hoyISO(), caja: [], relojes: [], relojesId: [] };
@@ -1208,7 +1208,7 @@ function muestraFactura(f, alCambiar) {
       h("td", {}, l.descripcion, l.exento_iva ? h("span", { class: "tenue" }, " · exento") : null),
       h("td", { class: "num" }, String(l.cantidad)), h("td", { class: "num" }, euros(l.precio_unit_cent)), h("td", { class: "num" }, euros(l.total_cent))))));
   const totales = h("dl", { class: "totales-factura" },
-    f.base_cent ? [h("dt", {}, "Base imponible"), h("dd", {}, euros(f.base_cent))] : null,
+    f.base_cent && !f.rebu ? [h("dt", {}, "Base imponible"), h("dd", {}, euros(f.base_cent))] : null,  // K3: en REBU no se desglosa
     f.cuota_cent ? [h("dt", {}, `IVA ${(f.tipo_iva_bp / 100).toLocaleString("es-ES")} %`), h("dd", {}, euros(f.cuota_cent))] : null,
     f.exento_cent ? [h("dt", {}, "Exento de IVA"), h("dd", {}, euros(f.exento_cent))] : null,
     h("dt", { class: "total" }, "Total"), h("dd", { class: "total" }, euros(f.total_cent)));
@@ -1235,6 +1235,8 @@ function muestraFactura(f, alCambiar) {
     f.inversion_sp ? h("p", { class: "nota-factura" }, h("strong", {}, "Operación con inversión del sujeto pasivo."), " Sin cuota de IVA: la declara el destinatario (Ley 37/1992, art. 84.Uno.2.º f; RD 1619/2012, art. 6.1.m).") : null,
     f.rectificada_por ? h("p", { class: "alerta no-imprimir" }, `Rectificada por la factura ${f.rectificada_por}.`) : null,
     o ? h("p", { class: "nota-factura" }, "Importes de las partidas sin IVA. El detalle con el precio por unidad está en la certificación.")
+      : f.rebu ? h("p", { class: "nota-factura" }, h("strong", {}, `${mayus(f.coche.mencion)}.`), " El IVA está dentro del precio y no se desglosa ni se deduce (Ley 37/1992, art. 138; RD 1619/2012, art. 6.1.o).")
+      : f.coche ? null
       : f.base_cent || f.cuota_cent ? h("p", { class: "nota-factura" }, "Precios con IVA incluido.") : null),
   h("div", { class: "acciones no-imprimir" }, acciones));
 }
@@ -7869,7 +7871,8 @@ async function vistaImpuestos() {
       r.ventas.inversion_sp_cent ? fila("Con inversión del sujeto pasivo (base, sin cuota: la declara quien la recibe)", euros(r.ventas.inversion_sp_cent)) : null,
       fila("IVA de tus ventas (repercutido)", euros(r.iva_repercutido_cent)),
       r.ventas.exento_cent ? fila("Ventas exentas de IVA", euros(r.ventas.exento_cent)) : null,
-      fila("IVA de tus gastos (soportado)", euros(r.iva_soportado_cent)),
+      r.ventas.coches && r.ventas.coches.rebu_cent ? fila("Coches vendidos en REBU (su IVA es solo el del margen)", euros(r.ventas.coches.rebu_cent)) : null,  // K3
+      fila(r.ventas.coches ? "IVA de tus gastos, compras y gastos de coches (soportado)" : "IVA de tus gastos (soportado)", euros(r.iva_soportado_cent)),
       exenta ? null : fila(r.situacion_iva === "mixta" ? "Resultado sin aplicar la prorrata" : "Resultado orientativo", euros(r.resultado_iva_cent), "total")),
     h("p", { class: "tenue pequeno" }, `Plazo habitual del modelo 303 de este trimestre: ${r.plazo_303}.`));
   const cuentas = h("section", { class: "tarjeta" },

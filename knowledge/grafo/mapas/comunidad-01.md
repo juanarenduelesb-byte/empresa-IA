@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 1
-miembros: 111
+miembros: 113
 cohesion: 0.06
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 1 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
 
-111 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
+113 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
 
 ## Documentos
 
@@ -27,8 +27,8 @@ tags:
 - [[knowledge/sectores/priorizacion|Priorización de sectores]]
 - [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
 - [[docs/27-finanzas|Finanzas: forma jurídica, facturación, precio y caja (D2)]]
-- [[knowledge/fuentes/textos-boe|Textos del BOE: facturación, marca y seguro]]
 - [[processes/referencia-seguros-apertura-siniestros/README|Seguros · Apertura de siniestros en corredurías (proceso de referencia)]]
+- [[knowledge/fuentes/textos-boe|Textos del BOE: facturación, marca y seguro]]
 - [[knowledge/sectores/seguros/README|Paquete de dominio · seguros y corredurías]]
 - [[knowledge/sectores/seguros/glosario-siniestros|Glosario de siniestros]]
 - [[governance/legal/borradores/README|Borradores legales para abogado (D1)]]
@@ -38,12 +38,14 @@ tags:
 - [[governance/legal/borradores/02-encargo-tratamiento|Contrato de encargo del tratamiento (art. 28 RGPD) · BORRADOR PARA ABOGADO]]
 - [[processes/examenes-puestos/bib/salidas/c1-A|Ficha de conocimiento: plazo para comunicar un siniestro]]
 - [[governance/legal/borradores/01-contrato-marco-servicios|Contrato marco de prestación de servicios · BORRADOR PARA ABOGADO]]
+- [[processes/examenes-puestos/bib/salidas/c2-B|Consorcio: ¿puede la correduría presentar la solicitud por daños materiales?]]
+- [[processes/examenes-puestos/bib/salidas/c2-A|Consulta al Consorcio en daños materiales: contexto citado e informe de contradicciones]]
 - [[governance/socios/02-acuerdo-de-socios-puntos|M-003 · Acuerdo de socios: lo que tenéis que decidir]]
 - [[governance/socios/01-marca-esclusa-o-varios|M-002 · ¿Una sola marca: Esclusa o Varios?]]
 - [[governance/socios/03-preguntas-seguro-rc-y-ciber|M-020 · Preguntas para el corredor: responsabilidad civil profesional y ciberriesgos]]
 - [[governance/legal/borradores/03-acuerdo-confidencialidad|Acuerdo de confidencialidad (mutuo) · BORRADOR PARA ABOGADO]]
-- [[knowledge/metodologias-transversales/investigar|Protocolo: investigar fuera]]
 - [[processes/examenes-puestos/seg/salidas/c2-B|Revisión sectorial: cinco resultados esperados (casos inventados)]]
+- [[knowledge/metodologias-transversales/investigar|Protocolo: investigar fuera]]
 - [[governance/socios/README|Decisiones de los socios (borradores)]]
 - [[governance/README|Gobierno, seguridad y legal]]
 - [[processes/examenes-puestos/bib/salidas/c1-B|Ficha de conocimiento: plazo para comunicar un siniestro]]

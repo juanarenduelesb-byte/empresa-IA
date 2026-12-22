@@ -2,39 +2,33 @@
 tipo: "mapa"
 comunidad: 16
 miembros: 19
-cohesion: 0.13
+cohesion: 0.22
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 16 · processes/examenes-puestos · IA y evaluación y Datos de prueba
+# Comunidad 16 · negocio/finanzas · 2026-12-06-seleccion-mercado-y-plan.xlsx y Estudios
 
-19 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
+19 nodos agrupados por el algoritmo de Louvain. Cohesión 0.22.
 
 ## Documentos
 
-- [[knowledge/agentes/ia|IA y evaluación]]
-- [[knowledge/agentes/dat|Datos de prueba]]
-- [[processes/examenes-puestos/dat/salidas/c3-B|Datos de prueba (dat) · Respuesta al encargo sobre los 5 casos de reserva fallados]]
-- [[processes/examenes-puestos/dat/salidas/c1-A|Casos inventados · Riesgo extraordinario (posible vía Consorcio)]]
-- [[processes/examenes-puestos/ia/salidas/c2-B|Clasificación de mensajes de siniestros: ¿cambiamos al modelo barato?]]
-- [[processes/examenes-puestos/ia/salidas/c1-A|Informe de evaluación: instrucciones de extracción del parte, versión nueva frente a la anterior]]
-- [[processes/examenes-puestos/ia/salidas/c3-B|Respuesta al encargo: demasiados casos «a persona» en la demo]]
-- [[processes/examenes-puestos/dat/salidas/c1-B|Casos de prueba: riesgo extraordinario (posible Consorcio)]]
-- [[processes/examenes-puestos/ia/salidas/c2-A|Modelo para clasificar mensajes de siniestros]]
-- [[processes/examenes-puestos/dat/salidas/c2-A|Resultados del examen de extracción: por qué no suma]]
-- [[processes/examenes-puestos/dat/salidas/c2-B|Examen de extracción: por qué no cuadran las cifras]]
-- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
-- [[processes/examenes-puestos/ia/salidas/c1-B|Instrucciones de extracción del parte: versión nueva frente a la anterior]]
-- [[processes/examenes-puestos/dat/salidas/c3-A|Banco de reserva: 5 fallos del modelo. Propuesta de Datos de prueba (dat)]]
-- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
-- [[processes/examenes-puestos/ia/salidas/c3-A|Ajuste de derivaciones «a persona»: propuesta v-siguiente]]
-
-## Decisiones
-
-- [[knowledge/grafo/decisiones/D-036|D-036 · Las versiones de las instrucciones de cada agente se guardan en un historial de solo añadir en el repositorio]]
-
-## Habilidades
-
-- [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
-- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
+- [[negocio/_texto/negocio/finanzas/modelos/2026-12-06-seleccion-mercado-y-plan.xlsx|2026-12-06-seleccion-mercado-y-plan.xlsx]]
+- [[knowledge/estudios/README|Estudios]]
+- [[negocio/_texto/knowledge/administracion-finanzas/hojas/precio-y-caja.xlsx|precio-y-caja.xlsx]]
+- [[negocio/finanzas/modelos/2026-12-06-seleccion-mercado-y-plan|Selección de mercado y plan de negocio de los programas (v4)]]
+- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
+- [[processes/examenes-puestos/prop/salidas/c1-B|Propuesta de diagnóstico · Correduría Ejemplo]]
+- [[integrations/README|Integraciones]]
+- [[negocio/comercial/mercado/README|Mercado]]
+- [[negocio/comercial/propuestas/README|Propuestas]]
+- [[negocio/comercial/README|Comercial]]
+- [[negocio/finanzas/README|Finanzas]]
+- [[integrations/contracts/README|Contratos de datos]]
+- [[knowledge/README|Conocimiento]]
+- [[processes/examenes-puestos/prop/salidas/c1-A|Propuesta de diagnóstico · Correduría Ejemplo (borrador para Álvaro)]]
+- [[integrations/tests/README|Pruebas de integración]]
+- [[integrations/connectors/README|Conectores]]
+- [[negocio/finanzas/modelos/README|Modelos financieros]]
+- [[negocio/finanzas/precios/README|Precios]]
+- [[negocio/comercial/pipeline/README|Pipeline]]

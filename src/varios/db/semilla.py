@@ -130,10 +130,12 @@ def _cargar_ejemplos(c) -> dict[str, int]:
     for slug, *_ in CLIENTES:
         c.execute(text("SELECT set_config('varios.cliente_id', :c, true)"), {"c": str(_id("cliente", slug))})
         for p in (x for x in ej["polizas"] if x["cliente"] == slug):
-            r = c.execute(text("INSERT INTO poliza (id, cliente_id, numero, ramo, aseguradora, efecto, vencimiento) "
-                               "VALUES (:i, :c, :n, :r, :a, :e, :v) ON CONFLICT DO NOTHING"),
+            r = c.execute(text("INSERT INTO poliza (id, cliente_id, numero, ramo, aseguradora, efecto, vencimiento, "
+                               "recibo_pagado, plazo_comunicacion_dias) "
+                               "VALUES (:i, :c, :n, :r, :a, :e, :v, :p, :d) ON CONFLICT DO NOTHING"),
                           {"i": _id("poliza", slug, p["numero"]), "c": _id("cliente", slug), "n": p["numero"],
-                           "r": p["ramo"], "a": p.get("aseguradora", ""), "e": p["efecto"], "v": p["vencimiento"]})
+                           "r": p["ramo"], "a": p.get("aseguradora", ""), "e": p["efecto"], "v": p["vencimiento"],
+                           "p": p.get("recibo_pagado", True), "d": p.get("plazo_comunicacion_dias")})
             cuenta["polizas"] += r.rowcount
         for clave, tipo in (("siniestros", "siniestros"), ("encargos", "encargos_control_a")):
             for x in (y for y in ej[clave] if y["cliente"] == slug):
@@ -162,6 +164,9 @@ def vaciar(url: str) -> dict[str, int]:
             ids = [_id("ejemplo", slug, x["id"]) for k in ("siniestros", "encargos") for x in ej[k]
                    if x["cliente"] == slug]
             pol = [_id("poliza", slug, p["numero"]) for p in ej["polizas"] if p["cliente"] == slug]
+            # Los ejemplos anotados en el libro de siniestros (Q5) salen de él: son inventados. Con datos de verdad no
+            # se borra, y la base no deja quitar un encargo que esté en el libro.
+            c.execute(text("DELETE FROM libro_siniestro WHERE solicitud_id = ANY(:i)"), {"i": ids})
             borradas = c.execute(text("DELETE FROM solicitud WHERE id = ANY(:i) RETURNING id, estado"),
                                  {"i": ids}).all()
             for sid, estado in borradas:

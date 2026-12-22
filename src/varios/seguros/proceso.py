@@ -1,8 +1,10 @@
 """Los pasos de `apertura-siniestro.json` hechos con código (S8; docs/39, sección 4).
 
-Q3: `leer` y `extraer`. Cada paso es una función que recibe un `Trabajo` del ejecutor (`varios.db.ejecutor`), usa las
-capacidades por la puerta y escribe al final. Las capacidades van atadas al cliente de la sesión y a la tarea: aunque se
-les pida un documento de otro encargo, no lo dan.
+Q3: `leer` y `extraer`. Q4: `reglas`; `revisar` es de una persona (`expediente.Expediente.revisar`).
+Q5: `abrir` (simulado, con aprobación) y `registrar` (libro de siniestros). Cada paso es una
+función que recibe un `Trabajo` del ejecutor (`varios.db.ejecutor`), usa las capacidades por la puerta y escribe al
+final. Las capacidades van atadas al cliente de la sesión y a la tarea: aunque se les pida un documento de otro encargo,
+no lo dan.
 """
 
 from __future__ import annotations
@@ -11,14 +13,21 @@ import hashlib
 import uuid
 from dataclasses import dataclass, replace
 
-from varios.db.ejecutor import Paso, Trabajo
-from varios.db.modelos import Documento, Tarea
+from sqlalchemy import Engine, select
+
+from varios.ceo.decision import Modelo
+from varios.ceo.servicio import clasificar
+from varios.db.ejecutor import Ejecutor, Paso, Trabajo
+from varios.db.modelos import Documento, Plan, Solicitud, Tarea
+from varios.db.puerta import IMPLEMENTACIONES
 from varios.db.repositorio import NoEncontrado, Repositorio
+from varios.db.sesion import sesion_de_cliente
 from varios.modelos.adaptador import Adaptador, TiempoAgotado
-from varios.procesos.reglas import AprobacionInvalida
+from varios.procesos.reglas import AprobacionInvalida, Identidad, TransicionInvalida
 from varios.procesos.reintentos import Agotado, ErrorClasificado
 
 from . import extraccion
+from .expediente import Expediente
 
 
 def mensaje_de(repo: Repositorio, solicitud_id: uuid.UUID) -> Documento:
@@ -42,7 +51,8 @@ class ProcesoSiniestro:
     adaptador: Adaptador
 
     def pasos(self) -> dict[str, Paso]:
-        return {"leer": self.leer, "extraer": self.extraer}
+        return {"leer": self.leer, "extraer": self.extraer, "reglas": self.reglas, "abrir": self.abrir,
+                "registrar": self.registrar}
 
     def implementaciones(self, repo: Repositorio, tarea: Tarea) -> dict:
         """Lo que hace cada capacidad. Las que no están aquí, la puerta las da por no implementadas."""
@@ -75,7 +85,8 @@ class ProcesoSiniestro:
                     repo.anotar_llamada(llamada, extraccion.VERSION, resultado, tarea.solicitud_id, tarea.id)
             return {"valores": x.valores, "desconocidos": x.desconocidos, "notas": x.notas}
 
-        return {"documento.leer": leer, "modelo.extraer_hechos": extraer}
+        return {"documento.leer": leer, "modelo.extraer_hechos": extraer,
+                "aseguradora.abrir_parte": IMPLEMENTACIONES["aseguradora.abrir_parte"]}  # SIMULADA: no sale a la red
 
     # --- pasos ------------------------------------------------------------------------------
     def leer(self, t: Trabajo) -> None:
@@ -95,3 +106,50 @@ class ProcesoSiniestro:
         p = self.adaptador.proveedor
         t.repo.guardar_extraccion(doc, t.tarea.id, x["valores"], x["desconocidos"], x["notas"],
                                   f"{p.nombre}/{p.modelo}")
+
+    def reglas(self, t: Trabajo) -> None:
+        Expediente(t.repo).proponer(t.encargo.id)
+
+    def abrir(self, t: Trabajo) -> None:
+        """La puerta pide la aprobación la primera vez y ejecuta la segunda. Los parámetros salen de la revisión y no de
+        la memoria: si algo cambiara entre medias, la aprobación no valdría."""
+        t.usar("aseguradora.abrir_parte", Expediente(t.repo).parte(t.encargo.id))
+
+    def registrar(self, t: Trabajo) -> None:
+        Expediente(t.repo).completar_libro(t.encargo.id)
+
+
+# --- una vuelta entera ----------------------------------------------------------------------------------
+def pendientes_de_entrar(repo: Repositorio) -> list[uuid.UUID]:
+    """Mensajes recibidos que aún no tienen plan: sin clasificar, a medio clasificar o clasificados sin plan (un corte
+    entre una cosa y la otra). Se mira en la base cada vez: no hay nada en memoria que se pierda."""
+    con_mensaje = select(Documento.solicitud_id).where(Documento.cliente_id == repo.cliente_id,
+                                                       Documento.canal.is_not(None))
+    con_plan = select(Plan.solicitud_id).where(Plan.cliente_id == repo.cliente_id)
+    q = select(Solicitud.id).where(
+        Solicitud.cliente_id == repo.cliente_id, Solicitud.id.in_(con_mensaje), Solicitud.id.not_in(con_plan),
+        Solicitud.estado.in_(("RECIBIDO", "EN_CLASIFICACION", "PLANIFICADO"))).order_by(Solicitud.creado_en)
+    return list(repo.sesion.scalars(q))
+
+
+def entrar(engine: Engine, quien: Identidad, solicitud_id: uuid.UUID, modelo: Modelo) -> None:
+    """El CEO clasifica el siniestro (Q0) y, si dice CONTINUAR, se crea su plan. Repetirlo sigue donde se quedó."""
+    with sesion_de_cliente(engine, quien.tenant) as s:
+        estado = Repositorio(s, quien).solicitud(solicitud_id).estado
+    if estado != "PLANIFICADO" and clasificar(engine, quien, solicitud_id, modelo).decision != "CONTINUAR":
+        return
+    with sesion_de_cliente(engine, quien.tenant) as s:
+        Repositorio(s, quien).crear_plan(solicitud_id)
+
+
+def vuelta(engine: Engine, quien: Identidad, proceso: ProcesoSiniestro, modelo: Modelo, **opciones) -> int:
+    """Hace todo lo que se puede hacer ahora sin una persona, para un cliente. Devuelve cuántas tareas hizo."""
+    with sesion_de_cliente(engine, quien.tenant) as s:
+        repo = Repositorio(s, quien)
+        nuevos = [] if repo.parada_activa() is not None else pendientes_de_entrar(repo)
+    for sid in nuevos:
+        try:
+            entrar(engine, quien, sid, modelo)
+        except (TransicionInvalida, ErrorClasificado, Agotado, TiempoAgotado):
+            continue  # otra vuelta se adelantó, o el modelo falló y queda en la auditoría: se repite en la siguiente
+    return Ejecutor(engine, quien, proceso.pasos(), proceso.implementaciones, **opciones).todas()

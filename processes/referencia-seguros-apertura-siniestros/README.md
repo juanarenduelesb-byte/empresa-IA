@@ -49,5 +49,7 @@ La cobertura y la indemnización no las decide la IA (Atlas §5).
 ## Casos de prueba
 20 siniestros inventados con su resultado esperado y las reglas fijas que los resuelven: [casos/](casos/README.md) (C1).
 
+Los 20 recorren el proceso entero en un ensayo del Control B con la IA y la aseguradora simuladas: tabla caso a caso en [docs/39](../../docs/39-proceso-referencia.md).
+
 ## Métrica de éxito candidata
 Tiempo desde la comunicación hasta el parte registrado, con la línea base de las entrevistas. El umbral del examen está pendiente de decidir (22/01/2027).

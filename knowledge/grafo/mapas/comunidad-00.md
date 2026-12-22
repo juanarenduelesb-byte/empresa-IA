@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 122
+miembros: 124
 cohesion: 0.14
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y P22 · Gestión de errores y reintentos
 
-122 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
+124 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
 
 ## Documentos
 
@@ -22,6 +22,7 @@ tags:
 - [[knowledge/seguridad-legal/ciberseguridad|Especialista en ciberseguridad]]
 - [[processes/catalog/P22-gestion-de-errores-y-reintentos|P22 · Gestión de errores y reintentos]]
 - [[docs/13-procesos-y-estados|Procesos y estados]]
+- [[knowledge/agentes/calj|Calidad y riesgo]]
 - [[knowledge/ingenieria/backend|Especialista backend]]
 - [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
 - [[processes/catalog/P05-diseno-del-plan|P05 · Diseño del plan]]
@@ -40,9 +41,9 @@ tags:
 - [[processes/catalog/P09-control-de-calidad|P09 · Control de calidad]]
 - [[processes/catalog/P21-ejecucion-segura-de-herramientas|P21 · Ejecución segura de herramientas]]
 - [[processes/catalog/P29-gestion-de-costes-y-capacidad|P29 · Gestión de costes y capacidad]]
+- [[processes/catalog/P01-alta-y-recepcion-de-peticion|P01 · Alta y recepción de petición]]
 - [[processes/catalog/P25-gestion-de-cambios-y-versiones|P25 · Gestión de cambios y versiones]]
 - [[processes/catalog/P16-gobierno-de-modelos-e-instrucciones|P16 · Gobierno de modelos e instrucciones]]
-- [[processes/catalog/P01-alta-y-recepcion-de-peticion|P01 · Alta y recepción de petición]]
 - [[processes/catalog/P14-gestion-de-permisos-y-aislamiento|P14 · Gestión de permisos y aislamiento]]
 - [[processes/catalog/P28-gestion-de-incidentes|P28 · Gestión de incidentes]]
 - [[processes/catalog/P13-aprendizaje-y-actualizacion-de-la-wiki|P13 · Aprendizaje y actualización de la wiki]]
@@ -68,12 +69,11 @@ tags:
 - [[processes/runbooks/README|Runbooks]]
 - [[processes/tests/README|Plan de pruebas de procesos]]
 - [[processes/catalog/P03-gestion-de-aclaraciones|P03 · Gestión de aclaraciones]]
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
 - [[integrations/catalog/README|Catálogo de integraciones]]
 - [[processes/definitions/README|Definiciones ejecutables]]
 - [[processes/runbooks/fuga-sospechada|Fuga de datos sospechada]]
-- [[precedents/plantilla-incidente|Incidente: <título>]]
-- [[processes/runbooks/restauracion|Restauración de copias]]
-- … y 4 más
+- … y 6 más
 
 ## Procesos
 

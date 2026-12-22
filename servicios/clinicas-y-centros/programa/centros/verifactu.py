@@ -341,6 +341,11 @@ def _desglose(f: sqlite3.Row) -> list[dict]:
     """«Desglose» (anexo, bloque 3): lo sujeto al tipo del centro y lo exento por el art. 20 de la Ley del IVA (E1),
     que es el texto de exención del programa. Claves que el asesor fiscal del centro tiene que confirmar."""
     lineas = []
+    if f["rebu"]:
+        # K3 (22/12/2026): venta en el régimen de bienes usados. La Orden, anexo, lista L8A (leída en el BOE): «03
+        # Operaciones a las que se aplique el régimen especial de bienes usados…». Qué importe van en la base y la cuota
+        # (el margen o el total) lo dicen las validaciones de la AEAT, no leídas (hueco `envio`): no se ponen.
+        return [{"Impuesto": "01", "ClaveRegimen": "03", "CalificacionOperacion": "S1"}]
     if f["inversion_sp"]:
         # R6 (15/12/2026): factura de obra con inversión del sujeto pasivo (Ley 37/1992, art. 84.Uno.2.º f). La Orden,
         # anexo, lista L9 (leída en el BOE el 15/12/2026): «S2 Operación Sujeta y No exenta - Con Inversión del sujeto

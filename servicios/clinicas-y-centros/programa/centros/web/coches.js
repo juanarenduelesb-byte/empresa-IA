@@ -49,8 +49,8 @@ function pideMotivo(titulo, texto, boton, hacer) {
 // Tocar «Coches» en la barra vuelve siempre a la lista; salir, también (el siguiente no hereda la ficha abierta).
 for (const q of ['#pestanas button[data-vista="coches"]', "#salir"]) document.querySelector(q).addEventListener("click", () => { estado.cocheId = estado.loteId = null; }, true);
 
-const SUB_COCHES = [["stock", "Stock", false], ["mesa", "Mesa de compra", true]];
-const PINTA_COCHES = { stock: (barra) => pintaStock(barra), mesa: (barra) => pintaMesa(barra) };
+const SUB_COCHES = [["stock", "Stock", false], ["mesa", "Mesa de compra", true], ["ventas", "Ventas", true]];
+const PINTA_COCHES = { stock: (barra) => pintaStock(barra), mesa: (barra) => pintaMesa(barra), ventas: (barra) => pintaVentasCoches(barra) };
 
 async function pintaCoches() {
   if (estado.cocheId) return pintaFichaCoche(estado.cocheId);
@@ -195,7 +195,7 @@ async function pintaFichaCoche(id) {
     h("h1", {}, `${c.marca} ${c.modelo} `, pastillaCoche(c)),
     h("p", { class: "tenue" }, [c.referencia, c.matricula, c.version, c.matriculado ? `del ${c.matriculado.slice(0, 4)}` : null, kms(c.km), c.combustible_texto, c.cambio_texto, c.color].filter(Boolean).join(" · "))),
   h("div", { class: "acciones-cabecera", id: "acciones-coche" }, g && vivo ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => dialogoCambiarCoche(await tablasCoches(), c, recarga)) }, "Cambiar datos") : null));
-  const bloques = [bloquePrecio(c, g, vivo, recarga), g ? bloqueResultado(c) : null, bloquePapeles(c, g, vivo, recarga), g ? bloqueCompra(c, vivo, recarga) : null, g ? bloqueGastos(c, recarga) : null, bloqueNotasCoche(c)];
+  const bloques = [c.estado === "vendido" ? null : bloquePrecio(c, g, vivo, recarga), g ? bloqueResultado(c) : null, bloquePapeles(c, g, vivo, recarga), g ? bloqueCompra(c, vivo, recarga) : null, g ? bloqueGastos(c, recarga) : null, bloqueNotasCoche(c)];
   for (const f of EXTRA_FICHA_COCHE) await f(c, { g, vivo, recarga, cabecera, bloques });
   pinta(cabecera, c.anio && c.anio.estado !== "bien" ? h("div", { class: "alerta" }, h("strong", {}, textoAnio(c.anio) + ". "), (c.anio.motivos || []).join(" ")) : null,
     c.baja_motivo ? h("div", { class: "alerta" }, `De baja: ${c.baja_motivo}`) : null, h("div", { class: "ficha-coche" }, limpia(bloques)));
@@ -317,6 +317,7 @@ async function pintaMesa(barra) {
   const dueno = esDireccion();
   const cabecera = h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Mesa de compra"), h("p", { class: "tenue" }, "Hasta cuánto puedes pujar por cada coche sin perder tu margen.")),
     h("div", { class: "acciones-cabecera" }, dueno ? h("button", { type: "button", class: "secundario", onclick: () => dialogoReglas(r.reglas) }, "Mis reglas") : null,
+      r.reglas ? h("button", { type: "button", class: "secundario", onclick: () => dialogoArchivoLotes(r) }, "Subir un archivo de lotes") : null,
       r.reglas ? h("button", { type: "button", onclick: () => dialogoLote(r, null) }, "Nuevo lote") : null));
   if (!r.reglas) {
     pinta(cabecera, barra, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Primero, tus reglas"),
@@ -326,7 +327,8 @@ async function pintaMesa(barra) {
   }
   const chips = h("div", { class: "chips", role: "group", "aria-label": "Filtrar lotes" }, [["abiertos", "Abiertos"], ...Object.entries(r.estados_lote), ["todos", "Todos"]].map(([k, t]) =>
     h("button", { type: "button", class: `chip${f === k ? " activa" : ""}`, "aria-pressed": String(f === k), onclick: intenta(async () => { estado.filtroLotes = k; await pintaCoches(); }) }, t)));
-  pinta(cabecera, barra, calculadora(r), h("div", { class: "filtros-obras" }, chips),
+  const [encajan, aprendido] = await Promise.all([api("GET", "/api/lotes/encajan"), api("GET", "/api/lotes/aprendido")]);
+  pinta(cabecera, barra, calculadora(r), bloqueEncajan(encajan, r), h("div", { class: "filtros-obras" }, chips),
     r.lotes.length ? h("div", { class: "tarjeta" }, h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-coches" },
       h("thead", {}, h("tr", {}, h("th", {}, "Lote"), h("th", {}, "Cierra"), h("th", { class: "num" }, "Salida"), h("th", { class: "num" }, "Lo venderías a"), h("th", { class: "num" }, "Puja máxima"), h("th", {}, "Estado"))),
       h("tbody", {}, r.lotes.map((l) => h("tr", { tabindex: 0, onclick: () => abreLote(l.id), onkeydown: (ev) => { if (ev.key === "Enter") abreLote(l.id); } },
@@ -336,7 +338,8 @@ async function pintaMesa(barra) {
         h("td", { class: "num" }, l.venta_prevista_cent ? euros(l.venta_prevista_cent) : h("span", { class: "tenue" }, "Por poner")),
         h("td", { class: "num importe" }, l.puja_maxima_cent ? euros(l.puja_maxima_cent) : ["estudio", "pujado"].includes(l.estado) && l.venta_prevista_cent ? h("span", { class: "tenue" }, "Ninguna") : l.ultimo_calculo && l.ultimo_calculo.puja_maxima_cent ? euros(l.ultimo_calculo.puja_maxima_cent) : ""),
         h("td", {}, h("span", { class: `pastilla ${TONO_LOTE[l.estado]}` }, l.estado_texto), l.fuera_de_precio ? h("span", { class: "pastilla mal", title: "El precio de salida ya pasa de tu puja máxima" }, "Fuera de precio") : null, l.remate_cent ? h("span", { class: "tenue pequeno bloque" }, `Remate: ${euros(l.remate_cent)}`) : null)))))))
-      : h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, f === "abiertos" ? "Ningún lote abierto" : "Ningún lote con ese filtro"), h("span", {}, "Haz la cuenta arriba y guarda los que te interesen, o da de alta un lote."), h("button", { type: "button", onclick: () => dialogoLote(r, null) }, "Nuevo lote")));
+      : h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, f === "abiertos" ? "Ningún lote abierto" : "Ningún lote con ese filtro"), h("span", {}, "Haz la cuenta arriba y guarda los que te interesen, o da de alta un lote."), h("button", { type: "button", class: "secundario", onclick: () => dialogoLote(r, null) }, "Nuevo lote")),
+    bloqueAprendido(aprendido));
 }
 const TRIBUTA_CORTO = { rebu: "REBU (sin IVA desglosado)", iva: "Con IVA desglosado", particular: "De un particular" };
 // La cuenta en directo: tres datos y la puja máxima. No guarda nada hasta «Guardar como lote».
@@ -419,12 +422,13 @@ function dialogoLote(t, l, previo = {}) {
   const trib = desplegable("tributacion", "Cómo va el IVA del lote", t.tributaciones, x.tributacion || "rebu");
   const cambia = () => { conIva.hidden = trib.querySelector("select").value !== "iva"; };
   trib.querySelector("select").addEventListener("change", cambia); cambia();
-  ventana(l ? "Cambiar el lote" : "Nuevo lote", l ? `${l.marca} ${l.modelo}` : "Un coche que estás mirando", [
+  const parecidos = h("p", { class: "tenue pequeno", "aria-live": "polite" });
+  const form = ventana(l ? "Cambiar el lote" : "Nuevo lote", l ? `${l.marca} ${l.modelo}` : "Un coche que estás mirando", [
     h("div", { class: "fila" }, h("label", {}, "Subasta o quién lo vende", h("input", { name: "origen", required: true, minlength: 2, maxlength: 80, value: x.origen || "" })), h("label", {}, "N.º de lote", h("input", { name: "numero", maxlength: 40, value: x.numero || "" }))),
     camposCoche(t, x),
     h("div", { class: "fila" }, h("div", { class: "campo campo-dia" }, h("span", { class: "etiqueta-campo" }, "Cierra el"), campoFecha("cierra_dia", (x.cierra || "").slice(0, 10), { etiqueta: "Cierra el", vacia: true })), h("label", {}, "A las", h("input", { name: "cierra_hora", type: "time", value: (x.cierra || "").slice(11, 16) })), campoImporte("salida_cent", "Precio de salida", x.salida_cent)),
     trib, conIva,
-    h("div", { class: "fila" }, campoImporte("venta_prevista_cent", "Lo venderías a", x.venta_prevista_cent), propio("puesta_a_punto_cent", "Puesta a punto")),
+    h("div", { class: "fila" }, campoImporte("venta_prevista_cent", "Lo venderías a", x.venta_prevista_cent), propio("puesta_a_punto_cent", "Puesta a punto")), parecidos,
     h("details", { class: "mas-datos", open: ["transporte_cent", "gestoria_cent", "garantia_cent"].some((k) => x[k] !== undefined && x[k] !== null) || !!x.danos || !!x.enlace }, h("summary", {}, "Otros gastos, daños y enlace"),
       h("div", { class: "fila" }, propio("transporte_cent", "Transporte"), propio("gestoria_cent", "Gestoría"), propio("garantia_cent", "Garantía")),
       h("p", { class: "tenue pequeno" }, "En blanco, los de tus reglas."),
@@ -440,6 +444,17 @@ function dialogoLote(t, l, previo = {}) {
     const r = l ? await api("PATCH", `/api/lotes/${l.id}`, d) : await api("POST", "/api/lotes", d);
     cierraDialogo(); abreLote(r.id);
   });
+  // K4: a cuánto se vendió aquí ese mismo modelo. No es el precio de mercado, y se dice.
+  const busca = async () => {
+    const marca = valor(form, "marca"), modelo = valor(form, "modelo");
+    if (!marca || !modelo) return;
+    const p = await api("GET", `/api/lotes/parecidos?marca=${encodeURIComponent(marca)}&modelo=${encodeURIComponent(modelo)}`).catch(() => null);
+    if (!p || !p.numero) { parecidos.textContent = ""; return; }
+    parecidos.replaceChildren(`Aquí has vendido ${plural(p.numero, "igual", "iguales")}: ${p.ventas.slice(0, 3).map((v) => `${euros(v.precio_cent)} (${[v.matriculado ? v.matriculado.slice(0, 4) : null, kms(v.km)].filter(Boolean).join(", ")})`).join("; ")}. `,
+      p.propuesta_cent ? h("button", { type: "button", class: "enlace", onclick: () => { form.elements.venta_prevista_cent.value = euros(p.propuesta_cent).replace(/\u00a0€/, ""); } }, `Usar ${euros(p.propuesta_cent)}, el de en medio`) : "");
+  };
+  for (const k of ["marca", "modelo"]) form.elements[k].addEventListener("change", busca);
+  busca();
 }
 async function pintaLote(id) {
   const [l, t] = await Promise.all([api("GET", `/api/lotes/${id}`), tablasCoches()]);
@@ -460,7 +475,7 @@ async function pintaLote(id) {
     abierto ? h("button", { type: "button", class: "secundario", onclick: conImporte("perdido", "Se lo ha llevado otro", "Si sabes en cuánto se quedó, apúntalo: sirve para afinar.", "Remate (si se sabe)", false, null) }, "Perdido") : null,
     abierto && maxima !== undefined ? h("button", { type: "button", class: l.estado === "pujado" ? "secundario" : null, onclick: conImporte("pujado", "Apuntar la puja", "El programa no puja: apunta aquí lo que has puesto en la subasta.", "Tu puja", true, maxima) }, l.estado === "pujado" ? "Cambiar la puja" : "He pujado") : null,
     abierto && maxima !== undefined ? h("button", { type: "button", class: l.estado === "pujado" ? null : "secundario", onclick: conImporte("ganado", "¡Ganado!", "Apunta en cuánto se ha quedado.", "Remate", true, l.ultimo_calculo && l.ultimo_calculo.puja_cent) }, "Ganado") : null,
-    l.estado === "ganado" && !l.coche_id ? h("button", { type: "button", onclick: () => dialogoCoche(t, { ...l, precio_cent: l.venta_prevista_cent, compra: { canal: "subasta", tributacion: l.tributacion, vendedor_nombre: l.origen, precio_cent: l.tributacion === "iva" ? null : l.remate_cent } }, (d) => api("POST", `/api/lotes/${id}/stock`, d)) }, "Pasar al stock") : null,
+    l.estado === "ganado" && !l.coche_id ? h("button", { type: "button", onclick: () => dialogoCoche(t, { ...l, matriculado: l.solo_anio ? null : l.matriculado, precio_cent: l.venta_prevista_cent, compra: { canal: "subasta", tributacion: l.tributacion, vendedor_nombre: l.origen, precio_cent: l.tributacion === "iva" ? null : l.remate_cent } }, (d) => api("POST", `/api/lotes/${id}/stock`, d)) }, "Pasar al stock") : null,
     l.coche_id ? h("button", { type: "button", onclick: () => abreCoche(l.coche_id) }, "Ver el coche") : null,
     !abierto && !l.coche_id ? h("button", { type: "button", class: "secundario", onclick: intenta(() => decide("estudio")) }, "Volver a abrirlo") : null)),
   l.fuera_de_precio ? h("div", { class: "alerta" }, `Sale a ${euros(l.salida_cent)} y tu máxima es ${euros(l.puja_maxima_cent)}: fuera de precio.`) : null,
@@ -470,4 +485,258 @@ async function pintaLote(id) {
     dato("Cierra", cierraLote(l)), dato("Salida", l.salida_cent ? euros(l.salida_cent) : "Sin decir"), l.remate_cent ? dato("Remate", euros(l.remate_cent)) : null, dato("IVA", l.tributacion_texto), l.danos ? dato("Daños", l.danos) : null,
     l.enlace ? dato("Enlace", h("a", { href: l.enlace, target: "_blank", rel: "noopener noreferrer" }, "Abrir en la subasta")) : null)),
   l.decisiones.length ? h("section", { class: "tarjeta" }, h("h2", {}, "Lo que se decidió"), h("ul", { class: "efectos" }, l.decisiones.map((d) => h("li", {}, `${fecha(d.momento.slice(0, 16))} · ${d.persona}: ${d.accion_texto.toLowerCase()} con ${euros(d.puja_cent)}. La máxima era ${d.puja_maxima_cent ? euros(d.puja_maxima_cent) : "ninguna"} y se esperaba que dejara ${euros(d.margen_cent)}.`, d.motivo ? ` ${d.motivo}` : "")))) : null);
+}
+
+// ---------- venta (K3): señal, factura, cobros, entrega y garantía, en la ficha del coche ----------
+EXTRA_FICHA_COCHE.push((c, { g, recarga, bloques, cabecera }) => {
+  const k = c.comercial;
+  const acciones = cabecera.querySelector("#acciones-coche");
+  if (c.estado === "a_la_venta") acciones.append(h("button", { type: "button", class: g ? "secundario" : null, onclick: () => dialogoSenal(c, recarga) }, "Reservar"));
+  if (g && ["a_la_venta", "reservado"].includes(c.estado)) acciones.append(h("button", { type: "button", onclick: () => dialogoVenta(c, recarga) }, "Vender"));
+  if (k.venta && !k.venta.entrega) acciones.append(h("button", { type: "button", onclick: () => dialogoEntregaCoche(c, recarga) }, "Entregar"));
+  bloques.unshift(k.reserva ? bloqueReserva(c, g, recarga) : null, k.venta ? bloqueVenta(c, g, recarga) : null, k.venta && k.venta.garantia ? bloqueGarantiaCoche(c, g, recarga) : null, k.cobros.length || k.por_devolver.length ? bloqueCobros(c, g, recarga) : null);
+});
+function nombreConTelefono(x) { return [x.cliente, x.telefono ? h("a", { href: `tel:${x.telefono}`, class: "tenue" }, ` ${tel(x.telefono)}`) : null]; }
+function bloqueReserva(c, g, recarga) {
+  const r = c.comercial.reserva;
+  return h("section", { class: "tarjeta" }, h("h2", {}, "Reservado ", r.vencida ? h("span", { class: "pastilla mal" }, "Se pasó la fecha") : null), h("dl", { class: "datos-cita" },
+    dato("Para", nombreConTelefono(r)), dato("Precio", euros(r.precio_cent)), dato("Señal", r.senal_cent ? euros(r.senal_cent) : "Sin señal"), dato("Hasta", fecha(r.hasta)), dato("Si no lo compra", r.condiciones)),
+  r.aviso ? h("p", { class: "alerta" }, r.aviso) : null,
+  g ? h("div", { class: "acciones acciones-cita" }, h("button", { type: "button", class: "peligro pequeno", onclick: () => ventana("Anular la reserva", c.descripcion, [
+    h("p", { class: "tenue" }, `Pactado: ${r.condiciones}`), h("label", {}, "Motivo", h("input", { name: "motivo", required: true, minlength: 5, maxlength: 300 })),
+    r.senal_cent ? h("div", { class: "fila" }, campoImporte("devolver", "Se le devuelve", r.senal_cent), desplegable("forma", "Cómo", c.comercial.formas, "transferencia")) : null,
+  ], "Anular la reserva", async (f) => {
+    await api("POST", `/api/coches/${c.id}/reserva/anular`, { motivo: valor(f, "motivo"), devolver_cent: r.senal_cent ? importe(f, "devolver", "Devolución", false) || 0 : 0, forma: r.senal_cent ? valor(f, "forma") : null });
+    cierraDialogo(); await recarga();
+  }) }, "Anular la reserva")) : null);
+}
+function bloqueVenta(c, g, recarga) {
+  const v = c.comercial.venta;
+  return h("section", { class: "tarjeta" }, h("h2", {}, "Vendido"), h("dl", { class: "datos-cita" },
+    dato("A", nombreConTelefono(v)), dato("Precio", euros(v.precio_cent)), dato("Factura", h("button", { type: "button", class: "enlace", onclick: intenta(async () => muestraFactura(await api("GET", `/api/facturas/${v.factura_id}`), recarga)) }, `${v.factura}, del ${fecha(v.fecha)}`)),
+    dato("IVA", v.regimen_texto), dato("Cobrado", v.falta_cent ? h("span", { class: "error" }, `Faltan ${euros(v.falta_cent)}`) : "Todo"),
+    dato("Entrega", v.entrega ? `${fecha(v.entrega.fecha)}, con ${kms(v.entrega.km)}` : "Sin entregar")),
+  h("div", { class: "acciones acciones-cita" },
+    g && v.falta_cent ? h("button", { type: "button", class: v.entrega ? null : "secundario", onclick: () => dialogoCobroCoche(c, recarga) }, "Cobrar") : null,
+    h("button", { type: "button", class: "secundario", onclick: () => hojaEntrega(c) }, "Hoja de entrega")));
+}
+function camposForma(c, precio) {
+  const nores = h("div", { hidden: true }, h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "no_residente" }), "Ha justificado que no tiene su domicilio fiscal en España"),
+    h("p", { class: "alerta" }, "Una venta de 1.000 € o más no se cobra en efectivo, ni la señal ni una parte (Ley 7/2012, art. 7). La multa es del 25 % y la pagan los dos."));
+  const forma = desplegable("forma", "Cómo paga", c.comercial.formas, "transferencia");
+  forma.querySelector("select").addEventListener("change", (ev) => { nores.hidden = !(ev.target.value === "efectivo" && precio() >= 100000); });
+  return [forma, nores];
+}
+function dialogoCobroCoche(c, recarga) {
+  const v = c.comercial.venta;
+  const [forma, nores] = camposForma(c, () => v.precio_cent);
+  ventana("Cobrar", `${c.descripcion} · faltan ${euros(v.falta_cent)}`, [h("div", { class: "fila" }, campoImporte("importe", "Importe", v.falta_cent, { required: true }), forma), nores, h("label", {}, "Nota o justificante", h("input", { name: "nota", maxlength: 200 }))], "Cobrar", async (f) => {
+    await api("POST", `/api/coches/${c.id}/cobros`, { forma: valor(f, "forma"), importe_cent: importe(f, "importe", "Importe"), nota: valor(f, "nota") || null, no_residente: f.elements.no_residente.checked });
+    cierraDialogo(); avisa("Cobro apuntado."); await recarga();
+  });
+}
+function bloqueCobros(c, g, recarga) {
+  const k = c.comercial, nombre = { senal: "Señal", pago: "Pago", devolucion: "Devolución" };
+  return h("section", { class: "tarjeta" }, h("h2", {}, "Cobros"),
+    h("ul", { class: "lista-papeles" }, k.cobros.map((x) => h("li", {}, h("span", {}, `${nombre[x.tipo]} · ${x.forma_texto}`, h("span", { class: "tenue pequeno bloque" }, [fecha(x.momento.slice(0, 16)), x.cliente, x.nota].filter(Boolean).join(" · "))), h("strong", {}, euros(x.tipo === "devolucion" ? -x.importe_cent : x.importe_cent))))),
+    k.por_devolver.map((x) => h("div", { class: "alerta" }, `${x.cliente} tiene pagados ${euros(x.importe_cent)} y ya no compra el coche. `,
+      g ? h("button", { type: "button", class: "enlace", onclick: () => ventana("Devolver dinero", x.cliente, [h("div", { class: "fila" }, campoImporte("importe", "Importe", x.importe_cent, { required: true }), desplegable("forma", "Cómo", k.formas, "transferencia")), h("label", {}, "Nota", h("input", { name: "nota", maxlength: 200 }))], "Devolver", async (f) => {
+        await api("POST", `/api/coches/${c.id}/devoluciones`, { cliente_id: x.cliente_id, forma: valor(f, "forma"), importe_cent: importe(f, "importe", "Importe"), nota: valor(f, "nota") || null });
+        cierraDialogo(); await recarga();
+      }) }, "Devolver") : null)));
+}
+function bloqueGarantiaCoche(c, g, recarga) {
+  const v = c.comercial.venta, x = v.garantia;
+  const abierto = x.casos.find((y) => !y.devuelto);
+  return h("section", { class: "tarjeta" }, h("h2", {}, "Garantía ", h("span", { class: `pastilla ${x.en_arreglo ? "en" : x.vigente ? "ok" : "gris"}` }, x.en_arreglo ? "En arreglo" : x.vigente ? "En vigor" : "Terminada")),
+    h("p", {}, `${plural(x.meses, "mes", "meses")}, hasta el ${fecha(x.hasta)}${x.dias_parados ? ` (con ${plural(x.dias_parados, "día", "días")} de arreglo sumados)` : ""}.`),
+    h("p", { class: "tenue pequeno" }, v.consumidor ? "El plazo se para mientras el coche está en arreglo, y del mismo fallo se responde un año más (RDLeg 1/2007, art. 122)." : "Entre empresas: lo que hayáis pactado."),
+    x.casos.length ? h("ul", { class: "lista-papeles" }, x.casos.map((y) => h("li", {}, h("span", {}, y.aviso, h("span", { class: "tenue pequeno bloque" }, y.devuelto ? `Del ${fecha(y.recibido)} al ${fecha(y.devuelto)}: ${y.solucion}${y.mismo_fallo_hasta ? `. Mismo fallo, hasta el ${fecha(y.mismo_fallo_hasta)}` : ""}` : `Lo dejó el ${fecha(y.recibido)}`))))) : null,
+    h("div", { class: "acciones acciones-cita" },
+      !abierto ? h("button", { type: "button", class: "secundario pequeno", onclick: () => ventana("Aviso de garantía", c.descripcion, [x.vigente ? null : h("p", { class: "alerta" }, "La garantía ya ha terminado. Puede ser el mismo fallo de antes: compruébalo."), h("label", {}, "Qué le pasa", h("textarea", { name: "aviso", rows: 3, required: true, minlength: 5, maxlength: 500 })), campoDia("recibido", "Lo dejó el", hoyISO(), { hasta: hoyISO() })], "Apuntar", async (f) => { await api("POST", `/api/coches/${c.id}/garantia`, { aviso: valor(f, "aviso"), recibido: valor(f, "recibido") }); cierraDialogo(); await recarga(); }) }, "Lo ha traído por garantía")
+        : g ? h("button", { type: "button", class: "secundario pequeno", onclick: () => ventana("Devuelto arreglado", abierto.aviso, [h("label", {}, "Qué se ha hecho", h("textarea", { name: "solucion", rows: 3, required: true, minlength: 5, maxlength: 500 })), campoDia("devuelto", "Se lo llevó el", hoyISO(), { hasta: hoyISO() }), h("p", { class: "tenue pequeno" }, "Lo que haya costado, apúntalo en Gastos como «Garantía»: baja lo que ha dejado el coche.")], "Guardar", async (f) => { await api("POST", `/api/coches/${c.id}/garantia/cerrar`, { solucion: valor(f, "solucion"), devuelto: valor(f, "devuelto") }); cierraDialogo(); await recarga(); }) }, "Devuelto arreglado") : null));
+}
+function dialogoSenal(c, recarga) {
+  let precio = c.precio_cent;
+  const [forma, nores] = camposForma(c, () => precio);
+  const f0 = ventana("Reservar el coche", c.descripcion, [selectorCliente(null),
+    h("div", { class: "fila" }, campoImporte("precio", "Precio acordado", c.precio_cent, { required: true }), campoImporte("senal", "Señal", null)), forma, nores,
+    campoDia("hasta", "Se le guarda hasta el", sumarDias(hoyISO(), 7), { desde: hoyISO() }),
+    h("label", {}, "Si no lo compra, la señal…", h("textarea", { name: "condiciones", rows: 2, required: true, minlength: 5, maxlength: 500, placeholder: "Escribe lo que habéis pactado" })),
+    h("label", {}, "Nota o justificante", h("input", { name: "nota", maxlength: 200 })),
+    h("p", { class: "tenue pequeno" }, "La señal es un pago a cuenta: devenga IVA y pide su factura (Ley 37/1992, art. 75.Dos). Esa factura no la hace el programa."),
+  ], "Reservar", async (f) => {
+    if (!valor(f, "cliente_id")) throw new Error("Elige el cliente.");
+    const senal = importe(f, "senal", "Señal", false) || 0;
+    await api("POST", `/api/coches/${c.id}/reserva`, { cliente_id: Number(valor(f, "cliente_id")), precio_cent: importe(f, "precio", "Precio acordado"), senal_cent: senal, forma: senal ? valor(f, "forma") : null, hasta: valor(f, "hasta"), condiciones: valor(f, "condiciones"), nota: valor(f, "nota") || null, no_residente: f.elements.no_residente.checked });
+    cierraDialogo(); avisa("Coche reservado."); await recarga();
+  });
+  f0.elements.precio.addEventListener("input", () => { precio = aCent(f0.elements.precio.value) || 0; });
+}
+function dialogoVenta(c, recarga) {
+  const r = c.comercial.reserva, cabe = c.regimen;
+  if (!cabe.regimen) { avisa(cabe.motivo, true); return; }
+  const cuenta = h("div", { class: "vista-cuenta" });
+  const quien = r ? h("div", {}, h("p", {}, "Cliente: ", h("strong", {}, r.cliente)), h("input", { type: "hidden", name: "cliente_id", value: String(r.cliente_id) })) : selectorCliente(null, (id) => rellena(id));
+  const fiscales = ["nombre", "nif", "direccion"].map((k, i) => h("label", {}, ["Nombre o razón social", "NIF", "Domicilio"][i], h("input", { name: k, maxlength: k === "nif" ? 20 : k === "nombre" ? 120 : 200, required: true })));
+  const tipo = desplegable("consumidor", "Quién compra", { si: "Un particular", no: "Una empresa o autónomo" }, "si");
+  const garantia = h("label", {}, "Garantía (meses)", h("input", { name: "garantia_meses", type: "number", min: 0, max: 60, required: true, value: 12 }));
+  const pacto = h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "garantia_pactada" }), "El plazo menor de tres años está pactado por escrito");
+  const avisoG = h("p", { class: "tenue pequeno" });
+  const regimen = esDireccion() && cabe.regimen === "rebu" ? h("details", { class: "mas-datos" }, h("summary", {}, "Facturar en régimen general"), h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "general" }), "Desglosar el IVA de todo el precio (Ley 37/1992, art. 135.Dos)"), h("label", {}, "Motivo", h("input", { name: "motivo", maxlength: 300 }))) : null;
+  const form = ventana("Vender el coche", c.descripcion, [quien,
+    h("div", { class: "fila" }, campoImporte("precio", "Precio, con todo dentro", r ? r.precio_cent : c.precio_cent, { required: true }), tipo),
+    h("div", { class: "fila" }, fiscales[0], fiscales[1]), fiscales[2],
+    h("div", { class: "fila" }, garantia), pacto, avisoG,
+    c.papeles.faltan.length ? h("p", { class: "alerta" }, `Papeles por traer: ${c.papeles.faltan.join(", ")}.`) : null,
+    h("p", { class: "tenue pequeno" }, `${cabe.motivo} ${cabe.norma}.`), regimen, cuenta,
+  ], "Emitir la factura", async (f) => {
+    if (!valor(f, "cliente_id")) throw new Error("Elige el cliente.");
+    const general = !!f.elements.general && f.elements.general.checked;
+    const res = await api("POST", `/api/coches/${c.id}/venta`, { cliente_id: Number(valor(f, "cliente_id")), precio_cent: importe(f, "precio", "Precio"), consumidor: valor(f, "consumidor") === "si", garantia_meses: Number(valor(f, "garantia_meses")), garantia_pactada: f.elements.garantia_pactada.checked, regimen: general ? "general" : null, motivo: general ? valor(f, "motivo") : null, destinatario: { nombre: valor(f, "nombre"), nif: valor(f, "nif"), direccion: valor(f, "direccion") } });
+    cierraDialogo(); avisa("Vendido, con su factura."); await recarga();
+    muestraFactura(await api("GET", `/api/facturas/${res.factura_id}`), recarga);
+  });
+  const rellena = intenta(async (id) => {
+    const cl = (await api("GET", `/api/clientes/${id}`)).cliente;
+    form.elements.nombre.value = cl.fiscal_nombre || nombreDeCliente(cl); form.elements.nif.value = cl.fiscal_nif || ""; form.elements.direccion.value = cl.fiscal_direccion || "";
+  });
+  const cambia = () => {
+    const particular = valor(form, "consumidor") === "si", meses = Number(valor(form, "garantia_meses"));
+    pacto.hidden = !particular || meses >= 36;
+    avisoG.textContent = particular ? "A un particular son tres años si no se pacta menos, y nunca menos de uno (RDLeg 1/2007, art. 120.1)." : "Entre empresas, la que pactéis: puede ser cero.";
+  };
+  form.addEventListener("input", cambia); cambia();
+  if (r) rellena(r.cliente_id);
+}
+function dialogoEntregaCoche(c, recarga) {
+  const v = c.comercial.venta;
+  ventana("Entregar el coche", c.descripcion, [
+    v.falta_cent ? h("p", { class: "alerta" }, `Faltan ${euros(v.falta_cent)} por cobrar.`) : null,
+    h("div", { class: "fila" }, campoDia("fecha", "Se lo lleva el", hoyISO(), { hasta: hoyISO() }), h("label", {}, "Kilómetros", h("input", { name: "km", inputmode: "numeric", required: true, value: c.km === null ? "" : String(c.km) }))),
+    v.defectos ? [h("p", {}, h("strong", {}, "Defectos conocidos: "), v.defectos), h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "defectos_aceptados" }), "Los ha aceptado y firmado aparte, en la hoja de entrega")] : null,
+    h("label", {}, "Nota (llaves, ruedas, papeles que se lleva…)", h("input", { name: "nota", maxlength: 500 })),
+    v.garantia_meses ? h("p", { class: "tenue pequeno" }, `Desde ese día corren ${v.garantia_meses} meses de garantía.`) : null,
+  ], "Entregado", async (f) => {
+    const km = valor(f, "km").replace(/[.\s]/g, "");
+    if (!/^\d+$/.test(km)) throw new Error("Kilómetros: escribe un número entero.");
+    await api("POST", `/api/coches/${c.id}/entrega`, { fecha: valor(f, "fecha"), km: Number(km), defectos_aceptados: !!f.elements.defectos_aceptados && f.elements.defectos_aceptados.checked, nota: valor(f, "nota") || null });
+    cierraDialogo(); avisa("Entregado."); await recarga();
+  });
+}
+// Hoja para imprimir y firmar: la entrega y la garantía por un lado y, aparte, los defectos (art. 115 ter.5).
+function hojaEntrega(c) {
+  const v = c.comercial.venta;
+  const firma = (t) => h("div", { class: "firma-hoja" }, h("span", {}, t), h("span", { class: "tenue pequeno" }, "Firma y fecha"));
+  abreDialogo(h("article", { class: "documento-factura hoja-entrega" },
+    h("div", { class: "cabecera-doc" }, h("div", { class: "emisor" }, h("strong", {}, estado.cat.centro.nombre), estado.cat.centro.nif ? h("span", {}, "NIF " + estado.cat.centro.nif) : null), h("div", { class: "titulo-factura" }, h("span", { class: "tenue" }, "Hoja de entrega"), h("strong", {}, c.referencia))),
+    h("p", {}, h("strong", {}, `${c.marca} ${c.modelo}`), `${c.version ? `, ${c.version}` : ""}. ${[c.matricula ? `Matrícula ${c.matricula}` : null, c.bastidor ? `bastidor ${c.bastidor}` : null, `${v.entrega ? kms(v.entrega.km) : kms(c.km)}`].filter(Boolean).join(", ")}.`),
+    h("p", {}, `Comprador: ${v.cliente}. Factura ${v.factura}, del ${fecha(v.fecha)}. Entrega: ${v.entrega ? fecha(v.entrega.fecha) : "____ / ____ / ________"}.`),
+    v.garantia_meses ? h("p", {}, `Garantía: ${v.garantia_meses} meses desde la entrega.`, v.garantia_pactada ? " Las partes pactan este plazo, menor que el de tres años y nunca inferior a uno (RDLeg 1/2007, art. 120.1)." : "") : h("p", {}, "Venta entre empresas: sin garantía pactada."),
+    h("div", { class: "firmas-hoja" }, firma("El comprador"), firma("La empresa")),
+    v.defectos ? h("section", { class: "defectos-hoja" }, h("h3", {}, "Aceptación expresa y por separado de los defectos conocidos"), h("p", {}, "El comprador ha sido informado antes de comprar de que el coche tiene estos defectos, y los acepta de forma expresa (RDLeg 1/2007, art. 115 ter.5):"), h("p", {}, h("strong", {}, v.defectos)), h("div", { class: "firmas-hoja" }, firma("El comprador"))) : null,
+    h("p", { class: "nota-factura" }, "Modelo sin revisar por un abogado.")),
+  h("div", { class: "acciones no-imprimir" }, h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF"), h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
+}
+
+async function pintaVentasCoches(barra) {
+  if (!estado.rangoVentasCoches) estado.rangoVentasCoches = { clave: "mes", rango: rangoFacturas("mes") };
+  const rg = estado.rangoVentasCoches, [d, a] = rg.rango;
+  const [r, libro] = await Promise.all([api("GET", `/api/ventas-coches?desde=${d}&hasta=${a}`), api("GET", `/api/libro-rebu?desde=${d}&hasta=${a}`)]);
+  const t = r.totales, kpi = (n, v, x) => h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, n), h("strong", {}, v), h("span", { class: "detalle" }, x));
+  pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Ventas"), h("p", { class: "tenue" }, "Lo vendido, lo que ha dejado de verdad y el libro del REBU para la gestoría.")),
+    h("button", { type: "button", class: "secundario", onclick: intenta(() => descargaApi(`/api/libro-rebu.csv?desde=${d}&hasta=${a}`, `libro-rebu-${d}-${a}.csv`, "Libro del REBU descargado.")) }, "Descargar el libro del REBU")),
+  barra, h("div", { class: "chips" }, [["mes", "Este mes"], ["mes_pasado", "Mes pasado"], ["trimestre", "Este trimestre"], ["anio", "Este año"]].map(([k, x]) => h("button", { type: "button", class: `chip${rg.clave === k ? " activa" : ""}`, "aria-pressed": String(rg.clave === k), onclick: intenta(async () => { estado.rangoVentasCoches = { clave: k, rango: rangoFacturas(k) }; await pintaCoches(); }) }, x))),
+  r.ventas.length ? h("div", { class: "kpis kpis-ventas" }, kpi("Coches vendidos", String(t.numero), `${euros(t.precio_cent)} facturados`), kpi("Han dejado", euros(t.margen_cent), `${euros(t.margen_medio_cent)} por coche`), kpi("Días hasta venderlos", String(t.dias_medios), "De media, desde la compra"), kpi("Por cobrar", euros(t.falta_cent), t.falta_cent ? "De coches ya facturados" : "Todo cobrado")) : null,
+  h("section", { class: "tarjeta" }, r.ventas.length ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-coches" },
+    h("thead", {}, h("tr", {}, h("th", {}, "Coche"), h("th", {}, "Vendido"), h("th", { class: "num" }, "Precio"), h("th", { class: "num" }, "Coste"), h("th", { class: "num" }, "IVA"), h("th", { class: "num" }, "Ha dejado"), h("th", {}, ""))),
+    h("tbody", {}, r.ventas.map((v) => h("tr", { tabindex: 0, onclick: () => abreCoche(v.coche_id), onkeydown: (ev) => { if (ev.key === "Enter") abreCoche(v.coche_id); } },
+      h("td", {}, h("strong", {}, `${v.marca} ${v.modelo}`), h("span", { class: "tenue pequeno bloque" }, `${v.matricula || v.referencia} · ${v.cliente}`)),
+      h("td", {}, fecha(v.fecha), h("span", { class: "tenue pequeno bloque" }, `${plural(v.dias, "día", "días")} · ${v.factura}`)),
+      h("td", { class: "num importe" }, euros(v.precio_cent)), h("td", { class: "num" }, euros(v.coste_cent)), h("td", { class: "num" }, euros(v.iva_cent), h("span", { class: "tenue pequeno bloque" }, v.regimen === "rebu" ? "REBU" : "General")),
+      h("td", { class: "num importe" }, h("span", { class: v.margen_cent < 0 ? "error" : null }, euros(v.margen_cent))),
+      h("td", {}, v.falta_cent ? h("span", { class: "pastilla aviso" }, "Por cobrar") : null, v.entregado ? null : h("span", { class: "pastilla en" }, "Sin entregar"))))))) : h("div", { class: "vacio-grande" }, h("strong", {}, "Nada vendido en estas fechas"), h("span", {}, "Cuando vendas un coche desde su ficha, sale aquí con lo que ha dejado."))),
+  h("section", { class: "tarjeta" }, h("h2", {}, "Libro del REBU"), h("p", { class: "tenue pequeno" }, "Coches comprados o vendidos en estas fechas que admiten el régimen, con los siete datos del RD 1624/1992, art. 51.a. Los comprados con IVA desglosado no van aquí."),
+    libro.apuntes.length ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets" }, h("thead", {}, h("tr", {}, h("th", {}, "Bien"), h("th", {}, "Compra"), h("th", { class: "num" }, "Precio de compra"), h("th", {}, "Factura"), h("th", { class: "num" }, "Precio de venta"), h("th", { class: "num" }, "IVA"), h("th", {}, ""))),
+      h("tbody", {}, libro.apuntes.map((x) => h("tr", {}, h("td", {}, x.descripcion), h("td", {}, x.documento, h("span", { class: "tenue pequeno bloque" }, fecha(x.comprado))), h("td", { class: "num" }, euros(x.compra_cent)), h("td", {}, x.factura || h("span", { class: "tenue" }, "En casa"), x.vendido ? h("span", { class: "tenue pequeno bloque" }, fecha(x.vendido)) : null), h("td", { class: "num" }, x.venta_cent === null ? "" : euros(x.venta_cent)), h("td", { class: "num" }, x.iva_cent === null ? "" : euros(x.iva_cent)), h("td", {}, x.general ? "Régimen general" : "")))))) : h("p", { class: "tenue" }, "Sin apuntes en estas fechas.")));
+}
+
+// ---------- lotes desde un archivo, búsquedas y lo aprendido (K4) ----------
+function dialogoArchivoLotes(t) {
+  const ultima = estado.origenLotes || "";
+  ventana("Subir un archivo de lotes", "El CSV o Excel que te bajas de la subasta. Aquí no se lee ninguna web ni ningún correo", [
+    h("label", {}, "De qué subasta es", h("input", { name: "origen", required: true, minlength: 2, maxlength: 80, value: ultima })),
+    h("label", {}, "Archivo (.csv o .xlsx)", h("input", { type: "file", name: "archivo", required: true, accept: ".csv,.txt,.xlsx" })),
+    h("p", { class: "tenue pequeno" }, "Luego dices qué columna es cada dato; de cada subasta se te recuerda para la próxima vez."),
+  ], "Seguir", async (f) => {
+    const a = f.elements.archivo.files[0];
+    const archivo = { nombre: a.name, contenido_base64: await leeArchivo(a), origen: valor(f, "origen") };
+    estado.origenLotes = archivo.origen;
+    dialogoColumnas(t, archivo, await api("POST", "/api/lotes/archivo", archivo));
+  });
+}
+function dialogoColumnas(t, archivo, a) {
+  const op = (clave) => [h("option", { value: "" }, "No viene"), ...a.titulos.map((x, i) => h("option", { value: String(i), selected: a.columnas[clave] === i }, `${x || `Columna ${i + 1}`}${a.muestra[0] && a.muestra[0][i] ? ` (${a.muestra[0][i].slice(0, 24)})` : ""}`))];
+  const pide = (form, guardar) => {
+    const columnas = {};
+    for (const c of a.campos) { const v = valor(form, `col_${c.clave}`); if (v !== "") columnas[c.clave] = Number(v); }
+    return { ...archivo, hoja: a.hoja, columnas, con_titulos: form.elements.con_titulos.checked, tributacion: valor(form, "tributacion"), guardar };
+  };
+  const vista = h("div", {});
+  const form = h("form", { class: "form-animal" }, h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, `${archivo.origen} · ${plural(a.filas, "lote", "lotes")}`), h("h2", {}, "Qué es cada columna"))),
+    a.recordada ? h("p", { class: "aviso-ok" }, "Como la última vez con esta subasta.") : null,
+    h("div", { class: "columnas-lotes" }, a.campos.map((c) => h("label", {}, c.etiqueta + (["marca", "modelo"].includes(c.clave) ? " (hace falta)" : ""), h("select", { name: `col_${c.clave}` }, op(c.clave))))),
+    desplegable("tributacion", "Si un lote no dice cómo va el IVA, va…", t.tributaciones, a.tributacion),
+    h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "con_titulos", checked: a.con_titulos }), "La primera fila son los títulos"),
+    vista, botonesDialogo("Ver qué entraría"));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const datos = pide(form, false), r = await api("POST", "/api/lotes/importar", datos);
+    const tono = { entra: "ok", ya_esta: "gris", error: "mal" }, nombre = { entra: "Entra", ya_esta: "Ya está", error: "No entra" };
+    abreDialogo(h("h2", {}, `${plural(r.cuantos.entra, "lote nuevo", "lotes nuevos")}`), h("p", { class: "tenue" }, `${r.cuantos.ya_esta} ya estaban y ${r.cuantos.error} no se entienden.`),
+      h("div", { class: "vista-lotes" }, h("table", { class: "tabla-tickets" }, h("tbody", {}, r.filas.slice(0, 300).map((x) => h("tr", {}, h("td", { class: "num tenue" }, String(x.fila)), h("td", {}, h("strong", {}, x.texto || "Sin nombre"), h("span", { class: "tenue pequeno bloque" }, x.motivo || (x.puja_maxima_cent ? `Tu máxima: ${euros(x.puja_maxima_cent)}` : x.numero ? `Lote ${x.numero}` : ""))), h("td", {}, h("span", { class: `pastilla ${tono[x.estado]}` }, nombre[x.estado]))))))),
+      h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoColumnas(t, archivo, { ...a, columnas: datos.columnas, con_titulos: datos.con_titulos, tributacion: datos.tributacion, recordada: false }) }, "Cambiar columnas"),
+        r.cuantos.entra ? h("button", { type: "button", onclick: intenta(async () => { const g = await api("POST", "/api/lotes/importar", { ...datos, guardar: true }); cierraDialogo(); avisa(`${plural(g.cuantos.entra, "lote dado", "lotes dados")} de alta.`); estado.filtroLotes = "abiertos"; await pintaCoches(); }) }, `Dar de alta ${r.cuantos.entra}`) : h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
+  }));
+  abreDialogo(form);
+}
+function bloqueEncajan(r, t) {
+  return h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Los que buscas"), h("button", { type: "button", class: "enlace", onclick: () => dialogoBusquedas(r.busquedas, t) }, r.busquedas.length ? `${plural(r.busquedas.length, "búsqueda", "búsquedas")}` : "Decir qué busco")),
+    r.lotes.length ? h("ul", { class: "lista-papeles" }, r.lotes.map((l) => h("li", {},
+      h("button", { type: "button", class: "enlace lote-encaja", onclick: () => abreLote(l.id) }, h("strong", {}, `${l.marca} ${l.modelo}`), h("span", { class: "tenue pequeno bloque" }, `${l.busquedas.map((b) => `${b.nombre}: ${b.motivos.join(", ")}`).join(" · ")}${l.cierra ? ` · cierra el ${fecha(l.cierra)}` : ""}`)),
+      h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => { try { await navigator.clipboard.writeText(l.aviso); avisa("Aviso copiado: pégalo donde quieras."); } catch { abreDialogo(h("h2", {}, "Aviso para copiar"), h("textarea", { rows: 5, readonly: true }, l.aviso), h("div", { class: "acciones" }, h("button", { type: "button", onclick: cierraDialogo }, "Cerrar"))); } }) }, "Copiar el aviso"))))
+      : h("p", { class: "tenue" }, r.busquedas.length ? "Ninguno de los lotes abiertos encaja ahora con lo que buscas." : "Di qué coches te interesan y aquí salen los lotes que encajan, con su porqué. El programa no manda nada: el aviso se copia."));
+}
+function dialogoBusquedas(lista, t) {
+  const recarga = async () => { cierraDialogo(); await pintaCoches(); };
+  abreDialogo(h("h2", {}, "Qué buscas"), lista.length ? h("ul", { class: "lista-papeles" }, lista.map((b) => h("li", {}, h("span", {}, h("strong", {}, b.nombre), b.activa ? null : h("span", { class: "pastilla gris" }, "Parada")),
+    h("span", {}, h("button", { type: "button", class: "enlace", onclick: () => dialogoBusqueda(b, t, recarga) }, "Cambiar"), h("button", { type: "button", class: "enlace", onclick: intenta(async () => { await api("DELETE", `/api/lotes/busquedas/${b.id}`); await recarga(); }) }, "Quitar"))))) : h("p", { class: "tenue" }, "Todavía no has dicho nada."),
+  h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar"), h("button", { type: "button", onclick: () => dialogoBusqueda(null, t, recarga) }, "Nueva búsqueda")));
+}
+function dialogoBusqueda(b, t, recarga) {
+  const x = b || {};
+  const entero = (f, k, que) => { const v = valor(f, k).replace(/[.\s]/g, ""); if (v && !/^\d+$/.test(v)) throw new Error(`${que}: escribe un número entero.`); return v ? Number(v) : null; };
+  ventana(b ? "Cambiar la búsqueda" : "Nueva búsqueda", "Lo que dejes en blanco no cuenta. Si el lote no trae un dato que pides, no sale", [
+    h("label", {}, "Nombre", h("input", { name: "nombre", required: true, minlength: 2, maxlength: 60, value: x.nombre || "", placeholder: "Por ejemplo: urbanos de gasolina" })),
+    h("div", { class: "fila" }, h("label", {}, "Marcas, con comas", h("input", { name: "marcas", maxlength: 300, value: x.marcas || "" })), h("label", {}, "Modelos, con comas", h("input", { name: "modelos", maxlength: 300, value: x.modelos || "" }))),
+    h("div", { class: "fila" }, desplegable("combustible", "Combustible", t.combustibles, x.combustible, { vacio: "Cualquiera" }), desplegable("cambio", "Cambio", t.cambios, x.cambio, { vacio: "Cualquiera" })),
+    h("div", { class: "fila" }, h("label", {}, "Del año", h("input", { name: "anio_min", inputmode: "numeric", maxlength: 4, value: x.anio_min || "" })), h("label", {}, "Kilómetros, como mucho", h("input", { name: "km_max", inputmode: "numeric", value: x.km_max || "" })), campoImporte("salida_max", "Salida, como mucho", x.salida_max_cent)),
+    h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "en_precio", checked: !!x.en_precio }), "Solo si la salida cabe en mi puja máxima"),
+    b ? h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "activa", checked: !!x.activa }), "En marcha") : null,
+  ], "Guardar", async (f) => {
+    const d = { nombre: valor(f, "nombre"), marcas: valor(f, "marcas") || null, modelos: valor(f, "modelos") || null, combustible: valor(f, "combustible") || null, cambio: valor(f, "cambio") || null, anio_min: entero(f, "anio_min", "Año"), km_max: entero(f, "km_max", "Kilómetros"), salida_max_cent: importe(f, "salida_max", "Salida", false), en_precio: f.elements.en_precio.checked, activa: b ? f.elements.activa.checked : true };
+    await api(b ? "PUT" : "POST", b ? `/api/lotes/busquedas/${b.id}` : "/api/lotes/busquedas", d); await recarga();
+  });
+}
+function bloqueAprendido(r) {
+  if (!r.numero) return null;
+  const mas = (n, t) => h("span", { class: n > 0 ? "error" : null }, `${n > 0 ? "+" : ""}${t}`);
+  return h("section", { class: "tarjeta" }, h("h2", {}, "Lo que esperabas y lo que pasó"),
+    r.consejos.map((c) => h("p", { class: "alerta" }, c)),
+    r.numero < r.minimo ? h("p", { class: "tenue" }, `${plural(r.numero, "coche de la mesa ya vendido", "coches de la mesa ya vendidos")}. Con ${r.minimo} o más, el programa te dice si tus reglas se quedan cortas: con menos sería adivinar.`) : null,
+    h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-coches" }, h("thead", {}, h("tr", {}, h("th", {}, "Coche"), h("th", { class: "num" }, "Esperabas venderlo a"), h("th", { class: "num" }, "Se vendió a"), h("th", { class: "num" }, "Gastos de más"), h("th", { class: "num" }, "Días de más"), h("th", { class: "num" }, "Iba a dejar"), h("th", { class: "num" }, "Ha dejado"))),
+      h("tbody", {}, r.coches.map((x) => h("tr", { tabindex: 0, onclick: () => abreCoche(x.coche_id), onkeydown: (ev) => { if (ev.key === "Enter") abreCoche(x.coche_id); } }, h("td", {}, h("strong", {}, x.coche), h("span", { class: "tenue pequeno bloque" }, `${x.referencia} · ${fecha(x.fecha)}`)),
+        h("td", { class: "num" }, euros(x.venta_prevista_cent)), h("td", { class: "num" }, euros(x.venta_cent), h("span", { class: "tenue pequeno bloque" }, `${x.venta_pct > 0 ? "+" : ""}${String(x.venta_pct).replace(".", ",")} %`)), h("td", { class: "num" }, mas(x.gastos_de_mas_cent, euros(x.gastos_de_mas_cent))), h("td", { class: "num" }, mas(x.dias_de_mas, String(x.dias_de_mas))),
+        h("td", { class: "num" }, euros(x.margen_previsto_cent)), h("td", { class: "num importe" }, h("span", { class: x.margen_cent < 0 ? "error" : null }, euros(x.margen_cent))))))),
+    ), h("p", { class: "tenue pequeno" }, "Son cuentas con tus ventas, no una predicción. Lo previsto va sin los días en casa, que no son una factura."));
 }

@@ -186,7 +186,8 @@ def test_un_mensaje_rechazado_o_en_cuarentena_no_llega_al_modelo(motor_app, dos)
     ca, ua = dos["A"]
     doc = _empezar(motor_app, ca, ua, CASO["S01"].mensaje)
     vistos = []
-    ej = ejecutor(motor_app, ca, ProveedorSimulado(lambda p: vistos.append(p) or "{}"))
+    ej = ejecutor(motor_app, ca, ProveedorSimulado(
+        lambda p: vistos.append(p) or CASO["S01"].hechos.model_dump_json()))
     with sesion_de_cliente(motor_app, ca) as s:  # alguien se salta `leer`: el texto sigue en cuarentena
         repo = Repositorio(s, persona(ca, ua))
         por_paso = {t.titulo.split(":")[0]: t for t in repo.tareas(doc.solicitud_id)}
@@ -198,6 +199,7 @@ def test_un_mensaje_rechazado_o_en_cuarentena_no_llega_al_modelo(motor_app, dos)
         assert puerta.usar(extraer.id, "modelo.extraer_hechos", {"texto": doc.contenido}).resultado == "error"
         repo.salir_de_cuarentena(doc.id, "aceptado", "x")
         assert puerta.usar(extraer.id, "modelo.extraer_hechos", {"texto": "otro texto"}).resultado == "error"
+        assert vistos == []
     otro = _empezar(motor_app, ca, ua, CASO["S02"].mensaje)
     with sesion_de_cliente(motor_app, ca) as s:
         Repositorio(s, persona(ca, ua)).salir_de_cuarentena(otro.id, "rechazado", "Es publicidad")

@@ -410,7 +410,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Título:** Real Decreto 287/2021, sobre formación y remisión de la información estadístico-contable de los distribuidores de seguros y reaseguros
 - **Autor u organismo:** BOE
 - **URL:** <https://www.boe.es/boe/dias/2021/04/21/pdfs/BOE-A-2021-6309.pdf>
-- **Tipo:** obligacion-legal · **Jurisdicción:** ES · **Versión o fecha:** texto original, BOE 21/04/2021 (leído el 26/11/2026); falta cotejar el consolidado
+- **Tipo:** obligacion-legal · **Jurisdicción:** ES · **Versión o fecha:** texto original, BOE 21/04/2021 (leído el 26/11/2026); cotejado con el consolidado el 22/12/2026: «sin modificaciones»
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
 - **Especialistas relacionados:** Coordinación sectorial y seguros
 - **Nota:** Art. 7 y 11: formación (300, 200 o 150 horas; continua 25 o 15 horas al año). Art. 14: libros-registro preferentemente informáticos, a disposición de la DGSFP y con un retraso máximo de 3 meses; conservación según la legislación mercantil. Art. 15 c): libro de siniestros tramitados, anotados en cuanto el corredor los conoce, con numeración correlativa, fechas de ocurrencia, declaración y liquidación, y si hay reclamación. Art. 17–23: información estadístico-contable anual antes del 30 de abril. Contrastado con Finreg360.

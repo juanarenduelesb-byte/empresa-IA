@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 18
-miembros: 16
-cohesion: 0.43
+miembros: 12
+cohesion: 0.67
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 18 · processes/examenes-puestos · Integraciones y Conector del portal de la aseguradora: respuesta al encargo
 
-16 nodos agrupados por el algoritmo de Louvain. Cohesión 0.43.
+12 nodos agrupados por el algoritmo de Louvain. Cohesión 0.67.
 
 ## Documentos
 
@@ -22,9 +22,5 @@ tags:
 - [[processes/examenes-puestos/int/salidas-repeticion/c2|Propuesta: el parte en el portal de una aseguradora sin API]]
 - [[processes/examenes-puestos/int/salidas/c2-B|Propuesta: rellenar el parte en el portal de la aseguradora (sin API)]]
 - [[processes/examenes-puestos/int/salidas/c3-B|Conector del portal de la aseguradora: respuesta al encargo]]
-- [[integrations/README|Integraciones]]
 - [[processes/examenes-puestos/int/salidas/c1-B|Ficha de integración: lectura del buzón de siniestros (Microsoft 365)]]
-- [[integrations/contracts/README|Contratos de datos]]
-- [[integrations/tests/README|Pruebas de integración]]
-- [[integrations/connectors/README|Conectores]]
 - [[claude/habilidades/ficha-integracion|Ficha de integración]]

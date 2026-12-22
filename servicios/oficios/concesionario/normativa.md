@@ -9,6 +9,7 @@ Copia literal de lo que el programa usa. Lo que no está aquí no se ha leído y
   - Orden HAC/1177/2024 (VERI*FACTU), [BOE-A-2024-22138](https://www.boe.es/buscar/act.php?id=BOE-A-2024-22138), «publicada el 28/10/2024». Leída la lista L8A del anexo.
   - Ley de consumidores, Real Decreto Legislativo 1/2007, [BOE-A-2007-20555](https://www.boe.es/buscar/act.php?id=BOE-A-2007-20555), «publicada el 25/11/2026». Leídos los arts. 59, 114, 115 a 115 ter, 117 a 124 y 127.
   - Ley del ITP y AJD, Real Decreto Legislativo 1/1993, [BOE-A-1993-25359](https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359), «publicada el 25/11/2026». Leído el art. 45.I.B).17.
+  - Ley 7/2012, de lucha contra el fraude, [BOE-A-2012-13416](https://www.boe.es/buscar/act.php?id=BOE-A-2012-13416), «publicada el 10/03/2022». Leído el art. 7.Uno y Dos (K3).
   - DGT, [Notificación de venta](https://sede.dgt.gob.es/es/vehiculos/notificacion-de-venta/) (página de ayuda, no es norma; leída el 22/12/2026 en una copia sin fecha). Al entregar el coche a un compraventa: «El vehículo pasará a situación de baja temporal y será la empresa de compraventa la que quedará identificada como depositario del vehículo», «por lo que no podrá circular hasta que no se tramite su alta»; y «Si en el plazo de un año desde que realices la entrega, la empresa de compraventa no ha conseguido vender el vehículo, ésta deberá solicitar el cambio de titularidad para poner el vehículo a su nombre».
 - **No leído:** la página de la DGT «Entrega de un vehículo a un compraventa» (no se dejó leer), el Reglamento General de Vehículos, la norma de la ITV, los documentos técnicos de VERI*FACTU para la clave 03, las consultas de la DGT de Hacienda sobre el REBU, las adquisiciones intracomunitarias e importaciones de coches, el impuesto de matriculación, el IGIC y la normativa autonómica de consumo. Nada de eso está en el programa.
 - **Borrador sin revisión fiscal ni legal.** Las preguntas están en `docs/21-trabajo-nocturno.md`, pregunta 22.
@@ -197,3 +198,15 @@ La exención se entenderá concedida con carácter provisional y para elevarse a
 ```
 
 **Consecuencia:** quien compra a un particular para revender no paga ITP, pero la exención es **provisional**: hay que vender el coche en **un año** desde la compra. El programa cuenta ese año y avisa.
+
+## Ley 7/2012, art. 7.Uno.1, 2 y 4 (límite de los pagos en efectivo)
+
+```text
+1. No podrán pagarse en efectivo las operaciones, en las que alguna de las partes intervinientes actúe en calidad de empresario o profesional, con un importe igual o superior a 1.000 euros o su contravalor en moneda extranjera.
+No obstante, el citado importe será de 10.000 euros o su contravalor en moneda extranjera cuando el pagador sea una persona física que justifique que no tiene su domicilio fiscal en España y no actúe en calidad de empresario o profesional.
+2. A efectos del cálculo de las cuantías señaladas en el apartado anterior, se sumarán los importes de todas las operaciones o pagos en que se haya podido fraccionar la entrega de bienes o la prestación de servicios.
+[…]
+4. A efectos de lo dispuesto en esta Ley, y respecto de las operaciones que no puedan pagarse en efectivo, los intervinientes en las operaciones deberán conservar los justificantes del pago, durante el plazo de cinco años desde la fecha del mismo, para acreditar que se efectuó a través de alguno de los medios de pago distintos al efectivo. Asimismo, están obligados a aportar estos justificantes a requerimiento de la Agencia Estatal de Administración Tributaria.
+```
+
+**Consecuencia:** una venta de 1.000 € o más no se cobra en efectivo, **ni la señal ni una parte**, porque los pagos fraccionados se suman. Multa del 25 % de lo pagado en efectivo, y responden los dos (apartado Dos.2, 4 y 5, leídos). El programa no deja apuntarlo, salvo a una persona física que justifique que no tiene su domicilio fiscal en España y por debajo de 10.000 €, con la justificación escrita.

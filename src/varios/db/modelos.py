@@ -62,6 +62,10 @@ CANALES = ("correo", "telefono", "whatsapp", "formulario", "presencial")  # los 
 LARGO_MENSAJE = 20_000  # caracteres; el mismo tope que la entrada de `modelo.extraer_hechos` (capacidades.json)
 DECISIONES = ("pendiente", "aprobada", "rechazada", "caducada")  # caducada: sin decidir en plazo (N3c)
 DECISIONES_CEO = tuple(DESTINO_DECISION)  # Q0: las cinco de docs/14
+# RD 287/2021, art. 15 c): «reclamación judicial, administrativa, ante el defensor del asegurado de la entidad o de
+# cualquier otra índole». «por_clasificar»: el mensaje habla de una y falta que una persona diga cuál.
+RECLAMACIONES = ("ninguna", "por_clasificar", "judicial", "administrativa", "defensor", "otra")
+DECISIONES_REVISION = ("aceptada", "corregida", "devuelta")
 RESULTADOS_MODELO = ("ok", "error", "rechazado")
 RESULTADOS_HERRAMIENTA = ("ok", "error", "bloqueado", "pendiente")
 
@@ -211,6 +215,7 @@ class Tarea(Base):
         CheckConstraint("length(ultimo_error) <= 500", name="ultimo_error_largo"),
         CheckConstraint("(ejecucion_id IS NULL) = (tomada_hasta IS NULL)", name="ejecucion"),
         CheckConstraint("ejecucion_id IS NULL OR estado = 'running'", name="ejecucion_en_marcha"),
+        CheckConstraint("NOT omitida OR estado = 'cancelled'", name="omitida"),
         UniqueConstraint("cliente_id", "clave_idempotencia", name="uq_tarea_cliente_clave"),
         _mismo_cliente_unico("tarea"),
         _mismo_cliente("tarea", "solicitud_id", "solicitud"),
@@ -235,6 +240,9 @@ class Tarea(Base):
     # fallo (una vez) y sigue. Solo mientras la tarea está en marcha.
     ejecucion_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     tomada_hasta: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Q4: paso que no hace falta según lo que decidió una persona. Los que dependen de él siguen; uno cancelado sin
+    # esto para el plan.
+    omitida: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     creado_en: Mapped[datetime] = _creado()
     actualizado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
@@ -309,6 +317,52 @@ class Extraccion(Base):
     creado_en: Mapped[datetime] = _creado()
 
 
+class Propuesta(Base):
+    """Lo que dicen las reglas fijas sobre unos hechos extraídos (Q4): excepciones, acción y lo que tiene que confirmar
+    una persona porque el mensaje no lo dice. Una por extracción; la aplicación da de alta y lee."""
+
+    __tablename__ = "propuesta"
+    __table_args__ = (
+        UniqueConstraint("cliente_id", "extraccion_id", name="uq_propuesta_cliente_extraccion"),
+        _mismo_cliente("propuesta", "solicitud_id", "solicitud"),
+        _mismo_cliente("propuesta", "extraccion_id", "extraccion"),
+    )
+    id: Mapped[uuid.UUID] = _id()
+    cliente_id: Mapped[uuid.UUID] = _cliente()
+    solicitud_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("solicitud.id", ondelete="CASCADE"), index=True)
+    extraccion_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("extraccion.id", ondelete="CASCADE"))
+    resultado: Mapped[dict] = mapped_column(JSON)
+    por_confirmar: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
+    creado_en: Mapped[datetime] = _creado()
+
+
+class Revision(Base):
+    """Lo que decidió el tramitador sobre los hechos y la propuesta (Q4). `correcciones` guarda, por campo, lo que dijo
+    el modelo y lo que puso la persona; `valores`, los hechos que valen. La aplicación da de alta y lee."""
+
+    __tablename__ = "revision"
+    __table_args__ = (
+        CheckConstraint(_en("decision", DECISIONES_REVISION), name="decision"),
+        CheckConstraint("length(btrim(motivo)) > 0", name="motivo"),
+        _mismo_cliente_unico("revision"),
+        _mismo_cliente("revision", "solicitud_id", "solicitud"),
+        _mismo_cliente("revision", "extraccion_id", "extraccion"),
+        _mismo_cliente("revision", "revisado_por", "usuario"),
+    )
+    id: Mapped[uuid.UUID] = _id()
+    cliente_id: Mapped[uuid.UUID] = _cliente()
+    solicitud_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("solicitud.id", ondelete="CASCADE"), index=True)
+    extraccion_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("extraccion.id", ondelete="CASCADE"))
+    version: Mapped[int] = mapped_column(Integer)  # la del encargo
+    decision: Mapped[str] = mapped_column(String(10))
+    valores: Mapped[dict] = mapped_column(JSON)
+    correcciones: Mapped[dict] = mapped_column(JSON, default=dict, server_default="{}")
+    resultado: Mapped[dict] = mapped_column(JSON)
+    motivo: Mapped[str] = mapped_column(Text)
+    revisado_por: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("usuario.id"))
+    creado_en: Mapped[datetime] = _creado()
+
+
 class Aprobacion(Base):
     """Aprobación humana (P10). Nadie se aprueba a sí mismo."""
 
@@ -376,6 +430,7 @@ class Poliza(Base):
     __table_args__ = (
         CheckConstraint("vencimiento >= efecto", name="vigencia"),
         UniqueConstraint("cliente_id", "numero", name="uq_poliza_cliente_numero"),
+        _mismo_cliente_unico("poliza"),
     )
     id: Mapped[uuid.UUID] = _id()
     cliente_id: Mapped[uuid.UUID] = _cliente()
@@ -384,6 +439,44 @@ class Poliza(Base):
     aseguradora: Mapped[str] = mapped_column(String(200), default="", server_default="")
     efecto: Mapped[date] = mapped_column(Date)
     vencimiento: Mapped[date] = mapped_column(Date)
+    # Q4: lo que miran las reglas de apertura (EX-01 y EX-02) y la tabla no tenía.
+    recibo_pagado: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    plazo_comunicacion_dias: Mapped[int | None] = mapped_column(Integer)
+    creado_en: Mapped[datetime] = _creado()
+
+
+class LibroSiniestro(Base):
+    """Libro-registro de siniestros tramitados (RD 287/2021, art. 15 c; Q5): numeración correlativa por serie, póliza,
+    fechas de ocurrencia, declaración y liquidación, y si hay reclamación. Se anota cuando el tramitador da por buenos
+    los hechos. La aplicación no borra: después solo puede poner el número de parte, la liquidación y la reclamación, y
+    el encargo no se puede borrar mientras esté en el libro."""
+
+    __tablename__ = "libro_siniestro"
+    __table_args__ = (
+        CheckConstraint("numero > 0", name="numero"),
+        CheckConstraint(_en("reclamacion", RECLAMACIONES), name="reclamacion"),
+        CheckConstraint("fecha_liquidacion IS NULL OR fecha_liquidacion >= fecha_declaracion", name="liquidacion"),
+        UniqueConstraint("cliente_id", "serie", "numero", name="uq_libro_siniestro_cliente_serie_numero"),
+        UniqueConstraint("cliente_id", "solicitud_id", name="uq_libro_siniestro_cliente_solicitud"),
+        _mismo_cliente("libro_siniestro", "solicitud_id", "solicitud"),
+        _mismo_cliente("libro_siniestro", "revision_id", "revision"),
+        _mismo_cliente("libro_siniestro", "poliza_id", "poliza"),
+    )
+    id: Mapped[uuid.UUID] = _id()
+    cliente_id: Mapped[uuid.UUID] = _cliente()
+    solicitud_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("solicitud.id", ondelete="RESTRICT"))
+    revision_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("revision.id", ondelete="RESTRICT"))
+    serie: Mapped[str] = mapped_column(String(20))
+    numero: Mapped[int] = mapped_column(Integer)
+    poliza_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("poliza.id", ondelete="RESTRICT"))
+    poliza_numero: Mapped[str] = mapped_column(String(60))  # como estaba al anotarlo
+    fecha_ocurrencia: Mapped[date | None] = mapped_column(Date)
+    fecha_conocimiento: Mapped[date | None] = mapped_column(Date)  # del asegurado (LCS, art. 16)
+    fecha_declaracion: Mapped[date] = mapped_column(Date)  # cuándo llegó el mensaje
+    fecha_liquidacion: Mapped[date | None] = mapped_column(Date)
+    reclamacion: Mapped[str] = mapped_column(String(20), default="ninguna", server_default="ninguna")
+    numero_parte: Mapped[str | None] = mapped_column(String(100))
+    anotado_por: Mapped[str] = mapped_column(String(200))
     creado_en: Mapped[datetime] = _creado()
 
 
@@ -541,6 +634,6 @@ class FichaFuente(Base):
 TABLAS_DE_CLIENTE = (
     "usuario", "solicitud", "plan", "tarea", "documento", "aprobacion", "evento_auditoria",
     "ejecucion_modelo", "uso_herramienta", "permiso_capacidad", "parada", "decision_ceo",
-    "extraccion",
+    "extraccion", "propuesta", "revision", "libro_siniestro",
 )
 TABLAS_DE_CONOCIMIENTO = ("fuente", "ficha_conocimiento", "ficha_fuente")

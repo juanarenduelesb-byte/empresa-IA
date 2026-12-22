@@ -223,6 +223,7 @@ def _limpiar(datos: dict) -> dict:
     if "matriculado" in datos:
         d = _fecha(datos["matriculado"], "de la primera matriculación")
         v["matriculado"] = d.isoformat() if d else None
+        v["solo_anio"] = int(bool(d) and bool(datos.get("solo_anio")))  # K4: del archivo solo vino el año
     if "km" in datos:
         v["km"] = None if datos["km"] in (None, "") else _km(datos["km"])
     if "cierra" in datos:

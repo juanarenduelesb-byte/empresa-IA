@@ -46,7 +46,7 @@ from varios.procesos.capacidades import (
 from varios.procesos.definiciones import DefinicionNoValida, cambio_desde_el_plan, cargar_definicion
 from varios.procesos.reintentos import ErrorClasificado
 
-from .modelos import EventoAuditoria, PermisoCapacidad, Plan, Tarea, UsoHerramienta
+from .modelos import EventoAuditoria, PermisoCapacidad, Plan, UsoHerramienta
 from .repositorio import ESTADOS_CON_TAREAS, PREFIJO_PLAN, NoEncontrado, Repositorio
 from .sesion import sesion_de_cliente
 
@@ -197,12 +197,8 @@ class Puerta:
         sol = self.repo.solicitud(tarea.solicitud_id)
         if sol.estado not in ESTADOS_CON_TAREAS:
             return f"El encargo está en {sol.estado}: sus tareas no usan capacidades"
-        if tarea.depende_de:
-            hechas = set(self.repo.sesion.scalars(select(Tarea.id).where(
-                Tarea.cliente_id == self.repo.cliente_id, Tarea.estado == "succeeded",
-                Tarea.id.in_([uuid.UUID(x) for x in tarea.depende_de]))))
-            if len(hechas) < len(tarea.depende_de):
-                return "Faltan pasos anteriores del plan por terminar"
+        if tarea.depende_de and not self.repo.anteriores_hechos(tarea):
+            return "Faltan pasos anteriores del plan por terminar"
         plan = self._plan(tarea)
         if plan is not None:
             try:

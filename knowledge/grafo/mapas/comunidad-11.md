@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 11
-miembros: 35
+miembros: 36
 cohesion: 0.15
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 11 · knowledge/plantillas · Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO y Calidad y riesgo
 
-35 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
+36 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
 
 ## Documentos
 
@@ -33,6 +33,7 @@ tags:
 - [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
 - [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
 - [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
+- [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]
 
 ## Decisiones
 

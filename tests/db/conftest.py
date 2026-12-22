@@ -92,7 +92,7 @@ def dos_clientes(motor_admin):
         for letra in "AB":
             cid, uid = uuid.uuid4(), uuid.uuid4()
             c.execute(text("INSERT INTO cliente (id, nombre, slug) VALUES (:i, :n, :s)"),
-                      {"i": cid, "n": f"Señuelo {letra} (inventado)", "s": f"senuelo-{letra.lower()}-{cid.hex[:6]}"})
+                      {"i": cid, "n": f"Señuelo {letra} (inventado)", "s": f"senuelo-{letra.lower()}-{cid.hex}"})
             c.execute(text("SELECT set_config('varios.cliente_id', :c, true)"), {"c": str(cid)})
             c.execute(text("INSERT INTO usuario (id, cliente_id, email, nombre, roles) "
                            "VALUES (:u, :c, :e, :n, '[\"aprobador\"]')"),

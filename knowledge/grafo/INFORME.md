@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 7149 nodos: seccion 6232, documento 513, fuente 157, habilidad 65, decision 57, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11558 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 442 AMBIGUAS (para revisar).
+- 7150 nodos: seccion 6233, documento 513, fuente 157, habilidad 65, decision 57, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 11560 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 442 AMBIGUAS (para revisar).
 - 14 comunidades de temas.
 
 ## Nodos centrales
@@ -23,7 +23,7 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 8. **Catálogo de procesos P01–P38** (`processes/catalog/README.md`) · 85 conexiones
 9. **L2 (puerta técnica)** · 82 conexiones
 10. **D-011 · Construir primero, clientes desde el 15/02/2027** · 81 conexiones
-11. **Varios · empresa-ia** (`CLAUDE.md`) · 78 conexiones
+11. **Varios · empresa-ia** (`CLAUDE.md`) · 77 conexiones
 12. **P22 · Gestión de errores y reintentos** · 72 conexiones
 
 ## Puentes entre temas
@@ -80,7 +80,7 @@ Cohesión 0.07 · 81 nodos: Varios · empresa-ia; Habilidades de los agentes; Je
 
 ### 5 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
 
-Cohesión 0.08 · 79 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Base de datos (D-023, propuesta); Fase 1 del mandato de agentes · Informe de cierre; Informe de la mañana · 29/11/2026; Informe de la mañana · 27/11/2026; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 71 más)
+Cohesión 0.08 · 79 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Base de datos (D-023, propuesta); Fase 1 del mandato de agentes · Informe de cierre; Informe de la mañana · 27/11/2026; Informe de la mañana · 29/11/2026; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 71 más)
 
 ### 6 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
 
@@ -100,11 +100,11 @@ Cohesión 0.13 · 44 nodos: Experto en sanidad privada; Arquitecto de procesos; 
 
 ### 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Varios — repositorio maestro
 
-Cohesión 0.24 · 42 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Varios — repositorio maestro; Ejecucion agentes; Flujo ceo; Motor conocimiento obsidian; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16; Calidad gobierno; Comunicaciones estados (y 34 más)
+Cohesión 0.25 · 41 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Varios — repositorio maestro; Ejecucion agentes; Flujo ceo; Motor conocimiento obsidian; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16; Calidad gobierno; Comunicaciones estados (y 33 más)
 
 ### 11 · knowledge/plantillas · Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO y Calidad y riesgo
 
-Cohesión 0.15 · 35 nodos: Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO; Calidad y riesgo; G6 (puerta de cliente); L0 (puerta técnica); Matriz de aprobaciones · BORRADOR; Plantillas de entregables al cliente (E1); Propuesta de diagnóstico · [Cliente]; Borradores legales para abogado (D1) (y 27 más)
+Cohesión 0.15 · 36 nodos: Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO; Calidad y riesgo; G6 (puerta de cliente); L0 (puerta técnica); Matriz de aprobaciones · BORRADOR; Plantillas de entregables al cliente (E1); Propuesta de diagnóstico · [Cliente]; Borradores legales para abogado (D1) (y 28 más)
 
 ### 12 · knowledge/plantillas · Estudios y Objeciones: qué hay detrás y cómo responder sin presionar
 

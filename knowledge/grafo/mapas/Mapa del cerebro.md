@@ -20,8 +20,8 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · claude/habilidades · Backend y CEO digital]] (67 nodos)
 - [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y D-011 · Construir primero, clientes desde el 15/02/2027]] (62 nodos)
 - [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · knowledge/sectores · Experto en sanidad privada y Arquitecto de procesos]] (44 nodos)
-- [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Varios — repositorio maestro]] (42 nodos)
-- [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · knowledge/plantillas · Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO y Calidad y riesgo]] (35 nodos)
+- [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Varios — repositorio maestro]] (41 nodos)
+- [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · knowledge/plantillas · Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO y Calidad y riesgo]] (36 nodos)
 - [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · knowledge/plantillas · Estudios y Objeciones: qué hay detrás y cómo responder sin presionar]] (27 nodos)
 - [[knowledge/grafo/mapas/comunidad-13|Comunidad 13 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación]] (17 nodos)
 
@@ -37,7 +37,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[processes/catalog/README|Catálogo de procesos P01–P38]] · 85 vecinos
 - L2 (puerta técnica) · 82 vecinos
 - [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · 81 vecinos
-- [[CLAUDE|Varios · empresa-ia]] · 78 vecinos
+- [[CLAUDE|Varios · empresa-ia]] · 77 vecinos
 - [[processes/catalog/P22-gestion-de-errores-y-reintentos|P22 · Gestión de errores y reintentos]] · 72 vecinos
 - [[claude/habilidades/README|Habilidades de los agentes]] · 70 vecinos
 - [[docs/29-autonomia|Mapa de autonomía por proceso, A0–A4 (M-045)]] · 70 vecinos

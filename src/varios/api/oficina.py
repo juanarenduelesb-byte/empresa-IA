@@ -387,6 +387,15 @@ def sacar_de_cuarentena(documento_id: uuid.UUID, datos: SalidaCuarentena, ctx: C
         return _documento(repo.salir_de_cuarentena(documento_id, datos.a, datos.motivo))
 
 
+@router.get("/encargos/{encargo_id}/extracciones")
+def listar_extracciones(encargo_id: uuid.UUID, ctx: Ctx) -> list[dict]:
+    """Los hechos que sacó el modelo, tal como salieron, y lo que no consta (Q3)."""
+    with ctx.abrir() as repo:
+        return [{"id": str(x.id), "encargo_id": str(x.solicitud_id), "documento_id": str(x.documento_id),
+                 "numero": x.numero, "valores": x.valores, "desconocidos": x.desconocidos, "notas": x.notas,
+                 "modelo": x.modelo, "creado_en": _iso(x.creado_en)} for x in repo.extracciones(encargo_id)]
+
+
 @router.get("/encargos/{encargo_id}/decisiones")
 def listar_decisiones(encargo_id: uuid.UUID, ctx: Ctx) -> list[dict]:
     """Las decisiones del CEO sobre el encargo, en orden (Q0). Solo lectura: decide `varios.ceo.servicio.clasificar`."""

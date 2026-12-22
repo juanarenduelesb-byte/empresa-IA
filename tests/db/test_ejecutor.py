@@ -267,7 +267,7 @@ def test_un_error_con_la_aprobacion_gastada_va_a_una_persona(motor_app, oficina)
     def abrir(p):
         llamadas.append(p)
         raise ErrorClasificado("transitorio", "Se cortó: quizá se abrió")
-    ej = _ejecutor(motor_app, ca, _pasos([]), implementaciones=lambda repo: {"aseguradora.abrir_parte": abrir})
+    ej = _ejecutor(motor_app, ca, _pasos([]), implementaciones=lambda repo, t: {"aseguradora.abrir_parte": abrir})
     ej.todas()
     _revisar(motor_app, ca, ua, sid)
     ej.todas()

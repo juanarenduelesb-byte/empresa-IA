@@ -91,7 +91,8 @@ class Ejecutor:
     engine: Engine
     quien: Identidad  # el agente del cliente; nunca una persona: no puede aprobar ni hacer pasos humanos
     pasos: dict[str, Paso]
-    implementaciones: Callable[[Repositorio], dict] | None = None  # las capacidades, atadas al cliente de la sesión
+    # Las capacidades, atadas a la sesión del cliente y a la tarea que las usa.
+    implementaciones: Callable[[Repositorio, Tarea], dict] | None = None
     reloj: Callable[[], datetime] = field(default=lambda: datetime.now(UTC))
 
     def __post_init__(self) -> None:
@@ -179,7 +180,7 @@ class Ejecutor:
             hacer = self.pasos.get(paso["id"]) if paso else None
             if hacer is None:
                 raise ErrorClasificado("permanente", "Nadie sabe hacer este paso")
-            impl = self.implementaciones(repo) if self.implementaciones else None
+            impl = self.implementaciones(repo, t) if self.implementaciones else None
             hacer(Trabajo(repo, sol, t, paso, Puerta(repo, impl)))
         except EnPausa:
             return

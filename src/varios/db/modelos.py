@@ -258,6 +258,7 @@ class Documento(Base):
         CheckConstraint(f"length(contenido) <= {LARGO_MENSAJE}", name="contenido_largo"),
         CheckConstraint("contenido_borrado_en IS NULL OR contenido IS NULL", name="contenido_borrado"),
         UniqueConstraint("cliente_id", "huella_sha256", name="uq_documento_cliente_huella"),
+        _mismo_cliente_unico("documento"),
         _mismo_cliente("documento", "solicitud_id", "solicitud"),
         _mismo_cliente("documento", "subido_por", "usuario"),
     )
@@ -278,6 +279,33 @@ class Documento(Base):
     contenido_borrado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     no_confiable: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
     avisos: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")  # lo que vieron los detectores fijos
+    creado_en: Mapped[datetime] = _creado()
+
+
+class Extraccion(Base):
+    """Los hechos que el modelo sacó de un mensaje, ya validados (Q3). Tal como salieron: la aplicación da de alta y
+    lee, nunca los cambia; lo que corrija el tramitador se guarda aparte, junto a esto (Q4). `desconocidos` son los
+    campos que no constan: se dicen, no se rellenan."""
+
+    __tablename__ = "extraccion"
+    __table_args__ = (
+        CheckConstraint("numero > 0", name="numero"),
+        UniqueConstraint("cliente_id", "solicitud_id", "numero", name="uq_extraccion_cliente_solicitud_numero"),
+        _mismo_cliente_unico("extraccion"),
+        _mismo_cliente("extraccion", "solicitud_id", "solicitud"),
+        _mismo_cliente("extraccion", "documento_id", "documento"),
+        _mismo_cliente("extraccion", "tarea_id", "tarea"),
+    )
+    id: Mapped[uuid.UUID] = _id()
+    cliente_id: Mapped[uuid.UUID] = _cliente()
+    solicitud_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("solicitud.id", ondelete="CASCADE"), index=True)
+    documento_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("documento.id", ondelete="CASCADE"))
+    tarea_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("tarea.id", ondelete="SET NULL"))
+    numero: Mapped[int] = mapped_column(Integer)
+    valores: Mapped[dict] = mapped_column(JSON)
+    desconocidos: Mapped[list] = mapped_column(JSON)
+    notas: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")  # lo que quitó el código y por qué
+    modelo: Mapped[str] = mapped_column(String(160))
     creado_en: Mapped[datetime] = _creado()
 
 
@@ -395,7 +423,8 @@ class EjecucionModelo(Base):
     version_instrucciones: Mapped[str] = mapped_column(String(50))
     tokens_entrada: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     tokens_salida: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
-    coste_eur: Mapped[Decimal] = mapped_column(Numeric(12, 6), default=0, server_default="0")
+    # Q3: vacío si no hay precio configurado. Antes quedaba 0 €, que es una cifra falsa.
+    coste_eur: Mapped[Decimal | None] = mapped_column(Numeric(12, 6))
     latencia_ms: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     resultado: Mapped[str] = mapped_column(String(12))
     error: Mapped[str | None] = mapped_column(Text)
@@ -512,5 +541,6 @@ class FichaFuente(Base):
 TABLAS_DE_CLIENTE = (
     "usuario", "solicitud", "plan", "tarea", "documento", "aprobacion", "evento_auditoria",
     "ejecucion_modelo", "uso_herramienta", "permiso_capacidad", "parada", "decision_ceo",
+    "extraccion",
 )
 TABLAS_DE_CONOCIMIENTO = ("fuente", "ficha_conocimiento", "ficha_fuente")

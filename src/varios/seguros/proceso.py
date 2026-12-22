@@ -1,0 +1,97 @@
+"""Los pasos de `apertura-siniestro.json` hechos con código (S8; docs/39, sección 4).
+
+Q3: `leer` y `extraer`. Cada paso es una función que recibe un `Trabajo` del ejecutor (`varios.db.ejecutor`), usa las
+capacidades por la puerta y escribe al final. Las capacidades van atadas al cliente de la sesión y a la tarea: aunque se
+les pida un documento de otro encargo, no lo dan.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import uuid
+from dataclasses import dataclass, replace
+
+from varios.db.ejecutor import Paso, Trabajo
+from varios.db.modelos import Documento, Tarea
+from varios.db.repositorio import NoEncontrado, Repositorio
+from varios.modelos.adaptador import Adaptador, TiempoAgotado
+from varios.procesos.reglas import AprobacionInvalida
+from varios.procesos.reintentos import Agotado, ErrorClasificado
+
+from . import extraccion
+
+
+def mensaje_de(repo: Repositorio, solicitud_id: uuid.UUID) -> Documento:
+    """El mensaje del siniestro. Uno por encargo: si hay varios o ninguno, lo mira una persona."""
+    docs = [d for d in repo.documentos(solicitud_id) if d.canal is not None]
+    if len(docs) != 1:
+        raise ErrorClasificado("permanente", f"El encargo tiene {len(docs)} mensajes y se esperaba uno")
+    return docs[0]
+
+
+def _texto(doc: Documento) -> str:
+    if doc.contenido is None:
+        raise ErrorClasificado("politica", "El texto del mensaje se borró: lo lleva una persona")
+    if hashlib.sha256(doc.contenido.encode("utf-8")).hexdigest() != doc.huella_sha256:
+        raise ErrorClasificado("seguridad", "El texto del mensaje no casa con su huella")
+    return doc.contenido
+
+
+@dataclass
+class ProcesoSiniestro:
+    adaptador: Adaptador
+
+    def pasos(self) -> dict[str, Paso]:
+        return {"leer": self.leer, "extraer": self.extraer}
+
+    def implementaciones(self, repo: Repositorio, tarea: Tarea) -> dict:
+        """Lo que hace cada capacidad. Las que no están aquí, la puerta las da por no implementadas."""
+
+        def leer(p: dict) -> dict:
+            doc = repo.documento(uuid.UUID(p["documento_id"]))
+            if doc.solicitud_id != tarea.solicitud_id:
+                raise NoEncontrado(p["documento_id"])  # del mismo cliente, pero de otro encargo
+            return {"longitud": len(_texto(doc))}
+
+        def extraer(p: dict) -> dict:
+            doc = mensaje_de(repo, tarea.solicitud_id)
+            if p["texto"] != _texto(doc) or doc.estado != "aceptado":
+                raise ErrorClasificado("politica", "Solo se extrae del mensaje del encargo, fuera de la cuarentena")
+            # Un adaptador por llamada: su registro no se mezcla con el de otra tarea que vaya a la vez.
+            adaptador = replace(self.adaptador, registro=[])
+            resultado = "error"
+            try:
+                r = adaptador.completar(extraccion.peticion(p["texto"], doc.recibido_el, doc.canal,
+                                                            f"siniestro:extraer:{tarea.id}"))
+                resultado = "rechazado"
+                x = extraccion.validar(r.texto, p["texto"])
+                resultado = "ok"
+            except (Agotado, TiempoAgotado):
+                raise ErrorClasificado("dependencia_externa", "El modelo no respondió") from None
+            except extraccion.RespuestaNoValida as e:
+                raise ErrorClasificado("dependencia_externa", str(e)) from None
+            finally:
+                for llamada in adaptador.registro:
+                    repo.anotar_llamada(llamada, extraccion.VERSION, resultado, tarea.solicitud_id, tarea.id)
+            return {"valores": x.valores, "desconocidos": x.desconocidos, "notas": x.notas}
+
+        return {"documento.leer": leer, "modelo.extraer_hechos": extraer}
+
+    # --- pasos ------------------------------------------------------------------------------
+    def leer(self, t: Trabajo) -> None:
+        doc = mensaje_de(t.repo, t.encargo.id)
+        t.usar("documento.leer", {"documento_id": str(doc.id)})
+        if doc.estado == "rechazado":
+            raise ErrorClasificado("politica", "Una persona rechazó este mensaje")
+        if doc.estado == "cuarentena":
+            try:
+                t.repo.salir_de_cuarentena(doc.id, "aceptado", "Es texto, casa con su huella y no lleva avisos")
+            except AprobacionInvalida as e:
+                raise ErrorClasificado("seguridad", str(e)) from e
+
+    def extraer(self, t: Trabajo) -> None:
+        doc = mensaje_de(t.repo, t.encargo.id)
+        x = t.usar("modelo.extraer_hechos", {"texto": _texto(doc)})
+        p = self.adaptador.proveedor
+        t.repo.guardar_extraccion(doc, t.tarea.id, x["valores"], x["desconocidos"], x["notas"],
+                                  f"{p.nombre}/{p.modelo}")

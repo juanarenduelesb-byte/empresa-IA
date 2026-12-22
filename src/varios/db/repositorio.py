@@ -37,7 +37,9 @@ from .modelos import (
     Aprobacion,
     DecisionCeo,
     Documento,
+    EjecucionModelo,
     EventoAuditoria,
+    Extraccion,
     Parada,
     Plan,
     Solicitud,
@@ -275,6 +277,42 @@ class Repositorio:
         self.registrar("documento_borrado", f"documento:{doc.id}", doc.estado, doc.estado, motivo,
                        solicitud=str(doc.solicitud_id) if doc.solicitud_id else None, huella=doc.huella_sha256)
         return doc
+
+    # --- llamadas al modelo y hechos extraídos (Q3) ------------------------------------------
+    def anotar_llamada(self, llamada, version_instrucciones: str, resultado: str, solicitud_id: uuid.UUID | None = None,
+                       tarea_id: uuid.UUID | None = None) -> EjecucionModelo:
+        """Una fila de `ejecucion_modelo` por llamada del adaptador (`modelos.adaptador.Llamada`), también las que
+        fallan o devuelven algo que no vale. Nunca el texto: ni lo que se pidió ni lo que respondió."""
+        ej = EjecucionModelo(
+            cliente_id=self.cliente_id, solicitud_id=solicitud_id, tarea_id=tarea_id, proveedor=llamada.proveedor[:50],
+            modelo=llamada.modelo[:100], version_instrucciones=version_instrucciones[:50],
+            tokens_entrada=llamada.tokens_entrada, tokens_salida=llamada.tokens_salida, coste_eur=llamada.coste_eur,
+            latencia_ms=llamada.duracion_ms, resultado=resultado,
+            error=llamada.resultado[:200] if resultado == "error" else None)
+        self.sesion.add(ej)
+        self.sesion.flush()
+        return ej
+
+    def guardar_extraccion(self, documento: Documento, tarea_id: uuid.UUID, valores: dict, desconocidos: list[str],
+                           notas: list[str], modelo: str) -> Extraccion:
+        n = self.sesion.scalar(select(func.count()).select_from(Extraccion).where(
+            Extraccion.cliente_id == self.cliente_id, Extraccion.solicitud_id == documento.solicitud_id))
+        ex = Extraccion(cliente_id=self.cliente_id, solicitud_id=documento.solicitud_id, documento_id=documento.id,
+                        tarea_id=tarea_id, numero=n + 1, valores=valores, desconocidos=desconocidos, notas=notas,
+                        modelo=modelo[:160])
+        self.sesion.add(ex)
+        self.sesion.flush()
+        # En la auditoría, qué campos no constan; los valores están en la extracción y no se copian.
+        self.registrar("hechos_extraidos", f"extraccion:{ex.id}", None, "extraida",
+                       f"{len(valores) - len(desconocidos)} de {len(valores)} campos",
+                       solicitud=str(documento.solicitud_id), documento=str(documento.id), desconocidos=desconocidos,
+                       notas=notas, modelo=ex.modelo)
+        return ex
+
+    def extracciones(self, solicitud_id: uuid.UUID) -> list[Extraccion]:
+        sol = self.solicitud(solicitud_id)
+        q = select(Extraccion).where(Extraccion.cliente_id == self.cliente_id, Extraccion.solicitud_id == sol.id)
+        return list(self.sesion.scalars(q.order_by(Extraccion.numero)))
 
     # --- decisión del CEO (Q0, cierra el Control A) -------------------------------------
     def decisiones(self, solicitud_id: uuid.UUID) -> list[DecisionCeo]:

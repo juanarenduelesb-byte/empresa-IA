@@ -187,6 +187,7 @@ POST /api/obras/{obra_id}/inversion-sujeto-pasivo;obras;gestion
 GET /api/certificaciones-obra/{certificacion_id};obras;gestion
 POST /api/certificaciones-obra/{certificacion_id}/cobros;obras;gestion
 POST /api/cobros-obra/{cobro_id}/anular;obras;gestion
+POST /api/cobros-taller/{cobro_id}/anular;ordenes;gestion
 POST /api/certificaciones-obra/{certificacion_id}/rectificar;obras;gestion
 GET /api/obras/{obra_id}/partes;obras;todos
 POST /api/obras/{obra_id}/partes;obras;todos

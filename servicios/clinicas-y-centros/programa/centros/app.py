@@ -5281,6 +5281,17 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return _vista_orden(conn, orden_id, s)
 
+    @app.post("/api/cobros-taller/{cobro_id}/anular")
+    def anular_cobro_taller(cobro_id: int, datos: Anulacion, s: Ses, conn: Conn):
+        """Repaso (22/12): un cobro apuntado por error se anula con el motivo, como en Reformas y como un ticket."""
+        modulo("ordenes")
+        gestion(s)
+        with db.transaccion(conn):
+            orden_id = factura_taller.anular_cobro(conn, cobro_id, s.persona_id, datos.motivo,
+                                                   momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "cambiar")
+        return _vista_orden(conn, orden_id, s)
+
     @app.post("/api/ordenes/{orden_id}/trabajos/{trabajo_id}/procedencia", status_code=201)
     def procedencia_de_pieza(orden_id: int, trabajo_id: int, datos: ProcedenciaPieza, s: Ses, conn: Conn):
         """T11: conformidad escrita del cliente para montar una pieza que no es nueva (RD 1457/1986, art. 9.1)."""

@@ -4155,6 +4155,7 @@ async function pantallaOrden(ordenId, alCambiar, ya) {
   const caja = h("div", { class: "pantalla-recepcion pantalla-orden" });
   const recarga = async (nuevo) => { r = nuevo || await api("GET", `/api/ordenes/${ordenId}`); pinta(); if (alCambiar) alCambiar(); };
   const vuelve = () => pantallaOrden(ordenId, alCambiar);
+  recarga.vuelve = vuelve;  // para los diálogos que tapan la orden (anular un cobro)
   const pinta = () => {
     const o = r.orden, cerrada = ["entregado", "anulada"].includes(o.estado);
     const nombre = nombreDeCliente(r.cliente);
@@ -4420,7 +4421,7 @@ const PIEZAS_SUSTITUIDAS = [["entregadas", "Se le entregan", "Se le presentan y 
 function bloqueFactura(r, ordenId, recarga) {
   const fx = r.factura, o = r.orden;
   if (!fx || o.estado === "anulada" || (r.entrega && r.entrega.sin_reparar)) return null;
-  const hechas = fx.facturas.filter((f) => f.rectificada_por).map((f) => h("li", { class: "tenue pequeno" }, `${f.codigo} del ${fecha(f.fecha)} · ${euros(f.total_cent)} · rectificada por ${f.rectificada_por}`));
+  const hechas = fx.facturas.filter((f) => f.rectificada_por).map((f) => h("li", { class: "tenue pequeno" }, `${f.codigo} del ${fecha(f.fecha)} · ${euros(f.total_cent)} · rectificada por ${f.rectificada_por}${f.cobrado_cent ? ` · se cobraron ${euros(f.cobrado_cent)} con ella: cuentan en la que la sustituye` : ""}`));
   const ver = (id) => intenta(async () => muestraFactura(await api("GET", `/api/facturas/${id}`), () => recarga()));
   if (fx.vigente) {
     const vs = fx.vigentes && fx.vigentes.length ? fx.vigentes : [fx.vigente];
@@ -4505,10 +4506,13 @@ function bloqueFactura(r, ordenId, recarga) {
 const LIMITE_EFECTIVO = 100000;
 const FORMAS_COBRO = [["efectivo", "Efectivo"], ["tarjeta", "Tarjeta"], ["bizum", "Bizum"], ["transferencia", "Transferencia"]];
 function cobroFacturaTaller(v, ordenId, recarga) {
-  const cobrado = (v.cobros || []).map((c) => h("li", { class: "tenue pequeno" }, `${fecha(c.momento.slice(0, 10))} ${c.momento.slice(11, 16)} · ${euros(c.importe_cent)} ${FORMAS_COBRO.find((f) => f[0] === c.forma)[1].toLowerCase()} · ${c.persona}`));
+  const cobrado = (v.cobros || []).map((c) => h("li", { class: "tenue pequeno" }, `${fecha(c.momento.slice(0, 10))} ${c.momento.slice(11, 16)} · ${euros(c.importe_cent)} ${FORMAS_COBRO.find((f) => f[0] === c.forma)[1].toLowerCase()} · ${c.persona}${c.de_factura ? ` · con la ${c.de_factura}` : ""}`,
+    c.anulado ? [" ", h("span", { class: "pastilla gris" }, "Anulado"), ` por ${c.anulado_por}: ${c.anulado_motivo}`]
+      : esGestion() && !v.rectificada_por ? [" ", h("button", { type: "button", class: "enlace pequeno", onclick: () => dialogoAnularCobroTaller(v, c, recarga) }, "Anular el cobro")] : null));
   const estadoCobro = v.pendiente_cent > 0
     ? h("span", { class: `pastilla ${v.cobrado_cent ? "aviso" : "gris"}` }, v.cobrado_cent ? `Faltan ${euros(v.pendiente_cent)}` : "Sin cobrar")
     : h("span", { class: "pastilla ok" }, h("span", { "aria-hidden": "true" }, "✓ "), "Cobrada");
+  if (v.a_devolver_cent) cobrado.push(h("li", { class: "alerta" }, `Pagó ${euros(v.a_devolver_cent)} de más con la factura anterior: hay que devolvérselo (RD 1457/1986, art. 16.7). El programa no apunta esa devolución en la caja.`));
   if (v.pendiente_cent <= 0 || !esGestion()) return h("div", { class: "cobro-factura" }, h("p", {}, estadoCobro), cobrado.length ? h("ul", {}, cobrado) : null);
   const importe = h("input", { inputmode: "decimal", value: (v.pendiente_cent / 100).toFixed(2).replace(".", ","), "aria-label": `Importe que se cobra de ${v.codigo}` });
   const forma = h("select", { "aria-label": `Forma de pago de ${v.codigo}` }, FORMAS_COBRO.filter(([k]) => k !== "efectivo" || v.total_cent < LIMITE_EFECTIVO).map(([k, t]) => h("option", { value: k }, t)));
@@ -4522,6 +4526,21 @@ function cobroFacturaTaller(v, ordenId, recarga) {
   });
   return h("div", { class: "cobro-factura" }, h("p", {}, estadoCobro), cobrado.length ? h("ul", {}, cobrado) : null,
     h("div", { class: "fila-compacta" }, importe, forma, h("button", { type: "button", onclick: cobrar }, "Cobrar")));
+}
+
+function dialogoAnularCobroTaller(v, c, recarga) {
+  const form = h("form", {}, h("h2", {}, `Anular el cobro de ${euros(c.importe_cent)}`),
+    h("p", { class: "tenue" }, `De la factura ${c.de_factura || v.codigo}, apuntado el ${fechaHora(c.momento)} por ${c.persona}. No se borra: queda anulado con el motivo y deja de contar en la factura y en la caja de ese día. Con la caja de ese día cerrada, no se puede.`),
+    h("label", {}, "Motivo", h("input", { name: "motivo", required: true, minlength: 5, maxlength: 300, placeholder: "Por ejemplo: pagó con tarjeta, no en efectivo" })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: intenta(recarga.vuelve) }, "Volver"), h("button", { type: "submit", class: "peligro" }, "Anular el cobro")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    await api("POST", `/api/cobros-taller/${c.id}/anular`, { motivo: valor(form, "motivo") });
+    await recarga();
+    await recarga.vuelve();
+    avisa(`Cobro de ${euros(c.importe_cent)} anulado.`);
+  }));
+  abreDialogo(form);
 }
 
 // --- Taller (T11): piezas que no son nuevas. RD 1457/1986, art. 9.1: reacondicionadas (a), usadas reconstruidas por

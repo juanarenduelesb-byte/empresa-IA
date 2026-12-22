@@ -28,7 +28,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Nodos centrales
 
 - [[knowledge/fuentes/registro|Registro de fuentes]] · 283 vecinos
-- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 267 vecinos
+- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 268 vecinos
 - [[DECISIONS|Registro de decisiones]] · 206 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · 125 vecinos
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · 103 vecinos

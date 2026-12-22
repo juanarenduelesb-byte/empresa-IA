@@ -83,3 +83,17 @@ Pruebas en `tests/centros/test_taller_t16.py` (con la API) y capturas `t16-*` en
 ## Lo que queda fuera
 - Que lo mire un dueño de taller (TP5): socios.
 - Lo que ya está apuntado en TERMINADO: TA3 (asesor fiscal), TA5 (VERI*FACTU), TA10 (fotos e inspecciones juntas en la ficha del coche).
+
+## Repaso del 22/12/2026 (otra tanda, leyendo el código con la norma delante)
+
+Pruebas en `tests/centros/test_taller_repaso.py`; capturas `r-taller-cobro-*` en [docs/informes/capturas/2026-12-22/](../../../docs/informes/capturas/2026-12-22/). Ninguna prueba existente cambiada.
+
+| # | Importancia | Qué pasaba | Estado |
+|---|---|---|---|
+| Q1 | Alta | **Se pedía dos veces lo ya pagado.** Si se rectificaba una factura cobrada (un NIF mal), la nueva salía entera por cobrar, y al cobrarla la caja sumaba el doble | ✔ Lo pagado con la rectificada cuenta en la que la sustituye, por separado para el cliente y la aseguradora. Si pagó de más, dice cuánto devolver (RD 1457/1986, art. 16.7) |
+| Q2 | Alta | **Un cobro mal apuntado no tenía arreglo** (tarjeta por efectivo, 1.000 € por 100 €) | ✔ Se anula con el motivo, como en Reformas; con la caja de ese día cerrada, no (migración 0070) |
+| Q3 | Media | **La estancia seguía contando cuando el retraso era del taller:** si el coche volvía al taller tras avisar, o si se cambiaba el presupuesto (art. 15.2) | ✔ El aviso deja de contar; hay que avisar otra vez |
+| Q5 | Alta | **Las piezas «del almacén» no bajaban del stock:** la orden lo decía, pero las existencias no cambiaban y el aviso de «por debajo del mínimo» no llegaba | ✔ Bajan al pasar la orden a «listo», una vez (migración 0071). Si el stock dice que no hay tantas, no se para el coche: el movimiento pide un recuento |
+| Q4 | Alta | Efectivo de 1.000 € o más, y errores tapados por el diálogo | ✔ En el [repaso de Reformas](../reformas/AUDITORIA.md) |
+
+**No hecho y dicho:** el programa no apunta en la caja el dinero que se devuelve al cliente. Las órdenes que ya estaban listas o entregadas no se descuentan solas: hace falta un recuento. Leídos sin fallos: el reloj del mecánico y las averías ocultas. **No repasado:** el tablero, la recepción y los resguardos.

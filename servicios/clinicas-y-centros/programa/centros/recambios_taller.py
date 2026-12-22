@@ -28,7 +28,8 @@ las que no tienen justificación apuntada aquí (las del almacén, con `producto
 factura no se liga a la pieza; las que no se han pedido). La factura y el coste los sigue viendo solo el jefe de
 taller (como en T8): él es quien la enseña a quien la pida. Que la justificación sea la factura del proveedor, y si
 se enseña también su precio de compra o basta con tenerla, lo dirá el abogado. La entrada de una pieza pedida para
-un coche no pasa por el stock: va a ese coche.
+un coche no pasa por el stock: va a ese coche. Las del almacén bajan del stock cuando la orden pasa a «listo», una vez
+(`sacar_del_almacen`, repaso del 22/12/2026: hasta entonces no bajaban).
 
 **Margen** de cada pieza recibida: venta sin IVA (el precio por unidad del presupuesto, que lleva el IVA incluido,
 desglosado con el tipo del presupuesto aceptado) menos el coste sin IVA de la factura, por la cantidad. Los costes y
@@ -243,6 +244,38 @@ def anular(conn: sqlite3.Connection, pedido_id: int, persona_id: int, nota: str,
             raise DatoNoValido("Escribe por qué se anula (por ejemplo, «el proveedor no la tiene»).")
         conn.execute("UPDATE pedido_pieza SET estado = 'anulado', anulado_por = ?, anulado_en = ?, nota_anulacion = ?"
                      " WHERE id = ?", (persona_id, _cuando(momento), nota, pedido_id))
+
+
+def sacar_del_almacen(conn: sqlite3.Connection, orden_id: int, persona_id: int, momento: datetime) -> None:
+    """Descuenta del stock las piezas aceptadas de la orden que salen del almacén (con producto y sin pedido a un
+    proveedor), una vez cada una. Lo llama `orden_taller.cambiar_estado` al pasar a «listo». Si el stock dice que no
+    hay tantas, no se para el coche: se descuenta lo que haya y la nota del movimiento pide un recuento."""
+    cuando = _cuando(momento)
+    numero = conn.execute("SELECT numero FROM orden WHERE id = ?", (orden_id,)).fetchone()[0]
+    # Lo mismo que se factura (`factura_taller.lineas`): lo aceptado o, con la renuncia firmada, lo apuntado.
+    estados = ("aceptado", "aceptado") if pt._aceptado(conn, orden_id) or not pt._renuncia(conn, orden_id) \
+        else ("aceptado", "propuesto")
+    for t in conn.execute(
+            "SELECT t.id, t.producto_id, t.cantidad FROM orden_trabajo t WHERE t.orden_id = ? AND t.tipo = 'pieza'"
+            " AND t.producto_id IS NOT NULL AND t.estado IN (?, ?)"
+            " AND NOT EXISTS (SELECT 1 FROM pedido_pieza x WHERE x.trabajo_id = t.id AND x.estado != 'anulado')"
+            " AND NOT EXISTS (SELECT 1 FROM orden_pieza_stock s WHERE s.trabajo_id = t.id) ORDER BY t.id",
+            (orden_id, *estados)).fetchall():
+        # El stock se lee otra vez: dos líneas de la misma pieza en una orden salen del mismo montón.
+        stock = conn.execute("SELECT stock FROM producto WHERE id = ?", (t["producto_id"],)).fetchone()[0]
+        salen = min(stock, t["cantidad"])
+        conn.execute("INSERT INTO orden_pieza_stock (trabajo_id, producto_id, cantidad, descontado, persona_id,"
+                     " momento) VALUES (?, ?, ?, ?, ?, ?)",
+                     (t["id"], t["producto_id"], t["cantidad"], salen, persona_id, cuando))
+        if not salen:
+            continue
+        nota = f"Montado en la orden {numero}"
+        if salen < t["cantidad"]:
+            nota += f": se montaron {t['cantidad']} y el stock decía {stock}. Haz un recuento"
+        conn.execute("UPDATE producto SET stock = stock - ? WHERE id = ?", (salen, t["producto_id"]))
+        conn.execute("INSERT INTO movimiento_stock (producto_id, cantidad, motivo, stock_despues, persona_id, nota,"
+                     " momento) VALUES (?, ?, 'ajuste', ?, ?, ?, ?)",
+                     (t["producto_id"], -salen, stock - salen, persona_id, nota, cuando))
 
 
 # --- Lo que se ve: cada pieza con su origen y su margen ------------------------------------------------------------

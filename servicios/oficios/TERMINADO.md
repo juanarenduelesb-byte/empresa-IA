@@ -81,9 +81,9 @@ Detallada el 22/12/2026 (K0). Norma literal en [concesionario/normativa.md](conc
 
 | # | Qué tiene que pasar | Estado |
 |---|---|---|
-| CP1 | Pantalla «Hoy» por rol: el dueño ve lotes por decidir, coches parados, el año que vence y el dinero metido en stock; Administración, papeles, señales y entregas; el comercial, su stock y sus entregas, **sin precios de compra ni márgenes** | ✘ |
+| CP1 | Pantalla «Hoy» por rol: el dueño ve lotes por decidir, coches parados, el año que vence y el dinero metido en stock; Administración, papeles, señales y entregas; el comercial, su stock y sus entregas, **sin precios de compra ni márgenes** | ◐ K5 (22/12): `hoy_coches.py`, con pruebas y capturas de los tres roles; el comercial no recibe compra, gastos, margen, lotes ni caja. Pasa a ✔ cuando se active el perfil (espera a Juan) |
 | CP2 | De un lote a la puja máxima en menos de un minuto, **medido** (objetivo de partida, hipótesis) | ✘ |
-| CP3 | Demo rica e inventada («Coches Ejemplo»): lotes de los dos regímenes, stock con coches recién llegados y parados, uno reservado, ventas en REBU y en general, una con pérdida y una garantía abierta; `GUIA.md` | ✘ |
+| CP3 | Demo rica e inventada («Coches Ejemplo»): lotes de los dos regímenes, stock con coches recién llegados y parados, uno reservado, ventas en REBU y en general, una con pérdida y una garantía abierta; `GUIA.md` | ◐ K5 (22/12): `coches_demo.py` y [GUIA.md](concesionario/GUIA.md), con una prueba de que cada tarjeta de «Hoy» tiene algo. Se abre con el servidor de la auditoría hasta que se active el perfil |
 | CP4 | Recorrido de un día como dueño, comercial y Administración, con capturas en 1440 y 820 | ✘ |
 | CP5 | Revisión «¿parece un producto de 10.000 €?» por una persona, mejor un compraventa | ✘ |
 
@@ -104,7 +104,7 @@ Detallada el 22/12/2026 (K0). Norma literal en [concesionario/normativa.md](conc
 - Inventariomotor (nota de prensa de 2016): https://elreferente.es/innovadores/inventariomotor-la-app-de-gestion-de-coches-en-la-nube-continua-su-expansion/ — stock y publicación en portales.
 - **Ninguna da las comisiones ni el precio del transporte**: los importes de la demo son inventados y los pone cada dueño. Ninguna enseña cómo calcula la puja máxima. No se copian textos ni diseño.
 
-**Estado real a 22/12/2026 (tras K4):** ◐ CO1 a CO13 (hechos en lo prometible; el perfil espera a Juan; CO2 y CO3, a la fase E; CO5, CO11 y CO12, al asesor o al abogado); ✘ el listón CP1 a CP5.
+**Estado real a 22/12/2026 (tras K5):** ◐ CO1 a CO13 (hechos en lo prometible; el perfil espera a Juan; CO2 y CO3, a la fase E; CO5, CO11 y CO12, al asesor o al abogado); ◐ CP1 y CP3 (esperan el perfil); ✘ CP2, CP4 y CP5.
 
 ## Alojamientos (apartamentos turísticos, casas rurales, hostales y pensiones)
 

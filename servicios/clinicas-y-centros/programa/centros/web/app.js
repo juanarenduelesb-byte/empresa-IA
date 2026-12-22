@@ -6942,7 +6942,7 @@ async function pintaHoy() {
       h("span", { class: `pastilla ${cls}` }, txt),
       h("div", { class: "acciones-fila" },
         c.estado === "pendiente" && !c.llego_en && !tieneModulo("reservas") ? h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => { await api("POST", `/api/citas/${c.id}/llegada`); avisa(`${c.cliente} ya está en el centro.`); pintaHoy(); }) }, "Ha llegado") : null,
-        !tieneModulo("presupuestos") && !tieneModulo("ordenes") && !tieneModulo("reservas") && !c.cobrada && c.estado !== "no_vino" && (c.llego_en || c.estado === "hecha") ? h("button", { type: "button", class: "pequeno", onclick: () => cobrarCita(c) }, "Cobrar") : null,
+        !tieneModulo("presupuestos") && !tieneModulo("coches") && !tieneModulo("ordenes") && !tieneModulo("reservas") && !c.cobrada && c.estado !== "no_vino" && (c.llego_en || c.estado === "hecha") ? h("button", { type: "button", class: "pequeno", onclick: () => cobrarCita(c) }, "Cobrar") : null,
         c.cobrada ? h("span", { class: "tenue pequeno" }, "Cobrada") : null));
   });
   const avisos = [];
@@ -6982,6 +6982,7 @@ async function pintaHoy() {
   if (r.taller) return pintaHoyTaller(r, filas, avisos, kpi);
   if (r.reformas) return pintaHoyObras(r, filas, avisos, kpi);
   if (r.alojamiento) return pintaHoyAlojamiento(r, filas, avisos, kpi);
+  if (r.coches) return pintaHoyCoches(r, filas, avisos, kpi);
   const pendientes = r.citas.filter((c) => c.estado === "pendiente" && !c.llego_en && c.inicio >= ya).length;
   const atrasadas = (r.sin_cobrar_anteriores || []).length;
   const porCobrar = [...r.sin_cobrar, ...(r.sin_cobrar_anteriores || [])];

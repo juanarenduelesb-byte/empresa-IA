@@ -63,6 +63,7 @@ from . import (
     gastos,
     historia,
     hoy_alojamientos,
+    hoy_coches,
     hoy_obras,
     hoy_taller,
     importar,
@@ -2351,6 +2352,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         alojamiento = None
         if perfil and "reservas" in perfil.modulos and (dia is None or d == datetime.fromisoformat(_ahora()).date()):
             alojamiento = hoy_alojamientos.resumen(conn, datetime.fromisoformat(_ahora()), s.rol, s.persona_id)
+        # Concesionario (K5, CP1): lotes por decidir, coches parados, el año para vender, papeles, señales y entregas.
+        # El comercial, sin compra, margen, lotes ni caja.
+        de_coches = None
+        if perfil and "coches" in perfil.modulos and (dia is None or d == datetime.fromisoformat(_ahora()).date()):
+            de_coches = hoy_coches.resumen(conn, datetime.fromisoformat(_ahora()), con_importes=s.rol in ROLES_GESTION)
         salida = {
             "dia": di,
             "citas": citas,
@@ -2390,6 +2396,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             "presupuestos": presupuestos_seguimiento.hoy(conn, d)
             if perfil and "presupuestos" in perfil.modulos and s.rol in ROLES_GESTION else None,
         }
+        if perfil and "coches" in perfil.modulos:
+            # Una visita para ver un coche no se cobra: aquí lo que se cobra es el coche, y va en `coches`.
+            salida["coches"], salida["sin_cobrar"], salida["sin_cobrar_anteriores"] = de_coches, [], []
+            if s.rol not in ROLES_GESTION:
+                salida["caja"] = salida["caja_anterior"] = salida["caja_cerrada"] = None
         if perfil and {"obras", "presupuestos"} & set(perfil.modulos) and s.rol not in ROLES_GESTION:
             # Reformas (R1): el jefe de obra no ve cobros ni caja (sí a quién visita: va a su casa).
             for clave in ("caja", "caja_anterior", "sin_cobrar", "sin_cobrar_anteriores"):

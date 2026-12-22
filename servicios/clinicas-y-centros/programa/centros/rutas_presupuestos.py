@@ -22,7 +22,7 @@ SIN_FACTURAR = ("/api/caja", "/api/cobros", "/api/tickets", "/api/facturas", "/a
                 "/api/impuestos.csv", "/api/gastos", "/api/gastos.csv", "/api/informes")
 # Lo único que puede pedir el colaborador: su agenda y sus citas. Lo demás se le niega aunque la ruta sea nueva. La
 # lista de espera la pide la pantalla de la agenda: le llega vacía y no puede cambiarla (`sin_jefe_obra` en app.py).
-DE_COLABORADOR = ("/api/catalogo", "/api/hoy", "/api/agenda", "/api/citas", "/api/sesion", "/api/espera")
+DE_COLABORADOR = {"/api/catalogo", "/api/hoy", "/api/agenda", "/api/sesion", "/api/espera"}
 
 
 def _dentro(ruta: str, prefijos: tuple[str, ...]) -> bool:
@@ -33,9 +33,9 @@ def motivo_prohibido(ruta: str, rol: str, metodo: str) -> str | None:
     """Por qué no se puede pedir esa ruta con este perfil (None si se puede)."""
     if _dentro(ruta, SIN_FACTURAR):
         return "Este programa hace presupuestos: no factura, no cobra ni lleva la caja."
-    if rol not in ("admin", "recepcion") and not _dentro(ruta, DE_COLABORADOR):
+    if rol not in ("admin", "recepcion") and ruta not in DE_COLABORADOR:
         return "Los clientes, las tarifas y los presupuestos los llevan el titular y administración."
-    if rol not in ("admin", "recepcion") and metodo != "GET" and not _dentro(ruta, ("/api/sesion",)):
+    if rol not in ("admin", "recepcion") and metodo != "GET" and ruta != "/api/sesion":
         return "La agenda la llevan el titular y administración: tú ves la tuya."
     return None
 

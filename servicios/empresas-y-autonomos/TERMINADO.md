@@ -37,7 +37,7 @@ Perfil `autonomo` del programa de centros (D-057, propuesta). Norma leída: [pre
 
 | # | Qué tiene que hacer | De dónde sale | Estado |
 |---|---|---|---|
-| PR4 | **Tarifas propias**: servicio, unidad, precio sin IVA y grupo; importar y exportar CSV | Holded («productos, servicios, impuestos y descuentos detallados»). Reutiliza el banco de precios de Reformas (RE8) | ✔ B1 (22/12): banco de precios de Reformas con el nombre de «Tarifas», código automático si no se escribe, importar en Gestión y descargar CSV; `tests/centros/test_presupuestos_b1.py`. El CSV que se importa necesita columna de código |
+| PR4 | **Tarifas propias**: servicio, unidad, precio sin IVA y grupo; importar y exportar CSV | Holded («productos, servicios, impuestos y descuentos detallados»). Reutiliza el banco de precios de Reformas (RE8) | ✔ B1 (22/12): banco de precios de Reformas con el nombre de «Tarifas», código automático si no se escribe, importar en Gestión y descargar CSV; `tests/centros/test_presupuestos_b1.py`. Desde B5 basta con el texto y el precio |
 | PR5 | **Presupuesto a mano**: líneas de la tarifa o escritas, cantidad, descuento por línea y en el total, IVA por línea que elige el autónomo, retención de IRPF, total con impuestos | Holded («descuentos porcentuales o fijos por partida o en el total»); RDLeg 1/2007, art. 60.2.c; RD 439/2007, art. 95.1 | ✔ B1 (22/12): `presupuestos.py`, migración `presupuestos`; `tests/centros/test_presupuestos_b1.py`. Sin descuento de importe fijo (abajo) |
 | PR6 | **Numeración propia y versiones**: cambiar uno ya presentado crea otra versión; la anterior se conserva y se ve qué cambió | Holded («su propia secuencia de numeración, separada de las facturas» y «Compara versiones lado a lado») | ✔ B1 (22/12): P-año-número al presentar por primera vez; lo presentado no cambia (la base) y «Qué cambió» compara cada versión con la anterior; `tests/centros/test_presupuestos_b1.py` |
 | PR7 | **Validez**: caduca solo y nunca se acepta por silencio; se puede repetir con precios de hoy | Holded («fechas de validez»); RDLeg 1/2007, art. 101.1; RD 58/1988, art. 3.1 | ✔ B1 (22/12): 30 días si no dice otra cosa; caducado no es aceptado; «Repetir» copia a precios de hoy y dice cuáles han cambiado; `tests/centros/test_presupuestos_b1.py` |
@@ -51,9 +51,9 @@ Perfil `autonomo` del programa de centros (D-057, propuesta). Norma leída: [pre
 | # | Qué tiene que pasar | Estado |
 |---|---|---|
 | PRP1 | «Hoy»: esperan respuesta, caducan esta semana, recordatorios por mandar, aceptados por empezar e importe en el aire. El colaborador, sin clientes ni importes | ✔ B3 (22/12): `presupuestos_seguimiento.hoy`; el colaborador solo ve sus citas de hoy; `tests/centros/test_presupuestos_b3.py` |
-| PRP2 | Un presupuesto de seis líneas, de cero a PDF, **medido** en 1440 y 820 (objetivo, hipótesis: menos de 3 minutos) | ✘ |
-| PRP3 | Demo rica e inventada: un autónomo de oficio, unas 40 tarifas y unos 25 presupuestos en todos los estados | ✘ |
-| PRP4 | Recorrido de un día como titular, administración y colaborador, con capturas en 1440 y 820 | ✘ |
+| PRP2 | Un presupuesto de seis líneas, de cero a PDF, **medido** en 1440 y 820 (objetivo, hipótesis: menos de 3 minutos) | ◐ B5 (22/12): 8 toques y 114 teclas en 1440 y en 820; para una persona, **estimado** entre un minuto y medio y tres minutos. Falta el cronómetro ([AUDITORIA](presupuestos/AUDITORIA.md)) |
+| PRP3 | Demo rica e inventada: un autónomo de oficio, unas 40 tarifas y unos 25 presupuestos en todos los estados | ✔ B5 (22/12): `presupuestos_demo.py`: electricista inventada, 41 tarifas y 25 presupuestos en todos los estados, con logo, firmas, dos versiones y seguimiento; `tests/centros/test_presupuestos_b1.py` y `test_presupuestos_b2.py` |
+| PRP4 | Recorrido de un día como titular, administración y colaborador, con capturas en 1440 y 820 | ✔ B5 (22/12): recorrido en 1440 y 820 con sus capturas; seis fallos, los seis arreglados ([AUDITORIA](presupuestos/AUDITORIA.md), `tests/centros/test_presupuestos_b5.py`) |
 | PRP5 | Revisión «¿parece un producto de 10.000 €?» por una persona, mejor un autónomo | ✘ |
 
 ### Lo que Presupuestos no promete (y por qué)

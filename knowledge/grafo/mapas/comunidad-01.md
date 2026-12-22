@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 1
-miembros: 98
+miembros: 99
 cohesion: 0.15
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 1 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-98 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
+99 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
 
 ## Documentos
 
@@ -29,16 +29,17 @@ tags:
 - [[docs/39-proceso-referencia|Proceso de referencia: estado y plan hasta el Control B]]
 - [[docs/informes/2026-12-10|Informe de la mañana · 10/12/2026]]
 - [[servicios/oficios/taller/GUIA|Guía rápida: Taller]]
-- [[servicios/hosteleria/README|Hostelería]]
 - [[docs/informes/2026-12-16|Informe de la mañana · 16/12/2026]]
+- [[servicios/hosteleria/README|Hostelería]]
 - [[servicios/oficios/alojamientos/AUDITORIA|Auditoría de Alojamientos (A10, 19/12/2026)]]
 - [[servicios/01-por-donde-empezar|Por dónde empezar]]
-- [[servicios/oficios/taller/AUDITORIA|Auditoría del Taller (T15, 14/12/2026)]]
 - [[servicios/oficios/reformas/GUIA|Guía rápida: Reformas]]
+- [[servicios/oficios/taller/AUDITORIA|Auditoría del Taller (T15, 14/12/2026)]]
 - [[servicios/oficios/reformas/AUDITORIA|Auditoría de Reformas (R10, 16/12/2026)]]
 - [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
 - [[servicios/hosteleria/TERMINADO|Lista de terminado: Hostelería]]
 - [[servicios/oficios/taller/README|Taller]]
+- [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
 - [[docs/informes/2026-12-14|Informe de la mañana · 14/12/2026]]
 - [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
 - [[servicios/oficios/alojamientos/GUIA|Guía rápida: Alojamientos]]
@@ -46,19 +47,18 @@ tags:
 - [[docs/fuentes/aeat/README|VERI*FACTU: documentos oficiales y qué falta]]
 - [[servicios/oficios/alojamientos/normativa|Alojamientos: norma y formatos leídos (A0, 14/12/2026)]]
 - [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
-- [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
+- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
 - [[servicios/README|Servicios: programas por sector]]
+- [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
 - [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
-- [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
 - [[servicios/oficios/reformas/README|Reformas]]
 - [[docs/informes/2026-12-15|Informe de la mañana · 15/12/2026]]
-- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
-- [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículos 9, 14, 15 y 16]]
-- [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
+- [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
 - [[docs/informes/2026-12-19|Informe de la mañana · 19/12/2026]]
-- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
+- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
 - [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
+- [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículos 9, 14, 15 y 16]]
 - [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
 - [[servicios/hosteleria/normativa|Normativa de Hostelería: lo leído y lo que falta]]
@@ -69,11 +69,11 @@ tags:
 - [[docs/informes/2026-12-13|Informe de la mañana · 13/12/2026]]
 - [[docs/38-diagnostico-empresa|Diagnóstico de Varios a 18/12/2026]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
-- [[servicios/clinicas-y-centros/dental/README|Dental]]
 - [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
 - [[servicios/clinicas-y-centros/estetica/README|Estética]]
+- [[servicios/clinicas-y-centros/dental/README|Dental]]
 - [[servicios/clinicas-y-centros/fit/README|Fit]]
-- … y 19 más
+- … y 21 más
 
 ## Decisiones
 
@@ -94,6 +94,5 @@ tags:
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/PG-RLS-DOC|PG-RLS-DOC · PostgreSQL 16: Row Security Policies (5.8)]]
 - [[knowledge/grafo/fuentes/LANGFUSE-CLOUD|LANGFUSE-CLOUD · Langfuse Cloud: planes y precios]]
 - [[knowledge/grafo/fuentes/BRANDUR-IDEMPOTENCIA|BRANDUR-IDEMPOTENCIA · Implementing Stripe-like Idempotency Keys in Postgres]]

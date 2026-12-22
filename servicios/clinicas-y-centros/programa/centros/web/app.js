@@ -806,7 +806,7 @@ function dialogoDetalleCita(c) {
     !["anulada", "no_vino"].includes(c.estado) ? bloqueVideollamada(c, () => { cierraDialogo(); refrescaVista(); }) : null,
     h("dl", { class: "datos-cita" },
       dato("Cuándo", `${fechaLarga(c.inicio.slice(0, 10))}, de ${c.inicio.slice(11, 16)} a ${c.fin.slice(11, 16)}`),
-      dato("Servicio", `${c.servicio} · ${euros(c.precio_cent)}`),
+      dato("Servicio", tieneModulo("presupuestos") ? c.servicio : `${c.servicio} · ${euros(c.precio_cent)}`),
       dato("Atiende", c.persona + (c.sala ? ` · ${c.sala}` : c.online ? " · por videollamada" : "")),
       c.telefono ? dato("Teléfono", tel(c.telefono)) : null,
       c.confirmada_en ? dato("Confirmada", fecha(c.confirmada_en)) : null,
@@ -1166,8 +1166,8 @@ function lineaDeTiempo(d, c) {
   const resumen = h("section", { class: "tarjeta" }, h("h2", {}, "Resumen"),
     h("dl", { class: "datos-cita" },
       dato("Visitas", String(hechas.length)),
-      dato("Gastado", euros(gastado)),
-      dato("Gasto medio", d.tickets.length ? euros(Math.round(gastado / d.tickets.length)) : "—"),
+      tieneModulo("presupuestos") ? null : dato("Gastado", euros(gastado)),
+      tieneModulo("presupuestos") ? null : dato("Gasto medio", d.tickets.length ? euros(Math.round(gastado / d.tickets.length)) : "—"),
       dato("Última visita", hechas.length ? fecha(hechas[0].inicio.slice(0, 10)) : "—"),
       dato("No vino", noVino ? (noVino === 1 ? "1 vez" : `${noVino} veces`) : "Nunca")));
   const activos = d.bonos.filter((b) => b.sesiones_usadas < b.sesiones_total);
@@ -1185,7 +1185,7 @@ function lineaDeTiempo(d, c) {
     if (x.tipo === "presupuesto" && tieneModulo("plan_tratamiento")) return verPresupuesto(await api("GET", `/api/planes/${x.id}/documento`), () => abreFicha(c.id));
     estado.pestanaFicha = "sector"; abreFicha(c.id);
   });
-  const documentos = h("section", { class: "tarjeta" }, h("h2", {}, "Documentos"),
+  const documentos = tieneModulo("presupuestos") && !d.documentos.length ? null : h("section", { class: "tarjeta" }, h("h2", {}, "Documentos"),
     d.documentos.length ? h("ul", { class: "documentos" }, d.documentos.map((x) => h("li", {},
       h("button", { type: "button", class: "documento-fila", onclick: abreDoc(x) },
         h("span", { class: `icono-doc d-${x.tipo}`, "aria-hidden": "true" }, ICONO_DOC[x.tipo] || "·"),
@@ -5803,7 +5803,7 @@ async function pintaGestion() {
   if (dir) pestanas.push(["importar", "Importar y exportar"], ["copias", "Copias de seguridad"]);
   if (!pestanas.some((p) => p[0] === estado.pestanaGestion)) estado.pestanaGestion = pestanas.length ? pestanas[0][0] : null;
   const cabecera = h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Gestión"),
-    h("p", { class: "tenue" }, dir ? `Equipo, ${tieneModulo("obras") ? "visitas" : "servicios"} y precios, horario, salas y textos ${delCentro()}. Solo lo ve dirección.` : "La configuración del centro la lleva dirección. Aquí tienes lo tuyo.")));
+    h("p", { class: "tenue" }, dir ? tieneModulo("presupuestos") ? "Equipo, tipos de visita, horario y copias. Las tarifas y tus datos están en Presupuestos." : `Equipo, ${tieneModulo("obras") ? "visitas" : "servicios"} y precios, horario, salas y textos ${delCentro()}. Solo lo ve dirección.` : "La configuración del centro la lleva dirección. Aquí tienes lo tuyo.")));
   if (!pestanas.length) return pinta(cabecera, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Nada que gestionar"), h("span", {}, "La configuración del centro es solo para dirección.")));
   const barra = h("div", { class: "pestanas", role: "tablist" }, pestanas.map(([clave, titulo]) =>
     h("button", { type: "button", role: "tab", class: estado.pestanaGestion === clave ? "activa" : null, "aria-selected": String(estado.pestanaGestion === clave), onclick: () => { estado.pestanaGestion = clave; pintaGestion(); } }, titulo)));
@@ -5960,12 +5960,12 @@ function vistaServicios(g, recarga) {
       h("td", {}, h("span", { class: `pastilla ${s.exento_iva ? "conf" : "gris"}` }, s.exento_iva ? "Exento" : "Con IVA")),
       h("td", { class: "tenue" }, s.online ? "Videollamada" : s.quirofano ? "Quirófano" : s.necesita_sala ? "Sí" : "No"),
       tieneModulo("consentimientos") ? h("td", { class: "tenue" }, s.consentimiento || "—") : null,
-      h("td", {}, !s.activo ? h("span", { class: "pastilla mal" }, "De baja") : s.precio_ejemplo ? h("span", { class: "pastilla aviso" }, "Precio de ejemplo") : null)))))
+      h("td", {}, !s.activo ? h("span", { class: "pastilla mal" }, "De baja") : s.precio_ejemplo && !tieneModulo("presupuestos") ? h("span", { class: "pastilla aviso" }, "Precio de ejemplo") : null)))))
     : h("div", { class: "vacio-grande" }, h("strong", {}, "Todavía no hay servicios"), h("span", {}, "Crea el primero para poder dar citas y cobrar."));
   return h("section", { class: "tarjeta" },
-    h("div", { class: "titulo-bloque" }, h("div", {}, h("h2", {}, "Servicios y precios"), h("p", { class: "tenue pequeno" }, "La duración ocupa la agenda; el precio sale al cobrar. Lo ya cobrado no cambia.")),
+    h("div", { class: "titulo-bloque" }, h("div", {}, h("h2", {}, tieneModulo("presupuestos") ? "Tipos de visita" : "Servicios y precios"), h("p", { class: "tenue pequeno" }, tieneModulo("presupuestos") ? "Lo que se puede poner en la agenda y cuánto dura. Los precios van en tus tarifas y en cada presupuesto." : "La duración ocupa la agenda; el precio sale al cobrar. Lo ya cobrado no cambia.")),
       h("button", { type: "button", onclick: () => dialogoServicio(null, g, recarga) }, "Nuevo servicio")),
-    ejemplo ? h("p", { class: "alerta" }, "Hay precios de ejemplo (inventados). Pon los tuyos: al cambiar el precio se quita la marca.") : null,
+    ejemplo && !tieneModulo("presupuestos") ? h("p", { class: "alerta" }, "Hay precios de ejemplo (inventados). Pon los tuyos: al cambiar el precio se quita la marca.") : null,
     h("div", { class: "tabla-desliza" }, tabla));
 }
 
@@ -6343,9 +6343,9 @@ async function vistaImportar() {
   const repinta = async () => { if (estado.vista === "gestion") await pintaGestion(); };
   const h0 = await api("GET", "/api/importaciones");
   const exportarTarjeta = h("section", { class: "tarjeta" },
-    h("div", { class: "titulo-bloque" }, h("h2", {}, "Exportar todo el centro"),
+    h("div", { class: "titulo-bloque" }, h("h2", {}, tieneModulo("presupuestos") ? "Exportar todo" : "Exportar todo el centro"),
       h0.exportaciones.length ? h("span", { class: "tenue pequeno" }, `Última: ${fechaHora(h0.exportaciones[0].momento)} (${h0.exportaciones[0].persona})`) : null),
-    h("p", { class: "tenue" }, `Un archivo ZIP con todo: clientes, ${tieneModulo("vehiculos") ? "vehículos, " : ""}${tieneModulo("obras") ? "obras, banco de precios, " : ""}citas, ventas, bonos, servicios, productos, fichas, firmas, fotos y documentos, en hojas para Excel (CSV) y en JSON para otro programa. Los datos son vuestros y os los lleváis cuando queráis. Los PIN del equipo no salen.`),
+    h("p", { class: "tenue" }, `Un archivo ZIP con todo: clientes, ${tieneModulo("vehiculos") ? "vehículos, " : ""}${tieneModulo("obras") ? "obras, banco de precios, " : ""}${tieneModulo("presupuestos") ? "tarifas, presupuestos con sus versiones y firmas, citas y fichas," : "citas, ventas, bonos, servicios, productos, fichas, firmas, fotos y documentos,"} en hojas para Excel (CSV) y en JSON para otro programa. Los datos son vuestros y os los lleváis cuando queráis. Los PIN del equipo no salen.`),
     h("div", { class: "acciones-fila" },
       h("button", { type: "button", class: "secundario", onclick: intenta(async (ev) => {
         const b = ev.currentTarget; b.disabled = true; b.textContent = "Preparando el archivo…";
@@ -6416,9 +6416,9 @@ function paso1(caja, siguiente) {
     } catch (e) { zona.classList.remove("cargando-archivo"); zona.querySelector("strong").textContent = "Elige el archivo de tu programa anterior"; entrada.value = ""; throw e; }
   }));
   return [cabeceraPasos(1), h("h2", {}, "Importar desde otro programa"),
-    h("p", { class: "tenue" }, "Trae los clientes, servicios, productos, bonos, citas que faltan e historial de ventas que tenías en otro programa. Antes de guardar nada verás qué entra, qué ya estaba y qué tiene un error, y siempre se puede deshacer."),
+    tieneModulo("presupuestos") ? h("p", { class: "tenue" }, "Trae tus tarifas, tus clientes y las citas que faltan desde un Excel o CSV. Para las tarifas basta con dos columnas: qué haces y el precio sin IVA. Antes de guardar nada verás qué entra, qué ya estaba y qué tiene un error, y siempre se puede deshacer.") : h("p", { class: "tenue" }, "Trae los clientes, servicios, productos, bonos, citas que faltan e historial de ventas que tenías en otro programa. Antes de guardar nada verás qué entra, qué ya estaba y qué tiene un error, y siempre se puede deshacer."),
     zona,
-    h("ol", { class: "orden-importar tenue pequeno" },
+    tieneModulo("presupuestos") ? null : h("ol", { class: "orden-importar tenue pequeno" },
       h("li", {}, h("strong", {}, "Servicios"), " (y productos), para que los bonos y las citas sepan a qué servicio van."),
       h("li", {}, h("strong", {}, "Clientes"), ". Los repetidos por teléfono o correo no se duplican."),
       h("li", {}, h("strong", {}, "Bonos pendientes"), ", con las sesiones que les quedan."),
@@ -6429,7 +6429,7 @@ function paso1(caja, siguiente) {
 function paso2(siguiente) {
   const a = imp.analisis;
   const campos = a.campos[imp.tipo];
-  const tipos = h("div", { class: "segmentado", role: "radiogroup", "aria-label": "Qué vas a importar" }, TIPOS_IMPORTAR.filter(([t]) => t in a.campos).map(([t, e]) =>
+  const tipos = h("div", { class: "segmentado", role: "radiogroup", "aria-label": "Qué vas a importar" }, TIPOS_IMPORTAR.filter(([t]) => t in a.campos).map(([t, e]) => [t, t === "partidas" && tieneModulo("presupuestos") ? "Tarifas" : e]).map(([t, e]) =>
     h("button", { type: "button", role: "radio", "aria-checked": String(imp.tipo === t), class: imp.tipo === t ? "activa" : null, onclick: () => {
       imp.tipo = t; imp.columnas = { ...a.sugerencias[t] }; siguiente();
     } }, e)));

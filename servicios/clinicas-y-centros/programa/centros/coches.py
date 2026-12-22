@@ -442,6 +442,15 @@ def _presenta(conn: sqlite3.Connection, c: sqlite3.Row, hoy: date) -> dict:
     r = regimen(conn, c["id"])
     precio = precio_actual(conn, c["id"])
     dias = (hoy - date.fromisoformat(compra["fecha"])).days
+    vendido = None
+    if c["estado"] == "vendido":  # K3: lo que ha dejado de verdad, con el precio y el régimen de su factura
+        from . import venta_coches  # usa este módulo: se importa aquí para no hacer un ciclo
+
+        venta = venta_coches.venta_vigente(conn, c["id"])
+        vendido = venta_coches.resultado_real(conn, venta)
+        r, precio = {**r, "regimen": venta["regimen"], "norma": venta["norma"], "avisos": [],
+                     "motivo": "Vendido en REBU." if venta["regimen"] == "rebu" else "Vendido en régimen general."
+                     }, venta["precio_cent"]
     v.update({
         "descripcion": describe(c), "estado_texto": ESTADOS[c["estado"]],
         "combustible_texto": COMBUSTIBLES.get(c["combustible"]), "cambio_texto": CAMBIOS.get(c["cambio"]),
@@ -450,8 +459,9 @@ def _presenta(conn: sqlite3.Connection, c: sqlite3.Row, hoy: date) -> dict:
         "anio": anio_para_vender(compra, hoy) if c["estado"] in EN_STOCK else None,
         "papeles": papeles(conn, c["id"], hoy), "regimen": r,
         "coste_cent": compra["precio_cent"] - compra["iva_cent"] + gastado,
-        "resultado": cuentas.resultado(r["regimen"], precio, compra["precio_cent"], compra["iva_cent"], gastado)
-        if precio and r["regimen"] else None,
+        "resultado": vendido or (
+            cuentas.resultado(r["regimen"], precio, compra["precio_cent"], compra["iva_cent"], gastado)
+            if precio and r["regimen"] else None),
     })
     return v
 
@@ -489,6 +499,9 @@ def ficha(conn: sqlite3.Connection, coche_id: int, hoy: date | None = None) -> d
     v["documentos_detalle"] = [{**dict(d), "tipo_texto": DOCUMENTOS[d["tipo"]]} for d in conn.execute(
         "SELECT d.*, p.nombre AS persona FROM coche_documento d JOIN persona p ON p.id = d.persona_id"
         " WHERE d.coche_id = ? ORDER BY d.fecha DESC, d.id DESC", (coche_id,))]
+    from . import venta_coches  # K3: reserva, venta, cobros, entrega y garantía (lo ven los tres roles)
+
+    v["comercial"] = venta_coches.de_coche(conn, coche_id, hoy)
     return v
 
 

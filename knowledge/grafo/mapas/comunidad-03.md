@@ -1,20 +1,21 @@
 ---
 tipo: "mapa"
 comunidad: 3
-miembros: 85
-cohesion: 0.14
+miembros: 93
+cohesion: 0.13
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 3 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx
+# Comunidad 3 · processes/runbooks · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx
 
-85 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
+93 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
 
 ## Documentos
 
 - [[docs/28-auditoria-agentes|Auditoría de agentes y habilidades frente a los procesos (M-040)]]
 - [[negocio/_texto/negocio/finanzas/modelos/2026-12-06-seleccion-mercado-y-plan.xlsx|2026-12-06-seleccion-mercado-y-plan.xlsx]]
+- [[knowledge/INDEX|Índice del conocimiento de Varios]]
 - [[processes/diagrams/dependencias|Dependencias entre procesos]]
 - [[docs/29-autonomia|Mapa de autonomía por proceso, A0–A4 (M-045)]]
 - [[knowledge/seguridad-legal/ciberseguridad|Especialista en ciberseguridad]]
@@ -27,12 +28,15 @@ tags:
 - [[knowledge/ingenieria/evaluacion-ia|Especialista en evaluación de IA]]
 - [[knowledge/seguridad-legal/README|Seguridad, privacidad, legal y cumplimiento]]
 - [[knowledge/direccion/README|Dirección y gobierno]]
+- [[knowledge/sectores/README|Sectores]]
 - [[processes/diagrams/ciclo-encargo|Ciclo completo de un encargo (P01 → P11)]]
 - [[knowledge/procesos/README|Procesos y operaciones]]
 - [[negocio/finanzas/modelos/2026-12-06-seleccion-mercado-y-plan|Selección de mercado y plan de negocio de los programas (v4)]]
 - [[processes/README|Procesos]]
+- [[processes/runbooks/README|Runbooks]]
 - [[processes/tests/README|Plan de pruebas de procesos]]
 - [[knowledge/comercial/README|Comercial y clientes]]
+- [[knowledge/administracion-finanzas/README|Administración y finanzas]]
 - [[processes/definitions/README|Definiciones ejecutables]]
 - [[negocio/comercial/propuestas/README|Propuestas]]
 - [[negocio/finanzas/README|Finanzas]]
@@ -40,6 +44,9 @@ tags:
 - [[negocio/plantillas/ficha|Nombre del modelo o documento]]
 - [[negocio/finanzas/precios/README|Precios]]
 - [[processes/runbooks/caida-proveedor-ia|Caída del proveedor de IA]]
+- [[processes/runbooks/restauracion|Restauración de copias]]
+- [[processes/runbooks/coste-anomalo|Coste anómalo]]
+- [[processes/runbooks/credencial-comprometida|Credencial comprometida]]
 - [[negocio/plantillas/README|Plantillas de negocio]]
 - [[precedents/incidents/2026-11-pr1-fusionado-antes-del-ultimo-push|Incidente: PR #1 fusionado antes del último push]]
 
@@ -55,8 +62,10 @@ tags:
 - [[processes/catalog/P38-gestion-de-despliegue-por-cliente|P38 · Gestión de despliegue por cliente]]
 - [[processes/catalog/P02-clasificacion-y-triaje|P02 · Clasificación y triaje]]
 - [[processes/catalog/P10-aprobacion-humana|P10 · Aprobación humana]]
+- [[processes/catalog/P29-gestion-de-costes-y-capacidad|P29 · Gestión de costes y capacidad]]
 - [[processes/catalog/P33-diseno-y-validacion-to-be|P33 · Diseño y validación TO-BE]]
 - [[processes/catalog/P15-observabilidad-e-incidencias|P15 · Observabilidad e incidencias]]
+- [[processes/catalog/P27-gestion-de-proveedores-y-dependencias|P27 · Gestión de proveedores y dependencias]]
 - [[processes/catalog/P11-entrega-y-cierre|P11 · Entrega y cierre]]
 - [[processes/catalog/P21-ejecucion-segura-de-herramientas|P21 · Ejecución segura de herramientas]]
 - [[processes/catalog/P30-gestion-de-identidades-y-secretos|P30 · Gestión de identidades y secretos]]
@@ -90,7 +99,6 @@ tags:
 - [[knowledge/direccion/ceo-digital|CEO digital]]
 - [[knowledge/ingenieria/backend|Especialista backend]]
 - [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
-- [[knowledge/procesos/automatizacion|Especialista en automatización]]
 - [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
 - [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
 - [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
@@ -106,7 +114,7 @@ tags:
 ## Fuentes
 
 - [[knowledge/grafo/fuentes/INT-GUIA|INT-GUIA · Guía de Arranque v1.4 (diseño cerrado)]]
+- [[knowledge/grafo/fuentes/ISO-27001|ISO-27001 · ISO/IEC 27001:2022 (transición desde 2013 terminada el 31/10/2025)]]
 - [[knowledge/grafo/fuentes/OWASP-LLM-2025|OWASP-LLM-2025 · OWASP Top 10 for LLM Applications 2025]]
 - [[knowledge/grafo/fuentes/NIST-AI-600-1|NIST-AI-600-1 · AI RMF: Generative Artificial Intelligence Profile (NIST AI 600-1)]]
-- [[knowledge/grafo/fuentes/OSS-TEMPORAL|OSS-TEMPORAL · Temporal (motor de ejecución duradera)]]
 - [[knowledge/grafo/fuentes/OSS-PROMPTFOO|OSS-PROMPTFOO · promptfoo (evaluación y pruebas adversariales de LLM)]]

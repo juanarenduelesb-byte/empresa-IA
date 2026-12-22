@@ -1,19 +1,18 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 70
-cohesion: 0.2
+miembros: 65
+cohesion: 0.21
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 6 · processes/catalog · Índice del conocimiento de Varios y P22 · Gestión de errores y reintentos
+# Comunidad 6 · processes/catalog · P22 · Gestión de errores y reintentos y Catálogo de procesos P01–P38
 
-70 nodos agrupados por el algoritmo de Louvain. Cohesión 0.2.
+65 nodos agrupados por el algoritmo de Louvain. Cohesión 0.21.
 
 ## Documentos
 
-- [[knowledge/INDEX|Índice del conocimiento de Varios]]
 - [[processes/catalog/README|Catálogo de procesos P01–P38]]
 - [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
 - [[processes/catalog/P22-gestion-de-errores-y-reintentos|P22 · Gestión de errores y reintentos]]
@@ -52,20 +51,16 @@ tags:
 - [[processes/catalog/P15-observabilidad-e-incidencias|P15 · Observabilidad e incidencias]]
 - [[processes/catalog/P10-aprobacion-humana|P10 · Aprobación humana]]
 - [[processes/catalog/P24-gestion-del-ciclo-de-vida-del-dato|P24 · Gestión del ciclo de vida del dato]]
-- [[knowledge/sectores/README|Sectores]]
 - [[processes/catalog/P18-evaluacion-y-mejora|P18 · Evaluación y mejora]]
 - [[processes/catalog/P17-seguridad-y-continuidad|P17 · Seguridad y continuidad]]
 - [[processes/catalog/P35-gestion-de-instancias-y-excepciones|P35 · Gestión de instancias y excepciones]]
 - [[processes/catalog/P07-ingesta-documental|P07 · Ingesta documental]]
 - [[processes/catalog/P23-evaluacion-de-agentes-y-modelos|P23 · Evaluación de agentes y modelos]]
 - [[processes/catalog/P26-continuidad-y-recuperacion|P26 · Continuidad y recuperación]]
-- [[processes/runbooks/README|Runbooks]]
 - [[processes/catalog/P03-gestion-de-aclaraciones|P03 · Gestión de aclaraciones]]
 - [[precedents/plantilla-incidente|Incidente: <título>]]
 - [[processes/runbooks/fuga-sospechada|Fuga de datos sospechada]]
 - [[processes/runbooks/workflow-fallido|Workflow bloqueado o fallido]]
-- [[processes/runbooks/restauracion|Restauración de copias]]
-- [[processes/runbooks/credencial-comprometida|Credencial comprometida]]
 - [[knowledge/procesos/sectores|Especialistas sectoriales]]
 
 ## Procesos

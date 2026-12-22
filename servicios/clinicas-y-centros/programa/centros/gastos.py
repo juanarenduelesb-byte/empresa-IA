@@ -39,7 +39,7 @@ import tempfile
 from datetime import date, datetime
 from pathlib import Path
 
-from . import alojamientos_factura, archivos, informes
+from . import alojamientos_factura, archivos, informes, venta_coches
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 
@@ -293,10 +293,18 @@ def _ventas(conn: sqlite3.Connection, d: str, h: str) -> dict:
             t = por_tipo.setdefault(x["tipo_iva_bp"], [0, 0])
             t[0] += x["base"]
             t[1] += x["cuota"]
+    # K3: las ventas de coches (Concesionario). En REBU, la base y la cuota son las del margen (Ley 37/1992, art.
+    # 137.Uno), que no salen en la factura.
+    coches = venta_coches.impuestos(conn, d, h)
+    if coches["base_cent"] or coches["cuota_cent"]:
+        t = por_tipo.setdefault(2100, [0, 0])
+        t[0] += coches["base_cent"]
+        t[1] += coches["cuota_cent"]
     base_total = sum(v[0] for v in por_tipo.values())
     cuota_total = sum(v[1] for v in por_tipo.values())
     return {"tipo_iva_bp": tipo, "con_iva_cent": base_total + cuota_total, "base_cent": base_total,
             "cuota_cent": cuota_total, "exento_cent": exento, "inversion_sp_cent": isp,
+            "coches": coches if any(coches.values()) else None,
             "por_tipo": [{"tipo_iva_bp": k, "base_cent": v[0], "cuota_cent": v[1]}
                          for k, v in sorted(por_tipo.items())]}
 
@@ -316,17 +324,24 @@ def _cuentas(ventas: dict, gastos: dict) -> dict:
         situacion = "mixta"
     else:
         situacion = "con_iva"
-    deducible = gastos["cuota_cent"] if situacion == "con_iva" else 0
+    # K3: el IVA de las compras de coches con factura y de sus gastos no está en Gastos: se suma al soportado.
+    coches = ventas.get("coches") or {"soportado_cent": 0, "ingresos_cent": 0, "base_cent": 0, "coste_cent": 0}
+    soportado = gastos["cuota_cent"] + coches["soportado_cent"]
+    deducible = soportado if situacion == "con_iva" else 0
     # Sin derecho a deducir (exenta) el IVA soportado es más coste; en la mixta, la parte no deducible la decide
     # la prorrata: se cuenta todo como deducible solo en el resultado de IVA «sin prorrata», y se avisa.
     gastos_sin_iva = gastos["base_cent"] + (gastos["cuota_cent"] if situacion == "exenta" else 0)
     ingresos = ventas["base_cent"] + ventas["exento_cent"] + ventas.get("inversion_sp_cent", 0)
+    # K3: de un coche en REBU se ingresa el precio menos la cuota (no solo la base, que es el margen), y lo que costó el
+    # coche vendido (compra y gastos) cuenta cuando se vende, no cuando se compró.
+    ingresos += coches["ingresos_cent"] - coches["base_cent"]
+    gastos_sin_iva += coches["coste_cent"]
     return {
         "situacion_iva": situacion,
         "iva_repercutido_cent": ventas["cuota_cent"],
-        "iva_soportado_cent": gastos["cuota_cent"],
-        "iva_deducible_cent": deducible if situacion != "mixta" else gastos["cuota_cent"],
-        "resultado_iva_cent": ventas["cuota_cent"] - (deducible if situacion != "mixta" else gastos["cuota_cent"]),
+        "iva_soportado_cent": soportado,
+        "iva_deducible_cent": deducible if situacion != "mixta" else soportado,
+        "resultado_iva_cent": ventas["cuota_cent"] - (deducible if situacion != "mixta" else soportado),
         "ingresos_cent": ingresos,
         "gastos_cent": gastos_sin_iva,
         "diferencia_cent": ingresos - gastos_sin_iva,
@@ -358,7 +373,9 @@ def resumen_trimestre(conn: sqlite3.Connection, anio: int, t: int) -> dict:
                       "gastos_cent": acumulado["gastos_cent"], "diferencia_cent": acumulado["diferencia_cent"]},
         "nota": "Orientativo: revisar con la gestoría. Las ventas salen de la caja (tickets no anulados) y de las "
                 "facturas de las certificaciones de obra y de las estancias, si las hay, y los "
-                "gastos de los apuntados aquí. No incluye el pago fraccionado (modelo 130) ni el Impuesto sobre "
+                "gastos de los apuntados aquí"
+                + (" (y, de los coches, los de su ficha; lo que costó cada uno cuenta cuando se vende)"
+                   if ventas["coches"] else "") + ". No incluye el pago fraccionado (modelo 130) ni el Impuesto sobre "
                 "Sociedades.",
     }
 

@@ -1902,3 +1902,7 @@ header nav button[data-vista="coches"] { --icono: url('data:image/svg+xml;utf8,<
 .resultado-mesa { margin-top: 8px; }
 .resultado-mesa .columnas { gap: 32px; }
 .tabla-coches .pastilla + .pastilla { margin-left: 6px; }
+.kpis-ventas { margin-top: 16px; }
+.hoja-entrega .firmas-hoja { display: flex; gap: 24px; margin: 18px 0; }
+.firma-hoja { flex: 1; display: flex; flex-direction: column; justify-content: space-between; height: 110px; border: 1px solid var(--linea); border-radius: 10px; padding: 10px 12px; }
+.defectos-hoja { border-top: 1px solid var(--linea); padding-top: 16px; }

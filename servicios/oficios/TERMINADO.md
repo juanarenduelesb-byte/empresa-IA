@@ -67,15 +67,15 @@ Detallada el 22/12/2026 (K0). Norma literal en [concesionario/normativa.md](conc
 | CO2 | Los lotes entran solos desde los correos de las subastas o con un clic desde el navegador. **Lo prometible ahora:** entran de un CSV con las columnas que asigna el dueño y vista previa. Leer correos o páginas de subastas depende del formato de cada una (no leído) y de la fase E (D-044) | ✘ |
 | CO3 | Avisos por correo, Telegram o WhatsApp de los coches que encajan con tus reglas. **Lo prometible ahora:** reglas del dueño, los lotes que encajan con su porqué y el aviso preparado para copiar; nada sale solo | ✘ |
 | CO4 | Stock y gastos por coche: entrada con su documento de compra, gastos con su IVA, coste real, días en stock y precio de venta | ◐ K1 (22/12): `coches.py` y Coches › Stock, con pantalla y prueba; pasa a ✔ cuando se active el perfil (espera a Juan). Gasto anulado con motivo, compra corregida sin perder la anterior, historia del precio |
-| CO5 | Factura en régimen especial de bienes usados (REBU) con VERI*FACTU: base sobre el margen (Ley 37/1992, art. 137.Uno), sin desglosar la cuota (art. 138) y con la mención «régimen especial de los bienes usados» (RD 1619/2012, art. 6.1.o). VERI*FACTU, apagado como en centros | ✘ |
+| CO5 | Factura en régimen especial de bienes usados (REBU) con VERI*FACTU: base sobre el margen (Ley 37/1992, art. 137.Uno), sin desglosar la cuota (art. 138) y con la mención «régimen especial de los bienes usados» (RD 1619/2012, art. 6.1.o). VERI*FACTU, apagado como en centros | ◐ K3 (22/12): `venta_coches.py`, con pantalla y prueba. En REBU, sin base ni cuota y con su mención; el margen no sale en ninguna factura, listado ni copia. Falta: VERI*FACTU (qué importe va con la clave 03, documentos de la AEAT no leídos), el asesor (22) y activar el perfil |
 | CO6 | Aprende de las ventas reales para afinar la puja: lo previsto en la mesa contra lo que pasó (precio, gastos y días), **con cuentas y no con IA**, y desde un mínimo de ventas | ✘ |
 | CO7 | **Qué régimen de IVA cabe en cada coche** según cómo se compró (Ley 37/1992, art. 135.Uno.1.º), y qué lo impide después: puesta a punto más cara que la compra o coche usado por la casa (art. 136.Uno.1.º b) | ◐ K1 (22/12): `coches_cuentas.regimen_que_cabe`, con pantalla y prueba; pasa a ✔ cuando se active el perfil (espera a Juan) |
-| CO8 | **Libro registro del REBU** con los siete datos del RD 1624/1992, art. 51.a), en pantalla y en CSV | ✘ |
+| CO8 | **Libro registro del REBU** con los siete datos del RD 1624/1992, art. 51.a), en pantalla y en CSV | ◐ K3 (22/12): Coches › Ventas, en pantalla y en CSV, con pruebas; pasa a ✔ cuando se active el perfil (espera a Juan) |
 | CO9 | **El año para vender**: aviso antes de que se cumpla un año desde la compra (ITP, RDLeg 1/1993, art. 45.I.B).17; y la ayuda de la DGT: pasado el año hay que poner el coche a nombre de la empresa) | ◐ K1 (22/12): aviso 60 días antes, con su motivo (ITP o DGT), con pantalla y prueba; pasa a ✔ cuando se active el perfil (espera a Juan) |
 | CO10 | Documentos de cada coche con su fecha (permiso, ficha técnica, contrato o factura de compra, ITV, informe de la DGT) y lo que falta para poder venderlo | ◐ K1 (22/12): lista de cinco papeles (de trabajo, no sale de ninguna norma), con foto o PDF y la ITV que caduca, con pantalla y prueba; pasa a ✔ cuando se active el perfil (espera a Juan) |
-| CO11 | Señal y reserva: el coche queda reservado, con importe, plazo y qué pasa si no se compra; se avisa de que un pago a cuenta devenga IVA y pide factura (Ley 37/1992, art. 75.Dos; RD 1619/2012, art. 2.1) | ✘ |
-| CO12 | Entrega y garantía: tres años a un consumidor, o lo pactado por escrito y nunca menos de uno (RDLeg 1/2007, art. 120.1); los defectos conocidos, aceptados aparte (art. 115 ter.5); el plazo se para mientras se repara (art. 122) | ✘ |
-| CO13 | Margen real de cada coche vendido: venta menos compra, gastos e IVA, y resumen del mes | ✘ |
+| CO11 | Señal y reserva: el coche queda reservado, con importe, plazo y qué pasa si no se compra; se avisa de que un pago a cuenta devenga IVA y pide factura (Ley 37/1992, art. 75.Dos; RD 1619/2012, art. 2.1) | ◐ K3 (22/12): reserva con señal, plazo y lo pactado; la toma también el comercial sin rebajar el precio. La factura del anticipo se avisa y **no** se emite (22.c) |
+| CO12 | Entrega y garantía: tres años a un consumidor, o lo pactado por escrito y nunca menos de uno (RDLeg 1/2007, art. 120.1); los defectos conocidos, aceptados aparte (art. 115 ter.5); el plazo se para mientras se repara (art. 122) | ◐ K3 (22/12): entrega, garantía con el plazo parado en los arreglos y hoja para firmar con los defectos aparte, con pruebas. El modelo de la hoja, sin abogado (22.g) |
+| CO13 | Margen real de cada coche vendido: venta menos compra, gastos e IVA, y resumen del mes | ◐ K3 (22/12): lo que ha dejado cada coche y los totales del periodo, con pruebas; pasa a ✔ cuando se active el perfil (espera a Juan) |
 
 ### Listón de producto del Concesionario (como P1 a P5 de centros)
 
@@ -104,7 +104,7 @@ Detallada el 22/12/2026 (K0). Norma literal en [concesionario/normativa.md](conc
 - Inventariomotor (nota de prensa de 2016): https://elreferente.es/innovadores/inventariomotor-la-app-de-gestion-de-coches-en-la-nube-continua-su-expansion/ — stock y publicación en portales.
 - **Ninguna da las comisiones ni el precio del transporte**: los importes de la demo son inventados y los pone cada dueño. Ninguna enseña cómo calcula la puja máxima. No se copian textos ni diseño.
 
-**Estado real a 22/12/2026 (tras K2):** ◐ CO1, CO4, CO7, CO9 y CO10 (hechos; el perfil espera a Juan); lo demás ✘.
+**Estado real a 22/12/2026 (tras K3):** ◐ CO1, CO4, CO5 y CO7 a CO13 (hechos; el perfil espera a Juan, y CO5, CO11 y CO12, también al asesor o al abogado); ✘ CO2, CO3 y CO6 y el listón CP1 a CP5.
 
 ## Alojamientos (apartamentos turísticos, casas rurales, hostales y pensiones)
 

@@ -85,6 +85,19 @@ def facturas_estancia(conn: sqlite3.Connection, d: str, h: str) -> dict[str, tup
         (d, h))}
 
 
+# K3: las facturas de coches y sus rectificativas (Concesionario). La misma condición que `venta_coches.FACTURAS_COCHE`.
+FACTURAS_COCHE = ("(f.id IN (SELECT factura_id FROM coche_venta)"
+                  " OR f.rectifica_id IN (SELECT factura_id FROM coche_venta))")
+
+
+def facturas_coche(conn: sqlite3.Connection, d: str, h: str) -> dict[str, tuple[int, int]]:
+    """Por día: total de las facturas de coches (las rectificativas restan) y cuántos coches se facturaron."""
+    return {f["dia"]: (f["total"], f["n"]) for f in conn.execute(
+        "SELECT substr(f.fecha, 1, 10) AS dia, SUM(f.total_cent) AS total, SUM(f.rectifica_id IS NULL) AS n"
+        f" FROM factura f WHERE {FACTURAS_COCHE} AND substr(f.fecha, 1, 10) BETWEEN ? AND ? GROUP BY dia",  # noqa: S608
+        (d, h))}
+
+
 def ocupacion_unidades(conn: sqlite3.Connection, d: date, h: date) -> dict | None:
     """A11 (F2): noches ocupadas (reservas confirmadas) sobre noches posibles, por unidad de alta y en total. Las
     noches son las de los días `d` a `h` (la noche del día `h` cuenta). None si no hay unidades (no es alojamiento)."""
@@ -112,21 +125,24 @@ def _totales(conn: sqlite3.Connection, d: str, h: str) -> dict:
     obra_total, obra_n = sum(v[0] for v in obra.values()), sum(v[1] for v in obra.values())
     est = facturas_estancia(conn, d, h)
     est_total, est_n = sum(v[0] for v in est.values()), sum(v[1] for v in est.values())
+    coc = facturas_coche(conn, d, h)
+    coc_total, coc_n = sum(v[0] for v in coc.values()), sum(v[1] for v in coc.values())
     f = conn.execute(
         "SELECT COUNT(*) AS tickets, COALESCE(SUM(total_cent), 0) AS total,"
         " COALESCE(SUM(CASE WHEN total_cent > 0 THEN 1 END), 0) AS con_importe"
         " FROM ticket WHERE anulado = 0 AND substr(fecha, 1, 10) BETWEEN ? AND ?", (d, h)).fetchone()
-    return {"total_cent": f["total"] + obra_total + est_total, "tickets": f["con_importe"],
+    return {"total_cent": f["total"] + obra_total + est_total + coc_total, "tickets": f["con_importe"],
             "ticket_medio_cent": (f["total"] + f["con_importe"] // 2) // f["con_importe"] if f["con_importe"] else 0,
             "certificaciones": obra_n, "certificaciones_cent": obra_total,
-            "estancias": est_n, "estancias_cent": est_total}
+            "estancias": est_n, "estancias_cent": est_total,
+            **({"coches": coc_n, "coches_cent": coc_total} if coc else {})}  # solo si se vendió alguno
 
 
 def _serie(conn: sqlite3.Connection, d: date, h: date) -> dict:
     por_dia = {f["dia"]: (f["total"], f["n"]) for f in conn.execute(
         "SELECT substr(fecha, 1, 10) AS dia, SUM(total_cent) AS total, SUM(total_cent > 0) AS n FROM ticket"
         " WHERE anulado = 0 AND substr(fecha, 1, 10) BETWEEN ? AND ? GROUP BY dia", (d.isoformat(), h.isoformat()))}
-    for fuente in (facturas_obra, facturas_estancia):  # R11 y A11 (F2): certificaciones de obra y estancias
+    for fuente in (facturas_obra, facturas_estancia, facturas_coche):  # R11, A11 (F2) y K3
         for dia, (total, _n) in fuente(conn, d.isoformat(), h.isoformat()).items():
             t, n = por_dia.get(dia, (0, 0))
             por_dia[dia] = (t + total, n)

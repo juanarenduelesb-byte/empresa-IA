@@ -2649,7 +2649,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             raise DatoNoValido("La fecha de inicio va después de la de fin.")
         lista = _filas(conn.execute(
             "SELECT f.id, f.codigo, f.serie, f.tipo, f.fecha, f.ticket_id, f.rectifica_id, f.destinatario_nombre,"
-            " f.destinatario_nif, f.base_cent, f.cuota_cent, f.exento_cent, f.total_cent,"
+            " f.destinatario_nif, CASE f.rebu WHEN 1 THEN 0 ELSE f.base_cent END AS base_cent, f.cuota_cent,"
+            " f.exento_cent, f.total_cent, f.rebu,"  # K3: en REBU, `base_cent` es el precio, no la base
             " TRIM(IFNULL(c.nombre, '') || ' ' || IFNULL(c.apellidos, '')) AS cliente,"
             " (SELECT r.codigo FROM factura r WHERE r.rectifica_id = f.id) AS rectificada_por,"
             " (SELECT o.codigo FROM factura o WHERE o.id = f.rectifica_id) AS rectifica"

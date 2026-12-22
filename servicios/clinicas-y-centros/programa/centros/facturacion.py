@@ -204,6 +204,9 @@ def rectificar(
     from . import alojamientos_factura  # A7: la factura de una estancia lleva su propio tipo y la línea sin IVA
     if alojamientos_factura.de_factura_id(conn, factura_id) is not None:
         return alojamientos_factura.rectificar(conn, factura_id, motivo, emitida_por, fecha=fecha, serie=serie)
+    from . import venta_coches  # K3: la de un coche va en REBU o en general, y al rectificarla el coche vuelve al stock
+    if venta_coches.de_factura_id(conn, factura_id) is not None:
+        return venta_coches.rectificar(conn, factura_id, motivo, emitida_por, fecha=fecha, serie=serie)
     motivo = _limpio(motivo)
     if len(motivo) < 5:
         raise DatoNoValido("La rectificativa lleva el motivo.")
@@ -265,7 +268,14 @@ def factura_completa(conn: sqlite3.Connection, factura_id: int) -> dict:
         "taller": _de_taller(conn, factura_id),
         "obra": _de_obra(conn, factura_id),
         "estancia": estancia,
+        "coche": _de_coche(conn, factura_id),
     }
+
+
+def _de_coche(conn: sqlite3.Connection, factura_id: int) -> dict | None:
+    """K3: el coche y la mención del REBU si la factura es de un coche de Concesionario (o la rectifica)."""
+    from . import venta_coches
+    return venta_coches.de_factura(conn, factura_id)
 
 
 def _de_estancia(conn: sqlite3.Connection, factura_id: int) -> dict | None:
@@ -321,8 +331,11 @@ def libro_csv(conn: sqlite3.Connection, desde: str, hasta: str) -> str:
         " WHERE f.fecha BETWEEN ? AND ? ORDER BY f.fecha, f.serie, f.numero", (desde, hasta)
     ):
         bp = f["tipo_iva_bp"]
+        # K3: en REBU la factura no lleva base ni cuota (Ley 37/1992, art. 138); van en el libro propio del régimen (RD
+        # 1624/1992, art. 51.a), que se descarga desde Coches › Ventas.
+        iva = (("REBU: ver su libro", "", "") if f["rebu"]
+               else (_euros(f["base_cent"]), f"{bp // 100},{bp % 100:02d}", _euros(f["cuota_cent"])))
         w.writerow((f["serie"], f["codigo"], f["fecha"], f["tipo"], f["rectifica"] or "",
-                    texto(f["destinatario_nif"]), texto(f["destinatario_nombre"]), _euros(f["base_cent"]),
-                    f"{bp // 100},{bp % 100:02d}", _euros(f["cuota_cent"]), _euros(f["exento_cent"]),
+                    texto(f["destinatario_nif"]), texto(f["destinatario_nombre"]), *iva, _euros(f["exento_cent"]),
                     _euros(f["total_cent"])))
     return salida.getvalue()

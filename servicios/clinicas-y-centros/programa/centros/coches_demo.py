@@ -9,7 +9,7 @@ from __future__ import annotations
 import sqlite3
 from datetime import date, datetime, timedelta
 
-from . import agenda, coches, mesa_coches
+from . import agenda, coches, mesa_coches, venta_coches
 
 SUBASTA = {"canal": "subasta", "vendedor_nombre": "Subastas Ejemplo SL", "vendedor_nif": "B00000000"}
 PARTICULAR = {"canal": "particular", "tributacion": "particular", "vendedor_nombre": "Vendedor Inventado",
@@ -91,6 +91,7 @@ def crear(conn: sqlite3.Connection, ahora: datetime, clientes: list[int]) -> Non
         dar_de_alta(conn, n, dias, coche, compra, precio, estado, gastos, faltan, oficina, ahora)
     coches.poner_precio(conn, 5, 13_990 * E, oficina, ahora - timedelta(days=20))  # el parado, ya rebajado
     _mesa(conn, ahora, dueno, oficina)
+    _ventas(conn, ahora, clientes, oficina)
     _agenda(conn, ahora, clientes)
 
 
@@ -131,6 +132,57 @@ def _mesa(conn: sqlite3.Connection, ahora: datetime, dueno: int, oficina: int) -
         if hecho:
             mesa_coches.decidir(conn, lid, hecho[0], dueno, hecho[1] * E, es_dueno=True, motivo="Demo inventada",
                                 momento=ahora - timedelta(hours=3))
+
+
+# Coches ya vendidos: (días desde la compra, coche, compra, gastos, días desde la venta, precio, venta, cobrado,
+# entregado hace). El tercero se vendió perdiendo; el cuarto está sin cobrar del todo ni entregar.
+VENDIDOS = [
+    (75, {"marca": "Norvia", "modelo": "Lince", "version": "1.5 Gasolina 110", "km": 48_000, "combustible": "gasolina",
+          "cambio": "manual", "matriculado": "2021-05-20", "color": "Blanco"},
+     {**SUBASTA, "tributacion": "rebu", "precio_cent": 9_300 * E},
+     [("transporte", "Grúa desde la subasta", 190), ("taller", "Revisión y dos neumáticos", 370)],
+     30, 12_600 * E, {"consumidor": True, "garantia_meses": 12, "garantia_pactada": True}, 12_600, 27),
+    (64, {"marca": "Tarsis", "modelo": "Furgón L1", "version": "2.0 Diésel", "km": 121_000, "combustible": "diesel",
+          "cambio": "manual", "matriculado": "2018-03-12", "color": "Blanco"},
+     {**SUBASTA, "tributacion": "iva", "precio_cent": 10_890 * E, "iva_cent": 1_890 * E},
+     [("taller", "Embrague", 780)], 17, 14_520 * E, {"consumidor": False, "garantia_meses": 3}, 14_520, 16),
+    (140, {"marca": "Aldera", "modelo": "Bora", "version": "1.4 Gasolina", "km": 139_500, "combustible": "gasolina",
+           "cambio": "automatico", "matriculado": "2015-10-01", "color": "Gris",
+           "defectos": "Aire acondicionado sin carga. Golpe reparado en la puerta izquierda."},
+     {**PARTICULAR, "precio_cent": 6_800 * E}, [("taller", "Caja de cambios", 1_240)],
+     9, 6_950 * E, {"consumidor": True, "garantia_meses": 12, "garantia_pactada": True}, 6_950, 8),
+    (52, {"marca": "Norvia", "modelo": "Ibis", "version": "1.6 Híbrido", "km": 66_700, "combustible": "hibrido",
+          "cambio": "automatico", "matriculado": "2021-12-03", "color": "Verde"},
+     {**SUBASTA, "tributacion": "rebu", "precio_cent": 15_100 * E},
+     [("transporte", "Grúa desde la subasta", 210), ("taller", "Revisión", 260)],
+     1, 19_400 * E, {"consumidor": True, "garantia_meses": 24, "garantia_pactada": True}, 4_000, None),
+]
+
+
+def _ventas(conn: sqlite3.Connection, ahora: datetime, clientes: list[int], oficina: int) -> None:
+    n = len(STOCK)
+    # Las facturas de una serie van por orden de fecha: se emiten de la más antigua a la más reciente.
+    for k, (dias, coche, compra, gastos, hace, precio, trato, cobrado, entregado) in enumerate(VENDIDOS, 1):
+        cid = dar_de_alta(conn, n + k, dias, coche, compra, precio, "a_la_venta", gastos, (), oficina, ahora)
+        dia = (ahora - timedelta(days=hace)).replace(hour=11, minute=20)
+        cl = clientes[3 + k]
+        venta_coches.vender(conn, cid, {
+            "cliente_id": cl, "precio_cent": precio, **trato,
+            "destinatario": {"nif": "00000000T", "direccion": f"Calle Inventada {k}, 00000 Ejemplo"}}, oficina,
+            momento=dia)
+        venta_coches.cobrar(conn, cid, "financiera" if k == 1 else "transferencia", cobrado * E, oficina, momento=dia)
+        if entregado is not None:
+            venta_coches.entregar(conn, cid, {"fecha": (ahora.date() - timedelta(days=entregado)).isoformat(),
+                                              "km": coche["km"] + 12, "defectos_aceptados": True}, oficina, ahora)
+        if k == 1:
+            venta_coches.abrir_garantia(conn, cid, "Testigo del motor encendido",
+                                        (ahora.date() - timedelta(days=2)).isoformat(), oficina, ahora)
+    # Uno del stock, apartado con señal hasta dentro de unos días.
+    venta_coches.reservar(conn, 3, {
+        "cliente_id": clientes[8], "precio_cent": 7_490 * E, "senal_cent": 300 * E, "forma": "tarjeta",
+        "hasta": (ahora.date() + timedelta(days=4)).isoformat(),
+        "condiciones": "Se devuelve si el coche no pasa la revisión (condición inventada)."},
+        oficina, momento=(ahora - timedelta(days=1)).replace(hour=17, minute=45))
 
 
 def _agenda(conn: sqlite3.Connection, ahora: datetime, clientes: list[int]) -> None:

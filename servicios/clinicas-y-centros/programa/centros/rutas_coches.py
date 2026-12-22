@@ -8,13 +8,14 @@ Permisos (se comprueban aquí, no en la pantalla):
 """
 
 # Sin `from __future__ import annotations`: FastAPI necesita las anotaciones de verdad (`Ses` y `Conn` son locales).
+from datetime import date
 from typing import Any
 
 from fastapi import FastAPI
-from fastapi.responses import Response
+from fastapi.responses import PlainTextResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import coches, mesa_coches
+from . import clientes, coches, mesa_coches, venta_coches
 from . import coches_cuentas as cuentas
 from .db import transaccion
 from .errores import DatoNoValido
@@ -22,7 +23,8 @@ from .errores import DatoNoValido
 _CENT = 10_000_000_000
 TABLAS = {"estados": coches.ESTADOS, "combustibles": coches.COMBUSTIBLES, "cambios": coches.CAMBIOS,
           "canales": coches.CANALES, "tributaciones": cuentas.TRIBUTACION, "tipos_gasto": coches.GASTOS,
-          "tipos_documento": coches.DOCUMENTOS, "estados_lote": mesa_coches.ESTADOS}
+          "tipos_documento": coches.DOCUMENTOS, "estados_lote": mesa_coches.ESTADOS,
+          "formas_coche": venta_coches.FORMAS, "regimenes": cuentas.REGIMENES}
 
 
 class _Entrada(BaseModel):
@@ -150,6 +152,81 @@ class DecisionLote(_Entrada):
     accion: str = Field(max_length=20)
     importe_cent: int | None = Field(default=None, ge=1, le=_CENT)
     motivo: str | None = Field(default=None, max_length=300)
+
+
+class SenalCoche(_Entrada):
+    cliente_id: int
+    precio_cent: int = Field(ge=1, le=_CENT)
+    senal_cent: int = Field(default=0, ge=0, le=_CENT)
+    forma: str | None = Field(default=None, max_length=20)
+    hasta: str = Field(max_length=10)
+    condiciones: str = Field(max_length=500)
+    nota: str | None = Field(default=None, max_length=200)
+    no_residente: bool = False
+
+
+class AnularSenal(_Entrada):
+    motivo: str = Field(max_length=300)
+    devolver_cent: int = Field(default=0, ge=0, le=_CENT)
+    forma: str | None = Field(default=None, max_length=20)
+
+
+class CompradorCoche(_Entrada):
+    nombre: str | None = Field(default=None, max_length=120)
+    nif: str | None = Field(default=None, max_length=20)
+    direccion: str | None = Field(default=None, max_length=200)
+
+
+class VentaCoche(_Entrada):
+    cliente_id: int
+    precio_cent: int = Field(ge=1, le=_CENT)
+    consumidor: bool
+    garantia_meses: int | None = Field(default=None, ge=0, le=60)
+    garantia_pactada: bool = False
+    regimen: str | None = Field(default=None, max_length=10)
+    motivo: str | None = Field(default=None, max_length=300)
+    destinatario: CompradorCoche | None = None
+
+
+class CobroCoche(_Entrada):
+    forma: str = Field(max_length=20)
+    importe_cent: int = Field(ge=1, le=_CENT)
+    nota: str | None = Field(default=None, max_length=200)
+    no_residente: bool = False
+
+
+class DevolucionCoche(_Entrada):
+    cliente_id: int
+    forma: str = Field(max_length=20)
+    importe_cent: int = Field(ge=1, le=_CENT)
+    nota: str | None = Field(default=None, max_length=200)
+
+
+class EntregaCoche(_Entrada):
+    fecha: str = Field(max_length=10)
+    km: int = Field(ge=0, le=3_000_000)
+    defectos_aceptados: bool = False
+    nota: str | None = Field(default=None, max_length=500)
+
+
+class AvisoGarantia(_Entrada):
+    aviso: str = Field(max_length=500)
+    recibido: str = Field(max_length=10)
+
+
+class CierreGarantia(_Entrada):
+    solucion: str = Field(max_length=500)
+    devuelto: str = Field(max_length=10)
+
+
+def _rango(desde: str, hasta: str) -> tuple[str, str]:
+    try:
+        d, a = date.fromisoformat(desde).isoformat(), date.fromisoformat(hasta).isoformat()
+    except ValueError:
+        raise DatoNoValido("Las fechas no son válidas (formato AAAA-MM-DD).") from None
+    if d > a:
+        raise DatoNoValido("La fecha de inicio va después de la de fin.")
+    return d, a
 
 
 def registrar(app: FastAPI, *, Ses: Any, Conn: Any, modulo, gestion, direccion, momento, carpeta) -> None:  # noqa: N803
@@ -342,3 +419,98 @@ def registrar(app: FastAPI, *, Ses: Any, Conn: Any, modulo, gestion, direccion, 
         with transaccion(conn):
             cid = mesa_coches.al_stock(conn, lote_id, d, compra, s.persona_id, momento())
         return _ficha(s, conn, cid)
+
+    # --- Venta (K3). La señal también la toma el comercial (sin rebajar el precio); facturar, cobrar y devolver, no ---
+
+    def _rastro(s, conn, cliente_id: int) -> None:
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+
+    @app.post("/api/coches/{coche_id}/reserva", status_code=201)
+    def reservar_coche(coche_id: int, datos: SenalCoche, s: Ses, conn: Conn):
+        modulo("coches")
+        with transaccion(conn):
+            venta_coches.reservar(conn, coche_id, datos.model_dump(), s.persona_id, puede_rebajar=es_gestion(s),
+                                  momento=momento())
+            _rastro(s, conn, datos.cliente_id)
+        return _ficha(s, conn, coche_id)
+
+    @app.post("/api/coches/{coche_id}/reserva/anular")
+    def anular_reserva_coche(coche_id: int, datos: AnularSenal, s: Ses, conn: Conn):
+        modulo("coches")
+        gestion(s)
+        with transaccion(conn):
+            venta_coches.anular_reserva(conn, coche_id, datos.motivo, s.persona_id, datos.devolver_cent, datos.forma,
+                                        momento())
+        return _ficha(s, conn, coche_id)
+
+    @app.post("/api/coches/{coche_id}/venta", status_code=201)
+    def vender_coche(coche_id: int, datos: VentaCoche, s: Ses, conn: Conn):
+        modulo("coches")
+        gestion(s)
+        with transaccion(conn):
+            fid = venta_coches.vender(conn, coche_id, datos.model_dump(), s.persona_id, es_dueno=s.rol == "admin",
+                                      momento=momento())
+            _rastro(s, conn, datos.cliente_id)
+        return {**_ficha(s, conn, coche_id), "factura_id": fid}
+
+    @app.post("/api/coches/{coche_id}/cobros", status_code=201)
+    def cobrar_coche(coche_id: int, datos: CobroCoche, s: Ses, conn: Conn):
+        modulo("coches")
+        gestion(s)
+        with transaccion(conn):
+            venta_coches.cobrar(conn, coche_id, datos.forma, datos.importe_cent, s.persona_id, datos.nota,
+                                datos.no_residente, momento())
+        return _ficha(s, conn, coche_id)
+
+    @app.post("/api/coches/{coche_id}/devoluciones", status_code=201)
+    def devolver_coche(coche_id: int, datos: DevolucionCoche, s: Ses, conn: Conn):
+        modulo("coches")
+        gestion(s)
+        with transaccion(conn):
+            venta_coches.devolver(conn, coche_id, datos.cliente_id, datos.forma, datos.importe_cent, s.persona_id,
+                                  datos.nota, momento())
+        return _ficha(s, conn, coche_id)
+
+    @app.post("/api/coches/{coche_id}/entrega", status_code=201)
+    def entregar_coche(coche_id: int, datos: EntregaCoche, s: Ses, conn: Conn):
+        """La entrega la hace muchas veces el comercial: también la apunta él."""
+        modulo("coches")
+        with transaccion(conn):
+            venta_coches.entregar(conn, coche_id, datos.model_dump(), s.persona_id, momento())
+        return _ficha(s, conn, coche_id)
+
+    @app.post("/api/coches/{coche_id}/garantia", status_code=201)
+    def abrir_garantia_coche(coche_id: int, datos: AvisoGarantia, s: Ses, conn: Conn):
+        modulo("coches")
+        with transaccion(conn):
+            venta_coches.abrir_garantia(conn, coche_id, datos.aviso, datos.recibido, s.persona_id, momento())
+        return _ficha(s, conn, coche_id)
+
+    @app.post("/api/coches/{coche_id}/garantia/cerrar")
+    def cerrar_garantia_coche(coche_id: int, datos: CierreGarantia, s: Ses, conn: Conn):
+        modulo("coches")
+        gestion(s)
+        with transaccion(conn):
+            venta_coches.cerrar_garantia(conn, coche_id, datos.solucion, datos.devuelto, momento())
+        return _ficha(s, conn, coche_id)
+
+    @app.get("/api/ventas-coches")
+    def ver_ventas_coches(s: Ses, conn: Conn, desde: str, hasta: str):
+        modulo("coches")
+        gestion(s)
+        d, a = _rango(desde, hasta)
+        return venta_coches.lista(conn, d, a, momento().date())
+
+    @app.get("/api/libro-rebu")
+    def ver_libro_rebu(s: Ses, conn: Conn, desde: str, hasta: str):
+        modulo("coches")
+        gestion(s)
+        return {"apuntes": venta_coches.libro_rebu(conn, *_rango(desde, hasta))}
+
+    @app.get("/api/libro-rebu.csv")
+    def bajar_libro_rebu(s: Ses, conn: Conn, desde: str, hasta: str):
+        modulo("coches")
+        gestion(s)
+        d, a = _rango(desde, hasta)
+        return PlainTextResponse("\ufeff" + venta_coches.libro_csv(conn, d, a), media_type="text/csv; charset=utf-8",
+                                 headers={"Content-Disposition": f'attachment; filename="libro-rebu-{d}-{a}.csv"'})

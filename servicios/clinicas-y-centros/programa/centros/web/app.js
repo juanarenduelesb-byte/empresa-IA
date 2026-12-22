@@ -82,10 +82,20 @@ function marcaPestanas() {
 }
 window.addEventListener("resize", () => requestAnimationFrame(marcaPestanas));
 
+// Un diálogo abierto tapa y deja inerte todo lo de fuera: el aviso (también «Falta la firma» o cualquier error) quedaba
+// debajo y no se veía. Mientras hay uno abierto, el aviso va dentro; al cerrarlo, vuelve a la página.
+function colocaAviso() {
+  const el = document.getElementById("aviso"), d = document.getElementById("dialogo");
+  const sitio = d.open ? d : document.body;
+  if (el.parentNode !== sitio) sitio.append(el);
+}
+document.getElementById("dialogo").addEventListener("close", colocaAviso);
+
 // Aviso abajo de la pantalla. Con `accion` ({ texto, fn }) lleva un botón, normalmente «Deshacer», y dura más.
 // `error`: true (rojo, falló algo), "atencion" (ámbar: se hizo, pero mira esto) o false.
 function avisa(texto, error = false, accion = null) {
   const el = document.getElementById("aviso");
+  colocaAviso();
   el.replaceChildren(h("span", {}, texto));
   if (accion) {
     el.append(h("button", { type: "button", class: "accion-aviso", onclick: async () => {
@@ -152,6 +162,7 @@ function abreDialogo(...nodos) {
   const d = document.getElementById("dialogo");
   document.getElementById("dialogo-cuerpo").replaceChildren(...limpia(nodos));
   if (!d.open) d.showModal();
+  colocaAviso();
 }
 function cierraDialogo() { document.getElementById("dialogo").close(); }
 function valor(form, nombre) { const el = form.elements[nombre]; return el ? el.value.trim() : ""; }
@@ -1329,17 +1340,19 @@ async function vistaCobrar(resumen) {
 
   const pintaPagos = () => {
     const t = total();
+    if (t >= LIMITE_EFECTIVO) for (const p of pagos) if (p.forma === "efectivo") p.forma = "tarjeta";
     if (!pagosTocados) pagos = [{ forma: pagos[0].forma, importe_cent: t }];
     const suma = pagos.reduce((s, p) => s + (p.importe_cent || 0), 0);
     pagosEl.replaceChildren(...limpia([
       ...(t > 0 ? pagos.map((p, i) => h("div", { class: "fila-pago" },
         pagos.length > 1
-          ? h("select", { class: "forma", "aria-label": "Forma de pago", onchange: (ev) => { p.forma = ev.target.value; } }, cat.formas_pago.map((f) => h("option", { value: f, selected: p.forma === f }, NOMBRE_FORMA[f] || f)))
-          : h("div", { class: "chips", role: "group", "aria-label": "Forma de pago" }, cat.formas_pago.map((f) => h("button", { type: "button", class: `chip${p.forma === f ? " activa" : ""}`, "aria-pressed": String(p.forma === f), onclick: () => { p.forma = f; pintaPagos(); } }, NOMBRE_FORMA[f] || f))),
+          ? h("select", { class: "forma", "aria-label": "Forma de pago", onchange: (ev) => { p.forma = ev.target.value; } }, cat.formas_pago.map((f) => h("option", { value: f, selected: p.forma === f, disabled: f === "efectivo" && t >= LIMITE_EFECTIVO }, NOMBRE_FORMA[f] || f)))
+          : h("div", { class: "chips", role: "group", "aria-label": "Forma de pago" }, cat.formas_pago.map((f) => h("button", { type: "button", class: `chip${p.forma === f ? " activa" : ""}`, "aria-pressed": String(p.forma === f), disabled: f === "efectivo" && t >= LIMITE_EFECTIVO, onclick: () => { p.forma = f; pintaPagos(); } }, NOMBRE_FORMA[f] || f))),
         pagos.length > 1 ? h("input", { class: "importe", inputmode: "decimal", value: ((p.importe_cent || 0) / 100).toFixed(2).replace(".", ","), "aria-label": "Importe", onchange: (ev) => { const c = aCent(ev.target.value); p.importe_cent = c >= 0 ? c : 0; pagosTocados = true; pintaPagos(); } }) : null,
         pagos.length > 1 ? h("button", { type: "button", class: "icono", "aria-label": "Quitar esta forma de pago", onclick: () => { pagos.splice(i, 1); if (pagos.length === 1) pagosTocados = false; pintaPagos(); } }, "×") : null)) : []),
+      t >= LIMITE_EFECTIVO ? h("p", { class: "tenue pequeno" }, "De 1.000 € o más no se cobra nada en efectivo (Ley 7/2012, art. 7.Uno).") : null,
       t > 0 ? h("div", { class: "pie-pagos" },
-        pagos.length < 3 ? h("button", { type: "button", class: "enlace", onclick: () => { pagosTocados = true; if (pagos.length === 1) pagos[0].importe_cent = Math.ceil(t / 2); const resto = Math.max(t - pagos.reduce((x, p) => x + (p.importe_cent || 0), 0), 0); pagos.push({ forma: cat.formas_pago.find((f) => !pagos.some((p) => p.forma === f)) || "efectivo", importe_cent: resto }); pintaPagos(); } }, "+ Repartir entre varias formas de pago") : null,
+        pagos.length < 3 ? h("button", { type: "button", class: "enlace", onclick: () => { pagosTocados = true; if (pagos.length === 1) pagos[0].importe_cent = Math.ceil(t / 2); const resto = Math.max(t - pagos.reduce((x, p) => x + (p.importe_cent || 0), 0), 0); pagos.push({ forma: cat.formas_pago.find((f) => !pagos.some((p) => p.forma === f) && (f !== "efectivo" || t < LIMITE_EFECTIVO)) || "tarjeta", importe_cent: resto }); pintaPagos(); } }, "+ Repartir entre varias formas de pago") : null,
         pagos.length > 1 ? h("span", { class: suma === t ? "cuadra" : "no-cuadra" }, suma === t ? "Cuadra" : suma < t ? `Faltan ${euros(t - suma)}` : `Sobran ${euros(suma - t)}`) : null)
         : estado.caja.length ? h("p", { class: "tenue pequeno" }, estado.caja.some((l) => l.bono_id) ? "Todo va con bono: no hay que cobrar dinero." : "Importe de 0,00 €: no hay que cobrar dinero.") : null]));
     cobrar.textContent = estado.docCaja === "ticket" ? (t > 0 ? `Cobrar ${euros(t)}` : "Cobrar") : (t > 0 ? `Cobrar ${euros(t)} y facturar` : "Cobrar y facturar");
@@ -4487,6 +4500,9 @@ function bloqueFactura(r, ordenId, recarga) {
 }
 
 // --- Taller (T13): cobro de la factura del taller. Entra en la caja del día; nunca más de lo que falta.
+// Ley 7/2012, art. 7.Uno: una operación de 1.000 € o más no admite efectivo, ni en parte. Lo comprueba el servidor
+// (limite_efectivo.py); aquí solo se deja de ofrecer.
+const LIMITE_EFECTIVO = 100000;
 const FORMAS_COBRO = [["efectivo", "Efectivo"], ["tarjeta", "Tarjeta"], ["bizum", "Bizum"], ["transferencia", "Transferencia"]];
 function cobroFacturaTaller(v, ordenId, recarga) {
   const cobrado = (v.cobros || []).map((c) => h("li", { class: "tenue pequeno" }, `${fecha(c.momento.slice(0, 10))} ${c.momento.slice(11, 16)} · ${euros(c.importe_cent)} ${FORMAS_COBRO.find((f) => f[0] === c.forma)[1].toLowerCase()} · ${c.persona}`));
@@ -4495,7 +4511,7 @@ function cobroFacturaTaller(v, ordenId, recarga) {
     : h("span", { class: "pastilla ok" }, h("span", { "aria-hidden": "true" }, "✓ "), "Cobrada");
   if (v.pendiente_cent <= 0 || !esGestion()) return h("div", { class: "cobro-factura" }, h("p", {}, estadoCobro), cobrado.length ? h("ul", {}, cobrado) : null);
   const importe = h("input", { inputmode: "decimal", value: (v.pendiente_cent / 100).toFixed(2).replace(".", ","), "aria-label": `Importe que se cobra de ${v.codigo}` });
-  const forma = h("select", { "aria-label": `Forma de pago de ${v.codigo}` }, FORMAS_COBRO.map(([k, t]) => h("option", { value: k }, t)));
+  const forma = h("select", { "aria-label": `Forma de pago de ${v.codigo}` }, FORMAS_COBRO.filter(([k]) => k !== "efectivo" || v.total_cent < LIMITE_EFECTIVO).map(([k, t]) => h("option", { value: k }, t)));
   const cobrar = intenta(async () => {
     const cent = aCent(importe.value.trim());
     if (Number.isNaN(cent) || cent <= 0) { importe.focus(); throw new Error("Escribe cuánto se cobra."); }
@@ -8296,7 +8312,9 @@ function bloqueObrasCliente(c) {
 async function dialogoFichaObra(obraId, alCambiar) {
   const r = await api("GET", `/api/obras/${obraId}`);
   const mueve = (paso) => intenta(async () => {
-    const pideNota = ["parada", "anulada"].includes(paso.estado);
+    // Repaso 22/12: el cliente aún puede desistir y no pidió que se empezara antes: se escribe cómo lo ha pedido.
+    const antes = paso.estado === "en_obra" && !!r.esperar_hasta;
+    const pideNota = antes || ["parada", "anulada"].includes(paso.estado);
     if (!pideNota && !await confirma(`¿Pasar la obra a «${paso.texto.toLowerCase()}»?`, [paso.estado === "en_obra" && !r.inicio ? "El inicio de la obra será hoy." : paso.estado === "terminada" ? "El fin real será hoy." : "Queda en la historia de la obra con tu nombre."], paso.texto)) return;
     if (pideNota) return dialogoNotaObra(r, paso, alCambiar);
     await api("POST", `/api/obras/${obraId}/estado`, { estado: paso.estado });
@@ -8313,7 +8331,7 @@ async function dialogoFichaObra(obraId, alCambiar) {
       [h("dt", {}, "Cliente"), h("dd", {}, r.cliente, r.telefono ? ` · ${tel(r.telefono)}` : "")],  // R11 (F10)
       [h("dt", {}, "Tipo"), h("dd", {}, r.tipo_texto)],
       r.es_vivienda ? [h("dt", {}, "Vivienda terminada"), h("dd", {}, r.vivienda_terminada ? (r.vivienda_terminada.length === 4 ? `En ${r.vivienda_terminada}` : `El ${fecha(r.vivienda_terminada)}`) : h("span", { class: "tenue" }, "Sin apuntar"))] : null,
-      [h("dt", {}, "Fechas"), h("dd", {}, fechasObra(r))],
+      [h("dt", {}, "Fechas"), h("dd", {}, fechasObra(r), r.esperar_hasta ? [" ", h("span", { class: "pastilla aviso", title: "El cliente puede desistir hasta ese día y al firmar no pidió que se empezara antes (RDLeg 1/2007, art. 99.3)" }, `No empieces hasta después del ${fecha(r.esperar_hasta)}`)] : null)],
       [h("dt", {}, "Jefe de obra"), h("dd", {}, r.jefe || h("span", { class: "tenue" }, "Sin asignar"))],
       r.notas ? [h("dt", {}, "Notas"), h("dd", {}, r.notas)] : null),
     esGestion() ? h("section", { class: "caja-iva" }, h("h3", {}, "Para el IVA"),
@@ -8338,10 +8356,12 @@ async function dialogoFichaObra(obraId, alCambiar) {
 }
 
 function dialogoNotaObra(r, paso, alCambiar) {
+  const antes = paso.estado === "en_obra";
   const form = h("form", {},
-    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, `${r.numero} · ${r.nombre}`), h("h2", {}, paso.estado === "parada" ? "Parar la obra" : "Anular la obra"))),
-    h("label", {}, "¿Por qué? (se queda en la historia de la obra)", h("input", { name: "nota", required: true, maxlength: 300, placeholder: paso.estado === "parada" ? "Por ejemplo: esperando material" : "Por ejemplo: el cliente no sigue adelante" })),
-    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoFichaObra(r.id, alCambiar) }, "Volver"), h("button", { type: "submit", class: paso.estado === "anulada" ? "peligro" : null }, paso.estado === "parada" ? "Parar" : "Anular")));
+    h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, `${r.numero} · ${r.nombre}`), h("h2", {}, antes ? "Empezar antes de que acabe su plazo" : paso.estado === "parada" ? "Parar la obra" : "Anular la obra"))),
+    antes ? h("p", { class: "alerta" }, `El cliente puede echarse atrás hasta el ${fecha(r.esperar_hasta)} y al firmar no pidió que se empezara antes. Si desiste, no paga lo hecho (RDLeg 1/2007, arts. 99.3 y 108.5.a). Empieza solo si te lo ha pedido por escrito.`) : null,
+    h("label", {}, antes ? "¿Cómo lo ha pedido? (se queda en la historia de la obra)" : "¿Por qué? (se queda en la historia de la obra)", h("input", { name: "nota", required: true, maxlength: 300, placeholder: antes ? "Por ejemplo: correo del 22/12 pidiendo empezar ya" : paso.estado === "parada" ? "Por ejemplo: esperando material" : "Por ejemplo: el cliente no sigue adelante" })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoFichaObra(r.id, alCambiar) }, "Volver"), h("button", { type: "submit", class: paso.estado === "anulada" ? "peligro" : null }, antes ? "Empezar" : paso.estado === "parada" ? "Parar" : "Anular")));
   form.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
     await api("POST", `/api/obras/${r.id}/estado`, { estado: paso.estado, nota: valor(form, "nota") });
@@ -8576,6 +8596,13 @@ function pintaPresupuestoObra(obraId, v, alCambiar) {
   const tipo = h("select", { name: "tipo_iva_bp", "aria-label": "Tipo de IVA" }, Object.entries(v.tipos_iva).map(([k, t]) => h("option", { value: k, selected: Number(k) === iva.propuesto_bp }, `${t}${Number(k) === iva.propuesto_bp ? " (propuesto)" : ""}`)));
   const motivo = h("label", { hidden: true }, "Por qué otro tipo que el propuesto (sale en el presupuesto)", h("input", { name: "motivo_iva", maxlength: 300, placeholder: "Por ejemplo: contrato con el promotor (art. 91.Uno.3)" }));
   const validez = h("input", { name: "validez", inputmode: "numeric", value: String(v.validez_dias), class: "corto", "aria-label": "Validez en días" });
+  const unSolo = Object.keys(v.contratos).length === 1;
+  const contrato = h("select", { name: "contrato" }, unSolo ? null : h("option", { value: "" }, "Elige…"), Object.entries(v.contratos).map(([k, t]) => h("option", { value: k }, t)));
+  const plazo = h("p", { class: "tenue pequeno" });
+  const ponPlazo = () => {
+    plazo.textContent = { fuera: "El documento le cuenta que tiene 14 días para echarse atrás y lleva el formulario (RDLeg 1/2007, arts. 97, 99 y 102).", visita: "El documento le cuenta que tiene 30 días para echarse atrás y lleva el formulario (RDLeg 1/2007, art. 102.1).", urgente: "Sobre lo urgente no puede desistir; sobre lo que se añada, sí: el documento se lo dice (RDLeg 1/2007, art. 103.h).", sustancial: "Sin derecho a desistir solo si la obra transforma de forma sustancial el edificio (RDLeg 1/2007, art. 93.f). Un baño o una cocina no lo parecen: pregúntalo a tu abogado." }[contrato.value] || "";
+  };
+  contrato.addEventListener("change", ponPlazo); ponPlazo();
   const totales = h("p", { class: "total-presupuesto-obra" });
   const ponTotal = () => {
     const bp = Number(tipo.value), cuota = Math.round(v.base_cent * bp / 10000);
@@ -8589,9 +8616,10 @@ function pintaPresupuestoObra(obraId, v, alCambiar) {
     const bp = Number(tipo.value);
     const m = motivo.querySelector("input").value.trim();
     if (bp !== iva.propuesto_bp && m.length < 5) throw new Error(`La propuesta es el ${v.tipos_iva[iva.propuesto_bp]}: escribe por qué eliges el ${v.tipos_iva[bp]}.`);
+    if (!contrato.value) { contrato.focus(); throw new Error("Di quién contrata y dónde firma: decide si puede echarse atrás."); }
     const previo = v.presupuestos.find((p) => p.estado === "presentado");
     if (!await confirma("¿Presentar el presupuesto?", [`Recibe número y vale ${d} días. Total con IVA: ${euros(v.base_cent + Math.round(v.base_cent * bp / 10000))}.`, "Lo presentado ya no cambia: si hay que cambiar algo, se presenta otro.", previo ? `Sustituye al ${previo.numero}, que queda sin efecto.` : "Después lo imprimes o lo firma el cliente en la tablet."], "Presentar")) return pintaPresupuestoObra(obraId, v, alCambiar);
-    const r = await api("POST", `/api/obras/${obraId}/presupuestos`, { tipo_iva_bp: bp, validez_dias: d, motivo_iva: bp === iva.propuesto_bp ? null : m });
+    const r = await api("POST", `/api/obras/${obraId}/presupuestos`, { tipo_iva_bp: bp, validez_dias: d, motivo_iva: bp === iva.propuesto_bp ? null : m, contrato: contrato.value });
     if (alCambiar) alCambiar();
     avisa(`Presupuesto ${r.documento.numero} presentado.`);
     verPresupuestoObra(r.documento, alCambiar);
@@ -8615,7 +8643,8 @@ function pintaPresupuestoObra(obraId, v, alCambiar) {
       h("ul", { class: "requisitos-iva" }, iva.requisitos.map((q) => h("li", {}, h("span", { class: `pastilla ${ESTADO_REQUISITO[q.estado][0]}` }, ESTADO_REQUISITO[q.estado][1]), " ", q.texto))),
       h("p", { class: "tenue pequeno" }, `Propuesta: ${v.tipos_iva[iva.propuesto_bp]}. El IVA de cada factura se vuelve a comprobar al certificar; lo confirma tu asesor fiscal (Ley 37/1992, art. 91.Uno.2.10.º y 90.Uno).`)) : null,
     ed && v.capitulos.length ? h("section", { class: "seccion-dialogo" }, h("h3", {}, "Presentar"),
-      h("div", { class: "fila" }, h("label", {}, "IVA", tipo), h("label", {}, "Validez (días)", validez)), motivo, totales,
+      h("div", { class: "fila" }, h("label", {}, "IVA", tipo), h("label", {}, "Validez (días)", validez)), motivo,
+      h("label", {}, "Quién contrata y dónde firma", contrato), plazo, totales,
       h("p", { class: "tenue pequeno" }, "Ninguna norma leída fija la validez de un presupuesto de obra: la decides tú."),
       h("div", { class: "acciones" }, h("button", { type: "button", disabled: !!v.faltan.length, onclick: presentar }, "Presentar presupuesto"))) : null,
     h("section", { class: "seccion-dialogo" }, h("h3", {}, "Presentados"), lista),
@@ -8765,7 +8794,9 @@ function verPresupuestoObra(doc, alCambiar) {
     doc.tipo_iva_bp === 1000 ? h("p", { class: "nota-factura" }, "IVA del 10 % (Ley 37/1992, art. 91.Uno.2.10.º): exige pagar con tarjeta, transferencia, cheque nominativo o ingreso en cuenta.") : null,
     h("p", { class: "nota-factura" }, "Las mediciones son las previstas. Se factura lo que se ejecuta de cada partida, al precio de este presupuesto, en certificaciones con su factura. El IVA de cada factura es el que corresponda según la ley el día que se emite."),
     h("p", { class: "nota-factura" }, `Presentado por ${doc.presentado_por}. Huella del documento: ${doc.documento_sha256.slice(0, 16)}…`),
-    firma),
+    firma,
+    doc.estado === "aceptado" && doc.desistir_hasta ? h("p", { class: "nota-factura" }, doc.empezar_antes ? `Puede desistir hasta el ${fecha(doc.desistir_hasta)}. Pidió que la obra empezara antes: si desiste, paga la parte hecha.` : `Puede desistir hasta el ${fecha(doc.desistir_hasta)}. No pidió que la obra empezara antes.`) : null,
+    doc.desistimiento.length ? h("section", { class: "desistimiento-doc" }, doc.desistimiento.map((x, i) => h("p", { class: i === 0 || x.startsWith("MODELO") ? "titulo-desistimiento" : null }, x))) : null),
   h("div", { class: "acciones no-imprimir" }, acciones));
 }
 
@@ -8780,6 +8811,7 @@ function dialogoAceptarObra(doc, alCambiar) {
   const zona = lienzoFirma();
   const nombre = h("input", { name: "firmante", required: true, maxlength: 120, value: doc.cliente_nombre, autocomplete: "off" });
   const autorizado = h("input", { type: "checkbox" });
+  const empieza = h("input", { type: "radio", name: "empezar" }), espera = h("input", { type: "radio", name: "empezar" });
   abreDialogo(h("div", { class: "dialogo-plan" },
     h("h2", {}, `Aceptar el presupuesto ${doc.numero}`),
     h("p", { class: "tenue" }, "El cliente marca los capítulos que acepta. Lo que no marque no se hace."),
@@ -8789,6 +8821,10 @@ function dialogoAceptarObra(doc, alCambiar) {
     h("p", { class: "total-aceptar" }, "Acepta ", total, ` con IVA, de ${euros(doc.total_cent)} presupuestados`),
     h("label", {}, "Quién firma", nombre),
     h("label", { class: "casilla" }, autorizado, "Firma en nombre del cliente (persona autorizada)"),
+    doc.desistir_hasta ? h("fieldset", { class: "pregunta-empezar" }, h("legend", {}, "¿Quiere que la obra empiece ya?"),
+      h("p", { class: "tenue pequeno" }, `Si contrata hoy, puede echarse atrás hasta el ${fecha(doc.desistir_hasta)}. Para empezar antes tiene que pedirlo él: queda escrito en lo que firma (RDLeg 1/2007, art. 99.3).`),
+      h("label", { class: "casilla" }, empieza, "Sí, pide que se empiece antes y sabe que al terminar pierde ese derecho"),
+      h("label", { class: "casilla" }, espera, "No, se espera")) : null,
     zona,
     h("p", { class: "tenue pequeno" }, `Al guardar se apuntan la fecha, la hora y quién lo recoge (${estado.yo.nombre}). La obra pasa a «aceptada».`),
     h("div", { class: "acciones" },
@@ -8797,9 +8833,10 @@ function dialogoAceptarObra(doc, alCambiar) {
       h("button", { type: "button", onclick: intenta(async () => {
         if (!marcados.size) throw new Error("Marca al menos un capítulo. Si no acepta ninguno, vuelve y pulsa «No lo acepta».");
         if (!nombre.value.trim()) throw new Error("Escribe quién firma.");
+        if (doc.desistir_hasta && !empieza.checked && !espera.checked) throw new Error("Pregúntale si quiere que la obra empiece ya o se espera.");
         if (zona.lienzo.trazos < 5) throw new Error("Falta la firma.");
         const todos = marcados.size === doc.capitulos.length;
-        const r = await api("POST", `/api/presupuestos-obra/${doc.id}/aceptar`, { firma_png_base64: zona.lienzo.toDataURL("image/png"), firmante_nombre: nombre.value.trim(), autorizado: autorizado.checked, capitulos: todos ? null : [...marcados] });
+        const r = await api("POST", `/api/presupuestos-obra/${doc.id}/aceptar`, { empezar_antes: doc.desistir_hasta ? empieza.checked : null, firma_png_base64: zona.lienzo.toDataURL("image/png"), firmante_nombre: nombre.value.trim(), autorizado: autorizado.checked, capitulos: todos ? null : [...marcados] });
         if (alCambiar) alCambiar();
         avisa("Presupuesto aceptado y firmado. La obra está aceptada.");
         verPresupuestoObra(r.documento, alCambiar);
@@ -9000,6 +9037,7 @@ function dialogoCobroCertificacion(doc, alCambiar) {
   const form = h("form", {}, h("h2", {}, `Cobro de la factura ${doc.factura}`),
     h("p", { class: "tenue" }, `Faltan ${euros(doc.pendiente_cent)}. Entra en la caja de hoy.`),
     h("div", { class: "fila" }, h("label", {}, "Forma de pago", forma), h("label", {}, "Importe (€)", importe)),
+    doc.formas.efectivo ? null : h("p", { class: "tenue pequeno" }, "Sin efectivo: la obra es de 1.000 € o más y no se cobra en efectivo ni una parte (Ley 7/2012, art. 7.Uno)."),
     aviso, acepto,
     h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => verCertificacion(doc, alCambiar) }, "Volver"), h("button", { type: "submit" }, "Apuntar cobro")));
   form.addEventListener("submit", intenta(async (ev) => {

@@ -856,6 +856,7 @@ class PresupuestoObraNuevo(_Entrada):
     tipo_iva_bp: int
     validez_dias: int = Field(default=30, ge=1, le=365)
     motivo_iva: str | None = Field(default=None, max_length=300)
+    contrato: str | None = Field(default=None, max_length=20)  # quién contrata y dónde firma (RDLeg 1/2007)
 
 
 class CertificacionObra(_Entrada):
@@ -1004,6 +1005,7 @@ class AceptarPresupuestoObra(_Entrada):
     firmante_nombre: str = Field(max_length=120)
     autorizado: bool = False
     capitulos: list[int] | None = Field(default=None, max_length=99)  # aceptación por capítulos; sin lista, todo
+    empezar_antes: bool | None = None  # si puede desistir: ¿pide que se empiece antes? (RDLeg 1/2007, art. 99.3)
 
 
 class TrabajoNuevo(_Entrada):
@@ -4105,7 +4107,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         gestion(s)
         cliente_id = _obra_cliente(conn, obra_id)
         pid = presupuesto_obra.presentar(conn, obra_id, s.persona_id, datos.tipo_iva_bp, datos.validez_dias,
-                                         datos.motivo_iva, momento=datetime.fromisoformat(_ahora()))
+                                         datos.motivo_iva, momento=datetime.fromisoformat(_ahora()),
+                                         contrato=datos.contrato)
         clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return {"id": pid, "documento": presupuesto_obra.documento(conn, pid, _hoy()),
                 **_vista_presupuesto_obra(conn, obra_id)}
@@ -4116,7 +4119,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         gestion(s)
         obra_id = presupuesto_obra.obra_de_presupuesto(conn, presupuesto_id)
         presupuesto_obra.aceptar(conn, presupuesto_id, s.persona_id, datos.firma_png_base64, datos.firmante_nombre,
-                                 datos.autorizado, datos.capitulos, momento=datetime.fromisoformat(_ahora()))
+                                 datos.autorizado, datos.capitulos, momento=datetime.fromisoformat(_ahora()),
+                                 empezar_antes=datos.empezar_antes)
         clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
         return {"documento": presupuesto_obra.documento(conn, presupuesto_id, _hoy()),
                 **_vista_presupuesto_obra(conn, obra_id)}

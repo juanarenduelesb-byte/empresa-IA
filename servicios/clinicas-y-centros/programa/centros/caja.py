@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
 
-from . import bonos
+from . import bonos, limite_efectivo
 from .agenda import a_fecha
 from .db import transaccion
 from .errores import CajaCerrada, DatoNoValido, NoEncontrado, SinStock
@@ -213,6 +213,7 @@ def cobrar(
         pagado = sum(p.importe_cent for p in pagos)
         if pagado != total:
             raise DatoNoValido(f"Los pagos suman {pagado / 100:.2f} € y el total es {total / 100:.2f} €.")
+        limite_efectivo.comprobar(pagos, total, "Este ticket")
 
         numero = _siguiente_numero(conn, instante.year)
         ticket_id = conn.execute(

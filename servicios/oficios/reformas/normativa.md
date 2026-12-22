@@ -11,6 +11,7 @@ Copia literal de lo que el programa de Reformas tiene que cumplir al facturar. L
 - **No comprobado:** si el Congreso ha convalidado el Real Decreto-ley 29/2026. El texto consolidado de la Ley del IVA a 25/11/2026 lo da por vigente; un real decreto-ley no convalidado en 30 días se deroga (art. 86.2 de la Constitución, no leído en esta tanda). **Lo confirma el asesor fiscal antes de vender.**
 - **No leído:** la consulta vinculante de la DGT sobre qué es «renovación y reparación» y qué son «materiales»; el art. 7 del Reglamento de facturación (contenido de la simplificada); la Ley 38/1999 de Ordenación de la Edificación y el Código Técnico; el formato FIEBDC-3 (BC3). Nada de eso está en el programa.
 - **Leídos el 16/12/2026 (tanda reformas de las 23:58, R7)**, texto consolidado del BOE descargado desde la terminal: **Ley 32/2006**, de 18 de octubre, reguladora de la subcontratación en el sector de la construcción, [BOE-A-2006-18205](https://www.boe.es/buscar/act.php?id=BOE-A-2006-18205), «Última actualización publicada el 30/12/2021», **arts. 2, 3, 4, 5, 7 y 8** (el 6 leído, no copiado: crea el REA); **Real Decreto 1109/2007**, de 24 de agosto, que la desarrolla, [BOE-A-2007-15766](https://www.boe.es/buscar/act.php?id=BOE-A-2007-15766), «Última actualización, publicada el 23/03/2010», **arts. 6.3 y 6.4, 13, 15 y 16** y disposición adicional segunda. No leídos: el anexo III (modelo del Libro de Subcontratación), los arts. 4, 5, 8 a 12 y 14 del RD 1109/2007 en detalle, el art. 42 del Estatuto de los Trabajadores y el RD 1627/1997 (seguridad y salud en obras). Preguntas para el abogado: pregunta 21 de `docs/21-trabajo-nocturno.md`.
+- **Leídos el 22/12/2026 (repaso, tanda de refuerzo de las 04:50)**, texto consolidado del BOE descargado desde la terminal: Real Decreto Legislativo 1/2007, [BOE-A-2007-20555](https://www.boe.es/buscar/act.php?id=BOE-A-2007-20555), «Última modificación: 25 de noviembre de 2026», **arts. 93.f y 108.4 y 5.a** (copiados abajo). Los arts. 92.2.a, 99, 102 a 104 y el anexo I están copiados en [Presupuestos](../../empresas-y-autonomos/presupuestos/normativa.md) y el límite del efectivo (Ley 7/2012, art. 7.Uno), en [Concesionario](../concesionario/normativa.md).
 - **Borrador sin revisión fiscal.** Las preguntas para el asesor están en `docs/21-trabajo-nocturno.md`, pregunta 19.
 
 ## Ley 37/1992, art. 90.Uno (tipo general)
@@ -283,3 +284,21 @@ Incluye la corrección de errores publicada en BOE núm. 219, de 12 de septiembr
 ```
 
 **Para el programa:** el 2 habla del cabeza de familia que contrata **directamente** autónomos para su vivienda, no de la empresa de reformas que subcontrata. Si eso exime a la empresa del Libro en una reforma de vivienda es parte de la pregunta 21; el programa no lo da por hecho.
+
+## RDLeg 1/2007, arts. 93.f y 108.4 y 5.a (derecho a desistir de una reforma)
+
+```text
+Artículo 93. Excepciones.
+La regulación establecida en este título no será de aplicación:
+[…]
+f) A los contratos para la construcción de edificios nuevos, la transformación sustancial de edificios existentes y el alquiler de alojamientos para su uso como vivienda.
+
+Artículo 108. […]
+4. Cuando un consumidor y usuario ejerza el derecho de desistimiento tras haber realizado una solicitud de conformidad con lo dispuesto en el artículo 98.8 o en el artículo 99.3, abonará al empresario un importe proporcional a la parte ya prestada del servicio en el momento en que haya informado al empresario del ejercicio del derecho de desistimiento, en relación con el objeto total del contrato. […]
+5. El consumidor o usuario no asumirá ningún coste por:
+a) La prestación de los servicios […] de forma total o parcial, durante el período de desistimiento, cuando:
+1.º El empresario no haya facilitado información con arreglo al artículo 97.1.j) o l); o
+2.º El consumidor o usuario no haya solicitado expresamente que la prestación del servicio se inicie durante el plazo de desistimiento con arreglo al artículo 98.8 y al artículo 99.3.
+```
+
+**Para el programa:** una reforma firmada en casa del cliente es un contrato fuera del establecimiento (art. 92.2.a). Si es un consumidor (también una comunidad de propietarios, art. 3.1), sin la información y sin su petición de empezar antes, la empresa puede quedarse **sin cobrar lo hecho**. Al presentar se dice quién contrata y dónde firma; el documento lleva la información y el formulario, y al firmar se pregunta si quiere que se empiece antes. **No comprobado (pregunta 21.d):** qué reforma es «transformación sustancial»; lo elige la empresa y el programa avisa de que un baño o una cocina no lo parecen.

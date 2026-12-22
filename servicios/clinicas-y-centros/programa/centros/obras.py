@@ -235,11 +235,30 @@ def cambiar(conn: sqlite3.Connection, obra_id: int, datos: dict, hoy: date | Non
     datos = {k: v for k, v in datos.items() if k not in ("estado", "numero", "cliente_id")}
     if "fin_real" in datos and actual["estado"] != "terminada":
         raise DatoNoValido("El fin real se apunta al terminar la obra.")
-    limpio = _limpiar(conn, datos, hoy or date.today(), actual)
+    hoy = hoy or date.today()
+    limpio = _limpiar(conn, datos, hoy, actual)
     if not limpio:
         return
+    if "inicio" in limpio and limpio["inicio"] != actual["inicio"]:
+        _comprobar_inicio(conn, actual, limpio["inicio"], hoy)
     conn.execute(f"UPDATE obra SET {', '.join(f'{k} = ?' for k in limpio)} WHERE id = ?",  # noqa: S608
                  (*limpio.values(), obra_id))
+
+
+def _comprobar_inicio(conn: sqlite3.Connection, o: sqlite3.Row, inicio: str | None, hoy: date) -> None:
+    """El inicio decide los dos años del 10 % (art. 91.Uno.2.10.º b) y desde cuándo se certifica: con la obra empezada
+    no se borra, no es futuro y no puede quedar después de lo que ya está hecho y apuntado."""
+    if o["estado"] not in ("en_obra", "parada", "terminada"):
+        return
+    if not inicio or inicio > hoy.isoformat():
+        raise DatoNoValido("La obra ya ha empezado: su inicio no puede quedar vacío ni ser futuro.")
+    primero = conn.execute(
+        "SELECT MIN(dia) FROM (SELECT MIN(fecha) AS dia FROM obra_parte WHERE obra_id = ? AND estado != 'anulado'"
+        " UNION ALL SELECT MIN(c.periodo_hasta) FROM obra_certificacion c WHERE c.obra_id = ? AND NOT EXISTS"
+        " (SELECT 1 FROM factura r WHERE r.rectifica_id = c.factura_id))", (o["id"], o["id"])).fetchone()[0]
+    if primero and inicio > primero:
+        raise DatoNoValido(f"La obra tiene un parte o una certificación del {primero[8:10]}/{primero[5:7]}/"
+                           f"{primero[:4]}: no pudo empezar después.")
 
 
 def pasos(estado: str, rol: str) -> list[str]:
@@ -269,6 +288,13 @@ def cambiar_estado(conn: sqlite3.Connection, obra_id: int, hasta: str, persona_i
     dia = _fecha(fecha, "del cambio") or hoy.isoformat()
     if dia > hoy.isoformat():
         raise DatoNoValido("La fecha del cambio no puede ser futura.")
+    if hasta == "en_obra" and o["estado"] == "aceptada" and not nota:
+        from .presupuesto_obra import esperar_hasta  # usa este módulo: se importa aquí para no hacer un ciclo
+        fin = esperar_hasta(conn, obra_id)
+        if fin and dia <= fin:
+            raise DatoNoValido(f"El cliente puede desistir hasta el {fin[8:10]}/{fin[5:7]}/{fin[:4]} y al firmar no"
+                               " pidió que la obra empezara antes: si desiste, no paga lo hecho (RDLeg 1/2007, arts."
+                               " 99.3 y 108.5.a). Espera a ese día o escribe en la nota cómo lo ha pedido por escrito.")
     cambios: dict = {}
     if hasta == "en_obra" and not o["inicio"]:
         cambios["inicio"] = dia
@@ -344,6 +370,9 @@ def ficha(conn: sqlite3.Connection, obra_id: int, rol: str, hoy: date | None = N
         " JOIN persona p ON p.id = e.persona_id WHERE e.obra_id = ? ORDER BY e.id", (obra_id,))]
     for h in d["historia"]:
         h["desde_texto"], h["hasta_texto"] = ESTADOS[h["desde"]], ESTADOS[h["hasta"]]
+    from .presupuesto_obra import esperar_hasta  # usa este módulo: se importa aquí para no hacer un ciclo
+    espera = esperar_hasta(conn, obra_id) if d["estado"] == "aceptada" else None
+    d["esperar_hasta"] = espera if espera and espera >= hoy.isoformat() else None
     d["pasos"] = [{"estado": p, "texto": ESTADOS[p]} for p in pasos(d["estado"], rol)]
     return d
 

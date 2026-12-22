@@ -51,7 +51,15 @@ import json
 import sqlite3
 from datetime import datetime
 
-from . import caja, facturacion, garantia_taller, mecanico_taller, ocultas_taller, siniestro_taller
+from . import (
+    caja,
+    facturacion,
+    garantia_taller,
+    limite_efectivo,
+    mecanico_taller,
+    ocultas_taller,
+    siniestro_taller,
+)
 from . import presupuesto_taller as pt
 from .consentimientos import AVISO_BORRADOR, huella, leer_firma
 from .db import transaccion
@@ -699,6 +707,13 @@ def cobrar(conn: sqlite3.Connection, factura_id: int, persona_id: int, pagos: li
             raise DatoNoValido(f"La factura {codigo} ya está cobrada.")
         if total > falta:
             raise DatoNoValido(f"De la factura {codigo} faltan {_euros(falta)}: no se cobra más.")
+        # Lo facturado al mismo destinatario por la orden es una sola operación, aunque vaya en dos facturas.
+        operacion = conn.execute(
+            "SELECT IFNULL(SUM(f.total_cent), 0) FROM factura f JOIN orden_factura x ON x.factura_id = f.id"
+            " JOIN orden_factura y ON y.orden_id = x.orden_id JOIN factura g ON g.id = y.factura_id"
+            " WHERE g.id = ? AND f.cliente_id IS g.cliente_id AND f.destinatario_nif IS g.destinatario_nif"
+            " AND NOT EXISTS (SELECT 1 FROM factura r WHERE r.rectifica_id = f.id)", (factura_id,)).fetchone()[0]
+        limite_efectivo.comprobar(pagos, operacion, "Lo facturado de esta orden")
         return [conn.execute("INSERT INTO factura_cobro (factura_id, forma, importe_cent, persona_id, momento, nota)"
                              " VALUES (?, ?, ?, ?, ?, ?)", (factura_id, p.forma, p.importe_cent, persona_id,
                                                            momento.isoformat(timespec="seconds"), nota)).lastrowid

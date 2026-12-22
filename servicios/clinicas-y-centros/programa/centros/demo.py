@@ -1041,6 +1041,8 @@ def _demo_certificaciones(conn: sqlite3.Connection, ahora: datetime, oficina: in
                                                  o["cliente_id"]))
         dia = hoy - timedelta(days=dias)
         momento = datetime.combine(dia, datetime.min.time()).replace(hour=18)
+        if o["fin_real"]:  # la factura sale después, pero el periodo llega hasta que terminó la obra
+            dia = min(dia, date.fromisoformat(o["fin_real"]))
         previa = co.calcular(conn, o["id"], dia, None, dia)
         origen = {}
         for ln in previa["lineas"]:
@@ -1060,6 +1062,7 @@ def _demo_presupuesto_obra(conn: sqlite3.Connection, oid: int, nombre: str, ofic
                            aceptar: bool, rechazar: bool) -> None:
     """R2: el presupuesto de la obra desde el banco, presentado al día siguiente del alta con el IVA propuesto y,
     según la obra, aceptado con la firma del cliente a los cinco días (la cocina, sin la pintura) o rechazado."""
+    from . import obras
     from . import presupuesto_obra as po
 
     def mil(x):
@@ -1075,7 +1078,10 @@ def _demo_presupuesto_obra(conn: sqlite3.Connection, oid: int, nombre: str, ofic
             po.anadir_linea(conn, oid, partida_id=partida, cantidad_mil=mil(cantidad), momento=alta)
     presentado = alta + timedelta(days=1)
     propuesto = po.ver(conn, oid, presentado.date())["iva"]["propuesto_bp"]
-    pid = po.presentar(conn, oid, oficina, propuesto, momento=presentado)
+    # Quién contrata y dónde firma (repaso del 22/12): las viviendas, en su casa y pidiendo que se empiece ya.
+    tipo = conn.execute("SELECT tipo FROM obra WHERE id = ?", (oid,)).fetchone()[0]
+    contrato = "fuera" if tipo in obras.VIVIENDAS else "empresa"
+    pid = po.presentar(conn, oid, oficina, propuesto, momento=presentado, contrato=contrato)
     cliente = conn.execute("SELECT c.nombre || ' ' || IFNULL(c.apellidos, '') FROM obra o JOIN cliente c"
                            " ON c.id = o.cliente_id WHERE o.id = ?", (oid,)).fetchone()[0].strip()
     decide = datetime.combine(alta.date() + timedelta(days=5), datetime.min.time()).replace(hour=10)
@@ -1083,7 +1089,8 @@ def _demo_presupuesto_obra(conn: sqlite3.Connection, oid: int, nombre: str, ofic
         caps = None
         if nombre == "Reforma de cocina":  # acepta todo menos la pintura
             caps = [c["numero"] for c in po.capitulos_de(conn, pid) if c["nombre"] != "Pintura"]
-        po.aceptar(conn, pid, oficina, _b64(firma_demo(oid)), cliente, capitulos=caps, momento=decide)
+        po.aceptar(conn, pid, oficina, _b64(firma_demo(oid)), cliente, capitulos=caps, momento=decide,
+                   empezar_antes=True if contrato == "fuera" else None)
     elif rechazar:
         po.rechazar(conn, pid, oficina, "Le parece caro", momento=decide)
 

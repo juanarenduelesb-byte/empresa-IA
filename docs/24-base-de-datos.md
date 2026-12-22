@@ -90,6 +90,7 @@ Rutas en `src/varios/api/oficina.py`; pruebas en `tests/db/test_api_oficina.py` 
 | `GET /encargos/{id}/extracciones` | Hechos extraídos y lo que no consta (Q3) | Solo lectura; otro cliente recibe 404 |
 | `GET /encargos/{id}/expediente` · `POST /encargos/{id}/revision` | Propuesta de las reglas y revisión del tramitador: acepta, corrige o devuelve (Q4) | Solo una persona revisa; quien revisa no aprueba la apertura; sin confirmar lo que el mensaje no dice, no se acepta |
 | `GET /libro-siniestros` · `POST /libro-siniestros/{id}` | Libro de siniestros del cliente; liquidación y reclamación, con motivo (Q5) | Solo una persona lo cambia |
+| `GET /siniestros` · `GET /siniestros/{id}` · `POST /siniestros/avanzar` | La bandeja del siniestro (Q7): lista, detalle entero y hacer lo que toca sin una persona | `avanzar` responde 404 salvo con `VARIOS_SINIESTROS_SIMULADOS=1` en local; lo pide una persona y lo hace el agente, que no revisa ni aprueba |
 | `GET /pendientes` | Lo que no avanza sin una persona: encargos que esperan, aprobaciones de capacidad, pasos humanos que tocan, tareas y planes parados (Q2) | Solo lo del cliente del token |
 | `GET /encargos/{id}/decisiones` | Las decisiones del CEO sobre el encargo, en orden (Q0) | Solo lectura; otro cliente recibe 404. De EN_CLASIFICACION un agente solo sale con la decisión guardada |
 | `GET /definiciones/tarea` | Transiciones de la tarea, para que la oficina no copie la tabla | — |

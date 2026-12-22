@@ -1,68 +1,47 @@
 ---
 tipo: "mapa"
 comunidad: 11
-miembros: 46
-cohesion: 0.13
+miembros: 27
+cohesion: 0.2
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 11 · processes/catalog · Experto en sanidad privada y Arquitecto de procesos
+# Comunidad 11 · knowledge/plantillas · Calidad y riesgo y Matriz de aprobaciones · BORRADOR
 
-46 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
+27 nodos agrupados por el algoritmo de Louvain. Cohesión 0.2.
 
 ## Documentos
 
-- [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
-- [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
-- [[knowledge/agentes/proj|Arquitecto de procesos]]
-- [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
-- [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
-- [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
-- [[processes/catalog/P33-diseno-y-validacion-to-be|P33 · Diseño y validación TO-BE]]
-- [[precedents/README|Biblioteca de precedentes]]
-- [[processes/catalog/P32-descubrimiento-de-procesos|P32 · Descubrimiento de procesos]]
-- [[knowledge/agentes/kpi|Métricas]]
-- [[processes/catalog/P38-gestion-de-despliegue-por-cliente|P38 · Gestión de despliegue por cliente]]
-- [[knowledge/sectores/priorizacion|Priorización de sectores]]
-- [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
-- [[processes/catalog/P37-medicion-de-rendimiento-y-valor|P37 · Medición de rendimiento y valor]]
-- [[knowledge/procesos/metricas|Especialista en métricas]]
-- [[processes/catalog/P31-calificacion-de-oportunidad|P31 · Calificación de oportunidad]]
-- [[processes/catalog/P34-gestion-de-definiciones-de-proceso|P34 · Gestión de definiciones de proceso]]
-- [[knowledge/sectores/README|Sectores]]
-- [[processes/catalog/P35-gestion-de-instancias-y-excepciones|P35 · Gestión de instancias y excepciones]]
-- [[processes/templates/proceso-cliente|<sector> · <proceso>]]
-- [[knowledge/plantillas/ficha-kpi|KPI: <nombre>]]
-- [[claude/habilidades/ficha-metrica|Ficha de métrica]]
-- [[claude/habilidades/linea-base|Línea base]]
-- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
-- [[knowledge/procesos/sectores|Especialistas sectoriales]]
+- [[knowledge/agentes/calj|Calidad y riesgo]]
+- [[governance/legal/borradores/05-matriz-aprobaciones|Matriz de aprobaciones · BORRADOR]]
+- [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
+- [[knowledge/plantillas/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · (Cliente)]]
+- [[knowledge/plantillas/entregables/rubrica|Rúbrica de calidad de entregables y listas de comprobación (C3)]]
+- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA)]]
+- [[knowledge/plantillas/entregables/02-informe-diagnostico|Informe de diagnóstico · (Cliente) · (Proceso)]]
+- [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
+- [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
+- [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
+- [[knowledge/glosario/README|Glosario]]
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
+- [[docs/18-flujo-de-calidad-y-aprendizaje|18 · Flujo de calidad y aprendizaje continuo en la oficina]]
+- [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
+- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
+- [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
+- [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]
 
-## Especialistas
+## Decisiones
 
-- [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
-- [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
-- [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
-- [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
+- [[knowledge/grafo/decisiones/D-009|D-009 · Unificación de puertas y estados]]
 
 ## Habilidades
 
-- [[claude/habilidades/linea-base|Línea base]]
-- [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/INT-ATLAS|INT-ATLAS · Atlas Evolución v1.1 · modelo operativo, procesos y despliegue]]
-- [[knowledge/grafo/fuentes/INE-TIC-2026|INE-TIC-2026 · Encuesta sobre el uso de TIC y del comercio electrónico en las empresas, año 2025 y primer trimestre de 2026]]
-- [[knowledge/grafo/fuentes/NIS2-DIRECTIVA|NIS2-DIRECTIVA · Directiva (UE) 2022/2555 (NIS2)]]
-- [[knowledge/grafo/fuentes/INT-MARCO|INT-MARCO · Marco integral legal, ciberseguridad e IA (España/UE) 16/11/2026]]
-- [[knowledge/grafo/fuentes/CNMV-DORA-AUTOEVAL|CNMV-DORA-AUTOEVAL · Informe sobre la autoevaluación de la preparación para DORA]]
-- [[knowledge/grafo/fuentes/IDIS-2026|IDIS-2026 · Observatorio del sector sanitario privado 2026]]
-- [[knowledge/grafo/fuentes/UNO-LOGISTICA|UNO-LOGISTICA · Notas de prensa de UNO, organización empresarial de logística y transporte]]
-- [[knowledge/grafo/fuentes/BPMN-OMG|BPMN-OMG · BPMN 2.0.2 (ISO/IEC 19510)]]
-- [[knowledge/grafo/fuentes/MAQUINARIA-2023-1230|MAQUINARIA-2023-1230 · Reglamento (UE) 2023/1230, relativo a las máquinas]]
-- [[knowledge/grafo/fuentes/MDR-2017-745|MDR-2017-745 · Reglamento (UE) 2017/745, productos sanitarios (en el anexo I del Reglamento de IA)]]
-- [[knowledge/grafo/fuentes/PM-MANIFESTO|PM-MANIFESTO · Process Mining Manifesto]]
-- [[knowledge/grafo/fuentes/SANIDAD-IA-OMNIBUS|SANIDAD-IA-OMNIBUS · IA en el SNS: ómnibus digital sobre IA y simplificación MDR/IVDR]]
-- [[knowledge/grafo/fuentes/EEDS-2025-327|EEDS-2025-327 · Reglamento (UE) 2025/327, Espacio Europeo de Datos de Salud]]
+- [[knowledge/grafo/fuentes/ZAPIER-HITL|ZAPIER-HITL · Zapier: Human in the Loop (pedir aprobación para seguir)]]
+- [[knowledge/grafo/fuentes/CMU-RUBRICAS|CMU-RUBRICAS · Creating and Using Rubrics]]

@@ -61,6 +61,8 @@ ESTADOS_QUE_ESPERAN = ("PENDIENTE_APROBACION", "PENDIENTE_INFO", "ESCALADO", "BL
 ACTOR_SISTEMA = "sistema:caducidad"
 ACTOR_REINTENTOS = "sistema:reintentos"  # quien escala al agotar intentos; nunca es un usuario (P2)
 LARGO_ERROR = 500
+POR_CANAL = {"correo": "por correo", "telefono": "por teléfono", "whatsapp": "por WhatsApp",
+             "formulario": "por el formulario", "presencial": "en la oficina"}
 # Las claves de idempotencia de las tareas de un plan empiezan así y solo las pone `crear_plan` (P1).
 PREFIJO_PLAN = "plan:"
 
@@ -230,7 +232,8 @@ class Repositorio:
                            solicitud=str(previo.solicitud_id) if previo.solicitud_id else None)
             return previo, False
         autor = uuid.UUID(self.quien.usuario)
-        sol = self.crear_solicitud(autor, f"Siniestro recibido por {canal} el {recibido_el:%d/%m/%Y}", riesgo="medio")
+        titulo = f"Siniestro recibido {POR_CANAL[canal]} el {recibido_el:%d/%m/%Y}"
+        sol = self.crear_solicitud(autor, titulo, riesgo="medio")
         doc = Documento(cliente_id=self.cliente_id, solicitud_id=sol.id, nombre=f"mensaje-{canal}-{recibido_el}.txt",
                         tipo_mime="text/plain", tamano_bytes=len(datos), huella_sha256=huella, ruta="bd:documento",
                         clasificacion="confidencial", subido_por=autor, canal=canal, recibido_el=recibido_el,

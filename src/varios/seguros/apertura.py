@@ -11,12 +11,12 @@ from __future__ import annotations
 import json
 from datetime import date
 from functools import lru_cache
-from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-RAIZ = Path(__file__).resolve().parents[3]
+from varios.procesos.estados import RAIZ
+
 DOMINIO = RAIZ / "knowledge" / "sectores" / "seguros" / "dominio.json"
 
 Ramo = Literal["hogar", "comercio", "automovil", "responsabilidad_civil", "accidentes", "vida", "salud"]

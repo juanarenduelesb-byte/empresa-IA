@@ -10,7 +10,16 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parents[3]
+
+def _raiz() -> Path:
+    """Donde están `processes/` y `knowledge/`: en el repositorio, junto al código; con el paquete instalado (la imagen
+    de Docker), en la carpeta de trabajo. Repaso de Q7: cada módulo lo calculaba por su cuenta y, instalados, el
+    catálogo de capacidades y las reglas de seguros no encontraban sus archivos."""
+    junto = Path(__file__).resolve().parents[3]
+    return junto if (junto / "processes").is_dir() else Path.cwd()
+
+
+RAIZ = _raiz()
 
 
 def _definiciones() -> Path:

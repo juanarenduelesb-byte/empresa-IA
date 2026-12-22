@@ -15,7 +15,7 @@ from dataclasses import dataclass, replace
 
 from sqlalchemy import Engine, select
 
-from varios.ceo.decision import Modelo
+from varios.ceo.decision import Modelo, Senales
 from varios.ceo.servicio import clasificar
 from varios.db.ejecutor import Ejecutor, Paso, Trabajo
 from varios.db.modelos import Documento, Plan, Solicitud, Tarea
@@ -117,6 +117,15 @@ class ProcesoSiniestro:
 
     def registrar(self, t: Trabajo) -> None:
         Expediente(t.repo).completar_libro(t.encargo.id)
+
+
+class CeoSinSenales:
+    """SIMULADO: un modelo que no ve nada que señalar. Deciden los detectores y las reglas fijas del CEO."""
+
+    nombre = "simulado/sin-senales"
+
+    def senales(self, encargo) -> Senales:
+        return Senales()
 
 
 # --- una vuelta entera ----------------------------------------------------------------------------------

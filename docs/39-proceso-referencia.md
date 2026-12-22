@@ -173,6 +173,16 @@ Coinciden los 20 con lo esperado; la prueba compara esta tabla con lo que sale d
 - `varios.seguros.proceso.vuelta` hace todo lo que toca sin una persona para un cliente: entra lo recibido por el CEO, crea su plan y lanza el ejecutor.
 - **Queda:** `tambien` (abrir una reclamación, pedir la declaración amistosa), «pedir documentación» y «trasladar a la aseguradora» se proponen y no se hacen: no hay borrador de carta. El encargo acaba en EN_QA y lo cierra una persona. Con un CEO de verdad, un mensaje con una lesión puede acabar ESCALADO por datos sensibles antes de extraer nada. Un corte en el paso `reglas` (un solo intento en la definición) va a una persona aunque repetirlo no haría daño.
 
+### Q7 · La bandeja del siniestro en la oficina (punto d)
+- **Hecho el 22/12:** botón **Siniestros** en la oficina, visible solo con la API (`oficina/siniestros.js`, `src/varios/api/siniestros.py`). A la izquierda, lo que espera; a la derecha, el siniestro entero: por dónde va, mensaje, hechos, reglas, revisión, apertura, libro e historia. Arriba dice siempre que la IA y la aseguradora son simuladas.
+- **El tramitador** compara el mensaje con los hechos y los corrige en el sitio; lo que el mensaje no dice y hay que confirmar sale marcado. **Quien aprueba** ve los datos exactos que se mandan; si no casan con lo que se pidió aprobar, no hay botón. Quien revisó o no tiene permiso tampoco lo ve, y si lo intentara la API responde 403.
+- Lo parado se puede seguir o cerrar, un mensaje con órdenes escondidas se acepta o se rechaza, y la **parada** se pone y se quita desde la lista, con motivo.
+- El mensaje lo escribe alguien de fuera: se pinta como texto. Con `<img onerror=…>` en un mensaje no se ejecuta nada (probado en el navegador, y una prueba impide usar `innerHTML` en ese archivo).
+- **Para verlo** en el portátil, con `VARIOS_SINIESTROS_SIMULADOS=1` (ya en `.env.example`): `python -m varios.db.semilla` y después `python -m varios.seguros.demo`, que reparte los 20 mensajes entre Atalaya (16) y el señuelo (4). Se entra como `atalaya/tramitador@atalaya.invalid` y `atalaya/gerente@atalaya.invalid` (ya en `.env.example`).
+- Recorrido en Chromium como tramitadora, gerente y señuelo a 1440, 820 y 390 píxeles, sin desbordes. Capturas en [informes/capturas/2026-12-22](informes/capturas/2026-12-22) (`q7-…`). Pruebas: `tests/db/test_bandeja_siniestros.py`.
+- **Arreglado de paso:** a la imagen de Docker le faltaba `knowledge/sectores` (la API no habría arrancado) y, con el paquete instalado, el catálogo de capacidades no se encontraba desde P3. `tests/test_imagen.py` lo comprueba sin construir la imagen.
+- **Queda:** `POST /siniestros/avanzar` hace avanzar los siniestros tras cada decisión solo en local y con el modelo simulado; quién lo lanza de verdad está por decidir. La liquidación y la reclamación del libro se cambian por la API, no desde la pantalla. Los siniestros salen también como encargos en «Inicio» y «Encargos». Sin probar con un tramitador de verdad ni con lector de pantalla.
+
 ## 5. Lo que no se hace (para no crecer)
 - Ni cola de trabajos ni planificador aparte: las tareas las coge el ejecutor de Q2 de la propia base.
 - Ni sandbox (es «si da tiempo» de S6) ni llamadas reales a ninguna aseguradora: la apertura es **simulada**.

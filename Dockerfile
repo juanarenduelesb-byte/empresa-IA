@@ -7,6 +7,8 @@ COPY alembic.ini ./
 # processes: definiciones y casos inventados de la semilla (A5); tools/org_data: registro de fuentes de la semilla.
 COPY processes ./processes
 COPY tools/org_data ./tools/org_data
+# dominio.json: plazos y listas que leen las reglas de seguros (D-024). Sin él, la API no arranca (Q7).
+COPY knowledge/sectores ./knowledge/sectores
 COPY oficina ./oficina
 RUN pip install --no-cache-dir .
 EXPOSE 8000

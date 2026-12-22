@@ -18,7 +18,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (84 nodos)
 - [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · knowledge/plantillas · Varios · empresa-ia y Servicios a medida]] (67 nodos)
 - [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y D-011 · Construir primero, clientes desde el 15/02/2027]] (62 nodos)
-- [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · claude/habilidades · Backend y Plataforma y operaciones]] (52 nodos)
+- [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · claude/habilidades · Backend y Arquitecto técnico]] (52 nodos)
 - [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo]] (51 nodos)
 - [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Estudios]] (49 nodos)
 - [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · processes/catalog · Experto en sanidad privada y Arquitecto de procesos]] (46 nodos)

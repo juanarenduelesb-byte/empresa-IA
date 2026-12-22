@@ -6,7 +6,7 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 ## Resumen
 
 - 7105 nodos: seccion 6193, documento 509, fuente 157, habilidad 65, decision 56, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11458 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 412 AMBIGUAS (para revisar).
+- 11460 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 412 AMBIGUAS (para revisar).
 - 13 comunidades de temas.
 
 ## Nodos centrales
@@ -90,9 +90,9 @@ Cohesión 0.1 · 67 nodos: Varios · empresa-ia; G0 (puerta de cliente); Servici
 
 Cohesión 0.15 · 62 nodos: Propuesta de proceso de referencia: siniestros en corredurías; D-011 · Construir primero, clientes desde el 15/02/2027; Conversaciones con Coordinación sectorial · Seguros; Guion de validación semanal: apertura de siniestros; Conversaciones con Arquitecto de procesos; Memoria de la oficina; Línea base y fichas de métricas · Atalaya; CCS · Consorcio de Compensación de Seguros: riesgos extraordinarios (y 54 más)
 
-### 8 · claude/habilidades · Backend y Plataforma y operaciones
+### 8 · claude/habilidades · Backend y Arquitecto técnico
 
-Cohesión 0.09 · 52 nodos: Backend; Plataforma y operaciones; Arquitecto técnico; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones; Arquitecto de datos e IA; Especialista backend (y 44 más)
+Cohesión 0.09 · 52 nodos: Backend; Arquitecto técnico; Plataforma y operaciones; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones; Arquitecto de datos e IA; Especialista backend (y 44 más)
 
 ### 9 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo
 

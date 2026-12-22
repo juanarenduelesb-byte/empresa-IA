@@ -1,4 +1,9 @@
-"""Motor mínimo del encargo.
+"""Motor mínimo del encargo, en memoria.
+
+**La especificación es la base de datos** (`db/repositorio.py`; Q2, 22/12): lo que ejecuta la API y el proceso de
+referencia. Este motor comparte con ella las reglas de `reglas.py` y las transiciones de `encargo.json`, pero no lleva
+tareas, caducidad ni claves guardadas, y difiere en la entrega directa desde EN_QA (la base no la deja: D-019) y en
+quién no puede aprobar (en la base, tampoco quien pidió la aprobación). Si algo cambia, manda la base.
 
 Reglas que aplica en código (no en el modelo de IA):
 - Solo transiciones permitidas por la definición.

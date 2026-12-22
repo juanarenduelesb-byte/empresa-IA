@@ -209,6 +209,8 @@ class Tarea(Base):
         CheckConstraint("ultimo_error_tipo IS NULL OR " + _en("ultimo_error_tipo", TIPOS_ERROR),
                         name="ultimo_error_tipo"),
         CheckConstraint("length(ultimo_error) <= 500", name="ultimo_error_largo"),
+        CheckConstraint("(ejecucion_id IS NULL) = (tomada_hasta IS NULL)", name="ejecucion"),
+        CheckConstraint("ejecucion_id IS NULL OR estado = 'running'", name="ejecucion_en_marcha"),
         UniqueConstraint("cliente_id", "clave_idempotencia", name="uq_tarea_cliente_clave"),
         _mismo_cliente_unico("tarea"),
         _mismo_cliente("tarea", "solicitud_id", "solicitud"),
@@ -229,6 +231,10 @@ class Tarea(Base):
     ultimo_error_tipo: Mapped[str | None] = mapped_column(String(20))
     ultimo_error: Mapped[str | None] = mapped_column(Text)
     proxima_ejecucion: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Q2: el intento en curso de un ejecutor y hasta cuándo es suyo. Si pasa la hora sin acabar, otro lo cuenta como
+    # fallo (una vez) y sigue. Solo mientras la tarea está en marcha.
+    ejecucion_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    tomada_hasta: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     creado_en: Mapped[datetime] = _creado()
     actualizado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()

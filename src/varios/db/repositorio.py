@@ -158,6 +158,13 @@ class Repositorio:
             # En EN_QA las tareas ya no cambian: una que espera el OK quedaría sin decidir y el encargo seguiría hasta
             # entregarse. Primero se decide la tarea (P10, Guía v1.4 §4; repaso del 29/11).
             raise TransicionInvalida("Una tarea de este encargo espera el OK de una persona: decídela antes de QA")
+        if a == "EN_QA" and not self.quien.persona and self.sesion.scalar(
+                select(func.count()).select_from(Tarea).where(
+                    Tarea.cliente_id == self.cliente_id, Tarea.solicitud_id == sol.id, Tarea.plan_id.is_not(None),
+                    Tarea.estado.not_in(("succeeded", "cancelled")))):
+            # Q2 (punto g de docs/39): en EN_QA las tareas ya no cambian; un paso a medias se quedaba así.
+            # Una persona sí puede (lo prueban las pruebas de P4): si vuelve a RETRABAJO, los pasos siguen.
+            raise TransicionInvalida("Quedan pasos del plan sin terminar: no se pasa a QA")
         self._cambiar(sol, a, motivo, clave)
         return sol
 
@@ -434,6 +441,7 @@ class Repositorio:
             self._exigir_paso_cumplido(t, ultima)
         antes = t.estado
         t.estado = a
+        self._soltar(t)
         datos = {}
         if antes == "blocked" and a == "running" and t.intentos:
             # Repaso del 19/12: la persona que desbloquea da una tanda nueva de intentos; si no, el siguiente fallo
@@ -443,6 +451,11 @@ class Repositorio:
         self.sesion.flush()
         self.registrar("tarea_mover", f"tarea:{t.id}", antes, a, motivo, clave, solicitud=str(sol.id), **datos)
         return t
+
+    @staticmethod
+    def _soltar(t: Tarea) -> None:
+        """La tarea deja de ser de un ejecutor (Q2): cada cambio de estado acaba el intento que hubiera en curso."""
+        t.ejecucion_id = t.tomada_hasta = None
 
     def _exigir_paso_cumplido(self, t: Tarea, ultima: Aprobacion | None) -> None:
         """Repaso del 20/12 (04:35): dar por hecha una tarea de un plan cumple lo que dice su paso en la definición.
@@ -477,18 +490,24 @@ class Repositorio:
 
     # --- reintentos guardados (P2, S5b) ----------------------------------------------------
     def registrar_fallo(self, tarea_id: uuid.UUID, error: ErrorClasificado, ahora: datetime | None = None,
-                        azar=None) -> Tarea:
+                        azar=None, clave: str | None = None) -> Tarea:
         """Un intento de la tarea ha fallado. Se guarda en la tarea, no en memoria: tras un reinicio se sabe cuántos
         intentos lleva, qué falló y cuándo toca el siguiente.
 
         - Transitorio o de dependencia externa con intentos por delante: la tarea sigue en `running` con
           `proxima_ejecucion` (espera exponencial con azar de `reintentos.espera`).
         - Autorización, seguridad, política o permanente (P22: nunca se reintentan), o el último intento: la tarea pasa
-          a `blocked`, de donde solo la saca una persona, y el encargo a ESCALADO si su estado lo permite."""
+          a `blocked`, de donde solo la saca una persona, y el encargo a ESCALADO si su estado lo permite.
+
+        Con `clave` (Q2), el mismo fallo apuntado dos veces cuenta una: el ejecutor pone la de su intento."""
         ahora = ahora or datetime.now(UTC)
         t = self.tarea(tarea_id)
         sol = self.solicitud(t.solicitud_id, bloquear=True)
         self.sesion.refresh(t, with_for_update=True)
+        if clave and self.sesion.scalar(select(EventoAuditoria.id).where(
+                EventoAuditoria.cliente_id == self.cliente_id, EventoAuditoria.clave_idempotencia == clave,
+                EventoAuditoria.objeto == f"tarea:{t.id}", EventoAuditoria.accion == "tarea_fallo").limit(1)):
+            return t
         if t.estado != "running":
             raise TransicionInvalida(f"Solo falla una tarea en marcha, no una en {t.estado}")
         if sol.estado not in ESTADOS_CON_TAREAS:
@@ -519,13 +538,88 @@ class Repositorio:
             t.estado = "blocked"
         else:
             t.proxima_ejecucion = ahora + timedelta(seconds=espera(t.intentos, azar=azar))
+        self._soltar(t)
         self.sesion.flush()
-        self.registrar("tarea_fallo", f"tarea:{t.id}", "running", t.estado, motivo, solicitud=str(sol.id),
+        self.registrar("tarea_fallo", f"tarea:{t.id}", "running", t.estado, motivo, clave, solicitud=str(sol.id),
                        tipo=error.tipo, intentos=t.intentos, max_intentos=t.max_intentos,
                        proxima=t.proxima_ejecucion.isoformat() if t.proxima_ejecucion else None)
         if para and sol.estado == "EN_EJECUCION":  # desde PLANIFICADO o RETRABAJO, la señal es la tarea bloqueada
             self._cambiar(sol, "ESCALADO", motivo, actor=ACTOR_REINTENTOS, tarea=str(t.id))
         return t
+
+    # --- quién ejecuta las tareas (Q2, S8) ---------------------------------------------------
+    def tareas_que_tocan(self, ahora: datetime) -> list[uuid.UUID]:
+        """Las tareas de un plan que un ejecutor puede coger ya: sin empezar o en marcha y libres, con los pasos
+        anteriores hechos y su hora cumplida, de encargos que trabajan. También las de un ejecutor al que se le pasó la
+        hora. No mira de quién es el paso (humano o no): eso lo sabe la definición."""
+        return list(self.sesion.scalars(text("""
+            SELECT t.id FROM tarea t JOIN solicitud s ON s.id = t.solicitud_id AND s.cliente_id = t.cliente_id
+            WHERE t.cliente_id = :c AND t.plan_id IS NOT NULL AND t.estado IN ('queued', 'running')
+              AND s.estado = ANY(:trabajan)
+              AND (t.proxima_ejecucion IS NULL OR t.proxima_ejecucion <= :ahora)
+              AND (t.tomada_hasta IS NULL OR t.tomada_hasta <= :ahora)
+              AND NOT EXISTS (SELECT 1 FROM json_array_elements_text(t.depende_de) d
+                              LEFT JOIN tarea p ON p.id = d::uuid AND p.cliente_id = t.cliente_id
+                              WHERE p.estado IS DISTINCT FROM 'succeeded')
+            ORDER BY coalesce(t.proxima_ejecucion, t.creado_en), t.creado_en, t.id
+            """), {"c": self.cliente_id, "trabajan": list(ESTADOS_CON_TAREAS), "ahora": ahora}))
+
+    def reservar(self, tarea_id: uuid.UUID) -> tuple[Solicitud, Tarea] | None:
+        """Como `bloquear_tarea`, pero sin esperar: None si otro la tiene (SKIP LOCKED)."""
+        t = self.tarea(tarea_id)
+        sol = self.sesion.scalar(select(Solicitud).where(
+            Solicitud.id == t.solicitud_id, Solicitud.cliente_id == self.cliente_id)
+            .with_for_update(skip_locked=True).execution_options(populate_existing=True))
+        if sol is None:
+            return None
+        self.sesion.refresh(t, with_for_update=True)
+        return sol, t
+
+    def tomar(self, t: Tarea, hasta: datetime) -> uuid.UUID:
+        """El intento queda a nombre de un ejecutor hasta `hasta`. Devuelve su identificador: quien vuelva con otro ya
+        no la tiene."""
+        t.ejecucion_id, t.tomada_hasta = uuid.uuid4(), hasta
+        t.proxima_ejecucion = None
+        self.sesion.flush()
+        self.registrar("tarea_tomada", f"tarea:{t.id}", t.estado, t.estado, "Un ejecutor empieza un intento",
+                       solicitud=str(t.solicitud_id), ejecucion=str(t.ejecucion_id), hasta=hasta.isoformat())
+        return t.ejecucion_id
+
+    def soltar(self, t: Tarea) -> None:
+        self._soltar(t)
+        self.sesion.flush()
+
+    def esperan_a_persona(self) -> list[dict]:
+        """Todo lo del cliente que no avanza sin una persona (Q2): la lista que enseña la bandeja. Se calcula cada vez a
+        partir del estado guardado; no hay avisos aparte que se puedan perder o quedar viejos."""
+        salida = []
+        encargos = {s.id: s for s in self.solicitudes()}
+        for s in encargos.values():
+            if s.estado in ESTADOS_QUE_ESPERAN:
+                salida.append({"tipo": "encargo", "encargo_id": s.id, "tarea_id": None, "motivo": s.estado})
+        for ap in self.sesion.scalars(select(Aprobacion).where(
+                Aprobacion.cliente_id == self.cliente_id, Aprobacion.decision == "pendiente",
+                Aprobacion.tarea_id.is_not(None)).order_by(Aprobacion.creado_en)):
+            salida.append({"tipo": "aprobacion", "encargo_id": ap.solicitud_id, "tarea_id": ap.tarea_id,
+                           "motivo": f"Aprobar {ap.capacidad}", "aprobacion_id": ap.id})
+        tareas = self.tareas_del_cliente()
+        estado = {str(t.id): t.estado for t in tareas}
+        for t in tareas:
+            if t.plan_id is None or encargos[t.solicitud_id].estado not in ("ESCALADO", *ESTADOS_CON_TAREAS):
+                continue
+            base = {"encargo_id": t.solicitud_id, "tarea_id": t.id}
+            if t.estado == "blocked":
+                salida.append({"tipo": "tarea_parada", **base, "motivo": t.ultimo_error or "Parada a mano"})
+            elif t.estado == "queued" and any(estado.get(d) == "cancelled" for d in t.depende_de):
+                salida.append({"tipo": "plan_parado", **base, "motivo": "Un paso anterior se canceló"})
+            elif t.estado in ("queued", "running") and all(estado.get(d) == "succeeded" for d in t.depende_de):
+                try:
+                    paso = self.paso_de(t)
+                except (DefinicionNoValida, OSError, KeyError):
+                    continue  # el ejecutor lo toma, apunta el fallo y sale como tarea parada
+                if paso is not None and paso.get("tipo") == "humano":
+                    salida.append({"tipo": "paso_humano", **base, "motivo": paso["criterio_aceptacion"]})
+        return salida
 
     def paso_de(self, t: Tarea) -> dict | None:
         """El paso de la definición del plan al que pertenece la tarea (None si no es de un plan).
@@ -688,6 +782,7 @@ class Repositorio:
         self.sesion.add(ap)
         reglas.exigir_permitida(MAQUINA_TAREA, t.estado, "needs_approval", "Tarea: ")
         t.estado = "needs_approval"
+        self._soltar(t)
         self.sesion.flush()
         self.registrar("aprobacion_pedida", f"aprobacion:{ap.id}", None, "pendiente", motivo, solicitud=str(sol.id),
                        tarea=str(t.id), capacidad=capacidad, huella=huella, version=ap.version,

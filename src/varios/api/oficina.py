@@ -336,6 +336,14 @@ def decidir(aprobacion_id: uuid.UUID, datos: Decision, ctx: Ctx) -> dict:
                                                      datos.si_rechaza))
 
 
+@router.get("/pendientes")
+def lo_que_espera(ctx: Ctx) -> list[dict]:
+    """Q2: lo que no avanza sin una persona (encargos que esperan, aprobaciones de capacidad, pasos humanos que tocan y
+    tareas paradas), solo del cliente de la identidad."""
+    with ctx.abrir() as repo:
+        return [{k: str(v) if isinstance(v, uuid.UUID) else v for k, v in x.items()} for x in repo.esperan_a_persona()]
+
+
 @router.get("/paradas")
 def listar_paradas(ctx: Ctx) -> list[dict]:
     """Las paradas del cliente de la identidad, puestas y quitadas (P4)."""

@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 1
-miembros: 129
+miembros: 130
 cohesion: 0.14
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 1 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y P22 · Gestión de errores y reintentos
 
-129 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
+130 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
 
 ## Documentos
 
@@ -46,6 +46,7 @@ tags:
 - [[processes/catalog/P25-gestion-de-cambios-y-versiones|P25 · Gestión de cambios y versiones]]
 - [[processes/catalog/P21-ejecucion-segura-de-herramientas|P21 · Ejecución segura de herramientas]]
 - [[processes/catalog/P16-gobierno-de-modelos-e-instrucciones|P16 · Gobierno de modelos e instrucciones]]
+- [[processes/catalog/P31-calificacion-de-oportunidad|P31 · Calificación de oportunidad]]
 - [[processes/catalog/P01-alta-y-recepcion-de-peticion|P01 · Alta y recepción de petición]]
 - [[processes/catalog/P14-gestion-de-permisos-y-aislamiento|P14 · Gestión de permisos y aislamiento]]
 - [[processes/catalog/P28-gestion-de-incidentes|P28 · Gestión de incidentes]]
@@ -72,8 +73,7 @@ tags:
 - [[processes/README|Procesos]]
 - [[processes/catalog/P19-politica-de-uso-y-limites|P19 · Política de uso y límites]]
 - [[processes/tests/README|Plan de pruebas de procesos]]
-- [[processes/runbooks/README|Runbooks]]
-- … y 10 más
+- … y 11 más
 
 ## Procesos
 

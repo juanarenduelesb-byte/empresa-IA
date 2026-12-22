@@ -284,3 +284,59 @@ def test_la_repeticion_va_aparte_y_da_nota_solo_a_la_version_retocada(tmp_path):
         nota_examen_puesto("pmo", "0" * 64, tmp_path)
     with pytest.raises(X.ExamenInvalido, match="Modo"):
         X.corregir_simple("pmo", tmp_path, modo="otro")
+
+
+# --- Casos nuevos para los cinco retocados (W6, docs/35 §10) ------------------------------------------------------
+
+def test_los_casos_nuevos_van_aparte_y_no_tocan_las_notas_ya_guardadas(tmp_path):
+    d = _banco_simple(tmp_path, "sal")
+    _generar_los_tres(tmp_path, "sal")
+    todos = {c["id"]: [k["id"] for k in c["criterios"]] for c in CASOS}
+    (d / "correccion-simple.json").write_text(json.dumps(_corr_simple(todos)), encoding="utf-8")
+    X.corregir_simple("sal", tmp_path)
+    antes = {p.name: p.read_bytes() for p in d.iterdir() if p.is_file()}
+    nota = nota_examen_puesto("sal", "h" * 64, tmp_path)
+
+    (d / "casos-nuevos.json").write_text(json.dumps(CASOS), encoding="utf-8")
+    assert X.banco(d, "nuevos") == "casos-nuevos.json"
+    assert X.banco(d, "simple") == X.banco(d, "repeticion") == "casos-simple.json"
+    for c in CASOS:
+        X.generar_simple("sal", c["id"], f"Nueva {c['id']}", "h" * 64, "modelo-g", "x", tmp_path, "nuevos")
+    with pytest.raises(X.ExamenInvalido, match="mismo modelo"):
+        X.generar_simple("sal", CASOS[0]["id"], "Otra", "h" * 64, "modelo-otro", "x", tmp_path, "nuevos")
+    trampa = next(k["id"] for c in CASOS for k in c["criterios"] if k["trampa"])
+    corr = _corr_simple({c: [k for k in ids if k != trampa] for c, ids in todos.items()})
+    (d / "correccion-nuevos.json").write_text(json.dumps(corr), encoding="utf-8")
+    with pytest.raises(X.ExamenInvalido, match="modelo"):
+        X.corregir_simple("sal", tmp_path, modo="nuevos")
+    for n in corr.values():
+        n["modelo"] = "modelo-c"
+    (d / "correccion-nuevos.json").write_text(json.dumps(corr), encoding="utf-8")
+    r = X.corregir_simple("sal", tmp_path, modo="nuevos")
+    assert not r["pasa"] and r["banco"] == "casos-nuevos.json"
+    assert r["modelo_generador"] == "modelo-g" and r["modelos_correctores"] == ["modelo-c"]
+    assert {n: (d / n).read_bytes() for n in antes} == antes
+    assert nota_examen_puesto("sal", "h" * 64, tmp_path) == nota
+
+
+def test_quien_escribe_los_casos_nuevos_solo_recibe_puesto_mision_y_formato():
+    for p, (nombre, mision) in X.MISIONES_BANCO_NUEVO.items():
+        m = X.mensaje_banco_nuevo(p)
+        assert nombre in m and mision in m
+        for palabra in ("ficha", "repet", "anterior", "retoque", "corrector", "80 %"):
+            assert palabra not in m.lower()
+        for c in json.load(open(X.CARPETA / p / "casos-simple.json", encoding="utf-8")):
+            assert c["encargo"][:60] not in m and all(k["texto"] not in m for k in c["criterios"])
+    with pytest.raises(X.ExamenInvalido):
+        X.mensaje_banco_nuevo("ceo")
+
+
+def test_los_bancos_nuevos_del_repositorio_estan_bien_formados_y_no_copian_los_conocidos():
+    for p in X.MISIONES_BANCO_NUEVO:
+        nuevos = json.load(open(X.CARPETA / p / "casos-nuevos.json", encoding="utf-8"))
+        X.comprobar_casos(nuevos, p)
+        viejos = json.load(open(X.CARPETA / p / "casos-simple.json", encoding="utf-8"))
+        for campo in ("encargo", "datos"):
+            assert not {c[campo] for c in nuevos} & {c[campo] for c in viejos}
+        for c in nuevos:
+            assert sum(k["trampa"] for k in c["criterios"]) == (2 if c["tipo"] == "trampa" else 0)

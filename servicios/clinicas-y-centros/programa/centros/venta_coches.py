@@ -367,14 +367,16 @@ def rectificar(conn: sqlite3.Connection, factura_id: int, motivo: str, persona_i
             "destinatario_nif": o["destinatario_nif"], "destinatario_direccion": o["destinatario_direccion"],
             "emitida_por": persona_id}, (ln["descripcion"], -1, ln["precio_unit_cent"], -ln["total_cent"]),
             -o["base_cent"], -o["cuota_cent"], o["tipo_iva_bp"], o["rebu"], momento)
-        entregado = conn.execute("SELECT 1 FROM coche_entrega WHERE venta_id = ?", (v["id"],)).fetchone()
+        entrega = conn.execute("SELECT km FROM coche_entrega WHERE venta_id = ?", (v["id"],)).fetchone()
         c = coches._fila(conn, v["coche_id"])
         otro = coches.en_casa(conn, c["matricula"], c["bastidor"], c["id"])
         if otro:
             raise DatoNoValido(f"Ese coche ha vuelto y está en casa con otra ficha ({otro['referencia']}): al anular"
                                " esta factura estaría dos veces. Véndelo o dale de baja antes en esa ficha.")
         conn.execute("UPDATE coche SET estado = ? WHERE id = ?",
-                     ("preparacion" if entregado else "a_la_venta", v["coche_id"]))
+                     ("preparacion" if entrega else "a_la_venta", v["coche_id"]))
+        if entrega:  # vuelve por lo menos con los de la entrega: con los de antes, la factura siguiente diría menos
+            conn.execute("UPDATE coche SET km = ? WHERE id = ?", (entrega["km"], v["coche_id"]))
         return rid
 
 
@@ -611,7 +613,8 @@ COLUMNAS_LIBRO = ("Descripción del bien", "Documento de compra", "Fecha de comp
 def libro_rebu(conn: sqlite3.Connection, desde: str, hasta: str) -> list[dict]:
     """Los siete datos del RD 1624/1992, art. 51.a), de cada coche comprado con derecho al REBU que se compró o se
     vendió entre las dos fechas. Los que al final van en régimen general se quedan, con su indicación (7.º). Una venta
-    rectificada sale con su rectificativa en negativo."""
+    rectificada sale con su rectificativa en negativo. Cada venta lleva la compra con la que se facturó: si después se
+    corrige la compra, lo ya facturado no cambia ni desaparece."""
     filas = []
     for c in conn.execute("SELECT * FROM coche ORDER BY id"):
         def apunte(compra, factura=None, vendido=None, venta=None, iva=None, general=False, c=c) -> dict:

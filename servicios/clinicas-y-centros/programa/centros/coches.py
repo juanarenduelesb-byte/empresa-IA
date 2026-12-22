@@ -478,7 +478,11 @@ def _presenta(conn: sqlite3.Connection, c: sqlite3.Row, hoy: date) -> dict:
 
         venta = venta_coches.venta_vigente(conn, c["id"])
         vendido = venta_coches.resultado_real(conn, venta)
-        r, precio = {**r, "regimen": venta["regimen"], "norma": venta["norma"], "avisos": [],
+        # Una factura del taller que llega tarde puede dejar sin sitio al REBU con el que ya se facturó.
+        avisos = ([f"Se facturó en REBU y, con lo apuntado después, ya no cabría ({r['norma']}): pregunta a tu asesor"
+                   " si hay que rectificar la factura."]
+                  if venta["regimen"] == "rebu" and r["regimen"] != "rebu" else [])
+        r, precio = {**r, "regimen": venta["regimen"], "norma": venta["norma"], "avisos": avisos,
                      "motivo": "Vendido en REBU." if venta["regimen"] == "rebu" else "Vendido en régimen general."
                      }, venta["precio_cent"]
     v.update({

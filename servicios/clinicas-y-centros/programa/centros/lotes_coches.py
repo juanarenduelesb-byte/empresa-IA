@@ -2,8 +2,8 @@
 
 **Lotes desde un CSV o un Excel.** El archivo lo baja el dueño de la subasta. El programa propone qué columna es cada
 dato por su título, el dueño lo corrige y se **recuerda por subasta** (`lote_plantilla`). Hay vista previa y solo entran
-las filas buenas; un lote que ya está abierto no se repite. No se leen correos ni páginas de subastas: no se ha leído el
-formato de ninguna y es salir a internet (fase E, D-044).
+las filas buenas; un lote que ya está abierto, o que ya se decidió y cierra el mismo día, no se repite. No se leen
+correos ni páginas de subastas: no se ha leído el formato de ninguna y es salir a internet (fase E, D-044).
 
 **Búsquedas.** Los coches que interesan; cada lote abierto que encaja sale con el porqué y un texto **para copiar**.
 Nada se manda solo.
@@ -29,6 +29,7 @@ from .errores import DatoNoValido, NoEncontrado
 from .vehiculos import _texto
 
 MAX_FILAS = 2000
+MAX_CENT = 10_000_000_000  # el mismo tope que al escribir el lote a mano (`rutas_coches._CENT`)
 MINIMO_CONCLUIR = 5  # ventas para decir «te pasas» o «te quedas corto»
 MINIMO_PRECIO = 3  # ventas del mismo modelo para proponer a cuánto se vendería
 
@@ -132,13 +133,23 @@ def _cierra(dia: str, hora: str) -> str | None:
     dia, hora = (dia or "").strip(), (hora or "").strip()
     if not dia:
         return None
-    m = re.search(r"[ T](\d{1,2}):(\d{2})", dia) or re.fullmatch(r"(\d{1,2}):(\d{2})(?::\d{2})?", hora)
+    if re.fullmatch(r"0?\.\d+", hora):  # Excel guarda la hora como fracción del día
+        minutos = round(float(hora) * 1440)
+        hora = f"{minutos // 60}:{minutos % 60:02d}"
+    m = (re.search(r"[ T](\d{1,2}):(\d{2})", dia)
+         or re.fullmatch(r"(\d{1,2})[:.](\d{2})(?::\d{2})?\s*(?:h|horas)?", hora.lower()))
     if hora and not m:
         raise DatoNoValido(f"Hora del cierre: «{hora}» no es una hora (usa 18:30).")
     h, minuto = (int(m[1]), int(m[2])) if m else (23, 59)
     if h > 23 or minuto > 59:
         raise DatoNoValido(f"Hora del cierre: «{hora or dia}» no es una hora (usa 18:30).")
-    return f"{importar.fecha(dia, 'Cierra')}T{h:02d}:{minuto:02d}"
+    d = importar.fecha(dia, "Cierra")
+    if d < "2000":
+        # `fecha` lee «05/01/27» como 1927 si aún no ha llegado 2027 (piensa en nacimientos). Una subasta no es de 1927.
+        if re.match(r"\d{4}|\d{1,2}\D\d{1,2}\D\d{4}", dia):
+            raise DatoNoValido(f"Cierra: «{dia}» es de hace demasiado.")
+        d = f"20{d[2:]}"
+    return f"{d}T{h:02d}:{minuto:02d}"
 
 
 def _lote(c: dict[str, str], origen: str, tributacion: str) -> dict:
@@ -148,8 +159,8 @@ def _lote(c: dict[str, str], origen: str, tributacion: str) -> dict:
          "bastidor": c.get("bastidor") or None, "matriculado": matriculado, "solo_anio": solo_anio,
          "km": importar.entero(re.sub(r"(?i)\s*kms?\.?$", "", c.get("km", "")), "Kilómetros", 0, 3_000_000),
          "combustible": importar._combustible(c.get("combustible", "")), "cambio": _cambio(c.get("cambio", "")),
-         "salida_cent": importar.centimos(c.get("salida", ""), "Precio de salida") or None,
-         "venta_prevista_cent": importar.centimos(c.get("venta", ""), "Lo venderías a") or None,
+         "salida_cent": importar.centimos(c.get("salida", ""), "Precio de salida", MAX_CENT) or None,
+         "venta_prevista_cent": importar.centimos(c.get("venta", ""), "Lo venderías a", MAX_CENT) or None,
          "cierra": _cierra(c.get("cierra", ""), c.get("cierra_hora", "")),
          "tributacion": _tributacion(c.get("iva", ""), tributacion), "danos": c.get("danos") or None,
          "enlace": c.get("enlace") or None}
@@ -184,6 +195,14 @@ def importar_lotes(conn: sqlite3.Connection, contenido_base64: str, nombre: str,
                             mesa.ABIERTOS).fetchall()
     vistos = {("n", x["origen"].casefold(), x["numero"].casefold()) for x in abiertos if x["numero"]}
     vistos |= {(k, x[k]) for x in abiertos for k in ("matricula", "bastidor") if x[k]}
+    # Los que ya se decidieron: el mismo número, matrícula o bastidor, cerrando el mismo día, es el mismo lote (el
+    # archivo de mañana los vuelve a traer). Si cierra otro día, es otra subasta y entra.
+    decididos = {}
+    for x in conn.execute("SELECT origen, numero, matricula, bastidor, estado, substr(cierra, 1, 10) AS dia FROM lote"
+                          " WHERE estado NOT IN (?, ?) AND cierra IS NOT NULL ORDER BY id", mesa.ABIERTOS):
+        suyas = [("n", x["origen"].casefold(), x["numero"].casefold())] if x["numero"] else []
+        suyas += [(k, x[k]) for k in ("matricula", "bastidor") if x[k]]
+        decididos |= {(k, x["dia"]): mesa.ESTADOS[x["estado"]].lower() for k in suyas}
     r = reglas = mesa.reglas(conn)
     salida, buenos = [], []
     for i, f in enumerate(filas, 2 if con_titulos else 1):
@@ -198,6 +217,9 @@ def importar_lotes(conn: sqlite3.Connection, contenido_base64: str, nombre: str,
             claves |= {(k, v[k]) for k in ("matricula", "bastidor") if v[k]}
             if claves & vistos:
                 fila.update(estado="ya_esta", motivo="Ya está abierto o repetido en el archivo")
+            elif antes := next((decididos[k, (v["cierra"] or "")[:10]] for k in claves
+                                if (k, (v["cierra"] or "")[:10]) in decididos), None):
+                fila.update(estado="ya_esta", motivo=f"Ya lo tienes como {antes}")
             else:
                 vistos |= claves
                 buenos.append(d)

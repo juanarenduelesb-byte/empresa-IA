@@ -282,7 +282,9 @@ def _numero_excel(v: str, es_fecha: bool) -> str:
     except ValueError:
         return v
     if es_fecha and 1 <= f < 2958466:
-        return (date(1899, 12, 30) + timedelta(days=int(f))).isoformat()
+        dias, minutos_dia = divmod(round(f * 1440), 1440)  # la hora va en los decimales: 46034,77 son las 18:30
+        dia = (date(1899, 12, 30) + timedelta(days=dias)).isoformat()
+        return f"{dia} {minutos_dia // 60:02d}:{minutos_dia % 60:02d}" if minutos_dia else dia
     if f == int(f) and abs(f) < 1e15:
         return str(int(f))
     return repr(round(f, 6))
@@ -444,7 +446,7 @@ def fecha(texto: str, campo: str) -> str | None:
     raise DatoNoValido(f"{campo}: «{texto}» no es una fecha (usa 25/03/1990).")
 
 
-def centimos(texto: str, campo: str) -> int | None:
+def centimos(texto: str, campo: str, maximo: int = 10_000_000) -> int | None:
     t = (texto or "").strip().replace("€", "").replace("EUR", "").replace("eur", "").replace(" ", "")
     if not t:
         return None
@@ -460,7 +462,7 @@ def centimos(texto: str, campo: str) -> int | None:
         raise DatoNoValido(f"{campo}: «{texto}» no es un importe (usa 25,50).") from None
     if valor < 0:
         raise DatoNoValido(f"{campo}: no puede ser negativo.")
-    if valor > 10_000_000:
+    if valor > maximo:
         raise DatoNoValido(f"{campo}: «{texto}» es demasiado alto.")
     return valor
 

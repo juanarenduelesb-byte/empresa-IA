@@ -290,17 +290,19 @@
     if (t && t.paso === 'abrir' && a && a.usada_en) return comprobar(d);
     var roto = d.espera.indexOf('plan_parado') >= 0;
     if (d.mensaje.estado === 'cuarentena' && d.mensaje.avisos.length) return null;  // se decide en el mensaje
-    var hecho = !t && d.espera.indexOf('encargo') >= 0 && d.estado !== 'ESCALADO';
+    var hecho = !t && d.tareas.length && d.espera.indexOf('encargo') >= 0 && /^(PLANIFICADO|EN_EJECUCION|RETRABAJO)$/.test(d.estado);
     if (hecho) {
-      return /EN_EJECUCION|RETRABAJO/.test(d.estado) ? seccion('No queda nada por hacer', null, el('div', {class: 'sn-d'}, motivo('par2', 'Por qué se cierra'),
+      return seccion('No queda nada por hacer', null, el('div', {class: 'sn-d'}, motivo('par2', 'Por qué se cierra'),
         el('div', {class: 'row'}, boton('Darlo por terminado', 'p', con('par2', function (m) {
-          hacer(async function () { if (d.estado === 'RETRABAJO') await mover(d, 'EN_EJECUCION', m); await mover(d, 'EN_QA', m); }, 'Terminado');
-        }))))) : null;
+          hacer(async function () { if (d.estado !== 'EN_EJECUCION') await mover(d, 'EN_EJECUCION', m); await mover(d, 'EN_QA', m); }, 'Terminado');
+        })))));
     }
-    if (d.estado !== 'ESCALADO' && !roto && !t) return null;
+    var pregunta = d.estado === 'PENDIENTE_INFO';  // el CEO pregunta: con la respuesta, una persona dice que siga
+    if (d.estado !== 'ESCALADO' && !pregunta && !roto && !t) return null;
     function seguir(m) {
       hacer(async function () {
-        if (d.estado === 'ESCALADO') await mover(d, 'PLANIFICADO', m);
+        if (pregunta) await mover(d, 'EN_CLASIFICACION', m);
+        if (pregunta || d.estado === 'ESCALADO') await mover(d, 'PLANIFICADO', m);
         if (t) await O.llamar('POST', '/tareas/' + t.id + '/estado', {a: 'running', motivo: m});
       }, 'Sigue donde se quedó');
     }

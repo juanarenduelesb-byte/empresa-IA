@@ -128,12 +128,21 @@ class Entrada(BaseModel):
         return datos
 
 
-def _lleva_nulo(x: Any) -> bool:
-    if isinstance(x, str):
-        return "\x00" in x
-    if isinstance(x, dict):
-        return any(_lleva_nulo(k) or _lleva_nulo(v) for k, v in x.items())
-    return isinstance(x, list) and any(_lleva_nulo(v) for v in x)
+MAX_NIVELES = 20  # ninguna petición de la oficina anida tanto
+
+
+def _lleva_nulo(datos: Any) -> bool:
+    """Sin recursión: con miles de listas anidadas, recorrerlas (o repetirlas en el error 422) era un error 500."""
+    por_ver = [(datos, 0)]
+    while por_ver:
+        x, nivel = por_ver.pop()
+        if nivel > MAX_NIVELES:
+            raise HTTPException(422, "Petición con demasiados niveles")
+        if isinstance(x, str) and "\x00" in x:
+            return True
+        hijos = [*x.keys(), *x.values()] if isinstance(x, dict) else x if isinstance(x, list) else ()
+        por_ver += [(h, nivel + 1) for h in hijos]
+    return False
 
 
 class EncargoNuevo(Entrada):

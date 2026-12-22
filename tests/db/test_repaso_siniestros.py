@@ -287,6 +287,19 @@ def test_quien_puede_comprobar_un_intento(motor_app, dos):
                 r.comprobar_intento(t, False, "x")
 
 
+def test_si_el_ceo_pregunta_una_persona_lo_hace_seguir(motor_app, dos):
+    """Lo que hace «Que siga» en la bandeja con un siniestro en PENDIENTE_INFO."""
+    ca, ua = dos["A"]
+    sid = recibir(motor_app, ca, CASO["S01"].mensaje).solicitud_id
+    vuelta(motor_app, agente(ca), _proceso(), _ceo(_senales(falta=["el plazo"])))
+    assert _como(motor_app, ca, ua, sid)[::2] == ("PENDIENTE_INFO", ["encargo"])
+    with Con(motor_app, persona(ca, ua)) as r:
+        for a in ("EN_CLASIFICACION", "PLANIFICADO"):
+            r.mover_solicitud(sid, a, "Ha respondido")
+    vuelta(motor_app, agente(ca), _proceso(), _ceo(_senales(falta=["el plazo"])))
+    assert _como(motor_app, ca, ua, sid)[::2] == ("EN_EJECUCION", ["paso_humano"])
+
+
 # --- M4, M5, M6 --------------------------------------------------------------------------------------------
 def test_un_siniestro_no_lo_rechaza_una_maquina(motor_app, dos):
     ca, ua = dos["A"]
@@ -407,6 +420,10 @@ def test_la_api_no_se_cae_con_nulos_y_deja_borrar_y_comprobar(motor_app, dos, mo
                                  "poliza_numero": "\x00"}}),
                              ("/encargos", {"titulo": "\x00"}), ("/paradas", {"motivo": "\x00"})):
             assert api.post(ruta, json=cuerpo, headers=h).status_code == 422, ruta
+        for n in (30, 900, 5000):  # listas dentro de listas
+            hondo = '{"decision": "corregida", "motivo": "a", "correcciones": {"causa": ' + "[" * n + "]" * n + "}}"
+            r = api.post(f"{e}/revision", content=hondo, headers=h | {"content-type": "application/json"})
+            assert r.status_code in (400, 422), n
         borrar = f"/documentos/{doc.id}/borrar"
         assert api.post(borrar, json={"motivo": "x"}, headers=hb).status_code == 404
         assert api.post(borrar, json={"motivo": "x"}, headers=ha).status_code == 403

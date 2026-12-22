@@ -193,7 +193,8 @@ async function pintaFichaCoche(id) {
   const cabecera = h("div", { class: "cabecera-vista" }, h("div", {},
     h("button", { type: "button", class: "enlace", onclick: () => { estado.cocheId = null; muestra("coches"); } }, "← Coches"),
     h("h1", {}, `${c.marca} ${c.modelo} `, pastillaCoche(c)),
-    h("p", { class: "tenue" }, [c.referencia, c.matricula, c.version, c.matriculado ? `del ${c.matriculado.slice(0, 4)}` : null, kms(c.km), c.combustible_texto, c.cambio_texto, c.color].filter(Boolean).join(" · "))),
+    h("p", { class: "tenue" }, [c.referencia, c.matricula, c.version, c.matriculado ? `del ${c.matriculado.slice(0, 4)}` : null, kms(c.km), c.combustible_texto, c.cambio_texto, c.color].filter(Boolean).join(" · ")),
+    c.otras_veces.length ? h("p", { class: "tenue" }, "El mismo coche, otra vez: ", c.otras_veces.map((x, i) => [i ? ", " : null, h("button", { type: "button", class: "enlace", onclick: () => abreCoche(x.id) }, `${x.referencia} (${x.estado_texto.toLowerCase()})`)])) : null),
   h("div", { class: "acciones-cabecera", id: "acciones-coche" }, g && vivo ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => dialogoCambiarCoche(await tablasCoches(), c, recarga)) }, "Cambiar datos") : null));
   const bloques = [c.estado === "vendido" ? null : bloquePrecio(c, g, vivo, recarga), g ? bloqueResultado(c) : null, bloquePapeles(c, g, vivo, recarga), g ? bloqueCompra(c, vivo, recarga) : null, g ? bloqueGastos(c, recarga) : null, bloqueNotasCoche(c)];
   for (const f of EXTRA_FICHA_COCHE) await f(c, { g, vivo, recarga, cabecera, bloques });

@@ -101,6 +101,32 @@ def un_anio_despues(d: date) -> date:
 
 # --- Datos del coche -----------------------------------------------------------------------------------------------
 
+def en_casa(conn: sqlite3.Connection, matricula: str | None, bastidor: str | None,
+            menos: int | None = None) -> sqlite3.Row | None:
+    """El coche con esa matrícula o ese bastidor que está en casa (ni vendido ni de baja), quitando `menos`."""
+    return conn.execute("SELECT * FROM coche WHERE estado NOT IN ('vendido', 'baja') AND (matricula = ?1 OR bastidor ="
+                        " ?2) AND id IS NOT ?3 ORDER BY id LIMIT 1", (matricula, bastidor, menos)).fetchone()
+
+
+def _otras_veces(conn: sqlite3.Connection, c) -> list[dict]:
+    """Las otras fichas del mismo coche (vendido y vuelto a comprar, o dado de baja), de la última a la primera."""
+    return [{"id": f["id"], "referencia": f["referencia"], "estado_texto": ESTADOS[f["estado"]]} for f in conn.execute(
+        "SELECT * FROM coche WHERE (matricula = ? OR bastidor = ?) AND id <> ? ORDER BY id DESC",
+        (c["matricula"], c["bastidor"], c["id"]))]
+
+
+def _no_antes_de_venderlo(conn: sqlite3.Connection, coche_id: int, dia: str) -> None:
+    """Un coche que vuelve se compra el día que se vendió o después. Si no, es el mismo apuntado dos veces."""
+    c = _fila(conn, coche_id)
+    f = conn.execute(
+        "SELECT o.referencia, f.fecha FROM coche o JOIN coche_venta v ON v.coche_id = o.id JOIN factura f ON f.id ="
+        " v.factura_id WHERE o.estado = 'vendido' AND o.id < ?3 AND (o.matricula = ?1 OR o.bastidor = ?2) AND f.fecha >"
+        " ?4 ORDER BY f.fecha DESC LIMIT 1", (c["matricula"], c["bastidor"], coche_id, dia)).fetchone()
+    if f:
+        raise DatoNoValido(f"Ese coche ya se vendió con la ficha {f['referencia']}, después de ese día. Si ha vuelto,"
+                           " la compra es de ese día o posterior.")
+
+
 def _limpiar(conn: sqlite3.Connection, datos: dict, hoy: date, coche_id: int | None = None) -> dict:
     salida: dict = {}
     for clave, (nombre, maximo) in CAMPOS_TEXTO.items():
@@ -110,9 +136,9 @@ def _limpiar(conn: sqlite3.Connection, datos: dict, hoy: date, coche_id: int | N
                                                                       "Ese bastidor")):
         if clave in datos:
             salida[clave] = limpia(datos[clave])
-            otro = salida[clave] and conn.execute(
-                f"SELECT * FROM coche WHERE {clave} = ?", (salida[clave],)).fetchone()  # noqa: S608
-            if otro and otro["id"] != coche_id:
+            otro = salida[clave] and en_casa(conn, *((salida[clave], None) if clave == "matricula"
+                                                     else (None, salida[clave])), coche_id)
+            if otro:
                 raise DatoNoValido(f"{que} ya es de otro coche: {otro['referencia']} ({describe(otro)}).")
     for clave, tabla, nombre in (("combustible", COMBUSTIBLES, "el combustible"), ("cambio", CAMBIOS, "el cambio")):
         if clave in datos:
@@ -193,6 +219,8 @@ def mover(conn: sqlite3.Connection, coche_id: int, estado: str, motivo: str | No
         raise DatoNoValido("Reservar y vender se hacen con su propio botón.")
     elif estado == "a_la_venta" and precio_actual(conn, coche_id) is None:
         raise DatoNoValido("Para ponerlo a la venta, escribe antes el precio.")
+    elif c["estado"] == "baja" and (otro := en_casa(conn, c["matricula"], c["bastidor"], coche_id)):
+        raise DatoNoValido(f"Ese coche ya está en casa con otra ficha: {otro['referencia']}.")
     conn.execute("UPDATE coche SET estado = ?, baja_motivo = ? WHERE id = ?",
                  (estado, motivo if estado == "baja" else None, coche_id))
 
@@ -224,6 +252,7 @@ def apuntar_compra(conn: sqlite3.Connection, coche_id: int, datos: dict, persona
     if trib not in cuentas.TRIBUTACION:
         raise DatoNoValido("Di cómo tributó la compra: de eso depende el IVA de la venta.")
     dia = _dia(datos.get("fecha"), "de la compra", momento.date())
+    _no_antes_de_venderlo(conn, coche_id, dia.isoformat())
     precio = _cent(datos.get("precio_cent"), "Precio de compra")
     iva = datos.get("iva_cent") or 0
     if trib == "iva":
@@ -488,6 +517,7 @@ def lista(conn: sqlite3.Connection, filtro: str = "stock", texto: str = "", hoy:
 def ficha(conn: sqlite3.Connection, coche_id: int, hoy: date | None = None) -> dict:
     hoy = hoy or date.today()
     v = _presenta(conn, _fila(conn, coche_id), hoy)
+    v["otras_veces"] = _otras_veces(conn, v)
     compras = [{**dict(f), "canal_texto": CANALES[f["canal"]],
                 "tributacion_texto": cuentas.TRIBUTACION[f["tributacion"]]} for f in conn.execute(
         "SELECT c.*, p.nombre AS persona FROM coche_compra c JOIN persona p ON p.id = c.persona_id"

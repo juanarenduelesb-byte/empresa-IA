@@ -96,6 +96,7 @@ from . import (
     tablero_taller,
     tareas,
     vehiculos,
+    venta_coches,
     verifactu,
     videollamada,
 )
@@ -2753,6 +2754,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.post("/api/facturas/{factura_id}/rectificar", status_code=201)
     def rectificar_factura(factura_id: int, datos: Rectificacion, s: Ses, conn: Conn):
         gestion(s)
+        # Con una fecha futura, la serie no admitiría otra hasta ese día. Solo en coches: en los demás sectores hay
+        # pruebas que rectifican con fechas de 2027 y cambiarlas lo aprueba un socio (docs/21, repaso del 22/12).
+        if (datos.fecha and datos.fecha[:10] > _ahora()[:10]
+                and venta_coches.de_factura_id(conn, factura_id) is not None):
+            raise DatoNoValido("La rectificativa no puede llevar una fecha que todavía no ha llegado.")
         fid = facturacion.rectificar(conn, factura_id, datos.motivo, s.persona_id, datos.fecha)
         return facturacion.factura_completa(conn, fid)
 

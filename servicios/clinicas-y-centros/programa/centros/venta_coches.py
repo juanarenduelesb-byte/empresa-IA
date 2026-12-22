@@ -66,9 +66,20 @@ def pagado(conn: sqlite3.Connection, coche_id: int, cliente_id: int) -> int:
                         " FROM coche_cobro WHERE coche_id = ? AND cliente_id = ?", (coche_id, cliente_id)).fetchone()[0]
 
 
-def _comprobar_efectivo(forma: str, precio_cent: int, no_residente: bool, nota: str | None) -> None:
+def efectivo(conn: sqlite3.Connection, coche_id: int, cliente_id: int) -> int:
+    """El efectivo de ese cliente que la casa tiene por ese coche (lo que ha entrado menos lo que ha salido)."""
+    return conn.execute("SELECT IFNULL(SUM(CASE tipo WHEN 'devolucion' THEN -importe_cent ELSE importe_cent END), 0)"
+                        " FROM coche_cobro WHERE coche_id = ? AND cliente_id = ? AND forma = 'efectivo'",
+                        (coche_id, cliente_id)).fetchone()[0]
+
+
+def _comprobar_efectivo(forma: str, precio_cent: int, no_residente: bool, nota: str | None,
+                        consumidor: bool = True) -> None:
     if forma != "efectivo" or precio_cent < LIMITE_EFECTIVO_CENT:
         return
+    if no_residente and not consumidor:
+        raise DatoNoValido("El límite de 10.000 € es solo para una persona física que no compra como empresario ni"
+                           " profesional (Ley 7/2012, art. 7.Uno.1): esta venta es a una empresa.")
     if not no_residente:
         raise DatoNoValido("Una venta de 1.000 € o más no se cobra en efectivo, tampoco la señal ni una parte (Ley"
                            " 7/2012, art. 7.Uno). Usa transferencia o tarjeta y guarda el justificante cinco años.")
@@ -81,7 +92,8 @@ def _comprobar_efectivo(forma: str, precio_cent: int, no_residente: bool, nota: 
 
 
 def _cobro(conn: sqlite3.Connection, coche_id: int, cliente_id: int, tipo: str, forma: str, importe_cent: int,
-           precio_cent: int, persona_id: int, momento: datetime, nota: str | None, no_residente: bool) -> None:
+           precio_cent: int, persona_id: int, momento: datetime, nota: str | None, no_residente: bool,
+           consumidor: bool = True) -> None:
     if forma not in FORMAS:
         raise DatoNoValido("Elige cómo se paga: " + ", ".join(x.lower() for x in FORMAS.values()) + ".")
     importe = coches._cent(importe_cent, "Importe")
@@ -90,29 +102,36 @@ def _cobro(conn: sqlite3.Connection, coche_id: int, cliente_id: int, tipo: str, 
     if caja.caja_cerrada(conn, dia):  # el cierre ya contó ese día, como en el Taller y en Reformas
         raise CajaCerrada(f"La caja del {_es(dia)} ya está cerrada: no admite más cobros ni devoluciones.")
     if tipo != "devolucion":
-        _comprobar_efectivo(forma, precio_cent, no_residente, nota)
+        _comprobar_efectivo(forma, precio_cent, no_residente, nota, consumidor)
         falta = precio_cent - pagado(conn, coche_id, cliente_id)
         if importe > falta:
             raise DatoNoValido(f"Pasa de lo que falta por cobrar ({coches._euros(max(falta, 0))} €).")
     elif importe > pagado(conn, coche_id, cliente_id):
         raise DatoNoValido("No se devuelve más de lo que ha pagado"
                            f" ({coches._euros(pagado(conn, coche_id, cliente_id))} €).")
+    elif (forma == "efectivo" and precio_cent >= LIMITE_EFECTIVO_CENT
+          and importe > (hay := max(efectivo(conn, coche_id, cliente_id), 0))):
+        # La ley habla de «las operaciones», no de quién paga a quién: criterio prudente nuestro (docs/21, 22.i).
+        raise DatoNoValido("En una venta de 1.000 € o más solo se devuelve en efectivo lo que se cobró en efectivo"
+                           f" ({coches._euros(hay)} €; Ley 7/2012, art. 7.Uno). Usa transferencia.")
     conn.execute("INSERT INTO coche_cobro (coche_id, cliente_id, tipo, forma, importe_cent, no_residente, nota,"
                  " persona_id, momento) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                  (coche_id, cliente_id, tipo, forma, importe, int(no_residente and forma == "efectivo"), nota,
                   persona_id, momento.isoformat(timespec="seconds")))
 
 
-def _efectivo_ya_cobrado(conn: sqlite3.Connection, coche_id: int, cliente_id: int, precio_cent: int) -> None:
+def _efectivo_ya_cobrado(conn: sqlite3.Connection, coche_id: int, cliente_id: int, precio_cent: int,
+                         consumidor: bool) -> None:
     """Lo cobrado en efectivo cuando la operación era más barata también cuenta: los pagos fraccionados se suman (Ley
-    7/2012, art. 7.Uno.2). Una señal de 500 € en efectivo no vale si al final el coche se factura por 1.200 €."""
+    7/2012, art. 7.Uno.2). Una señal de 500 € en efectivo no vale si al final el coche se factura por 1.200 €. Ni
+    la de un no residente si al final compra una empresa: su límite es solo para personas físicas (art. 7.Uno.1)."""
     if precio_cent < LIMITE_EFECTIVO_CENT:
         return
-    f = conn.execute("SELECT IFNULL(SUM(CASE tipo WHEN 'devolucion' THEN -importe_cent ELSE importe_cent END), 0) AS s,"
-                     " MIN(CASE tipo WHEN 'devolucion' THEN 1 ELSE no_residente END) AS nr FROM coche_cobro"
-                     " WHERE coche_id = ? AND cliente_id = ? AND forma = 'efectivo'", (coche_id, cliente_id)).fetchone()
-    if f["s"] > 0 and not (f["nr"] and precio_cent < LIMITE_NO_RESIDENTE_CENT):
-        raise DatoNoValido(f"Ya ha pagado {coches._euros(f['s'])} € en efectivo, y a este precio la venta no admite"
+    hay = min(efectivo(conn, coche_id, cliente_id), pagado(conn, coche_id, cliente_id))
+    justificado = conn.execute("SELECT MIN(no_residente) FROM coche_cobro WHERE coche_id = ? AND cliente_id = ? AND"
+                               " forma = 'efectivo' AND tipo <> 'devolucion'", (coche_id, cliente_id)).fetchone()[0]
+    if hay > 0 and not (justificado and consumidor and precio_cent < LIMITE_NO_RESIDENTE_CENT):
+        raise DatoNoValido(f"Ya ha pagado {coches._euros(hay)} € en efectivo, y a este precio la venta no admite"
                            " efectivo, tampoco una parte (Ley 7/2012, art. 7.Uno.1 y 2). Anula la reserva devolviéndole"
                            " el efectivo y cóbrale por transferencia o tarjeta.")
 
@@ -199,6 +218,13 @@ def _destinatario(cliente: sqlite3.Row, datos: dict | None) -> dict:
     return {f"destinatario_{k}": v for k, v in dest.items()}
 
 
+def _precio_operacion(conn: sqlite3.Connection, coche_id: int, cliente_id: int) -> int:
+    """El importe de la operación de ese cliente con ese coche: el mayor que se le facturó o se le reservó."""
+    return conn.execute("SELECT IFNULL(MAX(precio_cent), 0) FROM (SELECT precio_cent FROM coche_venta WHERE coche_id ="
+                        " ?1 AND cliente_id = ?2 UNION ALL SELECT precio_cent FROM coche_reserva WHERE coche_id = ?1"
+                        " AND cliente_id = ?2)", (coche_id, cliente_id)).fetchone()[0]
+
+
 def _garantia(datos: dict, consumidor: bool) -> tuple[int, int]:
     meses = datos.get("garantia_meses")
     if meses is None:
@@ -250,7 +276,7 @@ def vender(conn: sqlite3.Connection, coche_id: int, datos: dict, persona_id: int
         ya = pagado(conn, coche_id, cliente["id"])
         if precio < ya:
             raise DatoNoValido(f"Ya ha pagado {coches._euros(ya)} €: la factura no puede ser de menos.")
-        _efectivo_ya_cobrado(conn, coche_id, cliente["id"], precio)
+        _efectivo_ya_cobrado(conn, coche_id, cliente["id"], precio, datos["consumidor"])
         cabe = coches.regimen(conn, coche_id)
         if cabe["regimen"] is None:
             raise DatoNoValido(cabe["motivo"])
@@ -342,6 +368,11 @@ def rectificar(conn: sqlite3.Connection, factura_id: int, motivo: str, persona_i
             "emitida_por": persona_id}, (ln["descripcion"], -1, ln["precio_unit_cent"], -ln["total_cent"]),
             -o["base_cent"], -o["cuota_cent"], o["tipo_iva_bp"], o["rebu"], momento)
         entregado = conn.execute("SELECT 1 FROM coche_entrega WHERE venta_id = ?", (v["id"],)).fetchone()
+        c = coches._fila(conn, v["coche_id"])
+        otro = coches.en_casa(conn, c["matricula"], c["bastidor"], c["id"])
+        if otro:
+            raise DatoNoValido(f"Ese coche ha vuelto y está en casa con otra ficha ({otro['referencia']}): al anular"
+                               " esta factura estaría dos veces. Véndelo o dale de baja antes en esa ficha.")
         conn.execute("UPDATE coche SET estado = ? WHERE id = ?",
                      ("preparacion" if entregado else "a_la_venta", v["coche_id"]))
         return rid
@@ -353,7 +384,7 @@ def cobrar(conn: sqlite3.Connection, coche_id: int, forma: str, importe_cent: in
     if not v:
         raise DatoNoValido("Antes de cobrar, vende el coche (o resérvalo con su señal).")
     _cobro(conn, coche_id, v["cliente_id"], "pago", forma, importe_cent, v["precio_cent"], persona_id,
-           momento or datetime.now(), nota, no_residente)
+           momento or datetime.now(), nota, no_residente, bool(v["consumidor"]))
 
 
 def devolver(conn: sqlite3.Connection, coche_id: int, cliente_id: int, forma: str, importe_cent: int, persona_id: int,
@@ -363,8 +394,8 @@ def devolver(conn: sqlite3.Connection, coche_id: int, cliente_id: int, forma: st
     if (v and v["cliente_id"] == cliente_id) or (r and r["cliente_id"] == cliente_id):
         raise DatoNoValido("Ese cliente tiene la venta o la reserva en vigor: rectifica la factura o anula la reserva"
                            " antes de devolverle dinero.")
-    _cobro(conn, coche_id, cliente_id, "devolucion", forma, importe_cent, 0, persona_id,
-           momento or datetime.now(), nota, False)
+    _cobro(conn, coche_id, cliente_id, "devolucion", forma, importe_cent, _precio_operacion(conn, coche_id, cliente_id),
+           persona_id, momento or datetime.now(), nota, False)
 
 
 # --- Entrega y garantía --------------------------------------------------------------------------------------------
@@ -410,9 +441,12 @@ def garantia(conn: sqlite3.Connection, venta: sqlite3.Row, hoy: date) -> dict | 
         return None
     casos = [dict(f) for f in conn.execute("SELECT * FROM coche_garantia WHERE venta_id = ? ORDER BY id",
                                            (venta["id"],))]
-    parados = sum(((date.fromisoformat(x["devuelto"]) if x["devuelto"] else hoy)
-                   - date.fromisoformat(x["recibido"])).days for x in casos) if venta["consumidor"] else 0
-    hasta = mas_meses(date.fromisoformat(e["fecha"]), venta["garantia_meses"]) + timedelta(days=parados)
+    hasta, parados = mas_meses(date.fromisoformat(e["fecha"]), venta["garantia_meses"]), 0
+    for x in casos if venta["consumidor"] else []:
+        recibido = date.fromisoformat(x["recibido"])
+        if recibido <= hasta:  # un plazo que ya terminó no se suspende: ese arreglo no lo alarga
+            dias = ((date.fromisoformat(x["devuelto"]) if x["devuelto"] else hoy) - recibido).days
+            parados, hasta = parados + dias, hasta + timedelta(days=dias)
     for x in casos:  # art. 122.3: un año más por el mismo fallo, desde que se devuelve arreglado
         x["mismo_fallo_hasta"] = (mas_meses(date.fromisoformat(x["devuelto"]), 12).isoformat()
                                   if x["devuelto"] and venta["consumidor"] else None)
@@ -435,6 +469,9 @@ def abrir_garantia(conn: sqlite3.Connection, coche_id: int, aviso: str, recibido
     dia = coches._dia(recibido, "en que lo dejó", momento.date())
     if dia.isoformat() < g["desde"]:
         raise DatoNoValido("No lo pudo dejar antes de la entrega.")
+    if g["casos"] and dia.isoformat() < g["casos"][-1]["devuelto"]:
+        raise DatoNoValido(f"El arreglo anterior se le devolvió el {_es(g['casos'][-1]['devuelto'])}: no pudo dejarlo"
+                           " antes, y esos días contarían dos veces.")
     # Fuera de plazo también se apunta: puede ser el mismo fallo (art. 122.3) o una atención; lo decide la casa.
     return conn.execute("INSERT INTO coche_garantia (venta_id, aviso, recibido, persona_id, momento)"
                         " VALUES (?, ?, ?, ?, ?)", (v["id"], aviso, dia.isoformat(), persona_id,
@@ -576,31 +613,34 @@ def libro_rebu(conn: sqlite3.Connection, desde: str, hasta: str) -> list[dict]:
     vendió entre las dos fechas. Los que al final van en régimen general se quedan, con su indicación (7.º). Una venta
     rectificada sale con su rectificativa en negativo."""
     filas = []
-    for c in conn.execute(
-            "SELECT c.*, x.id AS compra_id, x.fecha AS comprado, x.documento_numero, x.precio_cent AS compra_cent,"
-            " x.tributacion FROM coche c JOIN coche_compra x ON x.id = (SELECT MAX(id) FROM coche_compra WHERE coche_id"
-            " = c.id) WHERE x.tributacion IN ('particular', 'rebu', 'exenta', 'franquicia') ORDER BY x.fecha, c.id"):
+    for c in conn.execute("SELECT * FROM coche ORDER BY id"):
+        def apunte(compra, factura=None, vendido=None, venta=None, iva=None, general=False, c=c) -> dict:
+            return {"coche_id": c["id"], "descripcion": f"{c['marca']} {c['modelo']}, " + ", ".join(
+                x for x in (c["matricula"], c["bastidor"]) if x), "documento": compra["documento_numero"],
+                "comprado": compra["comprado"], "compra_cent": compra["compra_cent"], "factura": factura,
+                "vendido": vendido, "venta_cent": venta, "iva_cent": iva, "general": general}
+
+        # Cada venta, con la compra con la que se facturó: si después se corrige la compra, lo ya anotado no cambia.
         ventas = conn.execute(
-            "SELECT v.regimen, v.precio_cent, v.cuota_cent, f.codigo, f.fecha, r.codigo AS rect, r.fecha AS rect_fecha"
-            " FROM coche_venta v JOIN factura f ON f.id = v.factura_id LEFT JOIN factura r ON r.rectifica_id = f.id"
-            " WHERE v.coche_id = ? ORDER BY v.id", (c["id"],)).fetchall()
-        comun = {"coche_id": c["id"], "descripcion": f"{c['marca']} {c['modelo']}, " + ", ".join(
-            x for x in (c["matricula"], c["bastidor"]) if x), "documento": c["documento_numero"],
-            "comprado": c["comprado"], "compra_cent": c["compra_cent"]}
-        apuntes = []
+            "SELECT v.regimen, v.precio_cent, v.cuota_cent, f.codigo, f.fecha, r.codigo AS rect, r.fecha AS rect_fecha,"
+            " x.fecha AS comprado, x.documento_numero, x.precio_cent AS compra_cent, x.tributacion FROM coche_venta v"
+            " JOIN factura f ON f.id = v.factura_id JOIN coche_compra x ON x.id = v.compra_id"
+            " LEFT JOIN factura r ON r.rectifica_id = f.id WHERE v.coche_id = ? ORDER BY v.id", (c["id"],)).fetchall()
         for v in ventas:
+            if v["tributacion"] not in cuentas.LETRA_135:
+                continue
             general = v["regimen"] == "general"
-            apuntes.append({**comun, "factura": v["codigo"], "vendido": v["fecha"], "venta_cent": v["precio_cent"],
-                            "iva_cent": v["cuota_cent"], "general": general})
+            filas.append(apunte(v, v["codigo"], v["fecha"], v["precio_cent"], v["cuota_cent"], general))
             if v["rect"]:
-                apuntes.append({**comun, "factura": v["rect"], "vendido": v["rect_fecha"],
-                                "venta_cent": -v["precio_cent"], "iva_cent": -v["cuota_cent"], "general": general})
+                filas.append(apunte(v, v["rect"], v["rect_fecha"], -v["precio_cent"], -v["cuota_cent"], general))
         if not ventas or ventas[-1]["rect"]:
-            apuntes.append({**comun, "factura": None, "vendido": None, "venta_cent": None, "iva_cent": None,
-                            "general": False})
-        filas += [a for a in apuntes if desde <= a["comprado"] <= hasta or (a["vendido"]
-                                                                            and desde <= a["vendido"] <= hasta)]
-    return filas
+            ultima = conn.execute("SELECT fecha AS comprado, documento_numero, precio_cent AS compra_cent, tributacion"
+                                  " FROM coche_compra WHERE coche_id = ? ORDER BY id DESC LIMIT 1",
+                                  (c["id"],)).fetchone()
+            if ultima["tributacion"] in cuentas.LETRA_135:
+                filas.append(apunte(ultima))
+    filas.sort(key=lambda a: (a["comprado"], a["coche_id"]))  # estable: cada venta seguida de su rectificativa
+    return [a for a in filas if desde <= a["comprado"] <= hasta or (a["vendido"] and desde <= a["vendido"] <= hasta)]
 
 
 def libro_csv(conn: sqlite3.Connection, desde: str, hasta: str) -> str:

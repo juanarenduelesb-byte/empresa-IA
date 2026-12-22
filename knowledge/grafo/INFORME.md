@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 9788 nodos: seccion 8676, documento 708, fuente 158, habilidad 65, decision 56, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 14834 relaciones: 50 % EXTRACTADAS (escritas en la fuente), 48 % INFERIDAS (temas compartidos, con puntuación) y 412 AMBIGUAS (para revisar).
+- 9789 nodos: seccion 8677, documento 708, fuente 158, habilidad 65, decision 56, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 14837 relaciones: 50 % EXTRACTADAS (escritas en la fuente), 48 % INFERIDAS (temas compartidos, con puntuación) y 412 AMBIGUAS (para revisar).
 - 21 comunidades de temas.
 
 ## Nodos centrales

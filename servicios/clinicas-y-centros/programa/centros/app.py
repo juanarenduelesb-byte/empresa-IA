@@ -2506,6 +2506,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             raise NoEncontrado(f"No existe el cliente {cliente_id}.")
         clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
         datos = dict(fila)
+        del datos["socio_pin_hash"]  # la huella del PIN no sale: con seis cifras, se adivina probando
         datos["ficha"] = json.loads(datos["ficha"] or "{}")
         datos["acepta_comunicaciones"] = bool(datos["acepta_comunicaciones"])
         citas = _filas(conn.execute(
@@ -3435,6 +3436,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def ver_config_avisos(s: Ses, conn: Conn):
         modulo("avisos")
         conf = correo.config(conn)
+        if s.rol not in ROLES_GESTION:  # le basta saber si los correos salen; el servidor y el usuario, no
+            conf |= dict.fromkeys(("remitente", "servidor", "puerto", "usuario"))
         return {"tipos": avisos.config(conn, taller="ordenes" in con_perfil().modulos,
                                         obras="obras" in con_perfil().modulos), "correo": conf,
                 "aviso": ("El programa prepara los avisos; los de correo salen con el servidor del centro."

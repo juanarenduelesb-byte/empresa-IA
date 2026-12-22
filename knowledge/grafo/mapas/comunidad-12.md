@@ -1,19 +1,21 @@
 ---
 tipo: "mapa"
 comunidad: 12
-miembros: 27
-cohesion: 0.19
+miembros: 30
+cohesion: 0.17
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 12 · knowledge/plantillas · Estudios y Objeciones: qué hay detrás y cómo responder sin presionar
+# Comunidad 12 · knowledge/plantillas · Estudios y Servicios a medida
 
-27 nodos agrupados por el algoritmo de Louvain. Cohesión 0.19.
+30 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
 
 ## Documentos
 
 - [[knowledge/estudios/README|Estudios]]
+- [[servicios/a-medida/README|Servicios a medida]]
+- [[servicios/a-medida/LISTA|Lista de servicios a medida]]
 - [[knowledge/comercial/primera-conversacion/objeciones|Objeciones: qué hay detrás y cómo responder sin presionar]]
 - [[knowledge/comercial/primera-conversacion/README|Kit para la primera conversación con clientes]]
 - [[knowledge/plantillas/README|Plantillas]]
@@ -29,6 +31,7 @@ tags:
 - [[negocio/comercial/mercado/README|Mercado]]
 - [[negocio/comercial/README|Comercial]]
 - [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
+- [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
 - [[knowledge/comercial/primera-conversacion/plantilla-y-comparativa|Plantilla de cada conversación y tabla para comparar]]
 - [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
 - [[negocio/comercial/pipeline/README|Pipeline]]

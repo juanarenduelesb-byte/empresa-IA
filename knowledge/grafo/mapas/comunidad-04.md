@@ -55,8 +55,8 @@ tags:
 - [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
 - [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
 - [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
-- [[processes/runbooks/coste-anomalo|Coste anómalo]]
 - [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
+- [[processes/runbooks/coste-anomalo|Coste anómalo]]
 
 ## Procesos
 

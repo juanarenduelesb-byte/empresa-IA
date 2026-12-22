@@ -7,7 +7,7 @@ tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 12 · knowledge/plantillas · Estudios y Servicios a medida
+# Comunidad 12 · knowledge/comercial · Estudios y Servicios a medida
 
 30 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
 
@@ -28,6 +28,7 @@ tags:
 - [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
 - [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
 - [[knowledge/metodologias-transversales/README|Metodologías transversales]]
+- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
 - [[negocio/comercial/mercado/README|Mercado]]
 - [[negocio/comercial/README|Comercial]]
 - [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
@@ -35,7 +36,6 @@ tags:
 - [[knowledge/comercial/primera-conversacion/plantilla-y-comparativa|Plantilla de cada conversación y tabla para comparar]]
 - [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
 - [[negocio/comercial/pipeline/README|Pipeline]]
-- [[knowledge/plantillas/entrada-decision|Entrada-decision]]
 - [[precedents/plantilla-precedente|<título>]]
 - [[knowledge/plantillas/ficha-conocimiento|Título]]
 - [[knowledge/plantillas/ficha-investigacion|Investigación: <pregunta>]]

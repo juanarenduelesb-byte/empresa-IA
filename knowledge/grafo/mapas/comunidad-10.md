@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 10
-miembros: 41
-cohesion: 0.25
+miembros: 42
+cohesion: 0.24
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Varios — repositorio maestro
 
-41 nodos agrupados por el algoritmo de Louvain. Cohesión 0.25.
+42 nodos agrupados por el algoritmo de Louvain. Cohesión 0.24.
 
 ## Documentos
 
@@ -54,3 +54,4 @@ tags:
 - [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
 - [[knowledge/README|Conocimiento]]
 - [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
+- [[tools/panel/README|Página del panel de control]]

@@ -163,6 +163,15 @@ Reglas de estas noches, además de las comunes: cada requisito del RD 933/2021 (
 - **AP2** llegada de una familia de cuatro medida y **AP4** recorrido de un día como dueño, recepción y limpieza, con capturas en 1440 y 820 y `AUDITORIA.md`, como el Taller (T15 y T16).
 - **AP5** (un dueño de apartamentos lo mira) queda para los socios. Antes conviene leer el RD 1312/2024 (Registro Único de Arrendamientos) y la norma turística de la comunidad del primer cliente.
 
+### Concesionario, detallado en K0 (el 22/12/2026)
+Lista en [oficios/TERMINADO.md](oficios/TERMINADO.md) (CO1 a CO13, CP1 a CP5) y norma en [oficios/concesionario/normativa.md](oficios/concesionario/normativa.md). Una noche (K1 a K7 de `docs/21`), no tres: es otro perfil y reutiliza facturas, series, clientes, archivos, importador y avisos. Lo que no se hace esta noche no se promete en la lista.
+
+- **K1 · Stock:** compra con su documento y cómo tributó, gastos, documentos, días y el año para vender (CO4, CO7, CO9, CO10).
+- **K2 · Mesa de compra:** la cuenta y la puja máxima (CO1). Pasar un lote ganado al stock.
+- **K3 · Venta:** señal, factura en REBU o general, libro del REBU, entrega y garantía (CO5, CO8, CO11, CO12, CO13).
+- **K4 · Lotes desde CSV**, reglas y previsto contra real (CO2, CO3 y CO6 en lo prometible).
+- **K5 a K7:** «Hoy», demo, guía, auditoría y arreglos (CP1 a CP4).
+
 ## Fase Hostelería (planificada el 13/12/2026, H3; sin lanzar)
 
 Plan para construir la lista de [hosteleria/TERMINADO.md](hosteleria/TERMINADO.md) (HO1 a HO23, HP1 a HP5) como otro perfil del programa de centros, al lado del TPV y sin sustituirlo ([README](hosteleria/README.md)). **Ninguna noche de hostelería se lanza hasta que Juan lo diga**, y antes tienen que estar decididos los puntos de abajo. Las noches no llevan número todavía: lo reciben cuando se apruebe D-054 y se sepa dónde van (propuesta: después de la noche 11, auditoría del Taller, y antes de Reformas; alternativa: al final de Oficios). Si va tras el Taller, Reformas, Alojamientos y Concesionario se corren cinco noches.

@@ -2,19 +2,18 @@
 tipo: "mapa"
 comunidad: 9
 miembros: 42
-cohesion: 0.25
+cohesion: 0.24
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 9 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
+# Comunidad 9 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Varios — repositorio maestro
 
-42 nodos agrupados por el algoritmo de Louvain. Cohesión 0.25.
+42 nodos agrupados por el algoritmo de Louvain. Cohesión 0.24.
 
 ## Documentos
 
 - [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]]
-- [[docs/09-inventario-documental|Inventario documental]]
 - [[README|Varios — repositorio maestro]]
 - [[docs/fuentes/04_04_ejecucion_agentes|Ejecucion agentes]]
 - [[docs/fuentes/02_02_flujo_ceo|Flujo ceo]]
@@ -48,6 +47,7 @@ tags:
 - [[docs/atlas/10-cambios-modelos|10 · Cambios y elección de modelos de IA]]
 - [[docs/07-calidad-infraestructura-y-operacion|Calidad, infraestructura y operación]]
 - [[docs/01-vision-y-modelo-operativo|Visión y modelo operativo]]
+- [[governance/README|Gobierno, seguridad y legal]]
 - [[docs/06-seguridad-y-gobierno|Seguridad, privacidad y gobierno]]
 - [[docs/02-arquitectura-general|Arquitectura general]]
 - [[docs/atlas/06-fallos|06 · Fallos, reintentos y recuperación]]

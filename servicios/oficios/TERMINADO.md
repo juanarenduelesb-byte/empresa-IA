@@ -59,14 +59,52 @@ Estados: ✘ no hecho · ◐ a medias · ✔ hecho, con pantalla y prueba.
 
 ## Concesionario (compraventas que compran en subastas)
 
+Detallada el 22/12/2026 (K0). Norma literal en [concesionario/normativa.md](concesionario/normativa.md). CO1 a CO6 son lo que promete el competidor; CO7 a CO13 las añadimos nosotros, porque sin ellas las primeras salen mal o el dueño se lleva un susto.
+
 | # | Qué tiene que hacer | Estado |
 |---|---|---|
-| CO1 | Mesa de compra: puja máxima y margen neto de cada lote (transporte, puesta a punto, gestoría, garantía e impuestos) | ✘ |
-| CO2 | Los lotes entran solos desde los correos de las subastas o con un clic desde el navegador | ✘ |
-| CO3 | Avisos por correo, Telegram o WhatsApp de los coches que encajan con tus reglas | ✘ |
-| CO4 | Stock y gastos por coche | ✘ |
-| CO5 | Factura en régimen especial de bienes usados (REBU) con VERI*FACTU | ✘ |
-| CO6 | Aprende de las ventas reales para afinar la puja | ✘ |
+| CO1 | Mesa de compra: puja máxima y margen neto de cada lote (transporte, puesta a punto, gestoría, garantía e impuestos). Los porcentajes, los importes y el margen mínimo los pone el dueño; se ve la cuenta entera, línea a línea, en REBU y en régimen general; la puja máxima es la mayor que respeta el margen, comprobada con la misma cuenta | ✘ |
+| CO2 | Los lotes entran solos desde los correos de las subastas o con un clic desde el navegador. **Lo prometible ahora:** entran de un CSV con las columnas que asigna el dueño y vista previa. Leer correos o páginas de subastas depende del formato de cada una (no leído) y de la fase E (D-044) | ✘ |
+| CO3 | Avisos por correo, Telegram o WhatsApp de los coches que encajan con tus reglas. **Lo prometible ahora:** reglas del dueño, los lotes que encajan con su porqué y el aviso preparado para copiar; nada sale solo | ✘ |
+| CO4 | Stock y gastos por coche: entrada con su documento de compra, gastos con su IVA, coste real, días en stock y precio de venta | ✘ |
+| CO5 | Factura en régimen especial de bienes usados (REBU) con VERI*FACTU: base sobre el margen (Ley 37/1992, art. 137.Uno), sin desglosar la cuota (art. 138) y con la mención «régimen especial de los bienes usados» (RD 1619/2012, art. 6.1.o). VERI*FACTU, apagado como en centros | ✘ |
+| CO6 | Aprende de las ventas reales para afinar la puja: lo previsto en la mesa contra lo que pasó (precio, gastos y días), **con cuentas y no con IA**, y desde un mínimo de ventas | ✘ |
+| CO7 | **Qué régimen de IVA cabe en cada coche** según cómo se compró (Ley 37/1992, art. 135.Uno.1.º), y qué lo impide después: puesta a punto más cara que la compra o coche usado por la casa (art. 136.Uno.1.º b) | ✘ |
+| CO8 | **Libro registro del REBU** con los siete datos del RD 1624/1992, art. 51.a), en pantalla y en CSV | ✘ |
+| CO9 | **El año para vender**: aviso antes de que se cumpla un año desde la compra (ITP, RDLeg 1/1993, art. 45.I.B).17; y la ayuda de la DGT: pasado el año hay que poner el coche a nombre de la empresa) | ✘ |
+| CO10 | Documentos de cada coche con su fecha (permiso, ficha técnica, contrato o factura de compra, ITV, informe de la DGT) y lo que falta para poder venderlo | ✘ |
+| CO11 | Señal y reserva: el coche queda reservado, con importe, plazo y qué pasa si no se compra; se avisa de que un pago a cuenta devenga IVA y pide factura (Ley 37/1992, art. 75.Dos; RD 1619/2012, art. 2.1) | ✘ |
+| CO12 | Entrega y garantía: tres años a un consumidor, o lo pactado por escrito y nunca menos de uno (RDLeg 1/2007, art. 120.1); los defectos conocidos, aceptados aparte (art. 115 ter.5); el plazo se para mientras se repara (art. 122) | ✘ |
+| CO13 | Margen real de cada coche vendido: venta menos compra, gastos e IVA, y resumen del mes | ✘ |
+
+### Listón de producto del Concesionario (como P1 a P5 de centros)
+
+| # | Qué tiene que pasar | Estado |
+|---|---|---|
+| CP1 | Pantalla «Hoy» por rol: el dueño ve lotes por decidir, coches parados, el año que vence y el dinero metido en stock; Administración, papeles, señales y entregas; el comercial, su stock y sus entregas, **sin precios de compra ni márgenes** | ✘ |
+| CP2 | De un lote a la puja máxima en menos de un minuto, **medido** (objetivo de partida, hipótesis) | ✘ |
+| CP3 | Demo rica e inventada («Coches Ejemplo»): lotes de los dos regímenes, stock con coches recién llegados y parados, uno reservado, ventas en REBU y en general, una con pérdida y una garantía abierta; `GUIA.md` | ✘ |
+| CP4 | Recorrido de un día como dueño, comercial y Administración, con capturas en 1440 y 820 | ✘ |
+| CP5 | Revisión «¿parece un producto de 10.000 €?» por una persona, mejor un compraventa | ✘ |
+
+### Lo que Concesionario no promete (y por qué)
+- **Leer solo las subastas** (correos o páginas): cada una tiene su formato, cambia sin aviso y no se ha leído ninguno; además es salir a internet (fase E, D-044). Tampoco pujar: la puja la hace el dueño en la web de la subasta, donde muchas veces no se puede retirar.
+- **Precio de mercado de un coche**: el programa no tiene de dónde sacarlo. El precio de venta previsto lo escribe el dueño; si se equivoca ahí, la puja máxima sale mal aunque la cuenta esté bien. Lo dice la pantalla.
+- **Avisos por Telegram o WhatsApp automáticos** y publicar en portales: fase E.
+- **Trámites con la DGT, informe del vehículo e historial de cargas**: se apunta que se han hecho; no se consultan.
+- **Compras en otro país de la UE con IVA, importaciones, impuesto de matriculación, Canarias (IGIC)**: normas no leídas. El programa no deja facturar un coche marcado así.
+- **Factura del anticipo (la señal)**: se avisa, no se emite (pregunta 22.c).
+- **Financiación, seguros y contratos tipo**: fuera de la lista.
+
+### Fuentes de Concesionario (leídas el 22/12/2026, K0)
+- Quiter, manual de Operaciones de Comercial VO (2023): https://biblioteca.quiter.com/wp-content/uploads/2023/10/Operaciones-de-Comercial-VO.pdf — programa de concesionario grande: el coste del coche suma «el Reacondicionamiento, Vales de compra y las Depreciaciones»; reserva y anulación de reservas; «Régimen Normal REBU» como régimen de la compra; «Listado de rentabilidad de VO»; tasaciones.
+- eCarsTrade: https://ecarstrade.com/es/help/how-open-auctions-work y https://ecarstrade.com/es/blog/tipos-de-subastas-de-coches-online — depósito previo; «las pujas en las subastas abiertas no se pueden cancelar»; ser el mejor postor no da el coche si no llega al precio del vendedor; la mayoría son a ciegas («no se puede ver la puja actual»). Por eso la puja máxima se calcula **antes** y no durante.
+- Ayvens Carmarket: https://www.ayvens.com/es-es/nuestros-vehiculos/ayvens-carmarket-subastas-para-profesionales/ — subasta clásica, «Tender» y compra directa; cada coche con historial de mantenimiento e informe de daños.
+- Autofácil (2014, puede estar anticuado): https://www.autofacil.es/comprar-coche-subasta/ — sin probar el coche y sin garantía. De ahí la línea de imprevistos en la mesa.
+- Inventariomotor (nota de prensa de 2016): https://elreferente.es/innovadores/inventariomotor-la-app-de-gestion-de-coches-en-la-nube-continua-su-expansion/ — stock y publicación en portales.
+- **Ninguna da las comisiones ni el precio del transporte**: los importes de la demo son inventados y los pone cada dueño. Ninguna enseña cómo calcula la puja máxima. No se copian textos ni diseño.
+
+**Estado real a 22/12/2026 (tras K0):** todo ✘; solo están la lista y la norma.
 
 ## Alojamientos (apartamentos turísticos, casas rurales, hostales y pensiones)
 

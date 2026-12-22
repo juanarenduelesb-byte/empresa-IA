@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 96
+miembros: 97
 cohesion: 0.15
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-96 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
+97 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
 
 ## Documentos
 
@@ -17,15 +17,15 @@ tags:
 - [[servicios/clinicas-y-centros/programa/README|Programa de Clínicas y centros]]
 - [[servicios/oficios/TERMINADO|Lista de terminado: Oficios]]
 - [[servicios/PLAN-NOCHES|Plan de noches: los 17 programas del catálogo, familia a familia]]
+- [[docs/37-catalogo-herramientas|Catálogo de herramientas de Varios]]
 - [[servicios/clinicas-y-centros/TERMINADO|Lista de terminado: Clínicas y centros]]
 - [[docs/informes/2026-12-05|Informe de la mañana · 05/12/2026]]
-- [[docs/37-catalogo-herramientas|Catálogo de herramientas de Varios]]
 - [[docs/informes/2026-12-07|Informe de la mañana · 07/12/2026]]
 - [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
 - [[docs/informes/2026-12-03|Informe de la mañana · 03/12/2026]]
+- [[docs/informes/2026-12-08|Informe de la mañana · 08/12/2026]]
 - [[servicios/oficios/alojamientos/README|Alojamientos]]
 - [[servicios/clinicas-y-centros/CIERRE|Cierre de Clínicas y centros]]
-- [[docs/informes/2026-12-08|Informe de la mañana · 08/12/2026]]
 - [[docs/informes/2026-12-10|Informe de la mañana · 10/12/2026]]
 - [[servicios/oficios/taller/GUIA|Guía rápida: Taller]]
 - [[docs/informes/2026-12-16|Informe de la mañana · 16/12/2026]]
@@ -36,44 +36,44 @@ tags:
 - [[servicios/oficios/taller/AUDITORIA|Auditoría del Taller (T15, 14/12/2026)]]
 - [[servicios/oficios/reformas/GUIA|Guía rápida: Reformas]]
 - [[servicios/oficios/reformas/AUDITORIA|Auditoría de Reformas (R10, 16/12/2026)]]
+- [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
 - [[servicios/hosteleria/TERMINADO|Lista de terminado: Hostelería]]
 - [[servicios/oficios/taller/README|Taller]]
-- [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
-- [[servicios/oficios/alojamientos/normativa|Alojamientos: norma y formatos leídos (A0, 14/12/2026)]]
-- [[docs/informes/README|Informes de la mañana]]
-- [[docs/informes/2026-12-14|Informe de la mañana · 14/12/2026]]
-- [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
 - [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
 - [[servicios/oficios/alojamientos/GUIA|Guía rápida: Alojamientos]]
+- [[docs/informes/README|Informes de la mañana]]
+- [[docs/informes/2026-12-14|Informe de la mañana · 14/12/2026]]
+- [[servicios/oficios/alojamientos/normativa|Alojamientos: norma y formatos leídos (A0, 14/12/2026)]]
 - [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
+- [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
+- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
 - [[docs/informes/2026-12-15|Informe de la mañana · 15/12/2026]]
 - [[servicios/README|Servicios: programas por sector]]
-- [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículos 9, 14, 15 y 16]]
-- [[servicios/oficios/reformas/README|Reformas]]
 - [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
-- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
+- [[servicios/oficios/reformas/README|Reformas]]
+- [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículos 9, 14, 15 y 16]]
 - [[docs/informes/2026-12-19|Informe de la mañana · 19/12/2026]]
 - [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
 - [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[servicios/hosteleria/normativa|Normativa de Hostelería: lo leído y lo que falta]]
+- [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
+- [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
 - [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
 - [[docs/fuentes/aeat/README|VERI*FACTU: documentos oficiales y qué falta]]
-- [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
-- [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
+- [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
+- [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
 - [[docs/informes/2026-12-13|Informe de la mañana · 13/12/2026]]
 - [[web/varios/README|Web de Varios (en construcción)]]
 - [[docs/38-diagnostico-empresa|Diagnóstico de Varios a 18/12/2026]]
-- [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
-- [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
 - [[servicios/clinicas-y-centros/dental/README|Dental]]
 - [[servicios/clinicas-y-centros/estetica/README|Estética]]
+- [[servicios/oficios/concesionario/README|Concesionario]]
+- [[servicios/oficios/reformas/normativa|Normativa de Reformas: IVA de las obras en vivienda y contenido de la factura]]
+- [[docs/informes/2026-12-20|Informe de la mañana · 20/12/2026]]
 - [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
-- [[servicios/clinicas-y-centros/fit/README|Fit]]
-- [[servicios/complementos-ia/lectura-ia/README|Lectura IA]]
-- [[servicios/clinicas-y-centros/veterinaria/README|Veterinaria]]
-- … y 19 más
+- … y 20 más
 
 ## Decisiones
 

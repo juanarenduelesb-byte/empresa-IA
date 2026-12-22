@@ -23,7 +23,7 @@ from varios.db.puerta import IMPLEMENTACIONES
 from varios.db.repositorio import NoEncontrado, Repositorio
 from varios.db.sesion import sesion_de_cliente
 from varios.modelos.adaptador import Adaptador, TiempoAgotado
-from varios.procesos.reglas import AprobacionInvalida, Identidad
+from varios.procesos.reglas import AprobacionInvalida, Identidad, TransicionInvalida
 from varios.procesos.reintentos import Agotado, ErrorClasificado
 
 from . import extraccion
@@ -150,24 +150,42 @@ def pendientes_de_entrar(repo: Repositorio) -> list[uuid.UUID]:
     return list(repo.sesion.scalars(q))
 
 
+class SinPlan(RuntimeError):
+    """El CEO dijo CONTINUAR y el plan no se pudo crear. No es del mensaje: lo tiene que ver quien lleva el programa."""
+
+
 def entrar(engine: Engine, quien: Identidad, solicitud_id: uuid.UUID, modelo: Modelo) -> None:
     """El CEO clasifica el siniestro (Q0) y, si dice CONTINUAR, se crea su plan. Repetirlo sigue donde se quedó."""
     with sesion_de_cliente(engine, quien.tenant) as s:
         estado = Repositorio(s, quien).solicitud(solicitud_id).estado
     if estado != "PLANIFICADO" and clasificar(engine, quien, solicitud_id, modelo).decision != "CONTINUAR":
         return
-    with sesion_de_cliente(engine, quien.tenant) as s:
-        Repositorio(s, quien).crear_plan(solicitud_id)
+    try:
+        with sesion_de_cliente(engine, quien.tenant) as s:
+            Repositorio(s, quien).crear_plan(solicitud_id)
+    except TransicionInvalida:
+        raise  # hay una parada, o la definición cambió
+    except Exception as e:
+        raise SinPlan(f"No se pudo crear el plan: {type(e).__name__}") from e
 
 
 def vuelta(engine: Engine, quien: Identidad, proceso: ProcesoSiniestro, modelo: Modelo, **opciones) -> int:
-    """Hace todo lo que se puede hacer ahora sin una persona, para un cliente. Devuelve cuántas tareas hizo."""
+    """Hace todo lo que se puede hacer ahora sin una persona, para un cliente. Devuelve cuántas tareas hizo.
+
+    Si un plan no se puede crear, hace lo demás y lanza `SinPlan` al final: nada lo apunta en la base, y callado se
+    repetiría en cada vuelta sin que nadie lo viera."""
+    sin_plan: SinPlan | None = None
     with sesion_de_cliente(engine, quien.tenant) as s:
         repo = Repositorio(s, quien)
         nuevos = [] if repo.parada_activa() is not None else pendientes_de_entrar(repo)
     for sid in nuevos:
         try:
             entrar(engine, quien, sid, modelo)
+        except SinPlan as e:
+            sin_plan = sin_plan or e
         except Exception:  # noqa: BLE001 - uno malo no para a los demás (Q8). `clasificar` ya ha dejado escrito el fallo
             continue  # y al tercero lo pasa a una persona; si otra vuelta se adelantó, no hay nada que apuntar
-    return Ejecutor(engine, quien, proceso.pasos(), proceso.implementaciones, **opciones).todas()
+    hechas = Ejecutor(engine, quien, proceso.pasos(), proceso.implementaciones, **opciones).todas()
+    if sin_plan is not None:
+        raise sin_plan
+    return hechas

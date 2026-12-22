@@ -50,6 +50,7 @@ def clasificar(engine: Engine, quien: Identidad, solicitud_id: uuid.UUID, modelo
         sol = repo.solicitud(solicitud_id, bloquear=True)
         if not quien.persona:
             repo.exigir_sin_parada()  # Q8: antes de llamar al modelo, no después
+        sigue = sol.estado != "EN_CLASIFICACION" or repo.reintentar_clasificacion(sol)
         if sol.estado in ESTADOS_QUE_SE_CLASIFICAN:
             repo.mover_solicitud(sol.id, "EN_CLASIFICACION", "El CEO limitado clasifica el encargo")
         texto = "\n".join(x for x in (sol.titulo, sol.descripcion) if x)
@@ -57,6 +58,8 @@ def clasificar(engine: Engine, quien: Identidad, solicitud_id: uuid.UUID, modelo
             documento = "\n\n".join(d.contenido for d in repo.documentos(sol.id) if d.contenido) or None
         version, numero = sol.version, len(repo.decisiones(sol.id)) + 1
         de_fuera = bool(repo.mensajes(sol.id))
+    if not sigue:
+        raise TransicionInvalida("Ya se intentó clasificar varias veces sin acabar: una persona decide")
     ficha: dict = {}
     try:
         r, ficha = evaluar(Encargo(id=str(solicitud_id), texto=texto, documento=documento), quien, modelo,

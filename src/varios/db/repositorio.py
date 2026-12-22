@@ -353,14 +353,34 @@ class Repositorio:
         q = select(DecisionCeo).where(DecisionCeo.cliente_id == self.cliente_id, DecisionCeo.solicitud_id == sol.id)
         return list(self.sesion.scalars(q.order_by(DecisionCeo.numero)))
 
+    def _desde_que_entro(self, sol: Solicitud, accion: str) -> int:
+        """Cuántas veces consta `accion` desde que el encargo entró en EN_CLASIFICACION: si una persona lo devuelve, se
+        cuenta de cero."""
+        E, suyo = EventoAuditoria, (EventoAuditoria.cliente_id == self.cliente_id,
+                                    EventoAuditoria.objeto == f"solicitud:{sol.id}")
+        entro = select(func.coalesce(func.max(E.id), 0)).where(*suyo, E.accion == "mover",
+                                                               E.despues == "EN_CLASIFICACION").scalar_subquery()
+        return self.sesion.scalar(select(func.count()).select_from(E).where(*suyo, E.accion == accion, E.id > entro))
+
+    def reintentar_clasificacion(self, sol: Solicitud) -> bool:
+        """Apunta otro intento antes de llamar al modelo, con el encargo ya bloqueado: así cuenta también el que tumba
+        el proceso, que no llega a `fallo_al_clasificar`. False si ya van todos: queda ESCALADO. El primer intento lo
+        cuenta la propia entrada en EN_CLASIFICACION."""
+        if 1 + self._desde_que_entro(sol, "clasificacion_intento") >= MAX_FALLOS_CLASIFICAR:
+            self._cambiar(sol, "ESCALADO", f"{MAX_FALLOS_CLASIFICAR} intentos de clasificar sin acabar: una persona "
+                                           "decide", actor=ACTOR_REINTENTOS)
+            return False
+        self.registrar("clasificacion_intento", f"solicitud:{sol.id}", sol.estado, sol.estado,
+                       "Se pide otra vez la decisión del CEO", solicitud=str(sol.id))
+        return True
+
     def fallo_al_clasificar(self, solicitud_id: uuid.UUID, tipo: str) -> None:
-        """Q8: queda el intento y, al tercero de esta versión, el encargo pasa a una persona. Antes se repetía en cada
+        """Q8: queda el intento y, al tercero desde que entró, el encargo pasa a una persona. Antes se repetía en cada
         vuelta sin que nadie lo viera."""
         sol = self.solicitud(solicitud_id, bloquear=True)
         self.registrar("clasificacion_fallo", f"solicitud:{sol.id}", sol.estado, sol.estado, f"Sin decisión: {tipo}",
                        solicitud=str(sol.id), version=sol.version)
-        fallos = sum(e.accion == "clasificacion_fallo" and e.datos.get("version") == sol.version
-                     for e in self.eventos(sol.id))
+        fallos = self._desde_que_entro(sol, "clasificacion_fallo")
         if fallos >= MAX_FALLOS_CLASIFICAR and sol.estado == "EN_CLASIFICACION":
             self._cambiar(sol, "ESCALADO", f"No se ha podido clasificar en {fallos} intentos: una persona decide",
                           actor=ACTOR_REINTENTOS)

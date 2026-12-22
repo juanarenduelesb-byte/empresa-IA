@@ -33,10 +33,10 @@ from varios.procesos.reintentos import ErrorClasificado
 from .apertura import Poliza, Resultado, evaluar
 from .extraccion import CAMPOS, HAY_INCOHERENCIAS, Extraido, a_hechos
 
-# Si el mensaje no lo dice, una persona lo confirma: con cualquiera de ellos a «sí» cambia lo que se hace. Propuesta de
-# Q4, por validar con tramitadores.
+# Si el mensaje no lo dice, una persona lo confirma: según lo que sea, cambia lo que se hace. Propuesta de Q4, por
+# validar con tramitadores. La causa, porque una extraordinaria va por el Consorcio y no como un parte corriente.
 CRITICOS = ("remitente", "danos_personales", "vulnerable_o_fallecimiento", "reclamacion_judicial_o_atestado",
-            "movimiento_dinero", "otras_polizas", "pide_persona", "queja")
+            "movimiento_dinero", "otras_polizas", "pide_persona", "queja", "causa")
 MOTIVO_NO_GUARDADO = "Hay daños personales: el motivo que escribió la persona no se guarda (D-024)"
 MOTIVO_SALUD = "Daños personales: no se guardan datos de salud (D-024)"
 

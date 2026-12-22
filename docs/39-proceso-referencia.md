@@ -121,7 +121,7 @@ Aislamiento entre clientes en cada tabla y operación nueva (también `test_ning
 - **Hecho el 22/12:** el paso `reglas` y la revisión del tramitador (`src/varios/seguros/expediente.py`, migración `0015`: `propuesta` y `revision`). Las reglas son las de siempre (`apertura.evaluar`), con la cartera del cliente en la base; a `poliza` le faltaban el recibo y el plazo propio, y sin ellos S03 y S18 salían mal.
 - **Daños personales:** en cuanto constan, al extraer (Q8; antes, en las reglas), el texto del mensaje se borra (D-024); queda «hay daños personales», la huella y la auditoría, y no se abre parte: el detalle lo lleva una persona desde el correo o la llamada original. Una prueba busca las palabras de salud del caso S08 en **todas** las tablas y no las encuentra. Si los ve la persona y no el modelo, al corregirlo se borra igual.
 - **El tramitador acepta, corrige o devuelve** (`POST /encargos/{id}/revision`). Corrige hechos, no la conclusión: las reglas se vuelven a pasar. Por cada campo corregido queda lo que dijo el modelo junto a lo que puso la persona, y lo extraído no se toca. Devolverlo lo escala, y se puede retomar.
-- **Lo que el mensaje no dice, se confirma:** si no consta quién escribe, si hay heridos, un fallecido o alguien vulnerable, juzgado o denuncia, dinero, otra póliza, una queja o que pide hablar con alguien, no se puede aceptar sin rellenarlo. Si no constan la descripción o el contacto, cuentan como que faltan (EX-13).
+- **Lo que el mensaje no dice, se confirma:** si no consta quién escribe, si hay heridos, un fallecido o alguien vulnerable, juzgado o denuncia, dinero, otra póliza, una queja, que pide hablar con alguien o la causa, no se puede aceptar sin rellenarlo. Si no constan la descripción o el contacto, cuentan como que faltan (EX-13).
 - **Paso omitido:** si la acción no es preparar el parte, el paso `abrir` se omite por decisión de esa persona y el plan sigue hasta el libro. Uno cancelado sin más sigue parando el plan.
 - **Regla nueva:** quien revisó los datos no aprueba la apertura.
 - Pruebas: `tests/db/test_revision.py` (los 20 casos dan la propuesta esperada). De 12 reglas quitadas una a una, 11 hacen fallar alguna prueba; la otra (el bloqueo del encargo al revisar) la cubre también el bloqueo de la tarea.
@@ -202,6 +202,13 @@ Coinciden los 20 con lo esperado; la prueba compara esta tabla con lo que sale d
 | Baja | Error 500 con caracteres nulos; la parada no frenaba al CEO a mitad de vuelta; fechas de hace siglos; un agente reanudaba lo que paró una persona; quien revisó podía aprobar la entrega; un emoji de familia contaba como orden escondida | Arreglado |
 
 Los de la fila alta y casi todos los de texto **no se ven hoy** porque el modelo es simulado: habrían saltado con uno de verdad. Se quitaron 15 reglas más una a una (el revisor) y 14 de los arreglos: todas hacen fallar alguna prueba (las dos que no, tienen ahora la suya).
+
+**Segundo repaso (22/12, otra tanda, a la vez que Q8).** Encontró por separado cinco de los fallos de arriba y otros cinco que faltaban, ya arreglados y con su prueba (nueve reglas quitadas, nueve cazadas):
+- Un mensaje que **tumba el proceso** al clasificar no contaba como fallo y se repetía sin fin. Ahora cada intento se apunta antes de llamar al modelo. Si una persona lo devuelve, se cuenta de cero.
+- Si el **plan** no se podía crear, la vuelta se lo callaba y el encargo se quedaba en PLANIFICADO sin que nadie lo viera. Ahora hace lo demás y al final lanza `SinPlan`.
+- Sin saber la **causa** se podía abrir un parte corriente, y podía ser del Consorcio: se confirma.
+- Un número con algo más pegado («FIC-HOG-001-2») es otra póliza.
+- Una **fecha de conocimiento futura** tapaba el aviso de plazo (EX-01): es una incoherencia (EX-09).
 
 **Queda, dicho y sin arreglar:** RETRABAJO antes de abrir el parte deja sin valor la revisión y no se puede revisar otra vez: acaba en una persona, que lo cierra. Una persona puede pasar un siniestro a EN_QA sin revisarlo ni anotarlo en el libro (otra tiene que aprobar la entrega). Si no consta cuándo lo supo el asegurado, no salta el aviso de plazo (EX-01). El mismo mensaje con un espacio de más crea otro siniestro. La huella de un mensaje borrado permite comprobar si era un texto concreto. Los motivos que se escriben al mover un encargo o una tarea sí se guardan: la pantalla pide no poner datos de salud, el código no puede saberlo. Un siniestro reabierto lo tiene que mover una persona.
 

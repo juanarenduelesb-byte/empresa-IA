@@ -125,10 +125,12 @@ def peticion(mensaje: str, recibido_el: date, canal: str, proposito: str) -> Pet
 
 def esta_en_el_mensaje(numero: str, mensaje: str) -> bool:
     """El número entero, sin letras ni cifras pegadas a los lados: «FIC-HOG-001» no está en «FIC-HOG-0015» ni en
-    «FIC-HOG-00, 1 de noviembre» (Q8). Los guiones y espacios pueden cambiar, menos entre dos cifras."""
+    «FIC-HOG-00, 1 de noviembre» (Q8), ni en «FIC-HOG-001-2» o «7-FIC-HOG-001», que son otras.
+    Los guiones y espacios pueden cambiar, menos entre dos cifras."""
     trozos = re.findall(r"[A-Za-z]+|\d+", numero)
     patron = r"[\s./-]*".join(re.escape(x) for x in trozos)
-    return bool(trozos) and re.search(rf"(?<![A-Za-z0-9]){patron}(?![A-Za-z0-9])", mensaje, re.IGNORECASE) is not None
+    patron = rf"(?<![A-Za-z0-9])(?<!\d[-/]){patron}(?![A-Za-z0-9]|[-/]\d)"
+    return bool(trozos) and re.search(patron, mensaje, re.IGNORECASE) is not None
 
 
 def validar(respuesta: str, mensaje: str) -> Extraccion:

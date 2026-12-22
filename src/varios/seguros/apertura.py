@@ -113,6 +113,8 @@ def _incoherencias_fijas(h: Hechos, recepcion: date, pol: Poliza | None) -> list
     out = []
     if h.fecha_ocurrencia and h.fecha_ocurrencia > recepcion:
         out.append("La fecha de ocurrencia es posterior a la de recepción")
+    if h.fecha_conocimiento and h.fecha_conocimiento > recepcion:  # si no, tapaba el aviso de plazo (EX-01)
+        out.append("La fecha de conocimiento es posterior a la de recepción")
     if h.fecha_ocurrencia and h.fecha_conocimiento and h.fecha_conocimiento < h.fecha_ocurrencia:
         out.append("La fecha de conocimiento es anterior a la de ocurrencia")
     if pol and h.ramo and h.ramo != pol.ramo:

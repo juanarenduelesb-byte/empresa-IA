@@ -126,3 +126,9 @@ def test_la_medicion_por_campo_distingue_los_errores():
 def test_el_informe_del_simulado_dice_que_no_mide_nada():
     m = medir(Adaptador(simulado_de_casos()))
     assert m.casos_perfectos == 20 and "NO miden" in informe(m)
+
+
+@pytest.mark.parametrize("mensaje", ["Mi póliza es la FIC-HOG-001-2.", "Mi póliza es la 7-FIC-HOG-001.",
+                                     "Mi póliza es la FIC-HOG-001/3"])
+def test_un_numero_con_algo_mas_pegado_con_guion_es_otra_poliza(mensaje):
+    assert validar(_r(poliza_numero="FIC-HOG-001"), mensaje).valores["poliza_numero"] is None

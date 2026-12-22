@@ -11,11 +11,11 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Comunidades
 
 - [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx]] (116 nodos)
-- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (103 nodos)
+- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (102 nodos)
 - [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (88 nodos)
 - [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · knowledge/agentes · Legal y privacidad y Experto en asesorías, gestorías y despachos]] (87 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · claude/habilidades · Varios · empresa-ia y Habilidades de los agentes]] (81 nodos)
-- [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (78 nodos)
+- [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (79 nodos)
 - [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (68 nodos)
 - [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · claude/habilidades · Backend y CEO digital]] (67 nodos)
 - [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y D-011 · Construir primero, clientes desde el 15/02/2027]] (62 nodos)
@@ -28,7 +28,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Nodos centrales
 
 - [[knowledge/fuentes/registro|Registro de fuentes]] · 283 vecinos
-- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 268 vecinos
+- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 267 vecinos
 - [[DECISIONS|Registro de decisiones]] · 207 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · 125 vecinos
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · 103 vecinos

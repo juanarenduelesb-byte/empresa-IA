@@ -10,7 +10,7 @@
 
 ## Cómo se usa
 - `src/varios/seguros/apertura.py` aplica con código fijo el [catálogo de excepciones](../../../knowledge/sectores/seguros/excepciones.md). Plazos, listas y umbrales salen de [`dominio.json`](../../../knowledge/sectores/seguros/dominio.json).
-- El ramo lo da la póliza de la cartera, no el mensaje. Las incoherencias que se pueden comprobar con código (ocurrencia posterior a la recepción, conocimiento anterior a la ocurrencia, ramo del mensaje distinto del de la póliza) saltan como EX-09 aunque la IA no las vea.
+- El ramo lo da la póliza de la cartera, no el mensaje. Las incoherencias que se pueden comprobar con código (ocurrencia posterior a la recepción, conocimiento anterior a la ocurrencia o posterior a la recepción, ramo del mensaje distinto del de la póliza) saltan como EX-09 aunque la IA no las vea.
 - `tests/test_casos_siniestros.py` comprueba:
   - que los 20 casos cumplen el esquema;
   - que cada excepción EX-01 a EX-15 tiene al menos un caso;

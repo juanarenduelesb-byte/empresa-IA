@@ -18,7 +18,7 @@ from varios.procesos.reglas import AprobacionInvalida, MensajeNoValido, Transici
 from varios.procesos.reintentos import ErrorClasificado
 from varios.seguros.expediente import Expediente
 from varios.seguros.extraccion import simulado_de_casos
-from varios.seguros.proceso import CeoSinSenales, ProcesoSiniestro, vuelta
+from varios.seguros.proceso import CeoSinSenales, ProcesoSiniestro, SinPlan, vuelta
 
 from .apoyo_siniestro import CASO, agente, ejecutor, persona, planificar, preparar, recibir
 
@@ -436,3 +436,80 @@ def test_la_api_no_se_cae_con_nulos_y_deja_borrar_y_comprobar(motor_app, dos, mo
     finally:
         app.dependency_overrides.pop(obtener_motor, None)
         ajustes.cache_clear()
+
+
+# --- segundo repaso (tanda de las 02:10): lo que aún faltaba ---------------------------------------------
+class Corte(BaseException):
+    """El proceso muere: nadie lo captura, como un `kill`."""
+
+
+class _Muere:
+    nombre = "simulado/muere"
+
+    def __init__(self):
+        self.veces = 0
+
+    def senales(self, e):
+        self.veces += 1
+        raise Corte
+
+
+def test_un_mensaje_que_tumba_el_proceso_al_clasificar_no_se_repite_sin_fin(motor_app, dos):
+    ca, ua = dos["A"]
+    sid, ceo = recibir(motor_app, ca, CASO["S01"].mensaje).solicitud_id, _Muere()
+    for _ in range(3):
+        with pytest.raises(Corte):
+            clasificar(motor_app, agente(ca), sid, ceo)
+    with pytest.raises(TransicionInvalida, match="una persona decide"):
+        clasificar(motor_app, agente(ca), sid, ceo)
+    assert ceo.veces == 3 and _como(motor_app, ca, ua, sid)[::2] == ("ESCALADO", ["encargo"])
+    # Una persona lo devuelve y vuelve a tener intentos.
+    with Con(motor_app, persona(ca, ua)) as r:
+        r.mover_solicitud(sid, "EN_CLASIFICACION", "Ya está arreglado")
+    assert clasificar(motor_app, agente(ca), sid, CeoSinSenales()).decision == "CONTINUAR"
+
+
+def test_si_una_persona_lo_devuelve_los_fallos_se_cuentan_de_cero(motor_app, dos):
+    ca, ua = dos["A"]
+    sid = recibir(motor_app, ca, CASO["S01"].mensaje).solicitud_id
+
+    class Falla:
+        def senales(self, e):
+            raise KeyError("x")
+
+    for _ in range(3):
+        with pytest.raises(KeyError):
+            clasificar(motor_app, agente(ca), sid, Falla())
+    with Con(motor_app, persona(ca, ua)) as r:
+        assert r.solicitud(sid).estado == "ESCALADO"
+        r.mover_solicitud(sid, "EN_CLASIFICACION", "Otra vez")
+    with pytest.raises(KeyError):
+        clasificar(motor_app, agente(ca), sid, Falla())
+    assert _como(motor_app, ca, ua, sid)[0] == "EN_CLASIFICACION"
+
+
+def test_un_plan_que_no_se_puede_crear_no_se_calla_ni_para_lo_demas(motor_app, dos, monkeypatch):
+    ca, ua = dos["A"]
+    malo, bueno = (recibir(motor_app, ca, CASO[c].mensaje).solicitud_id for c in ("S02", "S01"))
+    de_verdad = Repositorio.crear_plan
+
+    def crear(self, sid, *a):
+        if sid == malo:
+            raise OSError("no se lee la definición")
+        return de_verdad(self, sid, *a)
+
+    monkeypatch.setattr(Repositorio, "crear_plan", crear)
+    with pytest.raises(SinPlan, match="OSError"):
+        vuelta(motor_app, agente(ca), _proceso(), CeoSinSenales())
+    assert _como(motor_app, ca, ua, malo)[0] == "PLANIFICADO"
+    assert _como(motor_app, ca, ua, bueno)[2] == ["paso_humano"]
+
+
+def test_sin_saber_la_causa_no_se_abre_un_parte_corriente(motor_app, dos):
+    """Podía ser una inundación extraordinaria, que va por el Consorcio, y se abría sin preguntar."""
+    ca, ua = dos["A"]
+    sid = _hasta_revisar(motor_app, ca, ua, CASO["S01"], causa=None).solicitud_id
+    with Con(motor_app, persona(ca, ua)) as r:
+        assert Expediente(r).propuesta(sid).por_confirmar == ["causa"]
+        with pytest.raises(TransicionInvalida, match="causa"):
+            Expediente(r).revisar(sid, "aceptada", "x")

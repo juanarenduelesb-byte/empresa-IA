@@ -469,3 +469,4 @@ GET /api/presupuestos/versiones/{version_id}/pdf;presupuestos;gestion
 GET /api/mis-datos/logo;presupuestos;gestion
 PUT /api/mis-datos/logo;presupuestos;gestion
 PUT /api/mis-datos;presupuestos;gestion
+GET /api/clientes/{cliente_id}/coches;coches;todos

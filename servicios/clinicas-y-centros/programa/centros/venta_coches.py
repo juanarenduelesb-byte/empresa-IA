@@ -26,10 +26,10 @@ import io
 import sqlite3
 from datetime import date, datetime, timedelta
 
-from . import coches, facturacion, verifactu
+from . import caja, coches, facturacion, verifactu
 from . import coches_cuentas as cuentas
 from .db import transaccion
-from .errores import DatoNoValido, NoEncontrado
+from .errores import CajaCerrada, DatoNoValido, NoEncontrado
 from .vehiculos import _fecha, _km, _texto
 
 MENCION_REBU = "régimen especial de los bienes usados"  # RD 1619/2012, art. 6.1.o), literal
@@ -86,6 +86,9 @@ def _cobro(conn: sqlite3.Connection, coche_id: int, cliente_id: int, tipo: str, 
         raise DatoNoValido("Elige cómo se paga: " + ", ".join(x.lower() for x in FORMAS.values()) + ".")
     importe = coches._cent(importe_cent, "Importe")
     nota = _texto(nota, "la nota", 200)
+    dia = momento.date().isoformat()
+    if caja.caja_cerrada(conn, dia):  # el cierre ya contó ese día, como en el Taller y en Reformas
+        raise CajaCerrada(f"La caja del {_es(dia)} ya está cerrada: no admite más cobros ni devoluciones.")
     if tipo != "devolucion":
         _comprobar_efectivo(forma, precio_cent, no_residente, nota)
         falta = precio_cent - pagado(conn, coche_id, cliente_id)
@@ -98,6 +101,20 @@ def _cobro(conn: sqlite3.Connection, coche_id: int, cliente_id: int, tipo: str, 
                  " persona_id, momento) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                  (coche_id, cliente_id, tipo, forma, importe, int(no_residente and forma == "efectivo"), nota,
                   persona_id, momento.isoformat(timespec="seconds")))
+
+
+def _efectivo_ya_cobrado(conn: sqlite3.Connection, coche_id: int, cliente_id: int, precio_cent: int) -> None:
+    """Lo cobrado en efectivo cuando la operación era más barata también cuenta: los pagos fraccionados se suman (Ley
+    7/2012, art. 7.Uno.2). Una señal de 500 € en efectivo no vale si al final el coche se factura por 1.200 €."""
+    if precio_cent < LIMITE_EFECTIVO_CENT:
+        return
+    f = conn.execute("SELECT IFNULL(SUM(CASE tipo WHEN 'devolucion' THEN -importe_cent ELSE importe_cent END), 0) AS s,"
+                     " MIN(CASE tipo WHEN 'devolucion' THEN 1 ELSE no_residente END) AS nr FROM coche_cobro"
+                     " WHERE coche_id = ? AND cliente_id = ? AND forma = 'efectivo'", (coche_id, cliente_id)).fetchone()
+    if f["s"] > 0 and not (f["nr"] and precio_cent < LIMITE_NO_RESIDENTE_CENT):
+        raise DatoNoValido(f"Ya ha pagado {coches._euros(f['s'])} € en efectivo, y a este precio la venta no admite"
+                           " efectivo, tampoco una parte (Ley 7/2012, art. 7.Uno.1 y 2). Anula la reserva devolviéndole"
+                           " el efectivo y cóbrale por transferencia o tarjeta.")
 
 
 # --- Señal ---------------------------------------------------------------------------------------------------------
@@ -233,6 +250,7 @@ def vender(conn: sqlite3.Connection, coche_id: int, datos: dict, persona_id: int
         ya = pagado(conn, coche_id, cliente["id"])
         if precio < ya:
             raise DatoNoValido(f"Ya ha pagado {coches._euros(ya)} €: la factura no puede ser de menos.")
+        _efectivo_ya_cobrado(conn, coche_id, cliente["id"], precio)
         cabe = coches.regimen(conn, coche_id)
         if cabe["regimen"] is None:
             raise DatoNoValido(cabe["motivo"])
@@ -450,6 +468,16 @@ def resultado_real(conn: sqlite3.Connection, v: sqlite3.Row) -> dict:
     return cuentas.resultado(v["regimen"], v["precio_cent"], v["compra_cent"], iva, gastos)
 
 
+def _retenido(conn: sqlite3.Connection, coche_id: int, cliente_id: int) -> int:
+    """Lo que la casa se quedó de las señales al anular la reserva, según lo pactado: no es dinero por devolver. Lo
+    devuelto al anular lleva la misma hora que la anulación."""
+    return sum(max(f["senal_cent"] - f["devuelto"], 0) for f in conn.execute(
+        "SELECT r.senal_cent, (SELECT IFNULL(SUM(x.importe_cent), 0) FROM coche_cobro x WHERE x.coche_id = r.coche_id"
+        " AND x.cliente_id = r.cliente_id AND x.tipo = 'devolucion' AND x.momento = r.anulada_en) AS devuelto"
+        " FROM coche_reserva r WHERE r.coche_id = ? AND r.cliente_id = ? AND r.estado = 'anulada'",
+        (coche_id, cliente_id)))
+
+
 def de_coche(conn: sqlite3.Connection, coche_id: int, hoy: date) -> dict:
     """La parte comercial de la ficha del coche: reserva, venta, cobros, entrega y garantía. Sin compra ni margen: la
     ven los tres roles (lo de gestión lo añade `coches.ficha`)."""
@@ -476,6 +504,7 @@ def de_coche(conn: sqlite3.Connection, coche_id: int, hoy: date) -> dict:
         ya = pagado(conn, coche_id, f["cliente_id"])
         if f["cliente_id"] != vigente and ya:
             salida["por_devolver"].append({"cliente_id": f["cliente_id"], "importe_cent": ya,
+                                           "retenido_cent": min(_retenido(conn, coche_id, f["cliente_id"]), ya),
                                            "cliente": _cliente(conn, f["cliente_id"])["completo"]})
     salida["cobros"] = [{**dict(f), "forma_texto": FORMAS[f["forma"]]} for f in conn.execute(
         "SELECT x.id, x.tipo, x.forma, x.importe_cent, x.nota, x.momento, x.cliente_id, p.nombre AS persona,"

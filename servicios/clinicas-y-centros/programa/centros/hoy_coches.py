@@ -76,8 +76,11 @@ def _por_devolver(conn: sqlite3.Connection, ahora: datetime) -> list[dict]:
     for f in conn.execute("SELECT DISTINCT x.coche_id, c.referencia, c.marca, c.modelo FROM coche_cobro x JOIN coche c"
                           " ON c.id = x.coche_id ORDER BY x.coche_id"):
         for d in venta_coches.de_coche(conn, f["coche_id"], ahora.date())["por_devolver"]:
+            falta = d["importe_cent"] - d["retenido_cent"]
+            if falta <= 0:  # la señal que la casa se quedó al anular la reserva no se debe
+                continue
             salida.append({"id": f["coche_id"], "referencia": f["referencia"], "marca": f["marca"],
-                           "modelo": f["modelo"], "cliente": d["cliente"], "importe_cent": d["importe_cent"]})
+                           "modelo": f["modelo"], "cliente": d["cliente"], "importe_cent": falta})
     return salida
 
 

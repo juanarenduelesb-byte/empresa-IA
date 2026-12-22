@@ -541,7 +541,8 @@ function bloqueCobros(c, g, recarga) {
   const k = c.comercial, nombre = { senal: "Señal", pago: "Pago", devolucion: "Devolución" };
   return h("section", { class: "tarjeta" }, h("h2", {}, "Cobros"),
     h("ul", { class: "lista-papeles" }, k.cobros.map((x) => h("li", {}, h("span", {}, `${nombre[x.tipo]} · ${x.forma_texto}`, h("span", { class: "tenue pequeno bloque" }, [fecha(x.momento.slice(0, 16)), x.cliente, x.nota].filter(Boolean).join(" · "))), h("strong", {}, euros(x.tipo === "devolucion" ? -x.importe_cent : x.importe_cent))))),
-    k.por_devolver.map((x) => h("div", { class: "alerta" }, `${x.cliente} tiene pagados ${euros(x.importe_cent)} y ya no compra el coche. `,
+    k.por_devolver.map((x) => h("div", { class: x.retenido_cent === x.importe_cent ? "tenue" : "alerta" }, `${x.cliente} tiene pagados ${euros(x.importe_cent)} y ya no compra el coche. `,
+      x.retenido_cent ? `De la señal, la casa se quedó ${euros(x.retenido_cent)} al anular la reserva. ` : null,
       g ? h("button", { type: "button", class: "enlace", onclick: () => ventana("Devolver dinero", x.cliente, [h("div", { class: "fila" }, campoImporte("importe", "Importe", x.importe_cent, { required: true }), desplegable("forma", "Cómo", k.formas, "transferencia")), h("label", {}, "Nota", h("input", { name: "nota", maxlength: 200 }))], "Devolver", async (f) => {
         await api("POST", `/api/coches/${c.id}/devoluciones`, { cliente_id: x.cliente_id, forma: valor(f, "forma"), importe_cent: importe(f, "importe", "Importe"), nota: valor(f, "nota") || null });
         cierraDialogo(); await recarga();

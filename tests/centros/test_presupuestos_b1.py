@@ -348,3 +348,15 @@ def test_la_demo_completa_trae_tarifas_y_presupuestos_en_todos_los_estados():
     assert c.execute("SELECT COUNT(*) FROM partida WHERE precio_ejemplo = 1").fetchone()[0] >= 40
     assert all(pr.verificar(c, f[0]) for f in c.execute("SELECT id FROM pres_version"))
     assert c.execute("SELECT (SELECT COUNT(*) FROM factura) + (SELECT COUNT(*) FROM ticket)").fetchone()[0] == 0
+
+
+def test_el_colaborador_mira_su_agenda_pero_no_la_cambia(api, conn):
+    http, cab = api
+    col = cab["profesional"]
+    cita = conn.execute("SELECT id FROM cita").fetchone()[0]
+    cuerpo = {"cliente_id": 1, "persona_id": 1, "servicio_id": 1, "inicio": f"{DIA}T12:00"}
+    assert http.post("/api/citas", headers=col, json=cuerpo).status_code == 403
+    assert http.patch(f"/api/citas/{cita}", headers=col, json={"inicio": f"{DIA}T12:00"}).status_code == 403
+    assert http.post(f"/api/citas/{cita}/anular", headers=col).status_code == 403
+    assert conn.execute("SELECT estado FROM cita WHERE id = ?", (cita,)).fetchone()[0] == "pendiente"
+    assert http.delete("/api/sesion", headers=col).status_code == 200

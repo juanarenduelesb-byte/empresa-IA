@@ -5,14 +5,17 @@ que lee o cambia un presupuesto deja rastro en los accesos de la ficha del clien
 """
 
 import sqlite3
+import threading
 from collections.abc import Callable
-from datetime import datetime
+from datetime import date, datetime
 
 from fastapi import FastAPI
+from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import clientes, presupuestos
+from . import clientes, presupuestos, presupuestos_firma, presupuestos_ia, presupuestos_seguimiento
 from .db import transaccion
+from .errores import DatoNoValido
 
 # El perfil no factura ni cobra (por eso queda fuera de VERI*FACTU): estas rutas no existen para él.
 SIN_FACTURAR = ("/api/caja", "/api/cobros", "/api/tickets", "/api/facturas", "/api/facturacion", "/api/impuestos",
@@ -26,12 +29,14 @@ def _dentro(ruta: str, prefijos: tuple[str, ...]) -> bool:
     return any(ruta == p or ruta.startswith(p + "/") for p in prefijos)
 
 
-def motivo_prohibido(ruta: str, rol: str) -> str | None:
+def motivo_prohibido(ruta: str, rol: str, metodo: str) -> str | None:
     """Por qué no se puede pedir esa ruta con este perfil (None si se puede)."""
     if _dentro(ruta, SIN_FACTURAR):
         return "Este programa hace presupuestos: no factura, no cobra ni lleva la caja."
     if rol not in ("admin", "recepcion") and not _dentro(ruta, DE_COLABORADOR):
         return "Los clientes, las tarifas y los presupuestos los llevan el titular y administración."
+    if rol not in ("admin", "recepcion") and metodo != "GET" and not _dentro(ruta, ("/api/sesion",)):
+        return "La agenda la llevan el titular y administración: tú ves la tuya."
     return None
 
 
@@ -72,6 +77,34 @@ class PresPerdido(_Entrada):
     nota: str | None = Field(default=None, max_length=400)
 
 
+class PresAceptar(_Entrada):
+    firmante_nombre: str = Field(max_length=200)
+    medio: str = Field(default="firma", max_length=10)
+    firma_png_base64: str | None = Field(default=None, max_length=3_000_000)
+    autorizado: bool = False
+    opcionales: list[int] = Field(default=[], max_length=presupuestos.MAX_LINEAS)
+    empezar_antes: bool | None = None
+    fecha_papel: str | None = Field(default=None, max_length=10)
+
+
+class Contacto(_Entrada):
+    tipo: str = Field(max_length=20)
+    medio: str | None = Field(default=None, max_length=20)
+    texto: str | None = Field(default=None, max_length=1200)
+
+
+class Descripcion(_Entrada):
+    texto: str = Field(max_length=presupuestos_ia.MAX_TEXTO + 1000)
+
+
+class AjustesPres(_Entrada):
+    dias_recordatorio: int
+
+
+class Logo(_Entrada):
+    jpeg_base64: str | None = Field(max_length=900_000)
+
+
 class PresRepetir(_Entrada):
     cliente_id: int | None = None
 
@@ -93,7 +126,8 @@ NULOS_PRES = {"titulo", "lugar", "sin_iva_motivo", "condiciones"}
 NULOS_LINEA = {"descripcion", "cantidad_mil", "precio_cent", "iva_bp"}
 
 
-def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, ahora: Callable[[], str]) -> Callable:  # noqa: N803
+def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, ahora: Callable[[], str],  # noqa: N803
+           candado: threading.Lock, base: sqlite3.Connection, redactor: presupuestos_ia.Redactor | None) -> None:
     def _momento() -> datetime:
         return datetime.fromisoformat(ahora())
 
@@ -105,7 +139,8 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, ahora: 
         clientes.registrar_acceso(conn, s.persona_id, presupuestos.cliente_de(conn, pres_id), que)
 
     def vista(conn: sqlite3.Connection, pres_id: int) -> dict:
-        return presupuestos.ver(conn, pres_id, _momento().date())
+        return {**presupuestos.ver(conn, pres_id, _momento().date()),
+                "contactos": presupuestos_seguimiento.contactos(conn, pres_id), "con_ia": redactor is not None}
 
     def cambia(conn: sqlite3.Connection, s, pres_id: int, hacer: Callable) -> dict:
         with transaccion(conn):
@@ -120,6 +155,41 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, ahora: 
         return {"presupuestos": presupuestos.lista(conn, hoy, estado, q, cliente_id),
                 "recuento": presupuestos.recuento(conn, hoy), "estados": presupuestos.ESTADOS,
                 "opciones": presupuestos.opciones()}
+
+    # Seguimiento (B3, PR3 y PR11). Estas rutas van antes de «/api/presupuestos/{pres_id}».
+    @app.get("/api/presupuestos/seguimiento")
+    def seguimiento_presupuestos(s: Ses, conn: Conn):
+        entra(s)
+        return presupuestos_seguimiento.vista(conn, _momento().date())
+
+    @app.put("/api/presupuestos/ajustes")
+    def ajustes_presupuestos(datos: AjustesPres, s: Ses, conn: Conn):
+        entra(s)
+        presupuestos_seguimiento.guardar_dias(conn, datos.dias_recordatorio)
+        return presupuestos_seguimiento.vista(conn, _momento().date())
+
+    @app.get("/api/presupuestos/como-van")
+    def como_van_presupuestos(s: Ses, conn: Conn, desde: str, hasta: str):
+        entra(s)
+        try:
+            a, b = date.fromisoformat(desde), date.fromisoformat(hasta)
+        except ValueError:
+            raise DatoNoValido("Las fechas del periodo no son válidas.") from None
+        return presupuestos_seguimiento.como_van(conn, a, b, _momento().date())
+
+    @app.get("/api/presupuestos/versiones/{version_id}/mensajes")
+    def mensajes_presupuesto(version_id: int, s: Ses, conn: Conn):
+        entra(s)
+        r = presupuestos_seguimiento.mensajes(conn, version_id, _momento().date())
+        apunta(conn, s, presupuestos.version(conn, version_id)["pres_id"], "ver")
+        return r
+
+    @app.post("/api/presupuestos/versiones/{version_id}/contactos", status_code=201)
+    def apuntar_contacto(version_id: int, datos: Contacto, s: Ses, conn: Conn):
+        entra(s)
+        pres_id = presupuestos.version(conn, version_id)["pres_id"]
+        return cambia(conn, s, pres_id, lambda: presupuestos_seguimiento.apuntar(
+            conn, version_id, s.persona_id, datos.tipo, datos.medio, datos.texto, _momento()))
 
     @app.post("/api/presupuestos", status_code=201)
     def nuevo_presupuesto(datos: PresNuevo, s: Ses, conn: Conn):
@@ -170,6 +240,22 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, ahora: 
         pres_id = presupuestos.pres_de_linea(conn, linea_id)
         return cambia(conn, s, pres_id, lambda: presupuestos.quitar_linea(conn, linea_id, _momento()))
 
+    @app.post("/api/presupuestos/{pres_id}/describir", status_code=201)
+    def describir_presupuesto(pres_id: int, datos: Descripcion, s: Ses):
+        """B4: sin `Conn` a propósito. El candado se suelta mientras responde el modelo: si tarda, el resto del
+        programa sigue funcionando."""
+        with candado:
+            entra(s)
+            if redactor is None:
+                raise DatoNoValido("Preparar el presupuesto a partir de una descripción está apagado en este programa.")
+            texto, tarifas = presupuestos_ia.preparar(base, pres_id, datos.texto)
+        respuesta = presupuestos_ia.pedir(redactor, texto, tarifas)
+        with candado:
+            with transaccion(base):
+                r = presupuestos_ia.guardar(base, pres_id, texto, respuesta, _momento())
+                apunta(base, s, pres_id, "cambiar")
+            return {**vista(base, pres_id), "propuesta": r}
+
     @app.post("/api/presupuestos/{pres_id}/presentar", status_code=201)
     def presentar_presupuesto(pres_id: int, s: Ses, conn: Conn):
         entra(s)
@@ -189,7 +275,7 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, ahora: 
     @app.get("/api/presupuestos/versiones/{version_id}")
     def ver_version_presupuesto(version_id: int, s: Ses, conn: Conn):
         entra(s)
-        r = presupuestos.documento(conn, version_id, _momento().date())
+        r = presupuestos_firma.documento(conn, version_id, _momento().date())
         apunta(conn, s, r["pres_id"], "ver")
         return r
 
@@ -207,11 +293,40 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, ahora: 
         return cambia(conn, s, pres_id, lambda: presupuestos.rechazar(conn, version_id, s.persona_id, datos.motivo,
                                                                       datos.nota, _momento()))
 
+    @app.post("/api/presupuestos/versiones/{version_id}/aceptar")
+    def aceptar_presupuesto(version_id: int, datos: PresAceptar, s: Ses, conn: Conn):
+        entra(s)
+        pres_id = presupuestos.version(conn, version_id)["pres_id"]
+        with transaccion(conn):
+            presupuestos_firma.aceptar(conn, version_id, s.persona_id, datos.firmante_nombre, datos.medio,
+                                       datos.firma_png_base64, datos.autorizado, datos.opcionales, datos.empezar_antes,
+                                       datos.fecha_papel, _momento())
+            apunta(conn, s, pres_id, "cambiar")
+        return presupuestos_firma.documento(conn, version_id, _momento().date())
+
+    @app.get("/api/presupuestos/versiones/{version_id}/pdf")
+    def pdf_presupuesto(version_id: int, s: Ses, conn: Conn):
+        entra(s)
+        nombre, datos = presupuestos_firma.hacer_pdf(conn, version_id)
+        apunta(conn, s, presupuestos.version(conn, version_id)["pres_id"], "ver")
+        return Response(datos, media_type="application/pdf",
+                        headers={"Content-Disposition": f'attachment; filename="{nombre}"'})
+
+    @app.get("/api/mis-datos/logo")
+    def ver_logo(s: Ses, conn: Conn):
+        entra(s)
+        return {"logo": presupuestos_firma.logo(conn)}
+
+    @app.put("/api/mis-datos/logo")
+    def guardar_logo(datos: Logo, s: Ses, conn: Conn):
+        entra(s)
+        with transaccion(conn):
+            presupuestos_firma.guardar_logo(conn, datos.jpeg_base64, _momento())
+        return {"logo": presupuestos_firma.logo(conn)}
+
     @app.put("/api/mis-datos")
     def guardar_mis_datos(datos: MisDatos, s: Ses, conn: Conn):
         entra(s)
         with transaccion(conn):
             presupuestos.guardar_datos(conn, **datos.model_dump())
         return {"ok": True}
-
-    return entra

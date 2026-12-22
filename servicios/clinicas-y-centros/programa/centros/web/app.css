@@ -1931,3 +1931,28 @@ dl.totales-pres { grid-template-columns: minmax(0, 1fr) auto; justify-content: s
 .documento-pres .lineas-factura td { vertical-align: top; }
 @media (max-width: 560px) { .opciones-motivo { grid-template-columns: 1fr; } }
 @media print { .documento-pres tr { break-inside: avoid; } .desistimiento-doc { break-before: page; border-top: 0; } }
+.columnas-datos { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
+.marco-logo { display: grid; place-items: center; min-height: 120px; padding: 12px; border: 1px dashed var(--linea); border-radius: 10px; background: #fff; color: #5E6068; }
+.marco-logo img { max-width: 100%; max-height: 120px; }
+.logo-doc { max-width: 210px; max-height: 76px; object-fit: contain; object-position: left; align-self: flex-start; margin-bottom: 8px; }
+.pregunta-empezar { border: 1px solid var(--linea); border-radius: 10px; padding: 10px 14px; margin: 0 0 14px; }
+.pregunta-empezar legend { font-weight: 600; padding: 0 6px; }
+@media (max-width: 1100px) { .columnas-datos { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-color-scheme: dark) { .logo-doc { background: #fff; border-radius: 6px; padding: 4px; } }
+.firma-doc .titulo-desistimiento { font-weight: 600; }
+.lista-seguir, .lista-motivos { list-style: none; margin: 0; padding: 0; }
+.fila-seguir { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 10px 0; margin: 0; background: none; border-radius: 0; border-top: 1px solid var(--linea-suave); }
+.fila-seguir:first-child { border-top: 0; }
+.fila-seguir .quien { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; }
+.fila-seguir .quien:hover strong { color: var(--acento-tinta); }
+.fila-seguir .quien span { font-weight: 400; }
+.cifras-seguir { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-variant-numeric: tabular-nums; }
+.dias-recordar { display: flex; align-items: center; gap: 8px; margin: 14px 0; font-size: .92rem; }
+.dias-recordar input { width: 76px; margin: 0; }
+.texto-contacto { flex-basis: 100%; margin: 0; font-size: .9rem; }
+.botones-mandar { display: flex; flex-wrap: wrap; gap: 8px; }
+.lista-motivos li { display: grid; grid-template-columns: 170px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 8px 0; margin: 0; background: none; }
+.barra-motivo { height: 10px; border-radius: 99px; background: var(--linea-suave); overflow: hidden; }
+.barra-motivo span { display: block; height: 100%; border-radius: 99px; background: var(--acento); }
+.hoy aside .fila-seguir { grid-template-columns: minmax(0, 1fr) auto; }
+@media (max-width: 560px) { .fila-seguir { grid-template-columns: minmax(0, 1fr) auto; } .lista-motivos li { grid-template-columns: minmax(0, 1fr) auto; } .barra-motivo { grid-column: 1 / -1; grid-row: 2; } }

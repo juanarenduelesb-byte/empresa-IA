@@ -606,8 +606,8 @@ async function pintaAgenda() {
     h("div", { class: "segmentado", role: "group", "aria-label": "Vista" },
       h("button", { type: "button", class: semana ? "" : "activa", "aria-pressed": semana ? "false" : "true", onclick: cambiaVista("dia") }, "Día"),
       h("button", { type: "button", class: semana ? "activa" : "", "aria-pressed": semana ? "true" : "false", onclick: cambiaVista("semana") }, "Semana")),
-    h("button", { type: "button", class: "secundario", onclick: () => dialogoHueco({ persona_id: persona }) }, "Buscar hueco"),
-    h("button", { type: "button", class: "principal", onclick: () => dialogoCita({ inicio: `${ag.dia}T${(ag.dias[0].tramos[0] || { abre: "10:00" }).abre}`, persona_id: persona }) }, "Nueva cita"));
+    soloMira() ? null : h("button", { type: "button", class: "secundario", onclick: () => dialogoHueco({ persona_id: persona }) }, "Buscar hueco"),
+    soloMira() ? null : h("button", { type: "button", class: "principal", onclick: () => dialogoCita({ inicio: `${ag.dia}T${(ag.dias[0].tramos[0] || { abre: "10:00" }).abre}`, persona_id: persona }) }, "Nueva cita"));
   const filtros = barraFiltros(ag);
   // La lista de espera, a la derecha de los filtros (C2, N6), con cuántos esperan.
   // R11 (F3): la lista de espera es de la oficina, no del jefe de obra.
@@ -711,6 +711,7 @@ function ponSalas(select, servicioId, elegida) {
 }
 
 function dialogoCita(pre) {
+  if (soloMira()) return avisa("Las citas las dan el titular y administración.", true);  // B5: el colaborador de un autónomo
   const cat = estado.cat;
   const profesionales = cat.personas.filter((p) => p.tiene_agenda);
   const cuando = campoFechaHora("inicio", pre.inicio, { etiqueta: "Día y hora" });
@@ -772,6 +773,7 @@ function dialogoCita(pre) {
 }
 
 function dialogoDetalleCita(c) {
+  if (soloMira()) return detalleCitaColaborador(c);
   const cat = estado.cat;
   const pendiente = c.estado === "pendiente";
   const tras = (texto) => { cierraDialogo(); avisa(texto); refrescaVista(); };
@@ -814,7 +816,7 @@ function dialogoDetalleCita(c) {
     h("div", { class: "acciones acciones-cita" },
       pendiente && !c.llego_en && !c.confirmada_en ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await api("POST", `/api/citas/${c.id}/confirmar`); tras(`Cita de ${c.cliente} confirmada.`); }) }, "✓ Confirmada") : null,
       // Alojamientos (A11, F7): «Han llegado» es de la reserva (empieza el plazo del art. 6.3 b del RD 933/2021); la cita no lo lleva.
-      pendiente && !c.llego_en && !tieneModulo("reservas") ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await api("POST", `/api/citas/${c.id}/llegada`); tras(`${c.cliente} ya está en el centro.`); }) }, "Ha llegado") : null,
+      !tieneModulo("presupuestos") && pendiente && !c.llego_en && !tieneModulo("reservas") ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await api("POST", `/api/citas/${c.id}/llegada`); tras(`${c.cliente} ya está en el centro.`); }) }, "Ha llegado") : null,
       pendiente && !c.llego_en ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => { if (!(await confirma(`¿${c.cliente} no ha venido?`, ["La cita queda como «no vino» y cuenta en su ficha.", "El hueco no se libera: la hora ya ha pasado o está pasando."], "No vino", true))) return; await api("POST", `/api/citas/${c.id}/no_vino`); tras("Marcada como «no vino»."); }) }, "No vino") : null,
       sinClientesNiCaja() ? null : h("button", { type: "button", class: "secundario", onclick: () => { cierraDialogo(); abreFicha(c.cliente_id); } }, "Ver ficha"),
       tieneModulo("notas_sesion") && esClinico() && !["anulada", "no_vino"].includes(c.estado) && c.inicio.slice(0, 10) <= hoyISO()
@@ -1817,6 +1819,7 @@ function tieneModulo(m) { return estado.cat.perfil.modulos.includes(m); }
 // Taller (T16, F2 de la auditoría): el mecánico no ve clientes ni importes; la API ya no se los da.
 function esMecanicoTaller() { return !!estado.cat && tieneModulo("ordenes") && !esGestion(); }
 function esJefeObra() { return !!estado.cat && (tieneModulo("obras") || tieneModulo("presupuestos")) && !esGestion(); }  // reformas (R1) y el colaborador de un autónomo (B1)
+function soloMira() { return !!estado.cat && tieneModulo("presupuestos") && !esGestion(); }  // B5: ve su agenda y no la cambia
 function sinClientesNiCaja() { return esMecanicoTaller() || esJefeObra() || esLimpieza(); }
 // Alojamientos (A11, F9 de la auditoría A10): si lo primero que falta son viajeros, no son «datos»: faltan sus partes.
 function textoFaltanParte(n, f) {

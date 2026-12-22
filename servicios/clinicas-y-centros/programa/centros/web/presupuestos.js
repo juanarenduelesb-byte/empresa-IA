@@ -30,9 +30,9 @@ async function pintaPresupuestos() {
   if (!esGestion()) return muestra("agenda");
   if (estado.presAbierto) return pintaPresupuesto(estado.presAbierto);
   estado.subPres ||= "lista";
-  const barra = h("div", { class: "pestanas", role: "tablist", "aria-label": "Presupuestos, tarifas o mis datos" }, [["lista", "Presupuestos"], ["tarifas", "Tarifas"], ["datos", "Mis datos"]].map(([clave, texto]) =>
+  const barra = h("div", { class: "pestanas", role: "tablist", "aria-label": "Presupuestos, tarifas o mis datos" }, [["lista", "Presupuestos"], ["seguimiento", "Seguimiento"], ["como", "Cómo van"], ["tarifas", "Tarifas"], ["datos", "Mis datos"]].map(([clave, texto]) =>
     h("button", { type: "button", role: "tab", class: estado.subPres === clave ? "activa" : "", "aria-selected": String(estado.subPres === clave), onclick: () => { estado.subPres = clave; pintaPresupuestos().catch((e) => avisa(e.message, true)); } }, texto)));
-  return { lista: pintaListaPres, tarifas: pintaTarifas, datos: pintaMisDatos }[estado.subPres](barra);
+  return { lista: pintaListaPres, seguimiento: pintaSeguimiento, como: pintaComoVan, tarifas: pintaTarifas, datos: pintaMisDatos }[estado.subPres](barra);
 }
 
 function abrePresupuesto(id) { estado.presAbierto = id; if (document.getElementById("dialogo").open) cierraDialogo(); muestra("presupuestos"); }
@@ -95,7 +95,33 @@ async function pintaMisDatos(barra) {
     await cargaCatalogo();
     avisa("Guardado. Sale en los próximos presupuestos.");
   }));
-  pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Mis datos"), h("p", { class: "tenue" }, "Tu nombre, tu NIF y cómo encontrarte."))), barra, form);
+  const marco = h("div", { class: "marco-logo" });
+  const ponLogo = (src) => marco.replaceChildren(src ? h("img", { src, alt: "Tu logo" }) : h("span", { class: "tenue" }, "Sin logo: sale tu nombre"));
+  ponLogo((await api("GET", "/api/mis-datos/logo")).logo);
+  const archivo = h("input", { type: "file", accept: "image/png,image/jpeg,image/webp,image/svg+xml", hidden: true, onchange: intenta(async (ev) => {
+    const f0 = ev.target.files[0]; ev.target.value = "";
+    if (!f0) return;
+    ponLogo((await api("PUT", "/api/mis-datos/logo", { jpeg_base64: await logoEnJpeg(f0) })).logo);
+    avisa("Logo guardado. Sale en el documento y en el PDF.");
+  }) });
+  const logo = h("section", { class: "tarjeta" }, h("h2", {}, "Tu logo"), marco, archivo,
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: intenta(async () => { ponLogo((await api("PUT", "/api/mis-datos/logo", { jpeg_base64: null })).logo); avisa("Logo quitado."); }) }, "Quitar"), h("button", { type: "button", class: "secundario", onclick: () => archivo.click() }, "Elegir imagen")));
+  pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Mis datos"), h("p", { class: "tenue" }, "Tu nombre, tu NIF, cómo encontrarte y tu logo."))), barra, h("div", { class: "columnas-datos" }, form, logo));
+}
+
+// El logo se pasa aquí a JPEG sobre blanco y a un tamaño razonable: el PDF lo mete tal cual.
+async function logoEnJpeg(archivo) {
+  const url = URL.createObjectURL(archivo);
+  try {
+    const img = new Image();
+    await new Promise((bien, mal) => { img.onload = bien; img.onerror = () => mal(new Error("Esa imagen no se puede leer. Prueba con un PNG o un JPG.")); img.src = url; });
+    const w0 = img.naturalWidth || 600, h0 = img.naturalHeight || 300;  // un SVG puede no decir su tamaño
+    const k = Math.min(1, 1000 / Math.max(w0, h0));
+    const lienzo = h("canvas", { width: Math.max(1, Math.round(w0 * k)), height: Math.max(1, Math.round(h0 * k)) });
+    const ctx = lienzo.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, lienzo.width, lienzo.height); ctx.drawImage(img, 0, 0, lienzo.width, lienzo.height);
+    return lienzo.toDataURL("image/jpeg", 0.9).split(",")[1];
+  } finally { URL.revokeObjectURL(url); }
 }
 
 async function pintaTarifas(barra) {
@@ -192,7 +218,8 @@ function dibujaPresupuesto(v, tarifas) {
   const lineas = h("section", { class: "tarjeta" }, h("h2", {}, "Líneas"),
     v.lineas.length ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-lineas-pres" }, h("thead", {}, h("tr", {}, h("th", {}, "Trabajo"), h("th", { class: "num" }, "Cantidad"), h("th", { class: "num" }, "Precio sin IVA"), h("th", { class: "num" }, "Importe"))), h("tbody", {}, filas)))
       : h("p", { class: "tenue" }, "Todavía no hay ninguna. Busca abajo en tus tarifas o escríbela a mano."),
-    abierto ? buscadorTarifas(v, tarifas, repinta) : null);
+    abierto ? buscadorTarifas(v, tarifas, repinta) : null,
+    abierto && v.con_ia ? h("button", { type: "button", class: "enlace", onclick: () => dialogoDescribirPres(v, repinta) }, "Describir el trabajo y que se prepare el borrador") : null);
   const t = v.totales;
   const cuentas = h("section", { class: "tarjeta" }, h("h2", {}, "Total"), h("dl", { class: "totales-factura totales-pres" },
     t.descuento_cent ? [h("dt", {}, "Suma"), h("dd", {}, euros(t.suma_cent)), h("dt", {}, `Descuento ${pctBp(v.descuento_bp)}`), h("dd", {}, "−" + euros(t.descuento_cent))] : null,
@@ -220,10 +247,13 @@ function dibujaPresupuesto(v, tarifas) {
   const versiones = v.versiones.length ? h("section", { class: "tarjeta" }, h("h2", {}, "Presentado"), h("ul", { class: "lista-versiones" }, v.versiones.map((x, i) => h("li", {},
     h("button", { type: "button", class: "enlace", onclick: intenta(() => verVersionPres(x.id)) }, `Versión ${x.version}`), h("span", { class: "tenue pequeno" }, ` ${fecha(x.presentado_en.slice(0, 10))} · ${euros(x.total_cent)} `), pastillaPres(x.estado_visible, x.estado_texto),
     v.versiones[i + 1] ? h("button", { type: "button", class: "enlace pequeno", onclick: intenta(() => dialogoCambiosPres(x, v.versiones[i + 1])) }, "Qué cambió") : null)))) : null;
-  pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("button", { type: "button", class: "enlace", onclick: () => { estado.presAbierto = null; estado.subPres = "lista"; muestra("presupuestos"); } }, "← Presupuestos"),
+  const contactos = u ? h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Seguimiento"), h("button", { type: "button", class: "enlace", onclick: () => dialogoNotaPres(u.id, repinta) }, "Apuntar una nota")),
+    v.contactos.length ? h("ul", { class: "lista-versiones" }, v.contactos.map((c) => h("li", {}, h("strong", {}, c.tipo_texto + (c.medio_texto ? ` · ${c.medio_texto}` : "")), h("span", { class: "tenue pequeno" }, `${fechaHora(c.momento)} · ${c.persona}${v.versiones.length > 1 ? ` · versión ${c.version}` : ""}`), c.texto ? h("p", { class: "texto-contacto" }, c.texto) : null))) : h("p", { class: "tenue" }, "Todavía no consta que se lo hayas mandado."),
+    v.estado === "presentado" ? h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoMandarPres(u.id, v.contactos.some((c) => c.tipo === "envio") ? "recordatorio" : "envio", () => pintaPresupuesto(v.id))) }, v.contactos.some((c) => c.tipo === "envio") ? "Recordárselo" : "Enviar")) : null) : null;
+  pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("button", { type: "button", class: "enlace", onclick: () => { estado.presAbierto = null; muestra("presupuestos"); } }, "← Presupuestos"),
     h("h1", {}, v.titulo), h("p", { class: "tenue" }, `${v.numero || "Borrador sin número"} · `, h("button", { type: "button", class: "enlace", onclick: () => abreFicha(v.cliente_id) }, v.cliente.nombre), v.lugar ? ` · ${v.lugar} ` : " ", pastillaPres(v.estado, v.estado_texto))), acciones),
   v.sin_presentar ? h("p", { class: "alerta" }, "Has cambiado cosas que el cliente todavía no ha visto. Preséntalo otra vez para que valgan.") : null,
-  h("div", { class: "hoy" }, h("div", { class: "columna-hoy" }, lineas, falta, versiones), h("aside", {}, cuentas, opciones)));
+  h("div", { class: "hoy" }, h("div", { class: "columna-hoy" }, lineas, falta, versiones, contactos), h("aside", {}, cuentas, opciones)));
 }
 
 function buscadorTarifas(v, tarifas, repinta) {
@@ -240,6 +270,17 @@ function buscadorTarifas(v, tarifas, repinta) {
   const campo = h("input", { type: "search", placeholder: tarifas.length ? "Busca en tus tarifas o escribe el trabajo" : "Escribe el trabajo (todavía no tienes tarifas)", "aria-label": "Añadir una línea", maxlength: 500, id: "anadir-linea-pres", autocomplete: "off", oninput: busca,
     onkeydown: (ev) => { if (ev.key === "Enter" && lista.firstElementChild) { ev.preventDefault(); lista.firstElementChild.click(); } } });
   return h("div", { class: "anadir-linea" }, h("label", {}, "Añadir una línea", campo), lista);
+}
+
+// B4: solo sale si el programa tiene un redactor (hoy, ninguno). Los precios los pone la tarifa, no el modelo.
+function dialogoDescribirPres(v, repinta) {
+  const form = h("form", { class: "dialogo-plan" }, h("h2", {}, "Describe el trabajo"), h("p", { class: "tenue" }, "Cuéntalo como se lo contarías a un compañero, con las cantidades. Se añaden líneas para que las revises: los precios salen de tus tarifas y lo que no esté en ellas queda sin precio."),
+    h("label", {}, "Qué hay que hacer", h("textarea", { name: "texto", rows: 7, required: true, minlength: 10, maxlength: 4000, placeholder: "Por ejemplo: poner 6 enchufes en la cocina, uno de 25 A para el horno, y 12 metros de línea nueva" })),
+    h("p", { class: "tenue pequeno" }, "No escribas datos del cliente: aquí no hacen falta."),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, "Preparar el borrador")));
+  form.addEventListener("submit", intenta(async (ev) => { ev.preventDefault(); const r = await api("POST", `/api/presupuestos/${v.id}/describir`, { texto: valor(form, "texto") }); cierraDialogo(); repinta(r); avisa(`${plural(r.propuesta.con_tarifa, "línea", "líneas")} con tu tarifa${r.propuesta.sin_tarifa ? ` y ${r.propuesta.sin_tarifa} sin precio` : ""}. Revísalas una a una.`); }));
+  abreDialogo(form);
+  form.elements.texto.focus();
 }
 
 function dialogoLineaPres(v, l, repinta, nueva = false) {
@@ -326,7 +367,7 @@ function pintaVersionPres(doc) {
     h("dt", { class: "total" }, "Total con impuestos"), h("dd", { class: "total" }, euros(t.total_cent)),
     d.retencion_bp ? [h("dt", {}, `Retención de IRPF prevista (${pctBp(d.retencion_bp)})`), h("dd", {}, "−" + euros(t.retencion_cent)), h("dt", {}, "A pagar"), h("dd", {}, euros(t.a_cobrar_cent))] : null);
   abreDialogo(h("article", { class: "documento-factura documento-presupuesto documento-pres" },
-    h("div", { class: "cabecera-doc" }, h("div", { class: "emisor" }, h("strong", {}, e.nombre), h("span", {}, "NIF " + e.nif), h("span", {}, e.direccion), h("span", {}, [e.telefono, e.correo].filter(Boolean).join(" · "))),
+    h("div", { class: "cabecera-doc" }, h("div", { class: "emisor" }, doc.logo ? h("img", { class: "logo-doc", src: doc.logo, alt: `Logo de ${e.nombre}` }) : null, h("strong", {}, e.nombre), h("span", {}, "NIF " + e.nif), h("span", {}, e.direccion), h("span", {}, [e.telefono, e.correo].filter(Boolean).join(" · "))),
       h("div", { class: "titulo-factura" }, h("span", { class: "tenue" }, d.version > 1 ? `Presupuesto · versión ${d.version}` : "Presupuesto"), h("strong", {}, d.numero), h("span", {}, "Fecha " + fecha(d.presentado_en.slice(0, 10))), h("span", {}, `Válido hasta el ${fecha(d.valido_hasta)}`), doc.estado_visible === "caducado" ? h("span", { class: "pastilla mal" }, "Caducado") : doc.estado === "sustituido" ? h("span", { class: "pastilla gris" }, "Sustituido por otra versión") : null)),
     h("section", { class: "destinatario" }, h("span", { class: "tenue" }, "Cliente"), h("strong", {}, d.cliente.nombre), d.cliente.nif ? h("span", {}, "NIF " + d.cliente.nif) : null, d.cliente.direccion ? h("span", {}, d.cliente.direccion) : null, h("span", {}, d.titulo + (d.lugar ? ` · ${d.lugar}` : ""))),
     h("table", { class: "lineas-factura" }, h("thead", {}, h("tr", {}, h("th", {}, "Trabajo"), h("th", { class: "num" }, "Cantidad"), h("th", { class: "num" }, "Precio sin IVA"), h("th", { class: "num" }, "IVA"), h("th", { class: "num" }, "Importe"))),
@@ -335,13 +376,58 @@ function pintaVersionPres(doc) {
     d.sin_iva_motivo ? h("p", { class: "nota-factura" }, `Sin IVA: ${d.sin_iva_motivo}`) : null,
     d.condiciones ? h("section", { class: "condiciones-doc" }, h("h3", {}, "Condiciones"), d.condiciones.split("\n").map((x) => h("p", {}, x))) : null,
     h("p", { class: "nota-factura" }, "Es un presupuesto, no una factura. Si no hay respuesta, no se entiende aceptado."),
+    doc.estado === "aceptado" ? h("section", { class: "firma-doc" }, doc.aceptacion.split("\n").map((x, i) => (x ? h("p", { class: i === 0 ? "titulo-desistimiento" : null }, x) : null)),
+      doc.firma ? h("img", { src: doc.firma, alt: "Firma de quien acepta" }) : null, doc.integro ? h("p", { class: "aviso-ok" }, "✓ Comprobado: el presupuesto, la aceptación y la firma son los que se guardaron.") : null) : null,
     doc.desistimiento.length ? h("section", { class: "desistimiento-doc" }, doc.desistimiento.map((x, i) => h("p", { class: i === 0 || x.startsWith("MODELO") ? "titulo-desistimiento" : null }, x))) : null,
     doc.integro ? null : h("p", { class: "alerta" }, "⚠ Este documento no coincide con lo que se presentó.")),
   h("div", { class: "acciones no-imprimir" }, accionesVersionPres(doc)));
 }
 
 function accionesVersionPres(doc) {
-  return [h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF"), h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")];
+  const abierto = doc.estado === "presentado";
+  const recarga = () => { if (estado.presAbierto === doc.pres_id) pintaPresupuesto(doc.pres_id).catch((e) => avisa(e.message, true)); };
+  return [h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar"),
+    h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir"),
+    h("button", { type: "button", class: abierto ? "secundario" : null, onclick: intenta(() => descargaProtegida(`/api/presupuestos/versiones/${doc.id}/pdf`, `presupuesto-${doc.numero}${doc.version > 1 ? `-v${doc.version}` : ""}.pdf`)) }, "Descargar PDF"),
+    abierto && doc.estado_visible !== "caducado" ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoMandarPres(doc.id, "envio", recarga)) }, "Enviar") : null,
+    abierto ? h("button", { type: "button", onclick: () => dialogoAceptarPres(doc, recarga) }, "Aceptar y firmar") : null];
+}
+
+// El cliente elige las opcionales, dice si quiere que se empiece ya (si puede desistir) y firma; o se apunta un papel.
+function dialogoAceptarPres(doc, recarga) {
+  const d = doc.datos, opcionales = doc.lineas.filter((l) => l.opcional), elegidas = new Set();
+  const caducado = doc.estado_visible === "caducado";
+  const total = h("strong", {});
+  const ponTotal = () => {  // la misma cuenta que el servidor, que es la que vale
+    const porTipo = {};
+    for (const l of doc.lineas) if (!l.opcional || elegidas.has(l.numero)) porTipo[l.iva_bp] = (porTipo[l.iva_bp] || 0) + l.importe_cent;
+    total.textContent = euros(Object.entries(porTipo).reduce((s, [iva, bruta]) => { const base = bruta - Math.round(bruta * d.descuento_bp / 10000); return s + base + Math.round(base * Number(iva) / 10000); }, 0));
+  };
+  ponTotal();
+  const zona = lienzoFirma();
+  const papel = h("div", { hidden: true }, h("label", {}, "Qué día lo firmó", h("input", { type: "date", name: "fecha_papel", min: doc.presentado_en.slice(0, 10), max: hoyISO() < doc.valido_hasta ? hoyISO() : doc.valido_hasta, value: hoyISO() <= doc.valido_hasta ? hoyISO() : "" })), h("p", { class: "tenue pequeno" }, "Guarda tú el papel firmado."));
+  const pantalla = h("div", {}, zona, h("button", { type: "button", class: "enlace", onclick: () => zona.lienzo.borrar() }, "Borrar la firma"));
+  const enPapel = h("input", { type: "checkbox", checked: caducado, onchange: () => { papel.hidden = !enPapel.checked; pantalla.hidden = enPapel.checked; } });
+  papel.hidden = !caducado; pantalla.hidden = caducado;
+  const form = h("form", { class: "dialogo-plan" }, h("h2", {}, `Aceptar ${doc.numero}`),
+    opcionales.length ? [h("p", { class: "tenue" }, "Marca lo opcional que quiere el cliente."), h("div", { class: "lista-aceptar" }, opcionales.map((l) => h("label", { class: "casilla linea-aceptar" }, h("input", { type: "checkbox", onchange: (ev) => { if (ev.target.checked) elegidas.add(l.numero); else elegidas.delete(l.numero); ponTotal(); } }), h("span", {}, l.descripcion), h("span", { class: "num" }, `+ ${euros(l.importe_cent)} sin IVA`))))] : null,
+    h("p", { class: "total-aceptar" }, "Acepta ", total, " con impuestos"),
+    doc.desistir_hasta ? h("fieldset", { class: "pregunta-empezar" }, h("legend", {}, "¿Quiere que empieces ya?"),
+      h("p", { class: "tenue pequeno" }, `Si contrata hoy, puede echarse atrás hasta el ${fecha(doc.desistir_hasta)}. Para empezar antes tiene que pedirlo él: queda escrito en lo que firma (RDLeg 1/2007, art. 99.3).`),
+      h("label", { class: "casilla" }, h("input", { type: "radio", name: "empezar", value: "si", required: true }), "Sí, pide que se empiece antes y sabe que al terminar pierde ese derecho"), h("label", { class: "casilla" }, h("input", { type: "radio", name: "empezar", value: "no" }), "No, se espera")) : null,
+    h("label", {}, "Quién acepta", h("input", { name: "firmante", required: true, maxlength: 120, autocomplete: "off", value: d.cliente.nif ? "" : d.cliente.nombre })),
+    h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "autorizado", checked: !!d.cliente.nif }), `Lo hace en nombre de ${d.cliente.nombre}`),
+    h("label", { class: "casilla" }, enPapel, "Ya lo firmó en papel"), papel, pantalla,
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => pintaVersionPres(doc) }, "Volver"), h("button", { type: "submit" }, "Guardar aceptado")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    if (!enPapel.checked && zona.lienzo.trazos < 5) throw new Error("Falta la firma.");
+    if (enPapel.checked && !valor(form, "fecha_papel")) throw new Error("Di qué día lo firmó en papel.");
+    const r = await api("POST", `/api/presupuestos/versiones/${doc.id}/aceptar`, { firmante_nombre: valor(form, "firmante"), autorizado: form.elements.autorizado.checked, opcionales: [...elegidas], medio: enPapel.checked ? "papel" : "firma",
+      firma_png_base64: enPapel.checked ? null : zona.lienzo.toDataURL("image/png"), fecha_papel: enPapel.checked ? valor(form, "fecha_papel") : null, empezar_antes: doc.desistir_hasta ? form.elements.empezar.value === "si" : null });
+    avisa("Aceptado. Dale su copia: descárgala en PDF o imprímela."); pintaVersionPres(r); recarga();
+  }));
+  abreDialogo(form);
 }
 
 // ---------- en la ficha del cliente ----------
@@ -353,6 +439,76 @@ function bloquePresupuestosCliente(c) {
   return h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Presupuestos"), h("button", { type: "button", class: "secundario", onclick: () => dialogoNuevoPres({ id: c.id, nombre }) }, "Nuevo presupuesto")), lista);
 }
 
+// ---------- seguimiento (B3) ----------
+function ventanaPres(p) {
+  if (p.estado === "caducado") return `caducó hace ${plural(-p.quedan_dias, "día", "días")}`;
+  return p.quedan_dias === 0 ? "caduca hoy" : p.quedan_dias === 1 ? "caduca mañana" : `quedan ${p.quedan_dias} días`;
+}
+function filaSeguimiento(p, recarga, conBoton = true) {
+  const espera = p.dias_esperando === 0 ? "presentado hoy" : `espera desde hace ${plural(p.dias_esperando, "día", "días")}`;
+  return h("li", { class: "fila-seguir" },
+    h("button", { type: "button", class: "quien", onclick: () => abrePresupuesto(p.id) }, h("strong", {}, p.titulo), h("span", { class: "tenue pequeno" }, `${p.cliente} · ${p.numero} · ${espera}${p.recordatorios ? ` · recordado ${plural(p.recordatorios, "vez", "veces")}` : ""}`)),
+    h("span", { class: "cifras-seguir" }, h("strong", {}, euros(p.total_cent)), h("span", { class: `pastilla ${p.estado === "caducado" ? "aviso" : p.quedan_dias <= 2 ? "mal" : p.caduca_pronto ? "aviso" : "gris"}` }, ventanaPres(p))),
+    !conBoton ? null : p.estado === "caducado" ? h("button", { type: "button", class: "secundario pequeno", onclick: () => abrePresupuesto(p.id) }, "Abrir")
+      : h("button", { type: "button", class: `pequeno${p.toca || !p.enviado ? "" : " secundario"}`, onclick: intenta(() => dialogoMandarPres(p.version_id, p.enviado ? "recordatorio" : "envio", recarga)) }, p.enviado ? "Recordar" : "Enviar"));
+}
+
+async function pintaSeguimiento(barra) {
+  let r = await api("GET", "/api/presupuestos/seguimiento");
+  const cuerpo = h("div", {});
+  const recarga = async () => { r = await api("GET", "/api/presupuestos/seguimiento"); if (estado.vista === "presupuestos" && estado.subPres === "seguimiento" && !estado.presAbierto) dibuja(); };
+  const bloque = (titulo, lista, vacio) => h("section", { class: "tarjeta" }, h("h2", {}, titulo), lista.length ? h("ul", { class: "lista-seguir" }, lista.map((p) => filaSeguimiento(p, recarga))) : h("p", { class: "tenue" }, vacio));
+  const dibuja = () => {
+    const toca = r.esperan.filter((p) => p.toca), resto = r.esperan.filter((p) => !p.toca);
+    cuerpo.replaceChildren(h("p", { class: "tenue" }, r.esperan.length ? `${plural(r.esperan.length, "espera", "esperan")} respuesta: ${euros(r.esperan_cent)} con IVA.` : "Nada en el aire ahora mismo."),
+      bloque("Toca recordar", toca, `Nadie lleva ${plural(r.dias_recordatorio, "día", "días")} sin noticias tuyas.`), bloque("Esperan respuesta", resto, "Ninguno más."), bloque("Caducados sin respuesta", r.caducados, "Ninguno."),
+      r.caducados.length ? h("p", { class: "tenue pequeno" }, "Un presupuesto caducado no está aceptado aunque el cliente no diga nada (RDLeg 1/2007, art. 101.1). Ábrelo para presentarlo otra vez o apuntar por qué se perdió.") : null);
+  };
+  dibuja();
+  const dias = h("input", { type: "number", min: 1, max: 60, value: r.dias_recordatorio, class: "corto", "aria-label": "Días sin noticias para recordar", onchange: intenta(async (ev) => { r = await api("PUT", "/api/presupuestos/ajustes", { dias_recordatorio: Number(ev.target.value) }); dibuja(); avisa("Guardado."); }) });
+  pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Seguimiento"), h("p", { class: "tenue" }, "A quién le toca un recordatorio. El mensaje sale escrito; lo mandas tú."))), barra,
+    h("label", { class: "dias-recordar" }, "Recordar si pasan ", dias, " días sin noticias"), cuerpo);
+}
+
+// El mensaje preparado: se puede retocar, y al pulsar se abre WhatsApp, el correo o el teléfono y queda apuntado.
+async function dialogoMandarPres(versionId, tipo, alAcabar) {
+  const m = await api("GET", `/api/presupuestos/versiones/${versionId}/mensajes`);
+  const texto = h("textarea", { rows: 7, maxlength: 1500 }, m[tipo]);
+  const apunta = (medio) => { api("POST", `/api/presupuestos/versiones/${versionId}/contactos`, { tipo, medio }).then(() => { cierraDialogo(); avisa(`Apuntado: ${tipo === "envio" ? "enviado" : "recordado"}.`); return alAcabar(); }).catch((e) => avisa(e.message, true)); };
+  const abre = (medio, hacer) => () => { const url = hacer(); if (medio === "whatsapp") window.open(url, "_blank", "noopener"); else window.location.href = url; apunta(medio); };
+  abreDialogo(h("div", { class: "dialogo-plan" }, h("h2", {}, tipo === "envio" ? `Enviar ${m.numero}` : `Recordar ${m.numero}`), h("label", {}, "Mensaje", texto),
+    tipo === "envio" ? h("p", { class: "tenue pequeno" }, "El PDF no se adjunta solo. ", h("button", { type: "button", class: "enlace", onclick: intenta(() => descargaProtegida(`/api/presupuestos/versiones/${versionId}/pdf`, `presupuesto-${m.numero}.pdf`)) }, "Descárgalo"), " y añádelo al mensaje.") : null,
+    m.telefono || m.email ? null : h("p", { class: "alerta" }, "Este cliente no tiene teléfono ni correo en su ficha."),
+    h("div", { class: "botones-mandar" },
+      m.telefono ? h("button", { type: "button", onclick: abre("whatsapp", () => enlaceWhatsApp(m.telefono, texto.value)) }, "Abrir WhatsApp") : null,
+      m.email ? h("button", { type: "button", class: m.telefono ? "secundario" : null, onclick: abre("correo", () => `mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent(m.asunto)}&body=${encodeURIComponent(texto.value)}`) }, "Abrir el correo") : null,
+      m.telefono ? h("button", { type: "button", class: "secundario", onclick: abre("telefono", () => `tel:${m.telefono}`) }, "Llamar") : null,
+      tipo === "envio" ? h("button", { type: "button", class: "secundario", onclick: () => apunta("en_mano") }, "Se lo di en mano") : null),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"))));
+}
+
+function dialogoNotaPres(versionId, repinta) {
+  const form = h("form", { class: "dialogo-plan" }, h("h2", {}, "Apuntar una nota"), h("label", {}, "Qué te ha dicho", h("textarea", { name: "texto", rows: 3, required: true, maxlength: 1000 })), h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, "Guardar")));
+  form.addEventListener("submit", intenta(async (ev) => { ev.preventDefault(); const r = await api("POST", `/api/presupuestos/versiones/${versionId}/contactos`, { tipo: "nota", texto: valor(form, "texto") }); cierraDialogo(); repinta(r); }));
+  abreDialogo(form);
+  form.elements.texto.focus();
+}
+
+async function pintaComoVan(barra) {
+  const f = estado.comoVan || (estado.comoVan = { dias: 90 });
+  const r = await api("GET", `/api/presupuestos/como-van?desde=${sumarDias(hoyISO(), -f.dias)}&hasta=${hoyISO()}`);
+  const kpi = (t, cifra, detalle) => h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, t), h("strong", {}, cifra), h("span", { class: "detalle" }, detalle));
+  const g = r.grupos, maximo = Math.max(1, ...r.motivos.map((m) => m.n));
+  const periodos = h("div", { class: "chips", role: "group", "aria-label": "Periodo" }, [[30, "30 días"], [90, "90 días"], [365, "Un año"]].map(([n, t]) => h("button", { type: "button", class: `chip${f.dias === n ? " activa" : ""}`, "aria-pressed": String(f.dias === n), onclick: () => { f.dias = n; pintaComoVan(barra).catch((e) => avisa(e.message, true)); } }, t)));
+  pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Cómo van"), h("p", { class: "tenue" }, "De lo que has presentado, qué se acepta y por qué se pierde lo demás."))), barra, h("div", { class: "filtros-obras" }, periodos),
+    r.presentados ? [h("div", { class: "kpis" }, kpi("Presentados", String(r.presentados), euros(r.presentados_cent)),
+      kpi("Se aceptan", r.aceptados_pct === null ? "—" : `${r.aceptados_pct} %`, r.decididos ? `${g.aceptado.n} de ${plural(r.decididos, "decidido", "decididos")}` : "Ninguno decidido todavía"),
+      kpi("En dinero", r.aceptados_dinero_pct === null ? "—" : `${r.aceptados_dinero_pct} %`, `${euros(g.aceptado.cent)} aceptados`), kpi("Tardan en decir que sí", r.dias_en_aceptar === null ? "—" : plural(r.dias_en_aceptar, "día", "días"), "La mitad, menos que eso")),
+    h("section", { class: "tarjeta" }, h("h2", {}, "Por qué se pierden"), r.motivos.length ? h("ul", { class: "lista-motivos" }, r.motivos.map((m) => h("li", {}, h("span", {}, m.texto), h("span", { class: "barra-motivo", "aria-hidden": "true" }, h("span", { style: `width:${Math.round(100 * m.n / maximo)}%` })), h("span", { class: "num" }, `${m.n} · ${euros(m.cent)}`)))) : h("p", { class: "tenue" }, "Ninguno apuntado como perdido."),
+      g.caducado.n ? h("p", { class: "tenue pequeno" }, `Además, ${plural(g.caducado.n, "caducado", "caducados")} sin respuesta (${euros(g.caducado.cent)}) que no cuentan en el porcentaje. Apunta por qué se perdieron y la cifra será de verdad.`) : null,
+      r.decididos && r.decididos < 10 ? h("p", { class: "tenue pequeno" }, `Son pocos (${r.decididos}) para sacar conclusiones.`) : null)] : h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Nada presentado en este periodo"), h("span", {}, "Elige uno más largo.")));
+}
+
 // ---------- «Hoy» ----------
 function pintaHoyPres(r) {
   const filas = r.citas.map((c) => h("div", { class: `fila-hoy${c.estado === "hecha" || c.estado === "no_vino" ? " pasada" : ""}`, style: colorPersona(c.persona_id) }, h("span", { class: "hora" }, c.inicio.slice(11, 16)),
@@ -362,5 +518,28 @@ function pintaHoyPres(r) {
     filas.length ? h("div", { class: "lista-hoy" }, filas) : h("p", { class: "tenue" }, "Hoy no hay nada en la agenda."));
   const cabecera = h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, `${saludo()}, ${estado.yo.nombre.split(" ")[0]}`), h("p", { class: "tenue" }, fechaLarga(r.dia))),
     esGestion() ? h("div", { class: "acciones-cabecera" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoCita({ inicio: `${r.dia}T10:00` }) }, "Nueva cita"), h("button", { type: "button", onclick: () => dialogoNuevoPres(null) }, "Nuevo presupuesto")) : null);
-  pinta(cabecera, agenda);
+  const p = r.presupuestos;
+  if (!p) return pinta(cabecera, agenda);
+  const ve = (sub) => () => { estado.presAbierto = null; estado.subPres = sub; muestra("presupuestos"); };
+  const kpi = (t, cifra, detalle, accion, aviso) => h("button", { type: "button", class: `kpi${aviso ? " kpi-aviso" : ""}`, onclick: accion }, h("span", { class: "tenue" }, t), h("strong", {}, cifra), h("span", { class: "detalle" }, detalle));
+  const recarga = () => { if (estado.vista === "hoy") return pintaHoy(); };
+  const aceptadosCent = p.aceptados.reduce((s, x) => s + x.total_cent, 0);
+  const recordar = h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Toca recordar"), h("button", { type: "button", class: "enlace", onclick: ve("seguimiento") }, "Ver el seguimiento")),
+    p.recordar.length ? h("ul", { class: "lista-seguir" }, p.recordar.slice(0, 6).map((x) => filaSeguimiento(x, recarga))) : h("p", { class: "tenue" }, `Nadie lleva ${plural(p.dias_recordatorio, "día", "días")} sin noticias tuyas.`), p.recordar.length > 6 ? h("p", { class: "tenue pequeno" }, `Y ${p.recordar.length - 6} más.`) : null);
+  const aceptados = h("section", { class: "tarjeta" }, h("h2", {}, "Aceptados este mes"), p.aceptados.length ? h("ul", { class: "lista-versiones" }, p.aceptados.map((x) => h("li", {}, h("button", { type: "button", class: "enlace", onclick: () => abrePresupuesto(x.id) }, x.titulo), h("span", { class: "tenue pequeno" }, `${x.cliente} · ${euros(x.total_cent)}`),
+    x.esperar_hasta ? h("span", { class: "pastilla aviso", title: "El cliente no ha pedido que empieces antes de que acabe su plazo para desistir (RDLeg 1/2007, art. 99.3)" }, `No empieces hasta después del ${fecha(x.esperar_hasta).slice(0, 5)}`) : null,
+    x.proxima_cita ? h("span", { class: `pastilla ${x.esperar_hasta && x.proxima_cita.slice(0, 10) <= x.esperar_hasta ? "aviso" : "ok"}` }, `Cita el ${fechaCorta(x.proxima_cita)}`) : h("button", { type: "button", class: "enlace pequeno", onclick: () => dialogoCita({ inicio: `${x.esperar_hasta ? sumarDias(x.esperar_hasta, 1) : sumarDias(r.dia, 1)}T10:00`, cliente: { id: x.cliente_id, nombre: x.cliente } }) }, "Dar cita")))) : h("p", { class: "tenue" }, "Ninguno en los últimos 30 días."));
+  const caducados = p.caducados.length ? h("section", { class: "tarjeta" }, h("h2", {}, "Han caducado"), h("ul", { class: "lista-seguir" }, p.caducados.slice(0, 4).map((x) => filaSeguimiento(x, recarga, false)))) : null;
+  const borradores = p.borradores.length ? h("section", { class: "tarjeta" }, h("h2", {}, "Sin terminar"), h("ul", { class: "lista-versiones" }, p.borradores.map((x) => h("li", {}, h("button", { type: "button", class: "enlace", onclick: () => abrePresupuesto(x.id) }, x.titulo), h("span", { class: "tenue pequeno" }, x.cliente))))) : null;
+  const copias = r.copias && r.copias.aviso ? h("section", { class: "tarjeta" }, h("h2", {}, "Copia de seguridad"), h("p", { class: "tenue" }, r.copias.ultima ? `La última es de ${haceCuanto(r.copias.dias)}.` : "Todavía no hay ninguna."), esDireccion() ? h("button", { type: "button", class: "enlace", onclick: () => { estado.pestanaGestion = "copias"; muestra("gestion"); } }, "Hacer una copia ahora") : null) : null;
+  pinta(cabecera, h("div", { class: "kpis" }, kpi("Esperan respuesta", String(p.esperan), euros(p.esperan_cent), ve("seguimiento")), kpi("Toca recordar", String(p.recordar.length), p.recordar.length ? "El mensaje ya está escrito" : "Al día", ve("seguimiento")),
+    kpi("Caducan en 7 días", String(p.caducan.length), p.caducan.length ? euros(p.caducan.reduce((s, x) => s + x.total_cent, 0)) : "Ninguno", ve("seguimiento"), p.caducan.length > 0), kpi("Aceptado en 30 días", euros(aceptadosCent), plural(p.aceptados.length, "presupuesto", "presupuestos"), ve("como"))),
+  h("div", { class: "hoy" }, h("div", { class: "columna-hoy" }, recordar, agenda), h("aside", {}, aceptados, caducados, borradores, copias)));
+}
+
+// El colaborador ve su cita y puede llamar; no la mueve, no la anula ni abre la ficha del cliente.
+function detalleCitaColaborador(c) {
+  const suya = c.persona_id === estado.yo.id;
+  abreDialogo(h("h2", {}, suya ? c.cliente : "Cita de otra persona"), h("p", {}, `${fechaLarga(c.inicio.slice(0, 10))}, de ${c.inicio.slice(11, 16)} a ${c.fin.slice(11, 16)} · ${c.servicio}`), c.notas ? h("p", { class: "alerta suave" }, c.notas) : null,
+    h("div", { class: "acciones" }, suya && c.telefono ? h("a", { class: "boton secundario", href: `tel:${c.telefono}` }, `Llamar al ${tel(c.telefono)}`) : null, h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
 }

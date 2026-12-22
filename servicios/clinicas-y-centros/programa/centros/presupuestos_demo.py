@@ -6,11 +6,15 @@ precios, que no salen de ninguna tarifa del mercado. No hay facturas ni cobros.
 
 from __future__ import annotations
 
+import base64
 import sqlite3
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
 from . import agenda, banco_precios, clientes, perfiles
 from . import presupuestos as pr
+from . import presupuestos_firma as pf
+from . import presupuestos_seguimiento as seg
 
 NOMBRE = "Instalaciones Ejemplo (inventada)"
 EQUIPO = [
@@ -114,6 +118,8 @@ def crear(conn: sqlite3.Connection, ahora: datetime) -> dict:
     equipo = [perfiles.PersonaAlta(**p) for p in EQUIPO]
     perfil = perfiles.iniciar_centro(conn, "autonomo", NOMBRE, equipo, salas=["Furgoneta"])
     pr.guardar_datos(conn, NOMBRE, "00000000T", "Calle Inventada 12, bajo · 28000 Ciudad Demo", "600000200")
+    pf.guardar_logo(conn, base64.b64encode((Path(__file__).parent / "demo_logo.jpg").read_bytes()).decode("ascii"),
+                    ahora)
     titular, oficina, colaborador = (f["id"] for f in conn.execute("SELECT id FROM persona ORDER BY id"))
     inicio = ahora - timedelta(days=130)
     for i, (grupo, desc, unidad, precio) in enumerate(TARIFAS, start=1):
@@ -150,10 +156,26 @@ def _caso(conn, ids, titular, oficina, ahora, caso) -> int:
     if fin == "borrador":
         return pid
     vid = pr.presentar(conn, pid, oficina, momento)
+    seg.apuntar(conn, vid, oficina, "envio", "correo" if cliente % 3 == 0 else "whatsapp",
+                momento=momento + timedelta(minutes=5))
+    if dias in (41, 34, 29, 25):  # a estos ya se les ha recordado una vez
+        seg.apuntar(conn, vid, oficina, "recordatorio", "telefono", momento=momento + timedelta(days=6))
     respuesta = momento + timedelta(days=min(6, max(dias - 1, 0)))
     if fin in pr.MOTIVOS:
         notas = {"precio": "Tenía otro 150 € más barato", "plazo": "Lo quería antes de las clases"}
         pr.rechazar(conn, vid, oficina, fin, notas.get(fin), respuesta)
+    elif fin == "aceptado":
+        from .demo import firma_demo
+
+        quien = conn.execute("SELECT nombre, apellidos, fiscal_nif FROM cliente WHERE id = ?",
+                             (ids[cliente],)).fetchone()
+        empresa = quien["fiscal_nif"] is not None
+        papel = dias in (91, 63)
+        pf.aceptar(conn, vid, oficina, "Ana Inventada" if empresa else f"{quien['nombre']} {quien['apellidos']}",
+                   medio="papel" if papel else "firma", fecha_papel=respuesta.date().isoformat() if papel else None,
+                   firma_base64=None if papel else base64.b64encode(firma_demo(cliente)).decode("ascii"),
+                   autorizado=empresa, opcionales=[2] if contrato == "distancia" else [],
+                   empezar_antes=dias % 2 == 0 if contrato in pr.DESISTIMIENTO else None, momento=respuesta)
     return pid
 
 
@@ -164,7 +186,10 @@ def _versiones(conn, hechos, oficina, ahora) -> None:
     linea = pr.ver(conn, pid)["lineas"][1]["id"]
     pr.cambiar_linea(conn, linea, {"cantidad_mil": 60000}, momento=momento)
     pr.cambiar(conn, pid, {"descuento_bp": 1000}, momento)
-    pr.presentar(conn, pid, oficina, momento)
+    vid = pr.presentar(conn, pid, oficina, momento)
+    seg.apuntar(conn, vid, oficina, "envio", "whatsapp", momento=momento + timedelta(minutes=5))
+    seg.apuntar(conn, vid, oficina, "nota", texto="Quiere consultarlo con su socia antes de fin de año",
+                momento=momento + timedelta(days=2))
 
 
 def _agenda(conn, ids, titular, colaborador, hoy: date) -> None:

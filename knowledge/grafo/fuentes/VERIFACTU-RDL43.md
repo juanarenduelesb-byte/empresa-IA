@@ -4,7 +4,7 @@ id: "VERIFACTU-RDL43"
 titulo: "Real Decreto-ley 43/2026: aplazamiento de la adaptación de los sistemas informáticos de facturación (Verifactu)"
 organismo: "BOE"
 fuente_tipo: "obligacion-legal"
-version: "BOE núm. 293, 25/11/2026; en vigor 26/11/2026; convalidación pendiente en la Diputación Permanente (30 días; Cortes disueltas por el RD 806/2026)"
+version: "BOE núm. 293, 25/11/2026; en vigor 26/11/2026; convalidación: la vota la Diputación Permanente el 22/12/2026 a las 10:00; resultado sin comprobar"
 autoridad: "alta"
 vigencia: "vigente"
 estado: "validated"
@@ -18,7 +18,7 @@ tags:
 
 - Origen: <https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701>
 - Registro: [[knowledge/fuentes/registro|registro de fuentes]]
-- Nota: Disposición final primera: la adaptación coincide con el último plazo del RD 238/2026. Según la AEAT, sistemas adaptados antes del 06/10/2028 para todos, sin distinguir contribuyentes del Impuesto sobre Sociedades. Contrastado con la nota de la AEAT del 25/11/2026. Si no se convalidara, volverían las fechas del RDL 15/2025. Releído en el BOE el 26/11 por la mañana: la exposición de motivos (apartado VI) cita el Real Decreto 806/2026 de disolución del Congreso y del Senado, así que la convalidación, si llega, la vota la Diputación Permanente (art. 78.2 y 86.2 de la Constitución).
+- Nota: Disposición final primera: la adaptación coincide con el último plazo del RD 238/2026. Según la AEAT, sistemas adaptados antes del 06/10/2028 para todos, sin distinguir contribuyentes del Impuesto sobre Sociedades. Contrastado con la nota de la AEAT del 25/11/2026. Si no se convalidara, volverían las fechas del RDL 15/2025. Releído en el BOE el 26/11 por la mañana: la exposición de motivos (apartado VI) cita el Real Decreto 806/2026 de disolución del Congreso y del Senado, así que la convalidación, si llega, la vota la Diputación Permanente (art. 78.2 y 86.2 de la Constitución). Punto 2 de su orden del día del 22/12/2026 (https://www.congreso.es/backoffice_doc/atp/orden_dia/DP_013_122026.pdf). Solo aplaza a quien factura, no a quien produce el programa (RD-1007-2023).
 
 ## Citada en
 

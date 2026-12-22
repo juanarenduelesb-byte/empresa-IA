@@ -1,6 +1,7 @@
 """C1: los 20 siniestros inventados cumplen el esquema y las reglas fijas dan el resultado esperado."""
 
 import json
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -95,3 +96,24 @@ def test_el_ramo_lo_da_la_poliza_y_no_el_mensaje():
     h = Hechos.model_validate({**c.hechos.model_dump(), "ramo": "hogar"})
     r = evaluar(h, c.fecha_recepcion, CARTERA)
     assert "EX-05" in r.excepciones and "EX-09" in r.excepciones
+
+
+def test_la_carencia_del_consorcio_no_rige_en_los_seguros_de_personas():
+    """L1 (22/12): RD 300/2004, art. 8.3, «En los seguros de personas no será de aplicación el anterior período de
+    carencia». Con el mismo terremoto y las mismas fechas, el hogar lleva el aviso y la póliza de accidentes no."""
+    s05 = next(c for c in CASOS if c.id == "S05")
+    pol = CARTERA[s05.hechos.poliza_numero]
+    assert "carencia" in evaluar(s05.hechos, s05.fecha_recepcion, CARTERA).detalle["EX-03"]
+    cartera = {pol.numero: pol.model_copy(update={"ramo": "accidentes"})}
+    hechos = s05.hechos.model_copy(update={"ramo": "accidentes"})
+    assert evaluar(hechos, s05.fecha_recepcion, cartera).detalle["EX-03"] == "Posible vía CCS"
+
+
+def test_la_carencia_acaba_a_los_siete_dias_naturales():
+    """L1 (22/12): RD 300/2004, art. 8.1: la fecha de la póliza tiene que preceder «en siete días naturales» al
+    siniestro. El sexto día avisa; el séptimo ya no."""
+    s05 = next(c for c in CASOS if c.id == "S05")
+    efecto = CARTERA[s05.hechos.poliza_numero].efecto
+    for dias, avisa in ((6, True), (7, False)):
+        h = s05.hechos.model_copy(update={"fecha_ocurrencia": efecto + timedelta(days=dias)})
+        assert ("carencia" in evaluar(h, s05.fecha_recepcion, CARTERA).detalle["EX-03"]) is avisa

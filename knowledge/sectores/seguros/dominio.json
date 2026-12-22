@@ -101,10 +101,10 @@
    "nombre": "Carencia de riesgos extraordinarios de la naturaleza",
    "dias": 7,
    "unidad": "dias_naturales",
-   "desde": "poliza_fecha_por_comprobar",
+   "desde": "emision_o_efecto_si_es_posterior",
    "norma": "RD 300/2004 art. 8.1",
    "fuente": "RD-300-2004",
-   "efecto": "No cubre daños materiales por fenómenos de la naturaleza dentro de la carencia; no se aplica a daños personales.",
+   "efecto": "No cubre daños materiales por fenómenos de la naturaleza dentro de la carencia; no rige en los seguros de personas (art. 8.3).",
    "uso": "aviso"
   }
  ],
@@ -125,7 +125,7 @@
    "id": "EX-02",
    "nombre": "Póliza no encontrada, no vigente o con recibo impagado",
    "disparador": "hay número de póliza pero no casa con la cartera, la fecha de ocurrencia cae fuera de la vigencia o el recibo está pendiente",
-   "regla": "No abrir parte en el portal; pasar a un tramitador. Las consecuencias del impago (LCS art. 15) no se han leído esta noche.",
+   "regla": "No abrir parte en el portal; pasar a un tramitador. Un recibo pendiente no equivale a no tener cobertura (LCS art. 15): primera prima sin pagar, la aseguradora queda libre salvo pacto en contrario; una de las siguientes, cobertura suspendida un mes después del vencimiento.",
    "decide": "persona",
    "ia": "Propone la póliza más probable con su confianza; no la elige.",
    "fuentes": [
@@ -242,7 +242,7 @@
    "id": "EX-11",
    "nombre": "Varias pólizas o aseguradoras para el mismo daño",
    "disparador": "el cliente tiene más de una póliza que podría cubrir el siniestro",
-   "regla": "Pasar a un tramitador. La concurrencia de seguros (LCS art. 32) no se ha leído esta noche.",
+   "regla": "Pasar a un tramitador. Si son del mismo tomador, sobre el mismo interés y a la vez, se comunica a cada aseguradora con el nombre de las demás (LCS art. 32).",
    "decide": "persona",
    "ia": "Lista las pólizas candidatas.",
    "fuentes": [

@@ -24,7 +24,10 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 | [ISO-27001](#iso-27001) | ISO/IEC 27001:2022 (transición desde 2013 terminada el 31/10/2025) | estandar-voluntario | media | vigente | validated |
 | [VERIFACTU-RDL15](#verifactu-rdl15) | Real Decreto-ley 15/2025, de 2 de diciembre (modifica el RD 1007/2023: plazos de Verifactu) | obligacion-legal | alta | historico | validated |
 | [VERIFACTU-2028](#verifactu-2028) | Hacienda anuncia el aplazamiento de Verifactu a octubre de 2028 | prensa-especializada | media | historico | validated |
-| [FACTURA-B2B](#factura-b2b) | Real Decreto 238/2026, factura electrónica obligatoria entre empresas | obligacion-legal | media | vigente | validated |
+| [FACTURA-B2B](#factura-b2b) | Real Decreto 238/2026, factura electrónica obligatoria entre empresas | obligacion-legal | alta | vigente | validated |
+| [RD-1007-2023](#rd-1007-2023) | Real Decreto 1007/2023, Reglamento de los sistemas informáticos de facturación (VERI*FACTU) | obligacion-legal | alta | vigente | validated |
+| [LEY-18-2022](#ley-18-2022) | Ley 18/2022, de creación y crecimiento de empresas (factura electrónica: art. 12 y disposición final octava) | obligacion-legal | alta | vigente | validated |
+| [LEY-MARCAS-17-2001](#ley-marcas-17-2001) | Ley 17/2001, de Marcas (arts. 5 y 6) | obligacion-legal | alta | vigente | draft |
 | [PGC-PYMES](#pgc-pymes) | Real Decreto 1515/2007, Plan General de Contabilidad de Pymes | obligacion-legal | alta | vigente | validated |
 | [LCS-50-1980](#lcs-50-1980) | Ley 50/1980, de Contrato de Seguro | obligacion-legal | alta | vigente | validated |
 | [RDL-3-2020](#rdl-3-2020) | Real Decreto-ley 3/2020, libro II: distribución de seguros y reaseguros privados | obligacion-legal | alta | vigente | validated |
@@ -334,12 +337,42 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 <a id="factura-b2b"></a>
 ### FACTURA-B2B
 - **Título:** Real Decreto 238/2026, factura electrónica obligatoria entre empresas
-- **Autor u organismo:** Cuatrecasas (Legal Flash)
-- **URL:** <https://www.cuatrecasas.com/resources/reglamento-facturacion-text-69ccd76c3b2f3438807460.pdf>
-- **Tipo:** obligacion-legal · **Jurisdicción:** ES · **Versión o fecha:** BOE 31/03/2026; en vigor 20/04/2026
-- **Consultada:** 2026-11-17 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** validated
+- **Autor u organismo:** BOE (texto consolidado)
+- **URL:** <https://www.boe.es/buscar/pdf/2026/BOE-A-2026-7295-consolidado.pdf>
+- **Tipo:** obligacion-legal · **Jurisdicción:** ES · **Versión o fecha:** BOE núm. 79, 31/03/2026 (BOE-A-2026-7295); en vigor 20/04/2026
+- **Consultada:** 2026-12-22 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
 - **Especialistas relacionados:** Experto en asesorías, gestorías y despachos, Especialista administrativo, Especialista en contabilidad y facturación
-- **Nota:** Calendario activado por la Orden HAC/1028/2026 (BOE 05/10/2026, en vigor el 06/10/2026): obligatoria desde octubre de 2027 para facturación superior a 8 millones de euros y desde octubre de 2028 para el resto. Ver AEAT-FACTURA-CAL. Es el resumen de un despacho: el 27/11/2026 el texto del BOE (BOE-A-2026-7295) no se pudo leer (K2), así que lo que dice del RD 238/2026 está sin confirmar en la fuente oficial.
+- **Nota:** Disposición final cuarta: se aplica «Doce meses después» de la entrada en vigor de la orden ministerial si el volumen de operaciones del año anterior pasó de 8 millones de euros y «Veinticuatro meses después» al resto. La orden es la HAC/1028/2026, en vigor el 06/10/2026: 06/10/2027 y 06/10/2028, igual que AEAT-FACTURA-CAL. Art. 4.1: fuera las facturas simplificadas, salvo las cualificadas. Arts. 10 y 12: quien recibe informa del rechazo o del pago en 4 días naturales, sin sábados, domingos ni festivos nacionales. Transitoria tercera: 12 meses más, voluntario, para personas físicas de hasta 8 millones. Leído en el BOE el 22/12/2026 (L1), copia en knowledge/fuentes/textos-boe.md; antes se citaba un resumen de Cuatrecasas.
+
+<a id="rd-1007-2023"></a>
+### RD-1007-2023
+- **Título:** Real Decreto 1007/2023, Reglamento de los sistemas informáticos de facturación (VERI*FACTU)
+- **Autor u organismo:** BOE (texto consolidado)
+- **URL:** <https://www.boe.es/buscar/pdf/2023/BOE-A-2023-24840-consolidado.pdf>
+- **Tipo:** obligacion-legal · **Jurisdicción:** ES · **Versión o fecha:** consolidado del 25/11/2026 (BOE-A-2023-24840), con la redacción del RDL 43/2026
+- **Consultada:** 2026-12-22 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
+- **Especialistas relacionados:** Experto en asesorías, gestorías y despachos
+- **Nota:** Disposición final cuarta: quien factura (art. 3.1) se adapta con el último plazo del RD 238/2026 (FACTURA-B2B); quien produce o vende el programa (art. 3.2) lo ofrece adaptado «en el plazo máximo de nueve meses» desde la Orden HAC/1177/2024, plazo que acabó el 29/07/2025 y que el aplazamiento no mueve. Art. 13: declaración responsable del productor, visible en cada versión. Art. 16.3: quien remite a la AEAT no firma los registros. Copia literal en knowledge/fuentes/textos-boe.md. La fecha de quien factura depende de la convalidación del RDL 43/2026 (VERIFACTU-RDL43).
+
+<a id="ley-18-2022"></a>
+### LEY-18-2022
+- **Título:** Ley 18/2022, de creación y crecimiento de empresas (factura electrónica: art. 12 y disposición final octava)
+- **Autor u organismo:** BOE (texto consolidado)
+- **URL:** <https://www.boe.es/buscar/pdf/2022/BOE-A-2022-15818-consolidado.pdf>
+- **Tipo:** obligacion-legal · **Jurisdicción:** ES · **Versión o fecha:** consolidado (BOE-A-2022-15818), leído el 22/12/2026
+- **Consultada:** 2026-12-22 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
+- **Especialistas relacionados:** Experto en asesorías, gestorías y despachos
+- **Nota:** Art. 12: nueva redacción del art. 2 bis de la Ley 56/2007, «Todos los empresarios y profesionales deberán expedir, remitir y recibir facturas electrónicas en sus relaciones comerciales con otros empresarios y profesionales». El receptor no puede imponer una plataforma (3 bis). Disposición final octava: un año y dos años desde el desarrollo reglamentario, supeditado a una excepción europea que no se ha comprobado; la fecha concreta la pone FACTURA-B2B. Copia literal en knowledge/fuentes/textos-boe.md.
+
+<a id="ley-marcas-17-2001"></a>
+### LEY-MARCAS-17-2001
+- **Título:** Ley 17/2001, de Marcas (arts. 5 y 6)
+- **Autor u organismo:** BOE (texto consolidado)
+- **URL:** <https://www.boe.es/buscar/pdf/2001/BOE-A-2001-23093-consolidado.pdf>
+- **Tipo:** obligacion-legal · **Jurisdicción:** ES · **Versión o fecha:** consolidado (BOE-A-2001-23093), leído el 22/12/2026
+- **Consultada:** 2026-12-22 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** draft
+- **Especialistas relacionados:** —
+- **Nota:** Art. 5.1: no se registran los signos «que carezcan de carácter distintivo» (b) ni los habituales «en el lenguaje común» (d); 5.2: salvo que hayan ganado distintividad por el uso. Art. 6.1: ni los idénticos o semejantes a una marca anterior con riesgo de confusión. Copia literal en knowledge/fuentes/textos-boe.md.
 
 <a id="pgc-pymes"></a>
 ### PGC-PYMES
@@ -359,7 +392,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Tipo:** obligacion-legal · **Jurisdicción:** ES · **Versión o fecha:** consolidado, última modificación 03/10/2026 (leído el 26/11/2026)
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
 - **Especialistas relacionados:** Coordinación sectorial y seguros
-- **Nota:** Art. 16: comunicar el siniestro en 7 días como máximo desde que se conoce, salvo plazo mayor en la póliza; el incumplimiento solo da derecho a reclamar daños y perjuicios. Art. 17: aminorar consecuencias. Art. 18: pago del importe mínimo en 40 días desde la declaración. Art. 20: mora a los 3 meses del siniestro. Art. 21: lo que comunica el corredor en nombre del tomador vale como si lo hiciera el tomador. Art. 23: prescripción 2 años (daños) y 5 (personas). Art. 38: peritación (5, 8 y 30 días). Contrastado con Revista CEF (17/11/2026).
+- **Nota:** Art. 15: con la primera prima sin pagar, la aseguradora queda libre salvo pacto en contrario; con una de las siguientes, la cobertura se suspende un mes después del vencimiento. Art. 32: con varios seguros, se comunica a cada aseguradora con el nombre de las demás (los dos leídos el 22/12/2026, copia en knowledge/fuentes/textos-boe.md). Art. 16: comunicar el siniestro en 7 días como máximo desde que se conoce, salvo plazo mayor en la póliza; el incumplimiento solo da derecho a reclamar daños y perjuicios. Art. 17: aminorar consecuencias. Art. 18: pago del importe mínimo en 40 días desde la declaración. Art. 20: mora a los 3 meses del siniestro. Art. 21: lo que comunica el corredor en nombre del tomador vale como si lo hiciera el tomador. Art. 23: prescripción 2 años (daños) y 5 (personas). Art. 38: peritación (5, 8 y 30 días). Contrastado con Revista CEF (17/11/2026).
 
 <a id="rdl-3-2020"></a>
 ### RDL-3-2020
@@ -658,7 +691,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Tipo:** obligacion-legal · **Jurisdicción:** ES · **Versión o fecha:** página actualizada el 13/10/2026
 - **Consultada:** 2026-11-27 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
 - **Especialistas relacionados:** Experto en asesorías, gestorías y despachos, Especialista administrativo, Especialista en contabilidad y facturación
-- **Nota:** «el 6 de octubre de 2026 es la fecha a partir de la cual empiezan a computar los plazos». Emitir y recibir: «A los 12 meses (6 de octubre de 2027)» si el volumen de operaciones del año anterior «haya excedido de 8 millones de euros»; «A los 24 meses (6 de octubre de 2028)» el resto. Estados y pagos: 12, 24 y 36 meses (06/10/2029 para personas físicas). Releída el 27/11/2026 (K2). Es un resumen de la AEAT; el texto del RD 238/2026 en el BOE no se pudo leer de noche. Contrastado con Garrigues.
+- **Nota:** «el 6 de octubre de 2026 es la fecha a partir de la cual empiezan a computar los plazos». Emitir y recibir: «A los 12 meses (6 de octubre de 2027)» si el volumen de operaciones del año anterior «haya excedido de 8 millones de euros»; «A los 24 meses (6 de octubre de 2028)» el resto. Estados y pagos: 12, 24 y 36 meses (06/10/2029 para personas físicas). Releída el 27/11/2026 (K2). Es un resumen de la AEAT; confirmado en el texto del RD 238/2026 el 22/12/2026 (FACTURA-B2B). Contrastado con Garrigues.
 
 <a id="holded-asesorias-2026"></a>
 ### HOLDED-ASESORIAS-2026
@@ -968,7 +1001,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Tipo:** obligacion-legal · **Jurisdicción:** ES · **Versión o fecha:** consolidado, última actualización 02/12/2015
 - **Consultada:** 2026-11-26 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
 - **Especialistas relacionados:** Coordinación sectorial y seguros
-- **Nota:** Art. 1.1: fenómenos de la naturaleza (terremoto y maremoto, inundación extraordinaria, erupción volcánica, tempestad ciclónica atípica con vientos de más de 120 km/h, caída de cuerpos siderales), terrorismo y alteraciones del orden, y actuaciones de las Fuerzas Armadas o de Seguridad en tiempo de paz. Art. 8.1: carencia de 7 días en fenómenos de la naturaleza, salvo daños personales.
+- **Nota:** Art. 1.1: fenómenos de la naturaleza (terremoto y maremoto, inundación extraordinaria, erupción volcánica, tempestad ciclónica atípica con vientos de más de 120 km/h, caída de cuerpos siderales), terrorismo y alteraciones del orden, y actuaciones de las Fuerzas Armadas o de Seguridad en tiempo de paz. Art. 8: carencia de 7 días naturales en fenómenos de la naturaleza, desde la fecha de emisión de la póliza «o de efecto, si fuera posterior»; no rige en los seguros de personas (8.3) ni en reemplazos sin interrupción, revalorización automática o imposibilidad de haber asegurado antes (8.1). Copia literal en knowledge/fuentes/textos-boe.md (22/12/2026).
 
 <a id="ccs-solicitud"></a>
 ### CCS-SOLICITUD
@@ -1245,10 +1278,10 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Título:** Real Decreto-ley 43/2026: aplazamiento de la adaptación de los sistemas informáticos de facturación (Verifactu)
 - **Autor u organismo:** BOE
 - **URL:** <https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-24701>
-- **Tipo:** obligacion-legal · **Jurisdicción:** ES · **Versión o fecha:** BOE núm. 293, 25/11/2026; en vigor 26/11/2026; convalidación pendiente en la Diputación Permanente (30 días; Cortes disueltas por el RD 806/2026)
+- **Tipo:** obligacion-legal · **Jurisdicción:** ES · **Versión o fecha:** BOE núm. 293, 25/11/2026; en vigor 26/11/2026; convalidación: la vota la Diputación Permanente el 22/12/2026 a las 10:00; resultado sin comprobar
 - **Consultada:** 2026-11-26 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
 - **Especialistas relacionados:** Experto en asesorías, gestorías y despachos, Especialista administrativo, Especialista en contabilidad y facturación
-- **Nota:** Disposición final primera: la adaptación coincide con el último plazo del RD 238/2026. Según la AEAT, sistemas adaptados antes del 06/10/2028 para todos, sin distinguir contribuyentes del Impuesto sobre Sociedades. Contrastado con la nota de la AEAT del 25/11/2026. Si no se convalidara, volverían las fechas del RDL 15/2025. Releído en el BOE el 26/11 por la mañana: la exposición de motivos (apartado VI) cita el Real Decreto 806/2026 de disolución del Congreso y del Senado, así que la convalidación, si llega, la vota la Diputación Permanente (art. 78.2 y 86.2 de la Constitución).
+- **Nota:** Disposición final primera: la adaptación coincide con el último plazo del RD 238/2026. Según la AEAT, sistemas adaptados antes del 06/10/2028 para todos, sin distinguir contribuyentes del Impuesto sobre Sociedades. Contrastado con la nota de la AEAT del 25/11/2026. Si no se convalidara, volverían las fechas del RDL 15/2025. Releído en el BOE el 26/11 por la mañana: la exposición de motivos (apartado VI) cita el Real Decreto 806/2026 de disolución del Congreso y del Senado, así que la convalidación, si llega, la vota la Diputación Permanente (art. 78.2 y 86.2 de la Constitución). Punto 2 de su orden del día del 22/12/2026 (https://www.congreso.es/backoffice_doc/atp/orden_dia/DP_013_122026.pdf). Solo aplaza a quien factura, no a quien produce el programa (RD-1007-2023).
 
 <a id="lsc-art4"></a>
 ### LSC-ART4

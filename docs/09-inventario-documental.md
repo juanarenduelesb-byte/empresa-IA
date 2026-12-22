@@ -73,3 +73,4 @@ Añadido el 26/11/2026: los documentos nuevos de las noches no estaban en este �
 | [35-fase1-mejoras.md](35-fase1-mejoras.md) | Fase 1 del mandato de agentes: mejoras frente a Agency Agents y examen a ciegas de los puestos (D-046 a D-048), con tareas y registro. |
 | [39-proceso-referencia.md](39-proceso-referencia.md) | Proceso de referencia (apertura de siniestros): qué está hecho con archivo y prueba, qué falta para el Control B y las tareas P1 a P5 (D-056, propuesta). |
 | [informes/](informes/README.md) | Informes de la mañana, uno por noche, con su índice (el más reciente arriba). |
+| [../knowledge/fuentes/textos-boe.md](../knowledge/fuentes/textos-boe.md) | Copia literal del BOE de los artículos que citamos sobre facturación, marca y seguro. |

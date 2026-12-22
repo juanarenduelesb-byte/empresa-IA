@@ -13,12 +13,17 @@ import hashlib
 import uuid
 from dataclasses import dataclass, replace
 
-from varios.db.ejecutor import Paso, Trabajo
-from varios.db.modelos import Documento, Tarea
+from sqlalchemy import Engine, select
+
+from varios.ceo.decision import Modelo
+from varios.ceo.servicio import clasificar
+from varios.db.ejecutor import Ejecutor, Paso, Trabajo
+from varios.db.modelos import Documento, Plan, Solicitud, Tarea
 from varios.db.puerta import IMPLEMENTACIONES
 from varios.db.repositorio import NoEncontrado, Repositorio
+from varios.db.sesion import sesion_de_cliente
 from varios.modelos.adaptador import Adaptador, TiempoAgotado
-from varios.procesos.reglas import AprobacionInvalida
+from varios.procesos.reglas import AprobacionInvalida, Identidad, TransicionInvalida
 from varios.procesos.reintentos import Agotado, ErrorClasificado
 
 from . import extraccion
@@ -112,3 +117,39 @@ class ProcesoSiniestro:
 
     def registrar(self, t: Trabajo) -> None:
         Expediente(t.repo).completar_libro(t.encargo.id)
+
+
+# --- una vuelta entera ----------------------------------------------------------------------------------
+def pendientes_de_entrar(repo: Repositorio) -> list[uuid.UUID]:
+    """Mensajes recibidos que aún no tienen plan: sin clasificar, a medio clasificar o clasificados sin plan (un corte
+    entre una cosa y la otra). Se mira en la base cada vez: no hay nada en memoria que se pierda."""
+    con_mensaje = select(Documento.solicitud_id).where(Documento.cliente_id == repo.cliente_id,
+                                                       Documento.canal.is_not(None))
+    con_plan = select(Plan.solicitud_id).where(Plan.cliente_id == repo.cliente_id)
+    q = select(Solicitud.id).where(
+        Solicitud.cliente_id == repo.cliente_id, Solicitud.id.in_(con_mensaje), Solicitud.id.not_in(con_plan),
+        Solicitud.estado.in_(("RECIBIDO", "EN_CLASIFICACION", "PLANIFICADO"))).order_by(Solicitud.creado_en)
+    return list(repo.sesion.scalars(q))
+
+
+def entrar(engine: Engine, quien: Identidad, solicitud_id: uuid.UUID, modelo: Modelo) -> None:
+    """El CEO clasifica el siniestro (Q0) y, si dice CONTINUAR, se crea su plan. Repetirlo sigue donde se quedó."""
+    with sesion_de_cliente(engine, quien.tenant) as s:
+        estado = Repositorio(s, quien).solicitud(solicitud_id).estado
+    if estado != "PLANIFICADO" and clasificar(engine, quien, solicitud_id, modelo).decision != "CONTINUAR":
+        return
+    with sesion_de_cliente(engine, quien.tenant) as s:
+        Repositorio(s, quien).crear_plan(solicitud_id)
+
+
+def vuelta(engine: Engine, quien: Identidad, proceso: ProcesoSiniestro, modelo: Modelo, **opciones) -> int:
+    """Hace todo lo que se puede hacer ahora sin una persona, para un cliente. Devuelve cuántas tareas hizo."""
+    with sesion_de_cliente(engine, quien.tenant) as s:
+        repo = Repositorio(s, quien)
+        nuevos = [] if repo.parada_activa() is not None else pendientes_de_entrar(repo)
+    for sid in nuevos:
+        try:
+            entrar(engine, quien, sid, modelo)
+        except (TransicionInvalida, ErrorClasificado, Agotado, TiempoAgotado):
+            continue  # otra vuelta se adelantó, o el modelo falló y queda en la auditoría: se repite en la siguiente
+    return Ejecutor(engine, quien, proceso.pasos(), proceso.implementaciones, **opciones).todas()

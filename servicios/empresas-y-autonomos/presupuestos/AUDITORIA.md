@@ -27,6 +27,26 @@ Cliente nuevo (solo el nombre), título, seis tarifas con su cantidad, quién co
 
 Las pruebas están en `tests/centros/test_presupuestos_b1.py` y `test_presupuestos_b5.py`; F6 no tiene prueba, solo se ha mirado.
 
+## Repaso de otra tanda (22/12/2026)
+Lo hizo una tanda que no había construido el programa, leyendo el código entero y probándolo. No es una mirada de una persona del oficio. Pruebas en `tests/centros/test_presupuestos_repaso.py` (R4), `tests/centros/test_presupuestos_repaso_refuerzo.py` y `tests/centros/test_textos_congelados.py`.
+
+| # | Importancia | Qué pasaba | Arreglo |
+|---|---|---|---|
+| R1 | Alta | Al cambiar una coma de la redacción (la revisión del abogado, por ejemplo), todo lo ya presentado saldría como «no coincide» y sin PDF. **También en Reformas y en Taller** | Cada documento guarda con qué plantilla se hizo, y una prueba con las huellas de los textos avisa a quien los cambie. El texto anterior hay que conservarlo a mano |
+| R2 | Alta | En **Reformas y Taller**, cambiar el nombre de alguien en Equipo hacía que los presupuestos que presentó salieran como manipulados | El nombre se lee del documento firmado |
+| R3 | Alta | Lo aceptado no se podía anular: si el cliente desistía en su plazo, seguía contando como ganado y en «Hoy» | «Al final no se hace», con su plazo comprobado (migración 0068) |
+| R4 | Alta | Se podía restar la retención de IRPF a un particular sin aviso (también lo encontró la tanda que lo construyó, en su propio repaso) | Aviso con su artículo; no lo impide |
+| R5 | Media | Un doble toque en «Presentar» hacía una versión 2 igual | No deja si es igual y del mismo día |
+| R6 | Media | Si el cliente pedía que saliera su NIF, no aparecía el botón para volver a presentar | Cuenta como cambio |
+| R7 | Media | El PDF de una versión sustituida, perdida o anulada parecía vigente | Lo dice arriba |
+| R8 | Media | Al apuntar un papel, la aceptación decía «Pido expresamente…» en nombre del cliente; y el plazo se contaba desde hoy | «Se apunta que en el papel pide…», y el plazo desde el día del papel |
+| R9 | Media | El filtro para la IA (apagada) dejaba pasar un apellido suelto, el nombre sin tilde o un teléfono extranjero | Quita lo que consta en la ficha, también suelto y sin tildes |
+| R10 | Baja | Un presupuesto nuevo hereda las condiciones del último, aunque sea de otro cliente | La pantalla avisa; sigue heredándolas |
+
+En el otro repaso salieron además la lista que se cortaba en 2.000 y las comunidades de vecinos como consumidoras.
+
+Visto y sin arreglar: al repetir uno, un servicio de baja conserva su precio viejo sin decirlo.
+
 ## Lo que se queda como está
 - **El colaborador ve a qué hora tienen cita los demás**, sin quién, como el jefe de obra en Reformas.
 - **«Mis datos» lo cambia también administración**: en un negocio de una o dos personas parece razonable; que lo confirme quien lo use.

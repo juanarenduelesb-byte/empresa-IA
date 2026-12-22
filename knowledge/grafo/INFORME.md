@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 7150 nodos: seccion 6233, documento 513, fuente 157, habilidad 65, decision 57, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11560 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 442 AMBIGUAS (para revisar).
+- 7152 nodos: seccion 6235, documento 513, fuente 157, habilidad 65, decision 57, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 11559 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 442 AMBIGUAS (para revisar).
 - 14 comunidades de temas.
 
 ## Nodos centrales
@@ -15,7 +15,7 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 1. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 283 conexiones
 2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 267 conexiones
-3. **Registro de decisiones** (`DECISIONS.md`) · 207 conexiones
+3. **Registro de decisiones** (`DECISIONS.md`) · 206 conexiones
 4. **Índice del conocimiento de Varios** (`knowledge/INDEX.md`) · 125 conexiones
 5. **Fase 1 del mandato de agentes · Informe de cierre** (`docs/34-fase1-informe.md`) · 103 conexiones
 6. **Estudios** (`knowledge/estudios/README.md`) · 88 conexiones
@@ -76,7 +76,7 @@ Cohesión 0.08 · 87 nodos: Legal y privacidad; Experto en asesorías, gestoría
 
 ### 4 · claude/habilidades · Varios · empresa-ia y Habilidades de los agentes
 
-Cohesión 0.07 · 81 nodos: Varios · empresa-ia; Habilidades de los agentes; Jefe comercial; Éxito de cliente; Plan y seguimiento; Director comercial; Bibliotecario / responsable de conocimiento; Bibliotecario (y 73 más)
+Cohesión 0.07 · 81 nodos: Varios · empresa-ia; Habilidades de los agentes; Jefe comercial; Éxito de cliente; Plan y seguimiento; Director comercial; Bibliotecario; Bibliotecario / responsable de conocimiento (y 73 más)
 
 ### 5 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
 
@@ -88,7 +88,7 @@ Cohesión 0.08 · 68 nodos: Registro de fuentes; Coordinación sectorial y segur
 
 ### 7 · claude/habilidades · Backend y CEO digital
 
-Cohesión 0.08 · 67 nodos: Backend; CEO digital; Especialista en ciberseguridad; Plataforma y operaciones; Arquitecto técnico; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones (y 59 más)
+Cohesión 0.08 · 67 nodos: Backend; CEO digital; Especialista en ciberseguridad; Arquitecto técnico; Plataforma y operaciones; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones (y 59 más)
 
 ### 8 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y D-011 · Construir primero, clientes desde el 15/02/2027
 

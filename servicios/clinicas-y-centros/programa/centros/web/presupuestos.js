@@ -2,7 +2,7 @@
 // El titular y administración; el colaborador no entra aquí (la API tampoco le deja).
 
 NOMBRE_PESTANA_SECTOR.autonomo = "Presupuestos";
-const PASTILLA_PRES = { borrador: "gris", presentado: "conf", caducado: "aviso", aceptado: "ok", rechazado: "mal", sustituido: "gris" };
+const PASTILLA_PRES = { borrador: "gris", presentado: "conf", caducado: "aviso", aceptado: "ok", rechazado: "mal", anulado: "mal", sustituido: "gris" };
 
 function pctBp(bp) { return `${(bp / 100).toLocaleString("es-ES", { maximumFractionDigits: 2 })} %`; }
 function leePct(texto, nombre) {
@@ -45,7 +45,7 @@ async function pintaListaPres(barra) {
   const recarga = async () => { r = await pide(); if (estado.vista === "presupuestos" && !estado.presAbierto) dibuja(); };
   const dibuja = () => {
     const total = Object.values(r.recuento).reduce((a, b) => a + b, 0);
-    chips.replaceChildren(...[["", "Todos", total], ...Object.entries(r.estados).map(([k, t]) => [k, t, r.recuento[k]])].map(([k, t, n]) =>
+    chips.replaceChildren(...[["", "Todos", total], ...Object.entries(r.estados).filter(([k]) => k in r.recuento).map(([k, t]) => [k, t, r.recuento[k]])].map(([k, t, n]) =>
       h("button", { type: "button", class: `chip${f.estado === k ? " activa" : ""}`, "aria-pressed": String(f.estado === k), onclick: intenta(async () => { f.estado = k; await recarga(); }) }, `${t} · ${n}`)));
     cuerpo.replaceChildren(...[r.presupuestos.length ? h("div", { class: "tarjeta" }, h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-pres" },
       h("thead", {}, h("tr", {}, h("th", {}, "Número"), h("th", {}, "Trabajo"), h("th", {}, "Cliente"), h("th", {}, "Estado"), h("th", {}, "Válido hasta"), h("th", { class: "num" }, "Total con IVA"))),
@@ -245,6 +245,7 @@ function dibujaPresupuesto(v, tarifas) {
     v.aviso_retencion ? h("p", { class: "alerta suave" }, "Un particular no te retiene IRPF. Lo hacen las empresas, los profesionales y también las comunidades de propietarios (RD 439/2007, art. 76.1). Si es un particular, quita la retención.") : null,
     v.aviso_validez ? h("p", { class: "tenue pequeno" }, "Si es para reparar un aparato de uso doméstico, el mínimo son 30 días (RD 58/1988, art. 3.1).") : null,
     h("label", {}, "Condiciones", condiciones),
+    !v.numero && v.condiciones ? h("p", { class: "tenue pequeno" }, "Un presupuesto nuevo empieza con las condiciones del anterior: mira que no digan nada de otro cliente.") : null,
     h("p", { class: "tenue pequeno" }, "El IVA y la retención los eliges tú: el programa no comprueba si corresponden. Confírmalo con tu asesor."));
   const falta = abierto && v.falta.length ? h("section", { class: "tarjeta" }, h("h2", {}, "Antes de presentarlo"), h("ul", { class: "efectos" }, v.falta.map((x) => h("li", {}, x)))) : null;
   const versiones = v.versiones.length ? h("section", { class: "tarjeta" }, h("h2", {}, "Presentado"), h("ul", { class: "lista-versiones" }, v.versiones.map((x, i) => h("li", {},
@@ -321,6 +322,7 @@ function dialogoMasPres(v, repinta) {
     h("div", { class: "acciones" },
       h("button", { type: "button", class: "secundario", onclick: () => dialogoRepetirPres(v) }, "Repetir"),
       u && u.estado === "presentado" ? h("button", { type: "button", class: "secundario", onclick: () => dialogoPerdidoPres(v, u, repinta) }, "Se ha perdido") : null,
+      v.estado === "aceptado" ? h("button", { type: "button", class: "secundario", onclick: () => dialogoAnularPres(v, u) }, "Al final no se hace") : null,
       v.numero ? null : h("button", { type: "button", class: "secundario", onclick: intenta(async () => { if (!await confirma("¿Descartar este borrador?", ["Se borra con sus líneas. No se puede recuperar."], "Descartar", true)) return; await api("DELETE", `/api/presupuestos/${v.id}`); cierraDialogo(); estado.presAbierto = null; avisa("Borrador descartado."); muestra("presupuestos"); }) }, "Descartar"),
       h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar"), v.editable ? h("button", { type: "submit" }, "Guardar") : null));
   form.addEventListener("submit", intenta(async (ev) => { ev.preventDefault(); const r = await api("PATCH", `/api/presupuestos/${v.id}`, { titulo: valor(form, "titulo"), lugar: valor(form, "lugar") || null }); cierraDialogo(); repinta(r); }));
@@ -348,6 +350,27 @@ function dialogoPerdidoPres(v, version, repinta) {
   abreDialogo(form);
 }
 
+// Lo aceptado no cambia: se apunta aparte que ya no se hace, por su derecho a desistir o de acuerdo.
+function dialogoAnularPres(v, version) {
+  const conPlazo = ["fuera", "visita", "distancia"].includes(v.contrato), desde = version.decidido_en.slice(0, 10);
+  const form = h("form", { class: "dialogo-plan" }, h("h2", {}, "Al final no se hace"),
+    h("p", { class: "tenue" }, "Lo que firmó se conserva como está. Deja de contar como aceptado y no se puede deshacer."),
+    h("div", { class: "opciones-motivo" },
+      conPlazo ? h("label", { class: "casilla" }, h("input", { type: "radio", name: "motivo", value: "desistimiento", required: true }), `El cliente se ha echado atrás dentro de sus ${v.contrato === "visita" ? 30 : 14} días`) : null,
+      h("label", { class: "casilla" }, h("input", { type: "radio", name: "motivo", value: "acuerdo", required: true, checked: !conPlazo }), "Lo habéis dejado de acuerdo")),
+    h("label", {}, "Qué día te lo dijo", h("input", { type: "date", name: "dia", required: true, min: desde, max: hoyISO(), value: hoyISO() })),
+    conPlazo ? h("p", { class: "tenue pequeno" }, "Si te escribió, cuenta el día en que lo mandó, no el día en que lo leíste.") : null,
+    h("label", {}, "Nota (si quieres)", h("input", { name: "nota", maxlength: 300, autocomplete: "off" })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cancelar"), h("button", { type: "submit" }, "Anular el presupuesto")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const doc = await api("POST", `/api/presupuestos/versiones/${version.id}/anular`, { motivo: form.elements.motivo.value, dia: valor(form, "dia"), nota: valor(form, "nota") || null });
+    avisa("Apuntado como anulado."); pintaVersionPres(doc);
+    if (estado.presAbierto === v.id) await pintaPresupuesto(v.id);
+  }));
+  abreDialogo(form);
+}
+
 async function dialogoCambiosPres(nueva, vieja) {
   const c = await api("GET", `/api/presupuestos/versiones/${nueva.id}/cambios?anterior=${vieja.id}`);
   const que = { cantidad_mil: (x) => numMil(x.cantidad_mil), precio_cent: (x) => euros(x.precio_cent), descuento_bp: (x) => `${pctBp(x.descuento_bp)} de descuento`, iva_bp: (x) => (x.iva_bp ? `IVA ${pctBp(x.iva_bp)}` : "sin IVA"), opcional: (x) => (x.opcional ? "opcional" : "incluida") };
@@ -371,7 +394,8 @@ function pintaVersionPres(doc) {
     d.retencion_bp ? [h("dt", {}, `Retención de IRPF prevista (${pctBp(d.retencion_bp)})`), h("dd", {}, "−" + euros(t.retencion_cent)), h("dt", {}, "A pagar"), h("dd", {}, euros(t.a_cobrar_cent))] : null);
   abreDialogo(h("article", { class: "documento-factura documento-presupuesto documento-pres" },
     h("div", { class: "cabecera-doc" }, h("div", { class: "emisor" }, doc.logo ? h("img", { class: "logo-doc", src: doc.logo, alt: `Logo de ${e.nombre}` }) : null, h("strong", {}, e.nombre), h("span", {}, "NIF " + e.nif), h("span", {}, e.direccion), h("span", {}, [e.telefono, e.correo].filter(Boolean).join(" · "))),
-      h("div", { class: "titulo-factura" }, h("span", { class: "tenue" }, d.version > 1 ? `Presupuesto · versión ${d.version}` : "Presupuesto"), h("strong", {}, d.numero), h("span", {}, "Fecha " + fecha(d.presentado_en.slice(0, 10))), h("span", {}, `Válido hasta el ${fecha(d.valido_hasta)}`), doc.estado_visible === "caducado" ? h("span", { class: "pastilla mal" }, "Caducado") : doc.estado === "sustituido" ? h("span", { class: "pastilla gris" }, "Sustituido por otra versión") : null)),
+      h("div", { class: "titulo-factura" }, h("span", { class: "tenue" }, d.version > 1 ? `Presupuesto · versión ${d.version}` : "Presupuesto"), h("strong", {}, d.numero), h("span", {}, "Fecha " + fecha(d.presentado_en.slice(0, 10))), h("span", {}, `Válido hasta el ${fecha(d.valido_hasta)}`), doc.anulacion ? h("span", { class: "pastilla mal" }, "Anulado") : doc.estado_visible === "caducado" ? h("span", { class: "pastilla mal" }, "Caducado") : doc.estado === "sustituido" ? h("span", { class: "pastilla gris" }, "Sustituido por otra versión") : null)),
+    doc.anulacion ? h("p", { class: "alerta" }, `Anulado el ${fecha(doc.anulacion.dia)}. ${doc.anulacion.motivo_texto}.${doc.anulacion.nota ? ` ${doc.anulacion.nota}.` : ""}${doc.anulacion.devolver_hasta ? ` Si te había pagado algo, la información que firmó dice que se lo devuelves como muy tarde el ${fecha(doc.anulacion.devolver_hasta)}.` : ""}`) : null,
     h("section", { class: "destinatario" }, h("span", { class: "tenue" }, "Cliente"), h("strong", {}, d.cliente.nombre), d.cliente.nif ? h("span", {}, "NIF " + d.cliente.nif) : null, d.cliente.direccion ? h("span", {}, d.cliente.direccion) : null, h("span", {}, d.titulo + (d.lugar ? ` · ${d.lugar}` : ""))),
     h("table", { class: "lineas-factura" }, h("thead", {}, h("tr", {}, h("th", {}, "Trabajo"), h("th", { class: "num" }, "Cantidad"), h("th", { class: "num" }, "Precio sin IVA"), h("th", { class: "num" }, "IVA"), h("th", { class: "num" }, "Importe"))),
       h("tbody", {}, doc.lineas.filter((l) => !l.opcional).map(fila), opcionales.length ? [h("tr", { class: "fila-fase" }, h("th", { colspan: 5 }, "Opcional: no está en el total, se elige al aceptar")), opcionales.map(fila)] : null)),
@@ -412,11 +436,20 @@ function dialogoAceptarPres(doc, recarga) {
   const pantalla = h("div", {}, zona, h("button", { type: "button", class: "enlace", onclick: () => zona.lienzo.borrar() }, "Borrar la firma"));
   const enPapel = h("input", { type: "checkbox", checked: caducado, onchange: () => { papel.hidden = !enPapel.checked; pantalla.hidden = enPapel.checked; } });
   papel.hidden = !caducado; pantalla.hidden = caducado;
+  // El plazo cuenta desde que se contrata: hoy, o el día del papel.
+  const plazo = Math.round((new Date(`${doc.desistir_hasta || hoyISO()}T12:00`) - new Date(`${hoyISO()}T12:00`)) / 86400000);
+  const textoPlazo = h("p", { class: "tenue pequeno" });
+  const ponPlazo = () => {
+    const dia = papel.querySelector("input").value || hoyISO();
+    textoPlazo.textContent = enPapel.checked ? `Contrató el ${fecha(dia)}: puede echarse atrás hasta el ${fecha(sumarDias(dia, plazo))}. Marca que sí solo si lo pide en el papel que firmó (RDLeg 1/2007, art. 99.3).`
+      : `Si contrata hoy, puede echarse atrás hasta el ${fecha(doc.desistir_hasta)}. Para empezar antes tiene que pedirlo él: queda escrito en lo que firma (RDLeg 1/2007, art. 99.3).`;
+  };
+  if (doc.desistir_hasta) { ponPlazo(); enPapel.addEventListener("change", ponPlazo); papel.querySelector("input").addEventListener("change", ponPlazo); }
   const form = h("form", { class: "dialogo-plan" }, h("h2", {}, `Aceptar ${doc.numero}`),
     opcionales.length ? [h("p", { class: "tenue" }, "Marca lo opcional que quiere el cliente."), h("div", { class: "lista-aceptar" }, opcionales.map((l) => h("label", { class: "casilla linea-aceptar" }, h("input", { type: "checkbox", onchange: (ev) => { if (ev.target.checked) elegidas.add(l.numero); else elegidas.delete(l.numero); ponTotal(); } }), h("span", {}, l.descripcion), h("span", { class: "num" }, `+ ${euros(l.importe_cent)} sin IVA`))))] : null,
     h("p", { class: "total-aceptar" }, "Acepta ", total, " con impuestos"),
     doc.desistir_hasta ? h("fieldset", { class: "pregunta-empezar" }, h("legend", {}, "¿Quiere que empieces ya?"),
-      h("p", { class: "tenue pequeno" }, `Si contrata hoy, puede echarse atrás hasta el ${fecha(doc.desistir_hasta)}. Para empezar antes tiene que pedirlo él: queda escrito en lo que firma (RDLeg 1/2007, art. 99.3).`),
+      textoPlazo,
       h("label", { class: "casilla" }, h("input", { type: "radio", name: "empezar", value: "si", required: true }), "Sí, pide que se empiece antes y sabe que al terminar pierde ese derecho"), h("label", { class: "casilla" }, h("input", { type: "radio", name: "empezar", value: "no" }), "No, se espera")) : null,
     h("label", {}, "Quién acepta", h("input", { name: "firmante", required: true, maxlength: 120, autocomplete: "off", value: d.cliente.nif ? "" : d.cliente.nombre })),
     h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "autorizado", checked: !!d.cliente.nif }), `Lo hace en nombre de ${d.cliente.nombre}`),
@@ -509,6 +542,7 @@ async function pintaComoVan(barra) {
       kpi("En dinero", r.aceptados_dinero_pct === null ? "—" : `${r.aceptados_dinero_pct} %`, `${euros(g.aceptado.cent)} aceptados`), kpi("Tardan en decir que sí", r.dias_en_aceptar === null ? "—" : plural(r.dias_en_aceptar, "día", "días"), "La mitad, menos que eso")),
     h("section", { class: "tarjeta" }, h("h2", {}, "Por qué se pierden"), r.motivos.length ? h("ul", { class: "lista-motivos" }, r.motivos.map((m) => h("li", {}, h("span", {}, m.texto), h("span", { class: "barra-motivo", "aria-hidden": "true" }, h("span", { style: `width:${Math.round(100 * m.n / maximo)}%` })), h("span", { class: "num" }, `${m.n} · ${euros(m.cent)}`)))) : h("p", { class: "tenue" }, "Ninguno apuntado como perdido."),
       g.caducado.n ? h("p", { class: "tenue pequeno" }, `Además, ${plural(g.caducado.n, "caducado", "caducados")} sin respuesta (${euros(g.caducado.cent)}) que no cuentan en el porcentaje. Apunta por qué se perdieron y la cifra será de verdad.`) : null,
+      g.anulado.n ? h("p", { class: "tenue pequeno" }, `${plural(g.anulado.n, "aceptado se anuló", "aceptados se anularon")} después (${euros(g.anulado.cent)}): cuentan como decididos, no como aceptados.`) : null,
       r.decididos && r.decididos < 10 ? h("p", { class: "tenue pequeno" }, `Son pocos (${r.decididos}) para sacar conclusiones.`) : null)] : h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Nada presentado en este periodo"), h("span", {}, "Elige uno más largo.")));
 }
 

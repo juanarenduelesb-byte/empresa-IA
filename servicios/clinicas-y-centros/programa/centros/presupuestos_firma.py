@@ -6,6 +6,8 @@
 - **Empezar antes de los 14 días** (RDLeg 1/2007, art. 99.3): si quien contrata puede desistir, al firmar se pregunta si
   quiere que se empiece antes; si dice que sí, el documento lleva su petición expresa y su declaración de que, cuando el
   trabajo esté hecho del todo, pierde ese derecho. Si dice que no, dice hasta qué día no conviene empezar.
+- **Anular lo aceptado** (`anular`): el cliente ejerce su derecho a desistir, dentro de su plazo, o lo dejan los dos de
+  acuerdo. Lo firmado no cambia; se apunta aparte con el día en que lo comunicó.
 - **El borrador vuelve a lo firmado**: si había cambios sin presentar, se pierden, y lo que se ve es lo que vale.
 - **PDF** (`pdf_sencillo.py`, sin librería nueva): sale de lo guardado, con el logo de hoy. No es una factura.
 Borrador para abogado: `servicios/empresas-y-autonomos/presupuestos/normativa.md`.
@@ -27,6 +29,8 @@ from .errores import DatoNoValido
 from .presupuesto_obra import _dia, _eur, _texto, num
 
 LOGO_MAX, LOGO_LADO = 600_000, 2000
+ANULAR = {"desistimiento": "El cliente ha desistido dentro de su plazo", "acuerdo": "Lo habéis dejado de acuerdo"}
+DEVOLVER_DIAS = 14  # RDLeg 1/2007, anexo I.A: devolver lo cobrado en 14 días naturales desde que lo comunica
 
 
 # --- Logo ----------------------------------------------------------------------------------------------------------
@@ -84,7 +88,12 @@ def componer_aceptacion(d: dict, lineas: list[dict], v: dict) -> str:
     texto += [f"Total aceptado, con impuestos: {_eur(t['total_cent'])}",
               f"Huella SHA-256 del presupuesto: {v['documento_sha256']}", ""]
     fin = fin_desistimiento(d, date.fromisoformat(cuando[:10]))
-    if fin and v["empezar_antes"]:
+    if fin and v["empezar_antes"] and v["aceptado_medio"] == "papel":
+        # No lo dice el cliente aquí: lo que vale es lo que ponga el papel, y el programa no lo ha visto.
+        texto += ["Se apunta que en el papel pide expresamente que el trabajo empiece antes de que acabe el plazo para"
+                  f" desistir ({_dia(fin.isoformat())}) y declara que, cuando esté completamente hecho, habrá perdido"
+                  " su derecho de desistimiento (Real Decreto Legislativo 1/2007, arts. 99.3 y 103.a).", ""]
+    elif fin and v["empezar_antes"]:
         texto += ["Pido expresamente que el trabajo empiece antes de que acabe el plazo para desistir"
                   f" ({_dia(fin.isoformat())}). Sé que, cuando esté completamente hecho, habré perdido mi derecho de"
                   " desistimiento, y que si desisto antes pagaré la parte ya hecha (Real Decreto Legislativo 1/2007,"
@@ -154,6 +163,40 @@ def aceptar(conn: sqlite3.Connection, version_id: int, persona_id: int, firmante
         _borrador_como_lo_firmado(conn, v["pres_id"], d, lineas, momento)
 
 
+def anular(conn: sqlite3.Connection, version_id: int, persona_id: int, motivo: str, dia: str | None = None,
+           nota: str | None = None, momento: datetime | None = None) -> None:
+    """Un presupuesto aceptado que al final no se hace. `dia`: cuándo lo comunicó el cliente (hoy si no se dice)."""
+    momento = momento or datetime.now()
+    if motivo not in ANULAR:
+        raise DatoNoValido("Di si el cliente ha desistido en su plazo o si lo habéis dejado de acuerdo.")
+    with transaccion(conn):
+        v = pr.version(conn, version_id)
+        if v["estado"] != "aceptado":
+            raise DatoNoValido("Solo se anula un presupuesto aceptado. Si no lo quiere, apúntalo como perdido.")
+        if pr.anulacion(conn, version_id):
+            raise DatoNoValido(f"El presupuesto {v['numero']} ya está anulado.")
+        try:
+            cuando = date.fromisoformat(dia) if dia else momento.date()
+        except ValueError:
+            raise DatoNoValido("El día en que te lo dijo no es válido.") from None
+        aceptado = date.fromisoformat(v["decidido_en"][:10])
+        if not aceptado <= cuando <= momento.date():
+            raise DatoNoValido("El día en que te lo dijo va entre el día en que aceptó y hoy.")
+        if motivo == "desistimiento":
+            fin = fin_desistimiento(json.loads(v["datos"]), aceptado)
+            if fin is None:
+                raise DatoNoValido("Según lo que pusiste al presentarlo, este cliente no tiene plazo para desistir: si"
+                                   " lo dejáis, apúntalo de acuerdo entre los dos.")
+            if cuando > fin:
+                raise DatoNoValido(f"El plazo para desistir acabó el {_dia(fin.isoformat())}. Cuenta el día en que lo"
+                                   " mandó, no el día en que lo leíste; si fue después, apúntalo de acuerdo entre los"
+                                   " dos.")
+        conn.execute("INSERT INTO pres_anulacion (version_id, motivo, dia, nota, momento, persona_id)"
+                     " VALUES (?, ?, ?, ?, ?, ?)",
+                     (version_id, motivo, cuando.isoformat(), _texto(nota, "la nota", 300),
+                      momento.isoformat(timespec="seconds"), persona_id))
+
+
 def _borrador_como_lo_firmado(conn: sqlite3.Connection, pres_id: int, d: dict, lineas: list[dict],
                               momento: datetime) -> None:
     conn.execute("UPDATE pres SET titulo = ?, lugar = ?, descuento_bp = ?, retencion_bp = ?, validez_dias = ?,"
@@ -197,11 +240,17 @@ def documento(conn: sqlite3.Connection, version_id: int, hoy: date | None = None
     dia = date.fromisoformat(v["decidido_en"][:10]) if v["decidido_en"] else hoy or date.today()
     fin = fin_desistimiento(d["datos"], dia)
     d["desistir_hasta"] = fin.isoformat() if fin else None
+    if d["anulacion"]:
+        d["anulacion"] |= {"motivo_texto": ANULAR[d["anulacion"]["motivo"]], "devolver_hasta": (
+            date.fromisoformat(d["anulacion"]["dia"]) + timedelta(days=DEVOLVER_DIAS)).isoformat()
+            if d["anulacion"]["motivo"] == "desistimiento" else None}
     return d
 
 
 # --- PDF -----------------------------------------------------------------------------------------------------------
 
+NO_VALE = {"sustituido": "SUSTITUIDO por otra versión: esta ya no vale.",
+           "rechazado": "NO ACEPTADO: este presupuesto ya no vale."}
 IZQ, DER, ABAJO = 50.0, 545.0, 780.0
 
 
@@ -218,6 +267,12 @@ def hacer_pdf(conn: sqlite3.Connection, version_id: int) -> tuple[str, bytes]:
     p = pdf_sencillo.Pdf(f"Presupuesto {v['numero']} · {d['emisor']['nombre']}")
     p.pagina()
     y = _cabecera(conn, p, d)
+    anulado = pr.anulacion(conn, version_id)
+    no_vale = (f"ANULADO el {_dia(anulado['dia'])}: este presupuesto ya no vale." if anulado
+               else NO_VALE.get(v["estado"]))
+    if no_vale:
+        p.texto(IZQ, y, no_vale, 11, negrita=True)
+        y += 22
     y = _tabla(p, y, lineas)
     y = _totales(p, y, d, t)
 

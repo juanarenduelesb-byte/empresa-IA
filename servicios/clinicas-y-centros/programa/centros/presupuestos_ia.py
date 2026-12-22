@@ -12,7 +12,8 @@ Qué hace cada parte:
   cantidad que no está escrita en la descripción entra marcada.
 - **La persona** revisa cada línea: mientras quede una por revisar, no se puede presentar.
 
-Lo que saldría del ordenador va sin el nombre, el teléfono ni el correo del cliente y sin nada con forma de teléfono,
+Lo que saldría del ordenador va sin el nombre ni los apellidos del cliente (también sueltos y sin tildes), sin su
+teléfono, su correo, su NIF ni su dirección fiscal si están en su ficha, y sin nada con forma de teléfono español,
 correo, NIF o IBAN. Es un filtro, no una garantía: si alguien escribe «el piso de mi vecina Rosa», «Rosa» pasa.
 """
 
@@ -20,6 +21,7 @@ from __future__ import annotations
 
 import re
 import sqlite3
+import unicodedata
 from collections.abc import Callable
 from datetime import datetime
 from decimal import Decimal
@@ -61,14 +63,43 @@ _PERSONALES = (
 )
 
 
+# Trozos de un nombre que no identifican a nadie y que aparecen en cualquier descripción.
+_CORRIENTES = {"del", "las", "los", "san", "santa", "calle", "casa", "obra", "sala", "comunidad", "propietarios",
+               "estudio", "academia", "cafeteria", "bar", "hotel", "taller", "clinica", "tienda"}
+
+
+def _llano(texto: str) -> str:
+    """Sin tildes y en minúsculas, letra por letra: mide lo mismo que el original, para poder cortar en su sitio."""
+    return "".join((unicodedata.normalize("NFD", c)[0].lower() or c)[0] for c in texto)
+
+
 def limpiar(texto: str, cliente: dict) -> str:
     """La descripción sin los datos del cliente que conoce el programa ni lo que tiene forma de dato personal."""
+    texto = unicodedata.normalize("NFC", texto)
+
+    def quita(dato: str, cambio: str) -> None:
+        nonlocal texto
+        llano = _llano(texto)
+        for m in reversed(list(re.finditer(rf"(?<!\w){re.escape(_llano(dato))}(?!\w)", llano))):
+            texto = texto[:m.start()] + cambio + texto[m.end():]
+
+    def dato(clave: str) -> str:
+        return " ".join(unicodedata.normalize("NFC", cliente.get(clave) or "").split())
+
+    # Lo que consta en la ficha, tal cual. El teléfono, también con otros espacios o de otro país.
+    for clave, cambio in (("email", "[correo]"), ("fiscal_nif", "[NIF]"), ("fiscal_direccion", "[dirección]")):
+        if len(dato(clave)) >= 5:
+            quita(dato(clave), cambio)
+    cifras = re.sub(r"\D", "", dato("telefono"))
+    if len(cifras) >= 6:
+        texto = re.sub(r"(?<!\d)\+?" + r"[ .\-]?".join(cifras) + r"(?!\d)", "[teléfono]", texto)
     for patron, cambio in _PERSONALES:
         texto = patron.sub(cambio, texto)
-    for clave in ("nombre_completo", "apellidos", "nombre", "fiscal_nombre"):
-        dato = (cliente.get(clave) or "").strip()
-        if len(dato) >= 3:
-            texto = re.sub(rf"(?<!\w){re.escape(dato)}(?!\w)", "[cliente]", texto, flags=re.IGNORECASE)
+    enteros = [dato(k) for k in ("nombre_completo", "fiscal_nombre", "apellidos", "nombre")]
+    sueltos = {x for k in ("nombre", "apellidos") for x in dato(k).split() if _llano(x) not in _CORRIENTES}
+    for x in [*enteros, *sorted(sueltos, key=len, reverse=True)]:
+        if len(x) >= 3:
+            quita(x, "[cliente]")
     return texto
 
 
@@ -80,7 +111,8 @@ def preparar(conn: sqlite3.Connection, pres_id: int, texto: str) -> tuple[str, l
         raise DatoNoValido("Cuenta el trabajo con algo más de detalle (qué hay que hacer y cuánto).")
     if len(texto) > MAX_TEXTO:
         raise DatoNoValido(f"La descripción tiene como mucho {MAX_TEXTO} letras.")
-    c = dict(conn.execute("SELECT nombre, apellidos, fiscal_nombre FROM cliente WHERE id = ?",
+    c = dict(conn.execute("SELECT nombre, apellidos, fiscal_nombre, fiscal_nif, fiscal_direccion,"
+                          " telefono, email FROM cliente WHERE id = ?",
                           (p["cliente_id"],)).fetchone())
     c["nombre_completo"] = " ".join(x for x in (c["nombre"], c["apellidos"]) if x)
     tarifas = [dict(f) for f in conn.execute(

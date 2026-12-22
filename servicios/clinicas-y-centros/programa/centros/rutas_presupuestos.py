@@ -90,6 +90,12 @@ class PresAceptar(_Entrada):
     fecha_papel: str | None = Field(default=None, max_length=10)
 
 
+class PresAnular(_Entrada):
+    motivo: str = Field(max_length=20)
+    dia: str | None = Field(default=None, max_length=10)
+    nota: str | None = Field(default=None, max_length=400)
+
+
 class Contacto(_Entrada):
     tipo: str = Field(max_length=20)
     medio: str | None = Field(default=None, max_length=20)
@@ -304,6 +310,15 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, ahora: 
             presupuestos_firma.aceptar(conn, version_id, s.persona_id, datos.firmante_nombre, datos.medio,
                                        datos.firma_png_base64, datos.autorizado, datos.opcionales, datos.empezar_antes,
                                        datos.fecha_papel, _momento())
+            apunta(conn, s, pres_id, "cambiar")
+        return presupuestos_firma.documento(conn, version_id, _momento().date())
+
+    @app.post("/api/presupuestos/versiones/{version_id}/anular")
+    def anular_presupuesto(version_id: int, datos: PresAnular, s: Ses, conn: Conn):
+        entra(s)
+        pres_id = presupuestos.version(conn, version_id)["pres_id"]
+        with transaccion(conn):
+            presupuestos_firma.anular(conn, version_id, s.persona_id, datos.motivo, datos.dia, datos.nota, _momento())
             apunta(conn, s, pres_id, "cambiar")
         return presupuestos_firma.documento(conn, version_id, _momento().date())
 

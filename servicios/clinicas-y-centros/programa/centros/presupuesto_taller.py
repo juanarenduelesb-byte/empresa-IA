@@ -37,7 +37,7 @@ import sqlite3
 from datetime import date, datetime, timedelta
 
 from . import vehiculos
-from .consentimientos import AVISO_BORRADOR, huella, leer_firma
+from .consentimientos import AVISO_BORRADOR, entre, huella, leer_firma
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 from .facturacion import base_y_cuota
@@ -541,7 +541,8 @@ def verificar_presupuesto(conn: sqlite3.Connection, presupuesto_id: int) -> bool
     aceptado, la de la aceptación (que lleva la huella del presupuesto)."""
     p = dict(_presupuesto(conn, presupuesto_id))
     p["orden_numero"] = _orden(conn, p["orden_id"])["numero"]
-    quien = _persona(conn, p["persona_id"])
+    # El nombre, como quedó escrito: si luego se le cambia en Equipo, el documento no ha cambiado (repaso del 22/12).
+    quien = entre(p["documento"], f"\nFecha y firma del taller: {_dia(p['presentado_en'])} · ", ".\n\nAceptación")
     if componer_presupuesto(p, _lineas(conn, presupuesto_id), quien) != p["documento"]:
         return False
     if huella(p["documento"].encode("utf-8")) != p["documento_sha256"]:

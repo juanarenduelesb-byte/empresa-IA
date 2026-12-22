@@ -17,6 +17,9 @@
   art. 101.1): sin respuesta, caduca.
 - **Desistimiento.** Al presentar hay que decir quién contrata y dónde firma: si es un consumidor fuera del local, el
   documento lleva la información y el formulario del anexo I del RDLeg 1/2007. Borrador para abogado.
+- **El texto se vuelve a componer para comprobarlo** (`verificar`). Por eso cada documento guarda su `plantilla`: si
+  cambia la redacción (también la legal), los ya presentados tienen que seguir saliendo con la suya. Lo vigila
+  `tests/centros/test_textos_congelados.py`.
 Copia literal de la norma: `servicios/empresas-y-autonomos/presupuestos/normativa.md`.
 """
 
@@ -50,8 +53,9 @@ MOTIVOS = {"precio": "Precio", "plazo": "Plazo", "otro_proveedor": "Eligió a ot
 VALIDEZ_DIAS = 30
 MAX_LINEAS = 200
 AVISO = "Presupuesto. No es una factura."
+PLANTILLA = 1  # redacción de `componer`, `texto_desistimiento` y `componer_aceptacion`; si cambia, sube y conserva la 1
 ESTADOS = {"borrador": "Borrador", "presentado": "Espera respuesta", "caducado": "Caducado", "aceptado": "Aceptado",
-           "rechazado": "Perdido"}
+           "rechazado": "Perdido", "anulado": "Anulado"}
 
 
 def _pct(bp: int) -> str:
@@ -114,7 +118,7 @@ def _ultima(conn: sqlite3.Connection, pres_id: int) -> sqlite3.Row | None:
 def _editable(conn: sqlite3.Connection, pres_id: int) -> sqlite3.Row:
     p = _pres(conn, pres_id)
     u = _ultima(conn, pres_id)
-    if u and u["estado"] == "aceptado":
+    if u and u["estado"] == "aceptado":  # también si luego se anuló: lo firmado se conserva como está
         raise DatoNoValido(f"El presupuesto {p['numero']} está aceptado: ya no se cambia. Si hay más trabajo, haz otro"
                            " («Repetir»).")
     return p
@@ -308,6 +312,14 @@ def _emisor(conn: sqlite3.Connection) -> dict:
     return {**{k: c[k].strip() for k in c}, "correo": correo["remitente"] if correo else None}
 
 
+def _destinatario(conn: sqlite3.Connection, cliente_id: int) -> dict:
+    """A quién va, como sale en el documento: sus datos de factura o, si no tiene, su nombre."""
+    c = conn.execute("SELECT nombre, apellidos, fiscal_nombre, fiscal_nif, fiscal_direccion FROM cliente WHERE id = ?",
+                     (cliente_id,)).fetchone()
+    return {"nombre": c["fiscal_nombre"] or " ".join(x for x in (c["nombre"], c["apellidos"]) if x),
+            "nif": c["fiscal_nif"] or None, "direccion": c["fiscal_direccion"] or None}
+
+
 def _numero(conn: sqlite3.Connection, anio: int) -> str:
     ultimo = conn.execute("SELECT MAX(CAST(substr(numero, 8) AS INTEGER)) FROM pres WHERE numero GLOB ?",
                           (f"P-{anio}-*",)).fetchone()[0] or 0
@@ -446,18 +458,19 @@ def presentar(conn: sqlite3.Connection, pres_id: int, persona_id: int, momento: 
         anterior = _ultima(conn, pres_id)
         numero = p["numero"] or _numero(conn, momento.year)
         version = (anterior["version"] if anterior else 0) + 1
-        cl = conn.execute("SELECT nombre, apellidos, fiscal_nombre, fiscal_nif, fiscal_direccion FROM cliente"
-                          " WHERE id = ?", (p["cliente_id"],)).fetchone()
         t = totales([ln for ln in lineas if not ln["opcional"]], p["descuento_bp"], p["retencion_bp"])
         d = {"numero": numero, "version": version, "emisor": _emisor(conn),
-             "cliente": {"nombre": cl["fiscal_nombre"] or " ".join(x for x in (cl["nombre"], cl["apellidos"]) if x),
-                         "nif": cl["fiscal_nif"] or None, "direccion": cl["fiscal_direccion"] or None},
+             "cliente": _destinatario(conn, p["cliente_id"]),
              **{k: p[k] for k in ("titulo", "lugar", "descuento_bp", "retencion_bp", "validez_dias", "condiciones",
                                   "contrato")},
              "sin_iva_motivo": p["sin_iva_motivo"] if any(ln["iva_bp"] == 0 for ln in lineas) else None,
-             "totales": t, "presentado_en": cuando,
+             "totales": t, "presentado_en": cuando, "plantilla": PLANTILLA,
              "valido_hasta": (momento.date() + timedelta(days=p["validez_dias"])).isoformat()}
         documento = componer(d, lineas)
+        # Un doble toque no hace otra versión: sería igual que la que el cliente ya tiene.
+        if anterior and anterior["estado"] == "presentado" and anterior["documento"] == componer(
+                {**d, "version": anterior["version"]}, lineas):
+            raise DatoNoValido(f"El presupuesto {numero} ya está presentado hoy así: no hay nada que cambiar.")
         if anterior and anterior["estado"] == "presentado":
             conn.execute("UPDATE pres_version SET estado = 'sustituido', decidido_en = ?, decidido_por = ?"
                          " WHERE id = ?", (cuando, persona_id, anterior["id"]))
@@ -492,9 +505,17 @@ def lineas_version(conn: sqlite3.Connection, version_id: int) -> list[dict]:
         "SELECT * FROM pres_version_linea WHERE version_id = ? ORDER BY numero", (version_id,))]
 
 
-def estado_visible(v: sqlite3.Row | dict | None, hoy: date) -> str:
+def anulacion(conn: sqlite3.Connection, version_id: int | None) -> dict | None:
+    """Si un presupuesto aceptado se anuló después: por qué, qué día y quién lo apuntó."""
+    f = conn.execute("SELECT * FROM pres_anulacion WHERE version_id = ?", (version_id,)).fetchone()
+    return dict(f) if f else None
+
+
+def estado_visible(v: sqlite3.Row | dict | None, hoy: date, anulado: bool = False) -> str:
     if v is None:
         return "borrador"
+    if anulado:
+        return "anulado"
     return "caducado" if v["estado"] == "presentado" and hoy.isoformat() > v["valido_hasta"] else v["estado"]
 
 
@@ -588,6 +609,8 @@ def _cambios_sin_presentar(conn: sqlite3.Connection, p: sqlite3.Row, lineas: lis
     if any(p[k] != d[k] for k in ("titulo", "lugar", "descuento_bp", "retencion_bp", "validez_dias", "condiciones",
                                   "contrato")):
         return True
+    if _destinatario(conn, p["cliente_id"]) != d["cliente"]:  # por ejemplo, ha pedido que salga su NIF
+        return True
     if any(ln["iva_bp"] == 0 for ln in lineas) and p["sin_iva_motivo"] != d["sin_iva_motivo"]:
         return True
     return [[ln[k] for k in campos] for ln in lineas] != [[x[k] for k in campos] for x in lineas_version(conn, u["id"])]
@@ -600,17 +623,19 @@ def ver(conn: sqlite3.Connection, pres_id: int, hoy: date | None = None) -> dict
     versiones = []
     for f in conn.execute("SELECT * FROM pres_version WHERE pres_id = ? ORDER BY version DESC", (pres_id,)):
         v = {k: f[k] for k in _VERSION}
-        v["estado_visible"] = estado_visible(f, hoy)
+        v["anulacion"] = anulacion(conn, f["id"])
+        v["estado_visible"] = estado_visible(f, hoy, v["anulacion"] is not None)
         v["estado_texto"] = "Sustituido" if f["estado"] == "sustituido" else ESTADOS[v["estado_visible"]]
         v["motivo_texto"] = MOTIVOS.get(f["motivo"])
         versiones.append(v)
     u = _ultima(conn, pres_id)
-    estado = estado_visible(u, hoy)
+    estado = estado_visible(u, hoy, bool(versiones and versiones[0]["anulacion"]))
+    cerrado = estado in ("aceptado", "anulado")
     return {**dict(p), "cliente": _cliente(conn, p["cliente_id"]), "lineas": lineas, "versiones": versiones,
             "totales": totales([ln for ln in lineas if not ln["opcional"]], p["descuento_bp"], p["retencion_bp"]),
             "opcionales_cent": sum(ln["importe_cent"] for ln in lineas if ln["opcional"]),
-            "estado": estado, "estado_texto": ESTADOS[estado], "editable": estado != "aceptado",
-            "sin_presentar": u is not None and estado != "aceptado" and _cambios_sin_presentar(conn, p, lineas, u),
+            "estado": estado, "estado_texto": ESTADOS[estado], "editable": not cerrado,
+            "sin_presentar": u is not None and not cerrado and _cambios_sin_presentar(conn, p, lineas, u),
             "falta": lo_que_falta(conn, p, lineas),
             "aviso_validez": p["validez_dias"] < 30,
             # Un particular no está entre los obligados a retener (RD 439/2007, art. 76.1): se avisa, no se impide.
@@ -642,11 +667,13 @@ def lista(conn: sqlite3.Connection, hoy: date | None = None, estado: str = "", q
             "SELECT p.id, p.numero, p.titulo, p.cliente_id, p.cambiado, p.descuento_bp, p.retencion_bp, p.iva_bp,"
             " TRIM(c.nombre || ' ' || IFNULL(c.apellidos, '')) AS cliente, c.telefono, c.email, v.id AS version_id,"
             " v.version, v.estado, v.total_cent, v.presentado_en, v.valido_hasta, v.decidido_en, v.motivo,"
-            " v.aceptado_total_cent FROM pres p JOIN cliente c ON c.id = p.cliente_id LEFT JOIN pres_version v ON v.id"
+            " v.aceptado_total_cent, a.version_id AS anulada FROM pres p JOIN cliente c ON c.id = p.cliente_id"
+            " LEFT JOIN pres_version v ON v.id"
             " = (SELECT id FROM pres_version WHERE pres_id = p.id ORDER BY version DESC LIMIT 1)"
+            " LEFT JOIN pres_anulacion a ON a.version_id = v.id"
             f" WHERE {' AND '.join(donde)} ORDER BY p.cambiado DESC, p.id DESC", params):  # noqa: S608
         x = dict(f)
-        x["estado"] = estado_visible(f if f["version_id"] else None, hoy)
+        x["estado"] = estado_visible(f if f["version_id"] else None, hoy, x.pop("anulada") is not None)
         if estado and x["estado"] != estado:
             continue
         x["estado_texto"] = ESTADOS[x["estado"]]
@@ -655,7 +682,7 @@ def lista(conn: sqlite3.Connection, hoy: date | None = None, estado: str = "", q
             lineas = lineas_borrador(conn, f)
             x["total_cent"] = totales([ln for ln in lineas if not ln["opcional"]], f["descuento_bp"],
                                       f["retencion_bp"])["total_cent"]
-        elif x["estado"] == "aceptado":
+        elif x["estado"] in ("aceptado", "anulado"):
             x["total_cent"] = f["aceptado_total_cent"]
         salida.append(x)
         if len(salida) == limite:
@@ -667,6 +694,8 @@ def recuento(conn: sqlite3.Connection, hoy: date | None = None) -> dict:
     r = dict.fromkeys(ESTADOS, 0)
     for x in lista(conn, hoy):
         r[x["estado"]] += 1
+    if not r["anulado"]:  # lo raro solo se enseña si hay alguno
+        del r["anulado"]
     return r
 
 
@@ -692,7 +721,8 @@ def documento(conn: sqlite3.Connection, version_id: int, hoy: date | None = None
     """Una versión presentada para verla e imprimirla."""
     v = version(conn, version_id)
     d = {k: v[k] for k in (*_VERSION, "pres_id", "documento", "documento_sha256")}
-    d["estado_visible"] = estado_visible(v, hoy or date.today())
+    d["anulacion"] = anulacion(conn, version_id)
+    d["estado_visible"] = estado_visible(v, hoy or date.today(), d["anulacion"] is not None)
     d["datos"] = json.loads(v["datos"])
     d["lineas"] = lineas_version(conn, version_id)
     d["desistimiento"] = texto_desistimiento(d["datos"])

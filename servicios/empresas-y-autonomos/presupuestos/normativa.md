@@ -125,4 +125,4 @@ b) Los contribuyentes que ejerzan actividades económicas, cuando satisfagan ren
 […]
 ```
 
-Un particular no está en la lista: si se elige retención con un particular, la pantalla avisa y no lo impide.
+Un particular no está en la lista: si se elige retención con un particular, la pantalla avisa y no lo impide: si no se quita, el documento le dice que pague menos de lo que debe.

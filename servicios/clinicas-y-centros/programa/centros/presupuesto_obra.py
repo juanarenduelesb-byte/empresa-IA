@@ -41,7 +41,7 @@ import sqlite3
 from datetime import date, datetime, timedelta
 
 from . import banco_precios, obras
-from .consentimientos import AVISO_BORRADOR, huella, leer_firma
+from .consentimientos import AVISO_BORRADOR, entre, huella, leer_firma
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 
@@ -778,7 +778,9 @@ def verificar(conn: sqlite3.Connection, presupuesto_id: int) -> bool:
     if p["base_cent"] != sum(c["base_cent"] for c in caps) or p["cuota_cent"] != cuota(p["base_cent"],
                                                                                          p["tipo_iva_bp"]):
         return False
-    quien = conn.execute("SELECT nombre FROM persona WHERE id = ?", (p["persona_id"],)).fetchone()["nombre"]
+    # El nombre, como quedó escrito: si luego se le cambia en Equipo, el documento no ha cambiado (repaso del 22/12).
+    quien = entre(p["documento"], f"\nPresentado el {_dia(p['presentado_en'])} por ",
+                  f", en nombre de {p['empresa_nombre']}.\n")
     if componer_presupuesto(p, caps, quien) != p["documento"]:
         return False
     if huella(p["documento"].encode("utf-8")) != p["documento_sha256"]:

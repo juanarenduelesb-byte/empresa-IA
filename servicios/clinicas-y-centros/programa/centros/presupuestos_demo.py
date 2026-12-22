@@ -176,6 +176,9 @@ def _caso(conn, ids, titular, oficina, ahora, caso) -> int:
                    firma_base64=None if papel else base64.b64encode(firma_demo(cliente)).decode("ascii"),
                    autorizado=empresa, opcionales=[2] if contrato == "distancia" else [],
                    empezar_antes=dias % 2 == 0 if contrato in pr.DESISTIMIENTO else None, momento=respuesta)
+        if dias == 52:  # una se echa atrás dentro de sus 14 días
+            pf.anular(conn, vid, oficina, "desistimiento", nota="Se cambia de casa",
+                      momento=respuesta + timedelta(days=4))
     return pid
 
 

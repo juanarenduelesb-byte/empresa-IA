@@ -133,6 +133,7 @@ def hoy(conn: sqlite3.Connection, dia: date) -> dict:
             "SELECT v.id, v.pres_id, v.numero, v.datos, v.decidido_en, v.aceptado_total_cent, v.empezar_antes,"
             " p.cliente_id, TRIM(c.nombre || ' ' || IFNULL(c.apellidos, '')) AS cliente FROM pres_version v"
             " JOIN pres p ON p.id = v.pres_id JOIN cliente c ON c.id = p.cliente_id WHERE v.estado = 'aceptado' AND"
+            " NOT EXISTS (SELECT 1 FROM pres_anulacion a WHERE a.version_id = v.id) AND"
             " julianday(?) - julianday(substr(v.decidido_en, 1, 10)) BETWEEN 0 AND ? ORDER BY v.decidido_en DESC",
             (dia.isoformat(), ACEPTADOS_RECIENTES)):
         d = json.loads(f["datos"])
@@ -161,7 +162,7 @@ def como_van(conn: sqlite3.Connection, desde: date, hasta: date, dia: date | Non
         "SELECT pres_id, MIN(substr(presentado_en, 1, 10)) AS d FROM pres_version GROUP BY pres_id")}
     dentro = [x for x in pr.lista(conn, dia) if x["version_id"]
               and desde.isoformat() <= primera[x["id"]] <= hasta.isoformat()]
-    grupos = {k: {"n": 0, "cent": 0} for k in ("presentado", "caducado", "aceptado", "rechazado")}
+    grupos = {k: {"n": 0, "cent": 0} for k in ("presentado", "caducado", "aceptado", "rechazado", "anulado")}
     motivos: dict[str, dict] = {}
     dias = []
     for x in dentro:
@@ -174,8 +175,9 @@ def como_van(conn: sqlite3.Connection, desde: date, hasta: date, dia: date | Non
             m["cent"] += x["total_cent"]
         if x["estado"] == "aceptado":
             dias.append((date.fromisoformat(x["decidido_en"][:10]) - date.fromisoformat(primera[x["id"]])).days)
-    decididos = grupos["aceptado"]["n"] + grupos["rechazado"]["n"]
-    dinero = grupos["aceptado"]["cent"] + grupos["rechazado"]["cent"]
+    # Lo aceptado que luego se anuló cuenta como decidido, pero no como ganado.
+    decididos = sum(grupos[k]["n"] for k in ("aceptado", "rechazado", "anulado"))
+    dinero = sum(grupos[k]["cent"] for k in ("aceptado", "rechazado", "anulado"))
     return {"desde": desde.isoformat(), "hasta": hasta.isoformat(), "presentados": len(dentro),
             "presentados_cent": sum(g["cent"] for g in grupos.values()), "grupos": grupos, "decididos": decididos,
             "aceptados_pct": round(100 * grupos["aceptado"]["n"] / decididos) if decididos else None,

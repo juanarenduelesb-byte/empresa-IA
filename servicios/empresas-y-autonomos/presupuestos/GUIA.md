@@ -18,10 +18,12 @@ La demo es **Instalaciones Ejemplo (inventada)**, una electricista con 16 client
 4. **Presentar, descargar el PDF, enviar y firmar.** El mensaje sale escrito; WhatsApp o el correo se abren y lo mandas tú. El PDF se adjunta a mano.
 5. **Terraza de la cafetería:** dos versiones, con «Qué cambió», una línea opcional y una nota.
 6. **Seguimiento** y **Cómo van:** a quién insistir, y por qué se pierden los que se pierden.
-7. **Como Diego:** solo su agenda, sin clientes, tarifas ni importes, y sin poder cambiarla.
+7. **«Placa de inducción y horno»:** aceptado y anulado después, porque la clienta se echó atrás en sus 14 días. Se apunta en «Más… › Al final no se hace»; lo que firmó se conserva.
+8. **Como Diego:** solo su agenda, sin clientes, tarifas ni importes, y sin poder cambiarla.
 
 ## Antes de vender
 - **Abogado:** el texto de desistimiento, si la firma en la tablet y el PDF valen como copia en «soporte duradero», y si un presupuesto aceptado por correo es un contrato a distancia ([normativa.md](normativa.md)).
+- **Abogado, también:** confirmar que una comunidad de propietarios es consumidora, y si el plazo para desistir se alarga cuando acaba en festivo (el programa cuenta días naturales, sin alargarlo).
 - **Asesor fiscal:** nada bloquea (no factura), pero conviene que mire los textos de IVA y retención.
 - **Álvaro:** precio, y si se vende suelto o como entrada a Gestión ([lo que dicen las fuentes](../TERMINADO.md#fuentes-de-presupuestos-leídas-el-22122026-b0)).
 - Que lo use un autónomo de verdad con cronómetro (PRP2 y PRP5).

@@ -465,6 +465,7 @@ GET /api/presupuestos/versiones/{version_id};presupuestos;gestion
 GET /api/presupuestos/versiones/{version_id}/cambios;presupuestos;gestion
 POST /api/presupuestos/versiones/{version_id}/perdido;presupuestos;gestion
 POST /api/presupuestos/versiones/{version_id}/aceptar;presupuestos;gestion
+POST /api/presupuestos/versiones/{version_id}/anular;presupuestos;gestion
 GET /api/presupuestos/versiones/{version_id}/pdf;presupuestos;gestion
 GET /api/mis-datos/logo;presupuestos;gestion
 PUT /api/mis-datos/logo;presupuestos;gestion

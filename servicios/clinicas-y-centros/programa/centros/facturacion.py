@@ -227,6 +227,12 @@ def rectificar(
             raise DatoNoValido(f"Fecha no válida: «{fecha}».") from None
         if fecha < original["fecha"]:
             raise DatoNoValido("La rectificativa no puede tener fecha anterior a la factura que rectifica.")
+        cargo = conn.execute("SELECT rm.fecha_cobro FROM recibo r JOIN remesa rm ON rm.id = r.remesa_id"
+                             " WHERE r.factura_id = ? AND r.estado = 'remesado' AND rm.fecha_cobro > ?",
+                             (factura_id, fecha)).fetchone()
+        if cargo:  # Fit: el banco se lo cobraría igual
+            raise DatoNoValido(f"El recibo de esta factura va en una remesa que se carga el {cargo[0][8:10]}/"
+                               f"{cargo[0][5:7]}: anula antes la remesa, o rectifícala cuando se haya cargado.")
         emisor = _emisor(conn)
         codigo_serie = _serie(conn, serie, "rectificativa")
         anio, numero, codigo = _numerar(conn, codigo_serie, fecha)

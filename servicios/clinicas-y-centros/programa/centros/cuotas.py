@@ -43,6 +43,9 @@ MESES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto
          "noviembre", "diciembre")
 # Longitud del IBAN de los países SEPA más habituales en un gimnasio en España; el resto, entre 15 y 34.
 LARGO_IBAN = {"ES": 24, "PT": 25, "FR": 27, "DE": 22, "IT": 27, "AD": 24, "GB": 22, "IE": 22, "NL": 18, "BE": 16}
+# Repaso del 22/12/2026: la factura de un recibo se puede rectificar (total, en negativo) desde Caja. Un recibo así ya
+# no se cobra: ni va a una remesa, ni es deuda.
+SIN_RECTIFICAR = "NOT EXISTS (SELECT 1 FROM factura rf WHERE rf.rectifica_id = r.factura_id)"
 _REF = re.compile(r"^[A-Za-z0-9+?/:().,' -]{1,35}$")
 _BIC = re.compile(r"^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$")
 
@@ -233,7 +236,8 @@ def _mandato_vigente(conn, cliente_id: int) -> sqlite3.Row | None:
 def crear_mandato(conn: sqlite3.Connection, cliente_id: int, titular: str, iban: str, fecha_firma: str,
                   persona_id: int, hoy: date, referencia: str | None = None, bic: str | None = None) -> dict:
     """Apunta el mandato que el socio ha firmado en papel o en la tablet. La referencia, si no la trae, se genera
-    (FIT + socio + número de mandato). Devuelve la referencia."""
+    (FIT + socio + número de mandato). Los recibos pendientes que se quedaron con un mandato revocado pasan a este: si
+    no, no entrarían en ninguna remesa. Devuelve la referencia y cuántos son."""
     _cliente(conn, cliente_id)
     _persona(conn, persona_id)
     titular = " ".join((titular or "").split())
@@ -259,11 +263,14 @@ def crear_mandato(conn: sqlite3.Connection, cliente_id: int, titular: str, iban:
             referencia = f"FIT{cliente_id:06d}-{n:02d}"
         if conn.execute("SELECT 1 FROM mandato WHERE referencia = ?", (referencia,)).fetchone():
             raise DatoNoValido(f"Ya hay un mandato con la referencia «{referencia}».")
-        conn.execute("INSERT INTO mandato (cliente_id, referencia, fecha_firma, titular, iban, bic, creado,"
-                     " creado_por) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                     (cliente_id, referencia, firma.isoformat(), titular, i, b,
-                      datetime.now().isoformat(timespec="seconds"), persona_id))
-    return {"referencia": referencia}
+        mandato_id = conn.execute(
+            "INSERT INTO mandato (cliente_id, referencia, fecha_firma, titular, iban, bic, creado, creado_por)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (cliente_id, referencia, firma.isoformat(), titular, i, b, datetime.now().isoformat(timespec="seconds"),
+             persona_id)).lastrowid
+        pasan = conn.execute("UPDATE recibo AS r SET mandato_id = ? WHERE r.cliente_id = ? AND r.estado = 'pendiente'"
+                             f" AND {SIN_RECTIFICAR}", (mandato_id, cliente_id)).rowcount  # noqa: S608 (fijo)
+    return {"referencia": referencia, "recibos_pendientes": pasan}
 
 
 def revocar_mandato(conn: sqlite3.Connection, cliente_id: int, persona_id: int, momento: datetime) -> dict:
@@ -301,6 +308,12 @@ def alta_cuota(conn: sqlite3.Connection, cliente_id: int, tarifa_id: int, desde:
         if conn.execute("SELECT 1 FROM cuota WHERE cliente_id = ? AND hasta IS NULL", (cliente_id,)).fetchone():
             raise DatoNoValido("Este socio ya tiene una cuota. Para cambiarle de tarifa, dale de baja la actual a fin"
                                " de mes y da de alta la nueva desde el día 1.")
+        otra = conn.execute("SELECT MAX(hasta) FROM cuota WHERE cliente_id = ? AND hasta >= ?",
+                            (cliente_id, d.isoformat())).fetchone()[0]
+        if otra:  # las dos valdrían el mismo mes y se le cobraría dos veces
+            siguiente = date.fromisoformat(otra) + timedelta(days=1)
+            raise DatoNoValido(f"Este socio tiene una cuota hasta el {otra[8:10]}/{otra[5:7]}/{otra[:4]}: la nueva"
+                               f" empieza el {siguiente:%d/%m/%Y} o después, para no cobrarle dos veces el mismo mes.")
         importe, motivo = t["importe_cent"], None
         if importe_cent is not None and importe_cent != t["importe_cent"]:
             if not 1 <= importe_cent <= 100000:
@@ -344,7 +357,8 @@ def de_cliente(conn: sqlite3.Connection, cliente_id: int) -> dict:
     m = _mandato_vigente(conn, cliente_id)
     recibos = [dict(r) for r in conn.execute(
         "SELECT r.id, r.periodo, r.importe_cent, r.estado, f.codigo AS factura, f.id AS factura_id,"
-        " rm.fecha_cobro, r.devuelto_en, r.motivo_devolucion, r.deuda_cobrada_en, r.deuda_forma"
+        " rm.fecha_cobro, r.devuelto_en, r.motivo_devolucion, r.deuda_cobrada_en, r.deuda_forma,"
+        f" NOT {SIN_RECTIFICAR} AS rectificado"  # noqa: S608 (fijo)
         " FROM recibo r JOIN factura f ON f.id = r.factura_id LEFT JOIN remesa rm ON rm.id ="
         " r.remesa_id WHERE r.cliente_id = ? ORDER BY r.periodo DESC LIMIT 12", (cliente_id,))]
     return {
@@ -354,8 +368,7 @@ def de_cliente(conn: sqlite3.Connection, cliente_id: int) -> dict:
         "mandato": None if not m else {"referencia": m["referencia"], "fecha_firma": m["fecha_firma"],
                                        "titular": m["titular"], "iban": iban_oculto(m["iban"])},
         "recibos": [{**r, "motivo_texto": MOTIVOS_DEVOLUCION.get(r["motivo_devolucion"])} for r in recibos],
-        "debe_cent": sum(r["importe_cent"] for r in recibos
-                         if r["estado"] == "devuelto" and not r["deuda_cobrada_en"]),
+        "debe_cent": _debe(conn, cliente_id),
     }
 
 
@@ -419,13 +432,15 @@ def resumen_mes(conn: sqlite3.Connection, periodo: str, hoy: date) -> dict:
             "SELECT r.id, r.cliente_id, r.importe_cent, r.estado, r.secuencia, f.codigo AS factura, f.id AS"
             " factura_id, t.nombre AS tarifa, cl.nombre || ' ' || COALESCE(cl.apellidos, '') AS cliente,"
             " rm.fecha_cobro, rm.id AS remesa_id, m.revocado_en, r.motivo_devolucion, r.deuda_cobrada_en,"
-            " c.motivo_especial FROM recibo r JOIN factura f ON f.id = r.factura_id"
+            f" c.motivo_especial, NOT {SIN_RECTIFICAR} AS rectificado"  # noqa: S608 (fijo)
+            " FROM recibo r JOIN factura f ON f.id = r.factura_id"
             " JOIN cuota c ON c.id = r.cuota_id JOIN tarifa t ON t.id = c.tarifa_id JOIN cliente cl ON cl.id ="
             " r.cliente_id JOIN mandato m ON m.id = r.mandato_id LEFT JOIN remesa rm ON rm.id = r.remesa_id"
             " WHERE r.periodo = ? ORDER BY cl.nombre, cl.apellidos", (periodo,)):
         d = dict(r)
         d["cliente"] = d["cliente"].strip()
         d["cargado"] = d["estado"] == "remesado" and d["fecha_cobro"] <= hoy.isoformat()
+        d["rectificado"] = bool(d["rectificado"])
         d["mandato_revocado"] = d.pop("revocado_en") is not None
         recibos.append(d)
     hechos = {r["cliente_id"] for r in recibos}
@@ -444,7 +459,8 @@ def resumen_mes(conn: sqlite3.Connection, periodo: str, hoy: date) -> dict:
         "periodo": periodo, "nombre_mes": nombre_mes(periodo), "recibos": recibos, "por_generar": faltan,
         "sin_mandato": sin_mandato,
         "totales": {"recibos": len(recibos), "importe_cent": sum(r["importe_cent"] for r in recibos),
-                    "pendientes": sum(1 for r in recibos if r["estado"] == "pendiente"),
+                    "pendientes": sum(1 for r in recibos if r["estado"] == "pendiente"
+                                      and not r["rectificado"]),
                     "en_remesa": sum(1 for r in recibos if r["estado"] == "remesado"),
                     "devueltos": sum(1 for r in recibos if r["estado"] == "devuelto")},
         "remesables": {"recibos": len(remesables), "importe_cent": sum(r["importe_cent"] for r in remesables)},
@@ -457,12 +473,14 @@ def resumen_mes(conn: sqlite3.Connection, periodo: str, hoy: date) -> dict:
 
 
 def remesables_todos(conn: sqlite3.Connection) -> list[sqlite3.Row]:
-    """Recibos pendientes (de cualquier mes) con mandato vigente: los que entran en la próxima remesa."""
+    """Recibos pendientes (de cualquier mes) con mandato vigente y la factura sin rectificar: los que entran en la
+    próxima remesa."""
     return conn.execute(
         "SELECT r.*, m.referencia, m.fecha_firma, m.titular, m.iban, m.bic, f.codigo AS factura, t.nombre AS tarifa"
         " FROM recibo r JOIN mandato m ON m.id = r.mandato_id JOIN factura f ON f.id = r.factura_id"
         " JOIN cuota c ON c.id = r.cuota_id JOIN tarifa t ON t.id = c.tarifa_id"
-        " WHERE r.estado = 'pendiente' AND m.revocado_en IS NULL ORDER BY r.periodo, r.id").fetchall()
+        f" WHERE r.estado = 'pendiente' AND m.revocado_en IS NULL AND {SIN_RECTIFICAR}"  # noqa: S608 (fijo)
+        " ORDER BY r.periodo, r.id").fetchall()
 
 
 def _secuencia(conn, mandato_id: int) -> str:
@@ -676,8 +694,9 @@ def _recibo(conn, recibo_id: int) -> sqlite3.Row:
 
 
 def _debe(conn, cliente_id: int) -> int:
-    return conn.execute("SELECT COALESCE(SUM(importe_cent), 0) FROM recibo WHERE cliente_id = ? AND estado ="
-                        " 'devuelto' AND deuda_cobrada_en IS NULL", (cliente_id,)).fetchone()[0]
+    return conn.execute("SELECT COALESCE(SUM(r.importe_cent), 0) FROM recibo r WHERE r.cliente_id = ? AND r.estado ="
+                        f" 'devuelto' AND r.deuda_cobrada_en IS NULL AND {SIN_RECTIFICAR}",  # noqa: S608 (fijo)
+                        (cliente_id,)).fetchone()[0]
 
 
 def marcar_devuelto(conn: sqlite3.Connection, recibo_id: int, motivo: str, persona_id: int, momento: datetime,
@@ -732,6 +751,8 @@ def cobrar_deuda(conn: sqlite3.Connection, recibo_id: int, forma: str, persona_i
             raise DatoNoValido("Solo se cobra en recepción un recibo devuelto.")
         if r["deuda_cobrada_en"]:
             raise DatoNoValido("Ese recibo ya está cobrado.")
+        if conn.execute("SELECT 1 FROM factura WHERE rectifica_id = ?", (r["factura_id"],)).fetchone():
+            raise DatoNoValido("La factura de ese recibo está rectificada: ya no se debe.")
         if caja.caja_cerrada(conn, momento.date().isoformat()):
             raise CajaCerrada("La caja de hoy ya está cerrada: cóbralo mañana.")
         conn.execute("UPDATE recibo SET deuda_cobrada_en = ?, deuda_cobrada_por = ?, deuda_forma = ? WHERE id = ?",
@@ -755,7 +776,8 @@ def deudas(conn: sqlite3.Connection, centro: str) -> list[dict]:
     for r in conn.execute(
             "SELECT r.id, r.cliente_id, r.periodo, r.importe_cent, r.motivo_devolucion, r.devuelto_en, cl.nombre,"
             " cl.apellidos, cl.telefono FROM recibo r JOIN cliente cl ON cl.id = r.cliente_id"
-            " WHERE r.estado = 'devuelto' AND r.deuda_cobrada_en IS NULL ORDER BY r.devuelto_en, r.periodo"):
+            f" WHERE r.estado = 'devuelto' AND r.deuda_cobrada_en IS NULL AND {SIN_RECTIFICAR}"  # noqa: S608 (fijo)
+            " ORDER BY r.devuelto_en, r.periodo"):
         d = por_socio.setdefault(r["cliente_id"], {
             "cliente_id": r["cliente_id"], "cliente": f"{r['nombre']} {r['apellidos'] or ''}".strip(),
             "telefono": r["telefono"], "recibos": [], "debe_cent": 0, "revisar_mandato": False})

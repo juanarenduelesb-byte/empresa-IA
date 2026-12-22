@@ -36,6 +36,8 @@ La demo es el **Estudio Fit Demo (inventado)**: dos salas, tres monitores, diez 
 - VERI*FACTU (común, N14; FT5 ◐: listo para enchufar y apagado, faltan el XSD, la firma y el servicio web de la AEAT y la declaración responsable).
 
 ## Lo que no está
+- Cobrar en recepción un recibo que nunca llegó al banco (el socio revocó el mandato y no firma otro): sale «Sin mandato» en su mes y no se suma a lo que debe.
+- Volver a generar el recibo de un mes cuya factura se rectificó: ese mes ya no se cobra por la remesa.
 - Conexión con el banco: el programa no manda remesas ni lee las devoluciones; el centro sube el fichero y apunta las devoluciones que le dice su banco.
 - Recargo por devolución, reintento automático del cobro o baja automática por impago.
 - Multas por anular a última hora o por no venir, y avisos automáticos a la lista de espera: el programa no manda nada solo (los programas de fuera mandan SMS; aquí recepción llama o escribe).

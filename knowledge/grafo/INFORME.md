@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 7161 nodos: seccion 6244, documento 513, fuente 157, habilidad 65, decision 57, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11572 relaciones: 57 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 442 AMBIGUAS (para revisar).
+- 7164 nodos: seccion 6247, documento 513, fuente 157, habilidad 65, decision 57, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 11571 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 442 AMBIGUAS (para revisar).
 - 14 comunidades de temas.
 
 ## Nodos centrales
@@ -15,7 +15,7 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 1. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 283 conexiones
 2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 268 conexiones
-3. **Registro de decisiones** (`DECISIONS.md`) · 206 conexiones
+3. **Registro de decisiones** (`DECISIONS.md`) · 207 conexiones
 4. **Índice del conocimiento de Varios** (`knowledge/INDEX.md`) · 125 conexiones
 5. **Fase 1 del mandato de agentes · Informe de cierre** (`docs/34-fase1-informe.md`) · 103 conexiones
 6. **Estudios** (`knowledge/estudios/README.md`) · 88 conexiones
@@ -34,7 +34,7 @@ Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 - **Trabajo nocturno de Claude** · intermediación 0.064 · une la comunidad 1 con 0, 3, 4, 5, 6, 7
 - **Registro de decisiones** · intermediación 0.039 · une la comunidad 5 con 0, 1, 3, 4, 6, 7
 - **Habilidades de los agentes** · intermediación 0.027 · une la comunidad 3 con 0, 1, 2, 4, 5, 7
-- **L2 (puerta técnica)** · intermediación 0.01 · une la comunidad 13 con 0, 1, 3, 4, 5, 6
+- **L2 (puerta técnica)** · intermediación 0.009 · une la comunidad 13 con 0, 1, 3, 4, 5, 6
 - **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.008 · une la comunidad 10 con 0, 1, 3, 4, 5, 8
 - **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.008 · une la comunidad 7 con 0, 1, 3, 5, 6, 8
 - **Índice del conocimiento de Varios** · intermediación 0.008 · une la comunidad 0 con 1, 3, 4, 5, 6, 7
@@ -51,10 +51,10 @@ Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlaza
 - `governance/legal/borradores/06-politica-uso-ia.md` › 8. Alfabetización en IA (art. 4)  ↔  `knowledge/fuentes/registro.md` › RIA-ART4-ALFABETIZACION  [INFERIDA 0.85]
 - `knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README.md` › Lista completa  ↔  `negocio/_texto/negocio/finanzas/modelos/2026-12-06-seleccion-mercado-y-plan.xlsx.md` › Hoja «Clientes»  [INFERIDA 0.85]
 - `knowledge/plantillas/entregables/02-informe-diagnostico.md` › 3.5 Riesgo  ↔  `processes/templates/proceso-cliente.md` › 4. Riesgo  [INFERIDA 0.85]
+- `DECISIONS.md` › D-046 — El Director financiero es el jefe de Administración  ↔  `knowledge/agentes/admj.md` › Administración  [INFERIDA 0.85]
 - `DECISIONS.md` › D-056 — El proceso de referencia corre sobre la base de datos con una sola fuente de reglas  ↔  `docs/39-proceso-referencia.md` › P4 · Aprobación que pausa y reanuda, y parada (S6b)  [INFERIDA 0.85]
 - `docs/21-trabajo-nocturno.md` › Registro  ↔  `web/varios/README.md` › Repaso de la última tanda web (10/12, 04:20)  [INFERIDA 0.85]
 - `docs/26-web-clientes.md` › 4. Requisitos legales de la web  ↔  `knowledge/fuentes/registro.md` › LSSI-34-2002  [INFERIDA 0.85]
-- `docs/27-finanzas.md` › 4. Modelo de precio y previsión de caja  ↔  `negocio/_texto/knowledge/administracion-finanzas/hojas/precio-y-caja.xlsx.md` › Hoja «Léeme»  [INFERIDA 0.85]
 
 ## Comunidades
 
@@ -68,7 +68,7 @@ Cohesión 0.15 · 102 nodos: Trabajo nocturno de Claude; Programa de Clínicas y
 
 ### 2 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
-Cohesión 0.07 · 89 nodos: Legal y privacidad; Arquitecto de procesos; Jefe comercial; Director financiero; IA y evaluación; Seguridad; Arquitecto técnico; Plan y seguimiento (y 81 más)
+Cohesión 0.08 · 88 nodos: Legal y privacidad; Arquitecto de procesos; Jefe comercial; Director financiero; IA y evaluación; Seguridad; Arquitecto técnico; Plan y seguimiento (y 80 más)
 
 ### 3 · claude/habilidades · Varios · empresa-ia y CEO digital
 
@@ -80,7 +80,7 @@ Cohesión 0.08 · 85 nodos: Legal y privacidad; Experto en asesorías, gestoría
 
 ### 5 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
 
-Cohesión 0.08 · 79 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Fase 1 del mandato de agentes · Informe de cierre; Base de datos (D-023, propuesta); Informe de la mañana · 29/11/2026; Informe de la mañana · 27/11/2026; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 71 más)
+Cohesión 0.08 · 79 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Base de datos (D-023, propuesta); Fase 1 del mandato de agentes · Informe de cierre; Informe de la mañana · 29/11/2026; Informe de la mañana · 27/11/2026; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 71 más)
 
 ### 6 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
 
@@ -92,7 +92,7 @@ Cohesión 0.15 · 62 nodos: Propuesta de proceso de referencia: siniestros en co
 
 ### 8 · claude/habilidades · Backend y Especialista en ciberseguridad
 
-Cohesión 0.1 · 58 nodos: Backend; Especialista en ciberseguridad; Arquitecto técnico; Plataforma y operaciones; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones; Arquitecto de datos e IA (y 50 más)
+Cohesión 0.09 · 59 nodos: Backend; Especialista en ciberseguridad; Plataforma y operaciones; Arquitecto técnico; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones; Arquitecto de datos e IA (y 51 más)
 
 ### 9 · knowledge/sectores · Experto en sanidad privada y Arquitecto de procesos
 

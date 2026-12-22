@@ -115,6 +115,16 @@ Aislamiento entre clientes en cada tabla y operación nueva (también `test_ning
 - Pruebas: `tests/test_extraccion.py` y `tests/db/test_extraccion_en_la_base.py`; 11 reglas quitadas una a una.
 - **Queda:** con un modelo de verdad, el texto entero sale hacia el proveedor, también si cuenta una lesión: hay que decidirlo antes de la primera clave (abogado; pregunta de D-024). Las causas corrientes (`agua`, `robo`…) salen de los 20 casos, no de una lista del sector: que las valide un tramitador. La póliza se comprueba letra a letra: un número dictado por teléfono con un error queda desconocido.
 
+### Q4 · Reglas, desvío y revisión (punto 6)
+- **Hecho el 22/12:** el paso `reglas` y la revisión del tramitador (`src/varios/seguros/expediente.py`, migración `0015`: `propuesta` y `revision`). Las reglas son las de siempre (`apertura.evaluar`), con la cartera del cliente en la base; a `poliza` le faltaban el recibo y el plazo propio, y sin ellos S03 y S18 salían mal.
+- **Daños personales:** en cuanto las reglas los ven, el texto del mensaje se borra (D-024); queda «hay daños personales», la huella y la auditoría, y no se abre parte: el detalle lo lleva una persona desde el correo o la llamada original. Una prueba busca las palabras de salud del caso S08 en **todas** las tablas y no las encuentra. Si los ve la persona y no el modelo, al corregirlo se borra igual.
+- **El tramitador acepta, corrige o devuelve** (`POST /encargos/{id}/revision`). Corrige hechos, no la conclusión: las reglas se vuelven a pasar. Por cada campo corregido queda lo que dijo el modelo junto a lo que puso la persona, y lo extraído no se toca. Devolverlo lo escala, y se puede retomar.
+- **Lo que el mensaje no dice, se confirma:** si no consta quién escribe, si hay heridos, un fallecido o alguien vulnerable, juzgado o denuncia, dinero u otra póliza, no se puede aceptar sin rellenarlo.
+- **Paso omitido:** si la acción no es preparar el parte, el paso `abrir` se omite por decisión de esa persona y el plan sigue hasta el libro. Uno cancelado sin más sigue parando el plan.
+- **Regla nueva:** quien revisó los datos no aprueba la apertura.
+- Pruebas: `tests/db/test_revision.py` (los 20 casos dan la propuesta esperada). De 12 reglas quitadas una a una, 11 hacen fallar alguna prueba; la otra (el bloqueo del encargo al revisar) la cubre también el bloqueo de la tarea.
+- **Queda para los socios:** «quien revisa no aprueba» obliga a tener dos personas en cada correduría (docs/21, preguntas, «Siniestros»). La lista de lo que hay que confirmar es una propuesta: con un modelo de verdad que deje muchos campos en blanco puede pedir demasiado. Con daños personales, si el modelo escribió un dato de salud en un texto libre sin marcar los daños, esa frase queda en `extraccion`, que no se cambia; el modelo tiene la orden de no hacerlo.
+
 ## 5. Lo que no se hace (para no crecer)
 - Ni cola de trabajos ni planificador aparte: las tareas las coge el ejecutor de Q2 de la propia base.
 - Ni sandbox (es «si da tiempo» de S6) ni llamadas reales a ninguna aseguradora: la apertura es **simulada**.

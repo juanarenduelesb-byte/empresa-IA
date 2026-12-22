@@ -42,6 +42,8 @@ from .modelos import (
     Extraccion,
     Parada,
     Plan,
+    Poliza,
+    Revision,
     Solicitud,
     Tarea,
     UsoHerramienta,
@@ -314,6 +316,16 @@ class Repositorio:
         q = select(Extraccion).where(Extraccion.cliente_id == self.cliente_id, Extraccion.solicitud_id == sol.id)
         return list(self.sesion.scalars(q.order_by(Extraccion.numero)))
 
+    def tarea_del_paso(self, solicitud_id: uuid.UUID, paso: str) -> Tarea:
+        """La tarea de un paso del plan del encargo. NoEncontrado si no tiene plan o el plan no tiene ese paso."""
+        for t in self.tareas(solicitud_id):
+            if t.plan_id is not None and (t.clave_idempotencia or "").rsplit(":", 1)[-1] == paso:
+                return t
+        raise NoEncontrado(paso)
+
+    def polizas(self) -> list[Poliza]:
+        return list(self.sesion.scalars(select(Poliza).where(Poliza.cliente_id == self.cliente_id)))
+
     # --- decisión del CEO (Q0, cierra el Control A) -------------------------------------
     def decisiones(self, solicitud_id: uuid.UUID) -> list[DecisionCeo]:
         sol = self.solicitud(solicitud_id)
@@ -490,6 +502,35 @@ class Repositorio:
         self.registrar("tarea_mover", f"tarea:{t.id}", antes, a, motivo, clave, solicitud=str(sol.id), **datos)
         return t
 
+    def anteriores_hechos(self, t: Tarea) -> bool:
+        """Los pasos de los que depende están hechos, u omitidos por una persona (Q4)."""
+        hechas = self.sesion.scalar(select(func.count()).select_from(Tarea).where(
+            Tarea.cliente_id == self.cliente_id, or_(Tarea.estado == "succeeded", Tarea.omitida.is_(True)),
+            Tarea.id.in_([uuid.UUID(x) for x in t.depende_de])))
+        return hechas == len(t.depende_de)
+
+    def omitir_tarea(self, tarea_id: uuid.UUID, motivo: str) -> Tarea:
+        """Un paso del plan que no hace falta, porque lo decide una persona (Q4). Solo si no ha empezado: lo que está en
+        marcha o ya pidió una aprobación no se omite."""
+        if not self.quien.persona:
+            raise AprobacionInvalida("Solo una persona decide que un paso no hace falta")
+        _, t = self.bloquear_tarea(tarea_id)
+        if t.estado != "queued" or t.plan_id is None:
+            raise TransicionInvalida("Solo se omite un paso de un plan que no ha empezado")
+        t = self.mover_tarea(tarea_id, "cancelled", motivo)
+        t.omitida = True
+        self.sesion.flush()
+        self.registrar("tarea_omitida", f"tarea:{t.id}", "cancelled", "cancelled", motivo,
+                       solicitud=str(t.solicitud_id))
+        return t
+
+    def a_qa_si_acabo(self, solicitud_id: uuid.UUID) -> bool:
+        """Si no queda ningún paso del plan por hacer, el encargo pasa a EN_QA."""
+        if any(x.estado not in ("succeeded", "cancelled") for x in self.tareas(solicitud_id) if x.plan_id is not None):
+            return False
+        self.mover_solicitud(solicitud_id, "EN_QA", "Todos los pasos del plan están hechos")
+        return True
+
     @staticmethod
     def _soltar(t: Tarea) -> None:
         """La tarea deja de ser de un ejecutor (Q2): cada cambio de estado acaba el intento que hubiera en curso."""
@@ -508,10 +549,7 @@ class Repositorio:
         if paso is None:
             return
         if t.depende_de:
-            hechas = self.sesion.scalar(select(func.count()).select_from(Tarea).where(
-                Tarea.cliente_id == self.cliente_id, Tarea.estado == "succeeded",
-                Tarea.id.in_([uuid.UUID(x) for x in t.depende_de])))
-            if hechas < len(t.depende_de):
+            if not self.anteriores_hechos(t):
                 raise TransicionInvalida("Faltan pasos anteriores del plan por terminar")
         if paso.get("tipo") == "humano" and not self.quien.persona:
             raise AprobacionInvalida(f"El paso {paso['id']} es de una persona: solo lo da por hecho una persona")
@@ -598,7 +636,7 @@ class Repositorio:
               AND (t.tomada_hasta IS NULL OR t.tomada_hasta <= :ahora)
               AND NOT EXISTS (SELECT 1 FROM json_array_elements_text(t.depende_de) d
                               LEFT JOIN tarea p ON p.id = d::uuid AND p.cliente_id = t.cliente_id
-                              WHERE p.estado IS DISTINCT FROM 'succeeded')
+                              WHERE p.estado IS DISTINCT FROM 'succeeded' AND p.omitida IS NOT TRUE)
             ORDER BY coalesce(t.proxima_ejecucion, t.creado_en), t.creado_en, t.id
             """), {"c": self.cliente_id, "trabajan": list(ESTADOS_CON_TAREAS), "ahora": ahora}))
 
@@ -641,7 +679,7 @@ class Repositorio:
             salida.append({"tipo": "aprobacion", "encargo_id": ap.solicitud_id, "tarea_id": ap.tarea_id,
                            "motivo": f"Aprobar {ap.capacidad}", "aprobacion_id": ap.id})
         tareas = self.tareas_del_cliente()
-        estado = {str(t.id): t.estado for t in tareas}
+        estado = {str(t.id): "succeeded" if t.omitida else t.estado for t in tareas}
         for t in tareas:
             if t.plan_id is None or encargos[t.solicitud_id].estado not in ("ESCALADO", *ESTADOS_CON_TAREAS):
                 continue
@@ -844,7 +882,12 @@ class Repositorio:
             raise AprobacionInvalida("Esta aprobación ya está decidida")
         if ap.caduca_en is not None and ap.caduca_en <= datetime.now(UTC):
             raise AprobacionInvalida("Esta aprobación ha caducado: ya no se puede decidir")
-        reglas.comprobar_aprobador(self.quien, (ap.solicitada_por, str(sol.autor_id)))
+        # Q4: tampoco quien revisó y dio por buenos los datos del parte; aprobaría su propio trabajo.
+        revisor = self.sesion.scalar(select(Revision.revisado_por).where(
+            Revision.cliente_id == self.cliente_id, Revision.solicitud_id == sol.id)
+            .order_by(Revision.creado_en.desc()).limit(1))
+        reglas.comprobar_aprobador(self.quien, (ap.solicitada_por, str(sol.autor_id),
+                                                str(revisor) if revisor else None))
         if t.estado != "needs_approval" or sol.estado not in ESTADOS_CON_TAREAS or ap.version != sol.version:
             raise AprobacionInvalida("La tarea ya no espera esta aprobación o el encargo es de otra versión")
         reglas.exigir_motivo_decision(motivo)

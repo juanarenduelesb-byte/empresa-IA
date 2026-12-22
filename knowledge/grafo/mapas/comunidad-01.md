@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 1
-miembros: 100
-cohesion: 0.15
+miembros: 95
+cohesion: 0.16
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 1 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-100 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
+95 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
 
 ## Documentos
 
@@ -26,8 +26,8 @@ tags:
 - [[servicios/oficios/alojamientos/README|Alojamientos]]
 - [[servicios/clinicas-y-centros/CIERRE|Cierre de Clínicas y centros]]
 - [[docs/informes/2026-12-08|Informe de la mañana · 08/12/2026]]
-- [[docs/informes/2026-12-10|Informe de la mañana · 10/12/2026]]
 - [[docs/39-proceso-referencia|Proceso de referencia: estado y plan hasta el Control B]]
+- [[docs/informes/2026-12-10|Informe de la mañana · 10/12/2026]]
 - [[servicios/oficios/taller/GUIA|Guía rápida: Taller]]
 - [[servicios/hosteleria/README|Hostelería]]
 - [[docs/informes/2026-12-16|Informe de la mañana · 16/12/2026]]
@@ -63,7 +63,6 @@ tags:
 - [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
 - [[servicios/oficios/reformas/normativa|Normativa de Reformas: IVA de las obras en vivienda y contenido de la factura]]
-- [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
 - [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
 - [[docs/informes/2026-12-13|Informe de la mañana · 13/12/2026]]
 - [[web/varios/README|Web de Varios (en construcción)]]
@@ -73,7 +72,8 @@ tags:
 - [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
 - [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
 - [[servicios/clinicas-y-centros/estetica/README|Estética]]
-- … y 21 más
+- [[servicios/clinicas-y-centros/fit/README|Fit]]
+- … y 17 más
 
 ## Decisiones
 
@@ -94,6 +94,5 @@ tags:
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/PG-RLS-DOC|PG-RLS-DOC · PostgreSQL 16: Row Security Policies (5.8)]]
 - [[knowledge/grafo/fuentes/LANGFUSE-CLOUD|LANGFUSE-CLOUD · Langfuse Cloud: planes y precios]]
 - [[knowledge/grafo/fuentes/BRANDUR-IDEMPOTENCIA|BRANDUR-IDEMPOTENCIA · Implementing Stripe-like Idempotency Keys in Postgres]]

@@ -12,7 +12,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, date, datetime
 from functools import lru_cache
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -25,6 +25,7 @@ from varios.db.repositorio import MAQUINA, MAQUINA_TAREA, ClaveReutilizada, NoEn
 from varios.db.sesion import motor, sesion_de_cliente
 from varios.procesos.motor import AprobacionInvalida, Identidad, TransicionInvalida
 from varios.procesos.reglas import MensajeNoValido
+from varios.seguros.expediente import Expediente
 
 from .identidad import NoAutenticado, verificar
 
@@ -150,6 +151,12 @@ class MensajeNuevo(Entrada):
 
 class SalidaCuarentena(Entrada):
     a: Literal["aceptado", "rechazado"]
+    motivo: str = Field(min_length=1, max_length=500)
+
+
+class RevisionNueva(Entrada):
+    decision: Literal["aceptada", "corregida", "devuelta"]
+    correcciones: dict[str, Any] = Field(default_factory=dict, max_length=30)
     motivo: str = Field(min_length=1, max_length=500)
 
 
@@ -394,6 +401,21 @@ def listar_extracciones(encargo_id: uuid.UUID, ctx: Ctx) -> list[dict]:
         return [{"id": str(x.id), "encargo_id": str(x.solicitud_id), "documento_id": str(x.documento_id),
                  "numero": x.numero, "valores": x.valores, "desconocidos": x.desconocidos, "notas": x.notas,
                  "modelo": x.modelo, "creado_en": _iso(x.creado_en)} for x in repo.extracciones(encargo_id)]
+
+
+@router.get("/encargos/{encargo_id}/expediente")
+def ver_expediente(encargo_id: uuid.UUID, ctx: Ctx) -> dict:
+    """Lo que proponen las reglas y lo que decidió el tramitador (Q4)."""
+    with ctx.abrir() as repo:
+        return Expediente(repo).ver(encargo_id)
+
+
+@router.post("/encargos/{encargo_id}/revision", status_code=201)
+def revisar(encargo_id: uuid.UUID, datos: RevisionNueva, ctx: Ctx) -> dict:
+    """El tramitador acepta, corrige o devuelve (Q4). Solo una persona del cliente del token."""
+    with ctx.abrir() as repo:
+        Expediente(repo).revisar(encargo_id, datos.decision, datos.motivo, datos.correcciones)
+        return Expediente(repo).ver(encargo_id)
 
 
 @router.get("/encargos/{encargo_id}/decisiones")

@@ -62,6 +62,7 @@ CANALES = ("correo", "telefono", "whatsapp", "formulario", "presencial")  # los 
 LARGO_MENSAJE = 20_000  # caracteres; el mismo tope que la entrada de `modelo.extraer_hechos` (capacidades.json)
 DECISIONES = ("pendiente", "aprobada", "rechazada", "caducada")  # caducada: sin decidir en plazo (N3c)
 DECISIONES_CEO = tuple(DESTINO_DECISION)  # Q0: las cinco de docs/14
+DECISIONES_REVISION = ("aceptada", "corregida", "devuelta")
 RESULTADOS_MODELO = ("ok", "error", "rechazado")
 RESULTADOS_HERRAMIENTA = ("ok", "error", "bloqueado", "pendiente")
 
@@ -211,6 +212,7 @@ class Tarea(Base):
         CheckConstraint("length(ultimo_error) <= 500", name="ultimo_error_largo"),
         CheckConstraint("(ejecucion_id IS NULL) = (tomada_hasta IS NULL)", name="ejecucion"),
         CheckConstraint("ejecucion_id IS NULL OR estado = 'running'", name="ejecucion_en_marcha"),
+        CheckConstraint("NOT omitida OR estado = 'cancelled'", name="omitida"),
         UniqueConstraint("cliente_id", "clave_idempotencia", name="uq_tarea_cliente_clave"),
         _mismo_cliente_unico("tarea"),
         _mismo_cliente("tarea", "solicitud_id", "solicitud"),
@@ -235,6 +237,9 @@ class Tarea(Base):
     # fallo (una vez) y sigue. Solo mientras la tarea está en marcha.
     ejecucion_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
     tomada_hasta: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Q4: paso que no hace falta según lo que decidió una persona. Los que dependen de él siguen; uno cancelado sin
+    # esto para el plan.
+    omitida: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     creado_en: Mapped[datetime] = _creado()
     actualizado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
@@ -306,6 +311,52 @@ class Extraccion(Base):
     desconocidos: Mapped[list] = mapped_column(JSON)
     notas: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")  # lo que quitó el código y por qué
     modelo: Mapped[str] = mapped_column(String(160))
+    creado_en: Mapped[datetime] = _creado()
+
+
+class Propuesta(Base):
+    """Lo que dicen las reglas fijas sobre unos hechos extraídos (Q4): excepciones, acción y lo que tiene que confirmar
+    una persona porque el mensaje no lo dice. Una por extracción; la aplicación da de alta y lee."""
+
+    __tablename__ = "propuesta"
+    __table_args__ = (
+        UniqueConstraint("cliente_id", "extraccion_id", name="uq_propuesta_cliente_extraccion"),
+        _mismo_cliente("propuesta", "solicitud_id", "solicitud"),
+        _mismo_cliente("propuesta", "extraccion_id", "extraccion"),
+    )
+    id: Mapped[uuid.UUID] = _id()
+    cliente_id: Mapped[uuid.UUID] = _cliente()
+    solicitud_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("solicitud.id", ondelete="CASCADE"), index=True)
+    extraccion_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("extraccion.id", ondelete="CASCADE"))
+    resultado: Mapped[dict] = mapped_column(JSON)
+    por_confirmar: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
+    creado_en: Mapped[datetime] = _creado()
+
+
+class Revision(Base):
+    """Lo que decidió el tramitador sobre los hechos y la propuesta (Q4). `correcciones` guarda, por campo, lo que dijo
+    el modelo y lo que puso la persona; `valores`, los hechos que valen. La aplicación da de alta y lee."""
+
+    __tablename__ = "revision"
+    __table_args__ = (
+        CheckConstraint(_en("decision", DECISIONES_REVISION), name="decision"),
+        CheckConstraint("length(btrim(motivo)) > 0", name="motivo"),
+        _mismo_cliente_unico("revision"),
+        _mismo_cliente("revision", "solicitud_id", "solicitud"),
+        _mismo_cliente("revision", "extraccion_id", "extraccion"),
+        _mismo_cliente("revision", "revisado_por", "usuario"),
+    )
+    id: Mapped[uuid.UUID] = _id()
+    cliente_id: Mapped[uuid.UUID] = _cliente()
+    solicitud_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("solicitud.id", ondelete="CASCADE"), index=True)
+    extraccion_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("extraccion.id", ondelete="CASCADE"))
+    version: Mapped[int] = mapped_column(Integer)  # la del encargo
+    decision: Mapped[str] = mapped_column(String(10))
+    valores: Mapped[dict] = mapped_column(JSON)
+    correcciones: Mapped[dict] = mapped_column(JSON, default=dict, server_default="{}")
+    resultado: Mapped[dict] = mapped_column(JSON)
+    motivo: Mapped[str] = mapped_column(Text)
+    revisado_por: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("usuario.id"))
     creado_en: Mapped[datetime] = _creado()
 
 
@@ -384,6 +435,9 @@ class Poliza(Base):
     aseguradora: Mapped[str] = mapped_column(String(200), default="", server_default="")
     efecto: Mapped[date] = mapped_column(Date)
     vencimiento: Mapped[date] = mapped_column(Date)
+    # Q4: lo que miran las reglas de apertura (EX-01 y EX-02) y la tabla no tenía.
+    recibo_pagado: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    plazo_comunicacion_dias: Mapped[int | None] = mapped_column(Integer)
     creado_en: Mapped[datetime] = _creado()
 
 
@@ -541,6 +595,6 @@ class FichaFuente(Base):
 TABLAS_DE_CLIENTE = (
     "usuario", "solicitud", "plan", "tarea", "documento", "aprobacion", "evento_auditoria",
     "ejecucion_modelo", "uso_herramienta", "permiso_capacidad", "parada", "decision_ceo",
-    "extraccion",
+    "extraccion", "propuesta", "revision",
 )
 TABLAS_DE_CONOCIMIENTO = ("fuente", "ficha_conocimiento", "ficha_fuente")

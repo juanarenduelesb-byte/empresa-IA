@@ -1,8 +1,9 @@
 """Los pasos de `apertura-siniestro.json` hechos con código (S8; docs/39, sección 4).
 
-Q3: `leer` y `extraer`. Cada paso es una función que recibe un `Trabajo` del ejecutor (`varios.db.ejecutor`), usa las
-capacidades por la puerta y escribe al final. Las capacidades van atadas al cliente de la sesión y a la tarea: aunque se
-les pida un documento de otro encargo, no lo dan.
+Q3: `leer` y `extraer`. Q4: `reglas`; `revisar` es de una persona (`expediente.Expediente.revisar`). Cada paso es una
+función que recibe un `Trabajo` del ejecutor (`varios.db.ejecutor`), usa las capacidades por la puerta y escribe al
+final. Las capacidades van atadas al cliente de la sesión y a la tarea: aunque se les pida un documento de otro encargo,
+no lo dan.
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from varios.procesos.reglas import AprobacionInvalida
 from varios.procesos.reintentos import Agotado, ErrorClasificado
 
 from . import extraccion
+from .expediente import Expediente
 
 
 def mensaje_de(repo: Repositorio, solicitud_id: uuid.UUID) -> Documento:
@@ -42,7 +44,7 @@ class ProcesoSiniestro:
     adaptador: Adaptador
 
     def pasos(self) -> dict[str, Paso]:
-        return {"leer": self.leer, "extraer": self.extraer}
+        return {"leer": self.leer, "extraer": self.extraer, "reglas": self.reglas}
 
     def implementaciones(self, repo: Repositorio, tarea: Tarea) -> dict:
         """Lo que hace cada capacidad. Las que no están aquí, la puerta las da por no implementadas."""
@@ -95,3 +97,6 @@ class ProcesoSiniestro:
         p = self.adaptador.proveedor
         t.repo.guardar_extraccion(doc, t.tarea.id, x["valores"], x["desconocidos"], x["notas"],
                                   f"{p.nombre}/{p.modelo}")
+
+    def reglas(self, t: Trabajo) -> None:
+        Expediente(t.repo).proponer(t.encargo.id)

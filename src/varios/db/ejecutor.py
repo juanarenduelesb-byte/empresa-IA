@@ -191,8 +191,7 @@ class Ejecutor:
             repo.registrar_fallo(t.id, e, self.reloj(), clave=clave_fallo(ejecucion))
             return
         repo.mover_tarea(t.id, "succeeded", "Paso hecho", clave=f"hecho:{ejecucion}")
-        if all(x.estado in ("succeeded", "cancelled") for x in repo.tareas(sol.id) if x.plan_id is not None):
-            repo.mover_solicitud(sol.id, "EN_QA", "Todos los pasos del plan están hechos")
+        repo.a_qa_si_acabo(sol.id)
 
     def _apuntar(self, tarea_id: uuid.UUID, ejecucion: uuid.UUID, error: ErrorClasificado) -> None:
         with self._repo() as s:

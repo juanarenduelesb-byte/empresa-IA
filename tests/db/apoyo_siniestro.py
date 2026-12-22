@@ -42,10 +42,11 @@ def preparar(motor_admin, clientes) -> None:
                 c.execute(text("INSERT INTO permiso_capacidad (id, cliente_id, capacidad) VALUES (:i, :c, :p)"),
                           {"i": uuid.uuid4(), "c": cid, "p": cap})
             for p in polizas:
-                c.execute(text("INSERT INTO poliza (id, cliente_id, numero, ramo, aseguradora, efecto, vencimiento) "
-                               "VALUES (:i, :c, :n, :r, :a, :e, :v)"),
+                c.execute(text("INSERT INTO poliza (id, cliente_id, numero, ramo, aseguradora, efecto, vencimiento, "
+                               "recibo_pagado, plazo_comunicacion_dias) VALUES (:i, :c, :n, :r, :a, :e, :v, :p, :d)"),
                           {"i": uuid.uuid4(), "c": cid, "n": p["numero"], "r": p["ramo"], "a": p["aseguradora"],
-                           "e": p["efecto"], "v": p["vencimiento"]})
+                           "e": p["efecto"], "v": p["vencimiento"], "p": p.get("recibo_pagado", True),
+                           "d": p.get("plazo_comunicacion_dias")})
 
 
 def recibir(engine, cliente, mensaje, canal="correo", dia=date(2026, 11, 20)):

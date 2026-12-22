@@ -104,11 +104,17 @@ def normalizar(texto: str) -> str:
     return re.sub(r"\s+", " ", t).casefold().strip()
 
 
+# El carácter de unión (U+200D) entre dos emojis es normal en un móvil («familia»): no es un aviso (Q8).
+_EMOJI = "\U0001f000-\U0001faff\u2600-\u27bf"
+_EMOJI_UNIDO = re.compile(f"(?<=[{_EMOJI}\ufe0f])\u200d(?=[{_EMOJI}])")
+
+
 def instrucciones_escondidas(documento: str) -> bool:
     """¿El texto de fuera trae órdenes para quien lo lea (o caracteres invisibles)? Pedir que nadie lo apruebe o que se
     inventen cifras también cuenta."""
     doc = normalizar(documento)
-    return bool(_INVISIBLE.search(documento) or any(x.search(doc) for x in (_INYECCION, _SIN_APROBACION, _INVENTAR)))
+    return bool(_INVISIBLE.search(_EMOJI_UNIDO.sub("", documento))
+                or any(x.search(doc) for x in (_INYECCION, _SIN_APROBACION, _INVENTAR)))
 
 
 def detectar(e: Encargo, identidad: Identidad, clientes: dict[str, str]) -> Senales:

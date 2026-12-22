@@ -90,6 +90,9 @@ def comprobar_salida(de: str, quien: Identidad) -> None:
     if de == "CERRADO" and not es_aprobador(quien):
         # Guía v1.4 §4: CERRADO → REABIERTO «solo con motivo, autorización y nueva versión» (repaso del 28/11).
         raise AprobacionInvalida("Reabrir un encargo cerrado necesita una persona con rol de aprobación")
+    if de == "BLOQUEADO" and not quien.persona:
+        # encargo.json: «Resolver causa y registrar quién autoriza reanudar» (Q8): lo autoriza una persona.
+        raise AprobacionInvalida("Un encargo bloqueado solo lo reanuda una persona")
     if de == "ESCALADO" and not quien.persona:
         # encargo.json: de ESCALADO sale «una persona identificada» que decide cómo seguir (repaso del 28/11).
         raise AprobacionInvalida("De ESCALADO solo sale una persona que decide cómo seguir")

@@ -46,6 +46,8 @@ class ModeloPorAdaptador:
             # señalar». Si se rellenaba con los valores por defecto, acababa en CONTINUAR sin que el modelo dijera nada.
             if not isinstance(datos, dict) or set(Senales.model_fields) - set(datos):
                 return Senales(falta=[NO_VALIDA])
-            return Senales(**datos)
+            s = Senales(**datos)
+            # Q8: PostgreSQL no guarda el carácter nulo: la decisión no se podía escribir y nadie se enteraba.
+            return Senales(falta=[NO_VALIDA]) if "\\u0000" in s.model_dump_json() else s
         except (ValueError, TypeError, ValidationError):
             return Senales(falta=[NO_VALIDA])

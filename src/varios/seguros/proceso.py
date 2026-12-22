@@ -23,11 +23,11 @@ from varios.db.puerta import IMPLEMENTACIONES
 from varios.db.repositorio import NoEncontrado, Repositorio
 from varios.db.sesion import sesion_de_cliente
 from varios.modelos.adaptador import Adaptador, TiempoAgotado
-from varios.procesos.reglas import AprobacionInvalida, Identidad, TransicionInvalida
+from varios.procesos.reglas import AprobacionInvalida, Identidad
 from varios.procesos.reintentos import Agotado, ErrorClasificado
 
 from . import extraccion
-from .expediente import Expediente
+from .expediente import MOTIVO_SALUD, Expediente
 
 
 def mensaje_de(repo: Repositorio, solicitud_id: uuid.UUID) -> Documento:
@@ -103,9 +103,18 @@ class ProcesoSiniestro:
     def extraer(self, t: Trabajo) -> None:
         doc = mensaje_de(t.repo, t.encargo.id)
         x = t.usar("modelo.extraer_hechos", {"texto": _texto(doc)})
+        valores, desconocidos, notas = x["valores"], list(x["desconocidos"]), list(x["notas"])
+        if valores["danos_personales"] is not False and valores["poliza_numero"] is not None and \
+                valores["poliza_numero"] not in {p.numero for p in t.repo.polizas()}:
+            # Q8: con heridos, o sin saberlo, solo se guarda un número que sea de la cartera: es el único texto del
+            # mensaje que queda, y la extracción no se puede cambiar.
+            valores["poliza_numero"] = None
+            desconocidos.append("poliza_numero")
+            notas.append("poliza_numero: no está en la cartera y con daños personales no se guarda")
         p = self.adaptador.proveedor
-        t.repo.guardar_extraccion(doc, t.tarea.id, x["valores"], x["desconocidos"], x["notas"],
-                                  f"{p.nombre}/{p.modelo}")
+        t.repo.guardar_extraccion(doc, t.tarea.id, valores, desconocidos, notas, f"{p.nombre}/{p.modelo}")
+        if valores["danos_personales"]:  # aquí y no en `reglas` (Q8): si el plan se para entre medias, ya está borrado
+            t.repo.borrar_contenido(doc.id, MOTIVO_SALUD)
 
     def reglas(self, t: Trabajo) -> None:
         Expediente(t.repo).proponer(t.encargo.id)
@@ -159,6 +168,6 @@ def vuelta(engine: Engine, quien: Identidad, proceso: ProcesoSiniestro, modelo: 
     for sid in nuevos:
         try:
             entrar(engine, quien, sid, modelo)
-        except (TransicionInvalida, ErrorClasificado, Agotado, TiempoAgotado):
-            continue  # otra vuelta se adelantó, o el modelo falló y queda en la auditoría: se repite en la siguiente
+        except Exception:  # noqa: BLE001 - uno malo no para a los demás (Q8). `clasificar` ya ha dejado escrito el fallo
+            continue  # y al tercero lo pasa a una persona; si otra vuelta se adelantó, no hay nada que apuntar
     return Ejecutor(engine, quien, proceso.pasos(), proceso.implementaciones, **opciones).todas()

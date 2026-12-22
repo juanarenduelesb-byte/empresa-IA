@@ -31,12 +31,13 @@ from varios.procesos.reglas import AprobacionInvalida, MensajeNoValido, Transici
 from varios.procesos.reintentos import ErrorClasificado
 
 from .apertura import Poliza, Resultado, evaluar
-from .extraccion import CAMPOS, NO_SE_GUARDA, Extraido, a_hechos
+from .extraccion import CAMPOS, HAY_INCOHERENCIAS, Extraido, a_hechos
 
 # Si el mensaje no lo dice, una persona lo confirma: con cualquiera de ellos a «sí» cambia lo que se hace. Propuesta de
 # Q4, por validar con tramitadores.
 CRITICOS = ("remitente", "danos_personales", "vulnerable_o_fallecimiento", "reclamacion_judicial_o_atestado",
-            "movimiento_dinero", "otras_polizas")
+            "movimiento_dinero", "otras_polizas", "pide_persona", "queja")
+MOTIVO_NO_GUARDADO = "Hay daños personales: el motivo que escribió la persona no se guarda (D-024)"
 MOTIVO_SALUD = "Daños personales: no se guardan datos de salud (D-024)"
 
 
@@ -113,6 +114,8 @@ class Expediente:
         faltan = [c for c in CRITICOS if valores[c] is None]
         if decision != "devuelta" and faltan:
             raise TransicionInvalida("El mensaje no lo dice: confírmalo antes de seguir: " + ", ".join(faltan))
+        if valores["danos_personales"]:
+            motivo = MOTIVO_NO_GUARDADO  # Q8: iría a la revisión y a la auditoría, que no se borran
         r = self._evaluar(valores, self._recibido_el(x))
         rev = modelos.Revision(cliente_id=repo.cliente_id, solicitud_id=sol.id, extraccion_id=x.id, version=sol.version,
                                decision=decision, valores=valores, correcciones=cambios,
@@ -154,8 +157,8 @@ class Expediente:
         except (ValidationError, TypeError, ValueError) as e:
             malos = sorted({str(x["loc"][0]) for x in e.errors() if x["loc"]}) if isinstance(e, ValidationError) else []
             raise MensajeNoValido("Valor no válido en: " + (", ".join(malos) or "las correcciones")) from None
-        if valores["danos_personales"] is not False and valores["incoherencias"]:
-            valores["incoherencias"] = [NO_SE_GUARDA]
+        if valores["incoherencias"]:
+            valores["incoherencias"] = [HAY_INCOHERENCIAS]
         cambios = {c: {"extraido": extraidos[c], "corregido": valores[c]} for c in CAMPOS
                    if valores[c] != extraidos[c]}
         return valores, cambios

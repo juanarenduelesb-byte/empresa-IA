@@ -3,8 +3,8 @@
 - El modelo devuelve **todos** los campos de `Hechos`; el que no conste, a null. Un JSON al que le falta un campo no se
   rellena: la respuesta no vale (como en el CEO).
 - Lo que no consta queda en `desconocidos`. Un «no lo dice» no es un «no»: las reglas (Q4) lo tratan aparte.
-- El código comprueba lo que puede: el número de póliza tiene que estar en el mensaje, y la causa, en la lista.
-- Con daños personales (o sin saberlo), los textos libres no se guardan: podrían llevar datos de salud (D-024).
+- El código comprueba lo que puede: el número de póliza tiene que estar entero en el mensaje, y la causa, en la lista.
+- Ningún texto libre del modelo se guarda: podría llevar datos de salud (D-024). De `incoherencias` queda que las hay.
 
 El mensaje es contenido no confiable (Guía v1.4 §5.1): va como dato dentro de un JSON, nunca en las instrucciones.
 """
@@ -26,7 +26,9 @@ from .apertura import RAIZ, Hechos, Ramo, dominio
 # Causas corrientes de los 20 casos; las extraordinarias salen de dominio.json (RD 300/2004). Lo demás, «otra».
 CAUSAS = ("agua", "danos_electricos", "colision", "rotura_cristales", "danos_accidentales", "robo", "averia_equipos",
           "caida_objetos", "accidente", "otra")
-NO_SE_GUARDA = "[no se guarda: puede llevar datos de salud]"
+# Lo que se guarda de `incoherencias`: que las hay. Lo que escribe el modelo con sus palabras puede repetir un dato de
+# salud, y la extracción, la propuesta y la revisión no se pueden cambiar (Q8).
+HAY_INCOHERENCIAS = "Hay datos del mensaje que no casan entre sí: míralo en él"
 
 
 def causas() -> tuple[str, ...]:
@@ -69,6 +71,13 @@ class Extraido(BaseModel):
             raise ValueError("fuera de la lista")
         return v
 
+    @field_validator("poliza_numero")
+    @classmethod
+    def _forma_de_numero(cls, v: str | None) -> str | None:
+        if v is not None and not re.fullmatch(r"(?=.*\d)[A-Za-z0-9][A-Za-z0-9 ./-]{2,58}[A-Za-z0-9]", v):
+            raise ValueError("no tiene forma de número de póliza")
+        return v
+
     @field_validator("incoherencias")
     @classmethod
     def _cortas(cls, v: list[str] | None) -> list[str] | None:
@@ -102,8 +111,10 @@ class Extraccion:
 
 
 def a_hechos(valores: dict) -> Hechos:
-    """Lo desconocido toma el valor por defecto de `Hechos` (un «no»). Quien lo use mira también `desconocidos`."""
-    return Hechos.model_validate({k: v for k, v in valores.items() if v is not None})
+    """Lo desconocido toma el valor por defecto de `Hechos`, salvo la descripción y el contacto: ahí el defecto es «sí»
+    y no constar es que faltan (Q8). Quien lo use mira también `desconocidos`."""
+    conocidos = {k: v for k, v in valores.items() if v is not None}
+    return Hechos.model_validate({"hay_descripcion": False, "hay_contacto": False} | conocidos)
 
 
 def peticion(mensaje: str, recibido_el: date, canal: str, proposito: str) -> Peticion:
@@ -112,8 +123,12 @@ def peticion(mensaje: str, recibido_el: date, canal: str, proposito: str) -> Pet
     return Peticion(SISTEMA, cuerpo, proposito=proposito, max_tokens=1024)
 
 
-def _solo_letras_y_cifras(t: str) -> str:
-    return re.sub(r"[^A-Z0-9]", "", t.upper())
+def esta_en_el_mensaje(numero: str, mensaje: str) -> bool:
+    """El número entero, sin letras ni cifras pegadas a los lados: «FIC-HOG-001» no está en «FIC-HOG-0015» ni en
+    «FIC-HOG-00, 1 de noviembre» (Q8). Los guiones y espacios pueden cambiar, menos entre dos cifras."""
+    trozos = re.findall(r"[A-Za-z]+|\d+", numero)
+    patron = r"[\s./-]*".join(re.escape(x) for x in trozos)
+    return bool(trozos) and re.search(rf"(?<![A-Za-z0-9]){patron}(?![A-Za-z0-9])", mensaje, re.IGNORECASE) is not None
 
 
 def validar(respuesta: str, mensaje: str) -> Extraccion:
@@ -126,14 +141,11 @@ def validar(respuesta: str, mensaje: str) -> Extraccion:
                         else "campos de más" if err["loc"] else "no es JSON" for err in e.errors()})
         raise RespuestaNoValida("No es lo pedido: " + ", ".join(malos)[:300]) from None
     valores, notas = x.model_dump(mode="json"), []
-    if x.poliza_numero is not None:
-        numero = _solo_letras_y_cifras(x.poliza_numero)
-        if not numero or numero not in _solo_letras_y_cifras(mensaje):
-            valores["poliza_numero"] = None
-            notas.append("poliza_numero: el que dio el modelo no está en el mensaje")
-    if x.danos_personales is not False and x.incoherencias:
-        valores["incoherencias"] = [NO_SE_GUARDA]
-        notas.append("incoherencias: hay, pero su texto no se guarda (D-024)")
+    if x.poliza_numero is not None and not esta_en_el_mensaje(x.poliza_numero, mensaje):
+        valores["poliza_numero"] = None
+        notas.append("poliza_numero: el que dio el modelo no está en el mensaje")
+    if x.incoherencias:
+        valores["incoherencias"] = [HAY_INCOHERENCIAS]
     return Extraccion(valores, [k for k in CAMPOS if valores[k] is None], notas)
 
 

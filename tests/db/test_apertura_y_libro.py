@@ -215,11 +215,11 @@ def test_el_libro_no_se_borra_ni_se_reescribe(motor_app, motor_admin, dos):
                        ("UPDATE libro_siniestro SET numero = 9", "permission denied"),
                        ("UPDATE libro_siniestro SET fecha_ocurrencia = '2020-01-01'", "permission denied"),
                        ("UPDATE libro_siniestro SET numero_parte = 'OTRO'", "no se cambia"),
-                       ("DELETE FROM solicitud", "libro_siniestro")):
+                       ("DELETE FROM solicitud", "violates foreign key")):
         with pytest.raises(DBAPIError, match=error):
             with sesion_de_cliente(motor_app, ca) as s:
                 s.execute(text(sql))
-    with pytest.raises(DBAPIError, match="libro_siniestro"):  # tampoco el administrador, sin quitarlo antes del libro
+    with pytest.raises(DBAPIError, match="violates foreign key"):  # tampoco el administrador
         with motor_admin.begin() as c:
             c.execute(text("DELETE FROM solicitud WHERE id = :s"), {"s": sid})
 

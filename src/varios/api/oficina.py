@@ -16,7 +16,7 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import Engine, select
 
 from varios.config import ajustes
@@ -119,6 +119,22 @@ Ctx = Annotated[Contexto, Depends()]
 class Entrada(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
+    @model_validator(mode="before")
+    @classmethod
+    def _sin_nulos(cls, datos: Any) -> Any:
+        """PostgreSQL no guarda el carácter nulo en un texto: sin esto era un error 500 (Q8)."""
+        if _lleva_nulo(datos):
+            raise ValueError("Hay caracteres nulos")
+        return datos
+
+
+def _lleva_nulo(x: Any) -> bool:
+    if isinstance(x, str):
+        return "\x00" in x
+    if isinstance(x, dict):
+        return any(_lleva_nulo(k) or _lleva_nulo(v) for k, v in x.items())
+    return isinstance(x, list) and any(_lleva_nulo(v) for v in x)
+
 
 class EncargoNuevo(Entrada):
     titulo: str = Field(min_length=1, max_length=300)
@@ -157,6 +173,16 @@ class SalidaCuarentena(Entrada):
 class RevisionNueva(Entrada):
     decision: Literal["aceptada", "corregida", "devuelta"]
     correcciones: dict[str, Any] = Field(default_factory=dict, max_length=30)
+    motivo: str = Field(min_length=1, max_length=500)
+
+
+class Motivo(Entrada):
+    motivo: str = Field(min_length=1, max_length=500)
+
+
+class AperturaComprobada(Entrada):
+    abierto: bool
+    numero_parte: str | None = Field(default=None, min_length=1, max_length=100)
     motivo: str = Field(min_length=1, max_length=500)
 
 
@@ -398,6 +424,25 @@ def listar_documentos(encargo_id: uuid.UUID, ctx: Ctx) -> list[dict]:
 def sacar_de_cuarentena(documento_id: uuid.UUID, datos: SalidaCuarentena, ctx: Ctx) -> dict:
     with ctx.abrir() as repo:
         return _documento(repo.salir_de_cuarentena(documento_id, datos.a, datos.motivo))
+
+
+@router.post("/documentos/{documento_id}/borrar")
+def borrar_texto(documento_id: uuid.UUID, datos: Motivo, ctx: Ctx) -> dict:
+    """Q8 (D-024): una persona ve un dato de salud que nadie marcó y borra el texto. Queda la huella."""
+    with ctx.abrir() as repo:
+        if not repo.quien.persona:
+            raise AprobacionInvalida("Solo una persona borra un mensaje a mano")
+        return _documento(repo.borrar_contenido(documento_id, datos.motivo))
+
+
+@router.post("/encargos/{encargo_id}/apertura-comprobada")
+def apertura_comprobada(encargo_id: uuid.UUID, datos: AperturaComprobada, ctx: Ctx) -> dict:
+    """Q8: se llamó a la aseguradora y no consta cómo acabó. Una persona que puede aprobar dice qué pasó."""
+    with ctx.abrir() as repo:
+        t = repo.tarea_del_paso(encargo_id, "abrir")
+        repo.comprobar_intento(t.id, datos.abierto, datos.motivo,
+                               {"numero_parte": datos.numero_parte} if datos.numero_parte else None)
+        return Expediente(repo).ver(encargo_id)
 
 
 @router.get("/encargos/{encargo_id}/extracciones")

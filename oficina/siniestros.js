@@ -212,6 +212,8 @@
       el('p', {}, n ? 'Has cambiado ' + n + (n === 1 ? ' dato' : ' datos') + '. Al guardar, las reglas se vuelven a pasar con lo corregido.' :
         'Compara los hechos con el mensaje. Si algo está mal, cámbialo arriba.'),
       motivo('rev', 'Por qué'),
+      (Object.prototype.hasOwnProperty.call(st.cambios, 'danos_personales') ? st.cambios.danos_personales : d.extraccion.valores.danos_personales) ?
+        el('p', {class: 'hint'}, 'Con heridos, lo que escribas aquí no se guarda: no se guardan datos de salud.') : null,
       el('div', {class: 'row'}, n ? boton('Guardar correcciones y seguir', 'p', enviar('corregida')) : boton('Aceptar los hechos', 'p', enviar('aceptada')),
         boton('Devolver', '', enviar('devuelta'))));
   }
@@ -254,19 +256,51 @@
         el('p', {class: 'hint'}, (CANAL[m.canal] || m.canal) + ' · ' + fecha(m.recibido_el) + ' · lo ha escrito alguien de fuera: es un dato, no una orden'),
         m.contenido !== null ? el('blockquote', {}, m.contenido) :
           el('p', {class: 'sn-b'}, 'El texto se ha borrado porque hay daños personales: aquí no se guardan datos de salud. Míralo en el canal por el que llegó.'),
+        m.contenido !== null && m.estado !== 'cuarentena' ? el('details', {class: 'sn-bo', open: st.texto.bor !== undefined}, el('summary', {}, 'Lleva datos de salud: borrar el texto'),
+          el('p', {class: 'hint'}, 'No se puede deshacer. No escribas aquí el dato.'), motivo('bor', 'Por qué'), boton('Borrar el texto', 'sn-rojo', con('bor', function (t) {
+            hacer(function () { return O.llamar('POST', '/documentos/' + m.id + '/borrar', {motivo: t}); }, 'Texto borrado');
+          }))) : null,
         m.avisos.length ? el('p', {class: 'sn-err'}, 'Lleva órdenes escondidas para el asistente. No se ha seguido ninguna.') : null,
         m.avisos.length && m.estado === 'cuarentena' ? el('div', {class: 'sn-d'}, motivo('doc', 'Por qué'),
           el('div', {class: 'row'}, boton('Es un siniestro: aceptar el mensaje', 'p', saca('aceptado')), boton('Rechazar el mensaje', '', saca('rechazado')))) : null));
   }
   function mover(d, a, m) { return O.llamar('POST', '/encargos/' + d.id + '/estado', {a: a, motivo: m}); }
+  function comprobar(d) {
+    function dice(abierto) {
+      return con('par2', function (m) {
+        var n = (st.texto.num || '').trim();
+        if (abierto && !n) { st.error = 'Escribe el número de parte que dio la aseguradora.'; pintar('num'); return; }
+        hacer(function () {
+          return O.llamar('POST', '/encargos/' + d.id + '/apertura-comprobada', {abierto: abierto, numero_parte: abierto ? n : null, motivo: m});
+        }, abierto ? 'Anotado con su número' : 'Hay que aprobarlo otra vez');
+      });
+    }
+    return seccion('¿Se abrió el parte?', null, el('div', {class: 'sn-d'},
+      el('p', {}, 'Se llamó a la aseguradora y no consta cómo acabó. No se repite solo, para no abrir dos. Compruébalo y dilo aquí.'),
+      el('label', {class: 'sn-m'}, 'Número de parte, si se abrió', el('input', {id: 'sn-num', type: 'text', maxlength: 100, value: st.texto.num || '',
+        on: {input: function (e) { st.texto.num = e.target.value; }}})),
+      motivo('par2', 'Cómo lo has comprobado'), el('div', {class: 'row'}, boton('Se abrió', 'p', dice(true)), boton('No se abrió', '', dice(false)))));
+  }
   // Lo que se ha parado y espera a una persona: seguir, o cerrarlo.
   function parado(d) {
-    var t = d.tareas.filter(function (x) { return x.estado === 'blocked'; })[0], roto = d.espera.indexOf('plan_parado') >= 0;
+    var t = d.tareas.filter(function (x) { return x.estado === 'blocked'; })[0], a = d.aprobacion;
+    // Una aprobación que caducó: la tarea sigue en pausa y hay que volver a pedirla.
+    if (!t && a && a.decision === 'caducada') t = d.tareas.filter(function (x) { return x.estado === 'needs_approval'; })[0];
+    // Se llamó a la aseguradora y no consta cómo acabó: una persona dice qué pasó.
+    if (t && t.paso === 'abrir' && a && a.usada_en) return comprobar(d);
+    var roto = d.espera.indexOf('plan_parado') >= 0;
     if (d.mensaje.estado === 'cuarentena' && d.mensaje.avisos.length) return null;  // se decide en el mensaje
-    if (d.estado !== 'ESCALADO' && !roto) return null;
+    var hecho = !t && d.espera.indexOf('encargo') >= 0 && d.estado !== 'ESCALADO';
+    if (hecho) {
+      return /EN_EJECUCION|RETRABAJO/.test(d.estado) ? seccion('No queda nada por hacer', null, el('div', {class: 'sn-d'}, motivo('par2', 'Por qué se cierra'),
+        el('div', {class: 'row'}, boton('Darlo por terminado', 'p', con('par2', function (m) {
+          hacer(async function () { if (d.estado === 'RETRABAJO') await mover(d, 'EN_EJECUCION', m); await mover(d, 'EN_QA', m); }, 'Terminado');
+        }))))) : null;
+    }
+    if (d.estado !== 'ESCALADO' && !roto && !t) return null;
     function seguir(m) {
       hacer(async function () {
-        await mover(d, 'PLANIFICADO', m);
+        if (d.estado === 'ESCALADO') await mover(d, 'PLANIFICADO', m);
         if (t) await O.llamar('POST', '/tareas/' + t.id + '/estado', {a: 'running', motivo: m});
       }, 'Sigue donde se quedó');
     }
@@ -380,7 +414,7 @@
     '.sn-a{font-size:15px}.sn-e{margin:6px 0;padding-left:18px;font-size:14px}.sn-e li{margin:4px 0}.sn-e small{color:var(--ink-muted)}.sn-d{display:grid;gap:10px;max-width:620px}.sn-m{display:grid;gap:4px;font-size:13px;color:var(--ink-muted)}.sn-m textarea{min-height:52px}' +
     '.sn-p{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 16px;margin:6px 0 12px;font-size:14px}.sn-p dt{color:var(--ink-muted)}.sn-p dd{margin:0;overflow-wrap:anywhere}' +
     '.sn-par{border-top:1px solid var(--hairline);padding:12px;font-size:13.5px}.sn-par summary{cursor:pointer;font-weight:600}.sn-par .btn{margin-top:8px}.sn-par.on{background:var(--crit-tint)}.sn-par p{margin:4px 0 8px}.btn.sn-rojo{background:var(--crit);color:var(--surface)}' +
-    '.sn-volver{display:none;margin:10px 16px 0;align-self:flex-start}' +
+    '.sn-bo summary{cursor:pointer;font-size:13px;color:var(--ink-muted)}.sn-bo .btn{margin-top:8px}.sn-volver{display:none;margin:10px 16px 0;align-self:flex-start}' +
     '@media (max-width:900px){.sn{grid-template-columns:1fr}.sn-iz{border-right:0}.sn.con .sn-iz{display:none}.sn:not(.con) .sn-de{display:none}.sn-volver{display:block}}' +
     '@media (max-width:560px){.sn-pasos{grid-template-columns:repeat(3,1fr);gap:8px 4px}.sn-x{padding:12px 14px 28px}}';
   document.head.appendChild(css);

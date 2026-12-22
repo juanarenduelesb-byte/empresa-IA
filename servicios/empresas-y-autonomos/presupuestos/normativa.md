@@ -2,10 +2,10 @@
 
 Lo que el programa de Presupuestos cita, copiado de los textos consolidados del BOE descargados desde la terminal y leídos el 22/12/2026 (tanda presupuestos, B0). `[…]` marca lo saltado. **Borrador sin revisión de abogado ni de asesor fiscal.** Lo que no está aquí no se ha leído y el programa no lo afirma.
 
-- Texto refundido de la Ley General para la Defensa de los Consumidores y Usuarios, Real Decreto Legislativo 1/2007 ([BOE-A-2007-20555](https://www.boe.es/buscar/act.php?id=BOE-A-2007-20555)). «Última modificación: 25 de noviembre de 2026». Leídos los arts. 60, 63, 92 a 94, 97 a 108 (los que se citan) y el anexo I.
+- Texto refundido de la Ley General para la Defensa de los Consumidores y Usuarios, Real Decreto Legislativo 1/2007 ([BOE-A-2007-20555](https://www.boe.es/buscar/act.php?id=BOE-A-2007-20555)). «Última modificación: 25 de noviembre de 2026». Leídos los arts. 3, 60, 63, 92 a 94, 97 a 108 (los que se citan) y el anexo I.
 - Real Decreto 58/1988, reparación de aparatos de uso doméstico ([BOE-A-1988-2809](https://www.boe.es/buscar/act.php?id=BOE-A-1988-2809)). «Última modificación: 31 de diciembre de 2009». Leídos los arts. 1 a 4.
 - Ley 37/1992 del IVA ([BOE-A-1992-28740](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740)). «Última modificación: 25 de noviembre de 2026». Arts. 88, 90 y 91 (solo los encabezados de los tipos).
-- Reglamento del IRPF, Real Decreto 439/2007 ([BOE-A-2007-6820](https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820)). «Última modificación: 25 de noviembre de 2026». Art. 95.1 y 95.2.
+- Reglamento del IRPF, Real Decreto 439/2007 ([BOE-A-2007-6820](https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820)). «Última modificación: 25 de noviembre de 2026». Arts. 76.1, 95.1 y 95.2.
 
 ## Precio total con impuestos (RDLeg 1/2007, art. 60.1 y 60.2.c)
 
@@ -17,6 +17,15 @@ En toda información al consumidor y usuario sobre el precio de los bienes o ser
 ```
 
 **En el programa:** el documento lleva siempre el total con IVA y desglosa los descuentos. La letra b) pide además nombre, dirección completa y teléfono: sin NIF, domicilio y teléfono no se presenta.
+
+## Quién es consumidor (RDLeg 1/2007, art. 3.1)
+
+```text
+1. […] son consumidores o usuarios las personas físicas que actúen con un propósito ajeno a su actividad comercial, empresarial, oficio o profesión.
+Son también consumidores a efectos de esta norma las personas jurídicas y las entidades sin personalidad jurídica que actúen sin ánimo de lucro en un ámbito ajeno a una actividad comercial o empresarial.
+```
+
+**En el programa:** las opciones dicen «consumidor» y explican que una comunidad de vecinos o una asociación también lo son (lectura de esta tanda; que lo confirme el abogado). Hasta el repaso del 22/12 decían «particular», y a una comunidad se le habría presentado como empresa, sin su información de desistimiento.
 
 ## Callar no es aceptar (RDLeg 1/2007, art. 101.1)
 
@@ -106,3 +115,14 @@ No obstante lo dispuesto en el párrafo anterior, en el caso de contribuyentes q
 ```
 
 **En el programa:** sin retención, 7 % o 15 %, sobre la base imponible, a elección del autónomo y solo como previsión de lo que cobrará: la retención de verdad es la de la factura, que este programa no emite. Los demás porcentajes (agrícolas, forestales, módulos, reducción del 60 %) no están.
+
+**A quién se le pone** (art. 76.1, leído en el repaso del 22/12/2026):
+
+```text
+1. Con carácter general, estarán obligados a retener o ingresar a cuenta, en cuanto satisfagan rentas sometidas a esta obligación:
+a) Las personas jurídicas y demás entidades, incluidas las comunidades de propietarios y las entidades en régimen de atribución de rentas.
+b) Los contribuyentes que ejerzan actividades económicas, cuando satisfagan rentas en el ejercicio de sus actividades.
+[…]
+```
+
+Un particular no está en la lista: si se elige retención con un particular, la pantalla avisa y no lo impide.

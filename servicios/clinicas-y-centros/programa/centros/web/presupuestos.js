@@ -47,7 +47,7 @@ async function pintaListaPres(barra) {
     const total = Object.values(r.recuento).reduce((a, b) => a + b, 0);
     chips.replaceChildren(...[["", "Todos", total], ...Object.entries(r.estados).map(([k, t]) => [k, t, r.recuento[k]])].map(([k, t, n]) =>
       h("button", { type: "button", class: `chip${f.estado === k ? " activa" : ""}`, "aria-pressed": String(f.estado === k), onclick: intenta(async () => { f.estado = k; await recarga(); }) }, `${t} · ${n}`)));
-    cuerpo.replaceChildren(r.presupuestos.length ? h("div", { class: "tarjeta" }, h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-pres" },
+    cuerpo.replaceChildren(...[r.presupuestos.length ? h("div", { class: "tarjeta" }, h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-pres" },
       h("thead", {}, h("tr", {}, h("th", {}, "Número"), h("th", {}, "Trabajo"), h("th", {}, "Cliente"), h("th", {}, "Estado"), h("th", {}, "Válido hasta"), h("th", { class: "num" }, "Total con IVA"))),
       h("tbody", {}, r.presupuestos.map((p) => h("tr", { tabindex: 0, onclick: () => abrePresupuesto(p.id), onkeydown: (ev) => { if (ev.key === "Enter") abrePresupuesto(p.id); } },
         h("td", { class: "codigo" }, p.numero ? p.numero + (p.version > 1 ? ` v${p.version}` : "") : "—"), h("td", {}, h("strong", {}, p.titulo)), h("td", {}, p.cliente),
@@ -55,7 +55,8 @@ async function pintaListaPres(barra) {
         h("td", {}, ["presentado", "caducado"].includes(p.estado) ? fecha(p.valido_hasta) : "—"), h("td", { class: "num" }, h("strong", {}, euros(p.total_cent)))))))))
       : h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, f.q || f.estado ? "Ningún presupuesto con ese filtro" : "Todavía no hay presupuestos"),
         h("span", {}, f.q || f.estado ? "Prueba con otro estado o con menos letras." : "Elige un cliente, añade líneas de tus tarifas y preséntalo."),
-        f.q || f.estado ? null : h("button", { type: "button", onclick: () => dialogoNuevoPres(null) }, "Nuevo presupuesto")));
+        f.q || f.estado ? null : h("button", { type: "button", onclick: () => dialogoNuevoPres(null) }, "Nuevo presupuesto")),
+    r.presupuestos.length >= 500 ? h("p", { class: "tenue pequeno" }, "Salen los 500 últimos. Busca por número, trabajo o cliente para llegar a los demás.") : null].filter(Boolean));
   };
   dibuja();
   let espera = null;
@@ -232,6 +233,7 @@ function dibujaPresupuesto(v, tarifas) {
   const motivo = h("input", { maxlength: 300, value: v.sin_iva_motivo || "", disabled: !abierto, placeholder: "Por ejemplo: exento, art. 20 de la Ley del IVA", onchange: (ev) => guarda({ sin_iva_motivo: ev.target.value || null }) });
   const opciones = h("section", { class: "tarjeta opciones-pres" }, h("h2", {}, "Cómo se presenta"),
     sel("contrato", "Quién contrata y dónde firma", selectOpciones("contrato", v.opciones.contrato, v.contrato, "Elige…", { disabled: !abierto, onchange: (ev) => { if (ev.target.value) guarda({ contrato: ev.target.value }); } })),
+    h("p", { class: "tenue pequeno" }, "Consumidor es quien contrata para algo ajeno a un negocio: un particular, y también una comunidad de vecinos o una asociación (RDLeg 1/2007, art. 3.1)."),
     ["fuera", "visita", "distancia"].includes(v.contrato) ? h("p", { class: "tenue pequeno" }, `El documento le cuenta que tiene ${v.contrato === "visita" ? 30 : 14} días para echarse atrás y lleva el formulario (RDLeg 1/2007, arts. 97 y 102).`) : null,
     h("div", { class: "fila" },
       sel("iva_bp", "IVA", selectOpciones("iva_bp", v.opciones.iva, v.iva_bp, null, { disabled: !abierto, onchange: (ev) => guarda({ iva_bp: Number(ev.target.value) }) })),
@@ -240,6 +242,7 @@ function dibujaPresupuesto(v, tarifas) {
     h("div", { class: "fila" },
       sel("retencion_bp", "Retención de IRPF", selectOpciones("retencion_bp", v.opciones.retencion, v.retencion_bp, null, { disabled: !abierto, onchange: (ev) => guarda({ retencion_bp: Number(ev.target.value) }) })),
       sel("validez", "Válido (días)", h("input", { type: "number", min: 1, max: 365, value: v.validez_dias, disabled: !abierto, onchange: (ev) => guarda({ validez_dias: Number(ev.target.value) }) }))),
+    v.aviso_retencion ? h("p", { class: "alerta suave" }, "Un particular no te retiene IRPF. Lo hacen las empresas, los profesionales y también las comunidades de propietarios (RD 439/2007, art. 76.1). Si es un particular, quita la retención.") : null,
     v.aviso_validez ? h("p", { class: "tenue pequeno" }, "Si es para reparar un aparato de uso doméstico, el mínimo son 30 días (RD 58/1988, art. 3.1).") : null,
     h("label", {}, "Condiciones", condiciones),
     h("p", { class: "tenue pequeno" }, "El IVA y la retención los eliges tú: el programa no comprueba si corresponden. Confírmalo con tu asesor."));

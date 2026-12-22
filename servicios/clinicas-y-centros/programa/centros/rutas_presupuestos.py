@@ -25,6 +25,9 @@ SIN_FACTURAR = ("/api/caja", "/api/cobros", "/api/tickets", "/api/facturas", "/a
 DE_COLABORADOR = {"/api/catalogo", "/api/hoy", "/api/agenda", "/api/sesion", "/api/espera"}
 
 
+MAX_LISTA = 500  # filas que se mandan a la pantalla; los recuentos y el seguimiento van sobre todos
+
+
 def _dentro(ruta: str, prefijos: tuple[str, ...]) -> bool:
     return any(ruta == p or ruta.startswith(p + "/") for p in prefijos)
 
@@ -152,7 +155,7 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, ahora: 
     def ver_presupuestos(s: Ses, conn: Conn, estado: str = "", q: str = "", cliente_id: int | None = None):
         entra(s)
         hoy = _momento().date()
-        return {"presupuestos": presupuestos.lista(conn, hoy, estado, q, cliente_id),
+        return {"presupuestos": presupuestos.lista(conn, hoy, estado, q, cliente_id, MAX_LISTA),
                 "recuento": presupuestos.recuento(conn, hoy), "estados": presupuestos.ESTADOS,
                 "opciones": presupuestos.opciones()}
 

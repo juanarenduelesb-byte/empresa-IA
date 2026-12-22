@@ -15,7 +15,7 @@
 - **Validez.** La pone el autónomo, 30 días si no dice otra cosa: es el mínimo del RD 58/1988, art. 3.1, para quien
   repara aparatos de uso doméstico; para lo demás no se ha leído ningún plazo. Callar no es aceptar (RDLeg 1/2007,
   art. 101.1): sin respuesta, caduca.
-- **Desistimiento.** Al presentar hay que decir quién contrata y dónde firma: si es un particular fuera del local, el
+- **Desistimiento.** Al presentar hay que decir quién contrata y dónde firma: si es un consumidor fuera del local, el
   documento lleva la información y el formulario del anexo I del RDLeg 1/2007. Borrador para abogado.
 Copia literal de la norma: `servicios/empresas-y-autonomos/presupuestos/normativa.md`.
 """
@@ -34,13 +34,15 @@ from .presupuesto_obra import _dia, _eur, _redondea, _texto, importe, num
 
 TIPOS_IVA = {2100: "21 %", 1000: "10 %", 400: "4 %", 0: "Sin IVA"}
 RETENCIONES = {0: "Sin retención", 700: "7 %", 1500: "15 %"}  # RD 439/2007, art. 95.1
+# Consumidor (RDLeg 1/2007, art. 3.1): un particular, y también una comunidad de vecinos o una asociación sin ánimo de
+# lucro. Por eso las opciones no dicen «particular».
 CONTRATOS = {
     "empresa": "Una empresa o un profesional",
-    "local": "Un particular, y firma en mi local",
-    "fuera": "Un particular, y firma en su casa o fuera de mi local",
-    "visita": "Un particular al que visité sin que lo pidiera",
-    "distancia": "Un particular, y acepta a distancia (correo, teléfono)",
-    "urgente": "Un particular que me llamó para una reparación o mantenimiento urgente",
+    "local": "Un consumidor, y firma en mi local",
+    "fuera": "Un consumidor, y firma en su casa o fuera de mi local",
+    "visita": "Un consumidor al que visité sin que lo pidiera",
+    "distancia": "Un consumidor, y acepta a distancia (correo, teléfono)",
+    "urgente": "Un consumidor que me llamó para una reparación o mantenimiento urgente",
 }
 DESISTIMIENTO = {"fuera": 14, "distancia": 14, "visita": 30}  # RDLeg 1/2007, art. 102.1
 MOTIVOS = {"precio": "Precio", "plazo": "Plazo", "otro_proveedor": "Eligió a otro", "no_lo_hace": "Al final no lo hace",
@@ -611,6 +613,8 @@ def ver(conn: sqlite3.Connection, pres_id: int, hoy: date | None = None) -> dict
             "sin_presentar": u is not None and estado != "aceptado" and _cambios_sin_presentar(conn, p, lineas, u),
             "falta": lo_que_falta(conn, p, lineas),
             "aviso_validez": p["validez_dias"] < 30,
+            # Un particular no está entre los obligados a retener (RD 439/2007, art. 76.1): se avisa, no se impide.
+            "aviso_retencion": p["retencion_bp"] > 0 and p["contrato"] not in (None, "empresa"),
             "opciones": opciones()}
 
 
@@ -620,8 +624,9 @@ def opciones() -> dict:
 
 
 def lista(conn: sqlite3.Connection, hoy: date | None = None, estado: str = "", q: str = "",
-          cliente_id: int | None = None) -> list[dict]:
-    """Presupuestos, el último tocado primero, con su última versión. `q` busca en número, título y cliente."""
+          cliente_id: int | None = None, limite: int = -1) -> list[dict]:
+    """Presupuestos, el último tocado primero, con su última versión. `q` busca en número, título y cliente. Con
+    `limite` da solo los primeros (la pantalla); las cuentas y el seguimiento los piden todos."""
     hoy = hoy or date.today()
     donde, params = ["1 = 1"], []
     if cliente_id is not None:
@@ -639,7 +644,7 @@ def lista(conn: sqlite3.Connection, hoy: date | None = None, estado: str = "", q
             " v.version, v.estado, v.total_cent, v.presentado_en, v.valido_hasta, v.decidido_en, v.motivo,"
             " v.aceptado_total_cent FROM pres p JOIN cliente c ON c.id = p.cliente_id LEFT JOIN pres_version v ON v.id"
             " = (SELECT id FROM pres_version WHERE pres_id = p.id ORDER BY version DESC LIMIT 1)"
-            f" WHERE {' AND '.join(donde)} ORDER BY p.cambiado DESC, p.id DESC LIMIT 2000", params):  # noqa: S608
+            f" WHERE {' AND '.join(donde)} ORDER BY p.cambiado DESC, p.id DESC", params):  # noqa: S608
         x = dict(f)
         x["estado"] = estado_visible(f if f["version_id"] else None, hoy)
         if estado and x["estado"] != estado:
@@ -653,6 +658,8 @@ def lista(conn: sqlite3.Connection, hoy: date | None = None, estado: str = "", q
         elif x["estado"] == "aceptado":
             x["total_cent"] = f["aceptado_total_cent"]
         salida.append(x)
+        if len(salida) == limite:
+            break
     return salida
 
 

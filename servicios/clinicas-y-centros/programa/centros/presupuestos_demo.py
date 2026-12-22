@@ -74,7 +74,7 @@ CASOS = [
     (103, 1, "Enchufes de la cocina", "fuera", [("Enchufe de 16 A", 6), ("Enchufe de 25 A", 1)], "precio", {}),
     (97, 2, "Punto de recarga en el garaje", "fuera", [("Punto de recarga de coche, instalación", 1),
      ("Punto de recarga de coche, equipo", 1), ("Línea de 6 mm²", 22)], "otro_proveedor", {}),
-    (91, 13, "Luz del portal con detectores", "empresa", [("Detector", 5), ("Luminaria estanca", 5)], "aceptado", {}),
+    (91, 13, "Luz del portal con detectores", "fuera", [("Detector", 5), ("Luminaria estanca", 5)], "aceptado", {}),
     (84, 3, "Avería: salta el diferencial", "urgente", [("Desplazamiento", 1), ("Localizar", 1)], "aceptado", {}),
     (77, 4, "Red por cable en el piso", "fuera", [("Toma de red", 6), ("Cable de red", 85)], "no_lo_hace", {}),
     (70, 14, "Electricidad del estudio nuevo", "empresa", [("Cuadro eléctrico de vivienda, 12", 1),
@@ -89,7 +89,7 @@ CASOS = [
     (41, 8, "Videoportero", "fuera", [("Videoportero", 1)], "sin_respuesta", {}),
     (36, 9, "Tira LED de la cocina", "distancia", [("Tira LED", 4), ("Regulador", 1, True)], "aceptado", {}),
     (34, 10, "Cambiar todos los mecanismos", "fuera", [("Cambiar mecanismo", 31)], "espera", {}),  # caducado
-    (29, 13, "Luces de emergencia del garaje", "empresa", [("Luz de emergencia", 8), ("Luminaria estanca", 6)],
+    (29, 13, "Luces de emergencia del garaje", "fuera", [("Luz de emergencia", 8), ("Luminaria estanca", 6)],
      "espera", {}),  # caduca mañana
     (25, 11, "Protección contra sobretensiones", "fuera", [("Protector", 1), ("Plano", 1, True)], "espera", {}),
     (19, 0, "Punto de recarga", "fuera", [("Punto de recarga de coche, instalación", 1),

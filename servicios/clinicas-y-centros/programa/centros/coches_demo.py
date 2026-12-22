@@ -9,7 +9,7 @@ from __future__ import annotations
 import sqlite3
 from datetime import date, datetime, timedelta
 
-from . import agenda, coches, mesa_coches, venta_coches
+from . import agenda, coches, lotes_coches, mesa_coches, venta_coches
 
 SUBASTA = {"canal": "subasta", "vendedor_nombre": "Subastas Ejemplo SL", "vendedor_nif": "B00000000"}
 PARTICULAR = {"canal": "particular", "tributacion": "particular", "vendedor_nombre": "Vendedor Inventado",
@@ -124,7 +124,9 @@ LOTES = [
 
 
 def _mesa(conn: sqlite3.Connection, ahora: datetime, dueno: int, oficina: int) -> None:
-    mesa_coches.guardar_reglas(conn, REGLAS, dueno, ahora - timedelta(days=60))
+    mesa_coches.guardar_reglas(conn, REGLAS, dueno, ahora - timedelta(days=200))
+    lotes_coches.guardar_busqueda(conn, {"nombre": "Gasolina con pocos kilómetros", "combustible": "gasolina",
+                                         "km_max": 70_000, "en_precio": True}, dueno, momento=ahora)
     for dias, hora, datos, hecho in LOTES:
         cierra = f"{(ahora.date() + timedelta(days=dias)).isoformat()}T{hora}"
         lid = mesa_coches.crear(conn, {"origen": "Subastas Ejemplo", "cierra": cierra, **datos}, oficina,
@@ -159,11 +161,27 @@ VENDIDOS = [
 ]
 
 
+ESPERADO = {1: 12_900, 2: 14_300, 4: 19_900}  # a cuánto se creía que se venderían los de la mesa
+
+
+def _de_la_mesa(conn: sqlite3.Connection, coche_id: int, coche: dict, compra: dict, esperado: int, oficina: int,
+                cuando: datetime) -> None:
+    remate = compra["precio_cent"] - compra.get("iva_cent", 0)  # en un lote con IVA se puja sin él
+    lid = mesa_coches.crear(conn, {
+        "origen": "Subastas Ejemplo", "numero": f"Y-{coche_id:03d}", "tributacion": compra["tributacion"],
+        "venta_prevista_cent": esperado, **{c: coche[c] for c in ("marca", "modelo", "version", "km", "combustible",
+                                                                  "cambio", "matriculado")}}, oficina, cuando)
+    mesa_coches.decidir(conn, lid, "ganado", oficina, remate, momento=cuando)
+    conn.execute("UPDATE lote SET coche_id = ? WHERE id = ?", (coche_id, lid))
+
+
 def _ventas(conn: sqlite3.Connection, ahora: datetime, clientes: list[int], oficina: int) -> None:
     n = len(STOCK)
     # Las facturas de una serie van por orden de fecha: se emiten de la más antigua a la más reciente.
     for k, (dias, coche, compra, gastos, hace, precio, trato, cobrado, entregado) in enumerate(VENDIDOS, 1):
         cid = dar_de_alta(conn, n + k, dias, coche, compra, precio, "a_la_venta", gastos, (), oficina, ahora)
+        if compra["canal"] == "subasta":  # vino de la mesa: con lo que se esperaba, para compararlo (CO6)
+            _de_la_mesa(conn, cid, coche, compra, ESPERADO[k] * E, oficina, ahora - timedelta(days=dias))
         dia = (ahora - timedelta(days=hace)).replace(hour=11, minute=20)
         cl = clientes[3 + k]
         venta_coches.vender(conn, cid, {

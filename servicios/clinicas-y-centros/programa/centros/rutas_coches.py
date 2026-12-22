@@ -15,7 +15,7 @@ from fastapi import FastAPI
 from fastapi.responses import PlainTextResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import clientes, coches, mesa_coches, venta_coches
+from . import clientes, coches, lotes_coches, mesa_coches, venta_coches
 from . import coches_cuentas as cuentas
 from .db import transaccion
 from .errores import DatoNoValido
@@ -219,6 +219,33 @@ class CierreGarantia(_Entrada):
     devuelto: str = Field(max_length=10)
 
 
+class ArchivoLotes(_Entrada):
+    nombre: str = Field(min_length=1, max_length=200)
+    contenido_base64: str = Field(min_length=1, max_length=7_000_000)  # 5 MB en base64
+    hoja: str | None = Field(default=None, max_length=120)
+    origen: str | None = Field(default=None, max_length=80)
+
+
+class ImportarLotes(ArchivoLotes):
+    columnas: dict[str, int] = Field(max_length=30)
+    con_titulos: bool = True
+    tributacion: str = Field(max_length=20)
+    guardar: bool = False
+
+
+class Busqueda(_Entrada):
+    nombre: str = Field(max_length=60)
+    marcas: str | None = Field(default=None, max_length=300)
+    modelos: str | None = Field(default=None, max_length=300)
+    combustible: str | None = Field(default=None, max_length=20)
+    cambio: str | None = Field(default=None, max_length=20)
+    anio_min: int | None = None
+    km_max: int | None = None
+    salida_max_cent: int | None = None
+    en_precio: bool = False
+    activa: bool = True
+
+
 def _rango(desde: str, hasta: str) -> tuple[str, str]:
     try:
         d, a = date.fromisoformat(desde).isoformat(), date.fromisoformat(hasta).isoformat()
@@ -382,6 +409,64 @@ def registrar(app: FastAPI, *, Ses: Any, Conn: Any, modulo, gestion, direccion, 
         with transaccion(conn):
             lid = mesa_coches.crear(conn, datos.model_dump(exclude_none=True), s.persona_id, momento())
         return mesa_coches.ficha(conn, lid, momento())
+
+    # Lotes desde un archivo, búsquedas y lo aprendido (K4). Van antes que «/api/lotes/{lote_id}».
+
+    @app.post("/api/lotes/archivo")
+    def analizar_lotes(datos: ArchivoLotes, s: Ses, conn: Conn):
+        modulo("coches")
+        gestion(s)
+        return lotes_coches.analizar(conn, datos.contenido_base64, datos.nombre, datos.origen, datos.hoja)
+
+    @app.post("/api/lotes/importar")
+    def importar_lotes(datos: ImportarLotes, s: Ses, conn: Conn):
+        """La vista previa; con `guardar`, también el alta."""
+        modulo("coches")
+        gestion(s)
+        if any(not 0 <= c <= 500 for c in datos.columnas.values()):
+            raise DatoNoValido("Una de las columnas no existe en el archivo.")
+        return lotes_coches.importar_lotes(conn, datos.contenido_base64, datos.nombre, datos.origen or "",
+                                           datos.columnas, datos.tributacion, s.persona_id, datos.con_titulos,
+                                           datos.hoja, datos.guardar, momento())
+
+    @app.get("/api/lotes/encajan")
+    def lotes_que_encajan(s: Ses, conn: Conn):
+        modulo("coches")
+        gestion(s)
+        return {"lotes": lotes_coches.que_encajan(conn, momento()), "busquedas": lotes_coches.busquedas(conn)}
+
+    @app.get("/api/lotes/aprendido")
+    def lotes_aprendido(s: Ses, conn: Conn):
+        modulo("coches")
+        gestion(s)
+        return lotes_coches.previsto_y_real(conn, momento().date())
+
+    @app.get("/api/lotes/parecidos")
+    def lotes_parecidos(s: Ses, conn: Conn, marca: str, modelo: str):
+        modulo("coches")
+        gestion(s)
+        return lotes_coches.vendidos_parecidos(conn, marca[:40], modelo[:60])
+
+    @app.post("/api/lotes/busquedas", status_code=201)
+    def nueva_busqueda(datos: Busqueda, s: Ses, conn: Conn):
+        modulo("coches")
+        gestion(s)
+        lotes_coches.guardar_busqueda(conn, datos.model_dump(), s.persona_id, momento=momento())
+        return {"busquedas": lotes_coches.busquedas(conn)}
+
+    @app.put("/api/lotes/busquedas/{busqueda_id}")
+    def cambiar_busqueda(busqueda_id: int, datos: Busqueda, s: Ses, conn: Conn):
+        modulo("coches")
+        gestion(s)
+        lotes_coches.guardar_busqueda(conn, datos.model_dump(), s.persona_id, busqueda_id)
+        return {"busquedas": lotes_coches.busquedas(conn)}
+
+    @app.delete("/api/lotes/busquedas/{busqueda_id}")
+    def quitar_busqueda(busqueda_id: int, s: Ses, conn: Conn):
+        modulo("coches")
+        gestion(s)
+        lotes_coches.borrar_busqueda(conn, busqueda_id)
+        return {"busquedas": lotes_coches.busquedas(conn)}
 
     @app.get("/api/lotes/{lote_id}")
     def ver_lote(lote_id: int, s: Ses, conn: Conn):

@@ -346,13 +346,16 @@ def _quien(conn: sqlite3.Connection, cliente_id: int) -> str:
     return " ".join(x for x in (f["nombre"], f["apellidos"]) if x) if f else "?"
 
 
-def _limpiar_reserva(conn: sqlite3.Connection, d: dict, hoy: date, reserva_id: int | None = None) -> dict:
+def _limpiar_reserva(conn: sqlite3.Connection, d: dict, hoy: date, reserva_id: int | None = None,
+                     baja_vale: bool = False) -> dict:
+    """`baja_vale`: la reserva ya era de esa unidad y no cambia de fechas (una estancia pasada de una unidad que se dio
+    de baja después se puede corregir, por ejemplo el precio antes de facturarla)."""
     limpio: dict = {}
     uid = d.get("unidad_id")
     if isinstance(uid, bool) or not isinstance(uid, int):
         raise DatoNoValido("Elige la unidad.")
     u = _fila_unidad(conn, uid)
-    if u["baja_fecha"]:
+    if u["baja_fecha"] and not baja_vale:
         raise DatoNoValido(f"La unidad «{u['nombre']}» está de baja: elige otra.")
     limpio["unidad_id"] = uid
     llegada = _fecha(d.get("llegada"), "La llegada")
@@ -456,7 +459,13 @@ def cambiar_reserva(conn: sqlite3.Connection, reserva_id: int, cambios: dict, pe
     if actual["estado"] == "anulada":
         raise DatoNoValido("Esa reserva está anulada: no se cambia. Haz otra.")
     base = {c: actual[c] for c in _CAMPOS_RESERVA}
-    limpio = _limpiar_reserva(conn, {**base, **cambios}, momento.date(), reserva_id)
+    nuevo = {**base, **cambios}
+    limpio = _limpiar_reserva(conn, nuevo, momento.date(), reserva_id,
+                              baja_vale=all(nuevo[c] == actual[c] for c in ("unidad_id", "llegada", "salida")))
+    llegaron = llegada_apuntada(conn, reserva_id)
+    if llegaron and not limpio["llegada"] <= llegaron[:10] <= limpio["salida"]:
+        raise DatoNoValido(f"Ya han llegado (el {fecha_larga(date.fromisoformat(llegaron[:10]))}): la estancia tiene"
+                           " que incluir ese día. Si es otra estancia, apunta otra reserva.")
     if all(limpio[c] == actual[c] for c in _CAMPOS_RESERVA):
         return
     motivo = _texto(motivo, "el motivo del cambio", 300)
@@ -470,12 +479,27 @@ def cambiar_reserva(conn: sqlite3.Connection, reserva_id: int, cambios: dict, pe
                  (*(limpio[c] for c in _CAMPOS_RESERVA), version, reserva_id))
 
 
+def llegada_apuntada(conn: sqlite3.Connection, reserva_id: int) -> str | None:
+    """Cuándo empezó la estancia, si ya se ha apuntado que han llegado."""
+    f = conn.execute("SELECT momento FROM reserva_llegada WHERE reserva_id = ?", (reserva_id,)).fetchone()
+    return f[0] if f else None
+
+
 def anular_reserva(conn: sqlite3.Connection, reserva_id: int, motivo: str, persona_id: int,
-                   momento: datetime | None = None) -> None:
+                   momento: datetime | None = None, llegada_por_error: bool = False) -> None:
+    """Anula la reserva. Con la llegada apuntada no se anula: la estancia ha empezado y su comunicación (RD 933/2021,
+    art. 6.3 b) desaparecería de lo pendiente. Salvo que la llegada se apuntara por error (`llegada_por_error`, que
+    solo dice el dueño): entonces queda escrito en el motivo."""
     actual = _fila_reserva(conn, reserva_id)
     if actual["estado"] == "anulada":
         raise DatoNoValido("Esa reserva ya está anulada.")
     motivo = _texto(motivo, "el motivo de la anulación", 300, obligatorio=True)
+    if llegada_apuntada(conn, reserva_id):
+        if not llegada_por_error:
+            raise DatoNoValido("Ya han llegado: la estancia no se anula, porque su llegada hay que comunicarla (RD"
+                               " 933/2021, art. 6.3 b). Si se van antes, cambia el día de salida. Si la llegada se"
+                               " apuntó por error, la anula el dueño.")
+        motivo = f"Llegada apuntada por error. {motivo}"[:300]
     version = actual["version"] + 1
     conn.execute("INSERT INTO reserva_cambio (reserva_id, version, tipo, antes, despues, motivo, persona_id, momento)"
                  " VALUES (?, ?, 'anulacion', ?, ?, ?, ?, ?)",

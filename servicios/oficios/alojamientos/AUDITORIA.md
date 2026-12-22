@@ -89,3 +89,25 @@ Repaso de seguridad por papeles: cada `GET` de la API con la sesión de Limpieza
 | R4 | Textos viejos: la nota de IVA del perfil decía que el programa «todavía no lo propone por reserva (AL16)» y el módulo `alojamientos.py`, que no hacía el IVA; AL16 está ✔ desde A7 | Al día |
 
 Queda sin tocar, para AP5: Limpieza puede crear, mover, confirmar o marcar «no vino» citas de la agenda (sin ver de quién son). Si la agenda tiene sitio en un alojamiento lo dicen los dueños (F3).
+
+## Segundo repaso crítico (22/12/2026)
+
+Lo hace una tanda que no construyó Alojamientos, leyendo A1 a A11 enteros (los ocho módulos, sus migraciones y la API). El repaso del 19/12 miró solo los permisos. Cada fallo se reprodujo antes de tocar nada. Pruebas en `tests/centros/test_alojamientos_repaso2.py`; ninguna existente cambiada. Sin norma nueva: lo citado ya estaba leído en el BOE ([normativa.md](normativa.md) y, el efectivo, [concesionario/normativa.md](../concesionario/normativa.md)).
+
+| # | Importancia | Qué pasaba | Arreglo |
+|---|---|---|---|
+| R5 | Alta | **Anular una estancia ya empezada borraba de lo pendiente la comunicación de la llegada** (RD 933/2021, art. 6.3 b), y su parte ya no se podía rellenar | Con la llegada apuntada no se anula. Si la llegada se apuntó por error, lo dice el dueño y queda escrito en el motivo |
+| R6 | Alta | **Una llegada olvidada no se podía apuntar nunca** después de la salida, así que tampoco comunicarla. Y apuntada al día siguiente daba 24 horas nuevas, escondiendo el retraso | Se dice cuándo llegaron y el plazo cuenta desde ahí. La migración `0072` guarda también cuándo se apuntó |
+| R7 | Alta | En una estancia de **una noche**, quien llegaba pasada la medianoche no se podía apuntar | Vale hasta la hora de salida |
+| R8 | Alta | **«Documento visto» seguía puesto aunque después cambiara el número, el nombre o la fecha de nacimiento** (art. 4.3) | Si cambia un dato que sale en el documento, hay que volver a verlo. El correo o el teléfono no lo piden |
+| R9 | Media | Cambiar las **notas o el precio** abría otro plazo de 24 horas con el aviso de infracción grave: avisos falsos que tapan los de verdad | Solo abre plazo lo que va en el anexo I: unidad, fechas, horas, viajeros y fecha del contrato |
+| R10 | Media | El adulto que acompaña a un menor podía acabar siendo menor (al corregir su fecha después) y el parte salía completo | Sale en «Falta» (art. 4.2) |
+| R11 | Media | Con la llegada apuntada, la estancia se podía mover a otro mes | La estancia tiene que incluir el día en que llegaron |
+| R12 | Media | Un bloqueo de Airbnb, Booking o Vrbo cuya reserva se anuló (titular equivocado, por ejemplo) no se podía volver a completar | Se decide otra vez mientras la plataforma siga con esas noches |
+| R13 | Media | El precio de una estancia pasada no se podía corregir si la unidad ya estaba de baja, y sin eso la factura salía mal | Se corrige sin tocar fechas ni unidad |
+| R14 | Media | Si el parte cambiaba después de comunicarlo, nadie lo decía | Aviso en el plazo de la llegada: mirar si hay que corregirlo en SES.Hospedajes |
+| R15 | Media | Una estancia de 1.000 € o más apuntada en **efectivo** no avisaba (Ley 7/2012, art. 7.Uno) | Avisa y no impide: el parte tiene que decir cómo se pagó de verdad |
+| R16 | Baja | Al pasar el alojamiento a no profesional, los partes de antes no se podían cambiar (error por el número de soporte) | Al guardarlos se quita el soporte, que el anexo I B.3 no pide |
+| R17 | Baja | Si la reserva baja de viajeros, el resumen decía «1 viajero» y listaba dos partes | Lo avisan el parte y el resumen |
+
+**Queda, y no se ha tocado:** un viajero que al final no viene no se puede quitar del parte (nada se borra) ni marcar como «no ha venido»: pregunta 20.i de [docs/21](../../../docs/21-trabajo-nocturno.md). Una rectificativa de estancia admite una fecha futura por la API, como en casi todos los sectores: ya está en «Pendiente de tu aprobación». La base no obliga a decir cuándo se apuntó una llegada, solo que no sea antes de ocurrir.

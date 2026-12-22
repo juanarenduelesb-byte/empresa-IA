@@ -581,8 +581,9 @@ def solapes_de_reserva(conn: sqlite3.Connection, reserva_id: int, hoy: date) -> 
 
 
 def _fila_bloqueo(conn: sqlite3.Connection, bloqueo_id: int) -> sqlite3.Row:
-    f = conn.execute("SELECT b.*, c.unidad_id, c.origen FROM bloqueo_externo b JOIN calendario_externo c"
-                     " ON c.id = b.calendario_id WHERE b.id = ?", (bloqueo_id,)).fetchone()
+    f = conn.execute("SELECT b.*, c.unidad_id, c.origen, r.estado AS reserva_estado FROM bloqueo_externo b"
+                     " JOIN calendario_externo c ON c.id = b.calendario_id LEFT JOIN reserva r ON r.id = b.reserva_id"
+                     " WHERE b.id = ?", (bloqueo_id,)).fetchone()
     if not f:
         raise NoEncontrado(f"No existe el bloqueo {bloqueo_id}.")
     return f
@@ -591,7 +592,9 @@ def _fila_bloqueo(conn: sqlite3.Connection, bloqueo_id: int) -> sqlite3.Row:
 def _abierto(b: sqlite3.Row) -> None:
     if b["estado"] != "activo":
         raise DatoNoValido("Ese bloqueo ya no está en el calendario de la plataforma.")
-    if b["reserva_id"]:
+    # Si la reserva que se hizo con él está anulada (se apuntó con otro titular, por ejemplo) y la plataforma sigue con
+    # esas noches, se decide otra vez: si no, el huésped que viene se quedaría sin reserva, sin parte y sin limpieza.
+    if b["reserva_id"] and b["reserva_estado"] != "anulada":
         raise DatoNoValido("Ese bloqueo ya es una reserva.")
 
 
@@ -607,12 +610,16 @@ def bloqueos(conn: sqlite3.Connection, unidad_id: int, hoy: date, con_retirados:
     lista = []
     for f in conn.execute(sql, (unidad_id, hoy.isoformat())):
         d = dict(f)
-        if d["reserva_id"] and (d["reserva_llegada"], d["reserva_salida"]) != (d["llegada"], d["salida"]):
+        anulada = d["reserva_estado"] == "anulada"
+        d["por_decidir"] = d["estado"] == "activo" and (not d["reserva_id"] or anulada)
+        if anulada and d["estado"] == "activo":
+            d["aviso"] = (f"La reserva {d['reserva']} está anulada y {ORIGENES[d['origen']]} sigue con esas noches: si"
+                          " viene alguien, complétalo otra vez.")
+        elif d["reserva_id"] and not anulada and (d["reserva_llegada"], d["reserva_salida"]) != (d["llegada"],
+                                                                                                 d["salida"]):
             d["aviso"] = (f"La reserva {d['reserva']} tiene otras fechas que {ORIGENES[d['origen']]}"
                           f" ({d['reserva_llegada']} a {d['reserva_salida']}): revísala.")
-        elif d["reserva_id"] and d["reserva_estado"] == "anulada":
-            d["aviso"] = f"La reserva {d['reserva']} está anulada y {ORIGENES[d['origen']]} sigue con esas noches."
-        elif d["estado"] == "retirado" and d["reserva_id"]:
+        elif d["estado"] == "retirado" and d["reserva_id"] and not anulada:
             d["aviso"] = f"{ORIGENES[d['origen']]} ya no tiene estas noches: mira si la reserva {d['reserva']} sigue."
         elif d["estado"] == "activo" and not d["reserva_id"] and not d["ignorado_motivo"]:
             d["aviso"] = "Sin completar: di quién viene para el parte de viajeros (RD 933/2021, anexo I)."
@@ -665,5 +672,6 @@ def no_es_problema(conn: sqlite3.Connection, bloqueo_id: int, motivo: str, perso
     b = _fila_bloqueo(conn, bloqueo_id)
     _abierto(b)
     motivo = al._texto(motivo, "el motivo", 300, obligatorio=True)
-    conn.execute("UPDATE bloqueo_externo SET ignorado_motivo = ?, decidido_por = ?, decidido = ? WHERE id = ?",
+    conn.execute("UPDATE bloqueo_externo SET reserva_id = NULL, ignorado_motivo = ?, decidido_por = ?, decidido = ?"
+                 " WHERE id = ?",
                  (motivo, persona_id, al._momento(momento), bloqueo_id))

@@ -696,6 +696,17 @@ class Comunicado(_Entrada):
     justificante: str | None = Field(default=None, max_length=200)
 
 
+class LlegadaEstancia(_Entrada):
+    """Alojamientos (repaso del 22/12): cuándo llegaron, si no es ahora mismo (RD 933/2021, art. 6.3 b)."""
+    cuando: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$")
+
+
+class AnulacionReserva(_Entrada):
+    """Alojamientos: el motivo y, si la llegada se apuntó por error, el dueño lo dice (repaso del 22/12)."""
+    motivo: str = Field(max_length=400)
+    llegada_por_error: bool = False
+
+
 class PeticionAutoridad(_Entrada):
     """Alojamientos (A6, AL12): quién pide un parte bloqueado y por qué (LO 3/2018, art. 32.2)."""
     autoridad: str = Field(max_length=200)
@@ -5535,6 +5546,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def _reserva_completa(conn: sqlite3.Connection, reserva_id: int) -> dict:
         ahora = datetime.fromisoformat(_ahora())
         return {**alojamientos.reserva(conn, reserva_id),
+                "llegada_apuntada": alojamientos.llegada_apuntada(conn, reserva_id) is not None,
                 # A2 (art. 6.3): las dos comunicaciones de 24 horas, para verlas desde la ficha de la reserva.
                 "plazos": alojamientos_parte.plazos(conn, reserva_id, ahora),
                 # A3: lo que choca con un calendario de Airbnb, Booking o Vrbo importado (se avisa, no se impide).
@@ -5645,12 +5657,15 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         return _reserva_completa(conn, reserva_id)
 
     @app.post("/api/reservas/{reserva_id}/anular")
-    def anular_reserva(reserva_id: int, datos: Motivo, s: Ses, conn: Conn):
+    def anular_reserva(reserva_id: int, datos: AnulacionReserva, s: Ses, conn: Conn):
         modulo("reservas")
         gestion(s)
+        if datos.llegada_por_error:
+            direccion(s)
         cliente_id = _reserva_cliente(conn, reserva_id)
         with db.transaccion(conn):
-            alojamientos.anular_reserva(conn, reserva_id, datos.motivo, s.persona_id, datetime.fromisoformat(_ahora()))
+            alojamientos.anular_reserva(conn, reserva_id, datos.motivo, s.persona_id, datetime.fromisoformat(_ahora()),
+                                        llegada_por_error=datos.llegada_por_error)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return _reserva_completa(conn, reserva_id)
 
@@ -5732,8 +5747,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         return {**alojamientos_parte.parte(conn, reserva_id), **_parte_meta(conn),
                 "estancia": alojamientos.reserva(conn, reserva_id),
                 "plazos": alojamientos_parte.plazos(conn, reserva_id, ahora),
-                "llegada_apuntada": conn.execute("SELECT momento FROM reserva_llegada WHERE reserva_id = ?",
-                                                 (reserva_id,)).fetchone() is not None}
+                "llegada_apuntada": alojamientos.llegada_apuntada(conn, reserva_id) is not None}
 
     @app.get("/api/reservas/{reserva_id}/parte")
     def ver_parte(reserva_id: int, s: Ses, conn: Conn):
@@ -5826,13 +5840,18 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         return _parte_completo(conn, reserva_id)
 
     @app.post("/api/reservas/{reserva_id}/llegada")
-    def llegada_estancia(reserva_id: int, s: Ses, conn: Conn):
-        """Art. 6.3 b): han llegado; empieza el plazo de 24 horas para comunicar la llegada."""
+    def llegada_estancia(reserva_id: int, s: Ses, conn: Conn, datos: LlegadaEstancia | None = None):
+        """Art. 6.3 b): han llegado (ahora, o cuando se diga); empieza el plazo de 24 horas para comunicarlo."""
         modulo("reservas")
         gestion(s)
         _reserva_cliente(conn, reserva_id)
+        try:
+            cuando = datetime.fromisoformat(datos.cuando) if datos and datos.cuando else None
+        except ValueError:
+            raise DatoNoValido("Esa fecha y hora de llegada no existen.") from None
         with db.transaccion(conn):
-            alojamientos_parte.registrar_llegada(conn, reserva_id, s.persona_id, datetime.fromisoformat(_ahora()))
+            alojamientos_parte.registrar_llegada(conn, reserva_id, s.persona_id, datetime.fromisoformat(_ahora()),
+                                                 cuando)
         return _parte_completo(conn, reserva_id)
 
     @app.post("/api/reservas/{reserva_id}/comunicado")

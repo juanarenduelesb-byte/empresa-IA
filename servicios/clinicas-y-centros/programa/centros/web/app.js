@@ -7971,6 +7971,7 @@ async function descargaArchivo(ruta, nombre) {
 }
 
 function pastillaRecibo(r) {
+  if (r.rectificado && (r.estado === "pendiente" || (r.estado === "devuelto" && !r.deuda_cobrada_en))) return h("span", { class: "pastilla gris" }, "Factura rectificada: no se cobra");
   if (r.estado === "devuelto") return r.deuda_cobrada_en ? h("span", { class: "pastilla conf", title: r.motivo_texto || "" }, "Devuelto · pagado en recepción")
     : h("span", { class: "pastilla mal", title: r.motivo_texto || "" }, `Devuelto${r.motivo_texto ? ` · ${r.motivo_texto.toLowerCase()}` : ""}`);
   if (r.estado === "remesado") return r.cargado ? h("span", { class: "pastilla ok" }, `Cargado el ${fecha(r.fecha_cobro)}`) : h("span", { class: "pastilla conf" }, `En remesa · cargo el ${fecha(r.fecha_cobro)}`);
@@ -8173,7 +8174,7 @@ function bloqueCuotaSocio(c) {
   const carga = intenta(async () => {
     const r = await api("GET", `/api/clientes/${c.id}/cuota`);
     const partes = [];
-    const pendientes = r.recibos.filter((x) => x.estado === "devuelto" && !x.deuda_cobrada_en);
+    const pendientes = r.recibos.filter((x) => x.estado === "devuelto" && !x.deuda_cobrada_en && !x.rectificado);
     if (r.debe_cent) partes.push(h("div", { class: "alerta deuda" }, h("strong", {}, `Debe ${euros(r.debe_cent)} de recibos devueltos`),
       h("span", {}, pendientes.map((x) => `${nombreMes(x.periodo)} (${(x.motivo_texto || "").toLowerCase()})`).join(", ")),
       h("button", { type: "button", class: "enlace", onclick: () => dialogoCobrarDeuda({ cliente: `${c.nombre} ${c.apellidos || ""}`.trim(), debe_cent: r.debe_cent, recibos: pendientes }, carga) }, "Cobrar en recepción")));
@@ -9838,10 +9839,12 @@ function dialogoAnularReserva(r, alAnular) {
   const form = h("form", {}, h("h2", {}, `Anular ${r.numero}`),
     h("p", { class: "tenue" }, `${r.titular} · ${r.unidad} · ${textoEstancia(r)}. La reserva no se borra: queda anulada con su motivo y deja libre la unidad. Si ya se comunicó a Interior, la anulación también se comunica en 24 horas (art. 6.3 a).`),
     h("label", {}, "Motivo", h("input", { name: "motivo", required: true, maxlength: 300, placeholder: "Por ejemplo: el cliente cancela" })),
+    r.llegada_apuntada ? h("p", { class: "tarjeta alerta-desvio" }, "Ya han llegado: la estancia no se anula, porque su llegada hay que comunicarla (art. 6.3 b). Si se van antes, cambia el día de salida.") : null,
+    r.llegada_apuntada && esDireccion() ? h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "llegada_por_error" }), " La llegada se apuntó por error: no han estado") : null,
     h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => dialogoFichaReserva(r.id, null) }, "Volver"), h("button", { type: "submit", class: "peligro" }, "Anular la reserva")));
   form.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
-    await api("POST", `/api/reservas/${r.id}/anular`, { motivo: valor(form, "motivo") });
+    await api("POST", `/api/reservas/${r.id}/anular`, { motivo: valor(form, "motivo"), llegada_por_error: Boolean(form.elements.llegada_por_error && form.elements.llegada_por_error.checked) });
     avisa(`Reserva ${r.numero} anulada.`);
     alAnular();
   }));
@@ -10051,7 +10054,9 @@ async function dialogoParte(reservaId, alCambiar) {
   const pago = p.pago;
   const plazos = [...p.plazos].sort((a, b) => ORDEN_PLAZO[a.estado] - ORDEN_PLAZO[b.estado]);
   const hoy = hoyISO();
-  const puedeLlegada = abierta && !p.llegada_apuntada && r.llegada <= hoy && hoy < r.salida;
+  const puedeLlegada = abierta && !p.llegada_apuntada && r.llegada <= hoy;
+  // De un toque solo el día de la llegada: después, las 24 horas cuentan desde que llegaron y hay que decir cuándo.
+  const llegadaAhora = puedeLlegada && r.llegada === hoy;
   const resumen = h("textarea", { class: "resumen-parte", rows: 10, readonly: true, "aria-label": "Resumen del parte para copiar" }, p.resumen);
   abreDialogo(h("div", { class: "ficha-reserva" },
     h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, `${r.numero} · ${r.unidad} · ${textoEstancia(r)}`), h("h2", {}, "Parte de viajeros")),
@@ -10060,14 +10065,18 @@ async function dialogoParte(reservaId, alCambiar) {
     p.bloqueado ? h("p", { class: "tarjeta alerta-desvio" }, `Parte bloqueado el ${fecha(p.bloqueado.slice(0, 10))}: pasó su plazo de conservación (RD 933/2021, art. 5.3) y sus datos ya no se ven (LO 3/2018, art. 32).`) : null,
     h("section", {}, h("div", { class: "cabecera-bloque" }, h("h3", {}, `Viajeros (${p.viajeros.length} de ${r.viajeros})`),
       abierta && p.viajeros.length < r.viajeros ? h("button", { type: "button", class: "pequeno", onclick: () => dialogoViajero(p, null, vuelve) }, "Añadir viajero") : null),
+      p.sobran ? h("p", { class: "tarjeta alerta-desvio" }, `Hay ${p.viajeros.length} partes y la reserva dice ${plural(r.viajeros, "viajero", "viajeros")}: revisa cuántos han venido antes de comunicarlo.`) : null,
       p.viajeros.length ? h("ul", { class: "lista-visitas" }, viajeros) : h("p", { class: "tenue" }, "Todavía no hay ningún viajero. Un parte por persona, también los niños.")),
     h("section", {}, h("div", { class: "cabecera-bloque" }, h("h3", {}, `Pago (${p.profesional ? "A.4.d" : "B.4.c"})`),
       abierta ? h("button", { type: "button", class: "secundario pequeno", onclick: () => dialogoPagoEstancia(p, vuelve) }, pago ? "Cambiar" : "Apuntar el pago") : null),
       pago ? h("p", {}, `${pago.tipo_texto}${pago.medio ? ` · ${pago.medio}` : ""}${pago.titular ? ` · ${pago.titular}` : ""}${pago.fecha ? ` · ${fecha(pago.fecha)}` : ""}${pago.caducidad ? ` · caduca ${pago.caducidad}` : ""}`)
         : h("p", { class: "tenue" }, "Sin datos del pago."),
+      p.aviso_efectivo ? h("p", { class: "tarjeta alerta-desvio" }, p.aviso_efectivo) : null,
       h("p", { class: "tenue pequeno" }, "El número de la tarjeta no se guarda nunca: como mucho, sus cuatro últimas cifras.")),
     h("section", {}, h("div", { class: "cabecera-bloque" }, h("h3", {}, "Comunicaciones (24 horas, art. 6.3)"),
-      puedeLlegada ? h("button", { type: "button", class: "pequeno", onclick: intenta(async () => { await api("POST", `/api/reservas/${reservaId}/llegada`); avisa("Llegada apuntada: empiezan las 24 horas para comunicarla (art. 6.3 b)."); vuelve(); }) }, "Han llegado") : null),
+      puedeLlegada ? h("div", { class: "acciones-fila" },
+        llegadaAhora ? h("button", { type: "button", class: "pequeno", onclick: intenta(async () => { await api("POST", `/api/reservas/${reservaId}/llegada`); avisa("Llegada apuntada: empiezan las 24 horas para comunicarla (art. 6.3 b)."); vuelve(); }) }, "Han llegado") : null,
+        h("button", { type: "button", class: llegadaAhora ? "secundario pequeno" : "pequeno", onclick: () => dialogoLlegadaAntes(p, vuelve) }, llegadaAhora ? "Llegaron antes" : "Apuntar cuándo llegaron")) : null),
       h("ul", { class: "lista-visitas" }, plazos.map((x) => h("li", {}, h("strong", {}, x.texto), h("span", { class: "tenue pequeno" }, ` (${x.articulo}) · vence el ${fecha(x.vence)} `), h("span", { class: `pastilla ${clasePlazo(x.estado)}` }, x.estado),
         x.comunicado ? h("span", { class: "tenue pequeno bloque" }, `Comunicado el ${fecha(x.comunicado)}${x.justificante ? ` · justificante ${x.justificante}` : ""}`) : null,
         x.aviso ? h("span", { class: "pequeno bloque" }, x.aviso) : null,
@@ -10187,6 +10196,23 @@ function dialogoPagoEstancia(p, alGuardar) {
     await api("PUT", `/api/reservas/${p.estancia.id}/pago`, { tipo: tipo.value, medio: valor(form, "medio") || null, titular: valor(form, "titular") || null,
       caducidad: tipo.value === "tarjeta" ? valor(form, "caducidad") || null : null, fecha: valor(form, "fecha") || null });
     avisa("Pago guardado.");
+    alGuardar();
+  }));
+  abreDialogo(form);
+}
+
+// Repaso del 22/12: la llegada que se apunta después (de madrugada, al día siguiente o cuando ya se han ido).
+function dialogoLlegadaAntes(p, alGuardar) {
+  const r = p.estancia;
+  const form = h("form", {}, h("h2", {}, `¿Cuándo llegaron? ${p.reserva}`),
+    h("p", { class: "tenue" }, `${textoEstancia(r)}. Las 24 horas para comunicarlo cuentan desde que llegaron, no desde ahora (RD 933/2021, art. 6.3 b). La hora no se cambia después: ponla bien.`),
+    h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Día"), campoFecha("dia", r.llegada, { etiqueta: "Día en que llegaron" })),
+    h("label", {}, "Hora", h("input", { type: "time", name: "hora", required: true, value: r.hora_llegada })),
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: alGuardar }, "Volver al parte"), h("button", { type: "submit" }, "Apuntar la llegada")));
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    await api("POST", `/api/reservas/${r.id}/llegada`, { cuando: `${valor(form, "dia")}T${valor(form, "hora")}` });
+    avisa("Llegada apuntada.");
     alGuardar();
   }));
   abreDialogo(form);
@@ -10313,7 +10339,7 @@ async function pintaCalendariosAloj(barra) {
     h("td", {}, h("span", { class: `pastilla ${claseOrigen(b.origen)}` }, b.origen_texto), h("span", { class: "tenue pequeno bloque" }, b.resumen || "")),
     h("td", {}, b.reserva ? h("button", { type: "button", class: "enlace", onclick: () => dialogoFichaReserva(b.reserva_id, recarga) }, b.reserva) : b.ignorado_motivo ? h("span", { class: "tenue pequeno" }, `No es un problema: ${b.ignorado_motivo}`) : b.estado === "activo" ? null : h("span", { class: "pastilla gris" }, "Retirado"),
       b.aviso ? h("span", { class: "pequeno bloque" }, b.aviso) : null),
-    h("td", {}, b.estado === "activo" && !b.reserva_id ? h("div", { class: "acciones-fila" },
+    h("td", {}, b.por_decidir ? h("div", { class: "acciones-fila" },
       h("button", { type: "button", class: "pequeno", onclick: () => dialogoCompletarBloqueo(b, recarga) }, "Completar"),
       h("button", { type: "button", class: "secundario pequeno", onclick: intenta(() => dialogoEnlazarBloqueo(b, recarga)) }, "Enlazar"),
       b.ignorado_motivo ? null : h("button", { type: "button", class: "secundario pequeno", onclick: () => dialogoNoEsProblema(b, recarga) }, "No es un problema")) : null));

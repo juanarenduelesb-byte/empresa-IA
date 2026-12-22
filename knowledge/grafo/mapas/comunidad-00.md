@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 117
+miembros: 116
 cohesion: 0.14
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx
 
-117 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
+116 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
 
 ## Documentos
 
@@ -22,7 +22,6 @@ tags:
 - [[knowledge/seguridad-legal/ciberseguridad|Especialista en ciberseguridad]]
 - [[processes/catalog/P22-gestion-de-errores-y-reintentos|P22 · Gestión de errores y reintentos]]
 - [[docs/13-procesos-y-estados|Procesos y estados]]
-- [[docs/fuentes/Atlas_Evolucion_v1.1_Modelo_Operativo_Procesos_y_Despliegue|Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue]]
 - [[processes/catalog/P11-entrega-y-cierre|P11 · Entrega y cierre]]
 - [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
 - [[negocio/_texto/knowledge/administracion-finanzas/hojas/precio-y-caja.xlsx|precio-y-caja.xlsx]]
@@ -73,7 +72,8 @@ tags:
 - [[negocio/plantillas/ficha|Nombre del modelo o documento]]
 - [[processes/runbooks/fuga-sospechada|Fuga de datos sospechada]]
 - [[negocio/finanzas/precios/README|Precios]]
-- … y 5 más
+- [[processes/runbooks/workflow-fallido|Workflow bloqueado o fallido]]
+- … y 4 más
 
 ## Procesos
 

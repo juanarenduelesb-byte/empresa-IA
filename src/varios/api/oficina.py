@@ -20,12 +20,12 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 from sqlalchemy import Engine, select
 
 from varios.config import ajustes
-from varios.db.modelos import CANALES, LARGO_MENSAJE, RIESGOS, Cliente, Usuario
+from varios.db.modelos import CANALES, LARGO_MENSAJE, RECLAMACIONES, RIESGOS, Cliente, Usuario
 from varios.db.repositorio import MAQUINA, MAQUINA_TAREA, ClaveReutilizada, NoEncontrado, Repositorio
 from varios.db.sesion import motor, sesion_de_cliente
 from varios.procesos.motor import AprobacionInvalida, Identidad, TransicionInvalida
 from varios.procesos.reglas import MensajeNoValido
-from varios.seguros.expediente import Expediente
+from varios.seguros.expediente import Expediente, ver_anotacion
 
 from .identidad import NoAutenticado, verificar
 
@@ -157,6 +157,12 @@ class SalidaCuarentena(Entrada):
 class RevisionNueva(Entrada):
     decision: Literal["aceptada", "corregida", "devuelta"]
     correcciones: dict[str, Any] = Field(default_factory=dict, max_length=30)
+    motivo: str = Field(min_length=1, max_length=500)
+
+
+class CambioLibro(Entrada):
+    fecha_liquidacion: date | None = None
+    reclamacion: Literal[RECLAMACIONES] | None = None
     motivo: str = Field(min_length=1, max_length=500)
 
 
@@ -416,6 +422,20 @@ def revisar(encargo_id: uuid.UUID, datos: RevisionNueva, ctx: Ctx) -> dict:
     with ctx.abrir() as repo:
         Expediente(repo).revisar(encargo_id, datos.decision, datos.motivo, datos.correcciones)
         return Expediente(repo).ver(encargo_id)
+
+
+@router.get("/libro-siniestros")
+def ver_libro(ctx: Ctx) -> list[dict]:
+    """Libro-registro de siniestros del cliente del token (RD 287/2021, art. 15 c; Q5)."""
+    with ctx.abrir() as repo:
+        return [ver_anotacion(a) for a in Expediente(repo).libro()]
+
+
+@router.post("/libro-siniestros/{anotacion_id}")
+def cambiar_libro(anotacion_id: uuid.UUID, datos: CambioLibro, ctx: Ctx) -> dict:
+    with ctx.abrir() as repo:
+        return ver_anotacion(Expediente(repo).actualizar_libro(anotacion_id, datos.motivo, datos.fecha_liquidacion,
+                                                               datos.reclamacion))
 
 
 @router.get("/encargos/{encargo_id}/decisiones")

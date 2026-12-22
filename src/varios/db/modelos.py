@@ -62,6 +62,9 @@ CANALES = ("correo", "telefono", "whatsapp", "formulario", "presencial")  # los 
 LARGO_MENSAJE = 20_000  # caracteres; el mismo tope que la entrada de `modelo.extraer_hechos` (capacidades.json)
 DECISIONES = ("pendiente", "aprobada", "rechazada", "caducada")  # caducada: sin decidir en plazo (N3c)
 DECISIONES_CEO = tuple(DESTINO_DECISION)  # Q0: las cinco de docs/14
+# RD 287/2021, art. 15 c): «reclamación judicial, administrativa, ante el defensor del asegurado de la entidad o de
+# cualquier otra índole». «por_clasificar»: el mensaje habla de una y falta que una persona diga cuál.
+RECLAMACIONES = ("ninguna", "por_clasificar", "judicial", "administrativa", "defensor", "otra")
 DECISIONES_REVISION = ("aceptada", "corregida", "devuelta")
 RESULTADOS_MODELO = ("ok", "error", "rechazado")
 RESULTADOS_HERRAMIENTA = ("ok", "error", "bloqueado", "pendiente")
@@ -427,6 +430,7 @@ class Poliza(Base):
     __table_args__ = (
         CheckConstraint("vencimiento >= efecto", name="vigencia"),
         UniqueConstraint("cliente_id", "numero", name="uq_poliza_cliente_numero"),
+        _mismo_cliente_unico("poliza"),
     )
     id: Mapped[uuid.UUID] = _id()
     cliente_id: Mapped[uuid.UUID] = _cliente()
@@ -438,6 +442,41 @@ class Poliza(Base):
     # Q4: lo que miran las reglas de apertura (EX-01 y EX-02) y la tabla no tenía.
     recibo_pagado: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
     plazo_comunicacion_dias: Mapped[int | None] = mapped_column(Integer)
+    creado_en: Mapped[datetime] = _creado()
+
+
+class LibroSiniestro(Base):
+    """Libro-registro de siniestros tramitados (RD 287/2021, art. 15 c; Q5): numeración correlativa por serie, póliza,
+    fechas de ocurrencia, declaración y liquidación, y si hay reclamación. Se anota cuando el tramitador da por buenos
+    los hechos. La aplicación no borra: después solo puede poner el número de parte, la liquidación y la reclamación, y
+    el encargo no se puede borrar mientras esté en el libro."""
+
+    __tablename__ = "libro_siniestro"
+    __table_args__ = (
+        CheckConstraint("numero > 0", name="numero"),
+        CheckConstraint(_en("reclamacion", RECLAMACIONES), name="reclamacion"),
+        CheckConstraint("fecha_liquidacion IS NULL OR fecha_liquidacion >= fecha_declaracion", name="liquidacion"),
+        UniqueConstraint("cliente_id", "serie", "numero", name="uq_libro_siniestro_cliente_serie_numero"),
+        UniqueConstraint("cliente_id", "solicitud_id", name="uq_libro_siniestro_cliente_solicitud"),
+        _mismo_cliente("libro_siniestro", "solicitud_id", "solicitud"),
+        _mismo_cliente("libro_siniestro", "revision_id", "revision"),
+        _mismo_cliente("libro_siniestro", "poliza_id", "poliza"),
+    )
+    id: Mapped[uuid.UUID] = _id()
+    cliente_id: Mapped[uuid.UUID] = _cliente()
+    solicitud_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("solicitud.id", ondelete="RESTRICT"))
+    revision_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("revision.id", ondelete="RESTRICT"))
+    serie: Mapped[str] = mapped_column(String(20))
+    numero: Mapped[int] = mapped_column(Integer)
+    poliza_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("poliza.id", ondelete="RESTRICT"))
+    poliza_numero: Mapped[str] = mapped_column(String(60))  # como estaba al anotarlo
+    fecha_ocurrencia: Mapped[date | None] = mapped_column(Date)
+    fecha_conocimiento: Mapped[date | None] = mapped_column(Date)  # del asegurado (LCS, art. 16)
+    fecha_declaracion: Mapped[date] = mapped_column(Date)  # cuándo llegó el mensaje
+    fecha_liquidacion: Mapped[date | None] = mapped_column(Date)
+    reclamacion: Mapped[str] = mapped_column(String(20), default="ninguna", server_default="ninguna")
+    numero_parte: Mapped[str | None] = mapped_column(String(100))
+    anotado_por: Mapped[str] = mapped_column(String(200))
     creado_en: Mapped[datetime] = _creado()
 
 
@@ -595,6 +634,6 @@ class FichaFuente(Base):
 TABLAS_DE_CLIENTE = (
     "usuario", "solicitud", "plan", "tarea", "documento", "aprobacion", "evento_auditoria",
     "ejecucion_modelo", "uso_herramienta", "permiso_capacidad", "parada", "decision_ceo",
-    "extraccion", "propuesta", "revision",
+    "extraccion", "propuesta", "revision", "libro_siniestro",
 )
 TABLAS_DE_CONOCIMIENTO = ("fuente", "ficha_conocimiento", "ficha_fuente")

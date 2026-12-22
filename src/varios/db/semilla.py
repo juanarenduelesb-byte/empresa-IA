@@ -164,6 +164,9 @@ def vaciar(url: str) -> dict[str, int]:
             ids = [_id("ejemplo", slug, x["id"]) for k in ("siniestros", "encargos") for x in ej[k]
                    if x["cliente"] == slug]
             pol = [_id("poliza", slug, p["numero"]) for p in ej["polizas"] if p["cliente"] == slug]
+            # Los ejemplos anotados en el libro de siniestros (Q5) salen de él: son inventados. Con datos de verdad no
+            # se borra, y la base no deja quitar un encargo que esté en el libro.
+            c.execute(text("DELETE FROM libro_siniestro WHERE solicitud_id = ANY(:i)"), {"i": ids})
             borradas = c.execute(text("DELETE FROM solicitud WHERE id = ANY(:i) RETURNING id, estado"),
                                  {"i": ids}).all()
             for sid, estado in borradas:

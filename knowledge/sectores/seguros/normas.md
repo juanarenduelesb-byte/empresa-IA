@@ -35,6 +35,7 @@ Cotejado con el texto consolidado del BOE (última actualización 26/12/2025): e
 ## Libros-registro del corredor
 - El corredor lleva libros-registro preferentemente informáticos, a disposición de la DGSFP y con un retraso máximo de **3 meses**; se conservan según la legislación mercantil ([RD-287-2021](../../fuentes/registro.md#rd-287-2021), art. 14).
 - Libros obligatorios: pólizas y suplementos, primas cobradas, **siniestros tramitados**, colaboradores externos y otros corredores (art. 15).
+- Cotejado con el consolidado del BOE el 22/12/2026 (Q5): «Última modificación: sin modificaciones». Literal del art. 15 c): «De siniestros tramitados, en el que se registrarán los siniestros tan pronto sean conocidos por el corredor de seguros, y se les deberá atribuir una numeración correlativa, dentro de cada una de las series que se establezcan, conforme a los criterios de clasificación de siniestros que se utilicen». Y del art. 14.2 c): «No podrán llevarse con un retraso superior a tres meses».
 - El libro de siniestros se anota **en cuanto el corredor conoce el siniestro**, con numeración correlativa por series, datos de la póliza, fechas de ocurrencia, declaración y liquidación, y si hay reclamación judicial, administrativa, ante el defensor u otra (art. 15 c).
 - Basta con ficheros informáticos distintos si se pueden correlacionar con agilidad (art. 15, último párrafo).
 - Información estadístico-contable a la DGSFP cada año, antes del 30 de abril (art. 17–20).

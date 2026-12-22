@@ -1,6 +1,7 @@
 """Los pasos de `apertura-siniestro.json` hechos con código (S8; docs/39, sección 4).
 
-Q3: `leer` y `extraer`. Q4: `reglas`; `revisar` es de una persona (`expediente.Expediente.revisar`). Cada paso es una
+Q3: `leer` y `extraer`. Q4: `reglas`; `revisar` es de una persona (`expediente.Expediente.revisar`).
+Q5: `abrir` (simulado, con aprobación) y `registrar` (libro de siniestros). Cada paso es una
 función que recibe un `Trabajo` del ejecutor (`varios.db.ejecutor`), usa las capacidades por la puerta y escribe al
 final. Las capacidades van atadas al cliente de la sesión y a la tarea: aunque se les pida un documento de otro encargo,
 no lo dan.
@@ -14,6 +15,7 @@ from dataclasses import dataclass, replace
 
 from varios.db.ejecutor import Paso, Trabajo
 from varios.db.modelos import Documento, Tarea
+from varios.db.puerta import IMPLEMENTACIONES
 from varios.db.repositorio import NoEncontrado, Repositorio
 from varios.modelos.adaptador import Adaptador, TiempoAgotado
 from varios.procesos.reglas import AprobacionInvalida
@@ -44,7 +46,8 @@ class ProcesoSiniestro:
     adaptador: Adaptador
 
     def pasos(self) -> dict[str, Paso]:
-        return {"leer": self.leer, "extraer": self.extraer, "reglas": self.reglas}
+        return {"leer": self.leer, "extraer": self.extraer, "reglas": self.reglas, "abrir": self.abrir,
+                "registrar": self.registrar}
 
     def implementaciones(self, repo: Repositorio, tarea: Tarea) -> dict:
         """Lo que hace cada capacidad. Las que no están aquí, la puerta las da por no implementadas."""
@@ -77,7 +80,8 @@ class ProcesoSiniestro:
                     repo.anotar_llamada(llamada, extraccion.VERSION, resultado, tarea.solicitud_id, tarea.id)
             return {"valores": x.valores, "desconocidos": x.desconocidos, "notas": x.notas}
 
-        return {"documento.leer": leer, "modelo.extraer_hechos": extraer}
+        return {"documento.leer": leer, "modelo.extraer_hechos": extraer,
+                "aseguradora.abrir_parte": IMPLEMENTACIONES["aseguradora.abrir_parte"]}  # SIMULADA: no sale a la red
 
     # --- pasos ------------------------------------------------------------------------------
     def leer(self, t: Trabajo) -> None:
@@ -100,3 +104,11 @@ class ProcesoSiniestro:
 
     def reglas(self, t: Trabajo) -> None:
         Expediente(t.repo).proponer(t.encargo.id)
+
+    def abrir(self, t: Trabajo) -> None:
+        """La puerta pide la aprobación la primera vez y ejecuta la segunda. Los parámetros salen de la revisión y no de
+        la memoria: si algo cambiara entre medias, la aprobación no valdría."""
+        t.usar("aseguradora.abrir_parte", Expediente(t.repo).parte(t.encargo.id))
+
+    def registrar(self, t: Trabajo) -> None:
+        Expediente(t.repo).completar_libro(t.encargo.id)

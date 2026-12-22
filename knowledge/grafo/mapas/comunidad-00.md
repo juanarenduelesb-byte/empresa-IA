@@ -31,8 +31,8 @@ tags:
 - [[knowledge/agentes/bib|Bibliotecario]]
 - [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
 - [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
-- [[knowledge/agentes/prov|Proveedores]]
 - [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
+- [[knowledge/agentes/prov|Proveedores]]
 - [[knowledge/agentes/kpi|Métricas]]
 - [[knowledge/agentes/README|Agentes de la oficina]]
 - [[knowledge/agentes/cump|Cumplimiento normativo]]
@@ -41,8 +41,8 @@ tags:
 - [[knowledge/agentes/pros|Prospección]]
 - [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
 - [[knowledge/procesos/metricas|Especialista en métricas]]
-- [[knowledge/agentes/cont|Contenido]]
 - [[knowledge/agentes/conta|Contabilidad y facturación]]
+- [[knowledge/agentes/cont|Contenido]]
 - [[knowledge/agentes/val|Validación]]
 - [[knowledge/agentes/dec|Registro de decisiones]]
 - [[claude/habilidades/hecho-hipotesis-propuesta|Separar hecho, hipótesis y propuesta]]
@@ -70,9 +70,9 @@ tags:
 - [[claude/habilidades/plan-con-criterio|Plan con responsables y criterio]]
 - [[claude/habilidades/analisis-opciones|Análisis de opciones para decidir]]
 - [[claude/habilidades/entrevista-descubrimiento|Entrevista de descubrimiento]]
-- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
 - [[claude/habilidades/ficha-metrica|Ficha de métrica]]
 - [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
+- [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
 - … y 25 más
 
 ## Procesos

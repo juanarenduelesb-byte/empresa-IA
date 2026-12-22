@@ -19,7 +19,7 @@ Estados: ✔ hecho con prueba · ◐ a medias (casi siempre por algo de fuera: V
 | Clínicas y centros | Veterinaria | Veterinarias: animales con su cartilla de vacunas, quirófano, pienso | 3 de 4 (+1 a medias) | 1.490 € |
 | Clínicas y centros | Fit | Gimnasios y estudios: clases con plazas, reservas de socios, cuotas con remesa SEPA | 3 de 5 (+2 a medias) | 1.190 € |
 | Oficios | Reformas | Empresas de reformas: banco de precios, presupuesto por capítulos, certificaciones, partes, coste real | 12 de 20 (+4 a medias) | 990 € |
-| Oficios | Concesionario | Compraventa de coches en subastas: puja máxima, stock, factura REBU | 0 de 13 | 1.490 € |
+| Oficios | Concesionario | Compraventa de coches en subastas: puja máxima, stock, factura REBU | 0 de 13 (+4 a medias) | 1.490 € |
 | Oficios | Alojamientos | Apartamentos turísticos y casas rurales: reservas, parte de viajeros, calendarios, limpiezas | 6 de 21 (+7 a medias) | 790 € |
 | Oficios | Taller | Talleres mecánicos: órdenes, presupuesto legal, averías ocultas, garantía, recambios, mecánico | 14 de 21 (+6 a medias) | 1.490 € |
 | Empresas y autónomos | Gestión | Autónomos y pymes: facturas, gastos e impuestos (303, 130, 111) | 0 de 5 | 650 € |
@@ -166,15 +166,15 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 - ✘ Mesa de compra: puja máxima y margen neto de cada lote (transporte, puesta a punto, gestoría, garantía e impuestos)
 - ✘ Los lotes entran solos desde los correos de las subastas o con un clic desde el navegador
 - ✘ Avisos por correo, Telegram o WhatsApp de los coches que encajan con tus reglas
-- ✘ Stock y gastos por coche: entrada con su documento de compra, gastos con su IVA, coste real, días en stock y precio de venta
-- ✘ Factura en régimen especial de bienes usados (REBU) con VERIFACTU: base sobre el margen (Ley 37/1992, art
+- ◐ Stock y gastos por coche: entrada con su documento de compra, gastos con su IVA, coste real, días en stock y precio de venta
+- ✘ Factura en régimen especial de bienes usados (REBU) con VERI*FACTU: base sobre el margen y sin desglosar la cuota
 - ✘ Aprende de las ventas reales para afinar la puja: lo previsto en la mesa contra lo que pasó (precio, gastos y días), con cuentas y no con IA, y desde un mínimo de ventas
-- ✘ Qué régimen de IVA cabe en cada coche según cómo se compró (Ley 37/1992, art
-- ✘ Libro registro del REBU con los siete datos del RD 1624/1992, art
-- ✘ El año para vender: aviso antes de que se cumpla un año desde la compra (ITP, RDLeg 1/1993, art
-- ✘ Documentos de cada coche con su fecha (permiso, ficha técnica, contrato o factura de compra, ITV, informe de la DGT) y lo que falta para poder venderlo
-- ✘ Señal y reserva: el coche queda reservado, con importe, plazo y qué pasa si no se compra; se avisa de que un pago a cuenta devenga IVA y pide factura (Ley 37/1992, art
-- ✘ Entrega y garantía: tres años a un consumidor, o lo pactado por escrito y nunca menos de uno (RDLeg 1/2007, art
+- ◐ Qué régimen de IVA cabe en cada coche según cómo se compró
+- ✘ Libro registro del REBU con los siete datos que pide el Reglamento del IVA
+- ◐ El año para vender: aviso antes de que se cumpla un año desde la compra (ITP y DGT)
+- ◐ Documentos de cada coche con su fecha (permiso, ficha técnica, contrato o factura de compra, ITV, informe de la DGT) y lo que falta para poder venderlo
+- ✘ Señal y reserva: el coche queda reservado, con importe, plazo y qué pasa si no se compra; se avisa de que un pago a cuenta devenga IVA y pide factura
+- ✘ Entrega y garantía: tres años a un consumidor, o lo pactado por escrito y nunca menos de uno
 - ✘ Margen real de cada coche vendido: venta menos compra, gastos e IVA, y resumen del mes
 - ✘ Pantalla «Hoy» por rol: el dueño ve lotes por decidir, coches parados, el año que vence y el dinero metido en stock; Administración, papeles, señales y entregas; el comercial, su stock y sus entregas, sin precios de compra ni márgenes
 - ✘ De un lote a la puja máxima en menos de un minuto, medido (objetivo de partida, hipótesis)

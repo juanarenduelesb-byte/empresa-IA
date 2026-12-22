@@ -3,7 +3,7 @@
 Playwright (la herramienta de capturas de ESTILO.md); no es una prueba de CI ni una dependencia del programa. Cambia
 los datos de la demo, así que va contra un servidor recién arrancado:
 
-    python3 servicios/oficios/concesionario/auditoria/servidor.py 8765
+    cd servicios/clinicas-y-centros/programa && python3 -m centros --demo --sector concesionario --puerto 8765
     python3 servicios/oficios/concesionario/auditoria/recorrido.py 1440 docs/informes/capturas/AAAA-MM-DD/
     (otra vez con el servidor nuevo y 820)
 

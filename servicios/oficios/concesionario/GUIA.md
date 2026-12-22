@@ -3,11 +3,11 @@
 Perfil `concesionario` del programa de [Clínicas y centros](../../clinicas-y-centros/programa/README.md) (D-051). **Está preparado y sin activar:** espera la aprobación de Juan ([docs/21](../../../docs/21-trabajo-nocturno.md), «Pendiente de tu aprobación»). Todo lo que sale en la demo es inventado: marcas y modelos que no existen, matrículas «0001 XXA» (las españolas no llevan vocales), bastidores «INVENTADO…», NIF 00000000T y B00000000 y precios a ojo, que no son de mercado. La norma está copiada del BOE en [normativa.md](normativa.md). Todo lo legal y fiscal es borrador para el asesor y el abogado (pregunta 22 de docs/21).
 
 ## Probarlo
-Mientras el perfil no esté activado, con el servidor de la auditoría, que lo carga en una carpeta aparte y borra todo al cerrar:
 ```bash
-python3 servicios/oficios/concesionario/auditoria/servidor.py 8765
+cd servicios/clinicas-y-centros/programa
+python3 -m centros --demo --sector concesionario
 ```
-Cuando se active: `cd servicios/clinicas-y-centros/programa && python3 -m centros --demo --sector concesionario`.
+Funciona sin activar el perfil: está en `centros/perfiles/preparacion/`, así que la demo lo abre, pero el primer arranque de un cliente no lo ofrece.
 
 Abre http://127.0.0.1:8765/ y entra como Laura Méndez (dueña, PIN 2580), Sara Pons (administración, PIN 3691) o un comercial: Marta Ruiz (PIN 4826), Diego Soler (PIN 7395) o Irene Calvo (PIN 5162).
 

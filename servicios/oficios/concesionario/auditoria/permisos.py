@@ -9,7 +9,6 @@ son de gestión y (2) los importes de compra, coste y margen de cada coche, tamb
 grueso: un importe puede coincidir por casualidad, así que cada aviso se mira a mano.
 """
 import re
-import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -17,7 +16,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(RAIZ / "servicios" / "clinicas-y-centros" / "programa"))
 
-from centros import app, coches, db, demo, perfiles  # noqa: E402
+from centros import app, coches, db, demo  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 ROLES = {"Dueño": ("Laura Méndez", "2580"), "Administración": ("Sara Pons", "3691"),
@@ -44,10 +43,6 @@ def importes(conn) -> dict[str, str]:
 
 def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
-        aparte = Path(tmp) / "perfiles"
-        shutil.copytree(perfiles.CARPETA_PERFILES, aparte)
-        shutil.copy(RAIZ / "servicios" / "oficios" / "concesionario" / "perfil.json", aparte / "concesionario.json")
-        perfiles.CARPETA_PERFILES = aparte
         conn = db.abrir(":memory:", hilos=True)
         demo.crear_demo_completa(conn, "concesionario", carpeta_archivos=Path(tmp) / "archivos")
         web = app.crear_app(conn, carpeta_archivos=Path(tmp) / "archivos")

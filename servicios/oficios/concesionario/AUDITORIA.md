@@ -3,7 +3,7 @@
 Un día con la demo de Concesionario (todo inventado) como dueña, administración y comercial, el paso de un lote a su puja máxima medido (CP2 y CP4 de [TERMINADO.md](../TERMINADO.md#concesionario-compraventas-que-compran-en-subastas)) y los permisos de cada ruta por rol. Los fallos se apuntan aquí para K7. Guía de la demo: [GUIA.md](GUIA.md).
 
 ## Cómo se hizo
-- Demo recién arrancada con [auditoria/servidor.py](auditoria/servidor.py) (el perfil sigue sin activar), una vez en 1440×900 y otra en 820×1180, con el mismo guion: [auditoria/recorrido.py](auditoria/recorrido.py) (Playwright y Chrome; no es una prueba de CI ni una dependencia).
+- Demo recién arrancada (`python3 -m centros --demo --sector concesionario`; el perfil sigue sin activar), una vez en 1440×900 y otra en 820×1180, con el mismo guion: [auditoria/recorrido.py](auditoria/recorrido.py) (Playwright y Chrome; no es una prueba de CI ni una dependencia).
 - **Dueña** (Laura): Hoy, un lote nuevo, un lote ganado que pasa al stock, Informes, Gestión, Clientes, una ficha, Caja y Agenda. **Administración** (Sara): vende el coche reservado con su factura, cobra lo que falta de otro y lo entrega, Hoy, Caja y Gestión. **Comercial** (Marta): Hoy, el stock, una ficha, Agenda, Clientes y Caja.
 - [auditoria/permisos.py](auditoria/permisos.py): las 154 rutas `GET` con los tres roles y, en lo que recibe el comercial, las claves de compra y margen y el importe exacto de la compra, el coste y el margen de cada coche. Las rutas que escriben se han revisado leyendo el código de cada una, no llamándolas.
 - Capturas `k6-*` en [docs/informes/capturas/2026-12-22/](../../../docs/informes/capturas/2026-12-22/).

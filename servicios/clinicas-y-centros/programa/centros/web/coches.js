@@ -231,6 +231,8 @@ function bloqueResultado(c) {
     c.resultado ? cuentaCoche(c.resultado) : h("p", { class: "tenue" }, c.regimen.regimen ? "Pon el precio de venta para ver la cuenta." : c.regimen.motivo),
     c.resultado ? h("p", { class: "tenue pequeno" }, `${c.regimen.motivo} ${c.regimen.norma}.`) : null,
     c.regimen.avisos.map((a) => h("p", { class: "alerta" }, a)),
+    c.previsto && c.resultado ? h("p", { class: c.estado !== "vendido" && c.resultado.gastos_cent < c.previsto.gastos_cent ? "alerta suave" : "tenue" },
+      `En la mesa de compra calculaste que dejaría ${euros(c.previsto.margen_cent)}, con ${euros(c.previsto.gastos_cent)} de gastos y vendiéndolo a ${euros(c.previsto.venta_cent)}. ${c.estado === "vendido" ? "" : `De momento hay apuntados ${euros(c.resultado.gastos_cent)}.`}`) : null,
     c.resultado ? h("p", { class: "tenue pequeno" }, "Antes de impuestos sobre beneficios y de los gastos generales de la casa. Lo confirma tu asesor fiscal.") : null);
 }
 function bloqueCompra(c, vivo, recarga) {
@@ -318,7 +320,7 @@ async function pintaMesa(barra) {
   const cabecera = h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Mesa de compra"), h("p", { class: "tenue" }, "Hasta cuánto puedes pujar por cada coche sin perder tu margen.")),
     h("div", { class: "acciones-cabecera" }, dueno ? h("button", { type: "button", class: "secundario", onclick: () => dialogoReglas(r.reglas) }, "Mis reglas") : null,
       r.reglas ? h("button", { type: "button", class: "secundario", onclick: () => dialogoArchivoLotes(r) }, "Subir un archivo de lotes") : null,
-      r.reglas ? h("button", { type: "button", onclick: () => dialogoLote(r, null) }, "Nuevo lote") : null));
+      r.reglas ? h("button", { type: "button", onclick: () => dialogoLote(r, null, { origen: r.ultimo_origen || "" }) }, "Nuevo lote") : null));
   if (!r.reglas) {
     pinta(cabecera, barra, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Primero, tus reglas"),
       h("span", {}, dueno ? "Cuánto te cuesta traer y preparar un coche y qué margen quieres como mínimo. El programa no trae números: son los tuyos." : "El dueño tiene que poner lo que cuesta traer y preparar un coche y el margen mínimo."),
@@ -822,4 +824,41 @@ function pintaHoyCoches(r, filas, avisos, kpi) {
     h("div", { class: "kpis" }, kpis),
     h("div", { class: "hoy" }, h("div", { class: "columna-hoy" }, orden[0]),
       h("aside", {}, orden[1], avisos.length ? h("section", { class: "tarjeta" }, h("h2", {}, "Avisos"), avisos) : null)));
+}
+
+// --- Arreglos de la auditoría (K7) ---
+// F5: los coches de un cliente en su ficha. Lo ven los tres roles: sin compra ni margen.
+function bloqueCochesCliente(c) {
+  const lista = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  intenta(async () => {
+    const r = await api("GET", `/api/clientes/${c.id}/coches`);
+    lista.replaceChildren(r.coches.length ? h("ul", { class: "lista-coches-hoy" }, r.coches.map((x) => filaCocheHoy(x,
+      [x.matricula || x.referencia, `${x.que} el ${fecha(x.fecha)}`, euros(x.precio_cent), x.que === "reservado" ? `señal de ${euros(x.senal_cent)}` : null].filter(Boolean).join(" · "),
+      x.que === "reservado" ? pastillaHoy("aviso", `Reservado hasta el ${fecha(x.hasta).slice(0, 5)}`)
+        : [x.falta_cent > 0 ? pastillaHoy("mal", `Debe ${euros(x.falta_cent)}`) : null, !x.entregado ? pastillaHoy("en", "Sin entregar") : null,
+          x.garantia_hasta ? pastillaHoy(x.en_garantia ? "ok" : "gris", `Garantía hasta el ${fecha(x.garantia_hasta)}`) : null])))
+      : h("p", { class: "tenue" }, "No ha comprado ni reservado ningún coche aquí."));
+  })();
+  return h("section", { class: "tarjeta" }, h("h2", {}, "Sus coches"), lista);
+}
+
+// F2: el resumen de Informes con lo que mueve una compraventa, en vez de tickets, servicios y ocupación de la agenda.
+async function informeCoches(r, rg, filtros, csv) {
+  const { ventas, totales: t } = await api("GET", `/api/ventas-coches?desde=${rg.desde}&hasta=${rg.hasta}`);
+  const ant = r.anterior.desde === r.anterior.hasta ? `frente al ${fecha(r.anterior.desde)}` : `frente al periodo ${rangoFechas(r.anterior.desde, r.anterior.hasta)}`;
+  const cifra = (titulo, valor, detalle) => h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, titulo), h("strong", {}, valor), typeof detalle === "string" ? h("span", { class: "detalle" }, detalle) : detalle);
+  const kpis = h("div", { class: "kpis kpis-informe" },
+    cifra("Facturado", euros(r.total_cent), variacion(r.variacion_total_pct, ant)),
+    cifra("Coches vendidos", String(t.numero), t.numero ? `${euros(Math.round(t.precio_cent / t.numero))} de media` : "En estas fechas"),
+    cifra("Lo que han dejado", euros(t.margen_cent), t.numero ? `${euros(t.margen_medio_cent)} por coche, antes de gastos generales` : "Sin ventas"),
+    cifra("Días hasta venderlos", t.numero ? String(t.dias_medios) : "—", "De media, desde la compra"));
+  const titulo = h("p", { class: "solo-imprimir" }, `${estado.cat.centro.nombre} · Informe ${rangoFechas(r.desde, r.hasta)}`);
+  if (!t.numero && r.total_cent === 0) return h("div", {}, filtros, titulo, kpis, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Nada vendido en estas fechas"), h("span", {}, "Los informes salen de las facturas de los coches y de la caja. Elige otro periodo.")));
+  const orden = [...ventas].sort((a, b) => b.margen_cent - a.margen_cent);
+  return h("div", { class: "informe" }, filtros, titulo, kpis,
+    h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("div", {}, h("h2", {}, r.serie.por === "dia" ? "Facturación por día" : "Facturación por mes"),
+      h("span", { class: "tenue" }, `${rangoFechas(r.desde, r.hasta)} · IVA incluido · coches por la fecha de su factura y tickets no anulados`)), csv("dias")), graficaColumnas(r.serie.puntos, r.serie.por)),
+    h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Del que más ha dejado al que menos"), h("button", { type: "button", class: "enlace no-imprimir", onclick: () => { estado.cocheId = estado.loteId = null; estado.subCoches = "ventas"; muestra("coches"); } }, "Ver las ventas")),
+      ventas.length ? h("ul", { class: "lista-coches-hoy" }, orden.map((v) => filaCocheHoy({ ...v, id: v.coche_id }, `${v.matricula || v.referencia} · vendido el ${fecha(v.fecha).slice(0, 5)} por ${euros(v.precio_cent)} · ${plural(v.dias, "día", "días")} en casa`,
+        pastillaHoy(v.margen_cent < 0 ? "mal" : "ok", `${v.margen_cent < 0 ? "Perdió" : "Dejó"} ${euros(Math.abs(v.margen_cent))}`)))) : h("p", { class: "tenue" }, "Ningún coche en estas fechas.")));
 }

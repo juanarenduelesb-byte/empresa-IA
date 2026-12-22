@@ -34,7 +34,7 @@ Importancia: **alta** (dinero, datos o ley), **media** (la empresa lo notaría e
 |---|---|---|---|---|
 | F1 | Alta | **El comercial ve la caja de la empresa y todas las facturas, y puede cobrar tickets.** Ve lo cobrado hoy (15.400 €) y por la API la lista de facturas con el NIF y el domicilio de cada comprador. «Hoy» ya se lo quitaba y la Caja no | `k6-c-caja` | Como el mecánico (T16) y el jefe de obra (R1): sin Caja, 403 en caja, tickets y facturas. Clientes y agenda, sí: es quien vende |
 | F2 | Media | **Informes habla de un centro.** «Ticket medio 0,00 €», «Ocupación de la agenda 1 %», «Clientes atendidos 0» y «Por profesional» y «Servicios» vacíos, con 40.870 € facturados. No dice cuántos coches ni qué dejan | `k6-d-informes` | Coches vendidos, lo que dejan de media y días en casa, desde sus ventas; fuera lo vacío |
-| F3 | Media | **El ZIP con todos los datos no trae los coches:** ni stock, ni compras, ni gastos, ni ventas, ni lotes. Quien se va del programa se va sin lo suyo. La copia de seguridad sí los lleva | Gestión › Importar y exportar | Un archivo por tabla en el ZIP, solo para el dueño |
+| F3 | Media | **El ZIP con todos los datos no trae los papeles escaneados de los coches**, y los coches, las ventas y los lotes solo van como tablas internas, con claves y céntimos: no hay una hoja que abra una persona | Gestión › Importar y exportar | Los archivos de los papeles y tres hojas para Excel, solo para el dueño |
 | F4 | Media | **La caja vende visitas y bonos:** «Prueba de conducción 0,00 €» y «Vender un bono de sesiones» | `k6-c-caja` | Solo productos sueltos, y decir que un coche se cobra en su ficha |
 | F5 | Media | **La ficha del cliente no enseña sus coches.** Quien compró uno sale con «0 visitas» y «0,00 € en total» | `k6-d-ficha-cliente` | Sus coches (reservado, comprado, en garantía) arriba y sin esas dos cifras |
 | F6 | Media | **CP2 se queda en el límite.** 16 de las 46 teclas son el nombre de la subasta, que casi siempre es la misma | `k6-d-cp2` | Traer puesta la última subasta |
@@ -48,3 +48,21 @@ Importancia: **alta** (dinero, datos o ley), **media** (la empresa lo notaría e
 - El cronómetro de CP2 con una persona.
 - Las preguntas 22.a a 22.h, para el asesor y el abogado.
 - No se ha leído norma nueva.
+
+## Arreglos de K7 (22/12/2026)
+Cada uno con su prueba en `tests/centros/test_concesionario_k7.py`, salvo F9, que es solo de aspecto. El mismo recorrido, repetido en 1440 y 820: sin fallos, sin errores de consola y sin páginas más anchas que la pantalla. Capturas `k7-*`.
+
+| # | Estado | Qué cambia |
+|---|---|---|
+| F1 | **A medias** | El comercial ya no tiene Caja: ni la pestaña, ni el atajo, ni la API (caja, tickets y cobrar dan 403). **Queda:** por la API sigue recibiendo la lista de facturas, que no sale en ninguna pantalla suya. K3 lo dejó así con una prueba, y una tanda no cambia pruebas: lo decide Juan |
+| F2 | Hecho | Informes con coches vendidos, lo que han dejado, días hasta venderlos y la lista de más a menos |
+| F3 | Hecho | `coches.csv`, `ventas_coches.csv` y `lotes.csv` en el ZIP, y los archivos de los papeles. Un importe negativo sale como número y no como texto, en todos los sectores |
+| F4 | Hecho | La caja solo vende productos, también por la API |
+| F5 | Hecho | Pestaña «Coches» en la ficha del cliente: reservado, comprado, lo que debe y hasta cuándo tiene garantía |
+| F6 | Hecho | La última subasta viene puesta |
+| F7 | Hecho | «La empresa» en Hoy, Informes y Gestión. Quedan textos comunes con «centro» en pantallas de configuración (tablets, copias, correo) |
+| F8 | Hecho | La nota de Impuestos explica de dónde salen los coches y cita el art. 137.Uno de la Ley 37/1992 |
+| F9 | Hecho | La fecha cabe en la ficha y el día se lee entero, en todos los sectores |
+| F10 | Hecho | La ficha del coche que vino de la mesa dice lo que se calculó allí y los gastos que faltan por apuntar |
+
+**CP2 otra vez:** de 46 a **30 teclas** y de 11 a **10 toques**. Con el mismo modelo, **entre unos 38 y 59 segundos**: ya cabe en el minuto, pero sigue siendo una estimación, no una medida con una persona.

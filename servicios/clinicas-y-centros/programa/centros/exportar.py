@@ -19,6 +19,7 @@ import base64
 import csv
 import io
 import json
+import re
 import sqlite3
 import zipfile
 from datetime import date, datetime
@@ -56,6 +57,8 @@ def _fecha(iso: str | None) -> str:
 
 def _texto(v) -> str:
     v = "" if v is None else str(v)
+    if re.fullmatch(r"-\d+,\d\d", v):  # un importe negativo es un número, no una fórmula (K7: una venta con pérdida)
+        return v
     return "'" + v if v[:1] in ("=", "+", "-", "@") else v  # que la hoja no lo tome por una fórmula
 
 
@@ -98,7 +101,8 @@ def hoja_partidas(conn: sqlite3.Connection) -> bytes:
 
 
 def _hojas(conn: sqlite3.Connection, ficha_etiquetas: dict[str, str], con_animales: bool = False,
-           con_vehiculos: bool = False, con_obras: bool = False) -> dict[str, bytes]:
+           con_vehiculos: bool = False, con_obras: bool = False,
+           con_coches: bool = False) -> dict[str, bytes]:
     hojas = {}
     claves_ficha = list(ficha_etiquetas)
     filas = []
@@ -191,7 +195,46 @@ def _hojas(conn: sqlite3.Connection, ficha_etiquetas: dict[str, str], con_animal
              for o in conn.execute(
                  "SELECT o.*, c.nombre AS cn, c.apellidos AS ca, c.telefono, j.nombre AS jefe FROM obra o"
                  " JOIN cliente c ON c.id = o.cliente_id LEFT JOIN persona j ON j.id = o.jefe_id ORDER BY o.id")))
+    if con_coches:  # concesionario (K7, F3 de K6): lo de la casa, para abrirlo sin mirar las tablas
+        hojas.update(_hojas_coches(conn))
     return hojas
+
+
+def _hojas_coches(conn: sqlite3.Connection) -> dict[str, bytes]:
+    from . import coches, coches_cuentas, mesa_coches, venta_coches
+
+    hoy = _ahora().date()
+    stock = []
+    for c in coches.lista(conn, "todos", hoy=hoy):
+        x = coches.compra_vigente(conn, c["id"])
+        gastos = conn.execute("SELECT IFNULL(SUM(base_cent), 0) FROM coche_gasto WHERE coche_id = ? AND anulado_por IS"
+                              " NULL", (c["id"],)).fetchone()[0]
+        stock.append([c["referencia"], c["matricula"], c["bastidor"], c["marca"], c["modelo"], c["version"], c["km"],
+                      c["combustible_texto"], c["cambio_texto"], _fecha(c["matriculado"]), c["color"],
+                      c["estado_texto"], _fecha(x["fecha"]), coches.CANALES[x["canal"]], x["vendedor_nombre"],
+                      x["vendedor_nif"], x["documento_numero"], _euros(x["precio_cent"]), _euros(x["iva_cent"]),
+                      coches_cuentas.TRIBUTACION[x["tributacion"]], _euros(gastos), _euros(c["precio_cent"]),
+                      c["defectos"], c["notas"]])
+    ventas = venta_coches.lista(conn, "0001-01-01", "9999-12-31", hoy)["ventas"]
+    return {
+        "coches.csv": _csv(
+            ["Referencia", "Matrícula", "Bastidor", "Marca", "Modelo", "Versión", "Kilómetros", "Combustible", "Cambio",
+             "Primera matriculación", "Color", "Estado", "Fecha de compra", "Dónde", "Vendedor", "NIF del vendedor",
+             "Documento de compra", "Precio de compra", "IVA de la compra", "Cómo tributó", "Gastos sin IVA",
+             "Precio de venta", "Defectos", "Notas"], stock),
+        "ventas_coches.csv": _csv(
+            ["Factura", "Fecha", "Referencia", "Matrícula", "Marca", "Modelo", "Cliente", "Régimen", "Precio de venta",
+             "Coste", "IVA", "Ha dejado", "Por cobrar", "Días hasta venderlo", "Entregado"],
+            ([v["factura"], _fecha(v["fecha"]), v["referencia"], v["matricula"], v["marca"], v["modelo"], v["cliente"],
+              coches_cuentas.REGIMENES[v["regimen"]], _euros(v["precio_cent"]), _euros(v["coste_cent"]),
+              _euros(v["iva_cent"]), _euros(v["margen_cent"]), _euros(v["falta_cent"]), v["dias"],
+              "Sí" if v["entregado"] else "No"] for v in ventas)),
+        "lotes.csv": _csv(
+            ["Origen", "Lote", "Marca", "Modelo", "Versión", "Kilómetros", "Cierra", "Precio de salida",
+             "A cuánto se vendería", "Estado", "Remate", "Motivo"],
+            ([x["origen"], x["numero"], x["marca"], x["modelo"], x["version"], x["km"],
+              (x["cierra"] or "").replace("T", " "), _euros(x["salida_cent"]), _euros(x["venta_prevista_cent"]),
+              x["estado_texto"], _euros(x["remate_cent"]), x["motivo"]] for x in mesa_coches.lista(conn, "todos")))}
 
 
 LEEME = """Exportación completa del centro «{centro}» ({sector}), hecha el {cuando} por {quien}.
@@ -210,18 +253,24 @@ Para otro programa:
   centro.json    Todas las tablas con sus claves (formato {formato}, versión de la base {version}).
   tablas/        Las mismas tablas, una por archivo CSV.
   archivos/      Fotos y documentos de las fichas; el nombre de cada uno es su huella SHA-256
-                 (columna sha256 de archivo_cliente, adjunto_sha256 de gasto e imagen_sha256 de
+                 (columna sha256 de archivo_cliente y coche_documento, adjunto_sha256 de gasto e imagen_sha256 de
                  ejercicio y plan_ejercicios_linea).
 
 Los PIN del equipo no se exportan. Este archivo lleva datos personales{salud}: guárdalo en un sitio
 seguro y bórralo cuando ya no haga falta.
 """
 
+LEEME_COCHES = """
+  coches.csv     Todos los coches con su compra, sus gastos y su precio.
+  ventas_coches.csv  Las ventas en vigor con lo que ha dejado cada una.
+  lotes.csv      Los lotes de la mesa de compra y qué se decidió."""
+
 
 def exportar(conn: sqlite3.Connection, persona_id: int, carpeta_archivos: Path | None = None,
              ficha_etiquetas: dict[str, str] | None = None, sensibles: bool = False,
              ahora: datetime | None = None, con_animales: bool = False,
-             con_vehiculos: bool = False, con_obras: bool = False) -> tuple[str, bytes]:
+             con_vehiculos: bool = False, con_obras: bool = False,
+             con_coches: bool = False) -> tuple[str, bytes]:
     """Devuelve (nombre del archivo, bytes del ZIP) y apunta la exportación."""
     ahora = ahora or _ahora()
     centro = conn.execute("SELECT * FROM centro WHERE id = 1").fetchone()
@@ -230,7 +279,8 @@ def exportar(conn: sqlite3.Connection, persona_id: int, carpeta_archivos: Path |
     datos = {"formato": FORMATO, "version_base": version(conn), "exportado": ahora.isoformat(), "tablas": {}}
     zbuf = io.BytesIO()
     with zipfile.ZipFile(zbuf, "w", zipfile.ZIP_DEFLATED) as z:
-        for nombre, contenido in _hojas(conn, ficha_etiquetas or {}, con_animales, con_vehiculos, con_obras).items():
+        for nombre, contenido in _hojas(conn, ficha_etiquetas or {}, con_animales, con_vehiculos, con_obras,
+                                        con_coches).items():
             z.writestr(nombre, contenido)
         for t in tablas(conn):
             cols = _columnas(conn, t)
@@ -242,7 +292,8 @@ def exportar(conn: sqlite3.Connection, persona_id: int, carpeta_archivos: Path |
         if carpeta_archivos is not None:
             for a in conn.execute("SELECT sha256 FROM archivo_cliente UNION SELECT adjunto_sha256 FROM gasto"
                                   " WHERE adjunto_sha256 IS NOT NULL UNION SELECT imagen_sha256 FROM ejercicio"
-                                  " WHERE imagen_sha256 IS NOT NULL UNION SELECT imagen_sha256"
+                                  " WHERE imagen_sha256 IS NOT NULL UNION SELECT sha256 FROM coche_documento"
+                                  " WHERE sha256 IS NOT NULL UNION SELECT imagen_sha256"
                                   " FROM plan_ejercicios_linea WHERE imagen_sha256 IS NOT NULL"):
                 ruta = Path(carpeta_archivos) / a["sha256"][:2] / a["sha256"]
                 if ruta.is_file():
@@ -257,7 +308,7 @@ def exportar(conn: sqlite3.Connection, persona_id: int, carpeta_archivos: Path |
                        " como «Vehículos»)." if con_vehiculos else ""),
             obras=("\n  partidas.csv   Banco de precios con su descompuesto, sin IVA (se vuelve a cargar como «Partidas"
                    " del banco de precios»).\n  obras.csv      Obras con su cliente, dirección, tipo, estado y fechas."
-                   if con_obras else "")).replace("\n", "\r\n"))
+                   if con_obras else "") + (LEEME_COCHES if con_coches else "")).replace("\n", "\r\n"))
     contenido = zbuf.getvalue()
     conn.execute("INSERT INTO exportacion (persona_id, momento, tamano, clientes) VALUES (?, ?, ?, ?)",
                  (persona_id, ahora.isoformat(), len(contenido), n_clientes))

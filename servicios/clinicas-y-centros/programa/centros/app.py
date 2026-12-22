@@ -1943,6 +1943,15 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         if es_limpieza(s):
             raise Prohibido("En el alojamiento, los huéspedes y la caja los llevan recepción y el dueño.")
 
+    def sin_caja(s: Sesion) -> None:
+        """Concesionario (K7, F1 de la auditoría K6): el comercial sí ve a los clientes (es quien vende), pero no la
+        caja ni los tickets, que dicen lo que cobra la empresa cada día. Las facturas las ve desde K3 (entrega el coche
+        con la suya); si debe dejar de ver la lista, lo decide Juan (docs/21, «Pendiente de tu aprobación»)."""
+        sin_mecanico(s)
+        p = estado.perfil()
+        if p is not None and "coches" in p.modulos and s.rol not in ROLES_GESTION:
+            raise Prohibido("La caja la llevan administración y el dueño.")
+
     def carpeta() -> Path:
         if carpeta_archivos is None:
             raise DatoNoValido("Este programa no tiene carpeta de archivos configurada.")
@@ -2579,7 +2588,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.post("/api/cobros", status_code=201)
     def cobrar(datos: Cobro, s: Ses, conn: Conn):
         """Cobra y, si se pide, emite la factura del ticket en la misma operación: o las dos cosas o ninguna."""
-        sin_mecanico(s)
+        sin_caja(s)
         p = estado.perfil()
         if p is not None and "ordenes" in p.modulos and any(ln.tipo != "producto" for ln in datos.lineas):
             # T16 (F5 de la auditoría): en el taller la mano de obra no se cobra con un ticket de caja, sin
@@ -2600,6 +2609,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             # el Taller (T16, F5) y Reformas (R11, F4).
             raise DatoNoValido("En el alojamiento, las estancias se facturan desde su reserva. "
                                "En la caja solo se venden productos (los extras, como leña o desayuno).")
+        if p is not None and "coches" in p.modulos and any(ln.tipo != "producto" for ln in datos.lineas):
+            # K7 (F4 de la auditoría K6): un coche se cobra en su ficha (`venta_coches.py`), con su factura y su régimen
+            # de IVA; la caja no vende visitas ni bonos. No hay norma que lo pida: es del producto, como los otros.
+            raise DatoNoValido("Los coches se cobran en su ficha, con su factura. En la caja solo se venden productos.")
         lineas = [caja.Linea(**ln.model_dump()) for ln in datos.lineas]
         pagos = [caja.Pago(**p.model_dump()) for p in datos.pagos]
         f = datos.factura
@@ -2632,12 +2645,12 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.get("/api/tickets/{ticket_id}")
     def ver_ticket(ticket_id: int, s: Ses, conn: Conn):
-        sin_mecanico(s)  # repaso 15/12: lleva importes y el cliente (T16 F2, R1)
+        sin_caja(s)  # repaso 15/12: lleva importes y el cliente (T16 F2, R1)
         return ticket_completo(conn, ticket_id)
 
     @app.get("/api/caja")
     def ver_caja(s: Ses, conn: Conn, dia: str | None = None):
-        sin_mecanico(s)  # repaso 15/12: el mecánico del taller y el jefe de obra no tienen Caja (T16 F2, R1)
+        sin_caja(s)  # repaso 15/12: el mecánico del taller y el jefe de obra no tienen Caja (T16 F2, R1)
         d = _dia(dia).isoformat()
         cierre = conn.execute("SELECT * FROM cierre_caja WHERE fecha = ?", (d,)).fetchone()
         return {
@@ -5408,7 +5421,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         nombre, contenido = exportar.exportar(conn, s.persona_id, carpeta_archivos, etiquetas, sensibles,
                                               con_animales=bool(perfil and "animales" in perfil.modulos),
                                               con_vehiculos=bool(perfil and "vehiculos" in perfil.modulos),
-                                              con_obras=bool(perfil and "obras" in perfil.modulos))
+                                              con_obras=bool(perfil and "obras" in perfil.modulos),
+                                              con_coches=bool(perfil and "coches" in perfil.modulos))
         return Response(contenido, media_type="application/zip", headers={
             "Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store"})
 

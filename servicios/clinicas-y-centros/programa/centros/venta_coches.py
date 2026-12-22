@@ -485,6 +485,29 @@ def de_coche(conn: sqlite3.Connection, coche_id: int, hoy: date) -> dict:
     return salida
 
 
+def de_cliente(conn: sqlite3.Connection, cliente_id: int, hoy: date) -> list[dict]:
+    """Los coches de un cliente para su ficha (K7, F5 de la auditoría K6): los que tiene reservados y los comprados.
+    Lo ven los tres roles: ni compra ni margen."""
+    salida = []
+    for f in conn.execute("SELECT coche_id FROM coche_venta WHERE cliente_id = ? UNION SELECT coche_id FROM"
+                          " coche_reserva WHERE cliente_id = ? ORDER BY coche_id DESC", (cliente_id, cliente_id)):
+        c = conn.execute("SELECT * FROM coche WHERE id = ?", (f["coche_id"],)).fetchone()
+        x = de_coche(conn, c["id"], hoy)
+        fila = {"id": c["id"], "marca": c["marca"], "modelo": c["modelo"], "matricula": c["matricula"],
+                "referencia": c["referencia"]}
+        if x["venta"] and x["venta"]["cliente_id"] == cliente_id:
+            v = x["venta"]
+            salida.append({**fila, "que": "comprado", "fecha": v["fecha"], "precio_cent": v["precio_cent"],
+                           "falta_cent": v["falta_cent"], "entregado": bool(v["entrega"]),
+                           "garantia_hasta": v["garantia"]["hasta"] if v["garantia"] else None,
+                           "en_garantia": bool(v["garantia"] and v["garantia"]["vigente"])})
+        elif x["reserva"] and x["reserva"]["cliente_id"] == cliente_id:
+            r = x["reserva"]
+            salida.append({**fila, "que": "reservado", "fecha": r["momento"][:10], "precio_cent": r["precio_cent"],
+                           "hasta": r["hasta"], "senal_cent": r["senal_cent"]})
+    return salida
+
+
 def lista(conn: sqlite3.Connection, desde: str, hasta: str, hoy: date) -> dict:
     """Las ventas en vigor entre dos fechas con lo que dejan (CO13), y sus totales."""
     ventas = []

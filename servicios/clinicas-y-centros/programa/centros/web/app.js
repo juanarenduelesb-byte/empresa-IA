@@ -5,7 +5,7 @@ const PX_5MIN = 14; // igual que --fila en app.css
 const PASO = 15; // minutos por franja de la agenda
 
 const NOMBRE_FORMA = { efectivo: "Efectivo", tarjeta: "Tarjeta", bizum: "Bizum", transferencia: "Transferencia", cheque: "Cheque nominativo", financiera: "La financiera" };
-const NOMBRE_PESTANA_SECTOR = { nutricion: "Nutrición", peluqueria: "Color y documentos", estetica: "Tratamientos y fotos", dental: "Odontograma y tratamientos", fisio: "Historia clínica", psicologia: "Historia y notas", veterinaria: "Animales", fit: "Clases", taller: "Vehículos", reformas: "Obras", alojamientos: "Reservas" };  // A11 (F6)
+const NOMBRE_PESTANA_SECTOR = { nutricion: "Nutrición", peluqueria: "Color y documentos", estetica: "Tratamientos y fotos", dental: "Odontograma y tratamientos", fisio: "Historia clínica", psicologia: "Historia y notas", veterinaria: "Animales", fit: "Clases", taller: "Vehículos", reformas: "Obras", alojamientos: "Reservas", concesionario: "Coches" };  // A11 (F6)
 const COLORES = ["#4646F0", "#0F9D8A", "#D9480F", "#B5179E", "#2B8A3E", "#1971C2", "#E67700"];
 const estado = { token: null, yo: null, cat: null, vista: "hoy", dia: hoyISO(), caja: [], relojes: [], relojesId: [] };
 
@@ -327,7 +327,7 @@ async function cargaCatalogo() {
   botonLimpiezas.textContent = esLimpieza() ? "Mis limpiezas" : "Limpiezas";
   // Taller (T16, F2): el mecánico, sin Clientes, Caja ni buscador de clientes (la API tampoco se los da). Reformas
   // (R1): el jefe de obra, igual (no ve facturas ni cobros); sus obras, con cliente y dirección, en «Obras».
-  for (const v of ["clientes", "caja"]) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = sinClientesNiCaja() || (v === "caja" && tieneModulo("presupuestos"));
+  for (const v of ["clientes", "caja"]) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = v === "caja" ? sinCaja() || tieneModulo("presupuestos") : sinClientesNiCaja();
   preparaBuscador();
   const buscador = document.querySelector(".buscador");
   if (buscador) buscador.hidden = sinClientesNiCaja();
@@ -336,7 +336,7 @@ async function cargaCatalogo() {
   if (atajos) {
     atajos.replaceChildren(...(sinClientesNiCaja()
       ? [h("kbd", {}, "H"), " hoy · ", h("kbd", {}, "A"), " agenda"]
-      : [h("kbd", {}, "/"), " buscar · ", h("kbd", {}, "N"), " cita", ...(tieneModulo("presupuestos") ? [" · ", h("kbd", {}, "P"), " presupuesto"] : [" · ", h("kbd", {}, "C"), " caja"])]));
+      : [h("kbd", {}, "/"), " buscar · ", h("kbd", {}, "N"), " cita", ...(tieneModulo("presupuestos") ? [" · ", h("kbd", {}, "P"), " presupuesto"] : sinCaja() ? [] : [" · ", h("kbd", {}, "C"), " caja"])]));
   }
   vigilaInactividad();
 }
@@ -383,6 +383,7 @@ function muestra(vista) {
     if (["caja", "informes"].includes(vista)) vista = "presupuestos";
     if (["presupuestos", "clientes"].includes(vista) && !esGestion()) vista = "agenda";
   }
+  if (vista === "caja" && esComercial()) vista = "hoy";  // concesionario (K7, F1)
   estado.vista = vista;
   for (const b of document.querySelectorAll("#pestanas button")) b.classList.toggle("activa", b.dataset.vista === vista);
   const f = { hoy: pintaHoy, clases: pintaClases, taller: pintaTaller, obras: pintaObras, coches: pintaCoches, reservas: pintaReservas, limpiezas: pintaLimpiezas, presupuestos: pintaPresupuestos, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, gestion: pintaGestion }[vista];
@@ -816,7 +817,7 @@ function dialogoDetalleCita(c) {
     h("div", { class: "acciones acciones-cita" },
       pendiente && !c.llego_en && !c.confirmada_en ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await api("POST", `/api/citas/${c.id}/confirmar`); tras(`Cita de ${c.cliente} confirmada.`); }) }, "✓ Confirmada") : null,
       // Alojamientos (A11, F7): «Han llegado» es de la reserva (empieza el plazo del art. 6.3 b del RD 933/2021); la cita no lo lleva.
-      !tieneModulo("presupuestos") && pendiente && !c.llego_en && !tieneModulo("reservas") ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await api("POST", `/api/citas/${c.id}/llegada`); tras(`${c.cliente} ya está en el centro.`); }) }, "Ha llegado") : null,
+      !tieneModulo("presupuestos") && pendiente && !c.llego_en && !tieneModulo("reservas") ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await api("POST", `/api/citas/${c.id}/llegada`); tras(`${c.cliente} ya está ${tieneModulo("coches") ? "aquí" : "en el centro"}.`); }) }, "Ha llegado") : null,
       pendiente && !c.llego_en ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => { if (!(await confirma(`¿${c.cliente} no ha venido?`, ["La cita queda como «no vino» y cuenta en su ficha.", "El hueco no se libera: la hora ya ha pasado o está pasando."], "No vino", true))) return; await api("POST", `/api/citas/${c.id}/no_vino`); tras("Marcada como «no vino»."); }) }, "No vino") : null,
       sinClientesNiCaja() ? null : h("button", { type: "button", class: "secundario", onclick: () => { cierraDialogo(); abreFicha(c.cliente_id); } }, "Ver ficha"),
       tieneModulo("notas_sesion") && esClinico() && !["anulada", "no_vino"].includes(c.estado) && c.inicio.slice(0, 10) <= hoyISO()
@@ -826,7 +827,7 @@ function dialogoDetalleCita(c) {
       c.telefono && pendiente ? h("a", { class: "boton secundario", href: enlaceWhatsApp(c.telefono, `Hola, ${c.cliente.split(" ")[0]}. Te recordamos tu cita del ${fechaLarga(c.inicio.slice(0, 10))} a las ${c.inicio.slice(11, 16)} en ${cat.centro.nombre}.${c.online && c.enlace_video ? ` Es por videollamada: entra desde aquí unos minutos antes, ${c.enlace_video}.` : ""} ¿Nos confirmas que ${c.online ? "te conectas" : "vienes"}?`), target: "_blank", rel: "noopener" }, "WhatsApp") : null,
       // Taller (T16, F4): la cita no se cobra como un ticket; lleva a la ficha del cliente para «Recibir el coche».
       tieneModulo("ordenes") ? (esGestion() && !["anulada", "no_vino"].includes(c.estado) ? h("button", { type: "button", onclick: () => { cierraDialogo(); abreFicha(c.cliente_id); } }, "Recibir el coche") : null)
-        : !tieneModulo("presupuestos") && !c.cobrada && !tieneModulo("reservas") && !["anulada", "no_vino"].includes(c.estado) ? h("button", { type: "button", onclick: () => { cierraDialogo(); cobrarCita(c); } }, "Cobrar") : null),  // alojamientos (A11, F4): la estancia se factura en su reserva
+        : !tieneModulo("coches") && !tieneModulo("presupuestos") && !c.cobrada && !tieneModulo("reservas") && !["anulada", "no_vino"].includes(c.estado) ? h("button", { type: "button", onclick: () => { cierraDialogo(); cobrarCita(c); } }, "Cobrar") : null),  // alojamientos (A11, F4): la estancia se factura en su reserva
     pendiente ? form : null,
     h("div", { class: "acciones" },
       pendiente ? h("button", { type: "button", class: "peligro", onclick: intenta(async () => {
@@ -1098,8 +1099,8 @@ function pintaFicha(d) {
       h("p", { class: "tenue" }, [c.telefono ? tel(c.telefono) : null, c.email, c.fecha_nacimiento ? "nació el " + fecha(c.fecha_nacimiento) : null].filter(Boolean).join(" · ") || "Sin teléfono ni correo"),
       h("div", { class: "insignias" },
         // Alojamientos (A11, F6): las estancias van en su pestaña (con su factura); las visitas y lo cobrado en caja no dicen nada.
-        tieneModulo("reservas") ? null : h("span", { class: "etiqueta gris" }, `${d.citas.filter((x) => x.estado === "hecha").length} visitas`),
-        tieneModulo("presupuestos") || tieneModulo("reservas") ? null : h("span", { class: "etiqueta gris" }, `${euros(gastado)} en total`),
+        tieneModulo("coches") || tieneModulo("reservas") ? null : h("span", { class: "etiqueta gris" }, `${d.citas.filter((x) => x.estado === "hecha").length} visitas`),
+        tieneModulo("coches") || tieneModulo("presupuestos") || tieneModulo("reservas") ? null : h("span", { class: "etiqueta gris" }, `${euros(gastado)} en total`),
         proxima ? h("span", { class: "etiqueta" }, `Próxima cita: ${fechaCorta(proxima.inicio)}`) : null,
         d.documentos.length ? h("span", { class: "etiqueta gris" }, d.documentos.length === 1 ? "1 documento" : `${d.documentos.length} documentos`) : null,
         d.bonos.filter((b) => b.sesiones_usadas < b.sesiones_total).map((b) => h("span", { class: "etiqueta verde" }, `Bono ${b.servicio}: quedan ${b.sesiones_total - b.sesiones_usadas}`))),
@@ -1109,11 +1110,11 @@ function pintaFicha(d) {
     h("div", { class: "acciones-cabecera" },
       c.telefono ? h("a", { class: "boton secundario", href: enlaceWhatsApp(c.telefono, `Hola, ${c.nombre}.`), target: "_blank", rel: "noopener" }, "WhatsApp") : null,
       tieneModulo("presupuestos") ? h("button", { type: "button", class: "secundario", onclick: () => dialogoNuevoPres({ id: c.id, nombre }) }, "Nuevo presupuesto") : null,
-      tieneModulo("reservas") || tieneModulo("ordenes") || tieneModulo("obras") || tieneModulo("presupuestos") ? null : h("button", { type: "button", class: "secundario", onclick: () => { estado.caja = []; estado.clienteCaja = { id: c.id, nombre }; estado.datosFiscalesCaja = null; estado.pestanaCaja = "cobrar"; muestra("caja"); } }, "Cobrar"),  // taller (T16, F5): se cobra en la orden
+      tieneModulo("coches") || tieneModulo("reservas") || tieneModulo("ordenes") || tieneModulo("obras") || tieneModulo("presupuestos") ? null : h("button", { type: "button", class: "secundario", onclick: () => { estado.caja = []; estado.clienteCaja = { id: c.id, nombre }; estado.datosFiscalesCaja = null; estado.pestanaCaja = "cobrar"; muestra("caja"); } }, "Cobrar"),  // taller (T16, F5): se cobra en la orden
       h("button", { type: "button", class: "secundario", onclick: () => dialogoHueco({ cliente: { id: c.id, nombre } }) }, "Buscar hueco"),
       h("button", { type: "button", onclick: () => dialogoCita({ inicio: `${hoyISO()}T10:00`, cliente: { id: c.id, nombre } }) }, "Nueva cita")));
   pinta(cabecera, barra, contenido);
-  elige(pestanas.some((x) => x[0] === estado.pestanaFicha) ? estado.pestanaFicha : tieneModulo("reservas") || tieneModulo("animales") || tieneModulo("vehiculos") || tieneModulo("obras") || tieneModulo("presupuestos") ? "sector" : "datos");
+  elige(pestanas.some((x) => x[0] === estado.pestanaFicha) ? estado.pestanaFicha : tieneModulo("reservas") || tieneModulo("animales") || tieneModulo("vehiculos") || tieneModulo("obras") || tieneModulo("presupuestos") || tieneModulo("coches") ? "sector" : "datos");
 }
 
 // Pestaña «Citas y cobros»: línea de tiempo (próximas arriba, luego lo pasado por meses) y, al lado, resumen,
@@ -1403,7 +1404,7 @@ async function vistaCobrar(resumen) {
         const [quitada] = estado.caja.splice(i, 1); refresca();
         avisa(`Quitado del ticket: ${quitada.descripcion || "una línea"}.`, false, { texto: "Deshacer", fn: () => { estado.caja.splice(Math.min(i, estado.caja.length), 0, quitada); refresca(); } });
       } }, "×")))
-      : [h("div", { class: "vacio-ticket" }, h("strong", {}, "Ticket vacío"), h("span", {}, tieneModulo("reservas") || tieneModulo("ordenes") || tieneModulo("obras") ? "Toca un producto para añadirlo." : "Toca un servicio o un producto para añadirlo."))]));
+      : [h("div", { class: "vacio-ticket" }, h("strong", {}, "Ticket vacío"), h("span", {}, tieneModulo("coches") || tieneModulo("reservas") || tieneModulo("ordenes") || tieneModulo("obras") ? "Toca un producto para añadirlo." : "Toca un servicio o un producto para añadirlo."))]));
     totalEl.replaceChildren(h("span", {}, "Total"), h("strong", {}, euros(total())));
     pintaBonos();
     pintaPagos();
@@ -1483,8 +1484,8 @@ async function vistaCobrar(resumen) {
     h("div", { class: "caja" },
       // Taller (T16, F5): solo productos; los trabajos se cobran en la factura de la orden (art. 15.1) y no hay bonos.
       // Alojamientos (A11, F4): solo productos (los extras); la estancia se factura desde su reserva.
-      tieneModulo("reservas") || tieneModulo("ordenes") || tieneModulo("obras") ? h("div", { class: "catalogo-caja" },
-        h("p", { class: "tenue pequeno" }, tieneModulo("reservas") ? "Aquí se venden los extras como productos sueltos (leña, desayuno…). Las estancias se facturan desde su reserva, en «Reservas»." : tieneModulo("obras") ? "Aquí se venden productos sueltos. Las obras se cobran por certificación, con su factura, desde «Obras»." : "Aquí se venden productos de mostrador. Los trabajos del taller se cobran en la factura de su orden (art. 15.1), desde «Hoy» o «Taller»."),  // reformas: R11 (F4)
+      tieneModulo("coches") || tieneModulo("reservas") || tieneModulo("ordenes") || tieneModulo("obras") ? h("div", { class: "catalogo-caja" },
+        h("p", { class: "tenue pequeno" }, tieneModulo("coches") ? "Aquí se venden productos sueltos. Los coches y las señales se cobran en la ficha de cada coche, en «Coches», y salen en la caja del día." : tieneModulo("reservas") ? "Aquí se venden los extras como productos sueltos (leña, desayuno…). Las estancias se facturan desde su reserva, en «Reservas»." : tieneModulo("obras") ? "Aquí se venden productos sueltos. Las obras se cobran por certificación, con su factura, desde «Obras»." : "Aquí se venden productos de mostrador. Los trabajos del taller se cobran en la factura de su orden (art. 15.1), desde «Hoy» o «Taller»."),  // reformas: R11 (F4)
         productos || h("p", { class: "tenue" }, "No hay productos dados de alta."))
         : h("div", { class: "catalogo-caja" }, servicios, productos,
           h("details", { class: "bloque-caja" }, h("summary", {}, "Vender un bono de sesiones"), bonoForm)),
@@ -1829,9 +1830,11 @@ function textoFaltanParte(n, f) {
   if (!m) return `al parte le faltan ${plural(n, "dato", "datos")} (el primero: ${f.texto}, ${f.inciso})`;
   return `faltan los partes de ${m[1]} de los ${m[2]} viajeros (${f.inciso})${n > 1 ? ` y ${plural(n - 1, "dato más", "datos más")}` : ""}`;
 }
-function palabraCentro() { return tieneModulo("presupuestos") ? "negocio" : tieneModulo("ordenes") ? "taller" : tieneModulo("obras") ? "empresa" : tieneModulo("reservas") ? "alojamiento" : "centro"; }  // T16 (F9); reformas, R11 (F7); alojamientos, A11 (F6)
-function elCentro() { return tieneModulo("obras") ? "la empresa" : `el ${palabraCentro()}`; }  // R11 (F7)
-function delCentro() { return tieneModulo("obras") ? "de la empresa" : `del ${palabraCentro()}`; }
+function esComercial() { return !!estado.cat && tieneModulo("coches") && !esGestion(); }  // concesionario (K7, F1): ve clientes, no la caja
+function sinCaja() { return sinClientesNiCaja() || esComercial(); }
+function palabraCentro() { return tieneModulo("presupuestos") ? "negocio" : tieneModulo("ordenes") ? "taller" : tieneModulo("coches") || tieneModulo("obras") ? "empresa" : tieneModulo("reservas") ? "alojamiento" : "centro"; }  // T16 (F9); reformas, R11 (F7); alojamientos, A11 (F6)
+function elCentro() { return tieneModulo("coches") || tieneModulo("obras") ? "la empresa" : `el ${palabraCentro()}`; }  // R11 (F7)
+function delCentro() { return tieneModulo("coches") || tieneModulo("obras") ? "de la empresa" : `del ${palabraCentro()}`; }
 function nombreDeCliente(c) { return c && c.nombre ? `${c.nombre} ${c.apellidos || ""}`.trim() : ""; }
 function esGestion() { return ["admin", "recepcion"].includes(estado.yo.rol); }
 
@@ -1849,6 +1852,11 @@ function modulosFicha(c, d) {
     return h("div", { class: "modulos-ficha" }, bloques);
   }
   if (tieneModulo("presupuestos")) return h("div", { class: "modulos-ficha" }, bloquePresupuestosCliente(c));  // B1
+  if (tieneModulo("coches")) {  // concesionario: los coches del cliente (K7, F5), en coches.js
+    bloques.push(bloqueCochesCliente(c));
+    if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
+    return h("div", { class: "modulos-ficha" }, bloques);
+  }
   if (tieneModulo("obras")) {  // reformas: las obras del cliente (R1)
     bloques.push(bloqueObrasCliente(c));
     if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
@@ -2011,7 +2019,7 @@ function bloqueConsentimientos(c, d) {
         h("span", { class: "icono-doc", "aria-hidden": "true" }, "▤"),
         h("span", { class: "texto-doc" }, h("strong", {}, x.plantilla + (x.animal ? ` · ${x.animal}` : "")), h("span", { class: "tenue pequeno" }, (x.cita_inicio ? `${x.cita_servicio} del ${fecha(x.cita_inicio.slice(0, 10))} · ` : "") + `Firmado el ${fechaHora(x.firmado_en)} · recogió ${x.persona}`)),
         h("span", { class: `pastilla ${x.revocado_en ? "gris" : "ok"}` }, x.revocado_en ? `Retirado el ${fecha(x.revocado_en.slice(0, 10))}` : "Vigente")))))
-      : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin consentimientos firmados"), h("span", {}, tieneModulo("ordenes") ? "Lo que firme el cliente en la tablet (por ejemplo, las comunicaciones) sale aquí." : "Antes de un tratamiento que lo pida, el cliente lo firma con el dedo en la tablet."));
+      : h("div", { class: "vacio-grande" }, h("strong", {}, "Sin consentimientos firmados"), h("span", {}, tieneModulo("ordenes") || tieneModulo("coches") ? "Lo que firme el cliente en la tablet (por ejemplo, las comunicaciones) sale aquí." : "Antes de un tratamiento que lo pida, el cliente lo firma con el dedo en la tablet."));
     cuerpo.replaceChildren(...limpia([avisos, lista]));
   });
   const recarga = () => (d ? abreFicha(c.id) : carga());
@@ -5789,7 +5797,7 @@ async function pintaGestion() {
   const dir = esDireccion();
   const sala = estado.cat.perfil.sala;
   const pestanas = [];
-  if (dir) pestanas.push(["equipo", "Equipo"], ["servicios", tieneModulo("obras") || tieneModulo("presupuestos") ? "Visitas" : "Servicios"]);  // reformas: R11 (F7)
+  if (dir) pestanas.push(["equipo", "Equipo"], ["servicios", tieneModulo("coches") || tieneModulo("obras") || tieneModulo("presupuestos") ? "Visitas" : "Servicios"]);  // reformas: R11 (F7)
   if (tieneModulo("stock") && (dir || esGestion())) pestanas.push(["productos", dir ? "Productos y stock" : "Stock"]);
   if (dir) pestanas.push(["horario", "Horario y festivos"], ["salas", mayus(sala.plural) + (tieneModulo("quirofano") ? " y quirófano" : "")]);
   if (dir && tieneModulo("consentimientos")) pestanas.push(["consentimientos", "Consentimientos"]);
@@ -5803,7 +5811,7 @@ async function pintaGestion() {
   if (dir) pestanas.push(["importar", "Importar y exportar"], ["copias", "Copias de seguridad"]);
   if (!pestanas.some((p) => p[0] === estado.pestanaGestion)) estado.pestanaGestion = pestanas.length ? pestanas[0][0] : null;
   const cabecera = h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Gestión"),
-    h("p", { class: "tenue" }, dir ? tieneModulo("presupuestos") ? "Equipo, tipos de visita, horario y copias. Las tarifas y tus datos están en Presupuestos." : `Equipo, ${tieneModulo("obras") ? "visitas" : "servicios"} y precios, horario, salas y textos ${delCentro()}. Solo lo ve dirección.` : "La configuración del centro la lleva dirección. Aquí tienes lo tuyo.")));
+    h("p", { class: "tenue" }, dir ? tieneModulo("presupuestos") ? "Equipo, tipos de visita, horario y copias. Las tarifas y tus datos están en Presupuestos." : `Equipo, ${tieneModulo("coches") || tieneModulo("obras") ? "visitas" : "servicios"} y precios, horario, salas y textos ${delCentro()}. Solo lo ve dirección.` : "La configuración del centro la lleva dirección. Aquí tienes lo tuyo.")));
   if (!pestanas.length) return pinta(cabecera, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Nada que gestionar"), h("span", {}, "La configuración del centro es solo para dirección.")));
   const barra = h("div", { class: "pestanas", role: "tablist" }, pestanas.map(([clave, titulo]) =>
     h("button", { type: "button", role: "tab", class: estado.pestanaGestion === clave ? "activa" : null, "aria-selected": String(estado.pestanaGestion === clave), onclick: () => { estado.pestanaGestion = clave; pintaGestion(); } }, titulo)));
@@ -6343,9 +6351,9 @@ async function vistaImportar() {
   const repinta = async () => { if (estado.vista === "gestion") await pintaGestion(); };
   const h0 = await api("GET", "/api/importaciones");
   const exportarTarjeta = h("section", { class: "tarjeta" },
-    h("div", { class: "titulo-bloque" }, h("h2", {}, tieneModulo("presupuestos") ? "Exportar todo" : "Exportar todo el centro"),
+    h("div", { class: "titulo-bloque" }, h("h2", {}, tieneModulo("coches") || tieneModulo("presupuestos") ? "Exportar todo" : "Exportar todo el centro"),
       h0.exportaciones.length ? h("span", { class: "tenue pequeno" }, `Última: ${fechaHora(h0.exportaciones[0].momento)} (${h0.exportaciones[0].persona})`) : null),
-    h("p", { class: "tenue" }, `Un archivo ZIP con todo: clientes, ${tieneModulo("vehiculos") ? "vehículos, " : ""}${tieneModulo("obras") ? "obras, banco de precios, " : ""}${tieneModulo("presupuestos") ? "tarifas, presupuestos con sus versiones y firmas, citas y fichas," : "citas, ventas, bonos, servicios, productos, fichas, firmas, fotos y documentos,"} en hojas para Excel (CSV) y en JSON para otro programa. Los datos son vuestros y os los lleváis cuando queráis. Los PIN del equipo no salen.`),
+    h("p", { class: "tenue" }, `Un archivo ZIP con todo: clientes, ${tieneModulo("vehiculos") ? "vehículos, " : ""}${tieneModulo("obras") ? "obras, banco de precios, " : ""}${tieneModulo("coches") ? "coches, sus ventas, lotes, " : ""}${tieneModulo("presupuestos") ? "tarifas, presupuestos con sus versiones y firmas, citas y fichas," : "citas, ventas, bonos, servicios, productos, fichas, firmas, fotos y documentos,"} en hojas para Excel (CSV) y en JSON para otro programa. Los datos son vuestros y os los lleváis cuando queráis. Los PIN del equipo no salen.`),
     h("div", { class: "acciones-fila" },
       h("button", { type: "button", class: "secundario", onclick: intenta(async (ev) => {
         const b = ev.currentTarget; b.disabled = true; b.textContent = "Preparando el archivo…";
@@ -6930,7 +6938,7 @@ async function pintaHoy() {
   const ahora = new Date(); ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset());
   const ya = ahora.toISOString().slice(0, 16);
   const estadoCita = (c) => c.estado === "hecha" ? ["Atendida", "ok"] : c.estado === "no_vino" ? ["No vino", "mal"]
-    : c.llego_en ? ["En el centro", "en"] : c.fin < ya ? ["Sin marcar", "aviso"] : c.confirmada_en ? ["Confirmada", "conf"] : ["Sin confirmar", ""];
+    : c.llego_en ? [tieneModulo("coches") ? "Ha llegado" : "En el centro", "en"] : c.fin < ya ? ["Sin marcar", "aviso"] : c.confirmada_en ? ["Confirmada", "conf"] : ["Sin confirmar", ""];
   const kpi = (titulo, cifra, detalle, accion) => h("button", { type: "button", class: "kpi", onclick: accion || null, disabled: !accion },
     h("span", { class: "tenue" }, titulo), h("strong", {}, cifra), h("span", { class: "detalle" }, detalle));
   const filas = r.citas.map((c) => {
@@ -6971,7 +6979,7 @@ async function pintaHoy() {
     h("span", { class: "tenue" }, `${c.servicio} · ${euros(c.precio_cent)}`), h("button", { type: "button", class: "enlace", onclick: () => cobrarCita({ id: c.cita_id, cliente_id: c.cliente_id, cliente: c.cliente, servicio_id: c.servicio_id, servicio: c.servicio, precio_cent: c.precio_cent, inicio: c.inicio }) }, "Cobrar"))));
   if (r.copias && r.copias.aviso) avisos.unshift(h("div", { class: "aviso-hoy" }, h("span", { class: "punto ambar" }), h("div", {},
     h("strong", {}, r.copias.ultima ? `La última copia de seguridad es de ${haceCuanto(r.copias.dias)}` : "Todavía no hay ninguna copia de seguridad"),
-    h("span", { class: "tenue" }, esDireccion() ? "Si el ordenador se rompe, se pierde lo que no esté copiado." : "Díselo a quien dirige el centro."),
+    h("span", { class: "tenue" }, esDireccion() ? "Si el ordenador se rompe, se pierde lo que no esté copiado." : `Díselo a quien dirige ${elCentro()}.`),
     esDireccion() ? h("button", { type: "button", class: "enlace", onclick: () => { estado.pestanaGestion = "copias"; muestra("gestion"); } }, "Hacer una copia ahora") : null)));
   if (r.avisos_por_mandar && r.avisos_por_mandar.length) {
     const n = r.avisos_por_mandar.length;
@@ -7541,7 +7549,7 @@ function preparaBuscador() {
     if (ev.key === "/") { ev.preventDefault(); campo.focus(); }
     else if (ev.key === "n" || ev.key === "N") { ev.preventDefault(); dialogoCita({ inicio: `${estado.vista === "agenda" ? estado.dia : hoyISO()}T10:00` }); }
     else if ((ev.key === "p" || ev.key === "P") && tieneModulo("presupuestos") && esGestion()) { ev.preventDefault(); dialogoNuevoPres(null); }  // B1
-    else if ((ev.key === "c" || ev.key === "C") && !sinClientesNiCaja() && !tieneModulo("presupuestos")) { ev.preventDefault(); estado.pestanaCaja = "cobrar"; muestra("caja"); }  // R11 (F14)
+    else if ((ev.key === "c" || ev.key === "C") && !sinCaja() && !tieneModulo("presupuestos")) { ev.preventDefault(); estado.pestanaCaja = "cobrar"; muestra("caja"); }  // R11 (F14)
     else if (ev.key === "h" || ev.key === "H") { ev.preventDefault(); muestra("hoy"); }
     else if (ev.key === "a" || ev.key === "A") { ev.preventDefault(); muestra("agenda"); }
   });
@@ -7620,8 +7628,8 @@ function barraHorizontal(partes, max) {
 
 async function pintaInformes() {
   const cabecera = h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Informes"),
-    h("p", { class: "tenue" }, `Cómo va ${elCentro()}: facturación, ${tieneModulo("reservas") ? "ocupación de las unidades, " : `equipo, ${tieneModulo("obras") ? "" : "ocupación, "}`}clientes, gastos e impuestos. Solo lo ve dirección.`)));
-  if (!esDireccion()) return pinta(cabecera, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Solo para dirección"), h("span", {}, "Los informes y los gastos del centro los ve quien lo administra.")));
+    h("p", { class: "tenue" }, `Cómo va ${elCentro()}: facturación, ${tieneModulo("coches") ? "coches vendidos y lo que dejan, " : tieneModulo("reservas") ? "ocupación de las unidades, " : `equipo, ${tieneModulo("obras") ? "" : "ocupación, "}`}${tieneModulo("coches") ? "" : "clientes, "}gastos e impuestos. Solo lo ve dirección.`)));
+  if (!esDireccion()) return pinta(cabecera, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Solo para dirección"), h("span", {}, `Los informes y los gastos ${delCentro()} los ve quien dirige.`)));
   const pestanas = [["resumen", "Resumen"], ["gastos", "Gastos"], ["impuestos", "Impuestos (orientativo)"]];
   if (!pestanas.some((p) => p[0] === estado.pestanaInformes)) estado.pestanaInformes = "resumen";
   const barra = h("div", { class: "pestanas no-imprimir", role: "tablist" }, pestanas.map(([clave, titulo]) =>
@@ -7641,6 +7649,7 @@ async function vistaResumenInformes() {
   const csv = (t) => botonCsv(`/api/informes/${t}.csv?${q}`, `informe-${t}-${rg.desde}-${rg.hasta}.csv`);
   const filtros = filtrosPeriodo(rg, (nuevo) => { estado.rangoInformes = nuevo; pintaInformes(); },
     h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF"));
+  if (tieneModulo("coches")) return informeCoches(r, rg, filtros, csv);  // concesionario (K7, F2), en coches.js
   const ant = r.anterior.desde === r.anterior.hasta ? `frente al ${fecha(r.anterior.desde)}` : `frente al periodo ${rangoFechas(r.anterior.desde, r.anterior.hasta)}`;
   const cl = r.clientes;
   const kpis = h("div", { class: "kpis kpis-informe" },

@@ -20,6 +20,7 @@ URL = "http://127.0.0.1:8765/"
 W = int(sys.argv[1]) if len(sys.argv) > 1 else 1440
 OUT = (sys.argv[2] if len(sys.argv) > 2 else "capturas/").rstrip("/") + "/"
 PIN = {"Laura Méndez": "2580", "Sara Pons": "3691", "Marta Ruiz": "4826"}
+PREFIJO = sys.argv[3] if len(sys.argv) > 3 else "k6"
 LOG = []
 
 
@@ -34,7 +35,7 @@ def entra(pg, nombre):
     pg.wait_for_timeout(1000)
 
 
-def cap(pg, nombre, entera=True): pg.screenshot(path=f"{OUT}k6-{nombre}-{W}.png", full_page=entera)
+def cap(pg, nombre, entera=True): pg.screenshot(path=f"{OUT}{PREFIJO}-{nombre}-{W}.png", full_page=entera)
 def txt(pg, sel="main", n=1200): return pg.locator(sel).first.inner_text()[:n].replace("\n", " | ")
 def nav(pg, v): pg.locator(f'#pestanas button[data-vista="{v}"]').click(); pg.wait_for_timeout(800)
 def tab(pg, t): pg.locator("main").get_by_role("tab", name=t, exact=True).click(); pg.wait_for_timeout(700)
@@ -71,7 +72,9 @@ def cp2(pg):
     t0 = time.time()
     toca(pg, "Nuevo lote")
     for k, v in (("origen", "Subastas Ejemplo"), ("numero", "C-200"), ("marca", "Norvia"), ("modelo", "Lince"), ("km", "58000"), ("salida_cent", "7000"), ("venta_prevista_cent", "12300")):
-        c = pg.locator(f'#dialogo [name="{k}"]'); c.click(); c.press_sequentially(v)
+        c = pg.locator(f'#dialogo [name="{k}"]')
+        if c.input_value(): continue  # la subasta, que desde K7 viene puesta con la última
+        c.click(); c.press_sequentially(v)
     elige(pg, "combustible", "gasolina")
     envia(pg)
     s = time.time() - t0
@@ -121,7 +124,7 @@ with sync_playwright() as p:
     paso(pg, "dueña informes", mira(pg, "informes", "d-informes", 3000))
     paso(pg, "dueña gestión", lambda: gestion(pg, "d"))
     paso(pg, "dueña clientes", mira(pg, "clientes", "d-clientes", 500))
-    paso(pg, "dueña ficha cliente", lambda: (pg.evaluate("abreFicha(1)"), pg.wait_for_timeout(900), cap(pg, "d-ficha-cliente"), txt(pg))[-1])
+    paso(pg, "dueña ficha cliente", lambda: (pg.evaluate("abreFicha(5)"), pg.wait_for_timeout(900), cap(pg, "d-ficha-cliente"), tab(pg, "Datos"), cap(pg, "d-ficha-datos"), txt(pg))[-1])
     paso(pg, "dueña caja", mira(pg, "caja", "d-caja", 900))
     paso(pg, "dueña agenda", mira(pg, "agenda", "d-agenda", 500))
     pg.locator("#salir").click(); pg.wait_for_timeout(500); entra(pg, "Sara Pons")

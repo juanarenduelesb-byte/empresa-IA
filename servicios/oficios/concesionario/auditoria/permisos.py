@@ -20,7 +20,8 @@ sys.path.insert(0, str(RAIZ / "servicios" / "clinicas-y-centros" / "programa"))
 from centros import app, coches, db, demo, perfiles  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-ROLES = {"Dueño": ("Laura Méndez", "2580"), "Administración": ("Sara Pons", "3691"), "Comercial": ("Marta Ruiz", "4826")}
+ROLES = {"Dueño": ("Laura Méndez", "2580"), "Administración": ("Sara Pons", "3691"),
+         "Comercial": ("Marta Ruiz", "4826")}
 CLAVES = re.compile(r'"(coste\w*|compra|compras|gastos|margen\w*|puja\w*|resultado|vendedor\w*)"\s*:')
 CONSULTA = {"desde": "2026-01-01", "hasta": "2027-12-31", "q": "a", "marca": "Norvia", "modelo": "Lince", "anio": 2026,
             "trimestre": 4, "mes": "2026-12", "dia": None, "servicio_id": 1, "periodo": "2026-12"}

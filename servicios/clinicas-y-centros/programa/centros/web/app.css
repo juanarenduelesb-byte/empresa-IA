@@ -1076,7 +1076,7 @@ a.boton.secundario:hover { background: var(--fondo); border-color: var(--tenue);
 .campo-hora select { width: 80px; }
 .campo-fecha.compacta { display: inline-flex; width: auto; }
 .campo-fecha.compacta select { min-height: 36px; padding: 6px 26px 6px 10px; font-size: .9rem; }
-.campo-fecha.compacta .f-dia { flex-basis: 66px; width: 66px; }
+.campo-fecha.compacta .f-dia { flex-basis: 72px; width: 72px; padding-right: 20px; }
 .campo-fecha.compacta .f-mes { flex: 0 0 80px; width: 80px; }
 .campo-fecha.compacta .f-anio { flex-basis: 96px; width: 96px; }
 
@@ -1956,3 +1956,6 @@ dl.totales-pres { grid-template-columns: minmax(0, 1fr) auto; justify-content: s
 .barra-motivo span { display: block; height: 100%; border-radius: 99px; background: var(--acento); }
 .hoy aside .fila-seguir { grid-template-columns: minmax(0, 1fr) auto; }
 @media (max-width: 560px) { .fila-seguir { grid-template-columns: minmax(0, 1fr) auto; } .lista-motivos li { grid-template-columns: minmax(0, 1fr) auto; } .barra-motivo { grid-column: 1 / -1; grid-row: 2; } }
+
+/* K7 (F9 de K6): la fecha de nacimiento se salía de la ficha del cliente en todos los sectores. */
+.fila > .campo:has(> .campo-fecha.mes-entero) { flex: 1 1 330px; min-width: 322px; }

@@ -374,7 +374,8 @@ def resumen_trimestre(conn: sqlite3.Connection, anio: int, t: int) -> dict:
         "nota": "Orientativo: revisar con la gestoría. Las ventas salen de la caja (tickets no anulados) y de las "
                 "facturas de las certificaciones de obra y de las estancias, si las hay, y los "
                 "gastos de los apuntados aquí"
-                + (" (y, de los coches, los de su ficha; lo que costó cada uno cuenta cuando se vende)"
+                + (" (y, de los coches, los de su ficha; lo que costó cada uno cuenta cuando se vende). Las ventas de"
+                   " coches salen de sus facturas: en REBU, el IVA es solo el del margen (Ley 37/1992, art. 137.Uno)"
                    if ventas["coches"] else "") + ". No incluye el pago fraccionado (modelo 130) ni el Impuesto sobre "
                 "Sociedades.",
     }

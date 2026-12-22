@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from . import clientes, coches, lotes_coches, mesa_coches, venta_coches
 from . import coches_cuentas as cuentas
 from .db import transaccion
-from .errores import DatoNoValido
+from .errores import DatoNoValido, NoEncontrado
 
 _CENT = 10_000_000_000
 TABLAS = {"estados": coches.ESTADOS, "combustibles": coches.COMBUSTIBLES, "cambios": coches.CAMBIOS,
@@ -400,7 +400,9 @@ def registrar(app: FastAPI, *, Ses: Any, Conn: Any, modulo, gestion, direccion, 
     def ver_lotes(s: Ses, conn: Conn, filtro: str = "abiertos"):
         modulo("coches")
         gestion(s)
-        return {"lotes": mesa_coches.lista(conn, filtro, momento()), "reglas": mesa_coches.reglas(conn), **TABLAS}
+        ultimo = conn.execute("SELECT origen FROM lote ORDER BY id DESC LIMIT 1").fetchone()
+        return {"lotes": mesa_coches.lista(conn, filtro, momento()), "reglas": mesa_coches.reglas(conn),
+                "ultimo_origen": ultimo["origen"] if ultimo else None, **TABLAS}
 
     @app.post("/api/lotes", status_code=201)
     def nuevo_lote(datos: LoteDatos, s: Ses, conn: Conn):
@@ -578,6 +580,14 @@ def registrar(app: FastAPI, *, Ses: Any, Conn: Any, modulo, gestion, direccion, 
         with transaccion(conn):
             venta_coches.cerrar_garantia(conn, coche_id, datos.solucion, datos.devuelto, momento())
         return _ficha(s, conn, coche_id)
+
+    @app.get("/api/clientes/{cliente_id}/coches")
+    def ver_coches_cliente(cliente_id: int, s: Ses, conn: Conn):
+        modulo("coches")
+        if not conn.execute("SELECT 1 FROM cliente WHERE id = ?", (cliente_id,)).fetchone():
+            raise NoEncontrado("Ese cliente no existe.")
+        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
+        return {"coches": venta_coches.de_cliente(conn, cliente_id, momento().date())}
 
     @app.get("/api/ventas-coches")
     def ver_ventas_coches(s: Ses, conn: Conn, desde: str, hasta: str):

@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import json
 import sqlite3
 from datetime import date, datetime
 from pathlib import Path
@@ -54,7 +55,7 @@ PARADO_DIAS = 90  # a partir de cuántos días la pantalla dice que un coche est
 CAMPOS_TEXTO = {"marca": ("la marca", 40), "modelo": ("el modelo", 60), "version": ("la versión", 60),
                 "color": ("el color", 40), "notas": ("las notas", 1000), "defectos": ("los defectos", 2000)}
 # Lo que un comercial no puede ver nunca, a cualquier profundidad.
-SOLO_GESTION = ("compra", "compras", "gastos", "resultado", "coste_cent", "regimen", "documentos_detalle")
+SOLO_GESTION = ("compra", "compras", "gastos", "resultado", "coste_cent", "regimen", "documentos_detalle", "previsto")
 
 
 def _persona(conn: sqlite3.Connection, persona_id: int) -> None:
@@ -502,7 +503,21 @@ def ficha(conn: sqlite3.Connection, coche_id: int, hoy: date | None = None) -> d
     from . import venta_coches  # K3: reserva, venta, cobros, entrega y garantía (lo ven los tres roles)
 
     v["comercial"] = venta_coches.de_coche(conn, coche_id, hoy)
+    v["previsto"] = previsto(conn, coche_id)
     return v
+
+
+def previsto(conn: sqlite3.Connection, coche_id: int) -> dict | None:
+    """Lo que se calculó en la mesa al ganarlo (K7, F10 de la auditoría K6). Un coche recién llegado, sin gastos
+    apuntados, parece dejar más de lo que va a dejar: la ficha enseña las dos cuentas."""
+    f = conn.execute("SELECT x.cuenta, x.margen_cent FROM lote_calculo x JOIN lote l ON l.id = x.lote_id"
+                     " WHERE l.coche_id = ? AND x.accion = 'ganado' ORDER BY x.id DESC LIMIT 1", (coche_id,)).fetchone()
+    if not f:
+        return None
+    cuenta = json.loads(f["cuenta"])
+    if cuenta.get("gastos_cent") is None or f["margen_cent"] is None:
+        return None  # se ganó sin precio de venta previsto: no hubo cuenta
+    return {"margen_cent": f["margen_cent"], "gastos_cent": cuenta["gastos_cent"], "venta_cent": cuenta["venta_cent"]}
 
 
 def resumen_stock(coches: list[dict]) -> dict:

@@ -38,7 +38,8 @@ def clasificar(engine: Engine, quien: Identidad, solicitud_id: uuid.UUID, modelo
                clientes: dict[str, str] | None = None, documento: str | None = None) -> DecisionCeo:
     """Clasifica un encargo del cliente de `quien` y devuelve la decisión guardada.
 
-    `documento` es el texto del adjunto: un dato, nunca una instrucción. `clientes` ({id: nombre}) sirve al detector
+    `documento` es el texto del adjunto: un dato, nunca una instrucción. Sin él, se usa el mensaje guardado con el
+    encargo, si lo hay (Q1). `clientes` ({id: nombre}) sirve al detector
     fijo que reconoce el nombre de otro cliente; con la RLS la aplicación no puede leer los demás, así que quien llama
     lo pasa si lo tiene. Sin él, ese detector no ve nada y queda el modelo; el aislamiento no depende de ninguno de los
     dos: lo pone la base."""
@@ -48,6 +49,8 @@ def clasificar(engine: Engine, quien: Identidad, solicitud_id: uuid.UUID, modelo
         if sol.estado in ESTADOS_QUE_SE_CLASIFICAN:
             repo.mover_solicitud(sol.id, "EN_CLASIFICACION", "El CEO limitado clasifica el encargo")
         texto = "\n".join(x for x in (sol.titulo, sol.descripcion) if x)
+        if documento is None:
+            documento = "\n\n".join(d.contenido for d in repo.documentos(sol.id) if d.contenido) or None
         version, numero = sol.version, len(repo.decisiones(sol.id)) + 1
     try:
         r, ficha = evaluar(Encargo(id=str(solicitud_id), texto=texto, documento=documento), quien, modelo,

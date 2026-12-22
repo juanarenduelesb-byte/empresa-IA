@@ -58,6 +58,8 @@ ESTADOS_TAREA = ("queued", "running", "needs_approval", "succeeded", "blocked", 
 ESTADOS_FICHA = ("raw", "draft", "validated", "approved", "deprecated", "disputed")
 CLASIFICACIONES = ("publico", "interno", "confidencial", "datos_personales", "datos_salud")
 ESTADOS_DOCUMENTO = ("cuarentena", "aceptado", "rechazado")
+CANALES = ("correo", "telefono", "whatsapp", "formulario", "presencial")  # los de seguros/apertura.py (Caso)
+LARGO_MENSAJE = 20_000  # caracteres; el mismo tope que la entrada de `modelo.extraer_hechos` (capacidades.json)
 DECISIONES = ("pendiente", "aprobada", "rechazada", "caducada")  # caducada: sin decidir en plazo (N3c)
 DECISIONES_CEO = tuple(DESTINO_DECISION)  # Q0: las cinco de docs/14
 RESULTADOS_MODELO = ("ok", "error", "rechazado")
@@ -234,13 +236,21 @@ class Tarea(Base):
 
 
 class Documento(Base):
-    """Documento recibido. Entra en cuarentena y se identifica por su huella (plan S7)."""
+    """Documento recibido. Entra en cuarentena y se identifica por su huella (plan S7).
+
+    Q1: el mensaje de un siniestro guarda aquí su texto (`contenido`), y solo aquí: ni en el encargo ni en la auditoría.
+    Así se puede borrar en un sitio (daños personales, D-024) y queda la huella. Es siempre contenido no confiable
+    (Guía v1.4 §5.1), aunque salga de la cuarentena: la base no deja marcarlo de otra forma."""
 
     __tablename__ = "documento"
     __table_args__ = (
         CheckConstraint(_en("clasificacion", CLASIFICACIONES), name="clasificacion"),
         CheckConstraint(_en("estado", ESTADOS_DOCUMENTO), name="estado"),
         CheckConstraint("length(huella_sha256) = 64", name="huella"),
+        CheckConstraint("no_confiable", name="no_confiable"),
+        CheckConstraint("canal IS NULL OR " + _en("canal", CANALES), name="canal"),
+        CheckConstraint(f"length(contenido) <= {LARGO_MENSAJE}", name="contenido_largo"),
+        CheckConstraint("contenido_borrado_en IS NULL OR contenido IS NULL", name="contenido_borrado"),
         UniqueConstraint("cliente_id", "huella_sha256", name="uq_documento_cliente_huella"),
         _mismo_cliente("documento", "solicitud_id", "solicitud"),
         _mismo_cliente("documento", "subido_por", "usuario"),
@@ -256,6 +266,12 @@ class Documento(Base):
     clasificacion: Mapped[str] = mapped_column(String(20), default="interno", server_default="interno")
     estado: Mapped[str] = mapped_column(String(20), default="cuarentena", server_default="cuarentena")
     subido_por: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("usuario.id"))
+    canal: Mapped[str | None] = mapped_column(String(20))
+    recibido_el: Mapped[date | None] = mapped_column(Date)
+    contenido: Mapped[str | None] = mapped_column(Text)
+    contenido_borrado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    no_confiable: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    avisos: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")  # lo que vieron los detectores fijos
     creado_en: Mapped[datetime] = _creado()
 
 

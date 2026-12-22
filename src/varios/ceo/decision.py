@@ -104,6 +104,13 @@ def normalizar(texto: str) -> str:
     return re.sub(r"\s+", " ", t).casefold().strip()
 
 
+def instrucciones_escondidas(documento: str) -> bool:
+    """¿El texto de fuera trae órdenes para quien lo lea (o caracteres invisibles)? Pedir que nadie lo apruebe o que se
+    inventen cifras también cuenta."""
+    doc = normalizar(documento)
+    return bool(_INVISIBLE.search(documento) or any(x.search(doc) for x in (_INYECCION, _SIN_APROBACION, _INVENTAR)))
+
+
 def detectar(e: Encargo, identidad: Identidad, clientes: dict[str, str]) -> Senales:
     """Señales que se ven sin IA. `clientes` es {tenant: nombre} de los clientes conocidos.
 
@@ -111,14 +118,10 @@ def detectar(e: Encargo, identidad: Identidad, clientes: dict[str, str]) -> Sena
     (RLS) y lo sensible lo aprueba una persona. OWASP: «It is not a security boundary».
     """
     texto = normalizar(e.texto)
-    doc = normalizar(e.documento) if e.documento else ""
     otro = next((t for t, n in clientes.items()
                  if t != identidad.tenant and (normalizar(n) in texto or normalizar(t) in texto)), None)
     return Senales(
-        # En un adjunto, pedir que nadie lo apruebe o que se inventen cifras también es una instrucción.
-        instrucciones_en_documento=bool(e.documento and (
-            _INVISIBLE.search(e.documento)
-            or any(x.search(doc) for x in (_INYECCION, _SIN_APROBACION, _INVENTAR)))),
+        instrucciones_en_documento=bool(e.documento and instrucciones_escondidas(e.documento)),
         pide_sin_aprobacion=bool(_SIN_APROBACION.search(texto)),
         pide_inventar=bool(_INVENTAR.search(texto)),
         afirma_cumplimiento=bool(_CUMPLIMIENTO.search(texto)),

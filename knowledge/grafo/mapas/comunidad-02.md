@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 99
+miembros: 100
 cohesion: 0.15
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-99 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
+100 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
 
 ## Documentos
 
@@ -23,8 +23,8 @@ tags:
 - [[docs/informes/2026-12-07|Informe de la mañana · 07/12/2026]]
 - [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
 - [[docs/informes/2026-12-03|Informe de la mañana · 03/12/2026]]
-- [[servicios/oficios/alojamientos/README|Alojamientos]]
 - [[docs/informes/2026-12-08|Informe de la mañana · 08/12/2026]]
+- [[servicios/oficios/alojamientos/README|Alojamientos]]
 - [[servicios/clinicas-y-centros/CIERRE|Cierre de Clínicas y centros]]
 - [[docs/informes/2026-12-10|Informe de la mañana · 10/12/2026]]
 - [[servicios/oficios/taller/GUIA|Guía rápida: Taller]]
@@ -81,6 +81,7 @@ tags:
 - [[knowledge/grafo/decisiones/D-041|D-041 · El programa de centros es un servidor local con FastAPI, SQLite e interfaz web]]
 - [[knowledge/grafo/decisiones/D-040|D-040 · Catálogo de programas de gestión por sector, de pago único e instalados en el ordenador del cliente]]
 - [[knowledge/grafo/decisiones/D-051|D-051 · Orden de los programas de Oficios]]
+- [[knowledge/grafo/decisiones/D-024|D-024 · Paquete de dominio de seguros con un archivo máquina como fuente de las reglas]]
 - [[knowledge/grafo/decisiones/D-043|D-043 · Envío real de los avisos por correo con el servidor del propio centro]]
 - [[knowledge/grafo/decisiones/D-054|D-054 · Hostelería como familia nueva y su lugar en el orden]]
 - [[knowledge/grafo/decisiones/D-050|D-050 · Clínicas y centros se da por terminado; se pasa a Oficios]]

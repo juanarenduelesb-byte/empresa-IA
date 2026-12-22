@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import hashlib
 import uuid
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
+from varios.ceo.decision import instrucciones_escondidas
 from varios.config import ajustes
 from varios.procesos import reglas
 from varios.procesos.capacidades import catalogo
@@ -20,10 +22,29 @@ from varios.procesos.definiciones import (
     predecesores,
 )
 from varios.procesos.estados import cargar, cargar_objeto
-from varios.procesos.reglas import AprobacionInvalida, ClaveReutilizada, Identidad, TransicionInvalida
+from varios.procesos.reglas import (
+    AprobacionInvalida,
+    ClaveReutilizada,
+    Identidad,
+    MensajeNoValido,
+    TransicionInvalida,
+)
 from varios.procesos.reintentos import NO_REINTENTABLES, ErrorClasificado, espera
 
-from .modelos import Aprobacion, DecisionCeo, EventoAuditoria, Parada, Plan, Solicitud, Tarea, UsoHerramienta, Usuario
+from .modelos import (
+    CANALES,
+    LARGO_MENSAJE,
+    Aprobacion,
+    DecisionCeo,
+    Documento,
+    EventoAuditoria,
+    Parada,
+    Plan,
+    Solicitud,
+    Tarea,
+    UsoHerramienta,
+    Usuario,
+)
 
 MAQUINA = cargar("encargo")
 MAQUINA_TAREA = cargar_objeto("tarea")
@@ -161,6 +182,92 @@ class Repositorio:
         self.registrar("pospuesto", f"solicitud:{sol.id}", antes, hasta.isoformat(), motivo or "Pospuesto",
                        solicitud=str(sol.id), estado=sol.estado)
         return sol
+
+    # --- mensajes recibidos (Q1, P07) ---------------------------------------------------
+    def recibir_mensaje(self, texto: str, canal: str, recibido_el: date) -> tuple[Documento, bool]:
+        """Guarda el mensaje de un siniestro como documento en cuarentena y abre su encargo, a la vez. Devuelve
+        (documento, nuevo). El mismo texto otra vez devuelve el que ya hay y deja escrito que se repitió: así se ve si
+        eran dos personas con las mismas palabras.
+
+        Los detectores fijos lo miran al entrar; si ven órdenes escondidas, queda un aviso y solo una persona lo saca de
+        la cuarentena. El texto no se copia a ningún otro sitio: ni al título ni a la descripción del encargo ni a la
+        auditoría."""
+        if canal not in CANALES:
+            raise MensajeNoValido(f"Canal desconocido: use uno de {', '.join(CANALES)}")
+        if not texto.strip():
+            raise MensajeNoValido("El mensaje está vacío")
+        if len(texto) > LARGO_MENSAJE:
+            raise MensajeNoValido(f"El mensaje pasa de {LARGO_MENSAJE} caracteres")
+        try:
+            datos = texto.encode("utf-8")
+        except UnicodeEncodeError:
+            raise MensajeNoValido("El mensaje no es texto válido") from None
+        if "\x00" in texto:
+            raise MensajeNoValido("El mensaje no es texto: lleva caracteres nulos")
+        if recibido_el > datetime.now(UTC).date() + timedelta(days=1):  # un día de margen por la zona horaria
+            raise MensajeNoValido("La fecha de recepción es futura")
+        huella = hashlib.sha256(datos).hexdigest()
+        # Dos entregas a la vez del mismo mensaje van una detrás de otra: la segunda encuentra la primera.
+        self.sesion.execute(text("SELECT pg_advisory_xact_lock(hashtext(:k))"),
+                            {"k": f"documento:{self.cliente_id}:{huella}"})
+        previo = self.sesion.scalar(select(Documento).where(Documento.cliente_id == self.cliente_id,
+                                                            Documento.huella_sha256 == huella))
+        if previo is not None:
+            self.registrar("documento_repetido", f"documento:{previo.id}", previo.estado, previo.estado,
+                           "Ha llegado otra vez el mismo texto: no se crea otro", canal=canal,
+                           recibido_el=recibido_el.isoformat(),
+                           solicitud=str(previo.solicitud_id) if previo.solicitud_id else None)
+            return previo, False
+        autor = uuid.UUID(self.quien.usuario)
+        sol = self.crear_solicitud(autor, f"Siniestro recibido por {canal} el {recibido_el:%d/%m/%Y}", riesgo="medio")
+        doc = Documento(cliente_id=self.cliente_id, solicitud_id=sol.id, nombre=f"mensaje-{canal}-{recibido_el}.txt",
+                        tipo_mime="text/plain", tamano_bytes=len(datos), huella_sha256=huella, ruta="bd:documento",
+                        clasificacion="confidencial", subido_por=autor, canal=canal, recibido_el=recibido_el,
+                        contenido=texto,
+                        avisos=["instrucciones_escondidas"] if instrucciones_escondidas(texto) else [])
+        self.sesion.add(doc)
+        self.sesion.flush()
+        self.registrar("documento_recibido", f"documento:{doc.id}", None, doc.estado,
+                       "Mensaje recibido: en cuarentena y no confiable", solicitud=str(sol.id), canal=canal,
+                       huella=huella, bytes=len(datos), avisos=doc.avisos)
+        return doc, True
+
+    def documento(self, documento_id: uuid.UUID, bloquear: bool = False) -> Documento:
+        q = select(Documento).where(Documento.id == documento_id, Documento.cliente_id == self.cliente_id)
+        doc = self.sesion.scalar(q.with_for_update().execution_options(populate_existing=True) if bloquear else q)
+        if doc is None:
+            raise NoEncontrado(str(documento_id))
+        return doc
+
+    def documentos(self, solicitud_id: uuid.UUID) -> list[Documento]:
+        sol = self.solicitud(solicitud_id)
+        q = select(Documento).where(Documento.cliente_id == self.cliente_id, Documento.solicitud_id == sol.id)
+        return list(self.sesion.scalars(q.order_by(Documento.creado_en, Documento.id)))
+
+    def salir_de_cuarentena(self, documento_id: uuid.UUID, a: str, motivo: str) -> Documento:
+        """A «aceptado» (se puede leer para extraer) o «rechazado». Con avisos de los detectores, solo una persona.
+        Aceptado no es confiable: su texto sigue siendo un dato, nunca una instrucción."""
+        doc = self.documento(documento_id, bloquear=True)
+        reglas.comprobar_cuarentena(doc.estado, a, doc.avisos, self.quien)
+        reglas.exigir_motivo(motivo)
+        doc.estado = a
+        self.sesion.flush()
+        self.registrar("documento_mover", f"documento:{doc.id}", "cuarentena", a, motivo,
+                       solicitud=str(doc.solicitud_id) if doc.solicitud_id else None)
+        return doc
+
+    def borrar_contenido(self, documento_id: uuid.UUID, motivo: str) -> Documento:
+        """Borra el texto y deja la huella (D-024: no se guardan datos de salud). Repetirlo no hace nada."""
+        doc = self.documento(documento_id, bloquear=True)
+        reglas.exigir_motivo(motivo)
+        if doc.contenido is None:
+            return doc
+        doc.contenido = None
+        doc.contenido_borrado_en = datetime.now(UTC)
+        self.sesion.flush()
+        self.registrar("documento_borrado", f"documento:{doc.id}", doc.estado, doc.estado, motivo,
+                       solicitud=str(doc.solicitud_id) if doc.solicitud_id else None, huella=doc.huella_sha256)
+        return doc
 
     # --- decisión del CEO (Q0, cierra el Control A) -------------------------------------
     def decisiones(self, solicitud_id: uuid.UUID) -> list[DecisionCeo]:

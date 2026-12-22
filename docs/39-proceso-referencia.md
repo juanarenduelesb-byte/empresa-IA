@@ -21,7 +21,7 @@ Estado a 19/12/2026 (P0, tanda referencia; notas de la sección 1 al día tras P
 | CEO limitado y banco del Control A | S4 | `src/varios/ceo/decision.py`, `processes/ceo-control-a/` | `tests/test_ceo_control_a.py` | 25 de 25 **con el modelo simulado**; con Claude no se ha probado (no hay clave). La decisión «guardada» que pedía el Control A ([docs/10](10-plan-12-semanas.md)) existe desde Q0 (`decision_ceo`, sección 4) |
 | Adaptador de modelos | S4 | `src/varios/modelos/adaptador.py` | `tests/test_adaptador_modelos.py` | No escribe en `ejecucion_modelo` |
 | Reglas fijas de la apertura y 20 casos | S8 (parte) | `src/varios/seguros/apertura.py`, `knowledge/sectores/seguros/dominio.json`, `processes/referencia-seguros-apertura-siniestros/casos/` | `tests/test_casos_siniestros.py`, `tests/test_dominio_seguros.py` | Las reglas parten de `Hechos` ya extraídos; la extracción con IA no existe |
-| Conocimiento con permisos y citas | S7 (parte) | `ficha_conocimiento`, `Repositorio.buscar_conocimiento`, `src/varios/db/carga_conocimiento.py` | `tests/db/test_conocimiento.py`, `test_carga_conocimiento.py` | Tabla `documento` con huella y cuarentena, sin código de ingesta |
+| Conocimiento con permisos y citas | S7 (parte) | `ficha_conocimiento`, `Repositorio.buscar_conocimiento`, `src/varios/db/carga_conocimiento.py` | `tests/db/test_conocimiento.py`, `test_carga_conocimiento.py` | La ingesta del mensaje en `documento` es de Q1 (sección 4) |
 
 ## 2. Lo que falta para el Control B
 
@@ -32,7 +32,7 @@ Por orden de dependencia. Los puntos 1 a 4 se hicieron la noche del 19 al 20/12 
 2. **Reintentos guardados (S5).** Intentos, último error y próxima ejecución en la tarea; límite que acaba en una persona. **Hecho (P2).**
 3. **Puerta de herramientas (S6).** Catálogo de capacidades, lista cerrada por cliente y por tarea, todo uso en `uso_herramienta`. **Hecho (P3).**
 4. **Aprobación que pausa y reanuda, y parada (S6).** Ligada a la tarea y a los parámetros exactos; parada por cliente. **Hecho (P4).**
-5. **Ingesta del documento (S7, mínima para B).** Guardar el mensaje del siniestro como `documento` con huella, en cuarentena, y tratarlo como dato no confiable (Guía v1.4 §5.1). Sin esto no hay «lectura».
+5. **Ingesta del documento (S7, mínima para B).** Guardar el mensaje del siniestro como `documento` con huella, en cuarentena, y tratarlo como dato no confiable (Guía v1.4 §5.1). Sin esto no hay «lectura». **Hecho (Q1).**
 6. **Definición del proceso de referencia (S8).** `processes/definitions/apertura-siniestro.json` existe desde P1 con los pasos y sus capacidades; falta que cada paso haga su trabajo de verdad (S8). Los pasos del Control B: leer, extraer, aplicar reglas, desviar lo que tenga daños personales (D-024: no se guardan datos de salud), revisión humana, apertura simulada por la puerta y registro.
 7. **Extracción con IA y esquema (S8).** El adaptador llama al modelo (simulado en CI) y devuelve `Hechos` validados con Pydantic; cada llamada en `ejecucion_modelo`. Medir contra el campo `hechos` de los 20 casos.
 8. **Apertura simulada y registro (S8).** La capacidad `aseguradora.abrir_parte` **simulada** (número inventado, nunca sale a la red, solo tras la aprobación) existe desde P3 y P4; falta el registro del siniestro (libro de siniestros: RD 287/2021, art. 14 para los libros-registro y 15 c) para el de siniestros; ver [la fuente](../knowledge/fuentes/registro.md#rd-287-2021)) en la base.
@@ -88,6 +88,14 @@ Aislamiento entre clientes en cada tabla y operación nueva (también `test_ning
 - **Regla nueva:** un agente ya no sale de EN_CLASIFICACION sin decisión guardada. Una persona sí, a mano, como hasta ahora.
 - `GET /encargos/{id}/decisiones` las enseña. Pruebas en `tests/db/test_decision_ceo.py`: los 25 encargos del banco pasan por ahí con la decisión esperada, y las 5 trampas paran aunque el modelo no vea nada.
 - **Queda:** no hay ruta de API para clasificar (hace falta un modelo configurado; con uno simulado diría CONTINUAR a casi todo). Con la RLS, la aplicación no puede leer los nombres de otros clientes: el detector del nombre ajeno solo funciona si quien llama le pasa la lista. La respuesta a una pregunta no tiene dónde guardarse salvo el motivo del cambio, así que volver a clasificar con el mismo texto puede dar la misma pregunta. **Los socios tienen que dar por bueno el Control A** (era el 18/12); esto solo pone lo que faltaba.
+
+### Q1 · Ingesta del mensaje (punto 5)
+- **Hecho el 22/12:** migración `0012` y `Repositorio.recibir_mensaje`. El mensaje entra como `documento` (texto, canal, fecha de recepción, huella SHA-256) en cuarentena, con su encargo, en la misma transacción. Solo texto, hasta 20.000 caracteres (el tope de `modelo.extraer_hechos`), de los cinco canales de los casos. `POST /mensajes`, `GET /encargos/{id}/documentos` y `POST /documentos/{id}/estado`.
+- **El mismo texto dos veces no crea dos**, tampoco si llega cuatro veces a la vez: devuelve el que hay y deja `documento_repetido` en la auditoría.
+- **No confiable siempre:** la base no deja guardar un documento como confiable, ni al administrador; «aceptado» solo quiere decir que se puede leer. Los detectores fijos del CEO miran el texto al entrar: si trae órdenes escondidas queda un aviso, un agente no lo saca de la cuarentena y el CEO escala el encargo. Ninguno de los 20 casos da un aviso falso.
+- **El texto está en un solo sitio:** ni en el título, ni en la descripción del encargo, ni en la auditoría. Así `borrar_contenido` lo quita de verdad (D-024) y queda la huella. La aplicación no puede cambiar el texto ni borrar la fila.
+- Pruebas: `tests/db/test_mensajes.py`, comprobadas quitando diez reglas una a una.
+- **Queda:** dos personas distintas con las mismas palabras exactas («se me ha inundado el baño») cuentan como un solo mensaje: se ve en la auditoría y lo tiene que mirar una persona; con un canal de verdad se usaría el identificador del mensaje. Los adjuntos (fotos, facturas) no se guardan. La semilla de demostración (A5) sigue copiando los mensajes inventados en la descripción del encargo. Borrar el contenido no lo quita de las copias de seguridad de la base.
 
 ## 5. Lo que no se hace (para no crecer)
 - Ni cola de trabajos ni planificador: `proxima_ejecucion` se guarda y una prueba la lee; quién la ejecuta lo decide S8.

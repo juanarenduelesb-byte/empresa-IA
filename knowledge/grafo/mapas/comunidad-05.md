@@ -2,14 +2,14 @@
 tipo: "mapa"
 comunidad: 5
 miembros: 71
-cohesion: 0.1
+cohesion: 0.09
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 5 · knowledge/plantillas · Varios · empresa-ia y Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO
 
-71 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
+71 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
@@ -27,9 +27,9 @@ tags:
 - [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
 - [[knowledge/plantillas/README|Plantillas]]
 - [[knowledge/identidad/manifiesto|Manifiesto]]
+- [[knowledge/plantillas/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · (Cliente)]]
 - [[knowledge/plantillas/diagnostico-rapido|Diagnóstico rápido: una hora en el negocio]]
 - [[governance/legal/borradores/README|Borradores legales para abogado (D1)]]
-- [[knowledge/plantillas/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · (Cliente)]]
 - [[docs/26-web-clientes|Web para clientes: estudio de referencias, estructura y textos (F2)]]
 - [[knowledge/identidad/README|Identidad de la empresa]]
 - [[knowledge/plantillas/entregables/rubrica|Rúbrica de calidad de entregables y listas de comprobación (C3)]]
@@ -48,6 +48,7 @@ tags:
 - [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
 - [[knowledge/metodologias-transversales/README|Metodologías transversales]]
 - [[knowledge/glosario/README|Glosario]]
+- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
 - [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
 - [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
 - [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
@@ -64,7 +65,6 @@ tags:
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-024|D-024 · Paquete de dominio de seguros con un archivo máquina como fuente de las reglas]]
 - [[knowledge/grafo/decisiones/D-009|D-009 · Unificación de puertas y estados]]
 
 ## Fuentes

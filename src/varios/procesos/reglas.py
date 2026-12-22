@@ -33,6 +33,10 @@ class AprobacionInvalida(Exception):
     pass
 
 
+class MensajeNoValido(Exception):
+    """Un mensaje que no se guarda: vacío, demasiado largo, que no es texto o de un canal desconocido (Q1)."""
+
+
 class ClaveReutilizada(Exception):
     """La clave de idempotencia ya se usó para otro cambio del mismo encargo (borrador IETF del Idempotency-Key, §2.7:
     reusar la clave con otra petición es un error, `IETF-IDEMPOTENCY-KEY`; la API responde 422)."""
@@ -66,6 +70,15 @@ def exigir_motivo(motivo: str, mensaje: str = "Toda transición necesita motivo"
 def exigir_permitida(maquina: MaquinaEstados, de: str, a: str, objeto: str = "") -> None:
     if not maquina.permitida(de, a):
         raise TransicionInvalida(f"{objeto}{de} → {a} no está permitida")
+
+
+def comprobar_cuarentena(de: str, a: str, avisos: Iterable[str], quien: Identidad) -> None:
+    """Q1: un documento sale una sola vez de la cuarentena, y si un detector fijo vio algo (instrucciones escondidas),
+    solo lo saca una persona (Guía v1.4 §5.1)."""
+    if de != "cuarentena" or a not in ("aceptado", "rechazado"):
+        raise TransicionInvalida(f"Documento: {de} → {a} no está permitida")
+    if list(avisos) and not quien.persona:
+        raise AprobacionInvalida("El mensaje lleva avisos: solo una persona lo saca de la cuarentena")
 
 
 def es_aprobador(quien: Identidad) -> bool:

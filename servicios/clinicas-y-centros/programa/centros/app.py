@@ -1761,8 +1761,40 @@ def _orden_sin_importes(r: dict) -> dict:
         o["aviso_texto"] = o["respuesta_quien"] = None
     if r.get("entrega"):
         r["entrega"] = {k: v for k, v in r["entrega"].items() if k not in ("recoge_nombre", "identificacion")}
+    # L3 (22/12/2026): el nombre también salía en la nota de la entrega («Recoge …») y en el texto de las averías
+    # ocultas que va a la factura.
+    r["historia"] = [{**x, "nota": None} if x.get("hasta") == "entregado" else x for x in r.get("historia") or []]
+    r["ocultas_para_factura"] = []
     r["sin_importes"] = True
     return r
+
+
+def _presupuesto_sin_importes(r: dict) -> dict:
+    """El presupuesto de la orden para el mecánico (repaso de permisos L3, 22/12/2026): qué hay que hacer y si se puede
+    trabajar, sin importes, sin quién firmó y sin su domicilio. Cerrar solo la orden (T16) dejaba esta otra puerta."""
+    r = _sin_cent(r)
+    for p in r.get("presupuestos") or []:
+        p["firmante_nombre"] = p["cliente_domicilio"] = p["nota_decision"] = None
+    for x in [r.get("renuncia"), *(r.get("resguardos") or [])]:
+        for k in ("firmante_nombre", "cliente_domicilio"):
+            if x and k in x:
+                x[k] = None
+    return {**r, "domicilio_sugerido": None, "sin_importes": True}
+
+
+def _factura_sin_importes(r: dict) -> dict:
+    """La factura de la orden para el mecánico (L3): solo si el trabajo está para facturar y qué lleva. Ni facturas
+    emitidas, ni cobros, ni a nombre de quién."""
+    b = r.get("borrador")
+    if b:
+        b = {"puede": b["puede"], "hay_piezas": b["hay_piezas"], "subtotales": _sin_cent(b["subtotales"])}
+    return {"vigente": None, "vigentes": [], "facturas": [], "borrador": b, "sin_importes": True}
+
+
+def _vehiculo_sin_dueno(r: dict) -> dict:
+    """La ficha del coche para el mecánico (L3): kilómetros, ITV y órdenes, sin el nombre ni el teléfono del dueño."""
+    return {**r, "vehiculo": {**r["vehiculo"], "dueno": None}, "duenos": [],
+            "ordenes": [{**o, "cliente": None} for o in r["ordenes"]]}
 
 
 def explica_validacion(errores: list[dict]) -> str:
@@ -1886,6 +1918,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         con la unidad y cuándo llega el siguiente, van en su propia pantalla (A5)."""
         p = estado.perfil()
         return p is not None and "reservas" in p.modulos and s.rol not in ROLES_GESTION
+
+    def no_lleva_espera(s: Sesion) -> bool:
+        """Mecánico, jefe de obra y Limpieza: sin lista de espera ni candidatos (clientes con su teléfono)."""
+        return es_mecanico_taller(s) or es_jefe_obra(s) or es_limpieza(s)
 
     def sin_mecanico(s: Sesion) -> None:
         if es_mecanico_taller(s):
@@ -2127,7 +2163,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         c = conn.execute("SELECT inicio, fin, persona_id, sala_id FROM cita WHERE id = ?", (cita_id,)).fetchone()
         # A11 (F1 de la auditoría A10): quien no lleva la lista de espera (Limpieza, el jefe de obra) no recibe sus
         # candidatos con el teléfono al anular una cita.
-        candidatos = [] if es_limpieza(s) or es_jefe_obra(s) else espera.candidatos(
+        candidatos = [] if no_lleva_espera(s) else espera.candidatos(
             conn, c["inicio"], c["persona_id"], c["sala_id"])
         return {"ok": True, "hueco": dict(c), "espera": candidatos}
 
@@ -2135,12 +2171,14 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.get("/api/espera")
     def ver_espera(s: Ses, conn: Conn):
-        if es_jefe_obra(s) or es_limpieza(s):  # R11 (F3 de R10) y A11 (F1 de A10): es de la oficina o la recepción
+        if no_lleva_espera(s):  # L3, R11 (F3 de R10) y A11 (F1 de A10): es de la oficina o la recepción
             return {"espera": []}
         return {"espera": espera.lista(conn, datetime.now().date().isoformat())}
 
-    def sin_jefe_obra(s: Sesion) -> None:
+    def sin_lista_espera(s: Sesion) -> None:
         """R11 (F3): la lista de espera (clientes con su teléfono) la lleva la oficina, no el jefe de obra."""
+        if es_mecanico_taller(s):  # L3 (22/12): el mecánico no ve clientes (T16) y la espera seguía abierta
+            raise Prohibido("En el taller, la lista de espera la llevan recepción y el jefe de taller.")
         if es_jefe_obra(s):
             raise Prohibido("En la empresa de reformas, la lista de espera la llevan la oficina y el dueño.")
         if es_limpieza(s):  # A11 (F1 de la auditoría A10): Limpieza no ve huéspedes ni sus teléfonos (A1)
@@ -2157,7 +2195,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.post("/api/espera", status_code=201)
     def apuntar_espera(datos: EsperaNueva, s: Ses, conn: Conn):
-        sin_jefe_obra(s)
+        sin_lista_espera(s)
         animal_id = _animal_espera(conn, datos.cliente_id, datos.animal_id)
         eid = espera.apuntar(conn, datos.cliente_id, datos.servicio_id, s.persona_id, datos.desde, datos.hasta,
                              datos.persona_id, datos.franja, datos.nota, animal_id=animal_id)
@@ -2166,19 +2204,19 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.get("/api/espera/candidatos")
     def candidatos_espera(inicio: str, persona_id: int, s: Ses, conn: Conn, sala_id: int | None = None):
         """A quién avisar para un hueco libre concreto (por ejemplo, uno que se ve libre en la agenda)."""
-        if es_jefe_obra(s) or es_limpieza(s):  # Repaso del 19/12: el mismo hueco que F1 de A10, por esta otra puerta
+        if no_lleva_espera(s):  # L3 y repaso del 19/12: el mismo hueco que F1 de A10, por esta otra puerta
             return {"espera": []}
         return {"espera": espera.candidatos(conn, inicio[:16], persona_id, sala_id)}
 
     @app.post("/api/espera/{espera_id}/avisado")
     def espera_avisado(espera_id: int, s: Ses, conn: Conn):
-        sin_jefe_obra(s)
+        sin_lista_espera(s)
         espera.marcar_avisado(conn, espera_id)
         return {"ok": True}
 
     @app.post("/api/espera/{espera_id}/citar", status_code=201)
     def espera_citar(espera_id: int, datos: EsperaCita, s: Ses, conn: Conn):
-        sin_jefe_obra(s)
+        sin_lista_espera(s)
         apunte = conn.execute("SELECT cliente_id, animal_id FROM espera WHERE id = ?", (espera_id,)).fetchone()
         animal_id = None
         if apunte is not None:
@@ -2190,7 +2228,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.post("/api/espera/{espera_id}/quitar")
     def espera_quitar(espera_id: int, s: Ses, conn: Conn):
-        sin_jefe_obra(s)
+        sin_lista_espera(s)
         espera.quitar(conn, espera_id)
         return {"ok": True}
 
@@ -3305,6 +3343,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.get("/api/clientes/{cliente_id}/consentimientos")
     def ver_consentimientos(cliente_id: int, s: Ses, conn: Conn):
         modulo("consentimientos")
+        sin_mecanico(s)  # L3: lo firmado lleva el nombre y el documento del cliente
         _cliente_existe(conn, cliente_id)
         clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
         return {"consentimientos": consentimientos.de_cliente(conn, cliente_id)}
@@ -3312,6 +3351,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.post("/api/clientes/{cliente_id}/consentimientos", status_code=201)
     def firmar(cliente_id: int, datos: Firma, s: Ses, conn: Conn):
         perfil = modulo("consentimientos")
+        sin_mecanico(s)
         with db.transaccion(conn):
             cid = consentimientos.firmar(
                 conn, cliente_id, datos.plantilla, datos.firma_png_base64 or "", s.persona_id,
@@ -3326,6 +3366,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.get("/api/consentimientos/{consentimiento_id}")
     def ver_consentimiento(consentimiento_id: int, s: Ses, conn: Conn):
         modulo("consentimientos")
+        sin_mecanico(s)
         datos = consentimientos.ver(conn, consentimiento_id)
         clientes.registrar_acceso(conn, s.persona_id, datos["cliente_id"], "ver")
         return datos
@@ -4419,9 +4460,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             raise NoEncontrado(f"No existe el vehículo {vehiculo_id}.")
         return f["cliente_id"]
 
-    def _vehiculo_completo(conn: sqlite3.Connection, vehiculo_id: int) -> dict:
-        return {**vehiculos.ficha(conn, vehiculo_id, _hoy()), "combustibles": vehiculos.COMBUSTIBLES,
-                "bajas": vehiculos.BAJAS, "origenes_km": vehiculos.ORIGEN_KM}
+    def _vehiculo_completo(conn: sqlite3.Connection, vehiculo_id: int, s: Sesion) -> dict:
+        r = {**vehiculos.ficha(conn, vehiculo_id, _hoy()), "combustibles": vehiculos.COMBUSTIBLES,
+             "bajas": vehiculos.BAJAS, "origenes_km": vehiculos.ORIGEN_KM}
+        return _vehiculo_sin_dueno(r) if es_mecanico_taller(s) else r
 
     @app.get("/api/clientes/{cliente_id}/vehiculos")
     def ver_vehiculos(cliente_id: int, s: Ses, conn: Conn):
@@ -4452,7 +4494,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         modulo("vehiculos")
         cliente_id = _vehiculo_de(conn, vehiculo_id)
         clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
-        return _vehiculo_completo(conn, vehiculo_id)
+        return _vehiculo_completo(conn, vehiculo_id, s)
 
     @app.patch("/api/vehiculos/{vehiculo_id}")
     def cambiar_vehiculo(vehiculo_id: int, datos: VehiculoDatos, s: Ses, conn: Conn):
@@ -4461,7 +4503,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         with db.transaccion(conn):
             vehiculos.cambiar(conn, vehiculo_id, datos.model_dump(exclude_unset=True), hoy=_hoy())
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
-        return _vehiculo_completo(conn, vehiculo_id)
+        return _vehiculo_completo(conn, vehiculo_id, s)
 
     @app.post("/api/vehiculos/{vehiculo_id}/km", status_code=201)
     def nuevo_km(vehiculo_id: int, datos: KmNuevo, s: Ses, conn: Conn):
@@ -4471,7 +4513,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             kid = vehiculos.apuntar_km(conn, vehiculo_id, s.persona_id, datos.km, fecha=datos.fecha, nota=datos.nota,
                                        corrige_id=datos.corrige_id, momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
-        return {"id": kid, **_vehiculo_completo(conn, vehiculo_id)}
+        return {"id": kid, **_vehiculo_completo(conn, vehiculo_id, s)}
 
     @app.post("/api/vehiculos/{vehiculo_id}/dueno", status_code=201)
     def nuevo_dueno(vehiculo_id: int, datos: DuenoNuevo, s: Ses, conn: Conn):
@@ -4483,7 +4525,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                                     momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, anterior, "cambiar")
             clientes.registrar_acceso(conn, s.persona_id, datos.cliente_id, "cambiar")
-        return _vehiculo_completo(conn, vehiculo_id)
+        return _vehiculo_completo(conn, vehiculo_id, s)
 
     # --- Taller (T3, TA2 y TA11): recepción del coche en la tablet ---
     # Todo el equipo recibe coches (recepción, jefe de taller y el mecánico que sale a por él): abre la orden, hace la
@@ -4496,9 +4538,15 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             raise NoEncontrado(f"No existe la orden {orden_id}.")
         return f["cliente_id"]
 
-    def _recepcion_vista(conn: sqlite3.Connection, orden_id: int) -> dict:
-        return {**recepcion.ver(conn, orden_id), "servicios": [dict(f) for f in conn.execute(
+    def _recepcion_vista(conn: sqlite3.Connection, orden_id: int, s: Sesion) -> dict:
+        """L3: el mecánico también recibe coches (T3) con el cliente delante, así que ve su nombre, pero no su teléfono
+        ni los precios."""
+        r = {**recepcion.ver(conn, orden_id), "servicios": [dict(f) for f in conn.execute(
             "SELECT id, nombre, mano_obra_decimas, precio_cent FROM servicio WHERE activo = 1 ORDER BY nombre")]}
+        if es_mecanico_taller(s):
+            r = {**_sin_cent(r), "sin_importes": True}
+            r["cliente"] = {**r["cliente"], "telefono": None}
+        return r
 
     @app.get("/api/recepcion/plantilla")
     def ver_plantilla_inspeccion(s: Ses, conn: Conn, todos: bool = False):
@@ -4540,13 +4588,13 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                                   datos.entrega_prevista, datos.nota_km, datos.cita_id,
                                   momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
-        return {"id": oid, **_recepcion_vista(conn, oid)}
+        return {"id": oid, **_recepcion_vista(conn, oid, s)}
 
     @app.get("/api/ordenes/{orden_id}/recepcion")
     def ver_recepcion(orden_id: int, s: Ses, conn: Conn):
         modulo("ordenes")
         clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
-        return _recepcion_vista(conn, orden_id)
+        return _recepcion_vista(conn, orden_id, s)
 
     @app.patch("/api/ordenes/{orden_id}/recepcion")
     def cambiar_recepcion(orden_id: int, datos: RecepcionCambio, s: Ses, conn: Conn):
@@ -4556,7 +4604,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             recepcion.cambiar(conn, orden_id, s.persona_id, datos.model_dump(exclude_unset=True),
                               momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
-        return _recepcion_vista(conn, orden_id)
+        return _recepcion_vista(conn, orden_id, s)
 
     @app.put("/api/ordenes/{orden_id}/recepcion/puntos/{punto_id}")
     def marcar_punto(orden_id: int, punto_id: int, datos: PuntoMarca, s: Ses, conn: Conn):
@@ -4566,7 +4614,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             recepcion.marcar(conn, orden_id, punto_id, datos.resultado, s.persona_id, datos.nota,
                              momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
-        return _recepcion_vista(conn, orden_id)
+        return _recepcion_vista(conn, orden_id, s)
 
     @app.post("/api/ordenes/{orden_id}/recepcion/puntos/{punto_id}/presupuesto", status_code=201)
     def punto_al_presupuesto(orden_id: int, punto_id: int, datos: PuntoAlPresupuesto, s: Ses, conn: Conn):
@@ -4577,7 +4625,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                                            datos.descripcion, datos.mano_obra_decimas, datos.precio_cent,
                                            momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
-        return {"id": tid, **_recepcion_vista(conn, orden_id)}
+        return {"id": tid, **_recepcion_vista(conn, orden_id, s)}
 
     @app.post("/api/ordenes/{orden_id}/fotos", status_code=201)
     def subir_foto_orden(orden_id: int, datos: FotoOrden, s: Ses, conn: Conn):
@@ -4587,7 +4635,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             fid = recepcion.foto(conn, carpeta(), orden_id, datos.contenido_base64, s.persona_id, datos.zona,
                                  datos.nota, datos.recepcion_punto_id, momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
-        return {"id": fid, **_recepcion_vista(conn, orden_id)}
+        return {"id": fid, **_recepcion_vista(conn, orden_id, s)}
 
     @app.get("/api/ordenes/{orden_id}/fotos/{foto_id}")
     def bajar_foto_orden(orden_id: int, foto_id: int, s: Ses, conn: Conn):
@@ -4605,7 +4653,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         with db.transaccion(conn):
             recepcion.quitar_foto(conn, orden_id, foto_id)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
-        return _recepcion_vista(conn, orden_id)
+        return _recepcion_vista(conn, orden_id, s)
 
     @app.post("/api/ordenes/{orden_id}/recepcion/firma", status_code=201)
     def firmar_recepcion(orden_id: int, datos: FirmaRecepcion, s: Ses, conn: Conn):
@@ -4631,7 +4679,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         with db.transaccion(conn):
             recepcion.anular(conn, orden_id, s.persona_id, datos.nota, momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
-        return _recepcion_vista(conn, orden_id)
+        return _recepcion_vista(conn, orden_id, s)
 
     # --- Taller (T4, TA6 y TA7): presupuesto, renuncia y resguardo de depósito (RD 1457/1986, art. 14) ---
     # Lo prepara y lo presenta recepción o el jefe de taller (firman por el taller); el cliente firma en la tablet.
@@ -4655,7 +4703,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def ver_presupuesto_orden(orden_id: int, s: Ses, conn: Conn):
         modulo("ordenes")
         clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
-        return _presupuesto_vista(conn, orden_id)
+        r = _presupuesto_vista(conn, orden_id)
+        return _presupuesto_sin_importes(r) if es_mecanico_taller(s) else r
 
     @app.post("/api/ordenes/{orden_id}/trabajos", status_code=201)
     def nuevo_trabajo_orden(orden_id: int, datos: TrabajoNuevo, s: Ses, conn: Conn):
@@ -5113,7 +5162,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         de taller, como en el resto de recambios (T8)."""
         modulo("ordenes")
         clientes.registrar_acceso(conn, s.persona_id, _orden_de(conn, orden_id), "ver")
-        return recambios_taller.justificacion(conn, orden_id, con_costes=s.rol == "admin")
+        r = recambios_taller.justificacion(conn, orden_id, con_costes=s.rol == "admin")
+        return _sin_cent(r) if es_mecanico_taller(s) else r  # L3: tampoco el precio de venta
 
     # --- Taller (T11, TA12): la factura de la orden y las piezas que no son nuevas ---
     # La emiten recepción o el jefe de taller, como el resto de facturas (N13). La conformidad de una pieza que no es
@@ -5127,7 +5177,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         r = factura_taller.de_orden(conn, orden_id, datetime.fromisoformat(_ahora()))
         if r["borrador"] and s.rol not in ROLES_GESTION:
             r["borrador"]["siniestro"] = None  # T12: la valoración y la franquicia, solo recepción y jefe de taller
-        return r
+        return _factura_sin_importes(r) if es_mecanico_taller(s) else r
 
     @app.post("/api/ordenes/{orden_id}/factura", status_code=201)
     def emitir_factura_taller(orden_id: int, datos: FacturaTaller, s: Ses, conn: Conn):

@@ -1,20 +1,19 @@
 ---
 tipo: "mapa"
 comunidad: 8
-miembros: 55
+miembros: 52
 cohesion: 0.09
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 8 · claude/habilidades · Backend y Especialista en ciberseguridad
+# Comunidad 8 · claude/habilidades · Backend y Plataforma y operaciones
 
-55 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+52 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
 
 ## Documentos
 
 - [[knowledge/agentes/back|Backend]]
-- [[knowledge/seguridad-legal/ciberseguridad|Especialista en ciberseguridad]]
 - [[knowledge/agentes/ops|Plataforma y operaciones]]
 - [[knowledge/agentes/ingj|Arquitecto técnico]]
 - [[knowledge/agentes/ia|IA y evaluación]]
@@ -50,10 +49,6 @@ tags:
 - [[knowledge/grafo/decisiones/D-004|D-004 · PostgreSQL como fuente operativa]]
 - [[knowledge/grafo/decisiones/D-005|D-005 · Aislamiento multi-cliente]]
 
-## Procesos
-
-- [[processes/catalog/P26-continuidad-y-recuperacion|P26 · Continuidad y recuperación]]
-
 ## Especialistas
 
 - [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
@@ -67,7 +62,6 @@ tags:
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/ENS-RD311|ENS-RD311 · Real Decreto 311/2022, Esquema Nacional de Seguridad]]
 - [[knowledge/grafo/fuentes/ISO-27001|ISO-27001 · ISO/IEC 27001:2022 (transición desde 2013 terminada el 31/10/2025)]]
 - [[knowledge/grafo/fuentes/OWASP-LLM-2025|OWASP-LLM-2025 · OWASP Top 10 for LLM Applications 2025]]
 - [[knowledge/grafo/fuentes/AEPD-AGENTICA|AEPD-AGENTICA · Inteligencia artificial agéntica desde la perspectiva de protección de datos]]

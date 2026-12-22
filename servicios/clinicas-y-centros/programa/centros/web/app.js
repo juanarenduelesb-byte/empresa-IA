@@ -3740,7 +3740,7 @@ async function pantallaRecepcion(ordenId, alCambiar, ya) {
     };
     const botonPresupuesto = (p) => {
       const sel = h("select", { "aria-label": `Servicio para ${p.nombre}` }, h("option", { value: "" }, "Sin servicio: por horas"),
-        r.servicios.map((sv) => h("option", { value: sv.id }, `${sv.nombre} · ${euros(sv.precio_cent)}`)));
+        r.servicios.map((sv) => h("option", { value: sv.id }, r.sin_importes ? sv.nombre : `${sv.nombre} · ${euros(sv.precio_cent)}`)));
       const horas = h("input", { class: "corto", inputmode: "decimal", placeholder: "Horas", "aria-label": "Horas de mano de obra" });
       sel.addEventListener("change", () => { horas.hidden = !!sel.value; });
       const d = h("details", { class: "al-presupuesto" }, h("summary", {}, "Al presupuesto"),
@@ -3800,9 +3800,9 @@ async function pantallaRecepcion(ordenId, alCambiar, ya) {
     // Para el presupuesto (T4 lo convierte en el presupuesto con su contenido legal)
     const trabajos = r.trabajos.length ? h("div", { class: "tarjeta bloque-recepcion" }, h("h3", {}, "Para el presupuesto"),
       h("ul", { class: "lista-visitas" }, r.trabajos.map((t) => h("li", { class: t.estado === "rechazado" ? "retirado" : null }, h("strong", {}, t.descripcion),
-        h("span", { class: "tenue pequeno" }, ` ${t.mano_obra_decimas ? `${String(t.mano_obra_decimas / 10).replace(".", ",")} h · ` : ""}${euros(t.precio_cent)} · ${t.estado}`)))),
+        h("span", { class: "tenue pequeno" }, ` ${t.mano_obra_decimas ? `${String(t.mano_obra_decimas / 10).replace(".", ",")} h · ` : ""}${r.sin_importes ? "" : `${euros(t.precio_cent)} · `}${t.estado}`)))),
       h("p", { class: "tenue pequeno" }, "Son propuestas: el presupuesto que firma el cliente se hace en «Presupuesto y depósito».")) : null;
-    const presupuesto = anulada ? null : h("div", { class: "tarjeta bloque-recepcion" }, h("h3", {}, "5. Presupuesto y depósito"),
+    const presupuesto = anulada || r.sin_importes ? null : h("div", { class: "tarjeta bloque-recepcion" }, h("h3", {}, "5. Presupuesto y depósito"),
       h("p", { class: "tenue pequeno" }, "Presupuesto escrito (o renuncia firmada) y resguardo de depósito del coche, como pide el RD 1457/1986, art. 14."),
       h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: intenta(() => pantallaPresupuesto(ordenId, { vehiculo: r.vehiculo, cliente: r.cliente }, () => pantallaRecepcion(ordenId, alCambiar), alCambiar)) }, "Presupuesto y depósito")));
     // 4. Firma
@@ -4212,9 +4212,9 @@ async function pantallaOrden(ordenId, alCambiar, ya) {
     if (r.entrega) {
       const e = r.entrega;
       entrega = h("div", { class: "tarjeta bloque-recepcion firmada" }, h("h3", {}, e.sin_reparar ? "Devuelto sin reparar" : "Entregado"),
-        h("p", {}, `✍ Lo recogió ${e.recoge_nombre}${e.recoge_autorizado ? " en nombre del cliente" : ""} el ${fechaHora(e.entregado_en)}. `,
+        r.sin_importes ? h("p", {}, `Salió del taller el ${fechaHora(e.entregado_en)}.`) : h("p", {}, `✍ Lo recogió ${e.recoge_nombre}${e.recoge_autorizado ? " en nombre del cliente" : ""} el ${fechaHora(e.entregado_en)}. `,
           e.acredita === "documento" ? `Enseñó ${e.deposito_numero} (art. 14.7.2).` : `Sin resguardo; se identificó: ${e.identificacion} (art. 14.7.3).`),
-        h("button", { type: "button", class: "secundario", onclick: intenta(async () => verDocumentoTaller(await api("GET", `/api/ordenes/${ordenId}/entrega/documento`), vuelve)) }, "Ver la entrega firmada"));
+        r.sin_importes ? null : h("button", { type: "button", class: "secundario", onclick: intenta(async () => verDocumentoTaller(await api("GET", `/api/ordenes/${ordenId}/entrega/documento`), vuelve)) }, "Ver la entrega firmada"));
     } else if (!cerrada) {
       entrega = h("div", { class: "tarjeta bloque-recepcion" }, h("h3", {}, "Entrega"),
         h("p", {}, h("span", { class: `pastilla ${r.puede_entregarse ? "ok" : "gris"}` }, r.puede_entregarse ? (r.sin_reparar ? "Se puede devolver" : "Se puede entregar") : "Todavía no"), " ", r.motivo_entrega),
@@ -4240,7 +4240,7 @@ async function pantallaOrden(ordenId, alCambiar, ya) {
       h("p", { class: "tenue pequeno" }, "Borrador sin revisión legal. Hecho siguiendo el RD 1457/1986, arts. 9, 14, 15 y 16 (BOE). El desistimiento (14.9) todavía no está. La garantía y la estancia no bajan de la ley (arts. 15.2 y 16.2); el taller puede dar más."),
       h("div", { class: "acciones no-imprimir" },
         r.con_recepcion ? h("button", { type: "button", class: "secundario", onclick: intenta(() => pantallaRecepcion(ordenId, alCambiar)) }, r.recepcion_firmada ? "Recepción firmada" : "Seguir la recepción") : null,
-        o.estado !== "anulada" ? h("button", { type: "button", class: "secundario", onclick: intenta(() => pantallaPresupuesto(ordenId, ctx, vuelve, alCambiar)) }, "Presupuesto y depósito") : null,
+        o.estado !== "anulada" && !r.sin_importes ? h("button", { type: "button", class: "secundario", onclick: intenta(() => pantallaPresupuesto(ordenId, ctx, vuelve, alCambiar)) }, "Presupuesto y depósito") : null,
         h("span", { class: "hueco-acciones" }),
         h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar"))]));
   };

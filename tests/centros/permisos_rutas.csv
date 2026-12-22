@@ -445,3 +445,17 @@ GET /api/ventas-coches;coches;gestion
 GET /api/libro-rebu;coches;gestion
 GET /api/libro-rebu.csv;coches;gestion
 GET /;;sin sesion
+GET /api/presupuestos;presupuestos;gestion
+POST /api/presupuestos;presupuestos;gestion
+GET /api/presupuestos/{pres_id};presupuestos;gestion
+PATCH /api/presupuestos/{pres_id};presupuestos;gestion
+DELETE /api/presupuestos/{pres_id};presupuestos;gestion
+POST /api/presupuestos/{pres_id}/lineas;presupuestos;gestion
+PATCH /api/presupuestos/lineas/{linea_id};presupuestos;gestion
+DELETE /api/presupuestos/lineas/{linea_id};presupuestos;gestion
+POST /api/presupuestos/{pres_id}/presentar;presupuestos;gestion
+POST /api/presupuestos/{pres_id}/repetir;presupuestos;gestion
+GET /api/presupuestos/versiones/{version_id};presupuestos;gestion
+GET /api/presupuestos/versiones/{version_id}/cambios;presupuestos;gestion
+POST /api/presupuestos/versiones/{version_id}/perdido;presupuestos;gestion
+PUT /api/mis-datos;presupuestos;gestion

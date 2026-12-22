@@ -192,7 +192,7 @@ function pintaArranque(est) {
   const listaSalas = h("ul", { class: "lista-salas" });
   const tituloSalas = h("h2", {});
   // Centros y oficios por separado (D-051: el taller es un perfil más del mismo programa).
-  const familias = [["centros", "Centros"], ["oficios", "Oficios"]];
+  const familias = [["centros", "Centros"], ["oficios", "Oficios"], ["empresas", "Empresas y autónomos"]];
   const sector = h("select", { name: "sector" }, familias.map(([f, nombre]) => {
     const suyos = est.sectores.filter((x) => (x.familia || "centros") === f);
     return suyos.length ? h("optgroup", { label: nombre }, suyos.map((x) => h("option", { value: x.sector }, x.nombre))) : null;
@@ -213,7 +213,7 @@ function pintaArranque(est) {
     tituloSalas.textContent = `4. ${mayus(x.salas)}`;
     if (!salasTocadas) listaSalas.replaceChildren(...Array.from({ length: x.salas_por_defecto }, (_, i) => filaSala(`${mayus(x.sala)} ${i + 1}`)));
     const roles = rolesDe();
-    const negocio = x.familia === "oficios" ? "negocio" : "centro";  // un taller no es un «centro»
+    const negocio = x.familia !== "centros" ? "negocio" : "centro";  // un taller no es un «centro»
     tituloArranque.textContent = `Pon en marcha tu ${negocio}`;
     pasoUno.textContent = `1. Tu ${negocio}`;
     etiquetaNombre.firstChild.textContent = `Nombre del ${negocio}`;
@@ -313,7 +313,8 @@ async function cargaCatalogo() {
   botonGestion.hidden = !!suyo && !suyo.length;
   botonGestion.textContent = suyo && suyo.length === 1 ? suyo[0] : "Gestión";
   // Informes, gastos e impuestos: solo dirección (la API también lo exige).
-  document.querySelector('#pestanas button[data-vista="informes"]').hidden = !esDireccion();
+  document.querySelector('#pestanas button[data-vista="informes"]').hidden = !esDireccion() || tieneModulo("presupuestos");
+  document.querySelector('#pestanas button[data-vista="presupuestos"]').hidden = !tieneModulo("presupuestos") || !esGestion();  // B1 (D-057)
   document.querySelector('#pestanas button[data-vista="clases"]').hidden = !tieneModulo("clases");  // fit (F1)
   document.querySelector('#pestanas button[data-vista="taller"]').hidden = !tieneModulo("ordenes");  // taller (T6)
   document.querySelector('#pestanas button[data-vista="obras"]').hidden = !tieneModulo("obras");  // reformas (R1)
@@ -326,7 +327,7 @@ async function cargaCatalogo() {
   botonLimpiezas.textContent = esLimpieza() ? "Mis limpiezas" : "Limpiezas";
   // Taller (T16, F2): el mecánico, sin Clientes, Caja ni buscador de clientes (la API tampoco se los da). Reformas
   // (R1): el jefe de obra, igual (no ve facturas ni cobros); sus obras, con cliente y dirección, en «Obras».
-  for (const v of ["clientes", "caja"]) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = sinClientesNiCaja();
+  for (const v of ["clientes", "caja"]) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = sinClientesNiCaja() || (v === "caja" && tieneModulo("presupuestos"));
   preparaBuscador();
   const buscador = document.querySelector(".buscador");
   if (buscador) buscador.hidden = sinClientesNiCaja();
@@ -335,7 +336,7 @@ async function cargaCatalogo() {
   if (atajos) {
     atajos.replaceChildren(...(sinClientesNiCaja()
       ? [h("kbd", {}, "H"), " hoy · ", h("kbd", {}, "A"), " agenda"]
-      : [h("kbd", {}, "/"), " buscar · ", h("kbd", {}, "N"), " cita · ", h("kbd", {}, "C"), " caja"]));
+      : [h("kbd", {}, "/"), " buscar · ", h("kbd", {}, "N"), " cita", ...(tieneModulo("presupuestos") ? [" · ", h("kbd", {}, "P"), " presupuesto"] : [" · ", h("kbd", {}, "C"), " caja"])]));
   }
   vigilaInactividad();
 }
@@ -375,12 +376,16 @@ function muestra(vista) {
   for (const t of estado.relojesId) clearInterval(t);
   estado.relojesId = [];
   if (["clientes", "caja"].includes(vista) && esMecanicoTaller()) vista = "taller";  // T16 (F2)
-  if (["clientes", "caja"].includes(vista) && esJefeObra()) vista = "obras";  // reformas (R1)
+  if (["clientes", "caja"].includes(vista) && esJefeObra() && tieneModulo("obras")) vista = "obras";  // reformas (R1)
   if (["clientes", "caja", "reservas"].includes(vista) && esLimpieza()) vista = "limpiezas";  // alojamientos (A1, A5)
   if (vista === "limpiezas" && !tieneModulo("reservas")) vista = "hoy";
+  if (tieneModulo("presupuestos")) {  // B1 (D-057): sin caja ni informes; el colaborador, su agenda
+    if (["caja", "informes"].includes(vista)) vista = "presupuestos";
+    if (["presupuestos", "clientes"].includes(vista) && !esGestion()) vista = "agenda";
+  }
   estado.vista = vista;
   for (const b of document.querySelectorAll("#pestanas button")) b.classList.toggle("activa", b.dataset.vista === vista);
-  const f = { hoy: pintaHoy, clases: pintaClases, taller: pintaTaller, obras: pintaObras, coches: pintaCoches, reservas: pintaReservas, limpiezas: pintaLimpiezas, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, gestion: pintaGestion }[vista];
+  const f = { hoy: pintaHoy, clases: pintaClases, taller: pintaTaller, obras: pintaObras, coches: pintaCoches, reservas: pintaReservas, limpiezas: pintaLimpiezas, presupuestos: pintaPresupuestos, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, gestion: pintaGestion }[vista];
   const espera = setTimeout(() => { if (estado.vista === vista) pinta(pantallaCargando()); }, 250);
   Promise.resolve().then(f).catch((e) => {
     if (estado.token && estado.vista === vista) pinta(pantallaError(e, () => muestra(vista)));
@@ -819,7 +824,7 @@ function dialogoDetalleCita(c) {
       c.telefono && pendiente ? h("a", { class: "boton secundario", href: enlaceWhatsApp(c.telefono, `Hola, ${c.cliente.split(" ")[0]}. Te recordamos tu cita del ${fechaLarga(c.inicio.slice(0, 10))} a las ${c.inicio.slice(11, 16)} en ${cat.centro.nombre}.${c.online && c.enlace_video ? ` Es por videollamada: entra desde aquí unos minutos antes, ${c.enlace_video}.` : ""} ¿Nos confirmas que ${c.online ? "te conectas" : "vienes"}?`), target: "_blank", rel: "noopener" }, "WhatsApp") : null,
       // Taller (T16, F4): la cita no se cobra como un ticket; lleva a la ficha del cliente para «Recibir el coche».
       tieneModulo("ordenes") ? (esGestion() && !["anulada", "no_vino"].includes(c.estado) ? h("button", { type: "button", onclick: () => { cierraDialogo(); abreFicha(c.cliente_id); } }, "Recibir el coche") : null)
-        : !c.cobrada && !tieneModulo("reservas") && !["anulada", "no_vino"].includes(c.estado) ? h("button", { type: "button", onclick: () => { cierraDialogo(); cobrarCita(c); } }, "Cobrar") : null),  // alojamientos (A11, F4): la estancia se factura en su reserva
+        : !tieneModulo("presupuestos") && !c.cobrada && !tieneModulo("reservas") && !["anulada", "no_vino"].includes(c.estado) ? h("button", { type: "button", onclick: () => { cierraDialogo(); cobrarCita(c); } }, "Cobrar") : null),  // alojamientos (A11, F4): la estancia se factura en su reserva
     pendiente ? form : null,
     h("div", { class: "acciones" },
       pendiente ? h("button", { type: "button", class: "peligro", onclick: intenta(async () => {
@@ -1070,7 +1075,7 @@ function pintaFicha(d) {
   if (!d) return pinta(h("div", { class: "cabecera-vista" }, h("h1", {}, "Cliente nuevo")), form);
   const nombre = `${c.nombre} ${c.apellidos || ""}`.trim();
   const modulos = modulosFicha(c, d);
-  const pestanas = [["datos", "Datos", form], ["historial", "Citas y cobros", historial]];
+  const pestanas = [["datos", "Datos", form], ["historial", tieneModulo("presupuestos") ? "Citas" : "Citas y cobros", historial]];
   // Con historia clínica, recepción solo ve los consentimientos: la pestaña se llama así (la historia no la ve).
   const nombreSector = tieneModulo("historia_clinica") && !esClinico() ? "Consentimientos" : tieneModulo("cuotas") && esGestion() ? "Clases y cuota" : NOMBRE_PESTANA_SECTOR[estado.cat.centro.sector];
   if (modulos) pestanas.splice(1, 0, ["sector", nombreSector || "Ficha del sector", modulos]);
@@ -1092,7 +1097,7 @@ function pintaFicha(d) {
       h("div", { class: "insignias" },
         // Alojamientos (A11, F6): las estancias van en su pestaña (con su factura); las visitas y lo cobrado en caja no dicen nada.
         tieneModulo("reservas") ? null : h("span", { class: "etiqueta gris" }, `${d.citas.filter((x) => x.estado === "hecha").length} visitas`),
-        tieneModulo("reservas") ? null : h("span", { class: "etiqueta gris" }, `${euros(gastado)} en total`),
+        tieneModulo("presupuestos") || tieneModulo("reservas") ? null : h("span", { class: "etiqueta gris" }, `${euros(gastado)} en total`),
         proxima ? h("span", { class: "etiqueta" }, `Próxima cita: ${fechaCorta(proxima.inicio)}`) : null,
         d.documentos.length ? h("span", { class: "etiqueta gris" }, d.documentos.length === 1 ? "1 documento" : `${d.documentos.length} documentos`) : null,
         d.bonos.filter((b) => b.sesiones_usadas < b.sesiones_total).map((b) => h("span", { class: "etiqueta verde" }, `Bono ${b.servicio}: quedan ${b.sesiones_total - b.sesiones_usadas}`))),
@@ -1101,11 +1106,12 @@ function pintaFicha(d) {
       Object.keys(firmasPendientes(d)).map((p) => h("p", { class: "alerta suave" }, `✍ Falta firmar «${p}» antes de su próxima cita.`))),
     h("div", { class: "acciones-cabecera" },
       c.telefono ? h("a", { class: "boton secundario", href: enlaceWhatsApp(c.telefono, `Hola, ${c.nombre}.`), target: "_blank", rel: "noopener" }, "WhatsApp") : null,
-      tieneModulo("reservas") || tieneModulo("ordenes") || tieneModulo("obras") ? null : h("button", { type: "button", class: "secundario", onclick: () => { estado.caja = []; estado.clienteCaja = { id: c.id, nombre }; estado.datosFiscalesCaja = null; estado.pestanaCaja = "cobrar"; muestra("caja"); } }, "Cobrar"),  // taller (T16, F5): se cobra en la orden
+      tieneModulo("presupuestos") ? h("button", { type: "button", class: "secundario", onclick: () => dialogoNuevoPres({ id: c.id, nombre }) }, "Nuevo presupuesto") : null,
+      tieneModulo("reservas") || tieneModulo("ordenes") || tieneModulo("obras") || tieneModulo("presupuestos") ? null : h("button", { type: "button", class: "secundario", onclick: () => { estado.caja = []; estado.clienteCaja = { id: c.id, nombre }; estado.datosFiscalesCaja = null; estado.pestanaCaja = "cobrar"; muestra("caja"); } }, "Cobrar"),  // taller (T16, F5): se cobra en la orden
       h("button", { type: "button", class: "secundario", onclick: () => dialogoHueco({ cliente: { id: c.id, nombre } }) }, "Buscar hueco"),
       h("button", { type: "button", onclick: () => dialogoCita({ inicio: `${hoyISO()}T10:00`, cliente: { id: c.id, nombre } }) }, "Nueva cita")));
   pinta(cabecera, barra, contenido);
-  elige(pestanas.some((x) => x[0] === estado.pestanaFicha) ? estado.pestanaFicha : tieneModulo("reservas") || tieneModulo("animales") || tieneModulo("vehiculos") || tieneModulo("obras") ? "sector" : "datos");
+  elige(pestanas.some((x) => x[0] === estado.pestanaFicha) ? estado.pestanaFicha : tieneModulo("reservas") || tieneModulo("animales") || tieneModulo("vehiculos") || tieneModulo("obras") || tieneModulo("presupuestos") ? "sector" : "datos");
 }
 
 // Pestaña «Citas y cobros»: línea de tiempo (próximas arriba, luego lo pasado por meses) y, al lado, resumen,
@@ -1810,7 +1816,7 @@ function bonoSirve(b, servicioId) {
 function tieneModulo(m) { return estado.cat.perfil.modulos.includes(m); }
 // Taller (T16, F2 de la auditoría): el mecánico no ve clientes ni importes; la API ya no se los da.
 function esMecanicoTaller() { return !!estado.cat && tieneModulo("ordenes") && !esGestion(); }
-function esJefeObra() { return !!estado.cat && tieneModulo("obras") && !esGestion(); }  // reformas (R1)
+function esJefeObra() { return !!estado.cat && (tieneModulo("obras") || tieneModulo("presupuestos")) && !esGestion(); }  // reformas (R1) y el colaborador de un autónomo (B1)
 function sinClientesNiCaja() { return esMecanicoTaller() || esJefeObra() || esLimpieza(); }
 // Alojamientos (A11, F9 de la auditoría A10): si lo primero que falta son viajeros, no son «datos»: faltan sus partes.
 function textoFaltanParte(n, f) {
@@ -1820,7 +1826,7 @@ function textoFaltanParte(n, f) {
   if (!m) return `al parte le faltan ${plural(n, "dato", "datos")} (el primero: ${f.texto}, ${f.inciso})`;
   return `faltan los partes de ${m[1]} de los ${m[2]} viajeros (${f.inciso})${n > 1 ? ` y ${plural(n - 1, "dato más", "datos más")}` : ""}`;
 }
-function palabraCentro() { return tieneModulo("ordenes") ? "taller" : tieneModulo("obras") ? "empresa" : tieneModulo("reservas") ? "alojamiento" : "centro"; }  // T16 (F9); reformas, R11 (F7); alojamientos, A11 (F6)
+function palabraCentro() { return tieneModulo("presupuestos") ? "negocio" : tieneModulo("ordenes") ? "taller" : tieneModulo("obras") ? "empresa" : tieneModulo("reservas") ? "alojamiento" : "centro"; }  // T16 (F9); reformas, R11 (F7); alojamientos, A11 (F6)
 function elCentro() { return tieneModulo("obras") ? "la empresa" : `el ${palabraCentro()}`; }  // R11 (F7)
 function delCentro() { return tieneModulo("obras") ? "de la empresa" : `del ${palabraCentro()}`; }
 function nombreDeCliente(c) { return c && c.nombre ? `${c.nombre} ${c.apellidos || ""}`.trim() : ""; }
@@ -1839,6 +1845,7 @@ function modulosFicha(c, d) {
     if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
     return h("div", { class: "modulos-ficha" }, bloques);
   }
+  if (tieneModulo("presupuestos")) return h("div", { class: "modulos-ficha" }, bloquePresupuestosCliente(c));  // B1
   if (tieneModulo("obras")) {  // reformas: las obras del cliente (R1)
     bloques.push(bloqueObrasCliente(c));
     if (tieneModulo("consentimientos")) bloques.push(bloqueConsentimientos(c, d));
@@ -5779,7 +5786,7 @@ async function pintaGestion() {
   const dir = esDireccion();
   const sala = estado.cat.perfil.sala;
   const pestanas = [];
-  if (dir) pestanas.push(["equipo", "Equipo"], ["servicios", tieneModulo("obras") ? "Visitas" : "Servicios"]);  // reformas: R11 (F7)
+  if (dir) pestanas.push(["equipo", "Equipo"], ["servicios", tieneModulo("obras") || tieneModulo("presupuestos") ? "Visitas" : "Servicios"]);  // reformas: R11 (F7)
   if (tieneModulo("stock") && (dir || esGestion())) pestanas.push(["productos", dir ? "Productos y stock" : "Stock"]);
   if (dir) pestanas.push(["horario", "Horario y festivos"], ["salas", mayus(sala.plural) + (tieneModulo("quirofano") ? " y quirófano" : "")]);
   if (dir && tieneModulo("consentimientos")) pestanas.push(["consentimientos", "Consentimientos"]);
@@ -6883,7 +6890,7 @@ async function dialogoComisiones(personaId, rg) {
 
 // ---------- puesta en marcha ----------
 document.addEventListener("DOMContentLoaded", () => {
-  for (const b of document.querySelectorAll("#pestanas button")) b.addEventListener("click", () => muestra(b.dataset.vista));
+  for (const b of document.querySelectorAll("#pestanas button")) b.addEventListener("click", () => { estado.presAbierto = null; muestra(b.dataset.vista); });
   document.getElementById("salir").addEventListener("click", () => salirSesion(true));
   inicio().catch((e) => { principal().replaceChildren(h("p", { class: "error" }, "No se ha podido arrancar: " + e.message)); });
 });
@@ -6916,6 +6923,7 @@ function cobrarCita(c) {
 // ---------- Hoy ----------
 async function pintaHoy() {
   const r = await api("GET", "/api/hoy");
+  if (tieneModulo("presupuestos")) return pintaHoyPres(r);  // B1 (D-057)
   const ahora = new Date(); ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset());
   const ya = ahora.toISOString().slice(0, 16);
   const estadoCita = (c) => c.estado === "hecha" ? ["Atendida", "ok"] : c.estado === "no_vino" ? ["No vino", "mal"]
@@ -6931,7 +6939,7 @@ async function pintaHoy() {
       h("span", { class: `pastilla ${cls}` }, txt),
       h("div", { class: "acciones-fila" },
         c.estado === "pendiente" && !c.llego_en && !tieneModulo("reservas") ? h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => { await api("POST", `/api/citas/${c.id}/llegada`); avisa(`${c.cliente} ya está en el centro.`); pintaHoy(); }) }, "Ha llegado") : null,
-        !tieneModulo("ordenes") && !tieneModulo("reservas") && !c.cobrada && c.estado !== "no_vino" && (c.llego_en || c.estado === "hecha") ? h("button", { type: "button", class: "pequeno", onclick: () => cobrarCita(c) }, "Cobrar") : null,
+        !tieneModulo("presupuestos") && !tieneModulo("ordenes") && !tieneModulo("reservas") && !c.cobrada && c.estado !== "no_vino" && (c.llego_en || c.estado === "hecha") ? h("button", { type: "button", class: "pequeno", onclick: () => cobrarCita(c) }, "Cobrar") : null,
         c.cobrada ? h("span", { class: "tenue pequeno" }, "Cobrada") : null));
   });
   const avisos = [];
@@ -7528,7 +7536,8 @@ function preparaBuscador() {
     if (document.getElementById("dialogo").open) return;
     if (ev.key === "/") { ev.preventDefault(); campo.focus(); }
     else if (ev.key === "n" || ev.key === "N") { ev.preventDefault(); dialogoCita({ inicio: `${estado.vista === "agenda" ? estado.dia : hoyISO()}T10:00` }); }
-    else if ((ev.key === "c" || ev.key === "C") && !sinClientesNiCaja()) { ev.preventDefault(); estado.pestanaCaja = "cobrar"; muestra("caja"); }  // R11 (F14)
+    else if ((ev.key === "p" || ev.key === "P") && tieneModulo("presupuestos") && esGestion()) { ev.preventDefault(); dialogoNuevoPres(null); }  // B1
+    else if ((ev.key === "c" || ev.key === "C") && !sinClientesNiCaja() && !tieneModulo("presupuestos")) { ev.preventDefault(); estado.pestanaCaja = "cobrar"; muestra("caja"); }  // R11 (F14)
     else if (ev.key === "h" || ev.key === "H") { ev.preventDefault(); muestra("hoy"); }
     else if (ev.key === "a" || ev.key === "A") { ev.preventDefault(); muestra("agenda"); }
   });

@@ -166,6 +166,16 @@ def _hojas(conn: sqlite3.Connection, ficha_etiquetas: dict[str, str], con_animal
                  " (SELECT k.km FROM vehiculo_km k WHERE k.vehiculo_id = v.id AND NOT EXISTS"
                  "  (SELECT 1 FROM vehiculo_km x WHERE x.corrige_id = k.id) ORDER BY k.fecha DESC, k.id DESC LIMIT 1)"
                  " AS km FROM vehiculo v JOIN cliente c ON c.id = v.cliente_id ORDER BY v.id")))
+    if conn.execute("SELECT 1 FROM pres").fetchone():  # presupuestos (B1): las tarifas y los presupuestos
+        from .presupuestos import lista as presupuestos_todos
+
+        hojas["tarifas.csv"] = hoja_partidas(conn)
+        hojas["presupuestos.csv"] = _csv(
+            ["Número", "Versión", "Cliente", "Trabajo", "Estado", "Total con impuestos", "Presentado", "Válido hasta",
+             "Decidido", "Por qué se perdió"],
+            ((p["numero"] or "", p["version"] or "", p["cliente"], p["titulo"], p["estado_texto"],
+              _euros(p["total_cent"]), _fecha((p["presentado_en"] or "")[:10]), _fecha(p["valido_hasta"]),
+              _fecha((p["decidido_en"] or "")[:10]), p["motivo_texto"] or "") for p in presupuestos_todos(conn)))
     if con_obras:  # reformas (R1): banco de precios (se vuelve a cargar) y obras
         from .obras import ESTADOS, TIPOS
 

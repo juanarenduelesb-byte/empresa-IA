@@ -131,6 +131,13 @@ def crear(conn: sqlite3.Connection, datos: dict, momento: datetime | None = None
                         valores).lastrowid
 
 
+def codigo_libre(conn: sqlite3.Connection) -> str:
+    """El siguiente código T-001, T-002… (Presupuestos, B1: la tarifa se puede dar de alta sin pensar un código)."""
+    ultimo = conn.execute("SELECT MAX(CAST(substr(codigo, 3) AS INTEGER)) FROM partida WHERE codigo GLOB 'T-[0-9]*'"
+                          ).fetchone()[0] or 0
+    return f"T-{ultimo + 1:03d}"
+
+
 def _fila(conn: sqlite3.Connection, partida_id: int) -> sqlite3.Row:
     f = conn.execute("SELECT * FROM partida WHERE id = ?", (partida_id,)).fetchone()
     if not f:

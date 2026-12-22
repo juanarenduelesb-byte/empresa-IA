@@ -84,6 +84,7 @@ from . import (
     recepcion,
     revisiones,
     rutas_coches,
+    rutas_presupuestos,
     sepa_esquema,
     sesiones,
     siniestro_taller,
@@ -1868,6 +1869,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             raise NoAutorizado("Hay que entrar con el PIN.")
         if s.pantalla and (request.method, request.url.path) not in RUTAS_PANTALLA:
             raise Prohibido("Esta es la pantalla del taller: solo enseña el tablero. Para lo demás, entra con tu PIN.")
+        p = estado.perfil()
+        if p is not None and "presupuestos" in p.modulos:  # B1 (D-057): ni factura ni cobra; el colaborador, su agenda
+            motivo = rutas_presupuestos.motivo_prohibido(request.url.path, s.rol)
+            if motivo:
+                raise Prohibido(motivo)
         s.ultimo_uso = ahora
         return s
 
@@ -1911,7 +1917,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         """Reformas (R1): el jefe de obra no ve facturas ni cobros, como el mecánico del taller tras T16. Ve sus obras
         con el cliente, el teléfono y la dirección (los necesita para ir), pero no la lista de clientes ni la caja."""
         p = estado.perfil()
-        return p is not None and "obras" in p.modulos and s.rol not in ROLES_GESTION
+        # B1: el colaborador de un autónomo, igual (y su sesión ni siquiera llega a otras rutas).
+        return p is not None and bool({"obras", "presupuestos"} & set(p.modulos)) and s.rol not in ROLES_GESTION
 
     def es_limpieza(s: Sesion) -> bool:
         """Alojamientos (A1): Limpieza no ve viajeros, titulares ni importes (como el mecánico tras T16). Sus limpiezas,
@@ -1958,6 +1965,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def arrancar(datos: Arranque, conn: Conn):
         if conn.execute("SELECT 1 FROM centro").fetchone():
             raise Prohibido("Este centro ya está dado de alta.")
+        if datos.sector not in perfiles.sectores():  # los perfiles en preparación no se instalan
+            raise NoEncontrado(f"No hay perfil para el sector «{datos.sector}».")
         perfiles.iniciar_centro(conn, datos.sector, " ".join(datos.nombre.split()), datos.equipo,
                                 horario=datos.horario, con_ejemplos=datos.con_ejemplos, salas=datos.salas)
         estado._perfil = None
@@ -2180,7 +2189,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         if es_mecanico_taller(s):  # L3 (22/12): el mecánico no ve clientes (T16) y la espera seguía abierta
             raise Prohibido("En el taller, la lista de espera la llevan recepción y el jefe de taller.")
         if es_jefe_obra(s):
-            raise Prohibido("En la empresa de reformas, la lista de espera la llevan la oficina y el dueño.")
+            raise Prohibido("La lista de espera la llevan la oficina y quien dirige la empresa.")
         if es_limpieza(s):  # A11 (F1 de la auditoría A10): Limpieza no ve huéspedes ni sus teléfonos (A1)
             raise Prohibido("En el alojamiento, la lista de espera la llevan recepción y el dueño.")
 
@@ -2373,7 +2382,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             "reformas": reformas,
             "alojamiento": alojamiento,
         }
-        if perfil and "obras" in perfil.modulos and s.rol not in ROLES_GESTION:
+        if perfil and {"obras", "presupuestos"} & set(perfil.modulos) and s.rol not in ROLES_GESTION:
             # Reformas (R1): el jefe de obra no ve cobros ni caja (sí a quién visita: va a su casa).
             for clave in ("caja", "caja_anterior", "sin_cobrar", "sin_cobrar_anteriores"):
                 salida[clave] = None
@@ -3920,9 +3929,14 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return _obra_completa(conn, obra_id, s)
 
+    def tarifas() -> None:
+        """El banco de precios lo usan Reformas (R1) y, con el nombre de «Tarifas», Presupuestos (B1)."""
+        if "presupuestos" not in con_perfil().modulos:
+            modulo("obras")
+
     @app.get("/api/partidas")
     def ver_partidas(s: Ses, conn: Conn, q: str = "", capitulo: str | None = None, bajas: bool = False):
-        modulo("obras")
+        tarifas()
         gestion(s)
         return {"partidas": banco_precios.lista(conn, q[:60], capitulo, con_bajas=bajas),
                 "capitulos": banco_precios.capitulos(conn), "resumen": banco_precios.resumen(conn),
@@ -3930,16 +3944,19 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.post("/api/partidas", status_code=201)
     def nueva_partida(datos: PartidaDatos, s: Ses, conn: Conn):
-        modulo("obras")
+        tarifas()
         gestion(s)
         with db.transaccion(conn):
-            pid = banco_precios.crear(conn, datos.model_dump(exclude={"activa"}),
+            d = datos.model_dump(exclude={"activa"})
+            if "presupuestos" in con_perfil().modulos and not (d["codigo"] or "").strip():
+                d["codigo"] = banco_precios.codigo_libre(conn)  # B1: un autónomo no suele usar códigos
+            pid = banco_precios.crear(conn, d,
                                       momento=datetime.fromisoformat(_ahora()))
         return banco_precios.ver(conn, pid)
 
     @app.patch("/api/partidas/{partida_id}")
     def cambiar_partida(partida_id: int, datos: PartidaDatos, s: Ses, conn: Conn):
-        modulo("obras")
+        tarifas()
         gestion(s)
         with db.transaccion(conn):
             banco_precios.cambiar(conn, partida_id, datos.model_dump(exclude_unset=True),
@@ -3948,9 +3965,14 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.get("/api/partidas.csv")
     def partidas_csv(s: Ses, conn: Conn):
-        modulo("obras")
+        tarifas()
         gestion(s)
-        return _csv(exportar.hoja_partidas(conn).decode("utf-8").lstrip("\ufeff"), "banco-de-precios.csv")
+        return _csv(exportar.hoja_partidas(conn).decode("utf-8").lstrip("\ufeff"),
+                    "tarifas.csv" if "presupuestos" in con_perfil().modulos else "banco-de-precios.csv")
+
+    # --- Presupuestos para autónomos (B1 a B5, D-057) ---
+
+    rutas_presupuestos.montar(app, Ses, Conn, modulo, gestion, lambda: _ahora())
 
     # --- Reformas (R2, RE9): presupuesto de obra por capítulos, partidas y mediciones ---
     # Lo montan, lo presentan y recogen la firma el dueño y la oficina. El jefe de obra ve qué se hace (partidas y

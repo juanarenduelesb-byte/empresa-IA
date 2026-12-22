@@ -174,6 +174,8 @@ TABLA = {"clientes": "cliente", "servicios": "servicio", "productos": "producto"
 
 def tipos(perfil=None) -> tuple[str, ...]:
     """Lo que se puede importar en este centro (los vehículos, solo en el taller)."""
+    if perfil is not None and "presupuestos" in perfil.modulos:  # B1: sin caja no hay productos, bonos ni ventas
+        return ("clientes", "servicios", "citas", "partidas")
     return tuple(t for t in TIPOS if t not in SOLO_CON_MODULO
                  or (perfil is not None and SOLO_CON_MODULO[t] in perfil.modulos))
 

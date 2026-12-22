@@ -6,7 +6,7 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 ## Resumen
 
 - 7054 nodos: seccion 6146, documento 508, fuente 154, habilidad 65, decision 56, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11378 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 412 AMBIGUAS (para revisar).
+- 11380 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 412 AMBIGUAS (para revisar).
 - 15 comunidades de temas.
 
 ## Nodos centrales
@@ -92,7 +92,7 @@ Cohesión 0.15 · 62 nodos: Propuesta de proceso de referencia: siniestros en co
 
 ### 8 · claude/habilidades · Legal y privacidad y Responsable de cumplimiento normativo
 
-Cohesión 0.09 · 53 nodos: Legal y privacidad; Responsable de cumplimiento normativo; Director financiero; P29 · Gestión de costes y capacidad; Especialista legal y privacidad; Propuestas; P27 · Gestión de proveedores y dependencias; Director financiero (CFO) (y 45 más)
+Cohesión 0.09 · 53 nodos: Legal y privacidad; Responsable de cumplimiento normativo; Director financiero; P29 · Gestión de costes y capacidad; Especialista legal y privacidad; Propuestas; P27 · Gestión de proveedores y dependencias; Proveedores (y 45 más)
 
 ### 9 · claude/habilidades · Backend y Arquitecto técnico
 

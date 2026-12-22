@@ -63,7 +63,7 @@ Detallada el 22/12/2026 (K0). Norma literal en [concesionario/normativa.md](conc
 
 | # | Qué tiene que hacer | Estado |
 |---|---|---|
-| CO1 | Mesa de compra: puja máxima y margen neto de cada lote (transporte, puesta a punto, gestoría, garantía e impuestos). Los porcentajes, los importes y el margen mínimo los pone el dueño; se ve la cuenta entera, línea a línea, en REBU y en régimen general; la puja máxima es la mayor que respeta el margen, comprobada con la misma cuenta | ✘ |
+| CO1 | Mesa de compra: puja máxima y margen neto de cada lote (transporte, puesta a punto, gestoría, garantía e impuestos). Los porcentajes, los importes y el margen mínimo los pone el dueño; se ve la cuenta entera, línea a línea, en REBU y en régimen general; la puja máxima es la mayor que respeta el margen, comprobada con la misma cuenta | ◐ K2 (22/12): `mesa_coches.py` y Coches › Mesa de compra, con pantalla y prueba; pasa a ✔ cuando se active el perfil (espera a Juan). Reglas solo del dueño y con historia; cuenta rápida sin guardar; pasar de la máxima pide al dueño y su motivo; cada puja guarda la foto de su cuenta |
 | CO2 | Los lotes entran solos desde los correos de las subastas o con un clic desde el navegador. **Lo prometible ahora:** entran de un CSV con las columnas que asigna el dueño y vista previa. Leer correos o páginas de subastas depende del formato de cada una (no leído) y de la fase E (D-044) | ✘ |
 | CO3 | Avisos por correo, Telegram o WhatsApp de los coches que encajan con tus reglas. **Lo prometible ahora:** reglas del dueño, los lotes que encajan con su porqué y el aviso preparado para copiar; nada sale solo | ✘ |
 | CO4 | Stock y gastos por coche: entrada con su documento de compra, gastos con su IVA, coste real, días en stock y precio de venta | ◐ K1 (22/12): `coches.py` y Coches › Stock, con pantalla y prueba; pasa a ✔ cuando se active el perfil (espera a Juan). Gasto anulado con motivo, compra corregida sin perder la anterior, historia del precio |
@@ -104,7 +104,7 @@ Detallada el 22/12/2026 (K0). Norma literal en [concesionario/normativa.md](conc
 - Inventariomotor (nota de prensa de 2016): https://elreferente.es/innovadores/inventariomotor-la-app-de-gestion-de-coches-en-la-nube-continua-su-expansion/ — stock y publicación en portales.
 - **Ninguna da las comisiones ni el precio del transporte**: los importes de la demo son inventados y los pone cada dueño. Ninguna enseña cómo calcula la puja máxima. No se copian textos ni diseño.
 
-**Estado real a 22/12/2026 (tras K1):** ◐ CO4, CO7, CO9 y CO10 (hechos; el perfil espera a Juan); lo demás ✘.
+**Estado real a 22/12/2026 (tras K2):** ◐ CO1, CO4, CO7, CO9 y CO10 (hechos; el perfil espera a Juan); lo demás ✘.
 
 ## Alojamientos (apartamentos turísticos, casas rurales, hostales y pensiones)
 

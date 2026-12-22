@@ -9,7 +9,7 @@ from __future__ import annotations
 import sqlite3
 from datetime import date, datetime, timedelta
 
-from . import agenda, coches
+from . import agenda, coches, mesa_coches
 
 SUBASTA = {"canal": "subasta", "vendedor_nombre": "Subastas Ejemplo SL", "vendedor_nif": "B00000000"}
 PARTICULAR = {"canal": "particular", "tributacion": "particular", "vendedor_nombre": "Vendedor Inventado",
@@ -86,10 +86,51 @@ def dar_de_alta(conn: sqlite3.Connection, n: int, dias: int, coche: dict, compra
 
 def crear(conn: sqlite3.Connection, ahora: datetime, clientes: list[int]) -> None:
     oficina = conn.execute("SELECT id FROM persona WHERE rol = 'recepcion' ORDER BY id").fetchone()["id"]
+    dueno = conn.execute("SELECT id FROM persona WHERE rol = 'admin' ORDER BY id").fetchone()["id"]
     for n, (dias, coche, compra, precio, estado, gastos, faltan) in enumerate(STOCK, 1):
         dar_de_alta(conn, n, dias, coche, compra, precio, estado, gastos, faltan, oficina, ahora)
     coches.poner_precio(conn, 5, 13_990 * E, oficina, ahora - timedelta(days=20))  # el parado, ya rebajado
+    _mesa(conn, ahora, dueno, oficina)
     _agenda(conn, ahora, clientes)
+
+
+# Reglas de un dueño inventado: importes a ojo, sin IVA. Cada empresa pone los suyos.
+REGLAS = {"transporte_cent": 210 * E, "puesta_a_punto_cent": 600 * E, "gestoria_cent": 95 * E, "garantia_cent": 180 * E,
+          "comision_fija_cent": 120 * E, "comision_bp": 150, "comision_en_precio": False, "imprevistos_bp": 200,
+          "coste_dia_cent": 6 * E, "dias_previstos": 45, "margen_min_cent": 1_000 * E, "margen_min_bp": 900,
+          "escalon_cent": 50 * E}
+# (días y hora en que cierra, lote, qué se hizo: acción e importe)
+LOTES = [
+    (0, "18:30", {"numero": "A-104", "marca": "Norvia", "modelo": "Lince", "version": "1.0 Gasolina 95", "km": 52_300,
+                  "combustible": "gasolina", "matriculado": "2021-09-14", "tributacion": "rebu",
+                  "salida_cent": 7_500 * E,
+                  "venta_prevista_cent": 12_400 * E, "danos": "Arañazo en el paragolpes delantero."}, None),
+    (1, "12:00", {"numero": "A-118", "marca": "Aldera", "modelo": "Terral", "version": "1.6 Diésel 120", "km": 96_100,
+                  "combustible": "diesel", "matriculado": "2020-01-30", "tributacion": "iva", "salida_cent": 9_000 * E,
+                  "venta_prevista_cent": 15_900 * E, "puesta_a_punto_cent": 850 * E}, ("pujado", 9_600)),
+    (1, "17:00", {"numero": "B-007", "marca": "Tarsis", "modelo": "Uno", "version": "1.2 GLP", "km": 131_000,
+                  "combustible": "glp", "matriculado": "2016-07-19", "tributacion": "rebu", "salida_cent": 5_900 * E,
+                  "venta_prevista_cent": 6_900 * E}, None),
+    (3, "10:00", {"numero": "B-031", "marca": "Norvia", "modelo": "Ibis", "km": 74_000, "combustible": "hibrido",
+                  "matriculado": "2022-04-05", "tributacion": "rebu", "salida_cent": 11_000 * E}, None),
+    (-4, "16:00", {"numero": "Z-550", "marca": "Aldera", "modelo": "Bora", "km": 88_000, "combustible": "gasolina",
+                   "matriculado": "2019-02-21", "tributacion": "rebu", "salida_cent": 8_000 * E,
+                   "venta_prevista_cent": 13_200 * E}, ("perdido", 10_900)),
+    (-1, "11:00", {"numero": "Z-561", "marca": "Tarsis", "modelo": "Furgón L1", "km": 103_500, "combustible": "diesel",
+                   "matriculado": "2019-10-08", "tributacion": "iva", "salida_cent": 6_000 * E,
+                   "venta_prevista_cent": 12_700 * E}, ("ganado", 7_250)),
+]
+
+
+def _mesa(conn: sqlite3.Connection, ahora: datetime, dueno: int, oficina: int) -> None:
+    mesa_coches.guardar_reglas(conn, REGLAS, dueno, ahora - timedelta(days=60))
+    for dias, hora, datos, hecho in LOTES:
+        cierra = f"{(ahora.date() + timedelta(days=dias)).isoformat()}T{hora}"
+        lid = mesa_coches.crear(conn, {"origen": "Subastas Ejemplo", "cierra": cierra, **datos}, oficina,
+                                ahora - timedelta(days=5))
+        if hecho:
+            mesa_coches.decidir(conn, lid, hecho[0], dueno, hecho[1] * E, es_dueno=True, motivo="Demo inventada",
+                                momento=ahora - timedelta(hours=3))
 
 
 def _agenda(conn: sqlite3.Connection, ahora: datetime, clientes: list[int]) -> None:

@@ -1898,3 +1898,7 @@ header nav button[data-vista="coches"] { --icono: url('data:image/svg+xml;utf8,<
 .fila > .campo-dia { flex: 1 1 100%; }
 .mas-datos { margin-bottom: 14px; }
 .mas-datos > summary { cursor: pointer; color: var(--suave); font-size: .92rem; margin-bottom: 10px; }
+.calculadora .fila > * { flex: 1 1 170px; }
+.resultado-mesa { margin-top: 8px; }
+.resultado-mesa .columnas { gap: 32px; }
+.tabla-coches .pastilla + .pastilla { margin-left: 6px; }

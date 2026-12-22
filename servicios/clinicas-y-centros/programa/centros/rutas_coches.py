@@ -14,14 +14,15 @@ from fastapi import FastAPI
 from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import coches
+from . import coches, mesa_coches
 from . import coches_cuentas as cuentas
 from .db import transaccion
+from .errores import DatoNoValido
 
 _CENT = 10_000_000_000
 TABLAS = {"estados": coches.ESTADOS, "combustibles": coches.COMBUSTIBLES, "cambios": coches.CAMBIOS,
           "canales": coches.CANALES, "tributaciones": cuentas.TRIBUTACION, "tipos_gasto": coches.GASTOS,
-          "tipos_documento": coches.DOCUMENTOS}
+          "tipos_documento": coches.DOCUMENTOS, "estados_lote": mesa_coches.ESTADOS}
 
 
 class _Entrada(BaseModel):
@@ -91,6 +92,64 @@ class PapelCoche(_Entrada):
 
 class MotivoCoche(_Entrada):
     motivo: str = Field(max_length=300)
+
+
+class ReglasMesa(_Entrada):
+    transporte_cent: int
+    puesta_a_punto_cent: int
+    gestoria_cent: int
+    garantia_cent: int
+    comision_fija_cent: int
+    comision_bp: int
+    comision_en_precio: bool = False
+    imprevistos_bp: int
+    coste_dia_cent: int
+    dias_previstos: int
+    margen_min_cent: int
+    margen_min_bp: int
+    escalon_cent: int
+
+
+class CuentaMesa(_Entrada):
+    tributacion: str = Field(max_length=20)
+    puja_con_iva: bool = False
+    venta_prevista_cent: int = Field(ge=1, le=_CENT)
+    transporte_cent: int | None = Field(default=None, ge=0, le=100_000_000)
+    puesta_a_punto_cent: int | None = Field(default=None, ge=0, le=100_000_000)
+    gestoria_cent: int | None = Field(default=None, ge=0, le=100_000_000)
+    garantia_cent: int | None = Field(default=None, ge=0, le=100_000_000)
+    puja_cent: int | None = Field(default=None, ge=1, le=_CENT)
+
+
+class LoteDatos(_Entrada):
+    origen: str | None = Field(default=None, max_length=80)
+    numero: str | None = Field(default=None, max_length=40)
+    marca: str | None = Field(default=None, max_length=40)
+    modelo: str | None = Field(default=None, max_length=60)
+    version: str | None = Field(default=None, max_length=60)
+    matricula: str | None = Field(default=None, max_length=20)
+    bastidor: str | None = Field(default=None, max_length=30)
+    combustible: str | None = Field(default=None, max_length=20)
+    cambio: str | None = Field(default=None, max_length=20)
+    matriculado: str | None = Field(default=None, max_length=10)
+    km: int | None = Field(default=None, ge=0, le=3_000_000)
+    danos: str | None = Field(default=None, max_length=1000)
+    enlace: str | None = Field(default=None, max_length=500)
+    cierra: str | None = Field(default=None, max_length=16)
+    tributacion: str | None = Field(default=None, max_length=20)
+    puja_con_iva: bool | None = None
+    salida_cent: int | None = Field(default=None, ge=1, le=_CENT)
+    venta_prevista_cent: int | None = Field(default=None, ge=1, le=_CENT)
+    transporte_cent: int | None = Field(default=None, ge=0, le=100_000_000)
+    puesta_a_punto_cent: int | None = Field(default=None, ge=0, le=100_000_000)
+    gestoria_cent: int | None = Field(default=None, ge=0, le=100_000_000)
+    garantia_cent: int | None = Field(default=None, ge=0, le=100_000_000)
+
+
+class DecisionLote(_Entrada):
+    accion: str = Field(max_length=20)
+    importe_cent: int | None = Field(default=None, ge=1, le=_CENT)
+    motivo: str | None = Field(default=None, max_length=300)
 
 
 def registrar(app: FastAPI, *, Ses: Any, Conn: Any, modulo, gestion, direccion, momento, carpeta) -> None:  # noqa: N803
@@ -206,3 +265,80 @@ def registrar(app: FastAPI, *, Ses: Any, Conn: Any, modulo, gestion, direccion, 
         d, contenido = coches.leer_documento(conn, carpeta(), documento_id)
         return Response(contenido, media_type=d["mime"],
                         headers={"Content-Disposition": f'inline; filename="papel-{documento_id}"'})
+
+    # --- Mesa de compra (K2): dueño y administración; las reglas, solo el dueño ---
+
+    @app.get("/api/mesa/reglas")
+    def ver_reglas_mesa(s: Ses, conn: Conn):
+        modulo("coches")
+        gestion(s)
+        return {"reglas": mesa_coches.reglas(conn)}
+
+    @app.put("/api/mesa/reglas")
+    def guardar_reglas_mesa(datos: ReglasMesa, s: Ses, conn: Conn):
+        modulo("coches")
+        direccion(s)
+        with transaccion(conn):
+            return {"reglas": mesa_coches.guardar_reglas(conn, datos.model_dump(), s.persona_id, momento())}
+
+    @app.post("/api/mesa/cuenta")
+    def cuenta_mesa(datos: CuentaMesa, s: Ses, conn: Conn):
+        """La cuenta mientras se escribe: no guarda nada."""
+        modulo("coches")
+        gestion(s)
+        d = datos.model_dump()
+        if d["tributacion"] not in cuentas.TRIBUTACION:
+            raise DatoNoValido("Di cómo va el IVA del lote: de eso depende la cuenta.")
+        puja = d.pop("puja_cent")
+        return mesa_coches.calcular(conn, d, puja)
+
+    @app.get("/api/lotes")
+    def ver_lotes(s: Ses, conn: Conn, filtro: str = "abiertos"):
+        modulo("coches")
+        gestion(s)
+        return {"lotes": mesa_coches.lista(conn, filtro, momento()), "reglas": mesa_coches.reglas(conn), **TABLAS}
+
+    @app.post("/api/lotes", status_code=201)
+    def nuevo_lote(datos: LoteDatos, s: Ses, conn: Conn):
+        modulo("coches")
+        gestion(s)
+        with transaccion(conn):
+            lid = mesa_coches.crear(conn, datos.model_dump(exclude_none=True), s.persona_id, momento())
+        return mesa_coches.ficha(conn, lid, momento())
+
+    @app.get("/api/lotes/{lote_id}")
+    def ver_lote(lote_id: int, s: Ses, conn: Conn):
+        modulo("coches")
+        gestion(s)
+        return mesa_coches.ficha(conn, lote_id, momento())
+
+    @app.patch("/api/lotes/{lote_id}")
+    def cambiar_lote(lote_id: int, datos: LoteDatos, s: Ses, conn: Conn):
+        modulo("coches")
+        gestion(s)
+        d = datos.model_dump(exclude_unset=True)
+        for c in ("origen", "marca", "modelo", "tributacion", "puja_con_iva"):  # obligatorios: no se vacían
+            if c in d and d[c] is None:
+                d.pop(c)
+        with transaccion(conn):
+            mesa_coches.cambiar(conn, lote_id, d)
+        return mesa_coches.ficha(conn, lote_id, momento())
+
+    @app.post("/api/lotes/{lote_id}/decision")
+    def decidir_lote(lote_id: int, datos: DecisionLote, s: Ses, conn: Conn):
+        modulo("coches")
+        gestion(s)
+        with transaccion(conn):
+            mesa_coches.decidir(conn, lote_id, datos.accion, s.persona_id, datos.importe_cent, datos.motivo,
+                                es_dueno=s.rol == "admin", momento=momento())
+        return mesa_coches.ficha(conn, lote_id, momento())
+
+    @app.post("/api/lotes/{lote_id}/stock", status_code=201)
+    def lote_al_stock(lote_id: int, datos: CocheNuevo, s: Ses, conn: Conn):
+        modulo("coches")
+        gestion(s)
+        d = datos.model_dump(exclude_none=True)
+        compra = d.pop("compra")
+        with transaccion(conn):
+            cid = mesa_coches.al_stock(conn, lote_id, d, compra, s.persona_id, momento())
+        return _ficha(s, conn, cid)

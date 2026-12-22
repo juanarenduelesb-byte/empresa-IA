@@ -72,7 +72,7 @@ tags:
 - [[docs/38-diagnostico-empresa|Diagnóstico de Varios a 18/12/2026]]
 - [[servicios/clinicas-y-centros/dental/README|Dental]]
 - [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
-- [[servicios/oficios/concesionario/README|Concesionario]]
+- [[servicios/clinicas-y-centros/estetica/README|Estética]]
 - … y 21 más
 
 ## Decisiones

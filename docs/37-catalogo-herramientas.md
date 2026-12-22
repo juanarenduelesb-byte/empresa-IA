@@ -19,7 +19,7 @@ Estados: ✔ hecho con prueba · ◐ a medias (casi siempre por algo de fuera: V
 | Clínicas y centros | Veterinaria | Veterinarias: animales con su cartilla de vacunas, quirófano, pienso | 3 de 4 (+1 a medias) | 1.490 € |
 | Clínicas y centros | Fit | Gimnasios y estudios: clases con plazas, reservas de socios, cuotas con remesa SEPA | 3 de 5 (+2 a medias) | 1.190 € |
 | Oficios | Reformas | Empresas de reformas: banco de precios, presupuesto por capítulos, certificaciones, partes, coste real | 12 de 20 (+4 a medias) | 990 € |
-| Oficios | Concesionario | Compraventa de coches en subastas: puja máxima, stock, factura REBU | 0 de 13 (+4 a medias) | 1.490 € |
+| Oficios | Concesionario | Compraventa de coches en subastas: puja máxima, stock, factura REBU | 0 de 13 (+5 a medias) | 1.490 € |
 | Oficios | Alojamientos | Apartamentos turísticos y casas rurales: reservas, parte de viajeros, calendarios, limpiezas | 6 de 21 (+7 a medias) | 790 € |
 | Oficios | Taller | Talleres mecánicos: órdenes, presupuesto legal, averías ocultas, garantía, recambios, mecánico | 14 de 21 (+6 a medias) | 1.490 € |
 | Empresas y autónomos | Gestión | Autónomos y pymes: facturas, gastos e impuestos (303, 130, 111) | 0 de 5 | 650 € |
@@ -163,7 +163,7 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 
 **Concesionario** · competidor: 1.490 €
 
-- ✘ Mesa de compra: puja máxima y margen neto de cada lote (transporte, puesta a punto, gestoría, garantía e impuestos)
+- ◐ Mesa de compra: puja máxima y margen neto de cada lote (transporte, puesta a punto, gestoría, garantía e impuestos)
 - ✘ Los lotes entran solos desde los correos de las subastas o con un clic desde el navegador
 - ✘ Avisos por correo, Telegram o WhatsApp de los coches que encajan con tus reglas
 - ◐ Stock y gastos por coche: entrada con su documento de compra, gastos con su IVA, coste real, días en stock y precio de venta

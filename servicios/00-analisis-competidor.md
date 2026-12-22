@@ -86,4 +86,4 @@ Argumento de venta central: un programa en la nube de 99 €/mes cuesta 3.564 �
 - Guías: https://saramm1999-creator.github.io/saasophy-descargas/ayuda/dental.html, estetica.html y peluqueria.html
 - Licencia: https://saramm1999-creator.github.io/saasophy-descargas/legal/licencia.html
 - Repositorio y versiones publicadas: https://github.com/saramm1999-creator/saasophy-descargas y /releases
-- Fechas de VERI*FACTU (1/1/2027 sociedades, 1/7/2027 resto) y declaración responsable del productor desde el 29/07/2025: AEAT (folleto VERI*FACTU), Infoautónomos y Holded; pendiente de leer en el BOE el RDL 15/2025 (ver docs/21, pendientes).
+- Fechas de VERI*FACTU (1/1/2027 sociedades, 1/7/2027 resto) y declaración responsable del productor desde el 29/07/2025: AEAT (folleto VERI*FACTU), Infoautónomos y Holded; leído en el BOE el 22/12/2026 ([texto](../knowledge/fuentes/textos-boe.md)). Las fechas de quien factura las aplaza el RDL 43/2026 al 06/10/2028 si se convalida; la del productor no cambia.

@@ -37,7 +37,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-from varios.procesos.reglas import RIESGOS  # una sola lista con el motor (P1, D-056)
+from varios.procesos.reglas import DESTINO_DECISION, RIESGOS  # una sola lista con el motor (P1, D-056)
 from varios.procesos.reintentos import NO_REINTENTABLES, REINTENTABLES
 
 CONVENCION = {
@@ -58,7 +58,10 @@ ESTADOS_TAREA = ("queued", "running", "needs_approval", "succeeded", "blocked", 
 ESTADOS_FICHA = ("raw", "draft", "validated", "approved", "deprecated", "disputed")
 CLASIFICACIONES = ("publico", "interno", "confidencial", "datos_personales", "datos_salud")
 ESTADOS_DOCUMENTO = ("cuarentena", "aceptado", "rechazado")
+CANALES = ("correo", "telefono", "whatsapp", "formulario", "presencial")  # los de seguros/apertura.py (Caso)
+LARGO_MENSAJE = 20_000  # caracteres; el mismo tope que la entrada de `modelo.extraer_hechos` (capacidades.json)
 DECISIONES = ("pendiente", "aprobada", "rechazada", "caducada")  # caducada: sin decidir en plazo (N3c)
+DECISIONES_CEO = tuple(DESTINO_DECISION)  # Q0: las cinco de docs/14
 RESULTADOS_MODELO = ("ok", "error", "rechazado")
 RESULTADOS_HERRAMIENTA = ("ok", "error", "bloqueado", "pendiente")
 
@@ -150,6 +153,37 @@ class Solicitud(Base):
     )
 
 
+class DecisionCeo(Base):
+    """La decisión del CEO sobre un encargo (Q0, cierra el Control A): ficha con la certeza de cada campo, decisión y
+    motivo. Una por clasificación: si el encargo vuelve a clasificarse, otra fila. La aplicación solo da de alta y lee
+    (migración 0011): lo decidido no se corrige, se vuelve a decidir."""
+
+    __tablename__ = "decision_ceo"
+    __table_args__ = (
+        CheckConstraint(_en("decision", DECISIONES_CEO), name="decision"),
+        CheckConstraint(_en("riesgo", RIESGOS), name="riesgo"),
+        CheckConstraint("length(btrim(motivo)) > 0", name="motivo"),
+        CheckConstraint("length(huella_entrada) = 64", name="huella"),
+        CheckConstraint("numero > 0", name="numero"),
+        UniqueConstraint("cliente_id", "solicitud_id", "numero", name="uq_decision_ceo_cliente_solicitud_numero"),
+        _mismo_cliente("decision_ceo", "solicitud_id", "solicitud"),
+    )
+    id: Mapped[uuid.UUID] = _id()
+    cliente_id: Mapped[uuid.UUID] = _cliente()
+    solicitud_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("solicitud.id", ondelete="CASCADE"), index=True)
+    numero: Mapped[int] = mapped_column(Integer)
+    version: Mapped[int] = mapped_column(Integer)  # la del encargo cuando se decidió
+    huella_entrada: Mapped[str] = mapped_column(String(64))  # SHA-256 de lo que se clasificó (texto y adjunto)
+    ficha: Mapped[dict] = mapped_column(JSON)
+    decision: Mapped[str] = mapped_column(String(10))
+    riesgo: Mapped[str] = mapped_column(String(10))
+    motivo: Mapped[str] = mapped_column(Text)
+    reglas: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")
+    modelo: Mapped[str] = mapped_column(String(160))  # quién sacó las señales; «simulado/…» no es una IA de verdad
+    decidida_por: Mapped[str] = mapped_column(String(200))
+    creado_en: Mapped[datetime] = _creado()
+
+
 class Plan(Base):
     __tablename__ = "plan"
     __table_args__ = (
@@ -175,6 +209,8 @@ class Tarea(Base):
         CheckConstraint("ultimo_error_tipo IS NULL OR " + _en("ultimo_error_tipo", TIPOS_ERROR),
                         name="ultimo_error_tipo"),
         CheckConstraint("length(ultimo_error) <= 500", name="ultimo_error_largo"),
+        CheckConstraint("(ejecucion_id IS NULL) = (tomada_hasta IS NULL)", name="ejecucion"),
+        CheckConstraint("ejecucion_id IS NULL OR estado = 'running'", name="ejecucion_en_marcha"),
         UniqueConstraint("cliente_id", "clave_idempotencia", name="uq_tarea_cliente_clave"),
         _mismo_cliente_unico("tarea"),
         _mismo_cliente("tarea", "solicitud_id", "solicitud"),
@@ -195,6 +231,10 @@ class Tarea(Base):
     ultimo_error_tipo: Mapped[str | None] = mapped_column(String(20))
     ultimo_error: Mapped[str | None] = mapped_column(Text)
     proxima_ejecucion: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Q2: el intento en curso de un ejecutor y hasta cuándo es suyo. Si pasa la hora sin acabar, otro lo cuenta como
+    # fallo (una vez) y sigue. Solo mientras la tarea está en marcha.
+    ejecucion_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    tomada_hasta: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     creado_en: Mapped[datetime] = _creado()
     actualizado_en: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
@@ -202,14 +242,23 @@ class Tarea(Base):
 
 
 class Documento(Base):
-    """Documento recibido. Entra en cuarentena y se identifica por su huella (plan S7)."""
+    """Documento recibido. Entra en cuarentena y se identifica por su huella (plan S7).
+
+    Q1: el mensaje de un siniestro guarda aquí su texto (`contenido`), y solo aquí: ni en el encargo ni en la auditoría.
+    Así se puede borrar en un sitio (daños personales, D-024) y queda la huella. Es siempre contenido no confiable
+    (Guía v1.4 §5.1), aunque salga de la cuarentena: la base no deja marcarlo de otra forma."""
 
     __tablename__ = "documento"
     __table_args__ = (
         CheckConstraint(_en("clasificacion", CLASIFICACIONES), name="clasificacion"),
         CheckConstraint(_en("estado", ESTADOS_DOCUMENTO), name="estado"),
         CheckConstraint("length(huella_sha256) = 64", name="huella"),
+        CheckConstraint("no_confiable", name="no_confiable"),
+        CheckConstraint("canal IS NULL OR " + _en("canal", CANALES), name="canal"),
+        CheckConstraint(f"length(contenido) <= {LARGO_MENSAJE}", name="contenido_largo"),
+        CheckConstraint("contenido_borrado_en IS NULL OR contenido IS NULL", name="contenido_borrado"),
         UniqueConstraint("cliente_id", "huella_sha256", name="uq_documento_cliente_huella"),
+        _mismo_cliente_unico("documento"),
         _mismo_cliente("documento", "solicitud_id", "solicitud"),
         _mismo_cliente("documento", "subido_por", "usuario"),
     )
@@ -224,6 +273,39 @@ class Documento(Base):
     clasificacion: Mapped[str] = mapped_column(String(20), default="interno", server_default="interno")
     estado: Mapped[str] = mapped_column(String(20), default="cuarentena", server_default="cuarentena")
     subido_por: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("usuario.id"))
+    canal: Mapped[str | None] = mapped_column(String(20))
+    recibido_el: Mapped[date | None] = mapped_column(Date)
+    contenido: Mapped[str | None] = mapped_column(Text)
+    contenido_borrado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    no_confiable: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    avisos: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")  # lo que vieron los detectores fijos
+    creado_en: Mapped[datetime] = _creado()
+
+
+class Extraccion(Base):
+    """Los hechos que el modelo sacó de un mensaje, ya validados (Q3). Tal como salieron: la aplicación da de alta y
+    lee, nunca los cambia; lo que corrija el tramitador se guarda aparte, junto a esto (Q4). `desconocidos` son los
+    campos que no constan: se dicen, no se rellenan."""
+
+    __tablename__ = "extraccion"
+    __table_args__ = (
+        CheckConstraint("numero > 0", name="numero"),
+        UniqueConstraint("cliente_id", "solicitud_id", "numero", name="uq_extraccion_cliente_solicitud_numero"),
+        _mismo_cliente_unico("extraccion"),
+        _mismo_cliente("extraccion", "solicitud_id", "solicitud"),
+        _mismo_cliente("extraccion", "documento_id", "documento"),
+        _mismo_cliente("extraccion", "tarea_id", "tarea"),
+    )
+    id: Mapped[uuid.UUID] = _id()
+    cliente_id: Mapped[uuid.UUID] = _cliente()
+    solicitud_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("solicitud.id", ondelete="CASCADE"), index=True)
+    documento_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("documento.id", ondelete="CASCADE"))
+    tarea_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("tarea.id", ondelete="SET NULL"))
+    numero: Mapped[int] = mapped_column(Integer)
+    valores: Mapped[dict] = mapped_column(JSON)
+    desconocidos: Mapped[list] = mapped_column(JSON)
+    notas: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")  # lo que quitó el código y por qué
+    modelo: Mapped[str] = mapped_column(String(160))
     creado_en: Mapped[datetime] = _creado()
 
 
@@ -341,7 +423,8 @@ class EjecucionModelo(Base):
     version_instrucciones: Mapped[str] = mapped_column(String(50))
     tokens_entrada: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     tokens_salida: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
-    coste_eur: Mapped[Decimal] = mapped_column(Numeric(12, 6), default=0, server_default="0")
+    # Q3: vacío si no hay precio configurado. Antes quedaba 0 €, que es una cifra falsa.
+    coste_eur: Mapped[Decimal | None] = mapped_column(Numeric(12, 6))
     latencia_ms: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     resultado: Mapped[str] = mapped_column(String(12))
     error: Mapped[str | None] = mapped_column(Text)
@@ -457,6 +540,7 @@ class FichaFuente(Base):
 
 TABLAS_DE_CLIENTE = (
     "usuario", "solicitud", "plan", "tarea", "documento", "aprobacion", "evento_auditoria",
-    "ejecucion_modelo", "uso_herramienta", "permiso_capacidad", "parada",
+    "ejecucion_modelo", "uso_herramienta", "permiso_capacidad", "parada", "decision_ceo",
+    "extraccion",
 )
 TABLAS_DE_CONOCIMIENTO = ("fuente", "ficha_conocimiento", "ficha_fuente")

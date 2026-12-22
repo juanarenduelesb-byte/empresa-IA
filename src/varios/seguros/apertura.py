@@ -150,10 +150,14 @@ def evaluar(h: Hechos, recepcion: date, cartera: dict[str, Poliza]) -> Resultado
     if h.causa in r["causas_extraordinarias"]["lista"]:
         nota = "Posible vía CCS"
         carencia = _carencia()
-        if (pol and h.fecha_ocurrencia and h.causa in r["causas_naturales_con_carencia"]["lista"]
+        # RD 300/2004 art. 8: 7 días naturales desde la emisión o desde el efecto, si es posterior (8.1); no rige en los
+        # seguros de personas (8.3). La cartera solo trae el efecto: si la emisión fue posterior, lo mira la persona.
+        de_personas = ramo in r["ramos_de_personas"]["lista"]
+        if (pol and not de_personas and h.fecha_ocurrencia and h.causa in r["causas_naturales_con_carencia"]["lista"]
                 and (h.fecha_ocurrencia - pol.efecto).days < carencia):
             # El texto dice el plazo del dominio, no uno escrito aquí (repaso del 29/11).
-            nota += f"; dentro de la carencia de {carencia} días desde el efecto (comprobar el cómputo)"
+            nota += (f"; dentro de la carencia de {carencia} días desde el efecto"
+                     " (si la póliza se emitió después, cuenta la emisión)")
         ex["EX-03"] = nota
 
     if h.danos_personales:

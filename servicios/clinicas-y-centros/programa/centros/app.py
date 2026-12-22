@@ -83,6 +83,7 @@ from . import (
     recambios_taller,
     recepcion,
     revisiones,
+    rutas_coches,
     sepa_esquema,
     sesiones,
     siniestro_taller,
@@ -6328,6 +6329,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.get("/socios", include_in_schema=False)
     def pagina_socios():
         return FileResponse(CARPETA_WEB / "socios.html")
+
+    # --- Concesionario (K1 a K5, D-051): stock, mesa de compra, venta y lotes, en `rutas_coches.py` ---
+    rutas_coches.registrar(app, Ses=Ses, Conn=Conn, modulo=modulo, gestion=gestion, direccion=direccion,
+                           momento=_momento, carpeta=carpeta)
 
     # --- Interfaz ---
 

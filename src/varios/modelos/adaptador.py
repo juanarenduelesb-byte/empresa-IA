@@ -44,6 +44,12 @@ class TiempoAgotado(Exception):
     """Se acabó el tiempo total de la llamada, reintentos incluidos."""
 
 
+def version_de(nombre: str, instrucciones: str) -> str:
+    """Identifica las instrucciones que leyó el modelo por su contenido: si cambian, cambia la versión sin que nadie se
+    acuerde de subirla (Q3)."""
+    return f"{nombre}@{hashlib.sha256(instrucciones.encode()).hexdigest()[:12]}"
+
+
 @dataclass(frozen=True)
 class Peticion:
     sistema: str

@@ -1,0 +1,23 @@
+{
+  "sector": "concesionario",
+  "nombre": "Compraventa de coches",
+  "familia": "oficios",
+  "roles": {"admin": "Dueño", "recepcion": "Administración", "profesional": "Comercial"},
+  "sala": {"singular": "exposición", "plural": "exposiciones", "por_defecto": 1},
+  "agenda_por": "profesional",
+  "nota_precios": "Las visitas de la agenda van sin precio: lo que se cobra son los coches, desde su ficha (Coches › Vender).",
+  "nota_iva": "El IVA de cada coche depende de cómo se compró: en el régimen especial de los bienes usados se paga solo por el margen y no se desglosa (Ley 37/1992, arts. 135 a 139). Lo confirma cada empresa con su asesor fiscal.",
+  "servicios": [
+    {"nombre": "Visita para ver un coche", "duracion_min": 45, "precio_cent": 0, "precio_ejemplo": true, "necesita_sala": false},
+    {"nombre": "Prueba de conducción", "duracion_min": 30, "precio_cent": 0, "precio_ejemplo": true, "necesita_sala": false},
+    {"nombre": "Entrega de un coche", "duracion_min": 60, "precio_cent": 0, "precio_ejemplo": true, "necesita_sala": false}
+  ],
+  "productos": [],
+  "campos_ficha": [
+    {"clave": "contacto_preferido", "etiqueta": "Cómo prefiere que le avisemos", "tipo": "opcion", "opciones": ["Llamada", "WhatsApp", "Correo"]},
+    {"clave": "como_nos_conocio", "etiqueta": "Cómo nos conoció", "tipo": "opcion", "opciones": ["Recomendación", "Portal de coches", "Internet", "Pasó por aquí", "Repite", "Otro"]},
+    {"clave": "que_busca", "etiqueta": "Qué coche busca", "tipo": "texto"}
+  ],
+  "modulos": ["agenda", "clientes", "caja", "consentimientos", "avisos", "coches"],
+  "consentimientos": ["Comunicaciones comerciales"]
+}

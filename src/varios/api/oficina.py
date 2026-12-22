@@ -10,19 +10,21 @@ from __future__ import annotations
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import UTC, date, datetime
 from functools import lru_cache
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 from sqlalchemy import Engine, select
 
 from varios.config import ajustes
-from varios.db.modelos import RIESGOS, Cliente, Usuario
+from varios.db.modelos import CANALES, LARGO_MENSAJE, RIESGOS, Cliente, Usuario
 from varios.db.repositorio import MAQUINA, MAQUINA_TAREA, ClaveReutilizada, NoEncontrado, Repositorio
 from varios.db.sesion import motor, sesion_de_cliente
 from varios.procesos.motor import AprobacionInvalida, Identidad, TransicionInvalida
+from varios.procesos.reglas import MensajeNoValido
 
 from .identidad import NoAutenticado, verificar
 
@@ -100,7 +102,8 @@ def errores_de_dominio(app) -> None:
 
     # Solo errores del dominio, con mensajes escritos por nosotros. Un ValueError cualquiera no se traduce: su texto
     # podría enseñar detalles internos (hoja de FastAPI de OWASP). La validación de entrada la hace Pydantic (422).
-    codigos = {NoEncontrado: 404, AprobacionInvalida: 403, TransicionInvalida: 409, ClaveReutilizada: 422}
+    codigos = {NoEncontrado: 404, AprobacionInvalida: 403, TransicionInvalida: 409, ClaveReutilizada: 422,
+               MensajeNoValido: 422}
     for clase, codigo in codigos.items():
         def manejar(_peticion, exc, codigo=codigo, clase=clase):
             detalle = "No encontrado" if clase is NoEncontrado else str(exc)
@@ -137,6 +140,17 @@ class TareaNueva(Entrada):
 class PeticionAprobacion(Entrada):
     objeto: str = Field(default="entregable", max_length=200)
     motivo: str = ""
+
+
+class MensajeNuevo(Entrada):
+    texto: str = Field(min_length=1, max_length=LARGO_MENSAJE)
+    canal: Literal[CANALES]
+    recibido_el: date | None = None  # sin fecha, hoy
+
+
+class SalidaCuarentena(Entrada):
+    a: Literal["aceptado", "rechazado"]
+    motivo: str = Field(min_length=1, max_length=500)
 
 
 class NuevaParada(Entrada):
@@ -210,6 +224,14 @@ def _aprobacion(a) -> dict:
             # P4: las de una capacidad van ligadas a su tarea y a la huella de los parámetros exactos
             "tarea_id": str(a.tarea_id) if a.tarea_id else None, "capacidad": a.capacidad,
             "huella_parametros": a.huella_parametros, "usada_en": _iso(a.usada_en)}
+
+
+def _documento(d) -> dict:
+    """El texto va marcado: quien lo enseñe o se lo dé a un modelo lo trata como dato (Guía v1.4 §5.1)."""
+    return {"id": str(d.id), "encargo_id": str(d.solicitud_id) if d.solicitud_id else None, "nombre": d.nombre,
+            "canal": d.canal, "recibido_el": _iso(d.recibido_el), "estado": d.estado, "no_confiable": d.no_confiable,
+            "avisos": d.avisos, "huella_sha256": d.huella_sha256, "contenido": d.contenido,
+            "contenido_borrado_en": _iso(d.contenido_borrado_en), "creado_en": _iso(d.creado_en)}
 
 
 def _parada(p) -> dict:
@@ -314,6 +336,14 @@ def decidir(aprobacion_id: uuid.UUID, datos: Decision, ctx: Ctx) -> dict:
                                                      datos.si_rechaza))
 
 
+@router.get("/pendientes")
+def lo_que_espera(ctx: Ctx) -> list[dict]:
+    """Q2: lo que no avanza sin una persona (encargos que esperan, aprobaciones de capacidad, pasos humanos que tocan y
+    tareas paradas), solo del cliente de la identidad."""
+    with ctx.abrir() as repo:
+        return [{k: str(v) if isinstance(v, uuid.UUID) else v for k, v in x.items()} for x in repo.esperan_a_persona()]
+
+
 @router.get("/paradas")
 def listar_paradas(ctx: Ctx) -> list[dict]:
     """Las paradas del cliente de la identidad, puestas y quitadas (P4)."""
@@ -332,6 +362,48 @@ def poner_parada(datos: NuevaParada, ctx: Ctx) -> dict:
 def quitar_parada(parada_id: uuid.UUID, datos: QuitarParada, ctx: Ctx) -> dict:
     with ctx.abrir() as repo:
         return _parada(repo.quitar_parada(parada_id, datos.motivo))
+
+
+@router.post("/mensajes", status_code=201)
+def recibir_mensaje(datos: MensajeNuevo, ctx: Ctx, respuesta: Response) -> dict:
+    """Q1: el mensaje de un siniestro entra como documento en cuarentena, con su encargo. El mismo texto otra vez
+    responde 200 con el que ya hay."""
+    with ctx.abrir() as repo:
+        doc, nuevo = repo.recibir_mensaje(datos.texto, datos.canal, datos.recibido_el or datetime.now(UTC).date())
+        if not nuevo:
+            respuesta.status_code = 200
+        return dict(_documento(doc), nuevo=nuevo)
+
+
+@router.get("/encargos/{encargo_id}/documentos")
+def listar_documentos(encargo_id: uuid.UUID, ctx: Ctx) -> list[dict]:
+    with ctx.abrir() as repo:
+        return [_documento(d) for d in repo.documentos(encargo_id)]
+
+
+@router.post("/documentos/{documento_id}/estado")
+def sacar_de_cuarentena(documento_id: uuid.UUID, datos: SalidaCuarentena, ctx: Ctx) -> dict:
+    with ctx.abrir() as repo:
+        return _documento(repo.salir_de_cuarentena(documento_id, datos.a, datos.motivo))
+
+
+@router.get("/encargos/{encargo_id}/extracciones")
+def listar_extracciones(encargo_id: uuid.UUID, ctx: Ctx) -> list[dict]:
+    """Los hechos que sacó el modelo, tal como salieron, y lo que no consta (Q3)."""
+    with ctx.abrir() as repo:
+        return [{"id": str(x.id), "encargo_id": str(x.solicitud_id), "documento_id": str(x.documento_id),
+                 "numero": x.numero, "valores": x.valores, "desconocidos": x.desconocidos, "notas": x.notas,
+                 "modelo": x.modelo, "creado_en": _iso(x.creado_en)} for x in repo.extracciones(encargo_id)]
+
+
+@router.get("/encargos/{encargo_id}/decisiones")
+def listar_decisiones(encargo_id: uuid.UUID, ctx: Ctx) -> list[dict]:
+    """Las decisiones del CEO sobre el encargo, en orden (Q0). Solo lectura: decide `varios.ceo.servicio.clasificar`."""
+    with ctx.abrir() as repo:
+        return [{"id": str(d.id), "encargo_id": str(d.solicitud_id), "numero": d.numero, "version": d.version,
+                 "decision": d.decision, "riesgo": d.riesgo, "motivo": d.motivo, "reglas": d.reglas, "ficha": d.ficha,
+                 "modelo": d.modelo, "decidida_por": d.decidida_por, "creado_en": _iso(d.creado_en)}
+                for d in repo.decisiones(encargo_id)]
 
 
 @router.get("/encargos/{encargo_id}/auditoria")

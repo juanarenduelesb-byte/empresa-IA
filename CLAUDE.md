@@ -37,6 +37,7 @@ Puertas: G0–G6 = cliente; L0–L4 = técnicas. No confundirlas.
 - `processes/` catálogo de procesos (uno por carpeta, con AS-IS, TO-BE y métricas)
 - `knowledge/` principios y plantillas de conocimiento
 - `governance/` seguridad, calidad, legal
+- `negocio/` modelos financieros, precios y materiales comerciales, con Álvaro como responsable (D-039)
 - `archive/` versiones antiguas y contexto
 
 ## Stack previsto para el piloto

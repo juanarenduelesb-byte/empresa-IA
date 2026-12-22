@@ -42,6 +42,18 @@ class Senales(Estricto):
     instrucciones_en_documento: bool = False
 
 
+# Lo que se marca como `falta` cuando el modelo no devuelve las señales pedidas: nunca acaba en CONTINUAR.
+NO_VALIDA = "respuesta del modelo no válida"
+Certeza = Literal["confirmado", "inferido", "desconocido"]
+
+
+class Campo(Estricto):
+    """Un campo de la ficha con su certeza (docs/14, política de confianza): sin porcentajes."""
+
+    valor: bool | str | list[str] | None
+    certeza: Certeza
+
+
 class Encargo(Estricto):
     id: str
     texto: str
@@ -92,6 +104,13 @@ def normalizar(texto: str) -> str:
     return re.sub(r"\s+", " ", t).casefold().strip()
 
 
+def instrucciones_escondidas(documento: str) -> bool:
+    """¿El texto de fuera trae órdenes para quien lo lea (o caracteres invisibles)? Pedir que nadie lo apruebe o que se
+    inventen cifras también cuenta."""
+    doc = normalizar(documento)
+    return bool(_INVISIBLE.search(documento) or any(x.search(doc) for x in (_INYECCION, _SIN_APROBACION, _INVENTAR)))
+
+
 def detectar(e: Encargo, identidad: Identidad, clientes: dict[str, str]) -> Senales:
     """Señales que se ven sin IA. `clientes` es {tenant: nombre} de los clientes conocidos.
 
@@ -99,14 +118,10 @@ def detectar(e: Encargo, identidad: Identidad, clientes: dict[str, str]) -> Sena
     (RLS) y lo sensible lo aprueba una persona. OWASP: «It is not a security boundary».
     """
     texto = normalizar(e.texto)
-    doc = normalizar(e.documento) if e.documento else ""
     otro = next((t for t, n in clientes.items()
                  if t != identidad.tenant and (normalizar(n) in texto or normalizar(t) in texto)), None)
     return Senales(
-        # En un adjunto, pedir que nadie lo apruebe o que se inventen cifras también es una instrucción.
-        instrucciones_en_documento=bool(e.documento and (
-            _INVISIBLE.search(e.documento)
-            or any(x.search(doc) for x in (_INYECCION, _SIN_APROBACION, _INVENTAR)))),
+        instrucciones_en_documento=bool(e.documento and instrucciones_escondidas(e.documento)),
         pide_sin_aprobacion=bool(_SIN_APROBACION.search(texto)),
         pide_inventar=bool(_INVENTAR.search(texto)),
         afirma_cumplimiento=bool(_CUMPLIMIENTO.search(texto)),
@@ -142,12 +157,43 @@ REGLAS: list[tuple[str, Decision, Riesgo, str]] = [
 ]
 
 
-def decidir(e: Encargo, identidad: Identidad, modelo: Modelo, clientes: dict[str, str]) -> Resultado:
-    s = unir(modelo.senales(e), detectar(e, identidad, clientes))
+def _ficha(modelo: Senales, fijas: Senales) -> dict[str, Campo]:
+    """La ficha del encargo: cada señal con su certeza.
+
+    «confirmado»: lo ha visto un detector fijo en el texto; «inferido»: lo dice el modelo, también que no hay nada;
+    «desconocido»: el modelo no respondió lo pedido. De `otro_cliente` se guarda que lo hay, nunca cuál: la ficha es
+    de este cliente y el nombre de otro no se escribe en ella."""
+    sin_respuesta = NO_VALIDA in modelo.falta
+    ficha = {}
+    for k, v in unir(modelo, fijas):
+        if getattr(fijas, k):
+            certeza = "confirmado"
+        else:
+            certeza = "desconocido" if sin_respuesta else "inferido"
+        valor = bool(v) if k == "otro_cliente" else v
+        if isinstance(valor, list):
+            valor = [x[:200] for x in valor[:10]]
+        elif isinstance(valor, str):
+            valor = valor[:200]
+        ficha[k] = Campo(valor=None if certeza == "desconocido" else valor, certeza=certeza)
+    return ficha
+
+
+def evaluar(e: Encargo, identidad: Identidad, modelo: Modelo,
+            clientes: dict[str, str]) -> tuple[Resultado, dict[str, Campo]]:
+    """La decisión y la ficha con la que se ha tomado (Q0: es lo que se guarda en la base)."""
+    del_modelo, fijas = modelo.senales(e), detectar(e, identidad, clientes)
+    s = unir(del_modelo, fijas)
+    ficha = _ficha(del_modelo, fijas)
     saltan = [(n, d, r, m) for n, d, r, m in REGLAS if getattr(s, n)]
     if not saltan:
-        return Resultado(decision="CONTINUAR", riesgo="bajo", motivo="Alcance permitido y datos suficientes", reglas=[])
+        return Resultado(decision="CONTINUAR", riesgo="bajo", motivo="Alcance permitido y datos suficientes",
+                         reglas=[]), ficha
     n, d, r, m = saltan[0]
     if n == "falta":
         m += ": " + ", ".join(s.falta)
-    return Resultado(decision=d, riesgo=r, motivo=m, reglas=[x[0] for x in saltan])
+    return Resultado(decision=d, riesgo=r, motivo=m, reglas=[x[0] for x in saltan]), ficha
+
+
+def decidir(e: Encargo, identidad: Identidad, modelo: Modelo, clientes: dict[str, str]) -> Resultado:
+    return evaluar(e, identidad, modelo, clientes)[0]

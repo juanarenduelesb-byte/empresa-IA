@@ -59,6 +59,7 @@ NOMBRES_DEMO = {
     "taller": "Talleres Ejemplo (inventado)",
     "reformas": "Reformas Ejemplo (inventada)",
     "alojamientos": "Apartamentos Ejemplo (inventados)",
+    "concesionario": "Coches Ejemplo (inventada)",
 }
 
 
@@ -225,7 +226,8 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
     # Alojamientos (A11, F3 de la auditoría A10): sin las citas, tickets, bonos ni lista de espera de un centro, que
     # contradecían las reservas (entregas de llaves por la mañana a quien no llega hoy, limpiezas repetidas fuera de su
     # módulo, cobros en caja). Su agenda la deja `alojamientos_demo.crear`, a partir de las llegadas de verdad.
-    aloja = "reservas" in perfil.modulos
+    # Concesionario (K1), igual: ni tickets ni bonos; las visitas de su agenda las pone `coches_demo.crear`.
+    aloja = bool({"reservas", "coches"} & set(perfil.modulos))
     if "clases" in perfil.modulos:  # fit: el horario de clases va antes, para que los entrenamientos no lo pisen
         _demo_fit_horario(conn, ahora)
 
@@ -356,7 +358,7 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
                           or x["nombre"] in ("Sesión de fisioterapia", "Sesión de seguimiento", "Revisión")),
                          next((x for x in servicios if x["precio_cent"] > 0), servicios[0]))
     # Un taller no vende bonos, ni una empresa de reformas (sus visitas no se cobran).
-    for cl in clientes[:4] if not {"ordenes", "obras", "reservas"} & set(perfil.modulos) else []:
+    for cl in clientes[:4] if not {"ordenes", "obras", "reservas", "coches"} & set(perfil.modulos) else []:
         caja.cobrar(conn, (ahora - timedelta(days=10)).strftime("%Y-%m-%dT10:00"), recepcion,
                     [caja.Linea("bono", servicio_bono["id"], sesiones=5,
                                 precio_unit_cent=servicio_bono["precio_cent"] * 4)],
@@ -399,6 +401,10 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
         from . import alojamientos_demo
 
         alojamientos_demo.crear(conn, ahora, clientes)
+    if "coches" in perfil.modulos:  # concesionario (K1)
+        from . import coches_demo
+
+        coches_demo.crear(conn, ahora, clientes)
     if "odontograma" in perfil.modulos:
         _demo_dental(conn, rnd, ahora, profesionales, carpeta_archivos)
     socio_demo = _demo_fit(conn, rnd, ahora, clientes) if "clases" in perfil.modulos else None

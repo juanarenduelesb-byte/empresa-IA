@@ -38,7 +38,7 @@ tags:
 
 ## EX-02 · Póliza no encontrada, no vigente o con recibo impagado
 - **Disparador:** hay número de póliza pero no casa con la cartera, la fecha de ocurrencia cae fuera de la vigencia o el recibo está pendiente.
-- **Regla:** No abrir parte en el portal; pasar a un tramitador. **Sin confirmar:** las consecuencias del impago (LCS art. 15) no se han leído en el BOE.
+- **Regla:** No abrir parte en el portal; pasar a un tramitador. Un recibo pendiente no equivale a no tener cobertura (LCS art. 15): con la primera prima sin pagar, la aseguradora queda libre salvo pacto en contrario; con una de las siguientes, la cobertura se suspende un mes después del vencimiento ([texto](../../fuentes/textos-boe.md)).
 - **IA:** Propone la póliza más probable con su confianza; no la elige.
 - **Decide:** persona.
 - **Base:** hipótesis · [LCS-50-1980](../../fuentes/registro.md#lcs-50-1980)
@@ -101,7 +101,7 @@ tags:
 
 ## EX-11 · Varias pólizas o aseguradoras para el mismo daño
 - **Disparador:** el cliente tiene más de una póliza que podría cubrir el siniestro.
-- **Regla:** Pasar a un tramitador. **Sin confirmar:** la concurrencia de seguros (LCS art. 32) no se ha leído en el BOE.
+- **Regla:** Pasar a un tramitador. Si son del mismo tomador, sobre el mismo interés y a la vez, el siniestro se comunica a cada aseguradora con el nombre de las demás (LCS art. 32, [texto](../../fuentes/textos-boe.md)).
 - **IA:** Lista las pólizas candidatas.
 - **Decide:** persona.
 - **Base:** hipótesis · [LCS-50-1980](../../fuentes/registro.md#lcs-50-1980)

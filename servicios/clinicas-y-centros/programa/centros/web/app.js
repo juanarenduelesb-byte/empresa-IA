@@ -35,10 +35,11 @@ function euros(c) {
   const entero = String(Math.floor(a / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   return `${c < 0 ? "-" : ""}${entero},${String(a % 100).padStart(2, "0")}\u00a0€`;  // espacio duro: el € no se queda solo en otra línea (G1)
 }
-// Lee «12,50», «1.234,50», «12.5» o «12 €» como céntimos; NaN si no es un número.
+// Lee «12,50», «1.234,50», «12.5» o «12 €» como céntimos; NaN si no es un número. «8.450» son ocho mil cuatrocientos
+// cincuenta, no 8,45: con tres cifras tras el punto, el punto es de millares (K1, 22/12: antes se leía como 8,45 €).
 function aCent(texto) {
   let t = String(texto).replace(/[\s€]/g, "");
-  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+  if (t.includes(",") || /^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "").replace(",", ".");
   const n = Number(t);
   return t !== "" && Number.isFinite(n) ? Math.round(n * 100) : NaN;
 }
@@ -316,6 +317,7 @@ async function cargaCatalogo() {
   document.querySelector('#pestanas button[data-vista="clases"]').hidden = !tieneModulo("clases");  // fit (F1)
   document.querySelector('#pestanas button[data-vista="taller"]').hidden = !tieneModulo("ordenes");  // taller (T6)
   document.querySelector('#pestanas button[data-vista="obras"]').hidden = !tieneModulo("obras");  // reformas (R1)
+  document.querySelector('#pestanas button[data-vista="coches"]').hidden = !tieneModulo("coches");  // concesionario (K1), en coches.js
   // Alojamientos (A1): Reservas para recepción y el dueño; Limpieza no ve huéspedes, titulares ni importes.
   document.querySelector('#pestanas button[data-vista="reservas"]').hidden = !tieneModulo("reservas") || !esGestion();
   // A5: Limpiezas para todos; Limpieza ve «Mis limpiezas» (la unidad, no los viajeros).
@@ -378,7 +380,7 @@ function muestra(vista) {
   if (vista === "limpiezas" && !tieneModulo("reservas")) vista = "hoy";
   estado.vista = vista;
   for (const b of document.querySelectorAll("#pestanas button")) b.classList.toggle("activa", b.dataset.vista === vista);
-  const f = { hoy: pintaHoy, clases: pintaClases, taller: pintaTaller, obras: pintaObras, reservas: pintaReservas, limpiezas: pintaLimpiezas, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, gestion: pintaGestion }[vista];
+  const f = { hoy: pintaHoy, clases: pintaClases, taller: pintaTaller, obras: pintaObras, coches: pintaCoches, reservas: pintaReservas, limpiezas: pintaLimpiezas, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, gestion: pintaGestion }[vista];
   const espera = setTimeout(() => { if (estado.vista === vista) pinta(pantallaCargando()); }, 250);
   Promise.resolve().then(f).catch((e) => {
     if (estado.token && estado.vista === vista) pinta(pantallaError(e, () => muestra(vista)));

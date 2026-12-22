@@ -25,8 +25,49 @@ Estados: ✘ no hecho · ◐ a medias · ✔ hecho, con pantalla y prueba.
 
 ## Presupuestos (presupuestos profesionales en minutos)
 
-| # | Qué tiene que hacer | Estado |
+Perfil `autonomo` del programa de centros (D-057, propuesta). Norma leída: [presupuestos/normativa.md](presupuestos/normativa.md).
+
+| # | Qué tiene que hacer | Cómo se comprueba | Estado |
+|---|---|---|---|
+| PR1 | Describes el trabajo y la IA prepara el presupuesto con tus tarifas | La descripción pasa a borrador; el precio sale siempre de la tarifa, nunca del modelo; lo que no encaja queda sin precio y marcado. En pruebas, modelo simulado | ✘ |
+| PR2 | PDF con tu logo listo para enviar | El archivo se abre, lleva el logo y dice lo mismo que el documento guardado | ✘ |
+| PR3 | Seguimiento: avisa de los que esperan respuesta y se recuerdan con un clic | Lista de los que esperan y los que caducan; recordatorio preparado, que manda la persona | ✘ |
+
+**Añadido en B0 (22/12/2026)**, por lo que ya hacen los programas conocidos (fuentes abajo) o por lo que pide la norma leída:
+
+| # | Qué tiene que hacer | De dónde sale | Estado |
+|---|---|---|---|
+| PR4 | **Tarifas propias**: servicio, unidad, precio sin IVA y grupo; importar y exportar CSV | Holded («productos, servicios, impuestos y descuentos detallados»). Reutiliza el banco de precios de Reformas (RE8) | ✘ |
+| PR5 | **Presupuesto a mano**: líneas de la tarifa o escritas, cantidad, descuento por línea y en el total, IVA por línea que elige el autónomo, retención de IRPF, total con impuestos | Holded («descuentos porcentuales o fijos por partida o en el total»); RDLeg 1/2007, art. 60.2.c; RD 439/2007, art. 95.1 | ✘ |
+| PR6 | **Numeración propia y versiones**: cambiar uno ya presentado crea otra versión; la anterior se conserva y se ve qué cambió | Holded («su propia secuencia de numeración, separada de las facturas» y «Compara versiones lado a lado») | ✘ |
+| PR7 | **Validez**: caduca solo y nunca se acepta por silencio; se puede repetir con precios de hoy | Holded («fechas de validez»); RDLeg 1/2007, art. 101.1; RD 58/1988, art. 3.1 | ✘ |
+| PR8 | **Líneas opcionales** que el cliente elige al firmar | Jobber («optional add-ons») | ✘ |
+| PR9 | **Aceptación con firma en la pantalla**, con copia para el cliente | Holded («aceptar presupuestos con firma digital»); Jobber (ayuda, «Quote approvals»); RDLeg 1/2007, art. 99.2 | ✘ |
+| PR10 | **Firma en casa del cliente**: información y formulario de desistimiento, y su petición expresa si quiere que se empiece antes | RDLeg 1/2007, arts. 92.2.a, 97.1.j, 99, 102 a 104 y anexo I. Ninguna de las páginas leídas lo menciona | ✘ |
+| PR11 | **Por qué se perdieron**: motivo al rechazar y cuántos se aceptan, en número y en importe | Billin («pendiente, aceptado, rechazado o facturado»); el motivo es nuestro | ✘ |
+
+**Listón de producto:**
+
+| # | Qué tiene que pasar | Estado |
 |---|---|---|
-| PR1 | Describes el trabajo y la IA prepara el presupuesto con tus tarifas | ✘ |
-| PR2 | PDF con tu logo listo para enviar | ✘ |
-| PR3 | Seguimiento: avisa de los que esperan respuesta y se recuerdan con un clic | ✘ |
+| PRP1 | «Hoy»: esperan respuesta, caducan esta semana, recordatorios por mandar, aceptados por empezar e importe en el aire. El colaborador, sin clientes ni importes | ✘ |
+| PRP2 | Un presupuesto de seis líneas, de cero a PDF, **medido** en 1440 y 820 (objetivo, hipótesis: menos de 3 minutos) | ✘ |
+| PRP3 | Demo rica e inventada: un autónomo de oficio, unas 40 tarifas y unos 25 presupuestos en todos los estados | ✘ |
+| PRP4 | Recorrido de un día como titular, administración y colaborador, con capturas en 1440 y 820 | ✘ |
+| PRP5 | Revisión «¿parece un producto de 10.000 €?» por una persona, mejor un autónomo | ✘ |
+
+### Lo que Presupuestos no promete (y por qué)
+- **Facturar.** Ni factura, ni ticket, ni cobro: es lo que lo deja fuera de VERI*FACTU. Los cuatro programas leídos convierten el presupuesto en factura con un clic, y **es lo primero que va a echar de menos un cliente**: hoy tiene que volver a teclearlo en su programa. Llega con Gestión (GE1).
+- **Aceptar por internet y saber si el cliente lo ha abierto** (Holded, Billin, STEL Order y Jobber): necesita el puente de la fase E. Aquí se firma en la pantalla del autónomo o se apunta que aceptó con papel.
+- **Mandar solo.** El correo o el WhatsApp se abren preparados y los manda la persona.
+- **Descuento de un importe fijo:** solo porcentajes; con varios tipos de IVA habría que repartirlo y no se ha pensado cómo se explica.
+- **Decidir el IVA:** lo elige el autónomo.
+
+### Fuentes de Presupuestos (leídas el 22/12/2026, B0)
+Páginas comerciales de los fabricantes, sin comprobar en el programa. No se copian textos ni diseño.
+- Holded: https://www.holded.com/es/programa-facturacion/presupuestos — borrador, enviado, visto y aceptado; validez y «recordatorios automáticos de seguimiento»; descuentos; versiones; numeración aparte; firma; pasar a factura con un clic. No habla de partidas opcionales ni de IA para redactar.
+- Billin (ahora TS Facturas): https://www.billin.net/creacion-presupuesto/ — «pendiente, aceptado, rechazado o facturado», saber si se ha «recibido y visto», descuentos por línea. No menciona firma, versiones ni recordatorios.
+- STEL Order: https://www.stelorder.com/erp/autonomo/ — «Presupuestos en segundos», «acuse de lectura», precios por cliente. No detalla estados ni validez.
+- Quipu: https://getquipu.com/es/crear-presupuestos-gratis-online — solo dice que convierte presupuestos en facturas.
+- Jobber (EE. UU. y Canadá): https://getjobber.com/features/quotes — opcionales, seguimiento automático de los que se han quedado callados, aprobación del cliente. La ayuda (https://help.getjobber.com/hc/en-us/articles/115012715008) se leyó por resumen, no literal: al editar uno aprobado se quita la firma y se guarda la versión anterior.
+- **Lo que esto dice del producto (opinión):** salvo la IA con tarifas propias y el desistimiento, nada de la lista es nuevo; los cuatro españoles ya hacen presupuestos y además facturan. Vender Presupuestos suelto es difícil; tiene más sentido como puerta de entrada a Gestión. Es una hipótesis para Álvaro.

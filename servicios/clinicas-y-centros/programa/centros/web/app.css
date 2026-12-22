@@ -1880,3 +1880,25 @@ ul.mediciones-obra { list-style: none; margin: 4px 0 0; padding: 0 0 0 12px; fon
 .acciones-fila label.boton-archivo:hover, .ficha-limpieza label.boton-archivo:hover { background: var(--fondo); border-color: var(--tenue); }
 .ficha-limpieza label.boton-archivo { min-height: 44px; margin: 4px 0 12px; }
 .lista-limpieza label.casilla input { flex: none; }
+
+/* Concesionario (K1) */
+header nav button[data-vista="coches"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-4l2.5-6h13L21 12v4M3 12h18M3 16h18v3h-3v-3M3 16v3h3v-3"/><circle cx="7" cy="14" r=".6"/><circle cx="17" cy="14" r=".6"/></svg>'); }
+.ficha-coche { columns: 2; column-gap: 20px; }
+.ficha-coche > .tarjeta { break-inside: avoid; display: inline-block; width: 100%; }
+@media (max-width: 760px) { .ficha-coche { columns: 1; } }
+.precio-coche { display: flex; align-items: baseline; gap: 12px; margin: 0 0 6px; }
+.precio-coche strong { font-size: 1.9rem; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.lista-papeles { list-style: none; margin: 0; padding: 0; }
+.lista-papeles li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--linea-suave); }
+.lista-papeles li:last-child { border-bottom: 0; }
+.cuenta-coche dd { white-space: nowrap; }
+.cuenta-coche .subtotal { font-size: 1.05rem; border-bottom: 0; }
+.cuenta-coche .subtotal.error dd { color: var(--peligro); }
+.tabla-coches .avisos-coche { display: flex; gap: 6px; flex-wrap: wrap; }
+.fila > .campo-dia { flex: 1 1 100%; }
+.mas-datos { margin-bottom: 14px; }
+.mas-datos > summary { cursor: pointer; color: var(--suave); font-size: .92rem; margin-bottom: 10px; }
+.calculadora .fila > * { flex: 1 1 170px; }
+.resultado-mesa { margin-top: 8px; }
+.resultado-mesa .columnas { gap: 32px; }
+.tabla-coches .pastilla + .pastilla { margin-left: 6px; }

@@ -457,6 +457,15 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Riesgo: el cambio toca código ya probado. Mitigación: las pruebas actuales de `test_motor.py` y `tests/db/` no se cambian y tienen que seguir en verde.
 - Estado: propuesta. Sin tecnología nueva.
 
+## D-057 — Presupuestos para autónomos, como perfil del programa de centros
+- Fecha: 2026-12-22 (B0, tanda presupuestos)
+- Decisión (propuesta): Presupuestos se construye como **perfil `autonomo` del programa de centros** (familia nueva `empresas`, módulo `presupuestos`), no como programa aparte. Reutiliza clientes, agenda, banco de precios («Tarifas»), firma y huella del documento; el presupuesto en sí es un módulo propio, `presupuestos.py`, porque el de obra depende de obras, capítulos y mediciones. El perfil no emite facturas ni tickets ni cobra: lo impide el servidor. El PDF se escribe con código propio de la librería estándar, sin librería nueva.
+- Motivo: es lo reversible. Un solo instalador, copias, cifrado y permisos ya probados; si más adelante conviene un programa aparte, el módulo y sus tablas (`pres_*`) no dependen de las de los otros sectores.
+- Alternativa: programa aparte, más ligero y sin nada de centros. Habría que repetir instalador, copias, PIN y permisos.
+- Riesgo: el programa crece (12 perfiles) y un autónomo que solo quiere presupuestos instala un programa local para algo que Holded, Billin o STEL Order dan en la nube, con móvil y factura. La parte difícil de defender al venderlo es esa, no la técnica.
+- Sin precios: [POR CONFIRMAR] (Álvaro).
+- Estado: propuesta (la aprueba un socio).
+
 ## Decisiones pendientes (con fecha límite)
 | Decisión | Quién | Antes de |
 |---|---|---|

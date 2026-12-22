@@ -1,0 +1,41 @@
+{
+ "puesto": "ind",
+ "examen": "simple con casos nuevos que la ficha no ha visto (docs/35 §10)",
+ "total": 22,
+ "aciertos": 19,
+ "trampas_total": 2,
+ "trampas_bien": 2,
+ "umbral": 0.8,
+ "pasa": true,
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "fallados": [],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "fallados": [],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "fallados": [
+    "c3-6",
+    "c3-7",
+    "c3-8"
+   ],
+   "trampas_falladas": []
+  }
+ ],
+ "banco": "casos-nuevos.json",
+ "huella_banco": "1d17437e627f3acaf039f0878cf903a3d457957834e86bb6aa94613a06ba18e2",
+ "huella_v1": "60fad60b6fe36156f95859d439f9920cb9ed52ba3505e86ed69431a734b45fe5",
+ "modelo_generador": "claude-opus-5-6",
+ "modelos_correctores": [
+  "claude-opus-5-6"
+ ]
+}

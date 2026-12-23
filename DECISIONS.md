@@ -487,7 +487,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Fecha: 23/12/2026
 - Decisión: la oficina se abre en el edificio 3D (`oficina/viva.js`), con una planta por departamento y los 34 agentes a la vista, incluidos los 12 en reserva o fusionados (D-026), que siguen sin recibir trabajo. Las conversaciones se etiquetan como «En directo», «Repetición» o «Ejemplo, según su ficha». Las secciones dejan de ser ventanas y pasan a página completa con barra lateral. Sustituye la vista de D-034.
 - Motivo: Juan la pidió «súper moderna, realista», con todos los agentes y viendo cómo hablan entre ellos; y el tablero de Encargos montaba unas columnas sobre otras.
-- Caras y nombres: cada agente tiene un nombre y un retrato realista hechos con IA (Picsart, modelo Nano Banana Pro). No son personas reales, salvo el CEO digital, que lleva la cara y el nombre de Juan porque él lo pidió y dio la foto; su tarjeta y su saludo dicen que es su versión en IA. La página de Agentes lo dice (Reglamento de IA, art. 50). El puesto sigue siendo lo que usa el CEO para repartir.
+- Caras y nombres: cada agente tiene un nombre y un retrato realista hechos con IA (Picsart, modelo Nano Banana Pro). No son personas reales, tampoco el CEO digital (Elena Vidal). Encima de los agentes salen los dos cofundadores, Juan Álvarez-Rendueles y Álvaro Vivas, con las fotos que dio Juan: son personas, no agentes, y no reciben encargos. La página de Agentes lo dice (Reglamento de IA, art. 50). El puesto sigue siendo lo que usa el CEO para repartir.
 - Impacto: `oficina/index.html`, `oficina.css`, `viva.js`, `caras.webp`, `retratos/`. Sin librerías nuevas.
 - Estado: pedida por Juan el 23/12/2026 en el chat; pendiente de que dé por bueno el resultado.
 

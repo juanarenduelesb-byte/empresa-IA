@@ -1,6 +1,6 @@
 // Oficina de Esclusa en 3D (D-060), con dos vistas y un solo motor: «edificio» (abierto por delante, una planta por departamento y ascensores) y «planta» (todo en un piso, desde arriba).
 // Todos los agentes a la vista: trabajan, van al archivo, hablan entre ellos y traen a tu mesa lo que espera tu OK.
-// Lo que dicen no se inventa: «En directo» es lo que pasa ahora, «Repetición» son conversaciones guardadas y «Ejemplo» sale de la ficha de cada agente (con quién trabaja y para qué).
+// Solo se mueve y habla quien lo está haciendo de verdad (Juan, 24/12): sin repeticiones ni ejemplos. Cuando no pasa nada, la lista enseña lo último que se hizo, con su hora.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -341,7 +341,7 @@ function montar(host, bridge, modo) {
     loc(mA, mT, 0, 0.79, 0.012, nod + 0.09 * typing, turn, 0); parts.head.setMatrixAt(i, mA); for (let h = 0; h < 3; h++) parts['hair' + h].setMatrixAt(i, h === p.hs ? mA : ZERO); loc(mB, mA, 0, 0.17, -0.14); parts.bun.setMatrixAt(i, p.bun ? mB : ZERO); loc(mB, mA, 0, -0.012, 0.166); parts.nose.setMatrixAt(i, mB); loc(mB, mA, 0, -0.058, 0.151, 0.32, 0, Math.PI); parts.mouth.setMatrixAt(i, mB);
     [-1, 1].forEach((d, k) => { const j = i * 2 + k; loc(mB, mA, d * 0.06, 0.022, 0.15); parts.eye.setMatrixAt(j, mB); loc(mB, mA, d * 0.058, 0.02, 0.17, 0, d * 0.12, 0); parts.glass.setMatrixAt(j, p.glasses ? mB : ZERO);
       const th = -d * sw * (1 - s) - 1.48 * s; loc(mB, mRoot, d * 0.09, hip + 0.03, 0, th, 0, 0); parts.thigh.setMatrixAt(j, mB); const kn = (Math.max(0, d * Math.cos(f)) * 0.85 * wk) + 1.46 * s; const m2 = loc(new THREE.Matrix4(), mB, 0, -0.38, 0, kn, 0, 0); parts.shin.setMatrixAt(j, m2); loc(mB, m2, 0, -0.395, 0.0, 0, 0, 0); parts.shoe.setMatrixAt(j, mB);
-      const ty = Math.sin(t * 11 + p.ph + k * 2) * 0.05 * (p.st === 'work' ? 1 : 0.35); let ua = d * sw * 0.8, fa = -0.3 - 0.35 * wk, uz = d * 0.1; if (typing) { ua = -0.55; fa = -1.02 + ty; uz = d * 0.06; } else if (p.carry && !p.talk) { ua = -0.35; fa = -1.25; uz = d * 0.02; } else if (p.talk > 1) { ua = -0.5 + Math.sin(t * 3.1 + p.ph + k * 1.7) * 0.22; fa = -1.1 + Math.sin(t * 3.7 + k * 2 + p.ph) * 0.3; uz = d * 0.16; } else if (s > 0.5) { ua = -0.5; fa = -0.95; }
+      const ty = Math.sin(t * 11 + p.ph + k * 2) * 0.05 * (p.st === 'work' ? 1 : 0); let ua = d * sw * 0.8, fa = -0.3 - 0.35 * wk, uz = d * 0.1; if (typing) { ua = -0.55; fa = -1.02 + ty; uz = d * 0.06; } else if (p.carry && !p.talk) { ua = -0.35; fa = -1.25; uz = d * 0.02; } else if (p.talk > 1) { ua = -0.5 + Math.sin(t * 3.1 + p.ph + k * 1.7) * 0.22; fa = -1.1 + Math.sin(t * 3.7 + k * 2 + p.ph) * 0.3; uz = d * 0.16; } else if (s > 0.5) { ua = -0.5; fa = -0.95; }
       loc(mB, mT, d * 0.215, 0.46, 0, ua, 0, uz); parts.uarm.setMatrixAt(j, mB); const m3 = loc(new THREE.Matrix4(), mB, 0, -0.25, 0, fa, 0, -d * 0.12); parts.farm.setMatrixAt(j, m3); loc(mB, m3, 0, -0.25, 0); parts.hand.setMatrixAt(j, mB); });
     if (p.carry) { loc(mB, mT, 0, 0.3, 0.3, -0.5, 0, 0); parts.folder.setMatrixAt(i, mB); } else parts.folder.setMatrixAt(i, ZERO);
     const rs = p.sel || p.talk || p.st === 'wait' ? 1 + Math.sin(t * 3) * 0.05 : 0; parts.ring.setMatrixAt(i, rs ? M4.compose(tv.set(p.x, p.y + 0.035, p.z), Q.setFromEuler(E.set(-Math.PI / 2, 0, 0)), V3(rs, rs, 1)) : ZERO);
@@ -362,8 +362,8 @@ function montar(host, bridge, modo) {
   }
 
   /* ============ Dirección de escena ============ */
-  let now = 0; const prisa = new Map(); // agentes a los que espera una conversación real: dejan el ejemplo que estén haciendo
-  const live = {}, active = []; let ejemplos = true, feed = [], cine = false;
+  let now = 0; const prisa = new Map(); // agentes a los que espera una conversación: dejan lo que estén haciendo
+  const live = {}, active = []; let feed = [], cine = false;
   const wait = (s) => new Promise((r) => timers.push([now + s, r])); const timers = [];
   const until = (f) => new Promise((r) => conds.push([f, r])); const conds = [];
   let alive = true;
@@ -388,33 +388,28 @@ function montar(host, bridge, modo) {
     } finally { a.talk = b.talk = 0; b.look = 0; b.busy = b.busy === v ? null : b.busy; v.on = false; v.end = true; drawFeed(); if (!prisa.has(a.id)) await home(a); if (a.busy === v) a.busy = null; active.splice(active.indexOf(v), 1); }
     return true;
   }
-  async function study(p, docs) { if (p.busy) return; const v = p.busy = { from: p.id, to: null, kind: 'ej', docs, reason: 'Consulta el archivo', last: docs[0] }; active.push(v); feed.unshift(v); feed = feed.slice(0, 12); drawFeed(); try { await toArchive(p, docs); } finally { v.end = true; if (!prisa.has(p.id)) await home(p); if (p.busy === v) p.busy = null; active.splice(active.indexOf(v), 1); drawFeed(); } }
+  async function study(p, docs) { if (p.busy) return; const v = p.busy = { from: p.id, to: null, kind: 'lee', docs, reason: 'Consulta el archivo', last: docs[0] }; active.push(v); feed.unshift(v); feed = feed.slice(0, 12); drawFeed(); try { await toArchive(p, docs); } finally { v.end = true; if (!prisa.has(p.id)) await home(p); if (p.busy === v) p.busy = null; active.splice(active.indexOf(v), 1); drawFeed(); } }
   // Lo que espera tu OK: el agente viene a tu mesa con la carpeta
   const SPOT = [0, 1, 2, 3, 4, 5].map((i) => ({ x: boss.x - 2 + (i % 3) * 1.5 + (i > 2 ? 0.7 : 0), z: boss.z - 1.5 - Math.floor(i / 3) * 1.05, who: null }));
   async function toBoss(p) { const s = SPOT.find((q) => !q.who); if (!s || p.busy) return; s.who = p; const v = p.busy = { wait: 1 }; p.carry = 1; p.spot = s; await walk(p, boss.lv, s.x, s.z, 0); if (p.busy === v && p.st !== 'wait') leaveBoss(p); }
   async function leaveBoss(p) { if (!p.spot) return; p.spot.who = null; p.spot = null; p.carry = 0; await home(p); p.busy = null; }
 
-  // Reparto de ejemplos: primero lo guardado, luego las relaciones de cada ficha, para que salgan todos
-  let hist = [], hi = 0, order = [], oi = 0, turn = 0, tries = {};
-  const depNear = (a) => a;
-  function nextExample() {
-    turn++; const H = bridge.history ? bridge.history() : []; if (H.length !== hist.length) { hist = H; hi = 0; }
-    if (hist.length && turn % 3 === 1) { for (let n = 0; n < hist.length; n++) { const c = hist[hi++ % hist.length]; if (byId[c.from] && byId[c.to] && !byId[c.from].busy && !byId[c.to].busy && c.lines && c.lines.length) return visit({ from: c.from, to: c.to, lines: c.lines, reason: c.reason, kind: 'rep', when: c.startedIso, max: 3 }); } }
-    if (!order.length) order = P.map((p) => p).sort(() => rnd() - 0.5);
-    for (let n = 0; n < order.length; n++) { const p = order[oi++ % order.length]; if (p.busy || p.st === 'work' || p.st === 'wait') continue; const k = tries[p.id] = (tries[p.id] || 0) + 1, docs = (bridge.reads ? bridge.reads(p.id) : []); if (k % 3 === 0 && docs.length) return study(p, [docs[k % docs.length]]); const R = (bridge.partners ? bridge.partners(p.id) : []).filter((c) => byId[c.id] && !byId[c.id].busy); if (!R.length) continue; const c = R[k % R.length]; return visit({ from: p.id, to: c.id, lines: [{ from: p.id, text: cap(c.motivo) }], reason: c.motivo, kind: 'ej', docs: k % 2 === 0 && docs.length ? [docs[k % docs.length]] : null }); }
-  }
-
   /* ============ Bocadillos, nombres y lista ============ */
   const bubs = P.map(() => { const d = document.createElement('div'); d.className = 'pl-b'; layer.appendChild(d); return d; }), tags = P.map((p) => { const d = document.createElement('div'); d.className = 'pl-n'; d.textContent = (p.a.p ? p.a.p.split(' ')[0] + ' · ' : '') + p.a.n; layer.appendChild(d); return d; });
   async function bubble(p, h, t, s) { const d = bubs[p.i]; d.innerHTML = `<b style="color:color-mix(in srgb,${TONE[p.dep]} 72%,var(--ink))">${esc(h)}</b>${esc(t)}`; p.bub = true; d.classList.add('on'); const k = (p.bk = (p.bk || 0) + 1); await wait(s); if (p.bk === k) { p.bub = false; d.classList.remove('on'); } }
   const fl = []; if (EDI) FLOORS.forEach((k, i) => { const d = DEPS.find((x) => x.id === k), b = document.createElement('button'); b.type = 'button'; b.className = 'pl-d'; b.innerHTML = `<i style="background:${TONE[k] || '#0A6B76'}"></i><span><b>${esc(d ? d.n : k === 'cer' ? 'Cerebro' : 'Tu mesa')}</b><small></small></span>`; b.onclick = () => (focusDep === k ? flyHome() : focusOn(k)); layer.appendChild(b); fl.push({ k, i, b, s: b.querySelector('small') }); });
-  const panel = document.createElement('section'); panel.className = 'pl-f' + (host.clientWidth < 1000 ? ' shut' : ''); panel.setAttribute('aria-label', 'Qué está pasando'); panel.innerHTML = `<h4>Qué está pasando<button type="button" class="pl-tg" aria-label="Plegar o desplegar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg></button></h4><button type="button" class="pl-w" hidden></button><div class="pl-ls"></div><div class="pl-op"><button type="button" data-e aria-pressed="true" title="Enseña conversaciones guardadas y ejemplos cuando no hay trabajo en directo">Ejemplos</button><button type="button" data-c aria-pressed="false" title="La cámara sigue cada conversación">Seguir</button></div>`; root.appendChild(panel);
+  const panel = document.createElement('section'); panel.className = 'pl-f' + (host.clientWidth < 1000 ? ' shut' : ''); panel.setAttribute('aria-label', 'Qué está pasando'); panel.innerHTML = `<h4>Qué está pasando<button type="button" class="pl-tg" aria-label="Plegar o desplegar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg></button></h4><button type="button" class="pl-w" hidden></button><div class="pl-ls"></div><div class="pl-op"><button type="button" data-c aria-pressed="false" title="La cámara sigue cada conversación">Seguir con la cámara</button></div>`; root.appendChild(panel);
   const ls = panel.querySelector('.pl-ls'); panel.querySelector('.pl-tg').onclick = () => panel.classList.toggle('shut');
-  panel.querySelector('[data-e]').onclick = (e) => { ejemplos = !ejemplos; e.currentTarget.setAttribute('aria-pressed', ejemplos); drawFeed(); }; panel.querySelector('[data-c]').onclick = (e) => { cine = !cine; e.currentTarget.setAttribute('aria-pressed', cine); if (cine) { const v = active.find((x) => x.on) || active[0]; if (v) follow(v); } else flyHome(); };
-  const KIND = { live: 'En directo', rep: 'Repetición', ej: 'Ejemplo, según su ficha' }, day = (i) => { try { return new Date(i).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
+  panel.querySelector('[data-c]').onclick = (e) => { cine = !cine; e.currentTarget.setAttribute('aria-pressed', cine); if (cine) { const v = active.find((x) => x.on) || active[0]; if (v) follow(v); } else flyHome(); };
+  // Tres clases y todas reales: conversación en curso, trabajo en marcha y lo último que se hizo
+  const KIND = { live: 'En directo', lee: 'En directo', ej: 'Simulado: Claude no está activo' }; let pintado = '';
   function drawFeed() {
-    const L = feed.filter((v) => !v.wait).slice(0, 5); ls.innerHTML = L.length ? L.map((v, i) => { const a = byId[v.from], b = v.to && byId[v.to]; return `<button type="button" class="pl-i${v.on ? ' on' : ''}" data-i="${i}"><span class="q"><span style="background:${TONE[a.dep]}"></span><b>${esc(a.a.n)}</b>${b ? `<em>con</em><b>${esc(b.a.n)}</b>` : ''}</span><p>${esc(v.last || cap(v.reason))}</p><small class="${v.kind === 'live' ? 'v' : ''}">${KIND[v.kind]}${v.kind === 'rep' && v.when ? ' · ' + day(v.when) : ''}</small></button>`; }).join('') : `<div class="pl-i"><p style="-webkit-line-clamp:4">Nadie está hablando ahora. Encarga algo y verás quién lo recibe, a quién pregunta y quién lo revisa.</p></div>`;
-    ls.querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => { const v = L[+b.dataset.i]; if (!v.end) follow(v); else if (v.conv || v.kind !== 'ej') bridge.openAgent(v.from); else follow(v); }));
+    const L = feed.filter((v) => !v.wait && !v.end), ac = bridge.actividad ? bridge.actividad() : [], nom = (id) => { const p = byId[id]; return p ? p.a.p ? p.a.p.split(' ')[0] : p.a.n : ''; };
+    const R = L.map((v, i) => ({ f: v.from, b: v.to, t: v.last || cap(v.reason), s: KIND[v.kind], v: 1, on: v.on, k: 'c' + i })).concat(ac.filter((x) => byId[x.a] && !(x.ahora && L.some((v) => v.from === x.a || v.to === x.a))).map((x) => ({ f: x.a, b: x.b, t: x.t, s: x.s, v: x.ahora, on: x.ahora, k: 't' + ac.indexOf(x) }))).slice(0, 6);
+    const hay = R.some((x) => x.v), li = (x) => `<button type="button" class="pl-i${x.on ? ' on' : ''}" data-k="${x.k}"><span class="q"><span style="background:${TONE[byId[x.f].dep]}"></span><b>${esc(nom(x.f))}</b>${x.b && byId[x.b] ? `<em>con</em><b>${esc(nom(x.b))}</b>` : ''}</span><p>${esc(x.t)}</p><small class="${x.v ? 'v' : ''}">${esc(x.s)}</small></button>`;
+    const h = (hay ? R.filter((x) => x.v).map(li).join('') : `<div class="pl-i"><p style="-webkit-line-clamp:3">Nadie está trabajando ahora mismo.</p></div>`) + (R.some((x) => !x.v) ? '<h5>Lo último</h5>' + R.filter((x) => !x.v).map(li).join('') : '');
+    if (h === pintado) return; pintado = h; ls.innerHTML = h;
+    ls.querySelectorAll('[data-k]').forEach((b) => (b.onclick = () => { const i = +b.dataset.k.slice(1); if (b.dataset.k[0] === 'c') follow(L[i]); else bridge.abrir(ac[i]); }));
   }
 
   /* ============ Cámara ============ */
@@ -452,10 +447,10 @@ function montar(host, bridge, modo) {
 
   /* ============ Estados reales ============ */
   const col = new THREE.Color();
-  function sync() { const nw = bridge.waiting ? bridge.waiting() : 0, wb = panel.querySelector('.pl-w'); wb.hidden = !nw; wb.innerHTML = `${nw === 1 ? '1 encargo te espera' : nw + ' encargos te esperan'}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>`; wb.onclick = () => bridge.goHome(); let st = {}; try { st = bridge.states() || {}; } catch (e) { } P.forEach((p) => { const s = st[p.id] || 'free', w = p.st; p.st = s; screens.setColorAt(p.i, col.set(p.reserva ? '#28343A' : s === 'work' || s === 'talk' ? '#FFFFFF' : night ? '#5C7A80' : '#A9BBBF').multiplyScalar(night && s === 'work' ? 1.5 : 1)); parts.ring.setColorAt(p.i, s === 'wait' ? col.set('#E8A92E') : p.col); if (s === 'wait' && !p.spot && !p.busy) toBoss(p); if (w === 'wait' && s !== 'wait') leaveBoss(p); tags[p.i].textContent = p.a.n + (p.reserva ? ' · en reserva' : s === 'wait' ? ' · te espera' : s === 'work' ? ' · trabajando' : ''); tags[p.i].classList.toggle('w', s === 'wait'); }); fl.forEach((f) => { const L = P.filter((p) => p.dep === f.k), w = L.filter((p) => p.st === 'work' || p.st === 'talk').length, o = P.filter((p) => p.st === 'wait').length; f.s.textContent = f.k === 'cer' ? (docsN() > 100 ? `${docsN()} documentos` : 'El archivo') : f.k === 'pb' ? (o ? `${o} te ${o > 1 ? 'esperan' : 'espera'}` : 'Nadie te espera') : w ? `${w} trabajando` : `${L.length} agentes`; }); screens.instanceColor.needsUpdate = true; parts.ring.instanceColor.needsUpdate = true; }
+  function sync() { drawFeed(); const nw = bridge.waiting ? bridge.waiting() : 0, wb = panel.querySelector('.pl-w'); wb.hidden = !nw; wb.innerHTML = `${nw === 1 ? '1 encargo te espera' : nw + ' encargos te esperan'}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>`; wb.onclick = () => bridge.goHome(); let st = {}; try { st = bridge.states() || {}; } catch (e) { } P.forEach((p) => { const s = st[p.id] || 'free', w = p.st; p.st = s; screens.setColorAt(p.i, col.set(p.reserva ? '#28343A' : s === 'work' || s === 'talk' ? '#FFFFFF' : night ? '#5C7A80' : '#A9BBBF').multiplyScalar(night && s === 'work' ? 1.5 : 1)); parts.ring.setColorAt(p.i, s === 'wait' ? col.set('#E8A92E') : p.col); if (s === 'wait' && !p.spot && !p.busy) toBoss(p); if (w === 'wait' && s !== 'wait') leaveBoss(p); tags[p.i].textContent = p.a.n + (p.reserva ? ' · en reserva' : s === 'wait' ? ' · te espera' : s === 'work' ? ' · trabajando' : ''); tags[p.i].classList.toggle('w', s === 'wait'); }); fl.forEach((f) => { const L = P.filter((p) => p.dep === f.k), w = L.filter((p) => p.st === 'work' || p.st === 'talk').length, o = P.filter((p) => p.st === 'wait').length; f.s.textContent = f.k === 'cer' ? (docsN() > 100 ? `${docsN()} documentos` : 'El archivo') : f.k === 'pb' ? (o ? `${o} te ${o > 1 ? 'esperan' : 'espera'}` : 'Nadie te espera') : w ? `${w} trabajando` : `${L.length} agentes`; }); screens.instanceColor.needsUpdate = true; parts.ring.instanceColor.needsUpdate = true; }
 
   /* ============ Bucle ============ */
-  let raf = 0, last = 0, W = 0, H = 0, nextT = 1.2, fpsN = 0, fpsT = 0, quality = 0;
+  let raf = 0, last = 0, W = 0, H = 0, fpsN = 0, fpsT = 0, quality = 0;
   function resize() { W = host.clientWidth || 800; H = host.clientHeight || 600; renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); composer.setPixelRatio(dpr); composer.setSize(W, H); camera.aspect = W / H; camera.updateProjectionMatrix(); const a = camera.aspect; homeR = EDI ? (a > 1.05 ? 200 : 200 * 1.05 / a * 0.86) : a > 1.2 ? 104 : a > 0.9 ? 116 : 116 / a * 0.75; if (!trackV && !focusDep) flyHome(); }
   const ro = new ResizeObserver(resize); ro.observe(host);
   function step(dt) {
@@ -466,7 +461,6 @@ function montar(host, bridge, modo) {
     });
     LIFTS.forEach((l) => { const d = l.goal - l.y; l.y = Math.abs(d) < 0.02 ? l.goal : l.y + Math.sign(d) * Math.min(Math.abs(d), dt * Math.min(9, 1.2 + Math.abs(d) * 2.4)); l.g.position.y = l.y; }); P.forEach((p) => { if (p.lift) p.y = p.lift.y; });
     for (let i = conds.length - 1; i >= 0; i--) if (conds[i][0]()) conds.splice(i, 1)[0][1]();
-    if (now > nextT) { nextT = now + (SMALL ? 3.2 : 2.1); const vivos = prisa.size || active.some((v) => v.kind === 'live') || P.some((p) => p.st === 'work'); if (ejemplos && !vivos && active.length < (SMALL ? 4 : 7)) nextExample(); }
   }
   const hv = V3(0, 0, 0), P_LV = (p) => (EDI ? p.lv === ZONE[focusDep].lv && !p.lift : focusDep === p.dep || p.busy);
   function place(el, p, dy) { hv.set(p.x, p.y + (p.sit > 0.5 ? 1.5 : 1.82) + dy, p.z).project(camera); return [(hv.x + 1) / 2 * W, (1 - hv.y) / 2 * H]; }

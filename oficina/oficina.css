@@ -145,3 +145,4 @@ body.focus{--side:0px}body.focus .top{display:none}body.focus .scene::after{disp
 .o3{background:var(--surface)!important}.full a,.drawer a{color:var(--accent);text-underline-offset:3px}.full .npbar{bottom:-32px;padding:14px 0 18px;z-index:2}
 @media(max-width:700px){.full .npbar{bottom:-24px}}
 .scene.espera #iso,.scene.espera #ovl{visibility:hidden}.scene.espera::before{content:"Abriendo la oficina…";position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-muted);font-size:15px}
+.pl-ls h5{margin:10px 4px 6px;font-size:13px;font-weight:600;color:var(--ink-muted)}

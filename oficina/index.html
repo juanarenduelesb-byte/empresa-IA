@@ -2170,8 +2170,13 @@ var O3=null,want3D=true;try{want3D=localStorage.getItem('varios-vista')!=='2d'}c
 function st3(id){if(S.talk[id])return 'talk';var s=agentState(id);return s==='work'?'work':s==='wait'?'wait':'free'}
 window.VARIOS3D={isDark:isDark,
   docsCount:function(){return DOCS.length},waiting:function(){return esperan().length},goHome:function(){openHome()},reserve:function(id){return !asignable(id)},
-  history:function(){return Object.values(S.convs||{}).filter(function(c){return c&&!c.deleted&&!c.sim&&c.lines&&c.lines.length}).sort(function(a,b){return String(a.startedIso||'').localeCompare(String(b.startedIso||''))})},
-  partners:function(id){var f=fichaOf(id);return (f&&f.colabora||[]).filter(function(c){return c&&c.id&&c.motivo})},
+  // Lo que la oficina enseña en «Qué está pasando»: solo trabajos y conversaciones que existen, primero lo que está en marcha
+  actividad:function(){var o=[];Object.values(S.tasks).forEach(function(t){if(t.piece||!t.agent||!ag(t.agent))return;var n=t.title||t.text||'';
+      if(t.ext?extVivo(t):(S.working[t.agent]&&/^(marcha|revision|maqueta)$/.test(t.status)))o.push({a:t.agent,t:(t.paso?n+'. '+t.paso:n),s:'Trabajando ahora',ahora:1,id:t.id,w:t.lat||t.created});
+      else if(t.status==='hecha'&&t.done)o.push({a:t.agent,t:n,s:'Terminado · '+fmt(t.done),id:t.id,w:t.done})});
+    Object.values(S.convs||{}).forEach(function(c){if(!c||c.deleted||c.sim||!c.lines||!c.lines.length||!ag(c.from)||!ag(c.to)||!c.startedIso)return;o.push({a:c.from,b:c.to,t:c.reason||c.lines[0].text,s:'Hablaron · '+fmt(c.startedIso),id:c.task,w:c.startedIso})});
+    return o.sort(function(a,b){return (b.ahora||0)-(a.ahora||0)||String(b.w).localeCompare(String(a.w))}).slice(0,8)},
+  abrir:function(x){if(x.id&&S.tasks[x.id])openTask(x.id);else openAgent(x.a)},
   reads:function(id){var f=fichaOf(id);return (f&&(f.lectura||[]).concat(f.especialista||[])||[]).map(function(p){var d=DOCS.find(function(x){return DOCMAP[x[0]]&&DOCMAP[x[0]].p===p});return d?DOCMAP[d[0]].t:''}).filter(Boolean)},departments:function(){return DEP},agents:function(){return A},agent:ag,deptName:function(id){return dep(id)?dep(id).n:''},
   states:function(){var o={};A.forEach(function(a){o[a.id]=st3(a.id)});return o},toggleDep:function(k){S.depFilter=S.depFilter===k?null:k;render()},depFilter:function(){return S.depFilter},openAgent:function(id){openAgent(id)},openBrain:function(){openBrain()},brainLabel:function(){return 'Cerebro · '+DOCS.length+' documentos'},
   conversation:function(id){return S.conv[id]||null},deptColor:function(id){return dep(id)?dep(id).c:'#888'},

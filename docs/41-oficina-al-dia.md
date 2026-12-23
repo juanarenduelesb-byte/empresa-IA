@@ -21,7 +21,7 @@ Un documento por trabajo en `tasks`, con identificador `ext-AAAAMMDD-<nombre-cor
 
 Las fechas van en ISO y salen del reloj (`date -u +%FT%TZ`), no de memoria. Para cambiar un documento que existe hay que leer antes su versión (`db_get`) y mandarla en `ifVersion`.
 
-Las conversaciones van en `convs`: `id`, `ext`, `from`, `to`, `reason`, `task`, `startedIso`, `open` falso, `sim` falso y `lines` con `{from, text, t}`. Solo se apunta lo que de verdad ha pasado: el reparto del trabajo y la revisión con su resultado. Si lleva menos de 15 minutos, la página la enseña «En directo»; después queda como «Repetición».
+Las conversaciones van en `convs`: `id`, `ext`, `from`, `to`, `reason`, `task`, `startedIso`, `open` falso, `sim` falso y `lines` con `{from, text, t}`. Solo se apunta lo que de verdad ha pasado: el reparto del trabajo y la revisión con su resultado. Si lleva menos de 15 minutos, la página la enseña «En directo»; después queda en «Lo último», con su hora.
 
 ## A quién se asigna
 

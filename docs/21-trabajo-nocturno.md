@@ -53,7 +53,7 @@ D-059: esta es la oficina oficial de Esclusa, su parte de servicios. Marca y dis
 
 ### Línea referencia · hacia el Control B del 15/01/2027 (las tandas «referencia» cogen de aquí)
 Plan en [docs/39](39-proceso-referencia.md). Es la prioridad (D-011). **El modelo es simulado:** ninguna cifra mide a una IA de verdad y hay que decirlo. D-056 y D-058 siguen en propuesta.
-- [ ] Q9 · Cerrar los huecos de Q8 que no piden decisión: un siniestro en RETRABAJO antes de abrir se puede volver a revisar; no se pasa a EN_QA sin revisión ni libro; si no consta cuándo lo supo el asegurado, se pregunta y salta EX-01; el mismo mensaje con un espacio de más avisa de posible repetido.
+- [~] (en curso, tanda 0 referencia, 24/12 00:21) Q9 · Cerrar los huecos de Q8 que no piden decisión: un siniestro en RETRABAJO antes de abrir se puede volver a revisar; no se pasa a EN_QA sin revisión ni libro; si no consta cuándo lo supo el asegurado, se pregunta y salta EX-01; el mismo mensaje con un espacio de más avisa de posible repetido.
 - [ ] Q10 · Aviso del plazo del libro (RD 287/2021, art. 14.2 c): lo devuelto y no retomado avisa antes de los tres meses, en la bandeja y en `GET /pendientes`.
 - [ ] Q11 · Borradores de carta: «pedir documentación» y «trasladar a la aseguradora» preparan un texto con plantilla fija y los datos ya revisados. Lo aprueba una persona y **no se envía**.
 - [ ] Q12 · Medición lista para cuando haya clave: una orden que mida los 20 casos con un modelo de verdad, con tope de gasto, coste apuntado, informe por campo y prueba con el simulado. **Nadie pone una clave.** Guía de dos minutos para Juan, sin pedir que la pegue en ningún chat.

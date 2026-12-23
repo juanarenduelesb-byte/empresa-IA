@@ -31,7 +31,8 @@
     trasladar_a_aseguradora: 'Trasladar a la aseguradora', pasar_a_persona: 'Lo lleva una persona'};
   var TAMBIEN = {abrir_reclamacion: 'abrir una reclamación', pedir_declaracion_amistosa: 'pedir la declaración amistosa'};
   var ESPERA = {aprobacion: ['Aprobar la apertura', 'aprob'], paso_humano: ['Revisar', 'preg'],
-    tarea_parada: ['Parado', 'rech'], plan_parado: ['Parado', 'rech'], encargo: ['Lo lleva una persona', 'rech']};
+    tarea_parada: ['Parado', 'rech'], plan_parado: ['Parado', 'rech'], encargo: ['Lo lleva una persona', 'rech'],
+    plazo_libro: ['Falta en el libro', 'rech']};
   var CANAL = {correo: 'Correo', telefono: 'Teléfono', whatsapp: 'WhatsApp', formulario: 'Formulario',
     presencial: 'En la oficina'};
   var PASO = {leer: 'Leer', extraer: 'Extraer', reglas: 'Reglas', revisar: 'Revisar', abrir: 'Abrir', registrar: 'Registrar'};
@@ -123,7 +124,8 @@
           el('span', {class: 'sn-r'}, el('b', {}, x.poliza || 'Sin póliza'), el('span', {}, (CANAL[x.canal] || x.canal) + ' · ' + fecha(x.recibido_el).slice(0, 5))),
           el('span', {class: 'sn-r'}, e ? pill(e[0], e[1]) : pill(x.estado === 'EN_QA' ? 'Terminado' : bonito(x.estado.toLowerCase()), 'hecha'),
             el('small', {}, x.accion ? ACCION[x.accion] : 'Sin leer todavía')),
-          x.excepciones.length ? el('small', {}, x.excepciones.join(' · ')) : null));
+          x.excepciones.length ? el('small', {}, x.excepciones.join(' · ')) : null,
+          x.plazo_libro ? el('small', {class: 'sn-pl'}, x.plazo_libro) : null));
       })) : el('p', {class: 'hint sn-v'}, st.lista.length ? 'Nada en esta lista.' :
         'Todavía no ha llegado ningún siniestro. Los de demostración se cargan con «python -m varios.seguros.demo».'));
   }
@@ -321,6 +323,14 @@
           hacer(function () { return mover(d, roto ? 'EN_QA' : 'CANCELADO', m); }, 'Cerrado');
         })))));
   }
+  // El plazo del libro se acaba. Si ya estaba terminado (faltaba la póliza), se devuelve para revisarlo con lo que falta.
+  function plazo(d) {
+    if (!d.plazo_libro) return null;
+    return el('div', {class: 'sn-err'}, el('p', {}, d.plazo_libro + '. Se anota al revisarlo, con la póliza y las fechas.'),
+      d.estado === 'EN_QA' ? el('div', {class: 'sn-d'}, motivo('pla', 'Por qué'), el('div', {class: 'row'}, boton('Volver a revisarlo', 'p', con('pla', function (m) {
+        hacer(function () { return mover(d, 'RETRABAJO', m); }, 'Listo para revisar');
+      })))) : null);
+  }
   function pasos(d) {
     if (!d.tareas.length) return null;
     var orden = Object.keys(PASO);
@@ -356,7 +366,7 @@
       el('h2', {id: 'snTit', tabindex: '-1'}, d.titulo), pasos(d),
       parada ? el('p', {class: 'sn-err'}, 'Parado en «' + (PASO[parada.paso] || parada.paso) + '»: ' + parada.error) : null,
       !d.tareas.length && d.decision && d.decision.decision !== 'CONTINUAR' ? el('p', {class: 'sn-err'}, 'El CEO no lo deja seguir solo: ' + d.decision.motivo + '.') : null,
-      parado(d), mensaje(d),
+      plazo(d), parado(d), mensaje(d),
       d.extraccion ? seccion('Hechos', noConstan(d) ? pill(noConstan(d) + (noConstan(d) === 1 ? ' no consta' : ' no constan'), 'aprob') : null, hechos(d, editar)) : null,
       d.propuesta ? seccion('Reglas', null, reglas(r ? r.resultado : d.propuesta.resultado)) : null,
       editar ? seccion('Tu revisión', null, revisar(d)) : r ? seccion('Revisión', pill(bonito(r.decision), r.decision === 'devuelta' ? 'rech' : 'hecha'),
@@ -417,7 +427,7 @@
     '.sn-iz{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--hairline)}.sn-l{flex:1;overflow:auto;padding:12px}' +
     '.sn-f{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.sn-l ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}' +
     '.sn-i{width:100%;text-align:left;border:1px solid var(--hairline);background:var(--paper);border-radius:12px;padding:10px 12px;cursor:pointer;display:grid;gap:5px}' +
-    '.sn-i:hover{border-color:var(--ink-muted)}.sn-i[aria-current]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.sn-i small{color:var(--ink-muted);font-size:12.5px}' +
+    '.sn-i:hover{border-color:var(--ink-muted)}.sn-i[aria-current]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.sn-i small{color:var(--ink-muted);font-size:12.5px}.sn-i small.sn-pl{color:var(--crit)}' +
     '.sn-r{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13.5px}.sn-de{min-width:0;min-height:0;display:flex;flex-direction:column}' +
     '.sn-x{overflow:auto;padding:16px 20px 32px;flex:1}.sn-x>h2{margin:0 0 12px;font-size:19px;outline:none}.sn-v{padding:24px 4px}' +
     '.sn-pasos{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.sn-pasos li{border-top:4px solid var(--hairline);padding-top:5px;font-size:13px}' +

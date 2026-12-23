@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forma
 
 ## Resumen
 
-- 7188 nodos: seccion 6265, documento 516, fuente 157, habilidad 65, decision 60, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11604 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 411 AMBIGUAS (para revisar).
+- 7189 nodos: seccion 6266, documento 516, fuente 157, habilidad 65, decision 60, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 11606 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 411 AMBIGUAS (para revisar).
 - 15 comunidades de temas.
 
 ## Nodos centrales
@@ -76,7 +76,7 @@ Cohesión 0.08 · 87 nodos: Legal y privacidad; Experto en asesorías, gestoría
 
 ### 4 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
 
-Cohesión 0.07 · 86 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Base de datos (D-023, propuesta); Fase 1 del mandato de agentes · Informe de cierre; Informe de la mañana · 29/11/2026; Informe de la mañana · 27/11/2026; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 78 más)
+Cohesión 0.07 · 86 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Fase 1 del mandato de agentes · Informe de cierre; Base de datos (D-023, propuesta); Informe de la mañana · 27/11/2026; Informe de la mañana · 29/11/2026; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 78 más)
 
 ### 5 · claude/habilidades · Esclusa · empresa-IA y Habilidades de los agentes
 
@@ -108,7 +108,7 @@ Cohesión 0.23 · 23 nodos: Objeciones: qué hay detrás y cómo responder sin p
 
 ### 12 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
-Cohesión 0.26 · 21 nodos: Acta de protección de la IA y examen de 50 casos; L2 (puerta técnica); Conversaciones con IA y evaluación; Reunión: IA y evaluación y Seguridad; 17 · Cerebro, conocimiento y procesos: auditoría e informe; Conversaciones con CEO digital; Conversaciones con Registro de decisiones; Conversaciones con Plan y seguimiento (y 13 más)
+Cohesión 0.26 · 21 nodos: Acta de protección de la IA y examen de 50 casos; L2 (puerta técnica); Conversaciones con IA y evaluación; Reunión: IA y evaluación y Seguridad; 17 · Cerebro, conocimiento y procesos: auditoría e informe; Conversaciones con CEO digital; Conversaciones con Registro de decisiones; Plan de construcción · 18/11/2026 → 12/02/2027 (y 13 más)
 
 ### 13 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)
 

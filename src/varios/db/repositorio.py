@@ -31,6 +31,7 @@ from varios.procesos.reglas import (
     TransicionInvalida,
 )
 from varios.procesos.reintentos import NO_REINTENTABLES, ErrorClasificado, espera
+from varios.seguros.apertura import vence_libro
 
 from .modelos import (
     CANALES,
@@ -58,6 +59,8 @@ MAQUINA_TAREA = cargar_objeto("tarea")
 SOLO_POR_OPERACION = {"PENDIENTE_APROBACION": "pedir_aprobacion", "ENTREGADO": "decidir_aprobacion"}
 ESTADOS_CON_TAREAS = ("PLANIFICADO", "EN_EJECUCION", "RETRABAJO")
 # Estados en los que el encargo espera a una persona: son los únicos que se pueden posponer (N3c, como en la oficina).
+# Q10: en estos nadie espera ya que un siniestro llegue al libro; lo cerró una persona.
+ESTADOS_CERRADOS = ("CERRADO", "RECHAZADO", "CANCELADO")
 ESTADOS_QUE_ESPERAN = ("PENDIENTE_APROBACION", "PENDIENTE_INFO", "ESCALADO", "BLOQUEADO")
 # Quien firma lo que hace el sistema sin que nadie lo pida (la caducidad). Nunca es un usuario: no puede aprobar.
 ACTOR_SISTEMA = "sistema:caducidad"
@@ -78,6 +81,10 @@ def huella_normal(texto: str) -> str:
     n = unicodedata.normalize("NFKC", texto).casefold()
     limpio = "".join(c for c in n if not c.isspace() and unicodedata.category(c) != "Cf")
     return hashlib.sha256(limpio.encode("utf-8")).hexdigest()
+
+
+def hoy_es() -> date:
+    return datetime.now(UTC).date()
 
 
 class NoEncontrado(LookupError):
@@ -816,7 +823,33 @@ class Repositorio:
         self._soltar(t)
         self.sesion.flush()
 
-    def esperan_a_persona(self) -> list[dict]:
+    def sin_anotar(self, hoy: date | None = None) -> list[dict]:
+        """Q10: los siniestros que siguen sin estar en el libro y a los que se les acaba el plazo; primero, el que antes
+        vence. Cuenta desde que llegó el mensaje, esté como esté el encargo: devuelto, parado, en cuarentena,
+        pospuesto o a falta de la póliza. No cuentan los de un tercero (así lo dicen los casos) ni los ya cerrados."""
+        hoy = hoy or hoy_es()
+        anotados = select(LibroSiniestro.solicitud_id).where(LibroSiniestro.cliente_id == self.cliente_id)
+        q = select(Solicitud, Documento.recibido_el).join(
+            Documento, (Documento.solicitud_id == Solicitud.id) & (Documento.cliente_id == Solicitud.cliente_id)).where(
+            Solicitud.cliente_id == self.cliente_id, Documento.canal.is_not(None),
+            Solicitud.estado.not_in(ESTADOS_CERRADOS), Solicitud.id.not_in(anotados)).order_by(Documento.recibido_el)
+        salida = []
+        for sol, recibido in self.sesion.execute(q).all():
+            vence = vence_libro(recibido)
+            quedan = (vence - hoy).days
+            if quedan > ajustes().aviso_libro_dias:
+                continue
+            r = self._ultima_revision(sol)
+            if r is not None and r.decision != "devuelta" and r.valores["remitente"] == "tercero":
+                continue
+            cuando = (f"el plazo acabó el {vence:%d/%m/%Y}" if quedan < 0 else
+                      f"el plazo acaba el {vence:%d/%m/%Y}, " + ("hoy" if quedan == 0 else f"en {quedan} días"
+                                                                 if quedan > 1 else "mañana"))
+            salida.append({"encargo_id": sol.id, "vence": vence.isoformat(), "quedan_dias": quedan,
+                           "motivo": f"Sin anotar en el libro de siniestros: {cuando}"})
+        return salida
+
+    def esperan_a_persona(self, hoy: date | None = None) -> list[dict]:
         """Todo lo del cliente que no avanza sin una persona (Q2): la lista que enseña la bandeja. Se calcula cada vez a
         partir del estado guardado; no hay avisos aparte que se puedan perder o quedar viejos."""
         salida, pedidas = [], set()
@@ -857,6 +890,8 @@ class Repositorio:
                     continue  # el ejecutor lo toma, apunta el fallo y sale como tarea parada
                 if paso is not None and paso.get("tipo") == "humano":
                     salida.append({"tipo": "paso_humano", **base, "motivo": paso["criterio_aceptacion"]})
+        # Q10: además de lo que espere cada uno, no en su lugar.
+        salida += [{"tipo": "plazo_libro", "tarea_id": None, **x} for x in self.sin_anotar(hoy)]
         return salida
 
     def paso_de(self, t: Tarea) -> dict | None:

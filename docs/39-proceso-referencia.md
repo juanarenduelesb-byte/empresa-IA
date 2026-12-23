@@ -133,7 +133,7 @@ Aislamiento entre clientes en cada tabla y operación nueva (también `test_ning
 - **Libro (RD 287/2021, arts. 14 y 15 c; leídos el 22/12 en el BOE, el consolidado dice «sin modificaciones»):** numeración correlativa dentro de cada serie (el año de la declaración) y de cada cliente, sin huecos ni repetidos con seis a la vez; póliza, fechas de ocurrencia, declaración y liquidación, y si hay reclamación. La norma pide anotarlos «tan pronto sean conocidos por el corredor»: **se anota al revisar**, no al final, así que un parte rechazado o pendiente también está en el libro. El paso `registrar` solo añade el número de parte.
 - La liquidación y la reclamación las pone después una persona, con motivo, y queda lo de antes. Nada se borra: ni el administrador puede quitar un encargo que esté en el libro sin sacarlo antes.
 - Pruebas: `tests/db/test_apertura_y_libro.py`; de ocho reglas quitadas una a una, siete hacen fallar alguna; la otra (que el uso lleve aprobación) ya la garantiza la puerta.
-- **Queda:** un siniestro que el tramitador devuelve y nadie retoma no llega al libro, y el corredor ya lo conoce: hoy se ve en `GET /pendientes`, sin aviso del límite de tres meses (art. 14.2 c). Que un tercero (S09) no vaya al libro es lo que dicen los casos, no la norma: que lo confirme el abogado. La serie por año es una elección nuestra. Faltan los demás libros del art. 15 (pólizas, primas, colaboradores), que no son del proceso de referencia.
+- **Queda:** un siniestro que el tramitador devuelve y nadie retoma no llega al libro, y el corredor ya lo conoce: desde Q10 avisa antes del límite de tres meses (art. 14.2 c). Que un tercero (S09) no vaya al libro es lo que dicen los casos, no la norma: que lo confirme el abogado. La serie por año es una elección nuestra. Faltan los demás libros del art. 15 (pólizas, primas, colaboradores), que no son del proceso de referencia.
 
 ### Q6 · Los 20 casos de punta a punta (punto 9)
 **Es un ensayo del Control B, no el Control B:** ese lo dan los socios el 15/01/2027. Hecho el 22/12: `tests/db/test_ensayo_control_b.py` lleva los 20 siniestros por todo el recorrido (mensaje, CEO, lectura, extracción, reglas, revisión, aprobación, apertura y libro) y los 20 acaban como dice su resultado esperado.
@@ -222,6 +222,16 @@ Los de la fila alta y casi todos los de texto **no se ven hoy** porque el modelo
 - Recorrido en Chromium como tramitadora: repetido, aceptarlo, revisar otra vez y ver el libro.
 
 **Queda:** rehacer un paso devuelve a `queued` tareas ya hechas u omitidas, y `objetos.json` no lo contempla: es una operación aparte (`rehacer_desde`), auditada, que un socio debería confirmar. Un siniestro que el modelo no consigue leer no se puede revisar a mano, así que ahora solo se puede cancelar o rechazar, y no llega al libro. El aviso de repetido no mira parecidos de verdad (otras palabras, una coma) ni lo recibido antes de la migración. Si la rectificación del libro debe seguir una forma concreta, lo dice el abogado.
+
+### Q10 · Aviso del plazo del libro
+**Hecho el 24/12.** El libro no puede llevar más de tres meses de retraso (RD 287/2021, art. 14.2 c; leído el 26/11 y cotejado el 22/12. Esta noche el BOE pedía un permiso y **no se ha releído**). Pruebas en `tests/db/test_plazo_libro.py`.
+- Un siniestro que sigue sin anotar avisa **30 días antes** de que acabe el plazo y sigue avisando después. Cuenta desde el día en que llegó el mensaje, de fecha a fecha, esté como esté: devuelto, parado, en cuarentena, pospuesto o a falta de la póliza.
+- Sale en `GET /pendientes` (tipo `plazo_libro`, con la fecha y los días que quedan) y en la bandeja, el primero de la lista y en rojo, además de lo que ya esperaba.
+- **Lo terminado sin póliza (S16) también avisa:** el corredor ya conoce el siniestro. Un botón lo devuelve a revisión y, con la póliza, se anota.
+- No avisa lo de un tercero confirmado por una persona (como en los casos, pendiente del abogado) ni lo cerrado, rechazado o cancelado.
+- Los 30 días son una propuesta (`VARIOS_AVISO_LIBRO_DIAS`); los tres meses no se configuran.
+
+**Queda:** es un aviso en la pantalla: no manda nada a nadie. Lo que una persona cierra sin anotar deja de avisar, aunque el corredor lo conozca: queda en la auditoría y lo tiene que mirar el abogado. Si «tres meses» se cuenta de otra forma, también lo dice él.
 
 ## 5. Lo que no se hace (para no crecer)
 - Ni cola de trabajos ni planificador aparte: las tareas las coge el ejecutor de Q2 de la propia base.

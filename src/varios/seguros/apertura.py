@@ -9,6 +9,7 @@ fraude ni importes: como mucho prepara un borrador y lo pasa a una persona.
 from __future__ import annotations
 
 import json
+from calendar import monthrange
 from datetime import date
 from functools import lru_cache
 from typing import Literal
@@ -94,6 +95,14 @@ def _plazo_general() -> int:
 
 def _carencia() -> int:
     return next(p["dias"] for p in dominio()["plazos"] if p["id"] == "PL-CARENCIA-CCS")
+
+
+def vence_libro(recibido_el: date) -> date:
+    """Hasta cuándo se puede anotar en el libro lo que el corredor conoció ese día (RD 287/2021, art. 14.2 c). De fecha
+    a fecha; si ese mes no tiene el día, el último."""
+    n = recibido_el.month - 1 + next(p["meses"] for p in dominio()["plazos"] if p["id"] == "PL-LIBRO-SINIESTROS")
+    ano, mes = recibido_el.year + n // 12, n % 12 + 1
+    return date(ano, mes, min(recibido_el.day, monthrange(ano, mes)[1]))
 
 
 def _plazo_queja() -> str:

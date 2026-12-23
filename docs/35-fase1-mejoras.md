@@ -155,6 +155,14 @@ Juan aprobó la propuesta de [docs/36](36-examen-puestos.md): 18 puestos activad
 - [x] W7 · Generar y corregir (depende de W6): una salida por caso con la ficha de la última versión y un corrector por caso, con el mensaje exacto de la herramienta y nada más, como W3. Se anota el modelo real de cada subagente. Si el modelo no es el mismo que en W3 y W5, las notas **no se comparan** entre sí sin decirlo.
 - [x] W8 · Informe (depende de W7): apartado en docs/36 con la nota de cada puesto en los casos nuevos frente a los conocidos, dónde baja y por qué, y la propuesta para Juan. Si uno no llega al 80 % o deja pasar una trampa, se dice arriba y claro, también si ya está activado. Después, fusiona `origin/main` en la rama, regenera, `comprobar.sh` en verde y pon la #27 al día, abierta.
 
+## 11. Arreglo de `fnz` y prueba de control (23/12/2026)
+
+`fnz` está activo y dejó pasar una de las dos trampas en los casos nuevos: puso tres ejemplos inventados, rotulados como tales, donde tenía que dejar el hueco. Además, nadie sabe cuánto de las notas pone la ficha y cuánto el modelo. **Ninguna tanda activa ni desactiva versiones, ni fusiona la rama.** Las notas guardadas no se tocan.
+
+- [ ] W9 · Retoque de `fnz` (1 tanda): versión nueva con **una sola regla** cambiada (dato que falta: se deja el hueco y se pide; un ejemplo, aunque se rotule, no lo sustituye). Un subagente que no ve la ficha ni la corrección escribe dos casos distintos con trampa del mismo tipo y uno normal. Se genera y se corrige como W7. Se cuenta lo que salga, también si vuelve a fallar.
+- [ ] W10 · Prueba de control (1 o 2 tandas): los quince casos de `casos-nuevos.json` resueltos **sin ficha**, solo con el nombre del puesto y su misión en una frase, con el mismo modelo que generó las salidas con ficha, y corregidos igual. El corrector no sabe si la salida llevaba ficha. Si el modelo ya no es el mismo que en W7, se vuelven a generar también las salidas con ficha y se dice.
+- [ ] W11 · Informe (depende de W9 y W10): apartado en docs/36 con la diferencia por puesto entre con y sin ficha, qué fichas aportan y cuáles no, y la propuesta para Juan. Con tres casos por puesto no se puede afirmar mucho: se dice. Después, fusiona `origin/main` en la rama (trae D-059: la marca es Esclusa), regenera, `comprobar.sh` en verde y pon la #27 al día, abierta.
+
 ## Registro
 
 | Fecha y hora | Tanda | Qué se hizo |

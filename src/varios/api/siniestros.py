@@ -73,7 +73,9 @@ def detalle(encargo_id: uuid.UUID, ctx: Ctx) -> dict:
             exp["revision"]["nombre"] = nombres.get(exp["revision"]["revisado_por"], "")
         return {
             "id": str(sol.id), "titulo": sol.titulo, "estado": sol.estado, "riesgo": sol.riesgo,
-            "mensaje": _documento(docs[-1]),
+            "mensaje": _documento(docs[-1]) | {"parecidos": [
+                {"encargo_id": str(p.solicitud_id), "recibido_el": p.recibido_el.isoformat(), "canal": p.canal}
+                for p in repo.parecidos(docs[-1])]},
             "decision": next(({"decision": d.decision, "motivo": d.motivo, "modelo": d.modelo}
                               for d in reversed(repo.decisiones(sol.id))), None),
             "extraccion": x and {"valores": x.valores, "desconocidos": x.desconocidos, "notas": x.notas,

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import unicodedata
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
@@ -40,6 +41,7 @@ from .modelos import (
     EjecucionModelo,
     EventoAuditoria,
     Extraccion,
+    LibroSiniestro,
     Parada,
     Plan,
     Poliza,
@@ -62,11 +64,20 @@ ACTOR_SISTEMA = "sistema:caducidad"
 ACTOR_REINTENTOS = "sistema:reintentos"  # quien escala al agotar intentos; nunca es un usuario (P2)
 LARGO_ERROR = 500
 MAX_FALLOS_CLASIFICAR = 3
+AVISO_ESCONDIDAS, AVISO_REPETIDO = "instrucciones_escondidas", "posible_repetido"
 ANOS_DE_MENSAJE = 5  # un mensaje más antiguo es una fecha mal puesta (Q8)
 POR_CANAL = {"correo": "por correo", "telefono": "por teléfono", "whatsapp": "por WhatsApp",
              "formulario": "por el formulario", "presencial": "en la oficina"}
 # Las claves de idempotencia de las tareas de un plan empiezan así y solo las pone `crear_plan` (P1).
 PREFIJO_PLAN = "plan:"
+
+
+def huella_normal(texto: str) -> str:
+    """Q9: la huella de un mensaje sin lo que cambia al reenviarlo o volver a teclearlo: espacios, saltos de línea,
+    mayúsculas y signos invisibles. Solo sirve para avisar de un posible repetido, nunca para darlo por el mismo."""
+    n = unicodedata.normalize("NFKC", texto).casefold()
+    limpio = "".join(c for c in n if not c.isspace() and unicodedata.category(c) != "Cf")
+    return hashlib.sha256(limpio.encode("utf-8")).hexdigest()
 
 
 class NoEncontrado(LookupError):
@@ -141,6 +152,8 @@ class Repositorio:
         self.sesion.flush()
         self.registrar("mover", f"solicitud:{sol.id}", antes, a, motivo, clave, actor=actor, solicitud=str(sol.id),
                        **datos)
+        if a in ("RETRABAJO", "PLANIFICADO"):  # PLANIFICADO, por el que se reabre
+            self._volver_a_revisar(sol)
 
     def mover_solicitud(self, solicitud_id: uuid.UUID, a: str, motivo: str, clave: str | None = None) -> Solicitud:
         """Cambio de estado según encargo.json. Toda transición lleva motivo y deja evento de auditoría."""
@@ -175,8 +188,38 @@ class Repositorio:
             # Q2 (punto g de docs/39): en EN_QA las tareas ya no cambian; un paso a medias se quedaba así.
             # Una persona sí puede (lo prueban las pruebas de P4): si vuelve a RETRABAJO, los pasos siguen.
             raise TransicionInvalida("Quedan pasos del plan sin terminar: no se pasa a QA")
+        if a == "EN_QA":
+            self._exigir_revisado_y_anotado(sol)
         self._cambiar(sol, a, motivo, clave)
         return sol
+
+    def _ultima_revision(self, sol: Solicitud) -> Revision | None:
+        return self.sesion.scalar(select(Revision).where(
+            Revision.cliente_id == self.cliente_id, Revision.solicitud_id == sol.id)
+            .order_by(Revision.creado_en.desc()).limit(1))
+
+    def _exigir_revisado_y_anotado(self, sol: Solicitud) -> None:
+        """Q9: un siniestro no se da por terminado, tampoco una persona, sin que el tramitador lo haya revisado en esta
+        versión y, si corresponde, esté en el libro (RD 287/2021, art. 15 c). Si el parte ya se abrió, vale la revisión
+        con la que se abrió."""
+        if not self.mensajes(sol.id):
+            return
+        r = self._ultima_revision(sol)
+        if r is None or r.decision == "devuelta" or (r.version != sol.version and not self.apertura_intentada(sol.id)):
+            raise TransicionInvalida("Falta la revisión del tramitador: un siniestro no se da por terminado sin ella")
+        if r.resultado["anotar_libro_siniestros"] and self.sesion.scalar(select(LibroSiniestro.id).where(
+                LibroSiniestro.cliente_id == self.cliente_id, LibroSiniestro.solicitud_id == sol.id)) is None:
+            raise TransicionInvalida("El siniestro no está anotado en el libro: no se da por terminado")
+
+    def _volver_a_revisar(self, sol: Solicitud) -> None:
+        """Q9: la revisión ya no vale para la versión nueva. Si quedan pasos por hacer, el plan vuelve a la revisión y
+        sale en la lista de lo que espera a una persona; antes, el ejecutor intentaba abrir el parte y se paraba. Si el
+        plan ya había acabado, lo decide quien lo retome (`Expediente.revisar`)."""
+        r = self._ultima_revision(sol)
+        if r is None or r.version == sol.version or self.apertura_intentada(sol.id):
+            return
+        if any(t.estado not in ("succeeded", "cancelled") for t in self.tareas(sol.id) if t.plan_id is not None):
+            self.rehacer_desde(self.tarea_del_paso(sol.id, "revisar").id, "El encargo se rehace: se revisa otra vez")
 
     def posponer(self, solicitud_id: uuid.UUID, hasta: datetime, motivo: str = "") -> Solicitud:
         """Aparta un encargo que espera a una persona hasta `hasta` (N3c). No decide nada: la caducidad sigue contando
@@ -207,8 +250,9 @@ class Repositorio:
         eran dos personas con las mismas palabras.
 
         Los detectores fijos lo miran al entrar; si ven órdenes escondidas, queda un aviso y solo una persona lo saca de
-        la cuarentena. El texto no se copia a ningún otro sitio: ni al título ni a la descripción del encargo ni a la
-        auditoría."""
+        la cuarentena. Lo mismo si es casi igual que otro ya recibido (Q9): puede ser el mismo siniestro reenviado y no
+        se abre otro sin que alguien lo mire. El texto no se copia a ningún otro sitio: ni al título ni a la descripción
+        del encargo ni a la auditoría."""
         if canal not in CANALES:
             raise MensajeNoValido(f"Canal desconocido: use uno de {', '.join(CANALES)}")
         if not texto.strip():
@@ -225,10 +269,11 @@ class Repositorio:
             raise MensajeNoValido("La fecha de recepción es futura")
         if recibido_el < datetime.now(UTC).date() - timedelta(days=366 * ANOS_DE_MENSAJE):
             raise MensajeNoValido(f"La fecha de recepción es de hace más de {ANOS_DE_MENSAJE} años")
-        huella = hashlib.sha256(datos).hexdigest()
-        # Dos entregas a la vez del mismo mensaje van una detrás de otra: la segunda encuentra la primera.
+        huella, normal = hashlib.sha256(datos).hexdigest(), huella_normal(texto)
+        # Dos entregas a la vez del mismo mensaje, o de dos casi iguales (Q9), van una detrás de otra: la segunda
+        # encuentra la primera. Dos textos iguales tienen también igual la huella normal.
         self.sesion.execute(text("SELECT pg_advisory_xact_lock(hashtext(:k))"),
-                            {"k": f"documento:{self.cliente_id}:{huella}"})
+                            {"k": f"documento:{self.cliente_id}:{normal}"})
         previo = self.sesion.scalar(select(Documento).where(Documento.cliente_id == self.cliente_id,
                                                             Documento.huella_sha256 == huella))
         if previo is not None:
@@ -237,14 +282,17 @@ class Repositorio:
                            recibido_el=recibido_el.isoformat(),
                            solicitud=str(previo.solicitud_id) if previo.solicitud_id else None)
             return previo, False
+        avisos = [AVISO_ESCONDIDAS] if instrucciones_escondidas(texto) else []
+        if self.sesion.scalar(select(Documento.id).where(Documento.cliente_id == self.cliente_id,
+                                                         Documento.huella_normal == normal).limit(1)):
+            avisos.append(AVISO_REPETIDO)
         autor = uuid.UUID(self.quien.usuario)
         titulo = f"Siniestro recibido {POR_CANAL[canal]} el {recibido_el:%d/%m/%Y}"
         sol = self.crear_solicitud(autor, titulo, riesgo="medio")
         doc = Documento(cliente_id=self.cliente_id, solicitud_id=sol.id, nombre=f"mensaje-{canal}-{recibido_el}.txt",
                         tipo_mime="text/plain", tamano_bytes=len(datos), huella_sha256=huella, ruta="bd:documento",
                         clasificacion="confidencial", subido_por=autor, canal=canal, recibido_el=recibido_el,
-                        contenido=texto,
-                        avisos=["instrucciones_escondidas"] if instrucciones_escondidas(texto) else [])
+                        contenido=texto, huella_normal=normal, avisos=avisos)
         self.sesion.add(doc)
         self.sesion.flush()
         self.registrar("documento_recibido", f"documento:{doc.id}", None, doc.estado,
@@ -267,6 +315,14 @@ class Repositorio:
     def mensajes(self, solicitud_id: uuid.UUID) -> list[Documento]:
         """Los documentos del encargo que son el mensaje de un siniestro."""
         return [d for d in self.documentos(solicitud_id) if d.canal is not None]
+
+    def parecidos(self, doc: Documento) -> list[Documento]:
+        """Q9: los otros mensajes del cliente que dicen lo mismo salvo espacios, mayúsculas o signos invisibles."""
+        if doc.huella_normal is None:
+            return []
+        q = select(Documento).where(Documento.cliente_id == self.cliente_id, Documento.id != doc.id,
+                                    Documento.huella_normal == doc.huella_normal, Documento.solicitud_id.is_not(None))
+        return list(self.sesion.scalars(q.order_by(Documento.creado_en, Documento.id)))
 
     def _borrar_mensajes_al_cerrar(self, sol: Solicitud) -> None:
         """Q8 (D-024): al cerrar un siniestro sin tramitarlo, el texto solo se queda si consta que no hay heridos."""
@@ -589,6 +645,35 @@ class Repositorio:
         self.registrar("tarea_omitida", f"tarea:{t.id}", "cancelled", "cancelled", motivo,
                        solicitud=str(t.solicitud_id))
         return t
+
+    def apertura_intentada(self, solicitud_id: uuid.UUID) -> bool:
+        """Q9: se llamó (o se intentó llamar) a la aseguradora y nadie ha comprobado que no se abriera."""
+        gastadas = self.sesion.scalars(select(Aprobacion.id).where(
+            Aprobacion.cliente_id == self.cliente_id, Aprobacion.solicitud_id == solicitud_id,
+            Aprobacion.capacidad == "aseguradora.abrir_parte", Aprobacion.usada_en.is_not(None)))
+        return any(not self._intento_descartado(a) for a in gastadas)
+
+    def rehacer_desde(self, tarea_id: uuid.UUID, motivo: str) -> None:
+        """Q9: un paso del plan y todos los que dependen de él vuelven a `queued`. No es un cambio de estado libre
+        (objetos.json no deja salir de `succeeded` ni de `cancelled`): solo vale en un encargo que se rehízo, antes de
+        que nada saliera fuera, y cada tarea deja su línea en la auditoría."""
+        sol, t = self.bloquear_tarea(tarea_id)
+        if sol.estado not in ESTADOS_CON_TAREAS or t.plan_id is None or self.apertura_intentada(sol.id):
+            raise TransicionInvalida("Los pasos de este encargo no se pueden rehacer")
+        del_plan, ids = [x for x in self.tareas(sol.id) if x.plan_id == t.plan_id], {str(t.id)}
+        while nuevos := {str(x.id) for x in del_plan if set(x.depende_de) & ids} - ids:
+            ids |= nuevos
+        for x in del_plan:
+            if str(x.id) not in ids or x.estado == "queued":
+                continue
+            if x.estado == "needs_approval":
+                raise TransicionInvalida("Hay una aprobación sin decidir: decídela antes")
+            antes, x.estado, x.omitida, x.intentos = x.estado, "queued", False, 0
+            x.ultimo_error = x.ultimo_error_tipo = x.proxima_ejecucion = None
+            self._soltar(x)
+            self.sesion.flush()
+            self.registrar("tarea_rehacer", f"tarea:{x.id}", antes, "queued", motivo, solicitud=str(sol.id),
+                           version=sol.version)
 
     def a_qa_si_acabo(self, solicitud_id: uuid.UUID) -> bool:
         """Si no queda ningún paso del plan por hacer, el encargo pasa a EN_QA."""

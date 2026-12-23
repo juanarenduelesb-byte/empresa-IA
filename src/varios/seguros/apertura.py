@@ -143,11 +143,16 @@ def evaluar(h: Hechos, recepcion: date, cartera: dict[str, Poliza]) -> Resultado
         elif not pol.recibo_pagado:
             ex["EX-02"] = "Recibo pendiente"
 
+    plazo = max(_plazo_general(), (pol.plazo_comunicacion_dias or 0) if pol else 0)
     if h.fecha_conocimiento:
-        plazo = max(_plazo_general(), (pol.plazo_comunicacion_dias or 0) if pol else 0)
         dias = (recepcion - h.fecha_conocimiento).days
         if dias > plazo:
             ex["EX-01"] = f"{dias} días desde que lo conoció; plazo {plazo}"
+    elif h.fecha_ocurrencia and h.remitente != "tercero" and (recepcion - h.fecha_ocurrencia).days > plazo:
+        # Q9: nadie lo sabe antes de que ocurra. Si ocurrió dentro del plazo, no puede llegar tarde y no hace falta
+        # preguntar; si ocurrió antes, sin esa fecha no se sabe. Al tercero no le corre este plazo (LCS art. 16).
+        ex["EX-01"] = (f"No consta cuándo lo conoció y ocurrió hace {(recepcion - h.fecha_ocurrencia).days} días; "
+                       f"plazo {plazo}: hay que preguntarlo")
 
     if h.causa in r["causas_extraordinarias"]["lista"]:
         nota = "Posible vía CCS"

@@ -37,6 +37,16 @@ from .extraccion import CAMPOS, HAY_INCOHERENCIAS, Extraido, a_hechos
 # validar con tramitadores. La causa, porque una extraordinaria va por el Consorcio y no como un parte corriente.
 CRITICOS = ("remitente", "danos_personales", "vulnerable_o_fallecimiento", "reclamacion_judicial_o_atestado",
             "movimiento_dinero", "otras_polizas", "pide_persona", "queja", "causa")
+
+
+def sin_confirmar(valores: dict, r: Resultado) -> list[str]:
+    """Lo que falta por confirmar. Cuándo lo supo el asegurado solo cuenta si de eso depende el aviso de plazo (Q9)."""
+    faltan = [c for c in CRITICOS if valores[c] is None]
+    if "EX-01" in r.excepciones and valores["fecha_conocimiento"] is None:
+        faltan.append("fecha_conocimiento")
+    return faltan
+
+
 MOTIVO_NO_GUARDADO = "Hay daños personales: el motivo que escribió la persona no se guarda (D-024)"
 MOTIVO_SALUD = "Daños personales: no se guardan datos de salud (D-024)"
 
@@ -81,7 +91,7 @@ class Expediente:
         r = self._evaluar(x.valores, self._recibido_el(x))
         p = modelos.Propuesta(cliente_id=self.repo.cliente_id, solicitud_id=solicitud_id, extraccion_id=x.id,
                               resultado=r.model_dump(mode="json"),
-                              por_confirmar=[c for c in CRITICOS if x.valores[c] is None])
+                              por_confirmar=sin_confirmar(x.valores, r))
         self.repo.sesion.add(p)
         self.repo.sesion.flush()
         self.repo.registrar("propuesta", f"propuesta:{p.id}", None, r.accion, "Reglas fijas sobre los hechos extraídos",
@@ -91,8 +101,15 @@ class Expediente:
         return p
 
     # --- paso `revisar`, de una persona -------------------------------------------------------
+    def se_puede_rehacer(self, sol: modelos.Solicitud) -> bool:
+        """Q9: el encargo se rehízo (RETRABAJO o REABIERTO) después de revisarlo y no se ha llamado a la aseguradora.
+        Con el parte abierto, o sin saber si se abrió, no se vuelve a revisar: podría abrirse otro."""
+        r = self.revision(sol.id)
+        return r is not None and r.version != sol.version and not self.repo.apertura_intentada(sol.id)
+
     def revisar(self, solicitud_id: uuid.UUID, decision: str, motivo: str,
                 correcciones: dict | None = None) -> modelos.Revision:
+        """Si se vuelve a revisar tras rehacerlo, se parte de lo que quedó en la revisión anterior."""
         repo, correcciones = self.repo, dict(correcciones or {})
         if not repo.quien.persona:
             raise AprobacionInvalida("Solo una persona revisa los hechos de un siniestro")
@@ -101,22 +118,25 @@ class Expediente:
         exigir_motivo(motivo, "La revisión necesita motivo")
         sol = repo.solicitud(solicitud_id, bloquear=True)  # dos tramitadores a la vez: uno detrás de otro
         t = repo.tarea_del_paso(sol.id, "revisar")
-        p = self.propuesta(sol.id)
+        p, previa = self.propuesta(sol.id), self.revision(sol.id)
+        if sol.estado in ESTADOS_CON_TAREAS and t.estado == "succeeded" and self.se_puede_rehacer(sol):
+            repo.rehacer_desde(t.id, "Se vuelve a revisar: el encargo se rehízo")
         if sol.estado not in ESTADOS_CON_TAREAS or t.estado not in ("queued", "running") or p is None or \
                 not repo.anteriores_hechos(t):
             raise TransicionInvalida("Este siniestro no está esperando una revisión")
         x = repo.extracciones(sol.id)[-1]
-        valores, cambios = self._corregir(x.valores, correcciones)
-        if decision == "corregida" and not cambios:
+        base = previa.valores if previa is not None else x.valores
+        valores, cambios = self._corregir(x.valores, base, correcciones)
+        if decision == "corregida" and valores == base:
             raise TransicionInvalida("No hay ninguna corrección: si todo está bien, acéptala")
         if decision != "corregida" and correcciones:
             raise TransicionInvalida("Las correcciones van con la decisión «corregida»")
-        faltan = [c for c in CRITICOS if valores[c] is None]
+        r = self._evaluar(valores, self._recibido_el(x))
+        faltan = sin_confirmar(valores, r)
         if decision != "devuelta" and faltan:
             raise TransicionInvalida("El mensaje no lo dice: confírmalo antes de seguir: " + ", ".join(faltan))
         if valores["danos_personales"]:
             motivo = MOTIVO_NO_GUARDADO  # Q8: iría a la revisión y a la auditoría, que no se borran
-        r = self._evaluar(valores, self._recibido_el(x))
         rev = modelos.Revision(cliente_id=repo.cliente_id, solicitud_id=sol.id, extraccion_id=x.id, version=sol.version,
                                decision=decision, valores=valores, correcciones=cambios,
                                resultado=r.model_dump(mode="json"), motivo=motivo,
@@ -139,6 +159,7 @@ class Expediente:
         repo.mover_tarea(t.id, "succeeded", motivo)
         if r.anotar_libro_siniestros:
             self.anotar_en_libro(rev, self._recibido_el(x))
+        self._anotar_rectificacion(sol.id)
         if r.accion != "preparar_parte":
             repo.omitir_tarea(repo.tarea_del_paso(sol.id, "abrir").id, f"No se abre parte: {r.accion}")
         if not r.anotar_libro_siniestros:
@@ -147,13 +168,14 @@ class Expediente:
         return rev
 
     @staticmethod
-    def _corregir(extraidos: dict, correcciones: dict) -> tuple[dict, dict]:
-        """Los valores que valen y, por campo cambiado, lo que dijo el modelo y lo que puso la persona."""
+    def _corregir(extraidos: dict, base: dict, correcciones: dict) -> tuple[dict, dict]:
+        """Los valores que valen y, por campo cambiado, lo que dijo el modelo y lo que puso la persona. `base` es de lo
+        que se parte: lo extraído o, si ya se revisó, lo que quedó entonces."""
         ajenos = sorted(set(correcciones) - set(CAMPOS))
         if ajenos:
             raise MensajeNoValido(f"Hay {len(ajenos)} campos que no son del siniestro")
         try:
-            valores = Extraido.model_validate_json(json.dumps(extraidos | correcciones)).model_dump(mode="json")
+            valores = Extraido.model_validate_json(json.dumps(base | correcciones)).model_dump(mode="json")
         except (ValidationError, TypeError, ValueError) as e:
             malos = sorted({str(x["loc"][0]) for x in e.errors() if x["loc"]}) if isinstance(e, ValidationError) else []
             raise MensajeNoValido("Valor no válido en: " + (", ".join(malos) or "las correcciones")) from None
@@ -202,6 +224,30 @@ class Expediente:
         repo.registrar("libro_anotado", f"libro:{a.id}", None, f"{serie}/{a.numero}",
                        "Anotado en el libro de siniestros (RD 287/2021, art. 15 c)", solicitud=str(rev.solicitud_id))
         return a
+
+    def rectificacion(self, a: modelos.LibroSiniestro) -> dict:
+        """Q9: lo que una revisión posterior cambió de lo anotado. La fila del libro no se toca: queda lo que se anotó
+        y, al lado, lo que vale ahora. Sale de la revisión, que no se puede cambiar ni borrar."""
+        R = modelos.Revision
+        rev = self.repo.sesion.scalar(select(R).where(
+            R.cliente_id == self.repo.cliente_id, R.solicitud_id == a.solicitud_id, R.decision != "devuelta")
+            .order_by(R.creado_en.desc()).limit(1))
+        if rev is None or rev.id == a.revision_id:
+            return {}
+        antes = {c: getattr(a, c) for c in ("poliza_numero", "fecha_ocurrencia", "fecha_conocimiento")}
+        antes = {c: v.isoformat() if isinstance(v, date) else v for c, v in antes.items()}
+        cambios = {c: [v, rev.valores[c]] for c, v in antes.items() if v != rev.valores[c]}
+        if not rev.resultado["anotar_libro_siniestros"]:
+            cambios["corresponde"] = [True, False]
+        return cambios
+
+    def _anotar_rectificacion(self, solicitud_id: uuid.UUID) -> None:
+        a = self.anotacion(solicitud_id)
+        cambios = self.rectificacion(a) if a is not None else {}
+        if cambios:
+            self.repo.registrar("libro_rectificado", f"libro:{a.id}", None, f"{a.serie}/{a.numero}",
+                                "Otra revisión cambia lo anotado: en el libro queda lo de antes y lo de ahora",
+                                solicitud=str(solicitud_id), cambios=cambios)
 
     def anotacion(self, solicitud_id: uuid.UUID) -> modelos.LibroSiniestro | None:
         return self._una(modelos.LibroSiniestro, solicitud_id)
@@ -277,13 +323,14 @@ class Expediente:
                                "creado_en": r.creado_en.isoformat()},
             # Lo que se va a mandar, y su huella: la misma que lleva la aprobación si es de esto.
             "parte": parte,
-            "libro": a and ver_anotacion(a),
+            "libro": a and ver_anotacion(a, self.rectificacion(a)),
+            "se_puede_revisar_otra_vez": sol.estado in ESTADOS_CON_TAREAS and self.se_puede_rehacer(sol),
         }
 
 
-def ver_anotacion(a: modelos.LibroSiniestro) -> dict:
+def ver_anotacion(a: modelos.LibroSiniestro, rectificacion: dict) -> dict:
     fechas = ("fecha_ocurrencia", "fecha_conocimiento", "fecha_declaracion", "fecha_liquidacion")
     return {"id": str(a.id), "encargo_id": str(a.solicitud_id), "serie": a.serie, "numero": a.numero,
             "poliza_numero": a.poliza_numero, "reclamacion": a.reclamacion, "numero_parte": a.numero_parte,
-            "anotado_en": a.creado_en.isoformat(),
+            "anotado_en": a.creado_en.isoformat(), "rectificacion": rectificacion,
             **{f: getattr(a, f).isoformat() if getattr(a, f) else None for f in fechas}}

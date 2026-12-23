@@ -1,6 +1,6 @@
 # Proceso de referencia: estado y plan hasta el Control B
 
-**Al día el 22/12/2026:** las secciones 1 a 3 cuentan cómo se llegó hasta el 20/12; lo último está en la sección 4.
+**Al día el 24/12/2026:** las secciones 1 a 3 cuentan cómo se llegó hasta el 20/12; lo último está en la sección 4.
 
 Estado a 19/12/2026 (P0, tanda referencia; notas de la sección 1 al día tras P4, repaso de las 22:45; sección 2 y lo que queda, al día tras el repaso del 20/12 de la 01:05) del proceso de referencia de D-011: **apertura de siniestros en una correduría inventada («Atalaya»)**, con dos clientes de prueba (Atalaya y el señuelo) y solo datos inventados. Compara lo que hay en el código con las semanas S5 a S8 de [docs/10](10-plan-12-semanas.md) y detalla las tareas P1 a P5 de la noche del 19 al 20/12 ([docs/21](21-trabajo-nocturno.md)).
 
@@ -210,7 +210,18 @@ Los de la fila alta y casi todos los de texto **no se ven hoy** porque el modelo
 - Un número con algo más pegado («FIC-HOG-001-2») es otra póliza.
 - Una **fecha de conocimiento futura** tapaba el aviso de plazo (EX-01): es una incoherencia (EX-09).
 
-**Queda, dicho y sin arreglar:** RETRABAJO antes de abrir el parte deja sin valor la revisión y no se puede revisar otra vez: acaba en una persona, que lo cierra. Una persona puede pasar un siniestro a EN_QA sin revisarlo ni anotarlo en el libro (otra tiene que aprobar la entrega). Si no consta cuándo lo supo el asegurado, no salta el aviso de plazo (EX-01). El mismo mensaje con un espacio de más crea otro siniestro. La huella de un mensaje borrado permite comprobar si era un texto concreto. Los motivos que se escriben al mover un encargo o una tarea sí se guardan: la pantalla pide no poner datos de salud, el código no puede saberlo. Un siniestro reabierto lo tiene que mover una persona.
+**Queda, dicho y sin arreglar** (los cuatro primeros huecos los cerró Q9, abajo): la huella de un mensaje borrado permite comprobar si era un texto concreto. Los motivos que se escriben al mover un encargo o una tarea sí se guardan: la pantalla pide no poner datos de salud, el código no puede saberlo. Un siniestro reabierto lo tiene que mover una persona.
+
+### Q9 · Los huecos de Q8 que no pedían decisión
+**Hecho el 24/12.** Pruebas en `tests/db/test_huecos_siniestro.py` (19); de 22 cambios hechos a propósito en las reglas, 21 hacen fallar alguna (el otro no cambiaba nada y se quitó). Ninguna prueba anterior cambiada.
+- **Se puede volver a revisar.** Al pasar a RETRABAJO (o al replanificar uno reabierto) antes de llamar a la aseguradora, el plan vuelve al paso `revisar` y sale en «Te esperan»; el ejecutor ya no intenta abrir con una revisión vieja. Se parte de lo que quedó en la revisión anterior, la apertura se aprueba otra vez y, si antes no hacía falta abrir y ahora sí, se abre. **Con el parte abierto, o sin saber si se abrió, no se rehace:** podría abrirse otro.
+- **El libro no se reescribe.** Si la segunda revisión cambia la póliza o una fecha, la anotación se queda como estaba y al lado se ve lo que vale ahora (`rectificacion`), con su línea en la auditoría. Si resulta que no correspondía, se dice, y el número no se pierde.
+- **No se pasa a EN_QA** un siniestro sin una revisión del tramitador que valga para esa versión (devolverlo no es revisarlo) ni sin estar en el libro cuando corresponde. Tampoco una persona.
+- **Cuándo lo supo el asegurado.** Si no consta y el siniestro ocurrió hace más días que el plazo, salta EX-01 y hay que confirmarlo antes de aceptar. Si ocurrió dentro del plazo no se pregunta: no puede llegar tarde. Al tercero perjudicado tampoco (LCS art. 16: comunican el tomador, el asegurado o el beneficiario).
+- **El mismo mensaje con un espacio de más,** en mayúsculas o con signos invisibles, entra con el aviso «posible repetido»: se queda en cuarentena, ningún modelo lo lee y una persona decide, con un botón para ver el otro (migración `0018`).
+- Recorrido en Chromium como tramitadora: repetido, aceptarlo, revisar otra vez y ver el libro.
+
+**Queda:** rehacer un paso devuelve a `queued` tareas ya hechas u omitidas, y `objetos.json` no lo contempla: es una operación aparte (`rehacer_desde`), auditada, que un socio debería confirmar. Un siniestro que el modelo no consigue leer no se puede revisar a mano, así que ahora solo se puede cancelar o rechazar, y no llega al libro. El aviso de repetido no mira parecidos de verdad (otras palabras, una coma) ni lo recibido antes de la migración. Si la rectificación del libro debe seguir una forma concreta, lo dice el abogado.
 
 ## 5. Lo que no se hace (para no crecer)
 - Ni cola de trabajos ni planificador aparte: las tareas las coge el ejecutor de Q2 de la propia base.

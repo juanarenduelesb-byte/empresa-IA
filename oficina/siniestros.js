@@ -139,10 +139,10 @@
   }
 
   // ---- detalle ------------------------------------------------------------------------------
-  function control(c, x) {
-    var tocado = Object.prototype.hasOwnProperty.call(st.cambios, c), v = tocado ? st.cambios[c] : x.valores[c];
+  function control(c, base) {  // `base`: lo que vale antes de tocar nada; si ya se revisó, lo que quedó entonces
+    var tocado = Object.prototype.hasOwnProperty.call(st.cambios, c), v = tocado ? st.cambios[c] : base[c];
     function pon(nuevo) {
-      if (JSON.stringify(nuevo) === JSON.stringify(x.valores[c])) delete st.cambios[c]; else st.cambios[c] = nuevo;
+      if (JSON.stringify(nuevo) === JSON.stringify(base[c])) delete st.cambios[c]; else st.cambios[c] = nuevo;
       pintar(c);
     }
     var op = st.d.opciones[c], id = 'sn-' + c;
@@ -164,13 +164,14 @@
   function hechos(d, editar) {
     var grupos = CAMPOS.filter(function (g) { return g !== COCHE || deCoche(d); });
     var x = d.extraccion, porConf = (d.propuesta || {}).por_confirmar || [], corr = (d.revision || {}).correcciones || {};
+    var base = (d.revision || {}).valores || x.valores;
     return el('div', {}, grupos.map(function (g) {
       return el('div', {class: 'sn-g'}, el('h4', {}, g[0]), el('div', {class: 'sn-h'}, g[1].map(function (c) {
-        var k = c[0], falta = x.valores[k] === null, cambia = editar && Object.prototype.hasOwnProperty.call(st.cambios, k);
+        var k = c[0], falta = base[k] === null, cambia = editar && Object.prototype.hasOwnProperty.call(st.cambios, k);
         var clase = 'sn-c' + (editar && falta && porConf.indexOf(k) >= 0 && !cambia ? ' falta' : '') + (cambia || corr[k] ? ' cambia' : '');
         return el('div', {class: clase},
           el(editar ? 'label' : 'span', {class: 'sn-k', for: editar ? 'sn-' + k : null}, c[1]),
-          editar ? control(k, x) : el('span', {class: 'sn-val' + (falta && !corr[k] ? ' nc' : '')}, valor(k, corr[k] ? corr[k].corregido : x.valores[k])),
+          editar ? control(k, base) : el('span', {class: 'sn-val' + (falta ? ' nc' : '')}, valor(k, base[k])),
           cambia || corr[k] ? el('small', {}, 'El modelo dijo: ' + valor(k, x.valores[k])) :
             editar && falta && porConf.indexOf(k) >= 0 ? el('small', {}, 'El mensaje no lo dice: confírmalo') : null);
       })));
@@ -211,8 +212,9 @@
     return el('div', {class: 'sn-d'},
       el('p', {}, n ? 'Has cambiado ' + n + (n === 1 ? ' dato' : ' datos') + '. Al guardar, las reglas se vuelven a pasar con lo corregido.' :
         'Compara los hechos con el mensaje. Si algo está mal, cámbialo arriba.'),
+      d.revision ? el('p', {class: 'hint'}, 'Ya se revisó antes: se parte de lo que quedó entonces.') : null,
       motivo('rev', 'Por qué'),
-      (Object.prototype.hasOwnProperty.call(st.cambios, 'danos_personales') ? st.cambios.danos_personales : d.extraccion.valores.danos_personales) ?
+      (Object.prototype.hasOwnProperty.call(st.cambios, 'danos_personales') ? st.cambios.danos_personales : ((d.revision || {}).valores || d.extraccion.valores).danos_personales) ?
         el('p', {class: 'hint'}, 'Con heridos, lo que escribas aquí no se guarda: no se guardan datos de salud.') : null,
       el('div', {class: 'row'}, n ? boton('Guardar correcciones y seguir', 'p', enviar('corregida')) : boton('Aceptar los hechos', 'p', enviar('aceptada')),
         boton('Devolver', '', enviar('devuelta'))));
@@ -248,6 +250,8 @@
           await O.llamar('POST', '/documentos/' + m.id + '/estado', {a: a, motivo: t});
           // El CEO lo dejó en manos de una persona: lo que decida ella es lo que sigue.
           if (d.estado === 'ESCALADO') await mover(d, a === 'aceptado' ? 'PLANIFICADO' : 'RECHAZADO', t);
+          var leer = d.tareas.filter(function (x) { return x.paso === 'leer' && x.estado === 'blocked'; })[0];
+          if (a === 'aceptado' && leer) await O.llamar('POST', '/tareas/' + leer.id + '/estado', {a: 'running', motivo: t});
         }, a === 'aceptado' ? 'Aceptado: sigue su camino' : 'Rechazado');
       });
     }
@@ -260,7 +264,11 @@
           el('p', {class: 'hint'}, 'No se puede deshacer. No escribas aquí el dato.'), motivo('bor', 'Por qué'), boton('Borrar el texto', 'sn-rojo', con('bor', function (t) {
             hacer(function () { return O.llamar('POST', '/documentos/' + m.id + '/borrar', {motivo: t}); }, 'Texto borrado');
           }))) : null,
-        m.avisos.length ? el('p', {class: 'sn-err'}, 'Lleva órdenes escondidas para el asistente. No se ha seguido ninguna.') : null,
+        m.avisos.indexOf('instrucciones_escondidas') >= 0 ? el('p', {class: 'sn-err'}, 'Lleva órdenes escondidas para el asistente. No se ha seguido ninguna.') : null,
+        m.avisos.indexOf('posible_repetido') >= 0 ? el('p', {class: 'sn-b'}, 'Puede ser el mismo siniestro dos veces: hay otro mensaje que solo cambia en espacios o mayúsculas. Míralo antes de abrir otro.') : null,
+        m.parecidos.length ? el('div', {class: 'row'}, m.parecidos.map(function (p) {
+          return boton('Ver el del ' + fecha(p.recibido_el) + ' (' + (CANAL[p.canal] || p.canal).toLowerCase() + ')', '', function () { elegir(p.encargo_id); });
+        })) : null,
         m.avisos.length && m.estado === 'cuarentena' ? el('div', {class: 'sn-d'}, motivo('doc', 'Por qué'),
           el('div', {class: 'row'}, boton('Es un siniestro: aceptar el mensaje', 'p', saca('aceptado')), boton('Rechazar el mensaje', '', saca('rechazado')))) : null));
   }
@@ -290,7 +298,7 @@
     if (t && t.paso === 'abrir' && a && a.usada_en) return comprobar(d);
     var roto = d.espera.indexOf('plan_parado') >= 0;
     if (d.mensaje.estado === 'cuarentena' && d.mensaje.avisos.length) return null;  // se decide en el mensaje
-    var hecho = !t && d.tareas.length && d.espera.indexOf('encargo') >= 0 && /^(PLANIFICADO|EN_EJECUCION|RETRABAJO)$/.test(d.estado);
+    var hecho = !t && d.tareas.length && !d.se_puede_revisar_otra_vez && d.espera.indexOf('encargo') >= 0 && /^(PLANIFICADO|EN_EJECUCION|RETRABAJO)$/.test(d.estado);
     if (hecho) {
       return seccion('No queda nada por hacer', null, el('div', {class: 'sn-d'}, motivo('par2', 'Por qué se cierra'),
         el('div', {class: 'row'}, boton('Darlo por terminado', 'p', con('par2', function (m) {
@@ -325,10 +333,17 @@
       return el('li', {class: e[1]}, el('b', {}, PASO[t.paso] || t.paso), el('small', {}, e[0]));
     }));
   }
+  function rectificado(x) {  // la anotación no se cambia: se ve lo que se anotó y lo que vale ahora
+    var t = Object.keys(x).map(function (k) {
+      return k === 'corresponde' ? 'ya no corresponde al libro' : legible(k) + ': ' + valor(k, x[k][1]);
+    });
+    return 'Tras otra revisión, ' + t.join(' · ');
+  }
   function libro(a) {
     return el('dl', {class: 'sn-p'}, [['Número', a.serie + '/' + a.numero], ['Póliza', a.poliza_numero], ['Ocurrió', fecha(a.fecha_ocurrencia)],
       ['Se declaró', fecha(a.fecha_declaracion)], ['Liquidado', a.fecha_liquidacion ? fecha(a.fecha_liquidacion) : 'Todavía no'],
-      ['Reclamación', bonito(a.reclamacion)], ['Parte', a.numero_parte ? a.numero_parte + ' (inventado)' : 'Sin abrir']].map(function (x) {
+      ['Reclamación', bonito(a.reclamacion)], ['Parte', a.numero_parte ? a.numero_parte + ' (inventado)' : 'Sin abrir']]
+      .concat(Object.keys(a.rectificacion).length ? [['Rectificado', rectificado(a.rectificacion)]] : []).map(function (x) {
       return [el('dt', {}, x[0]), el('dd', {}, x[1])];
     }));
   }
@@ -336,7 +351,7 @@
     var d = st.d;
     if (!st.sel) return el('div', {class: 'sn-x'}, el('p', {class: 'hint sn-v'}, 'Elige un siniestro de la lista.'));
     if (!d) return el('div', {class: 'sn-x'}, el('p', {class: 'hint sn-v'}, st.error ? '' : 'Leyendo…'));
-    var editar = d.espera.indexOf('paso_humano') >= 0, parada = d.tareas.filter(function (t) { return t.error; })[0], r = d.revision;
+    var editar = d.espera.indexOf('paso_humano') >= 0 || d.se_puede_revisar_otra_vez, parada = d.tareas.filter(function (t) { return t.error; })[0], r = d.revision;
     return el('div', {class: 'sn-x'},
       el('h2', {id: 'snTit', tabindex: '-1'}, d.titulo), pasos(d),
       parada ? el('p', {class: 'sn-err'}, 'Parado en «' + (PASO[parada.paso] || parada.paso) + '»: ' + parada.error) : null,

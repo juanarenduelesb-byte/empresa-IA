@@ -265,7 +265,9 @@ class Documento(Base):
         CheckConstraint("canal IS NULL OR " + _en("canal", CANALES), name="canal"),
         CheckConstraint(f"length(contenido) <= {LARGO_MENSAJE}", name="contenido_largo"),
         CheckConstraint("contenido_borrado_en IS NULL OR contenido IS NULL", name="contenido_borrado"),
+        CheckConstraint("huella_normal IS NULL OR length(huella_normal) = 64", name="huella_normal"),
         UniqueConstraint("cliente_id", "huella_sha256", name="uq_documento_cliente_huella"),
+        Index("ix_documento_cliente_huella_normal", "cliente_id", "huella_normal"),
         _mismo_cliente_unico("documento"),
         _mismo_cliente("documento", "solicitud_id", "solicitud"),
         _mismo_cliente("documento", "subido_por", "usuario"),
@@ -277,6 +279,8 @@ class Documento(Base):
     tipo_mime: Mapped[str] = mapped_column(String(100))
     tamano_bytes: Mapped[int] = mapped_column(BigInteger)
     huella_sha256: Mapped[str] = mapped_column(String(64))
+    # Q9: la del texto sin espacios, mayúsculas ni signos invisibles. Vacía en lo recibido antes de la migración 0018.
+    huella_normal: Mapped[str | None] = mapped_column(String(64))
     ruta: Mapped[str] = mapped_column(String(500))
     clasificacion: Mapped[str] = mapped_column(String(20), default="interno", server_default="interno")
     estado: Mapped[str] = mapped_column(String(20), default="cuarentena", server_default="cuarentena")

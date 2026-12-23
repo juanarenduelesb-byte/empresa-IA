@@ -482,14 +482,16 @@ def revisar(encargo_id: uuid.UUID, datos: RevisionNueva, ctx: Ctx) -> dict:
 def ver_libro(ctx: Ctx) -> list[dict]:
     """Libro-registro de siniestros del cliente del token (RD 287/2021, art. 15 c; Q5)."""
     with ctx.abrir() as repo:
-        return [ver_anotacion(a) for a in Expediente(repo).libro()]
+        exp = Expediente(repo)
+        return [ver_anotacion(a, exp.rectificacion(a)) for a in exp.libro()]
 
 
 @router.post("/libro-siniestros/{anotacion_id}")
 def cambiar_libro(anotacion_id: uuid.UUID, datos: CambioLibro, ctx: Ctx) -> dict:
     with ctx.abrir() as repo:
-        return ver_anotacion(Expediente(repo).actualizar_libro(anotacion_id, datos.motivo, datos.fecha_liquidacion,
-                                                               datos.reclamacion))
+        exp = Expediente(repo)
+        a = exp.actualizar_libro(anotacion_id, datos.motivo, datos.fecha_liquidacion, datos.reclamacion)
+        return ver_anotacion(a, exp.rectificacion(a))
 
 
 @router.get("/encargos/{encargo_id}/decisiones")

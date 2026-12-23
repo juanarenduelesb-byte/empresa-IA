@@ -32,7 +32,7 @@
   var TAMBIEN = {abrir_reclamacion: 'abrir una reclamación', pedir_declaracion_amistosa: 'pedir la declaración amistosa'};
   var ESPERA = {aprobacion: ['Aprobar la apertura', 'aprob'], paso_humano: ['Revisar', 'preg'],
     tarea_parada: ['Parado', 'rech'], plan_parado: ['Parado', 'rech'], encargo: ['Lo lleva una persona', 'rech'],
-    plazo_libro: ['Falta en el libro', 'rech']};
+    plazo_libro: ['Falta en el libro', 'rech'], carta: ['Carta por aprobar', 'aprob']};
   var CANAL = {correo: 'Correo', telefono: 'Teléfono', whatsapp: 'WhatsApp', formulario: 'Formulario',
     presencial: 'En la oficina'};
   var PASO = {leer: 'Leer', extraer: 'Extraer', reglas: 'Reglas', revisar: 'Revisar', abrir: 'Abrir', registrar: 'Registrar'};
@@ -331,6 +331,29 @@
         hacer(function () { return mover(d, 'RETRABAJO', m); }, 'Listo para revisar');
       })))) : null);
   }
+  // El borrador de carta (Q11): plantilla fija con lo revisado. Se aprueba y se copia; de aquí no sale nada.
+  function carta(d) {
+    var c = d.carta, yo = O.quien() || {}, mia = d.revision && d.revision.revisado_por === yo.usuario_id;
+    var sinRol = (yo.roles || []).indexOf('aprobador') < 0, ap = c.decision && c.decision.decision === 'aprobada';
+    function decide(si) {
+      return con('car', function (m) {
+        hacer(function () {
+          return O.llamar('POST', '/encargos/' + d.id + '/carta', {huella: c.huella, decision: si ? 'aprobada' : 'rechazada', motivo: m});
+        }, si ? 'Aprobada: cópiala y mándala tú' : 'Rechazada');
+      });
+    }
+    return seccion('Carta', pill(ap ? 'Aprobada' : c.decision ? 'Rechazada' : 'Borrador', ap ? 'hecha' : c.decision ? 'rech' : 'aprob'), el('div', {},
+      el('dl', {class: 'sn-p'}, el('dt', {}, 'Para'), el('dd', {}, c.para), el('dt', {}, 'Asunto'), el('dd', {}, c.asunto)),
+      el('blockquote', {}, c.cuerpo),
+      el('p', {class: 'hint'}, 'No se envía desde aquí. Antes de mandarla, rellena lo que va entre corchetes: ' + c.huecos.join(', ') + '.'),
+      c.decision ? el('p', {}, (c.decision.nombre || 'Una persona') + ', ' + hora(c.decision.creado_en) + ': «' + c.decision.motivo + '»') : null,
+      ap ? el('div', {class: 'row'}, boton('Copiar el texto', '', function () {
+        navigator.clipboard.writeText(c.cuerpo).then(function () { O.toast('Copiado'); }, function () { O.toast('No se ha podido copiar: selecciónalo a mano'); });
+      })) : c.decision ? el('p', {class: 'hint'}, 'Si los datos están mal, devuelve el siniestro a revisión: saldrá otra carta.') :
+        mia ? el('p', {class: 'hint'}, 'Los datos los revisaste tú: la carta la tiene que aprobar otra persona.') :
+          sinRol ? el('p', {class: 'hint'}, 'La aprueba una persona con permiso para aprobar.') :
+            el('div', {class: 'sn-d'}, motivo('car', 'Por qué'), el('div', {class: 'row'}, boton('Aprobar la carta', 'g', decide(true)), boton('Rechazar', '', decide(false))))));
+  }
   function pasos(d) {
     if (!d.tareas.length) return null;
     var orden = Object.keys(PASO);
@@ -372,6 +395,7 @@
       editar ? seccion('Tu revisión', null, revisar(d)) : r ? seccion('Revisión', pill(bonito(r.decision), r.decision === 'devuelta' ? 'rech' : 'hecha'),
         el('p', {}, (r.nombre || 'Una persona') + ', ' + hora(r.creado_en) + ': «' + r.motivo + '»')) : null,
       d.aprobacion ? seccion('Apertura en la aseguradora', pill('Simulada', 'cola'), aprobar(d)) : null,
+      d.carta ? carta(d) : null,
       d.libro ? seccion('Libro de siniestros', null, libro(d.libro)) : null,
       el('details', {class: 'sn-s'}, el('summary', {}, 'Historia (' + d.historia.length + ')'), el('ul', {class: 'sn-e'}, d.historia.map(function (h) {
         return el('li', {}, el('small', {}, hora(h.momento) + ' · ' + h.actor), el('br', {}), h.motivo);

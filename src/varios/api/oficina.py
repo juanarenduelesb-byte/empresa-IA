@@ -185,6 +185,12 @@ class RevisionNueva(Entrada):
     motivo: str = Field(min_length=1, max_length=500)
 
 
+class DecisionCarta(Entrada):
+    huella: str = Field(min_length=64, max_length=64)
+    decision: Literal["aprobada", "rechazada"]
+    motivo: str = Field(min_length=1, max_length=500)
+
+
 class Motivo(Entrada):
     motivo: str = Field(min_length=1, max_length=500)
 
@@ -389,7 +395,8 @@ def lo_que_espera(ctx: Ctx) -> list[dict]:
     """Q2: lo que no avanza sin una persona (encargos que esperan, aprobaciones de capacidad, pasos humanos que tocan y
     tareas paradas), solo del cliente de la identidad."""
     with ctx.abrir() as repo:
-        return [{k: str(v) if isinstance(v, uuid.UUID) else v for k, v in x.items()} for x in repo.esperan_a_persona()]
+        return [{k: str(v) if isinstance(v, uuid.UUID) else v for k, v in x.items()}
+                for x in repo.esperan_a_persona() + Expediente(repo).cartas_por_aprobar()]
 
 
 @router.get("/paradas")
@@ -475,6 +482,14 @@ def revisar(encargo_id: uuid.UUID, datos: RevisionNueva, ctx: Ctx) -> dict:
     """El tramitador acepta, corrige o devuelve (Q4). Solo una persona del cliente del token."""
     with ctx.abrir() as repo:
         Expediente(repo).revisar(encargo_id, datos.decision, datos.motivo, datos.correcciones)
+        return Expediente(repo).ver(encargo_id)
+
+
+@router.post("/encargos/{encargo_id}/carta", status_code=201)
+def decidir_carta(encargo_id: uuid.UUID, datos: DecisionCarta, ctx: Ctx) -> dict:
+    """Aprueba o rechaza el borrador de carta (Q11), con la huella del texto que se ha leído. **No envía nada.**"""
+    with ctx.abrir() as repo:
+        Expediente(repo).decidir_carta(encargo_id, datos.huella, datos.decision == "aprobada", datos.motivo)
         return Expediente(repo).ver(encargo_id)
 
 

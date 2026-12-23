@@ -28,7 +28,7 @@ from .oficina import Ctx, _aprobacion, _documento, obtener_motor
 
 router = APIRouter(prefix="/siniestros", tags=["siniestros"])
 # Lo que más urge primero: un siniestro sale una vez en la lista, con lo que le falta.
-ORDEN = ("aprobacion", "paso_humano", "tarea_parada", "plan_parado", "encargo", "plazo_libro")
+ORDEN = ("aprobacion", "paso_humano", "tarea_parada", "plan_parado", "encargo", "plazo_libro", "carta")
 
 
 def _simulado() -> bool:
@@ -42,7 +42,7 @@ def bandeja(ctx: Ctx) -> dict:
         docs = {d.solicitud_id: d for d in repo.sesion.scalars(select(Documento).where(
             Documento.cliente_id == repo.cliente_id, Documento.canal.is_not(None)))}
         espera: dict[uuid.UUID, dict] = {}
-        todo = repo.esperan_a_persona()
+        todo = repo.esperan_a_persona() + Expediente(repo).cartas_por_aprobar()
         plazo = {x["encargo_id"]: x["motivo"] for x in todo if x["tipo"] == "plazo_libro"}
         for x in sorted(todo, key=lambda x: ORDEN.index(x["tipo"])):
             espera.setdefault(x["encargo_id"], x)
@@ -73,6 +73,8 @@ def detalle(encargo_id: uuid.UUID, ctx: Ctx) -> dict:
         x = next(iter(reversed(repo.extracciones(sol.id))), None)
         nombres = repo.nombres()
         exp = Expediente(repo).ver(sol.id)
+        if exp["carta"] and exp["carta"]["decision"]:
+            exp["carta"]["decision"]["nombre"] = nombres.get(exp["carta"]["decision"]["por"], "")
         espera = [y for y in repo.esperan_a_persona() if y["encargo_id"] == sol.id]
         if exp["revision"]:
             exp["revision"]["nombre"] = nombres.get(exp["revision"]["revisado_por"], "")

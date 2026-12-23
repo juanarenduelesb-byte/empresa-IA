@@ -171,7 +171,7 @@ Coinciden los 20 con lo esperado; la prueba compara esta tabla con lo que sale d
 - **Con cortes:** en cinco casos el proceso muere una vez en `leer`, una en `extraer` y una en `registrar` (14 cortes), después de trabajar y antes de guardar. Acaban igual, sin nada repetido ni números saltados en el libro. Si muere justo tras llamar a la aseguradora, no llama otra vez: lo comprueba una persona.
 - **El señuelo**, con un mensaje igual a la vez, no ve ni recibe nada.
 - `varios.seguros.proceso.vuelta` hace todo lo que toca sin una persona para un cliente: entra lo recibido por el CEO, crea su plan y lanza el ejecutor.
-- **Queda:** `tambien` (abrir una reclamación, pedir la declaración amistosa), «pedir documentación» y «trasladar a la aseguradora» se proponen y no se hacen: no hay borrador de carta. El encargo acaba en EN_QA y lo cierra una persona. Con un CEO de verdad, un mensaje con una lesión puede acabar ESCALADO por datos sensibles antes de extraer nada. Un corte en el paso `reglas` (un solo intento en la definición) va a una persona aunque repetirlo no haría daño.
+- **Queda:** `tambien` (abrir una reclamación, pedir la declaración amistosa) se propone y no se hace. «Pedir documentación» y «trasladar a la aseguradora» tienen borrador de carta desde Q11, sin envío. El encargo acaba en EN_QA y lo cierra una persona. Con un CEO de verdad, un mensaje con una lesión puede acabar ESCALADO por datos sensibles antes de extraer nada. Un corte en el paso `reglas` (un solo intento en la definición) va a una persona aunque repetirlo no haría daño.
 
 ### Q7 · La bandeja del siniestro en la oficina (punto d)
 - **Hecho el 22/12:** botón **Siniestros** en la oficina, visible solo con la API (`oficina/siniestros.js`, `src/varios/api/siniestros.py`). A la izquierda, lo que espera; a la derecha, el siniestro entero: por dónde va, mensaje, hechos, reglas, revisión, apertura, libro e historia. Arriba dice siempre que la IA y la aseguradora son simuladas.
@@ -232,6 +232,16 @@ Los de la fila alta y casi todos los de texto **no se ven hoy** porque el modelo
 - Los 30 días son una propuesta (`VARIOS_AVISO_LIBRO_DIAS`); los tres meses no se configuran.
 
 **Queda:** es un aviso en la pantalla: no manda nada a nadie. Lo que una persona cierra sin anotar deja de avisar, aunque el corredor lo conozca: queda en la auditoría y lo tiene que mirar el abogado. Si «tres meses» se cuenta de otra forma, también lo dice él.
+
+### Q11 · Borradores de carta
+**Hecho el 24/12.** `src/varios/seguros/cartas.py`, migración `0019` y pruebas en `tests/db/test_cartas.py`. Las redacta el código con una plantilla fija; ninguna IA escribe nada.
+- **Pedir documentación** (S16): la lista exacta de lo que falta, lo mismo que mira EX-13, y el aviso de no mandar datos de salud. A un tercero se le pregunta contra quién reclama, sin nombrar ninguna póliza.
+- **Trasladar a la aseguradora** (S09): póliza, ramo, fecha y causa declaradas, y para quién, según la cartera. Dice que no se ha comprobado nada y que no se valora ni la responsabilidad ni la cobertura.
+- **Salen de los datos revisados,** no del mensaje: lo que la correduría no tiene guardado (nombres, contacto, firma) queda como hueco entre corchetes.
+- **La aprueba una persona** con rol de aprobación que no revisó los datos, y aprueba ese texto exacto (`POST /encargos/{id}/carta`, con su huella). Queda guardado sin que nadie lo pueda cambiar. Si se vuelve a revisar, sale otra y la de antes no vale.
+- **No se envía.** Ninguna capacidad manda cartas; la pantalla ofrece copiar el texto. Lo pendiente sale en `GET /pendientes` y en la bandeja como «Carta por aprobar», y no frena el encargo.
+
+**Queda:** los dos textos son un borrador para que los lean un tramitador y el abogado. Aprobar cartas también obliga a tener dos personas (la misma pregunta de «quien revisa no aprueba»). No hay carta para `tambien` (abrir una reclamación, pedir la declaración amistosa). El programa no sabe si al final se mandó.
 
 ## 5. Lo que no se hace (para no crecer)
 - Ni cola de trabajos ni planificador aparte: las tareas las coge el ejecutor de Q2 de la propia base.

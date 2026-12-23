@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from dataclasses import asdict
 from datetime import UTC, date, datetime
 
 from pydantic import ValidationError
@@ -27,10 +28,18 @@ from sqlalchemy import func, select, text
 from varios.db import modelos
 from varios.db.puerta import huella_parametros
 from varios.db.repositorio import ESTADOS_CON_TAREAS, NoEncontrado, Repositorio
-from varios.procesos.reglas import AprobacionInvalida, MensajeNoValido, TransicionInvalida, exigir_motivo
+from varios.procesos.reglas import (
+    AprobacionInvalida,
+    MensajeNoValido,
+    TransicionInvalida,
+    comprobar_aprobador,
+    exigir_motivo,
+    exigir_motivo_decision,
+)
 from varios.procesos.reintentos import ErrorClasificado
 
 from .apertura import Poliza, Resultado, evaluar
+from .cartas import CON_CARTA, Carta, redactar
 from .extraccion import CAMPOS, HAY_INCOHERENCIAS, Extraido, a_hechos
 
 # Si el mensaje no lo dice, una persona lo confirma: según lo que sea, cambia lo que se hace. Propuesta de Q4, por
@@ -199,6 +208,76 @@ class Expediente:
                 "descripcion": f"Siniestro de {v['ramo'] or 'ramo sin indicar'}. "
                                f"Causa declarada: {(v['causa'] or 'sin indicar').replace('_', ' ')}."}
 
+    # --- cartas (Q11): se redactan y se aprueban, no se envían --------------------------------
+    def carta(self, solicitud_id: uuid.UUID) -> tuple[modelos.Revision, Carta] | None:
+        """El borrador que toca según la última revisión, calculado siempre igual. None si no lleva carta, si la
+        revisión ya no vale para esta versión o si el siniestro se cerró sin tramitar."""
+        r, sol = self.revision(solicitud_id), self.repo.solicitud(solicitud_id)
+        if r is None or r.decision == "devuelta" or r.version != sol.version or \
+                sol.estado in ("RECHAZADO", "CANCELADO"):
+            return None
+        if r.resultado["accion"] not in CON_CARTA:  # con heridos la acción es siempre `pasar_a_persona`
+            return None
+        x = next(e for e in self.repo.extracciones(solicitud_id) if e.id == r.extraccion_id)
+        doc = self.repo.documento(x.documento_id)
+        poliza = next((p for p in self.repo.polizas() if p.numero == r.valores["poliza_numero"]), None)
+        c = redactar(r.resultado["accion"], r.valores, aseguradora=poliza.aseguradora if poliza else None,
+                     correduria=self.repo.sesion.get(modelos.Cliente, self.repo.cliente_id).nombre, canal=doc.canal,
+                     recibido_el=doc.recibido_el)
+        return None if c is None else (r, c)
+
+    def carta_decidida(self, revision_id: uuid.UUID) -> modelos.Carta | None:
+        return self.repo.sesion.scalar(select(modelos.Carta).where(
+            modelos.Carta.cliente_id == self.repo.cliente_id, modelos.Carta.revision_id == revision_id))
+
+    def decidir_carta(self, solicitud_id: uuid.UUID, huella: str, aprobada: bool, motivo: str) -> modelos.Carta:
+        """Una persona con rol de aprobación, que no sea quien revisó los datos, da por bueno **ese** texto o lo
+        rechaza. Aprobarla no manda nada ni mueve el encargo: queda el texto, quién y por qué."""
+        repo = self.repo
+        sol = repo.solicitud(solicitud_id, bloquear=True)  # dos decisiones a la vez: una detrás de otra
+        hay = self.carta(sol.id)
+        if hay is None:
+            raise TransicionInvalida("Este siniestro no tiene ninguna carta por aprobar")
+        r, c = hay
+        comprobar_aprobador(repo.quien, (str(sol.autor_id), str(r.revisado_por)),
+                            "Quien revisó los datos no aprueba la carta")
+        exigir_motivo_decision(motivo)
+        if self.carta_decidida(r.id) is not None:
+            raise TransicionInvalida("Esta carta ya está decidida: si los datos cambian, se revisa otra vez")
+        if huella != c.huella:
+            raise AprobacionInvalida("La carta ha cambiado desde que la abriste: vuelve a leerla")
+        fila = modelos.Carta(cliente_id=repo.cliente_id, solicitud_id=sol.id, revision_id=r.id, texto=asdict(c),
+                             huella=c.huella, decision="aprobada" if aprobada else "rechazada", motivo=motivo,
+                             decidida_por=uuid.UUID(repo.quien.usuario))
+        repo.sesion.add(fila)
+        repo.sesion.flush()
+        repo.registrar("carta_decidida", f"carta:{fila.id}", None, fila.decision, motivo, solicitud=str(sol.id),
+                       tipo=c.tipo, plantilla=c.plantilla, huella=c.huella, enviada=False)
+        return fila
+
+    def cartas_por_aprobar(self) -> list[dict]:
+        """Los siniestros con un borrador sin decidir. Va aparte de `esperan_a_persona`: no frena el encargo."""
+        R, C = modelos.Revision, modelos.Carta
+        q = select(R.solicitud_id).where(R.cliente_id == self.repo.cliente_id, R.id.not_in(
+            select(C.revision_id).where(C.cliente_id == self.repo.cliente_id))).distinct()
+        salida = []
+        for sid in self.repo.sesion.scalars(q).all():
+            hay = self.carta(sid)
+            if hay is not None and self.carta_decidida(hay[0].id) is None:
+                salida.append({"tipo": "carta", "encargo_id": sid, "tarea_id": None,
+                               "motivo": f"Carta por aprobar: {hay[1].asunto}"})
+        return salida
+
+    def _ver_carta(self, solicitud_id: uuid.UUID) -> dict | None:
+        hay = self.carta(solicitud_id)
+        if hay is None:
+            return None
+        r, c = hay
+        d = self.carta_decidida(r.id)  # lo decidido se enseña como se aprobó, aunque la plantilla cambie después
+        return {**(d.texto if d else asdict(c)), "huella": d.huella if d else c.huella, "enviada": False,
+                "decision": d and {"decision": d.decision, "motivo": d.motivo, "por": str(d.decidida_por),
+                                   "creado_en": d.creado_en.isoformat()}}
+
     # --- libro de siniestros (RD 287/2021, arts. 14 y 15 c) ------------------------------------
     def anotar_en_libro(self, rev: modelos.Revision, declarado_el: date) -> modelos.LibroSiniestro:
         """Una anotación por siniestro, con número correlativo dentro de la serie (el año de la declaración). El cerrojo
@@ -323,6 +402,7 @@ class Expediente:
                                "creado_en": r.creado_en.isoformat()},
             # Lo que se va a mandar, y su huella: la misma que lleva la aprobación si es de esto.
             "parte": parte,
+            "carta": self._ver_carta(sol.id),
             "libro": a and ver_anotacion(a, self.rectificacion(a)),
             "se_puede_revisar_otra_vez": sol.estado in ESTADOS_CON_TAREAS and self.se_puede_rehacer(sol),
         }

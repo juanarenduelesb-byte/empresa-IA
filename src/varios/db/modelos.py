@@ -367,6 +367,32 @@ class Revision(Base):
     creado_en: Mapped[datetime] = _creado()
 
 
+class Carta(Base):
+    """Una carta de un siniestro que una persona aprobó o rechazó, con el texto exacto (Q11). Una por revisión. No se
+    envía: aprobarla quiere decir que se puede copiar y mandar a mano. La aplicación da de alta y lee."""
+
+    __tablename__ = "carta"
+    __table_args__ = (
+        CheckConstraint("decision IN ('aprobada', 'rechazada')", name="decision"),
+        CheckConstraint("length(btrim(motivo)) > 0", name="motivo"),
+        CheckConstraint("length(huella) = 64", name="huella"),
+        UniqueConstraint("cliente_id", "revision_id", name="uq_carta_cliente_revision"),
+        _mismo_cliente("carta", "solicitud_id", "solicitud"),
+        _mismo_cliente("carta", "revision_id", "revision"),
+        _mismo_cliente("carta", "decidida_por", "usuario"),
+    )
+    id: Mapped[uuid.UUID] = _id()
+    cliente_id: Mapped[uuid.UUID] = _cliente()
+    solicitud_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("solicitud.id", ondelete="RESTRICT"), index=True)
+    revision_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("revision.id", ondelete="RESTRICT"))
+    texto: Mapped[dict] = mapped_column(JSON)
+    huella: Mapped[str] = mapped_column(String(64))
+    decision: Mapped[str] = mapped_column(String(10))
+    motivo: Mapped[str] = mapped_column(Text)
+    decidida_por: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("usuario.id", ondelete="RESTRICT"))
+    creado_en: Mapped[datetime] = _creado()
+
+
 class Aprobacion(Base):
     """Aprobación humana (P10). Nadie se aprueba a sí mismo."""
 

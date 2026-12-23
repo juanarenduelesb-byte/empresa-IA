@@ -25,6 +25,8 @@ CUERPOS = {  # solo lo que el generador no acierta; se añade a lo generado
 CAMINO = {"tipo": {"/api/ordenes/{orden_id}/documentos/{tipo}": "presupuesto"}}
 TEXTOS = ("8264", "2027-01-12", "2027-01-12T10:00", "10:00", "2027-01", "A", "12345678Z", "28001", "a@b.es", "#aabbcc")
 DIAS = {"dia", "desde", "hasta", "fecha", "entrada", "salida"}
+# Fechas de la demo en rutas que sin ellas miran el día de hoy: la prueba no puede depender del día en que se pasa.
+CON_DIA = {"GET /api/agenda": {"dia": "2027-01-13", "vista": "semana"}, "GET /api/hoy": {"dia": "2027-01-13"}}
 CONSULTA = {"desde": "2026-11-01", "hasta": "2027-01-31", "inicio": "2027-01-14T10:00"}
 
 
@@ -94,7 +96,7 @@ class Recorrido:
             cuerpo = {**ejemplo(esquema, esquema.get("$defs", {})), **CUERPOS.get(clave, {})}
         consulta = {p.alias: CONSULTA.get(p.alias) or ejemplo(
             TypeAdapter(p.field_info.annotation).json_schema(), {}, p.alias)
-            for p in ruta.dependant.query_params if p.field_info.is_required()}
+            for p in ruta.dependant.query_params if p.field_info.is_required()} | CON_DIA.get(clave, {})
         r = self.http.request(metodo, camino, params=consulta, json=cuerpo, headers=self.sesion(rol, pantalla))
         if metodo != "GET" and r.status_code < 400:  # lo que haya cambiado se deshace: la siguiente ruta parte igual
             self.conn.rollback()

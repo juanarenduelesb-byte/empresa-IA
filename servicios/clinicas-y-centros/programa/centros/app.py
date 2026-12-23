@@ -2134,7 +2134,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                     for clave in ("telefono", "avisos", "notas", "alertas"):
                         cita.pop(clave, None)
                     cita["cliente"] = "Cita"
-        if es_limpieza(s):  # alojamientos (A1): Limpieza ve a qué hora y dónde, no quién es el huésped
+        # Alojamientos (A1): Limpieza ve a qué hora y dónde, no quién es el huésped. El mecánico, igual (T16): la agenda
+        # le daba el nombre, el teléfono y el precio (23/12).
+        if es_limpieza(s) or es_mecanico_taller(s):
             for cita in visibles:
                 for clave in ("precio_cent", "telefono", "avisos", "notas", "alertas"):
                     cita.pop(clave, None)

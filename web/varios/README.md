@@ -1,4 +1,4 @@
-# Web de Varios (en construcción)
+# Web de Esclusa para clientes (en construcción)
 
 Web nueva de la empresa: HTML, CSS y JavaScript estáticos, sin librerías. Se hace en cinco tandas (W1 a W5 de [docs/21](../../docs/21-trabajo-nocturno.md#línea-web-las-tandas-web-cogen-de-aquí-publicada-antes-de-las-0730)).
 
@@ -34,14 +34,11 @@ Web nueva de la empresa: HTML, CSS y JavaScript estáticos, sin librerías. Se h
 
 ## Fuentes
 
-Servidas desde `fuentes/`, sin cargar nada de fuera. Las dos tienen licencia libre SIL Open Font License 1.1, cuyo texto va junto a los archivos:
-
-- **Schibsted Grotesk** (variable), de `@fontsource-variable/schibsted-grotesk` 5.3.1: [OFL-schibsted-grotesk.txt](fuentes/OFL-schibsted-grotesk.txt).
-- **IBM Plex Mono** (400 y 500), de `@fontsource/ibm-plex-mono` 5.3.2: [OFL-ibm-plex-mono.txt](fuentes/OFL-ibm-plex-mono.txt).
+Servida desde `fuentes/`, sin cargar nada de fuera: **Instrument Sans** (variable), de `@fontsource-variable/instrument-sans` 5.3.1, con licencia SIL Open Font License 1.1 ([OFL-instrument-sans.txt](fuentes/OFL-instrument-sans.txt)).
 
 ## Antes de publicar
 
-El nombre es provisional (M-002), el aviso legal depende de la forma jurídica (M-003) y los textos los aprueban los socios. Los ejemplos llevan datos inventados y lo dicen.
+La marca es Esclusa (D-059), pero falta decidir dónde se publica y quién es el titular; el aviso legal depende de la forma jurídica (M-003) y los textos los aprueban los socios. Los ejemplos llevan datos inventados y lo dicen.
 
 ## Verla en local
 
@@ -56,5 +53,5 @@ Sigue la preferencia del sistema. El selector del pie (Sistema, Claro, Oscuro) p
 El nombre está en `js/sitio.js` (`const MARCA`) y escrito en el HTML para que se lea sin JavaScript. Para cambiarlo en todo, con el nombre nuevo en minúscula y en mayúscula inicial:
 
 ```bash
-sed -i 's/>varios</>nuevo</g; s/| Varios</| Nuevo</g; s/const MARCA = "Varios"/const MARCA = "Nuevo"/' web/varios/*.html web/varios/js/sitio.js
+sed -i 's/>esclusa</>nuevo</g; s/| Esclusa</| Nuevo</g; s/const MARCA = "Esclusa"/const MARCA = "Nuevo"/' web/varios/*.html web/varios/js/sitio.js
 ```

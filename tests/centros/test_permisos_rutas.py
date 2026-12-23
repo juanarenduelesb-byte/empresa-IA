@@ -129,8 +129,9 @@ CON_NOMBRES = {
                # Lo que firmó el cliente: cerrarlo pide cambiar pruebas de T3, T4 y T5 («Pendiente» de docs/21).
                "/api/ordenes/{orden_id}/recepcion/documento", "/api/ordenes/{orden_id}/entrega/documento",
                "/api/ordenes/{orden_id}/documentos/{tipo}"},
-    # El jefe de obra ve en sus obras el cliente, el teléfono y la dirección: los necesita para ir (R1).
-    "reformas": {"/api/hoy", "/api/obras", "/api/obras/{obra_id}", "/api/obras/{obra_id}/partes",
+    # El jefe de obra ve en sus obras el cliente, el teléfono y la dirección: los necesita para ir (R1). En la agenda,
+    # solo en sus visitas; las de los demás salen sin nombre ni teléfono (R11, `test_reformas_r11.py`).
+    "reformas": {"/api/hoy", "/api/agenda", "/api/obras", "/api/obras/{obra_id}", "/api/obras/{obra_id}/partes",
                  "/api/partes-obra/{parte_id}"},
     "alojamientos": set(),
 }

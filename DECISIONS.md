@@ -26,7 +26,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Decisión: el proyecto pasa a llamarse "Varios" de forma provisional. Sustituye a ExcluSa / Esclusa / Cauce.
 - Motivo: decisión de los socios.
 - Impacto: web `site/`, documentos nuevos y la habilidad de marca anterior (hay que adaptarla o retirarla). Identidad visual: burdeos, turquesa y champán; tipografía Instrument Sans.
-- Estado: provisional.
+- Estado: provisional. **Sustituida por D-059 el 23/12/2026.**
 
 ## D-008 — Repositorio como memoria oficial y web visual
 - Fecha: 2026-11-17
@@ -474,6 +474,23 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Riesgo: (6) obliga a dos personas en cada correduría; (4) obliga al tramitador a volver al canal original cuando hay heridos. Falta decidir qué proceso lanza el ejecutor para todos los clientes.
 - Estado: propuesta (la aprueba un socio).
 
+## D-059 — empresa-IA es la parte de servicios de Esclusa y su oficina oficial
+- Fecha: 2026-12-23
+- Decisión: la marca es **Esclusa** y tiene tres partes: aprender, los proyectos de Juan y los **servicios**. La parte de servicios **es** lo que se construye en este repositorio: los servicios, los programas, el proceso de referencia y los agentes. Esta es la **oficina oficial de Esclusa**; empresa-IA queda como nombre interno del repositorio. «Varios» deja de usarse como nombre (sustituye a D-007 y cierra M-002). Todo lo que se vea lleva el diseño real de esclusa.eu; los valores están en `docs/40-esclusa-y-empresa-ia.md`. **esclusa.eu sigue funcionando como hasta ahora:** no se cambia desde aquí.
+- Lo que no cambia de nombre: el paquete de código `src/varios`, las variables `VARIOS_*`, la carpeta `web/varios` y el espacio de cliente «Varios» de la semilla. No los ve nadie de fuera y cambiarlos rompería migraciones, pruebas y configuración sin ganar nada. Los registros, informes y decisiones anteriores se quedan como se escribieron.
+- Motivo: una sola marca; Esclusa ya tiene dominio, web, diseño y público.
+- Alternativas descartadas: seguir con «Varios» (dos marcas para lo mismo, M-002); un nombre nuevo (empezar de cero).
+- Riesgos sin resolver, para los socios: (1) el dominio y las páginas legales de esclusa.eu están a nombre de Juan como persona física: si Esclusa es también el negocio de los dos, hay que escribir de quién es la marca y qué pasa si uno se va. (2) La web dice hoy que no se ofrecen servicios (decisión de Juan del 25/11): hay que elegir cómo se enseña el negocio antes de vender. (3) No consta una búsqueda de anterioridades de «Esclusa» en la OEPM ni en la EUIPO.
+- Estado: aprobada por Juan el 23/12/2026 en el chat («hablándolo con mi socio, empresa-IA va a ser parte de esclusa.eu»; «tiene que ser todo esto que estamos montando […], que esta sea la oficina oficial de Esclusa»).
+
+## D-060 — La oficina se ve como un edificio abierto con los 34 agentes, y sus secciones son páginas
+- Fecha: 23/12/2026
+- Decisión: la oficina se abre en el edificio 3D (`oficina/viva.js`), con una planta por departamento y los 34 agentes a la vista, incluidos los 12 en reserva o fusionados (D-026), que siguen sin recibir trabajo. Las conversaciones se etiquetan como «En directo», «Repetición» o «Ejemplo, según su ficha». Las secciones dejan de ser ventanas y pasan a página completa con barra lateral. Sustituye la vista de D-034.
+- Motivo: Juan la pidió «súper moderna, realista», con todos los agentes y viendo cómo hablan entre ellos; y el tablero de Encargos montaba unas columnas sobre otras.
+- Caras y nombres: cada agente tiene un nombre y un retrato realista hechos con IA (Picsart, modelo Nano Banana Pro). No son personas reales, salvo el CEO digital, que lleva la cara y el nombre de Juan porque él lo pidió y dio la foto; su tarjeta y su saludo dicen que es su versión en IA. La página de Agentes lo dice (Reglamento de IA, art. 50). El puesto sigue siendo lo que usa el CEO para repartir.
+- Impacto: `oficina/index.html`, `oficina.css`, `viva.js`, `caras.webp`, `retratos/`. Sin librerías nuevas.
+- Estado: pedida por Juan el 23/12/2026 en el chat; pendiente de que dé por bueno el resultado.
+
 ## Decisiones pendientes (con fecha límite)
 | Decisión | Quién | Antes de |
 |---|---|---|
@@ -486,3 +503,10 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 | Alojamiento de la demo y región de datos | Juan | 05/02/2027 |
 | Nicho comercial para salir a vender | Los dos | 12/02/2027 |
 | Proveedor de identidad para producción | Juan | Antes de L2 |
+
+## D-061 — La oficina enseña también lo que se hace en los chats y en las tareas programadas
+- Fecha: 23/12/2026
+- Decisión: todo trabajo de Esclusa que Claude haga fuera de la oficina se apunta en su base de datos con el origen a la vista («Desde un chat con Claude» o «Tarea programada»), por pasos y con su resultado, como dice `docs/41-oficina-al-dia.md`. La página lo enseña y nunca lo ejecuta.
+- Motivo: Juan pidió que las tareas de los chats, las programadas y las nocturnas se vean ahí y estén siempre al día.
+- Riesgo: depende de que cada sesión lo apunte; si una se corta, la tarjeta se queda «Sin noticias desde…». La oficina tiene invitados de fuera: por eso las reglas de qué no se escribe.
+- Estado: pedida por Juan el 23/12/2026 en el chat; pendiente de que dé por bueno el resultado.

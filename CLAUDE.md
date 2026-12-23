@@ -1,6 +1,6 @@
-# Varios · empresa-ia
+# Esclusa · empresa-IA
 
-Repositorio maestro de Varios (nombre provisional), consultora de IA para empresas medianas y reguladas. Socios: Juan (producto y construcción) y Álvaro (clientes y relación); reparto pendiente de confirmar.
+Oficina oficial de **Esclusa** (esclusa.eu, D-059): la parte de servicios, con sus programas y sus agentes. Es una consultora de IA para empresas medianas y reguladas. Socios: Juan (producto y construcción) y Álvaro (clientes y relación); reparto pendiente de confirmar.
 
 Contiene visión, arquitectura, procesos, decisiones, el plan de 12 semanas y una web visual en `site/`. Todavía no contiene código del sistema.
 
@@ -26,6 +26,8 @@ Puertas: G0–G6 = cliente; L0–L4 = técnicas. No confundirlas.
 - El cliente (tenant) se obtiene de la identidad autenticada, nunca de un dato que envía el usuario.
 - Cualquier acción externa, financiera, legal o contractual requiere aprobación humana.
 - Antes de añadir una tecnología nueva, justificar por qué en DECISIONS.md.
+- Marca (D-059): lo que se vea se llama Esclusa y usa los colores, la letra y el símbolo de `docs/40-esclusa-y-empresa-ia.md`. «Varios» solo queda en nombres internos del código y en documentos históricos. La web esclusa.eu no se cambia desde este repositorio.
+- Oficina al día (D-061): al empezar, avanzar y acabar un trabajo de Esclusa, apúntalo en la oficina como dice `docs/41-oficina-al-dia.md`.
 - Si cambias algo de `docs/`, revisa si la web de `site/` dice lo mismo.
 - Los diagramas se editan solo en `tools/atlas_data.py` y se regeneran con `python3 tools/gen.py site/js/atlas-data.js docs/atlas`.
 - Si cambias documentos, regenera el cerebro de la oficina con `python3 tools/brain_build.py oficina/brain.json`.

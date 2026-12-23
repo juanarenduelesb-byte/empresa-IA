@@ -1,4 +1,6 @@
-# Marca de la web de Varios (W1)
+# Marca de la web de clientes (W1)
+
+> **Desde el 23/12/2026 (D-059)** la marca es Esclusa. Nombre, letra, colores y logotipo son los de [docs/40](../../docs/40-esclusa-y-empresa-ia.md) y sustituyen a los de §3, §4 y §8. Siguen valiendo la retícula, el movimiento, las reglas de texto y las tres marcas de quién actúa, que ya no son el logotipo.
 
 **Estado:** propuesta de la tanda web del 09/12/2026 (W1 de [docs/21](../../docs/21-trabajo-nocturno.md#línea-web-las-tandas-web-cogen-de-aquí-publicada-antes-de-las-0730)). La aprueban los socios. El nombre «Varios» es provisional (M-002) y se cambia en un solo sitio (ver §8).
 
@@ -43,8 +45,8 @@ Prueba de plantilla: si se cambia «Varios» por el nombre de otra consultora, e
 
 | Uso | Familia | Por qué | Licencia y archivos |
 |---|---|---|---|
-| Todo el texto, titulares incluidos | **Schibsted Grotesk** (variable, usamos 400, 500 y 600) | Nació como letra de periódico para el grupo de medios Schibsted: hecha para leer mucho y rápido, con un punto humano en la «g», la «y» y la «a» que la separa de las grotescas de siempre. Se ve seria sin ser fría, que es el carácter de §2. No está en la lista de Juan (Inter, Instrument Sans, Space Grotesk) ni es la de cualquier consultora | SIL Open Font License 1.1 ([OFL-schibsted-grotesk.txt](fuentes/OFL-schibsted-grotesk.txt)); proyecto en github.com/schibsted/schibsted-grotesk según su propia licencia. Archivos: `fuentes/schibsted-grotesk-latin-wght-normal.woff2` (latín básico y Latin-1, que cubre todo el español) y `…-latin-ext-…` para nombres con otras letras |
-| Cifras, fechas, duraciones, etiquetas del expediente y las tres marcas | **IBM Plex Mono** (400 y 500) | Es la letra de los formularios y los registros: el expediente se lee como un documento de verdad. Cifras de ancho fijo. Continuidad con el prototipo del 27/11 ([docs/26](../../docs/26-web-clientes.md#prototipo-visual-27112026)) | SIL Open Font License 1.1 ([OFL-ibm-plex-mono.txt](fuentes/OFL-ibm-plex-mono.txt)). Archivos: `fuentes/ibm-plex-mono-latin(-ext)-400|500-normal.woff2` |
+| Todo el texto, titulares incluidos | **Schibsted Grotesk** (variable, usamos 400, 500 y 600) | Nació como letra de periódico para el grupo de medios Schibsted: hecha para leer mucho y rápido, con un punto humano en la «g», la «y» y la «a» que la separa de las grotescas de siempre. Se ve seria sin ser fría, que es el carácter de §2. No está en la lista de Juan (Inter, Instrument Sans, Space Grotesk) ni es la de cualquier consultora | SIL Open Font License 1.1 (OFL-schibsted-grotesk.txt); proyecto en github.com/schibsted/schibsted-grotesk según su propia licencia. Archivos: `fuentes/schibsted-grotesk-latin-wght-normal.woff2` (latín básico y Latin-1, que cubre todo el español) y `…-latin-ext-…` para nombres con otras letras |
+| Cifras, fechas, duraciones, etiquetas del expediente y las tres marcas | **IBM Plex Mono** (400 y 500) | Es la letra de los formularios y los registros: el expediente se lee como un documento de verdad. Cifras de ancho fijo. Continuidad con el prototipo del 27/11 ([docs/26](../../docs/26-web-clientes.md#prototipo-visual-27112026)) | SIL Open Font License 1.1 (OFL-ibm-plex-mono.txt). Archivos: `fuentes/ibm-plex-mono-latin(-ext)-400|500-normal.woff2` |
 
 Las dos se sacan del registro de npm (paquetes `@fontsource-variable/schibsted-grotesk` 5.3.1 y `@fontsource/ibm-plex-mono` 5.3.2) y se sirven desde `web/varios/fuentes/` (156 KB en total). Nada se carga de fuera. `font-display: swap` y la de texto precargada en la portada.
 

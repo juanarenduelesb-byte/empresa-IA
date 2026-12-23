@@ -1,6 +1,6 @@
 # Oficina de agentes de Varios
 
-Artefacto de Claude "Varios · Oficina de agentes". Archivos: `index.html`, `entregables.js`, `api.js` (adaptador con la API), `siniestros.js` (bandeja de siniestros), `brain.json`, `office.js` y `oficina3d.js` (vista 3D) y `vendor/` (librerías; ver [LICENCIAS](vendor/LICENCIAS.md), D-015 y D-016).
+Artefacto de Claude "Varios · Oficina de agentes". Archivos: `index.html`, `entregables.js`, `api.js` (adaptador con la API), `siniestros.js` (bandeja de siniestros), `brain.json`, `oficina.css` (piel), `viva.js` (3D), `caras.webp` y `retratos/` (caras de los agentes) y `vendor/` (librerías; ver [LICENCIAS](vendor/LICENCIAS.md), D-015 y D-016).
 
 Es una planta isométrica con siete departamentos y 34 agentes alrededor del cerebro. El séptimo departamento es **Sectores**: seis expertos (seguros, sanidad privada, asesorías y despachos, servicios financieros no bancarios, industria y logística). La priorización está en `knowledge/sectores/priorizacion.md`.
 
@@ -11,19 +11,19 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
 
 - **Siniestros (Q7, [docs/39](../docs/39-proceso-referencia.md)):** con la API, bandeja del tramitador para el proceso de referencia (`siniestros.js`): mensaje, hechos, reglas, revisión, aprobación, libro y parada. IA y aseguradora simuladas.
 
-- **Secciones (F1, [docs/25](../docs/25-portal-interno.md)):** barra siempre visible con Inicio, Encargos, Proyectos, Clientes, Cerebro, Calendario y Agentes; las acciones (Nuevo proyecto, Decisiones, Reunión) van aparte. La oficina se abre en **Inicio**: lo que espera tu OK y las preguntas de los agentes, rutinas pendientes, lo que está en curso, lo próximo y las decisiones con fecha. **Clientes** agrupa los proyectos por cliente. La planta 2D/3D es la sección Agentes.
+- **Secciones (F1, [docs/25](../docs/25-portal-interno.md)):** barra siempre visible con Inicio, Encargos, Proyectos, Clientes, Cerebro, Calendario y Agentes; las acciones (Nuevo proyecto, Decisiones, Reunión) van aparte. La oficina se abre en **Oficina** (el edificio); **Inicio** reúne lo que espera tu OK y las preguntas de los agentes, rutinas pendientes, lo que está en curso, lo próximo y las decisiones con fecha. **Clientes** agrupa los proyectos por cliente. La planta 2D/3D es la sección Agentes.
 
 - **Fichas completas de los 34 agentes** (`agentes.json`, generado desde `tools/org_data/agentes.py`): misión, nivel, responsabilidades, entregables, cómo trabaja, reglas del puesto y de la oficina, habilidades con sus pasos, criterio senior, errores que evita, cómo se mide, con quién trabaja y límites. Se ven en la pestaña Ficha de cada agente y entran en su contexto en cada encargo. Fichas legibles en `knowledge/agentes/` y habilidades en `claude/habilidades/`.
 - **Caso de práctica Atalaya** (`casos/atalaya.json`): diagnóstico completo de la apertura de siniestros en una correduría ficticia, 13 encargos para 12 agentes en 4 fases. Se carga desde Proyectos y se lanza entero con «Lanzar todo el plan»: cada encargo empieza cuando terminan los que necesita, cada agente hace uno a la vez y trabajan hasta 4 en paralelo. Detalle en `precedents/projects/caso-correduria-atalaya/`.
 - **Todo acaba en GitHub (D-017):** cada noche se vuelca lo nuevo (encargos, conversaciones, chats, memoria, reglas y habilidades enseñadas) a `oficina/registro/` y `precedents/oficina/`, y se publica el cerebro nuevo. GitHub Actions comprueba, regenera y avisa sin IA. Instrucciones en `registro/VOLCADO.md`.
 
-- **Vista Edificio (botón 3D/2D, D-034):** `edificio.js` dibuja la oficina como un edificio de siete plantas, una por departamento, con los estados reales:
-  - una planta sin trabajo se apaga; con trabajo, se enciende; si algo espera tu OK, su línea exterior parpadea en ámbar y quien espera lleva una luz ámbar encima;
-  - pasa el ratón por una planta (o por la lista «Plantas») para ver cuántos trabajan, esperan y están libres; clic para entrar: la cámara atraviesa el cristal y se queda dentro;
-  - dentro, clic en una persona o en su nombre abre su ficha y su tarea actual; ↑ y ↓ cambian de planta y Esc vuelve al edificio;
-  - el cielo, el sol y las luces siguen la hora real de Madrid (de día el cristal refleja el cielo; de noche se ven las plantas encendidas);
-  - personas de Quaternius y muebles de Poly Haven (CC0, `assets/`); si no están, figuras dibujadas por código;
-  - la calidad baja sola si el ordenador no llega a 30 fotogramas por segundo.
+- **Oficina en 3D (D-060):** `viva.js`, un motor con dos vistas. Sustituye a `edificio.js` y `oficina3d.js`, que se quedan en el repositorio pero ya no se cargan.
+  - **Edificio** (la que se abre): forjados curvos con terrazas, muro cortina de cristal y una planta por departamento, más el Cerebro (un libro por documento) y la planta baja con «Tu mesa». Clic en una planta: el cristal se abre y la cámara entra. **Desde arriba:** todos en un piso. **Plano:** el dibujo 2D, que también es el respaldo sin WebGL 2.
+  - Los 34 agentes están en su puesto. Se levantan, cogen el ascensor, van al archivo y hablan con otros. Si algo espera tu OK, el agente baja a tu mesa con la carpeta.
+  - Lo que dicen no se inventa y siempre va etiquetado: **En directo** (lo que pasa ahora; tiene prioridad y para los ejemplos), **Repetición** (conversaciones guardadas en `convs`, con su fecha) y **Ejemplo** (el motivo que pone la ficha en «con quién trabaja»). El botón «Ejemplos» los apaga.
+  - De día o de noche según el tema. Si el equipo va justo, baja solo la calidad. Con movimiento reducido nadie camina.
+- **Piel y secciones (D-060):** `oficina.css` va después de los estilos de `index.html`: barra lateral, secciones a página completa, Encargos (tablero de cinco columnas y lista), Agenda (mes y semana), Agentes, Inicio y Cerebro por carpetas. `retratos/<id>.webp` (640 px) y `caras.webp` (tira de 6×6 en el orden de `A`, para los tamaños pequeños) son retratos de personas inventadas, hechos con IA (el del CEO digital es Juan, con su foto y a petición suya); los nombres están en `GENTE`. Si cambian los agentes o su orden, hay que rehacer la tira. El aspecto de las figuras 3D está en `LOOK` (`viva.js`), a juego con cada retrato.
+- **Trabajo de fuera (D-061):** las tareas con `ext` las escribe Claude desde un chat o una tarea programada; ver [docs/41](../docs/41-oficina-al-dia.md). Se enseñan y no se ejecutan (`extVivo`, `extNota`, `extConvs`).
 - **Planta anterior (`oficina3d.js`):** sigue disponible guardando `varios-3d = planta` en el almacenamiento del navegador; ahí están los paseos y conversaciones entre agentes, que aún no tiene el edificio.
 - **Vista 3D clásica (detalle):**
   - la escena es `office.js` tal cual (Three.js r170), con un puesto fijo por agente; `oficina3d.js` pone los datos reales encima;

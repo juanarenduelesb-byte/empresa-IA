@@ -3,65 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Varios · Panel de control</title>
-<meta name="claude:search" content="Panel de control de Varios, una consultora de IA: inicio con lo pendiente, la oficina de agentes con su estado, un calendario de noches de trabajo e hitos, los archivos del repositorio, estadísticas y un chat con IA para pedir cosas. Parecido a un cuadro de mandos o centro de operaciones, con barra lateral y tarjetas.">
+<title>Esclusa · Panel de control</title>
+<meta name="claude:search" content="Panel de control de Esclusa, una consultora de IA: inicio con lo pendiente, la oficina de agentes con su estado, un calendario de noches de trabajo e hitos, los archivos del repositorio, estadísticas y un chat con IA para pedir cosas. Parecido a un cuadro de mandos o centro de operaciones, con barra lateral y tarjetas.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F5F3EE,#11120F);--card:light-dark(#FFFFFF,#1B1C18);--soft:light-dark(#ECE9E2,#25261F);--ink:light-dark(#1A1915,#EDEBE5);--mut:light-dark(#625E55,#A8A498);--line:light-dark(#DAD5CB,#34352D);--a:light-dark(#1D5A45,#6FC2A0);--as:light-dark(#DCE8E1,#1C3A2E);--x:light-dark(#8A5A12,#E7B866);--xs:light-dark(#F4E8D2,#3A2E17);--r:light-dark(#9B2C2C,#F08A82);--rs:light-dark(#F6DEDA,#3E1F1C);--deep:#16201B;--f:'Schibsted Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;--m:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+:root{color-scheme:light dark;--bg:light-dark(#EDF2F3,#06090A);--card:light-dark(#FAFCFC,#11181A);--soft:light-dark(#E1E9EA,#192225);--ink:light-dark(#0C1416,#EDF3F4);--mut:light-dark(#56646A,#93A2A7);--line:light-dark(#D8E0E2,#242E31);--a:light-dark(#0A6B76,#5ED3C8);--as:light-dark(#DCECEE,#0F2E30);--g:light-dark(#166B3B,#58D68D);--gs:light-dark(#DFEFE5,#10281A);--x:light-dark(#7E520D,#F2C35B);--xs:light-dark(#F3E9D6,#33290F);--r:light-dark(#B83232,#F57A7A);--rs:light-dark(#F6E1E1,#351A1C);--deep:light-dark(#063A42,#0A2C31);--deep2:light-dark(#0F5059,#0E3E45);--f:'Instrument Sans',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;--m:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);overflow-x:clip}
-h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,3.6vw,46px);line-height:1.05;letter-spacing:-.03em;font-weight:700}h2{font-size:22px;letter-spacing:-.02em;font-weight:700;line-height:1.2}h3{font-size:16px;font-weight:600;line-height:1.3}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4.2vw,54px);line-height:1.02;letter-spacing:-.045em;font-weight:600;text-wrap:balance}h2{font-size:23px;letter-spacing:-.03em;font-weight:600;line-height:1.2}h3{font-size:16px;font-weight:600;line-height:1.3}
 a{color:inherit}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--a);outline-offset:2px}
-pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:var(--m);font-size:.9em}html{scroll-padding-top:72px}
-.mut{color:var(--mut)}.mono{font-family:var(--m)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:var(--m);font-size:.9em}html{scroll-padding-top:72px;overflow-x:clip}
+.mut{color:var(--mut)}.mono{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
 .app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
-.side{background:var(--deep);color:#E9E7E0;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
-.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 22px;font-weight:800;font-size:19px;letter-spacing:-.02em}
-.brand i{width:28px;height:28px;border-radius:8px;background:#6FC2A0;display:grid;place-items:center;color:#16201B;font-style:normal;font-size:15px}
-.nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;text-decoration:none;color:#C9C6BC;font-weight:500;min-height:44px}
+.side{background:var(--deep);color:#EDF6F5;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:8px;padding:4px 10px 0;font-weight:700;font-size:22px;letter-spacing:-.03em;color:#fff}.brand svg{width:28px;height:28px}.brand+small{display:block;padding:0 10px 22px 46px;font-size:13.5px;color:#C6DCDC;margin-top:-4px}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;text-decoration:none;color:#C6DCDC;font-weight:500;min-height:44px}
 .nav a svg{width:19px;height:19px;flex:none}
-.nav a:hover{background:#ffffff12;color:#fff}.nav a[aria-current=page]{background:#6FC2A0;color:#11201A;font-weight:650}
-.side .pie{margin-top:auto;font-size:12.5px;color:#9C998E;padding:10px;line-height:1.5}
+.nav a:hover{background:#ffffff12;color:#fff}.nav a[aria-current=page]{background:#8FE6DC;color:#063A42;font-weight:650}
+.side .pie{margin-top:auto;font-size:12.5px;color:#A9C6C8;padding:10px;line-height:1.5}
 .main{padding:28px clamp(16px,3.4vw,44px) 80px;max-width:1320px;width:100%}
 .view{display:none;flex-direction:column;gap:22px}.view.on{display:flex}
 .head{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;flex-wrap:wrap}
 .head p{max-width:70ch;margin-top:8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px}
 .grid{display:grid;gap:16px}
 .g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;padding:4px 10px;border-radius:99px;white-space:nowrap}
 .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-.ok{background:var(--as);color:var(--a)}.wip{background:var(--xs);color:var(--x)}.no{background:var(--soft);color:var(--mut)}.bad{background:var(--rs);color:var(--r)}
-.btn{text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;background:var(--a);color:#fff;font-weight:600}
-:root .btn{color:light-dark(#fff,#0F1F18)}
+.ok{background:var(--gs);color:var(--g)}.wip{background:var(--xs);color:var(--x)}.no{background:var(--soft);color:var(--mut)}.bad{background:var(--rs);color:var(--r)}
+.btn{text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:99px;background:var(--a);color:#fff;font-weight:600}
+:root .btn{color:light-dark(#fff,#03201D)}
 .btn.sec{background:var(--soft);color:var(--ink)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chip{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14.5px}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 input[type=search],textarea{font:16px var(--f);width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .tabsm{display:none}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}.tabsm{display:flex;overflow-x:auto;position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--deep);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));justify-content:space-around}.tabsm a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#C9C6BC;text-decoration:none;padding:6px 4px;min-width:52px;border-radius:10px}.tabsm a svg{width:20px;height:20px}.tabsm a[aria-current=page]{color:#6FC2A0}.main{padding-bottom:110px}}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}.tabsm{display:flex;overflow-x:auto;position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--deep);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));justify-content:flex-start;scrollbar-width:none}.tabsm a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#C6DCDC;text-decoration:none;padding:6px 4px;flex:0 0 auto;min-width:66px;border-radius:10px}.tabsm a svg{width:20px;height:20px}.tabsm a[aria-current=page]{color:#8FE6DC}.main{padding-bottom:110px}}
 </style>
 <div class="app">
 <aside class="side" aria-label="Secciones">
- <div class="brand"><i>V</i>Varios</div>
+ <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M3 7c3 0 3 3 6 3s3-3 6-3 3 3 6 3" stroke="#5ED3C8"/><path d="M3 14c3 0 3 3 6 3s3-3 6-3 3 3 6 3" stroke="#fff" stroke-opacity=".7"/></svg>esclusa</div><small>servicios y oficina</small>
  <nav class="nav" id="nav"></nav>
  <div class="pie" id="pie">Cargando datos…</div>
 </aside>
 <main class="main">
 
 <style>
-.hero{background:var(--deep);color:#EDEBE5;border-radius:22px;padding:clamp(22px,3vw,34px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center}
-.hero h1{color:#fff}.hero .mut{color:#B9B6AB}
+.hero{background:var(--deep);color:#EDF6F5;border-radius:30px;padding:clamp(22px,3vw,34px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero h1{color:#fff}.hero .mut{color:#C6DCDC}
 .hero .k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.kf{background:#ffffff0d;border:1px solid #ffffff1a;border-radius:14px;padding:14px 16px}
-.kf b{display:block;font-size:34px;letter-spacing:-.04em;line-height:1.05;font-weight:700}.kf span{font-size:13.5px;color:#B9B6AB}
-.kf.red b{color:#F08A82}
+.kf{background:var(--deep2);border-radius:14px;padding:14px 16px}
+.kf b{display:block;font-size:34px;letter-spacing:-.04em;line-height:1.05;font-weight:700}.kf span{font-size:13.5px;color:#C6DCDC}
+.kf.red b{color:#FFB3AC}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.rk{grid-template-columns:minmax(0,1fr);gap:4px}}
 .todo li{list-style:none;display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .todo{padding:0;margin:8px 0 0}.todo li:first-child{border-top:0}
@@ -74,7 +73,7 @@ input[type=search],textarea{font:16px var(--f);width:100%;padding:12px 14px;bord
 <section class="view" id="inicio" aria-labelledby="t-inicio">
  <div class="hero">
   <div><p class="mut" id="hoy"></p><h1 id="t-inicio" style="margin-top:6px">Cargando…</h1><p class="mut" id="sub" style="margin-top:12px;max-width:60ch"></p>
-   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px"><a class="btn" href="#ia" style="background:#6FC2A0;color:#11201A">Pedir algo a la IA</a><a class="btn sec" href="#empresa" style="background:#ffffff14;color:#fff">Cómo está la empresa</a><a class="btn sec" href="#oficina" style="background:#ffffff14;color:#fff">Ver la oficina</a></div></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px"><a class="btn" href="#ia" style="background:#8FE6DC;color:#063A42">Pedir algo a la IA</a><a class="btn sec" href="#empresa" style="background:#ffffff14;color:#fff">Cómo está la empresa</a><a class="btn sec" href="#oficina" style="background:#ffffff14;color:#fff">Ver la oficina</a></div></div>
   <div class="k" id="kpis"></div>
  </div>
  <div class="grid g2">
@@ -105,11 +104,11 @@ details.card summary::after{content:"+";color:var(--mut)}details.card[open] summ
 .flist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;font-size:15px}.flist li{display:flex;gap:10px}.flist li>span:first-child{flex:none;width:16px;padding-top:5px}
 </style>
 <section class="view" id="empresa" aria-labelledby="t-emp">
- <div class="head"><div><p class="mut" id="emp-f"></p><h1 id="t-emp">Cómo está la empresa</h1><p class="mut">Qué es Varios, qué hay montado y cómo está conectado. Cada punto dice si es un hecho del repositorio, una hipótesis o una propuesta. Los precios en euros son del competidor: Varios aún no tiene precios propios.</p></div>
+ <div class="head"><div><p class="mut" id="emp-f"></p><h1 id="t-emp">Cómo está la empresa</h1><p class="mut">Esclusa tiene tres partes: aprender, los proyectos de Juan y los servicios. Esta es la oficina de los servicios: qué hay montado y cómo está conectado. Cada punto dice si es un hecho del repositorio, una hipótesis o una propuesta. Los precios en euros son del competidor: Esclusa aún no tiene precios propios.</p></div>
   <div class="chips"><button class="btn" id="dl-pdf" hidden>Descargar el informe (PDF)</button><a class="btn sec" href="#ia" id="emp-ia">Preguntar a la IA</a></div></div>
  <div class="seg" role="group" aria-label="Forma de verlo" style="align-self:flex-start"><button data-ev="sen" aria-pressed="true">Para entenderlo</button><button data-ev="tec" aria-pressed="false">Por dentro (técnico)</button></div>
  <div class="mv on" id="ev-sen">
- <div class="card"><h2>Cómo funciona Varios, en cinco pasos</h2><ol class="pasos" id="emp-pasos"></ol><p class="note" id="emp-nunca" style="margin-top:12px"></p></div>
+ <div class="card"><h2>Cómo funciona Esclusa, en cinco pasos</h2><ol class="pasos" id="emp-pasos"></ol><p class="note" id="emp-nunca" style="margin-top:12px"></p></div>
  <div class="hero" style="grid-template-columns:minmax(0,1fr)"><div class="k" id="emp-k" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div></div>
  <div><h2>En cinco líneas</h2><div class="cinco" id="emp-5"></div></div>
  <div><div class="head"><h2>Qué hace cada herramienta</h2><div class="chips" id="emp-fil"></div></div><p class="mut" style="margin:6px 0 12px">Barra y puntos: verde hecho, ámbar a medias, gris o rojo sin hacer. Toca una para ver todas sus funciones.</p><div class="progs" id="emp-p"></div></div>
@@ -541,11 +540,11 @@ function inicio(){
  const ult=D.actividad.commits[0]?.fecha||'';const dias=Math.floor((hoy-new Date(ult))/864e5);
  const tareas=D.noche.lineas.flatMap(l=>l.tareas),abiertas=tareas.filter(t=>t.estado!=='hecha'&&t.codigo!=='R');
  $('#hoy').textContent=hoy.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
- $('#t-inicio').textContent=dias>=1?`Los agentes llevan ${dias} ${dias===1?'día':'días'} sin trabajar: no hay nada programado.`:'Los agentes han trabajado hoy.';
+ $('#t-inicio').textContent=abiertas.length?`Hay ${abiertas.length} ${abiertas.length===1?'tarea preparada':'tareas preparadas'} para la próxima noche.`:dias>=1?`Los agentes llevan ${dias} ${dias===1?'día':'días'} sin trabajar: no hay nada programado.`:'Los agentes han trabajado hoy.';
  $('#sub').textContent=`Último trabajo: ${fd(ult)} a las ${ult.slice(11,16)}. ${act} puestos en servicio, ${ret} en retoque. Cero clientes: nada de lo hecho se ha contrastado todavía con una empresa real.`;
  $('#kpis').innerHTML=[[act,'puestos en servicio'],[inf?.pruebas?fmt(inf.pruebas):'—','pruebas que pasan'],[pend.length,'cosas te esperan'],[0,'clientes','red']].map(([b,s,c])=>`<div class="kf ${c||''}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
  const ret5=o.filter(a=>a.situacion==='en retoque');
- const items=[...(ret5.length?[{que:`Decidir qué hacer con ${ret5.length} puestos en retoque: ${ret5.map(a=>a.nombre).join(', ')}`,hacer:'No pasaron su examen simple. Retocarlos y repetir, o dejarlos fuera hasta que haya un cliente que los necesite.'}]:[]),{que:'Hablar con clientes reales y apuntar lo que digan',hacer:'Ninguna conversación registrada. Es lo único que no puede hacer ningún agente.'},...pend];
+ const items=[...(ret5.length?[{que:`Decidir qué hacer con ${ret5.length} ${ret5.length===1?'puesto':'puestos'} en retoque: ${ret5.map(a=>a.nombre).join(', ')}`,hacer:'No pasaron su examen simple. Retocarlos y repetir, o dejarlos fuera hasta que haya un cliente que los necesite.'}]:[]),{que:'Hablar con clientes reales y apuntar lo que digan',hacer:'Ninguna conversación registrada. Es lo único que no puede hacer ningún agente.'},...pend];
  $('#n-pend').textContent=items.length+' cosas';
  $('#pend').innerHTML=items.slice(0,8).map((p,i)=>`<li><span class="n">${i+1}</span><div>${esc(p.que)}<small>${esc(p.hacer).slice(0,220)}${p.hacer?.length>220?'…':''}</small></div></li>`).join('')+(items.length>8?`<li><span class="n">+</span><div class="mut">Y ${items.length-8} más en el plan nocturno (docs/21, «Pendiente de tu aprobación»).</div></li>`:'');
  $('#n-noche').textContent=abiertas.length?abiertas.length+' tareas':'Nada programado';
@@ -602,7 +601,7 @@ function calendario(){
  $('#cal').innerHTML=h;
  const prox=Object.entries(ev).filter(([k])=>k>=iso(hoy)).sort().flatMap(([k,es])=>es.map(e=>[k,e]));
  $('#agenda').innerHTML=(prox.length?prox:[]).slice(0,10).map(([k,e])=>`<li><b class="mono">${esc(fd(k))}</b><span>${esc(e.t)}</span></li>`).join('')||'<li><span></span><span class="mut">Nada programado.</span></li>';
- if(!D.calendario.length)$('#agenda').insertAdjacentHTML('afterbegin',`<li><b class="mono">${esc(fd(iso(hoy)))}</b><span class="mut">No hay ninguna tarea nocturna programada para Varios.</span></li>`);
+ if(!D.calendario.length)$('#agenda').insertAdjacentHTML('afterbegin',`<li><b class="mono">${esc(fd(iso(hoy)))}</b><span class="mut">No hay ninguna tarea nocturna programada para Esclusa.</span></li>`);
 }
 
 let carpeta='',tipo='todos';
@@ -658,9 +657,9 @@ function contexto(){
  const i=D.informes.slice(0,3).map(x=>x.titulo+': '+x.puntos.join(' ')).join('\n');
  const c=D.actividad.commits.slice(0,25).map(x=>x.fecha+' '+x.msg).join('\n');
  const pr=D.noche.preguntas.map(x=>x.n+'. '+x.texto).join('\n');
- return `Fecha de hoy: ${iso(hoy)}. Datos del repositorio de Varios generados el ${D.generado} (commit ${D.commit}).\n\nAGENTES\n${o}\n\nPLAN DE LA ÚLTIMA NOCHE\n${n}\n\nPENDIENTE DE APROBACIÓN DE JUAN\n${p}\n\nAVANCE DE LOS PROGRAMAS (listas de terminado)\n${t}\n\nDECISIONES\n${d}\n\nÚLTIMOS INFORMES\n${i}\n\nÚLTIMOS CAMBIOS\n${c}\n\nPREGUNTAS ABIERTAS PARA LOS SOCIOS\n${pr}\n\nENCARGOS GUARDADOS\n${encargos.map(e=>`- [${e.estado}] ${e.texto}`).join('\n')||'ninguno'}\n\nCATÁLOGO DE HERRAMIENTAS (docs/37)\n${D.catalogo||'no cargado'}\n\nDIAGNÓSTICO DE LA EMPRESA (docs/38)\n${D.diagnostico||'no cargado'}\n\nCÓMO ESTÁ MONTADO EL REPOSITORIO\n${tecCtx()}\n\nMODELO DE ÁLVARO (Excel v4, escenario base)\n${modeloCtx()}\n\nHITOS: proceso de referencia listo el 12/02/2027 (D-011); primeros clientes desde el 15/02/2027. Clientes hoy: 0.`;
+ return `Fecha de hoy: ${iso(hoy)}. Datos del repositorio de Esclusa generados el ${D.generado} (commit ${D.commit}).\n\nAGENTES\n${o}\n\nPLAN DE LA ÚLTIMA NOCHE\n${n}\n\nPENDIENTE DE APROBACIÓN DE JUAN\n${p}\n\nAVANCE DE LOS PROGRAMAS (listas de terminado)\n${t}\n\nDECISIONES\n${d}\n\nÚLTIMOS INFORMES\n${i}\n\nÚLTIMOS CAMBIOS\n${c}\n\nPREGUNTAS ABIERTAS PARA LOS SOCIOS\n${pr}\n\nENCARGOS GUARDADOS\n${encargos.map(e=>`- [${e.estado}] ${e.texto}`).join('\n')||'ninguno'}\n\nCATÁLOGO DE HERRAMIENTAS (docs/37)\n${D.catalogo||'no cargado'}\n\nDIAGNÓSTICO DE LA EMPRESA (docs/38)\n${D.diagnostico||'no cargado'}\n\nCÓMO ESTÁ MONTADO EL REPOSITORIO\n${tecCtx()}\n\nMODELO DE ÁLVARO (Excel v4, escenario base)\n${modeloCtx()}\n\nHITOS: proceso de referencia listo el 12/02/2027 (D-011); primeros clientes desde el 15/02/2027. Clientes hoy: 0.`;
 }
-const SYS=`Eres el asistente del panel de control de Varios, la consultora de IA de Juan y Álvaro. Hablas con Juan, en español de España, de tú, directo y breve: conclusión primero, frases cortas, sin emojis. Actúas como un mentor riguroso y honesto: si algo es mala idea o falta un paso, lo dices y propones una alternativa mejor. Solo usas los datos que te paso; si algo no está en ellos, lo dices y no lo inventas. No ejecutas nada: si Juan pide que se haga algo, lo redactas como un encargo concreto (qué, dónde en el repositorio, cómo se comprueba) para que lo hagan las tandas de la noche. Nunca prometes enviar, pagar, firmar ni publicar nada.`;
+const SYS=`Eres el asistente del panel de control de Esclusa, la consultora de IA de Juan y Álvaro. Hablas con Juan, en español de España, de tú, directo y breve: conclusión primero, frases cortas, sin emojis. Actúas como un mentor riguroso y honesto: si algo es mala idea o falta un paso, lo dices y propones una alternativa mejor. Solo usas los datos que te paso; si algo no está en ellos, lo dices y no lo inventas. No ejecutas nada: si Juan pide que se haga algo, lo redactas como un encargo concreto (qué, dónde en el repositorio, cómo se comprueba) para que lo hagan las tandas de la noche. Nunca prometes enviar, pagar, firmar ni publicar nada.`;
 function msg(cls,t){const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;$('#msgs').append(d);$('#msgs').scrollTop=1e9;return d}
 async function enviar(texto){
  if(ocupado||!texto.trim())return;
@@ -757,7 +756,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{
  $('#pie').textContent=`Datos del ${new Date(D.generado).toLocaleString('es-ES',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})} · commit ${D.commit}`;
 }).catch(()=>{$('#t-inicio').textContent='No se han podido cargar los datos.'});
 
-window.claude?.use?.('downloads').then(dl=>{const b=document.getElementById('dl-pdf');if(!dl||!b)return;b.hidden=false;b.onclick=async()=>{const t=b.textContent;try{b.textContent='Preparando…';const r=await fetch('Varios-diagnostico-y-catalogo.pdf');const data=await r.blob();await dl.save({filename:'Varios-diagnostico-y-catalogo.pdf',data});b.textContent='Descargado'}catch(e){b.textContent='No se descargó'}setTimeout(()=>b.textContent=t,2500)}}).catch(()=>{});
+window.claude?.use?.('downloads').then(dl=>{const b=document.getElementById('dl-pdf');if(!dl||!b)return;b.hidden=false;b.onclick=async()=>{const t=b.textContent;try{b.textContent='Preparando…';const r=await fetch('Varios-diagnostico-y-catalogo.pdf');const data=await r.blob();await dl.save({filename:'Esclusa-diagnostico-y-catalogo.pdf',data});b.textContent='Descargado'}catch(e){b.textContent='No se descargó'}setTimeout(()=>b.textContent=t,2500)}}).catch(()=>{});
 window.claude?.use?.('sample').then(s=>{sample=s;if(!s)$('#ia-st').textContent='La IA no está disponible en esta vista.'}).catch(()=>{});
 window.claude?.use?.('db').then(d=>{db=d;if(!d)return;d.collection('encargos').onSnapshot(s=>{encargos=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>b.fecha.localeCompare(a.fecha));pintaEncargos()},()=>{})}).catch(()=>{});
 }

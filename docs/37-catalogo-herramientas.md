@@ -1,6 +1,6 @@
-# Catálogo de herramientas de Varios
+# Catálogo de herramientas de Esclusa
 
-Qué hace cada programa y servicio que ha construido o planificado la oficina, con su estado real según las listas de terminado (`servicios/*/TERMINADO.md`) a 18/12/2026, antes de la noche del 18 al 19. Para preparar precios: el precio del competidor es **lo que él publica** (Saasophy, pago único más IVA, leído el 03/12/2026, [análisis](../servicios/00-analisis-competidor.md)); **Varios no tiene ningún precio propio todavía**.
+Qué hace cada programa y servicio que ha construido o planificado la oficina, con su estado real según las listas de terminado (`servicios/*/TERMINADO.md`) a 18/12/2026, antes de la noche del 18 al 19. Para preparar precios: el precio del competidor es **lo que él publica** (Saasophy, pago único más IVA, leído el 03/12/2026, [análisis](../servicios/00-analisis-competidor.md)); **Esclusa no tiene ningún precio propio todavía**.
 
 Estados: ✔ hecho con prueba · ◐ a medias (casi siempre por algo de fuera: VERI*FACTU, asesor, abogado) · ✘ sin hacer.
 

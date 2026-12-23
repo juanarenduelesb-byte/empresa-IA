@@ -1,6 +1,6 @@
-# Varios — repositorio maestro
+# Esclusa · empresa-IA, repositorio maestro
 
-> **Varios** es el nombre provisional (decidido el 17/11/2026). Algunos documentos antiguos usan "ExcluSa", "Esclusa" o "Cauce": es el mismo proyecto.
+> **Esclusa** es la marca (esclusa.eu) y este repositorio es **su oficina oficial**: la parte de servicios, con sus programas y sus agentes (D-059, 23/12/2026). Los documentos anteriores dicen «Varios», que fue el nombre provisional: es el mismo proyecto. Cómo encaja todo: [docs/40](docs/40-esclusa-y-empresa-ia.md).
 
 Consultora de inteligencia artificial para empresas medianas y reguladas. Elegimos un proceso concreto de una empresa, lo medimos, lo automatizamos con IA y controles, y demostramos el resultado con una métrica firmada antes de escalar.
 

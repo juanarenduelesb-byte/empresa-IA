@@ -1,42 +1,40 @@
-/* Varios · sistema de diseño de la web (W2). Valores de MARCA.md §3 a §6. */
+/* Esclusa · web para clientes. Colores y letra de esclusa.eu (D-059, docs/40). */
 
 /* Fuentes, servidas desde la carpeta (licencia OFL 1.1, ver fuentes/) */
-@font-face{font-family:"Schibsted Grotesk";src:url(../fuentes/schibsted-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Schibsted Grotesk";src:url(../fuentes/schibsted-grotesk-latin-ext-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"IBM Plex Mono";src:url(../fuentes/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"IBM Plex Mono";src:url(../fuentes/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(../fuentes/instrument-sans-latin-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Instrument Sans";src:url(../fuentes/instrument-sans-latin-ext-wght-normal.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
 
 /* ---------- Colores: claro por defecto, oscuro por sistema o por elección ---------- */
 :root{
-  --fondo:#F5F3EE;--superficie:#FFFFFF;--elevada:#ECE9E2;
-  --texto:#1A1915;--secundario:#57534B;--apagado:#68635A;
-  --acento:#1D5A45;--sobre-acento:#FFFFFF;--acento-suave:#DCE8E1;--excepcion:#8A5A12;
-  --linea:rgb(26 25 21 / .10);--reticula:rgb(26 25 21 / .06);
-  --cabecera:rgb(245 243 238 / .85);
+  --fondo:#EDF2F3;--superficie:#FFFFFF;--elevada:#E1E9EA;
+  --texto:#0C1416;--secundario:#445258;--apagado:#56646A;
+  --acento:#0A6B76;--sobre-acento:#FFFFFF;--acento-suave:#D9EAEC;--excepcion:#7E520D;
+  --linea:rgb(12 20 22 / .10);--reticula:rgb(12 20 22 / .06);
+  --cabecera:rgb(237 242 243 / .85);
   --sombra:0 1px 2px rgb(0 0 0 / .05),0 12px 32px rgb(0 0 0 / .06);
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --fondo:#121311;--superficie:#1A1B18;--elevada:#242521;
-    --texto:#ECEAE4;--secundario:#ABA79E;--apagado:#918D84;
-    --acento:#86C4A8;--sobre-acento:#0E1A14;--acento-suave:#1C2C25;--excepcion:#E0B36A;
-    --linea:rgb(236 234 228 / .10);--reticula:rgb(236 234 228 / .06);
-    --cabecera:rgb(18 19 17 / .85);--sombra:none;color-scheme:dark;
+    --fondo:#06090A;--superficie:#11181A;--elevada:#192225;
+    --texto:#EDF3F4;--secundario:#A9B6BA;--apagado:#93A2A7;
+    --acento:#5ED3C8;--sobre-acento:#03201D;--acento-suave:#0F2E30;--excepcion:#F2C35B;
+    --linea:rgb(237 243 244 / .10);--reticula:rgb(237 243 244 / .06);
+    --cabecera:rgb(6 9 10 / .85);--sombra:none;color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --fondo:#121311;--superficie:#1A1B18;--elevada:#242521;
-  --texto:#ECEAE4;--secundario:#ABA79E;--apagado:#918D84;
-  --acento:#86C4A8;--sobre-acento:#0E1A14;--acento-suave:#1C2C25;--excepcion:#E0B36A;
-  --linea:rgb(236 234 228 / .10);--reticula:rgb(236 234 228 / .06);
-  --cabecera:rgb(18 19 17 / .85);--sombra:none;color-scheme:dark;
+  --fondo:#06090A;--superficie:#11181A;--elevada:#192225;
+  --texto:#EDF3F4;--secundario:#A9B6BA;--apagado:#93A2A7;
+  --acento:#5ED3C8;--sobre-acento:#03201D;--acento-suave:#0F2E30;--excepcion:#F2C35B;
+  --linea:rgb(237 243 244 / .10);--reticula:rgb(237 243 244 / .06);
+  --cabecera:rgb(6 9 10 / .85);--sombra:none;color-scheme:dark;
 }
 
 /* ---------- Letra, espacios, movimiento ---------- */
 :root{
-  --letra:"Schibsted Grotesk",ui-sans-serif,system-ui,sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --letra:"Instrument Sans",ui-sans-serif,system-ui,sans-serif;
+  --mono:var(--letra);
   --t-heroe:clamp(2.5rem,1.2rem + 4.2vw,5.25rem);
   --t-pagina:clamp(2.125rem,1.5rem + 2.4vw,3.25rem);
   --t-seccion:clamp(1.75rem,1.45rem + 1.1vw,2.25rem);
@@ -126,8 +124,8 @@ p{text-wrap:pretty}
 .cabecera{position:sticky;top:0;z-index:40;height:64px;transition:background-color 200ms var(--curva),border-color 200ms var(--curva);border-bottom:1px solid transparent}
 .cabecera.bajada{background:var(--cabecera);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);border-bottom-color:var(--linea)}
 .cabecera .marco{height:100%;display:flex;align-items:center;gap:2rem}
-.logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-weight:600;font-size:1.25rem;letter-spacing:-.01em;text-decoration:none;line-height:1}
-.logo .marcas{transform:translateY(1px)}
+.logo{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;font-size:1.3rem;letter-spacing:-.03em;text-decoration:none;line-height:1}
+.ondas svg{display:block;width:26px;height:26px;transform:translateY(2px)}
 .nav{margin-inline-start:auto;display:flex;align-items:center;gap:1.75rem}
 .nav ul{list-style:none;padding:0;display:flex;gap:1.75rem}
 .nav a:not(.boton){font-size:var(--t-peq);font-weight:500;color:var(--secundario);text-decoration:none;transition:color 150ms var(--curva)}

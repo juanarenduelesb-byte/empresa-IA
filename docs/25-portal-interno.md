@@ -1,6 +1,6 @@
 # Portal interno: auditoría de la oficina y distribución propuesta (F1)
 
-**Estado:** propuesta (D-025) · **Fecha:** 26/11/2026 · **Alcance:** `oficina/` (artefacto «Varios · Oficina de agentes»). No toca el producto del piloto.
+**Estado:** propuesta (D-025) · **Fecha:** 26/11/2026 · **Alcance:** `oficina/` (artefacto «Esclusa · Oficina de agentes»). No toca el producto del piloto.
 
 ## 1. Qué hay hoy (auditoría)
 Lo que funciona y no se toca: la planta en 2D y 3D con los 34 agentes y su estado, el encargo rápido en el panel lateral, proyectos con documentos y entregables, el cerebro con el grafo, el calendario con rutinas, las decisiones, la memoria, el flujo de calidad (D-019) y el volcado nocturno a GitHub (D-017).

@@ -2,14 +2,14 @@
 tipo: "mapa"
 comunidad: 5
 miembros: 82
-cohesion: 0.06
+cohesion: 0.07
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 5 · claude/habilidades · CEO digital y Habilidades de los agentes
 
-82 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
+82 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 
@@ -20,26 +20,33 @@ tags:
 - [[knowledge/agentes/ceo|CEO digital]]
 - [[knowledge/agentes/pmo|Plan y seguimiento]]
 - [[knowledge/agentes/prop|Propuestas]]
+- [[knowledge/agentes/calj|Calidad y riesgo]]
 - [[knowledge/comercial/director-comercial|Director comercial]]
-- [[knowledge/agentes/bib|Bibliotecario]]
 - [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
 - [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
+- [[knowledge/agentes/bib|Bibliotecario]]
 - [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
 - [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
-- [[knowledge/agentes/ux|Diseño y experiencia]]
 - [[knowledge/agentes/kpi|Métricas]]
-- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
+- [[servicios/a-medida/README|Servicios a medida]]
+- [[docs/00-negocio|Negocio]]
 - [[knowledge/agentes/pros|Prospección]]
 - [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
+- [[servicios/a-medida/LISTA|Lista de servicios a medida]]
 - [[knowledge/agentes/cont|Contenido]]
 - [[knowledge/procesos/metricas|Especialista en métricas]]
 - [[knowledge/agentes/val|Validación]]
+- [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]
+- [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
+- [[knowledge/identidad/manifiesto|Manifiesto]]
 - [[claude/habilidades/hecho-hipotesis-propuesta|Separar hecho, hipótesis y propuesta]]
 - [[knowledge/comercial/prospeccion|Especialista en prospección]]
 - [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
 - [[claude/habilidades/acta-reunion|Acta de reunión]]
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
 - [[claude/habilidades/business-case|Caso de negocio]]
 - [[claude/habilidades/marca-varios|Voz y formato de Varios]]
+- [[docs/18-flujo-de-calidad-y-aprendizaje|18 · Flujo de calidad y aprendizaje continuo en la oficina]]
 - [[claude/habilidades/decision-registro|Entrada de DECISIONS.md]]
 - [[knowledge/plantillas/ficha-kpi|KPI: <nombre>]]
 - [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
@@ -52,20 +59,18 @@ tags:
 - [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
 - [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
 - [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
-- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
 - [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
 - [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
 - [[claude/habilidades/raid|Registro RAID]]
 - [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
-- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
 - [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
 - [[claude/habilidades/icp|Cliente ideal (ICP)]]
 - [[claude/habilidades/linea-base|Línea base]]
 - [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
-- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
 - [[knowledge/plantillas/entrada-decision|Entrada-decision]]
 - [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
 - [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
 - [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
 - [[claude/habilidades/financiacion-publica|Financiación pública y ventajas fiscales]]
 
@@ -75,26 +80,24 @@ tags:
 
 ## Especialistas
 
-- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
 - [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
 - [[knowledge/comercial/prospeccion|Especialista en prospección]]
 
 ## Habilidades
 
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
 - [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
 - [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
 - [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
 - [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
 - [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
-- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
 - [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
 - [[claude/habilidades/linea-base|Línea base]]
 - [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
 - [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
 - [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
-- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
 - [[claude/habilidades/raid|Registro RAID]]
-- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
 - [[claude/habilidades/financiacion-publica|Financiación pública y ventajas fiscales]]
 - [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
 
@@ -102,8 +105,5 @@ tags:
 
 - [[knowledge/grafo/fuentes/INT-GUIA|INT-GUIA · Guía de Arranque v1.4 (diseño cerrado)]]
 - [[knowledge/grafo/fuentes/ENS-RD311|ENS-RD311 · Real Decreto 311/2022, Esquema Nacional de Seguridad]]
-- [[knowledge/grafo/fuentes/LEY-ACCESIBILIDAD-11-2023|LEY-ACCESIBILIDAD-11-2023 · Ley 11/2023 (accesibilidad de productos y servicios, transpone la Directiva (UE) 2019/882)]]
 - [[knowledge/grafo/fuentes/MEDDICC|MEDDICC · MEDDIC/MEDDPICC: método de cualificación B2B]]
 - [[knowledge/grafo/fuentes/APQC-PCF|APQC-PCF · APQC Process Classification Framework, versión intersectorial]]
-- [[knowledge/grafo/fuentes/NNG-HEURISTICAS|NNG-HEURISTICAS · 10 heurísticas de usabilidad (Jakob Nielsen)]]
-- [[knowledge/grafo/fuentes/W3C-WCAG22|W3C-WCAG22 · Web Content Accessibility Guidelines (WCAG) 2.2]]

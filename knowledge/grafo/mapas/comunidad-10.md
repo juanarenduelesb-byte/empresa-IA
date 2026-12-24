@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 10
-miembros: 43
-cohesion: 0.24
+miembros: 44
+cohesion: 0.23
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
 
-43 nodos agrupados por el algoritmo de Louvain. Cohesión 0.24.
+44 nodos agrupados por el algoritmo de Louvain. Cohesión 0.23.
 
 ## Documentos
 
@@ -48,6 +48,7 @@ tags:
 - [[docs/atlas/10-cambios-modelos|10 · Cambios y elección de modelos de IA]]
 - [[docs/07-calidad-infraestructura-y-operacion|Calidad, infraestructura y operación]]
 - [[docs/01-vision-y-modelo-operativo|Visión y modelo operativo]]
+- [[docs/11-cerebro-en-claude|Cerebro en Claude]]
 - [[docs/06-seguridad-y-gobierno|Seguridad, privacidad y gobierno]]
 - [[docs/02-arquitectura-general|Arquitectura general]]
 - [[docs/atlas/06-fallos|06 · Fallos, reintentos y recuperación]]

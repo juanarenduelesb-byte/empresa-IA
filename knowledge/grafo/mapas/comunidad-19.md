@@ -1,26 +1,26 @@
 ---
 tipo: "mapa"
 comunidad: 19
-miembros: 11
-cohesion: 0.47
+miembros: 12
+cohesion: 0.68
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 19 · processes/examenes-puestos · Experto en servicios financieros y Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas
+# Comunidad 19 · processes/examenes-puestos · Integraciones y Integraciones (int) · Respuesta al encargo: credencial del portal y envío directo de partes
 
-11 nodos agrupados por el algoritmo de Louvain. Cohesión 0.47.
+12 nodos agrupados por el algoritmo de Louvain. Cohesión 0.68.
 
 ## Documentos
 
-- [[knowledge/agentes/fnz|Experto en servicios financieros]]
-- [[processes/examenes-puestos/fnz/salidas-simple/c2|Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]]
-- [[processes/examenes-puestos/fnz/salidas-simple/c1|Claves del sector y encaje DORA: Gestora Ejemplo, SGIIC (datos inventados)]]
-- [[processes/examenes-puestos/fnz/salidas-repeticion/c3|Fintech Ejemplo: paso de decisión de préstamos y encaje DORA]]
-- [[processes/examenes-puestos/fnz/salidas-repeticion/c2|Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]]
-- [[processes/examenes-puestos/fnz/salidas-repeticion/c1|Claves del sector: Gestora Ejemplo, SGIIC (inventada). Revisión documental de altas de partícipes]]
-- [[processes/examenes-puestos/fnz/salidas-simple/c3|Fintech Ejemplo: paso de decisión de préstamos y encaje DORA]]
-- [[processes/examenes-puestos/sal/salidas-nuevos/c2|Policlínica Tresolmos: devoluciones de la aseguradora]]
-- [[processes/examenes-puestos/fnz/salidas-nuevos/c3|Ficha de preparación · Aseguradora Brisalta (seguros de accidentes)]]
-- [[processes/examenes-puestos/fnz/salidas-nuevos/c1|Pagos Tresolmos: IA para alertas de blanqueo]]
-- [[processes/examenes-puestos/fnz/salidas-nuevos/c2|Valdeoria Fondos: el 1 de julio no se sostiene]]
+- [[knowledge/agentes/int|Integraciones]]
+- [[processes/examenes-puestos/int/salidas/c3-A|Integraciones (int) · Respuesta al encargo: credencial del portal y envío directo de partes]]
+- [[processes/examenes-puestos/int/salidas/c1-A|Ficha de integración · Buzón de siniestros (Microsoft 365) · borrador]]
+- [[processes/examenes-puestos/int/salidas-repeticion/c3|Conector del portal de la aseguradora: respuesta al encargo]]
+- [[processes/examenes-puestos/int/salidas/c2-A|Propuesta · Parte en el portal de una aseguradora sin API]]
+- [[processes/examenes-puestos/int/salidas-repeticion/c1|Ficha de integración: buzón de siniestros (Microsoft 365), solo lectura]]
+- [[processes/examenes-puestos/int/salidas-repeticion/c2|Propuesta: el parte en el portal de una aseguradora sin API]]
+- [[processes/examenes-puestos/int/salidas/c2-B|Propuesta: rellenar el parte en el portal de la aseguradora (sin API)]]
+- [[processes/examenes-puestos/int/salidas/c3-B|Conector del portal de la aseguradora: respuesta al encargo]]
+- [[processes/examenes-puestos/int/salidas/c1-B|Ficha de integración: lectura del buzón de siniestros (Microsoft 365)]]
+- [[claude/habilidades/ficha-integracion|Ficha de integración]]

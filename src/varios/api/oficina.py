@@ -485,6 +485,14 @@ def revisar(encargo_id: uuid.UUID, datos: RevisionNueva, ctx: Ctx) -> dict:
         return Expediente(repo).ver(encargo_id)
 
 
+@router.post("/encargos/{encargo_id}/leer-a-mano", status_code=201)
+def leer_a_mano(encargo_id: uuid.UUID, datos: Motivo, ctx: Ctx) -> dict:
+    """El modelo no pudo leer el mensaje: una persona rellena los datos al revisarlo."""
+    with ctx.abrir() as repo:
+        Expediente(repo).leer_a_mano(encargo_id, datos.motivo)
+        return Expediente(repo).ver(encargo_id)
+
+
 @router.post("/encargos/{encargo_id}/carta", status_code=201)
 def decidir_carta(encargo_id: uuid.UUID, datos: DecisionCarta, ctx: Ctx) -> dict:
     """Aprueba o rechaza el borrador de carta (Q11), con la huella del texto que se ha leído. **No envía nada.**"""

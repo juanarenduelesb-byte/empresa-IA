@@ -1,5 +1,7 @@
 """Lo que encontró una revisión independiente en Q9 a Q13, cada cosa con su prueba. PostgreSQL real, todo inventado."""
 
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -8,6 +10,8 @@ from varios.api.identidad import emitir
 from varios.api.oficina import obtener_motor
 from varios.config import ajustes
 from varios.db.puerta import Puerta
+from varios.db.repositorio import NoEncontrado
+from varios.modelos.adaptador import ProveedorSimulado
 from varios.procesos.reglas import AprobacionInvalida, MensajeNoValido, TransicionInvalida
 from varios.seguros.expediente import Expediente
 
@@ -240,3 +244,66 @@ def test_cerrado_ya_no_pide_la_carta(motor_app, motor_admin, dos):  # noqa: F811
         c.execute(text("UPDATE solicitud SET estado = 'CERRADO' WHERE id = :s"), {"s": sid})
     with Con(motor_app, persona(*dos["A"])) as r:
         assert Expediente(r).cartas_por_aprobar() == []
+
+
+# --- lo que el modelo no lee ------------------------------------------------------------------------------------
+@pytest.fixture()
+def sin_leer(motor_app, dos):  # noqa: F811
+    """El modelo contesta dos veces algo que no vale: el paso se para y va a una persona."""
+    ca, ua = dos["A"]
+    c = CASO["S01"]
+    doc = recibir(motor_app, ca, c.mensaje, c.canal, c.fecha_recepcion)
+    planificar(motor_app, ca, ua, doc.solicitud_id)
+    malo = ProveedorSimulado(lambda p: "no sé")
+    reloj = [datetime.now(UTC)]
+    ej = ejecutor(motor_app, ca, malo, reloj=lambda: reloj[0])
+    for _ in range(3):
+        ej.todas()
+        reloj[0] += timedelta(hours=1)
+    assert _como(motor_app, ca, ua, doc.solicitud_id)[0] == "ESCALADO"
+    return doc.solicitud_id
+
+
+def test_lo_que_el_modelo_no_lee_lo_lee_una_persona_y_llega_al_libro(motor_app, dos, sin_leer):  # noqa: F811
+    ca, ua = dos["A"]
+    quien = persona(ca, dos["ta"], "operador")
+    with Con(motor_app, quien) as r:
+        x = Expediente(r).leer_a_mano(sin_leer, "El modelo no lo entiende")
+        assert x.modelo == "persona/a mano" and set(x.valores.values()) == {None}
+    ejecutor(motor_app, ca).todas()
+    with Con(motor_app, quien) as r:
+        with pytest.raises(TransicionInvalida, match="confírmalo"):  # nada se da por supuesto
+            Expediente(r).revisar(sin_leer, "aceptada", "x")
+        datos = {k: v for k, v in CASO["S01"].hechos.model_dump(mode="json").items() if v is not None}
+        rev = Expediente(r).revisar(sin_leer, "corregida", "Lo he leído yo", datos)
+        assert rev.resultado["accion"] == "preparar_parte" and Expediente(r).anotacion(sin_leer) is not None
+    ejecutor(motor_app, ca).todas()
+    _aprobar(motor_app, dos, sin_leer)
+    ejecutor(motor_app, ca).todas()
+    assert _como(motor_app, ca, ua, sin_leer)[0] == "EN_QA"
+
+
+def test_quien_y_cuando_se_lee_a_mano(motor_app, dos, sin_leer):  # noqa: F811
+    (ca, ua), (cb, ub) = dos["A"], dos["B"]
+    for quien, error in ((agente(ca), AprobacionInvalida), (persona(cb, ub), NoEncontrado)):
+        with Con(motor_app, quien) as r:
+            with pytest.raises(error):
+                Expediente(r).leer_a_mano(sin_leer, "x")
+    with Con(motor_app, persona(ca, ua)) as r:
+        with pytest.raises(TransicionInvalida, match="motivo"):
+            Expediente(r).leer_a_mano(sin_leer, " ")
+    leido = _hasta_revisar(motor_app, ca, ua, CASO["S02"]).solicitud_id
+    with Con(motor_app, persona(ca, ua)) as r:
+        with pytest.raises(TransicionInvalida, match="no está parado"):  # el modelo ya lo leyó: se corrige al revisar
+            Expediente(r).leer_a_mano(leido, "x")
+        Expediente(r).leer_a_mano(sin_leer, "x")
+        with pytest.raises(TransicionInvalida, match="no está parado"):
+            Expediente(r).leer_a_mano(sin_leer, "x")
+
+
+def test_leer_a_mano_por_la_api(motor_app, dos, api, sin_leer):  # noqa: F811
+    (ca, ua), (cb, ub) = dos["A"], dos["B"]
+    ruta = f"/encargos/{sin_leer}/leer-a-mano"
+    for (u, c), codigo in (((ub, cb), 404), ((ua, ca), 201), ((ua, ca), 409)):
+        r = api.post(ruta, headers={"Authorization": f"Bearer {emitir(u, c)}"}, json={"motivo": "Lo leo yo"})
+        assert r.status_code == codigo

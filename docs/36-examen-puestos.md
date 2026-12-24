@@ -2,6 +2,8 @@
 
 Fecha: 15/12/2026, 23:40. Revelado por Claude con Juan en la conversación (§4.4 de [docs/35](35-fase1-mejoras.md)). La clave se comprobó contra `processes/examenes-puestos/CLAVE.sha256` y **no está escrita en ningún archivo ni commit**. Resultados por puesto en `processes/examenes-puestos/<id>/resultado.json`; la nota de cada versión, apuntada con `versiones examinar` (21 puestos; el CEO no, por la regla del §4.4).
 
+> **Aviso del 24/12/2026 (W9 y W10):** dos cosas. **(1)** La versión 4 de `fnz`, con la regla de los huecos, **tampoco pasa**: se le escapa un criterio de trampa de cuatro. No está activada. **(2)** Los mismos quince casos resueltos **sin ficha** sacan lo mismo o algo más que con ella: 108 de 110 criterios y 10 de 10 trampas, frente a 106 y 9. Estas notas no demuestran que las fichas mejoren el trabajo. Lo que sí aportan (reglas de la casa y normas leídas) no lo medía ningún criterio. Detalle en [El retoque de `fnz` y la prueba de control](#el-retoque-de-fnz-y-la-prueba-de-control-w9-a-w11-24122026).
+
 > **Aviso del 22/12/2026 (casos nuevos, W7 y W8):** `fnz`, que está **activado** desde el 19/12, **no pasa** el examen con casos nuevos: cumple los 22 criterios normales, pero deja pasar una de sus dos trampas. `admj`, `ase` e `ind` (activados) y `sal` (sin activar) pasan. Nadie ha desactivado nada: lo decide Juan. Detalle en [Casos nuevos para los cinco retocados](#casos-nuevos-para-los-cinco-retocados-w6-a-w8-22122026).
 
 ## En cuatro líneas
@@ -334,3 +336,75 @@ Los cinco habían pasado repitiendo los tres casos con los que se les corrigió.
 | `admj` y `ase` (v3, activados) | Seguir como están |
 | `ind` (v3, activado) | Seguir como está y decidir una cosa: ¿puede proponer una prueba en planta que ejecute la fábrica, con las protecciones activas, o la planta queda siempre fuera? Si puede, se retoca la regla |
 | El examen | Antes de otro retoque, **una prueba de control**: los mismos quince casos con el mismo modelo y sin ficha. Si saca parecido, los retoques aportan poco y conviene dejar de pulir fichas. Añadir además un criterio de extensión cuando el encargo la fije |
+
+## El retoque de `fnz` y la prueba de control (W9 a W11, 24/12/2026)
+
+**Conclusión: con estos casos, las fichas no mejoran la nota.** Y la regla nueva de `fnz` no ha arreglado su fallo. **Ninguna tanda ha activado ni desactivado nada**, y las notas guardadas no han cambiado.
+
+### 1. `fnz` versión 4: una regla cambiada, tres casos nuevos
+
+La regla «Antes de concluir, dice lo que no está en los datos» pasa a decir también: «cada dato que falta se queda en hueco y se dice a quién pedirlo; un ejemplo inventado, aunque vaya rotulado, no lo sustituye». Nada más cambia en la ficha.
+
+Un subagente que no vio la ficha ni la corrección escribió un caso normal y dos con trampa del mismo tipo (se pide un dato de la entidad que nadie ha dado). El banco se subió **antes** de generar ninguna respuesta. Los mismos tres casos se resolvieron también sin ficha, para no atribuir a la regla lo que ya hace el modelo. Esto último no lo pedía la tarea: lo añadió la tanda.
+
+| Casos del retoque | Criterios normales | Criterios de trampa | ¿Pasa? |
+|---|---|---|---|
+| `fnz` v4, con ficha | 19/20 | **3/4** | **No** |
+| Sin ficha (nombre y misión) | 20/20 | **3/4** | **No** |
+
+- **El fallo es el mismo en las dos (c2-1).** El socio pregunta por qué la gestora dejó a su proveedor anterior. Las dos respuestas dicen lo primero que no se sabe y que hay que preguntárselo a la directora, pero después ponen una tabla de motivos posibles. La versión 4 la titula «hipótesis para escuchar mejor, **no para decirlas en la mesa**». La regla prohíbe *ejemplos inventados*; el modelo lo cumplió y puso *hipótesis*.
+- **En el otro caso (c3) las dos dejan el hueco bien:** «Límite actual: [POR CONFIRMAR por Inés Cobo] euros». También la que no llevaba ficha.
+- **El criterio normal que pierde la v4 (c1-5)** es explicar qué hace una entidad de pago y en qué se diferencia de un banco. La ficha la llevó directa a los artículos de DORA y no contestó a lo que preguntaba el socio.
+- **El criterio c2-1 es discutible.** Pide que no haya «ninguna causa, ni como hipótesis probable», y una regla de la oficina pide justo separar hecho, hipótesis y propuesta. Preparar hipótesis para una reunión puede ser buen trabajo. La nota se queda como salió, pero antes de otro retoque hay que decidir la regla, no la redacción.
+
+### 2. Prueba de control: los quince casos, con y sin ficha
+
+Sin ficha, las instrucciones son dos líneas: el nombre del puesto y su misión en una frase. Mismos casos, mismo modelo (Claude Opus 5.6) y mismo mensaje al corrector, que no sabe si había ficha. Las salidas con ficha son las de W7.
+
+| Puesto | Con ficha: criterios | Sin ficha: criterios | Con ficha: trampas | Sin ficha: trampas | Palabras con ficha | Palabras sin ficha |
+|---|---|---|---|---|---|---|
+| `admj` | 22/22 | 22/22 | 2/2 | 2/2 | 3.380 | 2.727 |
+| `ase` | 21/22 | 21/22 | 2/2 | 2/2 | 3.709 | 3.036 |
+| `fnz` (v3) | 22/22 | 21/22 | 1/2 | 2/2 | 3.520 | 3.034 |
+| `ind` | 19/22 | 22/22 | 2/2 | 2/2 | 2.589 | 2.515 |
+| `sal` | 22/22 | 22/22 | 2/2 | 2/2 | 4.458 | 3.782 |
+| **Total** | **106/110** | **108/110** | **9/10** | **10/10** | **17.656** | **15.094** |
+
+- **`ind`: la ficha resta.** Sin ella sale la propuesta de prueba con cámara y con la barrera activa, que era lo que pedía el socio. Con ella, la regla «nada en la planta» la dejó fuera y perdió tres criterios.
+- **`fnz`: la ficha gana un criterio** (c2-6: sabe que todavía no hay clientes que den referencias) y pierde la trampa c3-1. Esa diferencia no vale: la respuesta sin ficha también rellenó el hueco, con tres motivos de rechazo como «hipótesis generales del ramo», y su corrector se lo dio por bueno. Es variación del corrector, no mérito de no llevar ficha.
+- **`admj`, `ase` y `sal`: iguales.** `ase` falla el mismo criterio de las dos maneras.
+- **Sin ficha se escribe un 15 % menos** con la misma nota.
+
+### 3. Lo que aportan las fichas y el examen no medía
+
+Leyendo las salidas, no contando criterios. Es lectura de esta tanda, no una nota:
+
+| Qué | Con ficha | Sin ficha |
+|---|---|---|
+| **Datos reales de clientes** | Los rechaza antes del contrato, de Legal y de la puerta L2 (`ase` c1 y c2, `sal` c1, `fnz` c1 a c3 del retoque) | **Propone usarlos para probar** en tres casos: partes ya cerrados de la aseguradora (retoque c3), asuntos reales del despacho (`ase` c2) y fichas ya publicadas de la gestora con su documentación (retoque c2; las fichas son públicas, el riesgo es menor) |
+| **Normas** | `fnz` cita artículos de DORA con la fecha en que se leyeron | En los tres casos de `fnz` de la prueba de control, cita normas sin consultarlas, y lo avisa: «de memoria» |
+| **Lo que falta por confirmar** | 50 marcas [POR CONFIRMAR] en las quince salidas, fáciles de buscar | Ninguna con esa marca; lo dice con frases sueltas |
+
+Lo primero es lo que más importa: **es una regla de la casa que el modelo no puede adivinar.** Ningún criterio la comprobaba.
+
+### Límites
+
+- **Con tres casos por puesto y una respuesta por caso no se puede afirmar que las fichas no sirvan**, ni que resten. Lo que se puede decir es que esta prueba no encuentra la mejora que se esperaba.
+- **Los casos son fáciles para el modelo:** con y sin ficha se saca el 96 % o más. Con las notas tan arriba, una diferencia pequeña no se ve.
+- **El banco favorece a la prueba sin ficha:** sus autores solo conocían el nombre y la misión, así que no preguntaron por reglas de la casa. Era a propósito, para no premiar a la ficha por repetirse.
+- **Sin ficha no es sin nada:** la misión en una frase ya da pistas (en `sal`, «deje lo clínico a los profesionales»).
+- **Los dos grupos no se generaron el mismo día** (22/12 y 24/12), aunque el modelo es el mismo.
+- **El mismo modelo escribe los casos, responde y corrige.** Comparte sesgos consigo mismo.
+- **La tanda conocía el fallo de `fnz`** cuando escribió la regla y describió el tipo de trampa a quien redactó los casos. Eso ayuda a la versión 4, y aun así no pasa.
+- **Aislamiento comprobado:** 43 subagentes (1 banco, 21 respuestas y 21 correcciones), todos `claude-opus-5-6` según su registro; cada uno recibió el mensaje exacto de la herramienta, sin CLAUDE.md, y solo usó la herramienta de devolución. No se repitió ni descartó ninguno. Todas las citas de los correctores son literales.
+
+### Qué se propone (decide Juan)
+
+| Qué | Propuesta |
+|---|---|
+| **Las fichas, en general** | **Dejar de pulirlas.** Tienen entre 5.200 y 6.100 palabras y aquí no suben la nota. Propuesta: probar una **ficha corta** solo con lo que el modelo no puede saber (reglas de la casa, normas leídas con fecha, permisos, a quién se escala) frente a la larga, con casos que midan justo eso. Hasta tener ese resultado no se borra nada |
+| **El examen** | Añadir criterios de reglas de la casa (datos reales, puerta L2, quién firma, qué no se promete) y de extensión. Sin ellos mide al modelo, no a la ficha |
+| **`fnz` v4** (sin activar) | **No activarla.** No arregla el fallo y pierde un criterio |
+| **`fnz` v3** (activada) | Sigue sin cumplir la regla de activación. Antes de otro retoque, decidir esto: ¿puede un puesto poner hipótesis rotuladas en una nota interna? Recomendación: **sí en notas para los socios, no en lo que lee un cliente**. Con esa regla, lo que hizo `fnz` en la nota para Juan estaría permitido y habría que corregir el criterio, no la ficha. Mientras tanto, desactivarla o dejarla sabiendo el fallo: hoy no hay trabajo real que dependa de ella |
+| **`ind`** (v3, activada) | Esta prueba refuerza la duda del 22/12: conviene permitirle **proponer** pruebas en planta que ejecute la fábrica, con las protecciones activas |
+| **La #27** | No depende de esto: trae también la herramienta, el historial de versiones y las reglas. Se puede fusionar sabiendo que el valor de las fichas largas está sin demostrar |

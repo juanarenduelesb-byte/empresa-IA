@@ -61,6 +61,7 @@ def _reclama(v: dict) -> bool:
 
 
 MOTIVO_NO_GUARDADO = "Hay daños personales: el motivo que escribió la persona no se guarda (D-024)"
+A_MANO = "persona/a mano"  # en `extraccion.modelo`: no lo leyó ningún modelo
 MOTIVO_SALUD = "Daños personales: no se guardan datos de salud (D-024)"
 
 
@@ -112,6 +113,27 @@ class Expediente:
         if x.valores["danos_personales"]:
             self.repo.borrar_contenido(x.documento_id, MOTIVO_SALUD)
         return p
+
+    # --- lo que el modelo no pudo leer ----------------------------------------------------------
+    def leer_a_mano(self, solicitud_id: uuid.UUID, motivo: str) -> modelos.Extraccion:
+        """Repaso del 24/12: si el modelo no conseguía leer un mensaje, solo se podía cancelar y no llegaba al libro.
+        Una persona se hace cargo: se guarda una lectura con **todo** en blanco, a su nombre, y las reglas y la revisión
+        siguen como siempre. Lo que cambia el camino hay que confirmarlo, así que nada se da por supuesto."""
+        repo = self.repo
+        if not repo.quien.persona:
+            raise AprobacionInvalida("Solo una persona se hace cargo de leer el mensaje")
+        exigir_motivo(motivo, "Leerlo a mano necesita motivo")
+        sol = repo.solicitud(solicitud_id, bloquear=True)
+        t, docs = repo.tarea_del_paso(sol.id, "extraer"), repo.mensajes(sol.id)
+        if sol.estado not in ("ESCALADO", *ESTADOS_CON_TAREAS) or t.estado != "blocked" or repo.extracciones(sol.id) \
+                or len(docs) != 1 or docs[0].estado != "aceptado":
+            raise TransicionInvalida("Este mensaje no está parado porque el modelo no lo pudiera leer")
+        if sol.estado == "ESCALADO":
+            repo.mover_solicitud(sol.id, "PLANIFICADO", motivo)
+        repo.mover_tarea(t.id, "running", motivo)
+        x = repo.guardar_extraccion(docs[0], t.id, dict.fromkeys(CAMPOS), list(CAMPOS), [], A_MANO)
+        repo.mover_tarea(t.id, "succeeded", "Lo lee una persona")
+        return x
 
     # --- paso `revisar`, de una persona -------------------------------------------------------
     def se_puede_rehacer(self, sol: modelos.Solicitud) -> bool:

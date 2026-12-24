@@ -626,7 +626,8 @@ def _anular(conn: sqlite3.Connection, clase_id: int, motivo: str, persona_id: in
     for r in vivas:
         devolver_bono(conn, r["id"])
     n = conn.execute("UPDATE reserva_clase SET estado = 'anulada', asistencia = NULL, asistencia_por = NULL,"
-                     " asistencia_en = NULL, anulada_en = ?, anulada_por = 'clase' WHERE clase_id = ? AND estado != 'anulada'", (momento, clase_id)).rowcount
+                     " asistencia_en = NULL, anulada_en = ?, anulada_por = 'clase'"
+                     " WHERE clase_id = ? AND estado != 'anulada'", (momento, clase_id)).rowcount
     conn.execute("UPDATE clase SET anulada = ?, anulada_por = ?, anulada_en = ? WHERE id = ?",
                  (motivo, persona_id, momento, clase_id))
     _promover_donde_espera(conn, [r["cliente_id"] for r in vivas if r["estado"] == "reservada"],

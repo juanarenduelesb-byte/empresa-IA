@@ -158,7 +158,12 @@ def decisiones(raiz: Path) -> list[dict]:
         e = re.search(r"- Estado:\s*(.*)", cuerpo)
         est = limpio(e.group(1)) if e else ""
         tipo = (
-            "aprobada" if re.match(r"(?i)aprobad", est) else "propuesta" if re.match(r"(?i)propuest", est) else "otra"
+            "aprobada"
+            if re.match(r"(?i)aprobad", est)
+            # Lo que se pidió y espera el visto bueno también espera a un socio (D-060, D-061)
+            else "propuesta"
+            if re.match(r"(?i)propuest|pedida\b.*\bpendiente", est)
+            else "otra"
         )
         out.append(
             {
@@ -195,7 +200,7 @@ def terminado(raiz: Path) -> list[dict]:
 
 def informes(raiz: Path) -> list[dict]:
     out = []
-    for p in sorted((raiz / "docs" / "informes").glob("2026-*.md"), reverse=True):
+    for p in sorted((raiz / "docs" / "informes").glob("20??-??-??.md"), reverse=True):
         t = leer(p)
         tit = re.search(r"^# (.*)", t, re.M)
         res = seccion(t, "En tres líneas") or seccion(t, "En cuatro líneas")

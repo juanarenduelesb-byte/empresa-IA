@@ -1,6 +1,6 @@
 # Catálogo de herramientas de Esclusa
 
-Qué hace cada programa y servicio que ha construido o planificado la oficina, con su estado real según las listas de terminado (`servicios/*/TERMINADO.md`) a 18/12/2026, antes de la noche del 18 al 19. Para preparar precios: el precio del competidor es **lo que él publica** (Saasophy, pago único más IVA, leído el 03/12/2026, [análisis](../servicios/00-analisis-competidor.md)); **Esclusa no tiene ningún precio propio todavía**.
+Qué hace cada programa y servicio que ha construido o planificado la oficina, con su estado real según las listas de terminado (`servicios/*/TERMINADO.md`) a 24/12/2026. Que coincidan lo comprueba `tests/test_catalogo.py`. Para preparar precios: el precio del competidor es **lo que él publica** (Saasophy, pago único más IVA, leído el 03/12/2026, [análisis](../servicios/00-analisis-competidor.md)); **Esclusa no tiene ningún precio propio todavía**.
 
 Estados: ✔ hecho con prueba · ◐ a medias (casi siempre por algo de fuera: VERI*FACTU, asesor, abogado) · ✘ sin hacer.
 
@@ -19,17 +19,17 @@ Estados: ✔ hecho con prueba · ◐ a medias (casi siempre por algo de fuera: V
 | Clínicas y centros | Veterinaria | Veterinarias: animales con su cartilla de vacunas, quirófano, pienso | 3 de 4 (+1 a medias) | 1.490 € |
 | Clínicas y centros | Fit | Gimnasios y estudios: clases con plazas, reservas de socios, cuotas con remesa SEPA | 3 de 5 (+2 a medias) | 1.190 € |
 | Oficios | Reformas | Empresas de reformas: banco de precios, presupuesto por capítulos, certificaciones, partes, coste real | 12 de 20 (+4 a medias) | 990 € |
-| Oficios | Concesionario | Compraventa de coches en subastas: puja máxima, stock, factura REBU | 0 de 13 (+13 a medias) | 1.490 € |
-| Oficios | Alojamientos | Apartamentos turísticos y casas rurales: reservas, parte de viajeros, calendarios, limpiezas | 6 de 21 (+7 a medias) | 790 € |
+| Oficios | Concesionario | Compraventa de coches en subastas: puja máxima, stock, factura REBU | 0 de 18 (+17 a medias) | 1.490 € |
+| Oficios | Alojamientos | Apartamentos turísticos y casas rurales: reservas, parte de viajeros, calendarios, limpiezas | 11 de 21 (+9 a medias) | 790 € |
 | Oficios | Taller | Talleres mecánicos: órdenes, presupuesto legal, averías ocultas, garantía, recambios, mecánico | 14 de 21 (+6 a medias) | 1.490 € |
-| Empresas y autónomos | Gestión | Autónomos y pymes: facturas, gastos e impuestos (303, 130, 111) | 0 de 5 | 650 € |
+| Empresas y autónomos | Gestión | Autónomos y pymes: facturas, gastos e impuestos (303, 130, 111) | 7 de 15 (+5 a medias) | 650 € |
 | Empresas y autónomos | Facturas | Facturas de proveedor leídas con IA | 0 de 4 | 450 € |
-| Empresas y autónomos | Presupuestos | Presupuestos con IA a partir de la descripción | 0 de 3 | 350 € |
+| Empresas y autónomos | Presupuestos | Presupuestos con IA a partir de la descripción | 13 de 16 (+2 a medias) | 350 € |
 | Complementos con IA | Recepcionista | Contesta el teléfono 24 horas con voz y da citas | 0 de 5 | 690 € |
 | Complementos con IA | Lectura IA | Complemento de Gestión: rellena gastos desde el PDF | 0 de 4 | 190 € |
 | Hostelería | Hostelería (5 módulos) | Restaurantes y bares: carta con alérgenos, escandallo, APPCC, turnos, sala | 0 de 28 | — |
 
-Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Reformas y Alojamientos son perfiles del mismo programa (D-051). El competidor también vende un solo instalador para los ocho centros.
+Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Reformas y Alojamientos son perfiles del mismo programa (D-051). Concesionario, Presupuestos y Gestión también, y están **sin activar**: esperan a los socios. El competidor también vende un solo instalador para los ocho centros.
 
 ## Qué hace cada programa, punto por punto
 
@@ -176,10 +176,10 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 - ◐ Señal y reserva: el coche queda reservado, con importe, plazo y qué pasa si no se compra; se avisa de que un pago a cuenta devenga IVA y pide factura
 - ◐ Entrega y garantía: tres años a un consumidor, o lo pactado por escrito y nunca menos de uno
 - ◐ Margen real de cada coche vendido: venta menos compra, gastos e IVA, y resumen del mes
-- ✘ Pantalla «Hoy» por rol: el dueño ve lotes por decidir, coches parados, el año que vence y el dinero metido en stock; Administración, papeles, señales y entregas; el comercial, su stock y sus entregas, sin precios de compra ni márgenes
-- ✘ De un lote a la puja máxima en menos de un minuto, medido (objetivo de partida, hipótesis)
-- ✘ Demo rica e inventada («Coches Ejemplo»): lotes de los dos regímenes, stock con coches recién llegados y parados, uno reservado, ventas en REBU y en general, una con pérdida y una garantía abierta; `GUIA.md`
-- ✘ Recorrido de un día como dueño, comercial y Administración, con capturas en 1440 y 820
+- ◐ Pantalla «Hoy» por rol: el dueño ve lotes por decidir, coches parados, el año que vence y el dinero metido en stock; Administración, papeles, señales y entregas; el comercial, su stock y sus entregas, sin precios de compra ni márgenes
+- ◐ De un lote a la puja máxima en menos de un minuto, medido (objetivo de partida, hipótesis)
+- ◐ Demo rica e inventada («Coches Ejemplo»): lotes de los dos regímenes, stock con coches recién llegados y parados, uno reservado, ventas en REBU y en general, una con pérdida y una garantía abierta; `GUIA.md`
+- ◐ Recorrido de un día como dueño, comercial y Administración, con capturas en 1440 y 820
 - ✘ Revisión «¿parece un producto de 10.000 €?» por una persona, mejor un compraventa
 
 **Alojamientos** · competidor: 790 €
@@ -189,21 +189,21 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 - ◐ Las reservas de Airbnb, Booking y Vrbo entran solas en el calendario
 - ✔ Limpiezas con cada salida
 - ◐ Reseña pedida sola
-- ✘ Factura con VERI*FACTU
+- ◐ Factura con VERI*FACTU
 - ✔ Alojamiento y unidades: el alojamiento dice si es profesional o no (anexo I A o B del RD 933/2021) y lleva los datos de los incisos 1 y 2 (titular y establecimiento, con la URL del anuncio)
 - ✔ Reservas a mano sin solapes: unidad, titular, llegada y salida con hora, número de viajeros, precio, origen (directa, Airbnb, Booking, Vrbo, otra) y número de referencia
 - ✔ Ficha de cada viajero con el anexo I (A.3 o B.3 según el alojamiento) y «falta para el parte» calculado del anexo, con el inciso citado
 - ✔ Los dos plazos de 24 horas del art. 6.3: al reservar, cambiar o anular, y a la llegada. Cuenta atrás por reserva, aviso en «Hoy» de lo que vence y registro de cuándo se comunicó (a mano, con el justificante que dé la plataforma)
-- ✘ Firma del parte en la tablet por cada viajero de 14 años o más (reutiliza la firma de los consentimientos)
-- ✘ Conservación de tres años desde la salida y propuesta de borrado pasado el plazo (lo confirma el dueño); el no profesional, según el abogado
+- ✔ Firma del parte en la tablet por cada viajero de 14 años o más (reutiliza la firma de los consentimientos)
+- ◐ Conservación de tres años desde la salida y propuesta de borrado pasado el plazo (lo confirma el dueño); el no profesional, según el abogado
 - ◐ Datos del pago del anexo I A.4.d (tipo, titular, fecha) sin guardar el número completo de la tarjeta hasta que lo diga el abogado
 - ◐ Exportar el calendario propio en .ics por unidad (para pegarlo en Airbnb, Booking o Vrbo) e importar el suyo desde archivo, con aviso de solape y sin duplicar al reimportar (por UID); el enlace, preparado y apagado hasta decidir D-044
 - ✔ Limpieza por salida con checklist y fotos, asignada a una persona de limpieza que la ve en el móvil sin datos de los viajeros ni importes, y estado de la unidad (sucia, limpiando, lista)
-- ✘ IVA de cada reserva con la ley: desde el 1/12/2026, apartamento o vivienda amueblados de 30 noches o menos, o con servicios hoteleros, al 10 % (91.Uno.2.2.º, que remite al 20.Uno.23.º e'), salvo la vivienda habitual del dueño
-- ✘ Pantalla «Hoy» al entrar: citas del día, llegadas, pendiente de cobrar, avisos y caja
-- ✘ Llegada de una familia de cuatro (dos menores, uno de menos de 14) con los cuatro partes completos y firmados, medida en la tablet (objetivo de partida, hipótesis: menos de 5 minutos)
-- ◐ Demo rica e inventada: una empresa de reformas, unas 12 obras en todos los estados, banco de unas 150 partidas, certificaciones de varios meses, partes con fotos, pedidos, una obra con desvío, una al 10 %, una que no llega al 10 %…
-- ✘ Recorrido de un día como dueño, recepción y limpieza, con capturas en 1440 y 820
+- ✔ IVA de cada reserva con la ley: desde el 1/12/2026, apartamento o vivienda amueblados de 30 noches o menos, o con servicios hoteleros, al 10 % (91.Uno.2.2.º, que remite al 20.Uno.23.º e'), salvo la vivienda habitual del dueño
+- ✔ Pantalla «Hoy» al entrar: llegadas y salidas por unidad, partes que vencen o a los que les falta un dato, limpiezas por hacer y solapes
+- ◐ Llegada de una familia de cuatro (dos menores, uno de menos de 14) con los cuatro partes completos y firmados, medida en la tablet (objetivo de partida, hipótesis: menos de 5 minutos)
+- ✔ Demo rica e inventada: un dueño con 6 unidades, unos dos meses de reservas de todos los orígenes, un calendario importado con un solape, partes en todos los estados y limpiezas hechas y pendientes
+- ✔ Recorrido de un día como dueño, recepción y limpieza, con capturas en 1440 y 820
 - ✘ Revisión «¿parece un producto de 10.000 €?» con capturas en ordenador y tablet: quien paga 2.000 € siente que se lleva una ganga
 
 **Taller** · competidor: 1.490 €
@@ -226,7 +226,7 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 - ✔ Estancia: si el cliente no decide o no recoge en 3 días hábiles desde que se le avisa, el programa cuenta los días que pasan de ese plazo y propone el cargo; nunca lo cobra solo
 - ✔ Pantalla «Hoy» del taller: coches dentro por estado (esperando aceptación, en el taller, esperando piezas, listos), entregas de hoy, averías ocultas con la cuenta atrás, pendiente de cobrar y caja
 - ◐ Recepción de un coche (cliente nuevo, inspección, fotos, presupuesto y firma) en menos de 5 minutos en la tablet, medido en la prueba de extremo a extremo
-- ✔ Demo rica e inventada: una empresa de reformas, unas 12 obras en todos los estados, banco de unas 150 partidas, certificaciones de varios meses, partes con fotos, pedidos, una obra con desvío, una al 10 %, una que no llega al 10 %…
+- ✔ Demo rica e inventada: unos 60 coches, órdenes de varias semanas en todos los estados, dos siniestros con su aseguradora, recambios pedidos y un coche en garantía
 - ◐ Recorrido de un día entero como recepción, jefe de taller y mecánico, con capturas en 1440 y 820
 - ✘ Revisión «¿parece un producto de 10.000 €?» con capturas en ordenador y tablet: quien paga 2.000 € siente que se lleva una ganga
 
@@ -234,11 +234,21 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 
 **Gestión** · competidor: 650 €
 
-- ✘ Facturas con varios tipos de IVA, retención de IRPF y VERI*FACTU
-- ✘ Presupuestos con seguimiento automático y facturas periódicas que se emiten solas
-- ✘ Las facturas de proveedores que llegan por correo se registran solas
-- ✘ Avisos de cobro automáticos
-- ✘ IVA (303), IRPF (130) y retenciones (111) calculados, y libros para la gestoría
+- ◐ Facturas con varios tipos de IVA y retención de IRPF; VERI*FACTU, apagado
+- ✘ Presupuestos con seguimiento automático y facturas periódicas que se emiten solas (el seguimiento está en Presupuestos)
+- ✘ Las facturas de proveedores que llegan por correo se registran solas (hoy, a mano)
+- ◐ Avisos de cobro: el aviso sale preparado y lo manda una persona; automático, no
+- ◐ Libros de ingresos y gastos para la gestoría; el IVA (303), el IRPF (130) y las retenciones (111) calculados esperan al asesor
+- ✔ Factura desde el presupuesto aceptado, sin volver a teclear, con las opciones que eligió el cliente
+- ✔ Rectificativa que deja facturar otra vez el mismo presupuesto
+- ✔ Gastos con proveedor, NIF, número, base, cuota, retención, categoría y justificante
+- ✔ Qué me deben y qué debo: vencimientos, cobros y pagos a medias
+- ◐ Retención del 1 % para quien está en módulos: en la factura, sí; en Presupuestos, todavía no
+- ✔ Pantalla «Hoy»: facturas por hacer, vencidas, pagos de la semana y gastos sin justificante
+- ◐ De un presupuesto aceptado a la factura en PDF, medido (4 toques, 7 si falta el NIF; falta medir a una persona)
+- ✔ Demo rica e inventada, con facturas en todos los estados
+- ✔ Recorrido de un día, con capturas
+- ✘ Revisión «¿parece un producto de 10.000 €?» por una persona, mejor un autónomo
 
 **Facturas** · competidor: 450 €
 
@@ -249,9 +259,22 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 
 **Presupuestos** · competidor: 350 €
 
-- ✘ Describes el trabajo y la IA prepara el presupuesto con tus tarifas
-- ✘ PDF con tu logo listo para enviar
-- ✘ Seguimiento: avisa de los que esperan respuesta y se recuerdan con un clic
+- ◐ Describes el trabajo y la IA prepara el presupuesto con tus tarifas (el programa no trae modelo: probado con uno simulado)
+- ✔ PDF con tu logo listo para enviar
+- ✔ Seguimiento: avisa de los que esperan respuesta y se recuerdan con un clic (lo manda la persona)
+- ✔ Tarifas propias: servicio, unidad, precio sin IVA y grupo; importar y exportar CSV
+- ✔ Presupuesto a mano: líneas, cantidad, descuentos, IVA por línea que elige el autónomo, retención y total
+- ✔ Numeración propia y versiones: cambiar uno ya presentado crea otra versión y se ve qué cambió
+- ✔ Validez: caduca solo y nunca se acepta por silencio; se puede repetir con precios de hoy
+- ✔ Líneas opcionales que el cliente elige al firmar
+- ✔ Aceptación con firma en la pantalla, con copia para el cliente
+- ✔ Firma en casa del cliente: información y formulario de desistimiento
+- ✔ Por qué se perdieron: motivo al rechazar y cuántos se aceptan
+- ✔ Pantalla «Hoy»: esperan respuesta, caducan esta semana, recordatorios, aceptados por empezar e importe en el aire
+- ◐ Un presupuesto de seis líneas, de cero a PDF, medido (falta el cronómetro con una persona)
+- ✔ Demo rica e inventada: un autónomo de oficio, 41 tarifas y 25 presupuestos en todos los estados
+- ✔ Recorrido de un día como titular, administración y colaborador, con capturas en 1440 y 820
+- ✘ Revisión «¿parece un producto de 10.000 €?» por una persona, mejor un autónomo
 
 ### Complementos con IA
 
@@ -330,9 +353,9 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 
 | Herramienta | Qué hace |
 |---|---|
-| Oficina de agentes | 34 puestos (24 en servicio, 5 en retoque, 5 fusionados) con ficha, examen y versiones; trabajan en tandas nocturnas programadas |
+| Oficina de agentes | 34 puestos (28 en servicio, 1 en retoque, 5 fusionados) con ficha, examen y versiones; trabajan en tandas nocturnas programadas |
 | Panel de control | Inicio, oficina, calendario, archivos, estadísticas y chat con IA sobre el estado del repositorio (`tools/panel_datos.py`) |
 | Núcleo del sistema (`src/`) | CEO limitado, versiones de instrucciones con aprobación humana, adaptador de modelos |
-| Proceso de referencia (seguros) | Apertura de siniestros con datos inventados: **en borrador**; D-011 lo pide para el 12/02/2027 |
+| Proceso de referencia (seguros) | Apertura de siniestros con datos inventados: los 20 casos la recorren entera **con la IA y la aseguradora simuladas**; falta medirla con una IA de verdad y el Control B. D-011 la pide para el 12/02/2027 |
 | Kit comercial | Primera conversación, hojas, objeciones y plantillas de diagnóstico y propuesta (`knowledge/comercial/`) |
 

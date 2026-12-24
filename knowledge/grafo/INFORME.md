@@ -5,9 +5,9 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 
 ## Resumen
 
-- 7271 nodos: seccion 6337, documento 521, fuente 162, habilidad 65, decision 61, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11703 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 415 AMBIGUAS (para revisar).
-- 13 comunidades de temas.
+- 7272 nodos: seccion 6338, documento 521, fuente 162, habilidad 65, decision 61, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 11704 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 415 AMBIGUAS (para revisar).
+- 12 comunidades de temas.
 
 ## Nodos centrales
 
@@ -30,15 +30,15 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
-- **Registro de fuentes** · intermediación 0.085 · une la comunidad 0 con 1, 2, 3, 5, 6, 7
-- **Trabajo nocturno de Claude** · intermediación 0.068 · une la comunidad 2 con 0, 1, 3, 5, 6, 7
-- **Registro de decisiones** · intermediación 0.04 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
-- **Habilidades de los agentes** · intermediación 0.026 · une la comunidad 5 con 1, 2, 3, 4, 6, 7
-- **L2 (puerta técnica)** · intermediación 0.01 · une la comunidad 11 con 0, 1, 2, 3, 5, 6
-- **Índice del conocimiento de Esclusa** · intermediación 0.009 · une la comunidad 1 con 0, 2, 3, 5, 6, 7
-- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.008 · une la comunidad 7 con 0, 1, 2, 3, 5, 8
-- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.007 · une la comunidad 10 con 0, 1, 2, 3, 5, 6
-- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.007 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
+- **Registro de fuentes** · intermediación 0.085 · une la comunidad 0 con 1, 2, 3, 4, 6, 7
+- **Trabajo nocturno de Claude** · intermediación 0.068 · une la comunidad 2 con 0, 1, 3, 4, 6, 7
+- **Registro de decisiones** · intermediación 0.04 · une la comunidad 3 con 0, 1, 2, 4, 6, 7
+- **Habilidades de los agentes** · intermediación 0.026 · une la comunidad 4 con 1, 2, 3, 5, 6, 7
+- **L2 (puerta técnica)** · intermediación 0.01 · une la comunidad 11 con 0, 1, 2, 3, 4, 6
+- **Índice del conocimiento de Esclusa** · intermediación 0.009 · une la comunidad 1 con 0, 2, 3, 4, 6, 7
+- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.008 · une la comunidad 7 con 0, 1, 2, 3, 4, 8
+- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.007 · une la comunidad 10 con 0, 1, 2, 3, 4, 6
+- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.007 · une la comunidad 3 con 0, 1, 2, 4, 6, 7
 - **Legal y privacidad** · intermediación 0.005 · une la comunidad 8 con 0, 1, 3, 4, 5, 6
 
 ## Conexiones sorprendentes
@@ -74,13 +74,13 @@ Cohesión 0.13 · 110 nodos: Trabajo nocturno de Claude; Programa de Clínicas y
 
 Cohesión 0.06 · 97 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Base de datos (D-023, propuesta); Fase 1 del mandato de agentes · Informe de cierre; Informe de la mañana · 28/11/2026; Informe de la mañana · 27/11/2026; Informe de la mañana · 29/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 89 más)
 
-### 4 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
+### 4 · claude/habilidades · CEO digital y Habilidades de los agentes
+
+Cohesión 0.06 · 97 nodos: CEO digital; Habilidades de los agentes; Jefe comercial; Éxito de cliente; CEO digital; Plan y seguimiento; Propuestas; Calidad y riesgo (y 89 más)
+
+### 5 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
 Cohesión 0.08 · 88 nodos: Legal y privacidad; Arquitecto de procesos; Jefe comercial; Director financiero; IA y evaluación; Seguridad; Arquitecto técnico; Plan y seguimiento (y 80 más)
-
-### 5 · claude/habilidades · CEO digital y Habilidades de los agentes
-
-Cohesión 0.06 · 85 nodos: CEO digital; Habilidades de los agentes; Jefe comercial; Éxito de cliente; CEO digital; Plan y seguimiento; Propuestas; Calidad y riesgo (y 77 más)
 
 ### 6 · knowledge/agentes · Experto en asesorías, gestorías y despachos y Director financiero
 
@@ -96,7 +96,7 @@ Cohesión 0.1 · 60 nodos: Coordinación sectorial y seguros; Legal y privacidad
 
 ### 9 · claude/habilidades · Backend y Especialista en ciberseguridad
 
-Cohesión 0.11 · 50 nodos: Backend; Especialista en ciberseguridad; Plataforma y operaciones; Arquitecto técnico; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones; Arquitecto de datos e IA (y 42 más)
+Cohesión 0.1 · 50 nodos: Backend; Especialista en ciberseguridad; Plataforma y operaciones; Arquitecto técnico; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones; Arquitecto de datos e IA (y 42 más)
 
 ### 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
 
@@ -105,10 +105,6 @@ Cohesión 0.24 · 43 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Inven
 ### 11 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
 Cohesión 0.36 · 16 nodos: Acta de protección de la IA y examen de 50 casos; L2 (puerta técnica); Conversaciones con IA y evaluación; Reunión: IA y evaluación y Seguridad; Conversaciones con CEO digital; Conversaciones con Registro de decisiones; Plan de construcción · 18/11/2026 → 12/02/2027; Conversaciones con Plan y seguimiento (y 8 más)
-
-### 12 · claude/habilidades · Diseño y experiencia y Diseñador de producto y experiencia (UX)
-
-Cohesión 0.26 · 12 nodos: Diseño y experiencia; Diseñador de producto y experiencia (UX); LEY-ACCESIBILIDAD-11-2023 · Ley 11/2023 (accesibilidad de productos y servicios, transpone la Directiva (UE) 2019/882); Diseñador de producto y experiencia (UX); NNG-HEURISTICAS · 10 heurísticas de usabilidad (Jakob Nielsen); W3C-WCAG22 · Web Content Accessibility Guidelines (WCAG) 2.2; Flujo y pantallas de una tarea; Prueba de usabilidad (y 4 más)
 
 ## Huecos
 
@@ -133,11 +129,11 @@ Cohesión 0.26 · 12 nodos: Diseño y experiencia; Diseñador de producto y expe
 
 _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 
-- **¿Por qué «Registro de fuentes» conecta la comunidad 0 con las comunidades 1, 2, 3, 5?**
+- **¿Por qué «Registro de fuentes» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?**
   _Intermediación alta (0.085): es un puente entre temas._
-- **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 2 con las comunidades 0, 1, 3, 5?**
+- **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 2 con las comunidades 0, 1, 3, 4?**
   _Intermediación alta (0.068): es un puente entre temas._
-- **¿Por qué «Registro de decisiones» conecta la comunidad 3 con las comunidades 0, 1, 2, 5?**
+- **¿Por qué «Registro de decisiones» conecta la comunidad 3 con las comunidades 0, 1, 2, 4?**
   _Intermediación alta (0.04): es un puente entre temas._
 - **¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._

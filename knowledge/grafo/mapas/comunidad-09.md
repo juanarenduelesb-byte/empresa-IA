@@ -2,14 +2,14 @@
 tipo: "mapa"
 comunidad: 9
 miembros: 50
-cohesion: 0.11
+cohesion: 0.1
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 9 · claude/habilidades · Backend y Especialista en ciberseguridad
 
-50 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
+50 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
 
 ## Documentos
 
@@ -21,9 +21,9 @@ tags:
 - [[knowledge/ingenieria/plataforma-operaciones|Ingeniero de plataforma y operaciones (DevOps/SRE)]]
 - [[knowledge/agentes/int|Integraciones]]
 - [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
-- [[knowledge/ingenieria/backend|Especialista backend]]
 - [[knowledge/agentes/sec|Seguridad]]
 - [[precedents/README|Biblioteca de precedentes]]
+- [[knowledge/ingenieria/backend|Especialista backend]]
 - [[knowledge/procesos/automatizacion|Especialista en automatización]]
 - [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
 - [[knowledge/agentes/dat|Datos de prueba]]

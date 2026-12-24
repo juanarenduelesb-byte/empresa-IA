@@ -79,6 +79,7 @@ async function carga() {
 
 function estadoClase(c) {
   if (c.anulada) return h("span", { class: "pastilla mal" }, "Anulada");
+  if (c.cierre) return h("span", { class: "pastilla mal" }, `Cerrado: ${c.cierre}`);
   if (c.mia && c.mia.estado === "reservada") return h("span", { class: "pastilla ok" }, "✓ Tienes plaza");
   if (c.mia) return h("span", { class: "pastilla aviso" }, `En lista de espera · n.º ${c.mia.posicion}`);
   if (c.libres === 0) return h("span", { class: "pastilla gris" }, "Llena");
@@ -87,7 +88,7 @@ function estadoClase(c) {
 
 function botonClase(c) {
   if (c.anulada) return null;
-  if (c.mia && c.mia.estado === "espera" && c.libres > 0) {
+  if (c.mia && c.mia.estado === "espera" && c.libres > 0 && !c.cierre) {
     // G1: plaza libre a última hora (la lista ya no sube sola): quien está en la lista la puede coger.
     return h("div", { class: "botones-socio" },
       h("button", { type: "button", onclick: ocupado(async () => {

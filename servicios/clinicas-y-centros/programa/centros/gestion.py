@@ -329,9 +329,13 @@ def quitar_festivo(conn: sqlite3.Connection, ids: list[int]) -> int:
     if not ids:
         raise DatoNoValido("No has dicho qué días quitar.")
     with transaccion(conn):
-        n = 0
+        n, del_centro = 0, []
         for i in ids:
+            f = conn.execute("SELECT fecha, persona_id FROM festivo WHERE id = ?", (i,)).fetchone()
+            if f and f["persona_id"] is None:
+                del_centro.append(f["fecha"])
             n += conn.execute("DELETE FROM festivo WHERE id = ?", (i,)).rowcount
+        clases.reabrir_dias(conn, del_centro, datetime.now())
     if not n:
         raise NoEncontrado("Esos días ya no estaban marcados.")
     return n

@@ -2,7 +2,7 @@
 
 Para Juan. Manda los 20 mensajes **inventados** a Claude y dice, campo por campo, en qué acierta. Gasta dinero de tu cuenta: por eso la lanzas tú, en tu ordenador, y pide un tope. **No pegues la clave en ningún chat,** tampoco en este.
 
-1. **La clave.** Crea una en la consola de Anthropic, solo para esto, con un límite de gasto bajo si la consola te deja ponerlo. En tu copia del repositorio, abre `.env` (si no existe, copia `.env.example`) y ponla detrás de `VARIOS_ANTHROPIC_API_KEY=`. Ese archivo no se sube a GitHub.
+1. **La clave.** Crea una en la consola de Anthropic, solo para esto, con un límite de gasto bajo si la consola te deja ponerlo. En tu copia del repositorio, abre `.env` (si no existe, créalo con `python3 tools/preparar_env.py`) y ponla detrás de `VARIOS_ANTHROPIC_API_KEY=`. Ese archivo no se sube a GitHub.
 2. **El modelo y su precio.** Mira en la web de Anthropic el nombre exacto del modelo y lo que cuesta un millón de tokens de entrada y de salida. Pásalo a euros. Aquí no hay ningún precio puesto, para no fiarnos de uno viejo.
 3. **Primero, un caso.** Con Docker abierto, en la carpeta del repositorio (cambia lo que va en mayúsculas):
 

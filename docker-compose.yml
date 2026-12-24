@@ -1,4 +1,4 @@
-# Entorno local: PostgreSQL 16 y la API. Arranque: cp .env.example .env && docker compose up --build
+# Entorno local: PostgreSQL 16 y la API. Arranque: python3 tools/preparar_env.py && docker compose up --build
 services:
   db:
     image: postgres:16

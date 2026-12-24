@@ -132,6 +132,18 @@ def test_anular_a_quien_ya_se_marco_devuelve_su_sesion_del_bono(fit):
     assert fit.usadas(bono) == 0
 
 
+def test_el_socio_no_recupera_la_sesion_despues_de_que_le_pasen_lista(fit):
+    """Lo encontró la revisión independiente del 24/12, en el arreglo de arriba."""
+    cid, bono = fit.clase(fit.linea), fit.bono(fit.a)
+    antes = datetime(2027, 1, 11, 17, 50)
+    clases.reservar(fit.conn, cid, fit.a, OCHO)
+    rid = fit.reserva(cid, fit.a)["id"]
+    clases.marcar_asistencia(fit.conn, rid, "vino", fit.admin, "admin", antes)
+    with pytest.raises(DatoNoValido, match="recepción"):
+        clases.anular_reserva(fit.conn, rid, antes, por="socio", cliente_id=fit.a)
+    assert fit.usadas(bono) == 1 and fit.reserva(cid, fit.a)["asistencia"] == "vino"
+
+
 # --- Días de cierre y ausencias -----------------------------------------------------------------------------------
 
 
@@ -172,6 +184,31 @@ def test_en_un_dia_cerrado_nadie_sube_de_la_lista(fit):
     gestion.anadir_festivo(fit.conn, "2027-01-18", None, "Fiesta local", fit.admin)
     assert clases.anular_reserva(fit.conn, fit.reserva(cid, fit.a)["id"], OCHO)["subidos"] == []
     assert clases.libres_con_espera(fit.conn, datetime(2027, 1, 18, 9, 0)) == []  # ni «Hoy» pide llamar a nadie
+
+
+def test_al_quitar_el_festivo_la_plaza_libre_es_del_primero_de_la_lista(fit):
+    cid = fit.clase(fit.linea, SIGUIENTE)
+    for x in (fit.a, fit.b):
+        clases.reservar(fit.conn, cid, x, OCHO)
+    gestion.anadir_festivo(fit.conn, "2027-01-18", None, "Puesto por error", fit.admin)
+    clases.anular_reserva(fit.conn, fit.reserva(cid, fit.a)["id"], OCHO)
+    gestion.quitar_festivo(fit.conn, [f["id"] for f in fit.conn.execute("SELECT id FROM festivo")])
+    assert fit.reserva(cid, fit.b)["estado"] == "reservada"
+
+
+def test_en_un_dia_cerrado_ni_se_avisa_de_plazas_ni_se_ve_lo_vacio(fit):
+    """Sube de la lista y después se cierra el día: no se le escribe que ya tiene plaza, y el móvil dice que cierra."""
+    cid = fit.clase(fit.linea, SIGUIENTE)
+    for x in (fit.a, fit.b):
+        clases.reservar(fit.conn, cid, x, OCHO)
+    clases.anular_reserva(fit.conn, fit.reserva(cid, fit.a)["id"], OCHO)
+    assert cid in [x["clase_id"] for x in clases.subidas_sin_avisar(fit.conn, OCHO, "Centro")]
+    gestion.anadir_festivo(fit.conn, "2027-01-18", None, "Fiesta local", fit.admin)
+    assert cid not in [x["clase_id"] for x in clases.subidas_sin_avisar(fit.conn, OCHO, "Centro")]
+    movil = {c["id"]: c for c in clases.clases_para_socio(fit.conn, fit.b, OCHO)["clases"]}
+    assert movil[cid]["cierre"] == "Fiesta local"
+    clases.anular_reserva(fit.conn, fit.reserva(cid, fit.b)["id"], OCHO)
+    assert cid not in [c["id"] for c in clases.semana(fit.conn, SIGUIENTE, OCHO)["clases"]]
 
 
 def test_las_vacaciones_del_monitor_avisan_de_sus_clases(fit):

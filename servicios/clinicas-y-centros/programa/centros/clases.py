@@ -78,7 +78,8 @@ def _cierre(conn: sqlite3.Connection, dia: str) -> str | None:
 
 # En un día de cierre solo se ven las clases que ya tenían a alguien, para anularlas y avisar.
 _A_LA_VISTA = (" AND (NOT EXISTS (SELECT 1 FROM festivo f WHERE f.fecha = substr(c.inicio, 1, 10)"
-               " AND f.persona_id IS NULL) OR EXISTS (SELECT 1 FROM reserva_clase v WHERE v.clase_id = c.id))")
+               " AND f.persona_id IS NULL) OR EXISTS (SELECT 1 FROM reserva_clase v WHERE v.clase_id = c.id"
+               " AND (v.estado != 'anulada' OR v.anulada_por = 'clase')))")
 
 
 def _min(hhmm: str) -> int:
@@ -438,6 +439,14 @@ def en_dias(conn: sqlite3.Connection, desde: date, hasta: date, ahora: datetime,
                 (ahora.isoformat(timespec="minutes"), desde.isoformat(), hasta.isoformat(), persona_id, persona_id))]
 
 
+def reabrir_dias(conn: sqlite3.Connection, dias: list[str], ahora: datetime) -> None:
+    """Al quitar un festivo: si alguien anuló mientras estaba puesto, su plaza es del primero de la lista."""
+    for dia in dias:
+        for c in conn.execute("SELECT id FROM clase WHERE anulada IS NULL AND inicio > ? AND substr(inicio, 1, 10) = ?"
+                              " ORDER BY inicio", (ahora.isoformat(timespec="minutes"), dia)).fetchall():
+            promover(conn, c["id"], ahora)
+
+
 def lineas_de(conn: sqlite3.Connection, columna: str, valor: int) -> int:
     """Cuántas líneas del horario en vigor da esa persona (`persona_id`) o se dan en esa sala (`sala_id`)."""
     if columna not in ("persona_id", "sala_id"):
@@ -596,6 +605,8 @@ def anular_reserva(conn: sqlite3.Connection, reserva_id: int, ahora: datetime, p
     c = _clase(conn, r["clase_id"])
     if c["inicio"] <= ahora.isoformat(timespec="minutes"):
         raise DatoNoValido("La clase ya ha empezado: la reserva ya no se anula (en la lista se marca «No vino»).")
+    if cliente_id is not None and r["asistencia"]:  # si no, el socio recuperaría la sesión del bono con la clase dada
+        raise DatoNoValido("Ya han pasado lista en esta clase: habla con recepción.")
     with transaccion(conn):
         tarde = 1 if r["estado"] == "reservada" and es_tarde(c["inicio"], ahora) else None
         devolver_bono(conn, reserva_id)  # la lista se pasa desde 15 minutos antes: pudo gastar ya su sesión
@@ -768,7 +779,9 @@ def subidas_sin_avisar(conn: sqlite3.Connection, ahora: datetime, centro: str) -
         "SELECT r.id, r.cliente_id, cl.nombre, cl.apellidos, cl.telefono, t.nombre AS tipo, c.inicio, c.id AS clase_id,"
         " r.subio FROM reserva_clase r JOIN clase c ON c.id = r.clase_id JOIN clase_tipo t ON t.id = c.tipo_id"
         " JOIN cliente cl ON cl.id = r.cliente_id WHERE r.estado = 'reservada' AND r.subio IS NOT NULL"
-        " AND r.avisado IS NULL AND c.anulada IS NULL AND c.inicio > ? ORDER BY c.inicio",
+        " AND r.avisado IS NULL AND c.anulada IS NULL AND c.inicio > ?"
+        " AND NOT EXISTS (SELECT 1 FROM festivo f WHERE f.fecha = substr(c.inicio, 1, 10) AND f.persona_id IS NULL)"
+        " ORDER BY c.inicio",
         (ahora.isoformat(timespec="minutes"),))
     return [{**dict(f), "whatsapp": texto_subio(f["nombre"], f["tipo"], f["inicio"], centro)} for f in filas]
 
@@ -875,6 +888,7 @@ def clases_para_socio(conn: sqlite3.Connection, cliente_id: int, ahora: datetime
         salida.append({
             "id": d["id"], "tipo": d["tipo"], "inicio": d["inicio"], "fin": d["fin"], "sala": d["sala"],
             "monitor": d["monitor"], "plazas": d["plazas"], "libres": d["libres"], "anulada": d["anulada"],
+            "cierre": d["cierre"],
             "hay_espera": d["espera"] > 0,
             "anular_es_tarde": es_tarde(d["inicio"], ahora),
             "lista_sube_sola": _sube_sola(d["inicio"], ahora),

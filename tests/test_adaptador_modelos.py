@@ -259,7 +259,13 @@ def test_hace_caso_a_lo_que_pide_la_api_al_reintentar():
     assert salida == "ok" and dormidos == [7.0]
     # Pide más de lo que se espera: se para en el primer intento, sin dormir.
     assert probar((429, fallo, {"retry-after": "3600"}), bien) == ("Agotado", 1, [])
-    assert probar((500, fallo, {"x-should-retry": "false"}), bien) == ("ErrorClasificado", 1, [])
+    assert probar((500, fallo, {"x-should-retry": "false"}), bien) == ("Agotado", 1, [])
+    # Si no cabe en el plazo total, no se duerme para acabar igual sin respuesta.
+    reloj = iter([0, 0, 100] + [100] * 9)
+    p = ProveedorClaude("claude-x", clave="inventada", enviar=lambda r, s: (429, fallo, {"retry-after": "30"}))
+    a = Adaptador(p, dormir=lambda s: pytest.fail("no tenía que dormir"), reloj=lambda: next(reloj))
+    with pytest.raises(Agotado):
+        a.completar(Peticion("s", "m", "prueba"))
     # Una cabecera rara no rompe nada ni espera para siempre.
     for raro in ("Wed, 21 Oct 2026 07:28:00 GMT", "nan", "inf", "-5", ""):
         salida, _, dormidos = probar((529, fallo, {"retry-after": raro}), bien)

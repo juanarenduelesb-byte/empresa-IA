@@ -128,7 +128,8 @@ class Adaptador:
             return self.proveedor.llamar(p, min(self.plazo_s, queda))
 
         try:
-            r = con_reintentos(intento, max_intentos=self.max_intentos, dormir=self.dormir)
+            r = con_reintentos(intento, max_intentos=self.max_intentos, dormir=self.dormir,
+                               queda=lambda: self.plazo_total_s - (self.reloj() - inicio))
         except (ErrorClasificado, Agotado, TiempoAgotado) as e:
             llamada.resultado = f"error: {type(e).__name__}: {getattr(e, 'tipo', '') or getattr(e, 'ultimo', '')}"
             raise
@@ -252,9 +253,10 @@ class ProveedorClaude:
             error = datos.get("error") if isinstance(datos, dict) else None
             tipo = error.get("type", "desconocido") if isinstance(error, dict) else "desconocido"
             cabeceras = resto[0] if resto else {}
-            clase = ("autorizacion" if codigo in AUTORIZACION else "transitorio"
-                     if codigo in TRANSITORIOS and cabeceras.get("x-should-retry") != "false" else "permanente")
-            raise ErrorClasificado(clase, f"API de Claude: HTTP {codigo} ({tipo})", _segundos(cabeceras))
+            clase = ("transitorio" if codigo in TRANSITORIOS else "autorizacion" if codigo in AUTORIZACION
+                     else "permanente")
+            raise ErrorClasificado(clase, f"API de Claude: HTTP {codigo} ({tipo})", _segundos(cabeceras),
+                                   insistir=cabeceras.get("x-should-retry") != "false")
         try:
             texto = "".join(b.get("text", "") for b in datos.get("content", []) if b.get("type") == "text")
             uso = datos.get("usage", {})

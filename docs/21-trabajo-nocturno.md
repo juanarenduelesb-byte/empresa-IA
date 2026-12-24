@@ -61,7 +61,7 @@ Plan en [docs/39](39-proceso-referencia.md). Es la prioridad (D-011). **El model
 
 ### Línea servicios (las tandas «servicios» cogen de aquí)
 Gestión es uno de los tres programas que elige el modelo de Álvaro y lo que le falta a Presupuestos para poder venderse. Listón en [TERMINADO](../servicios/empresas-y-autonomos/TERMINADO.md#gestión-facturación-gastos-e-impuestos-para-autónomos-y-pymes). **VERI\*FACTU sigue apagado** (faltan los PDF de la AEAT) y ninguna cifra de impuestos sale sin su artículo leído.
-- [ ] GT0 · Lista, plan y arquitectura: detalla las líneas de Gestión con fuente, qué se reutiliza de Presupuestos, Reformas y la facturación común, y la decisión en DECISIONS.md **como propuesta**. Si algo no se puede hacer sin asesor, se dice antes de construir.
+- [~] (en curso, tanda 1, 24/12 02:31) GT0 · Lista, plan y arquitectura: detalla las líneas de Gestión con fuente, qué se reutiliza de Presupuestos, Reformas y la facturación común, y la decisión en DECISIONS.md **como propuesta**. Si algo no se puede hacer sin asesor, se dice antes de construir.
 - [ ] GT1 · De presupuesto aceptado a factura, sin volver a teclear, con las series y las rectificativas que ya existen.
 - [ ] GT2 · Gastos: apuntar un gasto con su proveedor, base, cuota y justificante; categorías; proveedores.
 - [ ] GT3 · «Qué me deben y qué debo»: vencimientos, cobros y pagos a medias, y el libro de ingresos y gastos en CSV para la gestoría.

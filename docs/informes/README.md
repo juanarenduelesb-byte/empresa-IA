@@ -4,6 +4,7 @@ Uno por noche de trabajo, con el formato de [22-plan-hasta-febrero.md](../22-pla
 
 | Fecha | Informe |
 |---|---|
+| 24/12/2026 | [Noche del 23 al 24/12: marca de Esclusa ES1 a ES6, referencia Q9 a Q13 (modelo simulado), Gestión GT0 a GT4 y agentes W9 a W11 (`fnz` v4 no pasa)](2026-12-24.md) |
 | 22/12/2026 | [Noche del 21 al 22/12: referencia Q0 a Q8 (ensayo con modelo simulado), Concesionario K0 a K7, Presupuestos B0 a B5, lecturas L1 y L3 (L2 parada) y agentes W6 a W8 (`fnz` no pasa)](2026-12-22.md) |
 | 20/12/2026 | [Noche del 19 al 20/12: proceso de referencia A12 y P0 a P5, y agentes W4 y W5](2026-12-20.md) |
 | 19/12/2026 | [Noches 15 y 16: Alojamientos II y auditoría 6 de 6 (AL1 a AL16: 8 ✔, 8 ◐; AP1 a AP5: 3 ✔, 1 ◐, 1 ✘) y agentes W1 a W3](2026-12-19.md) |

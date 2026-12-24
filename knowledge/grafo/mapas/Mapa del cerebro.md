@@ -12,14 +12,14 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 - [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · docs · Registro de fuentes y Esclusa · empresa-IA]] (131 nodos)
 - [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx]] (114 nodos)
-- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (108 nodos)
+- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (110 nodos)
 - [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (88 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (84 nodos)
 - [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · claude/habilidades · CEO digital y Habilidades de los agentes]] (82 nodos)
 - [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · knowledge/agentes · Experto en asesorías, gestorías y despachos y Director financiero]] (63 nodos)
 - [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y D-011 · Construir primero, clientes desde el 15/02/2027]] (62 nodos)
 - [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · knowledge/sectores · Coordinación sectorial y seguros y Legal y privacidad]] (60 nodos)
-- [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · claude/habilidades · Backend y Especialista en ciberseguridad]] (55 nodos)
+- [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · claude/habilidades · Backend y Especialista en ciberseguridad]] (54 nodos)
 - [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental]] (43 nodos)
 - [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)]] (18 nodos)
 - [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación]] (16 nodos)
@@ -28,14 +28,14 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Nodos centrales
 
 - [[knowledge/fuentes/registro|Registro de fuentes]] · 289 vecinos
-- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 279 vecinos
+- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 280 vecinos
 - [[DECISIONS|Registro de decisiones]] · 215 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Esclusa]] · 125 vecinos
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · 103 vecinos
 - [[knowledge/estudios/README|Estudios]] · 88 vecinos
 - [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · 86 vecinos
+- L2 (puerta técnica) · 85 vecinos
 - [[processes/catalog/README|Catálogo de procesos P01–P38]] · 85 vecinos
-- L2 (puerta técnica) · 84 vecinos
 - [[CLAUDE|Esclusa · empresa-IA]] · 83 vecinos
 - [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · 82 vecinos
 - [[processes/catalog/P22-gestion-de-errores-y-reintentos|P22 · Gestión de errores y reintentos]] · 72 vecinos
@@ -50,20 +50,20 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[DECISIONS|Registro de decisiones]] · conecta las comunidades 0, 1, 2, 5, 6, 7
 - [[claude/habilidades/README|Habilidades de los agentes]] · conecta las comunidades 1, 2, 3, 4, 6, 7
 - L2 (puerta técnica) · conecta las comunidades 0, 1, 2, 4, 5, 6
-- [[knowledge/INDEX|Índice del conocimiento de Esclusa]] · conecta las comunidades 0, 2, 4, 5, 6, 7
-- [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · conecta las comunidades 0, 1, 2, 4, 5, 8
-- [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · conecta las comunidades 0, 1, 2, 4, 5, 6
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · conecta las comunidades 0, 1, 2, 5, 6, 7
-- [[knowledge/agentes/leg|Legal y privacidad]] · conecta las comunidades 0, 1, 3, 4, 5, 6
+- [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · conecta las comunidades 0, 1, 2, 4, 5, 8
+- [[knowledge/INDEX|Índice del conocimiento de Esclusa]] · conecta las comunidades 0, 2, 4, 5, 6, 7
+- [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · conecta las comunidades 0, 1, 2, 4, 5, 6
+- [[knowledge/estudios/README|Estudios]] · conecta las comunidades 0, 1, 2, 4, 5, 6
 
 ## Preguntas abiertas
 
 - ¿Por qué «Registro de fuentes» conecta la comunidad 0 con las comunidades 1, 2, 4, 5?  
   Intermediación alta (0.085): es un puente entre temas.
 - ¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 2 con las comunidades 0, 1, 4, 5?  
-  Intermediación alta (0.068): es un puente entre temas.
+  Intermediación alta (0.065): es un puente entre temas.
 - ¿Por qué «Registro de decisiones» conecta la comunidad 4 con las comunidades 0, 1, 2, 5?  
-  Intermediación alta (0.04): es un puente entre temas.
+  Intermediación alta (0.041): es un puente entre temas.
 - ¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.  
   Una decisión en propuesta que ya sostiene mucho contenido.
 - ¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 26 secciones.  

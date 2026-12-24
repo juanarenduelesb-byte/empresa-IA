@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 9
-miembros: 55
-cohesion: 0.09
+miembros: 54
+cohesion: 0.1
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 9 · claude/habilidades · Backend y Especialista en ciberseguridad
 
-55 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+54 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
 
 ## Documentos
 

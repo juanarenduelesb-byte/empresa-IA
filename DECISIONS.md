@@ -136,7 +136,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: los socios quieren recibir solo trabajo revisado a fondo y que cada corrección mejore la oficina.
 - Alcance: la oficina interna. La matriz de aprobaciones por riesgo del producto (docs/14) no cambia.
 - Riesgo: más coste en tokens y bucles si Calidad es demasiado dura. Mitigación: máximo 4 rondas por versión y escalado al socio.
-- Estado: propuesta.
+- Estado: propuesta. Cambiada por D-062 (24/12/2026): una revisión, una corrección y se entrega.
 
 ## D-020 — Seis puestos nuevos en la oficina: CFO, contabilidad, éxito de cliente, plataforma, diseño y cumplimiento
 - Fecha: 2026-11-17
@@ -510,3 +510,20 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: Juan pidió que las tareas de los chats, las programadas y las nocturnas se vean ahí y estén siempre al día.
 - Riesgo: depende de que cada sesión lo apunte; si una se corta, la tarjeta se queda «Sin noticias desde…». La oficina tiene invitados de fuera: por eso las reglas de qué no se escribe.
 - Estado: pedida por Juan el 23/12/2026 en el chat; pendiente de que dé por bueno el resultado.
+
+## D-062 — Lo que se pide se entrega hecho: Calidad mejora, no frena
+- Fecha: 24/12/2026
+- Decisión: en la oficina, Calidad repasa cada entrega una sola vez. Si ve algo grave o la media baja de 4, el agente lo corrige una vez y se entrega en cualquier caso, terminado y sin pedir un OK. El socio pide cambios desde la propia entrega. Los agentes hacen el trabajo con las fechas del encargo, eligen lo razonable cuando falta un detalle y no convierten dudas en preguntas. Los vídeos e imágenes, que la página no puede hacer, pasan a la tarea programada «Producción». Cambia D-019.
+- Motivo: Juan: «quiero que lo que se pida se haga […], calidad siempre lo rechaza y al final nunca se acaba haciendo nada». El 24/12, su encargo de reels dio siete vueltas entre el jefe comercial y Calidad sin entregar nada: la entrega se cortaba por larga y la rúbrica exigía un 4,5 sin un solo fallo medio.
+- Lo que no cambia: nada se envía, publica, paga ni firma solo; no se inventan datos; la rúbrica de entregables a clientes (`src/varios/calidad/rubrica.py`) y la matriz de aprobaciones (docs/14) siguen igual.
+- Riesgo: llegarán entregas con algún fallo que antes se habría parado. Mitigación: la nota y los fallos que vio Calidad quedan a la vista en cada entrega.
+- Estado: pedida por Juan el 24/12/2026 en el chat; pendiente de que dé por bueno el resultado.
+
+## D-063 — Un centro de mando por departamento, dentro de Proyectos
+- Fecha: 24/12/2026
+- Decisión: Proyectos abre con los siete departamentos. Cada uno tiene Inicio, Trabajo, Equipo, Archivos y Decisiones; Comercial suma Redes (calendario por semana y mes, agenda y vídeo con su texto para descargar), YouTube y Estadísticas. El modelo es el centro de control de Banderín. Solo se enseñan datos reales: lo que no hay, lo dice.
+- Instagram de Esclusa: cuatro reels por semana con el motor y el método de `interno/instagram/motor` del repositorio esclusa.eu. Otto, de vez en cuando y sin generar imágenes nuevas.
+- Motivo: Juan quiere impulsar Esclusa en Instagram y verlo todo en un sitio.
+- Riesgo: resta tiempo al proceso de referencia (D-011), y los créditos de voz se comparten con Banderín. Sin @esclusa.ia en Metricool no hay cifras ni publicación automática.
+- Impacto: `oficina/centros.js` (nuevo), `oficina/index.html`, `oficina.css`; colecciones `piezas`, `youtube`, `estadisticas`, `archivo` y `esperan`.
+- Estado: pedida por Juan el 24/12/2026 en el chat; pendiente de que dé por bueno el resultado.

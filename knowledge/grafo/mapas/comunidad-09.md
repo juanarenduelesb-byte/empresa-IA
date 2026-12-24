@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 9
-miembros: 55
-cohesion: 0.18
+miembros: 50
+cohesion: 0.21
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 9 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
 
-55 nodos agrupados por el algoritmo de Louvain. Cohesión 0.18.
+50 nodos agrupados por el algoritmo de Louvain. Cohesión 0.21.
 
 ## Documentos
 
@@ -17,16 +17,14 @@ tags:
 - [[docs/09-inventario-documental|Inventario documental]]
 - [[README|Esclusa · empresa-IA, repositorio maestro]]
 - [[docs/fuentes/Atlas_Evolucion_v1.1_Modelo_Operativo_Procesos_y_Despliegue|Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue]]
-- [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
-- [[knowledge/agentes/bib|Bibliotecario]]
 - [[docs/fuentes/04_04_ejecucion_agentes|Ejecucion agentes]]
 - [[docs/fuentes/02_02_flujo_ceo|Flujo ceo]]
 - [[docs/fuentes/03_03_motor_conocimiento_obsidian|Motor conocimiento obsidian]]
 - [[docs/fuentes/Marco_Integral_Legal_Ciberseguridad_IA_Espana_UE_2026-11-16|Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16]]
 - [[docs/fuentes/06_06_calidad_gobierno|Calidad gobierno]]
 - [[docs/fuentes/09_09_comunicaciones_estados|Comunicaciones estados]]
-- [[docs/fuentes/05_05_seguridad_clientes|Seguridad clientes]]
 - [[docs/atlas/12-ciclo-proyecto|12 · Ciclo de vida de un proyecto con cliente]]
+- [[docs/fuentes/05_05_seguridad_clientes|Seguridad clientes]]
 - [[docs/atlas/08-seguridad|08 · Seguridad, identidad y aislamiento de clientes]]
 - [[docs/16-correcciones|Registro de correcciones a los documentos recibidos el 17/11/2026]]
 - [[docs/fuentes/07_07_infraestructura_portabilidad|Infraestructura portabilidad]]
@@ -44,8 +42,8 @@ tags:
 - [[docs/atlas/16-estados|16 · Estados de un encargo]]
 - [[docs/atlas/01-organizacion|01 · Organización: modelo matricial]]
 - [[docs/atlas/14-incidentes|14 · Operación y respuesta a incidentes]]
-- [[docs/atlas/13-ciclo-dato|13 · Ciclo de vida de un dato]]
 - [[docs/05-agentes-procesos-e-integraciones|Agentes, procesos e integraciones]]
+- [[docs/atlas/13-ciclo-dato|13 · Ciclo de vida de un dato]]
 - [[docs/atlas/11-infraestructura|11 · Infraestructura, desarrollo y portabilidad]]
 - [[docs/14-reglas-del-ceo|Reglas del CEO digital]]
 - [[knowledge/glosario/README|Glosario]]
@@ -58,7 +56,6 @@ tags:
 - [[docs/02-arquitectura-general|Arquitectura general]]
 - [[docs/atlas/06-fallos|06 · Fallos, reintentos y recuperación]]
 - [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
-- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
 - [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
 - [[tools/panel/README|Página del panel de control]]
 - [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]
@@ -66,11 +63,3 @@ tags:
 ## Decisiones
 
 - [[knowledge/grafo/decisiones/D-009|D-009 · Unificación de puertas y estados]]
-
-## Habilidades
-
-- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/APQC-PCF|APQC-PCF · APQC Process Classification Framework, versión intersectorial]]

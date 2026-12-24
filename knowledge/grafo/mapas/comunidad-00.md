@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 112
-cohesion: 0.15
+miembros: 114
+cohesion: 0.14
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx
 
-112 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
+114 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
 
 ## Documentos
 
@@ -21,6 +21,7 @@ tags:
 - [[docs/29-autonomia|Mapa de autonomía por proceso, A0–A4 (M-045)]]
 - [[processes/catalog/P22-gestion-de-errores-y-reintentos|P22 · Gestión de errores y reintentos]]
 - [[docs/13-procesos-y-estados|Procesos y estados]]
+- [[knowledge/agentes/calj|Calidad y riesgo]]
 - [[processes/catalog/P11-entrega-y-cierre|P11 · Entrega y cierre]]
 - [[negocio/_texto/knowledge/administracion-finanzas/hojas/precio-y-caja.xlsx|precio-y-caja.xlsx]]
 - [[processes/catalog/P12-gestion-de-cambios|P12 · Gestión de cambios]]
@@ -28,8 +29,8 @@ tags:
 - [[processes/catalog/P05-diseno-del-plan|P05 · Diseño del plan]]
 - [[knowledge/ingenieria/README|Ingeniería y tecnología]]
 - [[processes/catalog/P09-control-de-calidad|P09 · Control de calidad]]
-- [[processes/catalog/P25-gestion-de-cambios-y-versiones|P25 · Gestión de cambios y versiones]]
 - [[processes/catalog/P14-gestion-de-permisos-y-aislamiento|P14 · Gestión de permisos y aislamiento]]
+- [[processes/catalog/P25-gestion-de-cambios-y-versiones|P25 · Gestión de cambios y versiones]]
 - [[processes/catalog/P13-aprendizaje-y-actualizacion-de-la-wiki|P13 · Aprendizaje y actualización de la wiki]]
 - [[processes/catalog/P21-ejecucion-segura-de-herramientas|P21 · Ejecución segura de herramientas]]
 - [[processes/catalog/P19-politica-de-uso-y-limites|P19 · Política de uso y límites]]
@@ -62,6 +63,7 @@ tags:
 - [[processes/tests/README|Plan de pruebas de procesos]]
 - [[knowledge/comercial/README|Comercial y clientes]]
 - [[processes/catalog/P03-gestion-de-aclaraciones|P03 · Gestión de aclaraciones]]
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
 - [[processes/definitions/README|Definiciones ejecutables]]
 - [[negocio/comercial/propuestas/README|Propuestas]]
 - [[negocio/finanzas/README|Finanzas]]
@@ -71,9 +73,7 @@ tags:
 - [[processes/runbooks/fuga-sospechada|Fuga de datos sospechada]]
 - [[negocio/finanzas/precios/README|Precios]]
 - [[processes/runbooks/workflow-fallido|Workflow bloqueado o fallido]]
-- [[processes/runbooks/caida-proveedor-ia|Caída del proveedor de IA]]
-- [[processes/runbooks/credencial-comprometida|Credencial comprometida]]
-- … y 2 más
+- … y 4 más
 
 ## Procesos
 

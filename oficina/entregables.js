@@ -214,7 +214,7 @@
     var ly0 = TOP + s.carriles.length * LH + 30, lx0 = 24;
     o += '<text x="' + lx0 + '" y="' + ly0 + '" font-size="11" font-weight="700" fill="#56646A">QUIÉN HACE CADA PASO</text>';
     Object.keys(ACTOR).forEach(function (k, i) { var A = ACTOR[k], x = lx0 + 180 + i * 150; o += '<rect x="' + x + '" y="' + (ly0 - 11) + '" width="22" height="14" rx="4" fill="' + A.fill + '" stroke="' + A.stroke + '"/><text x="' + (x + 30) + '" y="' + ly0 + '" font-size="11" fill="#0C1416">' + esc(A.n) + "</text>"; });
-    o += '<text x="' + lx0 + '" y="' + (ly0 + 26) + '" font-size="10" fill="#56646A">esclusa · ' + esc(opt.proyecto || "oficina de agentes") + " · borrador del " + esc(opt.fecha || hoy()) + ". La IA propone; las decisiones las toma una persona.</text>";
+    o += '<text x="' + lx0 + '" y="' + (ly0 + 26) + '" font-size="10" fill="#56646A">esclusa · ' + esc(opt.proyecto || "oficina de agentes") + " · " + esc(opt.fecha || hoy()) + ". La IA propone; las decisiones las toma una persona.</text>";
     return o + "</svg>";
   }
   function wrap(t, n) { var w = str(t).split(/\s+/), out = [], cur = ""; w.forEach(function (x) { if ((cur + " " + x).trim().length > n && cur) { out.push(cur); cur = x; } else cur = (cur + " " + x).trim(); }); if (cur) out.push(cur); return out.length ? out : [""]; }
@@ -232,7 +232,7 @@
   async function buildPptx(s, meta) {
     var P = await need("pptx"), pptx = new P();
     pptx.layout = "LAYOUT_WIDE"; pptx.author = "Esclusa · " + (meta.autor || "oficina de agentes"); pptx.company = "Esclusa"; pptx.title = s.titulo; pptx.subject = meta.proyecto || "";
-    var logo = logoPng(true), logoW = logoPng(true, true), F = T.font, foot = "esclusa · " + (meta.proyecto || "oficina de agentes") + " · borrador";
+    var logo = logoPng(true), logoW = logoPng(true, true), F = T.font, foot = "esclusa · " + (meta.proyecto || "oficina de agentes") ;
     pptx.defineSlideMaster({ title: "VARIOS", background: { color: "FFFFFF" }, objects: [
       { line: { x: 0.6, y: 6.95, w: 12.13, h: 0, line: { color: T.hair, width: 0.75 } } },
       { image: { data: logo.url, x: 0.6, y: 7.04, w: 0.22 * logo.w / logo.h, h: 0.22 } },
@@ -376,7 +376,7 @@
         for (var k = 1; k <= nc; k++) { var c2 = tr.getCell(k); c2.font = { name: F, size: 10, bold: true, color: { argb: argb(T.ink) } }; c2.fill = { type: "pattern", pattern: "solid", fgColor: { argb: argb(T.champ) } }; c2.border = { top: { style: "thin", color: { argb: argb(T.wine) } } }; }
       }
       ws.pageSetup = { orientation: nc > 6 ? "landscape" : "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
-      ws.headerFooter = { oddFooter: "&L&8esclusa · " + str(meta.proyecto || "oficina de agentes").replace(/&/g, "&&") + " · borrador&R&8&P / &N" };
+      ws.headerFooter = { oddFooter: "&L&8esclusa · " + str(meta.proyecto || "oficina de agentes").replace(/&/g, "&&") + "&R&8&P / &N" };
     });
     var buf = await wb.xlsx.writeBuffer();
     return new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
@@ -489,7 +489,7 @@
     injectCss(); meta = meta || {};
     var s = norm(kind, JSON.parse(JSON.stringify(spec || {}))), o = "";
     if (kind === "pptx") {
-      var ft = function (i) { return '<div class="ft"><span>esclusa · ' + esc(meta.proyecto || "oficina de agentes") + " · borrador</span><span>" + (i + 1) + "</span></div>"; };
+      var ft = function (i) { return '<div class="ft"><span>esclusa · ' + esc(meta.proyecto || "oficina de agentes") + "</span><span>" + (i + 1) + "</span></div>"; };
       var ul = function (l) { return l.length ? "<ul>" + l.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>" : ""; };
       s.slides.forEach(function (x, i) {
         if (x.tipo === "portada") o += '<div class="ve-sl cov"><div class="in"><div class="ant">' + esc(x.antetitulo || meta.proyecto || "Esclusa") + '</div><div class="tt">' + esc(x.titulo || s.titulo) + '</div><div style="font-size:1.6cqw;color:#56646A;max-width:62%">' + esc(s.subtitulo) + '</div></div><div class="ve-mo"><i></i><i></i><i></i></div></div>';

@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 75
+miembros: 74
 cohesion: 0.08
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 6 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
 
-75 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+74 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
@@ -76,6 +76,7 @@ tags:
 - [[knowledge/grafo/fuentes/LANGFUSE-VERSIONES|LANGFUSE-VERSIONES · Langfuse: Prompt Version Control]]
 - [[knowledge/grafo/fuentes/RFC-7636-PKCE|RFC-7636-PKCE · RFC 7636: Proof Key for Code Exchange by OAuth Public Clients]]
 - [[knowledge/grafo/fuentes/RFC-9700-OAUTH-BCP|RFC-9700-OAUTH-BCP · RFC 9700 (BCP 240): Best Current Practice for OAuth 2.0 Security]]
+- [[knowledge/grafo/fuentes/ANTHROPIC-AGENTES|ANTHROPIC-AGENTES · Building effective agents]]
 - [[knowledge/grafo/fuentes/AUTHLIB|AUTHLIB · Authlib: Python Authentication (documentación y licencias)]]
 - [[knowledge/grafo/fuentes/CNCF-KEYCLOAK|CNCF-KEYCLOAK · Keycloak · CNCF]]
 - [[knowledge/grafo/fuentes/IETF-IDEMPOTENCY-KEY|IETF-IDEMPOTENCY-KEY · The Idempotency-Key HTTP Header Field (draft-ietf-httpapi-idempotency-key-header-07)]]
@@ -84,7 +85,6 @@ tags:
 - [[knowledge/grafo/fuentes/KEYCLOAK-SIZING|KEYCLOAK-SIZING · Keycloak: Concepts for sizing CPU and memory resources]]
 - [[knowledge/grafo/fuentes/OWASP-BD|OWASP-BD · Database Security Cheat Sheet]]
 - [[knowledge/grafo/fuentes/OWASP-FASTAPI|OWASP-FASTAPI · FastAPI Security Cheat Sheet]]
-- [[knowledge/grafo/fuentes/REDIS-EXPIRE|REDIS-EXPIRE · Redis: comando EXPIRE (cómo caducan las claves)]]
 - [[knowledge/grafo/fuentes/AUTHENTIK-REPO|AUTHENTIK-REPO · Repositorio goauthentik/authentik]]
 - [[knowledge/grafo/fuentes/BASECAMP-5|BASECAMP-5 · Basecamp 5: inicio orientado a la acción]]
 - [[knowledge/grafo/fuentes/ENTRA-EXTERNAL-ID-PRECIOS|ENTRA-EXTERNAL-ID-PRECIOS · Microsoft Entra External ID pricing]]
@@ -93,4 +93,3 @@ tags:
 - [[knowledge/grafo/fuentes/LINEAR-TRIAGE|LINEAR-TRIAGE · Linear: Triage e Inbox]]
 - [[knowledge/grafo/fuentes/ZITADEL-AGPL|ZITADEL-AGPL · Strengthening Our Open Source Foundation: Moving to AGPL 3.0]]
 - [[knowledge/grafo/fuentes/ZITADEL-MFA|ZITADEL-MFA · ZITADEL Default Settings (segundos factores)]]
-- [[knowledge/grafo/fuentes/OWASP-IDOR|OWASP-IDOR · Insecure Direct Object Reference Prevention Cheat Sheet]]

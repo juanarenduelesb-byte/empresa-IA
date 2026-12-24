@@ -39,14 +39,16 @@ Los valores salen del código de esclusa.eu (`web/src/esclusa-web-maestro.html`,
 
 ## Qué está alineado
 
-| Pieza | Estado a 23/12/2026 |
+| Pieza | Estado a 24/12/2026 |
 |---|---|
 | Panel de control | Hecho |
 | Web para clientes (`web/varios/`) | Hecho: nombre, colores, letra y símbolo. Los textos legales siguen siendo un borrador |
 | Mapa interno (`site/`) | Hecho en el repositorio |
 | Oficina de agentes (`oficina/`) y sus Word, PowerPoint y Excel | Hecho en el repositorio |
 | CLAUDE.md, README e instrucciones | Hecho |
-| Programas de gestión, resto de documentos, plantillas y diagnóstico en PDF | Pendiente: línea «esclusa» de [docs/21](21-trabajo-nocturno.md) |
+| Programas de gestión y maquetas de Hostelería | Hecho el 24/12 (ES2), en claro y oscuro, con el contraste medido |
+| Documentos vivos | Hecho el 24/12 (ES1). Los registros, informes, decisiones y documentos fechados se quedan como se escribieron |
+| Plantillas, impresos de los programas y diagnóstico en PDF | Pendiente: ES3 de [docs/21](21-trabajo-nocturno.md) |
 | Instrucciones de los agentes | Dicen «Varios». Cambiarlas crea versiones nuevas que hay que examinar: se estudia antes de tocarlas |
 
 ## Lo que tienen que decidir los socios

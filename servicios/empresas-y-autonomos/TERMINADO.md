@@ -22,7 +22,7 @@ Perfil `gestion` del programa de centros, en preparación (D-062, propuesta). Pl
 |---|---|---|---|
 | GE6 | **Factura desde el presupuesto aceptado**, sin volver a teclear, con las opciones que eligió el cliente | Lo facturado es, al céntimo, lo aceptado; un presupuesto no se factura dos veces | ✔ (GT1, [captura](../../docs/informes/capturas/2026-12-24/gt1-hacer-la-factura-1440.png)) |
 | GE7 | **Rectificativa** que deja facturar otra vez el mismo presupuesto | Serie propia y motivo (RD 1619/2012, art. 15.4 y 6.1.a.2.º) | ✔ (GT1) |
-| GE8 | **Gastos** con proveedor, NIF, número, base, cuota, retención, categoría y justificante | El mismo número del mismo proveedor avisa; corregir no borra | ✘ (GT2) |
+| GE8 | **Gastos** con proveedor, NIF, número, base, cuota, retención, categoría y justificante | El mismo número del mismo proveedor avisa; corregir no borra | ✔ (GT2, `test_gestion_gt2.py`, [captura](../../docs/informes/capturas/2026-12-24/gt2-apuntar-un-gasto-1440.png)) |
 | GE9 | **Qué me deben y qué debo**: vencimientos, cobros y pagos a medias | Pendiente = total menos retención menos cobrado; entre empresas, 30 días si no se pactó otra cosa y nunca más de 60 (Ley 3/2004, art. 4) | ✘ (GT3) |
 | GE10 | **Retención del 1 %** para quien está en módulos y trabaja para una empresa | RD 439/2007, art. 95.6. También en Presupuestos, que hoy solo ofrece 0, 7 y 15 % | ◐ en la factura, sí (GT1); en Presupuestos, no: hay que rehacer su tabla |
 | GEP1 | «Hoy»: facturas por hacer, vencidas, pagos de la semana y gastos sin justificante | Prueba y captura por rol | ✘ (GT3) |

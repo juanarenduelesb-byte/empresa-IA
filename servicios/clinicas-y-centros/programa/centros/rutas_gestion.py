@@ -8,12 +8,13 @@ aquí solo se factura desde un presupuesto aceptado.
 import sqlite3
 from collections.abc import Callable
 from datetime import datetime
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.responses import Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import clientes, gestion_factura, presupuestos
+from . import clientes, gestion_factura, gestion_gasto, presupuestos
 from .db import transaccion
 
 
@@ -32,7 +33,37 @@ class FacturaRectificar(_Entrada):
     motivo: str = Field(max_length=400)
 
 
-def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, ahora: Callable[[], str]) -> None:  # noqa: N803
+class IvaGasto(_Entrada):
+    tipo_bp: int
+    base_cent: int
+    cuota_cent: int | None = None
+
+
+class GastoNuevo(_Entrada):
+    proveedor: str = Field(max_length=200)
+    nif: str | None = Field(default=None, max_length=30)
+    numero: str | None = Field(default=None, max_length=60)
+    fecha: str = Field(max_length=10)
+    fecha_operacion: str | None = Field(default=None, max_length=10)
+    categoria: str = Field(max_length=30)
+    concepto: str | None = Field(default=None, max_length=300)
+    lineas: list[IvaGasto] = Field(max_length=4)
+    retencion_bp: int = 0
+    vencimiento: str | None = Field(default=None, max_length=10)
+    adjunto_base64: str | None = Field(default=None, max_length=12_000_000)
+    es_otra: bool = False
+
+
+class GastoAnular(_Entrada):
+    motivo: str = Field(max_length=300)
+
+
+class NifProveedor(_Entrada):
+    nif: str = Field(max_length=30)
+
+
+def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, ahora: Callable[[], str],  # noqa: N803
+           carpeta: Path | None) -> None:
     def _momento() -> datetime:
         return datetime.fromisoformat(ahora())
 
@@ -89,3 +120,47 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, ahora: 
                                                                      momento=_momento()))
             apunta(conn, s, r["cliente_id"], "cambiar")
         return r
+
+    # --- Gastos (GT2) ---
+    @app.get("/api/gastos-gestion")
+    def ver_gastos_gestion(desde: str, hasta: str, s: Ses, conn: Conn, q: str = "", categoria: str = "",
+                           anulados: bool = False, sin_completar: bool = False):
+        entra(s)
+        return {**gestion_gasto.lista(conn, desde, hasta, q, categoria, anulados, sin_completar),
+                "puede_adjuntar": carpeta is not None}
+
+    @app.post("/api/gastos-gestion", status_code=201)
+    def nuevo_gasto_gestion(datos: GastoNuevo, s: Ses, conn: Conn):
+        entra(s)
+        return gestion_gasto.ver(conn, gestion_gasto.apuntar(conn, s.persona_id, carpeta=carpeta, momento=_momento(),
+                                                             **datos.model_dump()))
+
+    @app.get("/api/gastos-gestion/{gasto_id}")
+    def ver_gasto_gestion(gasto_id: int, s: Ses, conn: Conn):
+        entra(s)
+        return gestion_gasto.ver(conn, gasto_id)
+
+    @app.post("/api/gastos-gestion/{gasto_id}/corregir", status_code=201)
+    def corregir_gasto_gestion(gasto_id: int, datos: GastoNuevo, s: Ses, conn: Conn):
+        entra(s)
+        return gestion_gasto.ver(conn, gestion_gasto.apuntar(conn, s.persona_id, carpeta=carpeta, momento=_momento(),
+                                                             corrige_id=gasto_id, **datos.model_dump()))
+
+    @app.post("/api/gastos-gestion/{gasto_id}/anular")
+    def anular_gasto_gestion(gasto_id: int, datos: GastoAnular, s: Ses, conn: Conn):
+        entra(s)
+        gestion_gasto.anular(conn, gasto_id, s.persona_id, datos.motivo, _momento())
+        return gestion_gasto.ver(conn, gasto_id)
+
+    @app.get("/api/gastos-gestion/{gasto_id}/justificante")
+    def justificante_gasto_gestion(gasto_id: int, s: Ses, conn: Conn):
+        entra(s)
+        nombre, mime, datos = gestion_gasto.justificante(conn, carpeta, gasto_id)
+        return Response(datos, media_type=mime, headers={"Content-Disposition": f'attachment; filename="{nombre}"',
+                                                         "Cache-Control": "no-store"})
+
+    @app.put("/api/proveedores-gestion/{proveedor_id}/nif")
+    def nif_proveedor_gestion(proveedor_id: int, datos: NifProveedor, s: Ses, conn: Conn):
+        entra(s)
+        gestion_gasto.cambiar_nif(conn, proveedor_id, datos.nif)
+        return {"proveedores": gestion_gasto.proveedores(conn)}

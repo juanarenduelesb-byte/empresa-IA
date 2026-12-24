@@ -4031,7 +4031,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     # --- Presupuestos para autónomos (B1 a B5, D-057) ---
 
     rutas_presupuestos.montar(app, Ses, Conn, modulo, gestion, lambda: _ahora(), estado.candado, estado.conn, redactor)
-    rutas_gestion.montar(app, Ses, Conn, modulo, gestion, lambda: _ahora())
+    rutas_gestion.montar(app, Ses, Conn, modulo, gestion, lambda: _ahora(), carpeta_archivos)
 
     # --- Reformas (R2, RE9): presupuesto de obra por capítulos, partidas y mediciones ---
     # Lo montan, lo presentan y recogen la firma el dueño y la oficina. El jefe de obra ve qué se hace (partidas y

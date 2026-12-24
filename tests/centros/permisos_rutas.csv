@@ -478,3 +478,10 @@ POST /api/facturas-gestion;gestion;gestion
 GET /api/facturas-gestion/{factura_id};gestion;gestion
 GET /api/facturas-gestion/{factura_id}/pdf;gestion;gestion
 POST /api/facturas-gestion/{factura_id}/rectificar;gestion;gestion
+GET /api/gastos-gestion;gestion;gestion
+POST /api/gastos-gestion;gestion;gestion
+GET /api/gastos-gestion/{gasto_id};gestion;gestion
+POST /api/gastos-gestion/{gasto_id}/corregir;gestion;gestion
+POST /api/gastos-gestion/{gasto_id}/anular;gestion;gestion
+GET /api/gastos-gestion/{gasto_id}/justificante;gestion;gestion
+PUT /api/proveedores-gestion/{proveedor_id}/nif;gestion;gestion

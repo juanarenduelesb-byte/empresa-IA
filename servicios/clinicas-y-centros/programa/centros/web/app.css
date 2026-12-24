@@ -1981,6 +1981,10 @@ dl.totales-pres { grid-template-columns: minmax(0, 1fr) auto; justify-content: s
 /* Gestión (GT1): facturas desde el presupuesto. En el móvil el documento cabe entero: el importe es lo que más se mira. */
 .lista-versiones li > .secundario { margin-left: auto; }
 .dialogo-plan > dl.totales-factura { margin-bottom: 16px; }
+.filtros-obras > select { flex: 0 0 auto; width: auto; }
+.kpis + .chips { margin-bottom: 12px; }
+.lineas-iva-gasto { display: grid; gap: 8px; }
+.fila-iva-gasto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.3fr); gap: 10px; }
 @media screen and (max-width: 560px) { .documento-pres .lineas-factura { font-size: .8rem; } .documento-pres .lineas-factura td, .documento-pres .lineas-factura th { padding: 8px 3px; }
   .documento-pres .lineas-factura th.num { white-space: normal; } .documento-pres .lineas-factura td:first-child { overflow-wrap: anywhere; min-width: 74px; } }
 

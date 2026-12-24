@@ -291,6 +291,7 @@ def exportar(conn: sqlite3.Connection, persona_id: int, carpeta_archivos: Path |
         z.writestr("centro.json", json.dumps(datos, ensure_ascii=False, indent=1))
         if carpeta_archivos is not None:
             for a in conn.execute("SELECT sha256 FROM archivo_cliente UNION SELECT adjunto_sha256 FROM gasto"
+                                  " WHERE adjunto_sha256 IS NOT NULL UNION SELECT adjunto_sha256 FROM gestion_gasto"
                                   " WHERE adjunto_sha256 IS NOT NULL UNION SELECT imagen_sha256 FROM ejercicio"
                                   " WHERE imagen_sha256 IS NOT NULL UNION SELECT sha256 FROM coche_documento"
                                   " WHERE sha256 IS NOT NULL UNION SELECT imagen_sha256"

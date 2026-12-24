@@ -2,14 +2,14 @@
 tipo: "mapa"
 comunidad: 10
 miembros: 43
-cohesion: 0.23
+cohesion: 0.24
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
 
-43 nodos agrupados por el algoritmo de Louvain. Cohesión 0.23.
+43 nodos agrupados por el algoritmo de Louvain. Cohesión 0.24.
 
 ## Documentos
 

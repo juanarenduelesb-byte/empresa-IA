@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 1
-miembros: 114
-cohesion: 0.15
+miembros: 115
+cohesion: 0.14
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 1 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx
 
-114 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
+115 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
 
 ## Documentos
 
@@ -21,6 +21,7 @@ tags:
 - [[docs/29-autonomia|Mapa de autonomía por proceso, A0–A4 (M-045)]]
 - [[processes/catalog/P22-gestion-de-errores-y-reintentos|P22 · Gestión de errores y reintentos]]
 - [[docs/13-procesos-y-estados|Procesos y estados]]
+- [[knowledge/agentes/calj|Calidad y riesgo]]
 - [[docs/fuentes/Atlas_Evolucion_v1.1_Modelo_Operativo_Procesos_y_Despliegue|Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue]]
 - [[processes/catalog/P11-entrega-y-cierre|P11 · Entrega y cierre]]
 - [[negocio/_texto/knowledge/administracion-finanzas/hojas/precio-y-caja.xlsx|precio-y-caja.xlsx]]
@@ -63,6 +64,7 @@ tags:
 - [[processes/tests/README|Plan de pruebas de procesos]]
 - [[knowledge/comercial/README|Comercial y clientes]]
 - [[processes/catalog/P03-gestion-de-aclaraciones|P03 · Gestión de aclaraciones]]
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
 - [[processes/definitions/README|Definiciones ejecutables]]
 - [[negocio/comercial/propuestas/README|Propuestas]]
 - [[negocio/finanzas/README|Finanzas]]
@@ -71,9 +73,7 @@ tags:
 - [[negocio/plantillas/ficha|Nombre del modelo o documento]]
 - [[processes/runbooks/fuga-sospechada|Fuga de datos sospechada]]
 - [[negocio/finanzas/precios/README|Precios]]
-- [[processes/runbooks/workflow-fallido|Workflow bloqueado o fallido]]
-- [[processes/runbooks/caida-proveedor-ia|Caída del proveedor de IA]]
-- … y 3 más
+- … y 5 más
 
 ## Procesos
 
@@ -126,7 +126,6 @@ tags:
 - [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
 - [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
 - [[knowledge/procesos/metricas|Especialista en métricas]]
-- [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
 - [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
 - [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
 - [[knowledge/comercial/director-comercial|Director comercial]]

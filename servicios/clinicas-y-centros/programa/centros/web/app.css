@@ -132,6 +132,9 @@ header nav button::before {
 header nav button[data-vista="hoy"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>'); }
 header nav button[data-vista="clases"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14.5 14.2c.8-.3 1.6-.5 2.5-.5 2.8 0 5 2.2 5 5"/></svg>'); }
 header nav button[data-vista="taller"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>'); }
+header nav button[data-vista="obras"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20M4 18v-3a8 8 0 0 1 16 0v3M10 7.3V5h4v2.3M10 7.3V12M14 7.3V12"/></svg>'); }
+header nav button[data-vista="carta"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 8h6M9 12h6M9 16h3"/></svg>'); }
+header nav button[data-vista="cocina"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13.5V5a2 2 0 1 1 4 0v8.5a4.5 4.5 0 1 1-4 0zM12 9v8M18 5h3M18 9h2"/></svg>'); }
 header nav button[data-vista="presupuestos"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></svg>'); }
 header nav button[data-vista="reservas"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg>'); }
 header nav button[data-vista="limpiezas"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>'); }
@@ -1998,3 +2001,81 @@ dl.totales-pres { grid-template-columns: minmax(0, 1fr) auto; justify-content: s
 
 /* El papel es siempre claro: el modo oscuro solo vale en pantalla */
 @media print { :root { color-scheme: light; } }
+
+/* Hostelería: carta con alérgenos, costes y registros de cocina (24/12/2026). En cocina se toca con guantes: 48 px. */
+.alergenos { display: flex; flex-wrap: wrap; gap: 5px; }
+.alergeno { font-size: .76rem; font-weight: 500; line-height: 1.35; padding: 3px 9px; border-radius: 99px; background: var(--acento-claro); color: var(--acento-tinta); }
+.alergeno.puede { background: none; border: 1px dashed var(--tenue); color: var(--suave); padding: 2px 8px; }
+.alergeno.falta { background: var(--aviso-claro); color: var(--aviso); }
+.chips.alergias { gap: 8px; margin: 4px 0 20px; }
+.chips.alergias .chip { min-height: 48px; padding: 8px 18px; font-size: .98rem; }
+.mesa-carta { margin-bottom: 14px; }
+.lista-mesa, .lista-carta { list-style: none; margin: 10px 0 0; padding: 0; }
+.lista-mesa li, .lista-carta li { display: flex; flex-direction: column; gap: 4px; padding: 11px 0; border-top: 1px solid var(--linea-suave); }
+.lista-mesa li:first-child, .lista-carta li:first-child { border-top: 0; }
+.grupo-mesa.lleva { border-color: color-mix(in srgb, var(--peligro) 45%, var(--linea)); }
+.grupo-mesa.no_lleva { border-color: color-mix(in srgb, var(--ok) 45%, var(--linea)); }
+.grupo-mesa .titulo-bloque h2 { margin: 0; }
+.linea-carta { display: flex; justify-content: space-between; gap: 16px; }
+.precio-carta { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.carta-sala .tarjeta h2 { margin: 0; }
+.tabla-platos td:nth-child(2) { max-width: 440px; }
+.texto-aviso { color: var(--aviso); }
+.resumen-plato { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 20px; padding: 16px 18px; margin: 0 0 18px; border-radius: var(--radio-m); background: var(--fondo); }
+.resumen-plato > div { display: flex; flex-direction: column; gap: 4px; font-size: .88rem; }
+.resumen-plato strong { font-size: 1.35rem; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.resumen-plato .ancho { grid-column: 1 / -1; }
+.lineas-receta { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.linea-receta { display: grid; grid-template-columns: minmax(0, 1fr) 128px 104px 78px auto; gap: 10px; align-items: center; }
+.linea-receta select, .linea-receta input, .linea-puede select, .linea-puede input { margin: 0; }
+.cantidad-receta { display: flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--tenue); }
+.cantidad-receta input { text-align: right; }
+.unidad-receta { min-width: 18px; }
+.coste-receta { text-align: right; font-size: .86rem; color: var(--suave); font-variant-numeric: tabular-nums; }
+.linea-puede { display: grid; grid-template-columns: 190px minmax(0, 1fr) auto; gap: 10px; align-items: center; margin-bottom: 8px; }
+.lista-alergenos { display: flex; flex-direction: column; }
+.fila-alergeno { display: grid; grid-template-columns: minmax(0, 1fr) 170px; gap: 4px 16px; align-items: center; padding: 9px 10px; border-top: 1px solid var(--linea-suave); }
+.fila-alergeno:first-child { border-top: 0; }
+.fila-alergeno.marcado { background: var(--acento-claro); border-radius: var(--radio-m); border-top-color: transparent; }
+.fila-alergeno select { margin: 0; }
+.fila-alergeno .cuales { grid-column: 1 / -1; gap: 4px 16px; padding: 4px 0; }
+.titulo-ronda { font-size: 1.1rem; margin: 6px 0 12px; }
+.titulo-ronda .cuenta { margin-left: 8px; color: var(--tenue); font-weight: 500; }
+.rejilla-cocina { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; margin-bottom: 24px; align-items: start; }
+.punto-cocina { margin: 0; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; }
+.punto-cocina h3, .punto-cocina p { margin: 0; }
+.punto-cocina .titulo-bloque { gap: 10px; }
+.punto-cocina.falta_medida, .punto-cocina.tarde { border-color: color-mix(in srgb, var(--peligro) 55%, var(--linea)); }
+.punto-cocina button:not(.enlace) { min-height: 48px; }
+.punto-cocina > button { align-self: flex-start; }
+.temp-grande { font-size: 1.8rem; font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.form-temp { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.campo-temp { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; gap: 8px; align-items: center; }
+.campo-temp button { min-height: 52px; padding: 0; font-size: 1.4rem; font-weight: 500; }
+.campo-temp span { position: relative; display: block; color: var(--tenue); }
+.campo-temp input { min-height: 52px; margin: 0; padding-right: 40px; text-align: center; font-size: 1.3rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.campo-temp i { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: .9rem; }
+.que-has-hecho { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: var(--radio-m); background: var(--peligro-claro); }
+.que-has-hecho > strong { color: var(--peligro); }
+.que-has-hecho button { justify-content: flex-start; text-align: left; }
+.otra-medida { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.otra-medida input { margin: 0; min-height: 48px; }
+.aviso-hoy .empuja { margin-left: auto; }
+.punto.verde { background: var(--ok); }
+.documento-carta h3, .documento-carpeta h3 { margin: 18px 0 4px; }
+.documento-carta td { vertical-align: top; }
+.alergenos-doc { margin-top: 2px; }
+.aviso-doc { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--linea); font-weight: 500; }
+.documento-carpeta table { font-size: .82rem; }
+.cartel-sala { text-align: center; padding: 28px 12px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.cartel-sala strong { font-size: 2rem; line-height: 1.1; letter-spacing: -.03em; font-weight: 600; max-width: 16ch; }
+.cartel-sala p { font-size: 1.2rem; max-width: 34ch; margin: 0; }
+.cartel-sala hr { width: 80px; border: 0; border-top: 2px solid var(--linea); margin: 14px 0; }
+@media print { .cartel-sala { padding: 40mm 0 0; } .cartel-sala strong { font-size: 34pt; } .cartel-sala p { font-size: 20pt; } .documento-carta tr, .documento-carpeta tr { break-inside: avoid; } }
+@media (max-width: 760px) {
+  .linea-receta { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-bottom: 10px; border-bottom: 1px solid var(--linea-suave); }
+  .linea-receta select { grid-column: 1 / -1; }
+  .linea-puede { grid-template-columns: minmax(0, 1fr); }
+  .fila-alergeno { grid-template-columns: minmax(0, 1fr) 140px; }
+  .resumen-plato { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

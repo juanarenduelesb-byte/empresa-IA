@@ -1,6 +1,8 @@
 # Lista de terminado: Hostelería
 
-Lo que tiene que hacer el programa de Hostelería para darse por terminado, con el mismo listón que [Clínicas y centros](../clinicas-y-centros/TERMINADO.md) y [Oficios](../oficios/TERMINADO.md): cada línea en ✔ con prueba y captura, con la estética de [ESTILO.md](../clinicas-y-centros/ESTILO.md). Escrita el 13/12/2026 (H1) **sin construir nada**: todo está en ✘.
+Lo que tiene que hacer el programa de Hostelería para darse por terminado, con el mismo listón que [Clínicas y centros](../clinicas-y-centros/TERMINADO.md) y [Oficios](../oficios/TERMINADO.md): cada línea en ✔ con prueba y captura, con la estética de [ESTILO.md](../clinicas-y-centros/ESTILO.md). Escrita el 13/12/2026 (H1).
+
+**Construido el 24/12/2026** (Juan pidió terminar más servicios), como perfil sin activar: carta con alérgenos, coste por plato y registros de cocina. Código en `carta.py`, `cocina.py` y `rutas_hosteleria.py`; pantallas en `web/hosteleria.js`; pruebas en `tests/centros/test_hosteleria.py`; [capturas](../../docs/informes/capturas/2026-12-24/hosteleria/). Lo que queda a medias: **HO17**, la carpeta no lleva la recepción de mercancía (HO9, sin hacer); **HP1**, «Hoy» no enseña turnos, reservas ni pedidos; **HP2**, sin medir con una persona y guantes; **HP3**, un solo local y 33 platos; **HP4**, recorrido hecho sin turnos ni reservas. HO7 se adelantó de la noche III porque sale de las mismas recetas que HO2. **La parada del plan sigue en pie:** antes de compras, turnos y reservas hay que enseñar esto a dos o tres dueños.
 
 A diferencia de las otras familias, aquí no hay competidor que copiar (README). Cada línea sale de una norma leída ([normativa.md](normativa.md)) o de lo que hacen los programas del sector leídos el 13/12/2026 (fuentes al final). Lo común del núcleo (arranque, PIN, roles, copias, importar, tablets, estilo; N1 a N3, N18, N20 a N23 de centros) se da por heredado y no se repite.
 
@@ -10,18 +12,18 @@ Estados: ✘ no hecho · ◐ a medias · ✔ hecho, con pantalla y prueba.
 
 | # | Qué tiene que hacer | De dónde sale | Estado |
 |---|---|---|---|
-| HO1 | **Ingredientes con sus alérgenos** marcados a mano contra los 14 puntos del anexo II del Reglamento 1169/2011, con su nombre del anexo y sus excepciones como nota (copiado literal en [normativa.md](normativa.md) el 13/12/2026, L1). El nombre se escribe siempre; un icono va solo además (art. 9.2). Un ingrediente nuevo sin revisar sale «sin revisar», nunca «sin alérgenos» | Reglamento 1169/2011, art. 9.1.c, 9.2, 44 y anexo II; RD 126/2015, art. 4.1.b | ✘ |
-| HO2 | **Platos con su receta** (escandallo, HO7): los alérgenos del plato se heredan de sus ingredientes y subrecetas; quitar o cambiar un ingrediente los recalcula. El cocinero puede añadir «puede contener» con su motivo, nunca quitar uno heredado sin dejar nota | RD 126/2015, art. 4.1.b; Reglamento 852/2004, anexo II, cap. IX, punto 9 (equipo usado con alérgenos) | ✘ |
-| HO3 | **Carta con alérgenos** para sala: en pantalla (tablet del camarero) y en papel, en castellano como mínimo, con fecha de versión; cada cambio queda (quién, cuándo, qué). La versión vigente es el «registro escrito o electrónico» del art. 6.5.a.2.º, a dos toques para el inspector | RD 126/2015, arts. 6.2, 6.5.a y 10 | ✘ |
-| HO4 | **Cartel y frases obligatorias** listos para imprimir: dónde se consulta la información de alérgenos o que se pregunte al personal (en cada zona de venta), y que el cliente puede llevarse lo que no ha consumido (salvo bufé libre) | RD 126/2015, art. 6.5.b; Ley 1/2025, art. 8 | ✘ |
-| HO5 | **Consulta rápida en sala**: el camarero marca las alergias de la mesa y ve qué platos puede tomar y cuáles no, con el motivo | RD 126/2015, art. 6.5.a.1.º (información «cuando sea solicitada, antes de finalizar el acto de compra») | ✘ |
+| HO1 | **Ingredientes con sus alérgenos** marcados a mano contra los 14 puntos del anexo II del Reglamento 1169/2011, con su nombre del anexo y sus excepciones como nota (copiado literal en [normativa.md](normativa.md) el 13/12/2026, L1). El nombre se escribe siempre; un icono va solo además (art. 9.2). Un ingrediente nuevo sin revisar sale «sin revisar», nunca «sin alérgenos» | Reglamento 1169/2011, art. 9.1.c, 9.2, 44 y anexo II; RD 126/2015, art. 4.1.b | ✔ |
+| HO2 | **Platos con su receta** (escandallo, HO7): los alérgenos del plato se heredan de sus ingredientes y subrecetas; quitar o cambiar un ingrediente los recalcula. El cocinero puede añadir «puede contener» con su motivo, nunca quitar uno heredado sin dejar nota | RD 126/2015, art. 4.1.b; Reglamento 852/2004, anexo II, cap. IX, punto 9 (equipo usado con alérgenos) | ✔ |
+| HO3 | **Carta con alérgenos** para sala: en pantalla (tablet del camarero) y en papel, en castellano como mínimo, con fecha de versión; cada cambio queda (quién, cuándo, qué). La versión vigente es el «registro escrito o electrónico» del art. 6.5.a.2.º, a dos toques para el inspector | RD 126/2015, arts. 6.2, 6.5.a y 10 | ✔ |
+| HO4 | **Cartel y frases obligatorias** listos para imprimir: dónde se consulta la información de alérgenos o que se pregunte al personal (en cada zona de venta), y que el cliente puede llevarse lo que no ha consumido (salvo bufé libre) | RD 126/2015, art. 6.5.b; Ley 1/2025, art. 8 | ✔ |
+| HO5 | **Consulta rápida en sala**: el camarero marca las alergias de la mesa y ve qué platos puede tomar y cuáles no, con el motivo | RD 126/2015, art. 6.5.a.1.º (información «cuando sea solicitada, antes de finalizar el acto de compra») | ✔ |
 
 ## Escandallo, compras y almacén
 
 | # | Qué tiene que hacer | De dónde sale | Estado |
 |---|---|---|---|
-| HO6 | **Proveedores y productos** con unidad de compra y de receta (caja de 6 kg frente a gramos), precio del último albarán e historial de precios | Gstock (compras y recetas); N15 y N16 de centros | ✘ |
-| HO7 | **Escandallo** de cada plato: ingredientes con cantidad y merma, coste por ración con el último precio, precio de carta y margen; aviso si el margen baja de lo que pone el dueño | Last.app («Escandallos»), Gstock («Gestión de recetas») | ✘ |
+| HO6 | **Proveedores y productos** con unidad de compra y de receta (caja de 6 kg frente a gramos), precio del último albarán e historial de precios | Gstock (compras y recetas); N15 y N16 de centros | ✔ |
+| HO7 | **Escandallo** de cada plato: ingredientes con cantidad y merma, coste por ración con el último precio, precio de carta y margen; aviso si el margen baja de lo que pone el dueño | Last.app («Escandallos»), Gstock («Gestión de recetas») | ✔ |
 | HO8 | **Pedido a proveedor** sugerido desde el mínimo y lo previsto; se envía por correo o WhatsApp con un toque (nada sale solo) | Gstock (pedidos); Taller TA14 (se construye una vez para los dos); N7 de centros | ✘ |
 | HO9 | **Recepción de mercancía**: lo que llega frente a lo pedido, temperatura de llegada de refrigerados y congelados con aviso fuera de rango, lote y caducidad, y entrada en el almacén | Reglamento 852/2004, art. 5 (registros); RD 1021/2022, art. 4.1 | ✘ |
 | HO10 | **Ventas del TPV importadas** (CSV o Excel del cierre del día) para descontar ingredientes y calcular el coste real de la semana. Sin conexión en directo con ningún TPV | Lo que no hace el TPV (README); importar de centros (N22) | ✘ |
@@ -31,12 +33,12 @@ Estados: ✘ no hecho · ◐ a medias · ✔ hecho, con pantalla y prueba.
 
 | # | Qué tiene que hacer | De dónde sale | Estado |
 |---|---|---|---|
-| HO12 | **Plan del local**: puntos de control propios (cámaras, abatidor, baño maría, freidoras…) con su límite, la persona responsable y la frecuencia. Límites de ejemplo con su artículo: tabla del art. 4.1 del RD 1021/2022, ≥ 63 °C en caliente, 4 °C u 8 °C en frío según vida útil, –18 °C congelado (RD 1086/2020, art. 30.2 a 30.4). El plan lo firma el responsable; el programa no dice que «cumple» | Reglamento 852/2004, art. 5.1 y 5.2; RD 1021/2022, art. 20 | ✘ |
-| HO13 | **Registro del día** en la tablet de cocina: cada punto con su lectura, quién y cuándo; fuera de límite pide la medida correctora; lo apuntado no se cambia (se corrige con otra lectura con nota) | Reglamento 852/2004, art. 5.2.e y 5.2.g y 5.4 | ✘ |
-| HO14 | **Enfriado y recalentado**: de 60 °C a 10 °C en menos de dos horas y 74 °C durante 15 segundos en menos de una hora desde la cámara, con cuenta atrás y aviso | RD 1086/2020, art. 30.6 y 30.7 | ✘ |
-| HO15 | **Limpieza y desinfección** por zonas con su plantilla y firma de quien la hace | Reglamento 852/2004, art. 5 y anexo II, cap. I y V (copiado literal) | ✘ |
-| HO16 | **Comidas testigo** solo cuando tocan (eventos de más de 40 personas por encargo, colectividades, comedores con menú común): etiqueta con fecha, 100 g, siete días, y aviso al tirarla | RD 1086/2020, art. 30.8 a 30.10 | ✘ |
-| HO17 | **Carpeta para la inspección**: registros de temperaturas, limpieza, recepción y carta con alérgenos de un periodo, en PDF con su huella, a dos toques | Reglamento 852/2004, art. 5.4.a («pruebas … cuando la autoridad lo pida») | ✘ |
+| HO12 | **Plan del local**: puntos de control propios (cámaras, abatidor, baño maría, freidoras…) con su límite, la persona responsable y la frecuencia. Límites de ejemplo con su artículo: tabla del art. 4.1 del RD 1021/2022, ≥ 63 °C en caliente, 4 °C u 8 °C en frío según vida útil, –18 °C congelado (RD 1086/2020, art. 30.2 a 30.4). El plan lo firma el responsable; el programa no dice que «cumple» | Reglamento 852/2004, art. 5.1 y 5.2; RD 1021/2022, art. 20 | ✔ |
+| HO13 | **Registro del día** en la tablet de cocina: cada punto con su lectura, quién y cuándo; fuera de límite pide la medida correctora; lo apuntado no se cambia (se corrige con otra lectura con nota) | Reglamento 852/2004, art. 5.2.e y 5.2.g y 5.4 | ✔ |
+| HO14 | **Enfriado y recalentado**: de 60 °C a 10 °C en menos de dos horas y 74 °C durante 15 segundos en menos de una hora desde la cámara, con cuenta atrás y aviso | RD 1086/2020, art. 30.6 y 30.7 | ✔ |
+| HO15 | **Limpieza y desinfección** por zonas con su plantilla y firma de quien la hace | Reglamento 852/2004, art. 5 y anexo II, cap. I y V (copiado literal) | ✔ |
+| HO16 | **Comidas testigo** solo cuando tocan (eventos de más de 40 personas por encargo, colectividades, comedores con menú común): etiqueta con fecha, 100 g, siete días, y aviso al tirarla | RD 1086/2020, art. 30.8 a 30.10 | ✔ |
+| HO17 | **Carpeta para la inspección**: registros de temperaturas, limpieza, recepción y carta con alérgenos de un periodo, en PDF con su huella, a dos toques | Reglamento 852/2004, art. 5.4.a («pruebas … cuando la autoridad lo pida») | ◐ |
 
 ## Personal: turnos y registro de jornada
 
@@ -58,10 +60,10 @@ Estados: ✘ no hecho · ◐ a medias · ✔ hecho, con pantalla y prueba.
 
 | # | Qué tiene que hacer | Estado |
 |---|---|---|
-| HP1 | Pantalla «Hoy» del encargado: APPCC pendiente y fuera de rango, quién entra y quién falta, reservas del día, pedidos que llegan, platos con margen bajo | ✘ |
-| HP2 | El registro de temperaturas de la mañana se hace en menos de 2 minutos en la tablet de cocina, con guantes (propuesta: objetivos de 48 px, más que los 40 de ESTILO.md), medido en la prueba de extremo a extremo | ✘ |
-| HP3 | Demo rica e inventada: un restaurante y un bar del mismo dueño, unos 40 platos con escandallo y alérgenos, un mes de registros del APPCC con algún fuera de rango corregido, cuadrantes, jornada y reservas | ✘ |
-| HP4 | Recorrido de un día entero como dueño, encargado, cocina y sala, con capturas en 1440 y 820 | ✘ |
+| HP1 | Pantalla «Hoy» del encargado: APPCC pendiente y fuera de rango, quién entra y quién falta, reservas del día, pedidos que llegan, platos con margen bajo | ◐ |
+| HP2 | El registro de temperaturas de la mañana se hace en menos de 2 minutos en la tablet de cocina, con guantes (propuesta: objetivos de 48 px, más que los 40 de ESTILO.md), medido en la prueba de extremo a extremo | ◐ |
+| HP3 | Demo rica e inventada: un restaurante y un bar del mismo dueño, unos 40 platos con escandallo y alérgenos, un mes de registros del APPCC con algún fuera de rango corregido, cuadrantes, jornada y reservas | ◐ |
+| HP4 | Recorrido de un día entero como dueño, encargado, cocina y sala, con capturas en 1440 y 820 | ◐ |
 | HP5 | Revisión «¿parece un producto de 10.000 €?» por una persona, mejor un dueño o encargado de restaurante | ✘ |
 
 ## Lo que este programa no promete (y por qué)

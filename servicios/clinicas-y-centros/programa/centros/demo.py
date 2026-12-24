@@ -179,6 +179,10 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
 
             gestion_demo.completar(conn, ahora or datetime.now(), carpeta_archivos)
         return r
+    if sector == "hosteleria":  # HP3: sin citas ni caja; su demo son la carta y un mes de cocina
+        from . import hosteleria_demo
+
+        return hosteleria_demo.crear(conn, ahora or datetime.now())
     from . import bonos as _bonos  # noqa: F401  (los bonos se venden con la caja)
     from . import caja, formulas
 

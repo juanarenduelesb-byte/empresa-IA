@@ -83,4 +83,9 @@ python3 tools/brain_build.py oficina/brain.json
 
 Los datos de uso (encargos, reglas, fichas, habilidades, decisiones de la oficina, chats) se guardan con la capacidad `db` del artefacto. Sin ella, se guardan en el navegador.
 
+**Quién puede escribir (repaso del 24/12/2026).** La base la comparten todos los que entran con permiso para interactuar, también los invitados de fuera, y las tareas programadas. Por eso:
+
+- Cada documento pasa por `sano` (`index.html`) antes de usarse: la clave manda sobre el campo `id`, los tipos se corrigen, un estado desconocido vuelve a una persona como pregunta y lo que no se entiende no se enseña. Lo que se pinta pasa por `esc`. Un campo nuevo se apunta en la tabla `SANO`. Prueba: `tests/test_oficina_datos.py`.
+- **Lo que esto no arregla:** la base no distingue a un socio de un invitado. Quien puede escribir puede dar un OK, cambiar las reglas de un agente o crear una rutina, que se ejecuta con el Claude de quien tenga la oficina abierta. El «Aprobado por un socio» de la oficina no prueba quién fue; en el proceso de referencia sí, porque decide la API. Se cierra con los permisos del artefacto (docs/21, «Pendiente de tu aprobación»).
+
 Inspirada en la idea de Agents Office (github.com/ajsahni/agents-office), pero es código propio: aquel proyecto tiene una licencia no comercial que prohíbe renombrarlo o usarlo como producto de otra empresa, así que no se ha copiado nada de él.

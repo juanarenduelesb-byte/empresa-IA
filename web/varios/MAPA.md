@@ -38,7 +38,7 @@
 2. **El problema** (tres columnas, sin iconos).
    - Título: **Lo que hoy se come las horas**
    - Trabajo repetitivo con documentos: Leer correos, revisar papeles, copiar datos entre sistemas y clasificar casos.
-   - Sin equipo de IA: Las grandes consultoras tardan meses y facturan por horas. Un equipo propio pide perfiles que escasean.
+   - Sin equipo de IA: Montar un equipo propio pide perfiles difíciles de encontrar, y un proyecto grande cuesta de arrancar.
    - Miedo a equivocarse: Datos de clientes, normas del sector y el Reglamento Europeo de IA.
 3. **Cómo se reparte el trabajo** (la regla de la casa, cuatro líneas grandes con las marcas).
    - Título: **Proceso antes que agente**

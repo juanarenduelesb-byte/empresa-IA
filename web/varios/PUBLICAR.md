@@ -31,6 +31,7 @@ Desde el 23/12, esclusa.eu tiene una sección **Servicios** en `/servicios/`, co
 - [ ] **Búsqueda de «Esclusa»** en la OEPM y la EUIPO.
 - [ ] **VERI\*FACTU**, antes de instalar un programa en ningún negocio. Para enseñarlos no hace falta, si se dice.
 - [ ] Textos aprobados por los dos socios.
+- [ ] **«La oficina» promete más de lo que hay:** dice «si inventa un dato, no pasa». El experto en servicios financieros está activo y no pasó los casos nuevos (22/12 y 24/12, línea de agentes). O se retira de servicio, o se cambia la frase.
 
 ## Lo que habría que hacer en esclusa.eu (con el sí de Juan)
 

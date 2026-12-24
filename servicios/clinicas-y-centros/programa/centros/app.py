@@ -2767,6 +2767,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def nueva_serie(datos: SerieNueva, s: Ses, conn: Conn):
         if s.rol != "admin":
             raise Prohibido("Las series las crea quien administra el centro.")
+        if "cuotas" in con_perfil().modulos and datos.codigo.strip().upper() == cuotas.SERIE:
+            raise DatoNoValido(f"La serie «{cuotas.SERIE}» es la de las cuotas de los socios: se crea sola al generar"
+                               " el primer mes. Elige otras letras.")
         with db.transaccion(conn):
             facturacion.crear_serie(conn, datos.codigo, datos.tipo, datos.descripcion)
         return {"ok": True}

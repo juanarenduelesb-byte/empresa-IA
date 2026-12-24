@@ -1812,7 +1812,8 @@ function panelFacturacion(conf, recarga) {
         h("label", {}, "Letras", h("input", { name: "codigo", required: true, maxlength: 4, pattern: "[A-Za-z]{1,4}", style: "text-transform:uppercase" })),
         h("label", {}, "Tipo", h("select", { name: "tipo" }, h("option", { value: "simplificada" }, "Simplificada"), h("option", { value: "completa" }, "Completa"), h("option", { value: "rectificativa" }, "Rectificativa"))),
         h("label", {}, "Descripción", h("input", { name: "descripcion", required: true, maxlength: 120 })),
-        h("button", { type: "submit", class: "secundario" }, "Crear serie")));
+        h("button", { type: "submit", class: "secundario" }, "Crear serie")),
+      h("p", { class: "tenue pequeno" }, "Crear una serie no cambia la que usa el programa. Elegir otra al facturar todavía no se puede desde la pantalla."));
     const f = nueva.querySelector("form");
     f.addEventListener("submit", intenta(async (ev) => {
       ev.preventDefault();

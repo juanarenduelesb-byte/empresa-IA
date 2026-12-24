@@ -1,11 +1,11 @@
-"""Repaso del 24/12/2026 (tanda 6) de la entrada a los programas de gestión: PIN y sesiones.
+"""Repaso del 24/12/2026 (tanda 6) de la entrada a los programas de gestión: PIN, sesiones y series de las facturas.
 Cada prueba fallaba antes de su arreglo, salvo las que dicen que comprueban lo que no debe cambiar. Todo inventado."""
 
 from datetime import date
 
 import pytest
 from centros import app as app_mod
-from centros import db, demo
+from centros import db, demo, facturacion
 from centros.clientes import crear_cliente
 from fastapi.testclient import TestClient
 
@@ -140,3 +140,30 @@ def test_con_un_pin_nuevo_se_entra_sin_esperar_al_bloqueo(montar):
     r = http.post(f"/api/gestion/personas/{ids['Profesional Uno']}/pin", headers=adm, json={"pin": "8306"})
     assert r.status_code == 200, r.text
     assert _pin(http, ids, "Profesional Uno", "8306").status_code == 200
+
+
+# --- Series de facturas ----------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("tipo,de_siempre", [("simplificada", "T"), ("completa", "F"), ("rectificativa", "R")])
+def test_crear_una_serie_no_cambia_la_que_usa_la_caja(montar, tipo, de_siempre):
+    """La caja cogía la primera por orden alfabético: crear la «A» le cambiaba la serie a todas las facturas."""
+    conn, http, ids, _ = montar("peluqueria")
+    adm = _cab(_pin(http, ids, "Admin Demo"))
+    assert facturacion._serie(conn, None, tipo) == de_siempre
+    r = http.post("/api/facturacion/series", headers=adm,
+                  json={"codigo": "A", "tipo": tipo, "descripcion": "Otro local inventado"})
+    assert r.status_code == 201, r.text
+    assert facturacion._serie(conn, None, tipo) == de_siempre
+    assert facturacion._serie(conn, "A", tipo) == "A"
+    conn.execute("UPDATE serie SET activa = 0 WHERE codigo = ?", (de_siempre,))
+    assert facturacion._serie(conn, None, tipo) == "A"
+
+
+def test_en_un_gimnasio_la_serie_de_las_cuotas_no_se_crea_a_mano(montar):
+    """Con una serie «C» de facturas completas, generar las cuotas del mes fallaba siempre, y una serie no se borra."""
+    conn, http, ids, _ = montar("fit")
+    adm = _cab(_pin(http, ids, "Admin Demo"))
+    conn.execute("DELETE FROM serie WHERE codigo = 'C' AND NOT EXISTS (SELECT 1 FROM factura WHERE serie = 'C')")
+    r = http.post("/api/facturacion/series", headers=adm,
+                  json={"codigo": "c", "tipo": "completa", "descripcion": "Convenios inventados"})
+    assert r.status_code == 400 and "cuotas" in r.json()["detalle"], r.text

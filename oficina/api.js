@@ -438,6 +438,8 @@
     yo: function () { return A.yo; },
     // Si la API guarda la caducidad de este encargo, la oficina no lo caduca por su cuenta.
     caducaEnApi: function (t) { return A.activa && !!(t && t.api && t.api.id && (t.api.aprobacion || t.apiLectura)); },
+    // Q7: la bandeja de siniestros (siniestros.js) habla con la API por aquí, con el mismo token.
+    llamar: llamar,
     _camino: function (de, a, grafo) { var g = A.grafo; A.grafo = grafo; try { return camino(de, a); } finally { A.grafo = g; } }
   };
 })();

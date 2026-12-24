@@ -6,18 +6,19 @@ PostgreSQL 16 es la fuente operativa (D-004). Código en `src/varios/db/`, migra
 
 | Tabla | Para qué | Proceso |
 |---|---|---|
-| `cliente` | El tenant. Varios también es un cliente para su trabajo interno | P14 |
+| `cliente` | El tenant. La propia empresa también es un cliente para su trabajo interno (en la semilla se llama «Varios») | P14 |
 | `usuario` | Personas y agentes de cada cliente, con sus roles | P14, P30 |
 | `solicitud` | El encargo, con su estado (`encargo.json`), su riesgo y hasta cuándo está pospuesto | P01, P02 |
 | `decision_ceo` | La decisión del CEO sobre un encargo: ficha con la certeza de cada campo, decisión, riesgo, motivo, reglas y modelo que sacó las señales. Una fila por clasificación; la aplicación no la cambia ni la borra (Q0) | P02 |
 | `plan`, `tarea` | Plan del encargo y sus tareas, con reintentos y clave de idempotencia. `ejecucion_id` y `tomada_hasta` dicen qué ejecutor la tiene y hasta cuándo (Q2) | P05, P06, P08, P22 |
-| `documento` | Documentos recibidos, identificados por su huella y en cuarentena hasta revisarlos. El mensaje de un siniestro guarda aquí su texto, su canal y los avisos de los detectores (Q1); siempre es no confiable, y la aplicación solo puede cambiar su estado y borrar el texto | P07, P20 |
+| `documento` | Documentos recibidos, identificados por su huella y en cuarentena hasta revisarlos. El mensaje de un siniestro guarda aquí su texto, su canal, los avisos de los detectores (Q1) y una segunda huella, sin espacios ni mayúsculas, para avisar de un posible repetido (Q9); siempre es no confiable, y la aplicación solo puede cambiar su estado y borrar el texto | P07, P20 |
 | `poliza` | Cartera del cliente que usa el proceso de referencia (número, ramo, aseguradora, vigencia, recibo y plazo propio de comunicación). Inventada hasta L2 (A5, D-032) | Proceso de referencia |
 | `aprobacion` | Aprobaciones humanas, con su hora de caducidad. La base de datos impide aprobar lo que pide uno mismo, y una caducada no tiene aprobador. Las de una capacidad (P4) van ligadas a su tarea (del mismo cliente), a la capacidad y a la huella SHA-256 de los parámetros exactos, con una sola pendiente por tarea y `usada_en` cuando se ejecutó con ella | P10, P21 |
 | `evento_auditoria` | Todo cambio y toda acción. Nadie puede modificarlo ni borrarlo, tampoco el propietario | P15, P17 |
 | `extraccion` | Los hechos que sacó el modelo de un mensaje, tal como salieron, los campos que no constan y lo que quitó el código. La aplicación no los cambia (Q3) | P08 |
 | `propuesta`, `revision` | Lo que dicen las reglas fijas sobre los hechos y lo que decidió el tramitador, con lo extraído junto a lo corregido. La aplicación no las cambia (Q4) | P08, P10 |
 | `libro_siniestro` | Libro-registro de siniestros (RD 287/2021, art. 15 c): número correlativo por serie, póliza, fechas y reclamación. La aplicación no borra y solo cambia el número de parte, la liquidación y la reclamación (Q5) | P11 |
+| `carta` | El texto exacto de una carta que una persona aprobó o rechazó, una por revisión. No se envía. La aplicación no la cambia ni la borra (Q11) | P10 |
 | `ejecucion_modelo` | Cada llamada a un modelo de IA, con versión de las instrucciones, tokens y resultado. El coste queda vacío si no hay precio configurado (Q3). La aplicación no la cambia ni la borra | P16, P29 |
 | `uso_herramienta` | Cada intento de usar una herramienta, esté autorizado o no, con los parámetros redactados. Lo escribe la puerta (`varios.db.puerta`, P3). Lo que va con aprobación guarda también la huella de los parámetros y la salida, para repetir sin ejecutar otra vez (P4) | P21 |
 | `permiso_capacidad` | Lista cerrada de capacidades de cada cliente; lo que no está, la puerta lo deniega. La aplicación solo la lee: los permisos los da el administrador (P3, D-056 propuesta) | P21, P14 |
@@ -89,7 +90,9 @@ Rutas en `src/varios/api/oficina.py`; pruebas en `tests/db/test_api_oficina.py` 
 | `POST /mensajes` · `GET /encargos/{id}/documentos` · `POST /documentos/{id}/estado` | Entrada del mensaje de un siniestro, con su encargo; sus documentos; sacarlo de la cuarentena (Q1) | El mismo texto otra vez responde 200 con el que ya hay. Los avisos los pone el servidor; con avisos, solo una persona lo saca de la cuarentena |
 | `GET /encargos/{id}/extracciones` | Hechos extraídos y lo que no consta (Q3) | Solo lectura; otro cliente recibe 404 |
 | `GET /encargos/{id}/expediente` · `POST /encargos/{id}/revision` | Propuesta de las reglas y revisión del tramitador: acepta, corrige o devuelve (Q4) | Solo una persona revisa; quien revisa no aprueba la apertura; sin confirmar lo que el mensaje no dice, no se acepta |
+| `POST /documentos/{id}/borrar` · `POST /encargos/{id}/apertura-comprobada` | Borrar a mano el texto de un mensaje con datos de salud; decir si se abrió el parte cuando no consta (Q8) | Solo una persona; la segunda, con rol `aprobador` y que no lo haya revisado |
 | `GET /libro-siniestros` · `POST /libro-siniestros/{id}` | Libro de siniestros del cliente; liquidación y reclamación, con motivo (Q5) | Solo una persona lo cambia |
+| `GET /siniestros` · `GET /siniestros/{id}` · `POST /siniestros/avanzar` | La bandeja del siniestro (Q7): lista, detalle entero y hacer lo que toca sin una persona | `avanzar` responde 404 salvo con `VARIOS_SINIESTROS_SIMULADOS=1` en local; lo pide una persona y lo hace el agente, que no revisa ni aprueba |
 | `GET /pendientes` | Lo que no avanza sin una persona: encargos que esperan, aprobaciones de capacidad, pasos humanos que tocan, tareas y planes parados (Q2) | Solo lo del cliente del token |
 | `GET /encargos/{id}/decisiones` | Las decisiones del CEO sobre el encargo, en orden (Q0) | Solo lectura; otro cliente recibe 404. De EN_CLASIFICACION un agente solo sale con la decisión guardada |
 | `GET /definiciones/tarea` | Transiciones de la tarea, para que la oficina no copie la tabla | — |

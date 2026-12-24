@@ -51,7 +51,15 @@ import json
 import sqlite3
 from datetime import datetime
 
-from . import caja, facturacion, garantia_taller, mecanico_taller, ocultas_taller, siniestro_taller
+from . import (
+    caja,
+    facturacion,
+    garantia_taller,
+    limite_efectivo,
+    mecanico_taller,
+    ocultas_taller,
+    siniestro_taller,
+)
 from . import presupuesto_taller as pt
 from .consentimientos import AVISO_BORRADOR, huella, leer_firma
 from .db import transaccion
@@ -642,8 +650,9 @@ def de_orden(conn: sqlite3.Connection, orden_id: int, ahora: datetime | None = N
         x = conn.execute("SELECT para FROM siniestro_factura WHERE factura_id = ?", (f["id"],)).fetchone()
         f["para"] = x["para"] if x else None
         f["cobros"] = cobros(conn, f["id"])  # T13
-        f["cobrado_cent"] = sum(c["importe_cent"] for c in f["cobros"])
-        f["pendiente_cent"] = 0 if f["rectificada_por"] else f["total_cent"] - f["cobrado_cent"]
+        f["cobrado_cent"] = sum(c["importe_cent"] for c in f["cobros"] if not c["anulado"])
+        falta = 0 if f["rectificada_por"] else f["total_cent"] - f["cobrado_cent"]
+        f["pendiente_cent"], f["a_devolver_cent"] = max(0, falta), max(0, -falta)
     return {"vigente": next((f for f in todas if v and f["id"] == v["id"]), None), "facturas": todas,
             "vigentes": [f for f in todas if not f["rectificada_por"]],
             "borrador": None if v else borrador(conn, orden_id, ahora)}
@@ -651,24 +660,78 @@ def de_orden(conn: sqlite3.Connection, orden_id: int, ahora: datetime | None = N
 
 # --- Cobro de la factura del taller (T13) ---------------------------------------------------------------------------
 
+def _las_que_sustituye(conn: sqlite3.Connection, factura_id: int) -> list[int]:
+    """La factura y las rectificadas de la misma orden y para el mismo (cliente o aseguradora) a las que sustituye: lo
+    que ya se cobró con ellas está pagado. Una rectificada se queda sola: su dinero cuenta en la nueva."""
+    f = conn.execute("SELECT x.orden_id, IFNULL(s.para, 'cliente') AS para, EXISTS (SELECT 1 FROM factura r WHERE"
+                     " r.rectifica_id = x.factura_id) AS rect FROM orden_factura x LEFT JOIN siniestro_factura s"
+                     " ON s.factura_id = x.factura_id WHERE x.factura_id = ?", (factura_id,)).fetchone()
+    if f is None or f["rect"]:
+        return [factura_id]
+    return [factura_id] + [x[0] for x in conn.execute(
+        "SELECT x.factura_id FROM orden_factura x LEFT JOIN siniestro_factura s ON s.factura_id = x.factura_id"
+        " WHERE x.orden_id = ? AND IFNULL(s.para, 'cliente') = ? AND x.factura_id < ?"
+        " AND EXISTS (SELECT 1 FROM factura r WHERE r.rectifica_id = x.factura_id)",
+        (f["orden_id"], f["para"], factura_id))]
+
+
 def cobros(conn: sqlite3.Connection, factura_id: int) -> list[dict]:
-    return [dict(f) for f in conn.execute(
-        "SELECT c.id, c.forma, c.importe_cent, c.momento, c.nota, p.nombre AS persona FROM factura_cobro c"
-        " JOIN persona p ON p.id = c.persona_id WHERE c.factura_id = ? ORDER BY c.id", (factura_id,))]
+    """Los cobros de la factura, también los que se hicieron con las que sustituye (`de_factura`) y los anulados (con
+    quién, cuándo y por qué; no cuentan en lo cobrado)."""
+    ids = _las_que_sustituye(conn, factura_id)
+    salida = []
+    for f in conn.execute(
+        "SELECT c.id, c.forma, c.importe_cent, c.momento, c.nota, p.nombre AS persona, c.factura_id, f.codigo,"
+        " a.momento AS anulado_en, a.motivo AS anulado_motivo, q.nombre AS anulado_por FROM factura_cobro c"
+        " JOIN persona p ON p.id = c.persona_id JOIN factura f ON f.id = c.factura_id"
+        " LEFT JOIN factura_cobro_anulado a ON a.cobro_id = c.id LEFT JOIN persona q ON q.id = a.persona_id"
+        f" WHERE c.factura_id IN ({', '.join('?' * len(ids))}) ORDER BY c.id", ids):  # noqa: S608
+        d = dict(f)
+        codigo, de = d.pop("codigo"), d.pop("factura_id")
+        d["de_factura"] = None if de == factura_id else codigo
+        d["anulado"] = d["anulado_en"] is not None
+        salida.append(d)
+    return salida
+
+
+def cobrado(conn: sqlite3.Connection, factura_id: int) -> int:
+    return sum(c["importe_cent"] for c in cobros(conn, factura_id) if not c["anulado"])
 
 
 def pendiente(conn: sqlite3.Connection, factura_id: int) -> int:
-    """Lo que falta por cobrar de una factura del taller vigente (0 si está rectificada)."""
+    """Lo que falta por cobrar de una factura del taller vigente (0 si está rectificada). Lo cobrado con la que
+    sustituye cuenta: el cliente no paga dos veces la misma reparación. En negativo, lo que hay que devolverle (RD
+    1457/1986, art. 16.7: «las cantidades percibidas en exceso»)."""
     f = conn.execute("SELECT f.total_cent, EXISTS (SELECT 1 FROM factura r WHERE r.rectifica_id = f.id) AS rect"
                      " FROM orden_factura x JOIN factura f ON f.id = x.factura_id WHERE x.factura_id = ?",
                      (factura_id,)).fetchone()
     if f is None:
         raise NoEncontrado("Esa factura no es de una orden del taller.")
-    if f["rect"]:
-        return 0
-    cobrado = conn.execute("SELECT IFNULL(SUM(importe_cent), 0) FROM factura_cobro WHERE factura_id = ?",
-                           (factura_id,)).fetchone()[0]
-    return f["total_cent"] - cobrado
+    return 0 if f["rect"] else f["total_cent"] - cobrado(conn, factura_id)
+
+
+def anular_cobro(conn: sqlite3.Connection, cobro_id: int, persona_id: int, motivo: str,
+                 momento: datetime | None = None) -> int:
+    """Anula un cobro apuntado por error, como en Reformas y como un ticket: no se borra, queda con quién, cuándo y el
+    motivo, y deja de contar. No con la caja de ese día cerrada. Devuelve el id de la orden."""
+    momento = _cuando(momento)
+    motivo = _texto(motivo, "el motivo", 300, minimo=5)
+    if not motivo:
+        raise DatoNoValido("Escribe por qué se anula el cobro (al menos 5 letras).")
+    with transaccion(conn):
+        c = conn.execute("SELECT c.*, x.orden_id FROM factura_cobro c JOIN orden_factura x ON x.factura_id ="
+                         " c.factura_id WHERE c.id = ?", (cobro_id,)).fetchone()
+        if not c:
+            raise NoEncontrado(f"No existe el cobro {cobro_id}.")
+        if conn.execute("SELECT 1 FROM factura_cobro_anulado WHERE cobro_id = ?", (cobro_id,)).fetchone():
+            raise DatoNoValido("Ese cobro ya está anulado.")
+        if caja.caja_cerrada(conn, c["momento"][:10]):
+            raise CajaCerrada(f"La caja del {_dia(c['momento'])} ya está cerrada: ese cobro no se puede anular.")
+        if not conn.execute("SELECT 1 FROM persona WHERE id = ? AND activa = 1", (persona_id,)).fetchone():
+            raise NoEncontrado("La persona no existe o está dada de baja.")
+        conn.execute("INSERT INTO factura_cobro_anulado (cobro_id, persona_id, momento, motivo) VALUES (?, ?, ?, ?)",
+                     (cobro_id, persona_id, momento.isoformat(timespec="seconds"), motivo))
+        return c["orden_id"]
 
 
 def cobrar(conn: sqlite3.Connection, factura_id: int, persona_id: int, pagos: list[caja.Pago],
@@ -699,6 +762,13 @@ def cobrar(conn: sqlite3.Connection, factura_id: int, persona_id: int, pagos: li
             raise DatoNoValido(f"La factura {codigo} ya está cobrada.")
         if total > falta:
             raise DatoNoValido(f"De la factura {codigo} faltan {_euros(falta)}: no se cobra más.")
+        # Lo facturado al mismo destinatario por la orden es una sola operación, aunque vaya en dos facturas.
+        operacion = conn.execute(
+            "SELECT IFNULL(SUM(f.total_cent), 0) FROM factura f JOIN orden_factura x ON x.factura_id = f.id"
+            " JOIN orden_factura y ON y.orden_id = x.orden_id JOIN factura g ON g.id = y.factura_id"
+            " WHERE g.id = ? AND f.cliente_id IS g.cliente_id AND f.destinatario_nif IS g.destinatario_nif"
+            " AND NOT EXISTS (SELECT 1 FROM factura r WHERE r.rectifica_id = f.id)", (factura_id,)).fetchone()[0]
+        limite_efectivo.comprobar(pagos, operacion, "Lo facturado de esta orden")
         return [conn.execute("INSERT INTO factura_cobro (factura_id, forma, importe_cent, persona_id, momento, nota)"
                              " VALUES (?, ?, ?, ?, ?, ?)", (factura_id, p.forma, p.importe_cent, persona_id,
                                                            momento.isoformat(timespec="seconds"), nota)).lastrowid
@@ -716,17 +786,16 @@ def sin_cobrar(conn: sqlite3.Connection) -> list[dict]:
     for f in conn.execute(
         "SELECT f.id AS factura_id, f.codigo, f.fecha, f.total_cent, f.cliente_id, x.orden_id, o.numero AS orden,"
         " o.vehiculo_id, v.marca, v.modelo, v.matricula, v.bastidor, s.para,"
-        " TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente, f.destinatario_nombre,"
-        " f.total_cent - IFNULL((SELECT SUM(c.importe_cent) FROM factura_cobro c WHERE c.factura_id = f.id), 0)"
-        "   AS pendiente_cent"
+        " TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente, f.destinatario_nombre"
         " FROM orden_factura x JOIN factura f ON f.id = x.factura_id JOIN orden o ON o.id = x.orden_id"
         " JOIN vehiculo v ON v.id = o.vehiculo_id JOIN cliente cl ON cl.id = f.cliente_id"
         " LEFT JOIN siniestro_factura s ON s.factura_id = f.id"
         " WHERE NOT EXISTS (SELECT 1 FROM factura r WHERE r.rectifica_id = f.id)"
         " ORDER BY f.fecha, f.id"):
-        if f["pendiente_cent"] <= 0:
+        falta = pendiente(conn, f["factura_id"])
+        if falta <= 0:
             continue
-        d = dict(f)
+        d = {**dict(f), "pendiente_cent": falta}
         d["coche"] = " ".join(x for x in (f["marca"], f["modelo"]) if x) or "coche"
         d["matricula"] = f["matricula"] or f["bastidor"] or "sin matrícula"
         d["para"] = f["para"] or "cliente"

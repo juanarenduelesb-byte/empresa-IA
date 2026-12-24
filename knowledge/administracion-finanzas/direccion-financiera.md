@@ -19,7 +19,7 @@ tags:
 
 **Puestos de la oficina que lo cubren:** `cfo`
 
-> Que Varios sea viable y lo sepa con antelación: caja, margen por proyecto, precio con números detrás, presupuesto y financiación, con escenarios y sin optimismo.
+> Que Esclusa sea viable y lo sepa con antelación: caja, margen por proyecto, precio con números detrás, presupuesto y financiación, con escenarios y sin optimismo.
 
 ## 1. Índice del especialista
 

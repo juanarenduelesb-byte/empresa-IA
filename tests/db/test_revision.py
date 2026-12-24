@@ -13,7 +13,7 @@ from varios.db.sesion import sesion_de_cliente
 from varios.modelos.adaptador import ProveedorSimulado
 from varios.procesos.reglas import AprobacionInvalida, MensajeNoValido, TransicionInvalida
 from varios.seguros.expediente import CRITICOS, Expediente
-from varios.seguros.extraccion import NO_SE_GUARDA
+from varios.seguros.extraccion import HAY_INCOHERENCIAS
 
 from .apoyo_siniestro import CASO, LISTA, agente, ejecutor, persona, planificar, preparar, recibir
 
@@ -134,7 +134,7 @@ def test_si_la_persona_ve_danos_personales_se_borra_el_texto(motor_app, dos):
     rev = _revisar(motor_app, ca, persona(ca, ua), doc.solicitud_id, "corregida", "Está herido",
                    {"danos_personales": True})
     _, tareas, _, _, d = _ver(motor_app, ca, ua, doc.solicitud_id)
-    assert d.contenido is None and tareas["abrir"].omitida and rev.valores["incoherencias"] == [NO_SE_GUARDA]
+    assert d.contenido is None and tareas["abrir"].omitida and rev.valores["incoherencias"] == [HAY_INCOHERENCIAS]
 
 
 @pytest.mark.parametrize("caso", ["S08", "S16"])

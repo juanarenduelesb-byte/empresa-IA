@@ -30,6 +30,9 @@ La demo es **Reformas Ejemplo (inventada)**: 48 clientes, 13 obras en todos los 
    - **Portal y escalera de la comunidad** (aceptada, empieza pronto), **Rehabilitación de la fachada** y **Baño de la planta baja** (presupuestos esperando respuesta), **Cambio de ventanas** (anulada) y **Alicatado de baños de una promoción** (cerrada).
 5. **Gestión › Avisos:** certificaciones sin cobrar preparadas; nada sale solo.
 
+6. **Presentar y firmar** (repaso del 22/12): al presentar se elige quién contrata y dónde firma. Si es un consumidor en su casa, el documento lleva su derecho a desistir y, al firmar, se le pregunta si quiere que se empiece ya. Si no lo pide, la ficha dice hasta qué día no empezar.
+7. **Cobrar:** una obra de 1.000 € o más no ofrece efectivo (Ley 7/2012, art. 7.Uno).
+
 ## Antes de vender
 - **Asesor fiscal:** las preguntas 19.a a 19.h de docs/21 (efectivo y Bizum al 10 %, el 40 % de materiales, el tipo en la factura con inversión, la fecha de operación de VERI*FACTU).
 - **Abogado:** si una reforma pequeña lleva Libro de Subcontratación y REA (pregunta 21).

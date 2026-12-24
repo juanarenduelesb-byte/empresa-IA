@@ -120,7 +120,7 @@ De 34 agentes se proponen mantener 29, fusionar 5 y retirar 0. De 65 habilidades
 | Salud de la cuenta (`salud-cuenta`) | — | fusionar | Con **revision-valor**. Mide lo mismo que la revisión de valor con otra frecuencia (mensual frente a trimestral). Sin clientes, una sola habilidad con indicadores mensuales basta. |
 | Inventario y clasificación de sistemas de IA (`inventario-ia`) | leg, cump | mantener | P16, P19 · Usos de IA inventariados y clasificados por riesgo con fuente |
 | Registro de actividades de tratamiento (`registro-tratamientos`) | leg, cump | mantener | P24 · Tratamientos con finalidad, base y plazo de conservación |
-| Programa de alfabetización en IA (`alfabetizacion-ia`) | leg, cump | mantener | P19 · Personas de Varios con la formación del art. 4 registrada |
+| Programa de alfabetización en IA (`alfabetizacion-ia`) | leg, cump | mantener | P19 · Personas de Esclusa con la formación del art. 4 registrada |
 | Matriz obligación → control → evidencia (`matriz-cumplimiento`) | cump | fusionar | Con **mapa-obligaciones**. La matriz obligación → control → evidencia es el mapa de obligaciones con dos columnas más; mantener las dos crea dos listas que se desincronizan. |
 
 ## Cobertura de los procesos si se aprueba

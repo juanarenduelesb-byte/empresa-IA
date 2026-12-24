@@ -70,7 +70,7 @@ Visita de una hora, [franja], con [roles que vimos trabajar].
    las llamadas de "¿está mi coche?" en una hoja junto al teléfono»].
 5. SIGUIENTE PASO (uno): [demo de 10 minutos de lo que toca esas fugas / que apunte una
    semana / nada por ahora]. Si hay programa que proponer: propuesta de una página.
-[Nombre del socio] · [contacto de [MARCA]]
+[Nombre del socio] · [contacto de Esclusa]
 ```
 
 Lo que **no** lleva: cifra de ahorro, porcentajes, euros sin base, «cumple VERI*FACTU» ni «con IA», precio (va en la [propuesta](propuesta-una-pagina.md), y hoy está **[POR CONFIRMAR]**).

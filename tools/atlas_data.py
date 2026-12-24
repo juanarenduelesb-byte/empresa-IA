@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# Fuente única de los diagramas de Varios. Genera la web (site/js/atlas-data.js) y el repositorio (docs/atlas/*.md).
+# Fuente única de los diagramas de Esclusa. Genera la web (site/js/atlas-data.js) y el repositorio (docs/atlas/*.md).
 
 INIT = "%%{init: {'theme':'base','themeVariables':{'fontFamily':'Instrument Sans, Helvetica, Arial, sans-serif','fontSize':'15px','primaryColor':'#FFFBF3','primaryBorderColor':'#B9A88A','primaryTextColor':'#22171A','lineColor':'#6A5A55','edgeLabelBackground':'#F6EFE1','clusterBkg':'#FBF6EC','clusterBorder':'#E4D6BC','tertiaryColor':'#FFFFFF'},'flowchart':{'curve':'basis','padding':14,'nodeSpacing':38,'rankSpacing':46}}}%%"
 

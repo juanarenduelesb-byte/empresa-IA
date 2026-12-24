@@ -8,7 +8,7 @@ tags:
 ---
 # Identidad de la empresa
 
-**Estado:** draft (I1, 27/11/2026), pendiente de que la revisen los dos socios. No depende del nombre: la marca sigue abierta (M-002), así que estos textos dicen «nosotros» o «la empresa» y no juegan con «Varios», que es provisional (D-007).
+**Estado:** draft (I1, 27/11/2026), pendiente de que la revisen los dos socios. La marca es Esclusa (D-059). Estos textos se escribieron antes y dicen «nosotros» o «la empresa», así que siguen valiendo tal cual.
 
 | Documento | Para qué |
 |---|---|

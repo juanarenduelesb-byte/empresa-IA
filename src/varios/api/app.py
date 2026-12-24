@@ -12,11 +12,12 @@ from sqlalchemy import text
 from varios import __version__
 from varios.config import ajustes
 
-from . import idp_simulado
+from . import idp_simulado, siniestros
 from .oficina import errores_de_dominio, obtener_motor, router
 
 app = FastAPI(title="Varios", version=__version__)
 app.include_router(router)
+app.include_router(siniestros.router)
 app.include_router(idp_simulado.router)  # responde 404 salvo VARIOS_IDP_SIMULADO=1 en local (S3b)
 errores_de_dominio(app)
 

@@ -1,6 +1,6 @@
-// Varios · comportamiento de la web (W2 y W3). Sin librerías.
+// Esclusa · comportamiento de la web (W2 y W3). Sin librerías.
 // El nombre de la empresa es provisional (M-002): se cambia aquí y en el HTML (ver README).
-const MARCA = "Varios";
+const MARCA = "Esclusa";
 
 (() => {
   const raiz = document.documentElement;

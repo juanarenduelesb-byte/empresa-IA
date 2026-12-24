@@ -16,7 +16,7 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import Engine, select
 
 from varios.config import ajustes
@@ -119,6 +119,31 @@ Ctx = Annotated[Contexto, Depends()]
 class Entrada(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
+    @model_validator(mode="before")
+    @classmethod
+    def _sin_nulos(cls, datos: Any) -> Any:
+        """PostgreSQL no guarda el carácter nulo en un texto: sin esto era un error 500 (Q8)."""
+        if _lleva_nulo(datos):
+            raise ValueError("Hay caracteres nulos")
+        return datos
+
+
+MAX_NIVELES = 20  # ninguna petición de la oficina anida tanto
+
+
+def _lleva_nulo(datos: Any) -> bool:
+    """Sin recursión: con miles de listas anidadas, recorrerlas (o repetirlas en el error 422) era un error 500."""
+    por_ver = [(datos, 0)]
+    while por_ver:
+        x, nivel = por_ver.pop()
+        if nivel > MAX_NIVELES:
+            raise HTTPException(422, "Petición con demasiados niveles")
+        if isinstance(x, str) and "\x00" in x:
+            return True
+        hijos = [*x.keys(), *x.values()] if isinstance(x, dict) else x if isinstance(x, list) else ()
+        por_ver += [(h, nivel + 1) for h in hijos]
+    return False
+
 
 class EncargoNuevo(Entrada):
     titulo: str = Field(min_length=1, max_length=300)
@@ -157,6 +182,22 @@ class SalidaCuarentena(Entrada):
 class RevisionNueva(Entrada):
     decision: Literal["aceptada", "corregida", "devuelta"]
     correcciones: dict[str, Any] = Field(default_factory=dict, max_length=30)
+    motivo: str = Field(min_length=1, max_length=500)
+
+
+class DecisionCarta(Entrada):
+    huella: str = Field(min_length=64, max_length=64)
+    decision: Literal["aprobada", "rechazada"]
+    motivo: str = Field(min_length=1, max_length=500)
+
+
+class Motivo(Entrada):
+    motivo: str = Field(min_length=1, max_length=500)
+
+
+class AperturaComprobada(Entrada):
+    abierto: bool
+    numero_parte: str | None = Field(default=None, min_length=1, max_length=100)
     motivo: str = Field(min_length=1, max_length=500)
 
 
@@ -354,7 +395,8 @@ def lo_que_espera(ctx: Ctx) -> list[dict]:
     """Q2: lo que no avanza sin una persona (encargos que esperan, aprobaciones de capacidad, pasos humanos que tocan y
     tareas paradas), solo del cliente de la identidad."""
     with ctx.abrir() as repo:
-        return [{k: str(v) if isinstance(v, uuid.UUID) else v for k, v in x.items()} for x in repo.esperan_a_persona()]
+        return [{k: str(v) if isinstance(v, uuid.UUID) else v for k, v in x.items()}
+                for x in repo.esperan_a_persona() + Expediente(repo).cartas_por_aprobar()]
 
 
 @router.get("/paradas")
@@ -400,6 +442,25 @@ def sacar_de_cuarentena(documento_id: uuid.UUID, datos: SalidaCuarentena, ctx: C
         return _documento(repo.salir_de_cuarentena(documento_id, datos.a, datos.motivo))
 
 
+@router.post("/documentos/{documento_id}/borrar")
+def borrar_texto(documento_id: uuid.UUID, datos: Motivo, ctx: Ctx) -> dict:
+    """Q8 (D-024): una persona ve un dato de salud que nadie marcó y borra el texto. Queda la huella."""
+    with ctx.abrir() as repo:
+        if not repo.quien.persona:
+            raise AprobacionInvalida("Solo una persona borra un mensaje a mano")
+        return _documento(repo.borrar_contenido(documento_id, datos.motivo))
+
+
+@router.post("/encargos/{encargo_id}/apertura-comprobada")
+def apertura_comprobada(encargo_id: uuid.UUID, datos: AperturaComprobada, ctx: Ctx) -> dict:
+    """Q8: se llamó a la aseguradora y no consta cómo acabó. Una persona que puede aprobar dice qué pasó."""
+    with ctx.abrir() as repo:
+        t = repo.tarea_del_paso(encargo_id, "abrir")
+        repo.comprobar_intento(t.id, datos.abierto, datos.motivo,
+                               {"numero_parte": datos.numero_parte} if datos.numero_parte else None)
+        return Expediente(repo).ver(encargo_id)
+
+
 @router.get("/encargos/{encargo_id}/extracciones")
 def listar_extracciones(encargo_id: uuid.UUID, ctx: Ctx) -> list[dict]:
     """Los hechos que sacó el modelo, tal como salieron, y lo que no consta (Q3)."""
@@ -424,18 +485,28 @@ def revisar(encargo_id: uuid.UUID, datos: RevisionNueva, ctx: Ctx) -> dict:
         return Expediente(repo).ver(encargo_id)
 
 
+@router.post("/encargos/{encargo_id}/carta", status_code=201)
+def decidir_carta(encargo_id: uuid.UUID, datos: DecisionCarta, ctx: Ctx) -> dict:
+    """Aprueba o rechaza el borrador de carta (Q11), con la huella del texto que se ha leído. **No envía nada.**"""
+    with ctx.abrir() as repo:
+        Expediente(repo).decidir_carta(encargo_id, datos.huella, datos.decision == "aprobada", datos.motivo)
+        return Expediente(repo).ver(encargo_id)
+
+
 @router.get("/libro-siniestros")
 def ver_libro(ctx: Ctx) -> list[dict]:
     """Libro-registro de siniestros del cliente del token (RD 287/2021, art. 15 c; Q5)."""
     with ctx.abrir() as repo:
-        return [ver_anotacion(a) for a in Expediente(repo).libro()]
+        exp = Expediente(repo)
+        return [ver_anotacion(a, exp.rectificacion(a)) for a in exp.libro()]
 
 
 @router.post("/libro-siniestros/{anotacion_id}")
 def cambiar_libro(anotacion_id: uuid.UUID, datos: CambioLibro, ctx: Ctx) -> dict:
     with ctx.abrir() as repo:
-        return ver_anotacion(Expediente(repo).actualizar_libro(anotacion_id, datos.motivo, datos.fecha_liquidacion,
-                                                               datos.reclamacion))
+        exp = Expediente(repo)
+        a = exp.actualizar_libro(anotacion_id, datos.motivo, datos.fecha_liquidacion, datos.reclamacion)
+        return ver_anotacion(a, exp.rectificacion(a))
 
 
 @router.get("/encargos/{encargo_id}/decisiones")

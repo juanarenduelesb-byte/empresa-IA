@@ -76,3 +76,19 @@ Pruebas en `tests/centros/test_reformas_r11.py` (con la API) y capturas `r11-*` 
 | F12 | ✔ | «Así se verá» de las certificaciones sin cobrar con todos los huecos (obra y certificación) y una factura de la serie F (`r11-o-aviso`) | — |
 | F13 | ✘ | — | Pregunta para RP5: ¿mediciones con dos decimales en el presupuesto del cliente? |
 | F14 | ✔ | Atajos de la barra por rol: el jefe de obra (y el mecánico y Limpieza) ven «H hoy · A agenda»; la tecla C no les lleva a la caja | — |
+
+## Repaso del 22/12/2026 (otra tanda, leyendo el código con la norma delante)
+
+Pruebas en `tests/centros/test_reformas_repaso.py`; capturas `r-reformas-*` en [docs/informes/capturas/2026-12-22/](../../../docs/informes/capturas/2026-12-22/), en 1440 y 820. Ninguna prueba existente cambiada.
+
+| # | Importancia | Qué pasaba | Estado |
+|---|---|---|---|
+| Q1 | Alta | **Se podía cobrar en efectivo una obra de cualquier importe.** La Ley 7/2012, art. 7.Uno, lo prohíbe desde 1.000 €, también por partes. Pasaba también en el **Taller** y en la **caja de todos los sectores** | ✔ `limite_efectivo.py`. En Reformas cuenta la obra entera; en el Taller, lo facturado de la orden al mismo cliente; en la caja, el ticket |
+| Q2 | Alta | **El presupuesto no decía al cliente que puede echarse atrás.** Firmado en su casa, un consumidor tiene 14 días (30 si la visita no la pidió); sin decírselo ni su petición de empezar antes, no paga lo hecho (RDLeg 1/2007, arts. 99.3, 102.1 y 108.5.a) | ✔ Migración 0069: quién contrata y dónde firma, información y formulario en el documento, la pregunta al firmar y el aviso al empezar la obra. Texto sin abogado |
+| Q3 | Alta | **Los errores no se veían con un diálogo abierto, en todos los sectores**: «Falta la firma» o «Elige…» salían debajo, tapados | ✔ El aviso va dentro del diálogo |
+| Q4 | Media | La factura de una obra ya terminada decía un periodo hasta hoy, no hasta que terminó (RD 1619/2012, art. 6.1.i). La demo traía una así | ✔ |
+| Q5 | Media | El inicio de la obra se podía mover después de los partes y certificaciones, y de él depende el requisito de los dos años del 10 % | ✔ |
+| Q6 | Media | La rectificativa de una certificación admitía una fecha futura, que para la numeración hasta ese día | ◐ Cerrado en la ficha de la obra. Desde Caja › Facturas sigue: es la fila de «Pendiente de tu aprobación» para todos los sectores |
+| Q7 | Baja | La copia de datos en ZIP lleva las obras y el banco de precios, pero no los presupuestos, las certificaciones ni los costes | ✘ Dicho; las facturas sí salen en su libro |
+
+**No hecho y dicho:** la excepción de 10.000 € para quien no tiene su domicilio fiscal en España (solo está en Concesionario) y sumar tickets separados de un mismo plan de tratamiento dental.

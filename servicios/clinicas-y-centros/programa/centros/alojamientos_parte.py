@@ -46,7 +46,7 @@ import sqlite3
 from datetime import date, datetime, timedelta
 
 from . import alojamientos as al
-from . import cifrado
+from . import cifrado, limite_efectivo
 from .errores import DatoNoValido, NoEncontrado
 
 PLAZO = timedelta(hours=24)  # art. 6.3: «en todo caso en un plazo no superior a 24 horas»
@@ -78,6 +78,13 @@ _TEXTOS = {"nombre": ("el nombre", 60), "apellido1": ("el primer apellido", 60),
            "telefono_fijo": ("el teléfono fijo", 30), "telefono_movil": ("el teléfono móvil", 30),
            "correo": ("el correo", 120), "parentesco": ("el parentesco", 40)}
 _CIFRADOS = ("documento", "soporte")
+# Art. 4.3: lo que recepción coteja con el documento exhibido. Si cambia después, hay que volver a verlo.
+_DEL_DOCUMENTO = ("nombre", "apellido1", "apellido2", "sexo", "documento", "soporte", "tipo_documento", "nacionalidad",
+                  "fecha_nacimiento")
+# Lo de la reserva que va en el anexo I (A.3.n, A.4.a a c; B.3.m, B.4.a y b): un cambio de otra cosa (las notas, el
+# precio, de qué plataforma viene) no cambia nada de lo comunicado, así que no abre otro plazo.
+_CAMBIOS_QUE_SE_COMUNICAN = {"unidad_id", "llegada", "hora_llegada", "salida", "hora_salida", "viajeros",
+                             "fecha_contrato"}
 
 # Anexo I A.4.d y B.4.c: «Tipo (efectivo, tarjeta de crédito, plataforma de pago, transferencia...)».
 TIPOS_PAGO = {"efectivo": "Efectivo", "tarjeta": "Tarjeta", "plataforma": "Plataforma de pago",
@@ -190,8 +197,17 @@ def guardar_viajero(conn: sqlite3.Connection, reserva_id: int, d: dict, persona_
         actual = _fila_viajero(conn, viajero_id)
         if actual["reserva_id"] != reserva_id:
             raise DatoNoValido("Ese viajero es de otra reserva.")
-        d = {**_abre(conn, actual), **d}
+        antes = _abre(conn, actual)
+        if not profesional:
+            antes["soporte"] = None  # se escribió siendo profesional; el B.3 no lo pide y no se guarda de más
+        d = {**antes, **d}
     limpio = _limpiar_viajero(conn, r, d, profesional, viajero_id)
+    if viajero_id is not None:
+        antes = {**_abre(conn, actual), "no_consta": actual["no_consta"]}
+        if all(limpio[c] == antes[c] for c in limpio):
+            return viajero_id  # nada cambia: ni la fecha del parte ni lo visto
+        if any(limpio[c] != antes[c] for c in _DEL_DOCUMENTO):
+            limpio["documento_visto"] = limpio["documento_visto_por"] = None  # art. 4.3: hay que volver a verlo
     clave = cifrado.clave_de(conn)
     for c in _CIFRADOS:
         valor = limpio.pop(c)
@@ -256,6 +272,12 @@ def viajeros(conn: sqlite3.Connection, reserva_id: int) -> list[dict]:
         # Art. 4.2: firman los «mayores de catorce años». Sin fecha de nacimiento no se sabe: se pide la firma.
         v["firma"] = v["edad"] is None or v["edad"] >= EDAD_FIRMA
         v["faltan"] = faltan_viajero(v, profesional, llegada, menores)
+    edades = {v["id"]: v["edad"] for v in lista}
+    for v in lista:  # la fecha del que acompaña se pudo escribir o corregir después de elegirlo
+        edad = edades.get(v["acompanante_id"])
+        if edad is not None and edad < MAYORIA:
+            v["faltan"].append({"campo": "acompanante_id", "inciso": "art. 4.2",
+                                "texto": f"Quien lo acompaña tiene {edad} años: elige a un mayor de edad"})
     return lista
 
 
@@ -329,6 +351,18 @@ def pago(conn: sqlite3.Connection, reserva_id: int) -> dict | None:
     return p
 
 
+def aviso_efectivo(conn: sqlite3.Connection, reserva_id: int, p: dict | None) -> str | None:
+    """Una estancia de 1.000 € o más pagada en efectivo se avisa y no se impide: el parte comunica a Interior cómo se
+    pagó de verdad (anexo I A.4.d) y no puede obligar a escribir otra cosa. Ley 7/2012, art. 7.Uno (leído el
+    22/12/2026; copia en `servicios/oficios/concesionario/normativa.md`)."""
+    if not p or p["tipo"] != "efectivo" or not limite_efectivo.pasa(al._fila_reserva(conn, reserva_id)["precio_cent"]):
+        return None
+    return ("La estancia es de 1.000 € o más: si alquilas como empresario o profesional no se puede pagar en efectivo,"
+            f" ni una parte ({limite_efectivo.NORMA}). La excepción es una persona física que justifique que no"
+            " tiene su domicilio fiscal en España, por debajo de 10.000 €. Si de verdad se pagó así, déjalo escrito"
+            " como fue y habla con tu asesor.")
+
+
 def faltan_pago(p: dict | None, profesional: bool) -> list[dict]:
     inciso = "A.4.d" if profesional else "B.4.c"
     if p is None:
@@ -344,21 +378,38 @@ def faltan_pago(p: dict | None, profesional: bool) -> list[dict]:
 
 
 def registrar_llegada(conn: sqlite3.Connection, reserva_id: int, persona_id: int,
-                      momento: datetime | None = None) -> None:
-    """Han llegado: empieza el plazo de 24 horas del art. 6.3 b) («al inicio de los servicios contratados»)."""
+                      momento: datetime | None = None, cuando: datetime | None = None) -> None:
+    """Han llegado: empieza el plazo de 24 horas del art. 6.3 b) («al inicio de los servicios contratados»).
+
+    `momento` es ahora. `cuando`, la hora a la que llegaron si se apunta después: las 24 horas cuentan desde ahí, no
+    desde que alguien se acuerda de apuntarlo. Se puede llegar de madrugada, también en una estancia de una noche: vale
+    hasta la hora de salida. Una estancia ya terminada se apunta diciendo cuándo llegaron; si no, su llegada no se
+    podría comunicar nunca."""
     momento = momento or datetime.now()
+    cuando = cuando or momento
     r = _reserva_abierta(conn, reserva_id)
-    if not date.fromisoformat(r["llegada"]) <= momento.date() < date.fromisoformat(r["salida"]):
+    if cuando > momento:
+        raise DatoNoValido("Esa hora todavía no ha llegado: la llegada se apunta cuando están aquí.")
+    fin = datetime.fromisoformat(f"{r['salida']}T{r['hora_salida']}")
+    if cuando.date() < date.fromisoformat(r["llegada"]) or cuando > fin:
         raise DatoNoValido(f"La reserva {r['numero']} es del {al.fecha_larga(date.fromisoformat(r['llegada']))} al"
-                           f" {al.fecha_larga(date.fromisoformat(r['salida']))}: la llegada se apunta en esos días.")
+                           f" {al.fecha_larga(date.fromisoformat(r['salida']))}: la llegada se apunta en esos días. Si"
+                           " ya se han ido, di cuándo llegaron.")
     if conn.execute("SELECT 1 FROM reserva_llegada WHERE reserva_id = ?", (reserva_id,)).fetchone():
         raise DatoNoValido("La llegada de esa reserva ya está apuntada.")
-    conn.execute("INSERT INTO reserva_llegada (reserva_id, momento, persona_id) VALUES (?, ?, ?)",
-                 (reserva_id, al._momento(momento), persona_id))
+    conn.execute("INSERT INTO reserva_llegada (reserva_id, momento, persona_id, apuntada) VALUES (?, ?, ?, ?)",
+                 (reserva_id, al._momento(cuando), persona_id, al._momento(momento)))
 
 
 _MOMENTOS = {"alta": ("Reserva", "art. 6.3 a)"), "cambio": ("Cambio de la reserva", "art. 6.3 a), propuesta"),
              "anulacion": ("Anulación", "art. 6.3 a)"), "llegada": ("Llegada", "art. 6.3 b)")}
+
+
+def _parte_cambiado(conn: sqlite3.Connection, reserva_id: int, desde: str) -> str | None:
+    """Cuándo cambió por última vez un viajero o el pago, si fue después de `desde`."""
+    return conn.execute("SELECT MAX(actualizado) FROM (SELECT actualizado FROM viajero WHERE reserva_id = ?1"
+                        " UNION ALL SELECT actualizado FROM reserva_pago WHERE reserva_id = ?1) WHERE actualizado > ?2",
+                        (reserva_id, desde)).fetchone()[0]
 
 
 def plazos(conn: sqlite3.Connection, reserva_id: int, ahora: datetime) -> list[dict]:
@@ -368,8 +419,12 @@ def plazos(conn: sqlite3.Connection, reserva_id: int, ahora: datetime) -> list[d
     hechos = {f["version"]: dict(f) for f in conn.execute("SELECT * FROM parte_comunicado WHERE reserva_id = ?",
                                                           (reserva_id,))}
     lista = []
-    for h in conn.execute("SELECT version, tipo, momento FROM reserva_cambio WHERE reserva_id = ? ORDER BY version",
-                          (reserva_id,)):
+    for h in conn.execute("SELECT version, tipo, momento, antes, despues FROM reserva_cambio WHERE reserva_id = ?"
+                          " ORDER BY version", (reserva_id,)):
+        if h["tipo"] == "cambio" and h["version"] not in hechos:
+            antes, despues = json.loads(h["antes"]), json.loads(h["despues"])
+            if not any(antes.get(c) != despues.get(c) for c in _CAMBIOS_QUE_SE_COMUNICAN):
+                continue
         desde = datetime.fromisoformat(h["momento"])
         # Art. 6.3 a): «Al realizar la reserva o la formalización del contrato» (releído en el BOE el 15/12/2026), no
         # cuando se apunta aquí. Una reserva de Booking de hace tres días apuntada hoy ya va con retraso. Del contrato
@@ -399,6 +454,10 @@ def plazos(conn: sqlite3.Connection, reserva_id: int, ahora: datetime) -> list[d
         p["aviso"] = {"fuera de plazo": "Comunicado fuera de plazo: infracción leve (art. 8.3 b).",
                       "vencido": "Han pasado las 24 horas: comunícalo ya. No comunicar es infracción grave"
                                  " (art. 8.2 b); hacerlo tarde, leve (art. 8.3 b)."}.get(p["estado"])
+        if hecho and p["tipo"] == "llegada" and (cambio := _parte_cambiado(conn, reserva_id, hecho["momento"])):
+            nota = (f"El parte ha cambiado después de comunicarlo (el {cambio[8:10]}/{cambio[5:7]}/{cambio[:4]}): mira"
+                    " si hay que corregirlo también en SES.Hospedajes.")
+            p["aviso"] = f"{p['aviso']} {nota}" if p["aviso"] else nota
         if p["desde_contrato"] and p["estado"] in ("pendiente", "vencido"):
             nota = ("Las 24 horas cuentan desde el día de la reserva, no desde que se apuntó aquí (art. 6.3 a).")
             p["aviso"] = f"{p['aviso']} {nota}" if p["aviso"] else nota
@@ -509,12 +568,15 @@ def parte(conn: sqlite3.Connection, reserva_id: int) -> dict:
         return {"reserva": r["numero"], "profesional": profesional, "viajeros": [], "pago": None, "faltan": [],
                 "resumen": f"Parte bloqueado el {cuando[:10]}: pasó su plazo de conservación (RD 933/2021, art. 5.3) y"
                            " sus datos ya no se ven (LO 3/2018, art. 32).", "formato_oficial": False,
-                "bloqueado": cuando, "firmas": []}
+                "bloqueado": cuando, "firmas": [], "aviso_efectivo": None, "sobran": 0}
     lineas = ["RESUMEN PARA COPIAR A MANO EN SES.HOSPEDAJES",
               "No es el fichero oficial: el formato del servicio web de Interior no se ha leído. Nada se ha enviado.",
               f"RD 933/2021, anexo I {letra} ({'ejercicio profesional' if profesional else 'no profesional'}).", "",
               f"{letra}.3 Datos de los viajeros ({letra}.3.{'n' if profesional else 'm'}, número de viajeros:"
               f" {r['viajeros']})"]
+    if len(lista) > r["viajeros"]:
+        lineas.append(f"  OJO: hay {len(lista)} partes de viajeros y la reserva dice {r['viajeros']}. Revisa cuántos"
+                      " han venido antes de copiarlo.")
     for v in lista:
         lineas.append(f"  Viajero {v['orden']}")
         for campo, texto, inciso_a, inciso_b in CAMPOS_VIAJERO:
@@ -552,7 +614,8 @@ def parte(conn: sqlite3.Connection, reserva_id: int) -> dict:
         lineas.append(f"  {inciso_pago} Datos del pago: FALTA")
     return {"reserva": r["numero"], "profesional": profesional, "viajeros": lista, "pago": p,
             "faltan": faltan(conn, reserva_id), "resumen": "\n".join(lineas), "formato_oficial": False,
-            "bloqueado": None, "firmas": alojamientos_firma.estados(conn, reserva_id)}
+            "bloqueado": None, "firmas": alojamientos_firma.estados(conn, reserva_id),
+            "aviso_efectivo": aviso_efectivo(conn, reserva_id, p), "sobran": max(0, len(lista) - r["viajeros"])}
 
 
 def enviar(conn: sqlite3.Connection, reserva_id: int) -> None:

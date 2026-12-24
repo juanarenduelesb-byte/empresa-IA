@@ -9,7 +9,7 @@ Hay dos cerebros y no se mezclan:
 
 1. **Plan de Claude.** Para compartir proyectos entre los dos hace falta plan Team. Precios publicados en dólares sin impuestos (verificar en claude.com/pricing antes de pagar): Pro desde 20 $/mes, Max desde 100 $/mes, Team desde 25 $/puesto/mes (20 $ anual). Comprobar si el tipo de puesto incluye Claude Code.
 2. **Una sola fuente de verdad.** Este repositorio. Una versión de cada documento; lo antiguo a `archive/`.
-3. **Proyecto "Varios · Cerebro".** Instrucciones en `claude/instrucciones-proyecto.md`; este repositorio conectado como conocimiento.
+3. **Proyecto "Esclusa · Cerebro".** Instrucciones en `claude/instrucciones-proyecto.md`; este repositorio conectado como conocimiento.
 4. **Habilidades.** Ver lista en `claude/instrucciones-proyecto.md`. Se crea una cuando la tarea se ha hecho dos veces a mano.
 5. **Conectores.** Gmail, Google Calendar, Google Drive y GitHub. Claude pide confirmación antes de enviar o crear.
 6. **Claude Code.** Trabaja sobre este repositorio siguiendo `CLAUDE.md`. Se usa desde la semana 1 del plan de construcción.

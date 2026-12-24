@@ -302,6 +302,9 @@ def decidir(conn: sqlite3.Connection, lote_id: int, accion: str, persona_id: int
         raise DatoNoValido("Eso no se puede hacer con un lote.")
     if lote["estado"] not in permitido[accion]:
         raise DatoNoValido(f"El lote está {ESTADOS[lote['estado']].lower()}.")
+    if accion in ("pujado", "ganado") and lote["tributacion"] == "fuera":  # no hay cuenta que guardar
+        raise DatoNoValido("La mesa no sabe hacer la cuenta de un coche de fuera de España, importado o de Canarias,"
+                           " Ceuta o Melilla. Descarta el lote y, si lo compras, dalo de alta en Stock › Nuevo coche.")
     remate = None
     with transaccion(conn):
         if accion in ("pujado", "ganado"):

@@ -310,13 +310,16 @@ def avisar(conn: sqlite3.Connection, orden_id: int, motivo: str, persona_id: int
 
 
 def _fin(conn: sqlite3.Connection, orden_id: int, motivo: str, desde: str) -> str | None:
+    """Cuándo deja de contar un aviso: el cliente decide o recoge o, desde el repaso del 22/12, el taller cambia lo que
+    le había dicho (otro presupuesto, o el coche vuelve al taller). Lo que tarde el taller no es del cliente: hay que
+    avisarle otra vez (art. 15.2: «puesto en conocimiento del usuario este hecho»)."""
     if motivo == "decidir":
-        f = conn.execute("SELECT MIN(decidido_en) FROM orden_presupuesto WHERE orden_id = ? AND estado IN"
-                         " ('aceptado', 'rechazado') AND decidido_en >= ?", (orden_id, desde)).fetchone()[0]
-    else:
-        f = conn.execute("SELECT entregado_en FROM orden_entrega WHERE orden_id = ?", (orden_id,)).fetchone()
-        f = f[0] if f else None
-    return f
+        return conn.execute("SELECT MIN(decidido_en) FROM orden_presupuesto WHERE orden_id = ? AND estado IN"
+                            " ('aceptado', 'rechazado', 'sustituido') AND decidido_en >= ?",
+                            (orden_id, desde)).fetchone()[0]
+    return conn.execute("SELECT MIN(m) FROM (SELECT entregado_en AS m FROM orden_entrega WHERE orden_id = ?"
+                        " UNION ALL SELECT momento FROM orden_estado WHERE orden_id = ? AND desde = 'listo'"
+                        " AND hasta != 'entregado' AND momento >= ?)", (orden_id, orden_id, desde)).fetchone()[0]
 
 
 def estancia(conn: sqlite3.Connection, orden_id: int, dia: date | None = None) -> dict:

@@ -1,6 +1,6 @@
 # Proceso de referencia: estado y plan hasta el Control B
 
-**Al día el 22/12/2026:** las secciones 1 a 3 cuentan cómo se llegó hasta el 20/12; lo último está en la sección 4.
+**Al día el 24/12/2026:** las secciones 1 a 3 cuentan cómo se llegó hasta el 20/12; lo último está en la sección 4.
 
 Estado a 19/12/2026 (P0, tanda referencia; notas de la sección 1 al día tras P4, repaso de las 22:45; sección 2 y lo que queda, al día tras el repaso del 20/12 de la 01:05) del proceso de referencia de D-011: **apertura de siniestros en una correduría inventada («Atalaya»)**, con dos clientes de prueba (Atalaya y el señuelo) y solo datos inventados. Compara lo que hay en el código con las semanas S5 a S8 de [docs/10](10-plan-12-semanas.md) y detalla las tareas P1 a P5 de la noche del 19 al 20/12 ([docs/21](21-trabajo-nocturno.md)).
 
@@ -95,7 +95,7 @@ Aislamiento entre clientes en cada tabla y operación nueva (también `test_ning
 - **Hecho el 22/12:** migración `0012` y `Repositorio.recibir_mensaje`. El mensaje entra como `documento` (texto, canal, fecha de recepción, huella SHA-256) en cuarentena, con su encargo, en la misma transacción. Solo texto, hasta 20.000 caracteres (el tope de `modelo.extraer_hechos`), de los cinco canales de los casos. `POST /mensajes`, `GET /encargos/{id}/documentos` y `POST /documentos/{id}/estado`.
 - **El mismo texto dos veces no crea dos**, tampoco si llega cuatro veces a la vez: devuelve el que hay y deja `documento_repetido` en la auditoría.
 - **No confiable siempre:** la base no deja guardar un documento como confiable, ni al administrador; «aceptado» solo quiere decir que se puede leer. Los detectores fijos del CEO miran el texto al entrar: si trae órdenes escondidas queda un aviso, un agente no lo saca de la cuarentena y el CEO escala el encargo. Ninguno de los 20 casos da un aviso falso.
-- **El texto está en un solo sitio:** ni en el título, ni en la descripción del encargo, ni en la auditoría. Así `borrar_contenido` lo quita de verdad (D-024) y queda la huella. La aplicación no puede cambiar el texto ni borrar la fila.
+- **El texto está en un solo sitio:** ni en el título, ni en la descripción del encargo, ni en la auditoría (y desde Q8, tampoco lo que el modelo copie de él con sus palabras). Así `borrar_contenido` lo quita de verdad (D-024) y queda la huella. La aplicación no puede cambiar el texto ni borrar la fila.
 - Pruebas: `tests/db/test_mensajes.py`, comprobadas quitando diez reglas una a una.
 - **Queda:** dos personas distintas con las mismas palabras exactas («se me ha inundado el baño») cuentan como un solo mensaje: se ve en la auditoría y lo tiene que mirar una persona; con un canal de verdad se usaría el identificador del mensaje. Los adjuntos (fotos, facturas) no se guardan. La semilla de demostración (A5) sigue copiando los mensajes inventados en la descripción del encargo. Borrar el contenido no lo quita de las copias de seguridad de la base.
 
@@ -111,7 +111,7 @@ Aislamiento entre clientes en cada tabla y operación nueva (también `test_ning
 ### Q3 · Del mensaje a los hechos (punto 7)
 - **Hecho el 22/12:** los pasos `leer` y `extraer` hacen su trabajo (`src/varios/seguros/proceso.py`), por el ejecutor y la puerta. `leer` comprueba la huella y saca el mensaje de la cuarentena si no lleva avisos; con avisos, se para y va a una persona, y el modelo ni lo ve. `extraer` pide los hechos por el adaptador (`src/varios/seguros/extraccion.py`) y los guarda en `extraccion` (migración `0014`), tal como salieron y sin que nadie los pueda cambiar.
 - **Lo que no consta queda desconocido.** El modelo tiene que devolver todos los campos, con null en lo que el mensaje no diga; si le falta uno, la respuesta no vale y no se rellena. Lo desconocido se guarda en una lista aparte: «no dice que haya heridos» no es «no hay heridos».
-- **Lo que el código comprueba, no se deja al modelo:** el número de póliza tiene que estar en el mensaje (si no, desconocido y con nota), la causa y el ramo son de una lista, sin conversiones de tipo. Con daños personales, o sin saberlo, los textos libres no se guardan (D-024).
+- **Lo que el código comprueba, no se deja al modelo:** el número de póliza tiene que estar **entero** en el mensaje y tener forma de número (si no, desconocido y con nota), la causa y el ramo son de una lista, sin conversiones de tipo. No se guarda ningún texto libre del modelo (D-024; corregido en Q8).
 - **Cada llamada queda en `ejecucion_modelo`**, también las que fallan (`error`) o devuelven otra cosa (`rechazado`), y también las del CEO (Q0): proveedor, modelo, versión de las instrucciones (la huella de su texto), tokens y duración, nunca el texto. El coste queda **vacío** sin precio configurado; antes la tabla ponía 0 €.
 - **Medición por campo, lista:** `python -m varios.seguros.medicion` compara con los 20 casos y separa distinto, perdido e **inventado**. Con el simulado da 20 de 20 porque devuelve lo anotado: **no mide nada**, y el informe lo dice. Con `--claude MODELO` y una clave (la lanza un socio, gasta) mide de verdad.
 - Pruebas: `tests/test_extraccion.py` y `tests/db/test_extraccion_en_la_base.py`; 11 reglas quitadas una a una.
@@ -119,13 +119,13 @@ Aislamiento entre clientes en cada tabla y operación nueva (también `test_ning
 
 ### Q4 · Reglas, desvío y revisión (punto 6)
 - **Hecho el 22/12:** el paso `reglas` y la revisión del tramitador (`src/varios/seguros/expediente.py`, migración `0015`: `propuesta` y `revision`). Las reglas son las de siempre (`apertura.evaluar`), con la cartera del cliente en la base; a `poliza` le faltaban el recibo y el plazo propio, y sin ellos S03 y S18 salían mal.
-- **Daños personales:** en cuanto las reglas los ven, el texto del mensaje se borra (D-024); queda «hay daños personales», la huella y la auditoría, y no se abre parte: el detalle lo lleva una persona desde el correo o la llamada original. Una prueba busca las palabras de salud del caso S08 en **todas** las tablas y no las encuentra. Si los ve la persona y no el modelo, al corregirlo se borra igual.
+- **Daños personales:** en cuanto constan, al extraer (Q8; antes, en las reglas), el texto del mensaje se borra (D-024); queda «hay daños personales», la huella y la auditoría, y no se abre parte: el detalle lo lleva una persona desde el correo o la llamada original. Una prueba busca las palabras de salud del caso S08 en **todas** las tablas y no las encuentra. Si los ve la persona y no el modelo, al corregirlo se borra igual.
 - **El tramitador acepta, corrige o devuelve** (`POST /encargos/{id}/revision`). Corrige hechos, no la conclusión: las reglas se vuelven a pasar. Por cada campo corregido queda lo que dijo el modelo junto a lo que puso la persona, y lo extraído no se toca. Devolverlo lo escala, y se puede retomar.
-- **Lo que el mensaje no dice, se confirma:** si no consta quién escribe, si hay heridos, un fallecido o alguien vulnerable, juzgado o denuncia, dinero u otra póliza, no se puede aceptar sin rellenarlo.
+- **Lo que el mensaje no dice, se confirma:** si no consta quién escribe, si hay heridos, un fallecido o alguien vulnerable, juzgado o denuncia, dinero, otra póliza, una queja, que pide hablar con alguien o la causa, no se puede aceptar sin rellenarlo. Si no constan la descripción o el contacto, cuentan como que faltan (EX-13).
 - **Paso omitido:** si la acción no es preparar el parte, el paso `abrir` se omite por decisión de esa persona y el plan sigue hasta el libro. Uno cancelado sin más sigue parando el plan.
 - **Regla nueva:** quien revisó los datos no aprueba la apertura.
 - Pruebas: `tests/db/test_revision.py` (los 20 casos dan la propuesta esperada). De 12 reglas quitadas una a una, 11 hacen fallar alguna prueba; la otra (el bloqueo del encargo al revisar) la cubre también el bloqueo de la tarea.
-- **Queda para los socios:** «quien revisa no aprueba» obliga a tener dos personas en cada correduría (docs/21, preguntas, «Siniestros»). La lista de lo que hay que confirmar es una propuesta: con un modelo de verdad que deje muchos campos en blanco puede pedir demasiado. Con daños personales, si el modelo escribió un dato de salud en un texto libre sin marcar los daños, esa frase queda en `extraccion`, que no se cambia; el modelo tiene la orden de no hacerlo.
+- **Queda para los socios:** «quien revisa no aprueba» obliga a tener dos personas en cada correduría (docs/21, preguntas, «Siniestros»). La lista de lo que hay que confirmar es una propuesta: con un modelo de verdad que deje muchos campos en blanco puede pedir demasiado.
 
 ### Q5 · Apertura simulada y libro de siniestros (punto 8)
 - **Hecho el 22/12:** los pasos `abrir` y `registrar`, y la tabla `libro_siniestro` (migración `0016`). El plan ya se recorre entero.
@@ -133,7 +133,7 @@ Aislamiento entre clientes en cada tabla y operación nueva (también `test_ning
 - **Libro (RD 287/2021, arts. 14 y 15 c; leídos el 22/12 en el BOE, el consolidado dice «sin modificaciones»):** numeración correlativa dentro de cada serie (el año de la declaración) y de cada cliente, sin huecos ni repetidos con seis a la vez; póliza, fechas de ocurrencia, declaración y liquidación, y si hay reclamación. La norma pide anotarlos «tan pronto sean conocidos por el corredor»: **se anota al revisar**, no al final, así que un parte rechazado o pendiente también está en el libro. El paso `registrar` solo añade el número de parte.
 - La liquidación y la reclamación las pone después una persona, con motivo, y queda lo de antes. Nada se borra: ni el administrador puede quitar un encargo que esté en el libro sin sacarlo antes.
 - Pruebas: `tests/db/test_apertura_y_libro.py`; de ocho reglas quitadas una a una, siete hacen fallar alguna; la otra (que el uso lleve aprobación) ya la garantiza la puerta.
-- **Queda:** un siniestro que el tramitador devuelve y nadie retoma no llega al libro, y el corredor ya lo conoce: hoy se ve en `GET /pendientes`, sin aviso del límite de tres meses (art. 14.2 c). Que un tercero (S09) no vaya al libro es lo que dicen los casos, no la norma: que lo confirme el abogado. La serie por año es una elección nuestra. Faltan los demás libros del art. 15 (pólizas, primas, colaboradores), que no son del proceso de referencia.
+- **Queda:** un siniestro que el tramitador devuelve y nadie retoma no llega al libro, y el corredor ya lo conoce: desde Q10 avisa antes del límite de tres meses (art. 14.2 c). Que un tercero (S09) no vaya al libro es lo que dicen los casos, no la norma: que lo confirme el abogado. La serie por año es una elección nuestra. Faltan los demás libros del art. 15 (pólizas, primas, colaboradores), que no son del proceso de referencia.
 
 ### Q6 · Los 20 casos de punta a punta (punto 9)
 **Es un ensayo del Control B, no el Control B:** ese lo dan los socios el 15/01/2027. Hecho el 22/12: `tests/db/test_ensayo_control_b.py` lleva los 20 siniestros por todo el recorrido (mensaje, CEO, lectura, extracción, reglas, revisión, aprobación, apertura y libro) y los 20 acaban como dice su resultado esperado.
@@ -171,7 +171,115 @@ Coinciden los 20 con lo esperado; la prueba compara esta tabla con lo que sale d
 - **Con cortes:** en cinco casos el proceso muere una vez en `leer`, una en `extraer` y una en `registrar` (14 cortes), después de trabajar y antes de guardar. Acaban igual, sin nada repetido ni números saltados en el libro. Si muere justo tras llamar a la aseguradora, no llama otra vez: lo comprueba una persona.
 - **El señuelo**, con un mensaje igual a la vez, no ve ni recibe nada.
 - `varios.seguros.proceso.vuelta` hace todo lo que toca sin una persona para un cliente: entra lo recibido por el CEO, crea su plan y lanza el ejecutor.
-- **Queda:** `tambien` (abrir una reclamación, pedir la declaración amistosa), «pedir documentación» y «trasladar a la aseguradora» se proponen y no se hacen: no hay borrador de carta. El encargo acaba en EN_QA y lo cierra una persona. Con un CEO de verdad, un mensaje con una lesión puede acabar ESCALADO por datos sensibles antes de extraer nada. Un corte en el paso `reglas` (un solo intento en la definición) va a una persona aunque repetirlo no haría daño.
+- **Queda:** `tambien` (abrir una reclamación, pedir la declaración amistosa) se propone y no se hace. «Pedir documentación» y «trasladar a la aseguradora» tienen borrador de carta desde Q11, sin envío. El encargo acaba en EN_QA y lo cierra una persona. Con un CEO de verdad, un mensaje con una lesión puede acabar ESCALADO por datos sensibles antes de extraer nada. Un corte en el paso `reglas` (un solo intento en la definición) va a una persona aunque repetirlo no haría daño.
+
+### Q7 · La bandeja del siniestro en la oficina (punto d)
+- **Hecho el 22/12:** botón **Siniestros** en la oficina, visible solo con la API (`oficina/siniestros.js`, `src/varios/api/siniestros.py`). A la izquierda, lo que espera; a la derecha, el siniestro entero: por dónde va, mensaje, hechos, reglas, revisión, apertura, libro e historia. Arriba dice siempre que la IA y la aseguradora son simuladas.
+- **El tramitador** compara el mensaje con los hechos y los corrige en el sitio; lo que el mensaje no dice y hay que confirmar sale marcado. **Quien aprueba** ve los datos exactos que se mandan; si no casan con lo que se pidió aprobar, no hay botón. Quien revisó o no tiene permiso tampoco lo ve, y si lo intentara la API responde 403.
+- Lo parado se puede seguir o cerrar, un mensaje con órdenes escondidas se acepta o se rechaza, y la **parada** se pone y se quita desde la lista, con motivo.
+- El mensaje lo escribe alguien de fuera: se pinta como texto. Con `<img onerror=…>` en un mensaje no se ejecuta nada (probado en el navegador, y una prueba impide usar `innerHTML` en ese archivo).
+- **Para verlo** en el portátil, con `VARIOS_SINIESTROS_SIMULADOS=1` (ya en `.env.example`): `python -m varios.db.semilla` y después `python -m varios.seguros.demo`, que reparte los 20 mensajes entre Atalaya (16) y el señuelo (4). Se entra como `atalaya/tramitador@atalaya.invalid` y `atalaya/gerente@atalaya.invalid` (ya en `.env.example`).
+- Recorrido en Chromium como tramitadora, gerente y señuelo a 1440, 820 y 390 píxeles, sin desbordes. Capturas en [informes/capturas/2026-12-22](informes/capturas/2026-12-22) (`q7-…`). Pruebas: `tests/db/test_bandeja_siniestros.py`.
+- **Arreglado de paso:** a la imagen de Docker le faltaba `knowledge/sectores` (la API no habría arrancado) y, con el paquete instalado, el catálogo de capacidades no se encontraba desde P3. `tests/test_imagen.py` lo comprueba sin construir la imagen.
+- **Queda:** `POST /siniestros/avanzar` hace avanzar los siniestros tras cada decisión solo en local y con el modelo simulado; quién lo lanza de verdad está por decidir. La liquidación y la reclamación del libro se cambian por la API, no desde la pantalla. Los siniestros salen también como encargos en «Inicio» y «Encargos». Sin probar con un tramitador de verdad ni con lector de pantalla.
+
+### Q8 · Repaso de seguridad de Q0 a Q7
+**Hecho el 22/12.** Lo repasó un revisor independiente que no había visto el trabajo; reprodujo cada fallo antes de contarlo. Sin fugas entre clientes (las 20 rutas con identificador, llamadas desde el señuelo, dan 404) y sin fallos con tres vueltas, revisión, aprobación y paradas a la vez. **Arreglado,** cada cosa con su prueba en `tests/db/test_repaso_siniestros.py`:
+
+| Gravedad | Qué pasaba | Ahora |
+|---|---|---|
+| Alta | Una respuesta rara del modelo del CEO hacía fallar el guardado, y ese encargo paraba **todos** los siniestros del cliente en cada vuelta, sin que se viera | Cada encargo va por su cuenta; al tercer fallo pasa a una persona. La llamada al modelo consta aunque la decisión no se guarde |
+| Alta | El texto con datos de salud solo se borraba en el paso `reglas`: si el plan se paraba o se cerraba antes, se quedaba | Se borra al extraer. Al cancelar o rechazar, se borra salvo que conste que no hay heridos. Una persona puede borrarlo a mano |
+| Alta | El modelo podía guardar «urgencias» como número de póliza, en una tabla que no se puede cambiar | Tiene que tener forma de número y, con heridos o sin saberlo, estar en la cartera |
+| Media | Un dato de salud podía quedar en las correcciones, en la propuesta, en el motivo de la revisión y en lo que escribe el modelo del CEO | No se guarda ningún texto libre del modelo sobre un mensaje. Con heridos, tampoco el motivo que escribe la persona |
+| Media | Un agente daba por hechos `leer`, `extraer`, `reglas` o `registrar` sin hacerlos | En un siniestro solo los cierra quien los ejecuta, o una persona |
+| Media | Una aprobación caducada, una tarea fallida o un plan acabado que vuelve a RETRABAJO desaparecían de la lista | Salen en `GET /pendientes`; la caducada se vuelve a pedir |
+| Media | Tras un error al abrir, el siniestro no podía seguir de ninguna manera | Una persona que puede aprobar dice si se abrió (con su número) o no (y se aprueba de nuevo): `POST /encargos/{id}/apertura-comprobada` |
+| Media | El CEO podía cerrar un siniestro (RECHAZADO) sin que lo viera nadie, y el propio mensaje podía provocarlo | Pasa a una persona |
+| Media | «No consta el contacto» se tomaba como que lo había; no se preguntaba por la queja ni por hablar con una persona | Contacto y descripción cuentan como que faltan; lo otro se confirma |
+| Media | La aplicación podía borrar de rebote la decisión, la extracción y la revisión, y reescribir los usos de la puerta | Migración `0017`: ni la base lo deja ni la aplicación tiene ese permiso |
+| Media | «FIC-HOG-001» valía con «FIC-HOG-0015» en el mensaje | Número entero |
+| Baja | Error 500 con caracteres nulos; la parada no frenaba al CEO a mitad de vuelta; fechas de hace siglos; un agente reanudaba lo que paró una persona; quien revisó podía aprobar la entrega; un emoji de familia contaba como orden escondida | Arreglado |
+
+Los de la fila alta y casi todos los de texto **no se ven hoy** porque el modelo es simulado: habrían saltado con uno de verdad. Se quitaron 15 reglas más una a una (el revisor) y 14 de los arreglos: todas hacen fallar alguna prueba (las dos que no, tienen ahora la suya).
+
+**Segundo repaso (22/12, otra tanda, a la vez que Q8).** Encontró por separado cinco de los fallos de arriba y otros cinco que faltaban, ya arreglados y con su prueba (nueve reglas quitadas, nueve cazadas):
+- Un mensaje que **tumba el proceso** al clasificar no contaba como fallo y se repetía sin fin. Ahora cada intento se apunta antes de llamar al modelo. Si una persona lo devuelve, se cuenta de cero.
+- Si el **plan** no se podía crear, la vuelta se lo callaba y el encargo se quedaba en PLANIFICADO sin que nadie lo viera. Ahora hace lo demás y al final lanza `SinPlan`.
+- Sin saber la **causa** se podía abrir un parte corriente, y podía ser del Consorcio: se confirma.
+- Un número con algo más pegado («FIC-HOG-001-2») es otra póliza.
+- Una **fecha de conocimiento futura** tapaba el aviso de plazo (EX-01): es una incoherencia (EX-09).
+
+**Queda, dicho y sin arreglar** (los cuatro primeros huecos los cerró Q9, abajo): la huella de un mensaje borrado permite comprobar si era un texto concreto. Los motivos que se escriben al mover un encargo o una tarea sí se guardan: la pantalla pide no poner datos de salud, el código no puede saberlo. Un siniestro reabierto lo tiene que mover una persona.
+
+### Q9 · Los huecos de Q8 que no pedían decisión
+**Hecho el 24/12.** Pruebas en `tests/db/test_huecos_siniestro.py` (19); de 22 cambios hechos a propósito en las reglas, 21 hacen fallar alguna (el otro no cambiaba nada y se quitó). Ninguna prueba anterior cambiada.
+- **Se puede volver a revisar.** Al pasar a RETRABAJO (o al replanificar uno reabierto) antes de llamar a la aseguradora, el plan vuelve al paso `revisar` y sale en «Te esperan»; el ejecutor ya no intenta abrir con una revisión vieja. Se parte de lo que quedó en la revisión anterior, la apertura se aprueba otra vez y, si antes no hacía falta abrir y ahora sí, se abre. **Con el parte abierto, o sin saber si se abrió, no se rehace:** podría abrirse otro.
+- **El libro no se reescribe.** Si la segunda revisión cambia la póliza o una fecha, la anotación se queda como estaba y al lado se ve lo que vale ahora (`rectificacion`), con su línea en la auditoría. Si resulta que no correspondía, se dice, y el número no se pierde.
+- **No se pasa a EN_QA** un siniestro sin una revisión del tramitador que valga para esa versión (devolverlo no es revisarlo) ni sin estar en el libro cuando corresponde. Tampoco una persona.
+- **Cuándo lo supo el asegurado.** Si no consta y el siniestro ocurrió hace más días que el plazo, salta EX-01 y hay que confirmarlo antes de aceptar. Si ocurrió dentro del plazo no se pregunta: no puede llegar tarde. Al tercero perjudicado tampoco (LCS art. 16: comunican el tomador, el asegurado o el beneficiario).
+- **El mismo mensaje con un espacio de más,** en mayúsculas o con signos invisibles, entra con el aviso «posible repetido»: se queda en cuarentena, ningún modelo lo lee y una persona decide, con un botón para ver el otro (migración `0018`).
+- Recorrido en Chromium como tramitadora: repetido, aceptarlo, revisar otra vez y ver el libro.
+
+**Queda:** rehacer un paso devuelve a `queued` tareas ya hechas u omitidas, y `objetos.json` no lo contempla: es una operación aparte (`rehacer_desde`), auditada, que un socio debería confirmar. Un siniestro que el modelo no consigue leer no se puede revisar a mano, así que ahora solo se puede cancelar o rechazar, y no llega al libro. El aviso de repetido no mira parecidos de verdad (otras palabras, una coma) ni lo recibido antes de la migración. Si la rectificación del libro debe seguir una forma concreta, lo dice el abogado.
+
+### Q10 · Aviso del plazo del libro
+**Hecho el 24/12.** El libro no puede llevar más de tres meses de retraso (RD 287/2021, art. 14.2 c; leído el 26/11 y cotejado el 22/12. Esta noche el BOE pedía un permiso y **no se ha releído**). Pruebas en `tests/db/test_plazo_libro.py`.
+- Un siniestro que sigue sin anotar avisa **30 días antes** de que acabe el plazo y sigue avisando después. Cuenta desde el día en que llegó el mensaje, de fecha a fecha, esté como esté: devuelto, parado, en cuarentena, pospuesto o a falta de la póliza.
+- Sale en `GET /pendientes` (tipo `plazo_libro`, con la fecha y los días que quedan) y en la bandeja, el primero de la lista y en rojo, además de lo que ya esperaba.
+- **Lo terminado sin póliza (S16) también avisa:** el corredor ya conoce el siniestro. Un botón lo devuelve a revisión y, con la póliza, se anota.
+- No avisa lo de un tercero confirmado por una persona (como en los casos, pendiente del abogado) ni lo cerrado, rechazado o cancelado.
+- Los 30 días son una propuesta (`VARIOS_AVISO_LIBRO_DIAS`); los tres meses no se configuran.
+
+**Queda:** es un aviso en la pantalla: no manda nada a nadie. Lo que una persona cierra sin anotar deja de avisar, aunque el corredor lo conozca: queda en la auditoría y lo tiene que mirar el abogado. Si «tres meses» se cuenta de otra forma, también lo dice él.
+
+### Q11 · Borradores de carta
+**Hecho el 24/12.** `src/varios/seguros/cartas.py`, migración `0019` y pruebas en `tests/db/test_cartas.py`. Las redacta el código con una plantilla fija; ninguna IA escribe nada.
+- **Pedir documentación** (S16): la lista exacta de lo que falta, lo mismo que mira EX-13, y el aviso de no mandar datos de salud. A un tercero se le pregunta contra quién reclama, sin nombrar ninguna póliza.
+- **Trasladar a la aseguradora** (S09): póliza, ramo, fecha y causa declaradas, y para quién, según la cartera. Dice que no se ha comprobado nada y que no se valora ni la responsabilidad ni la cobertura.
+- **Salen de los datos revisados,** no del mensaje: lo que la correduría no tiene guardado (nombres, contacto, firma) queda como hueco entre corchetes.
+- **La aprueba una persona** con rol de aprobación que no revisó los datos, y aprueba ese texto exacto (`POST /encargos/{id}/carta`, con su huella). Queda guardado sin que nadie lo pueda cambiar. Si se vuelve a revisar, sale otra y la de antes no vale.
+- **No se envía.** Ninguna capacidad manda cartas; la pantalla ofrece copiar el texto. Lo pendiente sale en `GET /pendientes` y en la bandeja como «Carta por aprobar», y no frena el encargo.
+
+**Queda:** los dos textos son un borrador para que los lean un tramitador y el abogado. Aprobar cartas también obliga a tener dos personas (la misma pregunta de «quien revisa no aprueba»). No hay carta para `tambien` (abrir una reclamación, pedir la declaración amistosa). El programa no sabe si al final se mandó.
+
+### Q12 · Medir con un modelo de verdad, cuando haya clave
+**Lista el 24/12, sin lanzar: no hay clave y ninguna tanda la pone.** Lo que hay que hacer, en [la guía](../processes/referencia-seguros-apertura-siniestros/casos/GUIA-MEDIR.md). Pruebas en `tests/test_medicion.py`, con una API falsa.
+- `python -m varios.seguros.medicion --claude MODELO --precio-entrada N --precio-salida N --tope-eur N`. Sin precio o sin tope no empieza; pide un «SÍ» antes de mandar nada, y una clave escrita en la orden se rechaza.
+- **El tope no se pasa.** Antes de cada caso se suma lo peor que puede costar, reintentos incluidos (un token no ocupa menos de un byte). Los intentos fallidos cuentan por lo más caro, porque no se sabe si se cobran. Si la clave está mal o la API falla tres casos seguidos, se para.
+- **El informe dice más que los campos:** pasa las reglas de verdad sobre lo que leyó el modelo y cuenta en cuántos casos la acción es la correcta y, aparte, en cuántos **se abriría un parte que no toca sin que nada avise a la persona**. También el coste, y por qué no valió cada respuesta que no valió.
+- Con el simulado sale 20 de 20 y lo sigue diciendo: no mide nada.
+
+**Queda:** la forma de la API de Claude no se ha comprobado con una llamada real. Mide la extracción, no las señales del CEO. Son 20 casos; el examen es de 50 (S9) y su umbral lo ponen los socios.
+
+### Q13 · Guion del Control B
+**Hecho el 24/12:** [el guion](../processes/referencia-seguros-apertura-siniestros/CONTROL-B.md), con nueve escenas, lo que preguntará un tramitador y lo que falta para darlo por bueno. Ensayado en Chromium con dos sesiones, tramitadora y gerente.
+- `python -m varios.seguros.demo --control-b` añade a Atalaya los cuatro mensajes que el guion necesita: uno repetido, uno con órdenes escondidas, uno con un herido y uno que nadie contestó hace 75 días. `tests/db/test_demo_control_b.py` comprueba que enseñan lo que dice el guion.
+- **Arreglado al ensayarlo:** cuando la gerente rechazaba la apertura, la pantalla solo dejaba cerrar el siniestro; ahora también se puede «Volver a revisarlo». Las causas y los ramos salían sin tildes.
+
+**Queda, y es de los socios:** si el Control B vale con la IA simulada. La propuesta es medir antes una de verdad (Q12).
+
+### Revisión independiente de Q9 a Q13
+**Hecha el 24/12, antes de subir nada,** por un revisor que no había visto el trabajo y que reprodujo cada fallo. Arreglado, con su prueba en `tests/db/test_revision_q9_q13.py` y `tests/test_medicion.py`:
+
+| Gravedad | Qué pasaba | Ahora |
+|---|---|---|
+| **Alta** | **Con Q9 se podía abrir el parte dos veces:** si el proceso caía justo tras llamar a la aseguradora, la marca de «usada» se perdía y dejaba volver a revisar. Tampoco se podía decir si se había abierto | Cuenta también el aviso que la puerta deja antes de llamar. Primero, una persona dice si se abrió |
+| Media | Si se decía «se abrió» después de rehacer el encargo, el número no llegaba al libro y volvía a preguntar | Se da por abierto en ese momento, con su número |
+| Media | Un agente podía cancelar el paso del libro o el de la revisión | Ni un agente ni una persona. Con el parte abierto y sin su número en el libro no se termina |
+| Media | Dar la revisión por hecha sin hacerla dejaba el siniestro sin salida | Se puede revisar después |
+| Media | En la pantalla, un siniestro bloqueado o reabierto no tenía ningún botón | «Que siga» |
+| Media | Si la API del modelo no decía cuántos tokens gastó, el tope de la medición no paraba nada | Esa respuesta cuenta por lo más caro |
+| Media | Con un herido, la persona podía escribir un dato de salud en el número de póliza | Tiene que ser de la cartera o quedarse vacío |
+| Baja | Una queja vista al revisar otra vez no salía en el libro; el texto de un mensaje rechazado se quedaba; la medición no contaba un parte con un dato mal; una carta sin decidir salía con el encargo cerrado; textos falsos en la pantalla | Arreglado |
+
+**Sin arreglar, y dicho:**
+- **Un mensaje que llega otra vez igual a un siniestro ya cerrado no avisa a nadie** (desde Q1): solo queda en la auditoría.
+- **Lo que el modelo no consigue leer solo se puede cancelar, y cancelarlo apaga el aviso del libro.** Con un modelo de verdad será habitual: hay que poder revisarlo a mano antes de usar uno.
+- **Con el parte ya abierto no hay forma de rectificar el libro:** solo se cambian la liquidación y la reclamación.
+- Un siniestro con una póliza que no es de la cartera avisa del plazo sin fin.
+- **Quien devolvió un siniestro una vez ya no lo puede aprobar nunca,** aunque luego lo revise otra persona. Con dos personas se queda parado. Es una regla de control: la deciden los socios (pregunta 24.a).
+- Una aprobación dada y sin usar no caduca.
 
 ## 5. Lo que no se hace (para no crecer)
 - Ni cola de trabajos ni planificador aparte: las tareas las coge el ejecutor de Q2 de la propia base.

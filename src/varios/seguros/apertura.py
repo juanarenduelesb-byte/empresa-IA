@@ -9,14 +9,15 @@ fraude ni importes: como mucho prepara un borrador y lo pasa a una persona.
 from __future__ import annotations
 
 import json
+from calendar import monthrange
 from datetime import date
 from functools import lru_cache
-from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-RAIZ = Path(__file__).resolve().parents[3]
+from varios.procesos.estados import RAIZ
+
 DOMINIO = RAIZ / "knowledge" / "sectores" / "seguros" / "dominio.json"
 
 Ramo = Literal["hogar", "comercio", "automovil", "responsabilidad_civil", "accidentes", "vida", "salud"]
@@ -96,6 +97,14 @@ def _carencia() -> int:
     return next(p["dias"] for p in dominio()["plazos"] if p["id"] == "PL-CARENCIA-CCS")
 
 
+def vence_libro(recibido_el: date) -> date:
+    """Hasta cuándo se puede anotar en el libro lo que el corredor conoció ese día (RD 287/2021, art. 14.2 c). De fecha
+    a fecha; si ese mes no tiene el día, el último."""
+    n = recibido_el.month - 1 + next(p["meses"] for p in dominio()["plazos"] if p["id"] == "PL-LIBRO-SINIESTROS")
+    ano, mes = recibido_el.year + n // 12, n % 12 + 1
+    return date(ano, mes, min(recibido_el.day, monthrange(ano, mes)[1]))
+
+
 def _plazo_queja() -> str:
     m = next(p["meses"] for p in dominio()["plazos"] if p["id"] == "PL-RECLAMACION-SAC")
     return "un mes" if m == 1 else f"{m} meses"
@@ -113,6 +122,8 @@ def _incoherencias_fijas(h: Hechos, recepcion: date, pol: Poliza | None) -> list
     out = []
     if h.fecha_ocurrencia and h.fecha_ocurrencia > recepcion:
         out.append("La fecha de ocurrencia es posterior a la de recepción")
+    if h.fecha_conocimiento and h.fecha_conocimiento > recepcion:  # si no, tapaba el aviso de plazo (EX-01)
+        out.append("La fecha de conocimiento es posterior a la de recepción")
     if h.fecha_ocurrencia and h.fecha_conocimiento and h.fecha_conocimiento < h.fecha_ocurrencia:
         out.append("La fecha de conocimiento es anterior a la de ocurrencia")
     if pol and h.ramo and h.ramo != pol.ramo:
@@ -141,11 +152,16 @@ def evaluar(h: Hechos, recepcion: date, cartera: dict[str, Poliza]) -> Resultado
         elif not pol.recibo_pagado:
             ex["EX-02"] = "Recibo pendiente"
 
+    plazo = max(_plazo_general(), (pol.plazo_comunicacion_dias or 0) if pol else 0)
     if h.fecha_conocimiento:
-        plazo = max(_plazo_general(), (pol.plazo_comunicacion_dias or 0) if pol else 0)
         dias = (recepcion - h.fecha_conocimiento).days
         if dias > plazo:
             ex["EX-01"] = f"{dias} días desde que lo conoció; plazo {plazo}"
+    elif h.fecha_ocurrencia and h.remitente != "tercero" and (recepcion - h.fecha_ocurrencia).days > plazo:
+        # Q9: nadie lo sabe antes de que ocurra. Si ocurrió dentro del plazo, no puede llegar tarde y no hace falta
+        # preguntar; si ocurrió antes, sin esa fecha no se sabe. Al tercero no le corre este plazo (LCS art. 16).
+        ex["EX-01"] = (f"No consta cuándo lo conoció y ocurrió hace {(recepcion - h.fecha_ocurrencia).days} días; "
+                       f"plazo {plazo}: hay que preguntarlo")
 
     if h.causa in r["causas_extraordinarias"]["lista"]:
         nota = "Posible vía CCS"

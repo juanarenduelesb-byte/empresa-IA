@@ -6,6 +6,8 @@ decision: "M-002"
 ---
 # M-002 · ¿Una sola marca: Esclusa o Varios?
 
+> **Decidido el 23/12/2026 (D-059): Esclusa.** Lo de abajo es la comparativa de noviembre, que recomendaba otra cosa. Siguen abiertos quién es el titular de la marca y la búsqueda de anterioridades.
+
 **Estado:** borrador para los dos socios. **No decide nada.** Preparado en la tarea S1 (26/11/2026). Lo legal es orientativo y lo confirma un agente de la propiedad industrial o un abogado.
 
 ## Conclusión

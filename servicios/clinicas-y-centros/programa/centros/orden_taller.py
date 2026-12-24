@@ -141,7 +141,8 @@ def cambiar_estado(conn: sqlite3.Connection, orden_id: int, hasta: str, persona_
             from . import mecanico_taller
             mecanico_taller.parar_orden(conn, orden_id, persona_id, hasta, momento=_cuando(momento))
         if hasta == "listo":  # T13 (TA4): el aviso «coche listo», si está encendido, queda preparado (no sale solo)
-            from . import avisos
+            from . import avisos, recambios_taller
+            recambios_taller.sacar_del_almacen(conn, orden_id, persona_id, _cuando(momento))
             avisos.coche_listo(conn, orden_id, _cuando(momento).date())
 
 

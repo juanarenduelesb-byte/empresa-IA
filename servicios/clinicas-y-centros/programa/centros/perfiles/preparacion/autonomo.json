@@ -1,0 +1,22 @@
+{
+  "sector": "autonomo",
+  "nombre": "Autónomo (presupuestos)",
+  "familia": "empresas",
+  "roles": {"admin": "Titular", "recepcion": "Administración", "profesional": "Colaborador"},
+  "sala": {"singular": "vehículo", "plural": "vehículos", "por_defecto": 1},
+  "agenda_por": "profesional",
+  "nota_precios": "Las visitas de la agenda van sin precio: lo que se cobra va en los presupuestos. Las tarifas de la demo son inventadas: cada autónomo pone las suyas (Presupuestos › Tarifas).",
+  "nota_iva": "El IVA de cada línea (21, 10 o 4 %, o sin IVA con su motivo) lo elige el autónomo; el programa no comprueba si corresponde (Ley 37/1992, arts. 90 y 91). Lo confirma cada uno con su asesor fiscal.",
+  "servicios": [
+    {"nombre": "Visita para presupuestar", "duracion_min": 45, "precio_cent": 0, "precio_ejemplo": true, "necesita_sala": false},
+    {"nombre": "Trabajo de medio día", "duracion_min": 240, "precio_cent": 0, "precio_ejemplo": true, "necesita_sala": false},
+    {"nombre": "Repaso y entrega", "duracion_min": 30, "precio_cent": 0, "precio_ejemplo": true, "necesita_sala": false}
+  ],
+  "productos": [],
+  "campos_ficha": [
+    {"clave": "contacto_preferido", "etiqueta": "Cómo prefiere que le avisemos", "tipo": "opcion", "opciones": ["Llamada", "WhatsApp", "Correo"]},
+    {"clave": "como_nos_conocio", "etiqueta": "Cómo nos conoció", "tipo": "opcion", "opciones": ["Recomendación", "Trabajo cercano", "Internet", "Otro"]}
+  ],
+  "modulos": ["agenda", "clientes", "presupuestos"],
+  "consentimientos": []
+}

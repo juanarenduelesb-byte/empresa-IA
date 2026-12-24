@@ -435,11 +435,11 @@ function walkPose(p, t, sp = 5.2) {
 /* ---------- Pantallas con contenido ---------- */
 const screens = [
   (g, w, h) => { g.fillStyle = '#1e1f26'; g.fillRect(0, 0, w, h); g.fillStyle = '#2b2d36'; g.fillRect(0, 0, 54, h); const cols = ['#c792ea', '#82aaff', '#c3e88d', '#f78c6c', '#89ddff', '#d0d0d0']; for (let y = 14; y < h; y += 11) { let x = 64 + Math.floor(rnd() * 3) * 14; for (let k = 0; k < 4; k++) { const l = 10 + rnd() * 50; g.fillStyle = cols[Math.floor(rnd() * cols.length)]; g.fillRect(x, y, l, 5); x += l + 6; if (x > w - 20) break; } } },
-  (g, w, h) => { g.fillStyle = '#f4f5f8'; g.fillRect(0, 0, w, h); g.fillStyle = '#4646f0'; g.fillRect(0, 0, w, 22); g.fillStyle = '#fff'; for (let k = 0; k < 3; k++) { g.fillRect(12 + k * 100, 34, 90, 46); } g.fillStyle = '#4646f0'; for (let k = 0; k < 12; k++) { const bh = 20 + rnd() * 70; g.fillRect(16 + k * 24, h - 14 - bh, 14, bh); } g.strokeStyle = '#e0a54a'; g.lineWidth = 3; g.beginPath(); for (let k = 0; k <= 12; k++) g.lineTo(16 + k * 24, 120 + Math.sin(k * 0.8) * 20 - k * 3); g.stroke(); },
+  (g, w, h) => { g.fillStyle = '#f4f5f8'; g.fillRect(0, 0, w, h); g.fillStyle = '#0fa3a0'; g.fillRect(0, 0, w, 22); g.fillStyle = '#fff'; for (let k = 0; k < 3; k++) { g.fillRect(12 + k * 100, 34, 90, 46); } g.fillStyle = '#0fa3a0'; for (let k = 0; k < 12; k++) { const bh = 20 + rnd() * 70; g.fillRect(16 + k * 24, h - 14 - bh, 14, bh); } g.strokeStyle = '#e0a54a'; g.lineWidth = 3; g.beginPath(); for (let k = 0; k <= 12; k++) g.lineTo(16 + k * 24, 120 + Math.sin(k * 0.8) * 20 - k * 3); g.stroke(); },
   (g, w, h) => { g.fillStyle = '#e9eaee'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.fillRect(50, 8, w - 100, h - 8); g.fillStyle = '#20242c'; g.fillRect(70, 24, 120, 9); g.fillStyle = '#9aa0ab'; for (let y = 46; y < h - 10; y += 10) g.fillRect(70, y, (w - 140) * (0.6 + rnd() * 0.4), 4); },
   (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#1f7a4a'; g.fillRect(0, 0, w, 18); g.strokeStyle = '#d5d8de'; for (let x = 0; x < w; x += 46) { g.beginPath(); g.moveTo(x, 18); g.lineTo(x, h); g.stroke(); } for (let y = 18; y < h; y += 13) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } g.fillStyle = '#3a3f4a'; for (let y = 22; y < h; y += 13) for (let x = 4; x < w; x += 46) if (rnd() < 0.7) g.fillRect(x + 10, y + 3, 14 + rnd() * 18, 5); },
-  (g, w, h) => { g.fillStyle = '#f7f7fa'; g.fillRect(0, 0, w, h); g.fillStyle = '#e6e7ee'; g.fillRect(0, 0, 90, h); for (let y = 12; y < h - 10; y += 30) { g.fillStyle = ['#4646f0', '#e0a54a', '#5bb4ff', '#f27c8a'][Math.floor(rnd() * 4)]; g.beginPath(); g.arc(112, y + 10, 9, 0, 7); g.fill(); g.fillStyle = '#c9ccd6'; g.fillRect(130, y + 4, 120 + rnd() * 50, 6); g.fillRect(130, y + 14, 70 + rnd() * 60, 5); } },
-  (g, w, h) => { g.fillStyle = '#f1f2f6'; g.fillRect(0, 0, w, h); for (let c = 0; c < 4; c++) { g.fillStyle = '#e2e4ec'; g.fillRect(8 + c * 78, 8, 70, h - 16); for (let k = 0; k < 2 + Math.floor(rnd() * 3); k++) { g.fillStyle = '#fff'; g.fillRect(13 + c * 78, 22 + k * 36, 60, 30); g.fillStyle = ['#4646f0', '#58d68d', '#e0a54a'][Math.floor(rnd() * 3)]; g.fillRect(13 + c * 78, 22 + k * 36, 4, 30); } } }
+  (g, w, h) => { g.fillStyle = '#f7f7fa'; g.fillRect(0, 0, w, h); g.fillStyle = '#e6e7ee'; g.fillRect(0, 0, 90, h); for (let y = 12; y < h - 10; y += 30) { g.fillStyle = ['#0fa3a0', '#e0a54a', '#5bb4ff', '#f27c8a'][Math.floor(rnd() * 4)]; g.beginPath(); g.arc(112, y + 10, 9, 0, 7); g.fill(); g.fillStyle = '#c9ccd6'; g.fillRect(130, y + 4, 120 + rnd() * 50, 6); g.fillRect(130, y + 14, 70 + rnd() * 60, 5); } },
+  (g, w, h) => { g.fillStyle = '#f1f2f6'; g.fillRect(0, 0, w, h); for (let c = 0; c < 4; c++) { g.fillStyle = '#e2e4ec'; g.fillRect(8 + c * 78, 8, 70, h - 16); for (let k = 0; k < 2 + Math.floor(rnd() * 3); k++) { g.fillStyle = '#fff'; g.fillRect(13 + c * 78, 22 + k * 36, 60, 30); g.fillStyle = ['#0fa3a0', '#58d68d', '#e0a54a'][Math.floor(rnd() * 3)]; g.fillRect(13 + c * 78, 22 + k * 36, 4, 30); } } }
 ].map((d) => { const t = canvasTex(320, 200, d); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; });
 const blindTex = canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#d8d2c6'; g.fillRect(0, 0, w, h); g.fillStyle = '#b9b2a4'; for (let y = 0; y < h; y += 4) g.fillRect(0, y, w, 1); }, [6, 10]);
 
@@ -492,7 +492,7 @@ function makeFloor(i) {
   // Núcleo de hormigón (ascensores y escaleras)
   const core = new THREE.Mesh(new THREE.BoxGeometry(7, FH - SLAB, 4.2), L({ color: '#9b9993', roughness: 0.85, emissive: '#26231e', emissiveIntensity: 1 }, 1)); core.position.set(0, SLAB + (FH - SLAB) / 2, -D / 2 + 3.4); g.add(core);
   // Rótulo del departamento en el núcleo
-  const signTex = canvasTex(1024, 160, (c, w, h) => { c.fillStyle = '#ffffff'; c.font = '600 72px Geist, Helvetica, Arial'; c.textBaseline = 'middle'; c.fillText(`${i + 1}  ·  ${dep.n}`, 24, h / 2 + 4); c.fillStyle = dep.c; c.fillRect(0, h - 14, 180, 8); });
+  const signTex = canvasTex(1024, 160, (c, w, h) => { c.fillStyle = '#ffffff'; c.font = '600 72px "Instrument Sans", Helvetica, Arial'; c.textBaseline = 'middle'; c.fillText(`${i + 1}  ·  ${dep.n}`, 24, h / 2 + 4); c.fillStyle = dep.c; c.fillRect(0, h - 14, 180, 8); });
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 0.8), new THREE.MeshBasicMaterial({ map: signTex, transparent: true })); sign.position.set(0, SLAB + 2.15, -D / 2 + 5.52); g.add(sign);
   // Sala de reuniones acristalada
   const mr = new THREE.Group(); mr.position.set(-W / 2 + 3.4, SLAB, D / 2 - 3.6); g.add(mr);
@@ -584,7 +584,7 @@ function addWalkers() {
   const roof = new THREE.Mesh(new THREE.BoxGeometry(5, 0.1, 1.6), M.alu); roof.position.y = 2.6; st.add(roof);
   const backG = new THREE.Mesh(new THREE.BoxGeometry(4.8, 2.3, 0.03), new THREE.MeshPhysicalMaterial({ color: '#b8c4d6', transparent: true, opacity: 0.25, roughness: 0.05 })); backG.position.set(0, 1.35, 0.75); st.add(backG);
   for (const x of [-2.4, 2.4]) { const pst = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.6, 0.08), M.alu); pst.position.set(x, 1.3, 0.75); st.add(pst); }
-  const adTex = canvasTex(256, 384, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#1d2b5a'); gr.addColorStop(1, '#4646f0'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = '600 34px Geist, Helvetica, Arial'; g.fillText('Línea 27', 24, 60); g.font = '400 20px Geist, Helvetica, Arial'; g.fillText('Castellana · Atocha', 24, 92); g.fillStyle = 'rgba(255,255,255,.2)'; for (let y = 140; y < 340; y += 34) g.fillRect(24, y, w - 48, 20); });
+  const adTex = canvasTex(256, 384, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#1d2b5a'); gr.addColorStop(1, '#0fa3a0'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = '600 34px "Instrument Sans", Helvetica, Arial'; g.fillText('Línea 27', 24, 60); g.font = '400 20px "Instrument Sans", Helvetica, Arial'; g.fillText('Castellana · Atocha', 24, 92); g.fillStyle = 'rgba(255,255,255,.2)'; for (let y = 140; y < 340; y += 34) g.fillRect(24, y, w - 48, 20); });
   const ad = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.8, 0.08), [M.alu, M.alu, M.alu, M.alu, new THREE.MeshBasicMaterial({ map: adTex, color: new THREE.Color(1.4, 1.4, 1.4) }), M.alu]); ad.position.set(2.95, 1.2, 0.2); ad.rotation.y = Math.PI; st.add(ad);
   const bench = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.08, 0.45), MF.wood); bench.position.set(-0.5, 0.48, 0.45); st.add(bench);
   // Semáforo del paso de cebra
@@ -599,7 +599,7 @@ function addWalkers() {
   const flagTex = [
     canvasTex(192, 128, (g, w, h) => { g.fillStyle = '#c60b1e'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffc400'; g.fillRect(0, h / 4, w, h / 2); }),
     canvasTex(192, 128, (g, w, h) => { g.fillStyle = '#003399'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffcc00'; for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; g.beginPath(); g.arc(w / 2 + Math.cos(a) * 36, h / 2 + Math.sin(a) * 36, 5, 0, 7); g.fill(); } }),
-    canvasTex(192, 128, (g, w, h) => { g.fillStyle = '#f4f4f6'; g.fillRect(0, 0, w, h); g.strokeStyle = '#0c0c10'; g.lineWidth = 5; g.beginPath(); g.arc(60, 64, 30, 0, 7); g.stroke(); g.fillStyle = '#4646f0'; g.beginPath(); g.arc(60, 64, 13, 0, 7); g.fill(); })
+    canvasTex(192, 128, (g, w, h) => { g.fillStyle = '#f4f4f6'; g.fillRect(0, 0, w, h); g.strokeStyle = '#0c0c10'; g.lineWidth = 5; g.beginPath(); g.arc(60, 64, 30, 0, 7); g.stroke(); g.fillStyle = '#0fa3a0'; g.beginPath(); g.arc(60, 64, 13, 0, 7); g.fill(); })
   ];
   flagTex.forEach((tx, k) => {
     const x = W / 2 - 1 + k * 1.6, z = D / 2 + 7.5;
@@ -642,18 +642,18 @@ const lift3 = {};
 /* Letrero de la azotea: letras corpóreas de LED */
 const neon = { mat: null, on: 0 };
 async function makeSign() {
-  try { await document.fonts.load('600 200px Geist'); } catch (e) { /* respaldo */ }
+  try { await document.fonts.load('600 200px "Instrument Sans"'); } catch (e) { /* respaldo */ }
   const c = document.createElement('canvas'); c.width = 2048; c.height = 512; const g = c.getContext('2d');
   const draw = (blur, color, lw, alpha, fill) => {
     g.save(); g.globalAlpha = alpha; g.shadowColor = color; g.shadowBlur = blur; g.strokeStyle = color; g.fillStyle = color; g.lineWidth = lw; g.lineJoin = 'round';
     g.beginPath(); g.arc(300, 256, 150, 0, Math.PI * 2); g.stroke();
     g.beginPath(); g.arc(300, 256, 66, 0, Math.PI * 2); g.fill();
-    g.font = '600 250px Geist, -apple-system, Helvetica, Arial, sans-serif'; g.textBaseline = 'middle';
-    if (fill) g.fillText('Varios', 520, 268); else g.strokeText('Varios', 520, 268); g.restore();
+    g.font = '600 250px "Instrument Sans", -apple-system, Helvetica, Arial, sans-serif'; g.textBaseline = 'middle';
+    if (fill) g.fillText('Esclusa', 520, 268); else g.strokeText('Esclusa', 520, 268); g.restore();
   };
-  draw(70, '#4646f0', 34, 0.75, false);
-  draw(26, '#9a9aff', 10, 1, true);
-  draw(0, '#f6f6ff', 0, 1, true);
+  draw(70, '#0fa3a0', 34, 0.75, false);
+  draw(26, '#8fe6dc', 10, 1, true);
+  draw(0, '#f4fffd', 0, 1, true);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   const mat = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, color: new THREE.Color(0.06, 0.06, 0.08) });
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(16, 4), mat); sign.position.set(0, TOP + 4.0, D / 2 - 0.6); sign.renderOrder = 6; bld.add(sign);
@@ -661,9 +661,9 @@ async function makeSign() {
   const fm = new THREE.MeshStandardMaterial({ color: '#2a2c32', metalness: 0.8, roughness: 0.4 });
   for (const x of [-6.6, -2.2, 2.2, 6.6]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.4, 0.12), fm); p.position.set(x, TOP + 2.7, D / 2 - 0.85); bld.add(p); }
   for (const yy of [1.6, 3.6]) { const b = new THREE.Mesh(new THREE.BoxGeometry(15, 0.1, 0.1), fm); b.position.set(0, TOP + yy, D / 2 - 0.85); bld.add(b); }
-  const nl = new THREE.PointLight('#8c8cff', 0, 30, 1.5); nl.position.set(0, TOP + 4, D / 2 + 3); bld.add(nl);
+  const nl = new THREE.PointLight('#7fe0d6', 0, 30, 1.5); nl.position.set(0, TOP + 4, D / 2 + 3); bld.add(nl);
   neon.mat = mat; neon.light = nl;
-  const logoTex = canvasTex(512, 128, (g) => { g.clearRect(0, 0, 512, 128); g.strokeStyle = '#fff'; g.lineWidth = 6; g.beginPath(); g.arc(64, 64, 44, 0, Math.PI * 2); g.stroke(); g.fillStyle = '#9a9aff'; g.beginPath(); g.arc(64, 64, 20, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.font = '600 76px Geist, Helvetica, Arial'; g.textBaseline = 'middle'; g.fillText('Varios', 130, 68); });
+  const logoTex = canvasTex(512, 128, (g) => { g.clearRect(0, 0, 512, 128); g.strokeStyle = '#fff'; g.lineWidth = 6; g.beginPath(); g.arc(64, 64, 44, 0, Math.PI * 2); g.stroke(); g.fillStyle = '#8fe6dc'; g.beginPath(); g.arc(64, 64, 20, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.font = '600 76px "Instrument Sans", Helvetica, Arial'; g.textBaseline = 'middle'; g.fillText('Esclusa', 130, 68); });
   const logo = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.15), new THREE.MeshBasicMaterial({ map: logoTex, transparent: true, color: new THREE.Color(1.6, 1.6, 1.6) })); logo.position.set(0, 3.4, -4.24); bld.add(logo);
 }
 

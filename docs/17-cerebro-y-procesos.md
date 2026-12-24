@@ -60,7 +60,7 @@ Hay 40 fuentes con organismo, URL, versión, autoridad, vigencia y estado. **Cal
 1. **La tabla de estados de la Guía §4 tiene huecos.** No dice cómo se sale de PENDIENTE_INFO sin respuesta, de RETRABAJO, de ESCALADO ni de REABIERTO. Se han añadido esas transiciones, marcadas como *añadida (confirmar)* en `encargo.json`.
 2. **La lista de estados del encargo omite dos que usa la propia Guía.** Omite ESCALADO y RETRABAJO, aunque la tabla de la Guía sí los usa. Se ha seguido la tabla.
 3. **`governance/README.md` dice que el marco legal está pendiente de incorporar,** pero ya está en `docs/fuentes/`. La corrección va en una propuesta aparte para un socio.
-4. **`processes/README.md` mezclaba dos cosas distintas:** los procesos de Varios y los procesos de cliente. Ahora se distinguen (`catalog/` frente a una carpeta por proceso de cliente).
+4. **`processes/README.md` mezclaba dos cosas distintas:** los procesos de la empresa y los procesos de cliente. Ahora se distinguen (`catalog/` frente a una carpeta por proceso de cliente).
 5. **No había contrato de datos ni de auditoría.** Ahora hay dos esquemas.
 
 ## 7. Conectores

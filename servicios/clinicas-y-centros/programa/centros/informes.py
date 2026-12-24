@@ -36,6 +36,7 @@ from datetime import date, timedelta
 
 from .agenda import a_fecha, tramos_del_dia
 from .errores import DatoNoValido
+from .exportar import _texto as texto_csv
 
 MAX_DIAS = 400  # algo más de un año
 MAX_DIAS_POR_DIA = 93  # hasta un trimestre, la gráfica va por días; si no, por meses
@@ -334,19 +335,19 @@ def informe_csv(conn: sqlite3.Connection, desde: str, hasta: str, tabla: str) ->
     elif tabla == "profesionales":
         w.writerow(["Persona", "Citas hechas", "Servicios", "Producto", "Total"])
         for p in r["profesionales"]:
-            w.writerow([p["persona"], p["citas_hechas"], _euros(p["servicios_cent"]), _euros(p["productos_cent"]),
-                        _euros(p["total_cent"])])
+            w.writerow([texto_csv(p["persona"]), p["citas_hechas"], _euros(p["servicios_cent"]),
+                        _euros(p["productos_cent"]), _euros(p["total_cent"])])
     elif tabla == "servicios":
         w.writerow(["Servicio", "Veces", "De ellas con bono", "Facturado"])
         for s in r["servicios"]:
-            w.writerow([s["servicio"], s["veces"], s["con_bono"], _euros(s["total_cent"])])
+            w.writerow([texto_csv(s["servicio"]), s["veces"], s["con_bono"], _euros(s["total_cent"])])
     elif tabla == "productos":
         w.writerow(["Producto", "Unidades", "Facturado"])
         for p in r["productos"]:
-            w.writerow([p["producto"], p["unidades"], _euros(p["total_cent"])])
+            w.writerow([texto_csv(p["producto"]), p["unidades"], _euros(p["total_cent"])])
     else:
         w.writerow(["Persona", "Horas abiertas", "Horas con cita", "Ocupación (%)", "No vino"])
         for o in r["ocupacion"]:
-            w.writerow([o["persona"], f"{o['minutos_abiertos'] / 60:.1f}".replace(".", ","),
+            w.writerow([texto_csv(o["persona"]), f"{o['minutos_abiertos'] / 60:.1f}".replace(".", ","),
                         f"{o['minutos_ocupados'] / 60:.1f}".replace(".", ","), o["ocupacion_pct"], o["no_vino"]])
     return salida.getvalue()

@@ -28,7 +28,7 @@ tags:
 - Textos de la interfaz claros, en español de España.
 - Pruebas de usabilidad con personas del perfil del cliente.
 - Accesibilidad según WCAG 2.2 nivel AA.
-- Sistema de diseño coherente con la marca de Varios.
+- Sistema de diseño coherente con la marca de Esclusa.
 
 ### Qué consultar antes de empezar
 - [`DECISIONS.md`](../../DECISIONS.md)

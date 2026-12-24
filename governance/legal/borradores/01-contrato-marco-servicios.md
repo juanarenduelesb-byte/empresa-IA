@@ -1,5 +1,7 @@
 # Contrato marco de prestación de servicios · BORRADOR PARA ABOGADO
 
+> **Nota del 23/12/2026 (D-059):** la marca es Esclusa. Donde pone «Varios», el nombre provisional de noviembre, se refiere a la misma empresa. El texto no se ha cambiado; la razón social sigue pendiente (M-003).
+
 > No firmar ni enviar. Entre corchetes, lo que deciden los socios o el abogado. Las notas en cursiva («*Nota:*») explican de dónde sale cada cláusula y se borran en la versión final.
 
 **Entre** [RAZÓN SOCIAL DE VARIOS — forma jurídica pendiente, M-003], con NIF [·] y domicilio en [·] («el Prestador»), y [RAZÓN SOCIAL DEL CLIENTE], con NIF [·] y domicilio en [·] («el Cliente»).

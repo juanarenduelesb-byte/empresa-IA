@@ -190,7 +190,7 @@ class Ejecutor:
         except ErrorClasificado as e:
             repo.registrar_fallo(t.id, e, self.reloj(), clave=clave_fallo(ejecucion))
             return
-        repo.mover_tarea(t.id, "succeeded", "Paso hecho", clave=f"hecho:{ejecucion}")
+        repo.mover_tarea(t.id, "succeeded", "Paso hecho", clave=f"hecho:{ejecucion}", ejecucion=ejecucion)
         repo.a_qa_si_acabo(sol.id)
 
     def _apuntar(self, tarea_id: uuid.UUID, ejecucion: uuid.UUID, error: ErrorClasificado) -> None:

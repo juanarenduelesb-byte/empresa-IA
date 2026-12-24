@@ -3,6 +3,8 @@
 Programa para compraventas de coches que compran en subastas. Familia: [Oficios](../README.md). Es otro **perfil del programa de centros** (D-041, D-051), como el Taller, Reformas y Alojamientos.
 
 - **Estado:** en construcción desde el 22/12/2026 (K0 a K7 de [docs/21](../../../docs/21-trabajo-nocturno.md)). Qué está hecho, en [TERMINADO.md](../TERMINADO.md#concesionario-compraventas-que-compran-en-subastas).
+- **Probarlo y qué mirar:** [GUIA.md](GUIA.md).
+- **Auditoría:** [AUDITORIA.md](AUDITORIA.md) (K6, 22/12/2026).
 - **Norma:** [normativa.md](normativa.md), copia literal del BOE. Borrador sin revisión fiscal ni legal.
 - **Referencia del mercado:** el competidor analizado lo vende a 1.490 € + IVA, pago único (03/12/2026). **Nuestro precio lo fija Álvaro** en `negocio/finanzas/precios/`; esta cifra es solo orientación.
 - **Datos sensibles:** media (identidad de quien vende y de quien compra). Sin datos de salud.

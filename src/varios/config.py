@@ -29,6 +29,12 @@ class Ajustes(BaseSettings):
     # puede posponer como mucho 7 días (propuesta: que nada quede apartado sin que nadie lo vuelva a ver).
     aprobacion_caduca_h: int = 72
     posponer_max_dias: int = 7
+    # Q10: con cuánta antelación se avisa de que un siniestro sigue sin anotar en el libro y se acaba el plazo de tres
+    # meses (RD 287/2021, art. 14.2 c). Propuesta: 30 días; lo fijan los socios. El plazo no se configura.
+    aviso_libro_dias: int = 30
+    # Q7: deja que la oficina haga avanzar los siniestros con el modelo SIMULADO (devuelve lo anotado en los 20 casos).
+    # Apagado por defecto; solo con entorno local o pruebas. Con un modelo de verdad se decidirá quién lo lanza.
+    siniestros_simulados: bool = False
     # S4a: clave de la API de Claude. Se lee de la variable de entorno o de .env, como el resto (repaso del 29/11: antes
     # el adaptador solo miraba la variable de entorno y una clave puesta en .env no se veía). SecretStr: no sale al
     # imprimir los ajustes.

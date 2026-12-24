@@ -1,4 +1,4 @@
-# Diagnóstico de Varios a 18/12/2026
+# Diagnóstico de Esclusa a 18/12/2026
 
 Para preparar el modelo de precios. Escrito por Claude con lo que hay en el repositorio. Cada punto dice si es **hecho** (está en el repositorio, con dónde), **hipótesis** (deducción sin medir) o **propuesta** (lo que haría Claude). Catálogo de lo construido: [docs/37](37-catalogo-herramientas.md).
 

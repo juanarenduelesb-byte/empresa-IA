@@ -26,7 +26,7 @@ tags:
 - Toda acción externa, financiera, legal o contractual la aprueba una persona antes de que ocurra (`CLAUDE.md`).
 - Nadie aprueba su propio trabajo, y un agente nunca aprueba (matriz de aprobaciones, [05](../../governance/legal/borradores/05-matriz-aprobaciones.md)).
 - Lo que nadie aprueba a tiempo no sigue solo: se para y vuelve como pregunta (D-019, D-031).
-- Dentro de Varios todo pasa por un socio, y cada rechazo se rehace aprendiendo del motivo (D-019).
+- Dentro de Esclusa todo pasa por un socio, y cada rechazo se rehace aprendiendo del motivo (D-019).
 
 ## 4. Con el cliente
 - Escuchamos antes de vender: una conversación de validación por semana con quien hace el proceso (D-011).

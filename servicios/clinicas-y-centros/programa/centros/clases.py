@@ -612,8 +612,8 @@ def _bono_de_clases(conn: sqlite3.Connection, cliente_id: int, dia: str) -> sqli
 
 def pago_de(conn: sqlite3.Connection, cliente_id: int, dia: str) -> dict:
     """«cuota», «bono» (con las clases que le quedan) o «sin», y lo que debe de recibos devueltos."""
-    debe = conn.execute("SELECT COALESCE(SUM(importe_cent), 0) FROM recibo WHERE cliente_id = ? AND estado ="
-                        " 'devuelto' AND deuda_cobrada_en IS NULL", (cliente_id,)).fetchone()[0]
+    from . import cuotas
+    debe = cuotas._debe(conn, cliente_id)
     if conn.execute("SELECT 1 FROM cuota WHERE cliente_id = ? AND desde <= ? AND (hasta IS NULL OR hasta >= ?)",
                     (cliente_id, dia, dia)).fetchone():
         return {"pago": "cuota", "quedan": None, "debe_cent": debe}

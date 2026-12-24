@@ -1,5 +1,7 @@
 # Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO
 
+> **Nota del 23/12/2026 (D-059):** la marca es Esclusa. Donde pone «Varios», el nombre provisional de noviembre, se refiere a la misma empresa. El texto no se ha cambiado; la razón social sigue pendiente (M-003).
+
 > **BORRADOR PARA ABOGADO. NO APROBAR NI PUBLICAR.** No es asesoría jurídica. Política **interna**: dice qué herramientas de IA usa Varios, con qué datos, quién aprueba y qué se registra. Lo que Varios promete al cliente está en el [anexo de uso de IA](04-anexo-uso-ia.md) y quién aprueba qué en la [matriz de aprobaciones](05-matriz-aprobaciones.md); esta política no los contradice y, si alguna vez lo hiciera, mandan ellos hasta que se corrija. Lo que está entre corchetes `[…]` lo deciden los socios o el abogado. Fecha: 27/11/2026 (P19).
 
 **No se ha reinventado:** la estructura sigue la *Política general para el uso de IA generativa en procesos administrativos* de la AEPD, la primera de su tipo en el sector público español, de 27/11/2025 ([AEPD-POLITICA-IAG](../../../knowledge/fuentes/registro.md#aepd-politica-iag)): casos de uso, riesgos, gobernanza (quién decide), políticas por tema y procedimientos (alta de un caso de uso, incidentes, supervisión). Se ha simplificado para una sociedad de dos socios. La parte de alfabetización sigue las preguntas y respuestas de la Comisión sobre el art. 4 ([CE-ALFABETIZACION-QA](../../../knowledge/fuentes/registro.md#ce-alfabetizacion-qa)).

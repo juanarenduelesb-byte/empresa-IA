@@ -1,6 +1,6 @@
 # <sector> · <proceso>
 
-**Estado:** draft · **Despliegue:** D1 Discovery · **Dueño en Varios:** · **Dueño en el cliente:** · **Datos:** inventados hasta L2
+**Estado:** draft · **Despliegue:** D1 Discovery · **Dueño en Esclusa:** · **Dueño en el cliente:** · **Datos:** inventados hasta L2
 
 ## 1. Ficha
 - Objetivo de negocio:

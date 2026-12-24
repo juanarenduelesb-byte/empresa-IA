@@ -19,6 +19,9 @@ from .errores import DatoNoValido, NoEncontrado
 from .seguridad import hash_pin
 
 CARPETA_PERFILES = Path(__file__).parent / "perfiles"
+# Perfiles en construcción (B1: `autonomo`): se cargan por su nombre (demo y pruebas), pero `sectores()` no los da, así
+# que el primer arranque no los ofrece ni los admite. Activarlos es mover su archivo a `perfiles/`.
+CARPETA_PREPARACION = CARPETA_PERFILES / "preparacion"
 _HORA = r"^([01]\d|2[0-3]):[0-5]\d$"
 
 
@@ -153,7 +156,7 @@ class Roles(_Estricto):
 class Perfil(_Estricto):
     sector: str = Field(pattern=r"^[a-z]+$")
     nombre: str
-    familia: Literal["centros", "oficios"] = "centros"  # para agrupar el selector del primer arranque (D-051)
+    familia: Literal["centros", "oficios", "empresas"] = "centros"  # agrupa el selector del arranque (D-051)
     roles: Roles = Roles()
     sala: Sala
     agenda_por: Literal["profesional", "sala", "profesional_y_sala"]
@@ -211,6 +214,9 @@ class Perfil(_Estricto):
                                  " órdenes de reparación.")
             if con_horas and s.precio_cent != round(s.mano_obra_decimas * self.precio_hora_cent / 10):
                 raise ValueError(f"El precio de «{s.nombre}» no es sus horas por el precio por hora del perfil.")
+        # Presupuestos (B1, D-057): el perfil no factura ni cobra, así que no puede llevar la caja.
+        if "presupuestos" in self.modulos and {"caja", "obras", "ordenes", "reservas"} & set(self.modulos):
+            raise ValueError("Un perfil de presupuestos no lleva caja ni módulos que facturan.")
         # Alojamientos (A1): las reservas son de una unidad (apartamento, habitación o casa).
         if "reservas" in self.modulos and "unidades" not in self.modulos:
             raise ValueError("Un perfil con reservas necesita el módulo de unidades.")
@@ -225,10 +231,18 @@ def sectores() -> list[str]:
     return sorted(p.stem for p in CARPETA_PERFILES.glob("*.json"))
 
 
+def en_preparacion() -> list[str]:
+    return sorted(p.stem for p in CARPETA_PREPARACION.glob("*.json"))
+
+
 def cargar(sector: str) -> Perfil:
-    if sector not in sectores():
+    if sector in sectores():
+        ruta = CARPETA_PERFILES / f"{sector}.json"
+    elif sector in en_preparacion():
+        ruta = CARPETA_PREPARACION / f"{sector}.json"
+    else:
         raise NoEncontrado(f"No hay perfil para el sector «{sector}». Hay: {', '.join(sectores())}.")
-    datos = json.loads((CARPETA_PERFILES / f"{sector}.json").read_text(encoding="utf-8"))
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
     perfil = Perfil.model_validate(datos)
     if perfil.sector != sector:
         raise DatoNoValido(f"El archivo {sector}.json dice que es del sector «{perfil.sector}».")

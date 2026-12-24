@@ -28,7 +28,7 @@ tags:
 
 ### Responsabilidades
 - Procesos documentales y de cumplimiento: alta y revisión de clientes, apoyo a la prevención de blanqueo, registro de proveedores TIC, reporting.
-- Requisitos que DORA traslada a Varios como proveedor TIC.
+- Requisitos que DORA traslada a Esclusa como proveedor TIC.
 - Distinguir práctica habitual de obligación legal, y decirlo.
 - Señalar datos sensibles y decisiones que nunca debe tomar la IA.
 
@@ -87,7 +87,7 @@ Todavía no hay precedentes de este tipo.
 
 ### Procedimiento de trabajo
 - Confirmar si la entidad está en DORA.
-- Revisar qué exigiría a Varios por contrato.
+- Revisar qué exigiría a Esclusa por contrato.
 - Elegir procesos de apoyo documental, no decisiones de inversión ni de riesgo.
 
 ### Casos y escenarios

@@ -158,7 +158,7 @@ CAMPOS: dict[str, list[tuple[str, str, bool, tuple[str, ...]]]] = {
         ("codigo", "Código", True, ("codigo", "cod", "codigo partida", "referencia", "ref", "clave")),
         ("capitulo", "Capítulo", False, ("capitulo", "capitulo partida", "grupo", "familia", "oficio")),
         ("descripcion", "Descripción", True, ("descripcion", "resumen", "texto", "concepto", "partida",
-                                              "descripcion partida", "nombre")),
+                                              "descripcion partida", "nombre", "trabajo", "servicio")),
         ("unidad", "Unidad", True, ("unidad", "ud", "uds", "unidad de medida", "um", "u m")),
         ("precio", "Precio sin IVA", False, ("precio", "precio unitario", "pu", "precio sin iva", "importe",
                                              "precio ud", "precio por unidad")),
@@ -174,6 +174,8 @@ TABLA = {"clientes": "cliente", "servicios": "servicio", "productos": "producto"
 
 def tipos(perfil=None) -> tuple[str, ...]:
     """Lo que se puede importar en este centro (los vehículos, solo en el taller)."""
+    if perfil is not None and "presupuestos" in perfil.modulos:  # B1: sin caja no hay productos, bonos ni ventas
+        return ("clientes", "servicios", "citas", "partidas")
     return tuple(t for t in TIPOS if t not in SOLO_CON_MODULO
                  or (perfil is not None and SOLO_CON_MODULO[t] in perfil.modulos))
 
@@ -280,7 +282,9 @@ def _numero_excel(v: str, es_fecha: bool) -> str:
     except ValueError:
         return v
     if es_fecha and 1 <= f < 2958466:
-        return (date(1899, 12, 30) + timedelta(days=int(f))).isoformat()
+        dias, minutos_dia = divmod(round(f * 1440), 1440)  # la hora va en los decimales: 46034,77 son las 18:30
+        dia = (date(1899, 12, 30) + timedelta(days=dias)).isoformat()
+        return f"{dia} {minutos_dia // 60:02d}:{minutos_dia % 60:02d}" if minutos_dia else dia
     if f == int(f) and abs(f) < 1e15:
         return str(int(f))
     return repr(round(f, 6))
@@ -363,7 +367,8 @@ def sugerir(tipo: str, titulos: list[str]) -> dict[str, int]:
 
 
 def campos(tipo: str, perfil=None) -> list[dict]:
-    lista = [{"clave": c, "etiqueta": e, "obligatorio": o} for c, e, o, _ in CAMPOS[tipo]]
+    lista = [{"clave": c, "etiqueta": e, "obligatorio": o and not _sin_codigo(tipo, c, perfil)}
+             for c, e, o, _ in CAMPOS[tipo]]
     if tipo == "clientes" and perfil is not None:
         lista += [{"clave": "ficha." + c.clave, "etiqueta": c.etiqueta, "obligatorio": False}
                   for c in perfil.campos_ficha]
@@ -441,7 +446,7 @@ def fecha(texto: str, campo: str) -> str | None:
     raise DatoNoValido(f"{campo}: «{texto}» no es una fecha (usa 25/03/1990).")
 
 
-def centimos(texto: str, campo: str) -> int | None:
+def centimos(texto: str, campo: str, maximo: int = 10_000_000) -> int | None:
     t = (texto or "").strip().replace("€", "").replace("EUR", "").replace("eur", "").replace(" ", "")
     if not t:
         return None
@@ -457,7 +462,7 @@ def centimos(texto: str, campo: str) -> int | None:
         raise DatoNoValido(f"{campo}: «{texto}» no es un importe (usa 25,50).") from None
     if valor < 0:
         raise DatoNoValido(f"{campo}: no puede ser negativo.")
-    if valor > 10_000_000:
+    if valor > maximo:
         raise DatoNoValido(f"{campo}: «{texto}» es demasiado alto.")
     return valor
 
@@ -832,6 +837,33 @@ def _partida(c: dict[str, str]) -> dict:
     return banco_precios.limpiar(datos)
 
 
+def _sin_codigo(tipo: str, campo: str, perfil) -> bool:
+    """Tarifas de un autónomo (B5, F1): su Excel no suele llevar códigos ni unidades. Sin código se le da uno (T-001…) y
+    sin unidad, «ud»."""
+    return (tipo == "partidas" and campo in ("codigo", "unidad") and perfil is not None
+            and "presupuestos" in perfil.modulos)
+
+
+def _codigos_libres(conn: sqlite3.Connection):
+    from . import banco_precios
+
+    n = int(banco_precios.codigo_libre(conn)[2:])
+    while True:
+        yield f"T-{n:03d}"
+        n += 1
+
+
+def _misma_tarifa(conn: sqlite3.Connection, descripcion: str, vistos: dict) -> str | None:
+    """Sin código, una tarifa es la misma si dice lo mismo (sin mirar tildes ni mayúsculas)."""
+    clave = ("tarifa", normaliza(descripcion))
+    if clave in vistos:
+        return "Repetida en el archivo."
+    vistos[clave] = True
+    if any(normaliza(f["descripcion"]) == clave[1] for f in conn.execute("SELECT descripcion FROM partida")):
+        return "Ya tienes una tarifa con ese texto."
+    return None
+
+
 def _clave_venta(d: dict) -> tuple:
     return ("venta", d["cliente_id"], d["fecha"], normaliza(d["concepto"]), d["importe_cent"], d["documento"] or "")
 
@@ -959,7 +991,8 @@ def _vista(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas
             raise DatoNoValido("Columna no válida.")
     if len(set(columnas.values())) != len(columnas):
         raise DatoNoValido("Una misma columna no puede ir a dos campos.")
-    obligatorios = [e for c, e, o, _ in CAMPOS[tipo] if o and c not in columnas]
+    obligatorios = [e for c, e, o, _ in CAMPOS[tipo]
+                    if o and c not in columnas and not _sin_codigo(tipo, c, perfil)]
     if tipo == "clientes" and not ({"nombre", "nombre_completo"} & columnas.keys()):
         obligatorios.append("Nombre (o «Nombre y apellidos juntos»)")
     if tipo == "vehiculos" and not ({"matricula", "bastidor"} & columnas.keys()):
@@ -980,6 +1013,7 @@ def _vista(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas
     equipo = _Equipo(conn) if tipo == "citas" else None
     vistos: dict = {}
     salida = []
+    codigos = None
     for n, fila in enumerate(datos_filas, start=primera):
         celdas = _celdas(fila, columnas)
         try:
@@ -998,6 +1032,15 @@ def _vista(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas
             elif tipo == "vehiculos":
                 datos = _vehiculo(conn, celdas, buscador, ahora[:10])
             elif tipo == "partidas":
+                if _sin_codigo(tipo, "codigo", perfil) and not celdas.get("codigo", "").strip():
+                    codigos = codigos or _codigos_libres(conn)
+                    celdas = {**celdas, "codigo": next(codigos)}
+                    ya = _misma_tarifa(conn, celdas.get("descripcion", ""), vistos)
+                    if ya:
+                        salida.append({"fila": n, "estado": "repetida", "motivo": ya, "celdas": celdas})
+                        continue
+                if _sin_codigo(tipo, "unidad", perfil) and not celdas.get("unidad", "").strip():
+                    celdas = {**celdas, "unidad": "ud"}
                 datos = _partida(celdas)
             else:
                 datos = _bono(celdas, buscador)

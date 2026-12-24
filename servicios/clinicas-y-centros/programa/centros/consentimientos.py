@@ -335,6 +335,13 @@ def ver(conn: sqlite3.Connection, consentimiento_id: int) -> dict:
     return datos
 
 
+def entre(documento: str, antes: str, despues: str) -> str:
+    """Lo que un documento guardado dice entre dos trozos fijos (vacío si no están: así no cuadra al recomponerlo)."""
+    _, hay, resto = documento.partition(antes)
+    dentro, cierra, _ = resto.partition(despues)
+    return dentro if hay and cierra else ""
+
+
 def verificar(conn: sqlite3.Connection, consentimiento_id: int) -> bool:
     """Recalcula las huellas del documento y de la firma y las compara con las guardadas."""
     fila = conn.execute("SELECT documento, documento_sha256, firma_png, firma_sha256 FROM consentimiento"

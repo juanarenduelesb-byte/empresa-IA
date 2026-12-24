@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import uuid
+from datetime import date
 
 import pg_local
 import pytest
@@ -92,10 +93,17 @@ def dos_clientes(motor_admin):
         for letra in "AB":
             cid, uid = uuid.uuid4(), uuid.uuid4()
             c.execute(text("INSERT INTO cliente (id, nombre, slug) VALUES (:i, :n, :s)"),
-                      {"i": cid, "n": f"Señuelo {letra} (inventado)", "s": f"senuelo-{letra.lower()}-{cid.hex[:6]}"})
+                      {"i": cid, "n": f"Señuelo {letra} (inventado)", "s": f"senuelo-{letra.lower()}-{cid.hex}"})
             c.execute(text("SELECT set_config('varios.cliente_id', :c, true)"), {"c": str(cid)})
             c.execute(text("INSERT INTO usuario (id, cliente_id, email, nombre, roles) "
                            "VALUES (:u, :c, :e, :n, '[\"aprobador\"]')"),
                       {"u": uid, "c": cid, "e": f"persona@{letra.lower()}.invalid", "n": f"Persona {letra}"})
             datos[letra] = (cid, uid)
     return datos
+
+
+@pytest.fixture(autouse=True)
+def hoy_en_los_casos(monkeypatch):
+    """Q10: los 20 casos son de noviembre de 2026. Con el día de verdad, desde el 21/01/2027 saldría el aviso del libro
+    en pruebas que miran otra cosa y CI se pondría en rojo solo. Solo fija el día de ese aviso."""
+    monkeypatch.setattr("varios.db.repositorio.hoy_es", lambda: date(2026, 12, 1))

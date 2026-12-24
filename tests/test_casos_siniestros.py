@@ -117,3 +117,12 @@ def test_la_carencia_acaba_a_los_siete_dias_naturales():
     for dias, avisa in ((6, True), (7, False)):
         h = s05.hechos.model_copy(update={"fecha_ocurrencia": efecto + timedelta(days=dias)})
         assert ("carencia" in evaluar(h, s05.fecha_recepcion, CARTERA).detalle["EX-03"]) is avisa
+
+
+def test_no_se_puede_conocer_el_siniestro_despues_de_comunicarlo():
+    """Repaso del 22/12: una fecha de conocimiento futura (un año mal leído) daba días negativos y tapaba EX-01."""
+    c = next(x for x in CASOS if x.id == "S02")
+    h = c.hechos.model_copy(update={"fecha_conocimiento": c.fecha_recepcion + timedelta(days=1)})
+    r = evaluar(h, c.fecha_recepcion, CARTERA)
+    assert "EX-09" in r.excepciones and "posterior a la de recepción" in r.detalle["EX-09"]
+    assert r.accion == "pasar_a_persona"

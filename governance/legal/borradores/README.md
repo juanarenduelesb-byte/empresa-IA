@@ -1,5 +1,7 @@
 # Borradores legales para abogado (D1)
 
+> **Nota del 23/12/2026 (D-059):** la marca es Esclusa. Donde pone «Varios», el nombre provisional de noviembre, se refiere a la misma empresa. El texto no se ha cambiado; la razón social sigue pendiente (M-003).
+
 > **BORRADORES PARA ABOGADO. NO FIRMAR NI ENVIAR.** No son asesoría jurídica. Sirven para que el abogado parta de algo concreto y para que los socios vean qué decisiones hay que tomar. Cada cláusula que sale de una norma lleva su fuente del [registro](../../../knowledge/fuentes/registro.md). Lo que está entre corchetes `[…]` lo deciden los socios o el abogado. Cualquier contrato con un cliente es una acción legal y contractual: la aprueba un socio (`CLAUDE.md`).
 
 | Documento | Para qué | Base |

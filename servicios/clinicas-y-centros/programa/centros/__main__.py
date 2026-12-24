@@ -42,7 +42,8 @@ def carpeta_archivos(base: Path) -> Path:
 def argumentos(args: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(prog="python -m centros", description="Programa de gestión de centros (pruebas).")
     p.add_argument("--demo", action="store_true", help="arranca con un centro inventado en una base temporal")
-    p.add_argument("--sector", default="peluqueria", choices=perfiles.sectores(), help="sector de la demo")
+    p.add_argument("--sector", default="peluqueria", choices=perfiles.sectores() + perfiles.en_preparacion(),
+                   help="sector de la demo")
     p.add_argument("--red", action="store_true", help="escuchar en la red local (tablets por la wifi), con HTTPS")
     p.add_argument("--sin-https", action="store_true", help="con --red, sin HTTPS (solo para probar)")
     p.add_argument("--puerto", type=int, default=PUERTO)

@@ -28,6 +28,8 @@ services:
       VARIOS_IDP_SIMULADO: ${VARIOS_IDP_SIMULADO:-0}
       VARIOS_IDP_SIMULADO_USUARIOS: ${VARIOS_IDP_SIMULADO_USUARIOS:-}
       VARIOS_IDP_SIMULADO_REDIRECCIONES: ${VARIOS_IDP_SIMULADO_REDIRECCIONES:-http://localhost:8000/oficina/}
+      # Q7: la bandeja de siniestros avanza con el modelo simulado (solo local; apagado si no se define).
+      VARIOS_SINIESTROS_SIMULADOS: ${VARIOS_SINIESTROS_SIMULADOS:-0}
     ports: ["127.0.0.1:8000:8000"]
 volumes:
   datos:

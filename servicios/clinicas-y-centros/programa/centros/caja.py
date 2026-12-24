@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
 
-from . import bonos
+from . import bonos, limite_efectivo
 from .agenda import a_fecha
 from .db import transaccion
 from .errores import CajaCerrada, DatoNoValido, NoEncontrado, SinStock
@@ -213,6 +213,7 @@ def cobrar(
         pagado = sum(p.importe_cent for p in pagos)
         if pagado != total:
             raise DatoNoValido(f"Los pagos suman {pagado / 100:.2f} € y el total es {total / 100:.2f} €.")
+        limite_efectivo.comprobar(pagos, total, "Este ticket")
 
         numero = _siguiente_numero(conn, instante.year)
         ticket_id = conn.execute(
@@ -350,7 +351,8 @@ def resumen_dia(conn: sqlite3.Connection, dia: str) -> dict:
     taller = {"cobros": 0, "importe_cent": 0}
     for fila in conn.execute(
         "SELECT forma, COUNT(*) AS n, SUM(importe_cent) AS s FROM factura_cobro"
-        " WHERE substr(momento, 1, 10) = ? GROUP BY forma", (dia,)
+        " WHERE substr(momento, 1, 10) = ? AND id NOT IN (SELECT cobro_id FROM factura_cobro_anulado)"  # repaso 22/12
+        " GROUP BY forma", (dia,)
     ):
         por_forma[fila["forma"]] = por_forma.get(fila["forma"], 0) + fila["s"]
         taller["cobros"] += fila["n"]

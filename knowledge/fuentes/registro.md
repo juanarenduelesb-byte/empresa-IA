@@ -169,7 +169,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 <a id="int-guia"></a>
 ### INT-GUIA
 - **Título:** Guía de Arranque v1.4 (diseño cerrado)
-- **Autor u organismo:** Varios
+- **Autor u organismo:** Esclusa
 - **URL:** <../../docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md>
 - **Tipo:** interno · **Jurisdicción:** — · **Versión o fecha:** v1.4
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
@@ -179,7 +179,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 <a id="int-atlas"></a>
 ### INT-ATLAS
 - **Título:** Atlas Evolución v1.1 · modelo operativo, procesos y despliegue
-- **Autor u organismo:** Varios
+- **Autor u organismo:** Esclusa
 - **URL:** <../../docs/fuentes/Atlas_Evolucion_v1.1_Modelo_Operativo_Procesos_y_Despliegue.md>
 - **Tipo:** interno · **Jurisdicción:** — · **Versión o fecha:** v1.1
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
@@ -189,7 +189,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 <a id="int-marco"></a>
 ### INT-MARCO
 - **Título:** Marco integral legal, ciberseguridad e IA (España/UE) 16/11/2026
-- **Autor u organismo:** Varios
+- **Autor u organismo:** Esclusa
 - **URL:** <../../docs/fuentes/Marco_Integral_Legal_Ciberseguridad_IA_Espana_UE_2026-11-16.md>
 - **Tipo:** interno · **Jurisdicción:** ES/UE · **Versión o fecha:** 2026-11-16
 - **Consultada:** 2026-11-17 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** validated
@@ -199,7 +199,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 <a id="int-dec"></a>
 ### INT-DEC
 - **Título:** Registro de decisiones
-- **Autor u organismo:** Varios
+- **Autor u organismo:** Esclusa
 - **URL:** <../../DECISIONS.md>
 - **Tipo:** interno · **Jurisdicción:** — · **Versión o fecha:** vivo
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
@@ -802,7 +802,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Tipo:** obligacion-legal · **Jurisdicción:** ES · **Versión o fecha:** texto consolidado
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
 - **Especialistas relacionados:** Director financiero (CFO)
-- **Nota:** Requisitos para ser empresa emergente y sus ventajas fiscales; requiere acreditación de ENISA. Comprobar si Varios encaja antes de contar con ellas.
+- **Nota:** Requisitos para ser empresa emergente y sus ventajas fiscales; requiere acreditación de ENISA. Comprobar si Esclusa encaja antes de contar con ellas.
 
 <a id="enisa-2026"></a>
 ### ENISA-2026
@@ -822,7 +822,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Tipo:** ayuda-publica · **Jurisdicción:** ES · **Versión o fecha:** convocatoria 2026 (cerrada: 14/04–14/05/2026)
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** historico · **Estado:** validated
 - **Especialistas relacionados:** Director financiero (CFO)
-- **Nota:** Subvención para empresas de base tecnológica; 20,38 M€ en 2026. La de 2026 está cerrada: vigilar la de 2027. Exige tecnología propia: valorar si Varios encaja.
+- **Nota:** Subvención para empresas de base tecnológica; 20,38 M€ en 2026. La de 2026 está cerrada: vigilar la de 2027. Exige tecnología propia: valorar si Esclusa encaja.
 
 <a id="w3c-wcag22"></a>
 ### W3C-WCAG22
@@ -842,7 +842,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Tipo:** obligacion-legal · **Jurisdicción:** ES · **Versión o fecha:** BOE 09/05/2023
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
 - **Especialistas relacionados:** Responsable de cumplimiento normativo, Diseñador de producto y experiencia (UX)
-- **Nota:** Obligaciones desde el 28/06/2025 para productos y servicios nuevos (comercio electrónico, banca en línea, entre otros); hasta el 28/06/2030 para los ya existentes. Afecta a clientes, y a Varios si su producto entra en esos servicios: revisar con Legal.
+- **Nota:** Obligaciones desde el 28/06/2025 para productos y servicios nuevos (comercio electrónico, banca en línea, entre otros); hasta el 28/06/2030 para los ya existentes. Afecta a clientes, y a Esclusa si su producto entra en esos servicios: revisar con Legal.
 
 <a id="nng-heuristicas"></a>
 ### NNG-HEURISTICAS
@@ -1342,7 +1342,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Tipo:** buena-practica · **Jurisdicción:** ES · **Versión o fecha:** versión de 27/11/2025 (primera)
 - **Consultada:** 2026-11-27 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** draft
 - **Especialistas relacionados:** —
-- **Nota:** Política interna, la primera de su tipo en el sector público según la nota de prensa de la AEPD (27/11/2025). Estructura: casos de uso, riesgos, gobernanza (responsable de la organización, responsables funcionales, de seguridad y de IA), políticas por tema y procedimientos. En soluciones externas, «la prohibición expresa de introducir información personal, confidencial o no publicada»; resultados «revisados y contrastados por personal competente». Leída la primera mitad del PDF literalmente. Base de la política de uso de IA de Varios (P19).
+- **Nota:** Política interna, la primera de su tipo en el sector público según la nota de prensa de la AEPD (27/11/2025). Estructura: casos de uso, riesgos, gobernanza (responsable de la organización, responsables funcionales, de seguridad y de IA), políticas por tema y procedimientos. En soluciones externas, «la prohibición expresa de introducir información personal, confidencial o no publicada»; resultados «revisados y contrastados por personal competente». Leída la primera mitad del PDF literalmente. Base de la política de uso de IA de Esclusa (P19).
 
 <a id="ce-alfabetizacion-qa"></a>
 ### CE-ALFABETIZACION-QA
@@ -1382,7 +1382,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Tipo:** buena-practica · **Jurisdicción:** — · **Versión o fecha:** 2001
 - **Consultada:** 2026-11-27 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
 - **Especialistas relacionados:** —
-- **Nota:** Cuatro valores con el formato «X over Y» y «while there is value in the items on the right, we value the items on the left more». Forma del manifiesto de Varios (I1).
+- **Nota:** Cuatro valores con el formato «X over Y» y «while there is value in the items on the right, we value the items on the left more». Forma del manifiesto de Esclusa (I1).
 
 <a id="mailchimp-voz"></a>
 ### MAILCHIMP-VOZ
@@ -1582,7 +1582,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Tipo:** buena-practica · **Jurisdicción:** — · **Versión o fecha:** consultado 27/11/2026
 - **Consultada:** 2026-11-27 · **Autoridad:** baja · **Vigencia:** vigente · **Estado:** draft
 - **Especialistas relacionados:** —
-- **Nota:** Neuroevolución clásica: evoluciona a la vez pesos y topología de una red neuronal. No aplica a Varios, que no entrena redes; se cita en D-030 para explicar por qué se evoluciona el texto y no el modelo.
+- **Nota:** Neuroevolución clásica: evoluciona a la vez pesos y topología de una red neuronal. No aplica a Esclusa, que no entrena redes; se cita en D-030 para explicar por qué se evoluciona el texto y no el modelo.
 
 <a id="langfuse-cloud"></a>
 ### LANGFUSE-CLOUD

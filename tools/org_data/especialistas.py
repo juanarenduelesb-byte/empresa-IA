@@ -1,4 +1,4 @@
-"""Catálogo de especialistas de Varios.
+"""Catálogo de especialistas de Esclusa.
 
 Cada especialista es una capacidad, no un agente permanente (D-002): se activa por encargo.
 'oficina' indica los puestos de la oficina de agentes que cubren hoy esa capacidad.
@@ -13,7 +13,7 @@ DEPARTAMENTOS = [
     ("ingenieria", "Ingeniería y tecnología", "Construye la plataforma, la IA y las integraciones."),
     ("seguridad-legal", "Seguridad, privacidad, legal y cumplimiento", "Que nada falle, se filtre ni incumpla."),
     ("administracion-finanzas", "Administración y finanzas", "Empresa, costes, proveedores y facturación."),
-    ("sectores", "Sectores", "Expertos en los sectores donde Varios quiere trabajar: vocabulario, normas, procesos y excepciones de cada uno."),
+    ("sectores", "Sectores", "Expertos en los sectores donde Esclusa quiere trabajar: vocabulario, normas, procesos y excepciones de cada uno."),
 ]
 
 # Rutas internas que casi todos consultan.
@@ -151,7 +151,7 @@ esp(id="prospeccion", nombre="Especialista en prospección", dep="comercial", of
 
 esp(id="marketing-contenido", nombre="Especialista en marketing y contenido", dep="comercial", oficina=["cont", "comj"],
     mision="Posicionamiento y contenido que prometen solo lo que se mide.",
-    responsabilidades=["Mensaje por nicho.", "Web, LinkedIn y demo grabada.", "Coherencia con la voz de Varios."],
+    responsabilidades=["Mensaje por nicho.", "Web, LinkedIn y demo grabada.", "Coherencia con la voz de Esclusa."],
     consulta=["docs/00-negocio.md", "site/negocio.html"],
     procesos=["P31"],
     herramientas=["Web estática site/", "Editor de textos"],
@@ -394,7 +394,7 @@ esp(id="sector-despachos", nombre="Experto en asesorías, gestorías y despachos
 
 esp(id="sector-financiero", nombre="Experto en servicios financieros no bancarios", dep="sectores", oficina=["fnz"],
     mision="Conocer las entidades financieras medianas que no son grandes bancos: empresas de servicios de inversión, gestoras, entidades de pago y plataformas de financiación, con DORA como obligación clave.",
-    responsabilidades=["Procesos documentales y de cumplimiento: alta y revisión de clientes, apoyo a la prevención de blanqueo, registro de proveedores TIC, reporting.", "Requisitos que DORA traslada a Varios como proveedor TIC."] + SECT_COMUN_RESP,
+    responsabilidades=["Procesos documentales y de cumplimiento: alta y revisión de clientes, apoyo a la prevención de blanqueo, registro de proveedores TIC, reporting.", "Requisitos que DORA traslada a Esclusa como proveedor TIC."] + SECT_COMUN_RESP,
     consulta=SECT_BASE + ["knowledge/seguridad-legal/"],
     procesos=["P02", "P32", "P33", "P27", "P24"],
     herramientas=["Normativa financiera", "Guías de la CNMV y del Banco de España"],
@@ -408,7 +408,7 @@ esp(id="sector-financiero", nombre="Experto en servicios financieros no bancario
     metodologias=["Antes de vender, preparar el paquete de proveedor TIC: registro de información, plan de salida, notificación de incidentes."],
     normativa=["DORA y sus normas técnicas, prevención del blanqueo de capitales, MiFID II, RGPD."],
     herramientas_tec=["Núcleos de gestión de clientes y de cumplimiento (cuáles, por validar)"],
-    procedimiento=["Confirmar si la entidad está en DORA.", "Revisar qué exigiría a Varios por contrato.", "Elegir procesos de apoyo documental, no decisiones de inversión ni de riesgo."],
+    procedimiento=["Confirmar si la entidad está en DORA.", "Revisar qué exigiría a Esclusa por contrato.", "Elegir procesos de apoyo documental, no decisiones de inversión ni de riesgo."],
     casos=["Candidatos sin validar: preparación de expedientes de conocimiento del cliente, revisión documental periódica, mantenimiento del registro de proveedores TIC."],
     criterio=["Ninguna decisión de inversión, crédito o riesgo la toma la IA.", "Sin plan de salida y registro de información, no hay contrato con una entidad DORA."],
     errores=["Subestimar lo que DORA exige al proveedor.", "Ofrecer a la gran banca: ciclos largos y equipos propios (hipótesis)."],
@@ -628,8 +628,8 @@ esp(id="legal-privacidad", nombre="Especialista legal y privacidad", dep="seguri
     limites=["No es asesoría jurídica."])
 
 esp(id="cumplimiento", nombre="Responsable de cumplimiento normativo", dep="seguridad-legal", oficina=["cump"],
-    mision="Convertir cada obligación (Reglamento de IA, RGPD, DORA, ENS, NIS2 y las del sector del cliente) en un control con su evidencia, y tener a Varios listo para una auditoría o un cuestionario de un cliente regulado.",
-    responsabilidades=["Inventario de sistemas de IA de Varios y de cada cliente, con su clasificación de riesgo orientativa.", "Registro de actividades de tratamiento de Varios (RGPD art. 30) y cuándo hace falta una evaluación de impacto (art. 35).", "Programa de alfabetización en IA (Reglamento de IA, art. 4) para Varios y como base de la oferta de formación.", "Matriz obligación → control → evidencia → responsable, por cliente y por norma.", "Respuesta a cuestionarios de proveedores de clientes regulados (DORA, ENS, NIS2) con evidencia, nunca con promesas."],
+    mision="Convertir cada obligación (Reglamento de IA, RGPD, DORA, ENS, NIS2 y las del sector del cliente) en un control con su evidencia, y tener a Esclusa listo para una auditoría o un cuestionario de un cliente regulado.",
+    responsabilidades=["Inventario de sistemas de IA de Esclusa y de cada cliente, con su clasificación de riesgo orientativa.", "Registro de actividades de tratamiento de Esclusa (RGPD art. 30) y cuándo hace falta una evaluación de impacto (art. 35).", "Programa de alfabetización en IA (Reglamento de IA, art. 4) para Esclusa y como base de la oferta de formación.", "Matriz obligación → control → evidencia → responsable, por cliente y por norma.", "Respuesta a cuestionarios de proveedores de clientes regulados (DORA, ENS, NIS2) con evidencia, nunca con promesas."],
     consulta=["knowledge/seguridad-legal/", "knowledge/sectores/README.md", "docs/fuentes/Marco_Integral_Legal_Ciberseguridad_IA_Espana_UE_2026-11-16.md", "governance/"],
     procesos=["P19", "P24", "P27", "P38"],
     herramientas=["Matriz de obligaciones", "Inventario de IA", "Registro de tratamientos"],
@@ -643,7 +643,7 @@ esp(id="cumplimiento", nombre="Responsable de cumplimiento normativo", dep="segu
     metodologias=["Matriz obligación → control → evidencia → responsable → fecha de revisión.", "ISO/IEC 42001 como marco de gestión de IA e ISO/IEC 27001 como marco de seguridad si un cliente los exige (ISO-42001, ISO-27001).", "Clasificación de riesgo por uso, no por tecnología."],
     normativa=["Reglamento de IA y ómnibus (UE-RIA-OMNIBUS), RGPD, DORA, ENS, NIS2 (NIS2-ES), accesibilidad (LEY-ACCESIBILIDAD-11-2023) según el cliente."],
     herramientas_tec=["Hoja de inventario y matriz hasta tener herramienta", "Repositorio como registro de evidencias"],
-    procedimiento=["Identificar la norma y el sujeto obligado (cliente o Varios).", "Escribir la obligación concreta con su artículo y fecha.", "Definir el control y quién lo ejecuta.", "Definir la evidencia y dónde se guarda.", "Revisar en fecha y ante cada cambio de alcance."],
+    procedimiento=["Identificar la norma y el sujeto obligado (cliente o Esclusa).", "Escribir la obligación concreta con su artículo y fecha.", "Definir el control y quién lo ejecuta.", "Definir la evidencia y dónde se guarda.", "Revisar en fecha y ante cada cambio de alcance."],
     casos=["Correduría que es proveedor de una aseguradora sujeta a DORA (hipótesis).", "Cliente que pide un cuestionario de seguridad de proveedor: responder con evidencias existentes y marcar lo que no tenemos."],
     criterio=["Obligación legal no es lo mismo que recomendación.", "Sin evidencia, el control no existe."],
     errores=["Prometer certificaciones que no se tienen.", "Tratar fechas anunciadas como vigentes."],
@@ -773,7 +773,7 @@ esp(id="contabilidad", nombre="Especialista en contabilidad y facturación", dep
     lagunas=["Forma jurídica y programa de facturación pendientes (08/01/2027)."])
 
 esp(id="direccion-financiera", nombre="Director financiero (CFO)", dep="administracion-finanzas", oficina=["cfo"],
-    mision="Que Varios sea viable y lo sepa con antelación: caja, margen por proyecto, precio con números detrás, presupuesto y financiación, con escenarios y sin optimismo.",
+    mision="Que Esclusa sea viable y lo sepa con antelación: caja, margen por proyecto, precio con números detrás, presupuesto y financiación, con escenarios y sin optimismo.",
     responsabilidades=["Previsión de tesorería a 13 semanas y a 12 meses, con escenarios.", "Margen por fase y por cliente, incluido el coste de las horas de los socios.", "Modelo de precio: coste, valor y riesgo del pago 50/50.", "Presupuesto anual y seguimiento mensual.", "Financiación: aportaciones de socios, préstamos participativos, subvenciones y ventajas de empresa emergente, con sus requisitos."],
     consulta=["docs/00-negocio.md", "docs/10-plan-12-semanas.md", "knowledge/administracion-finanzas/", "DECISIONS.md"],
     procesos=["P29", "P37"],
@@ -822,7 +822,7 @@ esp(id="plataforma-operaciones", nombre="Ingeniero de plataforma y operaciones (
 
 esp(id="diseno-experiencia", nombre="Diseñador de producto y experiencia (UX)", dep="ingenieria", oficina=["ux"],
     mision="Que una persona no técnica pueda revisar, aprobar y entender lo que hace el sistema sin ayuda: flujos, pantallas, textos y accesibilidad probados con usuarios.",
-    responsabilidades=["Flujos y pantallas del panel de revisión y aprobación (S10).", "Textos de la interfaz claros, en español de España.", "Pruebas de usabilidad con personas del perfil del cliente.", "Accesibilidad según WCAG 2.2 nivel AA.", "Sistema de diseño coherente con la marca de Varios."],
+    responsabilidades=["Flujos y pantallas del panel de revisión y aprobación (S10).", "Textos de la interfaz claros, en español de España.", "Pruebas de usabilidad con personas del perfil del cliente.", "Accesibilidad según WCAG 2.2 nivel AA.", "Sistema de diseño coherente con la marca de Esclusa."],
     consulta=["docs/10-plan-12-semanas.md", "processes/referencia-seguros-apertura-siniestros/README.md", "site/"],
     procesos=["P10", "P37"],
     herramientas=["Prototipos navegables", "Guion de prueba de usabilidad", "Validador de accesibilidad"],

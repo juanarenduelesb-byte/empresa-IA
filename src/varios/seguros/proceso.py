@@ -15,7 +15,7 @@ from dataclasses import dataclass, replace
 
 from sqlalchemy import Engine, select
 
-from varios.ceo.decision import Modelo
+from varios.ceo.decision import Modelo, Senales
 from varios.ceo.servicio import clasificar
 from varios.db.ejecutor import Ejecutor, Paso, Trabajo
 from varios.db.modelos import Documento, Plan, Solicitud, Tarea
@@ -27,7 +27,7 @@ from varios.procesos.reglas import AprobacionInvalida, Identidad, TransicionInva
 from varios.procesos.reintentos import Agotado, ErrorClasificado
 
 from . import extraccion
-from .expediente import Expediente
+from .expediente import MOTIVO_SALUD, Expediente
 
 
 def mensaje_de(repo: Repositorio, solicitud_id: uuid.UUID) -> Documento:
@@ -103,9 +103,18 @@ class ProcesoSiniestro:
     def extraer(self, t: Trabajo) -> None:
         doc = mensaje_de(t.repo, t.encargo.id)
         x = t.usar("modelo.extraer_hechos", {"texto": _texto(doc)})
+        valores, desconocidos, notas = x["valores"], list(x["desconocidos"]), list(x["notas"])
+        if valores["danos_personales"] is not False and valores["poliza_numero"] is not None and \
+                valores["poliza_numero"] not in {p.numero for p in t.repo.polizas()}:
+            # Q8: con heridos, o sin saberlo, solo se guarda un número que sea de la cartera: es el único texto del
+            # mensaje que queda, y la extracción no se puede cambiar.
+            valores["poliza_numero"] = None
+            desconocidos.append("poliza_numero")
+            notas.append("poliza_numero: no está en la cartera y con daños personales no se guarda")
         p = self.adaptador.proveedor
-        t.repo.guardar_extraccion(doc, t.tarea.id, x["valores"], x["desconocidos"], x["notas"],
-                                  f"{p.nombre}/{p.modelo}")
+        t.repo.guardar_extraccion(doc, t.tarea.id, valores, desconocidos, notas, f"{p.nombre}/{p.modelo}")
+        if valores["danos_personales"]:  # aquí y no en `reglas` (Q8): si el plan se para entre medias, ya está borrado
+            t.repo.borrar_contenido(doc.id, MOTIVO_SALUD)
 
     def reglas(self, t: Trabajo) -> None:
         Expediente(t.repo).proponer(t.encargo.id)
@@ -117,6 +126,15 @@ class ProcesoSiniestro:
 
     def registrar(self, t: Trabajo) -> None:
         Expediente(t.repo).completar_libro(t.encargo.id)
+
+
+class CeoSinSenales:
+    """SIMULADO: un modelo que no ve nada que señalar. Deciden los detectores y las reglas fijas del CEO."""
+
+    nombre = "simulado/sin-senales"
+
+    def senales(self, encargo) -> Senales:
+        return Senales()
 
 
 # --- una vuelta entera ----------------------------------------------------------------------------------
@@ -132,24 +150,42 @@ def pendientes_de_entrar(repo: Repositorio) -> list[uuid.UUID]:
     return list(repo.sesion.scalars(q))
 
 
+class SinPlan(RuntimeError):
+    """El CEO dijo CONTINUAR y el plan no se pudo crear. No es del mensaje: lo tiene que ver quien lleva el programa."""
+
+
 def entrar(engine: Engine, quien: Identidad, solicitud_id: uuid.UUID, modelo: Modelo) -> None:
     """El CEO clasifica el siniestro (Q0) y, si dice CONTINUAR, se crea su plan. Repetirlo sigue donde se quedó."""
     with sesion_de_cliente(engine, quien.tenant) as s:
         estado = Repositorio(s, quien).solicitud(solicitud_id).estado
     if estado != "PLANIFICADO" and clasificar(engine, quien, solicitud_id, modelo).decision != "CONTINUAR":
         return
-    with sesion_de_cliente(engine, quien.tenant) as s:
-        Repositorio(s, quien).crear_plan(solicitud_id)
+    try:
+        with sesion_de_cliente(engine, quien.tenant) as s:
+            Repositorio(s, quien).crear_plan(solicitud_id)
+    except TransicionInvalida:
+        raise  # hay una parada, o la definición cambió
+    except Exception as e:
+        raise SinPlan(f"No se pudo crear el plan: {type(e).__name__}") from e
 
 
 def vuelta(engine: Engine, quien: Identidad, proceso: ProcesoSiniestro, modelo: Modelo, **opciones) -> int:
-    """Hace todo lo que se puede hacer ahora sin una persona, para un cliente. Devuelve cuántas tareas hizo."""
+    """Hace todo lo que se puede hacer ahora sin una persona, para un cliente. Devuelve cuántas tareas hizo.
+
+    Si un plan no se puede crear, hace lo demás y lanza `SinPlan` al final: nada lo apunta en la base, y callado se
+    repetiría en cada vuelta sin que nadie lo viera."""
+    sin_plan: SinPlan | None = None
     with sesion_de_cliente(engine, quien.tenant) as s:
         repo = Repositorio(s, quien)
         nuevos = [] if repo.parada_activa() is not None else pendientes_de_entrar(repo)
     for sid in nuevos:
         try:
             entrar(engine, quien, sid, modelo)
-        except (TransicionInvalida, ErrorClasificado, Agotado, TiempoAgotado):
-            continue  # otra vuelta se adelantó, o el modelo falló y queda en la auditoría: se repite en la siguiente
-    return Ejecutor(engine, quien, proceso.pasos(), proceso.implementaciones, **opciones).todas()
+        except SinPlan as e:
+            sin_plan = sin_plan or e
+        except Exception:  # noqa: BLE001 - uno malo no para a los demás (Q8). `clasificar` ya ha dejado escrito el fallo
+            continue  # y al tercero lo pasa a una persona; si otra vuelta se adelantó, no hay nada que apuntar
+    hechas = Ejecutor(engine, quien, proceso.pasos(), proceso.implementaciones, **opciones).todas()
+    if sin_plan is not None:
+        raise sin_plan
+    return hechas

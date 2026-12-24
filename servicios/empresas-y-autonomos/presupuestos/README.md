@@ -2,7 +2,7 @@
 
 Programa para oficios y autónomos. Familia: [Empresas y autónomos](../README.md).
 
-- **Estado:** en construcción desde el 22/12/2026 como perfil `autonomo` del programa de centros (D-057, propuesta). Qué está hecho: [TERMINADO](../TERMINADO.md). Norma: [normativa.md](normativa.md).
+- **Estado:** en construcción desde el 22/12/2026 como perfil `autonomo` del programa de centros (D-057, propuesta). Qué está hecho: [TERMINADO](../TERMINADO.md). Cómo probarlo: [GUIA.md](GUIA.md). Norma: [normativa.md](normativa.md). Recorrido y fallos: [AUDITORIA.md](AUDITORIA.md).
 - **Referencia del mercado:** el competidor analizado lo vende a 350 € + IVA, pago único (03/12/2026). **Nuestro precio lo fija Álvaro** en `negocio/finanzas/precios/`; esta cifra es solo orientación.
 - **Prioridad:** 1 (1 = primero).
 - **Datos sensibles:** Baja (no factura).

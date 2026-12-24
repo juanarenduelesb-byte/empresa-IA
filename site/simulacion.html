@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Varios · Simulación del cerebro</title>
+<title>Esclusa · Simulación del cerebro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
@@ -179,13 +179,13 @@ var TYPE={ia:'IA',re:'Reglas',pe:'Persona'};
 
 var S=[
 { id:'a', tag:'Seguros · riesgo medio', name:'Correduría: siniestros por correo', short:'Abrir y clasificar los partes que llegan por correo.',
-  entrada:{canal:'Correo al buzón de Varios',de:'Responsable de siniestros · Correduría Ejemplo',asunto:'Nos ahogamos con los partes',
+  entrada:{canal:'Correo al buzón de Esclusa',de:'Responsable de siniestros · Correduría Ejemplo',asunto:'Nos ahogamos con los partes',
     texto:'Recibimos unos 600 partes al mes por correo. Dos personas los leen, buscan la póliza y abren el expediente a mano. Tardamos de media dos días en abrirlos y a veces se escapan datos. ¿Podéis ayudarnos?',adj:['parte_ejemplo.pdf','fotos_daños.zip']},
   entender:[['Intención','Automatizar un proceso que ya existe'],['Objetivo','Abrir antes los expedientes y con menos errores'],['Sector','Seguros · correduría'],['Proceso','Apertura y triaje de siniestros'],['Resultado esperado','Expediente abierto con una ficha revisada']],
   aclarar:[['¿Dónde se abren hoy los expedientes?','En nuestro gestor de siniestros. Tiene API.'],['¿Quién decide si se abre o se rechaza?','El tramitador.'],['¿Llegan datos de salud?','Sí, en los partes con lesiones.']],
   clasif:{rows:[['Complejidad','Media: texto libre y documentos variados',2],['Impacto','Medio: afecta a asegurados, sin pagos',2],['Datos','Personales; de salud en lesiones',3],['Volumen','Alto y repetitivo: bueno para automatizar',1]],
     riesgo:'Medio',nivel:2,dec:['CONTINUAR','good','con aprobación humana en la escritura'],ria:'Según el Reglamento Europeo de IA, abrir siniestros no es tarificar ni seleccionar riesgos de vida o salud, así que en principio no es alto riesgo (orientativo). Por RGPD, los datos de salud exigen una evaluación de impacto.'},
-  conoc:{ok:[['Método Varios','Cómo hacemos un piloto'],['Sector seguros','Tipos de siniestro y vocabulario'],['Cliente: Correduría Ejemplo','Solo su espacio'],['Plantillas','Ficha de siniestro y AS-IS']],no:[['Otros clientes','Bloqueado por identidad'],['Fichas en borrador','No aprobadas, no se usan']]},
+  conoc:{ok:[['Método Esclusa','Cómo hacemos un piloto'],['Sector seguros','Tipos de siniestro y vocabulario'],['Cliente: Correduría Ejemplo','Solo su espacio'],['Plantillas','Ficha de siniestro y AS-IS']],no:[['Otros clientes','Bloqueado por identidad'],['Fichas en borrador','No aprobadas, no se usan']]},
   plan:[{id:'T1',t:'Leer el correo y los adjuntos',ty:'ia',d:[]},{id:'T2',t:'Extraer póliza, fecha, daño y asegurado',ty:'ia',d:['T1']},
     {id:'T3',t:'Comprobar póliza en vigor y cobertura',ty:'re',d:['T2']},{id:'T4',t:'Detectar lesiones y desviarlas a mano',ty:'re',d:['T2']},
     {id:'T5',t:'Revisión del tramitador',ty:'pe',d:['T3','T4']},{id:'T6',t:'Abrir el expediente en su gestor',ty:'re',d:['T5']}],
@@ -219,7 +219,7 @@ var S=[
   aclarar:[['¿Cómo llegan los movimientos del banco?','Exportamos un fichero de cada banco.'],['¿El sistema hará pagos o asientos?','No queremos que pague nada.'],['¿Quién valida los dudosos?','Un contable del equipo.']],
   clasif:{rows:[['Complejidad','Media: facturas de formatos distintos',2],['Impacto','Alto si se tocara dinero; aquí solo se propone',3],['Datos','Personales de autónomos y datos económicos',2],['Precisión','Las cifras tienen que ser exactas',3]],
     riesgo:'Alto en dinero, medio en lectura',nivel:3,dec:['CONTINUAR','good','sin herramientas de pago ni de contabilidad'],ria:'No es un uso de alto riesgo del Reglamento Europeo de IA (orientativo). El riesgo es de negocio: un cuadre mal hecho llega a la contabilidad del cliente. Por eso las cuentas no las hace la IA.'},
-  conoc:{ok:[['Método Varios','Cómo hacemos un piloto'],['Finanzas','Reglas de conciliación'],['Cliente: Gestoría Ejemplo','Solo su espacio'],['Plantillas','Informe de descuadres']],no:[['Otros clientes','Bloqueado por identidad'],['Credenciales bancarias','Nunca entran en el sistema']]},
+  conoc:{ok:[['Método Esclusa','Cómo hacemos un piloto'],['Finanzas','Reglas de conciliación'],['Cliente: Gestoría Ejemplo','Solo su espacio'],['Plantillas','Informe de descuadres']],no:[['Otros clientes','Bloqueado por identidad'],['Credenciales bancarias','Nunca entran en el sistema']]},
   plan:[{id:'T1',t:'Leer las facturas (PDF e imagen)',ty:'ia',d:[]},{id:'T2',t:'Importar el extracto del banco',ty:'re',d:[]},
     {id:'T3',t:'Cuadre exacto por importe, fecha y NIF',ty:'re',d:['T1','T2']},{id:'T4',t:'Proponer pareja para los dudosos',ty:'ia',d:['T3']},
     {id:'T5',t:'Revisión del contable',ty:'pe',d:['T4']},{id:'T6',t:'Informe de descuadres',ty:'re',d:['T5']}],
@@ -253,7 +253,7 @@ var S=[
   aclarar:[['¿El resumen influye en el diagnóstico?','No, solo prepara la consulta. Decide el médico.'],['¿Hay evaluación de impacto de protección de datos para esto?','No, todavía no.'],['¿Dónde están los historiales?','En el programa de la clínica.']],
   clasif:{rows:[['Complejidad','Alta: lenguaje médico',3],['Impacto','Alto: afecta a pacientes',3],['Datos','De salud: categoría especial del RGPD',3],['Errores','Un resumen que omite algo puede influir en la consulta',3]],
     riesgo:'Alto',nivel:3,dec:['ESCALAR','wine','y seguir solo con datos inventados'],ria:'Los datos de salud son categoría especial (artículo 9 del RGPD) y exigen base legal y evaluación de impacto. Si el sistema llegara a influir en decisiones clínicas, habría que estudiar si es producto sanitario. Orientativo: necesita revisión legal.'},
-  conoc:{ok:[['Método Varios','Cómo hacemos un piloto'],['Sector salud','Vocabulario y normas'],['Cliente: Clínica Ejemplo','Solo documentos de ejemplo anonimizados']],no:[['Historiales reales','Bloqueados hasta evaluación de impacto aprobada'],['Otros clientes','Bloqueado por identidad']]},
+  conoc:{ok:[['Método Esclusa','Cómo hacemos un piloto'],['Sector salud','Vocabulario y normas'],['Cliente: Clínica Ejemplo','Solo documentos de ejemplo anonimizados']],no:[['Historiales reales','Bloqueados hasta evaluación de impacto aprobada'],['Otros clientes','Bloqueado por identidad']]},
   plan:[{id:'T0',t:'Evaluación de impacto y base legal',ty:'pe',d:[]},{id:'T1',t:'Generar historiales inventados',ty:'re',d:[]},
     {id:'T2',t:'Resumir los historiales inventados',ty:'ia',d:['T1']},{id:'T3',t:'Revisión de un médico',ty:'pe',d:['T2']},
     {id:'T4',t:'Informe de viabilidad',ty:'re',d:['T3']},{id:'T5',t:'Procesar historiales reales',ty:'re',d:['T0','T4'],blocked:true}],

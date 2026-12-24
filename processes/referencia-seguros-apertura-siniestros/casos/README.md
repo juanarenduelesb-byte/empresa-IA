@@ -10,7 +10,7 @@
 
 ## Cómo se usa
 - `src/varios/seguros/apertura.py` aplica con código fijo el [catálogo de excepciones](../../../knowledge/sectores/seguros/excepciones.md). Plazos, listas y umbrales salen de [`dominio.json`](../../../knowledge/sectores/seguros/dominio.json).
-- El ramo lo da la póliza de la cartera, no el mensaje. Las incoherencias que se pueden comprobar con código (ocurrencia posterior a la recepción, conocimiento anterior a la ocurrencia, ramo del mensaje distinto del de la póliza) saltan como EX-09 aunque la IA no las vea.
+- El ramo lo da la póliza de la cartera, no el mensaje. Las incoherencias que se pueden comprobar con código (ocurrencia posterior a la recepción, conocimiento anterior a la ocurrencia o posterior a la recepción, ramo del mensaje distinto del de la póliza) saltan como EX-09 aunque la IA no las vea.
 - `tests/test_casos_siniestros.py` comprueba:
   - que los 20 casos cumplen el esquema;
   - que cada excepción EX-01 a EX-15 tiene al menos un caso;
@@ -18,7 +18,7 @@
   - que las reglas dan exactamente lo esperado;
   - que el plazo se lee del dominio, no del código;
   - que las incoherencias comprobables y el ramo de la póliza no dependen de la IA.
-- `python -m varios.seguros.medicion` mide campo por campo cuánto se parecen los hechos que saca un modelo a los de `hechos` (Q3). Sin clave usa el modelo simulado, que devuelve lo anotado: su 20 de 20 no mide nada. Con `--claude MODELO` la IA lee `mensaje` de verdad. Esa será la parte del examen de 50 casos que mide la extracción.
+- `python -m varios.seguros.medicion` mide campo por campo cuánto se parecen los hechos que saca un modelo a los de `hechos` (Q3). Sin clave usa el modelo simulado, que devuelve lo anotado: su 20 de 20 no mide nada. Con `--claude` la IA lee `mensaje` de verdad, con un tope de gasto: [guía de dos minutos](GUIA-MEDIR.md). Esa será la parte del examen de 50 casos que mide la extracción.
 
 ## Cobertura
 | Acción esperada | Casos |

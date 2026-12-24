@@ -57,7 +57,7 @@ import json
 import sqlite3
 from datetime import date, datetime, timedelta
 
-from . import caja, facturacion, obras, verifactu
+from . import caja, facturacion, limite_efectivo, obras, verifactu
 from . import presupuesto_obra as po
 from .consentimientos import AVISO_BORRADOR, huella
 from .db import transaccion
@@ -323,11 +323,17 @@ def calcular(conn: sqlite3.Connection, obra_id: int, hasta: str | date | None = 
     anterior_cent = sum(ln["anterior_cent"] for ln in lineas)
     base = origen_cent - anterior_cent
     v = _vigentes(conn, obra_id)
-    hasta = _fecha(hasta or hoy, "hasta la que se certifica")
     if v:
         desde = date.fromisoformat(v[-1]["periodo_hasta"]) + timedelta(days=1)
     else:
         desde = date.fromisoformat(o["inicio"]) if o["inicio"] else date.fromisoformat(a["decidido_en"][:10])
+    # Una obra terminada se factura hasta que terminó: el documento dice cuándo se hicieron las obras (RD 1619/2012,
+    # art. 6.1.i). Si la anterior ya pasó de ese día (el fin se apuntó después), ese tope no puede aplicarse.
+    fin = date.fromisoformat(o["fin_real"]) if o["fin_real"] and o["fin_real"] >= desde.isoformat() else None
+    hasta = _fecha(hasta or min(hoy, fin or hoy), "hasta la que se certifica")
+    if fin and hasta > fin:
+        errores.append(f"La obra terminó el {_dia(fin.isoformat())}: se certifica hasta ese día. Si siguió después,"
+                       " cambia antes el fin real en la obra.")
     if hasta < desde:
         errores.append(f"El periodo empieza el {_dia(desde.isoformat())}"
                        + (f" (la certificación anterior llega al {_dia(v[-1]['periodo_hasta'])})" if v else "")
@@ -522,6 +528,9 @@ def rectificar(conn: sqlite3.Connection, certificacion_id: int, motivo: str, per
     """Anula la última certificación vigente de la obra con una rectificativa total de su factura (las mismas líneas
     y cuota en negativo, mismo tipo). Sus cantidades vuelven a estar por certificar. Devuelve el id de la
     rectificativa."""
+    if momento and fecha and _fecha(fecha, "de la rectificativa") > momento.date():
+        # La numeración va por fecha: una rectificativa de mañana dejaría la serie parada hasta entonces.
+        raise DatoNoValido("La fecha de la rectificativa no puede ser futura.")
     momento = momento or datetime.now()
     motivo = facturacion._limpio(motivo)
     if len(motivo) < 5:
@@ -618,6 +627,14 @@ def pendiente(conn: sqlite3.Connection, factura_id: int) -> int:
     return 0 if f["rect"] else f["total_cent"] - cobrado(conn, factura_id)
 
 
+def operacion(conn: sqlite3.Connection, c: sqlite3.Row) -> int:
+    """Lo que vale la obra para el límite del efectivo (Ley 7/2012, art. 7.Uno.2: los pagos fraccionados se suman): lo
+    aceptado con el IVA de esta factura o, si ya es más, la suma de las facturas vigentes."""
+    a = po.aceptado(conn, c["obra_id"])
+    base = a["aceptado_base_cent"] if a else 0
+    return max(base + po.cuota(base, c["tipo_iva_bp"]), sum(x["total_cent"] for x in _vigentes(conn, c["obra_id"])))
+
+
 def aviso_cobro(tipo_iva_bp: int, forma: str) -> str | None:
     """El aviso del art. 91.Uno.2.10.º a) si la factura va al 10 % y la forma no es de las que nombra."""
     if tipo_iva_bp != po.REDUCIDO or forma in FORMAS_DEL_10:
@@ -653,6 +670,7 @@ def cobrar(conn: sqlite3.Connection, certificacion_id: int, persona_id: int, pag
             raise DatoNoValido(f"La factura {f['codigo']} ya está cobrada.")
         if sum(p.importe_cent for p in pagos) > falta:
             raise DatoNoValido(f"De la factura {f['codigo']} faltan {po._eur(falta)}: no se cobra más.")
+        limite_efectivo.comprobar(pagos, operacion(conn, c), "La obra entera")
         fuera = [p for p in pagos if aviso_cobro(f["tipo_iva_bp"], p.forma)]
         if fuera and not aviso_aceptado:
             raise DatoNoValido(aviso_cobro(f["tipo_iva_bp"], fuera[0].forma))
@@ -687,7 +705,7 @@ def ver(conn: sqlite3.Connection, obra_id: int, hoy: date | None = None) -> dict
     todas = [_resumen(conn, c) for c in conn.execute(
         "SELECT * FROM obra_certificacion WHERE obra_id = ? ORDER BY numero DESC", (obra_id,))]
     puede, motivo = puede_certificar(conn, obra_id)
-    siguiente = calcular(conn, obra_id, hoy, None, hoy) if po.aceptado(conn, obra_id) else None
+    siguiente = calcular(conn, obra_id, None, None, hoy) if po.aceptado(conn, obra_id) else None
     vig = [c for c in todas if not c["anulada"]]
     isp = _isp_aplica(conn, obra_id)
     return {"obra": {"id": o["id"], "numero": o["numero"], "nombre": o["nombre"], "estado": o["estado"],
@@ -745,7 +763,11 @@ def documento(conn: sqlite3.Connection, certificacion_id: int) -> dict:
             "documento": c["documento"], "documento_sha256": c["documento_sha256"],
             "integra": verificar(conn, c["id"]), "norma_iva": NORMA_IVA, "norma_factura": NORMA_FACTURA,
             "es_ultima": bool((v := _vigentes(conn, c["obra_id"])) and v[-1]["id"] == c["id"]),
-            "formas": FORMAS, "formas_del_10": list(FORMAS_DEL_10), "mencion_isp": MENCION_ISP, "norma_isp": NORMA_ISP}
+            # Ley 7/2012, art. 7.Uno: si la obra llega a 1.000 €, el efectivo ni se ofrece.
+            "formas": {k: t for k, t in FORMAS.items()
+                       if k != "efectivo" or not limite_efectivo.pasa(operacion(conn, c))},
+            "nombres_formas": FORMAS, "formas_del_10": list(FORMAS_DEL_10), "mencion_isp": MENCION_ISP,
+            "norma_isp": NORMA_ISP}
 
 
 def _nombre(conn: sqlite3.Connection, persona_id: int) -> str:

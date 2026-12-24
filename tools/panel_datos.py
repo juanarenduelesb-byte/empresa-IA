@@ -1,4 +1,4 @@
-"""Datos del panel de control de Varios (sin IA, solo lectura del repositorio).
+"""Datos del panel de control de Esclusa (empresa-IA) (sin IA, solo lectura del repositorio).
 
 Uso: python3 tools/panel_datos.py SALIDA.json [--agentes CARPETA_DE_LA_RAMA] [--calendario CALENDARIO.json]
 
@@ -269,7 +269,7 @@ def arbol(raiz: Path) -> list[dict]:
         "tools": "Herramientas",
         "archive": "Versiones antiguas y originales",
         "claude": "Instrucciones de Claude",
-        "web": "Web pública de Varios",
+        "web": "Web para clientes de Esclusa (borrador)",
         "negocio": "Negocio",
     }
     return [

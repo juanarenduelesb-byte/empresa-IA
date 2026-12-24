@@ -28,7 +28,7 @@
 - Titular por proceso y una sola llamada a la acción («Pedir un diagnóstico»): solo en la maqueta.
 - La garantía 50/50 ligada a una métrica firmada, explicada para el cliente: en `site/` aparece como modelo de negocio, no como promesa.
 - Caso de referencia etiquetado como inventado: está en la maqueta y en `precedents/`, no en `site/`.
-- Páginas legales (aviso legal, privacidad, cookies): dependen de la marca (M-002) y de la forma jurídica (M-003).
+- Páginas legales (aviso legal, privacidad, cookies): dependen del titular de la marca (M-002; el nombre es Esclusa, D-059) y de la forma jurídica (M-003).
 - Contacto: formulario mínimo, inactivo hasta que haya privacidad revisada.
 
 ## Arreglado al hacer el inventario

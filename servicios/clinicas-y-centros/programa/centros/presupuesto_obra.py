@@ -30,6 +30,14 @@ que no cambia una vez presentado, y aceptación con firma en la tablet).
   aceptar **por capítulos**. El documento de aceptación lleva la huella del presupuesto, qué capítulos acepta y cuáles
   no, y el importe aceptado. La obra pasa a «aceptada». Lo que no se acepta no se hace (ni se certificará, R3).
 
+- **Desistir** (repaso del 22/12/2026; RDLeg 1/2007, leído en el BOE). Una reforma se firma muchas veces en casa del
+  cliente: es un contrato «fuera del establecimiento» (art. 92.2.a) y, si es un consumidor (también una comunidad),
+  tiene catorce días para echarse atrás, o treinta si la visita no la pidió (art. 102.1). Al presentar se dice quién
+  contrata y dónde firma; entonces el documento lleva la información y el formulario del anexo I, y al firmar
+  se pregunta si quiere que se empiece antes (art. 99.3). No se aplica a «la transformación sustancial de edificios
+  existentes» (art. 93.f): si la obra lo es lo dice la empresa, no el programa. Un presupuesto sin ese dato (los de
+  antes, o por la API) sale como siempre.
+
 No hecho y dicho: presupuestos de ampliación o reformados de una obra ya aceptada, mover líneas de un capítulo a otro
 de golpe, BC3 (RE15, formato no leído) y retenciones de garantía (sin fuente).
 """
@@ -41,7 +49,7 @@ import sqlite3
 from datetime import date, datetime, timedelta
 
 from . import banco_precios, obras
-from .consentimientos import AVISO_BORRADOR, huella, leer_firma
+from .consentimientos import AVISO_BORRADOR, entre, huella, leer_firma
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 
@@ -54,6 +62,16 @@ MAX_MIL = 1_000_000_000  # 1.000.000 de unidades, en milésimas
 MAX_CAPITULOS, MAX_LINEAS, MAX_MEDICIONES = 99, 999, 200
 ESTADOS = {"presentado": "Presentado", "aceptado": "Aceptado", "rechazado": "Rechazado", "sustituido": "Sustituido"}
 PARTES = banco_precios.PARTES
+# Quién contrata y dónde firma (RDLeg 1/2007). Consumidor es también una comunidad de propietarios (art. 3.1).
+CONTRATOS = {
+    "fuera": "Un consumidor o una comunidad, y firma en su casa o fuera de nuestro local",
+    "local": "Un consumidor o una comunidad, y firma en nuestro local",
+    "visita": "Un consumidor al que visitamos sin que lo pidiera",
+    "urgente": "Un consumidor que pidió la visita para una reparación o un mantenimiento urgente",
+    "sustancial": "Un consumidor, y la obra transforma de forma sustancial el edificio (art. 93.f)",
+    "empresa": "Una empresa o un profesional",
+}
+DESISTIMIENTO = {"fuera": 14, "visita": 30}  # días naturales: RDLeg 1/2007, arts. 102.1 y 104.a
 
 
 # --- Cifras ---------------------------------------------------------------------------------------------------------
@@ -500,6 +518,33 @@ def _medicion_texto(m: dict) -> str:
     return f"      {quien}{' × '.join(factores)} ({' × '.join(nombres)}) = {num(m['parcial_mil'])}"
 
 
+def _desistimiento(conn: sqlite3.Connection, p: dict) -> str | None:
+    """La información y el formulario del anexo I del RDLeg 1/2007, con el texto de Presupuestos (B1), o nada."""
+    if p["contrato"] not in (*DESISTIMIENTO, "urgente"):
+        return None
+    from .presupuestos import texto_desistimiento  # usa este módulo: se importa aquí para no hacer un ciclo
+    correo = conn.execute("SELECT remitente FROM correo_config").fetchone()
+    telefono = conn.execute("SELECT telefono FROM centro").fetchone()["telefono"]
+    return "\n".join(texto_desistimiento({
+        "contrato": p["contrato"], "titulo": p["obra_nombre"], "numero": p["numero"],
+        "emisor": {"nombre": p["empresa_nombre"], "direccion": p["empresa_domicilio"],
+                   "telefono": (telefono or "").strip() or None, "correo": correo["remitente"] if correo else None}}))
+
+
+def fin_desistimiento(p: sqlite3.Row | dict, celebrado: date) -> date | None:
+    """Último día para desistir si el contrato se celebra ese día (arts. 102.1 y 104.a), o None si no hay plazo."""
+    dias = DESISTIMIENTO.get(dict(p).get("contrato"))
+    return celebrado + timedelta(days=dias) if dias else None
+
+
+def esperar_hasta(conn: sqlite3.Connection, obra_id: int) -> str | None:
+    """Hasta qué día conviene no empezar: el cliente puede desistir y al firmar no pidió que se empezara antes (art.
+    99.3). Si se empieza sin esa petición y desiste, no paga lo hecho (art. 108.5.a.2.º)."""
+    a = aceptado(conn, obra_id)
+    fin = fin_desistimiento(a, date.fromisoformat(a["decidido_en"][:10])) if a else None
+    return fin.isoformat() if fin and not a["empezar_antes"] else None
+
+
 def componer_presupuesto(p: dict, capitulos: list[dict], presentado_por: str) -> str:
     """El presupuesto exacto que se entrega al cliente. Cambiar una coma cambia la huella."""
     texto = [
@@ -548,24 +593,32 @@ def componer_presupuesto(p: dict, capitulos: list[dict], presentado_por: str) ->
         "",
         "Aceptación del cliente (fecha y firma): ____________________",
     ]
+    if p.get("desistimiento"):
+        texto += ["", p["desistimiento"]]
     return "\n".join(texto)
 
 
 def presentar(conn: sqlite3.Connection, obra_id: int, persona_id: int, tipo_iva_bp: int,
-              validez_dias: int = VALIDEZ_DIAS, motivo_iva: str | None = None, momento: datetime | None = None) -> int:
-    """Presenta el presupuesto con el borrador entero. Si había otro presentado, queda sustituido. Todo o nada."""
+              validez_dias: int = VALIDEZ_DIAS, motivo_iva: str | None = None, momento: datetime | None = None,
+              contrato: str | None = None) -> int:
+    """Presenta el presupuesto con el borrador entero. Si había otro presentado, queda sustituido. Todo o nada.
+    `contrato`: quién contrata y dónde firma (`CONTRATOS`); la pantalla lo pide siempre."""
     momento = momento or datetime.now()
     with transaccion(conn):
-        return _presentar(conn, obra_id, persona_id, tipo_iva_bp, validez_dias, motivo_iva, momento)
+        return _presentar(conn, obra_id, persona_id, tipo_iva_bp, validez_dias, motivo_iva, momento, contrato)
 
 
-def _presentar(conn, obra_id, persona_id, tipo_iva_bp, validez_dias, motivo_iva, momento) -> int:
+def _presentar(conn, obra_id, persona_id, tipo_iva_bp, validez_dias, motivo_iva, momento, contrato=None) -> int:
     o = _editable(conn, obra_id)
     if isinstance(validez_dias, bool) or not isinstance(validez_dias, int) or not 1 <= validez_dias <= MAX_VALIDEZ:
         raise DatoNoValido(f"La validez va de 1 a {MAX_VALIDEZ} días.")
     if tipo_iva_bp not in TIPOS_IVA:
         raise DatoNoValido("El IVA del presupuesto es del 10 % o del 21 % (Ley 37/1992, arts. 91.Uno.2.10.º y"
                            " 90.Uno).")
+    if contrato is not None and contrato not in CONTRATOS:
+        raise DatoNoValido("Di quién contrata y dónde firma: decide si puede desistir (RDLeg 1/2007, art. 102.1).")
+    if contrato not in (None, "empresa") and o["tipo"] == "otra_constructora":
+        raise DatoNoValido("Una obra para otra constructora la contrata una empresa.")
     b = borrador(conn, obra_id)
     caps = [c for c in b["capitulos"] if c["lineas"]]
     lineas = [ln for c in caps for ln in c["lineas"]]
@@ -605,6 +658,9 @@ def _presentar(conn, obra_id, persona_id, tipo_iva_bp, validez_dias, motivo_iva,
          "base_cent": base, "tipo_iva_bp": tipo_iva_bp, "cuota_cent": iva, "total_cent": base + iva,
          "iva_propuesto_bp": propuesta["propuesto_bp"], "iva_motivo": motivo, "validez_dias": validez_dias,
          "presentado_en": cuando, "valido_hasta": (hoy + timedelta(days=validez_dias)).isoformat()}
+    if contrato is not None:  # sin decirlo, el presupuesto se guarda y sale como los de antes
+        p["contrato"] = contrato
+        p["desistimiento"] = _desistimiento(conn, p)
     # Lo que se guarda y lo que dice el documento sale de lo mismo, con la numeración de la copia.
     copia = [{"numero": n, "nombre": c["nombre"], "base_cent": c["base_cent"],
               "lineas": [{"numero": k, "partida_id": ln["partida_id"], "codigo": ln["codigo"],
@@ -697,11 +753,21 @@ def componer_aceptacion(p: dict, capitulos: list[dict], aceptados: set[int], fir
         f"Acepta: {quien}, el {_dia(aceptado_en)} a las {aceptado_en[11:19]}.",
         "Con esta firma da su conformidad para empezar la obra de lo que acepta, a los precios del presupuesto.",
     ]
+    fin = fin_desistimiento(p, date.fromisoformat(aceptado_en[:10]))
+    if fin and p["empezar_antes"]:
+        texto += ["", "Pide expresamente que la obra empiece antes de que acabe el plazo para desistir"
+                  f" ({_dia(fin.isoformat())}). Sabe que, cuando esté completamente hecha, habrá perdido su derecho de"
+                  " desistimiento, y que si desiste antes pagará la parte ya hecha (Real Decreto Legislativo 1/2007,"
+                  " arts. 99.3, 103.a y 108)."]
+    elif fin:
+        texto += ["", "No pide que la obra empiece antes de que acabe el plazo para desistir"
+                  f" ({_dia(fin.isoformat())}): se empieza después."]
     return "\n".join(texto)
 
 
 def aceptar(conn: sqlite3.Connection, presupuesto_id: int, persona_id: int, firma_base64: str, firmante_nombre: str,
-            autorizado: bool = False, capitulos: list[int] | None = None, momento: datetime | None = None) -> None:
+            autorizado: bool = False, capitulos: list[int] | None = None, momento: datetime | None = None,
+            empezar_antes: bool | None = None) -> None:
     """El cliente (o quien firma en su nombre) acepta dentro de la validez, todo o por capítulos (`capitulos`: sus
     números, al menos uno). La obra pasa a «aceptada»."""
     momento = momento or datetime.now()
@@ -729,19 +795,28 @@ def aceptar(conn: sqlite3.Connection, presupuesto_id: int, persona_id: int, firm
                 raise DatoNoValido("Si no acepta ningún capítulo, apunta que no acepta el presupuesto.")
             if aceptados - numeros:
                 raise DatoNoValido(f"Solo se aceptan capítulos del presupuesto {p['numero']}.")
+        if dict(p).get("contrato") in DESISTIMIENTO:
+            if not isinstance(empezar_antes, bool):
+                raise DatoNoValido("Pregunta al cliente si quiere que la obra empiece antes de que acabe su plazo para"
+                                   " desistir: si es que sí, tiene que pedirlo él y queda en lo que firma (RDLeg"
+                                   " 1/2007, art. 99.3).")
+        else:
+            empezar_antes = None
         firma = leer_firma(firma_base64 or "")
         cuando = momento.isoformat(timespec="seconds")
         base = sum(c["base_cent"] for c in caps if c["numero"] in aceptados)
         total = base + cuota(base, p["tipo_iva_bp"])
-        doc = componer_aceptacion(dict(p), caps, aceptados, firmante, bool(autorizado), cuando, base, total)
+        doc = componer_aceptacion({**dict(p), "empezar_antes": empezar_antes}, caps, aceptados, firmante,
+                                  bool(autorizado), cuando, base, total)
         conn.executemany("UPDATE obra_presupuesto_capitulo SET aceptado = ? WHERE id = ?",
                          [(int(c["numero"] in aceptados), c["id"]) for c in caps])
         conn.execute(
             "UPDATE obra_presupuesto SET estado = 'aceptado', decidido_en = ?, decidido_por = ?, firmante_nombre = ?,"
             " firmante_autorizado = ?, aceptado_base_cent = ?, aceptado_total_cent = ?, aceptacion_documento = ?,"
-            " aceptacion_sha256 = ?, firma_cliente_png = ?, firma_cliente_sha256 = ? WHERE id = ?",
+            " aceptacion_sha256 = ?, firma_cliente_png = ?, firma_cliente_sha256 = ?"
+            + (", empezar_antes = ?" if empezar_antes is not None else "") + " WHERE id = ?",
             (cuando, persona_id, firmante, int(bool(autorizado)), base, total, doc, huella(doc.encode("utf-8")), firma,
-             huella(firma), presupuesto_id))
+             huella(firma), *([] if empezar_antes is None else [int(empezar_antes)]), presupuesto_id))
         obras.cambiar_estado(conn, p["obra_id"], "aceptada", persona_id, nota=f"Presupuesto {p['numero']} aceptado",
                              hoy=momento.date(), momento=momento)
 
@@ -778,7 +853,9 @@ def verificar(conn: sqlite3.Connection, presupuesto_id: int) -> bool:
     if p["base_cent"] != sum(c["base_cent"] for c in caps) or p["cuota_cent"] != cuota(p["base_cent"],
                                                                                          p["tipo_iva_bp"]):
         return False
-    quien = conn.execute("SELECT nombre FROM persona WHERE id = ?", (p["persona_id"],)).fetchone()["nombre"]
+    # El nombre, como quedó escrito: si luego se le cambia en Equipo, el documento no ha cambiado (repaso del 22/12).
+    quien = entre(p["documento"], f"\nPresentado el {_dia(p['presentado_en'])} por ",
+                  f", en nombre de {p['empresa_nombre']}.\n")
     if componer_presupuesto(p, caps, quien) != p["documento"]:
         return False
     if huella(p["documento"].encode("utf-8")) != p["documento_sha256"]:
@@ -834,6 +911,8 @@ def ver(conn: sqlite3.Connection, obra_id: int, hoy: date | None = None) -> dict
             **b, "iva": iva_propuesto(o, lineas, hoy),
             "presupuestos": presupuestos, "aceptado_id": a["id"] if a else None, "editable": editable,
             "motivo_no_editable": motivo, "faltan": faltan, "validez_dias": VALIDEZ_DIAS,
+            "contratos": ({"empresa": CONTRATOS["empresa"]} if o["tipo"] == "otra_constructora" else CONTRATOS),
+            "esperar_hasta": esperar_hasta(conn, obra_id),
             "tipos_iva": {str(k): v for k, v in TIPOS_IVA.items()}}
 
 
@@ -872,5 +951,11 @@ def documento(conn: sqlite3.Connection, presupuesto_id: int, hoy: date | None = 
     d["capitulos"] = capitulos_de(conn, presupuesto_id)
     d["firma_cliente"] = _png(p["firma_cliente_png"])
     d["presentado_por"] = conn.execute("SELECT nombre FROM persona WHERE id = ?", (p["persona_id"],)).fetchone()[0]
+    d["contrato"], d["contrato_texto"] = p["contrato"], CONTRATOS.get(p["contrato"])
+    d["desistimiento"] = p["desistimiento"].split("\n") if p["desistimiento"] else []
+    d["empezar_antes"] = None if p["empezar_antes"] is None else bool(p["empezar_antes"])
+    celebrado = date.fromisoformat(p["decidido_en"][:10]) if p["estado"] == "aceptado" else hoy or date.today()
+    fin = fin_desistimiento(p, celebrado)
+    d["desistir_hasta"] = fin.isoformat() if fin else None
     d["integro"] = verificar(conn, presupuesto_id)
     return d

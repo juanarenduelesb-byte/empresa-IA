@@ -193,7 +193,8 @@ async function pintaFichaCoche(id) {
   const cabecera = h("div", { class: "cabecera-vista" }, h("div", {},
     h("button", { type: "button", class: "enlace", onclick: () => { estado.cocheId = null; muestra("coches"); } }, "← Coches"),
     h("h1", {}, `${c.marca} ${c.modelo} `, pastillaCoche(c)),
-    h("p", { class: "tenue" }, [c.referencia, c.matricula, c.version, c.matriculado ? `del ${c.matriculado.slice(0, 4)}` : null, kms(c.km), c.combustible_texto, c.cambio_texto, c.color].filter(Boolean).join(" · "))),
+    h("p", { class: "tenue" }, [c.referencia, c.matricula, c.version, c.matriculado ? `del ${c.matriculado.slice(0, 4)}` : null, kms(c.km), c.combustible_texto, c.cambio_texto, c.color].filter(Boolean).join(" · ")),
+    c.otras_veces.length ? h("p", { class: "tenue" }, "El mismo coche, otra vez: ", c.otras_veces.map((x, i) => [i ? ", " : null, h("button", { type: "button", class: "enlace", onclick: () => abreCoche(x.id) }, `${x.referencia} (${x.estado_texto.toLowerCase()})`)])) : null),
   h("div", { class: "acciones-cabecera", id: "acciones-coche" }, g && vivo ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => dialogoCambiarCoche(await tablasCoches(), c, recarga)) }, "Cambiar datos") : null));
   const bloques = [c.estado === "vendido" ? null : bloquePrecio(c, g, vivo, recarga), g ? bloqueResultado(c) : null, bloquePapeles(c, g, vivo, recarga), g ? bloqueCompra(c, vivo, recarga) : null, g ? bloqueGastos(c, recarga) : null, bloqueNotasCoche(c)];
   for (const f of EXTRA_FICHA_COCHE) await f(c, { g, vivo, recarga, cabecera, bloques });
@@ -231,6 +232,8 @@ function bloqueResultado(c) {
     c.resultado ? cuentaCoche(c.resultado) : h("p", { class: "tenue" }, c.regimen.regimen ? "Pon el precio de venta para ver la cuenta." : c.regimen.motivo),
     c.resultado ? h("p", { class: "tenue pequeno" }, `${c.regimen.motivo} ${c.regimen.norma}.`) : null,
     c.regimen.avisos.map((a) => h("p", { class: "alerta" }, a)),
+    c.previsto && c.resultado ? h("p", { class: c.estado !== "vendido" && c.resultado.gastos_cent < c.previsto.gastos_cent ? "alerta suave" : "tenue" },
+      `En la mesa de compra calculaste que dejaría ${euros(c.previsto.margen_cent)}, con ${euros(c.previsto.gastos_cent)} de gastos y vendiéndolo a ${euros(c.previsto.venta_cent)}. ${c.estado === "vendido" ? "" : `De momento hay apuntados ${euros(c.resultado.gastos_cent)}.`}`) : null,
     c.resultado ? h("p", { class: "tenue pequeno" }, "Antes de impuestos sobre beneficios y de los gastos generales de la casa. Lo confirma tu asesor fiscal.") : null);
 }
 function bloqueCompra(c, vivo, recarga) {
@@ -318,7 +321,7 @@ async function pintaMesa(barra) {
   const cabecera = h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Mesa de compra"), h("p", { class: "tenue" }, "Hasta cuánto puedes pujar por cada coche sin perder tu margen.")),
     h("div", { class: "acciones-cabecera" }, dueno ? h("button", { type: "button", class: "secundario", onclick: () => dialogoReglas(r.reglas) }, "Mis reglas") : null,
       r.reglas ? h("button", { type: "button", class: "secundario", onclick: () => dialogoArchivoLotes(r) }, "Subir un archivo de lotes") : null,
-      r.reglas ? h("button", { type: "button", onclick: () => dialogoLote(r, null) }, "Nuevo lote") : null));
+      r.reglas ? h("button", { type: "button", onclick: () => dialogoLote(r, null, { origen: r.ultimo_origen || "" }) }, "Nuevo lote") : null));
   if (!r.reglas) {
     pinta(cabecera, barra, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Primero, tus reglas"),
       h("span", {}, dueno ? "Cuánto te cuesta traer y preparar un coche y qué margen quieres como mínimo. El programa no trae números: son los tuyos." : "El dueño tiene que poner lo que cuesta traer y preparar un coche y el margen mínimo."),
@@ -539,7 +542,8 @@ function bloqueCobros(c, g, recarga) {
   const k = c.comercial, nombre = { senal: "Señal", pago: "Pago", devolucion: "Devolución" };
   return h("section", { class: "tarjeta" }, h("h2", {}, "Cobros"),
     h("ul", { class: "lista-papeles" }, k.cobros.map((x) => h("li", {}, h("span", {}, `${nombre[x.tipo]} · ${x.forma_texto}`, h("span", { class: "tenue pequeno bloque" }, [fecha(x.momento.slice(0, 16)), x.cliente, x.nota].filter(Boolean).join(" · "))), h("strong", {}, euros(x.tipo === "devolucion" ? -x.importe_cent : x.importe_cent))))),
-    k.por_devolver.map((x) => h("div", { class: "alerta" }, `${x.cliente} tiene pagados ${euros(x.importe_cent)} y ya no compra el coche. `,
+    k.por_devolver.map((x) => h("div", { class: x.retenido_cent === x.importe_cent ? "tenue" : "alerta" }, `${x.cliente} tiene pagados ${euros(x.importe_cent)} y ya no compra el coche. `,
+      x.retenido_cent ? `De la señal, la casa se quedó ${euros(x.retenido_cent)} al anular la reserva. ` : null,
       g ? h("button", { type: "button", class: "enlace", onclick: () => ventana("Devolver dinero", x.cliente, [h("div", { class: "fila" }, campoImporte("importe", "Importe", x.importe_cent, { required: true }), desplegable("forma", "Cómo", k.formas, "transferencia")), h("label", {}, "Nota", h("input", { name: "nota", maxlength: 200 }))], "Devolver", async (f) => {
         await api("POST", `/api/coches/${c.id}/devoluciones`, { cliente_id: x.cliente_id, forma: valor(f, "forma"), importe_cent: importe(f, "importe", "Importe"), nota: valor(f, "nota") || null });
         cierraDialogo(); await recarga();
@@ -739,4 +743,124 @@ function bloqueAprendido(r) {
         h("td", { class: "num" }, euros(x.venta_prevista_cent)), h("td", { class: "num" }, euros(x.venta_cent), h("span", { class: "tenue pequeno bloque" }, `${x.venta_pct > 0 ? "+" : ""}${String(x.venta_pct).replace(".", ",")} %`)), h("td", { class: "num" }, mas(x.gastos_de_mas_cent, euros(x.gastos_de_mas_cent))), h("td", { class: "num" }, mas(x.dias_de_mas, String(x.dias_de_mas))),
         h("td", { class: "num" }, euros(x.margen_previsto_cent)), h("td", { class: "num importe" }, h("span", { class: x.margen_cent < 0 ? "error" : null }, euros(x.margen_cent))))))),
     ), h("p", { class: "tenue pequeno" }, "Son cuentas con tus ventas, no una predicción. Lo previsto va sin los días en casa, que no son una factura."));
+}
+
+// --- «Hoy» (K5, CP1) ---
+// El dueño abre con lo que hay que decidir; administración, con papeles y dinero; el comercial, con sus entregas. Los
+// tres ven las mismas tarjetas que les tocan, en distinto orden: el servidor ya no manda al comercial lo que no ve.
+
+function filaCocheHoy(x, detalle, pastillas, op = {}) {
+  return h("li", {}, h("button", { type: "button", class: `fila-coche-hoy fila-obra-hoy${op.rojo ? " con-retraso" : ""}`, onclick: op.abre || (() => abreCoche(x.id)) },
+    h("span", { class: "datos-coche" }, h("strong", {}, op.titulo || `${x.marca} ${x.modelo}`), h("span", { class: "tenue pequeno" }, detalle)),
+    h("span", { class: "avisos-coche" }, pastillas)));
+}
+function pastillaHoy(tono, texto) { return h("span", { class: `pastilla ${tono}` }, texto); }
+function tarjetaCochesHoy(titulo, filas, vacio, pie, enlace) {
+  if (!filas.length && !vacio) return null;
+  return h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, titulo), enlace || null),
+    filas.length ? h("ul", { class: "lista-coches-hoy" }, filas.slice(0, 6)) : h("p", { class: "tenue" }, vacio),
+    filas.length > 6 ? h("p", { class: "tenue pequeno" }, `Y ${filas.length - 6} más.`) : null,
+    pie && filas.length ? h("p", { class: "tenue pequeno" }, pie) : null);
+}
+function cuandoCierra(iso, hoy) {
+  if (!iso) return "sin hora de cierre";
+  const dia = iso.slice(0, 10);
+  return `${dia === hoy ? "hoy" : dia === sumarDias(hoy, 1) ? "mañana" : `el ${fecha(dia).slice(0, 5)}`} a las ${iso.slice(11, 16)}`;
+}
+
+function pintaHoyCoches(r, filas, avisos, kpi) {
+  const t = r.coches, g = t.con_importes, dueno = esDireccion();
+  const irA = (sub) => () => { estado.cocheId = estado.loteId = null; estado.subCoches = sub; muestra("coches"); };
+  const ref = (x) => [x.referencia, x.matricula].filter(Boolean).join(" · ");
+  const lote = (x, cerrado) => filaCocheHoy(x, [x.origen, x.numero && `lote ${x.numero}`, `${cerrado ? "cerró" : "cierra"} ${cuandoCierra(x.cierra, r.dia)}`].filter(Boolean).join(" · "), [
+    cerrado ? pastillaHoy("aviso", x.estado === "pujado" ? "¿Lo ganaste?" : "Cerrado") : x.fuera_de_precio ? pastillaHoy("mal", "Sale por encima de tu máxima")
+      : x.puja_maxima_cent ? pastillaHoy("conf", `Hasta ${euros(x.puja_maxima_cent)}`) : pastillaHoy("gris", "Falta el precio de venta"),
+    x.estado === "pujado" && x.pujado_cent ? pastillaHoy("en", `Pujado ${euros(x.pujado_cent)}`) : null,
+    x.encaja && !cerrado ? pastillaHoy("ok", "Encaja en tu búsqueda") : null], { abre: () => abreLote(x.id), rojo: cerrado });
+  const lotes = g ? tarjetaCochesHoy("Lotes por decidir", [...t.lotes_sin_resultado.map((x) => lote(x, true)), ...t.lotes_por_decidir.map((x) => lote(x, false))],
+    "No hay ningún lote abierto en la mesa de compra.", t.sin_reglas ? "Faltan tus reglas de compra: sin ellas no se puede calcular hasta dónde pujar." : "La puja máxima sale de tus reglas de compra. Pujar o no lo decides tú, en la subasta.",
+    h("button", { type: "button", class: "enlace", onclick: irA("mesa") }, "Ir a la mesa")) : null;
+  const parados = g ? tarjetaCochesHoy(`Parados ${t.parado_dias} días o más`, t.parados.map((x) => filaCocheHoy(x, `${ref(x)} · ${euros(x.coste_cent)} metidos`, [
+    pastillaHoy("aviso", plural(x.dias_en_stock, "día", "días")),
+    x.margen_cent === null ? null : pastillaHoy(x.margen_cent < 0 ? "mal" : "gris", `${x.margen_cent < 0 ? "Pierde" : "Deja"} ${euros(Math.abs(x.margen_cent))}`)])), null,
+    "Lo que deja es con el precio de hoy, antes de los gastos generales.") : null;
+  const anio = g ? tarjetaCochesHoy("Se acerca el año", t.anio.map((x) => filaCocheHoy(x, `${ref(x)} · límite: ${fecha(x.limite)}`,
+    pastillaHoy(x.situacion === "pasado" ? "mal" : "aviso", x.dias < 0 ? `Pasado hace ${plural(-x.dias, "día", "días")}` : `Quedan ${plural(x.dias, "día", "días")}`), { rojo: x.situacion === "pasado" })), null,
+    "Por qué importa el año, en la ficha de cada coche.") : null;
+  const papeles = tarjetaCochesHoy("Papeles que faltan", t.papeles.map((x) => filaCocheHoy(x, [ref(x), x.faltan.length ? `falta: ${x.faltan.join(", ")}` : null, x.caduca ? `la ITV caduca el ${fecha(x.caduca)}` : null].filter(Boolean).join(" · "),
+    pastillaCoche(x))), g ? "Los coches preparados, a la venta y reservados tienen todos sus papeles." : null);
+  const senales = tarjetaCochesHoy("Reservados", t.senales.map((x) => filaCocheHoy(x, `${ref(x)} · ${x.cliente} · señal de ${euros(x.senal_cent)}`,
+    pastillaHoy(x.vencida ? "mal" : "gris", `${x.vencida ? "Venció el" : "Hasta el"} ${fecha(x.hasta).slice(0, 5)}`), { rojo: x.vencida })), "Ningún coche reservado.");
+  const entregas = tarjetaCochesHoy("Vendidos sin entregar", t.entregas.map((x) => filaCocheHoy(x, `${ref(x)} · ${x.cliente} · factura del ${fecha(x.fecha).slice(0, 5)}`,
+    x.falta_cent > 0 ? pastillaHoy("aviso", `Faltan ${euros(x.falta_cent)}`) : pastillaHoy("ok", "Pagado"))), "No queda ninguna entrega pendiente.");
+  const garantias = tarjetaCochesHoy("En arreglo por garantía", t.garantias.map((x) => filaCocheHoy(x, `${x.cliente} · ${x.aviso}`, pastillaHoy("aviso", `Desde el ${fecha(x.recibido).slice(0, 5)}`))), null);
+  const dinero = g ? tarjetaCochesHoy("Dinero pendiente", [
+    ...t.por_cobrar.map((x) => filaCocheHoy(x, `${x.cliente} · ${x.factura} · ya entregado`, pastillaHoy("mal", `Debe ${euros(x.falta_cent)}`), { rojo: true })),
+    ...t.por_devolver.map((x) => filaCocheHoy(x, `${x.cliente} · operación anulada`, pastillaHoy("aviso", `Devolver ${euros(x.importe_cent)}`)))], null) : null;
+  const aLaVenta = g ? null : tarjetaCochesHoy("A la venta", t.a_la_venta.map((x) => filaCocheHoy(x, `${ref(x)} · ${plural(x.dias_en_stock, "día", "días")} en casa`, pastillaHoy("gris", x.precio_cent === null ? "Sin precio" : euros(x.precio_cent)))),
+    "No hay ningún coche a la venta.", null, h("button", { type: "button", class: "enlace", onclick: irA("stock") }, "Ver el stock"));
+  const visitas = h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Visitas de hoy"), h("button", { type: "button", class: "enlace", onclick: () => { estado.dia = r.dia; muestra("agenda"); } }, "Ver la agenda")),
+    filas.length ? h("div", { class: "lista-hoy" }, filas) : h("p", { class: "tenue" }, "Hoy no viene nadie a ver ningún coche."));
+  const n = (e) => t.por_estado.find((x) => x.estado === e).n;
+  const vencidas = t.senales.filter((x) => x.vencida).length, porCobrar = t.entregas.reduce((a, x) => a + Math.max(0, x.falta_cent), 0);
+  const cierranHoy = g ? t.lotes_por_decidir.filter((x) => (x.cierra || "").startsWith(r.dia)).length : 0;
+  const kEntregas = kpi("Sin entregar", String(t.entregas.length), porCobrar ? `Faltan ${euros(porCobrar)} por cobrar` : t.entregas.length ? "Todo pagado" : "Ninguno", g ? irA("ventas") : null);
+  const kpis = g ? [
+    kpi("Metido en el stock", euros(t.stock.coste_cent), `${plural(t.stock.coches, "coche", "coches")} · ${plural(t.stock.dias_medios || 0, "día", "días")} de media`, irA("stock")),
+    kpi("Lotes abiertos", String(t.lotes_por_decidir.length), t.lotes_sin_resultado.length ? `${plural(t.lotes_sin_resultado.length, "cerrado", "cerrados")} sin apuntar` : cierranHoy ? plural(cierranHoy, "cierra hoy", "cierran hoy") : "Ninguno cierra hoy", irA("mesa")),
+    kEntregas,
+    kpi("Cobrado hoy", euros(r.caja.cobrado_cent ?? r.caja.total_cent), "Coches y señales", () => muestra("caja")),
+  ] : [
+    kpi("A la venta", String(n("a_la_venta")), `${n("preparacion")} en preparación · ${n("en_camino")} en camino`, irA("stock")),
+    kpi("Reservados", String(t.senales.length), vencidas ? `${plural(vencidas, "vencido", "vencidos")}` : "Ninguno vencido"),
+    kEntregas,
+    kpi("Visitas de hoy", String(r.total_citas), plural(r.atendidas, "atendida", "atendidas"), () => { estado.dia = r.dia; muestra("agenda"); }),
+  ];
+  const orden = !g ? [[visitas, entregas, senales], [aLaVenta, garantias, papeles]]
+    : dueno ? [[lotes, parados, anio, visitas], [entregas, senales, dinero, garantias, papeles]]
+      : [[papeles, entregas, senales, visitas], [dinero, garantias, lotes, anio, parados]];
+  pinta(
+    h("div", { class: "cabecera-vista" },
+      h("div", {}, h("h1", {}, `${saludo()}, ${estado.yo.nombre.split(" ")[0]}`), h("p", { class: "tenue" }, fechaLarga(r.dia))),
+      h("div", { class: "acciones-cabecera" }, h("button", { type: "button", onclick: irA(dueno ? "mesa" : "stock") }, dueno ? "Ir a la mesa de compra" : "Ir al stock"))),
+    h("div", { class: "kpis" }, kpis),
+    h("div", { class: "hoy" }, h("div", { class: "columna-hoy" }, orden[0]),
+      h("aside", {}, orden[1], avisos.length ? h("section", { class: "tarjeta" }, h("h2", {}, "Avisos"), avisos) : null)));
+}
+
+// --- Arreglos de la auditoría (K7) ---
+// F5: los coches de un cliente en su ficha. Lo ven los tres roles: sin compra ni margen.
+function bloqueCochesCliente(c) {
+  const lista = h("div", {}, h("p", { class: "cargando" }, "Cargando…"));
+  intenta(async () => {
+    const r = await api("GET", `/api/clientes/${c.id}/coches`);
+    lista.replaceChildren(r.coches.length ? h("ul", { class: "lista-coches-hoy" }, r.coches.map((x) => filaCocheHoy(x,
+      [x.matricula || x.referencia, `${x.que} el ${fecha(x.fecha)}`, euros(x.precio_cent), x.que === "reservado" ? `señal de ${euros(x.senal_cent)}` : null].filter(Boolean).join(" · "),
+      x.que === "reservado" ? pastillaHoy("aviso", `Reservado hasta el ${fecha(x.hasta).slice(0, 5)}`)
+        : [x.falta_cent > 0 ? pastillaHoy("mal", `Debe ${euros(x.falta_cent)}`) : null, !x.entregado ? pastillaHoy("en", "Sin entregar") : null,
+          x.garantia_hasta ? pastillaHoy(x.en_garantia ? "ok" : "gris", `Garantía hasta el ${fecha(x.garantia_hasta)}`) : null])))
+      : h("p", { class: "tenue" }, "No ha comprado ni reservado ningún coche aquí."));
+  })();
+  return h("section", { class: "tarjeta" }, h("h2", {}, "Sus coches"), lista);
+}
+
+// F2: el resumen de Informes con lo que mueve una compraventa, en vez de tickets, servicios y ocupación de la agenda.
+async function informeCoches(r, rg, filtros, csv) {
+  const { ventas, totales: t } = await api("GET", `/api/ventas-coches?desde=${rg.desde}&hasta=${rg.hasta}`);
+  const ant = r.anterior.desde === r.anterior.hasta ? `frente al ${fecha(r.anterior.desde)}` : `frente al periodo ${rangoFechas(r.anterior.desde, r.anterior.hasta)}`;
+  const cifra = (titulo, valor, detalle) => h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, titulo), h("strong", {}, valor), typeof detalle === "string" ? h("span", { class: "detalle" }, detalle) : detalle);
+  const kpis = h("div", { class: "kpis kpis-informe" },
+    cifra("Facturado", euros(r.total_cent), variacion(r.variacion_total_pct, ant)),
+    cifra("Coches vendidos", String(t.numero), t.numero ? `${euros(Math.round(t.precio_cent / t.numero))} de media` : "En estas fechas"),
+    cifra("Lo que han dejado", euros(t.margen_cent), t.numero ? `${euros(t.margen_medio_cent)} por coche, antes de gastos generales` : "Sin ventas"),
+    cifra("Días hasta venderlos", t.numero ? String(t.dias_medios) : "—", "De media, desde la compra"));
+  const titulo = h("p", { class: "solo-imprimir" }, `${estado.cat.centro.nombre} · Informe ${rangoFechas(r.desde, r.hasta)}`);
+  if (!t.numero && r.total_cent === 0) return h("div", {}, filtros, titulo, kpis, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Nada vendido en estas fechas"), h("span", {}, "Los informes salen de las facturas de los coches y de la caja. Elige otro periodo.")));
+  const orden = [...ventas].sort((a, b) => b.margen_cent - a.margen_cent);
+  return h("div", { class: "informe" }, filtros, titulo, kpis,
+    h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("div", {}, h("h2", {}, r.serie.por === "dia" ? "Facturación por día" : "Facturación por mes"),
+      h("span", { class: "tenue" }, `${rangoFechas(r.desde, r.hasta)} · IVA incluido · coches por la fecha de su factura y tickets no anulados`)), csv("dias")), graficaColumnas(r.serie.puntos, r.serie.por)),
+    h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Del que más ha dejado al que menos"), h("button", { type: "button", class: "enlace no-imprimir", onclick: () => { estado.cocheId = estado.loteId = null; estado.subCoches = "ventas"; muestra("coches"); } }, "Ver las ventas")),
+      ventas.length ? h("ul", { class: "lista-coches-hoy" }, orden.map((v) => filaCocheHoy({ ...v, id: v.coche_id }, `${v.matricula || v.referencia} · vendido el ${fecha(v.fecha).slice(0, 5)} por ${euros(v.precio_cent)} · ${plural(v.dias, "día", "días")} en casa`,
+        pastillaHoy(v.margen_cent < 0 ? "mal" : "ok", `${v.margen_cent < 0 ? "Perdió" : "Dejó"} ${euros(Math.abs(v.margen_cent))}`)))) : h("p", { class: "tenue" }, "Ningún coche en estas fechas.")));
 }

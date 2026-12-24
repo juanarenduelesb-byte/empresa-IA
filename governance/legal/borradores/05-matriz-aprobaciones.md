@@ -1,5 +1,7 @@
 # Matriz de aprobaciones · BORRADOR
 
+> **Nota del 23/12/2026 (D-059):** la marca es Esclusa. Donde pone «Varios», el nombre provisional de noviembre, se refiere a la misma empresa. El texto no se ha cambiado; la razón social sigue pendiente (M-003).
+
 > Borrador para socios y abogado. Anexo 5 del contrato marco. Dice quién aprueba qué antes de que ocurra. La regla de fondo es de `CLAUDE.md`: **toda acción externa, financiera, legal o contractual requiere la aprobación de una persona**. Nadie aprueba su propio trabajo, y un agente nunca aprueba (lo comprueba `tests/test_motor.py`).
 
 Leyenda: **A** aprueba · **R** realiza o propone · **I** informado · **—** no interviene. «Socio» es cualquiera de los dos socios de Varios salvo que diga «los dos».

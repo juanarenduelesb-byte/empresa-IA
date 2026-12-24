@@ -26,7 +26,7 @@ tags:
 ### Responsabilidades
 - Mensaje por nicho.
 - Web, LinkedIn y demo grabada.
-- Coherencia con la voz de Varios.
+- Coherencia con la voz de Esclusa.
 
 ### Qué consultar antes de empezar
 - [`DECISIONS.md`](../../DECISIONS.md)

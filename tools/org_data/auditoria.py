@@ -168,6 +168,6 @@ HABILIDADES = {
     # cumplimiento (pasa a Legal)
     "inventario-ia": m(["P16", "P19"], "Usos de IA inventariados y clasificados por riesgo con fuente"),
     "registro-tratamientos": m(["P24"], "Tratamientos con finalidad, base y plazo de conservación"),
-    "alfabetizacion-ia": m(["P19"], "Personas de Varios con la formación del art. 4 registrada"),
+    "alfabetizacion-ia": m(["P19"], "Personas de Esclusa con la formación del art. 4 registrada"),
     "matriz-cumplimiento": f("mapa-obligaciones", "La matriz obligación → control → evidencia es el mapa de obligaciones con dos columnas más; mantener las dos crea dos listas que se desincronizan."),
 }

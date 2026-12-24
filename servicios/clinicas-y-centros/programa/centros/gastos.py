@@ -42,6 +42,7 @@ from pathlib import Path
 from . import alojamientos_factura, archivos, informes, venta_coches
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
+from .exportar import _texto as texto_csv
 
 # Categorías fijas (código, nombre, tipo de IVA habitual en puntos básicos). El tipo es solo la sugerencia del
 # formulario: manda lo que diga la factura del proveedor.
@@ -237,10 +238,10 @@ def lista_csv(conn: sqlite3.Connection, desde: str, hasta: str) -> str:
     w.writerow(["Fecha", "Proveedor", "Número de factura", "Categoría", "Concepto", "Base", "% IVA", "Cuota IVA",
                 "Total", "Forma de pago", "Documento"])
     for g in sorted(r["gastos"], key=lambda g: (g["fecha"], g["id"])):
-        w.writerow([f"{g['fecha'][8:10]}/{g['fecha'][5:7]}/{g['fecha'][:4]}", g["proveedor"],
-                    g["numero_factura"] or "", g["categoria_nombre"], g["concepto"] or "", _euros(g["base_cent"]),
-                    f"{g['tipo_iva_bp'] // 100}", _euros(g["cuota_cent"]), _euros(g["total_cent"]),
-                    g["forma_pago"] or "", "sí" if g["tiene_adjunto"] else "no"])
+        w.writerow([f"{g['fecha'][8:10]}/{g['fecha'][5:7]}/{g['fecha'][:4]}", texto_csv(g["proveedor"]),
+                    texto_csv(g["numero_factura"]), g["categoria_nombre"], texto_csv(g["concepto"]),
+                    _euros(g["base_cent"]), f"{g['tipo_iva_bp'] // 100}", _euros(g["cuota_cent"]),
+                    _euros(g["total_cent"]), g["forma_pago"] or "", "sí" if g["tiene_adjunto"] else "no"])
     return salida.getvalue()
 
 
@@ -374,7 +375,8 @@ def resumen_trimestre(conn: sqlite3.Connection, anio: int, t: int) -> dict:
         "nota": "Orientativo: revisar con la gestoría. Las ventas salen de la caja (tickets no anulados) y de las "
                 "facturas de las certificaciones de obra y de las estancias, si las hay, y los "
                 "gastos de los apuntados aquí"
-                + (" (y, de los coches, los de su ficha; lo que costó cada uno cuenta cuando se vende)"
+                + (" (y, de los coches, los de su ficha; lo que costó cada uno cuenta cuando se vende). Las ventas de"
+                   " coches salen de sus facturas: en REBU, el IVA es solo el del margen (Ley 37/1992, art. 137.Uno)"
                    if ventas["coches"] else "") + ". No incluye el pago fraccionado (modelo 130) ni el Impuesto sobre "
                 "Sociedades.",
     }

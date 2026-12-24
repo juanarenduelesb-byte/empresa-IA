@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Grafo de conocimiento del cerebro de Varios (D-018).
+"""Grafo de conocimiento del cerebro de Esclusa (D-018).
 
 Convierte el repositorio en un grafo con nodos tipados y relaciones explicadas, sin IA y sin dependencias:
   - Nodos: documentos, secciones, decisiones (D-0xx), procesos (P01–P38), agentes de la oficina, especialistas,
@@ -479,7 +479,7 @@ def informe(G, A, chunks):
     tot = sum(A["tags"].values()) or 1
     L = ["<!-- Generado por tools/brain_build.py (tools/grafo.py). No editar a mano. -->",
          "# Informe del grafo de conocimiento\n",
-         "Cómo está conectado el cerebro de Varios: qué sostiene todo, qué temas forman grupos, qué conecta temas distintos, qué falta y qué preguntas conviene hacerse. Se regenera con el cerebro (D-018); no forma parte del grafo.\n",
+         "Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas forman grupos, qué conecta temas distintos, qué falta y qué preguntas conviene hacerse. Se regenera con el cerebro (D-018); no forma parte del grafo.\n",
          "## Resumen\n",
          f"- {len(G.nodes)} nodos: " + ", ".join(f"{k} {v}" for k, v in nt.most_common()) + ".",
          f"- {tot} relaciones: {round(100 * A['tags']['EXTRACTADA'] / tot)} % EXTRACTADAS (escritas en la fuente), "

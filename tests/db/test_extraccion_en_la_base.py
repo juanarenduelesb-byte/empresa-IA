@@ -11,7 +11,7 @@ from varios.db.repositorio import NoEncontrado, Repositorio
 from varios.db.sesion import sesion_de_cliente
 from varios.modelos.adaptador import Adaptador, ProveedorSimulado
 from varios.procesos.reintentos import ErrorClasificado
-from varios.seguros.extraccion import NO_SE_GUARDA, VERSION, simulado_de_casos
+from varios.seguros.extraccion import HAY_INCOHERENCIAS, VERSION, simulado_de_casos
 
 from .apoyo_siniestro import CASO, agente, ejecutor, persona, planificar, preparar, recibir
 
@@ -108,8 +108,8 @@ def test_una_poliza_inventada_por_el_modelo_no_se_guarda(motor_app, dos):
     _dos_pasos(ejecutor(motor_app, ca, ProveedorSimulado(lambda p: json.dumps(bueno | {
         "poliza_numero": "FIC-HOG-001", "danos_personales": None, "incoherencias": ["tiene cervicalgia"]}))))
     _, _, [x], _, eventos = _leer(motor_app, ca, doc.solicitud_id)
-    assert x.valores["poliza_numero"] is None and len(x.notas) == 2
-    assert x.valores["incoherencias"] == [NO_SE_GUARDA]
+    assert x.valores["poliza_numero"] is None and len(x.notas) == 1
+    assert x.valores["incoherencias"] == [HAY_INCOHERENCIAS]
     assert "cervicalgia" not in json.dumps([x.valores, x.notas, [e.datos for e in eventos]])
 
 

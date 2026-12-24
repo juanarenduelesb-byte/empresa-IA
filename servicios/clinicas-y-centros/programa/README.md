@@ -275,6 +275,8 @@ Hace falta Python 3.11 o más con las dependencias del repositorio (`pip install
 python3 -m pytest -q tests/centros
 ```
 
+**Quién puede usar cada ruta** está en [`tests/centros/permisos_rutas.csv`](../../../tests/centros/permisos_rutas.csv) (ruta, módulo y quién). `test_permisos_rutas.py` recorre todas con cada rol en cada perfil: una ruta nueva sin apuntar ahí hace fallar las pruebas.
+
 **El programa con un centro inventado** (desde esta carpeta, `servicios/clinicas-y-centros/programa`):
 
 ```bash

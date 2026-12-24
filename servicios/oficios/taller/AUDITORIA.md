@@ -64,7 +64,7 @@ Pruebas en `tests/centros/test_taller_t16.py` (con la API) y capturas `t16-*` en
 | # | Estado | Qué se ha hecho | Qué queda |
 |---|---|---|---|
 | F1 | ✔ | `caja.resumen_dia` trae `cobrado_cent` (la suma de las formas de pago: tickets, recibos devueltos y cobros de facturas del taller). Lo usan la cabecera de Caja, el cierre (y lo que guarda), su impresión y «Cobrado hoy» de «Hoy», con «Incluye N cobros de facturas del taller» (`t16-r-caja-cierre`: 76,80 € con 0 tickets). Arregla también los recibos devueltos de Fit | — |
-| F2 | ✔ | La API da la orden al mecánico sin cliente (solo su número de ficha) ni ningún importe (ninguna clave `_cent`), sin factura ni texto del aviso al cliente; `/api/clientes`, la ficha y `/api/cobros` le dan 403 en el taller; su «Hoy» trae las citas sin nombre ni teléfono y sin cumpleaños. En la web, sin Clientes, Caja ni buscador (`t16-m-hoy`, `t16-m-orden`). En los demás sectores, igual que antes (prueba) | La pestaña Agenda sigue enseñando los nombres al mecánico |
+| F2 | ✔ | La API da la orden al mecánico sin cliente (solo su número de ficha) ni ningún importe (ninguna clave `_cent`), sin factura ni texto del aviso al cliente; `/api/clientes`, la ficha y `/api/cobros` le dan 403 en el taller; su «Hoy» trae las citas sin nombre ni teléfono y sin cumpleaños. En la web, sin Clientes, Caja ni buscador (`t16-m-hoy`, `t16-m-orden`). En los demás sectores, igual que antes (prueba) | Completado el 22/12 (L3): faltaban siete puertas de la API (ficha del coche, presupuesto, factura, repuestos, espera, recepción e historia de la orden) y los consentimientos. Quedan los documentos firmados de recepción, presupuesto y entrega, pendientes de aprobación (docs/21) |
 | F3 | ✔ | «Entregar el coche» sin factura o con algo por cobrar pide confirmación («¿Entregar … así?», con lo que falta) y lo repite en la entrega; no bloquea (`t16-r-entrega-sin-factura-aviso`, `t16-r-entrega-sin-factura`). Lo que debe la aseguradora se dice aparte | — |
 | F4 | ◐ | En el taller la cita ya no tiene «Cobrar» (ni en la agenda ni en «Hoy»); en su lugar, «Recibir el coche» abre la ficha del cliente con sus coches. La ficha del cliente no tiene «Cobrar» | Cita con su coche; «Recibir un coche» en «Hoy» y «Taller» |
 | F5 | ✔ | En el taller la caja solo vende productos: la API rechaza servicios y bonos (arts. 14 y 15.1, citado en código y prueba) y la web solo enseña productos, con la explicación | La demo sigue teniendo tickets de citas en el historial (de antes de T16) |
@@ -83,3 +83,17 @@ Pruebas en `tests/centros/test_taller_t16.py` (con la API) y capturas `t16-*` en
 ## Lo que queda fuera
 - Que lo mire un dueño de taller (TP5): socios.
 - Lo que ya está apuntado en TERMINADO: TA3 (asesor fiscal), TA5 (VERI*FACTU), TA10 (fotos e inspecciones juntas en la ficha del coche).
+
+## Repaso del 22/12/2026 (otra tanda, leyendo el código con la norma delante)
+
+Pruebas en `tests/centros/test_taller_repaso.py`; capturas `r-taller-cobro-*` en [docs/informes/capturas/2026-12-22/](../../../docs/informes/capturas/2026-12-22/). Ninguna prueba existente cambiada.
+
+| # | Importancia | Qué pasaba | Estado |
+|---|---|---|---|
+| Q1 | Alta | **Se pedía dos veces lo ya pagado.** Si se rectificaba una factura cobrada (un NIF mal), la nueva salía entera por cobrar, y al cobrarla la caja sumaba el doble | ✔ Lo pagado con la rectificada cuenta en la que la sustituye, por separado para el cliente y la aseguradora. Si pagó de más, dice cuánto devolver (RD 1457/1986, art. 16.7) |
+| Q2 | Alta | **Un cobro mal apuntado no tenía arreglo** (tarjeta por efectivo, 1.000 € por 100 €) | ✔ Se anula con el motivo, como en Reformas; con la caja de ese día cerrada, no (migración 0070) |
+| Q3 | Media | **La estancia seguía contando cuando el retraso era del taller:** si el coche volvía al taller tras avisar, o si se cambiaba el presupuesto (art. 15.2) | ✔ El aviso deja de contar; hay que avisar otra vez |
+| Q5 | Alta | **Las piezas «del almacén» no bajaban del stock:** la orden lo decía, pero las existencias no cambiaban y el aviso de «por debajo del mínimo» no llegaba | ✔ Bajan al pasar la orden a «listo», una vez (migración 0071). Si el stock dice que no hay tantas, no se para el coche: el movimiento pide un recuento |
+| Q4 | Alta | Efectivo de 1.000 € o más, y errores tapados por el diálogo | ✔ En el [repaso de Reformas](../reformas/AUDITORIA.md) |
+
+**No hecho y dicho:** el programa no apunta en la caja el dinero que se devuelve al cliente. Las órdenes que ya estaban listas o entregadas no se descuentan solas: hace falta un recuento. Leídos sin fallos: el reloj del mecánico y las averías ocultas. **No repasado:** el tablero, la recepción y los resguardos.

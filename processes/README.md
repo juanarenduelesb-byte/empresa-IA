@@ -4,7 +4,7 @@ Hay dos tipos de proceso. No hay que confundirlos.
 
 | Tipo | Qué es | Dónde |
 |---|---|---|
-| **Procesos de Varios (P01–P38)** | Cómo funciona la organización digital: recibir, clasificar, planificar, ejecutar, revisar, aprobar, entregar, gobernar | [`catalog/`](catalog/README.md) |
+| **Procesos de la empresa (P01–P38)** | Cómo funciona la organización digital: recibir, clasificar, planificar, ejecutar, revisar, aprobar, entregar, gobernar | [`catalog/`](catalog/README.md) |
 | **Procesos de cliente** | El proceso de negocio que se descubre y automatiza para un cliente (AS-IS y TO-BE) | Una carpeta por proceso; la primera es [`referencia-seguros-apertura-siniestros/`](referencia-seguros-apertura-siniestros/README.md) |
 
 ## Carpetas

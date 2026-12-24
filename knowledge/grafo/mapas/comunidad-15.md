@@ -2,14 +2,14 @@
 tipo: "mapa"
 comunidad: 15
 miembros: 22
-cohesion: 0.22
+cohesion: 0.2
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 15 · processes/examenes-puestos · Legal y privacidad y Responsable de cumplimiento normativo
 
-22 nodos agrupados por el algoritmo de Louvain. Cohesión 0.22.
+22 nodos agrupados por el algoritmo de Louvain. Cohesión 0.2.
 
 ## Documentos
 
@@ -18,7 +18,6 @@ tags:
 - [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
 - [[processes/examenes-puestos/leg/salidas/c2-B|¿Es de alto riesgo el sistema de apertura de siniestros? · Correduría Ejemplo, S.L.]]
 - [[knowledge/agentes/cump|Cumplimiento normativo]]
-- [[governance/legal/borradores/04-anexo-uso-ia|Anexo de uso de inteligencia artificial · BORRADOR PARA ABOGADO]]
 - [[processes/examenes-puestos/leg/salidas-repeticion/c2|¿Es de alto riesgo el sistema de apertura de siniestros? Respuesta razonada para revisar con el abogado]]
 - [[processes/examenes-puestos/leg/salidas/c1-B|Registro de actividades de tratamiento · Apertura de siniestros con Correduría Ejemplo, S.L. (inventada)]]
 - [[processes/examenes-puestos/leg/salidas-repeticion/c1|Borrador de entrada del registro de tratamientos: piloto de apertura de siniestros con Correduría Ejemplo]]
@@ -27,6 +26,7 @@ tags:
 - [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
 - [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
 - [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
+- [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
 - [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
 
 ## Especialistas

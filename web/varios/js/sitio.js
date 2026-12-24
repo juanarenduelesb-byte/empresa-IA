@@ -1,5 +1,5 @@
 // Esclusa · comportamiento de la web (W2 y W3). Sin librerías.
-// El nombre de la empresa es provisional (M-002): se cambia aquí y en el HTML (ver README).
+// La marca (D-059). Para cambiarla, aquí y en el HTML (ver README).
 const MARCA = "Esclusa";
 
 (() => {
@@ -121,11 +121,11 @@ const MARCA = "Esclusa";
     if (boton) boton.disabled = false;
     // Desde «Programas por sector»: llega con el motivo ya puesto
     const interes = new URLSearchParams(location.search).get("interes");
-    if (interes === "programas") {
+    if (interes === "programas" || interes === "demo") {
       const sector = form.querySelector("#sector");
       const texto = form.querySelector("#proceso");
       if (sector) sector.value = "otro";
-      if (texto && !texto.value) texto.value = "Quiero que me aviséis cuando los programas por sector estén a la venta.";
+      if (texto && !texto.value) texto.value = interes === "demo" ? "Quiero ver la demostración de un programa." : "Quiero que me aviséis cuando los programas por sector estén a la venta.";
     }
     form.addEventListener("submit", (e) => {
       e.preventDefault();

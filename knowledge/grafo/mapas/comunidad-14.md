@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 14
-miembros: 30
-cohesion: 0.22
+miembros: 28
+cohesion: 0.21
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 14 · processes/catalog · P32 · Descubrimiento de procesos y Arquitecto de procesos
+# Comunidad 14 · processes/catalog · Arquitecto de procesos y Arquitecto de procesos
 
-30 nodos agrupados por el algoritmo de Louvain. Cohesión 0.22.
+28 nodos agrupados por el algoritmo de Louvain. Cohesión 0.21.
 
 ## Documentos
 
@@ -33,16 +33,17 @@ tags:
 - [[processes/examenes-puestos/proj/salidas/c2-B|Proceso nuevo (TO-BE): «comprobar plazo y póliza» y «enviar el parte a la aseguradora»]]
 - [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
 
+## Decisiones
+
+- [[knowledge/grafo/decisiones/D-027|D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio]]
+
 ## Procesos
 
-- [[processes/catalog/P32-descubrimiento-de-procesos|P32 · Descubrimiento de procesos]]
-- [[processes/catalog/P33-diseno-y-validacion-to-be|P33 · Diseño y validación TO-BE]]
 - [[processes/catalog/P34-gestion-de-definiciones-de-proceso|P34 · Gestión de definiciones de proceso]]
 
 ## Especialistas
 
 - [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
-- [[knowledge/procesos/metricas|Especialista en métricas]]
 
 ## Habilidades
 

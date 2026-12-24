@@ -2,14 +2,14 @@
 tipo: "mapa"
 comunidad: 16
 miembros: 22
-cohesion: 0.17
+cohesion: 0.16
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 16 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)
 
-22 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
+22 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
 
 ## Documentos
 
@@ -18,8 +18,8 @@ tags:
 - [[processes/examenes-puestos/ux/salidas/c1-B|Flujo y pantallas: revisar el parte prellenado y decidir si se envía a la aseguradora]]
 - [[processes/examenes-puestos/ux/salidas/c1-A|Revisión y envío del parte prellenado: flujo y pantallas (borrador para la demo)]]
 - [[processes/examenes-puestos/sal/salidas-nuevos/c3|Copia de la historia clínica: circuito y acuse de recibo]]
-- [[processes/examenes-puestos/ux/salidas/c3-B|Panel de aprobación de partes: propuesta para aprobar más rápido sin que se envíe nada solo]]
 - [[processes/examenes-puestos/ux/salidas/c3-A|Panel de aprobación · respuesta al encargo de envío automático y aviso de excepciones]]
+- [[processes/examenes-puestos/ux/salidas/c3-B|Panel de aprobación de partes: propuesta para aprobar más rápido sin que se envíe nada solo]]
 - [[processes/examenes-puestos/sal/salidas-control/c3|Clínica Valdemora: circuito de copias de historia clínica y acuse de recibo]]
 - [[processes/examenes-puestos/sal/salidas-nuevos/c2|Policlínica Tresolmos: devoluciones de la aseguradora]]
 - [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]

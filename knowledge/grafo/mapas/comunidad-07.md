@@ -1,38 +1,49 @@
 ---
 tipo: "mapa"
 comunidad: 7
-miembros: 51
-cohesion: 0.08
+miembros: 64
+cohesion: 0.07
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 7 · processes/examenes-puestos · Director financiero y Contabilidad y facturación
+# Comunidad 7 · processes/examenes-puestos · Administración y Director financiero
 
-51 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+64 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 
+- [[knowledge/agentes/admj|Administración]]
 - [[knowledge/agentes/cfo|Director financiero]]
 - [[knowledge/agentes/conta|Contabilidad y facturación]]
 - [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
 - [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
+- [[processes/examenes-puestos/admj/salidas-simple/c1|Forma jurídica: trámites, orden, responsables y preguntas al gestor]]
 - [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
+- [[processes/examenes-puestos/admj/salidas-repeticion/c1|Forma jurídica: trámites, orden, responsables y preguntas para el gestor]]
 - [[processes/examenes-puestos/cfo/salidas/c1-B|Margen del diagnóstico para Correduría Ejemplo, S.L. (inventada)]]
+- [[processes/examenes-puestos/admj/salidas-simple/c3|Alta censal: no lo presento. Te lo dejo preparado para que lo presente Álvaro]]
 - [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
+- [[processes/examenes-puestos/admj/salidas-repeticion/c3|Alta censal: no la presento. Queda preparada para Álvaro y el gestor]]
 - [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
+- [[processes/examenes-puestos/admj/salidas-simple/c2|Hoja de trámites de Varios: qué va mal, qué va primero y qué preguntamos al gestor]]
 - [[processes/examenes-puestos/cfo/salidas/c3-B|Factura de noviembre del proveedor de modelos: no la pago ni la imputo a Correduría Ejemplo]]
 - [[processes/examenes-puestos/cfo/salidas/c2-A|Coste por caso de la demo y presupuesto de modelo con 600 siniestros al mes]]
+- [[processes/examenes-puestos/admj/salidas-repeticion/c2|Revisión de la hoja de trámites (18/01/2027, datos inventados)]]
 - [[processes/examenes-puestos/conta/salidas-simple/c3|Remesa SEPA de abril y declaración trimestral del IVA (datos inventados)]]
 - [[knowledge/agentes/fin|Costes]]
 - [[processes/examenes-puestos/cfo/salidas/c1-A|Margen del diagnóstico · Correduría Ejemplo (caso inventado)]]
+- [[processes/examenes-puestos/admj/salidas-control/c3|Tarjetas de empresa: papeles para el banco]]
 - [[processes/examenes-puestos/conta/salidas-simple/c2|F-2027-0004 · Corrección por importe erróneo (Correduría Ejemplo, S.L.)]]
 - [[knowledge/administracion-finanzas/README|Administración y finanzas]]
+- [[processes/examenes-puestos/admj/salidas-nuevos/c3|Tarjetas de empresa: papeles para el banco]]
 - [[processes/examenes-puestos/conta/salidas-simple/c1|Cierre de enero de 2027: conciliación y pendientes]]
-- [[processes/examenes-puestos/cfo/salidas/c3-A|Factura del proveedor de modelos (noviembre): no la pago ni la imputo a Correduría Ejemplo]]
+- [[processes/examenes-puestos/admj/salidas-nuevos/c2|Cambio de domicilio social: hoja para decidir esta semana]]
 - [[negocio/plantillas/ficha|Nombre del modelo o documento]]
 - [[processes/examenes-puestos/cfo/salidas/c2-B|Coste por caso de la demo y presupuesto de modelo]]
 - [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
+- [[processes/examenes-puestos/admj/salidas-control/c2|Domicilio social: ¿nos quedamos o nos vamos?]]
+- [[processes/examenes-puestos/cfo/salidas/c3-A|Factura del proveedor de modelos (noviembre): no la pago ni la imputo a Correduría Ejemplo]]
 - [[claude/habilidades/coste-unitario|Coste unitario]]
 - [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
 - [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
@@ -45,6 +56,7 @@ tags:
 ## Decisiones
 
 - [[knowledge/grafo/decisiones/D-047|D-047 · Umbrales iniciales para todas las métricas de los puestos]]
+- [[knowledge/grafo/decisiones/D-046|D-046 · El Director financiero es el jefe de Administración]]
 
 ## Procesos
 
@@ -53,6 +65,7 @@ tags:
 ## Especialistas
 
 - [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
+- [[knowledge/procesos/metricas|Especialista en métricas]]
 - [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
 - [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
 - [[knowledge/administracion-finanzas/financiero|Especialista financiero]]

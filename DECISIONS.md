@@ -510,3 +510,12 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: Juan pidió que las tareas de los chats, las programadas y las nocturnas se vean ahí y estén siempre al día.
 - Riesgo: depende de que cada sesión lo apunte; si una se corta, la tarjeta se queda «Sin noticias desde…». La oficina tiene invitados de fuera: por eso las reglas de qué no se escribe.
 - Estado: pedida por Juan el 23/12/2026 en el chat; pendiente de que dé por bueno el resultado.
+
+## D-062 — Gestión para autónomos, como perfil propio sobre la facturación común
+- Fecha: 2026-12-24 (GT0, tanda 1)
+- Decisión (propuesta): (1) Gestión es un **perfil nuevo, `gestion`, del programa de centros**, en preparación, con los módulos de Presupuestos y uno propio. El perfil `autonomo` sigue sin facturar (D-057). (2) Las facturas son las **comunes** (`facturacion.py`), con sus series y rectificativas; se amplían para llevar **varios tipos de IVA en una factura**, en una tabla aparte y sin cambiar las que ya existen. (3) Se entregan **libros** para la gestoría con las columnas de la Orden HAC/773/2019; **no se calculan los modelos 303, 130 ni 111**. (4) Nada se emite, reclama ni manda solo.
+- Motivo: del presupuesto aceptado a la factura está el valor, y ya hay series, firma, clientes y copias probados. Dos perfiles separan a quien solo presupuesta, que no necesita una herramienta de facturación con sus obligaciones.
+- Alternativas descartadas: añadirlo al perfil `autonomo` (Presupuestos dejaría de poder venderse sin VERI*FACTU); una factura por cada tipo de IVA (el cliente firmó un presupuesto y recibiría dos facturas); un programa aparte (repetir series, copias, cifrado y permisos).
+- Riesgo: ampliar la facturación común toca lo que usan trece perfiles; por eso va primero, sola y sin cambiar pruebas. El de negocio pesa más: los programas conocidos son de móvil y nube, con foto del recibo, y este vive en un ordenador. **Antes de invertir más allá de GT4 conviene enseñárselo a dos o tres autónomos.**
+- Lo que falta y no es código: asesor fiscal (seis preguntas en `servicios/empresas-y-autonomos/gestion/normativa.md`), VERI*FACTU y la declaración responsable, y el precio, que pone Álvaro.
+- Estado: propuesta (la aprueba un socio). Sin tecnología nueva.

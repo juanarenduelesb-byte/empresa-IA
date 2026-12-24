@@ -2,14 +2,14 @@
 tipo: "mapa"
 comunidad: 9
 miembros: 47
-cohesion: 0.22
+cohesion: 0.23
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 9 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
 
-47 nodos agrupados por el algoritmo de Louvain. Cohesión 0.22.
+47 nodos agrupados por el algoritmo de Louvain. Cohesión 0.23.
 
 ## Documentos
 
@@ -33,6 +33,7 @@ tags:
 - [[docs/atlas/02-flujo-ceo|02 · Flujo completo del CEO digital]]
 - [[docs/fuentes/08_08_ciclo_vida_proyecto|Ciclo vida proyecto]]
 - [[docs/atlas/05-gateway|05 · Puerta de herramientas]]
+- [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
 - [[docs/atlas/00-arquitectura|00 · Arquitectura del cerebro digital]]
 - [[docs/atlas/16-estados|16 · Estados de un encargo]]
 - [[docs/atlas/04-ejecucion|04 · Ejecución: motor de procesos, agentes y herramientas]]
@@ -58,8 +59,3 @@ tags:
 - [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
 - [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
 - [[tools/panel/README|Página del panel de control]]
-- [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]
-
-## Habilidades
-
-- [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]

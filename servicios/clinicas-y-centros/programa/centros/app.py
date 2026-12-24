@@ -4699,6 +4699,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.post("/api/ordenes/{orden_id}/recepcion/puntos/{punto_id}/presupuesto", status_code=201)
     def punto_al_presupuesto(orden_id: int, punto_id: int, datos: PuntoAlPresupuesto, s: Ses, conn: Conn):
         modulo("ordenes")
+        if es_mecanico_taller(s) and datos.precio_cent is not None:
+            raise Prohibido("El precio lo pone recepción o el jefe de taller: elige un servicio o escribe las horas.")
         cliente_id = _orden_de(conn, orden_id)
         with db.transaccion(conn):
             tid = recepcion.al_presupuesto(conn, orden_id, punto_id, s.persona_id, datos.servicio_id,

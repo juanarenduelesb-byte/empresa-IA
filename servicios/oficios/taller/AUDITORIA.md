@@ -96,4 +96,21 @@ Pruebas en `tests/centros/test_taller_repaso.py`; capturas `r-taller-cobro-*` en
 | Q5 | Alta | **Las piezas «del almacén» no bajaban del stock:** la orden lo decía, pero las existencias no cambiaban y el aviso de «por debajo del mínimo» no llegaba | ✔ Bajan al pasar la orden a «listo», una vez (migración 0071). Si el stock dice que no hay tantas, no se para el coche: el movimiento pide un recuento |
 | Q4 | Alta | Efectivo de 1.000 € o más, y errores tapados por el diálogo | ✔ En el [repaso de Reformas](../reformas/AUDITORIA.md) |
 
-**No hecho y dicho:** el programa no apunta en la caja el dinero que se devuelve al cliente. Las órdenes que ya estaban listas o entregadas no se descuentan solas: hace falta un recuento. Leídos sin fallos: el reloj del mecánico y las averías ocultas. **No repasado:** el tablero, la recepción y los resguardos.
+**No hecho y dicho:** el programa no apunta en la caja el dinero que se devuelve al cliente. Las órdenes que ya estaban listas o entregadas no se descuentan solas: hace falta un recuento. Leídos sin fallos: el reloj del mecánico y las averías ocultas. El tablero, la recepción y los resguardos se repasaron el 24/12 (abajo).
+
+## Repaso del 24/12/2026: el tablero, la recepción y los resguardos
+
+Leídos enteros por una tanda que no los construyó. Ocho fallos, reproducidos antes de tocar nada, con su prueba en `tests/centros/test_taller_repaso_recepcion.py`. Ninguna prueba existente cambiada.
+
+| # | Importancia | Qué pasaba | Estado |
+|---|---|---|---|
+| S1 | Alta | **Con el presupuesto ya aceptado, un punto en «cambiar» entraba como un trabajo más.** Se saltaba la avería oculta: avisar al cliente con su importe y esperar su conformidad (RD 1457/1986, art. 14.6). A mano sí estaba cerrado | ✔ Dice que es una avería oculta y dónde apuntarla; el botón ya no sale |
+| S2 | Alta | **El resguardo para la reparación podía no decir qué se iba a reparar.** Con la renuncia firmada y sin líneas, salía «Importes todavía sin conocer» y nada más (art. 14.7.1.d: «Descripción sucinta de la reparación») | ✔ Lleva lo que el cliente encargó en la renuncia. Los ya emitidos no cambian |
+| S3 | Alta | **La fecha de entrega que firmó el cliente se podía mover** desde una recepción sin firmar, y el retraso desaparecía del tablero (art. 14.2.f) | ✔ Con el presupuesto aceptado no se cambia ahí. Solo pasaba por la API: la pantalla no la ofrece |
+| S4 | Media | **Con el coche entregado, la recepción sin firmar se podía cambiar y firmar** | ✔ Cerrada, también en la pantalla |
+| S5 | Media | **El tablero contaba el retraso con la fecha apuntada al entrar**, aunque el resguardo de la reparación diera otra al cliente (art. 14.7.1.e) | ✔ Manda el presupuesto aceptado; después, el resguardo; después, lo apuntado |
+| S6 | Media | **Los coches de quien ya no está en el equipo se quedaban a su nombre** sin que nadie lo viera: ni en «sin nadie» ni en el filtro | ✔ Aviso rojo en el coche y su nombre en el filtro, con «ya no está» |
+| S7 | Media | **El mecánico podía poner el precio de un trabajo** por la API, aunque no ve importes | ✔ Elige servicio u horas, como en su pantalla |
+| S8 | Baja | Buscar «begona» o «gutierrez» no encontraba a «Begoña» ni a «Gutiérrez» | ✔ Sin tildes, como el buscador de arriba |
+
+**No hecho y dicho:** el mecánico sigue leyendo los documentos firmados con el teléfono del cliente (pide cambiar tres pruebas: está en [«Pendiente de tu aprobación»](../../../docs/21-trabajo-nocturno.md)); y la nota de «esperando piezas» sale tal cual en la pantalla grande, así que no conviene escribir ahí el nombre de un cliente.

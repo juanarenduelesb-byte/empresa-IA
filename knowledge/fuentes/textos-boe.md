@@ -163,7 +163,7 @@ b) Que, por ser idénticos o semejantes a una marca anterior y por ser idéntico
 […]
 ```
 
-**Qué cambia para nosotros:** la duda sobre «Varios» tiene base en el texto: 5.1.b (sin carácter distintivo) y, si se entendiera como palabra corriente, 5.1.d. El 5.2 deja una salida, el carácter distintivo ganado con el uso, que una empresa sin clientes no puede alegar. Si «Varios» es distintivo para consultoría lo valora un profesional. El 6.1.b obliga a buscar también nombres **parecidos** para servicios **similares**, no solo iguales.
+**Qué cambia para nosotros** (escrito cuando el nombre provisional era «Varios»; desde D-059 la marca es Esclusa y la búsqueda del 6.1.b sigue sin hacer)**:** la duda sobre «Varios» tiene base en el texto: 5.1.b (sin carácter distintivo) y, si se entendiera como palabra corriente, 5.1.d. El 5.2 deja una salida, el carácter distintivo ganado con el uso, que una empresa sin clientes no puede alegar. Si «Varios» es distintivo para consultoría lo valora un profesional. El 6.1.b obliga a buscar también nombres **parecidos** para servicios **similares**, no solo iguales.
 
 ## 5. Contrato de seguro: Ley 50/1980
 [BOE-A-1980-22501](https://www.boe.es/buscar/act.php?id=BOE-A-1980-22501) · [LCS-50-1980](registro.md#lcs-50-1980)

@@ -2,7 +2,7 @@
 tipo: "fuente"
 id: "INT-MARCO"
 titulo: "Marco integral legal, ciberseguridad e IA (España/UE) 16/11/2026"
-organismo: "Varios"
+organismo: "Esclusa"
 fuente_tipo: "interno"
 version: "2026-11-16"
 autoridad: "media"

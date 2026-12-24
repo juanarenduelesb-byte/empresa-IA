@@ -205,7 +205,7 @@ def abrir_para_autoridad(conn: sqlite3.Connection, reserva_id: int, autoridad: s
     clave = cifrado.clave_de(conn)
     texto = cifrado.descifrar_texto(b["copia_cifrada"], clave)
     if hashlib.sha256(texto.encode()).hexdigest() != b["huella"]:
-        raise DatoNoValido("La copia bloqueada no coincide con su huella: no se entrega. Avisa a Varios.")
+        raise DatoNoValido("La copia bloqueada no coincide con su huella: no se entrega. Avisa a Esclusa.")
     conn.execute("INSERT INTO parte_bloqueo_acceso (reserva_id, autoridad, motivo, momento, persona_id)"
                  " VALUES (?, ?, ?, ?, ?)", (reserva_id, autoridad, motivo, al._momento(momento), persona_id))
     datos = json.loads(texto)

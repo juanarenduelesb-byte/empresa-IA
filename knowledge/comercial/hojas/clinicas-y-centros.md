@@ -5,7 +5,7 @@ estado: "draft"
 ---
 <!-- Hoja para imprimir en una cara A4. Antes de entregarla, leer knowledge/comercial/hojas/README.md. Lo que va entre corchetes se cambia o se rellena. -->
 
-# [MARCA] · Programa para clínicas y centros
+# Esclusa · Programa para clínicas y centros
 
 **El día del centro en una pantalla: citas, fichas, firmas y caja, en tu ordenador y en la tablet.**
 
@@ -37,4 +37,4 @@ En el ordenador de recepción; los datos se quedan en el centro, no en un servid
 ## Siguiente paso
 **[Elegir uno, el que se acordó en la visita]:** una segunda reunión de 30 minutos para ver la demo de tu sector con tu caso · enseñarnos una mañana de recepción · presentarnos a [persona que decide].
 
-[Nombre del socio] · [teléfono o correo de [MARCA]]
+[Nombre del socio] · [teléfono o correo de Esclusa]

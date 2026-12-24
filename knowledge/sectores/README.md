@@ -1,7 +1,7 @@
 <!-- Generado por tools/org_gen.py desde tools/org_data/. No editar a mano. -->
 # Sectores
 
-Expertos en los sectores donde Varios quiere trabajar: vocabulario, normas, procesos y excepciones de cada uno.
+Expertos en los sectores donde Esclusa quiere trabajar: vocabulario, normas, procesos y excepciones de cada uno.
 
 | Especialista | Puestos de la oficina | Procesos |
 |---|---|---|

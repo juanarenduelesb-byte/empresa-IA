@@ -18,7 +18,7 @@ tags:
 
 - Origen: <https://boe.es/boe/dias/2023/05/09/pdfs/BOE-A-2023-11022.pdf>
 - Registro: [[knowledge/fuentes/registro|registro de fuentes]]
-- Nota: Obligaciones desde el 28/06/2025 para productos y servicios nuevos (comercio electrónico, banca en línea, entre otros); hasta el 28/06/2030 para los ya existentes. Afecta a clientes, y a Varios si su producto entra en esos servicios: revisar con Legal.
+- Nota: Obligaciones desde el 28/06/2025 para productos y servicios nuevos (comercio electrónico, banca en línea, entre otros); hasta el 28/06/2030 para los ya existentes. Afecta a clientes, y a Esclusa si su producto entra en esos servicios: revisar con Legal.
 
 ## Citada en
 

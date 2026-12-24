@@ -2,7 +2,7 @@
 tipo: "fuente"
 id: "INT-ATLAS"
 titulo: "Atlas Evolución v1.1 · modelo operativo, procesos y despliegue"
-organismo: "Varios"
+organismo: "Esclusa"
 fuente_tipo: "interno"
 version: "v1.1"
 autoridad: "alta"

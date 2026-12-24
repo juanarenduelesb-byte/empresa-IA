@@ -15,8 +15,8 @@ tags:
 
 - [[knowledge/agentes/leg|Legal y privacidad]]
 - [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
-- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
 - [[knowledge/agentes/cfo|Director financiero]]
+- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
 - [[knowledge/agentes/admj|Administración]]
 - [[knowledge/agentes/ase|Experto en asesorías y despachos]]
 - [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]

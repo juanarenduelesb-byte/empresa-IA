@@ -2,7 +2,7 @@
 tipo: "fuente"
 id: "INT-GUIA"
 titulo: "Guía de Arranque v1.4 (diseño cerrado)"
-organismo: "Varios"
+organismo: "Esclusa"
 fuente_tipo: "interno"
 version: "v1.4"
 autoridad: "alta"

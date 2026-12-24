@@ -6,7 +6,7 @@ PostgreSQL 16 es la fuente operativa (D-004). Código en `src/varios/db/`, migra
 
 | Tabla | Para qué | Proceso |
 |---|---|---|
-| `cliente` | El tenant. Varios también es un cliente para su trabajo interno | P14 |
+| `cliente` | El tenant. La propia empresa también es un cliente para su trabajo interno (en la semilla se llama «Varios») | P14 |
 | `usuario` | Personas y agentes de cada cliente, con sus roles | P14, P30 |
 | `solicitud` | El encargo, con su estado (`encargo.json`), su riesgo y hasta cuándo está pospuesto | P01, P02 |
 | `decision_ceo` | La decisión del CEO sobre un encargo: ficha con la certeza de cada campo, decisión, riesgo, motivo, reglas y modelo que sacó las señales. Una fila por clasificación; la aplicación no la cambia ni la borra (Q0) | P02 |

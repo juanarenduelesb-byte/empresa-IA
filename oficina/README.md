@@ -1,6 +1,6 @@
-# Oficina de agentes de Varios
+# Oficina de agentes de Esclusa
 
-Artefacto de Claude "Varios · Oficina de agentes". Archivos: `index.html`, `entregables.js`, `api.js` (adaptador con la API), `siniestros.js` (bandeja de siniestros), `brain.json`, `oficina.css` (piel), `viva.js` (3D), `caras.webp` y `retratos/` (caras de los agentes) y `vendor/` (librerías; ver [LICENCIAS](vendor/LICENCIAS.md), D-015 y D-016).
+Artefacto de Claude "Esclusa · Oficina de agentes". Archivos: `index.html`, `entregables.js`, `api.js` (adaptador con la API), `siniestros.js` (bandeja de siniestros), `brain.json`, `oficina.css` (piel), `viva.js` (3D), `caras.webp` y `retratos/` (caras de los agentes) y `vendor/` (librerías; ver [LICENCIAS](vendor/LICENCIAS.md), D-015 y D-016).
 
 Es una planta isométrica con siete departamentos y 34 agentes alrededor del cerebro. El séptimo departamento es **Sectores**: seis expertos (seguros, sanidad privada, asesorías y despachos, servicios financieros no bancarios, industria y logística). La priorización está en `knowledge/sectores/priorizacion.md`.
 

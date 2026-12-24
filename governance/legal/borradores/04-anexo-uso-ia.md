@@ -1,5 +1,7 @@
 # Anexo de uso de inteligencia artificial · BORRADOR PARA ABOGADO
 
+> **Nota del 23/12/2026 (D-059):** la marca es Esclusa. Donde pone «Varios», el nombre provisional de noviembre, se refiere a la misma empresa. El texto no se ha cambiado; la razón social sigue pendiente (M-003).
+
 > No firmar ni enviar. Anexo 4 del contrato marco. Base: Reglamento (UE) 2024/1689 modificado por el Reglamento (UE) 2026/1744 ([RIA-2024-1689](../../../knowledge/fuentes/registro.md#ria-2024-1689), [UE-RIA-OMNIBUS](../../../knowledge/fuentes/registro.md#ue-ria-omnibus)). Las fechas se han comprobado en EUR-Lex el 26/11/2026.
 
 ## 1. Qué sistema es y para qué se usa

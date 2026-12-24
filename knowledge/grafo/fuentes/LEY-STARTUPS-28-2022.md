@@ -18,7 +18,7 @@ tags:
 
 - Origen: <https://www.boe.es/eli/es/l/2022/12/21/28/con>
 - Registro: [[knowledge/fuentes/registro|registro de fuentes]]
-- Nota: Requisitos para ser empresa emergente y sus ventajas fiscales; requiere acreditación de ENISA. Comprobar si Varios encaja antes de contar con ellas.
+- Nota: Requisitos para ser empresa emergente y sus ventajas fiscales; requiere acreditación de ENISA. Comprobar si Esclusa encaja antes de contar con ellas.
 
 ## Citada en
 

@@ -168,7 +168,7 @@ def navegacion():
         nav["especialistas"][e["id"]] = {"nombre": e["nombre"], "departamento": e["dep"], "ficha": efile(e), "oficina": e["oficina"], "procesos": e["procesos"], "leer": e["consulta"], "convoca": [c.split(" ")[0] for c in e["convoca"]]}
     OUT["knowledge/navigation.json"] = json.dumps(nav, ensure_ascii=False, indent=1) + "\n"
     fn = "knowledge/INDEX.md"
-    s = AVISO + "# Índice del conocimiento de Varios\n\nPunto de entrada para cualquier especialista, humano o agente. Antes de empezar una tarea:\n\n"
+    s = AVISO + "# Índice del conocimiento de Esclusa\n\nPunto de entrada para cualquier especialista, humano o agente. Antes de empezar una tarea:\n\n"
     s += "1. Lee [DECISIONS.md](../DECISIONS.md) y [CLAUDE.md](../CLAUDE.md).\n2. Busca precedentes en [precedents/](../precedents/README.md) ([protocolo](metodologias-transversales/consultar-historico.md)).\n3. Localiza tu tarea en la tabla y abre lo que indica.\n4. Si investigas fuera, sigue [investigar.md](metodologias-transversales/investigar.md) y registra la fuente.\n\n"
     s += "Versión para máquinas: [navigation.json](navigation.json).\n\n## Por tipo de tarea\n\n| Tarea | Responsable | Consultar a | Procesos | Leer | Regla cruzada |\n|---|---|---|---|---|---|\n"
     for t in TAREAS:

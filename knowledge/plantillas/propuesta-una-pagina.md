@@ -18,7 +18,7 @@ estado: "draft"
 Una cara A4. Las partes entre corchetes se rellenan; lo demás se deja tal cual.
 
 ```
-[MARCA] · Propuesta para [nombre del negocio, solo en la copia que se le entrega]
+Esclusa · Propuesta para [nombre del negocio, solo en la copia que se le entrega]
 [fecha] · válida hasta [fecha] · [nombre del socio]
 
 LO QUE PROPONEMOS (una frase)
@@ -62,7 +62,7 @@ LO QUE NECESITAMOS DE VOSOTROS
 
 SIGUIENTE PASO
 [Uno solo: firmar / otra reunión para ajustar / no seguir]. Si es no, también nos sirve saber por qué.
-[Nombre del socio] · [contacto de [MARCA]]
+[Nombre del socio] · [contacto de Esclusa]
 ```
 
 ## Por qué es así

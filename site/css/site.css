@@ -156,7 +156,7 @@ footer{max-width:1140px;margin:0 auto;padding:30px 20px 50px;color:var(--ink-mut
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
-/* Varios: acentos burdeos y banda superior */
+/* Esclusa: acentos en el segundo color y banda superior */
 body::before{content:"";position:fixed;inset:0 0 auto 0;height:6px;background:linear-gradient(90deg,var(--wine) 0 33.3%,var(--accent) 33.3% 66.6%,var(--champ) 66.6% 100%);z-index:60}
 .eyebrow{color:var(--wine)}
 .num{background:var(--wine);color:var(--on-wine)}

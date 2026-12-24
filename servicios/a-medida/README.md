@@ -1,6 +1,6 @@
 # Servicios a medida
 
-Trabajos por encargo, con alcance cerrado, para cuando un cliente necesita una pieza concreta y no un proyecto entero. Es la tercera de las cuatro maneras de contratar a Varios que propone la web nueva (`web/varios/MAPA.md`, «Servicios»): consultoría por fases, formación, trabajos a medida y programas por sector.
+Trabajos por encargo, con alcance cerrado, para cuando un cliente necesita una pieza concreta y no un proyecto entero. Es la tercera de las cuatro maneras de contratar a Esclusa que propone la web nueva (`web/varios/MAPA.md`, «Servicios»): consultoría por fases, formación, trabajos a medida y programas por sector.
 
 **Estado (10/12/2026):** propuesta (D-053), sin construir nada y sin precios. Nada de esta lista se vende hasta que los socios la aprueben (pregunta 16 de [docs/21](../../docs/21-trabajo-nocturno.md)). Escrita por Claude en la tanda nocturna G6.
 

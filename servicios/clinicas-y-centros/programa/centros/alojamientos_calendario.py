@@ -53,7 +53,7 @@ ORIGENES = {k: v for k, v in al.ORIGENES.items() if k != "directa"}
 ENLACE_ENCENDIDO = False  # D-044 sin escribir: el programa no lee enlaces (pregunta 20.c de docs/21)
 MAX_BYTES = 2_000_000
 MAX_EVENTOS = 5000
-PRODID = "-//Varios//Programa de centros//ES"
+PRODID = "-//Esclusa//Programa de centros//ES"
 _FECHA_ICS = re.compile(r"^(\d{4})(\d{2})(\d{2})$")
 _FECHA_HORA_ICS = re.compile(r"^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z?)$")
 _DURACION = re.compile(r"^\+?P(?:(\d+)W|(?:(\d+)D)?(?:T(?:\d+H)?(?:\d+M)?(?:\d+S)?)?)$")

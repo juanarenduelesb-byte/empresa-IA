@@ -18,7 +18,7 @@ tags:
 
 - Origen: <https://www.ciencia.gob.es/en/Noticias/2026/abril/MICIU-lanza-convocatoria-NEOTEC-2026.html>
 - Registro: [[knowledge/fuentes/registro|registro de fuentes]]
-- Nota: Subvención para empresas de base tecnológica; 20,38 M€ en 2026. La de 2026 está cerrada: vigilar la de 2027. Exige tecnología propia: valorar si Varios encaja.
+- Nota: Subvención para empresas de base tecnológica; 20,38 M€ en 2026. La de 2026 está cerrada: vigilar la de 2027. Exige tecnología propia: valorar si Esclusa encaja.
 
 ## Citada en
 

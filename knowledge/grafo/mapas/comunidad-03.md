@@ -1,22 +1,19 @@
 ---
 tipo: "mapa"
 comunidad: 3
-miembros: 92
-cohesion: 0.07
+miembros: 84
+cohesion: 0.08
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 3 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
-92 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
+84 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
 
 ## Documentos
 
-- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
 - [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
-- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
-- [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
 - [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
 - [[claude/habilidades/integracion-continua|Integración continua]]
 - [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
@@ -88,20 +85,15 @@ tags:
 - [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
 - [[claude/habilidades/adr|Decisión de arquitectura]]
 - [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
-- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
-- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
 - [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
-- [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
 - [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
 - [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
 - [[claude/habilidades/ficha-integracion|Ficha de integración]]
 - [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
-- [[claude/habilidades/icp|Cliente ideal (ICP)]]
 - [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
 - [[claude/habilidades/integracion-continua|Integración continua]]
 - [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
 - [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
-- [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
 - [[claude/habilidades/modelo-datos|Modelo de datos]]
 - [[claude/habilidades/observabilidad|Observabilidad y alertas]]
 - [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]

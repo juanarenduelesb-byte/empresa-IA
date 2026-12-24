@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 10
-miembros: 39
-cohesion: 0.16
+miembros: 45
+cohesion: 0.13
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 10 · processes/catalog · Experto en sanidad privada y Arquitecto de procesos
 
-39 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
+45 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
 
 ## Documentos
 
@@ -20,16 +20,21 @@ tags:
 - [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
 - [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
 - [[processes/catalog/P33-diseno-y-validacion-to-be|P33 · Diseño y validación TO-BE]]
+- [[knowledge/agentes/kpi|Métricas]]
 - [[processes/catalog/P32-descubrimiento-de-procesos|P32 · Descubrimiento de procesos]]
 - [[processes/catalog/P38-gestion-de-despliegue-por-cliente|P38 · Gestión de despliegue por cliente]]
 - [[knowledge/sectores/priorizacion|Priorización de sectores]]
 - [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
 - [[processes/catalog/P37-medicion-de-rendimiento-y-valor|P37 · Medición de rendimiento y valor]]
+- [[knowledge/procesos/metricas|Especialista en métricas]]
 - [[processes/catalog/P31-calificacion-de-oportunidad|P31 · Calificación de oportunidad]]
 - [[processes/catalog/P34-gestion-de-definiciones-de-proceso|P34 · Gestión de definiciones de proceso]]
 - [[knowledge/sectores/README|Sectores]]
 - [[processes/catalog/P35-gestion-de-instancias-y-excepciones|P35 · Gestión de instancias y excepciones]]
 - [[processes/templates/proceso-cliente|<sector> · <proceso>]]
+- [[knowledge/plantillas/ficha-kpi|KPI: <nombre>]]
+- [[claude/habilidades/ficha-metrica|Ficha de métrica]]
+- [[claude/habilidades/linea-base|Línea base]]
 - [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
 - [[knowledge/procesos/sectores|Especialistas sectoriales]]
 
@@ -42,6 +47,7 @@ tags:
 
 ## Habilidades
 
+- [[claude/habilidades/linea-base|Línea base]]
 - [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
 
 ## Fuentes

@@ -259,6 +259,28 @@ Los de la fila alta y casi todos los de texto **no se ven hoy** porque el modelo
 
 **Queda, y es de los socios:** si el Control B vale con la IA simulada. La propuesta es medir antes una de verdad (Q12).
 
+### Revisión independiente de Q9 a Q13
+**Hecha el 24/12, antes de subir nada,** por un revisor que no había visto el trabajo y que reprodujo cada fallo. Arreglado, con su prueba en `tests/db/test_revision_q9_q13.py` y `tests/test_medicion.py`:
+
+| Gravedad | Qué pasaba | Ahora |
+|---|---|---|
+| **Alta** | **Con Q9 se podía abrir el parte dos veces:** si el proceso caía justo tras llamar a la aseguradora, la marca de «usada» se perdía y dejaba volver a revisar. Tampoco se podía decir si se había abierto | Cuenta también el aviso que la puerta deja antes de llamar. Primero, una persona dice si se abrió |
+| Media | Si se decía «se abrió» después de rehacer el encargo, el número no llegaba al libro y volvía a preguntar | Se da por abierto en ese momento, con su número |
+| Media | Un agente podía cancelar el paso del libro o el de la revisión | Ni un agente ni una persona. Con el parte abierto y sin su número en el libro no se termina |
+| Media | Dar la revisión por hecha sin hacerla dejaba el siniestro sin salida | Se puede revisar después |
+| Media | En la pantalla, un siniestro bloqueado o reabierto no tenía ningún botón | «Que siga» |
+| Media | Si la API del modelo no decía cuántos tokens gastó, el tope de la medición no paraba nada | Esa respuesta cuenta por lo más caro |
+| Media | Con un herido, la persona podía escribir un dato de salud en el número de póliza | Tiene que ser de la cartera o quedarse vacío |
+| Baja | Una queja vista al revisar otra vez no salía en el libro; el texto de un mensaje rechazado se quedaba; la medición no contaba un parte con un dato mal; una carta sin decidir salía con el encargo cerrado; textos falsos en la pantalla | Arreglado |
+
+**Sin arreglar, y dicho:**
+- **Un mensaje que llega otra vez igual a un siniestro ya cerrado no avisa a nadie** (desde Q1): solo queda en la auditoría.
+- **Lo que el modelo no consigue leer solo se puede cancelar, y cancelarlo apaga el aviso del libro.** Con un modelo de verdad será habitual: hay que poder revisarlo a mano antes de usar uno.
+- **Con el parte ya abierto no hay forma de rectificar el libro:** solo se cambian la liquidación y la reclamación.
+- Un siniestro con una póliza que no es de la cartera avisa del plazo sin fin.
+- **Quien devolvió un siniestro una vez ya no lo puede aprobar nunca,** aunque luego lo revise otra persona. Con dos personas se queda parado. Es una regla de control: la deciden los socios (pregunta 24.a).
+- Una aprobación dada y sin usar no caduca.
+
 ## 5. Lo que no se hace (para no crecer)
 - Ni cola de trabajos ni planificador aparte: las tareas las coge el ejecutor de Q2 de la propia base.
 - Ni sandbox (es «si da tiempo» de S6) ni llamadas reales a ninguna aseguradora: la apertura es **simulada**.

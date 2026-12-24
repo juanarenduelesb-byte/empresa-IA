@@ -18,7 +18,8 @@ Para Juan. Manda los 20 mensajes **inventados** a Claude y dice, campo por campo
 
 | Línea | Qué mirar |
 |---|---|
-| Se abriría un parte que no toca, sin que nada avise | Tiene que ser **0**. Es el error que ninguna regla para |
+| Se abriría un parte que no toca, sin que nada avise | Tiene que ser **0**. Ninguna regla lo para |
+| Se abriría el parte que toca con un dato equivocado | La póliza, la fecha, el ramo o la causa están mal leídos. Lo tiene que cazar quien revisa |
 | Inventado | El mensaje no lo dice y la IA da un valor. Es peor que «perdido»: lo perdido lo rellena una persona |
 | Acción correcta | Si, con lo que leyó la IA, las reglas mandan el siniestro a donde toca |
 | Sin una respuesta válida | Si salen todos, copia el motivo del final: suele ser la forma de la respuesta, no lo que entiende |

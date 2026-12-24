@@ -238,7 +238,8 @@ class ProveedorClaude:
         codigo, datos = (self.enviar or self._enviar)(req, plazo_s)
         if codigo != 200:
             # Solo el tipo de error: el mensaje de la API podría repetir parte de lo enviado.
-            tipo = (datos.get("error") or {}).get("type", "desconocido") if isinstance(datos, dict) else "desconocido"
+            error = datos.get("error") if isinstance(datos, dict) else None
+            tipo = error.get("type", "desconocido") if isinstance(error, dict) else "desconocido"
             clase = ("transitorio" if codigo in TRANSITORIOS else "autorizacion" if codigo in AUTORIZACION
                      else "permanente")
             raise ErrorClasificado(clase, f"API de Claude: HTTP {codigo} ({tipo})")

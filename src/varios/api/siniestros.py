@@ -88,12 +88,15 @@ def detalle(encargo_id: uuid.UUID, ctx: Ctx) -> dict:
             "extraccion": x and {"valores": x.valores, "desconocidos": x.desconocidos, "notas": x.notas,
                                  "modelo": x.modelo},
             **exp,
-            "aprobacion": next((_aprobacion(a) for a in reversed(repo.aprobaciones(sol.id)) if a.tarea_id), None),
+            "aprobacion": next((_aprobacion(a) | {"intentada": repo.intentada(a)}
+                                for a in reversed(repo.aprobaciones(sol.id)) if a.tarea_id), None),
             "tareas": [{"id": str(t.id), "paso": (t.clave_idempotencia or "").rsplit(":", 1)[-1], "estado": t.estado,
                         "omitida": t.omitida, "error": t.ultimo_error if t.estado == "blocked" else None}
                        for t in repo.tareas(sol.id) if t.plan_id is not None],
             "espera": [y["tipo"] for y in espera],
             "plazo_libro": next((y["motivo"] for y in espera if y["tipo"] == "plazo_libro"), None),
+            # Quien revisó alguna vez los datos no aprueba la apertura (Q4), aunque la última revisión sea de otro.
+            "revisores": repo.revisores(sol.id),
             "historia": [{"momento": e.momento.isoformat(), "actor": nombres.get(e.actor, e.actor), "accion": e.accion,
                           "despues": e.despues, "motivo": e.motivo} for e in repo.eventos(sol.id)],
             "opciones": {"ramo": list(get_args(Ramo)), "causa": list(causas()),

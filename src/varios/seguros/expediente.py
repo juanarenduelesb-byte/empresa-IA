@@ -27,7 +27,7 @@ from sqlalchemy import func, select, text
 
 from varios.db import modelos
 from varios.db.puerta import huella_parametros
-from varios.db.repositorio import ESTADOS_CON_TAREAS, NoEncontrado, Repositorio
+from varios.db.repositorio import ESTADOS_CERRADOS, ESTADOS_CON_TAREAS, NoEncontrado, Repositorio
 from varios.procesos.reglas import (
     AprobacionInvalida,
     MensajeNoValido,
@@ -54,6 +54,10 @@ def sin_confirmar(valores: dict, r: Resultado) -> list[str]:
     if "EX-01" in r.excepciones and valores["fecha_conocimiento"] is None:
         faltan.append("fecha_conocimiento")
     return faltan
+
+
+def _reclama(v: dict) -> bool:
+    return bool(v["queja"] or v["reclamacion_judicial_o_atestado"])
 
 
 MOTIVO_NO_GUARDADO = "Hay daños personales: el motivo que escribió la persona no se guarda (D-024)"
@@ -111,10 +115,15 @@ class Expediente:
 
     # --- paso `revisar`, de una persona -------------------------------------------------------
     def se_puede_rehacer(self, sol: modelos.Solicitud) -> bool:
-        """Q9: el encargo se rehízo (RETRABAJO o REABIERTO) después de revisarlo y no se ha llamado a la aseguradora.
-        Con el parte abierto, o sin saber si se abrió, no se vuelve a revisar: podría abrirse otro."""
+        """Q9: el encargo se rehízo (RETRABAJO o REABIERTO) después de revisarlo, o alguien dio la revisión por hecha
+        sin hacerla, y no se ha llamado a la aseguradora. Con el parte abierto, o sin saber si se abrió, no se vuelve a
+        revisar: podría abrirse otro."""
+        if sol.estado not in ESTADOS_CON_TAREAS or self.propuesta(sol.id) is None or \
+                self.repo.tarea_del_paso(sol.id, "revisar").estado != "succeeded":
+            return False
         r = self.revision(sol.id)
-        return r is not None and r.version != sol.version and not self.repo.apertura_intentada(sol.id)
+        vale = r is not None and r.decision != "devuelta" and r.version == sol.version
+        return not vale and not self.repo.apertura_intentada(sol.id)
 
     def revisar(self, solicitud_id: uuid.UUID, decision: str, motivo: str,
                 correcciones: dict | None = None) -> modelos.Revision:
@@ -128,7 +137,7 @@ class Expediente:
         sol = repo.solicitud(solicitud_id, bloquear=True)  # dos tramitadores a la vez: uno detrás de otro
         t = repo.tarea_del_paso(sol.id, "revisar")
         p, previa = self.propuesta(sol.id), self.revision(sol.id)
-        if sol.estado in ESTADOS_CON_TAREAS and t.estado == "succeeded" and self.se_puede_rehacer(sol):
+        if self.se_puede_rehacer(sol):
             repo.rehacer_desde(t.id, "Se vuelve a revisar: el encargo se rehízo")
         if sol.estado not in ESTADOS_CON_TAREAS or t.estado not in ("queued", "running") or p is None or \
                 not repo.anteriores_hechos(t):
@@ -140,6 +149,10 @@ class Expediente:
             raise TransicionInvalida("No hay ninguna corrección: si todo está bien, acéptala")
         if decision != "corregida" and correcciones:
             raise TransicionInvalida("Las correcciones van con la decisión «corregida»")
+        if valores["danos_personales"] and valores["poliza_numero"] is not None and \
+                valores["poliza_numero"] not in {p.numero for p in repo.polizas()}:
+            # Como al extraer (Q8): con heridos, el único texto que se guarda es un número de la cartera.
+            raise MensajeNoValido("Con heridos, la póliza tiene que ser de la cartera o quedarse vacía")
         r = self._evaluar(valores, self._recibido_el(x))
         faltan = sin_confirmar(valores, r)
         if decision != "devuelta" and faltan:
@@ -214,7 +227,7 @@ class Expediente:
         revisión ya no vale para esta versión o si el siniestro se cerró sin tramitar."""
         r, sol = self.revision(solicitud_id), self.repo.solicitud(solicitud_id)
         if r is None or r.decision == "devuelta" or r.version != sol.version or \
-                sol.estado in ("RECHAZADO", "CANCELADO"):
+                sol.estado in ESTADOS_CERRADOS:
             return None
         if r.resultado["accion"] not in CON_CARTA:  # con heridos la acción es siempre `pasar_a_persona`
             return None
@@ -297,7 +310,7 @@ class Expediente:
             numero=(ultimo or 0) + 1, poliza_id=poliza.id, poliza_numero=poliza.numero,
             fecha_ocurrencia=v["fecha_ocurrencia"], fecha_conocimiento=v["fecha_conocimiento"],
             fecha_declaracion=declarado_el, anotado_por=repo.quien.usuario,
-            reclamacion="por_clasificar" if v["queja"] or v["reclamacion_judicial_o_atestado"] else "ninguna")
+            reclamacion="por_clasificar" if _reclama(v) else "ninguna")
         repo.sesion.add(a)
         repo.sesion.flush()
         repo.registrar("libro_anotado", f"libro:{a.id}", None, f"{serie}/{a.numero}",
@@ -316,6 +329,8 @@ class Expediente:
         antes = {c: getattr(a, c) for c in ("poliza_numero", "fecha_ocurrencia", "fecha_conocimiento")}
         antes = {c: v.isoformat() if isinstance(v, date) else v for c, v in antes.items()}
         cambios = {c: [v, rev.valores[c]] for c, v in antes.items() if v != rev.valores[c]}
+        if a.reclamacion == "ninguna" and _reclama(rev.valores):
+            cambios["reclamacion"] = ["ninguna", "por_clasificar"]  # se clasifica con `actualizar_libro`
         if not rev.resultado["anotar_libro_siniestros"]:
             cambios["corresponde"] = [True, False]
         return cambios
@@ -404,7 +419,7 @@ class Expediente:
             "parte": parte,
             "carta": self._ver_carta(sol.id),
             "libro": a and ver_anotacion(a, self.rectificacion(a)),
-            "se_puede_revisar_otra_vez": sol.estado in ESTADOS_CON_TAREAS and self.se_puede_rehacer(sol),
+            "se_puede_revisar_otra_vez": self.se_puede_rehacer(sol),
         }
 
 

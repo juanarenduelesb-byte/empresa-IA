@@ -29,6 +29,7 @@ from .apertura import Caso, Poliza, evaluar
 from .expediente import sin_confirmar
 from .extraccion import CAMPOS, CASOS, VERSION, RespuestaNoValida, a_hechos, peticion, simulado_de_casos, validar
 
+DEL_PARTE = ("poliza_numero", "fecha_ocurrencia", "ramo", "causa")  # lo que se manda a la aseguradora (`parte`)
 FALLOS_SEGUIDOS = 3  # si la API falla tres casos seguidos, no se sigue probando
 
 
@@ -53,6 +54,7 @@ class Medicion:
     acciones_bien: int = 0
     acciones_mal: dict[str, str] = field(default_factory=dict)  # caso: «esperada → la que saldría»
     peligrosos: list[str] = field(default_factory=list)  # se abriría un parte que no toca y nada avisa a la persona
+    datos_mal: list[str] = field(default_factory=list)  # el parte sí toca, pero saldría con un dato equivocado
     sin_llamar: list[str] = field(default_factory=list)
     parado: str | None = None  # por qué no se llegó al final
     coste_eur: float | None = None  # lo que dicen los tokens de las respuestas
@@ -117,10 +119,14 @@ def medir(adaptador: Adaptador, casos: list[Caso] | None = None, tope_eur: float
         except ErrorClasificado as e:
             if e.tipo in NO_REINTENTABLES:  # la clave o la petición están mal: los demás fallarían igual
                 m.parado, m.sin_llamar = str(e), [c.id for c in casos[n:]]
+        except Exception as e:  # noqa: BLE001 - algo no previsto: se para, sin perder el informe de lo gastado
+            m.parado, m.sin_llamar = f"Error no previsto: {type(e).__name__}", [c.id for c in casos[n:]]
         if adaptador.precio:
             ll = adaptador.registro[-1]
             m.coste_eur += ll.coste_eur or 0.0
-            m.reserva_eur += (ll.intentos - (1 if r else 0)) * peor_intento(p, adaptador.precio)
+            # Una respuesta que no dice sus tokens (o dice cero) cuesta algo y no se sabe cuánto: cuenta por lo peor.
+            contado = r is not None and r.tokens_entrada > 0 and r.tokens_salida > 0
+            m.reserva_eur += (ll.intentos - contado) * peor_intento(p, adaptador.precio)
         if m.parado:
             break
         if r is None:
@@ -163,6 +169,9 @@ def _accion(m: Medicion, caso: Caso, dado: dict, polizas: dict[str, Poliza]) -> 
     r = evaluar(a_hechos(dado), caso.fecha_recepcion, polizas)
     if r.accion == caso.esperado.accion:
         m.acciones_bien += 1
+        bueno = caso.hechos.model_dump(mode="json")
+        if r.accion == "preparar_parte" and any(dado[c] != bueno[c] for c in DEL_PARTE):
+            m.datos_mal.append(caso.id)
         return
     por_confirmar = sin_confirmar(dado, r)
     m.acciones_mal[caso.id] = f"{caso.esperado.accion} → {r.accion}" + (
@@ -182,10 +191,12 @@ def informe(m: Medicion) -> str:
                f"Casos con la acción correcta: {m.acciones_bien} de {hechos}",
                f"Se abriría un parte que no toca, sin que nada avise: {len(m.peligrosos)} {' '.join(m.peligrosos)}"
                .rstrip(),
+               f"Se abriría el parte que toca con un dato equivocado: {len(m.datos_mal)} {' '.join(m.datos_mal)}"
+               .rstrip(),
                f"Casos sin una respuesta válida: {len(m.sin_respuesta)} {' '.join(m.sin_respuesta)}".rstrip()]
     if m.coste_eur is not None:
         lineas.append(f"Coste según los tokens: {m.coste_eur:.4f} €" + (
-            f", más hasta {m.reserva_eur:.4f} € de intentos fallidos" if m.reserva_eur else "") + (
+            f", más hasta {m.reserva_eur:.4f} € de intentos fallidos o sin contar" if m.reserva_eur else "") + (
             f" (tope: {m.tope_eur:.2f} €)" if m.tope_eur is not None else "") +
             ". Es una cuenta con el precio que se dio, no la factura.")
     lineas += ["", "campo | bien | distinto | perdido | inventado | casos con error",

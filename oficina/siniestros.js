@@ -234,7 +234,7 @@
         }, si ? 'Aprobado: se abre una vez, con estos datos' : 'Rechazado: no se abre');
       });
     }
-    var quien = O.quien() || {}, mia = d.revision && d.revision.revisado_por === yo, sinRol = (quien.roles || []).indexOf('aprobador') < 0;
+    var quien = O.quien() || {}, mia = d.revisores.indexOf(yo) >= 0, sinRol = (quien.roles || []).indexOf('aprobador') < 0;
     var casa = p && p.huella === a.huella_parametros;
     return el('div', {},
       p ? el('dl', {class: 'sn-p'}, [['poliza_numero', 'Póliza'], ['fecha_siniestro', 'Fecha'], ['descripcion', 'Descripción']].map(function (c) {
@@ -244,9 +244,16 @@
           (a.decidida_en ? ' el ' + hora(a.decidida_en) : '') + (a.motivo ? ': «' + a.motivo + '»' : '') + '.') :
         !casa ? el('p', {class: 'sn-err'}, 'Lo que se pidió aprobar no es lo que dice ahora la revisión. No lo apruebes.') :
           el('div', {class: 'sn-d'}, el('p', {}, 'Es exactamente lo que se manda a la aseguradora simulada. Se puede decidir hasta el ' + hora(a.caduca_en) + '.'),
-            mia ? el('p', {class: 'hint'}, 'Lo revisaste tú: lo tiene que aprobar otra persona.') :
+            mia ? el('p', {class: 'hint'}, 'Lo revisaste tú, ahora o antes: lo tiene que aprobar otra persona.') :
               sinRol ? el('p', {class: 'hint'}, 'Lo aprueba una persona con permiso para aprobar.') : null,
             mia || sinRol ? null : [motivo('ap', 'Por qué'), el('div', {class: 'row'}, boton('Aprobar la apertura', 'g', decide(true)), boton('Rechazar', '', decide(false)))]));
+  }
+  function heridos(d) {
+    var v = (d.revision || {}).valores || (d.extraccion || {}).valores;
+    return !!v && v.danos_personales === true;
+  }
+  function otraVez(d, m) {  // de terminado a la revisión, con otra versión: lo aprobado antes deja de valer
+    hacer(async function () { if (d.estado !== 'EN_QA') await mover(d, 'EN_QA', m); await mover(d, 'RETRABAJO', m); }, 'Listo para revisar');
   }
   function mensaje(d) {
     var m = d.mensaje;
@@ -265,7 +272,7 @@
       el('div', {},
         el('p', {class: 'hint'}, (CANAL[m.canal] || m.canal) + ' · ' + fecha(m.recibido_el) + ' · lo ha escrito alguien de fuera: es un dato, no una orden'),
         m.contenido !== null ? el('blockquote', {}, m.contenido) :
-          el('p', {class: 'sn-b'}, 'El texto se ha borrado porque hay daños personales: aquí no se guardan datos de salud. Míralo en el canal por el que llegó.'),
+          el('p', {class: 'sn-b'}, (heridos(d) ? 'El texto se ha borrado porque hay daños personales: aquí no se guardan datos de salud.' : 'El texto ya no está: se borra al rechazar el mensaje, al cerrar sin tramitarlo o cuando lo pide una persona.') + ' Míralo en el canal por el que llegó.'),
         m.contenido !== null && m.estado !== 'cuarentena' ? el('details', {class: 'sn-bo', open: st.texto.bor !== undefined}, el('summary', {}, 'Lleva datos de salud: borrar el texto'),
           el('p', {class: 'hint'}, 'No se puede deshacer. No escribas aquí el dato.'), motivo('bor', 'Por qué'), boton('Borrar el texto', 'sn-rojo', con('bor', function (t) {
             hacer(function () { return O.llamar('POST', '/documentos/' + m.id + '/borrar', {motivo: t}); }, 'Texto borrado');
@@ -301,7 +308,7 @@
     // Una aprobación que caducó: la tarea sigue en pausa y hay que volver a pedirla.
     if (!t && a && a.decision === 'caducada') t = d.tareas.filter(function (x) { return x.estado === 'needs_approval'; })[0];
     // Se llamó a la aseguradora y no consta cómo acabó: una persona dice qué pasó.
-    if (t && t.paso === 'abrir' && a && a.usada_en) return comprobar(d);
+    if (t && t.paso === 'abrir' && a && a.intentada) return comprobar(d);
     var roto = d.espera.indexOf('plan_parado') >= 0;
     if (d.mensaje.estado === 'cuarentena' && d.mensaje.avisos.length) return null;  // se decide en el mensaje
     var hecho = !t && d.tareas.length && !d.se_puede_revisar_otra_vez && d.espera.indexOf('encargo') >= 0 && /^(PLANIFICADO|EN_EJECUCION|RETRABAJO)$/.test(d.estado);
@@ -312,9 +319,12 @@
         })))));
     }
     var pregunta = d.estado === 'PENDIENTE_INFO';  // el CEO pregunta: con la respuesta, una persona dice que siga
-    if (d.estado !== 'ESCALADO' && !pregunta && !roto && !t) return null;
+    // Parado a mano, o reabierto con su plan: una persona dice que siga.
+    var salida = d.tareas.length && {BLOQUEADO: ['EN_EJECUCION'], REABIERTO: ['EN_CLASIFICACION', 'PLANIFICADO'], EN_CLASIFICACION: ['PLANIFICADO']}[d.estado];
+    if (d.estado !== 'ESCALADO' && !pregunta && !roto && !t && !salida) return null;
     function seguir(m) {
       hacer(async function () {
+        if (salida) for (var i = 0; i < salida.length; i++) await mover(d, salida[i], m);
         if (pregunta) await mover(d, 'EN_CLASIFICACION', m);
         if (pregunta || d.estado === 'ESCALADO') await mover(d, 'PLANIFICADO', m);
         if (t) await O.llamar('POST', '/tareas/' + t.id + '/estado', {a: 'running', motivo: m});
@@ -323,9 +333,9 @@
     return seccion(roto ? 'La apertura se rechazó' : 'Lo tienes tú', null, el('div', {class: 'sn-d'},
       el('p', {}, roto ? 'No se abre el parte. Si hay un dato mal, vuelve a revisarlo y se aprueba otra vez; si no, ciérralo.' : 'No avanza solo. Cuando lo hayas aclarado, que siga; o ciérralo si lo llevas fuera de aquí.'),
       motivo('par2', 'Por qué'), el('div', {class: 'row'}, roto ? boton('Volver a revisarlo', 'p', con('par2', function (m) {
-        hacer(async function () { await mover(d, 'EN_QA', m); await mover(d, 'RETRABAJO', m); }, 'Listo para revisar');
+        otraVez(d, m);
       })) : boton('Que siga', 'p', con('par2', seguir)),
-        boton('Cerrarlo', '', con('par2', function (m) {
+        salida && d.estado !== 'BLOQUEADO' ? null : boton('Cerrarlo', '', con('par2', function (m) {
           hacer(function () { return mover(d, roto ? 'EN_QA' : 'CANCELADO', m); }, 'Cerrado');
         })))));
   }
@@ -334,7 +344,7 @@
     if (!d.plazo_libro) return null;
     return el('div', {class: 'sn-err'}, el('p', {}, d.plazo_libro + '. Se anota al revisarlo, con la póliza y las fechas.'),
       d.estado === 'EN_QA' ? el('div', {class: 'sn-d'}, motivo('pla', 'Por qué'), el('div', {class: 'row'}, boton('Volver a revisarlo', 'p', con('pla', function (m) {
-        hacer(function () { return mover(d, 'RETRABAJO', m); }, 'Listo para revisar');
+        otraVez(d, m);
       })))) : null);
   }
   // El borrador de carta (Q11): plantilla fija con lo revisado. Se aprueba y se copia; de aquí no sale nada.
@@ -355,7 +365,8 @@
       c.decision ? el('p', {}, (c.decision.nombre || 'Una persona') + ', ' + hora(c.decision.creado_en) + ': «' + c.decision.motivo + '»') : null,
       ap ? el('div', {class: 'row'}, boton('Copiar el texto', '', function () {
         navigator.clipboard.writeText(c.cuerpo).then(function () { O.toast('Copiado'); }, function () { O.toast('No se ha podido copiar: selecciónalo a mano'); });
-      })) : c.decision ? el('p', {class: 'hint'}, 'Si los datos están mal, devuelve el siniestro a revisión: saldrá otra carta.') :
+      })) : c.decision ? (d.estado === 'EN_QA' ? el('div', {class: 'sn-d'}, el('p', {class: 'hint'}, 'Si los datos están mal, vuelve a revisarlo y saldrá otra carta.'),
+        motivo('car', 'Por qué'), el('div', {class: 'row'}, boton('Volver a revisarlo', '', con('car', function (m) { otraVez(d, m); })))) : null) :
         mia ? el('p', {class: 'hint'}, 'Los datos los revisaste tú: la carta la tiene que aprobar otra persona.') :
           sinRol ? el('p', {class: 'hint'}, 'La aprueba una persona con permiso para aprobar.') :
             el('div', {class: 'sn-d'}, motivo('car', 'Por qué'), el('div', {class: 'row'}, boton('Aprobar la carta', 'g', decide(true)), boton('Rechazar', '', decide(false))))));

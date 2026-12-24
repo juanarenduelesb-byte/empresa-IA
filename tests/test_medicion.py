@@ -190,3 +190,27 @@ def test_un_campo_mal_que_no_cambia_la_accion():
 def test_el_informe_dice_por_que_no_valio_la_respuesta():
     m = _con_cambio("S01", causa="inventada por el modelo")
     assert m.motivos == {"S01": "No es lo pedido: causa"} and "inventada por" not in informe(m)
+
+
+# --- revisión independiente (24/12) ------------------------------------------------------------------------
+def test_si_la_respuesta_no_dice_sus_tokens_el_tope_sigue_valiendo(con_clave, capsys):
+    enviar, vistas = _api(tokens=(0, 0))
+    peor = peor_caso(la_peticion(los_casos()[0]), _adaptador())
+    assert main([*ORDEN[:-1], f"{peor * 2.5:.4f}"], lambda _: "sí", enviar) == 2
+    assert 1 <= len(vistas) < 20 and "sin contar" in capsys.readouterr().out
+
+
+def test_un_error_raro_de_la_api_no_pierde_el_informe(con_clave, capsys):
+    def enviar(req, plazo):
+        return 400, {"error": "texto suelto"}
+    assert main(ORDEN, lambda _: "sí", enviar) == 2 and "PARADO" in capsys.readouterr().out
+
+    def roto(req, plazo):
+        raise KeyError("x")
+    assert main(ORDEN, lambda _: "sí", roto) == 2 and "KeyError" in capsys.readouterr().out
+
+
+def test_el_parte_que_toca_con_un_dato_mal_se_cuenta_aparte():
+    m = _con_cambio("S01", fecha_ocurrencia="2026-11-18")
+    assert m.acciones_bien == 20 and m.datos_mal == ["S01"] and "dato equivocado: 1 S01" in informe(m)
+    assert _con_cambio("S01", hay_contacto=True).datos_mal == []

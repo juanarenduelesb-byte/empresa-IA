@@ -10,8 +10,8 @@ Salida:
   precedents/oficina/...                     Markdown legible que sí entra en el cerebro:
      README.md, encargos/, conversaciones/, proyectos/, memoria.md, reglas-y-habilidades.md, decisiones.md
 
-Privacidad: se excluye todo lo de proyectos marcados como confidenciales, el texto de los
-documentos subidos (solo se guarda su nombre) y cualquier registro que contenga un posible secreto.
+Privacidad: se excluye todo lo de proyectos marcados como confidenciales (también sus piezas, sus mensajes de chat y
+las correcciones y decisiones que salen de sus encargos), el texto de los documentos subidos (solo se guarda su nombre) y cualquier registro que contenga un posible secreto.
 Uso: python3 tools/registro_oficina.py CARPETA [--desde ISO]
 """
 import json
@@ -64,6 +64,35 @@ def leer_entrada(carpeta, col):
     return [r for r in j if isinstance(r, dict) and r.get("id") and isinstance(r.get("data"), dict)]
 
 
+def quitar_confidenciales(db):
+    """Fuera todo lo de los proyectos confidenciales. Repaso del 24/12: el volcado solo trae lo nuevo, así que la noche
+    siguiente ya no venía el proyecto y sus encargos nuevos entraban; y las piezas, los chats, las correcciones y las
+    decisiones no llevan proyecto, solo el encargo del que salen. Se recuerdan los identificadores, nada más."""
+    ruta = os.path.join(DATOS, "confidenciales.json")
+    antes = json.load(open(ruta, encoding="utf-8")) if os.path.exists(ruta) else {"proyectos": [], "encargos": []}
+    proy = set(antes["proyectos"])
+    for k, p in db["projects"].items():  # si se desmarca, vuelve a entrar lo que se escriba desde entonces
+        (proy.add if p.get("confidencial") else proy.discard)(k)
+    enc = set(antes["encargos"]) if proy else set()
+    while True:  # una pieza cuelga de su encargo
+        mas = {k for k, t in db["tasks"].items() if k not in enc and (t.get("project") in proy or t.get("parent") in enc)}
+        if not mas:
+            break
+        enc |= mas
+    for c in COLS:
+        for k in list(db[c]):
+            v = db[c][k]
+            if (c == "projects" and k in proy) or (c == "tasks" and k in enc) or v.get("project") in proy or v.get("task") in enc:
+                del db[c][k]
+    for r in db["rules"].values():
+        if r.get("once"):
+            r["once"] = [x for x in r["once"] if not (isinstance(x, dict) and x.get("task") in enc)]
+    if proy or os.path.exists(ruta):
+        os.makedirs(DATOS, exist_ok=True)
+        with open(ruta, "w", encoding="utf-8") as f:
+            json.dump({"proyectos": sorted(proy), "encargos": sorted(enc)}, f, indent=1)
+
+
 def fusionar(carpeta):
     total = {}
     db = {c: cargar(c) for c in COLS}
@@ -83,20 +112,16 @@ def fusionar(carpeta):
                 db[c][r["id"]] = d
                 nuevos += 1
         total[c] = nuevos
-    # proyectos confidenciales: fuera todo lo suyo
-    conf = {k for k, p in db["projects"].items() if p.get("confidencial")}
-    for c in COLS:
-        for k in list(db[c]):
-            v = db[c][k]
-            if (c == "projects" and k in conf) or v.get("project") in conf:
-                del db[c][k]
+    quitar_confidenciales(db)
     for c in COLS:
         guardar(c, db[c])
     return db, total
 
 
 def fecha(s):
-    return str(s or "")[:10]
+    """Los diez primeros caracteres, solo si son una fecha: van en rutas de archivo y los escribe quien usa la oficina."""
+    s = str(s or "")[:10]
+    return s if re.fullmatch(r"\d{4}-\d{2}-\d{2}", s) else ""
 
 
 def lista(x):
@@ -131,7 +156,7 @@ def render(db):
     for k, t in sorted(T.items(), key=lambda kv: str(kv[1].get("created", ""))):
         if t.get("piece") or t.get("deleted"):
             continue
-        rel = f"encargos/{fecha(t.get('created'))[:7] or 'sin-fecha'}/{fecha(t.get('created'))}-{slug(t.get('title') or t.get('text'))}-{k[-5:]}.md"
+        rel = f"encargos/{fecha(t.get('created'))[:7] or 'sin-fecha'}/{fecha(t.get('created'))}-{slug(t.get('title') or t.get('text'))}-{slug(k[-5:])}.md"
         piezas = [T[p] for p in t.get("pieces", []) if p in T]
         proy = P.get(t.get("project") or "", {}).get("name", "")
         txt = [AVISO, f"# {t.get('title') or t.get('text', '')[:70]}\n",
@@ -167,7 +192,7 @@ def render(db):
         if c.get("sim"):
             continue
         ts = c.get("startedIso") or ""
-        rel = f"conversaciones/{fecha(ts)[:7] or 'sin-fecha'}/{fecha(ts)}-{slug(n(c.get('from')))}-a-{slug(n(c.get('to')))}-{k[-5:]}.md"
+        rel = f"conversaciones/{fecha(ts)[:7] or 'sin-fecha'}/{fecha(ts)}-{slug(n(c.get('from')))}-a-{slug(n(c.get('to')))}-{slug(k[-5:])}.md"
         txt = [AVISO, f"# {n(c.get('from'))} → {n(c.get('to'))}\n", f"**Motivo:** {c.get('reason') or '—'} · **Fecha:** {fecha(ts)}"
                + (f" · **Encargo:** {T.get(c.get('task'), {}).get('title', '')}" if c.get("task") else "") + "\n"]
         for l in c.get("lines", []):

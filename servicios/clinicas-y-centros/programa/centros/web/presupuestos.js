@@ -30,9 +30,9 @@ async function pintaPresupuestos() {
   if (!esGestion()) return muestra("agenda");
   if (estado.presAbierto) return pintaPresupuesto(estado.presAbierto);
   estado.subPres ||= "lista";
-  const barra = h("div", { class: "pestanas", role: "tablist", "aria-label": "Presupuestos, tarifas o mis datos" }, [["lista", "Presupuestos"], ...(tieneModulo("gestion") ? [["facturas", "Facturas"], ["gastos", "Gastos"]] : []), ["seguimiento", "Seguimiento"], ["como", "Cómo van"], ["tarifas", "Tarifas"], ["datos", "Mis datos"]].map(([clave, texto]) =>
+  const barra = h("div", { class: "pestanas", role: "tablist", "aria-label": "Presupuestos, tarifas o mis datos" }, [["lista", "Presupuestos"], ...(tieneModulo("gestion") ? [["facturas", "Facturas"], ["gastos", "Gastos"], ["cuentas", "Cobros y pagos"]] : []), ["seguimiento", "Seguimiento"], ["como", "Cómo van"], ["tarifas", "Tarifas"], ["datos", "Mis datos"]].map(([clave, texto]) =>
     h("button", { type: "button", role: "tab", class: estado.subPres === clave ? "activa" : "", "aria-selected": String(estado.subPres === clave), onclick: () => { estado.subPres = clave; pintaPresupuestos().catch((e) => avisa(e.message, true)); } }, texto)));
-  return { lista: pintaListaPres, facturas: pintaFacturasGestion, gastos: pintaGastosGestion, seguimiento: pintaSeguimiento, como: pintaComoVan, tarifas: pintaTarifas, datos: pintaMisDatos }[estado.subPres](barra);
+  return { lista: pintaListaPres, facturas: pintaFacturasGestion, gastos: pintaGastosGestion, cuentas: pintaCuentasGestion, seguimiento: pintaSeguimiento, como: pintaComoVan, tarifas: pintaTarifas, datos: pintaMisDatos }[estado.subPres](barra);
 }
 
 function abrePresupuesto(id) { estado.presAbierto = id; if (document.getElementById("dialogo").open) cierraDialogo(); muestra("presupuestos"); }
@@ -572,6 +572,7 @@ function pintaHoyPres(r) {
   const copias = r.copias && r.copias.aviso ? h("section", { class: "tarjeta" }, h("h2", {}, "Copia de seguridad"), h("p", { class: "tenue" }, r.copias.ultima ? `La última es de ${haceCuanto(r.copias.dias)}.` : "Todavía no hay ninguna."), esDireccion() ? h("button", { type: "button", class: "enlace", onclick: () => { estado.pestanaGestion = "copias"; muestra("gestion"); } }, "Hacer una copia ahora") : null) : null;
   pinta(cabecera, h("div", { class: "kpis" }, kpi("Esperan respuesta", String(p.esperan), euros(p.esperan_cent), ve("seguimiento")), kpi("Toca recordar", String(p.recordar.length), p.recordar.length ? "El mensaje ya está escrito" : "Al día", ve("seguimiento")),
     kpi("Caducan en 7 días", String(p.caducan.length), p.caducan.length ? euros(p.caducan.reduce((s, x) => s + x.total_cent, 0)) : "Ninguno", ve("seguimiento"), p.caducan.length > 0), kpi("Aceptado en 30 días", euros(aceptadosCent), plural(p.aceptados.length, "presupuesto", "presupuestos"), ve("como"))),
+  r.gestion ? tarjetasHoyGestion(r.gestion) : null,
   h("div", { class: "hoy" }, h("div", { class: "columna-hoy" }, recordar, agenda), h("aside", {}, aceptados, caducados, borradores, copias)));
 }
 

@@ -173,7 +173,12 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
     if sector in ("autonomo", "gestion"):  # B1 (D-057): sin caja; su demo son meses de presupuestos
         from . import presupuestos_demo
 
-        return presupuestos_demo.crear(conn, ahora or datetime.now(), sector)
+        r = presupuestos_demo.crear(conn, ahora or datetime.now(), sector)
+        if sector == "gestion":  # GT4: además, facturas, cobros, gastos y pagos
+            from . import gestion_demo
+
+            gestion_demo.completar(conn, ahora or datetime.now(), carpeta_archivos)
+        return r
     from . import bonos as _bonos  # noqa: F401  (los bonos se venden con la caja)
     from . import caja, formulas
 

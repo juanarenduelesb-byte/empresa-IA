@@ -12,8 +12,8 @@
 - **Retención** (RD 439/2007, arts. 76.1, 95.1 y 95.6): 15, 7 o 1 %. Solo si paga una empresa, un profesional o una
   entidad: un particular no retiene. Va sobre la base y no cambia el total. El programa no decide cuál toca.
 - **Vencimiento** (Ley 3/2004, art. 4): entre empresas propone 30 días desde el trabajo y no admite más de 60.
-- **Sin IVA, solo exento** y con su artículo escrito (art. 6.1.j). La inversión del sujeto pasivo y lo no sujeto se
-  paran hasta que lo conteste el asesor.
+- **Sin IVA, solo exento por el art. 20 de la Ley del IVA** y con el artículo escrito (art. 6.1.j). La inversión del
+  sujeto pasivo y lo no sujeto se paran hasta que lo conteste el asesor.
 - **VERI*FACTU está apagado:** hoy esto es una demostración, no sirve para facturar de verdad.
 Copia literal de la norma: `servicios/empresas-y-autonomos/gestion/normativa.md`. Borrador sin asesor fiscal.
 """
@@ -36,11 +36,13 @@ from .presupuesto_obra import _dia, _eur, num
 RETENCIONES = {0: "Sin retención", 1500: "15 % (profesional)", 700: "7 % (profesional, los primeros años)",
                100: "1 % (en módulos)"}
 PLAZO_EMPRESAS, PLAZO_MAXIMO = 30, 60  # días desde el trabajo: Ley 3/2004, art. 4.1 y 4.3
+ANIOS_ATRAS = 6  # como en los gastos: antes es un error al escribir la fecha
 PLANTILLA = 1  # redacción de `componer`: si cambia, sube y conserva la 1 (lo guardado se recompone con la suya)
 DEMO = "Demostración: el programa no está adaptado todavía a VERI*FACTU y no sirve para facturar de verdad."
 # Letras con las que empieza el NIF de quien no es una persona física (sociedades, comunidades, asociaciones…).
 _ENTIDAD = set("ABCDEFGHJNPQRSUVW")
-_ARTICULO = re.compile(r"\bart(?:\.|s\.|ículo|iculo)", re.IGNORECASE)
+# Solo la exención del art. 20 de la Ley 37/1992, que es la única que el programa sabe decir en VERI*FACTU (clave E1).
+_EXENTO = re.compile(r"\bart(?:s?\.|[ií]culos?)?\s*20\b", re.IGNORECASE)
 _NO_EXENTO = re.compile(r"inversi[oó]n del sujeto|sujeto pasivo|\bISP\b|no sujet|\b84\b", re.IGNORECASE)
 
 
@@ -79,15 +81,16 @@ def _falta(conn: sqlite3.Connection, v: sqlite3.Row, d: dict, lineas: list[dict]
     sin = [t for k, t in (("nif", "el NIF"), ("direccion", "la dirección")) if not cliente[k]]
     if sin:
         faltan.append(f"Falta {' y '.join(sin)} del cliente: una factura completa los lleva (RD 1619/2012, art. 6.1)."
-                      " Ponlos en su ficha, en «Datos para factura».")
+                      " Quedan guardados en su ficha.")
     if any(ln["iva_bp"] == 0 for ln in lineas):
         motivo = d["sin_iva_motivo"] or ""
         if _NO_EXENTO.search(motivo):
             faltan.append("Va sin IVA por inversión del sujeto pasivo o por no estar sujeto: el programa no lo factura"
                           " todavía. Pregunta a tu asesor fiscal.")
-        elif not _ARTICULO.search(motivo):
+        elif not _EXENTO.search(motivo):
             faltan.append(f"Va sin IVA y el motivo («{motivo}») no dice el artículo de la exención: la factura lo"
-                          " tiene que llevar (RD 1619/2012, art. 6.1.j). Haz otro presupuesto con el artículo escrito.")
+                          " tiene que llevar (RD 1619/2012, art. 6.1.j). El programa solo admite las del art. 20 de la"
+                          " Ley del IVA. Haz otro presupuesto con el artículo escrito, o pregunta a tu asesor fiscal.")
     if v["aceptado_total_cent"] <= 0:
         faltan.append("El presupuesto aceptado suma cero: no hay nada que facturar.")
     return faltan
@@ -112,7 +115,7 @@ def propuesta(conn: sqlite3.Connection, version_id: int, hoy: date) -> dict:
     if t["total_cent"] != v["aceptado_total_cent"]:
         raise DatoNoValido("Las cuentas no dan lo que aceptó el cliente: no se factura.")
     return {"version_id": version_id, "numero": v["numero"], "titulo": d["titulo"], "cliente": cliente, "totales": t,
-            "cliente_id": cliente_id,
+            "cliente_id": cliente_id, "falta_cliente": not (cliente["nif"] and cliente["direccion"]),
             "lineas": lineas, "falta": _falta(conn, v, d, lineas, cliente), "entre_empresas": empresa,
             "aceptado_el": v["decidido_en"][:10], "hoy": hoy.isoformat(),
             "vencimiento": (hoy + timedelta(days=PLAZO_EMPRESAS if empresa else 0)).isoformat(),
@@ -127,6 +130,8 @@ def _fechas(operacion: str, vence: str | None, hoy: date, empresa: bool) -> tupl
     if trabajo > hoy:
         raise DatoNoValido("El trabajo no puede terminar después de hoy: la factura se hace cuando está hecho. Si es"
                            " una señal, pide su propia factura, que el programa todavía no hace.")
+    if trabajo.year < hoy.year - ANIOS_ATRAS:
+        raise DatoNoValido("Ese trabajo terminó hace más de seis años: revisa la fecha.")
     propuesto = trabajo + timedelta(days=PLAZO_EMPRESAS) if empresa else hoy
     fin = _fecha(vence, "El vencimiento") if vence else max(propuesto, hoy)
     if fin < hoy:

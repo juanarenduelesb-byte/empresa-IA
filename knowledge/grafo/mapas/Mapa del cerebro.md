@@ -10,7 +10,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 ## Comunidades
 
-- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (109 nodos)
+- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (110 nodos)
 - [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (97 nodos)
 - [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · claude/habilidades · CEO digital y Habilidades de los agentes]] (95 nodos)
 - [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (92 nodos)
@@ -27,7 +27,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Nodos centrales
 
 - [[knowledge/fuentes/registro|Registro de fuentes]] · 283 vecinos
-- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 277 vecinos
+- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 278 vecinos
 - [[DECISIONS|Registro de decisiones]] · 214 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Esclusa]] · 125 vecinos
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · 103 vecinos
@@ -49,8 +49,8 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[DECISIONS|Registro de decisiones]] · conecta las comunidades 0, 1, 2, 4, 6, 7
 - [[claude/habilidades/README|Habilidades de los agentes]] · conecta las comunidades 0, 3, 4, 5, 7, 8
 - L2 (puerta técnica) · conecta las comunidades 0, 1, 2, 3, 4, 6
-- [[knowledge/INDEX|Índice del conocimiento de Esclusa]] · conecta las comunidades 0, 1, 2, 3, 4, 6
 - [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · conecta las comunidades 0, 1, 2, 3, 6, 7
+- [[knowledge/INDEX|Índice del conocimiento de Esclusa]] · conecta las comunidades 0, 1, 2, 3, 4, 6
 - [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · conecta las comunidades 0, 2, 3, 4, 6, 7
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · conecta las comunidades 0, 1, 2, 4, 6, 7
 - [[knowledge/agentes/leg|Legal y privacidad]] · conecta las comunidades 1, 2, 3, 5, 6, 7
@@ -58,9 +58,9 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Preguntas abiertas
 
 - ¿Por qué «Registro de fuentes» conecta la comunidad 1 con las comunidades 0, 2, 3, 4?  
-  Intermediación alta (0.083): es un puente entre temas.
+  Intermediación alta (0.084): es un puente entre temas.
 - ¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?  
-  Intermediación alta (0.067): es un puente entre temas.
+  Intermediación alta (0.066): es un puente entre temas.
 - ¿Por qué «Registro de decisiones» conecta la comunidad 3 con las comunidades 0, 1, 2, 4?  
   Intermediación alta (0.041): es un puente entre temas.
 - ¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.  

@@ -65,6 +65,8 @@ def test_la_misma_factura_dos_veces_avisa(conn, numero):
     with pytest.raises(DatoNoValido, match="parece el mismo: G2027-0001"):
         gasto(conn, proveedor="ALMACÉN inventado", numero=numero, fecha="2027-01-16")
     assert gg.ver(conn, gasto(conn, numero=numero, es_otra=True))["recepcion"] == "G2027-0002"
+    with pytest.raises(DatoNoValido, match="parece el mismo"):  # otro nombre, pero el mismo NIF
+        gasto(conn, proveedor="Almacen Inventado SL", numero=numero)
     gasto(conn, proveedor="Otro almacén", nif=None, numero=numero)  # el mismo número de otro proveedor, sí
 
 
@@ -126,6 +128,7 @@ def test_lo_que_falta_y_los_filtros(conn):
 @pytest.mark.parametrize("cambio, error", [
     ({"fecha": "2027-01-21"}, "posterior a hoy"), ({"fecha": "2019-01-01"}, "seis años"),
     ({"fecha": "ayer"}, "no es una"),
+    ({"fecha_operacion": "2027-01-21"}, "posterior a hoy"), ({"fecha_operacion": "1999-01-01"}, "seis años"),
     ({"vencimiento": "2027-01-14"}, "anterior a la factura"), ({"categoria": "yate"}, "categoría"),
     ({"lineas": []}, "base"), ({"lineas": [{"tipo_bp": 500, "base_cent": 1}]}, "21, del 10"),
     ({"lineas": [{"tipo_bp": 2100, "base_cent": 1}] * 2}, "dos veces"), ({"retencion_bp": 5001}, "0 a 50"),

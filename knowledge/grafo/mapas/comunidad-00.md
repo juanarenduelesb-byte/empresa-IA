@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 109
+miembros: 110
 cohesion: 0.13
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-109 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
+110 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
 
 ## Documentos
 
@@ -51,10 +51,10 @@ tags:
 - [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
 - [[docs/informes/2026-12-15|Informe de la mañana · 15/12/2026]]
 - [[servicios/README|Servicios: programas por sector]]
-- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
 - [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
 - [[docs/informes/2026-12-19|Informe de la mañana · 19/12/2026]]
 - [[servicios/oficios/reformas/normativa|Normativa de Reformas: IVA de las obras en vivienda y contenido de la factura]]
+- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
 - [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
 - [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
 - [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
@@ -64,6 +64,7 @@ tags:
 - [[servicios/hosteleria/normativa|Normativa de Hostelería: lo leído y lo que falta]]
 - [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículos 9, 14, 15 y 16]]
 - [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
+- [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
 - [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
 - [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
 - [[docs/38-diagnostico-empresa|Diagnóstico de Esclusa a 18/12/2026]]
@@ -72,8 +73,7 @@ tags:
 - [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
 - [[docs/informes/2026-12-13|Informe de la mañana · 13/12/2026]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
-- [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
-- … y 27 más
+- … y 28 más
 
 ## Decisiones
 

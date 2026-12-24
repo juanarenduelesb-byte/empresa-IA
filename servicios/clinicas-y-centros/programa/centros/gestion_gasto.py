@@ -16,10 +16,11 @@ from __future__ import annotations
 
 import re
 import sqlite3
+from collections import namedtuple
 from datetime import date, datetime
 from pathlib import Path
 
-from . import archivos
+from . import archivos, limite_efectivo
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 from .gastos import _guardar_adjunto
@@ -34,6 +35,7 @@ CATEGORIAS = {
     "formacion": "Formación", "otros": "Otros",
 }
 TIPOS_IVA = {2100: "21 %", 1000: "10 %", 400: "4 %", 0: "Sin IVA"}
+_Pago = namedtuple("_Pago", "forma")
 MARGEN_CENT = 5  # lo que puede variar la cuota de cada tipo por cómo redondea el proveedor
 
 
@@ -113,11 +115,11 @@ def _desglose(lineas: list[dict]) -> list[tuple[int, int, int]]:
     return [(t, *salida[t]) for t in sorted(salida, reverse=True)]
 
 
-def parecido(conn: sqlite3.Connection, proveedor_id: int, numero: str | None, fecha: str, total_cent: int,
+def parecido(conn: sqlite3.Connection, proveedor: sqlite3.Row, numero: str | None, fecha: str, total_cent: int,
              salvo: int | None = None) -> sqlite3.Row | None:
-    """Un gasto vigente que parece la misma factura."""
-    for g in conn.execute("SELECT * FROM gestion_gasto WHERE proveedor_id = ? AND anulado_en IS NULL AND id IS NOT ?"
-                          " ORDER BY id DESC", (proveedor_id, salvo)):
+    """Un gasto vigente que parece la misma factura. Mira también el NIF: el nombre se escribe de muchas maneras."""
+    for g in conn.execute("SELECT * FROM gestion_gasto WHERE (proveedor_id = ? OR proveedor_nif = ?) AND anulado_en IS"
+                          " NULL AND id IS NOT ? ORDER BY id DESC", (proveedor["id"], proveedor["nif"], salvo)):
         if numero and g["numero"]:
             if re.sub(r"[\W_]", "", numero).casefold() == re.sub(r"[\W_]", "", g["numero"]).casefold():
                 return g
@@ -149,6 +151,8 @@ def apuntar(conn: sqlite3.Connection, persona_id: int, proveedor: str, fecha: st
     if dia.year < hoy.year - 6:
         raise DatoNoValido("Esa factura tiene más de seis años: revisa la fecha.")
     operacion = _fecha(fecha_operacion, "El día del servicio o la compra") if fecha_operacion else None
+    if operacion and not (operacion <= hoy and operacion.year >= hoy.year - 6):
+        raise DatoNoValido("El día del servicio o la compra no puede ser posterior a hoy ni de hace más de seis años.")
     if operacion == dia:
         operacion = None  # solo se guarda si es distinta (Orden HAC/773/2019, art. 3.1.b)
     vence = _fecha(vencimiento, "El vencimiento") if vencimiento else dia
@@ -167,10 +171,19 @@ def apuntar(conn: sqlite3.Connection, persona_id: int, proveedor: str, fecha: st
         viejo = None
         if corrige_id is not None:
             viejo = _vigente(conn, corrige_id)
+            ya = pagado(conn, viejo["recepcion"])
+            if ya > base + cuota - _redondea(base * retencion_bp, 10000):
+                raise DatoNoValido(f"De este gasto ya has pagado {_eur(ya)}, más de lo que dirías que cuesta: anula"
+                                   " antes el pago.")
+            en_efectivo = conn.execute("SELECT forma FROM gestion_pago WHERE recepcion = ? AND anulado_en IS NULL",
+                                       (viejo["recepcion"],)).fetchall()
+            limite_efectivo.comprobar([_Pago(x["forma"]) for x in en_efectivo], base + cuota, "Con ese importe, la"
+                " compra")
         p = _proveedor(conn, nombre, nif, persona_id, ahora)
-        repetido = parecido(conn, p["id"], numero, dia.isoformat(), base + cuota, corrige_id)
+        repetido = parecido(conn, p, numero, dia.isoformat(), base + cuota, corrige_id)
         if repetido and not es_otra:
-            raise DatoNoValido(f"Ya tienes un gasto que parece el mismo: {repetido['recepcion']}, {p['nombre']}"
+            raise DatoNoValido(f"Ya tienes un gasto que parece el mismo: {repetido['recepcion']},"
+                               f" {repetido['proveedor_nombre']}"
                                + (f", factura {repetido['numero']}" if repetido["numero"] else "")
                                + f", del {_dia(repetido['fecha'])}, {_eur(repetido['total_cent'])}. Si es otra factura,"
                                " marca «Es otra factura».")
@@ -214,9 +227,17 @@ def anular(conn: sqlite3.Connection, gasto_id: int, persona_id: int, motivo: str
     if not motivo:
         raise DatoNoValido("Di por qué lo anulas.")
     with transaccion(conn):
-        _vigente(conn, gasto_id)
+        g = _vigente(conn, gasto_id)
+        if pagado(conn, g["recepcion"]):
+            raise DatoNoValido("Este gasto tiene pagos apuntados: anúlalos antes.")
         conn.execute("UPDATE gestion_gasto SET anulado_en = ?, anulado_por = ?, motivo = ? WHERE id = ?",
                      ((momento or datetime.now()).isoformat(timespec="seconds"), persona_id, motivo, gasto_id))
+
+
+def pagado(conn: sqlite3.Connection, recepcion: str) -> int:
+    """Lo pagado de ese gasto (GT3). Va por el número de recepción, que se conserva al corregirlo."""
+    return conn.execute("SELECT IFNULL(SUM(importe_cent), 0) FROM gestion_pago WHERE recepcion = ? AND anulado_en IS"
+                        " NULL", (recepcion,)).fetchone()[0]
 
 
 # --- Ver -----------------------------------------------------------------------------------------------------------
@@ -234,6 +255,8 @@ def _vista(conn: sqlite3.Connection, g: sqlite3.Row) -> dict:
     d["categoria_nombre"] = CATEGORIAS.get(g["categoria"], g["categoria"])
     d["falta"] = falta(g)
     d["a_pagar_cent"] = g["total_cent"] - g["retencion_cent"]
+    d["pagado_cent"] = pagado(conn, g["recepcion"]) if not g["anulado_en"] else 0
+    d["pendiente_cent"] = d["a_pagar_cent"] - d["pagado_cent"] if not g["anulado_en"] else 0
     d["iva"] = [dict(x) for x in conn.execute("SELECT tipo_bp, base_cent, cuota_cent FROM gestion_gasto_iva"
                                               " WHERE gasto_id = ? ORDER BY tipo_bp DESC", (g["id"],))]
     d["persona"] = conn.execute("SELECT nombre FROM persona WHERE id = ?", (g["persona_id"],)).fetchone()[0]

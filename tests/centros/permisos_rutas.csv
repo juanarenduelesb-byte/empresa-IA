@@ -485,3 +485,12 @@ POST /api/gastos-gestion/{gasto_id}/corregir;gestion;gestion
 POST /api/gastos-gestion/{gasto_id}/anular;gestion;gestion
 GET /api/gastos-gestion/{gasto_id}/justificante;gestion;gestion
 PUT /api/proveedores-gestion/{proveedor_id}/nif;gestion;gestion
+GET /api/cuentas-gestion;gestion;gestion
+GET /api/cobros-gestion/{version_id};gestion;gestion
+POST /api/cobros-gestion/{version_id};gestion;gestion
+POST /api/cobros-gestion/{cobro_id}/anular;gestion;gestion
+GET /api/pagos-gestion/{gasto_id};gestion;gestion
+POST /api/pagos-gestion/{gasto_id};gestion;gestion
+POST /api/pagos-gestion/{pago_id}/anular;gestion;gestion
+GET /api/facturas-gestion/{factura_id}/aviso;gestion;gestion
+GET /api/libros-gestion/{libro}.csv;gestion;gestion

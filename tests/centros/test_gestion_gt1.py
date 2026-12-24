@@ -181,7 +181,8 @@ def test_sin_nif_o_domicilio_no_sale_y_no_gasta_numero(conn):
 @pytest.mark.parametrize("motivo, error", [
     ("Inversión del sujeto pasivo, art. 84.Uno.2.º f", "asesor fiscal"), ("Operación no sujeta, art. 7", "asesor"
         " fiscal"),
-    ("Porque me lo ha dicho", "no dice el artículo")])
+    ("Porque me lo ha dicho", "no dice el artículo"), ("Cliente francés, art. 69 de la Ley 37/1992", "solo admite las"),
+    ("Artículo 7 de la Ley del IVA", "solo admite las"), ("art. 200", "solo admite las")])
 def test_sin_iva_solo_exento_con_su_articulo(conn, motivo, error):
     vid = aceptado(conn, lineas=[{**LINEAS[0], "iva_bp": 0}], opcionales=(), sin_iva_motivo=motivo)
     with pytest.raises(DatoNoValido, match=error):
@@ -227,6 +228,8 @@ def test_vencimiento_entre_empresas(conn):
         factura(conn, vid, vencimiento="2027-01-19")
     with pytest.raises(DatoNoValido, match="no puede terminar después de hoy"):
         factura(conn, vid, operacion="2027-01-21")
+    with pytest.raises(DatoNoValido, match="seis años"):
+        factura(conn, vid, operacion="1900-01-01")
     with pytest.raises(DatoNoValido, match="no es una fecha válida"):
         factura(conn, vid, operacion="ayer")
     assert gf.ver(conn, factura(conn, vid))["vencimiento"] == "2027-02-19"

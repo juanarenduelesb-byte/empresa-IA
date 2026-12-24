@@ -61,6 +61,7 @@ from . import (
     formulas,
     garantia_taller,
     gastos,
+    gestion_cuentas,
     historia,
     hoy_alojamientos,
     hoy_coches,
@@ -1851,6 +1852,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         """Los datos que no pasan la validación se explican en español, campo por campo (nada de «Field required»)."""
         return JSONResponse({"detalle": explica_validacion(exc.errors())}, status_code=422)
 
+    @app.exception_handler(OverflowError)
+    async def _numero_imposible(request: Request, exc: OverflowError):
+        """Un identificador o un importe que no cabe en la base (10³⁰): es un dato que no vale, no un fallo."""
+        return JSONResponse({"detalle": "Ese número no es válido."}, status_code=400)
+
     @app.exception_handler(ErrorCentro)
     async def _error(request: Request, exc: ErrorCentro):
         codigo = 400
@@ -2422,6 +2428,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             # clientes para el colaborador: a él no le llega.
             "presupuestos": presupuestos_seguimiento.hoy(conn, d)
             if perfil and "presupuestos" in perfil.modulos and s.rol in ROLES_GESTION else None,
+            # Gestión (GT3, GEP1): lo que toca facturar, cobrar y pagar. El colaborador no lo recibe.
+            "gestion": gestion_cuentas.hoy(conn, d)
+            if perfil and "gestion" in perfil.modulos and s.rol in ROLES_GESTION else None,
         }
         if perfil and "coches" in perfil.modulos:
             # Una visita para ver un coche no se cobra: aquí lo que se cobra es el coche, y va en `coches`.

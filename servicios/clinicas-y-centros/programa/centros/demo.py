@@ -1696,8 +1696,8 @@ def dibujo_ejercicio_demo(postura: str) -> bytes:
     for seg in mueble:
         linea(*seg, 2.2, (150, 152, 160))
     for seg in cuerpo:
-        linea(*seg, 3.6, (70, 70, 240))
-    punto(*cabeza, 10, (70, 70, 240))
+        linea(*seg, 3.6, (10, 107, 118))
+    punto(*cabeza, 10, (10, 107, 118))
     return _png(ancho, alto, [bytes(pix[f * ancho * 3:(f + 1) * ancho * 3]) for f in range(alto)])
 
 

@@ -43,7 +43,7 @@
   color-scheme: light dark;
   -webkit-font-smoothing: antialiased;
 }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root {
     --fondo: #06090A; --papel: #11181A; --elevada: #192225; --tinta: #EDF3F4; --suave: #93A2A7; --tenue: #8B9A9F;
     --linea: #263034; --linea-suave: #1C2427; --acento: #5ED3C8; --acento-claro: #0F2E30; --acento-tinta: #9BE6DE;
@@ -1841,7 +1841,7 @@ ul.mediciones-obra { list-style: none; margin: 4px 0 0; padding: 0 0 0 12px; fon
 .alerta-desvio ul { margin: 0; padding-left: 1.1rem; }
 .fila-desvio td { background: var(--peligro-claro); }
 .fila-total td { border-top: 2px solid currentColor; }
-.barras-avance progress { width: 100%; height: .8rem; }
+.barras-avance progress { width: 100%; height: .8rem; accent-color: var(--acento); }
 .barras-avance progress.desvio { accent-color: var(--peligro); }
 .barras-avance p { margin: .5rem 0 .2rem; }
 
@@ -1951,7 +1951,7 @@ dl.totales-pres { grid-template-columns: minmax(0, 1fr) auto; justify-content: s
 .pregunta-empezar { border: 1px solid var(--linea); border-radius: var(--radio-m); padding: 10px 14px; margin: 0 0 14px; }
 .pregunta-empezar legend { font-weight: 600; padding: 0 6px; }
 @media (max-width: 1100px) { .columnas-datos { grid-template-columns: minmax(0, 1fr); } }
-@media (prefers-color-scheme: dark) { .logo-doc { background: #fff; border-radius: 6px; padding: 4px; } }
+@media screen and (prefers-color-scheme: dark) { .logo-doc { background: #fff; border-radius: 6px; padding: 4px; } }
 .firma-doc .titulo-desistimiento { font-weight: 600; }
 .lista-seguir, .lista-motivos { list-style: none; margin: 0; padding: 0; }
 .fila-seguir { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: center; padding: 10px 0; margin: 0; background: none; border-radius: 0; border-top: 1px solid var(--linea-suave); }
@@ -1977,3 +1977,6 @@ dl.totales-pres { grid-template-columns: minmax(0, 1fr) auto; justify-content: s
 @media (max-width: 600px) { .rango, .rango .campo-fecha { flex-wrap: wrap; } .hoy { grid-template-columns: minmax(0, 1fr); } .columna-hoy > * { min-width: 0; }
   .fila-hoy { grid-template-columns: 48px minmax(0, 1fr) auto; row-gap: 6px; } .fila-hoy > .hora { grid-row: 1 / span 2; } .fila-hoy > .pastilla { grid-column: 2; grid-row: 2; justify-self: start; } .fila-hoy > .acciones-fila { min-width: 0; }
   .filtros-obras { flex-direction: column; align-items: stretch; } .filtros-obras input[type="search"] { flex: none; } }
+
+/* El papel es siempre claro: el modo oscuro solo vale en pantalla */
+@media print { :root { color-scheme: light; } }

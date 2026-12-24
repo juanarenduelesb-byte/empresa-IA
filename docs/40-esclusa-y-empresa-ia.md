@@ -48,7 +48,8 @@ Los valores salen del código de esclusa.eu (`web/src/esclusa-web-maestro.html`,
 | CLAUDE.md, README e instrucciones | Hecho |
 | Programas de gestión y maquetas de Hostelería | Hecho el 24/12 (ES2), en claro y oscuro, con el contraste medido |
 | Documentos vivos | Hecho el 24/12 (ES1). Los registros, informes, decisiones y documentos fechados se quedan como se escribieron |
-| Plantillas, impresos de los programas y diagnóstico en PDF | Pendiente: ES3 de [docs/21](21-trabajo-nocturno.md) |
+| Plantillas de la oficina e impresos de los programas | Hecho el 24/12 (ES3). Los archivos de Word, PowerPoint y Excel usan Arial porque se abren en otros ordenadores |
+| Diagnóstico en PDF del panel | Pendiente: no está en este repositorio |
 | Instrucciones de los agentes | Dicen «Varios». Cambiarlas crea versiones nuevas que hay que examinar: se estudia antes de tocarlas |
 
 ## Lo que tienen que decidir los socios

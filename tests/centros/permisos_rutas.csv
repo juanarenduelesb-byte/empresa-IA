@@ -472,3 +472,9 @@ GET /api/mis-datos/logo;presupuestos;gestion
 PUT /api/mis-datos/logo;presupuestos;gestion
 PUT /api/mis-datos;presupuestos;gestion
 GET /api/clientes/{cliente_id}/coches;coches;todos
+GET /api/facturas-gestion;gestion;gestion
+GET /api/facturas-gestion/propuesta/{version_id};gestion;gestion
+POST /api/facturas-gestion;gestion;gestion
+GET /api/facturas-gestion/{factura_id};gestion;gestion
+GET /api/facturas-gestion/{factura_id}/pdf;gestion;gestion
+POST /api/facturas-gestion/{factura_id}/rectificar;gestion;gestion

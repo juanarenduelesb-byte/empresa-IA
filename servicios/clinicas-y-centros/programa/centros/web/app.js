@@ -1229,7 +1229,7 @@ function muestraFactura(f, alCambiar) {
       h("td", { class: "num" }, String(l.cantidad)), h("td", { class: "num" }, euros(l.precio_unit_cent)), h("td", { class: "num" }, euros(l.total_cent))))));
   const totales = h("dl", { class: "totales-factura" },
     f.base_cent && !f.rebu ? [h("dt", {}, "Base imponible"), h("dd", {}, euros(f.base_cent))] : null,  // K3: en REBU no se desglosa
-    f.cuota_cent ? [h("dt", {}, `IVA ${(f.tipo_iva_bp / 100).toLocaleString("es-ES")} %`), h("dd", {}, euros(f.cuota_cent))] : null,
+    f.cuota_cent ? (f.tipos_iva || [{ tipo_bp: f.tipo_iva_bp, cuota_cent: f.cuota_cent }]).map((x) => [h("dt", {}, `IVA ${(x.tipo_bp / 100).toLocaleString("es-ES")} %`), h("dd", {}, euros(x.cuota_cent))]) : null,
     f.exento_cent ? [h("dt", {}, "Exento de IVA"), h("dd", {}, euros(f.exento_cent))] : null,
     h("dt", { class: "total" }, "Total"), h("dd", { class: "total" }, euros(f.total_cent)));
   const acciones = [h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF")];

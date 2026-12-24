@@ -87,6 +87,7 @@ from . import (
     recepcion,
     revisiones,
     rutas_coches,
+    rutas_gestion,
     rutas_presupuestos,
     sepa_esquema,
     sesiones,
@@ -1890,7 +1891,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             raise Prohibido("Esta es la pantalla del taller: solo enseña el tablero. Para lo demás, entra con tu PIN.")
         p = estado.perfil()
         if p is not None and "presupuestos" in p.modulos:  # B1 (D-057): ni factura ni cobra; el colaborador, su agenda
-            motivo = rutas_presupuestos.motivo_prohibido(request.url.path, s.rol, request.method)
+            motivo = rutas_presupuestos.motivo_prohibido(request.url.path, s.rol, request.method,
+                                                         "gestion" in p.modulos)
             if motivo:
                 raise Prohibido(motivo)
         s.ultimo_uso = ahora
@@ -4029,6 +4031,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     # --- Presupuestos para autónomos (B1 a B5, D-057) ---
 
     rutas_presupuestos.montar(app, Ses, Conn, modulo, gestion, lambda: _ahora(), estado.candado, estado.conn, redactor)
+    rutas_gestion.montar(app, Ses, Conn, modulo, gestion, lambda: _ahora())
 
     # --- Reformas (R2, RE9): presupuesto de obra por capítulos, partidas y mediciones ---
     # Lo montan, lo presentan y recogen la firma el dueño y la oficina. El jefe de obra ve qué se hace (partidas y

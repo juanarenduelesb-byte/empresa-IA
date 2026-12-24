@@ -39,7 +39,7 @@ import tempfile
 from datetime import date, datetime
 from pathlib import Path
 
-from . import alojamientos_factura, archivos, informes, venta_coches
+from . import alojamientos_factura, archivos, facturacion, informes, venta_coches
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 from .exportar import _texto as texto_csv
@@ -294,6 +294,15 @@ def _ventas(conn: sqlite3.Connection, d: str, h: str) -> dict:
             t = por_tipo.setdefault(x["tipo_iva_bp"], [0, 0])
             t[0] += x["base"]
             t[1] += x["cuota"]
+    # GT1: las facturas de Gestión (y sus rectificativas), que pueden llevar varios tipos de IVA.
+    for x in conn.execute("SELECT f.* FROM factura f JOIN gestion_factura g ON g.factura_id = f.id"
+                          " WHERE f.fecha BETWEEN ? AND ?", (d, h)):
+        exento += x["exento_cent"]
+        for bp, base_x, cuota_x in facturacion.tipos_iva(conn, x):
+            if base_x or cuota_x:
+                t = por_tipo.setdefault(bp, [0, 0])
+                t[0] += base_x
+                t[1] += cuota_x
     # K3: las ventas de coches (Concesionario). En REBU, la base y la cuota son las del margen (Ley 37/1992, art.
     # 137.Uno), que no salen en la factura.
     coches = venta_coches.impuestos(conn, d, h)

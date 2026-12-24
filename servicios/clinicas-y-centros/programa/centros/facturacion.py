@@ -207,6 +207,9 @@ def rectificar(
     from . import venta_coches  # K3: la de un coche va en REBU o en general, y al rectificarla el coche vuelve al stock
     if venta_coches.de_factura_id(conn, factura_id) is not None:
         return venta_coches.rectificar(conn, factura_id, motivo, emitida_por, fecha=fecha, serie=serie)
+    from . import gestion_factura  # GT1: la que sale de un presupuesto lleva varios tipos de IVA y su documento
+    if gestion_factura.de_factura_id(conn, factura_id) is not None:
+        return gestion_factura.rectificar(conn, factura_id, motivo, emitida_por, fecha=fecha, serie=serie)
     motivo = _limpio(motivo)
     if len(motivo) < 5:
         raise DatoNoValido("La rectificativa lleva el motivo.")
@@ -249,6 +252,15 @@ def rectificar(
         }, lineas)
 
 
+def tipos_iva(conn: sqlite3.Connection, f: sqlite3.Row) -> list[tuple[int, int, int]]:
+    """Tipo, base y cuota de cada tipo de IVA de la factura (RD 1619/2012, art. 6.2.c). Casi todas llevan uno solo y
+    está en la propia factura; las que llevan varios (GT1) lo tienen en `factura_iva`. Quien necesite el tipo, que use
+    esto."""
+    varios = conn.execute("SELECT tipo_bp, base_cent, cuota_cent FROM factura_iva WHERE factura_id = ?"
+                          " ORDER BY tipo_bp DESC", (f["id"],)).fetchall()
+    return [tuple(x) for x in varios] or [(f["tipo_iva_bp"], f["base_cent"], f["cuota_cent"])]
+
+
 def _fecha_es(iso: str) -> str:
     return f"{iso[8:10]}/{iso[5:7]}/{iso[:4]}"
 
@@ -266,6 +278,7 @@ def factura_completa(conn: sqlite3.Connection, factura_id: int) -> dict:
     return {
         **dict(f),
         "lineas": lineas,
+        "tipos_iva": [{"tipo_bp": t, "base_cent": b, "cuota_cent": c} for t, b, c in tipos_iva(conn, f)],
         # A7: la estancia exenta lleva su propio precepto (RD 1619/2012, art. 6.1.j), no el texto del centro.
         "texto_exencion": (estancia["mencion_exenta"] if estancia else config["texto_exencion"])
         if f["exento_cent"] else None,
@@ -315,7 +328,8 @@ def libro_csv(conn: sqlite3.Connection, desde: str, hasta: str) -> str:
     """Libro de facturas emitidas entre dos fechas (incluidas), para la gestoría.
 
     CSV con `;` y coma decimal, que abre bien una hoja de cálculo en español. Los textos que empiezan por
-    `=`, `+`, `-` o `@` se escapan para que la hoja no los tome por fórmulas.
+    `=`, `+`, `-` o `@` se escapan para que la hoja no los tome por fórmulas. Una factura con varios tipos de IVA sale
+    en una fila por tipo, seguidas; lo exento va en la primera, y los totales de sus filas suman el de la factura.
     """
     for d in (desde, hasta):
         try:
@@ -336,12 +350,15 @@ def libro_csv(conn: sqlite3.Connection, desde: str, hasta: str) -> str:
         "SELECT f.*, o.codigo AS rectifica FROM factura f LEFT JOIN factura o ON o.id = f.rectifica_id"
         " WHERE f.fecha BETWEEN ? AND ? ORDER BY f.fecha, f.serie, f.numero", (desde, hasta)
     ):
-        bp = f["tipo_iva_bp"]
         # K3: en REBU la factura no lleva base ni cuota (Ley 37/1992, art. 138); van en el libro propio del régimen (RD
         # 1624/1992, art. 51.a), que se descarga desde Coches › Ventas.
-        iva = (("REBU: ver su libro", "", "") if f["rebu"]
-               else (_euros(f["base_cent"]), f"{bp // 100},{bp % 100:02d}", _euros(f["cuota_cent"])))
-        w.writerow((f["serie"], f["codigo"], f["fecha"], f["tipo"], f["rectifica"] or "",
-                    texto(f["destinatario_nif"]), texto(f["destinatario_nombre"]), *iva, _euros(f["exento_cent"]),
-                    _euros(f["total_cent"])))
+        exento = f["exento_cent"]
+        for bp, base, cuota in tipos_iva(conn, f):
+            iva = (("REBU: ver su libro", "", "") if f["rebu"]
+                   else (_euros(base), f"{bp // 100},{bp % 100:02d}", _euros(cuota)))
+            total = f["total_cent"] if f["rebu"] else base + cuota + exento
+            w.writerow((f["serie"], f["codigo"], f["fecha"], f["tipo"], f["rectifica"] or "",
+                        texto(f["destinatario_nif"]), texto(f["destinatario_nombre"]), *iva, _euros(exento),
+                        _euros(total)))
+            exento = 0
     return salida.getvalue()

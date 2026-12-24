@@ -1978,5 +1978,11 @@ dl.totales-pres { grid-template-columns: minmax(0, 1fr) auto; justify-content: s
   .fila-hoy { grid-template-columns: 48px minmax(0, 1fr) auto; row-gap: 6px; } .fila-hoy > .hora { grid-row: 1 / span 2; } .fila-hoy > .pastilla { grid-column: 2; grid-row: 2; justify-self: start; } .fila-hoy > .acciones-fila { min-width: 0; }
   .filtros-obras { flex-direction: column; align-items: stretch; } .filtros-obras input[type="search"] { flex: none; } }
 
+/* Gestión (GT1): facturas desde el presupuesto. En el móvil el documento cabe entero: el importe es lo que más se mira. */
+.lista-versiones li > .secundario { margin-left: auto; }
+.dialogo-plan > dl.totales-factura { margin-bottom: 16px; }
+@media screen and (max-width: 560px) { .documento-pres .lineas-factura { font-size: .8rem; } .documento-pres .lineas-factura td, .documento-pres .lineas-factura th { padding: 8px 3px; }
+  .documento-pres .lineas-factura th.num { white-space: normal; } .documento-pres .lineas-factura td:first-child { overflow-wrap: anywhere; min-width: 74px; } }
+
 /* El papel es siempre claro: el modo oscuro solo vale en pantalla */
 @media print { :root { color-scheme: light; } }

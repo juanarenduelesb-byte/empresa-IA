@@ -175,6 +175,10 @@ def anular(conn: sqlite3.Connection, version_id: int, persona_id: int, motivo: s
             raise DatoNoValido("Solo se anula un presupuesto aceptado. Si no lo quiere, apúntalo como perdido.")
         if pr.anulacion(conn, version_id):
             raise DatoNoValido(f"El presupuesto {v['numero']} ya está anulado.")
+        from . import gestion_factura  # GT1; usa este módulo: se importa aquí para no hacer un ciclo
+        if (f := gestion_factura.vigente(conn, version_id)) is not None:
+            raise DatoNoValido(f"El presupuesto {v['numero']} está facturado ({f['codigo']}): rectifica antes la"
+                               " factura.")
         try:
             cuando = date.fromisoformat(dia) if dia else momento.date()
         except ValueError:
@@ -337,7 +341,8 @@ def hacer_pdf(conn: sqlite3.Connection, version_id: int) -> tuple[str, bytes]:
     return nombre_pdf(v), p.bytes()
 
 
-def _cabecera(conn, p: pdf_sencillo.Pdf, d: dict) -> float:
+def _cabecera(conn, p: pdf_sencillo.Pdf, d: dict, titulo: str = "Presupuesto",
+              fechas: list[str] | None = None) -> float:
     e, c = d["emisor"], d["cliente"]
     y = 50.0
     f = conn.execute("SELECT jpeg FROM pres_logo").fetchone()
@@ -347,17 +352,18 @@ def _cabecera(conn, p: pdf_sencillo.Pdf, d: dict) -> float:
     else:
         y += 8
     arriba = 58.0
-    p.texto(DER, arriba, "Presupuesto" + (f" · versión {d['version']}" if d["version"] > 1 else ""), 9, gris=0.4,
+    p.texto(DER, arriba, titulo + (f" · versión {d['version']}" if d["version"] > 1 else ""), 9, gris=0.4,
             derecha=True)
     p.texto(DER, arriba + 19, d["numero"], 17, negrita=True, derecha=True)
-    p.texto(DER, arriba + 34, f"Fecha {_dia(d['presentado_en'])}", 9, derecha=True)
-    p.texto(DER, arriba + 46, f"Válido hasta el {_dia(d['valido_hasta'])}", 9, derecha=True)
+    fechas = fechas or [f"Fecha {_dia(d['presentado_en'])}", f"Válido hasta el {_dia(d['valido_hasta'])}"]
+    for i, texto in enumerate(fechas):
+        p.texto(DER, arriba + 34 + i * 12, texto, 9, derecha=True)
     for i, (texto, tamano) in enumerate([(e["nombre"], 11), (f"NIF {e['nif']}", 9), (e["direccion"], 9),
                                          (" · ".join(x for x in (e["telefono"], e["correo"]) if x), 9)]):
         for trozo in pdf_sencillo.partir(texto, tamano, 330, negrita=i == 0):
             p.texto(IZQ, y, trozo, tamano, negrita=i == 0)
             y += tamano * 1.35
-    y = max(y, arriba + 52) + 4
+    y = max(y, arriba + 28 + 12 * len(fechas)) + 4
     p.linea(IZQ, y, DER, y, 1.2, 0)
     y += 14
     cliente = [(x, neg) for x, neg in ((c["nombre"], True), (f"NIF {c['nif']}" if c["nif"] else "", False),
@@ -408,16 +414,17 @@ def _tabla(p: pdf_sencillo.Pdf, y: float, lineas: list[dict]) -> float:
     return y
 
 
-def _totales(p: pdf_sencillo.Pdf, y: float, d: dict, t: dict) -> float:
+def _totales(p: pdf_sencillo.Pdf, y: float, d: dict, t: dict, retencion: str = "Retención de IRPF prevista",
+             sin_iva: str = "Base sin IVA") -> float:
     filas = []
     if t["descuento_cent"]:
         filas += [("Suma", _eur(t["suma_cent"])),
-                  (f"Descuento del {pr._pct(d['descuento_bp'])}", "-" + _eur(t["descuento_cent"]))]
+                  (f"Descuento del {pr._pct(d['descuento_bp'])}", _eur(-t["descuento_cent"]))]
     for x in t["por_tipo"]:
-        filas.append((f"Base al {pr._pct(x['iva_bp'])}" if x["iva_bp"] else "Base sin IVA", _eur(x["base_cent"])))
+        filas.append((f"Base al {pr._pct(x['iva_bp'])}" if x["iva_bp"] else sin_iva, _eur(x["base_cent"])))
         if x["iva_bp"]:
             filas.append((f"IVA del {pr._pct(x['iva_bp'])}", _eur(x["cuota_cent"])))
-    resto = [(f"Retención de IRPF prevista ({pr._pct(d['retencion_bp'])})", "-" + _eur(t["retencion_cent"])),
+    resto = [(f"{retencion} ({pr._pct(d['retencion_bp'])})", _eur(-t["retencion_cent"])),
              ("A pagar", _eur(t["a_cobrar_cent"]))] if d["retencion_bp"] else []
     if y + (len(filas) + len(resto)) * 14 + 40 > ABAJO:
         p.pagina()

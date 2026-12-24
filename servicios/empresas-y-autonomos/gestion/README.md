@@ -44,13 +44,15 @@ Las preguntas para el asesor están al final de [normativa.md](normativa.md).
 
 | Tarea | Qué queda hecho | Lo que la da por buena |
 |---|---|---|
-| **GT1a** | Varios tipos de IVA por factura en la facturación común | Las pruebas de los demás perfiles, sin tocar ninguna; el libro y el resumen cuadran con una factura al 21 y al 10 % |
-| **GT1b** | Factura desde el presupuesto aceptado, con retención, PDF y rectificativa | Ningún dato se teclea dos veces; lo facturado es, al céntimo, lo aceptado; no se factura dos veces |
+| **GT1a** ✔ | Varios tipos de IVA por factura en la facturación común | Las pruebas de los demás perfiles, sin tocar ninguna; el libro y el resumen cuadran con una factura al 21 y al 10 % |
+| **GT1b** ✔ | Factura desde el presupuesto aceptado, con retención, PDF y rectificativa | Ningún dato se teclea dos veces; lo facturado es, al céntimo, lo aceptado; no se factura dos veces |
 | **GT2** | Gastos con proveedor, NIF, base, cuota, retención, categoría y justificante | El mismo gasto dos veces avisa (proveedor y número); corregir no borra |
 | **GT3** | «Qué me deben y qué debo», cobros y pagos a medias, libros en CSV | Las columnas de la Orden HAC/773/2019; lo pendiente es siempre total menos cobrado, y nunca negativo |
 | **GT4** | Un día de un autónomo, de presupuesto a cobro, con capturas | Como los demás programas: 1440, 820 y móvil |
 
 **Aviso de tamaño:** la lista de la noche pone GT1 como una tarea. Son dos: GT1a toca lo que usan todos y conviene subirla sola.
+
+**Hecho en GT1 (24/12/2026).** `gestion_factura.py`, `rutas_gestion.py`, `web/gestion.js` y la migración 0073. El perfil está en [perfil.json](perfil.json), sin activar: para probarlo hay que copiarlo a `centros/perfiles/preparacion/gestion.json`. Las líneas no se copian (son las del presupuesto aceptado, que ya no cambian), así que `gestion_factura` guarda solo lo demás. Capturas: [hacer la factura](../../../docs/informes/capturas/2026-12-24/gt1-hacer-la-factura-1440.png), [la factura](../../../docs/informes/capturas/2026-12-24/gt1-factura-1440.png) y [en el móvil](../../../docs/informes/capturas/2026-12-24/gt1-movil.png). **Límites:** no comprueba que el NIF esté bien escrito; se factura el presupuesto entero, no a trozos; sin factura de señal; si el trabajo final no es lo presupuestado hay que hacer otro presupuesto.
 
 ## Lo que se deja fuera, y conviene saberlo antes de venderlo
 

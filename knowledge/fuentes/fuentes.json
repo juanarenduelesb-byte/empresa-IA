@@ -1909,6 +1909,20 @@
    "nota": "Prefijos: ghp_, github_pat_, gho_, ghu_, ghs_ y ghr_. Los ghs_ nuevos tienen la forma ghs_APPID_JWT y ya no miden siempre 40 caracteres; no da la longitud de los demás. Base del detector de secretos de tools/check_repo.py. Leída una copia guardada del 28/10/2026."
   },
   {
+   "id": "GITLEAKS-JWT",
+   "titulo": "gitleaks: regla «jwt» de config/gitleaks.toml",
+   "organismo": "gitleaks (código abierto)",
+   "url": "https://raw.githubusercontent.com/gitleaks/gitleaks/master/config/gitleaks.toml",
+   "tipo": "documentacion-producto",
+   "jurisdiccion": "—",
+   "version": "copia del 15/11/2026",
+   "autoridad": "media",
+   "vigencia": "vigente",
+   "estado": "draft",
+   "consultada": "2026-12-24",
+   "nota": "Dos partes que empiezan por «ey», de 17 caracteres o más, y la firma, de 10 o más. Aquí la firma es obligatoria. Base del detector de secretos de tools/check_repo.py."
+  },
+  {
    "id": "CLAUDE-ERRORES",
    "titulo": "Claude API: Errors",
    "organismo": "Anthropic (documentación oficial)",

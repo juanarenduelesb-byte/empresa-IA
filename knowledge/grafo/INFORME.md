@@ -5,15 +5,15 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 
 ## Resumen
 
-- 7269 nodos: seccion 6336, documento 521, fuente 161, habilidad 65, decision 61, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11702 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 415 AMBIGUAS (para revisar).
+- 7271 nodos: seccion 6337, documento 521, fuente 162, habilidad 65, decision 61, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 11703 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 415 AMBIGUAS (para revisar).
 - 13 comunidades de temas.
 
 ## Nodos centrales
 
 Lo que más cosas conecta. Si cambia, cambia mucho.
 
-1. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 288 conexiones
+1. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 289 conexiones
 2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 278 conexiones
 3. **Registro de decisiones** (`DECISIONS.md`) · 215 conexiones
 4. **Índice del conocimiento de Esclusa** (`knowledge/INDEX.md`) · 125 conexiones
@@ -30,16 +30,16 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
-- **Registro de fuentes** · intermediación 0.087 · une la comunidad 0 con 1, 2, 3, 5, 6, 7
-- **Trabajo nocturno de Claude** · intermediación 0.065 · une la comunidad 2 con 0, 1, 3, 5, 6, 7
-- **Registro de decisiones** · intermediación 0.041 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
-- **Habilidades de los agentes** · intermediación 0.025 · une la comunidad 5 con 1, 2, 3, 4, 6, 7
+- **Registro de fuentes** · intermediación 0.085 · une la comunidad 0 con 1, 2, 3, 5, 6, 7
+- **Trabajo nocturno de Claude** · intermediación 0.068 · une la comunidad 2 con 0, 1, 3, 5, 6, 7
+- **Registro de decisiones** · intermediación 0.04 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
+- **Habilidades de los agentes** · intermediación 0.026 · une la comunidad 5 con 1, 2, 3, 4, 6, 7
 - **L2 (puerta técnica)** · intermediación 0.01 · une la comunidad 11 con 0, 1, 2, 3, 5, 6
 - **Índice del conocimiento de Esclusa** · intermediación 0.009 · une la comunidad 1 con 0, 2, 3, 5, 6, 7
-- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.009 · une la comunidad 7 con 0, 1, 2, 3, 5, 8
+- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.008 · une la comunidad 7 con 0, 1, 2, 3, 5, 8
 - **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.007 · une la comunidad 10 con 0, 1, 2, 3, 5, 6
 - **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.007 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
-- **Plataforma y operaciones** · intermediación 0.006 · une la comunidad 9 con 0, 1, 3, 4, 5, 6
+- **Legal y privacidad** · intermediación 0.005 · une la comunidad 8 con 0, 1, 3, 4, 5, 6
 
 ## Conexiones sorprendentes
 
@@ -60,7 +60,7 @@ Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlaza
 
 ### 0 · knowledge/plantillas · Registro de fuentes y Esclusa · empresa-IA
 
-Cohesión 0.05 · 132 nodos: Registro de fuentes; Esclusa · empresa-IA; Plan maestro: la empresa completa, sin que se escape nada; Catálogo de excepciones al abrir un siniestro; Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO; Normas para abrir un siniestro en una correduría; G0 (puerta de cliente); G6 (puerta de cliente) (y 124 más)
+Cohesión 0.05 · 133 nodos: Registro de fuentes; Esclusa · empresa-IA; Plan maestro: la empresa completa, sin que se escape nada; Catálogo de excepciones al abrir un siniestro; Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO; Normas para abrir un siniestro en una correduría; G0 (puerta de cliente); G6 (puerta de cliente) (y 125 más)
 
 ### 1 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx
 
@@ -134,11 +134,11 @@ Cohesión 0.26 · 12 nodos: Diseño y experiencia; Diseñador de producto y expe
 _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 
 - **¿Por qué «Registro de fuentes» conecta la comunidad 0 con las comunidades 1, 2, 3, 5?**
-  _Intermediación alta (0.087): es un puente entre temas._
+  _Intermediación alta (0.085): es un puente entre temas._
 - **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 2 con las comunidades 0, 1, 3, 5?**
-  _Intermediación alta (0.065): es un puente entre temas._
+  _Intermediación alta (0.068): es un puente entre temas._
 - **¿Por qué «Registro de decisiones» conecta la comunidad 3 con las comunidades 0, 1, 2, 5?**
-  _Intermediación alta (0.041): es un puente entre temas._
+  _Intermediación alta (0.04): es un puente entre temas._
 - **¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._
 - **¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 26 secciones.**

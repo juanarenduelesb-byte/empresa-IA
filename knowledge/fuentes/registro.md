@@ -148,6 +148,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 | [REDIS-EXPIRE](#redis-expire) | Redis: comando EXPIRE (cómo caducan las claves) | documentacion-producto | media | vigente | draft |
 | [DOCKER-IMAGEN](#docker-imagen) | Docker: Building best practices (USER) | documentacion-producto | media | vigente | draft |
 | [GITHUB-TOKENS](#github-tokens) | About authentication to GitHub (prefijos de los tokens) | documentacion-producto | media | vigente | draft |
+| [GITLEAKS-JWT](#gitleaks-jwt) | gitleaks: regla «jwt» de config/gitleaks.toml | documentacion-producto | media | vigente | draft |
 | [CLAUDE-ERRORES](#claude-errores) | Claude API: Errors | documentacion-producto | media | vigente | draft |
 | [DOCKER-PUERTOS](#docker-puertos) | Docker: Port publishing and mapping | documentacion-producto | media | vigente | draft |
 | [GEPA-2026](#gepa-2026) | GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning (Agrawal et al., ICLR 2026, ponencia oral) | recomendacion-tecnica | media | vigente | draft |
@@ -1576,6 +1577,16 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Consultada:** 2026-12-24 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
 - **Especialistas relacionados:** —
 - **Nota:** Prefijos: ghp_, github_pat_, gho_, ghu_, ghs_ y ghr_. Los ghs_ nuevos tienen la forma ghs_APPID_JWT y ya no miden siempre 40 caracteres; no da la longitud de los demás. Base del detector de secretos de tools/check_repo.py. Leída una copia guardada del 28/10/2026.
+
+<a id="gitleaks-jwt"></a>
+### GITLEAKS-JWT
+- **Título:** gitleaks: regla «jwt» de config/gitleaks.toml
+- **Autor u organismo:** gitleaks (código abierto)
+- **URL:** <https://raw.githubusercontent.com/gitleaks/gitleaks/master/config/gitleaks.toml>
+- **Tipo:** documentacion-producto · **Jurisdicción:** — · **Versión o fecha:** copia del 15/11/2026
+- **Consultada:** 2026-12-24 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
+- **Especialistas relacionados:** —
+- **Nota:** Dos partes que empiezan por «ey», de 17 caracteres o más, y la firma, de 10 o más. Aquí la firma es obligatoria. Base del detector de secretos de tools/check_repo.py.
 
 <a id="claude-errores"></a>
 ### CLAUDE-ERRORES

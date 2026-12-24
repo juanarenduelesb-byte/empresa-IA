@@ -52,6 +52,16 @@ def test_se_ven_los_seis_tipos_de_token_de_github(tmp_path):
     assert check_repo.secretos(tmp_path) == [f"{i}.md" for i in range(6)] + ["jwt.md"]
 
 
+def test_se_ve_un_token_de_la_oficina_pegado(tmp_path):
+    """24/12 (`GITLEAKS-JWT`): vale 60 minutos, pero no tiene que acabar en un documento ni en un registro."""
+    import jwt
+
+    token = jwt.encode({"sub": "inventado", "cliente": "inventado"}, "x" * 32, algorithm="HS256")
+    (tmp_path / "registro.log").write_text(f"Authorization: Bearer {token}\n", encoding="utf-8")
+    (tmp_path / "limpio.md").write_text("Un JWT tiene tres partes: ey….ey….firma", encoding="utf-8")
+    assert check_repo.secretos(tmp_path) == ["registro.log"]
+
+
 def test_generado_al_dia():
     r = subprocess.run([sys.executable, "tools/org_gen.py", "--check"], cwd=RAIZ, capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr

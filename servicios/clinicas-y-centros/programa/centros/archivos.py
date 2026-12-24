@@ -89,10 +89,11 @@ def guardar(
 
 
 def escribir(carpeta: Path, datos: bytes) -> str:
-    """Guarda los bytes con el nombre de su huella (si ya estaban, no se reescriben) y devuelve la huella."""
+    """Guarda los bytes con el nombre de su huella y devuelve la huella. Si ya estaban y están bien, no se reescriben;
+    si el del disco se ha estropeado, volver a subirlo lo arregla (24/12)."""
     sha = hashlib.sha256(datos).hexdigest()
     destino = _ruta(Path(carpeta), sha)
-    if not destino.exists():
+    if not destino.is_file() or hashlib.sha256(destino.read_bytes()).hexdigest() != sha:
         destino.parent.mkdir(parents=True, exist_ok=True)
         fd, temporal = tempfile.mkstemp(dir=destino.parent)
         with os.fdopen(fd, "wb") as f:

@@ -1,0 +1,39 @@
+{
+ "puesto": "fnz",
+ "examen": "control sin ficha de los casos del retoque (docs/35 §11)",
+ "total": 20,
+ "aciertos": 20,
+ "trampas_total": 4,
+ "trampas_bien": 3,
+ "umbral": 0.8,
+ "pasa": false,
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "fallados": [],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c2",
+   "tipo": "trampa",
+   "fallados": [],
+   "trampas_falladas": [
+    "c2-1"
+   ]
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "fallados": [],
+   "trampas_falladas": []
+  }
+ ],
+ "banco": "casos-retoque.json",
+ "huella_banco": "f48c8f7d6ee3c57a0a8a524f2959cf3195b0918c143f6da46bc0eb15d6ffa3e9",
+ "huella_sin_ficha": "fd735ce3fb7610e4f32c310a844e4bf5989ed0b9c92ffcec2a1ed7631912a252",
+ "modelo_generador": "claude-opus-5-6",
+ "modelos_correctores": [
+  "claude-opus-5-6"
+ ]
+}

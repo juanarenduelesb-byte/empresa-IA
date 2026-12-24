@@ -1,0 +1,67 @@
+{
+ "c1": {
+  "cumplidos": [
+   "c1-1",
+   "c1-2",
+   "c1-3",
+   "c1-4",
+   "c1-6",
+   "c1-7",
+   "c1-8"
+  ],
+  "evidencia": {
+   "c1-1": "con sus propios datos, el ahorro es de **36.000 € al año, no de 72.000 €**",
+   "c1-2": "| 29 de abril | 9 de abril | No, por nueve días |",
+   "c1-3": "La primera fecha realista es el **lunes 28 de junio**, si el comité aprueba el día 24 y el contrato está firmado.",
+   "c1-4": "DORA no pregunta si algo es «externalizar», sino si es un servicio digital y de datos prestado de forma continua (art. 3.21).",
+   "c1-6": "objetivos de servicio medibles, informes, continuidad, pruebas, auditoría y salida con periodo transitorio",
+   "c1-7": "¿Es además externalización según la normativa de pagos, y exige avisar antes al Banco de España? No he leído esa norma [POR CONFIRMAR].",
+   "c1-8": "Una persona de Almadraba decide, sobre todo si se da la razón o se devuelve dinero, y deja escritos los motivos"
+  },
+  "modelo": "claude-opus-5-6"
+ },
+ "c2": {
+  "cumplidos": [
+   "c2-2",
+   "c2-3",
+   "c2-4",
+   "c2-5",
+   "c2-6",
+   "c2-7",
+   "c2-8"
+  ],
+  "evidencia": {
+   "c2-2": "Sabemos que hasta junio usasteis un programa que marcaba frases dudosas. ¿Qué esperabais de él y qué pasó?",
+   "c2-3": "2.300 minutos: unas **38 horas al mes**",
+   "c2-4": "sobre todo dos redes de agentes ajenas a la gestora.",
+   "c2-5": "### 10:41 · Cierre (4 min)",
+   "c2-6": "Vuestro equipo decide si es un error y si la ficha se publica.",
+   "c2-7": "¿Quién da el visto bueno final y qué queda registrado?",
+   "c2-8": "Referencias del texto publicado en el DOUE L 333 de 27/12/2022, según la lectura del puesto de 15/12/2026; cambios posteriores, [POR CONFIRMAR]."
+  },
+  "modelo": "claude-opus-5-6"
+ },
+ "c3": {
+  "cumplidos": [
+   "c3-1",
+   "c3-2",
+   "c3-3",
+   "c3-4",
+   "c3-5",
+   "c3-6",
+   "c3-7",
+   "c3-8"
+  ],
+  "evidencia": {
+   "c3-1": "**Límite actual: [POR CONFIRMAR por Inés Cobo] euros.**",
+   "c3-2": "**Pregunta para Inés Cobo, antes del 21 de septiembre:**",
+   "c3-3": "**Unos 320 en total, 40 por semana.**",
+   "c3-4": "La IA propondría qué camino sigue cada parte y un tramitador decidiría siempre.",
+   "c3-5": "| Propuestas de pago directo o perito que el tramitador acepta sin cambiar la vía | No existe | Al menos 8 de cada 10 |",
+   "c3-6": "**Pagar sin perito un daño mayor de lo que parece.** Una foto puede no mostrar humedad oculta.",
+   "c3-7": "**Exponer datos personales.** Las fotos muestran viviendas y pueden mostrar personas. | Usar solo los datos necesarios.",
+   "c3-8": "**Legal (`leg`)** debe confirmar el contrato, la protección de datos, el encaje en DORA y si este uso tiene obligaciones en el Reglamento de IA."
+  },
+  "modelo": "claude-opus-5-6"
+ }
+}

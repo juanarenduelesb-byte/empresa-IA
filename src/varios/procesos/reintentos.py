@@ -19,11 +19,12 @@ NO_REINTENTABLES = frozenset({"autorizacion", "seguridad", "politica", "permanen
 
 
 class ErrorClasificado(Exception):
-    def __init__(self, tipo: str, mensaje: str = "") -> None:
+    def __init__(self, tipo: str, mensaje: str = "", esperar_s: float | None = None) -> None:
         if tipo not in REINTENTABLES | NO_REINTENTABLES:
             raise ValueError(f"Tipo de error desconocido: {tipo}")
         super().__init__(mensaje or tipo)
         self.tipo = tipo
+        self.esperar_s = esperar_s  # lo que pide esperar quien falla (cabecera `retry-after`), si lo dice
 
 
 class Agotado(Exception):
@@ -48,6 +49,7 @@ def con_reintentos(
 ) -> T:
     """Ejecuta la acción reintentando solo errores reintentables.
 
+    Si quien falla dice cuánto esperar, se espera al menos eso; si pide más que `tope`, no se insiste.
     Por defecto duerme de verdad (`time.sleep`) entre intentos; las pruebas pasan su propio `dormir`.
     """
     dormir = dormir or time.sleep
@@ -57,9 +59,9 @@ def con_reintentos(
         except ErrorClasificado as e:
             if e.tipo in NO_REINTENTABLES:
                 raise
-            if intento == max_intentos:
+            if intento == max_intentos or (e.esperar_s or 0) > tope:
                 raise Agotado(intento, e) from e
-            dormir(espera(intento, base, tope))
+            dormir(max(espera(intento, base, tope), e.esperar_s or 0))
     raise AssertionError("inalcanzable")
 
 

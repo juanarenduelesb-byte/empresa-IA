@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 129
-cohesion: 0.06
+miembros: 132
+cohesion: 0.05
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · knowledge/plantillas · Registro de fuentes y Esclusa · empresa-IA
 
-129 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
+132 nodos agrupados por el algoritmo de Louvain. Cohesión 0.05.
 
 ## Documentos
 
@@ -58,12 +58,12 @@ tags:
 - [[knowledge/metodologias-transversales/README|Metodologías transversales]]
 - [[governance/socios/03-preguntas-seguro-rc-y-ciber|M-020 · Preguntas para el corredor: responsabilidad civil profesional y ciberriesgos]]
 - [[knowledge/glosario/README|Glosario]]
-- [[knowledge/plantillas/ficha-fuente|Ficha-fuente]]
 - [[knowledge/metodologias-transversales/investigar|Protocolo: investigar fuera]]
+- [[knowledge/plantillas/ficha-fuente|Ficha-fuente]]
 - [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
-- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
 - [[governance/socios/README|Decisiones de los socios (borradores)]]
 - [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
+- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
 - [[web/README|Web para clientes (borrador)]]
 - [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
 - [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
@@ -127,6 +127,7 @@ tags:
 - [[knowledge/grafo/fuentes/EDPB-GL-07-2020|EDPB-GL-07-2020 · Directrices 07/2020 sobre los conceptos de responsable y encargado del tratamiento en el RGPD]]
 - [[knowledge/grafo/fuentes/GAP-LEY10-ASEG|GAP-LEY10-ASEG · Cómo afecta a las aseguradoras la Ley 10/2025 de servicios de atención a la clientela]]
 - [[knowledge/grafo/fuentes/HISCOX-RC-TIC|HISCOX-RC-TIC · Condicionado del seguro de Responsabilidad Civil TIC]]
+- [[knowledge/grafo/fuentes/INCIBE-CIBERSEGUROS|INCIBE-CIBERSEGUROS · Los ciberseguros, el complemento ideal de la gestión de riesgos]]
 - [[knowledge/grafo/fuentes/LEY-1-2019-SECRETOS|LEY-1-2019-SECRETOS · Ley 1/2019, de 20 de febrero, de Secretos Empresariales]]
 - [[knowledge/grafo/fuentes/LEY-35-2015|LEY-35-2015 · Ley 35/2015, de reforma del sistema para la valoración de los daños y perjuicios causados a las personas en accidentes de circulación]]
 - [[knowledge/grafo/fuentes/LEY-5-2025|LEY-5-2025 · Ley 5/2025, de 24 de julio, por la que se modifican el texto refundido de la Ley sobre responsabilidad civil y seguro en la circulación de vehículos a motor y la Ley 20/2015]]
@@ -140,6 +141,8 @@ tags:
 - [[knowledge/grafo/fuentes/SEGSOC-RETA-2026|SEGSOC-RETA-2026 · Cotización de trabajadores autónomos 2026 y encuadramiento de socios con control efectivo]]
 - [[knowledge/grafo/fuentes/UC3M-PACTOS|UC3M-PACTOS · Guía de los tipos de cláusulas en los pactos de socios en S.A. y S.L.]]
 - [[knowledge/grafo/fuentes/CCS-MEDIADOR|CCS-MEDIADOR · Aprendizajes del CCS en la gestión de catástrofes]]
+- [[knowledge/grafo/fuentes/CLAUDE-ERRORES|CLAUDE-ERRORES · Claude API: Errors]]
 - [[knowledge/grafo/fuentes/DGT-MANUAL-SEGURO-2026|DGT-MANUAL-SEGURO-2026 · DGT, manual X «Seguro del automóvil»]]
-- [[knowledge/grafo/fuentes/INCIBE-CIBERSEGUROS|INCIBE-CIBERSEGUROS · Los ciberseguros, el complemento ideal de la gestión de riesgos]]
+- [[knowledge/grafo/fuentes/GITHUB-TOKENS|GITHUB-TOKENS · About authentication to GitHub (prefijos de los tokens)]]
 - [[knowledge/grafo/fuentes/NIS2-ANTEPROYECTO|NIS2-ANTEPROYECTO · Anteproyecto de Ley de Coordinación y Gobernanza de la Ciberseguridad]]
+- [[knowledge/grafo/fuentes/RFC-6749-OAUTH|RFC-6749-OAUTH · RFC 6749: The OAuth 2.0 Authorization Framework]]

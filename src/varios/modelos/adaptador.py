@@ -13,8 +13,9 @@
   de una llamada calculando su SHA-256 (repaso del 28/11).
 - `ProveedorClaude` está preparado pero no se usa en CI: sin `VARIOS_ANTHROPIC_API_KEY` falla con un mensaje claro
   al crearlo, nunca en silencio. Habla con la API de mensajes con la biblioteca estándar (sin el SDK de Anthropic).
-  Cabeceras, códigos de error y campos de uso son los que conocemos de la API; **sin confirmar** contra su
-  documentación esta noche (lectura pendiente de aprobación en docs/21).
+  Los códigos de error y cuándo se reintentan, leídos en su documentación el 24/12/2026 (`CLAUDE-ERRORES`): sigue
+  `x-should-retry` y `retry-after`. Las cabeceras de la petición y los campos de uso son los que conocemos;
+  **sin confirmar** (página «Messages», lectura pendiente en docs/21).
 """
 
 from __future__ import annotations
@@ -185,9 +186,18 @@ class ProveedorSimulado:
 
 URL_MENSAJES = "https://api.anthropic.com/v1/messages"
 VERSION_API = "2023-06-01"
-# Clasificación de los códigos de la API (sin confirmar contra la documentación, ver arriba).
+# Los que reintenta su propia biblioteca: «408, 409, 429, and 500 and above» (`CLAUDE-ERRORES`).
 TRANSITORIOS = {408, 409, 429, 500, 502, 503, 504, 529}
 AUTORIZACION = {401, 403}
+
+
+def _segundos(cabeceras: dict) -> float | None:
+    """`retry-after` en segundos. Si viene de otra forma (una fecha) o no tiene sentido, como si no viniera."""
+    try:
+        s = float(cabeceras.get("retry-after", ""))
+    except (TypeError, ValueError):
+        return None
+    return s if 0 <= s < float("inf") else None
 
 
 @dataclass
@@ -197,7 +207,8 @@ class ProveedorClaude:
     modelo: str
     clave: str | None = None
     nombre: str = "claude"
-    enviar: Callable[[urllib.request.Request, float], tuple[int, dict]] | None = None
+    # Devuelve código, cuerpo y, si las hay, las cabeceras de la respuesta (en minúsculas).
+    enviar: Callable[[urllib.request.Request, float], tuple] | None = None
 
     def __post_init__(self) -> None:
         if not self.clave:  # de la variable de entorno o de .env, como el resto de ajustes
@@ -209,12 +220,12 @@ class ProveedorClaude:
         if not self.modelo:
             raise ValueError("Falta el modelo de Claude")
 
-    def _enviar(self, req: urllib.request.Request, plazo_s: float) -> tuple[int, dict]:
+    def _enviar(self, req: urllib.request.Request, plazo_s: float) -> tuple[int, dict, dict]:
         try:
             with urllib.request.urlopen(req, timeout=plazo_s) as r:  # noqa: S310 - URL fija de la API
                 cuerpo = r.read()
                 try:
-                    return r.status, json.loads(cuerpo)
+                    return r.status, json.loads(cuerpo), {}
                 except ValueError:
                     # Un proxy o una respuesta cortada: se trata como transitorio y no se repite su contenido.
                     raise ErrorClasificado("transitorio", "La API respondió algo que no es JSON") from None
@@ -223,7 +234,7 @@ class ProveedorClaude:
                 cuerpo = json.loads(e.read())
             except ValueError:
                 cuerpo = {}
-            return e.code, cuerpo
+            return e.code, cuerpo, {k.lower(): v for k, v in (e.headers or {}).items()}
         except (TimeoutError, urllib.error.URLError) as e:
             raise ErrorClasificado("transitorio", f"Sin respuesta de la API: {type(e).__name__}") from None
         except (ConnectionError, http.client.HTTPException) as e:
@@ -235,14 +246,15 @@ class ProveedorClaude:
                              "messages": [{"role": "user", "content": peticion.mensaje}]}).encode()
         req = urllib.request.Request(URL_MENSAJES, data=cuerpo, method="POST", headers={
             "x-api-key": self.clave or "", "anthropic-version": VERSION_API, "content-type": "application/json"})
-        codigo, datos = (self.enviar or self._enviar)(req, plazo_s)
+        codigo, datos, *resto = (self.enviar or self._enviar)(req, plazo_s)
         if codigo != 200:
             # Solo el tipo de error: el mensaje de la API podría repetir parte de lo enviado.
             error = datos.get("error") if isinstance(datos, dict) else None
             tipo = error.get("type", "desconocido") if isinstance(error, dict) else "desconocido"
-            clase = ("transitorio" if codigo in TRANSITORIOS else "autorizacion" if codigo in AUTORIZACION
-                     else "permanente")
-            raise ErrorClasificado(clase, f"API de Claude: HTTP {codigo} ({tipo})")
+            cabeceras = resto[0] if resto else {}
+            clase = ("autorizacion" if codigo in AUTORIZACION else "transitorio"
+                     if codigo in TRANSITORIOS and cabeceras.get("x-should-retry") != "false" else "permanente")
+            raise ErrorClasificado(clase, f"API de Claude: HTTP {codigo} ({tipo})", _segundos(cabeceras))
         try:
             texto = "".join(b.get("text", "") for b in datos.get("content", []) if b.get("type") == "text")
             uso = datos.get("usage", {})

@@ -20,8 +20,10 @@ sys.path.insert(0, str(RAIZ / "tools"))
 
 ENLACE = re.compile(r"\]\(([^)\s]+)\)")
 # sk-ant-: claves de la API de Anthropic (formato del ejemplo de secretlint, `SECRETLINT-ANTHROPIC`); el patrón antiguo
-# `sk-[A-Za-z0-9]{20,}` no las veía por el guion de «sk-ant-api03-» (repaso del 28/11).
-SECRETO = re.compile(r"(sk-ant-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}"
+# `sk-[A-Za-z0-9]{20,}` no las veía por el guion de «sk-ant-api03-» (repaso del 28/11). GitHub: los seis prefijos de su
+# documentación (`GITHUB-TOKENS`); los `ghs_` nuevos llevan un JWT detrás, así que valen también «.», «-» y «_».
+SECRETO = re.compile(r"(sk-ant-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9_.-]{30,}"
+                     r"|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}"
                      r"|-----BEGIN [A-Z ]*PRIVATE KEY-----)")
 # Los secretos se buscan en TODO el repositorio, también en archive/ y en .sh, .env.example, Dockerfile o .ini (antes
 # solo en siete extensiones y sin archive/). Solo se saltan la carpeta de git, las cachés y los binarios.

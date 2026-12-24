@@ -23,8 +23,8 @@ tags:
 - [[docs/informes/2026-12-07|Informe de la mañana · 07/12/2026]]
 - [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
 - [[docs/39-proceso-referencia|Proceso de referencia: estado y plan hasta el Control B]]
-- [[docs/informes/2026-12-08|Informe de la mañana · 08/12/2026]]
 - [[docs/informes/2026-12-03|Informe de la mañana · 03/12/2026]]
+- [[docs/informes/2026-12-08|Informe de la mañana · 08/12/2026]]
 - [[servicios/oficios/alojamientos/README|Alojamientos]]
 - [[servicios/clinicas-y-centros/CIERRE|Cierre de Clínicas y centros]]
 - [[docs/informes/2026-12-10|Informe de la mañana · 10/12/2026]]
@@ -35,8 +35,8 @@ tags:
 - [[servicios/oficios/taller/AUDITORIA|Auditoría del Taller (T15, 14/12/2026)]]
 - [[servicios/01-por-donde-empezar|Por dónde empezar]]
 - [[servicios/oficios/reformas/GUIA|Guía rápida: Reformas]]
-- [[servicios/oficios/reformas/AUDITORIA|Auditoría de Reformas (R10, 16/12/2026)]]
 - [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
+- [[servicios/oficios/reformas/AUDITORIA|Auditoría de Reformas (R10, 16/12/2026)]]
 - [[docs/informes/README|Informes de la mañana]]
 - [[servicios/hosteleria/TERMINADO|Lista de terminado: Hostelería]]
 - [[servicios/oficios/taller/README|Taller]]
@@ -68,11 +68,11 @@ tags:
 - [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
 - [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
 - [[servicios/oficios/concesionario/normativa|Normativa del Concesionario: IVA de los coches usados, factura, libro y garantía]]
-- [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
 - [[docs/informes/2026-12-13|Informe de la mañana · 13/12/2026]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
 - [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
+- [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
 - … y 28 más
 
 ## Decisiones

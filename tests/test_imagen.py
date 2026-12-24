@@ -31,3 +31,14 @@ def test_la_api_arranca_solo_con_lo_que_copia_el_dockerfile(tmp_path):
                        timeout=120)
     assert r.returncode == 0, r.stderr[-800:]
     assert str(lib) in r.stdout  # la copia, no el repositorio
+
+
+def test_la_api_no_corre_como_root_ni_con_la_cuenta_del_administrador():
+    """24/12, probado con Docker: un fallo de la API no da permisos de root en el contenedor ni la contraseña que se
+    salta la separación entre clientes. Las migraciones, que sí la necesitan, van antes."""
+    lineas = (RAIZ / "Dockerfile").read_text("utf-8").splitlines()
+    usuario = [x for x in lineas if x.startswith("USER ")]
+    assert usuario and usuario[-1].split()[1] not in ("root", "0")
+    arranque = next(x for x in lineas if x.startswith("CMD "))
+    assert lineas.index(usuario[-1]) < lineas.index(arranque)
+    assert re.search(r"alembic upgrade head && exec env -u VARIOS_DATABASE_URL_ADMIN uvicorn", arranque)

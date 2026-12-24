@@ -14,7 +14,8 @@ código de autorización y PKCE, el mismo que usará con el proveedor real, y la
   portátil, y así no hay contraseñas en el repositorio. El proveedor real pedirá contraseña y segundo factor.
 - PKCE con S256 obligatorio (RFC 7636 §4.2 y §4.6; RFC 9700 §2.1.1: «Public clients MUST use PKCE»), dirección de
   vuelta comparada tal cual con la lista permitida (RFC 9700 §2.1: «exact string matching»), código de un solo uso que
-  caduca a los 60 segundos y va atado al cliente, a la dirección de vuelta y al reto.
+  caduca a los 60 segundos y va atado al cliente, a la dirección de vuelta y al reto (RFC 6749 §4.1.2: «The client
+  MUST NOT use the authorization code more than once»; y dura como mucho diez minutos, recomendado).
 - El token lo emite `identidad.emitir`: el mismo que verifica la API. Dice quién es y de qué cliente; los roles siguen
   saliendo de la base de Varios (D-028, D-033).
 """

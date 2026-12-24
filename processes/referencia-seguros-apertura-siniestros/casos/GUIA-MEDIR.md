@@ -7,7 +7,7 @@ Para Juan. Manda los 20 mensajes **inventados** a Claude y dice, campo por campo
 3. **Primero, un caso.** Con Docker abierto, en la carpeta del repositorio (cambia lo que va en mayúsculas):
 
    ```
-   docker compose run --rm --no-deps --env-from-file .env -v "$PWD:/salida" api python -m varios.seguros.medicion --claude MODELO --precio-entrada N --precio-salida N --tope-eur 1 --casos S01
+   docker compose run --rm --no-deps --env-from-file .env --user "$(id -u)" -v "$PWD:/salida" api python -m varios.seguros.medicion --claude MODELO --precio-entrada N --precio-salida N --tope-eur 1 --casos S01
    ```
 
    Te dice cuánto costaría como mucho y espera a que escribas `SÍ`. La primera vez tarda más, porque construye el programa.

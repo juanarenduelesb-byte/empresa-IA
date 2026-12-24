@@ -42,6 +42,16 @@ def test_los_secretos_se_buscan_donde_pueden_estar(tmp_path):
     assert check_repo.secretos(tmp_path) == sorted(casos)
 
 
+def test_se_ven_los_seis_tipos_de_token_de_github(tmp_path):
+    """24/12 (`GITHUB-TOKENS`): antes solo `ghp_`; un token fino, de aplicación o de renovación pasaba."""
+    cola = "a1B2" * 10
+    for i, prefijo in enumerate(("ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_" + "pat_")):
+        (tmp_path / f"{i}.md").write_text(f"token: {prefijo}{cola}", encoding="utf-8")
+    (tmp_path / "jwt.md").write_text("ghs_" + "123456_eyJhbGciOi.eyJpc3Mi-x.a1B2c3_d4" * 2, encoding="utf-8")
+    (tmp_path / "limpio.md").write_text("Prefijos: ghp_, github_pat_, gho_, ghu_, ghs_ y ghr_.", encoding="utf-8")
+    assert check_repo.secretos(tmp_path) == [f"{i}.md" for i in range(6)] + ["jwt.md"]
+
+
 def test_generado_al_dia():
     r = subprocess.run([sys.executable, "tools/org_gen.py", "--check"], cwd=RAIZ, capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr

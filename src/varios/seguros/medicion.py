@@ -1,21 +1,35 @@
-"""Cuánto se parecen los hechos que saca un modelo a los anotados en los 20 casos, campo por campo (Q3).
+"""Cuánto se parecen los hechos que saca un modelo a los anotados en los 20 casos, campo por campo (Q3 y Q12).
 
-Uso: python -m varios.seguros.medicion                 modelo SIMULADO (devuelve lo anotado: no mide nada)
-     python -m varios.seguros.medicion --claude MODELO  Claude, con VARIOS_ANTHROPIC_API_KEY (gasta; lo lanza un socio)
+Con el modelo SIMULADO (devuelve lo anotado: no mide nada):
+    python -m varios.seguros.medicion
+
+Con Claude. Gasta dinero y lo lanza un socio, con la clave en su .env (nunca en la orden):
+    python -m varios.seguros.medicion --claude MODELO --precio-entrada N --precio-salida N --tope-eur N
+Los precios, en euros por millón de tokens, se miran ese día en la web del proveedor: aquí no hay ninguno puesto. Antes
+de cada caso se comprueba que, aun en el peor caso, no se pasa del tope. Más opciones: `--casos S01,S16` y
+`--guardar ARCHIVO.md`. Guía: processes/referencia-seguros-apertura-siniestros/casos/GUIA-MEDIR.md
 
 Para cada campo se distingue el error que más importa: **inventado** (el mensaje no lo dice y el modelo da un valor).
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
 
-from varios.modelos.adaptador import Adaptador, ProveedorClaude
+from varios.modelos.adaptador import Adaptador, Peticion, Precio, ProveedorClaude, SinClave, TiempoAgotado
+from varios.procesos.reintentos import NO_REINTENTABLES, Agotado, ErrorClasificado
 
-from .apertura import Caso
-from .extraccion import CAMPOS, CASOS, VERSION, RespuestaNoValida, peticion, simulado_de_casos, validar
+from .apertura import Caso, Poliza, evaluar
+from .expediente import sin_confirmar
+from .extraccion import CAMPOS, CASOS, VERSION, RespuestaNoValida, a_hechos, peticion, simulado_de_casos, validar
+
+FALLOS_SEGUIDOS = 3  # si la API falla tres casos seguidos, no se sigue probando
 
 
 @dataclass
@@ -35,6 +49,15 @@ class Medicion:
     campos: dict[str, Campo]
     sin_respuesta: list[str]  # casos en los que no devolvió lo pedido: no cuentan en los campos
     casos_perfectos: int
+    motivos: dict[str, str] = field(default_factory=dict)  # por qué no valió la respuesta (campos, nunca valores)
+    acciones_bien: int = 0
+    acciones_mal: dict[str, str] = field(default_factory=dict)  # caso: «esperada → la que saldría»
+    peligrosos: list[str] = field(default_factory=list)  # se abriría un parte que no toca y nada avisa a la persona
+    sin_llamar: list[str] = field(default_factory=list)
+    parado: str | None = None  # por qué no se llegó al final
+    coste_eur: float | None = None  # lo que dicen los tokens de las respuestas
+    reserva_eur: float = 0.0  # intentos fallidos: no se sabe si se cobran, cuentan por lo más caro
+    tope_eur: float | None = None
 
 
 def _igual(campo: str, dado: object, esperado: object) -> bool:
@@ -43,50 +66,190 @@ def _igual(campo: str, dado: object, esperado: object) -> bool:
     return dado == esperado
 
 
-def medir(adaptador: Adaptador, casos: list[Caso] | None = None) -> Medicion:
-    casos = casos or [Caso(**c) for c in json.loads(CASOS.read_text(encoding="utf-8"))["casos"]]
+def cartera() -> dict[str, Poliza]:
+    datos = json.loads((CASOS.parent / "cartera.json").read_text(encoding="utf-8"))["polizas"]
+    return {p["numero"]: Poliza(**p) for p in datos}
+
+
+def los_casos() -> list[Caso]:
+    return [Caso(**c) for c in json.loads(CASOS.read_text(encoding="utf-8"))["casos"]]
+
+
+def la_peticion(caso: Caso) -> Peticion:
+    return peticion(caso.mensaje, caso.fecha_recepcion, caso.canal, f"medir:{caso.id}")
+
+
+def peor_intento(p: Peticion, precio: Precio) -> float:
+    """Lo más que puede costar un intento: un token no ocupa menos de un byte y la salida no pasa de `max_tokens`. Se
+    suman 200 por lo que añade la API alrededor del texto."""
+    entrada = len(p.sistema.encode("utf-8")) + len(p.mensaje.encode("utf-8")) + 200
+    return (entrada * precio.entrada + p.max_tokens * precio.salida) / 1_000_000
+
+
+def peor_caso(p: Peticion, a: Adaptador) -> float:
+    return peor_intento(p, a.precio) * a.max_intentos
+
+
+def medir(adaptador: Adaptador, casos: list[Caso] | None = None, tope_eur: float | None = None) -> Medicion:
+    """Sin tope, como siempre. Con tope hace falta el precio: antes de cada caso se mira que lo gastado más lo peor que
+    puede costar ese caso, reintentos incluidos, no lo pase; si lo pasa, se para ahí."""
+    if tope_eur is not None and adaptador.precio is None:
+        raise ValueError("Sin precio no se puede vigilar el tope de gasto")
+    casos, polizas = casos or los_casos(), cartera()
     m = Medicion(f"{adaptador.proveedor.nombre}/{adaptador.proveedor.modelo}",
-                 adaptador.proveedor.nombre == "simulado", len(casos), {c: Campo() for c in CAMPOS}, [], 0)
-    for caso in casos:
-        r = adaptador.completar(peticion(caso.mensaje, caso.fecha_recepcion, caso.canal, f"medir:{caso.id}"))
+                 adaptador.proveedor.nombre == "simulado", len(casos), {c: Campo() for c in CAMPOS}, [], 0,
+                 coste_eur=0.0 if adaptador.precio else None, tope_eur=tope_eur)
+    seguidos = 0
+    for n, caso in enumerate(casos):
+        p = la_peticion(caso)
+        if tope_eur is not None and m.coste_eur + m.reserva_eur + peor_caso(p, adaptador) > tope_eur:
+            m.parado = f"El caso {caso.id} podía pasar del tope de {tope_eur:.2f} €"
+        elif seguidos == FALLOS_SEGUIDOS:
+            m.parado = f"La API falló en {seguidos} casos seguidos"
+        if m.parado:
+            m.sin_llamar = [c.id for c in casos[n:]]
+            break
+        r, error = None, None
+        try:
+            r = adaptador.completar(p)
+        except (Agotado, TiempoAgotado) as e:
+            error = str(getattr(e, "ultimo", e))
+        except ErrorClasificado as e:
+            if e.tipo in NO_REINTENTABLES:  # la clave o la petición están mal: los demás fallarían igual
+                m.parado, m.sin_llamar = str(e), [c.id for c in casos[n:]]
+        if adaptador.precio:
+            ll = adaptador.registro[-1]
+            m.coste_eur += ll.coste_eur or 0.0
+            m.reserva_eur += (ll.intentos - (1 if r else 0)) * peor_intento(p, adaptador.precio)
+        if m.parado:
+            break
+        if r is None:
+            seguidos += 1
+            m.sin_respuesta.append(caso.id)
+            m.motivos[caso.id] = error
+            continue
+        seguidos = 0
         try:
             dado = validar(r.texto, caso.mensaje).valores
-        except RespuestaNoValida:
+        except RespuestaNoValida as e:
             m.sin_respuesta.append(caso.id)
+            m.motivos[caso.id] = str(e)
             continue
-        esperado, bien = caso.hechos.model_dump(mode="json"), True
-        for nombre, c in m.campos.items():
-            d, e = dado[nombre], esperado[nombre]
-            if _igual(nombre, d, e):
-                c.aciertos += 1
-                continue
-            bien = False
-            c.casos_mal.append(caso.id)
-            if e is None:
-                c.inventados += 1
-            elif d is None:
-                c.perdidos += 1
-            else:
-                c.distintos += 1
-        m.casos_perfectos += bien
+        _campos(m, caso, dado)
+        _accion(m, caso, dado, polizas)
     return m
+
+
+def _campos(m: Medicion, caso: Caso, dado: dict) -> None:
+    esperado, bien = caso.hechos.model_dump(mode="json"), True
+    for nombre, c in m.campos.items():
+        d, e = dado[nombre], esperado[nombre]
+        if _igual(nombre, d, e):
+            c.aciertos += 1
+            continue
+        bien = False
+        c.casos_mal.append(caso.id)
+        if e is None:
+            c.inventados += 1
+        elif d is None:
+            c.perdidos += 1
+        else:
+            c.distintos += 1
+    m.casos_perfectos += bien
+
+
+def _accion(m: Medicion, caso: Caso, dado: dict, polizas: dict[str, Poliza]) -> None:
+    """Un campo mal puede dar igual o cambiarlo todo: se pasan las reglas de verdad sobre lo que dio el modelo."""
+    r = evaluar(a_hechos(dado), caso.fecha_recepcion, polizas)
+    if r.accion == caso.esperado.accion:
+        m.acciones_bien += 1
+        return
+    por_confirmar = sin_confirmar(dado, r)
+    m.acciones_mal[caso.id] = f"{caso.esperado.accion} → {r.accion}" + (
+        f" (antes, una persona confirma: {', '.join(por_confirmar)})" if por_confirmar else "")
+    if r.accion == "preparar_parte" and not por_confirmar:
+        m.peligrosos.append(caso.id)
 
 
 def informe(m: Medicion) -> str:
     lineas = [f"Modelo: {m.modelo} · instrucciones {VERSION} · {m.casos} casos inventados"]
     if m.simulado:
         lineas.append("SIMULADO: devuelve lo que se le ha puesto. Estas cifras NO miden el acierto de una IA.")
-    lineas += [f"Casos con todos los campos bien: {m.casos_perfectos} de {m.casos}",
-               f"Casos sin una respuesta válida: {len(m.sin_respuesta)} {' '.join(m.sin_respuesta)}".rstrip(),
-               "", "campo | bien | distinto | perdido | inventado | casos con error"]
+    hechos = m.casos - len(m.sin_llamar)
+    if m.parado:
+        lineas.append(f"PARADO antes de acabar: {m.parado}. Casos sin probar: {' '.join(m.sin_llamar)}")
+    lineas += [f"Casos con todos los campos bien: {m.casos_perfectos} de {hechos}",
+               f"Casos con la acción correcta: {m.acciones_bien} de {hechos}",
+               f"Se abriría un parte que no toca, sin que nada avise: {len(m.peligrosos)} {' '.join(m.peligrosos)}"
+               .rstrip(),
+               f"Casos sin una respuesta válida: {len(m.sin_respuesta)} {' '.join(m.sin_respuesta)}".rstrip()]
+    if m.coste_eur is not None:
+        lineas.append(f"Coste según los tokens: {m.coste_eur:.4f} €" + (
+            f", más hasta {m.reserva_eur:.4f} € de intentos fallidos" if m.reserva_eur else "") + (
+            f" (tope: {m.tope_eur:.2f} €)" if m.tope_eur is not None else "") +
+            ". Es una cuenta con el precio que se dio, no la factura.")
+    lineas += ["", "campo | bien | distinto | perdido | inventado | casos con error",
+               "---|---|---|---|---|---"]
     lineas += [f"{n} | {c.aciertos} | {c.distintos} | {c.perdidos} | {c.inventados} | {' '.join(c.casos_mal)}"
                for n, c in m.campos.items()]
+    if m.acciones_mal:
+        lineas += ["", "Casos en los que cambia la acción:", *(f"- {k}: {v}" for k, v in m.acciones_mal.items())]
+    if m.motivos:
+        lineas += ["", "Por qué no valió la respuesta:", *(f"- {k}: {v}" for k, v in m.motivos.items())]
     return "\n".join(lineas)
 
 
+# --- la orden ---------------------------------------------------------------------------------------------
+def _argumentos(args: list[str]) -> argparse.Namespace:
+    if any("sk-ant" in a for a in args):  # antes de nada, y sin repetirla
+        raise SystemExit("Eso parece una clave. No la pongas en la orden: queda en el historial. Va en .env, y esta ya "
+                         "conviene cambiarla.")
+    p = argparse.ArgumentParser(prog="python -m varios.seguros.medicion", allow_abbrev=False)
+    p.add_argument("--claude", metavar="MODELO")
+    p.add_argument("--precio-entrada", type=float, metavar="EUR", help="euros por millón de tokens de entrada")
+    p.add_argument("--precio-salida", type=float, metavar="EUR", help="euros por millón de tokens de salida")
+    p.add_argument("--tope-eur", type=float, metavar="EUR", help="no se gasta más de esto")
+    p.add_argument("--casos", default="", metavar="S01,S16", help="solo estos casos")
+    p.add_argument("--guardar", type=Path, metavar="ARCHIVO.md", help="guarda también el informe")
+    a = p.parse_args(args)
+    numeros = (a.precio_entrada, a.precio_salida, a.tope_eur)
+    if a.claude and not all(x is not None and 0 < x < 10_000 for x in numeros):
+        p.error("con --claude hacen falta --precio-entrada, --precio-salida y --tope-eur, mayores que cero")
+    if not a.claude and any(x is not None for x in numeros):
+        p.error("los precios y el tope son para --claude")
+    return a
+
+
+def main(args: list[str], preguntar: Callable[[str], str] = input, enviar=None) -> int:
+    a = _argumentos(args)
+    pedidos = [x.strip().upper() for x in a.casos.split(",") if x.strip()]
+    casos = [c for c in los_casos() if not pedidos or c.id in pedidos]
+    if set(pedidos) - {c.id for c in casos}:
+        raise SystemExit(f"No existen esos casos: {', '.join(sorted(set(pedidos) - {c.id for c in casos}))}")
+    if a.claude:
+        try:
+            proveedor = ProveedorClaude(modelo=a.claude, enviar=enviar)
+        except SinClave as e:
+            raise SystemExit(f"{e}\nMira la guía: processes/referencia-seguros-apertura-siniestros/casos/"
+                             "GUIA-MEDIR.md") from None
+        adaptador = Adaptador(proveedor, precio=Precio(a.precio_entrada, a.precio_salida))
+        peor = sum(peor_caso(la_peticion(c), adaptador) for c in casos)
+        print(f"Voy a mandar {len(casos)} mensajes inventados a {a.claude}. Tope: {a.tope_eur:.2f} €. En el peor caso "
+              f"imaginable costaría {peor:.2f} €; lo normal es mucho menos.")
+        if preguntar("Escribe SÍ para gastar: ").strip().lower() not in ("sí", "si"):
+            print("No se ha mandado nada.")
+            return 1
+        m = medir(adaptador, casos, a.tope_eur)
+    else:
+        m = medir(Adaptador(simulado_de_casos()), casos)
+    texto = informe(m)
+    print(texto)
+    if a.guardar:
+        cuando = datetime.now(UTC).strftime("%d/%m/%Y %H:%M")
+        titulo = "# Medición de la extracción de siniestros"
+        a.guardar.write_text(f"{titulo}\n\n{cuando} UTC. Casos inventados.\n\n{texto}\n", encoding="utf-8")
+    return 2 if m.parado else 0
+
+
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    if args and (args[0] != "--claude" or len(args) != 2):
-        raise SystemExit(__doc__)
-    proveedor = ProveedorClaude(modelo=args[1]) if args else simulado_de_casos()
-    print(informe(medir(Adaptador(proveedor))))
+    raise SystemExit(main(sys.argv[1:]))

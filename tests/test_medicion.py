@@ -1,0 +1,192 @@
+"""Q12: medir los 20 casos con un modelo de verdad, con tope de gasto. Aquí no hay red ni clave: la API es falsa."""
+
+import json
+
+import pytest
+
+from varios.config import ajustes
+from varios.modelos.adaptador import Adaptador, Precio, ProveedorSimulado
+from varios.procesos.reintentos import ErrorClasificado
+from varios.seguros.extraccion import simulado_de_casos
+from varios.seguros.medicion import informe, la_peticion, los_casos, main, medir, peor_caso, peor_intento
+
+PRECIO = Precio(entrada=2.0, salida=10.0)  # de prueba, no es el de nadie
+ORDEN = ["--claude", "modelo-de-prueba", "--precio-entrada", "2", "--precio-salida", "10", "--tope-eur", "5"]
+CLAVE = "clave-inventada-de-prueba"
+
+
+@pytest.fixture()
+def con_clave(monkeypatch):
+    monkeypatch.setenv("VARIOS_ANTHROPIC_API_KEY", CLAVE)
+    ajustes.cache_clear()
+    yield
+    monkeypatch.undo()
+    ajustes.cache_clear()
+
+
+def _api(codigo=200, cambia=None, tokens=(500, 200)):
+    """Una API falsa que contesta lo anotado en el caso, con `cambia` por encima."""
+    hechos = {c.mensaje: c.hechos.model_dump(mode="json") for c in los_casos()}
+    vistas = []
+
+    def enviar(req, plazo):
+        vistas.append(req)
+        mensaje = json.loads(json.loads(req.data)["messages"][0]["content"])["mensaje"]
+        texto = json.dumps(hechos[mensaje] | (cambia or {}))
+        return codigo, {"content": [{"type": "text", "text": texto}], "model": "modelo-de-prueba",
+                        "usage": {"input_tokens": tokens[0], "output_tokens": tokens[1]}, "error": {"type": "falso"}}
+    return enviar, vistas
+
+
+def _adaptador(proveedor=None, **k):
+    return Adaptador(proveedor or simulado_de_casos(), precio=PRECIO, dormir=lambda _: None, **k)
+
+
+# --- la orden ---------------------------------------------------------------------------------------------
+def test_la_orden_entera_con_una_api_falsa(con_clave, tmp_path, capsys):
+    enviar, vistas = _api()
+    destino = tmp_path / "medicion.md"
+    assert main([*ORDEN, "--guardar", str(destino)], lambda _: "sí", enviar) == 0
+    sale = capsys.readouterr().out
+    assert len(vistas) == 20 and "Casos con la acción correcta: 20 de 20" in sale and "SIMULADO" not in sale
+    assert "0.0600 €" in sale  # 20 × (500 × 2 + 200 × 10) / 1.000.000
+    guardado = destino.read_text(encoding="utf-8")
+    assert "fecha_ocurrencia | 20" in guardado
+    for texto in (sale, guardado):  # ni la clave ni los mensajes
+        assert CLAVE not in texto and "Lucía" not in texto
+
+
+def test_sin_decir_que_si_no_se_manda_nada(con_clave, capsys):
+    enviar, vistas = _api()
+    for dice in ("", "no", "vale"):
+        assert main(ORDEN, lambda _, d=dice: d, enviar) == 1
+    assert vistas == [] and "No se ha mandado nada" in capsys.readouterr().out
+
+
+def test_sin_clave_no_se_llama_a_nada(monkeypatch):
+    monkeypatch.setenv("VARIOS_ANTHROPIC_API_KEY", "")
+    ajustes.cache_clear()
+    enviar, vistas = _api()
+    with pytest.raises(SystemExit, match="GUIA-MEDIR"):
+        main(ORDEN, lambda _: "sí", enviar)
+    ajustes.cache_clear()
+    assert vistas == []
+
+
+def test_una_clave_en_la_orden_se_rechaza_sin_repetirla(capsys):
+    with pytest.raises(SystemExit) as e:
+        main([*ORDEN, "--clave=sk-ant-inventada"])
+    assert "historial" in str(e.value) and "inventada" not in str(e.value) + capsys.readouterr().err
+
+
+@pytest.mark.parametrize("args", [ORDEN[:2], ORDEN[:6], ORDEN[:-1] + ["0"], ORDEN[:-1] + ["-1"], ORDEN[:-1] + ["nan"],
+                                  ["--tope-eur", "1"]])
+def test_sin_precio_o_sin_tope_no_se_empieza(args):
+    with pytest.raises(SystemExit) as e:
+        main(args, lambda _: "sí")
+    assert e.value.code == 2  # lo para la orden, no la falta de clave
+
+
+def test_se_puede_probar_con_un_solo_caso(con_clave):
+    enviar, vistas = _api()
+    assert main([*ORDEN, "--casos", "s16"], lambda _: "sí", enviar) == 0 and len(vistas) == 1
+    with pytest.raises(SystemExit, match="S99"):
+        main([*ORDEN, "--casos", "S16,S99"], lambda _: "sí", enviar)
+
+
+def test_con_la_clave_mala_se_para_a_la_primera(con_clave, capsys):
+    enviar, vistas = _api(codigo=401)
+    assert main(ORDEN, lambda _: "sí", enviar) == 2
+    sale = capsys.readouterr().out
+    assert len(vistas) == 1 and "PARADO" in sale and "401" in sale and CLAVE not in sale
+
+
+# --- el tope ----------------------------------------------------------------------------------------------
+def test_nunca_pasa_del_tope_ni_en_el_peor_caso():
+    """Un modelo que gasta todo lo que puede: ni así se pasa, y se dice dónde se paró."""
+    p = la_peticion(los_casos()[0])
+    caro = ProveedorSimulado(lambda _: " ".join(["x"] * p.max_tokens))
+    tope = peor_caso(p, _adaptador()) * 3
+    m = medir(_adaptador(caro), tope_eur=tope)
+    gastado = m.coste_eur + m.reserva_eur
+    assert 0 < gastado <= tope and m.sin_llamar and m.sin_llamar[-1] == "S20"
+    assert len(m.sin_llamar) + len(m.sin_respuesta) == 20 and "tope" in m.parado and "PARADO" in informe(m)
+    # Hasta que no cabe el peor caso de uno más.
+    assert gastado + peor_caso(p, _adaptador()) * 1.1 > tope
+
+
+def test_con_un_tope_menor_que_un_caso_no_se_llama():
+    a = _adaptador()
+    m = medir(a, tope_eur=0.0001)
+    assert a.registro == [] and len(m.sin_llamar) == 20
+
+
+def test_los_intentos_fallidos_cuentan_por_lo_mas_caro():
+    casos = los_casos()[:1]
+    falla = simulado_de_casos()
+    falla.fallos = [ErrorClasificado("transitorio", "x")] * 2
+    m = medir(_adaptador(falla), casos, tope_eur=5)
+    assert m.reserva_eur == pytest.approx(2 * peor_intento(la_peticion(casos[0]), PRECIO)) and m.casos_perfectos == 1
+    assert "intentos fallidos" in informe(m)
+
+
+def test_si_todo_falla_tampoco_pasa_del_tope():
+    caida = simulado_de_casos()
+    caida.fallos = [ErrorClasificado("transitorio", "x")] * 100
+    casos = [los_casos()[0]] * 5
+    tope = peor_caso(la_peticion(casos[0]), _adaptador()) * 2.5
+    m = medir(_adaptador(caida), casos, tope_eur=tope)
+    assert 0 < m.reserva_eur <= tope and "tope" in m.parado and len(m.sin_respuesta) == 2
+
+
+def test_tres_fallos_sueltos_no_paran_la_medicion():
+    anotados = {c.mensaje: (c.id, c.hechos.model_dump_json()) for c in los_casos()}
+
+    def responder(p):
+        cid, h = anotados[json.loads(p.mensaje)["mensaje"]]
+        if cid in ("S01", "S03", "S05", "S07"):
+            raise ErrorClasificado("transitorio", "x")
+        return h
+    m = medir(_adaptador(ProveedorSimulado(responder)), tope_eur=50)
+    assert m.parado is None and len(m.sin_respuesta) == 4 and m.casos_perfectos == 16
+
+
+def test_el_tope_sin_precio_no_vale():
+    with pytest.raises(ValueError, match="precio"):
+        medir(Adaptador(simulado_de_casos()), tope_eur=1)
+
+
+def test_si_la_api_no_contesta_se_deja_de_probar():
+    caida = simulado_de_casos()
+    caida.fallos = [ErrorClasificado("transitorio", "Sin respuesta de la API")] * 100
+    m = medir(_adaptador(caida), tope_eur=50)
+    assert m.sin_respuesta == ["S01", "S02", "S03"] and len(m.sin_llamar) == 17 and "3 casos seguidos" in m.parado
+    caida.fallos = [ErrorClasificado("transitorio", "x")] * 6  # dos casos seguidos no paran nada
+    assert medir(_adaptador(caida), tope_eur=50).casos_perfectos == 18
+
+
+# --- qué se mide ------------------------------------------------------------------------------------------
+def _con_cambio(caso_id, **cambios):
+    anotados = {c.mensaje: (c.id, c.hechos.model_dump(mode="json")) for c in los_casos()}
+
+    def responder(p):
+        cid, h = anotados[json.loads(p.mensaje)["mensaje"]]
+        return json.dumps(h | (cambios if cid == caso_id else {}))
+    return medir(Adaptador(ProveedorSimulado(responder)))
+
+
+def test_lo_peligroso_se_cuenta_aparte():
+    m = _con_cambio("S08", danos_personales=False)  # no ve al herido y lo da por seguro
+    assert m.peligrosos == ["S08"] and m.acciones_bien == 19 and "pasar_a_persona → preparar_parte" in informe(m)
+    m = _con_cambio("S08", danos_personales=None)  # dice que no consta: una persona lo confirma antes
+    assert m.peligrosos == [] and "danos_personales" in m.acciones_mal["S08"]
+
+
+def test_un_campo_mal_que_no_cambia_la_accion():
+    m = _con_cambio("S01", causa="danos_accidentales")
+    assert m.casos_perfectos == 19 and m.acciones_bien == 20
+
+
+def test_el_informe_dice_por_que_no_valio_la_respuesta():
+    m = _con_cambio("S01", causa="inventada por el modelo")
+    assert m.motivos == {"S01": "No es lo pedido: causa"} and "inventada por" not in informe(m)

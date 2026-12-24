@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 104
+miembros: 105
 cohesion: 0.14
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-104 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
+105 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
 
 ## Documentos
 
@@ -22,9 +22,9 @@ tags:
 - [[docs/informes/2026-12-05|Informe de la mañana · 05/12/2026]]
 - [[docs/informes/2026-12-07|Informe de la mañana · 07/12/2026]]
 - [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
+- [[docs/39-proceso-referencia|Proceso de referencia: estado y plan hasta el Control B]]
 - [[docs/informes/2026-12-03|Informe de la mañana · 03/12/2026]]
 - [[docs/informes/2026-12-08|Informe de la mañana · 08/12/2026]]
-- [[docs/39-proceso-referencia|Proceso de referencia: estado y plan hasta el Control B]]
 - [[servicios/oficios/alojamientos/README|Alojamientos]]
 - [[servicios/clinicas-y-centros/CIERRE|Cierre de Clínicas y centros]]
 - [[docs/informes/2026-12-10|Informe de la mañana · 10/12/2026]]
@@ -72,8 +72,8 @@ tags:
 - [[docs/informes/2026-12-13|Informe de la mañana · 13/12/2026]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
-- [[servicios/clinicas-y-centros/dental/README|Dental]]
-- … y 24 más
+- [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
+- … y 25 más
 
 ## Decisiones
 

@@ -243,6 +243,15 @@ Los de la fila alta y casi todos los de texto **no se ven hoy** porque el modelo
 
 **Queda:** los dos textos son un borrador para que los lean un tramitador y el abogado. Aprobar cartas también obliga a tener dos personas (la misma pregunta de «quien revisa no aprueba»). No hay carta para `tambien` (abrir una reclamación, pedir la declaración amistosa). El programa no sabe si al final se mandó.
 
+### Q12 · Medir con un modelo de verdad, cuando haya clave
+**Lista el 24/12, sin lanzar: no hay clave y ninguna tanda la pone.** Lo que hay que hacer, en [la guía](../processes/referencia-seguros-apertura-siniestros/casos/GUIA-MEDIR.md). Pruebas en `tests/test_medicion.py`, con una API falsa.
+- `python -m varios.seguros.medicion --claude MODELO --precio-entrada N --precio-salida N --tope-eur N`. Sin precio o sin tope no empieza; pide un «SÍ» antes de mandar nada, y una clave escrita en la orden se rechaza.
+- **El tope no se pasa.** Antes de cada caso se suma lo peor que puede costar, reintentos incluidos (un token no ocupa menos de un byte). Los intentos fallidos cuentan por lo más caro, porque no se sabe si se cobran. Si la clave está mal o la API falla tres casos seguidos, se para.
+- **El informe dice más que los campos:** pasa las reglas de verdad sobre lo que leyó el modelo y cuenta en cuántos casos la acción es la correcta y, aparte, en cuántos **se abriría un parte que no toca sin que nada avise a la persona**. También el coste, y por qué no valió cada respuesta que no valió.
+- Con el simulado sale 20 de 20 y lo sigue diciendo: no mide nada.
+
+**Queda:** la forma de la API de Claude no se ha comprobado con una llamada real. Mide la extracción, no las señales del CEO. Son 20 casos; el examen es de 50 (S9) y su umbral lo ponen los socios.
+
 ## 5. Lo que no se hace (para no crecer)
 - Ni cola de trabajos ni planificador aparte: las tareas las coge el ejecutor de Q2 de la propia base.
 - Ni sandbox (es «si da tiempo» de S6) ni llamadas reales a ninguna aseguradora: la apertura es **simulada**.

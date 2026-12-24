@@ -12,7 +12,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 - [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx]] (112 nodos)
 - [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · claude/habilidades · Esclusa · empresa-IA y Legal y privacidad]] (106 nodos)
-- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (104 nodos)
+- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (105 nodos)
 - [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (92 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (86 nodos)
 - [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · governance/legal · Registro de fuentes y Coordinación sectorial y seguros]] (72 nodos)
@@ -29,7 +29,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Nodos centrales
 
 - [[knowledge/fuentes/registro|Registro de fuentes]] · 283 vecinos
-- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 272 vecinos
+- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 273 vecinos
 - [[DECISIONS|Registro de decisiones]] · 211 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · 125 vecinos
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · 103 vecinos
@@ -55,16 +55,16 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/INDEX|Índice del conocimiento de Varios]] · conecta las comunidades 1, 2, 4, 5, 6, 7
 - [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · conecta las comunidades 0, 1, 2, 4, 5, 6
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · conecta las comunidades 0, 1, 2, 5, 6, 7
-- [[knowledge/agentes/leg|Legal y privacidad]] · conecta las comunidades 0, 3, 4, 5, 6, 7
+- [[knowledge/agentes/ops|Plataforma y operaciones]] · conecta las comunidades 0, 1, 3, 4, 5, 6
 
 ## Preguntas abiertas
 
 - ¿Por qué «Registro de fuentes» conecta la comunidad 5 con las comunidades 0, 1, 2, 4?  
-  Intermediación alta (0.086): es un puente entre temas.
+  Intermediación alta (0.085): es un puente entre temas.
 - ¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 2 con las comunidades 0, 1, 4, 5?  
-  Intermediación alta (0.063): es un puente entre temas.
+  Intermediación alta (0.066): es un puente entre temas.
 - ¿Por qué «Registro de decisiones» conecta la comunidad 4 con las comunidades 0, 1, 2, 5?  
-  Intermediación alta (0.038): es un puente entre temas.
+  Intermediación alta (0.037): es un puente entre temas.
 - ¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.  
   Una decisión en propuesta que ya sostiene mucho contenido.
 - ¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 26 secciones.  

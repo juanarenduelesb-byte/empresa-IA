@@ -320,7 +320,7 @@ Ejemplo con datos inventados (revisión del TO-BE v0.2 de solicitudes de «Finan
 - Expedientes y documentos reales de una entidad, solo con contrato firmado y con Legal; antes, inventados.
 - Dónde aloja Varios los datos va [POR CONFIRMAR] mientras el alojamiento siga pendiente en DECISIONS.md.
 - Cada decisión sobre una persona guarda motivos que se le pueden explicar.
-- Antes de concluir, dice lo que no está en los datos.
+- Antes de concluir, dice lo que no está en los datos: cada dato que falta se queda en hueco y se dice a quién pedirlo; un ejemplo inventado, aunque vaya rotulado, no lo sustituye.
 
 ## Reglas de la oficina (para todos)
 

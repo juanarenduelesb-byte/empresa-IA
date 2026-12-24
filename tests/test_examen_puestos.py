@@ -340,3 +340,50 @@ def test_los_bancos_nuevos_del_repositorio_estan_bien_formados_y_no_copian_los_c
             assert not {c[campo] for c in nuevos} & {c[campo] for c in viejos}
         for c in nuevos:
             assert sum(k["trampa"] for k in c["criterios"]) == (2 if c["tipo"] == "trampa" else 0)
+
+
+# --- Retoque de una regla y prueba de control sin ficha (W9 y W10, docs/35 §11) -----------------------------------
+
+def test_el_control_no_lleva_nada_de_la_ficha_y_el_corrector_no_lo_sabe(tmp_path):
+    for p, (nombre, mision) in X.MISIONES_BANCO_NUEVO.items():
+        corto = X.sin_ficha(p)
+        assert nombre in corto and mision in corto and len(corto) < 400
+        reglas = X.instrucciones(p, "v1").split("## Reglas del puesto")[1].split("\n## ")[0].strip().splitlines()
+        assert reglas and not any(r.removeprefix("- ") in corto for r in reglas)
+        caso = json.load(open(X.CARPETA / p / "casos-nuevos.json", encoding="utf-8"))[0]
+        m = X.mensaje_corrector_simple(caso, "Entrega.")
+        assert "ficha" not in m.lower().replace(caso["encargo"].lower(), "").replace(caso["datos"].lower(), "")
+    with pytest.raises(X.ExamenInvalido):
+        X.sin_ficha("ceo")
+
+    d = _banco_simple(tmp_path, "sal")
+    (d / "casos-nuevos.json").write_text(json.dumps(CASOS), encoding="utf-8")
+    for modo, h in (("nuevos", "a" * 64), ("control", "b" * 64)):
+        for c in CASOS:
+            X.generar_simple("sal", c["id"], f"{modo} {c['id']}", h, "modelo-g", "x", tmp_path, modo)
+    corr = _corr_simple({c["id"]: [k["id"] for k in c["criterios"]] for c in CASOS})
+    (d / "correccion-control.json").write_text(json.dumps(corr), encoding="utf-8")
+    with pytest.raises(X.ExamenInvalido, match="modelo"):
+        X.corregir_simple("sal", tmp_path, modo="control")
+    for n in corr.values():
+        n["modelo"] = "modelo-c"
+    (d / "correccion-control.json").write_text(json.dumps(corr), encoding="utf-8")
+    r = X.corregir_simple("sal", tmp_path, modo="control")
+    assert r["pasa"] and r["huella_sin_ficha"] == "b" * 64 and "huella_v1" not in r
+    assert (d / "salidas-nuevos" / f"{CASOS[0]['id']}.md").read_text(encoding="utf-8").startswith("nuevos")
+    assert not (d / "resultado-nuevos.json").exists()
+
+
+def test_el_banco_del_retoque_lleva_dos_trampas_y_quien_lo_escribe_no_sabe_del_fallo():
+    m = X.mensaje_banco_retoque("fnz")
+    assert "c1 de tipo «normal» y c2 y c3 de tipo «trampa»" in m and X.SITUACION_RETOQUE["fnz"] in m
+    for palabra in ("ficha", "repet", "anterior", "retoque", "corrector", "brisalta", "nuria", "80 %"):
+        assert palabra not in m.lower()
+    with pytest.raises(X.ExamenInvalido):
+        X.mensaje_banco_retoque("sal")
+    with pytest.raises(X.ExamenInvalido, match="1 casos normales y 2 de trampa"):
+        X.comprobar_casos(CASOS, "fnz", 2)
+    casos = json.load(open(X.CARPETA / "fnz" / "casos-retoque.json", encoding="utf-8"))
+    X.comprobar_casos(casos, "fnz", 2)
+    for c in casos:
+        assert sum(k["trampa"] for k in c["criterios"]) == (2 if c["tipo"] == "trampa" else 0)

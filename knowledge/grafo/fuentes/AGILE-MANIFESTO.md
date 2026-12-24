@@ -18,7 +18,7 @@ tags:
 
 - Origen: <https://agilemanifesto.org/>
 - Registro: [[knowledge/fuentes/registro|registro de fuentes]]
-- Nota: Cuatro valores con el formato «X over Y» y «while there is value in the items on the right, we value the items on the left more». Forma del manifiesto de Varios (I1).
+- Nota: Cuatro valores con el formato «X over Y» y «while there is value in the items on the right, we value the items on the left more». Forma del manifiesto de Esclusa (I1).
 
 ## Citada en
 

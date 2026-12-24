@@ -12,7 +12,7 @@ Originales sin modificar en `archive/originales/`. Versión de trabajo en `docs/
 | 6 | Forma | Atlas · Mapa 6 | Mezclaba control de resultados y control de cambios con flechas cruzadas | Separado en `atlas/09` y `atlas/10` |
 | 7 | Forma | Guía v1.4 | La portada decía "versión 1.3"; "nombre por definir"; diseño azul marino | Versión corregida; nombre provisional Varios; identidad burdeos, turquesa y champán |
 | 8 | Forma | Mapas 2–9 | Apartados 7, 8 y 9 idénticos en los ocho documentos | Consolidados una vez en `docs/atlas/README.md` |
-| 9 | Forma | Varios documentos | Nombres ExcluSa, Esclusa, Cauce | Unificado como Varios (D-007) |
+| 9 | Forma | Varios documentos | Nombres ExcluSa, Esclusa, Cauce | Unificado como Varios (D-007); desde el 23/12/2026, Esclusa (D-059) |
 | 10 | Error propio | Web, página Seguridad (versión anterior) | Atribuía al 02/12/2026 la transparencia general del Reglamento de IA | Corregido según el Marco legal: art. 50 desde 02/08/2026; el 02/12/2026 son nuevas prohibiciones y transición del etiquetado |
 
 ## Tensión abierta (decisión de socios)

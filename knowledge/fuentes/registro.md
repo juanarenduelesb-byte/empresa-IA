@@ -132,6 +132,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 | [GOVUK-LENGUAJE-CLARO](#govuk-lenguaje-claro) | Use clear language (Writing to GOV.UK standards) | buena-practica | media | vigente | draft |
 | [LANGFUSE-VERSIONES](#langfuse-versiones) | Langfuse: Prompt Version Control | documentacion-producto | media | vigente | draft |
 | [RFC-7636-PKCE](#rfc-7636-pkce) | RFC 7636: Proof Key for Code Exchange by OAuth Public Clients | estandar-voluntario | alta | vigente | draft |
+| [RFC-6749-OAUTH](#rfc-6749-oauth) | RFC 6749: The OAuth 2.0 Authorization Framework | estandar-voluntario | alta | vigente | draft |
 | [RFC-9700-OAUTH-BCP](#rfc-9700-oauth-bcp) | RFC 9700 (BCP 240): Best Current Practice for OAuth 2.0 Security | estandar-voluntario | alta | vigente | draft |
 | [KEYCLOAK-SIZING](#keycloak-sizing) | Keycloak: Concepts for sizing CPU and memory resources | documentacion-producto | media | vigente | draft |
 | [KEYCLOAK-DB](#keycloak-db) | Keycloak: Configuring the database | documentacion-producto | media | vigente | draft |
@@ -145,6 +146,10 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 | [ENTRA-EXTERNAL-ID-PRECIOS](#entra-external-id-precios) | Microsoft Entra External ID pricing | documentacion-producto | media | vigente | draft |
 | [AUTHLIB](#authlib) | Authlib: Python Authentication (documentación y licencias) | documentacion-producto | media | vigente | draft |
 | [REDIS-EXPIRE](#redis-expire) | Redis: comando EXPIRE (cómo caducan las claves) | documentacion-producto | media | vigente | draft |
+| [DOCKER-IMAGEN](#docker-imagen) | Docker: Building best practices (USER) | documentacion-producto | media | vigente | draft |
+| [GITHUB-TOKENS](#github-tokens) | About authentication to GitHub (prefijos de los tokens) | documentacion-producto | media | vigente | draft |
+| [GITLEAKS-JWT](#gitleaks-jwt) | gitleaks: regla «jwt» de config/gitleaks.toml | documentacion-producto | media | vigente | draft |
+| [CLAUDE-ERRORES](#claude-errores) | Claude API: Errors | documentacion-producto | media | vigente | draft |
 | [DOCKER-PUERTOS](#docker-puertos) | Docker: Port publishing and mapping | documentacion-producto | media | vigente | draft |
 | [GEPA-2026](#gepa-2026) | GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning (Agrawal et al., ICLR 2026, ponencia oral) | recomendacion-tecnica | media | vigente | draft |
 | [NEAT-2002](#neat-2002) | Neuroevolution of augmenting topologies (NEAT) | buena-practica | baja | vigente | draft |
@@ -168,7 +173,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 <a id="int-guia"></a>
 ### INT-GUIA
 - **Título:** Guía de Arranque v1.4 (diseño cerrado)
-- **Autor u organismo:** Varios
+- **Autor u organismo:** Esclusa
 - **URL:** <../../docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md>
 - **Tipo:** interno · **Jurisdicción:** — · **Versión o fecha:** v1.4
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
@@ -178,7 +183,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 <a id="int-atlas"></a>
 ### INT-ATLAS
 - **Título:** Atlas Evolución v1.1 · modelo operativo, procesos y despliegue
-- **Autor u organismo:** Varios
+- **Autor u organismo:** Esclusa
 - **URL:** <../../docs/fuentes/Atlas_Evolucion_v1.1_Modelo_Operativo_Procesos_y_Despliegue.md>
 - **Tipo:** interno · **Jurisdicción:** — · **Versión o fecha:** v1.1
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
@@ -188,7 +193,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 <a id="int-marco"></a>
 ### INT-MARCO
 - **Título:** Marco integral legal, ciberseguridad e IA (España/UE) 16/11/2026
-- **Autor u organismo:** Varios
+- **Autor u organismo:** Esclusa
 - **URL:** <../../docs/fuentes/Marco_Integral_Legal_Ciberseguridad_IA_Espana_UE_2026-11-16.md>
 - **Tipo:** interno · **Jurisdicción:** ES/UE · **Versión o fecha:** 2026-11-16
 - **Consultada:** 2026-11-17 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** validated
@@ -198,7 +203,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 <a id="int-dec"></a>
 ### INT-DEC
 - **Título:** Registro de decisiones
-- **Autor u organismo:** Varios
+- **Autor u organismo:** Esclusa
 - **URL:** <../../DECISIONS.md>
 - **Tipo:** interno · **Jurisdicción:** — · **Versión o fecha:** vivo
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
@@ -791,7 +796,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Tipo:** obligacion-legal · **Jurisdicción:** ES · **Versión o fecha:** texto consolidado
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
 - **Especialistas relacionados:** Director financiero (CFO)
-- **Nota:** Requisitos para ser empresa emergente y sus ventajas fiscales; requiere acreditación de ENISA. Comprobar si Varios encaja antes de contar con ellas.
+- **Nota:** Requisitos para ser empresa emergente y sus ventajas fiscales; requiere acreditación de ENISA. Comprobar si Esclusa encaja antes de contar con ellas.
 
 <a id="enisa-2026"></a>
 ### ENISA-2026
@@ -811,7 +816,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Tipo:** ayuda-publica · **Jurisdicción:** ES · **Versión o fecha:** convocatoria 2026 (cerrada: 14/04–14/05/2026)
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** historico · **Estado:** validated
 - **Especialistas relacionados:** Director financiero (CFO)
-- **Nota:** Subvención para empresas de base tecnológica; 20,38 M€ en 2026. La de 2026 está cerrada: vigilar la de 2027. Exige tecnología propia: valorar si Varios encaja.
+- **Nota:** Subvención para empresas de base tecnológica; 20,38 M€ en 2026. La de 2026 está cerrada: vigilar la de 2027. Exige tecnología propia: valorar si Esclusa encaja.
 
 <a id="w3c-wcag22"></a>
 ### W3C-WCAG22
@@ -831,7 +836,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Tipo:** obligacion-legal · **Jurisdicción:** ES · **Versión o fecha:** BOE 09/05/2023
 - **Consultada:** 2026-11-17 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** validated
 - **Especialistas relacionados:** Responsable de cumplimiento normativo, Diseñador de producto y experiencia (UX)
-- **Nota:** Obligaciones desde el 28/06/2025 para productos y servicios nuevos (comercio electrónico, banca en línea, entre otros); hasta el 28/06/2030 para los ya existentes. Afecta a clientes, y a Varios si su producto entra en esos servicios: revisar con Legal.
+- **Nota:** Obligaciones desde el 28/06/2025 para productos y servicios nuevos (comercio electrónico, banca en línea, entre otros); hasta el 28/06/2030 para los ya existentes. Afecta a clientes, y a Esclusa si su producto entra en esos servicios: revisar con Legal.
 
 <a id="nng-heuristicas"></a>
 ### NNG-HEURISTICAS
@@ -1331,7 +1336,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Tipo:** buena-practica · **Jurisdicción:** ES · **Versión o fecha:** versión de 27/11/2025 (primera)
 - **Consultada:** 2026-11-27 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** draft
 - **Especialistas relacionados:** —
-- **Nota:** Política interna, la primera de su tipo en el sector público según la nota de prensa de la AEPD (27/11/2025). Estructura: casos de uso, riesgos, gobernanza (responsable de la organización, responsables funcionales, de seguridad y de IA), políticas por tema y procedimientos. En soluciones externas, «la prohibición expresa de introducir información personal, confidencial o no publicada»; resultados «revisados y contrastados por personal competente». Leída la primera mitad del PDF literalmente. Base de la política de uso de IA de Varios (P19).
+- **Nota:** Política interna, la primera de su tipo en el sector público según la nota de prensa de la AEPD (27/11/2025). Estructura: casos de uso, riesgos, gobernanza (responsable de la organización, responsables funcionales, de seguridad y de IA), políticas por tema y procedimientos. En soluciones externas, «la prohibición expresa de introducir información personal, confidencial o no publicada»; resultados «revisados y contrastados por personal competente». Leída la primera mitad del PDF literalmente. Base de la política de uso de IA de Esclusa (P19).
 
 <a id="ce-alfabetizacion-qa"></a>
 ### CE-ALFABETIZACION-QA
@@ -1371,7 +1376,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Tipo:** buena-practica · **Jurisdicción:** — · **Versión o fecha:** 2001
 - **Consultada:** 2026-11-27 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
 - **Especialistas relacionados:** —
-- **Nota:** Cuatro valores con el formato «X over Y» y «while there is value in the items on the right, we value the items on the left more». Forma del manifiesto de Varios (I1).
+- **Nota:** Cuatro valores con el formato «X over Y» y «while there is value in the items on the right, we value the items on the left more». Forma del manifiesto de Esclusa (I1).
 
 <a id="mailchimp-voz"></a>
 ### MAILCHIMP-VOZ
@@ -1412,6 +1417,16 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Consultada:** 2026-11-28 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** draft
 - **Especialistas relacionados:** —
 - **Nota:** §4.1: el verificador, «with a minimum length of 43 characters and a maximum length of 128 characters». §4.2: «code_challenge = BASE64URL-ENCODE(SHA256(ASCII(code_verifier)))»; «If the client is capable of using "S256", it MUST use "S256"». §4.6: el servidor comprueba que «BASE64URL-ENCODE(SHA256(ASCII(code_verifier))) == code_challenge»; si no, error invalid_grant. Base del proveedor simulado y de la entrada de la oficina (S3b).
+
+<a id="rfc-6749-oauth"></a>
+### RFC-6749-OAUTH
+- **Título:** RFC 6749: The OAuth 2.0 Authorization Framework
+- **Autor u organismo:** IETF (D. Hardt)
+- **URL:** <https://www.rfc-editor.org/rfc/rfc6749.txt>
+- **Tipo:** estandar-voluntario · **Jurisdicción:** Internacional · **Versión o fecha:** consultado 24/12/2026
+- **Consultada:** 2026-12-24 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** draft
+- **Especialistas relacionados:** —
+- **Nota:** §4.1.2: «A maximum authorization code lifetime of 10 minutes is RECOMMENDED. The client MUST NOT use the authorization code more than once.» Si se usa dos veces, «the authorization server MUST deny the request». Base de S3b.
 
 <a id="rfc-9700-oauth-bcp"></a>
 ### RFC-9700-OAUTH-BCP
@@ -1543,6 +1558,46 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Especialistas relacionados:** —
 - **Nota:** «Redis keys are expired in two ways: a passive way and an active way.» «A key is passively expired when a client tries to access it and the key is timed out.» Base de la caducidad perezosa de las aprobaciones en la API (D-031). Es una copia de la documentación, no redis.io.
 
+<a id="docker-imagen"></a>
+### DOCKER-IMAGEN
+- **Título:** Docker: Building best practices (USER)
+- **Autor u organismo:** Docker (documentación oficial)
+- **URL:** <https://docs.docker.com/build/building/best-practices/>
+- **Tipo:** documentacion-producto · **Jurisdicción:** — · **Versión o fecha:** consultado 24/12/2026
+- **Consultada:** 2026-12-24 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
+- **Especialistas relacionados:** —
+- **Nota:** «If a service can run without privileges, use USER to change to a non-root user.»; «Consider an explicit UID/GID.»; useradd con --no-log-init. Base del usuario sin privilegios del Dockerfile.
+
+<a id="github-tokens"></a>
+### GITHUB-TOKENS
+- **Título:** About authentication to GitHub (prefijos de los tokens)
+- **Autor u organismo:** GitHub Docs
+- **URL:** <https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-authentication-to-github>
+- **Tipo:** documentacion-producto · **Jurisdicción:** — · **Versión o fecha:** consultado 24/12/2026
+- **Consultada:** 2026-12-24 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
+- **Especialistas relacionados:** —
+- **Nota:** Prefijos: ghp_, github_pat_, gho_, ghu_, ghs_ y ghr_. Los ghs_ nuevos tienen la forma ghs_APPID_JWT y ya no miden siempre 40 caracteres; no da la longitud de los demás. Base del detector de secretos de tools/check_repo.py. Leída una copia guardada del 28/10/2026.
+
+<a id="gitleaks-jwt"></a>
+### GITLEAKS-JWT
+- **Título:** gitleaks: regla «jwt» de config/gitleaks.toml
+- **Autor u organismo:** gitleaks (código abierto)
+- **URL:** <https://raw.githubusercontent.com/gitleaks/gitleaks/master/config/gitleaks.toml>
+- **Tipo:** documentacion-producto · **Jurisdicción:** — · **Versión o fecha:** copia del 15/11/2026
+- **Consultada:** 2026-12-24 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
+- **Especialistas relacionados:** —
+- **Nota:** Dos partes que empiezan por «ey», de 17 caracteres o más, y la firma, de 10 o más. Aquí la firma es obligatoria. Base del detector de secretos de tools/check_repo.py.
+
+<a id="claude-errores"></a>
+### CLAUDE-ERRORES
+- **Título:** Claude API: Errors
+- **Autor u organismo:** Anthropic (documentación oficial)
+- **URL:** <https://platform.claude.com/docs/en/api/errors>
+- **Tipo:** documentacion-producto · **Jurisdicción:** — · **Versión o fecha:** consultado 24/12/2026
+- **Consultada:** 2026-12-24 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
+- **Especialistas relacionados:** —
+- **Nota:** 400, 401, 402, 403, 404, 409, 413, 429, 500, 504 y 529 (sobrecarga). Reintentar: «408, 409, 429, and 500 and above», y «Without the SDK, follow x-should-retry and retry-after in your own code and use backoff and a retry limit.» Un 429 por tope de gasto no trae retry-after y sigue fallando. Base de modelos/adaptador.py. Las páginas Messages y Rate limits no se han podido leer.
+
 <a id="docker-puertos"></a>
 ### DOCKER-PUERTOS
 - **Título:** Docker: Port publishing and mapping
@@ -1571,7 +1626,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Tipo:** buena-practica · **Jurisdicción:** — · **Versión o fecha:** consultado 27/11/2026
 - **Consultada:** 2026-11-27 · **Autoridad:** baja · **Vigencia:** vigente · **Estado:** draft
 - **Especialistas relacionados:** —
-- **Nota:** Neuroevolución clásica: evoluciona a la vez pesos y topología de una red neuronal. No aplica a Varios, que no entrena redes; se cita en D-030 para explicar por qué se evoluciona el texto y no el modelo.
+- **Nota:** Neuroevolución clásica: evoluciona a la vez pesos y topología de una red neuronal. No aplica a Esclusa, que no entrena redes; se cita en D-030 para explicar por qué se evoluciona el texto y no el modelo.
 
 <a id="langfuse-cloud"></a>
 ### LANGFUSE-CLOUD

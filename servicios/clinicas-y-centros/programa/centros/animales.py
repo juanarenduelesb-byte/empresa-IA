@@ -3,7 +3,8 @@
 **Animales.** El cliente es el dueño; cada animal tiene especie, raza, sexo (y si está esterilizado), fecha de
 nacimiento (exacta o aproximada), chip, color, alergias y notas. No se borran: se dan de baja (fallecido, ha
 cambiado de dueño o ya no viene) y su historia se queda. El chip es el número de 15 cifras de la norma ISO
-11784/11785 (https://www.iso.org/standard/25881.html), el que se lee con el lector; no se repite entre animales.
+11784/11785 (https://www.iso.org/standard/25881.html), el que se lee con el lector; no se repite entre animales. Si
+uno cambia de dueño, se da de baja con ese motivo y se da de alta con el nuevo, con su mismo chip (24/12).
 
 **Peso.** Como las mediciones de nutrición: cada pesada es una fila que no se cambia ni se borra; una mal
 apuntada se corrige con otra y la gráfica usa la corrección.
@@ -155,12 +156,18 @@ def _limpiar(conn: sqlite3.Connection, datos: dict, hoy: date, animal_id: int | 
         salida["fecha_nacimiento"] = n.isoformat() if n else None
     if "chip" in datos:
         salida["chip"] = limpiar_chip(datos["chip"])
-        if salida["chip"]:
-            otro = conn.execute("SELECT a.id, a.nombre, c.nombre AS dueno FROM animal a JOIN cliente c"
-                                " ON c.id = a.cliente_id WHERE a.chip = ?", (salida["chip"],)).fetchone()
-            if otro and otro["id"] != animal_id:
-                raise DatoNoValido(f"Ese chip ya es de {otro['nombre']} (de {otro['dueno']}). Revisa el número.")
     return salida
+
+
+def _chip_libre(conn: sqlite3.Connection, chip: str | None, animal_id: int | None = None) -> None:
+    """El chip no es de otro animal de la clínica. El de una baja por cambio de dueño no cuenta: es el mismo animal,
+    que ahora viene con otra persona."""
+    otro = conn.execute("SELECT a.nombre, c.nombre AS dueno FROM animal a JOIN cliente c ON c.id = a.cliente_id"
+                        " WHERE a.chip = ? AND a.id IS NOT ? AND IFNULL(a.baja, '') <> 'otro_dueno'",
+                        (chip, animal_id)).fetchone() if chip else None
+    if otro:
+        raise DatoNoValido(f"Ese chip ya es de {otro['nombre']} (de {otro['dueno']}). Revisa el número; si es el mismo"
+                           f" animal y ha cambiado de dueño, dalo antes de baja en la ficha de {otro['dueno']}.")
 
 
 def crear(conn: sqlite3.Connection, cliente_id: int, datos: dict, persona_id: int | None = None,
@@ -173,6 +180,7 @@ def crear(conn: sqlite3.Connection, cliente_id: int, datos: dict, persona_id: in
         raise DatoNoValido("Escribe el nombre.")
     if "especie" not in valores:
         raise DatoNoValido("Elige la especie.")
+    _chip_libre(conn, valores.get("chip"))
     peso = datos.get("peso_kg")
     if peso not in (None, "") and persona_id is None:
         raise DatoNoValido("Para apuntar el peso hace falta saber quién lo pesa.")
@@ -188,7 +196,7 @@ def crear(conn: sqlite3.Connection, cliente_id: int, datos: dict, persona_id: in
 def cambiar(conn: sqlite3.Connection, animal_id: int, datos: dict, hoy: date | None = None) -> None:
     """Cambia los datos del animal. `baja` (motivo o vacío) lo da de baja o lo vuelve a dar de alta."""
     hoy = hoy or date.today()
-    _fila(conn, animal_id)
+    antes = _fila(conn, animal_id)
     if "cliente_id" in datos:
         raise DatoNoValido("Un animal no cambia de dueño en su ficha: dalo de baja y dalo de alta con el nuevo.")
     cambios = _limpiar(conn, datos, hoy, animal_id)
@@ -197,8 +205,11 @@ def cambiar(conn: sqlite3.Connection, animal_id: int, datos: dict, hoy: date | N
     if "baja" in datos:
         if datos["baja"] not in (None, "", *BAJAS):
             raise DatoNoValido("El motivo de la baja no es válido.")
-        cambios["baja"] = datos["baja"] or None
-        cambios["baja_fecha"] = hoy.isoformat() if cambios["baja"] else None
+        if (datos["baja"] or None) != antes["baja"]:  # la ficha la manda siempre: guardar otra cosa no la mueve a hoy
+            cambios["baja"] = datos["baja"] or None
+            cambios["baja_fecha"] = hoy.isoformat() if cambios["baja"] else None
+    if cambios.get("baja", antes["baja"]) != "otro_dueno" and {"chip", "baja"} & set(cambios):
+        _chip_libre(conn, cambios.get("chip", antes["chip"]), animal_id)
     if cambios:
         conn.execute("UPDATE animal SET " + ", ".join(f"{k} = ?" for k in cambios) + " WHERE id = ?",
                      (*cambios.values(), animal_id))
@@ -355,6 +366,11 @@ def cambiar_pauta(conn: sqlite3.Connection, pauta_id: int, nombre=None, tipo=Non
     if not conn.execute("SELECT 1 FROM pauta_dosis WHERE id = ?", (pauta_id,)).fetchone():
         raise NoEncontrado(f"No existe la pauta {pauta_id}.")
     datos = _datos_pauta(nombre, tipo, especies, intervalo_dias)
+    antes = conn.execute("SELECT nombre, tipo FROM pauta_dosis WHERE id = ?", (pauta_id,)).fetchone()
+    if any(k in datos and datos[k] != antes[k] for k in ("nombre", "tipo")) \
+            and conn.execute("SELECT 1 FROM dosis WHERE pauta_id = ?", (pauta_id,)).fetchone():
+        raise DatoNoValido("Ya se han puesto dosis de esta pauta: si cambia de nombre o de tipo, cambiaría lo que"
+                           " dice la cartilla de esos animales. Retírala y crea otra.")
     if "nombre" in datos and conn.execute("SELECT 1 FROM pauta_dosis WHERE lower(nombre) = lower(?) AND id != ?",
                                           (datos["nombre"], pauta_id)).fetchone():
         raise DatoNoValido(f"Ya hay una pauta que se llama «{datos['nombre']}».")
@@ -385,6 +401,10 @@ def aplicar(conn: sqlite3.Connection, animal_id: int, pauta_id: int, persona_id:
     dia = _fecha(fecha, "de la dosis") or momento.date()
     if dia > momento.date():
         raise DatoNoValido("Una dosis no puede ser de un día que todavía no ha llegado.")
+    if a["fecha_nacimiento"] and not a["nacimiento_aprox"] and dia.isoformat() < a["fecha_nacimiento"]:
+        raise DatoNoValido("Esa fecha es de antes de que naciera: revísala.")
+    if a["baja_fecha"] and dia.isoformat() > a["baja_fecha"][:10]:
+        raise DatoNoValido("El animal está dado de baja desde antes de ese día.")
     if sin_proxima:
         siguiente = None
     else:
@@ -403,6 +423,10 @@ def aplicar(conn: sqlite3.Connection, animal_id: int, pauta_id: int, persona_id:
             raise NoEncontrado("La dosis que quieres corregir no es de este animal.")
         if conn.execute("SELECT 1 FROM dosis WHERE corrige_id = ?", (corrige_id,)).fetchone():
             raise DatoNoValido("Esa dosis ya está corregida: corrige la corrección.")
+    if conn.execute("SELECT 1 FROM dosis d WHERE d.animal_id = ? AND d.pauta_id = ? AND d.fecha = ? AND d.id IS NOT ?"
+                    " AND NOT EXISTS (SELECT 1 FROM dosis c WHERE c.corrige_id = d.id)",
+                    (animal_id, pauta_id, dia.isoformat(), corrige_id)).fetchone():
+        raise DatoNoValido(f"«{pauta['nombre']}» ya está apuntada ese día. Si algo estaba mal, corrígela.")
     return conn.execute(
         "INSERT INTO dosis (animal_id, pauta_id, persona_id, cita_id, fecha, momento, producto, lote, proxima, nota,"
         " corrige_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",

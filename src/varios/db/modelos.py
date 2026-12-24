@@ -265,7 +265,9 @@ class Documento(Base):
         CheckConstraint("canal IS NULL OR " + _en("canal", CANALES), name="canal"),
         CheckConstraint(f"length(contenido) <= {LARGO_MENSAJE}", name="contenido_largo"),
         CheckConstraint("contenido_borrado_en IS NULL OR contenido IS NULL", name="contenido_borrado"),
+        CheckConstraint("huella_normal IS NULL OR length(huella_normal) = 64", name="huella_normal"),
         UniqueConstraint("cliente_id", "huella_sha256", name="uq_documento_cliente_huella"),
+        Index("ix_documento_cliente_huella_normal", "cliente_id", "huella_normal"),
         _mismo_cliente_unico("documento"),
         _mismo_cliente("documento", "solicitud_id", "solicitud"),
         _mismo_cliente("documento", "subido_por", "usuario"),
@@ -277,6 +279,8 @@ class Documento(Base):
     tipo_mime: Mapped[str] = mapped_column(String(100))
     tamano_bytes: Mapped[int] = mapped_column(BigInteger)
     huella_sha256: Mapped[str] = mapped_column(String(64))
+    # Q9: la del texto sin espacios, mayúsculas ni signos invisibles. Vacía en lo recibido antes de la migración 0018.
+    huella_normal: Mapped[str | None] = mapped_column(String(64))
     ruta: Mapped[str] = mapped_column(String(500))
     clasificacion: Mapped[str] = mapped_column(String(20), default="interno", server_default="interno")
     estado: Mapped[str] = mapped_column(String(20), default="cuarentena", server_default="cuarentena")
@@ -360,6 +364,32 @@ class Revision(Base):
     resultado: Mapped[dict] = mapped_column(JSON)
     motivo: Mapped[str] = mapped_column(Text)
     revisado_por: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("usuario.id"))
+    creado_en: Mapped[datetime] = _creado()
+
+
+class Carta(Base):
+    """Una carta de un siniestro que una persona aprobó o rechazó, con el texto exacto (Q11). Una por revisión. No se
+    envía: aprobarla quiere decir que se puede copiar y mandar a mano. La aplicación da de alta y lee."""
+
+    __tablename__ = "carta"
+    __table_args__ = (
+        CheckConstraint("decision IN ('aprobada', 'rechazada')", name="decision"),
+        CheckConstraint("length(btrim(motivo)) > 0", name="motivo"),
+        CheckConstraint("length(huella) = 64", name="huella"),
+        UniqueConstraint("cliente_id", "revision_id", name="uq_carta_cliente_revision"),
+        _mismo_cliente("carta", "solicitud_id", "solicitud"),
+        _mismo_cliente("carta", "revision_id", "revision"),
+        _mismo_cliente("carta", "decidida_por", "usuario"),
+    )
+    id: Mapped[uuid.UUID] = _id()
+    cliente_id: Mapped[uuid.UUID] = _cliente()
+    solicitud_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("solicitud.id", ondelete="RESTRICT"), index=True)
+    revision_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("revision.id", ondelete="RESTRICT"))
+    texto: Mapped[dict] = mapped_column(JSON)
+    huella: Mapped[str] = mapped_column(String(64))
+    decision: Mapped[str] = mapped_column(String(10))
+    motivo: Mapped[str] = mapped_column(Text)
+    decidida_por: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("usuario.id", ondelete="RESTRICT"))
     creado_en: Mapped[datetime] = _creado()
 
 

@@ -1,5 +1,5 @@
 <!-- Generado por tools/org_gen.py desde tools/org_data/. No editar a mano. -->
-# Índice del conocimiento de Varios
+# Índice del conocimiento de Esclusa
 
 Punto de entrada para cualquier especialista, humano o agente. Antes de empezar una tarea:
 
@@ -86,7 +86,7 @@ Empresa, costes, proveedores y facturación.
 - [Director financiero (CFO)](administracion-finanzas/direccion-financiera.md)
 
 ### [Sectores](sectores/README.md)
-Expertos en los sectores donde Varios quiere trabajar: vocabulario, normas, procesos y excepciones de cada uno.
+Expertos en los sectores donde Esclusa quiere trabajar: vocabulario, normas, procesos y excepciones de cada uno.
 
 - [Coordinación sectorial y seguros](sectores/especialista-sectorial.md)
 - [Experto en sanidad privada](sectores/sector-sanidad.md)

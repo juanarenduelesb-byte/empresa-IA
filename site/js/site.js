@@ -31,7 +31,7 @@
     slot.innerHTML=h;
   }
   var f=document.createElement('footer');
-  f.innerHTML='<span>varios · nombre provisional</span><span>Documento interno de los socios · actualizado el 17/11/2026</span>';
+  f.innerHTML='<span>Esclusa · empresa-IA</span><span>Documento interno de los socios</span>';
   document.body.appendChild(f);
   // Controles segmentados: data-seg="grupo", botones con data-show="id"
   document.querySelectorAll('[data-seg]').forEach(function(seg){

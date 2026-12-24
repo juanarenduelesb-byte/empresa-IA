@@ -185,6 +185,12 @@ class RevisionNueva(Entrada):
     motivo: str = Field(min_length=1, max_length=500)
 
 
+class DecisionCarta(Entrada):
+    huella: str = Field(min_length=64, max_length=64)
+    decision: Literal["aprobada", "rechazada"]
+    motivo: str = Field(min_length=1, max_length=500)
+
+
 class Motivo(Entrada):
     motivo: str = Field(min_length=1, max_length=500)
 
@@ -389,7 +395,8 @@ def lo_que_espera(ctx: Ctx) -> list[dict]:
     """Q2: lo que no avanza sin una persona (encargos que esperan, aprobaciones de capacidad, pasos humanos que tocan y
     tareas paradas), solo del cliente de la identidad."""
     with ctx.abrir() as repo:
-        return [{k: str(v) if isinstance(v, uuid.UUID) else v for k, v in x.items()} for x in repo.esperan_a_persona()]
+        return [{k: str(v) if isinstance(v, uuid.UUID) else v for k, v in x.items()}
+                for x in repo.esperan_a_persona() + Expediente(repo).cartas_por_aprobar()]
 
 
 @router.get("/paradas")
@@ -478,18 +485,36 @@ def revisar(encargo_id: uuid.UUID, datos: RevisionNueva, ctx: Ctx) -> dict:
         return Expediente(repo).ver(encargo_id)
 
 
+@router.post("/encargos/{encargo_id}/leer-a-mano", status_code=201)
+def leer_a_mano(encargo_id: uuid.UUID, datos: Motivo, ctx: Ctx) -> dict:
+    """El modelo no pudo leer el mensaje: una persona rellena los datos al revisarlo."""
+    with ctx.abrir() as repo:
+        Expediente(repo).leer_a_mano(encargo_id, datos.motivo)
+        return Expediente(repo).ver(encargo_id)
+
+
+@router.post("/encargos/{encargo_id}/carta", status_code=201)
+def decidir_carta(encargo_id: uuid.UUID, datos: DecisionCarta, ctx: Ctx) -> dict:
+    """Aprueba o rechaza el borrador de carta (Q11), con la huella del texto que se ha leído. **No envía nada.**"""
+    with ctx.abrir() as repo:
+        Expediente(repo).decidir_carta(encargo_id, datos.huella, datos.decision == "aprobada", datos.motivo)
+        return Expediente(repo).ver(encargo_id)
+
+
 @router.get("/libro-siniestros")
 def ver_libro(ctx: Ctx) -> list[dict]:
     """Libro-registro de siniestros del cliente del token (RD 287/2021, art. 15 c; Q5)."""
     with ctx.abrir() as repo:
-        return [ver_anotacion(a) for a in Expediente(repo).libro()]
+        exp = Expediente(repo)
+        return [ver_anotacion(a, exp.rectificacion(a)) for a in exp.libro()]
 
 
 @router.post("/libro-siniestros/{anotacion_id}")
 def cambiar_libro(anotacion_id: uuid.UUID, datos: CambioLibro, ctx: Ctx) -> dict:
     with ctx.abrir() as repo:
-        return ver_anotacion(Expediente(repo).actualizar_libro(anotacion_id, datos.motivo, datos.fecha_liquidacion,
-                                                               datos.reclamacion))
+        exp = Expediente(repo)
+        a = exp.actualizar_libro(anotacion_id, datos.motivo, datos.fecha_liquidacion, datos.reclamacion)
+        return ver_anotacion(a, exp.rectificacion(a))
 
 
 @router.get("/encargos/{encargo_id}/decisiones")

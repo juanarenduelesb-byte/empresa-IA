@@ -31,7 +31,7 @@ tags:
 
 ## EX-01 · Comunicación fuera de plazo
 - **Disparador:** dias_desde_conocimiento > plazo_poliza (7 si la póliza no fija otro).
-- **Regla:** Abrir igual, registrar la fecha de conocimiento y avisar. Nunca rechazar por el plazo.
+- **Regla:** Abrir igual, registrar la fecha de conocimiento y avisar. Nunca rechazar por el plazo. Si esa fecha no consta y el siniestro ocurrió hace más días que el plazo, se avisa igual y se pregunta.
 - **IA:** Extrae la fecha de conocimiento del mensaje si aparece.
 - **Decide:** aseguradora; la correduría informa.
 - **Base:** con fuente · [LCS-50-1980](../../fuentes/registro.md#lcs-50-1980)

@@ -5,7 +5,7 @@ estado: "draft"
 ---
 <!-- Hoja para imprimir en una cara A4. Antes de entregarla, leer knowledge/comercial/hojas/README.md y comprobar en servicios/oficios/TERMINADO.md que «Qué hace» sigue en ✔. A 13/12/2026 el Taller no tiene demo completa (T5): no entregar esta hoja hasta que la tenga. -->
 
-# [MARCA] · Programa para talleres mecánicos
+# Esclusa · Programa para talleres mecánicos
 
 **Del coche que entra al coche que sale: recepción, presupuesto firmado y la ficha de cada vehículo, en la tablet.**
 
@@ -37,4 +37,4 @@ En el ordenador de recepción; los datos se quedan en el taller, no en un servid
 ## Siguiente paso
 **[Elegir uno, el que se acordó en la visita]:** una segunda reunión de 30 minutos para ver la recepción y el presupuesto con un coche inventado como los tuyos · enseñarnos cómo recibís un coche una mañana · presentarnos a [persona que decide].
 
-[Nombre del socio] · [teléfono o correo de [MARCA]]
+[Nombre del socio] · [teléfono o correo de Esclusa]

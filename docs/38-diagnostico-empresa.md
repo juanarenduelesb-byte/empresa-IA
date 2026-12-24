@@ -1,11 +1,11 @@
 # Diagnóstico de Esclusa a 18/12/2026
 
-Para preparar el modelo de precios. Escrito por Claude con lo que hay en el repositorio. Cada punto dice si es **hecho** (está en el repositorio, con dónde), **hipótesis** (deducción sin medir) o **propuesta** (lo que haría Claude). Catálogo de lo construido: [docs/37](37-catalogo-herramientas.md).
+Para preparar el modelo de precios. Escrito por Claude con lo que hay en el repositorio. Cada punto dice si es **hecho** (está en el repositorio, con dónde), **hipótesis** (deducción sin medir) o **propuesta** (lo que haría Claude). Catálogo de lo construido: [docs/37](37-catalogo-herramientas.md). Los avances de los programas (punto 2 de las cinco líneas y apartado 2) están al día a 24/12/2026; lo demás es del 18/12.
 
 ## En cinco líneas
 
 1. **Hecho:** 0 clientes, 0 ingresos, ningún precio propio y la sociedad sin constituir.
-2. **Hecho:** hay mucho producto hecho con datos inventados. Clínicas y centros está casi terminado; Taller y Reformas, a medias; Alojamientos, empezado; el resto, sin empezar.
+2. **Hecho:** hay mucho producto hecho con datos inventados. Clínicas y centros está casi terminado; Taller, Reformas y Alojamientos, por encima de la mitad; Concesionario, Presupuestos y Gestión se pueden ver en pruebas, sin activar; Facturas, los complementos con IA y Hostelería, sin empezar.
 3. **Hecho:** lo que falta para vender Centros casi nunca es código. Falta lo de fuera: VERI*FACTU, asesor fiscal, abogado, instalador firmado y la sociedad.
 4. **Hipótesis:** el mayor riesgo es la dispersión. Hay dos negocios distintos en marcha (consultoría para empresas medianas reguladas y programas de pago único para pymes pequeñas), con un solo socio construyendo.
 5. **Propuesta:** fijad primero el precio de un solo producto que se pueda vender en febrero, y medidlo con clientes reales antes de poner precio al resto.
@@ -31,12 +31,15 @@ Para preparar el modelo de precios. Escrito por Claude con lo que hay en el repo
 | Clínicas y centros (8 sectores, un solo programa) | 60 de 71 líneas hechas al 10/12; ninguna sin hacer | VERI*FACTU (9 líneas), remesa SEPA validada, revisión humana del producto, instalador firmado y base cifrada en el ordenador | Hecho ([CIERRE](../servicios/clinicas-y-centros/CIERRE.md)) |
 | Taller | 14 de 21 hechas, 6 a medias | VERI*FACTU, peritaciones, recorrido completo, revisión por un dueño de taller | Hecho |
 | Reformas | 12 de 20 hechas, 4 a medias | Presupuesto con IA, BC3, lectura de facturas, VERI*FACTU | Hecho |
-| Alojamientos | 6 de 21 hechas, 7 a medias | Parte a SES.Hospedajes, firma, VERI*FACTU, pantalla «Hoy» | Hecho; las tandas de esta noche siguen con él |
-| Concesionario, Gestión, Facturas, Presupuestos, Recepcionista, Lectura IA, Hostelería | 0 hechas | Todo | Hecho |
-| Consultoría por fases | Oferta definida; el proceso de referencia (D-011) está en borrador | Terminarlo antes del 12/02/2027 | Hecho |
+| Alojamientos | 11 de 21 hechas, 9 a medias | Parte a SES.Hospedajes, VERI*FACTU, abogado, revisión por un dueño | Hecho |
+| Concesionario | 0 de 18 hechas, 17 a medias | Que los socios lo activen, asesor, abogado, VERI*FACTU, revisión por un compraventa | Hecho |
+| Presupuestos | 13 de 16 hechas, 2 a medias | Que los socios lo activen (D-057), un modelo de IA, cronómetro con una persona | Hecho |
+| Gestión | 7 de 15 hechas, 5 a medias | Que los socios lo activen (D-062), asesor fiscal, VERI*FACTU, facturar una señal o una parte | Hecho |
+| Facturas, Recepcionista, Lectura IA, Hostelería | 0 hechas | Todo | Hecho |
+| Consultoría por fases | Oferta definida; el proceso de referencia (D-011) se recorre entero con la IA simulada | Terminarlo antes del 12/02/2027 | Hecho |
 | Servicios a medida (10) | Propuesta (D-053), nada construido | Aprobación de los socios | Hecho |
 
-**Lo que significa (hipótesis):** el único producto que podría venderse en febrero es Centros. Taller y Reformas necesitan unas semanas más. Lo demás no se puede poner a la venta en 2027 sin abandonar otra cosa.
+**Lo que significa (hipótesis):** el único producto que podría venderse en febrero es Centros. Taller y Reformas necesitan unas semanas más. Lo demás no se puede poner a la venta en 2027 sin abandonar otra cosa. (Escrito el 18/12. Desde entonces han avanzado Presupuestos, Gestión y Concesionario; los tres siguen sin activar y ninguno lo ha visto un cliente.)
 
 ## 3. Mercado y competencia
 

@@ -11,7 +11,7 @@ Instrucciones para la tarea programada que corre cada noche. Están en el reposi
 
 ## Pasos
 1. Actualiza el repositorio (`git pull` en `main`) y lee la marca del último volcado.
-2. Para cada colección (`projects`, `tasks`, `convs`, `chats`, `routines`, `memory`, `rules`, `skills`, `agents`, `decisions`, `deliverables`, `docs`), pide a la base de datos del artefacto solo los documentos con `_ts` posterior a la marca (`db_query` con `where _ts > marca`; si no hay marca, `db_list` completo). Pagina hasta el final.
+2. Para cada colección (`projects`, `tasks`, `convs`, `chats`, `routines`, `memory`, `rules`, `skills`, `agents`, `decisions`, `deliverables`, `docs`), pide a la base de datos del artefacto solo los documentos con `_ts` posterior a la marca (`db_query` con `where _ts > marca`; si no hay marca, `db_list` completo). Lo que apunta Claude desde fuera (`ext`, D-061) no lleva `_ts`: pide también los `tasks` con `lat` posterior a la marca y los `convs` con `startedIso` posterior. Pagina hasta el final.
 3. Si no hay nada nuevo en ninguna colección, termina sin avisar a nadie.
 4. Guarda cada colección tal cual en `/tmp/volcado/<colección>.json` (lista de `{id, data}`).
 5. Ejecuta, en este orden:
@@ -29,7 +29,7 @@ Instrucciones para la tarea programada que corre cada noche. Están en el reposi
 10. Avisa al usuario solo si algo ha fallado o ha quedado una propuesta abierta.
 
 ## Qué no se vuelca
-- Proyectos marcados como confidenciales (`confidencial: true`) y todo lo suyo.
+- Proyectos marcados como confidenciales (casilla del proyecto, `confidencial: true`) y todo lo suyo: encargos, piezas, conversaciones, los mensajes de chat que salen de sus encargos (lo que un socio escriba suelto en un chat, no), correcciones, decisiones y memoria. `datos/confidenciales.json` guarda solo sus identificadores, para reconocerlos las noches siguientes. Marcarlo después no borra lo que ya se subió: eso sigue en el historial de git.
 - El texto de los documentos subidos: solo su nombre.
 - Cualquier registro con algo que parezca un secreto.
 - Las conversaciones de «Simular conversación».

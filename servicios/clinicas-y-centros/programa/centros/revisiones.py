@@ -58,12 +58,13 @@ def apuntar(conn: sqlite3.Connection, cliente_id: int, persona_id: int, para_dia
 
 
 def _cita_despues(conn: sqlite3.Connection, cliente_id: int, momento: str) -> sqlite3.Row | None:
-    """Primera cita (pendiente o hecha) que empieza después de apuntar la revisión."""
+    """Primera cita (pendiente o hecha) de un día posterior al que se apuntó la revisión: la consulta de ese mismo
+    día, en la que se apunta, no la cubre."""
     return conn.execute(
         "SELECT ci.id, ci.inicio, ci.estado, se.nombre AS servicio, pe.nombre AS persona FROM cita ci"
         " JOIN servicio se ON se.id = ci.servicio_id JOIN persona pe ON pe.id = ci.persona_id"
-        " WHERE ci.cliente_id = ? AND ci.estado IN ('pendiente', 'hecha') AND ci.inicio > ?"
-        " ORDER BY ci.inicio LIMIT 1", (cliente_id, momento[:16])).fetchone()
+        " WHERE ci.cliente_id = ? AND ci.estado IN ('pendiente', 'hecha') AND substr(ci.inicio, 1, 10) > ?"
+        " ORDER BY ci.inicio LIMIT 1", (cliente_id, momento[:10])).fetchone()
 
 
 def actual(conn: sqlite3.Connection, cliente_id: int) -> dict | None:

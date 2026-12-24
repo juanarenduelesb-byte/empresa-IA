@@ -2,7 +2,7 @@
 tipo: "fuente"
 id: "INT-DEC"
 titulo: "Registro de decisiones"
-organismo: "Varios"
+organismo: "Esclusa"
 fuente_tipo: "interno"
 version: "vivo"
 autoridad: "alta"

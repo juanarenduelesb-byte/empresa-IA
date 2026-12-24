@@ -10,8 +10,8 @@
   // ---------- Marca (la misma en todos los formatos) ----------
   var T = {
     wine: "063A42", acc: "0A6B76", champ: "BFE3DF", surf: "EDF2F3", ink: "0C1416",
-    mut: "56646A", hair: "DDE3E4", card: "FAFCFC", wineT: "DCECEE", accT: "E3F0F1", champT: "F4F7F7",
-    font: "Arial"
+    mut: "56646A", hair: "DDE3E4", card: "FAFCFC", wineT: "DCECEE", accT: "E3F0F1", champT: "E3F0F1", per: "5B3FA0", accD: "5ED3C8",
+    font: "Arial" // en los archivos, una letra que tiene cualquier ordenador; Instrument Sans se cambiaría sola por otra al abrirlos
   };
   var KINDS = {
     pptx: { n: "Presentación", ext: "pptx", ic: "P" },
@@ -20,8 +20,8 @@
     proceso: { n: "Diagrama de proceso", ext: "svg", ic: "◇" }
   };
   var ACTOR = {
-    persona: { n: "Persona", fill: "#DCECEE", stroke: "#063A42" },
-    regla: { n: "Regla (código)", fill: "#F4F7F7", stroke: "#B26B3C" },
+    persona: { n: "Persona", fill: "#EAE6F3", stroke: "#5B3FA0" },
+    regla: { n: "Regla (código)", fill: "#F3E9D6", stroke: "#7E520D" },
     ia: { n: "IA (propone)", fill: "#E3F0F1", stroke: "#0A6B76" },
     sistema: { n: "Sistema", fill: "#FAFCFC", stroke: "#56646A" }
   };
@@ -59,16 +59,28 @@
   }
 
   // ---------- Logotipo en PNG (dibujado, no copiado) ----------
+  // El símbolo de Esclusa: dos ondas, la de arriba en acento y la de abajo en el color del texto al 55 % (docs/40).
+  var ONDAS = ["M3 7c3 0 3 3 6 3s3-3 6-3 3 3 6 3", "M3 14c3 0 3 3 6 3s3-3 6-3 3 3 6 3"];
+  function ondas(x, dx, dy, k, c1, c2) {
+    x.save(); x.translate(dx, dy); x.scale(k, k); x.lineWidth = 2.4; x.lineCap = "round";
+    [c1, c2].forEach(function (c, i) { x.strokeStyle = c; x.stroke(new Path2D(ONDAS[i])); }); x.restore();
+  }
+  var ondasCache = {};
+  function ondasPng(light) { // en grande, para las portadas
+    var key = light ? "l" : "d"; if (ondasCache[key]) return ondasCache[key];
+    var c = document.createElement("canvas"); c.width = 960; c.height = 760;
+    ondas(c.getContext("2d"), 0, 0, 40, light ? "#" + T.accD : "#" + T.acc, light ? "rgba(237,243,244,.45)" : "rgba(12,20,22,.3)");
+    return (ondasCache[key] = c.toDataURL("image/png"));
+  }
   var logoCache = {};
   function logoPng(withWord, dark) {
     var key = (withWord ? "w" : "m") + (dark ? "d" : "l");
     if (logoCache[key]) return logoCache[key];
     var s = 6, c = document.createElement("canvas"), x = c.getContext("2d");
-    var W = withWord ? 118 : 30, H = 24;
+    var W = withWord ? 104 : 24, H = 24;
     c.width = W * s; c.height = H * s; x.scale(s, s);
-    function bar(bx, by, bw, bh, col) { x.fillStyle = col; var r = 3.5; x.beginPath(); x.moveTo(bx + r, by); x.arcTo(bx + bw, by, bx + bw, by + bh, r); x.arcTo(bx + bw, by + bh, bx, by + bh, r); x.arcTo(bx, by + bh, bx, by, r); x.arcTo(bx, by, bx + bw, by, r); x.closePath(); x.fill(); }
-    bar(2, 3, 7, 18, "#" + T.wine); bar(12, 8, 7, 13, "#" + T.acc); bar(22, 4.5, 7, 15, "#" + T.champ);
-    if (withWord) { x.fillStyle = dark ? "#FFFFFF" : "#" + T.ink; x.font = "700 19px Arial, sans-serif"; x.textBaseline = "middle"; x.fillText("esclusa", 36, 13); }
+    ondas(x, 0, 0, 1, "#" + (dark ? T.accD : T.acc), dark ? "rgba(237,243,244,.7)" : "rgba(12,20,22,.55)");
+    if (withWord) { x.fillStyle = dark ? "#FFFFFF" : "#" + T.ink; x.font = "600 20px \"Instrument Sans\", Arial, sans-serif"; x.textBaseline = "middle"; x.fillText("esclusa", 30, 12); }
     logoCache[key] = { url: c.toDataURL("image/png"), w: W, h: H };
     return logoCache[key];
   }
@@ -88,7 +100,7 @@
     proceso: "Diagrama de carriles. Cada paso dice quién lo hace y si lo hace una persona, una regla de código, la IA (solo propone) o un sistema. Decisiones con dos salidas etiquetadas. La IA nunca decide lo que corresponde a una persona."
   };
 
-  // D-064: lo que sale es la versión final; si falta un dato, se dice en la propia portada.
+  // D-065: lo que sale es la versión final; si falta un dato, se dice en la propia portada.
   function estado(s) { return JSON.stringify(s).indexOf("POR CONFIRMAR") >= 0 ? "Final. Quedan datos marcados como [POR CONFIRMAR]" : "Final"; }
   // Repaso fijo (código) del archivo antes de entregarlo. Devuelve los fallos, en llano, para que el agente los arregle.
   function revisa(kind, s) {
@@ -206,7 +218,7 @@
     var W = LX + L.ncol * CW + 30, H = TOP + s.carriles.length * LH + 92;
     var pos = {};
     s.pasos.forEach(function (p) { var li = s.carriles.indexOf(p.carril); pos[p.id] = { x: LX + L.col[p.id] * CW + CW / 2, y: TOP + li * LH + LH / 2, p: p }; });
-    var o = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" font-family="Arial, Helvetica, sans-serif">';
+    var o = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + " " + H + '" width="' + W + '" height="' + H + '" font-family="Instrument Sans, Arial, Helvetica, sans-serif">';
     o += '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#56646A"/></marker></defs>';
     o += '<rect width="' + W + '" height="' + H + '" fill="#FFFFFF"/>';
     o += '<text x="24" y="34" font-size="20" font-weight="700" fill="#0C1416">' + esc(s.titulo) + "</text>";
@@ -237,18 +249,18 @@
         o += '<circle cx="' + q.x + '" cy="' + q.y + '" r="17" fill="' + (p.tipo === "inicio" ? "#E3F0F1" : "#DCECEE") + '" stroke="' + (p.tipo === "inicio" ? "#0A6B76" : "#063A42") + '" stroke-width="' + (p.tipo === "fin" ? 4 : 2) + '"/>';
         wrap(p.nombre, 20).slice(0, 2).forEach(function (ln, k) { o += '<text x="' + q.x + '" y="' + (q.y + 32 + k * 13) + '" text-anchor="middle" font-size="11" fill="#0C1416">' + esc(ln) + "</text>"; });
       } else if (p.tipo === "decision") {
-        o += '<polygon points="' + q.x + "," + (q.y - 30) + " " + (q.x + 40) + "," + q.y + " " + q.x + "," + (q.y + 30) + " " + (q.x - 40) + "," + q.y + '" fill="#F4F7F7" stroke="#B26B3C" stroke-width="1.6"/>';
+        o += '<polygon points="' + q.x + "," + (q.y - 30) + " " + (q.x + 40) + "," + q.y + " " + q.x + "," + (q.y + 30) + " " + (q.x - 40) + "," + q.y + '" fill="' + A.fill + '" stroke="' + A.stroke + '" stroke-width="1.6"/>';
         wrap(p.nombre, 16).slice(0, 3).forEach(function (ln, k, all) { o += '<text x="' + q.x + '" y="' + (q.y + 44 + k * 12) + '" text-anchor="middle" font-size="10.5" fill="#0C1416">' + esc(ln) + "</text>"; });
-        o += '<text x="' + q.x + '" y="' + (q.y + 5) + '" text-anchor="middle" font-size="15" font-weight="700" fill="#B26B3C">?</text>';
+        o += '<text x="' + q.x + '" y="' + (q.y + 5) + '" text-anchor="middle" font-size="15" font-weight="700" fill="' + A.stroke + '">?</text>';
       } else {
-        o += '<rect x="' + (q.x - BW / 2) + '" y="' + (q.y - BH / 2) + '" width="' + BW + '" height="' + BH + '" rx="11" fill="' + A.fill + '" stroke="' + A.stroke + '" stroke-width="1.6"/>';
+        o += '<rect x="' + (q.x - BW / 2) + '" y="' + (q.y - BH / 2) + '" width="' + BW + '" height="' + BH + '" rx="14" fill="' + A.fill + '" stroke="' + A.stroke + '" stroke-width="1.6"/>';
         var ls = wrap(p.nombre, 20).slice(0, 3);
         ls.forEach(function (ln, k) { o += '<text x="' + q.x + '" y="' + (q.y + (k - (ls.length - 1) / 2) * 13 + 4) + '" text-anchor="middle" font-size="11.5" fill="#0C1416">' + esc(ln) + "</text>"; });
-        o += '<text x="' + (q.x + BW / 2 - 6) + '" y="' + (q.y - BH / 2 + 11) + '" text-anchor="end" font-size="8.5" font-weight="700" fill="' + A.stroke + '">' + esc(A.n.split(" ")[0].toUpperCase()) + "</text>";
+        o += '<text x="' + (q.x + BW / 2 - 6) + '" y="' + (q.y - BH / 2 + 11) + '" text-anchor="end" font-size="9.5" font-weight="700" fill="' + A.stroke + '">' + esc(A.n.split(" ")[0]) + "</text>";
       }
     });
     var ly0 = TOP + s.carriles.length * LH + 30, lx0 = 24;
-    o += '<text x="' + lx0 + '" y="' + ly0 + '" font-size="11" font-weight="700" fill="#56646A">QUIÉN HACE CADA PASO</text>';
+    o += '<text x="' + lx0 + '" y="' + ly0 + '" font-size="11" font-weight="700" fill="#56646A">Quién hace cada paso</text>';
     Object.keys(ACTOR).forEach(function (k, i) { var A = ACTOR[k], x = lx0 + 180 + i * 150; o += '<rect x="' + x + '" y="' + (ly0 - 11) + '" width="22" height="14" rx="4" fill="' + A.fill + '" stroke="' + A.stroke + '"/><text x="' + (x + 30) + '" y="' + ly0 + '" font-size="11" fill="#0C1416">' + esc(A.n) + "</text>"; });
     o += '<text x="' + lx0 + '" y="' + (ly0 + 26) + '" font-size="10" fill="#56646A">esclusa · ' + esc(opt.proyecto || "oficina de agentes") + " · " + esc(opt.fecha || hoy()) + ". La IA propone; las decisiones las toma una persona.</text>";
     return o + "</svg>";
@@ -268,48 +280,44 @@
   async function buildPptx(s, meta) {
     var P = await need("pptx"), pptx = new P();
     pptx.layout = "LAYOUT_WIDE"; pptx.author = "Esclusa · " + (meta.autor || "oficina de agentes"); pptx.company = "Esclusa"; pptx.title = s.titulo; pptx.subject = meta.proyecto || "";
-    var logo = logoPng(true), logoW = logoPng(true, true), F = T.font, foot = "esclusa · " + (meta.proyecto || "oficina de agentes") ;
+    var logo = logoPng(true), logoW = logoPng(true, true), F = T.font, foot = (meta.proyecto || "oficina de agentes");
     pptx.defineSlideMaster({ title: "VARIOS", background: { color: "FFFFFF" }, objects: [
       { line: { x: 0.6, y: 6.95, w: 12.13, h: 0, line: { color: T.hair, width: 0.75 } } },
       { image: { data: logo.url, x: 0.6, y: 7.04, w: 0.22 * logo.w / logo.h, h: 0.22 } },
-      { text: { text: foot, options: { x: 1.75, y: 7.0, w: 8, h: 0.3, fontFace: F, fontSize: 9, color: T.mut } } }
+      { text: { text: foot, options: { x: 1.65, y: 7.0, w: 8, h: 0.3, fontFace: F, fontSize: 9, color: T.mut } } }
     ], slideNumber: { x: 12.15, y: 7.0, w: 0.6, h: 0.3, fontFace: F, fontSize: 9, color: T.mut, align: "right" } });
-    function motif(sl, x, y, h, light) {
-      var cs = light ? ["FFFFFF", "FFFFFF", "FFFFFF"] : [T.wine, T.acc, T.champ], tr = light ? [70, 82, 76] : [0, 0, 0], w = 0.62, g = 0.26;
-      [[0, 1, 0], [1, 0.72, 1], [2, 0.84, 0.5]].forEach(function (b) { var hh = h * b[1]; sl.addShape(pptx.ShapeType.roundRect, { x: x + b[0] * (w + g), y: y + (b[2] === 1 ? h - hh : b[2] === 0.5 ? (h - hh) / 2 : 0), w: w, h: hh, rectRadius: 0.3, fill: { color: cs[b[0]], transparency: tr[b[0]] }, line: { type: "none" } }); });
-    }
-    function head(sl, x) { if (x.antetitulo) sl.addText(x.antetitulo.toUpperCase(), { x: 0.6, y: 0.45, w: 12, h: 0.35, fontFace: F, fontSize: 12, bold: true, color: T.acc, charSpacing: 1.5 }); sl.addText(x.titulo, { x: 0.6, y: 0.8, w: 12.1, h: 1.0, fontFace: F, fontSize: 28, bold: true, color: T.ink, valign: "top", fit: "shrink" }); }
+    function motif(sl, x, y, w, light) { sl.addImage({ data: ondasPng(light), x: x, y: y, w: w, h: w * 760 / 960 }); }
+    function head(sl, x) { if (x.antetitulo) sl.addText(x.antetitulo, { x: 0.6, y: 0.45, w: 12, h: 0.35, fontFace: F, fontSize: 13, bold: true, color: T.acc }); sl.addText(x.titulo, { x: 0.6, y: 0.8, w: 12.1, h: 1.0, fontFace: F, fontSize: 28, bold: true, color: T.ink, valign: "top", fit: "shrink" }); }
     function bullets(list, size) { return list.map(function (p) { return { text: p, options: { bullet: { code: "25AA", indent: 18 }, color: T.ink, paraSpaceAfter: 10 } }; }); }
     s.slides.forEach(function (x, i) {
       var sl;
       if (x.tipo === "portada") {
         sl = pptx.addSlide(); sl.background = { color: T.surf };
-        sl.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 0.32, h: 7.5, fill: { color: T.wine }, line: { type: "none" } });
         sl.addImage({ data: logo.url, x: 0.9, y: 0.7, w: 0.42 * logo.w / logo.h, h: 0.42 });
-        sl.addText((x.antetitulo || meta.proyecto || "Esclusa").toUpperCase(), { x: 0.9, y: 3.35, w: 8.6, h: 0.4, fontFace: F, fontSize: 13, bold: true, color: T.acc, charSpacing: 2 });
+        sl.addText((x.antetitulo || meta.proyecto || "Esclusa"), { x: 0.9, y: 3.35, w: 8.6, h: 0.4, fontFace: F, fontSize: 13, bold: true, color: T.acc });
         sl.addText(x.titulo || s.titulo, { x: 0.9, y: 3.75, w: 8.6, h: 1.7, fontFace: F, fontSize: 38, bold: true, color: T.ink, valign: "top", fit: "shrink" });
         if (s.subtitulo) sl.addText(s.subtitulo, { x: 0.9, y: 5.5, w: 8.6, h: 0.7, fontFace: F, fontSize: 17, color: T.mut, valign: "top" });
         sl.addText((meta.fecha || hoy()) + (meta.cliente ? " · " + meta.cliente : "") + (meta.autor ? " · " + meta.autor : ""), { x: 0.9, y: 6.7, w: 9, h: 0.35, fontFace: F, fontSize: 11, color: T.mut });
-        motif(sl, 10.05, 1.3, 4.6, false);
+        motif(sl, 9.2, 1.7, 3.6, false);
       } else if (x.tipo === "seccion") {
         sl = pptx.addSlide(); sl.background = { color: T.wine };
-        if (x.antetitulo) sl.addText(x.antetitulo.toUpperCase(), { x: 0.9, y: 2.9, w: 9, h: 0.4, fontFace: F, fontSize: 13, bold: true, color: T.champ, charSpacing: 2 });
+        if (x.antetitulo) sl.addText(x.antetitulo, { x: 0.9, y: 2.9, w: 9, h: 0.4, fontFace: F, fontSize: 13, bold: true, color: T.champ });
         sl.addText(x.titulo, { x: 0.9, y: 3.3, w: 9, h: 1.6, fontFace: F, fontSize: 34, bold: true, color: "FFFFFF", valign: "top", fit: "shrink" });
         sl.addImage({ data: logoW.url, x: 0.9, y: 6.75, w: 0.26 * logoW.w / logoW.h, h: 0.26 });
-        motif(sl, 10.3, 1.6, 4.2, true);
+        motif(sl, 9.4, 2.4, 3.4, true);
       } else if (x.tipo === "cierre") {
         sl = pptx.addSlide({ masterName: "VARIOS" }); sl.background = { color: T.surf };
-        sl.addText((x.antetitulo || "Siguientes pasos").toUpperCase(), { x: 0.6, y: 0.45, w: 12, h: 0.35, fontFace: F, fontSize: 12, bold: true, color: T.acc, charSpacing: 1.5 });
+        sl.addText((x.antetitulo || "Siguientes pasos"), { x: 0.6, y: 0.45, w: 12, h: 0.35, fontFace: F, fontSize: 13, bold: true, color: T.acc });
         sl.addText(x.titulo || "Siguientes pasos.", { x: 0.6, y: 0.8, w: 8.6, h: 1.0, fontFace: F, fontSize: 28, bold: true, color: T.ink, valign: "top", fit: "shrink" });
         if (x.puntos.length) sl.addText(bullets(x.puntos), { x: 0.6, y: 2.0, w: 8.4, h: 4.3, fontFace: F, fontSize: 17, valign: "top" });
         sl.addText("Preparado en la oficina de agentes de Esclusa. Sin datos reales de clientes.", { x: 0.6, y: 6.45, w: 12, h: 0.35, fontFace: F, fontSize: 10, italic: true, color: T.mut });
-        motif(sl, 10.3, 1.7, 3.6, false);
+        motif(sl, 9.9, 2.2, 2.7, false);
       } else {
         sl = pptx.addSlide({ masterName: "VARIOS" }); head(sl, x);
         if (x.tipo === "dos_columnas") {
           [x.izquierda, x.derecha].forEach(function (c, k) {
             var cx = 0.6 + k * 6.17;
-            sl.addShape(pptx.ShapeType.roundRect, { x: cx, y: 2.0, w: 5.95, h: 4.6, rectRadius: 0.12, fill: { color: T.card }, line: { color: T.hair, width: 0.75 } });
+            sl.addShape(pptx.ShapeType.roundRect, { x: cx, y: 2.0, w: 5.95, h: 4.6, rectRadius: 0.2, fill: { color: T.card }, line: { color: T.hair, width: 0.75 } });
             sl.addText(c.titulo || "", { x: cx + 0.3, y: 2.2, w: 5.4, h: 0.5, fontFace: F, fontSize: 17, bold: true, color: T.wine });
             sl.addText(bullets(c.puntos), { x: cx + 0.3, y: 2.8, w: 5.4, h: 3.6, fontFace: F, fontSize: 14, valign: "top" });
           });
@@ -317,7 +325,7 @@
           var n = x.cifras.length, w = (12.13 - (n - 1) * 0.3) / n;
           x.cifras.forEach(function (c, k) {
             var cx = 0.6 + k * (w + 0.3);
-            sl.addShape(pptx.ShapeType.roundRect, { x: cx, y: 2.3, w: w, h: 3.0, rectRadius: 0.12, fill: { color: T.card }, line: { color: T.hair, width: 0.75 } });
+            sl.addShape(pptx.ShapeType.roundRect, { x: cx, y: 2.3, w: w, h: 3.0, rectRadius: 0.2, fill: { color: T.card }, line: { color: T.hair, width: 0.75 } });
             sl.addText(c.valor, { x: cx + 0.2, y: 2.6, w: w - 0.4, h: 1.3, fontFace: F, fontSize: 48, bold: true, color: T.acc, fit: "shrink" });
             sl.addText(c.etiqueta, { x: cx + 0.2, y: 3.95, w: w - 0.4, h: 1.1, fontFace: F, fontSize: 14, color: T.mut, valign: "top" });
           });
@@ -362,7 +370,7 @@
     var X = await need("xlsx"), wb = new X.Workbook(), F = T.font;
     wb.creator = "Esclusa · " + (meta.autor || "oficina de agentes"); wb.created = new Date(); wb.title = s.titulo; wb.calcProperties = { fullCalcOnLoad: true };
     var argb = function (h) { return "FF" + h; };
-    var cov = wb.addWorksheet("Portada", { views: [{ showGridLines: false }], properties: { tabColor: { argb: argb(T.wine) } } });
+    var cov = wb.addWorksheet("Portada", { views: [{ showGridLines: false }], properties: { tabColor: { argb: argb(T.wine) } }, pageSetup: { fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
     cov.getColumn(1).width = 3; cov.getColumn(2).width = 26; cov.getColumn(3).width = 70;
     var lg = logoPng(true), img = wb.addImage({ base64: lg.url, extension: "png" });
     cov.addImage(img, { tl: { col: 1, row: 1 }, ext: { width: lg.w * 1.6, height: lg.h * 1.6 } });
@@ -371,10 +379,10 @@
     var info = [["Proyecto", meta.proyecto || "—"], ["Cliente", meta.cliente || "—"], ["Preparado por", meta.autor || "Oficina de agentes de Esclusa"], ["Fecha", meta.fecha || hoy()], ["Versión", "v" + (meta.version || 1)], ["Estado", estado(s)]];
     info.forEach(function (r, i) { var a = cov.getCell("B" + (8 + i)), b = cov.getCell("C" + (8 + i)); a.value = r[0]; b.value = r[1]; a.font = { name: F, size: 10, bold: true, color: { argb: argb(T.wine) } }; b.font = { name: F, size: 10, color: { argb: argb(T.ink) } }; a.border = b.border = { bottom: { style: "thin", color: { argb: argb(T.hair) } } }; });
     var r0 = 8 + info.length + 2;
-    cov.getCell("B" + r0).value = "CÓMO USAR ESTE LIBRO"; cov.getCell("B" + r0).font = { name: F, size: 10, bold: true, color: { argb: argb(T.acc) } };
+    cov.getCell("B" + r0).value = "Cómo usar este libro"; cov.getCell("B" + r0).font = { name: F, size: 10, bold: true, color: { argb: argb(T.acc) } };
     s.hojas.forEach(function (h, i) { var a = cov.getCell("B" + (r0 + 1 + i)), b = cov.getCell("C" + (r0 + 1 + i)); a.value = { text: h.nombre, hyperlink: "#'" + h.nombre + "'!A1" }; a.font = { name: F, size: 10, bold: true, color: { argb: argb(T.acc) }, underline: true }; b.value = h.descripcion || ""; b.font = { name: F, size: 10, color: { argb: argb(T.ink) } }; b.alignment = { wrapText: true, vertical: "top" }; });
     var rn = r0 + 2 + s.hojas.length;
-    cov.getCell("B" + rn).value = "Celdas con fondo champán: datos que rellenas tú. Fila de total: fórmulas."; cov.getCell("B" + rn).font = { name: F, size: 9, italic: true, color: { argb: argb(T.mut) } };
+    cov.getCell("B" + rn).value = "Celdas con fondo azulado: datos que rellenas tú. Fila de total: fórmulas."; cov.getCell("B" + rn).font = { name: F, size: 9, italic: true, color: { argb: argb(T.mut) } };
     s.notas.forEach(function (n, i) { var c = cov.getCell("B" + (rn + 2 + i)); c.value = "· " + n; c.font = { name: F, size: 9, color: { argb: argb(T.mut) } }; cov.mergeCells("B" + (rn + 2 + i) + ":C" + (rn + 2 + i)); });
 
     s.hojas.forEach(function (h) {
@@ -440,11 +448,11 @@
       filas.forEach(function (r, i) { var cells = []; for (var k = 0; k < n; k++) cells.push(mk(str(r[k]), false, i)); rows.push(new D.TableRow({ children: cells })); });
       return new D.Table({ width: { size: 100, type: D.WidthType.PERCENTAGE }, rows: rows, borders: { top: none, bottom: none, left: none, right: none, insideHorizontal: hairB, insideVertical: none } });
     }
-    function nota(t, x) { return new D.Paragraph({ shading: { type: D.ShadingType.CLEAR, color: "auto", fill: T.champT }, border: { left: { style: D.BorderStyle.SINGLE, size: 0, color: T.champT } }, indent: { left: 200, right: 200 }, spacing: { before: 120, after: 160 }, children: [new D.TextRun({ text: (t || "Nota").toUpperCase() + "  ", font: F, size: 17, bold: true, color: T.wine })].concat(runs(D, x, { font: F, size: 20, color: T.ink })) }); }
+    function nota(t, x) { return new D.Paragraph({ shading: { type: D.ShadingType.CLEAR, color: "auto", fill: T.champT }, border: { left: { style: D.BorderStyle.SINGLE, size: 18, color: T.acc, space: 8 } }, indent: { left: 240, right: 200 }, spacing: { before: 120, after: 160 }, children: [new D.TextRun({ text: (t || "Nota").replace(/[.:]$/, "") + ". ", font: F, size: 20, bold: true, color: T.wine })].concat(runs(D, x, { font: F, size: 20, color: T.ink })) }); }
 
     var cover = [
       new D.Paragraph({ children: [logoRun(30)], spacing: { after: 1800 } }),
-      para((meta.proyecto || "Esclusa").toUpperCase() + (meta.cliente ? " · " + meta.cliente.toUpperCase() : ""), { size: 18, bold: true, color: T.acc, cs: 30, after: 160 }),
+      para((meta.proyecto || "Esclusa") + (meta.cliente ? " · " + meta.cliente : ""), { size: 22, bold: true, color: T.acc, after: 160 }),
       para(s.titulo, { size: 56, bold: true, after: 200 }),
       s.subtitulo ? para(s.subtitulo, { size: 28, color: T.mut, after: 600 }) : para("", { after: 600 }),
       table([], [["Preparado por", meta.autor || "Oficina de agentes de Esclusa"], ["Fecha", meta.fecha || hoy()], ["Versión", "v" + (meta.version || 1)], ["Estado", estado(s)]]),
@@ -452,10 +460,9 @@
       nota("Aviso", "Documento generado en la oficina de agentes de Esclusa. No contiene datos reales de clientes. Lo marcado como [POR CONFIRMAR] falta verificarlo.")
     ];
     var body = [];
-    if (s.resumen) { body.push(para("RESUMEN", { size: 17, bold: true, color: T.acc, cs: 30, after: 80 })); body.push(para(s.resumen, { size: 23, after: 240 })); }
-    s.secciones.forEach(function (sec, i) {
-      body.push(new D.Paragraph({ spacing: { before: 320, after: 0 }, keepNext: true, children: [new D.TextRun({ text: ("0" + (i + 1)).slice(-2), font: F, size: 17, bold: true, color: T.acc, characterSpacing: 30 })] }));
-      body.push(new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, keepNext: true, spacing: { before: 40, after: 140 }, children: [new D.TextRun({ text: sec.titulo, font: F, size: 32, bold: true, color: T.wine })] }));
+    if (s.resumen) { body.push(para("Resumen", { size: 22, bold: true, color: T.acc, after: 80 })); body.push(para(s.resumen, { size: 23, after: 240 })); }
+    s.secciones.forEach(function (sec) {
+      body.push(new D.Paragraph({ heading: D.HeadingLevel.HEADING_1, keepNext: true, spacing: { before: 360, after: 140 }, children: [new D.TextRun({ text: sec.titulo, font: F, size: 32, bold: true, color: T.wine })] }));
       sec.bloques.forEach(function (b) {
         if (b.tipo === "lista") b.items.forEach(function (it) { body.push(new D.Paragraph({ numbering: { reference: "vpunto", level: 0 }, spacing: { after: 80 }, children: runs(D, it, { font: F, size: 21, color: T.ink }) })); });
         else if (b.tipo === "tabla") { body.push(table(b.cabecera, b.filas)); body.push(para("", { after: 120 })); }
@@ -486,6 +493,7 @@
   async function build(kind, spec, meta, fmt) {
     meta = Object.assign({ fecha: hoy(), version: 1 }, meta || {}); meta.titulo = meta.titulo || spec.titulo;
     var s = norm(kind, JSON.parse(JSON.stringify(spec || {})));
+    try { await document.fonts.load("600 20px \"Instrument Sans\""); } catch (e) { /* sin la letra, el logotipo sale en Arial */ }
     if (kind === "pptx") return { blob: await buildPptx(s, meta), filename: fileName(kind, meta) };
     if (kind === "xlsx") return { blob: await buildXlsx(s, meta), filename: fileName(kind, meta) };
     if (kind === "docx") return { blob: await buildDocx(s, meta), filename: fileName(kind, meta) };
@@ -502,16 +510,17 @@
   }
 
   var CSS = '.ve-sl{position:relative;aspect-ratio:16/9;border:1px solid var(--hairline);border-radius:12px;overflow:hidden;background:#fff;color:#0C1416;container-type:inline-size;font-family:Arial,Helvetica,sans-serif;margin-bottom:12px}' +
-    '.ve-sl .in{position:absolute;inset:0;padding:5.5cqw 4.5cqw 6cqw}.ve-sl .ant{font-size:1.25cqw;font-weight:700;letter-spacing:.12em;color:#0A6B76;text-transform:uppercase}.ve-sl .tt{font-size:2.6cqw;font-weight:700;line-height:1.15;margin:.6cqw 0 2cqw}' +
+    '.ve-sl .in{position:absolute;inset:0;padding:5.5cqw 4.5cqw 6cqw}.ve-sl .ant{font-size:1.45cqw;font-weight:700;color:#0A6B76}.ve-sl .tt{font-size:2.6cqw;font-weight:700;line-height:1.15;margin:.6cqw 0 2cqw}' +
     '.ve-sl ul{margin:0;padding-left:2.2cqw;font-size:1.65cqw;line-height:1.45}.ve-sl li{margin-bottom:.8cqw}.ve-sl li::marker{color:#0A6B76}.ve-sl .ft{position:absolute;left:4.5cqw;right:4.5cqw;bottom:1.6cqw;border-top:1px solid #DDE3E4;padding-top:.8cqw;font-size:.9cqw;color:#56646A;display:flex;justify-content:space-between}' +
-    '.ve-sl.cov{background:#EDF2F3}.ve-sl.cov::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2.4cqw;background:#063A42}.ve-sl.cov .tt{font-size:3.6cqw;max-width:62%}.ve-sl.cov .in{padding-top:32cqh}.ve-sl.sec{background:#063A42;color:#fff}.ve-sl.sec .ant{color:#BFE3DF}.ve-sl.sec .in{padding-top:36cqh}.ve-sl.sec .tt{font-size:3.2cqw;max-width:68%}' +
-    '.ve-mo{position:absolute;right:7cqw;top:17%;height:62%;display:flex;gap:2cqw}.ve-mo i{display:block;width:4.6cqw;border-radius:2.3cqw}.ve-mo i:nth-child(1){height:100%;background:#063A42}.ve-mo i:nth-child(2){height:72%;align-self:flex-end;background:#0A6B76}.ve-mo i:nth-child(3){height:84%;align-self:center;background:#BFE3DF}.ve-sl.sec .ve-mo i{background:rgba(255,255,255,.25)!important}' +
+    '.ve-sl.cov{background:#EDF2F3}.ve-sl.cov .tt{font-size:3.6cqw;max-width:62%}.ve-sl.cov .in{padding-top:32cqh}.ve-sl.sec{background:#063A42;color:#fff}.ve-sl.sec .ant{color:#BFE3DF}.ve-sl.sec .in{padding-top:36cqh}.ve-sl.sec .tt{font-size:3.2cqw;max-width:68%}' +
+    '.ve-mo{position:absolute;right:5cqw;top:22%;width:27cqw;color:#0C1416}.ve-mo svg{display:block;width:100%}.ve-mo path{fill:none;stroke:#0A6B76;stroke-width:2.4;stroke-linecap:round}.ve-mo path+path{stroke:currentColor;stroke-opacity:.3}.ve-sl.sec .ve-mo{color:#EDF3F4}.ve-sl.sec .ve-mo path{stroke:#5ED3C8}.ve-sl.sec .ve-mo path+path{stroke:currentColor;stroke-opacity:.45}' +
     '.ve-two{display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw}.ve-two>div{background:#FAFCFC;border:1px solid #DDE3E4;border-radius:1cqw;padding:1.6cqw}.ve-two b{display:block;color:#063A42;font-size:1.6cqw;margin-bottom:.8cqw}.ve-two ul{font-size:1.35cqw}' +
     '.ve-fig{display:grid;gap:1.6cqw;grid-auto-flow:column;grid-auto-columns:1fr}.ve-fig>div{background:#FAFCFC;border:1px solid #DDE3E4;border-radius:1cqw;padding:2cqw 1.6cqw}.ve-fig b{display:block;font-size:4.2cqw;color:#0A6B76}.ve-fig span{font-size:1.3cqw;color:#56646A}' +
     '.ve-sl table{border-collapse:collapse;width:100%;font-size:1.2cqw}.ve-sl th{background:#063A42;color:#fff;text-align:left;padding:.6cqw}.ve-sl td{border-bottom:1px solid #DDE3E4;padding:.6cqw}' +
-    '.ve-doc{background:#fff;color:#0C1416;border:1px solid var(--hairline);border-radius:12px;padding:34px 40px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;max-width:820px}.ve-doc .ant{font-size:11px;font-weight:700;letter-spacing:.12em;color:#0A6B76;text-transform:uppercase;margin-top:22px}.ve-doc h1{font-size:28px;margin:6px 0 4px}.ve-doc h2{font-size:20px;color:#063A42;margin:2px 0 8px}.ve-doc .sub{color:#56646A;font-size:16px}.ve-doc table{border-collapse:collapse;width:100%;margin:8px 0 14px;font-size:13px}.ve-doc th{background:#063A42;color:#fff;text-align:left;padding:6px 8px}.ve-doc td{border-bottom:1px solid #DDE3E4;padding:6px 8px}.ve-doc .nt{background:#F4F7F7;border-radius:8px;padding:10px 12px;margin:10px 0}.ve-doc .nt b{color:#063A42;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-right:6px}.ve-doc li::marker{color:#0A6B76}.ve-doc .hd{display:flex;justify-content:space-between;color:#56646A;font-size:11px;border-bottom:1px solid #DDE3E4;padding-bottom:6px;margin-bottom:18px}' +
-    '.ve-xl .tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.ve-xl .tabs button{border:1px solid var(--hairline);background:var(--card);border-radius:8px 8px 0 0;padding:5px 10px;font-size:12.5px;cursor:pointer;color:var(--ink)}.ve-xl .tabs button[aria-selected=true]{background:#063A42;color:#fff;border-color:#063A42}.ve-xl .grid{overflow:auto;border:1px solid var(--hairline);border-radius:10px;background:#fff;max-height:460px}.ve-xl table{border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;color:#0C1416;min-width:100%}.ve-xl th{position:sticky;top:0;background:#063A42;color:#fff;text-align:left;padding:6px 8px;white-space:nowrap}.ve-xl td{border-bottom:1px solid #DDE3E4;border-right:1px solid #E6ECED;padding:5px 8px;vertical-align:top}.ve-xl td.n{text-align:right;font-variant-numeric:tabular-nums}.ve-xl td.in{background:#F4F7F7}.ve-xl tr.tot td{background:#BFE3DF;font-weight:700}.ve-xl .rn{background:#EDF2F3;color:#56646A;text-align:right;width:34px}' +
+    '.ve-doc{background:#fff;color:#0C1416;border:1px solid var(--hairline);border-radius:12px;padding:34px 40px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;max-width:820px}.ve-doc .ant{font-size:14px;font-weight:700;color:#0A6B76;margin-top:22px}.ve-doc h1{font-size:28px;margin:6px 0 4px}.ve-doc h2{font-size:20px;color:#063A42;margin:2px 0 8px}.ve-doc .sub{color:#56646A;font-size:16px}.ve-doc table{border-collapse:collapse;width:100%;margin:8px 0 14px;font-size:13px}.ve-doc th{background:#063A42;color:#fff;text-align:left;padding:6px 8px}.ve-doc td{border-bottom:1px solid #DDE3E4;padding:6px 8px}.ve-doc .nt{background:#E3F0F1;border-radius:8px;padding:10px 12px;margin:10px 0}.ve-doc .nt b{color:#063A42;margin-right:6px}.ve-doc li::marker{color:#0A6B76}.ve-doc .hd{display:flex;justify-content:space-between;color:#56646A;font-size:11px;border-bottom:1px solid #DDE3E4;padding-bottom:6px;margin-bottom:18px}' +
+    '.ve-xl .tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.ve-xl .tabs button{border:1px solid var(--hairline);background:var(--card);border-radius:8px 8px 0 0;padding:5px 10px;font-size:12.5px;cursor:pointer;color:var(--ink)}.ve-xl .tabs button[aria-selected=true]{background:#063A42;color:#fff;border-color:#063A42}.ve-xl .grid{overflow:auto;border:1px solid var(--hairline);border-radius:10px;background:#fff;max-height:460px}.ve-xl table{border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;color:#0C1416;min-width:100%}.ve-xl th{position:sticky;top:0;background:#063A42;color:#fff;text-align:left;padding:6px 8px;white-space:nowrap}.ve-xl td{border-bottom:1px solid #DDE3E4;border-right:1px solid #E6ECED;padding:5px 8px;vertical-align:top}.ve-xl td.n{text-align:right;font-variant-numeric:tabular-nums}.ve-xl td.in{background:#E3F0F1}.ve-xl tr.tot td{background:#BFE3DF;font-weight:700}.ve-xl .rn{background:#EDF2F3;color:#56646A;text-align:right;width:34px}' +
     '.ve-pr{overflow:auto;border:1px solid var(--hairline);border-radius:12px;background:#fff}.ve-pr svg{display:block;width:100%;height:auto;min-width:860px}';
+  var MOTIVO = '<div class="ve-mo"><svg viewBox="0 0 24 19" aria-hidden="true"><path d="' + ONDAS[0] + '"/><path d="' + ONDAS[1] + '"/></svg></div>';
   function injectCss() { if (document.getElementById("ve-css")) return; var st = document.createElement("style"); st.id = "ve-css"; st.textContent = CSS; document.head.appendChild(st); }
 
   function fmtCell(v, tipo) {
@@ -525,11 +534,11 @@
     injectCss(); meta = meta || {};
     var s = norm(kind, JSON.parse(JSON.stringify(spec || {}))), o = "";
     if (kind === "pptx") {
-      var ft = function (i) { return '<div class="ft"><span>esclusa · ' + esc(meta.proyecto || "oficina de agentes") + "</span><span>" + (i + 1) + "</span></div>"; };
+      var ft = function (i) { return '<div class="ft"><span>' + esc(meta.proyecto || "oficina de agentes") + "</span><span>" + (i + 1) + "</span></div>"; };
       var ul = function (l) { return l.length ? "<ul>" + l.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>" : ""; };
       s.slides.forEach(function (x, i) {
-        if (x.tipo === "portada") o += '<div class="ve-sl cov"><div class="in"><div class="ant">' + esc(x.antetitulo || meta.proyecto || "Esclusa") + '</div><div class="tt">' + esc(x.titulo || s.titulo) + '</div><div style="font-size:1.6cqw;color:#56646A;max-width:62%">' + esc(s.subtitulo) + '</div></div><div class="ve-mo"><i></i><i></i><i></i></div></div>';
-        else if (x.tipo === "seccion") o += '<div class="ve-sl sec"><div class="in"><div class="ant">' + esc(x.antetitulo) + '</div><div class="tt">' + esc(x.titulo) + '</div></div><div class="ve-mo"><i></i><i></i><i></i></div></div>';
+        if (x.tipo === "portada") o += '<div class="ve-sl cov"><div class="in"><div class="ant">' + esc(x.antetitulo || meta.proyecto || "Esclusa") + '</div><div class="tt">' + esc(x.titulo || s.titulo) + '</div><div style="font-size:1.6cqw;color:#56646A;max-width:62%">' + esc(s.subtitulo) + '</div></div>' + MOTIVO + '</div>';
+        else if (x.tipo === "seccion") o += '<div class="ve-sl sec"><div class="in"><div class="ant">' + esc(x.antetitulo) + '</div><div class="tt">' + esc(x.titulo) + '</div></div>' + MOTIVO + '</div>';
         else {
           var inner = '<div class="ant">' + esc(x.tipo === "cierre" ? (x.antetitulo || "Siguientes pasos") : x.antetitulo) + '</div><div class="tt">' + esc(x.titulo) + "</div>";
           if (x.tipo === "dos_columnas") inner += '<div class="ve-two"><div><b>' + esc(x.izquierda.titulo) + "</b>" + ul(x.izquierda.puntos) + "</div><div><b>" + esc(x.derecha.titulo) + "</b>" + ul(x.derecha.puntos) + "</div></div>";
@@ -545,7 +554,7 @@
       o = '<div class="ve-doc"><div class="hd"><span><b style="color:#063A42">esclusa</b></span><span>' + esc(meta.proyecto || s.titulo) + '</span></div><div class="ant" style="margin-top:0">' + esc(meta.proyecto || "Esclusa") + "</div><h1>" + esc(s.titulo) + "</h1>" + (s.subtitulo ? '<div class="sub">' + esc(s.subtitulo) + "</div>" : "");
       if (s.resumen) o += '<div class="ant">Resumen</div><p style="font-size:15.5px">' + esc(s.resumen) + "</p>";
       s.secciones.forEach(function (x, i) {
-        o += '<div class="ant">' + ("0" + (i + 1)).slice(-2) + "</div><h2>" + esc(x.titulo) + "</h2>";
+        o += "<h2>" + esc(x.titulo) + "</h2>";
         x.bloques.forEach(function (b) {
           if (b.tipo === "lista") o += "<ul>" + b.items.map(function (it) { return "<li>" + esc(it).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>") + "</li>"; }).join("") + "</ul>";
           else if (b.tipo === "tabla") o += "<table>" + (b.cabecera.length ? "<tr>" + b.cabecera.map(function (c) { return "<th>" + esc(c) + "</th>"; }).join("") + "</tr>" : "") + b.filas.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</table>";

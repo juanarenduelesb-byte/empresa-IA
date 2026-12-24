@@ -30,9 +30,9 @@ async function pintaPresupuestos() {
   if (!esGestion()) return muestra("agenda");
   if (estado.presAbierto) return pintaPresupuesto(estado.presAbierto);
   estado.subPres ||= "lista";
-  const barra = h("div", { class: "pestanas", role: "tablist", "aria-label": "Presupuestos, tarifas o mis datos" }, [["lista", "Presupuestos"], ["seguimiento", "Seguimiento"], ["como", "Cómo van"], ["tarifas", "Tarifas"], ["datos", "Mis datos"]].map(([clave, texto]) =>
+  const barra = h("div", { class: "pestanas", role: "tablist", "aria-label": "Presupuestos, tarifas o mis datos" }, [["lista", "Presupuestos"], ...(tieneModulo("gestion") ? [["facturas", "Facturas"], ["gastos", "Gastos"], ["cuentas", "Cobros y pagos"]] : []), ["seguimiento", "Seguimiento"], ["como", "Cómo van"], ["tarifas", "Tarifas"], ["datos", "Mis datos"]].map(([clave, texto]) =>
     h("button", { type: "button", role: "tab", class: estado.subPres === clave ? "activa" : "", "aria-selected": String(estado.subPres === clave), onclick: () => { estado.subPres = clave; pintaPresupuestos().catch((e) => avisa(e.message, true)); } }, texto)));
-  return { lista: pintaListaPres, seguimiento: pintaSeguimiento, como: pintaComoVan, tarifas: pintaTarifas, datos: pintaMisDatos }[estado.subPres](barra);
+  return { lista: pintaListaPres, facturas: pintaFacturasGestion, gastos: pintaGastosGestion, cuentas: pintaCuentasGestion, seguimiento: pintaSeguimiento, como: pintaComoVan, tarifas: pintaTarifas, datos: pintaMisDatos }[estado.subPres](barra);
 }
 
 function abrePresupuesto(id) { estado.presAbierto = id; if (document.getElementById("dialogo").open) cierraDialogo(); muestra("presupuestos"); }
@@ -187,7 +187,8 @@ function dialogoTarifaPropia(p, r, alGuardar) {
 
 // ---------- un presupuesto ----------
 async function pintaPresupuesto(id) {
-  const [v, t] = await Promise.all([api("GET", `/api/presupuestos/${id}`), api("GET", "/api/partidas")]);
+  const [v, t, facturas] = await Promise.all([api("GET", `/api/presupuestos/${id}`), api("GET", "/api/partidas"), tieneModulo("gestion") ? api("GET", `/api/facturas-gestion?pres_id=${id}`) : null]);
+  estado.facturasPres = facturas;  // GT1: solo en Gestión
   dibujaPresupuesto(v, t.partidas);
 }
 
@@ -257,7 +258,7 @@ function dibujaPresupuesto(v, tarifas) {
   pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("button", { type: "button", class: "enlace", onclick: () => { estado.presAbierto = null; muestra("presupuestos"); } }, "← Presupuestos"),
     h("h1", {}, v.titulo), h("p", { class: "tenue" }, `${v.numero || "Borrador sin número"} · `, h("button", { type: "button", class: "enlace", onclick: () => abreFicha(v.cliente_id) }, v.cliente.nombre), v.lugar ? ` · ${v.lugar} ` : " ", pastillaPres(v.estado, v.estado_texto))), acciones),
   v.sin_presentar ? h("p", { class: "alerta" }, "Has cambiado cosas que el cliente todavía no ha visto. Preséntalo otra vez para que valgan.") : null,
-  h("div", { class: "hoy" }, h("div", { class: "columna-hoy" }, lineas, falta, versiones, contactos), h("aside", {}, cuentas, opciones)));
+  h("div", { class: "hoy" }, h("div", { class: "columna-hoy" }, lineas, falta, versiones, estado.facturasPres ? bloqueFacturasPres(v, estado.facturasPres) : null, contactos), h("aside", {}, cuentas, opciones)));
 }
 
 function buscadorTarifas(v, tarifas, repinta) {
@@ -571,6 +572,7 @@ function pintaHoyPres(r) {
   const copias = r.copias && r.copias.aviso ? h("section", { class: "tarjeta" }, h("h2", {}, "Copia de seguridad"), h("p", { class: "tenue" }, r.copias.ultima ? `La última es de ${haceCuanto(r.copias.dias)}.` : "Todavía no hay ninguna."), esDireccion() ? h("button", { type: "button", class: "enlace", onclick: () => { estado.pestanaGestion = "copias"; muestra("gestion"); } }, "Hacer una copia ahora") : null) : null;
   pinta(cabecera, h("div", { class: "kpis" }, kpi("Esperan respuesta", String(p.esperan), euros(p.esperan_cent), ve("seguimiento")), kpi("Toca recordar", String(p.recordar.length), p.recordar.length ? "El mensaje ya está escrito" : "Al día", ve("seguimiento")),
     kpi("Caducan en 7 días", String(p.caducan.length), p.caducan.length ? euros(p.caducan.reduce((s, x) => s + x.total_cent, 0)) : "Ninguno", ve("seguimiento"), p.caducan.length > 0), kpi("Aceptado en 30 días", euros(aceptadosCent), plural(p.aceptados.length, "presupuesto", "presupuestos"), ve("como"))),
+  r.gestion ? tarjetasHoyGestion(r.gestion) : null,
   h("div", { class: "hoy" }, h("div", { class: "columna-hoy" }, recordar, agenda), h("aside", {}, aceptados, caducados, borradores, copias)));
 }
 

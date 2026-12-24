@@ -1,5 +1,7 @@
 # Acuerdo de confidencialidad (mutuo) · BORRADOR PARA ABOGADO
 
+> **Nota del 23/12/2026 (D-059):** la marca es Esclusa. Donde pone «Varios», el nombre provisional de noviembre, se refiere a la misma empresa. El texto no se ha cambiado; la razón social sigue pendiente (M-003).
+
 > No firmar ni enviar. Se firma antes de la primera sesión del diagnóstico (puerta G0–G1), cuando el cliente empieza a contar cómo trabaja.
 
 **Entre** [VARIOS] y [CLIENTE] («las Partes»; cada una, «Parte Reveladora» cuando da información y «Parte Receptora» cuando la recibe).

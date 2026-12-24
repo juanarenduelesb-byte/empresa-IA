@@ -14,7 +14,7 @@ estado: "draft"
 
 ## Cómo se usan
 1. **Antes de imprimirla**, mira en la lista de terminado ([centros](../../../servicios/clinicas-y-centros/TERMINADO.md), [oficios](../../../servicios/oficios/TERMINADO.md)) que lo que dice la hoja sigue siendo verdad. Si una línea ha pasado a ✔, se puede subir a «qué hace»; si no, se queda en «todavía no».
-2. **Cambia `[MARCA]`** por el nombre cuando lo haya (M-002) y el contacto por el del socio que hace la visita. Hasta entonces, la hoja sale sin logo.
+2. **Pon el contacto** del socio que hace la visita. La marca es Esclusa (D-059). El símbolo está en [docs/40](../../../docs/40-esclusa-y-empresa-ia.md).
 3. **Rellena «Lo que nos contaste»** a mano con su frase literal de la conversación ([guion de 30 minutos](../primera-conversacion/guion-30-minutos.md)). Si no hay frase, la hoja no se entrega: es que no ha habido conversación.
 4. **El precio** está **[POR CONFIRMAR]** hasta que Álvaro lo fije en `negocio/finanzas/precios/`. No se escribe a mano ninguna cifra, tampoco la del competidor.
 

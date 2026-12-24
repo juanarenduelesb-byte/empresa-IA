@@ -1,4 +1,4 @@
-// Centros de mando por departamento, dentro de Proyectos (D-063). Solo enseña datos reales de la base de la oficina.
+// Centros de mando por departamento, dentro de Proyectos (D-064). Solo enseña datos reales de la base de la oficina.
 // Comercial tiene además Redes (calendario de piezas), YouTube y Estadísticas. El modelo es el centro de control de Banderín.
 (function () {
 "use strict";
@@ -69,7 +69,7 @@ window.Centros = function (X) {
     X.openFull('', draw); draw(); X.setNav('bProj');
   }
   var pedir = function (ph) { return '<form class="ce-p" id="ceForm"><input id="ceTxt" type="text" autocomplete="off" placeholder="' + esc(ph) + '" aria-label="Encargo"><button class="btn p" type="submit">Encargar</button></form>' };
-  var filaT = function (t) { return '<button type="button" data-t="' + t.id + '">' + X.cara(t.agent || 'ceo', 36) + '<span class="x1"><b>' + esc(X.clipT(t.title || t.text, 120)) + '</b><small>' + esc(t.agent ? X.firma(X.ag(t.agent)) : 'El CEO lo está leyendo') + '</small></span><span class="x2">' + (t.status === 'hecha' ? esc(X.dia(t.done || t.created)) : X.pill(t.status)) + '</span></button>' };
+  var filaT = function (t) { return '<button type="button" data-t="' + esc(t.id) + '">' + X.cara(t.agent || 'ceo', 36) + '<span class="x1"><b>' + esc(X.clipT(t.title || t.text, 120)) + '</b><small>' + esc(t.agent ? X.firma(X.ag(t.agent)) : 'El CEO lo está leyendo') + '</small></span><span class="x2">' + (t.status === 'hecha' ? esc(X.dia(t.done || t.created)) : X.pill(t.status)) + '</span></button>' };
   var recientes = function (T) { return T.filter(function (t) { return t.status === 'hecha' }).sort(function (a, b) { return String(b.done || b.created).localeCompare(String(a.done || a.created)) }) };
 
   function vInicio(d) {
@@ -85,16 +85,16 @@ window.Centros = function (X) {
     var T = tareas(d.id), g = function (n, re) { var L = T.filter(function (t) { return re.test(t.status) }).sort(function (a, b) { return String(b.done || b.created).localeCompare(String(a.done || a.created)) }); return L.length ? sec(n + ' <small>' + L.length + '</small>', '', '<div class="fil">' + L.map(filaT).join('') + '</div>') : '' };
     var P = X.projList().filter(function (p) { return Object.values(S.tasks).some(function (t) { var a = t.agent && X.ag(t.agent); return t.project === p.id && a && a.dep === d.id }) });
     return pedir('Encarga algo a ' + d.n + '…') + (T.length ? g('Te esperan', /^(aprob|preg)$/) + g('En marcha', /^(cola|marcha|revision|maqueta)$/) + g('Con fecha', /^prog$/) + g('Hecho', /^hecha$/) : vacio('Este departamento todavía no ha hecho nada.', 'Escribe arriba lo que necesitas y se pone con ello.')) +
-      (P.length ? sec('Proyectos en los que trabaja', '', '<div class="fil">' + P.map(function (p) { return '<button type="button" data-pj="' + p.id + '"><span class="x1"><b>' + esc(p.name) + '</b><small>' + esc(X.clipT(p.objective, 110)) + '</small></span></button>' }).join('') + '</div>') : '');
+      (P.length ? sec('Proyectos en los que trabaja', '', '<div class="fil">' + P.map(function (p) { return '<button type="button" data-pj="' + esc(p.id) + '"><span class="x1"><b>' + esc(p.name) + '</b><small>' + esc(X.clipT(p.objective, 110)) + '</small></span></button>' }).join('') + '</div>') : '');
   }
   function vEquipo(d) {
     return sec(X.plural(agentes(d.id).length, 'agente', 'agentes'), 'Pulsa en alguien para hablar con él o encargarle algo.', '<div class="ce-eq">' + agentes(d.id).map(function (a) { var t = X.curTask(a.id), h = recientes(tareas(d.id)).filter(function (x) { return x.agent === a.id });
-      return '<button type="button" data-ag="' + a.id + '">' + X.retrato(a) + '<span><b>' + esc(a.p || a.n) + '</b><small>' + esc(X.puesto(a)) + '</small><em>' + (t ? esc(t.label) : h[0] ? 'Lo último: ' + esc(X.clipT(h[0].title, 50)) : 'Libre') + '</em></span></button>' }).join('') + '</div>');
+      return '<button type="button" data-ag="' + esc(a.id) + '">' + X.retrato(a) + '<span><b>' + esc(a.p || a.n) + '</b><small>' + esc(X.puesto(a)) + '</small><em>' + (t ? esc(t.label) : h[0] ? 'Lo último: ' + esc(X.clipT(h[0].title, 50)) : 'Libre') + '</em></span></button>' }).join('') + '</div>');
   }
   function ficheros(d) {
     var F = [];
-    X.series().forEach(function (v) { var a = X.ag(v.agent); if (a && a.dep === d.id) F.push({ n: v.title, t: X.tipoDv(v), f: v.created, a: 'data-dv="' + v.id + '"' }) });
-    tareas(d.id).forEach(function (t) { if (t.status === 'hecha' && t.result && !t.deliv) F.push({ n: t.title, t: 'Texto', f: t.done || t.created, a: 'data-t="' + t.id + '"' }) });
+    X.series().forEach(function (v) { var a = X.ag(v.agent); if (a && a.dep === d.id) F.push({ n: v.title, t: X.tipoDv(v), f: v.created, a: 'data-dv=\"' + esc(v.id) + '"' }) });
+    tareas(d.id).forEach(function (t) { if (t.status === 'hecha' && t.result && !t.deliv) F.push({ n: t.title, t: 'Texto', f: t.done || t.created, a: 'data-t=\"' + esc(t.id) + '"' }) });
     if (d.id === 'com') list('piezas').forEach(function (p) { if (url(p.video) || url(p.portada)) F.push({ n: p.titulo, t: p.formato || 'Pieza', f: p.fecha, a: 'data-pz="' + esc(p.id) + '"' }) });
     list('archivo').forEach(function (x) { if ((x.dep || 'com') === d.id && url(x.url)) F.push({ n: x.nombre, t: x.tipo || 'Documento', f: x.fecha, u: url(x.url) }) });
     return F.sort(function (a, b) { return String(b.f).localeCompare(String(a.f)) });

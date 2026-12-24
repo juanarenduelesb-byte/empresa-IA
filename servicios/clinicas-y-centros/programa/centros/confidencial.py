@@ -19,9 +19,13 @@ gestores de contraseñas y el cifrado de discos: una clave de datos por persona,
 - **Lectura**: la función de leer solo devuelve las notas de la persona que pregunta, descifradas con su
   propia clave. Las de otros profesionales se cuentan («hay 2 notas de otros profesionales»), sin contenido.
 
+Límite que hay que decir al centro: quien da los PIN es dirección. Si dirección cambia el PIN de una profesional y
+entra como ella, abre sus notas (repaso del 24/12/2026). La protección es frente a recepción, frente a otros
+profesionales, frente a la pantalla de dirección y frente a quien se lleve la base, no frente a eso.
+
 Hipótesis y límite (apuntado en TERMINADO y en el README): quien tenga a la vez la base y el archivo de la
 clave del centro del ordenador (`centro-clave.txt`) podría descifrar las notas con un programa propio. Para
-cerrarlo hace falta envolver también con algo que solo sepa el profesional (su PIN o una frase), con una
+cerrar los dos hace falta envolver también con algo que solo sepa el profesional (su PIN o una frase), con una
 forma de recuperarla si la olvida; queda para el instalador, junto con la base cifrada (D-042).
 """
 
@@ -73,6 +77,15 @@ def _clave_de(conn: sqlite3.Connection, persona_id: int, crear: bool) -> bytes |
     return clave
 
 
+def reenvolver(envuelta: str, persona_id: int, vieja: bytes, nueva: bytes) -> str:
+    """La misma clave de notas, envuelta con la clave de otro ordenador (`cambio_clave.py`). No toca las notas."""
+    try:
+        clave = cifrado.descifrar(bytes.fromhex(envuelta), _clave_envoltorio(vieja, persona_id))
+    except ValueError:
+        raise DatoNoValido("La clave de las notas guardada está dañada.") from None
+    return cifrado.cifrar(clave, _clave_envoltorio(nueva, persona_id)).hex()
+
+
 def _asociado(cliente_id: int, persona_id: int, momento: str) -> bytes:
     return _MAGIA + f"|{cliente_id}|{persona_id}|{momento}".encode()
 
@@ -118,6 +131,8 @@ def escribir(conn: sqlite3.Connection, cliente_id: int, persona_id: int, texto: 
             raise NoEncontrado("No tienes ninguna nota con ese número.")  # no se dice si existe de otro
         if otra["cliente_id"] != cliente_id:
             raise DatoNoValido("La nota que corriges es de otro paciente.")
+        if conn.execute("SELECT 1 FROM nota_confidencial WHERE corrige_id = ?", (corrige_id,)).fetchone():
+            raise DatoNoValido("Esa nota ya está corregida: corrige la última.")
     cuando = (momento or datetime.now()).isoformat(timespec="seconds")
     clave = _clave_de(conn, persona_id, crear=True)
     return conn.execute(

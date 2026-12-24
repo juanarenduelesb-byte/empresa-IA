@@ -43,7 +43,7 @@
   --ancho:75rem;--borde-control:color-mix(in srgb,var(--texto) 50%,var(--superficie));--margen:1.25rem;--col:1.5rem;
   --entre-secciones:5rem;
   --curva:cubic-bezier(.22,1,.36,1);
-  --r-etq:6px;--r-boton:10px;--r-tarjeta:16px;--r-exp:20px;
+  --r-etq:6px;--r-boton:999px;--r-tarjeta:16px;--r-exp:20px;
 }
 @media (min-width:820px){:root{--margen:2rem;--entre-secciones:6rem}}
 @media (min-width:1200px){:root{--margen:3rem;--entre-secciones:8rem}}
@@ -477,3 +477,20 @@ html:not(.js) .sectores-paneles{display:grid;gap:1rem}
 @media print{.cabecera,.pie .tema{display:none}body{background:#fff}}
 .roles{margin:0}
 .nota-roles{margin-top:1rem;font:400 .75rem/1.4 var(--mono);color:var(--apagado)}
+
+/* ---------- Páginas de programa (ES6) ---------- */
+.familia li a{display:block;margin-block:-.625rem;padding-block:.625rem;font-weight:500;text-decoration-line:underline;text-decoration-color:var(--linea);text-decoration-thickness:1px;text-underline-offset:4px;transition:color 150ms var(--curva)}
+@media (hover:hover) and (pointer:fine){.familia li a:hover{color:var(--acento);text-decoration-color:currentColor}}
+.seccion-captura{padding-top:0}
+.captura img{width:100%;height:auto;border:1px solid var(--linea);border-radius:22px;background:var(--superficie)}
+.captura figcaption{margin-top:.875rem;font-size:var(--t-peq);color:var(--secundario)}
+.dos-listas{display:grid;gap:3rem}
+.lista-simple{list-style:none;padding:0;margin-top:1.5rem;border-top:1px solid var(--linea)}
+.lista-simple li{padding-block:.875rem;border-bottom:1px solid var(--linea);max-width:none}
+@media (min-width:820px){.dos-listas{grid-template-columns:7fr 5fr;column-gap:calc(2*var(--col))}}
+/* Las otras dos partes de Esclusa, separadas de las páginas de servicios */
+.nav .fuera{border-inline-start:1px solid var(--linea);padding-inline-start:1.75rem}
+@media (max-width:1023.98px){.nav .fuera{border-inline-start:0;padding-inline-start:0}}
+@media (min-width:1024px) and (max-width:1239.98px){.cabecera .marco{gap:1rem}.nav,.nav ul{gap:.9rem}.nav .fuera{padding-inline-start:1rem}.nav .boton{padding:0 12px}}
+.nav a{white-space:nowrap}
+.campo input,.campo select,.campo textarea{border-radius:14px}

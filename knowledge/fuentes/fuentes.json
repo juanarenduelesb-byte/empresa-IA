@@ -4,7 +4,7 @@
   {
    "id": "INT-GUIA",
    "titulo": "Guía de Arranque v1.4 (diseño cerrado)",
-   "organismo": "Varios",
+   "organismo": "Esclusa",
    "url": "docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado.md",
    "tipo": "interno",
    "jurisdiccion": "—",
@@ -17,7 +17,7 @@
   {
    "id": "INT-ATLAS",
    "titulo": "Atlas Evolución v1.1 · modelo operativo, procesos y despliegue",
-   "organismo": "Varios",
+   "organismo": "Esclusa",
    "url": "docs/fuentes/Atlas_Evolucion_v1.1_Modelo_Operativo_Procesos_y_Despliegue.md",
    "tipo": "interno",
    "jurisdiccion": "—",
@@ -30,7 +30,7 @@
   {
    "id": "INT-MARCO",
    "titulo": "Marco integral legal, ciberseguridad e IA (España/UE) 16/11/2026",
-   "organismo": "Varios",
+   "organismo": "Esclusa",
    "url": "docs/fuentes/Marco_Integral_Legal_Ciberseguridad_IA_Espana_UE_2026-11-16.md",
    "tipo": "interno",
    "jurisdiccion": "ES/UE",
@@ -43,7 +43,7 @@
   {
    "id": "INT-DEC",
    "titulo": "Registro de decisiones",
-   "organismo": "Varios",
+   "organismo": "Esclusa",
    "url": "DECISIONS.md",
    "tipo": "interno",
    "jurisdiccion": "—",
@@ -824,7 +824,7 @@
    "autoridad": "alta",
    "vigencia": "vigente",
    "estado": "validated",
-   "nota": "Requisitos para ser empresa emergente y sus ventajas fiscales; requiere acreditación de ENISA. Comprobar si Varios encaja antes de contar con ellas."
+   "nota": "Requisitos para ser empresa emergente y sus ventajas fiscales; requiere acreditación de ENISA. Comprobar si Esclusa encaja antes de contar con ellas."
   },
   {
    "id": "ENISA-2026",
@@ -850,7 +850,7 @@
    "autoridad": "alta",
    "vigencia": "historico",
    "estado": "validated",
-   "nota": "Subvención para empresas de base tecnológica; 20,38 M€ en 2026. La de 2026 está cerrada: vigilar la de 2027. Exige tecnología propia: valorar si Varios encaja."
+   "nota": "Subvención para empresas de base tecnológica; 20,38 M€ en 2026. La de 2026 está cerrada: vigilar la de 2027. Exige tecnología propia: valorar si Esclusa encaja."
   },
   {
    "id": "W3C-WCAG22",
@@ -876,7 +876,7 @@
    "autoridad": "alta",
    "vigencia": "vigente",
    "estado": "validated",
-   "nota": "Obligaciones desde el 28/06/2025 para productos y servicios nuevos (comercio electrónico, banca en línea, entre otros); hasta el 28/06/2030 para los ya existentes. Afecta a clientes, y a Varios si su producto entra en esos servicios: revisar con Legal."
+   "nota": "Obligaciones desde el 28/06/2025 para productos y servicios nuevos (comercio electrónico, banca en línea, entre otros); hasta el 28/06/2030 para los ya existentes. Afecta a clientes, y a Esclusa si su producto entra en esos servicios: revisar con Legal."
   },
   {
    "id": "NNG-HEURISTICAS",
@@ -1569,7 +1569,7 @@
    "autoridad": "alta",
    "vigencia": "vigente",
    "estado": "draft",
-   "nota": "Política interna, la primera de su tipo en el sector público según la nota de prensa de la AEPD (27/11/2025). Estructura: casos de uso, riesgos, gobernanza (responsable de la organización, responsables funcionales, de seguridad y de IA), políticas por tema y procedimientos. En soluciones externas, «la prohibición expresa de introducir información personal, confidencial o no publicada»; resultados «revisados y contrastados por personal competente». Leída la primera mitad del PDF literalmente. Base de la política de uso de IA de Varios (P19).",
+   "nota": "Política interna, la primera de su tipo en el sector público según la nota de prensa de la AEPD (27/11/2025). Estructura: casos de uso, riesgos, gobernanza (responsable de la organización, responsables funcionales, de seguridad y de IA), políticas por tema y procedimientos. En soluciones externas, «la prohibición expresa de introducir información personal, confidencial o no publicada»; resultados «revisados y contrastados por personal competente». Leída la primera mitad del PDF literalmente. Base de la política de uso de IA de Esclusa (P19).",
    "consultada": "2026-11-27"
   },
   {
@@ -1625,7 +1625,7 @@
    "autoridad": "media",
    "vigencia": "vigente",
    "estado": "draft",
-   "nota": "Cuatro valores con el formato «X over Y» y «while there is value in the items on the right, we value the items on the left more». Forma del manifiesto de Varios (I1).",
+   "nota": "Cuatro valores con el formato «X over Y» y «while there is value in the items on the right, we value the items on the left more». Forma del manifiesto de Esclusa (I1).",
    "consultada": "2026-11-27"
   },
   {
@@ -1683,6 +1683,20 @@
    "estado": "draft",
    "consultada": "2026-11-28",
    "nota": "§4.1: el verificador, «with a minimum length of 43 characters and a maximum length of 128 characters». §4.2: «code_challenge = BASE64URL-ENCODE(SHA256(ASCII(code_verifier)))»; «If the client is capable of using \"S256\", it MUST use \"S256\"». §4.6: el servidor comprueba que «BASE64URL-ENCODE(SHA256(ASCII(code_verifier))) == code_challenge»; si no, error invalid_grant. Base del proveedor simulado y de la entrada de la oficina (S3b)."
+  },
+  {
+   "id": "RFC-6749-OAUTH",
+   "titulo": "RFC 6749: The OAuth 2.0 Authorization Framework",
+   "organismo": "IETF (D. Hardt)",
+   "url": "https://www.rfc-editor.org/rfc/rfc6749.txt",
+   "tipo": "estandar-voluntario",
+   "jurisdiccion": "Internacional",
+   "version": "consultado 24/12/2026",
+   "autoridad": "alta",
+   "vigencia": "vigente",
+   "estado": "draft",
+   "consultada": "2026-12-24",
+   "nota": "§4.1.2: «A maximum authorization code lifetime of 10 minutes is RECOMMENDED. The client MUST NOT use the authorization code more than once.» Si se usa dos veces, «the authorization server MUST deny the request». Base de S3b."
   },
   {
    "id": "RFC-9700-OAUTH-BCP",
@@ -1867,6 +1881,62 @@
    "consultada": "2026-11-27"
   },
   {
+   "id": "DOCKER-IMAGEN",
+   "titulo": "Docker: Building best practices (USER)",
+   "organismo": "Docker (documentación oficial)",
+   "url": "https://docs.docker.com/build/building/best-practices/",
+   "tipo": "documentacion-producto",
+   "jurisdiccion": "—",
+   "version": "consultado 24/12/2026",
+   "autoridad": "media",
+   "vigencia": "vigente",
+   "estado": "draft",
+   "consultada": "2026-12-24",
+   "nota": "«If a service can run without privileges, use USER to change to a non-root user.»; «Consider an explicit UID/GID.»; useradd con --no-log-init. Base del usuario sin privilegios del Dockerfile."
+  },
+  {
+   "id": "GITHUB-TOKENS",
+   "titulo": "About authentication to GitHub (prefijos de los tokens)",
+   "organismo": "GitHub Docs",
+   "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-authentication-to-github",
+   "tipo": "documentacion-producto",
+   "jurisdiccion": "—",
+   "version": "consultado 24/12/2026",
+   "autoridad": "media",
+   "vigencia": "vigente",
+   "estado": "draft",
+   "consultada": "2026-12-24",
+   "nota": "Prefijos: ghp_, github_pat_, gho_, ghu_, ghs_ y ghr_. Los ghs_ nuevos tienen la forma ghs_APPID_JWT y ya no miden siempre 40 caracteres; no da la longitud de los demás. Base del detector de secretos de tools/check_repo.py. Leída una copia guardada del 28/10/2026."
+  },
+  {
+   "id": "GITLEAKS-JWT",
+   "titulo": "gitleaks: regla «jwt» de config/gitleaks.toml",
+   "organismo": "gitleaks (código abierto)",
+   "url": "https://raw.githubusercontent.com/gitleaks/gitleaks/master/config/gitleaks.toml",
+   "tipo": "documentacion-producto",
+   "jurisdiccion": "—",
+   "version": "copia del 15/11/2026",
+   "autoridad": "media",
+   "vigencia": "vigente",
+   "estado": "draft",
+   "consultada": "2026-12-24",
+   "nota": "Dos partes que empiezan por «ey», de 17 caracteres o más, y la firma, de 10 o más. Aquí la firma es obligatoria. Base del detector de secretos de tools/check_repo.py."
+  },
+  {
+   "id": "CLAUDE-ERRORES",
+   "titulo": "Claude API: Errors",
+   "organismo": "Anthropic (documentación oficial)",
+   "url": "https://platform.claude.com/docs/en/api/errors",
+   "tipo": "documentacion-producto",
+   "jurisdiccion": "—",
+   "version": "consultado 24/12/2026",
+   "autoridad": "media",
+   "vigencia": "vigente",
+   "estado": "draft",
+   "consultada": "2026-12-24",
+   "nota": "400, 401, 402, 403, 404, 409, 413, 429, 500, 504 y 529 (sobrecarga). Reintentar: «408, 409, 429, and 500 and above», y «Without the SDK, follow x-should-retry and retry-after in your own code and use backoff and a retry limit.» Un 429 por tope de gasto no trae retry-after y sigue fallando. Base de modelos/adaptador.py. Las páginas Messages y Rate limits no se han podido leer."
+  },
+  {
    "id": "DOCKER-PUERTOS",
    "titulo": "Docker: Port publishing and mapping",
    "organismo": "Docker (documentación oficial)",
@@ -1905,7 +1975,7 @@
    "autoridad": "baja",
    "vigencia": "vigente",
    "estado": "draft",
-   "nota": "Neuroevolución clásica: evoluciona a la vez pesos y topología de una red neuronal. No aplica a Varios, que no entrena redes; se cita en D-030 para explicar por qué se evoluciona el texto y no el modelo.",
+   "nota": "Neuroevolución clásica: evoluciona a la vez pesos y topología de una red neuronal. No aplica a Esclusa, que no entrena redes; se cita en D-030 para explicar por qué se evoluciona el texto y no el modelo.",
    "consultada": "2026-11-27"
   },
   {

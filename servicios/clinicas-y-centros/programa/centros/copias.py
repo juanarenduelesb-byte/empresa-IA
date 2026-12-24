@@ -41,8 +41,8 @@ import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import cifrado, db
-from .errores import DatoNoValido, NoEncontrado
+from . import cambio_clave, cifrado, db
+from .errores import DatoNoValido, ErrorCentro, NoEncontrado
 
 MOTIVOS = {
     "noche": "Copia de cada noche",
@@ -96,6 +96,8 @@ def comprobar_carpeta(carpeta: str) -> Path:
     texto = (carpeta or "").strip()
     if not texto:
         raise DatoNoValido("Escribe la carpeta donde guardar las copias.")
+    if any(ord(c) < 32 for c in texto):
+        raise DatoNoValido("La ruta lleva un carácter que no se ve: vuelve a escribirla.")
     ruta = Path(texto).expanduser()
     if not ruta.is_absolute():
         raise DatoNoValido("Escribe la ruta completa de la carpeta (por ejemplo, la de Google Drive).")
@@ -217,23 +219,25 @@ def _apunta(carpeta: Path, texto: str, ahora: datetime) -> None:
         f.write(f"{ahora.strftime('%d/%m/%Y %H:%M:%S')} · {texto}\n")
 
 
-def _devuelve_archivos(origen: Path, destino: Path, clave: bytes | None) -> int:
-    """Al restaurar: trae de la carpeta de copias los archivos de fichas que falten (descifrando los cifrados)."""
+def _devuelve_archivos(origen: Path, destino: Path, clave: bytes | None) -> list[str]:
+    """Al restaurar: trae de la carpeta de copias los archivos de fichas que falten (descifrando los cifrados).
+    Devuelve los que no se han podido traer porque están cifrados con otra clave."""
     if not Path(origen).is_dir():
-        return 0
-    traidos = 0
+        return []
+    sin_traer = set()
     for f in Path(origen).glob("*/*"):
         if not f.is_file() or f.name.startswith((".", "tmp")):
             continue
         cifrado_ = f.suffix == ".cifrado"
-        d = Path(destino) / f.parent.name / (f.stem if cifrado_ else f.name)
+        d = Path(destino) / f.parent.name / (f.name.split(".")[0] if cifrado_ else f.name)
         if d.exists():
             continue
         try:
             datos = cifrado.descifrar(f.read_bytes(), clave) if cifrado_ and clave else None
         except DatoNoValido:
-            continue  # de otra clave: no se trae
+            datos = None  # de otra clave: no se trae
         if cifrado_ and datos is None:
+            sin_traer.add(d)
             continue
         d.parent.mkdir(parents=True, exist_ok=True)
         temporal = d.with_name(f".{d.name}.tmp")
@@ -242,13 +246,25 @@ def _devuelve_archivos(origen: Path, destino: Path, clave: bytes | None) -> int:
         else:
             shutil.copyfile(f, temporal)
         os.replace(temporal, d)
-        traidos += 1
-    return traidos
+    return sorted(d.name for d in sin_traer if not d.exists())  # puede haber otra copia suya que sí se abre
+
+
+def _es_mia(archivo: Path, clave: bytes | None) -> bool:
+    """La copia está cifrada con esta clave (lo dice su cabecera). Sin cifrar, no se sabe de quién es: cuenta como
+    mía."""
+    if not archivo.name.endswith((".cifrada", ".cifrado")):
+        return True
+    if clave is None:
+        return False
+    cabecera = cifrado.MAGIA + cifrado.huella(clave)
+    with open(archivo, "rb") as f:
+        return f.read(len(cabecera)) == cabecera
 
 
 def _copia_archivos(origen: Path | None, destino: Path, clave: bytes | None = None) -> int:
     """Copia los archivos de las fichas que falten en `destino` (van por huella: nunca se pisan). Con `clave`,
-    cada uno va cifrado como `huella.cifrado`."""
+    cada uno va cifrado como `huella.cifrado`; si ese ya está con otra clave (la del ordenador anterior, o la de otro
+    centro que usa la misma carpeta), va al lado como `huella.clave.cifrado`: sin eso, la foto no se podía recuperar."""
     if not origen or not Path(origen).is_dir():
         return 0
     nuevos = 0
@@ -256,6 +272,8 @@ def _copia_archivos(origen: Path | None, destino: Path, clave: bytes | None = No
         if not f.is_file() or f.name.startswith("tmp"):
             continue
         d = destino / f.parent.name / (f"{f.name}.cifrado" if clave else f.name)
+        if clave and d.exists() and not _es_mia(d, clave):
+            d = d.with_name(f"{f.name}.{cifrado.huella(clave).hex()}.cifrado")
         if not d.exists():
             d.parent.mkdir(parents=True, exist_ok=True)
             temporal = d.with_name(f".{d.name}.tmp")
@@ -315,7 +333,7 @@ def hacer(conn: sqlite3.Connection, carpeta: Path, motivo: str, ahora: datetime 
                      f" {datos['citas']} citas){f'; {fotos} archivos de fichas nuevos' if fotos else ''}"
                      f"{f' · {quien}' if quien else ''}", ahora)
     if dias:
-        podar(carpeta, dias, ahora)
+        podar(carpeta, dias, ahora, clave)
     return {"nombre": nombre, "momento": ahora.isoformat(timespec="seconds"), "motivo": motivo,
             "tamano": tamano, "archivos_nuevos": fotos, "cifrada": bool(clave), **datos}
 
@@ -340,11 +358,19 @@ def listar(carpeta: Path | None) -> list[dict]:
     return copias
 
 
-def podar(carpeta: Path, dias: int, ahora: datetime | None = None) -> list[str]:
-    """Borra las copias de más de `dias` días, salvo las `SIEMPRE_SE_GUARDAN` más recientes."""
+def _propias(conn: sqlite3.Connection) -> list[dict]:
+    """Las copias de este centro: en la misma carpeta puede haber las de otro, y no cuentan como suyas."""
+    carpeta, base = carpeta_de(conn), ruta_de(conn)
+    clave = cifrado.clave_de_base(base, crear=False) if base else cifrado.clave_de(conn)
+    return [c for c in listar(carpeta) if _es_mia(Path(carpeta) / c["nombre"], clave)]
+
+
+def podar(carpeta: Path, dias: int, ahora: datetime | None = None, clave: bytes | None = None) -> list[str]:
+    """Borra las copias de más de `dias` días, salvo las `SIEMPRE_SE_GUARDAN` más recientes. Las que están cifradas con
+    otra clave son de otro centro o de antes de cambiar de ordenador: ni se borran ni cuentan."""
     limite = ((ahora or datetime.now()) - timedelta(days=dias)).isoformat(timespec="seconds")
     borradas = []
-    for c in listar(carpeta)[SIEMPRE_SE_GUARDAN:]:
+    for c in [x for x in listar(carpeta) if _es_mia(Path(carpeta) / x["nombre"], clave)][SIEMPRE_SE_GUARDAN:]:
         if c["momento"] < limite:
             (Path(carpeta) / c["nombre"]).unlink(missing_ok=True)
             borradas.append(c["nombre"])
@@ -354,8 +380,7 @@ def podar(carpeta: Path, dias: int, ahora: datetime | None = None) -> list[str]:
 def resumen(conn: sqlite3.Connection, ahora: datetime | None = None) -> dict:
     """Para «Hoy» y Gestión: cuándo fue la última copia y si hay que avisar (ninguna o de hace más de 2 días)."""
     ahora = ahora or datetime.now()
-    carpeta = carpeta_de(conn)
-    copias = listar(carpeta)
+    copias = _propias(conn)
     ultima = copias[0] if copias else None
     dias = (ahora.date() - datetime.fromisoformat(ultima["momento"]).date()).days if ultima else None
     return {"ultima": ultima["momento"] if ultima else None, "dias": dias,
@@ -366,7 +391,7 @@ def toca_copia_nocturna(conn: sqlite3.Connection, ahora: datetime | None = None)
     """Cada noche desde la hora fijada (21:00) si no hay copia de esa noche; y en cualquier momento si la última
     copia tiene más de un día (el ordenador estuvo apagado por la noche)."""
     ahora = ahora or datetime.now()
-    copias = listar(carpeta_de(conn))
+    copias = _propias(conn)
     if not copias:
         return True
     if ahora - datetime.fromisoformat(copias[0]["momento"]) > timedelta(hours=24):
@@ -425,25 +450,48 @@ def restaurar(conn: sqlite3.Connection, nombre: str, carpeta_archivos: Path | No
         datos = comprobar(plana)
         ahora = ahora or datetime.now()
         ajustes = config(conn)  # dónde y cuánto se guarda es de este ordenador, no de los datos: no vuelve atrás
-        previa = hacer(conn, carpeta, "antes-de-restaurar", ahora, carpeta_archivos, quien, clave=clave_centro)
-        origen = sqlite3.connect(f"file:{plana}?mode=ro", uri=True)
+        # La copia se pone al día con esta versión en un sitio aparte: si no se puede, la base de ahora no se toca.
+        al_dia = sqlite3.connect(":memory:", isolation_level=None)
+        al_dia.row_factory = sqlite3.Row
         try:
-            origen.backup(conn)
+            origen = sqlite3.connect(f"file:{plana}?mode=ro", uri=True)
+            try:
+                origen.backup(al_dia)
+            finally:
+                origen.close()
+            try:
+                db.migrar(al_dia)
+            except (sqlite3.Error, ErrorCentro) as e:
+                raise DatoNoValido("Esa copia no se puede poner al día con esta versión del programa. No se ha tocado"
+                                   " nada: prueba con otra copia.") from e
+            # Lo cifrado dentro de la base (viajeros, notas de psicología) pasa a la clave de este ordenador.
+            secretos = (cambio_clave.pasar(al_dia, clave, clave_centro) if clave and clave_centro
+                        else {"pasados": 0, "sin_abrir": 0})
+            previa = hacer(conn, carpeta, "antes-de-restaurar", ahora, carpeta_archivos, quien, clave=clave_centro)
+            al_dia.backup(conn)
         finally:
-            origen.close()
+            al_dia.close()
     finally:
         if abierta:
             abierta.__exit__()
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA recursive_triggers = ON")
     if ruta_de(conn):
         conn.execute("PRAGMA journal_mode = WAL")  # como la abre `db.abrir`
-    db.migrar(conn)
     conn.execute("UPDATE copia_config SET carpeta = ?, dias = ?, hora = ? WHERE id = 1",
                  (ajustes["carpeta"], ajustes["dias"], ajustes["hora"]))
     # Fotos y documentos que la base restaurada nombra y no estén en la carpeta de fichas (disco nuevo).
-    if carpeta_archivos:
-        _devuelve_archivos(carpeta / "archivos", Path(carpeta_archivos), clave or clave_centro)
+    sin_traer = _devuelve_archivos(carpeta / "archivos", Path(carpeta_archivos),
+                                   clave or clave_centro) if carpeta_archivos else []
     _apunta(carpeta, f"Restaurada {nombre}; antes se guardó {previa['nombre']}{f' · {quien}' if quien else ''}",
             ahora)
+    avisos = []
+    if sin_traer:
+        avisos.append(f"Hay {len(sin_traer)} fotos o documentos cifrados con otra clave: no se han podido traer.")
+    if secretos["sin_abrir"]:
+        avisos.append(f"Hay {secretos['sin_abrir']} datos protegidos (documentos de viajeros o notas confidenciales)"
+                      " de un ordenador anterior que no se abren con esta clave.")
+    if not avisos and not cifrada:
+        avisos.append(AVISO_SIN_CIFRAR)
     return {"restaurada": nombre, "previa": previa["nombre"], "cifrada": cifrada,
-            "aviso": None if cifrada else AVISO_SIN_CIFRAR, **datos}
+            "archivos_sin_traer": len(sin_traer), "secretos": secretos, "aviso": " ".join(avisos) or None, **datos}

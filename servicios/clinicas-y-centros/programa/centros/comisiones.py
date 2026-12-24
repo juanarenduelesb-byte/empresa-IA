@@ -62,6 +62,15 @@ def calcular(conn: sqlite3.Connection, desde: str, hasta: str, persona_id: int |
     return sorted(por_persona.values(), key=lambda r: r["persona"])
 
 
+def sin_persona(conn: sqlite3.Connection, desde: str, hasta: str) -> int:
+    """Céntimos de servicios y bonos cobrados sin decir quién los hizo o los vendió: no dan comisión a nadie."""
+    d, h = _fechas(desde, hasta)
+    return conn.execute(
+        "SELECT COALESCE(SUM(l.total_cent), 0) FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
+        " WHERE t.anulado = 0 AND l.persona_id IS NULL AND l.tipo != 'producto'"
+        " AND substr(t.fecha, 1, 10) BETWEEN ? AND ?", (d.isoformat(), h.isoformat())).fetchone()[0]
+
+
 def detalle(conn: sqlite3.Connection, desde: str, hasta: str, persona_id: int) -> list[dict]:
     """Líneas que dan comisión a una persona en el periodo, para revisarlas o entregarlas con la liquidación.
 

@@ -46,7 +46,7 @@ from varios.procesos.capacidades import (
 from varios.procesos.definiciones import DefinicionNoValida, cambio_desde_el_plan, cargar_definicion
 from varios.procesos.reintentos import ErrorClasificado
 
-from .modelos import EventoAuditoria, PermisoCapacidad, Plan, UsoHerramienta
+from .modelos import PermisoCapacidad, Plan, UsoHerramienta
 from .repositorio import ESTADOS_CON_TAREAS, PREFIJO_PLAN, NoEncontrado, Repositorio
 from .sesion import sesion_de_cliente
 
@@ -133,7 +133,7 @@ class Puerta:
                 return self._anotar(tarea, capacidad, cap, limpios, "pendiente",
                                     "En pausa: necesita la aprobación de una persona con estos parámetros exactos",
                                     aprobacion_id=nueva.id, huella=huella)
-            if aprobacion.usada_en is not None or self._hubo_intento(aprobacion.id):  # una sola vez por aprobación
+            if aprobacion.usada_en is not None or self.repo.hubo_intento(aprobacion.id):  # una sola vez por aprobación
                 previo = self.repo.sesion.scalar(
                     select(UsoHerramienta).where(UsoHerramienta.cliente_id == self.repo.cliente_id,
                                                  UsoHerramienta.aprobacion_id == aprobacion.id,
@@ -165,11 +165,6 @@ class Puerta:
                                 aprobacion_id=aprobacion.id if aprobacion else None, huella=huella)
         return self._anotar(tarea, capacidad, cap, limpios, "ok", "Hecho", salida=salida,
                             aprobacion_id=aprobacion.id if aprobacion else None, huella=huella)
-
-    def _hubo_intento(self, aprobacion_id: uuid.UUID) -> bool:
-        return self.repo.sesion.scalar(select(EventoAuditoria.id).where(
-            EventoAuditoria.cliente_id == self.repo.cliente_id, EventoAuditoria.accion == "herramienta_intento",
-            EventoAuditoria.objeto == f"intento:{aprobacion_id}").limit(1)) is not None
 
     def _anotar_intento(self, aprobacion_id: uuid.UUID, tarea, capacidad: str) -> None:
         """Escribe y confirma, en otra transacción del mismo cliente, que se va a llamar con esta aprobación. Solo toca

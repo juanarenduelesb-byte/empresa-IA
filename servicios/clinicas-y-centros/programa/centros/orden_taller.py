@@ -175,7 +175,7 @@ def puede_entregarse(conn: sqlite3.Connection, orden_id: int, dia=None) -> tuple
 
 def componer_entrega(o: dict, coche: dict, cliente: str, deposito: dict, acredita: str, identificacion: str | None,
                      recoge: str, autorizado: bool, sin_reparar: bool, trabajos: list[dict], entregado_en: str,
-                     quien: str, taller: dict) -> str:
+                     quien: str, taller: dict, recepcion_firmada: bool = True) -> str:
     tipo = "presupuesto firmado" if deposito["tipo"] == "presupuesto" else "resguardo de depósito"
     texto = [
         f"{taller['nombre']}" + (f" · NIF {taller['nif']}" if taller.get("nif") else ""),
@@ -192,8 +192,9 @@ def componer_entrega(o: dict, coche: dict, cliente: str, deposito: dict, acredit
         texto.append(f"Quien lo recoge no tiene el resguardo y se identifica así: {identificacion} (art. 14.7.3).")
     texto.append("")
     if sin_reparar:
-        texto.append("Se devuelve sin reparar: el cliente no aceptó el presupuesto. Sale como entró, según la "
-                     "recepción firmada (art. 14.4).")
+        texto.append("Se devuelve sin reparar: el cliente no aceptó el presupuesto. Sale como entró"
+                     + (", según la recepción firmada (art. 14.4)." if recepcion_firmada
+                        else " (art. 14.4). La recepción no se firmó."))
     else:
         hechos = [pt._linea_texto(t) for t in trabajos] or ["- Según la renuncia firmada."]
         texto += ["Trabajos hechos (los aceptados):", *hechos]
@@ -236,7 +237,9 @@ def entregar(conn: sqlite3.Connection, orden_id: int, persona_id: int, recoge_no
         taller = dict(conn.execute("SELECT nombre, nif FROM centro").fetchone())
         cuando = momento.isoformat(timespec="seconds")
         doc = componer_entrega(dict(o), coche, cliente, dep, acredita, identificacion, recoge, bool(autorizado), sin,
-                               trabajos, cuando, pt._persona(conn, persona_id), taller)
+                               trabajos, cuando, pt._persona(conn, persona_id), taller, conn.execute(
+                                   "SELECT 1 FROM recepcion WHERE orden_id = ? AND firmado_en IS NOT NULL",
+                                   (orden_id,)).fetchone() is not None)
         conn.execute(
             "INSERT INTO orden_entrega (orden_id, sin_reparar, acredita, deposito_numero, identificacion,"
             " recoge_nombre, recoge_autorizado, documento, documento_sha256, firma_png, firma_sha256, entregado_en,"

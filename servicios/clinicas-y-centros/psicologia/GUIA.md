@@ -14,7 +14,7 @@ Abre http://127.0.0.1:8765/ y entra como Marta Ruiz (psicóloga, PIN 4826), Iren
 2. **Detalle de una cita online:** «Entrar a la videollamada» abre la sala de quien atiende; el WhatsApp de la cita lleva el enlace. Si la profesional no lo ha puesto (Irene Calvo), la cita lo avisa y ella misma lo pone con «Poner mi enlace»; dirección, en Gestión › Equipo.
 3. **Ficha › Historia y notas** (solo profesionales y dirección):
    - **Valoración**: la historia clínica común, por versiones.
-   - **Mis notas de sesión** 🔒: cifradas; solo las lee quien las escribe. Dirección y recepción no las ven, tampoco al exportar.
+   - **Mis notas de sesión** 🔒: cifradas; el programa solo se las enseña a quien las escribe. Dirección y recepción no las ven en su pantalla, tampoco al exportar. **Límite:** se abren con el PIN de la profesional, y los PIN los pone dirección: si se lo cambia y entra como ella, las lee. Si te cambian el PIN sin pedirlo, pregúntalo.
    - **Tareas para casa**: elige una plantilla del centro (registro de pensamientos, actividades agradables…) o escríbela para este paciente, «Ver e imprimir» (hoja A4 con hueco para escribir) y «Mandar por WhatsApp» (abre el mensaje listo; nada se envía solo).
    - **Consentimientos**: firmar en la tablet. Con un menor, «Tratamiento psicológico de menores»: firman los dos progenitores o, si firma uno, se escribe por qué no firma el otro.
 4. **Avisos › Recordatorio:** el de una sesión online lleva el enlace de la videollamada.

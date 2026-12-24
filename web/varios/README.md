@@ -4,10 +4,9 @@ Web nueva de la empresa: HTML, CSS y JavaScript estáticos, sin librerías. Se h
 
 - [MARCA.md](MARCA.md): referencias, dirección, tipografía, colores con su contraste, retícula, movimiento y reglas de texto (W1).
 - [MAPA.md](MAPA.md): páginas, menú, pie y el texto de cada sección, con su fuente (W1).
-- `muestra-marca.html`: la marca en claro y oscuro en una sola página, para verla antes de construir. Se abre directamente en el navegador.
 - `index.html` y `metodo.html`: portada completa y «Cómo trabajamos» (W2).
 - `servicios.html`, `sectores.html`, `seguridad.html`, `nosotros.html`, `contacto.html`, `programas.html`, `aviso-legal.html`, `privacidad.html`, `cookies.html` y `404.html`: el resto del mapa (W3). El formulario de contacto comprueba los campos y no envía nada: sin JavaScript el botón está desactivado y con JavaScript solo dice que esta versión no envía. Las tres páginas legales llevan la franja de borrador y «Pendiente» en cada dato que depende de la forma jurídica.
-- `css/sitio.css`: el sistema de diseño (colores claro y oscuro, escala, retícula, componentes y movimiento). `js/sitio.js`: nombre de la marca, selector de modo, menú en móvil, entradas al hacer scroll, el expediente (en la portada al cargar; en Sectores, al llegar a cada uno), las pestañas y el formulario. `img/favicon.svg`: las tres marcas.
+- `css/sitio.css`: el sistema de diseño (colores claro y oscuro, escala, retícula, componentes y movimiento). `js/sitio.js`: nombre de la marca, selector de modo, menú en móvil, entradas al hacer scroll, el expediente (en la portada al cargar; en Sectores, al llegar a cada uno), las pestañas y el formulario. `img/favicon.svg`: las dos ondas.
 - `comprobar_contraste.py`: comprueba que los colores de la paleta pasan el nivel AA (`python3 web/varios/comprobar_contraste.py`).
 
 ## Móvil, accesibilidad y rendimiento (W4)
@@ -36,7 +35,15 @@ Web nueva de la empresa: HTML, CSS y JavaScript estáticos, sin librerías. Se h
 
 Servida desde `fuentes/`, sin cargar nada de fuera: **Instrument Sans** (variable), de `@fontsource-variable/instrument-sans` 5.3.1, con licencia SIL Open Font License 1.1 ([OFL-instrument-sans.txt](fuentes/OFL-instrument-sans.txt)).
 
+## Una página por programa (ES6, 24/12)
+
+`python3 web/varios/generar_programas.py` escribe `programa-<nombre>.html` para los trece programas construidos y pone sus enlaces en `programas.html`. Los textos están en ese archivo: en «hace» solo entra lo que TERMINADO da por hecho, y lo que falta se dice al lado. La cabecera y el pie salen de `programas.html`. Las fotos (`img/programas/`) son de cada demo con el diseño del 24/12. `muestra-marca.html`, que enseñaba la marca anterior, se ha borrado (está en el historial).
+
+Todas las rutas son relativas: la carpeta funciona igual en la raíz que dentro de `/servicios/`.
+
 ## Antes de publicar
+
+**Lee [PUBLICAR.md](PUBLICAR.md): en esclusa.eu ya hay una sección Servicios.**
 
 La marca es Esclusa (D-059), pero falta decidir dónde se publica y quién es el titular; el aviso legal depende de la forma jurídica (M-003) y los textos los aprueban los socios. Los ejemplos llevan datos inventados y lo dicen.
 

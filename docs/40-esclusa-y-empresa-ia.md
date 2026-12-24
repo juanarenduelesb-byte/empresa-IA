@@ -11,7 +11,8 @@ Decisión: [D-059](../DECISIONS.md) (23/12/2026). Este documento dice qué es ca
 | **Esclusa** | La marca | Todos | esclusa.eu |
 | **esclusa.eu** | Web personal y para aprender: guías, cursos, noticias y proyectos. Sigue igual | Público | Repositorio `esclusa.eu` |
 | **La oficina de Esclusa** (empresa-IA por dentro) | Los servicios, los programas, el proceso de referencia y los agentes | Los socios | Este repositorio |
-| **Web de servicios** | La parte de servicios, lista para enseñarse: servicios, programas, oficina de agentes, método y seguridad. Sin publicar | Los socios | `web/varios/` |
+| **Web de servicios** | Otra versión de la parte de servicios, hecha aquí: método, servicios, trece programas, oficina de agentes y seguridad. Sin publicar | Los socios | `web/varios/` |
+| **Sección Servicios de esclusa.eu** | La que ya está publicada, con contraseña, desde el 23/12: nueve programas con su demo en el navegador y trabajos a medida | Los socios | Repositorio `esclusa.eu` |
 
 **Qué conecta los dos repositorios:** la marca y el diseño. Las reglas de cada uno mandan en el suyo: lo que se decide sobre la web pública se apunta en `docs/decisiones.md` de `esclusa.eu`, y lo del negocio, en `DECISIONS.md` de aquí. No comparten datos, claves ni código.
 
@@ -39,18 +40,60 @@ Los valores salen del código de esclusa.eu (`web/src/esclusa-web-maestro.html`,
 
 ## Qué está alineado
 
-| Pieza | Estado a 23/12/2026 |
+| Pieza | Estado a 24/12/2026 |
 |---|---|
 | Panel de control | Hecho |
 | Web para clientes (`web/varios/`) | Hecho: nombre, colores, letra y símbolo. Los textos legales siguen siendo un borrador |
 | Mapa interno (`site/`) | Hecho en el repositorio |
 | Oficina de agentes (`oficina/`) y sus Word, PowerPoint y Excel | Hecho en el repositorio |
 | CLAUDE.md, README e instrucciones | Hecho |
-| Programas de gestión, resto de documentos, plantillas y diagnóstico en PDF | Pendiente: línea «esclusa» de [docs/21](21-trabajo-nocturno.md) |
-| Instrucciones de los agentes | Dicen «Varios». Cambiarlas crea versiones nuevas que hay que examinar: se estudia antes de tocarlas |
+| Programas de gestión y maquetas de Hostelería | Hecho el 24/12 (ES2), en claro y oscuro, con el contraste medido |
+| Documentos vivos | Hecho el 24/12 (ES1). Los registros, informes, decisiones y documentos fechados se quedan como se escribieron |
+| Plantillas de la oficina e impresos de los programas | Hecho el 24/12 (ES3). Los archivos de Word, PowerPoint y Excel usan Arial porque se abren en otros ordenadores |
+| Diagnóstico en PDF del panel | Pendiente: no está en este repositorio |
+| Instrucciones de los agentes | Dicen «Varios». Estudiado el 24/12 (ES4); propuesta más abajo, sin tocar nada |
+
+## Instrucciones de los agentes: qué dicen y cómo cambiarlas (ES4, 24/12/2026)
+
+**Estado:** estudio y propuesta. No se ha tocado ninguna ficha, habilidad ni versión.
+
+### Qué hay (contado en el repositorio)
+
+| Dónde | En `main` | En la rama `fase-1-mejoras` |
+|---|---|---|
+| Fichas: campos que forman la versión (`CAMPOS` de `src/varios/agentes/versiones.py`) | 37 menciones en 12 puestos | 146 en 20 puestos; las que más, `fnz` (43), `leg` (25), `ase` (13) y `prop` (12) |
+| Habilidades (`tools/org_data/habilidades.py`) | 8 menciones en 8 habilidades | 8 |
+| Regla común («con la voz de Varios», `REGLAS_OFICINA`) | 1, para todos | 1 |
+| Texto fijo de la oficina (`oficina/index.html`) | Dice «Esclusa» en todo menos en un título: «CONTEXTO DE VARIOS» | Sin mirar: se actualiza al fusionar `main` |
+
+### Qué pasa hoy
+
+- **Un agente recibe los dos nombres en el mismo mensaje:** la oficina le dice que trabaja en Esclusa y su ficha, que en Varios. Puede escribir «Varios» en un borrador para un cliente. Es un riesgo razonado; no se ha medido.
+- **Cambiar una letra de una ficha crea otra versión.** La huella es del texto entero, así que la nota y las aprobaciones de la versión en servicio no valen para la nueva. En la rama hay 28 versiones activas y examinadas, y 17 de ellas dicen «Varios».
+- **Hueco encontrado:** la huella solo guarda el **nombre** de las habilidades, no su texto, y tampoco cubre la regla común. Se puede cambiar lo que recibe un agente sin que lo note el control de versiones. Afecta a cualquier cambio, no solo a la marca.
+
+### Opciones
+
+| Opción | Qué se hace | Exámenes que hay que repetir | Pega |
+|---|---|---|---|
+| **A. Una aclaración común** | La oficina añade a todos: «La empresa se llama Esclusa. Donde tu ficha dice Varios, es Esclusa; escribe siempre Esclusa». Se corrige el título «CONTEXTO DE VARIOS» | Ninguno por norma: las fichas no cambian. Conviene probarlo con tres puestos | Las fichas siguen diciendo Varios por dentro |
+| **B. Con el siguiente cambio** | Cada ficha pasa a Esclusa la próxima vez que se cambie por otro motivo y se examine | Ninguno de más | Tarda, y algunas quizá no se toquen nunca |
+| **C. Todas de golpe** | Se cambian los 20 puestos y se examinan de nuevo | Los 20 | Mucho gasto para comprobar un nombre |
+| **D. Heredar la nota** | El código acepta que una versión igual salvo esa palabra conserve la nota | Ninguno | Abre una excepción en la regla que da valor al examen (D-030, D-036). **No la recomiendo** |
+
+### Propuesta
+
+**A ahora y B después**, en este orden:
+
+1. Esperar a que acabe la prueba de control (W9 a W11). Cambiar el mensaje a mitad haría que las salidas con y sin ficha no se pudieran comparar.
+2. Poner la aclaración en la oficina y probarla con `prop`, `leg` y `comj`, que son los que escriben para fuera: tres encargos inventados cada uno, y ninguna salida puede decir «Varios» como nombre.
+3. Desde entonces, una versión nueva no se acepta si dice «Varios» como nombre. Es una prueba de código, no un examen.
+4. Aparte, meter en la huella el texto de las habilidades y de la regla común. Es una decisión propia, porque daría versión nueva a todos los puestos: conviene hacerla coincidir con el próximo examen general.
+
+**Lo que decide Juan:** si vale A y B, y cuándo se cierra el hueco de las habilidades.
 
 ## Lo que tienen que decidir los socios
 
 1. **De quién es la marca.** El dominio y las páginas legales de esclusa.eu están a nombre de Juan. Si el negocio de los dos se llama Esclusa, conviene escribirlo antes del primer contrato: titular, uso y qué pasa si uno se va (preguntas de [02-acuerdo-de-socios-puntos](../governance/socios/02-acuerdo-de-socios-puntos.md)).
-2. **Cuándo se publica la web de servicios.** Propuesta: en `esclusa.eu/servicios/`, con su entrada en el menú, sin tocar aprender ni proyectos. Antes hace falta que un socio diga que sí, quitar de esclusa.eu la frase «no se ofrecen servicios» y revisar el aviso legal, la privacidad y el formulario, que hoy es un borrador.
+2. **Una web de servicios o dos.** Desde el 23/12 esclusa.eu ya tiene la suya en `/servicios/`, con contraseña. La de `web/varios/` se pensó para esa misma dirección. Propuesta: quedarse con la publicada, que tiene demos de verdad, y llevarle de aquí lo que le falta. La comparación y la lista de lo que falta para abrirla están en [web/varios/PUBLICAR.md](../web/varios/PUBLICAR.md).
 3. **Si la marca está libre.** Buscar «Esclusa» en la OEPM y la EUIPO antes de registrar o de facturar con ese nombre.

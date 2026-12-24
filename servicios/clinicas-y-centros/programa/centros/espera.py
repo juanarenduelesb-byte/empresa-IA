@@ -125,7 +125,9 @@ def candidatos(conn: sqlite3.Connection, inicio: str, persona_id: int, sala_id: 
             continue
         ini, fin = agenda.a_texto(inicio_dt), agenda.a_texto(fin_dt)
         if servicio["necesita_sala"]:
-            otras = [s["id"] for s in conn.execute("SELECT id FROM sala WHERE activa = 1 ORDER BY id")]
+            # Como al dar la cita: la cirugía, en el quirófano; lo demás, fuera de él.
+            otras = [s["id"] for s in conn.execute("SELECT id FROM sala WHERE activa = 1 AND quirofano = ? ORDER BY id",
+                                                   (servicio["quirofano"],))]
             salas = ([sala_id] if sala_id in otras else []) + [s for s in otras if s != sala_id]
         else:
             salas = [None]

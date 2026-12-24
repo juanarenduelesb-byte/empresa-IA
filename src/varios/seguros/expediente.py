@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from dataclasses import asdict
 from datetime import UTC, date, datetime
 
 from pydantic import ValidationError
@@ -26,18 +27,43 @@ from sqlalchemy import func, select, text
 
 from varios.db import modelos
 from varios.db.puerta import huella_parametros
-from varios.db.repositorio import ESTADOS_CON_TAREAS, NoEncontrado, Repositorio
-from varios.procesos.reglas import AprobacionInvalida, MensajeNoValido, TransicionInvalida, exigir_motivo
+from varios.db.repositorio import ESTADOS_CERRADOS, ESTADOS_CON_TAREAS, NoEncontrado, Repositorio
+from varios.procesos.reglas import (
+    AprobacionInvalida,
+    MensajeNoValido,
+    TransicionInvalida,
+    comprobar_aprobador,
+    exigir_motivo,
+    exigir_motivo_decision,
+)
 from varios.procesos.reintentos import ErrorClasificado
 
 from .apertura import Poliza, Resultado, evaluar
+from .cartas import CON_CARTA, Carta, redactar
 from .extraccion import CAMPOS, HAY_INCOHERENCIAS, Extraido, a_hechos
 
 # Si el mensaje no lo dice, una persona lo confirma: según lo que sea, cambia lo que se hace. Propuesta de Q4, por
 # validar con tramitadores. La causa, porque una extraordinaria va por el Consorcio y no como un parte corriente.
 CRITICOS = ("remitente", "danos_personales", "vulnerable_o_fallecimiento", "reclamacion_judicial_o_atestado",
             "movimiento_dinero", "otras_polizas", "pide_persona", "queja", "causa")
+
+
+def sin_confirmar(valores: dict, r: Resultado) -> list[str]:
+    """Lo que falta por confirmar. Cuándo lo supo el asegurado solo cuenta si de eso depende el aviso de plazo (Q9)."""
+    faltan = [c for c in CRITICOS if valores[c] is None]
+    if "EX-01" in r.excepciones and valores["fecha_conocimiento"] is None:
+        faltan.append("fecha_conocimiento")
+    return faltan
+
+
+def _reclama(v: dict) -> bool:
+    return bool(v["queja"] or v["reclamacion_judicial_o_atestado"])
+
+
 MOTIVO_NO_GUARDADO = "Hay daños personales: el motivo que escribió la persona no se guarda (D-024)"
+A_MANO = "persona/a mano"  # en `extraccion.modelo`: no lo leyó ningún modelo
+MOTIVO_SIN_CONSTAR = "No consta si hay daños personales: el motivo que escribió la persona no se guarda (D-024)"
+MOTIVO_A_MANO = "El modelo no consiguió leerlo: lo lee una persona"
 MOTIVO_SALUD = "Daños personales: no se guardan datos de salud (D-024)"
 
 
@@ -81,7 +107,7 @@ class Expediente:
         r = self._evaluar(x.valores, self._recibido_el(x))
         p = modelos.Propuesta(cliente_id=self.repo.cliente_id, solicitud_id=solicitud_id, extraccion_id=x.id,
                               resultado=r.model_dump(mode="json"),
-                              por_confirmar=[c for c in CRITICOS if x.valores[c] is None])
+                              por_confirmar=sin_confirmar(x.valores, r))
         self.repo.sesion.add(p)
         self.repo.sesion.flush()
         self.repo.registrar("propuesta", f"propuesta:{p.id}", None, r.accion, "Reglas fijas sobre los hechos extraídos",
@@ -90,9 +116,45 @@ class Expediente:
             self.repo.borrar_contenido(x.documento_id, MOTIVO_SALUD)
         return p
 
+    # --- lo que el modelo no pudo leer ----------------------------------------------------------
+    def leer_a_mano(self, solicitud_id: uuid.UUID, motivo: str) -> modelos.Extraccion:
+        """Repaso del 24/12: si el modelo no conseguía leer un mensaje, solo se podía cancelar y no llegaba al libro.
+        Una persona se hace cargo: se guarda una lectura con **todo** en blanco, a su nombre, y las reglas y la revisión
+        siguen como siempre. Lo que cambia el camino hay que confirmarlo, así que nada se da por supuesto.
+
+        El motivo se pide y no se guarda: quien lo escribe acaba de leer un mensaje del que aún no consta si hay
+        heridos, y la auditoría no se puede borrar (D-024). Quién y cuándo sí quedan."""
+        repo = self.repo
+        if not repo.quien.persona:
+            raise AprobacionInvalida("Solo una persona se hace cargo de leer el mensaje")
+        exigir_motivo(motivo, "Leerlo a mano necesita motivo")
+        sol = repo.solicitud(solicitud_id, bloquear=True)
+        t, docs = repo.tarea_del_paso(sol.id, "extraer"), repo.mensajes(sol.id)
+        if sol.estado not in ("ESCALADO", *ESTADOS_CON_TAREAS) or t.estado != "blocked" or repo.extracciones(sol.id) \
+                or len(docs) != 1 or docs[0].estado != "aceptado":
+            raise TransicionInvalida("Este mensaje no está parado porque el modelo no lo pudiera leer")
+        if sol.estado == "ESCALADO":
+            repo.mover_solicitud(sol.id, "PLANIFICADO", MOTIVO_A_MANO)
+        repo.mover_tarea(t.id, "running", MOTIVO_A_MANO)
+        x = repo.guardar_extraccion(docs[0], t.id, dict.fromkeys(CAMPOS), list(CAMPOS), [], A_MANO)
+        repo.mover_tarea(t.id, "succeeded", "Lo lee una persona")
+        return x
+
     # --- paso `revisar`, de una persona -------------------------------------------------------
+    def se_puede_rehacer(self, sol: modelos.Solicitud) -> bool:
+        """Q9: el encargo se rehízo (RETRABAJO o REABIERTO) después de revisarlo, o alguien dio la revisión por hecha
+        sin hacerla, y no se ha llamado a la aseguradora. Con el parte abierto, o sin saber si se abrió, no se vuelve a
+        revisar: podría abrirse otro."""
+        if sol.estado not in ESTADOS_CON_TAREAS or self.propuesta(sol.id) is None or \
+                self.repo.tarea_del_paso(sol.id, "revisar").estado != "succeeded":
+            return False
+        r = self.revision(sol.id)
+        vale = r is not None and r.decision != "devuelta" and r.version == sol.version
+        return not vale and not self.repo.apertura_intentada(sol.id)
+
     def revisar(self, solicitud_id: uuid.UUID, decision: str, motivo: str,
                 correcciones: dict | None = None) -> modelos.Revision:
+        """Si se vuelve a revisar tras rehacerlo, se parte de lo que quedó en la revisión anterior."""
         repo, correcciones = self.repo, dict(correcciones or {})
         if not repo.quien.persona:
             raise AprobacionInvalida("Solo una persona revisa los hechos de un siniestro")
@@ -101,22 +163,31 @@ class Expediente:
         exigir_motivo(motivo, "La revisión necesita motivo")
         sol = repo.solicitud(solicitud_id, bloquear=True)  # dos tramitadores a la vez: uno detrás de otro
         t = repo.tarea_del_paso(sol.id, "revisar")
-        p = self.propuesta(sol.id)
+        p, previa = self.propuesta(sol.id), self.revision(sol.id)
+        if self.se_puede_rehacer(sol):
+            repo.rehacer_desde(t.id, "Se vuelve a revisar: el encargo se rehízo")
         if sol.estado not in ESTADOS_CON_TAREAS or t.estado not in ("queued", "running") or p is None or \
                 not repo.anteriores_hechos(t):
             raise TransicionInvalida("Este siniestro no está esperando una revisión")
         x = repo.extracciones(sol.id)[-1]
-        valores, cambios = self._corregir(x.valores, correcciones)
-        if decision == "corregida" and not cambios:
+        base = previa.valores if previa is not None else x.valores
+        valores, cambios = self._corregir(x.valores, base, correcciones)
+        if decision == "corregida" and valores == base:
             raise TransicionInvalida("No hay ninguna corrección: si todo está bien, acéptala")
         if decision != "corregida" and correcciones:
             raise TransicionInvalida("Las correcciones van con la decisión «corregida»")
-        faltan = [c for c in CRITICOS if valores[c] is None]
+        if valores["danos_personales"] and valores["poliza_numero"] is not None and \
+                valores["poliza_numero"] not in {p.numero for p in repo.polizas()}:
+            # Como al extraer (Q8): con heridos, el único texto que se guarda es un número de la cartera.
+            raise MensajeNoValido("Con heridos, la póliza tiene que ser de la cartera o quedarse vacía")
+        r = self._evaluar(valores, self._recibido_el(x))
+        faltan = sin_confirmar(valores, r)
         if decision != "devuelta" and faltan:
             raise TransicionInvalida("El mensaje no lo dice: confírmalo antes de seguir: " + ", ".join(faltan))
         if valores["danos_personales"]:
             motivo = MOTIVO_NO_GUARDADO  # Q8: iría a la revisión y a la auditoría, que no se borran
-        r = self._evaluar(valores, self._recibido_el(x))
+        elif valores["danos_personales"] is None:  # solo al devolverlo: para lo demás hay que confirmarlo antes
+            motivo = MOTIVO_SIN_CONSTAR
         rev = modelos.Revision(cliente_id=repo.cliente_id, solicitud_id=sol.id, extraccion_id=x.id, version=sol.version,
                                decision=decision, valores=valores, correcciones=cambios,
                                resultado=r.model_dump(mode="json"), motivo=motivo,
@@ -139,6 +210,7 @@ class Expediente:
         repo.mover_tarea(t.id, "succeeded", motivo)
         if r.anotar_libro_siniestros:
             self.anotar_en_libro(rev, self._recibido_el(x))
+        self._anotar_rectificacion(sol.id)
         if r.accion != "preparar_parte":
             repo.omitir_tarea(repo.tarea_del_paso(sol.id, "abrir").id, f"No se abre parte: {r.accion}")
         if not r.anotar_libro_siniestros:
@@ -147,13 +219,14 @@ class Expediente:
         return rev
 
     @staticmethod
-    def _corregir(extraidos: dict, correcciones: dict) -> tuple[dict, dict]:
-        """Los valores que valen y, por campo cambiado, lo que dijo el modelo y lo que puso la persona."""
+    def _corregir(extraidos: dict, base: dict, correcciones: dict) -> tuple[dict, dict]:
+        """Los valores que valen y, por campo cambiado, lo que dijo el modelo y lo que puso la persona. `base` es de lo
+        que se parte: lo extraído o, si ya se revisó, lo que quedó entonces."""
         ajenos = sorted(set(correcciones) - set(CAMPOS))
         if ajenos:
             raise MensajeNoValido(f"Hay {len(ajenos)} campos que no son del siniestro")
         try:
-            valores = Extraido.model_validate_json(json.dumps(extraidos | correcciones)).model_dump(mode="json")
+            valores = Extraido.model_validate_json(json.dumps(base | correcciones)).model_dump(mode="json")
         except (ValidationError, TypeError, ValueError) as e:
             malos = sorted({str(x["loc"][0]) for x in e.errors() if x["loc"]}) if isinstance(e, ValidationError) else []
             raise MensajeNoValido("Valor no válido en: " + (", ".join(malos) or "las correcciones")) from None
@@ -177,6 +250,76 @@ class Expediente:
                 "descripcion": f"Siniestro de {v['ramo'] or 'ramo sin indicar'}. "
                                f"Causa declarada: {(v['causa'] or 'sin indicar').replace('_', ' ')}."}
 
+    # --- cartas (Q11): se redactan y se aprueban, no se envían --------------------------------
+    def carta(self, solicitud_id: uuid.UUID) -> tuple[modelos.Revision, Carta] | None:
+        """El borrador que toca según la última revisión, calculado siempre igual. None si no lleva carta, si la
+        revisión ya no vale para esta versión o si el siniestro se cerró sin tramitar."""
+        r, sol = self.revision(solicitud_id), self.repo.solicitud(solicitud_id)
+        if r is None or r.decision == "devuelta" or r.version != sol.version or \
+                sol.estado in ESTADOS_CERRADOS:
+            return None
+        if r.resultado["accion"] not in CON_CARTA:  # con heridos la acción es siempre `pasar_a_persona`
+            return None
+        x = next(e for e in self.repo.extracciones(solicitud_id) if e.id == r.extraccion_id)
+        doc = self.repo.documento(x.documento_id)
+        poliza = next((p for p in self.repo.polizas() if p.numero == r.valores["poliza_numero"]), None)
+        c = redactar(r.resultado["accion"], r.valores, aseguradora=poliza.aseguradora if poliza else None,
+                     correduria=self.repo.sesion.get(modelos.Cliente, self.repo.cliente_id).nombre, canal=doc.canal,
+                     recibido_el=doc.recibido_el)
+        return None if c is None else (r, c)
+
+    def carta_decidida(self, revision_id: uuid.UUID) -> modelos.Carta | None:
+        return self.repo.sesion.scalar(select(modelos.Carta).where(
+            modelos.Carta.cliente_id == self.repo.cliente_id, modelos.Carta.revision_id == revision_id))
+
+    def decidir_carta(self, solicitud_id: uuid.UUID, huella: str, aprobada: bool, motivo: str) -> modelos.Carta:
+        """Una persona con rol de aprobación, que no sea quien revisó los datos, da por bueno **ese** texto o lo
+        rechaza. Aprobarla no manda nada ni mueve el encargo: queda el texto, quién y por qué."""
+        repo = self.repo
+        sol = repo.solicitud(solicitud_id, bloquear=True)  # dos decisiones a la vez: una detrás de otra
+        hay = self.carta(sol.id)
+        if hay is None:
+            raise TransicionInvalida("Este siniestro no tiene ninguna carta por aprobar")
+        r, c = hay
+        comprobar_aprobador(repo.quien, (str(sol.autor_id), str(r.revisado_por)),
+                            "Quien revisó los datos no aprueba la carta")
+        exigir_motivo_decision(motivo)
+        if self.carta_decidida(r.id) is not None:
+            raise TransicionInvalida("Esta carta ya está decidida: si los datos cambian, se revisa otra vez")
+        if huella != c.huella:
+            raise AprobacionInvalida("La carta ha cambiado desde que la abriste: vuelve a leerla")
+        fila = modelos.Carta(cliente_id=repo.cliente_id, solicitud_id=sol.id, revision_id=r.id, texto=asdict(c),
+                             huella=c.huella, decision="aprobada" if aprobada else "rechazada", motivo=motivo,
+                             decidida_por=uuid.UUID(repo.quien.usuario))
+        repo.sesion.add(fila)
+        repo.sesion.flush()
+        repo.registrar("carta_decidida", f"carta:{fila.id}", None, fila.decision, motivo, solicitud=str(sol.id),
+                       tipo=c.tipo, plantilla=c.plantilla, huella=c.huella, enviada=False)
+        return fila
+
+    def cartas_por_aprobar(self) -> list[dict]:
+        """Los siniestros con un borrador sin decidir. Va aparte de `esperan_a_persona`: no frena el encargo."""
+        R, C = modelos.Revision, modelos.Carta
+        q = select(R.solicitud_id).where(R.cliente_id == self.repo.cliente_id, R.id.not_in(
+            select(C.revision_id).where(C.cliente_id == self.repo.cliente_id))).distinct()
+        salida = []
+        for sid in self.repo.sesion.scalars(q).all():
+            hay = self.carta(sid)
+            if hay is not None and self.carta_decidida(hay[0].id) is None:
+                salida.append({"tipo": "carta", "encargo_id": sid, "tarea_id": None,
+                               "motivo": f"Carta por aprobar: {hay[1].asunto}"})
+        return salida
+
+    def _ver_carta(self, solicitud_id: uuid.UUID) -> dict | None:
+        hay = self.carta(solicitud_id)
+        if hay is None:
+            return None
+        r, c = hay
+        d = self.carta_decidida(r.id)  # lo decidido se enseña como se aprobó, aunque la plantilla cambie después
+        return {**(d.texto if d else asdict(c)), "huella": d.huella if d else c.huella, "enviada": False,
+                "decision": d and {"decision": d.decision, "motivo": d.motivo, "por": str(d.decidida_por),
+                                   "creado_en": d.creado_en.isoformat()}}
+
     # --- libro de siniestros (RD 287/2021, arts. 14 y 15 c) ------------------------------------
     def anotar_en_libro(self, rev: modelos.Revision, declarado_el: date) -> modelos.LibroSiniestro:
         """Una anotación por siniestro, con número correlativo dentro de la serie (el año de la declaración). El cerrojo
@@ -196,12 +339,38 @@ class Expediente:
             numero=(ultimo or 0) + 1, poliza_id=poliza.id, poliza_numero=poliza.numero,
             fecha_ocurrencia=v["fecha_ocurrencia"], fecha_conocimiento=v["fecha_conocimiento"],
             fecha_declaracion=declarado_el, anotado_por=repo.quien.usuario,
-            reclamacion="por_clasificar" if v["queja"] or v["reclamacion_judicial_o_atestado"] else "ninguna")
+            reclamacion="por_clasificar" if _reclama(v) else "ninguna")
         repo.sesion.add(a)
         repo.sesion.flush()
         repo.registrar("libro_anotado", f"libro:{a.id}", None, f"{serie}/{a.numero}",
                        "Anotado en el libro de siniestros (RD 287/2021, art. 15 c)", solicitud=str(rev.solicitud_id))
         return a
+
+    def rectificacion(self, a: modelos.LibroSiniestro) -> dict:
+        """Q9: lo que una revisión posterior cambió de lo anotado. La fila del libro no se toca: queda lo que se anotó
+        y, al lado, lo que vale ahora. Sale de la revisión, que no se puede cambiar ni borrar."""
+        R = modelos.Revision
+        rev = self.repo.sesion.scalar(select(R).where(
+            R.cliente_id == self.repo.cliente_id, R.solicitud_id == a.solicitud_id, R.decision != "devuelta")
+            .order_by(R.creado_en.desc()).limit(1))
+        if rev is None or rev.id == a.revision_id:
+            return {}
+        antes = {c: getattr(a, c) for c in ("poliza_numero", "fecha_ocurrencia", "fecha_conocimiento")}
+        antes = {c: v.isoformat() if isinstance(v, date) else v for c, v in antes.items()}
+        cambios = {c: [v, rev.valores[c]] for c, v in antes.items() if v != rev.valores[c]}
+        if a.reclamacion == "ninguna" and _reclama(rev.valores):
+            cambios["reclamacion"] = ["ninguna", "por_clasificar"]  # se clasifica con `actualizar_libro`
+        if not rev.resultado["anotar_libro_siniestros"]:
+            cambios["corresponde"] = [True, False]
+        return cambios
+
+    def _anotar_rectificacion(self, solicitud_id: uuid.UUID) -> None:
+        a = self.anotacion(solicitud_id)
+        cambios = self.rectificacion(a) if a is not None else {}
+        if cambios:
+            self.repo.registrar("libro_rectificado", f"libro:{a.id}", None, f"{a.serie}/{a.numero}",
+                                "Otra revisión cambia lo anotado: en el libro queda lo de antes y lo de ahora",
+                                solicitud=str(solicitud_id), cambios=cambios)
 
     def anotacion(self, solicitud_id: uuid.UUID) -> modelos.LibroSiniestro | None:
         return self._una(modelos.LibroSiniestro, solicitud_id)
@@ -277,13 +446,15 @@ class Expediente:
                                "creado_en": r.creado_en.isoformat()},
             # Lo que se va a mandar, y su huella: la misma que lleva la aprobación si es de esto.
             "parte": parte,
-            "libro": a and ver_anotacion(a),
+            "carta": self._ver_carta(sol.id),
+            "libro": a and ver_anotacion(a, self.rectificacion(a)),
+            "se_puede_revisar_otra_vez": self.se_puede_rehacer(sol),
         }
 
 
-def ver_anotacion(a: modelos.LibroSiniestro) -> dict:
+def ver_anotacion(a: modelos.LibroSiniestro, rectificacion: dict) -> dict:
     fechas = ("fecha_ocurrencia", "fecha_conocimiento", "fecha_declaracion", "fecha_liquidacion")
     return {"id": str(a.id), "encargo_id": str(a.solicitud_id), "serie": a.serie, "numero": a.numero,
             "poliza_numero": a.poliza_numero, "reclamacion": a.reclamacion, "numero_parte": a.numero_parte,
-            "anotado_en": a.creado_en.isoformat(),
+            "anotado_en": a.creado_en.isoformat(), "rectificacion": rectificacion,
             **{f: getattr(a, f).isoformat() if getattr(a, f) else None for f in fechas}}

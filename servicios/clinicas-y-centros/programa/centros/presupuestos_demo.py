@@ -112,11 +112,11 @@ def _tarifa(conn: sqlite3.Connection, principio: str) -> int:
     return conn.execute("SELECT id FROM partida WHERE descripcion LIKE ? ORDER BY id", (principio + "%",)).fetchone()[0]
 
 
-def crear(conn: sqlite3.Connection, ahora: datetime) -> dict:
+def crear(conn: sqlite3.Connection, ahora: datetime, sector: str = "autonomo") -> dict:
     ahora = ahora.replace(second=0, microsecond=0)
     hoy = ahora.date()
     equipo = [perfiles.PersonaAlta(**p) for p in EQUIPO]
-    perfil = perfiles.iniciar_centro(conn, "autonomo", NOMBRE, equipo, salas=["Furgoneta"])
+    perfil = perfiles.iniciar_centro(conn, sector, NOMBRE, equipo, salas=["Furgoneta"])
     pr.guardar_datos(conn, NOMBRE, "00000000T", "Calle Inventada 12, bajo · 28000 Ciudad Demo", "600000200")
     pf.guardar_logo(conn, base64.b64encode((Path(__file__).parent / "demo_logo.jpg").read_bytes()).decode("ascii"),
                     ahora)
@@ -137,7 +137,7 @@ def crear(conn: sqlite3.Connection, ahora: datetime) -> dict:
     hechos = [_caso(conn, ids, titular, oficina, ahora, caso) for caso in CASOS]
     _versiones(conn, hechos, oficina, ahora)
     _agenda(conn, ids, titular, colaborador, hoy)
-    return {"sector": "autonomo", "dia": hoy.isoformat(), "clientes": len(ids), "citas": conn.execute(
+    return {"sector": sector, "dia": hoy.isoformat(), "clientes": len(ids), "citas": conn.execute(
         "SELECT COUNT(*) FROM cita").fetchone()[0], "equipo": [(p["nombre"], p["rol"], p["pin"]) for p in EQUIPO]}
 
 

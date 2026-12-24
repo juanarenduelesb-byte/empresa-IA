@@ -28,7 +28,7 @@ Un programa que factura en España es un **sistema informático de facturación*
 | Requisito | Por qué | Quién | Estado |
 |---|---|---|---|
 | Registro de facturación VERI*FACTU correcto (huella encadenada, QR, envío a la AEAT) | Reglamento (RD 1007/2023 y Orden HAC/1177/2024) | Claude lo construye; un asesor fiscal lo revisa | Pendiente |
-| **Declaración responsable** del productor, por versión | Obligatoria desde el 29/07/2025; multa de hasta 150.000 € por ejercicio | Varios como productor, con asesor | Pendiente |
+| **Declaración responsable** del productor, por versión | Obligatoria desde el 29/07/2025; multa de hasta 150.000 € por ejercicio | Esclusa como productor, con asesor | Pendiente |
 | Sociedad o alta que factura la venta | Quién es el productor y quién cobra | Socios y gestor (D2, M-003) | Pendiente |
 | Certificado de firma de código (Windows) y cuenta de desarrollador de Apple (Mac) | Que el instalador no salga como peligroso | Socios (pago) | Pendiente |
 | Contrato de licencia, aviso legal y privacidad | Derechos del cliente, datos de salud | Abogado | Pendiente |

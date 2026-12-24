@@ -21,14 +21,14 @@ tags:
 
 **Puestos de la oficina que lo cubren:** `cump`
 
-> Convertir cada obligación (Reglamento de IA, RGPD, DORA, ENS, NIS2 y las del sector del cliente) en un control con su evidencia, y tener a Varios listo para una auditoría o un cuestionario de un cliente regulado.
+> Convertir cada obligación (Reglamento de IA, RGPD, DORA, ENS, NIS2 y las del sector del cliente) en un control con su evidencia, y tener a Esclusa listo para una auditoría o un cuestionario de un cliente regulado.
 
 ## 1. Índice del especialista
 
 ### Responsabilidades
-- Inventario de sistemas de IA de Varios y de cada cliente, con su clasificación de riesgo orientativa.
-- Registro de actividades de tratamiento de Varios (RGPD art. 30) y cuándo hace falta una evaluación de impacto (art. 35).
-- Programa de alfabetización en IA (Reglamento de IA, art. 4) para Varios y como base de la oferta de formación.
+- Inventario de sistemas de IA de Esclusa y de cada cliente, con su clasificación de riesgo orientativa.
+- Registro de actividades de tratamiento de Esclusa (RGPD art. 30) y cuándo hace falta una evaluación de impacto (art. 35).
+- Programa de alfabetización en IA (Reglamento de IA, art. 4) para Esclusa y como base de la oferta de formación.
 - Matriz obligación → control → evidencia → responsable, por cliente y por norma.
 - Respuesta a cuestionarios de proveedores de clientes regulados (DORA, ENS, NIS2) con evidencia, nunca con promesas.
 
@@ -92,7 +92,7 @@ Todavía no hay precedentes de este tipo.
 - Repositorio como registro de evidencias
 
 ### Procedimiento de trabajo
-- Identificar la norma y el sujeto obligado (cliente o Varios).
+- Identificar la norma y el sujeto obligado (cliente o Esclusa).
 - Escribir la obligación concreta con su artículo y fecha.
 - Definir el control y quién lo ejecuta.
 - Definir la evidencia y dónde se guarda.

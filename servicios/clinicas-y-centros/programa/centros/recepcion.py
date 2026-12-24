@@ -150,9 +150,16 @@ def _abierta(conn: sqlite3.Connection, orden_id: int) -> sqlite3.Row:
     r = _recepcion(conn, orden_id)
     if r["firmado_en"]:
         raise DatoNoValido("La recepción ya está firmada: no cambia. Lo nuevo se apunta en la orden.")
-    if _orden(conn, orden_id)["estado"] == "anulada":
-        raise DatoNoValido("La orden está anulada.")
+    o = _orden(conn, orden_id)
+    if o["estado"] in vehiculos.ORDEN_CERRADA:  # entregado el coche, ya no hay entrada que apuntar ni que firmar
+        raise DatoNoValido(f"La orden {o['numero']} está {vehiculos.ESTADOS_ORDEN[o['estado']].lower()}: la recepción"
+                           " ya no cambia.")
     return r
+
+
+def _aceptado(conn: sqlite3.Connection, orden_id: int) -> bool:
+    return conn.execute("SELECT 1 FROM orden_presupuesto WHERE orden_id = ? AND estado = 'aceptado'",
+                        (orden_id,)).fetchone() is not None
 
 
 def _combustible(valor) -> int | None:
@@ -244,6 +251,11 @@ def _cambiar(conn: sqlite3.Connection, orden_id: int, persona_id: int, datos: di
     _abierta(conn, orden_id)
     o = _orden(conn, orden_id)
     cambios_orden: dict = {}
+    if "km" in datos and _aceptado(conn, orden_id):
+        if datos["km"] != o["km_entrada"]:
+            raise DatoNoValido("El cliente ya aceptó el presupuesto, que lleva los kilómetros (RD 1457/1986, art."
+                               " 14.2): no se cambian desde la recepción.")
+        datos = {k: v for k, v in datos.items() if k not in ("km", "nota_km")}
     if "km" in datos:
         lectura = conn.execute(
             "SELECT k.id FROM vehiculo_km k WHERE k.orden_id = ? AND NOT EXISTS"
@@ -260,7 +272,11 @@ def _cambiar(conn: sqlite3.Connection, orden_id: int, persona_id: int, datos: di
         if not cambios_orden["motivo"]:
             raise DatoNoValido("Escribe a qué viene el coche (lo que cuenta el cliente).")
     if "entrega_prevista" in datos:
-        cambios_orden["entrega_prevista"] = _entrega(datos["entrega_prevista"], date.fromisoformat(o["entrada"][:10]))
+        entrega = _entrega(datos["entrega_prevista"], date.fromisoformat(o["entrada"][:10]))
+        if entrega != o["entrega_prevista"] and _aceptado(conn, orden_id):
+            raise DatoNoValido("La fecha de entrega es la del presupuesto aceptado, que ha firmado el cliente "
+                               "(RD 1457/1986, art. 14.2.f): no se cambia desde la recepción.")
+        cambios_orden["entrega_prevista"] = entrega
     if cambios_orden:
         conn.execute("UPDATE orden SET " + ", ".join(f"{k} = ?" for k in cambios_orden) + " WHERE id = ?",
                      (*cambios_orden.values(), orden_id))
@@ -356,6 +372,10 @@ def anular(conn: sqlite3.Connection, orden_id: int, persona_id: int, nota: str,
     nota = _texto(nota, "el motivo de la anulación", 300, minimo=5)
     if not nota:
         raise DatoNoValido("Escribe por qué se anula.")
+    if conn.execute("SELECT 1 FROM orden_resguardo WHERE orden_id = ?", (orden_id,)).fetchone():
+        # El cliente tiene un resguardo firmado: que se lleve el coche tiene que quedar apuntado (art. 14.7.2).
+        raise DatoNoValido("Esta orden tiene un resguardo de depósito: no se anula. Si el cliente se lleva el coche,"
+                           " apunta la entrega.")
     conn.execute("INSERT INTO orden_estado (orden_id, desde, hasta, persona_id, momento, nota)"
                  " VALUES (?, 'recepcion', 'anulada', ?, ?, ?)",
                  (orden_id, persona_id, _cuando(momento).isoformat(timespec="seconds"), nota))
@@ -373,6 +393,10 @@ def al_presupuesto(conn: sqlite3.Connection, orden_id: int, recepcion_punto_id: 
     o = _orden(conn, orden_id)
     if o["estado"] in vehiculos.ORDEN_CERRADA:
         raise DatoNoValido("La orden está cerrada.")
+    if _aceptado(conn, orden_id):  # la misma regla que `presupuesto_taller.anadir_trabajo`
+        raise DatoNoValido("El presupuesto ya está aceptado. Lo que aparezca ahora es una avería oculta: se avisa al "
+                           "cliente con su importe y solo se hace si da su conformidad (RD 1457/1986, art. 14.6): "
+                           "apúntala en «Averías ocultas» de la orden.")
     p = conn.execute("SELECT * FROM recepcion_punto WHERE id = ?", (recepcion_punto_id,)).fetchone()
     if not p or p["orden_id"] != orden_id:
         raise NoEncontrado("Ese punto no es de esta recepción.")
@@ -536,6 +560,7 @@ def ver(conn: sqlite3.Connection, orden_id: int) -> dict:
     rec = {k: r[k] for k in ("objetos", "observaciones", "firmado_en", "sin_firma_motivo", "creado")}
     rec["firmada"] = firmada
     rec["con_firma"] = r["firma_png"] is not None
+    rec["al_presupuesto"] = o["estado"] not in vehiculos.ORDEN_CERRADA and not _aceptado(conn, orden_id)
     trabajos = [dict(f) for f in conn.execute(
         "SELECT id, descripcion, mano_obra_decimas, precio_cent, estado, recepcion_punto_id FROM orden_trabajo"
         " WHERE orden_id = ? ORDER BY id", (orden_id,))]

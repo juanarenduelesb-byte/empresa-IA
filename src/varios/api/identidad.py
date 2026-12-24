@@ -34,6 +34,15 @@ def _secreto() -> str:
     return s
 
 
+def falta_secreto() -> str | None:
+    """Por qué esta API no puede firmar tokens (sin decir el valor), o None si puede."""
+    try:
+        _secreto()
+    except NoAutenticado as e:
+        return str(e)
+    return None
+
+
 def emitir(usuario_id: uuid.UUID | str, cliente_id: uuid.UUID | str, minutos: int = 60) -> str:
     """Emite un token. Solo para desarrollo y pruebas: en producción lo emite el proveedor de identidad."""
     ahora = datetime.now(UTC)

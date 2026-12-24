@@ -31,7 +31,8 @@
     trasladar_a_aseguradora: 'Trasladar a la aseguradora', pasar_a_persona: 'Lo lleva una persona'};
   var TAMBIEN = {abrir_reclamacion: 'abrir una reclamación', pedir_declaracion_amistosa: 'pedir la declaración amistosa'};
   var ESPERA = {aprobacion: ['Aprobar la apertura', 'aprob'], paso_humano: ['Revisar', 'preg'],
-    tarea_parada: ['Parado', 'rech'], plan_parado: ['Parado', 'rech'], encargo: ['Lo lleva una persona', 'rech']};
+    tarea_parada: ['Parado', 'rech'], plan_parado: ['Parado', 'rech'], encargo: ['Lo lleva una persona', 'rech'],
+    plazo_libro: ['Falta en el libro', 'rech'], carta: ['Carta por aprobar', 'aprob']};
   var CANAL = {correo: 'Correo', telefono: 'Teléfono', whatsapp: 'WhatsApp', formulario: 'Formulario',
     presencial: 'En la oficina'};
   var PASO = {leer: 'Leer', extraer: 'Extraer', reglas: 'Reglas', revisar: 'Revisar', abrir: 'Abrir', registrar: 'Registrar'};
@@ -59,7 +60,11 @@
   function hora(x) {
     return new Date(x).toLocaleString('es-ES', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
   }
-  function bonito(x) { var t = String(x).replace(/_/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); }
+  // Los códigos no llevan tildes; lo que se lee en la pantalla, sí. Las mismas que en seguros/cartas.py.
+  var TILDES = {automovil: 'automóvil', colision: 'colisión', danos: 'daños', electricos: 'eléctricos', averia: 'avería', caida: 'caída',
+    inundacion: 'inundación', erupcion: 'erupción', volcanica: 'volcánica', ciclonica: 'ciclónica', atipica: 'atípica',
+    rebelion: 'rebelión', sedicion: 'sedición', motin: 'motín', actuacion: 'actuación'};
+  function bonito(x) { var t = String(x).split('_').map(function (p) { return TILDES[p] || p; }).join(' '); return t.charAt(0).toUpperCase() + t.slice(1); }
   function valor(c, v) {
     if (v === null || v === undefined) return 'No consta';
     if (typeof v === 'boolean') return BOOL[v];
@@ -123,7 +128,8 @@
           el('span', {class: 'sn-r'}, el('b', {}, x.poliza || 'Sin póliza'), el('span', {}, (CANAL[x.canal] || x.canal) + ' · ' + fecha(x.recibido_el).slice(0, 5))),
           el('span', {class: 'sn-r'}, e ? pill(e[0], e[1]) : pill(x.estado === 'EN_QA' ? 'Terminado' : bonito(x.estado.toLowerCase()), 'hecha'),
             el('small', {}, x.accion ? ACCION[x.accion] : 'Sin leer todavía')),
-          x.excepciones.length ? el('small', {}, x.excepciones.join(' · ')) : null));
+          x.excepciones.length ? el('small', {}, x.excepciones.join(' · ')) : null,
+          x.plazo_libro ? el('small', {class: 'sn-pl'}, x.plazo_libro) : null));
       })) : el('p', {class: 'hint sn-v'}, st.lista.length ? 'Nada en esta lista.' :
         'Todavía no ha llegado ningún siniestro. Los de demostración se cargan con «python -m varios.seguros.demo».'));
   }
@@ -139,10 +145,10 @@
   }
 
   // ---- detalle ------------------------------------------------------------------------------
-  function control(c, x) {
-    var tocado = Object.prototype.hasOwnProperty.call(st.cambios, c), v = tocado ? st.cambios[c] : x.valores[c];
+  function control(c, base) {  // `base`: lo que vale antes de tocar nada; si ya se revisó, lo que quedó entonces
+    var tocado = Object.prototype.hasOwnProperty.call(st.cambios, c), v = tocado ? st.cambios[c] : base[c];
     function pon(nuevo) {
-      if (JSON.stringify(nuevo) === JSON.stringify(x.valores[c])) delete st.cambios[c]; else st.cambios[c] = nuevo;
+      if (JSON.stringify(nuevo) === JSON.stringify(base[c])) delete st.cambios[c]; else st.cambios[c] = nuevo;
       pintar(c);
     }
     var op = st.d.opciones[c], id = 'sn-' + c;
@@ -164,17 +170,18 @@
   function hechos(d, editar) {
     var grupos = CAMPOS.filter(function (g) { return g !== COCHE || deCoche(d); });
     var x = d.extraccion, porConf = (d.propuesta || {}).por_confirmar || [], corr = (d.revision || {}).correcciones || {};
+    var base = (d.revision || {}).valores || x.valores;
     return el('div', {}, grupos.map(function (g) {
       return el('div', {class: 'sn-g'}, el('h4', {}, g[0]), el('div', {class: 'sn-h'}, g[1].map(function (c) {
-        var k = c[0], falta = x.valores[k] === null, cambia = editar && Object.prototype.hasOwnProperty.call(st.cambios, k);
+        var k = c[0], falta = base[k] === null, cambia = editar && Object.prototype.hasOwnProperty.call(st.cambios, k);
         var clase = 'sn-c' + (editar && falta && porConf.indexOf(k) >= 0 && !cambia ? ' falta' : '') + (cambia || corr[k] ? ' cambia' : '');
         return el('div', {class: clase},
           el(editar ? 'label' : 'span', {class: 'sn-k', for: editar ? 'sn-' + k : null}, c[1]),
-          editar ? control(k, x) : el('span', {class: 'sn-val' + (falta && !corr[k] ? ' nc' : '')}, valor(k, corr[k] ? corr[k].corregido : x.valores[k])),
-          cambia || corr[k] ? el('small', {}, 'El modelo dijo: ' + valor(k, x.valores[k])) :
+          editar ? control(k, base) : el('span', {class: 'sn-val' + (falta ? ' nc' : '')}, valor(k, base[k])),
+          cambia || corr[k] ? el('small', {}, x.modelo === 'persona/a mano' ? 'Leído a mano' : 'El modelo dijo: ' + valor(k, x.valores[k])) :
             editar && falta && porConf.indexOf(k) >= 0 ? el('small', {}, 'El mensaje no lo dice: confírmalo') : null);
       })));
-    }), x.notas.length ? el('p', {class: 'hint'}, 'El código ha quitado: ' + x.notas.join('; ') + '.') : null);
+    }), x.notas.length ? el('p', {class: 'hint'}, 'El código ha quitado: ' + x.notas.map(legible).join('; ') + '.') : null);
   }
   function reglas(r) {
     return el('div', {},
@@ -211,8 +218,9 @@
     return el('div', {class: 'sn-d'},
       el('p', {}, n ? 'Has cambiado ' + n + (n === 1 ? ' dato' : ' datos') + '. Al guardar, las reglas se vuelven a pasar con lo corregido.' :
         'Compara los hechos con el mensaje. Si algo está mal, cámbialo arriba.'),
+      d.revision ? el('p', {class: 'hint'}, 'Ya se revisó antes: se parte de lo que quedó entonces.') : null,
       motivo('rev', 'Por qué'),
-      (Object.prototype.hasOwnProperty.call(st.cambios, 'danos_personales') ? st.cambios.danos_personales : d.extraccion.valores.danos_personales) ?
+      (Object.prototype.hasOwnProperty.call(st.cambios, 'danos_personales') ? st.cambios.danos_personales : ((d.revision || {}).valores || d.extraccion.valores).danos_personales) ?
         el('p', {class: 'hint'}, 'Con heridos, lo que escribas aquí no se guarda: no se guardan datos de salud.') : null,
       el('div', {class: 'row'}, n ? boton('Guardar correcciones y seguir', 'p', enviar('corregida')) : boton('Aceptar los hechos', 'p', enviar('aceptada')),
         boton('Devolver', '', enviar('devuelta'))));
@@ -226,7 +234,7 @@
         }, si ? 'Aprobado: se abre una vez, con estos datos' : 'Rechazado: no se abre');
       });
     }
-    var quien = O.quien() || {}, mia = d.revision && d.revision.revisado_por === yo, sinRol = (quien.roles || []).indexOf('aprobador') < 0;
+    var quien = O.quien() || {}, mia = d.revisores.indexOf(yo) >= 0, sinRol = (quien.roles || []).indexOf('aprobador') < 0;
     var casa = p && p.huella === a.huella_parametros;
     return el('div', {},
       p ? el('dl', {class: 'sn-p'}, [['poliza_numero', 'Póliza'], ['fecha_siniestro', 'Fecha'], ['descripcion', 'Descripción']].map(function (c) {
@@ -236,9 +244,16 @@
           (a.decidida_en ? ' el ' + hora(a.decidida_en) : '') + (a.motivo ? ': «' + a.motivo + '»' : '') + '.') :
         !casa ? el('p', {class: 'sn-err'}, 'Lo que se pidió aprobar no es lo que dice ahora la revisión. No lo apruebes.') :
           el('div', {class: 'sn-d'}, el('p', {}, 'Es exactamente lo que se manda a la aseguradora simulada. Se puede decidir hasta el ' + hora(a.caduca_en) + '.'),
-            mia ? el('p', {class: 'hint'}, 'Lo revisaste tú: lo tiene que aprobar otra persona.') :
+            mia ? el('p', {class: 'hint'}, 'Lo revisaste tú, ahora o antes: lo tiene que aprobar otra persona.') :
               sinRol ? el('p', {class: 'hint'}, 'Lo aprueba una persona con permiso para aprobar.') : null,
             mia || sinRol ? null : [motivo('ap', 'Por qué'), el('div', {class: 'row'}, boton('Aprobar la apertura', 'g', decide(true)), boton('Rechazar', '', decide(false)))]));
+  }
+  function heridos(d) {
+    var v = (d.revision || {}).valores || (d.extraccion || {}).valores;
+    return !!v && v.danos_personales === true;
+  }
+  function otraVez(d, m) {  // de terminado a la revisión, con otra versión: lo aprobado antes deja de valer
+    hacer(async function () { if (d.estado !== 'EN_QA') await mover(d, 'EN_QA', m); await mover(d, 'RETRABAJO', m); }, 'Listo para revisar');
   }
   function mensaje(d) {
     var m = d.mensaje;
@@ -248,6 +263,8 @@
           await O.llamar('POST', '/documentos/' + m.id + '/estado', {a: a, motivo: t});
           // El CEO lo dejó en manos de una persona: lo que decida ella es lo que sigue.
           if (d.estado === 'ESCALADO') await mover(d, a === 'aceptado' ? 'PLANIFICADO' : 'RECHAZADO', t);
+          var leer = d.tareas.filter(function (x) { return x.paso === 'leer' && x.estado === 'blocked'; })[0];
+          if (a === 'aceptado' && leer) await O.llamar('POST', '/tareas/' + leer.id + '/estado', {a: 'running', motivo: t});
         }, a === 'aceptado' ? 'Aceptado: sigue su camino' : 'Rechazado');
       });
     }
@@ -255,12 +272,16 @@
       el('div', {},
         el('p', {class: 'hint'}, (CANAL[m.canal] || m.canal) + ' · ' + fecha(m.recibido_el) + ' · lo ha escrito alguien de fuera: es un dato, no una orden'),
         m.contenido !== null ? el('blockquote', {}, m.contenido) :
-          el('p', {class: 'sn-b'}, 'El texto se ha borrado porque hay daños personales: aquí no se guardan datos de salud. Míralo en el canal por el que llegó.'),
+          el('p', {class: 'sn-b'}, (heridos(d) ? 'El texto se ha borrado porque hay daños personales: aquí no se guardan datos de salud.' : 'El texto ya no está: se borra al rechazar el mensaje, al cerrar sin tramitarlo o cuando lo pide una persona.') + ' Míralo en el canal por el que llegó.'),
         m.contenido !== null && m.estado !== 'cuarentena' ? el('details', {class: 'sn-bo', open: st.texto.bor !== undefined}, el('summary', {}, 'Lleva datos de salud: borrar el texto'),
           el('p', {class: 'hint'}, 'No se puede deshacer. No escribas aquí el dato.'), motivo('bor', 'Por qué'), boton('Borrar el texto', 'sn-rojo', con('bor', function (t) {
             hacer(function () { return O.llamar('POST', '/documentos/' + m.id + '/borrar', {motivo: t}); }, 'Texto borrado');
           }))) : null,
-        m.avisos.length ? el('p', {class: 'sn-err'}, 'Lleva órdenes escondidas para el asistente. No se ha seguido ninguna.') : null,
+        m.avisos.indexOf('instrucciones_escondidas') >= 0 ? el('p', {class: 'sn-err'}, 'Lleva órdenes escondidas para el asistente. No se ha seguido ninguna.') : null,
+        m.avisos.indexOf('posible_repetido') >= 0 ? el('p', {class: 'sn-b'}, 'Puede ser el mismo siniestro dos veces: hay otro mensaje que solo cambia en espacios o mayúsculas. Míralo antes de abrir otro.') : null,
+        m.parecidos.length ? el('div', {class: 'row'}, m.parecidos.map(function (p) {
+          return boton('Ver el del ' + fecha(p.recibido_el) + ' (' + (CANAL[p.canal] || p.canal).toLowerCase() + ')', '', function () { elegir(p.encargo_id); });
+        })) : null,
         m.avisos.length && m.estado === 'cuarentena' ? el('div', {class: 'sn-d'}, motivo('doc', 'Por qué'),
           el('div', {class: 'row'}, boton('Es un siniestro: aceptar el mensaje', 'p', saca('aceptado')), boton('Rechazar el mensaje', '', saca('rechazado')))) : null));
   }
@@ -287,10 +308,10 @@
     // Una aprobación que caducó: la tarea sigue en pausa y hay que volver a pedirla.
     if (!t && a && a.decision === 'caducada') t = d.tareas.filter(function (x) { return x.estado === 'needs_approval'; })[0];
     // Se llamó a la aseguradora y no consta cómo acabó: una persona dice qué pasó.
-    if (t && t.paso === 'abrir' && a && a.usada_en) return comprobar(d);
+    if (t && t.paso === 'abrir' && a && a.intentada) return comprobar(d);
     var roto = d.espera.indexOf('plan_parado') >= 0;
     if (d.mensaje.estado === 'cuarentena' && d.mensaje.avisos.length) return null;  // se decide en el mensaje
-    var hecho = !t && d.tareas.length && d.espera.indexOf('encargo') >= 0 && /^(PLANIFICADO|EN_EJECUCION|RETRABAJO)$/.test(d.estado);
+    var hecho = !t && d.tareas.length && !d.se_puede_revisar_otra_vez && d.espera.indexOf('encargo') >= 0 && /^(PLANIFICADO|EN_EJECUCION|RETRABAJO)$/.test(d.estado);
     if (hecho) {
       return seccion('No queda nada por hacer', null, el('div', {class: 'sn-d'}, motivo('par2', 'Por qué se cierra'),
         el('div', {class: 'row'}, boton('Darlo por terminado', 'p', con('par2', function (m) {
@@ -298,20 +319,60 @@
         })))));
     }
     var pregunta = d.estado === 'PENDIENTE_INFO';  // el CEO pregunta: con la respuesta, una persona dice que siga
-    if (d.estado !== 'ESCALADO' && !pregunta && !roto && !t) return null;
+    // Parado a mano, o reabierto con su plan: una persona dice que siga.
+    var salida = d.tareas.length && {BLOQUEADO: ['EN_EJECUCION'], REABIERTO: ['EN_CLASIFICACION', 'PLANIFICADO'], EN_CLASIFICACION: ['PLANIFICADO']}[d.estado];
+    if (d.estado !== 'ESCALADO' && !pregunta && !roto && !t && !salida) return null;
     function seguir(m) {
       hacer(async function () {
+        if (salida) for (var i = 0; i < salida.length; i++) await mover(d, salida[i], m);
         if (pregunta) await mover(d, 'EN_CLASIFICACION', m);
         if (pregunta || d.estado === 'ESCALADO') await mover(d, 'PLANIFICADO', m);
         if (t) await O.llamar('POST', '/tareas/' + t.id + '/estado', {a: 'running', motivo: m});
       }, 'Sigue donde se quedó');
     }
     return seccion(roto ? 'La apertura se rechazó' : 'Lo tienes tú', null, el('div', {class: 'sn-d'},
-      el('p', {}, roto ? 'No se abre el parte. Ciérralo cuando esté resuelto.' : 'No avanza solo. Cuando lo hayas aclarado, que siga; o ciérralo si lo llevas fuera de aquí.'),
-      motivo('par2', 'Por qué'), el('div', {class: 'row'}, roto ? null : boton('Que siga', 'p', con('par2', seguir)),
-        boton('Cerrarlo', '', con('par2', function (m) {
+      el('p', {}, roto ? 'No se abre el parte. Si hay un dato mal, vuelve a revisarlo y se aprueba otra vez; si no, ciérralo.' : 'No avanza solo. Cuando lo hayas aclarado, que siga; o ciérralo si lo llevas fuera de aquí.'),
+      motivo('par2', 'Por qué'), el('div', {class: 'row'}, roto ? boton('Volver a revisarlo', 'p', con('par2', function (m) {
+        otraVez(d, m);
+      })) : boton('Que siga', 'p', con('par2', seguir)),
+        t && t.paso === 'extraer' && !d.extraccion ? boton('Leerlo yo', '', con('par2', function (m) {
+          hacer(function () { return O.llamar('POST', '/encargos/' + d.id + '/leer-a-mano', {motivo: m}); }, 'Rellena los datos y revísalo. El motivo no se guarda: aún no consta si hay heridos');
+        })) : null,
+        salida && d.estado !== 'BLOQUEADO' ? null : boton('Cerrarlo', '', con('par2', function (m) {
           hacer(function () { return mover(d, roto ? 'EN_QA' : 'CANCELADO', m); }, 'Cerrado');
         })))));
+  }
+  // El plazo del libro se acaba. Si ya estaba terminado (faltaba la póliza), se devuelve para revisarlo con lo que falta.
+  function plazo(d) {
+    if (!d.plazo_libro) return null;
+    return el('div', {class: 'sn-err'}, el('p', {}, d.plazo_libro + '. Se anota al revisarlo, con la póliza y las fechas.'),
+      d.estado === 'EN_QA' ? el('div', {class: 'sn-d'}, motivo('pla', 'Por qué'), el('div', {class: 'row'}, boton('Volver a revisarlo', 'p', con('pla', function (m) {
+        otraVez(d, m);
+      })))) : null);
+  }
+  // El borrador de carta (Q11): plantilla fija con lo revisado. Se aprueba y se copia; de aquí no sale nada.
+  function carta(d) {
+    var c = d.carta, yo = O.quien() || {}, mia = d.revision && d.revision.revisado_por === yo.usuario_id;
+    var sinRol = (yo.roles || []).indexOf('aprobador') < 0, ap = c.decision && c.decision.decision === 'aprobada';
+    function decide(si) {
+      return con('car', function (m) {
+        hacer(function () {
+          return O.llamar('POST', '/encargos/' + d.id + '/carta', {huella: c.huella, decision: si ? 'aprobada' : 'rechazada', motivo: m});
+        }, si ? 'Aprobada: cópiala y mándala tú' : 'Rechazada');
+      });
+    }
+    return seccion('Carta', pill(ap ? 'Aprobada' : c.decision ? 'Rechazada' : 'Borrador', ap ? 'hecha' : c.decision ? 'rech' : 'aprob'), el('div', {},
+      el('dl', {class: 'sn-p'}, el('dt', {}, 'Para'), el('dd', {}, c.para), el('dt', {}, 'Asunto'), el('dd', {}, c.asunto)),
+      el('blockquote', {}, c.cuerpo),
+      el('p', {class: 'hint'}, 'No se envía desde aquí. Antes de mandarla, rellena lo que va entre corchetes: ' + c.huecos.join(', ') + '.'),
+      c.decision ? el('p', {}, (c.decision.nombre || 'Una persona') + ', ' + hora(c.decision.creado_en) + ': «' + c.decision.motivo + '»') : null,
+      ap ? el('div', {class: 'row'}, boton('Copiar el texto', '', function () {
+        navigator.clipboard.writeText(c.cuerpo).then(function () { O.toast('Copiado'); }, function () { O.toast('No se ha podido copiar: selecciónalo a mano'); });
+      })) : c.decision ? (d.estado === 'EN_QA' ? el('div', {class: 'sn-d'}, el('p', {class: 'hint'}, 'Si los datos están mal, vuelve a revisarlo y saldrá otra carta.'),
+        motivo('car', 'Por qué'), el('div', {class: 'row'}, boton('Volver a revisarlo', '', con('car', function (m) { otraVez(d, m); })))) : null) :
+        mia ? el('p', {class: 'hint'}, 'Los datos los revisaste tú: la carta la tiene que aprobar otra persona.') :
+          sinRol ? el('p', {class: 'hint'}, 'La aprueba una persona con permiso para aprobar.') :
+            el('div', {class: 'sn-d'}, motivo('car', 'Por qué'), el('div', {class: 'row'}, boton('Aprobar la carta', 'g', decide(true)), boton('Rechazar', '', decide(false))))));
   }
   function pasos(d) {
     if (!d.tareas.length) return null;
@@ -325,10 +386,17 @@
       return el('li', {class: e[1]}, el('b', {}, PASO[t.paso] || t.paso), el('small', {}, e[0]));
     }));
   }
+  function rectificado(x) {  // la anotación no se cambia: se ve lo que se anotó y lo que vale ahora
+    var t = Object.keys(x).map(function (k) {
+      return k === 'corresponde' ? 'ya no corresponde al libro' : legible(k) + ': ' + valor(k, x[k][1]);
+    });
+    return 'Tras otra revisión, ' + t.join(' · ');
+  }
   function libro(a) {
     return el('dl', {class: 'sn-p'}, [['Número', a.serie + '/' + a.numero], ['Póliza', a.poliza_numero], ['Ocurrió', fecha(a.fecha_ocurrencia)],
       ['Se declaró', fecha(a.fecha_declaracion)], ['Liquidado', a.fecha_liquidacion ? fecha(a.fecha_liquidacion) : 'Todavía no'],
-      ['Reclamación', bonito(a.reclamacion)], ['Parte', a.numero_parte ? a.numero_parte + ' (inventado)' : 'Sin abrir']].map(function (x) {
+      ['Reclamación', bonito(a.reclamacion)], ['Parte', a.numero_parte ? a.numero_parte + ' (inventado)' : 'Sin abrir']]
+      .concat(Object.keys(a.rectificacion).length ? [['Rectificado', rectificado(a.rectificacion)]] : []).map(function (x) {
       return [el('dt', {}, x[0]), el('dd', {}, x[1])];
     }));
   }
@@ -336,17 +404,18 @@
     var d = st.d;
     if (!st.sel) return el('div', {class: 'sn-x'}, el('p', {class: 'hint sn-v'}, 'Elige un siniestro de la lista.'));
     if (!d) return el('div', {class: 'sn-x'}, el('p', {class: 'hint sn-v'}, st.error ? '' : 'Leyendo…'));
-    var editar = d.espera.indexOf('paso_humano') >= 0, parada = d.tareas.filter(function (t) { return t.error; })[0], r = d.revision;
+    var editar = d.espera.indexOf('paso_humano') >= 0 || d.se_puede_revisar_otra_vez, parada = d.tareas.filter(function (t) { return t.error; })[0], r = d.revision;
     return el('div', {class: 'sn-x'},
       el('h2', {id: 'snTit', tabindex: '-1'}, d.titulo), pasos(d),
       parada ? el('p', {class: 'sn-err'}, 'Parado en «' + (PASO[parada.paso] || parada.paso) + '»: ' + parada.error) : null,
       !d.tareas.length && d.decision && d.decision.decision !== 'CONTINUAR' ? el('p', {class: 'sn-err'}, 'El CEO no lo deja seguir solo: ' + d.decision.motivo + '.') : null,
-      parado(d), mensaje(d),
+      plazo(d), parado(d), mensaje(d),
       d.extraccion ? seccion('Hechos', noConstan(d) ? pill(noConstan(d) + (noConstan(d) === 1 ? ' no consta' : ' no constan'), 'aprob') : null, hechos(d, editar)) : null,
       d.propuesta ? seccion('Reglas', null, reglas(r ? r.resultado : d.propuesta.resultado)) : null,
       editar ? seccion('Tu revisión', null, revisar(d)) : r ? seccion('Revisión', pill(bonito(r.decision), r.decision === 'devuelta' ? 'rech' : 'hecha'),
         el('p', {}, (r.nombre || 'Una persona') + ', ' + hora(r.creado_en) + ': «' + r.motivo + '»')) : null,
       d.aprobacion ? seccion('Apertura en la aseguradora', pill('Simulada', 'cola'), aprobar(d)) : null,
+      d.carta ? carta(d) : null,
       d.libro ? seccion('Libro de siniestros', null, libro(d.libro)) : null,
       el('details', {class: 'sn-s'}, el('summary', {}, 'Historia (' + d.historia.length + ')'), el('ul', {class: 'sn-e'}, d.historia.map(function (h) {
         return el('li', {}, el('small', {}, hora(h.momento) + ' · ' + h.actor), el('br', {}), h.motivo);
@@ -402,7 +471,7 @@
     '.sn-iz{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--hairline)}.sn-l{flex:1;overflow:auto;padding:12px}' +
     '.sn-f{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.sn-l ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}' +
     '.sn-i{width:100%;text-align:left;border:1px solid var(--hairline);background:var(--paper);border-radius:12px;padding:10px 12px;cursor:pointer;display:grid;gap:5px}' +
-    '.sn-i:hover{border-color:var(--ink-muted)}.sn-i[aria-current]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.sn-i small{color:var(--ink-muted);font-size:12.5px}' +
+    '.sn-i:hover{border-color:var(--ink-muted)}.sn-i[aria-current]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.sn-i small{color:var(--ink-muted);font-size:12.5px}.sn-i small.sn-pl{color:var(--crit)}' +
     '.sn-r{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13.5px}.sn-de{min-width:0;min-height:0;display:flex;flex-direction:column}' +
     '.sn-x{overflow:auto;padding:16px 20px 32px;flex:1}.sn-x>h2{margin:0 0 12px;font-size:19px;outline:none}.sn-v{padding:24px 4px}' +
     '.sn-pasos{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.sn-pasos li{border-top:4px solid var(--hairline);padding-top:5px;font-size:13px}' +

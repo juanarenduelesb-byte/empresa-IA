@@ -113,10 +113,12 @@ def edad(nacimiento: str | None, el_dia: date) -> int | None:
     return el_dia.year - n.year - ((el_dia.month, el_dia.day) < (n.month, n.day))
 
 
-def imc(peso_kg: float | None, talla_cm: float | None) -> float | None:
+def imc(peso_kg: float | None, talla_cm: float | None, exacto: bool = False) -> float | None:
+    """Con un decimal, como se enseña. `exacto`, para decidir el tramo: 24,98 es peso normal, no 25,0."""
     if not peso_kg or not talla_cm:
         return None
-    return round(peso_kg / (talla_cm / 100) ** 2, 1)
+    valor = peso_kg / (talla_cm / 100) ** 2
+    return valor if exacto else round(valor, 1)
 
 
 def tramo_imc(valor: float | None, edad_anos: int | None) -> dict | None:
@@ -136,7 +138,9 @@ def medir(conn: sqlite3.Connection, cliente_id: int, persona_id: int, datos: dic
           momento: datetime | None = None) -> int:
     """Apunta una medición. `datos` lleva las claves de `MEDIDAS` y `talla_cm` que se hayan medido."""
     momento = momento or datetime.now()
-    _cliente(conn, cliente_id)
+    nacido = _cliente(conn, cliente_id)["fecha_nacimiento"]
+    if fecha and nacido and fecha < nacido:
+        raise DatoNoValido("Esa medición es de antes de que naciera, según su ficha: revisa la fecha.")
     valores = {c: _numero(datos.get(c), e, u, mn, mx) for c, e, u, mn, mx in (*MEDIDAS, TALLA)}
     if all(valores[c] is None for c, *_ in MEDIDAS):
         raise DatoNoValido("Apunta al menos una medida: peso, grasa, músculo o algún perímetro.")
@@ -176,7 +180,7 @@ def mediciones(conn: sqlite3.Connection, cliente_id: int) -> list[dict]:
         f["talla_cm"] = talla
         f["imc"] = imc(f["peso_kg"], talla)
         f["edad"] = edad(cliente["fecha_nacimiento"], date.fromisoformat(f["fecha"]))
-        f["tramo"] = tramo_imc(f["imc"], f["edad"])
+        f["tramo"] = tramo_imc(imc(f["peso_kg"], talla, exacto=True), f["edad"])
         salida.append(f)
     return salida
 

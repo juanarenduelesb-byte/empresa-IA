@@ -1,8 +1,8 @@
 # 18 · Flujo de calidad y aprendizaje continuo en la oficina
 
-Cómo pasa un encargo de la oficina de agentes de pedido a entregado y qué aprende la oficina en cada vuelta (D-019, cambiada por D-062). Vale para la oficina interna; la matriz de aprobaciones por riesgo del producto (docs/14) no cambia.
+Cómo pasa un encargo de la oficina de agentes de pedido a entregado y qué aprende la oficina en cada vuelta (D-019, cambiada por D-063). Vale para la oficina interna; la matriz de aprobaciones por riesgo del producto (docs/14) no cambia.
 
-## El flujo (D-062, 24/12/2026)
+## El flujo (D-063, 24/12/2026)
 
 ```mermaid
 flowchart TD
@@ -35,6 +35,6 @@ Para los entregables al cliente, los descriptores de cada nivel y las listas de 
 - Todo eso se vuelca cada noche al repositorio (D-017) y entra en el cerebro.
 
 ## Límites conocidos
-- Más rondas son más tokens: un encargo puede costar hasta cinco veces más si Calidad lo devuelve cuatro veces.
+- Cada corrección cuesta tokens: un encargo que Calidad devuelve cuesta más o menos el doble.
 - Calidad es otro modelo: es exigente, pero no infalible. Por eso lo que sale de la empresa (publicar, enviar, firmar) lo decide siempre un socio.
 - El flujo avanza solo con la oficina abierta.

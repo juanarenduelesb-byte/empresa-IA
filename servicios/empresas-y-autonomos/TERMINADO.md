@@ -6,13 +6,30 @@ Estados: ✘ no hecho · ◐ a medias · ✔ hecho, con pantalla y prueba.
 
 ## Gestión (facturación, gastos e impuestos para autónomos y pymes)
 
-| # | Qué tiene que hacer | Estado |
-|---|---|---|
-| GE1 | Facturas con varios tipos de IVA, retención de IRPF y VERI*FACTU | ✘ |
-| GE2 | Presupuestos con seguimiento automático y facturas periódicas que se emiten solas | ✘ |
-| GE3 | Las facturas de proveedores que llegan por correo se registran solas | ✘ |
-| GE4 | Avisos de cobro automáticos | ✘ |
-| GE5 | IVA (303), IRPF (130) y retenciones (111) calculados, y libros para la gestoría | ✘ |
+Perfil `gestion` del programa de centros, en preparación (D-062, propuesta). Plan: [gestion/README.md](gestion/README.md). Norma leída: [gestion/normativa.md](gestion/normativa.md).
+
+| # | Qué tiene que hacer | Cómo se comprueba | Estado |
+|---|---|---|---|
+| GE1 | Facturas con varios tipos de IVA, retención de IRPF y VERI*FACTU | Una factura al 21 y al 10 % lleva base, tipo y cuota de cada uno (RD 1619/2012, art. 6.2.c); la retención no cambia el total | ◐ varios IVA y retención, hechos (`test_gestion_gt1.py`); VERI*FACTU, apagado |
+| GE2 | Presupuestos con seguimiento automático y facturas periódicas que se emiten solas. **Lo prometible ahora:** el seguimiento de Presupuestos; las periódicas se prepararían y las aprueba una persona | El seguimiento ya está probado en PR3 | ✘ (periódicas, sin fecha) |
+| GE3 | Las facturas de proveedores que llegan por correo se registran solas | Es el complemento de lectura con IA | ✘ (hoy, a mano: GE8) |
+| GE4 | Avisos de cobro automáticos. **Lo prometible ahora:** el aviso preparado, que manda una persona | Lista de vencidas con su mensaje; nada sale solo | ◐ lo prometible, hecho (GT3); automático, no |
+| GE5 | IVA (303), IRPF (130) y retenciones (111) calculados, y libros para la gestoría. **Lo prometible ahora:** los libros; los modelos esperan al asesor | Las columnas de la Orden HAC/773/2019, arts. 2 y 3 | ◐ los libros, hechos (GT3); los modelos, no |
+
+**Añadido en GT0 (24/12/2026)**, por la norma leída o por lo que hace falta para trabajar con ello:
+
+| # | Qué tiene que hacer | Cómo se comprueba | Estado |
+|---|---|---|---|
+| GE6 | **Factura desde el presupuesto aceptado**, sin volver a teclear, con las opciones que eligió el cliente | Lo facturado es, al céntimo, lo aceptado; un presupuesto no se factura dos veces | ✔ (GT1, [captura](../../docs/informes/capturas/2026-12-24/gt1-hacer-la-factura-1440.png)) |
+| GE7 | **Rectificativa** que deja facturar otra vez el mismo presupuesto | Serie propia y motivo (RD 1619/2012, art. 15.4 y 6.1.a.2.º) | ✔ (GT1) |
+| GE8 | **Gastos** con proveedor, NIF, número, base, cuota, retención, categoría y justificante | El mismo número del mismo proveedor avisa; corregir no borra | ✔ (GT2, `test_gestion_gt2.py`, [captura](../../docs/informes/capturas/2026-12-24/gt2-apuntar-un-gasto-1440.png)) |
+| GE9 | **Qué me deben y qué debo**: vencimientos, cobros y pagos a medias | Pendiente = total menos retención menos cobrado; entre empresas, 30 días si no se pactó otra cosa y nunca más de 60 (Ley 3/2004, art. 4) | ✔ (GT3, `test_gestion_gt3.py`, [captura](../../docs/informes/capturas/2026-12-24/gt3-cobros-y-pagos-1440.png)) |
+| GE10 | **Retención del 1 %** para quien está en módulos y trabaja para una empresa | RD 439/2007, art. 95.6. También en Presupuestos, que hoy solo ofrece 0, 7 y 15 % | ◐ en la factura, sí (GT1); en Presupuestos, no: hay que rehacer su tabla |
+| GEP1 | «Hoy»: facturas por hacer, vencidas, pagos de la semana y gastos sin justificante | Prueba y captura por rol | ✔ (GT3, [captura](../../docs/informes/capturas/2026-12-24/gt4-hoy-1440.png); el colaborador no lo recibe) |
+| GEP2 | De un presupuesto aceptado a la factura en PDF, **medido** (objetivo, hipótesis: menos de un minuto) | Toques y tiempo en 1440 y 820 | ◐ 4 toques, 7 si falta el NIF ([auditoría](gestion/AUDITORIA.md)); falta medir a una persona |
+| GEP3 | Demo rica e inventada, con facturas en todos los estados | Cada tarjeta de «Hoy» tiene algo | ✔ (GT4, `test_gestion_gt4.py`) |
+| GEP4 | Recorrido de un día, con capturas | [AUDITORIA.md](gestion/AUDITORIA.md) | ✔ (GT4) |
+| GEP5 | Revisión «¿parece un producto de 10.000 €?» por una persona, mejor un autónomo | Los socios | ✘ |
 
 ## Facturas (las facturas de proveedores, leídas solas)
 
@@ -57,7 +74,7 @@ Perfil `autonomo` del programa de centros (D-057, propuesta). Norma leída: [pre
 | PRP5 | Revisión «¿parece un producto de 10.000 €?» por una persona, mejor un autónomo | ✘ |
 
 ### Lo que Presupuestos no promete (y por qué)
-- **Facturar.** Ni factura, ni ticket, ni cobro: es lo que lo deja fuera de VERI*FACTU. Los cuatro programas leídos convierten el presupuesto en factura con un clic, y **es lo primero que va a echar de menos un cliente**: hoy tiene que volver a teclearlo en su programa. Llega con Gestión (GE1).
+- **Facturar.** Ni factura, ni ticket, ni cobro: es lo que lo deja fuera de VERI*FACTU. Los cuatro programas leídos convierten el presupuesto en factura con un clic, y **es lo primero que va a echar de menos un cliente**: hoy tiene que volver a teclearlo en su programa. Está en Gestión desde el 24/12/2026 (GE6), sin activar.
 - **Aceptar por internet y saber si el cliente lo ha abierto** (Holded, Billin, STEL Order y Jobber): necesita el puente de la fase E. Aquí se firma en la pantalla del autónomo o se apunta que aceptó con papel.
 - **Mandar solo.** El correo o el WhatsApp se abren preparados y los manda la persona.
 - **Descuento de un importe fijo:** solo porcentajes; con varios tipos de IVA habría que repartirlo y no se ha pensado cómo se explica.

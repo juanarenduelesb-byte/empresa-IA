@@ -20,7 +20,7 @@ Cómo se usa el programa en una peluquería o barbería, de la mañana al cierre
 
 ## Lo que configura dirección (Gestión)
 - **Avisos** ([captura](../../../docs/informes/capturas/2026-12-04/peluqueria-gestion-avisos-1440.png)): cada aviso tiene su interruptor, su texto (con huecos como `{nombre}`) y la vista previa.
-  - *Recordatorio la víspera*: a todas las citas de mañana.
+  - *Recordatorio la víspera*: a todas las citas de mañana. Si mañana está cerrado, también a las del próximo día abierto, y el mensaje dice qué día es. Si la cita se anula o se mueve después, el aviso desaparece.
   - *Petición de reseña*: el día después de la visita, con el **enlace de tu ficha de Google** (en Google, «Pedir reseñas»). Sin enlace no se enciende.
   - *Cumpleaños* y *Clientes sin venir*: solo a quien acepta comunicaciones.
   - *Visitas sin cobrar*: a quien vino y no pagó, el día después y cada 7 días.

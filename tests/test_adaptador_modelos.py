@@ -238,3 +238,54 @@ def test_una_conexion_cortada_a_mitad_es_transitoria(monkeypatch):
             a.completar(P)
         assert a.registro[0].intentos == 3 and "HOG-0001" not in str(e.value), type(corte).__name__
         assert "HOG-0001" not in json.dumps(a.registro_json())
+
+
+def test_hace_caso_a_lo_que_pide_la_api_al_reintentar():
+    """`CLAUDE-ERRORES`, leída el 24/12: seguir `retry-after` y `x-should-retry`. Antes se insistía sin mirarlas."""
+    bien = (200, {"content": [{"type": "text", "text": "ok"}], "usage": {}})
+    fallo = {"error": {"type": "rate_limit_error"}}
+
+    def probar(*respuestas):
+        cola, dormidos = list(respuestas), []
+        p = ProveedorClaude("claude-x", clave="inventada", enviar=lambda req, plazo: cola.pop(0))
+        a = Adaptador(p, dormir=dormidos.append)
+        try:
+            salida = a.completar(Peticion("s", "m", "prueba")).texto
+        except (ErrorClasificado, Agotado) as e:
+            salida = type(e).__name__
+        return salida, len(cola), dormidos
+
+    salida, _, dormidos = probar((429, fallo, {"retry-after": "7"}), bien)
+    assert salida == "ok" and dormidos == [7.0]
+    # Pide más de lo que se espera: se para en el primer intento, sin dormir.
+    assert probar((429, fallo, {"retry-after": "3600"}), bien) == ("Agotado", 1, [])
+    assert probar((500, fallo, {"x-should-retry": "false"}), bien) == ("Agotado", 1, [])
+    # Si no cabe en el plazo total, no se duerme para acabar igual sin respuesta.
+    reloj = iter([0, 0, 100] + [100] * 9)
+    p = ProveedorClaude("claude-x", clave="inventada", enviar=lambda r, s: (429, fallo, {"retry-after": "30"}))
+    a = Adaptador(p, dormir=lambda s: pytest.fail("no tenía que dormir"), reloj=lambda: next(reloj))
+    with pytest.raises(Agotado):
+        a.completar(Peticion("s", "m", "prueba"))
+    # Una cabecera rara no rompe nada ni espera para siempre.
+    for raro in ("Wed, 21 Oct 2026 07:28:00 GMT", "nan", "inf", "-5", ""):
+        salida, _, dormidos = probar((529, fallo, {"retry-after": raro}), bien)
+        assert salida == "ok" and 0 <= dormidos[0] <= 1, raro
+
+
+def test_las_cabeceras_llegan_desde_la_respuesta_de_verdad(monkeypatch):
+    import email.message
+    import io
+    import urllib.error
+    import urllib.request
+
+    cab = email.message.Message()
+    cab["Retry-After"] = "9"
+
+    def abrir(req, timeout):
+        cuerpo = io.BytesIO(b'{"error": {"type": "rate_limit_error"}}')
+        raise urllib.error.HTTPError(req.full_url, 429, "x", cab, cuerpo)
+
+    monkeypatch.setattr(urllib.request, "urlopen", abrir)
+    with pytest.raises(ErrorClasificado) as e:
+        ProveedorClaude("claude-x", clave="inventada").llamar(Peticion("s", "m", "prueba"), 5)
+    assert e.value.tipo == "transitorio" and e.value.esperar_s == 9

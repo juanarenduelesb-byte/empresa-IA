@@ -11,7 +11,7 @@ desde el QR de Gestión › Tablets y móviles (`/autoridad.crt`).
 - Claves EC P-256 (las que usa mkcert por defecto para el servidor, y las que admiten todos los navegadores).
 - El certificado del servidor dura 825 días, el máximo que aceptan iOS y macOS para certificados de servidor
   (nota HT210176 de Apple, «Requirements for trusted certificates in iOS 13 and macOS 10.15»); se rehace solo
-  si cambia la IP o le quedan menos de 30 días.
+  si cambia la IP, le quedan menos de 30 días o no cuadra con su clave o con la autoridad.
 - Todo en `centro-https/` junto a la base; las claves privadas solo legibles por el usuario del ordenador.
   La clave de la autoridad no sale nunca del ordenador: la tablet solo recibe su certificado (público).
 """
@@ -24,6 +24,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from cryptography import x509
+from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
@@ -85,6 +86,16 @@ def _nombres_del(cert: x509.Certificate) -> tuple[set[str], set[str]]:
     return set(san.get_values_for_type(x509.DNSName)), {str(i) for i in san.get_values_for_type(x509.IPAddress)}
 
 
+def _cuadran(cert: x509.Certificate, clave: Path, autoridad: x509.Certificate) -> bool:
+    """El certificado lo firmó esta autoridad y la clave es la suya. Si se borró la autoridad o un corte dejó escrita
+    solo la clave nueva, se rehace: si no, las tablets no se fían o el programa no arranca con `--red` (24/12)."""
+    try:
+        cert.verify_directly_issued_by(autoridad)
+        return _lee_clave(clave).public_key() == cert.public_key()
+    except (ValueError, TypeError, InvalidSignature):
+        return False
+
+
 def preparar(base: Path, centro: str, ip: str | None, ahora: datetime | None = None) -> dict:
     """Deja lista la autoridad y un certificado del servidor válido para `ip`. Devuelve las rutas."""
     ahora = ahora or datetime.now(UTC)
@@ -96,7 +107,7 @@ def preparar(base: Path, centro: str, ip: str | None, ahora: datetime | None = N
     if crt.is_file() and key.is_file():
         actual = x509.load_pem_x509_certificate(crt.read_bytes())
         _, sus_ips = _nombres_del(actual)
-        vale = (ips <= sus_ips and actual.issuer == autoridad.subject
+        vale = (ips <= sus_ips and _cuadran(actual, key, autoridad)
                 and actual.not_valid_after_utc - ahora > timedelta(days=RENOVAR_DIAS))
         if vale:
             return {"carpeta": carpeta, "certificado": crt, "clave": key, "autoridad": carpeta / "autoridad.crt"}

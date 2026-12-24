@@ -1,5 +1,7 @@
 # Contrato de encargo del tratamiento (art. 28 RGPD) · BORRADOR PARA ABOGADO
 
+> **Nota del 23/12/2026 (D-059):** la marca es Esclusa. Donde pone «Varios», el nombre provisional de noviembre, se refiere a la misma empresa. El texto no se ha cambiado; la razón social sigue pendiente (M-003).
+
 > No firmar ni enviar. Se recomienda **no redactar cláusulas propias**: adoptar las cláusulas contractuales tipo de la Comisión ([CCT-ENCARGO-2021-915](../../../knowledge/fuentes/registro.md#cct-encargo-2021-915)) sin modificarlas y rellenar sus cuatro anexos. Valen como garantía suficiente del art. 28 (art. 28.6 y 28.7 del RGPD). Lo que sigue es cómo rellenarlas para el proceso de referencia, más una comprobación del art. 28.3.
 
 ## 1. Papeles

@@ -18,7 +18,7 @@
   - que las reglas dan exactamente lo esperado;
   - que el plazo se lee del dominio, no del código;
   - que las incoherencias comprobables y el ramo de la póliza no dependen de la IA.
-- `python -m varios.seguros.medicion` mide campo por campo cuánto se parecen los hechos que saca un modelo a los de `hechos` (Q3). Sin clave usa el modelo simulado, que devuelve lo anotado: su 20 de 20 no mide nada. Con `--claude MODELO` la IA lee `mensaje` de verdad. Esa será la parte del examen de 50 casos que mide la extracción.
+- `python -m varios.seguros.medicion` mide campo por campo cuánto se parecen los hechos que saca un modelo a los de `hechos` (Q3). Sin clave usa el modelo simulado, que devuelve lo anotado: su 20 de 20 no mide nada. Con `--claude` la IA lee `mensaje` de verdad, con un tope de gasto: [guía de dos minutos](GUIA-MEDIR.md). Esa será la parte del examen de 50 casos que mide la extracción.
 
 ## Cobertura
 | Acción esperada | Casos |

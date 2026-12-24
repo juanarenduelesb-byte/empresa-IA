@@ -217,6 +217,9 @@ class Perfil(_Estricto):
         # Presupuestos (B1, D-057): el perfil no factura ni cobra, así que no puede llevar la caja.
         if "presupuestos" in self.modulos and {"caja", "obras", "ordenes", "reservas"} & set(self.modulos):
             raise ValueError("Un perfil de presupuestos no lleva caja ni módulos que facturan.")
+        # Gestión (GT1, D-062): factura lo que se aceptó en un presupuesto; sin presupuestos no tiene qué facturar.
+        if "gestion" in self.modulos and "presupuestos" not in self.modulos:
+            raise ValueError("Un perfil de gestión necesita el módulo de presupuestos.")
         # Alojamientos (A1): las reservas son de una unidad (apartamento, habitación o casa).
         if "reservas" in self.modulos and "unidades" not in self.modulos:
             raise ValueError("Un perfil con reservas necesita el módulo de unidades.")

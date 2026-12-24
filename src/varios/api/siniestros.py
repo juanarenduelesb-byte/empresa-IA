@@ -28,7 +28,7 @@ from .oficina import Ctx, _aprobacion, _documento, obtener_motor
 
 router = APIRouter(prefix="/siniestros", tags=["siniestros"])
 # Lo que más urge primero: un siniestro sale una vez en la lista, con lo que le falta.
-ORDEN = ("aprobacion", "paso_humano", "tarea_parada", "plan_parado", "encargo")
+ORDEN = ("aprobacion", "paso_humano", "tarea_parada", "plan_parado", "encargo", "plazo_libro", "carta")
 
 
 def _simulado() -> bool:
@@ -42,7 +42,9 @@ def bandeja(ctx: Ctx) -> dict:
         docs = {d.solicitud_id: d for d in repo.sesion.scalars(select(Documento).where(
             Documento.cliente_id == repo.cliente_id, Documento.canal.is_not(None)))}
         espera: dict[uuid.UUID, dict] = {}
-        for x in sorted(repo.esperan_a_persona(), key=lambda x: ORDEN.index(x["tipo"])):
+        todo = repo.esperan_a_persona() + Expediente(repo).cartas_por_aprobar()
+        plazo = {x["encargo_id"]: x["motivo"] for x in todo if x["tipo"] == "plazo_libro"}
+        for x in sorted(todo, key=lambda x: ORDEN.index(x["tipo"])):
             espera.setdefault(x["encargo_id"], x)
         lista = []
         for s in repo.solicitudes():
@@ -52,9 +54,11 @@ def bandeja(ctx: Ctx) -> dict:
                 lista.append({"id": str(s.id), "titulo": s.titulo, "estado": s.estado, "riesgo": s.riesgo,
                               "canal": docs[s.id].canal, "recibido_el": docs[s.id].recibido_el.isoformat(),
                               "espera": espera[s.id]["tipo"] if s.id in espera else None,
+                              "plazo_libro": plazo.get(s.id),
                               "poliza": (r or x).valores["poliza_numero"] if x else None,
                               "accion": (r or p).resultado["accion"] if p else None,
                               "excepciones": (r or p).resultado["excepciones"] if p else []})
+        lista.sort(key=lambda x: x["plazo_libro"] is None)  # Q10: primero, a los que se les acaba el plazo
         return {"siniestros": lista, "se_puede_avanzar": _simulado()}
 
 
@@ -69,21 +73,30 @@ def detalle(encargo_id: uuid.UUID, ctx: Ctx) -> dict:
         x = next(iter(reversed(repo.extracciones(sol.id))), None)
         nombres = repo.nombres()
         exp = Expediente(repo).ver(sol.id)
+        if exp["carta"] and exp["carta"]["decision"]:
+            exp["carta"]["decision"]["nombre"] = nombres.get(exp["carta"]["decision"]["por"], "")
+        espera = [y for y in repo.esperan_a_persona() if y["encargo_id"] == sol.id]
         if exp["revision"]:
             exp["revision"]["nombre"] = nombres.get(exp["revision"]["revisado_por"], "")
         return {
             "id": str(sol.id), "titulo": sol.titulo, "estado": sol.estado, "riesgo": sol.riesgo,
-            "mensaje": _documento(docs[-1]),
+            "mensaje": _documento(docs[-1]) | {"parecidos": [
+                {"encargo_id": str(p.solicitud_id), "recibido_el": p.recibido_el.isoformat(), "canal": p.canal}
+                for p in repo.parecidos(docs[-1])]},
             "decision": next(({"decision": d.decision, "motivo": d.motivo, "modelo": d.modelo}
                               for d in reversed(repo.decisiones(sol.id))), None),
             "extraccion": x and {"valores": x.valores, "desconocidos": x.desconocidos, "notas": x.notas,
                                  "modelo": x.modelo},
             **exp,
-            "aprobacion": next((_aprobacion(a) for a in reversed(repo.aprobaciones(sol.id)) if a.tarea_id), None),
+            "aprobacion": next((_aprobacion(a) | {"intentada": repo.intentada(a)}
+                                for a in reversed(repo.aprobaciones(sol.id)) if a.tarea_id), None),
             "tareas": [{"id": str(t.id), "paso": (t.clave_idempotencia or "").rsplit(":", 1)[-1], "estado": t.estado,
                         "omitida": t.omitida, "error": t.ultimo_error if t.estado == "blocked" else None}
                        for t in repo.tareas(sol.id) if t.plan_id is not None],
-            "espera": [y["tipo"] for y in repo.esperan_a_persona() if y["encargo_id"] == sol.id],
+            "espera": [y["tipo"] for y in espera],
+            "plazo_libro": next((y["motivo"] for y in espera if y["tipo"] == "plazo_libro"), None),
+            # Quien revisó alguna vez los datos no aprueba la apertura (Q4), aunque la última revisión sea de otro.
+            "revisores": repo.revisores(sol.id),
             "historia": [{"momento": e.momento.isoformat(), "actor": nombres.get(e.actor, e.actor), "accion": e.accion,
                           "despues": e.despues, "motivo": e.motivo} for e in repo.eventos(sol.id)],
             "opciones": {"ramo": list(get_args(Ramo)), "causa": list(causas()),

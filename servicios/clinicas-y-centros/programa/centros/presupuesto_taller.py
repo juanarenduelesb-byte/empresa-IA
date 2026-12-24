@@ -644,7 +644,8 @@ def _fecha_entrega(valor, desde: date) -> str:
 
 
 def componer_resguardo(taller: dict, o: dict, numero: str, nombre: str, domicilio: str, coche: dict,
-                       finalidad: str, trabajos: list[dict], entrega: str, firmante: str, emitido_en: str) -> str:
+                       finalidad: str, trabajos: list[dict], entrega: str, firmante: str, emitido_en: str,
+                       encargo: str | None = None) -> str:
     """Art. 14.7.1: el contenido mínimo del resguardo de depósito, apartado por apartado."""
     cuando_entrega = _dia(entrega) + (f" a las {entrega[11:16]}" if len(entrega) > 10 else "")
     texto = [
@@ -657,7 +658,9 @@ def componer_resguardo(taller: dict, o: dict, numero: str, nombre: str, domicili
         f"El vehículo queda en el taller {FINALIDADES[finalidad]}.",  # 14.7.1.c
     ]
     if finalidad == "reparacion":  # 14.7.1.d
-        texto += ["", "Reparación y servicios:", *[_linea_texto(t) for t in trabajos]]
+        # La descripción sucinta es lo que el cliente encargó al renunciar: sin líneas apuntadas, es lo único que hay.
+        texto += ["", "Reparación y servicios:", *([f"Lo que encarga: {encargo}"] if encargo else []),
+                  *[_linea_texto(t) for t in trabajos]]
         if trabajos:
             texto.append(f"Importe: {_eur(sum(t['precio_cent'] for t in trabajos))} (IVA incluido).")
         else:
@@ -702,7 +705,8 @@ def emitir_resguardo(conn: sqlite3.Connection, orden_id: int, persona_id: int, f
         cuando = momento.isoformat(timespec="seconds")
         numero = _numero(conn, "orden_resguardo", "RD", momento.year)
         doc = componer_resguardo(taller, dict(o), numero, nombre, domicilio, coche, finalidad, trabajos, entrega,
-                                 _persona(conn, persona_id), cuando)
+                                 _persona(conn, persona_id), cuando,
+                                 _renuncia(conn, orden_id)["encargo"] if finalidad == "reparacion" else None)
         return conn.execute(
             "INSERT INTO orden_resguardo (orden_id, numero, finalidad, entrega_prevista, documento, documento_sha256,"
             " firma_taller_png, firma_taller_sha256, emitido_en, persona_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",

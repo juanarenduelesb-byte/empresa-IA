@@ -2,7 +2,7 @@
 
 Ficha de cada servicio de la [familia a medida](README.md). Cada una dice qué es, para quién, qué se entrega, cuánto tarda, cómo se mide, qué riesgo tiene y de dónde sale la idea.
 
-**Cómo leerla.** «Cuánto tarda» es una **hipótesis** de Claude sin medir: se corrige con el primer encargo de cada tipo. El precio está «[POR CONFIRMAR]» en todos porque el repositorio no tiene precios propios. El riesgo es para el cliente y para Varios: **bajo** (no toca sistemas ni datos del cliente), **medio** (toca sus sistemas o datos, sin hablar con terceros) y **alto** (habla con terceros en nombre del cliente o trata datos sensibles).
+**Cómo leerla.** «Cuánto tarda» es una **hipótesis** de Claude sin medir: se corrige con el primer encargo de cada tipo. El precio está «[POR CONFIRMAR]» en todos porque el repositorio no tiene precios propios. El riesgo es para el cliente y para Esclusa: **bajo** (no toca sistemas ni datos del cliente), **medio** (toca sus sistemas o datos, sin hablar con terceros) y **alto** (habla con terceros en nombre del cliente o trata datos sensibles).
 
 Propuesta (D-053), pendiente de los socios. Nada de esto se ha construido para un cliente.
 
@@ -36,7 +36,7 @@ Propuesta (D-053), pendiente de los socios. Nada de esto se ha construido para u
 - **Cuánto tarda.** 2 a 4 semanas (hipótesis); depende de lo ordenados que estén los documentos.
 - **Cómo se mide.** Respuestas con cita que existe y es la correcta, y preguntas sin resultado (la métrica de P04 en docs/29). Se mide sobre el banco de preguntas antes de darlo a la plantilla.
 - **Riesgo: medio.** Que invente una respuesta o cite mal: por eso cita siempre y se prueba antes. Que alguien vea un documento que no debe: los permisos de la carpeta se respetan y se prueban. Si los documentos tienen datos personales, encargo de tratamiento.
-- **De dónde sale.** El cerebro y el motor de conocimiento de Varios ([docs/04](../../docs/04-motor-de-conocimiento.md), [docs/11](../../docs/11-cerebro-en-claude.md)): es lo que hemos hecho para nosotros.
+- **De dónde sale.** El cerebro y el motor de conocimiento de Esclusa ([docs/04](../../docs/04-motor-de-conocimiento.md), [docs/11](../../docs/11-cerebro-en-claude.md)): es lo que hemos hecho para nosotros.
 
 ## 4. Asistente de atención a vuestros clientes
 

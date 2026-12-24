@@ -170,10 +170,15 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
     """
     import random
 
-    if sector == "autonomo":  # B1 (D-057): sin caja; su demo son meses de presupuestos
+    if sector in ("autonomo", "gestion"):  # B1 (D-057): sin caja; su demo son meses de presupuestos
         from . import presupuestos_demo
 
-        return presupuestos_demo.crear(conn, ahora or datetime.now())
+        r = presupuestos_demo.crear(conn, ahora or datetime.now(), sector)
+        if sector == "gestion":  # GT4: además, facturas, cobros, gastos y pagos
+            from . import gestion_demo
+
+            gestion_demo.completar(conn, ahora or datetime.now(), carpeta_archivos)
+        return r
     from . import bonos as _bonos  # noqa: F401  (los bonos se venden con la caja)
     from . import caja, formulas
 
@@ -1696,8 +1701,8 @@ def dibujo_ejercicio_demo(postura: str) -> bytes:
     for seg in mueble:
         linea(*seg, 2.2, (150, 152, 160))
     for seg in cuerpo:
-        linea(*seg, 3.6, (70, 70, 240))
-    punto(*cabeza, 10, (70, 70, 240))
+        linea(*seg, 3.6, (10, 107, 118))
+    punto(*cabeza, 10, (10, 107, 118))
     return _png(ancho, alto, [bytes(pix[f * ancho * 3:(f + 1) * ancho * 3]) for f in range(alto)])
 
 

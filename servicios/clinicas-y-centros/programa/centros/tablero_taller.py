@@ -9,14 +9,16 @@ con retraso y después el que más lleva en ese estado.
 foto (del trabajo si la hay; si no, de la recepción) y sus avisos:
 - **Con retraso:** la fecha prevista de entrega ya ha pasado y el coche no está listo. La fecha es la de la orden,
   que al aceptar el presupuesto es la que el presupuesto dice (RD 1457/1986, art. 14.2.f: «La fecha prevista de
-  entrega del vehículo ya reparado, a partir de la aceptación del presupuesto»); si no hay, la del resguardo de
-  depósito para la reparación (art. 14.7.1.e: «Fecha prevista de entrega, bien del presupuesto solicitado, bien del
-  vehículo reparado»). Sin fecha, no hay retraso que avisar.
+  entrega del vehículo ya reparado, a partir de la aceptación del presupuesto»); si no hay presupuesto aceptado, la
+  del resguardo de depósito para la reparación (art. 14.7.1.e: «Fecha prevista de entrega, bien del presupuesto
+  solicitado, bien del vehículo reparado»), que es la que tiene el cliente por escrito; y si tampoco lo hay, la
+  apuntada en la recepción. Sin fecha, no hay retraso que avisar.
 - **Presupuesto que vence:** esperando aceptación, hasta qué día vale el presupuesto presentado (art. 14.1: «validez
   mínima de doce días hábiles»; la fecha la calcula `presupuesto_taller.py`) y si ya ha caducado.
 - **Sin resguardo:** el coche se queda en el taller y todavía no tiene resguardo de depósito ni presupuesto firmado
   por los dos (art. 14.7: «el taller entregará al usuario un resguardo acreditativo del depósito del vehículo»).
 - **Qué pieza espera:** la nota con la que pasó a «esperando piezas».
+- **Sin quien lo lleve:** lo llevaba alguien que ya no está en el equipo. Sigue saliendo en el filtro con su nombre.
 
 **Filtros:** quién lo lleva (una persona o «sin nadie»), un texto (matrícula, número de orden, coche o cliente) y
 «solo con retraso».
@@ -44,6 +46,7 @@ from pathlib import Path
 
 from . import presupuesto_taller as pt
 from . import recepcion, vehiculos
+from .clientes import _plano
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 
@@ -123,19 +126,20 @@ def fotos(conn: sqlite3.Connection, orden_id: int) -> list[dict]:
 # --- El tablero -----------------------------------------------------------------------------------------------------
 
 def _limpio(texto: str | None) -> str:
-    return "".join((texto or "").upper().split()).replace("-", "")
+    """Sin tildes, espacios ni guiones: «begona» encuentra a «Begoña» y «0000-aei» a «0000AEI»."""
+    return "".join(_plano(texto or "").split()).replace("-", "")
 
 
 def _prevista(conn: sqlite3.Connection, o: sqlite3.Row) -> tuple[str | None, str | None]:
-    """(fecha prevista de entrega, de dónde sale): la de la orden (art. 14.2.f, al aceptar) o la del resguardo para la
-    reparación (art. 14.7.1.e)."""
-    if o["entrega_prevista"]:
-        aceptado = pt._aceptado(conn, o["id"])
-        return o["entrega_prevista"][:10], ("presupuesto aceptado (art. 14.2.f)" if aceptado
-                                            else "apuntada en la recepción")
+    """(fecha prevista de entrega, de dónde sale): la del presupuesto aceptado (art. 14.2.f), la del resguardo para la
+    reparación (art. 14.7.1.e) o la apuntada en la recepción, en ese orden."""
+    if o["entrega_prevista"] and pt._aceptado(conn, o["id"]):
+        return o["entrega_prevista"][:10], "presupuesto aceptado (art. 14.2.f)"
     r = conn.execute("SELECT entrega_prevista FROM orden_resguardo WHERE orden_id = ? AND finalidad = 'reparacion'"
                      " ORDER BY id DESC LIMIT 1", (o["id"],)).fetchone()
-    return (r["entrega_prevista"][:10], "resguardo de depósito (art. 14.7.1.e)") if r else (None, None)
+    if r:
+        return r["entrega_prevista"][:10], "resguardo de depósito (art. 14.7.1.e)"
+    return (o["entrega_prevista"][:10], "apuntada en la recepción") if o["entrega_prevista"] else (None, None)
 
 
 def _tarjeta(conn: sqlite3.Connection, o: sqlite3.Row, ahora: datetime, pantalla: bool) -> dict:
@@ -164,6 +168,9 @@ def _tarjeta(conn: sqlite3.Connection, o: sqlite3.Row, ahora: datetime, pantalla
     if o["estado"] in SIN_TERMINAR + ("listo",) and pt.deposito(conn, o["id"]) is None:
         avisos.append({"clase": "aviso", "texto": "Sin resguardo",
                        "detalle": "El coche se queda en el taller sin resguardo de depósito (art. 14.7)."})
+    if o["estado"] not in vehiculos.ORDEN_CERRADA and o["responsable_id"] and not o["responsable_activa"]:
+        avisos.append({"clase": "mal", "texto": "Sin quien lo lleve",
+                       "detalle": f"{o['responsable']} ya no está en el equipo: elige quién lo lleva."})
     # T9: averías ocultas sin avisar al cliente, con la cuenta atrás de las 48 horas (art. 14.6).
     from . import ocultas_taller
     for a in conn.execute("SELECT * FROM averia_oculta WHERE orden_id = ? AND estado = 'detectada' ORDER BY id",
@@ -208,7 +215,7 @@ def tablero(conn: sqlite3.Connection, ahora: datetime | None = None, responsable
     if not 0 <= dias_entregados <= 60:
         raise DatoNoValido("Los entregados se enseñan de 0 a 60 días.")
     filas = conn.execute(
-        "SELECT o.*, v.matricula, v.marca, v.modelo, p.nombre AS responsable,"
+        "SELECT o.*, v.matricula, v.marca, v.modelo, p.nombre AS responsable, p.activa AS responsable_activa,"
         " TRIM(c.nombre || ' ' || IFNULL(c.apellidos, '')) AS cliente,"
         " (SELECT e.momento FROM orden_estado e WHERE e.orden_id = o.id AND e.hasta = 'entregado') AS entregado_en"
         " FROM orden o JOIN vehiculo v ON v.id = o.vehiculo_id JOIN cliente c ON c.id = o.cliente_id"
@@ -239,7 +246,12 @@ def tablero(conn: sqlite3.Connection, ahora: datetime | None = None, responsable
         columnas[o["estado"]].append(t)
     for lista in columnas.values():
         lista.sort(key=lambda t: (-t["retraso_dias"], t["desde"]))
-    personas = quien_puede_llevar(conn)
+    personas = [{**p, "activa": True} for p in quien_puede_llevar(conn)]
+    # Quien se ha ido y todavía tiene coches a su nombre: en el filtro, para repartirlos (no se le asigna ninguno más).
+    conocidas = {p["id"] for p in personas}
+    for pid in sorted(k for k in por_persona if k != "sin" and k not in conocidas):
+        f = conn.execute("SELECT id, nombre, rol FROM persona WHERE id = ?", (pid,)).fetchone()
+        personas.append({**dict(f), "activa": False})
     return {
         "columnas": [{"estado": k, "texto": vehiculos.ESTADOS_ORDEN[k], "coches": columnas[k]} for k in COLUMNAS],
         "total": sum(len(v) for k, v in columnas.items() if k != "entregado"),

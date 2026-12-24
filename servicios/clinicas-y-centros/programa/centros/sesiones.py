@@ -51,6 +51,8 @@ def escribir(conn: sqlite3.Connection, cliente_id: int, persona_id: int, texto: 
             raise NoEncontrado(f"No existe la nota {corrige_id}.")
         if otra["cliente_id"] != cliente_id:
             raise DatoNoValido("La nota que corriges es de otro cliente.")
+        if conn.execute("SELECT 1 FROM nota_sesion WHERE corrige_id = ?", (corrige_id,)).fetchone():
+            raise DatoNoValido("Esa nota ya está corregida: corrige la última.")
     return conn.execute(
         "INSERT INTO nota_sesion (cliente_id, cita_id, persona_id, momento, zona, ajustes, texto, corrige_id, dolor)"
         " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",

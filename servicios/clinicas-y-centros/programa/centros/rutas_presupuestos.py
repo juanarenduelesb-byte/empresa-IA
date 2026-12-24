@@ -32,9 +32,11 @@ def _dentro(ruta: str, prefijos: tuple[str, ...]) -> bool:
     return any(ruta == p or ruta.startswith(p + "/") for p in prefijos)
 
 
-def motivo_prohibido(ruta: str, rol: str, metodo: str) -> str | None:
+def motivo_prohibido(ruta: str, rol: str, metodo: str, factura: bool = False) -> str | None:
     """Por qué no se puede pedir esa ruta con este perfil (None si se puede)."""
     if _dentro(ruta, SIN_FACTURAR):
+        if factura:  # Gestión (GT1): no hay caja ni tickets; la factura sale del presupuesto
+            return "Aquí se factura desde un presupuesto aceptado: no hay caja ni tickets."
         return "Este programa hace presupuestos: no factura, no cobra ni lleva la caja."
     if rol not in ("admin", "recepcion") and ruta not in DE_COLABORADOR:
         return "Los clientes, las tarifas y los presupuestos los llevan el titular y administración."

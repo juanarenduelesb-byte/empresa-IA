@@ -178,7 +178,7 @@
         return el('div', {class: clase},
           el(editar ? 'label' : 'span', {class: 'sn-k', for: editar ? 'sn-' + k : null}, c[1]),
           editar ? control(k, base) : el('span', {class: 'sn-val' + (falta ? ' nc' : '')}, valor(k, base[k])),
-          cambia || corr[k] ? el('small', {}, 'El modelo dijo: ' + valor(k, x.valores[k])) :
+          cambia || corr[k] ? el('small', {}, x.modelo === 'persona/a mano' ? 'Leído a mano' : 'El modelo dijo: ' + valor(k, x.valores[k])) :
             editar && falta && porConf.indexOf(k) >= 0 ? el('small', {}, 'El mensaje no lo dice: confírmalo') : null);
       })));
     }), x.notas.length ? el('p', {class: 'hint'}, 'El código ha quitado: ' + x.notas.map(legible).join('; ') + '.') : null);
@@ -335,6 +335,9 @@
       motivo('par2', 'Por qué'), el('div', {class: 'row'}, roto ? boton('Volver a revisarlo', 'p', con('par2', function (m) {
         otraVez(d, m);
       })) : boton('Que siga', 'p', con('par2', seguir)),
+        t && t.paso === 'extraer' && !d.extraccion ? boton('Leerlo yo', '', con('par2', function (m) {
+          hacer(function () { return O.llamar('POST', '/encargos/' + d.id + '/leer-a-mano', {motivo: m}); }, 'Rellena los datos y revísalo');
+        })) : null,
         salida && d.estado !== 'BLOQUEADO' ? null : boton('Cerrarlo', '', con('par2', function (m) {
           hacer(function () { return mover(d, roto ? 'EN_QA' : 'CANCELADO', m); }, 'Cerrado');
         })))));

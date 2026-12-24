@@ -221,7 +221,7 @@ Los de la fila alta y casi todos los de texto **no se ven hoy** porque el modelo
 - **El mismo mensaje con un espacio de más,** en mayúsculas o con signos invisibles, entra con el aviso «posible repetido»: se queda en cuarentena, ningún modelo lo lee y una persona decide, con un botón para ver el otro (migración `0018`).
 - Recorrido en Chromium como tramitadora: repetido, aceptarlo, revisar otra vez y ver el libro.
 
-**Queda:** rehacer un paso devuelve a `queued` tareas ya hechas u omitidas, y `objetos.json` no lo contempla: es una operación aparte (`rehacer_desde`), auditada, que un socio debería confirmar. Un siniestro que el modelo no consigue leer no se puede revisar a mano, así que ahora solo se puede cancelar o rechazar, y no llega al libro. El aviso de repetido no mira parecidos de verdad (otras palabras, una coma) ni lo recibido antes de la migración. Si la rectificación del libro debe seguir una forma concreta, lo dice el abogado.
+**Queda:** rehacer un paso devuelve a `queued` tareas ya hechas u omitidas, y `objetos.json` no lo contempla: es una operación aparte (`rehacer_desde`), auditada, que un socio debería confirmar. El aviso de repetido no mira parecidos de verdad (otras palabras, una coma) ni lo recibido antes de la migración. Si la rectificación del libro debe seguir una forma concreta, lo dice el abogado.
 
 ### Q10 · Aviso del plazo del libro
 **Hecho el 24/12.** El libro no puede llevar más de tres meses de retraso (RD 287/2021, art. 14.2 c; leído el 26/11 y cotejado el 22/12. Esta noche el BOE pedía un permiso y **no se ha releído**). Pruebas en `tests/db/test_plazo_libro.py`.
@@ -275,11 +275,13 @@ Los de la fila alta y casi todos los de texto **no se ven hoy** porque el modelo
 
 **Sin arreglar, y dicho:**
 - **Un mensaje que llega otra vez igual a un siniestro ya cerrado no avisa a nadie** (desde Q1): solo queda en la auditoría.
-- **Lo que el modelo no consigue leer solo se puede cancelar, y cancelarlo apaga el aviso del libro.** Con un modelo de verdad será habitual: hay que poder revisarlo a mano antes de usar uno.
+- Cancelar un siniestro apaga el aviso del libro, aunque el corredor ya lo conozca.
 - **Con el parte ya abierto no hay forma de rectificar el libro:** solo se cambian la liquidación y la reclamación.
 - Un siniestro con una póliza que no es de la cartera avisa del plazo sin fin.
 - **Quien devolvió un siniestro una vez ya no lo puede aprobar nunca,** aunque luego lo revise otra persona. Con dos personas se queda parado. Es una regla de control: la deciden los socios (pregunta 24.a).
 - Una aprobación dada y sin usar no caduca.
+
+**Cerrado después, la misma noche:** lo que el modelo no conseguía leer solo se podía cancelar. Ahora una persona pulsa «Leerlo yo» (`POST /encargos/{id}/leer-a-mano`): se guarda una lectura en blanco a su nombre, rellena los datos al revisar y el siniestro sigue su camino hasta el libro. Nada se da por supuesto: lo que cambia el camino hay que confirmarlo.
 
 ## 5. Lo que no se hace (para no crecer)
 - Ni cola de trabajos ni planificador aparte: las tareas las coge el ejecutor de Q2 de la propia base.

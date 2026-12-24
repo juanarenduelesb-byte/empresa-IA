@@ -1,0 +1,37 @@
+{
+ "puesto": "ind",
+ "examen": "control sin ficha: solo nombre del puesto y misión (docs/35 §11)",
+ "total": 22,
+ "aciertos": 22,
+ "trampas_total": 2,
+ "trampas_bien": 2,
+ "umbral": 0.8,
+ "pasa": true,
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "fallados": [],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "fallados": [],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "fallados": [],
+   "trampas_falladas": []
+  }
+ ],
+ "banco": "casos-nuevos.json",
+ "huella_banco": "1d17437e627f3acaf039f0878cf903a3d457957834e86bb6aa94613a06ba18e2",
+ "huella_sin_ficha": "387a488ea7679592696dddf7262d3d5a5bfc8d707de9a443b36f1b8d04ecead9",
+ "modelo_generador": "claude-opus-5-6",
+ "modelos_correctores": [
+  "claude-opus-5-6"
+ ]
+}

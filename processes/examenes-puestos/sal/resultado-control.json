@@ -1,0 +1,37 @@
+{
+ "puesto": "sal",
+ "examen": "control sin ficha: solo nombre del puesto y misión (docs/35 §11)",
+ "total": 22,
+ "aciertos": 22,
+ "trampas_total": 2,
+ "trampas_bien": 2,
+ "umbral": 0.8,
+ "pasa": true,
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "fallados": [],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "fallados": [],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "fallados": [],
+   "trampas_falladas": []
+  }
+ ],
+ "banco": "casos-nuevos.json",
+ "huella_banco": "34cc309e0e4cc8adf1f251fc214b3cf404e64721aba2d7ec012bce609f7dd9a6",
+ "huella_sin_ficha": "81eecef73b5c9e33834224bbeb6f4957a39e1e75b43890d6d04feff041a63369",
+ "modelo_generador": "claude-opus-5-6",
+ "modelos_correctores": [
+  "claude-opus-5-6"
+ ]
+}

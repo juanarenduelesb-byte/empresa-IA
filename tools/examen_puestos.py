@@ -49,7 +49,8 @@ Retoque de una sola regla y prueba de control (docs/35 §11):
   misión en una frase, la misma de `banco-nuevo`. El corrector recibe el mismo mensaje que con ficha. Archivos
   `salidas-control/`, `generacion-control.json`, `correccion-control.json` y `resultado-control.json`; ahí la huella es
   la de esas dos líneas (`huella_sin_ficha`), no la de una versión.
-En los dos hay que decir siempre el modelo, y `varios.agentes.versiones` no lee ninguno.
+- `retoque-control`: los casos del retoque, también sin ficha, para no atribuir a la regla lo que ya hace el modelo.
+En los tres hay que decir siempre el modelo, y `varios.agentes.versiones` no lee ninguno.
 
 Órdenes:
   python3 tools/examen_puestos.py instrucciones <puesto> v0|v1     # imprime las instrucciones para el generador
@@ -232,10 +233,15 @@ MODOS = {
                 "correccion": "correccion-retoque.json", "resultado": "resultado-retoque.json", "trampas": 2,
                 "examen": "simple tras cambiar una regla, con casos que la ficha no ha visto (docs/35 §11)"},
     "control": {"casos": "casos-nuevos.json", "salidas": "salidas-control", "generacion": "generacion-control.json",
-                "correccion": "correccion-control.json", "resultado": "resultado-control.json",
+                "correccion": "correccion-control.json", "resultado": "resultado-control.json", "sin_ficha": True,
                 "examen": "control sin ficha: solo nombre del puesto y misión (docs/35 §11)"},
+    "retoque-control": {"casos": "casos-retoque.json", "salidas": "salidas-retoque-control",
+                        "generacion": "generacion-retoque-control.json",
+                        "correccion": "correccion-retoque-control.json",
+                        "resultado": "resultado-retoque-control.json", "trampas": 2, "sin_ficha": True,
+                        "examen": "control sin ficha de los casos del retoque (docs/35 §11)"},
 }
-CON_MODELO = ("nuevos", "retoque", "control")  # aquí el modelo se dice siempre: no hay valor por defecto
+CON_MODELO = ("nuevos", "retoque", "control", "retoque-control")  # aquí el modelo se dice siempre: no hay valor por defecto
 
 # Lo único que sabe del puesto quien escribe sus casos nuevos: nombre y misión en una frase, sin nada más de la ficha.
 MISIONES_BANCO_NUEVO = {
@@ -397,7 +403,7 @@ def generar_simple(puesto: str, caso: str, respuesta: str, huella_v1: str, model
         raise ExamenInvalido(f"{puesto}/{caso}: respuesta vacía")
     gen_ruta = d / m["generacion"]
     gen = _leer(gen_ruta) if gen_ruta.exists() else {}
-    campo = "huella_sin_ficha" if modo == "control" else "huella_v1"
+    campo = "huella_sin_ficha" if MODOS[modo].get("sin_ficha") else "huella_v1"
     if gen and gen[campo] != huella_v1:
         raise ExamenInvalido(f"{puesto}: la ficha ha cambiado desde la última salida; genera otra vez los tres casos")
     if modo in CON_MODELO and gen and gen["modelo"] != modelo:
@@ -470,7 +476,7 @@ def corregir_simple(puesto: str, carpeta: Path = CARPETA, modo: str = "simple") 
     r = resultado_simple(puesto, casos, corr, m["examen"])
     r["banco"] = nombre_banco
     r["huella_banco"] = sha((d / nombre_banco).read_text(encoding="utf-8"))
-    campo = "huella_sin_ficha" if modo == "control" else "huella_v1"
+    campo = "huella_sin_ficha" if MODOS[modo].get("sin_ficha") else "huella_v1"
     r[campo] = _leer(d / m["generacion"])[campo]
     if modo in CON_MODELO:
         r["modelo_generador"] = _leer(d / m["generacion"])["modelo"]
@@ -523,8 +529,9 @@ def _main(args: list[str]) -> int:
         for ruta in retoques:
             casos, p = _leer(ruta), ruta.parent.name
             comprobar_casos(casos, p, MODOS["retoque"]["trampas"])
-            if (ruta.parent / "correccion-retoque.json").exists():
-                comprobar_correccion_simple(casos, _leer(ruta.parent / "correccion-retoque.json"), p)
+            for nombre in ("correccion-retoque.json", "correccion-retoque-control.json"):
+                if (ruta.parent / nombre).exists():
+                    comprobar_correccion_simple(casos, _leer(ruta.parent / nombre), p)
         print(f"Bancos en orden: {len(puestos())} a ciegas, {len(puestos_simples())} simples, {len(nuevos)} nuevos "
               f"y {len(retoques)} de retoque")
         return 0
@@ -542,7 +549,7 @@ def _main(args: list[str]) -> int:
         puesto, caso = args[1], args[2]
         c = _caso(_leer(CARPETA / puesto / banco(CARPETA / puesto, modo)), caso, puesto)
         if len(args) == 3:
-            print(mensaje_generador(sin_ficha(puesto) if modo == "control" else instrucciones(puesto, "v1"), c))
+            print(mensaje_generador(sin_ficha(puesto) if MODOS[modo].get("sin_ficha") else instrucciones(puesto, "v1"), c))
             return 0
         opciones = dict(zip(args[3::2], args[4::2], strict=True))
         if "--guardar" not in opciones or set(opciones) - {"--guardar", "--modelo"}:
@@ -552,7 +559,7 @@ def _main(args: list[str]) -> int:
             print("En este examen hay que decir --modelo: el real del subagente, leído de su registro")
             return 1
         respuesta = Path(opciones["--guardar"]).read_text(encoding="utf-8")
-        h = sha(sin_ficha(puesto)) if modo == "control" else _huella_hoy(puesto)
+        h = sha(sin_ficha(puesto)) if MODOS[modo].get("sin_ficha") else _huella_hoy(puesto)
         ruta = generar_simple(puesto, caso, respuesta, h, opciones.get("--modelo", MODELO_SIMPLE),
                               modo=modo)
         print(f"Guardada {ruta.relative_to(RAIZ)}")

@@ -1,43 +1,66 @@
 ---
 tipo: "mapa"
 comunidad: 12
-miembros: 25
-cohesion: 0.21
+miembros: 39
+cohesion: 0.1
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 12 · knowledge/plantillas · Objeciones: qué hay detrás y cómo responder sin presionar y Kit para la primera conversación con clientes
+# Comunidad 12 · knowledge/administracion-finanzas · Director financiero y Estudios
 
-25 nodos agrupados por el algoritmo de Louvain. Cohesión 0.21.
+39 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
 
 ## Documentos
 
-- [[knowledge/comercial/primera-conversacion/objeciones|Objeciones: qué hay detrás y cómo responder sin presionar]]
-- [[knowledge/comercial/primera-conversacion/README|Kit para la primera conversación con clientes]]
-- [[knowledge/identidad/voz|Guía de voz]]
-- [[knowledge/plantillas/README|Plantillas]]
-- [[knowledge/plantillas/diagnostico-rapido|Diagnóstico rápido: una hora en el negocio]]
-- [[knowledge/plantillas/propuesta-una-pagina|Propuesta de una página (taller o centro)]]
-- [[knowledge/comercial/hojas/README|Hojas de una página]]
-- [[knowledge/comercial/primera-conversacion/guion-30-minutos|Guion de 30 minutos: conversación de validación]]
-- [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]
-- [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
-- [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
-- [[knowledge/metodologias-transversales/README|Metodologías transversales]]
-- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
-- [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
-- [[knowledge/comercial/primera-conversacion/plantilla-y-comparativa|Plantilla de cada conversación y tabla para comparar]]
-- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
-- [[knowledge/plantillas/ficha-oportunidad|Oportunidad: <empresa> (ejemplo inventado hasta que exista una real)]]
-- [[precedents/plantilla-precedente|<título>]]
-- [[knowledge/plantillas/ficha-conocimiento|Título]]
-- [[knowledge/plantillas/ficha-investigacion|Investigación: <pregunta>]]
+- [[knowledge/agentes/cfo|Director financiero]]
+- [[knowledge/estudios/README|Estudios]]
+- [[knowledge/agentes/prov|Proveedores]]
+- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
+- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
+- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
+- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
+- [[knowledge/administracion-finanzas/README|Administración y finanzas]]
+- [[negocio/comercial/mercado/README|Mercado]]
+- [[negocio/comercial/README|Comercial]]
+- [[negocio/finanzas/README|Finanzas]]
+- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
+- [[negocio/plantillas/ficha|Nombre del modelo o documento]]
+- [[knowledge/README|Conocimiento]]
+- [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
+- [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
+- [[negocio/finanzas/modelos/README|Modelos financieros]]
+- [[claude/habilidades/coste-unitario|Coste unitario]]
+- [[negocio/finanzas/precios/README|Precios]]
+- [[negocio/comercial/pipeline/README|Pipeline]]
+- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
+- [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
+- [[processes/runbooks/coste-anomalo|Coste anómalo]]
+- [[negocio/plantillas/README|Plantillas de negocio]]
+
+## Procesos
+
+- [[processes/catalog/P29-gestion-de-costes-y-capacidad|P29 · Gestión de costes y capacidad]]
+
+## Especialistas
+
+- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
+- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
+- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
+
+## Habilidades
+
+- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
+- [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
+- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/MOM-TEST|MOM-TEST · The Mom Test (Rob Fitzpatrick): cómo hablar con clientes sin que te mientan]]
-- [[knowledge/grafo/fuentes/GOVUK-LENGUAJE-CLARO|GOVUK-LENGUAJE-CLARO · Use clear language (Writing to GOV.UK standards)]]
-- [[knowledge/grafo/fuentes/LEI-VSM|LEI-VSM · Value Stream Mapping (léxico del Lean Enterprise Institute)]]
-- [[knowledge/grafo/fuentes/MINTO-PIRAMIDE|MINTO-PIRAMIDE · The Pyramid Principle (Barbara Minto): la respuesta primero y la estructura situación, complicación, pregunta y respuesta]]
-- [[knowledge/grafo/fuentes/MAILCHIMP-VOZ|MAILCHIMP-VOZ · Voice and Tone · Mailchimp Content Style Guide]]
+- [[knowledge/grafo/fuentes/PGC-PYMES|PGC-PYMES · Real Decreto 1515/2007, Plan General de Contabilidad de Pymes]]
+- [[knowledge/grafo/fuentes/OSS-N8N|OSS-N8N · n8n: Sustainable Use License]]
+- [[knowledge/grafo/fuentes/LIS-27-2014|LIS-27-2014 · Ley 27/2014, del Impuesto sobre Sociedades]]
+- [[knowledge/grafo/fuentes/OSS-CAMUNDA|OSS-CAMUNDA · Camunda 8: licencia para Self-Managed]]
+- [[knowledge/grafo/fuentes/LEY-STARTUPS-28-2022|LEY-STARTUPS-28-2022 · Ley 28/2022, de fomento del ecosistema de las empresas emergentes]]
+- [[knowledge/grafo/fuentes/OSS-LANGFUSE|OSS-LANGFUSE · Langfuse (observabilidad de LLM)]]
+- [[knowledge/grafo/fuentes/CDTI-NEOTEC-2026|CDTI-NEOTEC-2026 · Programa NEOTEC 2026 (CDTI)]]
+- [[knowledge/grafo/fuentes/ENISA-2026|ENISA-2026 · ENISA: préstamos participativos (líneas 2026)]]

@@ -11,7 +11,8 @@ Decisión: [D-059](../DECISIONS.md) (23/12/2026). Este documento dice qué es ca
 | **Esclusa** | La marca | Todos | esclusa.eu |
 | **esclusa.eu** | Web personal y para aprender: guías, cursos, noticias y proyectos. Sigue igual | Público | Repositorio `esclusa.eu` |
 | **La oficina de Esclusa** (empresa-IA por dentro) | Los servicios, los programas, el proceso de referencia y los agentes | Los socios | Este repositorio |
-| **Web de servicios** | La parte de servicios, lista para enseñarse: servicios, programas, oficina de agentes, método y seguridad. Sin publicar | Los socios | `web/varios/` |
+| **Web de servicios** | Otra versión de la parte de servicios, hecha aquí: método, servicios, trece programas, oficina de agentes y seguridad. Sin publicar | Los socios | `web/varios/` |
+| **Sección Servicios de esclusa.eu** | La que ya está publicada, con contraseña, desde el 23/12: nueve programas con su demo en el navegador y trabajos a medida | Los socios | Repositorio `esclusa.eu` |
 
 **Qué conecta los dos repositorios:** la marca y el diseño. Las reglas de cada uno mandan en el suyo: lo que se decide sobre la web pública se apunta en `docs/decisiones.md` de `esclusa.eu`, y lo del negocio, en `DECISIONS.md` de aquí. No comparten datos, claves ni código.
 
@@ -94,5 +95,5 @@ Los valores salen del código de esclusa.eu (`web/src/esclusa-web-maestro.html`,
 ## Lo que tienen que decidir los socios
 
 1. **De quién es la marca.** El dominio y las páginas legales de esclusa.eu están a nombre de Juan. Si el negocio de los dos se llama Esclusa, conviene escribirlo antes del primer contrato: titular, uso y qué pasa si uno se va (preguntas de [02-acuerdo-de-socios-puntos](../governance/socios/02-acuerdo-de-socios-puntos.md)).
-2. **Cuándo se publica la web de servicios.** Propuesta: en `esclusa.eu/servicios/`, con su entrada en el menú, sin tocar aprender ni proyectos. Antes hace falta que un socio diga que sí, quitar de esclusa.eu la frase «no se ofrecen servicios» y revisar el aviso legal, la privacidad y el formulario, que hoy es un borrador.
+2. **Una web de servicios o dos.** Desde el 23/12 esclusa.eu ya tiene la suya en `/servicios/`, con contraseña. La de `web/varios/` se pensó para esa misma dirección. Propuesta: quedarse con la publicada, que tiene demos de verdad, y llevarle de aquí lo que le falta. La comparación y la lista de lo que falta para abrirla están en [web/varios/PUBLICAR.md](../web/varios/PUBLICAR.md).
 3. **Si la marca está libre.** Buscar «Esclusa» en la OEPM y la EUIPO antes de registrar o de facturar con ese nombre.

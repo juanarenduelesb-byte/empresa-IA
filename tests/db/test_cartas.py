@@ -167,3 +167,19 @@ def test_la_carta_desde_la_bandeja(oficina):  # noqa: F811
     d = api.get(f"/siniestros/{sid}", headers=h["g"]).json()
     assert d["carta"]["decision"]["decision"] == "rechazada" and d["carta"]["decision"]["nombre"]
     assert api.get("/pendientes", headers=h["g"]).json() == []
+
+
+def test_las_causas_y_los_ramos_se_leen_con_tildes():
+    from typing import get_args
+
+    from varios.procesos.estados import RAIZ
+    from varios.seguros.apertura import Ramo
+    from varios.seguros.cartas import TILDES, legible
+    from varios.seguros.extraccion import causas
+
+    assert legible("danos_electricos") == "daños eléctricos" and legible("automovil") == "automóvil"
+    palabras = {p for c in (*causas(), *get_args(Ramo)) for p in c.split("_")}
+    assert set(TILDES) <= palabras  # ninguna de más
+    assert not [p for p in palabras if p.endswith("cion") and p not in TILDES]
+    js = (RAIZ / "oficina" / "siniestros.js").read_text(encoding="utf-8")
+    assert [k for k, v in TILDES.items() if f"{k}: '{v}'" not in js] == []

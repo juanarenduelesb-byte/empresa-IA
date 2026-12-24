@@ -60,7 +60,11 @@
   function hora(x) {
     return new Date(x).toLocaleString('es-ES', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
   }
-  function bonito(x) { var t = String(x).replace(/_/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); }
+  // Los códigos no llevan tildes; lo que se lee en la pantalla, sí. Las mismas que en seguros/cartas.py.
+  var TILDES = {automovil: 'automóvil', colision: 'colisión', danos: 'daños', electricos: 'eléctricos', averia: 'avería', caida: 'caída',
+    inundacion: 'inundación', erupcion: 'erupción', volcanica: 'volcánica', ciclonica: 'ciclónica', atipica: 'atípica',
+    rebelion: 'rebelión', sedicion: 'sedición', motin: 'motín', actuacion: 'actuación'};
+  function bonito(x) { var t = String(x).split('_').map(function (p) { return TILDES[p] || p; }).join(' '); return t.charAt(0).toUpperCase() + t.slice(1); }
   function valor(c, v) {
     if (v === null || v === undefined) return 'No consta';
     if (typeof v === 'boolean') return BOOL[v];
@@ -177,7 +181,7 @@
           cambia || corr[k] ? el('small', {}, 'El modelo dijo: ' + valor(k, x.valores[k])) :
             editar && falta && porConf.indexOf(k) >= 0 ? el('small', {}, 'El mensaje no lo dice: confírmalo') : null);
       })));
-    }), x.notas.length ? el('p', {class: 'hint'}, 'El código ha quitado: ' + x.notas.join('; ') + '.') : null);
+    }), x.notas.length ? el('p', {class: 'hint'}, 'El código ha quitado: ' + x.notas.map(legible).join('; ') + '.') : null);
   }
   function reglas(r) {
     return el('div', {},
@@ -317,8 +321,10 @@
       }, 'Sigue donde se quedó');
     }
     return seccion(roto ? 'La apertura se rechazó' : 'Lo tienes tú', null, el('div', {class: 'sn-d'},
-      el('p', {}, roto ? 'No se abre el parte. Ciérralo cuando esté resuelto.' : 'No avanza solo. Cuando lo hayas aclarado, que siga; o ciérralo si lo llevas fuera de aquí.'),
-      motivo('par2', 'Por qué'), el('div', {class: 'row'}, roto ? null : boton('Que siga', 'p', con('par2', seguir)),
+      el('p', {}, roto ? 'No se abre el parte. Si hay un dato mal, vuelve a revisarlo y se aprueba otra vez; si no, ciérralo.' : 'No avanza solo. Cuando lo hayas aclarado, que siga; o ciérralo si lo llevas fuera de aquí.'),
+      motivo('par2', 'Por qué'), el('div', {class: 'row'}, roto ? boton('Volver a revisarlo', 'p', con('par2', function (m) {
+        hacer(async function () { await mover(d, 'EN_QA', m); await mover(d, 'RETRABAJO', m); }, 'Listo para revisar');
+      })) : boton('Que siga', 'p', con('par2', seguir)),
         boton('Cerrarlo', '', con('par2', function (m) {
           hacer(function () { return mover(d, roto ? 'EN_QA' : 'CANCELADO', m); }, 'Cerrado');
         })))));

@@ -20,6 +20,11 @@ VERSION = "cartas-1"  # si cambia un texto, cambia también esto: la carta aprob
 CON_CARTA = ("pedir_documentacion", "trasladar_a_aseguradora")
 _CANAL = {"correo": "por correo", "telefono": "por teléfono", "whatsapp": "por WhatsApp",
           "formulario": "por el formulario", "presencial": "en la oficina"}
+# Los códigos del ramo y de la causa no llevan tildes; una carta, sí. Las mismas que en oficina/siniestros.js.
+TILDES = {"automovil": "automóvil", "colision": "colisión", "danos": "daños", "electricos": "eléctricos",
+          "averia": "avería", "caida": "caída", "inundacion": "inundación", "erupcion": "erupción",
+          "volcanica": "volcánica", "ciclonica": "ciclónica", "atipica": "atípica", "rebelion": "rebelión",
+          "sedicion": "sedición", "motin": "motín", "actuacion": "actuación"}
 _FIRMA = "Un saludo,\n[quién firma]\n{correduria}"
 _SALUD = ("Si hay alguien herido, no nos mande informes médicos ni otros datos de salud: díganos solo que hay heridos "
           "y le llamamos.")
@@ -42,6 +47,10 @@ class Carta:
 
 def _dia(x: str | None) -> str:
     return f"{date.fromisoformat(x):%d/%m/%Y}" if x else ""
+
+
+def legible(codigo: str) -> str:
+    return " ".join(TILDES.get(p, p) for p in codigo.split("_"))
 
 
 def _que_falta(v: dict) -> list[str]:
@@ -80,10 +89,10 @@ def redactar(accion: str, valores: dict, *, correduria: str, aseguradora: str | 
     if accion == "trasladar_a_aseguradora":
         datos = [f"- Póliza: {valores['poliza_numero']}"]
         if valores["ramo"]:
-            datos.append(f"- Ramo: {valores['ramo'].replace('_', ' ')}")
+            datos.append(f"- Ramo: {legible(valores['ramo'])}")
         datos.append(f"- Fecha que declara: {_dia(valores['fecha_ocurrencia'])}")
         if valores["causa"]:
-            datos.append(f"- Causa que declara: {valores['causa'].replace('_', ' ')}")
+            datos.append(f"- Causa que declara: {legible(valores['causa'])}")
         datos.append(f"- Recibido {aviso}")
         lista = "\n".join(datos)
         cuerpo = ("Buenos días:\n\nLes trasladamos la reclamación de una persona que dice haber sufrido un daño "

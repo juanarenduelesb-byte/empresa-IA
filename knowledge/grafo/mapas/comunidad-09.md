@@ -1,32 +1,32 @@
 ---
 tipo: "mapa"
 comunidad: 9
-miembros: 54
-cohesion: 0.19
+miembros: 55
+cohesion: 0.18
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 9 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
+# Comunidad 9 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Esclusa · empresa-IA, repositorio maestro
 
-54 nodos agrupados por el algoritmo de Louvain. Cohesión 0.19.
+55 nodos agrupados por el algoritmo de Louvain. Cohesión 0.18.
 
 ## Documentos
 
 - [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]]
-- [[docs/09-inventario-documental|Inventario documental]]
 - [[README|Esclusa · empresa-IA, repositorio maestro]]
+- [[docs/09-inventario-documental|Inventario documental]]
 - [[docs/fuentes/Atlas_Evolucion_v1.1_Modelo_Operativo_Procesos_y_Despliegue|Atlas Evolucion v1.1 Modelo Operativo Procesos y Despliegue]]
+- [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
 - [[knowledge/agentes/bib|Bibliotecario]]
 - [[docs/fuentes/04_04_ejecucion_agentes|Ejecucion agentes]]
-- [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
 - [[docs/fuentes/02_02_flujo_ceo|Flujo ceo]]
 - [[docs/fuentes/03_03_motor_conocimiento_obsidian|Motor conocimiento obsidian]]
 - [[docs/fuentes/Marco_Integral_Legal_Ciberseguridad_IA_Espana_UE_2026-11-16|Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16]]
 - [[docs/fuentes/06_06_calidad_gobierno|Calidad gobierno]]
 - [[docs/fuentes/09_09_comunicaciones_estados|Comunicaciones estados]]
-- [[docs/fuentes/05_05_seguridad_clientes|Seguridad clientes]]
 - [[docs/atlas/12-ciclo-proyecto|12 · Ciclo de vida de un proyecto con cliente]]
+- [[docs/fuentes/05_05_seguridad_clientes|Seguridad clientes]]
 - [[docs/atlas/08-seguridad|08 · Seguridad, identidad y aislamiento de clientes]]
 - [[docs/16-correcciones|Registro de correcciones a los documentos recibidos el 17/11/2026]]
 - [[docs/fuentes/07_07_infraestructura_portabilidad|Infraestructura portabilidad]]
@@ -44,8 +44,8 @@ tags:
 - [[docs/atlas/16-estados|16 · Estados de un encargo]]
 - [[docs/atlas/01-organizacion|01 · Organización: modelo matricial]]
 - [[docs/atlas/14-incidentes|14 · Operación y respuesta a incidentes]]
-- [[docs/atlas/13-ciclo-dato|13 · Ciclo de vida de un dato]]
 - [[docs/05-agentes-procesos-e-integraciones|Agentes, procesos e integraciones]]
+- [[docs/atlas/13-ciclo-dato|13 · Ciclo de vida de un dato]]
 - [[docs/atlas/11-infraestructura|11 · Infraestructura, desarrollo y portabilidad]]
 - [[knowledge/glosario/README|Glosario]]
 - [[docs/04-motor-de-conocimiento|Motor de conocimiento]]
@@ -60,6 +60,7 @@ tags:
 - [[docs/03-ceo-digital-y-orquestacion|CEO digital y orquestación]]
 - [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
 - [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
+- [[tools/panel/README|Página del panel de control]]
 - [[precedents/lessons-learned/2026-11-correcciones-documentales|Lección: los documentos base también tienen errores]]
 
 ## Decisiones

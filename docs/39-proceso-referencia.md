@@ -252,6 +252,13 @@ Los de la fila alta y casi todos los de texto **no se ven hoy** porque el modelo
 
 **Queda:** la forma de la API de Claude no se ha comprobado con una llamada real. Mide la extracción, no las señales del CEO. Son 20 casos; el examen es de 50 (S9) y su umbral lo ponen los socios.
 
+### Q13 · Guion del Control B
+**Hecho el 24/12:** [el guion](../processes/referencia-seguros-apertura-siniestros/CONTROL-B.md), con nueve escenas, lo que preguntará un tramitador y lo que falta para darlo por bueno. Ensayado en Chromium con dos sesiones, tramitadora y gerente.
+- `python -m varios.seguros.demo --control-b` añade a Atalaya los cuatro mensajes que el guion necesita: uno repetido, uno con órdenes escondidas, uno con un herido y uno que nadie contestó hace 75 días. `tests/db/test_demo_control_b.py` comprueba que enseñan lo que dice el guion.
+- **Arreglado al ensayarlo:** cuando la gerente rechazaba la apertura, la pantalla solo dejaba cerrar el siniestro; ahora también se puede «Volver a revisarlo». Las causas y los ramos salían sin tildes.
+
+**Queda, y es de los socios:** si el Control B vale con la IA simulada. La propuesta es medir antes una de verdad (Q12).
+
 ## 5. Lo que no se hace (para no crecer)
 - Ni cola de trabajos ni planificador aparte: las tareas las coge el ejecutor de Q2 de la propia base.
 - Ni sandbox (es «si da tiempo» de S6) ni llamadas reales a ninguna aseguradora: la apertura es **simulada**.

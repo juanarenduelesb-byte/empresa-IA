@@ -3725,7 +3725,7 @@ async function pantallaRecepcion(ordenId, alCambiar, ya) {
   const caja = h("div", { class: "pantalla-recepcion" });
   const zona = lienzoFirma();
   const pinta = () => {
-    const o = r.orden, rec = r.recepcion, firmada = rec.firmada, anulada = o.estado === "anulada", cerrada = firmada || anulada;
+    const o = r.orden, rec = r.recepcion, firmada = rec.firmada, anulada = o.estado === "anulada", cerrada = firmada || anulada || o.estado === "entregado";
     const cab = h("div", { class: "cabecera-dialogo cabecera-recepcion" },
       placa(r.vehiculo),
       h("div", {}, h("span", { class: "tenue pequeno" }, `Orden ${o.numero} · ${o.estado_texto}${firmada ? ` · recepción firmada el ${fecha(rec.firmado_en.slice(0, 10))}` : ""}`),
@@ -3764,7 +3764,7 @@ async function pantallaRecepcion(ordenId, alCambiar, ya) {
         h("button", { type: "button", class: `${RESULTADO_CLASE[k]}`, "aria-pressed": String(p.resultado === k), disabled: cerrada,
           onclick: () => marca(p.resultado === k ? null : k) }, r.resultados[k])));
       const alPresupuesto = p.resultado === "cambiar" && !anulada
-        ? (p.en_presupuesto ? h("span", { class: "pastilla conf" }, "En el presupuesto") : botonPresupuesto(p))
+        ? (p.en_presupuesto ? h("span", { class: "pastilla conf" }, "En el presupuesto") : rec.al_presupuesto ? botonPresupuesto(p) : null)
         : null;
       return h("li", { class: `punto-inspeccion${p.resultado ? " " + RESULTADO_CLASE[p.resultado] : ""}` },
         h("span", { class: "nombre-punto" }, p.nombre), botones, nota, alPresupuesto);
@@ -3845,7 +3845,7 @@ async function pantallaRecepcion(ordenId, alCambiar, ya) {
       ? h("div", { class: "tarjeta bloque-recepcion firmada" }, h("h3", {}, "4. Firma"),
         h("p", {}, rec.con_firma ? `✍ Firmada por el cliente el ${fecha(rec.firmado_en.slice(0, 10))} a las ${rec.firmado_en.slice(11, 16)}.` : `Sin firma del cliente: ${rec.sin_firma_motivo}.`),
         h("button", { type: "button", onclick: intenta(async () => verDocumentoRecepcion(await api("GET", `/api/ordenes/${ordenId}/recepcion/documento`), () => pantallaRecepcion(ordenId, alCambiar))) }, "Ver el documento firmado"))
-      : anulada ? null
+      : cerrada ? null
         : h("div", { class: "tarjeta bloque-recepcion" }, h("h3", {}, "4. Firma del cliente"),
           h("p", { class: "tenue pequeno" }, `El cliente firma que el coche entra como dice esta pantalla. Se guardan la fecha, la hora, quién lo recibe (${estado.yo.nombre}) y la huella de cada foto. Después ya no se cambia.`),
           zona, h("div", { class: "fila-compacta" }, h("button", { type: "button", class: "enlace", onclick: () => zona.lienzo.borrar() }, "Borrar y repetir"),
@@ -4982,7 +4982,7 @@ async function pintaTaller() {
     const mios = r.responsables.find((p) => p.id === estado.yo.id);
     const chip = (valor, texto, cuenta) => h("button", { type: "button", class: `chip${f.responsable === valor ? " activa" : ""}`, "aria-pressed": String(f.responsable === valor), onclick: () => { f.responsable = valor; recarga(); } }, texto, cuenta !== undefined ? h("span", { class: "cuenta" }, String(cuenta)) : null);
     chips.replaceChildren(...limpia([chip("", "Todos"), mios ? chip("yo", "Los míos", mios.coches) : null,
-      r.responsables.filter((p) => p.id !== estado.yo.id).map((p) => chip(String(p.id), p.nombre, p.coches)),
+      r.responsables.filter((p) => p.id !== estado.yo.id).map((p) => chip(String(p.id), p.activa ? p.nombre : `${p.nombre} (ya no está)`, p.coches)),
       chip("sin", "Sin nadie", r.sin_responsable)]));
     resumen.textContent = `${plural(r.total, "coche en el taller", "coches en el taller")}${r.con_retraso ? ` · ${r.con_retraso} con retraso` : ""} · entregados de los últimos ${r.dias_entregados} días`;
     tablero.replaceChildren(...r.columnas.map((c) => h("section", { class: `columna-tablero ${ICONO_COLUMNA[c.estado]}`, "aria-label": c.texto },

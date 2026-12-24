@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 
 ## Resumen
 
-- 7243 nodos: seccion 6315, documento 520, fuente 157, habilidad 65, decision 61, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11692 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 413 AMBIGUAS (para revisar).
+- 7246 nodos: seccion 6318, documento 520, fuente 157, habilidad 65, decision 61, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 11693 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 413 AMBIGUAS (para revisar).
 - 13 comunidades de temas.
 
 ## Nodos centrales
@@ -14,7 +14,7 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 Lo que más cosas conecta. Si cambia, cambia mucho.
 
 1. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 283 conexiones
-2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 276 conexiones
+2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 277 conexiones
 3. **Registro de decisiones** (`DECISIONS.md`) · 214 conexiones
 4. **Índice del conocimiento de Esclusa** (`knowledge/INDEX.md`) · 125 conexiones
 5. **Fase 1 del mandato de agentes · Informe de cierre** (`docs/34-fase1-informe.md`) · 103 conexiones
@@ -31,8 +31,8 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
 - **Registro de fuentes** · intermediación 0.083 · une la comunidad 1 con 0, 2, 3, 4, 6, 7
-- **Trabajo nocturno de Claude** · intermediación 0.066 · une la comunidad 0 con 1, 2, 3, 4, 6, 7
-- **Registro de decisiones** · intermediación 0.041 · une la comunidad 3 con 0, 1, 2, 4, 6, 7
+- **Trabajo nocturno de Claude** · intermediación 0.067 · une la comunidad 0 con 1, 2, 3, 4, 6, 7
+- **Registro de decisiones** · intermediación 0.04 · une la comunidad 3 con 0, 1, 2, 4, 6, 7
 - **Habilidades de los agentes** · intermediación 0.025 · une la comunidad 2 con 0, 3, 4, 5, 7, 8
 - **L2 (puerta técnica)** · intermediación 0.01 · une la comunidad 12 con 0, 1, 2, 3, 4, 6
 - **Índice del conocimiento de Esclusa** · intermediación 0.009 · une la comunidad 11 con 0, 1, 2, 3, 4, 6
@@ -76,7 +76,7 @@ Cohesión 0.07 · 92 nodos: Registro de decisiones; D-026 · Cada agente sirve a
 
 ### 4 · knowledge/agentes · Legal y privacidad y Experto en asesorías, gestorías y despachos
 
-Cohesión 0.07 · 86 nodos: Legal y privacidad; Experto en asesorías, gestorías y despachos; Responsable de cumplimiento normativo; Director financiero; Administración; P29 · Gestión de costes y capacidad; Especialista legal y privacidad; Propuestas (y 78 más)
+Cohesión 0.07 · 86 nodos: Legal y privacidad; Experto en asesorías, gestorías y despachos; Responsable de cumplimiento normativo; Director financiero; Administración; P29 · Gestión de costes y capacidad; Propuestas; Especialista legal y privacidad (y 78 más)
 
 ### 5 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
@@ -136,9 +136,9 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 - **¿Por qué «Registro de fuentes» conecta la comunidad 1 con las comunidades 0, 2, 3, 4?**
   _Intermediación alta (0.083): es un puente entre temas._
 - **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 0 con las comunidades 1, 2, 3, 4?**
-  _Intermediación alta (0.066): es un puente entre temas._
+  _Intermediación alta (0.067): es un puente entre temas._
 - **¿Por qué «Registro de decisiones» conecta la comunidad 3 con las comunidades 0, 1, 2, 4?**
-  _Intermediación alta (0.041): es un puente entre temas._
+  _Intermediación alta (0.04): es un puente entre temas._
 - **¿Se aprueba D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios? Sigue en propuesta y la citan 27 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._
 - **¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 26 secciones.**

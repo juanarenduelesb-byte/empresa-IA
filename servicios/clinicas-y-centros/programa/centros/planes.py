@@ -196,6 +196,14 @@ def marcar_hecha(
                 raise DatoNoValido("La cita es de otro cliente.")
             if cita["estado"] == "anulada":
                 raise DatoNoValido("La cita está anulada.")
+        else:  # la de hoy de ese mismo servicio, si la hay: así no se cobran la cita y el tratamiento por separado
+            suya = conn.execute(
+                "SELECT c.id FROM cita c WHERE c.cliente_id = ? AND c.servicio_id = ? AND substr(c.inicio, 1, 10) = ?"
+                " AND c.estado NOT IN ('anulada', 'no_vino') AND NOT EXISTS (SELECT 1 FROM plan_linea p WHERE"
+                " p.cita_id ="
+                " c.id) ORDER BY c.inicio LIMIT 1",
+                (plan["cliente_id"], linea["servicio_id"], momento[:10])).fetchone()
+            cita_id = suya["id"] if suya else None
         if estado_odontograma is not None:
             if linea["pieza"] is None:
                 raise DatoNoValido("Esta línea no tiene pieza: no se puede anotar en el odontograma.")
@@ -393,7 +401,9 @@ def tratamientos(conn: sqlite3.Connection, cliente_id: int) -> dict:
         " (SELECT t.numero FROM linea_ticket lt JOIN ticket t ON t.id = lt.ticket_id"
         "   WHERE lt.plan_linea_id = l.id AND t.anulado = 0) AS cobrado_ticket,"
         " (SELECT t.id FROM linea_ticket lt JOIN ticket t ON t.id = lt.ticket_id"
-        "   WHERE lt.plan_linea_id = l.id AND t.anulado = 0) AS cobrado_ticket_id"
+        "   WHERE lt.plan_linea_id = l.id AND t.anulado = 0) AS cobrado_ticket_id,"
+        " (SELECT lt.total_cent FROM linea_ticket lt JOIN ticket t ON t.id = lt.ticket_id"
+        "   WHERE lt.plan_linea_id = l.id AND t.anulado = 0) AS cobrado_cent"
         " FROM plan_linea l JOIN plan_tratamiento pt ON pt.id = l.plan_id"
         " LEFT JOIN persona pe ON pe.id = l.hecha_por"
         " WHERE pt.cliente_id = ? AND l.estado IN ('aceptada', 'hecha')"
@@ -409,4 +419,4 @@ def tratamientos(conn: sqlite3.Connection, cliente_id: int) -> dict:
             # Lo hecho que aún no ha pasado por caja (idea 4 del 04/12): se cobra desde la ficha con un toque.
             "hecho_sin_cobrar": [f["id"] for f in sin_cobrar],
             "hecho_sin_cobrar_cent": sum(f["precio_cent"] for f in sin_cobrar),
-            "cobrado_cent": sum(f["precio_cent"] for f in filas if f["cobrado_ticket"])}
+            "cobrado_cent": sum(f["cobrado_cent"] for f in filas if f["cobrado_ticket"])}

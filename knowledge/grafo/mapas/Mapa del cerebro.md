@@ -11,7 +11,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Comunidades
 
 - [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (110 nodos)
-- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (97 nodos)
+- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (96 nodos)
 - [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · claude/habilidades · CEO digital y Habilidades de los agentes]] (95 nodos)
 - [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (92 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · knowledge/agentes · Legal y privacidad y Experto en asesorías, gestorías y despachos]] (86 nodos)
@@ -19,9 +19,9 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · knowledge/plantillas · Esclusa · empresa-IA y Plan maestro: la empresa completa, sin que se escape nada]] (83 nodos)
 - [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx]] (72 nodos)
 - [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y D-011 · Construir primero, clientes desde el 15/02/2027]] (61 nodos)
-- [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · claude/habilidades · Backend y Especialista en ciberseguridad]] (46 nodos)
+- [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · claude/habilidades · Backend y Especialista en ciberseguridad]] (48 nodos)
 - [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental]] (44 nodos)
-- [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · processes/catalog · Índice del conocimiento de Esclusa y P22 · Gestión de errores y reintentos]] (41 nodos)
+- [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · processes/catalog · Índice del conocimiento de Esclusa y P22 · Gestión de errores y reintentos]] (40 nodos)
 - [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación]] (16 nodos)
 
 ## Nodos centrales

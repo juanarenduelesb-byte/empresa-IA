@@ -71,6 +71,17 @@ def _csv(titulos: list[str], filas) -> bytes:
     return ("﻿" + salida.getvalue()).encode("utf-8")  # con BOM: Excel lo abre con las tildes bien
 
 
+def _huellas(conn: sqlite3.Connection) -> list[str]:
+    """Las huellas de los archivos que nombra la base (fotos, documentos, justificantes), de todas las tablas que se
+    exportan: con una lista a mano, las fotos de las órdenes, las obras y las limpiezas se quedaban fuera."""
+    huellas = set()
+    for t in tablas(conn):
+        for c in {c["name"] for c in conn.execute(f"PRAGMA table_info({t})")} & {"sha256", "adjunto_sha256",
+                                                                                 "imagen_sha256"}:
+            huellas |= {f[0] for f in conn.execute(f"SELECT DISTINCT {c} FROM {t} WHERE {c} IS NOT NULL")}  # noqa: S608
+    return sorted(huellas)
+
+
 def tablas(conn: sqlite3.Connection) -> list[str]:
     return [f["name"] for f in conn.execute(
         "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
@@ -253,8 +264,7 @@ Para otro programa:
   centro.json    Todas las tablas con sus claves (formato {formato}, versión de la base {version}).
   tablas/        Las mismas tablas, una por archivo CSV.
   archivos/      Fotos y documentos de las fichas; el nombre de cada uno es su huella SHA-256
-                 (columna sha256 de archivo_cliente y coche_documento, adjunto_sha256 de gasto e imagen_sha256 de
-                 ejercicio y plan_ejercicios_linea).
+                 (columnas sha256, adjunto_sha256 e imagen_sha256 de las tablas).
 
 Los PIN del equipo no se exportan. Este archivo lleva datos personales{salud}: guárdalo en un sitio
 seguro y bórralo cuando ya no haga falta.
@@ -290,15 +300,10 @@ def exportar(conn: sqlite3.Connection, persona_id: int, carpeta_archivos: Path |
                                                          else f[c]) for c in cols] for f in filas)))
         z.writestr("centro.json", json.dumps(datos, ensure_ascii=False, indent=1))
         if carpeta_archivos is not None:
-            for a in conn.execute("SELECT sha256 FROM archivo_cliente UNION SELECT adjunto_sha256 FROM gasto"
-                                  " WHERE adjunto_sha256 IS NOT NULL UNION SELECT adjunto_sha256 FROM gestion_gasto"
-                                  " WHERE adjunto_sha256 IS NOT NULL UNION SELECT imagen_sha256 FROM ejercicio"
-                                  " WHERE imagen_sha256 IS NOT NULL UNION SELECT sha256 FROM coche_documento"
-                                  " WHERE sha256 IS NOT NULL UNION SELECT imagen_sha256"
-                                  " FROM plan_ejercicios_linea WHERE imagen_sha256 IS NOT NULL"):
-                ruta = Path(carpeta_archivos) / a["sha256"][:2] / a["sha256"]
+            for a in _huellas(conn):
+                ruta = Path(carpeta_archivos) / a[:2] / a
                 if ruta.is_file():
-                    z.write(ruta, f"archivos/{a['sha256']}")
+                    z.write(ruta, f"archivos/{a}")
         z.writestr("LEEME.txt", LEEME.format(
             centro=centro["nombre"] if centro else "", sector=centro["sector"] if centro else "",
             cuando=ahora.strftime("%d/%m/%Y a las %H:%M"), quien=quien["nombre"] if quien else "",

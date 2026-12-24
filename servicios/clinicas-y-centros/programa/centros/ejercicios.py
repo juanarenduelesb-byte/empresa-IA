@@ -74,7 +74,7 @@ def cambiar(conn: sqlite3.Connection, ejercicio_id: int, **datos) -> None:
     for clave, nombre, maximo in (("zona", "la zona", 40), ("repeticiones", "las repeticiones", 40)):
         if datos.get(clave) is not None:  # "" lo deja vacío
             cambios[clave] = _texto(datos[clave], nombre, maximo)
-    if "series" in datos and datos["series"] is not None:
+    if "series" in datos:  # `None` las quita
         cambios["series"] = _series(datos["series"])
     if datos.get("activo") is not None:
         cambios["activo"] = int(bool(datos["activo"]))

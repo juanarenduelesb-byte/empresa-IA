@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 
 ## Resumen
 
-- 7256 nodos: seccion 6327, documento 521, fuente 157, habilidad 65, decision 61, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11697 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 415 AMBIGUAS (para revisar).
+- 7257 nodos: seccion 6328, documento 521, fuente 157, habilidad 65, decision 61, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 11691 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 415 AMBIGUAS (para revisar).
 - 13 comunidades de temas.
 
 ## Nodos centrales
@@ -64,7 +64,7 @@ Cohesión 0.13 · 110 nodos: Trabajo nocturno de Claude; Programa de Clínicas y
 
 ### 1 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
 
-Cohesión 0.06 · 97 nodos: Registro de fuentes; Coordinación sectorial y seguros; Experto en sanidad privada; Catálogo de excepciones al abrir un siniestro; Experto en servicios financieros no bancarios; Experto en logística y transporte; Experto en industria manufacturera; P33 · Diseño y validación TO-BE (y 89 más)
+Cohesión 0.06 · 96 nodos: Registro de fuentes; Coordinación sectorial y seguros; Experto en sanidad privada; Catálogo de excepciones al abrir un siniestro; Experto en servicios financieros no bancarios; Experto en logística y transporte; Experto en industria manufacturera; P33 · Diseño y validación TO-BE (y 88 más)
 
 ### 2 · claude/habilidades · CEO digital y Habilidades de los agentes
 
@@ -72,7 +72,7 @@ Cohesión 0.05 · 95 nodos: CEO digital; Habilidades de los agentes; Jefe comerc
 
 ### 3 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
 
-Cohesión 0.07 · 92 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Base de datos (D-023, propuesta); Fase 1 del mandato de agentes · Informe de cierre; Informe de la mañana · 27/11/2026; Informe de la mañana · 29/11/2026; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 84 más)
+Cohesión 0.07 · 92 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Base de datos (D-023, propuesta); Fase 1 del mandato de agentes · Informe de cierre; Informe de la mañana · 28/11/2026; Informe de la mañana · 27/11/2026; Informe de la mañana · 29/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 84 más)
 
 ### 4 · knowledge/agentes · Legal y privacidad y Experto en asesorías, gestorías y despachos
 
@@ -88,7 +88,7 @@ Cohesión 0.09 · 83 nodos: Esclusa · empresa-IA; Plan maestro: la empresa comp
 
 ### 7 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx
 
-Cohesión 0.16 · 72 nodos: Auditoría de agentes y habilidades frente a los procesos (M-040); 2026-12-06-seleccion-mercado-y-plan.xlsx; Dependencias entre procesos; Mapa de autonomía por proceso, A0–A4 (M-045); P32 · Descubrimiento de procesos; P31 · Calificación de oportunidad; Procesos y estados; P19 · Política de uso y límites (y 64 más)
+Cohesión 0.18 · 72 nodos: Auditoría de agentes y habilidades frente a los procesos (M-040); 2026-12-06-seleccion-mercado-y-plan.xlsx; Catálogo de procesos P01–P38; Dependencias entre procesos; Mapa de autonomía por proceso, A0–A4 (M-045); P32 · Descubrimiento de procesos; P31 · Calificación de oportunidad; Procesos y estados (y 64 más)
 
 ### 8 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y D-011 · Construir primero, clientes desde el 15/02/2027
 
@@ -96,7 +96,7 @@ Cohesión 0.15 · 61 nodos: Propuesta de proceso de referencia: siniestros en co
 
 ### 9 · claude/habilidades · Backend y Especialista en ciberseguridad
 
-Cohesión 0.11 · 46 nodos: Backend; Especialista en ciberseguridad; Plataforma y operaciones; Arquitecto técnico; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones; Arquitecto de datos e IA (y 38 más)
+Cohesión 0.11 · 48 nodos: Backend; Especialista en ciberseguridad; Plataforma y operaciones; Arquitecto técnico; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones; Arquitecto de datos e IA (y 40 más)
 
 ### 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
 
@@ -104,11 +104,11 @@ Cohesión 0.24 · 44 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Inven
 
 ### 11 · processes/catalog · Índice del conocimiento de Esclusa y P22 · Gestión de errores y reintentos
 
-Cohesión 0.4 · 41 nodos: Índice del conocimiento de Esclusa; P22 · Gestión de errores y reintentos; Catálogo de procesos P01–P38; P28 · Gestión de incidentes; P22 · Gestión de errores y reintentos; P11 · Entrega y cierre; Especialista en calidad y riesgos; P12 · Gestión de cambios (y 33 más)
+Cohesión 0.38 · 40 nodos: Índice del conocimiento de Esclusa; P22 · Gestión de errores y reintentos; P28 · Gestión de incidentes; P22 · Gestión de errores y reintentos; P11 · Entrega y cierre; Especialista en calidad y riesgos; P12 · Gestión de cambios; P02 · Clasificación y triaje (y 32 más)
 
 ### 12 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
-Cohesión 0.36 · 16 nodos: Acta de protección de la IA y examen de 50 casos; L2 (puerta técnica); Conversaciones con IA y evaluación; Reunión: IA y evaluación y Seguridad; Conversaciones con CEO digital; Conversaciones con Registro de decisiones; Conversaciones con Plan y seguimiento; Plan de construcción · 18/11/2026 → 12/02/2027 (y 8 más)
+Cohesión 0.36 · 16 nodos: Acta de protección de la IA y examen de 50 casos; L2 (puerta técnica); Conversaciones con IA y evaluación; Reunión: IA y evaluación y Seguridad; Conversaciones con CEO digital; Conversaciones con Registro de decisiones; Plan de construcción · 18/11/2026 → 12/02/2027; Conversaciones con Plan y seguimiento (y 8 más)
 
 ## Huecos
 

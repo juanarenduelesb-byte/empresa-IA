@@ -62,6 +62,7 @@ import sqlite3
 from datetime import date, datetime, timedelta
 
 from . import revisiones
+from .caja import SQL_CITA_COBRADA
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 
@@ -458,8 +459,7 @@ def visitas_sin_cobrar(conn: sqlite3.Connection, hoy: date) -> list[dict]:
         " JOIN persona pe ON pe.id = ci.persona_id"
         " WHERE ci.estado IN ('pendiente', 'hecha') AND ci.llego_en IS NOT NULL"
         " AND substr(ci.inicio, 1, 10) < ? AND substr(ci.inicio, 1, 10) >= ?"
-        " AND NOT EXISTS (SELECT 1 FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
-        "                 WHERE l.cita_id = ci.id AND t.anulado = 0)"
+        " AND NOT " + SQL_CITA_COBRADA +
         " ORDER BY ci.inicio", (hoy.isoformat(), desde))]
 
 

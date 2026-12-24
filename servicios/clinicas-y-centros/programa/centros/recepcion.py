@@ -251,6 +251,11 @@ def _cambiar(conn: sqlite3.Connection, orden_id: int, persona_id: int, datos: di
     _abierta(conn, orden_id)
     o = _orden(conn, orden_id)
     cambios_orden: dict = {}
+    if "km" in datos and _aceptado(conn, orden_id):
+        if datos["km"] != o["km_entrada"]:
+            raise DatoNoValido("El cliente ya aceptó el presupuesto, que lleva los kilómetros (RD 1457/1986, art."
+                               " 14.2): no se cambian desde la recepción.")
+        datos = {k: v for k, v in datos.items() if k not in ("km", "nota_km")}
     if "km" in datos:
         lectura = conn.execute(
             "SELECT k.id FROM vehiculo_km k WHERE k.orden_id = ? AND NOT EXISTS"
@@ -367,6 +372,10 @@ def anular(conn: sqlite3.Connection, orden_id: int, persona_id: int, nota: str,
     nota = _texto(nota, "el motivo de la anulación", 300, minimo=5)
     if not nota:
         raise DatoNoValido("Escribe por qué se anula.")
+    if conn.execute("SELECT 1 FROM orden_resguardo WHERE orden_id = ?", (orden_id,)).fetchone():
+        # El cliente tiene un resguardo firmado: que se lleve el coche tiene que quedar apuntado (art. 14.7.2).
+        raise DatoNoValido("Esta orden tiene un resguardo de depósito: no se anula. Si el cliente se lleva el coche,"
+                           " apunta la entrega.")
     conn.execute("INSERT INTO orden_estado (orden_id, desde, hasta, persona_id, momento, nota)"
                  " VALUES (?, 'recepcion', 'anulada', ?, ?, ?)",
                  (orden_id, persona_id, _cuando(momento).isoformat(timespec="seconds"), nota))

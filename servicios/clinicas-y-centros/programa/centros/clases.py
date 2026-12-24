@@ -38,10 +38,12 @@ Reserva o anula hasta que empieza la clase.
 
 from __future__ import annotations
 
+import re
 import secrets
 import sqlite3
 from datetime import date, datetime, timedelta
 
+from . import agenda
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 from .seguridad import hash_pin
@@ -82,12 +84,8 @@ def _texto(v: str | None, campo: str, maximo: int) -> str:
 
 
 def _hora(v: str) -> str:
-    try:
-        h, m = v.split(":")
-        if len(h) != 2 or len(m) != 2 or not (0 <= int(h) <= 23 and 0 <= int(m) <= 59):
-            raise ValueError
-    except ValueError:
-        raise DatoNoValido("La hora va como 10:30.") from None
+    if not re.fullmatch(r"([01][0-9]|2[0-3]):[0-5][0-9]", v or ""):
+        raise DatoNoValido("La hora va como 10:30.")
     return v
 
 
@@ -330,12 +328,13 @@ def _fecha_corta(inicio: str) -> str:
 
 
 def asegurar(conn: sqlite3.Connection, desde: date, hasta: date, hoy: date) -> None:
-    """Crea las clases del horario entre `desde` y `hasta` (ambos incluidos) que aún no existen, desde hoy."""
+    """Crea las clases del horario entre `desde` y `hasta` (ambos incluidos) que aún no existen, desde hoy. Los
+    festivos del centro no tienen clases, como no tienen citas; las que ya estaban creadas se anulan a mano."""
     dia = max(desde, hoy)
     lineas = conn.execute("SELECT * FROM clase_horario").fetchall()
     while dia <= hasta:
         iso = dia.isoformat()
-        for h in lineas:
+        for h in lineas if not agenda.cierre_del_dia(conn, dia) else []:
             if h["dia_semana"] != dia.weekday() or h["desde"] > iso or (h["hasta"] is not None and h["hasta"] < iso):
                 continue
             inicio = f"{iso}T{h['hora']}"
@@ -443,7 +442,8 @@ def _plazas_ocupadas(conn: sqlite3.Connection, clase_id: int) -> int:
 
 
 def promover(conn: sqlite3.Connection, clase_id: int, ahora: datetime) -> list[dict]:
-    """Sube de la lista de espera, por orden de llegada, a tantos como plazas libres haya. Devuelve quiénes.
+    """Sube de la lista de espera, por orden de llegada, a tantos como plazas libres haya. Devuelve quiénes. A quien ya
+    tiene plaza en otra clase a esa hora no lo sube (tampoco podría reservarla): sigue en la lista.
 
     A menos de `CORTE_ESPERA` del inicio ya no sube nadie solo: la plaza queda libre para quien la coja.
     """
@@ -455,7 +455,10 @@ def promover(conn: sqlite3.Connection, clase_id: int, ahora: datetime) -> list[d
         while _plazas_ocupadas(conn, clase_id) < c["plazas"]:
             r = conn.execute("SELECT r.id, r.cliente_id, cl.nombre FROM reserva_clase r JOIN cliente cl"
                              " ON cl.id = r.cliente_id WHERE r.clase_id = ? AND r.estado = 'espera'"
-                             " ORDER BY r.creada, r.id LIMIT 1", (clase_id,)).fetchone()
+                             " AND NOT EXISTS (SELECT 1 FROM reserva_clase o JOIN clase c ON c.id = o.clase_id"
+                             " WHERE o.cliente_id = r.cliente_id AND o.estado = 'reservada' AND c.anulada IS NULL"
+                             " AND c.id != r.clase_id AND c.inicio < ? AND ? < c.fin)"
+                             " ORDER BY r.creada, r.id LIMIT 1", (clase_id, c["fin"], c["inicio"])).fetchone()
             if not r:
                 break
             conn.execute("UPDATE reserva_clase SET estado = 'reservada', subio = ? WHERE id = ?",
@@ -536,16 +539,22 @@ def anular_reserva(conn: sqlite3.Connection, reserva_id: int, ahora: datetime, p
         raise DatoNoValido("La clase ya ha empezado: la reserva ya no se anula (en la lista se marca «No vino»).")
     with transaccion(conn):
         tarde = 1 if r["estado"] == "reservada" and es_tarde(c["inicio"], ahora) else None
-        conn.execute("UPDATE reserva_clase SET estado = 'anulada', anulada_en = ?, anulada_por = ?, tarde = ?"
-                     " WHERE id = ?", (ahora.isoformat(timespec="seconds"), por, tarde, reserva_id))
+        devolver_bono(conn, reserva_id)  # si se marcó «Vino» antes de empezar (la lista se pasa desde 15 minutos antes)
+        conn.execute("UPDATE reserva_clase SET estado = 'anulada', anulada_en = ?, anulada_por = ?, tarde = ?,"
+                     " asistencia = NULL, asistencia_por = NULL, asistencia_en = NULL WHERE id = ?",
+                     (ahora.isoformat(timespec="seconds"), por, tarde, reserva_id))
         subidos = promover(conn, r["clase_id"], ahora) if r["estado"] == "reservada" else []
     return {"subidos": subidos}
 
 
 def _anular(conn: sqlite3.Connection, clase_id: int, motivo: str, persona_id: int, ahora: datetime) -> int:
     momento = ahora.isoformat(timespec="seconds")
-    n = conn.execute("UPDATE reserva_clase SET estado = 'anulada', anulada_en = ?, anulada_por = 'clase'"
-                     " WHERE clase_id = ? AND estado != 'anulada'", (momento, clase_id)).rowcount
+    for r in conn.execute("SELECT id FROM reserva_clase WHERE clase_id = ? AND bono_uso_id IS NOT NULL",
+                          (clase_id,)).fetchall():
+        devolver_bono(conn, r["id"])
+    n = conn.execute("UPDATE reserva_clase SET estado = 'anulada', anulada_en = ?, anulada_por = 'clase',"
+                     " asistencia = NULL, asistencia_por = NULL, asistencia_en = NULL WHERE clase_id = ? AND estado"
+                     " != 'anulada'", (momento, clase_id)).rowcount
     conn.execute("UPDATE clase SET anulada = ?, anulada_por = ?, anulada_en = ? WHERE id = ?",
                  (motivo, persona_id, momento, clase_id))
     return n
@@ -630,6 +639,14 @@ def gastar_bono(conn: sqlite3.Connection, reserva_id: int) -> int | None:
                      " ON c.id = r.clase_id WHERE r.id = ?", (reserva_id,)).fetchone()
     if r["bono_uso_id"] is not None or pago_de(conn, r["cliente_id"], r["inicio"][:10])["pago"] != "bono":
         return None
+    suelto = conn.execute(  # ya se gastó en la caja, ese día, para esta clase: se apunta esa y no otra
+        "SELECT u.id, u.bono_id FROM bono_uso u JOIN bono b ON b.id = u.bono_id JOIN servicio s ON s.id = b.servicio_id"
+        " WHERE b.cliente_id = ? AND s.solo_caja = 1 AND u.cita_id IS NULL AND substr(u.fecha, 1, 10) = ?"
+        " AND NOT EXISTS (SELECT 1 FROM reserva_clase x WHERE x.bono_uso_id = u.id) ORDER BY u.id LIMIT 1",
+        (r["cliente_id"], r["inicio"][:10])).fetchone()
+    if suelto:
+        conn.execute("UPDATE reserva_clase SET bono_uso_id = ? WHERE id = ?", (suelto["id"], reserva_id))
+        return bonos.restantes(conn, suelto["bono_id"])
     b = _bono_de_clases(conn, r["cliente_id"], r["inicio"][:10])
     quedan = bonos.descontar_sesion(conn, b["id"], cliente_id=r["cliente_id"], servicio_id=b["servicio_id"],
                                     fecha=r["inicio"])

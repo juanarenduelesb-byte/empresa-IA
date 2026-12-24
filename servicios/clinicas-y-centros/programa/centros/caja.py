@@ -8,6 +8,7 @@ Este ticket es el justificante interno de caja; la factura con series y VERI*FAC
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from dataclasses import dataclass
 from datetime import datetime
@@ -52,6 +53,17 @@ def _siguiente_numero(conn: sqlite3.Connection, anio: int) -> str:
     return f"T{anio}-{(fila['n'] or 0) + 1:05d}"
 
 
+# La cita `ci` está cobrada: por su línea, o por el tratamiento del plan que se hizo en ella (repaso del 24/12/2026: el
+# mismo empaste se cobraba dos veces, una por la cita y otra por el plan). Si en la cita se hizo otro tratamiento
+# distinto del suyo, la cita se sigue cobrando aparte.
+SQL_TICKET_CITA = (
+    "IFNULL((SELECT t.numero FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id WHERE l.cita_id = ci.id"
+    " AND t.anulado = 0 LIMIT 1), (SELECT t.numero FROM plan_linea pl JOIN linea_ticket l ON l.plan_linea_id = pl.id"
+    " JOIN ticket t ON t.id = l.ticket_id WHERE pl.cita_id = ci.id AND pl.servicio_id = ci.servicio_id AND t.anulado"
+    " = 0 LIMIT 1))")
+SQL_CITA_COBRADA = f"({SQL_TICKET_CITA} IS NOT NULL)"
+
+
 def _linea_servicio(conn, ln: Linea, cliente_id: int | None, momento: str):
     servicio = conn.execute("SELECT * FROM servicio WHERE id = ?", (ln.ref_id,)).fetchone()
     if not servicio:
@@ -69,9 +81,10 @@ def _linea_servicio(conn, ln: Linea, cliente_id: int | None, momento: str):
             raise DatoNoValido("La línea no es del servicio de la cita.")
         if cliente_id is not None and cita["cliente_id"] != cliente_id:
             raise DatoNoValido("La cita es de otro cliente.")
-        if conn.execute("SELECT 1 FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
-                        " WHERE l.cita_id = ? AND t.anulado = 0", (ln.cita_id,)).fetchone():
-            raise DatoNoValido("Esa cita ya está cobrada.")
+        cobrada = conn.execute(f"SELECT {SQL_TICKET_CITA} FROM cita ci WHERE ci.id = ?",  # noqa: S608
+                               (ln.cita_id,)).fetchone()[0]
+        if cobrada:
+            raise DatoNoValido(f"Esa cita ya está cobrada (ticket {cobrada}).")
         persona = persona or cita["persona_id"]
     plan = _linea_plan(conn, ln, cliente_id) if ln.plan_linea_id is not None else None
     if ln.bono_id is not None:
@@ -79,6 +92,11 @@ def _linea_servicio(conn, ln: Linea, cliente_id: int | None, momento: str):
             raise DatoNoValido("Un tratamiento del plan no se paga con sesiones de bono.")
         if ln.cita_id is None and cliente_id is None:
             raise DatoNoValido("Para gastar una sesión de bono, elige el cliente del ticket.")
+        if ln.cita_id is None and conn.execute(
+                "SELECT 1 FROM reserva_clase r JOIN bono_uso u ON u.id = r.bono_uso_id JOIN clase c ON c.id ="
+                " r.clase_id"
+                " WHERE u.bono_id = ? AND substr(c.inicio, 1, 10) = ?", (ln.bono_id, momento[:10])).fetchone():
+            raise DatoNoValido("Hoy ya se gastó una sesión de ese bono al pasar lista en su clase.")
         bonos.descontar_sesion(conn, ln.bono_id, ln.cita_id, cliente_id=cliente_id, servicio_id=ln.ref_id,
                                fecha=momento)
         precio = 0
@@ -115,6 +133,10 @@ def _linea_plan(conn, ln: Linea, cliente_id: int | None) -> sqlite3.Row:
     if conn.execute("SELECT 1 FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
                     " WHERE l.plan_linea_id = ? AND t.anulado = 0", (ln.plan_linea_id,)).fetchone():
         raise DatoNoValido("Ese tratamiento ya está cobrado.")
+    if fila["cita_id"] is not None and conn.execute(
+            f"SELECT 1 FROM cita ci WHERE ci.id = ? AND ci.servicio_id = ? AND {SQL_CITA_COBRADA}",  # noqa: S608
+            (fila["cita_id"], fila["servicio_id"])).fetchone():
+        raise DatoNoValido("La cita en la que se hizo ese tratamiento ya está cobrada.")
     return fila
 
 
@@ -161,6 +183,8 @@ def cobrar(
 ) -> int:
     """Crea el ticket con sus líneas y pagos. Devuelve el id del ticket."""
     instante = a_fecha(momento)
+    if not re.match(r"\d{4}-\d\d-\d\dT\d\d:\d\d", momento):  # «2027-1-9T9:00» no saldría en la caja de su día
+        momento = instante.isoformat(timespec="minutes")
     if not lineas:
         raise DatoNoValido("Un ticket tiene al menos una línea.")
     for ln in lineas:
@@ -172,6 +196,8 @@ def cobrar(
             raise DatoNoValido("Un tratamiento del plan se cobra como servicio.")
     if len({ln.plan_linea_id for ln in lineas if ln.plan_linea_id}) != sum(1 for ln in lineas if ln.plan_linea_id):
         raise DatoNoValido("El mismo tratamiento del plan está dos veces en el ticket.")
+    if len({ln.cita_id for ln in lineas if ln.cita_id}) != sum(1 for ln in lineas if ln.cita_id):
+        raise DatoNoValido("La misma cita está dos veces en el ticket.")
     for p in pagos:
         if p.forma not in FORMAS:
             raise DatoNoValido(f"Forma de pago desconocida: «{p.forma}».")

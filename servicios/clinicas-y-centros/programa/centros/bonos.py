@@ -29,8 +29,14 @@ def crear_bono(
         raise DatoNoValido("Un bono tiene al menos una sesión.")
     if precio_cent < 0:
         raise DatoNoValido("El precio no puede ser negativo.")
-    if caduca is not None and date.fromisoformat(caduca) < date.fromisoformat(vendido[:10]):
-        raise DatoNoValido("El bono caducaría antes de venderse.")
+    if caduca is not None:
+        try:
+            fin = date.fromisoformat(caduca)
+        except ValueError:
+            raise DatoNoValido("La caducidad del bono no es una fecha válida.") from None
+        if fin < date.fromisoformat(vendido[:10]):
+            raise DatoNoValido("El bono caducaría antes de venderse.")
+        caduca = fin.isoformat()  # se compara como texto: «20270201» no serviría
     if not conn.execute("SELECT 1 FROM cliente WHERE id = ?", (cliente_id,)).fetchone():
         raise NoEncontrado(f"No existe el cliente {cliente_id}.")
     if not conn.execute("SELECT 1 FROM servicio WHERE id = ?", (servicio_id,)).fetchone():

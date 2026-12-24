@@ -38,7 +38,7 @@ Otro agente que no lo había escrito leyó GT1 a GT4 y probó 300 presupuestos a
 | Media | «Hoy» contaba los gastos incompletos de un año y la lista abría el trimestre |
 | Baja | Un número enorme o un carácter invisible daban un error interno. Lo primero pasaba en todos los programas |
 
-**Sin arreglar, y no es solo de Gestión:** en las tablas de facturas más antiguas, quien pueda escribir directamente en el archivo de la base puede sustituir una fila con `INSERT OR REPLACE`. Se cierra con `PRAGMA recursive_triggers`, que hay que probar en los trece perfiles. Desde el programa no se puede hacer.
+**También en los demás programas:** un `INSERT OR REPLACE` sustituía una fila que no se puede borrar (facturas, tickets, consentimientos…) sin que la base avisara. Arreglado en el repaso de esa misma noche para todos. Ningún código del programa lo usaba. Quien pueda abrir el archivo con otra herramienta puede quitar los avisos: contra eso están el cifrado y las copias, no esto.
 
 ## Lo que sigue mal o no se ha probado
 

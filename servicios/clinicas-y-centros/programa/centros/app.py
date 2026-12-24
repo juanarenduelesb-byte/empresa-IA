@@ -2112,8 +2112,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             " cl.telefono AS telefono, cl.avisos AS avisos, cl.ficha AS ficha,"
             " se.nombre AS servicio, se.precio_cent AS precio_cent, pe.nombre AS persona, sa.nombre AS sala,"
             " se.online AS online, CASE WHEN se.online = 1 THEN pe.enlace_video END AS enlace_video,"
-            " EXISTS (SELECT 1 FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
-            "         WHERE l.cita_id = ci.id AND t.anulado = 0) AS cobrada, " + SQL_FALTA_CONSENTIMIENTO +
+            " " + caja.SQL_CITA_COBRADA + " AS cobrada, " + SQL_FALTA_CONSENTIMIENTO +
             " FROM cita ci JOIN cliente cl ON cl.id = ci.cliente_id JOIN servicio se ON se.id = ci.servicio_id"
             " JOIN persona pe ON pe.id = ci.persona_id LEFT JOIN sala sa ON sa.id = ci.sala_id"
             " LEFT JOIN animal an ON an.id = ci.animal_id"
@@ -2325,8 +2324,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             " ci.animal_id, an.nombre AS animal, an.especie AS especie,"
             " se.nombre AS servicio, se.precio_cent, pe.nombre AS persona, se.online,"
             " CASE WHEN se.online = 1 THEN pe.enlace_video END AS enlace_video,"
-            " EXISTS (SELECT 1 FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
-            "         WHERE l.cita_id = ci.id AND t.anulado = 0) AS cobrada, " + SQL_FALTA_CONSENTIMIENTO +
+            " " + caja.SQL_CITA_COBRADA + " AS cobrada, " + SQL_FALTA_CONSENTIMIENTO +
             " FROM cita ci JOIN cliente cl ON cl.id = ci.cliente_id JOIN servicio se ON se.id = ci.servicio_id"
             " JOIN persona pe ON pe.id = ci.persona_id LEFT JOIN animal an ON an.id = ci.animal_id"
             " WHERE substr(ci.inicio, 1, 10) = ? AND ci.estado != 'anulada' ORDER BY ci.inicio", (di,)))
@@ -2540,8 +2538,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             " ci.notas, se.nombre AS servicio, se.precio_cent, pe.nombre AS persona, sa.nombre AS sala,"
             " se.online, CASE WHEN se.online = 1 THEN pe.enlace_video END AS enlace_video,"
             " ci.animal_id, (SELECT an.nombre FROM animal an WHERE an.id = ci.animal_id) AS animal,"
-            " (SELECT t.numero FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
-            "  WHERE l.cita_id = ci.id AND t.anulado = 0) AS ticket_numero, " + SQL_FALTA_CONSENTIMIENTO +
+            " " + caja.SQL_TICKET_CITA + " AS ticket_numero, " + SQL_FALTA_CONSENTIMIENTO +
             " FROM cita ci JOIN servicio se ON se.id = ci.servicio_id JOIN persona pe ON pe.id = ci.persona_id"
             " LEFT JOIN sala sa ON sa.id = ci.sala_id"
             " WHERE ci.cliente_id = ? ORDER BY ci.inicio DESC LIMIT 100", (cliente_id,)))
@@ -6288,7 +6285,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def dar_acceso_socio(cliente_id: int, s: Ses, conn: Conn):
         modulo("reserva_socios")
         gestion(s)
-        return {**clases.dar_acceso(conn, cliente_id), "direccion": app.state.direccion_red}
+        r = clases.dar_acceso(conn, cliente_id)
+        for token, ss in list(estado.socios.items()):  # un PIN nuevo cierra lo que hubiera abierto con el anterior
+            if ss.cliente_id == cliente_id:
+                estado.socios.pop(token, None)
+        return {**r, "direccion": app.state.direccion_red}
 
     @app.post("/api/clientes/{cliente_id}/acceso-socio/quitar")
     def quitar_acceso_socio(cliente_id: int, s: Ses, conn: Conn):

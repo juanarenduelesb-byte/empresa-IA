@@ -2846,7 +2846,7 @@ function bloqueTratamientos(c) {
       h("span", { class: `marca-trat ${hecho ? "ok" : ""}`, "aria-hidden": "true" }, hecho ? "✓" : ""),
       h("span", { class: "texto-trat" }, h("strong", {}, l.descripcion.split(" · pieza")[0] + (l.pieza ? ` · ${piezaTexto(l)}` : "")),
         h("span", { class: "tenue pequeno" }, hecho ? [fecha(l.hecha_en.slice(0, 10)), l.hecha_por, l.presupuesto_numero].filter(Boolean).join(" · ") : [`Fase ${l.fase}`, l.presupuesto_numero].filter(Boolean).join(" · "))),
-      hecho ? h("span", { class: "cobro-trat" }, h("span", { class: "num" }, euros(l.precio_cent)),
+      hecho ? h("span", { class: "cobro-trat" }, h("span", { class: "num" }, euros(l.cobrado_ticket ? l.cobrado_cent : l.precio_cent)),
         l.cobrado_ticket ? h("span", { class: "pastilla ok", title: `Cobrado en el ticket ${l.cobrado_ticket}` }, "✓ Cobrado")
           : h("button", { type: "button", class: "pequeno secundario", onclick: () => cobrarTratamientos(c, [l]) }, "Cobrar"))
         : h("span", { class: "num" }, euros(l.precio_cent)),
@@ -3138,7 +3138,7 @@ function dialogoEjercicio(e, alGuardar) {
   form.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
     const datos = { nombre: valor(form, "nombre"), descripcion: valor(form, "descripcion"), zona: valor(form, "zona"), repeticiones: valor(form, "repeticiones") };
-    if (valor(form, "series")) datos.series = Number(valor(form, "series"));
+    datos.series = valor(form, "series") ? Number(valor(form, "series")) : null;
     let id = e && e.id;
     if (e) await api("PATCH", `/api/ejercicios/${id}`, datos);
     else id = (await api("POST", "/api/ejercicios", { ...datos, zona: datos.zona || null, repeticiones: datos.repeticiones || null })).id;
@@ -4916,7 +4916,7 @@ function dialogoEntrega(r, alEntregar, volver) {
   const caja = h("div", { class: "pantalla-recepcion" },
     h("div", { class: "cabecera-dialogo cabecera-recepcion" }, placa(r.vehiculo),
       h("div", {}, h("span", { class: "tenue pequeno" }, `Orden ${o.numero}`), h("h2", {}, r.sin_reparar ? "Devolver el coche sin reparar" : "Entregar el coche"), h("span", { class: "tenue" }, `${r.vehiculo.marca} ${r.vehiculo.modelo} · ${nombreCliente}`))),
-    r.sin_reparar ? h("p", { class: "alerta" }, "No aceptó el presupuesto: el coche se devuelve como entró, según la recepción firmada (art. 14.4).")
+    r.sin_reparar ? h("p", { class: "alerta" }, "No aceptó el presupuesto: el coche se devuelve como entró (art. 14.4).")
       : h("p", {}, h("strong", {}, `Trabajos aceptados: ${euros(r.aceptado_cent)}`), h("span", { class: "tenue pequeno" }, " IVA incluido. La factura se emite en la orden (art. 15.1).")),
     faltaEntrega.length ? h("div", { class: "alerta aviso-entrega" }, h("strong", {}, "Antes de entregar"), h("ul", {}, faltaEntrega.map((x) => h("li", {}, x))),
       h("span", { class: "tenue pequeno" }, "Se puede entregar igual: lo decide el taller, y ya lo has confirmado.")) : null,

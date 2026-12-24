@@ -355,6 +355,11 @@ def cambiar_pauta(conn: sqlite3.Connection, pauta_id: int, nombre=None, tipo=Non
     if not conn.execute("SELECT 1 FROM pauta_dosis WHERE id = ?", (pauta_id,)).fetchone():
         raise NoEncontrado(f"No existe la pauta {pauta_id}.")
     datos = _datos_pauta(nombre, tipo, especies, intervalo_dias)
+    antes = conn.execute("SELECT nombre, tipo FROM pauta_dosis WHERE id = ?", (pauta_id,)).fetchone()
+    if any(k in datos and datos[k] != antes[k] for k in ("nombre", "tipo")) \
+            and conn.execute("SELECT 1 FROM dosis WHERE pauta_id = ?", (pauta_id,)).fetchone():
+        raise DatoNoValido("Ya se han puesto dosis de esta pauta: si cambia de nombre o de tipo, cambiaría lo que"
+                           " dice la cartilla de esos animales. Retírala y crea otra.")
     if "nombre" in datos and conn.execute("SELECT 1 FROM pauta_dosis WHERE lower(nombre) = lower(?) AND id != ?",
                                           (datos["nombre"], pauta_id)).fetchone():
         raise DatoNoValido(f"Ya hay una pauta que se llama «{datos['nombre']}».")
@@ -385,6 +390,10 @@ def aplicar(conn: sqlite3.Connection, animal_id: int, pauta_id: int, persona_id:
     dia = _fecha(fecha, "de la dosis") or momento.date()
     if dia > momento.date():
         raise DatoNoValido("Una dosis no puede ser de un día que todavía no ha llegado.")
+    if a["fecha_nacimiento"] and not a["nacimiento_aprox"] and dia.isoformat() < a["fecha_nacimiento"]:
+        raise DatoNoValido("Esa fecha es de antes de que naciera: revísala.")
+    if a["baja_fecha"] and dia.isoformat() > a["baja_fecha"][:10]:
+        raise DatoNoValido("El animal está dado de baja desde antes de ese día.")
     if sin_proxima:
         siguiente = None
     else:
@@ -403,6 +412,10 @@ def aplicar(conn: sqlite3.Connection, animal_id: int, pauta_id: int, persona_id:
             raise NoEncontrado("La dosis que quieres corregir no es de este animal.")
         if conn.execute("SELECT 1 FROM dosis WHERE corrige_id = ?", (corrige_id,)).fetchone():
             raise DatoNoValido("Esa dosis ya está corregida: corrige la corrección.")
+    if conn.execute("SELECT 1 FROM dosis d WHERE d.animal_id = ? AND d.pauta_id = ? AND d.fecha = ? AND d.id IS NOT ?"
+                    " AND NOT EXISTS (SELECT 1 FROM dosis c WHERE c.corrige_id = d.id)",
+                    (animal_id, pauta_id, dia.isoformat(), corrige_id)).fetchone():
+        raise DatoNoValido(f"«{pauta['nombre']}» ya está apuntada ese día. Si algo estaba mal, corrígela.")
     return conn.execute(
         "INSERT INTO dosis (animal_id, pauta_id, persona_id, cita_id, fecha, momento, producto, lote, proxima, nota,"
         " corrige_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",

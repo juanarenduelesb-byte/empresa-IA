@@ -830,6 +830,7 @@ function dialogoDetalleCita(c) {
       // Alojamientos (A11, F7): «Han llegado» es de la reserva (empieza el plazo del art. 6.3 b del RD 933/2021); la cita no lo lleva.
       !tieneModulo("presupuestos") && pendiente && !c.llego_en && !tieneModulo("reservas") ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await api("POST", `/api/citas/${c.id}/llegada`); tras(`${c.cliente} ya está ${tieneModulo("coches") ? "aquí" : "en el centro"}.`); }) }, "Ha llegado") : null,
       pendiente && !c.llego_en ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => { if (!(await confirma(`¿${c.cliente} no ha venido?`, ["La cita queda como «no vino» y cuenta en su ficha.", "El hueco no se libera: la hora ya ha pasado o está pasando."], "No vino", true))) return; await api("POST", `/api/citas/${c.id}/no_vino`); tras("Marcada como «no vino»."); }) }, "No vino") : null,
+      c.estado === "no_vino" && !tieneModulo("reservas") ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await api("POST", `/api/citas/${c.id}/al_final_vino`); tras(`${c.cliente} ha venido: la cita vuelve a estar en marcha.`); }) }, "Al final ha venido") : null,
       sinClientesNiCaja() ? null : h("button", { type: "button", class: "secundario", onclick: () => { cierraDialogo(); abreFicha(c.cliente_id); } }, "Ver ficha"),
       tieneModulo("notas_sesion") && esClinico() && !["anulada", "no_vino"].includes(c.estado) && c.inicio.slice(0, 10) <= hoyISO()
         ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoNota(c)) }, "Nota de la sesión") : null,
@@ -843,7 +844,7 @@ function dialogoDetalleCita(c) {
     h("div", { class: "acciones" },
       pendiente ? h("button", { type: "button", class: "peligro", onclick: intenta(async () => {
         if (!(await confirma(`¿Anular la cita de ${c.cliente}?`, [`${fechaLarga(c.inicio.slice(0, 10))} a las ${c.inicio.slice(11, 16)} · ${c.servicio}.`, "El hueco queda libre para otra cita.", "La cita anulada se queda en su ficha."], "Anular la cita", true))) return;
-        const r = await api("POST", `/api/citas/${c.id}/anular`); tras("Cita anulada.");
+        const r = await api("POST", `/api/citas/${c.id}/anular`); tras(r.aviso ? `Cita anulada. ${r.aviso}` : "Cita anulada.");
         if (r.espera && r.espera.length) dialogoHuecoLibre(r.hueco, r.espera);
       }) }, "Anular cita") : null,
       h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar")));
@@ -1082,7 +1083,7 @@ function pintaFicha(d) {
     }
     const datos = { nombre: valor(form, "nombre"), ficha, acepta_comunicaciones: form.elements.acepta_comunicaciones.checked };
     for (const k of ["apellidos", "telefono", "email", "fecha_nacimiento", "avisos", "notas", "fiscal_nombre", "fiscal_nif", "fiscal_direccion"]) datos[k] = valor(form, k) || null;
-    if (d) { await api("PATCH", `/api/clientes/${c.id}`, datos); avisa("Ficha guardada."); abreFicha(c.id); }
+    if (d) { await api("PATCH", `/api/clientes/${c.id}`, { ...datos, huella_vista: d.huella }); avisa("Ficha guardada."); abreFicha(c.id); }
     else { const r = await api("POST", "/api/clientes", datos); avisa("Cliente creado."); abreFicha(r.id); }
   }));
   const historial = d ? lineaDeTiempo(d, c) : null;
@@ -1419,10 +1420,16 @@ async function vistaCobrar(resumen) {
       } }, "×")))
       : [h("div", { class: "vacio-ticket" }, h("strong", {}, "Ticket vacío"), h("span", {}, tieneModulo("coches") || tieneModulo("reservas") || tieneModulo("ordenes") || tieneModulo("obras") ? "Toca un producto para añadirlo." : "Toca un servicio o un producto para añadirlo."))]));
     totalEl.replaceChildren(h("span", {}, "Total"), h("strong", {}, euros(total())));
+    quienEl.hidden = !(tieneModulo("comisiones") && estado.caja.some(sinQuien));
     pintaBonos();
     pintaPagos();
   };
   const anade = (l) => { estado.caja.push(l); refresca(); };
+  // Un servicio suelto o un bono no sabe quién lo hizo (una cita, sí): sin decirlo, nadie cobra su comisión.
+  const sinQuien = (l) => l.tipo !== "producto" && !l.cita_id && !l.plan_linea_id;
+  const equipo = cat.personas.filter((p) => p.tiene_agenda);
+  const quien = h("select", {}, opciones(equipo, equipo.some((p) => p.id === estado.yo.id) ? estado.yo.id : null, "Sin decir (nadie cobra comisión)"));
+  const quienEl = h("label", { class: "quien-lo-hizo" }, "Quién lo ha hecho o vendido", quien);
 
   const fichas = (titulo, lista, crear) => h("section", { class: "bloque-caja" }, h("h3", {}, titulo),
     h("div", { class: "rejilla-fichas" }, lista.map((x) => h("button", { type: "button", class: `ficha-venta${x.agotado ? " agotado" : ""}`, disabled: !!x.agotado, onclick: () => anade(crear(x)) },
@@ -1469,7 +1476,8 @@ async function vistaCobrar(resumen) {
     if (!estado.caja.length) throw new Error("Añade algo al ticket.");
     const t = total();
     const lineas = estado.caja.map((l) => ({ tipo: l.tipo, ref_id: l.ref_id, cantidad: l.cantidad, precio_unit_cent: l.bono_id ? null : l.precio_cent,
-      cita_id: l.cita_id || null, bono_id: l.bono_id || null, sesiones: l.sesiones || null, plan_linea_id: l.plan_linea_id || null }));
+      cita_id: l.cita_id || null, bono_id: l.bono_id || null, sesiones: l.sesiones || null, plan_linea_id: l.plan_linea_id || null,
+      persona_id: sinQuien(l) && !quienEl.hidden ? Number(quien.value) || null : null }));
     const lista = t > 0 ? pagos.filter((p) => p.importe_cent > 0) : [];
     const suma = lista.reduce((s, p) => s + p.importe_cent, 0);
     if (t > 0 && suma !== t) throw new Error(`Los pagos suman ${euros(suma)} y el total es ${euros(t)}.`);
@@ -1502,7 +1510,7 @@ async function vistaCobrar(resumen) {
         productos || h("p", { class: "tenue" }, "No hay productos dados de alta."))
         : h("div", { class: "catalogo-caja" }, servicios, productos,
           h("details", { class: "bloque-caja" }, h("summary", {}, "Vender un bono de sesiones"), bonoForm)),
-      h("aside", { class: "tarjeta ticket-vivo" }, h("h2", {}, "Ticket"), cabCliente, bonosEl, lineasEl, totalEl, pagosEl, documentoEl, cobrar)));
+      h("aside", { class: "tarjeta ticket-vivo" }, h("h2", {}, "Ticket"), cabCliente, bonosEl, lineasEl, quienEl, totalEl, pagosEl, documentoEl, cobrar)));
   pintaDocumento();
   refresca();
   return vista;
@@ -2013,7 +2021,7 @@ function firmasPendientes(d) {
   return salida;
 }
 async function firmarConsentimiento(cliente, plantilla, alTerminar, cita) {
-  dialogoFirma(cliente, await api("GET", "/api/consentimientos/plantillas"), alTerminar || (() => {}), plantilla, cita || null);
+  dialogoFirma(cliente, await api("GET", `/api/consentimientos/plantillas?cliente_id=${cliente.id}`), alTerminar || (() => {}), plantilla, cita || null);
 }
 
 function bloqueConsentimientos(c, d) {
@@ -2102,7 +2110,7 @@ function dialogoFirma(c, r, alTerminar, elegida, cita) {
   const firmaPropia = h("div", {},
     h("div", { class: "titulo-bloque" }, h("h3", {}, `Firma de ${nombre}`), h("button", { type: "button", class: "enlace", onclick: () => zona.lienzo.borrar() }, "Borrar y repetir")),
     zona);
-  const ponMenores = () => { const m = !!r.plantillas[Number(sel.value)].menores; bloqueMenores.hidden = !m; firmaPropia.hidden = m; };
+  const ponMenores = () => { const m = !!r.plantillas[Number(sel.value)].menores || r.firman_otros; bloqueMenores.hidden = !m; firmaPropia.hidden = m; };
   sel.addEventListener("change", () => { pon(); ponMenores(); }); pon(); ponMenores();
   abreDialogo(h("div", { class: "dialogo-firma" },
     h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, "Consentimiento para firmar en la tablet"), h("h2", {}, nombre))),
@@ -2116,7 +2124,7 @@ function dialogoFirma(c, r, alTerminar, elegida, cita) {
         if (p.pide_explicacion && !explicacion.value.trim()) { explicacion.focus(); throw new Error("Escribe lo que has explicado: sale en el documento firmado."); }
         const datos = { plantilla: p.nombre };
         if (p.por_cita) datos.cita_id = cita.id;
-        if (p.menores) {
+        if (p.menores || r.firman_otros) {
           const lista = [p1, ...(uno.checked ? [] : [p2])];
           for (const x of lista) {
             if (x.nombreP.value.trim().length < 3) { x.nombreP.focus(); throw new Error("Escribe el nombre y apellidos de quien firma."); }
@@ -2274,7 +2282,7 @@ function bloqueNotas(c) {
 // ---------- psicología: notas de sesión confidenciales (D1, PS1) ----------
 // Solo las lee quien las escribe: el servidor las guarda cifradas con la clave de cada profesional y no se las da
 // a nadie más (ni a dirección ni a recepción, tampoco al exportar).
-const LEYENDA_CONFIDENCIAL = "Solo las lees tú: van cifradas con tu clave. Ni dirección ni recepción pueden verlas, tampoco al exportar.";
+const LEYENDA_CONFIDENCIAL = "Van cifradas con tu clave: ni recepción ni dirección las ven en su pantalla, tampoco al exportar. Se abren con tu PIN: no lo compartas, y si te lo cambian sin pedirlo tú, dilo.";
 
 function avisoConfidenciales() {
   return h("div", { class: "tarjeta bloque-confidencial bloqueado" }, h("h2", {}, "🔒 Notas de cada sesión"),
@@ -2736,6 +2744,11 @@ function dialogoAceptar(p, alCambiar) {
   const ponTotal = () => { total.textContent = euros(p.lineas.filter((l) => marcadas.has(l.id)).reduce((t, l) => t + l.precio_cent, 0)); };
   ponTotal();
   const zona = lienzoFirma();
+  // Un menor de 16 años no firma él: se escribe quién firma en su nombre.
+  const quien = h("input", { maxlength: 120, autocomplete: "off", placeholder: "Nombre y apellidos" });
+  const es = h("select", {}, ["Madre", "Padre", "Tutor o tutora legal"].map((x) => h("option", { value: x }, x)));
+  const menor = p.firman_otros ? h("div", { class: "bloque-menores" }, h("p", { class: "alerta suave" }, "El paciente es menor de 16 años: firma en su nombre su madre, su padre o su tutor. Propuesta sin revisión legal."),
+    h("div", { class: "fila" }, h("label", {}, "Quien firma", quien), h("label", {}, "Es", es))) : null;
   const filas = p.lineas.map((l) => h("label", { class: "casilla linea-aceptar" },
     h("input", { type: "checkbox", checked: true, onchange: (ev) => { if (ev.target.checked) marcadas.add(l.id); else marcadas.delete(l.id); ponTotal(); } }),
     h("span", {}, h("strong", {}, l.descripcion.split(" · pieza")[0]), h("span", { class: "tenue pequeno" }, ` Fase ${l.fase}${l.pieza ? " · pieza " + piezaTexto(l) : ""}`)),
@@ -2745,16 +2758,18 @@ function dialogoAceptar(p, alCambiar) {
     h("p", { class: "tenue" }, "El paciente marca lo que acepta. Lo que no marque queda en el plan como «No aceptada»."),
     h("div", { class: "lista-aceptar" }, filas),
     h("p", { class: "total-aceptar" }, "Acepta ", total, ` de ${euros(p.sumas_cent.total)} presupuestados`),
-    zona,
+    menor, zona,
     h("p", { class: "tenue pequeno" }, `Al guardar se apuntan la fecha, la hora y quién lo recoge (${estado.yo.nombre}). Presupuesto orientativo: no es factura.`),
     h("div", { class: "acciones" },
       h("button", { type: "button", class: "secundario", onclick: () => zona.lienzo.borrar() }, "Borrar firma"),
       h("button", { type: "button", class: "secundario", onclick: () => dialogoPlan(p, alCambiar) }, "Volver"),
       h("button", { type: "button", onclick: intenta(async () => {
         if (!marcadas.size) throw new Error("Marca al menos un tratamiento. Si no acepta ninguno, vuelve y pulsa «Rechaza».");
-        if (zona.lienzo.trazos < 5) throw new Error("Falta la firma del paciente.");
+        if (menor && quien.value.trim().length < 3) { quien.focus(); throw new Error("Escribe el nombre y apellidos de quien firma."); }
+        if (zona.lienzo.trazos < 5) throw new Error(menor ? "Falta la firma." : "Falta la firma del paciente.");
         const todas = marcadas.size === p.lineas.length;
-        await api("POST", `/api/planes/${p.id}/aceptar_firmado`, { aceptadas: todas ? null : [...marcadas], firma_png_base64: zona.lienzo.toDataURL("image/png") });
+        await api("POST", `/api/planes/${p.id}/aceptar_firmado`, { aceptadas: todas ? null : [...marcadas], firma_png_base64: zona.lienzo.toDataURL("image/png"),
+          representante: menor ? { nombre: quien.value.trim(), relacion: es.value } : null });
         alCambiar(); if (estado.recargaTratamientos) estado.recargaTratamientos();
         avisa("Presupuesto aceptado y firmado.");
         verPresupuesto(await api("GET", `/api/planes/${p.id}/documento`), alCambiar);
@@ -2812,7 +2827,8 @@ function dialogoHecha(p, l, recarga, alCambiar) {
   const servicio = estado.cat.servicios.find((x) => x.id === l.servicio_id);
   const sugerido = { Empaste: "obturacion", "Extracción simple": "ausente", Corona: "corona", Endodoncia: "endodoncia", Implante: "implante" }[servicio ? servicio.nombre : ""];
   leyenda().then((ley) => {
-    const lista = l.cara ? ley.estados_cara : ley.estados_pieza;
+    // Un empaste de varias caras es una línea sin cara: se anota en las caras que tenían caries.
+    const lista = l.cara ? ley.estados_cara : sugerido === "obturacion" ? { obturacion: ley.estados_cara.obturacion, ...ley.estados_pieza } : ley.estados_pieza;
     sel.append(...Object.entries(lista).map(([k, v]) => h("option", { value: k, selected: k === sugerido }, v)));
   }).catch((e) => avisa(e.message, true));
   abreDialogo(h("h2", {}, `Hecho: ${l.descripcion}`),
@@ -2951,7 +2967,7 @@ function dialogoHistoria(c, r, alGuardar) {
     const datos = {};
     for (const cp of r.campos) datos[cp.clave] = valor(form, cp.clave) || null;
     if (!Object.values(datos).some(Boolean)) throw new Error("Escribe al menos un apartado de la valoración.");
-    await api("POST", `${c.base || `/api/clientes/${c.id}`}/historia`, datos);
+    await api("POST", `${c.base || `/api/clientes/${c.id}`}/historia`, { ...datos, version_vista: r.actual ? r.actual.version : 0 });
     avisa("Valoración guardada."); cierraDialogo(); alGuardar();
   }));
   abreDialogo(form);
@@ -6906,7 +6922,9 @@ async function bloqueComisiones() {
     h("div", { class: "titulo-bloque" }, h("div", {}, h("h2", {}, dir ? "Comisiones del equipo" : "Mis comisiones"),
       h("span", { class: "tenue" }, "De lo cobrado en caja, con el porcentaje que tenía cada persona al cobrar. Los tickets anulados no cuentan.")),
       !dir ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoComisiones(estado.yo.id, rg)) }, "Ver detalle") : null),
-    filtros, cifras, tabla);
+    filtros, cifras,
+    r.sin_persona_cent ? h("p", { class: "alerta suave" }, `Hay ${euros(r.sin_persona_cent)} en servicios y bonos cobrados sin decir quién los hizo o los vendió: no dan comisión a nadie. Se dice en la caja, en «Quién lo ha hecho o vendido».`) : null,
+    tabla);
 }
 
 async function dialogoComisiones(personaId, rg) {

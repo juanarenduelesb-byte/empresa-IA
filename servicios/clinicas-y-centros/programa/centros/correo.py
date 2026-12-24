@@ -319,8 +319,12 @@ def enviar_aviso(conn: sqlite3.Connection, aviso_id: int, persona_id: int | None
     if not cfg["remitente"]:
         raise DatoNoValido("Falta el correo del centro: ponlo en Gestión, Avisos.")
     centro = conn.execute("SELECT nombre FROM centro").fetchone()["nombre"]
-    msg = componer(centro, cfg["remitente"], a["email"], a["cliente"], a["tipo"], a["texto"], momento)
     real = cfg["modo"] == "real"
+    try:
+        msg = componer(centro, cfg["remitente"], a["email"], a["cliente"], a["tipo"], a["texto"], momento)
+    except ValueError:  # una dirección con «ñ» o sin arroba, de antes de comprobarlas al guardar la ficha
+        raise NoSalio(f"El correo de {a['cliente']} («{a['email']}») no es válido: corrígelo en su ficha.",
+                      False) from None
     if real:
         try:
             _entregar(cfg, msg, contrasena(conn))

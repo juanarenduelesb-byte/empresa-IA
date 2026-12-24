@@ -64,6 +64,12 @@ SQL_TICKET_CITA = (
 SQL_CITA_COBRADA = f"({SQL_TICKET_CITA} IS NOT NULL)"
 
 
+def _atiende(conn, persona_id: int) -> int | None:
+    """Quien cobra, si pasa consulta: un servicio o un bono sin nadie puesto es suyo. Si cobra recepción, no se sabe."""
+    p = conn.execute("SELECT tiene_agenda FROM persona WHERE id = ?", (persona_id,)).fetchone()
+    return persona_id if p and p["tiene_agenda"] else None
+
+
 def _linea_servicio(conn, ln: Linea, cliente_id: int | None, momento: str):
     servicio = conn.execute("SELECT * FROM servicio WHERE id = ?", (ln.ref_id,)).fetchone()
     if not servicio:
@@ -105,7 +111,9 @@ def _linea_servicio(conn, ln: Linea, cliente_id: int | None, momento: str):
     else:
         precio = servicio["precio_cent"] if ln.precio_unit_cent is None else ln.precio_unit_cent
     if ln.cita_id is not None:
-        conn.execute("UPDATE cita SET estado = 'hecha' WHERE id = ?", (ln.cita_id,))
+        # Una cita de otro día cobrada por adelantado sigue pendiente: se puede mover, anular y recordar.
+        conn.execute("UPDATE cita SET estado = 'hecha' WHERE id = ? AND substr(inicio, 1, 10) <= ?",
+                     (ln.cita_id, momento[:10]))
     if plan is not None:
         persona = persona or plan["hecha_por"]
         return plan["descripcion"], precio, persona
@@ -218,6 +226,8 @@ def cobrar(
             if ln.tipo == "servicio":
                 descripcion, precio, persona = _linea_servicio(conn, ln, cliente_id, momento)
                 bono_id = ln.bono_id
+                if persona is None:
+                    persona = _atiende(conn, cobrado_por)
             elif ln.tipo == "producto":
                 descripcion, precio = _linea_producto(conn, ln)
                 persona, bono_id = ln.persona_id or cobrado_por, None  # la venta, por defecto, de quien cobra
@@ -230,7 +240,7 @@ def cobrar(
                                            instante.date().isoformat(), ln.caduca)
                 nombre = conn.execute("SELECT nombre FROM servicio WHERE id = ?", (ln.ref_id,)).fetchone()["nombre"]
                 descripcion = f"Bono {ln.sesiones} sesiones · {nombre}"
-                precio, persona = ln.precio_unit_cent, ln.persona_id
+                precio, persona = ln.precio_unit_cent, ln.persona_id or _atiende(conn, cobrado_por)
             else:
                 raise DatoNoValido(f"Tipo de línea desconocido: «{ln.tipo}».")
             filas.append((ln, descripcion, precio, precio * ln.cantidad, persona, bono_id))
@@ -330,8 +340,8 @@ def anular(conn: sqlite3.Connection, ticket_id: int, motivo: str, persona_id: in
         citas = 0
         for ln in lineas:
             if ln["cita_id"] is not None:
-                citas += conn.execute("UPDATE cita SET estado = 'pendiente' WHERE id = ? AND estado = 'hecha'",
-                                      (ln["cita_id"],)).rowcount
+                citas += conn.execute("UPDATE cita SET estado = 'pendiente' WHERE id = ?"
+                                      " AND estado IN ('hecha', 'pendiente')", (ln["cita_id"],)).rowcount
         rectificativa = None
         vigente = facturacion.factura_vigente(conn, ticket_id)
         if vigente is not None:

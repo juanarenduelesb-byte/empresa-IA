@@ -103,7 +103,7 @@ from . import (
     videollamada,
 )
 from . import gestion as gestion_mod
-from .errores import CajaCerrada, DatoNoValido, ErrorCentro, NoEncontrado, Solape
+from .errores import CajaCerrada, Conflicto, DatoNoValido, ErrorCentro, NoEncontrado, Solape
 from .seguridad import comprobar_pin
 
 CARPETA_WEB = Path(__file__).parent / "web"
@@ -357,6 +357,7 @@ class ClienteNuevo(_Entrada):
 
 
 class ClienteCambio(_Entrada):
+    huella_vista: str | None = Field(default=None, max_length=64)  # la ficha tal como estaba al abrirla
     nombre: str | None = Field(default=None, min_length=1, max_length=120)
     apellidos: str | None = Field(default=None, max_length=120)
     telefono: str | None = Field(default=None, max_length=30)
@@ -1383,7 +1384,13 @@ class Decision(_Entrada):
     rechazar: bool = False
 
 
+class Representante(_Entrada):
+    nombre: str = Field(min_length=1, max_length=120)
+    relacion: str = Field(min_length=1, max_length=40)
+
+
 class AceptarFirmado(_Entrada):
+    representante: Representante | None = None  # quien firma por un paciente menor de 16 años
     aceptadas: list[int] | None = Field(default=None, max_length=200)  # None: todo
     firma_png_base64: str = Field(min_length=1, max_length=420_000)
 
@@ -1503,6 +1510,7 @@ class NotaConfidencialNueva(_Entrada):
 
 
 class HistoriaNueva(_Entrada):
+    version_vista: int | None = Field(default=None, ge=0)  # la versión con la que se abrió la pantalla
     motivo: str | None = Field(default=None, max_length=1000)
     antecedentes: str | None = Field(default=None, max_length=2000)
     alergias: str | None = Field(default=None, max_length=300)
@@ -1627,6 +1635,7 @@ SQL_FALTA_CONSENTIMIENTO = (
     " WHERE co.cliente_id = ci.cliente_id AND co.plantilla IN (se.consentimiento, se.consentimiento || '"
     + consentimientos.SUFIJO_MENORES + "') AND NOT EXISTS"
     " (SELECT 1 FROM consentimiento_revocado r WHERE r.consentimiento_id = co.id)"
+    " AND " + consentimientos.sql_vale_por_edad("co", "substr(ci.inicio, 1, 10)") +
     " AND (co.cita_id IS NULL OR co.cita_id = ci.id)) THEN se.consentimiento END"  # VE3: la de esa intervención
     " AS falta_consentimiento")
 
@@ -1862,7 +1871,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         codigo = 400
         if isinstance(exc, NoEncontrado):
             codigo = 404
-        elif isinstance(exc, Solape | CajaCerrada):
+        elif isinstance(exc, Solape | CajaCerrada | Conflicto):
             codigo = 409
         elif isinstance(exc, NoAutorizado):
             codigo = 401
@@ -2199,7 +2208,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     @app.patch("/api/citas/{cita_id}")
     def mover(cita_id: int, datos: CitaMover, s: Ses, conn: Conn):
-        agenda.mover_cita(conn, cita_id, datos.inicio, persona_id=datos.persona_id, sala_id=datos.sala_id)
+        agenda.mover_cita(conn, cita_id, datos.inicio, persona_id=datos.persona_id, sala_id=datos.sala_id,
+                          quitar_sala="sala_id" in datos.model_fields_set and datos.sala_id is None)
         return {"ok": True, "aviso": agenda.coincide_cliente(conn, cita_id)}
 
     @app.post("/api/citas/{cita_id}/anular")
@@ -2207,11 +2217,15 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         """Anula la cita y dice a quién de la lista de espera le cabe el hueco que queda libre (N6)."""
         agenda.anular_cita(conn, cita_id)
         c = conn.execute("SELECT inicio, fin, persona_id, sala_id FROM cita WHERE id = ?", (cita_id,)).fetchone()
+        ticket = conn.execute(f"SELECT {caja.SQL_TICKET_CITA} FROM cita ci WHERE ci.id = ?",  # noqa: S608
+                              (cita_id,)).fetchone()[0]
         # A11 (F1 de la auditoría A10): quien no lleva la lista de espera (Limpieza, el jefe de obra) no recibe sus
         # candidatos con el teléfono al anular una cita.
         candidatos = [] if no_lleva_espera(s) else espera.candidatos(
             conn, c["inicio"], c["persona_id"], c["sala_id"])
-        return {"ok": True, "hueco": dict(c), "espera": candidatos}
+        return {"ok": True, "hueco": dict(c), "espera": candidatos,
+                "aviso": f"Estaba cobrada por adelantado (ticket {ticket}): falta devolver el dinero o darle otra cita."
+                if ticket else None}
 
     # --- Lista de espera (C2, N6) ---
 
@@ -2301,6 +2315,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.post("/api/citas/{cita_id}/llegada")
     def llegada(cita_id: int, s: Ses, conn: Conn):
         agenda.marcar_llegada(conn, cita_id, _ahora())
+        return {"ok": True}
+
+    @app.post("/api/citas/{cita_id}/al_final_vino")
+    def al_final_vino(cita_id: int, s: Ses, conn: Conn):
+        agenda.al_final_vino(conn, cita_id, _ahora())
         return {"ok": True}
 
     @app.post("/api/citas/{cita_id}/confirmar")
@@ -2568,7 +2587,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                            " ORDER BY presupuestado_en DESC", (cliente_id,))]
         documentos.sort(key=lambda x: x["fecha"] or "", reverse=True)
         return {
-            "cliente": datos,
+            "cliente": datos, "huella": clientes.huella_ficha(conn, cliente_id),
             "citas": citas,
             "documentos": documentos,
             "bonos": _filas(conn.execute(
@@ -2594,19 +2613,24 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         perfil = con_perfil()
         cambios = datos.model_dump(exclude_unset=True)
         ficha_nueva = cambios.pop("ficha", None)
+        huella_vista = cambios.pop("huella_vista", None)
         with db.transaccion(conn):
-            clientes.actualizar_cliente(conn, cliente_id, cambios, ficha=ficha_nueva, campos=perfil.campos_ficha)
+            clientes.actualizar_cliente(conn, cliente_id, cambios, ficha=ficha_nueva, campos=perfil.campos_ficha,
+                                        huella_vista=huella_vista)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return {"ok": True}
 
     @app.get("/api/clientes/{cliente_id}/accesos")
-    def accesos(cliente_id: int, s: Ses, conn: Conn):
+    def accesos(cliente_id: int, s: Ses, conn: Conn, desde: int = Query(default=0, ge=0),
+                limite: int = Query(default=200, ge=1, le=1000)):
         if s.rol != "admin":
             raise Prohibido("Solo quien administra el centro ve el registro de accesos.")
         _cliente_existe(conn, cliente_id)
-        return {"accesos": _filas(conn.execute(
+        total = conn.execute("SELECT COUNT(*) FROM acceso_ficha WHERE cliente_id = ?", (cliente_id,)).fetchone()[0]
+        return {"total": total, "accesos": _filas(conn.execute(
             "SELECT a.momento, a.accion, p.nombre AS persona FROM acceso_ficha a JOIN persona p"
-            " ON p.id = a.persona_id WHERE a.cliente_id = ? ORDER BY a.id DESC LIMIT 200", (cliente_id,)))}
+            " ON p.id = a.persona_id WHERE a.cliente_id = ? ORDER BY a.id DESC LIMIT ? OFFSET ?",
+            (cliente_id, limite, desde)))}
 
     # --- Caja ---
 
@@ -2839,7 +2863,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         modulo("comisiones")
         # Lo que cobra cada persona es dato de nómina: admin ve a todos; el resto, solo lo suyo.
         solo = None if s.rol == "admin" else s.persona_id
-        return {"desde": desde, "hasta": hasta, "comisiones": comisiones.calcular(conn, desde, hasta, solo)}
+        return {"desde": desde, "hasta": hasta, "comisiones": comisiones.calcular(conn, desde, hasta, solo),
+                "sin_persona_cent": comisiones.sin_persona(conn, desde, hasta) if s.rol == "admin" else None}
 
     @app.get("/api/comisiones/{persona_id}")
     def ver_detalle_comisiones(persona_id: int, desde: str, hasta: str, s: Ses, conn: Conn):
@@ -2977,8 +3002,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         modulo("historia_clinica")
         clinico(s)
         with db.transaccion(conn):
-            hid = historia.guardar(conn, cliente_id, s.persona_id, datos.model_dump(),
-                                   momento=datetime.fromisoformat(_ahora()))
+            hid = historia.guardar(conn, cliente_id, s.persona_id, datos.model_dump(exclude={"version_vista"}),
+                                   momento=datetime.fromisoformat(_ahora()), version_vista=datos.version_vista)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return {"id": hid, "actual": historia.actual(conn, cliente_id)}
 
@@ -3291,8 +3316,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         clinico(s)
         cliente_id = _animal_de(conn, animal_id)
         with db.transaccion(conn):
-            hid = historia.guardar(conn, animal_id, s.persona_id, datos.model_dump(),
-                                   momento=datetime.fromisoformat(_ahora()), animal=True)
+            hid = historia.guardar(conn, animal_id, s.persona_id, datos.model_dump(exclude={"version_vista"}),
+                                   momento=datetime.fromisoformat(_ahora()), animal=True,
+                                   version_vista=datos.version_vista)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return {"id": hid, "actual": historia.actual(conn, animal_id, animal=True)}
 
@@ -3404,11 +3430,14 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     # --- Consentimientos ---
 
     @app.get("/api/consentimientos/plantillas")
-    def ver_plantillas(s: Ses, conn: Conn):
+    def ver_plantillas(s: Ses, conn: Conn, cliente_id: int | None = None):
         perfil = modulo("consentimientos")
+        nacido = conn.execute("SELECT fecha_nacimiento FROM cliente WHERE id = ?", (cliente_id,)).fetchone()
+        anos = consentimientos.edad(nacido["fecha_nacimiento"], date.fromisoformat(_ahora()[:10])) if nacido else None
         disponibles = gestion_mod.plantillas(conn, perfil)
         todas = {d["nombre"] for d in gestion_mod.plantillas(conn, perfil, todas=True)}
-        return {"plantillas": disponibles, "sin_texto": [n for n in perfil.consentimientos if n not in todas],
+        return {"plantillas": disponibles, "firman_otros": anos is not None and anos < consentimientos.EDAD_PROPIA,
+                "sin_texto": [n for n in perfil.consentimientos if n not in todas],
                 "aviso": consentimientos.AVISO_BORRADOR}
 
     @app.get("/api/clientes/{cliente_id}/consentimientos")
@@ -3687,7 +3716,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         modulo("plan_tratamiento")
         cliente_id = _plan_de(conn, plan_id)
         with db.transaccion(conn):
-            planes.aceptar_firmado(conn, plan_id, s.persona_id, datos.aceptadas, datos.firma_png_base64)
+            planes.aceptar_firmado(conn, plan_id, s.persona_id, datos.aceptadas, datos.firma_png_base64,
+                                   representante=datos.representante.model_dump() if datos.representante else None)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return planes.ver(conn, plan_id)
 

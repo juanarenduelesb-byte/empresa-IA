@@ -15,7 +15,7 @@ import sqlite3
 from datetime import datetime
 
 from .clientes import _sin_nada
-from .errores import DatoNoValido, NoEncontrado
+from .errores import Conflicto, DatoNoValido, NoEncontrado
 
 # (clave, etiqueta, máximo de caracteres) en el orden en que se ven y se imprimen.
 CAMPOS = [
@@ -45,10 +45,12 @@ def _destino(animal: bool) -> tuple[str, str]:
 
 
 def guardar(conn: sqlite3.Connection, cliente_id: int, persona_id: int, datos: dict,
-            momento: datetime | None = None, animal: bool = False) -> int:
+            momento: datetime | None = None, animal: bool = False, version_vista: int | None = None) -> int:
     """Guarda una versión nueva de la valoración. Si no cambia nada respecto a la última, no crea otra.
 
-    Con `animal=True`, `cliente_id` es el id del animal y la historia es la suya (veterinaria)."""
+    Con `animal=True`, `cliente_id` es el id del animal y la historia es la suya (veterinaria). `version_vista` es la
+    versión con la que se abrió la pantalla (0 si no había): si ya hay otra más nueva, no se guarda, porque quitaría
+    lo que acaba de apuntar otra persona."""
     tabla, columna = _destino(animal)
     if not conn.execute(f"SELECT 1 FROM {'animal' if animal else 'cliente'} WHERE id = ?", (cliente_id,)).fetchone():
         raise NoEncontrado(f"No existe el {'animal' if animal else 'cliente'} {cliente_id}.")
@@ -59,6 +61,9 @@ def guardar(conn: sqlite3.Connection, cliente_id: int, persona_id: int, datos: d
     if not any(valores.values()):
         raise DatoNoValido("Escribe al menos un apartado de la historia.")
     ultima = actual(conn, cliente_id, animal)
+    if version_vista is not None and version_vista != (ultima["version"] if ultima else 0):
+        raise Conflicto("Otra persona ha guardado una versión nueva de la valoración mientras la tenías abierta. No se"
+                        " ha guardado nada: copia lo que has escrito, vuelve a abrirla y añádelo.")
     if ultima and all(ultima[c] == valores[c] for c, _, _ in CAMPOS):
         return ultima["id"]
     version = (ultima["version"] + 1) if ultima else 1

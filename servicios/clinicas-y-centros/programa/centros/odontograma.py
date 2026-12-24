@@ -54,6 +54,9 @@ def nombre_cara(pieza: int, cara: str) -> str:
     return CARAS[cara]
 
 
+SIN_CARAS = ("ausente", "implante")
+
+
 def validar(pieza: object, cara: str | None, estado: str) -> str:
     """Comprueba pieza, cara y estado. Devuelve la cara normalizada ('' = pieza entera)."""
     if not es_pieza(pieza):
@@ -84,6 +87,8 @@ def anotar(
         raise DatoNoValido(f"La nota tiene como mucho {MAX_NOTA} caracteres.")
     if not conn.execute("SELECT 1 FROM cliente WHERE id = ?", (cliente_id,)).fetchone():
         raise NoEncontrado(f"No existe el cliente {cliente_id}.")
+    if cara and (actual(conn, cliente_id).get(pieza) or {}).get("estado") in SIN_CARAS:
+        raise DatoNoValido(f"La pieza {pieza} no está o es un implante: no se anota nada en sus caras.")
     return conn.execute(
         "INSERT INTO odontograma (cliente_id, pieza, cara, estado, nota, plan_linea_id, persona_id, momento)"
         " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -110,6 +115,9 @@ def actual(conn: sqlite3.Connection, cliente_id: int) -> dict[int, dict]:
         else:
             pieza["estado"] = f["estado"]
             pieza["nota"] = f["nota"]
+    for pieza in resultado.values():
+        if pieza["estado"] in SIN_CARAS:  # lo que se anotó en las caras era del diente que ya no está
+            pieza["caras"] = {}
     return resultado
 
 

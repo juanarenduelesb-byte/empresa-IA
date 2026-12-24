@@ -19,6 +19,7 @@ GET /autoridad.crt;;sin sesion
 POST /api/citas/{cita_id}/llegada;;todos
 POST /api/citas/{cita_id}/confirmar;;todos
 POST /api/citas/{cita_id}/no_vino;;todos
+POST /api/citas/{cita_id}/al_final_vino;;todos
 GET /api/hoy;;todos
 GET /api/hueco;;todos
 GET /api/huecos;;todos

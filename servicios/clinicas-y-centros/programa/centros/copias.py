@@ -41,7 +41,7 @@ import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import cifrado, db
+from . import cambio_clave, cifrado, db
 from .errores import DatoNoValido, ErrorCentro, NoEncontrado
 
 MOTIVOS = {
@@ -464,6 +464,9 @@ def restaurar(conn: sqlite3.Connection, nombre: str, carpeta_archivos: Path | No
             except (sqlite3.Error, ErrorCentro) as e:
                 raise DatoNoValido("Esa copia no se puede poner al día con esta versión del programa. No se ha tocado"
                                    " nada: prueba con otra copia.") from e
+            # Lo cifrado dentro de la base (viajeros, notas de psicología) pasa a la clave de este ordenador.
+            secretos = (cambio_clave.pasar(al_dia, clave, clave_centro) if clave and clave_centro
+                        else {"pasados": 0, "sin_abrir": 0})
             previa = hacer(conn, carpeta, "antes-de-restaurar", ahora, carpeta_archivos, quien, clave=clave_centro)
             al_dia.backup(conn)
         finally:
@@ -482,7 +485,13 @@ def restaurar(conn: sqlite3.Connection, nombre: str, carpeta_archivos: Path | No
                                    clave or clave_centro) if carpeta_archivos else []
     _apunta(carpeta, f"Restaurada {nombre}; antes se guardó {previa['nombre']}{f' · {quien}' if quien else ''}",
             ahora)
+    avisos = []
+    if sin_traer:
+        avisos.append(f"Hay {len(sin_traer)} fotos o documentos cifrados con otra clave: no se han podido traer.")
+    if secretos["sin_abrir"]:
+        avisos.append(f"Hay {secretos['sin_abrir']} datos protegidos (documentos de viajeros o notas confidenciales)"
+                      " de un ordenador anterior que no se abren con esta clave.")
+    if not avisos and not cifrada:
+        avisos.append(AVISO_SIN_CIFRAR)
     return {"restaurada": nombre, "previa": previa["nombre"], "cifrada": cifrada,
-            "archivos_sin_traer": len(sin_traer),
-            "aviso": (f"Hay {len(sin_traer)} fotos o documentos cifrados con otra clave: no se han podido traer."
-                      if sin_traer else None if cifrada else AVISO_SIN_CIFRAR), **datos}
+            "archivos_sin_traer": len(sin_traer), "secretos": secretos, "aviso": " ".join(avisos) or None, **datos}

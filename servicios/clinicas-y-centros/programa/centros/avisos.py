@@ -251,6 +251,26 @@ def _preparar(conn, tipo, clave, cliente, para_dia, texto, cita_id=None, orden_i
     return cur.lastrowid if cur.rowcount == 1 else None
 
 
+def descartar_caducados(conn: sqlite3.Connection) -> int:
+    """Descarta los avisos preparados que ya no son verdad: el recordatorio de una cita anulada o movida, la revisión
+    que ya tiene cita (o se quitó) y lo comercial de quien ya no lo acepta. Devuelve cuántos."""
+    fuera = [f["id"] for f in conn.execute(
+        "SELECT a.id FROM aviso a JOIN cliente cl ON cl.id = a.cliente_id LEFT JOIN cita ci ON ci.id = a.cita_id"
+        " WHERE a.estado = 'preparado' AND ("
+        " (a.tipo = 'recordatorio' AND a.cita_id IS NOT NULL AND (ci.estado != 'pendiente'"
+        "  OR a.clave != 'recordatorio:' || ci.id || ':' || ci.inicio))"
+        " OR (a.tipo IN ('cumpleanos', 'sin_venir', 'resena') AND cl.acepta_comunicaciones = 0))")]
+    for f in conn.execute("SELECT id, clave, cliente_id FROM aviso WHERE tipo = 'revision'"
+                          " AND estado = 'preparado'").fetchall():
+        r = revisiones.actual(conn, f["cliente_id"])
+        if r is None or r["cita"] or f["clave"] != f"revision:{r['id']}":
+            fuera.append(f["id"])
+    ahora = datetime.now().isoformat(timespec="seconds")
+    conn.executemany("UPDATE aviso SET estado = 'descartado', resuelto_en = ? WHERE id = ?",
+                     [(ahora, i) for i in fuera])
+    return len(fuera)
+
+
 def generar(conn: sqlite3.Connection, hoy: date) -> list[int]:
     """Prepara los avisos de `hoy` de los tipos encendidos. Devuelve los ids de los nuevos."""
     activos = {f["tipo"]: f for f in conn.execute("SELECT * FROM aviso_config WHERE activo = 1")}
@@ -261,6 +281,7 @@ def generar(conn: sqlite3.Connection, hoy: date) -> list[int]:
     dia = hoy.isoformat()
     nuevos: list[int | None] = []
     with transaccion(conn):
+        descartar_caducados(conn)
         if "recordatorio" in activos:
             manana = (hoy + timedelta(days=1)).isoformat()
             for c in conn.execute(

@@ -294,6 +294,16 @@ def _ventas(conn: sqlite3.Connection, d: str, h: str) -> dict:
             t = por_tipo.setdefault(x["tipo_iva_bp"], [0, 0])
             t[0] += x["base"]
             t[1] += x["cuota"]
+    # Repaso del 24/12/2026: las de las órdenes del Taller y las de las cuotas de Fit, que no salen de un ticket.
+    for x in conn.execute(
+            f"SELECT f.* FROM factura f WHERE ({informes.FACTURAS_ORDEN} OR {informes.FACTURAS_CUOTA})"  # noqa: S608
+            " AND substr(f.fecha, 1, 10) BETWEEN ? AND ?", (d, h)):
+        exento += x["exento_cent"]
+        for bp, base_x, cuota_x in facturacion.tipos_iva(conn, x):
+            if base_x or cuota_x:
+                t = por_tipo.setdefault(bp, [0, 0])
+                t[0] += base_x
+                t[1] += cuota_x
     # GT1: las facturas de Gestión (y sus rectificativas), que pueden llevar varios tipos de IVA.
     for x in conn.execute("SELECT f.* FROM factura f JOIN gestion_factura g ON g.factura_id = f.id"
                           " WHERE f.fecha BETWEEN ? AND ?", (d, h)):

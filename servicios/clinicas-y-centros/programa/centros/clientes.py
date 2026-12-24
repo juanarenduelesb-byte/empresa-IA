@@ -6,11 +6,13 @@ define y con su tipo, para que nadie guarde por error en la ficha algo que el ce
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import sqlite3
 from datetime import date, datetime
 
-from .errores import DatoNoValido, NoEncontrado
+from .errores import Conflicto, DatoNoValido, NoEncontrado
 
 MAX_TEXTO = 2000
 FISCALES = ("fiscal_nombre", "fiscal_nif", "fiscal_direccion")  # para la factura completa (B1)
@@ -57,6 +59,9 @@ def validar_ficha(ficha: dict, campos: list | None) -> dict:
     return limpia
 
 
+_CORREO = re.compile(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+")
+
+
 def _validar_basicos(datos: dict) -> None:
     for clave, valor in datos.items():
         if clave == "acepta_comunicaciones":
@@ -66,9 +71,16 @@ def _validar_basicos(datos: dict) -> None:
             raise DatoNoValido(f"«{clave}» tiene que ser un texto de hasta {MAX_TEXTO} caracteres.")
     if datos.get("fecha_nacimiento"):
         try:
-            date.fromisoformat(datos["fecha_nacimiento"])
+            nacido = date.fromisoformat(datos["fecha_nacimiento"])
         except ValueError:
             raise DatoNoValido("La fecha de nacimiento tiene que ser AAAA-MM-DD.") from None
+        if nacido.isoformat() != datos["fecha_nacimiento"]:
+            raise DatoNoValido("La fecha de nacimiento tiene que ser AAAA-MM-DD.")
+        if not date(1900, 1, 1) <= nacido <= date.today():
+            raise DatoNoValido("La fecha de nacimiento tiene que estar entre 1900 y hoy.")
+    if datos.get("email") and not _CORREO.fullmatch(datos["email"].strip()):
+        raise DatoNoValido(f"El correo «{datos['email'][:80]}» no es válido: va como nombre@dominio.es, sin tildes,"
+                           " «ñ» ni espacios.")
 
 
 def _nif(nif: str | None) -> str | None:
@@ -117,13 +129,27 @@ def crear_cliente(
     return cur.lastrowid
 
 
+def huella_ficha(conn: sqlite3.Connection, cliente_id: int) -> str:
+    """Resumen de los datos de la ficha que se pueden cambiar, para saber si otra persona los ha cambiado."""
+    f = conn.execute("SELECT * FROM cliente WHERE id = ?", (cliente_id,)).fetchone()
+    texto = json.dumps([f[c] for c in sorted(CAMBIABLES)] + [f["ficha"]], ensure_ascii=False)
+    return hashlib.sha256(texto.encode()).hexdigest()[:16]
+
+
 def actualizar_cliente(
-    conn: sqlite3.Connection, cliente_id: int, cambios: dict, ficha: dict | None = None, campos: list | None = None
+    conn: sqlite3.Connection, cliente_id: int, cambios: dict, ficha: dict | None = None, campos: list | None = None,
+    huella_vista: str | None = None,
 ) -> None:
-    """Cambia los datos que vengan en `cambios` y, si viene `ficha`, la sustituye entera."""
+    """Cambia los datos que vengan en `cambios` y, si viene `ficha`, la sustituye entera.
+
+    `huella_vista`: la de los datos con los que se abrió la pantalla. Si alguien los ha cambiado mientras tanto, no se
+    guarda nada: la pantalla manda la ficha entera y borraría, por ejemplo, una alergia recién apuntada."""
     fila = conn.execute("SELECT id FROM cliente WHERE id = ?", (cliente_id,)).fetchone()
     if not fila:
         raise NoEncontrado(f"No existe el cliente {cliente_id}.")
+    if huella_vista is not None and huella_vista != huella_ficha(conn, cliente_id):
+        raise Conflicto("Otra persona ha cambiado esta ficha mientras la tenías abierta. No se ha guardado nada:"
+                        " vuelve a abrirla y repite tu cambio.")
     desconocidos = set(cambios) - set(CAMBIABLES)
     if desconocidos:
         raise DatoNoValido(f"No se pueden cambiar: {', '.join(sorted(desconocidos))}.")
@@ -143,7 +169,7 @@ def _plano(texto: str) -> str:
     """Minúsculas, sin tildes ni espacios de más: «  ÁLVARO » y «alvaro» se encuentran igual."""
     import unicodedata
 
-    t = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode().lower()
+    t = "".join(c for c in unicodedata.normalize("NFKD", texto) if not unicodedata.combining(c)).lower()
     return " ".join(t.split())
 
 
@@ -155,12 +181,17 @@ def buscar(conn: sqlite3.Connection, texto: str = "", limite: int = 30) -> list[
     """
     limite = max(1, min(limite, 100))
     buscado = _plano(texto)
+    # Un teléfono se busca por sus cifras, lleve espacios, guiones o prefijo: «611 22 33 44» y «+34 611-22-33-44».
+    cifras = "".join(c for c in buscado if c.isdigit()) if re.fullmatch(r"[\d\s+().-]+", buscado) else ""
+    if texto.strip() and not buscado:
+        return []
     filas = conn.execute("SELECT id, nombre, apellidos, telefono FROM cliente ORDER BY id DESC")
     salida = []
     for f in filas:
         nombre = _plano(f"{f['nombre']} {f['apellidos'] or ''}")
-        telefono = (f["telefono"] or "").replace(" ", "")
-        if not buscado or buscado in nombre or buscado.replace(" ", "") in telefono:
+        telefono = "".join(c for c in f["telefono"] or "" if c.isdigit())
+        if not buscado or buscado in nombre or (cifras and (cifras in telefono or (
+                len(telefono) >= 9 and cifras.removeprefix("34") == telefono))):
             salida.append(dict(f))
             if len(salida) >= limite:
                 break

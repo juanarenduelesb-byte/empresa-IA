@@ -9,6 +9,10 @@ class DatoNoValido(ErrorCentro):
     pass
 
 
+class Conflicto(ErrorCentro):
+    """Otra persona ha cambiado lo mismo mientras tanto."""
+
+
 class NoEncontrado(ErrorCentro):
     pass
 

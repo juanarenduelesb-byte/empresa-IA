@@ -256,21 +256,27 @@ def mover_cita(
     persona_id: int | None = None,
     sala_id: int | None = None,
     forzar_horario: bool = False,
+    quitar_sala: bool = False,
 ) -> None:
-    """Cambia hora, persona o sala. Solo se mueven citas pendientes; la propia cita no cuenta como solape."""
+    """Cambia hora, persona o sala. Solo se mueven citas pendientes; la propia cita no cuenta como solape.
+
+    Sin `sala_id` sigue en la suya, salvo con `quitar_sala` («Sin cabina» en la pantalla). Si cambia de hora deja de
+    estar confirmada, y si cambia de día, también deja de haber llegado: eso era de la hora de antes."""
     with transaccion(conn):
         cita = _cita(conn, cita_id)
         if cita["estado"] != "pendiente":
             raise DatoNoValido(f"Solo se mueven citas pendientes (esta está {NOMBRE_ESTADO[cita['estado']]}).")
         servicio = conn.execute("SELECT * FROM servicio WHERE id = ?", (cita["servicio_id"],)).fetchone()
         persona = cita["persona_id"] if persona_id is None else persona_id
-        sala = cita["sala_id"] if sala_id is None else sala_id
+        sala = cita["sala_id"] if sala_id is None and not quitar_sala else sala_id
         ini, fin = _validar_hueco(
             conn, persona, sala, servicio, a_fecha(inicio), excluir_cita=cita_id, forzar_horario=forzar_horario
         )
         conn.execute(
-            "UPDATE cita SET inicio = ?, fin = ?, persona_id = ?, sala_id = ? WHERE id = ?",
-            (ini, fin, persona, sala, cita_id),
+            "UPDATE cita SET inicio = ?, fin = ?, persona_id = ?, sala_id = ?, confirmada_en = ?, llego_en = ?"
+            " WHERE id = ?",
+            (ini, fin, persona, sala, cita["confirmada_en"] if ini == cita["inicio"] else None,
+             cita["llego_en"] if ini[:10] == cita["inicio"][:10] else None, cita_id),
         )
 
 
@@ -395,14 +401,27 @@ def primer_hueco(
 
 
 def marcar_llegada(conn: sqlite3.Connection, cita_id: int, momento: str) -> None:
-    """Recepción marca que el cliente ha llegado. Solo en citas pendientes; volver a marcar no cambia la hora."""
+    """Recepción marca que el cliente ha llegado. Solo en citas pendientes; volver a marcar no cambia la hora. Si la
+    cita se cobró por adelantado, al llegar queda hecha, como cualquier cita cobrada."""
+    from .caja import SQL_CITA_COBRADA  # aquí: caja importa este módulo a través de otros
+
     with transaccion(conn):
         cita = _cita(conn, cita_id)
         if cita["estado"] != "pendiente":
             raise DatoNoValido(
                 f"Solo se marca la llegada en citas pendientes (esta está {NOMBRE_ESTADO[cita['estado']]}).")
         if cita["llego_en"] is None:
-            conn.execute("UPDATE cita SET llego_en = ? WHERE id = ?", (momento, cita_id))
+            conn.execute(f"UPDATE cita AS ci SET llego_en = ?, estado = CASE WHEN {SQL_CITA_COBRADA} THEN 'hecha'"  # noqa: S608
+                         " ELSE 'pendiente' END WHERE id = ?", (momento, cita_id))
+
+
+def al_final_vino(conn: sqlite3.Connection, cita_id: int, momento: str) -> None:
+    """Deshace un «no vino» puesto por error (llegó tarde): la cita vuelve a estar pendiente, con su llegada."""
+    with transaccion(conn):
+        if _cita(conn, cita_id)["estado"] != "no_vino":
+            raise DatoNoValido("Esta cita no está marcada como «no vino».")
+        conn.execute("UPDATE cita SET estado = 'pendiente' WHERE id = ?", (cita_id,))
+        marcar_llegada(conn, cita_id, momento)
 
 
 def marcar_no_vino(conn: sqlite3.Connection, cita_id: int) -> None:

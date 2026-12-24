@@ -99,6 +99,22 @@ def facturas_coche(conn: sqlite3.Connection, d: str, h: str) -> dict[str, tuple[
         (d, h))}
 
 
+# Repaso del 24/12/2026: las facturas de las órdenes del Taller y las de las cuotas de Fit no salen de un ticket y no se
+# contaban. Con sus rectificativas; las que cuelgan de un ticket ya están contadas en él.
+FACTURAS_ORDEN = ("(f.ticket_id IS NULL AND (f.id IN (SELECT factura_id FROM orden_factura)"
+                  " OR f.rectifica_id IN (SELECT factura_id FROM orden_factura)))")
+FACTURAS_CUOTA = ("(f.ticket_id IS NULL AND (f.id IN (SELECT factura_id FROM recibo)"
+                  " OR f.rectifica_id IN (SELECT factura_id FROM recibo)))")
+
+
+def facturas_orden_y_cuota(conn: sqlite3.Connection, d: str, h: str) -> dict[str, tuple[int, int]]:
+    """Por día: total con IVA de las facturas de órdenes y de cuotas (las rectificativas restan) y cuántas."""
+    return {f["dia"]: (f["total"], f["n"]) for f in conn.execute(
+        "SELECT substr(f.fecha, 1, 10) AS dia, SUM(f.total_cent) AS total, SUM(f.rectifica_id IS NULL) AS n"
+        f" FROM factura f WHERE ({FACTURAS_ORDEN} OR {FACTURAS_CUOTA})"  # noqa: S608
+        " AND substr(f.fecha, 1, 10) BETWEEN ? AND ? GROUP BY dia", (d, h))}
+
+
 def ocupacion_unidades(conn: sqlite3.Connection, d: date, h: date) -> dict | None:
     """A11 (F2): noches ocupadas (reservas confirmadas) sobre noches posibles, por unidad de alta y en total. Las
     noches son las de los días `d` a `h` (la noche del día `h` cuenta). None si no hay unidades (no es alojamiento)."""
@@ -128,14 +144,17 @@ def _totales(conn: sqlite3.Connection, d: str, h: str) -> dict:
     est_total, est_n = sum(v[0] for v in est.values()), sum(v[1] for v in est.values())
     coc = facturas_coche(conn, d, h)
     coc_total, coc_n = sum(v[0] for v in coc.values()), sum(v[1] for v in coc.values())
+    otras = facturas_orden_y_cuota(conn, d, h)
+    otras_total, otras_n = sum(v[0] for v in otras.values()), sum(v[1] for v in otras.values())
     f = conn.execute(
         "SELECT COUNT(*) AS tickets, COALESCE(SUM(total_cent), 0) AS total,"
         " COALESCE(SUM(CASE WHEN total_cent > 0 THEN 1 END), 0) AS con_importe"
         " FROM ticket WHERE anulado = 0 AND substr(fecha, 1, 10) BETWEEN ? AND ?", (d, h)).fetchone()
-    return {"total_cent": f["total"] + obra_total + est_total + coc_total, "tickets": f["con_importe"],
+    return {"total_cent": f["total"] + obra_total + est_total + coc_total + otras_total, "tickets": f["con_importe"],
             "ticket_medio_cent": (f["total"] + f["con_importe"] // 2) // f["con_importe"] if f["con_importe"] else 0,
             "certificaciones": obra_n, "certificaciones_cent": obra_total,
             "estancias": est_n, "estancias_cent": est_total,
+            **({"facturas_aparte": otras_n, "facturas_aparte_cent": otras_total} if otras else {}),
             **({"coches": coc_n, "coches_cent": coc_total} if coc else {})}  # solo si se vendió alguno
 
 
@@ -143,7 +162,7 @@ def _serie(conn: sqlite3.Connection, d: date, h: date) -> dict:
     por_dia = {f["dia"]: (f["total"], f["n"]) for f in conn.execute(
         "SELECT substr(fecha, 1, 10) AS dia, SUM(total_cent) AS total, SUM(total_cent > 0) AS n FROM ticket"
         " WHERE anulado = 0 AND substr(fecha, 1, 10) BETWEEN ? AND ? GROUP BY dia", (d.isoformat(), h.isoformat()))}
-    for fuente in (facturas_obra, facturas_estancia, facturas_coche):  # R11, A11 (F2) y K3
+    for fuente in (facturas_obra, facturas_estancia, facturas_coche, facturas_orden_y_cuota):
         for dia, (total, _n) in fuente(conn, d.isoformat(), h.isoformat()).items():
             t, n = por_dia.get(dia, (0, 0))
             por_dia[dia] = (t + total, n)
@@ -259,7 +278,8 @@ def _clientes(conn: sqlite3.Connection, d: str, h: str) -> dict:
 
 def _bonos(conn: sqlite3.Connection, d: str, h: str) -> dict:
     v = conn.execute("SELECT COUNT(*) AS n, COALESCE(SUM(precio_cent), 0) AS total, COALESCE(SUM(sesiones_total), 0)"
-                     " AS sesiones FROM bono WHERE anulado = 0 AND vendido BETWEEN ? AND ?", (d, h)).fetchone()
+                     " AS sesiones FROM bono b WHERE anulado = 0 AND vendido BETWEEN ? AND ? AND EXISTS (SELECT 1 FROM"
+                     " linea_ticket l WHERE l.bono_id = b.id AND l.tipo = 'bono')", (d, h)).fetchone()
     gastadas = conn.execute(
         "SELECT COUNT(*) FROM bono_uso u JOIN bono b ON b.id = u.bono_id"
         " WHERE b.anulado = 0 AND substr(u.fecha, 1, 10) BETWEEN ? AND ?", (d, h)).fetchone()[0]

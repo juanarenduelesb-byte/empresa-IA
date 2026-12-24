@@ -36,7 +36,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
 from varios.config import ajustes
 
-from .identidad import emitir
+from .identidad import emitir, falta_secreto
 
 router = APIRouter(prefix="/idp-simulado", include_in_schema=False)
 
@@ -128,6 +128,14 @@ def autorizar(peticion: Request, response_type: str = "", client_id: str = "", r
               code_challenge: str = "", code_challenge_method: str = "") -> HTMLResponse:
     _exigir_activo(peticion)
     _validar_peticion(response_type, client_id, redirect_uri, code_challenge, code_challenge_method)
+    falta = falta_secreto()  # antes salía la lista de usuarios y, al elegir uno, un error 500 sin explicación (24/12)
+    if falta:
+        return HTMLResponse("<!doctype html><html lang=es><meta charset=utf-8><title>Falta un paso</title>"
+                            "<style>body{font:16px system-ui;max-width:32rem;margin:3rem auto;padding:0 16px}</style>"
+                            f"<h1>Falta un paso</h1><p>{html.escape(falta)}.</p><p>Está en el archivo <b>.env</b>. "
+                            "Cámbialo y vuelve a ejecutar <code>docker compose up</code>. "
+                            "Para la próxima, <code>python3 tools/preparar_env.py</code> lo crea ya listo.</p>",
+                            status_code=503, headers={"Cache-Control": "no-store", "X-Frame-Options": "DENY"})
     ocultos = "".join(f'<input type="hidden" name="{k}" value="{html.escape(v)}">' for k, v in (
         ("client_id", client_id), ("redirect_uri", redirect_uri), ("state", state),
         ("code_challenge", code_challenge)))
@@ -201,6 +209,8 @@ async def token(peticion: Request) -> JSONResponse:
         return _error("invalid_grant", "El código no es de este cliente o de esta dirección")
     if not _VERIFICADOR.fullmatch(code_verifier) or not secrets.compare_digest(reto_s256(code_verifier), guardado.reto):
         return _error("invalid_grant", "PKCE: el verificador no casa con el reto")
+    if falta := falta_secreto():
+        return _error("invalid_request", falta)
     sub, cliente = guardado.usuario.ids
     return JSONResponse({"access_token": emitir(sub, cliente, minutos=MINUTOS_TOKEN), "token_type": "Bearer",
                          "expires_in": MINUTOS_TOKEN * 60}, headers={"Cache-Control": "no-store"})

@@ -4,10 +4,10 @@
 
 **Lo primero que hay que decir en voz alta:** la IA es **simulada**. Devuelve lo que está anotado en cada caso; no lee. Hoy se enseña que el circuito, las reglas y los frenos funcionan, **no** que una IA entienda los mensajes. La aseguradora también es simulada, y todo es inventado.
 
-**Ensayado el 24/12/2026** en Chromium por una tanda de la noche, con dos sesiones abiertas (tramitadora y gerente), de la escena 1 a la 9 y sin errores. Sin ensayar: con personas, en el portátil de Juan y con Docker.
+**Ensayado el 24/12/2026** en Chromium por una tanda de la noche, con dos sesiones abiertas (tramitadora y gerente), de la escena 1 a la 9 y sin errores. Esa misma noche se arrancó con Docker en un ordenador con Linux, siguiendo los pasos de abajo, y se repitieron las escenas 2, 4 y 9. Sin ensayar: con personas y en el portátil de Juan.
 
 ## Antes (10 minutos, la víspera)
-1. Arranca la base y la oficina como dice el [README](../../README.md): `cp .env.example .env`, cambia las contraseñas y `docker compose up --build`.
+1. Con Docker abierto, en la carpeta del repositorio: `python3 tools/preparar_env.py` (crea el `.env` con las contraseñas y el secreto ya puestos) y `docker compose up --build`. Está listo cuando sale «Application startup complete». Deja esa ventana abierta y usa otra para el paso 2.
 2. Carga los datos: `docker compose exec api python -m varios.db.semilla` y `docker compose exec api python -m varios.seguros.demo --control-b`. La segunda trae los 20 casos y los cuatro mensajes que hacen falta para las escenas 4, 6, 7 y 8.
 3. Abre http://localhost:8000/oficina/ en **dos navegadores distintos** (o uno normal y otro en privado). Entra en uno como `atalaya/tramitador@atalaya.invalid` y en el otro como `atalaya/gerente@atalaya.invalid`. En los dos, menú **Siniestros**.
 4. Haz las escenas 2 y 3 una vez. Para empezar de cero: `docker compose down -v` borra la base de prueba **entera**, y se repiten los pasos 1 y 2.
@@ -54,7 +54,7 @@ Las preguntas son nuestra hipótesis: ningún tramitador ha visto esto todavía.
 | Qué | Quién | ¿Bloquea el Control B? |
 |---|---|---|
 | Que los 20 recorran el circuito | Hecho, con la IA y la aseguradora simuladas | — |
-| Ensayarlo en el portátil: `docker compose up` está sin probar | Juan | **Sí** |
+| Ensayarlo en el portátil. `docker compose up` ya se ha probado el 24/12 en un ordenador con Linux; en el Mac, no | Juan | **Sí** |
 | Decidir si vale con la IA simulada o antes hay que medir una de verdad | Juan y Álvaro | **Sí: es la decisión de fondo.** Propuesta: medirla antes. Sin eso, la «extracción» del criterio no está demostrada |
 | Dar por bueno el Control A, que era el 18/12 | Juan y Álvaro | Sí, va antes |
 | Aprobar o cambiar D-056 y D-058 (cómo corre y se guarda el proceso) | Juan y Álvaro | Sí |

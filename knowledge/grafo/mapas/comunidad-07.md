@@ -2,14 +2,14 @@
 tipo: "mapa"
 comunidad: 7
 miembros: 61
-cohesion: 0.15
+cohesion: 0.16
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 7 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y D-011 · Construir primero, clientes desde el 15/02/2027
 
-61 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
+61 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
 
 ## Documentos
 

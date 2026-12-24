@@ -4,15 +4,19 @@ Para Juan. Manda los 20 mensajes **inventados** a Claude y dice, campo por campo
 
 1. **La clave.** Crea una en la consola de Anthropic, solo para esto, con un límite de gasto bajo si la consola te deja ponerlo. En tu copia del repositorio, abre `.env` (si no existe, copia `.env.example`) y ponla detrás de `VARIOS_ANTHROPIC_API_KEY=`. Ese archivo no se sube a GitHub.
 2. **El modelo y su precio.** Mira en la web de Anthropic el nombre exacto del modelo y lo que cuesta un millón de tokens de entrada y de salida. Pásalo a euros. Aquí no hay ningún precio puesto, para no fiarnos de uno viejo.
-3. **Primero, un caso** (cambia lo que va en mayúsculas):
+3. **Primero, un caso.** Con Docker abierto, en la carpeta del repositorio (cambia lo que va en mayúsculas):
 
    ```
-   python -m varios.seguros.medicion --claude MODELO --precio-entrada N --precio-salida N --tope-eur 1 --casos S01
+   docker compose run --rm --no-deps --env-from-file .env -v "$PWD:/salida" api python -m varios.seguros.medicion --claude MODELO --precio-entrada N --precio-salida N --tope-eur 1 --casos S01
    ```
 
-   Te dice cuánto costaría como mucho y espera a que escribas `SÍ`.
-4. **Después, los 20,** sin `--casos` y con `--guardar medicion.md`.
+   Te dice cuánto costaría como mucho y espera a que escribas `SÍ`. La primera vez tarda más, porque construye el programa.
+4. **Después, los 20,** sin `--casos` y con `--guardar /salida/medicion.md` al final: el informe queda en esa misma carpeta. No lo subas sin mirarlo.
 5. **Al acabar,** borra la clave en la consola si no la vas a usar más.
+
+**Sin Docker:** instala antes el programa con `python3 -m pip install -e .` y empieza la orden en `python3 -m varios.seguros.medicion`.
+
+**Probado el 24/12/2026** con Docker: la orden arranca, encuentra la clave del `.env` y guarda el informe con el modelo simulado. Con una clave de verdad, no.
 
 ## Cómo leerlo
 

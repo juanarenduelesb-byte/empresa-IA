@@ -162,7 +162,7 @@ class Estado:
     candado: threading.Lock = field(default_factory=threading.Lock)
     sesiones: dict[str, Sesion] = field(default_factory=dict)
     socios: dict[str, "SesionSocio"] = field(default_factory=dict)  # fit (FT2): sesiones de la página de reservas
-    fallos: dict[str, list[float]] = field(default_factory=dict)
+    fallos: dict[str, list[tuple[float, str]]] = field(default_factory=dict)  # cuándo y con quién se intentaba
     reloj: Callable[[], float] = time.monotonic
     _perfil: perfiles.Perfil | None = None
 
@@ -2017,12 +2017,30 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         estado._perfil = None
         return {"ok": True}
 
-    def _contar_fallo(clave: str, ahora: float) -> None:
-        estado.fallos.setdefault(clave, []).append(ahora)
+    # Cada fallo se apunta dos veces, contra quién y desde qué dispositivo, y siempre con quién se intentaba. Acertar
+    # borra solo los fallos de uno mismo y en ese dispositivo: si borrara todos los del dispositivo, cualquiera con su
+    # propio PIN podría probar cuatro veces contra los demás, entrar con el suyo y volver a empezar (repaso del
+    # 24/12/2026).
+
+    def _contar_fallo(claves: tuple[str, str], ahora: float) -> None:
+        for clave in claves:
+            estado.fallos.setdefault(clave, []).append((ahora, claves[0]))
+
+    def _olvidar_fallos(quien: str, claves: tuple[str, str] | None = None) -> None:
+        """Al acertar, en `claves` (la persona y ese dispositivo). Con un PIN nuevo, en todos."""
+        for clave in set(claves or estado.fallos) & set(estado.fallos):
+            quedan = [f for f in estado.fallos[clave] if f[1] != quien]
+            if quedan:
+                estado.fallos[clave] = quedan
+            else:
+                del estado.fallos[clave]
 
     def _bloqueada(clave: str, ahora: float) -> bool:
-        recientes = [t for t in estado.fallos.get(clave, []) if ahora - t < BLOQUEO_S]
-        estado.fallos[clave] = recientes
+        recientes = [f for f in estado.fallos.get(clave, []) if ahora - f[0] < BLOQUEO_S]
+        if recientes:
+            estado.fallos[clave] = recientes
+        else:
+            estado.fallos.pop(clave, None)
         return len(recientes) >= MAX_INTENTOS
 
     @app.post("/api/sesion")
@@ -2034,11 +2052,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         p = conn.execute("SELECT id, nombre, rol, pin_hash FROM persona WHERE id = ? AND activa = 1",
                          (datos.persona_id,)).fetchone()
         if not p or not comprobar_pin(datos.pin, p["pin_hash"]):
-            for c in claves:
-                _contar_fallo(c, ahora)
+            _contar_fallo(claves, ahora)
             raise NoAutorizado("PIN incorrecto.")
-        for c in claves:
-            estado.fallos.pop(c, None)
+        _olvidar_fallos(claves[0], claves)
         token = secrets.token_urlsafe(32)
         estado.sesiones[token] = Sesion(p["id"], p["nombre"], p["rol"], ahora)
         return {"token": token, "persona": {"id": p["id"], "nombre": p["nombre"], "rol": p["rol"]}}
@@ -3806,6 +3822,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         direccion(s)
         gestion_mod.cambiar_pin(conn, persona_id, datos.pin)
         cerrar_sesiones(persona_id, excepto=s)
+        _olvidar_fallos(f"persona:{persona_id}")  # con el PIN nuevo se entra ya, sin esperar al bloqueo del olvidado
         return {"ok": True}
 
     @app.put("/api/gestion/personas/{persona_id}/horario")
@@ -3951,6 +3968,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         # La base es otra: el sector puede cambiar y las personas o sus PIN también. Todos vuelven a entrar.
         estado._perfil = None
         estado.sesiones.clear()
+        estado.socios.clear()  # guardan un número de cliente que en la base restaurada puede ser de otra persona
         return r
 
     # --- Reformas (R1, RE10 y RE8): obras y banco de precios ---
@@ -6322,6 +6340,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         gestion(s)
         acceso = clases.dar_acceso(conn, cliente_id)
         _cerrar_sesiones_socio(cliente_id)  # quien entró con el PIN anterior tiene que volver a entrar
+        _olvidar_fallos(f"socio:{acceso['codigo']}")
         return {**acceso, "direccion": app.state.direccion_red}
 
     @app.post("/api/clientes/{cliente_id}/acceso-socio/quitar")
@@ -6493,11 +6512,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         cl = conn.execute("SELECT id, nombre, socio_pin_hash FROM cliente WHERE socio_codigo = ?",
                           (codigo,)).fetchone()
         if not cl or not cl["socio_pin_hash"] or not comprobar_pin(datos.pin, cl["socio_pin_hash"]):
-            for c in claves:
-                _contar_fallo(c, ahora)
+            _contar_fallo(claves, ahora)
             raise NoAutorizado("Código o PIN incorrectos.")
-        for c in claves:
-            estado.fallos.pop(c, None)
+        _olvidar_fallos(claves[0], claves)
         token = secrets.token_urlsafe(32)
         estado.socios[token] = SesionSocio(cl["id"], ahora)
         return {"token": token, "nombre": cl["nombre"],

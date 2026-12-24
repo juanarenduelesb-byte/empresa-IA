@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 108
-cohesion: 0.14
+miembros: 110
+cohesion: 0.13
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-108 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
+110 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
 
 ## Documentos
 
@@ -43,10 +43,10 @@ tags:
 - [[servicios/oficios/concesionario/GUIA|Guía rápida: Concesionario]]
 - [[docs/informes/2026-12-14|Informe de la mañana · 14/12/2026]]
 - [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
-- [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
 - [[docs/fuentes/aeat/README|VERI*FACTU: documentos oficiales y qué falta]]
-- [[servicios/oficios/alojamientos/GUIA|Guía rápida: Alojamientos]]
+- [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
 - [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
+- [[servicios/oficios/alojamientos/GUIA|Guía rápida: Alojamientos]]
 - [[servicios/oficios/reformas/README|Reformas]]
 - [[servicios/oficios/alojamientos/normativa|Alojamientos: norma y formatos leídos (A0, 14/12/2026)]]
 - [[servicios/README|Servicios: programas por sector]]
@@ -54,9 +54,9 @@ tags:
 - [[docs/informes/2026-12-15|Informe de la mañana · 15/12/2026]]
 - [[servicios/oficios/reformas/normativa|Normativa de Reformas: IVA de las obras en vivienda y contenido de la factura]]
 - [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
-- [[docs/informes/2026-12-19|Informe de la mañana · 19/12/2026]]
 - [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
+- [[docs/informes/2026-12-19|Informe de la mañana · 19/12/2026]]
 - [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
 - [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
 - [[docs/38-diagnostico-empresa|Diagnóstico de Esclusa a 18/12/2026]]
@@ -68,12 +68,12 @@ tags:
 - [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
 - [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
 - [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
+- [[docs/informes/2026-12-22|Informe de la mañana · 22/12/2026]]
 - [[servicios/oficios/concesionario/normativa|Normativa del Concesionario: IVA de los coches usados, factura, libro y garantía]]
 - [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
-- [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
-- … y 27 más
+- … y 28 más
 
 ## Decisiones
 
@@ -91,8 +91,8 @@ tags:
 - [[knowledge/grafo/decisiones/D-052|D-052 · El programa de centros funcionará como VERI*FACTU (remitiendo a la AEAT)]]
 - [[knowledge/grafo/decisiones/D-039|D-039 · Carpeta negocio/ para los modelos financieros y el trabajo comercial, convertidos a texto para el cerebro]]
 - [[knowledge/grafo/decisiones/D-057|D-057 · Presupuestos para autónomos, como perfil del programa de centros]]
-- [[knowledge/grafo/decisiones/D-062|D-062 · Gestión para autónomos, como perfil propio sobre la facturación común]]
 - [[knowledge/grafo/decisiones/D-058|D-058 · Cómo se ejecuta y se guarda el proceso del siniestro]]
+- [[knowledge/grafo/decisiones/D-062|D-062 · Gestión para autónomos, como perfil propio sobre la facturación común]]
 - [[knowledge/grafo/decisiones/D-061|D-061 · La oficina enseña también lo que se hace en los chats y en las tareas programadas]]
 
 ## Fuentes

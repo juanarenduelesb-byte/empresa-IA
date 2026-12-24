@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 146
+miembros: 145
 cohesion: 0.05
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · knowledge/plantillas · Registro de fuentes y Esclusa · empresa-IA
 
-146 nodos agrupados por el algoritmo de Louvain. Cohesión 0.05.
+145 nodos agrupados por el algoritmo de Louvain. Cohesión 0.05.
 
 ## Documentos
 
@@ -24,7 +24,7 @@ tags:
 - [[docs/00-negocio|Negocio]]
 - [[servicios/a-medida/LISTA|Lista de servicios a medida]]
 - [[knowledge/comercial/primera-conversacion/objeciones|Objeciones: qué hay detrás y cómo responder sin presionar]]
-- [[docs/22-plan-hasta-febrero|Plan de trabajo diario · 26/11/2026 → 28/02/2027]]
+- [[docs/fuentes/Marco_Integral_Legal_Ciberseguridad_IA_Espana_UE_2026-11-16|Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16]]
 - [[governance/legal/borradores/05-matriz-aprobaciones|Matriz de aprobaciones · BORRADOR]]
 - [[docs/27-finanzas|Finanzas: forma jurídica, facturación, precio y caja (D2)]]
 - [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]
@@ -43,12 +43,12 @@ tags:
 - [[knowledge/sectores/seguros/glosario-siniestros|Glosario de siniestros]]
 - [[docs/30-inventario-web|Inventario de la web interna (site/) frente a la web para clientes (N5)]]
 - [[knowledge/identidad/README|Identidad de la empresa]]
+- [[docs/40-esclusa-y-empresa-ia|Esclusa y empresa-IA: cómo encaja todo]]
 - [[governance/legal/borradores/04-anexo-uso-ia|Anexo de uso de inteligencia artificial · BORRADOR PARA ABOGADO]]
 - [[knowledge/plantillas/entregables/rubrica|Rúbrica de calidad de entregables y listas de comprobación (C3)]]
 - [[knowledge/plantillas/propuesta-una-pagina|Propuesta de una página (taller o centro)]]
 - [[knowledge/comercial/hojas/README|Hojas de una página]]
 - [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA)]]
-- [[docs/40-esclusa-y-empresa-ia|Esclusa y empresa-IA: cómo encaja todo]]
 - [[web/varios/README|Web de Esclusa para clientes (en construcción)]]
 - [[knowledge/comercial/primera-conversacion/guion-30-minutos|Guion de 30 minutos: conversación de validación]]
 - [[knowledge/plantillas/entregables/02-informe-diagnostico|Informe de diagnóstico · (Cliente) · (Proceso)]]
@@ -70,15 +70,14 @@ tags:
 - [[knowledge/metodologias-transversales/investigar|Protocolo: investigar fuera]]
 - [[knowledge/plantillas/ficha-fuente|Ficha-fuente]]
 - [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
+- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
 - [[governance/socios/README|Decisiones de los socios (borradores)]]
 - [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
-- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
 - … y 12 más
 
 ## Decisiones
 
 - [[knowledge/grafo/decisiones/D-059|D-059 · empresa-IA es la parte de servicios de Esclusa y su oficina oficial]]
-- [[knowledge/grafo/decisiones/D-030|D-030 · La oficina mejora evolucionando sus instrucciones contra un examen, no sus modelos]]
 - [[knowledge/grafo/decisiones/D-007|D-007 · Nombre provisional: Varios]]
 - [[knowledge/grafo/decisiones/D-009|D-009 · Unificación de puertas y estados]]
 

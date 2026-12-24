@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 1
-miembros: 105
+miembros: 107
 cohesion: 0.14
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 1 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-105 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
+107 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
 
 ## Documentos
 
@@ -32,8 +32,8 @@ tags:
 - [[docs/informes/2026-12-16|Informe de la mañana · 16/12/2026]]
 - [[servicios/oficios/taller/GUIA|Guía rápida: Taller]]
 - [[servicios/hosteleria/README|Hostelería]]
-- [[servicios/01-por-donde-empezar|Por dónde empezar]]
 - [[servicios/oficios/taller/AUDITORIA|Auditoría del Taller (T15, 14/12/2026)]]
+- [[servicios/01-por-donde-empezar|Por dónde empezar]]
 - [[servicios/oficios/reformas/GUIA|Guía rápida: Reformas]]
 - [[servicios/oficios/reformas/AUDITORIA|Auditoría de Reformas (R10, 16/12/2026)]]
 - [[docs/informes/README|Informes de la mañana]]
@@ -73,7 +73,7 @@ tags:
 - [[docs/informes/2026-12-13|Informe de la mañana · 13/12/2026]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
-- … y 25 más
+- … y 26 más
 
 ## Decisiones
 
@@ -92,6 +92,7 @@ tags:
 - [[knowledge/grafo/decisiones/D-052|D-052 · El programa de centros funcionará como VERI*FACTU (remitiendo a la AEAT)]]
 - [[knowledge/grafo/decisiones/D-057|D-057 · Presupuestos para autónomos, como perfil del programa de centros]]
 - [[knowledge/grafo/decisiones/D-058|D-058 · Cómo se ejecuta y se guarda el proceso del siniestro]]
+- [[knowledge/grafo/decisiones/D-061|D-061 · La oficina enseña también lo que se hace en los chats y en las tareas programadas]]
 
 ## Fuentes
 

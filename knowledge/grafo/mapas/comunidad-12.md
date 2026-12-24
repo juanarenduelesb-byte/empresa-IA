@@ -32,10 +32,10 @@ tags:
 - [[negocio/finanzas/modelos/README|Modelos financieros]]
 - [[claude/habilidades/coste-unitario|Coste unitario]]
 - [[negocio/finanzas/precios/README|Precios]]
-- [[negocio/comercial/pipeline/README|Pipeline]]
 - [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
 - [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
 - [[processes/runbooks/coste-anomalo|Coste anómalo]]
+- [[negocio/comercial/pipeline/README|Pipeline]]
 - [[negocio/plantillas/README|Plantillas de negocio]]
 
 ## Procesos

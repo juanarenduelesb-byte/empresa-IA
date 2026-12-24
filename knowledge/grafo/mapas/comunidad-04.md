@@ -16,8 +16,8 @@ tags:
 - [[DECISIONS|Registro de decisiones]]
 - [[docs/24-base-de-datos|Base de datos (D-023, propuesta)]]
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
-- [[docs/informes/2026-11-29|Informe de la mañana · 29/11/2026]]
 - [[docs/informes/2026-11-27|Informe de la mañana · 27/11/2026]]
+- [[docs/informes/2026-11-29|Informe de la mañana · 29/11/2026]]
 - [[docs/informes/2026-11-28|Informe de la mañana · 28/11/2026]]
 - [[docs/31-identidad|Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a)]]
 - [[docs/informes/2026-11-26|Informe de la mañana · 26/11/2026]]
@@ -31,8 +31,8 @@ tags:
 - [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
 - [[Inicio|Inicio · cerebro de Varios]]
 - [[negocio/_texto/README|Texto generado]]
-- [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
 - [[docs/41-oficina-al-dia|41 · La oficina, siempre al día]]
+- [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
 
 ## Decisiones
 
@@ -62,7 +62,6 @@ tags:
 - [[knowledge/grafo/decisiones/D-055|D-055 · Los siete puestos en reserva se completan y se activan]]
 - [[knowledge/grafo/decisiones/D-020|D-020 · Seis puestos nuevos en la oficina: CFO, contabilidad, éxito de cliente, plataforma, diseño y cumplimiento]]
 - [[knowledge/grafo/decisiones/D-060|D-060 · La oficina se ve como un edificio abierto con los 34 agentes, y sus secciones son páginas]]
-- [[knowledge/grafo/decisiones/D-061|D-061 · La oficina enseña también lo que se hace en los chats y en las tareas programadas]]
 - [[knowledge/grafo/decisiones/D-016|D-016 · Vista 3D de la oficina de agentes con Three.js]]
 - [[knowledge/grafo/decisiones/D-008|D-008 · Repositorio como memoria oficial y web visual]]
 
@@ -81,7 +80,6 @@ tags:
 - [[knowledge/grafo/fuentes/KEYCLOAK-SIZING|KEYCLOAK-SIZING · Keycloak: Concepts for sizing CPU and memory resources]]
 - [[knowledge/grafo/fuentes/OWASP-BD|OWASP-BD · Database Security Cheat Sheet]]
 - [[knowledge/grafo/fuentes/OWASP-FASTAPI|OWASP-FASTAPI · FastAPI Security Cheat Sheet]]
-- [[knowledge/grafo/fuentes/REDIS-EXPIRE|REDIS-EXPIRE · Redis: comando EXPIRE (cómo caducan las claves)]]
 - [[knowledge/grafo/fuentes/AUTHENTIK-REPO|AUTHENTIK-REPO · Repositorio goauthentik/authentik]]
 - [[knowledge/grafo/fuentes/BASECAMP-5|BASECAMP-5 · Basecamp 5: inicio orientado a la acción]]
 - [[knowledge/grafo/fuentes/ENTRA-EXTERNAL-ID-PRECIOS|ENTRA-EXTERNAL-ID-PRECIOS · Microsoft Entra External ID pricing]]
@@ -89,5 +87,7 @@ tags:
 - [[knowledge/grafo/fuentes/KEYCLOAK-DB|KEYCLOAK-DB · Keycloak: Configuring the database]]
 - [[knowledge/grafo/fuentes/KEYCLOAK-DOCKER|KEYCLOAK-DOCKER · Keycloak: Getting started with Docker]]
 - [[knowledge/grafo/fuentes/LINEAR-TRIAGE|LINEAR-TRIAGE · Linear: Triage e Inbox]]
+- [[knowledge/grafo/fuentes/NEAT-2002|NEAT-2002 · Neuroevolution of augmenting topologies (NEAT)]]
 - [[knowledge/grafo/fuentes/ZITADEL-AGPL|ZITADEL-AGPL · Strengthening Our Open Source Foundation: Moving to AGPL 3.0]]
 - [[knowledge/grafo/fuentes/ZITADEL-MFA|ZITADEL-MFA · ZITADEL Default Settings (segundos factores)]]
+- [[knowledge/grafo/fuentes/OWASP-IDOR|OWASP-IDOR · Insecure Direct Object Reference Prevention Cheat Sheet]]

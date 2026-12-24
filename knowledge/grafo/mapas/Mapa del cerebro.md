@@ -11,15 +11,15 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Comunidades
 
 - [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · claude/habilidades · Legal y privacidad y Habilidades de los agentes]] (125 nodos)
-- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (105 nodos)
-- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (96 nodos)
+- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (107 nodos)
+- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros]] (95 nodos)
 - [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (84 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (72 nodos)
 - [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx]] (72 nodos)
 - [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · claude/habilidades · Backend y CEO digital]] (63 nodos)
 - [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · docs · Esclusa · empresa-IA y Plan maestro: la empresa completa, sin que se escape nada]] (62 nodos)
 - [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y D-011 · Construir primero, clientes desde el 15/02/2027]] (61 nodos)
-- [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental]] (44 nodos)
+- [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental]] (43 nodos)
 - [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · knowledge/plantillas · Arquitecto de procesos y Arquitecto de procesos]] (40 nodos)
 - [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · processes/catalog · Índice del conocimiento de Esclusa y P22 · Gestión de errores y reintentos]] (40 nodos)
 - [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · knowledge/administracion-finanzas · Director financiero y Estudios]] (39 nodos)

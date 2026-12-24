@@ -1670,6 +1670,8 @@ function panelCierre(r, recarga) {
     return panel;
   }
   if (!esGestion()) { panel.append(h("p", { class: "vacio" }, "El cierre lo hace recepción o dirección.")); return panel; }
+  // Cerrar por error un día que no ha llegado lo dejaba sin poder cobrar, y un cierre no se deshace (24/12).
+  if (r.dia > hoyISO()) { panel.append(h("p", { class: "vacio" }, "Ese día todavía no ha llegado: su caja se cierra al terminar el día.")); return panel; }
   const fondo = h("input", { inputmode: "decimal", value: "0,00", "aria-label": "Fondo inicial en euros" });
   const contado = h("input", { inputmode: "decimal", placeholder: "0,00", "aria-label": "Efectivo contado en euros" });
   const cuenta = h("div", {});
@@ -7711,7 +7713,10 @@ async function vistaResumenInformes() {
     // Alojamientos, A11 (F2): lo facturado lleva las facturas de estancia; la ocupación es de las unidades (noches).
     tieneModulo("reservas") ? h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Estancias facturadas"), h("strong", {}, String(r.estancias)), h("span", { class: "detalle" }, `${euros(r.estancias_cent)} con IVA${r.tickets ? ` · ${plural(r.tickets, "ticket", "tickets")} de caja` : ""}`))
     : tieneModulo("obras") ? h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Certificaciones facturadas"), h("strong", {}, String(r.certificaciones)), h("span", { class: "detalle" }, `${euros(r.certificaciones_cent)} con IVA${r.tickets ? ` · ${plural(r.tickets, "ticket", "tickets")} de caja` : ""}`))
+    : tieneModulo("ordenes") ? h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Reparaciones facturadas"), h("strong", {}, String(r.facturas_aparte || 0)), h("span", { class: "detalle" }, `${euros(r.facturas_aparte_cent || 0)} con IVA${r.tickets ? ` · ${plural(r.tickets, "ticket", "tickets")} de caja` : ""}`))
       : h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Ticket medio"), h("strong", {}, euros(r.ticket_medio_cent)), h("span", { class: "detalle" }, plural(r.tickets, "ticket cobrado", "tickets cobrados"))),
+    // Fit (repaso del 24/12): las cuotas de los socios se facturan en su recibo, no en la caja.
+    tieneModulo("cuotas") && r.facturas_aparte ? h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Cuotas facturadas"), h("strong", {}, String(r.facturas_aparte)), h("span", { class: "detalle" }, `${euros(r.facturas_aparte_cent)} con IVA`)) : null,
     tieneModulo("reservas") && r.ocupacion_unidades ? h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Ocupación de las unidades"), h("strong", {}, `${r.ocupacion_unidades.ocupacion_pct} %`), h("span", { class: "detalle" }, `${r.ocupacion_unidades.noches_ocupadas} de ${r.ocupacion_unidades.noches_posibles} noches`))
     : tieneModulo("obras") || tieneModulo("reservas") ? null : h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Ocupación de la agenda"), h("strong", {}, r.ocupacion_pct === null ? "—" : `${r.ocupacion_pct} %`), h("span", { class: "detalle" }, "Horas con cita sobre las abiertas")),
     h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Clientes atendidos"), h("strong", {}, String(cl.atendidos)), h("span", { class: "detalle" }, `${plural(cl.nuevos, "nuevo", "nuevos")} · ${cl.recurrentes} que repiten`)));
@@ -7719,12 +7724,13 @@ async function vistaResumenInformes() {
   const tituloPeriodo = h("p", { class: "solo-imprimir" }, `${estado.cat.centro.nombre} · Informe ${rangoFechas(r.desde, r.hasta)}`);
   if (vacio) {
     return h("div", {}, filtros, tituloPeriodo, kpis, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, tieneModulo("obras") || tieneModulo("reservas") ? "Sin facturas en estas fechas" : "Sin cobros en estas fechas"),
-      h("span", {}, tieneModulo("reservas") ? "Los informes salen de las facturas de las estancias, de las reservas y de la caja. Elige otro periodo." : tieneModulo("obras") ? "Los informes salen de las facturas de las certificaciones de obra y de la caja. Elige otro periodo." : "Los informes salen de lo cobrado en caja y de la agenda. Elige otro periodo o cobra la primera cita."),
+      h("span", {}, tieneModulo("reservas") ? "Los informes salen de las facturas de las estancias, de las reservas y de la caja. Elige otro periodo." : tieneModulo("obras") ? "Los informes salen de las facturas de las certificaciones de obra y de la caja. Elige otro periodo." : tieneModulo("ordenes") ? "Los informes salen de las facturas de las órdenes, de la caja y de la agenda. Elige otro periodo." : "Los informes salen de lo cobrado en caja y de la agenda. Elige otro periodo o cobra la primera cita."),
       tieneModulo("obras") || tieneModulo("reservas") ? null : h("button", { type: "button", onclick: () => muestra("caja") }, "Ir a la caja")));
   }
   const maxProf = Math.max(1, ...r.profesionales.map((p) => p.total_cent));
   const profesionales = h("section", { class: "tarjeta" },
     h("div", { class: "titulo-bloque" }, h("h2", {}, "Por profesional"), csv("profesionales")),
+    (tieneModulo("ordenes") || tieneModulo("cuotas")) && r.facturas_aparte ? h("p", { class: "tenue pequeno" }, `Solo lo cobrado en la caja: ${tieneModulo("ordenes") ? "las reparaciones" : "las cuotas"} no se reparten por persona.`) : null,
     h("p", { class: "tenue pequeno" }, h("span", { class: "muestra muestra-servicio" }), " Servicios y bonos  ", h("span", { class: "muestra muestra-producto" }), " Producto"),
     h("div", { class: "lista-barras" }, r.profesionales.map((p) => h("div", { class: "fila-barra", style: colorPersona(p.persona_id) },
       h("span", { class: "nombre-barra" }, h("strong", {}, p.persona), p.persona_id === null ? h("span", { class: "tenue pequeno" }, "Bonos y ventas sueltas") : h("span", { class: "tenue pequeno" }, plural(p.citas_hechas, "cita hecha", "citas hechas"))),
@@ -7769,7 +7775,7 @@ async function vistaResumenInformes() {
   return h("div", { class: "informe" }, filtros, tituloPeriodo, kpis,
     h("section", { class: "tarjeta" },
       h("div", { class: "titulo-bloque" }, h("div", {}, h("h2", {}, r.serie.por === "dia" ? "Facturación por día" : "Facturación por mes"),
-        h("span", { class: "tenue" }, `${rangoFechas(r.desde, r.hasta)} · IVA incluido · ${tieneModulo("obras") ? "certificaciones por la fecha de su factura y tickets no anulados" : tieneModulo("reservas") ? "estancias por la fecha de su factura y tickets no anulados" : "tickets no anulados"}`)), csv("dias")),
+        h("span", { class: "tenue" }, `${rangoFechas(r.desde, r.hasta)} · IVA incluido · ${tieneModulo("obras") ? "certificaciones por la fecha de su factura y tickets no anulados" : tieneModulo("reservas") ? "estancias por la fecha de su factura y tickets no anulados" : tieneModulo("ordenes") ? "reparaciones por la fecha de su factura y tickets no anulados" : tieneModulo("cuotas") ? "cuotas por la fecha de su factura y tickets no anulados" : "tickets no anulados"}`)), csv("dias")),
       graficaColumnas(r.serie.puntos, r.serie.por)),
     // Alojamientos (A11, F2): ni «Por profesional» (Limpieza no factura) ni servicios ni ocupación de la agenda.
     tieneModulo("reservas") ? h("div", { class: "columnas-informe" }, ocupacionUnidades(r), h("div", { class: "pila" }, clientes, productos))

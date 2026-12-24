@@ -33,11 +33,11 @@ import smtplib
 import socket
 import sqlite3
 import ssl
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from email.message import EmailMessage
 from email.utils import format_datetime, formataddr, make_msgid
 
-from . import cifrado
+from . import avisos, cifrado
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 
@@ -297,6 +297,16 @@ def probar(conn: sqlite3.Connection, persona_id: int | None, momento: datetime |
     return correo_id
 
 
+def _asunto_recordatorio(conn: sqlite3.Connection, a: sqlite3.Row, centro: str) -> str | None:
+    """«Tu cita del lunes 18/01…» cuando el recordatorio sale antes de la víspera porque mañana está cerrado."""
+    if a["tipo"] != "recordatorio":
+        return None
+    dia = date.fromisoformat(conn.execute("SELECT inicio FROM cita WHERE id = ?", (a["cita_id"],)).fetchone()[0][:10])
+    if dia == date.fromisoformat(a["para_dia"]) + timedelta(days=1):
+        return None
+    return f"Tu cita del {avisos.dia_en_palabras(dia)} en {centro}"
+
+
 def enviar_aviso(conn: sqlite3.Connection, aviso_id: int, persona_id: int | None,
                  momento: datetime | None = None) -> int:
     """Compone el correo de un aviso preparado y lo guarda (prueba) o lo manda (real).
@@ -306,13 +316,17 @@ def enviar_aviso(conn: sqlite3.Connection, aviso_id: int, persona_id: int | None
     """
     momento = momento or datetime.now()
     a = conn.execute(
-        "SELECT a.id, a.tipo, a.texto, a.estado, a.cliente_id, c.email,"
+        "SELECT a.id, a.tipo, a.texto, a.estado, a.cliente_id, a.clave, a.cita_id, a.orden_id, a.factura_id,"
+        " a.para_dia, c.email,"
         " TRIM(c.nombre || ' ' || IFNULL(c.apellidos, '')) AS cliente FROM aviso a"
         " JOIN cliente c ON c.id = a.cliente_id WHERE a.id = ?", (aviso_id,)).fetchone()
     if a is None:
         raise NoEncontrado(f"No existe el aviso {aviso_id}.")
     if a["estado"] != "preparado":
         raise DatoNoValido("Ese aviso ya estaba resuelto.")
+    if not avisos.vigente(conn, a):
+        raise DatoNoValido("Ese aviso ya no vale: la cita, el cobro o el permiso del cliente han cambiado desde que se"
+                           " preparó.")
     if not a["email"]:
         raise DatoNoValido(f"{a['cliente']} no tiene correo en su ficha: mándalo por WhatsApp o apúntalo como hecho.")
     cfg = conn.execute("SELECT * FROM correo_config WHERE id = 1").fetchone()
@@ -321,7 +335,8 @@ def enviar_aviso(conn: sqlite3.Connection, aviso_id: int, persona_id: int | None
     centro = conn.execute("SELECT nombre FROM centro").fetchone()["nombre"]
     real = cfg["modo"] == "real"
     try:
-        msg = componer(centro, cfg["remitente"], a["email"], a["cliente"], a["tipo"], a["texto"], momento)
+        msg = componer(centro, cfg["remitente"], a["email"], a["cliente"], a["tipo"], a["texto"], momento,
+                       asunto=_asunto_recordatorio(conn, a, centro))
     except ValueError:  # una dirección con «ñ» o sin arroba, de antes de comprobarlas al guardar la ficha
         raise NoSalio(f"El correo de {a['cliente']} («{a['email']}») no es válido: corrígelo en su ficha.",
                       False) from None
@@ -360,6 +375,8 @@ def enviar_automaticos(conn: sqlite3.Connection, dia: str, momento: datetime | N
         " ORDER BY a.id", (dia,))]
     hechos = []
     for i in ids:
+        if not avisos.vigente(conn, conn.execute("SELECT * FROM aviso WHERE id = ?", (i,)).fetchone()):
+            continue
         try:
             hechos.append(enviar_aviso(conn, i, None, momento))
         except NoSalio as e:

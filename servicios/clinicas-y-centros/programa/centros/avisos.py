@@ -7,6 +7,13 @@
 Reglas:
 - Recordatorio: citas pendientes de mañana. Es parte del servicio y no pide aceptar comunicaciones
   comerciales (hipótesis: que lo confirme el abogado antes de vender).
+- Recordatorio, y mañana no se abre (repaso del 24/12): el sábado se preparan también los del lunes si el domingo está
+  cerrado, y lo mismo antes de un festivo, porque ese día no habrá nadie para mandarlos. Hasta `DIAS_CERRADO` días. El
+  texto dice el día («el lunes 18/01») donde diría «mañana».
+- **Lo que ya no vale no se manda** (repaso del 24/12): entre que se prepara y se manda, la cita se puede anular o
+  mover, la visita cobrar o el cliente retirar su permiso. Ese aviso deja de salir y tampoco va por correo (`vigente`).
+- Veterinaria: nada de recordar la cita de un animal de baja, ni «hace tiempo que no te vemos» a quien ya no tiene
+  ningún animal de alta (puede haber muerto).
 - Recordatorio de una sesión online (PS2): lleva el enlace de videollamada de quien atiende, con el hueco
   {videollamada} o, si el texto del centro no lo pone, al final.
 - Cumpleaños, sin venir y reseña son comerciales: solo a quien tiene `acepta_comunicaciones`.
@@ -61,7 +68,7 @@ import re
 import sqlite3
 from datetime import date, datetime, timedelta
 
-from . import revisiones
+from . import agenda, revisiones
 from .caja import SQL_CITA_COBRADA
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
@@ -73,6 +80,14 @@ TIPOS_OBRA = ("obra_sin_cobrar",)  # R5: solo a mano, nunca solos
 SOLO_A_MANO = TIPOS_TALLER + TIPOS_OBRA
 ESTADOS = ("preparado", "hecho_a_mano", "descartado", "enviado")
 DIAS_SIN_COBRAR = 90  # más atrás no se reclama desde aquí
+DIAS_CERRADO = 7  # hasta cuántos días por delante se busca el próximo día abierto para el recordatorio
+COMERCIALES = ("cumpleanos", "sin_venir", "resena", "itv", "revision_coche")  # solo a quien acepta comunicaciones
+DIAS_SEMANA = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
+# «mañana» como día, no «por la mañana» ni «esta mañana».
+_MANANA = re.compile(r"(?<!\bla )(?<!\besta )\bmañana\b", re.IGNORECASE)
+# Clientes de veterinaria a los que ya no les queda ningún animal de alta.
+SIN_ANIMALES = ("EXISTS (SELECT 1 FROM animal an WHERE an.cliente_id = {c}.id) AND NOT EXISTS"
+                " (SELECT 1 FROM animal an WHERE an.cliente_id = {c}.id AND an.baja IS NULL)")
 
 # Textos del programa. El centro puede poner los suyos (B2) con los mismos huecos entre llaves.
 TEXTOS = {
@@ -260,15 +275,71 @@ def descartar_caducados(conn: sqlite3.Connection) -> int:
         " (a.tipo = 'recordatorio' AND a.cita_id IS NOT NULL AND (ci.estado != 'pendiente'"
         "  OR a.clave != 'recordatorio:' || ci.id || ':' || ci.inicio))"
         " OR (a.tipo IN ('cumpleanos', 'sin_venir', 'resena') AND cl.acepta_comunicaciones = 0))")]
-    for f in conn.execute("SELECT id, clave, cliente_id FROM aviso WHERE tipo = 'revision'"
-                          " AND estado = 'preparado'").fetchall():
-        r = revisiones.actual(conn, f["cliente_id"])
-        if r is None or r["cita"] or f["clave"] != f"revision:{r['id']}":
-            fuera.append(f["id"])
+    fuera += [f["id"] for f in conn.execute(
+        "SELECT * FROM aviso WHERE tipo = 'revision' AND estado = 'preparado'").fetchall() if not vigente(conn, f)]
     ahora = datetime.now().isoformat(timespec="seconds")
     conn.executemany("UPDATE aviso SET estado = 'descartado', resuelto_en = ? WHERE id = ?",
                      [(ahora, i) for i in fuera])
     return len(fuera)
+
+
+def dias_a_recordar(conn: sqlite3.Connection, hoy: date) -> list[date]:
+    """Los días cuyas citas se recuerdan hoy: mañana y, si mañana no se abre, hasta el próximo día abierto incluido."""
+    dias = [hoy + timedelta(days=n) for n in range(1, DIAS_CERRADO + 1)]
+    for i, d in enumerate(dias):
+        if agenda.tramos_del_dia(conn, d):
+            return dias[:i + 1]
+    return dias[:1]
+
+
+def dia_en_palabras(d: date) -> str:
+    return f"{DIAS_SEMANA[d.weekday()]} {d.day:02d}/{d.month:02d}"
+
+
+def _plantilla_para(plantilla: str, d: date, hoy: date) -> str:
+    """El texto del recordatorio con el día en vez de «mañana» cuando la cita no es mañana."""
+    if d == hoy + timedelta(days=1):
+        return plantilla
+    nueva, cambios = _MANANA.subn(f"el {dia_en_palabras(d)}", plantilla)
+    if not cambios and "{dia}" not in plantilla:  # el texto del centro no dice qué día: se añade
+        nueva += f" Es el {dia_en_palabras(d)}."
+    return nueva
+
+
+def vigente(conn: sqlite3.Connection, aviso: sqlite3.Row | dict) -> bool:
+    """¿Sigue teniendo sentido mandar este aviso preparado? (repaso del 24/12)."""
+    tipo = aviso["tipo"]
+    if tipo in COMERCIALES and not conn.execute("SELECT acepta_comunicaciones FROM cliente WHERE id = ?",
+                                                (aviso["cliente_id"],)).fetchone()[0]:
+        return False
+    if tipo == "recordatorio":
+        return conn.execute(
+            "SELECT 1 FROM cita ci LEFT JOIN animal an ON an.id = ci.animal_id WHERE ci.id = ? AND ci.estado ="
+            " 'pendiente' AND ? = 'recordatorio:' || ci.id || ':' || ci.inicio AND an.baja IS NULL",
+            (aviso["cita_id"], aviso["clave"])).fetchone() is not None
+    if tipo == "sin_cobrar":
+        return conn.execute(
+            "SELECT 1 FROM cita ci WHERE ci.id = ? AND ci.estado IN ('pendiente', 'hecha') AND ci.llego_en IS NOT NULL"
+            " AND NOT " + SQL_CITA_COBRADA, (aviso["cita_id"],)).fetchone() is not None
+    if tipo == "sin_venir":
+        return conn.execute(
+            "SELECT 1 FROM cliente cl WHERE cl.id = ? AND NOT (" + SIN_ANIMALES.format(c="cl") + ")"
+            " AND NOT EXISTS (SELECT 1 FROM cita p WHERE p.cliente_id = cl.id AND p.estado = 'pendiente'"
+            "                 AND substr(p.inicio, 1, 10) >= ?)",
+            (aviso["cliente_id"], aviso["para_dia"])).fetchone() is not None
+    if tipo == "revision":
+        r = revisiones.actual(conn, aviso["cliente_id"])
+        return r is not None and r["cita"] is None and aviso["clave"] == f"revision:{r['id']}"
+    if tipo == "coche_listo":
+        return conn.execute("SELECT 1 FROM orden WHERE id = ? AND estado = 'listo'",
+                            (aviso["orden_id"],)).fetchone() is not None
+    if tipo == "factura_sin_cobrar":
+        from . import factura_taller  # aquí, para no hacer un ciclo
+        return factura_taller.pendiente(conn, aviso["factura_id"]) > 0
+    if tipo == "obra_sin_cobrar":
+        from . import certificacion_obra  # aquí, para no hacer un ciclo
+        return certificacion_obra.pendiente(conn, aviso["factura_id"]) > 0
+    return True
 
 
 def generar(conn: sqlite3.Connection, hoy: date) -> list[int]:
@@ -283,17 +354,21 @@ def generar(conn: sqlite3.Connection, hoy: date) -> list[int]:
     with transaccion(conn):
         descartar_caducados(conn)
         if "recordatorio" in activos:
-            manana = (hoy + timedelta(days=1)).isoformat()
+            dias = dias_a_recordar(conn, hoy)
+            plantilla = activos["recordatorio"]["texto"] or TEXTOS["recordatorio"]
             for c in conn.execute(
                 "SELECT ci.id AS cita_id, ci.inicio, se.nombre AS servicio,"
                 " CASE WHEN se.online = 1 THEN pe.enlace_video END AS videollamada, cl.* FROM cita ci"
                 " JOIN cliente cl ON cl.id = ci.cliente_id JOIN servicio se ON se.id = ci.servicio_id"
                 " JOIN persona pe ON pe.id = ci.persona_id"
-                " WHERE ci.estado = 'pendiente' AND substr(ci.inicio, 1, 10) = ? ORDER BY ci.inicio", (manana,)
+                " LEFT JOIN animal an ON an.id = ci.animal_id"
+                " WHERE ci.estado = 'pendiente' AND substr(ci.inicio, 1, 10) BETWEEN ? AND ? AND an.baja IS NULL"
+                " ORDER BY ci.inicio", (dias[0].isoformat(), dias[-1].isoformat())
             ).fetchall():
-                texto = _texto(activos, "recordatorio", {
+                el_dia = date.fromisoformat(c["inicio"][:10])
+                texto = componer(_plantilla_para(plantilla, el_dia, hoy), {
                     "nombre": c["nombre"], "centro": nombre_centro, "servicio": c["servicio"],
-                    "hora": c["inicio"][11:16], "dia": f"{manana[8:10]}/{manana[5:7]}/{manana[:4]}",
+                    "hora": c["inicio"][11:16], "dia": _es(c["inicio"]),
                     "videollamada": c["videollamada"] or ""})
                 texto = con_videollamada(texto, activos["recordatorio"]["texto"], c["videollamada"])
                 nuevos.append(_preparar(conn, "recordatorio", f"recordatorio:{c['cita_id']}:{c['inicio']}", c, dia,
@@ -315,7 +390,8 @@ def generar(conn: sqlite3.Connection, hoy: date) -> list[int]:
                 " WHERE x.ultima_cita IS NOT NULL"
                 " AND (SELECT substr(inicio, 1, 10) FROM cita WHERE id = x.ultima_cita) <= ?"
                 " AND NOT EXISTS (SELECT 1 FROM cita p WHERE p.cliente_id = x.id AND p.estado = 'pendiente'"
-                "                 AND substr(p.inicio, 1, 10) >= ?)",
+                "                 AND substr(p.inicio, 1, 10) >= ?)"
+                " AND NOT (" + SIN_ANIMALES.format(c="x") + ")",
                 (limite, dia),
             ).fetchall():
                 texto = _texto(activos, "sin_venir", {"nombre": c["nombre"], "centro": nombre_centro})
@@ -485,17 +561,23 @@ def visitas_sin_cobrar(conn: sqlite3.Connection, hoy: date) -> list[dict]:
 
 
 def del_dia(conn: sqlite3.Connection, dia: str, estado: str | None = None) -> list[dict]:
+    """Los avisos de un día. De los preparados, solo los que siguen teniendo sentido (`vigente`)."""
     filtro, args = "", [dia]
     if estado is not None:
         if estado not in ESTADOS:
             raise DatoNoValido(f"Estado desconocido: «{estado}».")
         filtro, args = " AND a.estado = ?", [dia, estado]
-    return [dict(f) for f in conn.execute(
-        "SELECT a.id, a.tipo, a.cliente_id, TRIM(c.nombre || ' ' || IFNULL(c.apellidos, '')) AS cliente, a.cita_id,"
+    filas = [dict(f) for f in conn.execute(
+        "SELECT a.id, a.tipo, a.clave, a.para_dia, a.cliente_id,"
+        " TRIM(c.nombre || ' ' || IFNULL(c.apellidos, '')) AS cliente, a.cita_id,"
         " a.canal, a.destino, a.texto, a.estado, a.resuelto_en, c.telefono, c.email, a.orden_id, a.vehiculo_id,"
         " a.factura_id FROM aviso a"
         " JOIN cliente c ON c.id = a.cliente_id"
         " WHERE a.para_dia = ?" + filtro + " ORDER BY a.tipo, a.id", args)]
+    salida = [f for f in filas if f["estado"] != "preparado" or vigente(conn, f)]
+    for f in salida:
+        del f["clave"], f["para_dia"]
+    return salida
 
 
 def marcar(conn: sqlite3.Connection, aviso_id: int, estado: str) -> None:

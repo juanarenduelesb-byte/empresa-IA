@@ -21,6 +21,9 @@ Todo sale de lo que ya guarda el programa, sin tablas nuevas:
   IVA y restando sus rectificativas, y hay una **ocupación de las unidades**: noches ocupadas por reservas confirmadas
   sobre las noches posibles (unidades de alta hoy por días del periodo; una unidad dada de alta a mitad cuenta el
   periodo entero). Sin estancias ni unidades no cambia nada.
+- Taller y Fit (repaso del 24/12): una reparación se factura desde su orden y la cuota de un socio, en su recibo del
+  mes. «Facturado» suma también esas facturas por su fecha, con IVA y restando sus rectificativas. «Por profesional»
+  y «Servicios» siguen saliendo solo de los tickets.
 
 Referencia (sin copiar textos ni diseño): los informes de resumen de ventas, de periodo y de clientes de Fresha
 (https://www.fresha.com/help-center/knowledge-base/reports/614-reporting-and-analytics-overview) y las

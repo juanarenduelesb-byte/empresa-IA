@@ -392,7 +392,8 @@ def resumen_trimestre(conn: sqlite3.Connection, anio: int, t: int) -> dict:
         "acumulado": {"desde": ini_anio, "hasta": h, "ingresos_cent": acumulado["ingresos_cent"],
                       "gastos_cent": acumulado["gastos_cent"], "diferencia_cent": acumulado["diferencia_cent"]},
         "nota": "Orientativo: revisar con la gestoría. Las ventas salen de la caja (tickets no anulados) y de las "
-                "facturas de las certificaciones de obra y de las estancias, si las hay, y los "
+                "facturas de las certificaciones de obra, de las estancias, de las órdenes del taller y de las cuotas "
+                "de los socios, si las hay, y los "
                 "gastos de los apuntados aquí"
                 + (" (y, de los coches, los de su ficha; lo que costó cada uno cuenta cuando se vende). Las ventas de"
                    " coches salen de sus facturas: en REBU, el IVA es solo el del margen (Ley 37/1992, art. 137.Uno)"

@@ -6311,24 +6311,25 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         d["reserva_socios"] = "reserva_socios" in perfil.modulos
         return d
 
+    def _cerrar_sesiones_socio(cliente_id: int) -> None:
+        for token, ss in list(estado.socios.items()):
+            if ss.cliente_id == cliente_id:
+                estado.socios.pop(token, None)
+
     @app.post("/api/clientes/{cliente_id}/acceso-socio")
     def dar_acceso_socio(cliente_id: int, s: Ses, conn: Conn):
         modulo("reserva_socios")
         gestion(s)
-        r = clases.dar_acceso(conn, cliente_id)
-        for token, ss in list(estado.socios.items()):  # un PIN nuevo cierra lo que hubiera abierto con el anterior
-            if ss.cliente_id == cliente_id:
-                estado.socios.pop(token, None)
-        return {**r, "direccion": app.state.direccion_red}
+        acceso = clases.dar_acceso(conn, cliente_id)
+        _cerrar_sesiones_socio(cliente_id)  # quien entró con el PIN anterior tiene que volver a entrar
+        return {**acceso, "direccion": app.state.direccion_red}
 
     @app.post("/api/clientes/{cliente_id}/acceso-socio/quitar")
     def quitar_acceso_socio(cliente_id: int, s: Ses, conn: Conn):
         modulo("reserva_socios")
         gestion(s)
         clases.quitar_acceso(conn, cliente_id)
-        for token, ss in list(estado.socios.items()):
-            if ss.cliente_id == cliente_id:
-                estado.socios.pop(token, None)
+        _cerrar_sesiones_socio(cliente_id)
         return {"ok": True}
 
     # --- Fit (F2, FT3): cuotas mensuales con factura, mandatos SEPA y remesa de adeudos (fichero para el banco) ---

@@ -5835,6 +5835,21 @@ function editorHorario(tramos, { textoCerrado = "Cerrado" } = {}) {
 }
 
 // Aviso de citas que quedan fuera tras cambiar un horario o cerrar unos días.
+// Días que se acaban de cerrar en un gimnasio: las clases con gente, si cierra el centro, o todas las suyas, si quien
+// falta es un monitor (`clases.en_dias`), y las citas que hubiera. No se anula nada solo.
+function avisaCierreConClases(clases, citas, monitor) {
+  const efectos = (lista, texto) => [h("ul", { class: "efectos" }, lista.slice(0, 12).map((x) => h("li", {}, texto(x)))),
+    lista.length > 12 ? h("p", { class: "tenue pequeno" }, `Y ${lista.length - 12} más.`) : null];
+  abreDialogo(h("h2", {}, monitor ? `${nombreCorto(monitor)} tenía clases esos días` : "Esos días ya había clases con gente"),
+    h("p", { class: "tenue" }, monitor ? "No se ha anulado nada. Si las da otra persona, avísala; si no, anúlalas en «Clases» y avisa a los socios." : "Ya no se pueden reservar, pero no se ha anulado nada: anúlalas en «Clases» y avisa a los socios con el mensaje ya escrito."),
+    efectos(clases, (c) => `${fechaCorta(c.inicio)} · ${c.tipo} · ${plural(c.reservas, "socio apuntado", "socios apuntados")}`),
+    citas.length ? [h("p", { class: "tenue" }, `Y ${plural(citas.length, "cita pendiente", "citas pendientes")}, para mover en la agenda:`),
+      efectos(citas, (c) => `${fechaCorta(c.inicio)} · ${c.cliente}${c.persona ? ` (${c.persona})` : ""}`)] : null,
+    h("div", { class: "acciones" },
+      h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Entendido"),
+      h("button", { type: "button", onclick: () => { cierraDialogo(); estado.semanaClases = clases[0].inicio.slice(0, 10); muestra("clases"); } }, "Ir a las clases")));
+}
+
 function avisaCitasFuera(lista, texto) {
   if (!lista.length) return;
   abreDialogo(h("h2", {}, texto),
@@ -6191,7 +6206,8 @@ function vistaHorario(g, recarga) {
     const r = await api("POST", "/api/gestion/festivos", { desde: valor(form, "desde"), hasta: valor(form, "hasta") || null, motivo: valor(form, "motivo"), persona_id: persona ? Number(persona) : null });
     avisa(`${plural(r.dias, "día cerrado", "días cerrados")}${persona ? ` para ${nombreCorto(porId(conAgenda, Number(persona)).nombre)}` : ""}.`);
     await recarga();
-    avisaCitasFuera(r.citas_afectadas, "Esos días ya había citas");
+    if (r.clases_afectadas.length) avisaCierreConClases(r.clases_afectadas, r.citas_afectadas, persona && porId(conAgenda, Number(persona)).nombre);
+    else avisaCitasFuera(r.citas_afectadas, "Esos días ya había citas");
   }));
   const lista = g.festivos.length ? h("ul", { class: "lista-festivos" }, g.festivos.map((f) => h("li", {},
     h("span", { class: `punto ${f.persona_id ? "morado" : "ambar"}`, "aria-hidden": "true" }),
@@ -7312,6 +7328,7 @@ function cuandoClase(c) { return `${fechaLarga(c.inicio.slice(0, 10))} · ${c.in
 function pastillaClase(c) {
   if (c.estado === "anulada") return h("span", { class: "pastilla mal" }, "Anulada");
   if (c.estado === "terminada") return h("span", { class: "pastilla gris" }, c.vinieron ? `Vinieron ${c.vinieron}` : "Terminada");
+  if (c.cierre) return h("span", { class: "pastilla mal", title: c.cierre }, "Día cerrado");
   if (c.espera) return h("span", { class: "pastilla aviso" }, `+${c.espera} en espera`);
   if (c.estado === "llena") return h("span", { class: "pastilla aviso" }, "Llena");
   return h("span", { class: "pastilla conf" }, c.libres === 1 ? "1 libre" : `${c.libres} libres`);
@@ -7379,7 +7396,7 @@ async function dialogoClase(id) {
       h("button", { type: "button", class: "secundario no-vino", "aria-pressed": String(rv.asistencia === "no_vino"), onclick: marca(rv, "no_vino") }, "No vino"))
       : rv.asistencia ? h("span", { class: `pastilla ${rv.asistencia === "vino" ? "ok" : "mal"}` }, rv.asistencia === "vino" ? "Vino" : "No vino") : null,
     esGestion() && !c.empezada && !c.anulada ? h("button", { type: "button", class: "icono", title: "Quitar la reserva", "aria-label": `Quitar la reserva de ${rv.cliente}`, onclick: quitar(rv, false) }, "×") : null);
-  const apuntar = !c.anulada && !c.terminada && (!c.empezada || c.libres) ? h("div", { class: "apuntar-clase" }, h("h3", {}, c.empezada ? "Apuntar en la puerta (sin reserva)" : c.libres ? "Apuntar a alguien" : "Apuntar a la lista de espera"),
+  const apuntar = !c.anulada && !c.cierre && !c.terminada && (!c.empezada || c.libres) ? h("div", { class: "apuntar-clase" }, h("h3", {}, c.empezada ? "Apuntar en la puerta (sin reserva)" : c.libres ? "Apuntar a alguien" : "Apuntar a la lista de espera"),
     selectorCliente(null, intenta(async (clienteId) => {
       const r = await api("POST", `/api/clases/${id}/reservas`, { cliente_id: clienteId });
       avisa(r.estado === "reservada" ? "Apuntada en la clase." : `Clase llena: queda en la lista de espera (n.º ${r.posicion}).`, r.estado === "reservada" ? false : "atencion");
@@ -7390,6 +7407,7 @@ async function dialogoClase(id) {
     c.anulada ? h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Anulada: ${c.anulada}`),
       c.avisar_anulada.length ? h("span", { class: "tenue" }, "Avisa a quien tenía plaza o estaba en la lista:") : null,
       c.avisar_anulada.map((x) => h("span", {}, `${x.nombre} ${x.apellidos || ""} `, x.telefono ? h("a", { href: enlaceWhatsApp(x.telefono, x.whatsapp), target: "_blank", rel: "noopener" }, "WhatsApp") : h("span", { class: "tenue pequeno" }, "sin teléfono"))))) : null,
+    c.cierre && !c.anulada && !c.empezada ? h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Ese día el centro cierra: ${c.cierre}`), h("span", { class: "tenue" }, "Anula la clase para avisar a quien tenía plaza."))) : null,
     c.anulada ? null : h("h3", {}, `Con plaza · ${c.reservadas} de ${c.plazas}${c.puede_pasar_lista ? ` · vinieron ${c.vinieron}` : ""}`),
     c.anulada ? null : c.reservas.length ? h("ul", { class: "lista-reservas" }, c.reservas.map(fila)) : h("p", { class: "tenue" }, "Nadie ha reservado todavía."),
     c.pasa_lista && !c.puede_pasar_lista ? h("p", { class: "tenue pequeno" }, `La lista la pasa ${c.monitor} (o dirección y recepción).`) : null,
@@ -7397,10 +7415,11 @@ async function dialogoClase(id) {
     !c.anulada && c.espera ? h("ol", { class: "lista-reservas" }, c.lista_espera.map((rv) => h("li", {},
       h("div", { class: "quien" }, h("strong", {}, `${rv.posicion}. ${rv.cliente}`), h("span", { class: "tenue pequeno" }, `Desde el ${fecha(rv.creada.slice(0, 16).replace(" ", "T"))}`)),
       // G1: con plaza libre a última hora (la lista ya no sube sola), recepción se la da a quien localice.
-      esGestion() && !c.empezada && c.libres > 0 ? h("button", { type: "button", class: "pequeno", onclick: intenta(async () => { await api("POST", `/api/clases/${c.id}/reservas`, { cliente_id: rv.cliente_id }); avisa(`${rv.cliente} tiene plaza.`); recarga(); }) }, "Darle la plaza") : null,
+      esGestion() && !c.terminada && !c.cierre && c.libres > 0 ? h("button", { type: "button", class: "pequeno", onclick: intenta(async () => { await api("POST", `/api/clases/${c.id}/reservas`, { cliente_id: rv.cliente_id }); avisa(`${rv.cliente} tiene plaza.`); recarga(); }) }, "Darle la plaza") : null,
       esGestion() && !c.empezada ? h("button", { type: "button", class: "icono", title: "Sacar de la lista", "aria-label": `Sacar a ${rv.cliente} de la lista de espera`, onclick: quitar(rv, true) }, "×") : null))) : null,
     !c.anulada && c.espera ? h("p", { class: "tenue pequeno" }, c.lista_sube_sola
       ? "Si se libera una plaza, la primera persona de la lista sube sola y sale aquí y en «Hoy» para avisarla. A partir de una hora antes de la clase ya no sube nadie solo."
+      : c.empezada ? "La clase ya ha empezado. Si queda una plaza y alguien de la lista está en la puerta, dale la plaza."
       : "Falta menos de una hora: la lista ya no sube sola, porque nadie se enteraría a tiempo. Si queda una plaza, llama a alguien de la lista y dale la plaza; desde su móvil también la puede coger.") : null,
     !c.anulada && c.anuladas.some((rv) => rv.tarde) ? h("p", { class: "tenue pequeno" }, `Anularon a última hora (menos de una hora antes): ${c.anuladas.filter((rv) => rv.tarde).map((rv) => rv.cliente).join(", ")}.`) : null,
     apuntar,

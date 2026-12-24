@@ -89,6 +89,7 @@ from . import (
     revisiones,
     rutas_coches,
     rutas_gestion,
+    rutas_hosteleria,
     rutas_presupuestos,
     sepa_esquema,
     sesiones,
@@ -1910,6 +1911,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                                                          "gestion" in p.modulos)
             if motivo:
                 raise Prohibido(motivo)
+        if p is not None and "carta" in p.modulos:  # Hostelería (HO1): ni clientes, ni citas, ni caja
+            motivo = rutas_hosteleria.motivo_prohibido(request.url.path)
+            if motivo:
+                raise Prohibido(motivo)
         s.ultimo_uso = ahora
         return s
 
@@ -2353,6 +2358,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         """Resumen para la pantalla de inicio: citas del día, cobros, caja y avisos."""
         d = _dia(dia)
         di = d.isoformat()
+        if (p := estado.perfil()) is not None and "carta" in p.modulos:  # Hostelería: la cocina y la carta, sin citas
+            return rutas_hosteleria.hoy(conn, _ahora(), s.rol)
         citas = _filas(conn.execute(
             "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.servicio_id, ci.inicio, ci.fin, ci.estado, ci.llego_en,"
             " ci.confirmada_en, TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente, cl.telefono, cl.avisos,"
@@ -4089,6 +4096,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     rutas_presupuestos.montar(app, Ses, Conn, modulo, gestion, lambda: _ahora(), estado.candado, estado.conn, redactor)
     rutas_gestion.montar(app, Ses, Conn, modulo, gestion, lambda: _ahora(), carpeta_archivos)
+
+    # --- Hostelería (HO1 a HO7 y HO12 a HO17): carta con alérgenos, coste por plato y registros de cocina ---
+
+    rutas_hosteleria.montar(app, Ses, Conn, modulo, gestion, direccion, lambda: _ahora())
 
     # --- Reformas (R2, RE9): presupuesto de obra por capítulos, partidas y mediciones ---
     # Lo montan, lo presentan y recogen la firma el dueño y la oficina. El jefe de obra ve qué se hace (partidas y

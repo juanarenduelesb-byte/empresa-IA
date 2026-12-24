@@ -162,7 +162,7 @@ class Perfil(_Estricto):
     agenda_por: Literal["profesional", "sala", "profesional_y_sala"]
     nota_precios: str
     nota_iva: str | None = None
-    servicios: list[ServicioEjemplo] = Field(min_length=1)
+    servicios: list[ServicioEjemplo] = []
     productos: list[ProductoEjemplo] = []
     campos_ficha: list[CampoFicha] = []
     modulos: list[str]
@@ -217,6 +217,11 @@ class Perfil(_Estricto):
         # Presupuestos (B1, D-057): el perfil no factura ni cobra, así que no puede llevar la caja.
         if "presupuestos" in self.modulos and {"caja", "obras", "ordenes", "reservas"} & set(self.modulos):
             raise ValueError("Un perfil de presupuestos no lleva caja ni módulos que facturan.")
+        # Hostelería (HO1): el local ya tiene su TPV y sus reservas; aquí van la carta y la cocina, sin citas ni caja.
+        if "carta" in self.modulos and {"agenda", "clientes", "caja"} & set(self.modulos):
+            raise ValueError("Un perfil de hostelería no lleva agenda, clientes ni caja.")
+        if not self.servicios and "carta" not in self.modulos:
+            raise ValueError("El perfil no trae ningún servicio de ejemplo.")
         # Gestión (GT1, D-062): factura lo que se aceptó en un presupuesto; sin presupuestos no tiene qué facturar.
         if "gestion" in self.modulos and "presupuestos" not in self.modulos:
             raise ValueError("Un perfil de gestión necesita el módulo de presupuestos.")

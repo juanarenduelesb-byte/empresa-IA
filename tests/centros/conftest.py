@@ -68,3 +68,17 @@ def con_concesionario(monkeypatch, tmp_path):
         shutil.copy(preparado, aparte / "concesionario.json")
     monkeypatch.setattr(perfiles, "CARPETA_PERFILES", aparte)
     return aparte
+
+
+@pytest.fixture
+def con_hosteleria(monkeypatch, tmp_path):
+    """El perfil `hosteleria` (D-054), preparado y sin activar: se prueba en una carpeta aparte."""
+    import shutil
+    from pathlib import Path
+
+    aparte = tmp_path / "perfiles"
+    shutil.copytree(perfiles.CARPETA_PERFILES, aparte)
+    shutil.copy(Path(__file__).resolve().parents[2] / "servicios" / "hosteleria" / "perfil.json",
+                aparte / "hosteleria.json")
+    monkeypatch.setattr(perfiles, "CARPETA_PERFILES", aparte)
+    return aparte

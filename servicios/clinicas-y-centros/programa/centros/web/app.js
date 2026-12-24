@@ -324,7 +324,7 @@ async function cargaCatalogo() {
   botonGestion.hidden = !!suyo && !suyo.length;
   botonGestion.textContent = suyo && suyo.length === 1 ? suyo[0] : "Gestión";
   // Informes, gastos e impuestos: solo dirección (la API también lo exige).
-  document.querySelector('#pestanas button[data-vista="informes"]').hidden = !esDireccion() || tieneModulo("presupuestos");
+  document.querySelector('#pestanas button[data-vista="informes"]').hidden = !esDireccion() || tieneModulo("presupuestos") || tieneModulo("carta");
   document.querySelector('#pestanas button[data-vista="presupuestos"]').hidden = !tieneModulo("presupuestos") || !esGestion();  // B1 (D-057)
   document.querySelector('#pestanas button[data-vista="clases"]').hidden = !tieneModulo("clases");  // fit (F1)
   document.querySelector('#pestanas button[data-vista="taller"]').hidden = !tieneModulo("ordenes");  // taller (T6)
@@ -339,13 +339,17 @@ async function cargaCatalogo() {
   // Taller (T16, F2): el mecánico, sin Clientes, Caja ni buscador de clientes (la API tampoco se los da). Reformas
   // (R1): el jefe de obra, igual (no ve facturas ni cobros); sus obras, con cliente y dirección, en «Obras».
   for (const v of ["clientes", "caja"]) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = v === "caja" ? sinCaja() || tieneModulo("presupuestos") : sinClientesNiCaja();
+  // Hostelería: carta y cocina, en hosteleria.js. Ni citas ni clientes ni caja: eso sigue en el TPV del local.
+  for (const v of ["carta", "cocina"]) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = !tieneModulo("carta");
+  for (const v of ["agenda", "clientes", "caja"]) if (tieneModulo("carta")) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = true;
+  if (!tieneModulo("carta")) document.querySelector('#pestanas button[data-vista="agenda"]').hidden = false;
   preparaBuscador();
   const buscador = document.querySelector(".buscador");
-  if (buscador) buscador.hidden = sinClientesNiCaja();
+  if (buscador) buscador.hidden = sinClientesNiCaja() || tieneModulo("carta");
   // R11 (F14 de la auditoría R10): los atajos de la barra, por rol. Sin clientes ni caja, solo «Hoy» y «Agenda».
   const atajos = document.querySelector(".atajos");
   if (atajos) {
-    atajos.replaceChildren(...(sinClientesNiCaja()
+    atajos.replaceChildren(...(tieneModulo("carta") ? [h("kbd", {}, "H"), " hoy"] : sinClientesNiCaja()
       ? [h("kbd", {}, "H"), " hoy · ", h("kbd", {}, "A"), " agenda"]
       : [h("kbd", {}, "/"), " buscar · ", h("kbd", {}, "N"), " cita", ...(tieneModulo("presupuestos") ? [" · ", h("kbd", {}, "P"), " presupuesto"] : sinCaja() ? [] : [" · ", h("kbd", {}, "C"), " caja"])]));
   }
@@ -395,9 +399,11 @@ function muestra(vista) {
     if (["presupuestos", "clientes"].includes(vista) && !esGestion()) vista = "agenda";
   }
   if (vista === "caja" && esComercial()) vista = "hoy";  // concesionario (K7, F1)
+  if (tieneModulo("carta") && !["hoy", "carta", "cocina", "gestion"].includes(vista)) vista = "hoy";  // hostelería
+  if (["carta", "cocina"].includes(vista) && !tieneModulo("carta")) vista = "hoy";
   estado.vista = vista;
   for (const b of document.querySelectorAll("#pestanas button")) b.classList.toggle("activa", b.dataset.vista === vista);
-  const f = { hoy: pintaHoy, clases: pintaClases, taller: pintaTaller, obras: pintaObras, coches: pintaCoches, reservas: pintaReservas, limpiezas: pintaLimpiezas, presupuestos: pintaPresupuestos, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, gestion: pintaGestion }[vista];
+  const f = { hoy: pintaHoy, clases: pintaClases, taller: pintaTaller, obras: pintaObras, coches: pintaCoches, reservas: pintaReservas, limpiezas: pintaLimpiezas, presupuestos: pintaPresupuestos, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, carta: pintaCarta, cocina: pintaCocina, gestion: pintaGestion }[vista];
   const espera = setTimeout(() => { if (estado.vista === vista) pinta(pantallaCargando()); }, 250);
   Promise.resolve().then(f).catch((e) => {
     if (estado.token && estado.vista === vista) pinta(pantallaError(e, () => muestra(vista)));
@@ -5866,9 +5872,11 @@ async function pintaGestion() {
   const dir = esDireccion();
   const sala = estado.cat.perfil.sala;
   const pestanas = [];
-  if (dir) pestanas.push(["equipo", "Equipo"], ["servicios", tieneModulo("coches") || tieneModulo("obras") || tieneModulo("presupuestos") ? "Visitas" : "Servicios"]);  // reformas: R11 (F7)
+  const hosteleria = tieneModulo("carta");
+  if (dir && hosteleria) pestanas.push(["equipo", "Equipo"]);
+  else if (dir) pestanas.push(["equipo", "Equipo"], ["servicios", tieneModulo("coches") || tieneModulo("obras") || tieneModulo("presupuestos") ? "Visitas" : "Servicios"]);  // reformas: R11 (F7)
   if (tieneModulo("stock") && (dir || esGestion())) pestanas.push(["productos", dir ? "Productos y stock" : "Stock"]);
-  if (dir) pestanas.push(["horario", "Horario y festivos"], ["salas", mayus(sala.plural) + (tieneModulo("quirofano") ? " y quirófano" : "")]);
+  if (dir && !hosteleria) pestanas.push(["horario", "Horario y festivos"], ["salas", mayus(sala.plural) + (tieneModulo("quirofano") ? " y quirófano" : "")]);
   if (dir && tieneModulo("consentimientos")) pestanas.push(["consentimientos", "Consentimientos"]);
   if (dir && tieneModulo("cartilla")) pestanas.push(["cartilla", "Vacunas y desparasitaciones"]);
   if (dir && tieneModulo("ordenes")) pestanas.push(["inspeccion", "Inspección"], ["ajustes-taller", "Garantía y estancia"]);
@@ -5877,10 +5885,10 @@ async function pintaGestion() {
   if (tieneModulo("comisiones")) pestanas.push(["comisiones", dir ? "Comisiones" : "Mis comisiones"]);
   if (tieneModulo("ejercicios") && esClinico()) pestanas.push(["ejercicios", "Ejercicios"]);
   if (esGestion()) pestanas.push(["tablets", "Tablets y móviles"]);
-  if (dir) pestanas.push(["importar", "Importar y exportar"], ["copias", "Copias de seguridad"]);
+  if (dir) pestanas.push(["importar", hosteleria ? "Exportar" : "Importar y exportar"], ["copias", "Copias de seguridad"]);
   if (!pestanas.some((p) => p[0] === estado.pestanaGestion)) estado.pestanaGestion = pestanas.length ? pestanas[0][0] : null;
   const cabecera = h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Gestión"),
-    h("p", { class: "tenue" }, dir ? tieneModulo("presupuestos") ? "Equipo, tipos de visita, horario y copias. Las tarifas y tus datos están en Presupuestos." : `Equipo, ${tieneModulo("coches") || tieneModulo("obras") ? "visitas" : "servicios"} y precios, horario, salas y textos ${delCentro()}. Solo lo ve dirección.` : "La configuración del centro la lleva dirección. Aquí tienes lo tuyo.")));
+    h("p", { class: "tenue" }, dir ? hosteleria ? "Equipo, tablets y copias. Los platos están en Carta y el plan, en Cocina." : tieneModulo("presupuestos") ? "Equipo, tipos de visita, horario y copias. Las tarifas y tus datos están en Presupuestos." : `Equipo, ${tieneModulo("coches") || tieneModulo("obras") ? "visitas" : "servicios"} y precios, horario, salas y textos ${delCentro()}. Solo lo ve dirección.` : "La configuración del centro la lleva dirección. Aquí tienes lo tuyo.")));
   if (!pestanas.length) return pinta(cabecera, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Nada que gestionar"), h("span", {}, "La configuración del centro es solo para dirección.")));
   const barra = h("div", { class: "pestanas", role: "tablist" }, pestanas.map(([clave, titulo]) =>
     h("button", { type: "button", role: "tab", class: estado.pestanaGestion === clave ? "activa" : null, "aria-selected": String(estado.pestanaGestion === clave), onclick: () => { estado.pestanaGestion = clave; pintaGestion(); } }, titulo)));
@@ -5908,13 +5916,14 @@ function filaClicable(attrs, abrir, ...celdas) {
 function vistaEquipo(g, recarga) {
   const activas = g.equipo.filter((p) => p.activa).length;
   const conCom = tieneModulo("comisiones"); // fisio, dental, psicología o nutrición no pagan comisiones: ni columnas
+  const sinAgenda = tieneModulo("carta"); // hostelería: aquí no se dan citas
   const tabla = h("table", { class: "tabla-tickets tabla-gestion" },
-    h("thead", {}, h("tr", {}, h("th", {}, "Persona"), h("th", {}, "Rol"), h("th", {}, "Agenda"), conCom ? [h("th", { class: "num" }, "Comisión servicios"), h("th", { class: "num" }, "Comisión producto")] : null, h("th", {}, "Próximas"))),
+    h("thead", {}, h("tr", {}, h("th", {}, "Persona"), h("th", {}, "Rol"), sinAgenda ? null : h("th", {}, "Agenda"), conCom ? [h("th", { class: "num" }, "Comisión servicios"), h("th", { class: "num" }, "Comisión producto")] : null, h("th", {}, sinAgenda ? "" : "Próximas"))),
     h("tbody", {}, g.equipo.map((p) => filaClicable({ class: p.activa ? null : "de-baja" }, () => dialogoPersona(p, g, recarga),
       h("td", {}, h("div", { class: "persona-celda" }, h("span", { class: "avatar mini", style: colorPersona(p.id) }, iniciales(p.nombre)),
         h("div", {}, h("strong", {}, p.nombre), p.id === estado.yo.id ? h("span", { class: "tenue pequeno" }, "Tú") : null))),
       h("td", {}, h("span", { class: `pastilla ${p.rol === "admin" ? "conf" : "gris"}` }, nombreRol(p.rol))),
-      h("td", { class: "tenue" }, p.tiene_agenda ? (p.horario.length ? resumenHorario(p.horario) : `Horario ${delCentro()}`) : "Sin agenda"),
+      sinAgenda ? null : h("td", { class: "tenue" }, p.tiene_agenda ? (p.horario.length ? resumenHorario(p.horario) : `Horario ${delCentro()}`) : "Sin agenda"),
       conCom ? [h("td", { class: "num" }, porcentaje(p.comision_servicios_bp)), h("td", { class: "num" }, porcentaje(p.comision_productos_bp))] : null,
       h("td", {}, p.activa ? (p.citas_pendientes ? h("span", { class: "tenue pequeno sin-corte", title: "Citas pendientes de hoy en adelante" }, plural(p.citas_pendientes, "cita", "citas")) : null)
         : h("span", { class: "pastilla mal" }, "De baja"))))));
@@ -5938,7 +5947,7 @@ function camposPersona(p) {
       h("label", {}, "Comisión en servicios (%)", h("input", { name: "com_s", inputmode: "decimal", value: comS })),
       h("label", {}, "Comisión en producto (%)", h("input", { name: "com_p", inputmode: "decimal", value: comP })))
       : [h("input", { type: "hidden", name: "com_s", value: comS }), h("input", { type: "hidden", name: "com_p", value: comP })],
-    interruptor("Tiene agenda (se le pueden dar citas)", p ? p.tiene_agenda : true, null, { name: "agenda" }),
+    tieneModulo("carta") ? h("input", { type: "checkbox", hidden: true, name: "agenda" }) : interruptor("Tiene agenda (se le pueden dar citas)", p ? p.tiene_agenda : true, null, { name: "agenda" }),
     h("p", { class: "tenue pequeno" }, `Dirección lo ve todo y gestiona el centro; recepción da citas, cobra y cierra la caja; cada profesional ve la agenda${conCom ? ", las fichas y sus comisiones" : " y las fichas"}.`),
   ];
 }
@@ -6423,7 +6432,7 @@ async function vistaImportar() {
   const exportarTarjeta = h("section", { class: "tarjeta" },
     h("div", { class: "titulo-bloque" }, h("h2", {}, tieneModulo("coches") || tieneModulo("presupuestos") ? "Exportar todo" : "Exportar todo el centro"),
       h0.exportaciones.length ? h("span", { class: "tenue pequeno" }, `Última: ${fechaHora(h0.exportaciones[0].momento)} (${h0.exportaciones[0].persona})`) : null),
-    h("p", { class: "tenue" }, `Un archivo ZIP con todo: clientes, ${tieneModulo("vehiculos") ? "vehículos, " : ""}${tieneModulo("obras") ? "obras, banco de precios, " : ""}${tieneModulo("coches") ? "coches, sus ventas, lotes, " : ""}${tieneModulo("presupuestos") ? "tarifas, presupuestos con sus versiones y firmas, citas y fichas," : "citas, ventas, bonos, servicios, productos, fichas, firmas, fotos y documentos,"} en hojas para Excel (CSV) y en JSON para otro programa. Los datos son vuestros y os los lleváis cuando queráis. Los PIN del equipo no salen.`),
+    h("p", { class: "tenue" }, tieneModulo("carta") ? "Un archivo ZIP con todo: ingredientes, recetas, versiones de la carta y registros de cocina, en CSV y JSON." : `Un archivo ZIP con todo: clientes, ${tieneModulo("vehiculos") ? "vehículos, " : ""}${tieneModulo("obras") ? "obras, banco de precios, " : ""}${tieneModulo("coches") ? "coches, sus ventas, lotes, " : ""}${tieneModulo("presupuestos") ? "tarifas, presupuestos con sus versiones y firmas, citas y fichas," : "citas, ventas, bonos, servicios, productos, fichas, firmas, fotos y documentos,"} en hojas para Excel (CSV) y en JSON para otro programa. Los datos son vuestros y os los lleváis cuando queráis. Los PIN del equipo no salen.`),
     h("div", { class: "acciones-fila" },
       h("button", { type: "button", class: "secundario", onclick: intenta(async (ev) => {
         const b = ev.currentTarget; b.disabled = true; b.textContent = "Preparando el archivo…";
@@ -6457,6 +6466,7 @@ async function vistaImportar() {
           await repinta();
         }) }, "Deshacer")))))))) : null;
 
+  if (tieneModulo("carta")) return h("div", { class: "pila" }, exportarTarjeta);  // hostelería: no hay clientes que traer
   return h("div", { class: "pila" }, h("section", { class: "tarjeta" }, pasoImportar(repinta)), historial, exportarTarjeta);
 }
 
@@ -7007,6 +7017,7 @@ function cobrarCita(c) {
 async function pintaHoy() {
   const r = await api("GET", "/api/hoy");
   if (tieneModulo("presupuestos")) return pintaHoyPres(r);  // B1 (D-057)
+  if (r.hosteleria) return pintaHoyHosteleria(r);
   const ahora = new Date(); ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset());
   const ya = ahora.toISOString().slice(0, 16);
   const estadoCita = (c) => c.estado === "hecha" ? ["Atendida", "ok"] : c.estado === "no_vino" ? ["No vino", "mal"]
@@ -7621,6 +7632,7 @@ function preparaBuscador() {
     const t = ev.target;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
     if (document.getElementById("dialogo").open) return;
+    if (tieneModulo("carta")) { if (ev.key === "h" || ev.key === "H") { ev.preventDefault(); muestra("hoy"); } return; }
     if (ev.key === "/") { ev.preventDefault(); campo.focus(); }
     else if (ev.key === "n" || ev.key === "N") { ev.preventDefault(); dialogoCita({ inicio: `${estado.vista === "agenda" ? estado.dia : hoyISO()}T10:00` }); }
     else if ((ev.key === "p" || ev.key === "P") && tieneModulo("presupuestos") && esGestion()) { ev.preventDefault(); dialogoNuevoPres(null); }  // B1

@@ -807,7 +807,7 @@ async function route(text,depSel,cx){
   (cx.project?'\n\nPROYECTO DEL ENCARGO (datos del socio):\n'+projBrief(cx.project)+projDocs(cx.project,text,3500):'')+
   (cx.hist&&cx.hist.length?'\n\nHISTÓRICO PARECIDO (ya hecho o aprendido en Esclusa):\n'+histTxt(cx.hist,700):'\n\nHISTÓRICO: no hay nada parecido todavía.')+
   '\n\nEXPERTOS DE SECTOR: '+Object.keys(SECT).map(function(k){return k+' = '+SECT[k]}).join('; ')+'.'+
-  '\n\nENCARGO:\n"""'+text+'"""\n\nMarca cada dato como confirmado (lo dice el encargo o el cerebro), inferido (lo deduces) o desconocido. Responde SOLO con JSON: {"titulo": máximo 8 palabras, "objetivo": una frase, "confirmado": [datos], "inferido": [datos], "desconocido": [datos], "proceso": código Pxx del catálogo que mejor encaja o "", "riesgo": "bajo"|"medio"|"alto"|"critico", "decision": "CONTINUAR"|"PREGUNTAR"|"ESCALAR"|"RECHAZAR"|"DERIVAR", "motivo": una frase, "pregunta": la pregunta concreta si decides PREGUNTAR o "", "agente": id, "criterio": criterio de aceptación verificable en una frase, "formato": "pptx" si pide presentación o diapositivas | "xlsx" si pide tabla, listado, presupuesto o cálculo | "docx" si pide informe, propuesta, acta, guion, plan o documento | "proceso" si pide un flujo, AS-IS o TO-BE | "texto" si es una respuesta corta o una conversación, "sector": id del experto de sector que debe asesorar (solo si el encargo es de un sector concreto) o "", "reutiliza": qué encargo o lección del histórico sirve de punto de partida, o ""}. '+
+  '\n\nENCARGO:\n"""'+text+'"""\n\nMarca cada dato como confirmado (lo dice el encargo o el cerebro), inferido (lo deduces) o desconocido. Responde SOLO con JSON: {"titulo": máximo 8 palabras, "objetivo": una frase, "confirmado": [datos], "inferido": [datos], "desconocido": [datos], "proceso": código Pxx del catálogo que mejor encaja o "", "riesgo": "bajo"|"medio"|"alto"|"critico", "decision": "CONTINUAR"|"PREGUNTAR"|"ESCALAR"|"RECHAZAR"|"DERIVAR", "motivo": una frase, "pregunta": la pregunta concreta si decides PREGUNTAR o "", "agente": id, "criterio": criterio de aceptación verificable en una frase, "formato": "pptx" si pide presentación o diapositivas | "xlsx" si pide tabla, listado, presupuesto o cálculo | "docx" si pide informe, propuesta, acta, guion, plan o documento | "proceso" si pide un flujo, AS-IS o TO-BE | "texto" SOLO si es una pregunta, un mensaje para pegar o una respuesta de pocas líneas; todo lo demás se entrega en archivo, "sector": id del experto de sector que debe asesorar (solo si el encargo es de un sector concreto) o "", "reutiliza": qué encargo o lección del histórico sirve de punto de partida, o ""}. '+
   'Lo normal es CONTINUAR: el socio quiere el trabajo hecho. PREGUNTAR solo si sin ese dato es imposible empezar; si hay una opción razonable, elígela y sigue. Que un plan o una decisión anterior diga otra cosa no es motivo para preguntar ni para frenar: el encargo de hoy manda. RECHAZAR si pide algo prohibido (enviar, pagar, borrar, usar datos reales de clientes, afirmar cumplimiento legal sin revisión). ESCALAR si el riesgo es alto. DERIVAR si necesita un profesional externo (abogado, gestor). Riesgo por tarea según docs/14: bajo es trabajo interno; medio, análisis o recomendación; alto, datos personales, informes externos o decisiones relevantes.';
   var r=await S.sample.json(ins,{modelTier:'quick'});
   if(!r||!ag(r.agente))throw {code:'bad_route',message:'Respuesta no válida'};
@@ -868,6 +868,10 @@ async function qaTalk(t,out,a,ronda,prev){
 // ======================= FLUJO DE ENCARGOS =======================
 // Los agentes de esta página escriben; los vídeos e imágenes los monta la tarea «Producción» y vuelven aquí con su archivo.
 function pideMedia(t){t=norm(t);return /\b(reels?|videos?|carrusel(es)?)\b/.test(t)&&/\b(haz|hazme|hagas|hagais|crea|creame|crees|creeis|monta|montes|genera|generes|prepara|quiero|necesito)\b/.test(t)&&!/\b(solo|unicamente)\b.{0,24}\b(guion|guiones|ideas|texto|plan)\b/.test(t)}
+// D-064: lo que hay que construir (automatizaciones, programas, conexiones) lo hace la tarea «Taller», que sí puede programar y probar.
+function pideObra(t){t=norm(t);return /\b(automatiza(cion|ciones|r)?|automatices|automatizame|scripts?|programa que|aplicacion|app|chatbot|bot|integra(cion|r)|conector|macro|herramienta que|panel que|pagina web|landing)\b/.test(t)&&/\b(haz|hazme|hagas|crea|creame|crees|monta|montame|montes|construye|construyas|programa|programes|desarrolla|prepara|preparame|quiero|necesito|automatiza|automatizame|automatices|conecta|deja|dejame)\b/.test(t)&&!/\b(solo|unicamente)\b.{0,24}\b(ideas|texto|plan|propuesta|diseno)\b/.test(t)&&!/\b(propuesta|informe|documento|presentacion|analisis|plan|diagrama|comparativa|presupuesto|guion|lista|excel|word)\b.{0,60}\b(automatiza|aplicacion|app|chatbot|bot|integra|conector|herramienta|web|landing)/.test(t)}
+// Todo trabajo acaba en un archivo final; solo se queda en texto lo que es una pregunta o algo para pegar en un mensaje.
+function pideArchivo(t){t=norm(t).trim();return !/^(¿|que |quien |cuando |cuanto |cual |como |por que |donde |me puedes decir|dime |explicame )/.test(t)&&!/\b(correo|email|mensaje|whatsapp|post|respuesta corta|una frase|titular(es)?|pie de foto)\b/.test(t)&&/\b(haz|hazme|hagas|crea|creame|crees|prepara|preparame|redacta|redactame|escribe|escribeme|elabora|genera|monta|montame|analiza|compara|investiga|quiero|necesito|lista|plan|informe|documento|guia|manual)\b/.test(t)}
 function wantsTeam(t){return /\ben equipo\b|que lo haga el equipo|todo el equipo/i.test(t)}
 async function addTask(text,opts){
   opts=opts||{};text=(text||'').trim();if(!text)return;
@@ -884,6 +888,7 @@ async function addTask(text,opts){
   if(!asignable(r.agente)){var orig=r.agente;r.agente=vivo(orig);r.motivo=(r.motivo||'')+' '+ag(orig).n+' está '+audTxt(orig).replace(/: no recibe trabajo$/,'')+': lo hace '+ag(r.agente).n+'.'}
   t=Object.assign({},S.tasks[id],{agent:r.agente,decision:r.decision,risk:r.riesgo,reason:r.motivo,question:r.pregunta||'',title:r.titulo||t.title,ceo:{objetivo:r.objetivo||'',confirmado:r.confirmado||[],inferido:r.inferido||[],desconocido:r.desconocido||[],proceso:r.proceso||'',criterio:r.criterio||''},ceoRead:r.refs||[]});
   t.format=(opts.format&&opts.format!=='auto')?opts.format:(VE.KINDS[r.formato]?r.formato:'texto');
+  if(t.format==='texto'&&(!opts.format||opts.format==='auto')&&!opts.meeting&&pideArchivo(text))t.format='docx';
   t.sector=SECT[r.sector]?r.sector:(pj&&SECT[pj.sector]?pj.sector:'');t.reuse=r.reutiliza||'';
   if(opts.meeting)t.format='texto';
   lg(t,'CEO: '+r.decision+' · riesgo '+r.riesgo+' → '+ag(r.agente).n+'. '+(r.motivo||''));
@@ -892,7 +897,8 @@ async function addTask(text,opts){
   if(r.decision==='RECHAZAR'){t.status='rech';await put('tasks',id,t);return id}
   if(r.decision==='PREGUNTAR'){t.status='preg';await put('tasks',id,t);return id}
   if(r.decision==='DERIVAR'){t.derivar=1;lg(t,'Lo hacemos y lo dejamos listo para que lo mire un profesional de fuera. '+(r.motivo||''))}
-  if(pideMedia(text)){t.ext='produccion';t.agent=r.agente;t.dep='com';t.status='cola';t.paso='En la cola de producción';lg(t,'Es un vídeo o una imagen: pasa a producción, que lo monta y lo deja en Comercial, en Redes, con su texto');await put('tasks',id,t);return id}
+  if(!opts.meeting&&!pideMedia(text)&&pideObra(text)){t.ext='produccion';t.tipo='taller';t.agent=r.agente;t.dep=ag(r.agente).dep;t.status='cola';t.paso='En la cola del taller';lg(t,'Hay que construirlo: pasa al taller, que lo programa, lo prueba y lo deja en Archivos, en «Automatizaciones y programas», con sus instrucciones');await put('tasks',id,t);return id}
+  if(pideMedia(text)){t.ext='produccion';t.tipo='media';t.agent=r.agente;t.dep='com';t.status='cola';t.paso='En la cola de producción';lg(t,'Es un vídeo o una imagen: pasa a producción, que lo monta y lo deja en Comercial, en Redes, con su texto');await put('tasks',id,t);return id}
   if(t.when&&new Date(t.when)>new Date()){t.status='prog';lg(t,'Programado para el '+fmt(t.when));await put('tasks',id,t);return id}
   await put('tasks',id,t);run(id);return id;
 }
@@ -939,7 +945,14 @@ async function run(id,extra){
     if(S.sample&&kind&&VE.KINDS[kind]&&!t.meeting){
       var tm=clone(S.tasks[id]);tm.status='maqueta';lg(tm,a.n+' lo maqueta como '+VE.KINDS[kind].n.toLowerCase()+' con la plantilla de Esclusa');await put('tasks',id,tm);
       S.working[a.id]=1;render();
-      try{var spec=await layoutSpec(tm,out,kind,a);if(spec&&typeof spec==='object'){dv=await saveDeliv(tm,kind,spec,a)}}
+      try{var spec=await layoutSpec(tm,out,kind,a);
+        if(spec&&typeof spec==='object'){
+          // D-064: repaso fijo del archivo; si algo no cuadra (fórmulas, secciones vacías), se arregla antes de entregarlo.
+          var fallos=VE.revisa(kind,VE.norm(kind,clone(spec)));
+          if(fallos.length){var tf=clone(S.tasks[id]);lg(tf,'Repaso del archivo: '+plural(fallos.length,'cosa','cosas')+' por arreglar');await put('tasks',id,tf);
+            try{var s2=await arreglaSpec(tm,kind,spec,fallos,a);if(s2&&typeof s2==='object'){var f2=VE.revisa(kind,VE.norm(kind,clone(s2)));if(f2.length<=fallos.length){spec=s2;fallos=f2}}}catch(e){}
+            if(fallos.length){var tg=clone(S.tasks[id]);lg(tg,'Quedan avisos en el archivo: '+fallos.join(' ').slice(0,500));await put('tasks',id,tg)}}
+          dv=await saveDeliv(tm,kind,spec,a)}}
       catch(e){var te=clone(S.tasks[id]);lg(te,'No se pudo maquetar: '+((e&&e.code)||'error')+'. Queda la entrega en texto.');await put('tasks',id,te)}
       finally{delete S.working[a.id]}
     }
@@ -1309,7 +1322,7 @@ var API_OPS={toast:function(m){toast(m)},estado:function(){setStatus()},tareas:f
 function render(){renderFloor();renderFeed();fillProjSel();renderDeptMetrics();if(O3)O3.sync();document.getElementById('nApr').textContent=cnt(function(t){return !t.piece&&(t.status==='aprob'||t.status==='preg')&&!pospuesta(t)})||'';document.getElementById('nDec').textContent=Object.values(S.decisions).filter(function(d){return d.estado==='propuesta'}).length||'';var ae=document.activeElement;if(cur.view&&!(ae&&q('full').contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))cur.view()}
 // Trabajo hecho fuera de esta página (t.ext = 'chat' o 'programada'): lo escribe Claude en la base de datos y aquí solo se enseña, nunca se ejecuta.
 // Mientras dura, cada paso renueva t.lat; sin noticias en 2 h deja de contar como «trabajando».
-var EXTN={chat:'Desde un chat con Claude',programada:'Tarea programada',produccion:'Producción de vídeo e imagen'},EXT_MS=72e5;
+var EXTN={chat:'Desde un chat con Claude',programada:'Tarea programada',produccion:'Lo construye Claude fuera de esta página'},EXT_MS=72e5;
 function extVivo(t){return !!t.ext&&/^(marcha|revision|maqueta)$/.test(t.status)&&Date.now()-new Date(t.lat||t.created)<EXT_MS}
 function extNota(t){if(t.status==='prog'&&t.when&&Date.now()-new Date(t.when)>6e5)return 'Aún no ha dado señal de empezar';if(/^(marcha|revision|maqueta)$/.test(t.status)&&!extVivo(t))return 'Sin noticias desde '+fmt(t.lat||t.created);return ''}
 var extIni=false;
@@ -1853,10 +1866,12 @@ async function sectorNotes(t,sa,brain){
   return r.text}
 async function layoutSpec(t,out,kind,a){
   var p=proj(t.project);
-  return await S.sample.json('Eres '+a.n+' de Esclusa. Vas a maquetar tu entrega como '+VE.KINDS[kind].n.toLowerCase()+'. La plantilla de Esclusa pone colores, logotipo y tipografía: tú solo das el contenido.\n'+VE.GUIA[kind]+'\nNo inventes datos: usa solo lo que hay en la entrega; lo que falte, [POR CONFIRMAR]. Español de España.\n\nENCARGO: '+t.text.slice(0,3000)+(p?'\nPROYECTO: '+p.name+(p.client?' · cliente: '+p.client:''):'')+'\n\nENTREGA EN TEXTO:\n"""'+String(out).slice(0,22000)+'"""\n\nResponde SOLO con JSON con esta forma:\n'+VE.SCHEMA[kind],{modelTier:'default'})}
+  return await S.sample.json('Eres '+a.n+' de Esclusa. Vas a convertir tu entrega en el archivo final que usará el socio: '+VE.KINDS[kind].n.toLowerCase()+'. La plantilla de Esclusa pone colores, logotipo y tipografía: tú solo das el contenido.\n'+VE.GUIA[kind]+'\nNo inventes datos: usa solo lo que hay en la entrega; lo que falte, [POR CONFIRMAR]. Español de España.\n\nENCARGO: '+t.text.slice(0,3000)+(p?'\nPROYECTO: '+p.name+(p.client?' · cliente: '+p.client:''):'')+'\n\nENTREGA EN TEXTO:\n"""'+String(out).slice(0,22000)+'"""\n\nResponde SOLO con JSON con esta forma:\n'+VE.SCHEMA[kind],{modelTier:'default'})}
+async function arreglaSpec(t,kind,spec,fallos,a){
+  return await S.sample.json('Eres '+a.n+' de Esclusa. Has preparado este archivo ('+VE.KINDS[kind].n+') y al comprobarlo han salido fallos. Arréglalos todos y devuelve el archivo COMPLETO con la misma forma JSON, sin quitar contenido.\n'+VE.GUIA[kind]+'\n\nFALLOS:\n- '+fallos.join('\n- ')+'\n\nARCHIVO:\n'+JSON.stringify(spec).slice(0,40000)+'\n\nResponde SOLO con JSON con esta forma:\n'+VE.SCHEMA[kind],{modelTier:'default'})}
 async function saveDeliv(t,kind,spec,a,prev){
   prev=prev||(t.deliv&&S.deliverables[t.deliv]);var id=uid(),sp=VE.norm(kind,spec);
-  var d={id:id,serie:prev?(prev.serie||prev.id):id,version:prev?versions(prev)[0].version+1:1,kind:kind,title:sp.titulo||t.title,spec:sp,task:t.id||'',project:t.project||'',agent:a.id,created:now(),status:'borrador'};
+  var d={id:id,serie:prev?(prev.serie||prev.id):id,version:prev?versions(prev)[0].version+1:1,kind:kind,title:sp.titulo||t.title,spec:sp,task:t.id||'',project:t.project||'',agent:a.id,created:now(),status:'final'};
   await put('deliverables',id,d);return d}
 async function remember(m){var id=m.id||('m'+uid());var e=Object.assign({id:id,created:now(),by:S.uid||''},m);e.text=String(e.text||'').slice(0,4000);await put('memory',id,e);return e}
 async function learn(id){
@@ -1879,7 +1894,7 @@ async function download(d,fmt){
 function dlButtons(d){if(d.kind==='proceso')return '<button class="btn p" type="button" data-dl="'+d.id+'" data-f="">Descargar .svg</button><button class="btn" type="button" data-dl="'+d.id+'" data-f="png">Imagen .png</button><button class="btn" type="button" data-dl="'+d.id+'" data-f="xlsx">Pasos en .xlsx</button>';
   return '<button class="btn p" type="button" data-dl="'+d.id+'" data-f="">Descargar .'+VE.KINDS[d.kind].ext+'</button>'}
 function bindDl(root){root.querySelectorAll('[data-dl]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var d=S.deliverables[b.dataset.dl];if(d)download(d,b.dataset.f||null)}})}
-function dcard(d){var p=proj(d.project),K=VE.KINDS[d.kind];return '<div class="dvc" data-dv="'+d.id+'" role="button" tabindex="0"><span class="dvi k-'+d.kind+'">'+esc(K.ic)+'</span><div><b>'+esc(d.title)+'</b><small>'+esc(K.n)+' · v'+(d.version||1)+' · '+fmt(d.created)+(p?' · '+esc(clipT(p.name,28)):'')+'</small></div><span class="pill '+(d.status==='aprobado'?'p-hecha':'p-cola')+'">'+(d.status==='aprobado'?'Aprobado':'Borrador')+'</span></div>'}
+function dcard(d){var p=proj(d.project),K=VE.KINDS[d.kind];return '<div class="dvc" data-dv="'+d.id+'" role="button" tabindex="0"><span class="dvi k-'+d.kind+'">'+esc(K.ic)+'</span><div><b>'+esc(d.title)+'</b><small>'+esc(K.n)+' · v'+(d.version||1)+' · '+fmt(d.created)+(p?' · '+esc(clipT(p.name,28)):'')+'</small></div><span class="pill '+(d.status==='borrador'?'p-cola':'p-hecha')+'">'+(d.status==='borrador'?'Borrador antiguo':'Listo')+'</span></div>'}
 function bindDv(root){root.querySelectorAll('[data-dv]').forEach(function(b){b.onclick=function(){openDeliverable(b.dataset.dv)};b.onkeydown=function(e){if(e.key==='Enter')openDeliverable(b.dataset.dv)}})}
 
 // ---------- Vista: entregable ----------
@@ -1888,7 +1903,7 @@ function openDeliverable(id){
   var draw=function(){
     d=S.deliverables[id]||d;
     var h='<div class="dh"><span class="dvi k-'+d.kind+'">'+esc(VE.KINDS[d.kind].ic)+'</span><div><h2>'+esc(d.title)+'</h2><small>'+esc(VE.KINDS[d.kind].n)+' · v'+(d.version||1)+' · '+(a?esc(a.n):'')+(p?' · '+esc(p.name):'')+' · '+fmt(d.created)+'</small></div><div class="spacer"></div>'+(V.length>1?'<select id="dvV" aria-label="Versión">'+V.map(function(v){return '<option value="'+v.id+'"'+(v.id===d.id?' selected':'')+'>v'+v.version+' · '+fmt(v.created)+'</option>'}).join('')+'</select>':'')+(p?'<button class="btn" type="button" id="dvP">Proyecto</button>':'')+(d.task&&S.tasks[d.task]?'<button class="btn" type="button" id="dvT">Encargo</button>':'')+'<button class="btn x" type="button" id="cx">Cerrar</button></div>';
-    h+='<div class="dvbar">'+dlButtons(d)+(d.status!=='aprobado'?'<button class="btn g" type="button" id="dvOk">Marcar como aprobado</button>':'<span class="pill p-hecha">Aprobado por un socio</span>')+'<span class="hint" style="flex:1;min-width:200px">Misma plantilla de Esclusa en todos los formatos. Borrador: revisa antes de usarlo fuera.</span></div>';
+    h+='<div class="dvbar">'+dlButtons(d)+(d.status==='aprobado'?'<span class="pill p-hecha">Aprobado por un socio</span>':'')+'<span class="hint" style="flex:1;min-width:200px">'+(d.status==='borrador'?'Es de cuando la oficina entregaba borradores.':'Versión final, con la plantilla de Esclusa.')+(JSON.stringify(d.spec||{}).indexOf('POR CONFIRMAR')>=0?' Tiene datos marcados como [POR CONFIRMAR]: míralos antes de mandarlo.':'')+'</span></div>';
     h+='<div class="dvbody"><div class="dvprev" id="dvPrev">'+VE.preview(d.kind,d.spec,{proyecto:p?p.name:'',fecha:fmt(d.created)})+'</div>';
     h+='<aside class="dvside"><p class="sec" style="margin-top:0">Pedir un cambio</p><textarea id="dvRev" placeholder="Ejemplo: añade una diapositiva de riesgos, pon los importes sin IVA, quita la columna de fecha…"></textarea><div class="row" style="margin-top:8px"><button class="btn p" type="button" id="dvGo"'+(S.sample?'':' disabled')+'>Crear versión '+(V[0].version+1)+'</button></div><p class="hint">'+(S.sample?esc(a?a.n:'El agente')+' hace una versión nueva; la anterior se conserva. La corrección se guarda en la memoria.':'Sin Claude no se pueden pedir cambios.')+'</p>';
     h+='<p class="sec">Versiones</p><ul class="hint" style="padding-left:18px">'+V.map(function(v){return '<li>v'+v.version+' · '+fmt(v.created)+(v.change?' · '+esc(clipT(v.change,80)):'')+'</li>'}).join('')+'</ul></aside></div>';

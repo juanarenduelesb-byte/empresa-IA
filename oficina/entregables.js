@@ -83,10 +83,46 @@
   };
   var GUIA = {
     pptx: "Una idea por diapositiva. Antetítulo en pocas palabras y título como frase completa con punto. Máximo 6 puntos de 12 palabras. Cifras solo si están en el contenido; si no, no uses diapositivas de cifras.",
-    xlsx: "Tablas listas para usar: cabeceras claras, una fila por registro, tipos correctos. Si hay importes, columna de tipo euros y totales. No inventes cifras: si faltan, deja la celda vacía y márcala en notas como [POR CONFIRMAR].",
-    docx: "Documento profesional: resumen al principio, secciones con títulos cortos, párrafos breves, listas y tablas cuando ayuden. Lo que falte, [POR CONFIRMAR].",
+    xlsx: "Un Excel terminado que funciona al abrirlo: cabeceras claras, una fila por registro, tipos correctos. La cabecera va en la fila 4 y los datos empiezan en la 5: cuenta bien las filas de las fórmulas. Todo lo que se calcula va con fórmula, nunca escrito a mano; los supuestos (precios, porcentajes, plazos) van en su propia hoja o columna de entrada y las fórmulas los citan. Si hay importes, columna de tipo euros y totales. Si el encargo lo pide, añade una hoja de resumen que tire de las demás. Funciones en inglés que abran en cualquier Excel (SUM, SUMIFS, INDEX, MATCH, IF, IFERROR). Si es para rellenar, deja una fila de muestra señalada como ejemplo. No inventes cifras: si faltan, deja la celda como entrada y dilo en notas como [POR CONFIRMAR].",
+    docx: "Documento terminado, listo para usar o enviar, sin frases sobre lo que habría que hacer para acabarlo: resumen al principio, secciones con títulos cortos, párrafos breves, listas y tablas cuando ayuden. Lo que falte, [POR CONFIRMAR].",
     proceso: "Diagrama de carriles. Cada paso dice quién lo hace y si lo hace una persona, una regla de código, la IA (solo propone) o un sistema. Decisiones con dos salidas etiquetadas. La IA nunca decide lo que corresponde a una persona."
   };
+
+  // D-064: lo que sale es la versión final; si falta un dato, se dice en la propia portada.
+  function estado(s) { return JSON.stringify(s).indexOf("POR CONFIRMAR") >= 0 ? "Final. Quedan datos marcados como [POR CONFIRMAR]" : "Final"; }
+  // Repaso fijo (código) del archivo antes de entregarlo. Devuelve los fallos, en llano, para que el agente los arregle.
+  function revisa(kind, s) {
+    var P = [], hay = function (t) { return /lorem ipsum|\bejemplo de texto\b|\bcompletar aquí\b|\bTODO\b|\bpor rellenar\b/i.test(t); };
+    if (hay(JSON.stringify(s))) P.push("Hay texto de relleno: escribe el contenido de verdad.");
+    if (kind === "xlsx") {
+      var N = s.hojas.map(function (h) { return h.nombre.toLowerCase(); });
+      if (!s.hojas.some(function (h) { return h.filas.length; })) P.push("El Excel no tiene ninguna fila.");
+      s.hojas.forEach(function (h) {
+        var nc = h.columnas.length, ult = 4 + h.filas.length + (h.totales ? 1 : 0);
+        h.filas.forEach(function (r, i) {
+          r.forEach(function (v, k) {
+            if (typeof v !== "string" || !/^\s*=/.test(v)) return; var en = "Hoja «" + h.nombre + "», fila " + (5 + i) + ", columna «" + h.columnas[k].nombre + "»: ", f = v.trim(), sin = f.replace(/"[^"]*"/g, '""');
+            if ((sin.match(/\(/g) || []).length !== (sin.match(/\)/g) || []).length) P.push(en + "la fórmula tiene paréntesis sin cerrar (" + f + ").");
+            if (/;/.test(sin)) P.push(en + "la fórmula usa punto y coma; usa comas (" + f + ").");
+            if (/\b(SUMA|SI|BUSCARV|PROMEDIO|CONTAR|REDONDEAR|SI\.ERROR|SUMAR\.SI)\(/i.test(sin)) P.push(en + "la función va en inglés (" + f + ").");
+            if (/\b(XLOOKUP|FILTER|UNIQUE|SORT|SEQUENCE|LET)\(/i.test(sin)) P.push(en + "función que no abre en todos los Excel; usa INDEX y MATCH o SUMIFS (" + f + ").");
+            (sin.match(/'([^']+)'!|([A-Za-zÁ-ú0-9_]+)!/g) || []).forEach(function (x) { var n = x.slice(0, -1).replace(/^'|'$/g, "").toLowerCase(); if (N.indexOf(n) < 0) P.push(en + "la fórmula apunta a una hoja que no existe (" + n + ")."); });
+            var prop = sin.replace(/('[^']+'|[A-Za-zÁ-ú0-9_]+)!\$?[A-Z]{1,2}\$?\d+(:\$?[A-Z]{1,2}\$?\d+)?/g, ""), yo = colL(k) + (5 + i);
+            (prop.match(/\$?[A-Z]{1,2}\$?\d+/g) || []).forEach(function (c) { c = c.replace(/\$/g, ""); var fila = +c.replace(/\D/g, ""); if (c === yo) P.push(en + "la fórmula se cita a sí misma."); else if (fila < 5 || fila > ult) P.push(en + "la fórmula apunta a una fila sin datos (" + c + "); los datos van de la fila 5 a la " + (4 + h.filas.length) + "."); });
+          });
+          if (nc > 1 && r.length < nc) while (r.length < nc) r.push(null);
+        });
+      });
+    } else if (kind === "docx") {
+      if (!s.secciones.length) P.push("El documento no tiene secciones.");
+      s.secciones.forEach(function (x) { if (!arr(x.bloques).length) P.push("La sección «" + x.titulo + "» está vacía."); });
+    } else if (kind === "pptx") s.slides.forEach(function (x, i) {
+      if (x.tipo === "puntos" && !x.puntos.length) P.push("La diapositiva " + (i + 1) + " («" + x.titulo + "») no tiene contenido.");
+      if (x.tipo === "tabla" && !x.tabla.filas.length) P.push("La diapositiva " + (i + 1) + " («" + x.titulo + "») dice tabla y no la tiene.");
+    });
+    return P.slice(0, 12);
+  }
+  function colL(k) { return k < 26 ? String.fromCharCode(65 + k) : String.fromCharCode(64 + Math.floor(k / 26)) + String.fromCharCode(65 + k % 26); }
 
   // ---------- Normalización (la IA no siempre cumple el esquema) ----------
   function norm(kind, s) {
@@ -253,7 +289,7 @@
         sl.addText((x.antetitulo || meta.proyecto || "Esclusa").toUpperCase(), { x: 0.9, y: 3.35, w: 8.6, h: 0.4, fontFace: F, fontSize: 13, bold: true, color: T.acc, charSpacing: 2 });
         sl.addText(x.titulo || s.titulo, { x: 0.9, y: 3.75, w: 8.6, h: 1.7, fontFace: F, fontSize: 38, bold: true, color: T.ink, valign: "top", fit: "shrink" });
         if (s.subtitulo) sl.addText(s.subtitulo, { x: 0.9, y: 5.5, w: 8.6, h: 0.7, fontFace: F, fontSize: 17, color: T.mut, valign: "top" });
-        sl.addText("Borrador · " + (meta.fecha || hoy()) + (meta.cliente ? " · " + meta.cliente : "") + (meta.autor ? " · " + meta.autor : ""), { x: 0.9, y: 6.7, w: 9, h: 0.35, fontFace: F, fontSize: 11, color: T.mut });
+        sl.addText((meta.fecha || hoy()) + (meta.cliente ? " · " + meta.cliente : "") + (meta.autor ? " · " + meta.autor : ""), { x: 0.9, y: 6.7, w: 9, h: 0.35, fontFace: F, fontSize: 11, color: T.mut });
         motif(sl, 10.05, 1.3, 4.6, false);
       } else if (x.tipo === "seccion") {
         sl = pptx.addSlide(); sl.background = { color: T.wine };
@@ -266,7 +302,7 @@
         sl.addText((x.antetitulo || "Siguientes pasos").toUpperCase(), { x: 0.6, y: 0.45, w: 12, h: 0.35, fontFace: F, fontSize: 12, bold: true, color: T.acc, charSpacing: 1.5 });
         sl.addText(x.titulo || "Siguientes pasos.", { x: 0.6, y: 0.8, w: 8.6, h: 1.0, fontFace: F, fontSize: 28, bold: true, color: T.ink, valign: "top", fit: "shrink" });
         if (x.puntos.length) sl.addText(bullets(x.puntos), { x: 0.6, y: 2.0, w: 8.4, h: 4.3, fontFace: F, fontSize: 17, valign: "top" });
-        sl.addText("Borrador generado en la oficina de agentes de Esclusa. Revisar antes de usar. Sin datos reales de clientes.", { x: 0.6, y: 6.45, w: 12, h: 0.35, fontFace: F, fontSize: 10, italic: true, color: T.mut });
+        sl.addText("Preparado en la oficina de agentes de Esclusa. Sin datos reales de clientes.", { x: 0.6, y: 6.45, w: 12, h: 0.35, fontFace: F, fontSize: 10, italic: true, color: T.mut });
         motif(sl, 10.3, 1.7, 3.6, false);
       } else {
         sl = pptx.addSlide({ masterName: "VARIOS" }); head(sl, x);
@@ -324,7 +360,7 @@
   }
   async function buildXlsx(s, meta) {
     var X = await need("xlsx"), wb = new X.Workbook(), F = T.font;
-    wb.creator = "Esclusa · " + (meta.autor || "oficina de agentes"); wb.created = new Date(); wb.title = s.titulo;
+    wb.creator = "Esclusa · " + (meta.autor || "oficina de agentes"); wb.created = new Date(); wb.title = s.titulo; wb.calcProperties = { fullCalcOnLoad: true };
     var argb = function (h) { return "FF" + h; };
     var cov = wb.addWorksheet("Portada", { views: [{ showGridLines: false }], properties: { tabColor: { argb: argb(T.wine) } } });
     cov.getColumn(1).width = 3; cov.getColumn(2).width = 26; cov.getColumn(3).width = 70;
@@ -332,7 +368,7 @@
     cov.addImage(img, { tl: { col: 1, row: 1 }, ext: { width: lg.w * 1.6, height: lg.h * 1.6 } });
     cov.getCell("B5").value = s.titulo; cov.getCell("B5").font = { name: F, size: 20, bold: true, color: { argb: argb(T.ink) } };
     if (s.subtitulo) { cov.getCell("B6").value = s.subtitulo; cov.getCell("B6").font = { name: F, size: 12, color: { argb: argb(T.mut) } }; }
-    var info = [["Proyecto", meta.proyecto || "—"], ["Cliente", meta.cliente || "—"], ["Preparado por", meta.autor || "Oficina de agentes de Esclusa"], ["Fecha", meta.fecha || hoy()], ["Versión", "v" + (meta.version || 1)], ["Estado", "Borrador. Revisar antes de usar."]];
+    var info = [["Proyecto", meta.proyecto || "—"], ["Cliente", meta.cliente || "—"], ["Preparado por", meta.autor || "Oficina de agentes de Esclusa"], ["Fecha", meta.fecha || hoy()], ["Versión", "v" + (meta.version || 1)], ["Estado", estado(s)]];
     info.forEach(function (r, i) { var a = cov.getCell("B" + (8 + i)), b = cov.getCell("C" + (8 + i)); a.value = r[0]; b.value = r[1]; a.font = { name: F, size: 10, bold: true, color: { argb: argb(T.wine) } }; b.font = { name: F, size: 10, color: { argb: argb(T.ink) } }; a.border = b.border = { bottom: { style: "thin", color: { argb: argb(T.hair) } } }; });
     var r0 = 8 + info.length + 2;
     cov.getCell("B" + r0).value = "CÓMO USAR ESTE LIBRO"; cov.getCell("B" + r0).font = { name: F, size: 10, bold: true, color: { argb: argb(T.acc) } };
@@ -411,7 +447,7 @@
       para((meta.proyecto || "Esclusa").toUpperCase() + (meta.cliente ? " · " + meta.cliente.toUpperCase() : ""), { size: 18, bold: true, color: T.acc, cs: 30, after: 160 }),
       para(s.titulo, { size: 56, bold: true, after: 200 }),
       s.subtitulo ? para(s.subtitulo, { size: 28, color: T.mut, after: 600 }) : para("", { after: 600 }),
-      table([], [["Preparado por", meta.autor || "Oficina de agentes de Esclusa"], ["Fecha", meta.fecha || hoy()], ["Versión", "v" + (meta.version || 1)], ["Estado", "Borrador. Revisar antes de usar."]]),
+      table([], [["Preparado por", meta.autor || "Oficina de agentes de Esclusa"], ["Fecha", meta.fecha || hoy()], ["Versión", "v" + (meta.version || 1)], ["Estado", estado(s)]]),
       new D.Paragraph({ spacing: { before: 600 }, children: [] }),
       nota("Aviso", "Documento generado en la oficina de agentes de Esclusa. No contiene datos reales de clientes. Lo marcado como [POR CONFIRMAR] falta verificarlo.")
     ];
@@ -432,13 +468,13 @@
       s.fuentes.forEach(function (f) { body.push(new D.Paragraph({ numbering: { reference: "vpunto", level: 0 }, children: runs(D, f, { font: F, size: 19, color: T.ink }) })); });
     }
     var doc = new D.Document({
-      creator: "Esclusa", title: s.titulo, description: "Borrador · " + (meta.proyecto || ""),
+      creator: "Esclusa", title: s.titulo, description: meta.proyecto || "Esclusa",
       styles: { default: { document: { run: { font: F, size: 21, color: T.ink } } }, paragraphStyles: [{ id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: F, size: 32, bold: true, color: T.wine } }] },
       numbering: { config: [{ reference: "vpunto", levels: [{ level: 0, format: D.LevelFormat.BULLET, text: "▪", alignment: D.AlignmentType.LEFT, style: { paragraph: { indent: { left: 400, hanging: 260 } }, run: { color: T.acc } } }] }] },
       sections: [
         { properties: { page: { margin: { top: 1418, bottom: 1418, left: 1418, right: 1418 } } }, children: cover },
         { properties: { page: { margin: { top: 1418, bottom: 1300, left: 1418, right: 1418 } } },
-          headers: { default: new D.Header({ children: [new D.Paragraph({ tabStops: [{ type: D.TabStopType.RIGHT, position: 9070 }], border: { bottom: { style: D.BorderStyle.SINGLE, size: 4, color: T.hair, space: 4 } }, children: [logoRun(14), new D.TextRun({ text: "\tBorrador · " + (meta.proyecto || s.titulo), font: F, size: 16, color: T.mut })] })] }) },
+          headers: { default: new D.Header({ children: [new D.Paragraph({ tabStops: [{ type: D.TabStopType.RIGHT, position: 9070 }], border: { bottom: { style: D.BorderStyle.SINGLE, size: 4, color: T.hair, space: 4 } }, children: [logoRun(14), new D.TextRun({ text: "\t" + (meta.proyecto || s.titulo), font: F, size: 16, color: T.mut })] })] }) },
           footers: { default: new D.Footer({ children: [new D.Paragraph({ tabStops: [{ type: D.TabStopType.RIGHT, position: 9070 }], children: [new D.TextRun({ text: "Esclusa · oficina de agentes", font: F, size: 16, color: T.mut }), new D.TextRun({ children: ["\t", D.PageNumber.CURRENT, " / ", D.PageNumber.TOTAL_PAGES], font: F, size: 16, color: T.mut })] })] }) },
           children: body.length ? body : [para("[POR CONFIRMAR]")] }
       ]
@@ -506,7 +542,7 @@
       return o;
     }
     if (kind === "docx") {
-      o = '<div class="ve-doc"><div class="hd"><span><b style="color:#063A42">esclusa</b></span><span>Borrador · ' + esc(meta.proyecto || s.titulo) + '</span></div><div class="ant" style="margin-top:0">' + esc(meta.proyecto || "Esclusa") + "</div><h1>" + esc(s.titulo) + "</h1>" + (s.subtitulo ? '<div class="sub">' + esc(s.subtitulo) + "</div>" : "");
+      o = '<div class="ve-doc"><div class="hd"><span><b style="color:#063A42">esclusa</b></span><span>' + esc(meta.proyecto || s.titulo) + '</span></div><div class="ant" style="margin-top:0">' + esc(meta.proyecto || "Esclusa") + "</div><h1>" + esc(s.titulo) + "</h1>" + (s.subtitulo ? '<div class="sub">' + esc(s.subtitulo) + "</div>" : "");
       if (s.resumen) o += '<div class="ant">Resumen</div><p style="font-size:15.5px">' + esc(s.resumen) + "</p>";
       s.secciones.forEach(function (x, i) {
         o += '<div class="ant">' + ("0" + (i + 1)).slice(-2) + "</div><h2>" + esc(x.titulo) + "</h2>";
@@ -577,5 +613,5 @@
     return { text: "", nota: "Formato no admitido para leer el texto." };
   }
 
-  window.VE = { T: T, KINDS: KINDS, ACTOR: ACTOR, SCHEMA: SCHEMA, GUIA: GUIA, norm: norm, build: build, preview: preview, bindPreview: bindPreview, extractText: extractText, procesoSvg: procesoSvg, logoPng: logoPng, need: need, fileName: fileName, slug: slug };
+  window.VE = { T: T, KINDS: KINDS, ACTOR: ACTOR, SCHEMA: SCHEMA, GUIA: GUIA, norm: norm, revisa: revisa, build: build, preview: preview, bindPreview: bindPreview, extractText: extractText, procesoSvg: procesoSvg, logoPng: logoPng, need: need, fileName: fileName, slug: slug };
 })();

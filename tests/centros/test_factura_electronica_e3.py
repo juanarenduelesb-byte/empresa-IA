@@ -8,6 +8,7 @@ programa suelto no enseña ni abre nada más que facturas, gastos y pagos. Todo 
 
 import base64
 import io
+import os
 import random
 import zipfile
 from datetime import date, datetime
@@ -359,6 +360,17 @@ def http(conn, carpeta, monkeypatch):
         tok = c.post("/api/sesion", json={"persona_id": fila, "pin": pin}).json()["token"]
         return c.request(metodo, ruta, headers={"Authorization": "Bearer " + tok}, **kw)
     return llama
+
+
+def test_si_muchas_no_se_leen_dice_cuantas_faltan_por_nombrar(conn, carpeta):
+    vigilada = fr.donde(carpeta)
+    vigilada.mkdir(parents=True, exist_ok=True)
+    for i in range(23):
+        ruta = vigilada / f"{i:02d}.xml"
+        ruta.write_bytes(b"<otra>%d</otra>" % i)
+        os.utime(ruta, (1, 1))
+    sin_leer = fr.mirar_carpeta(conn, carpeta, AHORA)["sin_leer"]
+    assert len(sin_leer) == 21 and sin_leer[-1] == "y 3 más"
 
 
 def test_por_la_api_el_xml_se_ve_pero_nunca_se_abre(http):

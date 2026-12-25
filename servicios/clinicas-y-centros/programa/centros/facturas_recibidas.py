@@ -169,6 +169,8 @@ def mirar_carpeta(conn: sqlite3.Connection, carpeta: Path | None, momento: datet
             sin_leer.append(f"{ruta.name} ({str(e).rstrip('.')})")
     # Un nombre que no es texto válido no se puede mandar a la pantalla tal cual.
     legibles = [x.encode("utf-8", "replace").decode("utf-8") for x in sin_leer[:20]]
+    if len(sin_leer) > len(legibles):  # callarlo haría creer que las demás sí han entrado
+        legibles.append(f"y {len(sin_leer) - len(legibles)} más")
     return {"nuevas": nuevas, "sin_leer": legibles, "aviso": aviso}
 
 

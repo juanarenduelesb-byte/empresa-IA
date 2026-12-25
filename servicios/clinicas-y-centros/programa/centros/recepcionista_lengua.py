@@ -54,7 +54,9 @@ _VITAL = re.compile(
     r"|\banafila|\breaccion alergica (muy )?(fuerte|grave)"
     r"|\bhinch\w+ (\w+ ){0,4}(lengua|garganta)|\b(lengua|garganta) (\w+ ){0,2}hinch"
     r"|\b(trag|beb)\w+ (\w+ ){0,2}(pila|iman|lejia|detergente|veneno)\b"
-    r"|\bincendio|\bsale fuego|\bhay heridos|\bestoy herid"
+    r"|\bincendio|\bsale fuego|\bhay heridos|\bestoy herid|\batropell"
+    r"|\b(ha|he|has|han) tragado\b|\bse tra(go|gado) (un|una|el|la)\b|\b(cuesta|no (puedo|puede)) (tragar|respirar)"
+    r"|\btom(ado|e|o) (\w+ ){0,2}(caja|bote|blister|tableta)s?\b|\bllev\w+ (\w+ ){1,3}sangrando"
 )
 _CRISIS = re.compile(
     r"\bsuicid|\bquitar(me|se) la vida|\b(quiero|quisiera|prefiero|preferiria) (morir|estar muert)|\bmatarme\b"
@@ -65,17 +67,34 @@ _CRISIS = re.compile(
 )
 _VIOLENCIA = re.compile(
     r"\bme (pega|pego|maltrata|ha pegado|quiere matar)\b|\bmaltrato\b|\bviolencia de genero|\bviolad[ao]\b"
+    r"|\bme (ha amenazado|amenaza|amenazo|ha levantado la mano|ha dado una paliza)\b|\bamenaza(s|do)? de muerte"
+    r"|\bmiedo (a|de) mi (pareja|marido|novio|ex|mujer|novia|padre)\b"
     r"|\bme ha(n)? violado|\bme han pegado( una paliza)?$"
 )
 _SALUD = re.compile(
     r"\bdol(or|ores|orid[oa])\b|\bduel[ae]|\bdol(er|ia|iendo)\b|\bfiebre|\bhinchad|\binflamad|\binfeccion|\binfectad|\bpus\b|\bsangr"
     r"|\bmedicacion|\bmedicament|\bpastillas?\b|\bantibiotic|\bibuprofeno|\bparacetamol|\bembarazad|\breaccion\b"
     r"|\balergi|\bpicor|\bme pica|\bquemadura|\bquemad[oa]|\bherida|\bmare(o|ad)|\bsintoma|\bdiagnostic|\breceta"
-    r"|\bvomit|\bflemon|\bansiedad|\bdepresion|\bpuntos\b"
+    r"|\bvomit|\bflemon|\bansiedad|\bdepresion|\bpuntos\b|\bno (come|bebe) (nada|desde)"
+    r"|\bse me ha (caido|saltado|salido|movido) (un|el|los|dos) dientes?\b"
+)
+# Solo en psicología: en otro sitio, «ya no puedo más» suele ser de cansancio o de dolor.
+_MALESTAR = re.compile(
+    r"\bno (puedo|aguanto) mas$|\bno puedo mas con|\bestoy (muy|fatal|tan|super) ?(mal|hundid\w)?\b(?! (bien|content))"
+    r"|\bme he cortado$|\bme corto$|\bno le veo sentido|\bno (duermo|como) (desde|nada)|\bnecesito ayuda"
+    r"|\b(hablar con alguien|que me atiendan) (ya|ahora|urgente|cuanto antes)|\bataque de (panico|ansiedad)"
+)
+# De un animal: no se dice qué le pasa, solo que no espere a un mensaje.
+_ANIMAL = re.compile(
+    r"\b(comido|comio|tragado|trago|bebido|lamido) (\w+ ){0,3}(chocolate|uvas?|pasas|cebolla|raticida|matarratas|veneno"
+    r"|anticongelante|lejia|pastillas?|medicamentos?|hueso|anzuelo|calcetin|hilo)\b"
+    r"|\bpariendo|\bde parto\b|\bno sale el cachorro|\bno (puede )?(orina\w*|mea\w*|hace pis)\b|\bgolpe de calor"
+    r"|\bno se (mueve|levanta|tiene en pie)|\bbarriga (\w+ ){0,2}hinchada|\ble ha mordido|\bse ha caido (del?|por) "
 )
 _COCHE_PELIGRO = re.compile(
     r"\bno frena|\bsin frenos|\bfrenos? (no|se)|\bhumo\b|\bhuele a (quemado|gasolina)|\baccidente|\bgrua\b"
     r"|\btirad[oa] (en|con)|\bcarretera\b|\bautopista|\bautovia|\bse ha parado|\bdireccion (dura|bloqueada)"
+    r"|\bpuedo seguir$|\bvolante (\w+ ){0,3}(va|vibra|tiembla|duro|bloque\w+)\b"
     r"|\bpuedo (seguir )?(conducir|circular)|\bes peligroso|\bes seguro (conducir|circular)"
 )
 _QUEJA = re.compile(
@@ -98,6 +117,14 @@ def urgencia(t: str) -> str | None:
     if _VIOLENCIA.search(t):
         return "violencia"
     return None
+
+
+def malestar(t: str) -> bool:
+    return bool(_MALESTAR.search(t))
+
+
+def animal_grave(t: str) -> bool:
+    return bool(_ANIMAL.search(t))
 
 
 def de_salud(t: str) -> bool:

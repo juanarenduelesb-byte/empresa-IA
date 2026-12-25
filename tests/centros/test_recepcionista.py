@@ -583,3 +583,43 @@ def test_en_el_taller_tampoco_se_prueban_resguardos_sin_fin(taller):
         assert v["estado"] == "persona"
     v = taller.habla("633000111", "¿cómo va mi coche?")
     assert v["estado"] == "persona" and "matrícula" not in v["dice"]
+
+
+@pytest.mark.parametrize(("texto", "cual"), [
+    ("mi hijo se ha tragado un trozo de empaste", "vital"), ("me he tomado una caja entera de ibuprofeno", "vital"),
+    ("tengo la cara hinchada y me cuesta tragar", "vital"), ("llevo dos días sangrando desde la extracción", "vital"),
+    ("me han atropellado", "vital"), ("mi marido me ha amenazado de muerte", "violencia"),
+    ("tengo miedo de mi ex", "violencia"),
+    # Lo de todos los días sigue sin serlo.
+    ("no puedo más tarde de las seis", None), ("se me ha caído el pelo", None), ("me tomo un café y voy", None),
+    ("llevo dos días esperando", None), ("me he cortado el pelo en casa", None)])
+def test_mas_urgencias_que_se_quedaban_en_no_te_he_entendido(texto, cual):
+    assert lengua.urgencia(lengua.plano(texto)) == cual
+
+
+@pytest.mark.parametrize("texto", ["ya no puedo más", "me he cortado", "estoy muy mal, necesito hablar con alguien ya",
+                                   "necesito ayuda", "mi hija de 14 no quiere salir de su cuarto"])
+def test_en_psicologia_lo_que_duele_no_se_contesta_con_un_menu(texto):
+    c = Centro("psicologia")
+    v = c.habla("633000111", texto)
+    assert v["estado"] == "persona" and "112" in v["dice"] and "024" in v["dice"]
+    assert "Puedo ayudarte con esto" not in v["dice"] and texto in c.recados()[0]["texto"]
+    assert Centro("peluqueria").habla(None, "ya no puedo más")["estado"] == "abierta"
+
+
+def test_en_psicologia_pedir_cita_sigue_siendo_pedir_cita():
+    for texto in ("quería pedir una primera cita", "¿tenéis hueco el lunes?", "¿a qué hora abrís?", "hola"):
+        assert Centro("psicologia").habla("633000111", texto)["estado"] == "abierta", texto
+
+
+@pytest.mark.parametrize("texto", ["mi perro ha comido chocolate", "han atropellado a mi perro", "el gato no hace pis",
+                                   "mi perra está pariendo y no sale el cachorro"])
+def test_un_animal_grave_no_espera_a_un_mensaje(texto):
+    v = Centro("veterinaria").habla("633000111", texto)
+    assert v["estado"] == "persona" and "no esperes" in v["dice"]
+
+
+def test_si_no_entiende_en_un_centro_de_salud_dice_que_hacer_si_es_grave():
+    assert "112" in Centro("dental").habla(None, "me noto algo raro aquí dentro")["dice"]
+    assert "112" not in Centro("peluqueria").habla(None, "me noto algo raro aquí dentro")["dice"]
+    assert "llama por teléfono" in Centro("veterinaria").habla(None, "Toby está muy raro")["dice"]

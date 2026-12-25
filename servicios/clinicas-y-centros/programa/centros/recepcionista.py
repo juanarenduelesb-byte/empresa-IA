@@ -70,6 +70,10 @@ MESES = (
     "noviembre",
     "diciembre",
 )
+AHORA_NO = (
+    "Si estás en peligro o no puedes esperar, llama al 112. El 024 atiende a cualquier hora a quien piensa en el"
+    " suicidio."
+)
 NO_CASA = "Con esos datos no puedo comprobarlo."
 
 
@@ -204,6 +208,7 @@ class _Charla:
         self.ajuste = _ajuste(conn)
         self.centro = conn.execute("SELECT nombre, direccion, telefono FROM centro").fetchone()
         self.taller = "ordenes" in self.modulos
+        self.psicologia = "notas_confidenciales" in self.modulos
 
     # --- ayudas ---
 
@@ -378,6 +383,11 @@ class _Charla:
                 "Llama al 024, la línea de atención a la conducta suicida, a cualquier hora. Si estás en peligro,"
                 " llama al 112. Si puedes, no te quedes a solas: avisa a alguien de confianza.",
             ]
+        elif cual == "malestar":
+            frases = [
+                "Siento que lo estés pasando mal. Yo soy un asistente automático y esto es para una persona.",
+                AHORA_NO,
+            ]
         elif cual == "violencia":
             frases = [
                 "Siento lo que me cuentas. Yo soy un asistente automático y esto necesita a una persona.",
@@ -414,6 +424,10 @@ class _Charla:
     def recibe(self, texto: str) -> None:
         t = lengua.plano(texto)
         cual = lengua.urgencia(t)
+        if not cual and self.psicologia and lengua.malestar(t):
+            cual = "malestar"
+        if not cual and "animales" in self.modulos and lengua.animal_grave(t):
+            cual = "vital"
         if cual:
             return self.urgencia(cual, texto)
         antes = self.opciones_de_antes()
@@ -530,6 +544,11 @@ class _Charla:
         return False
 
     def no_entiende(self, texto: str, antes: list[dict]) -> None:
+        largo = len(lengua.plano(texto).split()) > 2
+        if self.psicologia and largo and self.paso == "inicio":  # aquí no se hace repetir a nadie lo que ha contado
+            return self.a_persona(
+                "no_entiende", texto, "No te he entendido bien y prefiero que lo lea una persona.", AHORA_NO
+            )
         n = self.d["no_entiende"] = self.d.get("no_entiende", 0) + 1
         if n >= 2:
             self.d.pop("no_entiende")
@@ -540,6 +559,11 @@ class _Charla:
         if self.paso != "inicio" and self.d.get("pregunta"):
             self.di(self.d["pregunta"])
         else:
+            if largo and "animales" in self.modulos:
+                tel = self.centro["telefono"]
+                self.di("Si tu animal está mal, no esperes: llama por teléfono" + (f" al {tel}." if tel else "."))
+            elif largo and CLINICOS & self.modulos:
+                self.di("Si es algo de salud que no puede esperar, llama al 112.")
             self.di("Puedo ayudarte con esto:")
 
     def pregunta(self, texto: str, paso: str, opciones: list[dict] | None = None, otra_vez: str | None = None) -> bool:

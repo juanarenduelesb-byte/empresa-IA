@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 5
-miembros: 86
-cohesion: 0.08
+miembros: 87
+cohesion: 0.07
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 5 · knowledge/agentes · Legal y privacidad y Experto en asesorías, gestorías y despachos
 
-86 nodos agrupados por el algoritmo de Louvain. Cohesión 0.08.
+87 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 
@@ -78,6 +78,7 @@ tags:
 
 - [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
 - [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
+- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
 - [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
 - [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
 

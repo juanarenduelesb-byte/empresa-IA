@@ -114,12 +114,13 @@ function dialogoFichar(p) {
 }
 
 // ---------- registro de una persona ----------
+const HORA_REPETIDA = "Esa noche se atrasó el reloj y la hora de 2:00 a 2:59 pasó dos veces: puede faltar una hora. Compruébalo con la persona.";
 const TIPO_FICHAJE = { entrada: "Entrada", pausa: "Pausa", vuelta: "Vuelta", salida: "Salida" };
 function horaRegistro(iso, dia) { return iso ? `${horaDe(iso)}${iso.slice(0, 10) === dia ? "" : ` (${fecha(iso).slice(0, 5)})`}` : "—"; }
 function tablaRegistro(r, abre) {
   if (!r.jornadas.length) return h("p", { class: "tenue" }, "Nada fichado en estos días.");
-  return h("div", { class: "tabla-desliza" }, h("table", { class: abre ? "tabla-tickets" : null }, h("thead", {}, h("tr", {}, h("th", {}, "Día"), h("th", {}, "Entrada"), h("th", {}, "Salida"), h("th", { class: "num" }, "Pausas"), h("th", { class: "num" }, "Horas"))),
-    h("tbody", {}, r.jornadas.map((j) => { const c = [h("td", {}, diaTurno(j.fecha)), h("td", {}, horaRegistro(j.entrada, j.fecha)), h("td", {}, j.falta === "Falta la salida" ? h("span", { class: "pastilla mal" }, "Falta") : j.abierta ? h("span", { class: "pastilla conf" }, "Dentro") : horaRegistro(j.salida, j.fecha)), h("td", { class: "num sin-partir" }, j.pausa_min ? `${j.pausa_min} min` : ""), h("td", { class: "num sin-partir" }, j.minutos === null ? "" : horasMinutos(j.minutos))]; return abre ? filaClicable({}, () => abre(j.fecha), ...c) : h("tr", {}, c); }))));
+  return h("div", {}, r.jornadas.some((j) => j.hora_repetida) ? h("p", { class: "alerta" }, HORA_REPETIDA) : null, h("div", { class: "tabla-desliza" }, h("table", { class: abre ? "tabla-tickets" : null }, h("thead", {}, h("tr", {}, h("th", {}, "Día"), h("th", {}, "Entrada"), h("th", {}, "Salida"), h("th", { class: "num" }, "Pausas"), h("th", { class: "num" }, "Horas"))),
+    h("tbody", {}, r.jornadas.map((j) => { const c = [h("td", {}, diaTurno(j.fecha)), h("td", {}, horaRegistro(j.entrada, j.fecha)), h("td", {}, j.falta === "Falta la salida" ? h("span", { class: "pastilla mal" }, "Falta") : j.abierta ? h("span", { class: "pastilla conf" }, "Dentro") : horaRegistro(j.salida, j.fecha)), h("td", { class: "num sin-partir" }, j.pausa_min ? `${j.pausa_min} min` : ""), h("td", { class: "num sin-partir" }, j.minutos === null ? "" : horasMinutos(j.minutos))]; return abre ? filaClicable({}, () => abre(j.fecha), ...c) : h("tr", {}, c); })))));
 }
 function textoCorreccion(c) {
   return c.quita ? `${TIPO_FICHAJE[c.tipo]} del ${fecha(c.antes)}, sin efecto` : c.antes ? `${TIPO_FICHAJE[c.tipo]}: de ${fecha(c.antes)} a ${horaRegistro(c.momento, c.antes.slice(0, 10))}` : `${TIPO_FICHAJE[c.tipo]} que faltaba: ${fecha(c.momento)}`;

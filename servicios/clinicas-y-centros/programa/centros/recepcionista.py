@@ -13,7 +13,8 @@ saberlo. Las Directrices de la Comisión (C/2026/6005) aceptan un aviso único y
 - Escribe desde el teléfono de una sola ficha → es esa persona. Si el teléfono es de varias (una familia), se pregunta
   el nombre.
 - Desde otro teléfono → nombre y apellido, el teléfono de la ficha y el día de la cita; en el Taller, la matrícula y el
-  número del resguardo. Con eso solo se ve esa cita o ese coche. Al segundo fallo pasa a una persona.
+  número del resguardo. Con eso solo se ve esa cita o ese coche. Al segundo fallo pasa a una persona, y con cuatro en un
+  día desde el mismo teléfono ya no se comprueba nada más: si no, bastaría con abrir otra conversación para seguir.
 - Cuando no casa, la respuesta es siempre la misma: no dice si existe la ficha ni qué dato falla.
 
 **Lo que no hace:** no aconseja sobre salud ni dice si un coche es seguro, no da importes de una reparación, no devuelve
@@ -41,6 +42,7 @@ from .errores import DatoNoValido, ErrorCentro, FueraDeHorario, NoEncontrado, So
 SIN_RECEPCIONISTA = {"reservas", "coches", "carta", "presupuestos"}
 CLINICOS = {"historia_clinica", "odontograma"}
 MAX_TEXTO, MAX_MENSAJES, MAX_FALLOS_QUIEN, MAX_CITAS, MAX_PENDIENTES = 500, 40, 2, 2, 3
+MAX_FALLOS_DIA = 4  # desde un mismo teléfono y entre todas sus conversaciones: después, solo una persona
 LIMITES = {"horas_antes": (0, 168), "dias_max": (1, 180), "horas_cambio": (0, 168), "dias_guardar": (7, 365)}
 MOTIVOS = {
     "urgencia": "Urgencia",
@@ -1158,10 +1160,32 @@ class _Charla:
         self.di(NO_CASA + " Vamos a probar otra vez.")
         return self.coche("") if self.d.get("objetivo") == "coche" else self.busca_cita()
 
+    def demasiados_fallos(self) -> bool:
+        """Este teléfono ha probado datos que no casan en varias conversaciones: ni el dato bueno abre ya nada."""
+        if not self.telefono:  # el simulador sin teléfono; un canal de verdad siempre lo da
+            return False
+        desde = (self.ahora - timedelta(days=1)).isoformat(timespec="seconds")
+        n = self.conn.execute(
+            "SELECT IFNULL(SUM(json_extract(datos, '$.fallos')), 0) FROM recepcionista_conversacion WHERE telefono = ?"
+            " AND id <> ? AND ultimo_en > ?",
+            (self.telefono, self.id, desde),
+        ).fetchone()[0]
+        if n + self.d.get("fallos", 0) < MAX_FALLOS_DIA:
+            return False
+        self.a_persona(
+            "coche" if self.d.get("objetivo") == "coche" else "cita",
+            "Desde este teléfono se han probado hoy varios datos que no casan. Comprueba quién es antes de decirle"
+            " nada.",
+            "Esto lo tiene que mirar una persona.",
+        )
+        return True
+
     def busca_cita(self) -> bool:
         """Primero saber quién es; después, qué cita."""
         if self.reconoce():
             return self.sus_citas(self.d["cliente_id"])
+        if self.demasiados_fallos():
+            return True
         if self.cliente_del_telefono():
             return self.pregunta(
                 "Este teléfono es de varias personas. ¿Cómo te llamas? Nombre y apellido.", "quien_nombre"
@@ -1418,6 +1442,8 @@ class _Charla:
     def coche(self, t: str) -> bool:
         if self.reconoce():
             return self.coches_de("o.cliente_id = ?", (self.d["cliente_id"],))
+        if self.demasiados_fallos():
+            return True
         return self.pregunta("Dime la matrícula del coche.", "matricula")
 
     def en_matricula(self, t: str, texto: str, valor: str | None) -> bool:

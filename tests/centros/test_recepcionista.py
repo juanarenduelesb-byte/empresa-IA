@@ -555,3 +555,31 @@ def test_la_demo_se_llena_hablando_con_el_de_verdad(sector):
     r = recepcionista.resumen(c, AHORA)
     assert r["recados"] and r["atendidos"] and r["cifras"]["conversaciones"] >= 6
     assert r["cifras"]["cambiadas"] + r["cifras"]["anuladas"] >= 1
+
+
+# ---------- repaso del 25/12 (tanda de las 17:20) ----------
+
+
+def test_abrir_otra_conversacion_no_da_mas_intentos(pelu):
+    """Dos fallos por conversación no son un límite si se puede abrir otra: se cuenta por teléfono y día."""
+    c = pelu.cita(pelu.ana, "2027-02-15T10:00")
+    for _ in range(2):
+        v = pelu.habla("633000111", "anular mi cita", "Ana Ruiz", "611223344", "el martes", "Ana Ruiz", "611223344",
+                       "el miércoles")
+        assert v["estado"] == "persona"
+    bien = ("anular mi cita", "Ana Ruiz", "611223344", "el lunes 15", "sí")
+    v = pelu.habla("633000111", *bien)
+    assert v["estado"] == "persona" and pelu.estado(c)[0] != "anulada"
+    assert any("varios datos que no casan" in r["texto"] for r in pelu.recados())
+    # A Ana, desde su teléfono, no le afecta; y al otro se le pasa al día siguiente.
+    assert "15 de febrero" in pelu.habla("611223344", "anular mi cita")["dice"]
+    v = pelu.habla("633000111", "anular mi cita", ahora=datetime(2027, 2, 11, 11, 30))
+    assert "Nombre y apellido" in v["dice"]
+
+
+def test_en_el_taller_tampoco_se_prueban_resguardos_sin_fin(taller):
+    for _ in range(2):
+        v = taller.habla("633000111", "¿cómo va mi coche?", "1234 ZZZ", "OR-2027-1", "1234 ZZZ", "OR-2027-2")
+        assert v["estado"] == "persona"
+    v = taller.habla("633000111", "¿cómo va mi coche?")
+    assert v["estado"] == "persona" and "matrícula" not in v["dice"]

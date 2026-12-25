@@ -30,6 +30,7 @@ OLVIDO_H = 16  # quien «lleva dentro» más de esto se olvidó de fichar la sal
 DUDA_H = 9  # y si lleva más de esto, puede ser que siga o que ayer se le olvidara: se le deja elegir
 RETRASO_MIN = 10
 TIPOS = {"entrada": "Entrada", "pausa": "Empieza la pausa", "vuelta": "Vuelve de la pausa", "salida": "Salida"}
+HORA_REPETIDA = "Esa noche se atrasó el reloj y la hora de 2:00 a 2:59 pasó dos veces: puede faltar una hora"
 SIGUE = {"fuera": ("entrada",), "dentro": ("pausa", "salida"), "pausa": ("vuelta", "salida")}
 
 
@@ -420,6 +421,12 @@ def _entre(a: str, b: str) -> int:
                       .total_seconds()) // 60)
 
 
+def _hora_repetida(momento: str) -> bool:
+    """La madrugada en que se atrasa el reloj, de 2:00 a 2:59 pasa dos veces y el fichaje no dice en cuál fue."""
+    t = datetime.fromisoformat(momento)
+    return t.replace(fold=0).timestamp() < t.replace(fold=1).timestamp()  # en marzo, la hora que falta da al revés
+
+
 def _jornadas(vs: list[dict], ahora: str) -> list[dict]:
     """Los fichajes de una persona, en orden, hechos jornadas. Lo que no casa se dice: no se inventa ninguna hora."""
     salida: list[dict] = []
@@ -437,12 +444,13 @@ def _jornadas(vs: list[dict], ahora: str) -> list[dict]:
         j["minutos"] = max(0, _entre(j["entrada"], fin) - j["pausa_min"]) if fin and j["entrada"] else None
         if falta:
             j["falta"] = falta
-        salida.append({k: v for k, v in j.items() if k != "_pausa"})
+        j["hora_repetida"] = any(_hora_repetida(t) for t in (j["entrada"], fin, *j["_marcas"]) if t)
+        salida.append({k: v for k, v in j.items() if k[0] != "_"})
         j = None
 
     def nueva(entrada: str | None, fecha: str, falta: str | None = None) -> dict:
         return {"fecha": fecha, "entrada": entrada, "salida": None, "pausa_min": 0, "minutos": None, "falta": falta,
-                "abierta": False, "_pausa": None}
+                "abierta": False, "_pausa": None, "_marcas": []}
 
     for f in vs:
         t, m = f["tipo"], f["momento"]
@@ -462,6 +470,8 @@ def _jornadas(vs: list[dict], ahora: str) -> list[dict]:
             j["_pausa"] = None
         elif t == "salida":
             cierra(m)
+        if j is not None:
+            j["_marcas"].append(m)
     if j is not None:
         dentro = j["entrada"] is not None and _mas(j["entrada"], hours=OLVIDO_H) > ahora
         j["abierta"] = dentro
@@ -521,7 +531,8 @@ def registro_csv(conn: sqlite3.Connection, personas: list[int], desde: str, hast
         for j in r["jornadas"]:
             hecho = "" if j["minutos"] is None else f"{j['minutos'] // 60}:{j['minutos'] % 60:02d}"
             fila(r["persona"], f"{_dia(j['fecha']):%d/%m/%Y}", hm(j["entrada"]), hm(j["salida"]), j["pausa_min"], hecho,
-                 j["falta"] or ("En marcha" if j["abierta"] else ""))
+                 ". ".join(x for x in (j["falta"], "En marcha" if j["abierta"] else None,
+                                       HORA_REPETIDA if j["hora_repetida"] else None) if x))
     if any(r["correcciones"] for r in rs):
         fila()
         fila("Correcciones", "Qué", "Antes", "Después", "Motivo", "Quién y cuándo", "Qué dice la persona")

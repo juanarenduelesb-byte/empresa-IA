@@ -410,3 +410,23 @@ def test_quien_se_va_sigue_a_la_vista_mientras_tenga_turnos(bar):  # noqa: F811
     assert [(p["activa"], p["minutos"]) for p in suya] == [(False, 240)]
     turnos.quitar_turno(bar, n)
     assert MARTA not in [p["id"] for p in turnos.cuadrante(bar, LUN, True)["equipo"]]
+
+
+def test_la_noche_que_se_repite_una_hora_se_avisa(bar, monkeypatch):  # noqa: F811
+    """El 31/10/2027, las 2:30 pasan dos veces. El programa no sabe cuál fue: lo dice, en vez de dar una hora de
+    menos por buena."""
+    monkeypatch.setenv("TZ", "Europe/Madrid")
+    time.tzset()
+    try:
+        ficha(bar, ("entrada", "2027-10-29T20:00:00"), ("salida", "2027-10-30T02:30:00"),
+              ("entrada", "2027-10-30T20:00:00"), ("salida", "2027-10-31T02:30:00"))
+        ficha(bar, ("entrada", "2027-10-30T20:00:00"), ("salida", "2027-10-31T03:30:00"), persona=MARTA)
+        rango = {"desde": "2027-10-29", "hasta": "2027-10-31", "ahora": "2027-10-31T12:00:00"}
+        assert [j["hora_repetida"] for j in jornadas(bar, **rango)] == [False, True]
+        assert [(j["hora_repetida"], j["minutos"]) for j in jornadas(bar, persona=MARTA, **rango)] == [(False, 510)]
+        hoja = turnos.registro_csv(bar, [DIEGO], *rango.values()).decode("utf-8-sig")
+        assert hoja.count("se atrasó el reloj") == 1
+        assert not turnos._hora_repetida("2027-03-28T02:30:00")  # en marzo esa hora no existe, no se repite
+    finally:
+        monkeypatch.undo()
+        time.tzset()

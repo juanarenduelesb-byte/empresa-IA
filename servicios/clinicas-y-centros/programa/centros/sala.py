@@ -221,7 +221,7 @@ def _ocupadas(conn: sqlite3.Connection, fecha: str, hora: str, estancia: int, me
         b = _min(f["hora"])
         fin = b + f["estancia_min"]
         if f["estado"] == "sentada" and fecha == ahora[:10]:
-            fin = max(fin, _min(ahora[11:16]) + 1)
+            b, fin = min(b, _min(ahora[11:16])), max(fin, _min(ahora[11:16]) + 1)  # también quien se sentó pronto
         if f["id"] != menos and a < fin and b < a + estancia:
             salida[f["mesa_id"]] = f["hora"]
     return salida
@@ -292,6 +292,16 @@ def _sienta(conn: sqlite3.Connection, r: dict, mesas: list[int], menos: int | No
         raise DatoNoValido("Esas mesas no se pueden juntar. Se dice en «El local» cuáles sí.")
 
 
+def _nadie_sentado(conn: sqlite3.Connection, fecha: str, mesas: list[int], menos: int | None) -> None:
+    """Dos grupos sentados en la misma mesa, no: el plano enseñaría las alergias de uno para los dos."""
+    for f in conn.execute("SELECT m.mesa_id, t.nombre, r.hora FROM sala_reserva_mesa m JOIN sala_reserva r ON r.id ="
+                          " m.reserva_id JOIN sala_mesa t ON t.id = m.mesa_id WHERE r.fecha = ? AND r.estado ="
+                          " 'sentada' AND r.id IS NOT ?", (fecha, menos)):
+        if f["mesa_id"] in mesas:
+            raise Conflicto(f"En la mesa {f['nombre']} siguen sentados los de las {f['hora']}. Si ya se han ido, dilo"
+                            " en su reserva; si no, dales otra mesa.")
+
+
 def guardar(conn: sqlite3.Connection, quien: int, ahora: str, datos: dict, reserva_id: int | None = None) -> dict:
     """Apunta una reserva o la cambia. Si no cabe, no la rechaza sola: lo dice y puede ir a la lista de espera."""
     fecha, hora = _dia(datos["fecha"]).isoformat(), datos["hora"]
@@ -335,6 +345,8 @@ def guardar(conn: sqlite3.Connection, quien: int, ahora: str, datos: dict, reser
         if mesas and espera:
             raise DatoNoValido("En la lista de espera no se dan mesas.")
         _sienta(conn, {"fecha": fecha, "hora": hora, "estancia_min": s["estancia_min"]}, mesas, reserva_id, ahora)
+        if antes["estado"] == "sentada" if antes is not None else datos.get("sentar"):
+            _nadie_sentado(conn, fecha, mesas, reserva_id)
         misma = antes is not None and senal and antes["senal_cent"] == senal
         senal_en = antes["senal_en"] if misma else None
         v = (fecha, datos["servicio_id"], hora, datos["personas"], nombre, telefono, nota, datos.get("zona_id"), menu,
@@ -390,11 +402,15 @@ def mover(conn: sqlite3.Connection, quien: int, ahora: str, reserva_id: int, est
             raise Conflicto(f"No se puede: ahora está en «{NOMBRE_PASO[r['estado']].lower()}».")
         if estado in ("sentada", "no_vino") and r["fecha"] > ahora[:10]:
             raise DatoNoValido("Ese día todavía no ha llegado.")
+        if estado == "sentada":
+            suyas = [f[0] for f in conn.execute("SELECT mesa_id FROM sala_reserva_mesa WHERE reserva_id = ?",
+                                                (reserva_id,))]
+            _nadie_sentado(conn, r["fecha"], suyas, reserva_id)
         if estado in VIVAS and r["estado"] not in VIVAS:  # vuelve: puede que sus mesas ya sean de otros
             s = _fila(conn, "sala_servicio", r["servicio_id"], "Ese servicio")
             suyas = [f[0] for f in conn.execute("SELECT mesa_id FROM sala_reserva_mesa WHERE reserva_id = ?",
                                                 (reserva_id,))]
-            ocupadas = _ocupadas(conn, r["fecha"], r["hora"], s["estancia_min"], reserva_id)
+            ocupadas = _ocupadas(conn, r["fecha"], r["hora"], s["estancia_min"], reserva_id, ahora)
             usables = {m["id"] for m in local(conn)["mesas"]}
             if any(m in ocupadas or m not in usables for m in suyas):
                 conn.execute("DELETE FROM sala_reserva_mesa WHERE reserva_id = ?", (reserva_id,))

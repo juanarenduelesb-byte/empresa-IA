@@ -72,7 +72,7 @@ tags:
 - [[docs/informes/2026-12-22|Informe de la mañana · 22/12/2026]]
 - [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
-- [[docs/informes/2026-12-20|Informe de la mañana · 20/12/2026]]
+- [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
 - … y 30 más
 
 ## Decisiones

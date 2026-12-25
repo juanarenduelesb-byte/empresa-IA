@@ -23,7 +23,7 @@ Estados: ✔ hecho con prueba · ◐ a medias (casi siempre por algo de fuera: V
 | Oficios | Alojamientos | Apartamentos turísticos y casas rurales: reservas, parte de viajeros, calendarios, limpiezas | 11 de 21 (+9 a medias) | 790 € |
 | Oficios | Taller | Talleres mecánicos: órdenes, presupuesto legal, averías ocultas, garantía, recambios, mecánico | 14 de 21 (+6 a medias) | 1.490 € |
 | Empresas y autónomos | Gestión | Autónomos y pymes: facturas, gastos e impuestos (303, 130, 111) | 9 de 16 (+5 a medias) | 650 € |
-| Empresas y autónomos | Facturas | Facturas de proveedor leídas con IA | 2 de 4 (+2 a medias) | 450 € |
+| Empresas y autónomos | Facturas | Facturas de proveedor: las electrónicas se leen solas; PDF y fotos, a mano | 4 de 6 (+2 a medias) | 450 € |
 | Empresas y autónomos | Presupuestos | Presupuestos con IA a partir de la descripción | 13 de 16 (+2 a medias) | 350 € |
 | Complementos con IA | Recepcionista | Contesta por escrito y con reglas: da, cambia y anula citas, dice cómo va el coche y deja recados; falta la voz y conectar un canal | 0 de 5 (+5 a medias) | 690 € |
 | Complementos con IA | Lectura IA | Complemento de Gestión: rellena gastos desde el PDF | 2 de 4 (+1 a medias) | 190 € |
@@ -263,6 +263,8 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 - ✔ Comprueba que los importes cuadran con el total del papel; si no, no se apunta
 - ◐ Todo para la gestoría en un ZIP (libros, facturas y justificantes); no lo sube a un programa contable
 - ✔ Carpeta vigilada: lo que se guarda ahí aparece en la bandeja
+- ✔ Lee sola la factura electrónica (Facturae y UBL), sin IA; la apunta una persona
+- ✔ Programa suelto, sin presupuestos ni agenda (sin activar)
 
 **Presupuestos** · competidor: 350 €
 

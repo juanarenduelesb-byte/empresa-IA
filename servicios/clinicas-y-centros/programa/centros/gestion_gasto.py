@@ -138,8 +138,10 @@ def apuntar(conn: sqlite3.Connection, persona_id: int, proveedor: str, fecha: st
             nif: str | None = None, numero: str | None = None, fecha_operacion: str | None = None,
             concepto: str | None = None, retencion_bp: int = 0, vencimiento: str | None = None,
             adjunto_base64: str | None = None, carpeta: Path | None = None, es_otra: bool = False,
-            corrige_id: int | None = None, momento: datetime | None = None) -> int:
-    """Apunta un gasto (o la corrección de otro) y devuelve su id. Todo o nada."""
+            corrige_id: int | None = None, momento: datetime | None = None,
+            adjunto_guardado: tuple[str, str] | None = None) -> int:
+    """Apunta un gasto (o la corrección de otro) y devuelve su id. Todo o nada. `adjunto_guardado` (huella y tipo): el
+    documento de la bandeja de facturas, que ya está en la carpeta."""
     momento = momento or datetime.now()
     hoy, ahora = momento.date(), momento.isoformat(timespec="seconds")
     nombre = _texto(proveedor, "el proveedor", 120, 2)
@@ -187,7 +189,8 @@ def apuntar(conn: sqlite3.Connection, persona_id: int, proveedor: str, fecha: st
                                + (f", factura {repetido['numero']}" if repetido["numero"] else "")
                                + f", del {_dia(repetido['fecha'])}, {_eur(repetido['total_cent'])}. Si es otra factura,"
                                " marca «Es otra factura».")
-        adjunto = _guardar_adjunto(carpeta, adjunto_base64)[:2] if adjunto_base64 else (None, None)
+        adjunto = _guardar_adjunto(carpeta, adjunto_base64)[:2] if adjunto_base64 else (
+            adjunto_guardado or (None, None))
         if viejo is not None:
             if adjunto[0] is None:  # la corrección conserva el justificante
                 adjunto = (viejo["adjunto_sha256"], viejo["adjunto_mime"])
@@ -301,5 +304,6 @@ def justificante(conn: sqlite3.Connection, carpeta: Path | None, gasto_id: int) 
     g = _gasto(conn, gasto_id)
     if not g["adjunto_sha256"] or carpeta is None:
         raise NoEncontrado("Ese gasto no tiene justificante.")
-    ext = {"application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}[g["adjunto_mime"]]
+    ext = {"application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp",
+           "application/xml": "xml"}[g["adjunto_mime"]]
     return f"{g['recepcion']}.{ext}", g["adjunto_mime"], archivos.leer_huella(carpeta, g["adjunto_sha256"])

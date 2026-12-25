@@ -609,3 +609,4 @@ POST /api/recepcionista/conversaciones/{conversacion_id}/mensajes;recepcionista;
 POST /api/recepcionista/recados/{recado_id}/atender;recepcionista;gestion
 GET /api/recepcionista/ajustes;recepcionista;direccion
 PUT /api/recepcionista/ajustes;recepcionista;direccion
+PUT /api/mi-negocio;facturas;gestion

@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 3
-miembros: 99
+miembros: 103
 cohesion: 0.05
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 3 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
 
-99 nodos agrupados por el algoritmo de Louvain. Cohesión 0.05.
+103 nodos agrupados por el algoritmo de Louvain. Cohesión 0.05.
 
 ## Documentos
 
@@ -26,21 +26,24 @@ tags:
 - [[docs/35-fase1-mejoras|Fase 1 · Mejoras y examen a ciegas de los puestos]]
 - [[docs/25-portal-interno|Portal interno: auditoría de la oficina y distribución propuesta (F1)]]
 - [[docs/33-fase1-tareas|Fase 1 del mandato de agentes · Lista de trabajo]]
-- [[processes/versiones-instrucciones/README|Versiones de las instrucciones de los agentes (S4b)]]
 - [[docs/19-obsidian|Obsidian: el cerebro abierto en tu equipo]]
+- [[processes/versiones-instrucciones/README|Versiones de las instrucciones de los agentes (S4b)]]
 - [[negocio/README|Negocio: finanzas y comercial]]
 - [[processes/ceo-control-a/README|Banco del Control A: 25 encargos para el CEO limitado (C2)]]
 - [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
 - [[integrations/README|Integraciones]]
 - [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
+- [[servicios/empresas-y-autonomos/facturas/README|Facturas]]
 - [[Inicio|Inicio · cerebro de Varios]]
 - [[governance/README|Gobierno, seguridad y legal]]
 - [[negocio/comercial/mercado/README|Mercado]]
 - [[negocio/comercial/README|Comercial]]
+- [[servicios/empresas-y-autonomos/facturas/normativa|Lo leído para la factura electrónica]]
 - [[docs/18-flujo-de-calidad-y-aprendizaje|18 · Flujo de calidad y aprendizaje continuo en la oficina]]
 - [[integrations/contracts/README|Contratos de datos]]
 - [[integrations/connectors/README|Conectores]]
 - [[integrations/tests/README|Pruebas de integración]]
+- [[knowledge/README|Conocimiento]]
 - [[docs/41-oficina-al-dia|41 · La oficina, siempre al día]]
 - [[negocio/_texto/README|Texto generado]]
 - [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
@@ -68,6 +71,7 @@ tags:
 - [[knowledge/grafo/decisiones/D-048|D-048 · Mejoras de la fase 1 y examen a ciegas de los puestos]]
 - [[knowledge/grafo/decisiones/D-021|D-021 · El cerebro se abre en Obsidian: el repositorio es el vault]]
 - [[knowledge/grafo/decisiones/D-003|D-003 · Obsidian como interfaz humana]]
+- [[knowledge/grafo/decisiones/D-066|D-066 · Facturas de proveedores, como módulo de Gestión y con el lector apagado]]
 - [[knowledge/grafo/decisiones/D-002|D-002 · Modelo matricial]]
 - [[knowledge/grafo/decisiones/D-015|D-015 · Entregables en archivos reales, memoria y Google Drive en la oficina de agentes]]
 - [[knowledge/grafo/decisiones/D-034|D-034 · La vista 3D de la oficina pasa a ser un edificio, con modelos CC0 en assets/]]
@@ -75,6 +79,7 @@ tags:
 - [[knowledge/grafo/decisiones/D-010|D-010 · Diagramas como código]]
 - [[knowledge/grafo/decisiones/D-032|D-032 · La cartera de pólizas del cliente se guarda en su propia tabla]]
 - [[knowledge/grafo/decisiones/D-055|D-055 · Los siete puestos en reserva se completan y se activan]]
+- [[knowledge/grafo/decisiones/D-067|D-067 · La factura electrónica se lee con código propio, y Facturas se puede tener suelto]]
 - [[knowledge/grafo/decisiones/D-001|D-001 · Arquitectura orientada a procesos]]
 - [[knowledge/grafo/decisiones/D-018|D-018 · El cerebro pasa a ser un grafo de conocimiento con relaciones explicadas]]
 - [[knowledge/grafo/decisiones/D-020|D-020 · Seis puestos nuevos en la oficina: CFO, contabilidad, éxito de cliente, plataforma, diseño y cumplimiento]]
@@ -86,7 +91,6 @@ tags:
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/PG-RLS-DOC|PG-RLS-DOC · PostgreSQL 16: Row Security Policies (5.8)]]
 - [[knowledge/grafo/fuentes/PG-PRIV-DOC|PG-PRIV-DOC · PostgreSQL 16: Privileges (5.7)]]
 - [[knowledge/grafo/fuentes/LANGFUSE-VERSIONES|LANGFUSE-VERSIONES · Langfuse: Prompt Version Control]]
 - [[knowledge/grafo/fuentes/RFC-7636-PKCE|RFC-7636-PKCE · RFC 7636: Proof Key for Code Exchange by OAuth Public Clients]]

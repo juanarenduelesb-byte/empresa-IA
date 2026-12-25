@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 113
+miembros: 112
 cohesion: 0.13
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-113 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
+112 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
 
 ## Documentos
 
@@ -27,8 +27,8 @@ tags:
 - [[docs/informes/2026-12-08|Informe de la mañana · 08/12/2026]]
 - [[servicios/oficios/alojamientos/README|Alojamientos]]
 - [[servicios/clinicas-y-centros/CIERRE|Cierre de Clínicas y centros]]
-- [[docs/informes/2026-12-10|Informe de la mañana · 10/12/2026]]
 - [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
+- [[docs/informes/2026-12-10|Informe de la mañana · 10/12/2026]]
 - [[docs/informes/2026-12-16|Informe de la mañana · 16/12/2026]]
 - [[servicios/oficios/alojamientos/AUDITORIA|Auditoría de Alojamientos (A10, 19/12/2026)]]
 - [[servicios/oficios/taller/GUIA|Guía rápida: Taller]]
@@ -50,16 +50,16 @@ tags:
 - [[servicios/oficios/reformas/README|Reformas]]
 - [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
 - [[servicios/README|Servicios: programas por sector]]
+- [[docs/informes/2026-12-15|Informe de la mañana · 15/12/2026]]
 - [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
 - [[servicios/oficios/reformas/normativa|Normativa de Reformas: IVA de las obras en vivienda y contenido de la factura]]
 - [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
 - [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
-- [[docs/informes/2026-12-15|Informe de la mañana · 15/12/2026]]
 - [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
 - [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
-- [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
 - [[docs/informes/2026-12-19|Informe de la mañana · 19/12/2026]]
+- [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
 - [[docs/38-diagnostico-empresa|Diagnóstico de Esclusa a 18/12/2026]]
 - [[servicios/oficios/concesionario/normativa|Normativa del Concesionario: IVA de los coches usados, factura, libro y garantía]]
 - [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículos 9, 14, 15 y 16]]
@@ -73,7 +73,7 @@ tags:
 - [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
-- … y 31 más
+- … y 30 más
 
 ## Decisiones
 
@@ -93,10 +93,10 @@ tags:
 - [[knowledge/grafo/decisiones/D-039|D-039 · Carpeta negocio/ para los modelos financieros y el trabajo comercial, convertidos a texto para el cerebro]]
 - [[knowledge/grafo/decisiones/D-062|D-062 · Gestión para autónomos, como perfil propio sobre la facturación común]]
 - [[knowledge/grafo/decisiones/D-058|D-058 · Cómo se ejecuta y se guarda el proceso del siniestro]]
-- [[knowledge/grafo/decisiones/D-066|D-066 · Facturas de proveedores, como módulo de Gestión y con el lector apagado]]
 - [[knowledge/grafo/decisiones/D-061|D-061 · La oficina enseña también lo que se hace en los chats y en las tareas programadas]]
 
 ## Fuentes
 
+- [[knowledge/grafo/fuentes/PG-RLS-DOC|PG-RLS-DOC · PostgreSQL 16: Row Security Policies (5.8)]]
 - [[knowledge/grafo/fuentes/LANGFUSE-CLOUD|LANGFUSE-CLOUD · Langfuse Cloud: planes y precios]]
 - [[knowledge/grafo/fuentes/BRANDUR-IDEMPOTENCIA|BRANDUR-IDEMPOTENCIA · Implementing Stripe-like Idempotency Keys in Postgres]]

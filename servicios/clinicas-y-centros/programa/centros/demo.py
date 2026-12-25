@@ -179,6 +179,10 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
 
             gestion_demo.completar(conn, ahora or datetime.now(), carpeta_archivos)
         return r
+    if sector == "facturas":  # E3: sin citas ni caja; su demo son tres meses de gastos y la bandeja
+        from . import facturas_demo
+
+        return facturas_demo.crear(conn, ahora or datetime.now(), carpeta_archivos)
     if sector == "hosteleria":  # HP3: sin citas ni caja; su demo son la carta y un mes de cocina
         from . import hosteleria_demo
 

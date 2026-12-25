@@ -423,13 +423,16 @@ def libro_gastos(conn: sqlite3.Connection, desde: str, hasta: str) -> str:
     return _csv(GASTOS, filas)
 
 
-def para_la_gestoria(conn: sqlite3.Connection, carpeta: Path | None, desde: str, hasta: str) -> bytes:
+def para_la_gestoria(conn: sqlite3.Connection, carpeta: Path | None, desde: str, hasta: str,
+                     con_ingresos: bool = True) -> bytes:
     """Todo lo del periodo en un ZIP (E3, FA3): los dos libros, las facturas hechas en PDF y el justificante de cada
-    gasto con su número de recepción. Lo que falte o no se pueda leer se dice en un aviso dentro del propio ZIP."""
+    gasto con su número de recepción. Lo que falte o no se pueda leer se dice en un aviso dentro del propio ZIP.
+    `con_ingresos`: no, en el programa suelto de Facturas, que no emite ninguna."""
     d, h = _periodo(desde, hasta)
     avisos, salida = [], io.BytesIO()
     with zipfile.ZipFile(salida, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr(f"libro-ingresos-{d}-{h}.csv", "\ufeff" + libro_ingresos(conn, d, h))
+        if con_ingresos:
+            z.writestr(f"libro-ingresos-{d}-{h}.csv", "\ufeff" + libro_ingresos(conn, d, h))
         z.writestr(f"libro-gastos-{d}-{h}.csv", "\ufeff" + libro_gastos(conn, d, h))
         for f in conn.execute("SELECT f.id, f.codigo FROM gestion_factura g JOIN factura f ON f.id = g.factura_id"
                               " WHERE f.fecha BETWEEN ? AND ? ORDER BY f.id", (d, h)).fetchall():

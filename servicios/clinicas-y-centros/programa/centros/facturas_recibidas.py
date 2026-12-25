@@ -10,8 +10,8 @@ D-066, propuesta): una bandeja donde entran los documentos y una persona los rev
 - **El lector está apagado.** `crear_app` admite uno y nadie se lo pasa: elegir proveedor, coste y contrato de encargado
   y sacar el documento del ordenador es otra decisión. Lo que lea rellena el formulario y nada más; si no tiene la forma
   pedida, se tira entero, y lo que no cuadra se dice. En la demo hay una lectura escrita a mano, y la pantalla lo dice.
-- **No lee factura electrónica** (Facturae ni UBL): su especificación no se ha podido leer y no se inventa. Un XML no
-  entra, y se dice.
+- **La factura electrónica sí se lee sola**, sin IA (`factura_electronica.py`): Facturae y UBL. Rellena el formulario al
+  entrar, avisa si no va a nombre del negocio y la apunta una persona, como las demás. Otro XML no entra, y se dice.
 """
 
 from __future__ import annotations
@@ -22,19 +22,20 @@ import json
 import sqlite3
 import time
 from collections.abc import Callable
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from . import archivos, gestion_gasto
+from . import archivos, factura_electronica, gestion_cuentas, gestion_gasto
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 from .gastos import MAX_ADJUNTO, _guardar_adjunto
 from .presupuesto_obra import _eur, _redondea, _texto
 
 CARPETA = "facturas-por-revisar"
+XML = "application/xml"  # la factura electrónica: solo entra si se ha podido leer
 REPOSO = 10  # segundos sin cambiar para dar por copiado un archivo
 MAX_DE_GOLPE = 200  # documentos nuevos que se traen cada vez que se mira la carpeta
 # Un lector recibe el documento y su tipo, y devuelve un diccionario con la forma de `Lectura`.
@@ -62,20 +63,36 @@ class Lectura(BaseModel):
     iva: list[IvaLeido] = Field(default=[], max_length=4)
     retencion: Decimal | None = Field(default=None, ge=0, le=50, decimal_places=2, allow_inf_nan=False)
     total: Decimal | None = _Euros
+    fecha_operacion: date | None = None
+    concepto: str | None = Field(default=None, max_length=200)
 
 
 def _entrar(conn: sqlite3.Connection, carpeta: Path | None, contenido: bytes, nombre: str, origen: str,
             persona_id: int | None, momento: datetime) -> int | None:
     """Guarda el documento y lo pone en la bandeja. None si ya estaba."""
-    sha, mime, tamano = _guardar_adjunto(carpeta, base64.b64encode(contenido).decode("ascii"))
+    electronica = None
+    if factura_electronica.es_xml(contenido):
+        if carpeta is None:
+            raise DatoNoValido("Este programa no tiene carpeta de archivos configurada: no se puede adjuntar.")
+        if len(contenido) > MAX_ADJUNTO:
+            raise DatoNoValido(f"El documento pasa de {MAX_ADJUNTO // (1024 * 1024)} MB.")
+        electronica = factura_electronica.leer(contenido)
+        sha, mime, tamano = _sha(contenido), XML, len(contenido)
+    else:
+        sha, mime, tamano = _guardar_adjunto(carpeta, base64.b64encode(contenido).decode("ascii"))
     archivos.escribir(Path(carpeta), contenido)  # si el del disco estaba dañado, volver a traerlo lo arregla
     if conn.execute("SELECT 1 FROM factura_recibida WHERE sha256 = ?", (sha,)).fetchone():
         return None
     limpio = "".join(c for c in " ".join(nombre.split()) if c.isprintable())[-200:] or "Documento"
-    return conn.execute(
+    fid = conn.execute(
         "INSERT INTO factura_recibida (nombre, sha256, mime, tamano, origen, llegada, persona_id)"
         " VALUES (?, ?, ?, ?, ?, ?, ?)",
         (limpio, sha, mime, tamano, origen, momento.isoformat(timespec="seconds"), persona_id)).lastrowid
+    if electronica:
+        guardar_lectura(conn, fid, Lectura.model_validate(electronica.datos),
+                        f"el propio archivo ({electronica.formato})", momento.date(), electronica.avisos,
+                        electronica.papel["cliente"])
+    return fid
 
 
 def subir(conn: sqlite3.Connection, carpeta: Path | None, contenido_base64: str, nombre: str, persona_id: int,
@@ -84,8 +101,6 @@ def subir(conn: sqlite3.Connection, carpeta: Path | None, contenido_base64: str,
         contenido = base64.b64decode(contenido_base64, validate=True)
     except ValueError:
         raise DatoNoValido("El documento no llega bien.") from None
-    if contenido.lstrip(b"\xef\xbb\xbf \r\n\t")[:1] == b"<":
-        raise DatoNoValido("Es una factura electrónica (XML) y el programa todavía no las lee: sube también su PDF.")
     with transaccion(conn):
         rid = _entrar(conn, carpeta, contenido, nombre, "subida", persona_id, momento or datetime.now())
     if rid is None:
@@ -139,11 +154,19 @@ def mirar_carpeta(conn: sqlite3.Connection, carpeta: Path | None, momento: datet
         except OSError:
             sin_leer.append(ruta.name)
             continue
-        if archivos.tipo_mime(contenido) is None:
+        if _sha(contenido) in conocidas:
+            continue
+        electronica = factura_electronica.es_xml(contenido)
+        if archivos.tipo_mime(contenido) is None and not electronica:
             sin_leer.append(ruta.name)
-        elif _sha(contenido) not in conocidas:
+            continue
+        try:
             with transaccion(conn):
                 nuevas += _entrar(conn, carpeta, contenido, ruta.name, "carpeta", None, momento) is not None
+        except DatoNoValido as e:  # un XML que no es una factura de las que se leen: se dice por qué
+            if not electronica:
+                raise
+            sin_leer.append(f"{ruta.name} ({str(e).rstrip('.')})")
     # Un nombre que no es texto válido no se puede mandar a la pantalla tal cual.
     legibles = [x.encode("utf-8", "replace").decode("utf-8") for x in sin_leer[:20]]
     return {"nuevas": nuevas, "sin_leer": legibles, "aviso": aviso}
@@ -180,13 +203,20 @@ def ordenar(lectura: Lectura, hoy: date | None = None) -> dict:
         dudas.append("El mismo IVA sale dos veces: suma sus bases en una línea.")
     if lectura.fecha and hoy and lectura.fecha > hoy:
         dudas.append("La fecha leída todavía no ha llegado.")
+    if lectura.fecha and hoy and lectura.fecha.year < hoy.year - 6:
+        dudas.append("La factura es de hace más de seis años: así no se puede apuntar.")
+    if lectura.fecha and lectura.vencimiento and not 0 <= (lectura.vencimiento - lectura.fecha).days <= 366:
+        dudas.append("El vencimiento es anterior a la factura o de más de un año después: corrígelo.")
+    if (dia := lectura.fecha_operacion) and hoy and not (dia <= hoy and dia.year >= hoy.year - 6):
+        dudas.append("El día del servicio o la compra todavía no ha llegado o es de hace más de seis años: corrígelo.")
     total = _cent(lectura.total)
     if lineas and total is not None and (no := no_cuadra(lineas, retencion, total)):
         dudas.append(no)
     return {"proveedor": lectura.proveedor, "nif": lectura.nif, "numero": lectura.numero,
             "fecha": lectura.fecha and lectura.fecha.isoformat(),
             "vencimiento": lectura.vencimiento and lectura.vencimiento.isoformat(), "lineas": lineas,
-            "retencion_bp": retencion, "total_cent": total, "dudas": dudas}
+            "retencion_bp": retencion, "total_cent": total, "concepto": lectura.concepto,
+            "fecha_operacion": lectura.fecha_operacion and lectura.fecha_operacion.isoformat(), "dudas": dudas}
 
 
 def leer(conn: sqlite3.Connection, carpeta: Path | None, factura_id: int, lector: Lector | None, nombre: str,
@@ -204,8 +234,12 @@ def leer(conn: sqlite3.Connection, carpeta: Path | None, factura_id: int, lector
 
 
 def guardar_lectura(conn: sqlite3.Connection, factura_id: int, lectura: Lectura, nombre: str,
-                    hoy: date | None = None) -> dict:
+                    hoy: date | None = None, avisos: list[str] | None = None, cliente: dict | None = None) -> dict:
+    """`avisos` y `cliente` los trae la factura electrónica: lo que hay que mirar y a nombre de quién va."""
     datos = ordenar(lectura, hoy or date.today())
+    datos["dudas"] += avisos or []
+    if cliente:
+        datos["cliente"] = cliente
     conn.execute("UPDATE factura_recibida SET lectura = ?, lectura_de = ? WHERE id = ? AND estado = 'pendiente'",
                  (json.dumps(datos, ensure_ascii=False, sort_keys=True), nombre, factura_id))
     return datos
@@ -214,13 +248,17 @@ def guardar_lectura(conn: sqlite3.Connection, factura_id: int, lectura: Lectura,
 # --- Revisar y apuntar ---------------------------------------------------------------------------------------------
 
 def no_cuadra(lineas: list[dict], retencion_bp: int, total_cent: int) -> str | None:
-    """Bases más cuotas tienen que dar el total que pone el papel. Hay quien imprime el total ya sin la retención."""
+    """Bases más cuotas tienen que dar el total que pone el papel. Hay quien imprime el total ya sin la retención; ahí
+    se admite un céntimo, porque base, cuota y retención se redondean por separado y el proveedor quizá solo al final"""
     base = sum(x["base_cent"] for x in lineas)
     suma = base + sum(x["cuota_cent"] for x in lineas)
-    if total_cent in (suma, suma - _redondea(base * retencion_bp, 10000)):
+    neto = suma - _redondea(base * retencion_bp, 10000)
+    if total_cent == suma or (retencion_bp and abs(total_cent - neto) <= 1):
         return None
-    return (f"No cuadra: las bases y el IVA suman {_eur(suma)} y la factura pone {_eur(total_cent)}. Hay"
-            f" {_eur(abs(suma - total_cent))} de diferencia.")
+    sin = retencion_bp and abs(total_cent - neto) < abs(total_cent - suma)  # se dice contra el más parecido
+    esperado = neto if sin else suma
+    return (f"No cuadra: las bases y el IVA{', menos la retención,' if sin else ''} suman {_eur(esperado)} y la factura"
+            f" pone {_eur(total_cent)}. Hay {_eur(abs(esperado - total_cent))} de diferencia.")
 
 
 def _fila(conn: sqlite3.Connection, factura_id: int) -> sqlite3.Row:
@@ -248,9 +286,9 @@ def apuntar(conn: sqlite3.Connection, carpeta: Path | None, factura_id: int, per
         iva = [{"tipo_bp": t, "base_cent": b, "cuota_cent": c} for t, b, c in gestion_gasto._desglose(datos["lineas"])]
         if no := no_cuadra(iva, datos.get("retencion_bp") or 0, total_cent):
             raise DatoNoValido(no)
-        documento = archivos.leer_huella(Path(carpeta), r["sha256"])
+        archivos.leer_huella(Path(carpeta), r["sha256"])  # que siga en la carpeta y sin tocar
         gid = gestion_gasto.apuntar(conn, persona_id, carpeta=carpeta, momento=momento,
-                                    adjunto_base64=base64.b64encode(documento).decode("ascii"), **datos)
+                                    adjunto_guardado=(r["sha256"], r["mime"]), **datos)
         conn.execute("UPDATE factura_recibida SET estado = 'apuntada', gasto_id = ?, decidida_en = ?, decidida_por = ?"
                      " WHERE id = ?", (gid, momento.isoformat(timespec="seconds"), persona_id, factura_id))
     return gid
@@ -284,10 +322,54 @@ def _gasto_vigente(conn: sqlite3.Connection, gasto_id: int | None) -> int | None
     return x[0] if x else None
 
 
+def _lectura(conn: sqlite3.Connection, guardada: str | None) -> dict | None:
+    """Lo leído y sus dudas. A nombre de quién va se mira cada vez: el NIF del negocio se puede poner después."""
+    if not guardada:
+        return None
+    lectura = json.loads(guardada)
+    if cliente := lectura.get("cliente"):
+        mio = factura_electronica.nif(conn.execute("SELECT nif FROM centro").fetchone()[0])
+        if mio and cliente["nif"] != mio:  # sin el NIF del negocio no se puede mirar: la pantalla lo pide
+            suyo = f"el NIF {cliente['nif']}" if cliente["nif"] else "ningún NIF"
+            lectura["dudas"].append(f"Va a nombre de {cliente['nombre']}, con {suyo}, y el tuyo es {mio}: mira si es"
+                                    " para ti.")
+    return lectura
+
+
 def ver(conn: sqlite3.Connection, factura_id: int) -> dict:
     r = dict(_fila(conn, factura_id))
-    r["lectura"] = json.loads(r["lectura"]) if r["lectura"] else None
+    r["lectura"] = _lectura(conn, r["lectura"])
     return r
+
+
+def papel(conn: sqlite3.Connection, carpeta: Path | None, factura_id: int) -> dict | None:
+    """Lo que dice una factura electrónica, para verla al lado del formulario. De un PDF o una foto, nada."""
+    if _fila(conn, factura_id)["mime"] != XML:
+        return None
+    return factura_electronica.leer(documento(conn, carpeta, factura_id)[1]).papel
+
+
+def mi_negocio(conn: sqlite3.Connection, nombre: str, nif: str) -> None:
+    """Nombre y NIF del negocio en el programa suelto: con el NIF se mira si cada factura electrónica va a su nombre."""
+    nombre, limpio = _texto(nombre, "el nombre", 120, 2), gestion_gasto._nif(nif)
+    if not nombre or not limpio:
+        raise DatoNoValido("Escribe el nombre y el NIF de tu negocio.")
+    conn.execute("UPDATE centro SET nombre = ?, nif = ?", (nombre, limpio))
+
+
+def hoy(conn: sqlite3.Connection, dia: date) -> dict:
+    """Para «Hoy» de quien solo lleva facturas de proveedores: lo que espera a una persona y lo que hay que pagar."""
+    pendientes = bandeja(conn)["pendientes"]
+    pagar = gestion_cuentas.por_pagar(conn, dia)
+    fin = (dia + timedelta(days=gestion_cuentas.PROXIMOS_DIAS)).isoformat()
+    desde = (dia - timedelta(days=365)).isoformat()
+    mes = gestion_gasto.lista(conn, dia.replace(day=1).isoformat(), dia.isoformat())
+    return {"tiene_nif": bool(conn.execute("SELECT nif FROM centro").fetchone()[0]),
+            "por_revisar": len(pendientes), "pendientes": pendientes[:6],
+            "con_dudas": sum(1 for x in pendientes if x["lectura"] and x["lectura"]["dudas"]),
+            "pagos": [x for x in pagar if x["vencimiento"] <= fin],
+            "sin_completar": gestion_gasto.lista(conn, desde, dia.isoformat())["totales"]["sin_completar"],
+            "mes": {"numero": mes["totales"]["numero"], "total_cent": mes["totales"]["total_cent"]}}
 
 
 def documento(conn: sqlite3.Connection, carpeta: Path | None, factura_id: int) -> tuple[str, bytes]:
@@ -300,13 +382,14 @@ def documento(conn: sqlite3.Connection, carpeta: Path | None, factura_id: int) -
 def bandeja(conn: sqlite3.Connection) -> dict:
     """Lo que espera, lo más antiguo primero, y lo último que se decidió."""
     def fila(x: sqlite3.Row) -> dict:
-        lectura = json.loads(x["lectura"]) if x["lectura"] else None
+        lectura = _lectura(conn, x["lectura"])
         return {**{k: x[k] for k in ("id", "nombre", "mime", "origen", "llegada", "estado", "motivo",
                                      "decidida_en", "lectura_de", "recepcion", "proveedor_nombre")},
                 "gasto_id": _gasto_vigente(conn, x["gasto_id"]),
                 "lectura": lectura and {k: lectura[k] for k in ("proveedor", "total_cent", "dudas")}}
     consulta = ("SELECT r.*, g.recepcion, g.proveedor_nombre FROM factura_recibida r LEFT JOIN gestion_gasto g"
                 " ON g.id = r.gasto_id WHERE r.estado ")
-    return {"pendientes": [fila(x) for x in conn.execute(consulta + "= 'pendiente' ORDER BY r.id")],
+    return {"tiene_nif": bool(conn.execute("SELECT nif FROM centro").fetchone()[0]),
+            "pendientes": [fila(x) for x in conn.execute(consulta + "= 'pendiente' ORDER BY r.id")],
             "decididas": [fila(x) for x in conn.execute(consulta + "<> 'pendiente' ORDER BY r.decidida_en DESC, r.id"
                                                                    " DESC LIMIT 30")]}

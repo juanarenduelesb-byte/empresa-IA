@@ -189,7 +189,7 @@ function filaPersona(i, roles = NOMBRE_ROL) {
       h("option", { value: "admin", selected: i === 0 }, roles.admin), h("option", { value: "profesional", selected: i > 0 }, roles.profesional),
       h("option", { value: "recepcion" }, roles.recepcion))),
     h("label", {}, "PIN (4 a 8 cifras)", h("input", { name: `pin${i}`, inputmode: "numeric", pattern: "[0-9]{4,8}", maxlength: 8, autocomplete: "off" })),
-    h("label", { class: "casilla" }, h("input", { type: "checkbox", name: `agenda${i}`, checked: i > 0 }), "Tiene agenda"),
+    h("label", { class: "casilla agenda-alta" }, h("input", { type: "checkbox", name: `agenda${i}`, checked: i > 0 }), "Tiene agenda"),
     i > 0 ? h("button", { type: "button", class: "icono", "aria-label": "Quitar esta persona", title: "Quitar", onclick: () => fila.remove() }, "×") : h("span", { class: "hueco-icono" }));
   return fila;
 }
@@ -214,6 +214,9 @@ function pintaArranque(est) {
   const pasoUno = h("h2", {}, "1. Tu centro");
   const etiquetaNombre = h("label", {}, "Nombre del centro", h("input", { name: "nombre", required: true, maxlength: 120 }));
   let salasTocadas = false;
+  const pasos = h("p", { class: "tenue" });
+  // Hostelería y Facturas no dan citas: sin horario, salas ni ejemplos que rellenar (van los de siempre, y no se usan).
+  const deCitas = [], soloCitas = (nodo) => { deCitas.push(nodo); return nodo; };
   const filaSala = (nombre) => {
     const li = h("li", {}, h("input", { value: nombre, maxlength: 60, "aria-label": "Nombre", oninput: () => { salasTocadas = true; } }),
       h("button", { type: "button", class: "icono", "aria-label": "Quitar", title: "Quitar", onclick: () => { salasTocadas = true; li.remove(); } }, "×"));
@@ -225,24 +228,27 @@ function pintaArranque(est) {
     if (!salasTocadas) listaSalas.replaceChildren(...Array.from({ length: x.salas_por_defecto }, (_, i) => filaSala(`${mayus(x.sala)} ${i + 1}`)));
     const roles = rolesDe();
     const negocio = x.familia !== "centros" ? "negocio" : "centro";  // un taller no es un «centro»
+    for (const nodo of deCitas) nodo.hidden = x.sin_citas;
+    for (const a of equipo.querySelectorAll(".agenda-alta")) a.hidden = x.sin_citas;
+    pasos.textContent = `${x.sin_citas ? "Dos" : "Cuatro"} pasos y listo. Todo se puede cambiar después en Gestión.`;
     tituloArranque.textContent = `Pon en marcha tu ${negocio}`;
     pasoUno.textContent = `1. Tu ${negocio}`;
     etiquetaNombre.firstChild.textContent = `Nombre del ${negocio}`;
     for (const op of equipo.querySelectorAll("select option")) op.textContent = roles[op.value];
-    notaEquipo.textContent = `Cada persona entra con su nombre y su PIN. Hace falta al menos una con el rol «${roles.admin}».`;
+    notaEquipo.textContent = `Cada persona entra con su nombre y su PIN. Hace falta al menos una con el rol «${roles.admin}».${sector.value === "facturas" ? ` Quien entre como «${roles.profesional}» no ve ninguna factura.` : ""}`;
   };
   sector.addEventListener("change", ponSalas);
   const form = h("form", { class: "tarjeta arranque" },
     tituloArranque,
-    h("p", { class: "tenue" }, "Cuatro pasos y listo. Todo se puede cambiar después en Gestión."),
+    pasos,
     pasoUno,
     h("div", { class: "fila" }, h("label", {}, "Sector", sector), etiquetaNombre),
-    h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "ejemplos", checked: true }), "Cargar servicios y productos de ejemplo (precios inventados que luego cambias)"),
+    soloCitas(h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "ejemplos", checked: true }), "Cargar servicios y productos de ejemplo (precios inventados que luego cambias)")),
     h("h2", {}, "2. Equipo"), notaEquipo, equipo,
-    h("button", { type: "button", class: "secundario pequeno", onclick: () => equipo.append(filaPersona(n++, rolesDe())) }, "+ Añadir persona"),
-    h("h2", {}, "3. Horario"), h("p", { class: "tenue pequeno" }, "Solo se dan citas dentro del horario. Los festivos se marcan después."), horario.nodo,
-    tituloSalas, h("p", { class: "tenue pequeno" }, "Dos citas no comparten el mismo sitio a la misma hora."), listaSalas,
-    h("button", { type: "button", class: "secundario pequeno", onclick: () => { salasTocadas = true; listaSalas.append(filaSala(`${mayus(sectores[sector.value].sala)} ${listaSalas.children.length + 1}`)); } }, "+ Añadir"),
+    h("button", { type: "button", class: "secundario pequeno", onclick: () => { equipo.append(filaPersona(n++, rolesDe())); ponSalas(); } }, "+ Añadir persona"),
+    soloCitas(h("h2", {}, "3. Horario")), soloCitas(h("p", { class: "tenue pequeno" }, "Solo se dan citas dentro del horario. Los festivos se marcan después.")), soloCitas(horario.nodo),
+    soloCitas(tituloSalas), soloCitas(h("p", { class: "tenue pequeno" }, "Dos citas no comparten el mismo sitio a la misma hora.")), soloCitas(listaSalas),
+    soloCitas(h("button", { type: "button", class: "secundario pequeno", onclick: () => { salasTocadas = true; listaSalas.append(filaSala(`${mayus(sectores[sector.value].sala)} ${listaSalas.children.length + 1}`)); } }, "+ Añadir")),
     h("div", { class: "acciones" }, h("button", { type: "submit", class: "grande" }, "Crear el centro")));
   ponSalas();
   form.addEventListener("submit", intenta(async (ev) => {
@@ -326,8 +332,9 @@ async function cargaCatalogo() {
   botonGestion.hidden = !!suyo && !suyo.length;
   botonGestion.textContent = suyo && suyo.length === 1 ? suyo[0] : "Gestión";
   // Informes, gastos e impuestos: solo dirección (la API también lo exige).
-  document.querySelector('#pestanas button[data-vista="informes"]').hidden = !esDireccion() || tieneModulo("presupuestos") || tieneModulo("carta");
-  document.querySelector('#pestanas button[data-vista="presupuestos"]').hidden = !tieneModulo("presupuestos") || !esGestion();  // B1 (D-057)
+  document.querySelector('#pestanas button[data-vista="informes"]').hidden = !esDireccion() || tieneModulo("presupuestos") || sinCitas();
+  document.querySelector('#pestanas button[data-vista="presupuestos"]').hidden = !(tieneModulo("presupuestos") || soloFacturas()) || !esGestion();  // B1 (D-057)
+  document.querySelector('#pestanas button[data-vista="presupuestos"]').textContent = soloFacturas() ? "Facturas" : "Presupuestos";
   document.querySelector('#pestanas button[data-vista="clases"]').hidden = !tieneModulo("clases");  // fit (F1)
   document.querySelector('#pestanas button[data-vista="taller"]').hidden = !tieneModulo("ordenes");  // taller (T6)
   document.querySelector('#pestanas button[data-vista="obras"]').hidden = !tieneModulo("obras");  // reformas (R1)
@@ -343,16 +350,16 @@ async function cargaCatalogo() {
   for (const v of ["clientes", "caja"]) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = v === "caja" ? sinCaja() || tieneModulo("presupuestos") : sinClientesNiCaja();
   // Hostelería: carta y cocina, en hosteleria.js; almacén, en almacen.js; turnos, en turnos.js; reservas, en sala.js. Ni citas ni clientes ni caja: eso sigue en el TPV del local.
   for (const v of ["sala", "carta", "cocina", "almacen", "turnos"]) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = !tieneModulo("carta");
-  for (const v of ["agenda", "clientes", "caja"]) if (tieneModulo("carta")) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = true;
-  if (!tieneModulo("carta")) document.querySelector('#pestanas button[data-vista="agenda"]').hidden = false;
+  for (const v of ["agenda", "clientes", "caja"]) if (sinCitas()) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = true;
+  if (!sinCitas()) document.querySelector('#pestanas button[data-vista="agenda"]').hidden = false;
   document.querySelector('#pestanas button[data-vista="recepcionista"]').hidden = !tieneModulo("recepcionista") || !esGestion();  // complemento (C1)
   preparaBuscador();
   const buscador = document.querySelector(".buscador");
-  if (buscador) buscador.hidden = sinClientesNiCaja() || tieneModulo("carta");
+  if (buscador) buscador.hidden = sinClientesNiCaja() || sinCitas();
   // R11 (F14 de la auditoría R10): los atajos de la barra, por rol. Sin clientes ni caja, solo «Hoy» y «Agenda».
   const atajos = document.querySelector(".atajos");
   if (atajos) {
-    atajos.replaceChildren(...(tieneModulo("carta") ? [h("kbd", {}, "H"), " hoy"] : sinClientesNiCaja()
+    atajos.replaceChildren(...(sinCitas() ? [h("kbd", {}, "H"), " hoy"] : sinClientesNiCaja()
       ? [h("kbd", {}, "H"), " hoy · ", h("kbd", {}, "A"), " agenda"]
       : [h("kbd", {}, "/"), " buscar · ", h("kbd", {}, "N"), " cita", ...(tieneModulo("presupuestos") ? [" · ", h("kbd", {}, "P"), " presupuesto"] : sinCaja() ? [] : [" · ", h("kbd", {}, "C"), " caja"])]));
   }
@@ -403,6 +410,7 @@ function muestra(vista) {
   }
   if (vista === "caja" && esComercial()) vista = "hoy";  // concesionario (K7, F1)
   if (tieneModulo("carta") && !["hoy", "sala", "carta", "cocina", "almacen", "turnos", "gestion"].includes(vista)) vista = "hoy";  // hostelería
+  if (soloFacturas() && !["hoy", "gestion", ...(esGestion() ? ["presupuestos"] : [])].includes(vista)) vista = "hoy";  // facturas de proveedores suelto (E3)
   if (["sala", "carta", "cocina", "almacen", "turnos"].includes(vista) && !tieneModulo("carta")) vista = "hoy";
   if (vista === "recepcionista" && (!tieneModulo("recepcionista") || !esGestion())) vista = "hoy";  // complemento (C1)
   estado.vista = vista;
@@ -1865,6 +1873,9 @@ function textoFaltanParte(n, f) {
   return `faltan los partes de ${m[1]} de los ${m[2]} viajeros (${f.inciso})${n > 1 ? ` y ${plural(n - 1, "dato más", "datos más")}` : ""}`;
 }
 function esComercial() { return !!estado.cat && tieneModulo("coches") && !esGestion(); }  // concesionario (K7, F1): ve clientes, no la caja
+// Facturas de proveedores suelto (E3): gastos y pagos, sin presupuestos. Ni ahí ni en hostelería hay citas, clientes o caja.
+function soloFacturas() { return tieneModulo("facturas") && !tieneModulo("presupuestos"); }
+function sinCitas() { return tieneModulo("carta") || soloFacturas(); }
 function sinCaja() { return sinClientesNiCaja() || esComercial(); }
 function palabraCentro() { return tieneModulo("presupuestos") ? "negocio" : tieneModulo("ordenes") ? "taller" : tieneModulo("coches") || tieneModulo("obras") ? "empresa" : tieneModulo("reservas") ? "alojamiento" : "centro"; }  // T16 (F9); reformas, R11 (F7); alojamientos, A11 (F6)
 function elCentro() { return tieneModulo("coches") || tieneModulo("obras") ? "la empresa" : `el ${palabraCentro()}`; }  // R11 (F7)
@@ -5876,7 +5887,7 @@ async function pintaGestion() {
   const dir = esDireccion();
   const sala = estado.cat.perfil.sala;
   const pestanas = [];
-  const hosteleria = tieneModulo("carta");
+  const hosteleria = sinCitas();  // también, facturas de proveedores suelto
   if (dir && hosteleria) pestanas.push(["equipo", "Equipo"]);
   else if (dir) pestanas.push(["equipo", "Equipo"], ["servicios", tieneModulo("coches") || tieneModulo("obras") || tieneModulo("presupuestos") ? "Visitas" : "Servicios"]);  // reformas: R11 (F7)
   if (tieneModulo("stock") && (dir || esGestion())) pestanas.push(["productos", dir ? "Productos y stock" : "Stock"]);
@@ -5892,7 +5903,7 @@ async function pintaGestion() {
   if (dir) pestanas.push(["importar", hosteleria ? "Exportar" : "Importar y exportar"], ["copias", "Copias de seguridad"]);
   if (!pestanas.some((p) => p[0] === estado.pestanaGestion)) estado.pestanaGestion = pestanas.length ? pestanas[0][0] : null;
   const cabecera = h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Gestión"),
-    h("p", { class: "tenue" }, dir ? hosteleria ? "Equipo, tablets y copias. Los platos están en Carta y el plan, en Cocina." : tieneModulo("presupuestos") ? "Equipo, tipos de visita, horario y copias. Las tarifas y tus datos están en Presupuestos." : `Equipo, ${tieneModulo("coches") || tieneModulo("obras") ? "visitas" : "servicios"} y precios, horario, salas y textos ${delCentro()}. Solo lo ve dirección.` : "La configuración del centro la lleva dirección. Aquí tienes lo tuyo.")));
+    h("p", { class: "tenue" }, dir ? soloFacturas() ? "Equipo, tablets y copias. El nombre y el NIF del negocio están en Facturas." : hosteleria ? "Equipo, tablets y copias. Los platos están en Carta y el plan, en Cocina." : tieneModulo("presupuestos") ? "Equipo, tipos de visita, horario y copias. Las tarifas y tus datos están en Presupuestos." : `Equipo, ${tieneModulo("coches") || tieneModulo("obras") ? "visitas" : "servicios"} y precios, horario, salas y textos ${delCentro()}. Solo lo ve dirección.` : "La configuración del centro la lleva dirección. Aquí tienes lo tuyo.")));
   if (!pestanas.length) return pinta(cabecera, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Nada que gestionar"), h("span", {}, "La configuración del centro es solo para dirección.")));
   const barra = h("div", { class: "pestanas", role: "tablist" }, pestanas.map(([clave, titulo]) =>
     h("button", { type: "button", role: "tab", class: estado.pestanaGestion === clave ? "activa" : null, "aria-selected": String(estado.pestanaGestion === clave), onclick: () => { estado.pestanaGestion = clave; pintaGestion(); } }, titulo)));
@@ -5920,7 +5931,7 @@ function filaClicable(attrs, abrir, ...celdas) {
 function vistaEquipo(g, recarga) {
   const activas = g.equipo.filter((p) => p.activa).length;
   const conCom = tieneModulo("comisiones"); // fisio, dental, psicología o nutrición no pagan comisiones: ni columnas
-  const sinAgenda = tieneModulo("carta"); // hostelería: aquí no se dan citas
+  const sinAgenda = sinCitas(); // hostelería: aquí no se dan citas
   const tabla = h("table", { class: "tabla-tickets tabla-gestion" },
     h("thead", {}, h("tr", {}, h("th", {}, "Persona"), h("th", {}, "Rol"), sinAgenda ? null : h("th", {}, "Agenda"), conCom ? [h("th", { class: "num" }, "Comisión servicios"), h("th", { class: "num" }, "Comisión producto")] : null, h("th", {}, sinAgenda ? "" : "Próximas"))),
     h("tbody", {}, g.equipo.map((p) => filaClicable({ class: p.activa ? null : "de-baja" }, () => dialogoPersona(p, g, recarga),
@@ -5951,8 +5962,8 @@ function camposPersona(p) {
       h("label", {}, "Comisión en servicios (%)", h("input", { name: "com_s", inputmode: "decimal", value: comS })),
       h("label", {}, "Comisión en producto (%)", h("input", { name: "com_p", inputmode: "decimal", value: comP })))
       : [h("input", { type: "hidden", name: "com_s", value: comS }), h("input", { type: "hidden", name: "com_p", value: comP })],
-    tieneModulo("carta") ? h("input", { type: "checkbox", hidden: true, name: "agenda" }) : interruptor("Tiene agenda (se le pueden dar citas)", p ? p.tiene_agenda : true, null, { name: "agenda" }),
-    h("p", { class: "tenue pequeno" }, `Dirección lo ve todo y gestiona el centro; recepción da citas, cobra y cierra la caja; cada profesional ve la agenda${conCom ? ", las fichas y sus comisiones" : " y las fichas"}.`),
+    sinCitas() ? h("input", { type: "checkbox", hidden: true, name: "agenda" }) : interruptor("Tiene agenda (se le pueden dar citas)", p ? p.tiene_agenda : true, null, { name: "agenda" }),
+    h("p", { class: "tenue pequeno" }, soloFacturas() ? "Dirección y Administración llevan las facturas y los pagos; el equipo y las copias, solo Dirección. Quien entre como Equipo no ve ninguna factura." : `Dirección lo ve todo y gestiona el centro; recepción da citas, cobra y cierra la caja; cada profesional ve la agenda${conCom ? ", las fichas y sus comisiones" : " y las fichas"}.`),
   ];
 }
 
@@ -6436,7 +6447,7 @@ async function vistaImportar() {
   const exportarTarjeta = h("section", { class: "tarjeta" },
     h("div", { class: "titulo-bloque" }, h("h2", {}, tieneModulo("coches") || tieneModulo("presupuestos") ? "Exportar todo" : "Exportar todo el centro"),
       h0.exportaciones.length ? h("span", { class: "tenue pequeno" }, `Última: ${fechaHora(h0.exportaciones[0].momento)} (${h0.exportaciones[0].persona})`) : null),
-    h("p", { class: "tenue" }, tieneModulo("carta") ? "Un archivo ZIP con todo: ingredientes, recetas, versiones de la carta, registros de cocina, pedidos, almacén, reservas, turnos y registro de jornada, en CSV y JSON." : `Un archivo ZIP con todo: clientes, ${tieneModulo("vehiculos") ? "vehículos, " : ""}${tieneModulo("obras") ? "obras, banco de precios, " : ""}${tieneModulo("coches") ? "coches, sus ventas, lotes, " : ""}${tieneModulo("presupuestos") ? "tarifas, presupuestos con sus versiones y firmas, citas y fichas," : "citas, ventas, bonos, servicios, productos, fichas, firmas, fotos y documentos,"} en hojas para Excel (CSV) y en JSON para otro programa. Los datos son vuestros y os los lleváis cuando queráis. Los PIN del equipo no salen.`),
+    h("p", { class: "tenue" }, soloFacturas() ? "Un archivo ZIP con todo: gastos, proveedores, pagos y las facturas de la bandeja, en CSV y JSON, con sus documentos." : tieneModulo("carta") ? "Un archivo ZIP con todo: ingredientes, recetas, versiones de la carta, registros de cocina, pedidos, almacén, reservas, turnos y registro de jornada, en CSV y JSON." : `Un archivo ZIP con todo: clientes, ${tieneModulo("vehiculos") ? "vehículos, " : ""}${tieneModulo("obras") ? "obras, banco de precios, " : ""}${tieneModulo("coches") ? "coches, sus ventas, lotes, " : ""}${tieneModulo("presupuestos") ? "tarifas, presupuestos con sus versiones y firmas, citas y fichas," : "citas, ventas, bonos, servicios, productos, fichas, firmas, fotos y documentos,"} en hojas para Excel (CSV) y en JSON para otro programa. Los datos son vuestros y os los lleváis cuando queráis. Los PIN del equipo no salen.`),
     h("div", { class: "acciones-fila" },
       h("button", { type: "button", class: "secundario", onclick: intenta(async (ev) => {
         const b = ev.currentTarget; b.disabled = true; b.textContent = "Preparando el archivo…";
@@ -6470,7 +6481,7 @@ async function vistaImportar() {
           await repinta();
         }) }, "Deshacer")))))))) : null;
 
-  if (tieneModulo("carta")) return h("div", { class: "pila" }, exportarTarjeta);  // hostelería: no hay clientes que traer
+  if (sinCitas()) return h("div", { class: "pila" }, exportarTarjeta);  // hostelería: no hay clientes que traer
   return h("div", { class: "pila" }, h("section", { class: "tarjeta" }, pasoImportar(repinta)), historial, exportarTarjeta);
 }
 
@@ -7022,6 +7033,7 @@ async function pintaHoy() {
   const r = await api("GET", "/api/hoy");
   if (tieneModulo("presupuestos")) return pintaHoyPres(r);  // B1 (D-057)
   if (r.hosteleria) return pintaHoyHosteleria(r);
+  if (soloFacturas()) return pintaHoyFacturas(r);
   const ahora = new Date(); ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset());
   const ya = ahora.toISOString().slice(0, 16);
   const estadoCita = (c) => c.estado === "hecha" ? ["Atendida", "ok"] : c.estado === "no_vino" ? ["No vino", "mal"]
@@ -7639,7 +7651,7 @@ function preparaBuscador() {
     const t = ev.target;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
     if (document.getElementById("dialogo").open) return;
-    if (tieneModulo("carta")) { if (ev.key === "h" || ev.key === "H") { ev.preventDefault(); muestra("hoy"); } return; }
+    if (sinCitas()) { if (ev.key === "h" || ev.key === "H") { ev.preventDefault(); muestra("hoy"); } return; }
     if (ev.key === "/") { ev.preventDefault(); campo.focus(); }
     else if (ev.key === "n" || ev.key === "N") { ev.preventDefault(); dialogoCita({ inicio: `${estado.vista === "agenda" ? estado.dia : hoyISO()}T10:00` }); }
     else if ((ev.key === "p" || ev.key === "P") && tieneModulo("presupuestos") && esGestion()) { ev.preventDefault(); dialogoNuevoPres(null); }  // B1

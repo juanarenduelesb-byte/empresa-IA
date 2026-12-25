@@ -553,3 +553,12 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Riesgo: sin lector ni factura electrónica ahorra poco tecleo, que es lo que promete el competidor. No debería venderse como «se leen solas».
 - Sin tecnología nueva.
 - Estado: propuesta (la aprueba un socio).
+
+## D-067 — La factura electrónica se lee con código propio, y Facturas se puede tener suelto
+- Fecha: 25/12/2026 (E3, tanda de las 16:20)
+- Decisión (propuesta): (1) Facturae 3.2, 3.2.1 y 3.2.2 y las facturas UBL 2.1 se leen con la biblioteca estándar de Python, sin IA y sin librerías nuevas. (2) Lo leído **rellena y avisa; apunta una persona**, como en D-066. (3) No se comprueba la firma ni se valida contra el esquema, y la pantalla lo dice. (4) Un XML es un archivo de fuera: se rechaza si lleva DOCTYPE, si es desmesurado o si no es una factura conocida, y se puede bajar pero nunca se abre dentro del programa. (5) Hay un perfil `facturas` (módulos `gestion` y `facturas`, sin presupuestos) para venderlo suelto, **sin activar**.
+- Motivo: el archivo ya trae los datos en su sitio, así que no hace falta IA, ni sacar documentos del ordenador, ni contrato de encargado. Quien solo quiere ordenar sus facturas no necesita presupuestos.
+- Alternativas descartadas: una librería de Facturae (otra dependencia para copiar unos veinte campos); apuntar solas las que cuadran (una que va a nombre de otro también cuadra); un programa aparte.
+- Riesgo: no se ha probado con ninguna factura de verdad. Antes de cobrarlo, veinte archivos de emisores distintos.
+- Sin tecnología nueva. Lo leído: `servicios/empresas-y-autonomos/facturas/normativa.md`.
+- Estado: propuesta (la aprueba un socio).

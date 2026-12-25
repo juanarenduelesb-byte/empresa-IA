@@ -12,7 +12,7 @@ Perfil `gestion` del programa de centros, en preparación (D-062, propuesta). Pl
 |---|---|---|---|
 | GE1 | Facturas con varios tipos de IVA, retención de IRPF y VERI*FACTU | Una factura al 21 y al 10 % lleva base, tipo y cuota de cada uno (RD 1619/2012, art. 6.2.c); la retención no cambia el total | ◐ varios IVA y retención, hechos (`test_gestion_gt1.py`); VERI*FACTU, apagado |
 | GE2 | Presupuestos con seguimiento automático y facturas periódicas que se emiten solas. **Lo que se promete:** el seguimiento de Presupuestos, y las periódicas **preparadas**, que aprueba una persona: emitir es un acto fiscal | Un presupuesto que se cobra cada mes, tres meses, seis o año; cada periodo se factura una vez y por lo aceptado; sin aprobar no hay factura | ◐ lo que se promete, hecho (E2, 25/12, `test_gestion_e2.py`, [captura](../../docs/informes/capturas/2026-12-25/e2-cuotas-1440.png)); emitirse solas, no, a propósito |
-| GE3 | Las facturas de proveedores que llegan por correo se registran solas | Es el complemento de lectura con IA | ✘ (hoy, a mano: GE8) |
+| GE3 | Las facturas de proveedores que llegan por correo se registran solas | Es el complemento de lectura con IA | ✘ (del correo se guardan en la carpeta vigilada; de ahí, las electrónicas se leen solas y las apunta una persona: FA4 y FA5) |
 | GE4 | Avisos de cobro automáticos. **Lo prometible ahora:** el aviso preparado, que manda una persona | Lista de vencidas con su mensaje; nada sale solo | ◐ lo prometible, hecho (GT3); automático, no |
 | GE5 | IVA (303), IRPF (130) y retenciones (111) calculados, y libros para la gestoría. **Lo prometible ahora:** los libros; los modelos esperan al asesor | Las columnas de la Orden HAC/773/2019, arts. 2 y 3 | ◐ los libros, hechos (GT3); los modelos, no |
 
@@ -34,14 +34,16 @@ Perfil `gestion` del programa de centros, en preparación (D-062, propuesta). Pl
 
 ## Facturas (las facturas de proveedores, leídas solas)
 
-Hoy es el módulo `facturas` de Gestión (D-066, propuesta), en preparación. **Todavía no se puede vender suelto** ni lee factura electrónica (Facturae, UBL): ver [facturas/README.md](facturas/README.md).
+Módulo `facturas` de Gestión (D-066, propuesta) y programa suelto (perfil `facturas`, D-067, propuesta), en preparación los dos. La factura electrónica se lee sola; de un PDF o una foto, los datos los copia una persona: ver [facturas/README.md](facturas/README.md) y [lo leído](facturas/normativa.md).
 
 | # | Qué tiene que hacer | Estado |
 |---|---|---|
 | FA1 | Arrastrar PDF o fotos y la IA saca proveedor, NIF, fecha, base, IVA, IRPF y total | ◐ E3 (25/12): se arrastran y una persona copia los datos con el documento al lado (los PDF se abren aparte). El lector está **apagado**: `facturas_recibidas.py` admite uno y nadie se lo pasa ([captura](../../docs/informes/capturas/2026-12-25/e3-revisar-1440.png)). Para ✔: elegir proveedor, coste y contrato, y medirlo con facturas de verdad |
 | FA2 | Comprueba que los importes cuadran | ✔ E3 (25/12): bases, cuotas y retención contra el total que pone el papel; si no cuadra, no se apunta (`test_facturas_recibidas_e3.py`) |
 | FA3 | Envío a un programa contable (el competidor lo sube a Holded con el PDF) | ◐ E3 (25/12): un ZIP con los dos libros, las facturas y los justificantes de cada periodo, que manda una persona. No sube nada a ningún programa |
-| FA4 | Carpeta vigilada: lo que se guarda ahí se lee solo | ✔ E3 (25/12): lo que se guarda en `facturas-por-revisar` aparece al abrir la bandeja; el programa no mueve ni borra nada ([captura](../../docs/informes/capturas/2026-12-25/e3-bandeja-1440.png)). Leerla sola depende de FA1 |
+| FA4 | Carpeta vigilada: lo que se guarda ahí se lee solo | ✔ E3 (25/12): lo que se guarda en `facturas-por-revisar` aparece al abrir la bandeja; el programa no mueve ni borra nada ([captura](../../docs/informes/capturas/2026-12-25/e3-bandeja-1440.png)). Las electrónicas se leen solas (FA5); el resto depende de FA1 |
+| FA5 | **Leer la factura electrónica sin IA** (añadido en E3): Facturae 3.2, 3.2.1 y 3.2.2, y UBL 2.1 | ✔ E3 (25/12): rellena proveedor, NIF, número, fechas, IVA, retención y total, enseña el archivo como una factura y avisa de lo que no sabe apuntar o de si va a nombre de otro. La apunta una persona (`test_factura_electronica_e3.py`, [captura](../../docs/informes/capturas/2026-12-25/e3-electronica-1440.png)). No comprueba la firma, y falta probarlo con facturas de verdad |
+| FA6 | **Programa suelto** (añadido en E3), para quien no quiere presupuestos ni agenda | ✔ E3 (25/12): perfil `facturas` con su «Hoy», gastos, pagos, ZIP para la gestoría y demo; lo demás, cerrado con prueba ([Hoy](../../docs/informes/capturas/2026-12-25/e3-suelto-hoy-1440.png), [móvil](../../docs/informes/capturas/2026-12-25/e3-suelto-movil.png)). Sin activar |
 
 ## Presupuestos (presupuestos profesionales en minutos)
 

@@ -313,7 +313,7 @@ async function verGastoGestion(id, r, alCambiar) {
     g.anulado_en ? h("p", { class: "alerta" }, g.motivo === "Corregido" ? "Está corregido: vale el que lo sustituye." : `Anulado: ${g.motivo}.`) : g.falta.length ? h("p", { class: "alerta suave" }, `Le falta ${g.falta.join(", ")}. Tu gestoría te lo va a pedir.`) : null,
     h("dl", { class: "cuenta-efectivo datos-gasto" }, datos.map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v)))),
     h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar"),
-      g.tiene_justificante ? h("button", { type: "button", class: "secundario", onclick: intenta(() => descargaProtegida(`/api/gastos-gestion/${g.id}/justificante`, `${nombre}.${{ "application/pdf": "pdf", "image/png": "png", "image/webp": "webp" }[g.adjunto_mime] || "jpg"}`)) }, "Descargar el justificante") : null,
+      g.tiene_justificante ? h("button", { type: "button", class: "secundario", onclick: intenta(() => descargaProtegida(`/api/gastos-gestion/${g.id}/justificante`, `${nombre}.${{ "application/pdf": "pdf", "image/png": "png", "image/webp": "webp", "application/xml": "xml" }[g.adjunto_mime] || "jpg"}`)) }, "Descargar el justificante") : null,
       g.anulado_en ? null : h("button", { type: "button", class: "secundario", onclick: () => dialogoAnularGasto(g, alCambiar) }, "Anular"),
       g.anulado_en ? null : h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoMovimientos("pagos", g.id, `Pagos de ${g.recepcion}`, alCambiar)) }, "Pagos"),
       g.anulado_en ? null : h("button", { type: "button", onclick: () => dialogoGastoGestion(g, r, alCambiar) }, "Corregir")));
@@ -340,7 +340,7 @@ function dialogoGastoGestion(g, r, alGuardar, rec) {
     for (const f of filas.children) { const b = lee(f.base), c = lee(f.cuota); if (Number.isFinite(b)) { base += b; total += b + (Number.isFinite(c) ? c : 0); } }
     let bp = 0; try { bp = leePct(retencion.value, "Retención"); } catch { /* se dice al guardar */ }
     const ret = Math.round(base * bp / 10000), papel = rec ? lee(totalPapel) : null;
-    if (rec) { const bien = Number.isFinite(papel) && [total, total - ret].includes(papel); cuadra.className = `pastilla ${bien ? "ok" : "aviso"}`; cuadra.textContent = !Number.isFinite(papel) ? "Escribe el total del papel" : bien ? "Cuadra" : `No cuadra: ${euros(Math.abs(total - papel))} de diferencia`; }
+    if (rec) { const bien = Number.isFinite(papel) && (papel === total || (ret > 0 && Math.abs(papel - (total - ret)) <= 1)), falta = Math.min(Math.abs(total - papel), ret ? Math.abs(total - ret - papel) : Infinity); cuadra.className = `pastilla ${bien ? "ok" : "aviso"}`; cuadra.textContent = !Number.isFinite(papel) ? "Escribe el total del papel" : bien ? "Cuadra" : `No cuadra: ${euros(falta)} de diferencia`; }
     cuenta.replaceChildren("Total ", h("strong", {}, euros(total)), ...(ret ? [` · a pagar ${euros(total - ret)}`] : []));
   };
   const pon = (x) => {
@@ -369,9 +369,9 @@ function dialogoGastoGestion(g, r, alGuardar, rec) {
     h("div", { class: "fila" }, h("label", {}, "Número de factura", h("input", { name: "numero", maxlength: 40, autocomplete: "off", value: g ? g.numero || "" : lee0.numero || "" })), h("label", {}, "Fecha de la factura", h("input", { type: "date", name: "fecha", required: true, max: hoyISO(), value: g ? g.fecha : rec ? lee0.fecha || "" : hoyISO() }))),
     h("div", { class: "fila" }, h("label", {}, "Categoría", cat), h("label", {}, "Vence el", h("input", { type: "date", name: "vencimiento", value: g ? g.vencimiento : lee0.vencimiento || "" }))),
     filas, h("button", { type: "button", class: "enlace", onclick: () => { const usados = [...filas.children].map((f) => Number(f.tipo.value)), libre = [2100, 1000, 400, 0].find((x) => !usados.includes(x)); if (libre === undefined) return avisa("Ya están los cuatro.", true); pon({ tipo_bp: libre, base_cent: null, cuota_cent: null }); } }, "Lleva otro tipo de IVA"),
-    h("details", { class: "bloque-plegable", open: !!((g || lee0).retencion_bp || (g && (g.concepto || g.fecha_operacion))) || null }, h("summary", {}, "Concepto, retención y día de la compra"),
-      h("label", {}, "Concepto", h("input", { name: "concepto", maxlength: 200, autocomplete: "off", value: g ? g.concepto || "" : "" })),
-      h("div", { class: "fila" }, h("label", {}, "Retención de IRPF que pone la factura (%)", retencion), h("label", {}, "Día del servicio o la compra, si es otro", h("input", { type: "date", name: "fecha_operacion", max: hoyISO(), value: g ? g.fecha_operacion || "" : "" })))),
+    h("details", { class: "bloque-plegable", open: !!((g || lee0).retencion_bp || (g || lee0).concepto || (g || lee0).fecha_operacion) || null }, h("summary", {}, "Concepto, retención y día de la compra"),
+      h("label", {}, "Concepto", h("input", { name: "concepto", maxlength: 200, autocomplete: "off", value: g ? g.concepto || "" : lee0.concepto || "" })),
+      h("div", { class: "fila" }, h("label", {}, "Retención de IRPF que pone la factura (%)", retencion), h("label", {}, "Día del servicio o la compra, si es otro", h("input", { type: "date", name: "fecha_operacion", max: hoyISO(), value: g ? g.fecha_operacion || "" : lee0.fecha_operacion || "" })))),
     rec ? h("div", { class: "fila" }, h("label", {}, "Total que pone la factura", totalPapel), h("div", { class: "cuadra" }, cuadra)) : null,
     rec ? null : r.puede_adjuntar ? h("label", {}, g && g.tiene_justificante ? "Justificante (si no eliges otro, se queda el que tenía)" : "Justificante: PDF o foto", archivo) : h("p", { class: "tenue pequeno" }, "Para guardar justificantes, el programa necesita su carpeta de archivos."),
     cuenta, error, otra,
@@ -399,7 +399,8 @@ function dialogoGastoGestion(g, r, alGuardar, rec) {
 // ---------- la bandeja de facturas de proveedores (E3) ----------
 function avisoLectura(rec) {
   if (!rec.lectura) return h("p", { class: "tenue pequeno" }, "Copia los datos del documento. Antes de apuntarla se comprueba que cuadra con su total.", rec.hay_lector ? h("button", { type: "button", class: "enlace", onclick: intenta(async () => { await api("POST", `/api/facturas-recibidas/${rec.id}/leer`); await revisaRecibida(rec.id); }) }, "Leerla") : null);
-  return h("div", { class: "alerta suave" }, h("p", {}, `Rellenado por: ${rec.lectura_de}. Compruébalo todo con el papel.`), rec.lectura.dudas.length ? h("ul", { class: "efectos" }, rec.lectura.dudas.map((x) => h("li", {}, x))) : null);
+  if (rec.electronica && !rec.lectura.dudas.length) return h("p", { class: "tenue pequeno" }, "Leída del propio archivo, sin IA. Mira que sea tuya y elige la categoría.");
+  return h("div", { class: "alerta suave" }, h("p", {}, rec.electronica ? "Leída del propio archivo, sin IA. Antes de apuntarla, mira esto:" : `Rellenado por: ${rec.lectura_de}. Compruébalo todo con el papel.`), rec.lectura.dudas.length ? h("ul", { class: "efectos" }, rec.lectura.dudas.map((x) => h("li", {}, x))) : null);
 }
 
 async function pintaRecibidas(barra) {
@@ -416,12 +417,13 @@ async function pintaRecibidas(barra) {
     await recarga();
     if (mal.length) avisa(mal.join(" · "), true); else avisa(`${plural(bien, "factura", "facturas")} en la bandeja.`);
   };
-  const elige = h("input", { type: "file", multiple: true, accept: "application/pdf,image/jpeg,image/png,image/webp", onchange: intenta(async (ev) => { await sube([...ev.target.files]); ev.target.value = ""; }) });
+  const elige = h("input", { type: "file", multiple: true, accept: "application/pdf,image/jpeg,image/png,image/webp,.xml,.xsig,text/xml,application/xml", onchange: intenta(async (ev) => { await sube([...ev.target.files]); ev.target.value = ""; }) });
   const zona = h("label", { class: "zona-soltar", ondragover: (ev) => { ev.preventDefault(); zona.classList.add("encima"); }, ondragleave: () => zona.classList.remove("encima"), ondrop: intenta(async (ev) => { ev.preventDefault(); zona.classList.remove("encima"); await sube([...ev.dataTransfer.files]); }) },
-    h("strong", {}, "Suelta aquí las facturas, o elígelas"), h("span", { class: "tenue pequeno" }, "PDF o foto, varias a la vez."), elige);
+    h("strong", {}, "Suelta aquí las facturas, o elígelas"), h("span", { class: "tenue pequeno" }, "PDF, foto o factura electrónica (XML), varias a la vez. La electrónica se rellena sola."), elige);
   const dibuja = () => cuerpo.replaceChildren(...[
     r.aviso ? h("p", { class: "alerta suave" }, r.aviso) : null,
-    r.sin_leer && r.sin_leer.length ? h("p", { class: "alerta suave" }, `De la carpeta no se ha podido traer: ${r.sin_leer.join(", ")}. Solo PDF o fotos de hasta 8 MB; las facturas electrónicas en XML, todavía no.`) : null,
+    r.tiene_nif ? null : h("p", { class: "alerta suave" }, "Falta el NIF de tu negocio: con él, el programa avisa si una factura electrónica va a nombre de otro. ", h("button", { type: "button", class: "enlace", onclick: () => { estado.subPres = "datos"; pintaPresupuestos().catch((e) => avisa(e.message, true)); } }, "Ponerlo")),
+    r.sin_leer && r.sin_leer.length ? h("p", { class: "alerta suave" }, `De la carpeta no se ha podido traer: ${r.sin_leer.join(", ")}. Entran PDF, fotos y facturas electrónicas (Facturae y UBL) de hasta 8 MB.`) : null,
     r.pendientes.length ? h("section", { class: "tarjeta" }, h("h2", {}, `Por revisar · ${r.pendientes.length}`), h("ul", { class: "lista-versiones" }, r.pendientes.map((x) => h("li", {},
       h("button", { type: "button", class: "enlace", onclick: intenta(() => revisaRecibida(x.id, recarga)) }, x.lectura && x.lectura.proveedor ? x.lectura.proveedor : x.nombre), h("span", { class: "tenue pequeno" }, [x.lectura && x.lectura.proveedor ? x.nombre : null, `${x.origen === "carpeta" ? "de la carpeta" : "subida"} el ${fechaHora(x.llegada.slice(0, 16))}`, x.lectura && x.lectura.total_cent ? euros(x.lectura.total_cent) : null].filter(Boolean).join(" · ")),
       x.lectura ? h("span", { class: `pastilla ${x.lectura.dudas.length ? "aviso" : "ok"}` }, x.lectura.dudas.length ? plural(x.lectura.dudas.length, "duda", "dudas") : "Cuadra") : null, h("button", { type: "button", class: "secundario", onclick: intenta(() => revisaRecibida(x.id, recarga)) }, "Revisar")))))
@@ -439,12 +441,33 @@ async function listaGastosDialogo() { return api("GET", `/api/gastos-gestion?des
 
 async function revisaRecibida(id, alAcabar) {
   const r = await api("GET", `/api/facturas-recibidas/${id}`);
-  const resp = await fetch(`/api/facturas-recibidas/${id}/documento`, { headers: { Authorization: "Bearer " + estado.token } });
-  if (!resp.ok) throw new Error("No se puede abrir el documento.");
-  const url = URL.createObjectURL(await resp.blob());
-  const papel = h("div", { class: "papel" }, h("p", { class: "tenue pequeno" }, r.nombre), r.mime.startsWith("image/") ? h("img", { src: url, alt: `Documento ${r.nombre}` }) : null,
+  let url = null;
+  if (!r.electronica) {  // la electrónica se enseña con lo que trae dentro: el archivo solo se baja
+    const resp = await fetch(`/api/facturas-recibidas/${id}/documento`, { headers: { Authorization: "Bearer " + estado.token } });
+    if (!resp.ok) throw new Error("No se puede abrir el documento.");
+    url = URL.createObjectURL(await resp.blob());
+  }
+  const papel = r.electronica ? papelElectronico(r) : h("div", { class: "papel" }, h("p", { class: "tenue pequeno" }, r.nombre), r.mime.startsWith("image/") ? h("img", { src: url, alt: `Documento ${r.nombre}` }) : null,
     h("button", { type: "button", class: "secundario", onclick: () => window.open(url, "_blank", "noopener") }, r.mime.startsWith("image/") ? "Ver en grande" : "Abrir el PDF al lado"));
   dialogoGastoGestion(null, r, alAcabar || (async () => { if (estado.vista === "presupuestos") await pintaPresupuestos(); }), { ...r, papel });
+}
+
+// Lo que dice una factura electrónica, puesto como una factura: es «el papel» de un archivo que nadie puede leer a ojo.
+function papelElectronico(r) {
+  const e = r.electronica, dinero = (c) => (c === null || c === undefined ? "—" : e.moneda === "EUR" ? euros(c) : `${numCampo(c)} ${e.moneda}`);
+  const parte = (t, x) => h("div", {}, h("span", { class: "tenue pequeno" }, t), h("strong", { class: "bloque" }, x.nombre), h("span", { class: "tenue pequeno" }, x.nif ? `NIF ${x.nif}` : "Sin NIF"));
+  return h("div", { class: "papel" }, h("article", { class: "papel-electronico" },
+    h("p", { class: "tenue pequeno" }, `${r.nombre} · ${e.formato}`),
+    h("div", { class: "partes-factura" }, parte("De", e.emisor), parte("Para", e.cliente)),
+    h("p", {}, h("strong", {}, `Factura ${e.numero}`), ` del ${fecha(e.fecha)}${e.vencimiento ? `, vence el ${fecha(e.vencimiento)}` : ""}`),
+    e.lineas.length ? h("table", { class: "tabla-tickets" }, h("thead", {}, h("tr", {}, h("th", {}, "Qué es"), h("th", { class: "num" }, "Cant."), h("th", { class: "num" }, "Importe"))),
+      h("tbody", {}, e.lineas.map((x) => h("tr", {}, h("td", {}, x.texto), h("td", { class: "num" }, x.cantidad || "—"), h("td", { class: "num" }, dinero(x.importe_cent)))))) : null,
+    e.mas_lineas ? h("p", { class: "tenue pequeno" }, `Y ${plural(e.mas_lineas, "línea más", "líneas más")}: están en el archivo.`) : null,
+    h("dl", { class: "cuenta-efectivo datos-gasto" }, e.ajustes.map((x) => h("div", {}, h("dt", {}, x.nombre), h("dd", {}, dinero(x.importe_cent)))), e.impuestos.map((x) => h("div", {}, h("dt", {}, [x.nombre, x.tipo, x.base_cent === null ? null : `de ${dinero(x.base_cent)}`].filter(Boolean).join(" ")), h("dd", {}, dinero(x.cuota_cent)))),
+      h("div", { class: "subtotal" }, h("dt", {}, "Total"), h("dd", {}, dinero(e.total_cent))), e.a_pagar_cent !== null && e.a_pagar_cent !== e.total_cent ? h("div", {}, h("dt", {}, "Pide pagar"), h("dd", {}, dinero(e.a_pagar_cent))) : null),
+    e.notas.length ? h("div", {}, h("strong", { class: "pequeno" }, "Lo que añade"), e.notas.map((x) => h("p", { class: "tenue pequeno" }, x))) : null,
+    h("p", { class: "tenue pequeno" }, e.firmada ? "Lleva firma electrónica. El programa no comprueba si es válida." : "No lleva firma electrónica.")),
+    h("button", { type: "button", class: "secundario", onclick: intenta(() => descargaProtegida(`/api/facturas-recibidas/${r.id}/documento`, `${r.nombre.replace(/\.(xml|xsig)$/i, "")}.xml`)) }, "Bajar el archivo"));
 }
 
 function dialogoDescartarRecibida(rec, alAcabar) {
@@ -470,7 +493,7 @@ function dialogoProveedoresGestion(r, alCambiar) {
 async function pintaCuentasGestion(barra) {
   const r = await api("GET", "/api/cuentas-gestion");
   if (estado.vista !== "presupuestos" || estado.subPres !== "cuentas") return;
-  const s = r.sumas, repinta = () => { if (estado.vista === "presupuestos" && estado.subPres === "cuentas") return pintaCuentasGestion(barra); };
+  const solo = soloFacturas(), s = r.sumas, repinta = () => { if (estado.vista === "presupuestos" && estado.subPres === "cuentas") return pintaCuentasGestion(barra); };
   const plazo = (x) => (x.vencida ? pastillaPres("rechazado", `Vencida hace ${plural(x.dias, "día", "días")}`) : x.dias === 0 ? pastillaPres("caducado", "Vence hoy") : pastillaPres("borrador", `Vence el ${fecha(x.vencimiento)}`));
   const medias = (ya) => (ya ? h("span", { class: "tenue pequeno bloque" }, `Ya van ${euros(ya)}`) : null);
   const tabla = (filas, vacio, cabeza, fila) => (filas.length ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-cuentas" }, h("thead", {}, h("tr", {}, cabeza.map((c, i) => h("th", { class: i === cabeza.length - 2 ? "num" : null }, c)))), h("tbody", {}, filas.map(fila)))) : h("p", { class: "tenue" }, vacio));
@@ -487,13 +510,13 @@ async function pintaCuentasGestion(barra) {
   const f = estado.filtroLibros || (estado.filtroLibros = {});
   const periodo = selectorPeriodo(f, async () => {});
   const baja = (libro) => intenta(async () => { const [desde, hasta] = f.periodo.split("|"); await descargaProtegida(`/api/libros-gestion/${libro}.csv?desde=${desde}&hasta=${hasta}`, `libro-${libro}-${desde}-${hasta}.csv`); avisa("Libro descargado."); });
-  const libros = h("section", { class: "tarjeta" }, h("h2", {}, "Libros para tu gestoría"), h("p", { class: "tenue" }, "Con las columnas de la Orden HAC/773/2019. El concepto del modelo y lo que es gasto en el IRPF van vacíos: los pone tu gestoría. No calcula los modelos 303, 130 ni 111."),
-    h("div", { class: "filtros-obras" }, periodo, h("button", { type: "button", class: "secundario", onclick: baja("ingresos") }, "Ingresos (CSV)"), h("button", { type: "button", class: "secundario", onclick: baja("gastos") }, "Gastos (CSV)"),
-      h("button", { type: "button", onclick: intenta(async () => { const [desde, hasta] = f.periodo.split("|"); await descargaProtegida(`/api/libros-gestion/gestoria.zip?desde=${desde}&hasta=${hasta}`, `gestoria-${desde}-${hasta}.zip`); avisa("Descargado: los libros, tus facturas y los justificantes. Mándaselo tú."); }) }, "Todo en un ZIP")));
+  const libros = h("section", { class: "tarjeta" }, h("h2", {}, solo ? "Para tu gestoría" : "Libros para tu gestoría"), h("p", { class: "tenue" }, "Con las columnas de la Orden HAC/773/2019. El concepto del modelo y lo que es gasto en el IRPF van vacíos: los pone tu gestoría. No calcula los modelos 303, 130 ni 111."),
+    h("div", { class: "filtros-obras" }, periodo, solo ? null : h("button", { type: "button", class: "secundario", onclick: baja("ingresos") }, "Ingresos (CSV)"), h("button", { type: "button", class: "secundario", onclick: baja("gastos") }, "Gastos (CSV)"),
+      h("button", { type: "button", onclick: intenta(async () => { const [desde, hasta] = f.periodo.split("|"); await descargaProtegida(`/api/libros-gestion/gestoria.zip?desde=${desde}&hasta=${hasta}`, `gestoria-${desde}-${hasta}.zip`); avisa(solo ? "Descargado: el libro de gastos y los justificantes. Mándaselo tú." : "Descargado: los libros, tus facturas y los justificantes. Mándaselo tú."); }) }, "Todo en un ZIP")));
   const kpi = (t, cifra, detalle, mal) => h("div", { class: `kpi estatico${mal ? " kpi-aviso" : ""}` }, h("span", { class: "tenue" }, t), h("strong", {}, cifra), h("span", { class: "detalle" }, detalle));
-  pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Cobros y pagos"), h("p", { class: "tenue" }, "Lo que te deben, lo que debes y los libros."))), barra,
-    h("div", { class: "kpis" }, kpi("Te deben", euros(s.cobrar_cent), plural(r.cobrar.length, "factura", "facturas")), kpi("Vencido por cobrar", euros(s.vencido_cent), s.vencido_cent ? "El aviso ya está escrito" : "Al día", s.vencido_cent > 0), kpi("Debes", euros(s.pagar_cent), plural(r.pagar.length, "gasto", "gastos")), kpi("Vencido por pagar", euros(s.pagar_vencido_cent), s.pagar_vencido_cent ? "Mira los primeros de la lista" : "Al día", s.pagar_vencido_cent > 0)),
-    devolver, cobrar, pagar, libros);
+  pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, solo ? "Pagos y gestoría" : "Cobros y pagos"), h("p", { class: "tenue" }, solo ? "Lo que debes y lo que le mandas a tu gestoría." : "Lo que te deben, lo que debes y los libros."))), barra,
+    h("div", { class: `kpis${solo ? " kpis-dos" : ""}` }, solo ? null : [kpi("Te deben", euros(s.cobrar_cent), plural(r.cobrar.length, "factura", "facturas")), kpi("Vencido por cobrar", euros(s.vencido_cent), s.vencido_cent ? "El aviso ya está escrito" : "Al día", s.vencido_cent > 0)], kpi("Debes", euros(s.pagar_cent), plural(r.pagar.length, "gasto", "gastos")), kpi("Vencido por pagar", euros(s.pagar_vencido_cent), s.pagar_vencido_cent ? "Mira los primeros de la lista" : "Al día", s.pagar_vencido_cent > 0)),
+    devolver, solo ? null : cobrar, pagar, libros);
   document.querySelector(".pestanas .activa")?.scrollIntoView({ inline: "center", block: "nearest" });  // en el móvil no cabe
 }
 
@@ -551,4 +574,45 @@ function tarjetasHoyGestion(g) {
     kpi("Te deben", euros(g.cobrar_cent), g.vencidas.length ? `${euros(g.vencido_cent)} ya vencidos` : "Nada vencido", ve("cuentas"), g.vencidas.length > 0),
     kpi("Pagos de la semana", euros(semana), plural(g.pagos_semana.length, "gasto", "gastos"), ve("cuentas")),
     kpi("Gastos incompletos", String(g.sin_completar), g.sin_completar ? "Les falta NIF, número o justificante" : "Al día", () => { estado.filtroGastosGestion = { q: "", categoria: "", falta: true, anulados: false, periodo: doceMeses() }; ve("gastos")(); }));
+}
+
+// ---------- Facturas de proveedores suelto (perfil `facturas`, E3; D-066 en propuesta) ----------
+async function pintaFacturasSuelto() {
+  const pestanas = { recibidas: ["Por revisar", pintaRecibidas], gastos: ["Gastos", pintaGastosGestion], cuentas: ["Pagos y gestoría", pintaCuentasGestion], datos: ["Mi negocio", pintaMiNegocio] };
+  if (!(estado.subPres in pestanas)) estado.subPres = "recibidas";
+  const barra = h("div", { class: "pestanas", role: "tablist", "aria-label": "Facturas, gastos y pagos" }, Object.entries(pestanas).map(([clave, [texto]]) =>
+    h("button", { type: "button", role: "tab", class: estado.subPres === clave ? "activa" : "", "aria-selected": String(estado.subPres === clave), onclick: () => { estado.subPres = clave; pintaFacturasSuelto().catch((e) => avisa(e.message, true)); } }, texto)));
+  return pestanas[estado.subPres][1](barra);
+}
+
+async function pintaMiNegocio(barra) {
+  const c = estado.cat.centro;
+  const form = h("form", { class: "tarjeta form-mis-datos" }, h("h2", {}, "A nombre de quién van tus facturas"),
+    h("div", { class: "fila" }, h("label", {}, "Nombre o empresa", h("input", { name: "nombre", required: true, minlength: 2, maxlength: 120, value: c.nombre || "" })), h("label", {}, "NIF", h("input", { name: "nif", required: true, maxlength: 20, autocomplete: "off", value: c.nif || "" }))),
+    h("p", { class: "tenue pequeno" }, "Con el NIF, el programa avisa si una factura electrónica va a nombre de otro. En un PDF o una foto lo miras tú."),
+    h("div", { class: "acciones" }, h("button", { type: "submit" }, "Guardar")));
+  form.addEventListener("submit", intenta(async (ev) => { ev.preventDefault(); await api("PUT", "/api/mi-negocio", { nombre: valor(form, "nombre"), nif: valor(form, "nif") }); await cargaCatalogo(); avisa("Guardado."); }));
+  pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Mi negocio"), h("p", { class: "tenue" }, "Tu nombre y tu NIF, para comprobar cada factura."))), barra, form);
+}
+
+async function pintaHoyFacturas(r) {
+  const cabecera = (...x) => h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, `${saludo()}, ${estado.yo.nombre.split(" ")[0]}`), h("p", { class: "tenue" }, fechaLarga(r.dia))), ...x);
+  if (!r.facturas) return pinta(cabecera(), h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Las facturas las llevan Dirección y Administración"), h("span", {}, "Si te llega una, dásela a ellos o guárdala en la carpeta de facturas del ordenador.")));
+  const ve = (sub) => () => { estado.subPres = sub; muestra("presupuestos"); };
+  const m = await api("POST", "/api/facturas-recibidas/mirar");  // lo que haya llegado a la carpeta
+  if (m.nuevas) r = await api("GET", "/api/hoy");
+  if (estado.vista !== "hoy") return;
+  const f = r.facturas, vencidos = f.pagos.filter((x) => x.vencida), suma = f.pagos.reduce((n, x) => n + x.pendiente_cent, 0);
+  const kpi = (t, cifra, detalle, accion, aviso) => h("button", { type: "button", class: `kpi${aviso ? " kpi-aviso" : ""}`, onclick: accion }, h("span", { class: "tenue" }, t), h("strong", {}, cifra), h("span", { class: "detalle" }, detalle));
+  const revisar = h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Por revisar"), h("button", { type: "button", class: "enlace", onclick: ve("recibidas") }, "Ver todas")),
+    f.pendientes.length ? h("ul", { class: "lista-versiones" }, f.pendientes.map((x) => h("li", {}, h("button", { type: "button", class: "enlace", onclick: intenta(() => revisaRecibida(x.id, async () => { if (estado.vista === "hoy") await pintaHoy(); })) }, x.lectura && x.lectura.proveedor ? x.lectura.proveedor : x.nombre),
+      x.lectura && x.lectura.total_cent ? h("span", { class: "tenue pequeno" }, euros(x.lectura.total_cent)) : null, x.lectura ? h("span", { class: `pastilla ${x.lectura.dudas.length ? "aviso" : "ok"}` }, x.lectura.dudas.length ? plural(x.lectura.dudas.length, "duda", "dudas") : "Cuadra") : h("span", { class: "pastilla gris" }, "Por copiar")))) : h("p", { class: "tenue" }, "No hay ninguna esperando."));
+  const pagos = h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Toca pagar"), h("button", { type: "button", class: "enlace", onclick: ve("cuentas") }, "Ver los pagos")),
+    f.pagos.length ? h("ul", { class: "lista-versiones" }, f.pagos.slice(0, 6).map((x) => h("li", {}, h("strong", {}, x.proveedor_nombre), h("span", { class: "tenue pequeno" }, euros(x.pendiente_cent)), h("span", { class: `pastilla ${x.vencida ? "mal" : "gris"}` }, x.vencida ? `Vencida hace ${plural(x.dias, "día", "días")}` : `Vence el ${fecha(x.vencimiento)}`)))) : h("p", { class: "tenue" }, "Nada en los próximos siete días."));
+  const copias = r.copias && r.copias.aviso ? h("section", { class: "tarjeta" }, h("h2", {}, "Copia de seguridad"), h("p", { class: "tenue" }, r.copias.ultima ? `La última es de ${haceCuanto(r.copias.dias)}.` : "Todavía no hay ninguna."), esDireccion() ? h("button", { type: "button", class: "enlace", onclick: () => { estado.pestanaGestion = "copias"; muestra("gestion"); } }, "Hacer una copia ahora") : null) : null;
+  pinta(cabecera(h("div", { class: "acciones-cabecera" }, h("button", { type: "button", onclick: ve("recibidas") }, "Meter facturas"))),
+    h("div", { class: "kpis" }, kpi("Por revisar", String(f.por_revisar), f.con_dudas ? `${f.con_dudas} con dudas` : "Ninguna con dudas", ve("recibidas"), f.por_revisar > 0), kpi("Pagos de la semana", euros(suma), vencidos.length ? plural(vencidos.length, "vencido", "vencidos") : "Nada vencido", ve("cuentas"), vencidos.length > 0),
+      kpi("Gastos incompletos", String(f.sin_completar), f.sin_completar ? "Les falta NIF, número o justificante" : "Al día", () => { estado.filtroGastosGestion = { q: "", categoria: "", falta: true, anulados: false, periodo: doceMeses() }; ve("gastos")(); }), kpi("Apuntado este mes", euros(f.mes.total_cent), plural(f.mes.numero, "gasto", "gastos"), ve("gastos"))),
+    f.tiene_nif ? null : h("p", { class: "alerta suave" }, "Falta el NIF de tu negocio: con él, el programa avisa si una factura electrónica va a nombre de otro. ", h("button", { type: "button", class: "enlace", onclick: ve("datos") }, "Ponerlo")),
+    h("div", { class: "columnas" }, revisar, h("div", { class: "pila" }, pagos, copias)));
 }

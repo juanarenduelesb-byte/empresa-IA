@@ -1,18 +1,19 @@
 ---
 tipo: "mapa"
 comunidad: 12
-miembros: 12
-cohesion: 0.58
+miembros: 16
+cohesion: 0.35
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 12 · knowledge/plantillas · Plantillas de entregables al cliente (E1) y Propuesta de diagnóstico · [Cliente]
+# Comunidad 12 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)
 
-12 nodos agrupados por el algoritmo de Louvain. Cohesión 0.58.
+16 nodos agrupados por el algoritmo de Louvain. Cohesión 0.35.
 
 ## Documentos
 
+- [[knowledge/agentes/calj|Calidad y riesgo]]
 - [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
 - [[knowledge/plantillas/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · (Cliente)]]
 - [[knowledge/plantillas/entregables/rubrica|Rúbrica de calidad de entregables y listas de comprobación (C3)]]
@@ -20,8 +21,15 @@ tags:
 - [[knowledge/plantillas/entregables/02-informe-diagnostico|Informe de diagnóstico · (Cliente) · (Proceso)]]
 - [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
 - [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
 - [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
 - [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
+
+## Habilidades
+
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
 
 ## Fuentes
 

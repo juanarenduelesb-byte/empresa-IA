@@ -105,6 +105,11 @@ class FacturaSubida(_Entrada):
     archivo_base64: str = Field(max_length=12_000_000)
 
 
+class MiNegocio(_Entrada):
+    nombre: str = Field(max_length=120)
+    nif: str = Field(max_length=30)
+
+
 class FacturaApuntar(_Entrada):
     total_cent: int
     gasto: GastoNuevo
@@ -128,6 +133,25 @@ class Movimiento(_Entrada):
 class CobroNuevo(Movimiento):
     tipo: str = Field(default="cobro", max_length=12)
     factura_id: int | None = None
+
+
+# Facturas de proveedores suelto (E3): sin presupuestos, clientes, citas ni caja. Lo demás no existe aquí, aunque la
+# ruta sea nueva. Del equipo sin permiso de gestión, nada: las facturas de proveedores no las ve todo el mundo.
+SUELTO = ("/api/facturas-recibidas", "/api/mi-negocio", "/api/gastos-gestion", "/api/proveedores-gestion",
+          "/api/pagos-gestion", "/api/cuentas-gestion", "/api/libros-gestion/gastos.csv",
+          "/api/libros-gestion/gestoria.zip", "/api/gestion", "/api/copias", "/api/exportar.zip",
+          "/api/importaciones", "/api/red")
+
+
+def motivo_prohibido_suelto(ruta: str, rol: str) -> str | None:
+    """Por qué no se puede pedir esa ruta en el programa suelto de Facturas (None si se puede)."""
+    if ruta in ("/api/catalogo", "/api/hoy", "/api/sesion"):
+        return None
+    if not any(ruta == p or ruta.startswith(p + "/") for p in SUELTO):
+        return "Este programa lleva las facturas de tus proveedores: no hace facturas ni lleva clientes, citas o caja."
+    if rol not in ("admin", "recepcion"):
+        return "Las facturas de proveedores las llevan dirección y administración."
+    return None
 
 
 def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, ahora: Callable[[], str],  # noqa: N803
@@ -315,6 +339,12 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, ahora: 
         return {**facturas_recibidas.bandeja(conn), "hay_lector": lector is not None,
                 "carpeta": str(facturas_recibidas.donde(carpeta)) if carpeta else None}
 
+    @app.put("/api/mi-negocio")
+    def guardar_mi_negocio(datos: MiNegocio, s: Ses, conn: Conn):
+        entra_facturas(s)
+        facturas_recibidas.mi_negocio(conn, datos.nombre, datos.nif)
+        return {"ok": True}
+
     @app.get("/api/facturas-recibidas")
     def ver_facturas_recibidas(s: Ses, conn: Conn):
         entra_facturas(s)
@@ -335,6 +365,7 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, ahora: 
     def ver_factura_recibida(factura_id: int, s: Ses, conn: Conn):
         entra_facturas(s)
         return {**facturas_recibidas.ver(conn, factura_id), "hay_lector": lector is not None,
+                "electronica": facturas_recibidas.papel(conn, carpeta, factura_id),
                 "categorias": gestion_gasto.CATEGORIAS, "tipos_iva": {str(k): v for k, v in
                                                                      gestion_gasto.TIPOS_IVA.items()},
                 "proveedores": gestion_gasto.proveedores(conn)}
@@ -343,6 +374,9 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, ahora: 
     def documento_factura_recibida(factura_id: int, s: Ses, conn: Conn):
         entra_facturas(s)
         mime, contenido = facturas_recibidas.documento(conn, carpeta, factura_id)
+        if mime == facturas_recibidas.XML:  # un XML puede llevar una página dentro: se baja, nunca se abre aquí
+            return Response(contenido, media_type="application/octet-stream", headers={
+                "Content-Disposition": f'attachment; filename="factura-{factura_id}.xml"', "Cache-Control": "no-store"})
         return Response(contenido, media_type=mime, headers={"Cache-Control": "no-store"})
 
     @app.post("/api/facturas-recibidas/{factura_id}/leer")
@@ -440,8 +474,9 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, ahora: 
 
     @app.get("/api/libros-gestion/gestoria.zip")
     def gestoria_gestion(desde: str, hasta: str, s: Ses, conn: Conn):
-        entra(s)
-        datos = gestion_cuentas.para_la_gestoria(conn, carpeta, desde, hasta)
+        con_ingresos = "presupuestos" in modulo("gestion").modulos
+        gestion(s)
+        datos = gestion_cuentas.para_la_gestoria(conn, carpeta, desde, hasta, con_ingresos)
         return Response(datos, media_type="application/zip", headers={
             "Content-Disposition": f'attachment; filename="gestoria-{desde}-{hasta}.zip"', "Cache-Control": "no-store"})
 

@@ -1,0 +1,26 @@
+{
+  "sector": "facturas",
+  "nombre": "Facturas de proveedores",
+  "familia": "empresas",
+  "roles": {
+    "admin": "Dirección",
+    "recepcion": "Administración",
+    "profesional": "Equipo"
+  },
+  "sala": {
+    "singular": "oficina",
+    "plural": "oficinas",
+    "por_defecto": 1
+  },
+  "agenda_por": "profesional",
+  "nota_precios": "Este programa no vende ni cobra: apunta las facturas que te llegan y lo que pagas.",
+  "nota_iva": "El IVA y la retención se copian de cada factura. El programa no dice qué se puede deducir: eso es de tu gestoría.",
+  "servicios": [],
+  "productos": [],
+  "campos_ficha": [],
+  "modulos": [
+    "gestion",
+    "facturas"
+  ],
+  "consentimientos": []
+}

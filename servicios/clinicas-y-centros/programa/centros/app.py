@@ -1923,6 +1923,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             motivo = rutas_hosteleria.motivo_prohibido(request.url.path)
             if motivo:
                 raise Prohibido(motivo)
+        if p is not None and p.solo_facturas:  # Facturas de proveedores suelto (E3): solo gastos y pagos
+            motivo = rutas_gestion.motivo_prohibido_suelto(request.url.path, s.rol)
+            if motivo:
+                raise Prohibido(motivo)
         s.ultimo_uso = ahora
         return s
 
@@ -2010,7 +2014,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         for s in perfiles.sectores():
             p = perfiles.cargar(s)
             sectores.append({"sector": s, "nombre": p.nombre, "familia": p.familia, "roles": p.roles.model_dump(),
-                             "sala": p.sala.singular, "salas": p.sala.plural, "salas_por_defecto": p.sala.por_defecto})
+                             "sala": p.sala.singular, "salas": p.sala.plural, "salas_por_defecto": p.sala.por_defecto,
+                             "sin_citas": "agenda" not in p.modulos})
         return {
             "iniciado": centro is not None,
             "centro": dict(centro) if centro else None,
@@ -2373,6 +2378,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         di = d.isoformat()
         if (p := estado.perfil()) is not None and "carta" in p.modulos:  # Hostelería: la cocina y la carta, sin citas
             return rutas_hosteleria.hoy(conn, _ahora(), s.rol, s.persona_id)
+        if p is not None and p.solo_facturas:  # Facturas de proveedores suelto (E3)
+            ve = s.rol in ROLES_GESTION
+            return {"dia": di, "facturas": facturas_recibidas.hoy(conn, d) if ve else None,
+                    "copias": copias.resumen(conn) if ve else None}
         citas = _filas(conn.execute(
             "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.servicio_id, ci.inicio, ci.fin, ci.estado, ci.llego_en,"
             " ci.confirmada_en, TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente, cl.telefono, cl.avisos,"

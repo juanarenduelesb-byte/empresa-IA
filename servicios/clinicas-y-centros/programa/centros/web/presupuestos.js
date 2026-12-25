@@ -28,6 +28,7 @@ function pastillaPres(e, texto) { return h("span", { class: `pastilla ${PASTILLA
 // ---------- lista, tarifas y mis datos ----------
 async function pintaPresupuestos() {
   if (!esGestion()) return muestra("agenda");
+  if (soloFacturas()) return pintaFacturasSuelto();
   if (estado.presAbierto) return pintaPresupuesto(estado.presAbierto);
   estado.subPres ||= "lista";
   const barra = h("div", { class: "pestanas", role: "tablist", "aria-label": "Presupuestos, tarifas o mis datos" }, [["lista", "Presupuestos"], ...(tieneModulo("gestion") ? [["facturas", "Facturas"], ...(tieneModulo("facturas") ? [["recibidas", "Por revisar"]] : []), ["gastos", "Gastos"], ["cuentas", "Cobros y pagos"]] : []), ["seguimiento", "Seguimiento"], ["como", "Cómo van"], ["tarifas", "Tarifas"], ["datos", "Mis datos"]].map(([clave, texto]) =>

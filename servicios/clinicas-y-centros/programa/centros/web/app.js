@@ -10540,7 +10540,7 @@ async function pintaLimpiezas() {
       u.siguiente_llegada ? h("span", { class: "tenue pequeno bloque" }, `Siguiente llegada: ${u.siguiente_llegada.dia === hoyISO() ? "hoy" : fecha(u.siguiente_llegada.dia)} a las ${u.siguiente_llegada.hora}`) : null,
       u.aviso ? h("span", { class: "pequeno bloque aviso-mini" }, u.aviso) : null))));
   const quien = (l) => (["pendiente"].includes(l.estado)
-    ? h("select", { "aria-label": `Quién limpia ${l.unidad}`, onchange: intenta(async (ev) => { await api("POST", `/api/limpiezas/${l.id}/asignar`, { persona_id: ev.target.value ? Number(ev.target.value) : null }); avisa("Asignada."); recarga(); }) },
+    ? h("select", { class: "quien-limpia", "aria-label": `Quién limpia ${l.unidad}`, onchange: intenta(async (ev) => { await api("POST", `/api/limpiezas/${l.id}/asignar`, { persona_id: ev.target.value ? Number(ev.target.value) : null }); avisa("Asignada."); recarga(); }) },
       h("option", { value: "" }, "Sin asignar"), r.equipo.map((p) => h("option", { value: String(p.id), selected: p.id === l.persona_id }, p.nombre)))
     : h("span", {}, l.persona || "—"));
   const filas = r.limpiezas.map((l) => h("tr", { class: l.estado === "anulada" ? "retirado" : null },

@@ -524,8 +524,10 @@ async function pintaCuentasGestion(barra) {
 async function dialogoMovimientos(tabla, clave, titulo, alCambiar, facturaId) {
   const ruta = `/api/${tabla}-gestion/${clave}`, cobros = tabla === "cobros";
   const dibuja = (r) => {
-    const devolver = cobros && r.por_devolver_cent > 0, queda = devolver ? r.por_devolver_cent : r.pendiente_cent, deEsta = cobros && r.facturas.find((x) => x.id === facturaId);
-    const importe = h("input", { name: "importe", inputmode: "decimal", required: true, autocomplete: "off", value: numCampo((!devolver && deEsta && deEsta.pendiente_cent) || queda) });
+    const devolver = cobros && r.por_devolver_cent > 0, deEsta = cobros && r.facturas.length > 1 && r.facturas.find((x) => x.id === facturaId);
+    // Con varias facturas (cuotas, señal y final), las cuentas y el cobro son los de la que se ha abierto.
+    const de = !devolver && deEsta ? deEsta : r, queda = devolver ? r.por_devolver_cent : de.pendiente_cent;
+    const importe = h("input", { name: "importe", inputmode: "decimal", required: true, autocomplete: "off", value: numCampo(queda) });
     const form = queda ? h("form", { class: "dialogo-plan" }, h("div", { class: "fila" }, h("label", {}, devolver ? "Cuánto devuelves" : cobros ? "Cuánto te han pagado" : "Cuánto has pagado", importe), h("label", {}, "Qué día", h("input", { type: "date", name: "fecha", required: true, max: hoyISO(), value: hoyISO() }))),
       h("label", {}, "Cómo", selectOpciones("forma", r.formas, "transferencia", null)), h("label", {}, "Nota (si quieres)", h("input", { name: "nota", maxlength: 200, autocomplete: "off" })),
       h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar"), h("button", { type: "submit" }, devolver ? "Apuntar la devolución" : cobros ? "Apuntar el cobro" : "Apuntar el pago"))) : h("div", { class: "acciones" }, h("button", { type: "button", onclick: cierraDialogo }, "Cerrar"));
@@ -534,11 +536,12 @@ async function dialogoMovimientos(tabla, clave, titulo, alCambiar, facturaId) {
       const c = aCent(importe.value);
       if (!Number.isInteger(c) || c <= 0) throw new Error("Escribe el importe, por ejemplo 145,20.");
       const x = await api("POST", ruta, { importe_cent: c, fecha: valor(form, "fecha"), forma: form.elements.forma.value, nota: valor(form, "nota") || null, ...(devolver ? { tipo: "devolucion" } : deEsta ? { factura_id: deEsta.id } : {}) });
-      avisa(x.pendiente_cent ? `Apuntado. Quedan ${euros(x.pendiente_cent)}.` : "Apuntado. No queda nada pendiente."); dibuja(x); if (alCambiar) await alCambiar();
+      const y = (!devolver && deEsta && x.facturas.find((z) => z.id === deEsta.id)) || x;
+      avisa(y.pendiente_cent ? `Apuntado. Quedan ${euros(y.pendiente_cent)}.` : "Apuntado. No queda nada pendiente."); dibuja(x); if (alCambiar) await alCambiar();
     }));
-    const total = cobros ? r.a_cobrar_cent : r.a_pagar_cent, ya = cobros ? r.cobrado_cent : r.pagado_cent;
-    abreDialogo(h("h2", {}, titulo), h("p", {}, `${euros(ya)} de ${euros(total)}. `, h("strong", {}, devolver ? `Sobran ${euros(r.por_devolver_cent)}` : r.pendiente_cent ? `Quedan ${euros(r.pendiente_cent)}` : "Está todo")),
-      cobros && r.facturas.length > 1 ? h("p", { class: "tenue pequeno" }, "Los cobros son de todo el presupuesto. ", r.facturas.filter((x) => x.pendiente_cent || !x.periodo).map((x) => `${x.codigo} (${x.periodo ? `cuota del ${fecha(x.periodo)}` : CLASES_FACTURA[x.clase].toLowerCase()}): ${x.pendiente_cent ? `quedan ${euros(x.pendiente_cent)}` : "cobrada"}`).join(" · ")) : null,
+    const total = cobros ? de.a_cobrar_cent : r.a_pagar_cent, ya = cobros ? de.cobrado_cent : r.pagado_cent;
+    abreDialogo(h("h2", {}, titulo), h("p", {}, `${euros(ya)} de ${euros(total)}. `, h("strong", {}, devolver ? `Sobran ${euros(r.por_devolver_cent)}` : de.pendiente_cent ? `Quedan ${euros(de.pendiente_cent)}` : "Está todo")),
+      cobros && r.facturas.length > 1 ? h("p", { class: "tenue pequeno" }, `En todo el presupuesto, ${euros(r.cobrado_cent)} cobrados de ${euros(r.a_cobrar_cent)}. Debajo, todos sus cobros. `, r.facturas.filter((x) => x.pendiente_cent || !x.periodo).map((x) => `${x.codigo} (${x.periodo ? `cuota del ${fecha(x.periodo)}` : CLASES_FACTURA[x.clase].toLowerCase()}): ${x.pendiente_cent ? `quedan ${euros(x.pendiente_cent)}` : "cobrada"}`).join(" · ")) : null,
       r.movimientos.length ? h("ul", { class: "lista-versiones" }, r.movimientos.map((m) => h("li", { class: m.anulado_en ? "de-baja" : null }, h("strong", {}, `${m.tipo === "devolucion" ? "−" : ""}${euros(m.importe_cent)}`), h("span", { class: "tenue pequeno" }, `${fecha(m.fecha)} · ${m.forma_texto}${m.tipo === "devolucion" ? " · devolución" : ""}${m.factura ? ` · ${m.factura}` : ""}${m.nota ? ` · ${m.nota}` : ""}${m.anulado_en ? ` · anulado: ${m.motivo}` : ""}`),
         m.anulado_en ? null : h("button", { type: "button", class: "secundario pequeno", onclick: () => dialogoAnularMovimiento(tabla, m, () => dialogoMovimientos(tabla, clave, titulo, alCambiar, facturaId), alCambiar) }, "Anular")))) : null, form);
   };

@@ -160,8 +160,11 @@ function pantallaError(e, reintentar) {
 
 function abreDialogo(...nodos) {
   const d = document.getElementById("dialogo");
-  document.getElementById("dialogo-cuerpo").replaceChildren(...limpia(nodos));
-  if (!d.open) d.showModal();
+  const cuerpo = document.getElementById("dialogo-cuerpo"), abierto = d.open;
+  cuerpo.replaceChildren(...limpia(nodos));
+  if (!abierto) d.showModal();
+  // El navegador lleva la vista al primer botón: en el móvil, un documento o un consentimiento se abría por el final.
+  if (!abierto || cuerpo.querySelector(":scope > .documento-factura")) d.scrollTop = 0;
   colocaAviso();
 }
 function cierraDialogo() { document.getElementById("dialogo").close(); }

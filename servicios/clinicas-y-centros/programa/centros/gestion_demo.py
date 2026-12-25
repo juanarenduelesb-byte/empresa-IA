@@ -69,7 +69,9 @@ def _senal(conn: sqlite3.Connection, persona: int, p: dict, cuando: datetime) ->
                              importe_cent=p["total_cent"] // 2, forma="transferencia")
 
 
-def _facturas(conn: sqlite3.Connection, persona: int, ahora: datetime) -> None:
+def _facturas(conn: sqlite3.Connection, persona: int, ahora: datetime, cuota: int) -> None:
+    """`cuota`: el presupuesto de cada mes; sus facturas salen en su día, entre las demás, que van numeradas por
+    fecha."""
     pendientes = gestion_factura.por_facturar(conn)
     ultima = datetime.min
     for i, p in enumerate(pendientes[:-SIN_FACTURAR]):
@@ -77,10 +79,13 @@ def _facturas(conn: sqlite3.Connection, persona: int, ahora: datetime) -> None:
         aceptado = datetime.fromisoformat(f"{p['aceptado_el']}T18:00")
         cuando = min(aceptado + timedelta(days=6), ahora)
         retencion = 100 if i == 1 else 0  # quien está en módulos (RD 439/2007, art. 95.6)
-        dia = (cuando - timedelta(days=1)).date().isoformat()
+        dia = cuando.date().isoformat()  # el mismo día, como pide un particular (RD 1619/2012, art. 11.1)
         clase = "final" if i == CON_SENAL else "total"
         if i == CON_SENAL:  # señal al empezar y factura final al acabar
-            _senal(conn, persona, p, min(max(aceptado + timedelta(days=1), ultima), cuando))
+            senal = min(max(aceptado + timedelta(days=1), ultima), cuando)
+            _cuotas_hasta(conn, persona, cuota, senal)
+            _senal(conn, persona, p, senal)
+        _cuotas_hasta(conn, persona, cuota, cuando)
         propuesta = gestion_factura.propuesta(conn, p["version_id"], cuando.date())
         fid = gestion_factura.facturar(conn, p["version_id"], persona, dia, momento=cuando, clase=clase,
                                        retencion_bp=retencion if str(retencion) in propuesta["retenciones"] else 0)
@@ -96,11 +101,23 @@ def _facturas(conn: sqlite3.Connection, persona: int, ahora: datetime) -> None:
                                    cobra, "transferencia", momento=ahora)
     # De los dos que están por facturar, el primero ya ha pagado la mitad: enseña «lo que queda».
     p = pendientes[-SIN_FACTURAR]
-    _senal(conn, persona, p, min(max(datetime.fromisoformat(f"{p['aceptado_el']}T18:00") + timedelta(days=1), ultima),
-                                 ahora))
+    senal = min(max(datetime.fromisoformat(f"{p['aceptado_el']}T18:00") + timedelta(days=1), ultima), ahora)
+    _cuotas_hasta(conn, persona, cuota, senal)
+    _senal(conn, persona, p, senal)
+    _cuotas_hasta(conn, persona, cuota, ahora, menos=1)  # la última queda preparada, para enseñar cómo se aprueba
 
 
-def _cuotas(conn: sqlite3.Connection, persona: int, ahora: datetime) -> None:
+def _cuotas_hasta(conn: sqlite3.Connection, persona: int, vid: int, cuando: datetime, menos: int = 0) -> None:
+    """Hace y cobra las cuotas que ya tocaban ese día, cada una en el suyo."""
+    preparadas = gestion_cuotas.situacion(conn, vid, cuando.date())["preparadas"]
+    for x in preparadas[:len(preparadas) - menos]:
+        dia = datetime.fromisoformat(f"{x['toca']}T09:00")
+        fid = gestion_cuotas.facturar(conn, [(vid, x["periodo"])], persona, dia)[0]
+        gestion_cuentas.cobrar(conn, vid, persona, x["toca"], gestion_factura.ver(conn, fid)["total_cent"],
+                               "domiciliacion", momento=dia, factura_id=fid)
+
+
+def _cuota(conn: sqlite3.Connection, persona: int, ahora: datetime) -> int:
     """La revisión de cada mes de una empresa: dos cuotas hechas y cobradas, y la tercera preparada para aprobarla."""
     empezo = ahora - timedelta(days=80)
     cliente = conn.execute("SELECT id FROM cliente WHERE fiscal_nif GLOB 'B*' ORDER BY id LIMIT 1").fetchone()[0]
@@ -113,11 +130,7 @@ def _cuotas(conn: sqlite3.Connection, persona: int, ahora: datetime) -> None:
     pf.aceptar(conn, vid, persona, "Ana Inventada", medio="papel", fecha_papel=empezo.date().isoformat(),
                autorizado=True, momento=empezo)
     gestion_cuotas.empezar(conn, vid, persona, empezo.date().isoformat(), plazo_dias=15, momento=empezo)
-    preparadas = gestion_cuotas.situacion(conn, vid, ahora.date())["preparadas"]
-    for fid in gestion_cuotas.facturar(conn, [(vid, x["periodo"]) for x in preparadas[:-1]], persona, ahora):
-        total = gestion_factura.ver(conn, fid)["total_cent"]
-        gestion_cuentas.cobrar(conn, vid, persona, ahora.date().isoformat(), total, "domiciliacion", momento=ahora,
-                               factura_id=fid)
+    return vid
 
 
 def _gastos(conn: sqlite3.Connection, persona: int, ahora: datetime, carpeta: Path | None) -> None:
@@ -160,7 +173,6 @@ def _recibidas(conn: sqlite3.Connection, persona: int, ahora: datetime, carpeta:
 
 def completar(conn: sqlite3.Connection, ahora: datetime, carpeta: Path | None = None) -> None:
     persona = conn.execute("SELECT id FROM persona WHERE rol = 'admin' ORDER BY id").fetchone()[0]
-    _facturas(conn, persona, ahora)
-    _cuotas(conn, persona, ahora)
+    _facturas(conn, persona, ahora, _cuota(conn, persona, ahora))
     _gastos(conn, persona, ahora, carpeta)
     _recibidas(conn, persona, ahora, carpeta)

@@ -212,3 +212,25 @@ def test_api_cuotas_por_roles_e_iban_tapado(monkeypatch):
     assert http2.get("/api/cuotas", headers={"Authorization": "Bearer " + tok}).status_code == 403
     conn.close()
     otra.close()
+
+
+def test_la_cuota_no_empieza_el_ultimo_dia_del_mes_pasado(fit):
+    """Repaso del 26/12: con «desde» el 31/12, diciembre salía por generar y se cobraba entero por un día."""
+    conn, admin = fit
+    t = cuotas.crear_tarifa(conn, "Ilimitada", 4900)
+    cl = crear_cliente(conn, "Fin", "De Mes")
+    cuotas.crear_mandato(conn, cl, "Fin De Mes", _iban(7), "2026-12-31", admin, HOY)
+    with pytest.raises(DatoNoValido, match="empieza este mes"):
+        cuotas.alta_cuota(conn, cl, t, "2026-12-31", admin, HOY)
+    cuotas.alta_cuota(conn, cl, t, "2027-01-01", admin, HOY)
+    assert cuotas.generar_mes(conn, "2026-12", admin, HOY)["creados"] == 0
+
+
+def test_la_baja_no_se_cuela_con_el_mes_mal_escrito(fit):
+    """«2027-1» pasaba por anterior a «2027-02» y la cuota se cerraba con un recibo ya hecho para después."""
+    conn, admin = fit
+    cl = _socio_con_cuota(conn, admin, 8, cuotas.crear_tarifa(conn, "Ilimitada", 4900))
+    cuotas.generar_mes(conn, "2027-02", admin, HOY)
+    for mes in ("2027-01", "2027-1", "2027-1 ", "", "2027-13"):
+        with pytest.raises(DatoNoValido):
+            cuotas.baja_cuota(conn, cl, mes, HOY)

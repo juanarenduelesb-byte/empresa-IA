@@ -385,6 +385,10 @@ def recibir(conn: sqlite3.Connection, persona_id: int, ahora: str, proveedor: st
                                    " devuélvelo o escribe por qué lo aceptas.")
             sustituto = _opcional(x.get("sustituto"), f"«{nombre}», qué ha llegado en su lugar", 80, 2)
             antes = carta.ultimo_proveedor(conn, i["id"])
+            # Si lo último que entró fue un sustituto, los alérgenos revisados son los suyos y no los de este.
+            vuelve = conn.execute("SELECT l.sustituto FROM mercancia_linea l WHERE l.ingrediente_id = ? AND l.aceptado"
+                                  " = 1 ORDER BY l.id DESC LIMIT 1", (i["id"],)).fetchone()
+            vuelve = sustituto is None and vuelve is not None and vuelve["sustituto"] is not None
             linea = conn.execute(
                 "INSERT INTO mercancia_linea (mercancia_id, ingrediente_id, cantidad_d, temp_d, min_d, max_d, fuera,"
                 " lote, fecha_limite, fecha_tipo, sustituto, aceptado, motivo) VALUES"
@@ -395,10 +399,11 @@ def recibir(conn: sqlite3.Connection, persona_id: int, ahora: str, proveedor: st
             if not aceptado:
                 continue
             _movimiento(conn, i["id"], "recepcion", x["cantidad_d"], ahora, mercancia_linea_id=linea)
-            otro = sustituto or (antes is not None and antes.casefold() != proveedor.casefold())
+            otro = sustituto or vuelve or (antes is not None and antes.casefold() != proveedor.casefold())
             if otro and i["revisado_en"] is not None:
                 carta.volver_a_revisar(conn, persona_id, ahora, i["id"],
                                        f"Llega {sustituto} en lugar de {nombre}" if sustituto
+                                       else f"Vuelve a llegar {nombre}" if vuelve
                                        else f"{nombre} llega de otro proveedor")
                 revisar.append(nombre)
             if x.get("precio_cent") is not None:

@@ -434,3 +434,23 @@ def test_ningun_archivo_de_la_pantalla_pisa_una_funcion_de_otro():
     for a in archivos:
         for n in re.findall(r"^(?:async )?(?:function|const|let|class) (\w+)", (carpeta / a).read_text("utf-8"), re.M):
             assert donde.setdefault(n, a) == a, f"«{n}» está en {donde[n]} y en {a}"
+
+
+# ---------- repaso del 25/12 (tanda de las 17:20) ----------
+
+
+def test_cuando_vuelve_el_producto_de_siempre_se_mira_otra_vez(bar):  # noqa: F811
+    """Un día llega margarina en lugar de mantequilla y se revisa. Al volver la mantequilla, del mismo proveedor, sus
+    alérgenos no son los de la margarina."""
+    n = ficha(bar, ing(bar, "Mantequilla", [{"codigo": 7}], (1000, 800)))
+    plato(bar, "Puré", [{"ingrediente_id": n, "cantidad_d": 200}])
+    assert llega(bar, n, sustituto="Margarina vegetal")["revisar"] == ["Mantequilla"]
+    carta.poner_alergenos(bar, 1, AHORA, n, [])  # la margarina no lleva leche
+    assert en_carta(bar, "Puré")["lleva"] == []
+    # Lo que se devuelve no ha entrado: no cambia nada.
+    assert llega(bar, n, cuando="2027-02-10T11:30:00", aceptado=False, motivo="Venía roto")["revisar"] == []
+    r = llega(bar, n, cuando="2027-02-10T12:00:00")
+    assert r["revisar"] == ["Mantequilla"] and en_carta(bar, "Puré")["sin_revisar"] == ["Mantequilla"]
+    assert "Mantequilla" in carta.versiones(bar)[0]["que"]
+    carta.poner_alergenos(bar, 1, AHORA, n, [{"codigo": 7}])
+    assert llega(bar, n, cuando="2027-02-10T13:00:00")["revisar"] == []  # ya se miró: no lo pide más

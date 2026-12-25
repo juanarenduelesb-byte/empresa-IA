@@ -1643,7 +1643,7 @@ async function vistaTicketsCierre() {
     h("h2", {}, fechaLarga(dia)),
     campoFecha(null, dia, { etiqueta: "Elegir día", clase: "compacta", hasta: hoyISO(), alCambiar: (v) => { if (v) irA(v > hoyISO() ? hoyISO() : v); } }));
   const abrir = (t) => intenta(async () => muestraTicket(await api("GET", `/api/tickets/${t.id}`), recarga));
-  const tabla = r.tickets_dia.length ? h("table", { class: "tabla-tickets" },
+  const tabla = r.tickets_dia.length ? h("table", { class: "tabla-tickets tabla-caja" },
     h("thead", {}, h("tr", {}, h("th", {}, "Hora"), h("th", {}, "Ticket"), h("th", {}, "Cliente y concepto"), h("th", {}, "Pago"), h("th", { class: "num" }, "Total"), h("th", {}, ""))),
     h("tbody", {}, r.tickets_dia.map((t) => h("tr", { class: t.anulado ? "anulado" : null, tabindex: "0", onclick: abrir(t), onkeydown: (ev) => { if (ev.key === "Enter") abrir(t)(); } },
       h("td", { class: "num" }, t.fecha.slice(11, 16)),
@@ -1658,7 +1658,7 @@ async function vistaTicketsCierre() {
   return h("div", {}, barraDia,
     h("div", { class: "caja-dia" },
       h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, "Tickets"),
-        h("span", { class: "tenue" }, `${r.tickets} cobrado${r.tickets === 1 ? "" : "s"}${r.anulados ? ` · ${r.anulados} anulado${r.anulados === 1 ? "" : "s"}` : ""}`)), tabla),
+        h("span", { class: "tenue" }, `${r.tickets} cobrado${r.tickets === 1 ? "" : "s"}${r.anulados ? ` · ${r.anulados} anulado${r.anulados === 1 ? "" : "s"}` : ""}`)), h("div", { class: "tabla-desliza" }, tabla)),
       panelCierre(r, recarga)));
 }
 
@@ -1798,7 +1798,7 @@ async function vistaFacturas() {
     [["Facturas", String(t.numero)], ["Base imponible", euros(t.base_cent)], ["IVA", euros(t.cuota_cent)], ["Exento", euros(t.exento_cent)], ["Total", euros(t.total_cent)]].map(([e, v]) =>
       h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, e), h("strong", {}, v))));
   const abrir = (f) => intenta(async () => muestraFactura(await api("GET", `/api/facturas/${f.id}`), recarga));
-  const tabla = r.facturas.length ? h("table", { class: "tabla-tickets" },
+  const tabla = r.facturas.length ? h("table", { class: "tabla-tickets tabla-facturas-caja" },
     h("thead", {}, h("tr", {}, h("th", {}, "Fecha"), h("th", {}, "Número"), h("th", {}, "Tipo"), h("th", {}, "Cliente"), h("th", { class: "num" }, "Total"), h("th", {}, ""))),
     h("tbody", {}, r.facturas.map((f) => h("tr", { tabindex: "0", class: f.rectificada_por ? "rectificada" : null, onclick: abrir(f), onkeydown: (ev) => { if (ev.key === "Enter") abrir(f)(); } },
       h("td", { class: "num" }, fecha(f.fecha)),
@@ -1809,7 +1809,7 @@ async function vistaFacturas() {
       h("td", { class: "tenue pequeno" }, f.rectificada_por ? `Rectificada por ${f.rectificada_por}` : f.rectifica ? `Rectifica ${f.rectifica}` : "")))))
     : h("div", { class: "vacio-grande" }, h("strong", {}, "No hay facturas en estas fechas"), h("span", { class: "tenue" }, "Al cobrar, elige «Factura» o «Factura con datos». También puedes facturar un ticket desde «Tickets y cierre»."));
   return h("div", {}, filtros, cifras,
-    h("div", { class: "caja-dia" }, h("section", { class: "tarjeta" }, tabla), panelFacturacion(conf, recarga)));
+    h("div", { class: "caja-dia" }, h("section", { class: "tarjeta" }, h("div", { class: "tabla-desliza" }, tabla)), panelFacturacion(conf, recarga)));
 }
 
 function panelFacturacion(conf, recarga) {
@@ -8075,7 +8075,7 @@ async function vistaCuotas() {
     h("strong", {}, `${plural(r.sin_mandato.length, "socio", "socios")} con cuota y sin mandato vigente: no se le puede cobrar por el banco.`),
     h("div", { class: "acciones-fila" }, r.sin_mandato.map((x) => h("button", { type: "button", class: "enlace", onclick: () => abreFicha(x.cliente_id) }, x.cliente)))) : null;
   const abrir = (x) => intenta(async () => muestraFactura(await api("GET", `/api/facturas/${x.factura_id}`), recarga));
-  const tabla = r.recibos.length ? h("table", { class: "tabla-tickets" },
+  const tabla = r.recibos.length ? h("table", { class: "tabla-tickets tabla-recibos" },
     h("thead", {}, h("tr", {}, h("th", {}, "Socio"), h("th", {}, "Tarifa"), h("th", {}, "Factura"), h("th", { class: "num" }, "Importe"), h("th", {}, "Estado"))),
     h("tbody", {}, r.recibos.map((x) => h("tr", { tabindex: "0", onclick: abrir(x), onkeydown: (ev) => { if (ev.key === "Enter") abrir(x)(); } },
       h("td", { class: "concepto-ticket" }, h("strong", {}, x.cliente)),

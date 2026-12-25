@@ -25,6 +25,7 @@ def test_la_demo_tiene_de_todo_y_cuadra(con_gestion, tmp_path, ahora):
     c.close()
 
 
+@pytest.mark.parametrize("ahora", [datetime(2027, 1, 20, 9), datetime(2026, 12, 24, 9), datetime(2027, 3, 1, 9)])
 def test_la_demo_factura_cada_cosa_en_su_dia(con_gestion, tmp_path, ahora):
     """Repaso del 25/12: las cuotas de la demo salían todas hoy, y al abrirlas avisaban de que iban tarde."""
     c = db.abrir(":memory:")

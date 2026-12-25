@@ -51,11 +51,11 @@ Los valores salen del código de esclusa.eu (`web/src/esclusa-web-maestro.html`,
 | Documentos vivos | Hecho el 24/12 (ES1). Los registros, informes, decisiones y documentos fechados se quedan como se escribieron |
 | Plantillas de la oficina e impresos de los programas | Hecho el 24/12 (ES3). Los archivos de Word, PowerPoint y Excel usan Arial porque se abren en otros ordenadores |
 | Diagnóstico en PDF del panel | Pendiente: no está en este repositorio |
-| Instrucciones de los agentes | Dicen «Varios». Estudiado el 24/12 (ES4); propuesta más abajo, sin tocar nada |
+| Instrucciones de los agentes | **Siguen diciendo «Varios».** Desde el 25/12 (W14) hay una versión con «Esclusa» guardada para los 18 puestos que lo dicen, sin examinar ni activar. Falta que decida Juan (más abajo) |
 
 ## Instrucciones de los agentes: qué dicen y cómo cambiarlas (ES4, 24/12/2026)
 
-**Estado:** estudio y propuesta. No se ha tocado ninguna ficha, habilidad ni versión.
+**Estado:** estudio y propuesta del 24/12. Las versiones nuevas se guardaron el 25/12 (W14, al final de este apartado). Ninguna ficha ni habilidad en uso ha cambiado.
 
 ### Qué hay (contado en el repositorio)
 
@@ -91,6 +91,16 @@ Los valores salen del código de esclusa.eu (`web/src/esclusa-web-maestro.html`,
 4. Aparte, meter en la huella el texto de las habilidades y de la regla común. Es una decisión propia, porque daría versión nueva a todos los puestos: conviene hacerla coincidir con el próximo examen general.
 
 **Lo que decide Juan:** si vale A y B, y cuándo se cierra el hueco de las habilidades.
+
+### Qué se ha dejado preparado (W14, 25/12/2026)
+
+- **18 versiones nuevas en el historial**, una por puesto que dice «Varios»: `admj`, `ase`, `cfo`, `comj`, `conta`, `exito`, `fnz`, `ind`, `kpi`, `leg`, `logi`, `proj`, `prop`, `prov`, `sal`, `sec`, `seg` y `ux`. Solo cambia el nombre: 141 menciones contando la regla común y las habilidades aparte. En `ux`, además, la referencia de la marca pasa de D-007 y `site/` a D-059 y este documento.
+- **No están examinadas ni activadas.** El código no deja activarlas: no tienen nota, y la de la versión anterior no se hereda.
+- **La ficha que recibe hoy el agente es la misma.** La oficina manda la ficha de `tools/org_data/agentes.py`, esté activada su versión o no. Si se cambiara ahí, fusionar la rama pondría en uso textos sin examinar.
+- **Cuando un socio lo diga por escrito:** `python3 tools/nombre_esclusa.py aplicar` cambia las fichas, las habilidades y la regla común, y después se regenera. Una prueba comprueba que el resultado es letra por letra la versión guardada.
+- **Lo que no cambia:** las rutas (`src/varios`), los códigos como `VARIOS-001-1`, la palabra «varios» y los historiales antiguos.
+
+**Ojo:** guardar las 18 versiones no obliga a la opción C. Sigue valiendo la propuesta de arriba, la aclaración común, que no necesita repetir exámenes. Si Juan elige la ficha corta (W13), lo más barato es escribirla ya con «Esclusa» y examinar una sola vez.
 
 ## Lo que tienen que decidir los socios
 

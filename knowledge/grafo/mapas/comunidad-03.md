@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 3
-miembros: 105
+miembros: 106
 cohesion: 0.05
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 3 · docs · Registro de decisiones y Esclusa · empresa-IA
 
-105 nodos agrupados por el algoritmo de Louvain. Cohesión 0.05.
+106 nodos agrupados por el algoritmo de Louvain. Cohesión 0.05.
 
 ## Documentos
 
@@ -29,9 +29,9 @@ tags:
 - [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
 - [[docs/25-portal-interno|Portal interno: auditoría de la oficina y distribución propuesta (F1)]]
 - [[knowledge/identidad/voz|Guía de voz]]
+- [[docs/40-esclusa-y-empresa-ia|Esclusa y empresa-IA: cómo encaja todo]]
 - [[docs/26-web-clientes|Web para clientes: estudio de referencias, estructura y textos (F2)]]
 - [[knowledge/identidad/manifiesto|Manifiesto]]
-- [[docs/40-esclusa-y-empresa-ia|Esclusa y empresa-IA: cómo encaja todo]]
 - [[knowledge/identidad/README|Identidad de la empresa]]
 - [[docs/30-inventario-web|Inventario de la web interna (site/) frente a la web para clientes (N5)]]
 - [[web/varios/README|Web de Esclusa para clientes (en construcción)]]
@@ -56,8 +56,8 @@ tags:
 
 ## Decisiones
 
-- [[knowledge/grafo/decisiones/D-019|D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo]]
 - [[knowledge/grafo/decisiones/D-059|D-059 · empresa-IA es la parte de servicios de Esclusa y su oficina oficial]]
+- [[knowledge/grafo/decisiones/D-019|D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo]]
 - [[knowledge/grafo/decisiones/D-033|D-033 · Identidad: Keycloak autoalojado para el piloto; los roles siguen en la base de Varios]]
 - [[knowledge/grafo/decisiones/D-030|D-030 · La oficina mejora evolucionando sus instrucciones contra un examen, no sus modelos]]
 - [[knowledge/grafo/decisiones/D-025|D-025 · La oficina se organiza en siete secciones y se abre en Inicio]]
@@ -85,6 +85,7 @@ tags:
 
 ## Fuentes
 
+- [[knowledge/grafo/fuentes/PG-RLS-DOC|PG-RLS-DOC · PostgreSQL 16: Row Security Policies (5.8)]]
 - [[knowledge/grafo/fuentes/LANGFUSE-VERSIONES|LANGFUSE-VERSIONES · Langfuse: Prompt Version Control]]
 - [[knowledge/grafo/fuentes/RFC-7636-PKCE|RFC-7636-PKCE · RFC 7636: Proof Key for Code Exchange by OAuth Public Clients]]
 - [[knowledge/grafo/fuentes/RFC-9700-OAUTH-BCP|RFC-9700-OAUTH-BCP · RFC 9700 (BCP 240): Best Current Practice for OAuth 2.0 Security]]

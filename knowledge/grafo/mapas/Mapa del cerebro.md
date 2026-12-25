@@ -12,8 +12,8 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 - [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx]] (135 nodos)
 - [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · processes/examenes-puestos · Jefe comercial y Éxito de cliente]] (114 nodos)
-- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (110 nodos)
-- [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · docs · Registro de decisiones y Esclusa · empresa-IA]] (105 nodos)
+- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (109 nodos)
+- [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · docs · Registro de decisiones y Esclusa · empresa-IA]] (106 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · governance/legal · Registro de fuentes y Coordinación sectorial y seguros]] (92 nodos)
 - [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (72 nodos)
 - [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · processes/examenes-puestos · Administración y Director financiero]] (64 nodos)

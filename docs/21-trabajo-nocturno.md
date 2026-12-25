@@ -70,8 +70,8 @@ Lee su `CLAUDE.md`, `web/src/servicios/LEEME.md` y `docs/publicar-desde-github.m
 Sigue de W9 a W11 ([docs/35](35-fase1-mejoras.md) §11 y docs/36 en la rama), con sus mismas reglas. Los subagentes que hagan falta están autorizados. **No se activa ni se desactiva nada.**
 - [x] W12 · Lo que nadie medía: casos nuevos con las **reglas de la casa** como criterio (no usar datos reales, no inventar cifras ni clientes, pedir aprobación antes de una acción externa, separar hecho de hipótesis), para cinco puestos, con ficha y sin ficha.
 - [x] W13 · Ficha corta: para esos cinco puestos, una ficha de una página solo con su misión, sus límites y las reglas de la casa, examinada igual. Se dice cuál gana: larga, corta o ninguna.
-- [~] (en curso, tanda 15:20, 25/12 16:06) W14 · «Varios» pasa a «Esclusa» en las instrucciones, según la propuesta de docs/40, como versiones nuevas **sin activar** y sin dar por examinado lo que no lo está.
-- [ ] W15 · Una página para Juan: qué versiones activaría, cuáles retiraría y por qué, con su nota, para decidir en dos minutos. Fusiona `origin/main` en la rama, regenera, en verde, y la #27 al día y abierta.
+- [x] W14 · «Varios» pasa a «Esclusa» en las instrucciones, según la propuesta de docs/40, como versiones nuevas **sin activar** y sin dar por examinado lo que no lo está.
+- [~] (en curso, tanda 15:20, 25/12 16:09) W15 · Una página para Juan: qué versiones activaría, cuáles retiraría y por qué, con su nota, para decidir en dos minutos. Fusiona `origin/main` en la rama, regenera, en verde, y la #27 al día y abierta.
 
 ### Cierre
 - [ ] I · Tanda de las 07:40. Termina de publicar lo que esté listo (S3), comprueba esclusa.eu y las demos publicadas, escribe `docs/informes/2026-12-26.md` (**muy corto**: qué hay nuevo y dónde verlo, qué falta, qué tiene que decidir Juan) y sube los datos del panel como las noches anteriores. Todo antes de las 09:15.

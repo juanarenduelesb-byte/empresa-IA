@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 
 ## Resumen
 
-- 10476 nodos: seccion 9287, documento 772, fuente 163, habilidad 65, decision 64, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 15800 relaciones: 48 % EXTRACTADAS (escritas en la fuente), 49 % INFERIDAS (temas compartidos, con puntuación) y 432 AMBIGUAS (para revisar).
+- 10478 nodos: seccion 9289, documento 772, fuente 163, habilidad 65, decision 64, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 15803 relaciones: 48 % EXTRACTADAS (escritas en la fuente), 49 % INFERIDAS (temas compartidos, con puntuación) y 432 AMBIGUAS (para revisar).
 - 31 comunidades de temas.
 
 ## Nodos centrales
@@ -68,11 +68,11 @@ Cohesión 0.05 · 114 nodos: Jefe comercial; Éxito de cliente; Habilidades de l
 
 ### 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-Cohesión 0.13 · 110 nodos: Trabajo nocturno de Claude; Programa de Clínicas y centros; Lista de terminado: Oficios; Plan de noches: los 17 programas del catálogo, familia a familia; Catálogo de herramientas de Esclusa; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Informe de la mañana · 07/12/2026 (y 102 más)
+Cohesión 0.14 · 109 nodos: Trabajo nocturno de Claude; Programa de Clínicas y centros; Lista de terminado: Oficios; Plan de noches: los 17 programas del catálogo, familia a familia; Catálogo de herramientas de Esclusa; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Informe de la mañana · 07/12/2026 (y 101 más)
 
 ### 3 · docs · Registro de decisiones y Esclusa · empresa-IA
 
-Cohesión 0.05 · 105 nodos: Registro de decisiones; Esclusa · empresa-IA; Base de datos (D-023, propuesta); Informe de la mañana · 27/11/2026; Informe de la mañana · 29/11/2026; Plan maestro: la empresa completa, sin que se escape nada; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 97 más)
+Cohesión 0.05 · 106 nodos: Registro de decisiones; Esclusa · empresa-IA; Base de datos (D-023, propuesta); Informe de la mañana · 27/11/2026; Informe de la mañana · 29/11/2026; Plan maestro: la empresa completa, sin que se escape nada; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 98 más)
 
 ### 4 · governance/legal · Registro de fuentes y Coordinación sectorial y seguros
 

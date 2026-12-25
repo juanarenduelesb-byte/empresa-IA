@@ -36,7 +36,10 @@ from .errores import DatoNoValido, NoEncontrado
 from .presupuesto_obra import _dia, _eur, _redondea, _texto, importe, num
 
 TIPOS_IVA = {2100: "21 %", 1000: "10 %", 400: "4 %", 0: "Sin IVA"}
-RETENCIONES = {0: "Sin retención", 700: "7 %", 1500: "15 %"}  # RD 439/2007, art. 95.1
+# RD 439/2007, art. 95.1 (15 y 7 %) y 95.6 (1 %, quien está en módulos y trabaja para una empresa).
+RETENCIONES = {0: "Sin retención", 100: "1 % (en módulos)", 700: "7 %", 1500: "15 %"}
+CADA = {"mes": "cada mes", "trimestre": "cada tres meses", "semestre": "cada seis meses", "anio": "cada año"}
+MESES = {"mes": 1, "trimestre": 3, "semestre": 6, "anio": 12}
 # Consumidor (RDLeg 1/2007, art. 3.1): un particular, y también una comunidad de vecinos o una asociación sin ánimo de
 # lucro. Por eso las opciones no dicen «particular».
 CONTRATOS = {
@@ -157,7 +160,8 @@ def _campos(datos: dict) -> dict:
     if "sin_iva_motivo" in datos:
         c["sin_iva_motivo"] = _texto(datos["sin_iva_motivo"], "el motivo de ir sin IVA", 300, minimo=5)
     for clave, tabla, texto in (("iva_bp", TIPOS_IVA, "El IVA es del 21, del 10 o del 4 %, o sin IVA con su motivo."),
-                                ("retencion_bp", RETENCIONES, "La retención de IRPF es del 15 o del 7 %, o ninguna."),
+                                ("retencion_bp", RETENCIONES, "La retención de IRPF es del 15, del 7 o del 1 %, o"
+                                 " ninguna."),
                                 ("contrato", CONTRATOS, "Elige quién contrata y dónde firma.")):
         if clave in datos:
             if datos[clave] not in tabla or isinstance(datos[clave], bool):
@@ -165,6 +169,10 @@ def _campos(datos: dict) -> dict:
             c[clave] = datos[clave]
     if "descuento_bp" in datos:
         c["descuento_bp"] = _entero(datos["descuento_bp"], "El descuento (de 0 a 100 %)", 0, 10000)
+    if "cada" in datos:  # E2: lo que se cobra cada cierto tiempo
+        if datos["cada"] is not None and datos["cada"] not in CADA:
+            raise DatoNoValido("Se cobra una vez, o cada mes, tres meses, seis meses o año.")
+        c["cada"] = datos["cada"]
     if "validez_dias" in datos:
         c["validez_dias"] = _entero(datos["validez_dias"], "La validez (de 1 a 365 días)", 1, 365)
     return c
@@ -339,6 +347,8 @@ def lo_que_falta(conn: sqlite3.Connection, p: sqlite3.Row, lineas: list[dict]) -
                for ln in lineas if ln["por_revisar"] and not ln["falta"]]
     if any(ln["iva_bp"] == 0 for ln in lineas) and not p["sin_iva_motivo"]:
         faltan.append("Hay líneas sin IVA: escribe por qué (sale en el presupuesto).")
+    if p["cada"] and not p["condiciones"]:
+        faltan.append(f"Se cobra {CADA[p['cada']]}: escribe en las condiciones cuánto dura y cómo se deja.")
     if p["contrato"] is None:
         faltan.append("Di quién contrata y dónde firma: decide qué hay que contarle del derecho a desistir.")
     try:
@@ -400,6 +410,10 @@ def texto_desistimiento(d: dict) -> list[str]:
     ]
 
 
+def texto_cada(d: dict) -> str:
+    return f"Es un servicio que se repite: ese total se factura {CADA[d['cada']]} mientras dure."
+
+
 def componer(d: dict, lineas: list[dict]) -> str:
     """El texto exacto del presupuesto. `d` es lo guardado en `datos`; cambiar una coma cambia la huella."""
     e, c, t = d["emisor"], d["cliente"], d["totales"]
@@ -430,6 +444,8 @@ def componer(d: dict, lineas: list[dict]) -> str:
         texto.append(f"Base al {TIPOS_IVA[x['iva_bp']]}: {_eur(x['base_cent'])} · IVA {_eur(x['cuota_cent'])}"
                      if x["iva_bp"] else f"Base sin IVA: {_eur(x['base_cent'])}")
     texto.append(f"TOTAL con impuestos: {_eur(t['total_cent'])}")
+    if d.get("cada"):
+        texto.append(texto_cada(d))
     if d["sin_iva_motivo"]:
         texto.append(f"Sin IVA: {d['sin_iva_motivo']}")
     if d["retencion_bp"]:
@@ -465,6 +481,7 @@ def presentar(conn: sqlite3.Connection, pres_id: int, persona_id: int, momento: 
                                   "contrato")},
              "sin_iva_motivo": p["sin_iva_motivo"] if any(ln["iva_bp"] == 0 for ln in lineas) else None,
              "totales": t, "presentado_en": cuando, "plantilla": PLANTILLA,
+             **({"cada": p["cada"]} if p["cada"] else {}),  # solo si lo lleva: los de siempre se guardan igual
              "valido_hasta": (momento.date() + timedelta(days=p["validez_dias"])).isoformat()}
         documento = componer(d, lineas)
         # Un doble toque no hace otra versión: sería igual que la que el cliente ya tiene.
@@ -544,7 +561,7 @@ def repetir(conn: sqlite3.Connection, pres_id: int, persona_id: int, cliente_id:
     p = _pres(conn, pres_id)
     with transaccion(conn):
         datos = {k: p[k] for k in ("titulo", "lugar", "iva_bp", "sin_iva_motivo", "descuento_bp", "retencion_bp",
-                                   "validez_dias", "condiciones")}
+                                   "validez_dias", "condiciones", "cada")}
         otro = cliente_id is not None and cliente_id != p["cliente_id"]
         if otro:
             datos["lugar"] = None
@@ -607,7 +624,7 @@ def _cambios_sin_presentar(conn: sqlite3.Connection, p: sqlite3.Row, lineas: lis
     campos = ("numero", "partida_id", "descripcion", "unidad", "cantidad_mil", "precio_cent", "descuento_bp", "iva_bp",
               "opcional")
     if any(p[k] != d[k] for k in ("titulo", "lugar", "descuento_bp", "retencion_bp", "validez_dias", "condiciones",
-                                  "contrato")):
+                                  "contrato")) or p["cada"] != d.get("cada"):
         return True
     if _destinatario(conn, p["cliente_id"]) != d["cliente"]:  # por ejemplo, ha pedido que salga su NIF
         return True
@@ -645,7 +662,7 @@ def ver(conn: sqlite3.Connection, pres_id: int, hoy: date | None = None) -> dict
 
 def opciones() -> dict:
     return {"iva": {str(k): v for k, v in TIPOS_IVA.items()}, "retencion": {str(k): v for k, v in RETENCIONES.items()},
-            "contrato": CONTRATOS, "motivos": MOTIVOS, "unidades": banco_precios.UNIDADES}
+            "contrato": CONTRATOS, "cada": CADA, "motivos": MOTIVOS, "unidades": banco_precios.UNIDADES}
 
 
 def lista(conn: sqlite3.Connection, hoy: date | None = None, estado: str = "", q: str = "",

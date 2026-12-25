@@ -545,3 +545,11 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Riesgo: sin el sello de borrador es más fácil mandar fuera algo sin leerlo. Mitigación: el aviso de datos por confirmar y la nota de Calidad.
 - Estado: pedida por Juan el 24/12/2026 en el chat; pendiente de que dé por bueno el resultado.
 
+## D-066 — Facturas de proveedores, como módulo de Gestión y con el lector apagado
+- Fecha: 25/12/2026 (E3, tanda de las 14:20)
+- Decisión (propuesta): (1) las facturas de proveedores son el módulo `facturas` del programa de centros, que hoy necesita Gestión: lo que se apunta es un gasto de los de siempre. (2) Entran arrastradas o desde una **carpeta vigilada** al lado de la de archivos; el programa la lee y no mueve ni borra nada. (3) **Nada se apunta sin una persona y sin cuadrar** con el total del papel. (4) El lector con IA queda enchufable y **apagado**, como en Presupuestos (D-057): rellena el formulario, no ve ni decide nada más, y si su respuesta no tiene la forma pedida se tira.
+- Motivo: la bandeja, el cuadre y los repetidos valen sin IA. Encender un lector saca del ordenador documentos con datos de terceros: pide proveedor, coste y contrato de encargado.
+- Alternativas descartadas: un programa aparte (repetir proveedores, gastos, copias y permisos); apuntar solo lo que cuadra (un total mal leído también puede cuadrar); leer Facturae o UBL sin la especificación delante.
+- Riesgo: sin lector ni factura electrónica ahorra poco tecleo, que es lo que promete el competidor. No debería venderse como «se leen solas».
+- Sin tecnología nueva.
+- Estado: propuesta (la aprueba un socio).

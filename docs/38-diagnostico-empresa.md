@@ -34,7 +34,7 @@ Para preparar el modelo de precios. Escrito por Claude con lo que hay en el repo
 | Alojamientos | 11 de 21 hechas, 9 a medias | Parte a SES.Hospedajes, VERI*FACTU, abogado, revisión por un dueño | Hecho |
 | Concesionario | 0 de 18 hechas, 17 a medias | Que los socios lo activen, asesor, abogado, VERI*FACTU, revisión por un compraventa | Hecho |
 | Presupuestos | 13 de 16 hechas, 2 a medias | Que los socios lo activen (D-057), un modelo de IA, cronómetro con una persona | Hecho |
-| Gestión | 7 de 15 hechas, 5 a medias | Que los socios lo activen (D-062), asesor fiscal, VERI*FACTU, facturar una señal o una parte | Hecho |
+| Gestión | 9 de 16 hechas, 5 a medias | Que los socios lo activen (D-062), asesor fiscal, VERI*FACTU, facturar una señal o una parte | Hecho |
 | Facturas, Recepcionista, Lectura IA, Hostelería | 0 hechas | Todo | Hecho |
 | Consultoría por fases | Oferta definida; el proceso de referencia (D-011) se recorre entero con la IA simulada | Terminarlo antes del 12/02/2027 | Hecho |
 | Servicios a medida (10) | Propuesta (D-053), nada construido | Aprobación de los socios | Hecho |

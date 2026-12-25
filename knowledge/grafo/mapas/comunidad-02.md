@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 112
+miembros: 113
 cohesion: 0.13
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-112 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
+113 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
 
 ## Documentos
 
@@ -24,49 +24,49 @@ tags:
 - [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
 - [[docs/39-proceso-referencia|Proceso de referencia: estado y plan hasta el Control B]]
 - [[docs/informes/2026-12-03|Informe de la mañana · 03/12/2026]]
-- [[docs/informes/2026-12-08|Informe de la mañana · 08/12/2026]]
 - [[servicios/oficios/alojamientos/README|Alojamientos]]
+- [[docs/informes/2026-12-08|Informe de la mañana · 08/12/2026]]
 - [[servicios/clinicas-y-centros/CIERRE|Cierre de Clínicas y centros]]
+- [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
 - [[docs/informes/2026-12-10|Informe de la mañana · 10/12/2026]]
 - [[docs/informes/2026-12-16|Informe de la mañana · 16/12/2026]]
 - [[servicios/oficios/alojamientos/AUDITORIA|Auditoría de Alojamientos (A10, 19/12/2026)]]
 - [[servicios/oficios/taller/GUIA|Guía rápida: Taller]]
 - [[servicios/oficios/taller/AUDITORIA|Auditoría del Taller (T15, 14/12/2026)]]
-- [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
-- [[servicios/oficios/reformas/GUIA|Guía rápida: Reformas]]
 - [[servicios/01-por-donde-empezar|Por dónde empezar]]
+- [[servicios/oficios/reformas/GUIA|Guía rápida: Reformas]]
 - [[servicios/hosteleria/TERMINADO|Lista de terminado: Hostelería]]
 - [[servicios/hosteleria/README|Hostelería]]
 - [[servicios/oficios/reformas/AUDITORIA|Auditoría de Reformas (R10, 16/12/2026)]]
 - [[docs/informes/README|Informes de la mañana]]
-- [[servicios/oficios/concesionario/GUIA|Guía rápida: Concesionario]]
 - [[servicios/oficios/taller/README|Taller]]
-- [[servicios/oficios/alojamientos/normativa|Alojamientos: norma y formatos leídos (A0, 14/12/2026)]]
+- [[servicios/oficios/concesionario/GUIA|Guía rápida: Concesionario]]
 - [[docs/informes/2026-12-14|Informe de la mañana · 14/12/2026]]
 - [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
 - [[docs/fuentes/aeat/README|VERI*FACTU: documentos oficiales y qué falta]]
 - [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
+- [[servicios/oficios/alojamientos/normativa|Alojamientos: norma y formatos leídos (A0, 14/12/2026)]]
 - [[servicios/oficios/alojamientos/GUIA|Guía rápida: Alojamientos]]
 - [[servicios/oficios/reformas/README|Reformas]]
 - [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
 - [[servicios/README|Servicios: programas por sector]]
-- [[docs/informes/2026-12-15|Informe de la mañana · 15/12/2026]]
 - [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
-- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
 - [[servicios/oficios/reformas/normativa|Normativa de Reformas: IVA de las obras en vivienda y contenido de la factura]]
+- [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
+- [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
+- [[docs/informes/2026-12-15|Informe de la mañana · 15/12/2026]]
 - [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
 - [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
 - [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
 - [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
 - [[docs/informes/2026-12-19|Informe de la mañana · 19/12/2026]]
-- [[docs/38-diagnostico-empresa|Diagnóstico de Esclusa a 18/12/2026]]
-- [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
-- [[servicios/oficios/concesionario/README|Concesionario]]
+- [[servicios/oficios/concesionario/normativa|Normativa del Concesionario: IVA de los coches usados, factura, libro y garantía]]
 - [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículos 9, 14, 15 y 16]]
+- [[docs/38-diagnostico-empresa|Diagnóstico de Esclusa a 18/12/2026]]
+- [[servicios/oficios/concesionario/README|Concesionario]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
 - [[servicios/hosteleria/normativa|Normativa de Hostelería: lo leído y lo que falta]]
 - [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
-- [[servicios/oficios/concesionario/normativa|Normativa del Concesionario: IVA de los coches usados, factura, libro y garantía]]
 - [[knowledge/comercial/primera-conversacion/guion-demo-10-minutos|Guion de demo de 10 minutos]]
 - [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
 - [[docs/informes/2026-12-22|Informe de la mañana · 22/12/2026]]
@@ -87,12 +87,13 @@ tags:
 - [[knowledge/grafo/decisiones/D-054|D-054 · Hostelería como familia nueva y su lugar en el orden]]
 - [[knowledge/grafo/decisiones/D-050|D-050 · Clínicas y centros se da por terminado; se pasa a Oficios]]
 - [[knowledge/grafo/decisiones/D-053|D-053 · Servicios a medida como familia propia]]
-- [[knowledge/grafo/decisiones/D-039|D-039 · Carpeta negocio/ para los modelos financieros y el trabajo comercial, convertidos a texto para el cerebro]]
+- [[knowledge/grafo/decisiones/D-057|D-057 · Presupuestos para autónomos, como perfil del programa de centros]]
 - [[knowledge/grafo/decisiones/D-049|D-049 · Validador de XML para la remesa SEPA]]
 - [[knowledge/grafo/decisiones/D-052|D-052 · El programa de centros funcionará como VERI*FACTU (remitiendo a la AEAT)]]
-- [[knowledge/grafo/decisiones/D-057|D-057 · Presupuestos para autónomos, como perfil del programa de centros]]
+- [[knowledge/grafo/decisiones/D-039|D-039 · Carpeta negocio/ para los modelos financieros y el trabajo comercial, convertidos a texto para el cerebro]]
 - [[knowledge/grafo/decisiones/D-062|D-062 · Gestión para autónomos, como perfil propio sobre la facturación común]]
 - [[knowledge/grafo/decisiones/D-058|D-058 · Cómo se ejecuta y se guarda el proceso del siniestro]]
+- [[knowledge/grafo/decisiones/D-066|D-066 · Facturas de proveedores, como módulo de Gestión y con el lector apagado]]
 - [[knowledge/grafo/decisiones/D-061|D-061 · La oficina enseña también lo que se hace en los chats y en las tareas programadas]]
 
 ## Fuentes

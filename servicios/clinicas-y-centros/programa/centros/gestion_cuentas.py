@@ -20,14 +20,17 @@ import csv
 import io
 import json
 import sqlite3
+import zipfile
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
-from . import facturacion, gestion_factura, gestion_gasto, limite_efectivo
+from . import facturacion, gestion_cuotas, gestion_factura, gestion_gasto, limite_efectivo
 from . import presupuestos as pr
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 from .exportar import _texto as texto_csv
 from .gestion_gasto import _Pago
+from .gestion_parte import CLASES
 from .presupuesto_obra import _dia, _eur, _texto
 
 FORMAS = {"transferencia": "Transferencia", "tarjeta": "Tarjeta", "bizum": "Bizum", "efectivo": "Efectivo",
@@ -65,23 +68,100 @@ def cobrado(conn: sqlite3.Connection, version_id: int) -> int:
 
 def cuenta(conn: sqlite3.Connection, version_id: int) -> dict:
     """Lo que hay que cobrar de un presupuesto facturado, lo cobrado, lo que falta y lo que sobra."""
-    f = gestion_factura.vigente(conn, version_id)
-    a_cobrar = f["total_cent"] - gestion_factura.de_factura_id(conn, f["id"])["retencion_cent"] if f else 0
+    a_cobrar = sum(f["a_cobrar_cent"] for f in gestion_factura.vigentes(conn, version_id))
     ya = cobrado(conn, version_id)
     return {"a_cobrar_cent": a_cobrar, "cobrado_cent": ya, "pendiente_cent": max(a_cobrar - ya, 0),
             "por_devolver_cent": max(ya - a_cobrar, 0)}
 
 
+def _unido(conn: sqlite3.Connection, version_id: int) -> dict[int, int]:
+    """Lo cobrado menos lo devuelto que se apuntó desde cada factura."""
+    return {x[0]: max(x[1], 0) for x in conn.execute(
+        "SELECT x.factura_id, SUM(CASE c.tipo WHEN 'cobro' THEN c.importe_cent ELSE -c.importe_cent END)"
+        " FROM gestion_cobro_factura x JOIN gestion_cobro c ON c.id = x.cobro_id WHERE c.version_id = ?"
+        " AND c.anulado_en IS NULL GROUP BY x.factura_id", (version_id,)).fetchall()}
+
+
+def por_factura(conn: sqlite3.Connection, version_id: int) -> dict[int, dict]:
+    """Cómo va el cobro de cada factura de un presupuesto (E1). Cada cobro cuenta para la factura con la que se apuntó;
+    lo que no tiene factura, o le sobra a la suya, para la que antes vence (y las señales, al final)."""
+    vigentes = {f["id"]: f for f in gestion_factura.vigentes(conn, version_id)}
+    vence = {fid: gestion_factura.de_factura_id(conn, fid)["vencimiento"] for fid in vigentes}
+    queda, ya, unido = cobrado(conn, version_id), dict.fromkeys(vigentes, 0), _unido(conn, version_id)
+    for fid in vigentes:
+        ya[fid] = min(unido.get(fid, 0), vigentes[fid]["a_cobrar_cent"], queda)
+        queda -= ya[fid]
+    for fid in sorted(vigentes, key=lambda i: (vigentes[i]["clase"] == "senal", vence[i], i)):
+        mas = min(queda, vigentes[fid]["a_cobrar_cent"] - ya[fid])
+        ya[fid] += mas
+        queda -= mas
+    return {fid: {"a_cobrar_cent": f["a_cobrar_cent"], "cobrado_cent": ya[fid],
+                  "pendiente_cent": f["a_cobrar_cent"] - ya[fid], "por_devolver_cent": 0}
+            for fid, f in vigentes.items()}
+
+
+def senales_sueltas(conn: sqlite3.Connection, version_id: int) -> dict:
+    """El dinero de señales cuya factura se rectificó y que no está en otra (`cobros`), y cuánto queda de él después de
+    lo devuelto (`queda_cent`). Al hacer otra señal se pregunta si es este: el programa no lo adivina."""
+    cobros = [{**dict(c), "forma_texto": FORMAS[c["forma"]]} for c in conn.execute(
+        "SELECT DISTINCT c.id, c.fecha, c.forma, c.importe_cent FROM gestion_cobro c"
+        " JOIN gestion_cobro_factura x ON x.cobro_id = c.id JOIN gestion_parcial p ON p.factura_id = x.factura_id"
+        " WHERE c.version_id = ? AND c.tipo = 'cobro' AND c.anulado_en IS NULL AND p.clase = 'senal' AND NOT EXISTS"
+        " (SELECT 1 FROM gestion_cobro_factura y JOIN gestion_vigente v ON v.factura_id = y.factura_id"
+        " WHERE y.cobro_id = c.id) ORDER BY c.id", (version_id,)).fetchall()]
+    if not cobros:
+        return {"cobros": [], "queda_cent": 0}
+    devuelto = conn.execute("SELECT IFNULL(SUM(importe_cent), 0) FROM gestion_cobro WHERE version_id = ? AND"
+                            " tipo = 'devolucion' AND anulado_en IS NULL AND id > ?",
+                            (version_id, cobros[0]["id"])).fetchone()[0]
+    queda = min(sum(c["importe_cent"] for c in cobros) - devuelto, cobrado(conn, version_id))
+    return {"cobros": cobros, "queda_cent": queda} if queda > 0 else {"cobros": [], "queda_cent": 0}
+
+
+def cobrar_senal(conn: sqlite3.Connection, version_id: int, factura_id: int, persona_id: int, dia: str,
+                 forma: str | None, momento: datetime, cobro_ids: list[int] | None = None,
+                 cobro_nuevo: bool = False) -> None:
+    """El cobro de una señal, con su factura. `cobro_ids`: es dinero de señales que se rectificaron y ya estaba
+    apuntado. `cobro_nuevo`: es otro pago, o lo es la parte que falta. Si no llega y no se ha dicho, no se inventa."""
+    if forma not in FORMAS:
+        raise DatoNoValido("Di cómo te han pagado la señal.")
+    aceptado = pr.version(conn, version_id)["aceptado_total_cent"]
+    limite_efectivo.comprobar([_Pago(forma)], aceptado, "Este trabajo")
+    falta = next(x["a_cobrar_cent"] for x in gestion_factura.vigentes(conn, version_id) if x["id"] == factura_id)
+    sueltas = senales_sueltas(conn, version_id)
+    importes, elegidos = {x["id"]: x["importe_cent"] for x in sueltas["cobros"]}, set(cobro_ids or ())
+    if not elegidos <= set(importes):
+        raise DatoNoValido("Ese cobro no es de una señal rectificada, o ya está en otra factura.")
+    if importes and not elegidos and not cobro_nuevo:
+        x = sueltas["cobros"][0]
+        raise DatoNoValido(f"Ya tenías apuntada una señal de {_eur(x['importe_cent'])} del {_dia(x['fecha'])}, de una"
+                           " factura que se rectificó: di si es el mismo dinero o es otro pago.")
+    for cid in sorted(elegidos):
+        conn.execute("INSERT INTO gestion_cobro_factura (cobro_id, factura_id) VALUES (?, ?)", (cid, factura_id))
+    falta -= min(sum(importes[x] for x in elegidos), sueltas["queda_cent"])
+    if falta <= 0:
+        return
+    if elegidos and not cobro_nuevo:
+        raise DatoNoValido(f"Con el dinero que ya tenías apuntado faltan {_eur(falta)} para esta señal: di si hay"
+                           " además otro pago, o baja el importe.")
+    if falta > cuenta(conn, version_id)["pendiente_cent"]:
+        raise DatoNoValido("Hay dinero apuntado de más, de una factura que se rectificó: apunta su devolución o vuelve"
+                           " a hacer aquella factura antes de esta señal. Así no se pierde ningún pago.")
+    cobrar(conn, version_id, persona_id, dia, falta, forma, "Señal", momento=momento, factura_id=factura_id)
+
+
 def cobrar(conn: sqlite3.Connection, version_id: int, persona_id: int, fecha: str, importe_cent: int, forma: str,
-           nota: str | None = None, tipo: str = "cobro", momento: datetime | None = None) -> int:
-    """Apunta un cobro, entero o a medias, o una devolución."""
+           nota: str | None = None, tipo: str = "cobro", momento: datetime | None = None,
+           factura_id: int | None = None) -> int:
+    """Apunta un cobro, entero o a medias, o una devolución. `factura_id`: de cuál es, si el presupuesto lleva
+    varias."""
     momento = momento or datetime.now()
     nota, dia = _comunes(importe_cent, forma, nota), _fecha(fecha, momento.date())
     with transaccion(conn):
         v = pr.version(conn, version_id)
         c = cuenta(conn, version_id)
         if tipo == "cobro":
-            if gestion_factura.vigente(conn, version_id) is None:
+            if not gestion_factura.vigentes(conn, version_id):
                 raise DatoNoValido(f"El presupuesto {v['numero']} no tiene factura: hazla antes de apuntar el cobro.")
             if importe_cent > c["pendiente_cent"]:
                 raise DatoNoValido(f"Quedan {_eur(c['pendiente_cent'])} por cobrar: no se puede apuntar más.")
@@ -90,17 +170,34 @@ def cobrar(conn: sqlite3.Connection, version_id: int, persona_id: int, fecha: st
                 raise DatoNoValido(f"Has cobrado {_eur(c['cobrado_cent'])}: no se puede devolver más.")
         else:
             raise DatoNoValido("Es un cobro o una devolución.")
-        limite_efectivo.comprobar([_Pago(forma)], v["aceptado_total_cent"], "Este trabajo")  # la devolución, también
-        return conn.execute("INSERT INTO gestion_cobro (version_id, tipo, fecha, importe_cent, forma, nota, persona_id,"
+        limite_efectivo.comprobar([_Pago(forma)], max(v["aceptado_total_cent"], importe_cent),
+                                  "Este trabajo")  # la devolución, también; y varias cuotas pagadas de una vez
+        if factura_id is not None:
+            f = next((f for f in gestion_factura.vigentes(conn, version_id) if f["id"] == factura_id), None)
+            if f is None:
+                raise DatoNoValido("Ese cobro no es de una factura vigente de este presupuesto.")
+            # Lo mismo que enseña la pantalla: un cobro que se devolvió ya no ocupa sitio.
+            tope = (por_factura(conn, version_id)[factura_id]["pendiente_cent"] if tipo == "cobro"
+                    else _unido(conn, version_id).get(factura_id, 0))
+            if importe_cent > tope:
+                raise DatoNoValido(f"En la factura {f['codigo']} " + (
+                    f"quedan {_eur(tope)}: apunta el resto desde la otra factura." if tipo == "cobro" else
+                    f"hay apuntados {_eur(tope)}: no se puede devolver más."))
+        cid = conn.execute("INSERT INTO gestion_cobro (version_id, tipo, fecha, importe_cent, forma, nota, persona_id,"
                             " momento) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                             (version_id, tipo, dia, importe_cent, forma, nota, persona_id,
                              momento.isoformat(timespec="seconds"))).lastrowid
+        if factura_id is not None:
+            conn.execute("INSERT INTO gestion_cobro_factura (cobro_id, factura_id) VALUES (?, ?)", (cid, factura_id))
+        return cid
 
 
 def movimientos(conn: sqlite3.Connection, tabla: str, clave) -> list[dict]:
     """Los cobros de un presupuesto o los pagos de un gasto, también los anulados."""
     campo = "version_id" if tabla == "cobros" else "recepcion"
-    return [{**dict(x), "forma_texto": FORMAS[x["forma"]]} for x in conn.execute(
+    de = dict(conn.execute("SELECT x.cobro_id, group_concat(f.codigo, ', ') FROM gestion_cobro_factura x JOIN factura f"
+                           " ON f.id = x.factura_id GROUP BY x.cobro_id").fetchall()) if tabla == "cobros" else {}
+    return [{**dict(x), "forma_texto": FORMAS[x["forma"]], "factura": de.get(x["id"])} for x in conn.execute(
         f"SELECT m.*, p.nombre AS persona FROM {_TABLAS[tabla]} m JOIN persona p ON p.id = m.persona_id"  # noqa: S608
         f" WHERE m.{campo} = ? ORDER BY m.fecha, m.id", (clave,))]
 
@@ -129,7 +226,7 @@ def por_cobrar(conn: sqlite3.Connection, hoy: date) -> list[dict]:
     for f in gestion_factura.lista(conn, limite=-1):
         if f["rectifica"] or f["rectificada_por"]:
             continue
-        c = cuenta(conn, f["version_id"])
+        c = por_factura(conn, f["version_id"])[f["id"]]
         if c["pendiente_cent"]:
             salida.append({**{k: f[k] for k in ("id", "codigo", "fecha", "cliente", "cliente_id", "vencimiento",
                                                 "version_id", "pres_id")}, **c, **_vence(f["vencimiento"], hoy)})
@@ -142,7 +239,7 @@ def facturas(conn: sqlite3.Connection, hoy: date, pres_id: int | None = None) ->
     for f in gestion_factura.lista(conn, pres_id):
         estado = "rectifica" if f["rectifica"] else "rectificada" if f["rectificada_por"] else None
         if estado is None:
-            c = cuenta(conn, f["version_id"])
+            c = por_factura(conn, f["version_id"])[f["id"]]
             f["pendiente_cent"] = c["pendiente_cent"]
             estado = ("cobrada" if not c["pendiente_cent"] else "vencida" if f["vencimiento"] < hoy.isoformat()
                       else "a_medias" if c["cobrado_cent"] else "pendiente")
@@ -240,7 +337,9 @@ def hoy(conn: sqlite3.Connection, dia: date) -> dict:
     semana = [x for x in v["pagar"] if x["vencimiento"] <= fin]
     # Los de los últimos doce meses: lo que todavía puede pedir la gestoría sin buscar en cajas.
     gastos = gestion_gasto.lista(conn, (dia - timedelta(days=365)).isoformat(), dia.isoformat(), sin_completar=True)
-    return {"por_facturar": gestion_factura.por_facturar(conn), "vencidas": [x for x in v["cobrar"] if x["vencida"]],
+    cuotas = gestion_cuotas.lista(conn, dia)
+    return {"por_facturar": gestion_factura.por_facturar(conn), "cuotas": cuotas["preparadas"],
+            "cuotas_por_empezar": len(cuotas["por_empezar"]), "vencidas": [x for x in v["cobrar"] if x["vencida"]],
             "pagos_semana": semana, "devolver": v["devolver"], "sin_completar": len(gastos["gastos"]), **v["sumas"]}
 
 
@@ -290,10 +389,13 @@ def libro_ingresos(conn: sqlite3.Connection, desde: str, hasta: str) -> str:
             "SELECT f.*, g.fecha_operacion, g.retencion_bp, g.retencion_cent, g.datos, o.codigo AS rectifica"
             " FROM gestion_factura g JOIN factura f ON f.id = g.factura_id LEFT JOIN factura o ON o.id = f.rectifica_id"
             " WHERE f.fecha BETWEEN ? AND ? ORDER BY f.fecha, f.serie, f.numero", _periodo(desde, hasta)).fetchall():
+        d = json.loads(f["datos"])
+        clase = (f"{CLASES[d['clase']]}: " if d.get("clase") else
+                 f"Del {_dia(d['periodo']['desde'])} al {_dia(d['periodo']['hasta'])}: " if d.get("periodo") else "")
         for i, (bp, base, cuota) in enumerate(facturacion.tipos_iva(conn, f)):
             filas.append([
                 f["codigo"], _dia(f["fecha"]), _dia(f["fecha_operacion"]) if f["fecha_operacion"] != f["fecha"] else "",
-                f["destinatario_nif"], f["destinatario_nombre"], "", json.loads(f["datos"])["titulo"], _num(base),
+                f["destinatario_nif"], f["destinatario_nombre"], "", clase + d["titulo"], _num(base),
                 _pct(bp), _num(cuota), _num(f["exento_cent"]) if i == 0 else "",
                 _pct(f["retencion_bp"]) if i == 0 and f["retencion_bp"] else "",
                 _num(f["retencion_cent"]) if i == 0 and f["retencion_bp"] else "",
@@ -319,3 +421,36 @@ def libro_gastos(conn: sqlite3.Connection, desde: str, hasta: str) -> str:
                 _num(g["retencion_cent"]) if i == 0 and g["retencion_bp"] else "",
                 _num(g["total_cent"]) if i == 0 else "", "sí" if g["adjunto_sha256"] else "no"])
     return _csv(GASTOS, filas)
+
+
+def para_la_gestoria(conn: sqlite3.Connection, carpeta: Path | None, desde: str, hasta: str) -> bytes:
+    """Todo lo del periodo en un ZIP (E3, FA3): los dos libros, las facturas hechas en PDF y el justificante de cada
+    gasto con su número de recepción. Lo que falte o no se pueda leer se dice en un aviso dentro del propio ZIP."""
+    d, h = _periodo(desde, hasta)
+    avisos, salida = [], io.BytesIO()
+    with zipfile.ZipFile(salida, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(f"libro-ingresos-{d}-{h}.csv", "\ufeff" + libro_ingresos(conn, d, h))
+        z.writestr(f"libro-gastos-{d}-{h}.csv", "\ufeff" + libro_gastos(conn, d, h))
+        for f in conn.execute("SELECT f.id, f.codigo FROM gestion_factura g JOIN factura f ON f.id = g.factura_id"
+                              " WHERE f.fecha BETWEEN ? AND ? ORDER BY f.id", (d, h)).fetchall():
+            try:
+                nombre, datos = gestion_factura.hacer_pdf(conn, f["id"])
+                z.writestr(f"ingresos/{nombre}", datos)
+            except DatoNoValido as e:
+                avisos.append(f"{f['codigo']}: {e}")
+        for g in conn.execute("SELECT id, recepcion, proveedor_nombre, adjunto_sha256 FROM gestion_gasto WHERE"
+                              " anulado_en IS NULL AND fecha BETWEEN ? AND ? ORDER BY recepcion", (d, h)).fetchall():
+            if not g["adjunto_sha256"]:
+                avisos.append(f"{g['recepcion']}, {g['proveedor_nombre']}: sin justificante.")
+                continue
+            try:
+                nombre, _, datos = gestion_gasto.justificante(conn, carpeta, g["id"])
+                z.writestr(f"gastos/{nombre}", datos)
+            except (DatoNoValido, NoEncontrado) as e:
+                avisos.append(f"{g['recepcion']}, {g['proveedor_nombre']}: {e}")
+        por_revisar = conn.execute("SELECT COUNT(*) FROM factura_recibida WHERE estado = 'pendiente'").fetchone()[0]
+        if por_revisar:
+            avisos.append(f"Facturas de proveedores que siguen por revisar en la bandeja: {por_revisar}.")
+        if avisos:
+            z.writestr("FALTA.txt", "\ufeffLo que falta en este envío:\r\n" + "\r\n".join(avisos) + "\r\n")
+    return salida.getvalue()

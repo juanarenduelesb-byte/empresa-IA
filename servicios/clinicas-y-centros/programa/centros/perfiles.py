@@ -225,6 +225,9 @@ class Perfil(_Estricto):
         # Gestión (GT1, D-062): factura lo que se aceptó en un presupuesto; sin presupuestos no tiene qué facturar.
         if "gestion" in self.modulos and "presupuestos" not in self.modulos:
             raise ValueError("Un perfil de gestión necesita el módulo de presupuestos.")
+        # Facturas de proveedores (E3): lo que se apunta es un gasto de Gestión.
+        if "facturas" in self.modulos and "gestion" not in self.modulos:
+            raise ValueError("Un perfil con facturas de proveedores necesita el módulo de gestión.")
         # Alojamientos (A1): las reservas son de una unidad (apartamento, habitación o casa).
         if "reservas" in self.modulos and "unidades" not in self.modulos:
             raise ValueError("Un perfil con reservas necesita el módulo de unidades.")

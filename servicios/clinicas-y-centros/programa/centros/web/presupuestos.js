@@ -30,9 +30,9 @@ async function pintaPresupuestos() {
   if (!esGestion()) return muestra("agenda");
   if (estado.presAbierto) return pintaPresupuesto(estado.presAbierto);
   estado.subPres ||= "lista";
-  const barra = h("div", { class: "pestanas", role: "tablist", "aria-label": "Presupuestos, tarifas o mis datos" }, [["lista", "Presupuestos"], ...(tieneModulo("gestion") ? [["facturas", "Facturas"], ["gastos", "Gastos"], ["cuentas", "Cobros y pagos"]] : []), ["seguimiento", "Seguimiento"], ["como", "Cómo van"], ["tarifas", "Tarifas"], ["datos", "Mis datos"]].map(([clave, texto]) =>
+  const barra = h("div", { class: "pestanas", role: "tablist", "aria-label": "Presupuestos, tarifas o mis datos" }, [["lista", "Presupuestos"], ...(tieneModulo("gestion") ? [["facturas", "Facturas"], ...(tieneModulo("facturas") ? [["recibidas", "Por revisar"]] : []), ["gastos", "Gastos"], ["cuentas", "Cobros y pagos"]] : []), ["seguimiento", "Seguimiento"], ["como", "Cómo van"], ["tarifas", "Tarifas"], ["datos", "Mis datos"]].map(([clave, texto]) =>
     h("button", { type: "button", role: "tab", class: estado.subPres === clave ? "activa" : "", "aria-selected": String(estado.subPres === clave), onclick: () => { estado.subPres = clave; pintaPresupuestos().catch((e) => avisa(e.message, true)); } }, texto)));
-  return { lista: pintaListaPres, facturas: pintaFacturasGestion, gastos: pintaGastosGestion, cuentas: pintaCuentasGestion, seguimiento: pintaSeguimiento, como: pintaComoVan, tarifas: pintaTarifas, datos: pintaMisDatos }[estado.subPres](barra);
+  return { lista: pintaListaPres, facturas: pintaFacturasGestion, recibidas: pintaRecibidas, gastos: pintaGastosGestion, cuentas: pintaCuentasGestion, seguimiento: pintaSeguimiento, como: pintaComoVan, tarifas: pintaTarifas, datos: pintaMisDatos }[estado.subPres](barra);
 }
 
 function abrePresupuesto(id) { estado.presAbierto = id; if (document.getElementById("dialogo").open) cierraDialogo(); muestra("presupuestos"); }
@@ -226,11 +226,11 @@ function dibujaPresupuesto(v, tarifas) {
   const cuentas = h("section", { class: "tarjeta" }, h("h2", {}, "Total"), h("dl", { class: "totales-factura totales-pres" },
     t.descuento_cent ? [h("dt", {}, "Suma"), h("dd", {}, euros(t.suma_cent)), h("dt", {}, `Descuento ${pctBp(v.descuento_bp)}`), h("dd", {}, "−" + euros(t.descuento_cent))] : null,
     t.por_tipo.map((x) => [h("dt", {}, x.iva_bp ? `Base al ${pctBp(x.iva_bp)}` : "Base sin IVA"), h("dd", {}, euros(x.base_cent)), x.iva_bp ? [h("dt", {}, `IVA ${pctBp(x.iva_bp)}`), h("dd", {}, euros(x.cuota_cent))] : null]),
-    h("dt", { class: "total" }, "Total con IVA"), h("dd", { class: "total" }, euros(t.total_cent)),
+    h("dt", { class: "total" }, v.cada ? `Total con IVA, ${v.opciones.cada[v.cada]}` : "Total con IVA"), h("dd", { class: "total" }, euros(t.total_cent)),
     v.retencion_bp ? [h("dt", {}, `Retención IRPF ${pctBp(v.retencion_bp)}`), h("dd", {}, "−" + euros(t.retencion_cent)), h("dt", {}, "Te pagarán"), h("dd", {}, euros(t.a_cobrar_cent))] : null,
     v.opcionales_cent ? [h("dt", { class: "tenue" }, "Opcionales, sin IVA"), h("dd", { class: "tenue" }, euros(v.opcionales_cent))] : null));
   const sel = (nombre, texto, control) => h("label", {}, texto, control);
-  const condiciones = h("textarea", { rows: 4, maxlength: 2000, disabled: !abierto, placeholder: "Plazo, forma de pago, qué no está incluido…", onchange: (ev) => guarda({ condiciones: ev.target.value || null }) }, v.condiciones || "");
+  const condiciones = h("textarea", { rows: 4, maxlength: 2000, disabled: !abierto, placeholder: v.cada ? "Cuánto dura, cómo se deja, forma de pago…" : "Plazo, forma de pago, qué no está incluido…", onchange: (ev) => guarda({ condiciones: ev.target.value || null }) }, v.condiciones || "");
   const motivo = h("input", { maxlength: 300, value: v.sin_iva_motivo || "", disabled: !abierto, placeholder: "Por ejemplo: exento, art. 20 de la Ley del IVA", onchange: (ev) => guarda({ sin_iva_motivo: ev.target.value || null }) });
   const opciones = h("section", { class: "tarjeta opciones-pres" }, h("h2", {}, "Cómo se presenta"),
     sel("contrato", "Quién contrata y dónde firma", selectOpciones("contrato", v.opciones.contrato, v.contrato, "Elige…", { disabled: !abierto, onchange: (ev) => { if (ev.target.value) guarda({ contrato: ev.target.value }); } })),
@@ -243,6 +243,8 @@ function dibujaPresupuesto(v, tarifas) {
     h("div", { class: "fila" },
       sel("retencion_bp", "Retención de IRPF", selectOpciones("retencion_bp", v.opciones.retencion, v.retencion_bp, null, { disabled: !abierto, onchange: (ev) => guarda({ retencion_bp: Number(ev.target.value) }) })),
       sel("validez", "Válido (días)", h("input", { type: "number", min: 1, max: 365, value: v.validez_dias, disabled: !abierto, onchange: (ev) => guarda({ validez_dias: Number(ev.target.value) }) }))),
+    tieneModulo("gestion") ? sel("cada", "Se cobra", selectOpciones("cada", { "": "Una vez", ...Object.fromEntries(Object.entries(v.opciones.cada).map(([k, t]) => [k, t[0].toUpperCase() + t.slice(1)])) }, v.cada || "", null, { disabled: !abierto, onchange: (ev) => guarda({ cada: ev.target.value || null }) })) : null,
+    v.cada ? h("p", { class: "tenue pequeno" }, "El precio es el de cada vez. Cuando lo acepte, dirás desde qué día, y las facturas saldrán preparadas para que las apruebes.") : null,
     v.aviso_retencion ? h("p", { class: "alerta suave" }, "Un particular no te retiene IRPF. Lo hacen las empresas, los profesionales y también las comunidades de propietarios (RD 439/2007, art. 76.1). Si es un particular, quita la retención.") : null,
     v.aviso_validez ? h("p", { class: "tenue pequeno" }, "Si es para reparar un aparato de uso doméstico, el mínimo son 30 días (RD 58/1988, art. 3.1).") : null,
     h("label", {}, "Condiciones", condiciones),
@@ -384,6 +386,7 @@ async function dialogoCambiosPres(nueva, vieja) {
 // ---------- el documento ----------
 async function verVersionPres(versionId) { pintaVersionPres(await api("GET", `/api/presupuestos/versiones/${versionId}`)); }
 
+const CADA_PRES = { mes: "cada mes", trimestre: "cada tres meses", semestre: "cada seis meses", anio: "cada año" };
 function pintaVersionPres(doc) {
   const d = doc.datos, t = d.totales, e = d.emisor;
   const fila = (l) => h("tr", {}, h("td", {}, l.descripcion, l.descuento_bp ? h("span", { class: "tenue pequeno" }, ` · descuento del ${pctBp(l.descuento_bp)}`) : null), h("td", { class: "num" }, `${numMil(l.cantidad_mil)} ${l.unidad}`), h("td", { class: "num" }, euros(l.precio_cent)), h("td", { class: "num" }, l.iva_bp ? pctBp(l.iva_bp) : "Sin IVA"), h("td", { class: "num" }, euros(l.importe_cent)));
@@ -391,7 +394,7 @@ function pintaVersionPres(doc) {
   const totales = h("dl", { class: "totales-factura" },
     t.descuento_cent ? [h("dt", {}, "Suma"), h("dd", {}, euros(t.suma_cent)), h("dt", {}, `Descuento del ${pctBp(d.descuento_bp)}`), h("dd", {}, "−" + euros(t.descuento_cent))] : null,
     t.por_tipo.map((x) => [h("dt", {}, x.iva_bp ? `Base al ${pctBp(x.iva_bp)}` : "Base sin IVA"), h("dd", {}, euros(x.base_cent)), x.iva_bp ? [h("dt", {}, `IVA ${pctBp(x.iva_bp)}`), h("dd", {}, euros(x.cuota_cent))] : null]),
-    h("dt", { class: "total" }, "Total con impuestos"), h("dd", { class: "total" }, euros(t.total_cent)),
+    h("dt", { class: "total" }, d.cada ? `Total con impuestos, ${CADA_PRES[d.cada]}` : "Total con impuestos"), h("dd", { class: "total" }, euros(t.total_cent)),
     d.retencion_bp ? [h("dt", {}, `Retención de IRPF prevista (${pctBp(d.retencion_bp)})`), h("dd", {}, "−" + euros(t.retencion_cent)), h("dt", {}, "A pagar"), h("dd", {}, euros(t.a_cobrar_cent))] : null);
   abreDialogo(h("article", { class: "documento-factura documento-presupuesto documento-pres" },
     h("div", { class: "cabecera-doc" }, h("div", { class: "emisor" }, doc.logo ? h("img", { class: "logo-doc", src: doc.logo, alt: `Logo de ${e.nombre}` }) : null, h("strong", {}, e.nombre), h("span", {}, "NIF " + e.nif), h("span", {}, e.direccion), h("span", {}, [e.telefono, e.correo].filter(Boolean).join(" · "))),
@@ -448,7 +451,7 @@ function dialogoAceptarPres(doc, recarga) {
   if (doc.desistir_hasta) { ponPlazo(); enPapel.addEventListener("change", ponPlazo); papel.querySelector("input").addEventListener("change", ponPlazo); }
   const form = h("form", { class: "dialogo-plan" }, h("h2", {}, `Aceptar ${doc.numero}`),
     opcionales.length ? [h("p", { class: "tenue" }, "Marca lo opcional que quiere el cliente."), h("div", { class: "lista-aceptar" }, opcionales.map((l) => h("label", { class: "casilla linea-aceptar" }, h("input", { type: "checkbox", onchange: (ev) => { if (ev.target.checked) elegidas.add(l.numero); else elegidas.delete(l.numero); ponTotal(); } }), h("span", {}, l.descripcion), h("span", { class: "num" }, `+ ${euros(l.importe_cent)} sin IVA`))))] : null,
-    h("p", { class: "total-aceptar" }, "Acepta ", total, " con impuestos"),
+    h("p", { class: "total-aceptar" }, "Acepta ", total, d.cada ? ` con impuestos, ${CADA_PRES[d.cada]}` : " con impuestos"),
     doc.desistir_hasta ? h("fieldset", { class: "pregunta-empezar" }, h("legend", {}, "¿Quiere que empieces ya?"),
       textoPlazo,
       h("label", { class: "casilla" }, h("input", { type: "radio", name: "empezar", value: "si", required: true }), "Sí, pide que se empiece antes y sabe que al terminar pierde ese derecho"), h("label", { class: "casilla" }, h("input", { type: "radio", name: "empezar", value: "no" }), "No, se espera")) : null,

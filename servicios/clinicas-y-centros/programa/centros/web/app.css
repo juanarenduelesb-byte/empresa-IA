@@ -2275,3 +2275,15 @@ button.chip-turno:hover { border-color: var(--acento); }
   .recado-acciones { justify-content: flex-start; max-width: none; }
   .hecho-recepcionista > div:not(.recado-acciones) { flex-basis: 100%; }
 }
+/* Gestión (E1): qué se factura. */
+.elige-factura { border: 0; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .elige-factura .opcion-entrega { margin: 0; } .elige-factura legend { padding: 0; margin-bottom: 6px; font-size: .88rem; color: var(--suave); }
+@media (max-width: 700px) { .elige-factura { grid-template-columns: minmax(0, 1fr); } .elige-factura .opcion-entrega { min-height: 0; padding: 10px 12px; } }
+.campos-factura > .chips { margin: -4px 0 12px; } .campos-factura > dl.totales-factura { margin-bottom: 16px; } .totales-factura + .totales-factura { margin-top: 0; padding-top: 12px; border-top: 1px solid var(--linea-suave); }
+/* Gestión (E2): cuotas que se repiten. */
+.casilla-cuota { flex: 1 1 200px; min-width: 0; margin: 0; } .casilla-cuota > span { min-width: 0; } .importe-cuota { font-variant-numeric: tabular-nums; }
+.mismo-dinero { border: 1px solid var(--linea); border-radius: var(--radio-m); padding: 10px 14px; margin: 0 0 14px; } .mismo-dinero legend { padding: 0 6px; font-size: .88rem; color: var(--suave); }
+/* Facturas de proveedores (E3): la bandeja y el papel al lado del formulario. */
+.zona-soltar { display: grid; gap: 6px; justify-items: center; text-align: center; padding: 22px 16px; margin: 0 0 10px; border: 2px dashed var(--linea); border-radius: var(--radio-m); cursor: pointer; } .zona-soltar.encima, .zona-soltar:focus-within { border-color: var(--acento); background: var(--acento-claro); } .zona-soltar input { max-width: 100%; }
+.cuadra { display: flex; align-items: flex-end; padding-bottom: 22px; }
+dialog:has(.revisa-factura) { width: min(1120px, calc(100vw - 32px)); max-width: none; } .revisa-factura { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; } .revisa-factura .papel { position: sticky; top: 0; display: grid; gap: 10px; justify-items: start; } .revisa-factura .papel img { width: 100%; max-height: 72vh; object-fit: contain; border: 1px solid var(--linea); border-radius: var(--radio-m); background: #fff; }
+@media (max-width: 800px) { .revisa-factura { grid-template-columns: minmax(0, 1fr); } .revisa-factura .papel { position: static; } .revisa-factura .papel img { max-height: 40vh; } }

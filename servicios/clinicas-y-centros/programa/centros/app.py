@@ -58,6 +58,7 @@ from . import (
     exportar,
     factura_taller,
     facturacion,
+    facturas_recibidas,
     formulas,
     garantia_taller,
     gastos,
@@ -1846,11 +1847,13 @@ def explica_validacion(errores: list[dict]) -> str:
 
 def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: Path | None = None,
               direccion_red: str | None = None, autoridad: Path | None = None,
-              redactor: presupuestos_ia.Redactor | None = None) -> FastAPI:
+              redactor: presupuestos_ia.Redactor | None = None,
+              lector: facturas_recibidas.Lector | None = None) -> FastAPI:
     """Crea la app sobre una conexión ya abierta y migrada (`db.abrir(ruta, hilos=True)`).
 
     `carpeta_archivos`: dónde se guardan fotos y documentos de las fichas (sin ella, no se pueden subir).
     `redactor`: el modelo que propone líneas de un presupuesto (B4). Nadie lo pasa hoy: está apagado (D-057).
+    `lector`: el modelo que lee la factura de un proveedor (E3). Nadie lo pasa hoy: está apagado (D-066).
     """
     estado = Estado(conn=conn, reloj=reloj)
     app = FastAPI(title="Programa de centros", docs_url=None, redoc_url=None, openapi_url=None)
@@ -4108,7 +4111,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     # --- Presupuestos para autónomos (B1 a B5, D-057) ---
 
     rutas_presupuestos.montar(app, Ses, Conn, modulo, gestion, lambda: _ahora(), estado.candado, estado.conn, redactor)
-    rutas_gestion.montar(app, Ses, Conn, modulo, gestion, lambda: _ahora(), carpeta_archivos)
+    rutas_gestion.montar(app, Ses, Conn, modulo, gestion, lambda: _ahora(), carpeta_archivos, lector)
 
     # --- Hostelería (HO1 a HO7 y HO12 a HO17): carta con alérgenos, coste por plato y registros de cocina ---
 

@@ -11,7 +11,7 @@ Perfil `gestion` del programa de centros, en preparación (D-062, propuesta). Pl
 | # | Qué tiene que hacer | Cómo se comprueba | Estado |
 |---|---|---|---|
 | GE1 | Facturas con varios tipos de IVA, retención de IRPF y VERI*FACTU | Una factura al 21 y al 10 % lleva base, tipo y cuota de cada uno (RD 1619/2012, art. 6.2.c); la retención no cambia el total | ◐ varios IVA y retención, hechos (`test_gestion_gt1.py`); VERI*FACTU, apagado |
-| GE2 | Presupuestos con seguimiento automático y facturas periódicas que se emiten solas. **Lo prometible ahora:** el seguimiento de Presupuestos; las periódicas se prepararían y las aprueba una persona | El seguimiento ya está probado en PR3 | ✘ (periódicas, sin fecha) |
+| GE2 | Presupuestos con seguimiento automático y facturas periódicas que se emiten solas. **Lo que se promete:** el seguimiento de Presupuestos, y las periódicas **preparadas**, que aprueba una persona: emitir es un acto fiscal | Un presupuesto que se cobra cada mes, tres meses, seis o año; cada periodo se factura una vez y por lo aceptado; sin aprobar no hay factura | ◐ lo que se promete, hecho (E2, 25/12, `test_gestion_e2.py`, [captura](../../docs/informes/capturas/2026-12-25/e2-cuotas-1440.png)); emitirse solas, no, a propósito |
 | GE3 | Las facturas de proveedores que llegan por correo se registran solas | Es el complemento de lectura con IA | ✘ (hoy, a mano: GE8) |
 | GE4 | Avisos de cobro automáticos. **Lo prometible ahora:** el aviso preparado, que manda una persona | Lista de vencidas con su mensaje; nada sale solo | ◐ lo prometible, hecho (GT3); automático, no |
 | GE5 | IVA (303), IRPF (130) y retenciones (111) calculados, y libros para la gestoría. **Lo prometible ahora:** los libros; los modelos esperan al asesor | Las columnas de la Orden HAC/773/2019, arts. 2 y 3 | ◐ los libros, hechos (GT3); los modelos, no |
@@ -24,7 +24,8 @@ Perfil `gestion` del programa de centros, en preparación (D-062, propuesta). Pl
 | GE7 | **Rectificativa** que deja facturar otra vez el mismo presupuesto | Serie propia y motivo (RD 1619/2012, art. 15.4 y 6.1.a.2.º) | ✔ (GT1) |
 | GE8 | **Gastos** con proveedor, NIF, número, base, cuota, retención, categoría y justificante | El mismo número del mismo proveedor avisa; corregir no borra | ✔ (GT2, `test_gestion_gt2.py`, [captura](../../docs/informes/capturas/2026-12-24/gt2-apuntar-un-gasto-1440.png)) |
 | GE9 | **Qué me deben y qué debo**: vencimientos, cobros y pagos a medias | Pendiente = total menos retención menos cobrado; entre empresas, 30 días si no se pactó otra cosa y nunca más de 60 (Ley 3/2004, art. 4) | ✔ (GT3, `test_gestion_gt3.py`, [captura](../../docs/informes/capturas/2026-12-24/gt3-cobros-y-pagos-1440.png)) |
-| GE10 | **Retención del 1 %** para quien está en módulos y trabaja para una empresa | RD 439/2007, art. 95.6. También en Presupuestos, que hoy solo ofrece 0, 7 y 15 % | ◐ en la factura, sí (GT1); en Presupuestos, no: hay que rehacer su tabla |
+| GE10 | **Retención del 1 %** para quien está en módulos y trabaja para una empresa | RD 439/2007, art. 95.6, en el presupuesto y en la factura | ✔ (GT1 en la factura; E2, 25/12, en Presupuestos, `test_gestion_e2.py`) |
+| GE11 | **Facturar por partes** un presupuesto (E1, 25/12): una señal ya cobrada, una parte hecha y la final, que descuenta lo anterior | Entre todas suman lo aceptado al céntimo y por cada tipo de IVA; la señal pide el día en que se cobró (Ley 37/1992, art. 75.Dos; RD 1619/2012, arts. 2.1 y 6.1.i) y apunta su cobro una vez | ✔ (`test_gestion_e1.py`, [la señal](../../docs/informes/capturas/2026-12-25/e1-senal-1440.png), [la final](../../docs/informes/capturas/2026-12-25/e1-factura-final-1440.png) y [el móvil](../../docs/informes/capturas/2026-12-25/e1-movil.png)). Un extra sigue pidiendo su propio presupuesto |
 | GEP1 | «Hoy»: facturas por hacer, vencidas, pagos de la semana y gastos sin justificante | Prueba y captura por rol | ✔ (GT3, [captura](../../docs/informes/capturas/2026-12-24/gt4-hoy-1440.png); el colaborador no lo recibe) |
 | GEP2 | De un presupuesto aceptado a la factura en PDF, **medido** (objetivo, hipótesis: menos de un minuto) | Toques y tiempo en 1440 y 820 | ◐ 4 toques, 7 si falta el NIF ([auditoría](gestion/AUDITORIA.md)); falta medir a una persona |
 | GEP3 | Demo rica e inventada, con facturas en todos los estados | Cada tarjeta de «Hoy» tiene algo | ✔ (GT4, `test_gestion_gt4.py`) |
@@ -33,12 +34,14 @@ Perfil `gestion` del programa de centros, en preparación (D-062, propuesta). Pl
 
 ## Facturas (las facturas de proveedores, leídas solas)
 
+Hoy es el módulo `facturas` de Gestión (D-066, propuesta), en preparación. **Todavía no se puede vender suelto** ni lee factura electrónica (Facturae, UBL): ver [facturas/README.md](facturas/README.md).
+
 | # | Qué tiene que hacer | Estado |
 |---|---|---|
-| FA1 | Arrastrar PDF o fotos y la IA saca proveedor, NIF, fecha, base, IVA, IRPF y total | ✘ |
-| FA2 | Comprueba que los importes cuadran | ✘ |
-| FA3 | Envío a un programa contable (el competidor lo sube a Holded con el PDF) | ✘ |
-| FA4 | Carpeta vigilada: lo que se guarda ahí se lee solo | ✘ |
+| FA1 | Arrastrar PDF o fotos y la IA saca proveedor, NIF, fecha, base, IVA, IRPF y total | ◐ E3 (25/12): se arrastran y una persona copia los datos con el documento al lado (los PDF se abren aparte). El lector está **apagado**: `facturas_recibidas.py` admite uno y nadie se lo pasa ([captura](../../docs/informes/capturas/2026-12-25/e3-revisar-1440.png)). Para ✔: elegir proveedor, coste y contrato, y medirlo con facturas de verdad |
+| FA2 | Comprueba que los importes cuadran | ✔ E3 (25/12): bases, cuotas y retención contra el total que pone el papel; si no cuadra, no se apunta (`test_facturas_recibidas_e3.py`) |
+| FA3 | Envío a un programa contable (el competidor lo sube a Holded con el PDF) | ◐ E3 (25/12): un ZIP con los dos libros, las facturas y los justificantes de cada periodo, que manda una persona. No sube nada a ningún programa |
+| FA4 | Carpeta vigilada: lo que se guarda ahí se lee solo | ✔ E3 (25/12): lo que se guarda en `facturas-por-revisar` aparece al abrir la bandeja; el programa no mueve ni borra nada ([captura](../../docs/informes/capturas/2026-12-25/e3-bandeja-1440.png)). Leerla sola depende de FA1 |
 
 ## Presupuestos (presupuestos profesionales en minutos)
 

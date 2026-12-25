@@ -26,7 +26,7 @@ Las preguntas para el asesor están al final de [normativa.md](normativa.md).
 
 | Pieza que existe | Se usa tal cual | Lo que le falta para Gestión |
 |---|---|---|
-| Presupuestos (`presupuestos.py`, `presupuestos_firma.py`) | Clientes, tarifas, versiones, firma, PDF, seguimiento | La retención del 1 % de quien está en módulos |
+| Presupuestos (`presupuestos.py`, `presupuestos_firma.py`) | Clientes, tarifas, versiones, firma, PDF, seguimiento | Nada (la retención del 1 %, desde E2) |
 | Facturación común (`facturacion.py`, migración 0005) | Series por año sin huecos, factura que no se cambia, rectificativa, enganche con VERI\*FACTU | **Guarda un solo tipo de IVA por factura** y cantidades enteras con el IVA dentro. Un presupuesto lleva varios tipos, decimales, descuentos y precios sin IVA |
 | Certificaciones de Reformas (`certificacion_obra.py`) | El modelo a seguir: factura común más un documento propio con sus líneas, su texto y su huella; cobros a medias que se anulan sin borrarse | Es de obras: no se comparte la tabla, se copia el patrón |
 | Gastos del centro (`gastos.py`) | Adjunto por su huella, corregir sin borrar, categorías, IVA desglosado | NIF del proveedor, número de recepción, retención soportada, vencimiento y pagos a medias |
@@ -58,12 +58,24 @@ Las preguntas para el asesor están al final de [normativa.md](normativa.md).
 
 **Hecho en GT3 y GT4 (24/12/2026).** `gestion_cuentas.py`, `gestion_demo.py` y la migración 0075. Los cobros cuelgan del presupuesto y los pagos del número de recepción: rectificar una factura o corregir un gasto no los pierde. El recorrido completo, lo arreglado y lo que sigue mal están en [AUDITORIA.md](AUDITORIA.md).
 
+**Hecho en E1 (25/12/2026): facturar por partes.** `gestion_parte.py` (las cuentas y el texto) y la migración `gestion_partes`. Al hacer una factura se elige: todo el trabajo, una **señal** que ya se ha cobrado, una **parte** hecha o, si ya hay algo facturado, **lo que queda**. La final lleva el trabajo entero y descuenta cada factura anterior por su número. Reglas:
+- La señal pide el día en que llegó el dinero y deja su cobro apuntado. Sin cobrar no se factura: el IVA nace con el cobro (Ley 37/1992, art. 75.Dos).
+- Entre todas nunca pasan de lo aceptado. Lo comprueba el programa y también la base de datos.
+- Para corregir una señal que ya está descontada, primero se rectifica la final. Si la señal se vuelve a hacer, el programa **pregunta** si es el mismo dinero o es otro pago: no lo adivina.
+- Cada cobro queda unido a la factura desde la que se apuntó. Si esa factura se rectifica, el dinero cuenta para lo demás que se deba y lo que sobre sale por devolver.
+- Todas van al mismo NIF: si cambia a mitad de trabajo, el programa se para.
+- Un envío repetido no hace dos facturas.
+
+**Límites:** no hay extras ni se puede cerrar por menos de lo aceptado (hace falta otro presupuesto). El reparto de una señal entre varios tipos de IVA, en proporción, es una hipótesis para el asesor. Muchas empresas piden una factura antes de pagar la señal: el programa no la hace, y tampoco prepara una proforma.
+
+**Hecho en E2 (25/12/2026): lo que se repite.** `gestion_cuotas.py` y la migración `gestion_cuotas`. El presupuesto dice cada cuánto se cobra (mes, tres meses, seis o año) y el cliente lo acepta así. Después se pone en marcha con su primer día, y cada factura sale **preparada** en «Facturas» y en «Hoy» cuando toca: una persona las mira y aprueba una o varias a la vez. Un periodo se puede saltar con su motivo, y se termina con su último día. **Límites:** el último periodo va entero (no reparte días sueltos), el precio no cambia sin otro presupuesto y no hay domiciliación bancaria. Presupuestos admite ya la retención del 1 %.
+
 ## Lo que se deja fuera, y conviene saberlo antes de venderlo
 
 - **Móvil, foto del recibo y nube.** Es lo primero que enseñan [Quipu](https://getquipu.com/blog/mejores-programas-facturacion-autonomos/) (lectura del recibo con la cámara, aplicación para móvil) y [Holded](https://www.holded.com/es/blog/programa-facturacion-autonomos) (en la nube, con aplicación). El nuestro está en un ordenador. Un autónomo que apunta los gastos en la furgoneta lo va a echar en falta el primer día. **Es la mayor debilidad del producto y no la arregla ninguna de estas tareas.** Las dos páginas son de los propios fabricantes (leídas el 24/12/2026).
-- Facturas periódicas que salen solas (GE2): emitir es un acto fiscal. Se prepararían y las aprobaría una persona. Sin fecha.
+- Facturas periódicas que se emiten solas (GE2): emitir es un acto fiscal. Salen preparadas y las aprueba una persona (E2).
 - Facturas que entran solas desde el correo (GE3): es el complemento de lectura con IA.
-- Factura de una señal, conexión con el banco, bienes de inversión, provisiones y suplidos.
+- Conexión con el banco, bienes de inversión, provisiones y suplidos.
 - Factura electrónica entre empresas: depende del calendario de la norma.
 
 ## Antes de venderlo

@@ -59,6 +59,7 @@ class PresDatos(_Entrada):
     validez_dias: int | None = None
     condiciones: str | None = Field(default=None, max_length=3000)
     contrato: str | None = Field(default=None, max_length=20)
+    cada: str | None = Field(default=None, max_length=12)
 
 
 class PresNuevo(PresDatos):

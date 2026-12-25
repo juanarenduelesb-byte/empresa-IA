@@ -313,6 +313,8 @@ function pintaEntrar(est) {
 
 async function cargaCatalogo() {
   estado.cat = await api("GET", "/api/catalogo");
+  // Quien va a casa del cliente no tiene a nadie «en el centro»: la palabra es la de cada oficio.
+  ESTADO_CITA.en_centro[0] = tieneModulo("ordenes") ? "En el taller" : tieneModulo("coches") ? "Ha llegado" : ["obras", "presupuestos", "unidades"].some(tieneModulo) ? "En curso" : "En el centro";
   estado.yo = estado.cat.yo;
   document.getElementById("nombre-centro").textContent = estado.cat.centro.nombre;
   document.getElementById("quien").textContent = `${estado.yo.nombre} · ${nombreRol(estado.yo.rol)}`;
@@ -7021,7 +7023,7 @@ async function pintaHoy() {
   const ahora = new Date(); ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset());
   const ya = ahora.toISOString().slice(0, 16);
   const estadoCita = (c) => c.estado === "hecha" ? ["Atendida", "ok"] : c.estado === "no_vino" ? ["No vino", "mal"]
-    : c.llego_en ? [tieneModulo("coches") ? "Ha llegado" : "En el centro", "en"] : c.fin < ya ? ["Sin marcar", "aviso"] : c.confirmada_en ? ["Confirmada", "conf"] : ["Sin confirmar", ""];
+    : c.llego_en ? [ESTADO_CITA.en_centro[0], "en"] : c.fin < ya ? ["Sin marcar", "aviso"] : c.confirmada_en ? ["Confirmada", "conf"] : ["Sin confirmar", ""];
   const kpi = (titulo, cifra, detalle, accion) => h("button", { type: "button", class: "kpi", onclick: accion || null, disabled: !accion },
     h("span", { class: "tenue" }, titulo), h("strong", {}, cifra), h("span", { class: "detalle" }, detalle));
   const filas = r.citas.map((c) => {

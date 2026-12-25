@@ -2079,3 +2079,17 @@ dl.totales-pres { grid-template-columns: minmax(0, 1fr) auto; justify-content: s
   .fila-alergeno { grid-template-columns: minmax(0, 1fr) 140px; }
   .resumen-plato { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* La agenda en el móvil: los filtros en una fila que se desliza, no apilados encima de las citas. */
+@media (max-width: 760px) {
+  .barra-agenda { gap: 8px; margin-bottom: 8px; }
+  .barra-agenda h2 { order: -2; flex: 1 0 100%; margin: 0 0 2px; }
+  .barra-agenda > .principal { order: -1; margin-left: auto; }
+  .barra-agenda > .grupo-botones { order: -1; }
+  .filtros-agenda { gap: 8px; margin-bottom: 12px; }
+  .filtros-agenda .filtro-persona { flex: 1 1 150px; min-width: 0; margin: 0; }
+  .filtros-agenda .filtro-persona select { width: 100%; }
+  .filtros-agenda .chips { order: 1; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 3px; margin: -3px; }
+  .filtros-agenda .chips::-webkit-scrollbar { display: none; }
+  .filtros-agenda .chip { flex: 0 0 auto; }
+}

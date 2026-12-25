@@ -27,7 +27,7 @@ Reglas que no cambian: **no reinventar la rueda** (antes de construir, mira cóm
 
 ## Lista de esta noche (hazlas en este orden)
 
-**Del viernes 25 al sábado 26/12/2026. Lanzada por Juan el 25/12 a las 11:43:** «quiero que te pongas a trabajar en servicios, en los agentes, en todo lo que sea para dejar esta empresa perfecta. En publicar todo lo que esté listo en la web, todo […] todo el día y toda la noche […] para que mañana por la mañana, a las 9:30, 10, esté todo listo». Con esto Juan levanta la parada de Hostelería (PLAN-NOCHES) y autoriza a estas tandas a publicar en esclusa.eu, solo con las reglas de la línea web. Catorce tandas y un cierre a las 07:40.
+**Del viernes 25 al sábado 26/12/2026. Lanzada por Juan el 25/12 a las 11:43:** «quiero que te pongas a trabajar en servicios, en los agentes, en todo lo que sea para dejar esta empresa perfecta. En publicar todo lo que esté listo en la web, todo […] todo el día y toda la noche […] para que mañana por la mañana, a las 9:30, 10, esté todo listo». Con esto Juan levanta la parada de Hostelería (PLAN-NOCHES) y autoriza a estas tandas a publicar en esclusa.eu, solo con las reglas de la línea web. Dieciocho tandas, una cada hora desde las 13:20, y un cierre a las 07:40.
 
 **Reglas comunes de esta lista** (además de las de arriba):
 - Cada tanda coge **una línea libre** y sigue en ella, en orden. Si acaba, coge otra. Una marca `[~]` de hace menos de 3 horas que no diga «parada, retomable» es de otra tanda.
@@ -59,7 +59,7 @@ Listón en [TERMINADO](../servicios/hosteleria/TERMINADO.md). Hechas ya HO1 a HO
 
 ### Línea web · esclusa.eu (repositorio `juanarenduelesb-byte/esclusa.eu`; una tanda cada vez)
 Lee su `CLAUDE.md`, `web/src/servicios/LEEME.md` y `docs/publicar-desde-github.md` («Con un guion»). Reglas: se publica con `web/publicar.sh` después de probar; una versión nueva por publicación, con su entrada en el CHANGELOG; nada de secretos, WIP ni clientes de A&M; **no se quita ni se cambia la contraseña de Servicios, ni el aviso legal, ni los precios, ni la portada**; solo se cuenta lo que está en ✔ y lo que falta se dice en la ficha; no se borra contenido de Juan. Después de publicar se comprueba esclusa.eu; si algo sale mal, se vuelve al commit anterior de `publicado`.
-- [ ] S1 · Las quince demos con ojos de cliente en 1440, 820 y 390, claro y oscuro, con cada persona. Lo que choque, se corte o no se entienda se arregla en el programa (en este repositorio) y se vuelven a construir. Publicar.
+- [~] (en curso, chat con Juan, 11:55) S1 · Las quince demos con ojos de cliente en 1440, 820 y 390, claro y oscuro, con cada persona. Lo que choque, se corte o no se entienda se arregla en el programa (en este repositorio) y se vuelven a construir. Publicar.
 - [ ] S2 · Fichas de los quince programas: dos o tres capturas más por ficha, de lo que de verdad convence de cada uno, y repaso de cada frase contra su `TERMINADO.md`. Publicar.
 - [ ] S3 · **Todo lo que otra línea termine** (Hostelería completa, Facturas, Recepcionista, señal en Gestión, BC3) entra en la web con su demo, su captura y su ficha, y sale de «En camino». Precio: el del plan de negocio, como en el resto (Facturas 450 €, Recepcionista 690 €, Lectura de documentos 190 €). Se repite cada vez que haya algo nuevo.
 - [ ] S4 · Web pública: contrastar con sus fuentes las guías que quedan sin revisar desde octubre (lista en `TODO.md`) y corregir lo que haya cambiado, con la fecha y la fuente. Publicar.

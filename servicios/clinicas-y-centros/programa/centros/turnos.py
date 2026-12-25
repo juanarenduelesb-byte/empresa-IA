@@ -265,26 +265,27 @@ def cuadrante(conn: sqlite3.Connection, semana: str, borrador: bool) -> dict:
     if not borrador:
         gente = [{"id": p["id"], "nombre": p["nombre"], "puesto": p["puesto"]} for p in equipo(conn)]
         return r | {"turnos": pub["turnos"] if pub else [], "equipo": gente}
-    gente = equipo(conn)
     # Con un día por cada lado: el descanso del lunes depende de a qué hora se salió el domingo.
     todos = _turnos(conn, ini - timedelta(days=1), ini + timedelta(days=7))
     suyos = [t for t in todos if dias[0] <= t["fecha"] <= dias[6]]
+    con = {t["persona_id"] for t in suyos}
+    # Quien ya no está sigue saliendo mientras tenga turnos: si no, se publicarían sin que nadie los viera.
+    gente = [p for p in equipo(conn, todos=True) if p["activa"] or p["id"] in con]
     avisos = [a for a in revisar(todos, {p["id"]: p for p in gente}, ajustes(conn), ini, ini + timedelta(days=7))
               if a["fecha"] <= dias[6] or a["clase"] == "descanso"]
     for p in gente:
         p["minutos"] = sum(int((b - a).total_seconds()) // 60 for a, b in map(_tramo, (t for t in suyos if
                                                                                         t["persona_id"] == p["id"])))
-    con = {t["persona_id"] for t in suyos}
     return r | {"turnos": suyos, "avisos": avisos, "equipo": gente, "puestos": puestos(conn), "ajustes": ajustes(conn),
                 "cambiado": pub is not None and pub["turnos"] != _contenido(suyos), "sin_turnos": len(gente) - len(con)}
 
 
 def publicar(conn: sqlite3.Connection, quien: int, ahora: str, semana: str, motivo: str | None = None) -> None:
     c = cuadrante(conn, semana, True)
-    if not c["turnos"]:
-        raise DatoNoValido("Esa semana no tiene ningún turno todavía.")
     if c["publicado"] and not c["cambiado"]:
         raise Conflicto("Ya está publicado tal como está.")
+    if not c["turnos"] and not (c["publicado"] and c["cambiado"]):  # vaciar una ya publicada, sí: se cierra esos días
+        raise DatoNoValido("Esa semana no tiene ningún turno todavía.")
     # La pausa se hace dentro del turno: no impide publicar. Lo demás, solo diciendo por qué.
     serios = [a["texto"] for a in c["avisos"] if a["clase"] != "pausa"]
     motivo = _texto(motivo, "Por qué se publica así", 5, 300) if serios else None
@@ -312,6 +313,8 @@ def situacion(conn: sqlite3.Connection, persona_id: int, ahora: str) -> dict:
     u = vs[-1] if vs else None
     estado = {"entrada": "dentro", "vuelta": "dentro", "pausa": "pausa"}.get(u["tipo"], "fuera") if u else "fuera"
     entro = next((f["momento"] for f in reversed(vs) if f["tipo"] == "entrada"), None) if estado != "fuera" else None
+    if entro is None:  # paró o volvió, pero la entrada es de hace más de lo que dura un día: se olvidó de salir
+        estado = "fuera"
     return {"estado": estado, "desde": u["momento"] if u else None, "entro": entro,
             "puede": [*SIGUE[estado], *(["entrada"] if entro and _mas(entro, hours=DUDA_H) < ahora else [])]}
 

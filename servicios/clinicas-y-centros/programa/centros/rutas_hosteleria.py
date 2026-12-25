@@ -797,7 +797,8 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direcci
         modulo("sala")
         if not sala.HORA.fullmatch(hora) or not 1 <= personas <= 500:
             raise DatoNoValido("Di la hora y cuántas personas son.")
-        return {"opciones": sala.proponer(conn, fecha, servicio_id, hora, personas, zona_id, reserva_id)}
+        return {"opciones": sala.proponer(conn, fecha, servicio_id, hora, personas, zona_id, reserva_id,
+                                          ahora())}
 
     @app.post("/api/sala/reservas", status_code=201)
     def nueva_reserva(datos: Reserva, s: Ses, conn: Conn):
@@ -847,7 +848,7 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direcci
     @app.put("/api/sala/servicios/{servicio_id}")
     def cambiar_servicio_sala(servicio_id: int, datos: ServicioSala, s: Ses, conn: Conn):
         manda(s, "sala")
-        return {"id": sala.guardar_servicio(conn, datos.model_dump(), servicio_id)}
+        return {"id": sala.guardar_servicio(conn, datos.model_dump(), servicio_id, ahora())}
 
     @app.post("/api/sala/zonas", status_code=201)
     def nueva_zona_sala(datos: ZonaSala, s: Ses, conn: Conn):

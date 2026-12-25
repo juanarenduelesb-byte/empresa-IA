@@ -374,3 +374,39 @@ def test_la_demo_ensena_los_turnos(web):  # noqa: F811
 
 def test_los_turnos_no_se_abren_en_otro_sector():
     assert all("turnos" not in perfiles.cargar(s).modulos for s in perfiles.sectores())
+
+
+# ---------- repaso del 25/12 (tanda de las 17:20) ----------
+
+
+@pytest.mark.parametrize("olvido", [[("pausa", "2027-02-08T21:00:00")],
+                                    [("pausa", "2027-02-08T21:00:00"), ("vuelta", "2027-02-08T21:20:00")]])
+def test_quien_olvida_salir_despues_de_una_pausa_puede_entrar_al_dia_siguiente(bar, olvido):  # noqa: F811
+    """Entró a las 17:00, paró a las 21:00 y se fue sin fichar: a las 11:00 la entrada ya no se ve, pero la pausa sí."""
+    ficha(bar, ("entrada", "2027-02-08T17:00:00"), *olvido)
+    s = turnos.situacion(bar, DIEGO, "2027-02-09T11:00:00")
+    assert (s["estado"], s["entro"], s["puede"]) == ("fuera", None, ["entrada"])
+    ficha(bar, ("entrada", "2027-02-09T11:00:00"), ("salida", "2027-02-09T15:00:00"))
+    a, b = jornadas(bar)
+    assert (a["falta"], a["minutos"], b["falta"], b["minutos"]) == ("Falta la salida", None, None, 240)
+
+
+def test_una_semana_publicada_se_puede_vaciar(bar):  # noqa: F811
+    """Se cierra por obras: si no se puede publicar vacía, el equipo sigue viendo turnos que ya no existen."""
+    n = turno(bar, "2027-02-08", "10:00", "14:00")
+    turnos.publicar(bar, 2, AHORA, LUN)
+    turnos.quitar_turno(bar, n)
+    turnos.publicar(bar, 2, AHORA, LUN)
+    c = turnos.cuadrante(bar, LUN, False)
+    assert c["turnos"] == [] and c["publicado"]
+    with pytest.raises(Conflicto):
+        turnos.publicar(bar, 2, AHORA, LUN)
+
+
+def test_quien_se_va_sigue_a_la_vista_mientras_tenga_turnos(bar):  # noqa: F811
+    n = turno(bar, "2027-02-11", "10:00", "14:00", persona=MARTA)
+    bar.execute("UPDATE persona SET activa = 0 WHERE id = ?", (MARTA,))
+    suya = [p for p in turnos.cuadrante(bar, LUN, True)["equipo"] if p["id"] == MARTA]
+    assert [(p["activa"], p["minutos"]) for p in suya] == [(False, 240)]
+    turnos.quitar_turno(bar, n)
+    assert MARTA not in [p["id"] for p in turnos.cuadrante(bar, LUN, True)["equipo"]]

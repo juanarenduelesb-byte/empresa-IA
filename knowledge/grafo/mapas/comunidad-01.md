@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 1
-miembros: 115
-cohesion: 0.14
+miembros: 121
+cohesion: 0.13
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 1 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx
 
-115 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
+121 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
 
 ## Documentos
 
@@ -42,6 +42,7 @@ tags:
 - [[processes/catalog/P20-seguridad-de-entradas-e-inyeccion-de-instrucciones|P20 · Seguridad de entradas e inyección de instrucciones]]
 - [[processes/catalog/P27-gestion-de-proveedores-y-dependencias|P27 · Gestión de proveedores y dependencias]]
 - [[processes/catalog/P30-gestion-de-identidades-y-secretos|P30 · Gestión de identidades y secretos]]
+- [[knowledge/plantillas/README|Plantillas]]
 - [[processes/catalog/P36-gestion-del-catalogo-de-conectores|P36 · Gestión del catálogo de conectores]]
 - [[knowledge/seguridad-legal/README|Seguridad, privacidad, legal y cumplimiento]]
 - [[processes/catalog/P29-gestion-de-costes-y-capacidad|P29 · Gestión de costes y capacidad]]
@@ -66,14 +67,13 @@ tags:
 - [[processes/catalog/P03-gestion-de-aclaraciones|P03 · Gestión de aclaraciones]]
 - [[claude/habilidades/revision-entregable|Revisión de un entregable]]
 - [[processes/definitions/README|Definiciones ejecutables]]
+- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
 - [[negocio/comercial/propuestas/README|Propuestas]]
 - [[negocio/finanzas/README|Finanzas]]
 - [[precedents/plantilla-incidente|Incidente: <título>]]
 - [[negocio/finanzas/modelos/README|Modelos financieros]]
 - [[negocio/plantillas/ficha|Nombre del modelo o documento]]
-- [[processes/runbooks/fuga-sospechada|Fuga de datos sospechada]]
-- [[negocio/finanzas/precios/README|Precios]]
-- … y 5 más
+- … y 8 más
 
 ## Procesos
 
@@ -88,6 +88,7 @@ tags:
 - [[processes/catalog/P33-diseno-y-validacion-to-be|P33 · Diseño y validación TO-BE]]
 - [[processes/catalog/P15-observabilidad-e-incidencias|P15 · Observabilidad e incidencias]]
 - [[processes/catalog/P11-entrega-y-cierre|P11 · Entrega y cierre]]
+- [[processes/catalog/P27-gestion-de-proveedores-y-dependencias|P27 · Gestión de proveedores y dependencias]]
 - [[processes/catalog/P21-ejecucion-segura-de-herramientas|P21 · Ejecución segura de herramientas]]
 - [[processes/catalog/P30-gestion-de-identidades-y-secretos|P30 · Gestión de identidades y secretos]]
 - [[processes/catalog/P37-medicion-de-rendimiento-y-valor|P37 · Medición de rendimiento y valor]]
@@ -126,7 +127,12 @@ tags:
 - [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
 - [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
 - [[knowledge/procesos/metricas|Especialista en métricas]]
+- [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
 - [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
 - [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
 - [[knowledge/comercial/director-comercial|Director comercial]]
 - [[knowledge/procesos/implantacion-clientes|Responsable de implantación de clientes]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/OSS-TEMPORAL|OSS-TEMPORAL · Temporal (motor de ejecución duradera)]]

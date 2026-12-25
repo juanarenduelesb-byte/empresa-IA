@@ -2,10 +2,6 @@
 
 Lista de la noche: las tareas que Juan ha elegido para esta noche, que Claude hace solo, en tandas, mientras los socios no están. El plan general, el ritual diario y el formato del informe de la mañana están en [22-plan-hasta-febrero.md](22-plan-hasta-febrero.md). Las tareas que no se terminan pasan a la noche siguiente si Juan lo decide.
 
-**Noche del lunes 21 al martes 22/12/2026 (lanzada por Juan el 22/12 a las 00:12: «vamos a dejar muchas, vamos a avanzar mucho», «programarlo directamente»):** cinco líneas a la vez. En `main`: **referencia** (Q0 a Q8, hacia el Control B), **concesionario** (K0 a K7), **presupuestos** (B0 a B5) y **lecturas** (L1 a L3). En la rama: **agentes** (W6 a W8). La tanda de las 07:31 escribe `docs/informes/2026-12-22.md`.
-
-La noche del 19 al 20/12 terminó entera (A12, P0 a P5, W4 y W5): ver [informes/2026-12-20.md](informes/2026-12-20.md). La del 20 al 21 no se programó nada.
-
 Cada tanda:
 
 1. Lee este archivo, `CLAUDE.md` y `DECISIONS.md`.
@@ -31,54 +27,60 @@ Reglas que no cambian: **no reinventar la rueda** (antes de construir, mira cóm
 
 ## Lista de esta noche (hazlas en este orden)
 
-**Reglas comunes de esta noche** (además de las de arriba):
-- Cada tanda trabaja **solo en su línea**, en orden. Si acaba y le queda contexto, sigue con la siguiente. Si la siguiente depende de una que otra tanda tiene `[~]` hace menos de 3 horas, no la empieza: repasa con ojo crítico lo ya hecho **en su línea** (tarea R).
-- **Varias líneas suben a `main` a la vez:** `git pull --rebase` antes de empezar cada tarea y antes de subir; sube a menudo. Cada línea toca sus archivos. Quien toque el programa de centros comparte migraciones con los demás: van numeradas seguidas, sin huecos ni repetidos (`centros/db.py` falla si no). Si al hacer el rebase tu número ya existe, renumera la tuya antes de subir y vuelve a pasar las pruebas.
-- Si el rebase choca en este archivo, conserva las líneas de las dos tandas.
-- **Toda ruta nueva del programa de centros se apunta en `tests/centros/permisos_rutas.csv`** (ruta; módulo; quién la usa). Desde L3, `test_permisos_rutas.py` falla si falta. Los valores de «quién» están en la cabecera de esa prueba.
-- Todo inventado (empresas, personas, coches, siniestros). Nada sale de verdad. Ninguna librería ni tecnología nueva sin decisión en DECISIONS.md. Ninguna prueba existente se cambia para que pase: si hace falta, «Pendiente de tu aprobación».
-- Las decisiones nuevas quedan como **propuesta**. Ninguna tanda marca nada como aprobado, activa versiones de agentes, fusiona la #27 ni cambia CLAUDE.md.
-- Cada norma se lee en su fuente (BOE, EUR-Lex) y se cita con su artículo en código y prueba. Lo no leído no se inventa: se deja preparado, en ◐ y dicho.
-- **La oficina se mantiene al día (D-061):** al coger, avanzar y acabar cada tarea se apunta en la oficina como dice [docs/41](41-oficina-al-dia.md).
-- Los commits terminan con «Co-Authored-By: » y el modelo que de verdad los hace.
+**Del viernes 25 al sábado 26/12/2026. Lanzada por Juan el 25/12 a las 11:43:** «quiero que te pongas a trabajar en servicios, en los agentes, en todo lo que sea para dejar esta empresa perfecta. En publicar todo lo que esté listo en la web, todo […] todo el día y toda la noche […] para que mañana por la mañana, a las 9:30, 10, esté todo listo». Con esto Juan levanta la parada de Hostelería (PLAN-NOCHES) y autoriza a estas tandas a publicar en esclusa.eu, solo con las reglas de la línea web. Catorce tandas y un cierre a las 07:40.
 
-### Línea esclusa (las tandas «esclusa» cogen de aquí)
-D-059: esta es la oficina oficial de Esclusa, su parte de servicios. Marca y diseño en [docs/40](40-esclusa-y-empresa-ia.md). **No se toca esclusa.eu ni su repositorio.** No se cambian registros, informes, decisiones anteriores, `archive/`, `precedents/`, `src/varios`, `VARIOS_*`, la carpeta `web/varios` ni el cliente «Varios» de la semilla.
-- [x] ES1 · Documentos vivos: «Varios» pasa a «Esclusa» (o «empresa-IA», si habla de la parte interna) en `docs/`, `knowledge/`, `processes/`, `servicios/` y `site/`, frase a frase; ojo con «varios» como palabra corriente. En documentos legales y de socios, solo una nota arriba. Lo que sale de `tools/org_data/` se cambia allí **solo si no es una instrucción de un agente**.
-- [x] ES2 · Programas de gestión con el diseño de Esclusa: los valores de color, letra y forma de `centros/web/app.css` y [ESTILO.md](../servicios/clinicas-y-centros/ESTILO.md) pasan a los de docs/40, en claro y oscuro, con contraste AA comprobado y capturas antes y después. El color de cada sector se queda si pasa el contraste. No cambia nada de lo que hacen.
-- [x] ES3 · Papeles que se entregan: plantillas de Word, PowerPoint, Excel y proceso de la oficina (`oficina/entregables.js`), y los impresos de los programas. Una muestra de cada uno, abierta y mirada.
-- [x] ES4 · Agentes: cuántas instrucciones dicen «Varios» y cómo cambiarlo **sin** dejar sin valor las versiones ya examinadas. Solo estudio y propuesta en docs/40: no se cambia ninguna ficha.
-- [x] ES6 · Web de servicios lista para publicarse en `esclusa.eu/servicios/`: rutas que funcionen dentro de esa carpeta, menú que lleve a aprender y a proyectos, y una página por servicio de verdad construido, con capturas de su demo y su estado dicho tal cual (nada «a la venta»). Lista exacta de lo que falta para publicar. **No se publica ni se toca el otro repositorio.**
-- [x] ES5 · Repaso con ojos de cliente (después de ES6): panel, web para clientes, mapa y oficina a 1440, 820 y 390, en claro y oscuro. Arregla lo que choque, se corte o no pase el contraste.
+**Reglas comunes de esta lista** (además de las de arriba):
+- Cada tanda coge **una línea libre** y sigue en ella, en orden. Si acaba, coge otra. Una marca `[~]` de hace menos de 3 horas que no diga «parada, retomable» es de otra tanda.
+- **Varias líneas suben a `main` a la vez:** `git pull --rebase` antes de empezar y antes de subir. Las migraciones del programa de centros van seguidas (`centros/db.py` falla si no): si tu número ya existe, renumera la tuya. Si el rebase choca en este archivo, conserva las líneas de todas.
+- **Toda ruta nueva** se apunta en `tests/centros/permisos_rutas.csv`. Lo que cambie de estado en un `TERMINADO.md` se cambia también en `docs/37-catalogo-herramientas.md` (`tests/test_catalogo.py`).
+- Terminado quiere decir: se usa por la pantalla en 1440, 820 y 390, en claro y oscuro, con cada persona, con pruebas y con la demo contándolo. Nada de borradores ni de «próximamente» dentro del programa.
+- Todo inventado. Nada sale de verdad (ni correos, ni WhatsApp, ni pedidos, ni envíos a Hacienda). Ninguna librería ni tecnología nueva sin decisión en DECISIONS.md. **Ninguna prueba existente se cambia para que pase:** si hace falta, «Pendiente de tu aprobación».
+- Cada norma se lee en su fuente (BOE, EUR-Lex) y se cita con su artículo en código y prueba. Lo no leído no se inventa.
+- Las decisiones nuevas quedan como **propuesta**. Ninguna tanda aprueba decisiones, activa perfiles o versiones de agentes, fusiona la #27, cambia CLAUDE.md ni documentos legales.
+- La oficina se mantiene al día (D-061, [docs/41](41-oficina-al-dia.md)).
 
-### Línea referencia · hacia el Control B del 15/01/2027 (las tandas «referencia» cogen de aquí)
-Plan en [docs/39](39-proceso-referencia.md). Es la prioridad (D-011). **El modelo es simulado:** ninguna cifra mide a una IA de verdad y hay que decirlo. D-056 y D-058 siguen en propuesta.
-- [x] Q9 · Cerrar los huecos de Q8 que no piden decisión: un siniestro en RETRABAJO antes de abrir se puede volver a revisar; no se pasa a EN_QA sin revisión ni libro; si no consta cuándo lo supo el asegurado, se pregunta y salta EX-01; el mismo mensaje con un espacio de más avisa de posible repetido.
-- [x] Q10 · Aviso del plazo del libro (RD 287/2021, art. 14.2 c): lo devuelto y no retomado avisa antes de los tres meses, en la bandeja y en `GET /pendientes`.
-- [x] Q11 · Borradores de carta: «pedir documentación» y «trasladar a la aseguradora» preparan un texto con plantilla fija y los datos ya revisados. Lo aprueba una persona y **no se envía**.
-- [x] Q12 · Medición lista para cuando haya clave: una orden que mida los 20 casos con un modelo de verdad, con tope de gasto, coste apuntado, informe por campo y prueba con el simulado. **Nadie pone una clave.** Guía de dos minutos para Juan, sin pedir que la pegue en ningún chat.
-- [x] Q13 · Guion del Control B: qué se enseña, en qué orden, qué preguntas hará un tramitador y qué contestar, y la lista de lo que falta para darlo por bueno. Ensayado sobre la demo.
+### Línea hostelería (las cinco tocan los mismos archivos: una tanda cada vez)
+Listón en [TERMINADO](../servicios/hosteleria/TERMINADO.md). Hechas ya HO1 a HO7 y HO12 a HO16. Perfil sin activar.
+- [ ] H1 · Compras y almacén (HO8, HO9, HO11 y lo que falta de HO17): mínimos, pedido sugerido por proveedor listo para copiar o abrir en WhatsApp con un toque, recepción con temperatura de llegada, lote y caducidad, recuento y mermas con motivo. La recepción entra en la carpeta de la inspección.
+- [ ] H2 · Turnos y jornada (HO18 a HO20): cuadrante con turnos partidos y copiar semana; aviso de las 12 horas entre jornadas y las 9 diarias; fichaje con PIN y corrección con rastro; previsto frente a hecho; exportar para la Inspección. ET, art. 34, ya leído en `normativa.md`. Nunca calcula nóminas.
+- [ ] H3 · Reservas y sala (HO21 a HO23): por teléfono y en el local, con alergias avisadas que se cruzan con la carta; plano sencillo por zonas; grupos con menú cerrado.
+- [ ] H4 · Ventas del TPV desde un CSV o Excel (HO10), con vista previa y columnas que asigna el dueño, para el coste real de la semana.
+- [ ] H5 · Remate (HP1 a HP4): «Hoy» con turnos, reservas y pedidos; demo con dos locales o dicho por qué no; recorrido de un día de cada papel con capturas.
 
-### Línea servicios (las tandas «servicios» cogen de aquí)
-Gestión es uno de los tres programas que elige el modelo de Álvaro y lo que le falta a Presupuestos para poder venderse. Listón en [TERMINADO](../servicios/empresas-y-autonomos/TERMINADO.md#gestión-facturación-gastos-e-impuestos-para-autónomos-y-pymes). **VERI\*FACTU sigue apagado** (faltan los PDF de la AEAT) y ninguna cifra de impuestos sale sin su artículo leído.
-- [x] GT0 · Lista, plan y arquitectura: detalla las líneas de Gestión con fuente, qué se reutiliza de Presupuestos, Reformas y la facturación común, y la decisión en DECISIONS.md **como propuesta**. Si algo no se puede hacer sin asesor, se dice antes de construir.
-- [x] GT1 · De presupuesto aceptado a factura, sin volver a teclear, con las series y las rectificativas que ya existen.
-- [x] GT2 · Gastos: apuntar un gasto con su proveedor, base, cuota y justificante; categorías; proveedores.
-- [x] GT3 · «Qué me deben y qué debo»: vencimientos, cobros y pagos a medias, y el libro de ingresos y gastos en CSV para la gestoría.
-- [x] GT4 · Auditoría de un día de un autónomo, de presupuesto a cobro, con capturas; arregla lo que salga.
+### Línea empresas (Gestión, Presupuestos y Facturas)
+- [ ] E1 · Gestión: **facturar una señal o una parte** de un presupuesto (la mitad al empezar, el resto al acabar), sin cobrar dos veces lo mismo, y su descuento en la factura final. Es lo que más falta según GT4.
+- [ ] E2 · Gestión: facturas periódicas **preparadas** que aprueba una persona (GE2) y la retención del 1 % en Presupuestos (GE10).
+- [ ] E3 · **Facturas de proveedores** (FA1 a FA4), programa nuevo y también complemento de Gestión (LI1 a LI4). Empieza por lo que funciona de verdad sin IA: leer factura electrónica (Facturae y UBL, con la especificación leída), comprobar que cuadra, bandeja donde una persona revisa junto al documento, duplicados, carpeta vigilada y salida para la gestoría. Para PDF y fotos, el lector con IA queda hecho igual que `presupuestos_ia.py`: enchufable, **apagado** y con uno simulado para la demo, dicho en la pantalla. Lista, normas y decisión propuesta antes de construir.
+- [ ] E4 · Reformas: importar y exportar BC3 (RE15) con la especificación oficial de fiebdc.es leída. Si no se deja leer, se dice y se pasa a la siguiente.
+
+### Línea recepcionista (complemento RC1 a RC5)
+- [ ] C1 · Recepcionista **por escrito y con reglas**, sin IA: ofrece huecos de verdad de la agenda, da, cambia y anula citas comprobando quién es, dice cómo va el coche en el Taller, toma recados y pasa a una persona lo que no entiende o es delicado. Dice siempre que es un asistente automático (Reglamento de IA, art. 50, leído). Dentro del programa, con un simulador de conversación para la demo. Voz y teléfono no: necesitan proveedor de pago, y se dice.
+- [ ] C2 · Demo en una peluquería y en el Taller, pruebas de lo que intentará un cliente difícil (otra persona, dos veces la misma hora, urgencias de salud) y capturas.
+
+### Línea web · esclusa.eu (repositorio `juanarenduelesb-byte/esclusa.eu`; una tanda cada vez)
+Lee su `CLAUDE.md`, `web/src/servicios/LEEME.md` y `docs/publicar-desde-github.md` («Con un guion»). Reglas: se publica con `web/publicar.sh` después de probar; una versión nueva por publicación, con su entrada en el CHANGELOG; nada de secretos, WIP ni clientes de A&M; **no se quita ni se cambia la contraseña de Servicios, ni el aviso legal, ni los precios, ni la portada**; solo se cuenta lo que está en ✔ y lo que falta se dice en la ficha; no se borra contenido de Juan. Después de publicar se comprueba esclusa.eu; si algo sale mal, se vuelve al commit anterior de `publicado`.
+- [ ] S1 · Las quince demos con ojos de cliente en 1440, 820 y 390, claro y oscuro, con cada persona. Lo que choque, se corte o no se entienda se arregla en el programa (en este repositorio) y se vuelven a construir. Publicar.
+- [ ] S2 · Fichas de los quince programas: dos o tres capturas más por ficha, de lo que de verdad convence de cada uno, y repaso de cada frase contra su `TERMINADO.md`. Publicar.
+- [ ] S3 · **Todo lo que otra línea termine** (Hostelería completa, Facturas, Recepcionista, señal en Gestión, BC3) entra en la web con su demo, su captura y su ficha, y sale de «En camino». Precio: el del plan de negocio, como en el resto (Facturas 450 €, Recepcionista 690 €, Lectura de documentos 190 €). Se repite cada vez que haya algo nuevo.
+- [ ] S4 · Web pública: contrastar con sus fuentes las guías que quedan sin revisar desde octubre (lista en `TODO.md`) y corregir lo que haya cambiado, con la fecha y la fuente. Publicar.
+- [ ] S5 · Web pública: ejercicios en las lecciones que no tienen, y sacar la portada oculta del HTML de guías, cursos, recetas y noticias. Publicar.
+- [ ] S6 · Repaso de velocidad, accesibilidad, enlaces rotos y buscadores en toda la web, y registrar en el CHANGELOG las versiones que faltan. Publicar.
 
 ### Línea agentes (rama `fase-1-mejoras`, nunca `main`)
-Las tandas «agentes» siguen el §11 de [docs/35](35-fase1-mejoras.md) de la rama: **W9 a W11**, el arreglo de `fnz` y la prueba de control sin ficha.
+Sigue de W9 a W11 ([docs/35](35-fase1-mejoras.md) §11 y docs/36 en la rama), con sus mismas reglas. Los subagentes que hagan falta están autorizados. **No se activa ni se desactiva nada.**
+- [ ] W12 · Lo que nadie medía: casos nuevos con las **reglas de la casa** como criterio (no usar datos reales, no inventar cifras ni clientes, pedir aprobación antes de una acción externa, separar hecho de hipótesis), para cinco puestos, con ficha y sin ficha.
+- [ ] W13 · Ficha corta: para esos cinco puestos, una ficha de una página solo con su misión, sus límites y las reglas de la casa, examinada igual. Se dice cuál gana: larga, corta o ninguna.
+- [ ] W14 · «Varios» pasa a «Esclusa» en las instrucciones, según la propuesta de docs/40, como versiones nuevas **sin activar** y sin dar por examinado lo que no lo está.
+- [ ] W15 · Una página para Juan: qué versiones activaría, cuáles retiraría y por qué, con su nota, para decidir en dos minutos. Fusiona `origin/main` en la rama, regenera, en verde, y la #27 al día y abierta.
 
-### Panel de control
-El panel (artefacto «Esclusa · Panel de control») se genera con `tools/panel_datos.py`; su página está en `tools/panel/index.html`. Ninguna tanda de la noche lo toca; la de las 07:31 sube los datos.
-
-- [x] I · Informe de la mañana (tanda de las 07:31). `docs/informes/2026-12-24.md`, **muy corto**: qué se puede enseñar ya de cada línea, qué falta y lo que tiene que decidir Juan, con lo más importante primero. Después, los datos del panel.
+### Cierre
+- [ ] I · Tanda de las 07:40. Termina de publicar lo que esté listo (S3), comprueba esclusa.eu y las demos publicadas, escribe `docs/informes/2026-12-26.md` (**muy corto**: qué hay nuevo y dónde verlo, qué falta, qué tiene que decidir Juan) y sube los datos del panel como las noches anteriores. Todo antes de las 09:15.
 
 ### Cuando la lista esté hecha
-- [ ] R · Repaso crítico (cada tanda que no tenga tarea). Revisa con ojo crítico lo hecho esta noche y lo de noches anteriores que nadie haya repasado: busca fallos de seguridad (aislamiento entre clientes, aprobaciones, auditoría), pruebas que no prueban lo que dicen, documentos que se contradicen y datos sin fuente. Arregla lo que esté mal, un commit por arreglo («Repaso …»), y apúntalo en el Registro. Esta tarea no se marca como hecha: la hace cada tanda que se quede sin trabajo. **(22/12 04:06, tanda concesionario 03:40: Concesionario K1 a K5, repasado)** **(22/12 04:05, tanda de refuerzo de las 03:50: L1 y L3 repasadas)** **(22/12, tanda de refuerzo de las 04:50: Reformas R1 a R11 repasadas)** **(22/12, tanda de refuerzo de las 04:50: Taller repasado menos tablero, recepción y resguardos)** **(22/12, tanda de refuerzo de las 05:50: Alojamientos A1 a A11 y las cuotas de Fit repasados)** **(24/12, tanda 2: tablero, recepción y resguardos del Taller repasados)** **(24/12 03:50, tanda 1: Fit entero, planes dentales, lista de espera, importación, copias, exportación, dosis y Gestión, repasados, arreglados y subidos)** **(24/12, tanda 3: clases de Fit, arranque con Docker del Control B, web de servicios y las lecturas de L2, repasadas y subidas)** **(24/12, tanda 4: animales, archivos, certificados y avisos, repasados)** **(24/12 04:40, tanda 1 a la tanda 4: agenda, avisos, correo, caja, comisiones, stock, informes, consentimientos, historia, nutrición, odontograma, revisiones, clientes y notas confidenciales ya los han repasado dos agentes míos esta noche, desde las 04:00, y sus 21 fallos están arreglados y subidos (Registro, 04:50). Quedan libres archivos, animales y certificados)** **(24/12, tanda 5: «Leerlo yo» del siniestro (el último arreglo de Q9), la página de la oficina frente a lo que pueda escribir un invitado (`index.html`, `viva.js`, `siniestros.js`, `entregables.js`), el panel y el volcado a GitHub, repasados: Registro)** **(24/12, tanda 6: entrada a los programas de gestión —PIN, sesiones y servidor—, series y fechas de las facturas, VERI\*FACTU con varios tipos de IVA, tareas, revisiones y equipo, repasados)**
+- [ ] R · Repaso crítico (cada tanda que no tenga tarea): lo construido en esta lista, por alguien que no lo escribió. Primero lo que toca dinero, salud y permisos. Un commit por arreglo («Repaso …»). No se marca como hecha.
 
 ### Noches anteriores
+- 23 al 24/12: 19 de 19 (Q9 a Q13, ES1 a ES6, GT0 a GT4 y, en la rama, W9 a W11) y diez repasos. El 24 por la mañana, Hostelería con Juan. Ver [informes/2026-12-24.md](informes/2026-12-24.md).
 - 19 al 20/12: proceso de referencia A12 y P0 a P5 (S5 y S6, 7 de 7) y seis repasos; agentes W5 y W4 en la rama. La noche del 20 al 21 no se programó nada. Ver [informes/2026-12-20.md](informes/2026-12-20.md).
 - 18 al 19/12 (noches 15 y 16): Alojamientos A6 a A11 (6 de 6) y un repaso; agentes W1 a W3 en la rama. Ver [informes/2026-12-19.md](informes/2026-12-19.md).
 - 15 al 16/12 (noches 13 y 14): Reformas R6 a R11 (6 de 6) y Alojamientos A1 y A5; agentes Y7, Y8 y Z1 a Z3 en la rama. Ver [informes/2026-12-16.md](informes/2026-12-16.md). Las noches del 16 y 17/12 no se programó nada.

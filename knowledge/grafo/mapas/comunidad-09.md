@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 9
-miembros: 45
-cohesion: 0.13
+miembros: 49
+cohesion: 0.12
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 9 · processes/catalog · Experto en sanidad privada y Arquitecto de procesos
 
-45 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
+49 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
 
 ## Documentos
 
@@ -20,6 +20,7 @@ tags:
 - [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
 - [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
 - [[processes/catalog/P33-diseno-y-validacion-to-be|P33 · Diseño y validación TO-BE]]
+- [[precedents/README|Biblioteca de precedentes]]
 - [[knowledge/agentes/kpi|Métricas]]
 - [[processes/catalog/P32-descubrimiento-de-procesos|P32 · Descubrimiento de procesos]]
 - [[processes/catalog/P38-gestion-de-despliegue-por-cliente|P38 · Gestión de despliegue por cliente]]
@@ -34,8 +35,11 @@ tags:
 - [[processes/templates/proceso-cliente|<sector> · <proceso>]]
 - [[knowledge/plantillas/ficha-kpi|KPI: <nombre>]]
 - [[claude/habilidades/ficha-metrica|Ficha de métrica]]
+- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
 - [[claude/habilidades/linea-base|Línea base]]
 - [[claude/habilidades/mapeo-as-is|Mapa del proceso actual (AS-IS)]]
+- [[precedents/plantilla-precedente|<título>]]
+- [[knowledge/plantillas/ficha-conocimiento|Título]]
 - [[knowledge/procesos/sectores|Especialistas sectoriales]]
 
 ## Especialistas

@@ -10,19 +10,19 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 ## Comunidades
 
-- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · knowledge/plantillas · Registro de fuentes y Esclusa · empresa-IA]] (145 nodos)
-- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx]] (115 nodos)
-- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (110 nodos)
-- [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (88 nodos)
+- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · knowledge/plantillas · Registro de fuentes y Esclusa · empresa-IA]] (138 nodos)
+- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx]] (121 nodos)
+- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (109 nodos)
+- [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (91 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22]] (87 nodos)
-- [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · knowledge/agentes · Legal y privacidad y Experto en asesorías, gestorías y despachos]] (87 nodos)
-- [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · claude/habilidades · CEO digital y Habilidades de los agentes]] (71 nodos)
+- [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · knowledge/agentes · Legal y privacidad y Experto en asesorías, gestorías y despachos]] (86 nodos)
+- [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · claude/habilidades · CEO digital y Habilidades de los agentes]] (70 nodos)
 - [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y D-011 · Construir primero, clientes desde el 15/02/2027]] (62 nodos)
-- [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · claude/habilidades · Backend y Especialista en ciberseguridad]] (54 nodos)
-- [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · processes/catalog · Experto en sanidad privada y Arquitecto de procesos]] (45 nodos)
+- [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · claude/habilidades · Backend y Especialista en ciberseguridad]] (55 nodos)
+- [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · processes/catalog · Experto en sanidad privada y Arquitecto de procesos]] (49 nodos)
 - [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental]] (43 nodos)
 - [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación]] (20 nodos)
-- [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · negocio/comercial · Estudios y Integraciones]] (9 nodos)
+- [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · negocio/comercial · Estudios y Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]] (5 nodos)
 
 ## Nodos centrales
 
@@ -50,7 +50,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[claude/habilidades/README|Habilidades de los agentes]] · conecta las comunidades 1, 2, 3, 4, 5, 7
 - L2 (puerta técnica) · conecta las comunidades 0, 1, 2, 4, 5, 6
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · conecta las comunidades 0, 1, 2, 5, 6, 7
-- [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · conecta las comunidades 0, 1, 2, 4, 6, 9
+- [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · conecta las comunidades 0, 1, 2, 4, 6, 8
 - [[knowledge/INDEX|Índice del conocimiento de Esclusa]] · conecta las comunidades 0, 2, 4, 5, 6, 7
 - [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · conecta las comunidades 0, 1, 2, 4, 5, 6
 - [[knowledge/estudios/README|Estudios]] · conecta las comunidades 0, 1, 2, 4, 5, 6

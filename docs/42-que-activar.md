@@ -21,7 +21,10 @@ Los otros 25 puestos activos se quedan como están.
 
 - **«Activada» todavía no cierra ninguna puerta.** La oficina manda al agente la ficha del repositorio, esté activada o no. Y el historial sabe activar y volver a una versión anterior, pero no retirar. Volver a `fnz` v2 no sirve: sacó 12 de 19.
 - **Por eso retirar `fnz` es pasarla a reserva en los datos**, y conviene añadir después la orden de retirar. Si dices que sí, es una tarea corta.
+- **Si un día apruebas las 18 con «Esclusa» en bloque, deja fuera la de `fnz`** (repaso del 25/12). Su v5 no sale de la v3 activada, sino de la v4, que no pasó el examen: con ella entraría también ese cambio. Las otras 17 son la versión vigente con el nombre cambiado; la de `ux` cambia además la cita de la marca, de D-007 a D-059.
 - **Fusionar la propuesta #27 lleva todas estas fichas a la oficina.** Decide la 2 antes de fusionar.
+- **La corta no gana a la larga en todo** (repaso del 25/12). Con la regla del examen, que pide cumplir todos los criterios de la casa, la larga pasa en 4 de 5 puestos y la corta en 3: `int` pasa con la larga y no con la corta, por un solo criterio. Con diez casos, un punto no decide nada, pero yo dejaría `int`, que toca sistemas ajenos, con la larga hasta probar más casos.
+- **La ventaja de llevar ficha sale de tres puestos** (`pros`, `exito` e `int`). `prop` y `comj` sacan 8 de 8 con la larga, con la corta y sin ninguna.
 - **La ficha corta no está lista para todos.** Se probó en `pros`, `prop`, `comj`, `exito` e `int`. En `leg`, `seg`, `fnz` y `conta` tendría que llevar sus normas, y eso no se ha probado.
 
 ## Las notas
@@ -47,6 +50,8 @@ Casos conocidos son los que sirvieron para corregir la ficha. Los nuevos valen m
 | `conta` v3, `dat` v4, `seg` v3 | 14/16 | | |
 | `logi` v2, `ux` v4 | 15/17 | | |
 | `ceo` v5 | 25/25, con el modelo simulado: no mide el texto | | |
+
+La primera columna se midió con otro modelo (Claude Opus 5.5) que las otras dos (Opus 5.6): sirven para ver si un puesto pasa, no para comparar una columna con otra.
 
 Todas las versiones activas detectaron todas las trampas del examen que les dio la nota.
 

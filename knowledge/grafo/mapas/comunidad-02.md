@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 112
+miembros: 111
 cohesion: 0.13
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-112 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
+111 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
 
 ## Documentos
 
@@ -29,8 +29,8 @@ tags:
 - [[servicios/clinicas-y-centros/CIERRE|Cierre de Clínicas y centros]]
 - [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
 - [[docs/informes/2026-12-10|Informe de la mañana · 10/12/2026]]
-- [[docs/informes/2026-12-16|Informe de la mañana · 16/12/2026]]
 - [[servicios/oficios/alojamientos/AUDITORIA|Auditoría de Alojamientos (A10, 19/12/2026)]]
+- [[docs/informes/2026-12-16|Informe de la mañana · 16/12/2026]]
 - [[servicios/oficios/taller/GUIA|Guía rápida: Taller]]
 - [[servicios/oficios/taller/AUDITORIA|Auditoría del Taller (T15, 14/12/2026)]]
 - [[servicios/oficios/reformas/GUIA|Guía rápida: Reformas]]
@@ -49,8 +49,8 @@ tags:
 - [[servicios/oficios/alojamientos/GUIA|Guía rápida: Alojamientos]]
 - [[servicios/oficios/reformas/README|Reformas]]
 - [[servicios/clinicas-y-centros/nutricion/GUIA|Guía rápida: Nutrición]]
-- [[servicios/README|Servicios: programas por sector]]
 - [[docs/informes/2026-12-15|Informe de la mañana · 15/12/2026]]
+- [[servicios/README|Servicios: programas por sector]]
 - [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
 - [[servicios/oficios/reformas/normativa|Normativa de Reformas: IVA de las obras en vivienda y contenido de la factura]]
 - [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
@@ -97,6 +97,5 @@ tags:
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/PG-RLS-DOC|PG-RLS-DOC · PostgreSQL 16: Row Security Policies (5.8)]]
 - [[knowledge/grafo/fuentes/LANGFUSE-CLOUD|LANGFUSE-CLOUD · Langfuse Cloud: planes y precios]]
 - [[knowledge/grafo/fuentes/BRANDUR-IDEMPOTENCIA|BRANDUR-IDEMPOTENCIA · Implementing Stripe-like Idempotency Keys in Postgres]]

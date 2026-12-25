@@ -1,21 +1,24 @@
 ---
 tipo: "mapa"
 comunidad: 4
-miembros: 79
-cohesion: 0.09
+miembros: 90
+cohesion: 0.07
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 4 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
-79 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+90 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 
 - [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
+- [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
 - [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
 - [[claude/habilidades/integracion-continua|Integración continua]]
+- [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
 
 ## Agentes
 
@@ -81,16 +84,24 @@ tags:
 - [[claude/habilidades/ficha-metrica|Ficha de métrica]]
 - [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
 - [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
+- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
 - [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
 - [[claude/habilidades/adr|Decisión de arquitectura]]
 - [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
 - [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
+- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
+- [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
 - [[claude/habilidades/diseno-to-be|Diseño del proceso nuevo (TO-BE)]]
-- [[claude/habilidades/ficha-integracion|Ficha de integración]]
+- [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
+- [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
+- [[claude/habilidades/icp|Cliente ideal (ICP)]]
 - [[claude/habilidades/informe-as-is-to-be|Informe AS-IS / TO-BE]]
 - [[claude/habilidades/integracion-continua|Integración continua]]
 - [[claude/habilidades/matriz-ia-regla-persona|Matriz IA · regla · persona]]
+- [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
 - [[claude/habilidades/modelo-datos|Modelo de datos]]
 - [[claude/habilidades/observabilidad|Observabilidad y alertas]]
+- [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
 - [[claude/habilidades/revision-riesgo-ia|Revisión de riesgo de IA y datos]]
+- [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
 - [[claude/habilidades/runbook-incidente|Runbook y gestión de incidentes]]

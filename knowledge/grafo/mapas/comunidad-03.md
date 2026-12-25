@@ -17,8 +17,8 @@ tags:
 - [[docs/24-base-de-datos|Base de datos (D-023, propuesta)]]
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]]
 - [[docs/informes/2026-11-27|Informe de la mañana · 27/11/2026]]
-- [[docs/informes/2026-11-29|Informe de la mañana · 29/11/2026]]
 - [[docs/informes/2026-11-28|Informe de la mañana · 28/11/2026]]
+- [[docs/informes/2026-11-29|Informe de la mañana · 29/11/2026]]
 - [[docs/31-identidad|Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a)]]
 - [[knowledge/estudios/README|Estudios]]
 - [[docs/informes/2026-11-26|Informe de la mañana · 26/11/2026]]
@@ -43,7 +43,6 @@ tags:
 - [[integrations/contracts/README|Contratos de datos]]
 - [[integrations/connectors/README|Conectores]]
 - [[integrations/tests/README|Pruebas de integración]]
-- [[knowledge/README|Conocimiento]]
 - [[docs/41-oficina-al-dia|41 · La oficina, siempre al día]]
 - [[negocio/_texto/README|Texto generado]]
 - [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
@@ -91,6 +90,7 @@ tags:
 
 ## Fuentes
 
+- [[knowledge/grafo/fuentes/PG-RLS-DOC|PG-RLS-DOC · PostgreSQL 16: Row Security Policies (5.8)]]
 - [[knowledge/grafo/fuentes/PG-PRIV-DOC|PG-PRIV-DOC · PostgreSQL 16: Privileges (5.7)]]
 - [[knowledge/grafo/fuentes/LANGFUSE-VERSIONES|LANGFUSE-VERSIONES · Langfuse: Prompt Version Control]]
 - [[knowledge/grafo/fuentes/RFC-7636-PKCE|RFC-7636-PKCE · RFC 7636: Proof Key for Code Exchange by OAuth Public Clients]]

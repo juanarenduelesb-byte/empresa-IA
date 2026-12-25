@@ -6,7 +6,7 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 ## Resumen
 
 - 7330 nodos: seccion 6386, documento 526, fuente 162, decision 66, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11815 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 450 AMBIGUAS (para revisar).
+- 11812 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 450 AMBIGUAS (para revisar).
 - 15 comunidades de temas.
 
 ## Nodos centrales
@@ -104,7 +104,7 @@ Cohesión 0.1 · 43 nodos: Backend; Plataforma y operaciones; Arquitecto técnic
 
 ### 11 · claude/habilidades · CEO digital y CEO digital
 
-Cohesión 0.16 · 18 nodos: CEO digital; CEO digital; Responsable de decisiones y seguimiento; Bibliotecario / responsable de conocimiento; Bibliotecario; INT-GUIA · Guía de Arranque v1.4 (diseño cerrado); D-006 · Primer proceso piloto; Las cinco decisiones del CEO (y 10 más)
+Cohesión 0.16 · 18 nodos: CEO digital; CEO digital; Responsable de decisiones y seguimiento; Bibliotecario; Bibliotecario / responsable de conocimiento; INT-GUIA · Guía de Arranque v1.4 (diseño cerrado); D-006 · Primer proceso piloto; Las cinco decisiones del CEO (y 10 más)
 
 ### 12 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)
 

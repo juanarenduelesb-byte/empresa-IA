@@ -209,7 +209,7 @@ def traer(conn: sqlite3.Connection, persona_id: int, ahora: str, datos: dict, no
             if p is None:
                 continue
             suyo = libro.gasto(p, u)
-            if not suyo and u:
+            if u and libro.a_medias(p):
                 sin_receta.add(libro.platos[p]["nombre"])
             for k, x in suyo.items():
                 gasto[dia, k] = gasto.get((dia, k), Fraction(0)) + x

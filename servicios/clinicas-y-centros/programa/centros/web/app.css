@@ -2102,6 +2102,7 @@ label > .campo-cantidad { margin-top: 6px; }
 .lista-pedido { margin-bottom: 14px; }
 .lista-pedido li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 190px); gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--linea-suave); }
 .lista-pedido li > div, .lista-recibida li > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.aviso-doble { color: var(--aviso); }
 .envases { display: flex; align-items: center; gap: 8px; font-size: .86rem; color: var(--suave); }
 .envases input { width: 74px; flex: none; margin: 0; text-align: right; }
 .lista-recibida li { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--linea-suave); font-size: .92rem; }
@@ -2124,6 +2125,9 @@ label > .campo-cantidad { margin-top: 6px; }
 .rejilla-recibir .campo-temp button { min-height: 48px; }
 .fecha-recibir { min-width: 0; }
 .fecha-recibir select { padding: 8px 4px 8px 8px; }
+.fecha-recibir .campo-fecha.compacta .f-dia { flex-basis: 66px; width: 66px; padding-right: 4px; }
+.fecha-recibir .campo-fecha.compacta .f-mes { flex-basis: 88px; width: 88px; }
+.fecha-recibir .campo-fecha.compacta .f-anio { flex-basis: 86px; width: 86px; }
 .linea-recibir .fila-interruptores { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-bottom: 8px; }
 .dialogo-recibir > .interruptor { margin-top: 12px; }
 .motivo-recibir { color: var(--peligro); }

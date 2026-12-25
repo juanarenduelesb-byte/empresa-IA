@@ -34,6 +34,7 @@ MEDIDAS = ["Cerrar bien la puerta y repetir en 30 minutos", "Pasar el género a 
            "Subir la temperatura y repetir", "Tirar el género", "Avisar al técnico"]
 ENFRIAR_MIN, RECALENTAR_MIN = 120, 60
 DIAS_TESTIGO = 7
+DIAS_SIN_MEDIDA = 7  # hasta cuándo se recuerda una lectura fuera de límite sin decir qué se hizo
 
 
 def _momento(ahora: str) -> datetime:
@@ -240,6 +241,16 @@ def rondas(conn: sqlite3.Connection, ahora: str) -> list[dict]:
     return salida
 
 
+def sin_medida_antes(conn: sqlite3.Connection, ahora: str) -> list[dict]:
+    """Lecturas fuera de límite de otros días que nadie ha dicho cómo se arreglaron. Al cambiar de día dejaban de verse,
+    y en la carpeta de la inspección salen como «Falta la medida»."""
+    desde = (date.fromisoformat(ahora[:10]) - timedelta(days=DIAS_SIN_MEDIDA)).isoformat()
+    return [{k: f[k] for k in ("id", "punto", "valor_d", "momento", "persona")}
+            | {"limite": _limite(f["min_d"], f["max_d"])}
+            for f in conn.execute(f"{_SQL_LECTURAS} WHERE l.fuera = 1 AND m.lectura_id IS NULL AND l.fecha >= ? AND"
+                                  " l.fecha < ? ORDER BY l.id DESC", (desde, ahora[:10]))]
+
+
 # ---------- enfriar y recalentar ----------
 
 def empezar(conn: sqlite3.Connection, persona_id: int, ahora: str, tipo: str, nombre: str,
@@ -388,6 +399,7 @@ def testigos(conn: sqlite3.Connection, ahora: str, donde: str = "r.testigo_id IS
 
 def dia(conn: sqlite3.Connection, ahora: str) -> dict:
     return {"dia": ahora[:10], "ahora": ahora, "rondas": rondas(conn, ahora),
+            "sin_medida_antes": sin_medida_antes(conn, ahora),
             "procesos": _procesos(conn, "f.resultado IS NULL OR substr(c.inicio, 1, 10) = ?", (ahora[:10],), ahora),
             "limpieza": limpieza(conn, ahora), "testigos": testigos(conn, ahora), "medidas": MEDIDAS,
             "firma": plan(conn)["firma"]}
@@ -411,7 +423,8 @@ def carpeta(conn: sqlite3.Connection, desde: str, hasta: str, ahora: str) -> dic
         "centro": conn.execute("SELECT nombre FROM centro").fetchone()["nombre"],
         "firma": plan(conn)["firma"],
         "lecturas": [{k: f[k] for k in ("fecha", "turno", "punto", "valor_d", "fuera", "nota", "persona", "momento",
-                                        "medida", "medida_por")} | {"limite": _limite(f["min_d"], f["max_d"])}
+                                        "medida", "medida_por", "medida_en")}
+                     | {"limite": _limite(f["min_d"], f["max_d"])}
                      for f in conn.execute(f"{_SQL_LECTURAS} WHERE l.fecha BETWEEN ? AND ? ORDER BY l.fecha, l.id",
                                            entre)],
         "procesos": list(reversed(_procesos(conn, "substr(c.inicio, 1, 10) BETWEEN ? AND ?", entre, ahora))),
@@ -449,6 +462,7 @@ def hoy(conn: sqlite3.Connection, ahora: str) -> dict:
             "tarde": [r for r in rs if r["estado"] == "tarde"],
             "fuera": [r for r in rs if r["estado"] in ("fuera", "falta_medida")],
             "siguientes": [r for r in rs if r["estado"] == "pendiente"],
+            "sin_medida_antes": sin_medida_antes(conn, ahora),
             "procesos": [p for p in _procesos(conn, "f.resultado IS NULL", (), ahora)],
             "limpieza_pendiente": [z for z in zs if z["pendiente"]], "limpieza_total": len(zs),
             "limpieza_hecha": sum(1 for z in zs if z["hecha_hoy"]),

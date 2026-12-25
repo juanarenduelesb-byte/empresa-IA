@@ -101,7 +101,7 @@ async function pintaPedidosCompra(barra) {
   const abiertos = r.pedidos.filter((p) => ["preparado", "pedido"].includes(p.estado)), viejos = r.pedidos.filter((p) => ["recibido", "anulado"].includes(p.estado));
   const tarjeta = (g) => {
     const filas = g.lineas.map((x) => { const n = h("input", { type: "number", min: 0, max: 10000, value: x.envases, "aria-label": `Envases de ${x.nombre}` });
-      return { x, n, nodo: h("li", {}, h("div", {}, h("strong", {}, x.nombre), h("span", { class: "tenue pequeno" }, `Hay ${cantidadUnidad(Math.max(0, x.hay_d), x.unidad)}, mínimo ${cantidadUnidad(x.minimo_d, x.unidad)}${x.previsto_d ? `, en ${dias} días salen ${cantidadUnidad(x.previsto_d, x.unidad)}` : ""}${x.en_camino_d ? `, vienen ${cantidadUnidad(x.en_camino_d, x.unidad)}` : ""}`)), h("span", { class: "envases" }, n, h("span", {}, `${/^por /i.test(x.formato) ? x.formato.toLowerCase() : `× ${x.formato}`}`))) }; });
+      return { x, n, nodo: h("li", {}, h("div", {}, h("strong", {}, x.nombre), h("span", { class: "tenue pequeno" }, `Hay ${cantidadUnidad(Math.max(0, x.hay_d), x.unidad)}, mínimo ${cantidadUnidad(x.minimo_d, x.unidad)}${x.previsto_d ? `, en ${dias} días salen ${cantidadUnidad(x.previsto_d, x.unidad)}` : ""}${x.en_camino_d ? `, vienen ${cantidadUnidad(x.en_camino_d, x.unidad)}` : ""}`), x.sin_mandar_d ? h("strong", { class: "aviso-doble pequeno" }, `Ojo: ya hay ${cantidadUnidad(x.sin_mandar_d, x.unidad)} en un pedido sin mandar.`) : null), h("span", { class: "envases" }, n, h("span", {}, `${/^por /i.test(x.formato) ? x.formato.toLowerCase() : `× ${x.formato}`}`))) }; });
     return h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h3", {}, g.proveedor), h("span", { class: "tenue" }, `Unos ${euros(g.total_cent)} sin IVA`)), h("ul", { class: "lista-pedido" }, filas.map((f) => f.nodo)),
       h("button", { type: "button", onclick: intenta(async () => {
         const lineas = filas.map((f) => ({ ingrediente_id: f.x.ingrediente_id, envases: Math.round(Number(f.n.value)) })).filter((x) => x.envases > 0);
@@ -186,14 +186,14 @@ async function pintaRecibir(barra) {
 }
 function dialogoRecibirMercancia(p, a) {
   const g = esGestion(), caja = h("div", { class: "lineas-recibir" }), filas = [];
-  const linea = (i, pedida) => {
-    const c = campoCantidad(i.unidad, `Cuánto ha llegado de ${i.nombre}`, pedida ? Math.max(0, pedida.envases * pedida.cantidad_d - pedida.llegado_d) || null : null, { required: true });
+  const linea = (i, pedida, tras = null) => {  // `tras`: lo mismo, de otro lote o con otra fecha
+    const c = campoCantidad(i.unidad, `Cuánto ha llegado de ${i.nombre}`, pedida && !tras ? Math.max(0, pedida.envases * pedida.cantidad_d - pedida.llegado_d) || null : null, { required: true });
     const t = i.limite ? campoTemp({ nombre: i.nombre, min_d: i.min_d, max_d: i.max_d }) : null;
     const lote = h("input", { maxlength: 40, "aria-label": `Lote de ${i.nombre}`, autocomplete: "off" }), dia = campoFecha(null, "", { etiqueta: `Fecha de ${i.nombre}`, vacia: true, clase: "compacta", desde: sumarDias(a.dia, -366) });
     const tipo = h("select", { "aria-label": `Qué fecha es la de ${i.nombre}` }, h("option", { value: "caducidad" }, "Fecha de caducidad"), h("option", { value: "preferente", selected: !i.limite }, "Consumo preferente"));
     const motivo = h("input", { maxlength: 200, "aria-label": `Qué has hecho con ${i.nombre}` }), etiquetaMotivo = h("span", {}), cajaMotivo = h("label", { class: "motivo-recibir", hidden: true }, etiquetaMotivo, motivo);
     const otra = h("input", { maxlength: 80, placeholder: "Marca o producto", "aria-label": `Qué ha llegado en lugar de ${i.nombre}` }), cajaOtra = h("label", { hidden: true }, "Qué ha llegado en su lugar", otra);
-    const precio = g && i.precio ? h("input", { inputmode: "decimal", placeholder: euros(i.precio.precio_cent), "aria-label": `Precio de ${i.nombre}` }) : null;
+    const precio = g && i.precio && !tras ? h("input", { inputmode: "decimal", placeholder: euros(i.precio.precio_cent), "aria-label": `Precio de ${i.nombre}` }) : null;
     const mira = () => {
       const d = t ? aDecimas(t.input.value) : null, v = d !== null && t.congela && d > 0 ? -d : d, fuera = v !== null && ((i.max_d !== null && v > i.max_d) || (i.min_d !== null && v < i.min_d)), pasado = dia.valor() && dia.valor() < a.dia;
       cajaMotivo.hidden = !(devuelve.querySelector("input").checked || fuera || pasado); nodo.classList.toggle("falta_medida", fuera || !!pasado);
@@ -202,16 +202,16 @@ function dialogoRecibirMercancia(p, a) {
     const devuelve = interruptor("Se devuelve", false, () => mira()), cambia = interruptor("Es otra marca", false, (ev) => { cajaOtra.hidden = !ev.target.checked; });
     if (t) { t.input.addEventListener("input", mira); for (const b of t.caja.querySelectorAll("button")) b.addEventListener("click", mira); }
     dia.addEventListener("change", mira);
-    const nodo = h("section", { class: "linea-recibir" }, h("div", { class: "titulo-bloque" }, h("h3", {}, i.nombre), pedida ? h("span", { class: "tenue pequeno" }, `Pedido: ${cuantoPedido(pedida)}`) : null, h("button", { type: "button", class: "enlace", onclick: () => { nodo.remove(); filas.splice(filas.indexOf(f), 1); } }, "Quitar")),
-      !i.conservacion ? h("p", { class: "alerta suave" }, "Nadie ha dicho cómo se guarda: el programa no puede avisar de su temperatura.") : null,
+    const nodo = h("section", { class: "linea-recibir" }, h("div", { class: "titulo-bloque" }, h("h3", {}, i.nombre), tras ? h("span", { class: "tenue pequeno" }, "Otro lote") : pedida ? h("span", { class: "tenue pequeno" }, `Pedido: ${cuantoPedido(pedida)}`) : null, h("button", { type: "button", class: "enlace", onclick: () => { nodo.remove(); filas.splice(filas.indexOf(f), 1); } }, "Quitar")),
+      !i.conservacion && !tras ? h("p", { class: "alerta suave" }, "Nadie ha dicho cómo se guarda: el programa no puede avisar de su temperatura.") : null,
       h("div", { class: "rejilla-recibir" }, h("label", {}, "Ha llegado", c.caja), t ? h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, `Temperatura · ${i.limite}`), t.caja) : null, h("label", {}, "Lote", lote), h("div", { class: "campo fecha-recibir" }, h("span", { class: "etiqueta-campo" }, "Fecha que lleva"), dia), h("label", {}, "Qué fecha es", tipo), precio ? h("label", {}, `Precio nuevo · ${pedida ? pedida.formato : i.precio.formato}`, precio) : null),
-      h("div", { class: "fila-interruptores" }, devuelve, cambia), cajaOtra, cajaMotivo);
+      h("div", { class: "fila-interruptores" }, devuelve, cambia, h("button", { type: "button", class: "enlace", onclick: () => { linea(i, pedida, nodo); avisa(`${i.nombre}: pon en cada parte cuánto ha llegado.`); } }, "Hay otro lote u otra fecha")), cajaOtra, cajaMotivo);
     const f = { i, lee: () => {
       if (!dia.valor() && [...dia.querySelectorAll("select")].some((x) => x.value)) throw new Error(`${i.nombre}: la fecha está a medias. Pon el día, el mes y el año, o déjala vacía.`);
       const devuelto = devuelve.querySelector("input").checked;
       return { ingrediente_id: i.id, cantidad_d: leeCantidadAlmacen(c.input.value, i.unidad, i.nombre), temp_d: t && t.input.value.trim() ? leeTemp(t.input, t.congela) : null, lote: lote.value.trim() || null, fecha_limite: dia.valor() || null, fecha_tipo: dia.valor() ? tipo.value : null, sustituto: cambia.querySelector("input").checked ? otra.value.trim() || null : null, aceptado: !devuelto, motivo: cajaMotivo.hidden ? null : motivo.value.trim() || null, precio_cent: precio && precio.value.trim() && !devuelto ? leePrecio(precio.value, i.nombre) : null };
     }, otraSinDecir: () => cambia.querySelector("input").checked && !otra.value.trim(), pedida };
-    filas.push(f); caja.append(nodo);
+    filas.push(f); if (tras) { tras.after(nodo); c.input.focus(); } else caja.append(nodo);
   };
   if (p) for (const x of p.lineas) { const i = a.ingredientes.find((y) => y.id === x.ingrediente_id); if (i && x.llegado_d < x.envases * x.cantidad_d) linea(i, x); }
   const mas = h("select", { "aria-label": "Añadir otra cosa", onchange: () => { const i = a.ingredientes.find((y) => y.id === Number(mas.value)); if (i && !filas.some((f) => f.i.id === i.id)) linea(i, null); mas.value = ""; } }, h("option", { value: "" }, p ? "Añadir algo que no estaba pedido…" : "Elige qué ha llegado…"), a.ingredientes.map((i) => h("option", { value: i.id }, i.nombre)));
@@ -280,8 +280,8 @@ async function pintaMermas(barra) {
   }));
   const mayor = r && r.por_motivo[0];
   pinta(cabeceraHosteleria("Lo que se tira", "Un plato devuelto descuenta sus ingredientes por su receta."), barra,
-    g ? h("div", { class: "kpis" }, kpiFijo("Tirado en 30 días", euros(r.total_cent), r.sin_coste ? `Sin contar ${plural(r.sin_coste, "apunte", "apuntes")} sin precio` : "Lo que costaron los ingredientes"), kpiFijo("Lo que más", mayor ? mayor.motivo : "—", mayor ? euros(mayor.coste_cent) : "Nada apuntado"), kpiFijo("Apuntes", String(r.mermas.filter((m) => !m.anulada).length), "Desde el " + fecha(desde).slice(0, 5))) : null,
-    h("div", { class: g ? "columnas mermas" : null }, form, g ? h("section", { class: "tarjeta" }, h("h2", {}, "Últimos 30 días"), r.mermas.length ? h("div", { class: "lista-hoy" }, r.mermas.map((m) => h("div", { class: `aviso-hoy${m.anulada ? " anulada" : ""}` }, h("div", {}, h("strong", {}, `${m.que}, ${cantidadUnidad(m.cantidad_d, m.unidad)}`), h("span", { class: "tenue" }, [m.motivo_texto, fecha(m.momento), nombreCorto(m.persona), m.nota].filter(Boolean).join(" · ")), m.anulada ? h("span", { class: "pequeno" }, `Anulado por ${nombreCorto(m.anulada_por)}: ${m.anulada}`) : h("button", { type: "button", class: "enlace", onclick: () => ventana("Anular este apunte", m.que, [h("label", {}, "Por qué", h("input", { name: "motivo", required: true, minlength: 3, maxlength: 200 }))], "Anular", async (f) => { await api("POST", `/api/almacen/mermas/${m.id}/anular`, { texto: valor(f, "motivo") }); cierraDialogo(); await pintaAlmacen(); }) }, "Anular")), h("span", { class: "empuja importe" }, m.coste_cent === null ? "Sin precio" : euros(m.coste_cent)))))
+    g ? h("div", { class: "kpis" }, kpiFijo("Tirado en 30 días", euros(r.total_cent), r.sin_coste ? `Sin contar ${plural(r.sin_coste, "apunte", "apuntes")} sin precio o sin receta` : "Lo que costaron los ingredientes"), kpiFijo("Lo que más", mayor ? mayor.motivo : "—", mayor ? euros(mayor.coste_cent) : "Nada apuntado"), kpiFijo("Apuntes", String(r.mermas.filter((m) => !m.anulada).length), "Desde el " + fecha(desde).slice(0, 5))) : null,
+    h("div", { class: g ? "columnas mermas" : null }, form, g ? h("section", { class: "tarjeta" }, h("h2", {}, "Últimos 30 días"), r.mermas.length ? h("div", { class: "lista-hoy" }, r.mermas.map((m) => h("div", { class: `aviso-hoy${m.anulada ? " anulada" : ""}` }, h("div", {}, h("strong", {}, `${m.que}, ${cantidadUnidad(m.cantidad_d, m.unidad)}`), h("span", { class: "tenue" }, [m.motivo_texto, fecha(m.momento), nombreCorto(m.persona), m.nota].filter(Boolean).join(" · ")), m.anulada ? h("span", { class: "pequeno" }, `Anulado por ${nombreCorto(m.anulada_por)}: ${m.anulada}`) : h("button", { type: "button", class: "enlace", onclick: () => ventana("Anular este apunte", m.que, [h("label", {}, "Por qué", h("input", { name: "motivo", required: true, minlength: 3, maxlength: 200 }))], "Anular", async (f) => { await api("POST", `/api/almacen/mermas/${m.id}/anular`, { texto: valor(f, "motivo") }); cierraDialogo(); await pintaAlmacen(); }) }, "Anular")), h("span", { class: "empuja importe" }, m.coste_cent === null ? "Sin coste" : euros(m.coste_cent)))))
       : h("p", { class: "tenue" }, "Nada apuntado.")) : null));
 }
 

@@ -442,12 +442,12 @@ function documentoCarpeta(r) {
 
 // ---------- «Hoy» ----------
 const ESTADO_HOY_TURNO = { dentro: ["Dentro", "ok"], pausa: ["En pausa", "conf"], falta: ["No ha fichado", "mal"], luego: ["Después", "gris"], hecho: ["Ya salió", "gris"], no_ficho: ["No fichó", "mal"] };
-// Una fila por persona aunque el turno sea partido, con lo que más importa de sus tramos.
+// Una fila por persona aunque el turno sea partido, con lo que más importa de sus tramos. La noche de ayer, aparte.
 function genteDeHoy(turnos) {
   const orden = ["falta", "dentro", "pausa", "no_ficho", "luego", "hecho"], por = new Map();
   for (const t of turnos) {
-    const x = por.get(t.persona_id);
-    if (!x) por.set(t.persona_id, { ...t, horas: [`${t.inicio}–${t.fin}`] });
+    const clave = `${t.persona_id}|${t.ayer ? 1 : 0}`, x = por.get(clave);
+    if (!x) por.set(clave, { ...t, horas: [`${t.ayer ? "Desde ayer, " : ""}${t.inicio}–${t.fin}`] });
     else { x.horas.push(`${t.inicio}–${t.fin}`); if (orden.indexOf(t.estado) < orden.indexOf(x.estado)) x.estado = t.estado; }
   }
   return [...por.values()];
@@ -462,7 +462,7 @@ function pintaHoyHosteleria(r) {
     ...c.tarde.map((p) => fila("rojo", `${p.nombre}: sin apuntar`, `Tocaba antes de las ${p.tope}`, "Apuntar", vaACocina("ronda"))),
     ...c.procesos.map((p) => fila(p.fuera_de_tiempo ? "rojo" : "ambar", `${p.nombre}: ${p.fuera_de_tiempo ? "se ha pasado el tiempo" : `quedan ${minutosTexto(p.quedan_min)}`}`, p.tipo === "enfriar" ? "Tiene que bajar a 10 °C" : "Tiene que llegar a 74 °C", "Apuntar", vaACocina("procesos"))),
     ...a.sin_revisar.map((p) => fila("ambar", `${p.nombre}: alérgenos sin revisar`, `Falta mirar: ${p.faltan.join(", ").toLowerCase()}. En sala sale «Preguntar en cocina»`, g ? "Revisar" : null, () => { estado.filtroIng = { ver: "falta", q: "" }; vaACarta("ingredientes")(); })),
-    ...(g ? tu.turnos.filter((t) => t.estado === "falta").map((t) => fila("rojo", `${nombreCorto(t.persona)} no ha fichado`, `Entraba a las ${t.inicio} en ${t.puesto.toLowerCase()}`, "Ver la semana", vaATurnos("semana"))) : []),
+    ...(g ? tu.turnos.filter((t) => t.estado === "falta").map((t) => fila("rojo", `${nombreCorto(t.persona)} no ha fichado`, `Entraba ${t.ayer ? "ayer " : ""}a las ${t.inicio} en ${t.puesto.toLowerCase()}`, "Ver la semana", vaATurnos("semana"))) : []),
     ...sa.testigos.map((x) => fila("rojo", `${x.nombre}: ${x.personas} personas por encargo`, x.sin_menu ? "Toca guardar comida testigo y falta decir qué menú toman" : x.faltan ? `Falta la comida testigo de ${plural(x.faltan, "plato", "platos")}` : "Falta la comida testigo", "Ir a la reserva", vaASala("reservas"))),
     ...(sa.con_alergias.length ? [fila("azul", `${plural(sa.con_alergias.length, "mesa avisa", "mesas avisan")} de alergias`, sa.con_alergias.map((x) => `${x.hora}, ${x.nombre}: ${x.alergias.join(" y ").toLowerCase()}`).join(" · "), "Ver las reservas", vaASala("reservas"))] : []),
     ...(sa.por_avisar ? [fila("ambar", `${plural(sa.por_avisar, "reserva", "reservas")} de mañana sin confirmar`, "Se les escribe con un toque", "Escribirles", () => { estado.diaSala = sumarDias(r.dia, 1); vaASala("reservas")(); })] : []),

@@ -29,8 +29,11 @@ MENOR_DIA, SEGUIDO, SEGUIDO_MENOR = 480, 360, 270
 OLVIDO_H = 16  # quien «lleva dentro» más de esto se olvidó de fichar la salida: la siguiente vez, entra
 DUDA_H = 9  # y si lleva más de esto, puede ser que siga o que ayer se le olvidara: se le deja elegir
 RETRASO_MIN = 10
+PRONTO_MIN = 60  # quien entra a medianoche y ficha un poco antes, ficha ese turno y no el día de antes
 TIPOS = {"entrada": "Entrada", "pausa": "Empieza la pausa", "vuelta": "Vuelve de la pausa", "salida": "Salida"}
 HORA_REPETIDA = "Esa noche se atrasó el reloj y la hora de 2:00 a 2:59 pasó dos veces: puede faltar una hora"
+SIN_VUELTA = "Salió sin fichar la vuelta de la pausa: todo ese rato cuenta como pausa"
+DEJA = {"entrada": "dentro", "vuelta": "dentro", "pausa": "pausa", "salida": "fuera"}
 SIGUE = {"fuera": ("entrada",), "dentro": ("pausa", "salida"), "pausa": ("vuelta", "salida")}
 
 
@@ -300,9 +303,19 @@ def publicar(conn: sqlite3.Connection, quien: int, ahora: str, semana: str, moti
 
 def _validos(conn: sqlite3.Connection, persona_id: int, desde: str, hasta: str) -> list[dict]:
     """Los fichajes que cuentan entre dos momentos: ni los corregidos ni los que quitan a otro."""
-    return [dict(f) for f in conn.execute(
+    quedan = [dict(f) for f in conn.execute(
         "SELECT f.* FROM fichaje f WHERE f.persona_id = ? AND f.quita = 0 AND f.momento BETWEEN ? AND ? AND NOT EXISTS"
         " (SELECT 1 FROM fichaje c WHERE c.corrige_id = f.id) ORDER BY f.momento, f.id", (persona_id, desde, hasta))]
+    # Una corrección no lleva segundos: salir y volver a entrar a las 16:00 son dos fichajes a la vez. Va antes el que
+    # sigue al anterior, no el que se escribió primero.
+    vs: list[dict] = []
+    while quedan:
+        a_la_vez = [f for f in quedan if f["momento"] == quedan[0]["momento"]]
+        toca = SIGUE[DEJA[vs[-1]["tipo"]] if vs else "fuera"]
+        f = next((x for x in a_la_vez if x["tipo"] in toca), a_la_vez[0])
+        quedan.remove(f)
+        vs.append(f)
+    return vs
 
 
 def _mas(ahora: str, **cuanto) -> str:
@@ -312,7 +325,7 @@ def _mas(ahora: str, **cuanto) -> str:
 def situacion(conn: sqlite3.Connection, persona_id: int, ahora: str) -> dict:
     vs = _validos(conn, persona_id, _mas(ahora, hours=-OLVIDO_H), ahora)
     u = vs[-1] if vs else None
-    estado = {"entrada": "dentro", "vuelta": "dentro", "pausa": "pausa"}.get(u["tipo"], "fuera") if u else "fuera"
+    estado = DEJA[u["tipo"]] if u else "fuera"
     entro = next((f["momento"] for f in reversed(vs) if f["tipo"] == "entrada"), None) if estado != "fuera" else None
     if entro is None:  # paró o volvió, pero la entrada es de hace más de lo que dura un día: se olvidó de salir
         estado = "fuera"
@@ -439,6 +452,7 @@ def _jornadas(vs: list[dict], ahora: str) -> list[dict]:
         if j["_pausa"] is not None:
             if fin is not None:  # salió sin volver de la pausa: la pausa acaba con la jornada
                 j["pausa_min"] += _entre(j["_pausa"], fin)
+                j["sin_vuelta"] = _entre(j["_pausa"], fin) > 0
             j["_pausa"] = None
         j["salida"] = fin
         j["minutos"] = max(0, _entre(j["entrada"], fin) - j["pausa_min"]) if fin and j["entrada"] else None
@@ -450,10 +464,12 @@ def _jornadas(vs: list[dict], ahora: str) -> list[dict]:
 
     def nueva(entrada: str | None, fecha: str, falta: str | None = None) -> dict:
         return {"fecha": fecha, "entrada": entrada, "salida": None, "pausa_min": 0, "minutos": None, "falta": falta,
-                "abierta": False, "_pausa": None, "_marcas": []}
+                "abierta": False, "sin_vuelta": False, "_pausa": None, "_marcas": []}
 
     for f in vs:
         t, m = f["tipo"], f["momento"]
+        if t != "entrada" and j is not None and j["entrada"] is not None and _mas(j["entrada"], hours=OLVIDO_H) < m:
+            cierra(None, "Falta la salida")  # ya es de otro día: no se suma una jornada de treinta horas
         if t == "entrada":
             cierra(None, "Falta la salida")
             j = nueva(m, m[:10])
@@ -482,19 +498,26 @@ def _jornadas(vs: list[dict], ahora: str) -> list[dict]:
 def registro(conn: sqlite3.Connection, persona_id: int, desde: str, hasta: str, ahora: str) -> dict:
     """El registro de una persona entre dos días, con cada corrección a la vista (ET, art. 34.9)."""
     d1, d2, p = _dia(desde), _dia(hasta), _persona(conn, persona_id)
+    desde, hasta = d1.isoformat(), d2.isoformat()
     if d1 > d2 or (d2 - d1).days > 366:
         raise DatoNoValido("Elige un año como mucho, con la primera fecha antes que la última.")
     # Un día por cada lado, para no partir la noche; luego cuenta el día en que se entró.
     vs = _validos(conn, persona_id, (d1 - timedelta(days=1)).isoformat(), f"{d2 + timedelta(days=2)}")
     js = [x for x in _jornadas(vs, ahora) if desde <= x["fecha"] <= hasta]
+    # La última noche acaba al día siguiente: lo corregido de esa madrugada va con ella, hasta que se vuelve a entrar.
+    tope = f"{d2 + timedelta(days=1)}"
+    if js and js[-1]["entrada"]:
+        ultima = js[-1]["entrada"]
+        tope = max(tope, min([_mas(ultima, hours=OLVIDO_H + 1),
+                              *(f["momento"] for f in vs if f["tipo"] == "entrada" and f["momento"] > ultima)]))
     correcciones = [
         {**dict(f), "quita": bool(f["quita"]), "conforme": None if f["conforme"] is None else bool(f["conforme"])}
         for f in conn.execute(
             "SELECT f.id, f.tipo, f.momento, f.apuntado_en, f.motivo, f.quita, q.nombre AS quien, a.momento AS antes,"
             " a.tipo AS tipo_antes, v.conforme, v.nota AS respuesta FROM fichaje f JOIN persona q ON q.id ="
             " f.apuntado_por LEFT JOIN fichaje a ON a.id = f.corrige_id LEFT JOIN fichaje_visto v ON v.fichaje_id ="
-            " f.id WHERE f.persona_id = ? AND f.motivo IS NOT NULL AND (substr(f.momento, 1, 10) BETWEEN ? AND ? OR"
-            " substr(a.momento, 1, 10) BETWEEN ? AND ?) ORDER BY f.id", (persona_id, desde, hasta, desde, hasta))]
+            " f.id WHERE f.persona_id = ? AND f.motivo IS NOT NULL AND ((f.momento >= ? AND f.momento < ?) OR"
+            " (a.momento >= ? AND a.momento < ?)) ORDER BY f.id", (persona_id, desde, tope, desde, tope))]
     centro = conn.execute("SELECT nombre, nif FROM centro").fetchone()
     r = {"persona_id": persona_id, "persona": p["nombre"], "centro": centro["nombre"], "nif": centro["nif"],
          "desde": desde, "hasta": hasta, "hecho_en": ahora, "jornadas": js, "correcciones": correcciones,
@@ -532,7 +555,8 @@ def registro_csv(conn: sqlite3.Connection, personas: list[int], desde: str, hast
             hecho = "" if j["minutos"] is None else f"{j['minutos'] // 60}:{j['minutos'] % 60:02d}"
             fila(r["persona"], f"{_dia(j['fecha']):%d/%m/%Y}", hm(j["entrada"]), hm(j["salida"]), j["pausa_min"], hecho,
                  ". ".join(x for x in (j["falta"], "En marcha" if j["abierta"] else None,
-                                       HORA_REPETIDA if j["hora_repetida"] else None) if x))
+                                       HORA_REPETIDA if j["hora_repetida"] else None,
+                                       SIN_VUELTA if j["sin_vuelta"] else None) if x))
     if any(r["correcciones"] for r in rs):
         fila()
         fila("Correcciones", "Qué", "Antes", "Después", "Motivo", "Quién y cuándo", "Qué dice la persona")
@@ -553,14 +577,27 @@ def previsto_y_hecho(conn: sqlite3.Connection, semana: str, ahora: str) -> dict:
     pub = _publicado(conn, ini)
     dias = [(ini + timedelta(days=i)).isoformat() for i in range(7)]
     plan: dict[tuple[int, str], list[dict]] = {}
-    for t in pub["turnos"] if pub else []:
+    # Con el lunes que viene: quien ese día entra a las 00:00 ficha el domingo.
+    sig = _publicado(conn, ini + timedelta(days=7))
+    for t in (pub["turnos"] if pub else []) + (sig["turnos"] if sig else []):
         plan.setdefault((t["persona_id"], t["fecha"]), []).append(t)
+
+    def dia_de(j: dict, persona_id: int) -> str:
+        if j["entrada"]:
+            manana = f"{_dia(j['fecha']) + timedelta(days=1)}"
+            for t in plan.get((persona_id, manana), []):
+                if j["entrada"] < _tramo(t)[0].isoformat() <= _mas(j["entrada"], minutes=PRONTO_MIN):
+                    return manana
+        return j["fecha"]
+
     salida = []
     for p in equipo(conn, todos=True):
-        r = registro(conn, p["id"], dias[0], dias[6], ahora)
+        js_todas = [(dia_de(j, p["id"]), j) for j in registro(
+            conn, p["id"], (ini - timedelta(days=1)).isoformat(), dias[6], ahora)["jornadas"]]
+        suyas = [j for d, j in js_todas if d in dias]
         filas, prev_ya = [], 0
         for d in dias:
-            ts, js = plan.get((p["id"], d), []), [j for j in r["jornadas"] if j["fecha"] == d]
+            ts, js = plan.get((p["id"], d), []), [j for x, j in js_todas if x == d]
             prev = sum(int((b - a).total_seconds()) // 60 for a, b in map(_tramo, ts))
             hecho = sum(j["minutos"] or 0 for j in js)
             # Solo los tramos que ya han acabado: contar el de esta noche diría que faltan horas.
@@ -573,13 +610,14 @@ def previsto_y_hecho(conn: sqlite3.Connection, semana: str, ahora: str) -> dict:
                           "tarde_min": tarde if tarde is not None and tarde > RETRASO_MIN else None,
                           "falta": next((j["falta"] for j in js if j["falta"]), None),
                           "no_ficho": pasado and not js, "sin_turno": bool(js) and not ts and pub is not None,
-                          "abierta": any(j["abierta"] for j in js)})
+                          "sin_vuelta": any(j["sin_vuelta"] for j in js), "abierta": any(j["abierta"] for j in js)})
         if (not p["activa"] or p["semana_min"] is None) and not any(f["previsto_min"] or f["hecho_min"] for f in filas):
             continue
         salida.append({"id": p["id"], "nombre": p["nombre"], "puesto": p["puesto"], "semana_min": p["semana_min"],
                        "dias": filas, "previsto_min": sum(f["previsto_min"] for f in filas),
-                       "previsto_ya_min": prev_ya, "hecho_min": r["minutos"], "pausa_min": r["pausa_min"],
-                       "sin_cerrar": r["sin_cerrar"]})
+                       "previsto_ya_min": prev_ya, "hecho_min": sum(j["minutos"] or 0 for j in suyas),
+                       "pausa_min": sum(j["pausa_min"] for j in suyas),
+                       "sin_cerrar": sum(1 for j in suyas if j["falta"])})
     return {"semana": ini.isoformat(), "dias": dias, "publicado": pub is not None, "personas": salida}
 
 
@@ -587,15 +625,19 @@ def previsto_y_hecho(conn: sqlite3.Connection, semana: str, ahora: str) -> dict:
 
 def hoy(conn: sqlite3.Connection, ahora: str, persona_id: int, con_fichajes: bool) -> dict:
     """Quién entra hoy. Quién está dentro y quién falta, solo para dueño y encargado."""
-    dia = ahora[:10]
+    dia, ayer = ahora[:10], f"{_dia(ahora[:10]) - timedelta(days=1)}"
     pub = _publicado(conn, lunes(dia))
-    turnos = [t for t in (pub["turnos"] if pub else []) if t["fecha"] == dia]
+    pub_ayer = pub if lunes(ayer) == lunes(dia) else _publicado(conn, lunes(ayer))
+    # Pasada la medianoche, el turno que empezó ayer sigue siendo el de ahora.
+    turnos = [(t, True) for t in (pub_ayer["turnos"] if pub_ayer else []) if t["fecha"] == ayer]
+    turnos += [(t, False) for t in (pub["turnos"] if pub else []) if t["fecha"] == dia]
     r: dict = {"publicado": pub is not None, "turnos": [], "yo": situacion(conn, persona_id, ahora)}
     acaba: dict[int, datetime] = {}  # cuándo acabó el tramo de antes de cada persona
-    for t in sorted(turnos, key=lambda t: (t["inicio"], t["persona"])):
-        x = {k: t[k] for k in ("persona_id", "persona", "inicio", "fin", "puesto")}
+    for t, de_ayer in sorted(turnos, key=lambda x: (not x[1], x[0]["inicio"], x[0]["persona"])):
+        x = {k: t[k] for k in ("persona_id", "persona", "inicio", "fin", "puesto")} | {"ayer": de_ayer}
+        a, b = _tramo(t)
+        sigue = b.isoformat() > ahora
         if con_fichajes:
-            a, b = _tramo(t)
             s = situacion(conn, t["persona_id"], ahora)
             # En un turno partido, cada tramo mira sus fichajes: estar dentro al mediodía no es estar en el de la noche.
             # Quien llega muy pronto también ha fichado su tramo: vale desde que acabó el de antes.
@@ -605,13 +647,14 @@ def hoy(conn: sqlite3.Connection, ahora: str, persona_id: int, con_fichajes: boo
             limite = (a + timedelta(minutes=RETRASO_MIN)).isoformat()
             x["estado"] = (s["estado"] if s["entro"] and desde <= s["entro"] < hasta else "hecho" if ficho
                            else "no_ficho" if ahora > hasta else "falta" if ahora > limite else "luego")
-        r["turnos"].append(x)
+            sigue = x["estado"] in ("dentro", "pausa") or (sigue and x["estado"] != "hecho")
+        if sigue or not de_ayer:
+            r["turnos"].append(x)
     r["mias"] = conn.execute("SELECT COUNT(*) FROM fichaje f LEFT JOIN fichaje_visto v ON v.fichaje_id = f.id WHERE"
                              " f.persona_id = ? AND f.motivo IS NOT NULL AND f.apuntado_por <> f.persona_id AND"
                              " v.fichaje_id IS NULL", (persona_id,)).fetchone()[0]
     if con_fichajes:
         r["peticiones"] = len(peticiones(conn, abiertas=True))
-        ayer = (_dia(dia) - timedelta(days=1)).isoformat()
         semana = (_dia(dia) - timedelta(days=7)).isoformat()
         r["sin_cerrar"] = [{"persona_id": p["id"], "persona": p["nombre"], "fecha": j["fecha"], "falta": j["falta"]}
                            for p in equipo(conn) for j in registro(conn, p["id"], semana, ayer, ahora)["jornadas"]

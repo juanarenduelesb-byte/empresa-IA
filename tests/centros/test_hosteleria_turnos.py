@@ -6,9 +6,11 @@ nadie pueda mirar ni corregir el registro de quien no le toca.
 
 import csv
 import io
+import random
 import re
 import sqlite3
 import time
+from datetime import datetime, timedelta
 
 import pytest
 from centros import perfiles, turnos
@@ -430,3 +432,154 @@ def test_la_noche_que_se_repite_una_hora_se_avisa(bar, monkeypatch):  # noqa: F8
     finally:
         monkeypatch.undo()
         time.tzset()
+
+
+# ---------- la medianoche y las correcciones (repaso del 25/12, tanda de las 22:20) ----------
+
+
+def corrige(conn, tipo, momento, ahora="2027-02-28T23:00:00", **mas):
+    return turnos.corregir(conn, 2, ahora, "Se le olvidó fichar", persona_id=DIEGO, tipo=tipo, momento=momento, **mas)
+
+
+def test_la_correccion_de_la_madrugada_sale_con_la_noche_a_la_que_toca(bar):  # noqa: F811
+    """La noche del domingo se cierra el lunes a la 1:30: el registro de esa semana enseña esa hora corregida, así que
+    también tiene que enseñar que se corrigió, quién y por qué (ET, art. 34.9)."""
+    ficha(bar, ("entrada", "2027-02-14T18:00:00"))
+    corrige(bar, "salida", "2027-02-15T01:30:00")
+    ficha(bar, ("entrada", "2027-02-15T18:00:00"), ("salida", "2027-02-15T23:00:00"))
+    r = turnos.registro(bar, DIEGO, LUN, "2027-02-14", "2027-02-28T23:00:00")
+    assert [j["salida"] for j in r["jornadas"]] == ["2027-02-15T01:30:00"] and len(r["correcciones"]) == 1
+    assert "Se le olvidó fichar" in turnos.registro_csv(bar, [DIEGO], LUN, "2027-02-14", "2027-02-28T23:00:00").decode()
+    # Lo corregido en la jornada siguiente, no: ya es de la otra semana.
+    corrige(bar, "pausa", "2027-02-15T20:00:00")
+    assert len(turnos.registro(bar, DIEGO, LUN, "2027-02-14", "2027-02-28T23:00:00")["correcciones"]) == 1
+
+
+def test_quitar_la_salida_de_la_madrugada_tambien_se_ve_en_su_noche(bar):  # noqa: F811
+    ficha(bar, ("entrada", "2027-02-14T18:00:00"), ("salida", "2027-02-15T01:30:00"))
+    f = turnos.fichajes_del_dia(bar, DIEGO, "2027-02-14")[-1]
+    turnos.corregir(bar, 2, "2027-02-15T09:00:00", "No era suya", fichaje_id=f["id"], quitar=True)
+    r = turnos.registro(bar, DIEGO, LUN, "2027-02-14", "2027-02-28T23:00:00")
+    assert r["jornadas"][0]["falta"] == "Falta la salida" and [c["quita"] for c in r["correcciones"]] == [True]
+
+
+def test_dos_olvidos_seguidos_no_suman_una_jornada_de_treinta_horas(bar):  # noqa: F811
+    """Se fue sin fichar el lunes y entró sin fichar el martes. Si se apunta la salida del martes antes que lo demás, no
+    es una jornada de 32 horas: son dos a las que les falta algo."""
+    ficha(bar, ("entrada", "2027-02-08T10:00:00"))
+    corrige(bar, "salida", "2027-02-09T18:00:00")
+    assert [(j["fecha"], j["falta"], j["minutos"]) for j in jornadas(bar)] == [
+        ("2027-02-08", "Falta la salida", None), ("2027-02-09", "Falta la entrada", None)]
+    corrige(bar, "salida", "2027-02-08T17:00:00")
+    corrige(bar, "entrada", "2027-02-09T10:00:00")
+    assert [(j["falta"], j["minutos"]) for j in jornadas(bar)] == [(None, 420), (None, 480)]
+
+
+def test_salir_y_entrar_en_el_mismo_minuto_vale_en_cualquier_orden(bar):  # noqa: F811
+    """Quien corrige apunta horas sin segundos: si pone la entrada de la tarde antes que la salida de la mañana, y son
+    a la misma hora, no puede salir que falta una."""
+    for tipo, hora in (("entrada", "10:00"), ("entrada", "16:00"), ("salida", "20:00"), ("salida", "16:00")):
+        corrige(bar, tipo, f"2027-02-08T{hora}:00")
+    assert [(j["falta"], j["minutos"]) for j in jornadas(bar)] == [(None, 360), (None, 240)]
+
+
+def test_irse_sin_volver_de_la_pausa_se_dice(bar):  # noqa: F811
+    """Paró diez minutos, no fichó la vuelta y salió a las 23:00: seis horas contadas como pausa sin que nadie lo
+    viera. El programa no inventa la vuelta, pero lo avisa."""
+    ficha(bar, ("entrada", "2027-02-08T15:00:00"), ("pausa", "2027-02-08T17:00:00"), ("salida", "2027-02-08T23:00:00"))
+    ficha(bar, ("entrada", "2027-02-09T15:00:00"), ("pausa", "2027-02-09T17:00:00"), ("vuelta", "2027-02-09T17:10:00"),
+          ("salida", "2027-02-09T23:00:00"))
+    assert [(j["sin_vuelta"], j["minutos"]) for j in jornadas(bar)] == [(True, 120), (False, 470)]
+    hoja = turnos.registro_csv(bar, [DIEGO], LUN, "2027-02-10", AHORA).decode("utf-8-sig")
+    assert hoja.count("sin fichar la vuelta de la pausa") == 1
+    p = next(x for x in turnos.previsto_y_hecho(bar, LUN, AHORA)["personas"] if x["id"] == DIEGO)
+    assert [d["sin_vuelta"] for d in p["dias"][:3]] == [True, False, False]
+
+
+def test_pasada_la_medianoche_hoy_sigue_ensenando_a_quien_trabaja(bar):  # noqa: F811
+    turno(bar, "2027-02-10", "19:00", "02:00")
+    turno(bar, "2027-02-10", "19:00", "02:00", persona=MARTA)
+    turno(bar, "2027-02-11", "14:00", "16:00")
+    turnos.publicar(bar, 2, AHORA, LUN)
+    ficha(bar, ("entrada", "2027-02-10T18:55:00"))
+
+    def como(ahora, todo=True):
+        ts = turnos.hoy(bar, ahora, 1, todo)["turnos"]
+        return [(t["persona"].split()[0], t["ayer"], t.get("estado")) for t in ts]
+
+    assert como("2027-02-10T23:59:00") == [("Diego", False, "dentro"), ("Marta", False, "falta")]
+    assert como("2027-02-11T00:30:00") == [
+        ("Diego", True, "dentro"), ("Marta", True, "falta"), ("Diego", False, "luego")]
+    assert como("2027-02-11T00:30:00", False) == [("Diego", True, None), ("Marta", True, None), ("Diego", False, None)]
+    # Acabó su hora y sigue dentro: se ve. Cuando sale, la noche de ayer desaparece.
+    assert como("2027-02-11T02:20:00") == [("Diego", True, "dentro"), ("Diego", False, "luego")]
+    ficha(bar, ("salida", "2027-02-11T02:25:00"))
+    assert como("2027-02-11T02:30:00") == [("Diego", False, "luego")]
+
+
+def test_la_noche_del_domingo_se_ve_el_lunes_de_madrugada(bar):  # noqa: F811
+    turno(bar, "2027-02-14", "19:00", "02:00")
+    turnos.publicar(bar, 2, AHORA, LUN)
+    ficha(bar, ("entrada", "2027-02-14T19:00:00"))
+    r = turnos.hoy(bar, "2027-02-15T00:30:00", 1, True)
+    assert not r["publicado"] and [(t["ayer"], t["estado"]) for t in r["turnos"]] == [(True, "dentro")]
+
+
+@pytest.mark.parametrize("dia", ["2027-02-10", "2027-02-08"])
+def test_quien_entra_a_medianoche_y_ficha_un_poco_antes(bar, dia):  # noqa: F811
+    """Limpieza de 00:00 a 04:00, ficha a las 23:55 del día antes: ni faltó ni trabajó un día sin turno."""
+    antes = {"2027-02-10": "2027-02-09", "2027-02-08": "2027-02-07"}[dia]
+    turno(bar, dia, "00:00", "04:00")
+    turnos.publicar(bar, 2, AHORA, LUN)
+    ficha(bar, ("entrada", f"{antes}T23:55:00"), ("salida", f"{dia}T04:00:00"))
+    p = next(x for x in turnos.previsto_y_hecho(bar, LUN, AHORA)["personas"] if x["id"] == DIEGO)
+    d = {x["fecha"]: x for x in p["dias"]}
+    assert (d[dia]["hecho_min"], d[dia]["no_ficho"], d[dia]["tarde_min"]) == (245, False, None)
+    assert p["hecho_min"] == 245 and not any(x["sin_turno"] for x in p["dias"])
+    if dia == LUN:  # y no se cuenta también en la semana de antes
+        q = turnos.previsto_y_hecho(bar, "2027-02-01", AHORA)["personas"]
+        assert not [x for x in q if x["id"] == DIEGO and x["hecho_min"]]
+
+
+@pytest.mark.parametrize("semilla", range(12))
+def test_cien_noches_al_azar_corregidas_en_cualquier_orden(bar, semilla):  # noqa: F811
+    """Una persona, cien días, la mayoría de noche. Se ficha con olvidos y se corrige después, en desorden: al final el
+    registro tiene que dar los minutos de verdad, sin nada pendiente y con cada corrección a la vista una vez."""
+    azar, base = random.Random(semilla), datetime(2026, 11, 2)
+    fin_de_todo = "2027-02-28T23:00:00"
+    marcas, verdad = [], {}
+    for i in range(100):
+        if azar.random() < .2:
+            continue
+        a = base + timedelta(days=i, minutes=azar.randrange(17 * 60, 21 * 60))
+        b = a + timedelta(minutes=azar.randrange(180, 600))
+        pausa = azar.randrange(5, 60) if azar.random() < .5 else 0
+        marcas.append((a, "entrada"))
+        if pausa:
+            p = a + timedelta(minutes=azar.randrange(30, 110))
+            marcas += [(p, "pausa"), (p + timedelta(minutes=pausa), "vuelta")]
+        marcas.append((b, "salida"))
+        verdad[f"{a:%Y-%m-%d}"] = (int((b - a).total_seconds()) // 60 - pausa, pausa)
+    faltan = []
+    for t, tipo in marcas:
+        if azar.random() < .7:
+            bar.execute("INSERT INTO fichaje (persona_id, tipo, momento, apuntado_por, apuntado_en) VALUES (?, ?, ?, ?,"
+                        " ?)", (DIEGO, tipo, t.isoformat(), DIEGO, t.isoformat()))
+        else:
+            faltan.append((t, tipo))
+    azar.shuffle(faltan)
+    for t, tipo in faltan:
+        corrige(bar, tipo, t.isoformat())
+        assert all((j["minutos"] or 0) <= 16 * 60 for j in jornadas(bar, desde="2026-11-02", hasta="2027-02-14"))
+    js = jornadas(bar, desde="2026-11-02", hasta="2027-02-14")
+    assert {j["fecha"]: (j["minutos"], j["pausa_min"]) for j in js if not j["falta"]} == verdad
+    assert len(js) == len(verdad)
+    # Semana a semana sale lo mismo que de una vez, y ninguna corrección de una noche se queda sin enseñar.
+    lunes = [(base + timedelta(weeks=n)).strftime("%Y-%m-%d") for n in range(15)]
+    rs = [turnos.registro(bar, DIEGO, x, (datetime.fromisoformat(x) + timedelta(days=6)).strftime("%Y-%m-%d"),
+                          fin_de_todo) for x in lunes]
+    assert sum(r["minutos"] for r in rs) == sum(m for m, _ in verdad.values())
+    for r in rs:
+        suyas = {c["momento"] for c in r["correcciones"]}
+        for j in r["jornadas"]:
+            assert {f"{t.isoformat()}" for t, _ in faltan if j["entrada"] <= t.isoformat() <= j["salida"]} <= suyas

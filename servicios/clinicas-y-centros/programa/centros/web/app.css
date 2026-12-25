@@ -2008,7 +2008,10 @@ dl.totales-pres { grid-template-columns: minmax(0, 1fr) auto; justify-content: s
   .lineas-comision .nowrap { white-space: normal; overflow-wrap: anywhere; } .documento-factura .lineas-comision td:first-child { min-width: 0; } .documento-factura .lineas-comision :is(th, td) { padding-left: 3px; padding-right: 3px; font-size: .78rem; }
 }
 @media (max-width: 480px) {
-  .campo-fecha:not(.compacta) .f-dia { flex: 0 0 66px; width: 66px; padding-right: 22px; } .campo-fecha:not(.compacta) .f-anio { flex: 0 0 86px; width: 86px; padding-right: 24px; }
+  .campo-fecha:not(.compacta) .f-dia { flex: 0 0 66px; width: 66px; } .campo-fecha:not(.compacta) .f-anio { flex: 0 0 86px; width: 86px; }
+  /* La flecha la pone el navegador: con más hueco a la derecha, el 24 salía «2» y 2026, «202» (repaso del 25/12). */
+  .campo-fecha:not(.compacta) select { padding-left: 8px; padding-right: 4px; }
+  .tabla-registro :is(th, td) { padding-left: 3px; padding-right: 3px; font-size: .84rem; } .tabla-registro .pastilla { padding: 3px 6px; }
 }
 @media screen and (max-width: 560px) { .tabla-cuentas, .tabla-cuentas tbody { display: block; min-width: 0; } .tabla-cuentas thead { display: none; }
   .tabla-cuentas tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--linea-suave); } .tabla-cuentas td { display: block; padding: 0; border: 0; background: none; }

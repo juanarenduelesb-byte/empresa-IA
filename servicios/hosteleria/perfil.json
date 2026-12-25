@@ -21,7 +21,8 @@
   "modulos": [
     "carta",
     "cocina",
-    "almacen"
+    "almacen",
+    "turnos"
   ],
   "consentimientos": []
 }

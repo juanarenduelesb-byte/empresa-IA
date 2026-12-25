@@ -1,5 +1,5 @@
 # ruff: noqa: E501  (las recetas se leen mejor en una línea cada una)
-"""Demo de Hostelería: un restaurante inventado con su carta, sus costes, su almacén y un mes de registros de cocina.
+"""Demo de Hostelería: un restaurante inventado con su carta, sus costes, su almacén, sus turnos y un mes de registros de cocina.
 
 Todo es ficticio: el local, los proveedores, los precios y las personas. Los alérgenos de cada ingrediente son los de un
 producto corriente y sirven de ejemplo: cada local pone los de sus etiquetas.
@@ -11,7 +11,7 @@ import random
 import sqlite3
 from datetime import datetime, timedelta
 
-from . import almacen, carta, cocina, perfiles
+from . import almacen, carta, cocina, perfiles, turnos
 
 EQUIPO = [
     {"nombre": "Laura Méndez", "rol": "admin", "pin": "2580", "tiene_agenda": False},
@@ -19,6 +19,8 @@ EQUIPO = [
     {"nombre": "Diego Soler", "rol": "profesional", "pin": "7395", "tiene_agenda": False},
     {"nombre": "Marta Ruiz", "rol": "profesional", "pin": "4826", "tiene_agenda": False},
     {"nombre": "Irene Calvo", "rol": "profesional", "pin": "5162", "tiene_agenda": False},
+    {"nombre": "Luis Ortega", "rol": "profesional", "pin": "6284", "tiene_agenda": False},
+    {"nombre": "Ana Vidal", "rol": "profesional", "pin": "9173", "tiene_agenda": False},
 ]
 HUERTA, MAR, CARNES, SECOS, LACTEOS, BODEGA = ("Frutas Inventadas", "Pescados Ejemplo", "Cárnicas Ficticias",
                                                "Almacén de Prueba", "Lácteos Inventados", "Bodega Ejemplo")
@@ -170,6 +172,13 @@ MERMAS = [(26, "caido", None, "Croquetas de jamón", 1), (23, "estropeado", "Lec
           (9, "cocina", None, "Bechamel de croquetas", 1200), (5, "caido", "Huevos", None, 12),
           (4, "estropeado", "Setas", None, 700), (2, "devuelto", None, "Merluza en salsa verde", 1)]
 
+# Turnos de cada semana: puesto, horas de contrato, días (0 es lunes) y tramos.
+COCINA_, SALA_ = [("11:30", "16:00"), ("20:00", "23:30")], [("12:00", "16:30"), ("20:00", "23:30")]
+CUADRANTE = {"Sara": ("Sala", 40, range(5), [("10:00", "14:00"), ("16:00", "20:00")]),
+             "Diego": ("Cocina", 40, range(1, 6), COCINA_), "Marta": ("Cocina", 40, range(2, 7), COCINA_),
+             "Luis": ("Cocina", 32, (0, 4, 5, 6), COCINA_), "Irene": ("Sala", 40, range(1, 6), SALA_),
+             "Ana": ("Sala", 40, range(2, 7), SALA_)}
+
 
 def _d(x: float) -> int:
     return round(x * 10)
@@ -269,6 +278,59 @@ def _almacen(conn: sqlite3.Connection, per: dict, ids: dict, platos: dict, cuand
             almacen.cerrar_partida(conn, per["Marta"], ahora, p["id"])
     return [((MAR, [("Merluza", 5), ("Calamar", 4), ("Mejillones", 1)]), 0),
             ((CARNES, [("Solomillo de ternera", 4), ("Pollo de corral", 5)]), 1)]
+
+
+def _turnos(conn: sqlite3.Connection, per: dict, ahora: datetime, rnd: random.Random) -> None:
+    """Cuatro semanas fichadas, la de ahora a medias y la que viene sin publicar, con un descanso que no llega."""
+    puesto = {p["nombre"]: p["id"] for p in turnos.puestos(conn)}
+    barra = puesto["Barra"]
+    for n, (pu, h, _dias, _tramos) in CUADRANTE.items():
+        turnos.poner_ficha(conn, per[n], puesto[pu], h * 60, False)
+    lunes = turnos.lunes(ahora.date().isoformat())
+    for s in range(-4, 2):
+        ini = lunes + timedelta(days=7 * s)
+        hecho = min(ahora, datetime.combine(ini, ahora.time()) - timedelta(days=4)).isoformat()
+        for n, (pu, _h, dias, tramos) in CUADRANTE.items():
+            for d in dias:
+                for a, b in tramos:
+                    if (s, n, d, a) == (1, "Irene", 4, "20:00"):
+                        b = "00:30"
+                    turnos.poner_turno(conn, per["Sara"], hecho, per[n], (ini + timedelta(days=d)).isoformat(), a, b,
+                                       barra if n == "Ana" and d == 6 else puesto[pu])
+        if s < 1:
+            turnos.publicar(conn, per["Sara"], hecho, ini.isoformat())
+    olvido = None
+    for n, (_pu, _h, dias, tramos) in CUADRANTE.items():
+        for k in range(-28, 1):
+            fecha = ahora.date() + timedelta(days=k)
+            if fecha.weekday() not in dias:
+                continue
+            for i, (a, b) in enumerate(tramos):
+                ent = datetime.fromisoformat(f"{fecha}T{a}") + timedelta(minutes=rnd.randint(-9, 6))
+                sal = datetime.fromisoformat(f"{fecha}T{b}") + timedelta(minutes=rnd.randint(-2, 14))
+                if ent > ahora or (k == 0 and n == "Sara" and ent + timedelta(hours=1) > ahora):
+                    continue
+                turnos.fichar(conn, per[n], ent.isoformat(), "entrada")
+                if n == "Sara" and i == 0:
+                    for tipo, m in (("pausa", 95), ("vuelta", 112)):
+                        if ent + timedelta(minutes=m) <= ahora:
+                            turnos.fichar(conn, per[n], (ent + timedelta(minutes=m)).isoformat(), tipo)
+                if n == "Irene" and olvido is None and k >= -6 and k < 0 and i == 1:
+                    olvido = fecha.isoformat()  # se fue sin fichar
+                elif sal <= ahora:
+                    turnos.fichar(conn, per[n], sal.isoformat(), "salida")
+    manana = ahora.replace(hour=0, minute=5).isoformat()
+    if olvido:
+        turnos.pedir(conn, per["Irene"], manana, olvido, "Se me olvidó fichar al salir. Cerré a las 23:40 con Diego")
+    for n, tras, motivo, conforme in (("Marta", 12, "Fichó tarde: estaba descargando el pescado", True),
+                                      ("Ana", 5, "La tablet estaba sin batería al entrar", None)):
+        f = conn.execute("SELECT id, momento FROM fichaje WHERE persona_id = ? AND tipo = 'entrada' AND momento < ?"
+                         " ORDER BY momento DESC LIMIT 1", (per[n], (ahora - timedelta(days=tras)).isoformat())).fetchone()
+        antes = datetime.fromisoformat(f["momento"])
+        x = turnos.corregir(conn, per["Sara"], (antes + timedelta(hours=7)).isoformat(), motivo, fichaje_id=f["id"],
+                            momento=(antes - timedelta(minutes=20)).isoformat())
+        if conforme:
+            turnos.responder(conn, per[n], (antes + timedelta(days=1)).isoformat(), x, True)
 
 
 def crear(conn: sqlite3.Connection, ahora: datetime, semilla: int = 11) -> dict:
@@ -386,6 +448,7 @@ def crear(conn: sqlite3.Connection, ahora: datetime, semilla: int = 11) -> dict:
     for pid, n, _h1, _h2, base in puntos[:5]:
         if n != "Cámara de verdura":
             cocina.apuntar(conn, per["Diego"], hace(95 - pid), pid, 1, _d(6.1 if n == "Cámara de pescado" else base))
+    _turnos(conn, per, ahora, rnd)
     p = cocina.empezar(conn, per["Marta"], hace(70), "enfriar", "Caldo de cocido", _d(71))
     cocina.leer_proceso(conn, per["Marta"], hace(28), p, _d(24.5))
     cocina.limpiar(conn, per["Irene"], hace(40), zonas[1][0])

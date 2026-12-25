@@ -2048,20 +2048,25 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             estado.fallos.pop(clave, None)
         return len(recientes) >= MAX_INTENTOS
 
-    @app.post("/api/sesion")
-    def entrar(datos: Entrar, request: Request, conn: Conn):
+    def persona_con_pin(conn: sqlite3.Connection, persona_id: int, pin: str, request: Request) -> sqlite3.Row:
+        """Quien dice ser, con el mismo límite de intentos al entrar que al fichar (Hostelería, HO19)."""
         ahora = estado.reloj()
-        claves = (f"persona:{datos.persona_id}", f"equipo:{request.client.host if request.client else '?'}")
+        claves = (f"persona:{persona_id}", f"equipo:{request.client.host if request.client else '?'}")
         if any(_bloqueada(c, ahora) for c in claves):
             raise Bloqueado("Demasiados intentos. Espera unos minutos y vuelve a probar.")
         p = conn.execute("SELECT id, nombre, rol, pin_hash FROM persona WHERE id = ? AND activa = 1",
-                         (datos.persona_id,)).fetchone()
-        if not p or not comprobar_pin(datos.pin, p["pin_hash"]):
+                         (persona_id,)).fetchone()
+        if not p or not comprobar_pin(pin, p["pin_hash"]):
             _contar_fallo(claves, ahora)
             raise NoAutorizado("PIN incorrecto.")
         _olvidar_fallos(claves[0], claves)
+        return p
+
+    @app.post("/api/sesion")
+    def entrar(datos: Entrar, request: Request, conn: Conn):
+        p = persona_con_pin(conn, datos.persona_id, datos.pin, request)
         token = secrets.token_urlsafe(32)
-        estado.sesiones[token] = Sesion(p["id"], p["nombre"], p["rol"], ahora)
+        estado.sesiones[token] = Sesion(p["id"], p["nombre"], p["rol"], estado.reloj())
         return {"token": token, "persona": {"id": p["id"], "nombre": p["nombre"], "rol": p["rol"]}}
 
     @app.delete("/api/sesion")
@@ -2359,7 +2364,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         d = _dia(dia)
         di = d.isoformat()
         if (p := estado.perfil()) is not None and "carta" in p.modulos:  # Hostelería: la cocina y la carta, sin citas
-            return rutas_hosteleria.hoy(conn, _ahora(), s.rol)
+            return rutas_hosteleria.hoy(conn, _ahora(), s.rol, s.persona_id)
         citas = _filas(conn.execute(
             "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.servicio_id, ci.inicio, ci.fin, ci.estado, ci.llego_en,"
             " ci.confirmada_en, TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente, cl.telefono, cl.avisos,"
@@ -4099,7 +4104,13 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
 
     # --- Hostelería (HO1 a HO7 y HO12 a HO17): carta con alérgenos, coste por plato y registros de cocina ---
 
-    rutas_hosteleria.montar(app, Ses, Conn, modulo, gestion, direccion, lambda: _ahora())
+    def pin_para_fichar(conn: sqlite3.Connection, persona_id: int, pin: str, request: Request) -> None:
+        try:
+            persona_con_pin(conn, persona_id, pin, request)
+        except NoAutorizado as e:  # un 401 cerraría la sesión de quien tiene la tablet abierta
+            raise DatoNoValido(str(e)) from e
+
+    rutas_hosteleria.montar(app, Ses, Conn, modulo, gestion, direccion, lambda: _ahora(), pin_para_fichar)
 
     # --- Reformas (R2, RE9): presupuesto de obra por capítulos, partidas y mediciones ---
     # Lo montan, lo presentan y recogen la firma el dueño y la oficina. El jefe de obra ve qué se hace (partidas y

@@ -1,4 +1,4 @@
-"""Rutas de Hostelería (carta, coste por plato, almacén y registros de cocina). Las monta `app.crear_app`.
+"""Rutas de Hostelería (carta, coste por plato, almacén, turnos y registros de cocina). Las monta `app.crear_app`.
 
 Permisos (se comprueban aquí, no en la pantalla):
 - **Dueño** y **encargado**: ingredientes, recetas, costes, plan de cocina y su firma. El IVA y el
@@ -6,6 +6,9 @@ Permisos (se comprueban aquí, no en la pantalla):
 - **Equipo** (cocina y sala): consulta la carta y sus versiones y apunta en cocina. Ni recetas ni costes.
 - Almacén: el equipo recibe, cuenta y apunta lo que se tira, sin ver precios ni lo que el programa cree que hay (así el
   recuento es de verdad). Pedidos, mínimos, diferencias y anular una merma, dueño y encargado.
+- Turnos: el cuadrante lo hacen dueño y encargado; el equipo ve lo publicado. Cada persona ficha con su PIN, ve su
+  registro y contesta a sus correcciones. El de los demás, solo dueño y encargado. Nadie corrige su propio registro,
+  salvo el dueño. Los límites del convenio, el dueño.
 - La carpeta para la inspección la abre cualquiera: el inspector puede llegar cuando solo está el equipo.
 """
 
@@ -13,15 +16,15 @@ Permisos (se comprueban aquí, no en la pantalla):
 import sqlite3
 from collections.abc import Callable
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import almacen, carta, cocina, copias
+from . import almacen, carta, cocina, copias, turnos
 
 GESTION = ("admin", "recepcion")
 # Lo que usa este perfil. Lo demás (clientes, citas, caja, facturas…) no existe aquí, aunque la ruta sea nueva.
 PERMITIDAS = ("/api/catalogo", "/api/hoy", "/api/sesion", "/api/yo", "/api/carta", "/api/cocina", "/api/almacen",
-              "/api/gestion", "/api/copias", "/api/exportar.zip", "/api/importaciones", "/api/red")
+              "/api/turnos", "/api/gestion", "/api/copias", "/api/exportar.zip", "/api/importaciones", "/api/red")
 
 
 def motivo_prohibido(ruta: str) -> str | None:
@@ -30,10 +33,11 @@ def motivo_prohibido(ruta: str) -> str | None:
     return "Este programa lleva la carta y la cocina: las reservas, los clientes y la caja siguen en el TPV del local."
 
 
-def hoy(conn: sqlite3.Connection, ahora: str, rol: str) -> dict:
+def hoy(conn: sqlite3.Connection, ahora: str, rol: str, persona_id: int) -> dict:
     return {"dia": ahora[:10], "hosteleria": {"cocina": cocina.hoy(conn, ahora),
                                               "carta": carta.hoy(conn, con_costes=rol in GESTION),
-                                              "almacen": almacen.hoy(conn, ahora, rol in GESTION)},
+                                              "almacen": almacen.hoy(conn, ahora, rol in GESTION),
+                                              "turnos": turnos.hoy(conn, ahora, persona_id, rol in GESTION)},
             "copias": copias.resumen(conn) if rol in GESTION else None}
 
 
@@ -225,8 +229,62 @@ class Recuento(_Entrada):
     nota: str | None = Field(default=None, max_length=300)
 
 
+_HORA = r"^([01]\d|2[0-3]):[0-5]\d$"
+
+
+class Turno(_Entrada):
+    persona_id: int
+    fecha: str = Field(pattern=_FECHA)
+    inicio: str = Field(pattern=_HORA)
+    fin: str = Field(pattern=_HORA)
+    puesto_id: int
+    nota: str | None = Field(default=None, max_length=200)
+
+
+class Semana(_Entrada):
+    semana: str = Field(pattern=_FECHA)
+    motivo: str | None = Field(default=None, max_length=400)
+
+
+class FichaTurnos(_Entrada):
+    puesto_id: int | None = None
+    semana_min: int | None = None
+    menor: bool = False
+
+
+class AjustesTurnos(_Entrada):
+    max_dia_min: int
+    descanso_min: int
+    convenio: str | None = Field(default=None, max_length=300)
+
+
+class QuienFicha(_Entrada):
+    persona_id: int
+    pin: str = Field(min_length=1, max_length=8)
+    tipo: str | None = Field(default=None, max_length=8)
+
+
+class Correccion(_Entrada):
+    motivo: str = Field(max_length=300)
+    persona_id: int | None = None
+    fichaje_id: int | None = None
+    tipo: str | None = Field(default=None, max_length=8)
+    momento: str | None = Field(default=None, max_length=19)
+    quitar: bool = False
+
+
+class Visto(_Entrada):
+    conforme: bool
+    nota: str | None = Field(default=None, max_length=400)
+
+
+class Peticion(_Entrada):
+    fecha: str = Field(pattern=_FECHA)
+    texto: str = Field(max_length=400)
+
+
 def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direccion: Callable,  # noqa: N803
-           ahora: Callable[[], str]) -> None:
+           ahora: Callable[[], str], comprueba_pin: Callable) -> None:
     def manda(s, cual: str = "carta") -> None:
         modulo(cual)
         gestion(s)
@@ -491,3 +549,130 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direcci
     def apuntar_recuento(datos: Recuento, s: Ses, conn: Conn):
         modulo("almacen")
         return {"id": almacen.contar(conn, s.persona_id, ahora(), [x.model_dump() for x in datos.lineas], datos.nota)}
+
+    # --- turnos y jornada ---
+    def suyo(s, persona_id: int | None) -> int:
+        """De quién se pide el registro: el propio, siempre; el de otra persona, dueño y encargado."""
+        modulo("turnos")
+        if persona_id is None or persona_id == s.persona_id:
+            return s.persona_id
+        gestion(s)
+        return persona_id
+
+    @app.get("/api/turnos")
+    def ver_cuadrante(s: Ses, conn: Conn, semana: str | None = None):
+        modulo("turnos")
+        return turnos.cuadrante(conn, semana or ahora()[:10], s.rol in GESTION)
+
+    @app.post("/api/turnos", status_code=201)
+    def nuevo_turno(datos: Turno, s: Ses, conn: Conn):
+        manda(s, "turnos")
+        return {"id": turnos.poner_turno(conn, s.persona_id, ahora(), **datos.model_dump())}
+
+    @app.put("/api/turnos/turno/{turno_id}")
+    def cambiar_turno(turno_id: int, datos: Turno, s: Ses, conn: Conn):
+        manda(s, "turnos")
+        return {"id": turnos.poner_turno(conn, s.persona_id, ahora(), **datos.model_dump(), turno_id=turno_id)}
+
+    @app.delete("/api/turnos/turno/{turno_id}")
+    def quitar_turno(turno_id: int, s: Ses, conn: Conn):
+        manda(s, "turnos")
+        turnos.quitar_turno(conn, turno_id)
+        return {"ok": True}
+
+    @app.post("/api/turnos/semana/copiar")
+    def copiar_semana(datos: Semana, s: Ses, conn: Conn):
+        manda(s, "turnos")
+        return turnos.copiar_semana(conn, s.persona_id, ahora(), datos.semana)
+
+    @app.post("/api/turnos/semana/publicar", status_code=201)
+    def publicar_semana(datos: Semana, s: Ses, conn: Conn):
+        manda(s, "turnos")
+        turnos.publicar(conn, s.persona_id, ahora(), datos.semana, datos.motivo)
+        return {"ok": True}
+
+    @app.put("/api/turnos/personas/{persona_id}")
+    def ficha_turnos(persona_id: int, datos: FichaTurnos, s: Ses, conn: Conn):
+        manda(s, "turnos")
+        turnos.poner_ficha(conn, persona_id, **datos.model_dump())
+        return {"ok": True}
+
+    @app.put("/api/turnos/ajustes")
+    def ajustes_turnos(datos: AjustesTurnos, s: Ses, conn: Conn):
+        modulo("turnos")
+        direccion(s)
+        turnos.poner_ajustes(conn, **datos.model_dump())
+        return {"ok": True}
+
+    @app.get("/api/turnos/fichar")
+    def quien_ficha(s: Ses, conn: Conn):
+        modulo("turnos")
+        return {"equipo": [{"id": p["id"], "nombre": p["nombre"], "puesto": p["puesto"]} for p in turnos.equipo(conn)]}
+
+    @app.post("/api/turnos/fichar")
+    def fichar(datos: QuienFicha, request: Request, s: Ses, conn: Conn):
+        """Con el PIN de quien ficha, aunque la tablet esté abierta con otra persona. Sin `tipo`, dice cómo está."""
+        modulo("turnos")
+        comprueba_pin(conn, datos.persona_id, datos.pin, request)
+        if datos.tipo is None:
+            return turnos.situacion(conn, datos.persona_id, ahora())
+        return turnos.fichar(conn, datos.persona_id, ahora(), datos.tipo)
+
+    @app.get("/api/turnos/registro")
+    def ver_registro(s: Ses, conn: Conn, desde: str, hasta: str, persona_id: int | None = None):
+        p = suyo(s, persona_id)
+        return turnos.registro(conn, p, desde, hasta, ahora()) | {
+            "peticiones": turnos.peticiones(conn, p), "puede_corregir": s.rol == "admin" or (
+                s.rol in GESTION and p != s.persona_id)}
+
+    @app.get("/api/turnos/registro.csv")
+    def registro_csv(s: Ses, conn: Conn, desde: str, hasta: str, persona_id: int | None = None, todos: bool = False):
+        if todos:
+            manda(s, "turnos")
+            personas = [p["id"] for p in turnos.equipo(conn, todos=True)]  # también quien ya no está (cuatro años)
+        else:
+            personas = [suyo(s, persona_id)]
+        contenido = turnos.registro_csv(conn, personas, desde, hasta, ahora())
+        return Response(contenido, media_type="text/csv; charset=utf-8", headers={
+            "Content-Disposition": f'attachment; filename="registro-de-jornada-{desde[:10]}-{hasta[:10]}.csv"',
+            "Cache-Control": "no-store"})
+
+    @app.get("/api/turnos/fichajes")
+    def ver_fichajes(s: Ses, conn: Conn, fecha: str, persona_id: int):
+        manda(s, "turnos")
+        return {"fichajes": turnos.fichajes_del_dia(conn, persona_id, fecha)}
+
+    @app.post("/api/turnos/correcciones", status_code=201)
+    def corregir_fichaje(datos: Correccion, s: Ses, conn: Conn):
+        manda(s, "turnos")
+        de = turnos.de_quien(conn, datos.fichaje_id) if datos.fichaje_id is not None else datos.persona_id
+        if de == s.persona_id:
+            direccion(s)
+        return {"id": turnos.corregir(conn, s.persona_id, ahora(), **datos.model_dump())}
+
+    @app.post("/api/turnos/correcciones/{fichaje_id}/visto", status_code=201)
+    def contestar_correccion(fichaje_id: int, datos: Visto, s: Ses, conn: Conn):
+        modulo("turnos")
+        turnos.responder(conn, s.persona_id, ahora(), fichaje_id, datos.conforme, datos.nota)
+        return {"ok": True}
+
+    @app.get("/api/turnos/peticiones")
+    def ver_peticiones(s: Ses, conn: Conn):
+        manda(s, "turnos")
+        return {"peticiones": turnos.peticiones(conn)}
+
+    @app.post("/api/turnos/peticiones", status_code=201)
+    def pedir_correccion(datos: Peticion, s: Ses, conn: Conn):
+        modulo("turnos")
+        return {"id": turnos.pedir(conn, s.persona_id, ahora(), datos.fecha, datos.texto)}
+
+    @app.post("/api/turnos/peticiones/{peticion_id}/contestar", status_code=201)
+    def contestar_peticion(peticion_id: int, datos: Texto, s: Ses, conn: Conn):
+        manda(s, "turnos")
+        turnos.resolver(conn, s.persona_id, ahora(), peticion_id, datos.texto)
+        return {"ok": True}
+
+    @app.get("/api/turnos/horas")
+    def ver_horas(s: Ses, conn: Conn, semana: str | None = None):
+        manda(s, "turnos")
+        return turnos.previsto_y_hecho(conn, semana or ahora()[:10], ahora())

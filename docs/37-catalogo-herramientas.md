@@ -30,8 +30,9 @@ Estados: ✔ hecho con prueba · ◐ a medias (casi siempre por algo de fuera: V
 | Hostelería | Carta y alérgenos | Bares y restaurantes: alérgenos por receta, carta con versiones y alergias de una mesa | 5 de 5 | — |
 | Hostelería | Escandallo, compras y almacén | Bares y restaurantes: coste y margen de cada plato, qué pedir a cada proveedor, recepción con temperatura, lote y caducidad, recuento y mermas; faltan las ventas del TPV | 4 de 6 (+1 a medias) | — |
 | Hostelería | APPCC del día | Bares y restaurantes: temperaturas, enfriado, limpieza, comidas testigo y carpeta para la inspección | 6 de 6 | — |
+| Hostelería | Personal: turnos y registro de jornada | Bares y restaurantes: cuadrante con avisos del Estatuto de los Trabajadores, fichar con PIN, correcciones con rastro y previsto frente a hecho | 2 de 3 (+1 a medias) | — |
 | Hostelería | Listón de producto de Hostelería | Bares y restaurantes: pantalla «Hoy», demo y recorrido de un día | 0 de 5 (+4 a medias) | — |
-| Hostelería | Hostelería (5 módulos) | Lo que falta por empezar de los cinco: turnos y jornada, y sala y reservas | 0 de 6 | — |
+| Hostelería | Hostelería (5 módulos) | Lo que falta por empezar de los cinco: sala y reservas | 0 de 3 | — |
 
 Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Reformas y Alojamientos son perfiles del mismo programa (D-051). Concesionario, Presupuestos y Gestión también, y están **sin activar**: esperan a los socios. El competidor también vende un solo instalador para los ocho centros.
 
@@ -327,9 +328,9 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 
 **Personal: turnos y registro de jornada**
 
-- ✘ Cuadrante semanal por puesto (cocina, sala, barra), con turnos partidos, copiar semana y aviso si hay menos de 12 horas entre jornadas, más de 9 horas de trabajo efectivo en un día o un menor con más de 8
-- ✘ Registro de jornada: cada persona apunta inicio y fin (y pausas) en la tablet con su PIN; corregir deja rastro; se guarda cuatro años y se exporta para la persona, sus representantes o la Inspección
-- ✘ Previsto frente a hecho: horas del cuadrante frente a horas registradas por persona y semana; nunca calcula nóminas
+- ✔ Cuadrante semanal por puesto (cocina, sala, barra), con turnos partidos, copiar semana y aviso si hay menos de 12 horas entre jornadas, más de 9 horas de trabajo efectivo en un día o un menor con más de 8
+- ◐ Registro de jornada: cada persona apunta inicio y fin (y pausas) en la tablet con su PIN; corregir deja rastro; se guarda cuatro años y se exporta para la persona, sus representantes o la Inspección
+- ✔ Previsto frente a hecho: horas del cuadrante frente a horas registradas por persona y semana; nunca calcula nóminas
 
 **Sala y reservas**
 

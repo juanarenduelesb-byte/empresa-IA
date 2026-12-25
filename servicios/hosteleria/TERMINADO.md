@@ -2,9 +2,11 @@
 
 Lo que tiene que hacer el programa de Hostelería para darse por terminado, con el mismo listón que [Clínicas y centros](../clinicas-y-centros/TERMINADO.md) y [Oficios](../oficios/TERMINADO.md): cada línea en ✔ con prueba y captura, con la estética de [ESTILO.md](../clinicas-y-centros/ESTILO.md). Escrita el 13/12/2026 (H1).
 
-**Construido el 24/12/2026** (Juan pidió terminar más servicios), como perfil sin activar: carta con alérgenos, coste por plato y registros de cocina. Código en `carta.py`, `cocina.py` y `rutas_hosteleria.py`; pantallas en `web/hosteleria.js`; pruebas en `tests/centros/test_hosteleria.py`; [capturas](../../docs/informes/capturas/2026-12-24/hosteleria/). Lo que queda a medias: **HP1**, «Hoy» no enseña turnos ni reservas (los pedidos que llegan, las fechas y los mínimos, sí); **HP2**, sin medir con una persona y guantes; **HP3**, un solo local y 33 platos; **HP4**, recorrido hecho sin turnos ni reservas. HO7 se adelantó de la noche III porque sale de las mismas recetas que HO2. La parada del plan (enseñarlo antes a dos o tres dueños) la levantó Juan el 25/12.
+**Construido el 24/12/2026** (Juan pidió terminar más servicios), como perfil sin activar: carta con alérgenos, coste por plato y registros de cocina. Código en `carta.py`, `cocina.py` y `rutas_hosteleria.py`; pantallas en `web/hosteleria.js`; pruebas en `tests/centros/test_hosteleria.py`; [capturas](../../docs/informes/capturas/2026-12-24/hosteleria/). Lo que queda a medias: **HP1**, «Hoy» no enseña reservas (los turnos, los pedidos que llegan, las fechas y los mínimos, sí); **HP2**, sin medir con una persona y guantes; **HP3**, un solo local y 33 platos; **HP4**, recorrido entero de cada papel sin hacer. HO7 se adelantó de la noche III porque sale de las mismas recetas que HO2. La parada del plan (enseñarlo antes a dos o tres dueños) la levantó Juan el 25/12.
 
 **Construido el 25/12/2026 (H1):** compras y almacén. Código en `almacen.py`, pantallas en `web/almacen.js`, pruebas en `tests/centros/test_hosteleria_almacen.py`, [capturas](../../docs/informes/capturas/2026-12-25/hosteleria-almacen/). HO8, HO9 y HO17 en ✔. **HO11 queda en ◐**: se cuenta, se compara y se apuntan las mermas, pero hasta que entren las ventas (HO10) la diferencia junta lo que gastó la cocina con lo que falta sin explicación, y la pantalla lo dice. El límite de temperatura sale del RD 1021/2022 solo en las cuatro filas leídas; en lo demás lo pone el local con lo que diga la etiqueta.
+
+**Construido el 25/12/2026 (H2):** turnos y registro de jornada. Código en `turnos.py`, pantallas en `web/turnos.js`, pruebas en `tests/centros/test_hosteleria_turnos.py`, [capturas](../../docs/informes/capturas/2026-12-25/hosteleria-turnos/). HO18 y HO20 en ✔. **HO19 queda en ◐** aunque funciona entero (fichar con PIN, corregir con rastro, contestar, exportar): cómo se organiza el registro lo tiene que confirmar el asesor laboral (punto 5 del [plan](../PLAN-NOCHES.md), pregunta 26 de docs/21). El cuadrante no avisa del descanso semanal, de los festivos ni de lo que diga el convenio: no se han leído.
 
 A diferencia de las otras familias, aquí no hay competidor que copiar (README). Cada línea sale de una norma leída ([normativa.md](normativa.md)) o de lo que hacen los programas del sector leídos el 13/12/2026 (fuentes al final). Lo común del núcleo (arranque, PIN, roles, copias, importar, tablets, estilo; N1 a N3, N18, N20 a N23 de centros) se da por heredado y no se repite.
 
@@ -46,9 +48,9 @@ Estados: ✘ no hecho · ◐ a medias · ✔ hecho, con pantalla y prueba.
 
 | # | Qué tiene que hacer | De dónde sale | Estado |
 |---|---|---|---|
-| HO18 | **Cuadrante semanal** por puesto (cocina, sala, barra), con turnos partidos, copiar semana y aviso si hay menos de 12 horas entre jornadas, más de 9 horas de trabajo efectivo en un día o un menor con más de 8. Los límites del convenio los pone el dueño | ET, art. 34.3 y 34.4; Factorial (turnos partidos en restaurantes) | ✘ |
-| HO19 | **Registro de jornada**: cada persona apunta inicio y fin (y pausas) en la tablet con su PIN; corregir deja rastro; se guarda cuatro años y se exporta para la persona, sus representantes o la Inspección | ET, art. 34.9 | ✘ |
-| HO20 | **Previsto frente a hecho**: horas del cuadrante frente a horas registradas por persona y semana; nunca calcula nóminas | Last.app (fichaje); N17 y N19 de centros | ✘ |
+| HO18 | **Cuadrante semanal** por puesto (cocina, sala, barra), con turnos partidos, copiar semana y aviso si hay menos de 12 horas entre jornadas, más de 9 horas de trabajo efectivo en un día o un menor con más de 8. Los límites del convenio los pone el dueño | ET, art. 34.3 y 34.4; Factorial (turnos partidos en restaurantes) | ✔ |
+| HO19 | **Registro de jornada**: cada persona apunta inicio y fin (y pausas) en la tablet con su PIN; corregir deja rastro; se guarda cuatro años y se exporta para la persona, sus representantes o la Inspección | ET, art. 34.9 | ◐ |
+| HO20 | **Previsto frente a hecho**: horas del cuadrante frente a horas registradas por persona y semana; nunca calcula nóminas | Last.app (fichaje); N17 y N19 de centros | ✔ |
 
 ## Sala y reservas (sin online)
 

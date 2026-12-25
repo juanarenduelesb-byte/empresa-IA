@@ -39,7 +39,7 @@ function euros(c) {
 // cincuenta, no 8,45: con tres cifras tras el punto, el punto es de millares (K1, 22/12: antes se leía como 8,45 €).
 function aCent(texto) {
   let t = String(texto).replace(/[\s€]/g, "");
-  if (t.includes(",") || /^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "").replace(",", ".");
+  if (t.includes(",") || /^-?[1-9]\d{0,2}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, "").replace(",", ".");
   const n = Number(t);
   return t !== "" && Number.isFinite(n) ? Math.round(n * 100) : NaN;
 }
@@ -4023,7 +4023,6 @@ async function pantallaPresupuesto(ordenId, ctx, volver, alCambiar) {
     [tipo, servicio, producto].forEach((x) => x.addEventListener("change", ajusta)); ajusta();
     const anadir = intenta(async () => {
       const cuerpo = { tipo: tipo.value };
-      const eur = (x) => Math.round(Number(x.replace(/\./g, "").replace(",", ".")) * 100);
       if (tipo.value === "mano_obra") {
         if (servicio.value) cuerpo.servicio_id = Number(servicio.value);
         else {
@@ -4037,7 +4036,7 @@ async function pantallaPresupuesto(ordenId, ctx, volver, alCambiar) {
         if (producto.value) cuerpo.producto_id = Number(producto.value);
         else {
           cuerpo.descripcion = descripcion.value.trim();
-          const c = eur(precio.value);
+          const c = aCent(precio.value);
           if (!Number.isInteger(c) || c < 0) { precio.focus(); throw new Error("Escribe el precio por unidad."); }
           cuerpo.precio_unit_cent = c;
         }
@@ -8312,7 +8311,7 @@ function bloqueCuotaSocio(c) {
       f.addEventListener("submit", intenta(async (ev) => {
         ev.preventDefault();
         const especial = r.puede_precio_especial ? valor(f, "especial") : "";
-        const importe = especial ? Math.round(Number(especial.includes(",") ? especial.replace(/\./g, "").replace(",", ".") : especial) * 100) : null;
+        const importe = especial ? aCent(especial) : null;
         if (especial && !(importe > 0)) throw new Error("El precio especial no es un importe válido.");
         await api("POST", `/api/clientes/${c.id}/cuota`, { tarifa_id: Number(valor(f, "tarifa")), desde: valor(f, "desde"), importe_cent: importe, motivo_especial: importe ? valor(f, "motivo") : null }); avisa("Cuota dada de alta."); carga();
       }));
@@ -9152,7 +9151,7 @@ function dialogoCobroCertificacion(doc, alCambiar) {
     h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: () => verCertificacion(doc, alCambiar) }, "Volver"), h("button", { type: "submit" }, "Apuntar cobro")));
   form.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
-    const cent = Math.round(Number(importe.value.replace(/\./g, "").replace(",", ".")) * 100);
+    const cent = aCent(importe.value);
     if (!Number.isInteger(cent) || cent <= 0) throw new Error("Escribe el importe que se cobra.");
     const r = await api("POST", `/api/certificaciones-obra/${doc.id}/cobros`, { pagos: [{ forma: forma.value, importe_cent: cent }], aviso_aceptado: acepto.querySelector("input").checked, ya_vista: doc.cobrado_cent });
     if (alCambiar) alCambiar();

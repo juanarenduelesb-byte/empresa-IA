@@ -459,13 +459,25 @@ def fecha(texto: str, campo: str, futura: bool = False) -> str | None:
     raise DatoNoValido(f"{campo}: «{texto}» no es una fecha (usa 25/03/1990).")
 
 
+def punto_decimal(textos: list[str]) -> bool:
+    """Si en esa columna el punto son decimales: hay algún «25.50» o «0.350», y ninguno de esos lleva coma."""
+    return any("," not in t and re.search(r"\.(\d{1,2}|\d{4,})$|^-?0\.\d", t)
+               for t in (re.sub(r"[^\d.,-]", "", x or "") for x in textos))
+
+
+def con_coma(texto: str) -> str:
+    """«1.500» → «1,5000», para las columnas en las que el punto son decimales: así no parece un millar."""
+    return re.sub(r"\.(\d{3})(?!\d)", r",\g<1>0", texto) if texto.count(".") == 1 and "," not in texto else texto
+
+
 def centimos(texto: str, campo: str, maximo: int = 10_000_000) -> int | None:
     t = (texto or "").strip().replace("€", "").replace("EUR", "").replace("eur", "").replace(" ", "")
     if not t:
         return None
-    if re.fullmatch(r"-?\d{1,3}(\.\d{3})+(,\d{1,2})?", t):  # 1.234,50
+    # «12,350» y «0.350» son tarifas con tres decimales: leídas como millares, 35 céntimos pasaban a 350 euros.
+    if re.fullmatch(r"-?[1-9]\d{0,2}(\.\d{3})+(,\d+)?", t):  # 1.234,50
         t = t.replace(".", "").replace(",", ".")
-    elif re.fullmatch(r"-?\d{1,3}(,\d{3})+(\.\d{1,2})?", t):  # 1,234.50
+    elif re.fullmatch(r"-?[1-9]\d{0,2}(,\d{3})+\.\d+|-?[1-9]\d{0,2}(,\d{3}){2,}", t):  # 1,234.50
         t = t.replace(",", "")
     else:
         t = t.replace(",", ".")
@@ -526,6 +538,13 @@ def si_no(texto: str, campo: str) -> bool:
 
 
 # ---------- vista previa: qué pasa con cada fila ----------
+
+_DINERO = ("precio", "importe", "mano_obra", "material", "maquinaria", "subcontrata")
+
+
+def _euros(cent: int) -> str:
+    return f"{cent / 100:,.2f} €".translate(str.maketrans(",.", ".,"))
+
 
 def _celdas(fila: list[str], columnas: dict[str, int]) -> dict[str, str]:
     return {campo: (fila[i].strip() if i < len(fila) else "") for campo, i in columnas.items()}
@@ -1032,8 +1051,12 @@ def _vista(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas
     vistos: dict = {}
     salida = []
     codigos = None
+    dinero = [c for c in _DINERO if c in columnas]
+    con_punto = punto_decimal([_celdas(f, columnas)[c] for f in datos_filas for c in dinero])
     for n, fila in enumerate(datos_filas, start=primera):
         celdas = _celdas(fila, columnas)
+        if con_punto:
+            celdas |= {c: con_coma(celdas[c]) for c in dinero}
         try:
             if tipo == "clientes":
                 datos = _cliente(celdas, perfil)
@@ -1078,7 +1101,9 @@ def _vista(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas
                 continue
         for k in rep:
             vistos[k] = n
-        salida.append({"fila": n, "estado": "nueva", "datos": datos, "celdas": celdas})
+        # En la vista previa, el dinero como se ha entendido: un «12.500» mal leído se ve antes de importarlo.
+        vistas = {c: _euros(centimos(celdas[c], c)) for c in dinero if celdas[c]}
+        salida.append({"fila": n, "estado": "nueva", "datos": datos, "celdas": celdas | vistas})
     return {
         "tipo": tipo, "filas": salida,
         "nuevas": sum(f["estado"] == "nueva" for f in salida),

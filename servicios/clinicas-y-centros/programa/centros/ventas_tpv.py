@@ -24,6 +24,7 @@ from .errores import Conflicto, DatoNoValido, NoEncontrado
 
 HORA_VENTAS = "16:00:00"
 MAX_DIAS = 400
+MAX_CABECERA = 20  # líneas del principio en las que se buscan los títulos
 MAX_UNIDADES_D = 10_000_000  # lo que admite la base de datos: un millón de raciones de un plato en un día
 CAMPOS = [
     {"clave": "plato", "etiqueta": "Plato", "obligatorio": True,
@@ -35,12 +36,11 @@ CAMPOS = [
     {"clave": "importe", "etiqueta": "Importe, con IVA", "obligatorio": False,
      "titulos": ("importe", "total", "venta", "ventas", "importe total", "total con iva", "pvp total")},
 ]
-_TOTALES = re.compile(r"(sub)?total(es)?( general| del dia| ventas)?")
+_TOTALES = re.compile(r"(suma )?(sub)?total(es)?( general| del dia| ventas"
+                      r"| (de )?(la )?(familia|grupo|seccion|categoria).*)?")
 
 
-def analizar(contenido_base64: str, nombre: str, hoja: str | None = None) -> dict:
-    a = importar.leer(contenido_base64, nombre, hoja)
-    titulos = a["filas"][0]
+def _columnas(titulos: list[str]) -> dict[str, int]:
     normal = [importar.normaliza(t) for t in titulos]
     columnas: dict[str, int] = {}
     for c in CAMPOS:
@@ -48,13 +48,46 @@ def analizar(contenido_base64: str, nombre: str, hoja: str | None = None) -> dic
             if t in normal and normal.index(t) not in columnas.values():
                 columnas[c["clave"]] = normal.index(t)
                 break
-    return {"hojas": a["hojas"], "hoja": a["hoja"], "titulos": titulos, "muestra": a["filas"][1:5],
-            "filas": len(a["filas"]) - 1, "columnas": columnas,
+    return columnas
+
+
+def _cabecera(filas: list[list[str]]) -> int:
+    """Fila de los títulos. Muchos cierres llevan encima el nombre del local y la fecha: esas líneas no son ventas."""
+    for i, f in enumerate(filas[:MAX_CABECERA]):
+        if {"plato", "unidades"} <= _columnas(f).keys():
+            return i
+    return 0
+
+
+def analizar(contenido_base64: str, nombre: str, hoja: str | None = None) -> dict:
+    a = importar.leer(contenido_base64, nombre, hoja)
+    filas = a["filas"][_cabecera(a["filas"]):]
+    return {"hojas": a["hojas"], "hoja": a["hoja"], "titulos": filas[0], "muestra": filas[1:5],
+            "filas": len(filas) - 1, "columnas": _columnas(filas[0]),
             "campos": [{k: c[k] for k in ("clave", "etiqueta", "obligatorio")} for c in CAMPOS]}
 
 
+def _punto_decimal(unidades: list[str], importes: list[str]) -> tuple[bool, bool]:
+    """Si el punto de esas columnas son decimales y no millares. Hay TPV que sacan siempre tres decimales («2.000»,
+    «1.500», «0.500»): leído como millares, una ración y media descontaba del almacén mil quinientas."""
+    def limpia(textos):
+        return [x for x in (re.sub(r"[^\d.,-]", "", t) for t in textos) if x]
+
+    u, e = limpia(unidades), limpia(importes)
+    # Mil raciones justas de un plato en un día no las vende nadie: «12.000» son doce, y las demás van igual.
+    en_unidades = (importar.punto_decimal(u) or any(re.fullmatch(r"-?\d+\.000", t) for t in u)
+                   or (bool(u) and all(re.fullmatch(r"-?\d+\.\d{3}", t) for t in u)))
+    return en_unidades, importar.punto_decimal(e) or (en_unidades and not any("," in t for t in e))
+
+
+def _signo_delante(texto: str) -> str:
+    """Algunos TPV escriben la devolución con el signo detrás: «11,00-»."""
+    t = texto.strip()
+    return f"-{t[:-1].strip()}" if re.fullmatch(r"\d[\d.,]*\s*(€\s*)?[-−]", t) else t
+
+
 def _unidades(texto: str) -> int:
-    t = texto.replace(" ", "")
+    t = re.sub(r"(?i)(uds?|unidades|raciones)\.?$", "", _signo_delante(texto).replace(" ", ""))
     if re.fullmatch(r"-?\d{1,3}(\.\d{3})+(,\d+)?", t) and not re.fullmatch(r"-?\d+\.0+", t):
         t = t.replace(".", "")  # 1.234 son mil doscientas treinta y cuatro raciones
     try:
@@ -64,7 +97,7 @@ def _unidades(texto: str) -> int:
 
 
 def _importe(texto: str) -> int | None:
-    t = (texto or "").strip()
+    t = _signo_delante(texto or "")
     if not t:
         return None
     return -(importar.centimos(t[1:], "Importe") or 0) if t[:1] in "-−" else importar.centimos(t, "Importe", 10**9)
@@ -76,25 +109,31 @@ def _lee(conn: sqlite3.Connection, ahora: str, datos: dict) -> dict:
     if "plato" not in col or "unidades" not in col:
         raise DatoNoValido("Di qué columna es el plato y cuál las unidades.")
     filas = importar.leer(datos["contenido_base64"], datos["nombre"], datos.get("hoja"))["filas"]
+    primera = 0
     if datos.get("con_titulos", True):
-        filas = filas[1:]
+        primera = _cabecera(filas) + 1
+        filas = filas[primera:]
     dia_unico = None
     if "fecha" not in col:
         if not datos.get("dia"):
             raise DatoNoValido("El archivo no trae el día: di de qué día es el cierre.")
         dia_unico = importar.fecha(datos["dia"], "Día")
     sumas: dict[tuple[str, str], list] = {}
-    errores, totales, con_importe = [], 0, "importe" in col
-    for n, f in enumerate(filas, 2 if datos.get("con_titulos", True) else 1):
-        c = {k: f[i].strip() if i < len(f) else "" for k, i in col.items()}
+    errores, totales, sin_datos, con_importe = [], 0, [], "importe" in col
+    celdas = [{k: f[i].strip() if i < len(f) else "" for k, i in col.items()} for f in filas]
+    con_punto = _punto_decimal([c["unidades"] for c in celdas], [c.get("importe", "") for c in celdas])
+    for n, c in enumerate(celdas, primera + 1):
         clave = importar.normaliza(c["plato"])
         if _TOTALES.fullmatch(clave) or (not clave and c["unidades"]):
             totales += 1  # la fila del total: sumarla sería contar todo dos veces
             continue
         if not clave:
             continue
+        if not c["unidades"] and not c.get("importe"):
+            sin_datos.append(c["plato"])  # el título de una familia («ENTRANTES»): se dice, por si no lo es
+            continue
         try:
-            u = _unidades(c["unidades"])
+            u = _unidades(importar.con_coma(c["unidades"]) if con_punto[0] else c["unidades"])
             dia = dia_unico or importar.fecha(c["fecha"], "Día")
             if dia is None:
                 raise DatoNoValido("falta el día")
@@ -102,7 +141,8 @@ def _lee(conn: sqlite3.Connection, ahora: str, datos: dict) -> dict:
                 raise DatoNoValido("ese día todavía no ha llegado")
             if abs(u) > MAX_UNIDADES_D:
                 raise DatoNoValido("son demasiadas unidades: mira si esa columna es la de las unidades")
-            euros = _importe(c.get("importe", "")) if con_importe else None
+            importe = c.get("importe", "")
+            euros = _importe(importar.con_coma(importe) if con_punto[1] else importe) if con_importe else None
         except DatoNoValido as e:
             errores.append({"fila": n, "texto": f"{c['plato']}: {e}"})
             continue
@@ -120,7 +160,7 @@ def _lee(conn: sqlite3.Connection, ahora: str, datos: dict) -> dict:
     dias = sorted({d for d, _ in sumas})
     if len(dias) > MAX_DIAS:
         raise DatoNoValido("El archivo trae más de un año: pártelo.")
-    return {"sumas": sumas, "errores": errores, "dias": dias, "totales": totales}
+    return {"sumas": sumas, "errores": errores, "dias": dias, "totales": totales, "sin_datos": sin_datos}
 
 
 def _nombres(conn: sqlite3.Connection, claves: dict[str, str]) -> tuple[dict[str, int | None], dict[str, int | None]]:
@@ -159,6 +199,7 @@ def vista(conn: sqlite3.Connection, ahora: str, datos: dict) -> dict:
     importes = [s[2] for s in r["sumas"].values() if s[2] is not None]
     return {"dias": r["dias"], "dias_ya": _dias_ya(conn, r["dias"]), "errores": r["errores"][:50],
             "n_errores": len(r["errores"]), "totales": r["totales"],
+            "sin_datos": list(dict.fromkeys(x[:60] for x in r["sin_datos"]))[:12], "n_sin_datos": len(r["sin_datos"]),
             "importe_cent": sum(importes) if importes else None, "raciones_d": sum(unidades.values()),
             "nombres": [{"clave": c, "nombre": n, "unidades_d": unidades[c], "sabido": c in sabidos,
                          "plato_id": sabidos.get(c, parecidos.get(c)),

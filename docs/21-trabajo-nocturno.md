@@ -41,7 +41,7 @@ Reglas que no cambian: **no reinventar la rueda** (antes de construir, mira cóm
 
 ### Línea hostelería (las cinco tocan los mismos archivos: una tanda cada vez)
 Listón en [TERMINADO](../servicios/hosteleria/TERMINADO.md). Hechas ya HO1 a HO7 y HO12 a HO16. Perfil sin activar.
-- [ ] H1 · Compras y almacén (HO8, HO9, HO11 y lo que falta de HO17): mínimos, pedido sugerido por proveedor listo para copiar o abrir en WhatsApp con un toque, recepción con temperatura de llegada, lote y caducidad, recuento y mermas con motivo. La recepción entra en la carpeta de la inspección.
+- [~] (en curso, tanda 13:20, 25/12 13:22) H1 · Compras y almacén (HO8, HO9, HO11 y lo que falta de HO17): mínimos, pedido sugerido por proveedor listo para copiar o abrir en WhatsApp con un toque, recepción con temperatura de llegada, lote y caducidad, recuento y mermas con motivo. La recepción entra en la carpeta de la inspección.
 - [ ] H2 · Turnos y jornada (HO18 a HO20): cuadrante con turnos partidos y copiar semana; aviso de las 12 horas entre jornadas y las 9 diarias; fichaje con PIN y corrección con rastro; previsto frente a hecho; exportar para la Inspección. ET, art. 34, ya leído en `normativa.md`. Nunca calcula nóminas.
 - [ ] H3 · Reservas y sala (HO21 a HO23): por teléfono y en el local, con alergias avisadas que se cruzan con la carta; plano sencillo por zonas; grupos con menú cerrado.
 - [ ] H4 · Ventas del TPV desde un CSV o Excel (HO10), con vista previa y columnas que asigna el dueño, para el coste real de la semana.

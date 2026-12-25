@@ -577,13 +577,16 @@ def hoy(conn: sqlite3.Connection, ahora: str, persona_id: int, con_fichajes: boo
     pub = _publicado(conn, lunes(dia))
     turnos = [t for t in (pub["turnos"] if pub else []) if t["fecha"] == dia]
     r: dict = {"publicado": pub is not None, "turnos": [], "yo": situacion(conn, persona_id, ahora)}
+    acaba: dict[int, datetime] = {}  # cuándo acabó el tramo de antes de cada persona
     for t in sorted(turnos, key=lambda t: (t["inicio"], t["persona"])):
         x = {k: t[k] for k in ("persona_id", "persona", "inicio", "fin", "puesto")}
         if con_fichajes:
             a, b = _tramo(t)
             s = situacion(conn, t["persona_id"], ahora)
             # En un turno partido, cada tramo mira sus fichajes: estar dentro al mediodía no es estar en el de la noche.
-            desde, hasta = (a - timedelta(hours=2)).isoformat(), b.isoformat()
+            # Quien llega muy pronto también ha fichado su tramo: vale desde que acabó el de antes.
+            desde = max(acaba.get(t["persona_id"], a - timedelta(hours=8)), a - timedelta(hours=8)).isoformat()
+            hasta, acaba[t["persona_id"]] = b.isoformat(), b
             ficho = any(f["tipo"] == "entrada" for f in _validos(conn, t["persona_id"], desde, min(hasta, ahora)))
             limite = (a + timedelta(minutes=RETRASO_MIN)).isoformat()
             x["estado"] = (s["estado"] if s["entro"] and desde <= s["entro"] < hasta else "hecho" if ficho

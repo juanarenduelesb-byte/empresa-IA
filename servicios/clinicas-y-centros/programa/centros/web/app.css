@@ -2069,7 +2069,7 @@ dl.totales-pres { grid-template-columns: minmax(0, 1fr) auto; justify-content: s
 .documento-carta td { vertical-align: top; }
 .alergenos-doc { margin-top: 2px; }
 .aviso-doc { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--linea); font-weight: 500; }
-.documento-carpeta { overflow-wrap: anywhere; }
+.documento-carpeta > p { overflow-wrap: anywhere; }
 .documento-carpeta table { font-size: .82rem; }
 .cartel-sala { text-align: center; padding: 28px 12px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
 .cartel-sala strong { font-size: 2rem; line-height: 1.1; letter-spacing: -.03em; font-weight: 600; max-width: 16ch; }

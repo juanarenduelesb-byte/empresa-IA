@@ -290,6 +290,10 @@ def test_hoy_dice_quien_falta(bar):  # noqa: F811
     turnos.publicar(bar, 2, AHORA, LUN)
     assert [t["estado"] for t in turnos.hoy(bar, AHORA, 1, True)["turnos"] if t["persona_id"] == MARTA] == [
         "dentro", "luego"]
+    # Entrar tres horas antes de su turno también es haber entrado (lo sacó el recorrido de H5).
+    ficha(bar, ("entrada", "2027-02-10T15:00:00"), ("salida", "2027-02-10T20:01:00"), persona=5)
+    assert [t["estado"] for t in turnos.hoy(bar, "2027-02-10T21:00:00", 1, True)["turnos"]
+            if t["persona_id"] == 5] == ["hecho"]
     assert all("estado" not in t for t in turnos.hoy(bar, AHORA, DIEGO, False)["turnos"])
 
 

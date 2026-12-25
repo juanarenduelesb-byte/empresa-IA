@@ -32,7 +32,7 @@ Estados: ✔ hecho con prueba · ◐ a medias (casi siempre por algo de fuera: V
 | Hostelería | APPCC del día | Bares y restaurantes: temperaturas, enfriado, limpieza, comidas testigo y carpeta para la inspección | 6 de 6 | — |
 | Hostelería | Personal: turnos y registro de jornada | Bares y restaurantes: cuadrante con avisos del Estatuto de los Trabajadores, fichar con PIN, correcciones con rastro y previsto frente a hecho | 2 de 3 (+1 a medias) | — |
 | Hostelería | Sala y reservas | Bares y restaurantes: reservas por teléfono con las alergias cruzadas con la carta, plano de mesas, lista de espera y grupos con menú cerrado | 3 de 3 | — |
-| Hostelería | Listón de producto de Hostelería | Bares y restaurantes: pantalla «Hoy», demo y recorrido de un día | 0 de 5 (+4 a medias) | — |
+| Hostelería | Listón de producto de Hostelería | Bares y restaurantes: pantalla «Hoy», demo y recorrido de un día; falta que lo mire un dueño | 2 de 5 (+2 a medias) | — |
 | Hostelería | Hostelería (5 módulos) | Los cinco están empezados | 0 de 0 | — |
 
 Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Reformas y Alojamientos son perfiles del mismo programa (D-051). Concesionario, Presupuestos y Gestión también, y están **sin activar**: esperan a los socios. El competidor también vende un solo instalador para los ocho centros.
@@ -341,10 +341,10 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 
 **Listón de producto de Hostelería**
 
-- ◐ Pantalla «Hoy» del encargado: APPCC pendiente y fuera de rango, quién entra y quién falta, reservas del día, pedidos que llegan, platos con margen bajo
+- ✔ Pantalla «Hoy» del encargado: APPCC pendiente y fuera de rango, quién entra y quién falta, reservas del día, pedidos que llegan, platos con margen bajo
 - ◐ El registro de temperaturas de la mañana se hace en menos de 2 minutos en la tablet de cocina, con guantes (propuesta: objetivos de 48 px, más que los 40 de ESTILO.md), medido en la prueba de extremo a extremo
-- ◐ Demo rica e inventada: una empresa de reformas, unas 12 obras en todos los estados, banco de unas 150 partidas, certificaciones de varios meses, partes con fotos, pedidos, una obra con desvío, una al 10 %, una que no llega al 10 %…
-- ◐ Recorrido de un día entero como dueño, encargado, cocina y sala, con capturas en 1440 y 820
+- ◐ Demo rica e inventada: un restaurante con 40 platos y un mes de cocina, compras, ventas, turnos y reservas; falta el segundo local del mismo dueño
+- ✔ Recorrido de un día entero como dueño, encargado, cocina y sala, con capturas en 1440 y 820
 - ✘ Revisión «¿parece un producto de 10.000 €?» con capturas en ordenador y tablet: quien paga 2.000 € siente que se lleva una ganga
 
 ## Servicios que no son programas

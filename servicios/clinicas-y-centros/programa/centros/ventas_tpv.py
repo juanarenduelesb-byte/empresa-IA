@@ -162,7 +162,7 @@ def vista(conn: sqlite3.Connection, ahora: str, datos: dict) -> dict:
             "importe_cent": sum(importes) if importes else None, "raciones_d": sum(unidades.values()),
             "nombres": [{"clave": c, "nombre": n, "unidades_d": unidades[c], "sabido": c in sabidos,
                          "plato_id": sabidos.get(c, parecidos.get(c)),
-                         "sin_receta": c in sabidos and sabidos[c] is not None and not libro.lineas.get(sabidos[c])}
+                         "sin_receta": c in sabidos and sabidos[c] is not None and libro.a_medias(sabidos[c])}
                         for c, n in sorted(claves.items(), key=lambda x: (x[0] in sabidos, -unidades[x[0]]))],
             "platos": [{"id": p["id"], "nombre": p["nombre"]} for p in sorted(
                 libro.platos.values(), key=lambda p: p["nombre"].casefold()) if p["tipo"] == "plato"]}
@@ -315,7 +315,7 @@ def periodos(conn: sqlite3.Connection, maximo: int = 8) -> list[dict]:
         sin_receta = sorted({libro.platos[f[0]]["nombre"] for f in conn.execute(
             "SELECT DISTINCT v.plato_id FROM venta_dia v LEFT JOIN venta_archivo_deshecho d ON d.archivo_id ="
             " v.archivo_id WHERE d.archivo_id IS NULL AND v.plato_id IS NOT NULL AND v.unidades_d > 0 AND v.fecha IN"
-            " (SELECT value FROM json_each(?))", (json.dumps(dias),)) if not libro.lineas.get(f[0])})
+            " (SELECT value FROM json_each(?))", (json.dumps(dias),)) if libro.a_medias(f[0])})
         distintos = any(a["momento"] != desde for _i, a, _m, _s in por_recuento[rid])
         entero = not faltan and not sin_comparar and not sin_precio and not distintos
         completo = importe[0] and not importe[1] and iva is not None

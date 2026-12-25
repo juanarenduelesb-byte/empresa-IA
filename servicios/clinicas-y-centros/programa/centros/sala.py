@@ -201,6 +201,9 @@ def menus(conn: sqlite3.Connection, todos: bool = False) -> list[dict]:
         ps = [{"id": f["plato_id"], "nombre": libro.platos[f["plato_id"]]["nombre"], **libro.alergenos(f["plato_id"])}
               for f in conn.execute("SELECT plato_id FROM menu_cerrado_plato WHERE menu_id = ? ORDER BY rowid",
                                     (m["id"],))]
+        for p in ps:
+            if p["vacio"]:  # de un plato sin receta no se sabe qué lleva: no es «ninguno»
+                p["sin_revisar"] = ["su receta"]
         salida.append({**dict(m), "activo": bool(m["activo"]), "platos": ps})
     return salida
 

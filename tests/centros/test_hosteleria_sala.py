@@ -323,3 +323,11 @@ def test_cambiar_una_senal_cobrada_deja_escrito_cuanto_se_cobro(local):
     r = una(conn, i)
     assert r["senal_en"] is None
     assert any("200,00 €" in p["que"] and "300,00 €" in p["que"] for p in r["pasos"])
+
+
+def test_un_plato_sin_receta_en_un_menu_de_grupo_manda_preguntar(local):
+    """La pantalla diría «Ninguno de los 14» de un plato del que no se sabe nada."""
+    conn = local["conn"]
+    m = sala.guardar_menu(conn, "Grupo", 3000, [plato(conn, "Tarta de la casa", [], en_carta=False)])
+    p = una(conn, reserva(conn, personas=12, menu_id=m, alergias=[7])["id"])["menu"]["platos"][0]
+    assert p["sin_revisar"] == ["su receta"] and p["choca"] == []

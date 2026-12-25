@@ -6,9 +6,9 @@ Normas leídas el 13/12/2026 y copiadas en `servicios/hosteleria/normativa.md`:
   10 (en castellano).
 - Ley 1/2025, art. 8 (llevarse lo que no se ha comido).
 
-Reglas que no se pueden saltar: un ingrediente sin revisar no sale nunca como «sin alérgenos»; un plato hereda lo
-que llevan sus ingredientes y no se puede quitar en el plato (se corrige en el ingrediente); y cada cambio que se ve en
-la carta deja una versión.
+Reglas que no se pueden saltar: un ingrediente sin revisar no sale nunca como «sin alérgenos», ni una elaboración sin
+receta; un plato hereda lo que llevan sus ingredientes y no se puede quitar en el plato (se corrige en el ingrediente);
+y cada cambio que se ve en la carta deja una versión.
 """
 
 from __future__ import annotations
@@ -240,6 +240,8 @@ class Libro:
         def baja(pid: int, camino: tuple[int, ...]) -> None:
             if pid in camino:  # no puede pasar: se comprueba al guardar
                 raise DatoNoValido("Una receta no puede llevarse a sí misma.")
+            if camino and not self.lineas.get(pid):  # una elaboración vacía no está limpia: no se sabe qué lleva
+                faltan.append(self.sin_receta(pid))
             for x in self.puede.get(pid, []):
                 puede.setdefault(x["codigo"], {"motivos": []})["motivos"].append(x["motivo"])
             for ln in self.lineas.get(pid, []):
@@ -262,11 +264,20 @@ class Libro:
                         d["de"].append(i["nombre"])
 
         baja(plato_id, ())
+        faltan = list(dict.fromkeys(faltan))
         return {
             "lleva": [{"codigo": c, "nombre": ALERGENOS[c]["nombre"], **lleva[c]} for c in sorted(lleva)],
             "puede": [{"codigo": c, "nombre": ALERGENOS[c]["nombre"],
                        "motivos": list(dict.fromkeys(puede[c]["motivos"]))} for c in sorted(puede) if c not in lleva],
             "sin_revisar": faltan, "vacio": not self.lineas.get(plato_id)}
+
+    def sin_receta(self, plato_id: int) -> str:
+        return f"La receta de {self.platos[plato_id]['nombre']}"
+
+    def a_medias(self, plato_id: int) -> bool:
+        """Si a su receta, o a la de algo que lleva dentro, no se le ha puesto nada."""
+        ls = self.lineas.get(plato_id)
+        return not ls or any(ln["elaboracion_id"] and self.a_medias(ln["elaboracion_id"]) for ln in ls)
 
     def coste(self, plato_id: int, camino: tuple[int, ...] = ()) -> tuple[Fraction, list[str]]:
         """Coste de la receta entera, en céntimos exactos, y los ingredientes que no tienen precio."""
@@ -295,6 +306,8 @@ class Libro:
     def coste_linea(self, ln: dict, camino: tuple[int, ...] = ()) -> tuple[Fraction, list[str]]:
         bruto = Fraction(ln["cantidad_d"] * 10000, 10000 - ln["merma_bp"])
         if ln["elaboracion_id"]:
+            if not self.lineas.get(ln["elaboracion_id"]):
+                return Fraction(0), [self.sin_receta(ln["elaboracion_id"])]
             c, f = self.coste(ln["elaboracion_id"], camino)
             return c * bruto / self.platos[ln["elaboracion_id"]]["rinde_d"], f
         i = self.ing[ln["ingrediente_id"]]

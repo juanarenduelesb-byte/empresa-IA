@@ -262,3 +262,16 @@ def test_la_demo_ensena_el_coste_de_verdad(web):  # noqa: F811
 
 def test_las_ventas_no_se_abren_en_otro_sector():
     assert all("ventas" not in perfiles.cargar(s).modulos for s in perfiles.sectores())
+
+
+def test_una_elaboracion_sin_receta_tampoco_abarata_lo_que_dicen_las_recetas(local):
+    conn = local["conn"]
+    m = carta.guardar_plato(conn, 2, AHORA, {"tipo": "elaboracion", "nombre": "Alioli", "unidad": "g",
+                                             "rinde_d": 10000, "lineas": []})
+    carta.guardar_plato(conn, 2, AHORA, {"tipo": "plato", "nombre": "Bravas", "rinde_d": 10, "lineas": [
+        {"ingrediente_id": local["patata"], "cantidad_d": 2000}, {"elaboracion_id": m, "cantidad_d": 300}]})
+    cuenta(local, 100000, "2027-02-08T09:00:00")
+    cuenta(local, 50000, "2027-02-10T09:00:00")
+    trae(local, CSV + "09/02/2027;Bravas;5;25,00\n")
+    p = ventas_tpv.periodos(conn)[0]
+    assert p["sin_receta"] == ["Bravas"] and p["receta_bp"] is None

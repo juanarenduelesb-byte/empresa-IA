@@ -345,7 +345,7 @@ def limpiar(conn: sqlite3.Connection, persona_id: int, ahora: str, zona_id: int,
 
 
 def guardar_testigo(conn: sqlite3.Connection, persona_id: int, ahora: str, plato: str, motivo: str, gramos: int,
-                    donde: str) -> int:
+                    donde: str, reserva_id: int | None = None) -> int:
     plato, motivo = " ".join(plato.split()), " ".join(motivo.split())
     if not 2 <= len(plato) <= 80 or not 3 <= len(motivo) <= 120:
         raise DatoNoValido("Di qué plato es y para qué servicio o encargo.")
@@ -353,10 +353,12 @@ def guardar_testigo(conn: sqlite3.Connection, persona_id: int, ahora: str, plato
         raise DatoNoValido("La ración testigo es de 100 g como mínimo (RD 1086/2020, art. 30.8 a 30.10).")
     if donde not in ("nevera", "congelador"):
         raise DatoNoValido("Di si va a la nevera o al congelador.")
+    if reserva_id is not None and not conn.execute("SELECT 1 FROM sala_reserva WHERE id = ?", (reserva_id,)).fetchone():
+        raise NoEncontrado("Ese encargo no existe.")
     hasta = (date.fromisoformat(ahora[:10]) + timedelta(days=DIAS_TESTIGO)).isoformat()
     return conn.execute("INSERT INTO comida_testigo (plato, motivo, fecha, gramos, donde, guardar_hasta, persona_id,"
-                        " momento) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                        (plato, motivo, ahora[:10], gramos, donde, hasta, persona_id, ahora)).lastrowid
+                        " momento, reserva_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        (plato, motivo, ahora[:10], gramos, donde, hasta, persona_id, ahora, reserva_id)).lastrowid
 
 
 def tirar_testigo(conn: sqlite3.Connection, persona_id: int, ahora: str, testigo_id: int) -> None:

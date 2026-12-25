@@ -341,8 +341,8 @@ async function cargaCatalogo() {
   // Taller (T16, F2): el mecánico, sin Clientes, Caja ni buscador de clientes (la API tampoco se los da). Reformas
   // (R1): el jefe de obra, igual (no ve facturas ni cobros); sus obras, con cliente y dirección, en «Obras».
   for (const v of ["clientes", "caja"]) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = v === "caja" ? sinCaja() || tieneModulo("presupuestos") : sinClientesNiCaja();
-  // Hostelería: carta y cocina, en hosteleria.js; almacén, en almacen.js; turnos, en turnos.js. Ni citas ni clientes ni caja: eso sigue en el TPV del local.
-  for (const v of ["carta", "cocina", "almacen", "turnos"]) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = !tieneModulo("carta");
+  // Hostelería: carta y cocina, en hosteleria.js; almacén, en almacen.js; turnos, en turnos.js; reservas, en sala.js. Ni citas ni clientes ni caja: eso sigue en el TPV del local.
+  for (const v of ["sala", "carta", "cocina", "almacen", "turnos"]) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = !tieneModulo("carta");
   for (const v of ["agenda", "clientes", "caja"]) if (tieneModulo("carta")) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = true;
   if (!tieneModulo("carta")) document.querySelector('#pestanas button[data-vista="agenda"]').hidden = false;
   preparaBuscador();
@@ -401,11 +401,11 @@ function muestra(vista) {
     if (["presupuestos", "clientes"].includes(vista) && !esGestion()) vista = "agenda";
   }
   if (vista === "caja" && esComercial()) vista = "hoy";  // concesionario (K7, F1)
-  if (tieneModulo("carta") && !["hoy", "carta", "cocina", "almacen", "turnos", "gestion"].includes(vista)) vista = "hoy";  // hostelería
-  if (["carta", "cocina", "almacen", "turnos"].includes(vista) && !tieneModulo("carta")) vista = "hoy";
+  if (tieneModulo("carta") && !["hoy", "sala", "carta", "cocina", "almacen", "turnos", "gestion"].includes(vista)) vista = "hoy";  // hostelería
+  if (["sala", "carta", "cocina", "almacen", "turnos"].includes(vista) && !tieneModulo("carta")) vista = "hoy";
   estado.vista = vista;
   for (const b of document.querySelectorAll("#pestanas button")) b.classList.toggle("activa", b.dataset.vista === vista);
-  const f = { hoy: pintaHoy, clases: pintaClases, taller: pintaTaller, obras: pintaObras, coches: pintaCoches, reservas: pintaReservas, limpiezas: pintaLimpiezas, presupuestos: pintaPresupuestos, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, carta: pintaCarta, cocina: pintaCocina, almacen: pintaAlmacen, turnos: pintaTurnos, gestion: pintaGestion }[vista];
+  const f = { hoy: pintaHoy, clases: pintaClases, taller: pintaTaller, obras: pintaObras, coches: pintaCoches, reservas: pintaReservas, limpiezas: pintaLimpiezas, presupuestos: pintaPresupuestos, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, carta: pintaCarta, cocina: pintaCocina, almacen: pintaAlmacen, turnos: pintaTurnos, sala: pintaSala, gestion: pintaGestion }[vista];
   const espera = setTimeout(() => { if (estado.vista === vista) pinta(pantallaCargando()); }, 250);
   Promise.resolve().then(f).catch((e) => {
     if (estado.token && estado.vista === vista) pinta(pantallaError(e, () => muestra(vista)));
@@ -6434,7 +6434,7 @@ async function vistaImportar() {
   const exportarTarjeta = h("section", { class: "tarjeta" },
     h("div", { class: "titulo-bloque" }, h("h2", {}, tieneModulo("coches") || tieneModulo("presupuestos") ? "Exportar todo" : "Exportar todo el centro"),
       h0.exportaciones.length ? h("span", { class: "tenue pequeno" }, `Última: ${fechaHora(h0.exportaciones[0].momento)} (${h0.exportaciones[0].persona})`) : null),
-    h("p", { class: "tenue" }, tieneModulo("carta") ? "Un archivo ZIP con todo: ingredientes, recetas, versiones de la carta, registros de cocina, pedidos, almacén, turnos y registro de jornada, en CSV y JSON." : `Un archivo ZIP con todo: clientes, ${tieneModulo("vehiculos") ? "vehículos, " : ""}${tieneModulo("obras") ? "obras, banco de precios, " : ""}${tieneModulo("coches") ? "coches, sus ventas, lotes, " : ""}${tieneModulo("presupuestos") ? "tarifas, presupuestos con sus versiones y firmas, citas y fichas," : "citas, ventas, bonos, servicios, productos, fichas, firmas, fotos y documentos,"} en hojas para Excel (CSV) y en JSON para otro programa. Los datos son vuestros y os los lleváis cuando queráis. Los PIN del equipo no salen.`),
+    h("p", { class: "tenue" }, tieneModulo("carta") ? "Un archivo ZIP con todo: ingredientes, recetas, versiones de la carta, registros de cocina, pedidos, almacén, reservas, turnos y registro de jornada, en CSV y JSON." : `Un archivo ZIP con todo: clientes, ${tieneModulo("vehiculos") ? "vehículos, " : ""}${tieneModulo("obras") ? "obras, banco de precios, " : ""}${tieneModulo("coches") ? "coches, sus ventas, lotes, " : ""}${tieneModulo("presupuestos") ? "tarifas, presupuestos con sus versiones y firmas, citas y fichas," : "citas, ventas, bonos, servicios, productos, fichas, firmas, fotos y documentos,"} en hojas para Excel (CSV) y en JSON para otro programa. Los datos son vuestros y os los lleváis cuando queráis. Los PIN del equipo no salen.`),
     h("div", { class: "acciones-fila" },
       h("button", { type: "button", class: "secundario", onclick: intenta(async (ev) => {
         const b = ev.currentTarget; b.disabled = true; b.textContent = "Preparando el archivo…";

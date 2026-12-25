@@ -31,8 +31,9 @@ Estados: ✔ hecho con prueba · ◐ a medias (casi siempre por algo de fuera: V
 | Hostelería | Escandallo, compras y almacén | Bares y restaurantes: coste y margen de cada plato, qué pedir a cada proveedor, recepción con temperatura, lote y caducidad, recuento y mermas; faltan las ventas del TPV | 4 de 6 (+1 a medias) | — |
 | Hostelería | APPCC del día | Bares y restaurantes: temperaturas, enfriado, limpieza, comidas testigo y carpeta para la inspección | 6 de 6 | — |
 | Hostelería | Personal: turnos y registro de jornada | Bares y restaurantes: cuadrante con avisos del Estatuto de los Trabajadores, fichar con PIN, correcciones con rastro y previsto frente a hecho | 2 de 3 (+1 a medias) | — |
+| Hostelería | Sala y reservas | Bares y restaurantes: reservas por teléfono con las alergias cruzadas con la carta, plano de mesas, lista de espera y grupos con menú cerrado | 3 de 3 | — |
 | Hostelería | Listón de producto de Hostelería | Bares y restaurantes: pantalla «Hoy», demo y recorrido de un día | 0 de 5 (+4 a medias) | — |
-| Hostelería | Hostelería (5 módulos) | Lo que falta por empezar de los cinco: sala y reservas | 0 de 3 | — |
+| Hostelería | Hostelería (5 módulos) | Los cinco están empezados | 0 de 0 | — |
 
 Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Reformas y Alojamientos son perfiles del mismo programa (D-051). Concesionario, Presupuestos y Gestión también, y están **sin activar**: esperan a los socios. El competidor también vende un solo instalador para los ocho centros.
 
@@ -334,9 +335,9 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 
 **Sala y reservas**
 
-- ✘ Reservas por teléfono y en el local por servicio (comida, cena) y zona, con comensales, alergias avisadas y nota; confirmación por WhatsApp con un toque la víspera; lista de espera
-- ✘ Plano de mesas sencillo por zona, con mesas que se juntan, y ocupación del servicio
-- ✘ Grupos y eventos: menú cerrado con sus alérgenos, señal y número de personas; si son más de 40 por encargo, pide la comida testigo (HO16)
+- ✔ Reservas por teléfono y en el local por servicio (comida, cena) y zona, con comensales, alergias avisadas y nota; confirmación por WhatsApp con un toque la víspera; lista de espera
+- ✔ Plano de mesas sencillo por zona, con mesas que se juntan, y ocupación del servicio
+- ✔ Grupos y eventos: menú cerrado con sus alérgenos, señal y número de personas; si son más de 40 por encargo, pide la comida testigo (HO16)
 
 **Listón de producto de Hostelería**
 

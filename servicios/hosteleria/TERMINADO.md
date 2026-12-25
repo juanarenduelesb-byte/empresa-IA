@@ -2,11 +2,13 @@
 
 Lo que tiene que hacer el programa de Hostelería para darse por terminado, con el mismo listón que [Clínicas y centros](../clinicas-y-centros/TERMINADO.md) y [Oficios](../oficios/TERMINADO.md): cada línea en ✔ con prueba y captura, con la estética de [ESTILO.md](../clinicas-y-centros/ESTILO.md). Escrita el 13/12/2026 (H1).
 
-**Construido el 24/12/2026** (Juan pidió terminar más servicios), como perfil sin activar: carta con alérgenos, coste por plato y registros de cocina. Código en `carta.py`, `cocina.py` y `rutas_hosteleria.py`; pantallas en `web/hosteleria.js`; pruebas en `tests/centros/test_hosteleria.py`; [capturas](../../docs/informes/capturas/2026-12-24/hosteleria/). Lo que queda a medias: **HP1**, «Hoy» no enseña reservas (los turnos, los pedidos que llegan, las fechas y los mínimos, sí); **HP2**, sin medir con una persona y guantes; **HP3**, un solo local y 33 platos; **HP4**, recorrido entero de cada papel sin hacer. HO7 se adelantó de la noche III porque sale de las mismas recetas que HO2. La parada del plan (enseñarlo antes a dos o tres dueños) la levantó Juan el 25/12.
+**Construido el 24/12/2026** (Juan pidió terminar más servicios), como perfil sin activar: carta con alérgenos, coste por plato y registros de cocina. Código en `carta.py`, `cocina.py` y `rutas_hosteleria.py`; pantallas en `web/hosteleria.js`; pruebas en `tests/centros/test_hosteleria.py`; [capturas](../../docs/informes/capturas/2026-12-24/hosteleria/). Lo que queda a medias: **HP1**, «Hoy» ya lleva turnos, reservas y pedidos: falta el repaso de H5; **HP2**, sin medir con una persona y guantes; **HP3**, un solo local y 33 platos; **HP4**, recorrido entero de cada papel sin hacer. HO7 se adelantó de la noche III porque sale de las mismas recetas que HO2. La parada del plan (enseñarlo antes a dos o tres dueños) la levantó Juan el 25/12.
 
 **Construido el 25/12/2026 (H1):** compras y almacén. Código en `almacen.py`, pantallas en `web/almacen.js`, pruebas en `tests/centros/test_hosteleria_almacen.py`, [capturas](../../docs/informes/capturas/2026-12-25/hosteleria-almacen/). HO8, HO9 y HO17 en ✔. **HO11 queda en ◐**: se cuenta, se compara y se apuntan las mermas, pero hasta que entren las ventas (HO10) la diferencia junta lo que gastó la cocina con lo que falta sin explicación, y la pantalla lo dice. El límite de temperatura sale del RD 1021/2022 solo en las cuatro filas leídas; en lo demás lo pone el local con lo que diga la etiqueta.
 
 **Construido el 25/12/2026 (H2):** turnos y registro de jornada. Código en `turnos.py`, pantallas en `web/turnos.js`, pruebas en `tests/centros/test_hosteleria_turnos.py`, [capturas](../../docs/informes/capturas/2026-12-25/hosteleria-turnos/). HO18 y HO20 en ✔. **HO19 queda en ◐** aunque funciona entero (fichar con PIN, corregir con rastro, contestar, exportar): cómo se organiza el registro lo tiene que confirmar el asesor laboral (punto 5 del [plan](../PLAN-NOCHES.md), pregunta 26 de docs/21). El cuadrante no avisa del descanso semanal, de los festivos ni de lo que diga el convenio: no se han leído.
+
+**Construido el 25/12/2026 (H3):** reservas y sala. Código en `sala.py`, pantallas en `web/sala.js`, pruebas en `tests/centros/test_hosteleria_sala.py`, [capturas](../../docs/informes/capturas/2026-12-25/hosteleria-sala/). HO21 a HO23 en ✔. La alergia que avisa una mesa es un dato de salud: se guarda solo cuál de las 14 es y se borra con el nombre, el teléfono y la nota a los siete días (lo cambia el dueño). **Antes de usarlo con clientes de verdad** el abogado tiene que decir con qué base y qué plazo (pregunta 27 de docs/21).
 
 A diferencia de las otras familias, aquí no hay competidor que copiar (README). Cada línea sale de una norma leída ([normativa.md](normativa.md)) o de lo que hacen los programas del sector leídos el 13/12/2026 (fuentes al final). Lo común del núcleo (arranque, PIN, roles, copias, importar, tablets, estilo; N1 a N3, N18, N20 a N23 de centros) se da por heredado y no se repite.
 
@@ -56,9 +58,9 @@ Estados: ✘ no hecho · ◐ a medias · ✔ hecho, con pantalla y prueba.
 
 | # | Qué tiene que hacer | De dónde sale | Estado |
 |---|---|---|---|
-| HO21 | **Reservas por teléfono y en el local** por servicio (comida, cena) y zona, con comensales, alergias avisadas y nota; confirmación por WhatsApp con un toque la víspera; lista de espera | CoverManager y TheFork Manager (reservas); N4, N6 y N7 de centros | ✘ |
-| HO22 | **Plano de mesas** sencillo por zona, con mesas que se juntan, y ocupación del servicio | Cegid Revo XEF (plano de salas), Revo Flow | ✘ |
-| HO23 | **Grupos y eventos**: menú cerrado con sus alérgenos, señal y número de personas; si son más de 40 por encargo, pide la comida testigo (HO16) | Estudio de Álvaro (grupos piden eventos); RD 1086/2020, art. 30.8.e | ✘ |
+| HO21 | **Reservas por teléfono y en el local** por servicio (comida, cena) y zona, con comensales, alergias avisadas y nota; confirmación por WhatsApp con un toque la víspera; lista de espera | CoverManager y TheFork Manager (reservas); N4, N6 y N7 de centros | ✔ |
+| HO22 | **Plano de mesas** sencillo por zona, con mesas que se juntan, y ocupación del servicio | Cegid Revo XEF (plano de salas), Revo Flow | ✔ |
+| HO23 | **Grupos y eventos**: menú cerrado con sus alérgenos, señal y número de personas; si son más de 40 por encargo, pide la comida testigo (HO16) | Estudio de Álvaro (grupos piden eventos); RD 1086/2020, art. 30.8.e | ✔ |
 
 ## Listón de producto de Hostelería (como P1 a P5 de centros)
 

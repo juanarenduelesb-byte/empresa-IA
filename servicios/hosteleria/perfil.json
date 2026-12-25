@@ -22,7 +22,8 @@
     "carta",
     "cocina",
     "almacen",
-    "turnos"
+    "turnos",
+    "sala"
   ],
   "consentimientos": []
 }

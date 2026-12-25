@@ -1,5 +1,5 @@
 # ruff: noqa: E501  (las recetas se leen mejor en una línea cada una)
-"""Demo de Hostelería: un restaurante inventado con su carta, sus costes, su almacén, sus turnos y un mes de registros de cocina.
+"""Demo de Hostelería: un restaurante inventado con su carta, sus costes, su almacén, sus turnos, sus reservas y un mes de registros de cocina.
 
 Todo es ficticio: el local, los proveedores, los precios y las personas. Los alérgenos de cada ingrediente son los de un
 producto corriente y sirven de ejemplo: cada local pone los de sus etiquetas.
@@ -11,7 +11,7 @@ import random
 import sqlite3
 from datetime import datetime, timedelta
 
-from . import almacen, carta, cocina, perfiles, turnos
+from . import almacen, carta, cocina, perfiles, sala, turnos
 
 EQUIPO = [
     {"nombre": "Laura Méndez", "rol": "admin", "pin": "2580", "tiene_agenda": False},
@@ -179,6 +179,18 @@ CUADRANTE = {"Sara": ("Sala", 40, range(5), [("10:00", "14:00"), ("16:00", "20:0
              "Luis": ("Cocina", 32, (0, 4, 5, 6), COCINA_), "Irene": ("Sala", 40, range(1, 6), SALA_),
              "Ana": ("Sala", 40, range(2, 7), SALA_)}
 
+# Sala: zona, mesas (nombre, plazas) y cuáles se tocan.
+SALA = [("Comedor", [("1", 2), ("2", 2), ("3", 4), ("4", 4), ("5", 4), ("6", 4), ("7", 6), ("8", 2)],
+         [("1", "2"), ("3", "4"), ("4", "5"), ("5", "6")]),
+        ("Terraza", [("T1", 4), ("T2", 4), ("T3", 4), ("T4", 2), ("T5", 2)], [("T1", "T2"), ("T2", "T3"), ("T4", "T5")]),
+        ("Salón", [("S1", 12), ("S2", 12), ("S3", 12), ("S4", 12)], [("S1", "S2"), ("S2", "S3"), ("S3", "S4")])]
+MENUS = [("Menú de grupo", 34.00, ["Jamón ibérico", "Croquetas de jamón", "Ensalada de la huerta", "Merluza en salsa verde",
+                                   "Carrillera al vino tinto", "Tarta de queso"]),
+         ("Menú para picar", 24.00, ["Tabla de quesos", "Ensaladilla con gambas", "Calamares a la andaluza",
+                                     "Huevos rotos con jamón", "Arroz con leche"])]
+QUIEN_RESERVA = ["Carmen Navarro", "Pablo Rueda", "Elena Vidal", "Jorge Castaño", "Nuria Sanz", "Tomás Prieto",
+                 "Raquel Gil", "Hugo Lamas", "Beatriz Oliva", "Andrés Cobo", "Silvia Marín", "Óscar Peña", "Lola Reina"]
+
 
 def _d(x: float) -> int:
     return round(x * 10)
@@ -333,6 +345,75 @@ def _turnos(conn: sqlite3.Connection, per: dict, ahora: datetime, rnd: random.Ra
             turnos.responder(conn, per[n], (antes + timedelta(days=1)).isoformat(), x, True)
 
 
+def _sala(conn: sqlite3.Connection, per: dict, platos: dict, ahora: datetime, rnd: random.Random) -> None:
+    """Tres semanas de reservas. De las de hace más de una semana ya solo queda cuánta gente vino."""
+    zonas, mesas = {}, {}
+    t0 = (ahora - timedelta(days=30)).isoformat()
+    for z, ms, juntas in SALA:
+        zonas[z] = sala.guardar_zona(conn, t0, z)
+        for n, p in ms:
+            mesas[n] = sala.guardar_mesa(conn, t0, {"zona_id": zonas[z], "nombre": n, "plazas": p})
+        conn.executemany("INSERT INTO sala_junta (mesa_a, mesa_b) VALUES (?, ?)", [(mesas[a], mesas[b]) for a, b in juntas])
+    los = {n: sala.guardar_menu(conn, n, round(e * 100), [platos[p]["id"] for p in ps]) for n, e, ps in MENUS}
+    serv = {s["nombre"]: s for s in sala.local(conn)["servicios"]}
+    horas = {"Comida": ("13:30", "14:00", "14:30", "15:00"), "Cena": ("20:30", "21:00", "21:30", "22:00")}
+    cuantas = 0
+
+    def reserva(dias: int, turno: str, hora: str, personas: int, nombre: str, antes: int = 2, **mas) -> int:
+        nonlocal cuantas
+        cuantas += 1
+        fecha = (ahora.date() + timedelta(days=dias)).isoformat()
+        cuando = min(ahora - timedelta(hours=3), datetime.fromisoformat(f"{fecha}T12:00") - timedelta(days=antes))
+        datos = {"fecha": fecha, "servicio_id": serv[turno]["id"], "hora": hora, "personas": personas, "nombre": nombre,
+                 "telefono": f"6000004{cuantas % 100:02d}", **mas}
+        if "mesas" not in datos and not datos.get("espera"):
+            op = sala.proponer(conn, fecha, datos["servicio_id"], hora, personas, datos.get("zona_id"))
+            datos["mesas"] = op[0]["mesas"] if op else []
+        rid = sala.guardar(conn, per["Sara" if cuantas % 3 else "Ana"], cuando.isoformat(), datos)["id"]
+        momento = datetime.fromisoformat(f"{fecha}T{hora}")
+        if datos.get("espera"):
+            return rid
+        if dias <= 1 and cuantas % 4:
+            t = min(cuando + timedelta(hours=2), ahora).isoformat()
+            sala.avisar(conn, per["Sara"], t, rid)
+            sala.mover(conn, per["Sara"], t, rid, "confirmada")
+        if momento <= ahora:
+            if dias < 0 and cuantas % 17 == 0:
+                sala.mover(conn, per["Ana"], (momento + timedelta(minutes=40)).isoformat(), rid, "no_vino")
+                return rid
+            sala.mover(conn, per["Ana"], momento.isoformat(), rid, "sentada")
+            fin = momento + timedelta(minutes=95)
+            if fin <= ahora:
+                sala.mover(conn, per["Ana"], fin.isoformat(), rid, "terminada")
+        return rid
+
+    for dias in range(-20, 6):
+        finde = (ahora.date() + timedelta(days=dias)).weekday() >= 4
+        if dias == 0:
+            continue
+        for turno in ("Comida", "Cena"):
+            for _ in range(rnd.randint(3, 5) + (3 if finde else 0) if dias <= 1 else rnd.randint(1, 3)):
+                reserva(dias, turno, rnd.choice(horas[turno]), rnd.choice((2, 2, 2, 3, 4, 4, 5, 6)),
+                        rnd.choice(QUIEN_RESERVA), alergias=[rnd.choice((1, 7, 2))] if rnd.random() < 0.15 else [])
+    grupo = reserva(0, "Comida", "14:00", 46, "Comida de empresa (inventada)", 12, menu_id=los["Menú de grupo"],
+                    encargo=True, senal_cent=30000, zona_id=zonas["Salón"], alergias=[7],
+                    mesas=[mesas[n] for n in ("S1", "S2", "S3", "S4")], nota="Una tarta aparte para las velas")
+    sala.cobrar_senal(conn, per["Sara"], (ahora - timedelta(hours=2)).isoformat(), grupo)
+    for turno, hora, n, nombre, mas in (
+            ("Comida", "13:30", 2, "Carmen Navarro", {}), ("Comida", "14:00", 4, "Pablo Rueda", {"alergias": [2, 14]}),
+            ("Comida", "14:00", 3, "Elena Vidal", {}), ("Comida", "14:30", 6, "Jorge Castaño", {"nota": "Trona"}),
+            ("Comida", "14:30", 2, "Nuria Sanz", {"zona_id": zonas["Terraza"]}),
+            ("Cena", "20:30", 2, "Tomás Prieto", {}), ("Cena", "21:00", 4, "Raquel Gil", {"alergias": [1]}),
+            ("Cena", "21:00", 8, "Hugo Lamas", {"nota": "Cumpleaños"}), ("Cena", "21:30", 2, "Beatriz Oliva", {}),
+            ("Cena", "21:30", 4, "Andrés Cobo", {"mesas": []}), ("Cena", "22:00", 2, "Silvia Marín", {"alergias": [8]}),
+            ("Cena", "21:30", 6, "Óscar Peña", {"espera": True})):
+        reserva(0, turno, hora, n, nombre, **mas)
+    for plato in ("Croquetas de jamón", "Ensalada de la huerta"):
+        cocina.guardar_testigo(conn, per["Marta"], (ahora - timedelta(minutes=25)).isoformat(), plato,
+                               "Comida de empresa, 46 personas", 150, "nevera", grupo)
+    sala.borrar_pasadas(conn, ahora.isoformat())
+
+
 def crear(conn: sqlite3.Connection, ahora: datetime, semilla: int = 11) -> dict:
     rnd = random.Random(semilla)
     ahora = ahora.replace(second=0, microsecond=0)
@@ -449,6 +530,7 @@ def crear(conn: sqlite3.Connection, ahora: datetime, semilla: int = 11) -> dict:
         if n != "Cámara de verdura":
             cocina.apuntar(conn, per["Diego"], hace(95 - pid), pid, 1, _d(6.1 if n == "Cámara de pescado" else base))
     _turnos(conn, per, ahora, rnd)
+    _sala(conn, per, platos, ahora, rnd)
     p = cocina.empezar(conn, per["Marta"], hace(70), "enfriar", "Caldo de cocido", _d(71))
     cocina.leer_proceso(conn, per["Marta"], hace(28), p, _d(24.5))
     cocina.limpiar(conn, per["Irene"], hace(40), zonas[1][0])

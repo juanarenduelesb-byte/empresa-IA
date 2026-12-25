@@ -1,4 +1,4 @@
-"""Rutas de Hostelería (carta, coste por plato, almacén, turnos y registros de cocina). Las monta `app.crear_app`.
+"""Rutas de Hostelería (carta, coste por plato, almacén, turnos, sala y registros de cocina). Las monta `app.crear_app`.
 
 Permisos (se comprueban aquí, no en la pantalla):
 - **Dueño** y **encargado**: ingredientes, recetas, costes, plan de cocina y su firma. El IVA y el
@@ -9,6 +9,8 @@ Permisos (se comprueban aquí, no en la pantalla):
 - Turnos: el cuadrante lo hacen dueño y encargado; el equipo ve lo publicado. Cada persona ficha con su PIN, ve su
   registro y contesta a sus correcciones. El de los demás, solo dueño y encargado. Nadie corrige su propio registro,
   salvo el dueño. Los límites del convenio, el dueño.
+- Sala: cualquiera del equipo apunta reservas y sienta (coge el teléfono quien está). Las mesas, los servicios y los
+  menús cerrados, dueño y encargado; cuántos días se guardan los datos de quien reserva, el dueño.
 - La carpeta para la inspección la abre cualquiera: el inspector puede llegar cuando solo está el equipo.
 """
 
@@ -19,22 +21,24 @@ from collections.abc import Callable
 from fastapi import FastAPI, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import almacen, carta, cocina, copias, turnos
+from . import almacen, carta, cocina, copias, sala, turnos
+from .errores import DatoNoValido
 
 GESTION = ("admin", "recepcion")
 # Lo que usa este perfil. Lo demás (clientes, citas, caja, facturas…) no existe aquí, aunque la ruta sea nueva.
 PERMITIDAS = ("/api/catalogo", "/api/hoy", "/api/sesion", "/api/yo", "/api/carta", "/api/cocina", "/api/almacen",
-              "/api/turnos", "/api/gestion", "/api/copias", "/api/exportar.zip", "/api/importaciones", "/api/red")
+              "/api/turnos", "/api/sala", "/api/gestion", "/api/copias", "/api/exportar.zip",
+              "/api/importaciones", "/api/red")
 
 
 def motivo_prohibido(ruta: str) -> str | None:
     if any(ruta == p or ruta.startswith(p + "/") for p in PERMITIDAS):
         return None
-    return "Este programa lleva la carta y la cocina: las reservas, los clientes y la caja siguen en el TPV del local."
+    return "Este programa va al lado del TPV: no lleva fichas de clientes ni caja. Eso sigue en el TPV del local."
 
 
 def hoy(conn: sqlite3.Connection, ahora: str, rol: str, persona_id: int) -> dict:
-    return {"dia": ahora[:10], "hosteleria": {"cocina": cocina.hoy(conn, ahora),
+    return {"dia": ahora[:10], "hosteleria": {"sala": sala.hoy(conn, ahora), "cocina": cocina.hoy(conn, ahora),
                                               "carta": carta.hoy(conn, con_costes=rol in GESTION),
                                               "almacen": almacen.hoy(conn, ahora, rol in GESTION),
                                               "turnos": turnos.hoy(conn, ahora, persona_id, rol in GESTION)},
@@ -157,6 +161,7 @@ class Testigo(_Entrada):
     motivo: str = Field(max_length=200)
     gramos: int
     donde: str = Field(max_length=12)
+    reserva_id: int | None = None
 
 
 _FECHA = r"^\d{4}-\d{2}-\d{2}$"
@@ -281,6 +286,62 @@ class Visto(_Entrada):
 class Peticion(_Entrada):
     fecha: str = Field(pattern=_FECHA)
     texto: str = Field(max_length=400)
+
+
+class Reserva(_Entrada):
+    fecha: str = Field(pattern=_FECHA)
+    servicio_id: int
+    hora: str = Field(pattern=_HORA)
+    personas: int
+    nombre: str = Field(max_length=120)
+    telefono: str | None = Field(default=None, max_length=30)
+    nota: str | None = Field(default=None, max_length=300)
+    zona_id: int | None = None
+    alergias: list[int] = Field(default=[], max_length=14)
+    mesas: list[int] = Field(default=[], max_length=30)
+    espera: bool = False
+    sentar: bool = False
+    origen: str = Field(default="telefono", pattern="^(telefono|local)$")
+    menu_id: int | None = None
+    encargo: bool = False
+    senal_cent: int = Field(default=0, ge=0, le=100_000_000)
+
+
+class EstadoReserva(_Entrada):
+    estado: str = Field(max_length=12)
+
+
+class ServicioSala(_Entrada):
+    nombre: str = Field(max_length=60)
+    desde: str = Field(pattern=_HORA)
+    hasta: str = Field(pattern=_HORA)
+    estancia_min: int
+    dias: list[int] = Field(max_length=7)
+    activo: bool = True
+
+
+class ZonaSala(_Entrada):
+    nombre: str = Field(max_length=60)
+    activo: bool = True
+
+
+class Mesa(_Entrada):
+    zona_id: int
+    nombre: str = Field(max_length=30)
+    plazas: int
+    juntas: list[int] = Field(default=[], max_length=30)
+    activo: bool = True
+
+
+class Menu(_Entrada):
+    nombre: str = Field(max_length=100)
+    precio_cent: int
+    platos: list[int] = Field(max_length=60)
+    activo: bool = True
+
+
+class BorrarDatos(_Entrada):
+    dias: int
 
 
 def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direccion: Callable,  # noqa: N803
@@ -676,3 +737,105 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direcci
     def ver_horas(s: Ses, conn: Conn, semana: str | None = None):
         manda(s, "turnos")
         return turnos.previsto_y_hecho(conn, semana or ahora()[:10], ahora())
+
+    # --- sala ---
+    @app.get("/api/sala/dia")
+    def ver_sala(s: Ses, conn: Conn, fecha: str | None = None):
+        modulo("sala")
+        sala.borrar_pasadas(conn, ahora())
+        return sala.dia(conn, fecha or ahora()[:10], ahora())
+
+    @app.get("/api/sala/proponer")
+    def proponer_mesa(s: Ses, conn: Conn, fecha: str, servicio_id: int, hora: str, personas: int,
+                      zona_id: int | None = None, reserva_id: int | None = None):
+        modulo("sala")
+        if not sala.HORA.fullmatch(hora) or not 1 <= personas <= 500:
+            raise DatoNoValido("Di la hora y cuántas personas son.")
+        return {"opciones": sala.proponer(conn, fecha, servicio_id, hora, personas, zona_id, reserva_id)}
+
+    @app.post("/api/sala/reservas", status_code=201)
+    def nueva_reserva(datos: Reserva, s: Ses, conn: Conn):
+        modulo("sala")
+        return sala.guardar(conn, s.persona_id, ahora(), datos.model_dump())
+
+    @app.put("/api/sala/reservas/{reserva_id}")
+    def cambiar_reserva(reserva_id: int, datos: Reserva, s: Ses, conn: Conn):
+        modulo("sala")
+        return sala.guardar(conn, s.persona_id, ahora(), datos.model_dump(), reserva_id)
+
+    @app.post("/api/sala/reservas/{reserva_id}/estado")
+    def mover_reserva(reserva_id: int, datos: EstadoReserva, s: Ses, conn: Conn):
+        modulo("sala")
+        sala.mover(conn, s.persona_id, ahora(), reserva_id, datos.estado)
+        return {"ok": True}
+
+    @app.post("/api/sala/reservas/{reserva_id}/avisada")
+    def reserva_avisada(reserva_id: int, s: Ses, conn: Conn):
+        modulo("sala")
+        sala.avisar(conn, s.persona_id, ahora(), reserva_id)
+        return {"ok": True}
+
+    @app.post("/api/sala/reservas/{reserva_id}/senal")
+    def senal_cobrada(reserva_id: int, s: Ses, conn: Conn):
+        modulo("sala")
+        sala.cobrar_senal(conn, s.persona_id, ahora(), reserva_id)
+        return {"ok": True}
+
+    @app.get("/api/sala/reservas/{reserva_id}/alergias")
+    def alergias_reserva(reserva_id: int, s: Ses, conn: Conn):
+        modulo("sala")
+        return sala.alergias_de(conn, reserva_id)
+
+    @app.get("/api/sala/local")
+    def ver_local(s: Ses, conn: Conn):
+        manda(s, "sala")
+        return sala.local(conn, todo=True) | {"menus": sala.menus(conn, todos=True), "platos": [
+            dict(f) for f in conn.execute("SELECT id, nombre, categoria FROM plato WHERE tipo = 'plato' AND activo = 1"
+                                          " ORDER BY nombre COLLATE NOCASE")]}
+
+    @app.post("/api/sala/servicios", status_code=201)
+    def nuevo_servicio_sala(datos: ServicioSala, s: Ses, conn: Conn):
+        manda(s, "sala")
+        return {"id": sala.guardar_servicio(conn, datos.model_dump())}
+
+    @app.put("/api/sala/servicios/{servicio_id}")
+    def cambiar_servicio_sala(servicio_id: int, datos: ServicioSala, s: Ses, conn: Conn):
+        manda(s, "sala")
+        return {"id": sala.guardar_servicio(conn, datos.model_dump(), servicio_id)}
+
+    @app.post("/api/sala/zonas", status_code=201)
+    def nueva_zona_sala(datos: ZonaSala, s: Ses, conn: Conn):
+        manda(s, "sala")
+        return {"id": sala.guardar_zona(conn, ahora(), datos.nombre)}
+
+    @app.put("/api/sala/zonas/{zona_id}")
+    def cambiar_zona_sala(zona_id: int, datos: ZonaSala, s: Ses, conn: Conn):
+        manda(s, "sala")
+        return {"id": sala.guardar_zona(conn, ahora(), datos.nombre, datos.activo, zona_id)}
+
+    @app.post("/api/sala/mesas", status_code=201)
+    def nueva_mesa(datos: Mesa, s: Ses, conn: Conn):
+        manda(s, "sala")
+        return {"id": sala.guardar_mesa(conn, ahora(), datos.model_dump())}
+
+    @app.put("/api/sala/mesas/{mesa_id}")
+    def cambiar_mesa(mesa_id: int, datos: Mesa, s: Ses, conn: Conn):
+        manda(s, "sala")
+        return {"id": sala.guardar_mesa(conn, ahora(), datos.model_dump(), mesa_id)}
+
+    @app.post("/api/sala/menus", status_code=201)
+    def nuevo_menu(datos: Menu, s: Ses, conn: Conn):
+        manda(s, "sala")
+        return {"id": sala.guardar_menu(conn, **datos.model_dump())}
+
+    @app.put("/api/sala/menus/{menu_id}")
+    def cambiar_menu(menu_id: int, datos: Menu, s: Ses, conn: Conn):
+        manda(s, "sala")
+        return {"id": sala.guardar_menu(conn, **datos.model_dump(), menu_id=menu_id)}
+
+    @app.put("/api/sala/ajustes")
+    def ajustes_sala(datos: BorrarDatos, s: Ses, conn: Conn):
+        modulo("sala")
+        direccion(s)
+        sala.poner_borrado(conn, datos.dias)
+        return {"ok": True}

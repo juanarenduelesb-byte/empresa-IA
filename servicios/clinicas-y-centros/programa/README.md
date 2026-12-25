@@ -43,6 +43,7 @@ Código del núcleo común de los ocho programas de la familia ([arquitectura](.
 | `centros/migraciones/0014_importar_exportar.sql` | Importaciones con lo que dio de alta cada una (para deshacerla) y registro de exportaciones (sin cambios ni borrado) |
 | `centros/importar.py` | Importar clientes, servicios, productos, bonos pendientes, citas futuras e historial de ventas desde CSV o Excel: columnas por su título, vista previa fila a fila, todo o nada y deshacer (C1; citas y ventas en D5) |
 | `centros/exportar.py` | Exportar todo el centro en un ZIP con hojas CSV, `centro.json`, tablas y archivos, sin los PIN (C1) |
+| `centros/exportar_negocio.py` | Las hojas de «Exportar todo» en Hostelería (ingredientes, platos, recetas, reservas y registro de jornada), Gestión y Facturas (facturas, gastos y proveedores) |
 | `centros/migraciones/0015_espera_y_plan_cobro.sql` | Lista de espera y enlace de cada línea del ticket con el tratamiento del plan dental que cobra (C2) |
 | `centros/espera.py` | Lista de espera: apuntar, a quién le cabe un hueco que se libera (por orden de llegada), avisar, dar la cita y quitar (C2, N6) |
 | `centros/cifrado.py` | Clave del centro (se crea al instalar, se imprime, se pide al restaurar) y cifrado AES-GCM de copias, fotos de las copias y la contraseña del correo (D0, D-042) |

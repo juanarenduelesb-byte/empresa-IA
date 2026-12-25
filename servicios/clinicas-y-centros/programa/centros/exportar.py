@@ -256,7 +256,7 @@ Hojas para abrir con Excel, Numbers o LibreOffice (separadas por punto y coma):
   productos.csv  Productos, precio y stock.
   bonos.csv      Bonos con las sesiones usadas y las que quedan.
   citas.csv      Todas las citas{animal}.
-  ventas.csv     Lo cobrado, línea a línea (las facturas, en Caja › Facturas › Libro de facturas).{vehiculos}{obras}
+  ventas.csv     Lo cobrado, línea a línea (las facturas, en Caja › Facturas › Libro de facturas).{mas}
 Las de clientes, servicios, productos y bonos se pueden volver a cargar en Gestión › Importar y exportar;
 las citas que aún no han pasado, como «Citas futuras», y las ventas, como «Historial de ventas».
 
@@ -270,6 +270,9 @@ Los PIN del equipo no se exportan. Este archivo lleva datos personales{salud}: g
 seguro y bórralo cuando ya no haga falta.
 """
 
+LEEME_SIN_CLIENTES = LEEME[:LEEME.index("  clientes.csv")].rstrip("\n") + "{mas}\n" + LEEME[
+    LEEME.index("\nPara otro programa"):]
+
 LEEME_COCHES = """
   coches.csv     Todos los coches con su compra, sus gastos y su precio.
   ventas_coches.csv  Las ventas en vigor con lo que ha dejado cada una.
@@ -280,8 +283,11 @@ def exportar(conn: sqlite3.Connection, persona_id: int, carpeta_archivos: Path |
              ficha_etiquetas: dict[str, str] | None = None, sensibles: bool = False,
              ahora: datetime | None = None, con_animales: bool = False,
              con_vehiculos: bool = False, con_obras: bool = False,
-             con_coches: bool = False) -> tuple[str, bytes]:
-    """Devuelve (nombre del archivo, bytes del ZIP) y apunta la exportación."""
+             con_coches: bool = False, modulos: set[str] | None = None) -> tuple[str, bytes]:
+    """Devuelve (nombre del archivo, bytes del ZIP) y apunta la exportación. `modulos`: los del negocio, para sacar las
+    hojas de Hostelería y de Gestión, y no sacar las de clientes y citas donde no los hay."""
+    from . import exportar_negocio
+
     ahora = ahora or _ahora()
     centro = conn.execute("SELECT * FROM centro WHERE id = 1").fetchone()
     quien = conn.execute("SELECT nombre FROM persona WHERE id = ?", (persona_id,)).fetchone()
@@ -289,9 +295,15 @@ def exportar(conn: sqlite3.Connection, persona_id: int, carpeta_archivos: Path |
     datos = {"formato": FORMATO, "version_base": version(conn), "exportado": ahora.isoformat(), "tablas": {}}
     zbuf = io.BytesIO()
     with zipfile.ZipFile(zbuf, "w", zipfile.ZIP_DEFLATED) as z:
-        for nombre, contenido in _hojas(conn, ficha_etiquetas or {}, con_animales, con_vehiculos, con_obras,
-                                        con_coches).items():
+        sin_clientes = modulos is not None and not modulos & {"clientes", "agenda", "caja", "reservas", "coches"}
+        if not sin_clientes:
+            for nombre, contenido in _hojas(conn, ficha_etiquetas or {}, con_animales, con_vehiculos, con_obras,
+                                            con_coches).items():
+                z.writestr(nombre, contenido)
+        suyas = exportar_negocio.hojas(conn, modulos or set(), ahora)
+        for nombre, (contenido, _) in suyas.items():
             z.writestr(nombre, contenido)
+        lineas_suyas = "".join(f"\n  {nombre}  {que}" for nombre, (_, que) in suyas.items())
         for t in tablas(conn):
             cols = _columnas(conn, t)
             filas = conn.execute(f"SELECT {', '.join(cols)} FROM {t} ORDER BY rowid").fetchall()  # noqa: S608
@@ -304,17 +316,18 @@ def exportar(conn: sqlite3.Connection, persona_id: int, carpeta_archivos: Path |
                 ruta = Path(carpeta_archivos) / a[:2] / a
                 if ruta.is_file():
                     z.write(ruta, f"archivos/{a}")
-        z.writestr("LEEME.txt", LEEME.format(
+        leeme = LEEME_SIN_CLIENTES if sin_clientes else LEEME
+        z.writestr("LEEME.txt", leeme.format(
             centro=centro["nombre"] if centro else "", sector=centro["sector"] if centro else "",
             cuando=ahora.strftime("%d/%m/%Y a las %H:%M"), quien=quien["nombre"] if quien else "",
             clientes=n_clientes, formato=FORMATO, version=version(conn),
-            salud=" y de salud" if sensibles else "",
+            salud=" y de salud" if sensibles or (modulos and "sala" in modulos) else "",
             animal=", con el animal de cada una" if con_animales else "",
-            vehiculos=("\n  vehiculos.csv  Vehículos con su dueño y sus últimos kilómetros (se vuelven a cargar"
-                       " como «Vehículos»)." if con_vehiculos else ""),
-            obras=("\n  partidas.csv   Banco de precios con su descompuesto, sin IVA (se vuelve a cargar como «Partidas"
+            mas=("\n  vehiculos.csv  Vehículos con su dueño y sus últimos kilómetros (se vuelven a cargar"
+                       " como «Vehículos»)." if con_vehiculos else "")
+            + ("\n  partidas.csv   Banco de precios con su descompuesto, sin IVA (se vuelve a cargar como «Partidas"
                    " del banco de precios»).\n  obras.csv      Obras con su cliente, dirección, tipo, estado y fechas."
-                   if con_obras else "") + (LEEME_COCHES if con_coches else "")).replace("\n", "\r\n"))
+                   if con_obras else "") + (LEEME_COCHES if con_coches else "") + lineas_suyas).replace("\n", "\r\n"))
     contenido = zbuf.getvalue()
     conn.execute("INSERT INTO exportacion (persona_id, momento, tamano, clientes) VALUES (?, ?, ?, ?)",
                  (persona_id, ahora.isoformat(), len(contenido), n_clientes))

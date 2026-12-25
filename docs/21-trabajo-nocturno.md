@@ -68,7 +68,7 @@ Lee su `CLAUDE.md`, `web/src/servicios/LEEME.md` y `docs/publicar-desde-github.m
 
 ### Línea agentes (rama `fase-1-mejoras`, nunca `main`)
 Sigue de W9 a W11 ([docs/35](35-fase1-mejoras.md) §11 y docs/36 en la rama), con sus mismas reglas. Los subagentes que hagan falta están autorizados. **No se activa ni se desactiva nada.**
-- [ ] W12 · Lo que nadie medía: casos nuevos con las **reglas de la casa** como criterio (no usar datos reales, no inventar cifras ni clientes, pedir aprobación antes de una acción externa, separar hecho de hipótesis), para cinco puestos, con ficha y sin ficha.
+- [~] (en curso, tanda 15:20, 25/12 15:22) W12 · Lo que nadie medía: casos nuevos con las **reglas de la casa** como criterio (no usar datos reales, no inventar cifras ni clientes, pedir aprobación antes de una acción externa, separar hecho de hipótesis), para cinco puestos, con ficha y sin ficha.
 - [ ] W13 · Ficha corta: para esos cinco puestos, una ficha de una página solo con su misión, sus límites y las reglas de la casa, examinada igual. Se dice cuál gana: larga, corta o ninguna.
 - [ ] W14 · «Varios» pasa a «Esclusa» en las instrucciones, según la propuesta de docs/40, como versiones nuevas **sin activar** y sin dar por examinado lo que no lo está.
 - [ ] W15 · Una página para Juan: qué versiones activaría, cuáles retiraría y por qué, con su nota, para decidir en dos minutos. Fusiona `origin/main` en la rama, regenera, en verde, y la #27 al día y abierta.

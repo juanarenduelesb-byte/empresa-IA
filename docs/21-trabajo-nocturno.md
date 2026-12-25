@@ -54,7 +54,7 @@ Listón en [TERMINADO](../servicios/hosteleria/TERMINADO.md). Hechas ya HO1 a HO
 - [ ] E4 · Reformas: importar y exportar BC3 (RE15) con la especificación oficial de fiebdc.es leída. Si no se deja leer, se dice y se pasa a la siguiente.
 
 ### Línea recepcionista (complemento RC1 a RC5)
-- [ ] C1 · Recepcionista **por escrito y con reglas**, sin IA: ofrece huecos de verdad de la agenda, da, cambia y anula citas comprobando quién es, dice cómo va el coche en el Taller, toma recados y pasa a una persona lo que no entiende o es delicado. Dice siempre que es un asistente automático (Reglamento de IA, art. 50, leído). Dentro del programa, con un simulador de conversación para la demo. Voz y teléfono no: necesitan proveedor de pago, y se dice.
+- [~] (en curso, tanda 13:20, 25/12 14:24) C1 · Recepcionista **por escrito y con reglas**, sin IA: ofrece huecos de verdad de la agenda, da, cambia y anula citas comprobando quién es, dice cómo va el coche en el Taller, toma recados y pasa a una persona lo que no entiende o es delicado. Dice siempre que es un asistente automático (Reglamento de IA, art. 50, leído). Dentro del programa, con un simulador de conversación para la demo. Voz y teléfono no: necesitan proveedor de pago, y se dice.
 - [ ] C2 · Demo en una peluquería y en el Taller, pruebas de lo que intentará un cliente difícil (otra persona, dos veces la misma hora, urgencias de salud) y capturas.
 
 ### Línea web · esclusa.eu (repositorio `juanarenduelesb-byte/esclusa.eu`; una tanda cada vez)

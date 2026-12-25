@@ -85,6 +85,9 @@ def abrir(ruta: str | Path = ":memory:", hilos: bool = False) -> sqlite3.Connect
     conn.execute("PRAGMA foreign_keys = ON")
     # Sin esto, `INSERT OR REPLACE` borra la fila vieja sin pasar por los avisos «no se borra» (repaso del 24/12/2026).
     conn.execute("PRAGMA recursive_triggers = ON")
+    # Lo borrado se machaca de verdad: si no, una alergia o un teléfono «borrados» seguían dentro del archivo, y de sus
+    # copias, hasta que otra cosa ocupara su sitio.
+    conn.execute("PRAGMA secure_delete = ON")
     if str(ruta) != ":memory:":
         conn.execute("PRAGMA journal_mode = WAL")
     migrar(conn)

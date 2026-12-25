@@ -24,8 +24,10 @@ En un centro de verdad se pone igual, sin `--demo`, y se queda puesto. Sin eso, 
 | «Corte de pelo el jueves por la tarde» | Tres horas libres de la agenda de verdad; pregunta solo lo que falte y confirma antes de dar la cita |
 | «Quiero cambiar la del viernes al lunes a las 5» | Comprueba quién es, dice qué cita es y la mueve si lo confirma |
 | «¿Cómo va mi coche?» (Taller) | En qué punto está y para cuándo; nunca un importe ni una avería |
-| «¿Cuánto cuesta el tinte?», «¿a qué hora abrís?» | El precio y el horario del programa |
-| Una queja, dinero, un síntoma, un coche que no frena | Lo pasa a una persona, con su recado |
+| «¿Cuánto cuesta el tinte?», «¿a qué hora abrís?» | El precio, el horario, cuánto dura y hasta cuándo se puede anular, según el programa |
+| «¿Se paga con tarjeta?», «¿trabajáis con mi seguro?», «¿hay lista de espera?» | Que de eso no tiene el dato, y ofrece pasárselo al equipo |
+| «Quiero dejar la terapia», «no me mandéis más mensajes», «quiero mi historial» | Lo pasa a una persona |
+| Una queja, dinero, un síntoma, un coche que no frena o con un testigo encendido | Lo pasa a una persona, con su recado |
 | Una urgencia o alguien que se quiere hacer daño | El 112, el 024 o el 016 antes que nada, y recado urgente |
 
 **Cómo sabe quién es:** por el teléfono desde el que escribe, si es de una sola ficha. Si no, pide nombre y apellido, el teléfono de la ficha y el día de la cita (en el Taller, la matrícula y el número del resguardo), y con eso solo enseña esa cita o ese coche. Al segundo fallo pasa a una persona, y con cuatro en un día desde el mismo teléfono ya no comprueba nada más, aunque se abra otra conversación. Lo mismo con cuatro fallos en un día buscando la misma ficha o la misma matrícula, aunque se cambie de teléfono; al cliente que escribe desde el suyo no le afecta. La respuesta es la misma exista o no la ficha.

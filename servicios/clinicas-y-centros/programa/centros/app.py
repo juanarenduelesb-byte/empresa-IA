@@ -107,6 +107,7 @@ from . import (
     videollamada,
 )
 from . import gestion as gestion_mod
+from . import sala as sala_mesas
 from .errores import CajaCerrada, Conflicto, DatoNoValido, ErrorCentro, NoEncontrado, Solape
 from .seguridad import comprobar_pin
 
@@ -1719,6 +1720,22 @@ def programar_avisos(app: FastAPI, cada_segundos: int = 1800) -> threading.Threa
     return hilo
 
 
+def borrar_lo_caducado(app: FastAPI, ahora: datetime | None = None) -> dict:
+    """Borra lo que la pantalla dice que «se borra solo»: los datos de las reservas de mesa y las conversaciones del
+    recepcionista. Hasta el repaso del 25/12/2026 solo pasaba al abrir su pantalla: en un local que dejaba de usarla,
+    las alergias y los teléfonos se quedaban. Va antes de la copia de la noche, para que tampoco salgan en ella."""
+    estado = app.state.centros
+    ahora = ahora or datetime.now()
+    with estado.candado:
+        conn = estado.conn
+        if conn.execute("SELECT 1 FROM centro").fetchone() is None:
+            return {"reservas": 0, "conversaciones": 0}
+        return {
+            "reservas": sala_mesas.borrar_pasadas(conn, ahora.isoformat(timespec="seconds")),
+            "conversaciones": recepcionista.borrar_viejas(conn, ahora) if recepcionista.puesto(conn) else 0,
+        }
+
+
 def copia_si_toca(app: FastAPI, ahora: datetime | None = None) -> dict | None:
     """Hace la copia de la noche si toca (ver `copias.toca_copia_nocturna`). Devuelve la copia o None."""
     estado = app.state.centros
@@ -1734,10 +1751,14 @@ def copia_si_toca(app: FastAPI, ahora: datetime | None = None) -> dict | None:
 
 
 def programar_copias(app: FastAPI, cada_segundos: int = 1800) -> threading.Thread:
-    """Hilo del servidor que mira cada media hora si toca la copia de la noche."""
+    """Hilo del servidor que cada media hora borra lo caducado y mira si toca la copia de la noche."""
 
     def bucle() -> None:
         while True:
+            try:
+                borrar_lo_caducado(app)
+            except Exception as e:  # noqa: BLE001  (se reintenta en la siguiente vuelta)
+                print(f"No se ha podido borrar lo caducado: {e}")
             try:
                 copia_si_toca(app)
             except Exception as e:  # noqa: BLE001  (se reintenta en la siguiente vuelta; «Hoy» avisa si no hay copias)
@@ -5563,7 +5584,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                                               con_animales=bool(perfil and "animales" in perfil.modulos),
                                               con_vehiculos=bool(perfil and "vehiculos" in perfil.modulos),
                                               con_obras=bool(perfil and "obras" in perfil.modulos),
-                                              con_coches=bool(perfil and "coches" in perfil.modulos))
+                                              con_coches=bool(perfil and "coches" in perfil.modulos),
+                                              modulos=set(perfil.modulos) if perfil else None)
         return Response(contenido, media_type="application/zip", headers={
             "Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store"})
 

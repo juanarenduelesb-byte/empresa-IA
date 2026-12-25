@@ -5,8 +5,10 @@ y que los datos de quien reserva se borren cuando toca.
 """
 
 import re
+from datetime import datetime
 
 import pytest
+from centros import app as app_mod
 from centros import carta, cocina, perfiles, sala
 from centros.errores import Conflicto, DatoNoValido, NoEncontrado
 from test_hosteleria import AHORA, bar, ing, plato, web  # noqa: F401 (los dos centros de prueba)
@@ -361,3 +363,13 @@ def test_quien_se_sienta_antes_de_su_hora_ya_ocupa_la_mesa(local):
     assert local["a"] not in libres
     with pytest.raises(Conflicto):
         sala.guardar(conn, 3, f"{hoy}T13:15:00", {**datos, "hora": "13:15", "sentar": True})
+
+
+def test_los_datos_se_borran_aunque_nadie_abra_las_reservas(local):
+    """Repaso del 25/12: la pantalla dice «se borran solos» y solo pasaba al abrirla."""
+    conn = local["conn"]
+    i = reserva(conn, nota="Cumpleaños", alergias=[7], mesas=[local["a"]])["id"]
+    app = app_mod.crear_app(conn)
+    assert app_mod.borrar_lo_caducado(app, datetime(2027, 2, 18, 10))["reservas"] == 0
+    assert app_mod.borrar_lo_caducado(app, datetime(2027, 2, 19, 0, 1))["reservas"] == 1
+    assert una(conn, i)["nombre"] is None

@@ -97,6 +97,10 @@ _COCHE_PELIGRO = re.compile(
     r"|\btirad[oa] (en|con)|\bcarretera\b|\bautopista|\bautovia|\bse ha parado|\bdireccion (dura|bloqueada)"
     r"|\bpuedo seguir$|\bvolante (\w+ ){0,3}(va|vibra|tiembla|duro|bloque\w+)\b"
     r"|\bpuedo (seguir )?(conducir|circular)|\bes peligroso|\bes seguro (conducir|circular)"
+    r"|\b(testigo|chivato)\b (\w+ ){0,4}(frenos?|aceite|motor|temperatura|roj[oa]|airbag|direccion)\b"
+    r"|\b(encend|parpade|sal|salt)\w+ (\w+ ){0,2}(luz|piloto) (\w+ ){0,3}(frenos?|aceite|motor|temperatura|roj[oa]"
+    r"|airbag)\b|\b(re|sobre)?cal(ient|ent)\w+ (mucho )?(el |mi )?(motor|coche)|\b(coche|motor) se (re|sobre)?calient"
+    r"|\bpierd\w+ (\w+ ){0,2}(aceite|liquido|gasolina|gasoil|combustible|agua)|\bpedal (\w+ ){0,4}(hund|fondo|blando)"
 )
 _QUEJA = re.compile(
     r"\bqueja|\bquejar|\breclam|\bdenunci|\babogad|\bjuzgado|\bconsumo\b|\bestafa|\btimo\b|\bverguenza|\bindignad"
@@ -144,12 +148,35 @@ def de_salud(t: str) -> bool:
     return bool(_SALUD.search(t))
 
 
+_CONSEJO = re.compile(
+    r"(?<!\bno )\b(puedo|puede|debo|tengo que|hay que) (ya )?(comer|beber|fumar|ducharme|banarme"
+    r"|hacer (deporte|ejercicio)|entrenar|correr(?! (la|mi) )|tomar el sol|conducir|ir en ayunas)\b"
+)
+
+
+def pide_consejo(t: str) -> bool:
+    """«¿Puedo comer después del empaste?»: no nombra un síntoma, pero lo contesta quien le atiende."""
+    return bool(_CONSEJO.search(t))
+
+
 def pregunta_de_salud(t: str) -> bool:
     return bool(_SALUD.search(t) and _PREGUNTA_SALUD.search(t))
 
 
 def coche_en_peligro(t: str) -> bool:
     return bool(_COCHE_PELIGRO.search(t))
+
+
+_MAL_RESULTADO = re.compile(
+    r"(?<!\bse )\bme (habeis|han|has|ha) (\w+ ){0,2}(dejado|hecho|puesto|cortado|tratado)\b"
+    r".*\b(fatal|mal|horrible|horroroso|peor|trasquil\w+|rot[oa]|destroz\w+)\b"
+    r"|(?<!\bse )\bme (habeis|han|has|ha) (roto|estropeado|manchado|destrozado|rayado)\b"
+)
+
+
+def mal_resultado(t: str) -> bool:
+    """«Me habéis dejado el pelo fatal». Donde se trata la salud puede ser una complicación, no solo una queja."""
+    return bool(_MAL_RESULTADO.search(t))
 
 
 def es_queja(t: str) -> bool:
@@ -165,12 +192,61 @@ _AJENA = re.compile(
 )
 _TARDE = re.compile(
     r"\blleg\w+ (\w+ ){0,4}tarde\b|\bme retraso|\b(voy|vamos) (con|a llegar con) retraso|\bllego en \d+"
+    r"|\bno llego( a tiempo)?$"
 )
-_VARIOS = re.compile(r"\b(para|somos) (los |las )?(dos|tres|cuatro|2|3|4)( personas| amig\w+)?\b(?! y | de |:)")
+_VARIOS = re.compile(
+    r"\bpara mi (\w+ )?y (para )?(mi|yo)\b"
+    r"|\b(para|somos) (los |las )?(dos|tres|cuatro|2|3|4)( personas| amig\w+)?\b(?! y | de |:)"
+)
 _PRESUPUESTO = re.compile(
     r"\b(acept|rechaz)\w* (\w+ ){0,2}presupuesto|\bpresupuesto\b.*\b(acept|rechaz|de acuerdo|si|no)\b"
     r"|\bno quiero que (lo |me lo )?(repar|arregl|toqu)|\badelante con (el|la) (arreglo|reparacion)"
 )
+
+
+_SUS_DATOS = re.compile(
+    r"\bque (datos|informacion) (\w+ ){0,2}(de mi|mio|mia|guard)"
+    r"|\b(mi|copia del?) (historial|historia( clinica)?|expediente)\b"
+    r"|\bno (quiero|me|vuelvas|volvais) (\w+ ){0,4}(mensajes|whatsapps?|correos|publicidad|promociones|sms)\b"
+    r"|\bno me (escribais|mandeis|envieis) (nada )?mas\b"
+)
+_DEJARLO_TODO = re.compile(
+    r"\b(dejar|abandonar|parar|dejo) (con )?(la |el |mi |las |los )(\w+ de )?"
+    r"(terapia|tratamiento|sesiones|consultas?|clases|rehabilitacion)\b(?! (para|al?|del?|hasta) )"
+    r"|\bno (quiero|voy a|pienso) (\w+ )?(seguir (viniendo|yendo|con (la|el|las))|volver( mas)?$|venir mas|ir mas)"
+    r"|\bdarme de baja"
+)
+
+
+def de_sus_datos(t: str) -> bool:
+    """Pide ver sus datos o que no le escriban más: es un derecho suyo y lo atiende una persona."""
+    return bool(_SUS_DATOS.search(t))
+
+
+def lo_deja(t: str) -> bool:
+    """«Quiero dejar la terapia»: ni se le ofrece una cita ni se le dice que no tiene ninguna."""
+    return bool(_DEJARLO_TODO.search(t)) and not _CITA_CLARA.search(t)
+
+
+# Lo que se pregunta a diario y el programa no tiene apuntado. Se dice que no se sabe; no se contesta otra cosa.
+_SIN_DATO = re.compile(
+    r"\b(con|en) (tarjeta|efectivo|metalico)|\bbizum|\btransferencia|\bfinanci|\b(a|en) plazos\b|\btarjetas? regalo"
+    r"|\bbonos?\b|\b(mi|el|un|algun|con|de|por) seguros?\b|\bseguros? (medico|privado|dental|de salud|del? coche)"
+    r"|\bmutua|\baseguradora|\b(trabaj|colabor)(ais|an) con (?!cita)|\bacept(ais|an)\b|\baparca|\bparking|\bwifi"
+    r"|\bascensor|\bsilla de ruedas|\baccesible|\blista de espera|\bjustificante|\bgarantia|\bsustitucion"
+    r"|\bpresupuestos?\b|\bvend(eis|en)\b|\bsin (pedir )?cita\b|\batend(eis|en) (a|en) |\bhablais (?!de)"
+    r"|\bcambiar de (psicolog|terapeuta|fisio|dentista|medic|doctor|peluquer|entrenador|veterinari|nutricionista"
+    r"|profesional)"
+    r"|\bme (he )?(dejado|deje|olvidado|olvide) (el|la|los|las|un|una|unos|unas|mi|mis) (?!cita|hora)"
+)
+_CITA_CLARA = re.compile(
+    r"\b(una|pedir|quiero|queria|reservar|coger|dame|necesito) (una |la |otra )?(cita|hora|hueco|sesion)\b"
+)
+
+
+def sin_dato(t: str) -> bool:
+    """Pregunta algo que el programa no sabe. «Quiero cita, tengo un bono» es pedir cita, no preguntar por el bono."""
+    return bool(_SIN_DATO.search(t)) and not _CITA_CLARA.search(t)
 
 
 def de_otra_persona(t: str) -> bool:
@@ -205,7 +281,8 @@ _INTENCIONES = (
             r"\b(hablar|habla|comunicar|pasame|ponme|quiero|prefiero|pasar)\w* (\w+ ){0,3}"
             r"(persona|alguien|humano|encargad[oa]|responsable|jefe|recepcionista|recepcion)\b"
             r"|\bque me llam|\bllamadme|\bllamame|\bme podeis llamar|\bpersona de verdad|^persona$"
-            r"|\bme llame alguien"
+            r"|\bme llame alguien|\b(hablar|contactar|escribir|comunicarme) (con|a) (mi|la|el) "
+            r"(psicolog|terapeuta|doctor|medic|dentista|fisio|peluquer|esteticista|mecanic|veterinari|nutricionista|entrenador)"
         ),
     ),
     (
@@ -213,6 +290,13 @@ _INTENCIONES = (
         re.compile(
             r"\brecado|\bdejar (un )?(mensaje|aviso|nota)|\bdecidle|\bdile a\b|\bavisad a\b"
             r"|\bdecirle a\b|\bfactura"
+        ),
+    ),
+    (
+        "margen",
+        re.compile(
+            r"\bantelacion\b.*\b(cancel|anul|cambi)|\b(cancel|anul|cambi)\w*\b.*\bantelacion"
+            r"|\bhasta cuando (\w+ ){0,3}(cancel|anul|cambi)"
         ),
     ),
     (
@@ -227,7 +311,7 @@ _INTENCIONES = (
         "anular",
         re.compile(
             r"\banul|\bcancel|\bborrar? (mi |la )?cita|\bquita(r|me|d|dme)? (mi |la )?cita|\bdesapunta"
-            r"|\bya no (la )?(necesito|quiero)"
+            r"|\bya no (la )?(necesito|quiero)|\bno me hace falta (la|mi) cita"
         ),
     ),
     (
@@ -257,8 +341,10 @@ _INTENCIONES = (
         "precio",
         re.compile(
             r"\bcuanto (\w+ ){0,3}(cuesta|costar|costaria|vale|es|cobra|sale|seria)|\bprecio|\btarifa|\bque vale"
+            r"|\bes gratis|\bgratuit"
         ),
     ),
+    ("dura", re.compile(r"\bcuanto (tiempo )?(\w+ ){0,2}(dura|duran|tarda|tardais|tardan)\b")),
     (
         "pedir",
         re.compile(
@@ -294,6 +380,8 @@ def intencion(t: str, taller: bool = False) -> str | None:
         return "pedir"
     if taller and _COMO_VA.search(t) and (_COCHE.search(t) or not re.search(r"\bcita", t)):
         return "coche"
+    if taller and re.search(r"\bno (me |le )?arranca|\bhace (un )?ruido|\bme da un tiron|\bse me cala", t):
+        return "pedir"
     for nombre, patron in _INTENCIONES:
         if patron.search(t):
             return nombre

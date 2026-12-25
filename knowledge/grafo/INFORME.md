@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 
 ## Resumen
 
-- 7339 nodos: seccion 6395, documento 526, fuente 162, decision 66, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11812 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 450 AMBIGUAS (para revisar).
+- 7340 nodos: seccion 6396, documento 526, fuente 162, decision 66, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 11815 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 450 AMBIGUAS (para revisar).
 - 13 comunidades de temas.
 
 ## Nodos centrales
@@ -68,7 +68,7 @@ Cohesión 0.13 · 111 nodos: Trabajo nocturno de Claude; Programa de Clínicas y
 
 ### 2 · claude/habilidades · Legal y privacidad y CEO digital
 
-Cohesión 0.06 · 100 nodos: Legal y privacidad; CEO digital; Habilidades de los agentes; Jefe comercial; Responsable de cumplimiento normativo; Éxito de cliente; Propuestas; Especialista legal y privacidad (y 92 más)
+Cohesión 0.06 · 100 nodos: Legal y privacidad; CEO digital; Habilidades de los agentes; Responsable de cumplimiento normativo; Jefe comercial; Éxito de cliente; Propuestas; Especialista legal y privacidad (y 92 más)
 
 ### 3 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
 

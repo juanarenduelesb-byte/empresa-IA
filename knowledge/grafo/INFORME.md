@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 
 ## Resumen
 
-- 7330 nodos: seccion 6386, documento 526, fuente 162, decision 66, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11813 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 450 AMBIGUAS (para revisar).
+- 7331 nodos: seccion 6387, documento 526, fuente 162, decision 66, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 11812 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 450 AMBIGUAS (para revisar).
 - 15 comunidades de temas.
 
 ## Nodos centrales

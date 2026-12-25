@@ -545,7 +545,8 @@ class _Charla:
 
     def no_entiende(self, texto: str, antes: list[dict]) -> None:
         largo = len(lengua.plano(texto).split()) > 2
-        if self.psicologia and largo and self.paso == "inicio":  # aquí no se hace repetir a nadie lo que ha contado
+        if self.psicologia and largo and self.paso == "inicio" and not lengua.del_centro(lengua.plano(texto)):
+            # Aquí no se hace repetir a nadie lo que ha contado.
             return self.a_persona(
                 "no_entiende", texto, "No te he entendido bien y prefiero que lo lea una persona.", AHORA_NO
             )
@@ -583,7 +584,8 @@ class _Charla:
         c = lengua.cuando(t, self.hoy)
         if que is None and c.algo and not c.mal:
             que = "pedir"
-        if que is None and (not t or lengua.si_o_no(t) is not None):  # «ok», «sí», un emoji: no hay nada que entender
+        # «ok», «sí», un emoji: no hay nada que entender. Pero «no como nada desde ayer» no es un «no».
+        if que is None and (not t or (len(t.split()) <= 4 and lengua.si_o_no(t) is not None)):
             que = "hola"
         if que is None:
             return False

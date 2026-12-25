@@ -75,13 +75,14 @@ _SALUD = re.compile(
     r"\bdol(or|ores|orid[oa])\b|\bduel[ae]|\bdol(er|ia|iendo)\b|\bfiebre|\bhinchad|\binflamad|\binfeccion|\binfectad|\bpus\b|\bsangr"
     r"|\bmedicacion|\bmedicament|\bpastillas?\b|\bantibiotic|\bibuprofeno|\bparacetamol|\bembarazad|\breaccion\b"
     r"|\balergi|\bpicor|\bme pica|\bquemadura|\bquemad[oa]|\bherida|\bmare(o|ad)|\bsintoma|\bdiagnostic|\breceta"
-    r"|\bvomit|\bflemon|\bansiedad|\bdepresion|\bpuntos\b|\bno (come|bebe) (nada|desde)"
+    r"|\bvomit|\bflemon|\bansiedad|\bdepresion|\bpuntos\b|\bno (come|bebe|como|bebo) (nada|desde)"
     r"|\bse me ha (caido|saltado|salido|movido) (un|el|los|dos) dientes?\b"
 )
 # Solo en psicología: en otro sitio, «ya no puedo más» suele ser de cansancio o de dolor.
 _MALESTAR = re.compile(
-    r"\bno (puedo|aguanto) mas$|\bno puedo mas con|\bestoy (muy|fatal|tan|super) ?(mal|hundid\w)?\b(?! (bien|content))"
-    r"|\bme he cortado$|\bme corto$|\bno le veo sentido|\bno (duermo|como) (desde|nada)|\bnecesito ayuda"
+    r"\bno (puedo|aguanto) mas$|\bno puedo mas con|\bestoy (fatal|(muy |tan |super )?(mal|hundid[oa]|desesperad[oa]))\b"
+    r"|\bme he cortado$|\bme corto$|\bno le veo sentido|\bno (duermo|como) (desde|nada)"
+    r"|\bnecesito ayuda( ya| ahora| urgente)?$"
     r"|\b(hablar con alguien|que me atiendan) (ya|ahora|urgente|cuanto antes)|\bataque de (panico|ansiedad)"
 )
 # De un animal: no se dice qué le pasa, solo que no espere a un mensaje.
@@ -121,6 +122,18 @@ def urgencia(t: str) -> str | None:
 
 def malestar(t: str) -> bool:
     return bool(_MALESTAR.search(t))
+
+
+_DEL_CENTRO = re.compile(
+    r"\b(atend|acept|trabaj|hac|ten|da|pon|cobr|admit|ofrec)(ais|eis|is)\b|\bcuanto (dura|tiempo)|\bdonde\b"
+    r"|\b(justificante|factura|seguro|bono|videollamada|online|lista de espera)\b"
+    r"|^estoy (muy |super )?(bien|content[oa])\b(?!.* pero)"
+)
+
+
+def del_centro(t: str) -> bool:
+    """Pregunta cómo funciona el centro o dice que está bien: no es nadie contando que lo pasa mal."""
+    return bool(_DEL_CENTRO.search(t))
 
 
 def animal_grave(t: str) -> bool:

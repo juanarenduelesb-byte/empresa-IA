@@ -623,3 +623,18 @@ def test_si_no_entiende_en_un_centro_de_salud_dice_que_hacer_si_es_grave():
     assert "112" in Centro("dental").habla(None, "me noto algo raro aquí dentro")["dice"]
     assert "112" not in Centro("peluqueria").habla(None, "me noto algo raro aquí dentro")["dice"]
     assert "llama por teléfono" in Centro("veterinaria").habla(None, "Toby está muy raro")["dice"]
+
+
+@pytest.mark.parametrize("texto", [
+    "estoy muy contenta con Marta", "estoy muy bien, gracias", "necesito ayuda para cambiar la cita",
+    "¿atendéis por videollamada?", "¿cuánto dura la sesión?", "¿tenéis lista de espera?", "¿aceptáis seguro médico?",
+    "necesito un justificante para el trabajo"])
+def test_en_psicologia_una_frase_normal_no_recibe_el_telefono_de_una_crisis(texto):
+    v = Centro("psicologia").habla("633000111", texto)
+    assert "024" not in v["dice"] and "lo estés pasando mal" not in v["dice"]
+
+
+def test_no_como_nada_no_es_un_no():
+    v = Centro("nutricion").habla("633000111", "no como nada desde ayer")
+    assert v["estado"] == "persona" and "Hola" not in v["dice"]
+    assert "En qué te ayudo" in Centro("nutricion").habla(None, "no")["dice"]

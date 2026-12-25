@@ -24,6 +24,7 @@ from .errores import Conflicto, DatoNoValido, NoEncontrado
 
 HORA_VENTAS = "16:00:00"
 MAX_DIAS = 400
+MAX_UNIDADES_D = 10_000_000  # lo que admite la base de datos: un millón de raciones de un plato en un día
 CAMPOS = [
     {"clave": "plato", "etiqueta": "Plato", "obligatorio": True,
      "titulos": ("plato", "articulo", "producto", "nombre", "descripcion", "concepto", "item")},
@@ -99,18 +100,23 @@ def _lee(conn: sqlite3.Connection, ahora: str, datos: dict) -> dict:
                 raise DatoNoValido("falta el día")
             if dia > ahora[:10]:
                 raise DatoNoValido("ese día todavía no ha llegado")
+            if abs(u) > MAX_UNIDADES_D:
+                raise DatoNoValido("son demasiadas unidades: mira si esa columna es la de las unidades")
             euros = _importe(c.get("importe", "")) if con_importe else None
         except DatoNoValido as e:
             errores.append({"fila": n, "texto": f"{c['plato']}: {e}"})
             continue
-        s = sumas.setdefault((dia, clave), [c["plato"], 0, None])
+        s = sumas.setdefault((dia, clave), [c["plato"], 0, 0 if con_importe else None])
         s[1] += u
-        if euros is not None:
-            s[2] = (s[2] or 0) + euros
+        # Si una fila no dice lo cobrado, la suma quedaría corta y el coste parecería más alto: mejor sin importe.
+        s[2] = None if s[2] is None or (euros is None and u) else s[2] + (euros or 0)
     for (dia, _clave), s in sumas.items():
         if s[1] < 0:
             errores.append({"fila": None, "texto": f"{s[0]}, el {date.fromisoformat(dia):%d/%m/%Y}: hay más"
                                                    " devoluciones que ventas"})
+        elif s[1] > MAX_UNIDADES_D:
+            errores.append({"fila": None, "texto": f"{s[0]}, el {date.fromisoformat(dia):%d/%m/%Y}: son demasiadas"
+                                                   " unidades"})
     dias = sorted({d for d, _ in sumas})
     if len(dias) > MAX_DIAS:
         raise DatoNoValido("El archivo trae más de un año: pártelo.")
@@ -262,6 +268,8 @@ def periodos(conn: sqlite3.Connection, maximo: int = 8) -> list[dict]:
     con_ventas = {f[0] for f in conn.execute(
         "SELECT DISTINCT v.fecha FROM venta_dia v LEFT JOIN venta_archivo_deshecho d ON d.archivo_id = v.archivo_id"
         " WHERE d.archivo_id IS NULL")}
+    anuladas = {f[0] for f in conn.execute("SELECT merma_id FROM merma_anulada")}
+    libro = carta.Libro(conn)
     salida = []
     for rid in sorted(por_recuento, reverse=True)[:maximo]:
         lineas, sumas, sin_precio = [], {"salio": Fraction(0), "receta": Fraction(0), "tirado": Fraction(0)}, []
@@ -269,7 +277,8 @@ def periodos(conn: sqlite3.Connection, maximo: int = 8) -> list[dict]:
         hasta = max(m["momento"] for _i, _a, m, _s in por_recuento[rid])
         for ing, a, m, suyos in por_recuento[rid]:
             entro = sum(x["cantidad_d"] for x in suyos if x["tipo"] == "recepcion" and a["id"] < x["id"] < m["id"])
-            tirado = -sum(x["cantidad_d"] for x in suyos if x["tipo"] == "merma" and a["id"] < x["id"] < m["id"])
+            tirado = -sum(x["cantidad_d"] for x in suyos if x["tipo"] == "merma" and a["id"] < x["id"] < m["id"]
+                          and x["merma_id"] not in anuladas)
             receta = -sum(x["cantidad_d"] for x in suyos if x["tipo"] == "venta" and a["momento"] < x["momento"]
                           <= m["momento"])
             salio = a["contado_d"] + entro - m["contado_d"]
@@ -294,16 +303,32 @@ def periodos(conn: sqlite3.Connection, maximo: int = 8) -> list[dict]:
             " venta_archivo_deshecho d ON d.archivo_id = v.archivo_id WHERE d.archivo_id IS NULL AND"
             " v.plato_id IS NOT NULL AND v.fecha IN"
             " (SELECT value FROM json_each(?))", (json.dumps(dias),)).fetchone()
+        # Lo que se ha vendido tiene que estar contado al principio y al final, y con precio. Si solo se cuenta la
+        # carne, o cada cosa desde un día distinto, dividir entre todas las ventas daría una cocina baratísima.
+        comparados = {ing for ing, a, _m, _s in por_recuento[rid] if a["momento"] == desde}
+        gastado: dict[int, int] = {}
+        for ing, suyos in ms.items():
+            for x in suyos:
+                if x["tipo"] == "venta" and desde < x["momento"] <= hasta:
+                    gastado[ing] = gastado.get(ing, 0) - x["cantidad_d"]
+        sin_comparar = sorted(nombres[i][0] for i in {k for k, v in gastado.items() if v} - comparados)
+        sin_receta = sorted({libro.platos[f[0]]["nombre"] for f in conn.execute(
+            "SELECT DISTINCT v.plato_id FROM venta_dia v LEFT JOIN venta_archivo_deshecho d ON d.archivo_id ="
+            " v.archivo_id WHERE d.archivo_id IS NULL AND v.plato_id IS NOT NULL AND v.unidades_d > 0 AND v.fecha IN"
+            " (SELECT value FROM json_each(?))", (json.dumps(dias),)) if not libro.lineas.get(f[0])})
+        distintos = any(a["momento"] != desde for _i, a, _m, _s in por_recuento[rid])
+        entero = not faltan and not sin_comparar and not sin_precio and not distintos
         completo = importe[0] and not importe[1] and iva is not None
         ventas = Fraction(importe[0] * 10000, 10000 + iva) if completo else None
         r = {"recuento_id": rid, "desde": desde, "hasta": hasta, "dias": len(dias), "dias_sin_ventas": faltan,
-             "sin_precio": sin_precio, "hay_ventas": len(faltan) < len(dias),
+             "sin_precio": sin_precio, "sin_comparar": sin_comparar, "sin_receta": sin_receta,
+             "distintos": distintos, "hay_ventas": len(faltan) < len(dias),
              **{f"{k}_cent": round(v) for k, v in sumas.items()},
              "resto_cent": round(sumas["salio"] - sumas["receta"] - sumas["tirado"]),
              "ventas_cent": round(ventas) if ventas else None,
-             # Con un día sin traer, el porcentaje saldría peor de lo que es: mejor ninguno.
-             "real_bp": round(sumas["salio"] / ventas * 10000) if ventas and not faltan else None,
-             "receta_bp": round(sumas["receta"] / ventas * 10000) if ventas and not faltan else None,
+             # Con un día sin traer o algo sin contar, el porcentaje no sería el de verdad: mejor ninguno.
+             "real_bp": round(sumas["salio"] / ventas * 10000) if ventas and entero else None,
+             "receta_bp": round(sumas["receta"] / ventas * 10000) if ventas and entero and not sin_receta else None,
              "lineas": sorted(lineas, key=lambda x: -abs(x["resto_cent"]))}
         salida.append(r)
     return salida

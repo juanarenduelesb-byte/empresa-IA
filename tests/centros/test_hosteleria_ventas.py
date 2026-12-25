@@ -169,6 +169,66 @@ def test_el_coste_es_el_del_dia_del_recuento(local):
     assert ventas_tpv.periodos(conn)[0]["salio_cent"] == 100
 
 
+def test_sin_contarlo_todo_no_hay_porcentaje(local):
+    """Repaso R del 25/12: contando solo la patata, el coste de un plato que lleva también huevo salía a la mitad."""
+    conn = local["conn"]
+    huevo = ing(conn, "Huevo", [], (1000, 300))
+    plato(conn, "Huevos rotos", [{"ingrediente_id": local["patata"], "cantidad_d": 1000, "merma_bp": 0},
+                                 {"ingrediente_id": huevo, "cantidad_d": 1000, "merma_bp": 0}])
+    dos = "Fecha;Artículo;Uds;Importe\n08/02/2027;Huevos rotos;10;110,00\n"
+    cuenta(local, 100000, "2027-02-08T09:00:00")
+    cuenta(local, 80000, "2027-02-09T09:00:00")
+    trae(local, dos, nombres={})
+    p = ventas_tpv.periodos(conn)[0]
+    assert p["sin_comparar"] == ["Huevo"] and p["real_bp"] is None and p["receta_bp"] is None
+    assert p["salio_cent"] == 200  # los euros sí: de lo que se ha contado
+
+
+def test_cada_cosa_contada_desde_un_dia_distinto_no_da_porcentaje(local):
+    conn = local["conn"]
+    sal = ing(conn, "Sal", [], (1000, 50))
+    cuenta(local, 100000, "2027-02-07T09:00:00")
+    almacen.contar(conn, 3, "2027-02-08T09:00:00", [{"ingrediente_id": sal, "contado_d": 10000}])
+    almacen.contar(conn, 3, "2027-02-10T09:00:00", [{"ingrediente_id": sal, "contado_d": 9000},
+                                                    {"ingrediente_id": local["patata"], "contado_d": 50000}])
+    trae(local, CSV + "07/02/2027;Tortilla;1;11,00\n")
+    p = ventas_tpv.periodos(conn)[0]
+    assert not p["dias_sin_ventas"] and p["distintos"] and p["real_bp"] is None
+
+
+def test_un_plato_sin_receta_no_abarata_lo_que_dicen_las_recetas(local):
+    conn = local["conn"]
+    carta.guardar_plato(conn, 2, AHORA, {"tipo": "plato", "nombre": "Flan", "rinde_d": 10, "lineas": []})
+    cuenta(local, 100000, "2027-02-08T09:00:00")
+    cuenta(local, 50000, "2027-02-10T09:00:00")
+    trae(local, CSV + "09/02/2027;Flan;5;25,00\n")
+    p = ventas_tpv.periodos(conn)[0]
+    assert p["sin_receta"] == ["Flan"] and p["receta_bp"] is None and p["real_bp"]
+
+
+def test_lo_tirado_que_se_anula_despues_del_recuento_no_cuenta_como_tirado(local):
+    conn = local["conn"]
+    cuenta(local, 100000, "2027-02-08T09:00:00")
+    m = almacen.tirar(conn, 3, "2027-02-08T12:00:00", "caido", 5000, ingrediente_id=local["patata"])
+    cuenta(local, 50000, "2027-02-10T09:00:00")
+    almacen.anular_merma(conn, 2, "2027-02-10T10:00:00", m, "Era de otro día")
+    p = ventas_tpv.periodos(conn)[0]
+    assert (p["salio_cent"], p["tirado_cent"], p["resto_cent"]) == (500, 0, 500)
+
+
+def test_una_fila_sin_importe_deja_ese_plato_sin_importe(local):
+    v = ventas_tpv.vista(local["conn"], AHORA, archivo(CSV + "08/02/2027;Tortilla;3;\n"))
+    assert v["importe_cent"] == 6000 + 5500  # la caña y la tortilla del 9
+
+
+def test_si_se_elige_mal_la_columna_se_dice(local):
+    codigo = "Fecha;Artículo;Uds;Importe\n08/02/2027;Tortilla;8410000000017;11,00\n"
+    v = ventas_tpv.vista(local["conn"], AHORA, archivo(codigo))
+    assert "demasiadas unidades" in v["errores"][0]["texto"]
+    with pytest.raises(DatoNoValido, match="demasiadas unidades"):
+        trae(local, codigo, nombres={})
+
+
 # ---------- por la API ----------
 
 

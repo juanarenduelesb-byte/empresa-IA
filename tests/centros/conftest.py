@@ -41,6 +41,20 @@ def ids(conn):
 
 
 @pytest.fixture
+def con_gestion(monkeypatch, tmp_path):
+    """El perfil `gestion` (GT1, D-062 en propuesta), preparado y sin activar: se prueba en una carpeta aparte."""
+    import shutil
+    from pathlib import Path
+
+    preparado = Path(__file__).resolve().parents[2] / "servicios" / "empresas-y-autonomos" / "gestion" / "perfil.json"
+    aparte = tmp_path / "perfiles"
+    shutil.copytree(perfiles.CARPETA_PERFILES, aparte)
+    shutil.copy(preparado, aparte / "gestion.json")
+    monkeypatch.setattr(perfiles, "CARPETA_PERFILES", aparte)
+    return aparte
+
+
+@pytest.fixture
 def con_concesionario(monkeypatch, tmp_path):
     """El perfil `concesionario`, preparado y sin activar (docs/21, «Pendiente de tu aprobación», 22/12): se prueba en
     una carpeta de perfiles aparte, con los de siempre y el suyo. No lo activa en el programa."""
@@ -52,5 +66,19 @@ def con_concesionario(monkeypatch, tmp_path):
     shutil.copytree(perfiles.CARPETA_PERFILES, aparte)
     if preparado.exists():
         shutil.copy(preparado, aparte / "concesionario.json")
+    monkeypatch.setattr(perfiles, "CARPETA_PERFILES", aparte)
+    return aparte
+
+
+@pytest.fixture
+def con_hosteleria(monkeypatch, tmp_path):
+    """El perfil `hosteleria` (D-054), preparado y sin activar: se prueba en una carpeta aparte."""
+    import shutil
+    from pathlib import Path
+
+    aparte = tmp_path / "perfiles"
+    shutil.copytree(perfiles.CARPETA_PERFILES, aparte)
+    shutil.copy(Path(__file__).resolve().parents[2] / "servicios" / "hosteleria" / "perfil.json",
+                aparte / "hosteleria.json")
     monkeypatch.setattr(perfiles, "CARPETA_PERFILES", aparte)
     return aparte

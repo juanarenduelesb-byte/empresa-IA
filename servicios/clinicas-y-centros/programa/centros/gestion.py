@@ -6,6 +6,7 @@ Reglas que no cambian:
   salir para citas y ventas nuevas) y se pueden volver a dar de alta. Lo cobrado y lo firmado no cambia.
 - Siempre queda al menos una persona activa con rol de dirección (`admin`).
 - No se da de baja a una persona ni una sala con citas pendientes por delante: primero se mueven o se anulan.
+  Tampoco si está en el horario de clases (Fit).
 - Cambiar un precio quita la marca de «precio de ejemplo»: ya es el del centro.
 - El horario propio de una persona tiene que caber en el del centro.
 """
@@ -17,7 +18,7 @@ import re
 import sqlite3
 from datetime import date, datetime, timedelta
 
-from . import consentimientos, perfiles
+from . import clases, consentimientos, perfiles
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 from .seguridad import hash_pin
@@ -167,6 +168,9 @@ def activar_persona(conn: sqlite3.Connection, persona_id: int, activa: bool, qui
             if n:
                 raise DatoNoValido(f"{p['nombre']} tiene {_citas(n)}: muévelas a otra persona o anúlalas"
                                    " antes de darle de baja.")
+            if clases.lineas_de(conn, "persona_id", persona_id):
+                raise DatoNoValido(f"{p['nombre']} está en el horario de clases: ponlas a otro monitor o quítalas"
+                                   " antes de darle de baja.")
         conn.execute("UPDATE persona SET activa = ? WHERE id = ?", (int(bool(activa)), persona_id))
         _quedan_admins(conn)
 
@@ -288,7 +292,8 @@ def festivos(conn: sqlite3.Connection, desde: str | None = None) -> list[dict]:
 
 def anadir_festivo(conn: sqlite3.Connection, desde: str, hasta: str | None, motivo: str, quien: int,
                    persona_id: int | None = None) -> dict:
-    """Cierra uno o varios días seguidos para todo el centro o para una persona. Devuelve las citas que había."""
+    """Cierra uno o varios días seguidos para todo el centro o para una persona. Devuelve las citas que había y, en
+    un gimnasio, las clases a las que afecta (`clases.en_dias`)."""
     motivo = _texto(motivo, "el motivo", 80)
     try:
         d0 = date.fromisoformat(desde)
@@ -316,16 +321,21 @@ def anadir_festivo(conn: sqlite3.Connection, desde: str, hasta: str | None, moti
         " WHERE ci.estado = 'pendiente' AND substr(ci.inicio, 1, 10) BETWEEN ? AND ?"
         " AND (? IS NULL OR ci.persona_id = ?)"
         " ORDER BY ci.inicio", (dias[0], dias[-1], persona_id, persona_id))]
-    return {"dias": len(dias), "citas_afectadas": citas}
+    return {"dias": len(dias), "citas_afectadas": citas,
+            "clases_afectadas": clases.en_dias(conn, d0, d1, datetime.now(), persona_id)}
 
 
 def quitar_festivo(conn: sqlite3.Connection, ids: list[int]) -> int:
     if not ids:
         raise DatoNoValido("No has dicho qué días quitar.")
     with transaccion(conn):
-        n = 0
+        n, del_centro = 0, []
         for i in ids:
+            f = conn.execute("SELECT fecha, persona_id FROM festivo WHERE id = ?", (i,)).fetchone()
+            if f and f["persona_id"] is None:
+                del_centro.append(f["fecha"])
             n += conn.execute("DELETE FROM festivo WHERE id = ?", (i,)).rowcount
+        clases.reabrir_dias(conn, del_centro, datetime.now())
     if not n:
         raise NoEncontrado("Esos días ya no estaban marcados.")
     return n
@@ -364,6 +374,9 @@ def cambiar_sala(conn: sqlite3.Connection, sala_id: int, nombre: str | None = No
             n = _citas_pendientes(conn, "sala_id", sala_id)
             if n:
                 raise DatoNoValido(f"«{fila['nombre']}» tiene {_citas(n)}: muévelas a otra antes de darla de baja.")
+            if clases.lineas_de(conn, "sala_id", sala_id):
+                raise DatoNoValido(f"«{fila['nombre']}» está en el horario de clases: pásalas a otra sala o quítalas"
+                                   " antes de darla de baja.")
             if not conn.execute("SELECT 1 FROM sala WHERE activa = 1 AND id != ?", (sala_id,)).fetchone():
                 raise DatoNoValido("Tiene que quedar al menos una activa.")
         if activa is not None:

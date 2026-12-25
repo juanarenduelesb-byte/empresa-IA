@@ -136,7 +136,7 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Motivo: los socios quieren recibir solo trabajo revisado a fondo y que cada corrección mejore la oficina.
 - Alcance: la oficina interna. La matriz de aprobaciones por riesgo del producto (docs/14) no cambia.
 - Riesgo: más coste en tokens y bucles si Calidad es demasiado dura. Mitigación: máximo 4 rondas por versión y escalado al socio.
-- Estado: propuesta.
+- Estado: propuesta. Cambiada por D-063 (24/12/2026): una revisión, una corrección y se entrega.
 
 ## D-020 — Seis puestos nuevos en la oficina: CFO, contabilidad, éxito de cliente, plataforma, diseño y cumplimiento
 - Fecha: 2026-11-17
@@ -519,3 +519,29 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Riesgo: ampliar la facturación común toca lo que usan trece perfiles; por eso va primero, sola y sin cambiar pruebas. El de negocio pesa más: los programas conocidos son de móvil y nube, con foto del recibo, y este vive en un ordenador. **Antes de invertir más allá de GT4 conviene enseñárselo a dos o tres autónomos.**
 - Lo que falta y no es código: asesor fiscal (seis preguntas en `servicios/empresas-y-autonomos/gestion/normativa.md`), VERI*FACTU y la declaración responsable, y el precio, que pone Álvaro.
 - Estado: propuesta (la aprueba un socio). Sin tecnología nueva.
+
+## D-063 — Lo que se pide se entrega hecho: Calidad mejora, no frena
+- Fecha: 24/12/2026
+- Decisión: en la oficina, Calidad repasa cada entrega una sola vez. Si ve algo grave o la media baja de 4, el agente lo corrige una vez y se entrega en cualquier caso, terminado y sin pedir un OK. El socio pide cambios desde la propia entrega. Los agentes hacen el trabajo con las fechas del encargo, eligen lo razonable cuando falta un detalle y no convierten dudas en preguntas. Los vídeos e imágenes, que la página no puede hacer, pasan a la tarea programada «Producción». Cambia D-019.
+- Motivo: Juan: «quiero que lo que se pida se haga […], calidad siempre lo rechaza y al final nunca se acaba haciendo nada». El 24/12, su encargo de reels dio siete vueltas entre el jefe comercial y Calidad sin entregar nada: la entrega se cortaba por larga y la rúbrica exigía un 4,5 sin un solo fallo medio.
+- Lo que no cambia: nada se envía, publica, paga ni firma solo; no se inventan datos; la rúbrica de entregables a clientes (`src/varios/calidad/rubrica.py`) y la matriz de aprobaciones (docs/14) siguen igual.
+- Riesgo: llegarán entregas con algún fallo que antes se habría parado. Mitigación: la nota y los fallos que vio Calidad quedan a la vista en cada entrega.
+- Estado: pedida por Juan el 24/12/2026 en el chat; pendiente de que dé por bueno el resultado.
+
+## D-064 — Un centro de mando por departamento, dentro de Proyectos
+- Fecha: 24/12/2026
+- Decisión: Proyectos abre con los siete departamentos. Cada uno tiene Inicio, Trabajo, Equipo, Archivos y Decisiones; Comercial suma Redes (calendario por semana y mes, agenda y vídeo con su texto para descargar), YouTube y Estadísticas. El modelo es el centro de control de Banderín. Solo se enseñan datos reales: lo que no hay, lo dice.
+- Instagram de Esclusa: cuatro reels por semana con el motor y el método de `interno/instagram/motor` del repositorio esclusa.eu. Otto, de vez en cuando y sin generar imágenes nuevas.
+- Motivo: Juan quiere impulsar Esclusa en Instagram y verlo todo en un sitio.
+- Riesgo: resta tiempo al proceso de referencia (D-011), y los créditos de voz se comparten con Banderín. Las cifras se leen del panel de Instagram, a mano, una vez por semana.
+- Impacto: `oficina/centros.js` (nuevo), `oficina/index.html`, `oficina.css`; colecciones `piezas`, `youtube`, `estadisticas`, `archivo` y `esperan`.
+- Estado: pedida por Juan el 24/12/2026 en el chat; pendiente de que dé por bueno el resultado.
+
+## D-065 — Todo encargo acaba en un archivo final; lo que hay que construir pasa al taller
+- Fecha: 24/12/2026
+- Decisión: (1) un encargo de trabajo se entrega siempre en archivo final (.xlsx, .docx, .pptx o diagrama), sin sello de borrador; solo se queda en texto lo que es una pregunta o un mensaje para pegar. (2) Antes de entregarlo, un repaso fijo por código comprueba el archivo (fórmulas, hojas citadas, secciones vacías) y el agente arregla lo que falle. (3) Lo que hay que programar (automatizaciones, conexiones, herramientas) entra en la cola del taller, que lo construye y lo prueba en una sesión de Claude y lo deja en Archivos con sus instrucciones. (4) Archivos se ordena por clase. (5) Los vídeos se hacen y se programan dentro de Instagram una vez por semana, el domingo por la noche, no a diario.
+- Motivo: Juan: «que no sean nada borradores, que sea todo versión final […] que pida una automatización, pues esa automatización se haga y me la deje en X sitio de forma organizada».
+- Lo que no cambia: lo que falte por saber se marca como [POR CONFIRMAR] y la portada lo avisa; nada se envía, paga ni firma solo; nada que construya el taller se enciende con datos reales sin un OK.
+- Riesgo: sin el sello de borrador es más fácil mandar fuera algo sin leerlo. Mitigación: el aviso de datos por confirmar y la nota de Calidad.
+- Estado: pedida por Juan el 24/12/2026 en el chat; pendiente de que dé por bueno el resultado.
+

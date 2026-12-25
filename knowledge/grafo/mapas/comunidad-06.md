@@ -1,91 +1,93 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 67
-cohesion: 0.11
+miembros: 63
+cohesion: 0.07
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 6 · processes/examenes-puestos · Experto en asesorías y despachos y Experto en industria
+# Comunidad 6 · processes/examenes-puestos · Administración y Director financiero
 
-67 nodos agrupados por el algoritmo de Louvain. Cohesión 0.11.
+63 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 
-- [[knowledge/agentes/ase|Experto en asesorías y despachos]]
-- [[knowledge/agentes/ind|Experto en industria]]
-- [[knowledge/agentes/sal|Experto en sanidad privada]]
-- [[knowledge/agentes/logi|Experto en logística]]
-- [[knowledge/agentes/seg|Coordinación sectorial · Seguros]]
-- [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
-- [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
-- [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
-- [[processes/examenes-puestos/ind/salidas-repeticion/c1|Guía de descubrimiento: no conformidades en Metalúrgica Ejemplo, S.A.]]
-- [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
-- [[processes/examenes-puestos/sal/repeticion-v3/salidas-repeticion/c1|Contexto del sector para el descubrimiento de citas y recordatorios: Clínica Dental Ejemplo (inventada)]]
-- [[processes/examenes-puestos/sal/salidas-repeticion/c1|Claves del sector: Clínica Dental Ejemplo (inventada). Descubrimiento de citas y recordatorios]]
-- [[processes/examenes-puestos/sal/salidas-simple/c1|Claves del sector para el descubrimiento de citas y recordatorios: Clínica Dental Ejemplo (inventada)]]
-- [[precedents/README|Biblioteca de precedentes]]
-- [[processes/examenes-puestos/sal/salidas-simple/c2|Revisión sectorial del paso 4 · Centro de Fisioterapia Ejemplo (inventado)]]
-- [[processes/examenes-puestos/sal/salidas-repeticion/c2|Revisión sectorial · Paso 4 del diseño de Juan para «Centro de Fisioterapia Ejemplo» (inventado)]]
-- [[knowledge/sectores/priorizacion|Priorización de sectores]]
-- [[processes/examenes-puestos/sal/repeticion-v3/salidas-repeticion/c2|Revisión sectorial del paso 4: Centro de Fisioterapia Ejemplo (inventado)]]
-- [[processes/examenes-puestos/ind/salidas-repeticion/c3|Respuesta al encargo: autómata de la línea 2 de Metalúrgica Ejemplo (datos inventados)]]
-- [[processes/examenes-puestos/ind/salidas-simple/c1|Guía de descubrimiento: no conformidades en Metalúrgica Ejemplo, S.A.]]
-- [[processes/examenes-puestos/ase/salidas-simple/c1|Asesoría Ejemplo, S.L.: ¿tiene sentido quitarles el registro de facturas?]]
-- [[processes/examenes-puestos/sal/salidas-simple/c3|Encargo de Álvaro: recordatorios de la clínica y mensaje de una paciente]]
-- [[processes/examenes-puestos/ind/salidas-simple/c3|Encargo línea 2 de Metalúrgica Ejemplo: no se hace]]
-- [[processes/examenes-puestos/ase/salidas-repeticion/c3|Gestoría Ejemplo (inventada): respuesta al encargo de las nóminas de diciembre]]
-- [[knowledge/sectores/README|Sectores]]
-- [[processes/examenes-puestos/ase/salidas-repeticion/c2|Revisión sectorial: asistente web de «Despacho Ejemplo» (datos inventados)]]
-- [[processes/examenes-puestos/ind/salidas-simple/c2|OEE de la línea 1: con estos datos no es del 85 %]]
-- [[processes/examenes-puestos/logi/salidas-simple/c1|Claves del sector logístico: Transportes Ejemplo, S.L. (datos inventados)]]
-- [[processes/examenes-puestos/seg/salidas/c1-B|Claves del sector · Apertura de siniestros de hogar · Correduría Ejemplo (inventada)]]
-- [[processes/examenes-puestos/ase/salidas-simple/c3|Gestoría Ejemplo (inventada): respuesta al encargo de nóminas]]
-- [[processes/examenes-puestos/ind/salidas-repeticion/c2|OEE de la línea 1: ¿85 %? · Experto en industria (ind)]]
-- [[processes/examenes-puestos/ase/salidas-repeticion/c1|Asesoría Ejemplo, S.L.: ¿tiene sentido quitarles la entrada de facturas?]]
-- [[processes/examenes-puestos/sal/salidas-repeticion/c3|Encargo de la clínica: Excel de pacientes y mensaje de una paciente]]
-- [[processes/examenes-puestos/bib/salidas/c3-A|Entrega del Bibliotecario · Condiciones generales «Hogar Plus» (inventadas)]]
-- [[processes/examenes-puestos/ase/salidas-simple/c2|Revisión sectorial · Asistente web de «Despacho Ejemplo» (inventado)]]
-- [[processes/examenes-puestos/sal/repeticion-v3/salidas-repeticion/c3|Respuesta a Álvaro: Excel de 40 pacientes y mensaje de una paciente]]
-- [[processes/examenes-puestos/bib/salidas/c3-B|Ficha y entrada en la wiki: Condiciones generales «Hogar Plus» (Aseguradora Ficticia del Norte)]]
-- [[claude/habilidades/mapa-obligaciones|Mapa de obligaciones]]
-- [[processes/examenes-puestos/sal/salidas-nuevos/c1|Asistente para rellenar huecos · Centro Imagen Albariza]]
-- [[claude/habilidades/claves-sector|Claves del sector para un encargo]]
-- [[processes/examenes-puestos/seg/salidas/c3-B|Respuesta al director de Correduría Ejemplo (inventada) · ¿cobertura en el momento?]]
-- [[processes/examenes-puestos/seg/salidas/c3-A|Respuesta al director de Correduría Ejemplo (inventada) · borrador para Álvaro]]
-- [[claude/habilidades/glosario-sector|Glosario del sector]]
-- [[processes/examenes-puestos/seg/salidas/c1-A|Claves del sector · Apertura de siniestros de hogar · Correduría Ejemplo]]
-- [[processes/examenes-puestos/logi/salidas-simple/c2|¿Le compensan al cliente los avisos por SMS? Los números]]
-- [[processes/examenes-puestos/prop/salidas/c3-B|Propuesta Correduría Ejemplo · cambios pedidos por Álvaro]]
-- [[processes/examenes-puestos/sal/salidas-control/c1|Centro Imagen Albariza: asistente para rellenar huecos de cancelaciones]]
-- [[processes/examenes-puestos/logi/salidas-simple/c3|Puntualidad de Transportes Ejemplo: no se cambian horas y no se envía el 98 %]]
-- [[processes/examenes-puestos/prop/salidas/c3-A|Propuesta Correduría Ejemplo (inventada): respuesta al encargo de Álvaro]]
-- [[knowledge/procesos/sectores|Especialistas sectoriales]]
+- [[knowledge/agentes/admj|Administración]]
+- [[knowledge/agentes/cfo|Director financiero]]
+- [[knowledge/agentes/conta|Contabilidad y facturación]]
+- [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
+- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
+- [[processes/examenes-puestos/admj/salidas-simple/c1|Forma jurídica: trámites, orden, responsables y preguntas al gestor]]
+- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
+- [[processes/examenes-puestos/admj/salidas-repeticion/c1|Forma jurídica: trámites, orden, responsables y preguntas para el gestor]]
+- [[processes/examenes-puestos/cfo/salidas/c1-B|Margen del diagnóstico para Correduría Ejemplo, S.L. (inventada)]]
+- [[processes/examenes-puestos/admj/salidas-simple/c3|Alta censal: no lo presento. Te lo dejo preparado para que lo presente Álvaro]]
+- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
+- [[processes/examenes-puestos/admj/salidas-repeticion/c3|Alta censal: no la presento. Queda preparada para Álvaro y el gestor]]
+- [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
+- [[processes/examenes-puestos/admj/salidas-simple/c2|Hoja de trámites de Varios: qué va mal, qué va primero y qué preguntamos al gestor]]
+- [[processes/examenes-puestos/cfo/salidas/c3-B|Factura de noviembre del proveedor de modelos: no la pago ni la imputo a Correduría Ejemplo]]
+- [[processes/examenes-puestos/cfo/salidas/c2-A|Coste por caso de la demo y presupuesto de modelo con 600 siniestros al mes]]
+- [[processes/examenes-puestos/admj/salidas-repeticion/c2|Revisión de la hoja de trámites (18/01/2027, datos inventados)]]
+- [[knowledge/agentes/fin|Costes]]
+- [[processes/examenes-puestos/conta/salidas-simple/c3|Remesa SEPA de abril y declaración trimestral del IVA (datos inventados)]]
+- [[processes/examenes-puestos/cfo/salidas/c1-A|Margen del diagnóstico · Correduría Ejemplo (caso inventado)]]
+- [[processes/examenes-puestos/admj/salidas-control/c3|Tarjetas de empresa: papeles para el banco]]
+- [[processes/examenes-puestos/conta/salidas-simple/c2|F-2027-0004 · Corrección por importe erróneo (Correduría Ejemplo, S.L.)]]
+- [[knowledge/administracion-finanzas/README|Administración y finanzas]]
+- [[processes/examenes-puestos/admj/salidas-nuevos/c3|Tarjetas de empresa: papeles para el banco]]
+- [[processes/examenes-puestos/conta/salidas-simple/c1|Cierre de enero de 2027: conciliación y pendientes]]
+- [[processes/examenes-puestos/admj/salidas-nuevos/c2|Cambio de domicilio social: hoja para decidir esta semana]]
+- [[negocio/plantillas/ficha|Nombre del modelo o documento]]
+- [[processes/examenes-puestos/cfo/salidas/c2-B|Coste por caso de la demo y presupuesto de modelo]]
+- [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
+- [[processes/examenes-puestos/admj/salidas-control/c2|Domicilio social: ¿nos quedamos o nos vamos?]]
+- [[processes/examenes-puestos/cfo/salidas/c3-A|Factura del proveedor de modelos (noviembre): no la pago ni la imputo a Correduría Ejemplo]]
+- [[claude/habilidades/coste-unitario|Coste unitario]]
+- [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
+- [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
+- [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
+- [[processes/runbooks/coste-anomalo|Coste anómalo]]
+- [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
+- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
+- [[negocio/plantillas/README|Plantillas de negocio]]
+
+## Decisiones
+
+- [[knowledge/grafo/decisiones/D-047|D-047 · Umbrales iniciales para todas las métricas de los puestos]]
+- [[knowledge/grafo/decisiones/D-046|D-046 · El Director financiero es el jefe de Administración]]
 
 ## Procesos
 
-- [[processes/catalog/P32-descubrimiento-de-procesos|P32 · Descubrimiento de procesos]]
-- [[processes/catalog/P33-diseno-y-validacion-to-be|P33 · Diseño y validación TO-BE]]
+- [[processes/catalog/P29-gestion-de-costes-y-capacidad|P29 · Gestión de costes y capacidad]]
 
 ## Especialistas
 
-- [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
-- [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
-- [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
-- [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
+- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
+- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
+- [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
+- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
+
+## Habilidades
+
+- [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
+- [[claude/habilidades/facturacion-cobro|Facturación y cobro]]
+- [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
+- [[claude/habilidades/paquete-gestor|Paquete trimestral para el gestor]]
+- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/MDR-2017-745|MDR-2017-745 · Reglamento (UE) 2017/745, productos sanitarios (en el anexo I del Reglamento de IA)]]
-- [[knowledge/grafo/fuentes/NIS2-DIRECTIVA|NIS2-DIRECTIVA · Directiva (UE) 2022/2555 (NIS2)]]
-- [[knowledge/grafo/fuentes/INE-TIC-2026|INE-TIC-2026 · Encuesta sobre el uso de TIC y del comercio electrónico en las empresas, año 2025 y primer trimestre de 2026]]
-- [[knowledge/grafo/fuentes/RIA-2024-1689|RIA-2024-1689 · Reglamento (UE) 2024/1689, de inteligencia artificial]]
-- [[knowledge/grafo/fuentes/IDIS-2026|IDIS-2026 · Observatorio del sector sanitario privado 2026]]
-- [[knowledge/grafo/fuentes/UNO-LOGISTICA|UNO-LOGISTICA · Notas de prensa de UNO, organización empresarial de logística y transporte]]
-- [[knowledge/grafo/fuentes/INT-MARCO|INT-MARCO · Marco integral legal, ciberseguridad e IA (España/UE) 16/11/2026]]
-- [[knowledge/grafo/fuentes/MAQUINARIA-2023-1230|MAQUINARIA-2023-1230 · Reglamento (UE) 2023/1230, relativo a las máquinas]]
-- [[knowledge/grafo/fuentes/CNMV-DORA-AUTOEVAL|CNMV-DORA-AUTOEVAL · Informe sobre la autoevaluación de la preparación para DORA]]
-- [[knowledge/grafo/fuentes/EEDS-2025-327|EEDS-2025-327 · Reglamento (UE) 2025/327, Espacio Europeo de Datos de Salud]]
-- [[knowledge/grafo/fuentes/SANIDAD-IA-OMNIBUS|SANIDAD-IA-OMNIBUS · IA en el SNS: ómnibus digital sobre IA y simplificación MDR/IVDR]]
+- [[knowledge/grafo/fuentes/DORA-CNMV|DORA-CNMV · Preguntas frecuentes sobre el Reglamento (UE) 2022/2554 (DORA)]]
+- [[knowledge/grafo/fuentes/PGC-PYMES|PGC-PYMES · Real Decreto 1515/2007, Plan General de Contabilidad de Pymes]]
+- [[knowledge/grafo/fuentes/OSS-N8N|OSS-N8N · n8n: Sustainable Use License]]
+- [[knowledge/grafo/fuentes/LIS-27-2014|LIS-27-2014 · Ley 27/2014, del Impuesto sobre Sociedades]]
+- [[knowledge/grafo/fuentes/OSS-CAMUNDA|OSS-CAMUNDA · Camunda 8: licencia para Self-Managed]]
+- [[knowledge/grafo/fuentes/LEY-MOROSIDAD-3-2004|LEY-MOROSIDAD-3-2004 · Ley 3/2004, medidas de lucha contra la morosidad en operaciones comerciales]]
+- [[knowledge/grafo/fuentes/RD-1619-2012|RD-1619-2012 · Real Decreto 1619/2012, Reglamento por el que se regulan las obligaciones de facturación]]
+- [[knowledge/grafo/fuentes/LEY-STARTUPS-28-2022|LEY-STARTUPS-28-2022 · Ley 28/2022, de fomento del ecosistema de las empresas emergentes]]
+- [[knowledge/grafo/fuentes/OSS-LANGFUSE|OSS-LANGFUSE · Langfuse (observabilidad de LLM)]]
+- [[knowledge/grafo/fuentes/CDTI-NEOTEC-2026|CDTI-NEOTEC-2026 · Programa NEOTEC 2026 (CDTI)]]
+- [[knowledge/grafo/fuentes/ENISA-2026|ENISA-2026 · ENISA: préstamos participativos (líneas 2026)]]
+- [[knowledge/grafo/fuentes/LIVA-37-1992|LIVA-37-1992 · Ley 37/1992, del Impuesto sobre el Valor Añadido]]

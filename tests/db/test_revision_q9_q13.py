@@ -307,3 +307,22 @@ def test_leer_a_mano_por_la_api(motor_app, dos, api, sin_leer):  # noqa: F811
     for (u, c), codigo in (((ub, cb), 404), ((ua, ca), 201), ((ua, ca), 409)):
         r = api.post(ruta, headers={"Authorization": f"Bearer {emitir(u, c)}"}, json={"motivo": "Lo leo yo"})
         assert r.status_code == codigo
+
+
+def test_sin_constar_heridos_no_queda_lo_que_escribe_la_persona(motor_app, motor_admin, dos, sin_leer):  # noqa: F811
+    """D-024: quien lo lee a mano, o lo devuelve sin confirmar si hay heridos, puede contar una lesión en el motivo. Ni
+    la auditoría ni la revisión se borran, así que ese texto no entra."""
+    from sqlalchemy import text
+
+    ca, _ = dos["A"]
+    quien, lesion = persona(ca, dos["ta"], "operador"), "La conductora se rompió la muñeca"
+    with Con(motor_app, quien) as r:
+        Expediente(r).leer_a_mano(sin_leer, lesion)
+    ejecutor(motor_app, ca).todas()
+    with Con(motor_app, quien) as r:
+        rev = Expediente(r).revisar(sin_leer, "devuelta", lesion)
+        assert "No consta si hay daños personales" in rev.motivo
+    with motor_admin.connect() as c:
+        filas = [str(tuple(f)) for tabla in ("evento_auditoria", "revision", "tarea", "solicitud")
+                 for f in c.execute(text(f"SELECT * FROM {tabla}"))]  # noqa: S608
+    assert any("El modelo no consiguió leerlo" in f for f in filas) and not any("muñeca" in f for f in filas)

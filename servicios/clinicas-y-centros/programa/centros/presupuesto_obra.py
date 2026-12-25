@@ -134,6 +134,8 @@ def _texto(valor, nombre: str, maximo: int, minimo: int = 1) -> str | None:
     valor = " ".join((valor or "").split())
     if not valor:
         return None
+    if any(ord(c) < 32 for c in valor):  # un carácter de control no se ve y la base lo cuenta como final del texto
+        raise DatoNoValido(f"{nombre[0].upper()}{nombre[1:]} lleva un carácter que no se puede guardar.")
     if len(valor) < minimo:
         raise DatoNoValido(f"{nombre[0].upper()}{nombre[1:]} necesita al menos {minimo} caracteres.")
     if len(valor) > maximo:

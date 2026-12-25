@@ -83,6 +83,8 @@ def abrir(ruta: str | Path = ":memory:", hilos: bool = False) -> sqlite3.Connect
     conn = sqlite3.connect(str(ruta), isolation_level=None, check_same_thread=not hilos)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    # Sin esto, `INSERT OR REPLACE` borra la fila vieja sin pasar por los avisos «no se borra» (repaso del 24/12/2026).
+    conn.execute("PRAGMA recursive_triggers = ON")
     if str(ruta) != ":memory:":
         conn.execute("PRAGMA journal_mode = WAL")
     migrar(conn)

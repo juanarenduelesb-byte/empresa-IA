@@ -32,6 +32,7 @@ import base64
 import binascii
 import csv
 import io
+import math
 import re
 import sqlite3
 import unicodedata
@@ -70,7 +71,7 @@ CAMPOS: dict[str, list[tuple[str, str, bool, tuple[str, ...]]]] = {
         ("fecha_nacimiento", "Fecha de nacimiento", False,
          ("fecha de nacimiento", "fecha nacimiento", "nacimiento", "f nacimiento", "cumpleanos", "birthday")),
         ("acepta_comunicaciones", "Acepta comunicaciones", False,
-         ("acepta comunicaciones", "comunicaciones", "publicidad", "acepta publicidad", "newsletter", "lopd",
+         ("acepta comunicaciones", "comunicaciones", "publicidad", "acepta publicidad", "newsletter",
           "consentimiento comercial", "marketing")),
         ("avisos", "Alergias o avisos", False, ("alergias", "avisos", "alertas", "aviso")),
         ("notas", "Notas", False, ("notas", "observaciones", "comentarios", "nota")),
@@ -287,7 +288,10 @@ def _numero_excel(v: str, es_fecha: bool) -> str:
         return f"{dia} {minutos_dia // 60:02d}:{minutos_dia % 60:02d}" if minutos_dia else dia
     if f == int(f) and abs(f) < 1e15:
         return str(int(f))
-    return repr(round(f, 6))
+    texto = repr(round(f, 6))
+    # 24.793 es veinticuatro con setecientos noventa y tres, no veinticuatro mil: con un cero más ya no parece un
+    # millar.
+    return f"{texto}0" if re.fullmatch(r"-?\d+\.\d{3}", texto) else texto
 
 
 def _csv(datos: bytes) -> list[list[str]]:
@@ -304,10 +308,18 @@ def _csv(datos: bytes) -> list[list[str]]:
         class dialecto(csv.excel):  # noqa: N801  (sin tocar csv.excel, que es de todos)
             delimiter = ";" if texto[:2000].count(";") >= texto[:2000].count(",") else ","
     filas = []
-    for i, fila in enumerate(csv.reader(io.StringIO(texto), dialecto)):
-        if i > MAX_FILAS:
-            raise DatoNoValido(f"El archivo pasa de {MAX_FILAS:,} filas: pártelo en varios.".replace(",", "."))
-        filas.append([c.strip() for c in fila])
+    # Del archivo solo se adivina el separador. Las comillas dobladas («dice ""hola""») son siempre una comilla: si no
+    # salía ninguna al principio, el resto del archivo perdía texto y las columnas se corrían sin avisar.
+    lector = csv.reader(io.StringIO(texto, newline=""), delimiter=dialecto.delimiter, quotechar='"', doublequote=True,
+                        skipinitialspace=dialecto.skipinitialspace)
+    try:
+        for i, fila in enumerate(lector):
+            if i > MAX_FILAS:
+                raise DatoNoValido(f"El archivo pasa de {MAX_FILAS:,} filas: pártelo en varios.".replace(",", "."))
+            filas.append([c.strip() for c in fila])
+    except csv.Error:
+        raise DatoNoValido("El archivo no se puede leer como CSV: puede tener unas comillas sin cerrar. Guárdalo otra"
+                           " vez desde Excel como CSV.") from None
     return filas
 
 
@@ -428,7 +440,8 @@ def analizar(contenido_base64: str, nombre: str, hoja: str | None = None, perfil
 
 # ---------- convertir cada celda ----------
 
-def fecha(texto: str, campo: str) -> str | None:
+def fecha(texto: str, campo: str, futura: bool = False) -> str | None:
+    """Fecha en AAAA-MM-DD. `futura`: puede ser de los años que vienen (una ITV, una cita), así que «27» es 2027."""
     t = (texto or "").strip()
     if not t:
         return None
@@ -438,7 +451,7 @@ def fecha(texto: str, campo: str) -> str | None:
             d = datetime.strptime(t, formato).date()
         except ValueError:
             continue
-        if formato.endswith("%y") and d.year > date.today().year:
+        if formato.endswith("%y") and not futura and d.year > date.today().year:
             d = d.replace(year=d.year - 100)  # 15/03/85 es 1985, no 2085
         return d.isoformat()
     if re.fullmatch(r"\d{4,5}", t) and 20000 < int(t) < 80000:  # número de serie de Excel que llegó como texto
@@ -458,7 +471,7 @@ def centimos(texto: str, campo: str, maximo: int = 10_000_000) -> int | None:
         t = t.replace(",", ".")
     try:
         valor = round(float(t) * 100)
-    except ValueError:
+    except (ValueError, OverflowError):
         raise DatoNoValido(f"{campo}: «{texto}» no es un importe (usa 25,50).") from None
     if valor < 0:
         raise DatoNoValido(f"{campo}: no puede ser negativo.")
@@ -478,7 +491,7 @@ def entero(texto: str, campo: str, minimo: int = 0, maximo: int = 100_000) -> in
         f = float(t)
     except ValueError:
         raise DatoNoValido(f"{campo}: «{texto}» no es un número.") from None
-    if f != int(f) or not minimo <= f <= maximo:
+    if not math.isfinite(f) or f != int(f) or not minimo <= f <= maximo:
         raise DatoNoValido(f"{campo}: tiene que ser un número entero entre {minimo} y {maximo:,}.".replace(",", "."))
     return int(f)
 
@@ -666,7 +679,7 @@ def _bono(c: dict[str, str], buscador: _Buscador) -> dict:
     if usadas == total:
         raise DatoNoValido("Ya no le quedan sesiones: no hace falta pasarlo.")
     vendido = fecha(c.get("vendido", ""), "Fecha de venta") or date.today().isoformat()
-    caduca = fecha(c.get("caduca", ""), "Caduca")
+    caduca = fecha(c.get("caduca", ""), "Caduca", futura=True)
     if caduca and caduca < vendido:
         raise DatoNoValido("Caduca antes de la fecha de venta.")
     if caduca and caduca < date.today().isoformat():
@@ -683,7 +696,7 @@ def fecha_hora(texto_fecha: str, texto_hora: str, campo: str = "Día") -> str:
         m = re.search(r"[ T](\d{1,2})[:.h](\d{2})", t)
         if m:
             hora = f"{m.group(1)}:{m.group(2)}"
-    dia = fecha(t, campo)
+    dia = fecha(t, campo, futura=True)
     if dia is None:
         raise DatoNoValido(f"Falta el {campo.lower()}.")
     if not hora:
@@ -811,8 +824,8 @@ def _vehiculo(conn: sqlite3.Connection, c: dict[str, str], buscador: _Buscador, 
     datos["combustible"] = _combustible(c.get("combustible", ""))
     datos["anio"] = entero(c.get("anio", ""), "Año", 1900, int(hoy[:4]) + 1)
     datos["km"] = entero(c.get("km", "").lower().replace("km", "").strip(), "Kilómetros", 0, 3_000_000)
-    datos["proxima_itv"] = fecha(c.get("proxima_itv", ""), "Próxima ITV")
-    datos["proxima_revision"] = fecha(c.get("proxima_revision", ""), "Próxima revisión")
+    datos["proxima_itv"] = fecha(c.get("proxima_itv", ""), "Próxima ITV", futura=True)
+    datos["proxima_revision"] = fecha(c.get("proxima_revision", ""), "Próxima revisión", futura=True)
     # Las mismas reglas que al darlo de alta en la ficha (marca y modelo obligatorios, largos…), sin guardar nada.
     # Matrícula y bastidor repetidos no son un error: la fila se salta como «repetida» (lo mira `_repetida`).
     vehiculos._limpiar(conn, {k: v for k, v in datos.items() if k not in ("cliente_id", "km", "matricula", "bastidor")},
@@ -935,6 +948,11 @@ def _repetida(conn: sqlite3.Connection, tipo: str, datos: dict, vistos: dict) ->
     clave = ("bono", datos["cliente_id"], datos["servicio_id"], datos["sesiones"], datos["usadas"], datos["vendido"])
     if clave in vistos:
         return f"Repetido en el archivo (fila {vistos[clave]})."
+    # Sin mirar las usadas: desde la primera importación puede haber gastado alguna.
+    if conn.execute("SELECT 1 FROM bono WHERE cliente_id = ? AND servicio_id = ? AND sesiones_total = ? AND anulado = 0"
+                    " AND substr(vendido, 1, 10) = ?", (datos["cliente_id"], datos["servicio_id"], datos["sesiones"],
+                                                        datos["vendido"][:10])).fetchone():
+        return "Ya tiene un bono igual de ese día."
     return [clave]
 
 

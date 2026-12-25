@@ -133,6 +133,7 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 | [GOVUK-LENGUAJE-CLARO](#govuk-lenguaje-claro) | Use clear language (Writing to GOV.UK standards) | buena-practica | media | vigente | draft |
 | [LANGFUSE-VERSIONES](#langfuse-versiones) | Langfuse: Prompt Version Control | documentacion-producto | media | vigente | draft |
 | [RFC-7636-PKCE](#rfc-7636-pkce) | RFC 7636: Proof Key for Code Exchange by OAuth Public Clients | estandar-voluntario | alta | vigente | draft |
+| [RFC-6749-OAUTH](#rfc-6749-oauth) | RFC 6749: The OAuth 2.0 Authorization Framework | estandar-voluntario | alta | vigente | draft |
 | [RFC-9700-OAUTH-BCP](#rfc-9700-oauth-bcp) | RFC 9700 (BCP 240): Best Current Practice for OAuth 2.0 Security | estandar-voluntario | alta | vigente | draft |
 | [KEYCLOAK-SIZING](#keycloak-sizing) | Keycloak: Concepts for sizing CPU and memory resources | documentacion-producto | media | vigente | draft |
 | [KEYCLOAK-DB](#keycloak-db) | Keycloak: Configuring the database | documentacion-producto | media | vigente | draft |
@@ -146,6 +147,10 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 | [ENTRA-EXTERNAL-ID-PRECIOS](#entra-external-id-precios) | Microsoft Entra External ID pricing | documentacion-producto | media | vigente | draft |
 | [AUTHLIB](#authlib) | Authlib: Python Authentication (documentación y licencias) | documentacion-producto | media | vigente | draft |
 | [REDIS-EXPIRE](#redis-expire) | Redis: comando EXPIRE (cómo caducan las claves) | documentacion-producto | media | vigente | draft |
+| [DOCKER-IMAGEN](#docker-imagen) | Docker: Building best practices (USER) | documentacion-producto | media | vigente | draft |
+| [GITHUB-TOKENS](#github-tokens) | About authentication to GitHub (prefijos de los tokens) | documentacion-producto | media | vigente | draft |
+| [GITLEAKS-JWT](#gitleaks-jwt) | gitleaks: regla «jwt» de config/gitleaks.toml | documentacion-producto | media | vigente | draft |
+| [CLAUDE-ERRORES](#claude-errores) | Claude API: Errors | documentacion-producto | media | vigente | draft |
 | [DOCKER-PUERTOS](#docker-puertos) | Docker: Port publishing and mapping | documentacion-producto | media | vigente | draft |
 | [GEPA-2026](#gepa-2026) | GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning (Agrawal et al., ICLR 2026, ponencia oral) | recomendacion-tecnica | media | vigente | draft |
 | [NEAT-2002](#neat-2002) | Neuroevolution of augmenting topologies (NEAT) | buena-practica | baja | vigente | draft |
@@ -1424,6 +1429,16 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Especialistas relacionados:** —
 - **Nota:** §4.1: el verificador, «with a minimum length of 43 characters and a maximum length of 128 characters». §4.2: «code_challenge = BASE64URL-ENCODE(SHA256(ASCII(code_verifier)))»; «If the client is capable of using "S256", it MUST use "S256"». §4.6: el servidor comprueba que «BASE64URL-ENCODE(SHA256(ASCII(code_verifier))) == code_challenge»; si no, error invalid_grant. Base del proveedor simulado y de la entrada de la oficina (S3b).
 
+<a id="rfc-6749-oauth"></a>
+### RFC-6749-OAUTH
+- **Título:** RFC 6749: The OAuth 2.0 Authorization Framework
+- **Autor u organismo:** IETF (D. Hardt)
+- **URL:** <https://www.rfc-editor.org/rfc/rfc6749.txt>
+- **Tipo:** estandar-voluntario · **Jurisdicción:** Internacional · **Versión o fecha:** consultado 24/12/2026
+- **Consultada:** 2026-12-24 · **Autoridad:** alta · **Vigencia:** vigente · **Estado:** draft
+- **Especialistas relacionados:** —
+- **Nota:** §4.1.2: «A maximum authorization code lifetime of 10 minutes is RECOMMENDED. The client MUST NOT use the authorization code more than once.» Si se usa dos veces, «the authorization server MUST deny the request». Base de S3b.
+
 <a id="rfc-9700-oauth-bcp"></a>
 ### RFC-9700-OAUTH-BCP
 - **Título:** RFC 9700 (BCP 240): Best Current Practice for OAuth 2.0 Security
@@ -1553,6 +1568,46 @@ Consultadas el 2026-11-17 salvo las que indican otra fecha en su ficha. Tipos: o
 - **Consultada:** 2026-11-27 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
 - **Especialistas relacionados:** —
 - **Nota:** «Redis keys are expired in two ways: a passive way and an active way.» «A key is passively expired when a client tries to access it and the key is timed out.» Base de la caducidad perezosa de las aprobaciones en la API (D-031). Es una copia de la documentación, no redis.io.
+
+<a id="docker-imagen"></a>
+### DOCKER-IMAGEN
+- **Título:** Docker: Building best practices (USER)
+- **Autor u organismo:** Docker (documentación oficial)
+- **URL:** <https://docs.docker.com/build/building/best-practices/>
+- **Tipo:** documentacion-producto · **Jurisdicción:** — · **Versión o fecha:** consultado 24/12/2026
+- **Consultada:** 2026-12-24 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
+- **Especialistas relacionados:** —
+- **Nota:** «If a service can run without privileges, use USER to change to a non-root user.»; «Consider an explicit UID/GID.»; useradd con --no-log-init. Base del usuario sin privilegios del Dockerfile.
+
+<a id="github-tokens"></a>
+### GITHUB-TOKENS
+- **Título:** About authentication to GitHub (prefijos de los tokens)
+- **Autor u organismo:** GitHub Docs
+- **URL:** <https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-authentication-to-github>
+- **Tipo:** documentacion-producto · **Jurisdicción:** — · **Versión o fecha:** consultado 24/12/2026
+- **Consultada:** 2026-12-24 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
+- **Especialistas relacionados:** —
+- **Nota:** Prefijos: ghp_, github_pat_, gho_, ghu_, ghs_ y ghr_. Los ghs_ nuevos tienen la forma ghs_APPID_JWT y ya no miden siempre 40 caracteres; no da la longitud de los demás. Base del detector de secretos de tools/check_repo.py. Leída una copia guardada del 28/10/2026.
+
+<a id="gitleaks-jwt"></a>
+### GITLEAKS-JWT
+- **Título:** gitleaks: regla «jwt» de config/gitleaks.toml
+- **Autor u organismo:** gitleaks (código abierto)
+- **URL:** <https://raw.githubusercontent.com/gitleaks/gitleaks/master/config/gitleaks.toml>
+- **Tipo:** documentacion-producto · **Jurisdicción:** — · **Versión o fecha:** copia del 15/11/2026
+- **Consultada:** 2026-12-24 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
+- **Especialistas relacionados:** —
+- **Nota:** Dos partes que empiezan por «ey», de 17 caracteres o más, y la firma, de 10 o más. Aquí la firma es obligatoria. Base del detector de secretos de tools/check_repo.py.
+
+<a id="claude-errores"></a>
+### CLAUDE-ERRORES
+- **Título:** Claude API: Errors
+- **Autor u organismo:** Anthropic (documentación oficial)
+- **URL:** <https://platform.claude.com/docs/en/api/errors>
+- **Tipo:** documentacion-producto · **Jurisdicción:** — · **Versión o fecha:** consultado 24/12/2026
+- **Consultada:** 2026-12-24 · **Autoridad:** media · **Vigencia:** vigente · **Estado:** draft
+- **Especialistas relacionados:** —
+- **Nota:** 400, 401, 402, 403, 404, 409, 413, 429, 500, 504 y 529 (sobrecarga). Reintentar: «408, 409, 429, and 500 and above», y «Without the SDK, follow x-should-retry and retry-after in your own code and use backoff and a retry limit.» Un 429 por tope de gasto no trae retry-after y sigue fallando. Base de modelos/adaptador.py. Las páginas Messages y Rate limits no se han podido leer.
 
 <a id="docker-puertos"></a>
 ### DOCKER-PUERTOS

@@ -336,7 +336,7 @@
         otraVez(d, m);
       })) : boton('Que siga', 'p', con('par2', seguir)),
         t && t.paso === 'extraer' && !d.extraccion ? boton('Leerlo yo', '', con('par2', function (m) {
-          hacer(function () { return O.llamar('POST', '/encargos/' + d.id + '/leer-a-mano', {motivo: m}); }, 'Rellena los datos y revísalo');
+          hacer(function () { return O.llamar('POST', '/encargos/' + d.id + '/leer-a-mano', {motivo: m}); }, 'Rellena los datos y revísalo. El motivo no se guarda: aún no consta si hay heridos');
         })) : null,
         salida && d.estado !== 'BLOQUEADO' ? null : boton('Cerrarlo', '', con('par2', function (m) {
           hacer(function () { return mover(d, roto ? 'EN_QA' : 'CANCELADO', m); }, 'Cerrado');

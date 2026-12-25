@@ -1,0 +1,26 @@
+{
+  "sector": "hosteleria",
+  "nombre": "Bar o restaurante",
+  "familia": "oficios",
+  "roles": {
+    "admin": "Dueño",
+    "recepcion": "Encargado",
+    "profesional": "Equipo"
+  },
+  "sala": {
+    "singular": "zona",
+    "plural": "zonas",
+    "por_defecto": 1
+  },
+  "agenda_por": "profesional",
+  "nota_precios": "El programa no cobra ni factura: eso lo hace el TPV del local. Los precios de la carta sirven para sacar el margen de cada plato.",
+  "nota_iva": "El IVA que llevan los precios de la carta lo pone el dueño en Carta › Ajustes: el programa no propone ninguno. Lo confirma cada local con su asesor fiscal.",
+  "servicios": [],
+  "productos": [],
+  "campos_ficha": [],
+  "modulos": [
+    "carta",
+    "cocina"
+  ],
+  "consentimientos": []
+}

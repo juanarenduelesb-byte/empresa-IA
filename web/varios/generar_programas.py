@@ -18,9 +18,9 @@ PRUEBA = "Probarlo con un negocio de verdad"
 ACTIVO = "Construido y en pruebas"
 CENTRO = [
     "Agenda por persona y por sala, sin dobles citas",
-    "Recordatorio por correo la víspera y mensaje de WhatsApp escrito, a falta de pulsar enviar",
+    "Recordatorio por correo la víspera, si el centro lo enciende, y mensaje de WhatsApp escrito, a falta de pulsar enviar",
     "Caja con tickets, facturas, bonos y cierre del día",
-    "Cada persona entra con su PIN y ve solo lo suyo",
+    "Cada persona entra con su PIN; los informes, los gastos y la configuración, solo quien dirige",
 ]
 # slug: (familia, nombre, frase, lo que hace, lo que falta, estado, pie de la captura)
 P = {

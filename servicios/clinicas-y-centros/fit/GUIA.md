@@ -20,6 +20,7 @@ La demo es el **Estudio Fit Demo (inventado)**: dos salas, tres monitores, diez 
    - **Pase de lista** con botones grandes «Vino» / «No vino» (el monitor, en sus clases, desde 15 minutos antes).
    - **Cómo paga cada socio:** sin marca si va con cuota; «Bono de clases · quedan N»; «Pagada con su bono de clases» cuando el pase de lista ya gastó la sesión (vuelve al bono si se quita la marca o se cambia a «No vino»); o «Sin cuota ni bono: cobrar la clase suelta». Recepción y dirección ven además «Debe … de cuotas»; el monitor, no.
    - **Última hora:** a partir de una hora antes de la clase la lista ya no sube sola (nadie se enteraría a tiempo). Si alguien anula, la plaza queda libre, sale en «Hoy» («Plaza libre a última hora») y en la clase, y recepción la da con «Darle la plaza»; el socio de la lista también la puede coger desde su móvil. Quien anula con plaza a menos de una hora queda como «anuló a última hora» en la clase y en su ficha, sin coste: si el centro quiere cobrarlo o gastar la sesión del bono, lo pone en sus normas con su abogado.
+   - **Festivos y ausencias** (Gestión › Horario y festivos): en un festivo no hay clases ni se reservan. Si ya había gente apuntada, el programa dice en cuáles y salen como «Día cerrado» hasta que las anulas y avisas. Si quien falta es un monitor, sale la lista de sus clases esos días: no se anulan solas.
    - **Horario** (dirección): líneas semanales que no chocan de sala ni de monitor. Si una clase nueva cae encima de un entrenamiento personal ya dado, se guarda y avisa para mover la cita.
 3. **Agenda › Día:** los **entrenamientos personales** y valoraciones de cada monitor, y sus **clases como bloques rayados** en su columna (tocarlos abre la clase). La agenda no deja dar una cita a la hora de una clase del monitor ni en la sala de una clase, tampoco al mover una cita o al buscar hueco. «Clase suelta» no sale para dar cita: se cobra en la caja.
 4. **Caja:**
@@ -41,5 +42,6 @@ La demo es el **Estudio Fit Demo (inventado)**: dos salas, tres monitores, diez 
 - Conexión con el banco: el programa no manda remesas ni lee las devoluciones; el centro sube el fichero y apunta las devoluciones que le dice su banco.
 - Recargo por devolución, reintento automático del cobro o baja automática por impago.
 - Multas por anular a última hora o por no venir, y avisos automáticos a la lista de espera: el programa no manda nada solo (los programas de fuera mandan SMS; aquí recepción llama o escribe).
+- Poner un monitor sustituto un solo día: el cambio de monitor vale para todas las clases de esa línea del horario desde hoy.
 - Control de acceso (tornos, pulseras) y cobro con tarjeta guardada.
 - Pagos online desde la página de los socios: reservan, no pagan.

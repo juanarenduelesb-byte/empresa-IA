@@ -62,6 +62,8 @@ def _reclama(v: dict) -> bool:
 
 MOTIVO_NO_GUARDADO = "Hay daños personales: el motivo que escribió la persona no se guarda (D-024)"
 A_MANO = "persona/a mano"  # en `extraccion.modelo`: no lo leyó ningún modelo
+MOTIVO_SIN_CONSTAR = "No consta si hay daños personales: el motivo que escribió la persona no se guarda (D-024)"
+MOTIVO_A_MANO = "El modelo no consiguió leerlo: lo lee una persona"
 MOTIVO_SALUD = "Daños personales: no se guardan datos de salud (D-024)"
 
 
@@ -118,7 +120,10 @@ class Expediente:
     def leer_a_mano(self, solicitud_id: uuid.UUID, motivo: str) -> modelos.Extraccion:
         """Repaso del 24/12: si el modelo no conseguía leer un mensaje, solo se podía cancelar y no llegaba al libro.
         Una persona se hace cargo: se guarda una lectura con **todo** en blanco, a su nombre, y las reglas y la revisión
-        siguen como siempre. Lo que cambia el camino hay que confirmarlo, así que nada se da por supuesto."""
+        siguen como siempre. Lo que cambia el camino hay que confirmarlo, así que nada se da por supuesto.
+
+        El motivo se pide y no se guarda: quien lo escribe acaba de leer un mensaje del que aún no consta si hay
+        heridos, y la auditoría no se puede borrar (D-024). Quién y cuándo sí quedan."""
         repo = self.repo
         if not repo.quien.persona:
             raise AprobacionInvalida("Solo una persona se hace cargo de leer el mensaje")
@@ -129,8 +134,8 @@ class Expediente:
                 or len(docs) != 1 or docs[0].estado != "aceptado":
             raise TransicionInvalida("Este mensaje no está parado porque el modelo no lo pudiera leer")
         if sol.estado == "ESCALADO":
-            repo.mover_solicitud(sol.id, "PLANIFICADO", motivo)
-        repo.mover_tarea(t.id, "running", motivo)
+            repo.mover_solicitud(sol.id, "PLANIFICADO", MOTIVO_A_MANO)
+        repo.mover_tarea(t.id, "running", MOTIVO_A_MANO)
         x = repo.guardar_extraccion(docs[0], t.id, dict.fromkeys(CAMPOS), list(CAMPOS), [], A_MANO)
         repo.mover_tarea(t.id, "succeeded", "Lo lee una persona")
         return x
@@ -181,6 +186,8 @@ class Expediente:
             raise TransicionInvalida("El mensaje no lo dice: confírmalo antes de seguir: " + ", ".join(faltan))
         if valores["danos_personales"]:
             motivo = MOTIVO_NO_GUARDADO  # Q8: iría a la revisión y a la auditoría, que no se borran
+        elif valores["danos_personales"] is None:  # solo al devolverlo: para lo demás hay que confirmarlo antes
+            motivo = MOTIVO_SIN_CONSTAR
         rev = modelos.Revision(cliente_id=repo.cliente_id, solicitud_id=sol.id, extraccion_id=x.id, version=sol.version,
                                decision=decision, valores=valores, correcciones=cambios,
                                resultado=r.model_dump(mode="json"), motivo=motivo,

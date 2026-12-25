@@ -337,9 +337,10 @@ def _antes_de_generar(conn, tabla: str, momento: datetime, huella_fn: Huella) ->
                                 " genera ninguno nuevo hasta resolverlo (Orden arts. 6.f y 7.i).")
 
 
-def _desglose(f: sqlite3.Row) -> list[dict]:
+def _desglose(f: sqlite3.Row, tipos: list[tuple[int, int, int]] | None = None) -> list[dict]:
     """«Desglose» (anexo, bloque 3): lo sujeto al tipo del centro y lo exento por el art. 20 de la Ley del IVA (E1),
     que es el texto de exención del programa. Claves que el asesor fiscal del centro tiene que confirmar."""
+    # `tipos`: tipo, base y cuota de cada tipo de IVA, si la factura lleva varios (GT1); sin ellos, el de la factura.
     lineas = []
     if f["rebu"]:
         # K3 (22/12/2026): venta en el régimen de bienes usados. La Orden, anexo, lista L8A (leída en el BOE): «03
@@ -354,9 +355,10 @@ def _desglose(f: sqlite3.Row) -> list[dict]:
         return [{"Impuesto": "01", "ClaveRegimen": "01", "CalificacionOperacion": "S2",
                  "BaseImponibleOimporteNoSujeto": _importe(f["base_cent"])}]
     if f["base_cent"] or f["cuota_cent"] or not f["exento_cent"]:
-        lineas.append({"Impuesto": "01", "ClaveRegimen": "01", "CalificacionOperacion": "S1",
-                       "TipoImpositivo": _importe(f["tipo_iva_bp"]), "BaseImponibleOimporteNoSujeto":
-                       _importe(f["base_cent"]), "CuotaRepercutida": _importe(f["cuota_cent"])})
+        lineas += [{"Impuesto": "01", "ClaveRegimen": "01", "CalificacionOperacion": "S1",
+                    "TipoImpositivo": _importe(bp), "BaseImponibleOimporteNoSujeto": _importe(base),
+                    "CuotaRepercutida": _importe(cuota)}
+                   for bp, base, cuota in tipos or [(f["tipo_iva_bp"], f["base_cent"], f["cuota_cent"])]]
     if f["exento_cent"]:
         lineas.append({"Impuesto": "01", "ClaveRegimen": "01", "OperacionExenta": "E1",
                        "BaseImponibleOimporteNoSujeto": _importe(f["exento_cent"])})
@@ -383,6 +385,7 @@ def bloque_alta(conn: sqlite3.Connection, factura_id: int, encadenamiento: dict,
     f = conn.execute("SELECT * FROM factura WHERE id = ?", (factura_id,)).fetchone()
     if not f:
         raise NoEncontrado(f"No existe la factura {factura_id}.")
+    from . import facturacion  # usa este módulo: se importa aquí para no hacer un ciclo
     tipo, extra = _tipo_factura(conn, f)
     descripcion = "; ".join(ln["descripcion"] for ln in conn.execute(
         "SELECT descripcion FROM linea_factura WHERE factura_id = ? ORDER BY id", (factura_id,)))[:500]
@@ -396,11 +399,14 @@ def bloque_alta(conn: sqlite3.Connection, factura_id: int, encadenamiento: dict,
         cobro = conn.execute("SELECT fecha FROM ticket WHERE id = ?", (f["ticket_id"],)).fetchone()["fecha"][:10]
         if cobro != f["fecha"]:
             r["FechaOperacion"] = fecha_anexo(cobro)  # RRSIF art. 10.1.e
+    trabajo = conn.execute("SELECT fecha_operacion FROM gestion_factura WHERE factura_id = ?", (factura_id,)).fetchone()
+    if trabajo and trabajo[0] != f["fecha"]:
+        r["FechaOperacion"] = fecha_anexo(trabajo[0])  # GT1: el día en que se terminó el trabajo
     r["DescripcionOperacion"] = descripcion or "Servicios y productos del centro"
     if f["destinatario_nif"]:
         r["Destinatarios"] = [{"IDDestinatario": {"NombreRazon": f["destinatario_nombre"],
                                                   "NIF": f["destinatario_nif"]}}]
-    r.update({"Desglose": _desglose(f), "CuotaTotal": _importe(f["cuota_cent"]),
+    r.update({"Desglose": _desglose(f, facturacion.tipos_iva(conn, f)), "CuotaTotal": _importe(f["cuota_cent"]),
               "ImporteTotal": _importe(f["total_cent"]), "Encadenamiento": encadenamiento,
               "SistemaInformatico": _sistema(conn), "FechaHoraHusoGenRegistro": generado_en,
               "TipoHuella": TIPO_HUELLA})

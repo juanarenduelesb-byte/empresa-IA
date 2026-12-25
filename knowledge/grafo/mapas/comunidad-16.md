@@ -2,14 +2,14 @@
 tipo: "mapa"
 comunidad: 16
 miembros: 22
-cohesion: 0.16
+cohesion: 0.17
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 16 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)
 
-22 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
+22 nodos agrupados por el algoritmo de Louvain. Cohesión 0.17.
 
 ## Documentos
 

@@ -37,6 +37,7 @@ FIRMA_MIN, FIRMA_MAX = 100, 300 * 1024
 PNG = b"\x89PNG\r\n\x1a\n"
 MAX_EXPLICACION = 3000
 AVISO_BORRADOR = "BORRADOR SIN REVISIÓN LEGAL. NO USAR CON CLIENTES REALES."
+COMERCIALES = "Comunicaciones comerciales"
 SUFIJO_MENORES = " de menores"  # «Tratamiento psicológico de menores» cuenta como «Tratamiento psicológico»
 EDAD_PROPIA = 16  # hipótesis para el abogado: desde los 16 firma el propio paciente (Ley 41/2002, art. 9)
 RELACIONES = ("Madre", "Padre", "Tutor o tutora legal")
@@ -209,9 +210,9 @@ def firmar(
     `disponibles_centro` (de `gestion.plantillas`): las plantillas activas del centro, con sus cambios y las
     propias; si se pasa, manda sobre `nombres_perfil` y el archivo del programa.
 
-    `firmantes` (solo en plantillas de menores): [{nombre, relacion, firma_png_base64}], uno o dos; con uno,
-    `motivo_un_firmante` es obligatorio. La primera firma es también la del consentimiento (`firma_base64` no
-    se usa).
+    `firmantes` (en plantillas de menores y en cualquiera si el cliente tiene menos de 16 años): [{nombre, relacion,
+    firma_png_base64}], uno o dos; con uno, `motivo_un_firmante` es obligatorio. La primera firma es también la del
+    consentimiento (`firma_base64` no se usa).
 
     `cita_id` (solo en plantillas `por_cita`, VE3): la cita de la intervención que se autoriza.
     """
@@ -237,6 +238,12 @@ def firmar(
     momento = momento or datetime.now()
     anos = edad(cliente["fecha_nacimiento"], momento.date())
     menores = bool(datos.get("menores"))
+    nombres = {p["nombre"] for p in disponibles_centro} if disponibles_centro is not None else set(nombres_perfil)
+    if not menores and anos is not None and anos < EDAD_PROPIA:
+        if plantilla + SUFIJO_MENORES in nombres:
+            raise DatoNoValido(f"Según su ficha, {cliente['nombre']} tiene {anos} años: firma «{plantilla}"
+                               f"{SUFIJO_MENORES}», con sus progenitores.")
+        menores = True  # sin texto propio de menores, el del centro también lo firman sus progenitores
     if menores:
         if anos is not None and anos >= 18:
             raise DatoNoValido(f"Según su ficha, {cliente['nombre']} es mayor de edad: firma el consentimiento de"
@@ -247,10 +254,6 @@ def firmar(
     else:
         if firmantes:
             raise DatoNoValido("Este consentimiento lo firma el propio cliente.")
-        nombres = {p["nombre"] for p in disponibles_centro} if disponibles_centro is not None else set(nombres_perfil)
-        if anos is not None and anos < EDAD_PROPIA and plantilla + SUFIJO_MENORES in nombres:
-            raise DatoNoValido(f"Según su ficha, {cliente['nombre']} tiene {anos} años: firma «{plantilla}"
-                               f"{SUFIJO_MENORES}», con sus progenitores.")
         firma = leer_firma(firma_base64)
         lista, lineas = [], None
     animal_id = None
@@ -278,24 +281,46 @@ def firmar(
 
 
 def revocar(conn: sqlite3.Connection, consentimiento_id: int, persona_id: int, motivo: str | None = None) -> None:
-    if not conn.execute("SELECT 1 FROM consentimiento WHERE id = ?", (consentimiento_id,)).fetchone():
+    """Retira el consentimiento y los demás que el cliente tenga vigentes de la misma plantilla (y de la misma cita, si
+    son de una intervención): si lo firmó dos veces y dice que no, es que no. Retirar las comunicaciones comerciales
+    quita también la casilla de la ficha, que es la que miran los avisos."""
+    este = conn.execute("SELECT * FROM consentimiento WHERE id = ?", (consentimiento_id,)).fetchone()
+    if not este:
         raise NoEncontrado(f"No existe el consentimiento {consentimiento_id}.")
     if conn.execute("SELECT 1 FROM consentimiento_revocado WHERE consentimiento_id = ?",
                     (consentimiento_id,)).fetchone():
         raise DatoNoValido("Ese consentimiento ya estaba retirado.")
     if motivo is not None and len(motivo) > 300:
         raise DatoNoValido("El motivo tiene como mucho 300 caracteres.")
-    conn.execute("INSERT INTO consentimiento_revocado (consentimiento_id, revocado_en, persona_id, motivo)"
-                 " VALUES (?, ?, ?, ?)",
-                 (consentimiento_id, datetime.now().isoformat(timespec="seconds"), persona_id, motivo))
+    base = este["plantilla"].removesuffix(SUFIJO_MENORES)
+    ahora = datetime.now().isoformat(timespec="seconds")
+    iguales = [f["id"] for f in conn.execute(
+        "SELECT id FROM consentimiento c WHERE cliente_id = ? AND plantilla IN (?, ?) AND cita_id IS ? AND NOT EXISTS"
+        " (SELECT 1 FROM consentimiento_revocado r WHERE r.consentimiento_id = c.id)",
+        (este["cliente_id"], base, base + SUFIJO_MENORES, este["cita_id"]))]
+    conn.executemany("INSERT INTO consentimiento_revocado (consentimiento_id, revocado_en, persona_id, motivo)"
+                     " VALUES (?, ?, ?, ?)", [(i, ahora, persona_id, motivo) for i in iguales])
+    if base == COMERCIALES:
+        conn.execute("UPDATE cliente SET acepta_comunicaciones = 0 WHERE id = ?", (este["cliente_id"],))
 
 
-def vigente(conn: sqlite3.Connection, cliente_id: int, plantilla: str) -> bool:
-    """¿Tiene el cliente firmado ese consentimiento (o su versión de menores) y sin retirar?"""
+def sql_vale_por_edad(co: str, dia: str) -> str:
+    """Condición SQL: el consentimiento `co` lo firmó quien tenía que firmarlo, con la fecha de nacimiento de hoy en la
+    ficha. Lo que firmaron sus progenitores deja de valer cuando cumple 18; lo que firmó con menos de 16 años no vale.
+    `dia`: expresión SQL con el día de la cita."""
+    nacido = f"(SELECT fecha_nacimiento FROM cliente WHERE id = {co}.cliente_id)"
+    otros = f"EXISTS (SELECT 1 FROM consentimiento_firmante cf WHERE cf.consentimiento_id = {co}.id)"
+    return (f"({nacido} IS NULL OR CASE WHEN {otros} THEN date({nacido}, '+18 years') > {dia}"
+            f" ELSE date({nacido}, '+{EDAD_PROPIA} years') <= substr({co}.firmado_en, 1, 10) END)")
+
+
+def vigente(conn: sqlite3.Connection, cliente_id: int, plantilla: str, dia: str | None = None) -> bool:
+    """¿Tiene el cliente firmado ese consentimiento (o su versión de menores), sin retirar y por quien tocaba?"""
     return conn.execute(
         "SELECT 1 FROM consentimiento c LEFT JOIN consentimiento_revocado r ON r.consentimiento_id = c.id"
-        " WHERE c.cliente_id = ? AND c.plantilla IN (?, ?) AND r.consentimiento_id IS NULL",
-        (cliente_id, plantilla, plantilla + SUFIJO_MENORES)).fetchone() is not None
+        " WHERE c.cliente_id = ? AND c.plantilla IN (?, ?) AND r.consentimiento_id IS NULL AND "
+        + sql_vale_por_edad("c", "?"),
+        (cliente_id, plantilla, plantilla + SUFIJO_MENORES, dia or date.today().isoformat())).fetchone() is not None
 
 
 def de_cliente(conn: sqlite3.Connection, cliente_id: int) -> list[dict]:

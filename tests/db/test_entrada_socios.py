@@ -242,3 +242,22 @@ def test_solo_responde_a_peticiones_a_este_ordenador(idp):
     assert idp.post("/idp-simulado/authorize", headers={"host": "127.0.0.1:8000"}, follow_redirects=False, data={
         "usuario": "varios/juan@varios.invalid", "client_id": "oficina", "redirect_uri": VUELTA,
         "code_challenge": reto, "state": "s"}).status_code == 303
+
+
+def test_con_el_secreto_de_ejemplo_se_dice_que_falta_en_vez_de_un_error_500(idp, monkeypatch):
+    """24/12, primer arranque de verdad con Docker: quien copiaba .env.example y cambiaba solo las contraseñas veía la
+    lista de usuarios y, al elegir uno, un 500 sin explicación."""
+    from varios.api.identidad import SECRETO_DE_EJEMPLO
+
+    v, reto = _pkce()
+    params = {"response_type": "code", "client_id": "oficina", "redirect_uri": VUELTA, "code_challenge": reto,
+              "code_challenge_method": "S256"}
+    codigo = _codigo(idp, "varios/juan@varios.invalid", reto)
+    monkeypatch.setenv("VARIOS_JWT_SECRETO", SECRETO_DE_EJEMPLO)
+    ajustes.cache_clear()
+    r = idp.get("/idp-simulado/authorize", params=params)
+    assert r.status_code == 503 and "VARIOS_JWT_SECRETO" in r.text and "preparar_env" in r.text
+    assert "juan@varios.invalid" not in r.text and SECRETO_DE_EJEMPLO not in r.text
+    r = _canjear(idp, codigo, v)
+    assert r.status_code == 400 and "VARIOS_JWT_SECRETO" in r.json()["error_description"]
+    ajustes.cache_clear()

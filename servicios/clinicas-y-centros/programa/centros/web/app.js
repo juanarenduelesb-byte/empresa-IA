@@ -313,6 +313,8 @@ function pintaEntrar(est) {
 
 async function cargaCatalogo() {
   estado.cat = await api("GET", "/api/catalogo");
+  // Quien va a casa del cliente no tiene a nadie «en el centro»: la palabra es la de cada oficio.
+  ESTADO_CITA.en_centro[0] = tieneModulo("ordenes") ? "En el taller" : tieneModulo("coches") ? "Ha llegado" : ["obras", "presupuestos", "unidades"].some(tieneModulo) ? "En curso" : "En el centro";
   estado.yo = estado.cat.yo;
   document.getElementById("nombre-centro").textContent = estado.cat.centro.nombre;
   document.getElementById("quien").textContent = `${estado.yo.nombre} · ${nombreRol(estado.yo.rol)}`;
@@ -324,7 +326,7 @@ async function cargaCatalogo() {
   botonGestion.hidden = !!suyo && !suyo.length;
   botonGestion.textContent = suyo && suyo.length === 1 ? suyo[0] : "Gestión";
   // Informes, gastos e impuestos: solo dirección (la API también lo exige).
-  document.querySelector('#pestanas button[data-vista="informes"]').hidden = !esDireccion() || tieneModulo("presupuestos");
+  document.querySelector('#pestanas button[data-vista="informes"]').hidden = !esDireccion() || tieneModulo("presupuestos") || tieneModulo("carta");
   document.querySelector('#pestanas button[data-vista="presupuestos"]').hidden = !tieneModulo("presupuestos") || !esGestion();  // B1 (D-057)
   document.querySelector('#pestanas button[data-vista="clases"]').hidden = !tieneModulo("clases");  // fit (F1)
   document.querySelector('#pestanas button[data-vista="taller"]').hidden = !tieneModulo("ordenes");  // taller (T6)
@@ -339,13 +341,17 @@ async function cargaCatalogo() {
   // Taller (T16, F2): el mecánico, sin Clientes, Caja ni buscador de clientes (la API tampoco se los da). Reformas
   // (R1): el jefe de obra, igual (no ve facturas ni cobros); sus obras, con cliente y dirección, en «Obras».
   for (const v of ["clientes", "caja"]) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = v === "caja" ? sinCaja() || tieneModulo("presupuestos") : sinClientesNiCaja();
+  // Hostelería: carta y cocina, en hosteleria.js. Ni citas ni clientes ni caja: eso sigue en el TPV del local.
+  for (const v of ["carta", "cocina"]) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = !tieneModulo("carta");
+  for (const v of ["agenda", "clientes", "caja"]) if (tieneModulo("carta")) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = true;
+  if (!tieneModulo("carta")) document.querySelector('#pestanas button[data-vista="agenda"]').hidden = false;
   preparaBuscador();
   const buscador = document.querySelector(".buscador");
-  if (buscador) buscador.hidden = sinClientesNiCaja();
+  if (buscador) buscador.hidden = sinClientesNiCaja() || tieneModulo("carta");
   // R11 (F14 de la auditoría R10): los atajos de la barra, por rol. Sin clientes ni caja, solo «Hoy» y «Agenda».
   const atajos = document.querySelector(".atajos");
   if (atajos) {
-    atajos.replaceChildren(...(sinClientesNiCaja()
+    atajos.replaceChildren(...(tieneModulo("carta") ? [h("kbd", {}, "H"), " hoy"] : sinClientesNiCaja()
       ? [h("kbd", {}, "H"), " hoy · ", h("kbd", {}, "A"), " agenda"]
       : [h("kbd", {}, "/"), " buscar · ", h("kbd", {}, "N"), " cita", ...(tieneModulo("presupuestos") ? [" · ", h("kbd", {}, "P"), " presupuesto"] : sinCaja() ? [] : [" · ", h("kbd", {}, "C"), " caja"])]));
   }
@@ -395,9 +401,11 @@ function muestra(vista) {
     if (["presupuestos", "clientes"].includes(vista) && !esGestion()) vista = "agenda";
   }
   if (vista === "caja" && esComercial()) vista = "hoy";  // concesionario (K7, F1)
+  if (tieneModulo("carta") && !["hoy", "carta", "cocina", "gestion"].includes(vista)) vista = "hoy";  // hostelería
+  if (["carta", "cocina"].includes(vista) && !tieneModulo("carta")) vista = "hoy";
   estado.vista = vista;
   for (const b of document.querySelectorAll("#pestanas button")) b.classList.toggle("activa", b.dataset.vista === vista);
-  const f = { hoy: pintaHoy, clases: pintaClases, taller: pintaTaller, obras: pintaObras, coches: pintaCoches, reservas: pintaReservas, limpiezas: pintaLimpiezas, presupuestos: pintaPresupuestos, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, gestion: pintaGestion }[vista];
+  const f = { hoy: pintaHoy, clases: pintaClases, taller: pintaTaller, obras: pintaObras, coches: pintaCoches, reservas: pintaReservas, limpiezas: pintaLimpiezas, presupuestos: pintaPresupuestos, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, carta: pintaCarta, cocina: pintaCocina, gestion: pintaGestion }[vista];
   const espera = setTimeout(() => { if (estado.vista === vista) pinta(pantallaCargando()); }, 250);
   Promise.resolve().then(f).catch((e) => {
     if (estado.token && estado.vista === vista) pinta(pantallaError(e, () => muestra(vista)));
@@ -830,6 +838,7 @@ function dialogoDetalleCita(c) {
       // Alojamientos (A11, F7): «Han llegado» es de la reserva (empieza el plazo del art. 6.3 b del RD 933/2021); la cita no lo lleva.
       !tieneModulo("presupuestos") && pendiente && !c.llego_en && !tieneModulo("reservas") ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await api("POST", `/api/citas/${c.id}/llegada`); tras(`${c.cliente} ya está ${tieneModulo("coches") ? "aquí" : "en el centro"}.`); }) }, "Ha llegado") : null,
       pendiente && !c.llego_en ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => { if (!(await confirma(`¿${c.cliente} no ha venido?`, ["La cita queda como «no vino» y cuenta en su ficha.", "El hueco no se libera: la hora ya ha pasado o está pasando."], "No vino", true))) return; await api("POST", `/api/citas/${c.id}/no_vino`); tras("Marcada como «no vino»."); }) }, "No vino") : null,
+      c.estado === "no_vino" && !tieneModulo("reservas") ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await api("POST", `/api/citas/${c.id}/al_final_vino`); tras(`${c.cliente} ha venido: la cita vuelve a estar en marcha.`); }) }, "Al final ha venido") : null,
       sinClientesNiCaja() ? null : h("button", { type: "button", class: "secundario", onclick: () => { cierraDialogo(); abreFicha(c.cliente_id); } }, "Ver ficha"),
       tieneModulo("notas_sesion") && esClinico() && !["anulada", "no_vino"].includes(c.estado) && c.inicio.slice(0, 10) <= hoyISO()
         ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoNota(c)) }, "Nota de la sesión") : null,
@@ -843,7 +852,7 @@ function dialogoDetalleCita(c) {
     h("div", { class: "acciones" },
       pendiente ? h("button", { type: "button", class: "peligro", onclick: intenta(async () => {
         if (!(await confirma(`¿Anular la cita de ${c.cliente}?`, [`${fechaLarga(c.inicio.slice(0, 10))} a las ${c.inicio.slice(11, 16)} · ${c.servicio}.`, "El hueco queda libre para otra cita.", "La cita anulada se queda en su ficha."], "Anular la cita", true))) return;
-        const r = await api("POST", `/api/citas/${c.id}/anular`); tras("Cita anulada.");
+        const r = await api("POST", `/api/citas/${c.id}/anular`); tras(r.aviso ? `Cita anulada. ${r.aviso}` : "Cita anulada.");
         if (r.espera && r.espera.length) dialogoHuecoLibre(r.hueco, r.espera);
       }) }, "Anular cita") : null,
       h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar")));
@@ -1082,7 +1091,7 @@ function pintaFicha(d) {
     }
     const datos = { nombre: valor(form, "nombre"), ficha, acepta_comunicaciones: form.elements.acepta_comunicaciones.checked };
     for (const k of ["apellidos", "telefono", "email", "fecha_nacimiento", "avisos", "notas", "fiscal_nombre", "fiscal_nif", "fiscal_direccion"]) datos[k] = valor(form, k) || null;
-    if (d) { await api("PATCH", `/api/clientes/${c.id}`, datos); avisa("Ficha guardada."); abreFicha(c.id); }
+    if (d) { await api("PATCH", `/api/clientes/${c.id}`, { ...datos, huella_vista: d.huella }); avisa("Ficha guardada."); abreFicha(c.id); }
     else { const r = await api("POST", "/api/clientes", datos); avisa("Cliente creado."); abreFicha(r.id); }
   }));
   const historial = d ? lineaDeTiempo(d, c) : null;
@@ -1229,7 +1238,7 @@ function muestraFactura(f, alCambiar) {
       h("td", { class: "num" }, String(l.cantidad)), h("td", { class: "num" }, euros(l.precio_unit_cent)), h("td", { class: "num" }, euros(l.total_cent))))));
   const totales = h("dl", { class: "totales-factura" },
     f.base_cent && !f.rebu ? [h("dt", {}, "Base imponible"), h("dd", {}, euros(f.base_cent))] : null,  // K3: en REBU no se desglosa
-    f.cuota_cent ? [h("dt", {}, `IVA ${(f.tipo_iva_bp / 100).toLocaleString("es-ES")} %`), h("dd", {}, euros(f.cuota_cent))] : null,
+    f.cuota_cent ? (f.tipos_iva || [{ tipo_bp: f.tipo_iva_bp, cuota_cent: f.cuota_cent }]).map((x) => [h("dt", {}, `IVA ${(x.tipo_bp / 100).toLocaleString("es-ES")} %`), h("dd", {}, euros(x.cuota_cent))]) : null,
     f.exento_cent ? [h("dt", {}, "Exento de IVA"), h("dd", {}, euros(f.exento_cent))] : null,
     h("dt", { class: "total" }, "Total"), h("dd", { class: "total" }, euros(f.total_cent)));
   const acciones = [h("button", { type: "button", class: "secundario", onclick: () => window.print() }, "Imprimir o guardar como PDF")];
@@ -1419,10 +1428,16 @@ async function vistaCobrar(resumen) {
       } }, "×")))
       : [h("div", { class: "vacio-ticket" }, h("strong", {}, "Ticket vacío"), h("span", {}, tieneModulo("coches") || tieneModulo("reservas") || tieneModulo("ordenes") || tieneModulo("obras") ? "Toca un producto para añadirlo." : "Toca un servicio o un producto para añadirlo."))]));
     totalEl.replaceChildren(h("span", {}, "Total"), h("strong", {}, euros(total())));
+    quienEl.hidden = !(tieneModulo("comisiones") && estado.caja.some(sinQuien));
     pintaBonos();
     pintaPagos();
   };
   const anade = (l) => { estado.caja.push(l); refresca(); };
+  // Un servicio suelto o un bono no sabe quién lo hizo (una cita, sí): sin decirlo, nadie cobra su comisión.
+  const sinQuien = (l) => l.tipo !== "producto" && !l.cita_id && !l.plan_linea_id;
+  const equipo = cat.personas.filter((p) => p.tiene_agenda);
+  const quien = h("select", {}, opciones(equipo, equipo.some((p) => p.id === estado.yo.id) ? estado.yo.id : null, "Sin decir (nadie cobra comisión)"));
+  const quienEl = h("label", { class: "quien-lo-hizo" }, "Quién lo ha hecho o vendido", quien);
 
   const fichas = (titulo, lista, crear) => h("section", { class: "bloque-caja" }, h("h3", {}, titulo),
     h("div", { class: "rejilla-fichas" }, lista.map((x) => h("button", { type: "button", class: `ficha-venta${x.agotado ? " agotado" : ""}`, disabled: !!x.agotado, onclick: () => anade(crear(x)) },
@@ -1469,7 +1484,8 @@ async function vistaCobrar(resumen) {
     if (!estado.caja.length) throw new Error("Añade algo al ticket.");
     const t = total();
     const lineas = estado.caja.map((l) => ({ tipo: l.tipo, ref_id: l.ref_id, cantidad: l.cantidad, precio_unit_cent: l.bono_id ? null : l.precio_cent,
-      cita_id: l.cita_id || null, bono_id: l.bono_id || null, sesiones: l.sesiones || null, plan_linea_id: l.plan_linea_id || null }));
+      cita_id: l.cita_id || null, bono_id: l.bono_id || null, sesiones: l.sesiones || null, plan_linea_id: l.plan_linea_id || null,
+      persona_id: sinQuien(l) && !quienEl.hidden ? Number(quien.value) || null : null }));
     const lista = t > 0 ? pagos.filter((p) => p.importe_cent > 0) : [];
     const suma = lista.reduce((s, p) => s + p.importe_cent, 0);
     if (t > 0 && suma !== t) throw new Error(`Los pagos suman ${euros(suma)} y el total es ${euros(t)}.`);
@@ -1502,7 +1518,7 @@ async function vistaCobrar(resumen) {
         productos || h("p", { class: "tenue" }, "No hay productos dados de alta."))
         : h("div", { class: "catalogo-caja" }, servicios, productos,
           h("details", { class: "bloque-caja" }, h("summary", {}, "Vender un bono de sesiones"), bonoForm)),
-      h("aside", { class: "tarjeta ticket-vivo" }, h("h2", {}, "Ticket"), cabCliente, bonosEl, lineasEl, totalEl, pagosEl, documentoEl, cobrar)));
+      h("aside", { class: "tarjeta ticket-vivo" }, h("h2", {}, "Ticket"), cabCliente, bonosEl, lineasEl, quienEl, totalEl, pagosEl, documentoEl, cobrar)));
   pintaDocumento();
   refresca();
   return vista;
@@ -1662,6 +1678,8 @@ function panelCierre(r, recarga) {
     return panel;
   }
   if (!esGestion()) { panel.append(h("p", { class: "vacio" }, "El cierre lo hace recepción o dirección.")); return panel; }
+  // Cerrar por error un día que no ha llegado lo dejaba sin poder cobrar, y un cierre no se deshace (24/12).
+  if (r.dia > hoyISO()) { panel.append(h("p", { class: "vacio" }, "Ese día todavía no ha llegado: su caja se cierra al terminar el día.")); return panel; }
   const fondo = h("input", { inputmode: "decimal", value: "0,00", "aria-label": "Fondo inicial en euros" });
   const contado = h("input", { inputmode: "decimal", placeholder: "0,00", "aria-label": "Efectivo contado en euros" });
   const cuenta = h("div", {});
@@ -1802,7 +1820,8 @@ function panelFacturacion(conf, recarga) {
         h("label", {}, "Letras", h("input", { name: "codigo", required: true, maxlength: 4, pattern: "[A-Za-z]{1,4}", style: "text-transform:uppercase" })),
         h("label", {}, "Tipo", h("select", { name: "tipo" }, h("option", { value: "simplificada" }, "Simplificada"), h("option", { value: "completa" }, "Completa"), h("option", { value: "rectificativa" }, "Rectificativa"))),
         h("label", {}, "Descripción", h("input", { name: "descripcion", required: true, maxlength: 120 })),
-        h("button", { type: "submit", class: "secundario" }, "Crear serie")));
+        h("button", { type: "submit", class: "secundario" }, "Crear serie")),
+      h("p", { class: "tenue pequeno" }, "Crear una serie no cambia la que usa el programa. Elegir otra al facturar todavía no se puede desde la pantalla."));
     const f = nueva.querySelector("form");
     f.addEventListener("submit", intenta(async (ev) => {
       ev.preventDefault();
@@ -2013,7 +2032,7 @@ function firmasPendientes(d) {
   return salida;
 }
 async function firmarConsentimiento(cliente, plantilla, alTerminar, cita) {
-  dialogoFirma(cliente, await api("GET", "/api/consentimientos/plantillas"), alTerminar || (() => {}), plantilla, cita || null);
+  dialogoFirma(cliente, await api("GET", `/api/consentimientos/plantillas?cliente_id=${cliente.id}`), alTerminar || (() => {}), plantilla, cita || null);
 }
 
 function bloqueConsentimientos(c, d) {
@@ -2102,7 +2121,7 @@ function dialogoFirma(c, r, alTerminar, elegida, cita) {
   const firmaPropia = h("div", {},
     h("div", { class: "titulo-bloque" }, h("h3", {}, `Firma de ${nombre}`), h("button", { type: "button", class: "enlace", onclick: () => zona.lienzo.borrar() }, "Borrar y repetir")),
     zona);
-  const ponMenores = () => { const m = !!r.plantillas[Number(sel.value)].menores; bloqueMenores.hidden = !m; firmaPropia.hidden = m; };
+  const ponMenores = () => { const m = !!r.plantillas[Number(sel.value)].menores || r.firman_otros; bloqueMenores.hidden = !m; firmaPropia.hidden = m; };
   sel.addEventListener("change", () => { pon(); ponMenores(); }); pon(); ponMenores();
   abreDialogo(h("div", { class: "dialogo-firma" },
     h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, "Consentimiento para firmar en la tablet"), h("h2", {}, nombre))),
@@ -2116,7 +2135,7 @@ function dialogoFirma(c, r, alTerminar, elegida, cita) {
         if (p.pide_explicacion && !explicacion.value.trim()) { explicacion.focus(); throw new Error("Escribe lo que has explicado: sale en el documento firmado."); }
         const datos = { plantilla: p.nombre };
         if (p.por_cita) datos.cita_id = cita.id;
-        if (p.menores) {
+        if (p.menores || r.firman_otros) {
           const lista = [p1, ...(uno.checked ? [] : [p2])];
           for (const x of lista) {
             if (x.nombreP.value.trim().length < 3) { x.nombreP.focus(); throw new Error("Escribe el nombre y apellidos de quien firma."); }
@@ -2274,7 +2293,7 @@ function bloqueNotas(c) {
 // ---------- psicología: notas de sesión confidenciales (D1, PS1) ----------
 // Solo las lee quien las escribe: el servidor las guarda cifradas con la clave de cada profesional y no se las da
 // a nadie más (ni a dirección ni a recepción, tampoco al exportar).
-const LEYENDA_CONFIDENCIAL = "Solo las lees tú: van cifradas con tu clave. Ni dirección ni recepción pueden verlas, tampoco al exportar.";
+const LEYENDA_CONFIDENCIAL = "Van cifradas con tu clave: ni recepción ni dirección las ven en su pantalla, tampoco al exportar. Se abren con tu PIN: no lo compartas, y si te lo cambian sin pedirlo tú, dilo.";
 
 function avisoConfidenciales() {
   return h("div", { class: "tarjeta bloque-confidencial bloqueado" }, h("h2", {}, "🔒 Notas de cada sesión"),
@@ -2736,6 +2755,11 @@ function dialogoAceptar(p, alCambiar) {
   const ponTotal = () => { total.textContent = euros(p.lineas.filter((l) => marcadas.has(l.id)).reduce((t, l) => t + l.precio_cent, 0)); };
   ponTotal();
   const zona = lienzoFirma();
+  // Un menor de 16 años no firma él: se escribe quién firma en su nombre.
+  const quien = h("input", { maxlength: 120, autocomplete: "off", placeholder: "Nombre y apellidos" });
+  const es = h("select", {}, ["Madre", "Padre", "Tutor o tutora legal"].map((x) => h("option", { value: x }, x)));
+  const menor = p.firman_otros ? h("div", { class: "bloque-menores" }, h("p", { class: "alerta suave" }, "El paciente es menor de 16 años: firma en su nombre su madre, su padre o su tutor. Propuesta sin revisión legal."),
+    h("div", { class: "fila" }, h("label", {}, "Quien firma", quien), h("label", {}, "Es", es))) : null;
   const filas = p.lineas.map((l) => h("label", { class: "casilla linea-aceptar" },
     h("input", { type: "checkbox", checked: true, onchange: (ev) => { if (ev.target.checked) marcadas.add(l.id); else marcadas.delete(l.id); ponTotal(); } }),
     h("span", {}, h("strong", {}, l.descripcion.split(" · pieza")[0]), h("span", { class: "tenue pequeno" }, ` Fase ${l.fase}${l.pieza ? " · pieza " + piezaTexto(l) : ""}`)),
@@ -2745,16 +2769,18 @@ function dialogoAceptar(p, alCambiar) {
     h("p", { class: "tenue" }, "El paciente marca lo que acepta. Lo que no marque queda en el plan como «No aceptada»."),
     h("div", { class: "lista-aceptar" }, filas),
     h("p", { class: "total-aceptar" }, "Acepta ", total, ` de ${euros(p.sumas_cent.total)} presupuestados`),
-    zona,
+    menor, zona,
     h("p", { class: "tenue pequeno" }, `Al guardar se apuntan la fecha, la hora y quién lo recoge (${estado.yo.nombre}). Presupuesto orientativo: no es factura.`),
     h("div", { class: "acciones" },
       h("button", { type: "button", class: "secundario", onclick: () => zona.lienzo.borrar() }, "Borrar firma"),
       h("button", { type: "button", class: "secundario", onclick: () => dialogoPlan(p, alCambiar) }, "Volver"),
       h("button", { type: "button", onclick: intenta(async () => {
         if (!marcadas.size) throw new Error("Marca al menos un tratamiento. Si no acepta ninguno, vuelve y pulsa «Rechaza».");
-        if (zona.lienzo.trazos < 5) throw new Error("Falta la firma del paciente.");
+        if (menor && quien.value.trim().length < 3) { quien.focus(); throw new Error("Escribe el nombre y apellidos de quien firma."); }
+        if (zona.lienzo.trazos < 5) throw new Error(menor ? "Falta la firma." : "Falta la firma del paciente.");
         const todas = marcadas.size === p.lineas.length;
-        await api("POST", `/api/planes/${p.id}/aceptar_firmado`, { aceptadas: todas ? null : [...marcadas], firma_png_base64: zona.lienzo.toDataURL("image/png") });
+        await api("POST", `/api/planes/${p.id}/aceptar_firmado`, { aceptadas: todas ? null : [...marcadas], firma_png_base64: zona.lienzo.toDataURL("image/png"),
+          representante: menor ? { nombre: quien.value.trim(), relacion: es.value } : null });
         alCambiar(); if (estado.recargaTratamientos) estado.recargaTratamientos();
         avisa("Presupuesto aceptado y firmado.");
         verPresupuesto(await api("GET", `/api/planes/${p.id}/documento`), alCambiar);
@@ -2812,7 +2838,8 @@ function dialogoHecha(p, l, recarga, alCambiar) {
   const servicio = estado.cat.servicios.find((x) => x.id === l.servicio_id);
   const sugerido = { Empaste: "obturacion", "Extracción simple": "ausente", Corona: "corona", Endodoncia: "endodoncia", Implante: "implante" }[servicio ? servicio.nombre : ""];
   leyenda().then((ley) => {
-    const lista = l.cara ? ley.estados_cara : ley.estados_pieza;
+    // Un empaste de varias caras es una línea sin cara: se anota en las caras que tenían caries.
+    const lista = l.cara ? ley.estados_cara : sugerido === "obturacion" ? { obturacion: ley.estados_cara.obturacion, ...ley.estados_pieza } : ley.estados_pieza;
     sel.append(...Object.entries(lista).map(([k, v]) => h("option", { value: k, selected: k === sugerido }, v)));
   }).catch((e) => avisa(e.message, true));
   abreDialogo(h("h2", {}, `Hecho: ${l.descripcion}`),
@@ -2846,7 +2873,7 @@ function bloqueTratamientos(c) {
       h("span", { class: `marca-trat ${hecho ? "ok" : ""}`, "aria-hidden": "true" }, hecho ? "✓" : ""),
       h("span", { class: "texto-trat" }, h("strong", {}, l.descripcion.split(" · pieza")[0] + (l.pieza ? ` · ${piezaTexto(l)}` : "")),
         h("span", { class: "tenue pequeno" }, hecho ? [fecha(l.hecha_en.slice(0, 10)), l.hecha_por, l.presupuesto_numero].filter(Boolean).join(" · ") : [`Fase ${l.fase}`, l.presupuesto_numero].filter(Boolean).join(" · "))),
-      hecho ? h("span", { class: "cobro-trat" }, h("span", { class: "num" }, euros(l.precio_cent)),
+      hecho ? h("span", { class: "cobro-trat" }, h("span", { class: "num" }, euros(l.cobrado_ticket ? l.cobrado_cent : l.precio_cent)),
         l.cobrado_ticket ? h("span", { class: "pastilla ok", title: `Cobrado en el ticket ${l.cobrado_ticket}` }, "✓ Cobrado")
           : h("button", { type: "button", class: "pequeno secundario", onclick: () => cobrarTratamientos(c, [l]) }, "Cobrar"))
         : h("span", { class: "num" }, euros(l.precio_cent)),
@@ -2951,7 +2978,7 @@ function dialogoHistoria(c, r, alGuardar) {
     const datos = {};
     for (const cp of r.campos) datos[cp.clave] = valor(form, cp.clave) || null;
     if (!Object.values(datos).some(Boolean)) throw new Error("Escribe al menos un apartado de la valoración.");
-    await api("POST", `${c.base || `/api/clientes/${c.id}`}/historia`, datos);
+    await api("POST", `${c.base || `/api/clientes/${c.id}`}/historia`, { ...datos, version_vista: r.actual ? r.actual.version : 0 });
     avisa("Valoración guardada."); cierraDialogo(); alGuardar();
   }));
   abreDialogo(form);
@@ -3138,7 +3165,7 @@ function dialogoEjercicio(e, alGuardar) {
   form.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
     const datos = { nombre: valor(form, "nombre"), descripcion: valor(form, "descripcion"), zona: valor(form, "zona"), repeticiones: valor(form, "repeticiones") };
-    if (valor(form, "series")) datos.series = Number(valor(form, "series"));
+    datos.series = valor(form, "series") ? Number(valor(form, "series")) : null;
     let id = e && e.id;
     if (e) await api("PATCH", `/api/ejercicios/${id}`, datos);
     else id = (await api("POST", "/api/ejercicios", { ...datos, zona: datos.zona || null, repeticiones: datos.repeticiones || null })).id;
@@ -4916,7 +4943,7 @@ function dialogoEntrega(r, alEntregar, volver) {
   const caja = h("div", { class: "pantalla-recepcion" },
     h("div", { class: "cabecera-dialogo cabecera-recepcion" }, placa(r.vehiculo),
       h("div", {}, h("span", { class: "tenue pequeno" }, `Orden ${o.numero}`), h("h2", {}, r.sin_reparar ? "Devolver el coche sin reparar" : "Entregar el coche"), h("span", { class: "tenue" }, `${r.vehiculo.marca} ${r.vehiculo.modelo} · ${nombreCliente}`))),
-    r.sin_reparar ? h("p", { class: "alerta" }, "No aceptó el presupuesto: el coche se devuelve como entró, según la recepción firmada (art. 14.4).")
+    r.sin_reparar ? h("p", { class: "alerta" }, "No aceptó el presupuesto: el coche se devuelve como entró (art. 14.4).")
       : h("p", {}, h("strong", {}, `Trabajos aceptados: ${euros(r.aceptado_cent)}`), h("span", { class: "tenue pequeno" }, " IVA incluido. La factura se emite en la orden (art. 15.1).")),
     faltaEntrega.length ? h("div", { class: "alerta aviso-entrega" }, h("strong", {}, "Antes de entregar"), h("ul", {}, faltaEntrega.map((x) => h("li", {}, x))),
       h("span", { class: "tenue pequeno" }, "Se puede entregar igual: lo decide el taller, y ya lo has confirmado.")) : null,
@@ -5817,6 +5844,21 @@ function editorHorario(tramos, { textoCerrado = "Cerrado" } = {}) {
 }
 
 // Aviso de citas que quedan fuera tras cambiar un horario o cerrar unos días.
+// Días que se acaban de cerrar en un gimnasio: las clases con gente, si cierra el centro, o todas las suyas, si quien
+// falta es un monitor (`clases.en_dias`), y las citas que hubiera. No se anula nada solo.
+function avisaCierreConClases(clases, citas, monitor) {
+  const efectos = (lista, texto) => [h("ul", { class: "efectos" }, lista.slice(0, 12).map((x) => h("li", {}, texto(x)))),
+    lista.length > 12 ? h("p", { class: "tenue pequeno" }, `Y ${lista.length - 12} más.`) : null];
+  abreDialogo(h("h2", {}, monitor ? `${nombreCorto(monitor)} tenía clases esos días` : "Esos días ya había clases con gente"),
+    h("p", { class: "tenue" }, monitor ? "No se ha anulado nada. Si las da otra persona, avísala; si no, anúlalas en «Clases» y avisa a los socios." : "Ya no se pueden reservar, pero no se ha anulado nada: anúlalas en «Clases» y avisa a los socios con el mensaje ya escrito."),
+    efectos(clases, (c) => `${fechaCorta(c.inicio)} · ${c.tipo} · ${plural(c.reservas, "socio apuntado", "socios apuntados")}`),
+    citas.length ? [h("p", { class: "tenue" }, `Y ${plural(citas.length, "cita pendiente", "citas pendientes")}, para mover en la agenda:`),
+      efectos(citas, (c) => `${fechaCorta(c.inicio)} · ${c.cliente}${c.persona ? ` (${c.persona})` : ""}`)] : null,
+    h("div", { class: "acciones" },
+      h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Entendido"),
+      h("button", { type: "button", onclick: () => { cierraDialogo(); estado.semanaClases = clases[0].inicio.slice(0, 10); muestra("clases"); } }, "Ir a las clases")));
+}
+
 function avisaCitasFuera(lista, texto) {
   if (!lista.length) return;
   abreDialogo(h("h2", {}, texto),
@@ -5832,9 +5874,11 @@ async function pintaGestion() {
   const dir = esDireccion();
   const sala = estado.cat.perfil.sala;
   const pestanas = [];
-  if (dir) pestanas.push(["equipo", "Equipo"], ["servicios", tieneModulo("coches") || tieneModulo("obras") || tieneModulo("presupuestos") ? "Visitas" : "Servicios"]);  // reformas: R11 (F7)
+  const hosteleria = tieneModulo("carta");
+  if (dir && hosteleria) pestanas.push(["equipo", "Equipo"]);
+  else if (dir) pestanas.push(["equipo", "Equipo"], ["servicios", tieneModulo("coches") || tieneModulo("obras") || tieneModulo("presupuestos") ? "Visitas" : "Servicios"]);  // reformas: R11 (F7)
   if (tieneModulo("stock") && (dir || esGestion())) pestanas.push(["productos", dir ? "Productos y stock" : "Stock"]);
-  if (dir) pestanas.push(["horario", "Horario y festivos"], ["salas", mayus(sala.plural) + (tieneModulo("quirofano") ? " y quirófano" : "")]);
+  if (dir && !hosteleria) pestanas.push(["horario", "Horario y festivos"], ["salas", mayus(sala.plural) + (tieneModulo("quirofano") ? " y quirófano" : "")]);
   if (dir && tieneModulo("consentimientos")) pestanas.push(["consentimientos", "Consentimientos"]);
   if (dir && tieneModulo("cartilla")) pestanas.push(["cartilla", "Vacunas y desparasitaciones"]);
   if (dir && tieneModulo("ordenes")) pestanas.push(["inspeccion", "Inspección"], ["ajustes-taller", "Garantía y estancia"]);
@@ -5843,10 +5887,10 @@ async function pintaGestion() {
   if (tieneModulo("comisiones")) pestanas.push(["comisiones", dir ? "Comisiones" : "Mis comisiones"]);
   if (tieneModulo("ejercicios") && esClinico()) pestanas.push(["ejercicios", "Ejercicios"]);
   if (esGestion()) pestanas.push(["tablets", "Tablets y móviles"]);
-  if (dir) pestanas.push(["importar", "Importar y exportar"], ["copias", "Copias de seguridad"]);
+  if (dir) pestanas.push(["importar", hosteleria ? "Exportar" : "Importar y exportar"], ["copias", "Copias de seguridad"]);
   if (!pestanas.some((p) => p[0] === estado.pestanaGestion)) estado.pestanaGestion = pestanas.length ? pestanas[0][0] : null;
   const cabecera = h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Gestión"),
-    h("p", { class: "tenue" }, dir ? tieneModulo("presupuestos") ? "Equipo, tipos de visita, horario y copias. Las tarifas y tus datos están en Presupuestos." : `Equipo, ${tieneModulo("coches") || tieneModulo("obras") ? "visitas" : "servicios"} y precios, horario, salas y textos ${delCentro()}. Solo lo ve dirección.` : "La configuración del centro la lleva dirección. Aquí tienes lo tuyo.")));
+    h("p", { class: "tenue" }, dir ? hosteleria ? "Equipo, tablets y copias. Los platos están en Carta y el plan, en Cocina." : tieneModulo("presupuestos") ? "Equipo, tipos de visita, horario y copias. Las tarifas y tus datos están en Presupuestos." : `Equipo, ${tieneModulo("coches") || tieneModulo("obras") ? "visitas" : "servicios"} y precios, horario, salas y textos ${delCentro()}. Solo lo ve dirección.` : "La configuración del centro la lleva dirección. Aquí tienes lo tuyo.")));
   if (!pestanas.length) return pinta(cabecera, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Nada que gestionar"), h("span", {}, "La configuración del centro es solo para dirección.")));
   const barra = h("div", { class: "pestanas", role: "tablist" }, pestanas.map(([clave, titulo]) =>
     h("button", { type: "button", role: "tab", class: estado.pestanaGestion === clave ? "activa" : null, "aria-selected": String(estado.pestanaGestion === clave), onclick: () => { estado.pestanaGestion = clave; pintaGestion(); } }, titulo)));
@@ -5874,13 +5918,14 @@ function filaClicable(attrs, abrir, ...celdas) {
 function vistaEquipo(g, recarga) {
   const activas = g.equipo.filter((p) => p.activa).length;
   const conCom = tieneModulo("comisiones"); // fisio, dental, psicología o nutrición no pagan comisiones: ni columnas
+  const sinAgenda = tieneModulo("carta"); // hostelería: aquí no se dan citas
   const tabla = h("table", { class: "tabla-tickets tabla-gestion" },
-    h("thead", {}, h("tr", {}, h("th", {}, "Persona"), h("th", {}, "Rol"), h("th", {}, "Agenda"), conCom ? [h("th", { class: "num" }, "Comisión servicios"), h("th", { class: "num" }, "Comisión producto")] : null, h("th", {}, "Próximas"))),
+    h("thead", {}, h("tr", {}, h("th", {}, "Persona"), h("th", {}, "Rol"), sinAgenda ? null : h("th", {}, "Agenda"), conCom ? [h("th", { class: "num" }, "Comisión servicios"), h("th", { class: "num" }, "Comisión producto")] : null, h("th", {}, sinAgenda ? "" : "Próximas"))),
     h("tbody", {}, g.equipo.map((p) => filaClicable({ class: p.activa ? null : "de-baja" }, () => dialogoPersona(p, g, recarga),
       h("td", {}, h("div", { class: "persona-celda" }, h("span", { class: "avatar mini", style: colorPersona(p.id) }, iniciales(p.nombre)),
         h("div", {}, h("strong", {}, p.nombre), p.id === estado.yo.id ? h("span", { class: "tenue pequeno" }, "Tú") : null))),
       h("td", {}, h("span", { class: `pastilla ${p.rol === "admin" ? "conf" : "gris"}` }, nombreRol(p.rol))),
-      h("td", { class: "tenue" }, p.tiene_agenda ? (p.horario.length ? resumenHorario(p.horario) : `Horario ${delCentro()}`) : "Sin agenda"),
+      sinAgenda ? null : h("td", { class: "tenue" }, p.tiene_agenda ? (p.horario.length ? resumenHorario(p.horario) : `Horario ${delCentro()}`) : "Sin agenda"),
       conCom ? [h("td", { class: "num" }, porcentaje(p.comision_servicios_bp)), h("td", { class: "num" }, porcentaje(p.comision_productos_bp))] : null,
       h("td", {}, p.activa ? (p.citas_pendientes ? h("span", { class: "tenue pequeno sin-corte", title: "Citas pendientes de hoy en adelante" }, plural(p.citas_pendientes, "cita", "citas")) : null)
         : h("span", { class: "pastilla mal" }, "De baja"))))));
@@ -5904,7 +5949,7 @@ function camposPersona(p) {
       h("label", {}, "Comisión en servicios (%)", h("input", { name: "com_s", inputmode: "decimal", value: comS })),
       h("label", {}, "Comisión en producto (%)", h("input", { name: "com_p", inputmode: "decimal", value: comP })))
       : [h("input", { type: "hidden", name: "com_s", value: comS }), h("input", { type: "hidden", name: "com_p", value: comP })],
-    interruptor("Tiene agenda (se le pueden dar citas)", p ? p.tiene_agenda : true, null, { name: "agenda" }),
+    tieneModulo("carta") ? h("input", { type: "checkbox", hidden: true, name: "agenda" }) : interruptor("Tiene agenda (se le pueden dar citas)", p ? p.tiene_agenda : true, null, { name: "agenda" }),
     h("p", { class: "tenue pequeno" }, `Dirección lo ve todo y gestiona el centro; recepción da citas, cobra y cierra la caja; cada profesional ve la agenda${conCom ? ", las fichas y sus comisiones" : " y las fichas"}.`),
   ];
 }
@@ -6173,7 +6218,8 @@ function vistaHorario(g, recarga) {
     const r = await api("POST", "/api/gestion/festivos", { desde: valor(form, "desde"), hasta: valor(form, "hasta") || null, motivo: valor(form, "motivo"), persona_id: persona ? Number(persona) : null });
     avisa(`${plural(r.dias, "día cerrado", "días cerrados")}${persona ? ` para ${nombreCorto(porId(conAgenda, Number(persona)).nombre)}` : ""}.`);
     await recarga();
-    avisaCitasFuera(r.citas_afectadas, "Esos días ya había citas");
+    if (r.clases_afectadas.length) avisaCierreConClases(r.clases_afectadas, r.citas_afectadas, persona && porId(conAgenda, Number(persona)).nombre);
+    else avisaCitasFuera(r.citas_afectadas, "Esos días ya había citas");
   }));
   const lista = g.festivos.length ? h("ul", { class: "lista-festivos" }, g.festivos.map((f) => h("li", {},
     h("span", { class: `punto ${f.persona_id ? "morado" : "ambar"}`, "aria-hidden": "true" }),
@@ -6388,7 +6434,7 @@ async function vistaImportar() {
   const exportarTarjeta = h("section", { class: "tarjeta" },
     h("div", { class: "titulo-bloque" }, h("h2", {}, tieneModulo("coches") || tieneModulo("presupuestos") ? "Exportar todo" : "Exportar todo el centro"),
       h0.exportaciones.length ? h("span", { class: "tenue pequeno" }, `Última: ${fechaHora(h0.exportaciones[0].momento)} (${h0.exportaciones[0].persona})`) : null),
-    h("p", { class: "tenue" }, `Un archivo ZIP con todo: clientes, ${tieneModulo("vehiculos") ? "vehículos, " : ""}${tieneModulo("obras") ? "obras, banco de precios, " : ""}${tieneModulo("coches") ? "coches, sus ventas, lotes, " : ""}${tieneModulo("presupuestos") ? "tarifas, presupuestos con sus versiones y firmas, citas y fichas," : "citas, ventas, bonos, servicios, productos, fichas, firmas, fotos y documentos,"} en hojas para Excel (CSV) y en JSON para otro programa. Los datos son vuestros y os los lleváis cuando queráis. Los PIN del equipo no salen.`),
+    h("p", { class: "tenue" }, tieneModulo("carta") ? "Un archivo ZIP con todo: ingredientes, recetas, versiones de la carta y registros de cocina, en CSV y JSON." : `Un archivo ZIP con todo: clientes, ${tieneModulo("vehiculos") ? "vehículos, " : ""}${tieneModulo("obras") ? "obras, banco de precios, " : ""}${tieneModulo("coches") ? "coches, sus ventas, lotes, " : ""}${tieneModulo("presupuestos") ? "tarifas, presupuestos con sus versiones y firmas, citas y fichas," : "citas, ventas, bonos, servicios, productos, fichas, firmas, fotos y documentos,"} en hojas para Excel (CSV) y en JSON para otro programa. Los datos son vuestros y os los lleváis cuando queráis. Los PIN del equipo no salen.`),
     h("div", { class: "acciones-fila" },
       h("button", { type: "button", class: "secundario", onclick: intenta(async (ev) => {
         const b = ev.currentTarget; b.disabled = true; b.textContent = "Preparando el archivo…";
@@ -6422,6 +6468,7 @@ async function vistaImportar() {
           await repinta();
         }) }, "Deshacer")))))))) : null;
 
+  if (tieneModulo("carta")) return h("div", { class: "pila" }, exportarTarjeta);  // hostelería: no hay clientes que traer
   return h("div", { class: "pila" }, h("section", { class: "tarjeta" }, pasoImportar(repinta)), historial, exportarTarjeta);
 }
 
@@ -6906,7 +6953,9 @@ async function bloqueComisiones() {
     h("div", { class: "titulo-bloque" }, h("div", {}, h("h2", {}, dir ? "Comisiones del equipo" : "Mis comisiones"),
       h("span", { class: "tenue" }, "De lo cobrado en caja, con el porcentaje que tenía cada persona al cobrar. Los tickets anulados no cuentan.")),
       !dir ? h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoComisiones(estado.yo.id, rg)) }, "Ver detalle") : null),
-    filtros, cifras, tabla);
+    filtros, cifras,
+    r.sin_persona_cent ? h("p", { class: "alerta suave" }, `Hay ${euros(r.sin_persona_cent)} en servicios y bonos cobrados sin decir quién los hizo o los vendió: no dan comisión a nadie. Se dice en la caja, en «Quién lo ha hecho o vendido».`) : null,
+    tabla);
 }
 
 async function dialogoComisiones(personaId, rg) {
@@ -6970,10 +7019,11 @@ function cobrarCita(c) {
 async function pintaHoy() {
   const r = await api("GET", "/api/hoy");
   if (tieneModulo("presupuestos")) return pintaHoyPres(r);  // B1 (D-057)
+  if (r.hosteleria) return pintaHoyHosteleria(r);
   const ahora = new Date(); ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset());
   const ya = ahora.toISOString().slice(0, 16);
   const estadoCita = (c) => c.estado === "hecha" ? ["Atendida", "ok"] : c.estado === "no_vino" ? ["No vino", "mal"]
-    : c.llego_en ? [tieneModulo("coches") ? "Ha llegado" : "En el centro", "en"] : c.fin < ya ? ["Sin marcar", "aviso"] : c.confirmada_en ? ["Confirmada", "conf"] : ["Sin confirmar", ""];
+    : c.llego_en ? [ESTADO_CITA.en_centro[0], "en"] : c.fin < ya ? ["Sin marcar", "aviso"] : c.confirmada_en ? ["Confirmada", "conf"] : ["Sin confirmar", ""];
   const kpi = (titulo, cifra, detalle, accion) => h("button", { type: "button", class: "kpi", onclick: accion || null, disabled: !accion },
     h("span", { class: "tenue" }, titulo), h("strong", {}, cifra), h("span", { class: "detalle" }, detalle));
   const filas = r.citas.map((c) => {
@@ -7292,6 +7342,7 @@ function cuandoClase(c) { return `${fechaLarga(c.inicio.slice(0, 10))} · ${c.in
 function pastillaClase(c) {
   if (c.estado === "anulada") return h("span", { class: "pastilla mal" }, "Anulada");
   if (c.estado === "terminada") return h("span", { class: "pastilla gris" }, c.vinieron ? `Vinieron ${c.vinieron}` : "Terminada");
+  if (c.cierre) return h("span", { class: "pastilla mal", title: c.cierre }, "Día cerrado");
   if (c.espera) return h("span", { class: "pastilla aviso" }, `+${c.espera} en espera`);
   if (c.estado === "llena") return h("span", { class: "pastilla aviso" }, "Llena");
   return h("span", { class: "pastilla conf" }, c.libres === 1 ? "1 libre" : `${c.libres} libres`);
@@ -7359,7 +7410,7 @@ async function dialogoClase(id) {
       h("button", { type: "button", class: "secundario no-vino", "aria-pressed": String(rv.asistencia === "no_vino"), onclick: marca(rv, "no_vino") }, "No vino"))
       : rv.asistencia ? h("span", { class: `pastilla ${rv.asistencia === "vino" ? "ok" : "mal"}` }, rv.asistencia === "vino" ? "Vino" : "No vino") : null,
     esGestion() && !c.empezada && !c.anulada ? h("button", { type: "button", class: "icono", title: "Quitar la reserva", "aria-label": `Quitar la reserva de ${rv.cliente}`, onclick: quitar(rv, false) }, "×") : null);
-  const apuntar = !c.anulada && !c.terminada && (!c.empezada || c.libres) ? h("div", { class: "apuntar-clase" }, h("h3", {}, c.empezada ? "Apuntar en la puerta (sin reserva)" : c.libres ? "Apuntar a alguien" : "Apuntar a la lista de espera"),
+  const apuntar = !c.anulada && !c.cierre && !c.terminada && (!c.empezada || c.libres) ? h("div", { class: "apuntar-clase" }, h("h3", {}, c.empezada ? "Apuntar en la puerta (sin reserva)" : c.libres ? "Apuntar a alguien" : "Apuntar a la lista de espera"),
     selectorCliente(null, intenta(async (clienteId) => {
       const r = await api("POST", `/api/clases/${id}/reservas`, { cliente_id: clienteId });
       avisa(r.estado === "reservada" ? "Apuntada en la clase." : `Clase llena: queda en la lista de espera (n.º ${r.posicion}).`, r.estado === "reservada" ? false : "atencion");
@@ -7370,6 +7421,7 @@ async function dialogoClase(id) {
     c.anulada ? h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Anulada: ${c.anulada}`),
       c.avisar_anulada.length ? h("span", { class: "tenue" }, "Avisa a quien tenía plaza o estaba en la lista:") : null,
       c.avisar_anulada.map((x) => h("span", {}, `${x.nombre} ${x.apellidos || ""} `, x.telefono ? h("a", { href: enlaceWhatsApp(x.telefono, x.whatsapp), target: "_blank", rel: "noopener" }, "WhatsApp") : h("span", { class: "tenue pequeno" }, "sin teléfono"))))) : null,
+    c.cierre && !c.anulada && !c.empezada ? h("div", { class: "aviso-hoy" }, h("span", { class: "punto rojo" }), h("div", {}, h("strong", {}, `Ese día el centro cierra: ${c.cierre}`), h("span", { class: "tenue" }, "Anula la clase para avisar a quien tenía plaza."))) : null,
     c.anulada ? null : h("h3", {}, `Con plaza · ${c.reservadas} de ${c.plazas}${c.puede_pasar_lista ? ` · vinieron ${c.vinieron}` : ""}`),
     c.anulada ? null : c.reservas.length ? h("ul", { class: "lista-reservas" }, c.reservas.map(fila)) : h("p", { class: "tenue" }, "Nadie ha reservado todavía."),
     c.pasa_lista && !c.puede_pasar_lista ? h("p", { class: "tenue pequeno" }, `La lista la pasa ${c.monitor} (o dirección y recepción).`) : null,
@@ -7377,10 +7429,11 @@ async function dialogoClase(id) {
     !c.anulada && c.espera ? h("ol", { class: "lista-reservas" }, c.lista_espera.map((rv) => h("li", {},
       h("div", { class: "quien" }, h("strong", {}, `${rv.posicion}. ${rv.cliente}`), h("span", { class: "tenue pequeno" }, `Desde el ${fecha(rv.creada.slice(0, 16).replace(" ", "T"))}`)),
       // G1: con plaza libre a última hora (la lista ya no sube sola), recepción se la da a quien localice.
-      esGestion() && !c.empezada && c.libres > 0 ? h("button", { type: "button", class: "pequeno", onclick: intenta(async () => { await api("POST", `/api/clases/${c.id}/reservas`, { cliente_id: rv.cliente_id }); avisa(`${rv.cliente} tiene plaza.`); recarga(); }) }, "Darle la plaza") : null,
+      esGestion() && !c.terminada && !c.cierre && c.libres > 0 ? h("button", { type: "button", class: "pequeno", onclick: intenta(async () => { await api("POST", `/api/clases/${c.id}/reservas`, { cliente_id: rv.cliente_id }); avisa(`${rv.cliente} tiene plaza.`); recarga(); }) }, "Darle la plaza") : null,
       esGestion() && !c.empezada ? h("button", { type: "button", class: "icono", title: "Sacar de la lista", "aria-label": `Sacar a ${rv.cliente} de la lista de espera`, onclick: quitar(rv, true) }, "×") : null))) : null,
     !c.anulada && c.espera ? h("p", { class: "tenue pequeno" }, c.lista_sube_sola
       ? "Si se libera una plaza, la primera persona de la lista sube sola y sale aquí y en «Hoy» para avisarla. A partir de una hora antes de la clase ya no sube nadie solo."
+      : c.empezada ? "La clase ya ha empezado. Si queda una plaza y alguien de la lista está en la puerta, dale la plaza."
       : "Falta menos de una hora: la lista ya no sube sola, porque nadie se enteraría a tiempo. Si queda una plaza, llama a alguien de la lista y dale la plaza; desde su móvil también la puede coger.") : null,
     !c.anulada && c.anuladas.some((rv) => rv.tarde) ? h("p", { class: "tenue pequeno" }, `Anularon a última hora (menos de una hora antes): ${c.anuladas.filter((rv) => rv.tarde).map((rv) => rv.cliente).join(", ")}.`) : null,
     apuntar,
@@ -7581,6 +7634,7 @@ function preparaBuscador() {
     const t = ev.target;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
     if (document.getElementById("dialogo").open) return;
+    if (tieneModulo("carta")) { if (ev.key === "h" || ev.key === "H") { ev.preventDefault(); muestra("hoy"); } return; }
     if (ev.key === "/") { ev.preventDefault(); campo.focus(); }
     else if (ev.key === "n" || ev.key === "N") { ev.preventDefault(); dialogoCita({ inicio: `${estado.vista === "agenda" ? estado.dia : hoyISO()}T10:00` }); }
     else if ((ev.key === "p" || ev.key === "P") && tieneModulo("presupuestos") && esGestion()) { ev.preventDefault(); dialogoNuevoPres(null); }  // B1
@@ -7693,7 +7747,10 @@ async function vistaResumenInformes() {
     // Alojamientos, A11 (F2): lo facturado lleva las facturas de estancia; la ocupación es de las unidades (noches).
     tieneModulo("reservas") ? h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Estancias facturadas"), h("strong", {}, String(r.estancias)), h("span", { class: "detalle" }, `${euros(r.estancias_cent)} con IVA${r.tickets ? ` · ${plural(r.tickets, "ticket", "tickets")} de caja` : ""}`))
     : tieneModulo("obras") ? h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Certificaciones facturadas"), h("strong", {}, String(r.certificaciones)), h("span", { class: "detalle" }, `${euros(r.certificaciones_cent)} con IVA${r.tickets ? ` · ${plural(r.tickets, "ticket", "tickets")} de caja` : ""}`))
+    : tieneModulo("ordenes") ? h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Reparaciones facturadas"), h("strong", {}, String(r.facturas_aparte || 0)), h("span", { class: "detalle" }, `${euros(r.facturas_aparte_cent || 0)} con IVA${r.tickets ? ` · ${plural(r.tickets, "ticket", "tickets")} de caja` : ""}`))
       : h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Ticket medio"), h("strong", {}, euros(r.ticket_medio_cent)), h("span", { class: "detalle" }, plural(r.tickets, "ticket cobrado", "tickets cobrados"))),
+    // Fit (repaso del 24/12): las cuotas de los socios se facturan en su recibo, no en la caja.
+    tieneModulo("cuotas") && r.facturas_aparte ? h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Cuotas facturadas"), h("strong", {}, String(r.facturas_aparte)), h("span", { class: "detalle" }, `${euros(r.facturas_aparte_cent)} con IVA`)) : null,
     tieneModulo("reservas") && r.ocupacion_unidades ? h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Ocupación de las unidades"), h("strong", {}, `${r.ocupacion_unidades.ocupacion_pct} %`), h("span", { class: "detalle" }, `${r.ocupacion_unidades.noches_ocupadas} de ${r.ocupacion_unidades.noches_posibles} noches`))
     : tieneModulo("obras") || tieneModulo("reservas") ? null : h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Ocupación de la agenda"), h("strong", {}, r.ocupacion_pct === null ? "—" : `${r.ocupacion_pct} %`), h("span", { class: "detalle" }, "Horas con cita sobre las abiertas")),
     h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, "Clientes atendidos"), h("strong", {}, String(cl.atendidos)), h("span", { class: "detalle" }, `${plural(cl.nuevos, "nuevo", "nuevos")} · ${cl.recurrentes} que repiten`)));
@@ -7701,12 +7758,13 @@ async function vistaResumenInformes() {
   const tituloPeriodo = h("p", { class: "solo-imprimir" }, `${estado.cat.centro.nombre} · Informe ${rangoFechas(r.desde, r.hasta)}`);
   if (vacio) {
     return h("div", {}, filtros, tituloPeriodo, kpis, h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, tieneModulo("obras") || tieneModulo("reservas") ? "Sin facturas en estas fechas" : "Sin cobros en estas fechas"),
-      h("span", {}, tieneModulo("reservas") ? "Los informes salen de las facturas de las estancias, de las reservas y de la caja. Elige otro periodo." : tieneModulo("obras") ? "Los informes salen de las facturas de las certificaciones de obra y de la caja. Elige otro periodo." : "Los informes salen de lo cobrado en caja y de la agenda. Elige otro periodo o cobra la primera cita."),
+      h("span", {}, tieneModulo("reservas") ? "Los informes salen de las facturas de las estancias, de las reservas y de la caja. Elige otro periodo." : tieneModulo("obras") ? "Los informes salen de las facturas de las certificaciones de obra y de la caja. Elige otro periodo." : tieneModulo("ordenes") ? "Los informes salen de las facturas de las órdenes, de la caja y de la agenda. Elige otro periodo." : "Los informes salen de lo cobrado en caja y de la agenda. Elige otro periodo o cobra la primera cita."),
       tieneModulo("obras") || tieneModulo("reservas") ? null : h("button", { type: "button", onclick: () => muestra("caja") }, "Ir a la caja")));
   }
   const maxProf = Math.max(1, ...r.profesionales.map((p) => p.total_cent));
   const profesionales = h("section", { class: "tarjeta" },
     h("div", { class: "titulo-bloque" }, h("h2", {}, "Por profesional"), csv("profesionales")),
+    (tieneModulo("ordenes") || tieneModulo("cuotas")) && r.facturas_aparte ? h("p", { class: "tenue pequeno" }, `Solo lo cobrado en la caja: ${tieneModulo("ordenes") ? "las reparaciones" : "las cuotas"} no se reparten por persona.`) : null,
     h("p", { class: "tenue pequeno" }, h("span", { class: "muestra muestra-servicio" }), " Servicios y bonos  ", h("span", { class: "muestra muestra-producto" }), " Producto"),
     h("div", { class: "lista-barras" }, r.profesionales.map((p) => h("div", { class: "fila-barra", style: colorPersona(p.persona_id) },
       h("span", { class: "nombre-barra" }, h("strong", {}, p.persona), p.persona_id === null ? h("span", { class: "tenue pequeno" }, "Bonos y ventas sueltas") : h("span", { class: "tenue pequeno" }, plural(p.citas_hechas, "cita hecha", "citas hechas"))),
@@ -7751,7 +7809,7 @@ async function vistaResumenInformes() {
   return h("div", { class: "informe" }, filtros, tituloPeriodo, kpis,
     h("section", { class: "tarjeta" },
       h("div", { class: "titulo-bloque" }, h("div", {}, h("h2", {}, r.serie.por === "dia" ? "Facturación por día" : "Facturación por mes"),
-        h("span", { class: "tenue" }, `${rangoFechas(r.desde, r.hasta)} · IVA incluido · ${tieneModulo("obras") ? "certificaciones por la fecha de su factura y tickets no anulados" : tieneModulo("reservas") ? "estancias por la fecha de su factura y tickets no anulados" : "tickets no anulados"}`)), csv("dias")),
+        h("span", { class: "tenue" }, `${rangoFechas(r.desde, r.hasta)} · IVA incluido · ${tieneModulo("obras") ? "certificaciones por la fecha de su factura y tickets no anulados" : tieneModulo("reservas") ? "estancias por la fecha de su factura y tickets no anulados" : tieneModulo("ordenes") ? "reparaciones por la fecha de su factura y tickets no anulados" : tieneModulo("cuotas") ? "cuotas por la fecha de su factura y tickets no anulados" : "tickets no anulados"}`)), csv("dias")),
       graficaColumnas(r.serie.puntos, r.serie.por)),
     // Alojamientos (A11, F2): ni «Por profesional» (Limpieza no factura) ni servicios ni ocupación de la agenda.
     tieneModulo("reservas") ? h("div", { class: "columnas-informe" }, ocupacionUnidades(r), h("div", { class: "pila" }, clientes, productos))

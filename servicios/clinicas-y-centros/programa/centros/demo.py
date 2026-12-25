@@ -170,10 +170,19 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
     """
     import random
 
-    if sector == "autonomo":  # B1 (D-057): sin caja; su demo son meses de presupuestos
+    if sector in ("autonomo", "gestion"):  # B1 (D-057): sin caja; su demo son meses de presupuestos
         from . import presupuestos_demo
 
-        return presupuestos_demo.crear(conn, ahora or datetime.now())
+        r = presupuestos_demo.crear(conn, ahora or datetime.now(), sector)
+        if sector == "gestion":  # GT4: además, facturas, cobros, gastos y pagos
+            from . import gestion_demo
+
+            gestion_demo.completar(conn, ahora or datetime.now(), carpeta_archivos)
+        return r
+    if sector == "hosteleria":  # HP3: sin citas ni caja; su demo son la carta y un mes de cocina
+        from . import hosteleria_demo
+
+        return hosteleria_demo.crear(conn, ahora or datetime.now())
     from . import bonos as _bonos  # noqa: F401  (los bonos se venden con la caja)
     from . import caja, formulas
 

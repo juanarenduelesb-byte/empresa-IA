@@ -51,7 +51,8 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
 - **Grafo de conocimiento (D-018).** El cerebro es también un grafo: cada relación lleva su confianza (EXTRACTADA, INFERIDA o AMBIGUA). Cada agente recibe, además de las secciones que encajan, las decisiones, procesos y fuentes que esas secciones citan y las secciones relacionadas. La vista del cerebro enseña nodos centrales, comunidades, puentes, huecos y preguntas sugeridas, y traza el camino entre dos cosas. Informe: `knowledge/grafo/INFORME.md`.
 - **Cerebro real.** `brain.json` contiene los Markdown de este repositorio troceados por secciones (sin `archive/`, `site/` ni `oficina/`), sus enlaces, las decisiones de `DECISIONS.md`, las pendientes y el catálogo P01–P38. Antes de cada encargo, chat o decisión, la oficina busca por texto las secciones que encajan y se las da al agente. Cada entrega guarda qué secciones leyó.
 - **CEO con contrato de tarea** (`docs/03`, `docs/14`): objetivo, datos confirmados, inferidos y desconocidos, proceso, riesgo, una de las cinco decisiones y criterio de aceptación.
-- **Calidad exigente (D-019):** rúbrica de seis criterios, hasta 4 rondas de corrección; solo lo que la pasa llega a un socio, y todo espera su OK. Rechazar exige motivo y relanza el encargo aprendiendo; lo que dependía de él se actualiza solo. Flujo completo: `docs/18-flujo-de-calidad-y-aprendizaje.md`.
+- **Se entrega hecho (D-063):** Calidad repasa una vez con su rúbrica, el agente corrige una vez si hace falta y se entrega siempre. Si la respuesta se corta por larga, se pide el resto y se une. Los vídeos e imágenes pasan a la tarea «Producción» (`ext: produccion`).
+- **Centros de mando (D-064):** `centros.js`, dentro de Proyectos: un centro por departamento, y en Comercial el calendario de Instagram. Flujo completo: `docs/18-flujo-de-calidad-y-aprendizaje.md`.
 - **Flujo visible** de cada encargo, en los once pasos de `docs/03`.
 - **Decisiones (D):** registro del repositorio, pendientes con días restantes, propuestas redactadas por el agente Registro de decisiones, y aceptar, descartar o copiar en formato `DECISIONS.md`.
 - **Enseñar a los agentes:**
@@ -82,5 +83,10 @@ python3 tools/brain_build.py oficina/brain.json
 ```
 
 Los datos de uso (encargos, reglas, fichas, habilidades, decisiones de la oficina, chats) se guardan con la capacidad `db` del artefacto. Sin ella, se guardan en el navegador.
+
+**Quién puede escribir (repaso del 24/12/2026).** La base la comparten todos los que entran con permiso para interactuar, también los invitados de fuera, y las tareas programadas. Por eso:
+
+- Cada documento pasa por `sano` (`index.html`) antes de usarse: la clave manda sobre el campo `id`, los tipos se corrigen, un estado desconocido vuelve a una persona como pregunta y lo que no se entiende no se enseña. Lo que se pinta pasa por `esc`. Un campo nuevo se apunta en la tabla `SANO`. Prueba: `tests/test_oficina_datos.py`.
+- **Lo que esto no arregla:** la base no distingue a un socio de un invitado. Quien puede escribir puede dar un OK, cambiar las reglas de un agente o crear una rutina, que se ejecuta con el Claude de quien tenga la oficina abierta. El «Aprobado por un socio» de la oficina no prueba quién fue; en el proceso de referencia sí, porque decide la API. Se cierra con los permisos del artefacto (docs/21, «Pendiente de tu aprobación»).
 
 Inspirada en la idea de Agents Office (github.com/ajsahni/agents-office), pero es código propio: aquel proyecto tiene una licencia no comercial que prohíbe renombrarlo o usarlo como producto de otra empresa, así que no se ha copiado nada de él.

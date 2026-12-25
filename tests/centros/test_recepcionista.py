@@ -258,7 +258,48 @@ def test_con_poco_tiempo_o_ya_cobrada_lo_decide_una_persona(pelu):
     assert "ya está pagada" in v["dice"] and pelu.estado(pagada)[0] == "pendiente"
 
 
+@pytest.mark.parametrize("si", ["anular", "cambiar"])
+def test_un_si_que_llega_tarde_no_toca_la_cita(pelu, si):
+    """Repaso R del 25/12: el margen solo se miraba al elegir la cita. Un «sí» al día siguiente la anulaba igual."""
+    cita = pelu.cita(pelu.ana, "2027-02-12T10:00", "Corte de pelo")
+    texto = "anula mi cita" if si == "anular" else "quiero cambiar la cita del viernes al lunes a las 5"
+    v = pelu.habla("611223344", texto)
+    v = pelu.sigue(v["id"], "sí", ahora=datetime(2027, 2, 12, 8, 0))  # quedan dos horas
+    assert v["estado"] == "persona" and pelu.estado(cita) == ("pendiente", "2027-02-12T10:00")
+    v = pelu.habla("611223344", texto)
+    v = pelu.sigue(v["id"], "sí", ahora=datetime(2027, 2, 13, 9, 0))  # ya fue
+    assert "ya ha pasado" in v["dice"] and pelu.estado(cita) == ("pendiente", "2027-02-12T10:00")
+
+
+def test_no_da_una_hora_que_ya_ha_pasado(pelu):
+    antes = pelu.citas()
+    v = pelu.habla("611223344", "quiero cita de corte de pelo mañana a las 10")
+    tarde = pelu.sigue(v["id"], "sí", ahora=datetime(2027, 2, 11, 12, 0))
+    assert "ya no te la puedo dar" in tarde["dice"] and pelu.citas() == antes and tarde["opciones"]
+
+
+def test_tardar_unos_minutos_en_decir_que_si_no_quita_la_hora(pelu):
+    recepcionista.cambiar_ajustes(pelu.conn, {"horas_antes": 2})
+    v = pelu.habla("611223344", "quiero cita de corte de pelo hoy a las 13")
+    assert "Hecho" in pelu.sigue(v["id"], "sí", ahora=datetime(2027, 2, 10, 11, 20))["dice"]
+
+
 # ---------- lo delicado ----------
+
+
+@pytest.mark.parametrize(("texto", "cual"), [
+    ("mi mujer no reacciona", "vital"), ("ha perdido el conocimiento", "vital"), ("perdió el sentido", "vital"),
+    ("tiene la boca torcida y habla raro", "vital"), ("se me hincha la lengua", "vital"),
+    ("tengo la cara y la garganta hinchadas", "vital"), ("me ha dado una reacción alérgica fuerte", "vital"),
+    ("mi hijo se ha tragado una pila", "vital"), ("ha bebido lejía", "vital"), ("quiero desaparecer", "crisis"),
+    ("me corto los brazos", "crisis"), ("estaríais todos mejor sin mí", "crisis"), ("me han pegado", "violencia"),
+    # Lo de todos los días no es una urgencia.
+    ("tengo la cara hinchada por la muela", None), ("se me duerme el brazo al dormir", None),
+    ("quiero cortarme el pelo", None), ("me han pegado un golpe por detrás", None),
+    ("me va mejor sin mi coche", None),
+    ("me muero de hambre, ¿a qué hora cerráis?", None), ("me corto las puntas", None)])
+def test_urgencias_que_no_se_veian(texto, cual):
+    assert lengua.urgencia(lengua.plano(texto)) == cual
 
 
 @pytest.mark.parametrize("texto, telefono", [

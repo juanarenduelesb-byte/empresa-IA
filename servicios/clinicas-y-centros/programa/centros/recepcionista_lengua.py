@@ -50,16 +50,22 @@ _VITAL = re.compile(
     r"|\bdolor(es)? (\w+ ){0,3}pecho|\bduele (\w+ ){0,3}pecho|\binconsciente|\bno (se )?despierta|\bdesmaya|\bconvulsi"
     r"|\bsangr\w+ (mucho|muchisimo|sin parar)|\bno (para|deja) de sangrar|\bhemorragia|\bsobredosis|\benvenen"
     r"|\b(todas|muchas|un monton de|demasiadas) (las |mis )?(pastillas|medicinas)\b(?! de freno)"
+    r"|\bno reacciona|\bperd\w+ (el )?(conocimiento|sentido)\b|\b(cara|boca) torcida"
+    r"|\banafila|\breaccion alergica (muy )?(fuerte|grave)"
+    r"|\bhinch\w+ (\w+ ){0,4}(lengua|garganta)|\b(lengua|garganta) (\w+ ){0,2}hinch"
+    r"|\b(trag|beb)\w+ (\w+ ){0,2}(pila|iman|lejia|detergente|veneno)\b"
     r"|\bincendio|\bsale fuego|\bhay heridos|\bestoy herid"
 )
 _CRISIS = re.compile(
     r"\bsuicid|\bquitar(me|se) la vida|\b(quiero|quisiera|prefiero|preferiria) (morir|estar muert)|\bmatarme\b"
     r"|\bno quiero (seguir )?(viviendo|vivir)|\bno puedo seguir viviendo|\bhacerme dano|\bautolesi"
     r"|\bcortarme las venas|\bacabar con (todo|mi vida)|\bno merece la pena (seguir )?viv|\bganas de (morir|vivir)"
+    r"|\bquiero desaparecer\b|\bme corto (los|las) (brazos|munecas|piernas|venas)|\bestaria\w+ (\w+ )?mejor sin mi$"
+    r"|\bmejor (\w+ ){0,2}sin mi$"
 )
 _VIOLENCIA = re.compile(
     r"\bme (pega|pego|maltrata|ha pegado|quiere matar)\b|\bmaltrato\b|\bviolencia de genero|\bviolad[ao]\b"
-    r"|\bme ha(n)? violado"
+    r"|\bme ha(n)? violado|\bme han pegado( una paliza)?$"
 )
 _SALUD = re.compile(
     r"\bdol(or|ores|orid[oa])\b|\bduel[ae]|\bdol(er|ia|iendo)\b|\bfiebre|\bhinchad|\binflamad|\binfeccion|\binfectad|\bpus\b|\bsangr"

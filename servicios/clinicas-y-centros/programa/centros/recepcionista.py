@@ -776,6 +776,12 @@ class _Charla:
         m = self.ahora + timedelta(hours=self.ajuste["horas_antes"])
         return (m + timedelta(minutes=-m.minute % 15)).replace(second=0, microsecond=0)
 
+    def tarde_para(self, inicio: str) -> bool:
+        """Contestó horas o días después de que se la ofreciera: esa hora ya no vale. Media hora de cortesía, para no
+        quitársela a quien solo ha tardado un poco en decir que sí."""
+        cuando = agenda.a_fecha(inicio)
+        return cuando <= self.ahora or cuando < self._primero() - timedelta(minutes=30)
+
     @staticmethod
     def _reparte(lista: list[agenda.Hueco], cuantos: int = 3) -> list[agenda.Hueco]:
         """El primero y otros dos distintos (otra parte del día u otro día), para que haya donde elegir."""
@@ -1072,6 +1078,10 @@ class _Charla:
                 " más, prefiero que te atienda una persona. Esta última no está reservada.",
             )
             return True
+        if self.tarde_para(inicio):
+            self.di("Esa hora ya no te la puedo dar.")
+            self.d["cuando"] = None
+            return self.ofrece()
         try:
             with transaccion(self.conn):
                 cid, comprobado, nuevo = self._cliente_para_la_cita()
@@ -1267,11 +1277,13 @@ class _Charla:
             return False
         return self.con_cita(int(valor[1:]))
 
-    def con_cita(self, cita_id: int) -> bool:
-        c = self.cita(cita_id)
-        que = self.d["objetivo"]
-        verbo = "cambiar" if que == "cambiar" else "anular"
+    def con_poco_tiempo(self, c: sqlite3.Row) -> bool:
+        """Con menos tiempo del que pide el centro, la cambia o la anula una persona. Se mira al elegirla y otra vez al
+        confirmar: entre una cosa y la otra pueden pasar horas."""
+        verbo = "cambiar" if self.d["objetivo"] == "cambiar" else "anular"
         falta = agenda.a_fecha(c["inicio"]) - self.ahora
+        if falta <= timedelta(0):
+            return self.ya_no_esta()
         if falta < timedelta(hours=self.ajuste["horas_cambio"]):
             self.a_persona(
                 "cita",
@@ -1280,6 +1292,13 @@ class _Charla:
                 " persona. De momento sigue como está.",
                 urgente=True,
             )
+            return True
+        return False
+
+    def con_cita(self, cita_id: int) -> bool:
+        c = self.cita(cita_id)
+        que = self.d["objetivo"]
+        if self.con_poco_tiempo(c):
             return True
         if que == "anular" and c["ticket"]:
             self.a_persona(
@@ -1349,6 +1368,12 @@ class _Charla:
         antes = self.cita(self.d["cita_id"])
         if self.d["cita_id"] not in self.d.get("citas_ok", []) or antes["estado"] != "pendiente":
             return self.ya_no_esta()
+        if self.con_poco_tiempo(antes):
+            return True
+        if self.tarde_para(inicio):
+            self.di("Esa hora ya no te la puedo dar. Tu cita sigue como estaba.")
+            self.d["cuando"] = None
+            return self.ofrece()
         try:
             agenda.mover_cita(self.conn, antes["id"], inicio, persona_id=persona_id, sala_id=sala_id)
         except (Solape, FueraDeHorario):
@@ -1361,7 +1386,7 @@ class _Charla:
 
     def ya_no_esta(self) -> bool:
         self.al_principio()
-        self.di("Esa cita ha cambiado mientras hablábamos. Dime otra vez qué necesitas.", opciones=self.menu())
+        self.di("Esa cita ha cambiado o ya ha pasado. Dime otra vez qué necesitas.", opciones=self.menu())
         return True
 
     def en_anular(self, t: str, texto: str, valor: str | None) -> bool:
@@ -1380,6 +1405,8 @@ class _Charla:
         c = self.cita(self.d["cita_id"])
         if self.d["cita_id"] not in self.d.get("citas_ok", []) or c["estado"] != "pendiente" or c["ticket"]:
             return self.ya_no_esta()
+        if self.con_poco_tiempo(c):
+            return True
         agenda.anular_cita(self.conn, c["id"])
         self.accion("anulada", c["id"], c["inicio"], None, self.d.get("comprobado", "telefono"))
         self.al_principio()

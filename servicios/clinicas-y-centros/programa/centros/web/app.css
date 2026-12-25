@@ -2005,7 +2005,7 @@ dl.totales-pres { grid-template-columns: minmax(0, 1fr) auto; justify-content: s
   .tabla-caja :is(th, td):is(:nth-child(2), :nth-child(4)), .tabla-facturas-caja :is(th, td):nth-child(3), .tabla-recibos :is(th, td):is(:nth-child(2), :nth-child(3)) { display: none; }
   :is(.tabla-caja, .tabla-facturas-caja, .tabla-recibos) :is(th, td) { padding-left: 4px; padding-right: 4px; }
   .tabla-facturas-caja .codigo { display: inline-block; max-width: 68px; font-size: .72rem; white-space: normal; overflow-wrap: anywhere; }
-  .lineas-comision .nowrap { white-space: normal; overflow-wrap: anywhere; } .documento-factura .lineas-comision :is(th, td) { padding-left: 3px; padding-right: 3px; font-size: .78rem; }
+  .lineas-comision .nowrap { white-space: normal; overflow-wrap: anywhere; } .documento-factura .lineas-comision td:first-child { min-width: 0; } .documento-factura .lineas-comision :is(th, td) { padding-left: 3px; padding-right: 3px; font-size: .78rem; }
 }
 @media (max-width: 480px) {
   .campo-fecha:not(.compacta) .f-dia { flex: 0 0 66px; width: 66px; padding-right: 22px; } .campo-fecha:not(.compacta) .f-anio { flex: 0 0 86px; width: 86px; padding-right: 24px; }

@@ -28,8 +28,8 @@ Estados: ✔ hecho con prueba · ◐ a medias (casi siempre por algo de fuera: V
 | Complementos con IA | Recepcionista | Contesta el teléfono 24 horas con voz y da citas | 0 de 5 | 690 € |
 | Complementos con IA | Lectura IA | Complemento de Gestión: rellena gastos desde el PDF | 0 de 4 | 190 € |
 | Hostelería | Carta y alérgenos | Bares y restaurantes: alérgenos por receta, carta con versiones y alergias de una mesa | 5 de 5 | — |
-| Hostelería | Escandallo, compras y almacén | Bares y restaurantes: coste y margen de cada plato; faltan pedidos, recepción, ventas del TPV e inventario | 2 de 6 | — |
-| Hostelería | APPCC del día | Bares y restaurantes: temperaturas, enfriado, limpieza, comidas testigo y carpeta para la inspección | 5 de 6 (+1 a medias) | — |
+| Hostelería | Escandallo, compras y almacén | Bares y restaurantes: coste y margen de cada plato, qué pedir a cada proveedor, recepción con temperatura, lote y caducidad, recuento y mermas; faltan las ventas del TPV | 4 de 6 (+1 a medias) | — |
+| Hostelería | APPCC del día | Bares y restaurantes: temperaturas, enfriado, limpieza, comidas testigo y carpeta para la inspección | 6 de 6 | — |
 | Hostelería | Listón de producto de Hostelería | Bares y restaurantes: pantalla «Hoy», demo y recorrido de un día | 0 de 5 (+4 a medias) | — |
 | Hostelería | Hostelería (5 módulos) | Lo que falta por empezar de los cinco: turnos y jornada, y sala y reservas | 0 de 6 | — |
 
@@ -311,10 +311,10 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 
 - ✔ Proveedores y productos con unidad de compra y de receta (caja de 6 kg frente a gramos), precio del último albarán e historial de precios
 - ✔ Escandallo de cada plato: ingredientes con cantidad y merma, coste por ración con el último precio, precio de carta y margen; aviso si el margen baja de lo que pone el dueño
-- ✘ Pedido a proveedor sugerido desde el mínimo y lo previsto; se envía por correo o WhatsApp con un toque (nada sale solo)
-- ✘ Recepción de mercancía: lo que llega frente a lo pedido, temperatura de llegada de refrigerados y congelados con aviso fuera de rango, lote y caducidad, y entrada en el almacén
+- ✔ Pedido a proveedor sugerido desde el mínimo y lo previsto; se envía por correo o WhatsApp con un toque (nada sale solo)
+- ✔ Recepción de mercancía: lo que llega frente a lo pedido, temperatura de llegada de refrigerados y congelados con aviso fuera de rango, lote y caducidad, y entrada en el almacén
 - ✘ Ventas del TPV importadas (CSV o Excel del cierre del día) para descontar ingredientes y calcular el coste real de la semana. Sin conexión en directo con ningún TPV
-- ✘ Inventario y mermas: recuento con la tablet, diferencia con lo teórico y mermas con motivo
+- ◐ Inventario y mermas: recuento con la tablet, diferencia con lo teórico y mermas con motivo
 
 **APPCC del día**
 
@@ -323,7 +323,7 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 - ✔ Enfriado y recalentado: de 60 °C a 10 °C en menos de dos horas y 74 °C durante 15 segundos en menos de una hora desde la cámara, con cuenta atrás y aviso
 - ✔ Limpieza y desinfección por zonas con su plantilla y firma de quien la hace
 - ✔ Comidas testigo solo cuando tocan (eventos de más de 40 personas por encargo, colectividades, comedores con menú común): etiqueta con fecha, 100 g, siete días, y aviso al tirarla
-- ◐ Carpeta para la inspección: registros de temperaturas, limpieza, recepción y carta con alérgenos de un periodo, en PDF con su huella, a dos toques
+- ✔ Carpeta para la inspección: registros de temperaturas, limpieza, recepción y carta con alérgenos de un periodo, en PDF con su huella, a dos toques
 
 **Personal: turnos y registro de jornada**
 

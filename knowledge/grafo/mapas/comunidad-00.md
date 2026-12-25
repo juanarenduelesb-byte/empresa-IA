@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 138
+miembros: 127
 cohesion: 0.06
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 0 · knowledge/plantillas · Registro de fuentes y Esclusa · empresa-IA
+# Comunidad 0 · docs · Registro de fuentes y Esclusa · empresa-IA
 
-138 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
+127 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
 
 ## Documentos
 
@@ -23,7 +23,7 @@ tags:
 - [[servicios/a-medida/README|Servicios a medida]]
 - [[docs/00-negocio|Negocio]]
 - [[knowledge/comercial/primera-conversacion/objeciones|Objeciones: qué hay detrás y cómo responder sin presionar]]
-- [[docs/fuentes/Marco_Integral_Legal_Ciberseguridad_IA_Espana_UE_2026-11-16|Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16]]
+- [[docs/22-plan-hasta-febrero|Plan de trabajo diario · 26/11/2026 → 28/02/2027]]
 - [[servicios/a-medida/LISTA|Lista de servicios a medida]]
 - [[governance/legal/borradores/05-matriz-aprobaciones|Matriz de aprobaciones · BORRADOR]]
 - [[docs/27-finanzas|Finanzas: forma jurídica, facturación, precio y caja (D2)]]
@@ -31,11 +31,9 @@ tags:
 - [[web/varios/MAPA|Mapa de la web de Varios (W1)]]
 - [[knowledge/comercial/primera-conversacion/README|Kit para la primera conversación con clientes]]
 - [[knowledge/fuentes/textos-boe|Textos del BOE: facturación, marca y seguro]]
-- [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
 - [[knowledge/identidad/voz|Guía de voz]]
 - [[docs/26-web-clientes|Web para clientes: estudio de referencias, estructura y textos (F2)]]
 - [[knowledge/identidad/manifiesto|Manifiesto]]
-- [[knowledge/plantillas/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · (Cliente)]]
 - [[governance/legal/borradores/README|Borradores legales para abogado (D1)]]
 - [[knowledge/sectores/seguros/README|Paquete de dominio · seguros y corredurías]]
 - [[knowledge/plantillas/diagnostico-rapido|Diagnóstico rápido: una hora en el negocio]]
@@ -44,19 +42,14 @@ tags:
 - [[docs/30-inventario-web|Inventario de la web interna (site/) frente a la web para clientes (N5)]]
 - [[docs/40-esclusa-y-empresa-ia|Esclusa y empresa-IA: cómo encaja todo]]
 - [[governance/legal/borradores/04-anexo-uso-ia|Anexo de uso de inteligencia artificial · BORRADOR PARA ABOGADO]]
-- [[knowledge/plantillas/entregables/rubrica|Rúbrica de calidad de entregables y listas de comprobación (C3)]]
 - [[knowledge/plantillas/propuesta-una-pagina|Propuesta de una página (taller o centro)]]
 - [[knowledge/comercial/hojas/README|Hojas de una página]]
-- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA)]]
 - [[knowledge/comercial/primera-conversacion/guion-30-minutos|Guion de 30 minutos: conversación de validación]]
-- [[knowledge/plantillas/entregables/02-informe-diagnostico|Informe de diagnóstico · (Cliente) · (Proceso)]]
 - [[web/varios/README|Web de Esclusa para clientes (en construcción)]]
 - [[governance/legal/borradores/01-contrato-marco-servicios|Contrato marco de prestación de servicios · BORRADOR PARA ABOGADO]]
 - [[docs/08-roadmap-y-decisiones|Roadmap y decisiones]]
 - [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]
 - [[governance/legal/borradores/02-encargo-tratamiento|Contrato de encargo del tratamiento (art. 28 RGPD) · BORRADOR PARA ABOGADO]]
-- [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
-- [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
 - [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
 - [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
 - [[governance/socios/01-marca-esclusa-o-varios|M-002 · ¿Una sola marca: Esclusa o Varios?]]
@@ -68,16 +61,19 @@ tags:
 - [[knowledge/glosario/README|Glosario]]
 - [[knowledge/metodologias-transversales/investigar|Protocolo: investigar fuera]]
 - [[knowledge/plantillas/ficha-fuente|Ficha-fuente]]
-- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
 - [[governance/socios/README|Decisiones de los socios (borradores)]]
-- [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
 - [[docs/11-cerebro-en-claude|Cerebro en Claude]]
 - [[web/README|Web para clientes (borrador)]]
-- … y 5 más
+- [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
+- [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
+- [[claude/instrucciones-proyecto|Instrucciones del proyecto "Esclusa · Cerebro" en Claude]]
+- [[knowledge/comercial/primera-conversacion/plantilla-y-comparativa|Plantilla de cada conversación y tabla para comparar]]
+- [[web/varios/PUBLICAR|Llevar esta web a esclusa.eu/servicios/ · qué falta (ES6, 24/12/2026)]]
 
 ## Decisiones
 
 - [[knowledge/grafo/decisiones/D-059|D-059 · empresa-IA es la parte de servicios de Esclusa y su oficina oficial]]
+- [[knowledge/grafo/decisiones/D-030|D-030 · La oficina mejora evolucionando sus instrucciones contra un examen, no sus modelos]]
 - [[knowledge/grafo/decisiones/D-007|D-007 · Nombre provisional: Varios]]
 - [[knowledge/grafo/decisiones/D-009|D-009 · Unificación de puertas y estados]]
 
@@ -126,7 +122,6 @@ tags:
 - [[knowledge/grafo/fuentes/AEPD-DIRECTRICES-ENCARGO|AEPD-DIRECTRICES-ENCARGO · Directrices para la elaboración de contratos entre responsables y encargados del tratamiento]]
 - [[knowledge/grafo/fuentes/AEPD-GUIA-COOKIES|AEPD-GUIA-COOKIES · Guía sobre el uso de las cookies]]
 - [[knowledge/grafo/fuentes/AEPD-INF-2026-0021|AEPD-INF-2026-0021 · AEPD, informe 2026-0021 sobre el anteproyecto de reforma de la Ley 20/2015]]
-- [[knowledge/grafo/fuentes/CMU-RUBRICAS|CMU-RUBRICAS · Creating and Using Rubrics]]
 - [[knowledge/grafo/fuentes/EDPB-GL-07-2020|EDPB-GL-07-2020 · Directrices 07/2020 sobre los conceptos de responsable y encargado del tratamiento en el RGPD]]
 - [[knowledge/grafo/fuentes/GAP-LEY10-ASEG|GAP-LEY10-ASEG · Cómo afecta a las aseguradoras la Ley 10/2025 de servicios de atención a la clientela]]
 - [[knowledge/grafo/fuentes/HISCOX-RC-TIC|HISCOX-RC-TIC · Condicionado del seguro de Responsabilidad Civil TIC]]
@@ -147,4 +142,5 @@ tags:
 - [[knowledge/grafo/fuentes/CLAUDE-ERRORES|CLAUDE-ERRORES · Claude API: Errors]]
 - [[knowledge/grafo/fuentes/DGT-MANUAL-SEGURO-2026|DGT-MANUAL-SEGURO-2026 · DGT, manual X «Seguro del automóvil»]]
 - [[knowledge/grafo/fuentes/GITHUB-TOKENS|GITHUB-TOKENS · About authentication to GitHub (prefijos de los tokens)]]
-- … y 3 más
+- [[knowledge/grafo/fuentes/GITLEAKS-JWT|GITLEAKS-JWT · gitleaks: regla «jwt» de config/gitleaks.toml]]
+- … y 2 más

@@ -1,9 +1,11 @@
-"""Rutas de Hostelería (carta, coste por plato y registros de cocina). Las monta `app.crear_app`.
+"""Rutas de Hostelería (carta, coste por plato, almacén y registros de cocina). Las monta `app.crear_app`.
 
 Permisos (se comprueban aquí, no en la pantalla):
 - **Dueño** y **encargado**: ingredientes, recetas, costes, plan de cocina y su firma. El IVA y el
   margen que se quiere, solo el dueño.
 - **Equipo** (cocina y sala): consulta la carta y sus versiones y apunta en cocina. Ni recetas ni costes.
+- Almacén: el equipo recibe, cuenta y apunta lo que se tira, sin ver precios ni lo que el programa cree que hay (así el
+  recuento es de verdad). Pedidos, mínimos, diferencias y anular una merma, dueño y encargado.
 - La carpeta para la inspección la abre cualquiera: el inspector puede llegar cuando solo está el equipo.
 """
 
@@ -14,12 +16,12 @@ from collections.abc import Callable
 from fastapi import FastAPI
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import carta, cocina, copias
+from . import almacen, carta, cocina, copias
 
 GESTION = ("admin", "recepcion")
 # Lo que usa este perfil. Lo demás (clientes, citas, caja, facturas…) no existe aquí, aunque la ruta sea nueva.
-PERMITIDAS = ("/api/catalogo", "/api/hoy", "/api/sesion", "/api/yo", "/api/carta", "/api/cocina", "/api/gestion",
-              "/api/copias", "/api/exportar.zip", "/api/importaciones", "/api/red")
+PERMITIDAS = ("/api/catalogo", "/api/hoy", "/api/sesion", "/api/yo", "/api/carta", "/api/cocina", "/api/almacen",
+              "/api/gestion", "/api/copias", "/api/exportar.zip", "/api/importaciones", "/api/red")
 
 
 def motivo_prohibido(ruta: str) -> str | None:
@@ -30,7 +32,8 @@ def motivo_prohibido(ruta: str) -> str | None:
 
 def hoy(conn: sqlite3.Connection, ahora: str, rol: str) -> dict:
     return {"dia": ahora[:10], "hosteleria": {"cocina": cocina.hoy(conn, ahora),
-                                              "carta": carta.hoy(conn, con_costes=rol in GESTION)},
+                                              "carta": carta.hoy(conn, con_costes=rol in GESTION),
+                                              "almacen": almacen.hoy(conn, ahora, rol in GESTION)},
             "copias": copias.resumen(conn) if rol in GESTION else None}
 
 
@@ -150,6 +153,76 @@ class Testigo(_Entrada):
     motivo: str = Field(max_length=200)
     gramos: int
     donde: str = Field(max_length=12)
+
+
+_FECHA = r"^\d{4}-\d{2}-\d{2}$"
+
+
+class FichaAlmacen(_Entrada):
+    conservacion: str | None = Field(default=None, max_length=12)
+    frio_max_d: int | None = None
+    minimo_d: int | None = None
+
+
+class Contacto(_Entrada):
+    nombre: str = Field(max_length=120)
+    telefono: str | None = Field(default=None, max_length=30)
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class LineaPedido(_Entrada):
+    ingrediente_id: int
+    envases: int
+
+
+class Pedido(_Entrada):
+    proveedor: str = Field(max_length=120)
+    para_dia: str | None = Field(default=None, pattern=_FECHA)
+    nota: str | None = Field(default=None, max_length=400)
+    lineas: list[LineaPedido] = Field(max_length=200)
+
+
+class LineaRecibida(_Entrada):
+    ingrediente_id: int
+    cantidad_d: int
+    temp_d: int | None = None
+    lote: str | None = Field(default=None, max_length=60)
+    fecha_limite: str | None = Field(default=None, pattern=_FECHA)
+    fecha_tipo: str | None = Field(default=None, max_length=12)
+    sustituto: str | None = Field(default=None, max_length=120)
+    aceptado: bool = True
+    motivo: str | None = Field(default=None, max_length=300)
+    precio_cent: int | None = Field(default=None, ge=0, le=10_000_000)
+
+
+class Recepcion(_Entrada):
+    proveedor: str = Field(default="", max_length=120)
+    pedido_id: int | None = None
+    albaran: str | None = Field(default=None, max_length=60)
+    queda_abierto: bool = False
+    lineas: list[LineaRecibida] = Field(max_length=200)
+
+
+class Partida(_Entrada):
+    tirado_d: int | None = None
+
+
+class Merma(_Entrada):
+    ingrediente_id: int | None = None
+    plato_id: int | None = None
+    cantidad_d: int
+    motivo: str = Field(max_length=12)
+    nota: str | None = Field(default=None, max_length=300)
+
+
+class LineaContada(_Entrada):
+    ingrediente_id: int
+    contado_d: int
+
+
+class Recuento(_Entrada):
+    lineas: list[LineaContada] = Field(max_length=2000)
+    nota: str | None = Field(default=None, max_length=300)
 
 
 def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direccion: Callable,  # noqa: N803
@@ -318,3 +391,103 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direcci
     def firmar_plan(datos: Firma, s: Ses, conn: Conn):
         manda(s, "cocina")
         return {"numero": cocina.firmar_plan(conn, s.persona_id, ahora(), datos.responsable)}
+
+    # --- almacén ---
+    @app.get("/api/almacen")
+    def ver_almacen(s: Ses, conn: Conn):
+        modulo("almacen")
+        g = s.rol in GESTION
+        return {"dia": ahora()[:10], "ingredientes": almacen.existencias(conn, con_cifras=g),
+                "partidas": almacen.partidas(conn, ahora()), "llegan": almacen.pedidos(conn, g, abiertos=True),
+                "conservacion": almacen.CONSERVACION, "motivos": almacen.MOTIVOS,
+                "proveedores": [p["nombre"] for p in almacen.proveedores(conn)],
+                "platos": [dict(f) for f in conn.execute("SELECT id, nombre, tipo, unidad FROM plato WHERE activo = 1"
+                                                         " AND id IN (SELECT plato_id FROM plato_linea)"
+                                                         " ORDER BY nombre COLLATE NOCASE")]}
+
+    @app.put("/api/almacen/ingredientes/{ingrediente_id}")
+    def poner_ficha_almacen(ingrediente_id: int, datos: FichaAlmacen, s: Ses, conn: Conn):
+        manda(s, "almacen")
+        almacen.poner_ficha(conn, ingrediente_id, **datos.model_dump())
+        return {"ok": True}
+
+    @app.put("/api/almacen/proveedores")
+    def poner_proveedor(datos: Contacto, s: Ses, conn: Conn):
+        manda(s, "almacen")
+        almacen.poner_proveedor(conn, **datos.model_dump())
+        return {"ok": True}
+
+    @app.get("/api/almacen/pedidos")
+    def ver_pedidos(s: Ses, conn: Conn, dias: int = 3):
+        manda(s, "almacen")
+        return {"sugerido": almacen.sugerencias(conn, dias), "pedidos": almacen.pedidos(conn, True),
+                "proveedores": almacen.proveedores(conn)}
+
+    @app.post("/api/almacen/pedidos", status_code=201)
+    def nuevo_pedido(datos: Pedido, s: Ses, conn: Conn):
+        manda(s, "almacen")
+        return {"id": almacen.guardar_pedido(conn, s.persona_id, ahora(), **datos.model_dump())}
+
+    @app.put("/api/almacen/pedidos/{pedido_id}")
+    def cambiar_pedido(pedido_id: int, datos: Pedido, s: Ses, conn: Conn):
+        manda(s, "almacen")
+        return {"id": almacen.guardar_pedido(conn, s.persona_id, ahora(), **datos.model_dump(), pedido_id=pedido_id)}
+
+    @app.post("/api/almacen/pedidos/{pedido_id}/mandado")
+    def pedido_mandado(pedido_id: int, s: Ses, conn: Conn):
+        manda(s, "almacen")
+        almacen.marcar_pedido(conn, s.persona_id, ahora(), pedido_id)
+        return {"ok": True}
+
+    @app.post("/api/almacen/pedidos/{pedido_id}/cerrar")
+    def cerrar_pedido(pedido_id: int, s: Ses, conn: Conn):
+        manda(s, "almacen")
+        return {"estado": almacen.cerrar_pedido(conn, s.persona_id, ahora(), pedido_id)}
+
+    @app.get("/api/almacen/recepciones")
+    def ver_recepciones(s: Ses, conn: Conn, busca: str = ""):
+        modulo("almacen")
+        return {"recepciones": almacen.recepciones(conn, busca=busca[:80])}
+
+    @app.post("/api/almacen/recepciones", status_code=201)
+    def recibir_mercancia(datos: Recepcion, s: Ses, conn: Conn):
+        modulo("almacen")
+        return almacen.recibir(conn, s.persona_id, ahora(), **datos.model_dump(), con_precios=s.rol in GESTION)
+
+    @app.post("/api/almacen/recepciones/{recepcion_id}/notas", status_code=201)
+    def anotar_recepcion(recepcion_id: int, datos: Texto, s: Ses, conn: Conn):
+        modulo("almacen")
+        almacen.anotar_recepcion(conn, s.persona_id, ahora(), recepcion_id, datos.texto)
+        return {"ok": True}
+
+    @app.post("/api/almacen/partidas/{linea_id}/cerrar", status_code=201)
+    def cerrar_partida(linea_id: int, datos: Partida, s: Ses, conn: Conn):
+        modulo("almacen")
+        almacen.cerrar_partida(conn, s.persona_id, ahora(), linea_id, datos.tirado_d)
+        return {"ok": True}
+
+    @app.get("/api/almacen/mermas")
+    def ver_mermas(s: Ses, conn: Conn, desde: str, hasta: str):
+        manda(s, "almacen")
+        return almacen.mermas(conn, desde, hasta)
+
+    @app.post("/api/almacen/mermas", status_code=201)
+    def apuntar_merma(datos: Merma, s: Ses, conn: Conn):
+        modulo("almacen")
+        return {"id": almacen.tirar(conn, s.persona_id, ahora(), **datos.model_dump())}
+
+    @app.post("/api/almacen/mermas/{merma_id}/anular", status_code=201)
+    def anular_merma(merma_id: int, datos: Texto, s: Ses, conn: Conn):
+        manda(s, "almacen")
+        almacen.anular_merma(conn, s.persona_id, ahora(), merma_id, datos.texto)
+        return {"ok": True}
+
+    @app.get("/api/almacen/recuentos")
+    def ver_recuentos(s: Ses, conn: Conn):
+        manda(s, "almacen")
+        return {"recuentos": almacen.recuentos(conn)}
+
+    @app.post("/api/almacen/recuentos", status_code=201)
+    def apuntar_recuento(datos: Recuento, s: Ses, conn: Conn):
+        modulo("almacen")
+        return {"id": almacen.contar(conn, s.persona_id, ahora(), [x.model_dump() for x in datos.lineas], datos.nota)}

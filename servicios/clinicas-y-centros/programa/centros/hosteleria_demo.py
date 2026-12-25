@@ -1,5 +1,5 @@
 # ruff: noqa: E501  (las recetas se leen mejor en una línea cada una)
-"""Demo de Hostelería: un restaurante inventado con su carta, sus costes y un mes de registros de cocina.
+"""Demo de Hostelería: un restaurante inventado con su carta, sus costes, su almacén y un mes de registros de cocina.
 
 Todo es ficticio: el local, los proveedores, los precios y las personas. Los alérgenos de cada ingrediente son los de un
 producto corriente y sirven de ejemplo: cada local pone los de sus etiquetas.
@@ -11,7 +11,7 @@ import random
 import sqlite3
 from datetime import datetime, timedelta
 
-from . import carta, cocina, perfiles
+from . import almacen, carta, cocina, perfiles
 
 EQUIPO = [
     {"nombre": "Laura Méndez", "rol": "admin", "pin": "2580", "tiene_agenda": False},
@@ -22,6 +22,7 @@ EQUIPO = [
 ]
 HUERTA, MAR, CARNES, SECOS, LACTEOS, BODEGA = ("Frutas Inventadas", "Pescados Ejemplo", "Cárnicas Ficticias",
                                                "Almacén de Prueba", "Lácteos Inventados", "Bodega Ejemplo")
+PROVEEDORES = (HUERTA, MAR, CARNES, SECOS, LACTEOS, BODEGA)
 T = (1, ["trigo"])
 # nombre, unidad, proveedor, formato, cantidad en su unidad, euros, alérgenos
 INGREDIENTES = [
@@ -148,9 +149,126 @@ ZONAS = [
     ("Congelador a fondo", "Pasar el género, descongelar, limpiar y volver a cargar a −18 °C.", 30),
 ]
 
+# Cómo se guarda cada cosa. Los límites de «frio» son de ejemplo: cada local pone los de sus etiquetas.
+FRIO = {"Anchoas en aceite": 80, "Bacalao desalado": 40, "Pulpo cocido": 40, "Mejillones": 60, "Carrillera de cerdo": 40,
+        "Solomillo de ternera": 40, "Pollo de corral": 40, "Beicon": 50, "Leche entera": 80, "Mantequilla": 80,
+        "Nata para cocinar": 60, "Queso crema": 60, "Queso manchego curado": 80, "Queso de cabra": 60,
+        "Lechuga y brotes": 80, "Setas": 80}
+CONSERVA = {"Merluza": "pescado", "Atún rojo": "pescado", "Calamar": "pescado", "Carne picada de ternera": "picada",
+            "Gambas": "congelado", "Helado de vainilla": "congelado"} | dict.fromkeys(FRIO, "frio")
+# Envases que se gastan a la semana, si no son uno y pico.
+SEMANA = {"Merluza": 9, "Bacalao desalado": 6, "Atún rojo": 5, "Pulpo cocido": 6, "Calamar": 7, "Carrillera de cerdo": 9,
+          "Solomillo de ternera": 7, "Carne picada de ternera": 8, "Pollo de corral": 9, "Caldo de pescado": 12,
+          "Pan de hogaza": 14, "Queso de cabra": 4, "Nata para cocinar": 8, "Lechuga y brotes": 9, "Tomate": 4,
+          "Setas": 5, "Huevos": 5, "Patata": 3, "Espárragos trigueros": 7, "Leche entera": 3, "Jamón ibérico": 4}
+CAMARA = {"Merluza", "Atún rojo", "Calamar", "Mejillones"}  # el pescado viene dos veces por semana
+SIN_TRAER = ("Aceite de girasol", "Harina de trigo", "Nata para cocinar", "Solomillo de ternera", "Tomate", "Huevos",
+             "Queso crema")  # esta semana no han venido: por eso hoy están bajo mínimos
+MERMAS = [(26, "caido", None, "Croquetas de jamón", 1), (23, "estropeado", "Lechuga y brotes", None, 900),
+          (20, "devuelto", None, "Solomillo a la plancha", 1), (18, "cocina", None, "Tarta de queso", 6),
+          (15, "estropeado", "Tomate", None, 2200), (11, "devuelto", None, "Arroz con gambas", 2),
+          (9, "cocina", None, "Bechamel de croquetas", 1200), (5, "caido", "Huevos", None, 12),
+          (4, "estropeado", "Setas", None, 700), (2, "devuelto", None, "Merluza en salsa verde", 1)]
+
 
 def _d(x: float) -> int:
     return round(x * 10)
+
+
+def _almacen(conn: sqlite3.Connection, per: dict, ids: dict, platos: dict, cuando, hoy, rnd: random.Random) -> list:
+    """Un mes de almacén: recuento cada semana, mercancía con su temperatura, su lote y su fecha, y lo que se tira."""
+    fmt = {i[0]: (_d(i[4]), i[2], i[1]) for i in INGREDIENTES}
+    semana = {n: round(c * SEMANA.get(n, 1.2)) for n, (c, _p, _u) in fmt.items()}
+
+    def redondo(n: str, d: float) -> int:  # nadie cuenta al gramo: de 50 en 50, y las unidades enteras
+        return max(0, round(d / (10 if fmt[n][2] == "ud" else 500)) * (10 if fmt[n][2] == "ud" else 500))
+
+    for n, (c, _p, _u) in fmt.items():
+        como = CONSERVA.get(n, "ambiente")
+        almacen.poner_ficha(conn, ids[n], como, FRIO.get(n), max(redondo(n, semana[n] * 0.45), min(c, semana[n]) // 4))
+    for i, (prov, nota) in enumerate(((MAR, "Pedir antes de las 18:00 para el día siguiente"), (HUERTA, "Reparte de lunes a sábado"),
+                       (CARNES, "Pedido mínimo de 60 €"), (SECOS, None), (LACTEOS, "No reparte los lunes"),
+                       (BODEGA, None))):
+        almacen.poner_proveedor(conn, prov, f"60000030{i}", nota)
+    hay = {n: float(semana[n]) * rnd.uniform(1.0, 1.4) for n in fmt}
+    equipo, dia_visto = ["Diego", "Marta", "Irene"], 28
+
+    def pasa(dias: int) -> None:
+        nonlocal dia_visto
+        for n in hay:
+            hay[n] = max(0.0, hay[n] - semana[n] * (dia_visto - dias) / 7 * rnd.uniform(0.88, 1.08))
+        dia_visto = dias
+
+    def llega(dias: int, prov: str, solo: set[str] | None = None) -> None:
+        lin, quien = [], per[equipo[dias % 3]]
+        for n, (c, p, _u) in fmt.items():
+            if p != prov or (solo is not None and n not in solo) or (dias < 7 and n in SIN_TRAER):
+                continue
+            trozo = 0.62 if n in CAMARA else 1.2
+            envases = -(-(semana[n] * trozo + semana[n] * 0.45 - hay[n]) // c)
+            if envases < 1:
+                continue
+            x = {"ingrediente_id": ids[n], "cantidad_d": int(envases) * c, "lote": f"{n[0]}{rnd.randint(1000, 9999)}"}
+            como = CONSERVA.get(n, "ambiente")
+            if como != "ambiente":
+                tope = {"pescado": 40, "picada": 20, "congelado": -180}.get(como, FRIO.get(n))
+                x["temp_d"] = tope - rnd.randint(6, 18)
+            d = hoy - timedelta(days=dias)
+            if como in ("frio", "picada") and n not in ("Pulpo cocido", "Mejillones"):
+                x |= {"fecha_limite": (d + timedelta(days=rnd.randint(7, 19))).isoformat(), "fecha_tipo": "caducidad"}
+            elif prov in (SECOS, BODEGA) and n != "Pan de hogaza":
+                x |= {"fecha_limite": (d + timedelta(days=rnd.randint(150, 400))).isoformat(),
+                      "fecha_tipo": "preferente"}
+            if (dias, n) == (17, "Merluza"):
+                x |= {"temp_d": 84, "aceptado": False, "motivo": "Llega a 8,4 °C y sin hielo: se devuelve"}
+            elif (dias, n) == (13, "Helado de vainilla"):
+                x |= {"temp_d": -165, "motivo": "Sigue duro y sin escarcha: directo al congelador"}
+            if x.get("aceptado", True):
+                hay[n] += envases * c
+            lin.append(x)
+        if not lin:
+            return
+        ped = almacen.guardar_pedido(conn, per["Sara"], cuando(dias + 1, "17:20"), prov, [
+            {"ingrediente_id": x["ingrediente_id"], "envases": x["cantidad_d"] // fmt[nombre[x["ingrediente_id"]]][0]}
+            for x in lin], (hoy - timedelta(days=dias)).isoformat())
+        almacen.marcar_pedido(conn, per["Sara"], cuando(dias + 1, "17:25"), ped)
+        r = almacen.recibir(conn, quien, cuando(dias, f"{9 + PROVEEDORES.index(prov) // 3:02d}:{10 + dias:02d}"), prov, lin,
+                            ped, f"{prov[0]}-{4000 + 31 - dias}")
+        if dias == 20 and prov == HUERTA:
+            almacen.anotar_recepcion(conn, quien, cuando(dias, "10:40"), r["id"],
+                                     "Una caja de tomate venía golpeada: el proveedor la descuenta")
+
+    nombre = {v: k for k, v in ids.items() if k in fmt}
+    dias_mermas = {m[0]: m for m in MERMAS}
+    for dias in range(28, 0, -1):
+        pasa(dias)
+        if dias in (28, 21, 14, 7, 1):
+            for n in hay:
+                hay[n] = float(redondo(n, hay[n]))
+            almacen.contar(conn, per[equipo[dias // 7 % 3]], cuando(dias, "08:40"), [
+                {"ingrediente_id": ids[n], "contado_d": int(hay[n])} for n in fmt])
+        if dias % 7 == 6:
+            for prov in PROVEEDORES:
+                llega(dias, prov)
+        elif dias % 7 == 3:
+            llega(dias, MAR, CAMARA)
+        if dias in dias_mermas:
+            _x, motivo, ing, pl, cuanto = dias_mermas[dias]
+            pid = None if pl is None else ids["@" + pl] if "@" + pl in ids else platos[pl]["id"]
+            almacen.tirar(conn, per[equipo[dias % 3]], cuando(dias, "16:20"), motivo, _d(cuanto),
+                          ids[ing] if ing else None, pid)
+    x = almacen.tirar(conn, per["Irene"], cuando(2, "22:10"), "caido", _d(90), ids["Jamón ibérico"])
+    almacen.anular_merma(conn, per["Sara"], cuando(1, "12:00"), x, "Eran 9 gramos, no 90")
+    # Lo de hace más de una semana ya se gastó; de lo último, quedan por mirar unas pocas partidas.
+    ahora = cuando(1, "19:00")
+    abiertas = 0
+    for p in almacen.partidas(conn, cuando(0, "09:00")):
+        if p["momento"][:10] > cuando(9, "00:00")[:10] and abiertas < 3:
+            abiertas += 1
+        else:
+            almacen.cerrar_partida(conn, per["Marta"], ahora, p["id"])
+    return [((MAR, [("Merluza", 5), ("Calamar", 4), ("Mejillones", 1)]), 0),
+            ((CARNES, [("Solomillo de ternera", 4), ("Pollo de corral", 5)]), 1)]
 
 
 def crear(conn: sqlite3.Connection, ahora: datetime, semilla: int = 11) -> dict:
@@ -203,6 +321,7 @@ def crear(conn: sqlite3.Connection, ahora: datetime, semilla: int = 11) -> dict:
     cambia("Tataki de atún", 24, "12:10", en_carta=True)
     cambia("Torrija con helado", 19, "10:40", en_carta=True)
     cambia("Jamón ibérico", 12, "16:30", "Laura", precio_cent=2300)
+    en_camino = _almacen(conn, per, ids, platos, cuando, hoy, rnd)
     # Compras del mes: el pulpo y las gambas suben; la salsa brava viene de otro proveedor y hay que mirar su etiqueta.
     for n, dias, prov, formato, cant, euros in [
             ("Pulpo cocido", 9, MAR, "Por kilo", 1000, 31.50), ("Gambas", 6, MAR, "Caja de 2 kg", 2000, 31.90),
@@ -253,6 +372,12 @@ def crear(conn: sqlite3.Connection, ahora: datetime, semilla: int = 11) -> dict:
                                    "nevera")
         if plato == "Arroz con setas":
             cocina.tirar_testigo(conn, per["Marta"], cuando(1, "18:00"), x)
+
+    for prov, dias in en_camino:  # lo que tiene que llegar hoy y mañana
+        lineas_p = [{"ingrediente_id": ids[n], "envases": e} for n, e in prov[1]]
+        x = almacen.guardar_pedido(conn, per["Sara"], cuando(1, "17:30"), prov[0], lineas_p,
+                                   (hoy + timedelta(days=dias)).isoformat())
+        almacen.marcar_pedido(conn, per["Sara"], cuando(1, "17:34"), x)
 
     # El día de hoy, a medias: una cámara fuera de su límite sin medida todavía, otra sin apuntar y un caldo enfriando.
     def hace(minutos: int) -> str:

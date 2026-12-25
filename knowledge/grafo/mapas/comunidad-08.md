@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 8
-miembros: 55
-cohesion: 0.09
+miembros: 51
+cohesion: 0.1
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 8 · claude/habilidades · Backend y Especialista en ciberseguridad
 
-55 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+51 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
 
 ## Documentos
 
@@ -28,16 +28,12 @@ tags:
 - [[knowledge/agentes/dat|Datos de prueba]]
 - [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
 - [[knowledge/ingenieria/evaluacion-ia|Especialista en evaluación de IA]]
-- [[integrations/README|Integraciones]]
 - [[integrations/catalog/README|Catálogo de integraciones]]
 - [[claude/habilidades/evaluacion-modelos|Evaluación de modelos]]
 - [[claude/habilidades/pruebas|Pruebas antes que código]]
 - [[claude/habilidades/spec-tecnica|Especificación para Claude Code]]
 - [[claude/habilidades/modelo-amenazas|Modelo de amenazas]]
-- [[integrations/contracts/README|Contratos de datos]]
-- [[integrations/connectors/README|Conectores]]
 - [[claude/habilidades/casos-sinteticos|Casos de prueba inventados]]
-- [[integrations/tests/README|Pruebas de integración]]
 - [[claude/habilidades/copias-restauracion|Copias y restauración probada]]
 - [[claude/habilidades/observabilidad|Observabilidad y alertas]]
 - [[claude/habilidades/ficha-integracion|Ficha de integración]]

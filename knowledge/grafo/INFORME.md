@@ -6,7 +6,7 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 ## Resumen
 
 - 7290 nodos: seccion 6352, documento 522, fuente 162, habilidad 65, decision 64, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11743 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 432 AMBIGUAS (para revisar).
+- 11751 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 432 AMBIGUAS (para revisar).
 - 13 comunidades de temas.
 
 ## Nodos centrales
@@ -30,16 +30,16 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
-- **Registro de fuentes** · intermediación 0.085 · une la comunidad 0 con 1, 2, 4, 5, 6, 7
-- **Trabajo nocturno de Claude** · intermediación 0.065 · une la comunidad 2 con 0, 1, 4, 5, 6, 7
-- **Registro de decisiones** · intermediación 0.042 · une la comunidad 4 con 0, 1, 2, 5, 6, 7
+- **Registro de fuentes** · intermediación 0.085 · une la comunidad 0 con 1, 2, 3, 5, 6, 7
+- **Trabajo nocturno de Claude** · intermediación 0.065 · une la comunidad 2 con 0, 1, 3, 5, 6, 7
+- **Registro de decisiones** · intermediación 0.042 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
 - **Habilidades de los agentes** · intermediación 0.026 · une la comunidad 6 con 1, 2, 3, 4, 5, 7
-- **L2 (puerta técnica)** · intermediación 0.011 · une la comunidad 11 con 0, 1, 2, 4, 5, 6
-- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.008 · une la comunidad 4 con 0, 1, 2, 5, 6, 7
-- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.008 · une la comunidad 7 con 0, 1, 2, 4, 6, 8
-- **Índice del conocimiento de Esclusa** · intermediación 0.008 · une la comunidad 1 con 0, 2, 4, 5, 6, 7
-- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.008 · une la comunidad 10 con 0, 1, 2, 4, 5, 6
-- **Estudios** · intermediación 0.006 · une la comunidad 12 con 0, 1, 2, 4, 5, 6
+- **L2 (puerta técnica)** · intermediación 0.011 · une la comunidad 11 con 0, 1, 2, 3, 5, 6
+- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.008 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
+- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.008 · une la comunidad 7 con 0, 1, 2, 3, 6, 9
+- **Índice del conocimiento de Esclusa** · intermediación 0.008 · une la comunidad 1 con 0, 2, 3, 5, 6, 7
+- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.008 · une la comunidad 10 con 0, 1, 2, 3, 5, 6
+- **Estudios** · intermediación 0.006 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
 
 ## Conexiones sorprendentes
 
@@ -58,9 +58,9 @@ Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlaza
 
 ## Comunidades
 
-### 0 · knowledge/plantillas · Registro de fuentes y Esclusa · empresa-IA
+### 0 · docs · Registro de fuentes y Esclusa · empresa-IA
 
-Cohesión 0.06 · 138 nodos: Registro de fuentes; Esclusa · empresa-IA; Coordinación sectorial y seguros; Plan maestro: la empresa completa, sin que se escape nada; Catálogo de excepciones al abrir un siniestro; Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO; Normas para abrir un siniestro en una correduría; G0 (puerta de cliente) (y 130 más)
+Cohesión 0.06 · 127 nodos: Registro de fuentes; Esclusa · empresa-IA; Coordinación sectorial y seguros; Plan maestro: la empresa completa, sin que se escape nada; Catálogo de excepciones al abrir un siniestro; Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO; Normas para abrir un siniestro en una correduría; G0 (puerta de cliente) (y 119 más)
 
 ### 1 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx
 
@@ -70,13 +70,13 @@ Cohesión 0.13 · 121 nodos: Auditoría de agentes y habilidades frente a los pr
 
 Cohesión 0.14 · 109 nodos: Trabajo nocturno de Claude; Programa de Clínicas y centros; Lista de terminado: Oficios; Plan de noches: los 17 programas del catálogo, familia a familia; Catálogo de herramientas de Esclusa; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Informe de la mañana · 07/12/2026 (y 101 más)
 
-### 3 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
+### 3 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
+
+Cohesión 0.05 · 99 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Base de datos (D-023, propuesta); Fase 1 del mandato de agentes · Informe de cierre; Informe de la mañana · 27/11/2026; Informe de la mañana · 28/11/2026; Informe de la mañana · 29/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 91 más)
+
+### 4 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
 Cohesión 0.07 · 91 nodos: Legal y privacidad; Arquitecto de procesos; Jefe comercial; Director financiero; IA y evaluación; Seguridad; Arquitecto técnico; Plan y seguimiento (y 83 más)
-
-### 4 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
-
-Cohesión 0.06 · 87 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Base de datos (D-023, propuesta); Fase 1 del mandato de agentes · Informe de cierre; Informe de la mañana · 27/11/2026; Informe de la mañana · 29/11/2026; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 79 más)
 
 ### 5 · knowledge/agentes · Legal y privacidad y Experto en asesorías, gestorías y despachos
 
@@ -92,7 +92,7 @@ Cohesión 0.15 · 62 nodos: Propuesta de proceso de referencia: siniestros en co
 
 ### 8 · claude/habilidades · Backend y Especialista en ciberseguridad
 
-Cohesión 0.09 · 55 nodos: Backend; Especialista en ciberseguridad; Plataforma y operaciones; Arquitecto técnico; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones; Arquitecto de datos e IA (y 47 más)
+Cohesión 0.1 · 51 nodos: Backend; Especialista en ciberseguridad; Plataforma y operaciones; Arquitecto técnico; IA y evaluación; Ingeniero de plataforma y operaciones (DevOps/SRE); Integraciones; Arquitecto de datos e IA (y 43 más)
 
 ### 9 · processes/catalog · Experto en sanidad privada y Arquitecto de procesos
 
@@ -100,15 +100,15 @@ Cohesión 0.12 · 49 nodos: Experto en sanidad privada; Arquitecto de procesos; 
 
 ### 10 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
 
-Cohesión 0.24 · 43 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Inventario documental; Esclusa · empresa-IA, repositorio maestro; Flujo ceo; Ejecucion agentes; Motor conocimiento obsidian; Comunicaciones estados; Calidad gobierno (y 35 más)
+Cohesión 0.24 · 43 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Inventario documental; Esclusa · empresa-IA, repositorio maestro; Flujo ceo; Ejecucion agentes; Motor conocimiento obsidian; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16; Comunicaciones estados (y 35 más)
 
 ### 11 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
-Cohesión 0.28 · 20 nodos: Acta de protección de la IA y examen de 50 casos; L2 (puerta técnica); Conversaciones con IA y evaluación; Reunión: IA y evaluación y Seguridad; 17 · Cerebro, conocimiento y procesos: auditoría e informe; Conversaciones con CEO digital; Conversaciones con Registro de decisiones; Plan de construcción · 18/11/2026 → 12/02/2027 (y 12 más)
+Cohesión 0.38 · 16 nodos: Acta de protección de la IA y examen de 50 casos; L2 (puerta técnica); Conversaciones con IA y evaluación; Reunión: IA y evaluación y Seguridad; Conversaciones con CEO digital; Conversaciones con Registro de decisiones; Plan de construcción · 18/11/2026 → 12/02/2027; Conversaciones con Plan y seguimiento (y 8 más)
 
-### 12 · negocio/comercial · Estudios y Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)
+### 12 · knowledge/plantillas · Plantillas de entregables al cliente (E1) y Propuesta de diagnóstico · [Cliente]
 
-Cohesión 0.7 · 5 nodos: Estudios; Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026); Mercado; Comercial; Pipeline
+Cohesión 0.58 · 12 nodos: Plantillas de entregables al cliente (E1); Propuesta de diagnóstico · [Cliente]; Rúbrica de calidad de entregables y listas de comprobación (C3); Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA); Informe de diagnóstico · [Cliente] · [Proceso]; G4 (puerta de cliente); Plan de piloto · [Cliente] · [Proceso]; Diseño del proceso nuevo (TO-BE) · [Cliente] · [Proceso] (y 4 más)
 
 ## Huecos
 
@@ -133,11 +133,11 @@ Cohesión 0.7 · 5 nodos: Estudios; Estudio de prospectos: automatización para 
 
 _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 
-- **¿Por qué «Registro de fuentes» conecta la comunidad 0 con las comunidades 1, 2, 4, 5?**
+- **¿Por qué «Registro de fuentes» conecta la comunidad 0 con las comunidades 1, 2, 3, 5?**
   _Intermediación alta (0.085): es un puente entre temas._
-- **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 2 con las comunidades 0, 1, 4, 5?**
+- **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 2 con las comunidades 0, 1, 3, 5?**
   _Intermediación alta (0.065): es un puente entre temas._
-- **¿Por qué «Registro de decisiones» conecta la comunidad 4 con las comunidades 0, 1, 2, 5?**
+- **¿Por qué «Registro de decisiones» conecta la comunidad 3 con las comunidades 0, 1, 2, 5?**
   _Intermediación alta (0.042): es un puente entre temas._
 - **¿Se aprueba D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo? Sigue en propuesta y la citan 27 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._

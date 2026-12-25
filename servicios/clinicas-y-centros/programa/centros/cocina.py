@@ -400,9 +400,10 @@ def carpeta(conn: sqlite3.Connection, desde: str, hasta: str, ahora: str) -> dic
     if d1 > d2 or (d2 - d1).days > 366:
         raise DatoNoValido("Elige un periodo de un año como mucho, con la primera fecha antes que la última.")
     entre = (desde, hasta)
-    from . import carta
+    from . import almacen, carta
 
     v = carta.version(conn)
+    recibido = list(reversed(almacen.recepciones(conn, desde, hasta, maximo=5000)))
     r = {
         "desde": desde, "hasta": hasta, "hecha_en": ahora,
         "centro": conn.execute("SELECT nombre FROM centro").fetchone()["nombre"],
@@ -417,6 +418,12 @@ def carpeta(conn: sqlite3.Connection, desde: str, hasta: str, ahora: str) -> dic
             " h JOIN limpieza_zona z ON z.id = h.zona_id JOIN persona p ON p.id = h.persona_id"
             " WHERE h.fecha BETWEEN ? AND ? ORDER BY h.fecha, h.id", entre)],
         "testigos": testigos(conn, ahora, "t.fecha BETWEEN ? AND ?", entre),
+        "recepcion": [{k: x[k] for k in ("nombre", "unidad", "cantidad_d", "temp_d", "limite", "fuera", "lote",
+                                         "fecha_limite", "fecha_tipo", "sustituto", "aceptado", "motivo")}
+                      | {k: c[k] for k in ("momento", "proveedor", "albaran", "persona")} for c in recibido
+                      for x in c["lineas"]],
+        "recepcion_notas": [n | {"proveedor": c["proveedor"], "recibido": c["momento"]} for c in recibido
+                            for n in c["notas"]],
         "carta": {k: v[k] for k in ("numero", "momento", "persona", "huella")} if v else None,
     }
     con_lecturas = {x["fecha"] for x in r["lecturas"]}
@@ -427,7 +434,9 @@ def carpeta(conn: sqlite3.Connection, desde: str, hasta: str, ahora: str) -> dic
     r["resumen"] = {"lecturas": len(r["lecturas"]), "fuera": sum(1 for x in r["lecturas"] if x["fuera"]),
                     "sin_medida": sum(1 for x in r["lecturas"] if x["fuera"] and not x["medida"]),
                     "limpiezas": len(r["limpieza"]), "procesos": len(r["procesos"]),
-                    "descartados": sum(1 for x in r["procesos"] if x["resultado"] == "descartado")}
+                    "descartados": sum(1 for x in r["procesos"] if x["resultado"] == "descartado"),
+                    "recibido": len(r["recepcion"]), "devuelto": sum(1 for x in r["recepcion"] if not x["aceptado"]),
+                    "recibido_fuera": sum(1 for x in r["recepcion"] if x["fuera"])}
     r["huella"] = hashlib.sha256(json.dumps(r, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     return r
 

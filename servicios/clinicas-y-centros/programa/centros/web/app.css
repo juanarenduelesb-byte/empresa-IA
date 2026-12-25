@@ -135,6 +135,7 @@ header nav button[data-vista="taller"] { --icono: url('data:image/svg+xml;utf8,<
 header nav button[data-vista="obras"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20M4 18v-3a8 8 0 0 1 16 0v3M10 7.3V5h4v2.3M10 7.3V12M14 7.3V12"/></svg>'); }
 header nav button[data-vista="carta"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 8h6M9 12h6M9 16h3"/></svg>'); }
 header nav button[data-vista="cocina"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13.5V5a2 2 0 1 1 4 0v8.5a4.5 4.5 0 1 1-4 0zM12 9v8M18 5h3M18 9h2"/></svg>'); }
+header nav button[data-vista="almacen"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg>'); }
 header nav button[data-vista="presupuestos"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></svg>'); }
 header nav button[data-vista="reservas"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg>'); }
 header nav button[data-vista="limpiezas"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>'); }
@@ -2066,6 +2067,7 @@ dl.totales-pres { grid-template-columns: minmax(0, 1fr) auto; justify-content: s
 .documento-carta td { vertical-align: top; }
 .alergenos-doc { margin-top: 2px; }
 .aviso-doc { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--linea); font-weight: 500; }
+.documento-carpeta { overflow-wrap: anywhere; }
 .documento-carpeta table { font-size: .82rem; }
 .cartel-sala { text-align: center; padding: 28px 12px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
 .cartel-sala strong { font-size: 2rem; line-height: 1.1; letter-spacing: -.03em; font-weight: 600; max-width: 16ch; }
@@ -2078,6 +2080,66 @@ dl.totales-pres { grid-template-columns: minmax(0, 1fr) auto; justify-content: s
   .linea-puede { grid-template-columns: minmax(0, 1fr); }
   .fila-alergeno { grid-template-columns: minmax(0, 1fr) 140px; }
   .resumen-plato { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Hostelería: compras y almacén (25/12/2026). Se usa con prisa y con guantes, como la cocina: 48 px. */
+.campo-cantidad { position: relative; display: block; }
+.campo-cantidad input { padding-right: 62px; font-variant-numeric: tabular-nums; }
+.campo-cantidad i { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: .86rem; color: var(--tenue); pointer-events: none; }
+label > .campo-cantidad { margin-top: 6px; }
+.campo-cantidad input { margin: 0; font-weight: 400; color: var(--tinta); font-size: 1rem; }
+.tabla-almacen td { vertical-align: top; }
+.botones-partida { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.botones-partida button { min-height: 44px; }
+.rejilla-pedidos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 16px; margin-bottom: 24px; align-items: start; }
+.rejilla-pedidos .tarjeta { margin: 0; }
+.rejilla-pedidos h3 { margin: 0; }
+.rejilla-ancha { grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); }
+.lista-pedido, .lista-recibida { list-style: none; margin: 0; padding: 0; }
+.lista-pedido { margin-bottom: 14px; }
+.lista-pedido li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 190px); gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--linea-suave); }
+.lista-pedido li > div, .lista-recibida li > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.envases { display: flex; align-items: center; gap: 8px; font-size: .86rem; color: var(--suave); }
+.envases input { width: 74px; flex: none; margin: 0; text-align: right; }
+.lista-recibida li { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--linea-suave); font-size: .92rem; }
+.lista-recibida li:first-child, .lista-pedido li:first-child { border-top: 0; }
+.lista-recibida li > span { text-align: right; }
+.lista-recibida li.devuelto strong { text-decoration: line-through; text-decoration-color: var(--tenue); }
+.lado-recibido { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; font-variant-numeric: tabular-nums; }
+.texto-pedido { white-space: pre-wrap; font: inherit; font-size: .92rem; margin: 0 0 14px; padding: 14px 18px; border-radius: var(--radio-m); background: var(--fondo); }
+.linea-compra { display: grid; grid-template-columns: minmax(0, 1fr) 84px minmax(0, 140px) auto; gap: 10px; align-items: center; }
+.linea-compra select, .linea-compra input { margin: 0; }
+.separado { margin-bottom: 16px; }
+.lineas-recibir { display: flex; flex-direction: column; gap: 14px; margin: 4px 0 14px; }
+.linea-recibir { padding: 16px 18px; border: 1px solid var(--linea); border-radius: var(--radio-m); }
+.linea-recibir.falta_medida { border-color: color-mix(in srgb, var(--peligro) 55%, var(--linea)); }
+.linea-recibir h3 { margin: 0; flex: 1; }
+.linea-recibir .titulo-bloque { gap: 12px; }
+.rejilla-recibir { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 0 16px; align-items: end; margin-top: 8px; }
+.rejilla-recibir > * { margin-bottom: 14px; }
+.rejilla-recibir .campo-temp, .rejilla-recibir .campo-fecha { margin-top: 6px; }
+.rejilla-recibir .campo-temp button { min-height: 48px; }
+.fecha-recibir { min-width: 0; }
+.fecha-recibir select { padding: 8px 4px 8px 8px; }
+.linea-recibir .fila-interruptores { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-bottom: 8px; }
+.dialogo-recibir > .interruptor { margin-top: 12px; }
+.motivo-recibir { color: var(--peligro); }
+.dialogo-recibir input, .dialogo-recibir select { min-height: 48px; }
+.lista-contar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 0 36px; }
+.lista-contar label { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 14px; align-items: center; margin: 0; padding: 8px 0; border-top: 1px solid var(--linea-suave); }
+.pie-contar { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: flex-end; padding: 12px 0; margin-bottom: 12px; pointer-events: none; }
+.pie-contar button { min-height: 48px; pointer-events: auto; box-shadow: var(--sombra); }
+.pie-contar button:disabled { visibility: hidden; }
+.lista-contar input { min-height: 48px; margin: 0; text-align: right; }
+.chips.motivos { margin: 6px 0 16px; }
+.chips.motivos .chip { min-height: 48px; padding: 8px 16px; font-size: .94rem; }
+.aviso-hoy.anulada strong { text-decoration: line-through; }
+@media (max-width: 760px) {
+  .linea-compra { grid-template-columns: 84px minmax(0, 1fr) auto; padding-bottom: 10px; border-bottom: 1px solid var(--linea-suave); }
+  .linea-compra select { grid-column: 1 / -1; }
+  .aviso-hoy.partida { flex-wrap: wrap; }
+  .aviso-hoy.partida > div { flex: 1 1 70%; }
+  .botones-partida { margin-left: 21px; justify-content: flex-start; }
 }
 
 /* La agenda en el móvil: los filtros en una fila que se desliza, no apilados encima de las citas. */

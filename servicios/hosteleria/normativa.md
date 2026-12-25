@@ -103,6 +103,12 @@ En España, esas «medidas nacionales» del art. 44 son el RD 126/2015 de arriba
 - 30.7: recalentar a «por lo menos 74 °C durante al menos quince segundos en el centro del alimento, en el término de una hora desde que se han retirado del frigorífico»; lo recalentado que no se consume se descarta.
 - 30.8 a 30.10: **comidas testigo** solo para colectividades, comedores colectivos, transporte, eventos como actividad principal y «Por encargo para grupos o eventos de más de 40 personas»; identificadas y fechadas, a 4 °C o menos o a –18 °C, «durante un mínimo de siete días», ración de «como mínimo de 100 g».
 
+**Reglamento (CE) 178/2002**, art. 18, trazabilidad. [Texto consolidado a 01/07/2022 en EUR-Lex](https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02002R0178-20220701), leído el 25/12/2026 (H1 de compras y almacén).
+
+- Art. 18.2: el operador tiene que «poder identificar a cualquier persona que les haya suministrado un alimento», y tener esa información lista para la autoridad si la pide. El artículo no nombra el lote; el programa lo pide porque lo lleva la etiqueta, y si falta lo dice («sin lote»).
+- No leído: el art. 24 del Reglamento 1169/2011 (fechas) no salió entero en la lectura. Que lo caducado no se acepte es una regla del programa, sin artículo citado.
+- Al recibir se usan las cuatro filas de la tabla del RD 1021/2022, art. 4.1, copiadas arriba. El 25/12 el BOE no dejó leer la página: las otras siete siguen sin copiar y no se suponen.
+
 **Para el programa:** los registros del día (temperaturas de cámaras, enfriado, recalentado, limpieza, recepción de mercancía) son las «pruebas» del art. 5.4 del 852/2004. Los límites de la tabla y del art. 30 son reglas fijas en código, con su artículo al lado.
 
 ## 3. Registro de jornada

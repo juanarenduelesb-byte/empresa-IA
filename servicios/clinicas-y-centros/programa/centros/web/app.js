@@ -106,9 +106,17 @@ function avisa(texto, error = false, accion = null) {
   el.className = error === "atencion" ? "atencion" : error ? "error" : "";
   el.hidden = false;
   clearTimeout(avisa.t);
-  avisa.t = setTimeout(() => { el.hidden = true; }, accion || error === "atencion" ? 8000 : error ? 6000 : 4000);
+  avisa.t = setTimeout(() => { el.hidden = true; }, accion || error === "atencion" ? 8000 : error ? Math.max(6000, String(texto).length * 70) : 4000);
 }
 
+// Otra persona ha cambiado lo que se iba a guardar: la ventana se queda, para copiar lo escrito, y al cerrarla se vuelve
+// a pedir la pantalla de debajo. Si no, se abriría otra vez lo viejo.
+function recargaAlCerrar() {
+  const d = document.getElementById("dialogo"), id = estado.vista === "clientes" ? estado.fichaAbierta : null;
+  if (!d.open || recargaAlCerrar.puesta) return;
+  recargaAlCerrar.puesta = true;
+  d.addEventListener("close", () => { recargaAlCerrar.puesta = false; if (id) abreFicha(id); else refrescaVista(); }, { once: true });
+}
 async function api(metodo, ruta, cuerpo) {
   const cab = { "Content-Type": "application/json" };
   if (estado.token) cab.Authorization = "Bearer " + estado.token;
@@ -123,8 +131,9 @@ async function api(metodo, ruta, cuerpo) {
   if (r.status === 401 && estado.token) { salirSesion(false); throw new Error("La sesión ha caducado. Vuelve a entrar con tu PIN."); }
   if (!r.ok) {
     let msg = (datos && datos.detalle) || `Error ${r.status}`;
+    if (datos && datos.cambiado) recargaAlCerrar();
     if (Array.isArray(msg)) msg = "Revisa los datos: " + msg.map((e) => e.loc.slice(1).join(".") + " " + e.msg).join("; ");
-    throw new Error(msg);
+    throw Object.assign(new Error(msg), { cambiado: !!(datos && datos.cambiado) });
   }
   return datos;
 }
@@ -1055,6 +1064,7 @@ async function pintaClientes() {
 }
 
 async function abreFicha(id) {
+  estado.fichaAbierta = id;
   estado.vista = "clientes";
   for (const b of document.querySelectorAll("#pestanas button")) b.classList.toggle("activa", b.dataset.vista === "clientes");
   try { pintaFicha(await api("GET", `/api/clientes/${id}`)); } catch (e) { avisa(e.message, true); }
@@ -3533,7 +3543,7 @@ function dialogoAnimal(c, r, alGuardar) {
       esterilizado: form.elements.esterilizado.checked, nacimiento_aprox: form.elements.nacimiento_aprox.checked };
     for (const k of ["raza", "fecha_nacimiento", "chip", "color", "alergias", "notas"]) datos[k] = valor(form, k) || null;
     if (!datos.especie) throw new Error("Elige la especie.");
-    if (r) datos.baja = valor(form, "baja") || null;
+    if (r) { datos.baja = valor(form, "baja") || null; datos.huella_vista = a.huella; }
     else if (form.elements.peso_kg) { const p = leeNumero(valor(form, "peso_kg"), "Peso"); if (p !== null) datos.peso_kg = p; }
     const res = r ? await api("PATCH", `/api/animales/${a.id}`, datos) : await api("POST", `/api/clientes/${c.id}/animales`, datos);
     const quedan = (res && res.citas_pendientes) || [];
@@ -3673,7 +3683,7 @@ function dialogoVehiculo(c, r, alGuardar) {
     if (!datos.matricula && !datos.bastidor) throw new Error("Escribe la matrícula o el bastidor.");
     datos.anio = valor(form, "anio") ? Number(valor(form, "anio")) : null;
     datos.industrial = form.elements.industrial.checked;
-    if (r) datos.baja = valor(form, "baja") || null;
+    if (r) { datos.baja = valor(form, "baja") || null; datos.huella_vista = v.huella; }
     else if (valor(form, "km")) { const n = Number(valor(form, "km").replace(/[.\s]/g, "")); if (!Number.isInteger(n)) throw new Error("Kilómetros: escribe un número entero."); datos.km = n; }
     const res = r ? await api("PATCH", `/api/vehiculos/${v.id}`, datos) : await api("POST", `/api/clientes/${c.id}/vehiculos`, datos);
     cierraDialogo();
@@ -4563,7 +4573,9 @@ function cobroFacturaTaller(v, ordenId, recarga) {
     const cent = aCent(importe.value.trim());
     if (Number.isNaN(cent) || cent <= 0) { importe.focus(); throw new Error("Escribe cuánto se cobra."); }
     if (cent > v.pendiente_cent) { importe.focus(); throw new Error(`De esta factura faltan ${euros(v.pendiente_cent)}: no se cobra más.`); }
-    await api("POST", `/api/ordenes/${ordenId}/facturas/${v.id}/cobro`, { pagos: [{ forma: forma.value, importe_cent: cent }] });
+    try {
+      await api("POST", `/api/ordenes/${ordenId}/facturas/${v.id}/cobro`, { pagos: [{ forma: forma.value, importe_cent: cent }], ya_vista: v.cobrado_cent });
+    } catch (e) { if (e.cambiado) await recarga(); throw e; }  // que se vea el pago que ha apuntado el otro
     avisa(cent === v.pendiente_cent ? `Factura ${v.codigo} cobrada.` : `Cobrados ${euros(cent)} de ${v.codigo}: faltan ${euros(v.pendiente_cent - cent)}.`);
     await recarga();
   });
@@ -9142,7 +9154,7 @@ function dialogoCobroCertificacion(doc, alCambiar) {
     ev.preventDefault();
     const cent = Math.round(Number(importe.value.replace(/\./g, "").replace(",", ".")) * 100);
     if (!Number.isInteger(cent) || cent <= 0) throw new Error("Escribe el importe que se cobra.");
-    const r = await api("POST", `/api/certificaciones-obra/${doc.id}/cobros`, { pagos: [{ forma: forma.value, importe_cent: cent }], aviso_aceptado: acepto.querySelector("input").checked });
+    const r = await api("POST", `/api/certificaciones-obra/${doc.id}/cobros`, { pagos: [{ forma: forma.value, importe_cent: cent }], aviso_aceptado: acepto.querySelector("input").checked, ya_vista: doc.cobrado_cent });
     if (alCambiar) alCambiar();
     avisa(`Cobro apuntado: ${euros(cent)}.`);
     verCertificacion(r, alCambiar);
@@ -9766,6 +9778,7 @@ function dialogoReserva(r, cliente, inicial, alGuardar) {
     let res;
     if (r) {
       datos.motivo = valor(form, "motivo") || null;
+      datos.version_vista = r.version;
       res = await api("PATCH", `/api/reservas/${r.id}`, datos);
     } else {
       const clienteId = cliente ? cliente.id : Number(valor(form, "cliente_id"));

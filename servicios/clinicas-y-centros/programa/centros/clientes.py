@@ -12,7 +12,7 @@ import re
 import sqlite3
 from datetime import date, datetime
 
-from .errores import Conflicto, DatoNoValido, NoEncontrado
+from .errores import Cambiado, DatoNoValido, NoEncontrado
 
 MAX_TEXTO = 2000
 FISCALES = ("fiscal_nombre", "fiscal_nif", "fiscal_direccion")  # para la factura completa (B1)
@@ -148,8 +148,8 @@ def actualizar_cliente(
     if not fila:
         raise NoEncontrado(f"No existe el cliente {cliente_id}.")
     if huella_vista is not None and huella_vista != huella_ficha(conn, cliente_id):
-        raise Conflicto("Otra persona ha cambiado esta ficha mientras la tenías abierta. No se ha guardado nada:"
-                        " vuelve a abrirla y repite tu cambio.")
+        raise Cambiado("Otra persona ha cambiado esta ficha mientras la tenías abierta. No se ha guardado nada:"
+                       " vuelve a abrirla y repite tu cambio.")
     desconocidos = set(cambios) - set(CAMBIABLES)
     if desconocidos:
         raise DatoNoValido(f"No se pueden cambiar: {', '.join(sorted(desconocidos))}.")

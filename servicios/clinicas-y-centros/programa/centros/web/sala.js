@@ -27,9 +27,23 @@ function eligeServicioSala(d) {
 }
 async function mueveReserva(r, a, texto) { await api("POST", `/api/sala/reservas/${r.id}/estado`, { estado: a }); cierraDialogo(); avisa(texto); await pintaSala(); }
 
+// La tablet de la sala se queda abierta todo el servicio: si por teléfono se apunta una alergia o se da otra mesa, tiene
+// que verse sin tocar nada. Mira cada veinte segundos y solo repinta si algo ha cambiado y no hay una ventana abierta.
+function refrescaSala(sub, d) {
+  clearInterval(refrescaSala.reloj);
+  const foto = (x) => JSON.stringify({ ...x, ahora: "" }), antes = foto(d);
+  const sigue = () => estado.token && estado.vista === "sala" && estado.subSala === sub && estado.diaSala === d.fecha && !document.getElementById("dialogo").open;
+  refrescaSala.reloj = setInterval(async () => {
+    if (!sigue() || document.hidden) return;
+    try { if (foto(await api("GET", `/api/sala/dia?fecha=${d.fecha}`)) !== antes && sigue()) await pintaSala(); } catch { /* sin conexión: se vuelve a mirar en la siguiente */ }
+  }, 20000);
+  estado.relojesId.push(refrescaSala.reloj);
+}
+
 // ---------- reservas ----------
 async function pintaReservasSala(barra) {
   const d = await api("GET", `/api/sala/dia?fecha=${estado.diaSala}`), chips = eligeServicioSala(d), s = d.servicios.find((x) => x.id === estado.servicioSala);
+  refrescaSala("reservas", d);
   const botones = [h("button", { type: "button", class: "secundario", onclick: () => dialogoReservaSala(d, null, { sentar: true }) }, "Sentar sin reserva"), h("button", { type: "button", onclick: () => dialogoReservaSala(d, null) }, "Nueva reserva")];
   if (!s) return pinta(cabeceraHosteleria("Reservas", "Por teléfono y en el local."), barra, navegaDiaSala(d), h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Ese día no se abre"), esGestion() ? h("button", { type: "button", onclick: vaASala("local") }, "Cambiar los servicios") : null));
   const suyas = d.reservas.filter((r) => r.servicio_id === s.id), vivas = suyas.filter((r) => ["reservada", "confirmada", "sentada"].includes(r.estado)), espera = suyas.filter((r) => r.estado === "espera"), fin = suyas.filter((r) => ["terminada", "no_vino", "anulada"].includes(r.estado));
@@ -105,7 +119,7 @@ function dialogoReservaSala(d, r, { sentar = false, mesa = null, hora = null } =
   personas.addEventListener("input", () => propone(aMano)); for (const x of reloj.querySelectorAll("select")) x.addEventListener("change", () => propone(aMano));
   form.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
-    const datos = { fecha: valor(form, "fecha"), servicio_id: Number(serv.value), hora: leeHora(form, "hora", "A qué hora"), personas: Number(personas.value), nombre: valor(form, "nombre"), telefono: valor(form, "telefono") || null, nota: valor(form, "nota") || null, zona_id: zona.value ? Number(zona.value) : null, alergias: [...alergias.querySelectorAll(".activa")].map((b) => Number(b.dataset.codigo)), mesas: enEspera() ? [] : [...elegidas], espera: enEspera(), sentar, menu_id: valor(form, "menu") ? Number(valor(form, "menu")) : null, encargo: form.elements.encargo.checked, senal_cent: importe(form, "senal", "La señal", false) || 0 };
+    const datos = { fecha: valor(form, "fecha"), servicio_id: Number(serv.value), hora: leeHora(form, "hora", "A qué hora"), personas: Number(personas.value), nombre: valor(form, "nombre"), telefono: valor(form, "telefono") || null, nota: valor(form, "nota") || null, zona_id: zona.value ? Number(zona.value) : null, alergias: [...alergias.querySelectorAll(".activa")].map((b) => Number(b.dataset.codigo)), mesas: enEspera() ? [] : [...elegidas], espera: enEspera(), sentar, menu_id: valor(form, "menu") ? Number(valor(form, "menu")) : null, encargo: form.elements.encargo.checked, senal_cent: importe(form, "senal", "La señal", false) || 0, huella_vista: r ? r.huella : null };
     const x = await api(r ? "PUT" : "POST", r ? `/api/sala/reservas/${r.id}` : "/api/sala/reservas", datos);
     estado.diaSala = datos.fecha; estado.servicioSala = datos.servicio_id; cierraDialogo(); avisa(x.aviso ? `Guardada. ${x.aviso}` : sentar ? "Sentados." : datos.espera ? "En la lista de espera." : "Reserva guardada.", x.aviso ? "atencion" : false); await pintaSala();
   }));
@@ -115,6 +129,7 @@ function dialogoReservaSala(d, r, { sentar = false, mesa = null, hora = null } =
 // ---------- plano ----------
 async function pintaPlanoSala(barra) {
   const d = await api("GET", `/api/sala/dia?fecha=${estado.diaSala}`), chips = eligeServicioSala(d), s = d.servicios.find((x) => x.id === estado.servicioSala);
+  refrescaSala("plano", d);
   if (!s || !d.mesas.length) return pinta(cabeceraHosteleria("Plano", "Quién está en cada mesa."), barra, navegaDiaSala(d), h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, s ? "Todavía no hay mesas" : "Ese día no se abre"), esGestion() ? h("button", { type: "button", onclick: vaASala("local") }, "Ir a «El local»") : null));
   const horas = []; for (let m = minutos(s.desde); m <= minutos(s.hasta) + 60 && m < 1440; m += 30) horas.push(hhmm(m));
   if (!horas.includes(estado.horaPlano)) { const a = d.fecha === hoyISO() ? d.ahora.slice(11, 16) : s.desde; estado.horaPlano = [...horas].reverse().find((x) => x <= a) || horas[0]; }

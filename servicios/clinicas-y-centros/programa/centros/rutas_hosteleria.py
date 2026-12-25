@@ -47,6 +47,9 @@ def hoy(conn: sqlite3.Connection, ahora: str, rol: str, persona_id: int) -> dict
             "copias": copias.resumen(conn) if rol in GESTION else None}
 
 
+_HUELLA = Field(default=None, max_length=64)  # lo que enseñaba la pantalla al abrirlo (`visto.py`)
+
+
 class _Entrada(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -69,6 +72,7 @@ class Alergeno(_Entrada):
 
 class Alergenos(_Entrada):
     alergenos: list[Alergeno] = Field(max_length=14)
+    huella_vista: str | None = _HUELLA
 
 
 class Precio(_Entrada):
@@ -103,6 +107,7 @@ class Plato(_Entrada):
     activo: bool = True
     lineas: list[Linea] = Field(default=[], max_length=80)
     puede: list[Puede] = Field(default=[], max_length=14)
+    huella_vista: str | None = _HUELLA
 
 
 class Ajustes(_Entrada):
@@ -191,6 +196,11 @@ class Pedido(_Entrada):
     para_dia: str | None = Field(default=None, pattern=_FECHA)
     nota: str | None = Field(default=None, max_length=400)
     lineas: list[LineaPedido] = Field(max_length=200)
+    huella_vista: str | None = _HUELLA
+
+
+class PedidoMandado(_Entrada):
+    huella_vista: str | None = _HUELLA
 
 
 class LineaRecibida(_Entrada):
@@ -323,6 +333,7 @@ class Reserva(_Entrada):
     menu_id: int | None = None
     encargo: bool = False
     senal_cent: int = Field(default=0, ge=0, le=100_000_000)
+    huella_vista: str | None = _HUELLA
 
 
 class EstadoReserva(_Entrada):
@@ -409,7 +420,8 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direcci
     @app.put("/api/carta/ingredientes/{ingrediente_id}/alergenos")
     def poner_alergenos(ingrediente_id: int, datos: Alergenos, s: Ses, conn: Conn):
         manda(s)
-        carta.poner_alergenos(conn, s.persona_id, ahora(), ingrediente_id, [a.model_dump() for a in datos.alergenos])
+        carta.poner_alergenos(conn, s.persona_id, ahora(), ingrediente_id, [a.model_dump() for a in datos.alergenos],
+                              datos.huella_vista)
         return {"ok": True}
 
     @app.post("/api/carta/ingredientes/{ingrediente_id}/precios", status_code=201)
@@ -571,9 +583,9 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direcci
         return {"id": almacen.guardar_pedido(conn, s.persona_id, ahora(), **datos.model_dump(), pedido_id=pedido_id)}
 
     @app.post("/api/almacen/pedidos/{pedido_id}/mandado")
-    def pedido_mandado(pedido_id: int, s: Ses, conn: Conn):
+    def pedido_mandado(pedido_id: int, s: Ses, conn: Conn, datos: PedidoMandado | None = None):
         manda(s, "almacen")
-        almacen.marcar_pedido(conn, s.persona_id, ahora(), pedido_id)
+        almacen.marcar_pedido(conn, s.persona_id, ahora(), pedido_id, datos.huella_vista if datos else None)
         return {"ok": True}
 
     @app.post("/api/almacen/pedidos/{pedido_id}/cerrar")

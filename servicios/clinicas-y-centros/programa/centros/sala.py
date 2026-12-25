@@ -15,7 +15,7 @@ import sqlite3
 from datetime import date, timedelta
 from itertools import combinations
 
-from . import carta
+from . import carta, visto
 from .avisos import euros
 from .db import transaccion
 from .errores import Conflicto, DatoNoValido, NoEncontrado
@@ -271,6 +271,19 @@ def _paso(conn: sqlite3.Connection, reserva_id: int, que: str, quien: int | None
                  (reserva_id, que, quien, ahora))
 
 
+def _huella(r: sqlite3.Row | dict, mesas: list[int], alergias: list[int]) -> str:
+    """Lo que enseña el formulario de una reserva. El estado no: confirmarla no estorba a quien cambia la hora."""
+    return visto.huella([r[c] for c in ("fecha", "servicio_id", "hora", "personas", "nombre", "telefono", "nota",
+                                        "zona_id", "menu_id", "senal_cent")], int(r["encargo"]), mesas, alergias)
+
+
+def huella(conn: sqlite3.Connection, reserva_id: int) -> str:
+    return _huella(_reserva(conn, reserva_id), *(
+        [f[0] for f in conn.execute(sql, (reserva_id,))] for sql in (
+            "SELECT mesa_id FROM sala_reserva_mesa WHERE reserva_id = ? ORDER BY mesa_id",
+            "SELECT codigo FROM sala_reserva_alergia WHERE reserva_id = ? ORDER BY codigo")))
+
+
 def _reserva(conn: sqlite3.Connection, reserva_id: int) -> sqlite3.Row:
     return _fila(conn, "sala_reserva", reserva_id, "Esa reserva")
 
@@ -325,6 +338,8 @@ def guardar(conn: sqlite3.Connection, quien: int, ahora: str, datos: dict, reser
         antes = _reserva(conn, reserva_id) if reserva_id is not None else None
         if antes is not None and (antes["borrada_en"] or antes["estado"] in ("terminada", "no_vino", "anulada")):
             raise Conflicto("Esa reserva ya está cerrada: no se cambia.")
+        if antes is not None:
+            visto.comprobar(datos.get("huella_vista"), huella(conn, reserva_id), "esta reserva")
         if antes is not None and antes["estado"] == "sentada" and (espera or fecha != antes["fecha"]):
             raise DatoNoValido("Ya están sentados: no pasan a otro día ni a la lista de espera.")
         if fecha < ahora[:10] and (antes is None or antes["fecha"] != fecha):
@@ -481,6 +496,7 @@ def dia(conn: sqlite3.Connection, fecha: str, ahora: str) -> dict:
                           " r.creada_por WHERE r.fecha = ? ORDER BY r.hora, r.id", (fecha,)):
         r = {**dict(f), "encargo": bool(f["encargo"]), "mesas": mesas.get(f["id"], [])}
         cods = alergias.get(f["id"], [])
+        r["huella"] = _huella(f, r["mesas"], cods)
         r["alergias"] = [{"codigo": c, "nombre": carta.ALERGENOS[c]["nombre"]} for c in cods]
         m = los_menus.get(f["menu_id"])
         r["menu"] = {"nombre": m["nombre"], "platos": [

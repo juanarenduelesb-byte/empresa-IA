@@ -535,7 +535,8 @@ async function dialogoMovimientos(tabla, clave, titulo, alCambiar, facturaId) {
       ev.preventDefault();
       const c = aCent(importe.value);
       if (!Number.isInteger(c) || c <= 0) throw new Error("Escribe el importe, por ejemplo 145,20.");
-      const x = await api("POST", ruta, { importe_cent: c, fecha: valor(form, "fecha"), forma: form.elements.forma.value, nota: valor(form, "nota") || null, ...(devolver ? { tipo: "devolucion" } : deEsta ? { factura_id: deEsta.id } : {}) });
+      let x;
+      try { x = await api("POST", ruta, { importe_cent: c, fecha: valor(form, "fecha"), forma: form.elements.forma.value, nota: valor(form, "nota") || null, ya_vista: cobros ? r.cobrado_cent : r.pagado_cent, ...(devolver ? { tipo: "devolucion" } : deEsta ? { factura_id: deEsta.id } : {}) }); } catch (e) { if (e.cambiado) { dibuja(await api("GET", ruta)); const i = document.querySelector("#dialogo input[name=importe]"); if (i) i.value = ""; } throw e; }  // en blanco: que otro toque no apunte todo lo que queda
       const y = (!devolver && deEsta && x.facturas.find((z) => z.id === deEsta.id)) || x;
       avisa(y.pendiente_cent ? `Apuntado. Quedan ${euros(y.pendiente_cent)}.` : "Apuntado. No queda nada pendiente."); dibuja(x); if (alCambiar) await alCambiar();
     }));

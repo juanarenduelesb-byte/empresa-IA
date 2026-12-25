@@ -30,6 +30,7 @@ import re
 import sqlite3
 from datetime import date, datetime, timedelta
 
+from . import visto
 from .errores import DatoNoValido, NoEncontrado
 
 ESPECIES = {"perro": "Perro", "gato": "Gato", "conejo": "Conejo", "huron": "Hurón", "ave": "Ave",
@@ -193,10 +194,16 @@ def crear(conn: sqlite3.Connection, cliente_id: int, datos: dict, persona_id: in
     return animal_id
 
 
+def huella(a: sqlite3.Row) -> str:
+    return visto.huella([a[c] for c in ("nombre", "especie", "raza", "sexo", "esterilizado", "fecha_nacimiento",
+                                        "nacimiento_aprox", "chip", "color", "alergias", "notas", "baja")])
+
+
 def cambiar(conn: sqlite3.Connection, animal_id: int, datos: dict, hoy: date | None = None) -> None:
     """Cambia los datos del animal. `baja` (motivo o vacío) lo da de baja o lo vuelve a dar de alta."""
     hoy = hoy or date.today()
     antes = _fila(conn, animal_id)
+    visto.comprobar(datos.pop("huella_vista", None), huella(antes), "la ficha de este animal")
     if "cliente_id" in datos:
         raise DatoNoValido("Un animal no cambia de dueño en su ficha: dalo de baja y dalo de alta con el nuevo.")
     cambios = _limpiar(conn, datos, hoy, animal_id)
@@ -262,7 +269,8 @@ def de_cliente(conn: sqlite3.Connection, cliente_id: int, hoy: date) -> list[dic
 
 
 def ficha(conn: sqlite3.Connection, animal_id: int, hoy: date) -> dict:
-    a = _presenta(dict(_fila(conn, animal_id)), hoy)
+    f = _fila(conn, animal_id)
+    a = {**_presenta(dict(f), hoy), "huella": huella(f)}
     dueno = conn.execute("SELECT id, TRIM(nombre || ' ' || IFNULL(apellidos, '')) AS nombre, telefono FROM cliente"
                          " WHERE id = ?", (a["cliente_id"],)).fetchone()
     a["dueno"] = dict(dueno)

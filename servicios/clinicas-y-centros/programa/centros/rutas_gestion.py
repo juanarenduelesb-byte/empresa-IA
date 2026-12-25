@@ -22,6 +22,7 @@ from . import (
     gestion_factura,
     gestion_gasto,
     presupuestos,
+    visto,
 )
 from .db import transaccion
 from .errores import NoEncontrado
@@ -128,6 +129,7 @@ class Movimiento(_Entrada):
     importe_cent: int
     forma: str = Field(max_length=20)
     nota: str | None = Field(default=None, max_length=300)
+    ya_vista: int | None = None  # lo que ya iba pagado al abrir la pantalla (`visto.cobro`)
 
 
 class CobroNuevo(Movimiento):
@@ -436,7 +438,9 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, ahora: 
     def nuevo_cobro_gestion(version_id: int, datos: CobroNuevo, s: Ses, conn: Conn):
         entra(s)
         with transaccion(conn):
-            gestion_cuentas.cobrar(conn, version_id, s.persona_id, momento=_momento(), **datos.model_dump())
+            visto.cobro(datos.ya_vista, gestion_cuentas.cobrado(conn, version_id))
+            gestion_cuentas.cobrar(conn, version_id, s.persona_id, momento=_momento(),
+                                   **datos.model_dump(exclude={"ya_vista"}))
             apunta_version(conn, s, version_id, "cambiar")
         return cobros(conn, version_id)
 
@@ -456,7 +460,10 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, ahora: 
     @app.post("/api/pagos-gestion/{gasto_id}", status_code=201)
     def nuevo_pago_gestion(gasto_id: int, datos: Movimiento, s: Ses, conn: Conn):
         entra(s)
-        gestion_cuentas.pagar(conn, gasto_id, s.persona_id, momento=_momento(), **datos.model_dump())
+        with transaccion(conn):
+            visto.cobro(datos.ya_vista, gestion_gasto.ver(conn, gasto_id)["pagado_cent"])
+            gestion_cuentas.pagar(conn, gasto_id, s.persona_id, momento=_momento(),
+                                  **datos.model_dump(exclude={"ya_vista"}))
         return pagos(conn, gasto_id)
 
     @app.post("/api/pagos-gestion/{pago_id}/anular")

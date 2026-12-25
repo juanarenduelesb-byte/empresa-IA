@@ -209,7 +209,7 @@ async function dialogoPlato(id, lista) {
     const plato = tipo.value === "plato", precio = plato ? importe(form, "precio", "El precio", false) : null;
     const datos = { nombre: valor(form, "nombre"), tipo: tipo.value, categoria: plato ? valor(form, "categoria") || null : null, descripcion: plato ? valor(form, "descripcion") || null : null, rinde_d: dec(valor(form, "rinde"), "Lo que sale"), unidad: plato ? null : valor(form, "unidad"), precio_cent: precio, en_carta: plato && form.elements.en_carta.checked, activo: true,
       lineas: [...cajaLineas.children].map((f) => { const s = f.querySelector("select"), [c, m] = f.querySelectorAll("input"); if (!s.value) throw new Error("Elige el ingrediente de cada línea o quítala."); return { [s.value[0] === "i" ? "ingrediente_id" : "elaboracion_id"]: Number(s.value.slice(1)), cantidad_d: dec(c.value, "La cantidad"), merma_bp: aPuntos(m.value, "La merma") || 0 }; }),
-      puede: [...cajaPuede.children].map((f) => ({ codigo: Number(f.querySelector("select").value), motivo: f.querySelector("input").value })) };
+      puede: [...cajaPuede.children].map((f) => ({ codigo: Number(f.querySelector("select").value), motivo: f.querySelector("input").value })), huella_vista: p ? p.huella : null };
     await api(p ? "PUT" : "POST", p ? `/api/carta/platos/${p.id}` : "/api/carta/platos", datos);
     cierraDialogo(); avisa(`${datos.nombre}: guardado.`); await pintaCarta();
   }));
@@ -264,7 +264,7 @@ function dialogoIngrediente(i, r) {
       ojo.textContent = `Quitas: ${fuera}. ¿Queda en la cocina algo del producto de antes? Si queda, déjalo marcado hasta que se acabe: la carta diría que no lo lleva y se serviría igual.`;
       return ojo.scrollIntoView({ block: "nearest" });
     }
-    await api("PUT", `/api/carta/ingredientes/${i.id}/alergenos`, { alergenos });
+    await api("PUT", `/api/carta/ingredientes/${i.id}/alergenos`, { alergenos, huella_vista: i.huella });
     cierraDialogo(); avisa(`${i.nombre}: alérgenos revisados. La carta ya está al día.`); await pintaCarta();
   });
   guarda.addEventListener("click", guardaAlergenos);

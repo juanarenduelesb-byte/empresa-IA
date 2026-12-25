@@ -13,6 +13,10 @@ class Conflicto(ErrorCentro):
     """Otra persona ha cambiado lo mismo mientras tanto."""
 
 
+class Cambiado(Conflicto):
+    """Lo que se iba a guardar encima ya no es lo que enseñaba la pantalla: hay que volver a leerlo."""
+
+
 class NoEncontrado(ErrorCentro):
     pass
 

@@ -130,7 +130,7 @@ async function abrePedido(id) {
     h("p", { class: "tenue pequeno" }, `Unos ${euros(p.total_cent)} sin IVA, con el último precio de cada cosa. El proveedor no ve los precios.`),
     p.estado === "preparado" ? [h("h3", {}, "Lo que se manda"), h("pre", { class: "texto-pedido" }, p.texto), prov && prov.nota ? h("p", { class: "alerta suave" }, prov.nota) : null,
       h("div", { class: "acciones" }, h("a", { class: "boton secundario", href: enlaceWhatsApp(p.telefono || "", p.texto), target: "_blank", rel: "noopener" }, "Abrir en WhatsApp"), h("a", { class: "boton secundario", href: `mailto:?subject=${encodeURIComponent(`Pedido de ${estado.cat.centro.nombre}`)}&body=${encodeURIComponent(p.texto.replace(/\n/g, "\r\n"))}` }, "Por correo"), h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await navigator.clipboard.writeText(p.texto); avisa("Pedido copiado: pégalo donde quieras."); }) }, "Copiar"),
-        h("button", { type: "button", onclick: intenta(async () => { await api("POST", `/api/almacen/pedidos/${p.id}/mandado`); await vuelve("Apuntado: está en camino."); }) }, "Ya lo he mandado")),
+        h("button", { type: "button", onclick: intenta(async () => { await api("POST", `/api/almacen/pedidos/${p.id}/mandado`, { huella_vista: p.huella }); await vuelve("Apuntado: está en camino."); }) }, "Ya lo he mandado")),
       h("p", { class: "tenue pequeno" }, p.telefono ? "El programa no manda nada: WhatsApp o tu correo se abren con el mensaje escrito y lo envías tú." : "Este proveedor no tiene teléfono: WhatsApp te preguntará a quién.")] : null,
     h("div", { class: "acciones" }, p.estado === "preparado" ? [cierra("Anular", "Pedido anulado."), h("button", { type: "button", class: "secundario", onclick: () => dialogoPedido(p, r, a) }, "Cambiar")] : null,
       p.estado === "pedido" ? [cierra(nada ? "Ya no va a venir" : "Lo que falta no viene", "Pedido cerrado."), h("button", { type: "button", onclick: () => dialogoRecibirMercancia(p, a) }, "Ha llegado")] : null, h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar"))));
@@ -151,7 +151,7 @@ function dialogoPedido(p, r, a) {
     caja, h("button", { type: "button", class: "secundario separado", onclick: () => linea(null) }, "Añadir"), h("label", {}, "Nota para el proveedor (opcional)", h("input", { name: "nota", maxlength: 300, value: p && p.nota || "" })), botonesDialogo("Guardar"));
   form.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
-    const datos = { proveedor: valor(form, "proveedor"), para_dia: valor(form, "para_dia") || null, nota: valor(form, "nota") || null, lineas: [...caja.children].map((f) => ({ ingrediente_id: Number(f.querySelector("select").value), envases: Number(f.querySelector("input").value) })) };
+    const datos = { proveedor: valor(form, "proveedor"), para_dia: valor(form, "para_dia") || null, nota: valor(form, "nota") || null, lineas: [...caja.children].map((f) => ({ ingrediente_id: Number(f.querySelector("select").value), envases: Number(f.querySelector("input").value) })), huella_vista: p ? p.huella : null };
     const n = await api(p ? "PUT" : "POST", p ? `/api/almacen/pedidos/${p.id}` : "/api/almacen/pedidos", datos);
     await pintaAlmacen(); await abrePedido(n.id);
   }));

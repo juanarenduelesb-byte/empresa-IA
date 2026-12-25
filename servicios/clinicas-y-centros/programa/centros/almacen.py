@@ -16,7 +16,7 @@ import sqlite3
 from datetime import date, datetime, timedelta
 from fractions import Fraction
 
-from . import carta
+from . import carta, visto
 from .cocina import REGLAS, _limite
 from .db import transaccion
 from .errores import Conflicto, DatoNoValido, NoEncontrado
@@ -247,8 +247,16 @@ def _pedido(conn: sqlite3.Connection, pedido_id: int, *estados: str) -> sqlite3.
     return f
 
 
+def huella_pedido(conn: sqlite3.Connection, pedido_id: int) -> str:
+    p = conn.execute("SELECT proveedor, para_dia, nota FROM compra_pedido WHERE id = ?", (pedido_id,)).fetchone()
+    return visto.huella(tuple(p), [tuple(x) for x in conn.execute(
+        "SELECT ingrediente_id, envases, formato FROM compra_pedido_linea WHERE pedido_id = ? ORDER BY id",
+        (pedido_id,))])
+
+
 def guardar_pedido(conn: sqlite3.Connection, persona_id: int, ahora: str, proveedor: str, lineas: list[dict],
-                   para_dia: str | None = None, nota: str | None = None, pedido_id: int | None = None) -> int:
+                   para_dia: str | None = None, nota: str | None = None, pedido_id: int | None = None,
+                   huella_vista: str | None = None) -> int:
     """Prepara un pedido o cambia uno que todavía no se ha mandado."""
     proveedor, nota = _texto(proveedor, "El proveedor", 2, 80), _opcional(nota, "La nota", 300)
     if para_dia is not None:
@@ -276,6 +284,7 @@ def guardar_pedido(conn: sqlite3.Connection, persona_id: int, ahora: str, provee
                                      (proveedor, para_dia, nota, persona_id, ahora)).lastrowid
         else:
             _pedido(conn, pedido_id, "preparado")
+            visto.comprobar(huella_vista, huella_pedido(conn, pedido_id), "este pedido")
             conn.execute("UPDATE compra_pedido SET proveedor = ?, para_dia = ?, nota = ? WHERE id = ?",
                          (proveedor, para_dia, nota, pedido_id))
             conn.execute("DELETE FROM compra_pedido_linea WHERE pedido_id = ?", (pedido_id,))
@@ -284,10 +293,13 @@ def guardar_pedido(conn: sqlite3.Connection, persona_id: int, ahora: str, provee
     return pedido_id
 
 
-def marcar_pedido(conn: sqlite3.Connection, persona_id: int, ahora: str, pedido_id: int) -> None:
-    """Una persona dice que ya lo ha mandado: el programa no puede saberlo."""
+def marcar_pedido(conn: sqlite3.Connection, persona_id: int, ahora: str, pedido_id: int,
+                  huella_vista: str | None = None) -> None:
+    """Una persona dice que ya lo ha mandado: el programa no puede saberlo. Lo que mandó es lo que tenía delante: si
+    otra lo ha cambiado después, no se da por mandado."""
     with transaccion(conn):
         _pedido(conn, pedido_id, "preparado")
+        visto.comprobar(huella_vista, huella_pedido(conn, pedido_id), "este pedido")
         conn.execute("UPDATE compra_pedido SET estado = 'pedido', pedido_por = ?, pedido_en = ? WHERE id = ?",
                      (persona_id, ahora, pedido_id))
 
@@ -344,7 +356,8 @@ def pedidos(conn: sqlite3.Connection, con_precios: bool, abiertos: bool = False)
                           f" WHERE c.estado {'=' if abiertos else '<>'} ? ORDER BY c.id DESC LIMIT 200",
                           ("pedido" if abiertos else "",)):
         p = {k: f[k] for k in ("id", "proveedor", "para_dia", "nota", "estado", "creado_en", "creado_nombre",
-                               "pedido_en", "pedido_nombre", "cerrado_en")} | {"lineas": lineas.get(f["id"], [])}
+                               "pedido_en", "pedido_nombre", "cerrado_en")} | {
+                                   "lineas": lineas.get(f["id"], []), "huella": huella_pedido(conn, f["id"])}
         if con_precios:
             p["total_cent"] = sum(x["envases"] * x["precio_cent"] for x in p["lineas"])
             p["texto"] = _texto_pedido(local, p)

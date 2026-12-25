@@ -302,7 +302,7 @@ function dialogoCambiarCoche(t, c, recarga) {
     h("label", {}, "Notas de la casa", h("textarea", { name: "notas", rows: 2, maxlength: 1000 }, c.notas || "")),
     h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "uso_propio", checked: !!c.uso_propio }), "Lo ha usado la casa (cortesía o empresa): deja de caber el REBU"),
   ], "Guardar", async (f) => {
-    await api("PATCH", `/api/coches/${c.id}`, { ...leeCoche(f), defectos: valor(f, "defectos") || null, notas: valor(f, "notas") || null, uso_propio: f.elements.uso_propio.checked });
+    await api("PATCH", `/api/coches/${c.id}`, { ...leeCoche(f), defectos: valor(f, "defectos") || null, notas: valor(f, "notas") || null, uso_propio: f.elements.uso_propio.checked, huella_vista: c.huella });
     cierraDialogo(); await recarga();
   });
 }
@@ -534,7 +534,7 @@ function dialogoCobroCoche(c, recarga) {
   const v = c.comercial.venta;
   const [forma, nores] = camposForma(c, () => v.precio_cent);
   ventana("Cobrar", `${c.descripcion} · faltan ${euros(v.falta_cent)}`, [h("div", { class: "fila" }, campoImporte("importe", "Importe", v.falta_cent, { required: true }), forma), nores, h("label", {}, "Nota o justificante", h("input", { name: "nota", maxlength: 200 }))], "Cobrar", async (f) => {
-    await api("POST", `/api/coches/${c.id}/cobros`, { forma: valor(f, "forma"), importe_cent: importe(f, "importe", "Importe"), nota: valor(f, "nota") || null, no_residente: f.elements.no_residente.checked });
+    await api("POST", `/api/coches/${c.id}/cobros`, { forma: valor(f, "forma"), importe_cent: importe(f, "importe", "Importe"), nota: valor(f, "nota") || null, no_residente: f.elements.no_residente.checked, ya_vista: v.pagado_cent });
     cierraDialogo(); avisa("Cobro apuntado."); await recarga();
   });
 }

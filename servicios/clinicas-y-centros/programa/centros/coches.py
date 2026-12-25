@@ -30,7 +30,7 @@ import sqlite3
 from datetime import date, datetime
 from pathlib import Path
 
-from . import archivos
+from . import archivos, visto
 from . import coches_cuentas as cuentas
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
@@ -192,9 +192,16 @@ def crear(conn: sqlite3.Connection, datos: dict, compra: dict, persona_id: int,
     return cid
 
 
+def huella(c: sqlite3.Row) -> str:
+    """Los datos que se cambian en «Datos del coche»; el estado, la compra y el precio van por su sitio."""
+    return visto.huella([c[k] for k in (*CAMPOS_TEXTO, "matricula", "bastidor", "combustible", "cambio",
+                                        "matriculado", "km", "uso_propio")])
+
+
 def cambiar(conn: sqlite3.Connection, coche_id: int, datos: dict, hoy: date | None = None) -> None:
     hoy = hoy or date.today()
     actual = _fila(conn, coche_id)
+    visto.comprobar(datos.pop("huella_vista", None), huella(actual), "los datos de este coche")
     if actual["estado"] in ("vendido", "baja"):
         raise DatoNoValido(f"El coche está {ESTADOS[actual['estado']].lower()}: sus datos ya no cambian.")
     v = _limpiar(conn, datos, hoy, coche_id)
@@ -520,7 +527,8 @@ def lista(conn: sqlite3.Connection, filtro: str = "stock", texto: str = "", hoy:
 
 def ficha(conn: sqlite3.Connection, coche_id: int, hoy: date | None = None) -> dict:
     hoy = hoy or date.today()
-    v = _presenta(conn, _fila(conn, coche_id), hoy)
+    f = _fila(conn, coche_id)
+    v = {**_presenta(conn, f, hoy), "huella": huella(f)}
     v["otras_veces"] = _otras_veces(conn, v)
     compras = [{**dict(f), "canal_texto": CANALES[f["canal"]],
                 "tributacion_texto": cuentas.TRIBUTACION[f["tributacion"]]} for f in conn.execute(

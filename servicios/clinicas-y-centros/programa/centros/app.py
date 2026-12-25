@@ -105,10 +105,11 @@ from . import (
     venta_coches,
     verifactu,
     videollamada,
+    visto,
 )
 from . import gestion as gestion_mod
 from . import sala as sala_mesas
-from .errores import CajaCerrada, Conflicto, DatoNoValido, ErrorCentro, NoEncontrado, Solape
+from .errores import CajaCerrada, Cambiado, Conflicto, DatoNoValido, ErrorCentro, NoEncontrado, Solape
 from .seguridad import comprobar_pin
 
 CARPETA_WEB = Path(__file__).parent / "web"
@@ -537,6 +538,7 @@ class AnimalDatos(_Entrada):
     notas: str | None = Field(default=None, max_length=1000)
     peso_kg: float | None = None  # solo al dar de alta: primera pesada
     baja: str | None = Field(default=None, max_length=20)  # solo al cambiar: motivo, o vacío para volver
+    huella_vista: str | None = Field(default=None, max_length=64)  # la ficha tal como estaba al abrirla
 
 
 class VehiculoDatos(_Entrada):
@@ -554,6 +556,7 @@ class VehiculoDatos(_Entrada):
     industrial: bool | None = None  # T10: art. 16.2 del RD 1457/1986 (garantía de los industriales)
     km: int | None = None  # solo al dar de alta: primera lectura
     baja: str | None = Field(default=None, max_length=20)  # solo al cambiar: motivo, o vacío para volver
+    huella_vista: str | None = Field(default=None, max_length=64)  # los datos tal como estaban al abrirlos
 
 
 class ObraDatos(_Entrada):
@@ -624,6 +627,7 @@ class UnidadDatos(_Entrada):
 
 class ReservaDatos(_Entrada):
     """Alojamientos (A1, AL8): una reserva a mano (A.4.a y b). Al cambiar, solo lo que venga, con su motivo."""
+    version_vista: int | None = None  # la de la reserva al abrirla para cambiarla
     unidad_id: int | None = None
     llegada: str | None = Field(default=None, max_length=10)
     hora_llegada: str | None = Field(default=None, max_length=5)
@@ -910,6 +914,7 @@ class CobroCertificacion(_Entrada):
     pagos: list[PagoObra] = Field(min_length=1, max_length=5)
     aviso_aceptado: bool = False
     nota: str | None = Field(default=None, max_length=200)
+    ya_vista: int | None = None  # lo que ya iba pagado al abrir la pantalla (`visto.cobro`)
 
 
 class ParteObra(_Entrada):
@@ -1147,6 +1152,7 @@ class CobroFacturaTaller(_Entrada):
     """T13: el cobro de una factura del taller, en una o varias formas de pago (nunca más de lo que falta)."""
     pagos: list[PagoEntrada] = Field(min_length=1, max_length=5)
     nota: str | None = Field(default=None, max_length=200)
+    ya_vista: int | None = None  # lo que ya iba pagado al abrir la pantalla (`visto.cobro`)
 
 
 class ProcedenciaPieza(_Entrada):
@@ -1912,6 +1918,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         cuerpo = {"detalle": str(exc)}
         if isinstance(exc, Solape):
             cuerpo["citas"] = exc.citas
+        if isinstance(exc, Cambiado):  # la pantalla de debajo también es vieja: se vuelve a pintar al cerrar
+            cuerpo["cambiado"] = True
         return JSONResponse(cuerpo, status_code=codigo)
 
     @app.middleware("http")
@@ -3285,7 +3293,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         if datos.peso_kg is not None:
             clinico(s)  # el peso lo apunta quien pesa; recepción da de alta sin peso
         with db.transaccion(conn):
-            aid = animales.crear(conn, cliente_id, datos.model_dump(exclude_unset=True, exclude={"baja"}),
+            aid = animales.crear(conn, cliente_id,
+                                 datos.model_dump(exclude_unset=True, exclude={"baja", "huella_vista"}),
                                  persona_id=s.persona_id, momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return {"id": aid, "animales": animales.de_cliente(conn, cliente_id, _hoy())}
@@ -4342,6 +4351,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         gestion(s)
         obra_id = certificacion_obra.obra_de(conn, certificacion_id)
         with db.transaccion(conn):
+            visto.cobro(datos.ya_vista, certificacion_obra.documento(conn, certificacion_id)["cobrado_cent"])
             certificacion_obra.cobrar(conn, certificacion_id, s.persona_id,
                                       [caja.Pago(**p.model_dump()) for p in datos.pagos], datos.aviso_aceptado,
                                       datos.nota, momento=datetime.fromisoformat(_ahora()))
@@ -4680,7 +4690,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def nuevo_vehiculo(cliente_id: int, datos: VehiculoDatos, s: Ses, conn: Conn):
         modulo("vehiculos")
         with db.transaccion(conn):
-            vid = vehiculos.crear(conn, cliente_id, datos.model_dump(exclude_unset=True, exclude={"baja"}),
+            vid = vehiculos.crear(conn, cliente_id,
+                                  datos.model_dump(exclude_unset=True, exclude={"baja", "huella_vista"}),
                                   s.persona_id, momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return {"id": vid, "vehiculos": vehiculos.de_cliente(conn, cliente_id, _hoy())}
@@ -5414,6 +5425,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                             (factura_id, orden_id)).fetchone():
             raise NoEncontrado("Esa factura no es de esta orden.")
         with db.transaccion(conn):
+            visto.cobro(datos.ya_vista, factura_taller.cobrado(conn, factura_id))
             factura_taller.cobrar(conn, factura_id, s.persona_id, [caja.Pago(**p.model_dump()) for p in datos.pagos],
                                   datos.nota, momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
@@ -5777,10 +5789,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         gestion(s)
         cliente_id = _reserva_cliente(conn, reserva_id)
         cambios = datos.model_dump(exclude_unset=True)
-        motivo = cambios.pop("motivo", None)
+        motivo, vista = cambios.pop("motivo", None), cambios.pop("version_vista", None)
         with db.transaccion(conn):
             alojamientos.cambiar_reserva(conn, reserva_id, cambios, s.persona_id, motivo,
-                                         datetime.fromisoformat(_ahora()))
+                                         datetime.fromisoformat(_ahora()), version_vista=vista)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return _reserva_completa(conn, reserva_id)
 

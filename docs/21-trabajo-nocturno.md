@@ -77,7 +77,7 @@ Sigue de W9 a W11 ([docs/35](35-fase1-mejoras.md) §11 y docs/36 en la rama), co
 - [ ] I · Tanda de las 07:40. Termina de publicar lo que esté listo (S3), comprueba esclusa.eu y las demos publicadas, escribe `docs/informes/2026-12-26.md` (**muy corto**: qué hay nuevo y dónde verlo, qué falta, qué tiene que decidir Juan) y sube los datos del panel como las noches anteriores. Todo antes de las 09:15.
 
 ### Cuando la lista esté hecha
-- [ ] (la de las 20:20, desde las 20:25, pedidos, recepción y «Hoy» de Hostelería, horas, mesas y almacén de Hostelería, hecho; la de las 22:20, desde las 22:25, turnos que cruzan la medianoche y correcciones de fichajes, hecho) R · Repaso crítico (cada tanda que no tenga tarea): lo construido en esta lista, por alguien que no lo escribió. Primero lo que toca dinero, salud y permisos. Un commit por arreglo («Repaso …»). No se marca como hecha.
+- [ ] (la de las 20:20, desde las 20:25, pedidos, recepción y «Hoy» de Hostelería, horas, mesas y almacén de Hostelería, hecho; la de las 22:20, desde las 22:25, turnos que cruzan la medianoche y correcciones de fichajes, hecho; la de las 23:20, desde las 23:27, dos personas a la vez y señales rectificadas, en curso) R · Repaso crítico (cada tanda que no tenga tarea): lo construido en esta lista, por alguien que no lo escribió. Primero lo que toca dinero, salud y permisos. Un commit por arreglo («Repaso …»). No se marca como hecha.
 
 ### Noches anteriores
 - 23 al 24/12: 19 de 19 (Q9 a Q13, ES1 a ES6, GT0 a GT4 y, en la rama, W9 a W11) y diez repasos. El 24 por la mañana, Hostelería con Juan. Ver [informes/2026-12-24.md](informes/2026-12-24.md).

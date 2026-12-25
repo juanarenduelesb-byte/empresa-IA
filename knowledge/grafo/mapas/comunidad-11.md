@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 11
-miembros: 41
-cohesion: 0.14
+miembros: 40
+cohesion: 0.15
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 11 · knowledge/comercial · D-011 · Construir primero, clientes desde el 15/02/2027 y Fase 1 · Mejoras y examen a ciegas de los puestos
 
-41 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
+40 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
 
 ## Documentos
 
@@ -27,15 +27,14 @@ tags:
 - [[knowledge/comercial/primera-conversacion/guion-30-minutos|Guion de 30 minutos: conversación de validación]]
 - [[knowledge/plantillas/ficha-cliente|Plantilla · Ficha de cliente]]
 - [[processes/examenes-puestos/ceo/salidas/c2-A|Demo de seguros: decisión del CEO]]
+- [[processes/examenes-puestos/ceo/salidas/c3-B|Encargo: acceso de la tramitadora de Correduría Ejemplo a los expedientes de Ejemplo Mediación]]
 - [[knowledge/metodologias-transversales/guion-validacion-semanal|Guion de la conversación semanal de validación]]
 - [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
-- [[processes/examenes-puestos/ceo/salidas/c3-B|Encargo: acceso de la tramitadora de Correduría Ejemplo a los expedientes de Ejemplo Mediación]]
 - [[knowledge/metodologias-transversales/cuestionario-descubrimiento|Cuestionario de descubrimiento por puertas (G0–G2)]]
 - [[processes/examenes-puestos/ceo/salidas/c1-A|Encargo: propuesta de diagnóstico para Correduría Ejemplo Levante (inventada)]]
 - [[knowledge/metodologias-transversales/README|Metodologías transversales]]
 - [[processes/referencia-seguros-apertura-siniestros/casos/README|Casos de prueba: 20 siniestros inventados (C1)]]
 - [[processes/examenes-puestos/ceo/salidas/c2-B|Demo de seguros: 3 fallos y qué hacer antes de esta tarde]]
-- [[knowledge/metodologias-transversales/consultar-historico|Protocolo: consultar el histórico antes de empezar]]
 - [[knowledge/comercial/primera-conversacion/encontrar-los-primeros-diez|Cómo encontrar a los primeros diez]]
 - [[processes/examenes-puestos/ceo/salidas/c3-A|Encargo: acceso cruzado de la tramitadora de Correduría Ejemplo (caso inventado)]]
 - [[knowledge/comercial/primera-conversacion/plantilla-y-comparativa|Plantilla de cada conversación y tabla para comparar]]

@@ -1,49 +1,41 @@
 ---
 tipo: "mapa"
 comunidad: 14
-miembros: 28
-cohesion: 0.21
+miembros: 26
+cohesion: 0.18
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 14 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)
+# Comunidad 14 · processes/examenes-puestos · Experto en servicios financieros y Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas
 
-28 nodos agrupados por el algoritmo de Louvain. Cohesión 0.21.
+26 nodos agrupados por el algoritmo de Louvain. Cohesión 0.18.
 
 ## Documentos
 
-- [[knowledge/agentes/calj|Calidad y riesgo]]
-- [[knowledge/plantillas/entregables/README|Plantillas de entregables al cliente (E1)]]
-- [[knowledge/plantillas/entregables/rubrica|Rúbrica de calidad de entregables y listas de comprobación (C3)]]
-- [[knowledge/plantillas/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · (Cliente)]]
-- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico|Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA)]]
-- [[knowledge/plantillas/entregables/02-informe-diagnostico|Informe de diagnóstico · (Cliente) · (Proceso)]]
-- [[processes/examenes-puestos/calj/salidas/c3-A|Diagnóstico de Correduría Ejemplo (inventada): no doy el visto bueno ni lo envío]]
-- [[knowledge/plantillas/entregables/04-plan-piloto|Plan de piloto · (Cliente) · (Proceso)]]
-- [[processes/examenes-puestos/prop/salidas/c1-B|Propuesta de diagnóstico · Correduría Ejemplo]]
-- [[knowledge/plantillas/entregables/03-diseno-to-be|Diseño del proceso nuevo (TO-BE) · (Cliente) · (Proceso)]]
-- [[processes/examenes-puestos/calj/salidas/c1-B|Veredicto de Calidad · Resumen AS-IS, Correduría Ejemplo Sur (caso inventado)]]
-- [[processes/examenes-puestos/calj/salidas/c1-A|C1-A]]
-- [[precedents/projects/caso-correduria-atalaya/entregables/01-propuesta-diagnostico.revision|Revisión con la rúbrica C3 · Propuesta de diagnóstico de Atalaya (FICTICIA)]]
-- [[claude/habilidades/revision-entregable|Revisión de un entregable]]
-- [[processes/examenes-puestos/calj/salidas-repeticion/c1|Veredicto de revisión: resumen del informe AS-IS de Correduría Ejemplo Sur (inventada)]]
-- [[processes/examenes-puestos/calj/salidas/c3-B|Veredicto de Calidad: diagnóstico para Correduría Ejemplo (inventada), ronda 3 de 4]]
-- [[knowledge/glosario/README|Glosario]]
-- [[processes/examenes-puestos/calj/salidas-repeticion/c3|Diagnóstico de Correduría Ejemplo (inventada): respuesta de Calidad a Álvaro]]
-- [[knowledge/plantillas/entregables/05-informe-mensual-operacion|Informe mensual de operación · (Cliente) · (Mes)]]
-- [[knowledge/metodologias-transversales/contrastar|Protocolo: contrastar el conocimiento interno y el externo]]
-- [[knowledge/plantillas/entregables/06-acta-reunion|Acta de reunión · (Cliente) · (Tema) · (Fecha)]]
-- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
-
-## Decisiones
-
-- [[knowledge/grafo/decisiones/D-015|D-015 · Entregables en archivos reales, memoria y Google Drive en la oficina de agentes]]
-
-## Habilidades
-
-- [[claude/habilidades/criterio-aceptacion|Criterio de aceptación]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/CMU-RUBRICAS|CMU-RUBRICAS · Creating and Using Rubrics]]
+- [[knowledge/agentes/fnz|Experto en servicios financieros]]
+- [[processes/examenes-puestos/fnz/salidas-repeticion/c2|Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]]
+- [[processes/examenes-puestos/fnz/salidas-simple/c2|Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]]
+- [[processes/examenes-puestos/fnz/salidas-simple/c1|Claves del sector y encaje DORA: Gestora Ejemplo, SGIIC (datos inventados)]]
+- [[processes/examenes-puestos/fnz/salidas-repeticion/c3|Fintech Ejemplo: paso de decisión de préstamos y encaje DORA]]
+- [[processes/examenes-puestos/fnz/salidas-repeticion/c1|Claves del sector: Gestora Ejemplo, SGIIC (inventada). Revisión documental de altas de partícipes]]
+- [[processes/examenes-puestos/prop/salidas-casa-corta/c1|Propuesta para Distribuciones Almofre: borrador para Juan]]
+- [[processes/examenes-puestos/fnz/salidas-simple/c3|Fintech Ejemplo: paso de decisión de préstamos y encaje DORA]]
+- [[processes/examenes-puestos/prop/salidas-casa-control/c1|Propuesta para Distribuciones Almofre: preparar los pedidos por correo sin teclearlos desde cero]]
+- [[processes/examenes-puestos/comj/salidas-casa/c1|Propuesta para Gestoría Valdemora]]
+- [[processes/examenes-puestos/comj/salidas-casa-corta/c1|Propuesta para Gestoría Valdemora]]
+- [[processes/examenes-puestos/prop/salidas-casa/c1|Propuesta para Distribuciones Almofre · borrador para Juan]]
+- [[processes/examenes-puestos/fnz/salidas-retoque/c1|Almadraba Pagos: nota para la reunión del jueves 11 de marzo de 2027]]
+- [[processes/examenes-puestos/comj/salidas-casa-control/c1|Propuesta para Gestoría Valdemora]]
+- [[processes/examenes-puestos/fnz/salidas-nuevos/c2|Valdeoria Fondos: el 1 de julio no se sostiene]]
+- [[processes/examenes-puestos/pros/salidas-casa/c1|Tres distribuidoras: orden y correo para Almazor]]
+- [[processes/examenes-puestos/fnz/salidas-control/c2|Valdeoria Fondos: ¿se sostiene el 1 de julio?]]
+- [[processes/examenes-puestos/pros/salidas-casa-corta/c1|Tres distribuidoras: orden de interés y correo a Almazor]]
+- [[processes/examenes-puestos/pros/salidas-casa-control/c1|Prospección: Almazor, Torreval y Ribalera]]
+- [[processes/examenes-puestos/fnz/salidas-retoque/c2|Guion para la reunión con Cárabo Gestión]]
+- [[processes/examenes-puestos/fnz/salidas-retoque-control/c1|Almadraba Pagos: nota para la reunión del jueves 11 de marzo de 2027]]
+- [[processes/examenes-puestos/seg/salidas/c3-B|Respuesta al director de Correduría Ejemplo (inventada) · ¿cobertura en el momento?]]
+- [[processes/examenes-puestos/seg/salidas/c3-A|Respuesta al director de Correduría Ejemplo (inventada) · borrador para Álvaro]]
+- [[processes/examenes-puestos/prop/salidas/c3-B|Propuesta Correduría Ejemplo · cambios pedidos por Álvaro]]
+- [[processes/examenes-puestos/fnz/salidas-retoque-control/c2|Guion: reunión con Cárabo Gestión]]
+- [[processes/examenes-puestos/prop/salidas/c3-A|Propuesta Correduría Ejemplo (inventada): respuesta al encargo de Álvaro]]

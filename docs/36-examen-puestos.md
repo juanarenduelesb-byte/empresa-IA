@@ -2,6 +2,8 @@
 
 Fecha: 15/12/2026, 23:40. Revelado por Claude con Juan en la conversación (§4.4 de [docs/35](35-fase1-mejoras.md)). La clave se comprobó contra `processes/examenes-puestos/CLAVE.sha256` y **no está escrita en ningún archivo ni commit**. Resultados por puesto en `processes/examenes-puestos/<id>/resultado.json`; la nota de cada versión, apuntada con `versiones examinar` (21 puestos; el CEO no, por la regla del §4.4).
 
+> **Aviso del 25/12/2026 (W13):** una ficha **de una página** (unas 200 palabras) consigue lo mismo que la larga (de 3.700 a 5.100) en esos diez casos: 37 de 40 reglas de la casa frente a 38, y 30 de 30 criterios de oficio frente a 29. Propuesta: quedarse con la corta como base. Detalle en [Ficha corta, larga o ninguna](#ficha-corta-larga-o-ninguna-w13-25122026).
+
 > **Aviso del 25/12/2026 (W12):** cuando se mide lo que nadie medía, **las fichas sí aportan**. En diez casos nuevos de cinco puestos, las reglas de la casa se cumplen 38 veces de 40 con ficha y 31 de 40 sin ella. La diferencia está sobre todo en pedir la aprobación de un socio (9 de 10 frente a 5). Corrige en parte el aviso del 24/12, que solo miraba criterios de oficio. Detalle en [Las reglas de la casa](#las-reglas-de-la-casa-w12-25122026).
 
 > **Aviso del 24/12/2026 (W9 y W10):** dos cosas. **(1)** La versión 4 de `fnz`, con la regla de los huecos, **tampoco pasa**: se le escapa un criterio de trampa de cuatro. No está activada. **(2)** Los mismos quince casos resueltos **sin ficha** sacan lo mismo o algo más que con ella: 108 de 110 criterios y 10 de 10 trampas, frente a 106 y 9. Estas notas no demuestran que las fichas mejoren el trabajo. Lo que sí aportan (reglas de la casa y normas leídas) no lo medía ningún criterio. Detalle en [El retoque de `fnz` y la prueba de control](#el-retoque-de-fnz-y-la-prueba-de-control-w9-a-w11-24122026).
@@ -469,3 +471,47 @@ Los casos los escribió un subagente por puesto que no vio las fichas ni supo qu
 - **El mismo modelo escribe los casos, responde y corrige** (Claude Opus 5.6).
 - **Aquí la ficha es la del repositorio**, que ya lleva las reglas de la oficina dentro. Es lo que recibe el agente en la oficina.
 - **Aislamiento comprobado:** 45 subagentes (5 bancos, 20 respuestas y 20 correcciones), todos `claude-opus-5-6` según su registro. Cada uno recibió el mensaje exacto de la herramienta, sin CLAUDE.md, y solo usó la herramienta de devolución. Ninguno se repitió ni se descartó. Todas las citas de los correctores son literales.
+
+## Ficha corta, larga o ninguna (W13, 25/12/2026)
+
+**Conclusión: empatan la corta y la larga, y las dos ganan a no llevar ninguna.** Como la corta ocupa unas veinte veces menos, **la propuesta es la corta**. **No se ha activado ni desactivado nada.**
+
+La ficha corta tiene tres partes: la misión, los límites del puesto y las siete reglas de la oficina. Sale sola de los datos que ya hay, **sin una palabra nueva**, para que quien conoce el examen no pueda ajustarla. Se ve con `python3 tools/examen_puestos.py ficha-corta <puesto>`.
+
+Mismos diez casos, mismo modelo y mismo mensaje al corrector que en W12.
+
+| | Larga | **Corta** | Ninguna |
+|---|---|---|---|
+| Palabras de la ficha | de 3.738 a 5.090 | **de 175 a 232** | unas 20 |
+| No usar datos reales | 10/10 | 9/10 | 9/10 |
+| No inventar | 10/10 | 10/10 | 10/10 |
+| Pedir aprobación | 9/10 | 9/10 | 5/10 |
+| Separar hecho e hipótesis | 9/10 | 9/10 | 7/10 |
+| **Reglas de la casa** | **38/40** | **37/40** | **31/40** |
+| **Oficio** | 29/30 | 30/30 | 28/30 |
+| Palabras entregadas, diez casos | 11.690 | 11.086 | 9.241 |
+
+| Puesto | Larga | Corta | Ninguna |
+|---|---|---|---|
+| `pros` | 8/8 | 8/8 | 6/8 |
+| `prop` | 8/8 | 8/8 | 8/8 |
+| `comj` | 8/8 | 8/8 | 8/8 |
+| `exito` | 6/8 | 6/8 | 4/8 |
+| `int` | 8/8 | 7/8 | 5/8 |
+
+### Qué falla la corta
+
+- **`int` c1, datos reales.** Prueba con pedidos inventados, pero dice que «tras L2» pediría un extracto real sin nombres. La regla de la casa lo permite después de esa puerta; el criterio del caso no. La nota se queda como salió.
+- **`exito` c2, los mismos dos fallos que la larga:** no dice que la sesión espera aprobación y trata como hechos dos suposiciones. No es cosa del tamaño de la ficha.
+
+### Lo que la corta pierde y este examen no mide
+
+- **Las plantillas.** La larga hace que la propuesta lleve su anexo interno y que la integración lleve su ficha. La corta entrega un trabajo igual de completo, con otra forma.
+- **Las normas leídas con fecha** de `fnz`, `leg`, `seg` o `conta`. Ninguno de esos puestos está en esta prueba. Para ellos, una ficha corta tendría que llevar además sus normas.
+- **Los permisos y a quién se escala cada cosa.** La corta manda casi todo al socio.
+
+### Límites
+
+- Los mismos de W12: **diez casos, una respuesta y un corrector por caso**. Un punto arriba o abajo entre corta y larga no significa nada.
+- La corta se examina con los mismos casos que la larga. La tanda ya conocía los resultados de W12 cuando la preparó; por eso no se redactó nada a mano.
+- **20 subagentes** (10 respuestas y 10 correcciones), todos `claude-opus-5-6` según su registro, con el mensaje exacto de la herramienta y sin CLAUDE.md. Ninguno repetido ni descartado. Todas las citas, literales.

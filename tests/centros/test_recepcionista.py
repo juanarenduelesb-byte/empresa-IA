@@ -638,3 +638,37 @@ def test_no_como_nada_no_es_un_no():
     v = Centro("nutricion").habla("633000111", "no como nada desde ayer")
     assert v["estado"] == "persona" and "Hola" not in v["dice"]
     assert "En qué te ayudo" in Centro("nutricion").habla(None, "no")["dice"]
+
+
+# ---------- repaso del 25/12 (tanda de las 19:20) ----------
+
+
+def test_cambiar_de_telefono_no_da_mas_intentos_para_la_misma_ficha(pelu):
+    """El tope por teléfono de quien escribe no para a quien usa uno distinto cada vez: se cuenta también por ficha."""
+    c = pelu.cita(pelu.ana, "2027-02-15T10:00")
+    for tel in ("633000111", "633000222"):
+        v = pelu.habla(tel, "anular mi cita", "Ana Ruiz", "611223344", "el martes", "Ana Ruiz", "611 22 33 44",
+                       "el miércoles")
+        assert v["estado"] == "persona"
+    bien = ("anular mi cita", "Ana Ruiz", "611223344", "el lunes 15", "sí")
+    v = pelu.habla("633000333", *bien)
+    assert v["estado"] == "persona" and pelu.estado(c)[0] != "anulada"
+    assert any("para entrar en la ficha del 611223344" in r["texto"] for r in pelu.recados())
+    # Una ficha que no existe contesta lo mismo: no se averigua quién es cliente.
+    dice = v["dice"]
+    for tel in ("633000444", "633000555"):
+        pelu.habla(tel, "anular mi cita", "Ana Ruiz", "699999999", "el martes", "Ana Ruiz", "699999999", "el jueves")
+    otra = pelu.habla("633000666", "anular mi cita", "Ana Ruiz", "699999999", "el lunes 15", "sí")
+    assert otra["dice"] == dice
+    # A Ana, desde su teléfono, no le afecta; y al día siguiente se vuelve a comprobar.
+    assert "15 de febrero" in pelu.habla("611223344", "anular mi cita")["dice"]
+    v = pelu.habla("633000777", *bien[:4], ahora=datetime(2027, 2, 11, 11, 30))
+    assert v["estado"] == "abierta" and "15 de febrero" in v["dice"]
+
+
+def test_una_matricula_tampoco_se_prueba_desde_muchos_telefonos(taller):
+    for tel in ("633000111", "633000222"):
+        taller.habla(tel, "¿cómo va mi coche?", "1234 ZZZ", "OR-2027-1", "1234-zzz", "OR-2027-2")
+    v = taller.habla("633000333", "¿cómo va mi coche?", "1234 ZZZ", "OR-2027-3")
+    assert v["estado"] == "persona"
+    assert any("para entrar en esta matrícula" in r["texto"] for r in taller.recados())

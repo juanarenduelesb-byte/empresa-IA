@@ -15,6 +15,7 @@ saberlo. Las Directrices de la Comisión (C/2026/6005) aceptan un aviso único y
 - Desde otro teléfono → nombre y apellido, el teléfono de la ficha y el día de la cita; en el Taller, la matrícula y el
   número del resguardo. Con eso solo se ve esa cita o ese coche. Al segundo fallo pasa a una persona, y con cuatro en un
   día desde el mismo teléfono ya no se comprueba nada más: si no, bastaría con abrir otra conversación para seguir.
+  También con cuatro buscando la misma ficha o la misma matrícula, aunque cada vez se escriba desde un teléfono.
 - Cuando no casa, la respuesta es siempre la misma: no dice si existe la ficha ni qué dato falla.
 
 **Lo que no hace:** no aconseja sobre salud ni dice si un coche es seguro, no da importes de una reparación, no devuelve
@@ -42,7 +43,7 @@ from .errores import DatoNoValido, ErrorCentro, FueraDeHorario, NoEncontrado, So
 SIN_RECEPCIONISTA = {"reservas", "coches", "carta", "presupuestos"}
 CLINICOS = {"historia_clinica", "odontograma"}
 MAX_TEXTO, MAX_MENSAJES, MAX_FALLOS_QUIEN, MAX_CITAS, MAX_PENDIENTES = 500, 40, 2, 2, 3
-MAX_FALLOS_DIA = 4  # desde un mismo teléfono y entre todas sus conversaciones: después, solo una persona
+MAX_FALLOS_DIA = 4  # desde un mismo teléfono, o buscando la misma ficha o matrícula: después, solo una persona
 LIMITES = {"horas_antes": (0, 168), "dias_max": (1, 180), "horas_cambio": (0, 168), "dias_guardar": (7, 365)}
 MOTIVOS = {
     "urgencia": "Urgencia",
@@ -1169,6 +1170,8 @@ class _Charla:
 
     def fallo_quien(self, texto: str) -> bool:
         n = self.d["fallos"] = self.d.get("fallos", 0) + 1
+        if de := self.d.get("matricula") or self.d.get("quien_telefono"):
+            self.d["probados"] = [*self.d.get("probados", []), de]
         for k in ("quien_nombre", "quien_telefono", "matricula"):
             self.d.pop(k, None)
         if n >= MAX_FALLOS_QUIEN:
@@ -1198,10 +1201,26 @@ class _Charla:
         ).fetchone()[0]
         if n + self.d.get("fallos", 0) < MAX_FALLOS_DIA:
             return False
+        return self.para_por_fallos("Desde este teléfono se han probado hoy varios datos que no casan.")
+
+    def muy_probado(self, de: str) -> bool:
+        """Lo mismo, mirando a quién se busca: el teléfono de la ficha o la matrícula. Sin esto, bastaría con escribir
+        cada vez desde un teléfono distinto. Se cuenta exista o no la ficha, para que la respuesta no lo diga."""
+        desde = (self.ahora - timedelta(days=1)).isoformat(timespec="seconds")
+        n = self.conn.execute(
+            "SELECT COUNT(*) FROM recepcionista_conversacion c, json_each(c.datos, '$.probados') p WHERE p.value = ?"
+            " AND c.id <> ? AND c.ultimo_en > ?",
+            (de, self.id, desde),
+        ).fetchone()[0]
+        if n + self.d.get("probados", []).count(de) < MAX_FALLOS_DIA:
+            return False
+        que = "esta matrícula" if self.d.get("objetivo") == "coche" else f"la ficha del {de}"
+        return self.para_por_fallos(f"Hoy se han probado varios datos que no casan para entrar en {que}.")
+
+    def para_por_fallos(self, que: str) -> bool:
         self.a_persona(
             "coche" if self.d.get("objetivo") == "coche" else "cita",
-            "Desde este teléfono se han probado hoy varios datos que no casan. Comprueba quién es antes de decirle"
-            " nada.",
+            f"{que} Comprueba quién es antes de decirle nada.",
             "Esto lo tiene que mirar una persona.",
         )
         return True
@@ -1249,6 +1268,8 @@ class _Charla:
             if re_no_se(t):
                 return self.fallo_quien(texto)
             return False
+        if self.muy_probado(self.d["quien_telefono"]):
+            return True
         citas = [
             f
             for f in self.conn.execute(
@@ -1490,6 +1511,8 @@ class _Charla:
         m = re.search(r"\b(?:or[ \-]?)?(\d{4})[ \-](\d{1,6})\b", t)
         if not m:
             return self.fallo_quien(texto) if re_no_se(t) else False
+        if self.muy_probado(self.d["matricula"]):
+            return True
         numero = self.conn.execute(
             "SELECT o.id, o.numero FROM orden o JOIN vehiculo v ON v.id = o.vehiculo_id WHERE"
             " v.matricula = ? AND CAST(substr(o.numero, 4, 4) AS INTEGER) = ? AND"

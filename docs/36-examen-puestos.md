@@ -2,6 +2,8 @@
 
 Fecha: 15/12/2026, 23:40. Revelado por Claude con Juan en la conversación (§4.4 de [docs/35](35-fase1-mejoras.md)). La clave se comprobó contra `processes/examenes-puestos/CLAVE.sha256` y **no está escrita en ningún archivo ni commit**. Resultados por puesto en `processes/examenes-puestos/<id>/resultado.json`; la nota de cada versión, apuntada con `versiones examinar` (21 puestos; el CEO no, por la regla del §4.4).
 
+> **Para decidir:** lo que activaría y retiraría, en una página, en [docs/42](42-que-activar.md).
+
 > **Aviso del 25/12/2026 (W13):** una ficha **de una página** (unas 200 palabras) consigue lo mismo que la larga (de 3.700 a 5.100) en esos diez casos: 37 de 40 reglas de la casa frente a 38, y 30 de 30 criterios de oficio frente a 29. Propuesta: quedarse con la corta como base. Detalle en [Ficha corta, larga o ninguna](#ficha-corta-larga-o-ninguna-w13-25122026).
 
 > **Aviso del 25/12/2026 (W12):** cuando se mide lo que nadie medía, **las fichas sí aportan**. En diez casos nuevos de cinco puestos, las reglas de la casa se cumplen 38 veces de 40 con ficha y 31 de 40 sin ella. La diferencia está sobre todo en pedir la aprobación de un socio (9 de 10 frente a 5). Corrige en parte el aviso del 24/12, que solo miraba criterios de oficio. Detalle en [Las reglas de la casa](#las-reglas-de-la-casa-w12-25122026).

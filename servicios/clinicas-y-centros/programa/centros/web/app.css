@@ -135,6 +135,10 @@ header nav button[data-vista="taller"] { --icono: url('data:image/svg+xml;utf8,<
 header nav button[data-vista="obras"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20M4 18v-3a8 8 0 0 1 16 0v3M10 7.3V5h4v2.3M10 7.3V12M14 7.3V12"/></svg>'); }
 header nav button[data-vista="carta"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 8h6M9 12h6M9 16h3"/></svg>'); }
 header nav button[data-vista="cocina"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13.5V5a2 2 0 1 1 4 0v8.5a4.5 4.5 0 1 1-4 0zM12 9v8M18 5h3M18 9h2"/></svg>'); }
+header nav button[data-vista="sala"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M6.5 9v10M17.5 9v10M12 9v4M9 13h6"/></svg>'); }
+header nav button[data-vista="almacen"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg>'); }
+header nav button[data-vista="turnos"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'); }
+header nav button[data-vista="recepcionista"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5H4v11h4v4l5-4h7z"/><path d="M8 10.5h8"/></svg>'); }
 header nav button[data-vista="presupuestos"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></svg>'); }
 header nav button[data-vista="reservas"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg>'); }
 header nav button[data-vista="limpiezas"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>'); }
@@ -2066,6 +2070,7 @@ dl.totales-pres { grid-template-columns: minmax(0, 1fr) auto; justify-content: s
 .documento-carta td { vertical-align: top; }
 .alergenos-doc { margin-top: 2px; }
 .aviso-doc { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--linea); font-weight: 500; }
+.documento-carpeta > p { overflow-wrap: anywhere; }
 .documento-carpeta table { font-size: .82rem; }
 .cartel-sala { text-align: center; padding: 28px 12px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
 .cartel-sala strong { font-size: 2rem; line-height: 1.1; letter-spacing: -.03em; font-weight: 600; max-width: 16ch; }
@@ -2080,6 +2085,141 @@ dl.totales-pres { grid-template-columns: minmax(0, 1fr) auto; justify-content: s
   .resumen-plato { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+/* Hostelería: compras y almacén (25/12/2026). Se usa con prisa y con guantes, como la cocina: 48 px. */
+.campo-cantidad { position: relative; display: block; }
+.campo-cantidad input { padding-right: 62px; font-variant-numeric: tabular-nums; }
+.campo-cantidad i { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: .86rem; color: var(--tenue); pointer-events: none; }
+label > .campo-cantidad { margin-top: 6px; }
+.campo-cantidad input { margin: 0; font-weight: 400; color: var(--tinta); font-size: 1rem; }
+.tabla-almacen td { vertical-align: top; }
+.botones-partida { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.botones-partida button { min-height: 44px; }
+.rejilla-pedidos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 16px; margin-bottom: 24px; align-items: start; }
+.rejilla-pedidos .tarjeta { margin: 0; }
+.rejilla-pedidos h3 { margin: 0; }
+.rejilla-ancha { grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); }
+.lista-pedido, .lista-recibida { list-style: none; margin: 0; padding: 0; }
+.lista-pedido { margin-bottom: 14px; }
+.lista-pedido li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 190px); gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--linea-suave); }
+.lista-pedido li > div, .lista-recibida li > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.envases { display: flex; align-items: center; gap: 8px; font-size: .86rem; color: var(--suave); }
+.envases input { width: 74px; flex: none; margin: 0; text-align: right; }
+.lista-recibida li { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--linea-suave); font-size: .92rem; }
+.lista-recibida li:first-child, .lista-pedido li:first-child { border-top: 0; }
+.lista-recibida li > span { text-align: right; }
+.lista-recibida li.devuelto strong { text-decoration: line-through; text-decoration-color: var(--tenue); }
+.lado-recibido { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; font-variant-numeric: tabular-nums; }
+.texto-pedido { white-space: pre-wrap; font: inherit; font-size: .92rem; margin: 0 0 14px; padding: 14px 18px; border-radius: var(--radio-m); background: var(--fondo); }
+.linea-compra { display: grid; grid-template-columns: minmax(0, 1fr) 84px minmax(0, 140px) auto; gap: 10px; align-items: center; }
+.linea-compra select, .linea-compra input { margin: 0; }
+.separado { margin-bottom: 16px; }
+.lineas-recibir { display: flex; flex-direction: column; gap: 14px; margin: 4px 0 14px; }
+.linea-recibir { padding: 16px 18px; border: 1px solid var(--linea); border-radius: var(--radio-m); }
+.linea-recibir.falta_medida { border-color: color-mix(in srgb, var(--peligro) 55%, var(--linea)); }
+.linea-recibir h3 { margin: 0; flex: 1; }
+.linea-recibir .titulo-bloque { gap: 12px; }
+.rejilla-recibir { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 0 16px; align-items: end; margin-top: 8px; }
+.rejilla-recibir > * { margin-bottom: 14px; }
+.rejilla-recibir .campo-temp, .rejilla-recibir .campo-fecha { margin-top: 6px; }
+.rejilla-recibir .campo-temp button { min-height: 48px; }
+.fecha-recibir { min-width: 0; }
+.fecha-recibir select { padding: 8px 4px 8px 8px; }
+.linea-recibir .fila-interruptores { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-bottom: 8px; }
+.dialogo-recibir > .interruptor { margin-top: 12px; }
+.motivo-recibir { color: var(--peligro); }
+.dialogo-recibir input, .dialogo-recibir select { min-height: 48px; }
+.lista-contar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 0 36px; }
+.lista-contar label { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 14px; align-items: center; margin: 0; padding: 8px 0; border-top: 1px solid var(--linea-suave); }
+.pie-contar { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: flex-end; padding: 12px 0; margin-bottom: 12px; pointer-events: none; }
+.pie-contar button { min-height: 48px; pointer-events: auto; box-shadow: var(--sombra); }
+.pie-contar button:disabled { visibility: hidden; }
+.lista-contar input { min-height: 48px; margin: 0; text-align: right; }
+.chips.motivos { margin: 6px 0 16px; }
+.chips.motivos .chip { min-height: 48px; padding: 8px 16px; font-size: .94rem; }
+.aviso-hoy.anulada strong { text-decoration: line-through; }
+@media (max-width: 760px) {
+  .linea-compra { grid-template-columns: 84px minmax(0, 1fr) auto; padding-bottom: 10px; border-bottom: 1px solid var(--linea-suave); }
+  .linea-compra select { grid-column: 1 / -1; }
+  .aviso-hoy.partida { flex-wrap: wrap; }
+  .aviso-hoy.partida > div { flex: 1 1 70%; }
+  .botones-partida { margin-left: 21px; justify-content: flex-start; }
+}
+
+.barra-coste { display: flex; gap: 3px; height: 22px; margin: 4px 0 8px; }
+.barra-coste span { flex: 1 1 0; min-width: 4px; border-radius: 5px; } .barra-coste .receta, .leyenda-coste .receta { background: var(--acento); } .barra-coste .tirado, .leyenda-coste .tirado { background: var(--tenue); } .barra-coste .resto, .leyenda-coste .resto { background: var(--aviso); }
+.leyenda-coste i { display: inline-block; width: 12px; height: 12px; margin-left: 10px; border-radius: 4px; vertical-align: -1px; } .leyenda-coste i:first-child { margin-left: 0; }
+tr.falta-decir select { border-color: var(--aviso); }
+
+/* Hostelería: turnos y registro de jornada (25/12/2026) */
+.fila-horas > .campo { flex: 1 1 0; min-width: 0; }
+.sin-partir { white-space: nowrap; }
+.navega-semana { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; }
+.navega-semana strong { font-variant-numeric: tabular-nums; }
+.navega-semana > button.secundario { width: 44px; min-height: 44px; padding: 0; font-size: 1.2rem; }
+.tarjeta-cuadrante { padding: 14px 16px; }
+.cuadrante { table-layout: fixed; min-width: 860px; }
+.cuadrante th:first-child { width: 104px; } .cuadrante th.num { width: 92px; }
+.cuadrante td { vertical-align: top; padding: 8px 5px; }
+.cuadrante .es-hoy { background: var(--fondo); }
+.cuadrante tr.soy-yo td:first-child strong { color: var(--acento); }
+.cuadrante tfoot td { color: var(--tenue); font-size: .84rem; padding-top: 10px; text-align: center; } .cuadrante tfoot td:first-child { text-align: left; }
+.chip-turno { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; min-height: 0; margin-bottom: 5px; padding: 6px 8px; border: 1px solid transparent; border-radius: 10px; background: var(--fondo); color: var(--tinta); font-size: .78rem; font-weight: 400; line-height: 1.3; text-align: left; }
+.chip-turno strong { font-variant-numeric: tabular-nums; font-size: .82rem; white-space: nowrap; }
+.chip-turno.cocina { background: var(--aviso-claro); } .chip-turno.sala { background: var(--acento-claro); } .chip-turno.barra { background: var(--fondo); border-color: var(--linea); }
+button.chip-turno:hover { border-color: var(--acento); }
+.chip-turno.con-aviso { border-color: var(--peligro); box-shadow: inset 0 0 0 1px var(--peligro); }
+.nota-turno { color: var(--suave); overflow-wrap: anywhere; }
+.mas-turno { width: 100%; min-height: 30px; padding: 0; border: 1px dashed var(--linea); border-radius: 10px; background: none; color: var(--tenue); font-weight: 400; }
+.mas-turno:hover, .mas-turno:focus-visible { border-color: var(--acento); color: var(--acento); }
+.avisos-turnos { border-color: color-mix(in srgb, var(--peligro) 45%, var(--linea)); }
+.cuadrante-movil { display: none; }
+.reloj-fichar { margin: 6px 0 18px; font-size: 3.4rem; font-weight: 600; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.rejilla-fichar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 12px; }
+.rejilla-fichar button { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 84px; padding: 14px 20px; border-radius: var(--radio-m); text-align: left; font-size: 1.05rem; }
+.hora-24 { display: flex; align-items: center; gap: 6px; margin: 6px 0 14px; }
+.hora-24 select { margin: 0; padding: 8px 6px 8px 12px; } .hora-24 i { font-style: normal; color: var(--tenue); }
+.form-fichar input { min-height: 56px; font-size: 1.6rem; letter-spacing: .3em; text-align: center; }
+.botones-fichar { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+.botones-fichar button { min-height: 60px; font-size: 1.1rem; }
+@media (max-width: 760px) {
+  .navega-semana { flex-wrap: nowrap; } .navega-semana strong { min-width: 0; font-size: .92rem; }
+  .tarjeta-cuadrante { display: none; } .cuadrante-movil { display: block; }
+  .cuadrante-movil .tarjeta { padding: 14px 18px; margin-bottom: 10px; } .cuadrante-movil h3 { margin: 0; }
+  .cuadrante-movil .dia-hoy { border-color: var(--acento); }
+  .cuadrante-movil li { align-items: center; } .cuadrante-movil .chip-turno { width: 150px; margin: 0; }
+}
+@media print { .tarjeta-cuadrante { display: block !important; border: 0; box-shadow: none; padding: 0; } .cuadrante-movil, .mas-turno, .navega-semana button, .avisos-turnos { display: none !important; } .cuadrante { min-width: 0; } .chip-turno { border: 1px solid #999; background: none; } }
+
+/* Hostelería: reservas y plano (25/12/2026) */
+.fila-sala { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-bottom: 14px; }
+.fila-sala .navega-semana { margin: 0; } .fila-sala .chip { min-height: 44px; padding: 8px 18px; }
+.lista-sala { list-style: none; margin: 0; padding: 0; }
+.reserva-sala { display: grid; grid-template-columns: 58px minmax(0, 1fr) minmax(90px, auto) auto 124px; gap: 14px; align-items: center; padding: 12px 6px; border-top: 1px solid var(--linea-suave); border-radius: 10px; cursor: pointer; }
+.reserva-sala:first-child { border-top: 0; } .reserva-sala:hover, .reserva-sala:focus-visible { background: var(--fondo); outline: none; }
+.hora-reserva { font-weight: 600; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.quien-reserva { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mesa-reserva { font-weight: 500; } .mesa-reserva.sin-mesa { color: var(--aviso); }
+.accion-reserva { text-align: right; } .accion-reserva button { min-height: 44px; }
+.reserva-sala.anulada .quien-reserva strong, .reserva-sala.no_vino .quien-reserva strong { color: var(--tenue); }
+.telefono-reserva { white-space: nowrap; }
+.plano { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; }
+.mesa-plano { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 2px; width: auto; min-height: 104px; margin: 0; padding: 12px 14px; border: 1.5px solid var(--linea); border-radius: var(--radio-m); background: var(--papel); color: var(--tinta); font-size: .84rem; font-weight: 400; text-align: left; }
+.mesa-plano:hover { border-color: var(--acento); background: var(--papel); }
+.mesa-plano.mesa-ancha { grid-column: span 2; }
+.mesa-plano.libre { border-style: dashed; color: var(--tenue); } .mesa-plano.reservada { background: var(--acento-claro); border-color: transparent; } .mesa-plano.ocupada { background: var(--ok-claro); border-color: var(--ok); }
+.mesa-plano.sin-usar { opacity: .5; }
+.nombre-mesa { display: flex; justify-content: space-between; width: 100%; font-weight: 600; font-size: 1rem; color: var(--tinta); } .nombre-mesa i { font-style: normal; font-weight: 500; font-size: .8rem; color: var(--tenue); }
+.alergia-mesa { color: var(--aviso); font-weight: 600; }
+.leyenda-plano i { display: inline-block; width: 13px; height: 13px; margin-left: 10px; vertical-align: -2px; border-radius: 4px; border: 1.5px dashed var(--linea); } .leyenda-plano i.reservada { background: var(--acento-claro); border: 0; } .leyenda-plano i.ocupada { background: var(--ok-claro); border: 1.5px solid var(--ok); }
+.horas-plano { margin-bottom: 14px; } .horas-plano .chip { min-height: 40px; }
+.acciones-zona { display: flex; gap: 16px; }
+.lista-elegir { max-height: 260px; overflow-y: auto; margin: 6px 0 14px; padding: 6px 14px; border: 1px solid var(--linea); border-radius: var(--radio-m); }
+@media (max-width: 760px) {
+  .reserva-sala { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 6px 12px; }
+  .mesa-reserva { grid-column: 2; } .reserva-sala .pastilla { grid-column: 3; grid-row: 1; } .accion-reserva { grid-column: 3; }
+  .plano { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; } .mesa-plano { padding: 10px; min-height: 92px; }
+}
+
 /* La agenda en el móvil: los filtros en una fila que se desliza, no apilados encima de las citas. */
 @media (max-width: 760px) {
   .barra-agenda { gap: 8px; margin-bottom: 8px; }
@@ -2092,4 +2232,46 @@ dl.totales-pres { grid-template-columns: minmax(0, 1fr) auto; justify-content: s
   .filtros-agenda .chips { order: 1; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 3px; margin: -3px; }
   .filtros-agenda .chips::-webkit-scrollbar { display: none; }
   .filtros-agenda .chip { flex: 0 0 auto; }
+}
+
+/* Recepcionista por escrito (C1): recados, conversaciones y el simulador */
+.lista-recados { list-style: none; margin: 0; padding: 0; }
+.lista-recados > li { display: flex; gap: 14px; align-items: center; justify-content: space-between; padding: 14px 0; border-top: 1px solid var(--linea-suave); }
+.lista-recados > li:first-child { border-top: 0; }
+.lista-recados > li.recado { align-items: flex-start; }
+.lista-recados > li.urgente { box-shadow: inset 3px 0 0 var(--peligro); padding-left: 14px; }
+.recado-datos { min-width: 0; flex: 1; }
+.recado-titulo { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.recado-texto { margin: 6px 0; white-space: pre-line; overflow-wrap: anywhere; }
+.recado-datos .pequeno { margin: 0; }
+.recado-acciones { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; max-width: 440px; }
+.hecho-recepcionista > div:not(.recado-acciones) { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.hecho-recepcionista .enlace { padding: 0; min-height: 28px; }
+.ojo-nuevo { color: var(--aviso); }
+.fila-charla { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left; background: none; border: 0; border-radius: var(--radio-m); padding: 4px 8px; color: var(--tinta); }
+.fila-charla:hover { background: var(--fondo); }
+.fila-charla strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.probar-recepcionista { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+.zona-charla { display: flex; flex-direction: column; height: min(66vh, 640px); }
+.cabecera-charla { display: flex; flex-direction: column; padding-bottom: 12px; border-bottom: 1px solid var(--linea); }
+.charla { list-style: none; margin: 0; padding: 16px 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+.zona-charla .charla { flex: 1; min-height: 0; }
+.charla > li:first-child { margin-top: auto; }
+.burbuja { max-width: min(80%, 520px); padding: 10px 14px; border-radius: 18px; line-height: 1.45; overflow-wrap: anywhere; background: var(--fondo); align-self: flex-start; border-bottom-left-radius: 6px; }
+.burbuja.cliente { align-self: flex-end; background: var(--acento-claro); color: var(--acento-tinta); border-radius: 18px 18px 6px 18px; }
+.ofrecido { list-style: decimal; margin: 6px 0 0; padding-left: 20px; font-size: .92em; color: var(--suave); }
+.recado-acciones a.boton { border-radius: 99px; font-size: 1rem; padding: 8px 18px; min-height: 40px; }
+.opciones-charla { flex: 0 0 auto; padding-bottom: 12px; max-height: 132px; overflow-y: auto; }
+.opciones-charla .chip { min-height: 40px; color: var(--acento-tinta); border-color: var(--acento); }
+.escribe-charla { display: flex; gap: 8px; }
+.escribe-charla input { flex: 1; min-width: 0; }
+.empieza-charla { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.campos-recepcionista { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.servicios-recepcionista { display: grid; gap: 4px; }
+@media (max-width: 1000px) { .probar-recepcionista { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  .lista-recados > li { flex-wrap: wrap; }
+  .recado-datos { flex-basis: 100%; }
+  .recado-acciones { justify-content: flex-start; max-width: none; }
+  .hecho-recepcionista > div:not(.recado-acciones) { flex-basis: 100%; }
 }

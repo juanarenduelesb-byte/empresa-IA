@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 3
-miembros: 106
+miembros: 105
 cohesion: 0.05
 tags:
   - "mapa"
@@ -9,17 +9,17 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 3 · docs · Registro de decisiones y Esclusa · empresa-IA
 
-106 nodos agrupados por el algoritmo de Louvain. Cohesión 0.05.
+105 nodos agrupados por el algoritmo de Louvain. Cohesión 0.05.
 
 ## Documentos
 
 - [[DECISIONS|Registro de decisiones]]
 - [[CLAUDE|Esclusa · empresa-IA]]
 - [[docs/24-base-de-datos|Base de datos (D-023, propuesta)]]
-- [[docs/informes/2026-11-27|Informe de la mañana · 27/11/2026]]
 - [[docs/informes/2026-11-29|Informe de la mañana · 29/11/2026]]
-- [[docs/23-plan-maestro|Plan maestro: la empresa completa, sin que se escape nada]]
+- [[docs/informes/2026-11-27|Informe de la mañana · 27/11/2026]]
 - [[docs/informes/2026-11-28|Informe de la mañana · 28/11/2026]]
+- [[docs/23-plan-maestro|Plan maestro: la empresa completa, sin que se escape nada]]
 - [[docs/31-identidad|Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a)]]
 - [[docs/informes/2026-11-26|Informe de la mañana · 26/11/2026]]
 - [[servicios/a-medida/README|Servicios a medida]]
@@ -85,7 +85,6 @@ tags:
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/PG-RLS-DOC|PG-RLS-DOC · PostgreSQL 16: Row Security Policies (5.8)]]
 - [[knowledge/grafo/fuentes/LANGFUSE-VERSIONES|LANGFUSE-VERSIONES · Langfuse: Prompt Version Control]]
 - [[knowledge/grafo/fuentes/RFC-7636-PKCE|RFC-7636-PKCE · RFC 7636: Proof Key for Code Exchange by OAuth Public Clients]]
 - [[knowledge/grafo/fuentes/RFC-9700-OAUTH-BCP|RFC-9700-OAUTH-BCP · RFC 9700 (BCP 240): Best Current Practice for OAuth 2.0 Security]]

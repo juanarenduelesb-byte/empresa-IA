@@ -10,27 +10,27 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 ## Comunidades
 
-- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx]] (135 nodos)
-- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · processes/examenes-puestos · Jefe comercial y Éxito de cliente]] (114 nodos)
-- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (109 nodos)
-- [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · docs · Registro de decisiones y Esclusa · empresa-IA]] (106 nodos)
+- [[knowledge/grafo/mapas/comunidad-00|Comunidad 0 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx]] (129 nodos)
+- [[knowledge/grafo/mapas/comunidad-01|Comunidad 1 · processes/examenes-puestos · Jefe comercial y Éxito de cliente]] (116 nodos)
+- [[knowledge/grafo/mapas/comunidad-02|Comunidad 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros]] (113 nodos)
+- [[knowledge/grafo/mapas/comunidad-03|Comunidad 3 · docs · Registro de decisiones y Esclusa · empresa-IA]] (105 nodos)
 - [[knowledge/grafo/mapas/comunidad-04|Comunidad 4 · governance/legal · Registro de fuentes y Coordinación sectorial y seguros]] (92 nodos)
-- [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (72 nodos)
-- [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · processes/examenes-puestos · Administración y Director financiero]] (64 nodos)
-- [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · processes/examenes-puestos · Experto en asesorías y despachos y Experto en industria]] (62 nodos)
-- [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros]] (57 nodos)
-- [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental]] (52 nodos)
+- [[knowledge/grafo/mapas/comunidad-05|Comunidad 5 · claude/habilidades · Legal y privacidad y Arquitecto de procesos]] (75 nodos)
+- [[knowledge/grafo/mapas/comunidad-06|Comunidad 6 · processes/examenes-puestos · Administración y Director financiero]] (63 nodos)
+- [[knowledge/grafo/mapas/comunidad-07|Comunidad 7 · processes/examenes-puestos · Experto en asesorías y despachos y Experto en industria]] (61 nodos)
+- [[knowledge/grafo/mapas/comunidad-08|Comunidad 8 · precedents/oficina · Propuesta de proceso de referencia: siniestros en corredurías y Conversaciones con Coordinación sectorial · Seguros]] (56 nodos)
+- [[knowledge/grafo/mapas/comunidad-09|Comunidad 9 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental]] (48 nodos)
 - [[knowledge/grafo/mapas/comunidad-10|Comunidad 10 · processes/examenes-puestos · Backend y Plataforma y operaciones]] (45 nodos)
-- [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · knowledge/comercial · D-011 · Construir primero, clientes desde el 15/02/2027 y Fase 1 · Mejoras y examen a ciegas de los puestos]] (40 nodos)
+- [[knowledge/grafo/mapas/comunidad-11|Comunidad 11 · docs · D-011 · Construir primero, clientes desde el 15/02/2027 y Fase 1 · Mejoras y examen a ciegas de los puestos]] (42 nodos)
 - [[knowledge/grafo/mapas/comunidad-12|Comunidad 12 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación]] (39 nodos)
-- [[knowledge/grafo/mapas/comunidad-13|Comunidad 13 · processes/catalog · Arquitecto de procesos y Arquitecto de procesos]] (29 nodos)
-- [[knowledge/grafo/mapas/comunidad-14|Comunidad 14 · processes/examenes-puestos · Experto en servicios financieros y Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]] (26 nodos)
-- [[knowledge/grafo/mapas/comunidad-15|Comunidad 15 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)]] (24 nodos)
-- [[knowledge/grafo/mapas/comunidad-16|Comunidad 16 · processes/examenes-puestos · Legal y privacidad y Responsable de cumplimiento normativo]] (20 nodos)
+- [[knowledge/grafo/mapas/comunidad-13|Comunidad 13 · knowledge/plantillas · Calidad y riesgo y Plantillas de entregables al cliente (E1)]] (29 nodos)
+- [[knowledge/grafo/mapas/comunidad-14|Comunidad 14 · processes/catalog · P32 · Descubrimiento de procesos y Arquitecto de procesos]] (29 nodos)
+- [[knowledge/grafo/mapas/comunidad-15|Comunidad 15 · processes/examenes-puestos · Legal y privacidad y Responsable de cumplimiento normativo]] (22 nodos)
+- [[knowledge/grafo/mapas/comunidad-16|Comunidad 16 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)]] (22 nodos)
 - [[knowledge/grafo/mapas/comunidad-17|Comunidad 17 · processes/examenes-puestos · IA y evaluación y Datos de prueba]] (19 nodos)
-- [[knowledge/grafo/mapas/comunidad-18|Comunidad 18 · processes/examenes-puestos · Integraciones y Integraciones (int) · Respuesta al encargo: credencial del portal y envío directo de partes]] (18 nodos)
-- [[knowledge/grafo/mapas/comunidad-19|Comunidad 19 · processes/examenes-puestos · Diseño y experiencia y Diseñador de producto y experiencia (UX)]] (18 nodos)
-- [[knowledge/grafo/mapas/comunidad-20|Comunidad 20 · processes/examenes-puestos · Clínicas Tresolmos: propuesta en una página (borrador) y Propuesta a Clínicas Tresolmos en una página]] (11 nodos)
+- [[knowledge/grafo/mapas/comunidad-18|Comunidad 18 · processes/examenes-puestos · Experto en servicios financieros y Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]] (18 nodos)
+- [[knowledge/grafo/mapas/comunidad-19|Comunidad 19 · processes/examenes-puestos · Integraciones y Integraciones (int) · Respuesta al encargo: credencial del portal y envío directo de partes]] (18 nodos)
+- [[knowledge/grafo/mapas/comunidad-20|Comunidad 20 · processes/examenes-puestos · Propuesta para Distribuciones Almofre: borrador para Juan y Propuesta para Distribuciones Almofre: preparar los pedidos por correo sin teclearlos desde cero]] (15 nodos)
 - [[knowledge/grafo/mapas/comunidad-21|Comunidad 21 · negocio/comercial · Estudios y Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]] (10 nodos)
 - [[knowledge/grafo/mapas/comunidad-22|Comunidad 22 · processes/examenes-puestos · Foro Carga Norte: demo, anuncio y previsión y Foro Carga Norte: demo, anuncio y números]] (6 nodos)
 - [[knowledge/grafo/mapas/comunidad-23|Comunidad 23 · processes/examenes-puestos · Gestoría Cantil: control de notificaciones electrónicas y Gestoría Cantil: control de notificaciones electrónicas]] (4 nodos)
@@ -39,8 +39,8 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 ## Nodos centrales
 
 - [[knowledge/fuentes/registro|Registro de fuentes]] · 304 vecinos
-- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 284 vecinos
-- [[DECISIONS|Registro de decisiones]] · 228 vecinos
+- [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 286 vecinos
+- [[DECISIONS|Registro de decisiones]] · 227 vecinos
 - L2 (puerta técnica) · 179 vecinos
 - [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · 137 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Esclusa]] · 127 vecinos
@@ -50,7 +50,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[processes/catalog/README|Catálogo de procesos P01–P38]] · 85 vecinos
 - [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · 84 vecinos
 - [[processes/catalog/P22-gestion-de-errores-y-reintentos|P22 · Gestión de errores y reintentos]] · 77 vecinos
-- [[docs/28-auditoria-agentes|Auditoría de agentes y habilidades frente a los procesos (M-040)]] · 76 vecinos
+- [[docs/28-auditoria-agentes|Auditoría de agentes y habilidades frente a los procesos (M-040)]] · 77 vecinos
 - [[claude/habilidades/README|Habilidades de los agentes]] · 71 vecinos
 - [[docs/29-autonomia|Mapa de autonomía por proceso, A0–A4 (M-045)]] · 70 vecinos
 
@@ -62,19 +62,19 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[DECISIONS|Registro de decisiones]] · conecta las comunidades 0, 1, 2, 4, 6, 7
 - [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · conecta las comunidades 0, 1, 2, 3, 4, 6
 - [[claude/habilidades/README|Habilidades de los agentes]] · conecta las comunidades 0, 2, 5, 6, 7, 8
-- [[knowledge/agentes/conta|Contabilidad y facturación]] · conecta las comunidades 0, 1, 2, 3, 4, 5
 - [[knowledge/INDEX|Índice del conocimiento de Esclusa]] · conecta las comunidades 1, 2, 3, 4, 6, 7
+- [[knowledge/agentes/fnz|Experto en servicios financieros]] · conecta las comunidades 0, 1, 4, 5, 6, 7
 - [[knowledge/agentes/leg|Legal y privacidad]] · conecta las comunidades 0, 1, 3, 4, 5, 6
-- [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · conecta las comunidades 0, 1, 2, 3, 6, 10
+- [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · conecta las comunidades 0, 1, 2, 3, 4, 6
 
 ## Preguntas abiertas
 
 - ¿Por qué «Registro de fuentes» conecta la comunidad 4 con las comunidades 0, 1, 2, 3?  
-  Intermediación alta (0.07): es un puente entre temas.
+  Intermediación alta (0.067): es un puente entre temas.
 - ¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 2 con las comunidades 0, 1, 3, 4?  
-  Intermediación alta (0.051): es un puente entre temas.
+  Intermediación alta (0.054): es un puente entre temas.
 - ¿Por qué «L2 (puerta técnica)» conecta la comunidad 12 con las comunidades 0, 1, 2, 3?  
-  Intermediación alta (0.041): es un puente entre temas.
+  Intermediación alta (0.043): es un puente entre temas.
 - ¿Se aprueba D-027 · Cada proceso tiene un nivel de autonomía A0–A4 con techo y criterio? Sigue en propuesta y la citan 38 secciones.  
   Una decisión en propuesta que ya sostiene mucho contenido.
 - ¿Se aprueba D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo? Sigue en propuesta y la citan 27 secciones.  
@@ -87,7 +87,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
   Tratan lo mismo (relación INFERIDA 0.85) pero no se citan.
 - ¿Siguen vigentes D-008, D-060, D-064, D-065? Ningún documento las cita.  
   Decisiones que nadie menciona.
-- ¿Qué es D-044? Se menciona 32 veces pero no existe en el registro.  
+- ¿Qué es D-044? Se menciona 35 veces pero no existe en el registro.  
   Referencia rota.
 - ¿Qué es P83? Se menciona 2 veces pero no existe en el registro.  
   Referencia rota.

@@ -25,13 +25,15 @@ Estados: ✔ hecho con prueba · ◐ a medias (casi siempre por algo de fuera: V
 | Empresas y autónomos | Gestión | Autónomos y pymes: facturas, gastos e impuestos (303, 130, 111) | 7 de 15 (+5 a medias) | 650 € |
 | Empresas y autónomos | Facturas | Facturas de proveedor leídas con IA | 0 de 4 | 450 € |
 | Empresas y autónomos | Presupuestos | Presupuestos con IA a partir de la descripción | 13 de 16 (+2 a medias) | 350 € |
-| Complementos con IA | Recepcionista | Contesta el teléfono 24 horas con voz y da citas | 0 de 5 | 690 € |
+| Complementos con IA | Recepcionista | Contesta por escrito y con reglas: da, cambia y anula citas, dice cómo va el coche y deja recados; falta la voz y conectar un canal | 0 de 5 (+5 a medias) | 690 € |
 | Complementos con IA | Lectura IA | Complemento de Gestión: rellena gastos desde el PDF | 0 de 4 | 190 € |
 | Hostelería | Carta y alérgenos | Bares y restaurantes: alérgenos por receta, carta con versiones y alergias de una mesa | 5 de 5 | — |
-| Hostelería | Escandallo, compras y almacén | Bares y restaurantes: coste y margen de cada plato; faltan pedidos, recepción, ventas del TPV e inventario | 2 de 6 | — |
-| Hostelería | APPCC del día | Bares y restaurantes: temperaturas, enfriado, limpieza, comidas testigo y carpeta para la inspección | 5 de 6 (+1 a medias) | — |
-| Hostelería | Listón de producto de Hostelería | Bares y restaurantes: pantalla «Hoy», demo y recorrido de un día | 0 de 5 (+4 a medias) | — |
-| Hostelería | Hostelería (5 módulos) | Lo que falta por empezar de los cinco: turnos y jornada, y sala y reservas | 0 de 6 | — |
+| Hostelería | Escandallo, compras y almacén | Bares y restaurantes: coste y margen de cada plato, qué pedir a cada proveedor, recepción con temperatura, lote y caducidad, recuento, mermas y ventas del TPV | 6 de 6 | — |
+| Hostelería | APPCC del día | Bares y restaurantes: temperaturas, enfriado, limpieza, comidas testigo y carpeta para la inspección | 6 de 6 | — |
+| Hostelería | Personal: turnos y registro de jornada | Bares y restaurantes: cuadrante con avisos del Estatuto de los Trabajadores, fichar con PIN, correcciones con rastro y previsto frente a hecho | 2 de 3 (+1 a medias) | — |
+| Hostelería | Sala y reservas | Bares y restaurantes: reservas por teléfono con las alergias cruzadas con la carta, plano de mesas, lista de espera y grupos con menú cerrado | 3 de 3 | — |
+| Hostelería | Listón de producto de Hostelería | Bares y restaurantes: pantalla «Hoy», demo y recorrido de un día; falta que lo mire un dueño | 2 de 5 (+2 a medias) | — |
+| Hostelería | Hostelería (5 módulos) | Los cinco están empezados | 0 de 0 | — |
 
 Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Reformas y Alojamientos son perfiles del mismo programa (D-051). Concesionario, Presupuestos y Gestión también, y están **sin activar**: esperan a los socios. El competidor también vende un solo instalador para los ocho centros.
 
@@ -284,11 +286,11 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 
 **Recepcionista** · competidor: 690 €
 
-- ✘ Contesta con voz natural en español a cualquier hora (y dice que es una IA)
-- ✘ Da, cambia y anula citas en la agenda, y recibe reservas online 24 horas
-- ✘ En talleres, dice a cada cliente cómo va su coche
-- ✘ Toma recados y pasa la llamada a una persona cuando hace falta
-- ✘ Complemento de cualquier programa de centros, de Taller o de Reformas
+- ◐ Contesta con voz natural en español a cualquier hora (y dice que es una IA)
+- ◐ Da, cambia y anula citas en la agenda, y recibe reservas online 24 horas
+- ◐ En talleres, dice a cada cliente cómo va su coche
+- ◐ Toma recados y pasa la llamada a una persona cuando hace falta
+- ◐ Complemento de cualquier programa de centros, de Taller o de Reformas
 
 **Lectura IA** · competidor: 190 €
 
@@ -311,10 +313,10 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 
 - ✔ Proveedores y productos con unidad de compra y de receta (caja de 6 kg frente a gramos), precio del último albarán e historial de precios
 - ✔ Escandallo de cada plato: ingredientes con cantidad y merma, coste por ración con el último precio, precio de carta y margen; aviso si el margen baja de lo que pone el dueño
-- ✘ Pedido a proveedor sugerido desde el mínimo y lo previsto; se envía por correo o WhatsApp con un toque (nada sale solo)
-- ✘ Recepción de mercancía: lo que llega frente a lo pedido, temperatura de llegada de refrigerados y congelados con aviso fuera de rango, lote y caducidad, y entrada en el almacén
-- ✘ Ventas del TPV importadas (CSV o Excel del cierre del día) para descontar ingredientes y calcular el coste real de la semana. Sin conexión en directo con ningún TPV
-- ✘ Inventario y mermas: recuento con la tablet, diferencia con lo teórico y mermas con motivo
+- ✔ Pedido a proveedor sugerido desde el mínimo y lo previsto; se envía por correo o WhatsApp con un toque (nada sale solo)
+- ✔ Recepción de mercancía: lo que llega frente a lo pedido, temperatura de llegada de refrigerados y congelados con aviso fuera de rango, lote y caducidad, y entrada en el almacén
+- ✔ Ventas del TPV importadas (CSV o Excel del cierre del día) para descontar ingredientes y calcular el coste real de la semana. Sin conexión en directo con ningún TPV
+- ✔ Inventario y mermas: recuento con la tablet, diferencia con lo teórico y mermas con motivo
 
 **APPCC del día**
 
@@ -323,26 +325,26 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 - ✔ Enfriado y recalentado: de 60 °C a 10 °C en menos de dos horas y 74 °C durante 15 segundos en menos de una hora desde la cámara, con cuenta atrás y aviso
 - ✔ Limpieza y desinfección por zonas con su plantilla y firma de quien la hace
 - ✔ Comidas testigo solo cuando tocan (eventos de más de 40 personas por encargo, colectividades, comedores con menú común): etiqueta con fecha, 100 g, siete días, y aviso al tirarla
-- ◐ Carpeta para la inspección: registros de temperaturas, limpieza, recepción y carta con alérgenos de un periodo, en PDF con su huella, a dos toques
+- ✔ Carpeta para la inspección: registros de temperaturas, limpieza, recepción y carta con alérgenos de un periodo, en PDF con su huella, a dos toques
 
 **Personal: turnos y registro de jornada**
 
-- ✘ Cuadrante semanal por puesto (cocina, sala, barra), con turnos partidos, copiar semana y aviso si hay menos de 12 horas entre jornadas, más de 9 horas de trabajo efectivo en un día o un menor con más de 8
-- ✘ Registro de jornada: cada persona apunta inicio y fin (y pausas) en la tablet con su PIN; corregir deja rastro; se guarda cuatro años y se exporta para la persona, sus representantes o la Inspección
-- ✘ Previsto frente a hecho: horas del cuadrante frente a horas registradas por persona y semana; nunca calcula nóminas
+- ✔ Cuadrante semanal por puesto (cocina, sala, barra), con turnos partidos, copiar semana y aviso si hay menos de 12 horas entre jornadas, más de 9 horas de trabajo efectivo en un día o un menor con más de 8
+- ◐ Registro de jornada: cada persona apunta inicio y fin (y pausas) en la tablet con su PIN; corregir deja rastro; se guarda cuatro años y se exporta para la persona, sus representantes o la Inspección
+- ✔ Previsto frente a hecho: horas del cuadrante frente a horas registradas por persona y semana; nunca calcula nóminas
 
 **Sala y reservas**
 
-- ✘ Reservas por teléfono y en el local por servicio (comida, cena) y zona, con comensales, alergias avisadas y nota; confirmación por WhatsApp con un toque la víspera; lista de espera
-- ✘ Plano de mesas sencillo por zona, con mesas que se juntan, y ocupación del servicio
-- ✘ Grupos y eventos: menú cerrado con sus alérgenos, señal y número de personas; si son más de 40 por encargo, pide la comida testigo (HO16)
+- ✔ Reservas por teléfono y en el local por servicio (comida, cena) y zona, con comensales, alergias avisadas y nota; confirmación por WhatsApp con un toque la víspera; lista de espera
+- ✔ Plano de mesas sencillo por zona, con mesas que se juntan, y ocupación del servicio
+- ✔ Grupos y eventos: menú cerrado con sus alérgenos, señal y número de personas; si son más de 40 por encargo, pide la comida testigo (HO16)
 
 **Listón de producto de Hostelería**
 
-- ◐ Pantalla «Hoy» del encargado: APPCC pendiente y fuera de rango, quién entra y quién falta, reservas del día, pedidos que llegan, platos con margen bajo
+- ✔ Pantalla «Hoy» del encargado: APPCC pendiente y fuera de rango, quién entra y quién falta, reservas del día, pedidos que llegan, platos con margen bajo
 - ◐ El registro de temperaturas de la mañana se hace en menos de 2 minutos en la tablet de cocina, con guantes (propuesta: objetivos de 48 px, más que los 40 de ESTILO.md), medido en la prueba de extremo a extremo
-- ◐ Demo rica e inventada: una empresa de reformas, unas 12 obras en todos los estados, banco de unas 150 partidas, certificaciones de varios meses, partes con fotos, pedidos, una obra con desvío, una al 10 %, una que no llega al 10 %…
-- ◐ Recorrido de un día entero como dueño, encargado, cocina y sala, con capturas en 1440 y 820
+- ◐ Demo rica e inventada: un restaurante con 40 platos y un mes de cocina, compras, ventas, turnos y reservas; falta el segundo local del mismo dueño
+- ✔ Recorrido de un día entero como dueño, encargado, cocina y sala, con capturas en 1440 y 820
 - ✘ Revisión «¿parece un producto de 10.000 €?» con capturas en ordenador y tablet: quien paga 2.000 € siente que se lleva una ganga
 
 ## Servicios que no son programas

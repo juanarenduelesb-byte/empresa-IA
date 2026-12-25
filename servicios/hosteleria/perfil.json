@@ -20,7 +20,11 @@
   "campos_ficha": [],
   "modulos": [
     "carta",
-    "cocina"
+    "cocina",
+    "almacen",
+    "turnos",
+    "sala",
+    "ventas"
   ],
   "consentimientos": []
 }

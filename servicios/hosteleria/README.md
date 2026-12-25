@@ -2,7 +2,7 @@
 
 Programa para bares, cafeterías, restaurantes y grupos pequeños (varios locales del mismo dueño).
 
-**Estado (24/12/2026):** construidas la carta con alérgenos, el coste por plato y los registros de cocina, como perfil del programa de centros **sin activar** ([perfil.json](perfil.json); lo activa un socio). Faltan compras, turnos, jornada y reservas ([TERMINADO.md](TERMINADO.md)). Precio enseñado en la web, 1.190 € más IVA: propuesta de Claude, por confirmar con Álvaro.
+**Estado (25/12/2026):** construidas la carta con alérgenos, el coste por plato, las compras y el almacén, los turnos con el registro de jornada, las reservas y el plano de mesas y los registros de cocina, como perfil del programa de centros **sin activar** ([perfil.json](perfil.json); lo activa un socio). Falta que lo mire un dueño de verdad y decidir si una instalación lleva varios locales ([TERMINADO.md](TERMINADO.md); para enseñarlo, la [guía](GUIA.md)). Precio enseñado en la web, 1.190 € más IVA: propuesta de Claude, por confirmar con Álvaro.
 
 **Antes (13/12/2026):** análisis y lista, **sin construir nada** (H1, tanda hostelería de las 02:08), y maquetas estáticas de seis pantallas (H2, tanda de las 02:37). Plan de noches (cinco, sin número ni lanzar) y lo que tenéis que decidir antes, en [PLAN-NOCHES.md](../PLAN-NOCHES.md#fase-hostelería-planificada-el-13122026-h3-sin-lanzar) (H3, tanda de las 04:07). Propuesta de decisión D-054 en [DECISIONS.md](../../DECISIONS.md). Ninguna noche de hostelería se lanza hasta que Juan lo diga. Lista de terminado en [TERMINADO.md](TERMINADO.md); normas leídas, con citas, en [normativa.md](normativa.md).
 

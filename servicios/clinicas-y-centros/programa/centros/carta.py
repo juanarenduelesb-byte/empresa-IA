@@ -135,18 +135,31 @@ def poner_precio(conn: sqlite3.Connection, persona_id: int, ahora: str, ingredie
     if fecha > ahora[:10]:
         raise DatoNoValido("La fecha de la compra no puede ser de mañana en adelante.")
     with transaccion(conn):
-        antes = precio(conn, ingrediente_id)
+        antes = ultimo_proveedor(conn, ingrediente_id)
         conn.execute("INSERT INTO ingrediente_precio (ingrediente_id, proveedor, formato, cantidad_d, precio_cent,"
                      " fecha, persona_id, momento) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                      (ingrediente_id, proveedor, formato, cantidad_d, precio_cent, fecha, persona_id, ahora))
-        nuevo = precio(conn, ingrediente_id)
-        otro = (antes is not None and nuevo["proveedor"].casefold() != antes["proveedor"].casefold()
-                and f["revisado_en"] is not None)
+        nuevo = ultimo_proveedor(conn, ingrediente_id)
+        otro = antes is not None and nuevo.casefold() != antes.casefold() and f["revisado_en"] is not None
         if otro:
-            conn.execute("UPDATE ingrediente SET revisado_por = NULL, revisado_en = NULL WHERE id = ?",
-                         (ingrediente_id,))
-            _versiona(conn, persona_id, ahora, f"{f['nombre']} cambia de proveedor: hay que revisar sus alérgenos")
+            volver_a_revisar(conn, persona_id, ahora, ingrediente_id, f"{f['nombre']} cambia de proveedor")
     return {"revisar": otro}
+
+
+def volver_a_revisar(conn: sqlite3.Connection, persona_id: int, ahora: str, ingrediente_id: int, que: str) -> None:
+    """Ha llegado otro producto: hasta que alguien mire su etiqueta, el ingrediente está sin revisar."""
+    conn.execute("UPDATE ingrediente SET revisado_por = NULL, revisado_en = NULL WHERE id = ?", (ingrediente_id,))
+    _versiona(conn, persona_id, ahora, f"{que}: hay que revisar sus alérgenos")
+
+
+def ultimo_proveedor(conn: sqlite3.Connection, ingrediente_id: int) -> str | None:
+    """De quién es lo último que ha entrado, sea por un precio de compra o por una recepción aceptada (HO9)."""
+    f = conn.execute(
+        "SELECT proveedor FROM (SELECT proveedor, fecha AS dia, momento, id FROM ingrediente_precio WHERE"
+        " ingrediente_id = ?1 UNION ALL SELECT r.proveedor, substr(r.momento, 1, 10), r.momento, r.id FROM mercancia r"
+        " JOIN mercancia_linea l ON l.mercancia_id = r.id WHERE l.ingrediente_id = ?1 AND l.aceptado = 1)"
+        " ORDER BY dia DESC, momento DESC, id DESC LIMIT 1", (ingrediente_id,)).fetchone()
+    return f["proveedor"] if f else None
 
 
 def precio(conn: sqlite3.Connection, ingrediente_id: int) -> dict | None:
@@ -265,6 +278,19 @@ class Libro:
             total += c
             faltan += [x for x in f if x not in faltan]
         return total, faltan
+
+    def gasto(self, plato_id: int, cantidad_d: Fraction | int, camino: tuple[int, ...] = ()) -> dict[int, Fraction]:
+        """Cuánto se compra de cada ingrediente para hacer esa cantidad, en décimas y con la merma de la receta."""
+        if plato_id in camino:
+            raise DatoNoValido("Una receta no puede llevarse a sí misma.")
+        parte, total = Fraction(cantidad_d) / self.platos[plato_id]["rinde_d"], {}
+        for ln in self.lineas.get(plato_id, []):
+            bruto = Fraction(ln["cantidad_d"] * 10000, 10000 - ln["merma_bp"]) * parte
+            suyo = (self.gasto(ln["elaboracion_id"], bruto, (*camino, plato_id)) if ln["elaboracion_id"]
+                    else {ln["ingrediente_id"]: bruto})
+            for k, c in suyo.items():
+                total[k] = total.get(k, Fraction(0)) + c
+        return total
 
     def coste_linea(self, ln: dict, camino: tuple[int, ...] = ()) -> tuple[Fraction, list[str]]:
         bruto = Fraction(ln["cantidad_d"] * 10000, 10000 - ln["merma_bp"])

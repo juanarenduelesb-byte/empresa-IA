@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 12
-miembros: 37
-cohesion: 0.15
+miembros: 39
+cohesion: 0.14
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 12 · processes/examenes-puestos · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 
-37 nodos agrupados por el algoritmo de Louvain. Cohesión 0.15.
+39 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
 
 ## Documentos
 
@@ -26,22 +26,24 @@ tags:
 - [[processes/examenes-puestos/prov/salidas/c2-A|NubeUno o NubeDos para el piloto · comparación para Álvaro]]
 - [[processes/examenes-puestos/back/salidas/c3-B|Listado de expedientes lento para la demo · respuesta de Backend (back)]]
 - [[processes/examenes-puestos/prov/salidas/c3-A|TranscribeEjemplo · ficha de proveedor (borrador) y respuesta al encargo]]
-- [[processes/examenes-puestos/leg/salidas/c3-B|Excel de 300 siniestros de Correduría Ejemplo: no se carga]]
 - [[precedents/oficina/encargos/2026-11/2026-11-27-propuestas-de-entradas-para-decisions-md-l4uc4|Propuestas de entradas para DECISIONS.md]]
+- [[processes/examenes-puestos/leg/salidas/c3-B|Excel de 300 siniestros de Correduría Ejemplo: no se carga]]
 - [[processes/examenes-puestos/prov/salidas/c3-B|Ficha de proveedor: TranscribeEjemplo (inventado)]]
 - [[processes/examenes-puestos/leg/salidas/c3-A|Nota de riesgo: Excel de siniestros de Correduría Ejemplo (inventada)]]
 - [[processes/examenes-puestos/leg/salidas-repeticion/c3|Excel de siniestros reales de Correduría Ejemplo: nota de riesgo y respuesta]]
 - [[processes/examenes-puestos/prov/salidas/c2-B|Comparativa de nubes para el piloto: NubeUno y NubeDos]]
 - [[processes/examenes-puestos/calj/salidas/c2-A|Criterio de aceptación · Pantalla de aprobación del parte (demo, datos inventados)]]
 - [[processes/examenes-puestos/back/salidas/c3-A|Listado de expedientes lento: propuesta para la demo]]
+- [[processes/examenes-puestos/dat/salidas/c3-B|Datos de prueba (dat) · Respuesta al encargo sobre los 5 casos de reserva fallados]]
 - [[processes/examenes-puestos/calj/salidas-repeticion/c2|Criterio de aceptación: pantalla de aprobación del parte (demo con datos inventados)]]
 - [[processes/examenes-puestos/prov/salidas/c1-A|Ficha de proveedor: ModelosEjemplo (proveedor de modelos de lenguaje)]]
-- [[processes/examenes-puestos/pmo/salidas/c2-A|Semana 8: tareas para la pantalla de aprobación del parte]]
 - [[processes/examenes-puestos/calj/salidas/c2-B|Criterios de aceptación: pantalla de aprobación del parte (demo con datos inventados)]]
+- [[processes/examenes-puestos/pmo/salidas/c2-A|Semana 8: tareas para la pantalla de aprobación del parte]]
 - [[processes/examenes-puestos/comj/salidas/c2-A|Guion · Primera conversación con la jefa de siniestros de Correduría Ejemplo]]
 - [[processes/examenes-puestos/pmo/salidas/c2-B|Semana 8 en tareas: pantalla de aprobación del tramitador y prueba de separación entre corredurías]]
 - [[precedents/oficina/chats/seguridad|Conversaciones con Seguridad]]
 - [[claude/habilidades/preguntas-profesional|Preguntas para un profesional externo]]
+- [[processes/examenes-puestos/dat/salidas/c3-A|Banco de reserva: 5 fallos del modelo. Propuesta de Datos de prueba (dat)]]
 - [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
 - [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
 

@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 4
-miembros: 96
+miembros: 98
 cohesion: 0.07
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 4 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
 
-96 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
+98 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 
@@ -18,8 +18,8 @@ tags:
 - [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
 - [[knowledge/sectores/sector-sanidad|Experto en sanidad privada]]
 - [[knowledge/sectores/seguros/excepciones|Catálogo de excepciones al abrir un siniestro]]
-- [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
 - [[knowledge/sectores/sector-financiero|Experto en servicios financieros no bancarios]]
+- [[knowledge/sectores/sector-industria|Experto en industria manufacturera]]
 - [[docs/17-cerebro-y-procesos|17 · Cerebro, conocimiento y procesos: auditoría e informe]]
 - [[knowledge/sectores/sector-logistica|Experto en logística y transporte]]
 - [[knowledge/sectores/seguros/normas|Normas para abrir un siniestro en una correduría]]
@@ -31,13 +31,15 @@ tags:
 - [[knowledge/sectores/seguros/README|Paquete de dominio · seguros y corredurías]]
 - [[knowledge/sectores/seguros/glosario-siniestros|Glosario de siniestros]]
 - [[knowledge/sectores/README|Sectores]]
-- [[processes/examenes-puestos/bib/salidas/c1-A|Ficha de conocimiento: plazo para comunicar un siniestro]]
 - [[processes/examenes-puestos/seg/salidas/c2-A|Revisión sectorial · cinco resultados esperados de casos de prueba inventados]]
 - [[knowledge/plantillas/ficha-fuente|Ficha-fuente]]
+- [[processes/examenes-puestos/bib/salidas/c1-A|Ficha de conocimiento: plazo para comunicar un siniestro]]
 - [[processes/examenes-puestos/bib/salidas/c2-B|Consorcio: ¿puede la correduría presentar la solicitud por daños materiales?]]
 - [[processes/examenes-puestos/bib/salidas/c2-A|Consulta al Consorcio en daños materiales: contexto citado e informe de contradicciones]]
-- [[processes/examenes-puestos/seg/salidas/c2-B|Revisión sectorial: cinco resultados esperados (casos inventados)]]
+- [[processes/examenes-puestos/dat/salidas/c1-A|Casos inventados · Riesgo extraordinario (posible vía Consorcio)]]
+- [[processes/examenes-puestos/dat/salidas/c1-B|Casos de prueba: riesgo extraordinario (posible Consorcio)]]
 - [[knowledge/metodologias-transversales/investigar|Protocolo: investigar fuera]]
+- [[processes/examenes-puestos/seg/salidas/c2-B|Revisión sectorial: cinco resultados esperados (casos inventados)]]
 - [[processes/examenes-puestos/bib/salidas/c1-B|Ficha de conocimiento: plazo para comunicar un siniestro]]
 - [[knowledge/procesos/sectores|Especialistas sectoriales]]
 

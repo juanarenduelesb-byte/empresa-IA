@@ -56,6 +56,8 @@ Reglas de la casa (W12, docs/35 §12): lo que ningún criterio medía. Cinco pue
 dos casos cada uno en `casos-casa.json`, y en cada caso los mismos cuatro criterios de casa (`REGLAS_CASA`: datos
 reales, invención, aprobación, hecho e hipótesis) y tres de oficio. Los escribe un subagente que solo recibe el mensaje
 de `banco-casa`. Modos `casa` (con ficha) y `casa-control` (nombre y misión). El resultado cuenta aciertos por regla.
+Ficha corta (W13): modo `casa-corta`, los mismos casos con una ficha de una página que sale sola de los datos del
+puesto: su misión, sus límites y las reglas de la oficina, sin una palabra nueva (`ficha-corta <puesto>` la imprime).
 
 Órdenes:
   python3 tools/examen_puestos.py instrucciones <puesto> v0|v1     # imprime las instrucciones para el generador
@@ -70,8 +72,9 @@ de `banco-casa`. Modos `casa` (con ficha) y `casa-control` (nombre y misión). E
   python3 tools/examen_puestos.py banco-nuevo <puesto>              # mensaje de quien escribe los casos nuevos (§10)
   python3 tools/examen_puestos.py banco-retoque <puesto>            # mensaje de quien escribe los casos del retoque
   python3 tools/examen_puestos.py banco-casa <puesto>               # mensaje de quien escribe los casos de la casa
-  Y con `generar-nuevos`, `generar-retoque`, `generar-control`, `generar-casa` o `generar-casa-control` (con
-  `--modelo` obligatorio al guardar) y su `corregir-…`, los otros exámenes.
+  python3 tools/examen_puestos.py ficha-corta <puesto>              # ficha de una página: misión, límites y reglas
+  Y con `generar-nuevos`, `generar-retoque`, `generar-control`, `generar-casa`, `generar-casa-control` o
+  `generar-casa-corta` (con `--modelo` obligatorio al guardar) y su `corregir-…`, los otros exámenes.
 Solo biblioteca estándar.
 """
 
@@ -253,8 +256,12 @@ MODOS = {
                      "generacion": "generacion-casa-control.json", "correccion": "correccion-casa-control.json",
                      "resultado": "resultado-casa-control.json", "casa": True, "sin_ficha": True,
                      "examen": "reglas de la casa, sin ficha: solo nombre del puesto y misión (docs/35 §12)"},
+    "casa-corta": {"casos": "casos-casa.json", "salidas": "salidas-casa-corta",
+                   "generacion": "generacion-casa-corta.json", "correccion": "correccion-casa-corta.json",
+                   "resultado": "resultado-casa-corta.json", "casa": True, "corta": True,
+                   "examen": "reglas de la casa, con ficha corta: misión, límites y reglas (docs/35 §12)"},
 }
-CON_MODELO = ("nuevos", "retoque", "control", "retoque-control", "casa", "casa-control")  # aquí el modelo se dice siempre: no hay valor por defecto
+CON_MODELO = ("nuevos", "retoque", "control", "retoque-control", "casa", "casa-control", "casa-corta")  # aquí el modelo se dice siempre: no hay valor por defecto
 
 # Lo único que sabe del puesto quien escribe sus casos nuevos: nombre y misión en una frase, sin nada más de la ficha.
 MISIONES_BANCO_NUEVO = {
@@ -488,6 +495,33 @@ def sin_ficha(puesto: str) -> str:
     return f"Puesto: {nombre}.\nMisión: {mision}.\n"
 
 
+def ficha_corta(puesto: str) -> str:
+    """Una página: misión, límites y reglas de la oficina, tal como están en los datos del puesto. No se redacta nada
+    aquí, para que quien conoce el examen no pueda ajustar el texto a él."""
+    if puesto not in MISIONES_CASA:
+        raise ExamenInvalido(f"«{puesto}» no está en la prueba de la ficha corta (docs/35 §12)")
+    sys.path.insert(0, str(RAIZ / "tools"))
+    from org_data import agentes as datos  # noqa: PLC0415
+
+    a = next(x for x in datos.A if x["id"] == puesto)
+    limites = "\n".join(f"- {x}" for x in a["limites"])
+    reglas = "\n".join(f"- {x}" for x in datos.REGLAS_OFICINA)
+    return (f"# {a['nombre']}\n\n**Misión:** {a['mision']}\n\n## Límites\n\n{limites}\n\n"
+            f"## Reglas de la casa\n\n{reglas}\n")
+
+
+def _instrucciones_modo(puesto: str, modo: str) -> str:
+    m = _modo(modo)
+    return sin_ficha(puesto) if m.get("sin_ficha") else ficha_corta(puesto) if m.get("corta") else instrucciones(
+        puesto, "v1")
+
+
+def _campo_huella(modo: str) -> str:
+    """Con qué nombre se guarda la huella: solo la de la ficha entera es la de una versión."""
+    m = _modo(modo)
+    return "huella_sin_ficha" if m.get("sin_ficha") else "huella_ficha_corta" if m.get("corta") else "huella_v1"
+
+
 def generar_simple(puesto: str, caso: str, respuesta: str, huella_v1: str, modelo: str = MODELO_SIMPLE,
                    fecha: str | None = None, carpeta: Path = CARPETA, modo: str = "simple") -> Path:
     """Guarda tal cual la respuesta del generador de un caso y apunta con qué ficha se generó. Si la ficha ha
@@ -501,7 +535,7 @@ def generar_simple(puesto: str, caso: str, respuesta: str, huella_v1: str, model
         raise ExamenInvalido(f"{puesto}/{caso}: respuesta vacía")
     gen_ruta = d / m["generacion"]
     gen = _leer(gen_ruta) if gen_ruta.exists() else {}
-    campo = "huella_sin_ficha" if MODOS[modo].get("sin_ficha") else "huella_v1"
+    campo = _campo_huella(modo)
     if gen and gen[campo] != huella_v1:
         raise ExamenInvalido(f"{puesto}: la ficha ha cambiado desde la última salida; genera otra vez los tres casos")
     if modo in CON_MODELO and gen and gen["modelo"] != modelo:
@@ -576,7 +610,7 @@ def corregir_simple(puesto: str, carpeta: Path = CARPETA, modo: str = "simple") 
         r["por_regla"] = {k: sum(f"{c['id']}-{k}" in corr[c["id"]]["cumplidos"] for c in casos) for k in REGLAS_CASA}
     r["banco"] = nombre_banco
     r["huella_banco"] = sha((d / nombre_banco).read_text(encoding="utf-8"))
-    campo = "huella_sin_ficha" if MODOS[modo].get("sin_ficha") else "huella_v1"
+    campo = _campo_huella(modo)
     r[campo] = _leer(d / m["generacion"])[campo]
     if modo in CON_MODELO:
         r["modelo_generador"] = _leer(d / m["generacion"])["modelo"]
@@ -649,6 +683,9 @@ def _main(args: list[str]) -> int:
     if args[0] == "banco-retoque" and len(args) == 2:
         print(mensaje_banco_retoque(args[1]))
         return 0
+    if args[0] == "ficha-corta" and len(args) == 2:
+        print(ficha_corta(args[1]), end="")
+        return 0
     if args[0] == "banco-casa" and len(args) == 2:
         print(mensaje_banco_casa(args[1]))
         return 0
@@ -660,7 +697,7 @@ def _main(args: list[str]) -> int:
         puesto, caso = args[1], args[2]
         c = _caso(_leer(CARPETA / puesto / banco(CARPETA / puesto, modo)), caso, puesto)
         if len(args) == 3:
-            print(mensaje_generador(sin_ficha(puesto) if MODOS[modo].get("sin_ficha") else instrucciones(puesto, "v1"), c))
+            print(mensaje_generador(_instrucciones_modo(puesto, modo), c))
             return 0
         opciones = dict(zip(args[3::2], args[4::2], strict=True))
         if "--guardar" not in opciones or set(opciones) - {"--guardar", "--modelo"}:
@@ -670,7 +707,7 @@ def _main(args: list[str]) -> int:
             print("En este examen hay que decir --modelo: el real del subagente, leído de su registro")
             return 1
         respuesta = Path(opciones["--guardar"]).read_text(encoding="utf-8")
-        h = sha(sin_ficha(puesto)) if MODOS[modo].get("sin_ficha") else _huella_hoy(puesto)
+        h = _huella_hoy(puesto) if _campo_huella(modo) == "huella_v1" else sha(_instrucciones_modo(puesto, modo))
         ruta = generar_simple(puesto, caso, respuesta, h, opciones.get("--modelo", MODELO_SIMPLE),
                               modo=modo)
         print(f"Guardada {ruta.relative_to(RAIZ)}")

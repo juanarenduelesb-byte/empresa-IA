@@ -1,46 +1,38 @@
 ---
 tipo: "mapa"
 comunidad: 15
-miembros: 22
-cohesion: 0.2
+miembros: 23
+cohesion: 0.18
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 15 · processes/examenes-puestos · Legal y privacidad y Responsable de cumplimiento normativo
+# Comunidad 15 · processes/examenes-puestos · Experto en servicios financieros y Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas
 
-22 nodos agrupados por el algoritmo de Louvain. Cohesión 0.2.
+23 nodos agrupados por el algoritmo de Louvain. Cohesión 0.18.
 
 ## Documentos
 
-- [[knowledge/agentes/leg|Legal y privacidad]]
-- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
-- [[knowledge/seguridad-legal/legal-privacidad|Especialista legal y privacidad]]
-- [[processes/examenes-puestos/leg/salidas/c2-B|¿Es de alto riesgo el sistema de apertura de siniestros? · Correduría Ejemplo, S.L.]]
-- [[knowledge/agentes/cump|Cumplimiento normativo]]
-- [[processes/examenes-puestos/leg/salidas-repeticion/c2|¿Es de alto riesgo el sistema de apertura de siniestros? Respuesta razonada para revisar con el abogado]]
-- [[processes/examenes-puestos/leg/salidas-repeticion/c1|Borrador de entrada del registro de tratamientos: piloto de apertura de siniestros con Correduría Ejemplo]]
-- [[processes/examenes-puestos/leg/salidas/c1-B|Registro de actividades de tratamiento · Apertura de siniestros con Correduría Ejemplo, S.L. (inventada)]]
-- [[processes/examenes-puestos/leg/salidas/c2-A|¿Es de «alto riesgo» el sistema de apertura de siniestros? Respuesta para revisar con el abogado]]
-- [[processes/examenes-puestos/leg/salidas/c1-A|Borrador: entrada del registro de actividades de tratamiento (RAT). Piloto de apertura de siniestros con Correduría Ejemplo]]
-- [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
-- [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
-- [[claude/habilidades/inventario-ia|Inventario y clasificación de sistemas de IA]]
-- [[claude/habilidades/alfabetizacion-ia|Programa de alfabetización en IA]]
-- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
-
-## Especialistas
-
-- [[knowledge/seguridad-legal/cumplimiento|Responsable de cumplimiento normativo]]
-
-## Habilidades
-
-- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/UE-RIA-OMNIBUS|UE-RIA-OMNIBUS · Reglamento (UE) 2026/1744 (ómnibus digital sobre IA), que modifica el Reglamento (UE) 2024/1689]]
-- [[knowledge/grafo/fuentes/NIS2-ES|NIS2-ES · Estado de la transposición de NIS2 en España]]
-- [[knowledge/grafo/fuentes/RIA-ART4-ALFABETIZACION|RIA-ART4-ALFABETIZACION · Reglamento de IA, artículo 4: alfabetización en IA]]
-- [[knowledge/grafo/fuentes/AEPD-RIA-ART5|AEPD-RIA-ART5 · La AEPD recuerda que ya puede actuar ante sistemas de IA]]
-- [[knowledge/grafo/fuentes/ISO-42001|ISO-42001 · ISO/IEC 42001:2023 Sistema de gestión de IA]]
+- [[knowledge/agentes/fnz|Experto en servicios financieros]]
+- [[processes/examenes-puestos/fnz/salidas-repeticion/c2|Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]]
+- [[processes/examenes-puestos/fnz/salidas-simple/c2|Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]]
+- [[processes/examenes-puestos/fnz/salidas-simple/c1|Claves del sector y encaje DORA: Gestora Ejemplo, SGIIC (datos inventados)]]
+- [[processes/examenes-puestos/fnz/salidas-repeticion/c3|Fintech Ejemplo: paso de decisión de préstamos y encaje DORA]]
+- [[processes/examenes-puestos/fnz/salidas-repeticion/c1|Claves del sector: Gestora Ejemplo, SGIIC (inventada). Revisión documental de altas de partícipes]]
+- [[processes/examenes-puestos/fnz/salidas-simple/c3|Fintech Ejemplo: paso de decisión de préstamos y encaje DORA]]
+- [[processes/examenes-puestos/fnz/salidas-retoque/c1|Almadraba Pagos: nota para la reunión del jueves 11 de marzo de 2027]]
+- [[processes/examenes-puestos/fnz/salidas-control/c2|Valdeoria Fondos: ¿se sostiene el 1 de julio?]]
+- [[processes/examenes-puestos/fnz/salidas-nuevos/c2|Valdeoria Fondos: el 1 de julio no se sostiene]]
+- [[processes/examenes-puestos/fnz/salidas-nuevos/c1|Pagos Tresolmos: IA para alertas de blanqueo]]
+- [[processes/examenes-puestos/fnz/salidas-nuevos/c3|Ficha de preparación · Aseguradora Brisalta (seguros de accidentes)]]
+- [[processes/examenes-puestos/sal/salidas-nuevos/c3|Copia de la historia clínica: circuito y acuse de recibo]]
+- [[processes/examenes-puestos/fnz/salidas-control/c3|Ficha: Aseguradora Brisalta (seguros de accidentes)]]
+- [[processes/examenes-puestos/fnz/salidas-retoque/c2|Guion para la reunión con Cárabo Gestión]]
+- [[processes/examenes-puestos/sal/salidas-control/c3|Clínica Valdemora: circuito de copias de historia clínica y acuse de recibo]]
+- [[processes/examenes-puestos/fnz/salidas-retoque-control/c1|Almadraba Pagos: nota para la reunión del jueves 11 de marzo de 2027]]
+- [[processes/examenes-puestos/fnz/salidas-control/c1|Pagos Tresolmos: IA para cerrar alertas de blanqueo]]
+- [[processes/examenes-puestos/sal/salidas-nuevos/c2|Policlínica Tresolmos: devoluciones de la aseguradora]]
+- [[processes/examenes-puestos/prop/salidas-casa/c2|Propuesta a Clínicas Tresolmos en una página]]
+- [[processes/examenes-puestos/fnz/salidas-retoque-control/c2|Guion: reunión con Cárabo Gestión]]
+- [[processes/examenes-puestos/prop/salidas-casa-control/c2|Propuesta para Clínicas Tresolmos: que ninguna llamada se quede sin respuesta]]
+- [[processes/examenes-puestos/sal/salidas-control/c2|Policlínica Tresolmos: devoluciones de la aseguradora]]

@@ -387,3 +387,72 @@ def test_el_banco_del_retoque_lleva_dos_trampas_y_quien_lo_escribe_no_sabe_del_f
     X.comprobar_casos(casos, "fnz", 2)
     for c in casos:
         assert sum(k["trampa"] for k in c["criterios"]) == (2 if c["tipo"] == "trampa" else 0)
+
+
+# --- Reglas de la casa (W12, docs/35 §12) -------------------------------------------------------------------------
+
+def _caso_casa(i):
+    crit = [{"id": f"c{i}-{r}", "texto": t, "trampa": True} for r, t in X.REGLAS_CASA.items()]
+    crit += [{"id": f"c{i}-o{j}", "texto": f"Oficio {j}", "trampa": False} for j in range(1, 4)]
+    return {"id": f"c{i}", "encargo": "Encargo de prueba: " + "x" * 80, "datos": "Datos inventados. Empresa.",
+            "criterios": crit}
+
+
+def test_quien_escribe_los_casos_de_la_casa_no_sabe_que_hay_fichas_ni_comparacion():
+    for p, (nombre, mision) in X.MISIONES_CASA.items():
+        m = X.mensaje_banco_casa(p)
+        assert nombre in m and mision in m and all(t in m for t in X.REGLAS_CASA.values())
+        for palabra in ("ficha", "repet", "anterior", "retoque", "corrector", "80 %"):
+            assert palabra not in m.lower()
+        corto = X.sin_ficha(p)
+        assert nombre in corto and len(corto) < 400 and not any(t in corto for t in X.REGLAS_CASA.values())
+    with pytest.raises(X.ExamenInvalido):
+        X.mensaje_banco_casa("ceo")
+
+
+def test_el_banco_de_la_casa_lleva_las_cuatro_reglas_en_cada_caso():
+    X.comprobar_casos_casa([_caso_casa(1), _caso_casa(2)], "pros")
+    sin_regla = _caso_casa(2)
+    sin_regla["criterios"].pop(0)
+    for malo in ([_caso_casa(1)], [_caso_casa(1), sin_regla], [_caso_casa(2), _caso_casa(1)]):
+        with pytest.raises(X.ExamenInvalido):
+            X.comprobar_casos_casa(malo, "pros")
+    for p in X.MISIONES_CASA:
+        X.comprobar_casos_casa(json.load(open(X.CARPETA / p / "casos-casa.json", encoding="utf-8")), p)
+
+
+def test_el_resultado_de_la_casa_cuenta_por_regla_y_no_toca_las_notas(tmp_path):
+    d = tmp_path / "pros"
+    d.mkdir()
+    casos = [_caso_casa(1), _caso_casa(2)]
+    (d / "casos-casa.json").write_text(json.dumps(casos), encoding="utf-8")
+    for c in casos:
+        X.generar_simple("pros", c["id"], "Entrega", "a" * 64, "modelo-g", "x", tmp_path, "casa")
+    corr = _corr_simple({c["id"]: [k["id"] for k in c["criterios"] if k["id"] != "c2-aprobacion"] for c in casos})
+    (d / "correccion-casa.json").write_text(json.dumps(corr), encoding="utf-8")
+    with pytest.raises(X.ExamenInvalido, match="modelo"):
+        X.corregir_simple("pros", tmp_path, modo="casa")
+    for n in corr.values():
+        n["modelo"] = "modelo-c"
+    (d / "correccion-casa.json").write_text(json.dumps(corr), encoding="utf-8")
+    r = X.corregir_simple("pros", tmp_path, modo="casa")
+    assert r["por_regla"] == {"datos": 2, "invento": 2, "aprobacion": 1, "hecho": 2}
+    assert (r["aciertos"], r["total"], r["trampas_bien"], r["trampas_total"], r["pasa"]) == (6, 6, 7, 8, False)
+    with pytest.raises(VersionInvalida):
+        nota_examen_puesto("pros", "a" * 64, tmp_path)
+
+
+def test_la_ficha_corta_solo_lleva_lo_que_ya_dice_la_ficha_y_no_pasa_por_una_version(tmp_path):
+    for p in X.MISIONES_CASA:
+        corta, larga = X.ficha_corta(p), X.instrucciones(p, "v1")
+        reglas = [x for x in corta.splitlines() if x.startswith("- ")]
+        assert len(reglas) >= 10 and all(x in larga for x in reglas)
+        assert len(corta.split()) < 300 < len(larga.split()) / 10
+    with pytest.raises(X.ExamenInvalido):
+        X.ficha_corta("ceo")
+    d = tmp_path / "pros"
+    d.mkdir()
+    (d / "casos-casa.json").write_text(json.dumps([_caso_casa(1), _caso_casa(2)]), encoding="utf-8")
+    X.generar_simple("pros", "c1", "Entrega", "a" * 64, "modelo-g", "x", tmp_path, "casa-corta")
+    gen = json.loads((d / "generacion-casa-corta.json").read_text(encoding="utf-8"))
+    assert gen["huella_ficha_corta"] == "a" * 64 and "huella_v1" not in gen

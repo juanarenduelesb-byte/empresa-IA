@@ -584,3 +584,10 @@ PUT /api/sala/mesas/{mesa_id};sala;gestion
 POST /api/sala/menus;sala;gestion
 PUT /api/sala/menus/{menu_id};sala;gestion
 PUT /api/sala/ajustes;sala;direccion
+GET /api/recepcionista;recepcionista;gestion
+POST /api/recepcionista/conversaciones;recepcionista;gestion
+GET /api/recepcionista/conversaciones/{conversacion_id};recepcionista;gestion
+POST /api/recepcionista/conversaciones/{conversacion_id}/mensajes;recepcionista;gestion
+POST /api/recepcionista/recados/{recado_id}/atender;recepcionista;gestion
+GET /api/recepcionista/ajustes;recepcionista;direccion
+PUT /api/recepcionista/ajustes;recepcionista;direccion

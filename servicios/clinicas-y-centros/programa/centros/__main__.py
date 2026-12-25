@@ -1,4 +1,4 @@
-"""Arranque del programa: `python -m centros [--demo] [--red] [--puerto N] [--base archivo]`.
+"""Arranque del programa: `python -m centros [--demo] [--red] [--puerto N] [--base archivo] [--complemento C]`.
 
 Por defecto escucha solo en este ordenador (127.0.0.1). Con `--red` escucha en la red local para que las
 tablets y móviles del centro entren por la wifi; entonces sirve HTTPS con el certificado de la autoridad propia
@@ -14,7 +14,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import certificados, cifrado, copias, db, demo, perfiles
+from . import certificados, cifrado, copias, db, demo, perfiles, recepcionista, recepcionista_demo
 from .app import crear_app, programar_avisos, programar_copias
 
 PUERTO = 8765
@@ -48,7 +48,24 @@ def argumentos(args: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--sin-https", action="store_true", help="con --red, sin HTTPS (solo para probar)")
     p.add_argument("--puerto", type=int, default=PUERTO)
     p.add_argument("--base", type=Path, default=Path("centro.sqlite"), help="archivo de la base (sin --demo)")
+    p.add_argument("--complemento", choices=["recepcionista"],
+                   help="pone un complemento en este centro (se queda puesto; hace falta que esté dado de alta)")
     return p.parse_args(args)
+
+
+def poner_complemento(conn, cual: str | None, es_demo: bool = False) -> None:
+    """El recepcionista (C1) va aparte del sector: lo pone quien instala. Antes del alta no se sabe con qué sector."""
+    if cual is None:
+        return
+    fila = conn.execute("SELECT sector FROM centro").fetchone()
+    if not fila:
+        print("El complemento se pone con el centro ya dado de alta: da el alta y vuelve a arrancar igual.")
+        return
+    modulos = perfiles.cargar(fila["sector"]).modulos
+    recepcionista.poner(conn, modulos)
+    if es_demo:
+        recepcionista_demo.crear(conn, modulos)
+    print("Complemento puesto: Recepcionista (por escrito, sin canal conectado).")
 
 
 def main(args: list[str] | None = None) -> int:
@@ -80,6 +97,7 @@ def main(args: list[str] | None = None) -> int:
             print(f"  {cifrado.texto_de(clave)}")
         print(f"Base del centro: {a.base.resolve()}")
         print(f"Fotos y documentos de las fichas: {archivos.resolve()}")
+    poner_complemento(conn, a.complemento, a.demo)
     host = host_para(a.red)
     https = a.red and not a.sin_https
     tls = {}

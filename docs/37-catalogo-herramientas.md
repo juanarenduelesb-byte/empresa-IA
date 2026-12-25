@@ -25,7 +25,7 @@ Estados: ✔ hecho con prueba · ◐ a medias (casi siempre por algo de fuera: V
 | Empresas y autónomos | Gestión | Autónomos y pymes: facturas, gastos e impuestos (303, 130, 111) | 7 de 15 (+5 a medias) | 650 € |
 | Empresas y autónomos | Facturas | Facturas de proveedor leídas con IA | 0 de 4 | 450 € |
 | Empresas y autónomos | Presupuestos | Presupuestos con IA a partir de la descripción | 13 de 16 (+2 a medias) | 350 € |
-| Complementos con IA | Recepcionista | Contesta el teléfono 24 horas con voz y da citas | 0 de 5 | 690 € |
+| Complementos con IA | Recepcionista | Contesta por escrito y con reglas: da, cambia y anula citas, dice cómo va el coche y deja recados; falta la voz y conectar un canal | 0 de 5 (+5 a medias) | 690 € |
 | Complementos con IA | Lectura IA | Complemento de Gestión: rellena gastos desde el PDF | 0 de 4 | 190 € |
 | Hostelería | Carta y alérgenos | Bares y restaurantes: alérgenos por receta, carta con versiones y alergias de una mesa | 5 de 5 | — |
 | Hostelería | Escandallo, compras y almacén | Bares y restaurantes: coste y margen de cada plato, qué pedir a cada proveedor, recepción con temperatura, lote y caducidad, recuento, mermas y ventas del TPV | 6 de 6 | — |
@@ -286,11 +286,11 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 
 **Recepcionista** · competidor: 690 €
 
-- ✘ Contesta con voz natural en español a cualquier hora (y dice que es una IA)
-- ✘ Da, cambia y anula citas en la agenda, y recibe reservas online 24 horas
-- ✘ En talleres, dice a cada cliente cómo va su coche
-- ✘ Toma recados y pasa la llamada a una persona cuando hace falta
-- ✘ Complemento de cualquier programa de centros, de Taller o de Reformas
+- ◐ Contesta con voz natural en español a cualquier hora (y dice que es una IA)
+- ◐ Da, cambia y anula citas en la agenda, y recibe reservas online 24 horas
+- ◐ En talleres, dice a cada cliente cómo va su coche
+- ◐ Toma recados y pasa la llamada a una persona cuando hace falta
+- ◐ Complemento de cualquier programa de centros, de Taller o de Reformas
 
 **Lectura IA** · competidor: 190 €
 

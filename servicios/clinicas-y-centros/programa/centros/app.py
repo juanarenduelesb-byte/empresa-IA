@@ -86,11 +86,13 @@ from . import (
     qr,
     recambios_taller,
     recepcion,
+    recepcionista,
     revisiones,
     rutas_coches,
     rutas_gestion,
     rutas_hosteleria,
     rutas_presupuestos,
+    rutas_recepcionista,
     sepa_esquema,
     sesiones,
     siniestro_taller,
@@ -172,6 +174,9 @@ class Estado:
             fila = self.conn.execute("SELECT sector FROM centro").fetchone()
             if fila:
                 self._perfil = perfiles.cargar(fila["sector"])
+                if recepcionista.puesto(self.conn):  # complemento (C1): se suma al sector que sea
+                    self._perfil = self._perfil.model_copy(
+                        update={"modulos": [*self._perfil.modulos, "recepcionista"]})
         return self._perfil
 
 
@@ -2476,6 +2481,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             # Gestión (GT3, GEP1): lo que toca facturar, cobrar y pagar. El colaborador no lo recibe.
             "gestion": gestion_cuentas.hoy(conn, d)
             if perfil and "gestion" in perfil.modulos and s.rol in ROLES_GESTION else None,
+            # Recepcionista (C1): los recados que esperan a una persona.
+            "recepcionista": recepcionista.hoy(conn)
+            if perfil and "recepcionista" in perfil.modulos and s.rol in ROLES_GESTION else None,
         }
         if perfil and "coches" in perfil.modulos:
             # Una visita para ver un coche no se cobra: aquí lo que se cobra es el coche, y va en `coches`.
@@ -6568,6 +6576,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.get("/socios", include_in_schema=False)
     def pagina_socios():
         return FileResponse(CARPETA_WEB / "socios.html")
+
+    # --- Recepcionista por escrito (C1, complemento), en `rutas_recepcionista.py` ---
+    rutas_recepcionista.registrar(app, Ses=Ses, Conn=Conn, modulo=modulo, gestion=gestion, direccion=direccion,
+                                  momento=lambda: datetime.fromisoformat(_ahora()))
 
     # --- Concesionario (K1 a K5, D-051): stock, mesa de compra, venta y lotes, en `rutas_coches.py` ---
     rutas_coches.registrar(app, Ses=Ses, Conn=Conn, modulo=modulo, gestion=gestion, direccion=direccion,

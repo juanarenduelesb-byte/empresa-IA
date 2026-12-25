@@ -345,6 +345,7 @@ async function cargaCatalogo() {
   for (const v of ["sala", "carta", "cocina", "almacen", "turnos"]) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = !tieneModulo("carta");
   for (const v of ["agenda", "clientes", "caja"]) if (tieneModulo("carta")) document.querySelector(`#pestanas button[data-vista="${v}"]`).hidden = true;
   if (!tieneModulo("carta")) document.querySelector('#pestanas button[data-vista="agenda"]').hidden = false;
+  document.querySelector('#pestanas button[data-vista="recepcionista"]').hidden = !tieneModulo("recepcionista") || !esGestion();  // complemento (C1)
   preparaBuscador();
   const buscador = document.querySelector(".buscador");
   if (buscador) buscador.hidden = sinClientesNiCaja() || tieneModulo("carta");
@@ -403,9 +404,10 @@ function muestra(vista) {
   if (vista === "caja" && esComercial()) vista = "hoy";  // concesionario (K7, F1)
   if (tieneModulo("carta") && !["hoy", "sala", "carta", "cocina", "almacen", "turnos", "gestion"].includes(vista)) vista = "hoy";  // hostelería
   if (["sala", "carta", "cocina", "almacen", "turnos"].includes(vista) && !tieneModulo("carta")) vista = "hoy";
+  if (vista === "recepcionista" && (!tieneModulo("recepcionista") || !esGestion())) vista = "hoy";  // complemento (C1)
   estado.vista = vista;
   for (const b of document.querySelectorAll("#pestanas button")) b.classList.toggle("activa", b.dataset.vista === vista);
-  const f = { hoy: pintaHoy, clases: pintaClases, taller: pintaTaller, obras: pintaObras, coches: pintaCoches, reservas: pintaReservas, limpiezas: pintaLimpiezas, presupuestos: pintaPresupuestos, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, carta: pintaCarta, cocina: pintaCocina, almacen: pintaAlmacen, turnos: pintaTurnos, sala: pintaSala, gestion: pintaGestion }[vista];
+  const f = { hoy: pintaHoy, clases: pintaClases, taller: pintaTaller, obras: pintaObras, coches: pintaCoches, reservas: pintaReservas, limpiezas: pintaLimpiezas, presupuestos: pintaPresupuestos, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, carta: pintaCarta, cocina: pintaCocina, almacen: pintaAlmacen, turnos: pintaTurnos, sala: pintaSala, recepcionista: pintaRecepcionista, gestion: pintaGestion }[vista];
   const espera = setTimeout(() => { if (estado.vista === vista) pinta(pantallaCargando()); }, 250);
   Promise.resolve().then(f).catch((e) => {
     if (estado.token && estado.vista === vista) pinta(pantallaError(e, () => muestra(vista)));
@@ -7072,6 +7074,9 @@ async function pintaHoy() {
     avisos.unshift(h("div", { class: "aviso-hoy" }, h("span", { class: "punto azul" }), h("div", {}, h("strong", {}, `${plural(n, "aviso para mandar", "avisos para mandar")}`), h("span", { class: "tenue" }, mayus(tipos)),
       h("button", { type: "button", class: "enlace", onclick: () => { estado.pestanaGestion = "avisos"; muestra("gestion"); } }, "Mandar por WhatsApp o correo"))));
   }
+  if (r.recepcionista && r.recepcionista.recados) avisos.unshift(h("div", { class: "aviso-hoy" }, h("span", { class: `punto ${r.recepcionista.urgentes ? "rojo" : "azul"}` }), h("div", {},
+    h("strong", {}, `${plural(r.recepcionista.recados, "recado", "recados")} del recepcionista`), h("span", { class: "tenue" }, r.recepcionista.urgentes ? `${plural(r.recepcionista.urgentes, "es urgente", "son urgentes")}` : "Esperan a una persona"),
+    h("button", { type: "button", class: "enlace", onclick: vaARecepcionista("recados") }, "Verlos"))));  // C1
   if (r.taller) return pintaHoyTaller(r, filas, avisos, kpi);
   if (r.reformas) return pintaHoyObras(r, filas, avisos, kpi);
   if (r.alojamiento) return pintaHoyAlojamiento(r, filas, avisos, kpi);

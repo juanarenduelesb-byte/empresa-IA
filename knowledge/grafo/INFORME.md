@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 
 ## Resumen
 
-- 7302 nodos: seccion 6362, documento 524, fuente 162, habilidad 65, decision 64, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11772 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 444 AMBIGUAS (para revisar).
+- 7306 nodos: seccion 6365, documento 525, fuente 162, habilidad 65, decision 64, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 11778 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 447 AMBIGUAS (para revisar).
 - 13 comunidades de temas.
 
 ## Nodos centrales
@@ -14,7 +14,7 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 Lo que más cosas conecta. Si cambia, cambia mucho.
 
 1. **Registro de fuentes** (`knowledge/fuentes/registro.md`) · 289 conexiones
-2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 283 conexiones
+2. **Trabajo nocturno de Claude** (`docs/21-trabajo-nocturno.md`) · 284 conexiones
 3. **Registro de decisiones** (`DECISIONS.md`) · 217 conexiones
 4. **Índice del conocimiento de Esclusa** (`knowledge/INDEX.md`) · 125 conexiones
 5. **Fase 1 del mandato de agentes · Informe de cierre** (`docs/34-fase1-informe.md`) · 103 conexiones
@@ -30,16 +30,16 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
-- **Registro de fuentes** · intermediación 0.083 · une la comunidad 0 con 1, 2, 3, 5, 6, 7
-- **Trabajo nocturno de Claude** · intermediación 0.069 · une la comunidad 2 con 0, 1, 3, 5, 6, 7
+- **Registro de fuentes** · intermediación 0.085 · une la comunidad 0 con 1, 2, 3, 5, 6, 7
+- **Trabajo nocturno de Claude** · intermediación 0.067 · une la comunidad 2 con 0, 1, 3, 5, 6, 7
 - **Registro de decisiones** · intermediación 0.042 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
 - **Habilidades de los agentes** · intermediación 0.026 · une la comunidad 6 con 1, 2, 3, 4, 5, 7
 - **L2 (puerta técnica)** · intermediación 0.011 · une la comunidad 11 con 0, 1, 2, 3, 5, 6
-- **Índice del conocimiento de Esclusa** · intermediación 0.008 · une la comunidad 1 con 0, 2, 3, 5, 6, 7
 - **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.008 · une la comunidad 7 con 0, 1, 2, 3, 6, 9
+- **Índice del conocimiento de Esclusa** · intermediación 0.008 · une la comunidad 1 con 0, 2, 3, 5, 6, 7
 - **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.008 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
-- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.007 · une la comunidad 10 con 0, 1, 2, 3, 5, 6
-- **Plataforma y operaciones** · intermediación 0.006 · une la comunidad 8 con 0, 1, 3, 4, 5, 6
+- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.008 · une la comunidad 10 con 0, 1, 2, 3, 5, 6
+- **Estudios** · intermediación 0.005 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
 
 ## Conexiones sorprendentes
 
@@ -68,7 +68,7 @@ Cohesión 0.13 · 121 nodos: Auditoría de agentes y habilidades frente a los pr
 
 ### 2 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-Cohesión 0.13 · 111 nodos: Trabajo nocturno de Claude; Programa de Clínicas y centros; Lista de terminado: Oficios; Plan de noches: los 17 programas del catálogo, familia a familia; Catálogo de herramientas de Esclusa; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Informe de la mañana · 07/12/2026 (y 103 más)
+Cohesión 0.13 · 112 nodos: Trabajo nocturno de Claude; Programa de Clínicas y centros; Lista de terminado: Oficios; Plan de noches: los 17 programas del catálogo, familia a familia; Catálogo de herramientas de Esclusa; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Informe de la mañana · 07/12/2026 (y 104 más)
 
 ### 3 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
 
@@ -80,7 +80,7 @@ Cohesión 0.07 · 91 nodos: Legal y privacidad; Arquitecto de procesos; Jefe com
 
 ### 5 · knowledge/agentes · Legal y privacidad y Experto en asesorías, gestorías y despachos
 
-Cohesión 0.08 · 86 nodos: Legal y privacidad; Experto en asesorías, gestorías y despachos; Responsable de cumplimiento normativo; Director financiero; Administración; P29 · Gestión de costes y capacidad; Especialista legal y privacidad; Experto en asesorías y despachos (y 78 más)
+Cohesión 0.08 · 86 nodos: Legal y privacidad; Experto en asesorías, gestorías y despachos; Responsable de cumplimiento normativo; Director financiero; Administración; P29 · Gestión de costes y capacidad; Especialista legal y privacidad; Propuestas (y 78 más)
 
 ### 6 · claude/habilidades · CEO digital y Habilidades de los agentes
 
@@ -108,7 +108,7 @@ Cohesión 0.38 · 16 nodos: Acta de protección de la IA y examen de 50 casos; L
 
 ### 12 · knowledge/plantillas · Plantillas de entregables al cliente (E1) y Propuesta de diagnóstico · [Cliente]
 
-Cohesión 0.56 · 12 nodos: Plantillas de entregables al cliente (E1); Propuesta de diagnóstico · [Cliente]; Rúbrica de calidad de entregables y listas de comprobación (C3); Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA); Informe de diagnóstico · [Cliente] · [Proceso]; G4 (puerta de cliente); Plan de piloto · [Cliente] · [Proceso]; Diseño del proceso nuevo (TO-BE) · [Cliente] · [Proceso] (y 4 más)
+Cohesión 0.58 · 12 nodos: Plantillas de entregables al cliente (E1); Propuesta de diagnóstico · [Cliente]; Rúbrica de calidad de entregables y listas de comprobación (C3); Propuesta de diagnóstico · Atalaya Correduría de Seguros (FICTICIA); Informe de diagnóstico · [Cliente] · [Proceso]; G4 (puerta de cliente); Plan de piloto · [Cliente] · [Proceso]; Diseño del proceso nuevo (TO-BE) · [Cliente] · [Proceso] (y 4 más)
 
 ## Huecos
 
@@ -116,7 +116,7 @@ Cohesión 0.56 · 12 nodos: Plantillas de entregables al cliente (E1); Propuesta
 - **Decisiones que no cita ninguna sección** (5): D-008, D-055, D-060, D-064, D-065
 - **Procesos sin especialista responsable** (0): ninguno
 - **Fuentes registradas que nadie cita** (0): ninguna
-- **Referencias rotas** (se citan pero no existen): D-044 ×32, P83 ×2, P84 ×2, P41 ×1, P42 ×1, P43 ×1, P87 ×1, P50 ×1
+- **Referencias rotas** (se citan pero no existen): D-044 ×35, P83 ×2, P84 ×2, P41 ×1, P42 ×1, P43 ×1, P87 ×1, P50 ×1
 - **Enlaces ambiguos** (un nombre de archivo con varios destinos): 20
   - `docs/34-fase1-informe.md` → `README.md`
   - `docs/34-fase1-informe.md` → `claude/habilidades/README.md`
@@ -134,9 +134,9 @@ Cohesión 0.56 · 12 nodos: Plantillas de entregables al cliente (E1); Propuesta
 _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 
 - **¿Por qué «Registro de fuentes» conecta la comunidad 0 con las comunidades 1, 2, 3, 5?**
-  _Intermediación alta (0.083): es un puente entre temas._
+  _Intermediación alta (0.085): es un puente entre temas._
 - **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 2 con las comunidades 0, 1, 3, 5?**
-  _Intermediación alta (0.069): es un puente entre temas._
+  _Intermediación alta (0.067): es un puente entre temas._
 - **¿Por qué «Registro de decisiones» conecta la comunidad 3 con las comunidades 0, 1, 2, 5?**
   _Intermediación alta (0.042): es un puente entre temas._
 - **¿Se aprueba D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo? Sigue en propuesta y la citan 27 secciones.**
@@ -151,7 +151,7 @@ _Preguntas que este grafo ayuda a responder o que conviene decidir:_
   _Tratan lo mismo (relación INFERIDA 0.85) pero no se citan._
 - **¿Siguen vigentes D-008, D-055, D-060, D-064? Ningún documento las cita.**
   _Decisiones que nadie menciona._
-- **¿Qué es D-044? Se menciona 32 veces pero no existe en el registro.**
+- **¿Qué es D-044? Se menciona 35 veces pero no existe en el registro.**
   _Referencia rota._
 - **¿Qué es P83? Se menciona 2 veces pero no existe en el registro.**
   _Referencia rota._

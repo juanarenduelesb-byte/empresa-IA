@@ -138,6 +138,7 @@ header nav button[data-vista="cocina"] { --icono: url('data:image/svg+xml;utf8,<
 header nav button[data-vista="sala"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M6.5 9v10M17.5 9v10M12 9v4M9 13h6"/></svg>'); }
 header nav button[data-vista="almacen"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg>'); }
 header nav button[data-vista="turnos"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'); }
+header nav button[data-vista="recepcionista"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5H4v11h4v4l5-4h7z"/><path d="M8 10.5h8"/></svg>'); }
 header nav button[data-vista="presupuestos"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"/></svg>'); }
 header nav button[data-vista="reservas"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg>'); }
 header nav button[data-vista="limpiezas"] { --icono: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>'); }
@@ -2231,4 +2232,46 @@ button.chip-turno:hover { border-color: var(--acento); }
   .filtros-agenda .chips { order: 1; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 3px; margin: -3px; }
   .filtros-agenda .chips::-webkit-scrollbar { display: none; }
   .filtros-agenda .chip { flex: 0 0 auto; }
+}
+
+/* Recepcionista por escrito (C1): recados, conversaciones y el simulador */
+.lista-recados { list-style: none; margin: 0; padding: 0; }
+.lista-recados > li { display: flex; gap: 14px; align-items: center; justify-content: space-between; padding: 14px 0; border-top: 1px solid var(--linea-suave); }
+.lista-recados > li:first-child { border-top: 0; }
+.lista-recados > li.recado { align-items: flex-start; }
+.lista-recados > li.urgente { box-shadow: inset 3px 0 0 var(--peligro); padding-left: 14px; }
+.recado-datos { min-width: 0; flex: 1; }
+.recado-titulo { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.recado-texto { margin: 6px 0; white-space: pre-line; overflow-wrap: anywhere; }
+.recado-datos .pequeno { margin: 0; }
+.recado-acciones { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; max-width: 440px; }
+.hecho-recepcionista > div:not(.recado-acciones) { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.hecho-recepcionista .enlace { padding: 0; min-height: 28px; }
+.ojo-nuevo { color: var(--aviso); }
+.fila-charla { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left; background: none; border: 0; border-radius: var(--radio-m); padding: 4px 8px; color: var(--tinta); }
+.fila-charla:hover { background: var(--fondo); }
+.fila-charla strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.probar-recepcionista { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+.zona-charla { display: flex; flex-direction: column; height: min(66vh, 640px); }
+.cabecera-charla { display: flex; flex-direction: column; padding-bottom: 12px; border-bottom: 1px solid var(--linea); }
+.charla { list-style: none; margin: 0; padding: 16px 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+.zona-charla .charla { flex: 1; min-height: 0; }
+.charla > li:first-child { margin-top: auto; }
+.burbuja { max-width: min(80%, 520px); padding: 10px 14px; border-radius: 18px; line-height: 1.45; overflow-wrap: anywhere; background: var(--fondo); align-self: flex-start; border-bottom-left-radius: 6px; }
+.burbuja.cliente { align-self: flex-end; background: var(--acento-claro); color: var(--acento-tinta); border-radius: 18px 18px 6px 18px; }
+.ofrecido { list-style: decimal; margin: 6px 0 0; padding-left: 20px; font-size: .92em; color: var(--suave); }
+.recado-acciones a.boton { border-radius: 99px; font-size: 1rem; padding: 8px 18px; min-height: 40px; }
+.opciones-charla { flex: 0 0 auto; padding-bottom: 12px; max-height: 132px; overflow-y: auto; }
+.opciones-charla .chip { min-height: 40px; color: var(--acento-tinta); border-color: var(--acento); }
+.escribe-charla { display: flex; gap: 8px; }
+.escribe-charla input { flex: 1; min-width: 0; }
+.empieza-charla { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.campos-recepcionista { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.servicios-recepcionista { display: grid; gap: 4px; }
+@media (max-width: 1000px) { .probar-recepcionista { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  .lista-recados > li { flex-wrap: wrap; }
+  .recado-datos { flex-basis: 100%; }
+  .recado-acciones { justify-content: flex-start; max-width: none; }
+  .hecho-recepcionista > div:not(.recado-acciones) { flex-basis: 100%; }
 }

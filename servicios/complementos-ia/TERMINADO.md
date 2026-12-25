@@ -8,11 +8,13 @@ Estados: ✘ no hecho · ◐ a medias · ✔ hecho, con pantalla y prueba.
 
 | # | Qué tiene que hacer | Estado |
 |---|---|---|
-| RC1 | Contesta con voz natural en español a cualquier hora (y dice que es una IA) | ✘ |
-| RC2 | Da, cambia y anula citas en la agenda, y recibe reservas online 24 horas | ✘ |
-| RC3 | En talleres, dice a cada cliente cómo va su coche | ✘ |
-| RC4 | Toma recados y pasa la llamada a una persona cuando hace falta | ✘ |
-| RC5 | Complemento de cualquier programa de centros, de Taller o de Reformas | ✘ |
+| RC1 | Contesta con voz natural en español a cualquier hora (y dice que es una IA) | ◐ |
+| RC2 | Da, cambia y anula citas en la agenda, y recibe reservas online 24 horas | ◐ |
+| RC3 | En talleres, dice a cada cliente cómo va su coche | ◐ |
+| RC4 | Toma recados y pasa la llamada a una persona cuando hace falta | ◐ |
+| RC5 | Complemento de cualquier programa de centros, de Taller o de Reformas | ◐ |
+
+**Por qué todo está en ◐ (25/12/2026, C1).** El asistente está hecho por escrito, con reglas y sin IA, con pantallas y pruebas, pero **ningún cliente puede escribirle todavía**: solo se le habla desde el simulador del programa. Falta en cada línea: RC1, la voz (proveedor de pago); RC2, un canal abierto al público (D-044, sin decidir); RC3, lo mismo; RC4, pasar una llamada, porque pasa la conversación y deja el recado; RC5, Alojamientos, Concesionario, Hostelería, Presupuestos y Gestión. Qué hace y qué no: [recepcionista/README.md](recepcionista/README.md).
 
 ## Lectura IA (complemento de Gestión)
 

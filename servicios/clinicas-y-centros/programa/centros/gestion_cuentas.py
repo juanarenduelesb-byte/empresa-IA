@@ -451,6 +451,15 @@ def para_la_gestoria(conn: sqlite3.Connection, carpeta: Path | None, desde: str,
                 z.writestr(f"gastos/{nombre}", datos)
             except (DatoNoValido, NoEncontrado) as e:
                 avisos.append(f"{g['recepcion']}, {g['proveedor_nombre']}: {e}")
+        # Una factura que llega tarde lleva fecha de un periodo ya enviado: sin decirlo, no saldría en ningún envío.
+        tarde = conn.execute("SELECT recepcion, proveedor_nombre, fecha FROM gestion_gasto WHERE anulado_en IS NULL AND"
+                             " fecha < ? AND substr(momento, 1, 10) BETWEEN ? AND ? ORDER BY recepcion",
+                             (d, d, h)).fetchall()
+        if tarde:
+            avisos.append("Facturas con fecha anterior a este periodo que se apuntaron o corrigieron durante él. No van"
+                          " aquí: mira si iban en el envío anterior. "
+                          + "; ".join(f"{g['recepcion']}, {g['proveedor_nombre']}, del {_dia(g['fecha'])}"
+                                      for g in tarde) + ".")
         por_revisar = conn.execute("SELECT COUNT(*) FROM factura_recibida WHERE estado = 'pendiente'").fetchone()[0]
         if por_revisar:
             avisos.append(f"Facturas de proveedores que siguen por revisar en la bandeja: {por_revisar}.")

@@ -248,6 +248,27 @@ def test_el_zip_de_la_gestoria(conn, carpeta):
     assert "G2027-0002, Bar Inventado: sin justificante." in falta and "por revisar en la bandeja: 1" in falta
 
 
+def test_el_zip_dice_las_que_llegaron_tarde(conn, carpeta):
+    """Repaso 25/12: una factura de diciembre apuntada en enero no salía en ningún envío, y nadie lo decía."""
+    gg.apuntar(conn, 1, momento=AHORA, **{**GASTO, "fecha": "2026-12-28"})
+    def falta(desde, hasta):
+        z = zipfile.ZipFile(io.BytesIO(gc.para_la_gestoria(conn, carpeta, desde, hasta)))
+        return z.read("FALTA.txt").decode("utf-8") if "FALTA.txt" in z.namelist() else ""
+    assert "envío anterior. G2027-0001, Almacén Inventado, del 28/12/2026" in falta("2027-01-01", "2027-03-31")
+    assert "envío anterior" not in falta("2026-10-01", "2026-12-31")  # en su periodo va como las demás
+    assert "envío anterior" not in falta("2027-04-01", "2027-06-30")
+
+
+def test_el_mismo_archivo_avisa_aunque_cambie_el_numero(conn, carpeta):
+    """Repaso 25/12: apuntada a mano con su papel y otra vez desde la bandeja, con el número mal copiado."""
+    gg.apuntar(conn, 1, momento=AHORA, carpeta=carpeta, adjunto_base64=b64(PNG + b"uno"), **GASTO)
+    fid = sube(conn, carpeta)
+    with pytest.raises(DatoNoValido, match="parece el mismo: G2027-0001"):
+        fr.apuntar(conn, carpeta, fid, 1, 12100, {**GASTO, "numero": "A-7", "fecha": "2027-01-11"}, AHORA)
+    gid = fr.apuntar(conn, carpeta, fid, 1, 12100, {**GASTO, "numero": "A-7", "es_otra": True}, AHORA)
+    gg.apuntar(conn, 1, momento=AHORA, corrige_id=gid, es_otra=False, **{**GASTO, "numero": "A-8"})  # corregir, sí
+
+
 def test_por_la_api(conn, carpeta, monkeypatch):
     monkeypatch.setattr(app_mod, "_ahora", lambda: AHORA.isoformat(timespec="seconds"))
     http = TestClient(app_mod.crear_app(conn, carpeta_archivos=carpeta))

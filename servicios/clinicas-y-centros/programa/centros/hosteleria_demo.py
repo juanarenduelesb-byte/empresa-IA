@@ -7,11 +7,12 @@ producto corriente y sirven de ejemplo: cada local pone los de sus etiquetas.
 
 from __future__ import annotations
 
+import base64
 import random
 import sqlite3
 from datetime import datetime, timedelta
 
-from . import almacen, carta, cocina, perfiles, sala, turnos
+from . import almacen, carta, cocina, perfiles, sala, turnos, ventas_tpv
 
 EQUIPO = [
     {"nombre": "Laura Méndez", "rol": "admin", "pin": "2580", "tiene_agenda": False},
@@ -158,11 +159,6 @@ FRIO = {"Anchoas en aceite": 80, "Bacalao desalado": 40, "Pulpo cocido": 40, "Me
         "Lechuga y brotes": 80, "Setas": 80}
 CONSERVA = {"Merluza": "pescado", "Atún rojo": "pescado", "Calamar": "pescado", "Carne picada de ternera": "picada",
             "Gambas": "congelado", "Helado de vainilla": "congelado"} | dict.fromkeys(FRIO, "frio")
-# Envases que se gastan a la semana, si no son uno y pico.
-SEMANA = {"Merluza": 9, "Bacalao desalado": 6, "Atún rojo": 5, "Pulpo cocido": 6, "Calamar": 7, "Carrillera de cerdo": 9,
-          "Solomillo de ternera": 7, "Carne picada de ternera": 8, "Pollo de corral": 9, "Caldo de pescado": 12,
-          "Pan de hogaza": 14, "Queso de cabra": 4, "Nata para cocinar": 8, "Lechuga y brotes": 9, "Tomate": 4,
-          "Setas": 5, "Huevos": 5, "Patata": 3, "Espárragos trigueros": 7, "Leche entera": 3, "Jamón ibérico": 4}
 CAMARA = {"Merluza", "Atún rojo", "Calamar", "Mejillones"}  # el pescado viene dos veces por semana
 SIN_TRAER = ("Aceite de girasol", "Harina de trigo", "Nata para cocinar", "Solomillo de ternera", "Tomate", "Huevos",
              "Queso crema")  # esta semana no han venido: por eso hoy están bajo mínimos
@@ -196,10 +192,48 @@ def _d(x: float) -> int:
     return round(x * 10)
 
 
+def _ventas(conn: sqlite3.Connection, quien: int, platos: dict, vendido: dict, dias: int, hoy, cuando) -> None:
+    """El archivo que saldría de un TPV inventado: nombres en mayúsculas y sin tildes, bebidas y su fila de total."""
+    def corto(n: str) -> str:
+        t = n.upper().translate(str.maketrans("ÁÉÍÓÚÑ", "AEIOUN"))
+        return t.replace(" DE ", " ").replace(" CON ", " C/ ").replace("ENSALADILLA", "ENSAL.")
+
+    filas = ["Fecha;Artículo;Uds.;Importe"]
+    total = 0
+    for d in range(dias + 7, dias, -1) if dias + 7 in vendido else range(28, dias, -1):
+        dia = f"{hoy - timedelta(days=d):%d/%m/%Y}"
+        for n, u in vendido[d].items():
+            if u:
+                total += u * platos[n]["precio_cent"]
+                filas.append(f"{dia};{corto(n)};{u};{u * platos[n]['precio_cent'] / 100:.2f}".replace(".", ","))
+        for n, u, e in (("CAÑA", 85, 2.4), ("COPA VINO TINTO", 38, 3.5), ("AGUA 1/2", 30, 2.2), ("CAFE SOLO", 42, 1.6)):
+            total += round(u * e * 100)
+            filas.append(f"{dia};{n};{u};{u * e:.2f}".replace(".", ","))
+    filas.append(f"TOTAL;;;{total / 100:.2f}".replace(".", ","))
+    datos = {"nombre": f"cierre-{hoy - timedelta(days=dias + 1):%Y-%m-%d}.csv", "con_titulos": True,
+             "contenido_base64": base64.b64encode("\n".join(filas).encode("cp1252")).decode(),
+             "columnas": {"fecha": 0, "plato": 1, "unidades": 2, "importe": 3}}
+    nombres = {ventas_tpv.importar.normaliza(corto(n)): p["id"] for n, p in platos.items()}
+    nombres |= dict.fromkeys(("cana", "copa vino tinto", "agua 1 2", "cafe solo"))
+    ventas_tpv.traer(conn, quien, cuando(dias, "10:15"), datos, nombres)
+
+
 def _almacen(conn: sqlite3.Connection, per: dict, ids: dict, platos: dict, cuando, hoy, rnd: random.Random) -> list:
     """Un mes de almacén: recuento cada semana, mercancía con su temperatura, su lote y su fecha, y lo que se tira."""
     fmt = {i[0]: (_d(i[4]), i[2], i[1]) for i in INGREDIENTES}
-    semana = {n: round(c * SEMANA.get(n, 1.2)) for n, (c, _p, _u) in fmt.items()}
+    nombre = {v: k for k, v in ids.items() if k in fmt}
+    # Lo que se vende cada día y lo que eso gasta. En la cocina siempre se va algo más de lo que dice la receta.
+    libro, vendido, gasta = carta.Libro(conn), {}, {}
+    gusto = {n: rnd.choice((1, 2, 2, 3, 3, 4, 6)) for n in platos}
+    de_mas = {n: rnd.uniform(1.01, 1.06) for n in fmt} | {"Jamón ibérico": 1.24, "Gambas": 1.15}
+    for d in range(28, 0, -1):
+        finde = (hoy - timedelta(days=d)).weekday() >= 4
+        vendido[d] = {n: max(0, round(g * rnd.uniform(0.5, 1.4) * (1.7 if finde else 1))) for n, g in gusto.items()}
+        gasta[d] = dict.fromkeys(fmt, 0.0)
+        for n, u in vendido[d].items():
+            for k, x in libro.gasto(platos[n]["id"], u * 10).items():
+                gasta[d][nombre[k]] += float(x) * de_mas[nombre[k]]
+    semana = {n: max(round(sum(g[n] for g in gasta.values()) / 4), c // 3) for n, (c, _p, _u) in fmt.items()}
 
     def redondo(n: str, d: float) -> int:  # nadie cuenta al gramo: de 50 en 50, y las unidades enteras
         return max(0, round(d / (10 if fmt[n][2] == "ud" else 500)) * (10 if fmt[n][2] == "ud" else 500))
@@ -216,8 +250,9 @@ def _almacen(conn: sqlite3.Connection, per: dict, ids: dict, platos: dict, cuand
 
     def pasa(dias: int) -> None:
         nonlocal dia_visto
-        for n in hay:
-            hay[n] = max(0.0, hay[n] - semana[n] * (dia_visto - dias) / 7 * rnd.uniform(0.88, 1.08))
+        for d in range(dia_visto, dias, -1):  # se cuenta por la mañana: lo de ese día todavía no se ha vendido
+            for n in hay:
+                hay[n] = max(0.0, hay[n] - gasta[d][n])
         dia_visto = dias
 
     def llega(dias: int, prov: str, solo: set[str] | None = None) -> None:
@@ -259,7 +294,6 @@ def _almacen(conn: sqlite3.Connection, per: dict, ids: dict, platos: dict, cuand
             almacen.anotar_recepcion(conn, quien, cuando(dias, "10:40"), r["id"],
                                      "Una caja de tomate venía golpeada: el proveedor la descuenta")
 
-    nombre = {v: k for k, v in ids.items() if k in fmt}
     dias_mermas = {m[0]: m for m in MERMAS}
     for dias in range(28, 0, -1):
         pasa(dias)
@@ -278,6 +312,10 @@ def _almacen(conn: sqlite3.Connection, per: dict, ids: dict, platos: dict, cuand
             pid = None if pl is None else ids["@" + pl] if "@" + pl in ids else platos[pl]["id"]
             almacen.tirar(conn, per[equipo[dias % 3]], cuando(dias, "16:20"), motivo, _d(cuanto),
                           ids[ing] if ing else None, pid)
+            for k, x in ({ids[ing]: _d(cuanto)} if ing else libro.gasto(pid, _d(cuanto))).items():
+                hay[nombre[k]] = max(0.0, hay[nombre[k]] - float(x))
+        if dias % 7 == 1:  # cada semana se trae el cierre del TPV, hasta anteayer
+            _ventas(conn, per["Sara"], platos, vendido, dias, hoy, cuando)
     x = almacen.tirar(conn, per["Irene"], cuando(2, "22:10"), "caido", _d(90), ids["Jamón ibérico"])
     almacen.anular_merma(conn, per["Sara"], cuando(1, "12:00"), x, "Eran 9 gramos, no 90")
     # Lo de hace más de una semana ya se gastó; de lo último, quedan por mirar unas pocas partidas.

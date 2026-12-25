@@ -542,6 +542,11 @@ POST /api/almacen/mermas;almacen;todos
 POST /api/almacen/mermas/{merma_id}/anular;almacen;gestion
 GET /api/almacen/recuentos;almacen;gestion
 POST /api/almacen/recuentos;almacen;todos
+GET /api/almacen/ventas;ventas;gestion
+POST /api/almacen/ventas/analizar;ventas;gestion
+POST /api/almacen/ventas/vista;ventas;gestion
+POST /api/almacen/ventas;ventas;gestion
+POST /api/almacen/ventas/{archivo_id}/deshacer;ventas;gestion
 GET /api/turnos;turnos;todos
 POST /api/turnos;turnos;gestion
 PUT /api/turnos/turno/{turno_id};turnos;gestion

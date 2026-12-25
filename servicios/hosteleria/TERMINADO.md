@@ -10,6 +10,8 @@ Lo que tiene que hacer el programa de Hostelería para darse por terminado, con 
 
 **Construido el 25/12/2026 (H3):** reservas y sala. Código en `sala.py`, pantallas en `web/sala.js`, pruebas en `tests/centros/test_hosteleria_sala.py`, [capturas](../../docs/informes/capturas/2026-12-25/hosteleria-sala/). HO21 a HO23 en ✔. La alergia que avisa una mesa es un dato de salud: se guarda solo cuál de las 14 es y se borra con el nombre, el teléfono y la nota a los siete días (lo cambia el dueño). **Antes de usarlo con clientes de verdad** el abogado tiene que decir con qué base y qué plazo (pregunta 27 de docs/21).
 
+**Construido el 25/12/2026 (H4):** ventas del TPV desde un CSV o un Excel. Código en `ventas_tpv.py`, pantalla «Ventas y coste» en `web/almacen.js`, pruebas en `tests/centros/test_hosteleria_ventas.py`, [capturas](../../docs/informes/capturas/2026-12-25/hosteleria-ventas/). HO10 en ✔ y, con las ventas dentro, **HO11 también**: la diferencia de un recuento se reparte entre receta, tirado y sin explicar. Límite: de un día solo se sabe el total, así que un recuento a mitad del servicio engaña; la pantalla pide contar antes de abrir. No se ha probado con el archivo de ningún TPV de verdad.
+
 A diferencia de las otras familias, aquí no hay competidor que copiar (README). Cada línea sale de una norma leída ([normativa.md](normativa.md)) o de lo que hacen los programas del sector leídos el 13/12/2026 (fuentes al final). Lo común del núcleo (arranque, PIN, roles, copias, importar, tablets, estilo; N1 a N3, N18, N20 a N23 de centros) se da por heredado y no se repite.
 
 Estados: ✘ no hecho · ◐ a medias · ✔ hecho, con pantalla y prueba.
@@ -32,8 +34,8 @@ Estados: ✘ no hecho · ◐ a medias · ✔ hecho, con pantalla y prueba.
 | HO7 | **Escandallo** de cada plato: ingredientes con cantidad y merma, coste por ración con el último precio, precio de carta y margen; aviso si el margen baja de lo que pone el dueño | Last.app («Escandallos»), Gstock («Gestión de recetas») | ✔ |
 | HO8 | **Pedido a proveedor** sugerido desde el mínimo y lo previsto; se envía por correo o WhatsApp con un toque (nada sale solo) | Gstock (pedidos); Taller TA14 (se construye una vez para los dos); N7 de centros | ✔ |
 | HO9 | **Recepción de mercancía**: lo que llega frente a lo pedido, temperatura de llegada de refrigerados y congelados con aviso fuera de rango, lote y caducidad, y entrada en el almacén | Reglamento 852/2004, art. 5 (registros); RD 1021/2022, art. 4.1 | ✔ |
-| HO10 | **Ventas del TPV importadas** (CSV o Excel del cierre del día) para descontar ingredientes y calcular el coste real de la semana. Sin conexión en directo con ningún TPV | Lo que no hace el TPV (README); importar de centros (N22) | ✘ |
-| HO11 | **Inventario y mermas**: recuento con la tablet, diferencia con lo teórico y mermas con motivo | Gstock (inventario); Cegid (Revo Stock aparte) | ◐ |
+| HO10 | **Ventas del TPV importadas** (CSV o Excel del cierre del día) para descontar ingredientes y calcular el coste real de la semana. Sin conexión en directo con ningún TPV | Lo que no hace el TPV (README); importar de centros (N22) | ✔ |
+| HO11 | **Inventario y mermas**: recuento con la tablet, diferencia con lo teórico y mermas con motivo | Gstock (inventario); Cegid (Revo Stock aparte) | ✔ |
 
 ## APPCC del día
 

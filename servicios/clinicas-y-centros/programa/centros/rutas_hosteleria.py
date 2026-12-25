@@ -21,7 +21,7 @@ from collections.abc import Callable
 from fastapi import FastAPI, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import almacen, carta, cocina, copias, sala, turnos
+from . import almacen, carta, cocina, copias, sala, turnos, ventas_tpv
 from .errores import DatoNoValido
 
 GESTION = ("admin", "recepcion")
@@ -40,7 +40,9 @@ def motivo_prohibido(ruta: str) -> str | None:
 def hoy(conn: sqlite3.Connection, ahora: str, rol: str, persona_id: int) -> dict:
     return {"dia": ahora[:10], "hosteleria": {"sala": sala.hoy(conn, ahora), "cocina": cocina.hoy(conn, ahora),
                                               "carta": carta.hoy(conn, con_costes=rol in GESTION),
-                                              "almacen": almacen.hoy(conn, ahora, rol in GESTION),
+                                              "almacen": almacen.hoy(conn, ahora, rol in GESTION) | (
+                                                  {"sin_ventas": ventas_tpv.pendientes(conn, ahora)}
+                                                  if rol in GESTION else {}),
                                               "turnos": turnos.hoy(conn, ahora, persona_id, rol in GESTION)},
             "copias": copias.resumen(conn) if rol in GESTION else None}
 
@@ -235,6 +237,22 @@ class Recuento(_Entrada):
 
 
 _HORA = r"^([01]\d|2[0-3]):[0-5]\d$"
+
+
+class ArchivoVentas(_Entrada):
+    nombre: str = Field(max_length=200)
+    contenido_base64: str
+    hoja: str | None = Field(default=None, max_length=80)
+
+
+class VentasTPV(ArchivoVentas):
+    columnas: dict[str, int] = {}
+    con_titulos: bool = True
+    dia: str | None = Field(default=None, pattern=_FECHA)
+
+
+class TraerVentas(VentasTPV):
+    nombres: dict[str, int | None] = {}
 
 
 class Turno(_Entrada):
@@ -610,6 +628,34 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direcci
     def apuntar_recuento(datos: Recuento, s: Ses, conn: Conn):
         modulo("almacen")
         return {"id": almacen.contar(conn, s.persona_id, ahora(), [x.model_dump() for x in datos.lineas], datos.nota)}
+
+    # --- ventas del TPV ---
+    @app.get("/api/almacen/ventas")
+    def ver_ventas(s: Ses, conn: Conn):
+        manda(s, "ventas")
+        return {"archivos": ventas_tpv.archivos(conn), "periodos": ventas_tpv.periodos(conn)}
+
+    @app.post("/api/almacen/ventas/analizar")
+    def analizar_ventas(datos: ArchivoVentas, s: Ses, conn: Conn):
+        manda(s, "ventas")
+        return ventas_tpv.analizar(datos.contenido_base64, datos.nombre, datos.hoja)
+
+    @app.post("/api/almacen/ventas/vista")
+    def vista_ventas(datos: VentasTPV, s: Ses, conn: Conn):
+        manda(s, "ventas")
+        return ventas_tpv.vista(conn, ahora(), datos.model_dump())
+
+    @app.post("/api/almacen/ventas", status_code=201)
+    def traer_ventas(datos: TraerVentas, s: Ses, conn: Conn):
+        manda(s, "ventas")
+        d = datos.model_dump()
+        return ventas_tpv.traer(conn, s.persona_id, ahora(), d, d.pop("nombres"))
+
+    @app.post("/api/almacen/ventas/{archivo_id}/deshacer", status_code=201)
+    def deshacer_ventas(archivo_id: int, s: Ses, conn: Conn):
+        manda(s, "ventas")
+        ventas_tpv.deshacer(conn, s.persona_id, ahora(), archivo_id)
+        return {"ok": True}
 
     # --- turnos y jornada ---
     def suyo(s, persona_id: int | None) -> int:

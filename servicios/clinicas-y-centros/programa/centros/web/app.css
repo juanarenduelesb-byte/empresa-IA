@@ -2144,6 +2144,11 @@ label > .campo-cantidad { margin-top: 6px; }
   .botones-partida { margin-left: 21px; justify-content: flex-start; }
 }
 
+.barra-coste { display: flex; gap: 3px; height: 22px; margin: 4px 0 8px; }
+.barra-coste span { flex: 1 1 0; min-width: 4px; border-radius: 5px; } .barra-coste .receta, .leyenda-coste .receta { background: var(--acento); } .barra-coste .tirado, .leyenda-coste .tirado { background: var(--tenue); } .barra-coste .resto, .leyenda-coste .resto { background: var(--aviso); }
+.leyenda-coste i { display: inline-block; width: 12px; height: 12px; margin-left: 10px; border-radius: 4px; vertical-align: -1px; } .leyenda-coste i:first-child { margin-left: 0; }
+tr.falta-decir select { border-color: var(--aviso); }
+
 /* Hostelería: turnos y registro de jornada (25/12/2026) */
 .fila-horas > .campo { flex: 1 1 0; min-width: 0; }
 .sin-partir { white-space: nowrap; }

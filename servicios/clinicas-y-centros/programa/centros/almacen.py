@@ -117,6 +117,17 @@ def _movimientos(conn: sqlite3.Connection) -> dict[int, list[sqlite3.Row]]:
     return salida
 
 
+def _hay(ms: list[sqlite3.Row], con_ventas: bool = True) -> int | None:
+    """Lo que tiene que haber: lo último contado, más lo que entró y menos lo tirado y lo vendido desde entonces. Las
+    ventas de antes del recuento ya no estaban en la cámara cuando se contó, aunque se traigan después (HO10)."""
+    k = next((i for i in range(len(ms) - 1, -1, -1) if ms[i]["tipo"] == "recuento"), None)
+    if k is None:
+        return None
+    return ms[k]["contado_d"] + sum(m["cantidad_d"] for m in ms[k + 1:] if m["tipo"] != "venta") + (
+        sum(m["cantidad_d"] for m in ms if m["tipo"] == "venta" and m["momento"] > ms[k]["momento"])
+        if con_ventas else 0)
+
+
 def _gasto_diario(ms: list[sqlite3.Row]) -> Fraction | None:
     """Lo que se gasta al día, en décimas: sale de los dos últimos recuentos separados por un día o más."""
     cuentas = [k for k, m in enumerate(ms) if m["tipo"] == "recuento"]
@@ -157,7 +168,7 @@ def existencias(conn: sqlite3.Connection, con_cifras: bool = True) -> list[dict]
             continue
         f, suyos = fichas[i["id"]], ms.get(i["id"], [])
         cuentas = [m for m in suyos if m["tipo"] == "recuento"]
-        hay = sum(m["cantidad_d"] for m in suyos) if cuentas else None
+        hay = _hay(suyos)
         minimo = f["minimo_d"]
         estado = ("sin_contar" if hay is None else "recontar" if hay < 0
                   else "bajo" if minimo is not None and hay < minimo else "bien")
@@ -568,8 +579,10 @@ def contar(conn: sqlite3.Connection, persona_id: int, ahora: str, lineas: list[d
             if not 0 <= x["contado_d"] <= _TOPE:
                 raise DatoNoValido(f"«{i['nombre']}»: revisa la cantidad.")
             suyos = ms.get(i["id"], [])
-            habia = sum(m["cantidad_d"] for m in suyos)
-            contado_antes = any(m["tipo"] == "recuento" for m in suyos)
+            # Sin las ventas: se cruzan al leerlo, porque pueden llegar después del recuento.
+            antes = _hay(suyos, con_ventas=False)
+            contado_antes = antes is not None
+            habia = antes if contado_antes else sum(m["cantidad_d"] for m in suyos if m["tipo"] != "venta")
             dif = x["contado_d"] - habia
             coste = _coste(i, dif) if contado_antes else None
             _movimiento(conn, i["id"], "recuento", dif, ahora, recuento_id=n, contado_d=x["contado_d"],

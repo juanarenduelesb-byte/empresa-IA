@@ -28,7 +28,7 @@ Estados: ✔ hecho con prueba · ◐ a medias (casi siempre por algo de fuera: V
 | Complementos con IA | Recepcionista | Contesta el teléfono 24 horas con voz y da citas | 0 de 5 | 690 € |
 | Complementos con IA | Lectura IA | Complemento de Gestión: rellena gastos desde el PDF | 0 de 4 | 190 € |
 | Hostelería | Carta y alérgenos | Bares y restaurantes: alérgenos por receta, carta con versiones y alergias de una mesa | 5 de 5 | — |
-| Hostelería | Escandallo, compras y almacén | Bares y restaurantes: coste y margen de cada plato, qué pedir a cada proveedor, recepción con temperatura, lote y caducidad, recuento y mermas; faltan las ventas del TPV | 4 de 6 (+1 a medias) | — |
+| Hostelería | Escandallo, compras y almacén | Bares y restaurantes: coste y margen de cada plato, qué pedir a cada proveedor, recepción con temperatura, lote y caducidad, recuento, mermas y ventas del TPV | 6 de 6 | — |
 | Hostelería | APPCC del día | Bares y restaurantes: temperaturas, enfriado, limpieza, comidas testigo y carpeta para la inspección | 6 de 6 | — |
 | Hostelería | Personal: turnos y registro de jornada | Bares y restaurantes: cuadrante con avisos del Estatuto de los Trabajadores, fichar con PIN, correcciones con rastro y previsto frente a hecho | 2 de 3 (+1 a medias) | — |
 | Hostelería | Sala y reservas | Bares y restaurantes: reservas por teléfono con las alergias cruzadas con la carta, plano de mesas, lista de espera y grupos con menú cerrado | 3 de 3 | — |
@@ -315,8 +315,8 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 - ✔ Escandallo de cada plato: ingredientes con cantidad y merma, coste por ración con el último precio, precio de carta y margen; aviso si el margen baja de lo que pone el dueño
 - ✔ Pedido a proveedor sugerido desde el mínimo y lo previsto; se envía por correo o WhatsApp con un toque (nada sale solo)
 - ✔ Recepción de mercancía: lo que llega frente a lo pedido, temperatura de llegada de refrigerados y congelados con aviso fuera de rango, lote y caducidad, y entrada en el almacén
-- ✘ Ventas del TPV importadas (CSV o Excel del cierre del día) para descontar ingredientes y calcular el coste real de la semana. Sin conexión en directo con ningún TPV
-- ◐ Inventario y mermas: recuento con la tablet, diferencia con lo teórico y mermas con motivo
+- ✔ Ventas del TPV importadas (CSV o Excel del cierre del día) para descontar ingredientes y calcular el coste real de la semana. Sin conexión en directo con ningún TPV
+- ✔ Inventario y mermas: recuento con la tablet, diferencia con lo teórico y mermas con motivo
 
 **APPCC del día**
 

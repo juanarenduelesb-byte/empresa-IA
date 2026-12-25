@@ -23,7 +23,8 @@
     "cocina",
     "almacen",
     "turnos",
-    "sala"
+    "sala",
+    "ventas"
   ],
   "consentimientos": []
 }

@@ -1,25 +1,42 @@
 ---
 tipo: "mapa"
 comunidad: 13
-miembros: 10
-cohesion: 0.42
+miembros: 18
+cohesion: 0.16
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 13 · negocio/comercial · Estudios y Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)
+# Comunidad 13 · claude/habilidades · CEO digital y CEO digital
 
-10 nodos agrupados por el algoritmo de Louvain. Cohesión 0.42.
+18 nodos agrupados por el algoritmo de Louvain. Cohesión 0.16.
 
 ## Documentos
 
-- [[knowledge/estudios/README|Estudios]]
-- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
-- [[negocio/comercial/guiones-y-materiales/demo-bar|Demo de diez minutos: bar o restaurante]]
-- [[negocio/comercial/guiones-y-materiales/demo-taller|Demo de diez minutos: taller]]
-- [[negocio/comercial/guiones-y-materiales/demo-peluqueria|Demo de diez minutos: peluquería]]
-- [[negocio/comercial/guiones-y-materiales/README|Guiones y materiales]]
-- [[negocio/comercial/mercado/README|Mercado]]
-- [[negocio/comercial/README|Comercial]]
-- [[negocio/comercial/guiones-y-materiales/demo-antes-de-ir|Antes de ir a enseñar una demo]]
-- [[negocio/comercial/pipeline/README|Pipeline]]
+- [[knowledge/direccion/ceo-digital|CEO digital]]
+- [[knowledge/agentes/ceo|CEO digital]]
+- [[knowledge/agentes/bib|Bibliotecario]]
+- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
+- [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
+
+## Decisiones
+
+- [[knowledge/grafo/decisiones/D-006|D-006 · Primer proceso piloto]]
+
+## Habilidades
+
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
+
+## Fuentes
+
+- [[knowledge/grafo/fuentes/INT-GUIA|INT-GUIA · Guía de Arranque v1.4 (diseño cerrado)]]
+- [[knowledge/grafo/fuentes/APQC-PCF|APQC-PCF · APQC Process Classification Framework, versión intersectorial]]

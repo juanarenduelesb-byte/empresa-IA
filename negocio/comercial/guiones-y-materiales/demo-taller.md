@@ -59,7 +59,7 @@ Es el momento importante. Ve despacio.
 
 > «¿Qué parte de esto haces hoy en papel? ¿Y cuál te da más guerra?»
 
-Cállate y apunta. Después: «¿Me dejas volver un día y ver cómo recibes un coche?». Al salir, rellena la hoja de la visita.
+Cállate y apunta. Después: «¿Me dejas volver un día y ver cómo recibes un coche?». Al salir, dale la [hoja en papel](hojas/README.md) y rellena la [hoja de la visita](hoja-de-la-visita.md).
 
 ## Lo que no se promete
 

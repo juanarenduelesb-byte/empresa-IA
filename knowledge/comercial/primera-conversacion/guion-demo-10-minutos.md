@@ -7,6 +7,8 @@ estado: "draft"
 
 **Estado:** draft (V1). Solo **después** de la [conversación de 30 minutos](guion-30-minutos.md): en una segunda reunión, o al final de la primera si lo pide él. Sin saber qué le duele, la demo es un catálogo de pantallas. Método: **«do the last thing first»** de *Great Demo!* (Peter Cohan): primero el resultado que le importa y después, solo si quiere, cómo se llega ([SKMurphy, 2014](https://www.skmurphy.com/blog/2014/02/20/improve-your-sales-pitch/); [SalesPOP, 2018](https://salespop.net/sales-management/flip-your-sales-demo-upside-down/)).
 
+**Para bar, taller y peluquería hay un guion propio desde el 26/12/2026**, probado paso a paso en la demo publicada: [guiones y materiales](../../../negocio/comercial/guiones-y-materiales/README.md). Este sirve para el resto de los sectores.
+
 ## Antes (5 minutos)
 1. **Arranca la demo** del sector y comprueba que entra (instrucciones en el [cierre de centros](../../../servicios/clinicas-y-centros/CIERRE.md#cómo-probarlo-en-10-minutos)): `python3 -m centros --demo --sector dental` (o `fisio`) desde `servicios/clinicas-y-centros/programa`. Usuarios de la demo: Sara Pons (recepción, PIN 3691), Marta Ruiz (profesional, 4826) y Laura Méndez (dirección, 2580).
 2. **Ten a mano una tablet** o una ventana de 820 de ancho: la firma con el dedo es lo que más se entiende.
@@ -31,14 +33,8 @@ Si el resultado no le interesa, se para la demo y se vuelve a preguntar: es que 
 | La agenda: dobles citas, huecos | **Hoy** y la **agenda** por profesional o por box, con «Buscar hueco» y «Falta firmar» | Cualquiera |
 | El cierre de caja | El **cierre de caja** y los **informes** de dirección | Cualquiera |
 
-## El Taller (cuando exista su demo)
-Hoy (11/12/2026) el Taller solo tiene el perfil (T1): `--sector taller` arranca con agenda, caja y stock, pero sin vehículos ni órdenes, así que **todavía no se enseña**. La demo completa llega con la tarea T5 de esta noche ([docs/21](../../../docs/21-trabajo-nocturno.md)). Antes de enseñarlo, **mira en [TERMINADO.md de Oficios](../../../servicios/oficios/TERMINADO.md) qué líneas están en ✔** y enseña solo esas. Lo previsto, por orden de lo que suele doler:
-| Si le duele… | Empieza por… | Tarea |
-|---|---|---|
-| Discusiones por lo que se autorizó | El **presupuesto aceptado y firmado** por el cliente, o su renuncia expresa (RD 1457/1986, art. 14) | T4 |
-| «El coche ya venía así» | La **recepción en la tablet** con fotos, kilómetros, combustible y firma | T3 |
-| No saber en qué está cada coche | La **orden de reparación** con sus estados | T5 |
-| Buscar los datos del coche | La **ficha del vehículo** por matrícula | T2 |
+## El Taller
+Tiene demo desde el 14/12/2026 y su [guion de diez minutos](../../../negocio/comercial/guiones-y-materiales/demo-taller.md) desde el 26/12.
 
 ## Lo que no se enseña ni se dice
 | No | Por qué |

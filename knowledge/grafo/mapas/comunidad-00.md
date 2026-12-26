@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 144
+miembros: 155
 cohesion: 0.05
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · claude/habilidades · Legal y privacidad y Habilidades de los agentes
 
-144 nodos agrupados por el algoritmo de Louvain. Cohesión 0.05.
+155 nodos agrupados por el algoritmo de Louvain. Cohesión 0.05.
 
 ## Documentos
 
@@ -29,6 +29,7 @@ tags:
 - [[knowledge/comercial/director-comercial|Director comercial]]
 - [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
 - [[knowledge/agentes/prov|Proveedores]]
+- [[knowledge/agentes/kpi|Métricas]]
 - [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
 - [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
 - [[knowledge/agentes/ux|Diseño y experiencia]]
@@ -42,6 +43,7 @@ tags:
 - [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
 - [[knowledge/agentes/conta|Contabilidad y facturación]]
 - [[knowledge/agentes/cont|Contenido]]
+- [[knowledge/procesos/metricas|Especialista en métricas]]
 - [[knowledge/identidad/forma-de-trabajar|Forma de trabajar]]
 - [[knowledge/agentes/val|Validación]]
 - [[knowledge/agentes/dec|Registro de decisiones]]
@@ -61,19 +63,17 @@ tags:
 - [[claude/habilidades/business-case|Caso de negocio]]
 - [[claude/habilidades/contraste-fuentes|Contraste de fuentes]]
 - [[claude/habilidades/mapa-obligaciones|Mapa de obligaciones]]
+- [[knowledge/plantillas/ficha-kpi|KPI: <nombre>]]
 - [[claude/habilidades/marca-varios|Voz y formato de Varios]]
 - [[claude/habilidades/decision-registro|Entrada de DECISIONS.md]]
 - [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
 - [[claude/habilidades/claves-sector|Claves del sector para un encargo]]
 - [[claude/habilidades/plan-con-criterio|Plan con responsables y criterio]]
 - [[claude/habilidades/preguntas-profesional|Preguntas para un profesional externo]]
+- [[negocio/finanzas/README|Finanzas]]
 - [[claude/habilidades/registro-tratamientos|Registro de actividades de tratamiento]]
 - [[claude/habilidades/glosario-sector|Glosario del sector]]
-- [[claude/habilidades/analisis-opciones|Análisis de opciones para decidir]]
-- [[claude/habilidades/entrevista-descubrimiento|Entrevista de descubrimiento]]
-- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
-- [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
-- … y 25 más
+- … y 34 más
 
 ## Procesos
 
@@ -97,14 +97,15 @@ tags:
 - [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
 - [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
 - [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
+- [[claude/habilidades/linea-base|Línea base]]
 - [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
-- [[claude/habilidades/matriz-cumplimiento|Matriz obligación → control → evidencia]]
 - [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
 - [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
 - [[claude/habilidades/propuesta-diagnostico|Propuesta de diagnóstico]]
 - [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
 - [[claude/habilidades/raid|Registro RAID]]
 - [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
+- [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
 - [[claude/habilidades/financiacion-publica|Financiación pública y ventajas fiscales]]
 - [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
 - [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
@@ -117,6 +118,7 @@ tags:
 - [[knowledge/grafo/fuentes/DORA-CNMV|DORA-CNMV · Preguntas frecuentes sobre el Reglamento (UE) 2022/2554 (DORA)]]
 - [[knowledge/grafo/fuentes/VERIFACTU-RDL15|VERIFACTU-RDL15 · Real Decreto-ley 15/2025, de 2 de diciembre (modifica el RD 1007/2023: plazos de Verifactu)]]
 - [[knowledge/grafo/fuentes/AEAT-FACTURA-CAL|AEAT-FACTURA-CAL · Factura electrónica obligatoria: calendario de implantación]]
+- [[knowledge/grafo/fuentes/ENS-RD311|ENS-RD311 · Real Decreto 311/2022, Esquema Nacional de Seguridad]]
 - [[knowledge/grafo/fuentes/RGPD-2016-679|RGPD-2016-679 · Reglamento (UE) 2016/679, General de Protección de Datos]]
 - [[knowledge/grafo/fuentes/DORA-2022-2554|DORA-2022-2554 · Reglamento (UE) 2022/2554 (DORA), resiliencia operativa digital del sector financiero]]
 - [[knowledge/grafo/fuentes/PGC-PYMES|PGC-PYMES · Real Decreto 1515/2007, Plan General de Contabilidad de Pymes]]

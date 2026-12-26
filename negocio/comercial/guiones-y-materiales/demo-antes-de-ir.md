@@ -2,6 +2,8 @@
 
 Vale para los tres guiones: [bar o restaurante](demo-bar.md), [taller](demo-taller.md) y [peluquería](demo-peluqueria.md). Borrador para que lo repasen Álvaro y Juan; no se ha probado todavía con ningún dueño.
 
+Va después de escuchar: es para una segunda visita, o para el final de la primera si lo pide él ([kit de primera conversación](../../../knowledge/comercial/primera-conversacion/README.md)). Si ya sabes qué le duele, **empieza por ese momento** y enseña los otros solo si pregunta.
+
 ## Qué se enseña
 
 La demo publicada en esclusa.eu, zona de Servicios. Hace falta la contraseña: pídesela a Juan, aquí no se escribe. Es el programa de verdad con datos inventados y se abre entero dentro del navegador.
@@ -15,7 +17,7 @@ La demo publicada en esclusa.eu, zona de Servicios. Hace falta la contraseña: p
 1. Ordenador portátil o tablet, con batería. En el móvil funciona, pero no se ve bien entre dos.
 2. Abre la demo **antes de entrar**, con buena conexión. La primera vez descarga unos 20 MB; después, menos.
 3. Ensaya el guion una vez entero y **recarga la página** para dejarla limpia.
-4. Cierra «Qué probar» si se ha abierto. Quita las notificaciones del ordenador.
+4. Mira que las hojas en papel digan lo mismo que la demo. Cierra «Qué probar» si se ha abierto. Quita las notificaciones del ordenador.
 5. Lleva el móvil listo para compartir internet.
 
 ## Cómo se cambia de persona

@@ -61,7 +61,7 @@ Sigue como Laura. Pregunta: «¿Sabes cuánto jamón compras y cuánto jamón ve
 
 > «De lo que has visto, ¿qué usarías mañana? ¿Y qué no abrirías nunca?»
 
-Cállate y apunta. Después: «¿Te importa que vuelva cuando lo tenga listo para probarlo en tu cocina?». Al salir, rellena la hoja de la visita.
+Cállate y apunta. Después: «¿Te importa que vuelva cuando lo tenga listo para probarlo en tu cocina?». Al salir, dale la [hoja en papel](hojas/README.md) y rellena la [hoja de la visita](hoja-de-la-visita.md).
 
 ## Lo que no se promete
 

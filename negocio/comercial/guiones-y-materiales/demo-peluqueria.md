@@ -59,7 +59,7 @@ Pregunta: «¿Cómo calculas a final de mes lo que se lleva cada una?».
 
 > «Si solo pudieras quedarte con una de las tres cosas, ¿cuál?»
 
-Cállate y apunta. Después: «¿Me enseñas cómo apuntas hoy un color?». Al salir, rellena la hoja de la visita.
+Cállate y apunta. Después: «¿Me enseñas cómo apuntas hoy un color?». Al salir, dale la [hoja en papel](hojas/README.md) y rellena la [hoja de la visita](hoja-de-la-visita.md).
 
 ## Lo que no se promete
 

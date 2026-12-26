@@ -7,7 +7,7 @@
  */
 (function () {
   'use strict';
-  var O = null, st = {lista: [], sel: '', d: null, filtro: 'espera', avanzar: false, paradas: [], cambios: {}, texto: {},
+  var O = null, st = {lista: [], sel: '', d: null, filtro: 'espera', avanzar: false, cifras: null, paradas: [], cambios: {}, texto: {},
     ocupado: false, error: '', turno: 0};
   var CAMPOS = [
     ['Quién y qué', [['remitente', 'Quién escribe'], ['poliza_numero', 'Póliza'], ['ramo', 'Ramo'], ['causa', 'Causa'],
@@ -79,10 +79,11 @@
   // ---- datos --------------------------------------------------------------------------------
   async function leer() {
     var turno = ++st.turno, r = await O.llamar('GET', '/siniestros'), p = await O.llamar('GET', '/paradas');
+    var m = st.sel ? st.cifras : await O.llamar('GET', '/siniestros/metricas');
     var d = null;
     if (st.sel && r.siniestros.some(function (x) { return x.id === st.sel; })) d = await O.llamar('GET', '/siniestros/' + st.sel);
     if (turno !== st.turno) return;  // ha empezado otra lectura después: vale la última
-    st.lista = r.siniestros; st.avanzar = r.se_puede_avanzar; st.d = d;
+    st.lista = r.siniestros; st.avanzar = r.se_puede_avanzar; st.d = d; st.cifras = m;
     st.paradas = p.filter(function (x) { return !x.quitada_en; });
     contar();
   }
@@ -402,7 +403,7 @@
   }
   function detalle() {
     var d = st.d;
-    if (!st.sel) return el('div', {class: 'sn-x'}, el('p', {class: 'hint sn-v'}, 'Elige un siniestro de la lista.'));
+    if (!st.sel) return el('div', {class: 'sn-x'}, el('p', {class: 'hint sn-el'}, 'Elige un siniestro de la lista.'), cifras());
     if (!d) return el('div', {class: 'sn-x'}, el('p', {class: 'hint sn-v'}, st.error ? '' : 'Leyendo…'));
     var editar = d.espera.indexOf('paso_humano') >= 0 || d.se_puede_revisar_otra_vez, parada = d.tareas.filter(function (t) { return t.error; })[0], r = d.revision;
     return el('div', {class: 'sn-x'},
@@ -420,6 +421,46 @@
       el('details', {class: 'sn-s'}, el('summary', {}, 'Historia (' + d.historia.length + ')'), el('ul', {class: 'sn-e'}, d.historia.map(function (h) {
         return el('li', {}, el('small', {}, hora(h.momento) + ' · ' + h.actor), el('br', {}), h.motivo);
       }))));
+  }
+
+  // ---- cifras (Q15) -------------------------------------------------------------------------
+  function dura(m) {
+    if (m < 1) return 'menos de un minuto';
+    if (m < 90) return Math.round(m) + ' min';
+    return m < 2880 ? (Math.round(m / 6) / 10).toLocaleString('es-ES') + ' h' : Math.round(m / 1440) + ' días';
+  }
+  function n(x, uno, varios) { return x + ' ' + (x === 1 ? uno : varios); }
+  function cifra(titulo, grande, texto) {
+    return el('section', {class: 'sn-q'}, el('h4', {}, titulo), el('p', {class: 'sn-n'}, grande), texto.map(function (t) { return t ? el('p', {}, t) : null; }));
+  }
+  function tiempo(t) {
+    var de = dura(t.menor_min), a = dura(t.mayor_min);
+    return t.casos === 1 ? 'Un solo caso.' : 'La mitad de los ' + t.casos + ' casos tardó eso o menos' + (de === a ? '.' : '; entre ' + de + ' y ' + a + '.');
+  }
+  function cifras() {
+    var m = st.cifras; if (!m || !m.siniestros) return null;
+    var t = m.tiempo, l = m.lectura, p = m.a_persona, ia = m.ia, eur = {style: 'currency', currency: 'EUR', maximumFractionDigits: 4};
+    return el('div', {class: 'sn-cif'}, el('h3', {}, 'Cómo va'),
+      !ia.simuladas ? null : el('p', {class: 'sn-b'}, 'Con ' + n(m.siniestros, 'siniestro inventado', 'siniestros inventados') + ' y una IA simulada, que no lee: devuelve lo que ya está anotado. Enseña qué se medirá, no cuánto acierta ni cuánto ahorra.'),
+      el('div', {class: 'sn-qs'},
+        cifra('De que llega a que se revisa', t.hasta_revisar ? dura(t.hasta_revisar.mediana_min) : 'Sin datos',
+          t.hasta_revisar ? [tiempo(t.hasta_revisar), t.hasta_abrir ? 'Hasta abrir el parte: ' + dura(t.hasta_abrir.mediana_min) + ' (' + n(t.hasta_abrir.casos, 'caso', 'casos') + ').' : '',
+            'Es tiempo de reloj, con las esperas. No es lo que trabaja una persona.'] : ['Todavía no se ha revisado ninguno.']),
+        cifra('Leídos bien a la primera', m.revisados ? l.sin_tocar + ' de ' + m.revisados + ' (' + l.por_ciento_sin_tocar + ' %)' : 'Sin datos',
+          m.revisados ? [l.completados ? n(l.completados, 'necesitó', 'necesitaron') + ' que una persona dijera algo que no estaba en el mensaje.' : '',
+            l.corregidos ? n(l.corregidos, 'tenía', 'tenían') + ' un dato mal, y se corrigió.' : 'Ninguno tenía un dato mal.',
+            l.a_mano ? n(l.a_mano, 'se leyó', 'se leyeron') + ' a mano.' : ''] : ['Se sabe cuando una persona los revisa.']),
+        cifra('Coste de la IA por siniestro', ia.por_caso_eur === null ? 'No se sabe' : ia.por_caso_eur.toLocaleString('es-ES', eur),
+          [ia.por_caso_eur !== null ? 'En total, ' + ia.coste_eur.toLocaleString('es-ES', eur) + ' en ' + n(ia.llamadas, 'lectura', 'lecturas') + '.' :
+            ia.simuladas ? 'La IA es simulada y no cuesta nada. Se sabrá al medir con una de verdad.' : ia.llamadas ? 'Falta poner el precio del modelo.' : 'Todavía no ha leído nada.']),
+        cifra('Los lleva una persona', p.casos + ' de ' + m.siniestros, [p.motivos.length ? el('ul', {class: 'sn-e'}, p.motivos.map(function (x) {
+          return el('li', {}, x.motivo + ': ' + x.casos);
+        })) : 'Ninguno por ahora.', p.motivos.length > 1 ? 'Un caso puede tener más de un motivo.' : ''])));
+  }
+  async function volver() {
+    st.sel = ''; st.d = null; st.error = ''; pintar();
+    try { await leer(); } catch (e) { st.error = legible(e.message); }
+    pintar();
   }
 
   // ---- parada -------------------------------------------------------------------------------
@@ -449,7 +490,7 @@
         el('button', {class: 'btn x', id: 'cx', type: 'button'}, 'Cerrar')),
       st.error ? el('p', {class: 'sn-err sn-top', role: 'alert'}, st.error) : null,
       el('div', {class: 'sn' + (st.sel ? ' con' : '')}, el('div', {class: 'sn-iz'}, lista(), parada()),
-        el('div', {class: 'sn-de'}, st.sel ? el('button', {type: 'button', class: 'btn sn-volver', on: {click: function () { st.sel = ''; st.d = null; pintar(); }}}, 'Volver a la lista') : null, detalle()))]);
+        el('div', {class: 'sn-de'}, st.sel ? el('button', {type: 'button', class: 'btn sn-volver', on: {click: volver}}, 'Volver a la lista') : null, detalle()))]);
     [['.sn-l', 0], ['.sn-x', 1], ['.sn', 2]].forEach(function (p) { var n = raiz.querySelector(p[0]); if (n) n.scrollTop = arriba[p[1]]; });
     var f = activo && document.getElementById(activo); if (f && raiz.contains(f)) f.focus({preventScroll: !foco});
   }
@@ -463,7 +504,7 @@
     ['bSin', 'mSin'].forEach(function (i) { var b = document.getElementById(i); if (b) b.hidden = !activa; });
     window.dispatchEvent(new Event('resize'));  // la barra puede pasar a dos filas: la vista se coloca debajo
     if (activa && O && !st.lista.length) leer().catch(function () { /* sin permiso o sin siniestros: el botón lo dirá */ });
-    if (!activa) { st.lista = []; st.d = null; st.sel = ''; contar(); if (raiz && raiz.isConnected && raiz.querySelector('.sn')) document.getElementById('cx').click(); }
+    if (!activa) { st.lista = []; st.d = null; st.sel = ''; st.cifras = null; contar(); if (raiz && raiz.isConnected && raiz.querySelector('.sn')) document.getElementById('cx').click(); }
   }
 
   var css = document.createElement('style');
@@ -474,6 +515,8 @@
     '.sn-i:hover{border-color:var(--ink-muted)}.sn-i[aria-current]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.sn-i small{color:var(--ink-muted);font-size:12.5px}.sn-i small.sn-pl{color:var(--crit)}' +
     '.sn-r{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13.5px}.sn-de{min-width:0;min-height:0;display:flex;flex-direction:column}' +
     '.sn-x{overflow:auto;padding:16px 20px 32px;flex:1}.sn-x>h2{margin:0 0 12px;font-size:19px;outline:none}.sn-v{padding:24px 4px}' +
+    '.sn-cif{max-width:900px}.sn-cif h3{margin:14px 0 8px;font-size:17px}.sn-qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:12px}.sn-q:last-child{grid-column:1/-1}.sn-q .sn-e{columns:2 260px;column-gap:32px}.sn-q .sn-e li{break-inside:avoid;margin:0 0 4px}' +
+    '.sn-q{border:1px solid var(--hairline);background:var(--paper);border-radius:12px;padding:14px 16px;font-size:14px}.sn-q h4{margin:0;font-size:13px;color:var(--ink-muted);font-weight:600}.sn-q p{margin:4px 0}.sn-q .sn-n{font-size:22px;font-weight:600;margin:4px 0 8px;font-variant-numeric:tabular-nums}' +
     '.sn-pasos{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.sn-pasos li{border-top:4px solid var(--hairline);padding-top:5px;font-size:13px}' +
     '.sn-pasos small{display:block;color:var(--ink-muted);font-size:12px}.sn-pasos .ok{border-color:var(--good)}.sn-pasos .es{border-color:var(--warn)}.sn-pasos .no{border-color:var(--crit)}.sn-pasos .om b{color:var(--ink-muted);font-weight:500}' +
     '.sn-s{border-top:1px solid var(--hairline);padding:14px 0;max-width:900px}.sn-s h3{margin:0 0 8px;font-size:15px;display:flex;gap:8px;align-items:center}.sn-s summary{cursor:pointer;font-weight:600}.sn-s p{margin:4px 0}' +
@@ -486,7 +529,7 @@
     '.sn-p{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 16px;margin:6px 0 12px;font-size:14px}.sn-p dt{color:var(--ink-muted)}.sn-p dd{margin:0;overflow-wrap:anywhere}' +
     '.sn-par{border-top:1px solid var(--hairline);padding:12px;font-size:13.5px}.sn-par summary{cursor:pointer;font-weight:600}.sn-par .btn{margin-top:8px}.sn-par.on{background:var(--crit-tint)}.sn-par p{margin:4px 0 8px}.btn.sn-rojo{background:var(--crit);color:var(--surface)}' +
     '.sn-bo summary{cursor:pointer;font-size:13px;color:var(--ink-muted)}.sn-bo .btn{margin-top:8px}.sn-volver{display:none;margin:10px 16px 0;align-self:flex-start}' +
-    '@media (max-width:900px){.sn{grid-template-columns:1fr}.sn-iz{border-right:0}.sn.con .sn-iz{display:none}.sn:not(.con) .sn-de{display:none}.sn-volver{display:block}}' +
+    '@media (max-width:900px){.sn{grid-template-columns:1fr}.sn-iz{border-right:0}.sn.con .sn-iz{display:none}.sn:not(.con){display:block;overflow:auto}.sn:not(.con) .sn-l,.sn:not(.con) .sn-x{overflow:visible}.sn:not(.con) .sn-el{display:none}.sn-volver{display:block}}' +
     '@media (max-width:560px){.sn-pasos{grid-template-columns:repeat(3,1fr);gap:8px 4px}.sn-x{padding:12px 14px 28px}}';
   document.head.appendChild(css);
   window.Siniestros = {montar: montar, estado: estado};

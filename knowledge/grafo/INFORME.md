@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 
 ## Resumen
 
-- 7369 nodos: seccion 6424, documento 527, fuente 162, decision 66, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11817 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 441 AMBIGUAS (para revisar).
+- 7371 nodos: seccion 6426, documento 527, fuente 162, decision 66, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 11820 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 441 AMBIGUAS (para revisar).
 - 14 comunidades de temas.
 
 ## Nodos centrales
@@ -108,7 +108,7 @@ Cohesión 0.1 · 44 nodos: Backend; Plataforma y operaciones; Arquitecto técnic
 
 ### 12 · knowledge/sectores · Coordinación sectorial y seguros y Experto en sanidad privada
 
-Cohesión 0.15 · 44 nodos: Coordinación sectorial y seguros; Experto en sanidad privada; Arquitecto de procesos; Arquitecto de procesos; Experto en servicios financieros no bancarios; Experto en industria manufacturera; Experto en logística y transporte; P33 · Diseño y validación TO-BE (y 36 más)
+Cohesión 0.15 · 44 nodos: Coordinación sectorial y seguros; Experto en sanidad privada; Arquitecto de procesos; Arquitecto de procesos; Experto en servicios financieros no bancarios; Experto en industria manufacturera; P33 · Diseño y validación TO-BE; Experto en logística y transporte (y 36 más)
 
 ### 13 · precedents/oficina · Acta de protección de la IA y examen de 50 casos y Conversaciones con IA y evaluación
 

@@ -267,6 +267,20 @@ Los de la fila alta y casi todos los de texto **no se ven hoy** porque el modelo
 
 **Queda:** tres casos sin regla (S48, S49 y S50, pregunta 29 de docs/21) y que los lea un tramitador. Con el modelo simulado, nada de esto mide si una IA los entendería.
 
+### Q15 · Cifras que un cliente entiende
+**Hecho el 27/12:** «Cómo va», en Siniestros cuando no hay ninguno abierto. `src/varios/seguros/metricas.py`, `GET /siniestros/metricas` y pruebas en `tests/db/test_metricas_siniestro.py`. Se calcula al pedirlo con lo que ya estaba guardado: ni tablas ni columnas nuevas.
+
+| Cifra | Cómo se cuenta | Qué no dice |
+|---|---|---|
+| De que llega a que se revisa | Mediana, menor y mayor, desde que el mensaje entra en el programa hasta la última revisión que vale; aparte, hasta abrir el parte | Es de reloj, con las esperas. No es lo que trabaja nadie ni lo que se ahorra: para eso hay que medir antes cómo se hace hoy |
+| Leídos bien a la primera | Casos en los que la persona no cambió ningún dato. Separa el dato **mal** leído del que **no constaba** y del leído a mano | Con la IA simulada, nada de una IA. Una persona que acepta sin mirar también cuenta como bien |
+| Coste de la IA por siniestro | Solo si se sabe el de todas las lecturas | Con la simulada pone «No se sabe», no 0 € |
+| Los lleva una persona | Casos y motivo, con el nombre del catálogo; también los que traen órdenes escondidas, los devueltos y los parados | Un caso puede tener varios motivos |
+
+Siempre va el recuento al lado del porcentaje, y arriba se dice que los siniestros son inventados y la IA, simulada.
+
+**Queda:** son de todo lo que hay en la base, sin elegir fechas. Un tramitador tiene que decir si son las cifras que miraría.
+
 ### Revisión independiente de Q9 a Q13
 **Hecha el 24/12, antes de subir nada,** por un revisor que no había visto el trabajo y que reprodujo cada fallo. Arreglado, con su prueba en `tests/db/test_revision_q9_q13.py` y `tests/test_medicion.py`:
 

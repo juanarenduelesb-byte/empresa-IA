@@ -21,6 +21,7 @@ from varios.procesos.reglas import AprobacionInvalida, Identidad
 from varios.seguros.apertura import Ramo
 from varios.seguros.expediente import Expediente
 from varios.seguros.extraccion import causas, simulado_de_casos
+from varios.seguros.metricas import metricas
 from varios.seguros.proceso import CeoSinSenales, ProcesoSiniestro, vuelta
 
 from .idp_simulado import ENTORNOS
@@ -60,6 +61,13 @@ def bandeja(ctx: Ctx) -> dict:
                               "excepciones": (r or p).resultado["excepciones"] if p else []})
         lista.sort(key=lambda x: x["plazo_libro"] is None)  # Q10: primero, a los que se les acaba el plazo
         return {"siniestros": lista, "se_puede_avanzar": _simulado()}
+
+
+@router.get("/metricas")
+def ver_metricas(ctx: Ctx) -> dict:
+    """Q15: tiempo, lectura sin corregir, lo que acaba en una persona y coste de la IA, solo del cliente del token."""
+    with ctx.abrir() as repo:
+        return metricas(repo)
 
 
 @router.get("/{encargo_id}")

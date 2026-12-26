@@ -43,6 +43,8 @@ function aCent(texto) {
   const n = Number(t);
   return t !== "" && Number.isFinite(n) ? Math.round(n * 100) : NaN;
 }
+// Un número entero escrito a mano: «20.000» son veinte mil. NaN si lleva decimales o letras, nunca un 1 por defecto.
+function aEntero(texto) { const t = String(texto).replace(/\s/g, ""), n = /^[1-9]\d{0,2}(\.\d{3})+$/.test(t) ? t.replace(/\./g, "") : t; return /^\d+$/.test(n) ? Number(n) : NaN; }
 // Fecha en formato español: 03/12/2026 o 03/12/2026 10:30.
 function fecha(iso) {
   if (!iso) return "";
@@ -4032,7 +4034,8 @@ async function pantallaPresupuesto(ordenId, ctx, volver, alCambiar) {
           cuerpo.mano_obra_decimas = Math.round(hh * 10);
         }
       } else {
-        cuerpo.cantidad = Number(cantidad.value) || 1;
+        cuerpo.cantidad = aEntero(cantidad.value);
+        if (!(cuerpo.cantidad >= 1)) { cantidad.focus(); throw new Error("Cuántas piezas son: un número entero. Medio litro se apunta como 1, con su precio."); }
         if (producto.value) cuerpo.producto_id = Number(producto.value);
         else {
           cuerpo.descripcion = descripcion.value.trim();
@@ -4427,7 +4430,7 @@ function bloqueGarantia(r, ordenId, recarga) {
       h("input", { name: "km", inputmode: "numeric", placeholder: "Kilómetros", "aria-label": "Kilómetros de garantía de la pieza" }),
       h("input", { name: "nota", maxlength: 300, placeholder: "De dónde sale (fabricante, proveedor)", "aria-label": "Nota" }),
       h("button", { type: "submit", class: "secundario" }, "Apuntar la garantía de la pieza"));
-    const n = (v) => v.trim() === "" ? null : Number(v.trim().replace(/[.\s]/g, ""));
+    const n = (v) => { if (v.trim() === "") return null; const x = aEntero(v); if (Number.isNaN(x)) throw new Error("Meses y kilómetros: escribe números enteros."); return x; };
     f.addEventListener("submit", intenta(async (ev) => { ev.preventDefault(); await recarga(await api("POST", `/api/ordenes/${ordenId}/trabajos/${f.elements.trabajo.value}/garantia-pieza`, { meses: n(f.elements.meses.value), km: n(f.elements.km.value), nota: f.elements.nota.value.trim() || null })); avisa("Garantía de la pieza apuntada."); }));
     partes.push(h("details", {}, h("summary", {}, "¿Una pieza tiene más garantía que la reparación?"), h("p", { class: "tenue pequeno" }, `Esta reparación tendrá ${[pl.meses ? plural(pl.meses, "mes", "meses") : pl.dias ? plural(pl.dias, "día", "días") : null, pl.km ? km(pl.km) : null].filter(Boolean).join(" o ")} (${pl.de === "ley" ? "la de la ley" : "la del taller"}). Si la pieza tiene más, para ella vale la suya (art. 16.2). Se apunta antes de entregar y no cambia.`), f));
   }
@@ -4655,7 +4658,7 @@ async function vistaAjustesTaller() {
     h("label", {}, "Precio por día de estancia", h("input", { name: "precio", inputmode: "decimal", value: a.estancia_precio_dia_cent === null ? "" : String(a.estancia_precio_dia_cent / 100).replace(".", ","), placeholder: "Sin apuntar" }), h("span", { class: "tenue pequeno" }, "Solo se propone; nunca se cobra sola.")),
     h("p", { class: "alerta" }, a.norma),
     h("div", { class: "acciones" }, h("button", { type: "submit" }, "Guardar")));
-  const num = (v) => v.trim() === "" ? null : Number(v.trim());
+  const num = (v) => { if (v.trim() === "") return null; const x = aEntero(v); if (Number.isNaN(x)) throw new Error("Meses, kilómetros y días: escribe números enteros."); return x; };
   f.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
     const precio = f.elements.precio.value.trim() === "" ? null : aCent(f.elements.precio.value);

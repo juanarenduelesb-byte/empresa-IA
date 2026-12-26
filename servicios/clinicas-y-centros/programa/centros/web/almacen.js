@@ -15,7 +15,8 @@ function vaAAlmacen(sub) { return () => { estado.subAlmacen = sub; muestra("alma
 const UNIDAD_GRANDE = { g: "kg", ml: "l", ud: "ud", racion: "raciones" };
 const VECES = { g: 10000, ml: 10000, ud: 10, racion: 10 };
 function leeCantidadAlmacen(t, u, que) {
-  const n = Number(String(t).trim().replace(",", "."));
+  const d = u === "ud" || u === "racion" ? leeGramos(t) : null;  // «1.500» huevos son mil quinientos; «1.500» kg, uno y medio
+  const n = d === null ? Number(String(t).trim().replace(",", ".")) : d / 10;
   if (String(t).trim() === "" || !Number.isFinite(n) || n < 0) throw new Error(`${que}: escribe una cantidad en ${UNIDAD_GRANDE[u]}, por ejemplo ${u === "ud" || u === "racion" ? "12" : "2,5"}.`);
   return Math.round(n * VECES[u]);
 }

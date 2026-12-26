@@ -1,6 +1,9 @@
 """Repaso del 26/12/2026: los precios con tres decimales, al importar una tarifa. Todo inventado."""
 
+import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -48,3 +51,35 @@ def test_los_importes_escritos_se_leen_todos_igual():
     a_mano = [(f.name, n) for f in sorted(web.glob("*.js")) for n, x in enumerate(f.read_text("utf-8").splitlines(), 1)
               if re.search(r"\* 100\)", x) and re.search(r"""replace\(["/]""", x)]
     assert a_mano == []
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="sin Node no se puede ejecutar la pantalla")
+def test_lo_que_se_escribe_en_la_pantalla():
+    """Una caja de «6.000» gramos entraba como de seis; cuatro piezas y media, como una; 20.000 km, como veinte."""
+    web = Path(importar.__file__).parent / "web"
+    texto = {f: (web / f).read_text("utf-8") for f in ("app.js", "hosteleria.js", "almacen.js")}
+
+    def funcion(archivo, nombre):
+        t = texto[archivo]
+        desde = t.index(f"function {nombre}(")
+        una = t[desde:t.index("\n", desde)]
+        return una if una.endswith("}") else t[desde:t.index("\n}", desde) + 2]
+
+    codigo = "\n".join([
+        *(funcion("app.js", f) for f in ("aCent", "aEntero")),
+        *(funcion("hosteleria.js", f) for f in ("aDecimas", "leeGramos")),
+        re.search(r"const UNIDAD_GRANDE = .*", texto["almacen.js"])[0],
+        re.search(r"const VECES = .*", texto["almacen.js"])[0], funcion("almacen.js", "leeCantidadAlmacen"),
+        """console.log(JSON.stringify([
+          ["12.50", "12,50", "1.234,50", "8.450", "0.350", "12 €", ""].map(aCent),
+          ["20.000", "3", " 1.234.567 ", "4,5", "4.5", "", "x", "-1"].map(aEntero),
+          ["6.000", "1.500,5", "200", "2,5", "2.5", "0.125", ""].map(leeGramos),
+          [["1.500", "kg"], ["1.500", "ud"], ["2,5", "g"], ["1.500", "g"], ["12", "racion"]].map(([t, u]) =>
+            u === "kg" ? null : leeCantidadAlmacen(t, u, "")),
+        ]))"""])
+    r = subprocess.run(["node", "-e", codigo], capture_output=True, text=True, timeout=60, check=True)
+    dinero, enteros, gramos, almacen = json.loads(r.stdout)
+    assert dinero == [1250, 1250, 123450, 845000, 35, 1200, None]
+    assert enteros == [20000, 3, 1234567, None, None, None, None, None]
+    assert gramos == [60000, 15005, 2000, 25, 25, 1, None]
+    assert almacen == [None, 15000, 25000, 15000, 120]

@@ -10,6 +10,8 @@ function aDecimas(t) {
   if (String(t).trim() === "" || !Number.isFinite(n)) return null;
   return Math.round(n * 10);
 }
+// Gramos y mililitros se escriben en miles: «6.000» son seis kilos, no seis gramos (una caja salía mil veces más cara).
+function leeGramos(t) { const s = String(t).replace(/\s/g, ""); return aDecimas(/^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(s) ? s.replace(/\./g, "") : s); }
 function leeTemp(input, congela = false) {
   let d = aDecimas(input.value);
   if (d === null) throw new Error(NOTA_TEMP);
@@ -205,7 +207,7 @@ async function dialogoPlato(id, lista) {
   pone();
   form.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
-    const dec = (t, que) => { const d = aDecimas(t); if (d === null || d < 1) throw new Error(`${que}: escribe una cantidad, por ejemplo 200.`); return d; };
+    const dec = (t, que) => { const d = leeGramos(t); if (d === null || d < 1) throw new Error(`${que}: escribe una cantidad, por ejemplo 200.`); return d; };
     const plato = tipo.value === "plato", precio = plato ? importe(form, "precio", "El precio", false) : null;
     const datos = { nombre: valor(form, "nombre"), tipo: tipo.value, categoria: plato ? valor(form, "categoria") || null : null, descripcion: plato ? valor(form, "descripcion") || null : null, rinde_d: dec(valor(form, "rinde"), "Lo que sale"), unidad: plato ? null : valor(form, "unidad"), precio_cent: precio, en_carta: plato && form.elements.en_carta.checked, activo: true,
       lineas: [...cajaLineas.children].map((f) => { const s = f.querySelector("select"), [c, m] = f.querySelectorAll("input"); if (!s.value) throw new Error("Elige el ingrediente de cada línea o quítala."); return { [s.value[0] === "i" ? "ingrediente_id" : "elaboracion_id"]: Number(s.value.slice(1)), cantidad_d: dec(c.value, "La cantidad"), merma_bp: aPuntos(m.value, "La merma") || 0 }; }),
@@ -273,7 +275,7 @@ function dialogoIngrediente(i, r) {
     h("div", { class: "acciones" }, h("button", { type: "submit", class: "secundario" }, "Apuntar el precio")));
   formPrecio.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
-    const d = aDecimas(valor(formPrecio, "cantidad"));
+    const d = leeGramos(valor(formPrecio, "cantidad"));
     if (!d || d < 1) throw new Error("Di cuánto trae, por ejemplo 6000.");
     const x = await api("POST", `/api/carta/ingredientes/${i.id}/precios`, { proveedor: valor(formPrecio, "proveedor"), formato: valor(formPrecio, "formato"), cantidad_d: d, precio_cent: importe(formPrecio, "precio", "El precio"), fecha: valor(formPrecio, "fecha") });
     cierraDialogo(); avisa(x.revisar ? `${i.nombre} viene de otro proveedor: mira su etiqueta y revisa los alérgenos.` : "Precio apuntado. Los costes ya están al día.", x.revisar); await pintaCarta();

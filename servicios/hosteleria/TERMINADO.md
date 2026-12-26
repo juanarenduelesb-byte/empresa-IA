@@ -12,6 +12,8 @@ Lo que tiene que hacer el programa de Hostelería para darse por terminado, con 
 
 **Construido el 25/12/2026 (H4):** ventas del TPV desde un CSV o un Excel. Código en `ventas_tpv.py`, pantalla «Ventas y coste» en `web/almacen.js`, pruebas en `tests/centros/test_hosteleria_ventas.py`, [capturas](../../docs/informes/capturas/2026-12-25/hosteleria-ventas/). HO10 en ✔ y, con las ventas dentro, **HO11 también**: la diferencia de un recuento se reparte entre receta, tirado y sin explicar. Límite: de un día solo se sabe el total, así que un recuento a mitad del servicio engaña; la pantalla pide contar antes de abrir. No se ha probado con el archivo de ningún TPV de verdad. **Repaso del 26/12/2026:** también lee los cierres con el nombre del local encima de los títulos, con títulos de familia entre los platos y con tres decimales («1.500» es ración y media, no mil quinientas). Sigue sin probarse con el archivo de un TPV de verdad.
 
+**El primer día (N2, 27/12/2026):** la carta y los ingredientes entran desde un Excel o un CSV (Gestión › Importar y exportar). Las recetas y los alérgenos los sigue poniendo una persona.
+
 **Remate del 25/12/2026 (H5):** «Hoy» repasado, demo de 40 platos y un día entero recorrido como dueño, encargado, cocina y sala, con lo que falló y se arregló en la [auditoría](auditoria/AUDITORIA.md). Para enseñarlo, la [guía](GUIA.md).
 
 A diferencia de las otras familias, aquí no hay competidor que copiar (README). Cada línea sale de una norma leída ([normativa.md](normativa.md)) o de lo que hacen los programas del sector leídos el 13/12/2026 (fuentes al final). Lo común del núcleo (arranque, PIN, roles, copias, importar, tablets, estilo; N1 a N3, N18, N20 a N23 de centros) se da por heredado y no se repite.

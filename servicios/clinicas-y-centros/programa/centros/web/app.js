@@ -6036,7 +6036,7 @@ async function pintaGestion() {
   if (tieneModulo("comisiones")) pestanas.push(["comisiones", dir ? "Comisiones" : "Mis comisiones"]);
   if (tieneModulo("ejercicios") && esClinico()) pestanas.push(["ejercicios", "Ejercicios"]);
   if (esGestion()) pestanas.push(["tablets", "Tablets y móviles"]);
-  if (dir) pestanas.push(["importar", hosteleria ? "Exportar" : "Importar y exportar"], ["copias", "Copias de seguridad"]);
+  if (dir) pestanas.push(["importar", "Importar y exportar"], ["copias", "Copias de seguridad"]);
   if (!pestanas.some((p) => p[0] === estado.pestanaGestion)) estado.pestanaGestion = pestanas.length ? pestanas[0][0] : null;
   const cabecera = h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Gestión"),
     h("p", { class: "tenue" }, dir ? soloFacturas() ? "Equipo, tablets y copias. El nombre y el NIF del negocio están en Facturas." : hosteleria ? "Equipo, tablets y copias. Los platos están en Carta y el plan, en Cocina." : tieneModulo("presupuestos") ? "Equipo, tipos de visita, horario y copias. Las tarifas y tus datos están en Presupuestos." : `Equipo, ${tieneModulo("coches") || tieneModulo("obras") ? "visitas" : "servicios"} y precios, horario, salas y textos ${delCentro()}. Solo lo ve dirección.` : "La configuración del centro la lleva dirección. Aquí tienes lo tuyo.")));
@@ -6562,8 +6562,8 @@ function dialogoRestaurar(c, repinta) {
 // --- Importar y exportar (C1) ---
 // Tres pasos, como los importadores de los programas de gestión conocidos: elegir el archivo, decir qué es cada
 // columna (con ejemplos de lo que trae) y ver fila a fila qué va a pasar antes de guardar nada.
-const TIPOS_IMPORTAR = [["clientes", "Clientes"], ["servicios", "Servicios"], ["productos", "Productos"], ["bonos", "Bonos pendientes"], ["citas", "Citas futuras"], ["ventas", "Historial de ventas"], ["vehiculos", "Vehículos"], ["partidas", "Partidas del banco de precios"]];
-const NOMBRE_TIPO = { clientes: ["cliente", "clientes"], servicios: ["servicio", "servicios"], productos: ["producto", "productos"], bonos: ["bono", "bonos"], citas: ["cita", "citas"], ventas: ["venta", "ventas"], vehiculos: ["vehículo", "vehículos"], partidas: ["partida", "partidas"] };
+const TIPOS_IMPORTAR = [["clientes", "Clientes"], ["servicios", "Servicios"], ["productos", "Productos"], ["bonos", "Bonos pendientes"], ["citas", "Citas futuras"], ["ventas", "Historial de ventas"], ["vehiculos", "Vehículos"], ["partidas", "Partidas del banco de precios"], ["platos", "Platos de la carta"], ["ingredientes", "Ingredientes"]];
+const NOMBRE_TIPO = { clientes: ["cliente", "clientes"], servicios: ["servicio", "servicios"], productos: ["producto", "productos"], bonos: ["bono", "bonos"], citas: ["cita", "citas"], ventas: ["venta", "ventas"], vehiculos: ["vehículo", "vehículos"], partidas: ["partida", "partidas"], platos: ["plato", "platos"], ingredientes: ["ingrediente", "ingredientes"] };
 const ESTADO_FILA = { nueva: ["Entra", "ok"], repetida: ["Ya estaba", "gris"], error: ["No entra", "mal"] };
 const TIPO_FEMENINO = new Set(["citas", "ventas"]);  // «ninguna cita», «importadas»
 const imp = { archivo: null, analisis: null, tipo: null, columnas: {}, conTitulos: true, vista: null };
@@ -6617,7 +6617,7 @@ async function vistaImportar() {
           await repinta();
         }) }, "Deshacer")))))))) : null;
 
-  if (sinCitas()) return h("div", { class: "pila" }, exportarTarjeta);  // hostelería: no hay clientes que traer
+  if (soloFacturas()) return h("div", { class: "pila" }, exportarTarjeta);  // no hay clientes que traer
   return h("div", { class: "pila" }, h("section", { class: "tarjeta" }, pasoImportar(repinta)), historial, exportarTarjeta);
 }
 
@@ -6641,7 +6641,7 @@ function cabeceraPasos(n) {
 function paso1(caja, siguiente) {
   const entrada = h("input", { type: "file", accept: ".csv,.xlsx,.xlsm,.txt", id: "archivo-importar", class: "solo-lector" });
   const zona = h("label", { class: "zona-archivo", for: "archivo-importar" },
-    h("strong", {}, "Elige el archivo de tu programa anterior"),
+    h("strong", {}, tieneModulo("carta") ? "Elige el archivo con tu carta o tus ingredientes" : "Elige el archivo de tu programa anterior"),
     h("span", { class: "tenue" }, "Excel (.xlsx) o CSV. Hasta 5 MB y 20.000 filas."), entrada);
   entrada.addEventListener("change", intenta(async () => {
     const f = entrada.files[0];
@@ -6650,16 +6650,21 @@ function paso1(caja, siguiente) {
     try {
       const b64 = await leeArchivo(f);
       const a = await api("POST", "/api/importar/analizar", { nombre: f.name, contenido_base64: b64 });
-      Object.assign(imp, { archivo: { nombre: f.name, b64 }, analisis: a, tipo: a.tipo_probable, columnas: { ...a.sugerencias[a.tipo_probable] }, conTitulos: true, vista: null });
+      Object.assign(imp, { archivo: { nombre: f.name, b64 }, analisis: a, tipo: a.tipo_probable, columnas: { ...a.sugerencias[a.tipo_probable] }, conTitulos: a.con_titulos !== false, vista: null });
       siguiente();
-    } catch (e) { zona.classList.remove("cargando-archivo"); zona.querySelector("strong").textContent = "Elige el archivo de tu programa anterior"; entrada.value = ""; throw e; }
+    } catch (e) { zona.classList.remove("cargando-archivo"); zona.querySelector("strong").textContent = "Elige otra vez el archivo"; entrada.value = ""; throw e; }
   }));
+  if (tieneModulo("carta")) return [cabeceraPasos(1), h("h2", {}, "Traer tu carta desde un archivo"),
+    h("p", { class: "tenue" }, "Vale un Excel o un CSV con el nombre de cada plato, su apartado y su precio, como el que saca tu TPV. Otro archivo, aparte, con los ingredientes que compras. Antes de guardar nada verás qué entra y qué no."),
+    zona,
+    h("p", { class: "tenue pequeno" }, "Los platos entran fuera de la carta: cada uno sale en ella cuando le pones la receta, porque de ahí salen los alérgenos. Los alérgenos de cada ingrediente los marca una persona, mirando la etiqueta.")];
   return [cabeceraPasos(1), h("h2", {}, "Importar desde otro programa"),
     tieneModulo("presupuestos") ? h("p", { class: "tenue" }, "Trae tus tarifas, tus clientes y las citas que faltan desde un Excel o CSV. Para las tarifas basta con dos columnas: qué haces y el precio sin IVA. Antes de guardar nada verás qué entra, qué ya estaba y qué tiene un error, y siempre se puede deshacer.") : h("p", { class: "tenue" }, "Trae los clientes, servicios, productos, bonos, citas que faltan e historial de ventas que tenías en otro programa. Antes de guardar nada verás qué entra, qué ya estaba y qué tiene un error, y siempre se puede deshacer."),
     zona,
     tieneModulo("presupuestos") ? null : h("ol", { class: "orden-importar tenue pequeno" },
       h("li", {}, h("strong", {}, "Servicios"), " (y productos), para que los bonos y las citas sepan a qué servicio van."),
       h("li", {}, h("strong", {}, "Clientes"), ". Los repetidos por teléfono o correo no se duplican."),
+      tieneModulo("vehiculos") ? h("li", {}, h("strong", {}, "Vehículos"), ". Si el archivo trae el coche y su dueño juntos, tráelo dos veces: primero como «Clientes» y después como «Vehículos».") : null,
       h("li", {}, h("strong", {}, "Bonos pendientes"), ", con las sesiones que les quedan."),
       h("li", {}, h("strong", {}, "Citas futuras"), ", con las reglas de la agenda: horario, ausencias y que nadie tenga dos a la vez. El día y la hora pueden ir juntos o en dos columnas; las pasadas no entran."),
       h("li", {}, h("strong", {}, "Historial de ventas"), ", que se ve en la ficha de cada cliente. No es caja: no se factura ni cuenta en el cierre ni en los informes."))];
@@ -6688,20 +6693,23 @@ function paso2(siguiente) {
       h("td", { class: "tenue ejemplos" }, ejemplos.length ? ejemplos.join(" · ") : "(vacía)"),
       h("td", {}, sel));
   });
-  const faltan = campos.filter((c) => c.obligatorio && !(c.clave in imp.columnas)).map((c) => c.etiqueta);
+  // Una tarifa sin duraciones entra con 30 minutos, y «Marca/Modelo» juntos se parten: lo dice la vista previa
+  const sobra = (k) => (k === "duracion" && imp.tipo === "servicios" && "nombre" in imp.columnas && "precio" in imp.columnas)
+    || (k === "modelo" && imp.tipo === "vehiculos" && /modelo/i.test(a.titulos[imp.columnas.marca] || ""));
+  const faltan = campos.filter((c) => c.obligatorio && !(c.clave in imp.columnas) && !sobra(c.clave)).map((c) => c.etiqueta);
   if (imp.tipo === "clientes" && !("nombre" in imp.columnas) && !("nombre_completo" in imp.columnas)) faltan.push("Nombre");
   if (imp.tipo === "bonos" && !("sesiones" in imp.columnas) && !("restantes" in imp.columnas)) faltan.push("Sesiones del bono o las que quedan");
   if (imp.tipo === "vehiculos" && !("matricula" in imp.columnas) && !("bastidor" in imp.columnas)) faltan.push("Matrícula o Bastidor");
   if (imp.tipo === "partidas" && !["precio", "mano_obra", "material", "maquinaria", "subcontrata"].some((k) => k in imp.columnas)) faltan.push("Precio sin IVA (o su descompuesto)");
   const hoja = a.hojas.length > 1 ? h("label", {}, "Hoja del Excel", h("select", { onchange: intenta(async (ev) => {
     const r = await api("POST", "/api/importar/analizar", { nombre: imp.archivo.nombre, contenido_base64: imp.archivo.b64, hoja: ev.target.value });
-    Object.assign(imp, { analisis: r, tipo: r.tipo_probable, columnas: { ...r.sugerencias[r.tipo_probable] } }); siguiente();
+    Object.assign(imp, { analisis: r, tipo: r.tipo_probable, columnas: { ...r.sugerencias[r.tipo_probable] }, conTitulos: r.con_titulos !== false }); siguiente();
   }) }, a.hojas.map((n) => h("option", { value: n, selected: n === a.hoja }, n)))) : null;
-  const titulos = interruptor("La primera fila son los títulos", imp.conTitulos, (ev) => { imp.conTitulos = ev.target.checked; siguiente(); });
+  const titulos = interruptor("El archivo trae títulos de columna", imp.conTitulos, (ev) => { imp.conTitulos = ev.target.checked; siguiente(); });
   return [cabeceraPasos(2),
     h("div", { class: "titulo-bloque" }, h("h2", {}, `«${imp.archivo.nombre}»`), h("span", { class: "tenue pequeno" }, plural(a.filas + (imp.conTitulos ? 0 : 1), "fila", "filas"))),
     h("div", { class: "fila-importar" }, h("div", {}, h("span", { class: "etiqueta-campo" }, "Qué vas a importar"), tipos), hoja, titulos),
-    h("p", { class: "tenue pequeno" }, "Hemos reconocido las columnas por su título. Revisa a qué va cada una; lo que no te sirva, déjalo en «No importar»."),
+    h("p", { class: "tenue pequeno" }, `${a.con_titulos === false ? "No trae títulos, así que lo hemos deducido de lo que lleva dentro." : "Hemos reconocido las columnas por su título."} Revisa a qué va cada una; lo que no te sirva, déjalo en «No importar».`),
     h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-columnas" },
       h("thead", {}, h("tr", {}, h("th", {}, "Columna del archivo"), h("th", {}, "Lo que trae"), h("th", {}, "Va a"))), h("tbody", {}, filas))),
     faltan.length ? h("p", { class: "aviso-linea" }, `Falta decir qué columna es: ${faltan.join(", ")}.`) : null,
@@ -6721,42 +6729,44 @@ function pedidoImportar() {
 function paso3(siguiente, repinta) {
   const v = imp.vista;
   const [uno, varios] = NOMBRE_TIPO[v.tipo];
+  const textoImportar = v.nuevas ? `Importar ${plural(v.nuevas, uno, varios)}` : "Poner mis precios";
   const cifra = (n, texto, clase) => h("div", { class: `cifra-importar ${clase}` }, h("strong", {}, n), h("span", {}, texto));
   const etiquetas = Object.fromEntries(imp.analisis.campos[v.tipo].map((c) => [c.clave, c.etiqueta]));
   const resumenFila = (f) => {
     const c = f.celdas || {};
     if (v.tipo === "clientes") return [c.nombre, c.apellidos].filter(Boolean).join(" ") || c.nombre_completo || "(sin nombre)";
     if (v.tipo === "bonos" || v.tipo === "citas") return [c.cliente, c.servicio].filter(Boolean).join(" · ");
+    if (v.tipo === "vehiculos") return [c.matricula || c.bastidor, c.marca, c.modelo].filter(Boolean).join(" ") || "(sin matrícula)";
     if (v.tipo === "ventas") return [c.cliente, c.concepto].filter(Boolean).join(" · ");
     return c.nombre || "(sin nombre)";
   };
-  const detalle = (f) => f.motivo || Object.entries(f.celdas || {}).filter(([k, x]) => x && !["nombre", "apellidos", "nombre_completo", "cliente", "servicio", "concepto"].includes(k)).slice(0, 3).map(([k, x]) => `${etiquetas[k] || k}: ${x}`).join(" · ");
+  const detalle = (f) => f.aviso || f.motivo || Object.entries(f.celdas || {}).filter(([k, x]) => x && !["nombre", "apellidos", "nombre_completo", "cliente", "servicio", "concepto"].includes(k)).slice(0, 3).map(([k, x]) => `${etiquetas[k] || k}: ${x}`).join(" · ");
   const tabla = h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-vista-importar" },
     h("thead", {}, h("tr", {}, h("th", { class: "num" }, "Fila"), h("th", {}, mayus(uno)), h("th", {}, "Qué pasa"), h("th", {}, "Detalle"))),
     h("tbody", {}, v.filas.map((f) => h("tr", { class: `f-${f.estado}` },
       h("td", { class: "num tenue" }, f.fila), h("td", {}, h("strong", {}, resumenFila(f))),
-      h("td", {}, h("span", { class: `pastilla ${ESTADO_FILA[f.estado][1]}` }, ESTADO_FILA[f.estado][0])),
+      h("td", {}, h("span", { class: `pastilla ${"cambia" in f ? "ok" : ESTADO_FILA[f.estado][1]}` }, "cambia" in f ? "Se cambia" : ESTADO_FILA[f.estado][0])),
       h("td", { class: f.estado === "error" ? "motivo-error" : "tenue" }, detalle(f)))))));
   return [cabeceraPasos(3),
-    h("h2", {}, v.nuevas ? `${v.nuevas === 1 ? "Va" : "Van"} a entrar ${plural(v.nuevas, uno, varios)}` : `No entra ${TIPO_FEMENINO.has(v.tipo) ? "ninguna" : "ningún"} ${uno}`),
-    h("div", { class: "cifras-importar" }, cifra(v.nuevas, v.nuevas === 1 ? "entra" : "entran", "ok"), cifra(v.repetidas, "ya estaban (se saltan)", "gris"), cifra(v.errores, v.errores === 1 ? "tiene un error" : "tienen un error", v.errores ? "mal" : "gris")),
+    h("h2", {}, !v.nuevas && v.cambian ? `Se cambia el precio de ${plural(v.cambian, uno, varios)}` : v.nuevas ? `${v.nuevas === 1 ? "Va" : "Van"} a entrar ${plural(v.nuevas, uno, varios)}` : `No entra ${TIPO_FEMENINO.has(v.tipo) ? "ninguna" : "ningún"} ${uno}`),
+    h("div", { class: "cifras-importar" }, cifra(v.nuevas, v.nuevas === 1 ? "entra" : "entran", "ok"), v.cambian ? cifra(v.cambian, v.cambian === 1 ? "cambia de precio" : "cambian de precio", "ok") : null, cifra(v.repetidas - v.cambian, "ya estaban (se saltan)", "gris"), cifra(v.errores, v.errores === 1 ? "tiene un error" : "tienen un error", v.errores ? "mal" : "gris")),
     v.errores ? h("p", { class: "tenue pequeno" }, "Las filas con error no entran. Puedes importar las buenas ahora, corregir el archivo y volver a importarlo: las que ya entraron saldrán como «ya estaban».") : null,
     tabla,
     v.recortada ? h("p", { class: "tenue pequeno" }, "Se enseñan las primeras 300 filas con algo que revisar.") : null,
     v.nuevas > 20 ? h("p", { class: "tenue pequeno" }, `Y ${v.nuevas - 20} ${varios} más que entran sin problema.`) : null,
     h("div", { class: "acciones" },
       h("button", { type: "button", class: "secundario", onclick: () => { imp.vista = null; siguiente(); } }, "Volver a las columnas"),
-      v.nuevas ? h("button", { type: "button", onclick: intenta(async (ev) => {
+      v.nuevas || v.cambian ? h("button", { type: "button", onclick: intenta(async (ev) => {
         const b = ev.currentTarget; b.disabled = true; b.textContent = "Importando…";
         try {
           const r = await api("POST", "/api/importar", pedidoImportar());
           const hecho = `importad${TIPO_FEMENINO.has(v.tipo) ? "a" : "o"}${r.creadas === 1 ? "" : "s"}`;
-          avisa(`${mayus(plural(r.creadas, uno, varios))} ${hecho}. Si algo no está bien, «Deshacer» en la lista de abajo.`);
+          avisa([r.creadas ? `${mayus(plural(r.creadas, uno, varios))} ${hecho}.` : "", r.cambiadas ? `${plural(r.cambiadas, "precio", "precios")} de ejemplo ${r.cambiadas === 1 ? "cambiado" : "cambiados"} por ${r.cambiadas === 1 ? "el tuyo" : "los tuyos"}.` : "", r.creadas ? "Si algo no está bien, «Deshacer» en la lista de abajo." : ""].filter(Boolean).join(" "));
           Object.assign(imp, { archivo: null, analisis: null, vista: null });
           await cargaCatalogo();
           await repinta();
-        } catch (e) { b.disabled = false; b.textContent = `Importar ${plural(v.nuevas, uno, varios)}`; throw e; }
-      }) }, `Importar ${plural(v.nuevas, uno, varios)}`) : null)];
+        } catch (e) { b.disabled = false; b.textContent = textoImportar; throw e; }
+      }) }, textoImportar) : null)];
 }
 
 // --- Plantillas de consentimiento ---

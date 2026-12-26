@@ -32,8 +32,8 @@ tags:
 - [[docs/32-mandato-agentes-analisis|Mandato de agentes · Análisis previo a la fase 1]]
 - [[Inicio|Inicio · cerebro de Varios]]
 - [[docs/18-flujo-de-calidad-y-aprendizaje|18 · Flujo de calidad y aprendizaje continuo en la oficina]]
-- [[negocio/_texto/README|Texto generado]]
 - [[docs/41-oficina-al-dia|41 · La oficina, siempre al día]]
+- [[negocio/_texto/README|Texto generado]]
 - [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
 
 ## Decisiones

@@ -29,7 +29,7 @@ GESTION = ("admin", "recepcion")
 # Lo que usa este perfil. Lo demás (clientes, citas, caja, facturas…) no existe aquí, aunque la ruta sea nueva.
 PERMITIDAS = ("/api/catalogo", "/api/hoy", "/api/sesion", "/api/yo", "/api/carta", "/api/cocina", "/api/almacen",
               "/api/turnos", "/api/sala", "/api/gestion", "/api/copias", "/api/exportar.zip",
-              "/api/importaciones", "/api/red")
+              "/api/importar", "/api/importaciones", "/api/red")
 
 
 def motivo_prohibido(ruta: str) -> str | None:

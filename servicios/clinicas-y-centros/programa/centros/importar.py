@@ -48,9 +48,12 @@ from .errores import DatoNoValido, ErrorCentro, NoEncontrado
 MAX_BYTES = 5 * 1024 * 1024
 MAX_FILAS = 20_000
 MAX_VISTA = 300  # filas que se devuelven en la vista previa (los errores, todos hasta este tope)
-TIPOS = ("clientes", "servicios", "productos", "bonos", "citas", "ventas", "vehiculos", "partidas")
+TIPOS = ("clientes", "servicios", "productos", "bonos", "citas", "ventas", "vehiculos", "partidas", "platos",
+         "ingredientes")
+MAX_ENCIMA = 10  # líneas que puede llevar un listado por encima de los títulos (el nombre del negocio, la fecha…)
+DURACION_SIN_DECIR = 30  # una tarifa de papel casi nunca dice cuánto dura cada cosa
 # Tipos que solo salen en los sectores que tienen ese módulo.
-SOLO_CON_MODULO = {"vehiculos": "vehiculos", "partidas": "obras"}
+SOLO_CON_MODULO = {"vehiculos": "vehiculos", "partidas": "obras", "platos": "carta", "ingredientes": "carta"}
 
 NS = {
     "m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
@@ -64,12 +67,15 @@ CAMPOS: dict[str, list[tuple[str, str, bool, tuple[str, ...]]]] = {
         ("nombre", "Nombre", False, ("nombre", "name", "first name", "nombre de pila")),
         ("apellidos", "Apellidos", False, ("apellidos", "apellido", "primer apellido", "surname", "last name")),
         ("nombre_completo", "Nombre y apellidos juntos", False,
-         ("nombre completo", "nombre y apellidos", "cliente", "nombre cliente", "full name", "paciente")),
+         ("nombre completo", "nombre y apellidos", "cliente", "nombre cliente", "full name", "paciente", "titular",
+          "propietario")),
         ("telefono", "Teléfono", False, ("telefono", "movil", "tel", "telefono movil", "telf", "tlf", "celular",
                                          "phone", "mobile", "telefono 1")),
         ("email", "Correo", False, ("email", "e mail", "correo", "correo electronico", "mail")),
         ("fecha_nacimiento", "Fecha de nacimiento", False,
-         ("fecha de nacimiento", "fecha nacimiento", "nacimiento", "f nacimiento", "cumpleanos", "birthday")),
+         ("fecha de nacimiento", "fecha nacimiento", "nacimiento", "f nacimiento", "cumpleanos", "birthday", "cumple",
+          "f nac",
+          "fecha nac")),
         ("acepta_comunicaciones", "Acepta comunicaciones", False,
          ("acepta comunicaciones", "comunicaciones", "publicidad", "acepta publicidad", "newsletter",
           "consentimiento comercial", "marketing")),
@@ -79,8 +85,10 @@ CAMPOS: dict[str, list[tuple[str, str, bool, tuple[str, ...]]]] = {
         ("fiscal_direccion", "Dirección (para facturas)", False, ("direccion", "domicilio", "direccion fiscal")),
     ],
     "servicios": [
-        ("nombre", "Nombre", True, ("nombre", "servicio", "tratamiento", "descripcion", "concepto")),
-        ("duracion", "Duración", True, ("duracion", "duracion min", "minutos", "tiempo", "duracion minutos")),
+        ("nombre", "Nombre", True, ("nombre", "servicio", "tratamiento", "descripcion", "concepto",
+                                    "trabajo", "operacion")),
+        ("duracion", "Duración", True, ("duracion", "duracion min", "minutos", "tiempo", "duracion minutos",
+                                          "horas")),
         ("precio", "Precio con IVA", True, ("precio", "pvp", "importe", "tarifa", "precio con iva", "precio iva")),
     ],
     "productos": [
@@ -168,13 +176,26 @@ CAMPOS: dict[str, list[tuple[str, str, bool, tuple[str, ...]]]] = {
         ("maquinaria", "Maquinaria", False, ("maquinaria", "maq", "medios auxiliares")),
         ("subcontrata", "Subcontrata", False, ("subcontrata", "subcontratas", "subcontratacion")),
     ],
+    "platos": [
+        ("nombre", "Plato", True, ("nombre", "plato", "descripcion", "producto", "articulo", "concepto", "carta")),
+        ("categoria", "Apartado de la carta", False, ("categoria", "apartado", "familia", "seccion", "grupo", "tipo")),
+        ("precio", "Precio de carta", False, ("precio", "pvp", "importe", "tarifa", "precio con iva", "racion")),
+    ],
+    "ingredientes": [
+        ("nombre", "Ingrediente", True, ("ingrediente", "materia prima", "genero", "nombre", "producto", "articulo",
+                                         "descripcion")),
+        ("unidad", "Unidad", False, ("unidad", "ud", "medida", "formato", "unidad de medida")),
+    ],
 }
 TABLA = {"clientes": "cliente", "servicios": "servicio", "productos": "producto", "bonos": "bono", "citas": "cita",
-         "ventas": "venta_importada", "vehiculos": "vehiculo", "partidas": "partida"}
+         "ventas": "venta_importada", "vehiculos": "vehiculo", "partidas": "partida", "platos": "plato",
+         "ingredientes": "ingrediente"}
 
 
 def tipos(perfil=None) -> tuple[str, ...]:
     """Lo que se puede importar en este centro (los vehículos, solo en el taller)."""
+    if perfil is not None and "carta" in perfil.modulos:  # un bar no lleva aquí clientes, citas ni caja
+        return ("platos", "ingredientes")
     if perfil is not None and "presupuestos" in perfil.modulos:  # B1: sin caja no hay productos, bonos ni ventas
         return ("clientes", "servicios", "citas", "partidas")
     return tuple(t for t in TIPOS if t not in SOLO_CON_MODULO
@@ -389,6 +410,41 @@ def sugerir(tipo: str, titulos: list[str]) -> dict[str, int]:
     return sugerido
 
 
+def fila_de_titulos(filas: list[list[str]], perfil=None) -> int:
+    """Dónde están los títulos. Muchos listados llevan encima el nombre del negocio, la fecha o el periodo: si una fila
+    de las primeras reconoce más columnas que la primera (y al menos dos), los títulos son esos."""
+    def cuantas(f: list[str]) -> int:
+        return max(len(sugerir(t, f)) for t in tipos(perfil))
+
+    notas = [cuantas(f) for f in filas[:MAX_ENCIMA]]
+    mejor = max(notas)
+    return notas.index(mejor) if mejor >= 2 else 0
+
+
+def adivina_tarifa(filas: list[list[str]], perfil=None) -> tuple[str, dict[str, int]] | None:
+    """Una lista de precios sin títulos («Corte | 25 € | 45'»), como la que cuelga en la pared: qué columna es cada
+    cosa, por lo que lleva dentro. None si no parece una lista de precios."""
+    tipo = next((t for t in ("platos", "servicios") if t in tipos(perfil)), None)
+    if tipo is None:
+        return None
+
+    def parecen(i: int, como) -> int:
+        return sum(1 for f in filas if i < len(f) and re.search(como, f[i].strip()))
+
+    ancho = max(len(f) for f in filas)
+    precio = r"(?i)^(desde |a partir de )?\d+([.,]\d{1,2})?\s*(€|eur|euros)?$|\d\s*€"
+    dinero = [parecen(i, precio) for i in range(ancho)]
+    dura = [parecen(i, r"(?i)^\d+\s*('|m|min|minutos|h|horas?|h ?\d+( ?m(in)?)?)\.?$") for i in range(ancho)]
+    letras = [parecen(i, r"^[^\d]*[A-Za-zÁ-ú]{3}") for i in range(ancho)]
+    nombre, precio = letras.index(max(letras)), dinero.index(max(dinero))
+    if nombre == precio or dinero[precio] < max(2, len(filas) / 2) or letras[nombre] < 2:
+        return None
+    columnas = {"nombre": nombre, "precio": precio}
+    if tipo == "servicios" and max(dura) >= 2 and dura.index(max(dura)) not in (nombre, precio):
+        columnas["duracion"] = dura.index(max(dura))
+    return tipo, columnas
+
+
 def campos(tipo: str, perfil=None) -> list[dict]:
     lista = [{"clave": c, "etiqueta": e, "obligatorio": o and not _sin_codigo(tipo, c, perfil)}
              for c, e, o, _ in CAMPOS[tipo]]
@@ -426,9 +482,16 @@ def analizar(contenido_base64: str, nombre: str, hoja: str | None = None, perfil
     leido = leer(contenido_base64, nombre, hoja)
     filas = leido["filas"]
     ancho = max(len(f) for f in filas)
-    titulos = filas[0] + [""] * (ancho - len(filas[0]))
+    encima = fila_de_titulos(filas, perfil)
+    titulos = filas[encima] + [""] * (ancho - len(filas[encima]))
     disponibles = tipos(perfil)
     sugerencias = {t: sugerir(t, titulos) for t in disponibles}
+    if "nombre" in (cli := sugerencias.get("clientes", {})) and "apellidos" not in cli:
+        # Una sola columna «Nombre» con «Ana Pérez Ruiz» dentro: son el nombre y los apellidos juntos
+        i = cli["nombre"]
+        valores = [f[i] for f in filas[encima + 1:] if i < len(f) and f[i].strip()]
+        if sum(1 for x in valores if len(x.split()) > 1) * 2 > len(valores):
+            cli["nombre_completo"] = cli.pop("nombre")
     for c in (perfil.campos_ficha if perfil is not None else []):
         for i, t in enumerate(titulos):
             if normaliza(t) in (normaliza(c.etiqueta), c.clave.replace("_", " ")) \
@@ -441,10 +504,15 @@ def analizar(contenido_base64: str, nombre: str, hoja: str | None = None, perfil
                 break
     # El tipo más probable: el que reconoce más columnas (en empate, el primero: clientes).
     probable = max(disponibles, key=lambda t: (len(sugerencias[t]), -TIPOS.index(t)))
+    con_titulos = True
+    if len(sugerencias[probable]) < 2 and (tarifa := adivina_tarifa(filas, perfil)):
+        probable, sugerencias[tarifa[0]] = tarifa
+        con_titulos, encima = False, -1
+        titulos = [""] * ancho
     return {
-        "hojas": leido["hojas"], "hoja": leido["hoja"], "titulos": titulos, "filas": len(filas) - 1,
-        "muestra": [f + [""] * (ancho - len(f)) for f in filas[1:6]],
-        "tipo_probable": probable, "sugerencias": sugerencias,
+        "hojas": leido["hojas"], "hoja": leido["hoja"], "titulos": titulos, "filas": len(filas) - max(encima, 0) - 1,
+        "muestra": [f + [""] * (ancho - len(f)) for f in filas[encima + 1:encima + 6]],
+        "con_titulos": con_titulos, "tipo_probable": probable, "sugerencias": sugerencias,
         "campos": {t: campos(t, perfil) for t in disponibles},
     }
 
@@ -623,13 +691,82 @@ def _cliente(c: dict[str, str], perfil) -> dict:
     return datos
 
 
+def _es_total(fila: list[str]) -> bool:
+    """«Total clientes: 154» al final de un listado."""
+    llenas = [x for x in fila if x.strip()]
+    return len(llenas) <= 2 and bool(llenas) and re.match(r"(?i)(sub)?total(es)?\b", llenas[0].strip()) is not None
+
+
+def _arregla_cliente(c: dict[str, str]) -> tuple[dict[str, str], str | None]:
+    """Lo que en una libreta es normal y aquí dejaba fuera la ficha entera: dos teléfonos en la misma casilla y un
+    cumpleaños sin año. No se pierde nada: lo que no cabe en su sitio va a las notas, y se avisa."""
+    c, a_notas = dict(c), []
+    tel = c.get("telefono", "")
+    trozos = [x.strip() for x in re.split(r"[/;,]|\s+[yo-]\s+", tel) if x.strip()]
+    if len(trozos) > 1 and all(len(re.sub(r"\D", "", x)) >= 9 for x in trozos):
+        movil = next((x for x in trozos if re.sub(r"\D", "", x)[-9:][0] in "67"), trozos[0])
+        c["telefono"] = movil
+        a_notas.append("Otro teléfono: " + ", ".join(x for x in trozos if x != movil))
+    nacio = c.get("fecha_nacimiento", "").strip()
+    if nacio:
+        try:
+            fecha(nacio, "Fecha de nacimiento")
+        except DatoNoValido:
+            if re.fullmatch(r"\d{1,2}[/. -](\d{1,2}|[a-zA-Z]{3,10})\.?|\d{1,2} de [a-zA-Z]{4,10}", nacio):
+                c["fecha_nacimiento"] = ""
+                a_notas.append(f"Cumpleaños: {nacio}")
+    avisos = ["A las notas: " + " · ".join(a_notas)] if a_notas else []
+    if not c.get("avisos") and re.search(r"(?i)al[eé]rg", c.get("notas", "")):
+        # En «Observaciones» nadie la ve al dar la cita; en «Alergias o avisos» sale en la agenda
+        c["avisos"] = c["notas"]
+        avisos.append("Habla de una alergia: también va a «Alergias o avisos», que se ve en la agenda")
+    c["notas"] = " · ".join(x for x in [c.get("notas", ""), *a_notas] if x)
+    return c, ". ".join(avisos) or None
+
+
+def _precio_de_tarifa(texto: str) -> int | None:
+    """«desde 60 €» es 60; «15-18 €» y «48 + IVA» los decide el dueño, y se le dice qué escribir."""
+    t = re.sub(r"(?i)^\s*(desde|a partir de)\s+", "", texto or "")
+    if re.search(r"(?i)\+\s*iva|sin iva", t):
+        raise DatoNoValido(f"Precio: «{texto}» va sin IVA. Escribe el precio con IVA, el que paga el cliente.")
+    if re.search(r"\d\s*€?\s*(-|–|/|a)\s*\d", t):
+        raise DatoNoValido(f"Precio: «{texto}» son dos precios. Deja uno, o haz dos filas (corto y largo, por"
+                           " ejemplo).")
+    return centimos(t, "Precio")
+
+
+def _plato(c: dict[str, str]) -> dict:
+    nombre = c.get("nombre", "").strip()
+    if len(nombre) < 2:
+        raise DatoNoValido("Falta el nombre del plato.")
+    precio = _precio_de_tarifa(c.get("precio", ""))
+    if precio is None and not c.get("categoria"):
+        raise DatoNoValido("Solo trae el nombre. Si es el título de un apartado, está bien que no entre.")
+    return {"nombre": nombre[:80], "categoria": c.get("categoria", "")[:40] or None, "precio_cent": precio}
+
+
+UNIDAD_INGREDIENTE = {"g": "g", "gr": "g", "grs": "g", "gramo": "g", "gramos": "g", "kg": "g", "kgs": "g", "kilo": "g",
+                      "kilos": "g", "ml": "ml", "l": "ml", "lt": "ml", "litro": "ml", "litros": "ml", "cl": "ml",
+                      "ud": "ud", "uds": "ud", "u": "ud", "unidad": "ud", "unidades": "ud", "pieza": "ud",
+                      "piezas": "ud", "docena": "ud", "docenas": "ud", "bote": "ud", "lata": "ud"}
+
+
+def _ingrediente(c: dict[str, str]) -> tuple[dict, str | None]:
+    """El ingrediente, con la unidad de las recetas. Entra «sin revisar»: los alérgenos los marca una persona."""
+    nombre, escrita = c.get("nombre", "").strip(), normaliza(c.get("unidad", ""))
+    if len(nombre) < 2:
+        raise DatoNoValido("Falta el nombre del ingrediente.")
+    palabras = re.sub(r"(\d)([a-z])", r"\1 \2", escrita).split()  # «5L», «saco 25 kg»
+    unidad = next((UNIDAD_INGREDIENTE[x] for x in palabras if x in UNIDAD_INGREDIENTE), None)
+    aviso = None if unidad else "No dice si va por peso, por litros o por unidades: entra en gramos."
+    return {"nombre": nombre[:80], "unidad": unidad or "g"}, aviso
+
+
 def _servicio(c: dict[str, str]) -> dict:
     if not c.get("nombre"):
         raise DatoNoValido("Falta el nombre del servicio.")
-    duracion = minutos(c.get("duracion", ""))
-    if duracion is None:
-        raise DatoNoValido("Falta la duración.")
-    precio = centimos(c.get("precio", ""), "Precio")
+    duracion = minutos(c.get("duracion", "")) or DURACION_SIN_DECIR
+    precio = _precio_de_tarifa(c.get("precio", ""))
     if precio is None:
         raise DatoNoValido("Falta el precio.")
     return {"nombre": c["nombre"][:80], "duracion_min": duracion, "precio_cent": precio}
@@ -854,7 +991,8 @@ def _vehiculo(conn: sqlite3.Connection, c: dict[str, str], buscador: _Buscador, 
     datos["combustible"] = _combustible(c.get("combustible", ""))
     datos["anio"] = entero(c.get("anio", ""), "Año", 1900, int(hoy[:4]) + 1)
     datos["km"] = entero(c.get("km", "").lower().replace("km", "").strip(), "Kilómetros", 0, 3_000_000)
-    datos["proxima_itv"] = fecha(c.get("proxima_itv", ""), "Próxima ITV", futura=True)
+    itv = re.sub(r"^\s*(\d{1,2})[/-](\d{4})\s*$", r"01/\1/\2", c.get("proxima_itv", ""))  # «05/2027»: desde el día 1
+    datos["proxima_itv"] = fecha(itv, "Próxima ITV", futura=True)
     datos["proxima_revision"] = fecha(c.get("proxima_revision", ""), "Próxima revisión", futura=True)
     # Las mismas reglas que al darlo de alta en la ficha (marca y modelo obligatorios, largos…), sin guardar nada.
     # Matrícula y bastidor repetidos no son un error: la fila se salta como «repetida» (lo mira `_repetida`).
@@ -933,7 +1071,7 @@ def _repetida(conn: sqlite3.Connection, tipo: str, datos: dict, vistos: dict) ->
         if claves[0][0] == "nombre" and claves[0][1] in vistos["_nombres"]:
             return "Ya existe un cliente con ese nombre (y la fila no trae teléfono ni correo para distinguirlo)."
         return claves
-    if tipo in ("servicios", "productos"):
+    if tipo in ("servicios", "productos", "platos", "ingredientes"):
         clave = ("nombre", normaliza(datos["nombre"]))
         if clave in vistos:
             return f"Repetido en el archivo (fila {vistos[clave]})."
@@ -984,6 +1122,12 @@ def _repetida(conn: sqlite3.Connection, tipo: str, datos: dict, vistos: dict) ->
                                                         datos["vendido"][:10])).fetchone():
         return "Ya tiene un bono igual de ese día."
     return [clave]
+
+
+def _de_ejemplo(conn: sqlite3.Connection, datos: dict) -> dict | None:
+    """El servicio del alta que se llama igual y sigue con su precio inventado."""
+    return next((dict(f) for f in conn.execute("SELECT id, nombre, precio_cent FROM servicio WHERE precio_ejemplo = 1")
+                 if normaliza(f["nombre"]) == normaliza(datos["nombre"])), None)
 
 
 class _Ensayo(Exception):
@@ -1039,10 +1183,24 @@ def _vista(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas
             raise DatoNoValido("Columna no válida.")
     if len(set(columnas.values())) != len(columnas):
         raise DatoNoValido("Una misma columna no puede ir a dos campos.")
+    primera = fila_de_titulos(filas, perfil) + 2 if con_titulos else 1
+    datos_filas = filas[primera - 1:]
+    titulos = filas[primera - 2] if con_titulos else []
+
+    def titulo(campo: str) -> str:
+        i = columnas.get(campo, len(titulos))
+        return normaliza(titulos[i]) if i < len(titulos) else ""
+
+    en_horas = titulo("duracion").startswith("hora")
+    marca_y_modelo = "modelo" not in columnas and "modelo" in titulo("marca")
     obligatorios = [e for c, e, o, _ in CAMPOS[tipo]
                     if o and c not in columnas and not _sin_codigo(tipo, c, perfil)]
     if tipo == "clientes" and not ({"nombre", "nombre_completo"} & columnas.keys()):
         obligatorios.append("Nombre (o «Nombre y apellidos juntos»)")
+    if tipo == "servicios" and {"nombre", "precio"} <= columnas.keys():  # una tarifa sin duraciones también entra
+        obligatorios = [x for x in obligatorios if x != "Duración"]
+    if tipo == "vehiculos" and marca_y_modelo:  # «Marca/Modelo» en la misma columna: se parte abajo
+        obligatorios = [x for x in obligatorios if x != "Modelo"]
     if tipo == "vehiculos" and not ({"matricula", "bastidor"} & columnas.keys()):
         obligatorios.append("Matrícula o Bastidor")
     if tipo == "partidas" and not ({"precio", "mano_obra", "material", "maquinaria", "subcontrata"}
@@ -1055,8 +1213,6 @@ def _vista(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas
         obligatorios.append("Profesional (hay varios con agenda)")
     if obligatorios:
         raise DatoNoValido("Falta decir qué columna es: " + ", ".join(obligatorios) + ".")
-    datos_filas = filas[1:] if con_titulos else filas
-    primera = 2 if con_titulos else 1
     buscador = _Buscador(conn) if tipo in ("bonos", "citas", "ventas", "vehiculos") else None
     equipo = _Equipo(conn) if tipo == "citas" else None
     vistos: dict = {}
@@ -1068,11 +1224,26 @@ def _vista(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas
         celdas = _celdas(fila, columnas)
         if con_punto:
             celdas |= {c: con_coma(celdas[c]) for c in dinero}
+        aviso = None
+        if en_horas and re.fullmatch(r"\d+([.,]\d+)?", celdas.get("duracion", "")):
+            celdas["duracion"] = f"{celdas['duracion'].replace('.', ',')} h"
+        if marca_y_modelo:
+            marca, _, modelo = re.sub(r"\s*/\s*", " ", celdas["marca"]).strip().partition(" ")
+            celdas |= {"marca": marca, "modelo": modelo.strip()}
         try:
+            if _es_total(fila):
+                raise DatoNoValido("Parece la línea del total del listado, no una ficha.")
             if tipo == "clientes":
+                celdas, aviso = _arregla_cliente(celdas)
                 datos = _cliente(celdas, perfil)
             elif tipo == "servicios":
                 datos = _servicio(celdas)
+                if not celdas.get("duracion"):
+                    aviso = f"No dice cuánto dura: entra con {DURACION_SIN_DECIR} minutos. Cámbialo en «Servicios»."
+            elif tipo == "platos":
+                datos = _plato(celdas)
+            elif tipo == "ingredientes":
+                datos, aviso = _ingrediente(celdas)
             elif tipo == "productos":
                 datos = _producto(celdas)
             elif tipo == "citas":
@@ -1100,6 +1271,14 @@ def _vista(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas
             salida.append({"fila": n, "estado": "error", "motivo": str(e), "celdas": celdas})
             continue
         rep = _repetida(conn, tipo, datos, vistos)
+        ejemplo = _de_ejemplo(conn, datos) if tipo == "servicios" and isinstance(rep, str) else None
+        if ejemplo and ejemplo["id"] not in vistos:
+            # El alta trae servicios con precios inventados: el del archivo es el de verdad y no se puede perder.
+            vistos[ejemplo["id"]] = n
+            salida.append({"fila": n, "estado": "repetida", "motivo": rep, "celdas": celdas, "datos": datos,
+                           "cambia": ejemplo["id"], "aviso": "Estaba con un precio de ejemplo "
+                           f"({_euros(ejemplo['precio_cent'])}): se pone el tuyo, {_euros(datos['precio_cent'])}."})
+            continue
         if isinstance(rep, str):
             salida.append({"fila": n, "estado": "repetida", "motivo": rep, "celdas": celdas})
             continue
@@ -1113,25 +1292,29 @@ def _vista(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], columnas
         for k in rep:
             vistos[k] = n
         # En la vista previa, el dinero como se ha entendido: un «12.500» mal leído se ve antes de importarlo.
-        vistas = {c: _euros(centimos(celdas[c], c)) for c in dinero if celdas[c]}
-        salida.append({"fila": n, "estado": "nueva", "datos": datos, "celdas": celdas | vistas})
+        leer_precio = _precio_de_tarifa if tipo in ("servicios", "platos") else (lambda t: centimos(t, "Importe"))
+        vistas = {c: _euros(leer_precio(celdas[c])) for c in dinero if celdas[c]}
+        salida.append({"fila": n, "estado": "nueva", "datos": datos, "celdas": celdas | vistas}
+                      | ({"aviso": aviso} if aviso else {}))
     return {
         "tipo": tipo, "filas": salida,
         "nuevas": sum(f["estado"] == "nueva" for f in salida),
         "repetidas": sum(f["estado"] == "repetida" for f in salida),
         "errores": sum(f["estado"] == "error" for f in salida),
+        "cambian": sum("cambia" in f for f in salida),
     }
 
 
 def resumen_vista(v: dict) -> dict:
     """La vista para la pantalla: los recuentos, todos los errores y repetidas (hasta el tope) y una muestra."""
     malas = [f for f in v["filas"] if f["estado"] != "nueva"][:MAX_VISTA]
-    buenas = [f for f in v["filas"] if f["estado"] == "nueva"][:20]
+    entran = [f for f in v["filas"] if f["estado"] == "nueva"]
+    buenas = ([f for f in entran if f.get("aviso")] + [f for f in entran if not f.get("aviso")])[:20]
     orden = {"error": 0, "repetida": 1, "nueva": 2}  # lo que hay que mirar, primero
     limpia = [{k: x for k, x in f.items() if k != "datos"}
               for f in sorted(malas + buenas, key=lambda f: (orden[f["estado"]], f["fila"]))]
     return {"tipo": v["tipo"], "nuevas": v["nuevas"], "repetidas": v["repetidas"], "errores": v["errores"],
-            "filas": limpia, "recortada": len(malas) == MAX_VISTA}
+            "cambian": v["cambian"], "filas": limpia, "recortada": len(malas) == MAX_VISTA}
 
 
 # ---------- importar y deshacer ----------
@@ -1142,7 +1325,7 @@ def importar(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], column
     """Da de alta las filas nuevas en una sola operación y apunta cada alta para poder deshacerla."""
     with transaccion(conn):
         v = vista(conn, tipo, filas, columnas, con_titulos, perfil, ahora)
-        if not v["nuevas"]:
+        if not v["nuevas"] and not v["cambian"]:
             raise DatoNoValido("No hay ninguna fila nueva que importar.")
         imp = conn.execute(
             "INSERT INTO importacion (tipo, archivo, hoja, persona_id, momento, filas, creadas, repetidas, errores)"
@@ -1151,6 +1334,9 @@ def importar(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], column
              v["errores"])).lastrowid
         tabla = TABLA[tipo]
         for f in v["filas"]:
+            if "cambia" in f:  # no es un alta: «Deshacer» no lo toca
+                dura = f["datos"]["duracion_min"] if f["celdas"].get("duracion") else None
+                gestion.cambiar_servicio(conn, f["cambia"], precio_cent=f["datos"]["precio_cent"], duracion_min=dura)
             if f["estado"] != "nueva":
                 continue
             d = f["datos"]
@@ -1174,6 +1360,16 @@ def importar(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], column
                 from . import banco_precios
 
                 ref = banco_precios.crear(conn, d, momento=datetime.fromisoformat(ahora or _ahora()))
+            elif tipo == "platos":  # fuera de la carta: hasta que tenga receta no se sabe qué alérgenos lleva
+                from . import carta
+
+                ref = carta.guardar_plato(conn, persona_id, ahora or _ahora(), {
+                    "tipo": "plato", "nombre": d["nombre"], "categoria": d["categoria"], "rinde_d": 10,
+                    "precio_cent": d["precio_cent"], "en_carta": False, "lineas": []})
+            elif tipo == "ingredientes":
+                from . import carta
+
+                ref = carta.crear_ingrediente(conn, persona_id, ahora or _ahora(), d["nombre"], d["unidad"])
             elif tipo == "ventas":
                 ref = conn.execute(
                     "INSERT INTO venta_importada (importacion_id, cliente_id, fecha, concepto, importe_cent,"
@@ -1189,7 +1385,8 @@ def importar(conn: sqlite3.Connection, tipo: str, filas: list[list[str]], column
                     conn.execute("UPDATE bono SET sesiones_usadas = ? WHERE id = ?", (d["usadas"], ref))
             conn.execute("INSERT INTO importacion_alta (importacion_id, tabla, ref_id) VALUES (?, ?, ?)",
                          (imp, tabla, ref))
-    return {"id": imp, "creadas": v["nuevas"], "repetidas": v["repetidas"], "errores": v["errores"]}
+    return {"id": imp, "creadas": v["nuevas"], "repetidas": v["repetidas"], "errores": v["errores"],
+            "cambiadas": v["cambian"]}
 
 
 def historial(conn: sqlite3.Connection) -> list[dict]:
@@ -1257,6 +1454,10 @@ def deshacer(conn: sqlite3.Connection, importacion_id: int, persona_id: int) -> 
                             raise sqlite3.IntegrityError("vehículo usado")
                         conn.execute("DELETE FROM vehiculo_km WHERE vehiculo_id = ?", (ref,))
                         conn.execute("DELETE FROM vehiculo_dueno WHERE vehiculo_id = ?", (ref,))
+                    elif tabla == "plato":  # con receta o ya en la carta, se queda
+                        if conn.execute("SELECT en_carta = 1 OR EXISTS (SELECT 1 FROM plato_linea WHERE plato_id = :p)"
+                                        " FROM plato WHERE id = :p", {"p": ref}).fetchone()[0]:
+                            raise sqlite3.IntegrityError("plato usado")
                     elif tabla == "partida":  # una partida cambiada o dada de baja en el programa, se queda
                         if conn.execute("SELECT cambiado IS NOT NULL OR activa = 0 FROM partida WHERE id = ?",
                                         (ref,)).fetchone()[0]:

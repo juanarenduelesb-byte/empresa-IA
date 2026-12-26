@@ -1643,7 +1643,8 @@ class ArchivoImportar(_Entrada):
 
 
 class Importacion(ArchivoImportar):
-    tipo: Literal["clientes", "servicios", "productos", "bonos", "citas", "ventas", "vehiculos", "partidas"]
+    tipo: Literal["clientes", "servicios", "productos", "bonos", "citas", "ventas", "vehiculos", "partidas",
+                  "platos", "ingredientes"]
     columnas: dict[Annotated[str, Field(max_length=60)], Annotated[int, Field(ge=0, le=500)]] = Field(max_length=40)
     con_titulos: bool = True
 

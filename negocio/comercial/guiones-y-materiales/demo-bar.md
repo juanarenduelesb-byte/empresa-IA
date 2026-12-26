@@ -76,7 +76,7 @@ Cállate y apunta. Después: «¿Te importa que vuelva cuando lo tenga listo par
 ## Las diez preguntas del dueño
 
 1. **«¿Tengo que cambiar de TPV?»** No. Va al lado y no lo toca. Del TPV solo necesita el archivo de cierre, en CSV o Excel, y hay que comprobar que el tuyo lo saca.
-2. **«¿Quién mete todo esto?»** Alguien del local, con nosotros al principio. Ingredientes y recetas se meten hoy a mano. Es lo más pesado y no sabemos todavía cuántas horas lleva en un local de verdad.
+2. **«¿Quién mete todo esto?»** Alguien del local, con nosotros al principio. La carta y la lista de ingredientes pueden entrar desde un Excel; las recetas y los alérgenos, a mano. Es lo más pesado y no sabemos todavía cuántas horas lleva en un local de verdad.
 3. **«Mis cocineros no van a tocar una pantalla.»** Puede ser. Apuntar una temperatura es teclear el número y un toque, con botones grandes. Hay que verlo en tu cocina, con sus manos.
 4. **«¿Me vale para la inspección de Sanidad?»** Te da los registros ordenados y la carta con alérgenos. Si el plan está bien hecho lo decide la autoridad, no el programa.
 5. **«¿Y el registro horario?»** Se ficha con PIN, y corregir deja rastro. Antes de usarlo, que lo vea tu asesor laboral.

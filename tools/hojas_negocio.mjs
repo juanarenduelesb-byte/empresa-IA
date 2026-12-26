@@ -12,7 +12,7 @@ const HOJAS = {
     entrada: 'Se pone al lado de tu TPV, que sigue siendo el que cobra.',
     fotos: [['bar-1', 'Una mesa avisa de dos alergias: qué platos lo llevan y por culpa de qué ingrediente.'], ['bar-2', 'Lo que has comprado, lo que has vendido y lo que no cuadra.']],
     hace: ['Alérgenos de cada plato, sacados de su receta. Si algo está sin revisar, manda a preguntar en cocina.', 'Temperaturas, limpieza y recepción desde la tablet, y la carpeta del mes lista para una inspección.', 'Coste de cada plato y diferencia entre lo vendido y lo que ha salido del almacén.', 'Turnos, con aviso si alguien no descansa 12 horas, y reservas por teléfono.'],
-    no: ['No se conecta solo a tu TPV: las ventas entran desde el archivo del cierre.', 'Las recetas y los ingredientes se meten a mano.', 'No hay reservas por internet ni nóminas.', 'El plan de cocina lo firma el responsable del local; el registro de jornada lo tiene que revisar tu asesor laboral.'],
+    no: ['No se conecta solo a tu TPV: las ventas entran desde el archivo del cierre.', 'Las recetas y los alérgenos se meten a mano.', 'No hay reservas por internet ni nóminas.', 'El plan de cocina lo firma el responsable del local; el registro de jornada lo tiene que revisar tu asesor laboral.'],
   },
   taller: {
     para: 'Para talleres mecánicos', titulo: 'Cada coche en su sitio y ninguna reparación sin el sí del cliente.',

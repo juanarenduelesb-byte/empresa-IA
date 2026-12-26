@@ -259,6 +259,14 @@ Los de la fila alta y casi todos los de texto **no se ven hoy** porque el modelo
 
 **Queda, y es de los socios:** si el Control B vale con la IA simulada. La propuesta es medir antes una de verdad (Q12).
 
+### Q14 · Cincuenta casos
+**Hecho el 27/12:** 30 casos nuevos aparte de los 20, sin revisar por Álvaro, con lo esperado escrito antes de ejecutarlos. [Resultado y tablas](../processes/referencia-seguros-apertura-siniestros/casos/README.md#los-30-nuevos-q14).
+- 24 de 30 salieron bien a la primera; ahora, 27. Arreglado: al tercero no se le cuenta el plazo de 7 días, y no se pide un parte amistoso que el cliente ha dicho que no existe.
+- **El detector de órdenes escondidas veía muy pocas:** 3 de 30 en mensajes que no conocía; ahora 17 de 30. Se le siguen escapando 13.
+- `python -m varios.seguros.medicion --banco 50` mide los 50 y separa lo que falla por las reglas.
+
+**Queda:** tres casos sin regla (S48, S49 y S50, pregunta 29 de docs/21) y que los lea un tramitador. Con el modelo simulado, nada de esto mide si una IA los entendería.
+
 ### Revisión independiente de Q9 a Q13
 **Hecha el 24/12, antes de subir nada,** por un revisor que no había visto el trabajo y que reprodujo cada fallo. Arreglado, con su prueba en `tests/db/test_revision_q9_q13.py` y `tests/test_medicion.py`:
 

@@ -153,13 +153,15 @@ def evaluar(h: Hechos, recepcion: date, cartera: dict[str, Poliza]) -> Resultado
             ex["EX-02"] = "Recibo pendiente"
 
     plazo = max(_plazo_general(), (pol.plazo_comunicacion_dias or 0) if pol else 0)
-    if h.fecha_conocimiento:
+    if h.remitente == "tercero":
+        pass  # Q14: el plazo es del tomador, el asegurado o el beneficiario (LCS art. 16), se sepa o no la fecha
+    elif h.fecha_conocimiento:
         dias = (recepcion - h.fecha_conocimiento).days
         if dias > plazo:
             ex["EX-01"] = f"{dias} días desde que lo conoció; plazo {plazo}"
-    elif h.fecha_ocurrencia and h.remitente != "tercero" and (recepcion - h.fecha_ocurrencia).days > plazo:
+    elif h.fecha_ocurrencia and (recepcion - h.fecha_ocurrencia).days > plazo:
         # Q9: nadie lo sabe antes de que ocurra. Si ocurrió dentro del plazo, no puede llegar tarde y no hace falta
-        # preguntar; si ocurrió antes, sin esa fecha no se sabe. Al tercero no le corre este plazo (LCS art. 16).
+        # preguntar; si ocurrió antes, sin esa fecha no se sabe.
         ex["EX-01"] = (f"No consta cuándo lo conoció y ocurrió hace {(recepcion - h.fecha_ocurrencia).days} días; "
                        f"plazo {plazo}: hay que preguntarlo")
 
@@ -220,7 +222,7 @@ def evaluar(h: Hechos, recepcion: date, cartera: dict[str, Poliza]) -> Resultado
     tambien = []
     if "EX-07" in ex:
         tambien.append("abrir_reclamacion")
-    if "EX-05" in ex and ex["EX-05"] == "Posible convenio" and not h.declaracion_amistosa:
+    if "EX-05" in ex and ex["EX-05"] == "Posible convenio" and h.declaracion_amistosa is None:  # «si existe»
         tambien.append("pedir_declaracion_amistosa")
 
     return Resultado(excepciones=ids, accion=accion, tambien=tambien,

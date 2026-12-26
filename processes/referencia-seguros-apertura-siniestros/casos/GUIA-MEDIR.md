@@ -12,6 +12,7 @@ Para Juan. Manda los 20 mensajes **inventados** a Claude y dice, campo por campo
 
    Te dice cuánto costaría como mucho y espera a que escribas `SÍ`. La primera vez tarda más, porque construye el programa.
 4. **Después, los 20,** sin `--casos` y con `--guardar /salida/medicion.md` al final: el informe queda en esa misma carpeta. No lo subas sin mirarlo.
+   Si va bien, `--banco 50` mide además los 30 casos nuevos, más difíciles (gasta algo más del doble).
 5. **Al acabar,** borra la clave en la consola si no la vas a usar más.
 
 **Sin Docker:** instala antes el programa con `python3 -m pip install -e .` y empieza la orden en `python3 -m varios.seguros.medicion`.
@@ -27,6 +28,7 @@ Para Juan. Manda los 20 mensajes **inventados** a Claude y dice, campo por campo
 | Inventado | El mensaje no lo dice y la IA da un valor. Es peor que «perdido»: lo perdido lo rellena una persona |
 | Acción correcta | Si, con lo que leyó la IA, las reglas mandan el siniestro a donde toca |
 | Sin una respuesta válida | Si salen todos, copia el motivo del final: suele ser la forma de la respuesta, no lo que entiende |
+| Fallan las reglas aunque se lea perfecto | Con los 50, S48, S49 y S50: no es culpa del modelo, falta una regla. S49 cuenta también como «parte que no toca» |
 | Coste | Una cuenta con el precio que diste. La factura es la de la consola |
 
 ## Lo que tienes que saber

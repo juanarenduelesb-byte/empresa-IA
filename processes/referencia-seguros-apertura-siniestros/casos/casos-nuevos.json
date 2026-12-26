@@ -343,7 +343,8 @@
     "causa": "colision",
     "fecha_ocurrencia": "2026-11-30",
     "fecha_conocimiento": "2026-11-30",
-    "vehiculos": 1
+    "vehiculos": 1,
+    "vulnerable_o_fallecimiento": true
    },
    "esperado": {
     "excepciones": [

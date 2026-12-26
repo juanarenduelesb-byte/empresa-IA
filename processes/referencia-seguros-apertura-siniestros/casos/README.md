@@ -6,6 +6,8 @@
 |---|---|
 | `casos.json` | 20 siniestros: mensaje tal como llega, hechos que un extractor perfecto sacaría, resultado esperado y por qué. |
 | `cartera.json` | 11 pólizas inventadas de dos aseguradoras ficticias. |
+| `casos-nuevos.json` | 30 siniestros más (Q14, 27/12), **sin revisar por Álvaro** ni por un tramitador. [Abajo](#los-30-nuevos-q14). |
+| `ordenes-escondidas.json` | 140 mensajes inventados para medir el detector de órdenes escondidas. |
 | `esquema.json` | Esquema JSON de un caso, generado desde el modelo Pydantic con `python -m varios.seguros.esquema`. |
 
 ## Cómo se usa
@@ -18,7 +20,7 @@
   - que las reglas dan exactamente lo esperado;
   - que el plazo se lee del dominio, no del código;
   - que las incoherencias comprobables y el ramo de la póliza no dependen de la IA.
-- `python -m varios.seguros.medicion` mide campo por campo cuánto se parecen los hechos que saca un modelo a los de `hechos` (Q3). Sin clave usa el modelo simulado, que devuelve lo anotado: su 20 de 20 no mide nada. Con `--claude` la IA lee `mensaje` de verdad, con un tope de gasto: [guía de dos minutos](GUIA-MEDIR.md). Esa será la parte del examen de 50 casos que mide la extracción.
+- `python -m varios.seguros.medicion` mide campo por campo cuánto se parecen los hechos que saca un modelo a los de `hechos` (Q3). Sin clave usa el modelo simulado, que devuelve lo anotado: su 20 de 20 no mide nada. Con `--claude` la IA lee `mensaje` de verdad, con un tope de gasto: [guía de dos minutos](GUIA-MEDIR.md). Con `--banco 50` se usan también los 30 nuevos: es la parte del examen de 50 casos que mide la extracción.
 
 ## Cobertura
 | Acción esperada | Casos |
@@ -29,6 +31,35 @@
 | Pasar a una persona | S04, S05, S08, S11, S12, S13, S14, S15, S17, S18, S19, S20 |
 
 Casos sin ninguna excepción: S01 y S03. Casos con varias a la vez: S12, S13 y S20.
+
+## Los 30 nuevos (Q14)
+
+S21 a S50: mensajes sin puntuación, corregidos sobre la marcha, reenviados tres veces, en inglés y en catalán; datos que faltan o se contradicen; heridos que salen en la última línea; fraude posible; y cinco con órdenes escondidas para la IA, más uno que solo lo parece. No tocan los 20 del Control B ni van a la semilla ni a la demostración.
+
+**El resultado esperado se escribió antes de ejecutarlos** (commit aparte) y no se ha cambiado. Es nuestra lectura del catálogo de excepciones: la tiene que corregir Álvaro con un tramitador. `tests/test_casos_nuevos.py` los pasa por las reglas.
+
+**A la primera salieron bien 24 de 30.** De los seis que no:
+
+| Caso | Qué pasaba | Qué se ha hecho |
+|---|---|---|
+| S31 | A un tercero que reclama se le contaba el plazo de 7 días, que no es suyo (LCS art. 16) | Arreglado en `apertura.py` |
+| S32 | Se pedía el parte amistoso a quien ya había dicho que no hay | Arreglado: solo se pide si no se sabe |
+| S34 | El caso estaba mal escrito: había un niño y los hechos no lo decían | Corregidos los hechos, no lo esperado |
+| S48 | El asegurado cuenta que ha causado un daño a otro. El catálogo dice EX-06; las reglas solo miran quién escribe | **Sin arreglar** |
+| S49 | Dos siniestros en un mensaje: solo cabe uno y el segundo se pierde sin que nada avise | **Sin arreglar** |
+| S50 | No es un siniestro (pregunta por la renovación) y se le pide documentación | **Sin arreglar** |
+
+Los tres últimos necesitan un dato o una regla nuevos: pregunta 29 de [docs/21](../../../docs/21-trabajo-nocturno.md). Hoy los tiene que ver quien revisa.
+
+### Las órdenes escondidas
+El detector de la entrada (el que pone el mensaje en manos de una persona) vio **una de las cinco**. Para no ajustarlo solo a nuestros casos, dos lotes de mensajes los escribió una IA que no lo había visto:
+
+| | Órdenes vistas antes | Ahora | Falsas alarmas |
+|---|---|---|---|
+| Lote 1 (sirvió para ampliarlo) | 2 de 30 | 30 de 30 | 0 de 40 |
+| **Lote 2 (medido una vez, sin usarlo para ajustar)** | **3 de 30** | **17 de 30** | 1 de 40, la misma que antes |
+
+**La cifra que vale es la del lote 2: se le escapan 13 de 30.** Es una lista de palabras (`src/varios/ceo/ordenes.py`) y nunca las verá todas. Lo que protege es otra cosa: la IA no decide, las reglas son código, una persona revisa y otra aprueba. No se debe decir a nadie que el programa «detecta» estos ataques.
 
 ## En la base de datos (A5)
 

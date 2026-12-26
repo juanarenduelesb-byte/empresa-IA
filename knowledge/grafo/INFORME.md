@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 
 ## Resumen
 
-- 7350 nodos: seccion 6406, documento 526, fuente 162, decision 66, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11827 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 450 AMBIGUAS (para revisar).
+- 7352 nodos: seccion 6408, documento 526, fuente 162, decision 66, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 11824 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 450 AMBIGUAS (para revisar).
 - 13 comunidades de temas.
 
 ## Nodos centrales
@@ -53,8 +53,8 @@ Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlaza
 - `knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README.md` › Lista completa  ↔  `negocio/_texto/negocio/finanzas/modelos/2026-12-06-seleccion-mercado-y-plan.xlsx.md` › Hoja «Clientes»  [INFERIDA 0.85]
 - `knowledge/plantillas/entregables/02-informe-diagnostico.md` › 3.5 Riesgo  ↔  `processes/templates/proceso-cliente.md` › 4. Riesgo  [INFERIDA 0.85]
 - `DECISIONS.md` › D-046 — El Director financiero es el jefe de Administración  ↔  `knowledge/agentes/admj.md` › Administración  [INFERIDA 0.85]
-- `docs/21-trabajo-nocturno.md` › Pendiente de tu aprobación  ↔  `knowledge/fuentes/registro.md` › GITLEAKS-JWT  [INFERIDA 0.85]
 - `DECISIONS.md` › D-056 — El proceso de referencia corre sobre la base de datos con una sola fuente de reglas  ↔  `docs/39-proceso-referencia.md` › P4 · Aprobación que pausa y reanuda, y parada (S6b)  [INFERIDA 0.85]
+- `docs/21-trabajo-nocturno.md` › Pendiente de tu aprobación  ↔  `knowledge/fuentes/registro.md` › GITLEAKS-JWT  [INFERIDA 0.85]
 
 ## Comunidades
 
@@ -76,7 +76,7 @@ Cohesión 0.07 · 92 nodos: Legal y privacidad; Arquitecto de procesos; Jefe com
 
 ### 4 · knowledge/agentes · Legal y privacidad y Experto en asesorías, gestorías y despachos
 
-Cohesión 0.08 · 86 nodos: Legal y privacidad; Experto en asesorías, gestorías y despachos; Responsable de cumplimiento normativo; Director financiero; Administración; P29 · Gestión de costes y capacidad; Propuestas; Experto en asesorías y despachos (y 78 más)
+Cohesión 0.08 · 86 nodos: Legal y privacidad; Experto en asesorías, gestorías y despachos; Responsable de cumplimiento normativo; Director financiero; Administración; P29 · Gestión de costes y capacidad; Experto en asesorías y despachos; Especialista legal y privacidad (y 78 más)
 
 ### 5 · knowledge/plantillas · Esclusa · empresa-IA y Plan maestro: la empresa completa, sin que se escape nada
 

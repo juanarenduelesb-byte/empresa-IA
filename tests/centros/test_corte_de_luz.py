@@ -2,14 +2,16 @@
 
 import ast
 import base64
+import errno
 import os
+import sqlite3
 import time
 from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 from centros import app as app_mod
-from centros import archivos, certificados, cifrado, copias, disco, gastos
+from centros import archivos, certificados, cifrado, copias, db, disco, gastos
 from recorrido_rutas import AHORA as AHORA_DEMO
 from recorrido_rutas import Recorrido
 
@@ -126,6 +128,57 @@ def test_se_borran_los_restos_de_un_corte_y_nada_mas(tmp_path, conn, carpetas):
     assert not any(r.exists() for r in restos)
     assert reciente.is_dir() and ajena.is_dir() and (nube / buena).is_file()
     assert archivos.leer_huella(donde, sha) == FOTO
+
+
+# --- El disco lleno ------------------------------------------------------------------------------------------------
+
+
+def test_con_el_disco_lleno_lo_dice_y_no_queda_nada_a_medias(monkeypatch):
+    """Antes: «Error 500». Quien estaba en recepción no sabía ni qué pasaba ni si se había guardado."""
+    r = Recorrido("dental")
+    try:
+        cab = r.sesion("admin")
+        cuantas = "SELECT COUNT(*) FROM archivo_cliente"
+        antes = r.conn.execute(cuantas).fetchone()[0]
+        foto = {"tipo": "documento", "contenido_base64": base64.b64encode(FOTO).decode()}
+
+        def sin_sitio(fd):
+            raise OSError(errno.ENOSPC, "No space left on device")
+
+        with monkeypatch.context() as m:
+            m.setattr(os, "fsync", sin_sitio)
+            x = r.http.post("/api/clientes/1/archivos", headers=cab, json=foto)
+        assert x.status_code == 507 and "No queda sitio en el disco" in x.json()["detalle"]
+        assert r.conn.execute(cuantas).fetchone()[0] == antes
+        paginas = r.conn.execute("PRAGMA page_count").fetchone()[0]
+        r.conn.execute(f"PRAGMA max_page_count = {paginas}")
+        for n in range(400):  # hasta que la base no pueda crecer
+            x = r.http.post("/api/clientes", headers=cab, json={"nombre": f"Inventado {n}", "apellidos": "P" * 100})
+            if x.status_code != 201:
+                break
+        assert x.status_code == 507 and "no se ha guardado" in x.json()["detalle"]
+        assert not r.conn.in_transaction
+        r.conn.execute(f"PRAGMA max_page_count = {paginas + 500}")  # se hace sitio y sigue como si nada
+        assert r.http.post("/api/clientes", headers=cab, json={"nombre": "Inventado"}).status_code == 201
+    finally:
+        r.cierra()
+
+
+def test_si_falla_el_ultimo_paso_no_se_queda_a_medio_guardar(conn):
+    """Con la transacción abierta, lo que se guardara después parecía guardado y se perdía al cerrar."""
+    antes = conn.execute("SELECT COUNT(*) FROM archivo_cliente").fetchone()[0]
+    with pytest.raises(sqlite3.IntegrityError), db.transaccion(conn):
+        conn.execute("PRAGMA defer_foreign_keys = ON")
+        conn.execute("INSERT INTO archivo_cliente (cliente_id, tipo, sha256, mime, tamano, persona_id, momento)"
+                     " VALUES (99999, 'documento', ?, 'application/pdf', 1, 1, '2027-01-13T11:00:00')", ("a" * 64,))
+    assert not conn.in_transaction
+    assert conn.execute("SELECT COUNT(*) FROM archivo_cliente").fetchone()[0] == antes
+
+
+def test_otro_fallo_no_se_disfraza_de_disco():
+    assert disco.motivo(ConnectionResetError()) is None
+    assert disco.motivo(OSError(errno.EROFS, "Read-only file system"))
+    assert disco.motivo(ValueError("x")) is None
 
 
 # --- El cambio y su rastro, a la vez --------------------------------------------------------------------------------

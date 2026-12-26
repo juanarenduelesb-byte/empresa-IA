@@ -53,6 +53,7 @@ from . import (
     coste_obra,
     cuotas,
     db,
+    disco,
     ejercicios,
     espera,
     exportar,
@@ -88,6 +89,7 @@ from . import (
     recambios_taller,
     recepcion,
     recepcionista,
+    repeticiones,
     revisiones,
     rutas_coches,
     rutas_gestion,
@@ -1923,6 +1925,15 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         """Un identificador o un importe que no cabe en la base (10³⁰): es un dato que no vale, no un fallo."""
         return JSONResponse({"detalle": "Ese número no es válido."}, status_code=400)
 
+    @app.exception_handler(sqlite3.OperationalError)
+    @app.exception_handler(OSError)
+    async def _disco(request: Request, exc: Exception):
+        """El disco lleno o protegido no es un fallo del programa: se dice qué pasa y qué hacer, y no «Error 500»."""
+        motivo = disco.motivo(exc)
+        if motivo is None:
+            raise exc  # otro fallo: que se vea entero en la consola
+        return JSONResponse({"detalle": motivo}, status_code=507)
+
     @app.exception_handler(ErrorCentro)
     async def _error(request: Request, exc: ErrorCentro):
         codigo = 400
@@ -1949,6 +1960,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         for k, v in CABECERAS.items():
             respuesta.headers.setdefault(k, v)
         return respuesta
+
+    # Por fuera de lo demás: si la respuesta se pierde, repetir lo mismo no lo guarda dos veces.
+    app.add_middleware(repeticiones.UnaVez, viva=lambda t: t in estado.sesiones, reloj=lambda: estado.reloj())
 
     def base() -> Iterator[sqlite3.Connection]:
         with estado.candado:

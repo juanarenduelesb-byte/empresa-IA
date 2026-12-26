@@ -117,10 +117,20 @@ class transaccion:
         return self.conn
 
     def __exit__(self, tipo, valor, traza):
+        if tipo and not self.conn.in_transaction:
+            return False  # con el disco lleno, SQLite ya lo ha deshecho todo: otro ROLLBACK taparía el motivo
         if self.punto:
             if tipo:
                 self.conn.execute(f"ROLLBACK TO {self.punto}")
             self.conn.execute(f"RELEASE {self.punto}")
+        elif tipo:
+            self.conn.execute("ROLLBACK")
         else:
-            self.conn.execute("ROLLBACK" if tipo else "COMMIT")
+            try:
+                self.conn.execute("COMMIT")
+            except sqlite3.Error:
+                # Si se quedara abierta, lo que se guardara después iría dentro de ella y se perdería al cerrar.
+                if self.conn.in_transaction:
+                    self.conn.execute("ROLLBACK")
+                raise
         return False

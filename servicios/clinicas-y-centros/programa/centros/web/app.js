@@ -126,22 +126,37 @@ function recargaAlCerrar() {
 async function api(metodo, ruta, cuerpo) {
   const cab = { "Content-Type": "application/json" };
   if (estado.token) cab.Authorization = "Bearer " + estado.token;
-  let r;
+  const texto = cuerpo === undefined ? undefined : JSON.stringify(cuerpo);
+  // Un cambio lleva un número al azar. Si no llega la respuesta, repetir lo mismo lleva el mismo número: si el programa
+  // ya lo había hecho, contesta lo de entonces y no lo hace otra vez (repeticiones.py).
+  const cambio = metodo !== "GET" && estado.token ? [metodo, ruta, texto, estado.token].join("\n") : null;
+  const numero = cambio && numeroDePeticion(cambio);
+  if (cambio) cab["X-Peticion"] = numero;
+  let r, datos = null;
   try {
-    r = await fetch(ruta, { method: metodo, headers: cab, body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo) });
+    r = await fetch(ruta, { method: metodo, headers: cab, body: texto });
+    try { datos = await r.json(); } catch (e) { if (!(e instanceof SyntaxError)) throw e; }  // cortada a mitad: como si no llegara
   } catch {
-    throw new Error("No hay conexión con el programa. Comprueba que sigue abierto en el ordenador del centro y que estás en su wifi.");
+    if (cambio) sinRespuesta.set(cambio, { numero, desde: Date.now() });
+    throw new Error("No hay conexión con el programa. Comprueba que sigue abierto en el ordenador del centro y que estás en su wifi."
+      + (cambio ? " Cuando vuelva, repite lo mismo: no se guardará dos veces." : ""));
   }
-  let datos = null;
-  try { datos = await r.json(); } catch { datos = null; }
-  if (r.status === 401 && estado.token) { salirSesion(false); throw new Error("La sesión ha caducado. Vuelve a entrar con tu PIN."); }
+  if (cambio) sinRespuesta.delete(cambio);
+  if (r.status === 401 && estado.token) { apartaLoEscrito(); salirSesion(false); throw new Error("La sesión ha caducado. Vuelve a entrar con tu PIN."); }
   if (!r.ok) {
-    let msg = (datos && datos.detalle) || `Error ${r.status}`;
+    let msg = (datos && datos.detalle) || (r.status >= 500 ? `Algo ha fallado en el programa (error ${r.status}). Antes de repetirlo, mira si se ha guardado.` : `Error ${r.status}`);
     if (datos && datos.cambiado) recargaAlCerrar();
     if (Array.isArray(msg)) msg = "Revisa los datos: " + msg.map((e) => e.loc.slice(1).join(".") + " " + e.msg).join("; ");
     throw Object.assign(new Error(msg), { cambiado: !!(datos && datos.cambiado) });
   }
   return datos;
+}
+const sinRespuesta = new Map();  // cambios que se han quedado sin respuesta: qué se pidió → { numero, desde }
+function numeroDePeticion(cambio) {
+  for (const [k, v] of sinRespuesta) if (Date.now() - v.desde > 10 * 60000) sinRespuesta.delete(k);
+  if (sinRespuesta.has(cambio)) return sinRespuesta.get(cambio).numero;
+  // `randomUUID` solo existe con HTTPS; en la wifi sin él (pruebas) se hace a mano.
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 // Envuelve una acción: muestra el error en español y, mientras espera al programa, deja el botón pulsado
 // «ocupado» (desactivado y con un círculo que gira), así no se cobra ni se guarda dos veces por un doble toque.
@@ -315,6 +330,7 @@ function pintaEntrar(est) {
     try { sessionStorage.setItem("centros_token", r.token); } catch { /* sin almacenamiento: vale igual */ }
     await cargaCatalogo();
     muestra("hoy");
+    devuelveLoEscrito();
   });
   const tecla = (t) => h("button", { type: "button", onclick: () => {
     if (t === "←") pin = pin.slice(0, -1);
@@ -391,9 +407,15 @@ function vigilaInactividad() {
   const reinicia = () => {
     clearTimeout(vigilaInactividad.t);
     if (!estado.token) return;
+    // Quien escribe una nota larga no pide nada al programa: cada pocos minutos se le pide algo que todos pueden leer,
+    // para que la sesión no caduque y se pierda lo escrito al guardar.
+    if (!estado.pantalla && Date.now() - (vigilaInactividad.avisado || 0) > limite / 6) {
+      vigilaInactividad.avisado = Date.now();
+      api("GET", "/api/catalogo").catch(() => {});
+    }
     vigilaInactividad.t = setTimeout(() => {
       if (!estado.token || estado.pantalla) return;  // la pantalla grande del taller no tiene nada que cerrar
-      if (document.getElementById("dialogo").open) cierraDialogo();
+      apartaLoEscrito();
       salirSesion(true);
       avisa("Sesión cerrada por inactividad. Vuelve a entrar con tu PIN.");
     }, limite);
@@ -405,7 +427,29 @@ function vigilaInactividad() {
   reinicia();
 }
 
+// Lo que alguien tenía a medio escribir cuando se cierra su sesión sin pedirlo (se ha ido media hora, o el programa se ha
+// reiniciado). Se guarda solo en la memoria de esta pestaña y solo se le enseña a la misma persona cuando vuelve a entrar.
+let loEscrito = null;
+document.addEventListener("input", (ev) => { if (ev.target instanceof HTMLTextAreaElement) ev.target.dataset.escrito = "1"; }, true);
+function apartaLoEscrito() {
+  const textos = [...document.querySelectorAll("textarea[data-escrito]")].filter((t) => t.value.trim() && !t.closest("dialog:not([open])")).map((t) => {
+    const etiqueta = t.closest("label");
+    return { titulo: (t.getAttribute("aria-label") || (etiqueta && etiqueta.firstChild && etiqueta.firstChild.textContent) || "Texto").trim(), texto: t.value };
+  });
+  if (textos.length && estado.yo) loEscrito = { persona: estado.yo.id, textos };
+}
+function devuelveLoEscrito() {
+  const suyo = loEscrito; loEscrito = null;
+  if (!suyo || suyo.persona !== estado.yo.id) return;
+  abreDialogo(h("h2", {}, "Lo que estabas escribiendo"),
+    h("p", { class: "tenue" }, "La sesión se cerró antes de guardarlo. Cópialo y pégalo donde estabas: al cerrar esta ventana se borra."),
+    ...suyo.textos.map((t) => h("div", {}, h("label", {}, t.titulo, h("textarea", { rows: 6, readonly: true }, t.texto)),
+      h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await navigator.clipboard.writeText(t.texto); avisa("Texto copiado."); }) }, "Copiar")))),
+    h("div", { class: "acciones" }, h("button", { type: "button", onclick: cierraDialogo }, "Cerrar")));
+}
+
 function salirSesion(llamar = true) {
+  if (document.getElementById("dialogo").open) cierraDialogo();  // si no, la ficha se queda delante de la pantalla del PIN
   if (llamar && estado.token) api("DELETE", "/api/sesion").catch(() => {});
   estado.token = null; estado.cat = null; estado.caja = []; estado.pantalla = false;
   for (const t of estado.relojesId) clearInterval(t);

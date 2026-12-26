@@ -47,6 +47,7 @@ Código del núcleo común de los ocho programas de la familia ([arquitectura](.
 | `centros/migraciones/0015_espera_y_plan_cobro.sql` | Lista de espera y enlace de cada línea del ticket con el tratamiento del plan dental que cobra (C2) |
 | `centros/espera.py` | Lista de espera: apuntar, a quién le cabe un hueco que se libera (por orden de llegada), avisar, dar la cita y quitar (C2, N6) |
 | `centros/cifrado.py` | Clave del centro (se crea al instalar, se imprime, se pide al restaurar) y cifrado AES-GCM de copias, fotos de las copias y la contraseña del correo (D0, D-042) |
+| `centros/disco.py` | Guardar un archivo entero o nada aunque se vaya la luz (fotos, facturas, copias, clave y certificados) y borrar los restos de un corte (repaso del 26/12) |
 | `centros/certificados.py` | HTTPS en la wifi: autoridad propia del centro y certificado del servidor para uvicorn (D0, D-042) |
 | `centros/qr.py` | Códigos QR sin librerías (norma ISO/IEC 18004, modo byte, nivel M, versiones 1 a 10) para entrar desde la tablet (C2, N21) |
 | `centros/migraciones/0016_gastos.sql` | Gastos del centro con su factura adjunta; no se cambian ni se borran de la base (se corrigen o se marcan como borrados con motivo) (C3) |

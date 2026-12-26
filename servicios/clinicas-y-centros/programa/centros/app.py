@@ -3789,9 +3789,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def presentar_plan(plan_id: int, datos: Presentar, s: Ses, conn: Conn):
         modulo("plan_tratamiento")
         cliente_id = _plan_de(conn, plan_id)
-        planes.presentar(conn, plan_id, s.persona_id, dia=datos.dia, validez_dias=datos.validez_dias,
-                         huella_vista=datos.huella_vista)
-        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        with db.transaccion(conn):
+            planes.presentar(conn, plan_id, s.persona_id, dia=datos.dia, validez_dias=datos.validez_dias,
+                             huella_vista=datos.huella_vista)
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return planes.ver(conn, plan_id)
 
     @app.post("/api/planes/{plan_id}/decidir", status_code=201)
@@ -3800,8 +3801,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         cliente_id = _plan_de(conn, plan_id)
         if datos.rechazar and datos.aceptadas:
             raise DatoNoValido("O se rechaza o se aceptan líneas, no las dos cosas.")
-        planes.decidir(conn, plan_id, s.persona_id, aceptadas=[] if datos.rechazar else datos.aceptadas)
-        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        with db.transaccion(conn):
+            planes.decidir(conn, plan_id, s.persona_id, aceptadas=[] if datos.rechazar else datos.aceptadas)
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return planes.ver(conn, plan_id)
 
     @app.post("/api/planes/{plan_id}/desde_odontograma", status_code=201)
@@ -3843,9 +3845,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         modulo("plan_tratamiento")
         clinico(s)
         plan_id = _plan_de_linea(conn, linea_id)
-        planes.marcar_hecha(conn, linea_id, s.persona_id, cita_id=datos.cita_id,
-                            estado_odontograma=datos.estado_odontograma)
-        clientes.registrar_acceso(conn, s.persona_id, _plan_de(conn, plan_id), "cambiar")
+        with db.transaccion(conn):
+            planes.marcar_hecha(conn, linea_id, s.persona_id, cita_id=datos.cita_id,
+                                estado_odontograma=datos.estado_odontograma)
+            clientes.registrar_acceso(conn, s.persona_id, _plan_de(conn, plan_id), "cambiar")
         return planes.ver(conn, plan_id)
 
     # --- Gestión del centro (B2): solo dirección ---
@@ -4277,10 +4280,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         modulo("obras")
         gestion(s)
         cliente_id = _obra_cliente(conn, obra_id)
-        pid = presupuesto_obra.presentar(conn, obra_id, s.persona_id, datos.tipo_iva_bp, datos.validez_dias,
-                                         datos.motivo_iva, momento=datetime.fromisoformat(_ahora()),
-                                         contrato=datos.contrato, huella_vista=datos.huella_vista)
-        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        with db.transaccion(conn):
+            pid = presupuesto_obra.presentar(conn, obra_id, s.persona_id, datos.tipo_iva_bp, datos.validez_dias,
+                                             datos.motivo_iva, momento=datetime.fromisoformat(_ahora()),
+                                             contrato=datos.contrato, huella_vista=datos.huella_vista)
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return {"id": pid, "documento": presupuesto_obra.documento(conn, pid, _hoy()),
                 **_vista_presupuesto_obra(conn, obra_id)}
 
@@ -4289,10 +4293,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         modulo("obras")
         gestion(s)
         obra_id = presupuesto_obra.obra_de_presupuesto(conn, presupuesto_id)
-        presupuesto_obra.aceptar(conn, presupuesto_id, s.persona_id, datos.firma_png_base64, datos.firmante_nombre,
-                                 datos.autorizado, datos.capitulos, momento=datetime.fromisoformat(_ahora()),
-                                 empezar_antes=datos.empezar_antes)
-        clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
+        with db.transaccion(conn):
+            presupuesto_obra.aceptar(conn, presupuesto_id, s.persona_id, datos.firma_png_base64, datos.firmante_nombre,
+                                     datos.autorizado, datos.capitulos, momento=datetime.fromisoformat(_ahora()),
+                                     empezar_antes=datos.empezar_antes)
+            clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
         return {"documento": presupuesto_obra.documento(conn, presupuesto_id, _hoy()),
                 **_vista_presupuesto_obra(conn, obra_id)}
 
@@ -4301,9 +4306,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         modulo("obras")
         gestion(s)
         obra_id = presupuesto_obra.obra_de_presupuesto(conn, presupuesto_id)
-        presupuesto_obra.rechazar(conn, presupuesto_id, s.persona_id, datos.nota,
-                                  momento=datetime.fromisoformat(_ahora()))
-        clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
+        with db.transaccion(conn):
+            presupuesto_obra.rechazar(conn, presupuesto_id, s.persona_id, datos.nota,
+                                      momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
         return _vista_presupuesto_obra(conn, obra_id)
 
     @app.get("/api/presupuestos-obra/{presupuesto_id}/documento")
@@ -4446,15 +4452,17 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.patch("/api/partes-obra/{parte_id}")
     def cambiar_parte_obra(parte_id: int, datos: ParteObra, s: Ses, conn: Conn):
         modulo("obras")
-        partes_obra.cambiar(conn, parte_id, datos.trabajo, datos.incidencias)
-        return _vista_parte(conn, parte_id, s, True)
+        with db.transaccion(conn):
+            partes_obra.cambiar(conn, parte_id, datos.trabajo, datos.incidencias)
+            return _vista_parte(conn, parte_id, s, True)
 
     @app.post("/api/partes-obra/{parte_id}/horas", status_code=201)
     def horas_parte_obra(parte_id: int, datos: HorasParte, s: Ses, conn: Conn):
         modulo("obras")
-        partes_obra.anadir_horas(conn, parte_id, datos.horas_dec, datos.persona_id, datos.operario, datos.linea_id,
-                                 datos.nota)
-        return _vista_parte(conn, parte_id, s, True)
+        with db.transaccion(conn):
+            partes_obra.anadir_horas(conn, parte_id, datos.horas_dec, datos.persona_id, datos.operario, datos.linea_id,
+                                     datos.nota)
+            return _vista_parte(conn, parte_id, s, True)
 
     @app.delete("/api/partes-obra/horas/{horas_id}")
     def quitar_horas_parte_obra(horas_id: int, s: Ses, conn: Conn):
@@ -4462,15 +4470,17 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         f = conn.execute("SELECT parte_id FROM obra_parte_horas WHERE id = ?", (horas_id,)).fetchone()
         if not f:
             raise NoEncontrado(f"No existen esas horas ({horas_id}).")
-        partes_obra.quitar_horas(conn, horas_id)
-        return _vista_parte(conn, f["parte_id"], s, True)
+        with db.transaccion(conn):
+            partes_obra.quitar_horas(conn, horas_id)
+            return _vista_parte(conn, f["parte_id"], s, True)
 
     @app.post("/api/partes-obra/{parte_id}/fotos", status_code=201)
     def foto_parte_obra(parte_id: int, datos: FotoParte, s: Ses, conn: Conn):
         modulo("obras")
-        partes_obra.anadir_foto(conn, carpeta(), parte_id, datos.contenido_base64, s.persona_id, datos.nota,
-                                momento=datetime.fromisoformat(_ahora()))
-        return _vista_parte(conn, parte_id, s, True)
+        with db.transaccion(conn):
+            partes_obra.anadir_foto(conn, carpeta(), parte_id, datos.contenido_base64, s.persona_id, datos.nota,
+                                    momento=datetime.fromisoformat(_ahora()))
+            return _vista_parte(conn, parte_id, s, True)
 
     @app.delete("/api/partes-obra/fotos/{foto_id}")
     def quitar_foto_parte_obra(foto_id: int, s: Ses, conn: Conn):
@@ -4478,8 +4488,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         f = conn.execute("SELECT parte_id FROM obra_parte_foto WHERE id = ?", (foto_id,)).fetchone()
         if not f:
             raise NoEncontrado(f"No existe la foto {foto_id}.")
-        partes_obra.quitar_foto(conn, foto_id)
-        return _vista_parte(conn, f["parte_id"], s, True)
+        with db.transaccion(conn):
+            partes_obra.quitar_foto(conn, foto_id)
+            return _vista_parte(conn, f["parte_id"], s, True)
 
     @app.get("/api/partes-obra/fotos/{foto_id}")
     def bajar_foto_parte_obra(foto_id: int, s: Ses, conn: Conn):
@@ -4492,17 +4503,19 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.post("/api/partes-obra/{parte_id}/cerrar")
     def cerrar_parte_obra(parte_id: int, datos: CerrarParte, s: Ses, conn: Conn):
         modulo("obras")
-        partes_obra.cerrar(conn, parte_id, s.persona_id, datos.firma_png_base64, datos.firmante_nombre,
-                           datos.autorizado, datos.sin_firma_motivo, momento=datetime.fromisoformat(_ahora()),
-                           huella_vista=datos.huella_vista)
-        return _vista_parte(conn, parte_id, s, True)
+        with db.transaccion(conn):
+            partes_obra.cerrar(conn, parte_id, s.persona_id, datos.firma_png_base64, datos.firmante_nombre,
+                               datos.autorizado, datos.sin_firma_motivo, momento=datetime.fromisoformat(_ahora()),
+                               huella_vista=datos.huella_vista)
+            return _vista_parte(conn, parte_id, s, True)
 
     @app.post("/api/partes-obra/{parte_id}/anular")
     def anular_parte_obra(parte_id: int, datos: AnularConMotivo, s: Ses, conn: Conn):
         modulo("obras")
         gestion(s)
-        partes_obra.anular(conn, parte_id, s.persona_id, datos.nota, momento=datetime.fromisoformat(_ahora()))
-        return _vista_parte(conn, parte_id, s, True)
+        with db.transaccion(conn):
+            partes_obra.anular(conn, parte_id, s.persona_id, datos.nota, momento=datetime.fromisoformat(_ahora()))
+            return _vista_parte(conn, parte_id, s, True)
 
     @app.get("/api/reformas/proveedores")
     def ver_proveedores_obra(s: Ses, conn: Conn):

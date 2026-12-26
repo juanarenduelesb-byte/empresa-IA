@@ -19,7 +19,6 @@ desde el QR de Gestión › Tablets y móviles (`/autoridad.crt`).
 from __future__ import annotations
 
 import ipaddress
-import os
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -28,6 +27,8 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
+
+from . import disco
 
 DIAS_AUTORIDAD = 3650
 DIAS_SERVIDOR = 825
@@ -43,13 +44,19 @@ def carpeta_de(base: Path) -> Path:
 def _escribe_clave(ruta: Path, clave: ec.EllipticCurvePrivateKey) -> None:
     datos = clave.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
                                 serialization.NoEncryption())
-    descriptor = os.open(ruta, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(descriptor, "wb") as f:
-        f.write(datos)
+    disco.escribe(ruta, datos)
 
 
 def _lee_clave(ruta: Path) -> ec.EllipticCurvePrivateKey:
     return serialization.load_pem_private_key(ruta.read_bytes(), password=None)
+
+
+def _lee_certificado(ruta: Path) -> x509.Certificate | None:
+    """El certificado, o None si no está o un corte de luz lo dejó vacío: entonces se rehace, y el programa arranca."""
+    try:
+        return x509.load_pem_x509_certificate(ruta.read_bytes())
+    except (OSError, ValueError):
+        return None
 
 
 def _nombre(texto: str) -> x509.Name:
@@ -59,8 +66,14 @@ def _nombre(texto: str) -> x509.Name:
 
 def _autoridad(carpeta: Path, centro: str, ahora: datetime) -> tuple[x509.Certificate, ec.EllipticCurvePrivateKey]:
     crt, key = carpeta / "autoridad.crt", carpeta / "autoridad.key"
-    if crt.is_file() and key.is_file():
-        return x509.load_pem_x509_certificate(crt.read_bytes()), _lee_clave(key)
+    actual = _lee_certificado(crt)
+    if actual is not None and key.is_file():
+        try:
+            clave = _lee_clave(key)
+        except (ValueError, TypeError):
+            clave = None
+        if clave is not None and clave.public_key() == actual.public_key():
+            return actual, clave
     clave = ec.generate_private_key(ec.SECP256R1())
     nombre = _nombre(f"Autoridad de {centro}"[:64])
     publica = clave.public_key()
@@ -74,7 +87,7 @@ def _autoridad(carpeta: Path, centro: str, ahora: datetime) -> tuple[x509.Certif
             .add_extension(x509.SubjectKeyIdentifier.from_public_key(publica), critical=False)
             .sign(clave, hashes.SHA256()))
     _escribe_clave(key, clave)
-    crt.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+    disco.escribe(crt, cert.public_bytes(serialization.Encoding.PEM))
     return cert, clave
 
 
@@ -104,8 +117,8 @@ def preparar(base: Path, centro: str, ip: str | None, ahora: datetime | None = N
     autoridad, clave_autoridad = _autoridad(carpeta, centro, ahora)
     crt, key = carpeta / "servidor.crt", carpeta / "servidor.key"
     ips = {"127.0.0.1"} | ({ip} if ip else set())
-    if crt.is_file() and key.is_file():
-        actual = x509.load_pem_x509_certificate(crt.read_bytes())
+    actual = _lee_certificado(crt)
+    if actual is not None and key.is_file():
         _, sus_ips = _nombres_del(actual)
         vale = (ips <= sus_ips and _cuadran(actual, key, autoridad)
                 and actual.not_valid_after_utc - ahora > timedelta(days=RENOVAR_DIAS))
@@ -127,7 +140,7 @@ def preparar(base: Path, centro: str, ip: str | None, ahora: datetime | None = N
                            critical=False)
             .sign(clave_autoridad, hashes.SHA256()))
     _escribe_clave(key, clave)
-    crt.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+    disco.escribe(crt, cert.public_bytes(serialization.Encoding.PEM))
     return {"carpeta": carpeta, "certificado": crt, "clave": key, "autoridad": carpeta / "autoridad.crt"}
 
 

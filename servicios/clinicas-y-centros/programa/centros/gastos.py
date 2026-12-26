@@ -33,9 +33,7 @@ import binascii
 import csv
 import hashlib
 import io
-import os
 import sqlite3
-import tempfile
 from datetime import date, datetime
 from pathlib import Path
 
@@ -98,15 +96,7 @@ def _guardar_adjunto(carpeta: Path | None, contenido_base64: str) -> tuple[str, 
     mime = archivos.tipo_mime(datos)
     if mime is None:
         raise DatoNoValido("Adjunta la factura como PDF o como foto (JPEG, PNG o WebP).")
-    sha = hashlib.sha256(datos).hexdigest()
-    destino = archivos._ruta(Path(carpeta), sha)
-    if not destino.exists():
-        destino.parent.mkdir(parents=True, exist_ok=True)
-        fd, temporal = tempfile.mkstemp(dir=destino.parent)
-        with os.fdopen(fd, "wb") as f:
-            f.write(datos)
-        os.replace(temporal, destino)
-    return sha, mime, len(datos)
+    return archivos.escribir(Path(carpeta), datos), mime, len(datos)
 
 
 def apuntar(conn: sqlite3.Connection, persona_id: int, fecha: str, categoria: str, proveedor: str,

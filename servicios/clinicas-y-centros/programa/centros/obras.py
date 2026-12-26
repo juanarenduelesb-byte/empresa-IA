@@ -28,6 +28,7 @@ from __future__ import annotations
 import sqlite3
 from datetime import date, datetime
 
+from . import visto
 from .errores import DatoNoValido, NoEncontrado
 
 TIPOS = {
@@ -228,8 +229,16 @@ def crear(conn: sqlite3.Connection, cliente_id: int, datos: dict, persona_id: in
                         valores).lastrowid
 
 
-def cambiar(conn: sqlite3.Connection, obra_id: int, datos: dict, hoy: date | None = None) -> None:
+def huella(o: sqlite3.Row | dict) -> str:
+    """Los datos de la obra que se cambian en su formulario; el estado va por su sitio."""
+    return visto.huella([o[k] for k in ("nombre", "direccion", "codigo_postal", "municipio", "tipo",
+                                        "vivienda_terminada", "inicio", "fin_previsto", "jefe_id", "notas")])
+
+
+def cambiar(conn: sqlite3.Connection, obra_id: int, datos: dict, hoy: date | None = None,
+            huella_vista: str | None = None) -> None:
     actual = _fila(conn, obra_id)
+    visto.comprobar(huella_vista, huella(actual), "los datos de esta obra")
     if actual["estado"] in ("cerrada", "anulada"):
         raise DatoNoValido(f"La obra está {ESTADOS[actual['estado']].lower()}: ya no se cambia.")
     datos = {k: v for k, v in datos.items() if k not in ("estado", "numero", "cliente_id")}
@@ -313,6 +322,7 @@ def cambiar_estado(conn: sqlite3.Connection, obra_id: int, hasta: str, persona_i
 
 def _salida(f: sqlite3.Row, hoy: date) -> dict:
     d = dict(f)
+    d["huella"] = huella(f)
     d["tipo_texto"] = TIPOS[d["tipo"]]
     d["estado_texto"] = ESTADOS[d["estado"]]
     d["es_vivienda"] = d["tipo"] in VIVIENDAS

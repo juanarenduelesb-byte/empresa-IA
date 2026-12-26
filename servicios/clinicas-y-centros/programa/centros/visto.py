@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sqlite3
 
 from .errores import Cambiado
 
@@ -19,11 +20,21 @@ def huella(*datos) -> str:
     return hashlib.sha256(json.dumps(datos, ensure_ascii=False, default=str).encode()).hexdigest()[:16]
 
 
-def comprobar(vista: str | None, ahora: str, que: str) -> None:
-    """`vista`: la que se llevó la pantalla. Sin ella (algo que no sale de una pantalla) no se comprueba."""
+def comprobar(vista: str | None, ahora: str, que: str, antes_de: str | None = None) -> None:
+    """`vista`: la que se llevó la pantalla. Sin ella (algo que no sale de una pantalla) no se comprueba. `antes_de`:
+    lo que se iba a hacer cuando no es un formulario que cerrar («presentarlo», «firmarlo»)."""
     if vista is not None and vista != ahora:
-        raise Cambiado(f"Otra persona ha cambiado {que} mientras lo tenías abierto. No se ha guardado nada: cierra,"
-                       " mira cómo está ahora y repite tu cambio.")
+        raise Cambiado(f"Otra persona ha cambiado {que} mientras lo tenías abierto. No se ha guardado nada: "
+                       + (f"mira cómo está ahora antes de {antes_de}." if antes_de else
+                          "cierra, mira cómo está ahora y repite tu cambio."))
+
+
+def campos(vistos: dict | None, ahora: sqlite3.Row | dict, cambios: dict, que: str,
+           antes_de: str = "cambiarlo") -> None:
+    """Para lo que se guarda campo a campo: `vistos` trae lo que había en la pantalla en cada campo que se cambia. Que
+    otra persona haya cambiado otro distinto no estorba."""
+    if any(k in cambios and v != ahora[k] for k, v in (vistos or {}).items()):
+        comprobar("", "otra", que, antes_de)
 
 
 def cobro(vista: int | None, ahora: int) -> None:

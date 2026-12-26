@@ -429,7 +429,7 @@ dialog::backdrop { background: rgba(6,9,10,.5); }
 dialog[open] { animation: aparecer .16s ease-out; }
 @keyframes aparecer { from { opacity: 0; transform: translateY(6px) scale(.99); } to { opacity: 1; transform: none; } }
 .acciones { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
-#aviso { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--tinta); color: var(--fondo); padding: 12px 20px; border-radius: var(--radio-m); z-index: 10; max-width: 90vw; box-shadow: var(--sombra); font-size: .92rem; }
+#aviso { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--tinta); color: var(--fondo); padding: 12px 20px; border-radius: var(--radio-m); z-index: 10; width: max-content; max-width: min(90vw, 640px); box-shadow: var(--sombra); font-size: .92rem; }
 #aviso.error { background: var(--peligro); color: var(--sobre-estado); }
 #aviso.atencion { background: var(--aviso-claro); color: var(--aviso); border: 1px solid var(--aviso); }
 

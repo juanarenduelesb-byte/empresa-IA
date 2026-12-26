@@ -475,6 +475,13 @@ class Firmante(_Entrada):
     firma_png_base64: str = Field(min_length=1, max_length=420_000)
 
 
+class CitaVista(_Entrada):
+    """La intervención que enseñaba la pantalla al firmar."""
+    inicio: str | None = Field(default=None, max_length=16)
+    servicio: str | None = Field(default=None, max_length=200)
+    animal: str | None = Field(default=None, max_length=120)
+
+
 class Firma(_Entrada):
     plantilla: str = Field(min_length=1, max_length=80)
     firma_png_base64: str | None = Field(default=None, min_length=1, max_length=420_000)
@@ -483,6 +490,8 @@ class Firma(_Entrada):
     firmantes: list[Firmante] | None = Field(default=None, max_length=2)
     motivo_un_firmante: str | None = Field(default=None, max_length=300)
     cita_id: int | None = None  # autorizaciones de una intervención (VE3): la cita que se autoriza
+    huella_vista: str | None = Field(default=None, max_length=64)  # el texto que ha leído quien firma
+    cita_vista: CitaVista | None = None
 
 
 class Videollamada(_Entrada):
@@ -572,6 +581,7 @@ class ObraDatos(_Entrada):
     fin_real: str | None = Field(default=None, max_length=10)
     jefe_id: int | None = None
     notas: str | None = Field(default=None, max_length=1000)
+    huella_vista: str | None = Field(default=None, max_length=64)
 
 
 class EstadoObra(_Entrada):
@@ -689,6 +699,11 @@ class ViajeroDatos(_Entrada):
     parentesco: str | None = Field(default=None, max_length=60)
     acompanante_id: int | None = None
     no_consta: list[str] | None = Field(default=None, max_length=10)
+    huella_vista: str | None = Field(default=None, max_length=64)
+
+
+class DocumentoVisto(_Entrada):
+    huella_vista: str | None = Field(default=None, max_length=64)  # los datos que se han cotejado
 
 
 class PagoEstancia(_Entrada):
@@ -703,6 +718,7 @@ class PagoEstancia(_Entrada):
 class FirmaParte(_Entrada):
     """Alojamientos (A8, AL11): la firma de un viajero de 14 años o más sobre su parte (RD 933/2021, art. 4.2)."""
     firma_png_base64: str = Field(min_length=1, max_length=420_000)
+    huella_vista: str | None = Field(default=None, max_length=64)  # el texto que ha leído quien firma
 
 
 class Comunicado(_Entrada):
@@ -797,6 +813,7 @@ class PartidaDatos(_Entrada):
     maquinaria_cent: int | None = None
     subcontrata_cent: int | None = None
     activa: bool | None = None
+    huella_vista: str | None = Field(default=None, max_length=64)
 
 
 class KmNuevo(_Entrada):
@@ -840,6 +857,7 @@ class FotoOrden(_Entrada):
 class FirmaRecepcion(_Entrada):
     firma_png_base64: str | None = Field(default=None, max_length=500_000)
     sin_firma_motivo: str | None = Field(default=None, max_length=300)
+    huella_vista: str | None = Field(default=None, max_length=64)  # lo que ve el cliente al firmar
 
 
 class PuntoAlPresupuesto(_Entrada):
@@ -868,6 +886,7 @@ class LineaObra(_Entrada):
     maquinaria_cent: int | None = None
     subcontrata_cent: int | None = None
     cantidad_mil: int | None = None
+    huella_vista: str | None = Field(default=None, max_length=64)
 
 
 class MedicionObra(_Entrada):
@@ -883,6 +902,7 @@ class PresupuestoObraNuevo(_Entrada):
     validez_dias: int = Field(default=30, ge=1, le=365)
     motivo_iva: str | None = Field(default=None, max_length=300)
     contrato: str | None = Field(default=None, max_length=20)  # quién contrata y dónde firma (RDLeg 1/2007)
+    huella_vista: str | None = Field(default=None, max_length=64)  # el borrador que se tiene delante
 
 
 class CertificacionObra(_Entrada):
@@ -942,6 +962,7 @@ class CerrarParte(_Entrada):
     firmante_nombre: str | None = Field(default=None, max_length=120)
     autorizado: bool = False
     sin_firma_motivo: str | None = Field(default=None, max_length=300)
+    huella_vista: str | None = Field(default=None, max_length=64)  # el parte tal como se enseñó a quien firma
 
 
 class AnularConMotivo(_Entrada):
@@ -1050,6 +1071,7 @@ class PresupuestoNuevo(_Entrada):
     entrega_dias_habiles: int = Field(ge=0, le=120)
     validez_dias_habiles: int = Field(default=12, ge=1, le=120)
     cliente_domicilio: str | None = Field(default=None, max_length=300)
+    huella_vista: str | None = Field(default=None, max_length=64)  # los trabajos que se tienen delante
 
 
 class AceptarPresupuesto(_Entrada):
@@ -1391,6 +1413,7 @@ class PlanLinea(_Entrada):
 class Presentar(_Entrada):
     validez_dias: int = Field(default=planes.VALIDEZ_DIAS, ge=1, le=365)
     dia: str | None = None
+    huella_vista: str | None = Field(default=None, max_length=64)  # el plan que se tiene delante
 
 
 class Decision(_Entrada):
@@ -3540,7 +3563,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                 disponibles_centro=gestion_mod.plantillas(conn, perfil),
                 firmantes=[f.model_dump() for f in datos.firmantes] if datos.firmantes else None,
                 motivo_un_firmante=datos.motivo_un_firmante, momento=datetime.fromisoformat(_ahora()),
-                cita_id=datos.cita_id)
+                cita_id=datos.cita_id, huella_vista=datos.huella_vista,
+                cita_vista=datos.cita_vista.model_dump(exclude_unset=True) if datos.cita_vista else None)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return consentimientos.ver(conn, cid)
 
@@ -3767,7 +3791,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def presentar_plan(plan_id: int, datos: Presentar, s: Ses, conn: Conn):
         modulo("plan_tratamiento")
         cliente_id = _plan_de(conn, plan_id)
-        planes.presentar(conn, plan_id, s.persona_id, dia=datos.dia, validez_dias=datos.validez_dias)
+        planes.presentar(conn, plan_id, s.persona_id, dia=datos.dia, validez_dias=datos.validez_dias,
+                         huella_vista=datos.huella_vista)
         clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return planes.ver(conn, plan_id)
 
@@ -4071,8 +4096,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         modulo("obras")
         gestion(s)
         with db.transaccion(conn):
-            oid = obras.crear(conn, cliente_id, datos.model_dump(exclude_unset=True), s.persona_id, hoy=_hoy(),
-                              momento=datetime.fromisoformat(_ahora()))
+            oid = obras.crear(conn, cliente_id, datos.model_dump(exclude_unset=True, exclude={"huella_vista"}),
+                              s.persona_id, hoy=_hoy(), momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return {"id": oid, **_obra_completa(conn, oid, s)}
 
@@ -4089,7 +4114,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         gestion(s)
         cliente_id = _obra_cliente(conn, obra_id)
         with db.transaccion(conn):
-            obras.cambiar(conn, obra_id, datos.model_dump(exclude_unset=True), hoy=_hoy())
+            obras.cambiar(conn, obra_id, datos.model_dump(exclude_unset=True, exclude={"huella_vista"}), hoy=_hoy(),
+                          huella_vista=datos.huella_vista)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return _obra_completa(conn, obra_id, s)
 
@@ -4124,7 +4150,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         tarifas()
         gestion(s)
         with db.transaccion(conn):
-            d = datos.model_dump(exclude={"activa"})
+            d = datos.model_dump(exclude={"activa", "huella_vista"})
             if "presupuestos" in con_perfil().modulos and not (d["codigo"] or "").strip():
                 d["codigo"] = banco_precios.codigo_libre(conn)  # B1: un autónomo no suele usar códigos
             pid = banco_precios.crear(conn, d,
@@ -4136,8 +4162,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         tarifas()
         gestion(s)
         with db.transaccion(conn):
-            banco_precios.cambiar(conn, partida_id, datos.model_dump(exclude_unset=True),
-                                  momento=datetime.fromisoformat(_ahora()))
+            banco_precios.cambiar(conn, partida_id, datos.model_dump(exclude_unset=True, exclude={"huella_vista"}),
+                                  momento=datetime.fromisoformat(_ahora()), huella_vista=datos.huella_vista)
         return banco_precios.ver(conn, partida_id)
 
     @app.get("/api/partidas.csv")
@@ -4212,16 +4238,18 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         modulo("obras")
         gestion(s)
         return _cambia_presupuesto_obra(conn, obra_id, s, lambda: presupuesto_obra.anadir_linea(
-            conn, obra_id, momento=datetime.fromisoformat(_ahora()), **datos.model_dump(exclude_unset=True)))
+            conn, obra_id, momento=datetime.fromisoformat(_ahora()),
+            **datos.model_dump(exclude_unset=True, exclude={"huella_vista"})))
 
     @app.patch("/api/lineas-obra/{linea_id}")
     def cambiar_linea_obra(linea_id: int, datos: LineaObra, s: Ses, conn: Conn):
         modulo("obras")
         gestion(s)
         obra_id = presupuesto_obra.obra_de_linea(conn, linea_id)
-        cambios = datos.model_dump(exclude_unset=True, exclude={"partida_id", "codigo"})
+        cambios = datos.model_dump(exclude_unset=True, exclude={"partida_id", "codigo", "huella_vista"})
         return _cambia_presupuesto_obra(conn, obra_id, s,
-                                        lambda: presupuesto_obra.cambiar_linea(conn, linea_id, cambios))
+                                        lambda: presupuesto_obra.cambiar_linea(conn, linea_id, cambios,
+                                                                               datos.huella_vista))
 
     @app.delete("/api/lineas-obra/{linea_id}")
     def quitar_linea_obra(linea_id: int, s: Ses, conn: Conn):
@@ -4253,7 +4281,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         cliente_id = _obra_cliente(conn, obra_id)
         pid = presupuesto_obra.presentar(conn, obra_id, s.persona_id, datos.tipo_iva_bp, datos.validez_dias,
                                          datos.motivo_iva, momento=datetime.fromisoformat(_ahora()),
-                                         contrato=datos.contrato)
+                                         contrato=datos.contrato, huella_vista=datos.huella_vista)
         clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return {"id": pid, "documento": presupuesto_obra.documento(conn, pid, _hoy()),
                 **_vista_presupuesto_obra(conn, obra_id)}
@@ -4467,7 +4495,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def cerrar_parte_obra(parte_id: int, datos: CerrarParte, s: Ses, conn: Conn):
         modulo("obras")
         partes_obra.cerrar(conn, parte_id, s.persona_id, datos.firma_png_base64, datos.firmante_nombre,
-                           datos.autorizado, datos.sin_firma_motivo, momento=datetime.fromisoformat(_ahora()))
+                           datos.autorizado, datos.sin_firma_motivo, momento=datetime.fromisoformat(_ahora()),
+                           huella_vista=datos.huella_vista)
         return _vista_parte(conn, parte_id, s, True)
 
     @app.post("/api/partes-obra/{parte_id}/anular")
@@ -4877,7 +4906,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         cliente_id = _orden_de(conn, orden_id)
         with db.transaccion(conn):
             recepcion.firmar(conn, orden_id, s.persona_id, datos.firma_png_base64, datos.sin_firma_motivo,
-                             momento=datetime.fromisoformat(_ahora()))
+                             momento=datetime.fromisoformat(_ahora()), huella_vista=datos.huella_vista)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return recepcion.documento(conn, orden_id, carpeta_archivos and Path(carpeta_archivos))
 
@@ -4951,7 +4980,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         with db.transaccion(conn):
             pid = presupuesto_taller.presentar(conn, orden_id, s.persona_id, datos.firma_taller_png_base64,
                                                datos.entrega_dias_habiles, datos.validez_dias_habiles,
-                                               datos.cliente_domicilio, momento=datetime.fromisoformat(_ahora()))
+                                               datos.cliente_domicilio, momento=datetime.fromisoformat(_ahora()),
+                                               huella_vista=datos.huella_vista)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return {"id": pid, "documento": presupuesto_taller.documento(conn, orden_id, "presupuesto", pid),
                 **_presupuesto_vista(conn, orden_id)}
@@ -5902,8 +5932,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         gestion(s)
         cliente_id = _reserva_cliente(conn, reserva_id)
         with db.transaccion(conn):
-            alojamientos_parte.guardar_viajero(conn, reserva_id, datos.model_dump(exclude_none=True), s.persona_id,
-                                               momento=datetime.fromisoformat(_ahora()))
+            alojamientos_parte.guardar_viajero(conn, reserva_id,
+                                               datos.model_dump(exclude_none=True, exclude={"huella_vista"}),
+                                               s.persona_id, momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return _parte_completo(conn, reserva_id)
 
@@ -5913,13 +5944,17 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         gestion(s)
         cliente_id = _reserva_cliente(conn, reserva_id)
         with db.transaccion(conn):
-            alojamientos_parte.guardar_viajero(conn, reserva_id, datos.model_dump(exclude_unset=True), s.persona_id,
-                                               viajero_id=viajero_id, momento=datetime.fromisoformat(_ahora()))
+            alojamientos_parte.guardar_viajero(conn, reserva_id,
+                                               datos.model_dump(exclude_unset=True, exclude={"huella_vista"}),
+                                               s.persona_id, viajero_id=viajero_id,
+                                               momento=datetime.fromisoformat(_ahora()),
+                                               huella_vista=datos.huella_vista)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return _parte_completo(conn, reserva_id)
 
     @app.post("/api/reservas/{reserva_id}/viajeros/{viajero_id}/documento-visto")
-    def viajero_documento_visto(reserva_id: int, viajero_id: int, s: Ses, conn: Conn):
+    def viajero_documento_visto(reserva_id: int, viajero_id: int, s: Ses, conn: Conn,
+                                datos: DocumentoVisto | None = None):
         """Art. 4.3: recepción ha visto el documento y los datos coinciden."""
         modulo("reservas")
         gestion(s)
@@ -5928,7 +5963,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         if not f or f["reserva_id"] != reserva_id:
             raise NoEncontrado("Ese viajero no es de esta reserva.")
         with db.transaccion(conn):
-            alojamientos_parte.documento_visto(conn, viajero_id, s.persona_id, datetime.fromisoformat(_ahora()))
+            alojamientos_parte.documento_visto(conn, viajero_id, s.persona_id, datetime.fromisoformat(_ahora()),
+                                               datos.huella_vista if datos else None)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return _parte_completo(conn, reserva_id)
 
@@ -5947,7 +5983,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         cliente_id = _reserva_cliente(conn, reserva_id)
         _viajero_de(conn, reserva_id, viajero_id)
         clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
-        return {"texto": alojamientos_firma.cuerpo(conn, reserva_id, viajero_id)}
+        texto = alojamientos_firma.cuerpo(conn, reserva_id, viajero_id)
+        return {"texto": texto, "huella": visto.huella(texto)}
 
     @app.post("/api/reservas/{reserva_id}/viajeros/{viajero_id}/firma", status_code=201)
     def firmar_parte_viajero(reserva_id: int, viajero_id: int, datos: FirmaParte, s: Ses, conn: Conn):
@@ -5957,7 +5994,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         _viajero_de(conn, reserva_id, viajero_id)
         with db.transaccion(conn):
             alojamientos_firma.firmar(conn, reserva_id, viajero_id, datos.firma_png_base64, s.persona_id,
-                                      datetime.fromisoformat(_ahora()))
+                                      datetime.fromisoformat(_ahora()), datos.huella_vista)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return _parte_completo(conn, reserva_id)
 

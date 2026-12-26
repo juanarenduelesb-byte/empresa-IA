@@ -589,7 +589,7 @@ def plantillas(conn: sqlite3.Connection, perfil: perfiles.Perfil, todas: bool = 
         else:
             continue
         if todas or d["activa"]:
-            salida.append(d)
+            salida.append({**d, "huella": consentimientos.huella_texto(d)})
     return salida
 
 

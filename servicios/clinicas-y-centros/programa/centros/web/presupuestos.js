@@ -179,7 +179,7 @@ function dialogoTarifaPropia(p, r, alGuardar) {
     if (!Number.isInteger(precio) || precio < 0) throw new Error("Precio: escribe un importe (por ejemplo, 45,00).");
     const datos = { descripcion: valor(form, "descripcion"), unidad: valor(form, "unidad"), capitulo: valor(form, "capitulo") || null, precio_cent: precio };
     if (p && precio !== p.precio_cent) for (const k of ["mano_obra_cent", "material_cent", "maquinaria_cent", "subcontrata_cent"]) datos[k] = null;
-    if (p) await api("PATCH", `/api/partidas/${x.id}`, datos); else await api("POST", "/api/partidas", datos);
+    if (p) await api("PATCH", `/api/partidas/${x.id}`, { ...datos, huella_vista: x.huella }); else await api("POST", "/api/partidas", datos);
     cierraDialogo(); avisa("Tarifa guardada."); await alGuardar();
   }));
   abreDialogo(form);
@@ -196,13 +196,25 @@ async function pintaPresupuesto(id) {
 function dibujaPresupuesto(v, tarifas) {
   if (estado.vista !== "presupuestos" || estado.presAbierto !== v.id) return;
   const repinta = (r) => dibujaPresupuesto(r, tarifas);
-  const guarda = intenta(async (datos) => { repinta(await api("PATCH", `/api/presupuestos/${v.id}`, datos)); });
+  const vistos = (datos) => Object.fromEntries(Object.keys(datos).map((k) => [k, v[k]]));
+  const guarda = intenta(async (datos) => {
+    const ruta = `/api/presupuestos/${v.id}`;
+    try { return repinta(await api("PATCH", ruta, { ...datos, vistos: vistos(datos) })); } catch (e) {
+      if (!e.cambiado) throw e;
+      if (!("condiciones" in datos)) { await pintaPresupuesto(v.id); throw e; }
+      // Un texto largo no se pierde: se enseñan los dos y decide quien lo ha escrito.
+      const ahora = await api("GET", ruta);
+      const mio = await confirma("Otra persona ha cambiado las condiciones", [`Ahora dicen: «${ahora.condiciones || "nada"}»`, `Tú has escrito: «${datos.condiciones || "nada"}»`, "Si vuelves, se quedan las suyas."], "Poner las mías");
+      repinta(mio ? await api("PATCH", ruta, { ...datos, vistos: { condiciones: ahora.condiciones } }) : ahora);
+    }
+  });
   const u = v.versiones[0];
   const abierto = v.editable;
   // La primera acción es la que toca: presentar lo que ha cambiado o ver lo presentado.
   const puedePresentar = abierto && (!u || v.sin_presentar || v.estado !== "presentado");
   const presentar = intenta(async () => {
-    const r = await api("POST", `/api/presupuestos/${v.id}/presentar`);
+    let r;
+    try { r = await api("POST", `/api/presupuestos/${v.id}/presentar`, { huella_vista: v.huella }); } catch (e) { if (e.cambiado) await pintaPresupuesto(v.id); throw e; }
     avisa(u ? `Versión ${r.versiones[0].version} presentada. La anterior se conserva.` : `Presentado como ${r.numero}.`);
     repinta(r); verVersionPres(r.version_id);
   });
@@ -304,14 +316,14 @@ function dialogoLineaPres(v, l, repinta, nueva = false) {
     h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "opcional", checked: l.opcional }), "Opcional: no suma en el total y el cliente la elige al aceptar"),
     h("div", { class: "acciones" },
       nueva ? null : ["arriba", "abajo"].map((d) => h("button", { type: "button", class: "secundario", onclick: intenta(async () => { const r = await api("PATCH", `/api/presupuestos/lineas/${l.id}`, { mover: d }); repinta(r); cierraDialogo(); }) }, d === "arriba" ? "Subir" : "Bajar")),
-      h("button", { type: "button", class: "secundario", onclick: intenta(async () => { const r = await api("DELETE", `/api/presupuestos/lineas/${l.id}`); repinta(r); cierraDialogo(); avisa("Línea quitada."); }) }, "Quitar"),
+      h("button", { type: "button", class: "secundario", onclick: intenta(async () => { const r = await api("DELETE", `/api/presupuestos/lineas/${l.id}?huella_vista=${l.huella}`); repinta(r); cierraDialogo(); avisa("Línea quitada."); }) }, "Quitar"),
       h("button", { type: "submit" }, "Guardar")));
   form.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
     const cantidad = valor(form, "cantidad") ? leeCantidad(valor(form, "cantidad")) : null;
     const precio = valor(form, "precio") ? aCent(valor(form, "precio")) : null;
     if (precio !== null && (!Number.isInteger(precio) || precio < 0)) throw new Error("Precio: escribe un importe (por ejemplo, 45,00).");
-    const r = await api("PATCH", `/api/presupuestos/lineas/${l.id}`, { descripcion: valor(form, "descripcion"), unidad: valor(form, "unidad"), cantidad_mil: cantidad, precio_cent: precio, descuento_bp: leePct(valor(form, "descuento"), "Descuento"), iva_bp: valor(form, "iva") === "" ? null : Number(valor(form, "iva")), opcional: form.elements.opcional.checked });
+    const r = await api("PATCH", `/api/presupuestos/lineas/${l.id}`, { descripcion: valor(form, "descripcion"), unidad: valor(form, "unidad"), cantidad_mil: cantidad, precio_cent: precio, descuento_bp: leePct(valor(form, "descuento"), "Descuento"), iva_bp: valor(form, "iva") === "" ? null : Number(valor(form, "iva")), opcional: form.elements.opcional.checked, huella_vista: l.huella });
     cierraDialogo(); repinta(r);
     const otro = document.getElementById("anadir-linea-pres"); if (nueva && otro) otro.focus();
   }));
@@ -329,7 +341,7 @@ function dialogoMasPres(v, repinta) {
       v.estado === "aceptado" ? h("button", { type: "button", class: "secundario", onclick: () => dialogoAnularPres(v, u) }, "Al final no se hace") : null,
       v.numero ? null : h("button", { type: "button", class: "secundario", onclick: intenta(async () => { if (!await confirma("¿Descartar este borrador?", ["Se borra con sus líneas. No se puede recuperar."], "Descartar", true)) return; await api("DELETE", `/api/presupuestos/${v.id}`); cierraDialogo(); estado.presAbierto = null; avisa("Borrador descartado."); muestra("presupuestos"); }) }, "Descartar"),
       h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar"), v.editable ? h("button", { type: "submit" }, "Guardar") : null));
-  form.addEventListener("submit", intenta(async (ev) => { ev.preventDefault(); const r = await api("PATCH", `/api/presupuestos/${v.id}`, { titulo: valor(form, "titulo"), lugar: valor(form, "lugar") || null }); cierraDialogo(); repinta(r); }));
+  form.addEventListener("submit", intenta(async (ev) => { ev.preventDefault(); const r = await api("PATCH", `/api/presupuestos/${v.id}`, { titulo: valor(form, "titulo"), lugar: valor(form, "lugar") || null, vistos: { titulo: v.titulo, lugar: v.lugar } }); cierraDialogo(); repinta(r); }));
   abreDialogo(form);
 }
 

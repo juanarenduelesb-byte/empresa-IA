@@ -21,6 +21,7 @@ import re
 import sqlite3
 from datetime import date, datetime, timedelta
 
+from . import visto
 from .db import transaccion
 from .errores import Conflicto, DatoNoValido, NoEncontrado
 
@@ -132,8 +133,20 @@ _SQL = ("SELECT t.id, t.persona_id, t.fecha, t.inicio, t.fin, t.puesto_id, t.not
 
 
 def _turnos(conn: sqlite3.Connection, desde: date, hasta: date) -> list[dict]:
-    return [dict(f) for f in conn.execute(f"{_SQL} WHERE t.fecha BETWEEN ? AND ? ORDER BY t.fecha, t.inicio, t.id",
-                                          (desde.isoformat(), hasta.isoformat()))]
+    return [{**dict(f), "huella": huella(f)} for f in conn.execute(
+        f"{_SQL} WHERE t.fecha BETWEEN ? AND ? ORDER BY t.fecha, t.inicio, t.id",
+        (desde.isoformat(), hasta.isoformat()))]
+
+
+def huella(t: sqlite3.Row) -> str:
+    return visto.huella([t[k] for k in ("persona_id", "fecha", "inicio", "fin", "puesto_id", "nota")])
+
+
+def _sin_tocar(conn: sqlite3.Connection, turno_id: int, huella_vista: str | None) -> None:
+    f = conn.execute("SELECT * FROM turno WHERE id = ?", (turno_id,)).fetchone()
+    if f is None:
+        raise NoEncontrado("Ese turno no existe.")
+    visto.comprobar(huella_vista, huella(f), "este turno")
 
 
 def _choca(conn: sqlite3.Connection, nuevo: dict, propio: int | None = None) -> None:
@@ -149,7 +162,8 @@ def _choca(conn: sqlite3.Connection, nuevo: dict, propio: int | None = None) -> 
 
 
 def poner_turno(conn: sqlite3.Connection, quien: int, ahora: str, persona_id: int, fecha: str, inicio: str, fin: str,
-                puesto_id: int, nota: str | None = None, turno_id: int | None = None) -> int:
+                puesto_id: int, nota: str | None = None, turno_id: int | None = None,
+                huella_vista: str | None = None) -> int:
     p = _persona(conn, persona_id)
     if not p["activa"]:
         raise DatoNoValido("Esa persona ya no está en el equipo.")
@@ -161,6 +175,8 @@ def poner_turno(conn: sqlite3.Connection, quien: int, ahora: str, persona_id: in
     nota = _texto(nota, "La nota", 1, 120) if (nota or "").strip() else None
     datos = {"persona_id": persona_id, "fecha": fecha, "inicio": inicio, "fin": fin}
     with transaccion(conn):
+        if turno_id is not None:
+            _sin_tocar(conn, turno_id, huella_vista)
         _puesto(conn, puesto_id)
         a, b = _tramo(datos)
         if b - a > timedelta(hours=14):
@@ -170,15 +186,15 @@ def poner_turno(conn: sqlite3.Connection, quien: int, ahora: str, persona_id: in
         if turno_id is None:
             return conn.execute("INSERT INTO turno (persona_id, fecha, inicio, fin, puesto_id, nota, puesto_por,"
                                 " puesto_en) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", v).lastrowid
-        if not conn.execute("UPDATE turno SET persona_id = ?, fecha = ?, inicio = ?, fin = ?, puesto_id = ?, nota = ?,"
-                            " puesto_por = ?, puesto_en = ? WHERE id = ?", (*v, turno_id)).rowcount:
-            raise NoEncontrado("Ese turno no existe.")
+        conn.execute("UPDATE turno SET persona_id = ?, fecha = ?, inicio = ?, fin = ?, puesto_id = ?, nota = ?,"
+                     " puesto_por = ?, puesto_en = ? WHERE id = ?", (*v, turno_id))
     return turno_id
 
 
-def quitar_turno(conn: sqlite3.Connection, turno_id: int) -> None:
-    if not conn.execute("DELETE FROM turno WHERE id = ?", (turno_id,)).rowcount:
-        raise NoEncontrado("Ese turno no existe.")
+def quitar_turno(conn: sqlite3.Connection, turno_id: int, huella_vista: str | None = None) -> None:
+    with transaccion(conn):
+        _sin_tocar(conn, turno_id, huella_vista)
+        conn.execute("DELETE FROM turno WHERE id = ?", (turno_id,))
 
 
 def copiar_semana(conn: sqlite3.Connection, quien: int, ahora: str, semana: str) -> dict:
@@ -281,11 +297,14 @@ def cuadrante(conn: sqlite3.Connection, semana: str, borrador: bool) -> dict:
         p["minutos"] = sum(int((b - a).total_seconds()) // 60 for a, b in map(_tramo, (t for t in suyos if
                                                                                         t["persona_id"] == p["id"])))
     return r | {"turnos": suyos, "avisos": avisos, "equipo": gente, "puestos": puestos(conn), "ajustes": ajustes(conn),
+                "huella": visto.huella(_contenido(suyos)),
                 "cambiado": pub is not None and pub["turnos"] != _contenido(suyos), "sin_turnos": len(gente) - len(con)}
 
 
-def publicar(conn: sqlite3.Connection, quien: int, ahora: str, semana: str, motivo: str | None = None) -> None:
+def publicar(conn: sqlite3.Connection, quien: int, ahora: str, semana: str, motivo: str | None = None,
+             huella_vista: str | None = None) -> None:
     c = cuadrante(conn, semana, True)
+    visto.comprobar(huella_vista, c["huella"], "esta semana", "publicarla")
     if c["publicado"] and not c["cambiado"]:
         raise Conflicto("Ya está publicado tal como está.")
     if not c["turnos"] and not (c["publicado"] and c["cambiado"]):  # vaciar una ya publicada, sí: se cierra esos días

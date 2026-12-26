@@ -48,7 +48,7 @@ import base64
 import sqlite3
 from datetime import date, datetime, timedelta
 
-from . import banco_precios, obras
+from . import banco_precios, obras, visto
 from .consentimientos import AVISO_BORRADOR, entre, huella, leer_firma
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
@@ -318,10 +318,17 @@ def anadir_linea(conn: sqlite3.Connection, obra_id: int, partida_id: int | None 
                         valores).lastrowid
 
 
-def cambiar_linea(conn: sqlite3.Connection, linea_id: int, datos: dict) -> None:
+def huella_linea(ln: sqlite3.Row | dict) -> str:
+    """Lo que enseña el formulario de una partida. Las mediciones no: se añaden y se quitan de una en una."""
+    return visto.huella([ln[k] for k in ("capitulo_id", "descripcion", "unidad", "cantidad_mil", "precio_cent",
+                                         *PARTES)])
+
+
+def cambiar_linea(conn: sqlite3.Connection, linea_id: int, datos: dict, huella_vista: str | None = None) -> None:
     """Cambia la descripción, la unidad, la cantidad (sin mediciones), el precio o su descompuesto, o el capítulo."""
     ln = _linea(conn, linea_id)
     _editable(conn, ln["obra_id"])
+    visto.comprobar(huella_vista, huella_linea(ln), "esta partida")
     cambios: dict = {}
     if "descripcion" in datos:
         cambios["descripcion"] = _texto(datos["descripcion"], "la descripción", 500)
@@ -393,6 +400,7 @@ def _mediciones(conn: sqlite3.Connection, linea_id: int) -> list[dict]:
 
 
 def _calcula_linea(ln: dict, mediciones: list[dict]) -> dict:
+    ln["huella"] = huella_linea(ln)
     ln["mediciones"] = mediciones
     ln["cantidad_calculada_mil"] = sum(m["parcial_mil"] for m in mediciones) if mediciones else ln["cantidad_mil"]
     cant = ln["cantidad_calculada_mil"]
@@ -422,7 +430,9 @@ def borrador(conn: sqlite3.Connection, obra_id: int) -> dict:
         cap["numero"] = n
         for k, ln in enumerate(cap["lineas"], start=1):
             ln["numero"] = f"{n:02d}.{k:02d}"
-    return {"capitulos": capitulos, "base_cent": sum(c["base_cent"] for c in capitulos)}
+    return {"capitulos": capitulos, "base_cent": sum(c["base_cent"] for c in capitulos),
+            "huella": visto.huella([(c["nombre"], [(ln["id"], ln["huella"], ln["mediciones"]) for ln in c["lineas"]])
+                                    for c in capitulos])}
 
 
 # --- IVA propuesto -------------------------------------------------------------------------------------------------
@@ -602,15 +612,17 @@ def componer_presupuesto(p: dict, capitulos: list[dict], presentado_por: str) ->
 
 def presentar(conn: sqlite3.Connection, obra_id: int, persona_id: int, tipo_iva_bp: int,
               validez_dias: int = VALIDEZ_DIAS, motivo_iva: str | None = None, momento: datetime | None = None,
-              contrato: str | None = None) -> int:
+              contrato: str | None = None, huella_vista: str | None = None) -> int:
     """Presenta el presupuesto con el borrador entero. Si había otro presentado, queda sustituido. Todo o nada.
     `contrato`: quién contrata y dónde firma (`CONTRATOS`); la pantalla lo pide siempre."""
     momento = momento or datetime.now()
     with transaccion(conn):
-        return _presentar(conn, obra_id, persona_id, tipo_iva_bp, validez_dias, motivo_iva, momento, contrato)
+        return _presentar(conn, obra_id, persona_id, tipo_iva_bp, validez_dias, motivo_iva, momento, contrato,
+                          huella_vista)
 
 
-def _presentar(conn, obra_id, persona_id, tipo_iva_bp, validez_dias, motivo_iva, momento, contrato=None) -> int:
+def _presentar(conn, obra_id, persona_id, tipo_iva_bp, validez_dias, motivo_iva, momento, contrato=None,
+               huella_vista=None) -> int:
     o = _editable(conn, obra_id)
     if isinstance(validez_dias, bool) or not isinstance(validez_dias, int) or not 1 <= validez_dias <= MAX_VALIDEZ:
         raise DatoNoValido(f"La validez va de 1 a {MAX_VALIDEZ} días.")
@@ -622,6 +634,7 @@ def _presentar(conn, obra_id, persona_id, tipo_iva_bp, validez_dias, motivo_iva,
     if contrato not in (None, "empresa") and o["tipo"] == "otra_constructora":
         raise DatoNoValido("Una obra para otra constructora la contrata una empresa.")
     b = borrador(conn, obra_id)
+    visto.comprobar(huella_vista, b["huella"], "este presupuesto", "presentarlo")
     caps = [c for c in b["capitulos"] if c["lineas"]]
     lineas = [ln for c in caps for ln in c["lineas"]]
     if not lineas:

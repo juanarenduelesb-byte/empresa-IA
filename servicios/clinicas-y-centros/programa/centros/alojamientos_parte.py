@@ -46,7 +46,7 @@ import sqlite3
 from datetime import date, datetime, timedelta
 
 from . import alojamientos as al
-from . import cifrado, limite_efectivo
+from . import cifrado, limite_efectivo, visto
 from .errores import DatoNoValido, NoEncontrado
 
 PLAZO = timedelta(hours=24)  # art. 6.3: «en todo caso en un plazo no superior a 24 horas»
@@ -185,8 +185,15 @@ def _limpiar_viajero(conn: sqlite3.Connection, r: sqlite3.Row, d: dict, profesio
     return limpio
 
 
+def huella(v: dict) -> str:
+    """Lo que enseña el formulario de un viajero (`_abre`). Si se ha visto el documento o ha firmado, no cuenta."""
+    return visto.huella([v[c] for c in (*_TEXTOS, "sexo", "tipo_documento", "fecha_nacimiento", *_CIFRADOS,
+                                        "acompanante_id")], sorted(v["no_consta"]))
+
+
 def guardar_viajero(conn: sqlite3.Connection, reserva_id: int, d: dict, persona_id: int,
-                    viajero_id: int | None = None, momento: datetime | None = None) -> int:
+                    viajero_id: int | None = None, momento: datetime | None = None,
+                    huella_vista: str | None = None) -> int:
     """Da de alta o cambia el parte de un viajero. Se puede guardar a medias: lo que falta lo dice `faltan`."""
     r = _reserva_abierta(conn, reserva_id)
     profesional = al.es_profesional(conn)
@@ -198,6 +205,7 @@ def guardar_viajero(conn: sqlite3.Connection, reserva_id: int, d: dict, persona_
         if actual["reserva_id"] != reserva_id:
             raise DatoNoValido("Ese viajero es de otra reserva.")
         antes = _abre(conn, actual)
+        visto.comprobar(huella_vista, huella(antes), "el parte de este viajero")
         if not profesional:
             antes["soporte"] = None  # se escribió siendo profesional; el B.3 no lo pide y no se guarda de más
         d = {**antes, **d}
@@ -230,12 +238,13 @@ def guardar_viajero(conn: sqlite3.Connection, reserva_id: int, d: dict, persona_
 
 
 def documento_visto(conn: sqlite3.Connection, viajero_id: int, persona_id: int,
-                    momento: datetime | None = None) -> None:
+                    momento: datetime | None = None, huella_vista: str | None = None) -> None:
     """Art. 4.3: recepción ha visto el documento y los datos coinciden. Se apunta quién y cuándo."""
     v = _fila_viajero(conn, viajero_id)
     _reserva_abierta(conn, v["reserva_id"])
     if not v["documento_cifrado"] or not v["tipo_documento"]:
         raise DatoNoValido("Escribe antes el tipo y el número del documento que has visto.")
+    visto.comprobar(huella_vista, huella(_abre(conn, v)), "el parte de este viajero", "darlo por visto")
     conn.execute("UPDATE viajero SET documento_visto = ?, documento_visto_por = ? WHERE id = ?",
                  (al._momento(momento), persona_id, viajero_id))
 
@@ -268,6 +277,7 @@ def viajeros(conn: sqlite3.Connection, reserva_id: int) -> list[dict]:
                                                   (reserva_id,))]
     menores = any(v["fecha_nacimiento"] and _edad(v["fecha_nacimiento"], llegada) < MAYORIA for v in lista)
     for v in lista:
+        v["huella"] = huella(v)
         v["edad"] = _edad(v["fecha_nacimiento"], llegada) if v["fecha_nacimiento"] else None
         # Art. 4.2: firman los «mayores de catorce años». Sin fecha de nacimiento no se sabe: se pide la firma.
         v["firma"] = v["edad"] is None or v["edad"] >= EDAD_FIRMA

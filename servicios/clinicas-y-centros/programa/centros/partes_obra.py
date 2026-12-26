@@ -34,7 +34,7 @@ import sqlite3
 from datetime import date, datetime
 from pathlib import Path
 
-from . import archivos, obras
+from . import archivos, obras, visto
 from .consentimientos import AVISO_BORRADOR, huella, leer_firma
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
@@ -321,13 +321,20 @@ def componer(conn: sqlite3.Connection, p: sqlite3.Row | dict, cerrado_en: str, c
     return "\n".join(texto)
 
 
+def huella_vista_de(p: sqlite3.Row, horas: list[dict], fotos: list[dict]) -> str:
+    """Lo que tiene delante quien firma el parte: lo hecho, las incidencias, las horas y las fotos."""
+    return visto.huella(p["trabajo"], p["incidencias"], _lineas_horas(horas), [f["sha256"] for f in fotos])
+
+
 def cerrar(conn: sqlite3.Connection, parte_id: int, persona_id: int, firma_base64: str | None = None,
            firmante_nombre: str | None = None, autorizado: bool = False, sin_firma_motivo: str | None = None,
-           momento: datetime | None = None) -> None:
+           momento: datetime | None = None, huella_vista: str | None = None) -> None:
     """Cierra el parte con la firma del cliente (imagen y nombre) o, si no está, con el motivo."""
     momento = momento or datetime.now()
     with transaccion(conn):
         p = _abierto(conn, parte_id)
+        visto.comprobar(huella_vista, huella_vista_de(p, _horas(conn, parte_id), _fotos(conn, parte_id)), "este parte",
+                        "cerrarlo")
         if not conn.execute("SELECT 1 FROM obra_parte_horas WHERE parte_id = ?", (parte_id,)).fetchone():
             raise DatoNoValido("Apunta las horas de al menos un operario antes de cerrar el parte.")
         quien = conn.execute("SELECT nombre FROM persona WHERE id = ?", (persona_id,)).fetchone()
@@ -404,7 +411,9 @@ def ver(conn: sqlite3.Connection, parte_id: int) -> dict:
     d["estado_texto"] = ESTADOS[p["estado"]]
     d["horas"] = _horas(conn, parte_id)
     d["total_dec"] = sum(h["horas_dec"] for h in d["horas"])
-    d["fotos"] = [{k: v for k, v in f.items() if k != "sha256"} for f in _fotos(conn, parte_id)]
+    fotos = _fotos(conn, parte_id)
+    d["fotos"] = [{k: v for k, v in f.items() if k != "sha256"} for f in fotos]
+    d["huella"] = huella_vista_de(p, d["horas"], fotos)
     d["firma_cliente"] = ("data:image/png;base64," + base64.b64encode(p["firma_cliente_png"]).decode()
                           if p["firma_cliente_png"] else None)
     for campo in ("creado_por", "cerrado_por", "anulado_por"):

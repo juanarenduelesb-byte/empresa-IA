@@ -2161,8 +2161,8 @@ function dialogoFirma(c, r, alTerminar, elegida, cita) {
       h("button", { type: "button", onclick: intenta(async () => {
         const p = r.plantillas[Number(sel.value)];
         if (p.pide_explicacion && !explicacion.value.trim()) { explicacion.focus(); throw new Error("Escribe lo que has explicado: sale en el documento firmado."); }
-        const datos = { plantilla: p.nombre };
-        if (p.por_cita) datos.cita_id = cita.id;
+        const datos = { plantilla: p.nombre, huella_vista: p.huella };
+        if (p.por_cita) Object.assign(datos, { cita_id: cita.id, cita_vista: { inicio: cita.inicio.slice(0, 16), servicio: cita.servicio, animal: cita.animal } });
         if (p.menores || r.firman_otros) {
           const lista = [p1, ...(uno.checked ? [] : [p2])];
           for (const x of lista) {
@@ -2752,7 +2752,7 @@ function dialogoPlan(p, alCambiar) {
   if (borrador && p.lineas.length) acciones.push(h("button", { type: "button", onclick: intenta(async () => {
     const ok = await confirma("¿Crear el presupuesto?", [`Recibe número y es válido 30 días. Total: ${euros(sm.total)}.`, "Desde ese momento los tratamientos y los precios no cambian; si hay que cambiar algo, se hace un plan nuevo.", "Después lo imprimes o lo firma el paciente en la tablet."], "Crear presupuesto");
     if (!ok) return dialogoPlan(p, alCambiar);
-    const nuevo = await api("POST", `/api/planes/${p.id}/presentar`, {});
+    const nuevo = await api("POST", `/api/planes/${p.id}/presentar`, { huella_vista: p.huella }).catch(async (e) => { if (e.cambiado) recarga(await api("GET", `/api/planes/${p.id}`)); throw e; });
     alCambiar(); avisa(`Presupuesto ${nuevo.presupuesto_numero} creado.`);
     verPresupuesto(await api("GET", `/api/planes/${p.id}/documento`), alCambiar);
   }) }, "Crear presupuesto"));
@@ -3906,7 +3906,7 @@ async function pantallaRecepcion(ordenId, alCambiar, ya) {
           zona, h("div", { class: "fila-compacta" }, h("button", { type: "button", class: "enlace", onclick: () => zona.lienzo.borrar() }, "Borrar y repetir"),
             h("label", { class: "casilla" }, noFirma, "El cliente no está para firmar")), etiquetaMotivo,
           h("div", { class: "acciones" }, h("button", { type: "button", onclick: intenta(async () => {
-            const cuerpo = {};
+            const cuerpo = { huella_vista: r.huella };
             if (noFirma.checked) {
               if (motivo.value.trim().length < 5) { motivo.focus(); throw new Error("Escribe por qué no firma el cliente."); }
               cuerpo.sin_firma_motivo = motivo.value.trim();
@@ -3915,7 +3915,7 @@ async function pantallaRecepcion(ordenId, alCambiar, ya) {
               cuerpo.firma_png_base64 = zona.lienzo.toDataURL("image/png");
             }
             if (r.cuenta.sin_revisar && !(await confirma(`¿Firmar con ${plural(r.cuenta.sin_revisar, "punto", "puntos")} sin revisar?`, ["Salen en el documento como «sin revisar».", "Después ya no se pueden marcar."], "Firmar igualmente"))) return;
-            const doc = await api("POST", `/api/ordenes/${ordenId}/recepcion/firma`, cuerpo);
+            const doc = await api("POST", `/api/ordenes/${ordenId}/recepcion/firma`, cuerpo).catch((e) => { if (e.cambiado) pantallaRecepcion(ordenId, alCambiar); throw e; });
             avisa("Recepción firmada y guardada.");
             if (alCambiar) alCambiar();
             verDocumentoRecepcion(doc, () => pantallaRecepcion(ordenId, alCambiar));
@@ -4083,9 +4083,10 @@ async function pantallaPresupuesto(ordenId, ctx, volver, alCambiar) {
         h("div", { class: "fila" }, h("label", {}, "Entrega: días hábiles desde que acepta", entrega), h("label", {}, "Validez (días hábiles)", validez)),
         ft.caja,
         h("div", { class: "acciones" }, h("button", { type: "button", onclick: intenta(async () => {
-          const cuerpo = { cliente_domicilio: domicilio.value.trim() || null, entrega_dias_habiles: Number(entrega.value), validez_dias_habiles: Number(validez.value), firma_taller_png_base64: ft.leer() };
+          const cuerpo = { cliente_domicilio: domicilio.value.trim() || null, entrega_dias_habiles: Number(entrega.value), validez_dias_habiles: Number(validez.value), firma_taller_png_base64: ft.leer(), huella_vista: r.huella };
           if (!Number.isInteger(cuerpo.validez_dias_habiles) || cuerpo.validez_dias_habiles < r.validez_minima) { validez.focus(); throw new Error(`La validez es de ${r.validez_minima} días hábiles como mínimo (RD 1457/1986, art. 14.1).`); }
-          const res = await api("POST", `/api/ordenes/${ordenId}/presupuestos`, cuerpo);
+          let res;
+          try { res = await api("POST", `/api/ordenes/${ordenId}/presupuestos`, cuerpo); } catch (e) { if (e.cambiado) { r = await api("GET", `/api/ordenes/${ordenId}/presupuesto`); pinta(); } throw e; }
           avisa(`Presupuesto ${res.documento.numero} presentado.`); r = res; pinta(); if (alCambiar) alCambiar();
           verDocumentoTaller(res.documento, () => pantallaPresupuesto(ordenId, ctx, volver, alCambiar));
         }) }, "Firmar por el taller y presentar")));
@@ -8521,7 +8522,7 @@ function dialogoObra(c, r, alGuardar) {
     if (!r && !datos.direccion) delete datos.direccion;
     const clienteId = c ? c.id : Number(valor(form, "cliente_id"));
     if (!clienteId) throw new Error("Elige el cliente de la obra.");
-    const res = r ? await api("PATCH", `/api/obras/${o.id}`, datos) : await api("POST", `/api/clientes/${clienteId}/obras`, datos);
+    const res = r ? await api("PATCH", `/api/obras/${o.id}`, { ...datos, huella_vista: o.huella }) : await api("POST", `/api/clientes/${clienteId}/obras`, datos);
     cierraDialogo();
     avisa(r ? "Datos de la obra guardados." : `Obra ${res.numero} dada de alta.`);
     alGuardar(res);
@@ -8622,7 +8623,7 @@ function dialogoPartida(p, r, alGuardar) {
       for (const [k] of partes) datos[k] = leer(k) || 0;
       datos.precio_cent = partes.reduce((s, [k]) => s + datos[k], 0);
     }
-    const res = p ? await api("PATCH", `/api/partidas/${x.id}`, datos) : await api("POST", "/api/partidas", datos);
+    const res = p ? await api("PATCH", `/api/partidas/${x.id}`, { ...datos, huella_vista: x.huella }) : await api("POST", "/api/partidas", datos);
     cierraDialogo();
     avisa(p ? `${res.codigo} guardada.` : `${res.codigo} dada de alta en el banco de precios.`);
     alGuardar();
@@ -8731,7 +8732,7 @@ function pintaPresupuestoObra(obraId, v, alCambiar) {
     if (!contrato.value) { contrato.focus(); throw new Error("Di quién contrata y dónde firma: decide si puede echarse atrás."); }
     const previo = v.presupuestos.find((p) => p.estado === "presentado");
     if (!await confirma("¿Presentar el presupuesto?", [`Recibe número y vale ${d} días. Total con IVA: ${euros(v.base_cent + Math.round(v.base_cent * bp / 10000))}.`, "Lo presentado ya no cambia: si hay que cambiar algo, se presenta otro.", previo ? `Sustituye al ${previo.numero}, que queda sin efecto.` : "Después lo imprimes o lo firma el cliente en la tablet."], "Presentar")) return pintaPresupuestoObra(obraId, v, alCambiar);
-    const r = await api("POST", `/api/obras/${obraId}/presupuestos`, { tipo_iva_bp: bp, validez_dias: d, motivo_iva: bp === iva.propuesto_bp ? null : m, contrato: contrato.value });
+    const r = await api("POST", `/api/obras/${obraId}/presupuestos`, { tipo_iva_bp: bp, validez_dias: d, motivo_iva: bp === iva.propuesto_bp ? null : m, contrato: contrato.value, huella_vista: v.huella }).catch(async (e) => { pintaPresupuestoObra(obraId, e.cambiado ? await api("GET", `/api/obras/${obraId}/presupuesto`) : v, alCambiar); throw e; });
     if (alCambiar) alCambiar();
     avisa(`Presupuesto ${r.documento.numero} presentado.`);
     verPresupuestoObra(r.documento, alCambiar);
@@ -8823,7 +8824,11 @@ function dialogoLineaObra(obraId, v, l, alCambiar, otra = false) {
     if (precio !== null && (!Number.isInteger(precio) || precio < 0)) throw new Error("Precio: escribe un importe (por ejemplo, 12,50).");
     if (!l || precio !== l.precio_cent) datos.precio_cent = precio;
     if (!l || !l.mediciones.length) datos.cantidad_mil = leeMil(valor(form, "cantidad"), "Cantidad");
-    const r = l ? await api("PATCH", `/api/lineas-obra/${l.id}`, datos) : await api("POST", `/api/obras/${obraId}/lineas`, datos);
+    let r;
+    try { r = l ? await api("PATCH", `/api/lineas-obra/${l.id}`, { ...datos, huella_vista: l.huella }) : await api("POST", `/api/obras/${obraId}/lineas`, datos); } catch (e) {
+      if (e.cambiado) v = await api("GET", `/api/obras/${obraId}/presupuesto`);  // «Volver» enseña lo de ahora
+      throw e;
+    }
     avisa(l ? "Partida guardada." : "Partida añadida.");
     if (alCambiar) alCambiar();
     if (yOtra) return dialogoElegirPartida(obraId, r, alCambiar);
@@ -9312,6 +9317,8 @@ function verParte(p, v, alCambiar) {
 }
 
 function dialogoCerrarParte(p, v, alCambiar) {
+  // Si alguien ha apuntado horas o fotos mientras se firmaba, no se cierra: se enseña el parte de ahora.
+  const cambiado = async (e) => { if (e.cambiado) verParte(await api("GET", `/api/partes-obra/${p.id}`), v, alCambiar); throw e; };
   const zona = lienzoFirma();
   const nombre = h("input", { maxlength: 120, autocomplete: "off", placeholder: "Nombre de quien firma" });
   const autorizado = h("input", { type: "checkbox" });
@@ -9325,7 +9332,7 @@ function dialogoCerrarParte(p, v, alCambiar) {
     h("details", { class: "nueva-formula" }, h("summary", {}, "El cliente no está: cerrar sin firma"), h("label", {}, "Por qué", motivo),
       h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: intenta(async () => {
         if (!motivo.value.trim()) throw new Error("Escribe por qué se cierra sin firma.");
-        verParte(await api("POST", `/api/partes-obra/${p.id}/cerrar`, { sin_firma_motivo: motivo.value.trim() }), v, alCambiar);
+        verParte(await api("POST", `/api/partes-obra/${p.id}/cerrar`, { sin_firma_motivo: motivo.value.trim(), huella_vista: p.huella }).catch(cambiado), v, alCambiar);
         avisa("Parte cerrado sin firma.");
       }) }, "Cerrar sin firma"))),
     h("div", { class: "acciones" },
@@ -9334,7 +9341,7 @@ function dialogoCerrarParte(p, v, alCambiar) {
       h("button", { type: "button", onclick: intenta(async () => {
         if (!nombre.value.trim()) throw new Error("Escribe quién firma.");
         if (zona.lienzo.trazos < 5) throw new Error("Falta la firma.");
-        verParte(await api("POST", `/api/partes-obra/${p.id}/cerrar`, { firma_png_base64: zona.lienzo.toDataURL("image/png"), firmante_nombre: nombre.value.trim(), autorizado: autorizado.checked }), v, alCambiar);
+        verParte(await api("POST", `/api/partes-obra/${p.id}/cerrar`, { firma_png_base64: zona.lienzo.toDataURL("image/png"), firmante_nombre: nombre.value.trim(), autorizado: autorizado.checked, huella_vista: p.huella }).catch(cambiado), v, alCambiar);
         avisa("Parte cerrado y firmado.");
       }) }, "Guardar firmado"))));
 }
@@ -10142,7 +10149,7 @@ async function dialogoParte(reservaId, alCambiar) {
     abierta || (firmaDe[v.id] && firmaDe[v.id].firma_id) ? h("div", { class: "acciones-fila" },
       firmaDe[v.id] && firmaDe[v.id].firma_id ? h("button", { type: "button", class: "enlace pequeno", onclick: intenta(() => dialogoVerFirmaParte(reservaId, firmaDe[v.id].firma_id, vuelve)) }, "Ver lo firmado") : null,
       abierta && v.firma && !v.faltan.length && firmaDe[v.id] && firmaDe[v.id].estado !== "firmado" ? h("button", { type: "button", class: "secundario pequeno", onclick: intenta(() => dialogoFirmarParte(reservaId, v, nombreV(v), vuelve)) }, "Firmar en la tablet") : null,
-      abierta && !v.documento_visto && v.documento && v.tipo_documento ? h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => { await api("POST", `/api/reservas/${reservaId}/viajeros/${v.id}/documento-visto`); avisa("Documento visto apuntado."); vuelve(); }) }, "He visto el documento") : null,
+      abierta && !v.documento_visto && v.documento && v.tipo_documento ? h("button", { type: "button", class: "secundario pequeno", onclick: intenta(async () => { await api("POST", `/api/reservas/${reservaId}/viajeros/${v.id}/documento-visto`, { huella_vista: v.huella }).catch((e) => { if (e.cambiado) vuelve(); throw e; }); avisa("Documento visto apuntado."); vuelve(); }) }, "He visto el documento") : null,
       abierta ? h("button", { type: "button", class: "pequeno", onclick: () => dialogoViajero(p, v, vuelve) }, "Rellenar") : null) : null));
   const pago = p.pago;
   const plazos = [...p.plazos].sort((a, b) => ORDEN_PLAZO[a.estado] - ORDEN_PLAZO[b.estado]);
@@ -10199,7 +10206,7 @@ async function dialogoFirmarParte(reservaId, v, nombre, alTerminar) {
   form.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
     if (zona.lienzo.trazos < 5) throw new Error(`Falta la firma de ${nombre}.`);
-    await api("POST", `/api/reservas/${reservaId}/viajeros/${v.id}/firma`, { firma_png_base64: zona.lienzo.toDataURL("image/png") });
+    await api("POST", `/api/reservas/${reservaId}/viajeros/${v.id}/firma`, { firma_png_base64: zona.lienzo.toDataURL("image/png"), huella_vista: t.huella });
     avisa("Parte firmado.");
     alTerminar();
   }));
@@ -10261,7 +10268,7 @@ function dialogoViajero(p, v, alGuardar) {
       if (form.elements[`nc_${c.campo}`] && form.elements[`nc_${c.campo}`].checked) { datos.no_consta.push(c.campo); datos[c.campo] = null; }
     }
     if (menorVisible) { datos.parentesco = valor(form, "parentesco") || null; datos.acompanante_id = valor(form, "acompanante_id") ? Number(valor(form, "acompanante_id")) : null; }
-    if (v) await api("PATCH", `/api/reservas/${p.estancia.id}/viajeros/${v.id}`, datos);
+    if (v) await api("PATCH", `/api/reservas/${p.estancia.id}/viajeros/${v.id}`, { ...datos, huella_vista: v.huella });
     else await api("POST", `/api/reservas/${p.estancia.id}/viajeros`, datos);
     avisa("Parte guardado.");
     alGuardar();

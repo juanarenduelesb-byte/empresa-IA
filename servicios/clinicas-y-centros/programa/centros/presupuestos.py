@@ -29,7 +29,7 @@ import json
 import sqlite3
 from datetime import date, datetime, timedelta
 
-from . import banco_precios
+from . import banco_precios, visto
 from .consentimientos import huella
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
@@ -193,8 +193,10 @@ def crear(conn: sqlite3.Connection, cliente_id: int, datos: dict, persona_id: in
                         (*c.values(),)).lastrowid
 
 
-def cambiar(conn: sqlite3.Connection, pres_id: int, datos: dict, momento: datetime | None = None) -> None:
-    _editable(conn, pres_id)
+def cambiar(conn: sqlite3.Connection, pres_id: int, datos: dict, momento: datetime | None = None,
+            vistos: dict | None = None) -> None:
+    p = _editable(conn, pres_id)
+    visto.campos(vistos, p, datos, "este dato del presupuesto")
     c = _campos(datos)
     if c:
         conn.execute(f"UPDATE pres SET {', '.join(f'{k} = ?' for k in c)} WHERE id = ?",  # noqa: S608
@@ -260,10 +262,24 @@ def anadir_linea(conn: sqlite3.Connection, pres_id: int, datos: dict, momento: d
     return lid
 
 
+def huella_linea(ln: sqlite3.Row | dict) -> str:
+    """Lo que enseña el formulario de una línea, con el IVA suyo (o ninguno), no el que hereda."""
+    return visto.huella([ln[k] for k in ("descripcion", "unidad", "cantidad_mil", "precio_cent", "descuento_bp",
+                                         "iva_bp", "opcional")])
+
+
+def huella_borrador(p: sqlite3.Row, lineas: list[dict]) -> str:
+    """Todo lo que se presenta: quien pulsa «Presentar» manda al cliente lo que tiene delante, no otra cosa."""
+    return visto.huella([p[k] for k in ("titulo", "lugar", "iva_bp", "descuento_bp", "retencion_bp", "validez_dias",
+                                        "condiciones", "contrato", "sin_iva_motivo", "cada")],
+                        [(ln["id"], ln["huella"]) for ln in lineas])
+
+
 def cambiar_linea(conn: sqlite3.Connection, linea_id: int, datos: dict, mover: str | None = None,
-                  momento: datetime | None = None) -> None:
+                  momento: datetime | None = None, huella_vista: str | None = None) -> None:
     ln = _linea(conn, linea_id)
     _editable(conn, ln["pres_id"])
+    visto.comprobar(huella_vista, huella_linea(ln), "esta línea")
     c = _datos_linea(conn, datos)
     if c:
         # Una persona la ha tocado: ya no está por revisar (si faltan la cantidad o el precio, se dice aparte).
@@ -283,9 +299,11 @@ def cambiar_linea(conn: sqlite3.Connection, linea_id: int, datos: dict, mover: s
     _toca(conn, ln["pres_id"], momento or datetime.now())
 
 
-def quitar_linea(conn: sqlite3.Connection, linea_id: int, momento: datetime | None = None) -> None:
+def quitar_linea(conn: sqlite3.Connection, linea_id: int, momento: datetime | None = None,
+                 huella_vista: str | None = None) -> None:
     ln = _linea(conn, linea_id)
     _editable(conn, ln["pres_id"])
+    visto.comprobar(huella_vista, huella_linea(ln), "esta línea")
     conn.execute("DELETE FROM pres_linea WHERE id = ?", (linea_id,))
     _toca(conn, ln["pres_id"], momento or datetime.now())
 
@@ -297,6 +315,7 @@ def lineas_borrador(conn: sqlite3.Connection, p: sqlite3.Row) -> list[dict]:
             " ON t.id = l.partida_id WHERE l.pres_id = ? ORDER BY l.orden, l.id", (p["id"],)), start=1):
         ln = dict(f)
         ln["numero"] = n
+        ln["huella"] = huella_linea(f)
         ln["iva_propio"] = ln["iva_bp"] is not None
         ln["iva_bp"] = p["iva_bp"] if ln["iva_bp"] is None else ln["iva_bp"]
         ln["opcional"] = bool(ln["opcional"])
@@ -461,12 +480,14 @@ def componer(d: dict, lineas: list[dict]) -> str:
     return "\n".join(texto)
 
 
-def presentar(conn: sqlite3.Connection, pres_id: int, persona_id: int, momento: datetime | None = None) -> int:
+def presentar(conn: sqlite3.Connection, pres_id: int, persona_id: int, momento: datetime | None = None,
+              huella_vista: str | None = None) -> int:
     """Presenta el borrador como versión nueva. Si había una esperando respuesta, queda sustituida. Todo o nada."""
     momento = momento or datetime.now()
     with transaccion(conn):
         p = _editable(conn, pres_id)
         lineas = lineas_borrador(conn, p)
+        visto.comprobar(huella_vista, huella_borrador(p, lineas), "este presupuesto", "presentarlo")
         faltan = lo_que_falta(conn, p, lineas)
         if faltan:
             raise DatoNoValido(" ".join(faltan[:6]))
@@ -649,6 +670,7 @@ def ver(conn: sqlite3.Connection, pres_id: int, hoy: date | None = None) -> dict
     estado = estado_visible(u, hoy, bool(versiones and versiones[0]["anulacion"]))
     cerrado = estado in ("aceptado", "anulado")
     return {**dict(p), "cliente": _cliente(conn, p["cliente_id"]), "lineas": lineas, "versiones": versiones,
+            "huella": huella_borrador(p, lineas),
             "totales": totales([ln for ln in lineas if not ln["opcional"]], p["descuento_bp"], p["retencion_bp"]),
             "opcionales_cent": sum(ln["importe_cent"] for ln in lineas if ln["opcional"]),
             "estado": estado, "estado_texto": ESTADOS[estado], "editable": not cerrado,

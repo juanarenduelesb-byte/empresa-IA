@@ -30,6 +30,7 @@ import struct
 from datetime import date, datetime
 from pathlib import Path
 
+from . import visto
 from .errores import DatoNoValido, NoEncontrado
 
 ARCHIVO_PLANTILLAS = Path(__file__).parent / "consentimientos.json"
@@ -104,6 +105,13 @@ def _lineas_firmantes(firmantes: list[dict], motivo: str | None) -> list[str]:
 
 def _peso_texto(kg: float) -> str:
     return f"{kg:.2f}".rstrip("0").rstrip(".").replace(".", ",") + " kg"
+
+
+def _cita_a_la_vista(conn: sqlite3.Connection, cita_id: int) -> dict:
+    f = conn.execute("SELECT substr(ci.inicio, 1, 16) AS inicio, se.nombre AS servicio, a.nombre AS animal FROM cita ci"
+                     " JOIN servicio se ON se.id = ci.servicio_id LEFT JOIN animal a ON a.id = ci.animal_id"
+                     " WHERE ci.id = ?", (cita_id,)).fetchone()
+    return dict(f)
 
 
 def _lineas_cita(conn: sqlite3.Connection, cliente_id: int, cita_id: int | None, plantilla: str, momento: datetime
@@ -191,6 +199,11 @@ def componer(centro: dict, cliente: dict, plantilla: str, datos: dict, explicaci
     return "\n".join(lineas)
 
 
+def huella_texto(p: dict) -> str:
+    """Lo que lee quien firma: si el centro cambia el texto mientras tanto, no vale la firma."""
+    return visto.huella(p["parrafos"])
+
+
 def firmar(
     conn: sqlite3.Connection,
     cliente_id: int,
@@ -204,6 +217,8 @@ def firmar(
     firmantes: list[dict] | None = None,
     motivo_un_firmante: str | None = None,
     cita_id: int | None = None,
+    huella_vista: str | None = None,
+    cita_vista: dict | None = None,
 ) -> int:
     """Guarda el consentimiento firmado. `nombres_perfil`: consentimientos que el sector permite.
 
@@ -214,7 +229,8 @@ def firmar(
     firma_png_base64}], uno o dos; con uno, `motivo_un_firmante` es obligatorio. La primera firma es también la del
     consentimiento (`firma_base64` no se usa).
 
-    `cita_id` (solo en plantillas `por_cita`, VE3): la cita de la intervención que se autoriza.
+    `cita_id` (solo en plantillas `por_cita`, VE3): la cita de la intervención que se autoriza. `cita_vista`: el
+    servicio, el inicio y el animal que enseñaba la pantalla; `huella_vista`: el texto (`huella_texto`).
     """
     if disponibles_centro is not None:
         datos = next((p for p in disponibles_centro if p["nombre"] == plantilla), None)
@@ -226,6 +242,7 @@ def firmar(
         datos = plantillas().get(plantilla)
     if datos is None:
         raise DatoNoValido(f"El consentimiento «{plantilla}» todavía no tiene texto.")
+    visto.comprobar(huella_vista, huella_texto(datos), "el texto de este consentimiento", "firmarlo")
     explicacion = (explicacion or "").strip() or None
     if datos["pide_explicacion"] and not explicacion:
         raise DatoNoValido("Este consentimiento necesita que el profesional escriba qué ha explicado.")
@@ -260,6 +277,8 @@ def firmar(
     if datos.get("por_cita"):
         de_cita, animal_id = _lineas_cita(conn, cliente_id, cita_id, plantilla, momento)
         lineas = [*(lineas or []), *de_cita]
+        visto.campos(cita_vista, _cita_a_la_vista(conn, cita_id), cita_vista or {}, "la cita que se autoriza",
+                     "firmarlo")
     elif cita_id is not None:
         raise DatoNoValido(f"«{plantilla}» no va de una cita concreta: se firma desde la ficha.")
     else:

@@ -272,11 +272,16 @@ class Turno(_Entrada):
     fin: str = Field(pattern=_HORA)
     puesto_id: int
     nota: str | None = Field(default=None, max_length=200)
+    huella_vista: str | None = _HUELLA
 
 
 class Semana(_Entrada):
     semana: str = Field(pattern=_FECHA)
     motivo: str | None = Field(default=None, max_length=400)
+
+
+class Publicar(Semana):
+    huella_vista: str | None = _HUELLA  # la semana que se tiene delante al publicarla
 
 
 class FichaTurnos(_Entrada):
@@ -694,9 +699,9 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direcci
         return {"id": turnos.poner_turno(conn, s.persona_id, ahora(), **datos.model_dump(), turno_id=turno_id)}
 
     @app.delete("/api/turnos/turno/{turno_id}")
-    def quitar_turno(turno_id: int, s: Ses, conn: Conn):
+    def quitar_turno(turno_id: int, s: Ses, conn: Conn, huella_vista: str | None = None):
         manda(s, "turnos")
-        turnos.quitar_turno(conn, turno_id)
+        turnos.quitar_turno(conn, turno_id, huella_vista)
         return {"ok": True}
 
     @app.post("/api/turnos/semana/copiar")
@@ -705,9 +710,9 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direcci
         return turnos.copiar_semana(conn, s.persona_id, ahora(), datos.semana)
 
     @app.post("/api/turnos/semana/publicar", status_code=201)
-    def publicar_semana(datos: Semana, s: Ses, conn: Conn):
+    def publicar_semana(datos: Publicar, s: Ses, conn: Conn):
         manda(s, "turnos")
-        turnos.publicar(conn, s.persona_id, ahora(), datos.semana, datos.motivo)
+        turnos.publicar(conn, s.persona_id, ahora(), datos.semana, datos.motivo, datos.huella_vista)
         return {"ok": True}
 
     @app.put("/api/turnos/personas/{persona_id}")

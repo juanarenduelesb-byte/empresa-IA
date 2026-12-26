@@ -46,8 +46,8 @@ async function pintaSemanaTurnos(barra) {
     ts.length ? h("ul", { class: "lista-recibida" }, ts.map((t) => h("li", { class: t.persona_id === estado.yo.id ? "soy-yo" : null }, h("div", {}, h("strong", {}, nombreCorto(t.persona))), chip(t)))) : h("p", { class: "tenue pequeno" }, "Nadie")); }));
   const serios = g ? r.avisos.filter((a) => a.clase !== "pausa") : [], pausas = g ? r.avisos.filter((a) => a.clase === "pausa") : [];
   const publica = () => {
-    if (serios.length) return ventana("Publicar con avisos", null, [h("p", { class: "tenue" }, "Lo que no cuadra queda apuntado con tu motivo. El programa avisa; quien decide y responde eres tú."), h("ul", { class: "efectos" }, serios.map((a) => h("li", {}, a.texto))), h("label", {}, "Por qué lo publicas así", h("input", { name: "motivo", required: true, minlength: 5, maxlength: 300 }))], "Publicar", async (f) => { await api("POST", "/api/turnos/semana/publicar", { semana: r.semana, motivo: valor(f, "motivo") }); cierraDialogo(); avisa("Publicado. Ya lo ve el equipo."); await pintaTurnos(); });
-    return api("POST", "/api/turnos/semana/publicar", { semana: r.semana }).then(async () => { avisa("Publicado. Ya lo ve el equipo."); await pintaTurnos(); });
+    if (serios.length) return ventana("Publicar con avisos", null, [h("p", { class: "tenue" }, "Lo que no cuadra queda apuntado con tu motivo. El programa avisa; quien decide y responde eres tú."), h("ul", { class: "efectos" }, serios.map((a) => h("li", {}, a.texto))), h("label", {}, "Por qué lo publicas así", h("input", { name: "motivo", required: true, minlength: 5, maxlength: 300 }))], "Publicar", async (f) => { await api("POST", "/api/turnos/semana/publicar", { semana: r.semana, motivo: valor(f, "motivo"), huella_vista: r.huella }); cierraDialogo(); avisa("Publicado. Ya lo ve el equipo."); await pintaTurnos(); });
+    return api("POST", "/api/turnos/semana/publicar", { semana: r.semana, huella_vista: r.huella }).then(async () => { avisa("Publicado. Ya lo ve el equipo."); await pintaTurnos(); }, async (e) => { if (e.cambiado) await pintaTurnos(); throw e; });
   };
   const porPublicar = g && (r.turnos.length || r.publicado) && (!r.publicado || r.cambiado);
   pinta(cabeceraHosteleria("La semana", g ? "Tú lo preparas y, cuando lo publicas, lo ve el equipo." : "Lo último que ha publicado tu encargado.",
@@ -70,8 +70,8 @@ function dialogoTurno(r, t, personaId = null, dia = null) {
   const cuerpo = (form, d, a, b) => ({ persona_id: Number(persona.value), fecha: d, inicio: leeHora(form, a, a === "inicio" ? "Entra" : "Vuelve"), fin: leeHora(form, b, "Sale"), puesto_id: Number(puesto.value), nota: valor(form, "nota") || null });
   const form = ventana(t ? "Cambiar el turno" : "Poner un turno", t ? fechaLarga(t.fecha) : null, [h("div", { class: "fila" }, h("label", {}, "Quién", persona), h("label", {}, "Dónde", puesto)), t ? null : [h("span", { class: "etiqueta-campo" }, "Qué días"), dias],
     h("div", { class: "fila fila-horas" }, hora("inicio", "Entra a las", t && t.inicio), hora("fin", "Sale a las", t && t.fin)), h("p", { class: "tenue pequeno" }, "Si sale antes de la hora de entrar, es que acaba al día siguiente."), t ? null : partido, t ? null : tramo2, h("label", {}, "Nota (opcional)", h("input", { name: "nota", maxlength: 120, value: t && t.nota || "" })),
-    t ? h("button", { type: "button", class: "secundario peligro-suave", onclick: intenta(async () => { await api("DELETE", `/api/turnos/turno/${t.id}`); cierraDialogo(); await pintaTurnos(); }) }, "Quitar este turno") : null], "Guardar", async (f) => {
-    if (t) await api("PUT", `/api/turnos/turno/${t.id}`, cuerpo(f, t.fecha, "inicio", "fin"));
+    t ? h("button", { type: "button", class: "secundario peligro-suave", onclick: intenta(async () => { await api("DELETE", `/api/turnos/turno/${t.id}?huella_vista=${t.huella}`); cierraDialogo(); await pintaTurnos(); }) }, "Quitar este turno") : null], "Guardar", async (f) => {
+    if (t) await api("PUT", `/api/turnos/turno/${t.id}`, { ...cuerpo(f, t.fecha, "inicio", "fin"), huella_vista: t.huella });
     else {
       const elegidos = [...dias.querySelectorAll(".activa")].map((b) => b.dataset.dia), malos = []; let puestos = 0;
       if (partido.querySelector("input").checked) { leeHora(f, "inicio2", "Vuelve"); leeHora(f, "fin2", "Y sale"); }

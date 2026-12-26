@@ -36,7 +36,11 @@ def version(conn: sqlite3.Connection) -> int:
 def migrar(conn: sqlite3.Connection) -> int:
     """Aplica las migraciones pendientes, cada una en su transacción. Devuelve la versión final."""
     actual = version(conn)
-    for numero, ruta in migraciones():
+    pendientes = migraciones()
+    if actual > pendientes[-1][0]:  # un programa viejo sobre datos nuevos los estropearía sin decir nada (N1, 27/12)
+        raise RuntimeError("Estos datos son de una versión más nueva del programa que la que has abierto. Abre la "
+                           "última versión.")
+    for numero, ruta in pendientes:
         if numero <= actual:
             continue
         sql = ruta.read_text(encoding="utf-8")

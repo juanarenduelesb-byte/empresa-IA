@@ -38,7 +38,7 @@ Comprobado el 10/12/2026: las ocho demos arrancan (unos 3 segundos cada una) y t
 | Revisión humana «¿parece un producto de 10.000 €?» | P5 | Juan | Probarlo como cliente exigente (D-050: se vende sin esa mirada hasta que la haga) |
 | Revisión legal: consentimientos, mandato SEPA, licencia, privacidad, avisos sin permiso comercial | Todas las de salud, FT3 y vender | Abogado | Hasta entonces los documentos dicen «borrador» |
 | Revisión de un profesional de cada sector (dentista, veterinario, dietista-nutricionista…) | Sectores de salud | Socios | Buscar a alguien que lo mire |
-| Instalador firmado (Windows y Mac) y base cifrada en el ordenador (`apsw-sqlite3mc`, D-042) | Vender | Socios pagan el certificado de firma y la cuenta de Apple; Claude hace el instalador | Decidir el empaquetado con su propia entrada en DECISIONS.md (D-041) |
+| Firma del [paquete instalable](instalador/README.md) (Windows y Mac) y base cifrada en el ordenador (`apsw-sqlite3mc`, D-042) | Vender | Socios pagan el certificado de firma y la cuenta de Apple; Claude hace el cifrado | Aprobar o cambiar D-068 y probar el paquete en un Mac y en un Windows de verdad |
 | Borrar fotos y documentos de una ficha (derecho de supresión) y devoluciones parciales | Núcleo | Claude, con criterio del abogado para lo primero | Tareas de una noche cuando se pidan |
 | Precio de cada programa | Vender | Álvaro | `negocio/finanzas/precios/` |
 | Centro piloto real | Vender | Socios | Un centro amigo que lo use antes de vender |
@@ -56,9 +56,9 @@ Todo es inventado y la base de la demo va a una carpeta temporal: se puede rompe
 
 ## Cómo se instala hoy
 
-**No hay instalador.** Hoy el programa se usa como lo usan las demos:
+**Desde el 27/12/2026 hay un [paquete que se abre con doble clic](instalador/README.md)**, sin firmar, para Mac con chip de Apple y Windows. Está probado en Linux y, el de Windows, en Wine; falta probarlo en un Mac y en un Windows de verdad. Mientras tanto, también se puede usar como lo usan las demos:
 
 - **En el Mac de Juan o Álvaro:** con el repositorio clonado (GitHub Desktop), doble clic en `Probar programa de centros.command`. La primera vez prepara Python (1 o 2 minutos) y cada vez se actualiza solo desde GitHub.
 - **En cualquier ordenador con Python 3.11 o más:** clonar el repositorio, `pip install -e ".[dev]"` desde la raíz y, desde `servicios/clinicas-y-centros/programa`, `python3 -m centros --base centro.sqlite`. La primera vez enseña el primer arranque (sector, centro, equipo con PIN, horario y salas) y crea la clave de las copias, que hay que imprimir. Con `--red` sirve HTTPS en la wifi con la autoridad propia del centro.
 
-Lo que eso **no** resuelve y hace falta para un centro de verdad: instalador firmado que arranque solo al encender el ordenador, la base cifrada en el disco (hoy solo van cifradas las copias y la wifi), que el navegador del ordenador de recepción confíe en la autoridad del centro sin avisar, y todos los requisitos legales y fiscales de la tabla anterior. Por eso **no se instala en ningún centro real** hasta tenerlos.
+Lo que eso **no** resuelve y hace falta para un centro de verdad: la firma del paquete, que arranque solo al encender el ordenador, la base cifrada en el disco (hoy solo van cifradas las copias y la wifi), que el navegador del ordenador de recepción confíe en la autoridad del centro sin avisar, y todos los requisitos legales y fiscales de la tabla anterior. Por eso **no se instala en ningún centro real** hasta tenerlos.

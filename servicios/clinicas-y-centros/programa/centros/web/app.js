@@ -6430,8 +6430,8 @@ async function vistaTablets() {
     return h("div", { class: "tarjeta" }, h("h2", {}, "Tablets y móviles"),
       h("p", {}, "Ahora el programa solo se abre en este ordenador. Para usarlo también en la tablet de recepción o en los móviles del equipo:"),
       h("ol", {},
-        h("li", {}, "Cierra el programa."),
-        h("li", {}, "Vuelve a abrirlo y responde «s» a «¿También en tablets y móviles por la wifi?» (si lo arrancas a mano, añade ", h("code", {}, "--red"), ")."),
+        h("li", {}, "En este ordenador, busca la ventana pequeña que dice «Esclusa está encendido»."),
+        h("li", {}, "Marca «Usarlo también en tablets y móviles de esta wifi»."),
         h("li", {}, "Vuelve a esta pestaña: aquí saldrá un código QR para entrar apuntando con la cámara.")),
       h("p", { class: "alerta" }, "Solo en la wifi privada del centro, nunca en una wifi para clientes."));
   }

@@ -562,3 +562,12 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Riesgo: no se ha probado con ninguna factura de verdad. Antes de cobrarlo, veinte archivos de emisores distintos.
 - Sin tecnología nueva. Lo leído: `servicios/empresas-y-autonomos/facturas/normativa.md`.
 - Estado: propuesta (la aprueba un socio).
+
+## D-068 — El paquete instalable: una carpeta con su propio Python
+- Fecha: 27/12/2026 (N1, tanda de las 23:20)
+- Decisión (propuesta): (1) lo que se le da a un cliente es una carpeta (en el Mac, una aplicación) con **Python ya hecho** para su sistema ([python-build-standalone](https://github.com/astral-sh/python-build-standalone)), las bibliotecas fijadas con su huella y el programa. (2) Se abre con doble clic: un lanzador propio enciende el programa, abre el navegador y deja una ventana pequeña para apagarlo y para dejar entrar a las tablets. (3) Los datos van aparte, en la carpeta de datos del usuario; actualizar es cambiar la carpeta. (4) En Windows, el `.exe` es el lanzador que ya usa pip (distlib), sin compilar nada.
+- Motivo: es lo único que se construye **para los tres sistemas desde cualquier ordenador**, sin compilar y sin depender de GitHub, que hoy no pasa trabajos. Lo que se ejecuta es el mismo código que pasan las pruebas.
+- Alternativas: **PyInstaller**, lo más conocido, pero hay que construir en cada sistema (haría falta un Windows) y sus ejecutables sin firmar los marcan a menudo los antivirus. **Briefcase**: instaladores de verdad, con la misma pega de construir en cada sistema. **Tauri** (lo que parece usar el competidor): ventana propia y poco peso, a cambio de aprender Rust y de llevar Python aparte igualmente. **Docker**: fuera, nadie lo instala en un taller. Las pegas de PyInstaller, Briefcase y Tauri son lo que sabemos de ellos; no se han probado esta noche.
+- Riesgo: sin firma, Mac y Windows avisan al abrirlo, y firmar cuesta dinero cada año. El código va a la vista. Actualizar es a mano. Los Mac con Intel se quedan fuera. **En un Mac no se ha ejecutado nunca**, y en Windows solo con Wine.
+- Tecnología nueva: python-build-standalone (la distribución de Python que usa uv) y `tzdata` en Windows, que no trae las zonas horarias. Ninguna biblioteca nueva en el programa.
+- Estado: propuesta (la aprueba un socio). Cómo se construye y se prueba: `servicios/clinicas-y-centros/instalador/README.md`.

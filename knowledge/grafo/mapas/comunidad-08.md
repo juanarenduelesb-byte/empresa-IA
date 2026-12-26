@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 8
-miembros: 53
+miembros: 54
 cohesion: 0.14
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 8 · knowledge/plantillas · Esclusa · empresa-IA y Plan maestro: la empresa completa, sin que se escape nada
 
-53 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
+54 nodos agrupados por el algoritmo de Louvain. Cohesión 0.14.
 
 ## Documentos
 

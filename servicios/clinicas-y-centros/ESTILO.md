@@ -25,7 +25,7 @@ Es el diseño de Esclusa: los valores salen de [docs/40](../../docs/40-esclusa-y
 6. **Fechas y dinero en formato español:** 03/12/2026, 1.234,50 €. Nunca `mm/dd/yyyy` ni `0.00`.
 7. **Textos en español claro**, de tú, sin jerga técnica. Nada en inglés en pantalla.
 8. **Táctil:** objetivos de al menos 40 px, sin depender del ratón (arrastrar tiene alternativa con botones).
-9. **Accesible:** contraste de al menos 4,5:1, foco visible con el teclado y estados que no dependen solo del color.
+9. **Accesible:** contraste de al menos 4,5:1, foco visible con el teclado y estados que no dependen solo del color. Un `aria-label` tapa todo lo que hay dentro: si un botón o una fila enseña una alergia, un aviso o un retraso, la etiqueta también lo dice o no se pone. En una fila que se abre con Intro y lleva botones dentro, Intro solo la abre si el foco está en ella (`ev.target === ev.currentTarget`).
 10. **Rápido:** cada pantalla carga en menos de medio segundo con 5.000 clientes inventados.
 
 ## Cómo se comprueba

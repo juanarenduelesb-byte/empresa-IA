@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 
 ## Resumen
 
-- 7353 nodos: seccion 6409, documento 526, fuente 162, decision 66, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11790 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 450 AMBIGUAS (para revisar).
+- 7354 nodos: seccion 6410, documento 526, fuente 162, decision 66, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 11788 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 450 AMBIGUAS (para revisar).
 - 13 comunidades de temas.
 
 ## Nodos centrales
@@ -72,7 +72,7 @@ Cohesión 0.06 · 96 nodos: CEO digital; Habilidades de los agentes; Jefe comerc
 
 ### 3 · knowledge/agentes · Legal y privacidad y Experto en asesorías, gestorías y despachos
 
-Cohesión 0.07 · 92 nodos: Legal y privacidad; Experto en asesorías, gestorías y despachos; Responsable de cumplimiento normativo; Director financiero; Administración; P29 · Gestión de costes y capacidad; Propuestas; Experto en asesorías y despachos (y 84 más)
+Cohesión 0.07 · 92 nodos: Legal y privacidad; Experto en asesorías, gestorías y despachos; Responsable de cumplimiento normativo; Director financiero; Administración; P29 · Gestión de costes y capacidad; Experto en asesorías y despachos; Especialista legal y privacidad (y 84 más)
 
 ### 4 · knowledge/plantillas · Registro de fuentes y Coordinación sectorial y seguros
 

@@ -50,7 +50,7 @@ async function pintaListaPres(barra) {
       h("button", { type: "button", class: `chip${f.estado === k ? " activa" : ""}`, "aria-pressed": String(f.estado === k), onclick: intenta(async () => { f.estado = k; await recarga(); }) }, `${t} · ${n}`)));
     cuerpo.replaceChildren(...[r.presupuestos.length ? h("div", { class: "tarjeta" }, h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-pres" },
       h("thead", {}, h("tr", {}, h("th", {}, "Número"), h("th", {}, "Trabajo"), h("th", {}, "Cliente"), h("th", {}, "Estado"), h("th", {}, "Válido hasta"), h("th", { class: "num" }, "Total con IVA"))),
-      h("tbody", {}, r.presupuestos.map((p) => h("tr", { tabindex: 0, onclick: () => abrePresupuesto(p.id), onkeydown: (ev) => { if (ev.key === "Enter") abrePresupuesto(p.id); } },
+      h("tbody", {}, r.presupuestos.map((p) => h("tr", { tabindex: 0, onclick: () => abrePresupuesto(p.id), onkeydown: (ev) => { if (ev.key === "Enter" && ev.target === ev.currentTarget) abrePresupuesto(p.id); } },
         h("td", { class: "codigo" }, p.numero ? p.numero + (p.version > 1 ? ` v${p.version}` : "") : "—"), h("td", {}, h("strong", {}, p.titulo)), h("td", {}, p.cliente),
         h("td", {}, pastillaPres(p.estado, p.estado_texto), p.motivo_texto ? h("span", { class: "tenue pequeno" }, ` ${p.motivo_texto}`) : null),
         h("td", {}, ["presentado", "caducado"].includes(p.estado) ? fecha(p.valido_hasta) : "—"), h("td", { class: "num" }, h("strong", {}, euros(p.total_cent)))))))))
@@ -138,7 +138,7 @@ async function pintaTarifas(barra) {
     cuerpo.replaceChildren(r.partidas.length ? h("div", { class: "tarjeta" }, h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-tarifas" },
       h("thead", {}, h("tr", {}, h("th", {}, "Código"), h("th", {}, "Servicio"), h("th", {}, "Unidad"), h("th", { class: "num" }, "Precio sin IVA"))),
       grupos.map((g) => h("tbody", {}, h("tr", { class: "fila-capitulo" }, h("th", { colspan: 4, scope: "colgroup" }, g.cap || "Sin grupo")), g.lista.map((p) =>
-        h("tr", { tabindex: 0, class: p.activa ? null : "de-baja", onclick: () => dialogoTarifaPropia(p, r, recarga), onkeydown: (ev) => { if (ev.key === "Enter") dialogoTarifaPropia(p, r, recarga); } },
+        h("tr", { tabindex: 0, class: p.activa ? null : "de-baja", onclick: () => dialogoTarifaPropia(p, r, recarga), onkeydown: (ev) => { if (ev.key === "Enter" && ev.target === ev.currentTarget) dialogoTarifaPropia(p, r, recarga); } },
           h("td", { class: "codigo" }, p.codigo), h("td", {}, p.descripcion, p.activa ? null : h("span", { class: "pastilla gris" }, "De baja"), p.precio_ejemplo ? h("span", { class: "pastilla gris", title: "Precio inventado: pon el tuyo" }, "Ejemplo") : null),
           h("td", {}, p.unidad), h("td", { class: "num" }, h("strong", {}, euros(p.precio_cent)))))))))) 
       : h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, f.q ? "Nada con esas letras" : "Todavía no tienes tarifas"),
@@ -222,7 +222,7 @@ function dibujaPresupuesto(v, tarifas) {
     h("button", { type: "button", class: "secundario", onclick: () => dialogoMasPres(v, repinta) }, "Más…"),
     u ? h("button", { type: "button", class: puedePresentar ? "secundario" : null, onclick: intenta(() => verVersionPres(u.id)) }, "Ver el documento") : null,
     puedePresentar ? h("button", { type: "button", disabled: v.falta.length > 0, title: v.falta.length ? "Antes, lo que falta" : null, onclick: presentar }, u ? "Presentar otra versión" : "Presentar") : null);
-  const filas = v.lineas.map((l) => h("tr", { tabindex: 0, class: l.opcional ? "linea-opcional" : null, onclick: () => abierto && dialogoLineaPres(v, l, repinta), onkeydown: (ev) => { if (ev.key === "Enter" && abierto) dialogoLineaPres(v, l, repinta); } },
+  const filas = v.lineas.map((l) => h("tr", { tabindex: 0, class: l.opcional ? "linea-opcional" : null, onclick: () => abierto && dialogoLineaPres(v, l, repinta), onkeydown: (ev) => { if (ev.key === "Enter" && ev.target === ev.currentTarget && abierto) dialogoLineaPres(v, l, repinta); } },
     h("td", {}, h("strong", {}, l.descripcion), h("div", { class: "etiquetas-linea" },
       l.opcional ? h("span", { class: "pastilla conf" }, "Opcional") : null, l.descuento_bp ? h("span", { class: "pastilla gris" }, `−${pctBp(l.descuento_bp)}`) : null,
       l.iva_propio ? h("span", { class: "pastilla gris" }, l.iva_bp ? `IVA ${pctBp(l.iva_bp)}` : "Sin IVA") : null,

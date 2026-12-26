@@ -18,7 +18,7 @@ async function pintaFacturasGestion(barra) {
       h("button", { type: "button", class: "secundario", onclick: intenta(() => dialogoFacturar(p.version_id)) }, p.facturado_cent ? "Facturar el resto" : "Hacer factura"))))) : null;
   const lista = r.facturas.length ? h("div", { class: "tarjeta" }, h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-pres tabla-facturas-gestion" },
     h("thead", {}, h("tr", {}, h("th", {}, "Número"), h("th", {}, "Fecha"), h("th", {}, "Cliente"), h("th", {}, "Estado"), h("th", {}, "Vence"), h("th", { class: "num" }, "Total"), h("th", { class: "num" }, "Pendiente"))),
-    h("tbody", {}, r.facturas.map((f) => h("tr", { tabindex: 0, onclick: abre(f.id), onkeydown: (ev) => { if (ev.key === "Enter") abre(f.id)(ev); } },
+    h("tbody", {}, r.facturas.map((f) => h("tr", { tabindex: 0, onclick: abre(f.id), onkeydown: (ev) => { if (ev.key === "Enter" && ev.target === ev.currentTarget) abre(f.id)(ev); } },
       h("td", { class: "codigo" }, f.codigo), h("td", {}, fecha(f.fecha)), h("td", {}, f.cliente, f.clase ? h("span", { class: "tenue pequeno bloque" }, f.periodo ? `Cuota desde el ${fecha(f.periodo)}` : CLASES_FACTURA[f.clase]) : null), h("td", {}, estadoDe(f)), h("td", {}, f.vencimiento && f.clase !== "senal" ? fecha(f.vencimiento) : "—"),
       h("td", { class: "num" }, h("strong", {}, euros(f.total_cent))), h("td", { class: "num" }, f.pendiente_cent === undefined ? "—" : euros(f.pendiente_cent))))))))
     : h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Todavía no hay facturas"), h("span", {}, r.por_facturar.length ? "Haz la primera desde un presupuesto aceptado." : "Salen de los presupuestos aceptados: cuando un cliente acepte uno, aparecerá aquí para facturarlo."));
@@ -290,7 +290,7 @@ async function pintaGastosGestion(barra) {
         r.por_categoria.map((c) => chip(`${c.nombre} · ${euros(c.base_cent)}`, f.categoria === c.categoria, () => { f.categoria = f.categoria === c.categoria ? "" : c.categoria; })), chip("Ver anulados", f.anulados, () => { f.anulados = !f.anulados; })),
       r.gastos.length ? h("div", { class: "tarjeta" }, h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-pres tabla-gastos-gestion" },
         h("thead", {}, h("tr", {}, h("th", {}, "Fecha"), h("th", {}, "Proveedor"), h("th", {}, "Categoría"), h("th", {}, "Factura"), h("th", {}, "Estado"), h("th", { class: "num" }, "Base"), h("th", { class: "num" }, "Total"))),
-        h("tbody", {}, r.gastos.map((g) => h("tr", { tabindex: 0, class: g.anulado_en ? "de-baja" : null, onclick: abre(g), onkeydown: (ev) => { if (ev.key === "Enter") abre(g)(ev); } },
+        h("tbody", {}, r.gastos.map((g) => h("tr", { tabindex: 0, class: g.anulado_en ? "de-baja" : null, onclick: abre(g), onkeydown: (ev) => { if (ev.key === "Enter" && ev.target === ev.currentTarget) abre(g)(ev); } },
           h("td", {}, fecha(g.fecha)), h("td", {}, h("strong", {}, g.proveedor_nombre), g.concepto ? h("span", { class: "tenue pequeno bloque" }, g.concepto) : null), h("td", {}, g.categoria_nombre), h("td", { class: "codigo" }, g.numero || "—"),
           h("td", {}, g.anulado_en ? pastillaPres("rechazado", g.motivo === "Corregido" ? "Corregido" : "Anulado") : g.falta.length ? pastillaPres("caducado", `Falta ${g.falta.join(", ")}`) : pastillaPres("aceptado", "Completo")),
           h("td", { class: "num" }, euros(g.base_cent)), h("td", { class: "num" }, h("strong", {}, euros(g.total_cent)))))))))

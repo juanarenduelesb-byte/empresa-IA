@@ -10,7 +10,9 @@ estado: "draft"
 | Hoja | Para quién | Demo que enseña |
 |---|---|---|
 | [Clínicas y centros](clinicas-y-centros.md) | Dueños de peluquería, estética, dental, fisio, psicología, nutrición, veterinaria o centro deportivo | `--sector <el suyo>` ([cierre de centros](../../../servicios/clinicas-y-centros/CIERRE.md#cómo-probarlo-en-10-minutos)) |
-| [Taller](taller.md) | Dueños de taller mecánico | `--sector taller`, cuando tenga demo (T5) |
+| [Taller](taller.md) | Dueños de taller mecánico | `--sector taller` |
+
+Desde el 26/12/2026 hay [hojas en PDF, con capturas](../../../negocio/comercial/guiones-y-materiales/hojas/README.md), para bar, taller y peluquería: para esos tres, se usa la de allí.
 
 ## Cómo se usan
 1. **Antes de imprimirla**, mira en la lista de terminado ([centros](../../../servicios/clinicas-y-centros/TERMINADO.md), [oficios](../../../servicios/oficios/TERMINADO.md)) que lo que dice la hoja sigue siendo verdad. Si una línea ha pasado a ✔, se puede subir a «qué hace»; si no, se queda en «todavía no».

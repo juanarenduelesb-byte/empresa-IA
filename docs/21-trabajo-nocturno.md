@@ -61,7 +61,7 @@ Tres negocios: **bar o restaurante, taller y peluquería**. Marca: `docs/40`. To
 ### Línea referencia (prioridad D-011; Control B el 15/01)
 Lee docs/10 (S8 a S11) y docs/39. Mira primero qué está hecho: no se repite nada.
 - [~] (en curso, tanda de las 00:20, 00:20) Q14 · **Llegar a 50 casos inventados** (hay 20): 30 nuevos con mensajes desordenados, datos que faltan o se contradicen, lesiones, fraude posible e instrucciones escondidas para la IA. Van aparte, sin tocar los 20, marcados «sin revisar por Álvaro», y pasan por las reglas con su resultado esperado escrito **antes** de ejecutarlos.
-- [ ] Q15 · **Métricas que un cliente entiende** (S10): tiempo por caso, porcentaje que sale sin corregir, escalados con su motivo y coste, en el panel, con los datos de la demostración y dicho que la IA es simulada.
+- [~] (en curso, tanda de las 00:20, 00:40) Q15 · **Métricas que un cliente entiende** (S10): tiempo por caso, porcentaje que sale sin corregir, escalados con su motivo y coste, en el panel, con los datos de la demostración y dicho que la IA es simulada.
 - [ ] Q16 · **Copias y restauración probadas** del sistema de referencia (S11) y su hoja de incidentes, si no están ya. Lo que no se pueda probar aquí se dice.
 
 ### Línea web · esclusa.eu (repositorio `juanarenduelesb-byte/esclusa.eu`; una tanda cada vez)

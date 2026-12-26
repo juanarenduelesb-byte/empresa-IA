@@ -54,7 +54,7 @@ Tres negocios: **bar o restaurante, taller y peluquería**. Marca: `docs/40`. To
 ### Línea instalar (de cero a funcionando en casa de un cliente; toca el programa: una tanda cada vez)
 `CIERRE.md` lo dice: «No hay instalador». La firma del instalador es de pago y queda para los socios.
 - [~] (en curso, tanda de las 23:20, 23:52) N1 · **Paquete instalable** sin repositorio, sin GitHub y sin abrir una terminal: comparar las formas de empaquetarlo, proponer una en DECISIONS.md (propuesta, sin aprobar) y dejar el guion que lo construye para Mac y Windows. Aquí se prueba de verdad en Linux en una carpeta limpia y sin red; lo de Mac y Windows queda dicho como no probado, con los pasos exactos para que Juan lo pruebe en cinco minutos en su Mac. El paquete no se sube al repositorio.
-- [ ] N2 · **El primer día:** instalación vacía de bar, taller y peluquería, y meter lo suyo (clientes, carta, tarifas, equipo, PIN) desde archivos sucios como los que tendrá. Se cuentan los pasos y dónde se atasca alguien que no sabe; se arregla lo que atasque.
+- [~] (en curso, tanda de las 23:20, 00:08) N2 · **El primer día:** instalación vacía de bar, taller y peluquería, y meter lo suyo (clientes, carta, tarifas, equipo, PIN) desde archivos sucios como los que tendrá. Se cuentan los pasos y dónde se atasca alguien que no sabe; se arregla lo que atasque.
 - [ ] N3 · **Actualizar y recuperar:** una base con datos hecha con la versión de hace tres semanas (historial de Git) se actualiza sin perder nada; y se restaura una copia en «otro ordenador» solo con la carpeta y la clave. Pruebas que lo repitan.
 - [ ] N4 · **Guía de cada uno de los tres dentro del programa**, corta y con lo que se busca el primer día, y una hoja de «si algo va mal» para quien dé soporte.
 

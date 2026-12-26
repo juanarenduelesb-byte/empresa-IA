@@ -11,6 +11,8 @@ import re
 import sqlite3
 from pathlib import Path
 
+from .errores import DatoNoValido
+
 CARPETA_MIGRACIONES = Path(__file__).parent / "migraciones"
 _NOMBRE = re.compile(r"^(\d{4})_[a-z0-9_]+\.sql$")
 
@@ -38,7 +40,7 @@ def migrar(conn: sqlite3.Connection) -> int:
     actual = version(conn)
     pendientes = migraciones()
     if actual > pendientes[-1][0]:  # un programa viejo sobre datos nuevos los estropearía sin decir nada (N1, 27/12)
-        raise RuntimeError("Estos datos son de una versión más nueva del programa que la que has abierto. Abre la "
+        raise DatoNoValido("Estos datos son de una versión más nueva del programa que la que has abierto. Abre la "
                            "última versión.")
     for numero, ruta in pendientes:
         if numero <= actual:

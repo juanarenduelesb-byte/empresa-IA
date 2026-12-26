@@ -1,6 +1,8 @@
 ruta;modulo;quien
 GET /api/estado;;sin sesion
 POST /api/arranque;;sin sesion
+POST /api/arranque/copias;;sin sesion
+POST /api/arranque/restaurar;;sin sesion
 POST /api/sesion;;sin sesion
 DELETE /api/sesion;;sin sesion
 GET /api/catalogo;;todos

@@ -1630,6 +1630,16 @@ class CopiasConfig(_Entrada):
     dias: int = Field(default=30, ge=7, le=365)
 
 
+class CarpetaDeCopias(_Entrada):
+    carpeta: str | None = Field(default=None, max_length=500)
+
+
+class RestaurarAlArrancar(_Entrada):
+    carpeta: str = Field(min_length=1, max_length=500)
+    nombre: str = Field(min_length=1, max_length=120)
+    clave: str | None = Field(default=None, max_length=120)
+
+
 class Restaurar(_Entrada):
     nombre: str = Field(min_length=1, max_length=120)
     confirmo: Literal[True]
@@ -2099,6 +2109,36 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                                 horario=datos.horario, con_ejemplos=datos.con_ejemplos, salas=datos.salas)
         estado._perfil = None
         return {"ok": True}
+
+    # Ordenador nuevo (N3): sin esto había que inventarse un centro para poder llegar a Gestión › Copias y recuperar el
+    # de verdad. Solo mientras no hay centro y solo desde este ordenador: por la wifi se entra con HTTPS.
+    def _sin_centro_y_aqui(request: Request, conn: sqlite3.Connection) -> None:
+        if conn.execute("SELECT 1 FROM centro").fetchone():
+            raise Prohibido("Este centro ya está dado de alta. Las copias están en Gestión › Copias de seguridad.")
+        if request.url.scheme != "http":
+            raise Prohibido("Las copias se recuperan desde el propio ordenador, no desde una tablet.")
+
+    @app.post("/api/arranque/copias")
+    def copias_al_arrancar(datos: CarpetaDeCopias, request: Request, conn: Conn):
+        _sin_centro_y_aqui(request, conn)
+        if not datos.carpeta:
+            return {"sugerencias": copias.sugerencias(), "copias": []}
+        carpeta = Path(datos.carpeta.strip().strip('"')).expanduser()
+        dentro = carpeta / "centro-copias"  # quien señala la carpeta de arriba también la encuentra
+        hay = copias.listar(carpeta) or copias.listar(dentro)
+        if not hay:
+            raise NoEncontrado("En esa carpeta no hay copias de Esclusa. Se llaman «centro-», la fecha y «.cifrada».")
+        return {"carpeta": str(carpeta if copias.listar(carpeta) else dentro), "copias": hay[:30], "sugerencias": []}
+
+    @app.post("/api/arranque/restaurar", status_code=201)
+    def restaurar_al_arrancar(datos: RestaurarAlArrancar, request: Request, conn: Conn):
+        _sin_centro_y_aqui(request, conn)
+        clave = cifrado.leer_texto(datos.clave) if datos.clave else None
+        copias.poner_config(conn, datos.carpeta, copias.config(conn)["dias"])  # aquí seguirán yendo las copias
+        r = copias.restaurar(conn, datos.nombre, carpeta_archivos, clave=clave, clave_centro=cifrado.clave_de(conn))
+        r["correo"] = correo.cifrar_contrasena_guardada(conn, clave)
+        estado._perfil = None
+        return r
 
     # Cada fallo se apunta dos veces, contra quién y desde qué dispositivo, y siempre con quién se intentaba. Acertar
     # borra solo los fallos de uno mismo y en ese dispositivo: si borrara todos los del dispositivo, cualquiera con su

@@ -45,6 +45,10 @@ Los datos quedan en `%LOCALAPPDATA%\Esclusa`.
 
 Apagar Esclusa, cambiar la carpeta o la aplicación por la nueva y abrirla. Los datos están en otro sitio y no se tocan; antes de cambiarlos por dentro, el programa hace una copia. Un programa viejo se niega a abrir datos de uno más nuevo.
 
+## Si se rompe el ordenador
+
+En el nuevo: abrir Esclusa y, en la primera pantalla, **Recuperar una copia**. Pide la carpeta de las copias y la clave impresa, y vuelve todo: fichas, fotos, facturas y los PIN de siempre. El ordenador nuevo tiene otra clave, que hay que imprimir. Sin la clave vieja no se puede abrir la copia.
+
 ## Qué se ha probado y qué no (27/12/2026)
 
 | Sistema | Probado aquí | Sin probar |

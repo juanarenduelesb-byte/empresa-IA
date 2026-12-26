@@ -347,7 +347,46 @@ function pintaArranque(est) {
     avisa("Centro creado. Ya puedes entrar con tu PIN.");
     inicio();
   }));
-  pinta(h("div", { class: "arranque-envoltorio" }, form));
+  const cambia = (a) => pinta(h("div", { class: "arranque-envoltorio" }, a));
+  form.prepend(h("p", { class: "aviso-linea" }, "¿Ya usabas Esclusa en otro ordenador? ",
+    h("button", { type: "button", class: "secundario pequeno", onclick: () => cambia(recuperaCopia(() => cambia(form))) }, "Recuperar una copia")));
+  cambia(form);
+}
+
+// Ordenador nuevo (N3): la carpeta de las copias y la clave impresa, sin dar de alta nada antes.
+function recuperaCopia(vuelve) {
+  const carpeta = h("input", { name: "carpeta", maxlength: 500, spellcheck: "false", autocomplete: "off", required: true });
+  const sugeridas = h("div", { class: "chips" }), lista = h("div", {});
+  const form = h("form", { class: "tarjeta arranque" },
+    h("h1", {}, "Recupera tu negocio"),
+    h("p", { class: "tenue" }, "Hacen falta dos cosas: la carpeta donde se guardaban las copias (tu nube, un disco o un pendrive) y la clave que imprimiste."),
+    h("h2", {}, "1. La carpeta de las copias"),
+    h("label", {}, "Dónde está", carpeta),
+    h("p", { class: "tenue pequeno" }, "En Windows: abre la carpeta, pulsa en la barra de arriba y copia la dirección. En el Mac: botón derecho en la carpeta con la tecla Opción pulsada, «Copiar como nombre de ruta»."),
+    sugeridas,
+    h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: vuelve }, "Volver"), h("button", { type: "submit" }, "Buscar copias")),
+    lista);
+  api("POST", "/api/arranque/copias", {}).then((r) => sugeridas.replaceChildren(...r.sugerencias.map((x) =>
+    h("button", { type: "button", class: "chip", onclick: () => { carpeta.value = x.carpeta; } }, x.servicio)))).catch(() => {});
+  form.addEventListener("submit", intenta(async (ev) => {
+    ev.preventDefault();
+    const r = await api("POST", "/api/arranque/copias", { carpeta: carpeta.value });
+    const cual = h("select", { name: "nombre" }, r.copias.map((c) => h("option", { value: c.nombre }, `${fecha(c.momento.slice(0, 10))} a las ${c.momento.slice(11, 16)} · ${c.motivo_texto}`)));
+    const clave = h("input", { name: "clave", autocomplete: "off", spellcheck: "false", maxlength: 120, placeholder: "ABCD-EFGH-…", translate: "no" });
+    const boton = h("button", { type: "button", class: "grande", onclick: intenta(async () => {
+      boton.disabled = true; boton.textContent = "Recuperando…";
+      try {
+        const x = await api("POST", "/api/arranque/restaurar", { carpeta: r.carpeta, nombre: cual.value, clave: clave.value || null });
+        avisa(`Recuperado${x.clientes ? `: ${plural(x.clientes, "cliente", "clientes")}` : ""}. Entra con tu PIN de siempre.${x.aviso ? ` ${x.aviso}` : ""} Este ordenador tiene una clave nueva: imprímela en Gestión › Copias.`);
+        inicio();
+      } catch (e) { boton.disabled = false; boton.textContent = "Recuperar"; throw e; }
+    }) }, "Recuperar");
+    lista.replaceChildren(h("h2", {}, "2. Qué copia y tu clave"), h("p", { class: "tenue pequeno" }, "La primera es la más reciente."),
+      h("label", {}, "Copia", cual), h("label", {}, "Clave de las copias (la impresa)", clave),
+      h("div", { class: "acciones" }, boton));
+    clave.focus();
+  }));
+  return form;
 }
 
 function pintaEntrar(est) {

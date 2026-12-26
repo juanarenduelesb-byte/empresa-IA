@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 from centros import db
+from centros.errores import DatoNoValido
 
 INSTALADOR = Path(db.__file__).parents[2] / "instalador"
 
@@ -98,7 +99,7 @@ def test_un_programa_viejo_no_abre_datos_de_uno_nuevo(tmp_path):
     ultima = db.version(conn)
     conn.execute(f"PRAGMA user_version = {ultima + 1}")
     conn.close()
-    with pytest.raises(RuntimeError, match="versión más nueva"):
+    with pytest.raises(DatoNoValido, match="versión más nueva"):
         db.abrir(ruta)
 
 

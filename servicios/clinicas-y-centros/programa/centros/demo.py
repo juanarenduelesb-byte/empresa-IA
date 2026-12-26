@@ -211,6 +211,7 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
 
     hoy = ahora.date()
     clientes = []
+    sin_barba = set()
     vistos = set()
     while len(clientes) < 48:
         n, a = rnd.choice(NOMBRES), rnd.choice(APELLIDOS)
@@ -232,6 +233,8 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
             avisos="Prefiere que la llamen por la tarde" if i == 9 else None,
             ficha=ficha or None, campos=perfil.campos_ficha,
         ))
+        if n in NOMBRES[:NOMBRES.index("Javier")]:  # nombres de mujer: nadie les arregla la barba en la demo
+            sin_barba.add(clientes[-1])
     profesionales = [f["id"] for f in conn.execute("SELECT id FROM persona WHERE tiene_agenda = 1 ORDER BY id")]
     servicios = [dict(f) for f in conn.execute(
         "SELECT id, nombre, duracion_min, precio_cent, consentimiento FROM servicio WHERE solo_caja = 0 ORDER BY id")]
@@ -269,6 +272,8 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
                 elegido = clientes.index(rnd.choice(clientes))
                 for k in range(len(clientes)):
                     cliente = clientes[(elegido + k) % len(clientes)]
+                    if s["nombre"] == "Arreglo de barba" and cliente in sin_barba:
+                        continue
                     if not conn.execute("SELECT 1 FROM cita WHERE cliente_id = ? AND estado != 'anulada'"
                                         " AND inicio < ? AND fin > ?", (cliente, hasta_c, desde_c)).fetchone():
                         break

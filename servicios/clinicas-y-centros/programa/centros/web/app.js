@@ -1232,7 +1232,7 @@ function pintaFicha(d) {
     contenido.replaceChildren(pestanas.find((x) => x[0] === clave)[2]);
   };
   for (const [clave, titulo] of pestanas) barra.append(h("button", { type: "button", role: "tab", dataset: { clave }, onclick: () => elige(clave) }, titulo));
-  const proxima = d.citas.find((x) => x.estado === "pendiente" && x.inicio >= hoyISO());
+  const proxima = d.citas.filter((x) => x.estado === "pendiente" && x.inicio >= hoyISO()).pop();  // vienen de la más lejana a la más cercana
   const gastado = d.tickets.reduce((s2, t) => s2 + t.total_cent, 0);
   const cabecera = h("div", { class: "cabecera-ficha tarjeta" },
     h("div", { class: "avatar", "aria-hidden": "true" }, (c.nombre[0] || "") + ((c.apellidos || "")[0] || "")),
@@ -6837,7 +6837,7 @@ async function vistaAvisos(recarga) {
   const manana = sumarDias(hoyISO(), 1);
   const resena = conf.tipos.find((t) => t.tipo === "resena");
   const ejemplo = { ...EJEMPLO_AVISO, centro: estado.cat.centro.nombre, dia: fecha(manana), enlace: (resena && resena.enlace) || "(tu enlace de Google)" };
-  const rellena = (t, tipo) => { const ej = { ...ejemplo, ...(EJEMPLO_AVISO_TIPO[tipo] || {}) }; return t.replace(/\{([^{}]*)\}/g, (m, k) => (k in ej ? ej[k] : m)); };
+  const rellena = (t, tipo) => { const ej = { ...ejemplo, ...(EJEMPLO_AVISO_TIPO[tipo] || {}), ...(tipo === "sin_cobrar" ? { dia: fecha(sumarDias(hoyISO(), -1)) } : {}) }; return t.replace(/\{([^{}]*)\}/g, (m, k) => (k in ej ? ej[k] : m)); };
   const cambia = (tipo, datos, texto) => intenta(async () => { await api("PATCH", `/api/avisos/config/${tipo}`, datos); avisa(texto); await recarga(); });
   const tarjeta = (t) => {
     const texto = h("textarea", { rows: 3, maxlength: 500, disabled: !dir, "aria-label": `Texto de ${NOMBRES_AVISO[t.tipo]}` }, t.texto_actual);

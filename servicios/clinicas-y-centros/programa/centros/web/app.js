@@ -6710,7 +6710,7 @@ const NOMBRES_AVISO = { recordatorio: "Recordatorio la víspera", cumpleanos: "C
 const EXPLICA_AVISO = {
   recordatorio: "El día antes de cada cita. Es parte del servicio: no pide permiso comercial.",
   cumpleanos: "El día del cumpleaños, solo a quien acepta comunicaciones.",
-  sin_venir: "A quien no viene desde hace los días que digas y no tiene cita.",
+  sin_venir: "A quien no viene desde hace los días que digas y no tiene cita. Como mucho 20 al día, primero quien vino hace menos.",
   resena: "El día después de una cita, con el enlace de tu ficha de Google. Como mucho una vez en los días que digas.",
   sin_cobrar: "A quien vino y se quedó sin cobrar: el día después y otra vez cada los días que digas, hasta que pague.",
   revision: "Unos días antes de la próxima revisión apuntada en la ficha, a quien todavía no ha pedido hora. Es parte del servicio: no pide permiso comercial.",
@@ -7052,6 +7052,14 @@ function enlaceWhatsApp(telefono, texto) {
   if (n.startsWith("+")) n = n.slice(1); else if (n.length === 9) n = "34" + n;
   return `https://wa.me/${n}?text=${encodeURIComponent(texto)}`;
 }
+// Lo que nadie cerró hace más de una semana va plegado y al final: si no, con los meses tapaba lo de hoy.
+function apartaOlvidadas(lista, hoy) { const corte = sumarDias(hoy, -7); return [lista.filter((x) => x.dia >= corte), lista.filter((x) => x.dia < corte)]; }
+function plegadoOlvidadas(viejas, pinta) {
+  if (!viejas.length) return null;
+  const n = plural(viejas.length, "limpieza sin cerrar", "limpiezas sin cerrar");
+  return h("details", { class: "bloque-plegable" }, h("summary", {}, `${n} de hace más de una semana`), h("p", { class: "tenue pequeno" }, "Si se hicieron, márcalas; si no hacían falta, el dueño o recepción pueden anularlas."),
+    pinta(viejas.slice(-40).reverse()), viejas.length > 40 ? h("p", { class: "tenue pequeno" }, `Y ${viejas.length - 40} más antiguas: salen al cerrar estas.`) : null);
+}
 function refrescaVista() { muestra(estado.vista === "clientes" ? "agenda" : estado.vista); }
 function saludo() { const h0 = new Date().getHours(); return h0 < 14 ? "Buenos días" : h0 < 21 ? "Buenas tardes" : "Buenas noches"; }
 function cobrarCita(c) {
@@ -7337,14 +7345,17 @@ function pintaHoyAlojamiento(r, filas, avisos, kpi) {
     h("ul", { class: "estado-unidades" }, t.unidades.map((u) => h("li", {}, h("strong", {}, u.unidad), " ", h("span", { class: `pastilla ${claseLimpieza(u.estado)}` }, u.estado_texto),
       u.siguiente_llegada ? h("span", { class: "tenue pequeno bloque" }, `Siguiente llegada: ${u.siguiente_llegada.dia === r.dia ? "hoy" : fecha(u.siguiente_llegada.dia)} a las ${u.siguiente_llegada.hora}`) : null,
       u.aviso ? h("span", { class: "pequeno bloque aviso-mini" }, u.aviso) : null))));
-  const limpiezas = h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, gestion ? "Limpiezas por hacer" : "Tus limpiezas de hoy"),
-    h("button", { type: "button", class: "enlace", onclick: () => muestra("limpiezas") }, gestion ? "Ver las de la semana" : "Ver la semana")),
-    t.limpiezas.length ? h("ul", { class: "lista-coches-hoy" }, t.limpiezas.map((l) => h("li", {}, h("button", { type: "button", class: `fila-coche-hoy fila-obra-hoy${l.llega_hoy ? " con-retraso" : ""}`, onclick: () => dialogoLimpieza(l.id, recarga).catch((e) => avisa(e.message, true)), "aria-label": `Limpieza de ${l.unidad}` },
+  const [deAhora, olvidadas] = apartaOlvidadas(t.limpiezas, r.dia);
+  const listaLimpiezas = (ls) => h("ul", { class: "lista-coches-hoy" }, ls.map((l) => h("li", {}, h("button", { type: "button", class: `fila-coche-hoy fila-obra-hoy${l.llega_hoy ? " con-retraso" : ""}`, onclick: () => dialogoLimpieza(l.id, recarga).catch((e) => avisa(e.message, true)), "aria-label": `Limpieza de ${l.unidad}` },
       h("span", { class: "datos-coche" }, h("strong", {}, l.unidad),
         h("span", { class: "tenue pequeno" }, [l.dia < r.dia ? `atrasada, del ${fecha(l.dia).slice(0, 5)}` : null, l.sale_a_las ? `salen a las ${l.sale_a_las}` : null, gestion ? l.persona || "sin asignar" : l.persona_id ? null : "libre: puedes quedártela", `${l.hechos} de ${l.puntos.length} hechos`].filter(Boolean).join(" · ")),
         l.siguiente_llegada && l.llega_hoy ? h("span", { class: "aviso-mini" }, `Llegan hoy a las ${l.siguiente_llegada.hora}${l.siguiente_llegada.personas ? ` · para ${plural(l.siguiente_llegada.personas, "persona", "personas")}` : ""}`) : null),
-      h("span", { class: "avisos-coche" }, h("span", { class: `pastilla ${claseLimpieza(l.estado)}` }, l.estado_texto))))))
-      : h("p", { class: "tenue" }, gestion ? "No queda ninguna limpieza para hoy." : "No tienes nada para hoy."));
+      h("span", { class: "avisos-coche" }, h("span", { class: `pastilla ${claseLimpieza(l.estado)}` }, l.estado_texto))))));
+  const limpiezas = h("section", { class: "tarjeta" }, h("div", { class: "titulo-bloque" }, h("h2", {}, gestion ? "Limpiezas por hacer" : "Tus limpiezas de hoy"),
+    h("button", { type: "button", class: "enlace", onclick: () => muestra("limpiezas") }, gestion ? "Ver las de la semana" : "Ver la semana")),
+    deAhora.length ? listaLimpiezas(deAhora)
+      : h("p", { class: "tenue" }, gestion ? "No queda ninguna limpieza para hoy." : "No tienes nada para hoy."),
+    plegadoOlvidadas(olvidadas, listaLimpiezas));
   const firmas = gestion && t.firmas.length ? h("section", { class: "tarjeta" }, h("h2", {}, "Firmas que faltan"),
     h("ul", { class: "lista-visitas" }, t.firmas.map((x) => h("li", {}, h("button", { type: "button", class: "enlace", onclick: () => dialogoParte(x.reserva_id, recarga).catch((e) => avisa(e.message, true)) }, h("strong", {}, x.numero)), ` · ${plural(x.firmas, "viajero sin firmar", "viajeros sin firmar")}`))),
     h("p", { class: "tenue pequeno" }, "Estancias de hoy con el parte completo y sin firmar: firma toda persona mayor de 14 años (RD 933/2021, art. 4.2).")) : null;
@@ -7363,7 +7374,7 @@ function pintaHoyAlojamiento(r, filas, avisos, kpi) {
     kpi("Llegadas hoy", String(t.llegadas.length), gestion ? (t.llegadas.filter((x) => x.faltan).length ? `${plural(t.llegadas.filter((x) => x.faltan).length, "con el parte incompleto", "con el parte incompleto")}` : t.llegadas.length ? "Partes completos" : "Nadie") : `${t.llegadas.reduce((a, x) => a + x.personas, 0)} personas`, gestion ? irA("calendario") : null),
     kpi("Salidas hoy", String(t.salidas.length), `${plural(t.salidas.filter((x) => x.limpieza && x.limpieza.estado === "hecha").length, "limpia", "limpias")}`, () => muestra("limpiezas")),
     gestion ? kpi("Partes a Interior", String(t.comunicar.vencidos + t.comunicar.pendientes), t.comunicar.vencidos ? `${plural(t.comunicar.vencidos, "vencido", "vencidos")} (art. 6.3)` : t.comunicar.pendientes ? "Dentro de las 24 horas" : "Al día", irA("calendario"))
-      : kpi("Limpiezas", String(t.limpiezas.length), t.limpiezas.some((l) => l.llega_hoy) ? "Alguna con llegada hoy" : "Para hoy", () => muestra("limpiezas")),
+      : kpi("Limpiezas", String(deAhora.length), deAhora.some((l) => l.llega_hoy) ? "Alguna con llegada hoy" : "Para hoy", () => muestra("limpiezas")),
     gestion ? kpi(`Ocupación de ${nombreDelMes}`, `${pct} %`, `${euros(m.vendido_cent)} vendidos · ${t.ocupadas_esta_noche} de ${t.total_unidades} esta noche`, irA("calendario"))
       : kpi("Ocupadas esta noche", `${t.ocupadas_esta_noche} de ${t.total_unidades}`, `${t.unidades.filter((u) => u.estado === "lista").length} listas ahora`),
   ];
@@ -10560,6 +10571,7 @@ async function pintaLimpiezas() {
   const r = await api("GET", "/api/limpiezas?dias=7");
   const recarga = () => { if (estado.vista === "limpiezas") pintaLimpiezas().catch((e) => avisa(e.message, true)); };
   if (r.mias) {
+    const [mias, viejas] = apartaOlvidadas(r.mias, hoyISO());
     const tarjeta = (l) => h("button", { type: "button", class: `tarjeta tarjeta-limpieza${l.llega_hoy && l.dia <= hoyISO() && l.estado !== "hecha" ? " urgente" : ""}`, onclick: () => dialogoLimpieza(l.id, recarga) },
       h("div", { class: "cabecera-bloque" }, h("strong", {}, l.unidad), h("span", { class: `pastilla ${claseLimpieza(l.estado)}` }, l.estado_texto)),
       h("span", { class: "tenue pequeno bloque" }, l.direccion || ""),
@@ -10569,7 +10581,8 @@ async function pintaLimpiezas() {
       l.encargo ? h("span", { class: "bloque pequeno" }, l.encargo) : null,
       h("span", { class: "tenue pequeno bloque" }, `${l.hechos} de ${l.puntos.length} hechos${l.persona_id ? "" : " · libre: puedes quedártela"}`));
     return pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Mis limpiezas"), h("p", { class: "tenue" }, "Las tuyas y las libres de esta semana, y las atrasadas. Toca una para empezarla."))),
-      r.mias.length ? h("div", { class: "lista-limpiezas" }, r.mias.map(tarjeta)) : h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Nada pendiente"), h("span", {}, "Cuando haya una salida, aparecerá aquí.")));
+      mias.length ? h("div", { class: "lista-limpiezas" }, mias.map(tarjeta)) : h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Nada pendiente"), h("span", {}, "Cuando haya una salida, aparecerá aquí.")),
+      plegadoOlvidadas(viejas, (ls) => h("div", { class: "lista-limpiezas" }, ls.map(tarjeta))));
   }
   const unidades = h("section", { class: "tarjeta" }, h("h2", {}, "Cómo están las unidades ahora"),
     h("ul", { class: "estado-unidades" }, r.unidades.map((u) => h("li", {}, h("strong", {}, u.unidad), " ", h("span", { class: `pastilla ${claseLimpieza(u.estado)}` }, u.estado_texto),
@@ -10579,7 +10592,9 @@ async function pintaLimpiezas() {
     ? h("select", { class: "quien-limpia", "aria-label": `Quién limpia ${l.unidad}`, onchange: intenta(async (ev) => { await api("POST", `/api/limpiezas/${l.id}/asignar`, { persona_id: ev.target.value ? Number(ev.target.value) : null }); avisa("Asignada."); recarga(); }) },
       h("option", { value: "" }, "Sin asignar"), r.equipo.map((p) => h("option", { value: String(p.id), selected: p.id === l.persona_id }, p.nombre)))
     : h("span", {}, l.persona || "—"));
-  const filas = r.limpiezas.map((l) => h("tr", { class: l.estado === "anulada" ? "retirado" : null },
+  const [semana, viejas] = apartaOlvidadas(r.limpiezas, hoyISO());
+  const tabla = (ls) => h("div", { class: "tabla-desliza" }, h("table", { class: "tabla" }, h("thead", {}, h("tr", {}, h("th", {}, "Día"), h("th", {}, "Unidad"), h("th", {}, "Quién"), h("th", {}, "Estado"), h("th", {}, ""))), h("tbody", {}, filas(ls))));
+  const filas = (ls) => ls.map((l) => h("tr", { class: l.estado === "anulada" ? "retirado" : null },
     h("td", {}, l.dia === hoyISO() ? h("strong", {}, "Hoy") : fecha(l.dia), l.sale_a_las ? h("span", { class: "tenue pequeno bloque" }, `salen ${l.sale_a_las}`) : null),
     h("td", {}, h("strong", {}, l.unidad), h("span", { class: "tenue pequeno bloque" }, l.motivo === "salida" ? `Salida${l.reserva ? ` de ${l.reserva}` : ""}` : l.encargo || "A mano"),
       l.llega_hoy && !["hecha", "anulada"].includes(l.estado) ? h("span", { class: "pastilla mal" }, `Llegan a las ${l.siguiente_llegada.hora}`) : null),
@@ -10588,8 +10603,8 @@ async function pintaLimpiezas() {
       l.incidencia ? h("span", { class: "pequeno bloque aviso-mini" }, l.incidencia) : null),
     h("td", {}, h("button", { type: "button", class: "secundario pequeno", onclick: () => dialogoLimpieza(l.id, recarga) }, "Ver"))));
   const lista = h("section", { class: "tarjeta" }, h("div", { class: "cabecera-bloque" }, h("h2", {}, "Limpiezas de esta semana"), h("button", { type: "button", class: "pequeno", onclick: () => dialogoPedirLimpieza(r, recarga) }, "Pedir una limpieza")),
-    r.limpiezas.length ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla" }, h("thead", {}, h("tr", {}, h("th", {}, "Día"), h("th", {}, "Unidad"), h("th", {}, "Quién"), h("th", {}, "Estado"), h("th", {}, ""))), h("tbody", {}, filas)))
-      : h("p", { class: "tenue" }, "Sin limpiezas esta semana."),
+    semana.length ? tabla(semana) : h("p", { class: "tenue" }, "Sin limpiezas esta semana."),
+    plegadoOlvidadas(viejas, tabla),
     h("p", { class: "tenue pequeno" }, "Cada reserva crea su limpieza para el día de la salida; si la reserva cambia, se mueve, y si se anula, se anula. Limpieza la ve en el móvil sin nombres, teléfonos ni importes."));
   const resenas = r.config_resena.activa || r.resenas.length ? h("section", { class: "tarjeta" }, h("h2", {}, "Peticiones de reseña preparadas"),
     h("p", { class: "tenue pequeno" }, "No sale nada solo: mándala tú desde tu teléfono y márcala, o descártala. Solo a quien aceptó comunicaciones y de reservas directas."),

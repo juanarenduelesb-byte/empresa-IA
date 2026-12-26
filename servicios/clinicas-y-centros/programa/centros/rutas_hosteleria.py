@@ -223,6 +223,8 @@ class Recepcion(_Entrada):
 
 class Partida(_Entrada):
     tirado_d: int | None = None
+    # Con esta, las demás caducadas hace más de una semana de las que tampoco queda nada (dirección y recepción).
+    antiguas: list[int] | None = Field(default=None, min_length=1, max_length=20000)
 
 
 class Merma(_Entrada):
@@ -614,6 +616,11 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direcci
     @app.post("/api/almacen/partidas/{linea_id}/cerrar", status_code=201)
     def cerrar_partida(linea_id: int, datos: Partida, s: Ses, conn: Conn):
         modulo("almacen")
+        if datos.antiguas:
+            gestion(s)
+            if datos.tirado_d is not None:
+                raise DatoNoValido("Lo que se tira se apunta partida a partida.")
+            return {"cerradas": almacen.cerrar_antiguas(conn, s.persona_id, ahora(), [linea_id, *datos.antiguas])}
         almacen.cerrar_partida(conn, s.persona_id, ahora(), linea_id, datos.tirado_d)
         return {"ok": True}
 

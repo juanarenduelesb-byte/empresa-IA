@@ -37,11 +37,22 @@ function cuandoCaduca(p) {
 // ---------- lo que hay ----------
 function tarjetaPartidas(ps) {
   if (!ps.length) return null;
+  const linea = (p) => h("div", { class: "aviso-hoy partida" }, h("span", { class: `punto ${p.dias < 0 ? "rojo" : "ambar"}` }),
+    h("div", {}, h("strong", {}, p.nombre), h("span", { class: "tenue" }, [cuandoCaduca(p), `llegaron ${cantidadUnidad(p.cantidad_d, p.unidad)} el ${fecha(p.momento).slice(0, 5)}`, p.lote ? `lote ${p.lote}` : null].filter(Boolean).join(" · "))),
+    h("span", { class: "botones-partida" }, h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await api("POST", `/api/almacen/partidas/${p.id}/cerrar`, {}); avisa(`${p.nombre}: apuntado que ya se gastó.`); await pintaAlmacen(); }) }, "Ya se gastó"),
+      h("button", { type: "button", class: "secundario", onclick: () => tiraPartida(p) }, "Tirar lo que queda")));
+  const deAhora = ps.filter((p) => !p.antigua), antiguas = ps.filter((p) => p.antigua);
+  const titulo = `${plural(antiguas.length, "partida caducada", "partidas caducadas")} hace más de una semana`;
+  const cierra = intenta(async () => {
+    if (!await confirma("Ya no queda nada de estas partidas", [`${titulo}. Se apuntan como gastadas y dejan de salir.`, "Mira antes la cámara y la despensa: si queda algo, está caducado. Usa «Tirar lo que queda» en esa partida."], "Ya no queda nada")) return;
+    const r = await api("POST", `/api/almacen/partidas/${antiguas[0].id}/cerrar`, { antiguas: antiguas.map((p) => p.id) }); avisa(`Apuntado: ${plural(r.cerradas, "partida gastada", "partidas gastadas")}.`); await pintaAlmacen();
+  });
   return h("section", { class: "tarjeta" }, h("h2", {}, "Fechas que mirar"), h("p", { class: "tenue pequeno" }, "Lo recibido que caduca pronto. Deja de salir cuando alguien dice que ya no queda."),
-    h("div", { class: "lista-hoy" }, ps.map((p) => h("div", { class: "aviso-hoy partida" }, h("span", { class: `punto ${p.dias < 0 ? "rojo" : "ambar"}` }),
-      h("div", {}, h("strong", {}, p.nombre), h("span", { class: "tenue" }, [cuandoCaduca(p), `llegaron ${cantidadUnidad(p.cantidad_d, p.unidad)} el ${fecha(p.momento).slice(0, 5)}`, p.lote ? `lote ${p.lote}` : null].filter(Boolean).join(" · "))),
-      h("span", { class: "botones-partida" }, h("button", { type: "button", class: "secundario", onclick: intenta(async () => { await api("POST", `/api/almacen/partidas/${p.id}/cerrar`, {}); avisa(`${p.nombre}: apuntado que ya se gastó.`); await pintaAlmacen(); }) }, "Ya se gastó"),
-        h("button", { type: "button", class: "secundario", onclick: () => tiraPartida(p) }, "Tirar lo que queda"))))));
+    deAhora.length ? h("div", { class: "lista-hoy" }, deAhora.map(linea)) : null,
+    antiguas.length ? h("details", { class: "bloque-plegable", open: !deAhora.length && antiguas.length < 6 || null }, h("summary", {}, titulo),
+      h("p", { class: "tenue pequeno" }, "Casi siempre se gastaron y nadie lo apuntó."), h("div", { class: "lista-hoy" }, antiguas.slice(0, 50).map(linea)),
+      antiguas.length > 50 ? h("p", { class: "tenue pequeno" }, `Y ${antiguas.length - 50} más.`) : null,
+      esGestion() ? h("div", { class: "acciones" }, h("button", { type: "button", class: "secundario", onclick: cierra }, "Ya no queda nada de estas")) : null) : null);
 }
 function tiraPartida(p) {
   const c = campoCantidad(p.unidad, "Cuánto se tira", null, { name: "cuanto", required: true });
@@ -74,7 +85,7 @@ async function pintaExistencias(barra) {
   pinta(cabeceraHosteleria("Lo que hay", g ? "Lo contado, más lo que ha entrado y menos lo que se ha tirado. Lo que gasta la cocina sale de las ventas que traigas o del siguiente recuento." : "Qué queda bien y qué está bajo mínimos.",
     h("button", { type: "button", class: g ? "secundario" : null, onclick: vaAAlmacen("contar") }, "Contar"), g ? h("button", { type: "button", onclick: vaAAlmacen("pedidos") }, "Qué pedir") : null), barra,
   h("div", { class: "kpis" }, kpiFijo("Bajo mínimos", String(bajos.length), bajos.length ? bajos.slice(0, 2).map((i) => i.nombre.toLowerCase()).join(", ") + (bajos.length > 2 ? ` y ${bajos.length - 2} más` : "") : "Ninguno", bajos.length ? "kpi-aviso" : ""),
-    g ? kpiFijo("En el almacén", euros(valor), "Sin IVA, a la última compra") : null, kpiFijo("Fechas que mirar", String(r.partidas.length), r.partidas.length ? cuandoCaduca(r.partidas[0]) : "Nada caduca pronto", r.partidas.length ? "kpi-aviso" : ""), kpiFijo("Por contar", String(dudas.length), dudas.length ? "No se sabe cuánto hay" : "Todo contado")),
+    g ? kpiFijo("En el almacén", euros(valor), "Sin IVA, a la última compra") : null, kpiFijo("Fechas que mirar", String(r.partidas.length), r.partidas.length ? (r.partidas[0].antigua ? "Caducadas sin cerrar" : cuandoCaduca(r.partidas[0])) : "Nada caduca pronto", r.partidas.length ? "kpi-aviso" : ""), kpiFijo("Por contar", String(dudas.length), dudas.length ? "No se sabe cuánto hay" : "Todo contado")),
   g && sinFicha.length ? h("div", { class: "alerta" }, `${plural(sinFicha.length, "ingrediente no dice", "ingredientes no dicen")} cómo se guarda${sinFicha.length === 1 ? "" : "n"}: al recibirlo${sinFicha.length === 1 ? "" : "s"}, el programa no puede avisar de su temperatura.`) : null,
   tarjetaPartidas(r.partidas),
   h("div", { class: "filtros-obras" }, h("div", { class: "chips", role: "group", "aria-label": "Qué ver" }, Object.entries(filtros).filter(([k, [, c]]) => k === "todos" || l.some(c)).map(([k, [t, c]]) => h("button", { type: "button", class: `chip${f.ver === k ? " activa" : ""}`, "aria-pressed": String(f.ver === k), onclick: () => { f.ver = k; pintaAlmacen(); } }, t, h("span", { class: "cuenta" }, String(l.filter(c).length))))),

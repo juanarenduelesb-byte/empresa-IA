@@ -456,6 +456,7 @@ function genteDeHoy(turnos) {
 }
 function pintaHoyHosteleria(r) {
   const c = r.hosteleria.cocina, a = r.hosteleria.carta, al = r.hosteleria.almacen, tu = r.hosteleria.turnos, sa = r.hosteleria.sala, g = a.margen_bajo !== undefined;
+  const caduca = al.caducan.filter((p) => !p.antigua), viejas = al.caducan.length - caduca.length;
   const kpi = (t, v, d, ir, clase) => h("button", { type: "button", class: `kpi ${clase || ""}`, onclick: ir }, h("span", { class: "tenue" }, t), h("strong", {}, v), h("span", { class: "detalle" }, d));
   const fila = (color, titulo, texto, boton, ir) => h("div", { class: "aviso-hoy" }, h("span", { class: `punto ${color}` }), h("div", {}, h("strong", {}, titulo), h("span", { class: "tenue" }, texto), boton ? h("button", { type: "button", class: "enlace", onclick: ir }, boton) : null));
   const atencion = [
@@ -472,7 +473,8 @@ function pintaHoyHosteleria(r) {
     ...(tu.peticiones ? [fila("ambar", `${plural(tu.peticiones, "persona pide", "personas piden")} corregir su registro`, "Falta contestar", "Verlo", vaATurnos("horas"))] : []),
     ...(tu.sin_cerrar && tu.sin_cerrar.length ? [fila("ambar", `${plural(tu.sin_cerrar.length, "jornada", "jornadas")} sin cerrar esta semana`, tu.sin_cerrar.slice(0, 3).map((x) => `${nombreCorto(x.persona)}, ${fecha(x.fecha).slice(0, 5)}: ${x.falta.toLowerCase()}`).join(" · "), "Corregir", vaATurnos("horas"))] : []),
     ...(tu.sin_publicar ? [fila("ambar", "La semana que viene está sin publicar", "El equipo todavía no sabe cuándo trabaja", "Ir al cuadrante", () => { estado.semanaTurnos = tu.sin_publicar; vaATurnos("semana")(); })] : []),
-    ...(al.caducan.length ? [fila(al.caducan.some((p) => p.dias < 0) ? "rojo" : "ambar", al.caducan.length === 1 ? `${al.caducan[0].nombre}: ${cuandoCaduca(al.caducan[0]).toLowerCase()}` : `${al.caducan.length} partidas con la fecha encima`, al.caducan.slice(0, 4).map((p) => `${p.nombre}, ${fecha(p.fecha_limite).slice(0, 5)}`).join(" · ") + (al.caducan.length > 4 ? ` y ${al.caducan.length - 4} más` : ""), "Mirar si queda", vaAAlmacen("hay"))] : []),
+    ...(caduca.length ? [fila(caduca.some((p) => p.dias < 0) ? "rojo" : "ambar", caduca.length === 1 ? `${caduca[0].nombre}: ${cuandoCaduca(caduca[0]).toLowerCase()}` : `${caduca.length} partidas con la fecha encima`, caduca.slice(0, 4).map((p) => `${p.nombre}, ${fecha(p.fecha_limite).slice(0, 5)}`).join(" · ") + (caduca.length > 4 ? ` y ${caduca.length - 4} más` : ""), "Mirar si queda", vaAAlmacen("hay"))] : []),
+    ...(viejas ? [fila("ambar", `${plural(viejas, "partida caducada", "partidas caducadas")} hace más de una semana`, "Nadie ha dicho si queda algo", "Mirar si queda", vaAAlmacen("hay"))] : []),
     ...(al.bajo && al.bajo.length ? [fila("ambar", `${plural(al.bajo.length, "ingrediente", "ingredientes")} bajo mínimos`, al.bajo.slice(0, 4).map((i) => i.nombre).join(", ") + (al.bajo.length > 4 ? ` y ${al.bajo.length - 4} más` : ""), "Ver qué pedir", vaAAlmacen("pedidos"))] : []),
     ...(al.sin_ventas ? [fila("ambar", `${plural(al.sin_ventas, "día", "días")} sin traer las ventas del TPV`, "Sin ellas, el almacén dice que hay más de lo que hay", "Traerlas", vaAAlmacen("ventas"))] : []),
     ...(al.preparados ? [fila("ambar", `${plural(al.preparados, "pedido", "pedidos")} sin mandar`, "Está escrito, pero nadie ha dicho que lo haya mandado", "Abrirlo", vaAAlmacen("pedidos"))] : []),

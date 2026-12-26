@@ -157,7 +157,7 @@ def _hojas(conn: sqlite3.Connection, ficha_etiquetas: dict[str, str], con_animal
              " an.nombre AS animal FROM cita ci JOIN cliente c ON c.id = ci.cliente_id"
              " JOIN servicio s ON s.id = ci.servicio_id JOIN persona p ON p.id = ci.persona_id"
              " LEFT JOIN sala sa ON sa.id = ci.sala_id LEFT JOIN animal an ON an.id = ci.animal_id"
-             " ORDER BY ci.inicio")))
+             " ORDER BY ci.inicio, ci.id")))
     hojas["ventas.csv"] = _csv(
         ["Ticket", "Fecha", "Cliente", "Tipo", "Concepto", "Cantidad", "Precio", "Total", "Profesional", "Anulado"],
         ([v["numero"], _fecha(v["fecha"]), f"{v['cn'] or ''} {v['ca'] or ''}".strip(), v["tipo"], v["descripcion"],

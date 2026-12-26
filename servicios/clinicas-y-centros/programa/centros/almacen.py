@@ -27,6 +27,7 @@ CONSERVACION = {"ambiente": "En la despensa", "frio": "En frío, con el límite 
 MOTIVOS = {"caducado": "Caducado", "estropeado": "Se ha estropeado", "caido": "Se cayó o se rompió",
            "cocina": "Error de cocina", "devuelto": "Devuelto de sala", "otro": "Otra cosa"}
 AVISO_DIAS = 3  # las partidas que caducan en estos días salen en «Hoy»
+ANTIGUA_DIAS = 7  # caducadas hace más: casi siempre se gastaron y nadie lo dijo. Van aparte para no tapar lo de hoy
 _TOPE = 100_000_000
 
 
@@ -490,14 +491,29 @@ def recepciones(conn: sqlite3.Connection, desde: str | None = None, hasta: str |
 # ---------- fechas ----------
 
 def partidas(conn: sqlite3.Connection, ahora: str, dias: int = AVISO_DIAS) -> list[dict]:
-    """Lo recibido que caduca pronto o ya ha caducado y que nadie ha dado por gastado ni por tirado."""
+    """Lo recibido que caduca pronto o ya ha caducado y que nadie ha dado por gastado ni por tirado. Lo que caducó hace
+    más de una semana (`antigua`), al final: si no, a los pocos meses lo de mañana quedaba debajo de cientos."""
     hoy = date.fromisoformat(ahora[:10])
-    return [{**dict(f), "dias": (date.fromisoformat(f["fecha_limite"]) - hoy).days} for f in conn.execute(
+    lista = [{**dict(f), "dias": (date.fromisoformat(f["fecha_limite"]) - hoy).days} for f in conn.execute(
         "SELECT l.id, l.ingrediente_id, l.cantidad_d, l.lote, l.fecha_limite, l.fecha_tipo, i.nombre, i.unidad,"
         " r.proveedor, r.momento FROM mercancia_linea l JOIN mercancia r ON r.id = l.mercancia_id JOIN ingrediente i"
         " ON i.id = l.ingrediente_id LEFT JOIN lote_cerrado c ON c.linea_id = l.id WHERE l.aceptado = 1 AND c.linea_id"
         " IS NULL AND l.fecha_limite <= ? ORDER BY l.fecha_limite, i.nombre",
         ((hoy + timedelta(days=dias)).isoformat(),))]
+    return sorted(({**p, "antigua": p["dias"] < -ANTIGUA_DIAS} for p in lista), key=lambda p: p["antigua"])
+
+
+def cerrar_antiguas(conn: sqlite3.Connection, persona_id: int, ahora: str, ids: list[int]) -> int:
+    """Dirección o recepción dicen de una vez que de las antiguas ya no queda nada. Solo las que han visto (`ids`), y
+    solo si siguen siendo antiguas y abiertas: ninguna de estos días se cierra así."""
+    abiertas = {p["id"] for p in partidas(conn, ahora) if p["antigua"]}
+    if not ids or not set(ids) <= abiertas:
+        raise Conflicto("Alguien ha cambiado esas partidas mientras las mirabas. No se ha apuntado nada: vuelve a"
+                        " mirarlas.")
+    with transaccion(conn):
+        for i in sorted(set(ids)):
+            cerrar_partida(conn, persona_id, ahora, i)
+    return len(set(ids))
 
 
 def cerrar_partida(conn: sqlite3.Connection, persona_id: int, ahora: str, linea_id: int,

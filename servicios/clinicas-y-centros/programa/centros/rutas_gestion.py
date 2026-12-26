@@ -12,7 +12,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.responses import Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from . import (
     clientes,
@@ -26,10 +26,7 @@ from . import (
 )
 from .db import transaccion
 from .errores import NoEncontrado
-
-
-class _Entrada(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+from .limpio import Entrada as _Entrada
 
 
 class FacturaNueva(_Entrada):

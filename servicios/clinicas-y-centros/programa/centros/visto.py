@@ -12,6 +12,7 @@ import hashlib
 import json
 import sqlite3
 
+from . import limpio
 from .errores import Cambiado
 
 
@@ -33,7 +34,7 @@ def campos(vistos: dict | None, ahora: sqlite3.Row | dict, cambios: dict, que: s
            antes_de: str = "cambiarlo") -> None:
     """Para lo que se guarda campo a campo: `vistos` trae lo que había en la pantalla en cada campo que se cambia. Que
     otra persona haya cambiado otro distinto no estorba."""
-    if any(k in cambios and v != ahora[k] for k, v in (vistos or {}).items()):
+    if any(k in cambios and v != limpio.todo(ahora[k]) for k, v in (vistos or {}).items()):
         comprobar("", "otra", que, antes_de)
 
 

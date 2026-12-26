@@ -5,8 +5,8 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 
 ## Resumen
 
-- 7347 nodos: seccion 6403, documento 526, fuente 162, decision 66, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11822 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 450 AMBIGUAS (para revisar).
+- 7348 nodos: seccion 6404, documento 526, fuente 162, decision 66, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 11825 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 39 % INFERIDAS (temas compartidos, con puntuación) y 450 AMBIGUAS (para revisar).
 - 13 comunidades de temas.
 
 ## Nodos centrales
@@ -72,7 +72,7 @@ Cohesión 0.06 · 94 nodos: Registro de decisiones; D-026 · Cada agente sirve a
 
 ### 3 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
-Cohesión 0.07 · 91 nodos: Legal y privacidad; Arquitecto de procesos; Jefe comercial; Director financiero; IA y evaluación; Seguridad; Arquitecto técnico; Plan y seguimiento (y 83 más)
+Cohesión 0.07 · 92 nodos: Legal y privacidad; Arquitecto de procesos; Jefe comercial; Director financiero; IA y evaluación; Seguridad; Arquitecto técnico; Plan y seguimiento (y 84 más)
 
 ### 4 · knowledge/agentes · Legal y privacidad y Experto en asesorías, gestorías y despachos
 
@@ -84,7 +84,7 @@ Cohesión 0.11 · 76 nodos: Esclusa · empresa-IA; Plan maestro: la empresa comp
 
 ### 6 · claude/habilidades · CEO digital y Habilidades de los agentes
 
-Cohesión 0.07 · 70 nodos: CEO digital; Habilidades de los agentes; Jefe comercial; Éxito de cliente; CEO digital; Plan y seguimiento; Director comercial; Responsable de decisiones y seguimiento (y 62 más)
+Cohesión 0.07 · 69 nodos: CEO digital; Habilidades de los agentes; Jefe comercial; Éxito de cliente; CEO digital; Plan y seguimiento; Director comercial; Responsable de decisiones y seguimiento (y 61 más)
 
 ### 7 · knowledge/sectores · Registro de fuentes y Coordinación sectorial y seguros
 

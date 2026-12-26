@@ -10,8 +10,10 @@ import hashlib
 import json
 import re
 import sqlite3
+import unicodedata
 from datetime import date, datetime
 
+from . import limpio
 from .errores import Cambiado, DatoNoValido, NoEncontrado
 
 MAX_TEXTO = 2000
@@ -167,9 +169,7 @@ def actualizar_cliente(
 
 def _plano(texto: str) -> str:
     """Minúsculas, sin tildes ni espacios de más: «  ÁLVARO » y «alvaro» se encuentran igual."""
-    import unicodedata
-
-    t = "".join(c for c in unicodedata.normalize("NFKD", texto) if not unicodedata.combining(c)).lower()
+    t = "".join(c for c in unicodedata.normalize("NFKD", limpio.texto(texto)) if not unicodedata.combining(c)).lower()
     return " ".join(t.split())
 
 
@@ -208,8 +208,6 @@ def _sin_nada(valor) -> bool:
     no mirar las de verdad)."""
     if not isinstance(valor, str):
         return False
-    import unicodedata
-
     t = unicodedata.normalize("NFKD", valor).encode("ascii", "ignore").decode().strip().strip(".").lower()
     return " ".join(t.split()) in _NADA
 

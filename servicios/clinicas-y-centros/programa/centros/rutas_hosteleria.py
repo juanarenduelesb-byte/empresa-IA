@@ -19,10 +19,11 @@ import sqlite3
 from collections.abc import Callable
 
 from fastapi import FastAPI, Request, Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from . import almacen, carta, cocina, copias, sala, turnos, ventas_tpv
 from .errores import DatoNoValido
+from .limpio import Entrada as _Entrada
 
 GESTION = ("admin", "recepcion")
 # Lo que usa este perfil. Lo demás (clientes, citas, caja, facturas…) no existe aquí, aunque la ruta sea nueva.
@@ -48,10 +49,6 @@ def hoy(conn: sqlite3.Connection, ahora: str, rol: str, persona_id: int) -> dict
 
 
 _HUELLA = Field(default=None, max_length=64)  # lo que enseñaba la pantalla al abrirlo (`visto.py`)
-
-
-class _Entrada(BaseModel):
-    model_config = ConfigDict(extra="forbid")
 
 
 class IngredienteNuevo(_Entrada):
@@ -404,7 +401,7 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direcci
     @app.get("/api/carta/consulta")
     def consultar_mesa(s: Ses, conn: Conn, alergias: str):
         modulo("carta")
-        return carta.consulta(conn, [int(x) if x.isdigit() else 0 for x in alergias.split(",")][:14])
+        return carta.consulta(conn, [int(x) if x.isdecimal() else 0 for x in alergias.split(",")][:14])
 
     @app.get("/api/carta/ingredientes")
     def ver_ingredientes(s: Ses, conn: Conn):

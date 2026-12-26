@@ -40,7 +40,7 @@ import zipfile
 from datetime import date, datetime, timedelta
 from xml.etree import ElementTree as ET
 
-from . import agenda, gestion, stock
+from . import agenda, gestion, limpio, stock
 from .clientes import crear_cliente, validar_ficha
 from .db import transaccion
 from .errores import DatoNoValido, ErrorCentro, NoEncontrado
@@ -294,14 +294,25 @@ def _numero_excel(v: str, es_fecha: bool) -> str:
     return f"{texto}0" if re.fullmatch(r"-?\d+\.\d{3}", texto) else texto
 
 
-def _csv(datos: bytes) -> list[list[str]]:
+def _descifra(datos: bytes) -> str:
+    """El texto del archivo, lo guarde quien lo guarde. Leído con las letras de otro, «María» entra como «Mar’a»."""
+    if datos.startswith((b"\xff\xfe", b"\xfe\xff")):  # «Texto Unicode» de Excel
+        return datos.decode("utf-16", errors="replace")
+    try:
+        return datos.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        pass
     if datos.startswith(b"\xef\xbb\xbf"):
-        texto = datos[3:].decode("utf-8", errors="replace")
-    else:
-        try:
-            texto = datos.decode("utf-8")
-        except UnicodeDecodeError:
-            texto = datos.decode("cp1252", errors="replace")  # Excel en Windows guarda el CSV así
+        return datos[3:].decode("utf-8", errors="replace")
+    # Excel guarda el CSV con las letras de Windows, o con las de Mac si es un Mac. En un archivo de Mac las vocales con
+    # tilde son signos que en Windows nadie pone dentro de una palabra («Mar‡», «TelŽfono», «Direcci—n»).
+    de_mac = re.search(rb"(?i)[a-z][\x87\x8e\x9c][a-z\s;,]|ci\x97n", datos)
+    de_windows = re.search(rb"[\xe1\xe9\xed\xf3\xfa\xf1\xd1\xc1\xc9\xcd\xd3\xda\xfc]", datos)
+    return datos.decode("mac_roman" if de_mac and not de_windows else "cp1252", errors="replace")
+
+
+def _csv(datos: bytes) -> list[list[str]]:
+    texto = _descifra(datos)
     try:
         dialecto = csv.Sniffer().sniff(texto[:8000], delimiters=";,\t|")
     except csv.Error:
@@ -347,7 +358,7 @@ def leer(contenido_base64: str, nombre: str, hoja: str | None = None) -> dict:
         hojas, elegida, filas = [], None, _csv(datos)
     else:
         raise DatoNoValido("Solo se leen archivos CSV o Excel (.xlsx).")
-    filas = [[_sin_escape(str(c).strip()) for c in f] for f in filas if any(str(c).strip() for c in f)]
+    filas = [[_sin_escape(limpio.texto(str(c)).strip()) for c in f] for f in filas if any(str(c).strip() for c in f)]
     if not filas:
         raise DatoNoValido("El archivo no tiene datos.")
     return {"hojas": hojas, "hoja": elegida, "filas": filas}

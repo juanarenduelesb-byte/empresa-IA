@@ -24,7 +24,7 @@ from fastapi import Depends, FastAPI, Header, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from . import (
     agenda,
@@ -110,6 +110,7 @@ from . import (
 from . import gestion as gestion_mod
 from . import sala as sala_mesas
 from .errores import CajaCerrada, Cambiado, Conflicto, DatoNoValido, ErrorCentro, NoEncontrado, Solape
+from .limpio import Entrada as _Entrada
 from .seguridad import comprobar_pin
 
 CARPETA_WEB = Path(__file__).parent / "web"
@@ -184,10 +185,6 @@ class Estado:
 
 
 # --- Modelos de entrada -------------------------------------------------------------------------------------
-
-
-class _Entrada(BaseModel):
-    model_config = ConfigDict(extra="forbid")
 
 
 class EsperaNueva(_Entrada):
@@ -1888,8 +1885,9 @@ def explica_validacion(errores: list[dict]) -> str:
     partes: list[str] = []
     for e in errores:
         loc = [str(x) for x in e.get("loc", ()) if x not in ("body", "query", "path")]
-        campo = ".".join(loc) or "los datos"
-        texto = f"{campo} {_MOTIVOS_VALIDACION.get(e.get('type', ''), 'no es válido')}"
+        campo = ".".join(loc)
+        texto = (f"{campo} {_MOTIVOS_VALIDACION.get(e.get('type', ''), 'no es válido')}" if loc
+                 else "lo que ha llegado no se entiende")
         if texto not in partes:
             partes.append(texto)
     return "Revisa los datos: " + "; ".join(partes[:6]) + "."
@@ -5111,7 +5109,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         elif responsable == "sin":
             quien = "sin"
         elif responsable:
-            if not responsable.isdigit():
+            if not responsable.isdecimal():
                 raise DatoNoValido("Elige a quién filtrar: una persona, «sin nadie» o todos.")
             quien = int(responsable)
         return tablero_taller.tablero(conn, datetime.fromisoformat(_ahora()), quien, texto, retraso, dias,

@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
+from .limpio import Entrada
 from .seguridad import hash_pin
 
 CARPETA_PERFILES = Path(__file__).parent / "perfiles"
@@ -265,7 +266,7 @@ def cargar(sector: str) -> Perfil:
     return perfil
 
 
-class PersonaAlta(_Estricto):
+class PersonaAlta(Entrada):
     nombre: str = Field(min_length=1)
     rol: Literal["admin", "profesional", "recepcion"]
     pin: str
@@ -274,7 +275,7 @@ class PersonaAlta(_Estricto):
     comision_productos_bp: int = Field(default=0, ge=0, le=10000)
 
 
-class Tramo(_Estricto):
+class Tramo(Entrada):
     dia_semana: int = Field(ge=0, le=6)
     abre: str = Field(pattern=_HORA)
     cierra: str = Field(pattern=_HORA)

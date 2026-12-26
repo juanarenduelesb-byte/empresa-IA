@@ -13,22 +13,19 @@ from typing import Any
 
 from fastapi import FastAPI
 from fastapi.responses import PlainTextResponse, Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from . import clientes, coches, lotes_coches, mesa_coches, venta_coches, visto
 from . import coches_cuentas as cuentas
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
+from .limpio import Entrada as _Entrada
 
 _CENT = 10_000_000_000
 TABLAS = {"estados": coches.ESTADOS, "combustibles": coches.COMBUSTIBLES, "cambios": coches.CAMBIOS,
           "canales": coches.CANALES, "tributaciones": cuentas.TRIBUTACION, "tipos_gasto": coches.GASTOS,
           "tipos_documento": coches.DOCUMENTOS, "estados_lote": mesa_coches.ESTADOS,
           "formas_coche": venta_coches.FORMAS, "regimenes": cuentas.REGIMENES}
-
-
-class _Entrada(BaseModel):
-    model_config = ConfigDict(extra="forbid")
 
 
 class CocheDatos(_Entrada):

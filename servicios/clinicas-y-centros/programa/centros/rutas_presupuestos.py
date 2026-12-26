@@ -11,11 +11,12 @@ from datetime import date, datetime
 
 from fastapi import FastAPI
 from fastapi.responses import Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 from . import clientes, presupuestos, presupuestos_firma, presupuestos_ia, presupuestos_seguimiento
 from .db import transaccion
 from .errores import DatoNoValido
+from .limpio import Entrada as _Entrada
 
 # El perfil no factura ni cobra (por eso queda fuera de VERI*FACTU): estas rutas no existen para él.
 SIN_FACTURAR = ("/api/caja", "/api/cobros", "/api/tickets", "/api/facturas", "/api/facturacion", "/api/impuestos",
@@ -43,10 +44,6 @@ def motivo_prohibido(ruta: str, rol: str, metodo: str, factura: bool = False) ->
     if rol not in ("admin", "recepcion") and metodo != "GET" and ruta != "/api/sesion":
         return "La agenda la llevan el titular y administración: tú ves la tuya."
     return None
-
-
-class _Entrada(BaseModel):
-    model_config = ConfigDict(extra="forbid")
 
 
 class PresDatos(_Entrada):

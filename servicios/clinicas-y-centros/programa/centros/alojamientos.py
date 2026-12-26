@@ -38,7 +38,7 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from . import cifrado, visto
 from .errores import DatoNoValido, NoEncontrado
@@ -541,7 +541,7 @@ def calendario(conn: sqlite3.Connection, desde: date, dias: int) -> dict:
     incluir ese último día), para pintar el calendario por unidad."""
     if not 1 <= dias <= 62:
         raise DatoNoValido("El calendario enseña de 1 a 62 días.")
-    hasta = date.fromordinal(desde.toordinal() + dias)
+    hasta = desde + timedelta(days=dias)
     reservas = [_presenta_reserva(conn, f) for f in conn.execute(
         "SELECT * FROM reserva WHERE estado = 'confirmada' AND llegada < ? AND salida > ? ORDER BY llegada",
         (hasta.isoformat(), desde.isoformat()))]

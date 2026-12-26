@@ -577,7 +577,7 @@ def cuando(t: str, hoy: date) -> Cuando:
                 r"\b(?:en|dentro de) (\d{1,2}|" + "|".join(NUMEROS) + r"|un|unos?) (dias?|semanas?|mes(?:es)?)\b", resto
             )
             if m:
-                n = NUMEROS.get(m[1]) or (int(m[1]) if m[1].isdigit() else 1)
+                n = NUMEROS.get(m[1]) or (int(m[1]) if m[1].isdecimal() else 1)
                 dia = hoy + timedelta(
                     days=n * (1 if m[2].startswith("dia") else 7 if m[2].startswith("semana") else 30)
                 )

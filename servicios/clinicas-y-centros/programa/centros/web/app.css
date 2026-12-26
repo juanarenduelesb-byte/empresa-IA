@@ -53,7 +53,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; word-spacing: .06em; min-height: 100vh; display: flex; flex-direction: column; background: var(--fondo); }
+body { margin: 0; overflow-wrap: break-word; word-spacing: .06em; min-height: 100vh; display: flex; flex-direction: column; background: var(--fondo); }
 main { flex: 1; min-width: 0; padding: 28px 32px; max-width: 1480px; width: 100%; margin: 0 auto; }
 h1, h2, h3 { margin: 0 0 12px; font-weight: 600; letter-spacing: -.02em; }
 h1 { font-size: 1.9rem; letter-spacing: -.035em; line-height: 1.1; } h2 { font-size: 1.2rem; } h3 { font-size: 1rem; }
@@ -438,7 +438,7 @@ dialog[open] { animation: aparecer .16s ease-out; }
 .pequeno { font-size: .82rem; }
 button.pequeno { min-height: 32px; padding: 4px 12px; font-size: .84rem; }
 button.grande { width: 100%; min-height: 52px; font-size: 1.05rem; border-radius: 99px; margin-top: 8px; }
-button.enlace { background: none; border: 0; color: var(--acento); padding: 0; min-height: 0; font-weight: 500; }
+button.enlace { background: none; border: 0; color: var(--acento); padding: 0; min-height: 0; font-weight: 500; text-align: inherit; }
 button.enlace:hover { background: none; text-decoration: underline; }
 button.icono { min-height: 32px; width: 32px; padding: 0; background: var(--papel); color: var(--suave); border-color: var(--linea); border-radius: 8px; font-size: 1.05rem; line-height: 1; }
 button.icono:hover { background: var(--fondo); color: var(--tinta); border-color: var(--tenue); }
@@ -1164,7 +1164,7 @@ button.pequeno-boton { min-height: 32px; padding: 4px 12px; font-size: .84rem; }
 .grafica-columnas .col.hoy .barra-col { opacity: 1; background: var(--acento-tinta); }
 .grafica-columnas .eje-x { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); font-size: .72rem; color: var(--tenue); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .columnas-informe { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; margin-top: 20px; }
-.columnas-informe > .tarjeta, .pila > .tarjeta { margin: 0; }
+.columnas-informe > .tarjeta, .pila > .tarjeta { margin: 0; min-width: 0; }
 .pila { display: flex; flex-direction: column; gap: 20px; }
 .lista-barras { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
 .fila-barra { display: grid; grid-template-columns: minmax(120px, 34%) minmax(0, 1fr) auto; gap: 14px; align-items: center; }
@@ -2005,6 +2005,7 @@ dl.totales-pres { grid-template-columns: minmax(0, 1fr) auto; justify-content: s
 @media screen and (max-width: 560px) {
   .tabla-caja :is(th, td):is(:nth-child(2), :nth-child(4)), .tabla-facturas-caja :is(th, td):nth-child(3), .tabla-recibos :is(th, td):is(:nth-child(2), :nth-child(3)) { display: none; }
   :is(.tabla-caja, .tabla-facturas-caja, .tabla-recibos) :is(th, td) { padding-left: 4px; padding-right: 4px; }
+  .tabla-recibos .pastilla { white-space: normal; text-align: left; }
   .tabla-facturas-caja .codigo { display: inline-block; max-width: 68px; font-size: .72rem; white-space: normal; overflow-wrap: anywhere; }
   .lineas-comision .nowrap { white-space: normal; overflow-wrap: anywhere; } .documento-factura .lineas-comision td:first-child { min-width: 0; } .documento-factura .lineas-comision :is(th, td) { padding-left: 3px; padding-right: 3px; font-size: .78rem; }
 }

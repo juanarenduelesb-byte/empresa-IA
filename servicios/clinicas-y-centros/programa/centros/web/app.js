@@ -1879,8 +1879,18 @@ async function vistaFacturas() {
       h("td", { class: "num importe" }, euros(f.total_cent)),
       h("td", { class: "tenue pequeno" }, f.rectificada_por ? `Rectificada por ${f.rectificada_por}` : f.rectifica ? `Rectifica ${f.rectifica}` : "")))))
     : h("div", { class: "vacio-grande" }, h("strong", {}, "No hay facturas en estas fechas"), h("span", { class: "tenue" }, "Al cobrar, elige «Factura» o «Factura con datos». También puedes facturar un ticket desde «Tickets y cierre»."));
-  return h("div", {}, filtros, cifras,
+  return h("div", {}, filtros, cifras, avisoSinFactura(r.sin_factura),
     h("div", { class: "caja-dia" }, h("section", { class: "tarjeta" }, h("div", { class: "tabla-desliza" }, tabla)), panelFacturacion(conf, recarga)));
+}
+
+// Lo cobrado que no está en el libro de esas fechas (repaso del 26/12): sin esto, el libro y «Impuestos» daban ventas distintas y nadie lo decía.
+function avisoSinFactura(s, enImpuestos = false) {
+  if (!s || (!s.tickets && !s.despues)) return null;
+  const libro = enImpuestos ? "Este resumen los cuenta, pero no están en el libro de facturas que descargas en Caja" : "No están en esta lista ni en el libro, y el resumen de Impuestos sí los cuenta";
+  return h("div", { class: "aviso-orientativo aviso-sin-factura" },
+    s.tickets ? h("p", {}, h("strong", {}, `${plural(s.tickets, "cobro", "cobros")} de estas fechas solo con ticket: ${euros(s.total_cent)}. `), `${libro}. Pregunta a tu gestoría si les hace falta factura.`) : null,
+    s.despues ? h("p", {}, `${plural(s.despues, "cobro", "cobros")} de estas fechas, ${euros(s.despues_cent)}, con factura de después: están en el libro de esa otra fecha.`) : null,
+    s.tickets ? h("button", { type: "button", class: "secundario no-imprimir", onclick: () => { estado.diaCaja = s.ultimo; estado.pestanaCaja = "tickets"; muestra("caja"); } }, `Ver los del ${fecha(s.ultimo)}`) : null);
 }
 
 function panelFacturacion(conf, recarga) {
@@ -8113,6 +8123,7 @@ async function vistaImpuestos() {
   return h("div", { class: "informe" }, filtros,
     h("p", { class: "solo-imprimir" }, `${estado.cat.centro.nombre} · Resumen del ${tr.t}.º trimestre de ${tr.anio}`),
     h("div", { class: "aviso-orientativo" }, h("strong", {}, r.nota.split(":")[0] + ":"), r.nota.slice(r.nota.indexOf(":") + 1)),
+    avisoSinFactura(r.sin_factura, true),
     h("div", { class: "columnas-informe" }, iva, cuentas), cats);
 }
 

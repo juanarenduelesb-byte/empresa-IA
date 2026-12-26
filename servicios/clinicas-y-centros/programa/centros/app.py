@@ -2900,7 +2900,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             " FROM factura f LEFT JOIN cliente c ON c.id = f.cliente_id"
             " WHERE f.fecha BETWEEN ? AND ? ORDER BY f.fecha DESC, f.id DESC", (d, h)))
         totales = {k: sum(x[k] for x in lista) for k in ("base_cent", "cuota_cent", "exento_cent", "total_cent")}
-        return {"desde": d, "hasta": h, "facturas": lista, "totales": {**totales, "numero": len(lista)}}
+        return {"desde": d, "hasta": h, "facturas": lista, "totales": {**totales, "numero": len(lista)},
+                "sin_factura": facturacion.sin_factura(conn, d, h)}
 
     @app.post("/api/facturas", status_code=201)
     def emitir_factura(datos: FacturaNueva, s: Ses, conn: Conn):

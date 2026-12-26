@@ -1186,6 +1186,8 @@ button.pequeno-boton { min-height: 32px; padding: 4px 12px; font-size: .84rem; }
 .cifras-dobles .tenue { font-size: .84rem; }
 .solo-imprimir { display: none; }
 .aviso-orientativo { background: var(--aviso-claro); color: var(--aviso); border-radius: var(--radio-m); padding: 12px 16px; margin: 0 0 4px; font-size: .92rem; line-height: 1.5; }
+.aviso-sin-factura { margin: 14px 0; }
+.aviso-sin-factura p { margin: 0 0 8px; }
 .aviso-impuestos { margin: 0 0 12px; padding: 10px 14px; border-radius: var(--radio-m); background: var(--acento-claro); color: var(--acento-tinta); font-size: .9rem; }
 .aviso-impuestos.ambar { background: var(--aviso-claro); color: var(--aviso); }
 .cuenta-impuestos .total dt, .cuenta-impuestos .total dd { font-weight: 600; font-size: 1.05rem; }

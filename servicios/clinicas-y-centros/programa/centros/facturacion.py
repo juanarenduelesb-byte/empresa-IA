@@ -120,6 +120,26 @@ def factura_vigente(conn: sqlite3.Connection, ticket_id: int) -> sqlite3.Row | N
     ).fetchone()
 
 
+def sin_factura(conn: sqlite3.Connection, desde: str, hasta: str) -> dict:
+    """Repaso del 26/12/2026: los tickets cobrados entre dos fechas (incluidas) que no salen en el libro de esas fechas
+    porque solo tienen ticket, o porque su factura se hizo después (`despues`). Impuestos sí los cuenta: sin decirlo,
+    la gestoría recibía dos cifras de ventas distintas. `ultimo` es el último día con alguno sin factura."""
+    s = {"tickets": 0, "total_cent": 0, "despues": 0, "despues_cent": 0, "ultimo": None}
+    for t in conn.execute(
+            "SELECT substr(t.fecha, 1, 10) AS dia, t.total_cent, (SELECT MAX(f.fecha) FROM factura f WHERE"
+            " f.ticket_id = t.id AND f.tipo <> 'rectificativa' AND NOT EXISTS (SELECT 1 FROM factura r WHERE"
+            " r.rectifica_id = f.id)) AS facturado FROM ticket t WHERE t.anulado = 0 AND t.total_cent > 0"
+            " AND substr(t.fecha, 1, 10) BETWEEN ? AND ? ORDER BY t.fecha", (desde, hasta)):
+        if t["facturado"] is None:
+            s["tickets"] += 1
+            s["total_cent"] += t["total_cent"]
+            s["ultimo"] = t["dia"]
+        elif t["facturado"][:10] > hasta:
+            s["despues"] += 1
+            s["despues_cent"] += t["total_cent"]
+    return s
+
+
 def _insertar(conn, cabecera: dict, lineas: list[tuple]) -> int:
     tipo_bp = conn.execute("SELECT tipo_iva_bp FROM facturacion_config").fetchone()["tipo_iva_bp"]
     sujeto = sum(ln[3] for ln in lineas if not ln[4])

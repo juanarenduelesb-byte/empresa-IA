@@ -460,6 +460,17 @@ def para_la_gestoria(conn: sqlite3.Connection, carpeta: Path | None, desde: str,
                           " aquí: mira si iban en el envío anterior. "
                           + "; ".join(f"{g['recepcion']}, {g['proveedor_nombre']}, del {_dia(g['fecha'])}"
                                       for g in tarde) + ".")
+        # Al revés: el trabajo se acabó en este periodo y la factura se hizo ya en el siguiente (a una empresa se puede,
+        # `gestion_factura.aviso_plazo`). Tampoco va aquí, y en qué trimestre cuenta su IVA lo dice la gestoría.
+        despues = conn.execute(
+            "SELECT f.codigo, f.fecha, g.fecha_operacion FROM gestion_factura g JOIN factura f ON f.id = g.factura_id"
+            " WHERE f.fecha > ? AND g.fecha_operacion BETWEEN ? AND ? AND f.rectifica_id IS NULL AND NOT EXISTS"
+            " (SELECT 1 FROM factura r WHERE r.rectifica_id = f.id) ORDER BY f.id", (h, d, h)).fetchall()
+        if con_ingresos and despues:
+            avisos.append("Facturas tuyas hechas después de este periodo, de trabajos o cobros de dentro de él. No van"
+                          " aquí: pregunta a tu gestoría en qué trimestre cuentan. "
+                          + "; ".join(f"{f['codigo']}, del {_dia(f['fecha'])} (trabajo o cobro del"
+                                      f" {_dia(f['fecha_operacion'])})" for f in despues) + ".")
         por_revisar = conn.execute("SELECT COUNT(*) FROM factura_recibida WHERE estado = 'pendiente'").fetchone()[0]
         if por_revisar:
             avisos.append(f"Facturas de proveedores que siguen por revisar en la bandeja: {por_revisar}.")

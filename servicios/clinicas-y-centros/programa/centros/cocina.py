@@ -41,6 +41,13 @@ def _momento(ahora: str) -> datetime:
     return datetime.fromisoformat(ahora)
 
 
+def _pasado(desde: str, hasta: str) -> timedelta:
+    """Tiempo de verdad entre dos horas del local. La noche en que se atrasa el reloj, de 2:00 a 2:59 pasa dos veces y
+    lo apuntado no dice en cuál fue: se cuenta lo más largo, porque de esto depende si la comida se puede servir."""
+    a, b = _momento(desde).replace(fold=0), _momento(hasta).replace(fold=1)
+    return timedelta(seconds=b.timestamp() - a.timestamp())
+
+
 def _limite(min_d: int | None, max_d: int | None) -> str:
     def g(v: int) -> str:
         return (f"{v / 10:.1f}".rstrip("0").rstrip(".") or "0").replace(".", ",").replace("-", "−")
@@ -288,7 +295,7 @@ def leer_proceso(conn: sqlite3.Connection, persona_id: int, ahora: str, proceso_
     f = _proceso_abierto(conn, proceso_id)
     if not -1000 <= valor_d <= 3000:
         raise DatoNoValido("Esa temperatura no puede ser: revisa el número.")
-    pasado = _momento(ahora) - _momento(f["inicio"])
+    pasado = _pasado(f["inicio"], ahora)
     if f["tipo"] == "enfriar":  # «de 60 °C a 10 °C en menos de dos horas»
         llega, a_tiempo = valor_d <= 100, pasado < timedelta(minutes=ENFRIAR_MIN)
     else:  # «74 °C durante al menos quince segundos … en el término de una hora»
@@ -317,11 +324,12 @@ def _procesos(conn: sqlite3.Connection, donde: str, args: tuple, ahora: str) -> 
                           " FROM cocina_proceso c JOIN persona p ON p.id = c.persona_id LEFT JOIN cocina_proceso_fin f"
                           " ON f.proceso_id = c.id LEFT JOIN persona fp ON fp.id = f.persona_id"
                           f" WHERE {donde} ORDER BY c.inicio DESC, c.id DESC", args):
-        limite = _momento(f["inicio"]) + timedelta(minutes=ENFRIAR_MIN if f["tipo"] == "enfriar" else RECALENTAR_MIN)
+        minutos = ENFRIAR_MIN if f["tipo"] == "enfriar" else RECALENTAR_MIN
+        limite = datetime.fromtimestamp(_momento(f["inicio"]).timestamp() + minutos * 60)
         ls = [dict(x) for x in conn.execute(
             "SELECT l.valor_d, l.quince, l.momento, p.nombre AS persona FROM cocina_proceso_lectura l JOIN persona p"
             " ON p.id = l.persona_id WHERE proceso_id = ? ORDER BY l.id", (f["id"],))]
-        quedan = int((limite - _momento(ahora)).total_seconds() // 60)
+        quedan = int((timedelta(minutes=minutos) - _pasado(f["inicio"], ahora)).total_seconds() // 60)
         salida.append({**dict(f), "tope": limite.isoformat(timespec="seconds"), "quedan_min": quedan, "lecturas": ls,
                        "fuera_de_tiempo": f["resultado"] is None and quedan <= 0})
     return salida

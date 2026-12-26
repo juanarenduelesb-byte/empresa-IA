@@ -67,6 +67,12 @@ def _tramo(t: dict) -> tuple[datetime, datetime]:
     return base + timedelta(minutes=a), base + timedelta(minutes=b if b > a else b + 1440)
 
 
+def _dura(a: datetime, b: datetime) -> int:
+    """Minutos de verdad entre dos horas del local, también la noche en que cambia la hora: el descanso y la jornada que
+    mira el cuadrante se cuentan como el registro (`_entre`), no como los marca el reloj."""
+    return int(b.timestamp() - a.timestamp()) // 60
+
+
 def horas(minutos: int) -> str:
     h, m = divmod(abs(minutos), 60)
     return f"{'−' if minutos < 0 else ''}{h} h" + (f" {m} min" if m else "")
@@ -234,7 +240,7 @@ def revisar(turnos: list[dict], gente: dict[int, dict], aj: dict, desde: date, h
         for fecha in sorted(dias):
             ts = sorted(dias[fecha], key=lambda t: t["inicio"])
             nombre, tramos = ts[0]["persona"].split()[0], [_tramo(t) for t in ts]
-            total = sum(int((b - a).total_seconds()) // 60 for a, b in tramos)
+            total = sum(_dura(a, b) for a, b in tramos)
             tope = min(MENOR_DIA, aj["max_dia_min"]) if menor else aj["max_dia_min"]
             dia = f"{_dia(fecha):%d/%m}"
             if total > tope:
@@ -243,7 +249,7 @@ def revisar(turnos: list[dict], gente: dict[int, dict], aj: dict, desde: date, h
                 avisa("dia", ts[0], f"{nombre}, el {dia}: {horas(total)} en un día. El máximo es de {horas(tope)}"
                                     f" ({norma}).")
             if antes is not None:
-                libre = int((tramos[0][0] - antes).total_seconds()) // 60
+                libre = _dura(antes, tramos[0][0])
                 if libre < aj["descanso_min"]:
                     avisa("descanso", ts[0], f"{nombre} sale el {antes:%d/%m} a las {antes:%H:%M}"
                                              f" y entra el {dia} a las {ts[0]['inicio']}: descansa {horas(libre)}."
@@ -254,7 +260,7 @@ def revisar(turnos: list[dict], gente: dict[int, dict], aj: dict, desde: date, h
                 if a > hasta_aqui:
                     corte = a
                 hasta_aqui = b
-                seguido = int((b - corte).total_seconds()) // 60
+                seguido = _dura(corte, b)
                 limite, pausa = (SEGUIDO_MENOR, 30) if menor else (SEGUIDO, 15)
                 if seguido > limite:
                     avisa("pausa", ts[0], f"{nombre}, el {dia}: {horas(seguido)} seguidas. Le toca una pausa de"
@@ -294,8 +300,7 @@ def cuadrante(conn: sqlite3.Connection, semana: str, borrador: bool) -> dict:
     avisos = [a for a in revisar(todos, {p["id"]: p for p in gente}, ajustes(conn), ini, ini + timedelta(days=7))
               if a["fecha"] <= dias[6] or a["clase"] == "descanso"]
     for p in gente:
-        p["minutos"] = sum(int((b - a).total_seconds()) // 60 for a, b in map(_tramo, (t for t in suyos if
-                                                                                        t["persona_id"] == p["id"])))
+        p["minutos"] = sum(_dura(*_tramo(t)) for t in suyos if t["persona_id"] == p["id"])
     return r | {"turnos": suyos, "avisos": avisos, "equipo": gente, "puestos": puestos(conn), "ajustes": ajustes(conn),
                 "huella": visto.huella(_contenido(suyos)),
                 "cambiado": pub is not None and pub["turnos"] != _contenido(suyos), "sin_turnos": len(gente) - len(con)}
@@ -617,10 +622,10 @@ def previsto_y_hecho(conn: sqlite3.Connection, semana: str, ahora: str) -> dict:
         filas, prev_ya = [], 0
         for d in dias:
             ts, js = plan.get((p["id"], d), []), [j for x, j in js_todas if x == d]
-            prev = sum(int((b - a).total_seconds()) // 60 for a, b in map(_tramo, ts))
+            prev = sum(_dura(a, b) for a, b in map(_tramo, ts))
             hecho = sum(j["minutos"] or 0 for j in js)
             # Solo los tramos que ya han acabado: contar el de esta noche diría que faltan horas.
-            prev_ya += sum(int((b - a).total_seconds()) // 60 for a, b in map(_tramo, ts) if b.isoformat() <= ahora)
+            prev_ya += sum(_dura(a, b) for a, b in map(_tramo, ts) if b.isoformat() <= ahora)
             tarde = None
             if ts and js and js[0]["entrada"]:
                 tarde = int((datetime.fromisoformat(js[0]["entrada"]) - _tramo(ts[0])[0]).total_seconds()) // 60

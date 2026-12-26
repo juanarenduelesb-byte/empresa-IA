@@ -1773,6 +1773,15 @@ function confirma(titulo, lineas, boton, peligro = false) {
   });
 }
 
+// Los periodos de las listas y los informes. En enero, lo que se busca es el trimestre y el año que acaban de cerrar.
+const PERIODOS = [["mes", "Este mes"], ["mes_pasado", "Mes pasado"], ["trimestre", "Este trimestre"], ["trimestre_pasado", "Trimestre pasado"], ["anio", "Este año"], ["anio_pasado", "Año pasado"]];
+// El trimestre que toca mirar: el que ha cerrado mientras dura su plazo de IVA (`gastos.plazo`), y si no, el de hoy.
+function trimestreDe(hoy) {
+  const a = Number(hoy.slice(0, 4)), m = Number(hoy.slice(5, 7)), t = Math.ceil(m / 3);
+  if (m % 3 !== 1 || Number(hoy.slice(8, 10)) > (m === 1 ? 30 : 20)) return { anio: a, t };
+  return t === 1 ? { anio: a - 1, t: 4 } : { anio: a, t: t - 1 };
+}
+
 // Pestaña «Facturas»: listado por fechas con totales, libro para la gestoría, datos fiscales y series.
 function rangoFacturas(clave) {
   const hoy = hoyISO(); const a = Number(hoy.slice(0, 4)); const m = Number(hoy.slice(5, 7));
@@ -1780,7 +1789,9 @@ function rangoFacturas(clave) {
   const finMes = (y, mm) => new Date(y, mm, 0).getDate();
   if (clave === "mes_pasado") { const y = m === 1 ? a - 1 : a; const mm = m === 1 ? 12 : m - 1; return [iso(y, mm, 1), iso(y, mm, finMes(y, mm))]; }
   if (clave === "trimestre") { const t0 = Math.floor((m - 1) / 3) * 3 + 1; return [iso(a, t0, 1), hoy]; }
+  if (clave === "trimestre_pasado") { const t0 = Math.floor((m - 1) / 3) * 3 - 2; const y = t0 < 1 ? a - 1 : a; const mm = t0 < 1 ? 10 : t0; return [iso(y, mm, 1), iso(y, mm + 2, finMes(y, mm + 2))]; }
   if (clave === "anio") return [iso(a, 1, 1), hoy];
+  if (clave === "anio_pasado") return [iso(a - 1, 1, 1), iso(a - 1, 12, 31)];
   return [iso(a, m, 1), hoy];
 }
 
@@ -1802,7 +1813,7 @@ async function vistaFacturas() {
     avisa("Libro de facturas descargado: ábrelo con la hoja de cálculo o envíalo a la gestoría.");
   }) }, "Descargar libro (CSV)");
   const filtros = h("div", { class: "filtros-agenda filtros-facturas" },
-    h("div", { class: "chips" }, [["mes", "Este mes"], ["mes_pasado", "Mes pasado"], ["trimestre", "Este trimestre"], ["anio", "Este año"]].map(([k, t]) =>
+    h("div", { class: "chips" }, PERIODOS.map(([k, t]) =>
       h("button", { type: "button", class: `chip${rg.clave === k ? " activa" : ""}`, "aria-pressed": String(rg.clave === k), onclick: () => elige(k) }, t))),
     h("div", { class: "rango" }, desde, h("span", { class: "tenue" }, "a"), hasta), descargar);
   const t = r.totales;
@@ -4151,7 +4162,7 @@ async function pantallaPresupuesto(ordenId, ctx, volver, alCambiar) {
     } else {
       const finalidad = h("select", { "aria-label": "Para qué se queda el coche" }, h("option", { value: "presupuesto" }, "Para hacer el presupuesto"),
         r.renuncia ? h("option", { value: "reparacion", selected: true }, "Para la reparación") : null);
-      const cuando = h("input", { type: "date", value: new Date(Date.now() + 86400000).toISOString().slice(0, 10), "aria-label": "Fecha prevista" });
+      const cuando = h("input", { type: "date", value: sumarDias(hoyISO(), 1), "aria-label": "Fecha prevista" });
       const domicilio = h("input", { maxlength: 300, value: r.domicilio_sugerido || "", placeholder: "Domicilio del cliente", "aria-label": "Domicilio del cliente" });
       const ft = firmaTaller();
       resguardo = h("div", { class: "tarjeta bloque-recepcion" }, h("h3", {}, "4. Resguardo de depósito"),
@@ -6959,7 +6970,7 @@ async function bloqueComisiones() {
   const elige = (clave) => { const [d, hh] = rangoFacturas(clave); estado.rangoComisiones = { clave, desde: d, hasta: hh }; repinta(); };
   const fechaCampo = (k) => campoFecha(null, rg[k], { etiqueta: k === "desde" ? "Desde" : "Hasta", clase: "compacta", alCambiar: (v) => { if (v) { estado.rangoComisiones = { ...rg, clave: null, [k]: v }; repinta(); } } });
   const filtros = h("div", { class: "filtros-agenda filtros-facturas" },
-    h("div", { class: "chips" }, [["mes", "Este mes"], ["mes_pasado", "Mes pasado"], ["trimestre", "Este trimestre"], ["anio", "Este año"]].map(([k, t]) =>
+    h("div", { class: "chips" }, PERIODOS.map(([k, t]) =>
       h("button", { type: "button", class: `chip${rg.clave === k ? " activa" : ""}`, "aria-pressed": String(rg.clave === k), onclick: () => elige(k) }, t))),
     h("div", { class: "rango" }, fechaCampo("desde"), h("span", { class: "tenue" }, "a"), fechaCampo("hasta")));
   const suma = (k) => r.comisiones.reduce((a, x) => a + x[k], 0);
@@ -7680,7 +7691,6 @@ function preparaBuscador() {
 }
 
 // ---------- informes, gastos e impuestos (C3): solo dirección ----------
-const PERIODOS = [["mes", "Este mes"], ["mes_pasado", "Mes pasado"], ["trimestre", "Este trimestre"], ["anio", "Este año"]];
 const NOMBRE_FORMA_GASTO = { efectivo: "Efectivo", tarjeta: "Tarjeta", transferencia: "Transferencia", domiciliacion: "Domiciliación", bizum: "Bizum" };
 const TIPOS_IVA_GASTO = [[2100, "21 %"], [1000, "10 %"], [400, "4 %"], [0, "Sin IVA (0 %)"]];
 
@@ -7996,7 +8006,7 @@ function dialogoBorrarGasto(g, alCambiar) {
 // --- Impuestos (orientativo) ---
 async function vistaImpuestos() {
   const hoy = hoyISO();
-  if (!estado.trimestre) estado.trimestre = { anio: Number(hoy.slice(0, 4)), t: Math.floor((Number(hoy.slice(5, 7)) - 1) / 3) + 1 };
+  if (!estado.trimestre) estado.trimestre = trimestreDe(hoy);
   const tr = estado.trimestre;
   const r = await api("GET", `/api/impuestos?anio=${tr.anio}&trimestre=${tr.t}`);
   const repinta = () => { if (estado.vista === "informes") pintaInformes(); };

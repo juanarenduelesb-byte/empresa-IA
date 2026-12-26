@@ -479,10 +479,15 @@ def _dia_mes(dia: int, mes: int, anio: int | None, hoy: date) -> tuple[date | No
         if anio is not None:
             d = date(anio + 2000 if anio < 100 else anio, mes, dia)
             return (d, False) if d >= hoy else (None, True)
-        d = date(hoy.year, mes, dia)
-        return (d if d >= hoy else date(hoy.year + 1, mes, dia)), False
     except ValueError:
         return None, False
+    for a in (hoy.year, hoy.year + 1):  # en diciembre de 2027, «el 29 de febrero» es el de 2028
+        try:
+            if date(a, mes, dia) >= hoy:
+                return date(a, mes, dia), False
+        except ValueError:
+            pass
+    return None, False
 
 
 def cuando(t: str, hoy: date) -> Cuando:

@@ -281,6 +281,14 @@ Siempre va el recuento al lado del porcentaje, y arriba se dice que los siniestr
 
 **Queda:** son de todo lo que hay en la base, sin elegir fechas. Un tramitador tiene que decir si son las cifras que miraría.
 
+### Q16 · Copias, restauración y hoja de incidentes
+**Hecho el 27/12:** `tools/copia_bd.py`, con lo que trae PostgreSQL y sin librerías nuevas; pruebas en `tests/db/test_copia_bd.py`; [cómo se hace](../processes/runbooks/restauracion.md) y [hoja de incidentes](../processes/referencia-seguros-apertura-siniestros/INCIDENTES.md).
+- **Restaurar crea una base nueva** y la compara tabla a tabla, con sus permisos y la separación entre clientes. Si algo no casa, lo dice y no se usa.
+- **Lo restaurado queda parado.** Sin eso, un parte aprobado antes de la copia y abierto después se abriría dos veces.
+- **Ensayado con Docker en Linux:** cargados los datos de la demostración, copiados, destruida la base con `down -v` y restaurada en otra vacía. Unos 2 segundos con 1.251 filas.
+
+**Queda:** la copia no va cifrada, no se hace sola y no sale del ordenador: con datos reales hace falta decidir las tres cosas (y cuánto se puede perder y tardar, que son del negocio). No se ha probado en un Mac.
+
 ### Revisión independiente de Q9 a Q13
 **Hecha el 24/12, antes de subir nada,** por un revisor que no había visto el trabajo y que reprodujo cada fallo. Arreglado, con su prueba en `tests/db/test_revision_q9_q13.py` y `tests/test_medicion.py`:
 

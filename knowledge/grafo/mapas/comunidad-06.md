@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 67
-cohesion: 0.09
+miembros: 62
+cohesion: 0.1
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 6 · knowledge/agentes · Experto en asesorías, gestorías y despachos y Director financiero
 
-67 nodos agrupados por el algoritmo de Louvain. Cohesión 0.09.
+62 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
 
 ## Documentos
 
@@ -36,20 +36,15 @@ tags:
 - [[claude/habilidades/mapa-obligaciones|Mapa de obligaciones]]
 - [[claude/habilidades/claves-sector|Claves del sector para un encargo]]
 - [[claude/habilidades/preguntas-profesional|Preguntas para un profesional externo]]
-- [[negocio/finanzas/README|Finanzas]]
 - [[claude/habilidades/glosario-sector|Glosario del sector]]
 - [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
 - [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
-- [[negocio/plantillas/ficha|Nombre del modelo o documento]]
 - [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
-- [[negocio/finanzas/modelos/README|Modelos financieros]]
 - [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
 - [[claude/habilidades/coste-unitario|Coste unitario]]
-- [[negocio/finanzas/precios/README|Precios]]
 - [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
 - [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
 - [[processes/runbooks/coste-anomalo|Coste anómalo]]
-- [[negocio/plantillas/README|Plantillas de negocio]]
 
 ## Procesos
 

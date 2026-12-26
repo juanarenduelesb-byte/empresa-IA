@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 1
-miembros: 95
+miembros: 94
 cohesion: 0.06
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 1 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
 
-95 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
+94 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
 
 ## Documentos
 
@@ -43,7 +43,6 @@ tags:
 - [[integrations/tests/README|Pruebas de integración]]
 - [[integrations/connectors/README|Conectores]]
 - [[negocio/_texto/README|Texto generado]]
-- [[knowledge/README|Conocimiento]]
 - [[docs/41-oficina-al-dia|41 · La oficina, siempre al día]]
 - [[negocio/PRIMEROS-PASOS|Primeros pasos de Álvaro]]
 - [[negocio/comercial/pipeline/README|Pipeline]]

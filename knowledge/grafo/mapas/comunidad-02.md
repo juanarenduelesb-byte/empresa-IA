@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 95
+miembros: 94
 cohesion: 0.06
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
 
-95 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
+94 nodos agrupados por el algoritmo de Louvain. Cohesión 0.06.
 
 ## Documentos
 
@@ -37,8 +37,8 @@ tags:
 - [[Inicio|Inicio · cerebro de Varios]]
 - [[negocio/comercial/mercado/README|Mercado]]
 - [[negocio/comercial/README|Comercial]]
-- [[servicios/empresas-y-autonomos/facturas/normativa|Lo leído para la factura electrónica]]
 - [[docs/18-flujo-de-calidad-y-aprendizaje|18 · Flujo de calidad y aprendizaje continuo en la oficina]]
+- [[servicios/empresas-y-autonomos/facturas/normativa|Lo leído para la factura electrónica]]
 - [[integrations/contracts/README|Contratos de datos]]
 - [[integrations/tests/README|Pruebas de integración]]
 - [[integrations/connectors/README|Conectores]]
@@ -88,7 +88,6 @@ tags:
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/PG-RLS-DOC|PG-RLS-DOC · PostgreSQL 16: Row Security Policies (5.8)]]
 - [[knowledge/grafo/fuentes/PG-PRIV-DOC|PG-PRIV-DOC · PostgreSQL 16: Privileges (5.7)]]
 - [[knowledge/grafo/fuentes/LANGFUSE-VERSIONES|LANGFUSE-VERSIONES · Langfuse: Prompt Version Control]]
 - [[knowledge/grafo/fuentes/RFC-7636-PKCE|RFC-7636-PKCE · RFC 7636: Proof Key for Code Exchange by OAuth Public Clients]]

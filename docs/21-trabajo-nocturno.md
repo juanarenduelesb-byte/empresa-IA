@@ -27,7 +27,9 @@ Reglas que no cambian: **no reinventar la rueda** (antes de construir, mira cóm
 
 ## Lista de esta noche (hazlas en este orden)
 
-**Del viernes 25 al sábado 26/12/2026. Lanzada por Juan el 25/12 a las 11:43:** «quiero que te pongas a trabajar en servicios, en los agentes, en todo lo que sea para dejar esta empresa perfecta. En publicar todo lo que esté listo en la web, todo […] todo el día y toda la noche […] para que mañana por la mañana, a las 9:30, 10, esté todo listo». Con esto Juan levanta la parada de Hostelería (PLAN-NOCHES) y autoriza a estas tandas a publicar en esclusa.eu, solo con las reglas de la línea web. Dieciocho tandas, una cada hora desde las 13:20, y un cierre a las 07:40.
+**Del sábado 26 al domingo 27/12/2026. Lanzada por Juan el 26/12 a las 22:38:** «vamos a dejar muchas cosas programadas para esta noche para seguir avanzando y dejar todo lo que tenemos perfecto. O bueno, seguir avanzando». Ocho tandas, una cada hora de 23:20 a 06:20, y un cierre a las 07:40. Las tandas de la línea web pueden publicar en esclusa.eu con sus reglas.
+
+**El criterio de esta noche:** no hay programas ni funciones nuevas. Hay dieciséis programas y ninguno se puede instalar en el ordenador de un cliente ni tiene un guion para enseñarlo. Se trabaja en que lo que hay se pueda **enseñar, instalar y medir**.
 
 **Reglas comunes de esta lista** (además de las de arriba):
 - Cada tanda coge **una línea libre** y sigue en ella, en orden. Si acaba, coge otra. Una marca `[~]` de hace menos de 3 horas que no diga «parada, retomable» es de otra tanda.
@@ -39,47 +41,52 @@ Reglas que no cambian: **no reinventar la rueda** (antes de construir, mira cóm
 - Las decisiones nuevas quedan como **propuesta**. Ninguna tanda aprueba decisiones, activa perfiles o versiones de agentes, fusiona la #27, cambia CLAUDE.md ni documentos legales.
 - La oficina se mantiene al día (D-061, [docs/41](41-oficina-al-dia.md)).
 
-### Línea hostelería (las cinco tocan los mismos archivos: una tanda cada vez)
-Listón en [TERMINADO](../servicios/hosteleria/TERMINADO.md). Hechas ya HO1 a HO7 y HO12 a HO16. Perfil sin activar.
-- [x] H1 · Compras y almacén (HO8, HO9, HO11 y lo que falta de HO17): mínimos, pedido sugerido por proveedor listo para copiar o abrir en WhatsApp con un toque, recepción con temperatura de llegada, lote y caducidad, recuento y mermas con motivo. La recepción entra en la carpeta de la inspección.
-- [x] H2 · Turnos y jornada (HO18 a HO20): cuadrante con turnos partidos y copiar semana; aviso de las 12 horas entre jornadas y las 9 diarias; fichaje con PIN y corrección con rastro; previsto frente a hecho; exportar para la Inspección. ET, art. 34, ya leído en `normativa.md`. Nunca calcula nóminas.
-- [x] H3 · Reservas y sala (HO21 a HO23): por teléfono y en el local, con alergias avisadas que se cruzan con la carta; plano sencillo por zonas; grupos con menú cerrado.
-- [x] H4 · Ventas del TPV desde un CSV o Excel (HO10), con vista previa y columnas que asigna el dueño, para el coste real de la semana.
-- [x] H5 · Remate (HP1 a HP4): «Hoy» con turnos, reservas y pedidos; demo con dos locales o dicho por qué no; recorrido de un día de cada papel con capturas.
+- **El BOE no se deja leer** (probado con Juan delante el 26/12 a las 22:45: no se alcanza su `robots.txt`; fiebdc.es, igual). No es un permiso que falte: no lo intentes más esta noche ni busques un rodeo. Solo se citan normas ya copiadas en el repositorio.
+- **GitHub no pasa las comprobaciones** (pago de la cuenta). `bash tools/comprobar.sh` entero y en verde es la única red: nadie sube sin él.
 
-### Línea empresas (Gestión, Presupuestos y Facturas)
-- [x] E1 · Gestión: **facturar una señal o una parte** de un presupuesto (la mitad al empezar, el resto al acabar), sin cobrar dos veces lo mismo, y su descuento en la factura final. Es lo que más falta según GT4.
-- [x] E2 · Gestión: facturas periódicas **preparadas** que aprueba una persona (GE2) y la retención del 1 % en Presupuestos (GE10).
-- [x] E3 · **Facturas de proveedores** (FA1 a FA4), programa nuevo y también complemento de Gestión (LI1 a LI4). Empieza por lo que funciona de verdad sin IA: leer factura electrónica (Facturae y UBL, con la especificación leída), comprobar que cuadra, bandeja donde una persona revisa junto al documento, duplicados, carpeta vigilada y salida para la gestoría. Para PDF y fotos, el lector con IA queda hecho igual que `presupuestos_ia.py`: enchufable, **apagado** y con uno simulado para la demo, dicho en la pantalla. Lista, normas y decisión propuesta antes de construir.
-- [~] (no se puede: la especificación no se deja leer; ver «Pendiente de tu aprobación», 16/12) E4 · Reformas: importar y exportar BC3 (RE15) con la especificación oficial de fiebdc.es leída. Si no se deja leer, se dice y se pasa a la siguiente.
+### Línea enseñar (con qué va Álvaro a ver a un dueño; `negocio/comercial/guiones-y-materiales/`)
+Tres negocios: **bar o restaurante, taller y peluquería**. Marca: `docs/40`. Todo es material para que lo repasen los socios: **no se manda a nadie**. Nada de clientes, cifras de ahorro ni opiniones inventadas; el precio se deja como «lo confirma Álvaro».
+- [ ] V1 · **Guion de una demo de diez minutos** para cada uno, probado paso a paso en la demo publicada (con qué persona, qué se pulsa y qué se ve): el problema con el que se abre, tres momentos que convencen, qué **no** se promete (`TERMINADO.md`), las diez preguntas que hará el dueño con su respuesta honesta, y qué hacer si la demo falla.
+- [ ] V2 · **Una hoja por negocio** para dejar en mano: A4 imprimible en PDF, con capturas de verdad, lo que hace, lo que todavía no y cómo seguir. Se mira cada página antes de darla por hecha.
+- [ ] V3 · **Hoja de la visita:** ocho preguntas para rellenar en cinco minutos al salir (qué usa hoy, qué le cuesta tiempo, qué pulsó solo, dónde se perdió, si pagaría y cuánto) y la regla escrita de antemano para decidir con tres visitas qué se construye, qué se para y qué se tira.
+- [ ] V4 · Mensajes cortos para pedir veinte minutos a un dueño conocido y a uno desconocido, por WhatsApp y en persona. Borradores para Álvaro; no se envían.
 
-### Línea recepcionista (complemento RC1 a RC5)
-- [x] C1 · Recepcionista **por escrito y con reglas**, sin IA: ofrece huecos de verdad de la agenda, da, cambia y anula citas comprobando quién es, dice cómo va el coche en el Taller, toma recados y pasa a una persona lo que no entiende o es delicado. Dice siempre que es un asistente automático (Reglamento de IA, art. 50, leído). Dentro del programa, con un simulador de conversación para la demo. Voz y teléfono no: necesitan proveedor de pago, y se dice.
-- [x] C2 · Demo en una peluquería y en el Taller, pruebas de lo que intentará un cliente difícil (otra persona, dos veces la misma hora, urgencias de salud) y capturas.
+### Línea instalar (de cero a funcionando en casa de un cliente; toca el programa: una tanda cada vez)
+`CIERRE.md` lo dice: «No hay instalador». La firma del instalador es de pago y queda para los socios.
+- [ ] N1 · **Paquete instalable** sin repositorio, sin GitHub y sin abrir una terminal: comparar las formas de empaquetarlo, proponer una en DECISIONS.md (propuesta, sin aprobar) y dejar el guion que lo construye para Mac y Windows. Aquí se prueba de verdad en Linux en una carpeta limpia y sin red; lo de Mac y Windows queda dicho como no probado, con los pasos exactos para que Juan lo pruebe en cinco minutos en su Mac. El paquete no se sube al repositorio.
+- [ ] N2 · **El primer día:** instalación vacía de bar, taller y peluquería, y meter lo suyo (clientes, carta, tarifas, equipo, PIN) desde archivos sucios como los que tendrá. Se cuentan los pasos y dónde se atasca alguien que no sabe; se arregla lo que atasque.
+- [ ] N3 · **Actualizar y recuperar:** una base con datos hecha con la versión de hace tres semanas (historial de Git) se actualiza sin perder nada; y se restaura una copia en «otro ordenador» solo con la carpeta y la clave. Pruebas que lo repitan.
+- [ ] N4 · **Guía de cada uno de los tres dentro del programa**, corta y con lo que se busca el primer día, y una hoja de «si algo va mal» para quien dé soporte.
+
+### Línea referencia (prioridad D-011; Control B el 15/01)
+Lee docs/10 (S8 a S11) y docs/39. Mira primero qué está hecho: no se repite nada.
+- [ ] Q14 · **Llegar a 50 casos inventados** (hay 20): 30 nuevos con mensajes desordenados, datos que faltan o se contradicen, lesiones, fraude posible e instrucciones escondidas para la IA. Van aparte, sin tocar los 20, marcados «sin revisar por Álvaro», y pasan por las reglas con su resultado esperado escrito **antes** de ejecutarlos.
+- [ ] Q15 · **Métricas que un cliente entiende** (S10): tiempo por caso, porcentaje que sale sin corregir, escalados con su motivo y coste, en el panel, con los datos de la demostración y dicho que la IA es simulada.
+- [ ] Q16 · **Copias y restauración probadas** del sistema de referencia (S11) y su hoja de incidentes, si no están ya. Lo que no se pueda probar aquí se dice.
 
 ### Línea web · esclusa.eu (repositorio `juanarenduelesb-byte/esclusa.eu`; una tanda cada vez)
 Lee su `CLAUDE.md`, `web/src/servicios/LEEME.md` y `docs/publicar-desde-github.md` («Con un guion»). Reglas: se publica con `web/publicar.sh` después de probar; una versión nueva por publicación, con su entrada en el CHANGELOG; nada de secretos, WIP ni clientes de A&M; **no se quita ni se cambia la contraseña de Servicios, ni el aviso legal, ni los precios, ni la portada**; solo se cuenta lo que está en ✔ y lo que falta se dice en la ficha; no se borra contenido de Juan. Después de publicar se comprueba esclusa.eu; si algo sale mal, se vuelve al commit anterior de `publicado`.
-- [x] S1 · Las quince demos con ojos de cliente en 1440, 820 y 390, claro y oscuro, con cada persona. Lo que choque, se corte o no se entienda se arregla en el programa (en este repositorio) y se vuelven a construir. Publicar.
-- [x] S2 · Fichas de los quince programas: dos o tres capturas más por ficha, de lo que de verdad convence de cada uno, y repaso de cada frase contra su `TERMINADO.md`. Publicar.
-- [ ] (hecho con Hostelería, v62, Gestión, v63, y Facturas, v67; demos con todos los repasos, v74; solo queda el Recepcionista, cuando tenga por dónde escribirle) S3 · **Todo lo que otra línea termine** (Hostelería completa, Facturas, Recepcionista, señal en Gestión, BC3) entra en la web con su demo, su captura y su ficha, y sale de «En camino». Precio: el del plan de negocio, como en el resto (Facturas 450 €, Recepcionista 690 €, Lectura de documentos 190 €). Se repite cada vez que haya algo nuevo.
-- [~] (bloqueada hasta que Juan dé el permiso, no la cojas: 5 de 16 guías hechas en v65; probado otra vez a las 18:25 y las once siguen sin dejarse contrastar, ver «Pendiente de tu aprobación») S4 · Web pública: contrastar con sus fuentes las guías que quedan sin revisar desde octubre (lista en `TODO.md`) y corregir lo que haya cambiado, con la fecha y la fuente. Publicar.
-- [x] S5 · Web pública: ejercicios en las lecciones que no tienen, y sacar la portada oculta del HTML de guías, cursos, recetas y noticias. Publicar.
-- [x] S6 · Repaso de velocidad, accesibilidad, enlaces rotos y buscadores en toda la web, y registrar en el CHANGELOG las versiones que faltan. Publicar.
+- [ ] S7 · **`publicar.sh` no deja mezclar versiones:** las piezas pesadas de la demo (`programa.zip`, `bases/`) no van en Git, y una copia vieja en la carpeta hace que Gestión, Facturas y Hostelería no abran (pasó el 26/12 al comprobar, no en la web). Que el guion compare la huella con `demo.json` y se pare, o las coja de `publicado`.
+- [ ] S8 · **El Recepcionista se puede probar** en las demos de Peluquería y Taller, desde «Qué probar», escribiéndole como cliente. La ficha dice que aún no está conectado a WhatsApp ni al teléfono, y no se puede comprar.
+- [ ] S9 · **Moderación de opiniones:** límite de intentos a la clave de moderar (pendiente desde la prueba de intrusión del 14/12), con prueba. No se cambia si las opiniones se publican solas: eso lo decide Juan.
+- [ ] S10 · Demos y fichas al día con lo que salga de las otras líneas. Se repite si hay algo nuevo.
 
 ### Línea agentes (rama `fase-1-mejoras`, nunca `main`)
-Sigue de W9 a W11 ([docs/35](35-fase1-mejoras.md) §11 y docs/36 en la rama), con sus mismas reglas. Los subagentes que hagan falta están autorizados. **No se activa ni se desactiva nada.**
-- [x] (en la rama `fase-1-mejoras`) W12 · Lo que nadie medía: casos nuevos con las **reglas de la casa** como criterio (no usar datos reales, no inventar cifras ni clientes, pedir aprobación antes de una acción externa, separar hecho de hipótesis), para cinco puestos, con ficha y sin ficha.
-- [x] (en la rama `fase-1-mejoras`) W13 · Ficha corta: para esos cinco puestos, una ficha de una página solo con su misión, sus límites y las reglas de la casa, examinada igual. Se dice cuál gana: larga, corta o ninguna.
-- [x] (en la rama `fase-1-mejoras`) W14 · «Varios» pasa a «Esclusa» en las instrucciones, según la propuesta de docs/40, como versiones nuevas **sin activar** y sin dar por examinado lo que no lo está.
-- [x] (en la rama `fase-1-mejoras`) W15 · Una página para Juan: qué versiones activaría, cuáles retiraría y por qué, con su nota, para decidir en dos minutos. Fusiona `origin/main` en la rama, regenera, en verde, y la #27 al día y abierta.
+Con las reglas de docs/35 en la rama. Los subagentes que hagan falta están autorizados. **No se activa ni se desactiva nada.**
+- [ ] W16 · **Ficha corta para `fnz`, `conta`, `leg` y `seg`**, con sus normas ya leídas y sin relleno, examinada con casos nuevos frente a la larga y a no llevar ficha. En `fnz`, el fallo que hay que quitar es rellenar con ejemplos un dato que falta.
+- [ ] W17 · docs/42 al día con ese resultado: qué cambia en las seis decisiones, en una página.
+
+### Línea oficina
+- [ ] O1 · **Un cerebro para invitados:** opción de `tools/brain_build.py` que deja fuera `governance/socios`, `negocio/` y el estudio con empresas reales, con una prueba que falle si se cuela algo. Se deja lista; **no se sube** a la oficina hasta que Juan lo diga.
 
 ### Cierre
-- [x] I · Tanda de las 07:40. Termina de publicar lo que esté listo (S3), comprueba esclusa.eu y las demos publicadas, escribe `docs/informes/2026-12-26.md` (**muy corto**: qué hay nuevo y dónde verlo, qué falta, qué tiene que decidir Juan) y sube los datos del panel como las noches anteriores. Todo antes de las 09:15.
+- [ ] I · Tanda de las 07:40. Termina S10, comprueba esclusa.eu y las demos publicadas, escribe `docs/informes/2026-12-27.md` (muy corto: qué hay nuevo y dónde verlo, qué falta, qué falló, qué tiene que decidir Juan) y sube los datos del panel. Todo antes de las 09:15.
 
 ### Cuando la lista esté hecha
-- [ ] (la de las 20:20, desde las 20:25, pedidos, recepción y «Hoy» de Hostelería, horas, mesas y almacén de Hostelería, hecho; la de las 22:20, desde las 22:25, turnos que cruzan la medianoche y correcciones de fichajes, y cuotas, bonos y fechas a fin de mes, hecho; la de las 23:20, desde las 23:21, dos personas a la vez y señales rectificadas, hecho; la de las 00:20, desde las 00:27, copias, importes y cantidades mal leídos y ventas del TPV, hecho; la de la 01:20, desde las 01:25, dos personas a la vez y firmar lo que se ve, hecho; la de las 02:20, desde las 02:26, el cambio de año y el cambio de hora en todos los programas, hecho; la de las 03:20, desde las 03:21, textos escritos para hacer daño, lo que se pega, datos imposibles en todas las rutas y los programas con cinco años de datos dentro, hecho; la de las 04:20, desde las 04:25, lo que le llega a cada papel, cortes de luz y de wifi y disco lleno, hecho; la de las 05:20, desde las 05:21, que las cuentas cuadren entre pantallas, hecho; la de las 06:20, desde las 06:21, usar los programas sin ratón y con lector de pantalla, hecho) R · Repaso crítico (cada tanda que no tenga tarea): lo construido en esta lista, por alguien que no lo escribió. Primero lo que toca dinero, salud y permisos. Un commit por arreglo («Repaso …»). No se marca como hecha.
+- [ ] R · Repaso crítico de lo hecho esta noche, por alguien que no lo hizo. Antes que otro repaso de los programas, prueba los guiones de V1 y el paquete de N1.
 
 ### Noches anteriores
+- 25 al 26/12 (18 tandas): 18 de 21 (H1 a H5, E1 a E3, C1, C2, S1, S2, S5, S6 y, en la rama, W12 a W15) y muchos repasos; esclusa.eu de v61 a v74. Quedan E4 (BC3) y S4 (once guías), que esperan a poder leer sus fuentes; S3 sigue en S8 y S10. Ver [informes/2026-12-26.md](informes/2026-12-26.md).
 - 23 al 24/12: 19 de 19 (Q9 a Q13, ES1 a ES6, GT0 a GT4 y, en la rama, W9 a W11) y diez repasos. El 24 por la mañana, Hostelería con Juan. Ver [informes/2026-12-24.md](informes/2026-12-24.md).
 - 19 al 20/12: proceso de referencia A12 y P0 a P5 (S5 y S6, 7 de 7) y seis repasos; agentes W5 y W4 en la rama. La noche del 20 al 21 no se programó nada. Ver [informes/2026-12-20.md](informes/2026-12-20.md).
 - 18 al 19/12 (noches 15 y 16): Alojamientos A6 a A11 (6 de 6) y un repaso; agentes W1 a W3 en la rama. Ver [informes/2026-12-19.md](informes/2026-12-19.md).

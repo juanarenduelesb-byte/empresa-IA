@@ -1,89 +1,97 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 62
-cohesion: 0.1
+miembros: 70
+cohesion: 0.07
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 6 · knowledge/agentes · Experto en asesorías, gestorías y despachos y Director financiero
+# Comunidad 6 · claude/habilidades · CEO digital y Habilidades de los agentes
 
-62 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
+70 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 
-- [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
-- [[knowledge/agentes/cfo|Director financiero]]
-- [[knowledge/agentes/admj|Administración]]
-- [[knowledge/agentes/ase|Experto en asesorías y despachos]]
-- [[knowledge/agentes/seg|Coordinación sectorial · Seguros]]
-- [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
-- [[knowledge/agentes/prov|Proveedores]]
-- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
-- [[knowledge/agentes/README|Agentes de la oficina]]
-- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
-- [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
-- [[knowledge/agentes/conta|Contabilidad y facturación]]
-- [[knowledge/agentes/dec|Registro de decisiones]]
-- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
-- [[knowledge/agentes/fin|Costes]]
-- [[knowledge/agentes/sal|Experto en sanidad privada]]
-- [[knowledge/agentes/logi|Experto en logística]]
-- [[knowledge/agentes/ind|Experto en industria]]
-- [[knowledge/agentes/fnz|Experto en servicios financieros]]
-- [[knowledge/administracion-finanzas/README|Administración y finanzas]]
-- [[claude/habilidades/mapa-obligaciones|Mapa de obligaciones]]
-- [[claude/habilidades/claves-sector|Claves del sector para un encargo]]
-- [[claude/habilidades/preguntas-profesional|Preguntas para un profesional externo]]
-- [[claude/habilidades/glosario-sector|Glosario del sector]]
-- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
-- [[knowledge/plantillas/ficha-proveedor|Proveedor: <nombre>]]
-- [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
-- [[claude/habilidades/cierre-mensual|Cierre contable mensual]]
-- [[claude/habilidades/coste-unitario|Coste unitario]]
-- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
-- [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
-- [[processes/runbooks/coste-anomalo|Coste anómalo]]
+- [[knowledge/direccion/ceo-digital|CEO digital]]
+- [[claude/habilidades/README|Habilidades de los agentes]]
+- [[knowledge/agentes/comj|Jefe comercial]]
+- [[knowledge/agentes/exito|Éxito de cliente]]
+- [[knowledge/agentes/ceo|CEO digital]]
+- [[knowledge/agentes/pmo|Plan y seguimiento]]
+- [[knowledge/comercial/director-comercial|Director comercial]]
+- [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
+- [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
+- [[knowledge/agentes/bib|Bibliotecario]]
+- [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
+- [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
+- [[knowledge/agentes/ux|Diseño y experiencia]]
+- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
+- [[knowledge/agentes/pros|Prospección]]
+- [[knowledge/agentes/cont|Contenido]]
+- [[knowledge/agentes/val|Validación]]
+- [[claude/habilidades/hecho-hipotesis-propuesta|Separar hecho, hipótesis y propuesta]]
+- [[knowledge/comercial/prospeccion|Especialista en prospección]]
+- [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
+- [[claude/habilidades/acta-reunion|Acta de reunión]]
+- [[claude/habilidades/marca-varios|Voz y formato de Varios]]
+- [[claude/habilidades/decision-registro|Entrada de DECISIONS.md]]
+- [[claude/habilidades/cualificacion-oportunidad|Cualificación de oportunidad]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/plan-con-criterio|Plan con responsables y criterio]]
+- [[claude/habilidades/analisis-opciones|Análisis de opciones para decidir]]
+- [[claude/habilidades/entrevista-descubrimiento|Entrevista de descubrimiento]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
+- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
+- [[claude/habilidades/sintesis-entrevistas|Síntesis de entrevistas]]
+- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
+- [[claude/habilidades/revision-valor|Revisión de valor con el cliente]]
+- [[claude/habilidades/raid|Registro RAID]]
+- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
+- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
+- [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[claude/habilidades/icp|Cliente ideal (ICP)]]
+- [[claude/habilidades/mensaje-posicionamiento|Mensaje y posicionamiento]]
+- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
+- [[knowledge/plantillas/entrada-decision|Entrada-decision]]
+- [[knowledge/plantillas/ficha-oportunidad|Oportunidad: <empresa> (ejemplo inventado hasta que exista una real)]]
+- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
+- [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
+- [[claude/habilidades/financiacion-publica|Financiación pública y ventajas fiscales]]
 
-## Procesos
+## Decisiones
 
-- [[processes/catalog/P29-gestion-de-costes-y-capacidad|P29 · Gestión de costes y capacidad]]
+- [[knowledge/grafo/decisiones/D-006|D-006 · Primer proceso piloto]]
 
 ## Especialistas
 
-- [[knowledge/sectores/sector-despachos|Experto en asesorías, gestorías y despachos]]
-- [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
-- [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
-- [[knowledge/administracion-finanzas/administrativo|Especialista administrativo]]
-- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
-- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
+- [[knowledge/ingenieria/diseno-experiencia|Diseñador de producto y experiencia (UX)]]
+- [[knowledge/comercial/prospeccion|Especialista en prospección]]
 
 ## Habilidades
 
-- [[claude/habilidades/ficha-proveedor|Ficha de proveedor]]
-- [[claude/habilidades/margen-proyecto|Margen por proyecto y fase]]
-- [[claude/habilidades/prevision-tesoreria|Previsión de tesorería a 13 semanas]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
+- [[claude/habilidades/citar-cerebro|Leer y citar el cerebro]]
+- [[claude/habilidades/consultar-historico|Consultar el histórico antes de hacer]]
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- [[claude/habilidades/ficha-conocimiento|Ficha de conocimiento]]
+- [[claude/habilidades/flujo-pantallas|Flujo y pantallas de una tarea]]
+- [[claude/habilidades/investigacion-cuenta|Investigación previa de una cuenta]]
+- [[claude/habilidades/plan-exito-cliente|Plan de éxito del cliente]]
+- [[claude/habilidades/plan-semanal|Seguimiento semanal del plan]]
+- [[claude/habilidades/prueba-usabilidad|Prueba de usabilidad]]
+- [[claude/habilidades/raid|Registro RAID]]
+- [[claude/habilidades/revision-accesibilidad|Revisión de accesibilidad]]
+- [[claude/habilidades/financiacion-publica|Financiación pública y ventajas fiscales]]
+- [[claude/habilidades/salud-cuenta|Salud de la cuenta]]
 
 ## Fuentes
 
-- [[knowledge/grafo/fuentes/VERIFACTU-RDL43|VERIFACTU-RDL43 · Real Decreto-ley 43/2026: aplazamiento de la adaptación de los sistemas informáticos de facturación (Verifactu)]]
-- [[knowledge/grafo/fuentes/FACTURA-B2B|FACTURA-B2B · Real Decreto 238/2026, factura electrónica obligatoria entre empresas]]
-- [[knowledge/grafo/fuentes/VERIFACTU-RDL15|VERIFACTU-RDL15 · Real Decreto-ley 15/2025, de 2 de diciembre (modifica el RD 1007/2023: plazos de Verifactu)]]
-- [[knowledge/grafo/fuentes/AEAT-FACTURA-CAL|AEAT-FACTURA-CAL · Factura electrónica obligatoria: calendario de implantación]]
-- [[knowledge/grafo/fuentes/PGC-PYMES|PGC-PYMES · Real Decreto 1515/2007, Plan General de Contabilidad de Pymes]]
-- [[knowledge/grafo/fuentes/OSS-N8N|OSS-N8N · n8n: Sustainable Use License]]
-- [[knowledge/grafo/fuentes/VERIFACTU-2028|VERIFACTU-2028 · Hacienda anuncia el aplazamiento de Verifactu a octubre de 2028]]
-- [[knowledge/grafo/fuentes/ORDEN-HAC-1028-2026|ORDEN-HAC-1028-2026 · Orden HAC/1028/2026, de 2 de octubre, por la que se regula la solución pública de facturación electrónica]]
-- [[knowledge/grafo/fuentes/LIS-27-2014|LIS-27-2014 · Ley 27/2014, del Impuesto sobre Sociedades]]
-- [[knowledge/grafo/fuentes/OSS-CAMUNDA|OSS-CAMUNDA · Camunda 8: licencia para Self-Managed]]
-- [[knowledge/grafo/fuentes/LEY-18-2022|LEY-18-2022 · Ley 18/2022, de creación y crecimiento de empresas (factura electrónica: art. 12 y disposición final octava)]]
-- [[knowledge/grafo/fuentes/LEY-MOROSIDAD-3-2004|LEY-MOROSIDAD-3-2004 · Ley 3/2004, medidas de lucha contra la morosidad en operaciones comerciales]]
-- [[knowledge/grafo/fuentes/RD-1619-2012|RD-1619-2012 · Real Decreto 1619/2012, Reglamento por el que se regulan las obligaciones de facturación]]
-- [[knowledge/grafo/fuentes/HOLDED-ASESORIAS-2026|HOLDED-ASESORIAS-2026 · Impacto normativo 2026-2027 en asesorías y despachos]]
-- [[knowledge/grafo/fuentes/LEY-STARTUPS-28-2022|LEY-STARTUPS-28-2022 · Ley 28/2022, de fomento del ecosistema de las empresas emergentes]]
-- [[knowledge/grafo/fuentes/OSS-LANGFUSE|OSS-LANGFUSE · Langfuse (observabilidad de LLM)]]
-- [[knowledge/grafo/fuentes/AEAT-FE-OBLIGADOS|AEAT-FE-OBLIGADOS · Factura electrónica: quiénes están obligados y qué operaciones incluye]]
-- [[knowledge/grafo/fuentes/CDTI-NEOTEC-2026|CDTI-NEOTEC-2026 · Programa NEOTEC 2026 (CDTI)]]
-- [[knowledge/grafo/fuentes/ENISA-2026|ENISA-2026 · ENISA: préstamos participativos (líneas 2026)]]
-- [[knowledge/grafo/fuentes/LIVA-37-1992|LIVA-37-1992 · Ley 37/1992, del Impuesto sobre el Valor Añadido]]
+- [[knowledge/grafo/fuentes/INT-GUIA|INT-GUIA · Guía de Arranque v1.4 (diseño cerrado)]]
+- [[knowledge/grafo/fuentes/LEY-ACCESIBILIDAD-11-2023|LEY-ACCESIBILIDAD-11-2023 · Ley 11/2023 (accesibilidad de productos y servicios, transpone la Directiva (UE) 2019/882)]]
+- [[knowledge/grafo/fuentes/MEDDICC|MEDDICC · MEDDIC/MEDDPICC: método de cualificación B2B]]
+- [[knowledge/grafo/fuentes/APQC-PCF|APQC-PCF · APQC Process Classification Framework, versión intersectorial]]
+- [[knowledge/grafo/fuentes/NNG-HEURISTICAS|NNG-HEURISTICAS · 10 heurísticas de usabilidad (Jakob Nielsen)]]
+- [[knowledge/grafo/fuentes/W3C-WCAG22|W3C-WCAG22 · Web Content Accessibility Guidelines (WCAG) 2.2]]

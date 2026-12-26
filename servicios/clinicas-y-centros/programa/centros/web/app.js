@@ -62,6 +62,10 @@ function pinta(...nodos) { principal().replaceChildren(...limpia(nodos)); reques
 // Barras de pestañas que no caben (Gestión en un portátil, cualquier barra en la tablet): se difuminan por el lado
 // donde hay más pestañas, para que no parezca que se acaban donde corta la pantalla, y la rueda del ratón las desliza.
 function marcaPestanas() {
+  for (const c of principal().querySelectorAll(".chips")) {  // en el móvil, la fila se desliza: que se vea el elegido
+    const x = c.scrollWidth > c.clientWidth + 1 && c.querySelector(".activa");
+    if (x) c.scrollLeft += x.getBoundingClientRect().left - c.getBoundingClientRect().left - (c.clientWidth - x.offsetWidth) / 2;
+  }
   for (const b of principal().querySelectorAll(".pestanas")) {
     const pon = () => {
       const max = b.scrollWidth - b.clientWidth;

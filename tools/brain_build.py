@@ -27,7 +27,10 @@ MAX = 2200
 PRIVADO = ("governance/", "negocio/", "knowledge/estudios/", "knowledge/comercial/", "servicios/00-", "servicios/01-", "servicios/PLAN-",
            "servicios/a-medida/", "docs/20-", "docs/21-", "docs/22-", "docs/23-", "docs/27-", "docs/28-", "docs/32-", "docs/33-", "docs/34-",
            "docs/35-", "docs/36-", "docs/37-", "docs/42-", "docs/informes/", "docs/panel/", "processes/examenes-puestos/", "processes/ceo-control-a/",
-           "processes/versiones-instrucciones/", "precedents/oficina/", "claude/", "CLAUDE.md", "web/")
+           "processes/versiones-instrucciones/", "precedents/oficina/", "claude/", "CLAUDE.md", "web/",
+           # Repaso R3 (27/12): el diagnóstico de la empresa, el plan, los precios que se barajan y lo que falta por decidir
+           "docs/00-", "docs/08-", "docs/10-", "docs/25-", "docs/26-", "docs/30-", "docs/38-", "servicios/clinicas-y-centros/CIERRE.md",
+           "servicios/clinicas-y-centros/ESTILO.md", "processes/referencia-seguros-apertura-siniestros/CONTROL-B.md")
 TEMAS_RESERVADOS = ("A&M", "Alvarez & Marsal", "Banderín", "Hoy hay misa", "Saasophy", "saasophy", "competidor", "Competidor", "acuerdo de socios", "Acuerdo de socios",
                     "salario", "reparto de participaciones", "participaciones")
 
@@ -193,7 +196,8 @@ def main(dst, invitados=False):
             resumen = ""
         docs.append({"id": ids[p], "p": p, "t": title_of(p, text), "g": group(p), "s": resumen, "n": len(text)})
         for h, body in chunks_of(text):
-            if reservado and (reservado.search(h + "\n" + body) or (p == "DECISIONS.md" and MANDA_A_PRIVADO.search(body))):
+            if reservado and (reservado.search(h + "\n" + body) or (p == "DECISIONS.md" and (
+                    h.startswith("Decisiones pendientes") or MANDA_A_PRIVADO.search(body)))):
                 continue
             chunks.append({"d": ids[p], "h": h, "t": body})
         here = os.path.dirname(p)

@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 114
-cohesion: 0.12
+miembros: 112
+cohesion: 0.13
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-114 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
+112 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
 
 ## Documentos
 
@@ -31,9 +31,9 @@ tags:
 - [[docs/informes/2026-12-10|Informe de la mañana · 10/12/2026]]
 - [[docs/informes/2026-12-16|Informe de la mañana · 16/12/2026]]
 - [[servicios/oficios/alojamientos/AUDITORIA|Auditoría de Alojamientos (A10, 19/12/2026)]]
+- [[servicios/hosteleria/TERMINADO|Lista de terminado: Hostelería]]
 - [[servicios/oficios/taller/GUIA|Guía rápida: Taller]]
 - [[servicios/oficios/reformas/GUIA|Guía rápida: Reformas]]
-- [[servicios/hosteleria/TERMINADO|Lista de terminado: Hostelería]]
 - [[servicios/01-por-donde-empezar|Por dónde empezar]]
 - [[servicios/oficios/taller/AUDITORIA|Auditoría del Taller (T15, 14/12/2026)]]
 - [[servicios/hosteleria/README|Hostelería]]
@@ -54,8 +54,8 @@ tags:
 - [[servicios/oficios/reformas/README|Reformas]]
 - [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
 - [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
-- [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
 - [[docs/informes/2026-12-19|Informe de la mañana · 19/12/2026]]
+- [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
 - [[servicios/oficios/reformas/normativa|Normativa de Reformas: IVA de las obras en vivienda y contenido de la factura]]
 - [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
 - [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
@@ -71,9 +71,9 @@ tags:
 - [[docs/informes/2026-12-22|Informe de la mañana · 22/12/2026]]
 - [[docs/informes/2026-12-20|Informe de la mañana · 20/12/2026]]
 - [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
-- [[docs/38-diagnostico-empresa|Diagnóstico de Esclusa a 18/12/2026]]
 - [[servicios/clinicas-y-centros/dental/README|Dental]]
-- … y 30 más
+- [[servicios/clinicas-y-centros/fisio/README|Fisio]]
+- … y 29 más
 
 ## Decisiones
 
@@ -86,7 +86,6 @@ tags:
 - [[knowledge/grafo/decisiones/D-043|D-043 · Envío real de los avisos por correo con el servidor del propio centro]]
 - [[knowledge/grafo/decisiones/D-054|D-054 · Hostelería como familia nueva y su lugar en el orden]]
 - [[knowledge/grafo/decisiones/D-050|D-050 · Clínicas y centros se da por terminado; se pasa a Oficios]]
-- [[knowledge/grafo/decisiones/D-053|D-053 · Servicios a medida como familia propia]]
 - [[knowledge/grafo/decisiones/D-057|D-057 · Presupuestos para autónomos, como perfil del programa de centros]]
 - [[knowledge/grafo/decisiones/D-049|D-049 · Validador de XML para la remesa SEPA]]
 - [[knowledge/grafo/decisiones/D-052|D-052 · El programa de centros funcionará como VERI*FACTU (remitiendo a la AEAT)]]

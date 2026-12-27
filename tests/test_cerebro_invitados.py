@@ -28,6 +28,17 @@ def test_no_lleva_documentos_privados_ni_por_el_grafo(hecho):
     assert b["pending"] == [] and brain_build.fugas(b) == []
 
 
+def test_no_cuenta_como_va_la_empresa_ni_lo_que_deciden_los_socios(hecho):
+    """Repaso R3 (27/12): salían el diagnóstico de la empresa y la tabla «Decisiones pendientes» entera."""
+    b = json.loads(hecho)
+    rutas = {d["p"] for d in b["docs"]}
+    assert not {r for r in rutas if r.startswith(("docs/00-", "docs/10-", "docs/38-"))}
+    assert not [c for c in b["chunks"] if c["h"].startswith("Decisiones pendientes")]
+    frases = ("0 ingresos", "sociedad sin constituir", "Acuerdo entre socios", "| Forma jurídica y facturación |",
+              "Precio del diagnóstico y del piloto")
+    assert [f for f in frases if f in hecho] == []  # en lista: comparar con el texto entero cuelga a pytest si falla
+
+
 def test_no_nombra_a_ninguna_empresa_del_estudio(hecho):
     reservado = brain_build.nombres_reservados()
     assert reservado.pattern.count("|") > 80  # las 75 empresas y los temas: si el estudio se mueve, esto avisa

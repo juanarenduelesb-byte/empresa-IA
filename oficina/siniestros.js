@@ -445,6 +445,7 @@
       el('div', {class: 'sn-qs'},
         cifra('De que llega a que se revisa', t.hasta_revisar ? dura(t.hasta_revisar.mediana_min) : 'Sin datos',
           t.hasta_revisar ? [tiempo(t.hasta_revisar), t.hasta_abrir ? 'Hasta abrir el parte: ' + dura(t.hasta_abrir.mediana_min) + ' (' + n(t.hasta_abrir.casos, 'caso', 'casos') + ').' : '',
+            m.siniestros > t.hasta_revisar.casos ? n(m.siniestros - t.hasta_revisar.casos, 'no cuenta', 'no cuentan') + ': sin revisar, cerrados antes o devueltos.' : '',
             'Es tiempo de reloj, con las esperas. No es lo que trabaja una persona.'] : ['Todavía no se ha revisado ninguno.']),
         cifra('Leídos bien a la primera', m.revisados ? l.sin_tocar + ' de ' + m.revisados + ' (' + l.por_ciento_sin_tocar + ' %)' : 'Sin datos',
           m.revisados ? [l.completados ? n(l.completados, 'necesitó', 'necesitaron') + ' que una persona dijera algo que no estaba en el mensaje.' : '',

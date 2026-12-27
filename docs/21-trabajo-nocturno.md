@@ -73,7 +73,7 @@ Lee su `CLAUDE.md`, `web/src/servicios/LEEME.md` y `docs/publicar-desde-github.m
 
 ### Línea agentes (rama `fase-1-mejoras`, nunca `main`)
 Con las reglas de docs/35 en la rama. Los subagentes que hagan falta están autorizados. **No se activa ni se desactiva nada.**
-- [ ] W16 · **Ficha corta para `fnz`, `conta`, `leg` y `seg`**, con sus normas ya leídas y sin relleno, examinada con casos nuevos frente a la larga y a no llevar ficha. En `fnz`, el fallo que hay que quitar es rellenar con ejemplos un dato que falta.
+- [~] (en curso, tanda de las 01:20, 01:32) W16 · **Ficha corta para `fnz`, `conta`, `leg` y `seg`**, con sus normas ya leídas y sin relleno, examinada con casos nuevos frente a la larga y a no llevar ficha. En `fnz`, el fallo que hay que quitar es rellenar con ejemplos un dato que falta.
 - [ ] W17 · docs/42 al día con ese resultado: qué cambia en las seis decisiones, en una página.
 
 ### Línea oficina

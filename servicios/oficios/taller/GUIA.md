@@ -1,5 +1,7 @@
 # Guía rápida: Taller
 
+La que ve quien lo usa está dentro del programa, en el botón **Guía** (N4): cambia según quién entra.
+
 Perfil `taller` del programa de [Clínicas y centros](../../clinicas-y-centros/programa/README.md) (D-051). Todo lo que sale en la demo es inventado: taller, clientes, matrículas, bastidores (empiezan por DEMO), aseguradoras, peritos, proveedores, NIF (B00000…) y precios. El texto del RD 1457/1986 que usa el programa está copiado del BOE en [normativa.md](normativa.md). Todo lo legal es borrador para el abogado.
 
 ## Probarlo

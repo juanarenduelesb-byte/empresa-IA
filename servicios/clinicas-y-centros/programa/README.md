@@ -21,6 +21,7 @@ Código del núcleo común de los ocho programas de la familia ([arquitectura](.
 | `centros/migraciones/0002_acceso_ficha.sql` | Registro de accesos a las fichas, que no se puede cambiar ni borrar (disparadores) |
 | `centros/app.py` | Servidor FastAPI: API JSON y la interfaz en la misma app, entrada con PIN, sesiones y límite de intentos |
 | `centros/web/` | Interfaz: `index.html`, `app.css` y `app.js`, sin librerías |
+| `centros/web/guia.js` | La guía del primer día, con el botón «Guía» (N4): bar, peluquería y taller, según quien entra. Texto fijo; `test_guia_n4.py` falla si nombra algo que ya no está en la pantalla |
 | `centros/migraciones/0003_peluqueria_estetica.sql` | Fórmulas de color, movimientos de stock, archivos de la ficha, consentimientos y sus retiradas (sin cambios ni borrado), avisos y sus interruptores; porcentaje de comisión guardado en cada línea de ticket |
 | `centros/formulas.py` | Fórmula de color de cada visita (marca, tono, oxidante, proporción, tiempo, zona y resultado) |
 | `centros/comisiones.py` | Comisiones por persona sobre servicios y producto entre dos fechas |

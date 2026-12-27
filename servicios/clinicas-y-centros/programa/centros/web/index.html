@@ -15,6 +15,7 @@
 <script src="/web/turnos.js" defer></script>
 <script src="/web/sala.js" defer></script>
 <script src="/web/recepcionista.js" defer></script>
+<script src="/web/guia.js" defer></script>
 </head>
 <body>
 <header id="cabecera" hidden>
@@ -42,6 +43,7 @@
   </nav>
   <p class="atajos" aria-hidden="true"><kbd>/</kbd> buscar · <kbd>N</kbd> cita · <kbd>C</kbd> caja</p>
   <span id="quien"></span>
+  <button type="button" id="abre-guia" class="secundario" data-vista="guia" hidden>Guía</button>
   <button type="button" id="salir" class="secundario">Salir</button>
 </header>
 <main id="principal"><p class="cargando">Cargando…</p></main>

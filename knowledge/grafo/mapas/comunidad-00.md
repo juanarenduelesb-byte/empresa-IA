@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 115
-cohesion: 0.12
+miembros: 113
+cohesion: 0.13
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-115 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
+113 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
 
 ## Documentos
 
@@ -23,16 +23,16 @@ tags:
 - [[docs/informes/2026-12-07|Informe de la mañana · 07/12/2026]]
 - [[docs/informes/2026-12-04|Informe de la mañana · 04/12/2026]]
 - [[docs/39-proceso-referencia|Proceso de referencia: estado y plan hasta el Control B]]
-- [[docs/informes/2026-12-03|Informe de la mañana · 03/12/2026]]
 - [[docs/informes/2026-12-08|Informe de la mañana · 08/12/2026]]
+- [[docs/informes/2026-12-03|Informe de la mañana · 03/12/2026]]
 - [[servicios/oficios/alojamientos/README|Alojamientos]]
 - [[servicios/clinicas-y-centros/CIERRE|Cierre de Clínicas y centros]]
 - [[servicios/empresas-y-autonomos/TERMINADO|Lista de terminado: Empresas y autónomos]]
 - [[docs/informes/2026-12-10|Informe de la mañana · 10/12/2026]]
 - [[docs/informes/2026-12-16|Informe de la mañana · 16/12/2026]]
 - [[servicios/oficios/alojamientos/AUDITORIA|Auditoría de Alojamientos (A10, 19/12/2026)]]
-- [[servicios/oficios/taller/GUIA|Guía rápida: Taller]]
 - [[servicios/oficios/reformas/GUIA|Guía rápida: Reformas]]
+- [[servicios/oficios/taller/GUIA|Guía rápida: Taller]]
 - [[servicios/hosteleria/TERMINADO|Lista de terminado: Hostelería]]
 - [[servicios/01-por-donde-empezar|Por dónde empezar]]
 - [[servicios/oficios/taller/AUDITORIA|Auditoría del Taller (T15, 14/12/2026)]]
@@ -51,29 +51,29 @@ tags:
 - [[servicios/oficios/reformas/README|Reformas]]
 - [[docs/informes/2026-12-15|Informe de la mañana · 15/12/2026]]
 - [[servicios/README|Servicios: programas por sector]]
+- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
 - [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
 - [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
-- [[servicios/oficios/reformas/normativa|Normativa de Reformas: IVA de las obras en vivienda y contenido de la factura]]
 - [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
 - [[docs/informes/2026-12-19|Informe de la mañana · 19/12/2026]]
-- [[servicios/00-analisis-competidor|Análisis de un competidor: catálogo de programas por sector (Saasophy)]]
-- [[servicios/clinicas-y-centros/peluqueria/GUIA|Guía de uso · Peluquería]]
+- [[servicios/oficios/reformas/normativa|Normativa de Reformas: IVA de las obras en vivienda y contenido de la factura]]
 - [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
 - [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
 - [[servicios/clinicas-y-centros/README|Clínicas y centros]]
 - [[servicios/oficios/concesionario/normativa|Normativa del Concesionario: IVA de los coches usados, factura, libro y garantía]]
 - [[servicios/oficios/concesionario/README|Concesionario]]
 - [[servicios/clinicas-y-centros/dental/GUIA|Guía de uso · Dental]]
+- [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
 - [[servicios/oficios/taller/normativa|Normativa del Taller: RD 1457/1986, artículos 9, 14, 15 y 16]]
 - [[docs/38-diagnostico-empresa|Diagnóstico de Esclusa a 18/12/2026]]
 - [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
-- [[servicios/clinicas-y-centros/fisio/GUIA|Guía rápida: Fisio]]
 - [[servicios/hosteleria/normativa|Normativa de Hostelería: lo leído y lo que falta]]
 - [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
-- [[servicios/clinicas-y-centros/fisio/README|Fisio]]
 - [[docs/informes/2026-12-22|Informe de la mañana · 22/12/2026]]
 - [[docs/informes/2026-12-20|Informe de la mañana · 20/12/2026]]
-- … y 31 más
+- [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
+- [[servicios/clinicas-y-centros/dental/README|Dental]]
+- … y 29 más
 
 ## Decisiones
 

@@ -150,7 +150,8 @@ header nav button[data-vista="gestion"] { --icono: url('data:image/svg+xml;utf8,
 header nav button:hover { background: var(--fondo); color: var(--tinta); border-color: transparent; }
 header nav button.activa { background: var(--acento-claro); color: var(--acento-tinta); }
 #quien { color: var(--suave); font-size: .85rem; }
-#salir { min-height: 34px; padding: 4px 12px; font-size: .88rem; }
+#salir, #abre-guia { min-height: 34px; padding: 4px 12px; font-size: .88rem; }
+#abre-guia.activa { background: var(--acento-claro); color: var(--acento-tinta); border-color: transparent; }
 
 @media (min-width: 1000px) {
   body:has(#cabecera:not([hidden])) { display: grid; grid-template-columns: var(--lateral) 1fr; grid-template-rows: 1fr auto; }
@@ -162,7 +163,7 @@ header nav button.activa { background: var(--acento-claro); color: var(--acento-
   body:has(#cabecera:not([hidden])) header nav { flex-direction: column; flex: 1; }
   body:has(#cabecera:not([hidden])) header nav button { width: 100%; }
   body:has(#cabecera:not([hidden])) #quien { padding: 12px 8px 4px; border-top: 1px solid var(--linea-suave); }
-  body:has(#cabecera:not([hidden])) #salir { margin: 0 8px; }
+  body:has(#cabecera:not([hidden])) :is(#salir, #abre-guia) { margin: 0 8px; }
   body:has(#cabecera:not([hidden])) > main { grid-column: 2; }
   body:has(#cabecera:not([hidden])) > .pie { grid-column: 2; }
 }
@@ -2317,3 +2318,19 @@ button.chip-turno:hover { border-color: var(--acento); }
 dialog:has(.revisa-factura) { width: min(1120px, calc(100vw - 32px)); max-width: none; } .revisa-factura { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; } .revisa-factura .papel { position: sticky; top: 0; display: grid; gap: 10px; justify-items: start; } .revisa-factura .papel img { width: 100%; max-height: 72vh; object-fit: contain; border: 1px solid var(--linea); border-radius: var(--radio-m); background: #fff; }
 .papel-electronico { width: 100%; display: grid; gap: 12px; padding: 16px; border: 1px solid var(--linea); border-radius: var(--radio-m); overflow-wrap: anywhere; } .papel-electronico p { margin: 0; } .papel-electronico dd { white-space: nowrap; } .kpis-dos { grid-template-columns: repeat(2, 1fr); } .partes-factura { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 800px) { .revisa-factura { grid-template-columns: minmax(0, 1fr); } .revisa-factura .papel { position: static; } .revisa-factura .papel img { max-height: 40vh; } }
+
+/* La guía dentro del programa (N4): bar, peluquería y taller */
+.guia-lista { list-style: none; margin: 0; padding: 0; }
+.guia-lista > li { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--linea-suave); break-inside: avoid; }
+.guia-lista > li:last-child { border-bottom: 0; }
+.guia-lista > li > div { display: flex; flex-direction: column; gap: 2px; font-size: .94rem; }
+.guia-lista > li > button { flex: none; }
+ol.guia-lista { counter-reset: paso; }
+ol.guia-lista > li { counter-increment: paso; }
+ol.guia-lista strong::before { content: counter(paso) ". "; }
+.guia-no { margin: 0; padding-left: 18px; }
+.guia-no li { padding: 4px 0; }
+@media (pointer: coarse) { .guia-lista > li > button { min-height: 40px; } }
+@media print { .columnas.guia { display: block; } .guia h2 { break-after: avoid; } }
+/* En el móvil, el nombre con «Guía» y «Salir», y debajo quién es y el buscador: en una sola fila el buscador no cabía */
+@media (max-width: 560px) { #nombre-centro { flex: 1 1 calc(100% - 170px); min-width: 0; } #quien { order: 1; } }

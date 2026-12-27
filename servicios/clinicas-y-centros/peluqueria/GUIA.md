@@ -1,5 +1,7 @@
 # Guía de uso · Peluquería
 
+La que ve quien lo usa está dentro del programa, en el botón **Guía** (N4): cambia según quién entra.
+
 Cómo se usa el programa en una peluquería o barbería, de la mañana al cierre. Lo que se ve en las capturas son **datos inventados** de la demo (`python3 -m centros --demo`, ver el [programa](../programa/README.md)). Estado y lo que falta para venderlo: [ficha](README.md) y [lista de terminado](../TERMINADO.md).
 
 ## Al abrir por la mañana

@@ -16,6 +16,7 @@ Se puede construir el de Windows desde un Mac y al revés. Hace falta internet y
 |---|---|
 | `lanzador.py` | Lo que se abre: enciende el programa, abre el navegador y enseña la ventana para apagarlo |
 | `construir.py` | Junta Python, bibliotecas y programa en un `.zip` por sistema |
+| [`SI-ALGO-VA-MAL.md`](SI-ALGO-VA-MAL.md) | Para quien dé soporte: qué pasa, por qué y qué se hace |
 | `requisitos.txt` | Las bibliotecas, con su versión y su huella (sale de `pide.in`) |
 
 ## Probarlo en tu Mac (Juan, cinco minutos)

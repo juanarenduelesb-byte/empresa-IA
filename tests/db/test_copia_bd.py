@@ -184,8 +184,9 @@ def test_la_orden_entera(base, srv, tmp_path, capsys):
         e = create_engine(make_url(base[0]).set(database="de_la_orden"))
         with e.connect() as c:
             # Todos, y del todo: la base la comparten otras pruebas, que dejan paradas de una sola capacidad.
-            assert c.execute(text("SELECT count(*) FROM cliente c WHERE NOT EXISTS (SELECT 1 FROM parada p WHERE "
-                                  "p.cliente_id = c.id AND p.capacidad IS NULL AND p.quitada_en IS NULL)")).scalar() == 0
+            sin_parar = c.execute(text("SELECT count(*) FROM cliente c WHERE NOT EXISTS (SELECT 1 FROM parada p WHERE "
+                                       "p.cliente_id = c.id AND p.capacidad IS NULL AND p.quitada_en IS NULL)"))
+            assert sin_parar.scalar() == 0
         e.dispose()
     finally:
         srv.sql("DROP DATABASE IF EXISTS de_la_orden", "postgres")

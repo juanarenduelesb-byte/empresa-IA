@@ -5,7 +5,7 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 
 ## Resumen
 
-- 7381 nodos: seccion 6435, documento 528, fuente 162, decision 66, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
+- 7382 nodos: seccion 6436, documento 528, fuente 162, decision 66, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
 - 11840 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 441 AMBIGUAS (para revisar).
 - 14 comunidades de temas.
 
@@ -36,8 +36,8 @@ Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 - **Habilidades de los agentes** · intermediación 0.026 · une la comunidad 4 con 0, 1, 2, 3, 6, 7
 - **L2 (puerta técnica)** · intermediación 0.011 · une la comunidad 13 con 0, 1, 2, 4, 5, 6
 - **Índice del conocimiento de Esclusa** · intermediación 0.008 · une la comunidad 2 con 0, 1, 4, 5, 6, 7
-- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.008 · une la comunidad 11 con 0, 1, 2, 4, 6, 7
 - **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.008 · une la comunidad 8 con 0, 1, 2, 4, 5, 7
+- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.008 · une la comunidad 11 con 0, 1, 2, 4, 6, 7
 - **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.008 · une la comunidad 1 con 0, 2, 4, 5, 6, 7
 - **Legal y privacidad** · intermediación 0.005 · une la comunidad 7 con 1, 2, 3, 4, 5, 6
 
@@ -104,7 +104,7 @@ Cohesión 0.1 · 48 nodos: Backend; Especialista en ciberseguridad; Plataforma y
 
 ### 11 · docs/atlas · Guia de Arranque Proyecto v1.4 Diseno Cerrado y Inventario documental
 
-Cohesión 0.24 · 43 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Inventario documental; Esclusa · empresa-IA, repositorio maestro; Flujo ceo; Ejecucion agentes; Motor conocimiento obsidian; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16; Comunicaciones estados (y 35 más)
+Cohesión 0.24 · 43 nodos: Guia de Arranque Proyecto v1.4 Diseno Cerrado; Inventario documental; Esclusa · empresa-IA, repositorio maestro; Ejecucion agentes; Flujo ceo; Motor conocimiento obsidian; Marco Integral Legal Ciberseguridad IA Espana UE 2026-11-16; Comunicaciones estados (y 35 más)
 
 ### 12 · processes/catalog · P22 · Gestión de errores y reintentos y P28 · Gestión de incidentes
 

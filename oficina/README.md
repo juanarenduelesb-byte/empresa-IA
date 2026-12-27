@@ -82,6 +82,8 @@ Cuando cambien los documentos, regenera el cerebro y vuelve a publicar `brain.js
 python3 tools/brain_build.py oficina/brain.json
 ```
 
+**Cerebro para invitados (O1, 27/12/2026).** `python3 tools/brain_build.py --invitados /tmp/invitados.json` hace otro sin lo de los socios, el dinero, las empresas reales, los planes internos ni los exámenes de los agentes: la lista está en `PRIVADO`. Se niega a guardarse si encuentra el nombre de una empresa del estudio o una frase copiada de esas carpetas. **No está subido.** La página tiene un solo `brain.json` para todos: cambiarlo se lo quita también a los socios, y esconderlo desde la página no protege, porque el archivo se puede leer igual. Para que cada uno vea lo suyo hacen falta dos artefactos, o quitar a los invitados. Lo decide Juan.
+
 Los datos de uso (encargos, reglas, fichas, habilidades, decisiones de la oficina, chats) se guardan con la capacidad `db` del artefacto. Sin ella, se guardan en el navegador.
 
 **Quién puede escribir (repaso del 24/12/2026).** La base la comparten todos los que entran con permiso para interactuar, también los invitados de fuera, y las tareas programadas. Por eso:

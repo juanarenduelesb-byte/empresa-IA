@@ -72,7 +72,7 @@ tags:
 - [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
 - [[servicios/hosteleria/normativa|Normativa de Hostelería: lo leído y lo que falta]]
 - [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
-- [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
+- [[docs/informes/2026-12-20|Informe de la mañana · 20/12/2026]]
 - … y 32 más
 
 ## Decisiones

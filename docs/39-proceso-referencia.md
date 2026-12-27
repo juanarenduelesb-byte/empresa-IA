@@ -265,7 +265,7 @@ Los de la fila alta y casi todos los de texto **no se ven hoy** porque el modelo
 - **El detector de órdenes escondidas veía muy pocas:** 3 de 30 en mensajes que no conocía; ahora 17 de 30. Se le siguen escapando 13.
 - `python -m varios.seguros.medicion --banco 50` mide los 50 y separa lo que falla por las reglas.
 
-**Queda:** tres casos sin regla (S48, S49 y S50, pregunta 29 de docs/21) y que los lea un tramitador. Con el modelo simulado, nada de esto mide si una IA los entendería.
+**Queda:** tres casos sin regla (S48, S49 y S50, pregunta 32 de docs/21) y que los lea un tramitador. Con el modelo simulado, nada de esto mide si una IA los entendería.
 
 ### Q15 · Cifras que un cliente entiende
 **Hecho el 27/12:** «Cómo va», en Siniestros cuando no hay ninguno abierto. `src/varios/seguros/metricas.py`, `GET /siniestros/metricas` y pruebas en `tests/db/test_metricas_siniestro.py`. Se calcula al pedirlo con lo que ya estaba guardado: ni tablas ni columnas nuevas.

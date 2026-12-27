@@ -10,6 +10,7 @@ La demo publicada en esclusa.eu, zona de Servicios. Hace falta la contraseña: p
 
 - **Siempre es la misma.** Dentro de la demo es miércoles 23 de diciembre, a las 11:20, la abras cuando la abras. Los nombres y las cifras del guion son los que vas a ver.
 - **Se puede romper.** Al recargar la página vuelve al principio. Nada de lo que se escribe sale del navegador.
+- **En taller y peluquería hay una sección «Recepcionista»** (desde el 27/12). No está en el guion ni se vende: contesta por escrito con reglas, sin IA, y no está conectado a WhatsApp ni al teléfono. Si preguntan, se le escribe un mensaje delante y se dice eso.
 - **No apuntes datos de verdad**, ni del dueño ni de un cliente suyo.
 
 ## Preparación (cinco minutos, en el coche o en casa)

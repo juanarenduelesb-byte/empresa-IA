@@ -56,7 +56,7 @@ Tres negocios: **bar o restaurante, taller y peluquería**. Marca: `docs/40`. To
 - [x] N1 · **Paquete instalable** sin repositorio, sin GitHub y sin abrir una terminal: comparar las formas de empaquetarlo, proponer una en DECISIONS.md (propuesta, sin aprobar) y dejar el guion que lo construye para Mac y Windows. Aquí se prueba de verdad en Linux en una carpeta limpia y sin red; lo de Mac y Windows queda dicho como no probado, con los pasos exactos para que Juan lo pruebe en cinco minutos en su Mac. El paquete no se sube al repositorio.
 - [x] N2 · **El primer día:** instalación vacía de bar, taller y peluquería, y meter lo suyo (clientes, carta, tarifas, equipo, PIN) desde archivos sucios como los que tendrá. Se cuentan los pasos y dónde se atasca alguien que no sabe; se arregla lo que atasque.
 - [x] N3 · **Actualizar y recuperar:** una base con datos hecha con la versión de hace tres semanas (historial de Git) se actualiza sin perder nada; y se restaura una copia en «otro ordenador» solo con la carpeta y la clave. Pruebas que lo repitan.
-- [ ] N4 · **Guía de cada uno de los tres dentro del programa**, corta y con lo que se busca el primer día, y una hoja de «si algo va mal» para quien dé soporte.
+- [~] (en curso, tanda de las 01:20, 01:20) N4 · **Guía de cada uno de los tres dentro del programa**, corta y con lo que se busca el primer día, y una hoja de «si algo va mal» para quien dé soporte.
 
 ### Línea referencia (prioridad D-011; Control B el 15/01)
 Lee docs/10 (S8 a S11) y docs/39. Mira primero qué está hecho: no se repite nada.

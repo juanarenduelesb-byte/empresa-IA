@@ -1,15 +1,15 @@
 ---
 tipo: "mapa"
 comunidad: 0
-miembros: 129
-cohesion: 0.13
+miembros: 137
+cohesion: 0.12
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 0 · processes/catalog · Auditoría de agentes y habilidades frente a los procesos (M-040) y 2026-12-06-seleccion-mercado-y-plan.xlsx
 
-129 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
+137 nodos agrupados por el algoritmo de Louvain. Cohesión 0.12.
 
 ## Documentos
 
@@ -28,8 +28,8 @@ tags:
 - [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
 - [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
 - [[knowledge/procesos/automatizacion|Especialista en automatización]]
-- [[processes/catalog/P11-entrega-y-cierre|P11 · Entrega y cierre]]
 - [[negocio/_texto/knowledge/administracion-finanzas/hojas/precio-y-caja.xlsx|precio-y-caja.xlsx]]
+- [[processes/catalog/P11-entrega-y-cierre|P11 · Entrega y cierre]]
 - [[processes/catalog/P12-gestion-de-cambios|P12 · Gestión de cambios]]
 - [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
 - [[processes/catalog/P02-clasificacion-y-triaje|P02 · Clasificación y triaje]]
@@ -38,22 +38,23 @@ tags:
 - [[processes/catalog/P05-diseno-del-plan|P05 · Diseño del plan]]
 - [[knowledge/ingenieria/README|Ingeniería y tecnología]]
 - [[processes/catalog/P20-seguridad-de-entradas-e-inyeccion-de-instrucciones|P20 · Seguridad de entradas e inyección de instrucciones]]
+- [[processes/catalog/P09-control-de-calidad|P09 · Control de calidad]]
 - [[processes/catalog/P25-gestion-de-cambios-y-versiones|P25 · Gestión de cambios y versiones]]
 - [[knowledge/ingenieria/integraciones|Especialista en integraciones]]
-- [[processes/catalog/P09-control-de-calidad|P09 · Control de calidad]]
 - [[processes/catalog/P29-gestion-de-costes-y-capacidad|P29 · Gestión de costes y capacidad]]
 - [[processes/catalog/P21-ejecucion-segura-de-herramientas|P21 · Ejecución segura de herramientas]]
+- [[processes/catalog/P14-gestion-de-permisos-y-aislamiento|P14 · Gestión de permisos y aislamiento]]
 - [[processes/catalog/P16-gobierno-de-modelos-e-instrucciones|P16 · Gobierno de modelos e instrucciones]]
 - [[processes/catalog/P01-alta-y-recepcion-de-peticion|P01 · Alta y recepción de petición]]
-- [[processes/catalog/P14-gestion-de-permisos-y-aislamiento|P14 · Gestión de permisos y aislamiento]]
 - [[processes/catalog/P28-gestion-de-incidentes|P28 · Gestión de incidentes]]
 - [[processes/catalog/P04-recuperacion-de-conocimiento|P04 · Recuperación de conocimiento]]
 - [[processes/catalog/P30-gestion-de-identidades-y-secretos|P30 · Gestión de identidades y secretos]]
 - [[processes/catalog/P13-aprendizaje-y-actualizacion-de-la-wiki|P13 · Aprendizaje y actualización de la wiki]]
+- [[knowledge/plantillas/README|Plantillas]]
 - [[knowledge/seguridad-legal/README|Seguridad, privacidad, legal y cumplimiento]]
-- [[processes/catalog/P08-ejecucion-de-tareas|P08 · Ejecución de tareas]]
 - [[processes/catalog/P36-gestion-del-catalogo-de-conectores|P36 · Gestión del catálogo de conectores]]
 - [[knowledge/direccion/README|Dirección y gobierno]]
+- [[processes/catalog/P08-ejecucion-de-tareas|P08 · Ejecución de tareas]]
 - [[processes/catalog/P15-observabilidad-e-incidencias|P15 · Observabilidad e incidencias]]
 - [[processes/catalog/P10-aprobacion-humana|P10 · Aprobación humana]]
 - [[processes/catalog/P18-evaluacion-y-mejora|P18 · Evaluación y mejora]]
@@ -72,13 +73,14 @@ tags:
 - [[processes/tests/README|Plan de pruebas de procesos]]
 - [[processes/catalog/P03-gestion-de-aclaraciones|P03 · Gestión de aclaraciones]]
 - [[integrations/catalog/README|Catálogo de integraciones]]
-- [[processes/definitions/README|Definiciones ejecutables]]
-- … y 11 más
+- … y 14 más
 
 ## Procesos
 
 - [[processes/catalog/P22-gestion-de-errores-y-reintentos|P22 · Gestión de errores y reintentos]]
 - [[processes/catalog/P28-gestion-de-incidentes|P28 · Gestión de incidentes]]
+- [[processes/catalog/P32-descubrimiento-de-procesos|P32 · Descubrimiento de procesos]]
+- [[processes/catalog/P33-diseno-y-validacion-to-be|P33 · Diseño y validación TO-BE]]
 - [[processes/catalog/P02-clasificacion-y-triaje|P02 · Clasificación y triaje]]
 - [[processes/catalog/P11-entrega-y-cierre|P11 · Entrega y cierre]]
 - [[processes/catalog/P10-aprobacion-humana|P10 · Aprobación humana]]
@@ -93,6 +95,7 @@ tags:
 - [[processes/catalog/P30-gestion-de-identidades-y-secretos|P30 · Gestión de identidades y secretos]]
 - [[processes/catalog/P37-medicion-de-rendimiento-y-valor|P37 · Medición de rendimiento y valor]]
 - [[processes/catalog/P13-aprendizaje-y-actualizacion-de-la-wiki|P13 · Aprendizaje y actualización de la wiki]]
+- [[processes/catalog/P34-gestion-de-definiciones-de-proceso|P34 · Gestión de definiciones de proceso]]
 - [[processes/catalog/P04-recuperacion-de-conocimiento|P04 · Recuperación de conocimiento]]
 - [[processes/catalog/P14-gestion-de-permisos-y-aislamiento|P14 · Gestión de permisos y aislamiento]]
 - [[processes/catalog/P23-evaluacion-de-agentes-y-modelos|P23 · Evaluación de agentes y modelos]]
@@ -120,9 +123,11 @@ tags:
 - [[knowledge/procesos/automatizacion|Especialista en automatización]]
 - [[knowledge/seguridad-legal/calidad-riesgos|Especialista en calidad y riesgos]]
 - [[knowledge/ingenieria/datos-ia|Arquitecto de datos e IA]]
+- [[knowledge/procesos/arquitecto-procesos|Arquitecto de procesos]]
 - [[knowledge/direccion/decisiones-seguimiento|Responsable de decisiones y seguimiento]]
 - [[knowledge/ingenieria/evaluacion-ia|Especialista en evaluación de IA]]
 - [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
+- [[knowledge/procesos/metricas|Especialista en métricas]]
 - [[knowledge/ingenieria/arquitecto-tecnico|Arquitecto técnico]]
 - [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
 - [[knowledge/ingenieria/integraciones|Especialista en integraciones]]

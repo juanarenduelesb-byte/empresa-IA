@@ -11,11 +11,12 @@ from datetime import date, datetime
 
 from fastapi import FastAPI
 from fastapi.responses import Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 
 from . import clientes, presupuestos, presupuestos_firma, presupuestos_ia, presupuestos_seguimiento
 from .db import transaccion
 from .errores import DatoNoValido
+from .limpio import Entrada as _Entrada
 
 # El perfil no factura ni cobra (por eso queda fuera de VERI*FACTU): estas rutas no existen para él.
 SIN_FACTURAR = ("/api/caja", "/api/cobros", "/api/tickets", "/api/facturas", "/api/facturacion", "/api/impuestos",
@@ -45,10 +46,6 @@ def motivo_prohibido(ruta: str, rol: str, metodo: str, factura: bool = False) ->
     return None
 
 
-class _Entrada(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-
 class PresDatos(_Entrada):
     titulo: str | None = Field(default=None, max_length=200)
     lugar: str | None = Field(default=None, max_length=300)
@@ -59,6 +56,11 @@ class PresDatos(_Entrada):
     validez_dias: int | None = None
     condiciones: str | None = Field(default=None, max_length=3000)
     contrato: str | None = Field(default=None, max_length=20)
+    cada: str | None = Field(default=None, max_length=12)
+
+
+class PresCambio(PresDatos):
+    vistos: PresDatos | None = None  # lo que había en la pantalla en lo que se cambia (`visto.campos`)
 
 
 class PresNuevo(PresDatos):
@@ -75,6 +77,11 @@ class PresLinea(_Entrada):
     iva_bp: int | None = None
     opcional: bool | None = None
     mover: str | None = Field(default=None, max_length=10)
+    huella_vista: str | None = Field(default=None, max_length=64)  # la línea tal como estaba al abrirla
+
+
+class PresPresentar(_Entrada):
+    huella_vista: str | None = Field(default=None, max_length=64)  # el borrador que se tiene delante al presentarlo
 
 
 class PresPerdido(_Entrada):
@@ -219,10 +226,11 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, ahora: 
         return r
 
     @app.patch("/api/presupuestos/{pres_id}")
-    def cambiar_presupuesto(pres_id: int, datos: PresDatos, s: Ses, conn: Conn):
+    def cambiar_presupuesto(pres_id: int, datos: PresCambio, s: Ses, conn: Conn):
         entra(s)
-        return cambia(conn, s, pres_id, lambda: presupuestos.cambiar(conn, pres_id, _puestos(datos, NULOS_PRES),
-                                                                     _momento()))
+        vistos = datos.vistos.model_dump(exclude_unset=True) if datos.vistos else None
+        return cambia(conn, s, pres_id, lambda: presupuestos.cambiar(
+            conn, pres_id, _puestos(datos, NULOS_PRES, {"vistos"}), _momento(), vistos))
 
     @app.delete("/api/presupuestos/{pres_id}")
     def descartar_presupuesto(pres_id: int, s: Ses, conn: Conn):
@@ -236,20 +244,22 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, ahora: 
     def nueva_linea_presupuesto(pres_id: int, datos: PresLinea, s: Ses, conn: Conn):
         entra(s)
         return cambia(conn, s, pres_id, lambda: presupuestos.anadir_linea(
-            conn, pres_id, _puestos(datos, NULOS_LINEA, {"mover"}), _momento()))
+            conn, pres_id, _puestos(datos, NULOS_LINEA, {"mover", "huella_vista"}), _momento()))
 
     @app.patch("/api/presupuestos/lineas/{linea_id}")
     def cambiar_linea_presupuesto(linea_id: int, datos: PresLinea, s: Ses, conn: Conn):
         entra(s)
         pres_id = presupuestos.pres_de_linea(conn, linea_id)
         return cambia(conn, s, pres_id, lambda: presupuestos.cambiar_linea(
-            conn, linea_id, _puestos(datos, NULOS_LINEA, {"mover", "partida_id"}), datos.mover, _momento()))
+            conn, linea_id, _puestos(datos, NULOS_LINEA, {"mover", "partida_id", "huella_vista"}), datos.mover,
+            _momento(), datos.huella_vista))
 
     @app.delete("/api/presupuestos/lineas/{linea_id}")
-    def quitar_linea_presupuesto(linea_id: int, s: Ses, conn: Conn):
+    def quitar_linea_presupuesto(linea_id: int, s: Ses, conn: Conn, huella_vista: str | None = None):
         entra(s)
         pres_id = presupuestos.pres_de_linea(conn, linea_id)
-        return cambia(conn, s, pres_id, lambda: presupuestos.quitar_linea(conn, linea_id, _momento()))
+        return cambia(conn, s, pres_id, lambda: presupuestos.quitar_linea(conn, linea_id, _momento(),
+                                                                          huella_vista))
 
     @app.post("/api/presupuestos/{pres_id}/describir", status_code=201)
     def describir_presupuesto(pres_id: int, datos: Descripcion, s: Ses):
@@ -268,10 +278,10 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, ahora: 
             return {**vista(base, pres_id), "propuesta": r}
 
     @app.post("/api/presupuestos/{pres_id}/presentar", status_code=201)
-    def presentar_presupuesto(pres_id: int, s: Ses, conn: Conn):
+    def presentar_presupuesto(pres_id: int, s: Ses, conn: Conn, datos: PresPresentar | None = None):
         entra(s)
         with transaccion(conn):
-            vid = presupuestos.presentar(conn, pres_id, s.persona_id, _momento())
+            vid = presupuestos.presentar(conn, pres_id, s.persona_id, _momento(), datos.huella_vista if datos else None)
             apunta(conn, s, pres_id, "cambiar")
         return {**vista(conn, pres_id), "version_id": vid}
 

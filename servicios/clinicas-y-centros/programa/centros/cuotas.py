@@ -132,6 +132,8 @@ def nombre_mes(periodo: str) -> str:
 
 def _periodo(periodo: str) -> tuple[date, date]:
     try:
+        if not re.fullmatch(r"[0-9]{4}-[0-9]{2}", periodo or ""):  # se compara como texto: «2027-3» no serviría
+            raise ValueError
         anio, mes = (int(x) for x in periodo.split("-"))
         primero = date(anio, mes, 1)
     except ValueError:
@@ -297,7 +299,7 @@ def alta_cuota(conn: sqlite3.Connection, cliente_id: int, tarifa_id: int, desde:
     _cliente(conn, cliente_id)
     _persona(conn, persona_id)
     d = _dia(desde, "Desde")
-    if d < hoy.replace(day=1) - timedelta(days=1):
+    if d < hoy.replace(day=1):  # con el último día del mes pasado se le cobraría ese mes entero por un día
         raise DatoNoValido("La cuota empieza este mes o más adelante.")
     with transaccion(conn):
         t = conn.execute("SELECT * FROM tarifa WHERE id = ? AND activa = 1", (tarifa_id,)).fetchone()

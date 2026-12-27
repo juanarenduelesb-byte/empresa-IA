@@ -19,16 +19,17 @@ import sqlite3
 from collections.abc import Callable
 
 from fastapi import FastAPI, Request, Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from . import almacen, carta, cocina, copias, sala, turnos, ventas_tpv
 from .errores import DatoNoValido
+from .limpio import Entrada as _Entrada
 
 GESTION = ("admin", "recepcion")
 # Lo que usa este perfil. Lo demás (clientes, citas, caja, facturas…) no existe aquí, aunque la ruta sea nueva.
 PERMITIDAS = ("/api/catalogo", "/api/hoy", "/api/sesion", "/api/yo", "/api/carta", "/api/cocina", "/api/almacen",
               "/api/turnos", "/api/sala", "/api/gestion", "/api/copias", "/api/exportar.zip",
-              "/api/importaciones", "/api/red")
+              "/api/importar", "/api/importaciones", "/api/red")
 
 
 def motivo_prohibido(ruta: str) -> str | None:
@@ -47,8 +48,7 @@ def hoy(conn: sqlite3.Connection, ahora: str, rol: str, persona_id: int) -> dict
             "copias": copias.resumen(conn) if rol in GESTION else None}
 
 
-class _Entrada(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+_HUELLA = Field(default=None, max_length=64)  # lo que enseñaba la pantalla al abrirlo (`visto.py`)
 
 
 class IngredienteNuevo(_Entrada):
@@ -69,6 +69,7 @@ class Alergeno(_Entrada):
 
 class Alergenos(_Entrada):
     alergenos: list[Alergeno] = Field(max_length=14)
+    huella_vista: str | None = _HUELLA
 
 
 class Precio(_Entrada):
@@ -103,6 +104,7 @@ class Plato(_Entrada):
     activo: bool = True
     lineas: list[Linea] = Field(default=[], max_length=80)
     puede: list[Puede] = Field(default=[], max_length=14)
+    huella_vista: str | None = _HUELLA
 
 
 class Ajustes(_Entrada):
@@ -191,6 +193,11 @@ class Pedido(_Entrada):
     para_dia: str | None = Field(default=None, pattern=_FECHA)
     nota: str | None = Field(default=None, max_length=400)
     lineas: list[LineaPedido] = Field(max_length=200)
+    huella_vista: str | None = _HUELLA
+
+
+class PedidoMandado(_Entrada):
+    huella_vista: str | None = _HUELLA
 
 
 class LineaRecibida(_Entrada):
@@ -216,6 +223,8 @@ class Recepcion(_Entrada):
 
 class Partida(_Entrada):
     tirado_d: int | None = None
+    # Con esta, las demás caducadas hace más de una semana de las que tampoco queda nada (dirección y recepción).
+    antiguas: list[int] | None = Field(default=None, min_length=1, max_length=20000)
 
 
 class Merma(_Entrada):
@@ -262,11 +271,16 @@ class Turno(_Entrada):
     fin: str = Field(pattern=_HORA)
     puesto_id: int
     nota: str | None = Field(default=None, max_length=200)
+    huella_vista: str | None = _HUELLA
 
 
 class Semana(_Entrada):
     semana: str = Field(pattern=_FECHA)
     motivo: str | None = Field(default=None, max_length=400)
+
+
+class Publicar(Semana):
+    huella_vista: str | None = _HUELLA  # la semana que se tiene delante al publicarla
 
 
 class FichaTurnos(_Entrada):
@@ -323,6 +337,7 @@ class Reserva(_Entrada):
     menu_id: int | None = None
     encargo: bool = False
     senal_cent: int = Field(default=0, ge=0, le=100_000_000)
+    huella_vista: str | None = _HUELLA
 
 
 class EstadoReserva(_Entrada):
@@ -388,7 +403,7 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direcci
     @app.get("/api/carta/consulta")
     def consultar_mesa(s: Ses, conn: Conn, alergias: str):
         modulo("carta")
-        return carta.consulta(conn, [int(x) if x.isdigit() else 0 for x in alergias.split(",")][:14])
+        return carta.consulta(conn, [int(x) if x.isdecimal() else 0 for x in alergias.split(",")][:14])
 
     @app.get("/api/carta/ingredientes")
     def ver_ingredientes(s: Ses, conn: Conn):
@@ -409,7 +424,8 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direcci
     @app.put("/api/carta/ingredientes/{ingrediente_id}/alergenos")
     def poner_alergenos(ingrediente_id: int, datos: Alergenos, s: Ses, conn: Conn):
         manda(s)
-        carta.poner_alergenos(conn, s.persona_id, ahora(), ingrediente_id, [a.model_dump() for a in datos.alergenos])
+        carta.poner_alergenos(conn, s.persona_id, ahora(), ingrediente_id, [a.model_dump() for a in datos.alergenos],
+                              datos.huella_vista)
         return {"ok": True}
 
     @app.post("/api/carta/ingredientes/{ingrediente_id}/precios", status_code=201)
@@ -571,9 +587,9 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direcci
         return {"id": almacen.guardar_pedido(conn, s.persona_id, ahora(), **datos.model_dump(), pedido_id=pedido_id)}
 
     @app.post("/api/almacen/pedidos/{pedido_id}/mandado")
-    def pedido_mandado(pedido_id: int, s: Ses, conn: Conn):
+    def pedido_mandado(pedido_id: int, s: Ses, conn: Conn, datos: PedidoMandado | None = None):
         manda(s, "almacen")
-        almacen.marcar_pedido(conn, s.persona_id, ahora(), pedido_id)
+        almacen.marcar_pedido(conn, s.persona_id, ahora(), pedido_id, datos.huella_vista if datos else None)
         return {"ok": True}
 
     @app.post("/api/almacen/pedidos/{pedido_id}/cerrar")
@@ -600,6 +616,11 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direcci
     @app.post("/api/almacen/partidas/{linea_id}/cerrar", status_code=201)
     def cerrar_partida(linea_id: int, datos: Partida, s: Ses, conn: Conn):
         modulo("almacen")
+        if datos.antiguas:
+            gestion(s)
+            if datos.tirado_d is not None:
+                raise DatoNoValido("Lo que se tira se apunta partida a partida.")
+            return {"cerradas": almacen.cerrar_antiguas(conn, s.persona_id, ahora(), [linea_id, *datos.antiguas])}
         almacen.cerrar_partida(conn, s.persona_id, ahora(), linea_id, datos.tirado_d)
         return {"ok": True}
 
@@ -682,9 +703,9 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direcci
         return {"id": turnos.poner_turno(conn, s.persona_id, ahora(), **datos.model_dump(), turno_id=turno_id)}
 
     @app.delete("/api/turnos/turno/{turno_id}")
-    def quitar_turno(turno_id: int, s: Ses, conn: Conn):
+    def quitar_turno(turno_id: int, s: Ses, conn: Conn, huella_vista: str | None = None):
         manda(s, "turnos")
-        turnos.quitar_turno(conn, turno_id)
+        turnos.quitar_turno(conn, turno_id, huella_vista)
         return {"ok": True}
 
     @app.post("/api/turnos/semana/copiar")
@@ -693,9 +714,9 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direcci
         return turnos.copiar_semana(conn, s.persona_id, ahora(), datos.semana)
 
     @app.post("/api/turnos/semana/publicar", status_code=201)
-    def publicar_semana(datos: Semana, s: Ses, conn: Conn):
+    def publicar_semana(datos: Publicar, s: Ses, conn: Conn):
         manda(s, "turnos")
-        turnos.publicar(conn, s.persona_id, ahora(), datos.semana, datos.motivo)
+        turnos.publicar(conn, s.persona_id, ahora(), datos.semana, datos.motivo, datos.huella_vista)
         return {"ok": True}
 
     @app.put("/api/turnos/personas/{persona_id}")
@@ -797,7 +818,8 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direcci
         modulo("sala")
         if not sala.HORA.fullmatch(hora) or not 1 <= personas <= 500:
             raise DatoNoValido("Di la hora y cuántas personas son.")
-        return {"opciones": sala.proponer(conn, fecha, servicio_id, hora, personas, zona_id, reserva_id)}
+        return {"opciones": sala.proponer(conn, fecha, servicio_id, hora, personas, zona_id, reserva_id,
+                                          ahora())}
 
     @app.post("/api/sala/reservas", status_code=201)
     def nueva_reserva(datos: Reserva, s: Ses, conn: Conn):
@@ -847,7 +869,7 @@ def montar(app: FastAPI, Ses, Conn, modulo: Callable, gestion: Callable, direcci
     @app.put("/api/sala/servicios/{servicio_id}")
     def cambiar_servicio_sala(servicio_id: int, datos: ServicioSala, s: Ses, conn: Conn):
         manda(s, "sala")
-        return {"id": sala.guardar_servicio(conn, datos.model_dump(), servicio_id)}
+        return {"id": sala.guardar_servicio(conn, datos.model_dump(), servicio_id, ahora())}
 
     @app.post("/api/sala/zonas", status_code=201)
     def nueva_zona_sala(datos: ZonaSala, s: Ses, conn: Conn):

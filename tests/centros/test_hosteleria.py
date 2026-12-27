@@ -515,3 +515,26 @@ def test_la_demo_tiene_un_mes_de_verdad_y_algo_que_resolver(web):
 def test_sigue_sin_activar():
     """D-012: activar un sector lo decide un socio."""
     assert "hosteleria" not in perfiles.sectores() and "hosteleria" not in perfiles.en_preparacion()
+
+
+# ---------- repaso del 25/12 (tanda de las 17:20) ----------
+
+
+def test_una_elaboracion_sin_receta_no_pasa_por_limpia(bar):
+    """Una bechamel sin rellenar lleva leche igual: el plato que la usa no puede salir como «no lleva»."""
+    pan = ing(bar, "Pan rallado", [{"codigo": 1, "cuales": ["trigo"]}], (1000, 200))
+    vacia = {"nombre": "Bechamel", "tipo": "elaboracion", "unidad": "g", "rinde_d": 10000, "lineas": []}
+    b = carta.guardar_plato(bar, 1, AHORA, vacia)
+    croquetas = plato(bar, "Croquetas", [{"ingrediente_id": pan, "cantidad_d": 200},
+                                         {"elaboracion_id": b, "cantidad_d": 1000}])
+    assert en_carta(bar, "Croquetas")["sin_revisar"] == ["La receta de Bechamel"]
+    assert carta.consulta(bar, [7])["platos"][0]["estado"] == "preguntar"
+    assert carta.consulta(bar, [1])["platos"][0]["estado"] == "lleva"  # lo que se sabe sigue mandando
+    # Y su coste tampoco es cero: falta.
+    v = carta.ver_plato(bar, croquetas)
+    assert v["cuentas"]["sin_precio"] == ["La receta de Bechamel"] and v["cuentas"]["margen_bp"] is None
+    leche = ing(bar, "Leche", [{"codigo": 7}], (1000, 100))
+    carta.guardar_plato(bar, 1, AHORA, vacia | {"lineas": [{"ingrediente_id": leche, "cantidad_d": 9000}]}, b)
+    assert carta.consulta(bar, [7])["platos"][0]["estado"] == "lleva"
+    carta.guardar_plato(bar, 1, AHORA, vacia, b)  # y si se vacía después, vuelve a preguntar
+    assert carta.consulta(bar, [7])["platos"][0]["estado"] == "preguntar"

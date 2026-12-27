@@ -258,7 +258,48 @@ def test_con_poco_tiempo_o_ya_cobrada_lo_decide_una_persona(pelu):
     assert "ya está pagada" in v["dice"] and pelu.estado(pagada)[0] == "pendiente"
 
 
+@pytest.mark.parametrize("si", ["anular", "cambiar"])
+def test_un_si_que_llega_tarde_no_toca_la_cita(pelu, si):
+    """Repaso R del 25/12: el margen solo se miraba al elegir la cita. Un «sí» al día siguiente la anulaba igual."""
+    cita = pelu.cita(pelu.ana, "2027-02-12T10:00", "Corte de pelo")
+    texto = "anula mi cita" if si == "anular" else "quiero cambiar la cita del viernes al lunes a las 5"
+    v = pelu.habla("611223344", texto)
+    v = pelu.sigue(v["id"], "sí", ahora=datetime(2027, 2, 12, 8, 0))  # quedan dos horas
+    assert v["estado"] == "persona" and pelu.estado(cita) == ("pendiente", "2027-02-12T10:00")
+    v = pelu.habla("611223344", texto)
+    v = pelu.sigue(v["id"], "sí", ahora=datetime(2027, 2, 13, 9, 0))  # ya fue
+    assert "ya ha pasado" in v["dice"] and pelu.estado(cita) == ("pendiente", "2027-02-12T10:00")
+
+
+def test_no_da_una_hora_que_ya_ha_pasado(pelu):
+    antes = pelu.citas()
+    v = pelu.habla("611223344", "quiero cita de corte de pelo mañana a las 10")
+    tarde = pelu.sigue(v["id"], "sí", ahora=datetime(2027, 2, 11, 12, 0))
+    assert "ya no te la puedo dar" in tarde["dice"] and pelu.citas() == antes and tarde["opciones"]
+
+
+def test_tardar_unos_minutos_en_decir_que_si_no_quita_la_hora(pelu):
+    recepcionista.cambiar_ajustes(pelu.conn, {"horas_antes": 2})
+    v = pelu.habla("611223344", "quiero cita de corte de pelo hoy a las 13")
+    assert "Hecho" in pelu.sigue(v["id"], "sí", ahora=datetime(2027, 2, 10, 11, 20))["dice"]
+
+
 # ---------- lo delicado ----------
+
+
+@pytest.mark.parametrize(("texto", "cual"), [
+    ("mi mujer no reacciona", "vital"), ("ha perdido el conocimiento", "vital"), ("perdió el sentido", "vital"),
+    ("tiene la boca torcida y habla raro", "vital"), ("se me hincha la lengua", "vital"),
+    ("tengo la cara y la garganta hinchadas", "vital"), ("me ha dado una reacción alérgica fuerte", "vital"),
+    ("mi hijo se ha tragado una pila", "vital"), ("ha bebido lejía", "vital"), ("quiero desaparecer", "crisis"),
+    ("me corto los brazos", "crisis"), ("estaríais todos mejor sin mí", "crisis"), ("me han pegado", "violencia"),
+    # Lo de todos los días no es una urgencia.
+    ("tengo la cara hinchada por la muela", None), ("se me duerme el brazo al dormir", None),
+    ("quiero cortarme el pelo", None), ("me han pegado un golpe por detrás", None),
+    ("me va mejor sin mi coche", None),
+    ("me muero de hambre, ¿a qué hora cerráis?", None), ("me corto las puntas", None)])
+def test_urgencias_que_no_se_veian(texto, cual):
+    assert lengua.urgencia(lengua.plano(texto)) == cual
 
 
 @pytest.mark.parametrize("texto, telefono", [
@@ -514,3 +555,258 @@ def test_la_demo_se_llena_hablando_con_el_de_verdad(sector):
     r = recepcionista.resumen(c, AHORA)
     assert r["recados"] and r["atendidos"] and r["cifras"]["conversaciones"] >= 6
     assert r["cifras"]["cambiadas"] + r["cifras"]["anuladas"] >= 1
+
+
+# ---------- repaso del 25/12 (tanda de las 17:20) ----------
+
+
+def test_abrir_otra_conversacion_no_da_mas_intentos(pelu):
+    """Dos fallos por conversación no son un límite si se puede abrir otra: se cuenta por teléfono y día."""
+    c = pelu.cita(pelu.ana, "2027-02-15T10:00")
+    for _ in range(2):
+        v = pelu.habla("633000111", "anular mi cita", "Ana Ruiz", "611223344", "el martes", "Ana Ruiz", "611223344",
+                       "el miércoles")
+        assert v["estado"] == "persona"
+    bien = ("anular mi cita", "Ana Ruiz", "611223344", "el lunes 15", "sí")
+    v = pelu.habla("633000111", *bien)
+    assert v["estado"] == "persona" and pelu.estado(c)[0] != "anulada"
+    assert any("varios datos que no casan" in r["texto"] for r in pelu.recados())
+    # A Ana, desde su teléfono, no le afecta; y al otro se le pasa al día siguiente.
+    assert "15 de febrero" in pelu.habla("611223344", "anular mi cita")["dice"]
+    v = pelu.habla("633000111", "anular mi cita", ahora=datetime(2027, 2, 11, 11, 30))
+    assert "Nombre y apellido" in v["dice"]
+
+
+def test_en_el_taller_tampoco_se_prueban_resguardos_sin_fin(taller):
+    for _ in range(2):
+        v = taller.habla("633000111", "¿cómo va mi coche?", "1234 ZZZ", "OR-2027-1", "1234 ZZZ", "OR-2027-2")
+        assert v["estado"] == "persona"
+    v = taller.habla("633000111", "¿cómo va mi coche?")
+    assert v["estado"] == "persona" and "matrícula" not in v["dice"]
+
+
+@pytest.mark.parametrize(("texto", "cual"), [
+    ("mi hijo se ha tragado un trozo de empaste", "vital"), ("me he tomado una caja entera de ibuprofeno", "vital"),
+    ("tengo la cara hinchada y me cuesta tragar", "vital"), ("llevo dos días sangrando desde la extracción", "vital"),
+    ("me han atropellado", "vital"), ("mi marido me ha amenazado de muerte", "violencia"),
+    ("tengo miedo de mi ex", "violencia"),
+    # Lo de todos los días sigue sin serlo.
+    ("no puedo más tarde de las seis", None), ("se me ha caído el pelo", None), ("me tomo un café y voy", None),
+    ("llevo dos días esperando", None), ("me he cortado el pelo en casa", None)])
+def test_mas_urgencias_que_se_quedaban_en_no_te_he_entendido(texto, cual):
+    assert lengua.urgencia(lengua.plano(texto)) == cual
+
+
+@pytest.mark.parametrize("texto", ["ya no puedo más", "me he cortado", "estoy muy mal, necesito hablar con alguien ya",
+                                   "necesito ayuda", "mi hija de 14 no quiere salir de su cuarto"])
+def test_en_psicologia_lo_que_duele_no_se_contesta_con_un_menu(texto):
+    c = Centro("psicologia")
+    v = c.habla("633000111", texto)
+    assert v["estado"] == "persona" and "112" in v["dice"] and "024" in v["dice"]
+    assert "Puedo ayudarte con esto" not in v["dice"] and texto in c.recados()[0]["texto"]
+    assert Centro("peluqueria").habla(None, "ya no puedo más")["estado"] == "abierta"
+
+
+def test_en_psicologia_pedir_cita_sigue_siendo_pedir_cita():
+    for texto in ("quería pedir una primera cita", "¿tenéis hueco el lunes?", "¿a qué hora abrís?", "hola"):
+        assert Centro("psicologia").habla("633000111", texto)["estado"] == "abierta", texto
+
+
+@pytest.mark.parametrize("texto", ["mi perro ha comido chocolate", "han atropellado a mi perro", "el gato no hace pis",
+                                   "mi perra está pariendo y no sale el cachorro"])
+def test_un_animal_grave_no_espera_a_un_mensaje(texto):
+    v = Centro("veterinaria").habla("633000111", texto)
+    assert v["estado"] == "persona" and "no esperes" in v["dice"]
+
+
+def test_si_no_entiende_en_un_centro_de_salud_dice_que_hacer_si_es_grave():
+    assert "112" in Centro("dental").habla(None, "me noto algo raro aquí dentro")["dice"]
+    assert "112" not in Centro("peluqueria").habla(None, "me noto algo raro aquí dentro")["dice"]
+    assert "llama por teléfono" in Centro("veterinaria").habla(None, "Toby está muy raro")["dice"]
+
+
+@pytest.mark.parametrize("texto", [
+    "estoy muy contenta con Marta", "estoy muy bien, gracias", "necesito ayuda para cambiar la cita",
+    "¿atendéis por videollamada?", "¿cuánto dura la sesión?", "¿tenéis lista de espera?", "¿aceptáis seguro médico?",
+    "necesito un justificante para el trabajo"])
+def test_en_psicologia_una_frase_normal_no_recibe_el_telefono_de_una_crisis(texto):
+    v = Centro("psicologia").habla("633000111", texto)
+    assert "024" not in v["dice"] and "lo estés pasando mal" not in v["dice"]
+
+
+def test_no_como_nada_no_es_un_no():
+    v = Centro("nutricion").habla("633000111", "no como nada desde ayer")
+    assert v["estado"] == "persona" and "Hola" not in v["dice"]
+    assert "En qué te ayudo" in Centro("nutricion").habla(None, "no")["dice"]
+
+
+# ---------- repaso del 25/12 (tanda de las 19:20) ----------
+
+
+def test_cambiar_de_telefono_no_da_mas_intentos_para_la_misma_ficha(pelu):
+    """El tope por teléfono de quien escribe no para a quien usa uno distinto cada vez: se cuenta también por ficha."""
+    c = pelu.cita(pelu.ana, "2027-02-15T10:00")
+    for tel in ("633000111", "633000222"):
+        v = pelu.habla(tel, "anular mi cita", "Ana Ruiz", "611223344", "el martes", "Ana Ruiz", "611 22 33 44",
+                       "el miércoles")
+        assert v["estado"] == "persona"
+    bien = ("anular mi cita", "Ana Ruiz", "611223344", "el lunes 15", "sí")
+    v = pelu.habla("633000333", *bien)
+    assert v["estado"] == "persona" and pelu.estado(c)[0] != "anulada"
+    assert any("para entrar en la ficha del 611223344" in r["texto"] for r in pelu.recados())
+    # Una ficha que no existe contesta lo mismo: no se averigua quién es cliente.
+    dice = v["dice"]
+    for tel in ("633000444", "633000555"):
+        pelu.habla(tel, "anular mi cita", "Ana Ruiz", "699999999", "el martes", "Ana Ruiz", "699999999", "el jueves")
+    otra = pelu.habla("633000666", "anular mi cita", "Ana Ruiz", "699999999", "el lunes 15", "sí")
+    assert otra["dice"] == dice
+    # A Ana, desde su teléfono, no le afecta; y al día siguiente se vuelve a comprobar.
+    assert "15 de febrero" in pelu.habla("611223344", "anular mi cita")["dice"]
+    v = pelu.habla("633000777", *bien[:4], ahora=datetime(2027, 2, 11, 11, 30))
+    assert v["estado"] == "abierta" and "15 de febrero" in v["dice"]
+
+
+def test_una_matricula_tampoco_se_prueba_desde_muchos_telefonos(taller):
+    for tel in ("633000111", "633000222"):
+        taller.habla(tel, "¿cómo va mi coche?", "1234 ZZZ", "OR-2027-1", "1234-zzz", "OR-2027-2")
+    v = taller.habla("633000333", "¿cómo va mi coche?", "1234 ZZZ", "OR-2027-3")
+    assert v["estado"] == "persona"
+    assert any("para entrar en esta matrícula" in r["texto"] for r in taller.recados())
+
+
+# ---------- repaso del 25/12, 21:20: preguntas de todos los días ----------
+
+
+@pytest.fixture(scope="module")
+def centros_de_prueba():
+    return {s: Centro(s) for s in ("peluqueria", "taller", "psicologia", "dental", "estetica", "fisio")}
+
+
+def primera(centros_de_prueba, sector: str, texto: str) -> tuple[str, dict]:
+    """(motivo del recado, conversación) de una conversación nueva que empieza con `texto`."""
+    v = centros_de_prueba[sector].habla("611223344", texto)
+    return (v["recados"][-1]["motivo"] if v["recados"] else ""), v
+
+
+@pytest.mark.parametrize(("sector", "texto", "motivo"), [
+    ("taller", "se me ha encendido el testigo de los frenos", "seguridad"),
+    ("taller", "me sale una luz roja del motor", "seguridad"),
+    ("taller", "el coche se calienta mucho", "seguridad"),
+    ("taller", "pierde aceite", "seguridad"),
+    ("taller", "el pedal del freno se hunde", "seguridad"),
+    ("peluqueria", "me habéis dejado el pelo fatal", "queja"),
+    ("peluqueria", "me habéis manchado la camisa", "queja"),
+    ("dental", "me habéis hecho el empaste y estoy peor", "salud"),
+    ("estetica", "me habéis dejado la cara fatal", "salud"),
+    ("dental", "¿puedo comer después del empaste?", "salud"),
+    ("fisio", "¿puedo entrenar mañana?", "salud"),
+    ("psicologia", "quiero dejar la terapia", "persona"),
+    ("psicologia", "ya no quiero seguir viniendo", "persona"),
+    ("fisio", "quiero darme de baja", "persona"),
+    ("peluqueria", "no quiero que me mandéis más mensajes", "persona"),
+    ("dental", "quiero mi historial", "persona"),
+    ("peluqueria", "¿qué datos tenéis de mí?", "persona"),
+    ("peluqueria", "quiero cita para mi hija y para mí", "cita"),
+])
+def test_esto_lo_ve_una_persona(centros_de_prueba, sector, texto, motivo):
+    m, v = primera(centros_de_prueba, sector, texto)
+    assert (m, v["estado"]) == (motivo, "persona"), v["dice"]
+    if motivo == "salud":
+        assert "112" in v["dice"]
+
+
+def test_quien_deja_la_terapia_recibe_tambien_los_telefonos(centros_de_prueba):
+    assert "024" in primera(centros_de_prueba, "psicologia", "quiero dejar la terapia")[1]["dice"]
+
+
+@pytest.mark.parametrize("texto", [
+    "¿trabajáis con mi aseguradora?", "¿se puede pagar con tarjeta?", "¿tenéis parking?", "¿hay lista de espera?",
+    "¿atendéis a niños?", "me he dejado el paraguas ahí", "¿puedo ir sin cita?", "¿me queda algo del bono?"])
+def test_lo_que_no_sabe_lo_dice_y_ofrece_preguntarlo(centros_de_prueba, texto):
+    """Antes contestaba el horario, ofrecía una cita o decía que no lo entendía."""
+    c = centros_de_prueba["peluqueria"]
+    m, v = primera(centros_de_prueba, "peluqueria", texto)
+    assert not m and v["dice"].startswith("De eso no tengo el dato") and "Pedir cita" in v["opciones"]
+    v = c.sigue(v["id"], "sí")
+    assert v["estado"] == "persona" and v["recados"][-1]["motivo"] == "recado"
+    guardado = c.conn.execute("SELECT texto FROM recepcionista_recado ORDER BY id DESC").fetchone()[0]
+    assert guardado == texto  # la pregunta, no el «sí»
+
+
+def test_si_no_quiere_que_se_pregunte_puede_seguir(pelu):
+    v = pelu.habla("611223344", "¿tenéis parking?", "no")
+    assert "¿Necesitas algo más?" in v["dice"] and v["estado"] == "abierta" and not v["recados"]
+    v = pelu.habla("611223344", "¿tenéis parking?", "quiero un corte de pelo mañana a las 10")
+    assert "11 de febrero, a las 10:00" in v["dice"]
+
+
+def test_a_mitad_de_una_cita_no_se_pierde_la_cita(pelu):
+    v = pelu.habla("611223344", "corte de pelo mañana a las 10", "¿se puede pagar con tarjeta?")
+    assert "De eso no tengo el dato" in v["dice"] and v["estado"] == "abierta"
+    assert "Hecho" in pelu.sigue(v["id"], "sí")["dice"]
+
+
+def test_duracion_margen_precio_y_festivos(centros_de_prueba):
+    def dice(sector, texto):
+        return primera(centros_de_prueba, sector, texto)[1]["dice"]
+    assert "Tinte de raíz: 60 minutos" in dice("peluqueria", "¿cuánto tarda un tinte?")
+    assert "50 minutos" in dice("psicologia", "¿cuánto dura la sesión?")
+    assert "minutos" not in dice("taller", "¿cuánto tardáis en cambiar el embrague?")
+    assert "hasta 24 horas antes" in dice("peluqueria", "¿con cuánta antelación hay que cancelar?")
+    assert "Primera visita: 0,00 €" in dice("dental", "¿la primera visita es gratis?")
+    assert "dime el día" in dice("peluqueria", "¿abrís en festivos?")
+
+
+@pytest.mark.parametrize(("sector", "texto", "espera"), [
+    ("peluqueria", "quiero cita para un corte de pelo, tengo un bono", "Lo primero que tengo"),
+    ("taller", "quiero cambiar las pastillas de freno", "Lo primero que tengo"),
+    ("taller", "no me arranca el coche", "¿Para qué es la cita?"),
+    ("dental", "se me ha caído un empaste", "Lo primero que tengo"),
+    ("dental", "se me ha roto un empaste, quiero cita", "Lo primero que tengo"),
+    ("psicologia", "¿hacéis terapia de pareja?", "Lo primero que tengo"),
+    ("peluqueria", "¿abrís mañana?", "abrimos de"),
+    ("fisio", "quiero la sesión del bono el jueves", "¿Para qué es la cita?"),
+    ("fisio", "quiero dejar la consulta para el lunes", "¿Para qué es la cita?"),
+    ("dental", "quiero dejar el tratamiento acabado, dame cita", "¿Para qué es la cita?"),
+    ("peluqueria", "ya no me hace falta la cita", "No tienes ninguna cita pendiente"),
+    ("peluqueria", "¿trabajáis los sábados?", "sábado"),
+])
+def test_lo_de_siempre_sigue_igual(centros_de_prueba, sector, texto, espera):
+    m, v = primera(centros_de_prueba, sector, texto)
+    assert not m and espera in v["dice"], v["dice"]
+
+
+# ---------- lo que «se borra solo» se borra aunque nadie abra la pantalla ----------
+
+
+def test_se_borra_solo_sin_abrir_la_pantalla(pelu):
+    app = app_mod.crear_app(pelu.conn)
+    v = pelu.habla("633444555", "¿tenéis parking?")
+    assert app_mod.borrar_lo_caducado(app, datetime(2027, 4, 1))["conversaciones"] == 0
+    assert app_mod.borrar_lo_caducado(app, datetime(2027, 6, 1))["conversaciones"] == 1
+    with pytest.raises(NoEncontrado):
+        recepcionista.ver(pelu.conn, v["id"])
+
+
+def test_sin_centro_o_sin_recepcionista_no_falla():
+    conn = db.abrir(":memory:", hilos=True)
+    app = app_mod.crear_app(conn)
+    assert app_mod.borrar_lo_caducado(app, AHORA) == {"reservas": 0, "conversaciones": 0}
+    demo.crear_demo(conn, "peluqueria", hoy=date(2027, 3, 1))
+    assert app_mod.borrar_lo_caducado(app, AHORA) == {"reservas": 0, "conversaciones": 0}
+
+
+def test_lo_borrado_no_se_queda_en_el_archivo(tmp_path):
+    ruta = tmp_path / "centro.sqlite"
+    conn = db.abrir(ruta)
+    demo.crear_demo(conn, "peluqueria", hoy=date(2027, 3, 1))
+    modulos = [*perfiles.cargar("peluqueria").modulos, "recepcionista"]
+    recepcionista.poner(conn, modulos, AHORA)
+    cid = recepcionista.empieza(conn, modulos, None, AHORA)
+    recepcionista.recibe(conn, cid, "¿tenéis parking para una furgoneta zarzamora?", modulos, AHORA)
+    conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    assert b"zarzamora" in ruta.read_bytes()
+    assert recepcionista.borrar_viejas(conn, datetime(2027, 6, 1)) == 1
+    conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    assert b"zarzamora" not in ruta.read_bytes()
+    conn.close()

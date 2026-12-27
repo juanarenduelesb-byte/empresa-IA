@@ -15,7 +15,19 @@ También deberá expedirse factura y copia de esta por los pagos recibidos con a
 a) Aquellas en las que el destinatario sea un empresario o profesional que actúe como tal, con independencia del régimen de tributación al que se encuentre acogido el empresario o profesional que realice la operación, así como cualesquiera otras en las que el destinatario así lo exija para el ejercicio de cualquier derecho de naturaleza tributaria.
 ```
 
-**En el programa (GT1):** la factura sale del presupuesto aceptado. Una **señal** cobrada antes de hacer el trabajo pide su propia factura: el programa no la hace todavía y lo dice al apuntarla (queda para una tarea posterior).
+**En el programa (GT1):** la factura sale del presupuesto aceptado. Una **señal** cobrada antes de hacer el trabajo pide su propia factura: desde el 25/12/2026 (E1), el programa la hace.
+
+## Una señal: el IVA nace al cobrarla (Ley 37/1992, art. 75.Dos)
+
+Copia de [concesionario/normativa.md](../../oficios/concesionario/normativa.md), leída en el BOE el 22/12/2026 ([BOE-A-1992-28740](https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740), última actualización publicada el 25/11/2026). **El 25/12 se intentó volver a leer y el BOE no se dejó.**
+
+```text
+Dos. No obstante lo dispuesto en el apartado anterior, en las operaciones sujetas a gravamen que originen pagos anticipados anteriores a la realización del hecho imponible el impuesto se devengará en el momento del cobro total o parcial del precio por los importes efectivamente percibidos.
+```
+
+**En el programa (E1):** la factura de una señal solo se hace con el dinero ya recibido, por ese importe, y lleva el día en que llegó (RD 1619/2012, art. 6.1.i). La factura final lleva el trabajo entero y descuenta, por tipo de IVA, lo ya facturado.
+
+**No leído, y el programa no lo afirma:** qué pasa con el IVA de una señal que se devuelve (Ley 37/1992, art. 80) y cuándo nace la obligación de retener sobre un anticipo (RD 439/2007, art. 78). El programa hace una rectificativa en el primer caso y aplica la retención que elija el autónomo en el segundo: las dos cosas van al asesor.
 
 ## Qué lleva la factura completa (art. 6.1 y 6.2)
 
@@ -75,7 +87,7 @@ b) Los contribuyentes que ejerzan actividades económicas, cuando satisfagan ren
 
 **En el programa:** la elige el autónomo (sin retención, 7 o 15 %), va sobre la base y no cambia el total de la factura: cambia lo que se cobra. Solo se ofrece si el cliente es una empresa, un profesional o una comunidad de propietarios: un particular no retiene. El programa no decide si la actividad es profesional.
 
-**Falta en Presupuestos y afecta a los oficios (art. 95.6).** Quien está en módulos (estimación objetiva) y trabaja para una empresa lleva una retención del **1 %**. La lista del apartado incluye las instalaciones eléctricas (504.1), la fontanería (504.2 y 3), la albañilería (501.3), la carpintería (505.5) y la pintura (505.6). Presupuestos solo ofrece 0, 7 y 15 %. GT1 añade el 1 %; no se aplica si el autónomo comunica por escrito que está en estimación directa (art. 95.6.3.º).
+**Quien está en módulos (art. 95.6), y afecta a los oficios.** Quien está en módulos (estimación objetiva) y trabaja para una empresa lleva una retención del **1 %**. La lista del apartado incluye las instalaciones eléctricas (504.1), la fontanería (504.2 y 3), la albañilería (501.3), la carpintería (505.5) y la pintura (505.6). GT1 añade el 1 % a la factura y E2 (25/12/2026), al presupuesto; no se aplica si el autónomo comunica por escrito que está en estimación directa (art. 95.6.3.º).
 
 ## Cuándo hay que pagar (Ley 3/2004, arts. 3, 4, 7 y 8)
 
@@ -133,3 +145,5 @@ Leído solo para saber qué haría falta: el 20 % del rendimiento neto del año 
 4. El canje de simplificadas del art. 15.6 (arriba).
 5. Los modelos 303, 130 y 111: si algún día se enseñan, con qué límites.
 6. La declaración responsable del productor y VERI\*FACTU ([01-por-donde-empezar](../../01-por-donde-empezar.md)).
+7. La factura de una señal (E1): si se reparte bien entre varios tipos de IVA (en proporción a lo que queda de cada uno), si la retención va también sobre el anticipo, cómo se corrige una señal que se devuelve y qué se le da a una empresa que pide papel antes de pagarla.
+8. Las cuotas que se repiten (E2): qué día cuenta para el IVA cuando se factura por adelantado o al acabar el periodo (el programa pone como fecha de la operación el primer día o el último, según se elija; **la regla de los servicios continuados de la Ley 37/1992, art. 75.Uno, no se ha leído**), y si el límite del efectivo de la Ley 7/2012 mira cada cuota o la suma de todas (hoy, cada cuota). **Para el abogado:** qué tiene que decir un presupuesto que se cobra cada mes a un consumidor sobre su duración y cómo se deja; el programa obliga a escribirlo en las condiciones, pero no redacta el texto.

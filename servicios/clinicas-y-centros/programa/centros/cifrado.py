@@ -34,12 +34,14 @@ from pathlib import Path
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+from . import disco
 from .errores import DatoNoValido
 
 MAGIA = b"VARIOSC1"
 PREFIJO_TEXTO = "cifrado:v1:"
 _NONCE = 12
 _HUELLA = 8
+SOBRA = len(MAGIA) + _HUELLA + _NONCE + 16  # lo que ocupa de más un archivo cifrado (16: la etiqueta de GCM)
 _claves_en_memoria: dict[int, bytes] = {}  # bases en memoria (pruebas): una clave por conexión
 
 
@@ -103,7 +105,7 @@ def clave_de_base(base: Path, crear: bool = True) -> bytes | None:
         f.write("# Clave de las copias del centro. Imprímela (Gestión › Copias) y guárdala fuera del ordenador:\n"
                 "# sin ella no se puede restaurar una copia cifrada. No la subas a la nube.\n"
                 f"{texto_de(clave)}\n")
-    os.replace(temporal, archivo)
+    disco.pon(temporal, archivo)
     return clave
 
 

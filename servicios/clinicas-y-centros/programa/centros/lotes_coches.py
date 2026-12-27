@@ -152,6 +152,12 @@ def _cierra(dia: str, hora: str) -> str | None:
     return f"{d}T{h:02d}:{minuto:02d}"
 
 
+def _miles(texto: str) -> str:
+    """En una subasta, «12,500» son doce mil quinientos: nadie pone un coche a doce euros y medio."""
+    t = re.sub(r"(?i)[€\s]|eur(os)?", "", texto)
+    return t.replace(",", "") if re.fullmatch(r"[1-9]\d{0,2}(,\d{3})+", t) else texto
+
+
 def _lote(c: dict[str, str], origen: str, tributacion: str) -> dict:
     matriculado, solo_anio = _matriculado(c.get("matriculado", ""))
     d = {"origen": origen, "numero": c.get("numero") or None, "marca": c.get("marca"), "modelo": c.get("modelo"),
@@ -159,8 +165,8 @@ def _lote(c: dict[str, str], origen: str, tributacion: str) -> dict:
          "bastidor": c.get("bastidor") or None, "matriculado": matriculado, "solo_anio": solo_anio,
          "km": importar.entero(re.sub(r"(?i)\s*kms?\.?$", "", c.get("km", "")), "Kilómetros", 0, 3_000_000),
          "combustible": importar._combustible(c.get("combustible", "")), "cambio": _cambio(c.get("cambio", "")),
-         "salida_cent": importar.centimos(c.get("salida", ""), "Precio de salida", MAX_CENT) or None,
-         "venta_prevista_cent": importar.centimos(c.get("venta", ""), "Lo venderías a", MAX_CENT) or None,
+         "salida_cent": importar.centimos(_miles(c.get("salida", "")), "Precio de salida", MAX_CENT) or None,
+         "venta_prevista_cent": importar.centimos(_miles(c.get("venta", "")), "Lo venderías a", MAX_CENT) or None,
          "cierra": _cierra(c.get("cierra", ""), c.get("cierra_hora", "")),
          "tributacion": _tributacion(c.get("iva", ""), tributacion), "danos": c.get("danos") or None,
          "enlace": c.get("enlace") or None}

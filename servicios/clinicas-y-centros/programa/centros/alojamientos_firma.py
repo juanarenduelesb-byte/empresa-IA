@@ -37,7 +37,7 @@ from datetime import date, datetime
 
 from . import alojamientos as al
 from . import alojamientos_parte as ap
-from . import cifrado
+from . import cifrado, visto
 from .consentimientos import leer_firma
 from .errores import DatoNoValido, NoEncontrado
 
@@ -118,7 +118,7 @@ def pendientes(conn: sqlite3.Connection, reserva_id: int) -> list[dict]:
 
 
 def firmar(conn: sqlite3.Connection, reserva_id: int, viajero_id: int, firma_base64: str, persona_id: int,
-           momento: datetime | None = None) -> int:
+           momento: datetime | None = None, huella_vista: str | None = None) -> int:
     """Guarda la firma del viajero sobre su parte completo (art. 4.2). Solo de 14 años o más."""
     r = ap._reserva_abierta(conn, reserva_id)
     v = next((x for x in ap.viajeros(conn, reserva_id) if x["id"] == viajero_id), None)
@@ -141,6 +141,7 @@ def firmar(conn: sqlite3.Connection, reserva_id: int, viajero_id: int, firma_bas
     imagen = leer_firma(firma_base64)
     momento = momento or datetime.now()
     texto = cuerpo(conn, reserva_id, viajero_id)
+    visto.comprobar(huella_vista, visto.huella(texto), "este parte", "firmarlo")
     firmado_en = momento.isoformat(timespec="seconds")
     documento = f"{texto}\n\nFirmado en {r['numero']} el {firmado_en[8:10]}/{firmado_en[5:7]}/{firmado_en[:4]} a las" \
                 f" {firmado_en[11:19]}."

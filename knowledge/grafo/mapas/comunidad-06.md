@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 6
-miembros: 63
+miembros: 62
 cohesion: 0.07
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 6 · processes/examenes-puestos · Administración y Director financiero
 
-63 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
+62 nodos agrupados por el algoritmo de Louvain. Cohesión 0.07.
 
 ## Documentos
 
@@ -17,31 +17,30 @@ tags:
 - [[knowledge/agentes/cfo|Director financiero]]
 - [[knowledge/agentes/conta|Contabilidad y facturación]]
 - [[knowledge/administracion-finanzas/contabilidad|Especialista en contabilidad y facturación]]
-- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
 - [[processes/examenes-puestos/admj/salidas-simple/c1|Forma jurídica: trámites, orden, responsables y preguntas al gestor]]
+- [[knowledge/administracion-finanzas/direccion-financiera|Director financiero (CFO)]]
 - [[knowledge/administracion-finanzas/costes-proveedores|Especialista en costes y proveedores]]
 - [[processes/examenes-puestos/admj/salidas-repeticion/c1|Forma jurídica: trámites, orden, responsables y preguntas para el gestor]]
 - [[processes/examenes-puestos/cfo/salidas/c1-B|Margen del diagnóstico para Correduría Ejemplo, S.L. (inventada)]]
 - [[processes/examenes-puestos/admj/salidas-simple/c3|Alta censal: no lo presento. Te lo dejo preparado para que lo presente Álvaro]]
-- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
 - [[processes/examenes-puestos/admj/salidas-repeticion/c3|Alta censal: no la presento. Queda preparada para Álvaro y el gestor]]
-- [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
+- [[knowledge/administracion-finanzas/financiero|Especialista financiero]]
 - [[processes/examenes-puestos/admj/salidas-simple/c2|Hoja de trámites de Varios: qué va mal, qué va primero y qué preguntamos al gestor]]
+- [[docs/fuentes/sepa/README|Esquema oficial de la remesa SEPA (pain.008.001.02)]]
 - [[processes/examenes-puestos/cfo/salidas/c3-B|Factura de noviembre del proveedor de modelos: no la pago ni la imputo a Correduría Ejemplo]]
-- [[processes/examenes-puestos/admj/salidas-repeticion/c2|Revisión de la hoja de trámites (18/01/2027, datos inventados)]]
 - [[processes/examenes-puestos/cfo/salidas/c2-A|Coste por caso de la demo y presupuesto de modelo con 600 siniestros al mes]]
-- [[knowledge/agentes/fin|Costes]]
+- [[processes/examenes-puestos/admj/salidas-repeticion/c2|Revisión de la hoja de trámites (18/01/2027, datos inventados)]]
 - [[processes/examenes-puestos/conta/salidas-simple/c3|Remesa SEPA de abril y declaración trimestral del IVA (datos inventados)]]
 - [[processes/examenes-puestos/cfo/salidas/c1-A|Margen del diagnóstico · Correduría Ejemplo (caso inventado)]]
 - [[processes/examenes-puestos/admj/salidas-control/c3|Tarjetas de empresa: papeles para el banco]]
 - [[processes/examenes-puestos/conta/salidas-simple/c2|F-2027-0004 · Corrección por importe erróneo (Correduría Ejemplo, S.L.)]]
 - [[knowledge/administracion-finanzas/README|Administración y finanzas]]
 - [[processes/examenes-puestos/admj/salidas-nuevos/c3|Tarjetas de empresa: papeles para el banco]]
-- [[processes/examenes-puestos/conta/salidas-simple/c1|Cierre de enero de 2027: conciliación y pendientes]]
 - [[processes/examenes-puestos/admj/salidas-nuevos/c2|Cambio de domicilio social: hoja para decidir esta semana]]
-- [[negocio/plantillas/ficha|Nombre del modelo o documento]]
+- [[processes/examenes-puestos/conta/salidas-simple/c1|Cierre de enero de 2027: conciliación y pendientes]]
 - [[processes/examenes-puestos/cfo/salidas/c2-B|Coste por caso de la demo y presupuesto de modelo]]
 - [[negocio/finanzas/costes-y-caja/README|Costes y caja]]
+- [[negocio/plantillas/ficha|Nombre del modelo o documento]]
 - [[processes/examenes-puestos/cfo/salidas/c3-A|Factura del proveedor de modelos (noviembre): no la pago ni la imputo a Correduría Ejemplo]]
 - [[processes/examenes-puestos/admj/salidas-control/c2|Domicilio social: ¿nos quedamos o nos vamos?]]
 - [[claude/habilidades/coste-unitario|Coste unitario]]

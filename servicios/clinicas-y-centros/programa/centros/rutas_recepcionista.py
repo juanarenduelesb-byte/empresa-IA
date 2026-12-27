@@ -9,13 +9,10 @@
 from typing import Any
 
 from fastapi import FastAPI
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from . import recepcionista
-
-
-class _Entrada(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+from .limpio import Entrada as _Entrada
 
 
 class Empieza(_Entrada):

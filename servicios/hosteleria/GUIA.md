@@ -2,7 +2,8 @@
 
 Demo inventada: la Taberna Ejemplo, con 40 platos, un mes de cocina, compras, ventas y turnos, y tres semanas de reservas. Está **sin activar** (lo decide un socio), así que no sale en la lista de sectores.
 
-- **Verla:** en esclusa.eu, zona de Servicios (con contraseña), cuando la línea web publique esta versión.
+- **Verla:** en esclusa.eu, zona de Servicios (con contraseña).
+- **Enseñarla a un dueño:** el [guion de diez minutos](../../negocio/comercial/guiones-y-materiales/demo-bar.md).
 - **Recorrerla sola, con capturas:** `python3 servicios/hosteleria/auditoria/recorrido.py 1440 capturas/`
 
 | Persona | Papel | PIN | Qué mirar |

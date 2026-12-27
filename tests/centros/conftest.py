@@ -82,3 +82,17 @@ def con_hosteleria(monkeypatch, tmp_path):
                 aparte / "hosteleria.json")
     monkeypatch.setattr(perfiles, "CARPETA_PERFILES", aparte)
     return aparte
+
+
+@pytest.fixture
+def con_facturas(monkeypatch, tmp_path):
+    """El perfil `facturas` (E3, D-066 en propuesta), preparado y sin activar: se prueba en una carpeta aparte."""
+    import shutil
+    from pathlib import Path
+
+    aparte = tmp_path / "perfiles"
+    shutil.copytree(perfiles.CARPETA_PERFILES, aparte)
+    shutil.copy(Path(__file__).resolve().parents[2] / "servicios" / "empresas-y-autonomos" / "facturas" / "perfil.json",
+                aparte / "facturas.json")
+    monkeypatch.setattr(perfiles, "CARPETA_PERFILES", aparte)
+    return aparte

@@ -5,8 +5,10 @@ y que los datos de quien reserva se borren cuando toca.
 """
 
 import re
+from datetime import datetime
 
 import pytest
+from centros import app as app_mod
 from centros import carta, cocina, perfiles, sala
 from centros.errores import Conflicto, DatoNoValido, NoEncontrado
 from test_hosteleria import AHORA, bar, ing, plato, web  # noqa: F401 (los dos centros de prueba)
@@ -266,3 +268,108 @@ def test_la_demo_ensena_la_sala(web):  # noqa: F811
 
 def test_la_sala_no_se_abre_en_otro_sector():
     assert all("sala" not in perfiles.cargar(s).modulos for s in perfiles.sectores())
+
+
+# ---------- repaso del 25/12 (tanda de las 17:20) ----------
+
+
+def test_un_servicio_con_reservas_no_se_quita_ni_pierde_ese_dia(local):
+    """Si se quita, la reserva deja de verse en la pantalla y la gente llega igual."""
+    conn = local["conn"]
+    s = {"nombre": "Comida", "desde": "13:00", "hasta": "15:30", "estancia_min": 120, "dias": [0, 1, 2, 3, 4, 5, 6]}
+    i = reserva(conn, espera=True)["id"]  # jueves, y también cuenta quien espera
+    for mal in ({"activo": False}, {"dias": [4, 5, 6]}):
+        with pytest.raises(Conflicto, match="11/02"):
+            sala.guardar_servicio(conn, s | mal, COMIDA, AHORA)
+    sala.guardar_servicio(conn, s | {"dias": [3, 4, 5]}, COMIDA, AHORA)  # el jueves sigue
+    sala.mover(conn, 3, AHORA, i, "anulada")
+    sala.guardar_servicio(conn, s | {"activo": False}, COMIDA, AHORA)
+
+
+def test_pasar_una_reserva_a_la_lista_de_espera(local):
+    conn = local["conn"]
+    i = reserva(conn, mesas=[local["a"]])["id"]
+    reserva(conn, i, espera=True)
+    r = una(conn, i)
+    assert (r["estado"], r["mesas"], r["pasos"][-1]["que"]) == ("espera", [], "En lista de espera")
+    j = reserva(conn, fecha=HOY, hora="13:00", sentar=True)["id"]
+    with pytest.raises(DatoNoValido, match="sentados"):
+        reserva(conn, j, fecha=HOY, hora="13:00", espera=True)
+    with pytest.raises(DatoNoValido, match="sentados"):
+        reserva(conn, j, fecha=MANANA, hora="13:00")
+
+
+def test_una_mesa_con_gente_no_se_ofrece_aunque_se_haya_pasado_su_hora(local):
+    conn, m = local["conn"], [local["a"]]
+    i = reserva(conn, fecha=HOY, hora="13:00", sentar=True, mesas=m)["id"]
+    tarde = f"{HOY}T15:20:00"  # llevan dos horas y veinte, y la estancia es de dos
+
+    def libres(hora, ahora):
+        return [o["mesas"] for o in sala.proponer(conn, HOY, COMIDA, hora, 2, ahora=ahora)]
+
+    assert m not in libres("15:20", tarde) and m in libres("21:00", tarde)
+    datos = {"fecha": HOY, "servicio_id": COMIDA, "hora": "15:20", "personas": 2, "nombre": "Otra", "sentar": True,
+             "mesas": m}
+    with pytest.raises(Conflicto, match="sigue ocupada"):
+        sala.guardar(conn, 3, tarde, datos)
+    sala.mover(conn, 3, tarde, i, "terminada")
+    assert m in libres("15:20", tarde)
+    sala.guardar(conn, 3, tarde, datos)
+
+
+def test_cambiar_una_senal_cobrada_deja_escrito_cuanto_se_cobro(local):
+    conn = local["conn"]
+    i = reserva(conn, senal_cent=20000)["id"]
+    sala.cobrar_senal(conn, 3, AHORA, i)
+    reserva(conn, i, senal_cent=30000)
+    r = una(conn, i)
+    assert r["senal_en"] is None
+    assert any("200,00 €" in p["que"] and "300,00 €" in p["que"] for p in r["pasos"])
+
+
+def test_un_plato_sin_receta_en_un_menu_de_grupo_manda_preguntar(local):
+    """La pantalla diría «Ninguno de los 14» de un plato del que no se sabe nada."""
+    conn = local["conn"]
+    m = sala.guardar_menu(conn, "Grupo", 3000, [plato(conn, "Tarta de la casa", [], en_carta=False)])
+    p = una(conn, reserva(conn, personas=12, menu_id=m, alergias=[7])["id"])["menu"]["platos"][0]
+    assert p["sin_revisar"] == ["su receta"] and p["choca"] == []
+
+
+def test_no_se_sientan_dos_grupos_en_la_misma_mesa(local):
+    """Repaso del 25/12/2026: con los de las 13:00 sin marcar como idos, se podía sentar encima a los de las 15:00, y el
+    plano enseñaba las alergias de unos para todos."""
+    conn, m, hoy = local["conn"], [local["a"]], AHORA[:10]
+
+    def a_las(ahora, **mas):
+        datos = {"fecha": hoy, "servicio_id": COMIDA, "personas": 2, "nombre": "Nora Ficticia", "mesas": m, **mas}
+        return sala.guardar(conn, 3, f"{hoy}T{ahora}:00", datos)["id"]
+
+    uno, dos = a_las("11:00", hora="13:00"), a_las("11:00", hora="15:00")
+    sala.mover(conn, 3, f"{hoy}T13:05:00", uno, "sentada")
+    with pytest.raises(Conflicto, match="siguen sentados los de las 13:00"):
+        sala.mover(conn, 3, f"{hoy}T15:05:00", dos, "sentada")
+    sala.mover(conn, 3, f"{hoy}T15:06:00", uno, "terminada")
+    sala.mover(conn, 3, f"{hoy}T15:07:00", dos, "sentada")
+    with pytest.raises(Conflicto, match="siguen sentados los de las 15:00"):  # volver atrás tampoco
+        sala.mover(conn, 3, f"{hoy}T15:08:00", uno, "sentada")
+
+
+def test_quien_se_sienta_antes_de_su_hora_ya_ocupa_la_mesa(local):
+    conn, m, hoy = local["conn"], [local["a"]], AHORA[:10]
+    datos = {"fecha": hoy, "servicio_id": COMIDA, "personas": 2, "nombre": "Nora Ficticia", "mesas": m}
+    i = sala.guardar(conn, 3, AHORA, {**datos, "hora": "15:30"})["id"]
+    sala.mover(conn, 3, f"{hoy}T13:00:00", i, "sentada")
+    libres = [x for o in sala.proponer(conn, hoy, COMIDA, "13:15", 2, ahora=f"{hoy}T13:15:00") for x in o["mesas"]]
+    assert local["a"] not in libres
+    with pytest.raises(Conflicto):
+        sala.guardar(conn, 3, f"{hoy}T13:15:00", {**datos, "hora": "13:15", "sentar": True})
+
+
+def test_los_datos_se_borran_aunque_nadie_abra_las_reservas(local):
+    """Repaso del 25/12: la pantalla dice «se borran solos» y solo pasaba al abrirla."""
+    conn = local["conn"]
+    i = reserva(conn, nota="Cumpleaños", alergias=[7], mesas=[local["a"]])["id"]
+    app = app_mod.crear_app(conn)
+    assert app_mod.borrar_lo_caducado(app, datetime(2027, 2, 18, 10))["reservas"] == 0
+    assert app_mod.borrar_lo_caducado(app, datetime(2027, 2, 19, 0, 1))["reservas"] == 1
+    assert una(conn, i)["nombre"] is None

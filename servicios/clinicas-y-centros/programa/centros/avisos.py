@@ -19,7 +19,8 @@ Reglas:
 - Cumpleaños, sin venir y reseña son comerciales: solo a quien tiene `acepta_comunicaciones`.
 - Cumpleaños: el día del cumpleaños; quien nació un 29 de febrero, el 28 en los años no bisiestos.
 - Sin venir: la última cita hecha fue hace `dias` o más (60 por defecto) y no tiene ninguna cita pendiente
-  de hoy en adelante.
+  de hoy en adelante. Como mucho `SIN_VENIR_AL_DIA` cada día, primero quien vino hace menos: si no, el primer día de un
+  centro con años de clientes salían más de mil, y con «también por correo» salían todos de golpe.
   Uno por cada «última cita»: si vuelve y deja de venir otra vez, se prepara otro.
 - Reseña: el día después de una cita hecha, como mucho una vez cada `dias` (180 por defecto) por cliente.
 - Visitas sin cobrar (B3): citas de días anteriores en las que se marcó la llegada y no hay ticket vigente,
@@ -81,6 +82,7 @@ SOLO_A_MANO = TIPOS_TALLER + TIPOS_OBRA
 ESTADOS = ("preparado", "hecho_a_mano", "descartado", "enviado")
 DIAS_SIN_COBRAR = 90  # más atrás no se reclama desde aquí
 DIAS_CERRADO = 7  # hasta cuántos días por delante se busca el próximo día abierto para el recordatorio
+SIN_VENIR_AL_DIA = 20  # lo que se puede mandar a mano en un rato; el resto, los días siguientes
 COMERCIALES = ("cumpleanos", "sin_venir", "resena", "itv", "revision_coche")  # solo a quien acepta comunicaciones
 DIAS_SEMANA = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
 # «mañana» como día, no «por la mañana» ni «esta mañana».
@@ -383,6 +385,8 @@ def generar(conn: sqlite3.Connection, hoy: date) -> list[int]:
 
         if "sin_venir" in activos:
             limite = (hoy - timedelta(days=activos["sin_venir"]["dias"] or 60)).isoformat()
+            quedan = SIN_VENIR_AL_DIA - conn.execute(
+                "SELECT COUNT(*) FROM aviso WHERE tipo = 'sin_venir' AND para_dia = ?", (dia,)).fetchone()[0]
             for c in conn.execute(
                 "SELECT * FROM (SELECT cl.*, (SELECT u.id FROM cita u WHERE u.cliente_id = cl.id AND u.estado = 'hecha'"
                 "  ORDER BY u.inicio DESC, u.id DESC LIMIT 1) AS ultima_cita FROM cliente cl"
@@ -391,11 +395,17 @@ def generar(conn: sqlite3.Connection, hoy: date) -> list[int]:
                 " AND (SELECT substr(inicio, 1, 10) FROM cita WHERE id = x.ultima_cita) <= ?"
                 " AND NOT EXISTS (SELECT 1 FROM cita p WHERE p.cliente_id = x.id AND p.estado = 'pendiente'"
                 "                 AND substr(p.inicio, 1, 10) >= ?)"
-                " AND NOT (" + SIN_ANIMALES.format(c="x") + ")",
+                " AND NOT (" + SIN_ANIMALES.format(c="x") + ")"
+                " AND NOT EXISTS (SELECT 1 FROM aviso a WHERE a.clave = 'sin_venir:' || x.id || ':' || x.ultima_cita)"
+                " ORDER BY (SELECT inicio FROM cita WHERE id = x.ultima_cita) DESC, x.id",
                 (limite, dia),
             ).fetchall():
+                if quedan <= 0:
+                    break
                 texto = _texto(activos, "sin_venir", {"nombre": c["nombre"], "centro": nombre_centro})
-                nuevos.append(_preparar(conn, "sin_venir", f"sin_venir:{c['id']}:{c['ultima_cita']}", c, dia, texto))
+                aviso = _preparar(conn, "sin_venir", f"sin_venir:{c['id']}:{c['ultima_cita']}", c, dia, texto)
+                nuevos.append(aviso)
+                quedan -= aviso is not None  # a quien no tiene ni teléfono ni correo no se le prepara nada
 
         if "resena" in activos:
             ayer = (hoy - timedelta(days=1)).isoformat()

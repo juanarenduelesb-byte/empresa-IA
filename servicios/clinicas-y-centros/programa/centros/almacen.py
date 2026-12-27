@@ -16,7 +16,7 @@ import sqlite3
 from datetime import date, datetime, timedelta
 from fractions import Fraction
 
-from . import carta
+from . import carta, visto
 from .cocina import REGLAS, _limite
 from .db import transaccion
 from .errores import Conflicto, DatoNoValido, NoEncontrado
@@ -27,6 +27,7 @@ CONSERVACION = {"ambiente": "En la despensa", "frio": "En frío, con el límite 
 MOTIVOS = {"caducado": "Caducado", "estropeado": "Se ha estropeado", "caido": "Se cayó o se rompió",
            "cocina": "Error de cocina", "devuelto": "Devuelto de sala", "otro": "Otra cosa"}
 AVISO_DIAS = 3  # las partidas que caducan en estos días salen en «Hoy»
+ANTIGUA_DIAS = 7  # caducadas hace más: casi siempre se gastaron y nadie lo dijo. Van aparte para no tapar lo de hoy
 _TOPE = 100_000_000
 
 
@@ -110,6 +111,10 @@ def _coste(i: dict, cantidad_d: Fraction | int) -> Fraction | None:
     return Fraction(cantidad_d) * p["precio_cent"] / p["cantidad_d"] if p else None
 
 
+def _anuladas(conn: sqlite3.Connection) -> set[int]:
+    return {f[0] for f in conn.execute("SELECT merma_id FROM merma_anulada")}
+
+
 def _movimientos(conn: sqlite3.Connection) -> dict[int, list[sqlite3.Row]]:
     salida: dict[int, list[sqlite3.Row]] = {}
     for f in conn.execute("SELECT * FROM almacen_movimiento ORDER BY id"):
@@ -128,8 +133,9 @@ def _hay(ms: list[sqlite3.Row], con_ventas: bool = True) -> int | None:
         if con_ventas else 0)
 
 
-def _gasto_diario(ms: list[sqlite3.Row]) -> Fraction | None:
-    """Lo que se gasta al día, en décimas: sale de los dos últimos recuentos separados por un día o más."""
+def _gasto_diario(ms: list[sqlite3.Row], anuladas: set[int]) -> Fraction | None:
+    """Lo que se gasta al día, en décimas: sale de los dos últimos recuentos separados por un día o más. Lo tirado que
+    luego se anuló no se tiró: lo gastó la cocina."""
     cuentas = [k for k, m in enumerate(ms) if m["tipo"] == "recuento"]
     if len(cuentas) < 2:
         return None
@@ -140,7 +146,8 @@ def _gasto_diario(ms: list[sqlite3.Row]) -> Fraction | None:
         if dias < 1:
             continue
         # Entre medias, solo lo que entró y lo que se tiró: un recuento intermedio no es un movimiento de género.
-        entre = sum(m["cantidad_d"] for m in ms[a + 1:b] if m["tipo"] in ("recepcion", "merma"))
+        entre = sum(m["cantidad_d"] for m in ms[a + 1:b] if m["tipo"] == "recepcion"
+                    or (m["tipo"] == "merma" and m["merma_id"] not in anuladas))
         gastado = ms[a]["contado_d"] + entre - ms[b]["contado_d"]
         return max(Fraction(gastado), Fraction(0)) / dias
     return None
@@ -160,7 +167,7 @@ def _en_camino(conn: sqlite3.Connection) -> dict[int, int]:
 
 def existencias(conn: sqlite3.Connection, con_cifras: bool = True) -> list[dict]:
     """Lo que hay de cada ingrediente. El equipo no recibe cifras: quien cuenta no debe saber qué tiene que salir."""
-    ms, camino = _movimientos(conn), _en_camino(conn)
+    ms, camino, anuladas = _movimientos(conn), _en_camino(conn), _anuladas(conn)
     fichas = {f["id"]: f for f in conn.execute("SELECT id, conservacion, frio_max_d, minimo_d FROM ingrediente")}
     salida = []
     for i in carta.ingredientes(conn):
@@ -178,11 +185,12 @@ def existencias(conn: sqlite3.Connection, con_cifras: bool = True) -> list[dict]
              "limite": _limite(min_t, max_t) if (min_t, max_t) != (None, None) else None,
              "contado_en": cuentas[-1]["momento"] if cuentas else None, "revisado": i["revisado_en"] is not None}
         if con_cifras:
-            uso = _gasto_diario(suyos)
+            uso = _gasto_diario(suyos, anuladas)
             valor = _coste(i, hay) if hay and hay > 0 else None
             p = i["precio"]
             x |= {"hay_d": hay, "minimo_d": minimo, "en_camino_d": camino.get(i["id"], 0),
-                  "uso_dia_d": round(uso / 10) * 10 if uso is not None else None,  # en gramos o piezas enteras
+                  # En gramos enteros; las piezas, con su décima: media lechuga al día no es ninguna.
+                  "uso_dia_d": None if uso is None else round(uso) if i["unidad"] == "ud" else round(uso / 10) * 10,
                   "quedan_dias": int(hay / uso) if uso and hay is not None and hay >= 0 else None,
                   "valor_cent": round(valor) if valor is not None else None,
                   "precio": {k: p[k] for k in ("proveedor", "formato", "cantidad_d", "precio_cent")} if p else None}
@@ -198,13 +206,18 @@ def sugerencias(conn: sqlite3.Connection, dias: int) -> dict:
         raise DatoNoValido("Pide para entre 1 y 30 días.")
     grupos: dict[str, dict] = {}
     sin_contar, sin_precio = [], []
+    ms, anuladas = _movimientos(conn), _anuladas(conn)
+    sin_mandar = {f[0]: f[1] for f in conn.execute(
+        "SELECT l.ingrediente_id, SUM(l.envases * l.cantidad_d) FROM compra_pedido_linea l JOIN compra_pedido p ON"
+        " p.id = l.pedido_id WHERE p.estado = 'preparado' GROUP BY 1")}
     for i in existencias(conn):
         if i["minimo_d"] is None:
             continue
         if i["hay_d"] is None:
             sin_contar.append(i["nombre"])
             continue
-        previsto = (i["uso_dia_d"] or 0) * dias
+        # Con el gasto exacto: redondear antes de multiplicar dejaba en nada lo que sale poco a poco.
+        previsto = round((_gasto_diario(ms.get(i["id"], []), anuladas) or 0) * dias / 10) * 10
         falta = i["minimo_d"] + previsto - max(i["hay_d"], 0) - i["en_camino_d"]
         if falta <= 0:
             continue
@@ -217,6 +230,7 @@ def sugerencias(conn: sqlite3.Connection, dias: int) -> dict:
                             "envases": min(10000, -(-falta // p["cantidad_d"])), **{k: p[k] for k in
                                                                     ("formato", "cantidad_d", "precio_cent")},
                             "hay_d": i["hay_d"], "minimo_d": i["minimo_d"], "en_camino_d": i["en_camino_d"],
+                            "sin_mandar_d": sin_mandar.get(i["id"], 0),
                             "previsto_d": previsto if i["uso_dia_d"] is not None else None})
     for g in grupos.values():
         g["total_cent"] = sum(x["envases"] * x["precio_cent"] for x in g["lineas"])
@@ -234,8 +248,16 @@ def _pedido(conn: sqlite3.Connection, pedido_id: int, *estados: str) -> sqlite3.
     return f
 
 
+def huella_pedido(conn: sqlite3.Connection, pedido_id: int) -> str:
+    p = conn.execute("SELECT proveedor, para_dia, nota FROM compra_pedido WHERE id = ?", (pedido_id,)).fetchone()
+    return visto.huella(tuple(p), [tuple(x) for x in conn.execute(
+        "SELECT ingrediente_id, envases, formato FROM compra_pedido_linea WHERE pedido_id = ? ORDER BY id",
+        (pedido_id,))])
+
+
 def guardar_pedido(conn: sqlite3.Connection, persona_id: int, ahora: str, proveedor: str, lineas: list[dict],
-                   para_dia: str | None = None, nota: str | None = None, pedido_id: int | None = None) -> int:
+                   para_dia: str | None = None, nota: str | None = None, pedido_id: int | None = None,
+                   huella_vista: str | None = None) -> int:
     """Prepara un pedido o cambia uno que todavía no se ha mandado."""
     proveedor, nota = _texto(proveedor, "El proveedor", 2, 80), _opcional(nota, "La nota", 300)
     if para_dia is not None:
@@ -263,6 +285,7 @@ def guardar_pedido(conn: sqlite3.Connection, persona_id: int, ahora: str, provee
                                      (proveedor, para_dia, nota, persona_id, ahora)).lastrowid
         else:
             _pedido(conn, pedido_id, "preparado")
+            visto.comprobar(huella_vista, huella_pedido(conn, pedido_id), "este pedido")
             conn.execute("UPDATE compra_pedido SET proveedor = ?, para_dia = ?, nota = ? WHERE id = ?",
                          (proveedor, para_dia, nota, pedido_id))
             conn.execute("DELETE FROM compra_pedido_linea WHERE pedido_id = ?", (pedido_id,))
@@ -271,10 +294,13 @@ def guardar_pedido(conn: sqlite3.Connection, persona_id: int, ahora: str, provee
     return pedido_id
 
 
-def marcar_pedido(conn: sqlite3.Connection, persona_id: int, ahora: str, pedido_id: int) -> None:
-    """Una persona dice que ya lo ha mandado: el programa no puede saberlo."""
+def marcar_pedido(conn: sqlite3.Connection, persona_id: int, ahora: str, pedido_id: int,
+                  huella_vista: str | None = None) -> None:
+    """Una persona dice que ya lo ha mandado: el programa no puede saberlo. Lo que mandó es lo que tenía delante: si
+    otra lo ha cambiado después, no se da por mandado."""
     with transaccion(conn):
         _pedido(conn, pedido_id, "preparado")
+        visto.comprobar(huella_vista, huella_pedido(conn, pedido_id), "este pedido")
         conn.execute("UPDATE compra_pedido SET estado = 'pedido', pedido_por = ?, pedido_en = ? WHERE id = ?",
                      (persona_id, ahora, pedido_id))
 
@@ -331,7 +357,8 @@ def pedidos(conn: sqlite3.Connection, con_precios: bool, abiertos: bool = False)
                           f" WHERE c.estado {'=' if abiertos else '<>'} ? ORDER BY c.id DESC LIMIT 200",
                           ("pedido" if abiertos else "",)):
         p = {k: f[k] for k in ("id", "proveedor", "para_dia", "nota", "estado", "creado_en", "creado_nombre",
-                               "pedido_en", "pedido_nombre", "cerrado_en")} | {"lineas": lineas.get(f["id"], [])}
+                               "pedido_en", "pedido_nombre", "cerrado_en")} | {
+                                   "lineas": lineas.get(f["id"], []), "huella": huella_pedido(conn, f["id"])}
         if con_precios:
             p["total_cent"] = sum(x["envases"] * x["precio_cent"] for x in p["lineas"])
             p["texto"] = _texto_pedido(local, p)
@@ -385,6 +412,10 @@ def recibir(conn: sqlite3.Connection, persona_id: int, ahora: str, proveedor: st
                                    " devuélvelo o escribe por qué lo aceptas.")
             sustituto = _opcional(x.get("sustituto"), f"«{nombre}», qué ha llegado en su lugar", 80, 2)
             antes = carta.ultimo_proveedor(conn, i["id"])
+            # Si lo último que entró fue un sustituto, los alérgenos revisados son los suyos y no los de este.
+            vuelve = conn.execute("SELECT l.sustituto FROM mercancia_linea l WHERE l.ingrediente_id = ? AND l.aceptado"
+                                  " = 1 ORDER BY l.id DESC LIMIT 1", (i["id"],)).fetchone()
+            vuelve = sustituto is None and vuelve is not None and vuelve["sustituto"] is not None
             linea = conn.execute(
                 "INSERT INTO mercancia_linea (mercancia_id, ingrediente_id, cantidad_d, temp_d, min_d, max_d, fuera,"
                 " lote, fecha_limite, fecha_tipo, sustituto, aceptado, motivo) VALUES"
@@ -395,10 +426,11 @@ def recibir(conn: sqlite3.Connection, persona_id: int, ahora: str, proveedor: st
             if not aceptado:
                 continue
             _movimiento(conn, i["id"], "recepcion", x["cantidad_d"], ahora, mercancia_linea_id=linea)
-            otro = sustituto or (antes is not None and antes.casefold() != proveedor.casefold())
+            otro = sustituto or vuelve or (antes is not None and antes.casefold() != proveedor.casefold())
             if otro and i["revisado_en"] is not None:
                 carta.volver_a_revisar(conn, persona_id, ahora, i["id"],
                                        f"Llega {sustituto} en lugar de {nombre}" if sustituto
+                                       else f"Vuelve a llegar {nombre}" if vuelve
                                        else f"{nombre} llega de otro proveedor")
                 revisar.append(nombre)
             if x.get("precio_cent") is not None:
@@ -459,14 +491,29 @@ def recepciones(conn: sqlite3.Connection, desde: str | None = None, hasta: str |
 # ---------- fechas ----------
 
 def partidas(conn: sqlite3.Connection, ahora: str, dias: int = AVISO_DIAS) -> list[dict]:
-    """Lo recibido que caduca pronto o ya ha caducado y que nadie ha dado por gastado ni por tirado."""
+    """Lo recibido que caduca pronto o ya ha caducado y que nadie ha dado por gastado ni por tirado. Lo que caducó hace
+    más de una semana (`antigua`), al final: si no, a los pocos meses lo de mañana quedaba debajo de cientos."""
     hoy = date.fromisoformat(ahora[:10])
-    return [{**dict(f), "dias": (date.fromisoformat(f["fecha_limite"]) - hoy).days} for f in conn.execute(
+    lista = [{**dict(f), "dias": (date.fromisoformat(f["fecha_limite"]) - hoy).days} for f in conn.execute(
         "SELECT l.id, l.ingrediente_id, l.cantidad_d, l.lote, l.fecha_limite, l.fecha_tipo, i.nombre, i.unidad,"
         " r.proveedor, r.momento FROM mercancia_linea l JOIN mercancia r ON r.id = l.mercancia_id JOIN ingrediente i"
         " ON i.id = l.ingrediente_id LEFT JOIN lote_cerrado c ON c.linea_id = l.id WHERE l.aceptado = 1 AND c.linea_id"
         " IS NULL AND l.fecha_limite <= ? ORDER BY l.fecha_limite, i.nombre",
         ((hoy + timedelta(days=dias)).isoformat(),))]
+    return sorted(({**p, "antigua": p["dias"] < -ANTIGUA_DIAS} for p in lista), key=lambda p: p["antigua"])
+
+
+def cerrar_antiguas(conn: sqlite3.Connection, persona_id: int, ahora: str, ids: list[int]) -> int:
+    """Dirección o recepción dicen de una vez que de las antiguas ya no queda nada. Solo las que han visto (`ids`), y
+    solo si siguen siendo antiguas y abiertas: ninguna de estos días se cierra así."""
+    abiertas = {p["id"] for p in partidas(conn, ahora) if p["antigua"]}
+    if not ids or not set(ids) <= abiertas:
+        raise Conflicto("Alguien ha cambiado esas partidas mientras las mirabas. No se ha apuntado nada: vuelve a"
+                        " mirarlas.")
+    with transaccion(conn):
+        for i in sorted(set(ids)):
+            cerrar_partida(conn, persona_id, ahora, i)
+    return len(set(ids))
 
 
 def cerrar_partida(conn: sqlite3.Connection, persona_id: int, ahora: str, linea_id: int,
@@ -514,6 +561,8 @@ def tirar(conn: sqlite3.Connection, persona_id: int, ahora: str, motivo: str, ca
             if not gasto:
                 raise DatoNoValido("Ese plato no tiene receta: apunta los ingredientes.")
         costes = [_coste(libro.ing[k], c) for k, c in gasto.items()]
+        if plato_id is not None and libro.a_medias(plato_id):
+            costes.append(None)  # falta la receta de algo que lleva dentro: no se sabe lo que cuesta
         total = None if any(c is None for c in costes) else round(sum(costes))
         n = conn.execute("INSERT INTO merma (ingrediente_id, plato_id, cantidad_d, motivo, nota, coste_cent,"
                          " persona_id, momento) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -538,6 +587,8 @@ def anular_merma(conn: sqlite3.Connection, persona_id: int, ahora: str, merma_id
                 _movimiento(conn, m["ingrediente_id"], "merma", -m["cantidad_d"], ahora, merma_id=merma_id)
         conn.execute("INSERT INTO merma_anulada (merma_id, motivo, persona_id, momento) VALUES (?, ?, ?, ?)",
                      (merma_id, motivo, persona_id, ahora))
+        # Si no se tiró, sigue en la cámara: su fecha tiene que volver a avisar.
+        conn.execute("DELETE FROM lote_cerrado WHERE merma_id = ?", (merma_id,))
 
 
 def mermas(conn: sqlite3.Connection, desde: str, hasta: str) -> dict:

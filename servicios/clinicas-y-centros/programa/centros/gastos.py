@@ -33,9 +33,7 @@ import binascii
 import csv
 import hashlib
 import io
-import os
 import sqlite3
-import tempfile
 from datetime import date, datetime
 from pathlib import Path
 
@@ -98,15 +96,7 @@ def _guardar_adjunto(carpeta: Path | None, contenido_base64: str) -> tuple[str, 
     mime = archivos.tipo_mime(datos)
     if mime is None:
         raise DatoNoValido("Adjunta la factura como PDF o como foto (JPEG, PNG o WebP).")
-    sha = hashlib.sha256(datos).hexdigest()
-    destino = archivos._ruta(Path(carpeta), sha)
-    if not destino.exists():
-        destino.parent.mkdir(parents=True, exist_ok=True)
-        fd, temporal = tempfile.mkstemp(dir=destino.parent)
-        with os.fdopen(fd, "wb") as f:
-            f.write(datos)
-        os.replace(temporal, destino)
-    return sha, mime, len(datos)
+    return archivos.escribir(Path(carpeta), datos), mime, len(datos)
 
 
 def apuntar(conn: sqlite3.Connection, persona_id: int, fecha: str, categoria: str, proveedor: str,
@@ -261,14 +251,23 @@ def plazo(anio: int, t: int) -> str:
         f"del 1 al 20 de {['abril', 'julio', 'octubre'][t - 1]} de {anio}"
 
 
+CON_FACTURA = "EXISTS (SELECT 1 FROM factura x WHERE x.ticket_id = t.id)"
+
+
 def _ventas(conn: sqlite3.Connection, d: str, h: str) -> dict:
     tipo = conn.execute("SELECT tipo_iva_bp FROM facturacion_config").fetchone()["tipo_iva_bp"]
     f = conn.execute(
-        "SELECT COALESCE(SUM(CASE WHEN l.exento_iva = 0 THEN l.total_cent END), 0) AS gravado,"
-        " COALESCE(SUM(CASE WHEN l.exento_iva = 1 THEN l.total_cent END), 0) AS exento"
-        " FROM linea_ticket l JOIN ticket t ON t.id = l.ticket_id"
-        " WHERE t.anulado = 0 AND substr(t.fecha, 1, 10) BETWEEN ? AND ?", (d, h)).fetchone()
-    base, cuota = desglosar(f["gravado"], tipo) if f["gravado"] else (0, 0)
+        # Repaso del 26/12/2026: un ticket con factura que se anula en otro trimestre se resta en el de su
+        # rectificativa, como en el libro. Antes desaparecía del trimestre en que se cobró, que ya estaba presentado.
+        "WITH venta AS (SELECT id, substr(fecha, 1, 10) AS dia, 1 AS signo FROM ticket t"
+        f" WHERE anulado = 0 OR {CON_FACTURA}"
+        " UNION ALL SELECT id, (SELECT MAX(x.fecha) FROM factura x WHERE x.ticket_id = t.id AND x.tipo ="
+        f" 'rectificativa'), -1 FROM ticket t WHERE anulado = 1 AND {CON_FACTURA})"
+        " SELECT COALESCE(SUM(CASE WHEN l.exento_iva = 0 THEN v.signo * l.total_cent END), 0) AS gravado,"
+        " COALESCE(SUM(CASE WHEN l.exento_iva = 1 THEN v.signo * l.total_cent END), 0) AS exento"
+        " FROM linea_ticket l JOIN venta v ON v.id = l.ticket_id"
+        " WHERE substr(v.dia, 1, 10) BETWEEN ? AND ?", (d, h)).fetchone()
+    base, cuota = facturacion.base_y_cuota(f["gravado"], tipo) if f["gravado"] else (0, 0)
     por_tipo = {tipo: [base, cuota]} if f["gravado"] else {}
     # R11 (F2): las facturas de las certificaciones de obra (Reformas), con su tipo y su cuota tal como salieron.
     isp = 0
@@ -387,6 +386,7 @@ def resumen_trimestre(conn: sqlite3.Connection, anio: int, t: int) -> dict:
     por_cat = lista(conn, d, h)["por_categoria"]
     return {
         "anio": anio, "trimestre": t, "desde": d, "hasta": h, "plazo_303": plazo(anio, t),
+        "sin_factura": facturacion.sin_factura(conn, d, h),
         "ventas": ventas, "gastos": gastos, "gastos_por_categoria": por_cat, **cuentas,
         "aviso": AVISOS[cuentas["situacion_iva"]],
         "acumulado": {"desde": ini_anio, "hasta": h, "ingresos_cent": acumulado["ingresos_cent"],
@@ -404,6 +404,7 @@ def resumen_trimestre(conn: sqlite3.Connection, anio: int, t: int) -> dict:
 
 def resumen_csv(conn: sqlite3.Connection, anio: int, t: int) -> str:
     r = resumen_trimestre(conn, anio, t)
+    sf = r["sin_factura"]
     salida = io.StringIO()
     w = csv.writer(salida, delimiter=";", lineterminator="\r\n")
     w.writerow([f"Resumen orientativo del {t}.º trimestre de {anio} (revisar con la gestoría)", ""])
@@ -411,6 +412,10 @@ def resumen_csv(conn: sqlite3.Connection, anio: int, t: int) -> str:
                         ("IVA repercutido", r["iva_repercutido_cent"]),
                         ("Con inversión del sujeto pasivo (base, sin cuota)", r["ventas"]["inversion_sp_cent"]),
                         ("Ventas exentas", r["ventas"]["exento_cent"]),
+                        *([(f"De esas ventas, {sf['tickets']} con ticket y sin factura (IVA incluido): no están en el"
+                            " libro de facturas", sf["total_cent"])] if sf["tickets"] else []),
+                        *([(f"De esas ventas, {sf['despues']} con factura de fecha posterior (IVA incluido): están en"
+                            " el libro de después", sf["despues_cent"])] if sf["despues"] else []),
                         ("Gastos (base)", r["gastos"]["base_cent"]), ("IVA soportado", r["iva_soportado_cent"]),
                         ("IVA deducible (orientativo)", r["iva_deducible_cent"]),
                         ("Resultado de IVA (orientativo)", r["resultado_iva_cent"]),

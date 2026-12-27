@@ -20,7 +20,7 @@ OCUPAN = ("pendiente", "hecha", "no_vino")
 
 
 def a_texto(momento: datetime) -> str:
-    return momento.strftime(FORMATO)
+    return f"{momento.strftime(FORMATO):0>16}"  # el año 1 son cuatro cifras, no una
 
 
 def a_fecha(texto: str) -> datetime:

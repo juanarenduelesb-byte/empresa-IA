@@ -14,12 +14,11 @@ from __future__ import annotations
 import base64
 import binascii
 import hashlib
-import os
 import sqlite3
-import tempfile
 from datetime import datetime
 from pathlib import Path
 
+from . import disco
 from .errores import DatoNoValido, NoEncontrado
 
 MAX_BYTES = 8 * 1024 * 1024
@@ -94,12 +93,13 @@ def escribir(carpeta: Path, datos: bytes) -> str:
     sha = hashlib.sha256(datos).hexdigest()
     destino = _ruta(Path(carpeta), sha)
     if not destino.is_file() or hashlib.sha256(destino.read_bytes()).hexdigest() != sha:
-        destino.parent.mkdir(parents=True, exist_ok=True)
-        fd, temporal = tempfile.mkstemp(dir=destino.parent)
-        with os.fdopen(fd, "wb") as f:
-            f.write(datos)
-        os.replace(temporal, destino)
+        disco.escribe(destino, datos)
     return sha
+
+
+def esta_bien(ruta: Path) -> bool:
+    """El archivo del disco es el que dice su nombre (se llaman por su huella)."""
+    return hashlib.sha256(ruta.read_bytes()).hexdigest() == ruta.name
 
 
 def leer_huella(carpeta: Path, sha: str) -> bytes:

@@ -11,6 +11,8 @@ import re
 import sqlite3
 from pathlib import Path
 
+from .errores import DatoNoValido
+
 CARPETA_MIGRACIONES = Path(__file__).parent / "migraciones"
 _NOMBRE = re.compile(r"^(\d{4})_[a-z0-9_]+\.sql$")
 
@@ -36,7 +38,11 @@ def version(conn: sqlite3.Connection) -> int:
 def migrar(conn: sqlite3.Connection) -> int:
     """Aplica las migraciones pendientes, cada una en su transacción. Devuelve la versión final."""
     actual = version(conn)
-    for numero, ruta in migraciones():
+    pendientes = migraciones()
+    if actual > pendientes[-1][0]:  # un programa viejo sobre datos nuevos los estropearía sin decir nada (N1, 27/12)
+        raise DatoNoValido("Estos datos son de una versión más nueva del programa que la que has abierto. Abre la "
+                           "última versión.")
+    for numero, ruta in pendientes:
         if numero <= actual:
             continue
         sql = ruta.read_text(encoding="utf-8")
@@ -85,6 +91,9 @@ def abrir(ruta: str | Path = ":memory:", hilos: bool = False) -> sqlite3.Connect
     conn.execute("PRAGMA foreign_keys = ON")
     # Sin esto, `INSERT OR REPLACE` borra la fila vieja sin pasar por los avisos «no se borra» (repaso del 24/12/2026).
     conn.execute("PRAGMA recursive_triggers = ON")
+    # Lo borrado se machaca de verdad: si no, una alergia o un teléfono «borrados» seguían dentro del archivo, y de sus
+    # copias, hasta que otra cosa ocupara su sitio.
+    conn.execute("PRAGMA secure_delete = ON")
     if str(ruta) != ":memory:":
         conn.execute("PRAGMA journal_mode = WAL")
     migrar(conn)
@@ -114,10 +123,20 @@ class transaccion:
         return self.conn
 
     def __exit__(self, tipo, valor, traza):
+        if tipo and not self.conn.in_transaction:
+            return False  # con el disco lleno, SQLite ya lo ha deshecho todo: otro ROLLBACK taparía el motivo
         if self.punto:
             if tipo:
                 self.conn.execute(f"ROLLBACK TO {self.punto}")
             self.conn.execute(f"RELEASE {self.punto}")
+        elif tipo:
+            self.conn.execute("ROLLBACK")
         else:
-            self.conn.execute("ROLLBACK" if tipo else "COMMIT")
+            try:
+                self.conn.execute("COMMIT")
+            except sqlite3.Error:
+                # Si se quedara abierta, lo que se guardara después iría dentro de ella y se perdería al cerrar.
+                if self.conn.in_transaction:
+                    self.conn.execute("ROLLBACK")
+                raise
         return False

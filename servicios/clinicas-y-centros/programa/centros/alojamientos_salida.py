@@ -22,7 +22,8 @@ marcar no se termina sin decir por qué (queda escrito). Lo que se encuentre (al
 «incidencia» y lo ve el dueño. Lo hecho no cambia ni se borra (la base lo impide).
 
 **Estado de cada unidad** (para «Hoy», AP1): «limpiando» si alguien está en ello; «sucia» si la salida ya pasó (o es
-hoy y ya es la hora de salida) y la limpieza sigue pendiente; «ocupada» si hay una estancia en curso; «lista» si no.
+hoy y ya es la hora de salida) y la limpieza sigue pendiente, salvo que después se haya hecho otra (una que se olvidó
+marcar no deja la unidad sucia para siempre); «ocupada» si hay una estancia en curso; «lista» si no.
 Si está sucia y hoy llega alguien, lo dice. Un bloqueo de Airbnb, Booking o Vrbo **sin completar** cuenta como
 alguien que viene (para «ocupada» y para la siguiente llegada que ve Limpieza, con `sin_completar`) y se avisa: sin
 reserva no hay limpieza ni parte (repaso del 15/12/2026).
@@ -370,7 +371,8 @@ def estado_unidades(conn: sqlite3.Connection, ahora: datetime) -> list[dict]:
                                  (u["id"],)).fetchone()
         sucias = [f for f in conn.execute(
             "SELECT l.id, l.dia, r.hora_salida FROM limpieza l LEFT JOIN reserva r ON r.id = l.reserva_id"
-            " WHERE l.unidad_id = ? AND l.estado = 'pendiente' AND l.dia <= ? ORDER BY l.dia", (u["id"], hoy))
+            " WHERE l.unidad_id = ? AND l.estado = 'pendiente' AND l.dia <= ? AND NOT EXISTS (SELECT 1 FROM limpieza h"
+            " WHERE h.unidad_id = l.unidad_id AND h.estado = 'hecha' AND h.dia > l.dia) ORDER BY l.dia", (u["id"], hoy))
             if f["dia"] < hoy or f["hora_salida"] is None or f["hora_salida"] <= hora]
         en_curso = conn.execute("SELECT 1 FROM reserva WHERE unidad_id = ? AND estado = 'confirmada' AND llegada <= ?"
                                 " AND salida > ? LIMIT 1", (u["id"], hoy, hoy)).fetchone()

@@ -40,10 +40,36 @@ Otro agente que no lo había escrito leyó GT1 a GT4 y probó 300 presupuestos a
 
 **También en los demás programas:** un `INSERT OR REPLACE` sustituía una fila que no se puede borrar (facturas, tickets, consentimientos…) sin que la base avisara. Arreglado en el repaso de esa misma noche para todos. Ningún código del programa lo usaba. Quien pueda abrir el archivo con otra herramienta puede quitar los avisos: contra eso están el cifrado y las copias, no esto.
 
+### E1, facturar por partes (25/12/2026)
+
+Otro agente revisó el cambio antes de subirlo: 1.440 presupuestos al azar sin un céntimo mal, y las facturas del trabajo entero, idénticas a las de antes. Con casos dirigidos encontró siete fallos, los siete arreglados y con prueba:
+
+| Gravedad | Qué pasaba |
+|---|---|
+| Alta | Al rehacer una señal rectificada habiendo otra factura sin cobrar, el mismo dinero se apuntaba dos veces |
+| Media | Al revés: un pago nuevo no se apuntaba si sobraba dinero de otra factura, y así se saltaba el límite del efectivo |
+| Media | Un envío repetido hacía dos señales y dos cobros |
+| Media | La final podía descontar una señal hecha a otro NIF |
+| Baja | Si el cobro de una señal se anulaba, el aviso reclamaba la parte que sí estaba pagada |
+| Baja | Se admitía una señal cobrada después de acabar el trabajo, o años antes |
+| Baja | Con más de cincuenta partes, el PDF de la final se salía de la hoja |
+
+### E2, lo que se repite (25/12/2026)
+
+El mismo agente revisó E2 y los arreglos de E1. No consiguió facturar dos veces un periodo en 183 cuotas al azar, y una base anterior con 27 presupuestos pasó la migración intacta. Encontró esto, ya arreglado y con prueba:
+
+| Gravedad | Qué pasaba |
+|---|---|
+| Alta | Una señal rehecha dos veces, o con una devolución por medio, todavía podía apuntar dinero que no había entrado |
+| Media | Las cuotas de un presupuesto anulado seguían preparadas y atascaban la aprobación de las demás |
+| Media | Al rectificar o devolver una cuota, su dinero pasaba a otro mes y se reclamaba el que estaba pagado |
+| Media | Quien firmaba veía el importe sin «cada mes» en el recuadro de aceptar (el documento sí lo decía) |
+| Baja | Saltar o terminar por error no tenía vuelta atrás, se podía cobrar en efectivo más de 1.000 € juntando cuotas, y empezar un año antes de lo aceptado |
+
 ## Lo que sigue mal o no se ha probado
 
 1. **No sirve para facturar de verdad.** VERI\*FACTU está apagado. Lo dice la pantalla, el PDF y la demo.
-2. **Se factura el presupuesto entero.** Si se hace la mitad, si hay un extra o si el cliente paga una señal, no hay forma. En los oficios es lo normal, no la excepción: **es lo primero que habría que añadir.** La demo de Presupuestos dice «la mitad al empezar», y Gestión no sabe facturar esa mitad.
+2. ~~Se factura el presupuesto entero.~~ **Arreglado el 25/12/2026 (E1, GE11):** señal, parte hecha y factura final. **Sigue sin haber extras:** si el trabajo acaba siendo más de lo aceptado, hace falta otro presupuesto, y si acaba siendo menos, no hay forma de cerrar por debajo de lo aceptado.
 3. **El NIF no se comprueba**, solo que esté. Uno mal copiado sale en la factura y obliga a rectificar.
 4. **No lee la foto del recibo** y no funciona fuera del ordenador del negocio ([README](README.md#lo-que-se-deja-fuera-y-conviene-saberlo-antes-de-venderlo)).
 5. No se puede repartir un cobro entre varias facturas de golpe ni cruzarlo con el banco.

@@ -545,3 +545,29 @@ No construir primero un CEO omnisciente; descubrir, diseñar, integrar y medir u
 - Riesgo: sin el sello de borrador es más fácil mandar fuera algo sin leerlo. Mitigación: el aviso de datos por confirmar y la nota de Calidad.
 - Estado: pedida por Juan el 24/12/2026 en el chat; pendiente de que dé por bueno el resultado.
 
+## D-066 — Facturas de proveedores, como módulo de Gestión y con el lector apagado
+- Fecha: 25/12/2026 (E3, tanda de las 14:20)
+- Decisión (propuesta): (1) las facturas de proveedores son el módulo `facturas` del programa de centros, que hoy necesita Gestión: lo que se apunta es un gasto de los de siempre. (2) Entran arrastradas o desde una **carpeta vigilada** al lado de la de archivos; el programa la lee y no mueve ni borra nada. (3) **Nada se apunta sin una persona y sin cuadrar** con el total del papel. (4) El lector con IA queda enchufable y **apagado**, como en Presupuestos (D-057): rellena el formulario, no ve ni decide nada más, y si su respuesta no tiene la forma pedida se tira.
+- Motivo: la bandeja, el cuadre y los repetidos valen sin IA. Encender un lector saca del ordenador documentos con datos de terceros: pide proveedor, coste y contrato de encargado.
+- Alternativas descartadas: un programa aparte (repetir proveedores, gastos, copias y permisos); apuntar solo lo que cuadra (un total mal leído también puede cuadrar); leer Facturae o UBL sin la especificación delante.
+- Riesgo: sin lector ni factura electrónica ahorra poco tecleo, que es lo que promete el competidor. No debería venderse como «se leen solas».
+- Sin tecnología nueva.
+- Estado: propuesta (la aprueba un socio).
+
+## D-067 — La factura electrónica se lee con código propio, y Facturas se puede tener suelto
+- Fecha: 25/12/2026 (E3, tanda de las 16:20)
+- Decisión (propuesta): (1) Facturae 3.2, 3.2.1 y 3.2.2 y las facturas UBL 2.1 se leen con la biblioteca estándar de Python, sin IA y sin librerías nuevas. (2) Lo leído **rellena y avisa; apunta una persona**, como en D-066. (3) No se comprueba la firma ni se valida contra el esquema, y la pantalla lo dice. (4) Un XML es un archivo de fuera: se rechaza si lleva DOCTYPE, si es desmesurado o si no es una factura conocida, y se puede bajar pero nunca se abre dentro del programa. (5) Hay un perfil `facturas` (módulos `gestion` y `facturas`, sin presupuestos) para venderlo suelto, **sin activar**.
+- Motivo: el archivo ya trae los datos en su sitio, así que no hace falta IA, ni sacar documentos del ordenador, ni contrato de encargado. Quien solo quiere ordenar sus facturas no necesita presupuestos.
+- Alternativas descartadas: una librería de Facturae (otra dependencia para copiar unos veinte campos); apuntar solas las que cuadran (una que va a nombre de otro también cuadra); un programa aparte.
+- Riesgo: no se ha probado con ninguna factura de verdad. Antes de cobrarlo, veinte archivos de emisores distintos.
+- Sin tecnología nueva. Lo leído: `servicios/empresas-y-autonomos/facturas/normativa.md`.
+- Estado: propuesta (la aprueba un socio).
+
+## D-068 — El paquete instalable: una carpeta con su propio Python
+- Fecha: 27/12/2026 (N1, tanda de las 23:20)
+- Decisión (propuesta): (1) lo que se le da a un cliente es una carpeta (en el Mac, una aplicación) con **Python ya hecho** para su sistema ([python-build-standalone](https://github.com/astral-sh/python-build-standalone)), las bibliotecas fijadas con su huella y el programa. (2) Se abre con doble clic: un lanzador propio enciende el programa, abre el navegador y deja una ventana pequeña para apagarlo y para dejar entrar a las tablets. (3) Los datos van aparte, en la carpeta de datos del usuario; actualizar es cambiar la carpeta. (4) En Windows, el `.exe` es el lanzador que ya usa pip (distlib), sin compilar nada.
+- Motivo: es lo único que se construye **para los tres sistemas desde cualquier ordenador**, sin compilar y sin depender de GitHub, que hoy no pasa trabajos. Lo que se ejecuta es el mismo código que pasan las pruebas.
+- Alternativas: **PyInstaller**, lo más conocido, pero hay que construir en cada sistema (haría falta un Windows) y sus ejecutables sin firmar los marcan a menudo los antivirus. **Briefcase**: instaladores de verdad, con la misma pega de construir en cada sistema. **Tauri** (lo que parece usar el competidor): ventana propia y poco peso, a cambio de aprender Rust y de llevar Python aparte igualmente. **Docker**: fuera, nadie lo instala en un taller. Las pegas de PyInstaller, Briefcase y Tauri son lo que sabemos de ellos; no se han probado esta noche.
+- Riesgo: sin firma, Mac y Windows avisan al abrirlo, y firmar cuesta dinero cada año. El código va a la vista. Actualizar es a mano. Los Mac con Intel se quedan fuera. **En un Mac no se ha ejecutado nunca**, y en Windows solo con Wine.
+- Tecnología nueva: python-build-standalone (la distribución de Python que usa uv) y `tzdata` en Windows, que no trae las zonas horarias. Ninguna biblioteca nueva en el programa.
+- Estado: propuesta (la aprueba un socio). Cómo se construye y se prueba: `servicios/clinicas-y-centros/instalador/README.md`.

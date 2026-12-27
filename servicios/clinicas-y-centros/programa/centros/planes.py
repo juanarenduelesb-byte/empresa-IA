@@ -17,7 +17,7 @@ from __future__ import annotations
 import sqlite3
 from datetime import date, datetime, timedelta
 
-from . import odontograma
+from . import odontograma, visto
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
 
@@ -109,7 +109,8 @@ def _siguiente_numero(conn: sqlite3.Connection, anio: int) -> str:
 
 
 def presentar(
-    conn: sqlite3.Connection, plan_id: int, persona_id: int, dia: str | None = None, validez_dias: int = VALIDEZ_DIAS
+    conn: sqlite3.Connection, plan_id: int, persona_id: int, dia: str | None = None, validez_dias: int = VALIDEZ_DIAS,
+    huella_vista: str | None = None,
 ) -> str:
     """Convierte el borrador en presupuesto con número, validez y total. Devuelve el número."""
     if isinstance(validez_dias, bool) or not isinstance(validez_dias, int) or not 1 <= validez_dias <= 365:
@@ -122,6 +123,7 @@ def presentar(
         plan = _plan(conn, plan_id)
         if plan["estado"] != "borrador":
             raise DatoNoValido("Este plan ya está presentado.")
+        visto.comprobar(huella_vista, ver(conn, plan_id)["huella"], "este plan", "crear el presupuesto")
         total = conn.execute("SELECT COUNT(*) AS n, IFNULL(SUM(precio_cent), 0) AS t FROM plan_linea"
                              " WHERE plan_id = ?", (plan_id,)).fetchone()
         if total["n"] == 0:
@@ -258,6 +260,8 @@ def ver(conn: sqlite3.Connection, plan_id: int) -> dict:
     firmado = conn.execute("SELECT a.firmado_en, p.nombre AS persona FROM presupuesto_aceptacion a"
                            " JOIN persona p ON p.id = a.persona_id WHERE a.plan_id = ?", (plan_id,)).fetchone()
     return {**plan, "lineas": lineas, "fases": fases, "sumas_cent": sumas,
+            "huella": visto.huella([[ln[k] for k in ("id", "fase", "servicio_id", "pieza", "cara", "descripcion",
+                                               "precio_cent")] for ln in lineas]),
             "firmado": dict(firmado) if firmado else None, "firman_otros": _firman_otros(conn, plan["cliente_id"]),
             "aviso": "Presupuesto orientativo. No es factura."}
 

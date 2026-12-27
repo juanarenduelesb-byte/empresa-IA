@@ -26,8 +26,10 @@ from pathlib import Path
 
 NS = "urn:iso:std:iso:20022:tech:xsd:pain.008.001.02"
 XSD_NOMBRE = "pain.008.001.02.xsd"
-# centros → programa → clinicas-y-centros → servicios → raíz del repositorio
-CARPETA_FUENTES = Path(__file__).resolve().parents[4] / "docs" / "fuentes" / "sepa"
+# centros → programa → clinicas-y-centros → servicios → raíz del repositorio. Instalado (N1) no hay tantas carpetas
+# por encima («C:\\Esclusa\\programa\\centros»): entonces no hay esquema y la remesa sale «sin validar».
+_AQUI = Path(__file__).resolve()
+CARPETA_FUENTES = (_AQUI.parents[4] if len(_AQUI.parents) > 4 else _AQUI.parent) / "docs" / "fuentes" / "sepa"
 SIN_VALIDAR = "Remesa sin validar con el esquema oficial"
 MAX_ERRORES = 5
 

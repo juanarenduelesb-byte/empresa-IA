@@ -38,9 +38,9 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
-from . import cifrado
+from . import cifrado, visto
 from .errores import DatoNoValido, NoEncontrado
 
 TIPOS_UNIDAD = {"apartamento": "Apartamento", "habitacion": "Habitación", "casa": "Casa"}
@@ -452,12 +452,15 @@ def crear_reserva(conn: sqlite3.Connection, cliente_id: int, d: dict, persona_id
 
 
 def cambiar_reserva(conn: sqlite3.Connection, reserva_id: int, cambios: dict, persona_id: int,
-                    motivo: str | None = None, momento: datetime | None = None) -> None:
+                    motivo: str | None = None, momento: datetime | None = None,
+                    version_vista: int | None = None) -> None:
     """Cambia fechas, unidad, viajeros, precio u origen. Lo que había queda en la historia."""
     momento = momento or datetime.now()
     actual = _fila_reserva(conn, reserva_id)
     if actual["estado"] == "anulada":
         raise DatoNoValido("Esa reserva está anulada: no se cambia. Haz otra.")
+    if version_vista is not None:
+        visto.comprobar(str(version_vista), str(actual["version"]), "esta reserva")
     base = {c: actual[c] for c in _CAMPOS_RESERVA}
     nuevo = {**base, **cambios}
     limpio = _limpiar_reserva(conn, nuevo, momento.date(), reserva_id,
@@ -538,7 +541,7 @@ def calendario(conn: sqlite3.Connection, desde: date, dias: int) -> dict:
     incluir ese último día), para pintar el calendario por unidad."""
     if not 1 <= dias <= 62:
         raise DatoNoValido("El calendario enseña de 1 a 62 días.")
-    hasta = date.fromordinal(desde.toordinal() + dias)
+    hasta = desde + timedelta(days=dias)
     reservas = [_presenta_reserva(conn, f) for f in conn.execute(
         "SELECT * FROM reserva WHERE estado = 'confirmada' AND llegada < ? AND salida > ? ORDER BY llegada",
         (hasta.isoformat(), desde.isoformat()))]

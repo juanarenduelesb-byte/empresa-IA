@@ -13,7 +13,9 @@ saberlo. Las Directrices de la Comisión (C/2026/6005) aceptan un aviso único y
 - Escribe desde el teléfono de una sola ficha → es esa persona. Si el teléfono es de varias (una familia), se pregunta
   el nombre.
 - Desde otro teléfono → nombre y apellido, el teléfono de la ficha y el día de la cita; en el Taller, la matrícula y el
-  número del resguardo. Con eso solo se ve esa cita o ese coche. Al segundo fallo pasa a una persona.
+  número del resguardo. Con eso solo se ve esa cita o ese coche. Al segundo fallo pasa a una persona, y con cuatro en un
+  día desde el mismo teléfono ya no se comprueba nada más: si no, bastaría con abrir otra conversación para seguir.
+  También con cuatro buscando la misma ficha o la misma matrícula, aunque cada vez se escriba desde un teléfono.
 - Cuando no casa, la respuesta es siempre la misma: no dice si existe la ficha ni qué dato falla.
 
 **Lo que no hace:** no aconseja sobre salud ni dice si un coche es seguro, no da importes de una reparación, no devuelve
@@ -40,7 +42,11 @@ from .errores import DatoNoValido, ErrorCentro, FueraDeHorario, NoEncontrado, So
 # Sin la agenda de citas de siempre (reservas de alojamiento, hostelería…) todavía no sabe trabajar.
 SIN_RECEPCIONISTA = {"reservas", "coches", "carta", "presupuestos"}
 CLINICOS = {"historia_clinica", "odontograma"}
+DE_CUERPO = {"animales", "notas_sesion"}  # aquí «me habéis dejado fatal» puede ser una complicación
+# Con otra intención («quiero cambiar la cita, he olvidado las llaves») manda lo que pide.
+SE_PUEDE_NO_SABER = (None, "pedir", "horario", "donde", "precio", "servicios", "dura")
 MAX_TEXTO, MAX_MENSAJES, MAX_FALLOS_QUIEN, MAX_CITAS, MAX_PENDIENTES = 500, 40, 2, 2, 3
+MAX_FALLOS_DIA = 4  # desde un mismo teléfono, o buscando la misma ficha o matrícula: después, solo una persona
 LIMITES = {"horas_antes": (0, 168), "dias_max": (1, 180), "horas_cambio": (0, 168), "dias_guardar": (7, 365)}
 MOTIVOS = {
     "urgencia": "Urgencia",
@@ -67,6 +73,10 @@ MESES = (
     "octubre",
     "noviembre",
     "diciembre",
+)
+AHORA_NO = (
+    "Si estás en peligro o no puedes esperar, llama al 112. El 024 atiende a cualquier hora a quien piensa en el"
+    " suicidio."
 )
 NO_CASA = "Con esos datos no puedo comprobarlo."
 
@@ -202,6 +212,7 @@ class _Charla:
         self.ajuste = _ajuste(conn)
         self.centro = conn.execute("SELECT nombre, direccion, telefono FROM centro").fetchone()
         self.taller = "ordenes" in self.modulos
+        self.psicologia = "notas_confidenciales" in self.modulos
 
     # --- ayudas ---
 
@@ -235,6 +246,7 @@ class _Charla:
             "matricula",
             "origen",
             "recado",
+            "recado_de",
             "duda_servicio",
         ):
             self.d.pop(k, None)
@@ -376,6 +388,11 @@ class _Charla:
                 "Llama al 024, la línea de atención a la conducta suicida, a cualquier hora. Si estás en peligro,"
                 " llama al 112. Si puedes, no te quedes a solas: avisa a alguien de confianza.",
             ]
+        elif cual == "malestar":
+            frases = [
+                "Siento que lo estés pasando mal. Yo soy un asistente automático y esto es para una persona.",
+                AHORA_NO,
+            ]
         elif cual == "violencia":
             frases = [
                 "Siento lo que me cuentas. Yo soy un asistente automático y esto necesita a una persona.",
@@ -412,6 +429,10 @@ class _Charla:
     def recibe(self, texto: str) -> None:
         t = lengua.plano(texto)
         cual = lengua.urgencia(t)
+        if not cual and self.psicologia and lengua.malestar(t):
+            cual = "malestar"
+        if not cual and "animales" in self.modulos and lengua.animal_grave(t):
+            cual = "vital"
         if cual:
             return self.urgencia(cual, texto)
         antes = self.opciones_de_antes()
@@ -433,7 +454,8 @@ class _Charla:
         if valor == "persona":
             return self.pide_persona(texto)
         if valor is None and self.paso not in ("recado", "nombre", "quien_nombre"):
-            if lengua.es_queja(t):
+            clinico = bool((CLINICOS | DE_CUERPO) & self.modulos)
+            if lengua.es_queja(t) or (lengua.mal_resultado(t) and not clinico):
                 return self.a_persona("queja", texto, "Esto lo tiene que ver una persona del equipo.")
             if self.taller and lengua.coche_en_peligro(t):
                 return self.a_persona(
@@ -465,17 +487,37 @@ class _Charla:
         que = lengua.intencion(t, self.taller)
         if self.paso != "inicio" and que and que not in ("hola", "pedir", "no_puedo", "servicios"):
             self.d.pop("no_entiende", None)
-            if que in ("horario", "donde", "precio"):
+            if que in ("horario", "donde", "precio", "dura", "margen"):
                 self.duda(que, t)
                 return self.repite(antes)
             if que != "adios":
                 self.al_principio()
             return self.atiende(que, t, texto)
+        if self.paso not in ("inicio", "equipo") and lengua.sin_dato(t):
+            self.di("De eso no tengo el dato. Cuando acabemos, pregúntamelo otra vez y se lo paso al equipo.")
+            return self.repite(antes)
         self.no_entiende(texto, antes)
 
     def lo_ve_una_persona(self, t: str, texto: str) -> bool:
         """Frases normales que una regla contestaría mal: mejor una persona que una respuesta que no viene a cuento."""
-        if lengua.llega_tarde(t):
+        if lengua.de_sus_datos(t):
+            self.a_persona("persona", texto, "Eso lo tiene que ver una persona del equipo.")
+        elif lengua.lo_deja(t):
+            self.a_persona(
+                "persona",
+                texto,
+                "Entendido. Para eso, mejor que hables con una persona del equipo.",
+                *((AHORA_NO,) if self.psicologia else ()),
+            )
+        elif (CLINICOS | DE_CUERPO) & self.modulos and (lengua.pide_consejo(t) or lengua.mal_resultado(t)):
+            self.a_persona(
+                "salud",
+                texto,
+                "Esto lo tiene que contestar quien te atiende: yo no puedo aconsejarte sobre salud. Si te encuentras"
+                " muy mal, llama al 112.",
+                urgente=True,
+            )
+        elif lengua.llega_tarde(t):
             self.a_persona("cita", texto, "Gracias por avisar. Se lo digo al equipo.", urgente=True)
         elif self.taller and lengua.del_presupuesto(t):
             self.a_persona(
@@ -528,6 +570,12 @@ class _Charla:
         return False
 
     def no_entiende(self, texto: str, antes: list[dict]) -> None:
+        largo = len(lengua.plano(texto).split()) > 2
+        if self.psicologia and largo and self.paso == "inicio" and not lengua.del_centro(lengua.plano(texto)):
+            # Aquí no se hace repetir a nadie lo que ha contado.
+            return self.a_persona(
+                "no_entiende", texto, "No te he entendido bien y prefiero que lo lea una persona.", AHORA_NO
+            )
         n = self.d["no_entiende"] = self.d.get("no_entiende", 0) + 1
         if n >= 2:
             self.d.pop("no_entiende")
@@ -538,6 +586,11 @@ class _Charla:
         if self.paso != "inicio" and self.d.get("pregunta"):
             self.di(self.d["pregunta"])
         else:
+            if largo and "animales" in self.modulos:
+                tel = self.centro["telefono"]
+                self.di("Si tu animal está mal, no esperes: llama por teléfono" + (f" al {tel}." if tel else "."))
+            elif largo and CLINICOS & self.modulos:
+                self.di("Si es algo de salud que no puede esperar, llama al 112.")
             self.di("Puedo ayudarte con esto:")
 
     def pregunta(self, texto: str, paso: str, opciones: list[dict] | None = None, otra_vez: str | None = None) -> bool:
@@ -550,6 +603,8 @@ class _Charla:
 
     def en_inicio(self, t: str, texto: str, valor: str | None) -> bool:
         que = valor or lengua.intencion(t, self.taller)
+        if not valor and que in SE_PUEDE_NO_SABER and lengua.sin_dato(t):
+            return self.no_lo_se(texto)
         casa = lengua.servicios(t, self.servicios())
         # «Quiero cambiar el aceite» es pedir un trabajo, no cambiar una cita.
         if casa and (que is None or que == "pedir" or (que == "cambiar" and "cita" not in t.split())):
@@ -557,12 +612,32 @@ class _Charla:
         c = lengua.cuando(t, self.hoy)
         if que is None and c.algo and not c.mal:
             que = "pedir"
-        if que is None and (not t or lengua.si_o_no(t) is not None):  # «ok», «sí», un emoji: no hay nada que entender
+        # «ok», «sí», un emoji: no hay nada que entender. Pero «no como nada desde ayer» no es un «no».
+        if que is None and (not t or (len(t.split()) <= 4 and lengua.si_o_no(t) is not None)):
             que = "hola"
         if que is None:
             return False
         self.atiende(que, t, texto)
         return True
+
+    def no_lo_se(self, texto: str) -> bool:
+        """Una pregunta normal de la que el programa no tiene el dato: lo dice y ofrece preguntarlo, sin cerrar nada."""
+        self.d["recado_de"] = texto
+        return self.pregunta(
+            "De eso no tengo el dato, y prefiero no inventármelo. ¿Se lo paso al equipo?",
+            "equipo",
+            [_op("Sí, pasádselo", "equipo"), *self.menu()[:-1]],
+        )
+
+    def en_equipo(self, t: str, texto: str, valor: str | None) -> bool:
+        if valor == "equipo" or (valor is None and lengua.si_o_no(t)):
+            self.a_persona("recado", self.d.pop("recado_de"), "Apuntado.")
+            return True
+        self.al_principio()
+        if valor is None and lengua.si_o_no(t) is False and len(t.split()) <= 3:
+            self.di("De acuerdo. ¿Necesitas algo más?", opciones=self.menu())
+            return True
+        return self.en_inicio(t, texto, valor)
 
     def atiende(self, que: str, t: str, texto: str) -> None:
         if que == "hola":
@@ -570,7 +645,7 @@ class _Charla:
         elif que == "adios":
             self.al_principio()
             self.di("A ti. Si necesitas algo más, escríbeme.")
-        elif que in ("horario", "donde", "precio", "servicios"):
+        elif que in ("horario", "donde", "precio", "servicios", "dura", "margen"):
             self.duda(que, t)
             self.opciones = self.menu()
         elif que == "persona":
@@ -636,6 +711,22 @@ class _Charla:
                     else f"{cuando} está cerrado."
                 )
             self.di(*self.horario())
+            if "festivo" in t:
+                self.di("De un festivo, dime el día y te digo si está apuntado como cerrado.")
+        elif que == "margen":
+            n = self.ajuste["horas_cambio"]
+            self.di(
+                (f"Por aquí puedes cambiarla o anularla hasta {n} {'hora' if n == 1 else 'horas'} antes." if n else
+                 "Por aquí puedes cambiarla o anularla hasta que empiece.")
+                + " Con menos tiempo, lo ve una persona."
+            )
+        elif que == "dura":
+            casa = lengua.servicios(t, self.servicios()) or ([] if self.taller else self.servicios())
+            self.di(
+                " · ".join(f"{s['nombre']}: {s['duracion_min']} minutos" for s in casa[:6]) + "."
+                if casa and not self.taller
+                else "Cuánto se tarda en un coche lo dice el taller cuando lo ve."
+            )
         elif que == "donde":
             self.di(
                 f"Estamos en {self.centro['direccion']}."
@@ -775,6 +866,12 @@ class _Charla:
         """Desde cuándo puede dar cita: ahora más las horas de margen, en un cuarto de hora en punto."""
         m = self.ahora + timedelta(hours=self.ajuste["horas_antes"])
         return (m + timedelta(minutes=-m.minute % 15)).replace(second=0, microsecond=0)
+
+    def tarde_para(self, inicio: str) -> bool:
+        """Contestó horas o días después de que se la ofreciera: esa hora ya no vale. Media hora de cortesía, para no
+        quitársela a quien solo ha tardado un poco en decir que sí."""
+        cuando = agenda.a_fecha(inicio)
+        return cuando <= self.ahora or cuando < self._primero() - timedelta(minutes=30)
 
     @staticmethod
     def _reparte(lista: list[agenda.Hueco], cuantos: int = 3) -> list[agenda.Hueco]:
@@ -1072,6 +1169,10 @@ class _Charla:
                 " más, prefiero que te atienda una persona. Esta última no está reservada.",
             )
             return True
+        if self.tarde_para(inicio):
+            self.di("Esa hora ya no te la puedo dar.")
+            self.d["cuando"] = None
+            return self.ofrece()
         try:
             with transaccion(self.conn):
                 cid, comprobado, nuevo = self._cliente_para_la_cita()
@@ -1131,6 +1232,8 @@ class _Charla:
 
     def fallo_quien(self, texto: str) -> bool:
         n = self.d["fallos"] = self.d.get("fallos", 0) + 1
+        if de := self.d.get("matricula") or self.d.get("quien_telefono"):
+            self.d["probados"] = [*self.d.get("probados", []), de]
         for k in ("quien_nombre", "quien_telefono", "matricula"):
             self.d.pop(k, None)
         if n >= MAX_FALLOS_QUIEN:
@@ -1148,10 +1251,48 @@ class _Charla:
         self.di(NO_CASA + " Vamos a probar otra vez.")
         return self.coche("") if self.d.get("objetivo") == "coche" else self.busca_cita()
 
+    def demasiados_fallos(self) -> bool:
+        """Este teléfono ha probado datos que no casan en varias conversaciones: ni el dato bueno abre ya nada."""
+        if not self.telefono:  # el simulador sin teléfono; un canal de verdad siempre lo da
+            return False
+        desde = (self.ahora - timedelta(days=1)).isoformat(timespec="seconds")
+        n = self.conn.execute(
+            "SELECT IFNULL(SUM(json_extract(datos, '$.fallos')), 0) FROM recepcionista_conversacion WHERE telefono = ?"
+            " AND id <> ? AND ultimo_en > ?",
+            (self.telefono, self.id, desde),
+        ).fetchone()[0]
+        if n + self.d.get("fallos", 0) < MAX_FALLOS_DIA:
+            return False
+        return self.para_por_fallos("Desde este teléfono se han probado hoy varios datos que no casan.")
+
+    def muy_probado(self, de: str) -> bool:
+        """Lo mismo, mirando a quién se busca: el teléfono de la ficha o la matrícula. Sin esto, bastaría con escribir
+        cada vez desde un teléfono distinto. Se cuenta exista o no la ficha, para que la respuesta no lo diga."""
+        desde = (self.ahora - timedelta(days=1)).isoformat(timespec="seconds")
+        n = self.conn.execute(
+            "SELECT COUNT(*) FROM recepcionista_conversacion c, json_each(c.datos, '$.probados') p WHERE p.value = ?"
+            " AND c.id <> ? AND c.ultimo_en > ?",
+            (de, self.id, desde),
+        ).fetchone()[0]
+        if n + self.d.get("probados", []).count(de) < MAX_FALLOS_DIA:
+            return False
+        que = "esta matrícula" if self.d.get("objetivo") == "coche" else f"la ficha del {de}"
+        return self.para_por_fallos(f"Hoy se han probado varios datos que no casan para entrar en {que}.")
+
+    def para_por_fallos(self, que: str) -> bool:
+        self.a_persona(
+            "coche" if self.d.get("objetivo") == "coche" else "cita",
+            f"{que} Comprueba quién es antes de decirle nada.",
+            "Esto lo tiene que mirar una persona.",
+        )
+        return True
+
     def busca_cita(self) -> bool:
         """Primero saber quién es; después, qué cita."""
         if self.reconoce():
             return self.sus_citas(self.d["cliente_id"])
+        if self.demasiados_fallos():
+            return True
         if self.cliente_del_telefono():
             return self.pregunta(
                 "Este teléfono es de varias personas. ¿Cómo te llamas? Nombre y apellido.", "quien_nombre"
@@ -1189,6 +1330,8 @@ class _Charla:
             if re_no_se(t):
                 return self.fallo_quien(texto)
             return False
+        if self.muy_probado(self.d["quien_telefono"]):
+            return True
         citas = [
             f
             for f in self.conn.execute(
@@ -1267,11 +1410,13 @@ class _Charla:
             return False
         return self.con_cita(int(valor[1:]))
 
-    def con_cita(self, cita_id: int) -> bool:
-        c = self.cita(cita_id)
-        que = self.d["objetivo"]
-        verbo = "cambiar" if que == "cambiar" else "anular"
+    def con_poco_tiempo(self, c: sqlite3.Row) -> bool:
+        """Con menos tiempo del que pide el centro, la cambia o la anula una persona. Se mira al elegirla y otra vez al
+        confirmar: entre una cosa y la otra pueden pasar horas."""
+        verbo = "cambiar" if self.d["objetivo"] == "cambiar" else "anular"
         falta = agenda.a_fecha(c["inicio"]) - self.ahora
+        if falta <= timedelta(0):
+            return self.ya_no_esta()
         if falta < timedelta(hours=self.ajuste["horas_cambio"]):
             self.a_persona(
                 "cita",
@@ -1280,6 +1425,13 @@ class _Charla:
                 " persona. De momento sigue como está.",
                 urgente=True,
             )
+            return True
+        return False
+
+    def con_cita(self, cita_id: int) -> bool:
+        c = self.cita(cita_id)
+        que = self.d["objetivo"]
+        if self.con_poco_tiempo(c):
             return True
         if que == "anular" and c["ticket"]:
             self.a_persona(
@@ -1349,6 +1501,12 @@ class _Charla:
         antes = self.cita(self.d["cita_id"])
         if self.d["cita_id"] not in self.d.get("citas_ok", []) or antes["estado"] != "pendiente":
             return self.ya_no_esta()
+        if self.con_poco_tiempo(antes):
+            return True
+        if self.tarde_para(inicio):
+            self.di("Esa hora ya no te la puedo dar. Tu cita sigue como estaba.")
+            self.d["cuando"] = None
+            return self.ofrece()
         try:
             agenda.mover_cita(self.conn, antes["id"], inicio, persona_id=persona_id, sala_id=sala_id)
         except (Solape, FueraDeHorario):
@@ -1361,7 +1519,7 @@ class _Charla:
 
     def ya_no_esta(self) -> bool:
         self.al_principio()
-        self.di("Esa cita ha cambiado mientras hablábamos. Dime otra vez qué necesitas.", opciones=self.menu())
+        self.di("Esa cita ha cambiado o ya ha pasado. Dime otra vez qué necesitas.", opciones=self.menu())
         return True
 
     def en_anular(self, t: str, texto: str, valor: str | None) -> bool:
@@ -1380,6 +1538,8 @@ class _Charla:
         c = self.cita(self.d["cita_id"])
         if self.d["cita_id"] not in self.d.get("citas_ok", []) or c["estado"] != "pendiente" or c["ticket"]:
             return self.ya_no_esta()
+        if self.con_poco_tiempo(c):
+            return True
         agenda.anular_cita(self.conn, c["id"])
         self.accion("anulada", c["id"], c["inicio"], None, self.d.get("comprobado", "telefono"))
         self.al_principio()
@@ -1391,6 +1551,8 @@ class _Charla:
     def coche(self, t: str) -> bool:
         if self.reconoce():
             return self.coches_de("o.cliente_id = ?", (self.d["cliente_id"],))
+        if self.demasiados_fallos():
+            return True
         return self.pregunta("Dime la matrícula del coche.", "matricula")
 
     def en_matricula(self, t: str, texto: str, valor: str | None) -> bool:
@@ -1411,6 +1573,8 @@ class _Charla:
         m = re.search(r"\b(?:or[ \-]?)?(\d{4})[ \-](\d{1,6})\b", t)
         if not m:
             return self.fallo_quien(texto) if re_no_se(t) else False
+        if self.muy_probado(self.d["matricula"]):
+            return True
         numero = self.conn.execute(
             "SELECT o.id, o.numero FROM orden o JOIN vehiculo v ON v.id = o.vehiculo_id WHERE"
             " v.matricula = ? AND CAST(substr(o.numero, 4, 4) AS INTEGER) = ? AND"

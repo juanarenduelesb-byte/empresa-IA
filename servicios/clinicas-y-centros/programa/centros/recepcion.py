@@ -32,7 +32,7 @@ import sqlite3
 from datetime import date, datetime
 from pathlib import Path
 
-from . import archivos, vehiculos
+from . import archivos, vehiculos, visto
 from .consentimientos import AVISO_BORRADOR, huella, leer_firma
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
@@ -505,8 +505,14 @@ def componer(d: dict, firmado_en: str, sin_firma_motivo: str | None, quien: str)
     return "\n".join(lineas)
 
 
+def _huella_vista(d: dict) -> str:
+    """Todo lo que lleva el documento menos quién y cuándo: lo que el cliente tiene delante al firmar."""
+    return visto.huella(componer(d, "2000-01-01T00:00:00", None, ""))
+
+
 def firmar(conn: sqlite3.Connection, orden_id: int, persona_id: int, firma_base64: str | None = None,
-           sin_firma_motivo: str | None = None, momento: datetime | None = None) -> None:
+           sin_firma_motivo: str | None = None, momento: datetime | None = None,
+           huella_vista: str | None = None) -> None:
     """El cliente firma la recepción con el dedo (o se apunta por qué no firma). Después ya no cambia nada."""
     _abierta(conn, orden_id)
     motivo = _texto(sin_firma_motivo, "el motivo por el que no firma", 300, minimo=5)
@@ -517,7 +523,9 @@ def firmar(conn: sqlite3.Connection, orden_id: int, persona_id: int, firma_base6
     if not quien:
         raise NoEncontrado(f"No existe la persona {persona_id}.")
     firmado_en = _cuando(momento).isoformat(timespec="seconds")
-    documento = componer(_datos(conn, orden_id), firmado_en, motivo, quien["nombre"])
+    d = _datos(conn, orden_id)
+    visto.comprobar(huella_vista, _huella_vista(d), "esta recepción", "firmarla")
+    documento = componer(d, firmado_en, motivo, quien["nombre"])
     conn.execute(
         "UPDATE recepcion SET documento = ?, documento_sha256 = ?, firma_png = ?, firma_sha256 = ?,"
         " sin_firma_motivo = ?, firmado_en = ?, firmado_por = ? WHERE orden_id = ?",
@@ -552,6 +560,7 @@ def verificar(conn: sqlite3.Connection, orden_id: int, carpeta: Path | None = No
 def ver(conn: sqlite3.Connection, orden_id: int) -> dict:
     """La recepción entera para la tablet: orden, coche, cliente, inspección, fotos y lo que ya va al presupuesto."""
     d = _datos(conn, orden_id)
+    a_la_vista = _huella_vista(d)
     o, r, v = d["orden"], d["recepcion"], d["vehiculo"]
     o["estado_texto"] = vehiculos.ESTADOS_ORDEN[o["estado"]]
     o["combustible_texto"] = COMBUSTIBLE.get(o["combustible_cuartos"]) if o["combustible_cuartos"] is not None \
@@ -573,7 +582,7 @@ def ver(conn: sqlite3.Connection, orden_id: int) -> dict:
     v["descripcion"] = vehiculos.describe(v)
     for f in d["fotos"]:
         f.pop("sha256")
-    return {"orden": o, "recepcion": rec, "vehiculo": {k: v[k] for k in (
+    return {"orden": o, "huella": a_la_vista, "recepcion": rec, "vehiculo": {k: v[k] for k in (
         "id", "matricula", "bastidor", "marca", "modelo", "combustible", "descripcion")},
         "cliente": d["cliente"], "puntos": d["puntos"], "cuenta": cuenta, "fotos": d["fotos"],
         "trabajos": trabajos, "resultados": RESULTADOS, "combustibles": {str(k): t for k, t in COMBUSTIBLE.items()}}

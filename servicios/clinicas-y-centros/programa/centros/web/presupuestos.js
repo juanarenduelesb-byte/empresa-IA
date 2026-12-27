@@ -28,11 +28,12 @@ function pastillaPres(e, texto) { return h("span", { class: `pastilla ${PASTILLA
 // ---------- lista, tarifas y mis datos ----------
 async function pintaPresupuestos() {
   if (!esGestion()) return muestra("agenda");
+  if (soloFacturas()) return pintaFacturasSuelto();
   if (estado.presAbierto) return pintaPresupuesto(estado.presAbierto);
   estado.subPres ||= "lista";
-  const barra = h("div", { class: "pestanas", role: "tablist", "aria-label": "Presupuestos, tarifas o mis datos" }, [["lista", "Presupuestos"], ...(tieneModulo("gestion") ? [["facturas", "Facturas"], ["gastos", "Gastos"], ["cuentas", "Cobros y pagos"]] : []), ["seguimiento", "Seguimiento"], ["como", "Cómo van"], ["tarifas", "Tarifas"], ["datos", "Mis datos"]].map(([clave, texto]) =>
+  const barra = h("div", { class: "pestanas", role: "tablist", "aria-label": "Presupuestos, tarifas o mis datos" }, [["lista", "Presupuestos"], ...(tieneModulo("gestion") ? [["facturas", "Facturas"], ...(tieneModulo("facturas") ? [["recibidas", "Por revisar"]] : []), ["gastos", "Gastos"], ["cuentas", "Cobros y pagos"]] : []), ["seguimiento", "Seguimiento"], ["como", "Cómo van"], ["tarifas", "Tarifas"], ["datos", "Mis datos"]].map(([clave, texto]) =>
     h("button", { type: "button", role: "tab", class: estado.subPres === clave ? "activa" : "", "aria-selected": String(estado.subPres === clave), onclick: () => { estado.subPres = clave; pintaPresupuestos().catch((e) => avisa(e.message, true)); } }, texto)));
-  return { lista: pintaListaPres, facturas: pintaFacturasGestion, gastos: pintaGastosGestion, cuentas: pintaCuentasGestion, seguimiento: pintaSeguimiento, como: pintaComoVan, tarifas: pintaTarifas, datos: pintaMisDatos }[estado.subPres](barra);
+  return { lista: pintaListaPres, facturas: pintaFacturasGestion, recibidas: pintaRecibidas, gastos: pintaGastosGestion, cuentas: pintaCuentasGestion, seguimiento: pintaSeguimiento, como: pintaComoVan, tarifas: pintaTarifas, datos: pintaMisDatos }[estado.subPres](barra);
 }
 
 function abrePresupuesto(id) { estado.presAbierto = id; if (document.getElementById("dialogo").open) cierraDialogo(); muestra("presupuestos"); }
@@ -49,7 +50,7 @@ async function pintaListaPres(barra) {
       h("button", { type: "button", class: `chip${f.estado === k ? " activa" : ""}`, "aria-pressed": String(f.estado === k), onclick: intenta(async () => { f.estado = k; await recarga(); }) }, `${t} · ${n}`)));
     cuerpo.replaceChildren(...[r.presupuestos.length ? h("div", { class: "tarjeta" }, h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-pres" },
       h("thead", {}, h("tr", {}, h("th", {}, "Número"), h("th", {}, "Trabajo"), h("th", {}, "Cliente"), h("th", {}, "Estado"), h("th", {}, "Válido hasta"), h("th", { class: "num" }, "Total con IVA"))),
-      h("tbody", {}, r.presupuestos.map((p) => h("tr", { tabindex: 0, onclick: () => abrePresupuesto(p.id), onkeydown: (ev) => { if (ev.key === "Enter") abrePresupuesto(p.id); } },
+      h("tbody", {}, r.presupuestos.map((p) => h("tr", { tabindex: 0, onclick: () => abrePresupuesto(p.id), onkeydown: (ev) => { if (ev.key === "Enter" && ev.target === ev.currentTarget) abrePresupuesto(p.id); } },
         h("td", { class: "codigo" }, p.numero ? p.numero + (p.version > 1 ? ` v${p.version}` : "") : "—"), h("td", {}, h("strong", {}, p.titulo)), h("td", {}, p.cliente),
         h("td", {}, pastillaPres(p.estado, p.estado_texto), p.motivo_texto ? h("span", { class: "tenue pequeno" }, ` ${p.motivo_texto}`) : null),
         h("td", {}, ["presentado", "caducado"].includes(p.estado) ? fecha(p.valido_hasta) : "—"), h("td", { class: "num" }, h("strong", {}, euros(p.total_cent)))))))))
@@ -137,7 +138,7 @@ async function pintaTarifas(barra) {
     cuerpo.replaceChildren(r.partidas.length ? h("div", { class: "tarjeta" }, h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-tarifas" },
       h("thead", {}, h("tr", {}, h("th", {}, "Código"), h("th", {}, "Servicio"), h("th", {}, "Unidad"), h("th", { class: "num" }, "Precio sin IVA"))),
       grupos.map((g) => h("tbody", {}, h("tr", { class: "fila-capitulo" }, h("th", { colspan: 4, scope: "colgroup" }, g.cap || "Sin grupo")), g.lista.map((p) =>
-        h("tr", { tabindex: 0, class: p.activa ? null : "de-baja", onclick: () => dialogoTarifaPropia(p, r, recarga), onkeydown: (ev) => { if (ev.key === "Enter") dialogoTarifaPropia(p, r, recarga); } },
+        h("tr", { tabindex: 0, class: p.activa ? null : "de-baja", onclick: () => dialogoTarifaPropia(p, r, recarga), onkeydown: (ev) => { if (ev.key === "Enter" && ev.target === ev.currentTarget) dialogoTarifaPropia(p, r, recarga); } },
           h("td", { class: "codigo" }, p.codigo), h("td", {}, p.descripcion, p.activa ? null : h("span", { class: "pastilla gris" }, "De baja"), p.precio_ejemplo ? h("span", { class: "pastilla gris", title: "Precio inventado: pon el tuyo" }, "Ejemplo") : null),
           h("td", {}, p.unidad), h("td", { class: "num" }, h("strong", {}, euros(p.precio_cent)))))))))) 
       : h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, f.q ? "Nada con esas letras" : "Todavía no tienes tarifas"),
@@ -178,7 +179,7 @@ function dialogoTarifaPropia(p, r, alGuardar) {
     if (!Number.isInteger(precio) || precio < 0) throw new Error("Precio: escribe un importe (por ejemplo, 45,00).");
     const datos = { descripcion: valor(form, "descripcion"), unidad: valor(form, "unidad"), capitulo: valor(form, "capitulo") || null, precio_cent: precio };
     if (p && precio !== p.precio_cent) for (const k of ["mano_obra_cent", "material_cent", "maquinaria_cent", "subcontrata_cent"]) datos[k] = null;
-    if (p) await api("PATCH", `/api/partidas/${x.id}`, datos); else await api("POST", "/api/partidas", datos);
+    if (p) await api("PATCH", `/api/partidas/${x.id}`, { ...datos, huella_vista: x.huella }); else await api("POST", "/api/partidas", datos);
     cierraDialogo(); avisa("Tarifa guardada."); await alGuardar();
   }));
   abreDialogo(form);
@@ -195,13 +196,25 @@ async function pintaPresupuesto(id) {
 function dibujaPresupuesto(v, tarifas) {
   if (estado.vista !== "presupuestos" || estado.presAbierto !== v.id) return;
   const repinta = (r) => dibujaPresupuesto(r, tarifas);
-  const guarda = intenta(async (datos) => { repinta(await api("PATCH", `/api/presupuestos/${v.id}`, datos)); });
+  const vistos = (datos) => Object.fromEntries(Object.keys(datos).map((k) => [k, v[k]]));
+  const guarda = intenta(async (datos) => {
+    const ruta = `/api/presupuestos/${v.id}`;
+    try { return repinta(await api("PATCH", ruta, { ...datos, vistos: vistos(datos) })); } catch (e) {
+      if (!e.cambiado) throw e;
+      if (!("condiciones" in datos)) { await pintaPresupuesto(v.id); throw e; }
+      // Un texto largo no se pierde: se enseñan los dos y decide quien lo ha escrito.
+      const ahora = await api("GET", ruta);
+      const mio = await confirma("Otra persona ha cambiado las condiciones", [`Ahora dicen: «${ahora.condiciones || "nada"}»`, `Tú has escrito: «${datos.condiciones || "nada"}»`, "Si vuelves, se quedan las suyas."], "Poner las mías");
+      repinta(mio ? await api("PATCH", ruta, { ...datos, vistos: { condiciones: ahora.condiciones } }) : ahora);
+    }
+  });
   const u = v.versiones[0];
   const abierto = v.editable;
   // La primera acción es la que toca: presentar lo que ha cambiado o ver lo presentado.
   const puedePresentar = abierto && (!u || v.sin_presentar || v.estado !== "presentado");
   const presentar = intenta(async () => {
-    const r = await api("POST", `/api/presupuestos/${v.id}/presentar`);
+    let r;
+    try { r = await api("POST", `/api/presupuestos/${v.id}/presentar`, { huella_vista: v.huella }); } catch (e) { if (e.cambiado) await pintaPresupuesto(v.id); throw e; }
     avisa(u ? `Versión ${r.versiones[0].version} presentada. La anterior se conserva.` : `Presentado como ${r.numero}.`);
     repinta(r); verVersionPres(r.version_id);
   });
@@ -209,7 +222,7 @@ function dibujaPresupuesto(v, tarifas) {
     h("button", { type: "button", class: "secundario", onclick: () => dialogoMasPres(v, repinta) }, "Más…"),
     u ? h("button", { type: "button", class: puedePresentar ? "secundario" : null, onclick: intenta(() => verVersionPres(u.id)) }, "Ver el documento") : null,
     puedePresentar ? h("button", { type: "button", disabled: v.falta.length > 0, title: v.falta.length ? "Antes, lo que falta" : null, onclick: presentar }, u ? "Presentar otra versión" : "Presentar") : null);
-  const filas = v.lineas.map((l) => h("tr", { tabindex: 0, class: l.opcional ? "linea-opcional" : null, onclick: () => abierto && dialogoLineaPres(v, l, repinta), onkeydown: (ev) => { if (ev.key === "Enter" && abierto) dialogoLineaPres(v, l, repinta); } },
+  const filas = v.lineas.map((l) => h("tr", { tabindex: 0, class: l.opcional ? "linea-opcional" : null, onclick: () => abierto && dialogoLineaPres(v, l, repinta), onkeydown: (ev) => { if (ev.key === "Enter" && ev.target === ev.currentTarget && abierto) dialogoLineaPres(v, l, repinta); } },
     h("td", {}, h("strong", {}, l.descripcion), h("div", { class: "etiquetas-linea" },
       l.opcional ? h("span", { class: "pastilla conf" }, "Opcional") : null, l.descuento_bp ? h("span", { class: "pastilla gris" }, `−${pctBp(l.descuento_bp)}`) : null,
       l.iva_propio ? h("span", { class: "pastilla gris" }, l.iva_bp ? `IVA ${pctBp(l.iva_bp)}` : "Sin IVA") : null,
@@ -226,11 +239,11 @@ function dibujaPresupuesto(v, tarifas) {
   const cuentas = h("section", { class: "tarjeta" }, h("h2", {}, "Total"), h("dl", { class: "totales-factura totales-pres" },
     t.descuento_cent ? [h("dt", {}, "Suma"), h("dd", {}, euros(t.suma_cent)), h("dt", {}, `Descuento ${pctBp(v.descuento_bp)}`), h("dd", {}, "−" + euros(t.descuento_cent))] : null,
     t.por_tipo.map((x) => [h("dt", {}, x.iva_bp ? `Base al ${pctBp(x.iva_bp)}` : "Base sin IVA"), h("dd", {}, euros(x.base_cent)), x.iva_bp ? [h("dt", {}, `IVA ${pctBp(x.iva_bp)}`), h("dd", {}, euros(x.cuota_cent))] : null]),
-    h("dt", { class: "total" }, "Total con IVA"), h("dd", { class: "total" }, euros(t.total_cent)),
+    h("dt", { class: "total" }, v.cada ? `Total con IVA, ${v.opciones.cada[v.cada]}` : "Total con IVA"), h("dd", { class: "total" }, euros(t.total_cent)),
     v.retencion_bp ? [h("dt", {}, `Retención IRPF ${pctBp(v.retencion_bp)}`), h("dd", {}, "−" + euros(t.retencion_cent)), h("dt", {}, "Te pagarán"), h("dd", {}, euros(t.a_cobrar_cent))] : null,
     v.opcionales_cent ? [h("dt", { class: "tenue" }, "Opcionales, sin IVA"), h("dd", { class: "tenue" }, euros(v.opcionales_cent))] : null));
   const sel = (nombre, texto, control) => h("label", {}, texto, control);
-  const condiciones = h("textarea", { rows: 4, maxlength: 2000, disabled: !abierto, placeholder: "Plazo, forma de pago, qué no está incluido…", onchange: (ev) => guarda({ condiciones: ev.target.value || null }) }, v.condiciones || "");
+  const condiciones = h("textarea", { rows: 4, maxlength: 2000, disabled: !abierto, placeholder: v.cada ? "Cuánto dura, cómo se deja, forma de pago…" : "Plazo, forma de pago, qué no está incluido…", onchange: (ev) => guarda({ condiciones: ev.target.value || null }) }, v.condiciones || "");
   const motivo = h("input", { maxlength: 300, value: v.sin_iva_motivo || "", disabled: !abierto, placeholder: "Por ejemplo: exento, art. 20 de la Ley del IVA", onchange: (ev) => guarda({ sin_iva_motivo: ev.target.value || null }) });
   const opciones = h("section", { class: "tarjeta opciones-pres" }, h("h2", {}, "Cómo se presenta"),
     sel("contrato", "Quién contrata y dónde firma", selectOpciones("contrato", v.opciones.contrato, v.contrato, "Elige…", { disabled: !abierto, onchange: (ev) => { if (ev.target.value) guarda({ contrato: ev.target.value }); } })),
@@ -243,6 +256,8 @@ function dibujaPresupuesto(v, tarifas) {
     h("div", { class: "fila" },
       sel("retencion_bp", "Retención de IRPF", selectOpciones("retencion_bp", v.opciones.retencion, v.retencion_bp, null, { disabled: !abierto, onchange: (ev) => guarda({ retencion_bp: Number(ev.target.value) }) })),
       sel("validez", "Válido (días)", h("input", { type: "number", min: 1, max: 365, value: v.validez_dias, disabled: !abierto, onchange: (ev) => guarda({ validez_dias: Number(ev.target.value) }) }))),
+    tieneModulo("gestion") ? sel("cada", "Se cobra", selectOpciones("cada", { "": "Una vez", ...Object.fromEntries(Object.entries(v.opciones.cada).map(([k, t]) => [k, t[0].toUpperCase() + t.slice(1)])) }, v.cada || "", null, { disabled: !abierto, onchange: (ev) => guarda({ cada: ev.target.value || null }) })) : null,
+    v.cada ? h("p", { class: "tenue pequeno" }, "El precio es el de cada vez. Cuando lo acepte, dirás desde qué día, y las facturas saldrán preparadas para que las apruebes.") : null,
     v.aviso_retencion ? h("p", { class: "alerta suave" }, "Un particular no te retiene IRPF. Lo hacen las empresas, los profesionales y también las comunidades de propietarios (RD 439/2007, art. 76.1). Si es un particular, quita la retención.") : null,
     v.aviso_validez ? h("p", { class: "tenue pequeno" }, "Si es para reparar un aparato de uso doméstico, el mínimo son 30 días (RD 58/1988, art. 3.1).") : null,
     h("label", {}, "Condiciones", condiciones),
@@ -301,14 +316,14 @@ function dialogoLineaPres(v, l, repinta, nueva = false) {
     h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "opcional", checked: l.opcional }), "Opcional: no suma en el total y el cliente la elige al aceptar"),
     h("div", { class: "acciones" },
       nueva ? null : ["arriba", "abajo"].map((d) => h("button", { type: "button", class: "secundario", onclick: intenta(async () => { const r = await api("PATCH", `/api/presupuestos/lineas/${l.id}`, { mover: d }); repinta(r); cierraDialogo(); }) }, d === "arriba" ? "Subir" : "Bajar")),
-      h("button", { type: "button", class: "secundario", onclick: intenta(async () => { const r = await api("DELETE", `/api/presupuestos/lineas/${l.id}`); repinta(r); cierraDialogo(); avisa("Línea quitada."); }) }, "Quitar"),
+      h("button", { type: "button", class: "secundario", onclick: intenta(async () => { const r = await api("DELETE", `/api/presupuestos/lineas/${l.id}?huella_vista=${l.huella}`); repinta(r); cierraDialogo(); avisa("Línea quitada."); }) }, "Quitar"),
       h("button", { type: "submit" }, "Guardar")));
   form.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
     const cantidad = valor(form, "cantidad") ? leeCantidad(valor(form, "cantidad")) : null;
     const precio = valor(form, "precio") ? aCent(valor(form, "precio")) : null;
     if (precio !== null && (!Number.isInteger(precio) || precio < 0)) throw new Error("Precio: escribe un importe (por ejemplo, 45,00).");
-    const r = await api("PATCH", `/api/presupuestos/lineas/${l.id}`, { descripcion: valor(form, "descripcion"), unidad: valor(form, "unidad"), cantidad_mil: cantidad, precio_cent: precio, descuento_bp: leePct(valor(form, "descuento"), "Descuento"), iva_bp: valor(form, "iva") === "" ? null : Number(valor(form, "iva")), opcional: form.elements.opcional.checked });
+    const r = await api("PATCH", `/api/presupuestos/lineas/${l.id}`, { descripcion: valor(form, "descripcion"), unidad: valor(form, "unidad"), cantidad_mil: cantidad, precio_cent: precio, descuento_bp: leePct(valor(form, "descuento"), "Descuento"), iva_bp: valor(form, "iva") === "" ? null : Number(valor(form, "iva")), opcional: form.elements.opcional.checked, huella_vista: l.huella });
     cierraDialogo(); repinta(r);
     const otro = document.getElementById("anadir-linea-pres"); if (nueva && otro) otro.focus();
   }));
@@ -326,7 +341,7 @@ function dialogoMasPres(v, repinta) {
       v.estado === "aceptado" ? h("button", { type: "button", class: "secundario", onclick: () => dialogoAnularPres(v, u) }, "Al final no se hace") : null,
       v.numero ? null : h("button", { type: "button", class: "secundario", onclick: intenta(async () => { if (!await confirma("¿Descartar este borrador?", ["Se borra con sus líneas. No se puede recuperar."], "Descartar", true)) return; await api("DELETE", `/api/presupuestos/${v.id}`); cierraDialogo(); estado.presAbierto = null; avisa("Borrador descartado."); muestra("presupuestos"); }) }, "Descartar"),
       h("button", { type: "button", class: "secundario", onclick: cierraDialogo }, "Cerrar"), v.editable ? h("button", { type: "submit" }, "Guardar") : null));
-  form.addEventListener("submit", intenta(async (ev) => { ev.preventDefault(); const r = await api("PATCH", `/api/presupuestos/${v.id}`, { titulo: valor(form, "titulo"), lugar: valor(form, "lugar") || null }); cierraDialogo(); repinta(r); }));
+  form.addEventListener("submit", intenta(async (ev) => { ev.preventDefault(); const r = await api("PATCH", `/api/presupuestos/${v.id}`, { titulo: valor(form, "titulo"), lugar: valor(form, "lugar") || null, vistos: { titulo: v.titulo, lugar: v.lugar } }); cierraDialogo(); repinta(r); }));
   abreDialogo(form);
 }
 
@@ -384,6 +399,7 @@ async function dialogoCambiosPres(nueva, vieja) {
 // ---------- el documento ----------
 async function verVersionPres(versionId) { pintaVersionPres(await api("GET", `/api/presupuestos/versiones/${versionId}`)); }
 
+const CADA_PRES = { mes: "cada mes", trimestre: "cada tres meses", semestre: "cada seis meses", anio: "cada año" };
 function pintaVersionPres(doc) {
   const d = doc.datos, t = d.totales, e = d.emisor;
   const fila = (l) => h("tr", {}, h("td", {}, l.descripcion, l.descuento_bp ? h("span", { class: "tenue pequeno" }, ` · descuento del ${pctBp(l.descuento_bp)}`) : null), h("td", { class: "num" }, `${numMil(l.cantidad_mil)} ${l.unidad}`), h("td", { class: "num" }, euros(l.precio_cent)), h("td", { class: "num" }, l.iva_bp ? pctBp(l.iva_bp) : "Sin IVA"), h("td", { class: "num" }, euros(l.importe_cent)));
@@ -391,7 +407,7 @@ function pintaVersionPres(doc) {
   const totales = h("dl", { class: "totales-factura" },
     t.descuento_cent ? [h("dt", {}, "Suma"), h("dd", {}, euros(t.suma_cent)), h("dt", {}, `Descuento del ${pctBp(d.descuento_bp)}`), h("dd", {}, "−" + euros(t.descuento_cent))] : null,
     t.por_tipo.map((x) => [h("dt", {}, x.iva_bp ? `Base al ${pctBp(x.iva_bp)}` : "Base sin IVA"), h("dd", {}, euros(x.base_cent)), x.iva_bp ? [h("dt", {}, `IVA ${pctBp(x.iva_bp)}`), h("dd", {}, euros(x.cuota_cent))] : null]),
-    h("dt", { class: "total" }, "Total con impuestos"), h("dd", { class: "total" }, euros(t.total_cent)),
+    h("dt", { class: "total" }, d.cada ? `Total con impuestos, ${CADA_PRES[d.cada]}` : "Total con impuestos"), h("dd", { class: "total" }, euros(t.total_cent)),
     d.retencion_bp ? [h("dt", {}, `Retención de IRPF prevista (${pctBp(d.retencion_bp)})`), h("dd", {}, "−" + euros(t.retencion_cent)), h("dt", {}, "A pagar"), h("dd", {}, euros(t.a_cobrar_cent))] : null);
   abreDialogo(h("article", { class: "documento-factura documento-presupuesto documento-pres" },
     h("div", { class: "cabecera-doc" }, h("div", { class: "emisor" }, doc.logo ? h("img", { class: "logo-doc", src: doc.logo, alt: `Logo de ${e.nombre}` }) : null, h("strong", {}, e.nombre), h("span", {}, "NIF " + e.nif), h("span", {}, e.direccion), h("span", {}, [e.telefono, e.correo].filter(Boolean).join(" · "))),
@@ -448,7 +464,7 @@ function dialogoAceptarPres(doc, recarga) {
   if (doc.desistir_hasta) { ponPlazo(); enPapel.addEventListener("change", ponPlazo); papel.querySelector("input").addEventListener("change", ponPlazo); }
   const form = h("form", { class: "dialogo-plan" }, h("h2", {}, `Aceptar ${doc.numero}`),
     opcionales.length ? [h("p", { class: "tenue" }, "Marca lo opcional que quiere el cliente."), h("div", { class: "lista-aceptar" }, opcionales.map((l) => h("label", { class: "casilla linea-aceptar" }, h("input", { type: "checkbox", onchange: (ev) => { if (ev.target.checked) elegidas.add(l.numero); else elegidas.delete(l.numero); ponTotal(); } }), h("span", {}, l.descripcion), h("span", { class: "num" }, `+ ${euros(l.importe_cent)} sin IVA`))))] : null,
-    h("p", { class: "total-aceptar" }, "Acepta ", total, " con impuestos"),
+    h("p", { class: "total-aceptar" }, "Acepta ", total, d.cada ? ` con impuestos, ${CADA_PRES[d.cada]}` : " con impuestos"),
     doc.desistir_hasta ? h("fieldset", { class: "pregunta-empezar" }, h("legend", {}, "¿Quiere que empieces ya?"),
       textoPlazo,
       h("label", { class: "casilla" }, h("input", { type: "radio", name: "empezar", value: "si", required: true }), "Sí, pide que se empiece antes y sabe que al terminar pierde ese derecho"), h("label", { class: "casilla" }, h("input", { type: "radio", name: "empezar", value: "no" }), "No, se espera")) : null,

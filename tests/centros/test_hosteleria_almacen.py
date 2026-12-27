@@ -434,3 +434,117 @@ def test_ningun_archivo_de_la_pantalla_pisa_una_funcion_de_otro():
     for a in archivos:
         for n in re.findall(r"^(?:async )?(?:function|const|let|class) (\w+)", (carpeta / a).read_text("utf-8"), re.M):
             assert donde.setdefault(n, a) == a, f"«{n}» está en {donde[n]} y en {a}"
+
+
+# ---------- repaso del 25/12 (tanda de las 17:20) ----------
+
+
+def test_cuando_vuelve_el_producto_de_siempre_se_mira_otra_vez(bar):  # noqa: F811
+    """Un día llega margarina en lugar de mantequilla y se revisa. Al volver la mantequilla, del mismo proveedor, sus
+    alérgenos no son los de la margarina."""
+    n = ficha(bar, ing(bar, "Mantequilla", [{"codigo": 7}], (1000, 800)))
+    plato(bar, "Puré", [{"ingrediente_id": n, "cantidad_d": 200}])
+    assert llega(bar, n, sustituto="Margarina vegetal")["revisar"] == ["Mantequilla"]
+    carta.poner_alergenos(bar, 1, AHORA, n, [])  # la margarina no lleva leche
+    assert en_carta(bar, "Puré")["lleva"] == []
+    # Lo que se devuelve no ha entrado: no cambia nada.
+    assert llega(bar, n, cuando="2027-02-10T11:30:00", aceptado=False, motivo="Venía roto")["revisar"] == []
+    r = llega(bar, n, cuando="2027-02-10T12:00:00")
+    assert r["revisar"] == ["Mantequilla"] and en_carta(bar, "Puré")["sin_revisar"] == ["Mantequilla"]
+    assert "Mantequilla" in carta.versiones(bar)[0]["que"]
+    carta.poner_alergenos(bar, 1, AHORA, n, [{"codigo": 7}])
+    assert llega(bar, n, cuando="2027-02-10T13:00:00")["revisar"] == []  # ya se miró: no lo pide más
+
+
+# ---------- repaso del 25/12/2026 (tanda de las 20:20) ----------
+
+
+def test_si_no_se_tiro_la_partida_vuelve_a_avisar_de_su_fecha(bar):  # noqa: F811
+    """Anular lo tirado dejaba la partida cerrada: la comida seguía en la cámara y nadie avisaba de que caducaba."""
+    n = ficha(bar, ing(bar, "Nata", [], (1000, 390)))
+    cuenta(bar, n, 0)
+    llega(bar, n, 10000, lote="A", fecha_limite="2027-02-11", fecha_tipo="caducidad")
+    p = almacen.partidas(bar, AHORA)[0]["id"]
+    almacen.cerrar_partida(bar, 3, AHORA, p, 4000)
+    assert almacen.partidas(bar, AHORA) == []
+    with pytest.raises(sqlite3.IntegrityError):  # sin anular, la marca no se borra
+        bar.execute("DELETE FROM lote_cerrado")
+    m = almacen.mermas(bar, HOY, HOY)["mermas"][0]["id"]
+    almacen.anular_merma(bar, 1, AHORA, m, "Era otra nata")
+    assert [x["id"] for x in almacen.partidas(bar, AHORA)] == [p]
+    almacen.cerrar_partida(bar, 3, AHORA, p)
+    with pytest.raises(sqlite3.IntegrityError):  # y lo que se da por gastado, tampoco
+        bar.execute("DELETE FROM lote_cerrado")
+
+
+def test_lo_que_sale_poco_a_poco_tambien_se_pide(bar):  # noqa: F811
+    """Cuatro lechugas en diez días son 0,4 al día: redondeadas antes de multiplicar, el pedido decía que ninguna."""
+    n = ficha(bar, ing(bar, "Lechuga", [], (1, 90), "ud"), minimo=20)
+    cuenta(bar, n, 60, "2027-01-31T11:00:00")
+    cuenta(bar, n, 20, AHORA)
+    assert hay(bar, "Lechuga")["uso_dia_d"] == 4
+    x = almacen.sugerencias(bar, 5)["proveedores"][0]["lineas"][0]
+    assert (x["previsto_d"], x["envases"]) == (20, 2)
+
+
+def test_lo_que_se_anulo_no_se_tiro_lo_gasto_la_cocina(bar):  # noqa: F811
+    n = ficha(bar, ing(bar, "Arroz", [], (1000, 300)))
+    cuenta(bar, n, 60000, "2027-01-31T11:00:00")
+    m = almacen.tirar(bar, 3, "2027-02-01T11:00:00", "caido", 20000, ingrediente_id=n)
+    cuenta(bar, n, 20000, AHORA)
+    assert hay(bar, "Arroz")["uso_dia_d"] == 2000
+    almacen.anular_merma(bar, 1, AHORA, m, "No se tiró")
+    assert hay(bar, "Arroz")["uso_dia_d"] == 4000
+
+
+def test_tirar_un_plato_con_la_receta_a_medias_no_da_un_coste_corto(bar):  # noqa: F811
+    carne = ficha(bar, ing(bar, "Carne", [], (1000, 1000)))
+    salsa = carta.guardar_plato(bar, 1, AHORA, {"nombre": "Salsa", "tipo": "elaboracion", "unidad": "g",
+                                                "rinde_d": 10000, "lineas": []})
+    p = plato(bar, "Filete", [{"ingrediente_id": carne, "cantidad_d": 2000},
+                              {"elaboracion_id": salsa, "cantidad_d": 500}], en_carta=False)
+    cuenta(bar, carne, 10000)
+    almacen.tirar(bar, 3, AHORA, "devuelto", 10, plato_id=p)
+    r = almacen.mermas(bar, HOY, HOY)
+    assert r["mermas"][0]["coste_cent"] is None and r["sin_coste"] == 1
+    assert hay(bar, "Carne")["hay_d"] == 8000  # lo que sí se sabe se descuenta
+
+
+def test_avisa_de_lo_que_ya_esta_en_un_pedido_sin_mandar(bar):  # noqa: F811
+    n = ficha(bar, ing(bar, "Arroz", [], (1000, 300)), minimo=30000)
+    cuenta(bar, n, 0)
+    assert almacen.sugerencias(bar, 3)["proveedores"][0]["lineas"][0]["sin_mandar_d"] == 0
+    p = almacen.guardar_pedido(bar, 2, AHORA, "Proveedor A", [{"ingrediente_id": n, "envases": 3}])
+    assert almacen.sugerencias(bar, 3)["proveedores"][0]["lineas"][0]["sin_mandar_d"] == 30000
+    almacen.cerrar_pedido(bar, 2, AHORA, p)
+    assert almacen.sugerencias(bar, 3)["proveedores"][0]["lineas"][0]["sin_mandar_d"] == 0
+
+
+def test_lo_mismo_en_dos_lotes_entra_en_una_recepcion_y_avisa_de_cada_fecha(bar):  # noqa: F811
+    n = ficha(bar, ing(bar, "Nata", []))
+    cuenta(bar, n, 0)
+    almacen.recibir(bar, 3, AHORA, "Proveedor A", [
+        {"ingrediente_id": n, "cantidad_d": 4000, "lote": "A", "fecha_limite": "2027-02-11", "fecha_tipo": "caducidad"},
+        {"ingrediente_id": n, "cantidad_d": 6000, "lote": "B", "fecha_limite": "2027-02-12", "fecha_tipo": "caducidad"},
+        {"ingrediente_id": n, "cantidad_d": 1000, "lote": "B", "aceptado": False, "motivo": "Rota"}])
+    assert [(p["lote"], p["cantidad_d"]) for p in almacen.partidas(bar, AHORA)] == [("A", 4000), ("B", 6000)]
+    assert hay(bar, "Nata")["hay_d"] == 10000
+
+
+def test_una_lectura_fuera_de_limite_no_se_olvida_al_cambiar_de_dia(bar):  # noqa: F811
+    p = cocina.guardar_punto(bar, {"nombre": "Cámara", "regla": "propia", "min_d": None, "max_d": 40,
+                                   "hora_1": "10:00", "hora_2": None})
+    x = cocina.apuntar(bar, 3, "2027-02-09T22:00:00", p, 1, 90)["id"]
+    assert cocina.hoy(bar, "2027-02-09T23:00:00")["sin_medida_antes"] == []  # ese día ya sale en la ronda
+    h = cocina.hoy(bar, AHORA)
+    assert h["fuera"] == [] and [(y["id"], y["limite"]) for y in h["sin_medida_antes"]] == [(x, "4 °C o menos")]
+    assert cocina.dia(bar, AHORA)["sin_medida_antes"][0]["id"] == x
+    cocina.medida(bar, 3, AHORA, x, "Se tiró lo de dentro")
+    assert cocina.hoy(bar, AHORA)["sin_medida_antes"] == []
+    f = cocina.carpeta(bar, "2027-02-09", HOY, AHORA)["lecturas"][0]
+    assert (f["momento"][:10], f["medida_en"]) == ("2027-02-09", AHORA)  # la carpeta dice cuándo se escribió
+
+
+def test_las_partidas_que_ya_se_quedaron_cerradas_vuelven_al_actualizar():
+    sql = (Path(almacen.__file__).parent / "migraciones" / "0087_partida_vuelve.sql").read_text(encoding="utf-8")
+    assert "DELETE FROM lote_cerrado WHERE merma_id IN (SELECT merma_id FROM merma_anulada)" in sql

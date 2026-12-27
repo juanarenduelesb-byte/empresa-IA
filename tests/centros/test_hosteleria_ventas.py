@@ -169,6 +169,66 @@ def test_el_coste_es_el_del_dia_del_recuento(local):
     assert ventas_tpv.periodos(conn)[0]["salio_cent"] == 100
 
 
+def test_sin_contarlo_todo_no_hay_porcentaje(local):
+    """Repaso R del 25/12: contando solo la patata, el coste de un plato que lleva también huevo salía a la mitad."""
+    conn = local["conn"]
+    huevo = ing(conn, "Huevo", [], (1000, 300))
+    plato(conn, "Huevos rotos", [{"ingrediente_id": local["patata"], "cantidad_d": 1000, "merma_bp": 0},
+                                 {"ingrediente_id": huevo, "cantidad_d": 1000, "merma_bp": 0}])
+    dos = "Fecha;Artículo;Uds;Importe\n08/02/2027;Huevos rotos;10;110,00\n"
+    cuenta(local, 100000, "2027-02-08T09:00:00")
+    cuenta(local, 80000, "2027-02-09T09:00:00")
+    trae(local, dos, nombres={})
+    p = ventas_tpv.periodos(conn)[0]
+    assert p["sin_comparar"] == ["Huevo"] and p["real_bp"] is None and p["receta_bp"] is None
+    assert p["salio_cent"] == 200  # los euros sí: de lo que se ha contado
+
+
+def test_cada_cosa_contada_desde_un_dia_distinto_no_da_porcentaje(local):
+    conn = local["conn"]
+    sal = ing(conn, "Sal", [], (1000, 50))
+    cuenta(local, 100000, "2027-02-07T09:00:00")
+    almacen.contar(conn, 3, "2027-02-08T09:00:00", [{"ingrediente_id": sal, "contado_d": 10000}])
+    almacen.contar(conn, 3, "2027-02-10T09:00:00", [{"ingrediente_id": sal, "contado_d": 9000},
+                                                    {"ingrediente_id": local["patata"], "contado_d": 50000}])
+    trae(local, CSV + "07/02/2027;Tortilla;1;11,00\n")
+    p = ventas_tpv.periodos(conn)[0]
+    assert not p["dias_sin_ventas"] and p["distintos"] and p["real_bp"] is None
+
+
+def test_un_plato_sin_receta_no_abarata_lo_que_dicen_las_recetas(local):
+    conn = local["conn"]
+    carta.guardar_plato(conn, 2, AHORA, {"tipo": "plato", "nombre": "Flan", "rinde_d": 10, "lineas": []})
+    cuenta(local, 100000, "2027-02-08T09:00:00")
+    cuenta(local, 50000, "2027-02-10T09:00:00")
+    trae(local, CSV + "09/02/2027;Flan;5;25,00\n")
+    p = ventas_tpv.periodos(conn)[0]
+    assert p["sin_receta"] == ["Flan"] and p["receta_bp"] is None and p["real_bp"]
+
+
+def test_lo_tirado_que_se_anula_despues_del_recuento_no_cuenta_como_tirado(local):
+    conn = local["conn"]
+    cuenta(local, 100000, "2027-02-08T09:00:00")
+    m = almacen.tirar(conn, 3, "2027-02-08T12:00:00", "caido", 5000, ingrediente_id=local["patata"])
+    cuenta(local, 50000, "2027-02-10T09:00:00")
+    almacen.anular_merma(conn, 2, "2027-02-10T10:00:00", m, "Era de otro día")
+    p = ventas_tpv.periodos(conn)[0]
+    assert (p["salio_cent"], p["tirado_cent"], p["resto_cent"]) == (500, 0, 500)
+
+
+def test_una_fila_sin_importe_deja_ese_plato_sin_importe(local):
+    v = ventas_tpv.vista(local["conn"], AHORA, archivo(CSV + "08/02/2027;Tortilla;3;\n"))
+    assert v["importe_cent"] == 6000 + 5500  # la caña y la tortilla del 9
+
+
+def test_si_se_elige_mal_la_columna_se_dice(local):
+    codigo = "Fecha;Artículo;Uds;Importe\n08/02/2027;Tortilla;8410000000017;11,00\n"
+    v = ventas_tpv.vista(local["conn"], AHORA, archivo(codigo))
+    assert "demasiadas unidades" in v["errores"][0]["texto"]
+    with pytest.raises(DatoNoValido, match="demasiadas unidades"):
+        trae(local, codigo, nombres={})
+
+
 # ---------- por la API ----------
 
 
@@ -202,3 +262,59 @@ def test_la_demo_ensena_el_coste_de_verdad(web):  # noqa: F811
 
 def test_las_ventas_no_se_abren_en_otro_sector():
     assert all("ventas" not in perfiles.cargar(s).modulos for s in perfiles.sectores())
+
+
+def test_una_elaboracion_sin_receta_tampoco_abarata_lo_que_dicen_las_recetas(local):
+    conn = local["conn"]
+    m = carta.guardar_plato(conn, 2, AHORA, {"tipo": "elaboracion", "nombre": "Alioli", "unidad": "g",
+                                             "rinde_d": 10000, "lineas": []})
+    carta.guardar_plato(conn, 2, AHORA, {"tipo": "plato", "nombre": "Bravas", "rinde_d": 10, "lineas": [
+        {"ingrediente_id": local["patata"], "cantidad_d": 2000}, {"elaboracion_id": m, "cantidad_d": 300}]})
+    cuenta(local, 100000, "2027-02-08T09:00:00")
+    cuenta(local, 50000, "2027-02-10T09:00:00")
+    trae(local, CSV + "09/02/2027;Bravas;5;25,00\n")
+    p = ventas_tpv.periodos(conn)[0]
+    assert p["sin_receta"] == ["Bravas"] and p["receta_bp"] is None
+
+
+# ---------- los cierres como salen de verdad (repaso R del 26/12/2026) ----------
+
+
+def test_un_tpv_que_saca_tres_decimales_no_multiplica_por_mil(local):
+    """«0.500» eran quinientas raciones y «1.500», mil quinientas: el almacén se quedaba vacío de golpe."""
+    t = ("Fecha;Artículo;Cantidad;Importe\n08/02/2027;Tortilla;2.000;22.000\n08/02/2027;Tortilla;1.500;16.500\n"
+         "08/02/2027;Tortilla;0.500;5.500\n")
+    v = ventas_tpv.vista(local["conn"], AHORA, archivo(t))
+    assert (v["raciones_d"], v["importe_cent"]) == (40, 4400)
+
+
+@pytest.mark.parametrize(("unidades", "importes", "raciones_d", "cent"), [
+    (("1.234", "10"), ("13.574,00", "110,00"), 12440, 1368400),  # millares, como se escriben aquí
+    (("1.234", "10"), ("13.574", "110"), 12440, 1368400),
+    (("2,000", "1,500"), ("22,00", "16,50"), 35, 3850),
+    (("12.000", "1.500", "3"), ("108.00", "16.50", "12.00"), 165, 13650),  # el total, a veces, va sin decimales
+    (("2.5", "1.250"), ("27.5", "13.75"), 37, 4125),
+    (("10 uds", "2-"), ("110,00 €", "22,00-"), 80, 8800),  # el signo detrás es una devolución
+])
+def test_puntos_comas_y_signos(local, unidades, importes, raciones_d, cent):
+    t = "Fecha;Artículo;Uds;Importe\n" + "".join(f"08/02/2027;Tortilla;{u};{e}\n"
+                                               for u, e in zip(unidades, importes, strict=True))
+    v = ventas_tpv.vista(local["conn"], AHORA, archivo(t))
+    assert (v["n_errores"], v["raciones_d"], v["importe_cent"]) == (0, raciones_d, cent)
+
+
+def test_los_titulos_de_familia_no_paran_el_archivo_y_se_dicen(local):
+    t = "Artículo;Uds;Importe\nENTRANTES;;\nTortilla;10;110,00\nTotal familia ENTRANTES;10;110,00\nPOSTRES;;\n"
+    v = ventas_tpv.vista(local["conn"], AHORA, archivo(t, columnas={"plato": 0, "unidades": 1, "importe": 2},
+                                                       dia="2027-02-08"))
+    assert (v["n_errores"], v["sin_datos"], v["totales"], v["raciones_d"]) == (0, ["ENTRANTES", "POSTRES"], 1, 100)
+    # Con importe y sin unidades no es un título: algo falta y se dice.
+    v = ventas_tpv.vista(local["conn"], AHORA, archivo(CSV + "09/02/2027;Tortilla;;11,00\n"))
+    assert v["n_errores"] == 1 and not v["sin_datos"]
+
+
+def test_lo_que_hay_encima_de_los_titulos_no_estorba(local):
+    a = archivo("Bar de prueba\nCierre de caja;08/02/2027\n\n" + CSV)
+    r = ventas_tpv.analizar(a["contenido_base64"], a["nombre"])
+    assert r["columnas"] == {"plato": 1, "unidades": 2, "fecha": 0, "importe": 3} and r["filas"] == 3
+    assert ventas_tpv.vista(local["conn"], AHORA, a)["raciones_d"] == 450

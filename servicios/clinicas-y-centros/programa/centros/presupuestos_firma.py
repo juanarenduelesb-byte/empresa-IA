@@ -85,7 +85,8 @@ def componer_aceptacion(d: dict, lineas: list[dict], v: dict) -> str:
                                                     for ln in elegidas]]
     if fuera:
         texto += ["Sin estas líneas opcionales:", *[f"- {ln['descripcion']}" for ln in fuera]]
-    texto += [f"Total aceptado, con impuestos: {_eur(t['total_cent'])}",
+    texto += [f"Total aceptado, con impuestos: {_eur(t['total_cent'])}"
+              + (f", {pr.CADA[d['cada']]}" if d.get("cada") else ""),
               f"Huella SHA-256 del presupuesto: {v['documento_sha256']}", ""]
     fin = fin_desistimiento(d, date.fromisoformat(cuando[:10]))
     if fin and v["empezar_antes"] and v["aceptado_medio"] == "papel":
@@ -176,9 +177,12 @@ def anular(conn: sqlite3.Connection, version_id: int, persona_id: int, motivo: s
         if pr.anulacion(conn, version_id):
             raise DatoNoValido(f"El presupuesto {v['numero']} ya está anulado.")
         from . import gestion_factura  # GT1; usa este módulo: se importa aquí para no hacer un ciclo
-        if (f := gestion_factura.vigente(conn, version_id)) is not None:
-            raise DatoNoValido(f"El presupuesto {v['numero']} está facturado ({f['codigo']}): rectifica antes la"
-                               " factura.")
+        if (q := conn.execute("SELECT hasta FROM gestion_cuota WHERE version_id = ?", (version_id,)).fetchone()) and (
+                q["hasta"] is None):
+            raise DatoNoValido(f"El presupuesto {v['numero']} tiene cuotas en marcha: termínalas antes.")
+        if facturas := gestion_factura.vigentes(conn, version_id):
+            raise DatoNoValido(f"El presupuesto {v['numero']} está facturado ({gestion_factura._codigos(facturas)}):"
+                               " rectifica antes la factura.")
         try:
             cuando = date.fromisoformat(dia) if dia else momento.date()
         except ValueError:
@@ -204,10 +208,11 @@ def anular(conn: sqlite3.Connection, version_id: int, persona_id: int, motivo: s
 def _borrador_como_lo_firmado(conn: sqlite3.Connection, pres_id: int, d: dict, lineas: list[dict],
                               momento: datetime) -> None:
     conn.execute("UPDATE pres SET titulo = ?, lugar = ?, descuento_bp = ?, retencion_bp = ?, validez_dias = ?,"
-                 " condiciones = ?, contrato = ?, sin_iva_motivo = COALESCE(?, sin_iva_motivo), cambiado = ?"
+                 " condiciones = ?, contrato = ?, sin_iva_motivo = COALESCE(?, sin_iva_motivo), cada = ?, cambiado = ?"
                  " WHERE id = ?",
                  (*(d[k] for k in ("titulo", "lugar", "descuento_bp", "retencion_bp", "validez_dias", "condiciones",
-                                   "contrato", "sin_iva_motivo")), momento.isoformat(timespec="seconds"), pres_id))
+                                   "contrato", "sin_iva_motivo")), d.get("cada"),
+                  momento.isoformat(timespec="seconds"), pres_id))
     conn.execute("DELETE FROM pres_linea WHERE pres_id = ?", (pres_id,))
     general = conn.execute("SELECT iva_bp FROM pres WHERE id = ?", (pres_id,)).fetchone()[0]
     conn.executemany(
@@ -290,6 +295,8 @@ def hacer_pdf(conn: sqlite3.Connection, version_id: int) -> tuple[str, bytes]:
             y += tamano * 1.35
         y += tras
 
+    if d.get("cada"):
+        parrafo(pr.texto_cada(d), negrita=True)
     if d["sin_iva_motivo"]:
         parrafo(f"Sin IVA: {d['sin_iva_motivo']}")
     if d["condiciones"]:

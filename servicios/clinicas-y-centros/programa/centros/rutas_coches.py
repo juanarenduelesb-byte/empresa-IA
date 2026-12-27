@@ -13,22 +13,19 @@ from typing import Any
 
 from fastapi import FastAPI
 from fastapi.responses import PlainTextResponse, Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
-from . import clientes, coches, lotes_coches, mesa_coches, venta_coches
+from . import clientes, coches, lotes_coches, mesa_coches, venta_coches, visto
 from . import coches_cuentas as cuentas
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
+from .limpio import Entrada as _Entrada
 
 _CENT = 10_000_000_000
 TABLAS = {"estados": coches.ESTADOS, "combustibles": coches.COMBUSTIBLES, "cambios": coches.CAMBIOS,
           "canales": coches.CANALES, "tributaciones": cuentas.TRIBUTACION, "tipos_gasto": coches.GASTOS,
           "tipos_documento": coches.DOCUMENTOS, "estados_lote": mesa_coches.ESTADOS,
           "formas_coche": venta_coches.FORMAS, "regimenes": cuentas.REGIMENES}
-
-
-class _Entrada(BaseModel):
-    model_config = ConfigDict(extra="forbid")
 
 
 class CocheDatos(_Entrada):
@@ -45,6 +42,7 @@ class CocheDatos(_Entrada):
     notas: str | None = Field(default=None, max_length=1000)
     defectos: str | None = Field(default=None, max_length=2000)
     uso_propio: bool | None = None
+    huella_vista: str | None = Field(default=None, max_length=64)  # los datos tal como estaban al abrirlos
 
 
 class CompraDatos(_Entrada):
@@ -193,6 +191,7 @@ class CobroCoche(_Entrada):
     importe_cent: int = Field(ge=1, le=_CENT)
     nota: str | None = Field(default=None, max_length=200)
     no_residente: bool = False
+    ya_vista: int | None = None  # lo que ya iba pagado al abrir la pantalla (`visto.cobro`)
 
 
 class DevolucionCoche(_Entrada):
@@ -545,6 +544,9 @@ def registrar(app: FastAPI, *, Ses: Any, Conn: Any, modulo, gestion, direccion, 
         modulo("coches")
         gestion(s)
         with transaccion(conn):
+            v = venta_coches.venta_vigente(conn, coche_id)
+            if v:
+                visto.cobro(datos.ya_vista, venta_coches.pagado(conn, coche_id, v["cliente_id"]))
             venta_coches.cobrar(conn, coche_id, datos.forma, datos.importe_cent, s.persona_id, datos.nota,
                                 datos.no_residente, momento())
         return _ficha(s, conn, coche_id)

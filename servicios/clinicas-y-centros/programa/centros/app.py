@@ -24,7 +24,7 @@ from fastapi import Depends, FastAPI, Header, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from . import (
     agenda,
@@ -53,11 +53,13 @@ from . import (
     coste_obra,
     cuotas,
     db,
+    disco,
     ejercicios,
     espera,
     exportar,
     factura_taller,
     facturacion,
+    facturas_recibidas,
     formulas,
     garantia_taller,
     gastos,
@@ -87,6 +89,7 @@ from . import (
     recambios_taller,
     recepcion,
     recepcionista,
+    repeticiones,
     revisiones,
     rutas_coches,
     rutas_gestion,
@@ -104,9 +107,12 @@ from . import (
     venta_coches,
     verifactu,
     videollamada,
+    visto,
 )
 from . import gestion as gestion_mod
-from .errores import CajaCerrada, Conflicto, DatoNoValido, ErrorCentro, NoEncontrado, Solape
+from . import sala as sala_mesas
+from .errores import CajaCerrada, Cambiado, Conflicto, DatoNoValido, ErrorCentro, NoEncontrado, Solape
+from .limpio import Entrada as _Entrada
 from .seguridad import comprobar_pin
 
 CARPETA_WEB = Path(__file__).parent / "web"
@@ -181,10 +187,6 @@ class Estado:
 
 
 # --- Modelos de entrada -------------------------------------------------------------------------------------
-
-
-class _Entrada(BaseModel):
-    model_config = ConfigDict(extra="forbid")
 
 
 class EsperaNueva(_Entrada):
@@ -472,6 +474,13 @@ class Firmante(_Entrada):
     firma_png_base64: str = Field(min_length=1, max_length=420_000)
 
 
+class CitaVista(_Entrada):
+    """La intervención que enseñaba la pantalla al firmar."""
+    inicio: str | None = Field(default=None, max_length=16)
+    servicio: str | None = Field(default=None, max_length=200)
+    animal: str | None = Field(default=None, max_length=120)
+
+
 class Firma(_Entrada):
     plantilla: str = Field(min_length=1, max_length=80)
     firma_png_base64: str | None = Field(default=None, min_length=1, max_length=420_000)
@@ -480,6 +489,8 @@ class Firma(_Entrada):
     firmantes: list[Firmante] | None = Field(default=None, max_length=2)
     motivo_un_firmante: str | None = Field(default=None, max_length=300)
     cita_id: int | None = None  # autorizaciones de una intervención (VE3): la cita que se autoriza
+    huella_vista: str | None = Field(default=None, max_length=64)  # el texto que ha leído quien firma
+    cita_vista: CitaVista | None = None
 
 
 class Videollamada(_Entrada):
@@ -535,6 +546,7 @@ class AnimalDatos(_Entrada):
     notas: str | None = Field(default=None, max_length=1000)
     peso_kg: float | None = None  # solo al dar de alta: primera pesada
     baja: str | None = Field(default=None, max_length=20)  # solo al cambiar: motivo, o vacío para volver
+    huella_vista: str | None = Field(default=None, max_length=64)  # la ficha tal como estaba al abrirla
 
 
 class VehiculoDatos(_Entrada):
@@ -552,6 +564,7 @@ class VehiculoDatos(_Entrada):
     industrial: bool | None = None  # T10: art. 16.2 del RD 1457/1986 (garantía de los industriales)
     km: int | None = None  # solo al dar de alta: primera lectura
     baja: str | None = Field(default=None, max_length=20)  # solo al cambiar: motivo, o vacío para volver
+    huella_vista: str | None = Field(default=None, max_length=64)  # los datos tal como estaban al abrirlos
 
 
 class ObraDatos(_Entrada):
@@ -567,6 +580,7 @@ class ObraDatos(_Entrada):
     fin_real: str | None = Field(default=None, max_length=10)
     jefe_id: int | None = None
     notas: str | None = Field(default=None, max_length=1000)
+    huella_vista: str | None = Field(default=None, max_length=64)
 
 
 class EstadoObra(_Entrada):
@@ -622,6 +636,7 @@ class UnidadDatos(_Entrada):
 
 class ReservaDatos(_Entrada):
     """Alojamientos (A1, AL8): una reserva a mano (A.4.a y b). Al cambiar, solo lo que venga, con su motivo."""
+    version_vista: int | None = None  # la de la reserva al abrirla para cambiarla
     unidad_id: int | None = None
     llegada: str | None = Field(default=None, max_length=10)
     hora_llegada: str | None = Field(default=None, max_length=5)
@@ -683,6 +698,11 @@ class ViajeroDatos(_Entrada):
     parentesco: str | None = Field(default=None, max_length=60)
     acompanante_id: int | None = None
     no_consta: list[str] | None = Field(default=None, max_length=10)
+    huella_vista: str | None = Field(default=None, max_length=64)
+
+
+class DocumentoVisto(_Entrada):
+    huella_vista: str | None = Field(default=None, max_length=64)  # los datos que se han cotejado
 
 
 class PagoEstancia(_Entrada):
@@ -697,6 +717,7 @@ class PagoEstancia(_Entrada):
 class FirmaParte(_Entrada):
     """Alojamientos (A8, AL11): la firma de un viajero de 14 años o más sobre su parte (RD 933/2021, art. 4.2)."""
     firma_png_base64: str = Field(min_length=1, max_length=420_000)
+    huella_vista: str | None = Field(default=None, max_length=64)  # el texto que ha leído quien firma
 
 
 class Comunicado(_Entrada):
@@ -791,6 +812,7 @@ class PartidaDatos(_Entrada):
     maquinaria_cent: int | None = None
     subcontrata_cent: int | None = None
     activa: bool | None = None
+    huella_vista: str | None = Field(default=None, max_length=64)
 
 
 class KmNuevo(_Entrada):
@@ -834,6 +856,7 @@ class FotoOrden(_Entrada):
 class FirmaRecepcion(_Entrada):
     firma_png_base64: str | None = Field(default=None, max_length=500_000)
     sin_firma_motivo: str | None = Field(default=None, max_length=300)
+    huella_vista: str | None = Field(default=None, max_length=64)  # lo que ve el cliente al firmar
 
 
 class PuntoAlPresupuesto(_Entrada):
@@ -862,6 +885,7 @@ class LineaObra(_Entrada):
     maquinaria_cent: int | None = None
     subcontrata_cent: int | None = None
     cantidad_mil: int | None = None
+    huella_vista: str | None = Field(default=None, max_length=64)
 
 
 class MedicionObra(_Entrada):
@@ -877,6 +901,7 @@ class PresupuestoObraNuevo(_Entrada):
     validez_dias: int = Field(default=30, ge=1, le=365)
     motivo_iva: str | None = Field(default=None, max_length=300)
     contrato: str | None = Field(default=None, max_length=20)  # quién contrata y dónde firma (RDLeg 1/2007)
+    huella_vista: str | None = Field(default=None, max_length=64)  # el borrador que se tiene delante
 
 
 class CertificacionObra(_Entrada):
@@ -908,6 +933,7 @@ class CobroCertificacion(_Entrada):
     pagos: list[PagoObra] = Field(min_length=1, max_length=5)
     aviso_aceptado: bool = False
     nota: str | None = Field(default=None, max_length=200)
+    ya_vista: int | None = None  # lo que ya iba pagado al abrir la pantalla (`visto.cobro`)
 
 
 class ParteObra(_Entrada):
@@ -935,6 +961,7 @@ class CerrarParte(_Entrada):
     firmante_nombre: str | None = Field(default=None, max_length=120)
     autorizado: bool = False
     sin_firma_motivo: str | None = Field(default=None, max_length=300)
+    huella_vista: str | None = Field(default=None, max_length=64)  # el parte tal como se enseñó a quien firma
 
 
 class AnularConMotivo(_Entrada):
@@ -1043,6 +1070,7 @@ class PresupuestoNuevo(_Entrada):
     entrega_dias_habiles: int = Field(ge=0, le=120)
     validez_dias_habiles: int = Field(default=12, ge=1, le=120)
     cliente_domicilio: str | None = Field(default=None, max_length=300)
+    huella_vista: str | None = Field(default=None, max_length=64)  # los trabajos que se tienen delante
 
 
 class AceptarPresupuesto(_Entrada):
@@ -1145,6 +1173,7 @@ class CobroFacturaTaller(_Entrada):
     """T13: el cobro de una factura del taller, en una o varias formas de pago (nunca más de lo que falta)."""
     pagos: list[PagoEntrada] = Field(min_length=1, max_length=5)
     nota: str | None = Field(default=None, max_length=200)
+    ya_vista: int | None = None  # lo que ya iba pagado al abrir la pantalla (`visto.cobro`)
 
 
 class ProcedenciaPieza(_Entrada):
@@ -1383,6 +1412,7 @@ class PlanLinea(_Entrada):
 class Presentar(_Entrada):
     validez_dias: int = Field(default=planes.VALIDEZ_DIAS, ge=1, le=365)
     dia: str | None = None
+    huella_vista: str | None = Field(default=None, max_length=64)  # el plan que se tiene delante
 
 
 class Decision(_Entrada):
@@ -1600,6 +1630,16 @@ class CopiasConfig(_Entrada):
     dias: int = Field(default=30, ge=7, le=365)
 
 
+class CarpetaDeCopias(_Entrada):
+    carpeta: str | None = Field(default=None, max_length=500)
+
+
+class RestaurarAlArrancar(_Entrada):
+    carpeta: str = Field(min_length=1, max_length=500)
+    nombre: str = Field(min_length=1, max_length=120)
+    clave: str | None = Field(default=None, max_length=120)
+
+
 class Restaurar(_Entrada):
     nombre: str = Field(min_length=1, max_length=120)
     confirmo: Literal[True]
@@ -1613,7 +1653,8 @@ class ArchivoImportar(_Entrada):
 
 
 class Importacion(ArchivoImportar):
-    tipo: Literal["clientes", "servicios", "productos", "bonos", "citas", "ventas", "vehiculos", "partidas"]
+    tipo: Literal["clientes", "servicios", "productos", "bonos", "citas", "ventas", "vehiculos", "partidas",
+                  "platos", "ingredientes"]
     columnas: dict[Annotated[str, Field(max_length=60)], Annotated[int, Field(ge=0, le=500)]] = Field(max_length=40)
     con_titulos: bool = True
 
@@ -1718,6 +1759,22 @@ def programar_avisos(app: FastAPI, cada_segundos: int = 1800) -> threading.Threa
     return hilo
 
 
+def borrar_lo_caducado(app: FastAPI, ahora: datetime | None = None) -> dict:
+    """Borra lo que la pantalla dice que «se borra solo»: los datos de las reservas de mesa y las conversaciones del
+    recepcionista. Hasta el repaso del 25/12/2026 solo pasaba al abrir su pantalla: en un local que dejaba de usarla,
+    las alergias y los teléfonos se quedaban. Va antes de la copia de la noche, para que tampoco salgan en ella."""
+    estado = app.state.centros
+    ahora = ahora or datetime.now()
+    with estado.candado:
+        conn = estado.conn
+        if conn.execute("SELECT 1 FROM centro").fetchone() is None:
+            return {"reservas": 0, "conversaciones": 0}
+        return {
+            "reservas": sala_mesas.borrar_pasadas(conn, ahora.isoformat(timespec="seconds")),
+            "conversaciones": recepcionista.borrar_viejas(conn, ahora) if recepcionista.puesto(conn) else 0,
+        }
+
+
 def copia_si_toca(app: FastAPI, ahora: datetime | None = None) -> dict | None:
     """Hace la copia de la noche si toca (ver `copias.toca_copia_nocturna`). Devuelve la copia o None."""
     estado = app.state.centros
@@ -1733,10 +1790,14 @@ def copia_si_toca(app: FastAPI, ahora: datetime | None = None) -> dict | None:
 
 
 def programar_copias(app: FastAPI, cada_segundos: int = 1800) -> threading.Thread:
-    """Hilo del servidor que mira cada media hora si toca la copia de la noche."""
+    """Hilo del servidor que cada media hora borra lo caducado y mira si toca la copia de la noche."""
 
     def bucle() -> None:
         while True:
+            try:
+                borrar_lo_caducado(app)
+            except Exception as e:  # noqa: BLE001  (se reintenta en la siguiente vuelta)
+                print(f"No se ha podido borrar lo caducado: {e}")
             try:
                 copia_si_toca(app)
             except Exception as e:  # noqa: BLE001  (se reintenta en la siguiente vuelta; «Hoy» avisa si no hay copias)
@@ -1837,8 +1898,9 @@ def explica_validacion(errores: list[dict]) -> str:
     partes: list[str] = []
     for e in errores:
         loc = [str(x) for x in e.get("loc", ()) if x not in ("body", "query", "path")]
-        campo = ".".join(loc) or "los datos"
-        texto = f"{campo} {_MOTIVOS_VALIDACION.get(e.get('type', ''), 'no es válido')}"
+        campo = ".".join(loc)
+        texto = (f"{campo} {_MOTIVOS_VALIDACION.get(e.get('type', ''), 'no es válido')}" if loc
+                 else "lo que ha llegado no se entiende")
         if texto not in partes:
             partes.append(texto)
     return "Revisa los datos: " + "; ".join(partes[:6]) + "."
@@ -1846,11 +1908,13 @@ def explica_validacion(errores: list[dict]) -> str:
 
 def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: Path | None = None,
               direccion_red: str | None = None, autoridad: Path | None = None,
-              redactor: presupuestos_ia.Redactor | None = None) -> FastAPI:
+              redactor: presupuestos_ia.Redactor | None = None,
+              lector: facturas_recibidas.Lector | None = None) -> FastAPI:
     """Crea la app sobre una conexión ya abierta y migrada (`db.abrir(ruta, hilos=True)`).
 
     `carpeta_archivos`: dónde se guardan fotos y documentos de las fichas (sin ella, no se pueden subir).
     `redactor`: el modelo que propone líneas de un presupuesto (B4). Nadie lo pasa hoy: está apagado (D-057).
+    `lector`: el modelo que lee la factura de un proveedor (E3). Nadie lo pasa hoy: está apagado (D-066).
     """
     estado = Estado(conn=conn, reloj=reloj)
     app = FastAPI(title="Programa de centros", docs_url=None, redoc_url=None, openapi_url=None)
@@ -1872,6 +1936,15 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         """Un identificador o un importe que no cabe en la base (10³⁰): es un dato que no vale, no un fallo."""
         return JSONResponse({"detalle": "Ese número no es válido."}, status_code=400)
 
+    @app.exception_handler(sqlite3.OperationalError)
+    @app.exception_handler(OSError)
+    async def _disco(request: Request, exc: Exception):
+        """El disco lleno o protegido no es un fallo del programa: se dice qué pasa y qué hacer, y no «Error 500»."""
+        motivo = disco.motivo(exc)
+        if motivo is None:
+            raise exc  # otro fallo: que se vea entero en la consola
+        return JSONResponse({"detalle": motivo}, status_code=507)
+
     @app.exception_handler(ErrorCentro)
     async def _error(request: Request, exc: ErrorCentro):
         codigo = 400
@@ -1888,6 +1961,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         cuerpo = {"detalle": str(exc)}
         if isinstance(exc, Solape):
             cuerpo["citas"] = exc.citas
+        if isinstance(exc, Cambiado):  # la pantalla de debajo también es vieja: se vuelve a pintar al cerrar
+            cuerpo["cambiado"] = True
         return JSONResponse(cuerpo, status_code=codigo)
 
     @app.middleware("http")
@@ -1896,6 +1971,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         for k, v in CABECERAS.items():
             respuesta.headers.setdefault(k, v)
         return respuesta
+
+    # Por fuera de lo demás: si la respuesta se pierde, repetir lo mismo no lo guarda dos veces.
+    app.add_middleware(repeticiones.UnaVez, viva=lambda t: t in estado.sesiones, reloj=lambda: estado.reloj())
 
     def base() -> Iterator[sqlite3.Connection]:
         with estado.candado:
@@ -1918,6 +1996,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                 raise Prohibido(motivo)
         if p is not None and "carta" in p.modulos:  # Hostelería (HO1): ni clientes, ni citas, ni caja
             motivo = rutas_hosteleria.motivo_prohibido(request.url.path)
+            if motivo:
+                raise Prohibido(motivo)
+        if p is not None and p.solo_facturas:  # Facturas de proveedores suelto (E3): solo gastos y pagos
+            motivo = rutas_gestion.motivo_prohibido_suelto(request.url.path, s.rol)
             if motivo:
                 raise Prohibido(motivo)
         s.ultimo_uso = ahora
@@ -2007,7 +2089,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         for s in perfiles.sectores():
             p = perfiles.cargar(s)
             sectores.append({"sector": s, "nombre": p.nombre, "familia": p.familia, "roles": p.roles.model_dump(),
-                             "sala": p.sala.singular, "salas": p.sala.plural, "salas_por_defecto": p.sala.por_defecto})
+                             "sala": p.sala.singular, "salas": p.sala.plural, "salas_por_defecto": p.sala.por_defecto,
+                             "sin_citas": "agenda" not in p.modulos})
         return {
             "iniciado": centro is not None,
             "centro": dict(centro) if centro else None,
@@ -2026,6 +2109,36 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                                 horario=datos.horario, con_ejemplos=datos.con_ejemplos, salas=datos.salas)
         estado._perfil = None
         return {"ok": True}
+
+    # Ordenador nuevo (N3): sin esto había que inventarse un centro para poder llegar a Gestión › Copias y recuperar el
+    # de verdad. Solo mientras no hay centro y solo desde este ordenador: por la wifi se entra con HTTPS.
+    def _sin_centro_y_aqui(request: Request, conn: sqlite3.Connection) -> None:
+        if conn.execute("SELECT 1 FROM centro").fetchone():
+            raise Prohibido("Este centro ya está dado de alta. Las copias están en Gestión › Copias de seguridad.")
+        if request.url.scheme != "http":
+            raise Prohibido("Las copias se recuperan desde el propio ordenador, no desde una tablet.")
+
+    @app.post("/api/arranque/copias")
+    def copias_al_arrancar(datos: CarpetaDeCopias, request: Request, conn: Conn):
+        _sin_centro_y_aqui(request, conn)
+        if not datos.carpeta:
+            return {"sugerencias": copias.sugerencias(), "copias": []}
+        carpeta = Path(datos.carpeta.strip().strip('"')).expanduser()
+        dentro = carpeta / "centro-copias"  # quien señala la carpeta de arriba también la encuentra
+        hay = copias.listar(carpeta) or copias.listar(dentro)
+        if not hay:
+            raise NoEncontrado("En esa carpeta no hay copias de Esclusa. Se llaman «centro-», la fecha y «.cifrada».")
+        return {"carpeta": str(carpeta if copias.listar(carpeta) else dentro), "copias": hay[:30], "sugerencias": []}
+
+    @app.post("/api/arranque/restaurar", status_code=201)
+    def restaurar_al_arrancar(datos: RestaurarAlArrancar, request: Request, conn: Conn):
+        _sin_centro_y_aqui(request, conn)
+        clave = cifrado.leer_texto(datos.clave) if datos.clave else None
+        copias.poner_config(conn, datos.carpeta, copias.config(conn)["dias"])  # aquí seguirán yendo las copias
+        r = copias.restaurar(conn, datos.nombre, carpeta_archivos, clave=clave, clave_centro=cifrado.clave_de(conn))
+        r["correo"] = correo.cifrar_contrasena_guardada(conn, clave)
+        estado._perfil = None
+        return r
 
     # Cada fallo se apunta dos veces, contra quién y desde qué dispositivo, y siempre con quién se intentaba. Acertar
     # borra solo los fallos de uno mismo y en ese dispositivo: si borrara todos los del dispositivo, cualquiera con su
@@ -2370,6 +2483,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         di = d.isoformat()
         if (p := estado.perfil()) is not None and "carta" in p.modulos:  # Hostelería: la cocina y la carta, sin citas
             return rutas_hosteleria.hoy(conn, _ahora(), s.rol, s.persona_id)
+        if p is not None and p.solo_facturas:  # Facturas de proveedores suelto (E3)
+            ve = s.rol in ROLES_GESTION
+            return {"dia": di, "facturas": facturas_recibidas.hoy(conn, d) if ve else None,
+                    "copias": copias.resumen(conn) if ve else None}
         citas = _filas(conn.execute(
             "SELECT ci.id, ci.cliente_id, ci.persona_id, ci.servicio_id, ci.inicio, ci.fin, ci.estado, ci.llego_en,"
             " ci.confirmada_en, TRIM(cl.nombre || ' ' || IFNULL(cl.apellidos, '')) AS cliente, cl.telefono, cl.avisos,"
@@ -2824,7 +2941,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
             " FROM factura f LEFT JOIN cliente c ON c.id = f.cliente_id"
             " WHERE f.fecha BETWEEN ? AND ? ORDER BY f.fecha DESC, f.id DESC", (d, h)))
         totales = {k: sum(x[k] for x in lista) for k in ("base_cent", "cuota_cent", "exento_cent", "total_cent")}
-        return {"desde": d, "hasta": h, "facturas": lista, "totales": {**totales, "numero": len(lista)}}
+        return {"desde": d, "hasta": h, "facturas": lista, "totales": {**totales, "numero": len(lista)},
+                "sin_factura": facturacion.sin_factura(conn, d, h)}
 
     @app.post("/api/facturas", status_code=201)
     def emitir_factura(datos: FacturaNueva, s: Ses, conn: Conn):
@@ -3252,7 +3370,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         if datos.peso_kg is not None:
             clinico(s)  # el peso lo apunta quien pesa; recepción da de alta sin peso
         with db.transaccion(conn):
-            aid = animales.crear(conn, cliente_id, datos.model_dump(exclude_unset=True, exclude={"baja"}),
+            aid = animales.crear(conn, cliente_id,
+                                 datos.model_dump(exclude_unset=True, exclude={"baja", "huella_vista"}),
                                  persona_id=s.persona_id, momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return {"id": aid, "animales": animales.de_cliente(conn, cliente_id, _hoy())}
@@ -3498,7 +3617,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                 disponibles_centro=gestion_mod.plantillas(conn, perfil),
                 firmantes=[f.model_dump() for f in datos.firmantes] if datos.firmantes else None,
                 motivo_un_firmante=datos.motivo_un_firmante, momento=datetime.fromisoformat(_ahora()),
-                cita_id=datos.cita_id)
+                cita_id=datos.cita_id, huella_vista=datos.huella_vista,
+                cita_vista=datos.cita_vista.model_dump(exclude_unset=True) if datos.cita_vista else None)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return consentimientos.ver(conn, cid)
 
@@ -3725,8 +3845,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def presentar_plan(plan_id: int, datos: Presentar, s: Ses, conn: Conn):
         modulo("plan_tratamiento")
         cliente_id = _plan_de(conn, plan_id)
-        planes.presentar(conn, plan_id, s.persona_id, dia=datos.dia, validez_dias=datos.validez_dias)
-        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        with db.transaccion(conn):
+            planes.presentar(conn, plan_id, s.persona_id, dia=datos.dia, validez_dias=datos.validez_dias,
+                             huella_vista=datos.huella_vista)
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return planes.ver(conn, plan_id)
 
     @app.post("/api/planes/{plan_id}/decidir", status_code=201)
@@ -3735,8 +3857,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         cliente_id = _plan_de(conn, plan_id)
         if datos.rechazar and datos.aceptadas:
             raise DatoNoValido("O se rechaza o se aceptan líneas, no las dos cosas.")
-        planes.decidir(conn, plan_id, s.persona_id, aceptadas=[] if datos.rechazar else datos.aceptadas)
-        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        with db.transaccion(conn):
+            planes.decidir(conn, plan_id, s.persona_id, aceptadas=[] if datos.rechazar else datos.aceptadas)
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return planes.ver(conn, plan_id)
 
     @app.post("/api/planes/{plan_id}/desde_odontograma", status_code=201)
@@ -3778,9 +3901,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         modulo("plan_tratamiento")
         clinico(s)
         plan_id = _plan_de_linea(conn, linea_id)
-        planes.marcar_hecha(conn, linea_id, s.persona_id, cita_id=datos.cita_id,
-                            estado_odontograma=datos.estado_odontograma)
-        clientes.registrar_acceso(conn, s.persona_id, _plan_de(conn, plan_id), "cambiar")
+        with db.transaccion(conn):
+            planes.marcar_hecha(conn, linea_id, s.persona_id, cita_id=datos.cita_id,
+                                estado_odontograma=datos.estado_odontograma)
+            clientes.registrar_acceso(conn, s.persona_id, _plan_de(conn, plan_id), "cambiar")
         return planes.ver(conn, plan_id)
 
     # --- Gestión del centro (B2): solo dirección ---
@@ -4029,8 +4153,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         modulo("obras")
         gestion(s)
         with db.transaccion(conn):
-            oid = obras.crear(conn, cliente_id, datos.model_dump(exclude_unset=True), s.persona_id, hoy=_hoy(),
-                              momento=datetime.fromisoformat(_ahora()))
+            oid = obras.crear(conn, cliente_id, datos.model_dump(exclude_unset=True, exclude={"huella_vista"}),
+                              s.persona_id, hoy=_hoy(), momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return {"id": oid, **_obra_completa(conn, oid, s)}
 
@@ -4047,7 +4171,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         gestion(s)
         cliente_id = _obra_cliente(conn, obra_id)
         with db.transaccion(conn):
-            obras.cambiar(conn, obra_id, datos.model_dump(exclude_unset=True), hoy=_hoy())
+            obras.cambiar(conn, obra_id, datos.model_dump(exclude_unset=True, exclude={"huella_vista"}), hoy=_hoy(),
+                          huella_vista=datos.huella_vista)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return _obra_completa(conn, obra_id, s)
 
@@ -4082,7 +4207,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         tarifas()
         gestion(s)
         with db.transaccion(conn):
-            d = datos.model_dump(exclude={"activa"})
+            d = datos.model_dump(exclude={"activa", "huella_vista"})
             if "presupuestos" in con_perfil().modulos and not (d["codigo"] or "").strip():
                 d["codigo"] = banco_precios.codigo_libre(conn)  # B1: un autónomo no suele usar códigos
             pid = banco_precios.crear(conn, d,
@@ -4094,8 +4219,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         tarifas()
         gestion(s)
         with db.transaccion(conn):
-            banco_precios.cambiar(conn, partida_id, datos.model_dump(exclude_unset=True),
-                                  momento=datetime.fromisoformat(_ahora()))
+            banco_precios.cambiar(conn, partida_id, datos.model_dump(exclude_unset=True, exclude={"huella_vista"}),
+                                  momento=datetime.fromisoformat(_ahora()), huella_vista=datos.huella_vista)
         return banco_precios.ver(conn, partida_id)
 
     @app.get("/api/partidas.csv")
@@ -4108,7 +4233,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     # --- Presupuestos para autónomos (B1 a B5, D-057) ---
 
     rutas_presupuestos.montar(app, Ses, Conn, modulo, gestion, lambda: _ahora(), estado.candado, estado.conn, redactor)
-    rutas_gestion.montar(app, Ses, Conn, modulo, gestion, lambda: _ahora(), carpeta_archivos)
+    rutas_gestion.montar(app, Ses, Conn, modulo, gestion, lambda: _ahora(), carpeta_archivos, lector)
 
     # --- Hostelería (HO1 a HO7 y HO12 a HO17): carta con alérgenos, coste por plato y registros de cocina ---
 
@@ -4170,16 +4295,18 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         modulo("obras")
         gestion(s)
         return _cambia_presupuesto_obra(conn, obra_id, s, lambda: presupuesto_obra.anadir_linea(
-            conn, obra_id, momento=datetime.fromisoformat(_ahora()), **datos.model_dump(exclude_unset=True)))
+            conn, obra_id, momento=datetime.fromisoformat(_ahora()),
+            **datos.model_dump(exclude_unset=True, exclude={"huella_vista"})))
 
     @app.patch("/api/lineas-obra/{linea_id}")
     def cambiar_linea_obra(linea_id: int, datos: LineaObra, s: Ses, conn: Conn):
         modulo("obras")
         gestion(s)
         obra_id = presupuesto_obra.obra_de_linea(conn, linea_id)
-        cambios = datos.model_dump(exclude_unset=True, exclude={"partida_id", "codigo"})
+        cambios = datos.model_dump(exclude_unset=True, exclude={"partida_id", "codigo", "huella_vista"})
         return _cambia_presupuesto_obra(conn, obra_id, s,
-                                        lambda: presupuesto_obra.cambiar_linea(conn, linea_id, cambios))
+                                        lambda: presupuesto_obra.cambiar_linea(conn, linea_id, cambios,
+                                                                               datos.huella_vista))
 
     @app.delete("/api/lineas-obra/{linea_id}")
     def quitar_linea_obra(linea_id: int, s: Ses, conn: Conn):
@@ -4209,10 +4336,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         modulo("obras")
         gestion(s)
         cliente_id = _obra_cliente(conn, obra_id)
-        pid = presupuesto_obra.presentar(conn, obra_id, s.persona_id, datos.tipo_iva_bp, datos.validez_dias,
-                                         datos.motivo_iva, momento=datetime.fromisoformat(_ahora()),
-                                         contrato=datos.contrato)
-        clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
+        with db.transaccion(conn):
+            pid = presupuesto_obra.presentar(conn, obra_id, s.persona_id, datos.tipo_iva_bp, datos.validez_dias,
+                                             datos.motivo_iva, momento=datetime.fromisoformat(_ahora()),
+                                             contrato=datos.contrato, huella_vista=datos.huella_vista)
+            clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return {"id": pid, "documento": presupuesto_obra.documento(conn, pid, _hoy()),
                 **_vista_presupuesto_obra(conn, obra_id)}
 
@@ -4221,10 +4349,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         modulo("obras")
         gestion(s)
         obra_id = presupuesto_obra.obra_de_presupuesto(conn, presupuesto_id)
-        presupuesto_obra.aceptar(conn, presupuesto_id, s.persona_id, datos.firma_png_base64, datos.firmante_nombre,
-                                 datos.autorizado, datos.capitulos, momento=datetime.fromisoformat(_ahora()),
-                                 empezar_antes=datos.empezar_antes)
-        clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
+        with db.transaccion(conn):
+            presupuesto_obra.aceptar(conn, presupuesto_id, s.persona_id, datos.firma_png_base64, datos.firmante_nombre,
+                                     datos.autorizado, datos.capitulos, momento=datetime.fromisoformat(_ahora()),
+                                     empezar_antes=datos.empezar_antes)
+            clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
         return {"documento": presupuesto_obra.documento(conn, presupuesto_id, _hoy()),
                 **_vista_presupuesto_obra(conn, obra_id)}
 
@@ -4233,9 +4362,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         modulo("obras")
         gestion(s)
         obra_id = presupuesto_obra.obra_de_presupuesto(conn, presupuesto_id)
-        presupuesto_obra.rechazar(conn, presupuesto_id, s.persona_id, datos.nota,
-                                  momento=datetime.fromisoformat(_ahora()))
-        clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
+        with db.transaccion(conn):
+            presupuesto_obra.rechazar(conn, presupuesto_id, s.persona_id, datos.nota,
+                                      momento=datetime.fromisoformat(_ahora()))
+            clientes.registrar_acceso(conn, s.persona_id, _obra_cliente(conn, obra_id), "cambiar")
         return _vista_presupuesto_obra(conn, obra_id)
 
     @app.get("/api/presupuestos-obra/{presupuesto_id}/documento")
@@ -4309,6 +4439,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         gestion(s)
         obra_id = certificacion_obra.obra_de(conn, certificacion_id)
         with db.transaccion(conn):
+            visto.cobro(datos.ya_vista, certificacion_obra.documento(conn, certificacion_id)["cobrado_cent"])
             certificacion_obra.cobrar(conn, certificacion_id, s.persona_id,
                                       [caja.Pago(**p.model_dump()) for p in datos.pagos], datos.aviso_aceptado,
                                       datos.nota, momento=datetime.fromisoformat(_ahora()))
@@ -4377,15 +4508,17 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.patch("/api/partes-obra/{parte_id}")
     def cambiar_parte_obra(parte_id: int, datos: ParteObra, s: Ses, conn: Conn):
         modulo("obras")
-        partes_obra.cambiar(conn, parte_id, datos.trabajo, datos.incidencias)
-        return _vista_parte(conn, parte_id, s, True)
+        with db.transaccion(conn):
+            partes_obra.cambiar(conn, parte_id, datos.trabajo, datos.incidencias)
+            return _vista_parte(conn, parte_id, s, True)
 
     @app.post("/api/partes-obra/{parte_id}/horas", status_code=201)
     def horas_parte_obra(parte_id: int, datos: HorasParte, s: Ses, conn: Conn):
         modulo("obras")
-        partes_obra.anadir_horas(conn, parte_id, datos.horas_dec, datos.persona_id, datos.operario, datos.linea_id,
-                                 datos.nota)
-        return _vista_parte(conn, parte_id, s, True)
+        with db.transaccion(conn):
+            partes_obra.anadir_horas(conn, parte_id, datos.horas_dec, datos.persona_id, datos.operario, datos.linea_id,
+                                     datos.nota)
+            return _vista_parte(conn, parte_id, s, True)
 
     @app.delete("/api/partes-obra/horas/{horas_id}")
     def quitar_horas_parte_obra(horas_id: int, s: Ses, conn: Conn):
@@ -4393,15 +4526,17 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         f = conn.execute("SELECT parte_id FROM obra_parte_horas WHERE id = ?", (horas_id,)).fetchone()
         if not f:
             raise NoEncontrado(f"No existen esas horas ({horas_id}).")
-        partes_obra.quitar_horas(conn, horas_id)
-        return _vista_parte(conn, f["parte_id"], s, True)
+        with db.transaccion(conn):
+            partes_obra.quitar_horas(conn, horas_id)
+            return _vista_parte(conn, f["parte_id"], s, True)
 
     @app.post("/api/partes-obra/{parte_id}/fotos", status_code=201)
     def foto_parte_obra(parte_id: int, datos: FotoParte, s: Ses, conn: Conn):
         modulo("obras")
-        partes_obra.anadir_foto(conn, carpeta(), parte_id, datos.contenido_base64, s.persona_id, datos.nota,
-                                momento=datetime.fromisoformat(_ahora()))
-        return _vista_parte(conn, parte_id, s, True)
+        with db.transaccion(conn):
+            partes_obra.anadir_foto(conn, carpeta(), parte_id, datos.contenido_base64, s.persona_id, datos.nota,
+                                    momento=datetime.fromisoformat(_ahora()))
+            return _vista_parte(conn, parte_id, s, True)
 
     @app.delete("/api/partes-obra/fotos/{foto_id}")
     def quitar_foto_parte_obra(foto_id: int, s: Ses, conn: Conn):
@@ -4409,8 +4544,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         f = conn.execute("SELECT parte_id FROM obra_parte_foto WHERE id = ?", (foto_id,)).fetchone()
         if not f:
             raise NoEncontrado(f"No existe la foto {foto_id}.")
-        partes_obra.quitar_foto(conn, foto_id)
-        return _vista_parte(conn, f["parte_id"], s, True)
+        with db.transaccion(conn):
+            partes_obra.quitar_foto(conn, foto_id)
+            return _vista_parte(conn, f["parte_id"], s, True)
 
     @app.get("/api/partes-obra/fotos/{foto_id}")
     def bajar_foto_parte_obra(foto_id: int, s: Ses, conn: Conn):
@@ -4423,16 +4559,19 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     @app.post("/api/partes-obra/{parte_id}/cerrar")
     def cerrar_parte_obra(parte_id: int, datos: CerrarParte, s: Ses, conn: Conn):
         modulo("obras")
-        partes_obra.cerrar(conn, parte_id, s.persona_id, datos.firma_png_base64, datos.firmante_nombre,
-                           datos.autorizado, datos.sin_firma_motivo, momento=datetime.fromisoformat(_ahora()))
-        return _vista_parte(conn, parte_id, s, True)
+        with db.transaccion(conn):
+            partes_obra.cerrar(conn, parte_id, s.persona_id, datos.firma_png_base64, datos.firmante_nombre,
+                               datos.autorizado, datos.sin_firma_motivo, momento=datetime.fromisoformat(_ahora()),
+                               huella_vista=datos.huella_vista)
+            return _vista_parte(conn, parte_id, s, True)
 
     @app.post("/api/partes-obra/{parte_id}/anular")
     def anular_parte_obra(parte_id: int, datos: AnularConMotivo, s: Ses, conn: Conn):
         modulo("obras")
         gestion(s)
-        partes_obra.anular(conn, parte_id, s.persona_id, datos.nota, momento=datetime.fromisoformat(_ahora()))
-        return _vista_parte(conn, parte_id, s, True)
+        with db.transaccion(conn):
+            partes_obra.anular(conn, parte_id, s.persona_id, datos.nota, momento=datetime.fromisoformat(_ahora()))
+            return _vista_parte(conn, parte_id, s, True)
 
     @app.get("/api/reformas/proveedores")
     def ver_proveedores_obra(s: Ses, conn: Conn):
@@ -4647,7 +4786,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def nuevo_vehiculo(cliente_id: int, datos: VehiculoDatos, s: Ses, conn: Conn):
         modulo("vehiculos")
         with db.transaccion(conn):
-            vid = vehiculos.crear(conn, cliente_id, datos.model_dump(exclude_unset=True, exclude={"baja"}),
+            vid = vehiculos.crear(conn, cliente_id,
+                                  datos.model_dump(exclude_unset=True, exclude={"baja", "huella_vista"}),
                                   s.persona_id, momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return {"id": vid, "vehiculos": vehiculos.de_cliente(conn, cliente_id, _hoy())}
@@ -4833,7 +4973,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         cliente_id = _orden_de(conn, orden_id)
         with db.transaccion(conn):
             recepcion.firmar(conn, orden_id, s.persona_id, datos.firma_png_base64, datos.sin_firma_motivo,
-                             momento=datetime.fromisoformat(_ahora()))
+                             momento=datetime.fromisoformat(_ahora()), huella_vista=datos.huella_vista)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return recepcion.documento(conn, orden_id, carpeta_archivos and Path(carpeta_archivos))
 
@@ -4907,7 +5047,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         with db.transaccion(conn):
             pid = presupuesto_taller.presentar(conn, orden_id, s.persona_id, datos.firma_taller_png_base64,
                                                datos.entrega_dias_habiles, datos.validez_dias_habiles,
-                                               datos.cliente_domicilio, momento=datetime.fromisoformat(_ahora()))
+                                               datos.cliente_domicilio, momento=datetime.fromisoformat(_ahora()),
+                                               huella_vista=datos.huella_vista)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return {"id": pid, "documento": presupuesto_taller.documento(conn, orden_id, "presupuesto", pid),
                 **_presupuesto_vista(conn, orden_id)}
@@ -5037,7 +5178,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         elif responsable == "sin":
             quien = "sin"
         elif responsable:
-            if not responsable.isdigit():
+            if not responsable.isdecimal():
                 raise DatoNoValido("Elige a quién filtrar: una persona, «sin nadie» o todos.")
             quien = int(responsable)
         return tablero_taller.tablero(conn, datetime.fromisoformat(_ahora()), quien, texto, retraso, dias,
@@ -5381,6 +5522,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                             (factura_id, orden_id)).fetchone():
             raise NoEncontrado("Esa factura no es de esta orden.")
         with db.transaccion(conn):
+            visto.cobro(datos.ya_vista, factura_taller.cobrado(conn, factura_id))
             factura_taller.cobrar(conn, factura_id, s.persona_id, [caja.Pago(**p.model_dump()) for p in datos.pagos],
                                   datos.nota, momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
@@ -5551,7 +5693,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
                                               con_animales=bool(perfil and "animales" in perfil.modulos),
                                               con_vehiculos=bool(perfil and "vehiculos" in perfil.modulos),
                                               con_obras=bool(perfil and "obras" in perfil.modulos),
-                                              con_coches=bool(perfil and "coches" in perfil.modulos))
+                                              con_coches=bool(perfil and "coches" in perfil.modulos),
+                                              modulos=set(perfil.modulos) if perfil else None)
         return Response(contenido, media_type="application/zip", headers={
             "Content-Disposition": f'attachment; filename="{nombre}"', "Cache-Control": "no-store"})
 
@@ -5743,10 +5886,10 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         gestion(s)
         cliente_id = _reserva_cliente(conn, reserva_id)
         cambios = datos.model_dump(exclude_unset=True)
-        motivo = cambios.pop("motivo", None)
+        motivo, vista = cambios.pop("motivo", None), cambios.pop("version_vista", None)
         with db.transaccion(conn):
             alojamientos.cambiar_reserva(conn, reserva_id, cambios, s.persona_id, motivo,
-                                         datetime.fromisoformat(_ahora()))
+                                         datetime.fromisoformat(_ahora()), version_vista=vista)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return _reserva_completa(conn, reserva_id)
 
@@ -5856,8 +5999,9 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         gestion(s)
         cliente_id = _reserva_cliente(conn, reserva_id)
         with db.transaccion(conn):
-            alojamientos_parte.guardar_viajero(conn, reserva_id, datos.model_dump(exclude_none=True), s.persona_id,
-                                               momento=datetime.fromisoformat(_ahora()))
+            alojamientos_parte.guardar_viajero(conn, reserva_id,
+                                               datos.model_dump(exclude_none=True, exclude={"huella_vista"}),
+                                               s.persona_id, momento=datetime.fromisoformat(_ahora()))
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return _parte_completo(conn, reserva_id)
 
@@ -5867,13 +6011,17 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         gestion(s)
         cliente_id = _reserva_cliente(conn, reserva_id)
         with db.transaccion(conn):
-            alojamientos_parte.guardar_viajero(conn, reserva_id, datos.model_dump(exclude_unset=True), s.persona_id,
-                                               viajero_id=viajero_id, momento=datetime.fromisoformat(_ahora()))
+            alojamientos_parte.guardar_viajero(conn, reserva_id,
+                                               datos.model_dump(exclude_unset=True, exclude={"huella_vista"}),
+                                               s.persona_id, viajero_id=viajero_id,
+                                               momento=datetime.fromisoformat(_ahora()),
+                                               huella_vista=datos.huella_vista)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return _parte_completo(conn, reserva_id)
 
     @app.post("/api/reservas/{reserva_id}/viajeros/{viajero_id}/documento-visto")
-    def viajero_documento_visto(reserva_id: int, viajero_id: int, s: Ses, conn: Conn):
+    def viajero_documento_visto(reserva_id: int, viajero_id: int, s: Ses, conn: Conn,
+                                datos: DocumentoVisto | None = None):
         """Art. 4.3: recepción ha visto el documento y los datos coinciden."""
         modulo("reservas")
         gestion(s)
@@ -5882,7 +6030,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         if not f or f["reserva_id"] != reserva_id:
             raise NoEncontrado("Ese viajero no es de esta reserva.")
         with db.transaccion(conn):
-            alojamientos_parte.documento_visto(conn, viajero_id, s.persona_id, datetime.fromisoformat(_ahora()))
+            alojamientos_parte.documento_visto(conn, viajero_id, s.persona_id, datetime.fromisoformat(_ahora()),
+                                               datos.huella_vista if datos else None)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return _parte_completo(conn, reserva_id)
 
@@ -5901,7 +6050,8 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         cliente_id = _reserva_cliente(conn, reserva_id)
         _viajero_de(conn, reserva_id, viajero_id)
         clientes.registrar_acceso(conn, s.persona_id, cliente_id, "ver")
-        return {"texto": alojamientos_firma.cuerpo(conn, reserva_id, viajero_id)}
+        texto = alojamientos_firma.cuerpo(conn, reserva_id, viajero_id)
+        return {"texto": texto, "huella": visto.huella(texto)}
 
     @app.post("/api/reservas/{reserva_id}/viajeros/{viajero_id}/firma", status_code=201)
     def firmar_parte_viajero(reserva_id: int, viajero_id: int, datos: FirmaParte, s: Ses, conn: Conn):
@@ -5911,7 +6061,7 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         _viajero_de(conn, reserva_id, viajero_id)
         with db.transaccion(conn):
             alojamientos_firma.firmar(conn, reserva_id, viajero_id, datos.firma_png_base64, s.persona_id,
-                                      datetime.fromisoformat(_ahora()))
+                                      datetime.fromisoformat(_ahora()), datos.huella_vista)
             clientes.registrar_acceso(conn, s.persona_id, cliente_id, "cambiar")
         return _parte_completo(conn, reserva_id)
 

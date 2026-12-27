@@ -22,11 +22,11 @@ Estados: ✔ hecho con prueba · ◐ a medias (casi siempre por algo de fuera: V
 | Oficios | Concesionario | Compraventa de coches en subastas: puja máxima, stock, factura REBU | 0 de 18 (+17 a medias) | 1.490 € |
 | Oficios | Alojamientos | Apartamentos turísticos y casas rurales: reservas, parte de viajeros, calendarios, limpiezas | 11 de 21 (+9 a medias) | 790 € |
 | Oficios | Taller | Talleres mecánicos: órdenes, presupuesto legal, averías ocultas, garantía, recambios, mecánico | 14 de 21 (+6 a medias) | 1.490 € |
-| Empresas y autónomos | Gestión | Autónomos y pymes: facturas, gastos e impuestos (303, 130, 111) | 7 de 15 (+5 a medias) | 650 € |
-| Empresas y autónomos | Facturas | Facturas de proveedor leídas con IA | 0 de 4 | 450 € |
+| Empresas y autónomos | Gestión | Autónomos y pymes: facturas, gastos e impuestos (303, 130, 111) | 9 de 16 (+5 a medias) | 650 € |
+| Empresas y autónomos | Facturas | Facturas de proveedor: las electrónicas se leen solas; PDF y fotos, a mano | 4 de 6 (+2 a medias) | 450 € |
 | Empresas y autónomos | Presupuestos | Presupuestos con IA a partir de la descripción | 13 de 16 (+2 a medias) | 350 € |
 | Complementos con IA | Recepcionista | Contesta por escrito y con reglas: da, cambia y anula citas, dice cómo va el coche y deja recados; falta la voz y conectar un canal | 0 de 5 (+5 a medias) | 690 € |
-| Complementos con IA | Lectura IA | Complemento de Gestión: rellena gastos desde el PDF | 0 de 4 | 190 € |
+| Complementos con IA | Lectura IA | Complemento de Gestión: rellena gastos desde el PDF | 2 de 4 (+1 a medias) | 190 € |
 | Hostelería | Carta y alérgenos | Bares y restaurantes: alérgenos por receta, carta con versiones y alergias de una mesa | 5 de 5 | — |
 | Hostelería | Escandallo, compras y almacén | Bares y restaurantes: coste y margen de cada plato, qué pedir a cada proveedor, recepción con temperatura, lote y caducidad, recuento, mermas y ventas del TPV | 6 de 6 | — |
 | Hostelería | APPCC del día | Bares y restaurantes: temperaturas, enfriado, limpieza, comidas testigo y carpeta para la inspección | 6 de 6 | — |
@@ -241,7 +241,7 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 **Gestión** · competidor: 650 €
 
 - ◐ Facturas con varios tipos de IVA y retención de IRPF; VERI*FACTU, apagado
-- ✘ Presupuestos con seguimiento automático y facturas periódicas que se emiten solas (el seguimiento está en Presupuestos)
+- ◐ Presupuestos con seguimiento y facturas periódicas: salen preparadas y las aprueba una persona; que se emitan solas, no
 - ✘ Las facturas de proveedores que llegan por correo se registran solas (hoy, a mano)
 - ◐ Avisos de cobro: el aviso sale preparado y lo manda una persona; automático, no
 - ◐ Libros de ingresos y gastos para la gestoría; el IVA (303), el IRPF (130) y las retenciones (111) calculados esperan al asesor
@@ -249,7 +249,8 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 - ✔ Rectificativa que deja facturar otra vez el mismo presupuesto
 - ✔ Gastos con proveedor, NIF, número, base, cuota, retención, categoría y justificante
 - ✔ Qué me deben y qué debo: vencimientos, cobros y pagos a medias
-- ◐ Retención del 1 % para quien está en módulos: en la factura, sí; en Presupuestos, todavía no
+- ✔ Retención del 1 % para quien está en módulos, en el presupuesto y en la factura
+- ✔ Facturar por partes: una señal ya cobrada, una parte hecha y la factura final, que descuenta lo anterior
 - ✔ Pantalla «Hoy»: facturas por hacer, vencidas, pagos de la semana y gastos sin justificante
 - ◐ De un presupuesto aceptado a la factura en PDF, medido (4 toques, 7 si falta el NIF; falta medir a una persona)
 - ✔ Demo rica e inventada, con facturas en todos los estados
@@ -258,10 +259,12 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 
 **Facturas** · competidor: 450 €
 
-- ✘ Arrastrar PDF o fotos y la IA saca proveedor, NIF, fecha, base, IVA, IRPF y total
-- ✘ Comprueba que los importes cuadran
-- ✘ Envío a un programa contable (el competidor lo sube a Holded con el PDF)
-- ✘ Carpeta vigilada: lo que se guarda ahí se lee solo
+- ◐ Arrastrar PDF o fotos: entran y se revisan con el papel al lado; que la IA saque los datos está hecho y apagado
+- ✔ Comprueba que los importes cuadran con el total del papel; si no, no se apunta
+- ◐ Todo para la gestoría en un ZIP (libros, facturas y justificantes); no lo sube a un programa contable
+- ✔ Carpeta vigilada: lo que se guarda ahí aparece en la bandeja
+- ✔ Lee sola la factura electrónica (Facturae y UBL), sin IA; la apunta una persona
+- ✔ Programa suelto, sin presupuestos ni agenda (sin activar)
 
 **Presupuestos** · competidor: 350 €
 
@@ -294,9 +297,9 @@ Clínicas y centros es **un solo programa** con un perfil por sector; Taller, Re
 
 **Lectura IA** · competidor: 190 €
 
-- ✘ Adjuntar el PDF o la foto de la factura del proveedor
-- ✘ Proveedor, NIF, número, fechas, IVA, retención y total, rellenos solos
-- ✘ Comprueba que los importes cuadran
+- ✔ Adjuntar el PDF o la foto de la factura del proveedor
+- ◐ Proveedor, NIF, número, fechas, IVA, retención y total, rellenos solos (hecho y apagado)
+- ✔ Comprueba que los importes cuadran
 - ✘ Con la clave de IA del propio cliente (el competidor dice unos 2 céntimos por factura)
 
 ### Hostelería

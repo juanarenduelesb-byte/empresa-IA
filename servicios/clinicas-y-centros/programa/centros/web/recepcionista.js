@@ -113,7 +113,7 @@ async function pintaAjustesRecepcionista(barra) {
   }) },
     h("section", { class: "tarjeta" }, h("h2", {}, "Las citas"), h("div", { class: "campos-recepcionista" },
       n("horas_antes", "Margen para dar una cita (horas)", "No da citas para antes de este tiempo."), n("dias_max", "Hasta cuántos días vista", "Más allá, que llamen."),
-      n("horas_cambio", "Margen para cambiar o anular (horas)", "Con menos tiempo, lo decide una persona."), n("dias_guardar", "Días que se guardan las conversaciones", "Después se borran solas. Lo que hizo en la agenda se queda, sin los mensajes.")),
+      n("horas_cambio", "Margen para cambiar o anular (horas)", "Con menos tiempo, lo decide una persona."), n("dias_guardar", "Días que se guardan las conversaciones", "Después se borran solas. Lo que hizo en la agenda se queda, sin los mensajes. Si al pedir cita contó algo de salud, esa frase sigue en la nota de su cita.")),
       h("div", { class: "acciones" }, h("button", { type: "submit" }, "Guardar"))),
     h("section", { class: "tarjeta" }, h("h2", {}, "Qué citas da solo"), h("p", { class: "tenue pequeno" }, "Las que quites las dará una persona."), h("div", { class: "servicios-recepcionista" }, cajas.map(([s, c]) => h("div", {}, c, s.por_que_no ? h("span", { class: "tenue pequeno" }, s.por_que_no) : null)))));
   pinta(cabeceraRecepcionista(), barra, form);

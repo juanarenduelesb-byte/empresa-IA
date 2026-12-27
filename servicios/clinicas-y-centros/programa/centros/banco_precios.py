@@ -23,6 +23,7 @@ from __future__ import annotations
 import sqlite3
 from datetime import datetime
 
+from . import visto
 from .errores import DatoNoValido, NoEncontrado
 
 PARTES = ("mano_obra_cent", "material_cent", "maquinaria_cent", "subcontrata_cent")
@@ -145,12 +146,18 @@ def _fila(conn: sqlite3.Connection, partida_id: int) -> sqlite3.Row:
     return f
 
 
-def cambiar(conn: sqlite3.Connection, partida_id: int, datos: dict, momento: datetime | None = None) -> None:
+def huella(f: sqlite3.Row | dict) -> str:
+    return visto.huella([f[k] for k in ("codigo", "capitulo", "descripcion", "unidad", "precio_cent", *PARTES)])
+
+
+def cambiar(conn: sqlite3.Connection, partida_id: int, datos: dict, momento: datetime | None = None,
+            huella_vista: str | None = None) -> None:
     """Cambia la partida (todo lo que no venga se queda como estaba). `activa` la da de baja o de alta.
 
     Si cambia el descompuesto y no viene el precio, el precio es la nueva suma. Si cambia el precio y no viene el
     descompuesto, el anterior ya no suma: hay que mandarlo también (o quitarlo)."""
     actual = dict(_fila(conn, partida_id))
+    visto.comprobar(huella_vista, huella(actual), "este precio")
     nuevo = {**actual, **{k: v for k, v in datos.items() if k != "activa"}}
     if set(PARTES) & datos.keys() and "precio_cent" not in datos:
         nuevo["precio_cent"] = None  # cambia el descompuesto: el precio es su nueva suma
@@ -173,6 +180,7 @@ def cambiar(conn: sqlite3.Connection, partida_id: int, datos: dict, momento: dat
 
 def _salida(f: sqlite3.Row) -> dict:
     d = dict(f)
+    d["huella"] = huella(f)
     d["con_descompuesto"] = d["mano_obra_cent"] is not None
     # Parte de material sobre el precio, en puntos básicos (4000 = 40 %): el dato que R3 sumará para el
     # art. 91.Uno.2.10.º c). Sin descompuesto, None.

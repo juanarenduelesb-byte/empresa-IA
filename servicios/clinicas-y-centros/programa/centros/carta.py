@@ -6,9 +6,9 @@ Normas leídas el 13/12/2026 y copiadas en `servicios/hosteleria/normativa.md`:
   10 (en castellano).
 - Ley 1/2025, art. 8 (llevarse lo que no se ha comido).
 
-Reglas que no se pueden saltar: un ingrediente sin revisar no sale nunca como «sin alérgenos»; un plato hereda lo
-que llevan sus ingredientes y no se puede quitar en el plato (se corrige en el ingrediente); y cada cambio que se ve en
-la carta deja una versión.
+Reglas que no se pueden saltar: un ingrediente sin revisar no sale nunca como «sin alérgenos», ni una elaboración sin
+receta; un plato hereda lo que llevan sus ingredientes y no se puede quitar en el plato (se corrige en el ingrediente);
+y cada cambio que se ve en la carta deja una versión.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ import json
 import sqlite3
 from fractions import Fraction
 
+from . import visto
 from .db import transaccion
 from .errores import Conflicto, DatoNoValido, NoEncontrado
 
@@ -93,10 +94,19 @@ def crear_ingrediente(conn: sqlite3.Connection, persona_id: int, ahora: str, nom
                             (nombre, unidad, persona_id, ahora)).lastrowid
 
 
+def huella_ingrediente(conn: sqlite3.Connection, ingrediente_id: int) -> str:
+    """Lo que lleva y quién lo miró: si llega otro producto mientras alguien revisa la etiqueta del de antes, cambia."""
+    f = _ingrediente(conn, ingrediente_id)
+    return visto.huella(f["revisado_por"], f["revisado_en"], [tuple(a) for a in conn.execute(
+        "SELECT codigo, tipo, detalle FROM ingrediente_alergeno WHERE ingrediente_id = ? ORDER BY codigo",
+        (ingrediente_id,))])
+
+
 def poner_alergenos(conn: sqlite3.Connection, persona_id: int, ahora: str, ingrediente_id: int,
-                    lista: list[dict]) -> None:
+                    lista: list[dict], huella_vista: str | None = None) -> None:
     """Lo que lleva un ingrediente, mirando su ficha o su etiqueta. Una lista vacía quiere decir «revisado: ninguno»."""
     f = _ingrediente(conn, ingrediente_id)
+    visto.comprobar(huella_vista, huella_ingrediente(conn, ingrediente_id), "los alérgenos de este ingrediente")
     vistos: set[int] = set()
     filas = []
     for a in lista:
@@ -212,7 +222,7 @@ def ingredientes(conn: sqlite3.Connection) -> list[dict]:
                        "alergenos": ale.get(f["id"], []) if f["revisado_en"] else [],
                        "antes": ale.get(f["id"], []) if not f["revisado_en"] else [],
                        "precio": ps[0] if ps else None, "precios": ps[:8], "subida_bp": subida,
-                       "en": _donde(conn, f["id"])})
+                       "en": _donde(conn, f["id"]), "huella": huella_ingrediente(conn, f["id"])})
     return salida
 
 
@@ -240,6 +250,8 @@ class Libro:
         def baja(pid: int, camino: tuple[int, ...]) -> None:
             if pid in camino:  # no puede pasar: se comprueba al guardar
                 raise DatoNoValido("Una receta no puede llevarse a sí misma.")
+            if camino and not self.lineas.get(pid):  # una elaboración vacía no está limpia: no se sabe qué lleva
+                faltan.append(self.sin_receta(pid))
             for x in self.puede.get(pid, []):
                 puede.setdefault(x["codigo"], {"motivos": []})["motivos"].append(x["motivo"])
             for ln in self.lineas.get(pid, []):
@@ -262,11 +274,20 @@ class Libro:
                         d["de"].append(i["nombre"])
 
         baja(plato_id, ())
+        faltan = list(dict.fromkeys(faltan))
         return {
             "lleva": [{"codigo": c, "nombre": ALERGENOS[c]["nombre"], **lleva[c]} for c in sorted(lleva)],
             "puede": [{"codigo": c, "nombre": ALERGENOS[c]["nombre"],
                        "motivos": list(dict.fromkeys(puede[c]["motivos"]))} for c in sorted(puede) if c not in lleva],
             "sin_revisar": faltan, "vacio": not self.lineas.get(plato_id)}
+
+    def sin_receta(self, plato_id: int) -> str:
+        return f"La receta de {self.platos[plato_id]['nombre']}"
+
+    def a_medias(self, plato_id: int) -> bool:
+        """Si a su receta, o a la de algo que lleva dentro, no se le ha puesto nada."""
+        ls = self.lineas.get(plato_id)
+        return not ls or any(ln["elaboracion_id"] and self.a_medias(ln["elaboracion_id"]) for ln in ls)
 
     def coste(self, plato_id: int, camino: tuple[int, ...] = ()) -> tuple[Fraction, list[str]]:
         """Coste de la receta entera, en céntimos exactos, y los ingredientes que no tienen precio."""
@@ -295,6 +316,8 @@ class Libro:
     def coste_linea(self, ln: dict, camino: tuple[int, ...] = ()) -> tuple[Fraction, list[str]]:
         bruto = Fraction(ln["cantidad_d"] * 10000, 10000 - ln["merma_bp"])
         if ln["elaboracion_id"]:
+            if not self.lineas.get(ln["elaboracion_id"]):
+                return Fraction(0), [self.sin_receta(ln["elaboracion_id"])]
             c, f = self.coste(ln["elaboracion_id"], camino)
             return c * bruto / self.platos[ln["elaboracion_id"]]["rinde_d"], f
         i = self.ing[ln["ingrediente_id"]]
@@ -339,10 +362,18 @@ def _plato(conn: sqlite3.Connection, plato_id: int) -> sqlite3.Row:
     return f
 
 
+def huella_plato(conn: sqlite3.Connection, plato_id: int) -> str:
+    return visto.huella(tuple(_plato(conn, plato_id)), *([tuple(x) for x in conn.execute(sql, (plato_id,))] for sql in (
+        "SELECT ingrediente_id, elaboracion_id, cantidad_d, merma_bp FROM plato_linea WHERE plato_id = ? ORDER BY id",
+        "SELECT codigo, motivo FROM plato_puede WHERE plato_id = ? ORDER BY codigo")))
+
+
 def guardar_plato(conn: sqlite3.Connection, persona_id: int, ahora: str, datos: dict,
                   plato_id: int | None = None) -> int:
     """Crea o cambia un plato o una elaboración con su receta entera."""
     antes = dict(_plato(conn, plato_id)) if plato_id else None
+    if antes:
+        visto.comprobar(datos.get("huella_vista"), huella_plato(conn, plato_id), "esta receta")
     tipo = datos["tipo"]
     if tipo not in ("plato", "elaboracion"):
         raise DatoNoValido("Di si es un plato o una elaboración.")
@@ -444,7 +475,7 @@ def ver_plato(conn: sqlite3.Connection, plato_id: int) -> dict:
                        "sin_precio": bool(faltan)})
     return {**p, "en_carta": bool(p["en_carta"]), "activo": bool(p["activo"]), "lineas": lineas,
             "puede": libro.puede.get(plato_id, []), "alergenos": libro.alergenos(plato_id),
-            "cuentas": _cuentas(libro, p, ajustes(conn))}
+            "cuentas": _cuentas(libro, p, ajustes(conn)), "huella": huella_plato(conn, plato_id)}
 
 
 # ---------- carta y versiones ----------

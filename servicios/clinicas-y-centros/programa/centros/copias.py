@@ -33,6 +33,7 @@ La lista de copias no se guarda en la base: la verdad es la carpeta.
 
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import shutil
@@ -41,7 +42,7 @@ import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import cambio_clave, cifrado, db
+from . import archivos, cambio_clave, cifrado, db, disco
 from .errores import DatoNoValido, ErrorCentro, NoEncontrado
 
 MOTIVOS = {
@@ -230,7 +231,8 @@ def _devuelve_archivos(origen: Path, destino: Path, clave: bytes | None) -> list
             continue
         cifrado_ = f.suffix == ".cifrado"
         d = Path(destino) / f.parent.name / (f.name.split(".")[0] if cifrado_ else f.name)
-        if d.exists():
+        estaba = d.exists()
+        if estaba and archivos.esta_bien(d):
             continue
         try:
             datos = cifrado.descifrar(f.read_bytes(), clave) if cifrado_ and clave else None
@@ -239,13 +241,16 @@ def _devuelve_archivos(origen: Path, destino: Path, clave: bytes | None) -> list
         if cifrado_ and datos is None:
             sin_traer.add(d)
             continue
+        # El de aquí se ha estropeado: se cambia por el de la copia, si ese sí está bien.
+        if estaba and hashlib.sha256(datos if datos is not None else f.read_bytes()).hexdigest() != d.name:
+            continue
         d.parent.mkdir(parents=True, exist_ok=True)
         temporal = d.with_name(f".{d.name}.tmp")
         if datos is not None:
             temporal.write_bytes(datos)
         else:
             shutil.copyfile(f, temporal)
-        os.replace(temporal, d)
+        disco.pon(temporal, d)
     return sorted(d.name for d in sin_traer if not d.exists())  # puede haber otra copia suya que sí se abre
 
 
@@ -269,19 +274,22 @@ def _copia_archivos(origen: Path | None, destino: Path, clave: bytes | None = No
         return 0
     nuevos = 0
     for f in Path(origen).glob("*/*"):
-        if not f.is_file() or f.name.startswith("tmp"):
+        if not f.is_file() or f.name.startswith((".", "tmp")):
             continue
         d = destino / f.parent.name / (f"{f.name}.cifrado" if clave else f.name)
         if clave and d.exists() and not _es_mia(d, clave):
             d = d.with_name(f"{f.name}.{cifrado.huella(clave).hex()}.cifrado")
-        if not d.exists():
+        # Una copia que se quedó corta (un corte, el disco lleno) se rehace, si el de aquí está bien: si no, nunca
+        # habría copia buena.
+        debe = f.stat().st_size + (cifrado.SOBRA if clave else 0)
+        if not d.exists() or (d.stat().st_size != debe and archivos.esta_bien(f)):
             d.parent.mkdir(parents=True, exist_ok=True)
             temporal = d.with_name(f".{d.name}.tmp")
             if clave:
                 temporal.write_bytes(cifrado.cifrar(f.read_bytes(), clave))
             else:
                 shutil.copyfile(f, temporal)
-            os.replace(temporal, d)
+            disco.pon(temporal, d)
             nuevos += 1
     return nuevos
 
@@ -321,7 +329,7 @@ def hacer(conn: sqlite3.Connection, carpeta: Path, motivo: str, ahora: datetime 
             temporal.write_bytes(cifrado.cifrar(plana.read_bytes(), clave))
             if comprobar(temporal, clave) != datos:  # lo que llega a la nube se descifra y abre igual
                 raise DatoNoValido("La copia cifrada no coincide con la base: no se guarda.")
-        os.replace(temporal, carpeta / nombre)
+        disco.pon(temporal, carpeta / nombre)
     finally:
         temporal.unlink(missing_ok=True)
         if local:
@@ -334,6 +342,7 @@ def hacer(conn: sqlite3.Connection, carpeta: Path, motivo: str, ahora: datetime 
                      f"{f' · {quien}' if quien else ''}", ahora)
     if dias:
         podar(carpeta, dias, ahora, clave)
+    disco.limpia_restos(carpeta_archivos, carpeta)
     return {"nombre": nombre, "momento": ahora.isoformat(timespec="seconds"), "motivo": motivo,
             "tamano": tamano, "archivos_nuevos": fotos, "cifrada": bool(clave), **datos}
 
@@ -467,7 +476,10 @@ def restaurar(conn: sqlite3.Connection, nombre: str, carpeta_archivos: Path | No
             # Lo cifrado dentro de la base (viajeros, notas de psicología) pasa a la clave de este ordenador.
             secretos = (cambio_clave.pasar(al_dia, clave, clave_centro) if clave and clave_centro
                         else {"pasados": 0, "sin_abrir": 0})
-            previa = hacer(conn, carpeta, "antes-de-restaurar", ahora, carpeta_archivos, quien, clave=clave_centro)
+            # Ordenador nuevo (N3): sin centro no hay nada que guardar antes
+            hay_centro = conn.execute("SELECT 1 FROM centro").fetchone() is not None
+            previa = hacer(conn, carpeta, "antes-de-restaurar", ahora, carpeta_archivos, quien,
+                           clave=clave_centro) if hay_centro else None
             al_dia.backup(conn)
         finally:
             al_dia.close()
@@ -483,8 +495,8 @@ def restaurar(conn: sqlite3.Connection, nombre: str, carpeta_archivos: Path | No
     # Fotos y documentos que la base restaurada nombra y no estén en la carpeta de fichas (disco nuevo).
     sin_traer = _devuelve_archivos(carpeta / "archivos", Path(carpeta_archivos),
                                    clave or clave_centro) if carpeta_archivos else []
-    _apunta(carpeta, f"Restaurada {nombre}; antes se guardó {previa['nombre']}{f' · {quien}' if quien else ''}",
-            ahora)
+    guardada = f"; antes se guardó {previa['nombre']}" if previa else " en un ordenador nuevo"
+    _apunta(carpeta, f"Restaurada {nombre}{guardada}{f' · {quien}' if quien else ''}", ahora)
     avisos = []
     if sin_traer:
         avisos.append(f"Hay {len(sin_traer)} fotos o documentos cifrados con otra clave: no se han podido traer.")
@@ -493,5 +505,5 @@ def restaurar(conn: sqlite3.Connection, nombre: str, carpeta_archivos: Path | No
                       " de un ordenador anterior que no se abren con esta clave.")
     if not avisos and not cifrada:
         avisos.append(AVISO_SIN_CIFRAR)
-    return {"restaurada": nombre, "previa": previa["nombre"], "cifrada": cifrada,
+    return {"restaurada": nombre, "previa": previa["nombre"] if previa else None, "cifrada": cifrada,
             "archivos_sin_traer": len(sin_traer), "secretos": secretos, "aviso": " ".join(avisos) or None, **datos}

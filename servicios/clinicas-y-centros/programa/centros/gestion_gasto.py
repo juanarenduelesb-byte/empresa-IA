@@ -5,7 +5,7 @@
 - **Se copia del papel.** Se escribe la base de cada tipo y sale la cuota; si la factura redondea de otra manera, se
   corrige hasta cinco céntimos por tipo. Más diferencia es un error al copiar y no se admite.
 - **La misma factura dos veces avisa:** mismo proveedor y número, o mismo proveedor, día y total si no hay número. Se
-  puede apuntar diciendo que es otra.
+  puede apuntar diciendo que es otra. También avisa si el archivo ya es el justificante de otro gasto.
 - **Un gasto no cambia.** Corregir apunta otro con el mismo número de recepción y anula el primero; anular pide motivo.
 - **Proveedores**, los de `proveedor` (migración 0039). El NIF se apunta una vez; otro distinto avisa.
 - **No dice qué es deducible.** Avisa de lo que le falta al justificante, y lo demás es de la gestoría.
@@ -128,6 +128,12 @@ def parecido(conn: sqlite3.Connection, proveedor: sqlite3.Row, numero: str | Non
     return None
 
 
+def mismo_papel(conn: sqlite3.Connection, sha: str, salvo: int | None = None) -> sqlite3.Row | None:
+    """Un gasto vigente que ya lleva ese mismo archivo: avisa aunque el número se copie mal la segunda vez."""
+    return conn.execute("SELECT * FROM gestion_gasto WHERE adjunto_sha256 = ? AND anulado_en IS NULL AND id IS NOT ?"
+                        " ORDER BY id DESC LIMIT 1", (sha, salvo)).fetchone()
+
+
 def _recepcion(conn: sqlite3.Connection, anio: int) -> str:
     ultimo = conn.execute("SELECT MAX(CAST(substr(recepcion, 7) AS INTEGER)) FROM gestion_gasto WHERE recepcion GLOB ?",
                           (f"G{anio}-*",)).fetchone()[0] or 0
@@ -138,8 +144,10 @@ def apuntar(conn: sqlite3.Connection, persona_id: int, proveedor: str, fecha: st
             nif: str | None = None, numero: str | None = None, fecha_operacion: str | None = None,
             concepto: str | None = None, retencion_bp: int = 0, vencimiento: str | None = None,
             adjunto_base64: str | None = None, carpeta: Path | None = None, es_otra: bool = False,
-            corrige_id: int | None = None, momento: datetime | None = None) -> int:
-    """Apunta un gasto (o la corrección de otro) y devuelve su id. Todo o nada."""
+            corrige_id: int | None = None, momento: datetime | None = None,
+            adjunto_guardado: tuple[str, str] | None = None) -> int:
+    """Apunta un gasto (o la corrección de otro) y devuelve su id. Todo o nada. `adjunto_guardado` (huella y tipo): el
+    documento de la bandeja de facturas, que ya está en la carpeta."""
     momento = momento or datetime.now()
     hoy, ahora = momento.date(), momento.isoformat(timespec="seconds")
     nombre = _texto(proveedor, "el proveedor", 120, 2)
@@ -180,14 +188,16 @@ def apuntar(conn: sqlite3.Connection, persona_id: int, proveedor: str, fecha: st
             limite_efectivo.comprobar([_Pago(x["forma"]) for x in en_efectivo], base + cuota, "Con ese importe, la"
                 " compra")
         p = _proveedor(conn, nombre, nif, persona_id, ahora)
-        repetido = parecido(conn, p, numero, dia.isoformat(), base + cuota, corrige_id)
+        adjunto = _guardar_adjunto(carpeta, adjunto_base64)[:2] if adjunto_base64 else (
+            adjunto_guardado or (None, None))
+        repetido = parecido(conn, p, numero, dia.isoformat(), base + cuota, corrige_id) or (
+            mismo_papel(conn, adjunto[0], corrige_id) if adjunto[0] else None)
         if repetido and not es_otra:
             raise DatoNoValido(f"Ya tienes un gasto que parece el mismo: {repetido['recepcion']},"
                                f" {repetido['proveedor_nombre']}"
                                + (f", factura {repetido['numero']}" if repetido["numero"] else "")
                                + f", del {_dia(repetido['fecha'])}, {_eur(repetido['total_cent'])}. Si es otra factura,"
                                " marca «Es otra factura».")
-        adjunto = _guardar_adjunto(carpeta, adjunto_base64)[:2] if adjunto_base64 else (None, None)
         if viejo is not None:
             if adjunto[0] is None:  # la corrección conserva el justificante
                 adjunto = (viejo["adjunto_sha256"], viejo["adjunto_mime"])
@@ -301,5 +311,6 @@ def justificante(conn: sqlite3.Connection, carpeta: Path | None, gasto_id: int) 
     g = _gasto(conn, gasto_id)
     if not g["adjunto_sha256"] or carpeta is None:
         raise NoEncontrado("Ese gasto no tiene justificante.")
-    ext = {"application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}[g["adjunto_mime"]]
+    ext = {"application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp",
+           "application/xml": "xml"}[g["adjunto_mime"]]
     return f"{g['recepcion']}.{ext}", g["adjunto_mime"], archivos.leer_huella(carpeta, g["adjunto_sha256"])

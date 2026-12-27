@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
+from .limpio import Entrada
 from .seguridad import hash_pin
 
 CARPETA_PERFILES = Path(__file__).parent / "perfiles"
@@ -181,6 +182,11 @@ class Perfil(_Estricto):
     inspeccion: list[PuntoInspeccion] = []
     nota_inspeccion: str | None = None
 
+    @property
+    def solo_facturas(self) -> bool:
+        """El programa suelto de facturas de proveedores (E3): gastos y pagos, sin presupuestos ni nada que emitir."""
+        return set(self.modulos) == {"gestion", "facturas"}
+
     @model_validator(mode="after")
     def _consentimientos_conocidos(self):
         for s in self.servicios:
@@ -220,11 +226,14 @@ class Perfil(_Estricto):
         # Hostelería (HO1): el local ya tiene su TPV y sus reservas; aquí van la carta y la cocina, sin citas ni caja.
         if "carta" in self.modulos and {"agenda", "clientes", "caja"} & set(self.modulos):
             raise ValueError("Un perfil de hostelería no lleva agenda, clientes ni caja.")
-        if not self.servicios and "carta" not in self.modulos:
+        if not self.servicios and "carta" not in self.modulos and not self.solo_facturas:
             raise ValueError("El perfil no trae ningún servicio de ejemplo.")
         # Gestión (GT1, D-062): factura lo que se aceptó en un presupuesto; sin presupuestos no tiene qué facturar.
-        if "gestion" in self.modulos and "presupuestos" not in self.modulos:
+        if "gestion" in self.modulos and "presupuestos" not in self.modulos and not self.solo_facturas:
             raise ValueError("Un perfil de gestión necesita el módulo de presupuestos.")
+        # Facturas de proveedores (E3): lo que se apunta es un gasto de Gestión. Suelto, esos dos módulos y nada más.
+        if "facturas" in self.modulos and "gestion" not in self.modulos:
+            raise ValueError("Un perfil con facturas de proveedores necesita el módulo de gestión.")
         # Alojamientos (A1): las reservas son de una unidad (apartamento, habitación o casa).
         if "reservas" in self.modulos and "unidades" not in self.modulos:
             raise ValueError("Un perfil con reservas necesita el módulo de unidades.")
@@ -257,7 +266,7 @@ def cargar(sector: str) -> Perfil:
     return perfil
 
 
-class PersonaAlta(_Estricto):
+class PersonaAlta(Entrada):
     nombre: str = Field(min_length=1)
     rol: Literal["admin", "profesional", "recepcion"]
     pin: str
@@ -266,7 +275,7 @@ class PersonaAlta(_Estricto):
     comision_productos_bp: int = Field(default=0, ge=0, le=10000)
 
 
-class Tramo(_Estricto):
+class Tramo(Entrada):
     dia_semana: int = Field(ge=0, le=6)
     abre: str = Field(pattern=_HORA)
     cierra: str = Field(pattern=_HORA)

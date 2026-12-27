@@ -28,6 +28,7 @@ import re
 import sqlite3
 from datetime import date, datetime
 
+from . import visto
 from .errores import DatoNoValido, NoEncontrado
 
 COMBUSTIBLES = {"gasolina": "Gasolina", "diesel": "Diésel", "hibrido": "Híbrido", "electrico": "Eléctrico",
@@ -184,10 +185,16 @@ def crear(conn: sqlite3.Connection, cliente_id: int, datos: dict, persona_id: in
     return vid
 
 
+def huella(v: sqlite3.Row) -> str:
+    return visto.huella([v[c] for c in ("matricula", "bastidor", "marca", "modelo", "version", "combustible", "anio",
+                                        "color", "proxima_itv", "proxima_revision", "notas", "industrial", "baja")])
+
+
 def cambiar(conn: sqlite3.Connection, vehiculo_id: int, datos: dict, hoy: date | None = None) -> None:
     """Cambia los datos del vehículo. `baja` (motivo o vacío) lo da de baja o lo vuelve a dar de alta."""
     hoy = hoy or date.today()
     actual = _fila(conn, vehiculo_id)
+    visto.comprobar(datos.pop("huella_vista", None), huella(actual), "los datos de este vehículo")
     if "cliente_id" in datos:
         raise DatoNoValido("El dueño se cambia con «Cambiar de dueño»: así queda la historia del coche.")
     if "km" in datos:
@@ -326,7 +333,8 @@ def de_cliente(conn: sqlite3.Connection, cliente_id: int, hoy: date) -> list[dic
 
 def ficha(conn: sqlite3.Connection, vehiculo_id: int, hoy: date) -> dict:
     """Todo el vehículo: datos, dueño actual, historia de dueños, kilómetros y todas sus órdenes."""
-    v = _presenta(conn, dict(_fila(conn, vehiculo_id)), hoy)
+    f = _fila(conn, vehiculo_id)
+    v = {**_presenta(conn, dict(f), hoy), "huella": huella(f)}
     dueno = conn.execute("SELECT id, TRIM(nombre || ' ' || IFNULL(apellidos, '')) AS nombre, telefono FROM cliente"
                          " WHERE id = ?", (v["cliente_id"],)).fetchone()
     v["dueno"] = dict(dueno)

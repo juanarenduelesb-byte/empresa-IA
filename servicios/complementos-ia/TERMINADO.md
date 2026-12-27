@@ -20,7 +20,7 @@ Estados: ✘ no hecho · ◐ a medias · ✔ hecho, con pantalla y prueba.
 
 | # | Qué tiene que hacer | Estado |
 |---|---|---|
-| LI1 | Adjuntar el PDF o la foto de la factura del proveedor | ✘ |
-| LI2 | Proveedor, NIF, número, fechas, IVA, retención y total, rellenos solos | ✘ |
-| LI3 | Comprueba que los importes cuadran | ✘ |
+| LI1 | Adjuntar el PDF o la foto de la factura del proveedor | ✔ E3 (25/12): la bandeja de [Facturas](../empresas-y-autonomos/facturas/README.md) |
+| LI2 | Proveedor, NIF, número, fechas, IVA, retención y total, rellenos solos | ◐ E3 (25/12): de un PDF o una foto, hecho y **apagado**, probado con un lector simulado. De una factura electrónica, sí se rellenan solos y sin IA (FA5) |
+| LI3 | Comprueba que los importes cuadran | ✔ E3 (25/12) |
 | LI4 | Con la clave de IA del propio cliente (el competidor dice unos 2 céntimos por factura) | ✘ |

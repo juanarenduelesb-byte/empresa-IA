@@ -36,7 +36,7 @@ import base64
 import sqlite3
 from datetime import date, datetime, timedelta
 
-from . import vehiculos
+from . import vehiculos, visto
 from .consentimientos import AVISO_BORRADOR, entre, huella, leer_firma
 from .db import transaccion
 from .errores import DatoNoValido, NoEncontrado
@@ -345,24 +345,34 @@ def componer_presupuesto(p: dict, lineas: list[dict], firmante_taller: str) -> s
     return "\n".join(texto)
 
 
+def huella_propuestos(conn: sqlite3.Connection, orden_id: int) -> str:
+    """Los trabajos que va a llevar el presupuesto: quien lo firma por el taller firma los que ha visto."""
+    return visto.huella([tuple(f) for f in conn.execute(
+        "SELECT id, tipo, descripcion, cantidad, mano_obra_decimas, precio_unit_cent, precio_cent FROM orden_trabajo"
+        " WHERE orden_id = ? AND estado = 'propuesto' ORDER BY id", (orden_id,))])
+
+
 def presentar(conn: sqlite3.Connection, orden_id: int, persona_id: int, firma_taller_base64: str,
               entrega_dias_habiles: int, validez_dias_habiles: int = VALIDEZ_MINIMA,
-              cliente_domicilio: str | None = None, momento: datetime | None = None) -> int:
+              cliente_domicilio: str | None = None, momento: datetime | None = None,
+              huella_vista: str | None = None) -> int:
     """Presenta el presupuesto con los trabajos propuestos de la orden y la firma del taller. Si ya había uno
     presentado, queda sustituido por este. Todo o nada."""
     momento = _cuando(momento)
     with transaccion(conn):
         return _presentar(conn, orden_id, persona_id, firma_taller_base64, entrega_dias_habiles,
-                          validez_dias_habiles, cliente_domicilio, momento)
+                          validez_dias_habiles, cliente_domicilio, momento, huella_vista)
 
 
 def _presentar(conn, orden_id, persona_id, firma_taller_base64, entrega_dias_habiles, validez_dias_habiles,
-               cliente_domicilio, momento) -> int:
+               cliente_domicilio, momento, huella_vista=None) -> int:
     o = _abierta(conn, orden_id)
     if _aceptado(conn, orden_id):
         raise DatoNoValido("Esta orden ya tiene el presupuesto aceptado.")
     if _renuncia(conn, orden_id):
         raise DatoNoValido("El cliente renunció al presupuesto en esta orden.")
+    visto.comprobar(huella_vista, huella_propuestos(conn, orden_id), "los trabajos de este presupuesto",
+                    "presentarlo")
     validez = _entero(validez_dias_habiles, "la validez (días hábiles)", 1, MAX_DIAS)
     if validez < VALIDEZ_MINIMA:  # art. 14.1
         raise DatoNoValido(f"El presupuesto vale como mínimo {VALIDEZ_MINIMA} días hábiles (RD 1457/1986, "
@@ -790,6 +800,7 @@ def ver(conn: sqlite3.Connection, orden_id: int, dia: date | None = None) -> dic
     ultimo_dom = next((p["cliente_domicilio"] for p in presupuestos), None)
     return {
         "orden": o, "trabajos": trabajos, "presupuestos": presupuestos,
+        "huella": huella_propuestos(conn, orden_id),
         "renuncia": {k: r[k] for k in ("encargo", "firmante_nombre", "firmante_autorizado", "firmado_en")}
         if r else None,
         "resguardos": resguardos, "deposito": deposito(conn, orden_id),

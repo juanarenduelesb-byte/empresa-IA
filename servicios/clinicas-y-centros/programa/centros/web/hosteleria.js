@@ -10,6 +10,8 @@ function aDecimas(t) {
   if (String(t).trim() === "" || !Number.isFinite(n)) return null;
   return Math.round(n * 10);
 }
+// Gramos y mililitros se escriben en miles: «6.000» son seis kilos, no seis gramos (una caja salía mil veces más cara).
+function leeGramos(t) { const s = String(t).replace(/\s/g, ""); return aDecimas(/^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(s) ? s.replace(/\./g, "") : s); }
 function leeTemp(input, congela = false) {
   let d = aDecimas(input.value);
   if (d === null) throw new Error(NOTA_TEMP);
@@ -205,11 +207,11 @@ async function dialogoPlato(id, lista) {
   pone();
   form.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
-    const dec = (t, que) => { const d = aDecimas(t); if (d === null || d < 1) throw new Error(`${que}: escribe una cantidad, por ejemplo 200.`); return d; };
+    const dec = (t, que) => { const d = leeGramos(t); if (d === null || d < 1) throw new Error(`${que}: escribe una cantidad, por ejemplo 200.`); return d; };
     const plato = tipo.value === "plato", precio = plato ? importe(form, "precio", "El precio", false) : null;
     const datos = { nombre: valor(form, "nombre"), tipo: tipo.value, categoria: plato ? valor(form, "categoria") || null : null, descripcion: plato ? valor(form, "descripcion") || null : null, rinde_d: dec(valor(form, "rinde"), "Lo que sale"), unidad: plato ? null : valor(form, "unidad"), precio_cent: precio, en_carta: plato && form.elements.en_carta.checked, activo: true,
       lineas: [...cajaLineas.children].map((f) => { const s = f.querySelector("select"), [c, m] = f.querySelectorAll("input"); if (!s.value) throw new Error("Elige el ingrediente de cada línea o quítala."); return { [s.value[0] === "i" ? "ingrediente_id" : "elaboracion_id"]: Number(s.value.slice(1)), cantidad_d: dec(c.value, "La cantidad"), merma_bp: aPuntos(m.value, "La merma") || 0 }; }),
-      puede: [...cajaPuede.children].map((f) => ({ codigo: Number(f.querySelector("select").value), motivo: f.querySelector("input").value })) };
+      puede: [...cajaPuede.children].map((f) => ({ codigo: Number(f.querySelector("select").value), motivo: f.querySelector("input").value })), huella_vista: p ? p.huella : null };
     await api(p ? "PUT" : "POST", p ? `/api/carta/platos/${p.id}` : "/api/carta/platos", datos);
     cierraDialogo(); avisa(`${datos.nombre}: guardado.`); await pintaCarta();
   }));
@@ -252,24 +254,35 @@ function dialogoIngrediente(i, r) {
     const fila = h("div", { class: `fila-alergeno${x ? " marcado" : ""}`, "data-codigo": a.codigo }, h("div", {}, h("strong", {}, a.nombre), a.salvo ? h("span", { class: "tenue pequeno bloque" }, a.salvo) : null), sel, cuales);
     return fila;
   });
+  // Quitar un alérgeno con género del anterior todavía en la cámara haría que la carta dijera que no lo lleva.
+  const ojo = h("div", { class: "alerta", role: "alert", hidden: true }), guarda = h("button", { type: "button" }, i.revisado_en ? "Guardar alérgenos" : "He mirado la etiqueta: guardar");
+  let avisado = "";
+  const quitados = (l) => [...ya.values()].filter((a) => { const n = l.find((x) => x.codigo === a.codigo); return !n || (a.tipo === "contiene" && n.tipo !== "contiene") || a.cuales.some((c) => !n.cuales.includes(c)); }).map((a) => a.nombre.toLowerCase());
   const guardaAlergenos = intenta(async () => {
     const alergenos = filas.filter((f) => f.querySelector("select").value).map((f) => ({ codigo: Number(f.dataset.codigo), tipo: f.querySelector("select").value, cuales: [...f.querySelectorAll("input:checked")].map((c) => c.value) }));
-    await api("PUT", `/api/carta/ingredientes/${i.id}/alergenos`, { alergenos });
+    const fuera = quitados(alergenos).join(", ");
+    if (fuera && fuera !== avisado) {
+      avisado = fuera; ojo.hidden = false; guarda.textContent = "No queda nada del anterior: guardar";
+      ojo.textContent = `Quitas: ${fuera}. ¿Queda en la cocina algo del producto de antes? Si queda, déjalo marcado hasta que se acabe: la carta diría que no lo lleva y se serviría igual.`;
+      return ojo.scrollIntoView({ block: "nearest" });
+    }
+    await api("PUT", `/api/carta/ingredientes/${i.id}/alergenos`, { alergenos, huella_vista: i.huella });
     cierraDialogo(); avisa(`${i.nombre}: alérgenos revisados. La carta ya está al día.`); await pintaCarta();
   });
+  guarda.addEventListener("click", guardaAlergenos);
   const formPrecio = h("form", {}, h("div", { class: "fila" }, h("label", {}, "Proveedor", h("input", { name: "proveedor", required: true, maxlength: 80, value: i.precio ? i.precio.proveedor : "" })), h("label", {}, "Cómo viene", h("input", { name: "formato", required: true, maxlength: 60, placeholder: "Caja de 6 kg", value: i.precio ? i.precio.formato : "" }))),
     h("div", { class: "fila" }, h("label", {}, `Cuánto trae (${i.unidad})`, h("input", { name: "cantidad", required: true, inputmode: "decimal", value: i.precio ? cantidad(i.precio.cantidad_d).replace(/\./g, "") : "" })), campoImporte("precio", "Precio, sin IVA", null, { required: true })), campoDia("fecha", "Fecha del albarán", hoyISO()),
     h("div", { class: "acciones" }, h("button", { type: "submit", class: "secundario" }, "Apuntar el precio")));
   formPrecio.addEventListener("submit", intenta(async (ev) => {
     ev.preventDefault();
-    const d = aDecimas(valor(formPrecio, "cantidad"));
+    const d = leeGramos(valor(formPrecio, "cantidad"));
     if (!d || d < 1) throw new Error("Di cuánto trae, por ejemplo 6000.");
     const x = await api("POST", `/api/carta/ingredientes/${i.id}/precios`, { proveedor: valor(formPrecio, "proveedor"), formato: valor(formPrecio, "formato"), cantidad_d: d, precio_cent: importe(formPrecio, "precio", "El precio"), fecha: valor(formPrecio, "fecha") });
     cierraDialogo(); avisa(x.revisar ? `${i.nombre} viene de otro proveedor: mira su etiqueta y revisa los alérgenos.` : "Precio apuntado. Los costes ya están al día.", x.revisar); await pintaCarta();
   }));
   abreDialogo(h("div", { class: "dialogo-ancho" }, h("div", { class: "cabecera-dialogo" }, h("div", {}, h("span", { class: "tenue pequeno" }, i.revisado_en ? `Revisado por ${i.revisado_por} el ${fecha(i.revisado_en)}` : "Sin revisar"), h("h2", {}, i.nombre))),
     !i.revisado_en ? h("div", { class: "alerta" }, i.antes.length || i.precios.length > 1 ? "Cambió de proveedor: es otro producto. Mira su etiqueta antes de guardar; lo marcado es lo que llevaba el anterior." : "Mira su etiqueta o su ficha y marca lo que lleva. Si no lleva ninguno, guarda sin marcar nada.") : null,
-    h("h3", {}, "Alérgenos"), h("div", { class: "lista-alergenos" }, filas), h("div", { class: "acciones" }, h("button", { type: "button", onclick: guardaAlergenos }, i.revisado_en ? "Guardar alérgenos" : "He mirado la etiqueta: guardar")),
+    h("h3", {}, "Alérgenos"), h("div", { class: "lista-alergenos" }, filas), ojo, h("div", { class: "acciones" }, guarda),
     h("div", { class: "seccion-dialogo" }, h("h3", {}, "Compras"), i.precios.length ? h("table", {}, h("tbody", {}, i.precios.map((p) => h("tr", {}, h("td", {}, fecha(p.fecha)), h("td", {}, `${p.proveedor} · ${p.formato}`), h("td", { class: "num" }, euros(p.precio_cent)))))) : null, h("details", { class: "mas-datos", open: !i.precios.length }, h("summary", {}, "Apuntar una compra"), formPrecio)),
     h("p", { class: "tenue pequeno" }, i.en.length ? `Está en: ${i.en.join(", ")}.` : "No está en ninguna receta."),
     h("div", { class: "acciones" }, i.activo && !i.en.length ? h("button", { type: "button", class: "secundario peligro-suave", onclick: intenta(async () => { await api("PATCH", `/api/carta/ingredientes/${i.id}`, { activo: false }); cierraDialogo(); await pintaCarta(); }) }, "Retirar") : null,
@@ -293,6 +306,14 @@ function campoTemp(p) {
   const suma = (n) => () => { const v = aDecimas(input.value); let d = v === null ? base : (congela && v > 0 ? -v : v) + n; input.value = (d / 10).toFixed(1).replace(".", ",").replace("-", "−"); };
   return { input, congela, caja: h("div", { class: "campo-temp" }, h("button", { type: "button", class: "secundario", "aria-label": "Medio grado menos", onclick: suma(-5) }, "−"), h("span", {}, input, h("i", {}, "°C")), h("button", { type: "button", class: "secundario", "aria-label": "Medio grado más", onclick: suma(5) }, "+")) };
 }
+// Qué se hizo con una lectura fuera de límite. Vale para la de ahora y para la que se quedó sin decir otro día.
+function queHasHecho(id, medidas, aviso) {
+  const otra = h("input", { "aria-label": "Otra medida", placeholder: "Otra cosa", maxlength: 300 });
+  const pon = (t) => intenta(async () => { await api("POST", `/api/cocina/lecturas/${id}/medida`, { texto: typeof t === "string" ? t : otra.value }); avisa(aviso); await pintaCocina(); });
+  return h("div", { class: "que-has-hecho" }, h("strong", {}, "¿Qué has hecho?"), medidas.map((m) => h("button", { type: "button", class: "secundario", onclick: pon(m) }, m)), h("div", { class: "otra-medida" }, otra, h("button", { type: "button", class: "secundario", onclick: pon(null) }, "Guardar")));
+}
+// Si la medida se escribió otro día, se dice cuándo: en una inspección no puede parecer apuntada en el momento.
+const medidaConFecha = (x) => x.medida && x.medida_en && x.medida_en.slice(0, 10) !== x.momento.slice(0, 10) ? `${x.medida} (apuntado después, el ${fecha(x.medida_en)})` : x.medida;
 function tarjetaPunto(p, medidas) {
   const u = p.lecturas[p.lecturas.length - 1], [texto, tono] = ESTADO_PUNTO[p.estado];
   const manda = async (t, nota) => {
@@ -307,11 +328,8 @@ function tarjetaPunto(p, medidas) {
     return f;
   };
   let pie = null;
-  if (p.estado === "falta_medida") {
-    const otra = h("input", { "aria-label": "Otra medida", placeholder: "Otra cosa", maxlength: 300 });
-    const pon = (t) => intenta(async () => { await api("POST", `/api/cocina/lecturas/${p.sin_medida_id}/medida`, { texto: typeof t === "string" ? t : otra.value }); avisa("Apuntado. Repite la lectura cuando puedas."); await pintaCocina(); });
-    pie = h("div", { class: "que-has-hecho" }, h("strong", {}, "¿Qué has hecho?"), medidas.map((m) => h("button", { type: "button", class: "secundario", onclick: pon(m) }, m)), h("div", { class: "otra-medida" }, otra, h("button", { type: "button", class: "secundario", onclick: pon(null) }, "Guardar")));
-  } else if (!u) pie = formulario(false);
+  if (p.estado === "falta_medida") pie = queHasHecho(p.sin_medida_id, medidas, "Apuntado. Repite la lectura cuando puedas.");
+  else if (!u) pie = formulario(false);
   else if (p.estado === "fuera") pie = formulario(false);
   else { const hueco = h("div", {}, h("button", { type: "button", class: "enlace", onclick: () => hueco.replaceChildren(formulario(true)) }, "Repetir la lectura")); pie = hueco; }
   return h("section", { class: `tarjeta punto-cocina ${p.estado}` }, h("div", { class: "titulo-bloque" }, h("h3", {}, p.nombre), h("span", { class: `pastilla ${tono}` }, texto)),
@@ -326,6 +344,8 @@ async function pintaRonda(barra) {
   const ahora = r.rondas.filter((p) => ["falta_medida", "tarde", "fuera"].includes(p.estado)), siguientes = r.rondas.filter((p) => p.estado === "pendiente"), hechas = r.rondas.filter((p) => p.estado === "bien");
   const bloque = (t, l) => l.length ? [h("h2", { class: "titulo-ronda" }, t, h("span", { class: "cuenta" }, String(l.length))), h("div", { class: "rejilla-cocina" }, l.map((p) => tarjetaPunto(p, r.medidas)))] : null;
   pinta(cabeceraHosteleria("Cocina", `${fechaLarga(r.dia)} · ${r.rondas.filter((p) => p.lecturas.length).length} de ${r.rondas.length} lecturas hechas a las ${hora}`), barra,
+    r.sin_medida_antes.length ? [h("h2", { class: "titulo-ronda" }, "De otros días, sin decir qué se hizo", h("span", { class: "cuenta" }, String(r.sin_medida_antes.length))), h("div", { class: "rejilla-cocina" }, r.sin_medida_antes.map((x) => h("section", { class: "tarjeta punto-cocina falta_medida" }, h("div", { class: "titulo-bloque" }, h("h3", {}, x.punto), h("span", { class: "pastilla mal" }, fecha(x.momento).slice(0, 5))),
+      h("p", { class: "tenue pequeno" }, `${x.limite} · ${fecha(x.momento)}, ${nombreCorto(x.persona)}`), h("p", { class: "temp-grande" }, grados(x.valor_d)), queHasHecho(x.id, r.medidas, "Apuntado, con la fecha de hoy."))))] : null,
     bloque("Ahora", ahora), bloque(ahora.length ? "Después" : "Lo siguiente", siguientes), bloque("Hechas", hechas));
 }
 
@@ -405,7 +425,7 @@ async function pintaCarpeta(barra) {
   pinta(cabeceraHosteleria("Para la inspección", "Todo lo apuntado en un periodo, listo para enseñar o imprimir.", h("button", { type: "button", onclick: doc }, "Ver e imprimir la carpeta")), barra,
     h("div", { class: "tarjeta" }, h("div", { class: "fila" }, h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Desde"), campoFecha("desde", p.desde, { etiqueta: "Desde", alCambiar: cambia("desde") })), h("div", { class: "campo" }, h("span", { class: "etiqueta-campo" }, "Hasta"), campoFecha("hasta", p.hasta, { etiqueta: "Hasta", alCambiar: cambia("hasta") })))),
     h("div", { class: "kpis" }, kpi("Lecturas", String(s.lecturas), `${plural(s.fuera, "fuera de límite", "fuera de límite")}`), kpi("Sin medida apuntada", String(s.sin_medida), "Fuera de límite y sin decir qué se hizo", s.sin_medida ? "kpi-aviso" : ""), kpi("Mercancía recibida", String(s.recibido), `${plural(s.devuelto, "devuelta", "devueltas")}, ${s.recibido_fuera} fuera de límite`), kpi("Limpiezas", String(s.limpiezas), "Firmadas por quien las hizo"), kpi("Días sin lecturas", String(r.dias_sin_lecturas.length), r.dias_sin_lecturas.length ? "Salen en la carpeta" : "Ninguno", r.dias_sin_lecturas.length ? "kpi-aviso" : "")),
-    h("section", { class: "tarjeta" }, h("h2", {}, "Fuera de límite"), r.lecturas.some((x) => x.fuera) ? h("div", { class: "tabla-desliza" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Cuándo"), h("th", {}, "Punto"), h("th", { class: "num" }, "Lectura"), h("th", {}, "Qué se hizo"), h("th", {}, "Quién"))), h("tbody", {}, r.lecturas.filter((x) => x.fuera).map((x) => h("tr", {}, h("td", {}, fecha(x.momento)), h("td", {}, h("strong", {}, x.punto), h("span", { class: "tenue pequeno bloque" }, x.limite)), h("td", { class: "num" }, grados(x.valor_d)), h("td", {}, x.medida || h("span", { class: "pastilla mal" }, "Falta")), h("td", {}, x.persona)))))) : h("p", { class: "tenue" }, "Ninguna en este periodo.")));
+    h("section", { class: "tarjeta" }, h("h2", {}, "Fuera de límite"), r.lecturas.some((x) => x.fuera) ? h("div", { class: "tabla-desliza" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Cuándo"), h("th", {}, "Punto"), h("th", { class: "num" }, "Lectura"), h("th", {}, "Qué se hizo"), h("th", {}, "Quién"))), h("tbody", {}, r.lecturas.filter((x) => x.fuera).map((x) => h("tr", {}, h("td", {}, fecha(x.momento)), h("td", {}, h("strong", {}, x.punto), h("span", { class: "tenue pequeno bloque" }, x.limite)), h("td", { class: "num" }, grados(x.valor_d)), h("td", {}, medidaConFecha(x) || h("span", { class: "pastilla mal" }, "Falta")), h("td", {}, x.persona)))))) : h("p", { class: "tenue" }, "Ninguna en este periodo.")));
 }
 function documentoCarpeta(r) {
   const s = r.resumen, tabla = (cab, filas) => h("div", { class: "tabla-desliza" }, h("table", { class: "lineas-factura" }, h("thead", {}, h("tr", {}, cab.map((c) => h("th", {}, c)))), h("tbody", {}, filas.map((f) => h("tr", {}, f.map((c) => h("td", {}, c)))))));
@@ -413,7 +433,7 @@ function documentoCarpeta(r) {
     h("p", {}, r.firma ? `Plan firmado por ${r.firma.responsable} el ${fecha(r.firma.momento)}${r.firma.al_dia ? "." : ", y cambiado después sin volver a firmarlo."}` : "El plan del local no está firmado.", r.carta ? ` Carta con alérgenos: versión ${r.carta.numero}, del ${fecha(r.carta.momento)}.` : ""),
     h("p", {}, `${plural(s.lecturas, "lectura", "lecturas")} (${s.fuera} fuera de límite, ${s.sin_medida} sin medida apuntada), ${plural(s.limpiezas, "limpieza", "limpiezas")} y ${plural(s.procesos, "enfriado o recalentado", "enfriados y recalentados")}. ${plural(s.recibido, "producto recibido", "productos recibidos")} (${s.devuelto} devueltos, ${s.recibido_fuera} fuera de límite).`),
     r.dias_sin_lecturas.length ? h("p", { class: "alerta" }, `Días sin ninguna lectura: ${r.dias_sin_lecturas.map((d) => fecha(d).slice(0, 5)).join(", ")}.`) : null,
-    h("h3", {}, "Temperaturas"), tabla(["Fecha y hora", "Punto", "Límite", "Lectura", "Medida o nota", "Quién"], r.lecturas.map((x) => [fecha(x.momento), x.punto, x.limite, h("strong", { class: x.fuera ? "error" : null }, grados(x.valor_d)), [x.medida, x.nota].filter(Boolean).join(". ") || (x.fuera ? "Falta la medida" : ""), x.persona])),
+    h("h3", {}, "Temperaturas"), tabla(["Fecha y hora", "Punto", "Límite", "Lectura", "Medida o nota", "Quién"], r.lecturas.map((x) => [fecha(x.momento), x.punto, x.limite, h("strong", { class: x.fuera ? "error" : null }, grados(x.valor_d)), [medidaConFecha(x), x.nota].filter(Boolean).join(". ") || (x.fuera ? "Falta la medida" : ""), x.persona])),
     r.procesos.length ? [h("h3", {}, "Enfriados y recalentados"), tabla(["Empezó", "Qué", "Lecturas", "Cómo acabó", "Quién"], r.procesos.map((p) => [fecha(p.inicio), `${p.tipo === "enfriar" ? "Enfriar" : "Recalentar"}: ${p.nombre}`, p.lecturas.map((l) => `${horaDe(l.momento)}, ${grados(l.valor_d)}`).join("; "), p.resultado === "bien" ? "A tiempo" : p.resultado ? `Se tiró: ${p.nota}` : "En marcha", p.fin_por || p.persona]))] : null,
     r.recepcion.length ? [h("h3", {}, "Mercancía recibida"), tabla(["Fecha y hora", "Proveedor", "Producto", "Lote y fecha", "Temperatura", "Qué se hizo", "Quién"], r.recepcion.map((x) => [fecha(x.momento), [x.proveedor, x.albaran ? `albarán ${x.albaran}` : null].filter(Boolean).join(", "), `${x.nombre}${x.sustituto ? ` (llegó ${x.sustituto})` : ""}, ${cantidadUnidad(x.cantidad_d, x.unidad)}`, [x.lote || "Sin lote", x.fecha_limite ? `${x.fecha_tipo === "preferente" ? "cons. pref." : "cad."} ${fecha(x.fecha_limite)}` : null].filter(Boolean).join(", "), x.temp_d === null ? (x.limite ? "Sin medir" : "") : h("span", {}, h("strong", { class: x.fuera ? "error" : null }, grados(x.temp_d)), x.limite ? ` (${x.limite})` : ""), x.aceptado ? x.motivo ? `Aceptado: ${x.motivo}` : "Aceptado" : `Devuelto: ${x.motivo}`, x.persona])),
       r.recepcion_notas.map((n) => h("p", { class: "pequeno" }, `Nota a lo de ${n.proveedor} del ${fecha(n.recibido)}: ${n.texto} (${n.persona}, ${fecha(n.momento)}).`))] : null,
@@ -424,34 +444,37 @@ function documentoCarpeta(r) {
 
 // ---------- «Hoy» ----------
 const ESTADO_HOY_TURNO = { dentro: ["Dentro", "ok"], pausa: ["En pausa", "conf"], falta: ["No ha fichado", "mal"], luego: ["Después", "gris"], hecho: ["Ya salió", "gris"], no_ficho: ["No fichó", "mal"] };
-// Una fila por persona aunque el turno sea partido, con lo que más importa de sus tramos.
+// Una fila por persona aunque el turno sea partido, con lo que más importa de sus tramos. La noche de ayer, aparte.
 function genteDeHoy(turnos) {
   const orden = ["falta", "dentro", "pausa", "no_ficho", "luego", "hecho"], por = new Map();
   for (const t of turnos) {
-    const x = por.get(t.persona_id);
-    if (!x) por.set(t.persona_id, { ...t, horas: [`${t.inicio}–${t.fin}`] });
+    const clave = `${t.persona_id}|${t.ayer ? 1 : 0}`, x = por.get(clave);
+    if (!x) por.set(clave, { ...t, horas: [`${t.ayer ? "Desde ayer, " : ""}${t.inicio}–${t.fin}`] });
     else { x.horas.push(`${t.inicio}–${t.fin}`); if (orden.indexOf(t.estado) < orden.indexOf(x.estado)) x.estado = t.estado; }
   }
   return [...por.values()];
 }
 function pintaHoyHosteleria(r) {
   const c = r.hosteleria.cocina, a = r.hosteleria.carta, al = r.hosteleria.almacen, tu = r.hosteleria.turnos, sa = r.hosteleria.sala, g = a.margen_bajo !== undefined;
+  const caduca = al.caducan.filter((p) => !p.antigua), viejas = al.caducan.length - caduca.length;
   const kpi = (t, v, d, ir, clase) => h("button", { type: "button", class: `kpi ${clase || ""}`, onclick: ir }, h("span", { class: "tenue" }, t), h("strong", {}, v), h("span", { class: "detalle" }, d));
   const fila = (color, titulo, texto, boton, ir) => h("div", { class: "aviso-hoy" }, h("span", { class: `punto ${color}` }), h("div", {}, h("strong", {}, titulo), h("span", { class: "tenue" }, texto), boton ? h("button", { type: "button", class: "enlace", onclick: ir }, boton) : null));
   const atencion = [
     ...c.fuera.map((p) => { const u = p.lecturas[p.lecturas.length - 1]; return fila("rojo", `${p.nombre} a ${grados(u.valor_d)}`, `${p.limite} · ${horaDe(u.momento)}, ${nombreCorto(u.persona)}${p.estado === "falta_medida" ? " · falta decir qué se ha hecho" : " · con medida, falta repetir"}`, "Resolver", vaACocina("ronda")); }),
+    ...(c.sin_medida_antes.length ? [fila("rojo", `${plural(c.sin_medida_antes.length, "lectura", "lecturas")} fuera de límite de otros días`, `Falta decir qué se hizo: ${c.sin_medida_antes.slice(0, 3).map((x) => `${x.punto}, ${fecha(x.momento).slice(0, 5)}`).join(" · ")}`, "Decirlo", vaACocina("ronda"))] : []),
     ...c.tarde.map((p) => fila("rojo", `${p.nombre}: sin apuntar`, `Tocaba antes de las ${p.tope}`, "Apuntar", vaACocina("ronda"))),
     ...c.procesos.map((p) => fila(p.fuera_de_tiempo ? "rojo" : "ambar", `${p.nombre}: ${p.fuera_de_tiempo ? "se ha pasado el tiempo" : `quedan ${minutosTexto(p.quedan_min)}`}`, p.tipo === "enfriar" ? "Tiene que bajar a 10 °C" : "Tiene que llegar a 74 °C", "Apuntar", vaACocina("procesos"))),
     ...a.sin_revisar.map((p) => fila("ambar", `${p.nombre}: alérgenos sin revisar`, `Falta mirar: ${p.faltan.join(", ").toLowerCase()}. En sala sale «Preguntar en cocina»`, g ? "Revisar" : null, () => { estado.filtroIng = { ver: "falta", q: "" }; vaACarta("ingredientes")(); })),
-    ...(g ? tu.turnos.filter((t) => t.estado === "falta").map((t) => fila("rojo", `${nombreCorto(t.persona)} no ha fichado`, `Entraba a las ${t.inicio} en ${t.puesto.toLowerCase()}`, "Ver la semana", vaATurnos("semana"))) : []),
+    ...(g ? tu.turnos.filter((t) => t.estado === "falta").map((t) => fila("rojo", `${nombreCorto(t.persona)} no ha fichado`, `Entraba ${t.ayer ? "ayer " : ""}a las ${t.inicio} en ${t.puesto.toLowerCase()}`, "Ver la semana", vaATurnos("semana"))) : []),
     ...sa.testigos.map((x) => fila("rojo", `${x.nombre}: ${x.personas} personas por encargo`, x.sin_menu ? "Toca guardar comida testigo y falta decir qué menú toman" : x.faltan ? `Falta la comida testigo de ${plural(x.faltan, "plato", "platos")}` : "Falta la comida testigo", "Ir a la reserva", vaASala("reservas"))),
-    ...(sa.con_alergias.length ? [fila("azul", `${plural(sa.con_alergias.length, "mesa avisa", "mesas avisan")} de alergias`, sa.con_alergias.map((x) => `${x.hora}, ${nombreCorto(x.nombre)}: ${x.alergias.join(" y ").toLowerCase()}`).join(" · "), "Ver las reservas", vaASala("reservas"))] : []),
+    ...(sa.con_alergias.length ? [fila("azul", `${plural(sa.con_alergias.length, "mesa avisa", "mesas avisan")} de alergias`, sa.con_alergias.map((x) => `${x.hora}, ${x.nombre}: ${x.alergias.join(" y ").toLowerCase()}`).join(" · "), "Ver las reservas", vaASala("reservas"))] : []),
     ...(sa.por_avisar ? [fila("ambar", `${plural(sa.por_avisar, "reserva", "reservas")} de mañana sin confirmar`, "Se les escribe con un toque", "Escribirles", () => { estado.diaSala = sumarDias(r.dia, 1); vaASala("reservas")(); })] : []),
     ...(tu.mias ? [fila("ambar", `${plural(tu.mias, "corrección", "correcciones")} en tu registro de jornada`, "Di si estás de acuerdo", "Verlo", vaATurnos("mias"))] : []),
     ...(tu.peticiones ? [fila("ambar", `${plural(tu.peticiones, "persona pide", "personas piden")} corregir su registro`, "Falta contestar", "Verlo", vaATurnos("horas"))] : []),
     ...(tu.sin_cerrar && tu.sin_cerrar.length ? [fila("ambar", `${plural(tu.sin_cerrar.length, "jornada", "jornadas")} sin cerrar esta semana`, tu.sin_cerrar.slice(0, 3).map((x) => `${nombreCorto(x.persona)}, ${fecha(x.fecha).slice(0, 5)}: ${x.falta.toLowerCase()}`).join(" · "), "Corregir", vaATurnos("horas"))] : []),
     ...(tu.sin_publicar ? [fila("ambar", "La semana que viene está sin publicar", "El equipo todavía no sabe cuándo trabaja", "Ir al cuadrante", () => { estado.semanaTurnos = tu.sin_publicar; vaATurnos("semana")(); })] : []),
-    ...(al.caducan.length ? [fila(al.caducan.some((p) => p.dias < 0) ? "rojo" : "ambar", al.caducan.length === 1 ? `${al.caducan[0].nombre}: ${cuandoCaduca(al.caducan[0]).toLowerCase()}` : `${al.caducan.length} partidas con la fecha encima`, al.caducan.slice(0, 4).map((p) => `${p.nombre}, ${fecha(p.fecha_limite).slice(0, 5)}`).join(" · ") + (al.caducan.length > 4 ? ` y ${al.caducan.length - 4} más` : ""), "Mirar si queda", vaAAlmacen("hay"))] : []),
+    ...(caduca.length ? [fila(caduca.some((p) => p.dias < 0) ? "rojo" : "ambar", caduca.length === 1 ? `${caduca[0].nombre}: ${cuandoCaduca(caduca[0]).toLowerCase()}` : `${caduca.length} partidas con la fecha encima`, caduca.slice(0, 4).map((p) => `${p.nombre}, ${fecha(p.fecha_limite).slice(0, 5)}`).join(" · ") + (caduca.length > 4 ? ` y ${caduca.length - 4} más` : ""), "Mirar si queda", vaAAlmacen("hay"))] : []),
+    ...(viejas ? [fila("ambar", `${plural(viejas, "partida caducada", "partidas caducadas")} hace más de una semana`, "Nadie ha dicho si queda algo", "Mirar si queda", vaAAlmacen("hay"))] : []),
     ...(al.bajo && al.bajo.length ? [fila("ambar", `${plural(al.bajo.length, "ingrediente", "ingredientes")} bajo mínimos`, al.bajo.slice(0, 4).map((i) => i.nombre).join(", ") + (al.bajo.length > 4 ? ` y ${al.bajo.length - 4} más` : ""), "Ver qué pedir", vaAAlmacen("pedidos"))] : []),
     ...(al.sin_ventas ? [fila("ambar", `${plural(al.sin_ventas, "día", "días")} sin traer las ventas del TPV`, "Sin ellas, el almacén dice que hay más de lo que hay", "Traerlas", vaAAlmacen("ventas"))] : []),
     ...(al.preparados ? [fila("ambar", `${plural(al.preparados, "pedido", "pedidos")} sin mandar`, "Está escrito, pero nadie ha dicho que lo haya mandado", "Abrirlo", vaAAlmacen("pedidos"))] : []),

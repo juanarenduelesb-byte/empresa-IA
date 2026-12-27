@@ -90,7 +90,7 @@ async function pintaStock(barra) {
     const g = esGestion();
     cuerpo.replaceChildren(h("div", { class: "tarjeta" }, h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-coches" },
       h("thead", {}, h("tr", {}, h("th", {}, "Coche"), h("th", {}, "Estado"), h("th", { class: "num" }, "Días"), h("th", { class: "num" }, "Precio"), g ? h("th", { class: "num" }, "Coste") : null, g ? h("th", { class: "num" }, "Deja") : null, h("th", {}, "Avisos"))),
-      h("tbody", {}, r.coches.map((c) => h("tr", { tabindex: 0, onclick: () => abreCoche(c.id), onkeydown: (ev) => { if (ev.key === "Enter") abreCoche(c.id); } },
+      h("tbody", {}, r.coches.map((c) => h("tr", { tabindex: 0, onclick: () => abreCoche(c.id), onkeydown: (ev) => { if (ev.key === "Enter" && ev.target === ev.currentTarget) abreCoche(c.id); } },
         h("td", {}, h("strong", {}, `${c.marca} ${c.modelo}`), h("span", { class: "tenue pequeno bloque" }, [c.matricula || c.bastidor, c.matriculado ? c.matriculado.slice(0, 4) : null, kms(c.km), c.combustible_texto].filter(Boolean).join(" · "))),
         h("td", {}, pastillaCoche(c)),
         h("td", { class: "num" }, c.dias_en_stock === null ? "" : String(c.dias_en_stock)),
@@ -302,7 +302,7 @@ function dialogoCambiarCoche(t, c, recarga) {
     h("label", {}, "Notas de la casa", h("textarea", { name: "notas", rows: 2, maxlength: 1000 }, c.notas || "")),
     h("label", { class: "casilla" }, h("input", { type: "checkbox", name: "uso_propio", checked: !!c.uso_propio }), "Lo ha usado la casa (cortesía o empresa): deja de caber el REBU"),
   ], "Guardar", async (f) => {
-    await api("PATCH", `/api/coches/${c.id}`, { ...leeCoche(f), defectos: valor(f, "defectos") || null, notas: valor(f, "notas") || null, uso_propio: f.elements.uso_propio.checked });
+    await api("PATCH", `/api/coches/${c.id}`, { ...leeCoche(f), defectos: valor(f, "defectos") || null, notas: valor(f, "notas") || null, uso_propio: f.elements.uso_propio.checked, huella_vista: c.huella });
     cierraDialogo(); await recarga();
   });
 }
@@ -334,7 +334,7 @@ async function pintaMesa(barra) {
   pinta(cabecera, barra, calculadora(r), bloqueEncajan(encajan, r), h("div", { class: "filtros-obras" }, chips),
     r.lotes.length ? h("div", { class: "tarjeta" }, h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-coches" },
       h("thead", {}, h("tr", {}, h("th", {}, "Lote"), h("th", {}, "Cierra"), h("th", { class: "num" }, "Salida"), h("th", { class: "num" }, "Lo venderías a"), h("th", { class: "num" }, "Puja máxima"), h("th", {}, "Estado"))),
-      h("tbody", {}, r.lotes.map((l) => h("tr", { tabindex: 0, onclick: () => abreLote(l.id), onkeydown: (ev) => { if (ev.key === "Enter") abreLote(l.id); } },
+      h("tbody", {}, r.lotes.map((l) => h("tr", { tabindex: 0, onclick: () => abreLote(l.id), onkeydown: (ev) => { if (ev.key === "Enter" && ev.target === ev.currentTarget) abreLote(l.id); } },
         h("td", {}, h("strong", {}, `${l.marca} ${l.modelo}`), h("span", { class: "tenue pequeno bloque" }, [l.origen, l.numero ? `lote ${l.numero}` : null, l.matriculado ? l.matriculado.slice(0, 4) : null, kms(l.km)].filter(Boolean).join(" · "))),
         h("td", { class: "pequeno" }, cierraLote(l)),
         h("td", { class: "num" }, l.salida_cent ? euros(l.salida_cent) : ""),
@@ -534,7 +534,7 @@ function dialogoCobroCoche(c, recarga) {
   const v = c.comercial.venta;
   const [forma, nores] = camposForma(c, () => v.precio_cent);
   ventana("Cobrar", `${c.descripcion} · faltan ${euros(v.falta_cent)}`, [h("div", { class: "fila" }, campoImporte("importe", "Importe", v.falta_cent, { required: true }), forma), nores, h("label", {}, "Nota o justificante", h("input", { name: "nota", maxlength: 200 }))], "Cobrar", async (f) => {
-    await api("POST", `/api/coches/${c.id}/cobros`, { forma: valor(f, "forma"), importe_cent: importe(f, "importe", "Importe"), nota: valor(f, "nota") || null, no_residente: f.elements.no_residente.checked });
+    await api("POST", `/api/coches/${c.id}/cobros`, { forma: valor(f, "forma"), importe_cent: importe(f, "importe", "Importe"), nota: valor(f, "nota") || null, no_residente: f.elements.no_residente.checked, ya_vista: v.pagado_cent });
     cierraDialogo(); avisa("Cobro apuntado."); await recarga();
   });
 }
@@ -650,11 +650,11 @@ async function pintaVentasCoches(barra) {
   const t = r.totales, kpi = (n, v, x) => h("div", { class: "kpi estatico" }, h("span", { class: "tenue" }, n), h("strong", {}, v), h("span", { class: "detalle" }, x));
   pinta(h("div", { class: "cabecera-vista" }, h("div", {}, h("h1", {}, "Ventas"), h("p", { class: "tenue" }, "Lo vendido, lo que ha dejado de verdad y el libro del REBU para la gestoría.")),
     h("button", { type: "button", class: "secundario", onclick: intenta(() => descargaApi(`/api/libro-rebu.csv?desde=${d}&hasta=${a}`, `libro-rebu-${d}-${a}.csv`, "Libro del REBU descargado.")) }, "Descargar el libro del REBU")),
-  barra, h("div", { class: "chips" }, [["mes", "Este mes"], ["mes_pasado", "Mes pasado"], ["trimestre", "Este trimestre"], ["anio", "Este año"]].map(([k, x]) => h("button", { type: "button", class: `chip${rg.clave === k ? " activa" : ""}`, "aria-pressed": String(rg.clave === k), onclick: intenta(async () => { estado.rangoVentasCoches = { clave: k, rango: rangoFacturas(k) }; await pintaCoches(); }) }, x))),
+  barra, h("div", { class: "chips" }, PERIODOS.map(([k, x]) => h("button", { type: "button", class: `chip${rg.clave === k ? " activa" : ""}`, "aria-pressed": String(rg.clave === k), onclick: intenta(async () => { estado.rangoVentasCoches = { clave: k, rango: rangoFacturas(k) }; await pintaCoches(); }) }, x))),
   r.ventas.length ? h("div", { class: "kpis kpis-ventas" }, kpi("Coches vendidos", String(t.numero), `${euros(t.precio_cent)} facturados`), kpi("Han dejado", euros(t.margen_cent), `${euros(t.margen_medio_cent)} por coche`), kpi("Días hasta venderlos", String(t.dias_medios), "De media, desde la compra"), kpi("Por cobrar", euros(t.falta_cent), t.falta_cent ? "De coches ya facturados" : "Todo cobrado")) : null,
   h("section", { class: "tarjeta" }, r.ventas.length ? h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-coches" },
     h("thead", {}, h("tr", {}, h("th", {}, "Coche"), h("th", {}, "Vendido"), h("th", { class: "num" }, "Precio"), h("th", { class: "num" }, "Coste"), h("th", { class: "num" }, "IVA"), h("th", { class: "num" }, "Ha dejado"), h("th", {}, ""))),
-    h("tbody", {}, r.ventas.map((v) => h("tr", { tabindex: 0, onclick: () => abreCoche(v.coche_id), onkeydown: (ev) => { if (ev.key === "Enter") abreCoche(v.coche_id); } },
+    h("tbody", {}, r.ventas.map((v) => h("tr", { tabindex: 0, onclick: () => abreCoche(v.coche_id), onkeydown: (ev) => { if (ev.key === "Enter" && ev.target === ev.currentTarget) abreCoche(v.coche_id); } },
       h("td", {}, h("strong", {}, `${v.marca} ${v.modelo}`), h("span", { class: "tenue pequeno bloque" }, `${v.matricula || v.referencia} · ${v.cliente}`)),
       h("td", {}, fecha(v.fecha), h("span", { class: "tenue pequeno bloque" }, `${plural(v.dias, "día", "días")} · ${v.factura}`)),
       h("td", { class: "num importe" }, euros(v.precio_cent)), h("td", { class: "num" }, euros(v.coste_cent)), h("td", { class: "num" }, euros(v.iva_cent), h("span", { class: "tenue pequeno bloque" }, v.regimen === "rebu" ? "REBU" : "General")),
@@ -739,7 +739,7 @@ function bloqueAprendido(r) {
     r.consejos.map((c) => h("p", { class: "alerta" }, c)),
     r.numero < r.minimo ? h("p", { class: "tenue" }, `${plural(r.numero, "coche de la mesa ya vendido", "coches de la mesa ya vendidos")}. Con ${r.minimo} o más, el programa te dice si tus reglas se quedan cortas: con menos sería adivinar.`) : null,
     h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-coches" }, h("thead", {}, h("tr", {}, h("th", {}, "Coche"), h("th", { class: "num" }, "Esperabas venderlo a"), h("th", { class: "num" }, "Se vendió a"), h("th", { class: "num" }, "Gastos de más"), h("th", { class: "num" }, "Días de más"), h("th", { class: "num" }, "Iba a dejar"), h("th", { class: "num" }, "Ha dejado"))),
-      h("tbody", {}, r.coches.map((x) => h("tr", { tabindex: 0, onclick: () => abreCoche(x.coche_id), onkeydown: (ev) => { if (ev.key === "Enter") abreCoche(x.coche_id); } }, h("td", {}, h("strong", {}, x.coche), h("span", { class: "tenue pequeno bloque" }, `${x.referencia} · ${fecha(x.fecha)}`)),
+      h("tbody", {}, r.coches.map((x) => h("tr", { tabindex: 0, onclick: () => abreCoche(x.coche_id), onkeydown: (ev) => { if (ev.key === "Enter" && ev.target === ev.currentTarget) abreCoche(x.coche_id); } }, h("td", {}, h("strong", {}, x.coche), h("span", { class: "tenue pequeno bloque" }, `${x.referencia} · ${fecha(x.fecha)}`)),
         h("td", { class: "num" }, euros(x.venta_prevista_cent)), h("td", { class: "num" }, euros(x.venta_cent), h("span", { class: "tenue pequeno bloque" }, `${x.venta_pct > 0 ? "+" : ""}${String(x.venta_pct).replace(".", ",")} %`)), h("td", { class: "num" }, mas(x.gastos_de_mas_cent, euros(x.gastos_de_mas_cent))), h("td", { class: "num" }, mas(x.dias_de_mas, String(x.dias_de_mas))),
         h("td", { class: "num" }, euros(x.margen_previsto_cent)), h("td", { class: "num importe" }, h("span", { class: x.margen_cent < 0 ? "error" : null }, euros(x.margen_cent))))))),
     ), h("p", { class: "tenue pequeno" }, "Son cuentas con tus ventas, no una predicción. Lo previsto va sin los días en casa, que no son una factura."));

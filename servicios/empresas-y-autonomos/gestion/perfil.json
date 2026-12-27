@@ -66,7 +66,8 @@
     "agenda",
     "clientes",
     "presupuestos",
-    "gestion"
+    "gestion",
+    "facturas"
   ],
   "consentimientos": []
 }

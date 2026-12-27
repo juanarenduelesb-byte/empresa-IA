@@ -24,6 +24,8 @@ from .errores import Conflicto, DatoNoValido, NoEncontrado
 
 HORA_VENTAS = "16:00:00"
 MAX_DIAS = 400
+MAX_CABECERA = 20  # líneas del principio en las que se buscan los títulos
+MAX_UNIDADES_D = 10_000_000  # lo que admite la base de datos: un millón de raciones de un plato en un día
 CAMPOS = [
     {"clave": "plato", "etiqueta": "Plato", "obligatorio": True,
      "titulos": ("plato", "articulo", "producto", "nombre", "descripcion", "concepto", "item")},
@@ -34,12 +36,11 @@ CAMPOS = [
     {"clave": "importe", "etiqueta": "Importe, con IVA", "obligatorio": False,
      "titulos": ("importe", "total", "venta", "ventas", "importe total", "total con iva", "pvp total")},
 ]
-_TOTALES = re.compile(r"(sub)?total(es)?( general| del dia| ventas)?")
+_TOTALES = re.compile(r"(suma )?(sub)?total(es)?( general| del dia| ventas"
+                      r"| (de )?(la )?(familia|grupo|seccion|categoria).*)?")
 
 
-def analizar(contenido_base64: str, nombre: str, hoja: str | None = None) -> dict:
-    a = importar.leer(contenido_base64, nombre, hoja)
-    titulos = a["filas"][0]
+def _columnas(titulos: list[str]) -> dict[str, int]:
     normal = [importar.normaliza(t) for t in titulos]
     columnas: dict[str, int] = {}
     for c in CAMPOS:
@@ -47,13 +48,46 @@ def analizar(contenido_base64: str, nombre: str, hoja: str | None = None) -> dic
             if t in normal and normal.index(t) not in columnas.values():
                 columnas[c["clave"]] = normal.index(t)
                 break
-    return {"hojas": a["hojas"], "hoja": a["hoja"], "titulos": titulos, "muestra": a["filas"][1:5],
-            "filas": len(a["filas"]) - 1, "columnas": columnas,
+    return columnas
+
+
+def _cabecera(filas: list[list[str]]) -> int:
+    """Fila de los títulos. Muchos cierres llevan encima el nombre del local y la fecha: esas líneas no son ventas."""
+    for i, f in enumerate(filas[:MAX_CABECERA]):
+        if {"plato", "unidades"} <= _columnas(f).keys():
+            return i
+    return 0
+
+
+def analizar(contenido_base64: str, nombre: str, hoja: str | None = None) -> dict:
+    a = importar.leer(contenido_base64, nombre, hoja)
+    filas = a["filas"][_cabecera(a["filas"]):]
+    return {"hojas": a["hojas"], "hoja": a["hoja"], "titulos": filas[0], "muestra": filas[1:5],
+            "filas": len(filas) - 1, "columnas": _columnas(filas[0]),
             "campos": [{k: c[k] for k in ("clave", "etiqueta", "obligatorio")} for c in CAMPOS]}
 
 
+def _punto_decimal(unidades: list[str], importes: list[str]) -> tuple[bool, bool]:
+    """Si el punto de esas columnas son decimales y no millares. Hay TPV que sacan siempre tres decimales («2.000»,
+    «1.500», «0.500»): leído como millares, una ración y media descontaba del almacén mil quinientas."""
+    def limpia(textos):
+        return [x for x in (re.sub(r"[^\d.,-]", "", t) for t in textos) if x]
+
+    u, e = limpia(unidades), limpia(importes)
+    # Mil raciones justas de un plato en un día no las vende nadie: «12.000» son doce, y las demás van igual.
+    en_unidades = (importar.punto_decimal(u) or any(re.fullmatch(r"-?\d+\.000", t) for t in u)
+                   or (bool(u) and all(re.fullmatch(r"-?\d+\.\d{3}", t) for t in u)))
+    return en_unidades, importar.punto_decimal(e) or (en_unidades and not any("," in t for t in e))
+
+
+def _signo_delante(texto: str) -> str:
+    """Algunos TPV escriben la devolución con el signo detrás: «11,00-»."""
+    t = texto.strip()
+    return f"-{t[:-1].strip()}" if re.fullmatch(r"\d[\d.,]*\s*(€\s*)?[-−]", t) else t
+
+
 def _unidades(texto: str) -> int:
-    t = texto.replace(" ", "")
+    t = re.sub(r"(?i)(uds?|unidades|raciones)\.?$", "", _signo_delante(texto).replace(" ", ""))
     if re.fullmatch(r"-?\d{1,3}(\.\d{3})+(,\d+)?", t) and not re.fullmatch(r"-?\d+\.0+", t):
         t = t.replace(".", "")  # 1.234 son mil doscientas treinta y cuatro raciones
     try:
@@ -63,7 +97,7 @@ def _unidades(texto: str) -> int:
 
 
 def _importe(texto: str) -> int | None:
-    t = (texto or "").strip()
+    t = _signo_delante(texto or "")
     if not t:
         return None
     return -(importar.centimos(t[1:], "Importe") or 0) if t[:1] in "-−" else importar.centimos(t, "Importe", 10**9)
@@ -75,46 +109,58 @@ def _lee(conn: sqlite3.Connection, ahora: str, datos: dict) -> dict:
     if "plato" not in col or "unidades" not in col:
         raise DatoNoValido("Di qué columna es el plato y cuál las unidades.")
     filas = importar.leer(datos["contenido_base64"], datos["nombre"], datos.get("hoja"))["filas"]
+    primera = 0
     if datos.get("con_titulos", True):
-        filas = filas[1:]
+        primera = _cabecera(filas) + 1
+        filas = filas[primera:]
     dia_unico = None
     if "fecha" not in col:
         if not datos.get("dia"):
             raise DatoNoValido("El archivo no trae el día: di de qué día es el cierre.")
         dia_unico = importar.fecha(datos["dia"], "Día")
     sumas: dict[tuple[str, str], list] = {}
-    errores, totales, con_importe = [], 0, "importe" in col
-    for n, f in enumerate(filas, 2 if datos.get("con_titulos", True) else 1):
-        c = {k: f[i].strip() if i < len(f) else "" for k, i in col.items()}
+    errores, totales, sin_datos, con_importe = [], 0, [], "importe" in col
+    celdas = [{k: f[i].strip() if i < len(f) else "" for k, i in col.items()} for f in filas]
+    con_punto = _punto_decimal([c["unidades"] for c in celdas], [c.get("importe", "") for c in celdas])
+    for n, c in enumerate(celdas, primera + 1):
         clave = importar.normaliza(c["plato"])
         if _TOTALES.fullmatch(clave) or (not clave and c["unidades"]):
             totales += 1  # la fila del total: sumarla sería contar todo dos veces
             continue
         if not clave:
             continue
+        if not c["unidades"] and not c.get("importe"):
+            sin_datos.append(c["plato"])  # el título de una familia («ENTRANTES»): se dice, por si no lo es
+            continue
         try:
-            u = _unidades(c["unidades"])
+            u = _unidades(importar.con_coma(c["unidades"]) if con_punto[0] else c["unidades"])
             dia = dia_unico or importar.fecha(c["fecha"], "Día")
             if dia is None:
                 raise DatoNoValido("falta el día")
             if dia > ahora[:10]:
                 raise DatoNoValido("ese día todavía no ha llegado")
-            euros = _importe(c.get("importe", "")) if con_importe else None
+            if abs(u) > MAX_UNIDADES_D:
+                raise DatoNoValido("son demasiadas unidades: mira si esa columna es la de las unidades")
+            importe = c.get("importe", "")
+            euros = _importe(importar.con_coma(importe) if con_punto[1] else importe) if con_importe else None
         except DatoNoValido as e:
             errores.append({"fila": n, "texto": f"{c['plato']}: {e}"})
             continue
-        s = sumas.setdefault((dia, clave), [c["plato"], 0, None])
+        s = sumas.setdefault((dia, clave), [c["plato"], 0, 0 if con_importe else None])
         s[1] += u
-        if euros is not None:
-            s[2] = (s[2] or 0) + euros
+        # Si una fila no dice lo cobrado, la suma quedaría corta y el coste parecería más alto: mejor sin importe.
+        s[2] = None if s[2] is None or (euros is None and u) else s[2] + (euros or 0)
     for (dia, _clave), s in sumas.items():
         if s[1] < 0:
             errores.append({"fila": None, "texto": f"{s[0]}, el {date.fromisoformat(dia):%d/%m/%Y}: hay más"
                                                    " devoluciones que ventas"})
+        elif s[1] > MAX_UNIDADES_D:
+            errores.append({"fila": None, "texto": f"{s[0]}, el {date.fromisoformat(dia):%d/%m/%Y}: son demasiadas"
+                                                   " unidades"})
     dias = sorted({d for d, _ in sumas})
     if len(dias) > MAX_DIAS:
         raise DatoNoValido("El archivo trae más de un año: pártelo.")
-    return {"sumas": sumas, "errores": errores, "dias": dias, "totales": totales}
+    return {"sumas": sumas, "errores": errores, "dias": dias, "totales": totales, "sin_datos": sin_datos}
 
 
 def _nombres(conn: sqlite3.Connection, claves: dict[str, str]) -> tuple[dict[str, int | None], dict[str, int | None]]:
@@ -153,10 +199,11 @@ def vista(conn: sqlite3.Connection, ahora: str, datos: dict) -> dict:
     importes = [s[2] for s in r["sumas"].values() if s[2] is not None]
     return {"dias": r["dias"], "dias_ya": _dias_ya(conn, r["dias"]), "errores": r["errores"][:50],
             "n_errores": len(r["errores"]), "totales": r["totales"],
+            "sin_datos": list(dict.fromkeys(x[:60] for x in r["sin_datos"]))[:12], "n_sin_datos": len(r["sin_datos"]),
             "importe_cent": sum(importes) if importes else None, "raciones_d": sum(unidades.values()),
             "nombres": [{"clave": c, "nombre": n, "unidades_d": unidades[c], "sabido": c in sabidos,
                          "plato_id": sabidos.get(c, parecidos.get(c)),
-                         "sin_receta": c in sabidos and sabidos[c] is not None and not libro.lineas.get(sabidos[c])}
+                         "sin_receta": c in sabidos and sabidos[c] is not None and libro.a_medias(sabidos[c])}
                         for c, n in sorted(claves.items(), key=lambda x: (x[0] in sabidos, -unidades[x[0]]))],
             "platos": [{"id": p["id"], "nombre": p["nombre"]} for p in sorted(
                 libro.platos.values(), key=lambda p: p["nombre"].casefold()) if p["tipo"] == "plato"]}
@@ -203,7 +250,7 @@ def traer(conn: sqlite3.Connection, persona_id: int, ahora: str, datos: dict, no
             if p is None:
                 continue
             suyo = libro.gasto(p, u)
-            if not suyo and u:
+            if u and libro.a_medias(p):
                 sin_receta.add(libro.platos[p]["nombre"])
             for k, x in suyo.items():
                 gasto[dia, k] = gasto.get((dia, k), Fraction(0)) + x
@@ -262,6 +309,8 @@ def periodos(conn: sqlite3.Connection, maximo: int = 8) -> list[dict]:
     con_ventas = {f[0] for f in conn.execute(
         "SELECT DISTINCT v.fecha FROM venta_dia v LEFT JOIN venta_archivo_deshecho d ON d.archivo_id = v.archivo_id"
         " WHERE d.archivo_id IS NULL")}
+    anuladas = {f[0] for f in conn.execute("SELECT merma_id FROM merma_anulada")}
+    libro = carta.Libro(conn)
     salida = []
     for rid in sorted(por_recuento, reverse=True)[:maximo]:
         lineas, sumas, sin_precio = [], {"salio": Fraction(0), "receta": Fraction(0), "tirado": Fraction(0)}, []
@@ -269,7 +318,8 @@ def periodos(conn: sqlite3.Connection, maximo: int = 8) -> list[dict]:
         hasta = max(m["momento"] for _i, _a, m, _s in por_recuento[rid])
         for ing, a, m, suyos in por_recuento[rid]:
             entro = sum(x["cantidad_d"] for x in suyos if x["tipo"] == "recepcion" and a["id"] < x["id"] < m["id"])
-            tirado = -sum(x["cantidad_d"] for x in suyos if x["tipo"] == "merma" and a["id"] < x["id"] < m["id"])
+            tirado = -sum(x["cantidad_d"] for x in suyos if x["tipo"] == "merma" and a["id"] < x["id"] < m["id"]
+                          and x["merma_id"] not in anuladas)
             receta = -sum(x["cantidad_d"] for x in suyos if x["tipo"] == "venta" and a["momento"] < x["momento"]
                           <= m["momento"])
             salio = a["contado_d"] + entro - m["contado_d"]
@@ -294,16 +344,32 @@ def periodos(conn: sqlite3.Connection, maximo: int = 8) -> list[dict]:
             " venta_archivo_deshecho d ON d.archivo_id = v.archivo_id WHERE d.archivo_id IS NULL AND"
             " v.plato_id IS NOT NULL AND v.fecha IN"
             " (SELECT value FROM json_each(?))", (json.dumps(dias),)).fetchone()
+        # Lo que se ha vendido tiene que estar contado al principio y al final, y con precio. Si solo se cuenta la
+        # carne, o cada cosa desde un día distinto, dividir entre todas las ventas daría una cocina baratísima.
+        comparados = {ing for ing, a, _m, _s in por_recuento[rid] if a["momento"] == desde}
+        gastado: dict[int, int] = {}
+        for ing, suyos in ms.items():
+            for x in suyos:
+                if x["tipo"] == "venta" and desde < x["momento"] <= hasta:
+                    gastado[ing] = gastado.get(ing, 0) - x["cantidad_d"]
+        sin_comparar = sorted(nombres[i][0] for i in {k for k, v in gastado.items() if v} - comparados)
+        sin_receta = sorted({libro.platos[f[0]]["nombre"] for f in conn.execute(
+            "SELECT DISTINCT v.plato_id FROM venta_dia v LEFT JOIN venta_archivo_deshecho d ON d.archivo_id ="
+            " v.archivo_id WHERE d.archivo_id IS NULL AND v.plato_id IS NOT NULL AND v.unidades_d > 0 AND v.fecha IN"
+            " (SELECT value FROM json_each(?))", (json.dumps(dias),)) if libro.a_medias(f[0])})
+        distintos = any(a["momento"] != desde for _i, a, _m, _s in por_recuento[rid])
+        entero = not faltan and not sin_comparar and not sin_precio and not distintos
         completo = importe[0] and not importe[1] and iva is not None
         ventas = Fraction(importe[0] * 10000, 10000 + iva) if completo else None
         r = {"recuento_id": rid, "desde": desde, "hasta": hasta, "dias": len(dias), "dias_sin_ventas": faltan,
-             "sin_precio": sin_precio, "hay_ventas": len(faltan) < len(dias),
+             "sin_precio": sin_precio, "sin_comparar": sin_comparar, "sin_receta": sin_receta,
+             "distintos": distintos, "hay_ventas": len(faltan) < len(dias),
              **{f"{k}_cent": round(v) for k, v in sumas.items()},
              "resto_cent": round(sumas["salio"] - sumas["receta"] - sumas["tirado"]),
              "ventas_cent": round(ventas) if ventas else None,
-             # Con un día sin traer, el porcentaje saldría peor de lo que es: mejor ninguno.
-             "real_bp": round(sumas["salio"] / ventas * 10000) if ventas and not faltan else None,
-             "receta_bp": round(sumas["receta"] / ventas * 10000) if ventas and not faltan else None,
+             # Con un día sin traer o algo sin contar, el porcentaje no sería el de verdad: mejor ninguno.
+             "real_bp": round(sumas["salio"] / ventas * 10000) if ventas and entero else None,
+             "receta_bp": round(sumas["receta"] / ventas * 10000) if ventas and entero and not sin_receta else None,
              "lineas": sorted(lineas, key=lambda x: -abs(x["resto_cent"]))}
         salida.append(r)
     return salida

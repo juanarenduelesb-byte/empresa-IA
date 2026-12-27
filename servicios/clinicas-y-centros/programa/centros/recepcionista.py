@@ -603,7 +603,10 @@ class _Charla:
 
     def en_inicio(self, t: str, texto: str, valor: str | None) -> bool:
         que = valor or lengua.intencion(t, self.taller)
-        if not valor and que in SE_PUEDE_NO_SABER and lengua.sin_dato(t):
+        if not valor and (
+            (que in SE_PUEDE_NO_SABER and lengua.sin_dato(t))
+            or (que in (*SE_PUEDE_NO_SABER, "coche") and lengua.a_domicilio(t))
+        ):
             return self.no_lo_se(texto)
         casa = lengua.servicios(t, self.servicios())
         # «Quiero cambiar el aceite» es pedir un trabajo, no cambiar una cita.
@@ -615,6 +618,8 @@ class _Charla:
         # «ok», «sí», un emoji: no hay nada que entender. Pero «no como nada desde ayer» no es un «no».
         if que is None and (not t or (len(t.split()) <= 4 and lengua.si_o_no(t) is not None)):
             que = "hola"
+        if que is None and self.taller and lengua.MATRICULA.search(t):  # escribe solo la matrícula
+            que = "coche"
         if que is None:
             return False
         self.atiende(que, t, texto)

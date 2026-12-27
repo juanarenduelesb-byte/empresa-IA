@@ -33,6 +33,9 @@ Para nosotros, no para el cliente: él tiene la suya dentro del programa, en **G
 
 Hacen falta **la carpeta de las copias** y **la clave impresa** (13 grupos de 4). En la primera pantalla de Esclusa, «Recuperar una copia». Se entra con los PIN de siempre. Después: imprimir la clave nueva, mirar que la carpeta de las copias exista en este ordenador e instalar otra vez la autoridad en cada tablet.
 
+- **Lo hecho después de la copia no vuelve, y las facturas tampoco:** el programa seguiría numerando desde la última que conoce y **repetiría números ya usados**. Antes de facturar, juntar las facturas de después de la copia (en papel o en el correo de los clientes) y hablarlo con la gestoría del negocio. El programa lo avisa, pero no lo arregla.
+- **«El ordenador no deja a Esclusa mirar en esa carpeta» (Mac):** Ajustes del Sistema › Privacidad y seguridad › Archivos y carpetas, o copiar la carpeta a otro sitio y elegir esa. Sin comprobar en un Mac.
+- **La carpeta es solo de lectura (un pendrive protegido):** copiarla entera a este ordenador y elegir la copiada.
 - **Se perdió el papel, pero el ordenador viejo enciende:** la clave está en Gestión › Copias de seguridad, «Ver e imprimir la clave».
 - **Se perdieron el papel y el ordenador:** las copias no se pueden abrir. Nosotros tampoco podemos: no tenemos ninguna clave guardada.
 - **Nadie cambió la carpeta de las copias:** estaban en el propio ordenador (`centro-copias`). Sin su disco, no hay copia. Por eso la guía pide otra carpeta el primer día.

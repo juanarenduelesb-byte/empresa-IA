@@ -2123,9 +2123,18 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
         _sin_centro_y_aqui(request, conn)
         if not datos.carpeta:
             return {"sugerencias": copias.sugerencias(), "copias": []}
-        carpeta = Path(datos.carpeta.strip().strip('"')).expanduser()
-        dentro = carpeta / "centro-copias"  # quien señala la carpeta de arriba también la encuentra
-        hay = copias.listar(carpeta) or copias.listar(dentro)
+        try:
+            carpeta = Path(datos.carpeta.strip().strip("\"'")).expanduser()
+            if carpeta.is_file():  # han copiado la ruta de una copia, y no la de su carpeta
+                carpeta = carpeta.parent
+            dentro = carpeta / "centro-copias"  # quien señala la carpeta de arriba también la encuentra
+            hay = copias.listar(carpeta) or copias.listar(dentro)
+        except PermissionError:  # el Mac pregunta antes de dejar mirar el Escritorio, la nube o un pendrive
+            raise Prohibido("El ordenador no deja a Esclusa mirar en esa carpeta. En un Mac: Ajustes del Sistema ›"
+                            " Privacidad y seguridad › Archivos y carpetas. O copia la carpeta entera a otro sitio de"
+                            " este ordenador y elige esa.") from None
+        except (OSError, RuntimeError):  # una ruta imposible: demasiado larga, o de un usuario que no existe
+            hay = []
         if not hay:
             raise NoEncontrado("En esa carpeta no hay copias de Esclusa. Se llaman «centro-», la fecha y «.cifrada».")
         return {"carpeta": str(carpeta if copias.listar(carpeta) else dentro), "copias": hay[:30], "sugerencias": []}
@@ -2134,7 +2143,11 @@ def crear_app(conn: sqlite3.Connection, reloj=time.monotonic, carpeta_archivos: 
     def restaurar_al_arrancar(datos: RestaurarAlArrancar, request: Request, conn: Conn):
         _sin_centro_y_aqui(request, conn)
         clave = cifrado.leer_texto(datos.clave) if datos.clave else None
-        copias.poner_config(conn, datos.carpeta, copias.config(conn)["dias"])  # aquí seguirán yendo las copias
+        try:
+            copias.poner_config(conn, datos.carpeta, copias.config(conn)["dias"])  # aquí seguirán yendo las copias
+        except DatoNoValido as e:  # un pendrive protegido o una carpeta compartida solo para leer
+            raise DatoNoValido(f"{e} Para recuperar tu negocio desde ahí, copia antes esa carpeta entera a este"
+                               " ordenador y elige la copiada.") from None
         r = copias.restaurar(conn, datos.nombre, carpeta_archivos, clave=clave, clave_centro=cifrado.clave_de(conn))
         r["correo"] = correo.cifrar_contrasena_guardada(conn, clave)
         estado._perfil = None

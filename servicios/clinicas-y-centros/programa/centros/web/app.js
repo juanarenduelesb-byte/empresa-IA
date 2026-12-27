@@ -247,6 +247,9 @@ function valor(form, nombre) { const el = form.elements[nombre]; return el ? el.
 async function inicio() {
   try { estado.token = sessionStorage.getItem("centros_token"); } catch { estado.token = null; }
   const est = await api("GET", "/api/estado");
+  // En un negocio de verdad los datos no son inventados: solo lo dice con los centros de la demo
+  const pie = document.querySelector("footer.pie");
+  if (pie && !(est.centro && /inventad|\bdemo\b/i.test(est.centro.nombre))) pie.textContent = "Programa en pruebas: no apto para clientes.";
   if (!est.iniciado) return pintaArranque(est);
   document.title = est.centro.nombre;
   let pantalla = false;
@@ -381,7 +384,7 @@ function recuperaCopia(vuelve) {
         inicio();
       } catch (e) { boton.disabled = false; boton.textContent = "Recuperar"; throw e; }
     }) }, "Recuperar");
-    lista.replaceChildren(h("h2", {}, "2. Qué copia y tu clave"), h("p", { class: "tenue pequeno" }, "La primera es la más reciente."),
+    lista.replaceChildren(h("h2", {}, "2. Qué copia y tu clave"), h("p", { class: "tenue pequeno" }, "La primera es la más reciente. Lo que se hizo después de la copia no vuelve. Si después de esa copia se hicieron facturas, el programa no las conoce y repetiría sus números: búscalas y habla con tu gestoría antes de hacer otra."),
       h("label", {}, "Copia", cual), h("label", {}, "Clave de las copias (la impresa)", clave),
       h("div", { class: "acciones" }, boton));
     clave.focus();
@@ -6581,6 +6584,7 @@ function dialogoRestaurar(c, repinta) {
     h("h2", {}, `Volver al ${fecha(c.momento.slice(0, 10))} a las ${c.momento.slice(11, 16)}`),
     h("ul", { class: "efectos" },
       h("li", {}, "Todo lo que se haya hecho después (citas, cobros, fichas) deja de verse."),
+      h("li", {}, "Si después de esa copia se hicieron facturas, el programa no las conoce y repetiría sus números: búscalas y habla con tu gestoría antes de hacer otra."),
       h("li", {}, "Antes se guarda una copia del estado de ahora («Estado justo antes de restaurar»): si te equivocas, restaura esa y vuelves a como estaba."),
       h("li", {}, "Todo el equipo tendrá que volver a entrar con su PIN, también en las tablets.")),
     campoClave ? h("label", {}, "Clave de las copias (la impresa)", campoClave)

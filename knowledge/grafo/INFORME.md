@@ -6,7 +6,7 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 ## Resumen
 
 - 7478 nodos: seccion 6518, documento 541, fuente 162, decision 67, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11892 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 452 AMBIGUAS (para revisar).
+- 11893 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 452 AMBIGUAS (para revisar).
 - 15 comunidades de temas.
 
 ## Nodos centrales
@@ -30,16 +30,16 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 
 Nodos por los que pasa el camino entre comunidades distintas (intermediación).
 
-- **Registro de fuentes** · intermediación 0.087 · une la comunidad 1 con 0, 2, 3, 5, 6, 7
-- **Trabajo nocturno de Claude** · intermediación 0.069 · une la comunidad 0 con 1, 2, 3, 5, 6, 7
-- **Registro de decisiones** · intermediación 0.043 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
-- **Habilidades de los agentes** · intermediación 0.025 · une la comunidad 2 con 0, 3, 4, 5, 6, 7
-- **L2 (puerta técnica)** · intermediación 0.01 · une la comunidad 13 con 0, 1, 2, 3, 5, 6
-- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.009 · une la comunidad 8 con 0, 1, 2, 3, 5, 7
-- **Índice del conocimiento de Esclusa** · intermediación 0.007 · une la comunidad 5 con 0, 1, 2, 3, 6, 7
-- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.007 · une la comunidad 10 con 0, 1, 2, 3, 5, 6
-- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.007 · une la comunidad 3 con 0, 1, 2, 5, 6, 7
-- **Legal y privacidad** · intermediación 0.005 · une la comunidad 7 con 1, 2, 3, 4, 5, 6
+- **Registro de fuentes** · intermediación 0.087 · une la comunidad 0 con 1, 2, 4, 5, 6, 7
+- **Trabajo nocturno de Claude** · intermediación 0.069 · une la comunidad 1 con 0, 2, 4, 5, 6, 7
+- **Registro de decisiones** · intermediación 0.043 · une la comunidad 4 con 0, 1, 2, 5, 6, 7
+- **Habilidades de los agentes** · intermediación 0.025 · une la comunidad 2 con 1, 3, 4, 5, 6, 7
+- **L2 (puerta técnica)** · intermediación 0.01 · une la comunidad 13 con 0, 1, 2, 4, 5, 6
+- **D-011 · Construir primero, clientes desde el 15/02/2027** · intermediación 0.009 · une la comunidad 8 con 0, 1, 2, 4, 5, 7
+- **Índice del conocimiento de Esclusa** · intermediación 0.007 · une la comunidad 5 con 0, 1, 2, 4, 6, 7
+- **Guia de Arranque Proyecto v1.4 Diseno Cerrado** · intermediación 0.007 · une la comunidad 10 con 0, 1, 2, 4, 5, 6
+- **Fase 1 del mandato de agentes · Informe de cierre** · intermediación 0.007 · une la comunidad 4 con 0, 1, 2, 5, 6, 7
+- **Legal y privacidad** · intermediación 0.005 · une la comunidad 7 con 0, 2, 3, 4, 5, 6
 
 ## Conexiones sorprendentes
 
@@ -58,25 +58,25 @@ Secciones de carpetas y comunidades distintas que tratan lo mismo y no se enlaza
 
 ## Comunidades
 
-### 0 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
+### 0 · knowledge/plantillas · Registro de fuentes y Esclusa · empresa-IA
 
-Cohesión 0.13 · 112 nodos: Trabajo nocturno de Claude; Programa de Clínicas y centros; Lista de terminado: Oficios; Plan de noches: los 17 programas del catálogo, familia a familia; Catálogo de herramientas de Esclusa; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Informe de la mañana · 07/12/2026 (y 104 más)
+Cohesión 0.06 · 116 nodos: Registro de fuentes; Esclusa · empresa-IA; Plan maestro: la empresa completa, sin que se escape nada; Catálogo de excepciones al abrir un siniestro; Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO; Normas para abrir un siniestro en una correduría; G0 (puerta de cliente); G6 (puerta de cliente) (y 108 más)
 
-### 1 · knowledge/plantillas · Registro de fuentes y Esclusa · empresa-IA
+### 1 · servicios/clinicas-y-centros · Trabajo nocturno de Claude y Programa de Clínicas y centros
 
-Cohesión 0.06 · 112 nodos: Registro de fuentes; Esclusa · empresa-IA; Plan maestro: la empresa completa, sin que se escape nada; Catálogo de excepciones al abrir un siniestro; Política de uso de inteligencia artificial de Varios · BORRADOR PARA ABOGADO; Normas para abrir un siniestro en una correduría; G0 (puerta de cliente); G6 (puerta de cliente) (y 104 más)
+Cohesión 0.12 · 113 nodos: Trabajo nocturno de Claude; Programa de Clínicas y centros; Lista de terminado: Oficios; Plan de noches: los 17 programas del catálogo, familia a familia; Catálogo de herramientas de Esclusa; Lista de terminado: Clínicas y centros; Informe de la mañana · 05/12/2026; Informe de la mañana · 07/12/2026 (y 105 más)
 
 ### 2 · claude/habilidades · CEO digital y Habilidades de los agentes
 
 Cohesión 0.06 · 92 nodos: CEO digital; Habilidades de los agentes; Jefe comercial; Éxito de cliente; CEO digital; Plan y seguimiento; Propuestas; Director comercial (y 84 más)
 
-### 3 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
-
-Cohesión 0.06 · 91 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Base de datos (D-023, propuesta); Fase 1 del mandato de agentes · Informe de cierre; Informe de la mañana · 29/11/2026; Informe de la mañana · 27/11/2026; Informe de la mañana · 28/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 83 más)
-
-### 4 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
+### 3 · claude/habilidades · Legal y privacidad y Arquitecto de procesos
 
 Cohesión 0.07 · 89 nodos: Legal y privacidad; Arquitecto de procesos; Jefe comercial; Director financiero; IA y evaluación; Seguridad; Arquitecto técnico; Plan y seguimiento (y 81 más)
+
+### 4 · docs · Registro de decisiones y D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22
+
+Cohesión 0.06 · 86 nodos: Registro de decisiones; D-026 · Cada agente sirve a un proceso medido: de 34 se quedan 22; Base de datos (D-023, propuesta); Fase 1 del mandato de agentes · Informe de cierre; Informe de la mañana · 27/11/2026; Informe de la mañana · 28/11/2026; Informe de la mañana · 29/11/2026; Identidad y roles: opciones para los socios y, más adelante, los clientes (S3a) (y 78 más)
 
 ### 5 · docs · Auditoría de agentes y habilidades frente a los procesos (M-040) y Índice del conocimiento de Esclusa
 
@@ -141,11 +141,11 @@ Cohesión 0.25 · 14 nodos: Estudios; Servicios a medida; Diagnóstico de Esclus
 
 _Preguntas que este grafo ayuda a responder o que conviene decidir:_
 
-- **¿Por qué «Registro de fuentes» conecta la comunidad 1 con las comunidades 0, 2, 3, 5?**
+- **¿Por qué «Registro de fuentes» conecta la comunidad 0 con las comunidades 1, 2, 4, 5?**
   _Intermediación alta (0.087): es un puente entre temas._
-- **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 0 con las comunidades 1, 2, 3, 5?**
+- **¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 1 con las comunidades 0, 2, 4, 5?**
   _Intermediación alta (0.069): es un puente entre temas._
-- **¿Por qué «Registro de decisiones» conecta la comunidad 3 con las comunidades 0, 1, 2, 5?**
+- **¿Por qué «Registro de decisiones» conecta la comunidad 4 con las comunidades 0, 1, 2, 5?**
   _Intermediación alta (0.043): es un puente entre temas._
 - **¿Se aprueba D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo? Sigue en propuesta y la citan 27 secciones.**
   _Una decisión en propuesta que ya sostiene mucho contenido._

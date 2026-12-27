@@ -83,7 +83,7 @@ Con las reglas de docs/35 en la rama. Los subagentes que hagan falta están auto
 - [ ] I · Tanda de las 07:40. Termina S10, comprueba esclusa.eu y las demos publicadas, escribe `docs/informes/2026-12-27.md` (muy corto: qué hay nuevo y dónde verlo, qué falta, qué falló, qué tiene que decidir Juan) y sube los datos del panel. Todo antes de las 09:15.
 
 ### Cuando la lista esté hecha
-- [ ] R · Repaso crítico de lo hecho esta noche, por alguien que no lo hizo. Antes que otro repaso de los programas, prueba los guiones de V1 y el paquete de N1.
+- [~] (en curso, tanda de las 00:20, 01:55) R · Repaso crítico de lo hecho esta noche, por alguien que no lo hizo. Antes que otro repaso de los programas, prueba los guiones de V1 y el paquete de N1.
 
 ### Noches anteriores
 - 25 al 26/12 (18 tandas): 18 de 21 (H1 a H5, E1 a E3, C1, C2, S1, S2, S5, S6 y, en la rama, W12 a W15) y muchos repasos; esclusa.eu de v61 a v74. Quedan E4 (BC3) y S4 (once guías), que esperan a poder leer sus fuentes; S3 sigue en S8 y S10. Ver [informes/2026-12-26.md](informes/2026-12-26.md).

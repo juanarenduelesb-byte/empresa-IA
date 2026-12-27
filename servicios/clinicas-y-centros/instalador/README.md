@@ -12,7 +12,7 @@ python3 construir.py mac windows      # quedan en Descargas; con --salida, donde
 
 Se puede construir el de Windows desde un Mac y al revés. Hace falta internet y Python 3.11 o más; tarda menos de un minuto cuando ya ha bajado las piezas. Cada pieza se comprueba con su huella. Los `.zip` **no se suben al repositorio** (de 25 a 39 MB).
 
-**Si construiste el paquete antes del 27/12 a las 02:15, hazlo otra vez.**
+**Si construiste el paquete antes del 27/12 a las 06:30, hazlo otra vez:** en la caja, elegir el cliente cambiaba la forma de pago ya marcada (R5).
 
 | Archivo | Qué es |
 |---|---|

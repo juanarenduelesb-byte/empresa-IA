@@ -523,11 +523,19 @@ def analizar(contenido_base64: str, nombre: str, hoja: str | None = None, perfil
 
 # ---------- convertir cada celda ----------
 
+MESES = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
+MES_EN_LETRA = re.compile(r"(\d{1,2}) (?:de )?(ene(?:ro)?|feb(?:rero)?|mar(?:zo)?|abr(?:il)?|may(?:o)?|jun(?:io)?"
+                          r"|jul(?:io)?|ago(?:sto)?|sept?(?:iembre)?|oct(?:ubre)?|nov(?:iembre)?|dic(?:iembre)?)"
+                          r" (?:del? )?(\d{4}|\d{2})")
+
+
 def fecha(texto: str, campo: str, futura: bool = False) -> str | None:
     """Fecha en AAAA-MM-DD. `futura`: puede ser de los años que vienen (una ITV, una cita), así que «27» es 2027."""
     t = (texto or "").strip()
     if not t:
         return None
+    if m := MES_EN_LETRA.fullmatch(normaliza(t)):  # «12-mar-88», como lo guarda Excel en español
+        t = f"{m.group(1)}/{MESES.index(m.group(2)[:3]) + 1}/{m.group(3)}"
     t = t.split(" ")[0].split("T")[0]
     for formato in ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%d.%m.%Y", "%d/%m/%y", "%d-%m-%y", "%Y/%m/%d"):
         try:
@@ -556,6 +564,7 @@ def con_coma(texto: str) -> str:
 def centimos(texto: str, campo: str, maximo: int = 10_000_000) -> int | None:
     t = re.sub(r"(?i)€|euros?|eur|\s", "", texto or "")
     t = re.sub(r"(?<=\d)[.,]-+$", "", t)  # «25.-», como en muchas tarifas
+    t = re.sub(r"(?<=\d)['´`’](?=\d{1,2}$)", ",", t)  # «25'50», como se escribe a mano
     if not t:
         return None
     # «12,350» y «0.350» son tarifas con tres decimales: leídas como millares, 35 céntimos pasaban a 350 euros.
@@ -596,7 +605,8 @@ def minutos(texto: str, campo: str = "Duración") -> int | None:
     t = normaliza(texto or "")
     if not t:
         return None
-    t = re.sub(r"\bun[ao]? (?=h|m)", "1 ", t)  # «una hora y media»
+    t = re.sub(r"^hora (?=y )", "1 hora ", t)  # «hora y media»
+    t = re.sub(r"\b(?:un[ao]?|(dos)|(tres)) (?=h|m)", lambda m: "2 " if m.group(1) else "3 " if m.group(2) else "1 ", t)
     t = re.sub(r"^tres cuartos( de hora)?$", "45", re.sub(r"^media hora$", "30", re.sub(r"^cuarto de hora$", "15", t)))
     for dicho, son in ((" y media", " 30"), (" y cuarto", " 15"), (" y tres cuartos", " 45")):
         t = re.sub(rf"(?<=h|a|s){dicho}$", son, t)
@@ -728,16 +738,22 @@ def _sin_dato(texto: str) -> bool:
     return normaliza(texto) in SIN_DATO
 
 
+# «Intolerante al amoniaco» o «reacción al tinte» son lo mismo para quien va a dar la cita (R5, 27/12)
+HABLA = re.compile(r"(?i)al[eé]rg|intoleran|anafil|reacci[oó]n(?:es)? (?:al?|con|por)\b")
+
+
 def _habla_de_alergia(notas: str) -> bool:
     """«Sin alergias conocidas» no es una alergia: una alarma falsa enseña a no mirar las de verdad. Si duda, sí."""
-    if not re.search(r"(?i)al[eé]rg", notas):
+    if not re.search(HABLA, notas):
         return False
     if re.search(r"(?i)\b(salvo|excepto|menos|pero|aunque|solo|s[oó]lo)\b", notas):
         return True
+    que = r"(?:alergi(?:a|as|co|ca)|intoleran(?:cia|cias|te))"
+    que = rf"{que}(?: (?:ni|o|y|e) (?:es |tiene )?{que})?"
     niega = re.compile(r"(?:(?:sin|no|ninguna|niega|no (?:tiene|hay|refiere|consta|constan|presenta)|no es)"
-                       r"(?: ninguna| ningun tipo de)? alergi(?:a|as|co|ca)(?: conocidas?| a nada| alguna)?"
-                       r"|alergias? (?:no|ninguna|ningunas|no tiene|ninguna conocida|no conocidas?|no constan?))")
-    trozos = [normaliza(x) for x in re.split(r"[.;,\n·]", notas) if re.search(r"(?i)al[eé]rg", x)]
+                       rf"(?: ninguna| ningun tipo de)? {que}(?: conocidas?| a nada| alguna)?"
+                       rf"|{que} (?:no|ninguna|ningunas|no tiene|ninguna conocida|no conocidas?|no constan?))")
+    trozos = [normaliza(x) for x in re.split(r"[.;,\n·]", notas) if re.search(HABLA, x)]
     return not all(niega.fullmatch(x) for x in trozos)
 
 
@@ -750,6 +766,13 @@ def _arregla_cliente(c: dict[str, str]) -> tuple[dict[str, str], str | None]:
         if c.get(campo) and _sin_dato(c[campo]):
             c[campo] = ""
     tel = re.sub(r"^(\d{9,})\.0$", r"\1", c.get("telefono", ""))  # un teléfono que pasó por una hoja de cálculo
+    if re.fullmatch(r"\d[.,]?\d*[eE]\+?\d+", tel):  # «6,11E+08»: Excel ha guardado la cuenta, y no el teléfono
+        cifras, ceros = re.split(r"[eE]\+?", tel)
+        entero_, _, resto = cifras.replace(",", ".").partition(".")
+        if len(resto) == int(ceros):  # están todas
+            tel = entero_ + resto
+        else:
+            tel, _ = "", a_notas.append(f"Teléfono sin todas sus cifras (así venía en el archivo): {tel}")
     if tel and re.fullmatch(r"(\d)\1{5,}", re.sub(r"\D", "", tel)):  # 000000000 o 999999999: relleno
         tel, _ = "", a_notas.append(f"Teléfono: {tel}")
     if tel:

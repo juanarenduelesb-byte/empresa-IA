@@ -186,6 +186,7 @@ function dialogoCoche(t, previo = {}, alGuardar = null) {
 // ---------- la ficha ----------
 const EXTRA_FICHA_COCHE = [];  // K3 añade aquí la venta
 async function pintaFichaCoche(id) {
+  const va = pantalla.va;
   const c = await api("GET", `/api/coches/${id}`);
   const g = esGestion();
   const recarga = async () => { if (estado.vista === "coches" && estado.cocheId === id) await pintaFichaCoche(id); };
@@ -198,6 +199,7 @@ async function pintaFichaCoche(id) {
   h("div", { class: "acciones-cabecera", id: "acciones-coche" }, g && vivo ? h("button", { type: "button", class: "secundario", onclick: intenta(async () => dialogoCambiarCoche(await tablasCoches(), c, recarga)) }, "Cambiar datos") : null));
   const bloques = [c.estado === "vendido" ? null : bloquePrecio(c, g, vivo, recarga), g ? bloqueResultado(c) : null, bloquePapeles(c, g, vivo, recarga), g ? bloqueCompra(c, vivo, recarga) : null, g ? bloqueGastos(c, recarga) : null, bloqueNotasCoche(c)];
   for (const f of EXTRA_FICHA_COCHE) await f(c, { g, vivo, recarga, cabecera, bloques });
+  if (va !== pantalla.va) return;
   pinta(cabecera, c.anio && c.anio.estado !== "bien" ? h("div", { class: "alerta" }, h("strong", {}, textoAnio(c.anio) + ". "), (c.anio.motivos || []).join(" ")) : null,
     c.baja_motivo ? h("div", { class: "alerta" }, `De baja: ${c.baja_motivo}`) : null, h("div", { class: "ficha-coche" }, limpia(bloques)));
 }
@@ -315,6 +317,7 @@ function cierraLote(l) {
   return h("span", {}, fecha(l.cierra), l.cerrado && ["estudio", "pujado"].includes(l.estado) ? h("span", { class: "pastilla aviso" }, "Ya ha cerrado") : null);
 }
 async function pintaMesa(barra) {
+  const va = pantalla.va;
   const f = estado.filtroLotes || (estado.filtroLotes = "abiertos");
   const r = await api("GET", `/api/lotes?filtro=${encodeURIComponent(f)}`);
   const dueno = esDireccion();
@@ -331,6 +334,7 @@ async function pintaMesa(barra) {
   const chips = h("div", { class: "chips", role: "group", "aria-label": "Filtrar lotes" }, [["abiertos", "Abiertos"], ...Object.entries(r.estados_lote), ["todos", "Todos"]].map(([k, t]) =>
     h("button", { type: "button", class: `chip${f === k ? " activa" : ""}`, "aria-pressed": String(f === k), onclick: intenta(async () => { estado.filtroLotes = k; await pintaCoches(); }) }, t)));
   const [encajan, aprendido] = await Promise.all([api("GET", "/api/lotes/encajan"), api("GET", "/api/lotes/aprendido")]);
+  if (va !== pantalla.va) return;
   pinta(cabecera, barra, calculadora(r), bloqueEncajan(encajan, r), h("div", { class: "filtros-obras" }, chips),
     r.lotes.length ? h("div", { class: "tarjeta" }, h("div", { class: "tabla-desliza" }, h("table", { class: "tabla-tickets tabla-coches" },
       h("thead", {}, h("tr", {}, h("th", {}, "Lote"), h("th", {}, "Cierra"), h("th", { class: "num" }, "Salida"), h("th", { class: "num" }, "Lo venderías a"), h("th", { class: "num" }, "Puja máxima"), h("th", {}, "Estado"))),

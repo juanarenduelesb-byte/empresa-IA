@@ -62,4 +62,4 @@ Son PIN de la demo, iguales para todo el mundo. No son un secreto.
 
 ## Comprobado
 
-El 27/12/2026, sobre la versión publicada (v79): cada paso de los tres guiones, uno a uno, a 1440, 820 y 390 píxeles de ancho. Se repite con `tools/ensayo_guiones.mjs`, y hay que repetirlo cada vez que se publique una versión de las demos. Lo que **no** se ha comprobado: los diez minutos, que son una estimación sin nadie delante; cuánto tarda en abrir con la conexión de un local; y si a un dueño le importa.
+El 27/12/2026, sobre la versión publicada (v80): cada paso de los tres guiones, uno a uno, a 1440, 820 y 390 píxeles de ancho. Se repite con `tools/ensayo_guiones.mjs`, y hay que repetirlo cada vez que se publique una versión de las demos. Lo que **no** se ha comprobado: los diez minutos, que son una estimación sin nadie delante; cuánto tarda en abrir con la conexión de un local; y si a un dueño le importa.

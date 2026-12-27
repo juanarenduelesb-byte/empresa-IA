@@ -2,7 +2,9 @@
 
 **Estado:** draft (Q16, 27/12/2026). Una hoja para quien esté delante. Hoy todo es inventado; antes de datos reales la revisan los socios y el abogado.
 
-**Lo primero, siempre:** en Siniestros, abajo a la izquierda, **«Parar todo»** y por qué. Los agentes dejan de trabajar en esa correduría; las personas pueden seguir mirando y decidiendo. Lo pone y lo quita alguien con permiso para aprobar. **No borres nada** y apunta la hora.
+**Lo primero, siempre:** en Siniestros, abajo a la izquierda, **«Parar todo»** y por qué. Los agentes dejan de trabajar en esa correduría; las personas pueden seguir mirando y decidiendo. Lo pone y lo quita alguien con permiso para aprobar. En el móvil, si tienes un siniestro abierto, pulsa antes «Volver a la lista». **No borres nada** y apunta la hora.
+
+**Antes de quitar la parada**, lee el aviso rojo: dice qué partes ya aprobados se abrirán en ese momento. Si alguno no hay que abrirlo, entra en él y pulsa «Cerrarlo sin abrir».
 
 | Qué ves | Qué es, seguramente | Qué haces |
 |---|---|---|

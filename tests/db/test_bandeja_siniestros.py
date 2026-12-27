@@ -65,6 +65,47 @@ def test_un_siniestro_entero_desde_la_bandeja(oficina, monkeypatch):
     assert d["estado"] == "EN_QA" and d["libro"]["numero_parte"].startswith("SIM-") and d["espera"] == []
 
 
+def test_lo_aprobado_y_sin_abrir_se_ve_y_se_cierra_con_todo_parado(oficina):
+    """R4: al restaurar una copia, lo aprobado y sin abrir puede estar ya abierto. No esperaba a nadie, salía «En
+    marcha» sin un solo botón y al quitar la parada se abría otra vez."""
+    api, h = oficina
+    sid = _llega(api, h["agente"])
+    api.post("/siniestros/avanzar", headers=h["t"])
+    api.post(f"/encargos/{sid}/revision", headers=h["t"], json={"decision": "aceptada", "motivo": "Bien"})
+    api.post("/siniestros/avanzar", headers=h["t"])
+    d = api.get(f"/siniestros/{sid}", headers=h["g"]).json()
+    assert d["por_abrir"] is False  # todavía nadie lo ha aprobado
+    api.post(f"/aprobaciones/{d['aprobacion']['id']}/decision", headers=h["g"],
+             json={"decision": "aprobada", "motivo": "Correcto"})
+    p = api.post("/paradas", headers=h["g"], json={"motivo": "Restaurado de una copia"}).json()
+    assert api.post("/siniestros/avanzar", headers=h["g"]).json()["tareas"] == 0
+    [x] = api.get("/siniestros", headers=h["t"]).json()["siniestros"]
+    assert x["por_abrir"] is True and x["espera"] is None
+    assert api.get("/siniestros", headers=h["s"]).json()["siniestros"] == []
+    for a in ("ESCALADO", "CANCELADO"):  # lo que hace «Cerrarlo sin abrir»
+        r = api.post(f"/encargos/{sid}/estado", headers=h["t"], json={"a": a, "motivo": "Ya estaba abierto"})
+        assert r.status_code == 200
+    api.post(f"/paradas/{p['id']}/quitar", headers=h["g"], json={"motivo": "Mirado"})
+    api.post("/siniestros/avanzar", headers=h["g"])
+    d = api.get(f"/siniestros/{sid}", headers=h["t"]).json()
+    assert (d["estado"], d["por_abrir"], d["libro"]["numero_parte"]) == ("CANCELADO", False, None)
+    assert "succeeded" not in [t["estado"] for t in d["tareas"] if t["paso"] == "abrir"]
+
+
+def test_lo_ya_abierto_no_sale_como_por_abrir(oficina):
+    api, h = oficina
+    sid = _llega(api, h["agente"])
+    api.post("/siniestros/avanzar", headers=h["t"])
+    api.post(f"/encargos/{sid}/revision", headers=h["t"], json={"decision": "aceptada", "motivo": "Bien"})
+    api.post("/siniestros/avanzar", headers=h["t"])
+    d = api.get(f"/siniestros/{sid}", headers=h["g"]).json()
+    api.post(f"/aprobaciones/{d['aprobacion']['id']}/decision", headers=h["g"],
+             json={"decision": "aprobada", "motivo": "Correcto"})
+    api.post("/siniestros/avanzar", headers=h["g"])
+    d = api.get(f"/siniestros/{sid}", headers=h["g"]).json()
+    assert d["libro"]["numero_parte"] and d["por_abrir"] is False
+
+
 def test_el_senuelo_no_ve_la_bandeja_de_atalaya(oficina):
     api, h = oficina
     sid = _llega(api, h["agente"])

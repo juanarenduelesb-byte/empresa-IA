@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   var O = null, st = {lista: [], sel: '', d: null, filtro: 'espera', avanzar: false, cifras: null, paradas: [], cambios: {}, texto: {},
-    ocupado: false, error: '', turno: 0};
+    ocupado: false, error: '', turno: 0, leido: false};
   var CAMPOS = [
     ['Quién y qué', [['remitente', 'Quién escribe'], ['poliza_numero', 'Póliza'], ['ramo', 'Ramo'], ['causa', 'Causa'],
       ['fecha_ocurrencia', 'Cuándo ocurrió'], ['fecha_conocimiento', 'Cuándo lo supo'],
@@ -83,7 +83,7 @@
     var d = null;
     if (st.sel && r.siniestros.some(function (x) { return x.id === st.sel; })) d = await O.llamar('GET', '/siniestros/' + st.sel);
     if (turno !== st.turno) return;  // ha empezado otra lectura después: vale la última
-    st.lista = r.siniestros; st.avanzar = r.se_puede_avanzar; st.d = d; st.cifras = m;
+    st.leido = true; st.lista = r.siniestros; st.avanzar = r.se_puede_avanzar; st.d = d; st.cifras = m;
     st.paradas = p.filter(function (x) { return !x.quitada_en; });
     contar();
   }
@@ -127,11 +127,11 @@
         return el('li', {}, el('button', {type: 'button', class: 'sn-i', 'aria-current': x.id === st.sel ? 'true' : null,
           on: {click: function () { elegir(x.id); }}},
           el('span', {class: 'sn-r'}, el('b', {}, x.poliza || 'Sin póliza'), el('span', {}, (CANAL[x.canal] || x.canal) + ' · ' + fecha(x.recibido_el).slice(0, 5))),
-          el('span', {class: 'sn-r'}, e ? pill(e[0], e[1]) : pill(x.estado === 'EN_QA' ? 'Terminado' : bonito(x.estado.toLowerCase()), 'hecha'),
+          el('span', {class: 'sn-r'}, e ? pill(e[0], e[1]) : x.por_abrir ? pill('Aprobado, sin abrir', 'aprob') : pill(x.estado === 'EN_QA' ? 'Terminado' : bonito(x.estado.toLowerCase()), 'hecha'),
             el('small', {}, x.accion ? ACCION[x.accion] : 'Sin leer todavía')),
           x.excepciones.length ? el('small', {}, x.excepciones.join(' · ')) : null,
           x.plazo_libro ? el('small', {class: 'sn-pl'}, x.plazo_libro) : null));
-      })) : el('p', {class: 'hint sn-v'}, st.lista.length ? 'Nada en esta lista.' :
+      })) : el('p', {class: 'hint sn-v'}, st.lista.length ? 'Nada en esta lista.' : !st.leido ? (st.error ? '' : 'Leyendo…') :
         'Todavía no ha llegado ningún siniestro. Los de demostración se cargan con «python -m varios.seguros.demo».'));
   }
 
@@ -247,7 +247,16 @@
           el('div', {class: 'sn-d'}, el('p', {}, 'Es exactamente lo que se manda a la aseguradora simulada. Se puede decidir hasta el ' + hora(a.caduca_en) + '.'),
             mia ? el('p', {class: 'hint'}, 'Lo revisaste tú, ahora o antes: lo tiene que aprobar otra persona.') :
               sinRol ? el('p', {class: 'hint'}, 'Lo aprueba una persona con permiso para aprobar.') : null,
-            mia || sinRol ? null : [motivo('ap', 'Por qué'), el('div', {class: 'row'}, boton('Aprobar la apertura', 'g', decide(true)), boton('Rechazar', '', decide(false)))]));
+            mia || sinRol ? null : [motivo('ap', 'Por qué'), el('div', {class: 'row'}, boton('Aprobar la apertura', 'g', decide(true)), boton('Rechazar', '', decide(false)))]),
+      d.por_abrir ? sinAbrir(d) : null);
+  }
+  // Aprobado y todavía sin llamar. Si ya se abrió por otro camino (o la base sale de una copia), aquí se evita abrirlo otra vez.
+  function sinAbrir(d) {
+    return el('div', {class: 'sn-d'},
+      el('p', {class: 'sn-b'}, 'Todavía no se ha abierto. Se abrirá solo' + (st.paradas.length ? ' en cuanto se quite la parada' : '') + '. Si ya está abierto por otro lado, ciérralo aquí y llévalo a mano.'),
+      motivo('sa', 'Por qué no hay que abrirlo'), el('div', {class: 'row'}, boton('Cerrarlo sin abrir', '', con('sa', function (m) {
+        hacer(async function () { await mover(d, 'ESCALADO', m); await mover(d, 'CANCELADO', m); }, 'Cerrado: no se abre');
+      }))));
   }
   function heridos(d) {
     var v = (d.revision || {}).valores || (d.extraccion || {}).valores;
@@ -383,6 +392,7 @@
     }).map(function (t) {
       var e = t.omitida ? ['no hace falta', 'om'] : {succeeded: ['hecho', 'ok'], needs_approval: ['espera aprobación', 'es'], blocked: ['parado', 'no'],
         cancelled: ['cancelado', 'no'], running: ['en marcha', 'es'], queued: ['pendiente', '']}[t.estado] || [t.estado, ''];
+      if (/CANCELADO|RECHAZADO/.test(d.estado) && !t.omitida && t.estado !== 'succeeded') e = ['no se hace', 'om'];
       if (t.paso === 'revisar' && d.espera.indexOf('paso_humano') >= 0) e = ['te espera', 'es'];
       return el('li', {class: e[1]}, el('b', {}, PASO[t.paso] || t.paso), el('small', {}, e[0]));
     }));
@@ -469,8 +479,11 @@
     var p = st.paradas[0];
     function cambiar(f, dicho) { return con('par', function (m) { hacer(function () { return f(m); }, dicho); }); }
     if (p) {
+      var van = p.capacidad && p.capacidad !== 'aseguradora.abrir_parte' ? [] : st.lista.filter(function (x) { return x.por_abrir; });
       return el('div', {class: 'sn-par on', role: 'status'}, el('p', {}, el('b', {}, p.capacidad ? 'Parada: ' + p.capacidad : 'Todo parado'),
         ' desde el ' + hora(p.puesta_en) + ': «' + p.motivo + '». Los agentes no hacen nada' + (p.capacidad ? ' con esto.' : '; las personas sí pueden decidir.')),
+        van.length ? el('p', {class: 'sn-b'}, el('b', {}, 'Al quitarla se ' + (van.length === 1 ? 'abre un parte ya aprobado' : 'abren ' + van.length + ' partes ya aprobados') + ': '),
+          van.map(function (x) { return x.poliza || 'sin póliza'; }).join(', ') + '. Míralo' + (van.length === 1 ? '' : 's') + ' antes en «En marcha»: si ya está abierto, ciérralo.') : null,
         motivo('par', 'Por qué se quita'), boton('Quitar la parada', '', cambiar(function (m) { return O.llamar('POST', '/paradas/' + p.id + '/quitar', {motivo: m}); }, 'Parada quitada')));
     }
     return el('details', {class: 'sn-par', open: st.texto.par !== undefined}, el('summary', {}, 'Parar todo'),
@@ -504,8 +517,8 @@
   function estado(activa) {
     ['bSin', 'mSin'].forEach(function (i) { var b = document.getElementById(i); if (b) b.hidden = !activa; });
     window.dispatchEvent(new Event('resize'));  // la barra puede pasar a dos filas: la vista se coloca debajo
-    if (activa && O && !st.lista.length) leer().catch(function () { /* sin permiso o sin siniestros: el botón lo dirá */ });
-    if (!activa) { st.lista = []; st.d = null; st.sel = ''; st.cifras = null; contar(); if (raiz && raiz.isConnected && raiz.querySelector('.sn')) document.getElementById('cx').click(); }
+    if (activa && O && !st.lista.length) leer().then(function () { pintar(); }).catch(function () { /* sin permiso o sin siniestros: el botón lo dirá */ });
+    if (!activa) { st.leido = false; st.paradas = []; st.lista = []; st.d = null; st.sel = ''; st.cifras = null; contar(); if (raiz && raiz.isConnected && raiz.querySelector('.sn')) document.getElementById('cx').click(); }
   }
 
   var css = document.createElement('style');

@@ -47,7 +47,7 @@ def bandeja(ctx: Ctx) -> dict:
         plazo = {x["encargo_id"]: x["motivo"] for x in todo if x["tipo"] == "plazo_libro"}
         for x in sorted(todo, key=lambda x: ORDEN.index(x["tipo"])):
             espera.setdefault(x["encargo_id"], x)
-        lista = []
+        lista, por_abrir = [], repo.aprobado_sin_abrir()
         for s in repo.solicitudes():
             if s.id in docs:
                 p, r = Expediente(repo).propuesta(s.id), Expediente(repo).revision(s.id)
@@ -55,7 +55,7 @@ def bandeja(ctx: Ctx) -> dict:
                 lista.append({"id": str(s.id), "titulo": s.titulo, "estado": s.estado, "riesgo": s.riesgo,
                               "canal": docs[s.id].canal, "recibido_el": docs[s.id].recibido_el.isoformat(),
                               "espera": espera[s.id]["tipo"] if s.id in espera else None,
-                              "plazo_libro": plazo.get(s.id),
+                              "plazo_libro": plazo.get(s.id), "por_abrir": s.id in por_abrir,
                               "poliza": (r or x).valores["poliza_numero"] if x else None,
                               "accion": (r or p).resultado["accion"] if p else None,
                               "excepciones": (r or p).resultado["excepciones"] if p else []})
@@ -102,6 +102,7 @@ def detalle(encargo_id: uuid.UUID, ctx: Ctx) -> dict:
                         "omitida": t.omitida, "error": t.ultimo_error if t.estado == "blocked" else None}
                        for t in repo.tareas(sol.id) if t.plan_id is not None],
             "espera": [y["tipo"] for y in espera],
+            "por_abrir": sol.id in repo.aprobado_sin_abrir(),
             "plazo_libro": next((y["motivo"] for y in espera if y["tipo"] == "plazo_libro"), None),
             # Quien revisó alguna vez los datos no aprueba la apertura (Q4), aunque la última revisión sea de otro.
             "revisores": repo.revisores(sol.id),

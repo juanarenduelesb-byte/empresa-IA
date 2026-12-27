@@ -810,3 +810,38 @@ def test_lo_borrado_no_se_queda_en_el_archivo(tmp_path):
     conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     assert b"zarzamora" not in ruta.read_bytes()
     conn.close()
+
+
+# ---------- R4: lo que preguntará cualquiera al probar la demo ----------
+
+
+@pytest.mark.parametrize("texto", ["¿Cuánto me cobráis por cambiar las pastillas de freno?",
+                                   "cuanto cuesta cambiar el aceite"])
+def test_en_el_taller_el_precio_no_se_contesta_con_una_cita(taller, texto):
+    v = taller.habla(None, texto)
+    assert "presupuesto por escrito" in v["dice"] and "Lo primero que tengo" not in v["dice"]
+    assert "Lo primero que tengo" in taller.habla(None, "quiero cambiar las pastillas de freno")["dice"]
+
+
+@pytest.mark.parametrize("texto", ["Mi matrícula es 9999 ZZZ, ¿está listo?", "¿cómo va el 9999ZZZ?",
+                                   "¿está ya mi coche? M-1234-AB"])
+def test_la_matricula_dicha_a_la_primera_no_se_vuelve_a_pedir(taller, texto):
+    v = taller.habla(None, texto)
+    assert "número de orden" in v["dice"] and "Dime la matrícula" not in v["dice"]
+    assert "Dime la matrícula" in taller.habla(None, "¿está ya el coche de 2026 y lo recojo?")["dice"]
+
+
+def test_quien_pide_que_vayan_a_por_el_coche_no_acaba_en_una_lista_de_servicios(taller):
+    v = taller.habla(None, "No arranca el coche, ¿venís a por él?")
+    assert "¿Para qué es la cita?" not in v["dice"] and "teléfono te llamamos" in v["dice"]
+    assert "Dime la matrícula" in taller.habla(None, "¿puedo ir a por el coche?")["dice"]
+
+
+def test_dos_a_la_vez_lo_junta_una_persona(pelu):
+    v = pelu.habla(None, "quiero venir con una amiga, las dos a la vez, corte de pelo")
+    assert "eso lo hace una persona" in v["dice"]
+
+
+def test_despedirse_y_preguntar_por_el_coche_sin_la_palabra_justa(pelu, taller):
+    assert "A ti." in pelu.habla(None, "Me lo pensaré, gracias")["dice"]
+    assert "matrícula" in taller.habla(None, "Recogisteis mi coche ayer y no sé nada")["dice"]

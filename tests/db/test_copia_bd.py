@@ -190,3 +190,33 @@ def test_la_orden_entera(base, srv, tmp_path, capsys):
         e.dispose()
     finally:
         srv.sql("DROP DATABASE IF EXISTS de_la_orden", "postgres")
+
+
+def test_un_intento_fallido_no_deja_nada_en_medio(srv, tmp_path, monkeypatch):
+    """R4: la base a medias se quedaba, y repetir la orden de la hoja decía «Ya existe»."""
+    copia, de_verdad = hacer(srv, tmp_path), Servidor.lanzar
+    with monkeypatch.context() as m:
+        m.setattr(Servidor, "lanzar", lambda self, orden, **k: de_verdad(
+            self, [*orden, "--no-existe"] if "pg_restore" in orden else orden, **k))
+        with pytest.raises(Fallo):
+            restaurar(srv, copia, "otra_vez")
+    try:
+        assert restaurar(srv, copia, "otra_vez")[0] == "otra_vez"
+    finally:
+        srv.sql("DROP DATABASE IF EXISTS otra_vez", "postgres")
+
+
+def test_si_no_queda_igual_tambien_esta_parada(base, srv, tmp_path, dos_clientes):
+    copia = hacer(srv, tmp_path)
+    ficha = copia.with_suffix(".json")
+    d = json.loads(ficha.read_text())
+    d["tablas"]["cliente"][0] += 1
+    ficha.write_text(json.dumps(d))
+    try:
+        with pytest.raises(Fallo, match="No la uses"):
+            restaurar(srv, copia, "mal_y_parada")
+        assert int(srv.sql("SELECT count(*) FROM cliente", "mal_y_parada")) > 0
+        assert srv.sql("SELECT count(*) FROM cliente c WHERE NOT EXISTS (SELECT 1 FROM parada p WHERE p.cliente_id = "
+                       "c.id AND p.capacidad IS NULL AND p.quitada_en IS NULL)", "mal_y_parada") == "0"
+    finally:
+        srv.sql("DROP DATABASE IF EXISTS mal_y_parada", "postgres")

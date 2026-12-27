@@ -20,6 +20,7 @@ Con un PostgreSQL sin Docker, además `--url postgresql://postgres@localhost:543
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -230,10 +231,16 @@ def restaurar(srv: Servidor, copia: Path, nueva: str | None = None) -> tuple[str
     empieza = time.monotonic()
     srv.sql(f'CREATE DATABASE "{nueva}" TEMPLATE template0', "postgres")
     with copia.open("rb") as f:
-        srv.lanzar(srv.orden("pg_restore", nueva, "--exit-on-error", "--single-transaction"), stdin=f,
-                   stdout=subprocess.PIPE)
+        try:
+            srv.lanzar(srv.orden("pg_restore", nueva, "--exit-on-error", "--single-transaction"), stdin=f,
+                       stdout=subprocess.PIPE)
+        except Fallo:
+            srv.sql(f'DROP DATABASE "{nueva}"', "postgres")  # está vacía: si se queda, el siguiente intento choca
+            raise
     mal = diferencias(ficha, retrato(srv, nueva))
     if mal:
+        with contextlib.suppress(Fallo):  # se deja para mirarla, pero parada también, por si alguien la usa
+            srv.sql(PARAR, nueva, motivo="Restaurada y NO igual que la copia: no se usa")
         raise Fallo(f"La base «{nueva}» no ha quedado igual que la copia. No la uses:\n- " + "\n- ".join(mal))
     motivo = f"Restaurado de la copia del {ficha['hecha'][:16].replace('T', ' ')}: mirar antes lo hecho después"
     srv.sql(PARAR, nueva, motivo=motivo)

@@ -94,6 +94,7 @@ _ANIMAL = re.compile(
 )
 _COCHE_PELIGRO = re.compile(
     r"\bno frena|\bsin frenos|\bfrenos? (no|se)|\bhumo\b|\bhuele a (quemado|gasolina)|\baccidente|\bgrua\b"
+    r"|\bremolc|\bven(is|gais|gan) a (por|busca|recog)|\b(podeis|podriais|pueden) venir a (por|busca|recog)"
     r"|\btirad[oa] (en|con)|\bcarretera\b|\bautopista|\bautovia|\bse ha parado|\bdireccion (dura|bloqueada)"
     r"|\bpuedo seguir$|\bvolante (\w+ ){0,3}(va|vibra|tiembla|duro|bloque\w+)\b"
     r"|\bpuedo (seguir )?(conducir|circular)|\bes peligroso|\bes seguro (conducir|circular)"
@@ -197,6 +198,7 @@ _TARDE = re.compile(
 _VARIOS = re.compile(
     r"\bpara mi (\w+ )?y (para )?(mi|yo)\b"
     r"|\b(para|somos) (los |las )?(dos|tres|cuatro|2|3|4)( personas| amig\w+)?\b(?! y | de |:)"
+    r"|\b(juntas|juntos|a la vez)\b"
 )
 _PRESUPUESTO = re.compile(
     r"\b(acept|rechaz)\w* (\w+ ){0,2}presupuesto|\bpresupuesto\b.*\b(acept|rechaz|de acuerdo|si|no)\b"
@@ -356,7 +358,7 @@ _INTENCIONES = (
         "adios",
         re.compile(
             r"^(vale |ok |perfecto |genial |no |muy bien )*(muchas |mil )?gracias|^adios|^hasta (luego|pronto|manana)$"
-            r"|^nada mas|^eso es todo|^chao"
+            r"|^nada mas|^eso es todo|^chao|^(ya )?(me )?lo (pensare|pienso|hablo)\b"
         ),
     ),
     (
@@ -367,15 +369,18 @@ _INTENCIONES = (
     ),
 )
 _COCHE = re.compile(r"\b(coche|furgo|furgoneta|moto|vehiculo|reparacion|matricula|averia)\b")
+MATRICULA = re.compile(r"\b(\d{4}-?[a-z]{3}|\d{4} [bcdfghjklmnprstvwxyz]{3}|[a-z]{1,2}-?\d{4}-?[a-z]{1,2})\b")
 _COMO_VA = re.compile(
     r"\b(como (va|esta|lleva\w*)|est[ae] (listo|lista|terminad|acabad|arreglad|ya)|ya esta|list[oa]"
     r"|terminad|acabad|cuando (\w+ ){0,4}(esta|recog|tene|acab|termin|dais|puedo)"
     r"|recoger|recojo|(ya )?puedo (ir|pasar) a por|pasar a por|lo mio"
-    r"|se sabe algo|sabeis algo|novedad|estado|falta mucho)"
+    r"|se sabe algo|sabeis algo|no (se|sabemos) nada|novedad|estado|falta mucho)"
 )
 
 
 def intencion(t: str, taller: bool = False) -> str | None:
+    if taller and dict(_INTENCIONES)["precio"].search(t):  # «¿cuánto me cobráis por cambiar las pastillas?»
+        return "precio"
     if taller and re.search(r"\bcambi(ar|arle|arme) (el|la|los|las|un|una|mis?) (?!cita|hora|dia)", t):
         return "pedir"
     if taller and _COMO_VA.search(t) and (_COCHE.search(t) or not re.search(r"\bcita", t)):

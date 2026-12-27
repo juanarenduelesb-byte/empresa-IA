@@ -1553,6 +1553,9 @@ class _Charla:
             return self.coches_de("o.cliente_id = ?", (self.d["cliente_id"],))
         if self.demasiados_fallos():
             return True
+        dicha = lengua.MATRICULA.search(t)  # «soy el del 1234 BCD, ¿está ya?»: no se le vuelve a preguntar
+        if dicha and self.en_matricula(dicha[0], dicha[0], None):
+            return True
         return self.pregunta("Dime la matrícula del coche.", "matricula")
 
     def en_matricula(self, t: str, texto: str, valor: str | None) -> bool:

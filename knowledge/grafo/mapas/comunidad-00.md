@@ -41,8 +41,8 @@ tags:
 - [[servicios/oficios/reformas/AUDITORIA|Auditoría de Reformas (R10, 16/12/2026)]]
 - [[servicios/oficios/concesionario/GUIA|Guía rápida: Concesionario]]
 - [[servicios/oficios/taller/README|Taller]]
-- [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
 - [[servicios/oficios/alojamientos/GUIA|Guía rápida: Alojamientos]]
+- [[servicios/clinicas-y-centros/fit/GUIA|Guía rápida: Fit]]
 - [[docs/fuentes/aeat/README|VERI*FACTU: documentos oficiales y qué falta]]
 - [[servicios/clinicas-y-centros/veterinaria/GUIA|Guía rápida: Veterinaria]]
 - [[docs/informes/2026-12-14|Informe de la mañana · 14/12/2026]]
@@ -54,8 +54,8 @@ tags:
 - [[servicios/oficios/reformas/README|Reformas]]
 - [[servicios/empresas-y-autonomos/gestion/README|Gestión]]
 - [[servicios/empresas-y-autonomos/presupuestos/README|Presupuestos]]
-- [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
 - [[docs/informes/2026-12-19|Informe de la mañana · 19/12/2026]]
+- [[servicios/02-arquitectura-centros|Arquitectura del programa de centros (propuesta)]]
 - [[servicios/oficios/reformas/normativa|Normativa de Reformas: IVA de las obras en vivienda y contenido de la factura]]
 - [[servicios/clinicas-y-centros/psicologia/GUIA|Guía rápida: Psicología]]
 - [[docs/informes/2026-12-12|Informe de la mañana · 12/12/2026]]
@@ -69,10 +69,10 @@ tags:
 - [[servicios/hosteleria/normativa|Normativa de Hostelería: lo leído y lo que falta]]
 - [[servicios/clinicas-y-centros/psicologia/README|Psicología]]
 - [[docs/informes/2026-12-22|Informe de la mañana · 22/12/2026]]
-- [[docs/informes/2026-12-20|Informe de la mañana · 20/12/2026]]
 - [[servicios/clinicas-y-centros/estetica/GUIA|Guía de uso · Estética]]
 - [[servicios/clinicas-y-centros/dental/README|Dental]]
 - [[servicios/clinicas-y-centros/fisio/README|Fisio]]
+- [[servicios/clinicas-y-centros/estetica/README|Estética]]
 - … y 29 más
 
 ## Decisiones

@@ -285,6 +285,7 @@ Siempre va el recuento al lado del porcentaje, y arriba se dice que los siniestr
 **Hecho el 27/12:** `tools/copia_bd.py`, con lo que trae PostgreSQL y sin librerías nuevas; pruebas en `tests/db/test_copia_bd.py`; [cómo se hace](../processes/runbooks/restauracion.md) y [hoja de incidentes](../processes/referencia-seguros-apertura-siniestros/INCIDENTES.md).
 - **Restaurar crea una base nueva** y la compara tabla a tabla, con sus permisos y la separación entre clientes. Si algo no casa, lo dice y no se usa.
 - **Lo restaurado queda parado.** Sin eso, un parte aprobado antes de la copia y abierto después se abriría dos veces.
+- **Lo aprobado y sin abrir se ve (R4, 27/12):** al repetir la hoja en la pantalla, ese parte no esperaba a nadie y no tenía ni un botón: no se podía cancelar, y al quitar la parada se abría otra vez. Ahora el aviso de la parada dice cuáles se abrirán, salen como «Aprobado, sin abrir» y tienen «Cerrarlo sin abrir».
 - **Ensayado con Docker en Linux:** cargados los datos de la demostración, copiados, destruida la base con `down -v` y restaurada en otra vacía. Unos 2 segundos con 1.251 filas.
 
 **Queda:** la copia no va cifrada, no se hace sola y no sale del ordenador: con datos reales hace falta decidir las tres cosas (y cuánto se puede perder y tardar, que son del negocio). No se ha probado en un Mac.

@@ -62,9 +62,4 @@ Son PIN de la demo, iguales para todo el mundo. No son un secreto.
 
 ## Comprobado
 
-El 27/12/2026 lo repasó otra tanda, sobre la v76. Tres cosas del programa se han corregido y **solo se verán cuando se publique la siguiente versión de las demos**; hasta entonces:
-- **Bar:** «Patatas con alioli» y «Huevos rotos con jamón» salen en «No lo lleva» con gluten, aunque comparten freidora con las croquetas. Si te lo dice un cocinero, tiene razón. En la nueva salen en «Puede llevar trazas».
-- **Peluquería:** al cobrar, la comisión de la mascarilla va a Sara, que está en caja, y no a Marta. En la nueva va a quien elijas.
-- **Peluquería:** Andrea Herrera y Sergio Rubio tienen dos citas el mismo día. En la nueva, no.
-
-El 26/12/2026, sobre la versión publicada (v74): cada paso de los tres guiones, uno a uno, a 1440, 820 y 390 píxeles de ancho. Se repite con `tools/ensayo_guiones.mjs`, y hay que repetirlo cada vez que se publique una versión de las demos. Lo que **no** se ha comprobado: los diez minutos, que son una estimación sin nadie delante; cuánto tarda en abrir con la conexión de un local; y si a un dueño le importa.
+El 27/12/2026, sobre la versión publicada (v78): cada paso de los tres guiones, uno a uno, a 1440, 820 y 390 píxeles de ancho. Se repite con `tools/ensayo_guiones.mjs`, y hay que repetirlo cada vez que se publique una versión de las demos. Lo que **no** se ha comprobado: los diez minutos, que son una estimación sin nadie delante; cuánto tarda en abrir con la conexión de un local; y si a un dueño le importa.

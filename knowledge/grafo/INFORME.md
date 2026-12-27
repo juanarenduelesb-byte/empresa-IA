@@ -6,7 +6,7 @@ Cómo está conectado el cerebro de Esclusa: qué sostiene todo, qué temas form
 ## Resumen
 
 - 7474 nodos: seccion 6514, documento 541, fuente 162, decision 67, habilidad 65, proceso 38, especialista 34, agente 34, puerta 12, departamento 7.
-- 11895 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 452 AMBIGUAS (para revisar).
+- 11893 relaciones: 58 % EXTRACTADAS (escritas en la fuente), 38 % INFERIDAS (temas compartidos, con puntuación) y 452 AMBIGUAS (para revisar).
 - 15 comunidades de temas.
 
 ## Nodos centrales
@@ -23,7 +23,7 @@ Lo que más cosas conecta. Si cambia, cambia mucho.
 8. **L2 (puerta técnica)** · 85 conexiones
 9. **Catálogo de procesos P01–P38** (`processes/catalog/README.md`) · 85 conexiones
 10. **D-011 · Construir primero, clientes desde el 15/02/2027** · 83 conexiones
-11. **Esclusa · empresa-IA** (`CLAUDE.md`) · 83 conexiones
+11. **Esclusa · empresa-IA** (`CLAUDE.md`) · 82 conexiones
 12. **P22 · Gestión de errores y reintentos** · 72 conexiones
 
 ## Puentes entre temas

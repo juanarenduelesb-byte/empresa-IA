@@ -77,7 +77,7 @@ Con las reglas de docs/35 en la rama. Los subagentes que hagan falta están auto
 - [ ] W17 · docs/42 al día con ese resultado: qué cambia en las seis decisiones, en una página.
 
 ### Línea oficina
-- [ ] O1 · **Un cerebro para invitados:** opción de `tools/brain_build.py` que deja fuera `governance/socios`, `negocio/` y el estudio con empresas reales, con una prueba que falle si se cuela algo. Se deja lista; **no se sube** a la oficina hasta que Juan lo diga.
+- [~] (en curso, tanda de las 00:20, 01:05) O1 · **Un cerebro para invitados:** opción de `tools/brain_build.py` que deja fuera `governance/socios`, `negocio/` y el estudio con empresas reales, con una prueba que falle si se cuela algo. Se deja lista; **no se sube** a la oficina hasta que Juan lo diga.
 
 ### Cierre
 - [ ] I · Tanda de las 07:40. Termina S10, comprueba esclusa.eu y las demos publicadas, escribe `docs/informes/2026-12-27.md` (muy corto: qué hay nuevo y dónde verlo, qué falta, qué falló, qué tiene que decidir Juan) y sube los datos del panel. Todo antes de las 09:15.

@@ -87,6 +87,7 @@ Con las reglas de docs/35 en la rama. Los subagentes que hagan falta están auto
 - [x] R2 · Los guiones, las hojas y los mensajes de V1 a V4, y la guía de N4, probados por alguien que no los hizo.
 - [x] R3 · Repaso de N2, N3, Q14, Q15 y O1 por alguien que no los hizo: traer lo suyo desde archivos sucios distintos, actualizar y recuperar, el detector de órdenes escondidas, las cifras y el cerebro para invitados.
 - [~] (en curso, tanda de las 04:20, 04:25) R4 · Repaso de lo que nadie ha revisado, por alguien que no lo hizo: Q16 (copiar, romper y restaurar de verdad), S7 a S9 (sin publicar) y W16 y W17 (en la rama).
+- [~] (en curso, tanda de las 05:20, 05:26) R5 · Repaso de los arreglos de esta noche que nadie ha revisado (los de R, R2, R3 y S10), por alguien que no los hizo: la caja y las comisiones, importar, recuperar una copia y los números de factura, y el cambio de pantalla, sobre un paquete construido de nuevo.
 
 ### Noches anteriores
 - 25 al 26/12 (18 tandas): 18 de 21 (H1 a H5, E1 a E3, C1, C2, S1, S2, S5, S6 y, en la rama, W12 a W15) y muchos repasos; esclusa.eu de v61 a v74. Quedan E4 (BC3) y S4 (once guías), que esperan a poder leer sus fuentes; S3 sigue en S8 y S10. Ver [informes/2026-12-26.md](informes/2026-12-26.md).

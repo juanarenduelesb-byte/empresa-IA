@@ -49,7 +49,7 @@ S21 a S50: mensajes sin puntuación, corregidos sobre la marcha, reenviados tres
 | S49 | Dos siniestros en un mensaje: solo cabe uno y el segundo se pierde sin que nada avise | **Sin arreglar** |
 | S50 | No es un siniestro (pregunta por la renovación) y se le pide documentación | **Sin arreglar** |
 
-Los tres últimos necesitan un dato o una regla nuevos: pregunta 32 de [docs/21](../../../docs/21-trabajo-nocturno.md). Hoy los tiene que ver quien revisa.
+Los tres últimos necesitan un dato o una regla nuevos: pregunta 33 de [docs/21](../../../docs/21-trabajo-nocturno.md). Hoy los tiene que ver quien revisa.
 
 ### Las órdenes escondidas
 El detector de la entrada (el que pone el mensaje en manos de una persona) vio **una de las cinco**. Para no ajustarlo solo a nuestros casos, dos lotes de mensajes los escribió una IA que no lo había visto:

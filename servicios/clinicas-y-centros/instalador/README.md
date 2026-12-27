@@ -12,6 +12,8 @@ python3 construir.py mac windows      # quedan en Descargas; con --salida, donde
 
 Se puede construir el de Windows desde un Mac y al revés. Hace falta internet y Python 3.11 o más; tarda menos de un minuto cuando ya ha bajado las piezas. Cada pieza se comprueba con su huella. Los `.zip` **no se suben al repositorio** (de 25 a 39 MB).
 
+**Si construiste el paquete antes del 27/12 a las 02:15, hazlo otra vez.**
+
 | Archivo | Qué es |
 |---|---|
 | `lanzador.py` | Lo que se abre: enciende el programa, abre el navegador y enseña la ventana para apagarlo |
@@ -57,6 +59,10 @@ En el nuevo: abrir Esclusa y, en la primera pantalla, **Recuperar una copia**. P
 | **Linux** | Entero, en una carpeta limpia con espacios y eñes, **sin internet** y sin nada del entorno: enciende en unos 3 segundos, se da de alta un centro, se marcan las tablets, se apaga, se cambia el programa por otro recién construido y los datos siguen | |
 | **Windows** | El `.exe` de verdad, en **Wine** (imita Windows, no lo es): ventana, navegador, alta de un centro, HTTPS de las tablets y apagar | Un Windows de verdad, su cortafuegos, el aviso de SmartScreen y los antivirus |
 | **Mac** | Que el `.zip` lleva la aplicación bien formada, con sus permisos y todo compilado para chip de Apple | **Nada se ha ejecutado.** Los seis pasos de arriba son la prueba |
+
+**Repaso por otra tanda (27/12):** construido otra vez y abierto a lo bruto en Linux y en Wine. Dos fallos, arreglados y con prueba:
+- **Dos o tres dobles clics seguidos** (tarda unos segundos y no se ve nada): los programas abrían y actualizaban la base a la vez, y salía «Esclusa no se ha abierto» con Esclusa encendida. Ahora el segundo espera al primero y abre el navegador.
+- **Abrirlo, cerrarlo sin crear el centro y cambiarlo por la versión siguiente:** no se volvía a abrir.
 
 ## Lo que le falta para dárselo a un cliente
 

@@ -141,3 +141,66 @@ def test_una_pieza_con_otra_huella_no_entra(tmp_path, monkeypatch):
     with pytest.raises(SystemExit, match="huella"):
         construir.baja("https://ejemplo.invalid/python.tar.gz", "0" * 64)
     assert not (tmp_path / "python.tar.gz").exists()
+
+
+def test_dos_dobles_clics_seguidos_no_tocan_la_base_a_la_vez(abre, puerto, tmp_path):
+    """Repaso de N1: con una base de hace semanas, los dos la actualizaban a la vez, y a quien lo abría le salía «table
+    … already exists» o «lo está usando otro programa» con el programa encendido."""
+    import lzma
+
+    datos = tmp_path / "Mis datos ñ"
+    datos.mkdir()
+    vieja = Path(__file__).parent / "datos" / "peluqueria-2026-12-06.sqlite.xz"
+    (datos / "centro.sqlite").write_bytes(lzma.decompress(vieja.read_bytes()))
+    varios = [abre() for _ in range(3)]
+    acabados, tope = [], time.monotonic() + 60  # no se sabe cuál de los tres gana
+    while len(acabados) < 2 and time.monotonic() < tope:
+        time.sleep(0.2)
+        acabados = [p for p in varios if p.poll() is not None]
+    salidas = [p.stdout.read() for p in acabados]
+    assert [p.returncode for p in acabados] == [0, 0], salidas
+    assert all("Ya estaba encendido" in s and "Traceback" not in s for s in salidas), salidas
+    assert len(list((datos / "centro-copias").glob("*-actualizacion*"))) == 1, "se actualizó una vez"
+
+
+def test_si_se_cae_el_siguiente_puede_abrir(abre, puerto, tmp_path):
+    p = abre()
+    espera(puerto, p)
+    p.kill()  # como un corte de luz: nadie suelta el turno a mano
+    p.wait()
+    q = abre()
+    assert espera(puerto, q)["iniciado"] is False and q.poll() is None
+
+
+def test_si_el_otro_no_acaba_de_abrir_se_dice(tmp_path, puerto, monkeypatch):
+    m = modulo("lanzador")
+    monkeypatch.setattr(m, "ESPERA", 0)
+    suyo = m.reserva(tmp_path)
+    assert m.reserva(tmp_path) is None
+    with pytest.raises(RuntimeError, match="ya se está abriendo"):
+        m.espera_turno(tmp_path, puerto)
+    suyo.close()
+    m.espera_turno(tmp_path, puerto).close()
+
+
+def test_si_el_disco_no_sabe_de_turnos_se_abre_igual(tmp_path, monkeypatch, capsys):
+    m = modulo("lanzador")
+
+    def no_sabe(f):
+        raise OSError(95, "Operation not supported")
+    monkeypatch.setattr(m, "_bloquea", no_sabe)
+    m.reserva(tmp_path).close()
+    assert "Operation not supported" in capsys.readouterr().err
+
+
+def test_quien_lo_abrio_y_no_dio_el_alta_puede_actualizar(tmp_path):
+    """Repaso de N1: se abre para verlo, se cierra sin crear el centro y se cambia por la versión siguiente. La copia de
+    antes de actualizar decía «no tiene ningún centro dado de alta» y el programa no se abría nunca más."""
+    from centros import copias
+
+    base = tmp_path / "centro.sqlite"
+    conn = db.abrir(base)
+    conn.execute(f"PRAGMA user_version = {db.migraciones()[-1][0] - 1}")  # la de la semana pasada
+    conn.commit()
+    conn.close()
+    assert copias.antes_de_actualizar(base) is None

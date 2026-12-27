@@ -1,5 +1,8 @@
 """Lo que salió al repasar los guiones de demo y la guía (R2, 27/12/2026). Todo inventado."""
 
+import json
+import shutil
+import subprocess
 from datetime import datetime
 from pathlib import Path
 
@@ -67,3 +70,37 @@ def test_la_caja_manda_tambien_quien_vendio_el_producto():
     linea = next(x for x in fuente.splitlines() if x.lstrip().startswith("const sinQuien ="))
     assert "producto" not in linea
     assert "persona_id: sinQuien(l)" in fuente
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="sin Node no se puede ejecutar la pantalla")
+def test_una_pantalla_lenta_no_se_pinta_encima_de_la_siguiente():
+    """S10: se tocaba «Caja» mientras cargaba «Hoy» y, al llegar, «Hoy» se pintaba encima con el menú en «Caja»."""
+    app = APP_JS.read_text(encoding="utf-8")
+    pide = app[app.index("async function api("):app.index("// Envuelve una acción")]
+    desde = app.index("  estado.vista = vista;\n  for (const b of")
+    muestra = app[desde:app.index("\n// ---------- agenda ----------", desde)]
+    muestra = muestra.replace("const f = {", "const f = DE || {", 1)
+    codigo = """
+    const estado = { token: "t" }, salirSesion = () => {}, apartaLoEscrito = () => {};
+    const pintado = [], avisos = [];
+    const pinta = (x) => pintado.push(x), pantallaCargando = () => "cargando", pantallaError = () => "error";
+    const avisa = (m) => avisos.push(m), marcaVista = () => {};
+    globalThis.document = { querySelectorAll: () => [] };
+    """ + pide + "let DE = null;\nfunction muestra(vista) {\n" + muestra + """
+    const tarda = { lenta: 60, rapida: 5, dato: 5 };
+    globalThis.fetch = (ruta) => new Promise((ok) => setTimeout(() => ok({ ok: true, status: 200,
+      json: async () => ruta }), tarda[ruta]));
+    const abre = (v) => { DE = async () => pinta(await api("GET", v)); muestra(v); };
+    const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+    (async () => {
+      abre("lenta"); await espera(10); abre("rapida"); await espera(400); const cambio = pintado.splice(0);
+      abre("lenta"); await espera(100); const sola = pintado.splice(0);
+      const suelto = api("GET", "dato"); abre("rapida"); const llega = await suelto; await espera(50);
+      console.log(JSON.stringify({ cambio, sola, llega, avisos }));
+    })();
+    """
+    r = subprocess.run(["node", "-e", codigo], capture_output=True, text=True, timeout=60, check=False)
+    assert r.returncode == 0, r.stderr[-800:]
+    v = json.loads(r.stdout)
+    # La lenta no pisa a la rápida, ni queda un «Cargando…» suelto; sola, se pinta; y lo que no pide una pantalla llega.
+    assert v == {"cambio": ["rapida"], "sola": ["lenta"], "llega": "dato", "avisos": []}

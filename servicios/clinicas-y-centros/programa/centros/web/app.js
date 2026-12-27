@@ -157,6 +157,7 @@ function recargaAlCerrar() {
   d.addEventListener("close", () => { recargaAlCerrar.puesta = false; if (id) abreFicha(id); else refrescaVista(); }, { once: true });
 }
 async function api(metodo, ruta, cuerpo) {
+  const de = metodo === "GET" ? pantalla.pide : 0;  // qué pantalla lo pide para pintarse, si lo pide una pantalla
   const cab = { "Content-Type": "application/json" };
   if (estado.token) cab.Authorization = "Bearer " + estado.token;
   const texto = cuerpo === undefined ? undefined : JSON.stringify(cuerpo);
@@ -182,8 +183,12 @@ async function api(metodo, ruta, cuerpo) {
     if (Array.isArray(msg)) msg = "Revisa los datos: " + msg.map((e) => e.loc.slice(1).join(".") + " " + e.msg).join("; ");
     throw Object.assign(new Error(msg), { cambiado: !!(datos && datos.cambiado) });
   }
+  if (de && de !== pantalla.va) return new Promise(() => {});  // ya se está en otra: esta no llega a pintarse
   return datos;
 }
+// Cada vez que se cambia de pantalla, `va` sube. Una que tardaba en cargar se pintaba encima de la siguiente, con el menú
+// diciendo otra cosa (S10, 27/12). `pide` solo tiene número mientras una pantalla hace sus primeras peticiones.
+const pantalla = { va: 0, pide: 0, espera: null };
 const sinRespuesta = new Map();  // cambios que se han quedado sin respuesta: qué se pidió → { numero, desde }
 function numeroDePeticion(cambio) {
   for (const [k, v] of sinRespuesta) if (Date.now() - v.desde > 10 * 60000) sinRespuesta.delete(k);
@@ -543,6 +548,7 @@ function salirSesion(llamar = true) {
   if (document.getElementById("dialogo").open) cierraDialogo();  // si no, la ficha se queda delante de la pantalla del PIN
   if (llamar && estado.token) api("DELETE", "/api/sesion").catch(() => {});
   estado.token = null; estado.cat = null; estado.caja = []; estado.pantalla = false;
+  pantalla.va += 1; clearTimeout(pantalla.espera);  // lo que aún cargaba no se pinta encima del «¿Quién eres?»
   for (const t of estado.relojesId) clearInterval(t);
   estado.relojesId = [];
   document.body.classList.remove("modo-pantalla");
@@ -570,8 +576,13 @@ function muestra(vista) {
   estado.vista = vista;
   for (const b of document.querySelectorAll("#pestanas button, #abre-guia")) marcaVista(b, vista);
   const f = { hoy: pintaHoy, clases: pintaClases, taller: pintaTaller, obras: pintaObras, coches: pintaCoches, reservas: pintaReservas, limpiezas: pintaLimpiezas, presupuestos: pintaPresupuestos, agenda: pintaAgenda, clientes: pintaClientes, caja: pintaCaja, informes: pintaInformes, carta: pintaCarta, cocina: pintaCocina, almacen: pintaAlmacen, turnos: pintaTurnos, sala: pintaSala, recepcionista: pintaRecepcionista, gestion: pintaGestion, guia: pintaGuia }[vista];
-  const espera = setTimeout(() => { if (estado.vista === vista) pinta(pantallaCargando()); }, 250);
-  Promise.resolve().then(f).catch((e) => {
+  const va = pantalla.va += 1;
+  clearTimeout(pantalla.espera);
+  const espera = pantalla.espera = setTimeout(() => { if (estado.vista === vista) pinta(pantallaCargando()); }, 250);
+  Promise.resolve().then(() => {
+    pantalla.pide = va;
+    try { return f(); } finally { pantalla.pide = 0; }
+  }).catch((e) => {
     if (estado.token && estado.vista === vista) pinta(pantallaError(e, () => muestra(vista)));
     else if (estado.token) avisa(e.message, true);
   }).finally(() => clearTimeout(espera));

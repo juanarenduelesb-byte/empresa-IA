@@ -243,6 +243,9 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
     cortos = [s for s in servicios if s["duracion_min"] <= 60] or servicios
 
     un_dia = bool({"historia_clinica", "odontograma", "animales", "vehiculos"} & set(perfil.modulos))
+    # En la peluquería, tampoco en lo ya pasado ni hoy, que es el día que se enseña (R2). La semana que viene se deja
+    # como estaba: de ella salen la lista de espera y las citas que nombran los guiones y el Recepcionista.
+    pasado_un_dia = "formula_color" in perfil.modulos
     # Alojamientos (A11, F3 de la auditoría A10): sin las citas, tickets, bonos ni lista de espera de un centro, que
     # contradecían las reservas (entregas de llaves por la mañana a quien no llega hoy, limpiezas repetidas fuera de su
     # módulo, cobros en caja). Su agenda la deja `alojamientos_demo.crear`, a partir de las llegadas de verdad.
@@ -268,7 +271,8 @@ def crear_demo_completa(conn: sqlite3.Connection, sector: str = "peluqueria", ah
                 # a esa hora con otra persona del equipo; en clínicas, ni otra ese mismo día (un paciente no va a
                 # tres sesiones de psicología en una mañana). Se pasa al siguiente de la lista sin tirar otra vez
                 # los dados, para que el resto de la demo salga igual.
-                desde_c, hasta_c = (dia.isoformat(), f"{dia.isoformat()}T24") if un_dia else (hueco.inicio, hueco.fin)
+                desde_c, hasta_c = (dia.isoformat(), f"{dia.isoformat()}T24") if (
+                    un_dia or pasado_un_dia and dia <= hoy) else (hueco.inicio, hueco.fin)
                 elegido = clientes.index(rnd.choice(clientes))
                 for k in range(len(clientes)):
                     cliente = clientes[(elegido + k) % len(clientes)]

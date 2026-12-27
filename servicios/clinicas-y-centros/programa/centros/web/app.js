@@ -1591,13 +1591,17 @@ async function vistaCobrar(resumen) {
       } }, "×")))
       : [h("div", { class: "vacio-ticket" }, h("strong", {}, "Ticket vacío"), h("span", {}, tieneModulo("coches") || tieneModulo("reservas") || tieneModulo("ordenes") || tieneModulo("obras") ? "Toca un producto para añadirlo." : "Toca un servicio o un producto para añadirlo."))]));
     totalEl.replaceChildren(h("span", {}, "Total"), h("strong", {}, euros(total())));
-    quienEl.hidden = !(tieneModulo("comisiones") && estado.caja.some(sinQuien));
+    const deQuien = estado.caja.filter(sinQuien);
+    quienEl.hidden = !(tieneModulo("comisiones") && deQuien.length);
+    quien.options[0].textContent = deQuien.every((l) => l.tipo === "producto") ? `Quien cobra: ${estado.yo.nombre}`
+      : `Sin decir (${deQuien.some((l) => l.tipo === "producto") ? "el servicio no da comisión" : "nadie cobra comisión"})`;
     pintaBonos();
     pintaPagos();
   };
   const anade = (l) => { estado.caja.push(l); refresca(); };
-  // Un servicio suelto o un bono no sabe quién lo hizo (una cita, sí): sin decirlo, nadie cobra su comisión.
-  const sinQuien = (l) => l.tipo !== "producto" && !l.cita_id && !l.plan_linea_id;
+  // Un servicio suelto o un bono no sabe quién lo hizo (una cita, sí): sin decirlo, nadie cobra su comisión. Un producto
+  // no sabe quién lo vendió: sin decirlo, es de quien cobra. Lo que se elige vale para los dos (R2: el producto lo ignoraba).
+  const sinQuien = (l) => !l.cita_id && !l.plan_linea_id;
   const equipo = cat.personas.filter((p) => p.tiene_agenda);
   const quien = h("select", {}, opciones(equipo, equipo.some((p) => p.id === estado.yo.id) ? estado.yo.id : null, "Sin decir (nadie cobra comisión)"));
   const quienEl = h("label", { class: "quien-lo-hizo" }, "Quién lo ha hecho o vendido", quien);

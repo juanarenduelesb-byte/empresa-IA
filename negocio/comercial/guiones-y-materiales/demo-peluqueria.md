@@ -22,7 +22,7 @@ Escucha. Suele ser una libreta, una ficha de cartón o la memoria. Pregunta: «�
 
 **La frase:** «La fórmula es de la peluquería, no de la libreta de Irene».
 
-**Que lo pruebe:** que busque a otra clienta y marque ella dos visitas para comparar.
+**Que lo pruebe:** que busque a **Carmen Romero** y marque ella «Comparar» en dos visitas. No la dejes elegir a cualquiera: casi todas las clientas de la demo están sin fórmulas y saldría una ficha vacía.
 
 **Cuidado:** guarda lo que se apunta. No propone colores ni dice qué mezcla usar.
 
@@ -53,6 +53,8 @@ Pregunta: «¿Cómo calculas a final de mes lo que se lleva cada una?».
 
 **La frase:** «Si no estáis de acuerdo, se abre el detalle y se ve ticket a ticket».
 
+**Si lee el aviso naranja:** hay 288 € cobrados sin decir quién lo hizo, y no dan comisión a nadie. Está puesto así a propósito: es lo que pasa cuando en caja nadie lo apunta.
+
 **Cuidado:** en «Gestión» hay más pestañas de las que caben; desliza hasta «Comisiones». Los importes y los porcentajes son inventados. Al cobrar sale un ticket interno, que no es una factura: para eso está el botón «Factura», al lado. Si lo pregunta, díselo así.
 
 ## Minuto 9 a 10 · Cierre
@@ -64,7 +66,7 @@ Cállate y apunta. Después: «¿Me enseñas cómo apuntas hoy un color?». Al s
 ## Lo que no se promete
 
 - **No factura de verdad todavía**: falta conectarlo con Hacienda (VERI*FACTU).
-- **No hay reservas por internet.** Las citas las da el local.
+- **No hay reservas por internet.** Las citas las da el local. El botón «Recepcionista» del menú es una prueba: no está conectado al teléfono ni a WhatsApp.
 - **No manda WhatsApp ni correos solo.** El WhatsApp sale escrito; el correo está en modo de prueba.
 - **No cobra con tarjeta**: apunta que se ha pagado con tarjeta. El datáfono es el tuyo.
 - **No hace nóminas.** Calcula comisiones; lo que se paga lo decide el dueño con su gestoría.
@@ -81,4 +83,4 @@ Cállate y apunta. Después: «¿Me enseñas cómo apuntas hoy un color?». Al s
 7. **«¿Funciona en la tablet?»** Sí, con la wifi del local, y en el ordenador. Hace falta un ordenador encendido que haga de base.
 8. **«¿Dónde están los datos? ¿Y si se rompe el ordenador?»** En tu ordenador. Las copias salen cifradas a la carpeta que elijas y se recuperan con una clave que se imprime. El disco del ordenador todavía no va cifrado.
 9. **«¿Quién más lo usa?»** Nadie todavía. Buscamos a la primera, y por eso preguntamos antes de vender.
-10. **«¿Cuánto cuesta?»** Lo confirma Álvaro, por escrito y con lo que incluye. ¿Qué pagas ahora al mes, y por qué cosas?
+10. **«¿Cuánto cuesta?»** «Todavía no está a la venta y no te quiero decir una cifra que luego no sea. ¿Qué pagas ahora al mes, y por qué cosas?»

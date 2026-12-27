@@ -51,14 +51,20 @@ Son PIN de la demo, iguales para todo el mundo. No son un secreto.
 - **Deja que pulse él.** Lo que más enseña de la visita es dónde se pierde. No le quites el ratón.
 - **No digas cuánto va a ahorrar.** No lo hemos medido en ningún negocio.
 - **Si no lo sabes, apúntalo** y contesta al día siguiente. Mejor eso que una promesa.
-- **El precio lo confirma Álvaro.** Si lo pregunta, no lo improvises: «te lo paso por escrito esta semana».
+- **No des ningún precio**, ni «más o menos». El programa no está a la venta, y la cifra que digas tú es la que él repetirá en la pregunta 7 de la [hoja de la visita](hoja-de-la-visita.md). Di: «Todavía no está a la venta y no te quiero decir una cifra que luego no sea». No prometas mandarla: el precio lo confirma Álvaro cuando lo haya.
 
 ## Lo que hay que decir en las tres visitas
 
 - Todavía **no lo usa ningún negocio**. Buscamos a los primeros.
 - **No se puede instalar mañana.** Falta un instalador probado en un ordenador que no sea nuestro.
+- **El Recepcionista no se ofrece.** En el menú de la peluquería y del taller hay un botón con ese nombre. Si pregunta: «contesta por escrito y da citas, pero todavía no está conectado al teléfono ni a WhatsApp».
 - Los **textos legales** son borradores hasta que los revise un abogado, y los fiscales, un asesor.
 
 ## Comprobado
+
+El 27/12/2026 lo repasó otra tanda, sobre la v76. Tres cosas del programa se han corregido y **solo se verán cuando se publique la siguiente versión de las demos**; hasta entonces:
+- **Bar:** «Patatas con alioli» y «Huevos rotos con jamón» salen en «No lo lleva» con gluten, aunque comparten freidora con las croquetas. Si te lo dice un cocinero, tiene razón. En la nueva salen en «Puede llevar trazas».
+- **Peluquería:** al cobrar, la comisión de la mascarilla va a Sara, que está en caja, y no a Marta. En la nueva va a quien elijas.
+- **Peluquería:** Andrea Herrera y Sergio Rubio tienen dos citas el mismo día. En la nueva, no.
 
 El 26/12/2026, sobre la versión publicada (v74): cada paso de los tres guiones, uno a uno, a 1440, 820 y 390 píxeles de ancho. Se repite con `tools/ensayo_guiones.mjs`, y hay que repetirlo cada vez que se publique una versión de las demos. Lo que **no** se ha comprobado: los diez minutos, que son una estimación sin nadie delante; cuánto tarda en abrir con la conexión de un local; y si a un dueño le importa.

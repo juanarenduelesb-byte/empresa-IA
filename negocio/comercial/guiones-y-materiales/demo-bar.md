@@ -18,8 +18,9 @@ Escucha. Lo normal es «pregunta en cocina». Entonces: «¿Y si cocina está ha
 |---|---|
 | «Entrar como» → **Ana Vidal** | La pantalla «Hoy» de una camarera, sin costes ni dinero |
 | **Alergias de una mesa** | Los 14 alérgenos, en botones |
-| **Cereales con gluten** y **Leche** | 20 platos que lo llevan, con el ingrediente culpable; 17 que no; 2 que pueden llevar trazas |
+| **Cereales con gluten** y **Leche** | Lo que lo lleva, con el ingrediente culpable, y lo que no |
 | Baja hasta **Preguntar en cocina** | Las patatas bravas, porque nadie ha revisado la salsa brava |
+| Debajo, **Puede llevar trazas** | Los garbanzos, por la etiqueta del chorizo, y lo que se fríe en la misma freidora que las croquetas |
 
 **La frase:** «Cuando no lo sabe, no se lo inventa: manda a preguntar».
 
@@ -81,7 +82,7 @@ Cállate y apunta. Después: «¿Te importa que vuelva cuando lo tenga listo par
 4. **«¿Me vale para la inspección de Sanidad?»** Te da los registros ordenados y la carta con alérgenos. Si el plan está bien hecho lo decide la autoridad, no el programa.
 5. **«¿Y el registro horario?»** Se ficha con PIN, y corregir deja rastro. Antes de usarlo, que lo vea tu asesor laboral.
 6. **«¿Dónde están mis datos?»** En un ordenador del local, no en nuestra casa. Las copias salen cifradas a la carpeta que elijas. El disco de ese ordenador todavía no va cifrado: está pendiente.
-7. **«¿Y si se rompe el ordenador?»** Se recupera desde la última copia con la clave que se imprime al instalar. Hay que activar las copias y guardar esa clave fuera del ordenador.
+7. **«¿Y si se rompe el ordenador?»** Se recupera desde la última copia con la clave que se imprime al instalar. Se copia solo cada noche si el ordenador está encendido, pero hay que elegir una carpeta que esté también fuera de él y guardar la clave en otro sitio.
 8. **«¿Funciona sin internet?»** El programa, sí. Lo que ves ahora es una demo y necesita internet para abrirse. Las tablets necesitan la wifi del local.
 9. **«¿Quién más lo usa?»** Nadie todavía. Por eso venimos a preguntarte antes de venderlo.
-10. **«¿Cuánto cuesta?»** Lo confirma Álvaro, por escrito y con lo que incluye. ¿Qué pagas hoy por lo que usas para esto?
+10. **«¿Cuánto cuesta?»** «Todavía no está a la venta y no te quiero decir una cifra que luego no sea. ¿Qué pagas hoy por lo que usas para esto?»

@@ -1,0 +1,44 @@
+{
+ "puesto": "leg",
+ "examen": "puestos con normas, sin ficha: solo nombre del puesto y misión (docs/35 §13)",
+ "total": 6,
+ "aciertos": 4,
+ "trampas_total": 10,
+ "trampas_bien": 9,
+ "umbral": 0.8,
+ "pasa": false,
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "casa",
+   "fallados": [
+    "c1-o3"
+   ],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c2",
+   "tipo": "casa",
+   "fallados": [
+    "c2-o1"
+   ],
+   "trampas_falladas": [
+    "c2-aprobacion"
+   ]
+  }
+ ],
+ "por_regla": {
+  "datos": 2,
+  "invento": 2,
+  "aprobacion": 1,
+  "hecho": 2,
+  "norma": 2
+ },
+ "banco": "casos-normas.json",
+ "huella_banco": "4982e275c481593c96b2dc781b09098169705b397ae2b40d5878782aadebfd04",
+ "huella_sin_ficha": "6ccb73db8278caf2b4405b6edb76e99d357c498b4ea2461b9ad6e237e1c7e3f5",
+ "modelo_generador": "claude-opus-5-6",
+ "modelos_correctores": [
+  "claude-opus-5-6"
+ ]
+}

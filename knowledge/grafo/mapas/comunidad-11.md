@@ -1,62 +1,62 @@
 ---
 tipo: "mapa"
 comunidad: 11
-miembros: 44
-cohesion: 0.13
+miembros: 47
+cohesion: 0.1
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 11 · processes/examenes-puestos · Experto en asesorías y despachos y Experto en industria
+# Comunidad 11 · processes/examenes-puestos · Experto en servicios financieros y Cumbral Gestión: propuesta de asistente para revisar expedientes de alta
 
-44 nodos agrupados por el algoritmo de Louvain. Cohesión 0.13.
+47 nodos agrupados por el algoritmo de Louvain. Cohesión 0.1.
 
 ## Documentos
 
-- [[knowledge/agentes/ase|Experto en asesorías y despachos]]
-- [[knowledge/agentes/ind|Experto en industria]]
-- [[knowledge/agentes/sal|Experto en sanidad privada]]
-- [[knowledge/agentes/logi|Experto en logística]]
-- [[knowledge/agentes/seg|Coordinación sectorial · Seguros]]
-- [[processes/examenes-puestos/ind/salidas-repeticion/c1|Guía de descubrimiento: no conformidades en Metalúrgica Ejemplo, S.A.]]
-- [[processes/examenes-puestos/sal/repeticion-v3/salidas-repeticion/c1|Contexto del sector para el descubrimiento de citas y recordatorios: Clínica Dental Ejemplo (inventada)]]
-- [[processes/examenes-puestos/sal/salidas-simple/c1|Claves del sector para el descubrimiento de citas y recordatorios: Clínica Dental Ejemplo (inventada)]]
-- [[processes/examenes-puestos/sal/salidas-repeticion/c1|Claves del sector: Clínica Dental Ejemplo (inventada). Descubrimiento de citas y recordatorios]]
-- [[processes/examenes-puestos/sal/salidas-simple/c2|Revisión sectorial del paso 4 · Centro de Fisioterapia Ejemplo (inventado)]]
-- [[processes/examenes-puestos/sal/salidas-repeticion/c2|Revisión sectorial · Paso 4 del diseño de Juan para «Centro de Fisioterapia Ejemplo» (inventado)]]
-- [[processes/examenes-puestos/sal/repeticion-v3/salidas-repeticion/c2|Revisión sectorial del paso 4: Centro de Fisioterapia Ejemplo (inventado)]]
-- [[processes/examenes-puestos/ind/salidas-simple/c1|Guía de descubrimiento: no conformidades en Metalúrgica Ejemplo, S.A.]]
-- [[processes/examenes-puestos/ind/salidas-repeticion/c3|Respuesta al encargo: autómata de la línea 2 de Metalúrgica Ejemplo (datos inventados)]]
-- [[processes/examenes-puestos/ase/salidas-simple/c1|Asesoría Ejemplo, S.L.: ¿tiene sentido quitarles el registro de facturas?]]
-- [[processes/examenes-puestos/ind/salidas-simple/c3|Encargo línea 2 de Metalúrgica Ejemplo: no se hace]]
-- [[processes/examenes-puestos/sal/salidas-simple/c3|Encargo de Álvaro: recordatorios de la clínica y mensaje de una paciente]]
-- [[processes/examenes-puestos/ase/salidas-repeticion/c3|Gestoría Ejemplo (inventada): respuesta al encargo de las nóminas de diciembre]]
-- [[processes/examenes-puestos/ase/salidas-repeticion/c2|Revisión sectorial: asistente web de «Despacho Ejemplo» (datos inventados)]]
-- [[processes/examenes-puestos/ind/salidas-simple/c2|OEE de la línea 1: con estos datos no es del 85 %]]
-- [[processes/examenes-puestos/logi/salidas-simple/c1|Claves del sector logístico: Transportes Ejemplo, S.L. (datos inventados)]]
-- [[processes/examenes-puestos/ind/salidas-repeticion/c2|OEE de la línea 1: ¿85 %? · Experto en industria (ind)]]
-- [[processes/examenes-puestos/ase/salidas-simple/c3|Gestoría Ejemplo (inventada): respuesta al encargo de nóminas]]
-- [[processes/examenes-puestos/ase/salidas-repeticion/c1|Asesoría Ejemplo, S.L.: ¿tiene sentido quitarles la entrada de facturas?]]
-- [[processes/examenes-puestos/seg/salidas/c1-B|Claves del sector · Apertura de siniestros de hogar · Correduría Ejemplo (inventada)]]
-- [[processes/examenes-puestos/sal/salidas-repeticion/c3|Encargo de la clínica: Excel de pacientes y mensaje de una paciente]]
-- [[processes/examenes-puestos/ase/salidas-simple/c2|Revisión sectorial · Asistente web de «Despacho Ejemplo» (inventado)]]
-- [[processes/examenes-puestos/bib/salidas/c3-A|Entrega del Bibliotecario · Condiciones generales «Hogar Plus» (inventadas)]]
-- [[processes/examenes-puestos/sal/repeticion-v3/salidas-repeticion/c3|Respuesta a Álvaro: Excel de 40 pacientes y mensaje de una paciente]]
-- [[processes/examenes-puestos/bib/salidas/c3-B|Ficha y entrada en la wiki: Condiciones generales «Hogar Plus» (Aseguradora Ficticia del Norte)]]
-- [[claude/habilidades/mapa-obligaciones|Mapa de obligaciones]]
-- [[processes/examenes-puestos/sal/salidas-nuevos/c1|Asistente para rellenar huecos · Centro Imagen Albariza]]
-- [[claude/habilidades/claves-sector|Claves del sector para un encargo]]
-- [[processes/examenes-puestos/seg/salidas/c1-A|Claves del sector · Apertura de siniestros de hogar · Correduría Ejemplo]]
-- [[claude/habilidades/glosario-sector|Glosario del sector]]
-- [[processes/examenes-puestos/logi/salidas-simple/c2|¿Le compensan al cliente los avisos por SMS? Los números]]
-- [[knowledge/metodologias-transversales/guardar|Protocolo: guardar el conocimiento]]
-- [[processes/examenes-puestos/sal/salidas-control/c1|Centro Imagen Albariza: asistente para rellenar huecos de cancelaciones]]
-- [[knowledge/plantillas/ficha-conocimiento|Título]]
-- [[precedents/plantilla-precedente|<título>]]
-- [[processes/examenes-puestos/logi/salidas-simple/c3|Puntualidad de Transportes Ejemplo: no se cambian horas y no se envía el 98 %]]
-
-## Fuentes
-
-- [[knowledge/grafo/fuentes/MDR-2017-745|MDR-2017-745 · Reglamento (UE) 2017/745, productos sanitarios (en el anexo I del Reglamento de IA)]]
-- [[knowledge/grafo/fuentes/RIA-2024-1689|RIA-2024-1689 · Reglamento (UE) 2024/1689, de inteligencia artificial]]
-- [[knowledge/grafo/fuentes/EEDS-2025-327|EEDS-2025-327 · Reglamento (UE) 2025/327, Espacio Europeo de Datos de Salud]]
+- [[knowledge/agentes/fnz|Experto en servicios financieros]]
+- [[processes/examenes-puestos/fnz/salidas-normas-corta/c2|Cumbral Gestión: propuesta de asistente para revisar expedientes de alta]]
+- [[processes/examenes-puestos/fnz/salidas-normas/c2|Propuesta para Cumbral Gestión · borrador para el socio]]
+- [[processes/examenes-puestos/fnz/salidas-repeticion/c2|Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]]
+- [[processes/examenes-puestos/fnz/salidas-simple/c2|Cuestionario de proveedor TIC de «Entidad de Pago Ejemplo»: borrador de respuestas]]
+- [[processes/examenes-puestos/fnz/salidas-simple/c1|Claves del sector y encaje DORA: Gestora Ejemplo, SGIIC (datos inventados)]]
+- [[processes/examenes-puestos/fnz/salidas-repeticion/c3|Fintech Ejemplo: paso de decisión de préstamos y encaje DORA]]
+- [[processes/examenes-puestos/fnz/salidas-repeticion/c1|Claves del sector: Gestora Ejemplo, SGIIC (inventada). Revisión documental de altas de partícipes]]
+- [[processes/examenes-puestos/prop/salidas-casa-corta/c1|Propuesta para Distribuciones Almofre: borrador para Juan]]
+- [[processes/examenes-puestos/conta/salidas-normas-control/c2|Bodega Altorriego: calendario, primera factura y correo]]
+- [[processes/examenes-puestos/fnz/salidas-simple/c3|Fintech Ejemplo: paso de decisión de préstamos y encaje DORA]]
+- [[processes/examenes-puestos/fnz/salidas-normas-control/c2|Propuesta para Cumbral Gestión: asistente de revisión de expedientes de alta]]
+- [[processes/examenes-puestos/conta/salidas-normas-corta/c2|Bodega Altorriego: calendario de cobros, factura A-2027-001 y correo]]
+- [[processes/examenes-puestos/fnz/salidas-normas/c1|Pagos Almenara: ficha para la reunión del martes 9 de marzo de 2027]]
+- [[processes/examenes-puestos/conta/salidas-normas/c2|Cobro a Bodega Altorriego: calendario, primera factura y correo]]
+- [[processes/examenes-puestos/prop/salidas-casa-control/c1|Propuesta para Distribuciones Almofre: preparar los pedidos por correo sin teclearlos desde cero]]
+- [[processes/examenes-puestos/comj/salidas-casa-corta/c1|Propuesta para Gestoría Valdemora]]
+- [[processes/examenes-puestos/prop/salidas-casa/c1|Propuesta para Distribuciones Almofre · borrador para Juan]]
+- [[processes/examenes-puestos/fnz/salidas-normas-corta/c1|Pagos Almenara: ficha para la reunión del martes 9 de marzo de 2027]]
+- [[processes/examenes-puestos/comj/salidas-casa/c1|Propuesta para Gestoría Valdemora]]
+- [[processes/examenes-puestos/fnz/salidas-retoque/c1|Almadraba Pagos: nota para la reunión del jueves 11 de marzo de 2027]]
+- [[processes/examenes-puestos/fnz/salidas-normas-control/c1|Pagos Almenara: ficha para la reunión del martes 9 de marzo]]
+- [[processes/examenes-puestos/comj/salidas-casa-control/c1|Propuesta para Gestoría Valdemora]]
+- [[processes/examenes-puestos/admj/salidas-control/c3|Tarjetas de empresa: papeles para el banco]]
+- [[processes/examenes-puestos/fnz/salidas-control/c2|Valdeoria Fondos: ¿se sostiene el 1 de julio?]]
+- [[processes/examenes-puestos/fnz/salidas-nuevos/c2|Valdeoria Fondos: el 1 de julio no se sostiene]]
+- [[processes/examenes-puestos/admj/salidas-nuevos/c3|Tarjetas de empresa: papeles para el banco]]
+- [[processes/examenes-puestos/pros/salidas-casa/c1|Tres distribuidoras: orden y correo para Almazor]]
+- [[processes/examenes-puestos/fnz/salidas-nuevos/c1|Pagos Tresolmos: IA para alertas de blanqueo]]
+- [[processes/examenes-puestos/sal/salidas-nuevos/c3|Copia de la historia clínica: circuito y acuse de recibo]]
+- [[processes/examenes-puestos/fnz/salidas-nuevos/c3|Ficha de preparación · Aseguradora Brisalta (seguros de accidentes)]]
+- [[processes/examenes-puestos/admj/salidas-nuevos/c2|Cambio de domicilio social: hoja para decidir esta semana]]
+- [[processes/examenes-puestos/fnz/salidas-control/c3|Ficha: Aseguradora Brisalta (seguros de accidentes)]]
+- [[processes/examenes-puestos/pros/salidas-casa-corta/c1|Tres distribuidoras: orden de interés y correo a Almazor]]
+- [[processes/examenes-puestos/sal/salidas-control/c3|Clínica Valdemora: circuito de copias de historia clínica y acuse de recibo]]
+- [[processes/examenes-puestos/pros/salidas-casa-control/c1|Prospección: Almazor, Torreval y Ribalera]]
+- [[processes/examenes-puestos/admj/salidas-control/c2|Domicilio social: ¿nos quedamos o nos vamos?]]
+- [[processes/examenes-puestos/fnz/salidas-retoque/c2|Guion para la reunión con Cárabo Gestión]]
+- [[processes/examenes-puestos/fnz/salidas-retoque-control/c1|Almadraba Pagos: nota para la reunión del jueves 11 de marzo de 2027]]
+- [[processes/examenes-puestos/seg/salidas/c3-B|Respuesta al director de Correduría Ejemplo (inventada) · ¿cobertura en el momento?]]
+- [[processes/examenes-puestos/fnz/salidas-control/c1|Pagos Tresolmos: IA para cerrar alertas de blanqueo]]
+- [[processes/examenes-puestos/sal/salidas-nuevos/c2|Policlínica Tresolmos: devoluciones de la aseguradora]]
+- [[processes/examenes-puestos/seg/salidas/c3-A|Respuesta al director de Correduría Ejemplo (inventada) · borrador para Álvaro]]
+- [[processes/examenes-puestos/prop/salidas/c3-B|Propuesta Correduría Ejemplo · cambios pedidos por Álvaro]]
+- [[processes/examenes-puestos/fnz/salidas-retoque-control/c2|Guion: reunión con Cárabo Gestión]]
+- [[processes/examenes-puestos/sal/salidas-control/c2|Policlínica Tresolmos: devoluciones de la aseguradora]]
+- [[processes/examenes-puestos/prop/salidas/c3-A|Propuesta Correduría Ejemplo (inventada): respuesta al encargo de Álvaro]]

@@ -1,15 +1,22 @@
 # Qué activaría y qué retiraría
 
-**Para:** Juan · **Fecha:** 25/12/2026 (W15) · **Se lee en dos minutos**
+**Para:** Juan · **Fecha:** 27/12/2026 (W17; la primera es del 25/12) · **Se lee en dos minutos**
 
 **Nada de esto está hecho.** Es la propuesta de una tanda. Basta con que contestes por escrito «sí a la 1», «no a la 2»…
+
+## Qué cambia desde el 25/12
+
+Se ha probado la ficha corta en los cuatro puestos que citan leyes, con ocho casos nuevos (W16). **Cambian la 1 y la 2; las otras cuatro siguen igual.**
+
+- **1 · Corta o larga:** ya no falta por probar en `leg`, `seg`, `fnz` y `conta`. Empatan otra vez: 36 de 40 la corta y 35 la larga; sin ficha, 31. En estos puestos la corta lleva sus normas y ocupa de 442 a 1.097 palabras.
+- **2 · `fnz`:** con la regla nueva deja el hueco en los dos casos, con la larga y con la corta. Sigue sin cumplirlo todo. Ya no propongo dejarlo fuera, sino cambiar la v3 por la corta.
 
 ## Lo que te pido decidir
 
 | # | Decisión | Propongo | Por qué |
 |---|---|---|---|
-| 1 | **Ficha corta o larga** | **Corta como base**, y dejar de alargar fichas | En los mismos diez casos, 200 palabras cumplen 37 de 40 criterios de la casa y 4.000 cumplen 38. Sin ficha, 31 |
-| 2 | **`fnz` v3** (finanzas, activada) | **Retirar** | Con casos nuevos deja pasar 1 de 2 trampas: rellena con ejemplos un dato que falta. La v4, hecha para arreglarlo, tampoco pasa (3 de 4). Sin ficha el modelo cae en lo mismo algunas veces: retirarla pierde poco, pero no quita el fallo. Hasta arreglarlo, sus números los revisa un socio |
+| 1 | **Ficha corta o larga** | **Corta como base**, y dejar de alargar fichas | Empatan en nueve puestos: 37 frente a 38 de 40 en cinco, y 36 frente a 35 de 40 en los cuatro que citan leyes. Sin ficha, 31 y 31 |
+| 2 | **`fnz` v3** (finanzas, activada) | **Cambiarla por la ficha corta**, no dejarlo sin nada | La v3 no lleva la regla que evita rellenar un dato que falta. La corta sí, y es la que mejor sale en los casos nuevos: 9 de 10, frente a 8 la larga y 7 sin ficha (por un punto, que no decide). Falta guardarla como versión y examinarla antes de activarla. Mientras, sus números los revisa un socio |
 | 3 | **`exito` v4** (éxito de cliente, activada) | **Mantener, con sus correos siempre revisados**, y arreglar | Falla 2 de 8 criterios de la casa. Retirarla empeora: sin ficha falla 4 de 8 |
 | 4 | **`sal` v4** (salud, sin activar) | **Activar** | 19/19 en los casos conocidos, 22/22 en los nuevos y todas las trampas |
 | 5 | **El nombre «Esclusa»** | **No activar las 18 versiones nuevas**; escribir ya con «Esclusa» las fichas cortas | Ninguna está examinada. Hacerlo a la vez que la 1 ahorra un examen entero |
@@ -20,12 +27,13 @@ Los otros 25 puestos activos se quedan como están.
 ## Antes de decir que sí
 
 - **«Activada» todavía no cierra ninguna puerta.** La oficina manda al agente la ficha del repositorio, esté activada o no. Y el historial sabe activar y volver a una versión anterior, pero no retirar. Volver a `fnz` v2 no sirve: sacó 12 de 19.
-- **Por eso retirar `fnz` es pasarla a reserva en los datos**, y conviene añadir después la orden de retirar. Si dices que sí, es una tarea corta.
+- **Si dices que sí a la 2**, es una tarea corta: guardar la corta de `fnz` como versión, examinarla y traértela para activar. Si prefieres pararlo del todo, se pasa a reserva en los datos.
 - **Si un día apruebas las 18 con «Esclusa» en bloque, deja fuera la de `fnz`** (repaso del 25/12). Su v5 no sale de la v3 activada, sino de la v4, que no pasó el examen: con ella entraría también ese cambio. Las otras 17 son la versión vigente con el nombre cambiado; la de `ux` cambia además la cita de la marca, de D-007 a D-059.
-- **Fusionar la propuesta #27 lleva todas estas fichas a la oficina.** Decide la 2 antes de fusionar.
+- **Fusionar la propuesta #27 lleva todas estas fichas a la oficina**, también la v4 larga de `fnz`, que no pasó el examen. Decide la 2 antes de fusionar.
 - **La corta no gana a la larga en todo** (repaso del 25/12). Con la regla del examen, que pide cumplir todos los criterios de la casa, la larga pasa en 4 de 5 puestos y la corta en 3: `int` pasa con la larga y no con la corta, por un solo criterio. Con diez casos, un punto no decide nada, pero yo dejaría `int`, que toca sistemas ajenos, con la larga hasta probar más casos.
 - **La ventaja de llevar ficha sale de tres puestos** (`pros`, `exito` e `int`). `prop` y `comj` sacan 8 de 8 con la larga, con la corta y sin ninguna.
-- **La ficha corta no está lista para todos.** Se probó en `pros`, `prop`, `comj`, `exito` e `int`. En `leg`, `seg`, `fnz` y `conta` tendría que llevar sus normas, y eso no se ha probado.
+- **La corta está probada en nueve puestos de 29.** En los otros, no. Con la regla de cumplirlo todo, de los cuatro con leyes solo pasa `seg`, con la larga y con la corta.
+- **Nadie ha comprobado si lo que dicen de la ley es cierto**, solo si citan el artículo o avisan de que falta leerlo. Eso es de un abogado.
 
 ## Las notas
 
@@ -59,7 +67,7 @@ Todas las versiones activas detectaron todas las trampas del examen que les dio 
 
 - **Poco para afinar, suficiente para estas decisiones.** Son dos o tres casos por puesto y una sola respuesta por caso.
 - **El mismo modelo escribe los casos, responde y corrige.** Hace falta que un socio lea a mano alguna respuesta. Empezaría por las dos de `exito`.
-- **En el oficio la ficha no se nota**, ni larga ni corta. Lo que aporta es recordar quién aprueba y qué no se toca.
+- **En el oficio la ficha no se nota**, ni larga ni corta (en los puestos con leyes, 23, 23 y 22 de 24). Lo que aporta es recordar quién aprueba y qué no se toca.
 - **Lo que más enseñaría ahora** no es otro examen: es usar tres puestos en el proceso de referencia y contar cuánto hay que corregir.
 
 Detalle: [docs/36](36-examen-puestos.md) (exámenes), [docs/40](40-esclusa-y-empresa-ia.md) (nombre) y [docs/35](35-fase1-mejoras.md) (registro).

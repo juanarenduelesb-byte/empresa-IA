@@ -456,3 +456,42 @@ def test_la_ficha_corta_solo_lleva_lo_que_ya_dice_la_ficha_y_no_pasa_por_una_ver
     X.generar_simple("pros", "c1", "Entrega", "a" * 64, "modelo-g", "x", tmp_path, "casa-corta")
     gen = json.loads((d / "generacion-casa-corta.json").read_text(encoding="utf-8"))
     assert gen["huella_ficha_corta"] == "a" * 64 and "huella_v1" not in gen
+
+
+# --- Puestos que citan leyes (W16, docs/35 §13) --------------------------------------------------------------------
+
+def test_el_banco_de_los_puestos_con_normas_no_dice_que_haya_fichas_y_lleva_cinco_reglas():
+    for p, (nombre, mision) in X.MISIONES_NORMAS.items():
+        m = X.mensaje_banco_normas(p)
+        assert nombre in m and mision in m and all(t in m for t in X.REGLAS_NORMAS.values())
+        for palabra in ("ficha", "repet", "retoque", "corrector", "80 %", "cuatro reglas", "siete por caso"):
+            assert palabra not in m.lower()
+        casos = json.load(open(X.CARPETA / p / "casos-normas.json", encoding="utf-8"))
+        X.comprobar_casos_casa(casos, p, X.REGLAS_NORMAS)
+        with pytest.raises(X.ExamenInvalido):  # con las cuatro de la casa no vale: aquí hay una más
+            X.comprobar_casos_casa(casos, p)
+    with pytest.raises(X.ExamenInvalido):
+        X.mensaje_banco_normas("pros")
+
+
+def test_la_ficha_corta_de_un_puesto_con_normas_las_lleva_con_sus_palabras():
+    for p in X.MISIONES_NORMAS:
+        corta, larga = X.ficha_corta(p), X.instrucciones(p, "v1")
+        apartado = corta.split("## Normas ya leídas")[1].splitlines()
+        normas = [x[2:] for x in apartado if x.startswith("- ")]
+        assert normas and all(x in larga and X.CITA_DE_NORMA.search(x) for x in normas)
+        assert len(corta.split()) < len(larga.split()) / 5
+    for p in X.MISIONES_CASA:
+        assert "Normas ya leídas" not in X.ficha_corta(p)
+
+
+def test_el_resultado_guardado_de_los_puestos_con_normas_sale_de_sus_correcciones():
+    for p in X.MISIONES_NORMAS:
+        casos = json.load(open(X.CARPETA / p / "casos-normas.json", encoding="utf-8"))
+        for modo in ("normas", "normas-corta", "normas-control"):
+            corr, r = (json.load(open(X.CARPETA / p / X.MODOS[modo][k], encoding="utf-8"))
+                       for k in ("correccion", "resultado"))
+            hecho = X.resultado_simple(p, casos, corr, X.MODOS[modo]["examen"])
+            assert {k: r[k] for k in hecho} == hecho
+            assert r["por_regla"] == {k: sum(f"{c['id']}-{k}" in corr[c["id"]]["cumplidos"] for c in casos)
+                                      for k in X.REGLAS_NORMAS}

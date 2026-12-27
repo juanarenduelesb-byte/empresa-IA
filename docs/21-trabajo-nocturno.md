@@ -73,8 +73,8 @@ Lee su `CLAUDE.md`, `web/src/servicios/LEEME.md` y `docs/publicar-desde-github.m
 
 ### Línea agentes (rama `fase-1-mejoras`, nunca `main`)
 Con las reglas de docs/35 en la rama. Los subagentes que hagan falta están autorizados. **No se activa ni se desactiva nada.**
-- [~] (en curso, tanda de las 01:20, 01:32) W16 · **Ficha corta para `fnz`, `conta`, `leg` y `seg`**, con sus normas ya leídas y sin relleno, examinada con casos nuevos frente a la larga y a no llevar ficha. En `fnz`, el fallo que hay que quitar es rellenar con ejemplos un dato que falta.
-- [ ] W17 · docs/42 al día con ese resultado: qué cambia en las seis decisiones, en una página.
+- [x] W16 · **Ficha corta para `fnz`, `conta`, `leg` y `seg`**, con sus normas ya leídas y sin relleno, examinada con casos nuevos frente a la larga y a no llevar ficha. En `fnz`, el fallo que hay que quitar es rellenar con ejemplos un dato que falta.
+- [x] W17 · docs/42 al día con ese resultado: qué cambia en las seis decisiones, en una página.
 
 ### Línea oficina
 - [~] (en curso, tanda de las 00:20, 01:05) O1 · **Un cerebro para invitados:** opción de `tools/brain_build.py` que deja fuera `governance/socios`, `negocio/` y el estudio con empresas reales, con una prueba que falle si se cuela algo. Se deja lista; **no se sube** a la oficina hasta que Juan lo diga.

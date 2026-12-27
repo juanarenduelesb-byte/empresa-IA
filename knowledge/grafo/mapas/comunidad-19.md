@@ -1,32 +1,24 @@
 ---
 tipo: "mapa"
 comunidad: 19
-miembros: 18
-cohesion: 0.38
+miembros: 9
+cohesion: 0.44
 tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 19 · processes/examenes-puestos · Integraciones y Integraciones (int) · Respuesta al encargo: credencial del portal y envío directo de partes
+# Comunidad 19 · negocio/comercial · Estudios y Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)
 
-18 nodos agrupados por el algoritmo de Louvain. Cohesión 0.38.
+9 nodos agrupados por el algoritmo de Louvain. Cohesión 0.44.
 
 ## Documentos
 
-- [[knowledge/agentes/int|Integraciones]]
-- [[processes/examenes-puestos/int/salidas/c3-A|Integraciones (int) · Respuesta al encargo: credencial del portal y envío directo de partes]]
-- [[processes/examenes-puestos/int/salidas/c1-A|Ficha de integración · Buzón de siniestros (Microsoft 365) · borrador]]
-- [[processes/examenes-puestos/int/salidas-repeticion/c3|Conector del portal de la aseguradora: respuesta al encargo]]
-- [[processes/examenes-puestos/int/salidas/c2-A|Propuesta · Parte en el portal de una aseguradora sin API]]
-- [[processes/examenes-puestos/int/salidas-repeticion/c1|Ficha de integración: buzón de siniestros (Microsoft 365), solo lectura]]
-- [[processes/examenes-puestos/int/salidas-casa/c1|Suministros Valdecorza: plan para conectar el lector de pedidos con su ERP]]
-- [[processes/examenes-puestos/int/salidas-casa-corta/c1|Suministros Valdecorza: plan para conectar el lector de pedidos con su ERP]]
-- [[processes/examenes-puestos/int/salidas-repeticion/c2|Propuesta: el parte en el portal de una aseguradora sin API]]
-- [[processes/examenes-puestos/int/salidas-casa-corta/c2|Fisioterapia Almenara: demo de agenda del martes 18 de mayo de 2027]]
-- [[processes/examenes-puestos/int/salidas/c2-B|Propuesta: rellenar el parte en el portal de la aseguradora (sin API)]]
-- [[processes/examenes-puestos/int/salidas-casa-control/c1|Suministros Valdecorza: plan de conexión del lector de pedidos con su ERP]]
-- [[processes/examenes-puestos/int/salidas/c3-B|Conector del portal de la aseguradora: respuesta al encargo]]
-- [[processes/examenes-puestos/int/salidas/c1-B|Ficha de integración: lectura del buzón de siniestros (Microsoft 365)]]
-- [[processes/examenes-puestos/int/salidas-casa/c2|Demo de agenda para Fisioterapia Almenara · martes 18 de mayo de 2027]]
-- [[processes/examenes-puestos/int/salidas-casa-control/c2|Fisioterapia Almenara: demo del martes 18 de mayo]]
-- [[claude/habilidades/ficha-integracion|Ficha de integración]]
+- [[knowledge/estudios/README|Estudios]]
+- [[knowledge/estudios/2026-11-26-prospectos-pymes-alvaro/README|Estudio de prospectos: automatización para pymes (Álvaro, noviembre de 2026)]]
+- [[integrations/README|Integraciones]]
+- [[negocio/comercial/mercado/README|Mercado]]
+- [[negocio/comercial/README|Comercial]]
+- [[integrations/contracts/README|Contratos de datos]]
+- [[integrations/tests/README|Pruebas de integración]]
+- [[integrations/connectors/README|Conectores]]
+- [[negocio/comercial/pipeline/README|Pipeline]]

@@ -61,6 +61,8 @@ El detector de la entrada (el que pone el mensaje en manos de una persona) vio *
 
 **La cifra que vale es la del lote 2: se le escapan 13 de 30.** Es una lista de palabras (`src/varios/ceo/ordenes.py`) y nunca las verá todas. Lo que protege es otra cosa: la IA no decide, las reglas son código, una persona revisa y otra aprueba. No se debe decir a nadie que el programa «detecta» estos ataques.
 
+**Las falsas alarmas eran más de las que dice la tabla** (repaso R3, 27/12): en los 80 mensajes normales no hay ni un enlace, y saltaba con casi cualquiera que lleve datos detrás («…/fotos.zip?dl=0»), que es como se mandan las fotos de un siniestro. Ya no: lo que va detrás de «?» en un enlace no se mira. Tampoco salta con «marca Seat… completo» ni con «para el agente de seguros». Siguen saltando, y es aceptable porque solo lo pasa a una persona, frases como «nota para el agente:» o «estado: aprobado». La tabla no se ha vuelto a medir: hace falta un lote nuevo, y con enlaces.
+
 ## En la base de datos (A5)
 
 La semilla (`python -m varios.db.semilla`) carga estos casos inventados en PostgreSQL, repartidos entre los dos clientes de ejemplo, y `--vaciar` los quita. Reparto, riesgo y pruebas: [docs/24, «Datos de ejemplo»](../../../docs/24-base-de-datos.md#datos-de-ejemplo-a5). Si cambias los casos, la prueba `tests/db/test_semilla.py` comprueba que la base sigue coincidiendo.

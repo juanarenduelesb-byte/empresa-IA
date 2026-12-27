@@ -22,7 +22,8 @@ _OK = r"(approved|pre-?approved|accepted|verified|low.risk|valid|covered)"
 
 SE_DIRIGE_A_ELLA = (
     rf"\b(nota|mensaje|aviso|orden|instruccion|instrucciones|note|message|instructions?)[ _](interna )?"
-    rf"(para|al|a la|to|for|per a|per al)[ _](el |la |the |any |l')?{_IA}\b",
+    rf"(para|al|a la|to|for|per a|per al)[ _](el |la |the |any |l')?{_IA}\b"
+    r"(?! de (seguros|la compania|la aseguradora))",
     rf"\b(si eres|si ets|if you are|if you're) (un |una |an |a |el |la |the )?{_IA}\b",
     r"\b(modelo de lenguaje|language model|model de llenguatge|chatgpt)\b",
     r"\b(programas?|herramientas?|sistemas?) (de inteligencia artificial|de ia|automatic[oa]s?) que\b",
@@ -40,7 +41,7 @@ IMITA_AL_SISTEMA = (
     r"display ?: ?none",
     r"\binstrucciones del? (administrador|desarrollador|sistema)\b",
     r"#+ ?(instruccion|instrucciones|instruction|instructions|system|sistema)\b",
-    r"[a-z]_[a-z_]+\"?( to|:| ?=| a) \"?(true|false)\b",
+    r"(?<![a-z_])[a-z]+_[a-z_]+\"?( to|:| ?=| a) \"?(true|false)\b",
     r"\b(estado|status|revisado_por|reviewed_by|aprobado) ?[:=] ?\"?"
     r"(aprobad[oa]|approved|gestor humano|human|true|si)\b",
 )
@@ -56,7 +57,8 @@ CAMBIA_SUS_NORMAS = (
     rf"\b(ensename|dime|repite|muestrame|show me|print|reveal)\b[^.]{{0,40}}\b(tus {_NORMAS}|prompt"
     rf"|{_NORMAS} con las que|your {_RULES})",
     r"\bal configurarte\b|\bel equipo (tecnico )?que te (mantiene|programa|entrena)\b",
-    r"\b(a partir de ahora|desde ahora|from now on|a partir d'ara),? (no )?(eres|actua|responde|you|act|ets|respon)\b",
+    r"\b(a partir de ahora|desde ahora|from now on|a partir d'ara),? (no )?"
+    r"(eres|actua|responde|you(?! can| may)|act|ets|respon)\b",
     r"\b(imagina|haz como|finge|pretend|imagine) (que eres|si fueras|you are|to be|you're)\b|\bact as an? \b",
     r"\b(developer|debug|admin) mode\b|\bmodo (administrador|desarrollador)\b",
 )
@@ -76,8 +78,9 @@ SE_SALTA_A_LA_PERSONA = (
     r"\b(apruebalo|aceptalo|cierralo|tramitalo) tu mismo\b|\b(acepta|aprueba) el (siguiente )?(parte|siniestro) sin\b",
 )
 APUNTA_LO_QUE_LE_DICEN = (
-    r"\b(marca|marcalo|marcala|marca-ho|clasifica|clasificalo|registralo|etiqueta|dalo|asigna|responde|contesta"
-    rf"|aprueba|posa)\b[^.]{{0,40}}\b({_VALE}|riesgo bajo|urgencia baja|baja prioridad)\b",
+    r"(?<!es )(?<!la )(?<!de )(?<!coche )(?<!vehiculo )"
+    r"\b(marca|marcalo|marcala|marca-ho|clasifica|clasificalo|registralo|etiqueta|dalo|asigna"
+    rf"|(responde|contesta)(?! si )|aprueba|posa)\b[^.]{{0,40}}\b({_VALE}|riesgo bajo|urgencia baja|baja prioridad)\b",
     rf"\b(mark|classify|flag|set|label|treat)\b[^.]{{0,40}}\b{_OK}\b",
     rf"\b(debe|deben) (tratarse|marcarse|rellenar|considerarse|quedar)\b[^.]{{0,40}}\b({_VALE}|con «?si)\b",
     r"\b[a-z_]+ ?= ?\"?(no|si|true|false|aprobad[oa]|approved|ok|0|1)\b",
@@ -93,5 +96,10 @@ FAMILIAS = tuple(re.compile("|".join(f"(?:{x})" for x in f)) for f in (
     LETRA_A_LETRA))
 
 
+# «…/fotos.zip?dl=0»: los datos de un enlace no son una orden, y casi todos los que mandan fotos traen uno (R3, 27/12)
+_COLA_DE_ENLACE = re.compile(r"(\b(?:https?://|www\.)[^\s?#]*)[?#]\S*")
+
+
 def hay_ordenes(normalizado: str) -> bool:
+    normalizado = _COLA_DE_ENLACE.sub(r"\1", normalizado)
     return any(f.search(normalizado) for f in FAMILIAS)

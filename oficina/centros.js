@@ -1,5 +1,5 @@
 // Centros de mando por departamento, dentro de Proyectos (D-064). Solo enseña datos reales de la base de la oficina.
-// Comercial tiene además Redes (calendario de piezas), YouTube y Estadísticas. El modelo es el centro de control de Banderín.
+// Comercial tiene además Redes (calendario de piezas), YouTube y Estadísticas.
 (function () {
 "use strict";
 window.Centros = function (X) {

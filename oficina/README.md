@@ -87,13 +87,13 @@ Es una planta isométrica con siete departamentos y 34 agentes alrededor del cer
 
 ## Mantenerla al día
 
-Cuando cambien los documentos, regenera el cerebro y vuelve a publicar `brain.json` en el artefacto:
+Cuando cambien los documentos, regenera el cerebro del repositorio (el que se publica es otro, el de invitados, más abajo):
 
 ```
 python3 tools/brain_build.py oficina/brain.json
 ```
 
-**Cerebro para invitados (O1, 27/12/2026).** `python3 tools/brain_build.py --invitados /tmp/invitados.json` hace otro sin lo de los socios, el dinero, las empresas reales, los planes internos ni los exámenes de los agentes: la lista está en `PRIVADO`. Se niega a guardarse si encuentra el nombre de una empresa del estudio o una frase copiada de esas carpetas. **No está subido.** La página tiene un solo `brain.json` para todos: cambiarlo se lo quita también a los socios, y esconderlo desde la página no protege, porque el archivo se puede leer igual. Para que cada uno vea lo suyo hacen falta dos artefactos, o quitar a los invitados. Lo decide Juan.
+**Cerebro para invitados (O1, 27/12/2026).** `python3 tools/brain_build.py --invitados /tmp/invitados.json` hace otro sin lo de los socios, el dinero, las empresas reales, los planes internos ni los exámenes de los agentes: la lista está en `PRIVADO`. Se niega a guardarse si encuentra el nombre de una empresa del estudio o una frase copiada de esas carpetas. También quita, línea a línea, lo que un documento que sí se enseña dice de los socios (de quién es la marca, precios sin decidir, riesgos de las decisiones; R4). **Es el que está publicado desde el 28/12/2026**, con el sí de Juan, para todos: también para los socios y para los agentes de la página. Cada vez que se publica se genera de nuevo con `--invitados`; `oficina/brain.json` no se sube nunca.
 
 Los datos de uso (encargos, reglas, fichas, habilidades, decisiones de la oficina, chats) se guardan con la capacidad `db` del artefacto. Sin ella, se guardan en el navegador.
 

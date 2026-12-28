@@ -189,6 +189,14 @@ Juan dijo que sí el 28/12 a guardar y examinar la ficha corta de `fnz` (punto 2
 - **Cómo.** Un subagente por respuesta y otro por corrección, con el mensaje exacto de la herramienta en un archivo de nombre neutro. Quien responde no ve los criterios; quien corrige no sabe qué ficha es ni que hay un examen.
 - **Lo que no puede decir.** Los bancos no son nuevos para la ficha: sus reglas salen de haber fallado los dos primeros. El mismo modelo responde y corrige. Y nadie comprueba si lo que dice de una ley es cierto.
 
+## 15. La oficina solo recibe fichas activadas (28/12/2026)
+
+Tarea AG3 de docs/21, para que la #27 se pueda aceptar sin miedo. Hasta hoy la oficina recibía lo que hubiera en `tools/org_data/agentes.py`: fusionar habría puesto en servicio la v4 de `fnz`, que no pasó.
+
+- `instrucciones_en_servicio` (`versiones.py`) saca la versión activada; `agentes_gen.py` la escribe en `oficina/agentes.json` con su número. Si es una ficha corta, lo que no lleva va vacío: no se mezcla con la larga.
+- `agentes_actuales` pasa a leer la ficha de trabajo de los datos, no del JSON de la oficina: de ahí salen las versiones nuevas y los exámenes, igual que antes.
+- `tests/test_fichas_en_servicio.py` falla si un puesto que recibe trabajo no lleva una ficha examinada, con todas las trampas y activada.
+
 ## Registro
 
 | Fecha y hora | Tanda | Qué se hizo |
@@ -269,3 +277,4 @@ Juan dijo que sí el 28/12 a guardar y examinar la ficha corta de `fnz` (punto 2
 | 27/12 01:46 | Tanda de las 01:20 (W17) | [docs/42](42-que-activar.md) al día: cambian la 1 (la corta ya está probada en nueve puestos) y la 2 (`fnz`: cambiar la v3 por la corta, tras guardarla como versión y examinarla, en vez de retirarla). Las otras cuatro siguen igual. **Queda:** que Juan conteste a las seis. La #27 sigue abierta y sin fusionar |
 | 28/12 21:46 | Tanda de las 21:20 (AG1) | Antes de empezar se fusionó `origin/main` (docs/21, como en `main`; los generados, rehechos). **`sal` v4, aprobada y activada** con `Persona("juan")`: su sí es del 28/12, al lanzar la noche («te doy permiso a todo»), y docs/21 lo concreta en «activar `sal` v4». El motivo dice también lo que no prueba: la repetición no fue a ciegas y el mismo modelo escribe, responde y corrige. Hecho desde Python, con las reglas de `versiones.py`: no hay orden de consola para activar, a propósito. docs/36 y docs/42 al día. **Queda:** la oficina sigue mandando la ficha del repositorio, esté o no activada; lo arregla AG3 |
 | 28/12 21:53 | Tanda de las 21:20 (AG2) | **Ficha corta de `fnz`, guardada como versión 6 y examinada: 54/61 y 8/8 trampas, pero no pasa** (15/19 en el banco conocido; la regla del §14, escrita y subida al historial local antes de generar, pide 80 % en los tres). No se ha repetido ningún caso ni se ha tocado la ficha después de ver la nota. **Herramienta:** `proponer-corta` y los modos `corta-simple`, `corta-nuevos` y `corta-retoque` en `tools/examen_puestos.py`; la nota de una corta suma los tres bancos y dice «NO PASA» si alguno no llega. Dos pruebas nuevas, ninguna cambiada. docs/36 y docs/42 al día. **Queda:** que Juan decida (punto 2 de docs/42). Nada parecido a una clave |
+| 28/12 21:58 | Tanda de las 21:20 (AG3) | **La #27 ya no lleva a la oficina ninguna ficha sin examinar** (§15). Solo difería una: `fnz`, que estaba en v4 y pasa a servirse en la v3 activada. En docs/42, qué cambia para Juan: siete puestos más, 22 fichas más largas, y entre un 16 % y un 42 % más de lectura por encargo. Probada una copia de la oficina con las fichas de `main` y con las de la rama, con un Claude simulado: abre y entrega con cinco puestos, sin errores. Tres pruebas nuevas, ninguna cambiada. **La #27 sigue abierta y sin fusionar.** **No comprobado:** con el Claude de verdad, ni en móvil |

@@ -365,9 +365,35 @@ def _nota_examen_simple(agente: str, huella_version: str, ruta: Path) -> Nota:
                 r["trampas_bien"], r["trampas_total"], "claude-opus-5-5 · examen simple, solo la ficha nueva (D-055)")
 
 
-def agentes_actuales(ruta: Path = RAIZ / "oficina" / "agentes.json") -> dict[str, dict]:
-    """Las instrucciones de hoy de cada agente, tal como las genera tools/agentes_gen.py."""
-    return json.loads(ruta.read_text(encoding="utf-8"))["agentes"]
+def agentes_actuales(ruta: Path | None = None) -> dict[str, dict]:
+    """La ficha de trabajo de cada agente: la que se edita en `tools/org_data/agentes.py`, de donde salen las versiones
+    nuevas. No es lo que lee la oficina: esa recibe la versión activada (`instrucciones_en_servicio`, AG3). Con `ruta`
+    se lee un archivo como `oficina/agentes.json`."""
+    if ruta is not None:
+        return json.loads(ruta.read_text(encoding="utf-8"))["agentes"]
+    import sys  # noqa: PLC0415
+
+    tools = str(RAIZ / "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    from org_data.agentes import AGENTES  # noqa: PLC0415
+
+    # Ida y vuelta por JSON: en los datos hay tuplas y en el historial, listas. La huella tiene que ser la misma.
+    return {a["id"]: json.loads(json.dumps({"nombre": a["nombre"], **instrucciones_de(a)})) for a in AGENTES}
+
+
+def instrucciones_en_servicio(agente: str, carpeta: Path = CARPETA) -> tuple[int, dict] | None:
+    """Lo que un socio ha activado para este puesto: (versión, instrucciones). Los campos que esa versión no lleva van
+    vacíos, para que no se cuele nada de la ficha de trabajo. None si no hay historial o nada activado."""
+    ruta = carpeta / f"{agente}.jsonl"
+    if not ruta.exists():
+        return None
+    h = Historial.cargar(ruta)
+    v = h.activa()
+    if v is None:
+        return None
+    i = h.version(v)["instrucciones"]
+    return v, {k: i[k] if i.get(k) is not None else "" if k in ("mision", "estilo") else [] for k in CAMPOS}
 
 
 def verificar(carpeta: Path = CARPETA) -> list[str]:

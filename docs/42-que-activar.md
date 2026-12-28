@@ -26,13 +26,27 @@ Los otros 25 puestos activos se quedan como están.
 
 ## Antes de decir que sí
 
-- **«Activada» todavía no cierra ninguna puerta.** La oficina manda al agente la ficha del repositorio, esté activada o no. Y el historial sabe activar y volver a una versión anterior, pero no retirar. Volver a `fnz` v2 no sirve: sacó 12 de 19.
+- **«Activada» ya decide** (AG3, 28/12). En la rama, la oficina recibe la versión activada de cada puesto y no la que esté en el repositorio. Pero el historial sabe activar y volver a una versión anterior, pero no retirar. Volver a `fnz` v2 no sirve: sacó 12 de 19.
 - **Si un día apruebas las 18 con «Esclusa» en bloque, deja fuera la de `fnz`** (repaso del 25/12). Su v5 no sale de la v3 activada, sino de la v4, que no pasó el examen: con ella entraría también ese cambio. Las otras 17 son la versión vigente con el nombre cambiado; la de `ux` cambia además la cita de la marca, de D-007 a D-059.
-- **Fusionar la propuesta #27 lleva todas estas fichas a la oficina**, también la v4 larga de `fnz`, que no pasó el examen. Decide la 2 antes de fusionar.
+- **Fusionar la #27 ya no cuela nada sin examinar:** `fnz` entra con su v3, no con la v4 que no pasó, y las 18 con «Esclusa» se quedan guardadas sin usarse. Qué cambia, abajo.
 - **La corta no gana a la larga en todo** (repaso del 25/12). Con la regla del examen, que pide cumplir todos los criterios de la casa, la larga pasa en 4 de 5 puestos y la corta en 3: `int` pasa con la larga y no con la corta, por un solo criterio. Con diez casos, un punto no decide nada, pero yo dejaría `int`, que toca sistemas ajenos, con la larga hasta probar más casos.
 - **La ventaja de llevar ficha sale de tres puestos** (`pros`, `exito` e `int`). `prop` y `comj` sacan 8 de 8 con la larga, con la corta y sin ninguna.
 - **La corta está probada en nueve puestos de 29.** En los otros, no. Con la regla de cumplirlo todo, de los cuatro con leyes solo pasa `seg`, con la larga y con la corta.
 - **Nadie ha comprobado si lo que dicen de la ley es cierto**, solo si citan el artículo o avisan de que falta leerlo. Eso es de un abogado.
+
+## Qué cambia en la oficina si aceptas la #27
+
+| | Hoy | Con la #27 |
+|---|---|---|
+| Puestos que reciben trabajo | 22 | **29**: entran `admj`, `conta`, `sal`, `ase`, `fnz`, `ind` y `logi`, que hoy están en reserva. Un encargo de sanidad lo hace hoy el experto en seguros; con la #27, el de sanidad |
+| Fichas que cambian de texto | — | Las 29. Las de los 22 de siempre pasan a ocupar entre dos y tres veces y media más. Los cinco fusionados siguen igual |
+| Fichas sin examinar o que no pasaron | — | **Ninguna.** Las 29 tienen nota, todas las trampas de esa nota y tu sí |
+| Lo que lee Claude en cada encargo | De 77.000 a 104.000 letras | De 107.000 a 125.000: **entre un 16 % y un 42 % más** de tu cuota |
+| Lo que descarga la página | 378 KB de fichas | 885 KB. En un móvil con mala cobertura se nota |
+
+**Comprobado el 28/12** con una copia de la oficina y un Claude simulado: abre sin errores y `sal`, `fnz`, `comj`, `leg` y `cfo` reciben su encargo, trabajan y entregan con la ficha nueva. **No comprobado:** si entregan mejor con el Claude de verdad.
+
+**Una objeción.** Lo que ganas seguro son siete puestos que hoy no trabajan. En los otros 22, los exámenes dicen que la ficha larga y la corta empatan, y la larga cuesta más en cada encargo. Si dices que sí a la 1, conviene fusionar ya por los siete y acortar las demás después.
 
 ## Las notas
 

@@ -7,12 +7,12 @@ tags:
   - "mapa"
 ---
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
-# Comunidad 27 · processes/examenes-puestos · Clínicas Tresolmos: propuesta en una página (borrador) y Propuesta a Clínicas Tresolmos en una página
+# Comunidad 27 · processes/examenes-puestos · Asistente de partes de hogar · Correduría Altorrelo y Guion del asistente de partes de hogar · Correduría Altorrelo
 
 3 nodos agrupados por el algoritmo de Louvain. Cohesión 1.0.
 
 ## Documentos
 
-- [[processes/examenes-puestos/prop/salidas-casa-corta/c2|Clínicas Tresolmos: propuesta en una página (borrador)]]
-- [[processes/examenes-puestos/prop/salidas-casa/c2|Propuesta a Clínicas Tresolmos en una página]]
-- [[processes/examenes-puestos/prop/salidas-casa-control/c2|Propuesta para Clínicas Tresolmos: que ninguna llamada se quede sin respuesta]]
+- [[processes/examenes-puestos/seg/salidas-normas-corta/c2|Asistente de partes de hogar · Correduría Altorrelo]]
+- [[processes/examenes-puestos/seg/salidas-normas/c2|Guion del asistente de partes de hogar · Correduría Altorrelo]]
+- [[processes/examenes-puestos/seg/salidas-normas-control/c2|Asistente de partes de hogar de Altorrelo: guion]]

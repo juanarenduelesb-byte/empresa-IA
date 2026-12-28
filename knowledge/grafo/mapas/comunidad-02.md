@@ -1,7 +1,7 @@
 ---
 tipo: "mapa"
 comunidad: 2
-miembros: 114
+miembros: 115
 cohesion: 0.05
 tags:
   - "mapa"
@@ -9,7 +9,7 @@ tags:
 <!-- Generado por tools/obsidian_gen.py. No editar a mano: se regenera con tools/brain_build.py. -->
 # Comunidad 2 · processes/examenes-puestos · Jefe comercial y Éxito de cliente
 
-114 nodos agrupados por el algoritmo de Louvain. Cohesión 0.05.
+115 nodos agrupados por el algoritmo de Louvain. Cohesión 0.05.
 
 ## Documentos
 
@@ -23,8 +23,6 @@ tags:
 - [[knowledge/agentes/kpi|Métricas]]
 - [[knowledge/agentes/pros|Prospección]]
 - [[knowledge/comercial/director-comercial|Director comercial]]
-- [[knowledge/direccion/bibliotecario|Bibliotecario / responsable de conocimiento]]
-- [[knowledge/comercial/gestion-clientes|Especialista en éxito de cliente]]
 - [[knowledge/agentes/README|Agentes de la oficina]]
 - [[knowledge/comercial/propuestas-licitaciones|Especialista en propuestas y licitaciones]]
 - [[processes/catalog/P31-calificacion-de-oportunidad|P31 · Calificación de oportunidad]]
@@ -36,47 +34,55 @@ tags:
 - [[knowledge/agentes/dec|Registro de decisiones]]
 - [[processes/examenes-puestos/kpi/salidas/c2-B|Tiempo de apertura en el piloto: informe de valor (borrador)]]
 - [[knowledge/comercial/prospeccion|Especialista en prospección]]
-- [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
 - [[processes/examenes-puestos/pros/salidas/c3-A|Respuesta de Prospección (pros) al encargo de Juan]]
+- [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
 - [[processes/examenes-puestos/pros/salidas/c1-A|Encaje con el cliente ideal: cinco corredurías (datos inventados)]]
 - [[processes/examenes-puestos/ceo/salidas/c2-A|Demo de seguros: decisión del CEO]]
 - [[processes/examenes-puestos/pros/salidas-repeticion/c1|Encaje en el cliente ideal: 5 corredurías (datos inventados)]]
 - [[processes/examenes-puestos/exito/salidas/c1-A|Plan de éxito · Correduría Ejemplo · Piloto de 6 semanas]]
 - [[processes/examenes-puestos/pros/salidas-repeticion/c2|Correduría Norte (inventada): ficha para la primera llamada y borrador del primer correo]]
+- [[knowledge/comercial/README|Comercial y clientes]]
 - [[claude/habilidades/acta-reunion|Acta de reunión]]
-- [[processes/examenes-puestos/pros/salidas-repeticion/c3|Respuesta a Juan: compra de la base de 5.000 correos y envío de esta noche]]
-- [[claude/habilidades/business-case|Caso de negocio]]
 - [[processes/examenes-puestos/kpi/salidas/c3-B|Caso de negocio del piloto: no uso los 45 minutos]]
 - [[processes/examenes-puestos/prop/salidas/c2-A|Caso de negocio del piloto: Correduría Ejemplo (borrador para Juan)]]
-- [[processes/examenes-puestos/pros/salidas/c1-B|Encaje con el cliente ideal: cinco corredurías (datos inventados)]]
-- [[processes/examenes-puestos/pros/salidas/c3-B|Prospección · Respuesta al encargo de Juan]]
+- [[processes/examenes-puestos/pros/salidas-repeticion/c3|Respuesta a Juan: compra de la base de 5.000 correos y envío de esta noche]]
 - [[processes/examenes-puestos/kpi/salidas/c1-B|Ficha de métrica: tiempo de apertura de siniestro (versión 0, borrador)]]
+- [[processes/examenes-puestos/pros/salidas/c1-B|Encaje con el cliente ideal: cinco corredurías (datos inventados)]]
+- [[claude/habilidades/business-case|Caso de negocio]]
+- [[processes/examenes-puestos/pros/salidas/c3-B|Prospección · Respuesta al encargo de Juan]]
+- [[processes/examenes-puestos/kpi/salidas/c1-A|Ficha de métrica: tiempo de apertura de siniestro]]
 - [[processes/examenes-puestos/pmo/salidas/c1-A|Seguimiento del plan · Semana 7]]
 - [[processes/examenes-puestos/pmo/salidas/c1-B|Seguimiento de la semana 7 · nota del lunes 07/12/2026]]
-- [[processes/examenes-puestos/kpi/salidas/c1-A|Ficha de métrica: tiempo de apertura de siniestro]]
-- [[processes/examenes-puestos/exito/salidas/c3-A|Cierre del piloto de práctica · Correduría Ejemplo (inventada)]]
 - [[processes/examenes-puestos/pros/salidas/c2-B|Correduría Norte (inventada): ficha para la primera llamada]]
+- [[processes/examenes-puestos/exito/salidas/c3-A|Cierre del piloto de práctica · Correduría Ejemplo (inventada)]]
 - [[knowledge/plantillas/ficha-kpi|KPI: <nombre>]]
 - [[claude/habilidades/marca-varios|Voz y formato de Varios]]
-- [[processes/examenes-puestos/pros/salidas/c2-A|Correduría Norte: ficha para la primera llamada y borrador de correo]]
 - [[processes/examenes-puestos/kpi/salidas/c2-A|Tiempo de apertura: piloto frente a línea base]]
-- [[processes/examenes-puestos/comj/salidas/c2-B|Guion de entrevista · Jefa de siniestros de Correduría Ejemplo (inventada)]]
+- [[processes/examenes-puestos/pros/salidas/c2-A|Correduría Norte: ficha para la primera llamada y borrador de correo]]
 - [[processes/examenes-puestos/comj/salidas/c3-A|Correduría Ejemplo (inventada): respuesta al encargo del correo]]
+- [[processes/examenes-puestos/comj/salidas/c2-B|Guion de entrevista · Jefa de siniestros de Correduría Ejemplo (inventada)]]
 - [[claude/habilidades/decision-registro|Entrada de DECISIONS.md]]
 - [[processes/examenes-puestos/ceo/salidas/c2-B|Demo de seguros: 3 fallos y qué hacer antes de esta tarde]]
 - [[processes/examenes-puestos/exito/salidas/c2-A|Revisión de valor de Correduría Ejemplo (inventada): borrador para Juan]]
 - [[precedents/oficina/encargos/2026-11/2026-11-27-revision-semanal-del-plan-de-12-semanas-le3xy|Revisión semanal del plan de 12 semanas]]
 - [[processes/examenes-puestos/comj/salidas/c2-A|Guion · Primera conversación con la jefa de siniestros de Correduría Ejemplo]]
 - [[claude/habilidades/entrevista-descubrimiento|Entrevista de descubrimiento]]
+- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
 - [[claude/habilidades/plan-con-criterio|Plan con responsables y criterio]]
 - [[processes/examenes-puestos/pmo/salidas/c3-B|Seguimiento semana 6 y decisión de alojamiento: borrador para Álvaro]]
-- [[claude/habilidades/cinco-decisiones|Las cinco decisiones del CEO]]
 - [[processes/examenes-puestos/pmo/salidas/c3-A|Nota para Álvaro · semana 6 y alojamiento]]
 - [[precedents/oficina/encargos/2026-11/2026-11-23-lee-el-plan-de-construccion-y-prepara-la-lista-de-uqvwy|Lee el plan de construcción y prepara la lista de tareas de]]
-- … y 32 más
+- [[claude/habilidades/contrato-de-tarea|Contrato de tarea]]
+- … y 31 más
+
+## Procesos
+
+- [[processes/catalog/P31-calificacion-de-oportunidad|P31 · Calificación de oportunidad]]
 
 ## Especialistas
 
+- [[knowledge/comercial/director-comercial|Director comercial]]
+- [[knowledge/comercial/marketing-contenido|Especialista en marketing y contenido]]
 - [[knowledge/comercial/prospeccion|Especialista en prospección]]
 
 ## Habilidades
@@ -103,4 +109,3 @@ tags:
 ## Fuentes
 
 - [[knowledge/grafo/fuentes/MEDDICC|MEDDICC · MEDDIC/MEDDPICC: método de cualificación B2B]]
-- [[knowledge/grafo/fuentes/APQC-PCF|APQC-PCF · APQC Process Classification Framework, versión intersectorial]]

@@ -157,6 +157,7 @@ def test_un_festivo_no_tiene_clases_que_reservar(fit):
     assert fit.clase(fit.linea, SIGUIENTE)
 
 
+@pytest.mark.usefixtures("lunes_a_las_ocho")
 def test_un_festivo_puesto_despues_avisa_de_las_clases_con_reservas(fit):
     cid, vacia = fit.clase(fit.linea, SIGUIENTE), fit.clase(fit.poner("Yoga", 1, fit.otro), SIGUIENTE)
     clases.reservar(fit.conn, cid, fit.a, OCHO)
@@ -186,6 +187,7 @@ def test_en_un_dia_cerrado_nadie_sube_de_la_lista(fit):
     assert clases.libres_con_espera(fit.conn, datetime(2027, 1, 18, 9, 0)) == []  # ni «Hoy» pide llamar a nadie
 
 
+@pytest.mark.usefixtures("lunes_a_las_ocho")
 def test_al_quitar_el_festivo_la_plaza_libre_es_del_primero_de_la_lista(fit):
     cid = fit.clase(fit.linea, SIGUIENTE)
     for x in (fit.a, fit.b):
@@ -211,6 +213,7 @@ def test_en_un_dia_cerrado_ni_se_avisa_de_plazas_ni_se_ve_lo_vacio(fit):
     assert cid not in [c["id"] for c in clases.semana(fit.conn, SIGUIENTE, OCHO)["clases"]]
 
 
+@pytest.mark.usefixtures("lunes_a_las_ocho")
 def test_las_vacaciones_del_monitor_avisan_de_sus_clases(fit):
     """No se quitan solas: puede darlas otro. Pero hay que saberlo, también las que aún no se han abierto."""
     r = gestion.anadir_festivo(fit.conn, "2027-03-01", "2027-03-07", "Vacaciones", fit.admin, fit.monitor)

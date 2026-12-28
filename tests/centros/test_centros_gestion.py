@@ -70,6 +70,7 @@ def test_siempre_queda_alguien_de_direccion(conn, ids):
     assert conn.execute("SELECT rol FROM persona WHERE id = ?", (otra,)).fetchone()[0] == "admin"
 
 
+@pytest.mark.usefixtures("lunes_a_las_ocho")
 def test_no_se_da_de_baja_a_quien_tiene_citas_pendientes(conn, ids):
     corte = ids["serv"]["Corte de pelo"]
     cita = agenda.crear_cita(conn, ids["c"][0], ids["p"][0], corte, f"{LUNES}T10:00", sala_id=ids["s"][0])
@@ -134,6 +135,7 @@ def test_salas_alta_renombrar_y_al_menos_una(conn, ids):
 # --- Horario, horario por persona y festivos -----------------------------------------------------------------
 
 
+@pytest.mark.usefixtures("lunes_a_las_ocho")
 def test_horario_del_centro_valida_y_avisa_de_citas_fuera(conn, ids):
     corte = ids["serv"]["Corte de pelo"]
     agenda.crear_cita(conn, ids["c"][0], ids["p"][0], corte, f"{LUNES}T17:00", sala_id=ids["s"][0])

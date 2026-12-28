@@ -4,11 +4,34 @@ Lunes 11/01/2027 (día 0). Horario habitual del perfil: 09:30–14:00 y 16:00–
 sábado 09:30–14:00. Todo inventado.
 """
 
+from datetime import date, datetime
+
 import pytest
-from centros import db, perfiles
+from centros import app, db, espera, gestion, perfiles, planes
 from centros.clientes import crear_cliente
 
 LUNES = "2027-01-11"
+
+
+class _DiaFijo(date):
+    @classmethod
+    def today(cls):
+        return cls.fromisoformat(LUNES)
+
+
+class _HoraFija(datetime):
+    @classmethod
+    def now(cls, tz=None):
+        return cls.fromisoformat(f"{LUNES}T08:00").replace(tzinfo=tz)
+
+
+@pytest.fixture
+def lunes_a_las_ocho(monkeypatch):
+    """Para el programa son las 8:00 del lunes 11/01/2027. Sin esto, las pruebas con citas escritas para esos días
+    dejan de valer cuando esos días pasan (T1, 28/12/2026)."""
+    for modulo in (app, espera, gestion, planes):
+        monkeypatch.setattr(modulo, "datetime", _HoraFija)
+        monkeypatch.setattr(modulo, "date", _DiaFijo)
 
 
 @pytest.fixture

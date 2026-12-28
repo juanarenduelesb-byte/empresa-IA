@@ -74,6 +74,7 @@ def test_odontograma_por_api_y_registro_de_accesos(dental):
     assert ("Profesional Uno", "cambiar") in acciones and ("Recepción Demo", "ver") in acciones
 
 
+@pytest.mark.usefixtures("lunes_a_las_ocho")
 def test_plan_completo_por_api(dental):
     conn, http, entrar = dental
     prof, recep = entrar("Profesional Uno"), entrar("Recepción Demo")

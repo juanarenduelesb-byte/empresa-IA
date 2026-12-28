@@ -65,8 +65,8 @@ Reglas que no cambian: **no reinventar la rueda** (antes de construir, mira cóm
 
 ### Línea agentes (rama `fase-1-mejoras`, nunca `main`)
 - [~] (en curso, tanda de las 21:20, 21:47; hecha en la rama, en comprobación) AG1 · **`sal` v4, activada** (sí de Juan del 28/12), con su motivo en el historial.
-- [~] (en curso, tanda de las 21:20, 21:47) AG2 · **`fnz` corta:** guardarla como versión y examinarla. Si pasa el examen, se deja lista para activar, con su nota; no se activa.
-- [ ] AG3 · **La #27, limpia para poder aceptarla:** que al fusionarla la oficina solo reciba fichas examinadas. Decir en docs/42 qué fichas cambian de verdad para Juan y comprobar que la oficina abre y trabaja con ellas. Se deja abierta.
+- [~] (en curso, tanda de las 21:20, 21:52; hecha en la rama, en comprobación) AG2 · **`fnz` corta:** guardarla como versión y examinarla. Si pasa el examen, se deja lista para activar, con su nota; no se activa.
+- [~] (en curso, tanda de las 21:20, 21:52) AG3 · **La #27, limpia para poder aceptarla:** que al fusionarla la oficina solo reciba fichas examinadas. Decir en docs/42 qué fichas cambian de verdad para Juan y comprobar que la oficina abre y trabaja con ellas. Se deja abierta.
 
 ### Cierre
 - [ ] I · Tanda de las 07:40. Prueba la oficina publicada entera, escribe `docs/informes/2026-12-29.md` (muy corto: qué hay nuevo y dónde verlo, qué falta, qué falló, qué decide Juan) y sube los datos del panel. Todo antes de las 09:15.

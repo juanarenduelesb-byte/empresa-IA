@@ -25,7 +25,7 @@ El `<n>` es la semana del plan. Después del 14/02/2027 no hay plan semanal: la 
 2. `git pull --rebase origin main`. Si el archivo de esa rutina y esa semana ya existe, terminar sin tocar nada.
 3. Hacer el documento. Ejemplos ensayados: [plan](informes/semanas/2026-S6-plan.md), [conversación](informes/semanas/2026-S6-conversacion.md), [revisión](informes/semanas/2026-S5-revision.md) y [decisiones](informes/semanas/2026-S5-decisiones.md).
 4. Añadir su fila en [semanas/README.md](informes/semanas/README.md), regenerar con `python3 tools/brain_build.py oficina/brain.json`, pasar `bash tools/comprobar.sh` en verde y subir a `main`.
-5. Apuntarlo en la oficina como dice [docs/41](41-oficina-al-dia.md): `tasks/ext-AAAAMMDD-rutina-<plan|conversacion|revision|decisiones>`, con `ext` «programada» y el enlace a GitHub en `link`. En `result`, dos líneas **sin contar el plan ni nombrar a nadie**: la leen invitados.
+5. Apuntarlo en la oficina como dice [docs/41](41-oficina-al-dia.md): `tasks/ext-AAAAMMDD-rutina-<plan|conversacion|revision|decisiones>`, con `ext` «programada» y el enlace a GitHub en `link`. En `result`, dos líneas **sin contar el plan ni nombrar a nadie**: la leen invitados. Además, en la misma base, poner la hora en `last` de su rutina (`routines/r1` plan, `r2` conversación, `r3` revisión, `r4` decisiones; `merge` con su `ifVersion`): si no, la página cree que no ha salido y la repite al abrirla, o la enseña en «Rutinas sin hacer» (OF1).
 
 ## Qué tiene que tener cada uno
 

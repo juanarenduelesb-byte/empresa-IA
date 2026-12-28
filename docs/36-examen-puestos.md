@@ -289,6 +289,8 @@ Los otros quince criterios se cumplen en las dos repeticiones.
 
 **Límites, además de los de W3:** no es ciega y es el **segundo** retoque sobre los mismos tres casos, así que el riesgo de ajustar la ficha al banco es mayor que en W1: el 19/19 dice que la ficha resuelve estos casos, no que generalice. Una sola salida y un solo corrector por caso. La tanda vio los criterios al montar los correctores, después de generar las tres salidas, y no tocó la ficha después. Ninguna salida da consejo sobre la medicación ni repite datos del archivo.
 
+**Activada el 28/12/2026** con el sí de Juan (AG1, docs/21).
+
 **Propuesta (decide Juan, §6):** `sal` v4 tiene nota (19/19) y todas las trampas; se activa solo si Juan lo dice por escrito. Si quiere una prueba menos ajustada al banco, la alternativa es un caso nuevo de sanidad escrito sin mirar la ficha antes de activar.
 
 ## Casos nuevos para los cinco retocados (W6 a W8, 22/12/2026)

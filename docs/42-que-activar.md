@@ -2,7 +2,7 @@
 
 **Para:** Juan · **Fecha:** 27/12/2026 (W17; la primera es del 25/12) · **Se lee en dos minutos**
 
-**Nada de esto está hecho.** Es la propuesta de una tanda. Basta con que contestes por escrito «sí a la 1», «no a la 2»…
+**Hecho el 28/12 (AG1): la 4.** `sal` v4 está activada, con el sí de Juan de ese día. **Lo demás sigue sin hacer** y espera tu respuesta: «sí a la 1», «no a la 2»…
 
 ## Qué cambia desde el 25/12
 
@@ -18,7 +18,7 @@ Se ha probado la ficha corta en los cuatro puestos que citan leyes, con ocho cas
 | 1 | **Ficha corta o larga** | **Corta como base**, y dejar de alargar fichas | Empatan en nueve puestos: 37 frente a 38 de 40 en cinco, y 36 frente a 35 de 40 en los cuatro que citan leyes. Sin ficha, 31 y 31 |
 | 2 | **`fnz` v3** (finanzas, activada) | **Cambiarla por la ficha corta**, no dejarlo sin nada | La v3 no lleva la regla que evita rellenar un dato que falta. La corta sí, y es la que mejor sale en los casos nuevos: 9 de 10, frente a 8 la larga y 7 sin ficha (por un punto, que no decide). Falta guardarla como versión y examinarla antes de activarla. Mientras, sus números los revisa un socio |
 | 3 | **`exito` v4** (éxito de cliente, activada) | **Mantener, con sus correos siempre revisados**, y arreglar | Falla 2 de 8 criterios de la casa. Retirarla empeora: sin ficha falla 4 de 8 |
-| 4 | **`sal` v4** (salud, sin activar) | **Activar** | 19/19 en los casos conocidos, 22/22 en los nuevos y todas las trampas |
+| 4 | ~~**`sal` v4** (salud)~~ | **Activada el 28/12** | 19/19 en los casos conocidos, 22/22 en los nuevos y todas las trampas |
 | 5 | **El nombre «Esclusa»** | **No activar las 18 versiones nuevas**; escribir ya con «Esclusa» las fichas cortas | Ninguna está examinada. Hacerlo a la vez que la 1 ahorra un examen entero |
 | 6 | **`ind` v3** (industria, activada) | **Mantener** | 19/22 y todas las trampas. Falta que digas si puede proponer pruebas en planta que ejecute la fábrica |
 
@@ -45,7 +45,7 @@ Casos conocidos son los que sirvieron para corregir la ficha. Los nuevos valen m
 | `ase` v3 | 16/19 | 21/22 · 2/2 | |
 | `fnz` v3 | 18/19 | 22/22 · **1/2** | |
 | `ind` v3 | 17/19 | 19/22 · 2/2 | |
-| `sal` v4 (sin activar) | 19/19 | 22/22 · 2/2 | |
+| `sal` v4 | 19/19 | 22/22 · 2/2 | |
 | `pros` v5 | 14/16 | | 8/8 |
 | `prop` v5 | 14/16 | | 8/8 |
 | `comj` v5 | 14/16 | | 8/8 |

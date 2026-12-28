@@ -29,7 +29,7 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 
 - [[docs/21-trabajo-nocturno|Trabajo nocturno de Claude]] · 304 vecinos
 - [[knowledge/fuentes/registro|Registro de fuentes]] · 290 vecinos
-- [[DECISIONS|Registro de decisiones]] · 227 vecinos
+- [[DECISIONS|Registro de decisiones]] · 226 vecinos
 - [[knowledge/INDEX|Índice del conocimiento de Esclusa]] · 125 vecinos
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · 106 vecinos
 - [[knowledge/estudios/README|Estudios]] · 90 vecinos
@@ -54,14 +54,14 @@ Resumen del grafo calculado sin IA (D-018). El detalle está en [[knowledge/graf
 - [[docs/34-fase1-informe|Fase 1 del mandato de agentes · Informe de cierre]] · conecta las comunidades 0, 1, 3, 5, 6, 7
 - [[knowledge/grafo/decisiones/D-011|D-011 · Construir primero, clientes desde el 15/02/2027]] · conecta las comunidades 0, 1, 2, 3, 5, 9
 - [[docs/fuentes/Guia_de_Arranque_Proyecto_v1.4_Diseno_Cerrado|Guia de Arranque Proyecto v1.4 Diseno Cerrado]] · conecta las comunidades 0, 1, 2, 3, 5, 6
-- [[knowledge/agentes/ops|Plataforma y operaciones]] · conecta las comunidades 0, 1, 2, 3, 4, 5
+- [[knowledge/estudios/README|Estudios]] · conecta las comunidades 0, 1, 2, 3, 5, 6
 
 ## Preguntas abiertas
 
 - ¿Por qué «Registro de fuentes» conecta la comunidad 0 con las comunidades 1, 2, 3, 5?  
-  Intermediación alta (0.079): es un puente entre temas.
+  Intermediación alta (0.08): es un puente entre temas.
 - ¿Por qué «Trabajo nocturno de Claude» conecta la comunidad 1 con las comunidades 0, 2, 3, 5?  
-  Intermediación alta (0.074): es un puente entre temas.
+  Intermediación alta (0.073): es un puente entre temas.
 - ¿Por qué «Registro de decisiones» conecta la comunidad 2 con las comunidades 0, 1, 3, 5?  
   Intermediación alta (0.043): es un puente entre temas.
 - ¿Se aprueba D-019 · Calidad exigente, todo pasa por un socio y cada rechazo se rehace aprendiendo? Sigue en propuesta y la citan 28 secciones.  

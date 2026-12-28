@@ -31,8 +31,8 @@ window.Centros = function (X) {
   // ---------- Tarjetas de los centros en Proyectos ----------
   function resumen(d) {
     if (d === 'com') { var n = proximas()[0]; if (n) return 'Próxima pieza: «' + esc(X.clipT(n.titulo, 44)) + '», ' + falta(n) }
-    var T = tareas(d), m = T.filter(function (t) { return /^(cola|marcha|revision|maqueta)$/.test(t.status) }).length, h = T.filter(function (t) { return t.status === 'hecha' }).length;
-    return m ? X.plural(m, 'trabajo en marcha', 'trabajos en marcha') : h ? X.plural(h, 'trabajo entregado', 'trabajos entregados') : 'Sin trabajo todavía';
+    var T = tareas(d), m = T.filter(X.enCurso).length, par = T.filter(X.parado).length, h = T.filter(function (t) { return t.status === 'hecha' }).length;
+    return m ? X.plural(m, 'trabajo en marcha', 'trabajos en marcha') : par ? X.plural(par, 'trabajo parado', 'trabajos parados') : h ? X.plural(h, 'trabajo entregado', 'trabajos entregados') : 'Sin trabajo todavía';
   }
   function tarjetas() {
     return '<p class="sec" style="margin-top:0">Centros de mando</p><div class="ce-g">' + X.DEP.map(function (d) {
@@ -73,18 +73,19 @@ window.Centros = function (X) {
   var recientes = function (T) { return T.filter(function (t) { return t.status === 'hecha' }).sort(function (a, b) { return String(b.done || b.created).localeCompare(String(a.done || a.created)) }) };
 
   function vInicio(d) {
-    var T = tareas(d.id), ab = T.filter(function (t) { return /^(cola|marcha|revision|maqueta)$/.test(t.status) }), es = T.filter(function (t) { return /^(aprob|preg)$/.test(t.status) }), h = recientes(T).slice(0, 6), o = '';
+    var T = tareas(d.id), ab = T.filter(X.enCurso), pa = T.filter(X.parado), es = T.filter(function (t) { return /^(aprob|preg)$/.test(t.status) }), h = recientes(T).slice(0, 6), o = '';
     o += pedir(d.id === 'com' ? 'Pide algo a Comercial: tres reels para la semana que viene…' : 'Pide algo a ' + d.n + '…');
     if (d.id === 'com') { var P = proximas(), n = P[0];
       if (n) o += sec('Lo próximo que sale', '', '<div class="ce-n"><button type="button" class="ce-xpt" data-pz="' + esc(n.id) + '" aria-label="Ver ' + esc(n.titulo) + '">' + portada(n) + '</button><div>' + st(n.estado) + '<h4>' + esc(n.titulo) + '</h4><p>' + esc(largo(n)) + ' · ' + falta(n) + '</p><button class="btn p" type="button" data-pz="' + esc(n.id) + '">Ver y descargar</button>' + (P.length > 1 ? '<div class="fil">' + P.slice(1, 5).map(filaP).join('') + '</div>' : '') + '</div></div>', '<button class="btn sm" type="button" data-cs="redes">Abrir el calendario</button>') }
     if (es.length) o += sec('Te esperan', '', '<div class="fil">' + es.map(filaT).join('') + '</div>');
+    if (pa.length) o += sec('Parados', '', '<div class="fil">' + pa.slice(0, 6).map(filaT).join('') + '</div>');
     o += '<div class="ce-2">' + sec('En marcha', '', ab.length ? '<div class="fil">' + ab.slice(0, 6).map(filaT).join('') + '</div>' : '<p class="nada">Nadie está trabajando ahora en este departamento.</p>') + sec('Últimas entregas', '', h.length ? '<div class="fil">' + h.map(filaT).join('') + '</div>' : '<p class="nada">Todavía no hay entregas.</p>') + '</div>';
     return o;
   }
   function vTrabajo(d) {
-    var T = tareas(d.id), g = function (n, re) { var L = T.filter(function (t) { return re.test(t.status) }).sort(function (a, b) { return String(b.done || b.created).localeCompare(String(a.done || a.created)) }); return L.length ? sec(n + ' <small>' + L.length + '</small>', '', '<div class="fil">' + L.map(filaT).join('') + '</div>') : '' };
+    var T = tareas(d.id), g = function (n, re) { var L = T.filter(typeof re === 'function' ? re : function (t) { return re.test(t.status) }).sort(function (a, b) { return String(b.done || b.created).localeCompare(String(a.done || a.created)) }); return L.length ? sec(n + ' <small>' + L.length + '</small>', '', '<div class="fil">' + L.map(filaT).join('') + '</div>') : '' };
     var P = X.projList().filter(function (p) { return Object.values(S.tasks).some(function (t) { var a = t.agent && X.ag(t.agent); return t.project === p.id && a && a.dep === d.id }) });
-    return pedir('Encarga algo a ' + d.n + '…') + (T.length ? g('Te esperan', /^(aprob|preg)$/) + g('En marcha', /^(cola|marcha|revision|maqueta)$/) + g('Con fecha', /^prog$/) + g('Hecho', /^hecha$/) : vacio('Este departamento todavía no ha hecho nada.', 'Escribe arriba lo que necesitas y se pone con ello.')) +
+    return pedir('Encarga algo a ' + d.n + '…') + (T.length ? g('Te esperan', /^(aprob|preg)$/) + g('Parados', X.parado) + g('En marcha', X.enCurso) + g('Con fecha', /^prog$/) + g('Hecho', /^hecha$/) : vacio('Este departamento todavía no ha hecho nada.', 'Escribe arriba lo que necesitas y se pone con ello.')) +
       (P.length ? sec('Proyectos en los que trabaja', '', '<div class="fil">' + P.map(function (p) { return '<button type="button" data-pj="' + esc(p.id) + '"><span class="x1"><b>' + esc(p.name) + '</b><small>' + esc(X.clipT(p.objective, 110)) + '</small></span></button>' }).join('') + '</div>') : '');
   }
   function vEquipo(d) {

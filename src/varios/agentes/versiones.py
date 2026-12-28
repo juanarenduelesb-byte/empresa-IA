@@ -346,9 +346,12 @@ def _nota_ficha_corta(agente: str, huella_version: str, carpeta: Path) -> Nota |
     if len(hechos) != len(rutas) or any(r["huella_v1"] != huella_version for r in hechos):
         raise VersionInvalida(f"«{agente}»: la ficha corta necesita los tres bancos, hechos con la misma ficha")
     bancos = " + ".join(f"casos-{b}.json" for b in BANCOS_CORTA)
+    # La suma puede ser buena y un banco no llegar: se dice en la propia nota, que es lo que lee quien aprueba.
+    flojos = [f"{b} {r['aciertos']}/{r['total']}" for b, r in zip(BANCOS_CORTA, hechos, strict=True) if not r["pasa"]]
     return Nota(f"processes/examenes-puestos/{agente}/{bancos}", _sha("".join(r["huella_banco"] for r in hechos)),
                 *(sum(r[k] for r in hechos) for k in ("aciertos", "total", "trampas_bien", "trampas_total")),
-                f"{hechos[0]['modelo_generador']} · ficha corta, tres bancos (docs/35 §14)")
+                f"{hechos[0]['modelo_generador']} · ficha corta, tres bancos (docs/35 §14)"
+                + (f" · NO PASA: {', '.join(flojos)}" if flojos else ""))
 
 
 def _nota_examen_simple(agente: str, huella_version: str, ruta: Path) -> Nota:

@@ -495,3 +495,36 @@ def test_el_resultado_guardado_de_los_puestos_con_normas_sale_de_sus_correccione
             assert {k: r[k] for k in hecho} == hecho
             assert r["por_regla"] == {k: sum(f"{c['id']}-{k}" in corr[c["id"]]["cumplidos"] for c in casos)
                                       for k in X.REGLAS_NORMAS}
+
+
+def test_la_ficha_corta_guardada_como_version_es_la_que_se_examino():
+    """AG2 (docs/35 §14): el texto examinado sale de lo guardado, los tres bancos son de esa ficha y la nota lo dice."""
+    from varios.agentes.versiones import CARPETA as VERSIONES
+    from varios.agentes.versiones import Historial, es_corta, nota_examen_puesto
+
+    h = Historial.cargar(VERSIONES / "fnz.jsonl")
+    v = next(v for v in h.versiones() if es_corta(h.version(v)["instrucciones"]))
+    huella = h.version(v)["huella_instrucciones"]
+    nombre, instr = X._version_corta("fnz")
+    assert X.texto_corta(nombre, instr) == X.ficha_corta("fnz")
+    hechos = []
+    for modo in X.CORTAS:
+        casos, corr, r = (json.load(open(X.CARPETA / "fnz" / X.MODOS[modo][k], encoding="utf-8"))
+                          for k in ("casos", "correccion", "resultado"))
+        assert r["huella_v1"] == huella
+        hecho = X.resultado_simple("fnz", casos, corr, X.MODOS[modo]["examen"])
+        assert {k: r[k] for k in hecho} == hecho
+        hechos.append(r)
+    nota = nota_examen_puesto("fnz", huella)
+    assert nota == h.nota(v)
+    assert nota.aciertos == sum(r["aciertos"] for r in hechos) and nota.trampas_total == 8
+    assert ("NO PASA" in nota.modelo) == (not all(r["pasa"] for r in hechos))
+
+
+def test_una_ficha_corta_sin_los_tres_bancos_no_tiene_nota(tmp_path):
+    from varios.agentes.versiones import VersionInvalida, nota_examen_puesto
+
+    (tmp_path / "fnz").mkdir()
+    (tmp_path / "fnz" / "resultado-corta-simple.json").write_text('{"huella_v1": "x"}', encoding="utf-8")
+    with pytest.raises(VersionInvalida):
+        nota_examen_puesto("fnz", "x", tmp_path)

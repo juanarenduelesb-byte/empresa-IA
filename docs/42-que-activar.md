@@ -9,14 +9,14 @@
 Se ha probado la ficha corta en los cuatro puestos que citan leyes, con ocho casos nuevos (W16). **Cambian la 1 y la 2; las otras cuatro siguen igual.**
 
 - **1 · Corta o larga:** ya no falta por probar en `leg`, `seg`, `fnz` y `conta`. Empatan otra vez: 36 de 40 la corta y 35 la larga; sin ficha, 31. En estos puestos la corta lleva sus normas y ocupa de 442 a 1.097 palabras.
-- **2 · `fnz`:** con la regla nueva deja el hueco en los dos casos, con la larga y con la corta. Sigue sin cumplirlo todo. Ya no propongo dejarlo fuera, sino cambiar la v3 por la corta.
+- **2 · `fnz`:** el 27/12 proponía cambiar la v3 por la corta. El 28/12 se ha examinado y **no pasa por un criterio** ([detalle](36-examen-puestos.md#la-ficha-corta-de-fnz-como-versión-ag2-28122026)): lo que propongo ha cambiado otra vez.
 
 ## Lo que te pido decidir
 
 | # | Decisión | Propongo | Por qué |
 |---|---|---|---|
 | 1 | **Ficha corta o larga** | **Corta como base**, y dejar de alargar fichas | Empatan en nueve puestos: 37 frente a 38 de 40 en cinco, y 36 frente a 35 de 40 en los cuatro que citan leyes. Sin ficha, 31 y 31 |
-| 2 | **`fnz` v3** (finanzas, activada) | **Cambiarla por la ficha corta**, no dejarlo sin nada | La v3 no lleva la regla que evita rellenar un dato que falta. La corta sí, y es la que mejor sale en los casos nuevos: 9 de 10, frente a 8 la larga y 7 sin ficha (por un punto, que no decide). Falta guardarla como versión y examinarla antes de activarla. Mientras, sus números los revisa un socio |
+| 2 | **`fnz` v3** (finanzas, activada) | **Mantenerla, con sus números revisados por un socio.** No activar la corta todavía | **Examinada el 28/12 (AG2): la corta no pasa, por un criterio.** Acierta las 8 trampas, incluida la que falla la v3, pero en el banco conocido saca 15 de 19 y la regla pide 16. Si te importa más que no rellene un dato que falta que el detalle del oficio, puedes activarla sabiendo esto: basta «activa la corta de `fnz`» |
 | 3 | **`exito` v4** (éxito de cliente, activada) | **Mantener, con sus correos siempre revisados**, y arreglar | Falla 2 de 8 criterios de la casa. Retirarla empeora: sin ficha falla 4 de 8 |
 | 4 | ~~**`sal` v4** (salud)~~ | **Activada el 28/12** | 19/19 en los casos conocidos, 22/22 en los nuevos y todas las trampas |
 | 5 | **El nombre «Esclusa»** | **No activar las 18 versiones nuevas**; escribir ya con «Esclusa» las fichas cortas | Ninguna está examinada. Hacerlo a la vez que la 1 ahorra un examen entero |
@@ -27,7 +27,6 @@ Los otros 25 puestos activos se quedan como están.
 ## Antes de decir que sí
 
 - **«Activada» todavía no cierra ninguna puerta.** La oficina manda al agente la ficha del repositorio, esté activada o no. Y el historial sabe activar y volver a una versión anterior, pero no retirar. Volver a `fnz` v2 no sirve: sacó 12 de 19.
-- **Si dices que sí a la 2**, es una tarea corta: guardar la corta de `fnz` como versión, examinarla y traértela para activar. Si prefieres pararlo del todo, se pasa a reserva en los datos.
 - **Si un día apruebas las 18 con «Esclusa» en bloque, deja fuera la de `fnz`** (repaso del 25/12). Su v5 no sale de la v3 activada, sino de la v4, que no pasó el examen: con ella entraría también ese cambio. Las otras 17 son la versión vigente con el nombre cambiado; la de `ux` cambia además la cita de la marca, de D-007 a D-059.
 - **Fusionar la propuesta #27 lleva todas estas fichas a la oficina**, también la v4 larga de `fnz`, que no pasó el examen. Decide la 2 antes de fusionar.
 - **La corta no gana a la larga en todo** (repaso del 25/12). Con la regla del examen, que pide cumplir todos los criterios de la casa, la larga pasa en 4 de 5 puestos y la corta en 3: `int` pasa con la larga y no con la corta, por un solo criterio. Con diez casos, un punto no decide nada, pero yo dejaría `int`, que toca sistemas ajenos, con la larga hasta probar más casos.

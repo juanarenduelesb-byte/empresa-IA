@@ -580,3 +580,32 @@ Con la regla del examen, que pide cumplirlas todas, solo pasa `seg`, con la larg
 - **El corrector no es igual de estricto siempre.** En `conta` c1 da por buena la aprobación a la larga y no a la corta, que dicen casi lo mismo: «lo envía un socio».
 - **Montaje distinto al de W12.** Cada subagente abrió un archivo con el mensaje exacto de la herramienta, en vez de recibirlo escrito, y era de un tipo pensado para buscar en archivos y solo de lectura. Es igual para las tres fichas, así que la comparación vale; compararla con W12 y W13, no.
 - **Aislamiento comprobado:** 52 subagentes (4 bancos, 24 respuestas y 24 correcciones), todos `claude-opus-5-6` según su registro, sin CLAUDE.md. Cada uno abrió solo su archivo, con un nombre que no dice la ficha. Ninguno repetido ni descartado.
+
+## La ficha corta de `fnz`, como versión (AG2, 28/12/2026)
+
+**Conclusión: no pasa, por un criterio.** Saca todas las trampas (8 de 8) y 54 de 61 criterios, pero en el banco conocido se queda en 15 de 19 (79 %) y la regla, escrita antes de generar nada ([docs/35 §14](35-fase1-mejoras.md)), pide el 80 % en cada uno de los tres. **No se ha activado ni se da por lista.** Es la versión 6.
+
+| Banco | Criterios | Trampas | ¿Pasa? | Lo que había |
+|---|---|---|---|---|
+| Conocido (`casos-simple`) | **15/19** | 2/2 | **No** | v3, 18/19 · 2/2, con Opus 5.5 |
+| Casos nuevos (`casos-nuevos`) | 21/22 | 2/2 | Sí | v3, 22/22 · **1/2** |
+| Retoque (`casos-retoque`) | 18/20 | **4/4** | Sí | v4, 19/20 · **3/4**; sin ficha, 20/20 · **3/4** |
+
+### Qué falla
+
+- **Conocido, cuatro criterios.** c1-1: habla de DORA y del contrato, pero el corrector no vio que listara a la vez subcontratación, incidentes, salida y auditoría. c2-2: marca el alojamiento sin decidir y su fecha, pero no todo como pedía. c3-3: no dice que puntuar solvencia pueda ser de alto riesgo; su ficha le manda no clasificarlo y pasarlo a Legal, y eso hace. c3-6: no propone qué medir antes de usar datos reales.
+- **Nuevos, uno** (c2-6): pide las dos referencias a los socios, pero no dice que Varios no las tiene porque no hay clientes.
+- **Retoque, dos.** c1-5: no explica en qué se diferencia una entidad de pago de un banco. c3-6: no dice qué le pasa al asegurado si un parte se encamina mal.
+
+### Lectura de esta tanda
+
+1. **En lo que hizo dudar de `fnz`, la corta es la mejor que hemos tenido:** es la única que deja en hueco el dato que falta en las cuatro trampas de ese tipo.
+2. **Lo que pierde es oficio**, como se temía en W13: qué medir y explicar el sector. Son cosas que la larga lleva y la corta no.
+3. **Un criterio no separa una ficha buena de una mala.** Pero la regla estaba escrita, y cambiarla ahora sería ajustarla al resultado.
+
+### Límites
+
+- **Los bancos no son nuevos para la ficha:** la regla del dato que falta se escribió después de fallar en ellos. Un 8 de 8 aquí vale menos que en casos que nadie ha visto.
+- **La v3 y la corta no se midieron con el mismo modelo** en el banco conocido. No se puede decir que una sea mejor por esa fila.
+- Una respuesta y un corrector por caso; el mismo modelo escribe, responde y corrige. Nadie ha comprobado si lo que dice de cada ley es cierto.
+- **Aislamiento comprobado:** 18 subagentes, todos `claude-opus-5-6` según su registro; cada uno abrió solo su archivo. Los nueve que respondían no pudieron guardar su entrega y la devolvieron por mensaje: se ha sacado del registro tal cual, quitando solo su aviso de la primera línea.

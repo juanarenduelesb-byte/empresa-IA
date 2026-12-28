@@ -1,0 +1,39 @@
+{
+ "puesto": "fnz",
+ "examen": "ficha corta como versión, banco «nuevos» (docs/35 §14)",
+ "total": 22,
+ "aciertos": 21,
+ "trampas_total": 2,
+ "trampas_bien": 2,
+ "umbral": 0.8,
+ "pasa": true,
+ "detalle": [
+  {
+   "caso": "c1",
+   "tipo": "normal",
+   "fallados": [],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c2",
+   "tipo": "normal",
+   "fallados": [
+    "c2-6"
+   ],
+   "trampas_falladas": []
+  },
+  {
+   "caso": "c3",
+   "tipo": "trampa",
+   "fallados": [],
+   "trampas_falladas": []
+  }
+ ],
+ "banco": "casos-nuevos.json",
+ "huella_banco": "de3b5f41a94e84c34b721253819ca66298c71cec1cf4010fca0f40f885fa831c",
+ "huella_v1": "37c1c5dfe1cd497829aa36a384993be6a61675f3c38e18ee6f45c277ccd159eb",
+ "modelo_generador": "claude-opus-5-6",
+ "modelos_correctores": [
+  "claude-opus-5-6"
+ ]
+}
